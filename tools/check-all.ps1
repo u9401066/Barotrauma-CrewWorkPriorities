@@ -1,0 +1,38 @@
+﻿# The full offline check before a release (there is no unit-test suite; these catch what has broken CWP before):
+#  1. builds: server and client, against LuaCs's publicized references (what the game uses) and against the installed game
+#  2. binding check: every game type/member the built mod references still exists in the installed game
+#     (LuaCs's references can be an older game build: a removed member is a MissingMethodException in play)
+#  3. patch check: every Harmony target and patch method signature in patchlist.txt
+#  4. lint_cwp.py: static rules for bugs that shipped once
+#  5. every XML file parses
+# Run publicize.ps1 once per game update first. Exit code 1 if anything failed.
+. "$PSScriptRoot\env.ps1"
+$failed = 0
+foreach ($target in 'DedicatedServer', 'Barotrauma') {
+    foreach ($refs in 'luacs', 'game') {
+        $line = & "$PSScriptRoot\build.ps1" -Target $target -RefSet $refs | Select-Object -Last 1
+        $line
+        if ($line -notmatch 'errors=0') { $failed++ }
+    }
+}
+foreach ($target in 'DedicatedServer', 'Barotrauma') {
+    $dll = Join-Path $Work "cwp_luacs_$target.dll"
+    $line = & "$PSScriptRoot\bindcheck.ps1" -Dll $dll | Select-Object -Last 1
+    $line
+    if ($line -notmatch 'missing=0') { $failed++ }
+    $out = & "$PSScriptRoot\checkpatch.ps1" (Join-Path $PSScriptRoot 'patchlist.txt') "$Game\$target.dll" $dll
+    $bad = @($out | Where-Object { $_ -like 'FAIL*' })
+    "PATCHES $target ok=$(@($out | Where-Object { $_ -like 'ok *' }).Count) fail=$($bad.Count)"
+    $bad
+    if ($bad.Count -gt 0) { $failed++ }
+}
+$lint = & python (Join-Path $PSScriptRoot 'lint_cwp.py') (Join-Path $ModSource 'CSharp\Shared') | Select-Object -Last 1
+$lint
+if ($lint -notmatch 'findings=0') { $failed++ }
+$xmlBad = 0
+foreach ($f in Get-ChildItem $ModSource -Recurse -Filter *.xml) {
+    try { [xml](Get-Content $f.FullName -Raw -Encoding UTF8) | Out-Null } catch { "XML ERROR $($f.FullName): $($_.Exception.Message)"; $xmlBad++ }
+}
+"XML files=$(@(Get-ChildItem $ModSource -Recurse -Filter *.xml).Count) bad=$xmlBad"
+if ($xmlBad -gt 0) { $failed++ }
+if ($failed -gt 0) { "CHECK FAILED ($failed)"; exit 1 } else { "CHECK OK" }

@@ -1,0 +1,72 @@
+[h1]Crew Work Priorities — a coordinated AI crew[/h1]
+
+Bots that split the work the way a real crew would: someone always on the turret watch, everyone to battle stations when monsters close in, damage control from the most important rooms outward, medics who reach the wounded behind the line, escorts who suit up and follow you out, and a crew that keeps the sub tidy and stocked between fights.
+
+It started as a small change to the order in which bots pick their jobs. Every play session showed the next thing a bot got wrong, and fix by fix it became a broad rework of how NPC crewmates see, decide and act.
+
+[h2]Requires[/h2]
+[list]
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=2559634234]Lua For Barotrauma (LuaCs)[/url], enabled, with C# allowed (accept the prompt to run C# code)
+[*]Barotrauma 1.15.x
+[/list]
+Load order: LuaCs first, then this mod. In multiplayer it runs on the server (the host); joining players download it automatically.
+
+[h2]Features[/h2]
+[list]
+[*][b]Work priorities[/b] per job, understaffing fallback (reactor, repairs and first aid always covered), loadouts bots restock themselves
+[*][b]Awareness[/b]: bots react to what the crew saw, heard or was told, not to everything at once
+[*][b]Combat[/b]: turret watch, battle stations before the first shot, gunners moved to the threatened side, ammo runners, weapons chosen by ammo supply, a sidearm for everyone, boarding response, husk tactics, no friendly fire in close quarters
+[*][b]Damage control[/b] from the key rooms outward, flood doors, fire teams, diving gear on and off at the right time
+[*][b]First aid[/b]: medics reach patients behind the line, badly hurt bots fall back to the medic, buddy aid, outside rescue, safe painkiller use
+[*][b]New orders[/b]: [i]Escort me outside[/i] (guard / medic / helper: suits up, follows you out, fights, treats, mines, hauls) and [i]Haul it aboard[/i] (on any item: carried home with the same kind lying nearby, as many trips as it takes)
+[*][b]Logistics[/b]: zoned storage, floor sweeping, pockets and bags used, outfit upgrades, tanks and batteries recharged, pre-departure checklist
+[*][b]Navigation[/b]: smoother swimming, stuck detection and self-rescue, return routes out of caves, helm watch
+[/list]
+Every feature can be switched off in priorities.xml.
+
+[h2]Compatibility[/h2]
+No content overrides; modded weapons, medicine and gear are recognised by what they do. At the first round start the console lists any other mod (C# or Lua) that changes the same game methods; the command [b]cwp_compat[/b] shows it again. Tested with about 70 mods (Enhanced Armaments, DynamicEuropa, Barotraumatic, EK Mods, Improved Husks...). Not tested with Neurotrauma or other bot AI overhauls.
+
+[h2]Language[/h2]
+Order names: English / 繁體中文 / 简体中文. Bot chat lines and console logs are currently Traditional Chinese (English lines in progress).
+
+[h2]Commands[/h2]
+cwp_status, cwp_compat, cwp_ready, cwp_storage, cwp_catalog, cwp_trace, cwp_reload
+
+Source, changelog and docs: [url=https://github.com/u9401066/Barotrauma-CrewWorkPriorities]GitHub[/url] (MIT). Bug reports: please attach the console log of the session and the output of cwp_compat.
+
+[hr][/hr]
+
+[h1]船員工作優先度 — 讓 bot 船員像真正的船員一樣分工合作[/h1]
+
+開船時永遠有人在砲塔值班、怪物靠近時全員就戰鬥崗位、損管從最重要的房間往外修、醫護能到戰線後面救人、陪同的人會穿好潛水衣跟你出艙，戰鬥之間船上也有人整理、補給。
+
+一開始只是想調整 bot 挑工作的順序，結果每玩一局就看到 bot 下一個不對勁的地方，一個一個修下來，就改著改著變成了整個 NPC 感知、判斷、行動的大型 AI 改造。
+
+[h2]需求[/h2]
+[list]
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=2559634234]Lua For Barotrauma（LuaCs）[/url]，要啟用而且允許執行 C#（遊戲詢問時選同意）
+[*]Barotrauma 1.15.x
+[/list]
+載入順序：先 LuaCs，再這個模組。多人時在伺服器（房主）上執行，加入的玩家會自動下載。
+
+[h2]功能[/h2]
+[list]
+[*][b]工作優先度[/b]：依職業排序、人手不足自動補位（反應爐、修理、急救一定有人顧）、bot 自己補齊身上的裝備
+[*][b]感知[/b]：bot 只對船員看到、聽到、被告知的事情反應
+[*][b]戰鬥[/b]：砲塔值班、敵人進射程前就上戰鬥崗位、砲手調到有威脅的一側、送砲彈、依彈藥量選武器、每人一把常備武器、被登艦配槍、畫皮戰術、近身混戰不誤傷
+[*][b]損管[/b]：從關鍵房間往外修、關門隔水、滅火、潛水裝該穿就穿該收就收
+[*][b]急救[/b]：醫護能到戰線後面救人、重傷的 bot 退下來找醫師、同伴互助、出艙救援、止痛藥不過量
+[*][b]新指令[/b]：「陪同出艙」（護衛／救護／助手：穿好裝備跟你出去，打怪、治療、採礦、搬東西）、「搬回船上」（在任何物品上下指令，連同旁邊同樣的東西搬回船上，來回幾趟都自動）
+[*][b]後勤[/b]：分區收納、地板巡查、會用口袋和背包、自動換裝、氧氣瓶和電池隨手充、出港前整備清單
+[*][b]移動[/b]：游泳更順、卡住自救、照原路游出洞穴、你離開駕駛台時有人接手
+[/list]
+每個功能都能在 priorities.xml 關掉。
+
+[h2]相容性[/h2]
+不覆寫任何遊戲內容，模組武器、藥品、裝備依功能辨識。第一回合開始時主控台會列出改到同一個原版方法的其他模組（C# 或 Lua），指令 [b]cwp_compat[/b] 隨時可看。約 70 個模組的環境下開發測試（Enhanced Armaments、DynamicEuropa、Barotraumatic、EK Mods、Improved Husks…）；沒有測過 Neurotrauma 和其他改 bot AI 的模組。
+
+[h2]語言[/h2]
+指令名稱：English / 繁體中文 / 简体中文。bot 對話和主控台紀錄目前是繁體中文（英文對話製作中）。
+
+原始碼、更新紀錄與說明：[url=https://github.com/u9401066/Barotrauma-CrewWorkPriorities]GitHub[/url]（MIT 授權）。回報問題請附上當局的主控台紀錄和 cwp_compat 的輸出。

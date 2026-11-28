@@ -1,0 +1,62 @@
+# Compatibility
+
+[繁體中文](COMPATIBILITY.zh-TW.md)
+
+## Requirements
+
+| | Version |
+| --- | --- |
+| Barotrauma | 1.15.x (developed on 1.15.33.2) |
+| Lua For Barotrauma (LuaCs) | plugin version 1.0.12x, C# allowed (`CsRunPolicy` = `Enabled`) |
+
+LuaCs compiles CWP when the game starts, against the game references LuaCs ships. After a game or LuaCs update, if
+CWP stops loading the console shows `Package Error: Crew Work Priorities: Compilation failed`, or
+`[CWP] 找不到 X.Y` for a single patch target that moved (that part of a feature switches itself off).
+
+## How CWP stays compatible
+
+- **No content overrides.** CWP adds two orders (*Escort me outside*, *Haul it aboard*) and their texts. It never
+  overrides items, afflictions, jobs or characters, so it cannot conflict with content mods at the XML level.
+- **Modded content recognised by function, not by name.** Weapons by their components and ammo requirements (read the
+  way vanilla reads them, `tags=` included), medicine by its treatment data, diving gear and tanks by tags, cabinets by
+  what they hold and where they are, exits by doors and openings. `cwp_catalog` writes how every item was classified;
+  `<Weapon>` in `priorities.xml` fixes a misrecognised weapon.
+- **Behaviour only, in isolated patches.** 52 Harmony prefixes/postfixes on bot behaviour (objective priorities and
+  validity, combat, rescue, steering, storage). A feature's error is caught and logged without stopping the others;
+  a game method that no longer exists only disables that one patch.
+- **Server-side.** All of it runs where the bots are simulated (the server, or single player). Client-only mods
+  (rendering, HUD, performance plugins) don't touch it.
+- **Every feature can be switched off** (`enabled="false"` in its section) if it clashes with another mod.
+- **Compatibility report.** At the first round start: `[CWP 相容] CWP 改了 52 個原版方法；…` lists other mods (C# and
+  Lua) that patch the same methods; `cwp_compat` shows it any time.
+
+## Tested with
+
+Developed and played with about 70 mods enabled, including: Enhanced Armaments, DynamicEuropa, More Content for
+Europa, Barotraumatic, EK Mods - Definitive Edition, Improved Husks, Artifacts and Ruins Enhanced, Medkits Assorted,
+Movable and Sellable Wrecks, Deep Sea Warfare, Better Exosuit, Soundproof Walls, Press-R-to-Reload, HealthTimer,
+PerformanceEnhancement, and many submarine packs (K-01 Nautilus, K-02 Cataphract, Barreleye...). Only one mod in this
+set patches a game method CWP also patches (PerformanceEnhancement, `Ragdoll.UpdateRagdoll`, on the client only, where
+CWP does nothing). Specific checks:
+
+| Mod | Result |
+| --- | --- |
+| Enhanced Armaments | Ammo written as `tags=` read correctly since 2.8.0; weapons chosen by ammo supply. |
+| Improved Husks | Overrides `huskinfection`; CWP's husk logic works by identifier and resistance, unaffected. |
+| Medkits Assorted | Its kits fit in pockets; CWP's pocket logic uses any container. |
+| PerformanceEnhancement | Client-only; no effect on the server where CWP runs. In single player don't enable its "skip off-screen character updates" options (bots off screen would act less often). |
+
+## Not tested / limits
+
+- **Neurotrauma** and other medical overhauls: CWP's first aid follows the game's treatment data. With a different
+  medical system bots may treat less well than that mod's own AI expects. If needed, switch off CWP's first aid for
+  non-medics in the profiles (`firstaid="false"`).
+- **Other bot AI mods** (that rewrite objective priorities, following or combat) may fight over the same decisions. The
+  compatibility report names them; disable one side's overlapping feature.
+- Bot chat lines and console logs are in Traditional Chinese (English lines in progress).
+- Wrecks: only items lying loose can be ordered to be hauled (items in cabinets can't be clicked in the world).
+
+## Reporting a problem
+
+Please attach the console log (`Barotrauma/ConsoleLogs/DebugConsoleLog_*.txt` of the session; with your own server,
+the `Server` one), the output of `cwp_compat`, and your mod list.

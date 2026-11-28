@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Crew Work Priorities: 陪同出艙 (escort). Order wheel → 移動 (movement) → 陪同出艙 → role. Logic: CSharp/Shared/Escort*.cs
+     搬回船上 (haul): the command menu on any item you can pick up → a crewmate carries it (and the same kind lying close by) home. Logic: Haul.cs -->
+<Orders>
+  <Order identifier="cwpescort"
+         assignmentpriority="90"
+         category="movement"
+         options="auto,guard,medic,assist"
+         mustmanuallyassign="true"
+         coloredwhencontrollinggiver="true"
+         displaygiverintooltip="true">
+    <Sprite name="Command_CwpEscort" texture="Content/UI/CommandUIBackground.png" sourcerect="384,896,128,128"/>
+    <OptionSprites>
+      <Sprite name="Command_CwpEscort_Auto" texture="Content/UI/CommandUIAtlas.png" sourcerect="128,256,128,128"/>
+      <Sprite name="Command_CwpEscort_Guard" texture="Content/UI/CommandUIAtlas.png" sourcerect="0,256,128,128"/>
+      <Sprite name="Command_CwpEscort_Medic" texture="Content/UI/CommandUIAtlas.png" sourcerect="0,128,128,128"/>
+      <Sprite name="Command_CwpEscort_Assist" texture="Content/UI/CommandUIBackground.png" sheetindex="4,7" sheetelementsize="128,128"/>
+    </OptionSprites>
+  </Order>
+  <Order identifier="cwphaul"
+         targetitemtype="Pickable" cantypebesubclass="true"
+         mustsettarget="true"
+         mustmanuallyassign="true"
+         coloredwhencontrollinggiver="true"
+         displaygiverintooltip="true">
+    <Sprite name="Command_CwpHaul" texture="Content/UI/CommandUIAtlas.png" sourcerect="896,512,128,128"/>
+  </Order>
+</Orders>

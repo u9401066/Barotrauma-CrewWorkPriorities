@@ -1,0 +1,95 @@
+# Changelog
+
+All notable changes. Versions before 2.6.0 targeted Barotrauma 1.13; from 2.6.0 on, Barotrauma 1.15 with the LuaCs
+plugin. The in-game documentation (`priorities.xml`, Traditional Chinese) has the full notes per version.
+[繁體中文](CHANGELOG.zh-TW.md)
+
+## [2.10.0] - 2026-11-28 (in testing)
+
+### Added
+- **Compatibility report**: at the first round start the console lists every other mod (C# mods, plugins, Lua
+  `Hook.Patch`) that changes a game method CWP patches; `cwp_compat` shows it again.
+- **Casualty care**: a bot whose own vitality drops below 30% (or that bleeds hard) backs out of the fight, leaves
+  repairs/leaks/turrets/ammo/cleanup and treating others for later, and goes to the nearest free medic to be treated.
+- **Haul it aboard** (new item order `cwphaul`): from the command menu on any item that can be picked up. The bot takes
+  that item and every loose one of the same kind within 6 m, keeps collecting what fits its pockets and bags, makes one
+  trip home per hand-carried item (ammo boxes, diving suits), puts each into a cabinet of its zone and returns for the
+  next. A second order adds to the list; when done it returns to its previous order.
+- Shared "leave the sub" step (walk to a way out, open the door or hatch, swim out), used by the escort and the haul;
+  out of wrecks also through broken doors and hull holes.
+
+### Changed
+- Rear aid and automatic first aid never send a rescuer who is badly hurt or out in the water.
+- Outside rescue: with the patient still bleeding, only an enemy within 5 m holds the rescue back (was 15 m).
+- No more opiates for a patient whose opiate overdose reached 25% (self-treatment included).
+- Diving suits are put away at priority 54 after a fight (was 30, below the turret watch and the helm); kept on during
+  combat and boardings.
+- Floor sweep: up to 3 bots at once; an item kind that fails 3 times in a row is skipped for 20 minutes; the report
+  lists items no cabinet has room for.
+- Source reorganised into feature folders (Core, Combat, Medical, DamageControl, Logistics, Escort, Navigation, Dev).
+
+## [2.9.0] - 2026-11-28
+
+### Added
+- **Sidearm** (`<Sidearm>`): in peace every armed profile keeps one weapon in a pocket slot, loaded, with a spare stack;
+  lower ranks first when weapons are short; a crewmate with the key fetches one out of a security cabinet.
+- Battle stations "alert": a known hostile within any turret's range mans the posts before the first shot.
+- Moonpools and open shafts count as ways out.
+
+### Changed
+- Weapon choice (escort guard, boarding, sidearm): rank × (0.3 + 0.7 × ammo readiness); a strong gun with one magazine
+  and no spare ammo loses to a weaker one it can feed.
+- Escort: a suit is the first job when the player is already outside; the escort walks to the exit the player used,
+  opens it and swims out (vanilla follow only finds the way within 5 m of the hull); stuck detection.
+- Helpers mine only where the player stops (not every vein on the way); the cutter stays holstered while swimming.
+- "Your oxygen is low" needs 4 s of low readings and rechecks before swapping the tank.
+- Battle stations also man turrets facing known hostiles not yet in range; with an undamaged sub only one hand is held
+  back (was 40% of the crew); up to 6 gunners.
+
+## [2.8.0] - 2026-11-28
+
+### Added
+- **Return routes** (`<Trail>`): routes swum outside are recorded; bots heading home with rock in the way swim them back.
+- **Floor sweep** (`<FloorSweep>`): items lying on the floor (modded ones without a preferred cabinet, duffel bag
+  contents) are put away.
+
+### Fixed
+- Modded weapons whose ammo requirement uses `tags=` were misread (a flashlight mount taken for ammo): read like vanilla.
+- Escort kit over-fetching spare tanks until the pockets were full, then dropping the gun from the hands.
+- Vanilla "return to the sub" swam to the level's outpost airlock on subs without an airlock-flagged room.
+- Helpers mining only with a free pocket slot and leaving every mineral near the player.
+
+## [2.7.0] - 2026-11-27
+
+- Zoned storage reads cabinet labels; pre-departure readiness accepts substitutes and modded items; reactor fuel check
+  fixed; tanks and batteries recharged on the way; escort guards check the weapon they carry; bots use the pockets of
+  clothing, tool belts and bags.
+
+## [2.6.1] - 2026-11-27
+- Fixed: CWP not loading at all after the 1.15 update (a signature that changed between LuaCs's references and the game).
+
+## [2.6.0] - 2026-11-27
+- Ported to Barotrauma 1.15.33 and the LuaCs plugin (1.0.120): signature-drifting calls through reflection, behaviour
+  differences between 1.13 and 1.15 reviewed.
+
+## [2.5.0] - 2026-11-26
+- Settings split into one section per feature, with typo detection for elements and attributes.
+
+## [2.4.0] - 2026-11-26
+- Unified bot speech: alert/help/report/chatter, per-topic muting, cooldowns, a queue so the radio isn't flooded.
+
+## [2.3.0] - 2026-11-26
+- Item catalog: every item (modded ones included) classified by function; melee weapons ranked by real damage.
+
+## [2.2.0] - 2026-11-26
+- Fire line checks outside (no shooting into rock), turrets hold fire on destructible rock, ammo stock keeper
+  (`<AmmoStock>`), turret watch sweeps and looks ahead.
+
+## [2.1.0] - 2026-11-25
+- **Escort me outside** order (guard / medic / helper); husk prophylaxis with antibiotics; sub status radioed to
+  players outside; stranded bots come aboard.
+
+## Earlier
+- Work priority profiles per job, understaffing fallback, loadouts, boarding armory, first-aid tweaks; then self-rescue
+  when stuck, battle stations, buddy aid, outfit upgrades, tidying, husk tactics, close-combat friendly-fire checks,
+  rear aid, intruder teamwork.

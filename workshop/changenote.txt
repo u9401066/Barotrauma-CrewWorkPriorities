@@ -1,0 +1,12 @@
+2.10.0
+- New order "Haul it aboard" (on any item): carried home with the same kind lying nearby, as many trips as it takes.
+- Casualty care: badly hurt bots back out of the fight and go to the medic; no badly hurt rescuers; outside rescue no longer waits on distant enemies while the patient bleeds; no more opiates past 25% overdose.
+- Diving suits put away promptly after a fight; faster floor sweeping.
+- Compatibility report at the first round start (cwp_compat).
+Full changelog: https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/CHANGELOG.md
+
+2.10.0
+- 新指令「搬回船上」（在任何物品上）：連同旁邊同樣的東西搬回船上，來回幾趟都自動。
+- 傷兵後送：重傷的 bot 退出戰鬥去找醫師；不派重傷的人去救人；傷患失血時出艙救援不再等遠處的敵人；鴉片類中毒 25% 後不再給止痛藥。
+- 戰鬥後馬上收潛水裝；地板巡查變快。
+- 第一回合開始時的相容性報告（cwp_compat）。

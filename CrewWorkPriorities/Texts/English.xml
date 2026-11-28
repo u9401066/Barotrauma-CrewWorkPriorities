@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<infotexts language="English" nowhitespace="false">
+  <ordername.cwpescort>Escort me outside</ordername.cwpescort>
+  <orderoptions.cwpescort>By job,Guard,Medic,Helper</orderoptions.cwpescort>
+  <orderdialog.cwpescort>[name], come outside with me when I go!</orderdialog.cwpescort>
+  <orderdialog.cwpescort.auto>[name], come outside with me when I go, and help however you can!</orderdialog.cwpescort.auto>
+  <orderdialog.cwpescort.guard>[name], come outside with me when I go, and keep me safe!</orderdialog.cwpescort.guard>
+  <orderdialog.cwpescort.medic>[name], come outside with me when I go, as my medic!</orderdialog.cwpescort.medic>
+  <orderdialog.cwpescort.assist>[name], come outside with me when I go, and help me gather and haul!</orderdialog.cwpescort.assist>
+  <orderdialogself.cwpescort>I'll come along!</orderdialogself.cwpescort>
+  <orderdialogself.cwpescort.auto>I'll come along!</orderdialogself.cwpescort.auto>
+  <orderdialogself.cwpescort.guard>I'll come along as your guard!</orderdialogself.cwpescort.guard>
+  <orderdialogself.cwpescort.medic>I'll come along as your medic!</orderdialogself.cwpescort.medic>
+  <orderdialogself.cwpescort.assist>I'll come along to help!</orderdialogself.cwpescort.assist>
+  <orderdialog.dismissed.cwpescort>[name], you don't need to come outside with me.</orderdialog.dismissed.cwpescort>
+  <ordername.cwphaul>Haul it aboard</ordername.cwphaul>
+  <orderdialog.cwphaul>[name], carry this back aboard and put it away!</orderdialog.cwphaul>
+  <orderdialogself.cwphaul>I'll bring it aboard.</orderdialogself.cwphaul>
+  <orderdialog.dismissed.cwphaul>[name], you can stop hauling.</orderdialog.dismissed.cwphaul>
+</infotexts>

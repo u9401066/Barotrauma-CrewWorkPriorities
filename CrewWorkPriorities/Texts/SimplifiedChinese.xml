@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<infotexts language="Simplified Chinese" nowhitespace="true">
+  <ordername.cwpescort>陪同出舱</ordername.cwpescort>
+  <orderoptions.cwpescort>依职业,护卫,救护,助手</orderoptions.cwpescort>
+  <orderdialog.cwpescort>[name]，等一下陪我出舱！</orderdialog.cwpescort>
+  <orderdialog.cwpescort.auto>[name]，等一下陪我出舱，照你的专长帮忙！</orderdialog.cwpescort.auto>
+  <orderdialog.cwpescort.guard>[name]，等一下陪我出舱，负责护卫！</orderdialog.cwpescort.guard>
+  <orderdialog.cwpescort.medic>[name]，等一下陪我出舱，负责医疗！</orderdialog.cwpescort.medic>
+  <orderdialog.cwpescort.assist>[name]，等一下陪我出舱，帮忙采集搬运！</orderdialog.cwpescort.assist>
+  <orderdialogself.cwpescort>我跟你出去！</orderdialogself.cwpescort>
+  <orderdialogself.cwpescort.auto>我跟你出去！</orderdialogself.cwpescort.auto>
+  <orderdialogself.cwpescort.guard>我跟你出去当护卫！</orderdialogself.cwpescort.guard>
+  <orderdialogself.cwpescort.medic>我跟你出去当医护！</orderdialogself.cwpescort.medic>
+  <orderdialogself.cwpescort.assist>我跟你出去帮忙！</orderdialogself.cwpescort.assist>
+  <orderdialog.dismissed.cwpescort>[name]，不用陪我出舱了。</orderdialog.dismissed.cwpescort>
+  <ordername.cwphaul>搬回船上</ordername.cwphaul>
+  <orderdialog.cwphaul>[name]，把这个搬回船上收好！</orderdialog.cwphaul>
+  <orderdialogself.cwphaul>我把它搬回船上。</orderdialogself.cwphaul>
+  <orderdialog.dismissed.cwphaul>[name]，先不用搬了。</orderdialog.dismissed.cwphaul>
+</infotexts>
