@@ -23,7 +23,7 @@ rework of how NPC crewmates see, decide and act. The name stayed.
 | --- | --- |
 | **Work priorities** | Per-job (or per-character) priority lists for automatic work, understaffing fallback (someone always covers the reactor, repairs, first aid), loadouts that bots restock themselves. |
 | **Awareness** | Bots only react to what the crew saw, heard, was told over the radio or noticed through skill: no more omniscient crews. |
-| **Combat** | Turret watch while under way, battle stations before the first shot, gunners moved to the threatened side, ammo runners, smarter weapon choice by ammo supply, everyone keeps a sidearm, boarding response with locked-cabinet hand-overs, husk tactics, no friendly fire in close quarters. |
+| **Combat** | Turret watch while under way, battle stations before the first shot with the hostiles' bearings on the radio, gunners moved to the threatened side, ammo runners, smarter weapon choice by ammo supply, everyone keeps a sidearm, boarding response with locked-cabinet hand-overs, husk tactics, no friendly fire in close quarters. |
 | **Damage control** | Leaks and repairs from the most important rooms outward, flooding doors shut, fire teams, reactor hand, foam grenades for breach clusters, diving gear when water comes in (and off again afterwards). |
 | **First aid** | Medics reach patients behind the line, badly hurt bots fall back to the medic instead of fighting on, buddy aid (masks, oxygen, opening doors), outside rescue, safe painkiller use. |
 | **Escort & haul** (new orders) | *Escort me outside*: a guard, medic or helper suits up, follows you out, fights, treats, mines and hauls. *Haul it aboard*: on any item, a bot carries it (and the same kind lying nearby) home, as many trips as it takes. |

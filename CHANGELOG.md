@@ -17,6 +17,14 @@ plugin. The in-game documentation (`priorities.xml`, Traditional Chinese) has th
   next. A second order adds to the list; when done it returns to its previous order.
 - Shared "leave the sub" step (walk to a way out, open the door or hatch, swim out), used by the escort and the haul;
   out of wrecks also through broken doors and hull holes.
+- **Battle-station callouts** (`<Gunnery callouts>`): when battle stations (or the alert) start, a bot radios where the
+  known hostiles are, grouped by side and nearest first ("Battle stations! Lower left: Crawler ×2 (40 m), above:
+  Hammerhead (90 m)!"); during the fight new hostiles from a side not called out for 25 s get another line. Gunners
+  going to a post say which side they cover. Before, only a bot at the sonar called out directions.
+- **Quiet vanilla noise** (`<Speech quietlines quiethold>`): vanilla lines every gunner, welder and diver repeats on
+  their own cooldown ("Firing!", "New target spotted", "Target down", the sonar's clock bearings, "All leaks fixed",
+  "Swapping the oxygen tank", "Need a diving suit") go out once per 45 s for the whole crew. Warnings that need action
+  (low oxygen, bleeding, pressure, out of ammo, reactor fuel) are untouched; `quietlines=""` restores vanilla.
 
 ### Changed
 - Rear aid and automatic first aid never send a rescuer who is badly hurt or out in the water.

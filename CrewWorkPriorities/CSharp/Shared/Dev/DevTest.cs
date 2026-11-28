@@ -97,8 +97,36 @@ namespace CrewWorkPriorities
                     for (int t = 10; t <= seconds; t += 10) { After(t, "watch", () => Log(Bots())); }
                     break;
                 case "scenario": Scenario(parts.Length > 1 ? parts[1] : "", parts); break;
+                case "quiet": QuietTest(); break;
                 default: Log($"不認得 cwp:{command}", Color.Orange); break;
             }
+        }
+
+        /// <summary>
+        /// Every bot says vanilla's quiet lines (fireturret, killedtarget with a different target each) and one that isn't
+        /// on the list (outofammo): the quiet ones should go out once for the crew, the other one from everyone.
+        /// The lines that get through show up as chat lines in the server output.
+        /// </summary>
+        private static void QuietTest()
+        {
+            var bots = Character.CharacterList.Where(c => Speech.CanSpeak(c)).Take(4).ToList();
+            if (bots.Count < 2)
+            {
+                Log("quiet：要至少 2 個能說話的 bot", Color.Orange);
+                return;
+            }
+            string before = Speech.Summary();
+            int i = 0;
+            foreach (var bot in bots)
+            {
+                i++;
+                bot.Speak($"（測試 {i}）開火！", null, 0f, "fireturret".ToIdentifier(), 0f);
+                bot.Speak($"（測試 {i}）目標已死", null, 0f, $"killedtarget{9000 + i}".ToIdentifier(), 0f);
+                bot.Speak($"（測試 {i}）沒彈藥了", null, 0f, "outofammo".ToIdentifier(), 0f);
+            }
+            Log($"quiet：{bots.Count} 個 bot 各說 fireturret、killedtarget、outofammo 一次；預期 fireturret 與 killedtarget 各只出現 1 句，" +
+                $"outofammo {bots.Count} 句（不在清單）｜之前：{before}");
+            After(3, "quiet", () => Log($"quiet 之後：{Speech.Summary()}"));
         }
 
         // ---------------- checks without a round (real prefabs: vanilla and every enabled mod) ----------------
@@ -698,7 +726,7 @@ namespace CrewWorkPriorities
                     for (int t = 5; t <= 120; t += 5)
                     {
                         int at = t;
-                        After(t, "battle watch", () => Log($"情境 battle +{at}s：戰鬥中={WorldState.InCombat}｜{Gunnery.Summary()}"));
+                        After(t, "battle watch", () => Log($"情境 battle +{at}s：戰鬥中={WorldState.InCombat}｜{Gunnery.Summary()}" + (at % 30 == 0 ? $"｜{Speech.Summary()}" : "")));
                     }
                     break;
                 }

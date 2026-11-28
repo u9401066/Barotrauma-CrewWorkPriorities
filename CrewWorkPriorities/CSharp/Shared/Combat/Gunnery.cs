@@ -45,6 +45,8 @@ namespace CrewWorkPriorities
             public static bool Sweep = true;
             /// <summary>Peace, nothing known out there, underway: the watch takes a turret that can aim ahead.</summary>
             public static bool WatchAhead = true;
+            /// <summary>At battle stations a bot radios where the hostiles are, and again when more come from another side.</summary>
+            public static bool Callouts = true;
 
             public static void Load(SectionReader r)
             {
@@ -64,6 +66,7 @@ namespace CrewWorkPriorities
                 ShootRocks = r.Bool("shootrocks", false);
                 Sweep = r.Bool("sweep", true);
                 WatchAhead = r.Bool("ahead", true);
+                Callouts = r.Bool("callouts", true);
             }
         }
 
@@ -171,6 +174,18 @@ namespace CrewWorkPriorities
         private const double AlertHold = 15.0;
         private static double alertUntil = double.NegativeInfinity;
         private static bool alerted;
+        /// <summary>Battle callouts: at most this often, the same side again only after BearingHold, at most MaxSides sides a line.</summary>
+        private const double BattleCallGap = 6.0;
+        private const double BearingHold = 25.0;
+        private const int MaxSides = 3;
+        /// <summary>No battle stations this long: the next fight starts with a new summary.</summary>
+        private const double CalmReset = 20.0;
+        /// <summary>Hostiles already called out (by the sonar or a battle callout), and when each side was last called out.</summary>
+        private static readonly HashSet<Character> reported = new HashSet<Character>();
+        private static readonly double[] sideSaid = new double[8];
+        private static bool stationsCalled;
+        private static double nextBattleCall;
+        private static double calmSince = double.NaN;
 
         public static void Reset()
         {
@@ -187,6 +202,11 @@ namespace CrewWorkPriorities
             lastNote = null;
             alertUntil = double.NegativeInfinity;
             alerted = false;
+            reported.Clear();
+            Array.Fill(sideSaid, double.NegativeInfinity);
+            stationsCalled = false;
+            nextBattleCall = 0;
+            calmSince = double.NaN;
             posts.Clear();
             postObjectives.Clear();
             Reserve = 0;
@@ -233,8 +253,10 @@ namespace CrewWorkPriorities
             AmmoStock.Update(mainSub, guns, now);
             if (Settings.Watch) { UpdateWatch(mainSub, prefab, now); }
             else { Release("已關閉"); }
-            if (Settings.CombatGunners > 0 && (WorldState.InCombat || Alert(now))) { UpdatePosts(mainSub, prefab, now); }
-            else { ReleasePosts(WorldState.InCombat ? "已關閉" : alerted ? "敵人離開射程" : "戰鬥結束"); }
+            bool stations = WorldState.InCombat || ((Settings.CombatGunners > 0 || Settings.Callouts) && Alert(now));
+            if (Settings.CombatGunners > 0 && stations) { UpdatePosts(mainSub, prefab, now); }
+            else { ReleasePosts(Settings.CombatGunners <= 0 ? "已關閉" : alerted ? "敵人離開射程" : "戰鬥結束"); }
+            BattleCallouts(mainSub, stations, now);
             if (!WorldState.InCombat && now >= alertUntil) { alerted = false; }
             if (Settings.Swap && WorldState.InCombat) { Place(prefab, now); }
             else { pending = null; }
@@ -316,7 +338,8 @@ namespace CrewWorkPriorities
                 postObjectives.Add(created);
                 Log($"[CWP] 戰鬥崗位：{bot.Name}（武器 {bot.GetSkillLevel(WeaponsSkill):0}）→ {gun.Name}（{(gun.Threat >= MinThreat ? $"威脅 {gun.Threat:0.#}" : $"射界有敵蹤 {gun.Facing:0.#}，還沒進射程")}）" +
                     $"｜可用 {crew.Count} 人，要上砲 {target} 座（有敵蹤的砲塔 {wanted.Count}），留 {Math.Max(0, crew.Count - target)} 人{ReserveWhy()}", Color.Orange);
-                Speech.Say(bot, Talk.Report, Topic.Gunnery, $"我去{gun.Name}！", "cwppost", 30f, fresh: true);
+                string lead = gun.Lead != null ? $"，{Bearing(gun.Lead.WorldPosition - mainSub.WorldPosition)}方有{gun.Lead.DisplayName}" : "";
+                Speech.Say(bot, Talk.Report, Topic.Gunnery, $"我去{gun.Name}{lead}！", "cwppost", 30f, fresh: true);
             }
             Reserve = Math.Max(0, crew.Count - posts.Count);
         }
@@ -568,6 +591,7 @@ namespace CrewWorkPriorities
             foreach (var gone in contacts.Where(kv => kv.Key.Removed || kv.Key.IsDead || now - kv.Value.Seen > ContactForget).Select(kv => kv.Key).ToList())
             {
                 contacts.Remove(gone);
+                reported.Remove(gone);
             }
             Callout(mainSub, now);
         }
@@ -621,19 +645,88 @@ namespace CrewWorkPriorities
                 string what = list.Count == 1 ? list[0].DisplayName : $"{list.Count} 個目標，最近的是 {list[0].DisplayName}";
                 string where = Where(list[0], mainSub);
                 Log($"[CWP] {via}：{caller.Name} 發現 {what}（{where}）", Color.LightBlue);
-                if (caller.IsBot && WorldState.IsAvailable(caller))
+                if (caller.IsBot && WorldState.IsAvailable(caller) &&
+                    Speech.Say(caller, Talk.Alert, Topic.Contact, $"{via}發現{what}，在{where}！", "cwpsonar", 0f))
                 {
-                    Speech.Say(caller, Talk.Alert, Topic.Contact, $"{via}發現{what}，在{where}！", "cwpsonar", 0f);
+                    foreach (var e in list) { reported.Add(e); }
+                    sideSaid[Side(list[0], mainSub)] = now;
                 }
             }
         }
 
         /// <summary>Direction and distance from the sub, e.g. "左下方 45 公尺".</summary>
-        private static string Where(Character enemy, Submarine mainSub)
+        private static string Where(Character enemy, Submarine mainSub) =>
+            $"{Bearings[Side(enemy, mainSub)]}方 {Meters(enemy, mainSub):0} 公尺";
+
+        private static int Side(Character enemy, Submarine mainSub) => BearingIndex(enemy.WorldPosition - mainSub.WorldPosition);
+
+        private static float Meters(Character enemy, Submarine mainSub) =>
+            Vector2.Distance(enemy.WorldPosition, mainSub.WorldPosition) * Physics.DisplayToRealWorldRatio;
+
+        /// <summary>
+        /// Battle stations on the radio: when they start, where the known hostiles are, side by side ("戰鬥崗位！左下方
+        /// Crawler ×2（40 公尺）、上方 Hammerhead（90 公尺）"); during the fight, hostiles nobody called out yet coming
+        /// from a side not called out for a while. Before, only a bot at the sonar called out new contacts, so with the
+        /// player at the sonar or the periscopes (the usual case) the fight started without a word about where.
+        /// The speaker: the bot that saw them, else a gunner at a post or the watch, else any bot that can talk.
+        /// </summary>
+        private static void BattleCallouts(Submarine mainSub, bool stations, double now)
         {
-            Vector2 d = enemy.WorldPosition - mainSub.WorldPosition;
-            int i = (int)Math.Round(Math.Atan2(d.Y, d.X) / (Math.PI / 4));
-            return $"{Bearings[(i + 8) % 8]}方 {d.Length() * Physics.DisplayToRealWorldRatio:0} 公尺";
+            if (!stations)
+            {
+                if (double.IsNaN(calmSince)) { calmSince = now; }
+                else if (stationsCalled && now - calmSince >= CalmReset)
+                {
+                    stationsCalled = false;
+                    reported.Clear();
+                }
+                return;
+            }
+            calmSince = double.NaN;
+            if (!Settings.Callouts || now < nextBattleCall) { return; }
+            reported.RemoveWhere(e => e.Removed || e.IsDead);
+            bool aware = Awareness.Enabled;
+            var known = Character.CharacterList.Where(e => Outside(e) &&
+                (aware ? Known(e, now) : Vector2.Distance(e.WorldPosition, mainSub.WorldPosition) <= Sonar.DefaultSonarRange)).ToList();
+            if (known.Count == 0) { return; }
+            string head;
+            List<IGrouping<int, Character>> sides;
+            if (!stationsCalled)
+            {
+                head = WorldState.InCombat ? "戰鬥崗位！" : "戒備！";
+                sides = known.GroupBy(e => Side(e, mainSub)).ToList();
+            }
+            else
+            {
+                var fresh = known.Where(e => !reported.Contains(e)).ToList();
+                if (fresh.Count == 0) { return; }
+                // More from a side just called out: nothing new to say.
+                foreach (var e in fresh) { reported.Add(e); }
+                sides = fresh.GroupBy(e => Side(e, mainSub)).Where(g => now - sideSaid[g.Key] >= BearingHold).ToList();
+                if (sides.Count == 0) { return; }
+                head = "又有敵人：";
+            }
+            sides = sides.OrderBy(g => g.Min(e => Meters(e, mainSub))).ToList();
+            string text = head + string.Join("、", sides.Take(MaxSides).Select(g => Describe(g, mainSub))) +
+                (sides.Count > MaxSides ? $"，另外還有 {sides.Count - MaxSides} 個方向" : "") + "！";
+            stationsCalled = true;
+            foreach (var e in known) { reported.Add(e); }
+            foreach (var g in sides) { sideSaid[g.Key] = now; }
+            nextBattleCall = now + BattleCallGap;
+            var nearest = sides[0].OrderBy(e => Meters(e, mainSub)).First();
+            var speaker = contacts.TryGetValue(nearest, out var seen) && Speech.CanSpeak(seen.By) && WorldState.IsAvailable(seen.By) ? seen.By
+                : Speech.Anyone(c => posts.ContainsKey(c) || c == watcher);
+            Log($"[CWP] 敵蹤通報{(speaker == null ? "（沒有能說話的 bot，只記在主控台）" : $"（{speaker.Name}）")}：{text}", Color.LightBlue);
+            if (speaker != null) { Speech.Say(speaker, Talk.Alert, Topic.Contact, text, "cwpbattle", 0f); }
+        }
+
+        /// <summary>One side for the radio: "左下方 Crawler ×2（40 公尺）", "上方 Mudraptor 等 3 個（55 公尺）".</summary>
+        private static string Describe(IGrouping<int, Character> side, Submarine mainSub)
+        {
+            var list = side.OrderBy(e => Meters(e, mainSub)).ToList();
+            var names = list.Select(e => e.DisplayName).Distinct().ToList();
+            string what = names.Count > 1 ? $"{names[0]} 等 {list.Count} 個" : list.Count > 1 ? $"{names[0]} ×{list.Count}" : names[0];
+            return $"{Bearings[side.Key]}方 {what}（{Meters(list[0], mainSub):0} 公尺）";
         }
 
         /// <summary>What the turret faces, e.g. "聲納（Eric）發現 Moloch（左下方 45 公尺）".</summary>
@@ -819,10 +912,13 @@ namespace CrewWorkPriorities
                 .FirstOrDefault();
         }
 
-        private static string Bearing(Vector2 v)
+        private static string Bearing(Vector2 v) => Bearings[BearingIndex(v)];
+
+        /// <summary>One of the 8 <see cref="Bearings"/> (0 = right, counter-clockwise).</summary>
+        private static int BearingIndex(Vector2 v)
         {
             int i = (int)Math.Round(Math.Atan2(v.Y, v.X) / (Math.PI / 4));
-            return Bearings[(i + 8) % 8];
+            return (i + 8) % 8;
         }
 
         /// <summary>The barrel points at <paramref name="pos"/> within <see cref="BeamHalf"/>.</summary>

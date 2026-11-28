@@ -46,6 +46,31 @@ CWP does nothing). Specific checks:
 | Medkits Assorted | Its kits fit in pockets; CWP's pocket logic uses any container. |
 | PerformanceEnhancement | Client-only; no effect on the server where CWP runs. In single player don't enable its "skip off-screen character updates" options (bots off screen would act less often). |
 
+## Submarines
+
+CWP reads each submarine's layout at round start instead of relying on fixed names, so vanilla and workshop subs work
+the same way:
+
+- **Storage zones** come from room names, cabinet labels and the devices in each room (medical, engineering, command,
+  ways out, armory, cargo). The console line `[CWP 收納] 分區：…` at round start shows how the sub was zoned;
+  `cwp_storage` lists every cabinet.
+- **Turrets** are scanned with their periscopes or controllers, loaders and firing arcs (re-scanned every 10 s); the
+  watch and battle stations use whatever the sub has.
+- **Ways out**: doors and hatches to the sea, docking ports that aren't docked, moonpools and open shafts.
+- Reactors, pumps, oxygen generators and suit lockers are found by their components, not by names.
+- Submarines docked to yours on the same team (shuttles, drones) count as part of the crew's sub for storage and
+  turrets.
+
+Tested on a dedicated server with 2.10.0: K-01 Nautilus (workshop), Humpback and Typhon. The self-test passed (35/35)
+on each, and zoning and the turret watch worked.
+
+What can differ from sub to sub:
+- A sub with few suit lockers ends up with suits on the floor. The floor-sweep report lists items no cabinet has room
+  for.
+- A turret with no controller linked to it can't be manned by bots (the same as in vanilla).
+- Battle stations start when a known hostile is inside a turret's range. On a small sub with short-range guns that
+  happens later than on a big one, by design.
+
 ## Not tested / limits
 
 - **Neurotrauma** and other medical overhauls: CWP's first aid follows the game's treatment data. With a different

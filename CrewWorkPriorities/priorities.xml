@@ -171,7 +171,15 @@
   crewlines：原版台詞裡「每個 bot 對同一件事各說一次」的那種，全船只說一次（60 秒內，乘上 cooldown 倍率）。
     逗號分隔的台詞 ID 開頭；預設 notreatableafflictions（「某某的傷勢極輕，我不認為需要浪費藥物」）。
     crewlines="" 關掉（每個 bot 照原版各說一次）。這項與 enabled 無關。
-  cwp_status 的「對話」那行：說了幾句（依類別、主題）、略過幾句（冷卻中、太密、等級、靜音、原版重複台詞）。
+  quietlines：原版的雜訊台詞，每個砲手、焊工、潛水員各自按冷卻一直重複（6 個砲手每人每 30 秒「開火！」），
+    改成全船同一種台詞 quiethold 秒（預設 45，乘上 cooldown 倍率）內只說一句。逗號分隔的台詞 ID 開頭，
+    可以個別指定秒數「ID:秒數」（例如 fireturret:90）。預設：
+      fireturret（開火／已投彈）、newtargetspotted／identifiedtargetspotted／unidentifiedtargetspotted（發現新目標）、
+      killedtarget（目標已死／命中要害／敵人倒下了）、sonartarget（聲納 N 點鐘方向；方位改由上面的戰鬥崗位通報說）、
+      leaksfixed（現在沒有漏洞了）、swappingoxygentank（正在更換氧氣罐）、getdivinggear（需要找一件潛水服）。
+    不在清單的原版台詞照舊（缺氧、流血、壓力、反應爐燃料、沒彈藥、友軍在射線上…這些是真的要處理的事）；
+    接受指令的「收到」沒有台詞 ID，無法分辨。quietlines="" 關掉（全部照原版）。這項與 enabled 無關。
+  cwp_status 的「對話」那行：說了幾句（依類別、主題）、略過幾句（冷卻中、太密、等級、靜音、原版重複台詞、原版雜訊台詞）。
   原版 bot 自己的台詞與通報（失火、破洞、受傷的通報圖示與聊天）不歸這裡管，仍由 <Awareness> 的 chatinterval/chatperbot 節流。
 
   急救：有人看到或得知（見「感知」）的受傷隊友（含玩家）會通報給知道這件事、有 rescue 工作的 bot；傷患危急（昏迷或生命 &lt; 50%）時，
@@ -328,6 +336,12 @@
         聽到：敵人的聲響傳到船內的人（最多 hearing × 3，同入侵者）。
       聲納新發現的敵人：操作者是 bot 時用無線電喊出「聲納發現 X，在左下方 45 公尺！」（同一個操作者每 10 秒最多一句，
       一次列出數量與最近的）；玩家操作時只記在主控台。同一個敵人消失 60 秒後再出現才會再報。
+      戰鬥崗位通報（callouts="true"）：戰鬥或戒備一開始，一個 bot 用無線電報出已知敵人的方位，依方向分組、近的先講
+      （「戰鬥崗位！左下方 Crawler ×2（40 公尺）、上方 Hammerhead（90 公尺）！」最多 3 個方向）；
+      戰鬥中又有沒報過的敵人、而且來自 25 秒內沒報過的方向時再補一句（「又有敵人：右方 Mudraptor（60 公尺）！」），
+      全船每 6 秒最多一句，已經被聲納報過的不重複。說話的人：發現它的 bot，其次是戰鬥崗位上的砲手或值班者，再其次任何能說話的 bot。
+      上砲位的人也會說方向（「我去 XX 砲塔，左下方有 Crawler！」）。以前只有 bot 坐聲納時才報方位，
+      玩家自己開船、看潛望鏡時整場戰鬥沒人說敵人從哪裡來。停戰 20 秒後下一場重新報。主控台「[CWP] 敵蹤通報（說的人）：…」。
       平時值班者會改坐「射界涵蓋已知敵蹤」的砲塔（不限射程，越近、越強的權重越高；要比目前的大 1.5 倍、
       hold 秒內不再換），敵人進入射程就能開火、進而觸發戰鬥崗位。只有聲納發現不會直接算戰鬥（路過的怪魚太多）。
     調度（swap="true"，只在戰鬥中）：每 2 秒依每座砲塔「瞄得到、射程內」的敵人算威脅值
@@ -348,7 +362,7 @@
       正在滅火、救倒地的人、穿潛水裝、逃命或和入侵者戰鬥的人不會被叫去。
       崗位優先度 combatpriority（預設 toppriority + 0.2 = 59.2）高於所有修理/補洞，低於滅火、穿潛水裝；
       有保留人手時，崗位上的砲手不離開砲塔去急救（交給保留的人）。
-      崗位不來回換人；敌人暫時離開射界時保留，威脅變少或危急損管時釋出威脅最低的，戰鬥結束或玩家下指令時解除。
+      崗位不來回換人；敵人暫時離開射界時保留，威脅變少或危急損管時釋出威脅最低的，戰鬥結束或玩家下指令時解除。
       砲塔暫時不能用（沒電、壞了、起火）超過 10 秒就解除崗位，那座砲塔 60 秒內不再派人；
       砲塔射界內沒有敵人超過 10 秒、而另一座有威脅的砲塔沒人用時，砲手改去那座。
       正在幫隊友送氧氣/開門、或正在切開自己出路的人不會被叫去上砲。
@@ -357,7 +371,7 @@
       裝填失敗一次就把裝填器列入忽略、喊「沒辦法裝填」後放棄砲塔；損管時助手的補彈藥任務又被降到最低，打一打就沒彈。
       現在有人在用的砲塔（bot 砲手或玩家坐在潛望鏡前）彈藥低於一半、或有一個裝填器的彈藥都用得差不多時，
       派一個有空的人「送砲彈」：補空格，或把低於 lowammo%（預設 25）的彈藥箱換成新的（舊箱帶走，剩的彈藥之後還能用），
-      一趣一個、補到沒有用完的格子為止；砲手照常射擊。同時只有一個送彈的人，先送已經打空、威脅大的砲塔。
+      一趟一個、補到沒有用完的格子為止；砲手照常射擊。同時只有一個送彈的人，先送已經打空、威脅大的砲塔。
       人選：沒有玩家指令、不是砲手/值班者、沒有在滅火/救倒地的人/穿潛水裝/送氧氣/切開出路，
       依「profile 有 loaditems 加 15 減 距離 減 醫師 20 減 機械/電機技能較高者×0.25」挑最高的；
       送彈優先度 combatpriority - 0.1（預設 59.1），高於修理/補洞、低於戰鬥崗位。危急損管時不派人（人手全去搶修）。
@@ -886,6 +900,17 @@
     「X 收進 Y」「搬運完成：收好 N 件」。
   陪同的「自己出船」（2.9.0）改成共用的子工作，搬運從船上出去、從殘骸裡出來都用同一套。
 
+  戰鬥崗位通報方位（<Gunnery callouts>）：以前只有 bot 坐在聲納前、新發現敵人時才用無線電說方向（陪同出艙也是這樣報），
+    玩家自己開船或看潛望鏡時整場戰鬥沒人說敵人從哪裡來（你那場只報了 2 次）。現在戰鬥或戒備一開始就有人報
+    「戰鬥崗位！左下方 Crawler ×2（40 公尺）、上方 Hammerhead（90 公尺）！」，之後有別的方向來的新敵人再補報；
+    上砲位的人也說「我去 XX 砲塔，左下方有 Crawler！」。
+  原版雜訊台詞（<Speech quietlines quiethold>）：那場約 200 句原版台詞，大多是每個砲手各自的「已投彈/開火」「發現新目標」
+    「目標已死/命中要害」、聲納的「N 點鐘方向」、「現在沒有漏洞了」「正在更換氧氣罐」「需要找一件潛水服」。
+    現在這幾種全船 45 秒只說一句；缺氧、流血、壓力、沒彈藥、反應爐燃料這些要處理的照舊。cwp_status 會算擋掉幾句。
+  實測（專用伺服器）：K-01 Nautilus 四隻爬行者 → 「戒備！上方、左方、下方 藻鬃爬行者（35 公尺）！」，6 秒後補「又有敵人：右方…」；
+    4 個 bot 各說一次「開火」「目標已死」「沒彈藥了」→ 前兩種各 1 句、擋掉 6 句，「沒彈藥了」4 句照說。
+    換潛艇：Humpback、Typhon 自我測試 35/35，分區與砲塔值班正常（cwp:quiet、伺服器指令 submarine 名稱）。
+
   程式結構：CSharp/Shared 依功能分成 Core、Combat、Medical、DamageControl、Logistics、Escort、Navigation、Dev 八個資料夾，
     陪同的目標拆成四個檔；說明在 CSharp/README.md。LuaCs 會讀子資料夾，遊戲裡沒有差別。
 -->
@@ -911,12 +936,12 @@
   <!-- 感知：bot 只處理船員看到、聽到、被告知、警報或技能察覺的事；enabled="false" 恢復全知 -->
   <Awareness enabled="true" hearing="600" shout="800" skill="60" skillrange="1000" playerreports="true" chatinterval="2" chatperbot="8" awayalerts="true" />
   <!-- 對話：level off/quiet/normal/chatty；mute 可關掉整個主題（例如 mute="tidy,outfit"）；log 把說出的話也寫進主控台 -->
-  <Speech enabled="true" level="chatty" cooldown="1" perbot="6" crew="2" chatter="30" log="true" mute="" crewlines="notreatableafflictions" />
+  <Speech enabled="true" level="chatty" cooldown="1" perbot="6" crew="2" chatter="30" log="true" mute="" crewlines="notreatableafflictions" quietlines="fireturret,newtargetspotted,identifiedtargetspotted,unidentifiedtargetspotted,killedtarget,sonartarget,leaksfixed,swappingoxygentank,getdivinggear" quiethold="45" />
   <!-- 游泳順暢化（抄捷徑、過頭算到、弧線過彎、游泳/走路不來回切換）；enabled="false" 恢復原版 -->
   <Swimming enabled="true" />
   <!-- 砲塔值班（離港時永遠一人站崗）、戰鬥崗位（戰鬥中面向敵蹤的砲塔都派人，船沒受損只留一人應變）、依威脅調度砲手與戰鬥中送砲彈；watch/swap/ammorunner="false"、combatgunners="0" 關閉；
        shootrocks="false" 不打擋路的可破壞岩石（航道上會傷船的冰刺照打）；sweep：沒目標時來回掃、潛望鏡沿砲口看得更遠；ahead：沒敵蹤時值班坐瞄得到前方的砲塔 -->
-  <Gunnery watch="true" watchpriority="50" swap="true" swaprange="800" swapskill="10" hold="15" combatgunners="6" combatpriority="59.2" repairshare="0.4" crisisshare="0.6" ammorunner="true" lowammo="25" shootrocks="false" sweep="true" ahead="true" />
+  <Gunnery watch="true" watchpriority="50" swap="true" swaprange="800" swapskill="10" hold="15" combatgunners="6" combatpriority="59.2" repairshare="0.4" crisisshare="0.6" ammorunner="true" lowammo="25" shootrocks="false" sweep="true" ahead="true" callouts="true" />
   <!-- 彈藥庫存（平時）：補滿裝填中的箱子、合併殘彈、空箱優先回收成新箱（make="auto"：沒空箱才用材料做新的）、
        每格裝填器留 reserve 箱備用、地上的空彈藥箱放上架、空貨箱拿去拆掉；不足時靠港用無線電提醒 -->
   <AmmoStock enabled="true" merge="true" topup="true" make="auto" reserve="1" scrapcrates="true" priority="30" />

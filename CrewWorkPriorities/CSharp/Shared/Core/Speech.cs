@@ -80,6 +80,15 @@ namespace CrewWorkPriorities
         /// </summary>
         public static Identifier[] CrewLines = { "notreatableafflictions".ToIdentifier() };
         private const float CrewLineHold = 60f;
+        /// <summary>
+        /// Vanilla noise every gunner, welder and diver repeats on their own cooldown ("Firing!", "New target spotted!",
+        /// "Target down!", the sonar's clock bearings, "All leaks fixed", "Swapping the oxygen tank"): one line per id
+        /// prefix for the whole crew, then quiet for its hold (<see cref="QuietHold"/> unless given as id:seconds).
+        /// </summary>
+        public const string QuietDefault = "fireturret,newtargetspotted,identifiedtargetspotted,unidentifiedtargetspotted,killedtarget," +
+            "sonartarget,leaksfixed,swappingoxygentank,getdivinggear";
+        public static (Identifier Prefix, float Hold)[] QuietLines = Array.Empty<(Identifier, float)>();
+        public static float QuietHold = 45f;
 
         // ---------- state ----------
 
@@ -109,6 +118,9 @@ namespace CrewWorkPriorities
         private static int mutedRepeat, mutedBusy, mutedLevel, mutedTopic, mutedStale, mutedVanilla;
         /// <summary>When a crew-wide vanilla line (by its full id, e.g. per patient) was last let through.</summary>
         private static readonly Dictionary<Identifier, double> crewLineSaid = new Dictionary<Identifier, double>();
+        /// <summary>When a quiet vanilla line (by its prefix: every "killedtarget…" is one) was last let through.</summary>
+        private static readonly Dictionary<Identifier, double> quietSaid = new Dictionary<Identifier, double>();
+        private static int mutedQuiet;
         /// <summary>Our own lines going out (not subject to the vanilla dedupe).</summary>
         private static bool sending;
 
@@ -121,8 +133,9 @@ namespace CrewWorkPriorities
             crewFree = chatterFree = 0;
             Array.Clear(said, 0, said.Length);
             Array.Clear(topicSaid, 0, topicSaid.Length);
-            mutedRepeat = mutedBusy = mutedLevel = mutedTopic = mutedStale = mutedVanilla = 0;
+            mutedRepeat = mutedBusy = mutedLevel = mutedTopic = mutedStale = mutedVanilla = mutedQuiet = 0;
             crewLineSaid.Clear();
+            quietSaid.Clear();
         }
 
         /// <summary>&lt;Speech&gt; in priorities.xml.</summary>
@@ -151,28 +164,60 @@ namespace CrewWorkPriorities
             Muted = muted;
             // crewlines="" turns it off.
             CrewLines = r.Ids("crewlines", "notreatableafflictions");
+            QuietHold = r.Float("quiethold", 45f, 1f, 3600f);
+            var quiet = new List<(Identifier, float)>();
+            // quietlines="" lets every vanilla line through again.
+            foreach (var token in (r.Text("quietlines") ?? QuietDefault).Split(new[] { ',', ' ', ';' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                string[] parts = token.Split(':');
+                float hold = QuietHold;
+                if (parts.Length > 2 || parts[0].Length == 0 ||
+                    (parts.Length == 2 && !float.TryParse(parts[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out hold)))
+                {
+                    r.Warn($"Speech：quietlines 的「{token}」看不懂（格式：識別碼 或 識別碼:秒數）");
+                    continue;
+                }
+                quiet.Add((parts[0].ToIdentifier(), MathHelper.Clamp(hold, 1f, 3600f)));
+            }
+            QuietLines = quiet.ToArray();
         }
 
         /// <summary>
         /// Character.Speak prefix: a vanilla line on the crew-wide list goes out once for everyone ("X's injuries are
-        /// minor" from every bot in turn otherwise); our own lines and anything else pass.
+        /// minor" from every bot in turn otherwise); a quiet line once per prefix and hold for the whole crew; our own
+        /// lines and anything else pass.
         /// </summary>
         public static bool VanillaSpeakPrefix(Character __instance, string message, Identifier identifier)
         {
             try
             {
-                if (sending || identifier.IsEmpty || CrewLines.Length == 0 || string.IsNullOrEmpty(message) || !Config.IsAuthority) { return true; }
+                if (sending || identifier.IsEmpty || string.IsNullOrEmpty(message) || !Config.IsAuthority) { return true; }
+                if (CrewLines.Length == 0 && QuietLines.Length == 0) { return true; }
                 if (__instance == null || !__instance.IsBot || !__instance.IsOnPlayerTeam || __instance.SpeechImpediment >= 100f) { return true; }
                 string id = identifier.Value;
-                if (!CrewLines.Any(prefix => id.StartsWith(prefix.Value, StringComparison.OrdinalIgnoreCase))) { return true; }
                 double now = Timing.TotalTime;
-                if (crewLineSaid.TryGetValue(identifier, out double last) && now - last < CrewLineHold * CooldownScale)
+                if (CrewLines.Any(prefix => id.StartsWith(prefix.Value, StringComparison.OrdinalIgnoreCase)))
                 {
-                    mutedVanilla++;
-                    return false;
+                    if (crewLineSaid.TryGetValue(identifier, out double last) && now - last < CrewLineHold * CooldownScale)
+                    {
+                        mutedVanilla++;
+                        return false;
+                    }
+                    if (crewLineSaid.Count > PruneAt) { crewLineSaid.Clear(); }
+                    crewLineSaid[identifier] = now;
+                    return true;
                 }
-                if (crewLineSaid.Count > PruneAt) { crewLineSaid.Clear(); }
-                crewLineSaid[identifier] = now;
+                foreach (var (prefix, hold) in QuietLines)
+                {
+                    if (!id.StartsWith(prefix.Value, StringComparison.OrdinalIgnoreCase)) { continue; }
+                    if (quietSaid.TryGetValue(prefix, out double last) && now - last < hold * CooldownScale)
+                    {
+                        mutedQuiet++;
+                        return false;
+                    }
+                    quietSaid[prefix] = now;
+                    return true;
+                }
                 return true;
             }
             catch (Exception e) { Patches.Log("Speech.VanillaSpeak", e); return true; }
@@ -348,6 +393,7 @@ namespace CrewWorkPriorities
             if (mutedLevel > 0) { skipped.Add($"等級 {mutedLevel}"); }
             if (mutedTopic > 0) { skipped.Add($"靜音 {mutedTopic}"); }
             if (mutedVanilla > 0) { skipped.Add($"原版重複台詞 {mutedVanilla}"); }
+            if (mutedQuiet > 0) { skipped.Add($"原版雜訊台詞 {mutedQuiet}"); }
             string waiting = queue.Count > 0 ? $"｜排隊中 {queue.Count}" : "";
             string muted = Muted.Count > 0 ? $"｜靜音主題：{string.Join("、", Muted.Select(t => TopicNames[(int)t]))}" : "";
             return $"對話（{LevelNames[(int)Level]}）：說了 {total} 句" +

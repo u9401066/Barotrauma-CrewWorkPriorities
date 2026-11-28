@@ -23,5 +23,7 @@ Generated files go to `tools/work/` (git-ignored).
 commands into `LocalMods/CrewWorkPriorities/devtest_cmd.txt` (read once a second): server console commands
 (`gamemode 0`, `botcount 6`, `startgame`) and `cwp:` commands: `cwp:selftest`, `cwp:bots`, `cwp:inv`, `cwp:orders`,
 `cwp:arms`, `cwp:scenario <name>` with `suit`, `recharge`, `refill`, `rotate`, `floor`, `floor2`, `pockets`,
-`escortkit guard|assist`, `escortout [flood]`, `trail`, `battle [species] [count]`, `haul`, `wounded`. Results are
+`escortkit guard|assist`, `escortout [flood]`, `trail`, `battle [species] [count]`, `haul`, `wounded`; `cwp:quiet` (vanilla
+noise lines go out once per crew). Switch the submarine with the console command `submarine <name>` before
+`startgame`. Results are
 `[CWP 測試]` lines in the server output. Delete `devtest.flag` afterwards.
