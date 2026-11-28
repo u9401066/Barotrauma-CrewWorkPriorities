@@ -98,6 +98,7 @@ namespace CrewWorkPriorities
                     break;
                 case "scenario": Scenario(parts.Length > 1 ? parts[1] : "", parts); break;
                 case "quiet": QuietTest(); break;
+                case "shelves": Log(Shelves()); break;
                 default: Log($"不認得 cwp:{command}", Color.Orange); break;
             }
         }
@@ -127,6 +128,29 @@ namespace CrewWorkPriorities
             Log($"quiet：{bots.Count} 個 bot 各說 fireturret、killedtarget、outofammo 一次；預期 fireturret 與 killedtarget 各只出現 1 句，" +
                 $"outofammo {bots.Count} 句（不在清單）｜之前：{before}");
             After(3, "quiet", () => Log($"quiet 之後：{Speech.Summary()}"));
+        }
+
+        /// <summary>Crate shelves of our sub, the crates on them and whether storage counts them as cabinets.</summary>
+        private static string Shelves()
+        {
+            var sb = new StringBuilder("貨架：");
+            int shelves = 0, crates = 0, stored = 0;
+            foreach (var shelf in Item.ItemList.Where(i => !i.Removed && WorldState.IsCrewSub(i.Submarine) && i.ParentInventory == null &&
+                i.GetComponent<ItemContainer>() is ItemContainer c && c.ItemsUseInventoryPlacement && !c.HideItems && Storage.IsStorageLike(i)))
+            {
+                shelves++;
+                var inside = shelf.OwnInventory.AllItems.ToList();
+                sb.Append($"\n  {shelf.Name} @ {Storage.HullName(shelf.CurrentHull)}（{inside.Count}/{shelf.GetComponent<ItemContainer>().Capacity}）：");
+                foreach (var crate in inside)
+                {
+                    crates++;
+                    bool box = Storage.IsStorage(crate);
+                    if (box) { stored++; }
+                    sb.Append($"{crate.Name}{(box ? "［收納櫃］" : "")}（{crate.OwnInventory?.AllItems.Count() ?? 0} 件） ");
+                }
+            }
+            sb.Append($"\n  共 {shelves} 個貨架、{crates} 個箱子，其中 {stored} 個算收納櫃");
+            return sb.ToString();
         }
 
         // ---------------- checks without a round (real prefabs: vanilla and every enabled mod) ----------------
@@ -708,6 +732,76 @@ namespace CrewWorkPriorities
                     }
                     break;
                 }
+                case "fuel":
+                {
+                    // The reactor's rods worn down to 8%: a bot should bring a fresh rod before they run out.
+                    var reactorItem = Item.ItemList.FirstOrDefault(i => !i.Removed && i.Submarine == Submarine.MainSub && i.GetComponent<Reactor>() != null && !i.NonInteractable);
+                    var container = reactorItem?.GetComponent<ItemContainer>();
+                    if (container == null || !Prefab("fuelrod", out var rodPrefab)) { Log("主潛艇沒有反應爐或燃料棒", Color.Orange); return; }
+                    var reactor = reactorItem.GetComponent<Reactor>();
+                    var rods = container.Inventory.AllItems.Where(i => i.HasTag("reactorfuel".ToIdentifier())).ToList();
+                    if (rods.Count == 0) { spawner.AddItemToSpawnQueue(rodPrefab, container.Inventory, condition: 8f); }
+                    foreach (var rod in rods) { rod.Condition = rod.MaxCondition * 0.08f; }
+                    reactor.PowerOn = true;
+                    reactor.AutoTemp = true;
+                    // A spare rod in a cabinet near the reactor (sandbox subs often have none).
+                    // A spare rod on the floor next to the reactor (sandbox subs often have none in the cabinets).
+                    spawner.AddItemToSpawnQueue(rodPrefab, reactorItem.WorldPosition + new Vector2(-120f, 0f));
+                    Log($"情境 fuel：{reactorItem.Name} 的燃料棒 {rods.Count} 根都改成 8%，反應爐旁邊地上放一根備用燃料棒");
+                    for (int sec = 5; sec <= 120; sec += 5)
+                    {
+                        int at = sec;
+                        After(at, "fuel watch", () => Log($"情境 fuel +{at}s：{ReactorFuel.Summary()}｜反應爐裡：" +
+                            string.Join("、", container.Inventory.AllItems.Select(i => $"{i.Name} {i.ConditionPercentage:0}%"))));
+                    }
+                    break;
+                }
+                case "boss":
+                {
+                    // A boss right of the sub, idle (no clients): known through the periscopes, it should start the boss fight.
+                    var sub = Submarine.MainSub;
+                    string species = parts.Length > 2 ? parts[2] : "moloch";
+                    float radius = Math.Max(sub.Borders.Width, sub.Borders.Height) / 2f + 1500f;
+                    var pos = sub.WorldPosition + new Vector2(radius, 0f);
+                    spawner.AddCharacterToSpawnQueue(species.ToIdentifier(), pos, c => Log($"情境 boss：{c.DisplayName}（戰力 {c.Params.AI?.CombatStrength ?? 0:0}、生命 {c.MaxVitality:0}，BOSS={Gunnery.IsBoss(c)}）出現在 {(c.WorldPosition - sub.WorldPosition) / 100f}"));
+                    Log($"情境 boss：在船右方 {radius / 100f:0} 公尺放一隻 {species}");
+                    for (int sec = 5; sec <= 90; sec += 5)
+                    {
+                        int at = sec;
+                        After(at, "boss watch", () =>
+                        {
+                            var bots = ManagedBots().ToList();
+                            int suited = bots.Count(c => HumanAIController.HasDivingSuit(c));
+                            Log($"情境 boss +{at}s：BOSS 戰={Gunnery.BossActive}（{Gunnery.Boss?.DisplayName ?? "無"}）穿潛水衣={DamageControl.SuitUp}，{suited}/{bots.Count} 人穿著｜{Gunnery.Summary()}");
+                        });
+                    }
+                    break;
+                }
+                case "medic":
+                {
+                    // The medic with no medicine on them and a crewmate bleeding: someone should bring the medic some.
+                    var medic = ManagedBots().FirstOrDefault(c => c.IsMedic);
+                    var bot = ManagedBots().FirstOrDefault(c => c != medic);
+                    if (medic == null || bot == null || !AfflictionPrefab.Prefabs.TryGet("bleeding".ToIdentifier(), out AfflictionPrefab bleed) ||
+                        !AfflictionPrefab.Prefabs.TryGet("lacerations".ToIdentifier(), out AfflictionPrefab cut)) { Log("要醫師和另一個 bot", Color.Orange); return; }
+                    var medicine = medic.Inventory.FindAllItems(i => ItemCatalog.Of(i)?.IsMedicine == true, recursive: true).ToList();
+                    foreach (var m in medicine) { Entity.Spawner.AddItemToRemoveQueue(m); }
+                    var torso = bot.AnimController.GetLimb(LimbType.Torso);
+                    bot.CharacterHealth.ApplyAffliction(torso, cut.Instantiate(25f));
+                    bot.CharacterHealth.ApplyAffliction(torso, bleed.Instantiate(10f));
+                    Log($"情境 medic：拿走 {medic.Name} 身上的 {medicine.Count} 件藥；{bot.Name} 撕裂傷 25、出血 10");
+                    for (int sec = 5; sec <= 90; sec += 5)
+                    {
+                        int at = sec;
+                        After(at, "medic watch", () =>
+                        {
+                            var mm = ((HumanAIController)medic.AIController).ObjectiveManager;
+                            int carried = medic.Inventory.FindAllItems(i => ItemCatalog.Of(i)?.IsMedicine == true, recursive: true).Count();
+                            Log($"情境 medic +{at}s：{medic.Name} 身上的藥 {carried} 件，做 {mm.CurrentObjective?.Identifier.Value ?? "無"}｜{bot.Name} 生命 {AIObjectiveRescueAll.GetVitalityFactor(bot):0}% 出血 {bot.Bleeding:0}｜{Teamwork.Summary()}");
+                        });
+                    }
+                    break;
+                }
                 case "battle":
                 {
                     // Monsters on every side of an undamaged sub: the crew should man the turrets that face them.
@@ -731,7 +825,7 @@ namespace CrewWorkPriorities
                     break;
                 }
                 default:
-                    Log($"情境：suit / recharge / refill / rotate / floor / pockets / escortkit [guard|assist] / trail / floor2 / escortout [flood] / battle [物種] [數量] / haul / wounded", Color.Orange);
+                    Log($"情境：suit / recharge / refill / rotate / floor / pockets / escortkit [guard|assist] / trail / floor2 / escortout [flood] / battle [物種] [數量] / haul / wounded / fuel / boss [物種] / medic", Color.Orange);
                     break;
             }
         }

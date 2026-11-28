@@ -1,16 +1,18 @@
-2.10.0
-- New order "Haul it aboard" (on any item): carried home with the same kind lying nearby, as many trips as it takes.
-- Casualty care: badly hurt bots back out of the fight and go to the medic; no badly hurt rescuers; outside rescue no longer waits on distant enemies while the patient bleeds; no more opiates past 25% overdose.
-- Diving suits put away promptly after a fight; faster floor sweeping.
-- Compatibility report at the first round start (cwp_compat).
-- Battle stations: a bot radios where the hostiles are (by side and distance), and again when more come from another side.
-- Vanilla noise ("Firing!", "Target down", "New target spotted", sonar bearings, "All leaks fixed"...) once per 45 s for the whole crew.
+2.11.0 (first Workshop release)
+- Refuel ahead: a fresh fuel rod is loaded before the reactor runs dry (no more blackouts that send the sub into the rocks).
+- Boss fights: battle stations at once, every turret manned, aim at the nearest body part, posts kept, everyone suited up first.
+- Teamwork: clear the path for a stuck crewmate, bring medicine to a medic who ran out, bring ammo to an empty gun.
+- Stuck bots: crew-wide stuck spots, trap spots left alone, a last-resort push past physics snags.
+- Crate shelves used as storage; ammo boxes off the floor when the shelves are full.
+- Battle stations: bearings of the hostiles on the radio; vanilla gunner chatter once per 45 s for the whole crew.
+- New order "Haul it aboard"; casualty care (badly hurt bots go to the medic); compatibility report (cwp_compat).
 Full changelog: https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/CHANGELOG.md
 
-2.10.0
-- 新指令「搬回船上」（在任何物品上）：連同旁邊同樣的東西搬回船上，來回幾趟都自動。
-- 傷兵後送：重傷的 bot 退出戰鬥去找醫師；不派重傷的人去救人；傷患失血時出艙救援不再等遠處的敵人；鴉片類中毒 25% 後不再給止痛藥。
-- 戰鬥後馬上收潛水裝；地板巡查變快。
-- 第一回合開始時的相容性報告（cwp_compat）。
-- 戰鬥崗位：有人用無線電報敵人的方向和距離，別的方向又來敵人時再報。
-- 原版雜訊台詞（開火、目標已死、發現新目標、聲納方位、沒有漏洞了…）全船 45 秒只說一句。
+2.11.0（第一個工作坊版本）
+- 燃料預補：反應爐燒完之前就裝新的燃料棒（不再停電撞岩壁）。
+- BOSS 戰：立刻戰鬥崗位、所有砲塔派人、瞄準最近的部位、崗位不撤、先穿好潛水衣。
+- 協作：幫卡住的人清路、醫師沒藥有人送、槍打空有人送彈藥。
+- 卡住的 bot：全船共用卡點記憶、陷阱點先不撿、物理卡住時推一把。
+- 貨架當收納櫃用；彈藥架滿了的彈藥箱不再丟在地上。
+- 戰鬥崗位用無線電報敵人方位；原版砲手的雜訊台詞全船 45 秒一句。
+- 新指令「搬回船上」；傷兵後送（重傷的 bot 去找醫師）；相容性報告（cwp_compat）。

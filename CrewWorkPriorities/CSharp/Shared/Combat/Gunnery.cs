@@ -47,6 +47,10 @@ namespace CrewWorkPriorities
             public static bool WatchAhead = true;
             /// <summary>At battle stations a bot radios where the hostiles are, and again when more come from another side.</summary>
             public static bool Callouts = true;
+            /// <summary>A hostile this strong (combat strength; vitality when it has none) is a boss (0 = off).</summary>
+            public static float BossStrength = 800f;
+            /// <summary>Battle stations and diving suits once a known boss is this close (pixels; set in metres).</summary>
+            public static float BossRange = 9000f;
 
             public static void Load(SectionReader r)
             {
@@ -67,6 +71,8 @@ namespace CrewWorkPriorities
                 Sweep = r.Bool("sweep", true);
                 WatchAhead = r.Bool("ahead", true);
                 Callouts = r.Bool("callouts", true);
+                BossStrength = r.Float("bossstrength", 800f, 0f, 100000f);
+                BossRange = r.Float("bossrange", 90f, 20f, 300f) * 100f;
             }
         }
 
@@ -186,6 +192,25 @@ namespace CrewWorkPriorities
         private static bool stationsCalled;
         private static double nextBattleCall;
         private static double calmSince = double.NaN;
+        /// <summary>Boss fight: a known boss within BossRange (held this long after it was last there).</summary>
+        private const double BossHold = 20.0;
+        private static double bossUntil = double.NegativeInfinity;
+        private static Character boss;
+        private static readonly HashSet<Character> bossesCalled = new HashSet<Character>();
+        /// <summary>More posts than needed since then: released only after <see cref="ReleaseDelay"/> (hostiles circle in and out of the arcs).</summary>
+        private const double ReleaseDelay = 8.0;
+        private static double excessSince = double.NaN;
+
+        /// <summary>A boss is close: every turret that can bear is manned, posts stay, everyone suits up.</summary>
+        public static bool BossActive => Settings.BossStrength > 0f && Timing.TotalTime < bossUntil;
+        public static Character Boss => BossActive ? boss : null;
+
+        internal static bool IsBoss(Character enemy)
+        {
+            if (Settings.BossStrength <= 0f || enemy == null) { return false; }
+            float strength = enemy.Params.AI?.CombatStrength ?? 0f;
+            return (strength > 0f ? strength : enemy.MaxVitality) >= Settings.BossStrength;
+        }
 
         public static void Reset()
         {
@@ -207,6 +232,10 @@ namespace CrewWorkPriorities
             stationsCalled = false;
             nextBattleCall = 0;
             calmSince = double.NaN;
+            bossUntil = double.NegativeInfinity;
+            boss = null;
+            bossesCalled.Clear();
+            excessSince = double.NaN;
             posts.Clear();
             postObjectives.Clear();
             Reserve = 0;
@@ -253,7 +282,8 @@ namespace CrewWorkPriorities
             AmmoStock.Update(mainSub, guns, now);
             if (Settings.Watch) { UpdateWatch(mainSub, prefab, now); }
             else { Release("已關閉"); }
-            bool stations = WorldState.InCombat || ((Settings.CombatGunners > 0 || Settings.Callouts) && Alert(now));
+            BossWatch(mainSub, now);
+            bool stations = WorldState.InCombat || ((Settings.CombatGunners > 0 || Settings.Callouts) && Alert(now)) || BossActive;
             if (Settings.CombatGunners > 0 && stations) { UpdatePosts(mainSub, prefab, now); }
             else { ReleasePosts(Settings.CombatGunners <= 0 ? "已關閉" : alerted ? "敵人離開射程" : "戰鬥結束"); }
             BattleCallouts(mainSub, stations, now);
@@ -297,6 +327,8 @@ namespace CrewWorkPriorities
             // hostile (out of range yet, circling): manned before they come in, not after.
             var hot = guns.Where(g => g.Threat >= MinThreat && Manable(g)).OrderByDescending(g => g.Threat).ToList();
             var wanted = hot.Concat(guns.Where(g => g.Threat < MinThreat && g.Facing >= MinFacing && Manable(g)).OrderByDescending(g => g.Facing)).ToList();
+            // A boss fight: every turret gets a gunner (the boss circles the sub, and every periscope manned sees what else comes).
+            if (BossActive) { wanted.AddRange(guns.Where(g => Manable(g) && !wanted.Contains(g))); }
             // A gunner at a turret with nothing in its arc moves to a threatened one nobody mans.
             bool unmannedHot = hot.Any(g => !posts.Values.Any(p => p.Gun.Item == g.Item));
             bool unmanned = wanted.Any(g => !posts.Values.Any(p => p.Gun.Item == g.Item));
@@ -314,7 +346,13 @@ namespace CrewWorkPriorities
             }
             // Hostiles out of every turret's arc for a moment: keep the posts as they are.
             int target = wanted.Count == 0 ? posts.Count : Math.Min(Math.Min(wanted.Count, Math.Max(1, crew.Count - reserve)), Settings.CombatGunners);
-            while (posts.Count > target)
+            // A boss circles in and out of the arcs: the posts stay (a crisis still takes hands for the repairs).
+            if (BossActive && DamageControl.Level < 2) { target = Math.Max(target, Math.Min(posts.Count, Math.Max(1, crew.Count - reserve))); }
+            // Fewer posts needed: only once that has lasted a few seconds (or the repairs are critical), no ping-pong.
+            if (posts.Count <= target) { excessSince = double.NaN; }
+            else if (double.IsNaN(excessSince)) { excessSince = now; }
+            bool release = DamageControl.Level >= 2 || (!double.IsNaN(excessSince) && now - excessSince >= ReleaseDelay);
+            while (release && posts.Count > target)
             {
                 var weakest = posts.OrderBy(p => p.Value.Gun.Threat).ThenBy(p => p.Value.Gun.Facing).First().Key;
                 ReleasePost(weakest, DamageControl.Level >= 2 ? "危急損管，人手轉去搶修" : DamageControl.Active ? "要損管，人手轉去修" : "砲塔威脅降低");
@@ -371,12 +409,15 @@ namespace CrewWorkPriorities
         /// </summary>
         private static int ReserveFor(int crew)
         {
+            // A boss: killing it is the damage control. One hand for leaks; in a crisis the repair share, not the crisis share.
+            if (BossActive) { return DamageControl.Level >= 2 ? (int)Math.Round(crew * Settings.RepairShare) : crew >= 3 ? 1 : 0; }
             if (DamageControl.Level >= 2) { return (int)Math.Round(crew * Settings.CrisisShare); }
             if (DamageControl.Active) { return (int)Math.Round(crew * Settings.RepairShare); }
             return crew >= 3 ? 1 : 0;
         }
 
         private static string ReserveWhy() =>
+            BossActive ? (DamageControl.Level >= 2 ? "BOSS 戰＋危急損管" : "BOSS 戰，只留一人補洞") :
             DamageControl.Level >= 2 ? "危急損管" : DamageControl.Active ? "損管/急救" : "待命（船沒受損，至少留一人應變）";
 
         private static Character PickGunner(List<Character> crew, Gun gun, double now)
@@ -503,11 +544,13 @@ namespace CrewWorkPriorities
                 bool far = !aware && Vector2.Distance(enemy.WorldPosition, mainSub.WorldPosition) > Sonar.DefaultSonarRange;
                 float strength = enemy.Params.AI?.CombatStrength ?? enemy.MaxVitality;
                 float weight = MathHelper.Clamp(strength / 100f, 0.5f, 20f) * Math.Min(enemy.AITurretPriority, 3f);
+                bool big = IsBoss(enemy);
                 foreach (var g in guns)
                 {
-                    if (!g.Turret.IsWithinAimingRadius(enemy.WorldPosition)) { continue; }
+                    // A boss is as long as the sub: its nearest part the turret can aim at counts, not its centre.
+                    if (!AimPoint(g, enemy, big, out Vector2 aim)) { continue; }
                     float reach = Math.Max(g.Turret.AIRange, 1000f) * ThreatReach;
-                    float dist = Vector2.Distance(enemy.WorldPosition, g.Item.WorldPosition);
+                    float dist = Vector2.Distance(aim, g.Item.WorldPosition);
                     // Closer counts more: x1.5 point blank, x0.5 at the edge of the range, fading beyond it.
                     float score = weight * (dist <= reach ? 1.5f - dist / reach : 0.5f * reach / dist);
                     if (dist <= reach) { g.Threat += score; }
@@ -545,6 +588,79 @@ namespace CrewWorkPriorities
         private static bool Outside(Character enemy) =>
             WorldState.IsHostile(enemy) && enemy.AITurretPriority > 0f && !WorldState.IsCrewSub(enemy.Submarine) &&
             (enemy.IsHuman || enemy.CurrentHull == null);
+
+        /// <summary>Where the turret would aim at <paramref name="enemy"/>: its centre, or for a boss its nearest limb in the arc.</summary>
+        private static bool AimPoint(Gun g, Character enemy, bool big, out Vector2 aim)
+        {
+            aim = enemy.WorldPosition;
+            if (!big || enemy.AnimController?.Limbs == null)
+            {
+                return g.Turret.IsWithinAimingRadius(aim);
+            }
+            float best = float.MaxValue;
+            bool found = false;
+            foreach (var limb in enemy.AnimController.Limbs)
+            {
+                if (limb == null || limb.IsSevered || limb.Removed) { continue; }
+                var p = limb.WorldPosition;
+                if (!g.Turret.IsWithinAimingRadius(p)) { continue; }
+                float d = Vector2.DistanceSquared(p, g.Item.WorldPosition);
+                if (d < best)
+                {
+                    best = d;
+                    aim = p;
+                    found = true;
+                }
+            }
+            return found;
+        }
+
+        /// <summary>
+        /// A known boss (see <see cref="IsBoss"/>) within <see cref="Settings.BossRange"/> starts the boss fight: battle
+        /// stations before it is in range, every turret that can bear on any part of it manned, the posts kept while it
+        /// circles, one hand left for the leaks (DamageControl took the gunners away four times in a minute and a half
+        /// while a Praywhale rammed the hull), and everyone into a diving suit before it hits. Radioed once per boss.
+        /// </summary>
+        private static void BossWatch(Submarine mainSub, double now)
+        {
+            if (Settings.BossStrength <= 0f) { return; }
+            bool aware = Awareness.Enabled;
+            Character nearest = null;
+            float best = Settings.BossRange;
+            foreach (var enemy in Character.CharacterList)
+            {
+                if (!Outside(enemy) || !IsBoss(enemy) || (aware && !Known(enemy, now))) { continue; }
+                float d = Vector2.Distance(enemy.WorldPosition, mainSub.WorldPosition);
+                if (d > best) { continue; }
+                best = d;
+                nearest = enemy;
+            }
+            bossesCalled.RemoveWhere(e => e.Removed || e.IsDead);
+            if (nearest == null)
+            {
+                if (boss != null && now >= bossUntil)
+                {
+                    Log($"[CWP] BOSS 戰結束：{(boss.IsDead ? $"{boss.DisplayName} 被擊殺" : $"{boss.DisplayName} 離開了")}", Color.LightGreen);
+                    boss = null;
+                }
+                return;
+            }
+            bossUntil = now + BossHold;
+            boss = nearest;
+            if (!bossesCalled.Add(nearest)) { return; }
+            float strength = nearest.Params.AI?.CombatStrength ?? 0f;
+            string where = Where(nearest, mainSub);
+            string text = $"大型怪物！{where}有 {nearest.DisplayName}，全員就戰鬥崗位，先穿好潛水衣！";
+            Log($"[CWP] BOSS 戰：{nearest.DisplayName}（戰力 {strength:0}、生命 {nearest.MaxVitality:0}）在{where} → 能瞄準它的砲塔全部上人、崗位不撤、只留一人補洞、全員先穿潛水衣", Color.Orange);
+            reported.Add(nearest);
+            sideSaid[Side(nearest, mainSub)] = now;
+            // This was the battle stations call: the summary would only repeat it; hostiles called out from now on are new ones.
+            stationsCalled = true;
+            nextBattleCall = now + BattleCallGap;
+            var speaker = contacts.TryGetValue(nearest, out var seen) && Speech.CanSpeak(seen.By) && WorldState.IsAvailable(seen.By) ? seen.By
+                : Speech.Anyone(c => posts.ContainsKey(c) || c == watcher);
+            if (speaker != null) { Speech.Say(speaker, Talk.Alert, Topic.Contact, text, $"cwpboss{nearest.ID}", 0f, crew: true); }
+        }
 
         private static bool Known(Character enemy, double now) =>
             contacts.TryGetValue(enemy, out var contact) && now - contact.Seen <= ContactMemory;
@@ -1168,7 +1284,8 @@ namespace CrewWorkPriorities
             var seen = contacts.Values.Where(c => now - c.Seen <= ContactMemory).ToList();
             string known = !Awareness.Enabled ? "" : seen.Count == 0 ? "｜已知敵蹤：無"
                 : $"｜已知敵蹤：{string.Join("、", seen.GroupBy(c => c.How).Select(g => $"{g.Key} {g.Count()}"))}";
-            return $"砲塔：值班 {duty}｜{list}{stations}{known}{TurretAmmo.Summary(guns)}";
+            string bossNote = Boss is Character b ? $"｜BOSS 戰：{b.DisplayName}" : "";
+            return $"砲塔：值班 {duty}｜{list}{stations}{bossNote}{known}{TurretAmmo.Summary(guns)}";
         }
     }
 }

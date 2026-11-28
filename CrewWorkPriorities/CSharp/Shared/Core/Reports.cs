@@ -18,6 +18,7 @@ namespace CrewWorkPriorities
             sb.AppendLine(Modules.Summary());
             sb.AppendLine(Armory.Summary());
             sb.AppendLine(Gunnery.Summary());
+            sb.AppendLine(ReactorFuel.Summary());
             string stock = AmmoStock.Summary();
             if (stock.Length > 0) { sb.AppendLine(stock); }
             string level = DamageControl.Level switch { 2 => $"危急（{DamageControl.CrisisReason}）", 1 => "損管中", _ => "平時" };

@@ -4,7 +4,37 @@ All notable changes. Versions before 2.6.0 targeted Barotrauma 1.13; from 2.6.0 
 plugin. The in-game documentation (`priorities.xml`, Traditional Chinese) has the full notes per version.
 [繁體中文](CHANGELOG.zh-TW.md)
 
-## [2.10.0] - 2026-11-28 (in testing)
+## [2.11.0] - 2026-11-28 (first Workshop release)
+
+### Added
+- **Refuel ahead** (`<ReactorFuel>`): the fuel left in every fuelled reactor is watched with its burn rate; under 20%
+  of a rod, or 150 s from running dry, a free bot loads a fresh rod. Vanilla only refuels while someone sits at the
+  reactor, and then at the last moment: on automatic control the sub went dark twice in eleven minutes and drifted
+  into the rocks (14 breaches). No spare rod aboard: the crew says so in time.
+- **Boss fights** (`<Gunnery bossstrength bossrange>`): a known hostile with combat strength >= 800 (Moloch,
+  Charybdis, Latcher, Endworm, modded Praywhales...) within 90 m starts battle stations at once, every turret is
+  manned, turrets aim at the boss's nearest body part instead of its centre, posts stay while it circles, one hand is
+  kept for the leaks and everyone suits up before it rams the hull.
+- **Teamwork 2.0**: *clear the path* (a crewmate carries off what blocks a stuck bot), *medic resupply* (medicine
+  brought to a medic who ran out while patients wait), *ammo for an empty gun* (a magazine brought to a crewmate
+  fighting boarders with an empty gun).
+- **Stuck 2.0**: stuck spots remembered crew-wide for 15 minutes (the third time the console says what is there);
+  *trap spots* where bots get stuck after going in to pick something up are left alone by the floor sweep and vanilla
+  cleanup; items that really block characters are carried off; a last-resort push to the next path node when it is
+  close with no wall between.
+- **Crate shelves**: crates on a crate shelf count as storage (bought cargo gets sorted into the zones); loose crates
+  and diving suits go onto the shelves.
+- DevTest scenarios `fuel`, `boss [species]`, `medic`, command `cwp:shelves`.
+
+### Changed
+- Battle stations no longer swap gunners back and forth: surplus posts are released only after 8 s.
+- Turret ammo boxes lying on the floor go into a cabinet when every ammo shelf is full (they used to stay on the floor).
+- Items the floor sweep keeps failing on are skipped by vanilla cleanup too (bots went for the same unreachable item
+  every minute or two for an hour).
+- Compatibility report: LuaCs's own event hooks (`Item.Drop`...) are no longer listed as conflicts; commented-out
+  `Hook.Patch` lines in Lua files are ignored.
+
+## [2.10.0] - 2026-11-28 (not released on the Workshop)
 
 ### Added
 - **Compatibility report**: at the first round start the console lists every other mod (C# mods, plugins, Lua

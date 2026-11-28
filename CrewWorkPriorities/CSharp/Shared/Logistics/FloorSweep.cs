@@ -53,6 +53,8 @@ namespace CrewWorkPriorities
             public AIObjective Objective;
             public double Started;
             public string From;
+            /// <summary>Carrying off something that blocked the way: picked up is good enough.</summary>
+            public bool Obstacle;
         }
 
         private static readonly List<Job> jobs = new List<Job>();
@@ -141,7 +143,11 @@ namespace CrewWorkPriorities
             if (item.GetComponent<ConnectionPanel>() is ConnectionPanel panel && panel.Connections.Any(c => c.Wires.Count > 0)) { return false; }
             if (item.HasTag(DespawnContainer)) { return false; }
             // Turret ammo has its keeper; a weapon or a treasure with a home goes back through their own modules.
-            if (ItemCatalog.Of(item)?.TurretAmmo == true || Armory.IsIssued(item) || Precious.HasHome(item)) { return false; }
+            if (Armory.IsIssued(item) || Precious.HasHome(item)) { return false; }
+            if (Unstuck.IsTrap(item.WorldPosition)) { return false; }
+            // Turret ammo goes to the ammo shelves (the ammo keeper); with every shelf full it would lie on the floor for
+            // good (a dropped pulse laser box blocked a walkway for twenty minutes): then into a cabinet like anything else.
+            if (ItemCatalog.Of(item)?.TurretAmmo == true && AmmoStock.ShelfTakes(item)) { return false; }
             var hull = item.CurrentHull;
             if (hull == null || hull.FireSources.Count > 0 || hull.WaterPercentage > 50f) { return false; }
             return inBag || item.ParentInventory == null;
@@ -160,6 +166,12 @@ namespace CrewWorkPriorities
                 var item = job.Item;
                 if (item.Removed) { continue; }
                 looseSince.Remove(item);
+                if (job.Obstacle && item.ParentInventory != null)
+                {
+                    DebugConsole.NewMessage($"[CWP 卡住] {job.Bot.Name} 把{job.From}的 {item.Name} 搬開了" +
+                        (item.Container != null && item.GetRootInventoryOwner() is not Character ? $"（收進 {item.Container.Name}）" : "（還在身上，收納會再處理）"), Color.LightGreen);
+                    continue;
+                }
                 var container = item.Container;
                 if (container != null && container != job.Bag && item.GetRootInventoryOwner() is not Character)
                 {
@@ -240,6 +252,65 @@ namespace CrewWorkPriorities
             DebugConsole.NewMessage($"[CWP 地板] {character.Name} 去收{from}的 {pick.Name} → {target.Name} @ {Storage.HullName(target.CurrentHull)}", Color.LightBlue);
             Speech.Say(character, Talk.Chatter, Topic.Tidy, bag != null ? $"把{bag.Name}裡的{pick.Name}收好。" : $"地上有{pick.Name}，我收起來。", "cwpfloor", 300f);
             return true;
+        }
+
+        /// <summary>A vanilla cleanup target CWP gave up on for now (it failed again and again): vanilla leaves it too.</summary>
+        internal static bool Skipping(Item item)
+        {
+            if (item == null) { return false; }
+            // Lying in a spot that traps whoever goes in to pick it up.
+            if (item.ParentInventory == null && Unstuck.IsTrap(item.WorldPosition)) { return true; }
+            if (skip.Count == 0 && prefabFails.Count == 0) { return false; }
+            double now = Timing.TotalTime;
+            return (skip.TryGetValue(item, out var s) && now < s.Until && s.Failures >= 2) ||
+                (prefabFails.TryGetValue(item.Prefab, out var pf) && now < pf.Until);
+        }
+
+        /// <summary>
+        /// AIObjectiveCleanupItems.IsValidTarget postfix: what CWP's floor sweep keeps failing on (an item lying where no
+        /// bot can reach it, one that breaks when picked up) is skipped by vanilla's cleanup as well: in one session
+        /// the bots set off for the same Barracuda Skin every minute or two for an hour.
+        /// </summary>
+        public static void CleanupTargetPostfix(Item item, ref bool __result)
+        {
+            try
+            {
+                if (__result && Settings.Enabled && Config.Enabled && Skipping(item)) { __result = false; }
+            }
+            catch (Exception e) { Patches.Log("FloorSweep.CleanupTarget", e); }
+        }
+
+        /// <summary>
+        /// Something lying in a stuck bot's way (see <see cref="SelfRescue"/>): this bot picks it up and puts it away now,
+        /// at any time (not only in peace), above what it was doing; no cabinet for it: it just picks it up (the path is
+        /// clear, tidying puts it away later). Returns what was started, or null.
+        /// </summary>
+        internal static string Clear(Character character, Item item, double now)
+        {
+            if (!Config.Enabled || !Config.IsAuthority || item == null || item.Removed || item.ParentInventory != null) { return null; }
+            if (character.AIController is not HumanAIController ai || character.Inventory is not CharacterInventory inv || character.LockHands) { return null; }
+            if (jobs.Any(j => j.Item == item) || Carried(item)) { return $"{item.Name} 擋路，已經有人去搬"; }
+            if (!CanCarry(character, inv, item)) { return null; }
+            var manager = ai.ObjectiveManager;
+            var current = manager.CurrentObjective;
+            float priority = Math.Min(Math.Max(current?.Priority ?? 0f, Settings.Priority) + 1f, AIObjectiveManager.LowestOrderPriority - 0.3f);
+            var busy = Managed.Active(manager, out _);
+            if (busy != null)
+            {
+                manager.Objectives.Remove(busy);
+                TaskSpawner.Forget(character, busy);
+            }
+            skip.Remove(item);
+            var container = Storage.ContainerFor(character, item);
+            AIObjective objective = container != null && container != item.Container
+                ? new AIObjectiveCleanupItem(item, character, manager) { PreferredContainer = container.GetComponent<ItemContainer>() }
+                : new AIObjectiveGetItem(character, item, manager, equip: false);
+            string from = $"擋路（{Storage.HullName(item.CurrentHull)}）";
+            jobs.Add(new Job { Bot = character, Item = item, Bag = null, Objective = objective, Started = now, From = from, Obstacle = true });
+            Managed.Add(manager, objective, new ManagedInfo(GearKind.Clear, $"搬開{item.Name}", priority, Cond.None));
+            string where = container != null ? $"收進 {container.Name} @ {Storage.HullName(container.CurrentHull)}" : "先撿起來（沒有櫃子放得下）";
+            Speech.Say(character, Talk.Report, Topic.SelfRescue, $"有{item.Name}擋在路上，我先把它搬開。", "cwpclear", 60f, fresh: true);
+            return $"{item.Name}#{item.ID} 擋在路上（{Vector2.Distance(item.WorldPosition, character.WorldPosition) / 100f:0.#} m）→ 撿起來{where}";
         }
 
         /// <summary>Like vanilla: a backpack slot for it, or free hands for something carried in the hands.</summary>

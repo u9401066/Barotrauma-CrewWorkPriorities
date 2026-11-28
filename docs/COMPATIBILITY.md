@@ -71,6 +71,12 @@ What can differ from sub to sub:
 - Battle stations start when a known hostile is inside a turret's range. On a small sub with short-range guns that
   happens later than on a big one, by design.
 
+## Mods that cause trouble
+
+- **More Informative Descriptions** (3647060108): unfinished; it waits forever for a config that never loads and
+  prints "Конфиг еще не готов, ждем еще 2 секунды..." every 2 seconds (2,500 lines in one session). Its descriptions
+  also need Neurotrauma. Not a CWP conflict, but it floods the console log CWP reports go to; disable it.
+
 ## Not tested / limits
 
 - **Neurotrauma** and other medical overhauls: CWP's first aid follows the game's treatment data. With a different

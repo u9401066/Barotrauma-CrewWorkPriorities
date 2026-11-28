@@ -216,7 +216,7 @@ namespace CrewWorkPriorities
         /// <summary>Between full scans: water coming in sends a bot without a suit for one right away.</summary>
         public static void FloodCheck(AIObjectiveManager manager, Character character, double now)
         {
-            if (!DamageControl.Flooding || !TaskSpawner.OnOwnSub(character) || HumanAIController.HasDivingSuit(character)) { return; }
+            if (!DamageControl.SuitUp || !TaskSpawner.OnOwnSub(character) || HumanAIController.HasDivingSuit(character)) { return; }
             var state = Get(character);
             if (state.Dive == null) { Ensure(manager, character, state, now); }
         }
@@ -247,7 +247,7 @@ namespace CrewWorkPriorities
                     // that never got its turn (busier work all along) stops blocking other restocking after a while.
                     bool dropSpare = spare && (TankRunningOut(character, state, now, out _, out _) ||
                         (now >= state.NextSpare && manager.CurrentObjective != state.Dive));
-                    if (DamageControl.Flooding && !dropSpare && !yieldSuit) { return true; }
+                    if (DamageControl.SuitUp && !dropSpare && !yieldSuit) { return true; }
                     manager.Objectives.Remove(state.Dive);
                 }
                 else if (state.DiveSuit && !HumanAIController.HasDivingSuit(character)) { state.SuitUnavailable = true; }
@@ -259,7 +259,7 @@ namespace CrewWorkPriorities
                 }
                 state.Dive = null;
             }
-            if (!DamageControl.Flooding)
+            if (!DamageControl.SuitUp)
             {
                 state.SuitUnavailable = false;
                 state.TankLevel = -1f;
@@ -315,8 +315,8 @@ namespace CrewWorkPriorities
             state.DiveSuit = needsSuit;
             Managed.Add(manager, state.Dive, new ManagedInfo(GearKind.Dive, label, Managed.DivePriority, Cond.None));
             string why = needsSuit ? "" : yielded ? "（潛水衣不夠，先讓給別人）" : "（拿不到潛水衣）";
-            DebugConsole.NewMessage($"[CWP] {character.Name}：船艙進水，先去穿{label}{why}", Color.LightBlue);
-            Speech.Say(character, Talk.Chatter, Topic.Diving, $"船艙進水，我先去穿{label}{why}。", "cwpsuit", 60f);
+            DebugConsole.NewMessage($"[CWP] {character.Name}：{DamageControl.SuitReason}，先去穿{label}{why}", Color.LightBlue);
+            Speech.Say(character, Talk.Chatter, Topic.Diving, $"{DamageControl.SuitReason}，我先去穿{label}{why}。", "cwpsuit", 60f);
             return true;
         }
 
@@ -332,7 +332,7 @@ namespace CrewWorkPriorities
             if (now < nextRation) { return; }
             nextRation = now + RationInterval;
             rationed.Clear();
-            if (!DamageControl.Flooding)
+            if (!DamageControl.SuitUp)
             {
                 rationNote = null;
                 return;
@@ -446,7 +446,7 @@ namespace CrewWorkPriorities
             state.Dive = fetch;
             state.DiveSuit = false;
             Managed.Add(manager, fetch, new ManagedInfo(GearKind.Dive, "備用氧氣瓶", Managed.MedicalUrgentPriority, Cond.None));
-            DebugConsole.NewMessage($"[CWP] {character.Name}：船艙進水，帶一個備用氧氣瓶（換瓶不用再跑一趟）", Color.LightBlue);
+            DebugConsole.NewMessage($"[CWP] {character.Name}：{DamageControl.SuitReason}，帶一個備用氧氣瓶（換瓶不用再跑一趟）", Color.LightBlue);
             return true;
         }
 
@@ -471,7 +471,7 @@ namespace CrewWorkPriorities
         {
             try
             {
-                if (!__result || needsSuit || !DamageControl.Flooding || !Config.Enabled || !Config.IsAuthority) { return; }
+                if (!__result || needsSuit || !DamageControl.SuitUp || !Config.Enabled || !Config.IsAuthority) { return; }
                 var character = __instance.Character;
                 if (character == null || character.IsImmuneToPressure || !Config.IsManagedBot(character)) { return; }
                 if (SuitUnavailable(character) || SuitYielded(character) ||
@@ -524,7 +524,7 @@ namespace CrewWorkPriorities
         /// <summary>A reason to keep the suit on right now that a dry airlock isn't: flooding, water, pressure, bad air, a task that wants it.</summary>
         private static bool Endangered(HumanAIController ai, Character character)
         {
-            if (DamageControl.Flooding || character.AnimController.InWater || character.AnimController.HeadInWater) { return true; }
+            if (DamageControl.SuitUp || character.AnimController.InWater || character.AnimController.HeadInWater) { return true; }
             var hull = character.CurrentHull;
             if (hull == null || hull.LethalPressure > 0f || hull.WaterPercentage > 60f || hull.OxygenPercentage < 40f) { return true; }
             var current = ai.ObjectiveManager.CurrentObjective;
@@ -534,7 +534,7 @@ namespace CrewWorkPriorities
         /// <summary>Water coming in, the bot in water, a wet/airless/deadly room, or a task that wants the gear on.</summary>
         private static bool NeedsGear(HumanAIController ai, Character character)
         {
-            if (DamageControl.Flooding || character.AnimController.InWater || character.AnimController.HeadInWater) { return true; }
+            if (DamageControl.SuitUp || character.AnimController.InWater || character.AnimController.HeadInWater) { return true; }
             var hull = character.CurrentHull;
             // Vanilla keeps the gear on below 40% oxygen too.
             if (hull == null || hull.IsWetRoom || hull.LethalPressure > 0f || hull.WaterPercentage > 60f || hull.OxygenPercentage < 40f)

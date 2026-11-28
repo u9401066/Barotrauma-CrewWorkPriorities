@@ -11,7 +11,7 @@ LuaCs 會把 `CSharp/Shared` 底下（含子資料夾）所有 `.cs` 編成同�
 | `Core/` | 外掛進入點（Plugin）、功能清單與補丁安裝（Modules）、設定讀取（Config、Settings、Profiles）、原版優先度與急救補丁總入口（Patches）、版本相容（Compat）、相容性報告（CompatReport）、受管理工作佇列（Managed）、世界狀態（WorldState）、感知（Awareness）、對話（Speech）、報告與事件紀錄（Reports、Incidents）、補位與補貨排程（TaskSpawner）、物品目錄（ItemCatalog）、協作（Teamwork） |
 | `Combat/` | 登艦配槍（Armory）、武器辨識（Weapons）、常備武器（Sidearm）、砲塔值班與戰鬥崗位（Gunnery）、砲塔送彈與彈藥庫存（TurretAmmo、AmmoStock）、近身混戰（CloseCombat、RescueFight）、戰備水密門（BattleDoors）、畫皮（Husks、HuskMeds） |
 | `Medical/` | 傷兵後送（Casualty）、危急自救（SelfAid）、同伴互助（BuddyAid）、後排救護（RearAid）、出艙救援（OutsideRescue）、乘客照護（Passengers） |
-| `DamageControl/` | 損管與反應爐（DamageControl）、關門隔艙（DoorControl）、滅火（FireFighting）、泡沫手榴彈（FoamGrenades） |
+| `DamageControl/` | 損管與反應爐（DamageControl）、燃料預補（ReactorFuel）、關門隔艙（DoorControl）、滅火（FireFighting）、泡沫手榴彈（FoamGrenades） |
 | `Logistics/` | 分區收納（Storage）、身上雜物（Tidy）、地板巡查（FloorSweep）、口袋（Pockets）、換裝（Outfit）、充電換氣（Recharge）、潛水裝（DivingGear）、出港前整備（Readiness）、珍貴工具（Precious） |
 | `Escort/` | 陪同出艙指令（Escort；目標拆成 EscortObjective.cs / .Field.cs / .Kit.cs / .Act.cs）、共用子工作（EscortTasks：到達、出船、採礦、交物品）、搬回船上指令（Haul）、回航路線（Trail）、自動回船（Stranded）、船況通報（SubAlert） |
 | `Navigation/` | 游泳順暢化（Swimming）、卡住偵測（Unstuck）、卡住自救（SelfRescue）、駕駛值班（HelmWatch） |

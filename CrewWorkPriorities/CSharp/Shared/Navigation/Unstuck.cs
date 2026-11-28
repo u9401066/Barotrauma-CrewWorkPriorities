@@ -2,6 +2,7 @@ using Barotrauma;
 using Barotrauma.Items.Components;
 using Microsoft.Xna.Framework;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace CrewWorkPriorities
 {
@@ -41,10 +42,96 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<Character, State> states = new Dictionary<Character, State>();
         private static readonly Dictionary<Character, Spot> spots = new Dictionary<Character, Spot>();
 
+        /// <summary>
+        /// Spots where anyone got stuck, remembered for the whole crew for <see cref="HotMemory"/>: the per-bot memory
+        /// (two minutes) never saw that two bots got stuck at the same spot twenty times in twenty minutes.
+        /// </summary>
+        private sealed class HotSpot
+        {
+            public Vector2 Position;
+            public Hull Hull;
+            public double Last;
+            public int Count;
+            public readonly HashSet<string> Bots = new HashSet<string>();
+            public bool Hinted;
+            /// <summary>Times a bot got stuck here while carrying off something it had just picked up from the floor here.</summary>
+            public int Pickups;
+            public bool TrapNoted;
+        }
+
+        /// <summary>
+        /// A spot where bots get stuck after going in to pick something up (two bots, twenty times in twenty minutes at one
+        /// spot in the engine room, each time with the poop or a wrench they had just picked up there): what lies there is
+        /// left alone by the floor sweep and vanilla's cleanup for <see cref="HotMemory"/>.
+        /// </summary>
+        internal static bool IsTrap(Vector2 position)
+        {
+            if (hotspots.Count == 0) { return false; }
+            double now = Timing.TotalTime;
+            return hotspots.Any(h => h.Pickups >= TrapAt && now - h.Last < HotMemory && Vector2.DistanceSquared(h.Position, position) <= TrapRadius * TrapRadius);
+        }
+
+        /// <summary>Carrying off something picked up a moment ago (a floor sweep or vanilla cleanup trip): the spot may be a trap.</summary>
+        private static bool JustPickedUp(AIObjectiveManager manager)
+        {
+            var current = manager.CurrentObjective;
+            if (current == null) { return false; }
+            return current is AIObjectiveCleanupItem || current is AIObjectiveCleanupItems ||
+                (Managed.TryGet(current, out var info) && info.Kind == GearKind.Stow);
+        }
+
+        private const double HotMemory = 900.0;
+        private const int HintAt = 3;
+        /// <summary>Stuck this often right after picking something up there: a trap (a gap in the floor items fall into).</summary>
+        private const int TrapAt = 2;
+        private const float TrapRadius = 150f;
+        private static readonly List<HotSpot> hotspots = new List<HotSpot>();
+
         public static void Reset()
         {
             states.Clear();
             spots.Clear();
+            hotspots.Clear();
+        }
+
+        private static HotSpot RecordHot(Character character, Vector2 position, double now)
+        {
+            hotspots.RemoveAll(h => now - h.Last > HotMemory);
+            var spot = hotspots.FirstOrDefault(h => Vector2.DistanceSquared(h.Position, position) <= SpotRadius * SpotRadius);
+            if (spot == null)
+            {
+                spot = new HotSpot { Position = position, Hull = character.CurrentHull };
+                hotspots.Add(spot);
+            }
+            spot.Count++;
+            spot.Last = now;
+            spot.Bots.Add(character.Name);
+            if (character.AIController is HumanAIController ai && JustPickedUp(ai.ObjectiveManager)) { spot.Pickups++; }
+            if (spot.Pickups >= TrapAt && !spot.TrapNoted)
+            {
+                spot.TrapNoted = true;
+                Log($"{Place(spot.Hull)}（{spot.Position.X:0},{spot.Position.Y:0}）是陷阱：去那裡撿東西的人第 {spot.Pickups} 次出不來 → " +
+                    $"{HotMemory / 60:0} 分鐘內那裡的東西不派人撿（地板巡查與原版清理都一樣）");
+            }
+            return spot;
+        }
+
+        /// <summary>The third time at one spot: say what is there (loose items, doors, ladders), once.</summary>
+        private static void Hint(Character character, HumanAIController ai, HotSpot spot)
+        {
+            if (spot.Hinted || spot.Count < HintAt) { return; }
+            spot.Hinted = true;
+            var near = Item.ItemList
+                .Where(i => !i.Removed && i.ParentInventory == null && i.body != null && i.body.Enabled && !i.NonInteractable &&
+                    Vector2.DistanceSquared(i.WorldPosition, spot.Position) < 250f * 250f &&
+                    i.GetComponents<Pickable>().Any(p => p is not Door && p.CanBePicked))
+                .OrderBy(i => Vector2.DistanceSquared(i.WorldPosition, spot.Position)).Take(4)
+                .Select(i => $"{i.Name}（{Vector2.Distance(i.WorldPosition, spot.Position) / 100f:0.#} m）").ToList();
+            var doors = Door.DoorList.Where(d => d?.Item != null && !d.IsOpen && Vector2.DistanceSquared(d.Item.WorldPosition, spot.Position) < 300f * 300f)
+                .Select(d => $"{d.Item.Name}（關著）").Take(2).ToList();
+            string around = near.Count + doors.Count == 0 ? "附近沒有看得到的雜物或關著的門（可能是路點或樓梯的問題）" : $"附近：{string.Join("、", near.Concat(doors))}";
+            Log($"{Place(spot.Hull)}（{spot.Position.X:0},{spot.Position.Y:0}）{HotMemory / 60:0} 分鐘內第 {spot.Count} 次有人卡住（{string.Join("、", spot.Bots)}）→ {around}");
+            Speech.Say(character, Talk.Help, Topic.SelfRescue, $"{Place(spot.Hull)}這裡一直有人卡住，{(near.Count > 0 ? "好像有東西擋在路上" : "路好像不通")}！", "cwphotspot", 300f, crew: true);
         }
 
         public static void Update(AIObjectiveManager manager, Character character)
@@ -74,17 +161,31 @@ namespace CrewWorkPriorities
             state.Level++;
 
             int count = CountSpot(character, position, now, state.Level == 1);
-            string repeat = count > 1 ? $"（{SpotMemory:0} 秒內第 {count} 次卡在這附近）" : "";
+            var hot = state.Level == 1 && character.CurrentHull != null ? RecordHot(character, position, now)
+                : hotspots.FirstOrDefault(h => Vector2.DistanceSquared(h.Position, position) <= SpotRadius * SpotRadius);
+            int crewCount = hot?.Count ?? 0;
+            string repeat = count > 1 ? $"（{SpotMemory:0} 秒內第 {count} 次卡在這附近）" : crewCount > 1 ? $"（全船 {HotMemory / 60:0} 分鐘內第 {crewCount} 次有人卡在這裡）" : "";
             string where = Describe(character, ai, goTo, state.Walked);
             bool ordered = manager.IsOrder(manager.CurrentObjective);
+            bool special = OutsideRescue.IsRescuer(character) || Escort.IsOut(character);
             if (state.Level == 1)
             {
                 // Reads the current path, so before it is reset.
+                // Something lying in the way: carried off (nothing else to do then).
+                string clear = special ? null : SelfRescue.ClearObstacle(character, ai);
                 // A rescuer in the water must not cut its way back in with the patient out there; nor an escort out with its charge.
-                string action = OutsideRescue.IsRescuer(character) || Escort.IsOut(character) ? null : SelfRescue.OnStuck(character, ai, count);
+                string action = clear ?? (special ? null : SelfRescue.OnStuck(character, ai, count, crewCount));
                 ai.PathSteering?.ResetPath();
                 ai.SteeringManager?.Reset();
                 Log($"{where}｜處理：{action ?? "重新規劃路線"}{repeat}");
+                if (hot != null) { Hint(character, ai, hot); }
+                return;
+            }
+            // Rerouting didn't help at a spot that already caught someone: a short push past the snag instead of giving up.
+            if (!special && (count >= 2 || crewCount >= 2) && SelfRescue.TryNudge(character, ai) is string nudged)
+            {
+                Log($"{where}｜重新規劃路線仍無效 → {nudged}");
+                states.Remove(character);
                 return;
             }
             if (ordered)

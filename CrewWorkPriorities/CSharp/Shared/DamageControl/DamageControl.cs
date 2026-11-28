@@ -133,6 +133,10 @@ namespace CrewWorkPriorities
         /// without a suit when the pressure turned lethal.
         /// </summary>
         public static bool Flooding { get; private set; }
+        /// <summary>Everyone into a diving suit: water coming in, or a boss closing in (suited before it rams the hull, not mid-fight).</summary>
+        public static bool SuitUp => Flooding || Gunnery.BossActive;
+        /// <summary>Why everyone is suiting up, for the logs and lines.</summary>
+        public static string SuitReason => Flooding ? "船艙進水" : "大型怪物接近";
         /// <summary>0 = peace, 1 = damage control, 2 = crisis (precious tools and foam grenades allowed).</summary>
         public static int Level { get; private set; }
         public static string CrisisReason { get; private set; } = "";

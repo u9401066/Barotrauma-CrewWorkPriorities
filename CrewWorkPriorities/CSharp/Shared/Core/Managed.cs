@@ -5,7 +5,7 @@ using System.Runtime.CompilerServices;
 
 namespace CrewWorkPriorities
 {
-    internal enum GearKind { Carry, Wear, Fill, Arm, Ammo, Return, Dive, Load, Stow, Craft, Stock }
+    internal enum GearKind { Carry, Wear, Fill, Arm, Ammo, Return, Dive, Load, Stow, Craft, Stock, Fuel, Clear }
 
     internal sealed class ManagedInfo
     {
@@ -38,6 +38,8 @@ namespace CrewWorkPriorities
                 GearKind.Stow => "收納",
                 GearKind.Craft => "合成",
                 GearKind.Stock => "整理彈藥",
+                GearKind.Fuel => "補燃料",
+                GearKind.Clear => "搬開擋路",
                 _ => "歸還"
             };
             return $"{kind}({Label})";

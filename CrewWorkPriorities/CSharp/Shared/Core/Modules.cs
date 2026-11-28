@@ -182,11 +182,21 @@ namespace CrewWorkPriorities
             // What lies on the floor (modded items vanilla cleanup skips, duffel bags) put away by a free bot.
             new Module("常備武器") { Tick = (m, c) => Sidearm.Update(), Reset = Sidearm.Reset, Sections = new[] { new SettingsSection("Sidearm", Sidearm.Settings.Load) } },
 
-            new Module("地板巡查") { Tick = (m, c) => FloorSweep.Update(), Reset = FloorSweep.Reset, Sections = new[] { new SettingsSection("FloorSweep", FloorSweep.Settings.Load) } },
+            new Module("地板巡查")
+            {
+                Tick = (m, c) => FloorSweep.Update(),
+                Reset = FloorSweep.Reset,
+                Sections = new[] { new SettingsSection("FloorSweep", FloorSweep.Settings.Load) },
+                // What the sweep keeps failing on, vanilla's cleanup leaves alone too.
+                Patches = p => p.Patch(typeof(AIObjectiveCleanupItems), nameof(AIObjectiveCleanupItems.IsValidTarget), typeof(FloorSweep), postfix: nameof(FloorSweep.CleanupTargetPostfix),
+                    args: new[] { typeof(Item), typeof(Character), typeof(bool), typeof(bool), typeof(bool), typeof(bool) })
+            },
             // Bots use the bags they carry (toolbelt, medicine belt, bandolier, backpack, clothes with pockets).
             new Module("口袋收納") { Tick = Pockets.Tick, Reset = Pockets.Reset, Sections = new[] { new SettingsSection("Pockets", Pockets.Settings.Load) } },
             // Spent tanks/cells in stored or carried gear swapped for fresh ones (the swap itself starts from the restock pass).
             new Module("隨手充電換氣") { Tick = (m, c) => Recharge.Update(), Reset = Recharge.Reset, Sections = new[] { new SettingsSection("Recharge", Recharge.Settings.Load) } },
+            // A fresh fuel rod loaded before the reactor runs dry (vanilla waits until it's out: blackout, the sub drifts into the rocks).
+            new Module("燃料預補") { Tick = (m, c) => ReactorFuel.Update(), Reset = ReactorFuel.Reset, Sections = new[] { new SettingsSection("ReactorFuel", ReactorFuel.Settings.Load) } },
             // Crew-wide help: specialist takeover, supply runs, stretcher.
             new Module("協作")
             {

@@ -255,9 +255,23 @@ namespace CrewWorkPriorities
         /// <summary>Tagged as storage (cabinet, locker, crate, shelf), wherever it is (a crate inside a cabinet too).</summary>
         internal static bool IsStorageLike(Item item) => item != null && StorageTags.Any(item.HasTag);
 
+        private static readonly Identifier CrateTag = "crate".ToIdentifier();
+
+        /// <summary>
+        /// The shelf a crate sits on (a crate shelf of our sub: its crates are shown and opened in place). Vanilla puts
+        /// bought cargo into crates on these shelves; a bot standing at the shelf can open the crate, so the crates on a
+        /// shelf are storage like any cabinet (they were skipped as "inside an inventory").
+        /// </summary>
+        internal static Item ShelfOf(Item item)
+        {
+            if (item?.ParentInventory?.Owner is not Item shelf || shelf.ParentInventory != null || !item.HasTag(CrateTag)) { return null; }
+            return shelf.GetComponent<ItemContainer>() is ItemContainer c && !c.HideItems && c.ItemsUseInventoryPlacement && IsStorageLike(shelf) ? shelf : null;
+        }
+
         internal static bool IsStorage(Item item)
         {
-            if (item.Removed || item.CurrentHull == null || item.ParentInventory != null || item.Illegitimate) { return false; }
+            if (item.Removed || item.CurrentHull == null || item.Illegitimate) { return false; }
+            if (item.ParentInventory != null && ShelfOf(item) == null) { return false; }
             // Decoration (a cabinet sprite nobody can open) isn't storage.
             if (item.NonInteractable || item.HiddenInGame) { return false; }
             if (!WorldState.IsCrewSub(item.Submarine) || item.GetComponent<ItemContainer>() == null) { return false; }
@@ -311,7 +325,8 @@ namespace CrewWorkPriorities
                 {
                     Item = item,
                     Container = item.GetComponent<ItemContainer>(),
-                    Mobile = item.GetComponent<Pickable>() != null
+                    // A crate on a shelf stays put like a cabinet.
+                    Mobile = item.GetComponent<Pickable>() != null && item.ParentInventory == null
                 };
                 Place(box);
                 boxes[item] = box;

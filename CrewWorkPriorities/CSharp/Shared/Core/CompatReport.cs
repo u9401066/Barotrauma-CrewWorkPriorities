@@ -44,19 +44,25 @@ namespace CrewWorkPriorities
 
         public static string Build()
         {
-            var lua = ScanLua(out int luaFiles, out int luaPackages);
+            var lua = ScanLua(out int luaFiles, out int luaPackages, out var framework);
             var sb = new StringBuilder();
             var cwpTypes = new HashSet<Type>(targets.Select(t => t.Method.DeclaringType).Where(t => t != null));
             int shared = 0;
             var sameLines = new List<string>();
+            var frameworkLines = new List<string>();
             foreach (var (method, module) in targets)
             {
                 var others = Others(method);
                 string key = Key(method);
                 var luaMods = lua.TryGetValue(key, out var names) ? names : new HashSet<string>();
-                // A Lua patch shows up in Harmony as LuaCs itself: name the Lua mods instead.
-                if (luaMods.Count > 0) { others.RemoveAll(o => IsLuaCs(o.Owner)); }
-                if (others.Count == 0 && luaMods.Count == 0) { continue; }
+                // A Lua patch shows up in Harmony as LuaCs itself: name the Lua mods instead. LuaCs's own event hooks
+                // (item.drop, item.equip...) only matter when some Lua mod handles that event, which the scan would name.
+                if (luaMods.Count > 0 || framework.Contains(key)) { others.RemoveAll(o => IsLuaCs(o.Owner)); }
+                if (others.Count == 0 && luaMods.Count == 0)
+                {
+                    if (framework.Contains(key)) { frameworkLines.Add(key); }
+                    continue;
+                }
                 shared++;
                 var who = others.Select(o => $"{o.Owner}（{o.Kind}）").Concat(luaMods.Select(m => $"{m}（Lua）"));
                 bool skips = others.Any(o => o.Kind == "prefix") || luaMods.Count > 0;
@@ -72,7 +78,9 @@ namespace CrewWorkPriorities
                 if (others.Count == 0) { continue; }
                 otherMethods++;
                 if (method.DeclaringType == null || !cwpTypes.Contains(method.DeclaringType)) { continue; }
-                nearLines.Add($"  {Key(method)} ← {string.Join("、", others.Select(o => o.Owner).Distinct())}");
+                // LuaCs's own hooks (its events; the Lua mods are named by the Lua scan below).
+                var named = others.Where(o => !IsLuaCs(o.Owner)).Select(o => o.Owner).Distinct().ToList();
+                if (named.Count > 0) { nearLines.Add($"  {Key(method)} ← {string.Join("、", named)}"); }
             }
             foreach (var pair in lua)
             {
@@ -84,6 +92,10 @@ namespace CrewWorkPriorities
             sb.Append($"[CWP 相容] CWP 改了 {targets.Count} 個原版方法；");
             sb.Append(shared == 0 ? "沒有其他模組改到同一個方法。" : $"其中 {shared} 個也被其他模組改了（可能互相影響，有問題時先停用該模組測試）：");
             foreach (var line in sameLines) { sb.Append('\n').Append(line); }
+            if (frameworkLines.Count > 0)
+            {
+                sb.Append($"\n  LuaCs 本身的事件掛鉤（{string.Join("、", frameworkLines.Distinct())}）：正常，只有別的 Lua 模組攔截這些事件時才有影響，那種模組會列在上面。");
+            }
             if (nearLines.Count > 0)
             {
                 sb.Append($"\n  同一個類別的其他方法（不同方法，通常不衝突）：");
@@ -124,9 +136,17 @@ namespace CrewWorkPriorities
             @"Hook\.Patch\s*\(\s*(?:""[^""]*""\s*,\s*)?""(?:[A-Za-z0-9_]+\.)*([A-Za-z0-9_+]+)""\s*,\s*""([A-Za-z0-9_]+)""", RegexOptions.Compiled);
 
         /// <summary>"Type.Method" → the enabled packages whose Lua scripts patch it.</summary>
-        private static Dictionary<string, HashSet<string>> ScanLua(out int files, out int packages)
+        private static readonly Regex LuaBlockComment = new Regex(@"--\[(=*)\[.*?\]\1\]", RegexOptions.Compiled | RegexOptions.Singleline);
+        private static readonly Regex LuaLineComment = new Regex(@"--[^\n]*", RegexOptions.Compiled);
+
+        /// <summary>LuaCs itself (its default event hooks are part of the framework, not a mod's change).</summary>
+        private static bool IsLuaCsPackage(string name) =>
+            name != null && (name.IndexOf("luacs", StringComparison.OrdinalIgnoreCase) >= 0 || name.Equals("Lua For Barotrauma", StringComparison.OrdinalIgnoreCase));
+
+        private static Dictionary<string, HashSet<string>> ScanLua(out int files, out int packages, out HashSet<string> framework)
         {
             var result = new Dictionary<string, HashSet<string>>();
+            framework = new HashSet<string>();
             files = 0;
             packages = 0;
             foreach (var package in ContentPackageManager.EnabledPackages.All)
@@ -144,9 +164,17 @@ namespace CrewWorkPriorities
                     string text;
                     try { text = File.ReadAllText(file); }
                     catch { continue; }
+                    // Commented-out patches don't run.
+                    text = LuaLineComment.Replace(LuaBlockComment.Replace(text, ""), "");
+                    bool luacs = IsLuaCsPackage(package.Name);
                     foreach (Match m in LuaPatch.Matches(text))
                     {
                         string key = $"{m.Groups[1].Value.Split('+').Last()}.{m.Groups[2].Value}";
+                        if (luacs)
+                        {
+                            framework.Add(key);
+                            continue;
+                        }
                         if (!result.TryGetValue(key, out var set)) { result[key] = set = new HashSet<string>(); }
                         set.Add(package.Name);
                     }
