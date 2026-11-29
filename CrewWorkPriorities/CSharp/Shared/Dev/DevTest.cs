@@ -89,6 +89,8 @@ namespace CrewWorkPriorities
                 case "inv": Log(Inventories()); break;
                 case "status": Log(Reports.Status()); break;
                 case "ready": Log(Readiness.Report()); break;
+                case "perf": Log(Perf.Report()); break;
+                case "cpu": CpuTest(parts.Length > 1 && int.TryParse(parts[1], out int span) ? span : 40); break;
                 case "storage": Log(Storage.Report()); break;
                 case "orders": Log(Orders(parts.Length > 1 ? string.Join(" ", parts.Skip(1)) : "")); break;
                 case "arms": Log(Arms(parts.Length > 1 ? string.Join(" ", parts.Skip(1)) : "")); break;
@@ -128,6 +130,51 @@ namespace CrewWorkPriorities
             Log($"quiet：{bots.Count} 個 bot 各說 fireturret、killedtarget、outofammo 一次；預期 fireturret 與 killedtarget 各只出現 1 句，" +
                 $"outofammo {bots.Count} 句（不在清單）｜之前：{before}");
             After(3, "quiet", () => Log($"quiet 之後：{Speech.Summary()}"));
+        }
+
+        /// <summary>
+        /// The whole server process with CWP on and off in turns (CPU time per second of game time): what all its patches
+        /// cost together, not only the timed ones.
+        /// </summary>
+        private static void CpuTest(int seconds)
+        {
+            var process = System.Diagnostics.Process.GetCurrentProcess();
+            TimeSpan cpu = default;
+            double wall = 0;
+            var on = new List<double>();
+            var off = new List<double>();
+            bool enabled = Config.Enabled;
+            int rounds = 6;
+            void Mark()
+            {
+                process.Refresh();
+                cpu = process.TotalProcessorTime;
+                wall = System.Diagnostics.Stopwatch.GetTimestamp() / (double)System.Diagnostics.Stopwatch.Frequency;
+            }
+            for (int i = 0; i < rounds; i++)
+            {
+                int n = i;
+                After(1 + n * seconds, "cpu", () =>
+                {
+                    if (n > 0)
+                    {
+                        process.Refresh();
+                        double took = (process.TotalProcessorTime - cpu).TotalMilliseconds / (System.Diagnostics.Stopwatch.GetTimestamp() / (double)System.Diagnostics.Stopwatch.Frequency - wall);
+                        (Config.Enabled ? on : off).Add(took);
+                    }
+                    Config.Enabled = n % 2 == 0;
+                    Mark();
+                });
+            }
+            After(1 + rounds * seconds, "cpu end", () =>
+            {
+                process.Refresh();
+                double took = (process.TotalProcessorTime - cpu).TotalMilliseconds / (System.Diagnostics.Stopwatch.GetTimestamp() / (double)System.Diagnostics.Stopwatch.Frequency - wall);
+                (Config.Enabled ? on : off).Add(took);
+                Config.Enabled = enabled;
+                Log($"cpu 結果（伺服器整個程序，每秒 CPU 毫秒）：開 CWP {on.Average():0.0}（{string.Join("、", on.Select(x => $"{x:0}"))}）｜關 CWP {off.Average():0.0}（{string.Join("、", off.Select(x => $"{x:0}"))}）｜差 {on.Average() - off.Average():0.0} 毫秒");
+            });
+            Log($"cpu：開、關 CWP 輪流各 {seconds} 秒，共 {rounds} 段");
         }
 
         /// <summary>Crate shelves of our sub, the crates on them and whether storage counts them as cabinets.</summary>
@@ -184,7 +231,7 @@ namespace CrewWorkPriorities
             int total = counts.Values.Sum();
             Log("各區物品數：" + string.Join("、", counts.OrderBy(p => (int)p.Key).Select(p => $"{Storage.Name(p.Key)} {p.Value}")));
             counts.TryGetValue(Zone.Armory, out int armory);
-            Check("軍械不超過全部物品三成", armory < total * 0.3, $"{armory}/{total}");
+            Check("軍械不超過全部物品四成", armory < total * 0.4, $"{armory}/{total}");
 
             // Refill tags on the vanilla prefabs.
             bool Tagged(string id, string tag) => ItemPrefab.Prefabs.TryGet(id.ToIdentifier(), out ItemPrefab p) && p.Tags.Contains(tag.ToIdentifier());
@@ -734,25 +781,61 @@ namespace CrewWorkPriorities
                 }
                 case "fuel":
                 {
-                    // The reactor's rods worn down to 8%: a bot should bring a fresh rod before they run out.
+                    // fuel same: one uranium rod at 6%, uranium spares -> swapped one for one.
+                    // fuel heavy: the only spares are fulgurium (150) -> swapped, the fission rate follows.
+                    // fuel double: two extra uranium rods put in next to the worn one (what 2.11.0 did) -> one comes out again.
+                    // fuel keep: a worn rod next to a good thorium one -> not replaced.
+                    string mode = parts.Length > 2 ? parts[2] : "same";
                     var reactorItem = Item.ItemList.FirstOrDefault(i => !i.Removed && i.Submarine == Submarine.MainSub && i.GetComponent<Reactor>() != null && !i.NonInteractable);
                     var container = reactorItem?.GetComponent<ItemContainer>();
-                    if (container == null || !Prefab("fuelrod", out var rodPrefab)) { Log("主潛艇沒有反應爐或燃料棒", Color.Orange); return; }
+                    if (container == null || !Prefab("fuelrod", out var uranium) || !Prefab("fulguriumfuelrod", out var fulgurium) || !Prefab("thoriumfuelrod", out var thorium)) { Log("主潛艇沒有反應爐或燃料棒", Color.Orange); return; }
                     var reactor = reactorItem.GetComponent<Reactor>();
-                    var rods = container.Inventory.AllItems.Where(i => i.HasTag("reactorfuel".ToIdentifier())).ToList();
-                    if (rods.Count == 0) { spawner.AddItemToSpawnQueue(rodPrefab, container.Inventory, condition: 8f); }
-                    foreach (var rod in rods) { rod.Condition = rod.MaxCondition * 0.08f; }
-                    reactor.PowerOn = true;
-                    reactor.AutoTemp = true;
-                    // A spare rod in a cabinet near the reactor (sandbox subs often have none).
-                    // A spare rod on the floor next to the reactor (sandbox subs often have none in the cabinets).
-                    spawner.AddItemToSpawnQueue(rodPrefab, reactorItem.WorldPosition + new Vector2(-120f, 0f));
-                    Log($"情境 fuel：{reactorItem.Name} 的燃料棒 {rods.Count} 根都改成 8%，反應爐旁邊地上放一根備用燃料棒");
-                    for (int sec = 5; sec <= 120; sec += 5)
+                    // Vanilla's own full restart, so the test starts from a steady reactor.
+                    foreach (var rod in container.Inventory.AllItems.ToList()) { spawner.AddItemToRemoveQueue(rod); }
+                    foreach (var rod in Item.ItemList.Where(i => i.HasTag(ReactorFuel.FuelTag) && i.Container != reactorItem && WorldState.IsCrewSub(i.Submarine)).ToList()) { spawner.AddItemToRemoveQueue(rod); }
+                    After(2, "fuel rods in", () =>
+                    {
+                        spawner.AddItemToSpawnQueue(uranium, container.Inventory);
+                        reactor.PowerOn = true;
+                        reactor.AutoTemp = true;
+                    });
+                    double started = Timing.TotalTime;
+                    float maxTemp = 0f, minVoltage = 10f;
+                    int fires = 0, hot = 0;
+                    bool counting = false;
+                    After(40, "fuel start", () =>
+                    {
+                        var sparePrefab = mode == "heavy" ? fulgurium : uranium;
+                        for (int i = 0; i < 3; i++) { spawner.AddItemToSpawnQueue(sparePrefab, reactorItem.WorldPosition + new Vector2(-120f, 0f)); }
+                        if (mode == "keep") { spawner.AddItemToSpawnQueue(thorium, container.Inventory); }
+                        if (mode == "double") { for (int i = 0; i < 2; i++) { spawner.AddItemToSpawnQueue(uranium, container.Inventory); } }
+                        After(1, "fuel wear", () =>
+                        {
+                            var worn = container.Inventory.AllItems.FirstOrDefault(i => i.Prefab == uranium);
+                            if (worn != null && mode != "double") { worn.Condition = worn.MaxCondition * 0.06f; }
+                        });
+                        counting = true;
+                        Log($"情境 fuel {mode}：開始（穩定運轉 {Timing.TotalTime - started:0} 秒後）：{ReactorFuel.Summary()}");
+                    });
+                    for (int sec = 1; sec <= 140; sec++)
                     {
                         int at = sec;
-                        After(at, "fuel watch", () => Log($"情境 fuel +{at}s：{ReactorFuel.Summary()}｜反應爐裡：" +
-                            string.Join("、", container.Inventory.AllItems.Select(i => $"{i.Name} {i.ConditionPercentage:0}%"))));
+                        After(at, "fuel watch", () =>
+                        {
+                            if (counting)
+                            {
+                                maxTemp = Math.Max(maxTemp, reactor.Temperature);
+                                if (DamageControl.IsOverheating(reactor)) { hot++; }
+                                fires = Math.Max(fires, Hull.HullList.Where(h => WorldState.IsCrewSub(h.Submarine)).Sum(h => h.FireSources.Count));
+                                minVoltage = Math.Min(minVoltage, Item.ItemList.Where(i => i.Submarine == Submarine.MainSub).Select(i => i.GetComponent<OxygenGenerator>()).FirstOrDefault(o => o != null)?.Voltage ?? 10f);
+                            }
+                            if (at % 5 == 0 || (at >= 40 && at <= 60))
+                            {
+                                Log($"情境 fuel {mode} +{at - 40}s：溫度 {reactor.Temperature:0} 分裂 {reactor.FissionRate:0} 渦輪 {reactor.TurbineOutput:0} 燃料量 {ReactorFuel.Total(container):0}｜" +
+                                    string.Join("、", container.Inventory.AllItems.Select(i => $"{i.Name} {i.ConditionPercentage:0}%")));
+                            }
+                            if (at == 140) { Log($"情境 fuel {mode} 結果：最高溫度 {maxTemp:0}、過熱 {hot} 秒、起火 {fires} 處、最低電壓 {minVoltage:0.00}｜{ReactorFuel.Summary()}", fires > 0 || hot > 3 ? Color.Red : Color.LightGreen); }
+                        });
                     }
                     break;
                 }

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<contentpackage name="Crew Work Priorities" modversion="2.11.0" corepackage="false" gameversion="1.15.33.2">
+<contentpackage name="Crew Work Priorities" modversion="2.11.1" corepackage="false" gameversion="1.15.33.2">
   <Other file="%ModDir%/priorities.xml" />
   <Other file="%ModDir%/Lua/Autorun/crewworkpriorities.lua" />
   <Orders file="%ModDir%/Orders.xml" />

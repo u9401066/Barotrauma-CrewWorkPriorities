@@ -4,7 +4,25 @@ All notable changes. Versions before 2.6.0 targeted Barotrauma 1.13; from 2.6.0 
 plugin. The in-game documentation (`priorities.xml`, Traditional Chinese) has the full notes per version.
 [繁體中文](CHANGELOG.zh-TW.md)
 
-## [2.11.0] - 2026-11-28 (first Workshop release)
+## [2.11.1] - 2026-11-30
+
+### Fixed
+- **Reactor fires caused by 2.11.0's "refuel ahead"**: it loaded a fresh rod *next to* the worn one. Every live rod adds
+  its full heat no matter how worn it is, so the heat doubled at once; in one session four of six refuels set the
+  reactor room on fire. If you run 2.11.0, update (or set `<ReactorFuel enabled="false">`).
+
+### Changed
+- `<ReactorFuel>` now swaps one rod for one in the same frame, for one with the same heat if there is one; doesn't
+  replace a worn rod when the others carry the load; lets automatic control scale the fission rate in the very frame
+  the fuel changes, whoever changed it (`balance`), so the heat doesn't jump; takes surplus rods out of an
+  overheating reactor (`relieve`); stays away while a player is at the controls. New defaults `low="10" lead="75"`.
+  Measured on a dedicated server at 50 % load: two extra rods next to the old one peaked at 100 and caught fire
+  before, now peak at 52 with no fire; a like-for-like swap doesn't move the temperature.
+
+### Added
+- `cwp_perf`: how many milliseconds per second each CWP feature takes and its longest single call.
+
+## [2.11.0] - 2026-11-28 (GitHub only; its refuelling overheats the reactor, use 2.11.1)
 
 ### Added
 - **Refuel ahead** (`<ReactorFuel>`): the fuel left in every fuelled reactor is watched with its burn rate; under 20%

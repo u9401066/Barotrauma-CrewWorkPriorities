@@ -51,3 +51,4 @@ AIObjective|get_IgnoreUnsafeHulls|*|RearAid|postfix=IgnoreUnsafeHullsPostfix
 AIObjectiveGoTo|Act|Single|Trail|prefix=GoToActPrefix
 AIObjectiveReturn|FindAirlockHull||Trail|prefix=FindAirlockPrefix
 AIObjectiveCleanupItems|IsValidTarget|Item,Character,Boolean,Boolean,Boolean,Boolean|FloorSweep|postfix=CleanupTargetPostfix
+Reactor|Update|Single,Camera|ReactorFuel|prefix=BalancePrefix

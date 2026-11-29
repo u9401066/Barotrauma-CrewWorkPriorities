@@ -10,6 +10,7 @@ local COMMANDS = {
     { name = "trace", help = "切換工作追蹤（bot 每次換工作記一行；結束遊戲後存到 ConsoleLogs）" },
     { name = "storage", help = "列出每個櫃子屬於哪一區、為什麼、裡面放了什麼（分區收納）" },
     { name = "ready", help = "出港前整備清單：燃料、砲彈、潛水裝、醫療品、缺貨、待修（現在的狀況）" },
+    { name = "perf", help = "效能：CWP 各功能每秒花伺服器多少毫秒、單次最長多久" },
     { name = "compat", help = "相容性報告：哪些模組（含 Lua 模組）也改了 CWP 用到的原版方法" },
 }
 

@@ -60,12 +60,22 @@ namespace CrewWorkPriorities
         {
             try
             {
-                if (Config.Trace && Config.IsAuthority) { Reports.Trace(__instance, ___character); }
+                if (Config.Trace && Config.IsAuthority)
+                {
+                    long started = Perf.Begin();
+                    Reports.Trace(__instance, ___character);
+                    Perf.End(Perf.Trace, started);
+                }
             }
             catch (Exception e) { Log("Trace", e); }
             try
             {
-                if (Config.Trace && Config.IsAuthority) { Incidents.Update(); }
+                if (Config.Trace && Config.IsAuthority)
+                {
+                    long started = Perf.Begin();
+                    Incidents.Update();
+                    Perf.End(Perf.IncidentLog, started);
+                }
             }
             catch (Exception e) { Log("Incidents", e); }
         }
@@ -200,6 +210,13 @@ namespace CrewWorkPriorities
         public static void CalculatePriorityPostfix(AIObjective __instance, ref float __result)
         {
             if (!Config.Enabled || !Config.IsAuthority) { return; }
+            long started = Perf.Begin();
+            Rank(__instance, ref __result);
+            Perf.End(Perf.Priorities, started);
+        }
+
+        private static void Rank(AIObjective __instance, ref float __result)
+        {
             var manager = __instance.objectiveManager;
             var character = __instance.character;
             if (manager == null || !Config.IsManagedBot(character)) { return; }

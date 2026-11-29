@@ -27,6 +27,7 @@ namespace CrewWorkPriorities
             GameMain.LuaCs.Hook.Add("cwp.storage", "cwp.storage", (object[] args) => Storage.Report());
             GameMain.LuaCs.Hook.Add("cwp.ready", "cwp.ready", (object[] args) => Readiness.Report());
             GameMain.LuaCs.Hook.Add("cwp.compat", "cwp.compat", (object[] args) => CompatReport.Command());
+            GameMain.LuaCs.Hook.Add("cwp.perf", "cwp.perf", (object[] args) => Perf.Report());
             // Development harness: inert unless devtest.flag exists in the mod folder.
             DevTest.Init();
             GameMain.LuaCs.Hook.Add("roundStart", "cwp.roundStart", (object[] args) =>

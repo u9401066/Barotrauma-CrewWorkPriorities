@@ -25,6 +25,9 @@ namespace CrewWorkPriorities
         public SettingsSection[] Sections = Array.Empty<SettingsSection>();
         public int Errors;
         public string LastError;
+        private Perf.Slot perf;
+        /// <summary>How long its hook takes (cwp_perf).</summary>
+        public Perf.Slot Time => perf ??= Perf.Of(Name);
         public int Failed;
 
         public Module(string name) { Name = name; }
@@ -195,8 +198,14 @@ namespace CrewWorkPriorities
             new Module("口袋收納") { Tick = Pockets.Tick, Reset = Pockets.Reset, Sections = new[] { new SettingsSection("Pockets", Pockets.Settings.Load) } },
             // Spent tanks/cells in stored or carried gear swapped for fresh ones (the swap itself starts from the restock pass).
             new Module("隨手充電換氣") { Tick = (m, c) => Recharge.Update(), Reset = Recharge.Reset, Sections = new[] { new SettingsSection("Recharge", Recharge.Settings.Load) } },
-            // A fresh fuel rod loaded before the reactor runs dry (vanilla waits until it's out: blackout, the sub drifts into the rocks).
-            new Module("燃料預補") { Tick = (m, c) => ReactorFuel.Update(), Reset = ReactorFuel.Reset, Sections = new[] { new SettingsSection("ReactorFuel", ReactorFuel.Settings.Load) } },
+            // A worn fuel rod swapped one for one before it runs out (never a second one next to it: that overheats), surplus rods taken out.
+            new Module("燃料管理")
+            {
+                Tick = (m, c) => ReactorFuel.Update(),
+                Reset = ReactorFuel.Reset,
+                Sections = new[] { new SettingsSection("ReactorFuel", ReactorFuel.Settings.Load) },
+                Patches = p => p.Patch(typeof(Reactor), nameof(Reactor.Update), typeof(ReactorFuel), prefix: nameof(ReactorFuel.BalancePrefix), args: new[] { typeof(float), typeof(Camera) })
+            },
             // Crew-wide help: specialist takeover, supply runs, stretcher.
             new Module("協作")
             {
@@ -337,6 +346,7 @@ namespace CrewWorkPriorities
                 }
             },
             new Module("世界狀態") { Reset = WorldState.Reset },
+            new Module("效能") { Reset = Perf.Reset },
             new Module("工作追蹤") { Reset = Reports.ResetTrace },
             new Module("事件紀錄") { Reset = Incidents.Reset },
             new Module("同伴互助") { Reset = BuddyAid.Reset, Sections = new[] { new SettingsSection("BuddyAid", BuddyAid.Settings.Load) } },
@@ -377,9 +387,12 @@ namespace CrewWorkPriorities
             foreach (var module in All)
             {
                 if (module.Tick == null) { continue; }
+                long started = Perf.Begin();
                 try { module.Tick(manager, character); }
                 catch (Exception e) { Fail(module, "更新", e); }
+                Perf.End(module.Time, started);
             }
+            Perf.Update();
         }
 
         private static void Fail(Module module, string stage, Exception e)
