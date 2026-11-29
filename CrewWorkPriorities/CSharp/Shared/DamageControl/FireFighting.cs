@@ -11,10 +11,26 @@ namespace CrewWorkPriorities
     /// Fire alarm. Vanilla bots only fight fires they have seen themselves, at whatever rank the task has, so repairs,
     /// the reactor or their own burns win and they walk past extinguishers while the fire spreads. Every burning room
     /// the crew knows about (<see cref="Awareness"/>) is passed on to the managed crew who know it, and enough
-    /// fire-fighters (nearest, already at it or holding an extinguisher first) put it out ahead of routine work.
+    /// fire-fighters (nearest, already at it or holding an extinguisher first) put it out ahead of routine work. It's a
+    /// team: at least two, and no more than there are extinguishers with something in them. Once it's complete the rest
+    /// of the crew stays at its work instead of running for an extinguisher too (unless the fire is in its own room).
     /// </summary>
     internal static class FireFighting
     {
+        /// <summary>&lt;FireTeam&gt;: who goes to a fire.</summary>
+        internal static class Settings
+        {
+            public static int MinTeam = 2;
+            public static bool HoldBack = true;
+
+            public static void Load(SectionReader r)
+            {
+                MinTeam = r.Int("minteam", 2, 1, 6);
+                HoldBack = r.Bool("holdback", true);
+            }
+        }
+
+
         private static readonly Identifier ExtinguishFires = "extinguishfires".ToIdentifier();
         /// <summary>One fire-fighter per this much fire width (px), and at least one per burning room.</summary>
         private const float WidthPerHand = 150f;
@@ -26,7 +42,7 @@ namespace CrewWorkPriorities
         private static readonly ConditionalWeakTable<AIObjective, object> tuned = new ConditionalWeakTable<AIObjective, object>();
         private static readonly object Marker = new object();
         private static double lastFireTime = double.NegativeInfinity;
-        private static bool wasBurning;
+        private static bool wasBurning, teamComplete;
 
         /// <summary>Some room aboard is burning right now.</summary>
         public static bool Active => burning.Count > 0;
@@ -36,6 +52,10 @@ namespace CrewWorkPriorities
 
         public static bool IsAssigned(Character character) => assigned.Contains(character);
 
+        /// <summary>The fire team is complete, and this bot isn't part of it nor in a burning room: back to its work.</summary>
+        public static bool HoldsBack(Character character) =>
+            Settings.HoldBack && teamComplete && Active && !assigned.Contains(character) && !burning.Contains(character.CurrentHull);
+
         /// <summary>A fallback fire-fighting entry the bot runs anyway because it was picked for the fire.</summary>
         public static bool Wants(Character character, TaskEntry entry) => entry.Order == ExtinguishFires && assigned.Contains(character);
 
@@ -44,7 +64,7 @@ namespace CrewWorkPriorities
             burning.Clear();
             assigned.Clear();
             lastFireTime = double.NegativeInfinity;
-            wasBurning = false;
+            wasBurning = teamComplete = false;
         }
 
         public static void Refresh()
@@ -61,7 +81,7 @@ namespace CrewWorkPriorities
             if (burning.Count == 0)
             {
                 if (wasBurning && Config.IsAuthority) { DebugConsole.NewMessage("[CWP] 火已撲滅", Color.LightGreen); }
-                wasBurning = false;
+                wasBurning = teamComplete = false;
                 if (now - lastFireTime >= HoldTime) { assigned.Clear(); }
                 return;
             }
@@ -71,8 +91,12 @@ namespace CrewWorkPriorities
             Reveal();
 
             assigned.RemoveWhere(c => !IsCandidate(c, out _));
-            int needed = Math.Max(burning.Count, 1 + (int)(width / WidthPerHand));
-            if (assigned.Count >= needed) { return; }
+            // Someone without an extinguisher only gets in the way (and burnt).
+            int needed = Math.Max(Math.Max(burning.Count, 1 + (int)(width / WidthPerHand)), Settings.MinTeam);
+            int working = Extinguishers.Working();
+            needed = Math.Max(1, Math.Min(needed, working));
+            teamComplete = assigned.Count >= needed;
+            if (teamComplete) { return; }
             var added = Character.CharacterList
                 .Where(c => !assigned.Contains(c))
                 .Select(c => (c, ok: IsCandidate(c, out bool primary), primary))
@@ -88,8 +112,11 @@ namespace CrewWorkPriorities
                 .ToList();
             if (added.Count == 0) { return; }
             assigned.UnionWith(added);
+            teamComplete = assigned.Count >= needed;
             string rooms = string.Join("、", burning.Select(h => h.DisplayName?.Value ?? h.ToString()));
-            DebugConsole.NewMessage($"[CWP] 火警：{rooms}（火勢 {width:0}px）→ 滅火：{string.Join("、", assigned.Select(c => c.Name))}", Color.Orange);
+            DebugConsole.NewMessage($"[CWP] 火警：{rooms}（火勢 {width:0}px）→ 滅火班 {assigned.Count}/{needed} 人（能用的滅火器 {working} 支）：{string.Join("、", assigned.Select(c => c.Name))}", Color.Orange);
+            var others = assigned.Where(c => c != added[0]).Select(c => c.DisplayName).ToList();
+            Speech.Say(added[0], Talk.Report, Topic.Damage, $"{rooms}失火，我{(others.Count > 0 ? $"和{string.Join("、", others)}" : "")}去滅火，其他人繼續工作！", "cwpfireteam", 20f, crew: true);
         }
 
         /// <summary>Each managed fire-fighter gets the burning rooms it knows about (saw, heard, was told, alarm).</summary>

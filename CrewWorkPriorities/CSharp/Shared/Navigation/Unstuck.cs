@@ -174,7 +174,7 @@ namespace CrewWorkPriorities
                 // Something lying in the way: carried off (nothing else to do then).
                 string clear = special ? null : SelfRescue.ClearObstacle(character, ai);
                 // A rescuer in the water must not cut its way back in with the patient out there; nor an escort out with its charge.
-                string action = clear ?? (special ? null : SelfRescue.OnStuck(character, ai, count, crewCount));
+                string action = clear ?? (special ? null : SelfRescue.OnStuck(character, ai, count, crewCount, goTo.Target));
                 ai.PathSteering?.ResetPath();
                 ai.SteeringManager?.Reset();
                 Log($"{where}｜處理：{action ?? "重新規劃路線"}{repeat}");

@@ -333,6 +333,12 @@ namespace CrewWorkPriorities
                 if (Config.DisableUnlisted) { Set(__instance, ref __result, 0f); }
                 return;
             }
+            // The fire team is complete: one more only empties another extinguisher.
+            if (__instance is AIObjectiveExtinguishFires && original > 0f && !manager.IsOrder(__instance) && FireFighting.HoldsBack(character))
+            {
+                Set(__instance, ref __result, 0f);
+                return;
+            }
             // Fire alarm: the bots picked for the fire put it out before anything else they'd do on their own.
             if (__instance is AIObjectiveExtinguishFires && original > 0f && FireFighting.IsAssigned(character))
             {

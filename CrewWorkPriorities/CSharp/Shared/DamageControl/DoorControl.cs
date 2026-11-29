@@ -183,7 +183,8 @@ namespace CrewWorkPriorities
             }
             bool hatch = door.IsHorizontal;
             float doorPos = hatch ? door.Item.WorldPosition.Y : door.Item.WorldPosition.X;
-            int drySide = Math.Sign((hatch ? dry.WorldPosition.Y : dry.WorldPosition.X) - doorPos);
+            Vector2 side = dry?.WorldPosition ?? character.WorldPosition;
+            int drySide = Math.Sign((hatch ? side.Y : side.X) - doorPos);
             return buttons
                 .Where(b => b?.Item != null && !b.Item.Removed && b.HasAccess(character) && b.Item.IsInteractable(character))
                 .Where(b => Vector2.DistanceSquared(b.Item.WorldPosition, door.Item.WorldPosition) < ButtonRange * ButtonRange)
@@ -210,18 +211,24 @@ namespace CrewWorkPriorities
 
         public readonly Door Door;
         private readonly Hull dry;
+        /// <summary>For other reasons than a flood (<see cref="Doorways"/>): whether it's still wanted, and how much.</summary>
+        private readonly Func<bool> stillNeeded;
+        private readonly Func<float> priority;
         private Item button;
         private AIObjectiveGoTo goTo;
         private int presses;
         private int approaches;
         private float pressTimer;
 
-        public AIObjectiveCloseDoor(Character character, Door door, Hull dry, AIObjectiveManager objectiveManager)
+        public AIObjectiveCloseDoor(Character character, Door door, Hull dry, AIObjectiveManager objectiveManager,
+            Func<bool> stillNeeded = null, Func<float> priority = null)
             : base(character, objectiveManager, 1f)
         {
             AbandonWhenCannotCompleteSubObjectives = false;
             Door = door;
             this.dry = dry;
+            this.stillNeeded = stillNeeded;
+            this.priority = priority;
         }
 
         public override float GetPriority()
@@ -236,14 +243,14 @@ namespace CrewWorkPriorities
                 IsCompleted = true;
                 Priority = 0f;
             }
-            else if (!Config.Enabled || !DamageControl.Active || !DoorControl.NeedsClosing(Door, out _, out _))
+            else if (!Config.Enabled || !(stillNeeded?.Invoke() ?? (DamageControl.Active && DoorControl.NeedsClosing(Door, out _, out _))))
             {
                 Priority = 0f;
                 Abandon = true;
             }
             else
             {
-                Priority = DoorControl.Priority;
+                Priority = priority?.Invoke() ?? DoorControl.Priority;
             }
             return Priority;
         }
@@ -269,6 +276,8 @@ namespace CrewWorkPriorities
                 SteeringManager.Reset();
                 pressTimer -= deltaTime;
                 if (pressTimer > 0f) { return; }
+                // Someone in the doorway (or about to come through): wait, without using up the tries.
+                if (Doorways.HoldOpen(Door, character, onPurpose: true) != null) { return; }
                 // A button wired to set_state may only open the door.
                 if (presses++ >= MaxPresses)
                 {
@@ -276,7 +285,7 @@ namespace CrewWorkPriorities
                     return;
                 }
                 pressTimer = PressInterval;
-                button.TryInteract(character, ignoreRequiredItems: false, forceSelectKey: true, forceUseKey: false);
+                Doorways.Press(button, character);
                 return;
             }
             TryAddSubObjective(ref goTo,

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!-- Crew Work Priorities: 陪同出艙 (escort). Order wheel → 移動 (movement) → 陪同出艙 → role. Logic: CSharp/Shared/Escort*.cs
+     採礦 (mine): order wheel → 移動 (movement) → 採礦 → near me / around the sub; mines on its own, several trips. Logic: Mining.cs
      搬回船上 (haul): the command menu on any item you can pick up → a crewmate carries it (and the same kind lying close by) home. Logic: Haul.cs -->
 <Orders>
   <Order identifier="cwpescort"
@@ -15,6 +16,19 @@
       <Sprite name="Command_CwpEscort_Guard" texture="Content/UI/CommandUIAtlas.png" sourcerect="0,256,128,128"/>
       <Sprite name="Command_CwpEscort_Medic" texture="Content/UI/CommandUIAtlas.png" sourcerect="0,128,128,128"/>
       <Sprite name="Command_CwpEscort_Assist" texture="Content/UI/CommandUIBackground.png" sheetindex="4,7" sheetelementsize="128,128"/>
+    </OptionSprites>
+  </Order>
+  <Order identifier="cwpmine"
+         assignmentpriority="80"
+         category="movement"
+         options="near,sub"
+         mustmanuallyassign="true"
+         coloredwhencontrollinggiver="true"
+         displaygiverintooltip="true">
+    <Sprite name="Command_CwpMine" texture="Content/UI/CommandUIBackground.png" sheetindex="4,7" sheetelementsize="128,128"/>
+    <OptionSprites>
+      <Sprite name="Command_CwpMine_Near" texture="Content/UI/CommandUIBackground.png" sheetindex="4,7" sheetelementsize="128,128"/>
+      <Sprite name="Command_CwpMine_Sub" texture="Content/UI/CommandUIAtlas.png" sourcerect="128,256,128,128"/>
     </OptionSprites>
   </Order>
   <Order identifier="cwphaul"

@@ -288,6 +288,20 @@ namespace CrewWorkPriorities
 
         // ---------------- round scenarios ----------------
 
+        /// <summary>Where a bot is (from the main sub's middle, metres), how fast it moves, and its path.</summary>
+        private static string PathInfo(Character c)
+        {
+            var path = (c.AIController as HumanAIController)?.PathSteering?.CurrentPath;
+            bool indoor = c.AIController?.SteeringManager is IndoorsSteeringManager;
+            Vector2 at = Submarine.MainSub == null ? c.WorldPosition : c.WorldPosition - Submarine.MainSub.WorldPosition;
+            var goTo = (c.AIController as HumanAIController)?.ObjectiveManager.CurrentObjective?.GetSubObjectivesRecursive(includingSelf: true).OfType<AIObjectiveGoTo>().LastOrDefault();
+            string target = goTo?.Target is Hull h ? Storage.HullName(h) : (goTo?.Target as Entity)?.ToString() ?? "無";
+            return $"{c.Name} 在船中心 ({at.X / 100f:0.0}, {at.Y / 100f:0.0}) 公尺，速度 {c.AnimController.Collider.LinearVelocity.Length():0.0}，目標 {target}" +
+                (goTo?.Target == null ? "" : $"（{Vector2.Distance(goTo.Target.WorldPosition, c.WorldPosition) / 100f:0.0} 公尺）") + $"，{(indoor ? "照路點" : "直線")}" +
+                (path == null ? "，沒有路線" : $"，路線 {path.CurrentIndex + 1}/{path.Nodes.Count}{(path.Unreachable ? "（走不到）" : "")}{(path.Finished ? "（走完）" : "")}" +
+                (path.CurrentNode is WayPoint node ? $" 下一點 #{node.ID} 差 ({(node.WorldPosition.X - c.WorldPosition.X) / 100f:0.0}, {(node.WorldPosition.Y - c.WorldPosition.Y) / 100f:0.0}){(node.ConnectedDoor is Door d ? $" {Doorways.Label(d)}{(d.IsOpen ? "開" : "關")}" : "")}" : ""));
+        }
+
         private static IEnumerable<Character> ManagedBots() => Character.CharacterList.Where(c => Config.IsManagedBot(c) && c.CurrentHull != null);
 
         private static string Bots()
@@ -505,6 +519,35 @@ namespace CrewWorkPriorities
                     if (bot == null || !Prefab("toolbelt", out var belt)) { Log("每個 bot 都有背包欄的東西了", Color.Orange); return; }
                     spawner.AddItemToSpawnQueue(belt, bot.Inventory, slot: InvSlotType.Bag, onSpawned: b => Log($"情境 pockets：{bot.Name} 背上 {b.Name}（{bot.Inventory.GetItemInLimbSlot(InvSlotType.Bag)?.Name ?? "沒背上"}）"));
                     After(20, "pockets", () => Log(Inventories()));
+                    break;
+                }
+                case "escortspace":
+                {
+                    // A helper with a dead scooter, its tools and little room, asked to keep more places free than it has:
+                    // what goes, what stays, and that the restock doesn't bring it back while the order runs.
+                    var bots = ManagedBots().ToList();
+                    if (bots.Count < 2 || !OrderPrefab.Prefabs.TryGet(Escort.OrderId, out OrderPrefab escortPrefab)) { Log("要兩個 bot 和陪同指令", Color.Orange); return; }
+                    var helper = bots.FirstOrDefault(c => c.Info?.Job?.Prefab.Identifier == "assistant".ToIdentifier()) ?? bots[0];
+                    var charge = bots.First(c => c != helper);
+                    int wanted = Escort.Settings.FreeSlots;
+                    if (Prefab("underwaterscooter", out var scooterPrefab)) { spawner.AddItemToSpawnQueue(scooterPrefab, helper.Inventory); }
+                    After(2, "space order", () =>
+                    {
+                        int before = OutsideLoad.FreePlaces(helper);
+                        Escort.Settings.FreeSlots = before + 3;
+                        Log($"情境 escortspace：{helper.Name} 現在空位 {before} 格，要求 {before + 3} 格；可以收的：{string.Join("、", OutsideLoad.NotNeeded(helper, i => false, charge).Select(i => i.Name))}");
+                        helper.SetOrder(new Order(escortPrefab, null, null, null).WithOption("assist".ToIdentifier()).WithOrderGiver(charge).WithManualPriority(CharacterInfo.HighestManualOrderPriority), isNewOrder: true, speak: false);
+                    });
+                    for (int t = 15; t <= 180; t += 15)
+                    {
+                        int at = t;
+                        After(t, "space watch", () =>
+                        {
+                            Log($"情境 escortspace +{at}s：空位 {OutsideLoad.FreePlaces(helper)}/{Escort.Settings.FreeSlots}｜助推器 {(helper.Inventory.FindItemByTag(Tags.Scooter, recursive: true) == null ? "已收起來" : "還帶著")}｜{Escort.Of(helper)?.Status ?? "沒有陪同指令"}｜" +
+                                $"做 {((HumanAIController)helper.AIController).ObjectiveManager.CurrentObjective?.DebugTag}");
+                            if (at >= 180) { Escort.Settings.FreeSlots = wanted; Log(Inventories()); }
+                        });
+                    }
                     break;
                 }
                 case "escortkit":
@@ -726,7 +769,22 @@ namespace CrewWorkPriorities
                     for (int i = 0; i < 2; i++) { spawner.AddItemToSpawnQueue(suitPrefab, at + new Vector2(i * 60f, 0f), onSpawned: it => items.Add(it)); }
                     spawner.AddItemToSpawnQueue(boxPrefab, at + new Vector2(-60f, 0f), onSpawned: it => items.Add(it));
                     Log($"情境 haul：船外 {Vector2.Distance(at, exit.WorldPosition) / 100f:0} 公尺（{Storage.HullName(exit)} 外）放 2 件潛水服、1 個彈藥箱；3 秒後 {giver.Name} 叫 {hauler.Name} 搬潛水服，8 秒後再加彈藥箱");
-                    hauler.GodMode = true;
+                    // Let go, they sink to the bottom of the abyss at a metre or two a second. No god mode (counts as immune
+                    // to pressure: no suit needed).
+                    var places = new Dictionary<Item, Vector2>();
+                    for (int k = 0; k < 600; k++)
+                    {
+                        After(k * 0.5, "haul hold", () =>
+                        {
+                            foreach (var i in items)
+                            {
+                                if (i.Removed || i.ParentInventory != null || i.CurrentHull != null || i.body == null) { places.Remove(i); continue; }
+                                if (!places.TryGetValue(i, out var place)) { places[i] = place = i.WorldPosition; }
+                                if (Vector2.DistanceSquared(i.WorldPosition, place) > 20f * 20f) { i.SetTransform(ConvertUnits.ToSimUnits(place), 0f); }
+                                i.body.ResetDynamics();
+                            }
+                        });
+                    }
                     After(3, "haul order", () =>
                     {
                         var suit = items.FirstOrDefault(i => i.Prefab == suitPrefab);
@@ -746,10 +804,156 @@ namespace CrewWorkPriorities
                         {
                             var m = ((HumanAIController)hauler.AIController).ObjectiveManager;
                             var haul = m.CurrentOrders.Select(o => o?.Objective).OfType<AIObjectiveHaul>().FirstOrDefault();
-                            string Where(Item i) => i.Removed ? "不見了" : i.GetRootInventoryOwner() is Character c ? $"在 {c.Name} 身上" : i.Container != null ? $"在 {i.Container.Name}" : i.CurrentHull != null ? $"{Storage.HullName(i.CurrentHull)} 地上" : "船外";
-                            Log($"情境 haul +{sec}s：{hauler.Name} {(hauler.CurrentHull != null ? $"在 {Storage.HullName(hauler.CurrentHull)}" : "在船外")}｜{haul?.Status ?? "沒有搬運指令"}｜命令 {m.CurrentOrders.Count}｜" +
+                            string Where(Item i) => i.Removed ? "不見了" : i.GetRootInventoryOwner() is Character c ? $"在 {c.Name} 身上" : i.Container != null ? $"在 {i.Container.Name}" : i.CurrentHull != null ? $"{Storage.HullName(i.CurrentHull)} 地上" :
+                                $"船外（離 {hauler.Name} {Vector2.Distance(i.WorldPosition, hauler.WorldPosition) / 100f:0.0} 公尺，比放的位置低 {(at.Y - i.WorldPosition.Y) / 100f:0.0} 公尺）";
+                            Log($"情境 haul +{sec}s：{hauler.Name} {(hauler.CurrentHull != null ? $"在 {Storage.HullName(hauler.CurrentHull)}" : "在船外")}｜{haul?.Status ?? "沒有搬運指令"}｜命令 {m.CurrentOrders.Count}｜{PathInfo(hauler)}｜" +
                                 string.Join("、", items.Select(i => $"{i.Name}：{Where(i)}")) + $"｜做 {string.Join(" > ", m.CurrentObjective?.GetSubObjectivesRecursive(includingSelf: true).Select(o => o.Identifier.Value) ?? Enumerable.Empty<string>())}");
-                            if (sec >= 300) { hauler.GodMode = false; }
+                        });
+                    }
+                    break;
+                }
+                case "mine":
+                {
+                    // Minerals stuck to nothing but attached like the level's, out in the water near an exit: "near" (a giver
+                    // out there) or "sub". "threat": a hostile shows up next to the miner once it's out.
+                    var sub = Submarine.MainSub;
+                    var bots = ManagedBots().ToList();
+                    if (bots.Count < 2 || !OrderPrefab.Prefabs.TryGet(Mining.OrderId, out OrderPrefab minePrefab)) { Log("要兩個 bot 和採礦指令", Color.Orange); return; }
+                    bool near = parts.Contains("near"), threat = parts.Contains("threat");
+                    var miner = bots.FirstOrDefault(c => c.Info?.Job?.Prefab.Identifier == "assistant".ToIdentifier()) ?? bots[0];
+                    var giver = bots.First(c => c != miner);
+                    var exit = Hull.HullList.Where(h => h.Submarine == sub && Escort.IsExit(h)).OrderBy(h => h.WorldPosition.Y).FirstOrDefault();
+                    var spot = exit == null ? null : WayPoint.WayPointList.Where(w => w.Submarine == null && Hull.FindHull(w.WorldPosition, null, useWorldCoordinates: true) == null &&
+                            Vector2.Distance(w.WorldPosition, sub.WorldPosition) > Math.Max(sub.Borders.Width, sub.Borders.Height) / 2f + 150f &&
+                            Vector2.Distance(w.WorldPosition, exit.WorldPosition) > 600f)
+                        .OrderBy(w => Math.Abs(Vector2.Distance(w.WorldPosition, exit.WorldPosition) - 1000f)).FirstOrDefault();
+                    if (spot == null || !Prefab("titanite", out var orePrefab)) { Log("找不到船外的位置或礦物", Color.Orange); return; }
+                    Vector2 at = spot.WorldPosition;
+                    var ores = new List<Item>();
+                    for (int i = 0; i < 6; i++)
+                    {
+                        spawner.AddItemToSpawnQueue(orePrefab, at + new Vector2((i % 3 - 1) * 130f, (i / 3) * 130f), onSpawned: it =>
+                        {
+                            it.GetComponent<Holdable>()?.AttachToWall();
+                            ores.Add(it);
+                        });
+                    }
+                    // No god mode: it counts as immune to pressure, the miner would go out without a suit.
+                    int freeBefore = OutsideLoad.FreePlaces(miner);
+                    Log($"情境 mine：離 {Storage.HullName(exit)} {Vector2.Distance(at, exit.WorldPosition) / 100f:0} 公尺放 6 個礦；3 秒後叫 {miner.Name} 採礦（{(near ? "我附近" : "潛艇周圍")}{(threat ? "，出去後旁邊出現敵人" : "")}），現在空位 {freeBefore} 格");
+                    if (near)
+                    {
+                        if (giver.AIController != null) { giver.AIController.Enabled = false; }
+                        giver.GodMode = true;
+                        giver.TeleportTo(at);
+                    }
+                    After(3, "mine order", () =>
+                    {
+                        Log($"情境 mine：黏著的礦 {ores.Count(Escort.IsAttachedMineral)}/{ores.Count}");
+                        var order = new Order(minePrefab, null, null, null).WithOption((near ? "near" : "sub").ToIdentifier()).WithOrderGiver(giver).WithManualPriority(CharacterInfo.HighestManualOrderPriority);
+                        miner.SetOrder(order, isNewOrder: true, speak: false);
+                        if (near)
+                        {
+                            giver.TeleportTo(exit.WorldPosition);
+                            giver.GodMode = false;
+                            if (giver.AIController != null) { giver.AIController.Enabled = true; }
+                        }
+                    });
+                    bool threatSent = false;
+                    for (int t = 5; t <= 420; t += 5)
+                    {
+                        int sec = t;
+                        After(t, "mine watch", () =>
+                        {
+                            if (threat && !threatSent && miner.CurrentHull == null)
+                            {
+                                threatSent = true;
+                                spawner.AddCharacterToSpawnQueue("mudraptor".ToIdentifier(), miner.WorldPosition + new Vector2(0f, 900f), c =>
+                                {
+                                    if (c.AIController != null) { c.AIController.Enabled = false; }
+                                    // Without players the server disables every monster, and a disabled one is no threat.
+                                    float disable = c.Params.DisableDistance;
+                                    c.Params.DisableDistance = float.MaxValue;
+                                    c.Enabled = true;
+                                    Log($"情境 mine：{c.DisplayName} 出現在 {miner.Name} 上方 9 公尺（不會動）");
+                                    After(60, "mine threat gone", () => { c.Params.DisableDistance = disable; if (!c.Removed) { Entity.Spawner.AddEntityToRemoveQueue(c); Log("情境 mine：敵人離開"); } });
+                                });
+                            }
+                            if (sec % 5 == 0 && sec % 15 != 0 && miner.CurrentHull == null && Haul.Of(miner)?.Target == null) { Log($"情境 mine +{sec}s：{PathInfo(miner)}"); }
+                            if (sec % 15 != 0) { return; }
+                            if (miner.IsDead || miner.Removed) { Log($"情境 mine +{sec}s：{miner.Name} 死了（{miner.CauseOfDeath?.Type}）", Color.Red); return; }
+                            var m = ((HumanAIController)miner.AIController).ObjectiveManager;
+                            var haul = Haul.Of(miner);
+                            var worn = DivingGear.WornDivingGear(miner, out float air);
+                            int attached = ores.Count(Escort.IsAttachedMineral);
+                            string Where(Item i) => i.Removed ? "不見了" : Escort.IsAttachedMineral(i) ? "還黏著" : i.GetRootInventoryOwner() is Character c ? $"在 {c.Name} 身上" : i.Container != null ? $"在 {i.Container.Name}" : i.CurrentHull != null ? $"{Storage.HullName(i.CurrentHull)} 地上" : "漂在船外";
+                            Log($"情境 mine +{sec}s：{miner.Name} {(miner.CurrentHull != null ? $"在 {Storage.HullName(miner.CurrentHull)}" : "在船外")}（{(worn == null ? "沒穿潛水裝" : $"{worn.Name} 氧氣 {air:0}%")}，深度{(HumanAIController.HasDivingSuit(miner) ? "夠" : "不夠")}，血 {miner.HealthPercentage:0}%）｜{haul?.Status ?? "沒有採礦指令"}｜空位 {OutsideLoad.FreePlaces(miner)}｜" +
+                                string.Join("、", ores.GroupBy(Where).Select(g => $"{g.Key} {g.Count()}")) + $"｜做 {string.Join(" > ", m.CurrentObjective?.GetSubObjectivesRecursive(includingSelf: true).Select(o => o.Identifier.Value) ?? Enumerable.Empty<string>())}");
+                            if (sec >= 420)
+                            {
+                                miner.GodMode = false;
+                                Log($"情境 mine 結果：{string.Join("、", ores.GroupBy(Where).Select(g => $"{g.Key} {g.Count()}"))}、指令 {(haul == null ? "已結束" : "還在")}");
+                            }
+                        });
+                    }
+                    break;
+                }
+                case "aside":
+                {
+                    // The charge (its own AI off) holds a cutter and aims at the helper out in the water: time spent in the
+                    // line of fire. "off": the control, without making way.
+                    var sub = Submarine.MainSub;
+                    var bots = ManagedBots().ToList();
+                    if (bots.Count < 2 || !OrderPrefab.Prefabs.TryGet(Escort.OrderId, out OrderPrefab escortPrefab) || !Prefab("plasmacutter", out var cutterPrefab)) { Log("要兩個 bot、陪同指令和切割器", Color.Orange); return; }
+                    bool off = parts.Contains("off");
+                    var helper = bots.FirstOrDefault(c => c.Info?.Job?.Prefab.Identifier == "assistant".ToIdentifier()) ?? bots[0];
+                    var charge = bots.First(c => c != helper);
+                    var spot = WayPoint.WayPointList.Where(w => w.Submarine == null && Hull.FindHull(w.WorldPosition, null, useWorldCoordinates: true) == null &&
+                            Vector2.Distance(w.WorldPosition, sub.WorldPosition) > Math.Max(sub.Borders.Width, sub.Borders.Height) / 2f + 800f)
+                        .OrderBy(w => Vector2.DistanceSquared(w.WorldPosition, sub.WorldPosition)).FirstOrDefault();
+                    if (spot == null) { Log("關卡沒有路點", Color.Orange); return; }
+                    Escort.Settings.KeepClear = !off;
+                    Vector2 hold = spot.WorldPosition;
+                    if (charge.AIController != null) { charge.AIController.Enabled = false; }
+                    charge.GodMode = helper.GodMode = true;
+                    charge.TeleportTo(hold);
+                    helper.TeleportTo(hold + new Vector2(150f, 0f));
+                    spawner.AddItemToSpawnQueue(cutterPrefab, charge.Inventory, onSpawned: it =>
+                        charge.Inventory.TryPutItem(it, charge, new List<InvSlotType> { InvSlotType.RightHand | InvSlotType.LeftHand, InvSlotType.RightHand }));
+                    After(2, "aside order", () =>
+                    {
+                        helper.SetOrder(new Order(escortPrefab, null, null, null).WithOption("assist".ToIdentifier()).WithOrderGiver(charge).WithManualPriority(CharacterInfo.HighestManualOrderPriority), isNewOrder: true, speak: false);
+                        Log($"情境 aside{(off ? "（對照：不讓開）" : "")}：{charge.Name} 拿著 {string.Join("、", charge.HeldItems.Select(i => i.Name))}，每 10 秒換方向瞄準 {helper.Name}，共 60 秒");
+                    });
+                    int samples = 0, inLine = 0, longest = 0, current = 0;
+                    Vector2 aim = Vector2.UnitX;
+                    // Ten samples a second from the fifth second on (the order has settled in).
+                    for (int k = 0; k < 600; k++)
+                    {
+                        int tick = k;
+                        After(5 + k * 0.1, "aside sample", () =>
+                        {
+                            if (Vector2.DistanceSquared(charge.WorldPosition, hold) > 50f * 50f) { charge.TeleportTo(hold); }
+                            // A new target every ten seconds: the helper's place at that moment, then held.
+                            if (tick % 100 == 0)
+                            {
+                                Vector2 d = helper.WorldPosition - charge.WorldPosition;
+                                aim = d.LengthSquared() > 1f ? Vector2.Normalize(d) : Vector2.UnitX;
+                            }
+                            charge.CursorPosition = charge.Position + aim * 300f;
+                            samples++;
+                            Vector2 offset = helper.WorldPosition - charge.WorldPosition;
+                            float along = Vector2.Dot(offset, aim);
+                            bool hit = along > 0f && along < 500f && (offset - aim * along).Length() < 60f;
+                            if (hit) { inLine++; current++; longest = Math.Max(longest, current); } else { current = 0; }
+                            if (tick % 100 == 99) { Log($"情境 aside +{(tick + 1) / 10}s：離 {offset.Length() / 100f:0.0} 公尺，射線偏離 {(offset - aim * along).Length() / 100f:0.0} 公尺｜{Escort.Of(helper)?.Status ?? "沒有陪同"}"); }
+                            if (tick == 599)
+                            {
+                                Escort.Settings.KeepClear = true;
+                                charge.GodMode = helper.GodMode = false;
+                                if (charge.AIController != null) { charge.AIController.Enabled = true; }
+                                Log($"情境 aside 結果{(off ? "（不讓開）" : "（會讓開）")}：在射線上 {inLine / 10f:0.0}/{samples / 10f:0} 秒，最久一次 {longest / 10f:0.0} 秒");
+                            }
                         });
                     }
                     break;
@@ -839,6 +1043,250 @@ namespace CrewWorkPriorities
                     }
                     break;
                 }
+                case "hatch":
+                {
+                    // Two bots pass each other through the hatch of a docking shaft, over and over: how long each trip takes
+                    // and how often doors open and close. "hatch off" turns the courtesy off (vanilla) for comparison.
+                    // "hatch up": the uppermost shaft instead of the lowest.
+                    bool courtesy = !parts.Skip(2).Contains("off");
+                    var pairs = Door.DoorList.Where(d => d?.Item != null && d.Item.Submarine == Submarine.MainSub && d.IsHorizontal && d.LinkedGap is { IsRoomToRoom: true })
+                        .Select(d => (Door: d, Hulls: d.LinkedGap.linkedTo.OfType<Hull>().OrderByDescending(h => h.WorldPosition.Y).ToList()))
+                        .Where(x => x.Hulls.Count == 2 && x.Hulls.Any(Escort.IsExit)).OrderBy(x => x.Door.Item.WorldPosition.Y).ToList();
+                    var pair = parts.Skip(2).Contains("up") ? pairs.LastOrDefault() : pairs.FirstOrDefault();
+                    var bots = ManagedBots().Where(c => !c.IsMedic).Take(2).ToList();
+                    if (pair.Door == null || bots.Count < 2) { Log("要有對接艙口和兩個 bot", Color.Orange); return; }
+                    var top = pair.Hulls[0];
+                    var bottom = pair.Hulls[1];
+                    Doorways.Settings.Courtesy = courtesy;
+                    Vector2 Spot(Hull hull) => WayPoint.WayPointList.Where(w => w.CurrentHull == hull && w.SpawnType == SpawnType.Path)
+                        .OrderBy(w => w.Ladders == null ? 0 : 1).Select(w => (Vector2?)w.WorldPosition).FirstOrDefault() ?? hull.WorldPosition;
+                    bots[0].TeleportTo(Spot(top));
+                    bots[1].TeleportTo(Spot(bottom));
+                    int legs = 0, late = 0, changes = Doorways.Changes;
+                    double total = 0, worst = 0;
+                    Log($"情境 hatch（禮讓{(courtesy ? "開" : "關")}）：{Doorways.Label(pair.Door)}，{bots[0].Name} 從 {Storage.HullName(top)} 下去、{bots[1].Name} 從 {Storage.HullName(bottom)} 上來，來回 5 趟");
+                    void Leg(Character bot, Hull to, int left)
+                    {
+                        double began = Timing.TotalTime;
+                        var manager = ((HumanAIController)bot.AIController).ObjectiveManager;
+                        var go = new AIObjectiveTestGo(bot, manager, to);
+                        manager.AddObjective(go);
+                        void Poll()
+                        {
+                            double took = Timing.TotalTime - began;
+                            if (bot.CurrentHull != to && took < 40) { After(0.25, "hatch poll", Poll); return; }
+                            manager.Objectives.Remove(go);
+                            legs++;
+                            total += took;
+                            worst = Math.Max(worst, took);
+                            if (bot.CurrentHull != to) { late++; Log($"情境 hatch：{bot.Name} 40 秒還沒到 {Storage.HullName(to)}（在 {Storage.HullName(bot.CurrentHull)}）", Color.Orange); }
+                            if (left > 1) { Leg(bot, to == top ? bottom : top, left - 1); }
+                        }
+                        After(0.25, "hatch poll", Poll);
+                    }
+                    After(2, "hatch start", () =>
+                    {
+                        changes = Doorways.Changes;
+                        Leg(bots[0], bottom, 10);
+                        Leg(bots[1], top, 10);
+                    });
+                    double endAt = Timing.TotalTime + 420;
+                    void Done()
+                    {
+                        if (legs < 20 && Timing.TotalTime < endAt) { After(1, "hatch wait", Done); return; }
+                        Doorways.Settings.Courtesy = true;
+                        Log($"情境 hatch 結果（禮讓{(courtesy ? "開" : "關")}）：{legs} 趟，平均 {total / Math.Max(legs, 1):0.0} 秒、最久 {worst:0} 秒、沒到 {late} 趟｜門開關 {Doorways.Changes - changes} 次｜{Doorways.Summary()}", late > 0 ? Color.Orange : Color.LightGreen);
+                    }
+                    After(5, "hatch wait", Done);
+                    break;
+                }
+                case "fire":
+                {
+                    // A fire in a room with one bot: who is sent, who else goes for it, how long it burns. "fire off": the
+                    // control (one is enough for a small fire, everyone who sees it may go).
+                    bool team = !parts.Skip(2).Contains("off");
+                    var bots = ManagedBots().ToList();
+                    var room = Hull.HullList.Where(h => h.Submarine == Submarine.MainSub && !h.IsWetRoom && !Escort.IsExit(h) && h.FireSources.Count == 0 && h.Rect.Width > 250)
+                        .OrderBy(h => Math.Abs(bots.Count(c => c.CurrentHull == h) - 1)).ThenByDescending(h => h.Rect.Width).FirstOrDefault();
+                    if (room == null || bots.Count < 4) { Log("要有乾燥的房間和四個 bot", Color.Orange); return; }
+                    // Someone is there to see it.
+                    if (!bots.Any(c => c.CurrentHull == room)) { bots[0].TeleportTo(room.WorldPosition); }
+                    FireFighting.Settings.MinTeam = team ? 2 : 1;
+                    FireFighting.Settings.HoldBack = team;
+                    foreach (var c in bots) { c.GodMode = true; }
+                    Log($"情境 fire（滅火班{(team ? "開" : "關")}）：{Storage.HullName(room)} 起火（裡面有 {bots.Count(c => c.CurrentHull == room)} 個 bot），船上能用的滅火器 {Extinguishers.Working()} 支");
+                    new FireSource(new Vector2(room.WorldRect.X + room.WorldRect.Width / 2f, room.WorldRect.Y - room.WorldRect.Height + 20f), room);
+                    var everWent = new HashSet<Character>();
+                    double outAt = -1;
+                    for (int t = 1; t <= 90; t++)
+                    {
+                        int sec = t;
+                        After(t, "fire watch", () =>
+                        {
+                            foreach (var c in bots)
+                            {
+                                if (((HumanAIController)c.AIController).ObjectiveManager.CurrentObjective is AIObjectiveExtinguishFires) { everWent.Add(c); }
+                            }
+                            if (outAt < 0 && room.FireSources.Count == 0 && !FireFighting.Active) { outAt = sec; }
+                            if (sec % 10 == 0 && outAt < 0) { Log($"情境 fire +{sec}s：火 {room.FireSources.Sum(f => f.Size.X):0}px｜滅火班 {string.Join("、", bots.Where(FireFighting.IsAssigned).Select(c => c.Name))}｜去滅火的 {string.Join("、", bots.Where(c => ((HumanAIController)c.AIController).ObjectiveManager.CurrentObjective is AIObjectiveExtinguishFires).Select(c => c.Name))}"); }
+                            if (sec == 90)
+                            {
+                                FireFighting.Settings.MinTeam = 2;
+                                FireFighting.Settings.HoldBack = true;
+                                foreach (var c in bots) { c.GodMode = false; }
+                                Log($"情境 fire 結果（滅火班{(team ? "開" : "關")}）：{(outAt < 0 ? "90 秒還沒滅" : $"{outAt:0} 秒滅掉")}，跑去滅火的共 {everWent.Count} 人（{string.Join("、", everWent.Select(c => c.Name))}）｜{Extinguishers.Summary()}", outAt < 0 ? Color.Orange : Color.LightGreen);
+                            }
+                        });
+                    }
+                    break;
+                }
+                case "brackets":
+                {
+                    // One bracket empty, one with a nearly spent extinguisher, two full spares in a cabinet (or on the floor).
+                    var brackets = Item.ItemList.Where(i => i.Submarine == Submarine.MainSub && i.HasTag("extinguisherholder".ToIdentifier()) &&
+                        i.OwnInventory?.AllItems.Any(x => x.HasTag(Tags.FireExtinguisher)) == true).Take(2).ToList();
+                    if (brackets.Count < 2 || !Prefab("extinguisher", out var extinguisherPrefab)) { Log("要有兩個放著滅火器的架子", Color.Orange); return; }
+                    Entity.Spawner.AddEntityToRemoveQueue(brackets[0].OwnInventory.AllItems.First());
+                    var low = brackets[1].OwnInventory.AllItems.First();
+                    low.Condition = low.MaxCondition * 0.15f;
+                    var floor = Hull.HullList.First(h => h.Submarine == Submarine.MainSub && !h.IsWetRoom && !Escort.IsExit(h) && h.Rect.Width > 250);
+                    for (int i = 0; i < 2; i++) { spawner.AddItemToSpawnQueue(extinguisherPrefab, floor.WorldPosition + new Vector2(i * 40f, 0f)); }
+                    Log($"情境 brackets：{Storage.HullName(brackets[0].CurrentHull)} 的架子清空、{Storage.HullName(brackets[1].CurrentHull)} 的剩 15%，{Storage.HullName(floor)} 地上放兩支全新的｜{Extinguishers.Shortage() ?? "不缺"}");
+                    for (int t = 15; t <= 120; t += 15)
+                    {
+                        int sec = t;
+                        After(t, "brackets watch", () => Log($"情境 brackets +{sec}s：{string.Join("、", brackets.Select(b => $"{Storage.HullName(b.CurrentHull)}：{(b.OwnInventory.AllItems.FirstOrDefault() is Item x ? $"{x.ConditionPercentage:0}%" : "空的")}"))}｜{Extinguishers.Summary()}"));
+                    }
+                    break;
+                }
+                case "check":
+                {
+                    // The departure check as it is, with an open hatch to the sea and a wounded crewmate.
+                    var hatch = Door.DoorList.FirstOrDefault(d => d?.Item != null && d.Item.Submarine == Submarine.MainSub && d.IsHorizontal && Doorways.IsWayOut(d) && !d.IsOpen);
+                    var hurt = ManagedBots().LastOrDefault();
+                    if (hatch == null || hurt == null) { Log("要有通海的艙口和一個 bot", Color.Orange); return; }
+                    Log("情境 check：先照現況檢查一次");
+                    Departure.Run(false, Timing.TotalTime);
+                    hatch.TrySetState(true, isNetworkMessage: false, sendNetworkMessage: true);
+                    hurt.CharacterHealth.ApplyAffliction(hurt.AnimController.MainLimb, AfflictionPrefab.Prefabs["lacerations".ToIdentifier()].Instantiate(50f));
+                    After(2, "check run", () =>
+                    {
+                        Log($"情境 check：打開 {Doorways.Label(hatch)}，{hurt.Name} 受傷（{hurt.HealthPercentage:0}%）");
+                        Departure.Run(false, Timing.TotalTime);
+                    });
+                    for (int t = 5; t <= 60; t += 5)
+                    {
+                        int sec = t;
+                        After(2 + t, "check watch", () => { if (hatch.IsOpen || sec % 20 == 0) { Log($"情境 check +{sec}s：{Doorways.Label(hatch)} {(hatch.IsOpen ? "還開著" : "關上了")}｜{Doorways.Summary()}"); } });
+                    }
+                    break;
+                }
+                case "chamber":
+                {
+                    // Between the outer and the inner hatch of a docking shaft, both shut, and the bot wants in: five times.
+                    // "chamber off": vanilla's button choice. Watches the outer hatch too (it must stay shut). "up": the
+                    // uppermost shaft instead of the lowest (there the way in is down, in the lowest it's up).
+                    bool courtesy = !parts.Skip(2).Contains("off");
+                    bool upper = parts.Skip(2).Contains("up");
+                    bool Links(WayPoint w, bool sea) => w.linkedTo.OfType<WayPoint>().Any(n => n.ConnectedDoor is Door d && d.IsHorizontal && Doorways.IsWayOut(d) == sea);
+                    var node = WayPoint.WayPointList.Where(w => w.Submarine == Submarine.MainSub && w.Ladders != null && w.ConnectedDoor == null && Links(w, true) && Links(w, false))
+                        .OrderBy(w => upper ? -w.WorldPosition.Y : w.WorldPosition.Y).FirstOrDefault();
+                    var bot = ManagedBots().FirstOrDefault(c => !c.IsMedic);
+                    if (node == null || bot == null) { Log("要有兩道艙口中間的梯子路點和一個 bot", Color.Orange); return; }
+                    var outer = node.linkedTo.OfType<WayPoint>().Select(n => n.ConnectedDoor).First(d => d != null && Doorways.IsWayOut(d));
+                    var inner = node.linkedTo.OfType<WayPoint>().Select(n => n.ConnectedDoor).First(d => d != null && !Doorways.IsWayOut(d));
+                    // Which way is in: past the inner hatch, away from the chamber.
+                    int inward = Math.Sign(inner.Item.WorldPosition.Y - node.WorldPosition.Y);
+                    var goal = Hull.HullList.Where(h => h.Submarine == Submarine.MainSub && !Escort.IsExit(h) && (h.WorldPosition.Y - inner.Item.WorldPosition.Y) * inward > 150f)
+                        .OrderBy(h => Vector2.DistanceSquared(h.WorldPosition, inner.Item.WorldPosition)).First();
+                    Doorways.Settings.Courtesy = courtesy;
+                    Log($"情境 chamber（規則{(courtesy ? "開" : "關")}）：{bot.Name} 放在 {Doorways.Label(outer)} 和 {Doorways.Label(inner)} 中間（#{node.ID}），兩道都關著，要去 {Storage.HullName(goal)}，5 次");
+                    int done = 0, stuck = 0, outerOpened = 0;
+                    double sum = 0, longest = 0;
+                    void Trip(int left)
+                    {
+                        if (outer.IsOpen) { outer.TrySetState(false, isNetworkMessage: false, sendNetworkMessage: true); }
+                        if (inner.IsOpen) { inner.TrySetState(false, isNetworkMessage: false, sendNetworkMessage: true); }
+                        After(3, "chamber start", () =>
+                        {
+                            bot.TeleportTo(node.WorldPosition + new Vector2(0f, 40f));
+                            double began = Timing.TotalTime;
+                            var manager = ((HumanAIController)bot.AIController).ObjectiveManager;
+                            var go = new AIObjectiveTestGo(bot, manager, goal);
+                            manager.AddObjective(go);
+                            bool wasOpen = false, through = false;
+                            void Poll()
+                            {
+                                double took = Timing.TotalTime - began;
+                                if (outer.IsOpen && !wasOpen) { outerOpened++; }
+                                wasOpen = outer.IsOpen;
+                                // Past the inner hatch, really: a metre beyond it, not bobbing in its opening.
+                                through |= (bot.WorldPosition.Y - inner.Item.WorldPosition.Y) * inward > 100f;
+                                if (!through && took < 40) { After(0.1, "chamber poll", Poll); return; }
+                                manager.Objectives.Remove(go);
+                                done++;
+                                sum += took;
+                                longest = Math.Max(longest, took);
+                                if (!through) { stuck++; }
+                                Log($"情境 chamber：第 {done} 次{(through ? $" {took:0.0} 秒進船" : " 40 秒還沒進船")}｜{PathInfo(bot)}", through ? Color.White : Color.Orange);
+                                if (left > 1) { Trip(left - 1); return; }
+                                Doorways.Settings.Courtesy = true;
+                                Log($"情境 chamber 結果（規則{(courtesy ? "開" : "關")}）：平均 {sum / done:0.0} 秒、最久 {longest:0} 秒、沒進去 {stuck}/{done} 次、外側艙口被打開 {outerOpened} 次｜{Doorways.Summary()}", stuck > 0 || outerOpened > 0 ? Color.Orange : Color.LightGreen);
+                            }
+                            Poll();
+                        });
+                    }
+                    Trip(5);
+                    break;
+                }
+                case "patrol":
+                {
+                    // A way out left open with nobody around (and the sea running in): someone should close it.
+                    var door = Door.DoorList.FirstOrDefault(d => d?.Item != null && d.Item.Submarine == Submarine.MainSub && Doorways.IsWayOut(d) && d.IsClosed && !d.IsBroken);
+                    if (door == null) { Log("沒有對外的門", Color.Orange); return; }
+                    door.TrySetState(true, isNetworkMessage: false, sendNetworkMessage: true);
+                    Log($"情境 patrol：打開 {Doorways.Label(door)}，等人去關");
+                    for (int sec = 5; sec <= 90; sec += 5)
+                    {
+                        int at = sec;
+                        After(at, "patrol watch", () => Log($"情境 patrol +{at}s：{Doorways.Label(door)} {(door.IsOpen ? "開著" : "關著")}，不關的理由：{Doorways.WhyLeave(door, out _) ?? "（沒有，該關）"}｜{Doorways.Summary()}"));
+                    }
+                    break;
+                }
+                case "hatchfix":
+                {
+                    // A worn hatch to the sea at the top of a docking shaft: fixed without opening and closing hatches over and over.
+                    Doorways.Settings.Courtesy = !parts.Skip(2).Contains("off");
+                    var outer = Door.DoorList.Where(d => d?.Item != null && d.Item.Submarine == Submarine.MainSub && Doorways.IsWayOut(d) && d.IsHorizontal)
+                        .OrderByDescending(d => d.Item.WorldPosition.Y).FirstOrDefault();
+                    if (outer == null) { Log("沒有對外的艙口", Color.Orange); return; }
+                    outer.Item.Condition = outer.Item.MaxCondition * 0.45f;
+                    // The crew knows about it (nobody looks up there by chance).
+                    Awareness.Settings.Enabled = false;
+                    Doorways.Trace = true;
+                    int before = Doorways.Changes;
+                    bool opened = false;
+                    Log($"情境 hatchfix（禮讓{(Doorways.Settings.Courtesy ? "開" : "關")}）：{Doorways.Label(outer)} 耐久改成 45%");
+                    for (int sec = 1; sec <= 120; sec++)
+                    {
+                        int at = sec;
+                        After(at, "hatchfix watch", () =>
+                        {
+                            opened |= outer.IsOpen;
+                            if (at % 10 == 0)
+                            {
+                                var fixer = ManagedBots().FirstOrDefault(c => c.AIController is HumanAIController a && a.ObjectiveManager.CurrentObjective?.GetSubObjectivesRecursive(includingSelf: true).OfType<AIObjectiveRepairItem>().Any(r => r.Item == outer.Item) == true);
+                                var fixPath = (fixer?.AIController as HumanAIController)?.PathSteering?.CurrentPath;
+                                string fixInfo = fixer == null ? "" : $"，離外側艙口高 {fixer.WorldPosition.Y - outer.Item.WorldPosition.Y:0}，碰得到 {fixer.CanInteractWith(outer.Item, checkLinked: false)}，" +
+                                    $"做 {string.Join(" > ", ((HumanAIController)fixer.AIController).ObjectiveManager.CurrentObjective.GetSubObjectivesRecursive(includingSelf: true).Select(o => o.Identifier.Value))}，" +
+                                    (fixPath == null ? "沒有路線" : $"路線 {fixPath.CurrentIndex + 1}/{fixPath.Nodes.Count}{(fixPath.Unreachable ? "（走不到）" : "")}{(fixPath.Finished ? "（走完）" : "")} 目前 #{fixPath.CurrentNode?.ID} 高 {(fixPath.CurrentNode?.WorldPosition.Y ?? 0) - outer.Item.WorldPosition.Y:0}");
+                                Log($"情境 hatchfix +{at}s：耐久 {outer.Item.ConditionPercentage:0}%｜{(fixer == null ? "沒人在修" : $"{fixer.Name} @{Storage.HullName(fixer.CurrentHull)}{(fixer.IsClimbing ? "（梯子上）" : "")}{fixInfo}")}｜門開關 {Doorways.Changes - before} 次，外側艙口{(opened ? "被打開過" : "一直關著")}");
+                            }
+                            if (at == 120) { Doorways.Settings.Courtesy = true; Awareness.Settings.Enabled = true; Doorways.Trace = false; Log($"情境 hatchfix 結果：耐久 {outer.Item.ConditionPercentage:0}%，門開關 {Doorways.Changes - before} 次，外側艙口{(opened ? "被打開過" : "一直關著")}｜{Doorways.Summary()}"); }
+                        });
+                    }
+                    break;
+                }
                 case "boss":
                 {
                     // A boss right of the sub, idle (no clients): known through the periscopes, it should start the boss fight.
@@ -908,9 +1356,31 @@ namespace CrewWorkPriorities
                     break;
                 }
                 default:
-                    Log($"情境：suit / recharge / refill / rotate / floor / pockets / escortkit [guard|assist] / trail / floor2 / escortout [flood] / battle [物種] [數量] / haul / wounded / fuel / boss [物種] / medic", Color.Orange);
+                    Log($"情境：suit / recharge / refill / rotate / floor / pockets / escortkit [guard|assist] / escortspace / trail / floor2 / escortout [flood] / battle [物種] [數量] / haul / mine [near|sub] [threat] / aside [off] / wounded / fuel [same|heavy|double|keep] / hatch [up] [off] / chamber [up] [off] / fire [off] / brackets / check / hatchfix [off] / patrol / boss [物種] / medic", Color.Orange);
                     break;
             }
         }
+    }
+
+    /// <summary>Test only: walk to a room, above everything else.</summary>
+    internal sealed class AIObjectiveTestGo : AIObjective
+    {
+        public override Identifier Identifier { get; set; } = "cwp test go".ToIdentifier();
+        private readonly Hull to;
+        private AIObjectiveGoTo goTo;
+
+        public AIObjectiveTestGo(Character character, AIObjectiveManager manager, Hull to) : base(character, manager, 1f)
+        {
+            AbandonWhenCannotCompleteSubObjectives = false;
+            this.to = to;
+        }
+
+        public override float GetPriority() => Priority = AIObjectiveManager.LowestOrderPriority - 0.1f;
+
+        public override bool CheckObjectiveState() => false;
+
+        public override void Act(float deltaTime) =>
+            TryAddSubObjective(ref goTo, () => new AIObjectiveGoTo(to, character, objectiveManager, repeat: true, getDivingGearIfNeeded: false) { SpeakIfFails = false },
+                onAbandon: () => RemoveSubObjective(ref goTo));
     }
 }

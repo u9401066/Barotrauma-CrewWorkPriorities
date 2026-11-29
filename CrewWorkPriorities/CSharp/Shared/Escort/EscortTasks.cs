@@ -106,6 +106,8 @@ namespace CrewWorkPriorities
         public override bool KeepDivingGearOn => true;
 
         public readonly ISpatialEntity Target;
+        /// <summary>Along the level's waypoints instead of straight (rock in the way).</summary>
+        public bool PathOutside;
         private readonly Func<bool> reached;
         private readonly Func<bool> act;
         private readonly float timeout;
@@ -161,7 +163,7 @@ namespace CrewWorkPriorities
                     AllowGoingOutside = true,
                     SpeakIfFails = false,
                     DebugLogWhenFails = false,
-                    UsePathingOutside = !open
+                    UsePathingOutside = !open || PathOutside
                 },
                 onCompleted: () => RemoveSubObjective(ref goTo),
                 onAbandon: () =>
@@ -204,6 +206,11 @@ namespace CrewWorkPriorities
         public override bool AllowInAnySub => true;
         public override bool KeepDivingGearOn => true;
         public override bool ConcurrentObjectives => true;
+
+        private const double LogInterval = 15.0;
+        private static readonly Dictionary<Character, (string Text, double At)> lastLog = new Dictionary<Character, (string, double)>();
+
+        internal static void ResetLog() => lastLog.Clear();
 
         private readonly Func<Vector2> toward;
         private readonly Func<Hull> preferred;
@@ -251,7 +258,17 @@ namespace CrewWorkPriorities
         private static Vector2 Outward(Gap gap, Hull hull) =>
             gap.IsHorizontal ? new Vector2(Math.Sign(gap.WorldPosition.X - hull.WorldPosition.X), 0f) : new Vector2(0f, Math.Sign(gap.WorldPosition.Y - hull.WorldPosition.Y));
 
-        /// <summary>The preferred way out, else the one nearest to the goal (and not too far from the bot).</summary>
+        /// <summary>The way out on the far side of the sub (or behind rock) is worth this much of a detour less.</summary>
+        private const float BlockedExit = 4000f;
+
+        /// <summary>From just outside the way out straight to the goal: neither the sub nor rock in between.</summary>
+        private static bool ClearFrom(Gap gap, Hull hull, Vector2 goal)
+        {
+            Vector2 start = gap.WorldPosition + Outward(gap, hull) * 250f;
+            return Submarine.CheckVisibility(ConvertUnits.ToSimUnits(start), ConvertUnits.ToSimUnits(goal), ignoreLevel: false, ignoreSubs: false, ignoreSensors: true) == null;
+        }
+
+        /// <summary>The preferred way out, else the one nearest to the goal (and not too far from the bot), with a clear way to it.</summary>
         private bool PickExit()
         {
             exitHull = null;
@@ -271,7 +288,8 @@ namespace CrewWorkPriorities
                 if (ai != null && ai.UnreachableHulls.Contains(hull)) { continue; }
                 var gap = SeaGap(hull, holes: !ours);
                 if (gap == null) { continue; }
-                float score = hull == prefer ? 0f : Vector2.Distance(gap.WorldPosition, goal) + Vector2.Distance(gap.WorldPosition, character.WorldPosition) * 0.5f;
+                float score = hull == prefer ? 0f : Vector2.Distance(gap.WorldPosition, goal) + Vector2.Distance(gap.WorldPosition, character.WorldPosition) * 0.5f +
+                    (ours && !ClearFrom(gap, hull, goal) ? BlockedExit : 0f);
                 if (score >= bestScore) { continue; }
                 bestScore = score;
                 exitHull = hull;
@@ -308,7 +326,10 @@ namespace CrewWorkPriorities
                 }
                 started = now;
                 arrived = double.NaN;
-                Escort.Log(character, $"{purpose} → 從 {Storage.HullName(exitHull)}（{Escort.ExitKind(exitHull)}）出去{(exitHull == preferred?.Invoke() ? "，走同一個出口" : "")}");
+                // Bobbing in and out of a hatch it starts over each time: said once.
+                string text = $"{purpose} → 從 {Storage.HullName(exitHull)}（{Escort.ExitKind(exitHull)}）出去{(exitHull == preferred?.Invoke() ? "，走同一個出口" : "")}";
+                if (!lastLog.TryGetValue(character, out var last) || last.Text != text || now - last.At > LogInterval) { Escort.Log(character, text); }
+                lastLog[character] = (text, now);
             }
             bool hasArrived = !double.IsNaN(arrived);
             if (hasArrived ? now - arrived > OutLimit : now - started > WalkLimit)
@@ -360,7 +381,7 @@ namespace CrewWorkPriorities
                 if ((pressTimer -= deltaTime) <= 0f)
                 {
                     pressTimer = 1.5f;
-                    button.TryInteract(character, ignoreRequiredItems: false, forceSelectKey: true, forceUseKey: false);
+                    Doorways.Press(button, character);
                 }
                 return;
             }
@@ -396,8 +417,13 @@ namespace CrewWorkPriorities
     internal sealed class AIObjectiveEscortMine : AIObjective
     {
         private const float TimeLimit = 40f;
-        /// <summary>No progress this long (aimed at it, beam on): give up rather than burn the tank.</summary>
+        /// <summary>No progress this long with the beam on: give up rather than burn the tank.</summary>
         private const float StallTime = 6f;
+        /// <summary>In reach but the beam held back this long (rock in between, still turning, a crewmate in the way).</summary>
+        private const float BlockedTime = 15f;
+        /// <summary>How fast the aim is corrected by what the beam misses by (per second), and at most by how much.</summary>
+        private const float AimGain = 3f;
+        private const float MaxAim = 120f;
         private const float FriendlyClearance = 70f;
 
         public override Identifier Identifier { get; set; } = "cwp escort mine".ToIdentifier();
@@ -412,6 +438,8 @@ namespace CrewWorkPriorities
         private AIObjectiveGoTo goTo;
         private float elapsed;
         private float sinceProgress;
+        private float sinceFree;
+        private Vector2 aimOffset;
         private float lastTimer = -1f;
         private bool finished;
 
@@ -483,22 +511,48 @@ namespace CrewWorkPriorities
             }
             SteeringManager.Reset();
             // Rock between the barrel and the mineral: closer first, no beam into the wall.
+            // The beam starts at the end of the barrel (beside the grip, an arm's length out), not at the shoulder: room
+            // ahead of it, or the barrel is past the mineral and burns into the rock behind it.
             bool clear = Clear(target);
-            if (dist > 1f && (dist > reach * 0.8f || !clear)) { SteeringManager.SteeringManual(deltaTime, Vector2.Normalize(toTarget)); }
-            else if (dist > 1f && dist < reach * 0.3f) { SteeringManager.SteeringManual(deltaTime, -Vector2.Normalize(toTarget)); }
+            Vector2 barrel = item.WorldPosition + tool.TransformedBarrelPos;
+            float ahead = dist - Vector2.Distance(character.AnimController.AimSourceWorldPos, barrel);
+            if (dist > 1f && (dist > reach * 0.8f || ahead > tool.Range * 0.7f || !clear)) { SteeringManager.SteeringManual(deltaTime, Vector2.Normalize(toTarget)); }
+            else if (dist > 1f && ahead < 15f) { SteeringManager.SteeringManual(deltaTime, -Vector2.Normalize(toTarget)); }
             if (dist > reach) { return; }
-            Aim(target);
-            Vector2 barrel = target - item.WorldPosition;
-            if (clear && item.body != null && Angle(item.body.TransformedRotation, barrel) < MathHelper.PiOver4 && !FriendlyInBeam(item.WorldPosition, barrel, reach))
+            // Aimed right at a small mineral it passes beside it (the barrel's offset, the swaying arm), and went on
+            // burning beside it: by how much it misses is measured, and aimed that much the other way.
+            Vector2 forward = item.body == null ? Vector2.Normalize(toTarget) : new Vector2(MathF.Cos(item.body.TransformedRotation), MathF.Sin(item.body.TransformedRotation));
+            Vector2 toMineral = target - barrel;
+            float along = Vector2.Dot(toMineral, forward);
+            Vector2 miss = toMineral - forward * along;
+            aimOffset += miss * Math.Min(1f, AimGain * deltaTime);
+            if (aimOffset.LengthSquared() > MaxAim * MaxAim) { aimOffset = Vector2.Normalize(aimOffset) * MaxAim; }
+            Aim(target + aimOffset);
+            bool hits = along > 0f && along < tool.Range && miss.Length() < HitRadius();
+            string held = !clear ? "中間有岩壁" : !hits ? "還沒對準" : FriendlyInBeam(barrel, forward, tool.Range) ? "隊友在射線上" : null;
+            if (held == null)
             {
                 character.SetInput(InputType.Shoot, hit: false, held: true);
                 tool.Use(deltaTime, character);
             }
             float timer = resource.DeattachTimer;
-            if (timer > lastTimer + 0.001f) { sinceProgress = 0f; }
+            if (timer > lastTimer + 0.001f)
+            {
+                sinceProgress = 0f;
+                sinceFree = 0f;
+            }
+            else if (held != null)
+            {
+                // The beam was off: no reason to call the mineral uncuttable.
+                if ((sinceFree += deltaTime) > BlockedTime)
+                {
+                    Finish(false, $"{held}，{BlockedTime:0} 秒都沒辦法切（距離 {dist:0}，槍口前 {along:0}/{tool.Range:0}，光束偏 {miss.Length():0}/{HitRadius():0}）");
+                    return;
+                }
+            }
             else if ((sinceProgress += deltaTime) > StallTime)
             {
-                Finish(false, $"切不動（{StallTime:0} 秒沒有進展）");
+                Finish(false, $"切不動（光束開著 {StallTime:0} 秒沒有進展，槍口前 {along:0}/{tool.Range:0}，光束偏 {miss.Length():0}/{HitRadius():0}，打到 {BeamHits(barrel, forward)}，進度 {timer:0.0}/{resource.DeattachDuration:0.0}）");
                 return;
             }
             lastTimer = timer;
@@ -549,11 +603,27 @@ namespace CrewWorkPriorities
             return Vector2.Distance(p, a + ab * t);
         }
 
-        private static float Angle(float rotation, Vector2 to)
+        /// <summary>The beam this close to the mineral's middle hits it (half the size of its body).</summary>
+        private float HitRadius()
         {
-            if (to.LengthSquared() < 0.0001f) { return 0f; }
-            Vector2 forward = new Vector2(MathF.Cos(rotation), MathF.Sin(rotation));
-            return MathF.Acos(MathHelper.Clamp(Vector2.Dot(forward, Vector2.Normalize(to)), -1f, 1f));
+            var body = Mineral.body ?? Mineral.GetComponent<Holdable>()?.Body;
+            return body == null ? 15f : MathHelper.Clamp(ConvertUnits.ToDisplayUnits(body.GetMaxExtent()) * 0.8f, 10f, 40f);
+        }
+
+        /// <summary>What the beam runs into first (for the log).</summary>
+        private string BeamHits(Vector2 from, Vector2 forward)
+        {
+            var hit = Submarine.PickBody(ConvertUnits.ToSimUnits(from), ConvertUnits.ToSimUnits(from + forward * tool.Range), ignoreSensors: false,
+                customPredicate: f => !(f.Body?.UserData is Limb limb && limb.character == character) && f.Body?.UserData is not Gap);
+            return hit?.UserData switch
+            {
+                null => "什麼都沒有",
+                Item i => i == Mineral ? "這個礦" : i.Name,
+                Limb l => l.character.Name,
+                Character c => c.Name,
+                Submarine => "船殼",
+                var other => other.GetType().Name
+            };
         }
 
         private void Finish(bool success, string reason)

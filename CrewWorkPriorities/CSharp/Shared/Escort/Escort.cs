@@ -51,6 +51,10 @@ namespace CrewWorkPriorities
             public static float ChorePriority = 40f;
             /// <summary>Take a scooter along when the player carries one.</summary>
             public static bool Scooter = true;
+            /// <summary>Free places (backpack and bag slots) a helper sets out with; what it doesn't need stays aboard (0 = off).</summary>
+            public static int FreeSlots = 6;
+            /// <summary>Out of the player's line of fire while they cut, weld or shoot.</summary>
+            public static bool KeepClear = true;
             /// <summary>What each role takes along besides air (a spare tank), the guard's gun and the helper's cutter.</summary>
             public static List<(EscortRole[] Roles, CarryEntry Entry)> Kit = DefaultKit();
 
@@ -70,6 +74,8 @@ namespace CrewWorkPriorities
                 Ammo = r.Int("ammo", 2, 0, 10);
                 ChorePriority = r.Priority("chorepriority", 40f);
                 Scooter = r.Bool("scooter", true);
+                FreeSlots = r.Int("freeslots", 6, 0, 30);
+                KeepClear = r.Bool("keepclear", true);
                 var kit = new List<(EscortRole[], CarryEntry)>();
                 foreach (var c in r.Children("carry"))
                 {
@@ -227,6 +233,10 @@ namespace CrewWorkPriorities
         /// <summary>Gear the escort keeps while it has the order (Tidy leaves it alone).</summary>
         internal static bool IsKit(Item item, Character bot) => item != null && Of(bot)?.IsKit(item) == true;
 
+        /// <summary>Put away to make room for a trip outside: not restocked until that order is over.</summary>
+        internal static bool LeftBehind(Character bot, CarryEntry entry) =>
+            Of(bot)?.LeftBehind(entry) == true || Haul.Of(bot)?.LeftBehind(entry) == true;
+
         /// <summary>Picked up out there and not stowed yet (Tidy leaves it to the escort, even if the player handed it over).</summary>
         internal static bool IsHaul(Item item, Character bot) => item != null && Of(bot)?.IsHaul(item) == true;
 
@@ -234,7 +244,9 @@ namespace CrewWorkPriorities
         internal static bool KeepsOut(Character bot, AIObjectiveFindSafety findSafety)
         {
             var escort = Of(bot);
-            if (escort == null || !(escort.IsOut || (escort.Returning && !escort.Idle))) { return false; }
+            bool escorting = escort != null && (escort.IsOut || (escort.Returning && !escort.Idle));
+            // Hauling or mining on its own too: vanilla only lets go-to and return orders stay out there.
+            if (!escorting && Haul.Of(bot)?.InField != true) { return false; }
             var hull = bot.CurrentHull;
             // Gathering aboard: our own sub's dangers are handled as usual.
             if (hull != null && WorldState.IsCrewSub(bot.Submarine)) { return false; }
@@ -412,6 +424,11 @@ namespace CrewWorkPriorities
             try
             {
                 if (order == null || order.IsDismissal) { return true; }
+                if (order.Identifier == Mining.OrderId)
+                {
+                    __result = ___character == null ? null : Mining.Create(___character, __instance, order, priorityModifier);
+                    return false;
+                }
                 if (order.Identifier == Haul.OrderId)
                 {
                     __result = ___character == null || order.TargetEntity is not Item ? null : Haul.Create(___character, __instance, order, priorityModifier);

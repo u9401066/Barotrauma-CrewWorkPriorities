@@ -13,6 +13,15 @@
   <orderdialogself.cwpescort.medic>我跟你出去當醫護！</orderdialogself.cwpescort.medic>
   <orderdialogself.cwpescort.assist>我跟你出去幫忙！</orderdialogself.cwpescort.assist>
   <orderdialog.dismissed.cwpescort>[name]，不用陪我出艙了。</orderdialog.dismissed.cwpescort>
+  <ordername.cwpmine>採礦</ordername.cwpmine>
+  <orderoptions.cwpmine>我附近,潛艇周圍</orderoptions.cwpmine>
+  <orderdialog.cwpmine>[name]，出去採礦！</orderdialog.cwpmine>
+  <orderdialog.cwpmine.near>[name]，去採這附近的礦！</orderdialog.cwpmine.near>
+  <orderdialog.cwpmine.sub>[name]，去採潛艇周圍的礦！</orderdialog.cwpmine.sub>
+  <orderdialogself.cwpmine>我去採礦。</orderdialogself.cwpmine>
+  <orderdialogself.cwpmine.near>我來採這附近的礦。</orderdialogself.cwpmine.near>
+  <orderdialogself.cwpmine.sub>我去採潛艇周圍的礦。</orderdialogself.cwpmine.sub>
+  <orderdialog.dismissed.cwpmine>[name]，不用採礦了。</orderdialog.dismissed.cwpmine>
   <ordername.cwphaul>搬回船上</ordername.cwphaul>
   <orderdialog.cwphaul>[name]，把這個搬回船上收好！</orderdialog.cwphaul>
   <orderdialogself.cwphaul>我把它搬回船上。</orderdialogself.cwphaul>

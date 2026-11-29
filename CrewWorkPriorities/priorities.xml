@@ -983,11 +983,48 @@
     專用伺服器實測（K-01、負載 50%）：舊棒旁邊多放兩根，以前最高溫度 100、起火，現在最高 52、沒起火；
     同型換棒溫度不變；80 換成 150 溫度平順到 50；另一根就夠時不補。
   效能：cwp_perf 列出 CWP 每個功能每秒花多少毫秒、單次最長多久；太重時主控台會寫「[CWP 效能]」。
+
+  ======== 2.12.0 ========
+  採礦（新指令 <cwpmine>，<Mining>）：指令轉盤 → 移動 → 採礦 → 「我附近」（下令的人周圍 range 公尺，預設 30）或
+    「潛艇周圍」（離船殼 subrange 公尺內，預設 50），不用有人陪同。出發前依序：把用不到的東西收回櫃子，空出 freeslots 格（預設 8，
+    盡量留；東西在這趟指令結束前不會被自動補貨拿回來）→ 背包 → 電漿切割器和它的氧氣瓶 → 潛水衣 → 氧氣瓶（不到 60% 就換）→ 備用瓶。
+    採下就撿，裝滿回船收進櫃子，再出去，採完為止。敵人靠近到 safedistance 公尺內（預設 20）就回船，30 秒後再看（連續 8 次都不安全就
+    結束；採到礦就重新算）；氧氣低於 30% 先換備用瓶，沒有就回船換。太深、潛水裝受不了的礦跳過。
+    游不到的（直線、照路點都試過，各 12 秒沒前進）連同旁邊的一起跳過。再下一次同樣的指令會接著做，已採的不會忘記。
+    「搬回船上」用在還黏在岩壁上的礦，會一樣先採下來。主控台「[CWP 搬運]」。
+  採礦切割（陪同助手也是）：光束是從槍管射出，不是從肩膀到游標，瞄準正中央常常從旁邊擦過。現在量出光束偏了多少再往反方向修正，
+    對準了才發射；光束沒開的時間（岩壁擋住、還沒對準、隊友在射線上）不再算成「切不動」。
+    切不動時寫出光束偏多少、打到什麼。
+  陪同助手：出艙前空出 freeslots 格（<Escort freeslots>，預設 6，盡量留）；推進器只有在你用得到、而且有電時才帶，沒電的收回櫃子，
+    跟著你的路線游、回船時會用；你拿著切割器、瞄準或發射時，擋在前面的陪同者會讓開（<Escort keepclear>）；
+    在現場卻沒採礦時寫出原因（沒切割器、沒氧氣瓶、背包滿了、看不到、別人在採…）。只有助手（assist）會採礦，護衛和救護不會。
+  門口禮讓與巡艙口（<Doorways>）：
+    按鈕：原版 bot 要開門時，會按「任何電路有連到那扇門」的按鈕裡最近的一個。有的潛艇內外艙口的拉桿接在一起，
+      它就會把通海的外艙口開開關關，或把門關在自己身上。現在按錯的不按，碰得到的話改按那扇門自己的按鈕；
+      目的地在船內時不打開通海的門。還碰不到按鈕時不再馬上放棄路線（以前會掛在梯子上）。
+    courtesy：艙口、通海的門和氣閘門，有人在門口、自己剛打開還沒過去，或有人正要通過（艙口最多等 3 秒，其他 6 秒）時，先不關。
+      艙口同時是上面那間的地板，開太久人會掉下去，所以只等這麼久。
+    patrol：通海的門或氣閘內門開著 delay 秒（預設 20）沒人用，就派有空的人去關。外面 15 公尺內有人可能從這裡回來、
+      從外面打不開、正在對接，或停靠前哨站時不關；外面有敵人或海水會灌進乾燥的房間時更快去關。主控台「[CWP 艙門]」。
+  回船：從船外回來的 bot 只要離房間中心夠近就算「到了」，有時還在艙口外面就停下來擋路（陪同回船、搬運、把傷患帶回船都會）。
+    現在要真的進到船內才算。
+  卡住自救：目標在船外的 bot 不再切開船殼（採礦或搬運的人在船外卡住時，會切開自己的船）；陪同中的人本來就不會。
+  搬回船上：第二次下指令真的會加進清單（以前會從頭開始，前一批被忘記）；避難行為不再把單獨在外面搬東西的人拉回船；
+    沒穿潛水衣時最多試 3 次並寫出每件潛水衣為什麼拿不到；收納中斷時不再把東西丟在艙口，掉了會撿回來；
+    沒有櫃子放得下時，放在乾燥的內部房間，不放在有艙口的房間。
+  滅火班（<FireTeam>）：至少 minteam 人（預設 2）一起去，但不超過船上還能用的滅火器數；人數夠了，其他人就繼續原本的工作
+    （holdback；火在自己所在的房間除外），不再一窩蜂去拿滅火器。出發時無線電會說誰去。
+  滅火器整備（<Extinguishers>）：滅火器不能補充。平時每次一件，有空的人把櫃子裡或地上比較滿的滅火器拿去放空的架子，
+    或換掉低於 swapbelow%（預設 50）的。火滅 60 秒後檢查一次，不夠時報告缺幾支（前哨站買，或用製造機做）。主控台「[CWP 滅火器]」。
+  出航安全檢查（<Departure>）：停靠前哨站時有玩家坐上駕駛台，或一回合開始 5 分鐘內第一次坐上駕駛台，就檢查並用無線電回報。
+    先處理：通海的門開著或壞了、有人還沒上船、有人昏迷、火、破洞、淹水、反應爐過熱；
+    注意：有人受傷、反應爐關著、電池不到 40%、滅火器不夠（不在前哨站時也包含整備清單的缺項）。開著的通海門會派人去關，
+    停靠中也會。只提醒，不會阻止開船。有問題時 repeat 秒後（預設 120）再坐上駕駛台會再報一次，每次停靠最多 3 次。
 -->
 <CrewWorkPriorities enabled="true" disableunlisted="true" toppriority="59" step="3" minpriority="5" combatrange="6000" trace="true">
 
   <!-- 這些指令只接受手動下達，不會出現在自動工作中 -->
-  <ManualOnly orders="follow,wait,return,getitem,findweapon,prepareforexpedition,setchargepct,escapehandcuffs,steer,dismissed,deconstructthis,ignorethis,unignorethis,cwpescort,cwphaul" />
+  <ManualOnly orders="follow,wait,return,getitem,findweapon,prepareforexpedition,setchargepct,escapehandcuffs,steer,dismissed,deconstructthis,ignorethis,unignorethis,cwpescort,cwphaul,cwpmine" />
 
   <!-- 入侵配槍：模組武器會自動辨識，辨識錯誤時在這裡加 <Weapon> -->
   <Armory enabled="true" mincombat="30" returnafter="60" returnpriority="20">
@@ -999,6 +1036,8 @@
 
   <!-- 危急等級：據點幾秒內會淹滿、每個能焊的人要對付幾個破洞 -->
   <Crisis floodeta="60" breachesperhand="3" />
+  <!-- 門口禮讓（courtesy：不把艙口關在別人或自己身上）與巡艙口（patrol：對外的門開著 delay 秒沒人用就去關） -->
+  <Doorways enabled="true" courtesy="true" patrol="true" delay="20" priority="45" />
   <!-- 燃料管理：快燒完的燃料棒一根換一根；balance 自動控制平衡；relieve 過熱時拿掉多的；enabled="false" 關閉 -->
   <ReactorFuel enabled="true" low="10" lead="75" fresh="50" relieve="true" balance="true" />
   <!-- 珍貴工具：只在危急時使用，之後歸位 -->
@@ -1059,7 +1098,15 @@
   <!-- 出艙救援：倒在船外的隊友由一名 bot 穿潛水衣出艙拖回船內；range = 離主艦多遠內才救，hostilegap = 傷患附近多遠內有敵人就先等 -->
   <OutsideRescue enabled="true" range="5000" hostilegap="1500" />
   <!-- 陪同出艙（指令輪盤 → 移動 → 陪同出艙 → 依職業/護衛/救護/助手）：你出艙時跟著你，護衛打怪、救護治療、助手撿東西採礦，回船後收好戰利品 -->
-  <Escort enabled="true" outposts="false" guardrange="1200" leash="2500" bighealth="1000" collect="true" mine="true" collectrange="1500"
+  <!-- 滅火班：至少幾個人去；人夠了其他人繼續工作（holdback="false" 恢復看到火就去） -->
+  <FireTeam minteam="2" holdback="true" />
+  <!-- 滅火器整備：補空的架子、換掉低於 swapbelow% 的；enabled="false" 關閉 -->
+  <Extinguishers enabled="true" swapbelow="50" priority="20" />
+  <!-- 出航安全檢查：玩家坐上駕駛台時檢查並回報；enabled="false" 關閉 -->
+  <Departure enabled="true" repeat="120" />
+  <!-- 採礦指令：range 我附近、subrange 潛艇周圍（公尺）、safedistance 敵人多近就回船、freeslots 出發前空幾格 -->
+  <Mining enabled="true" range="30" subrange="50" safedistance="20" freeslots="8" />
+  <Escort enabled="true" outposts="false" guardrange="1200" leash="2500" bighealth="1000" collect="true" mine="true" freeslots="6" keepclear="true" collectrange="1500"
           care="90" ammo="2" chorepriority="40" scooter="true">
     <Carry role="medic" items="antibleeding3,antibleeding2,antibleeding1" treats="bleeding" count="4" />
     <Carry role="medic" items="antidama2,antidama1" count="2" />

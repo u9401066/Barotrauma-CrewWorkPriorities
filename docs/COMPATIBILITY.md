@@ -15,13 +15,13 @@ CWP stops loading the console shows `Package Error: Crew Work Priorities: Compil
 
 ## How CWP stays compatible
 
-- **No content overrides.** CWP adds two orders (*Escort me outside*, *Haul it aboard*) and their texts. It never
+- **No content overrides.** CWP adds three orders (*Escort me outside*, *Haul it aboard*, *Go mining*) and their texts. It never
   overrides items, afflictions, jobs or characters, so it cannot conflict with content mods at the XML level.
 - **Modded content recognised by function, not by name.** Weapons by their components and ammo requirements (read the
   way vanilla reads them, `tags=` included), medicine by its treatment data, diving gear and tanks by tags, cabinets by
   what they hold and where they are, exits by doors and openings. `cwp_catalog` writes how every item was classified;
   `<Weapon>` in `priorities.xml` fixes a misrecognised weapon.
-- **Behaviour only, in isolated patches.** 52 Harmony prefixes/postfixes on bot behaviour (objective priorities and
+- **Behaviour only, in isolated patches.** Harmony patches on 52 game methods, all bot behaviour (objective priorities and
   validity, combat, rescue, steering, storage). A feature's error is caught and logged without stopping the others;
   a game method that no longer exists only disables that one patch.
 - **Server-side.** All of it runs where the bots are simulated (the server, or single player). Client-only mods

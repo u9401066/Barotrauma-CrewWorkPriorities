@@ -161,6 +161,9 @@ namespace CrewWorkPriorities
             Speech.Say(speaker, Talk.Report, Topic.Readiness, problems.Count == 0 ? "出港前整備：都齊了，可以出發。" : $"出港前整備：{text}。", $"cwpready{reports}", 60f, crew: true);
         }
 
+        /// <summary>What's short right now (the departure check away from an outpost).</summary>
+        internal static List<string> Problems() => Check(out _);
+
         /// <summary>What's short; <paramref name="all"/> gets every line (good ones too) for the console command.</summary>
         private static List<string> Check(out List<string> all)
         {

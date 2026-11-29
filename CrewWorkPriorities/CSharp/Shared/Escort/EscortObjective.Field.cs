@@ -55,7 +55,8 @@ namespace CrewWorkPriorities
                         SetMine(mineral);
                         wanted = Job.Mine;
                     }
-                    else if (!onSite && job == Job.Mine && Note("mineon", now, 120.0))
+                    else if (onSite) { ExplainNoMining(now); }
+                    else if (job == Job.Mine && Note("mineon", now, 120.0))
                     {
                         Escort.Log(character, $"{charge.Name} 還在移動 → 先跟著，停下來再採（路上不浪費切割器）");
                     }
@@ -392,7 +393,7 @@ namespace CrewWorkPriorities
                 if (itemCooldown.TryGetValue(item, out double until) && now < until) { continue; }
                 if (Escort.ClaimedByOther(item, character)) { continue; }
                 // The player commands; the assistant mines. Only the one the player is cutting right now is left to them.
-                if (item == theirs) { continue; }
+                if (item == theirs || ChargesMineral(item)) { continue; }
                 // What comes off has to go somewhere: a backpack slot or a bag.
                 room ??= Pockets.HasRoomFor(character, item);
                 if (room == false) { break; }

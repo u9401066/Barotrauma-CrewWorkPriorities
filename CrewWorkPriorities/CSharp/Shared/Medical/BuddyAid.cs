@@ -674,7 +674,7 @@ namespace CrewWorkPriorities
                     return;
                 }
                 pressTimer = PressInterval;
-                button.TryInteract(character, ignoreRequiredItems: false, forceSelectKey: true, forceUseKey: false);
+                Doorways.Press(button, character);
                 return;
             }
             TryAddSubObjective(ref goTo,

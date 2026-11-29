@@ -4,6 +4,53 @@ All notable changes. Versions before 2.6.0 targeted Barotrauma 1.13; from 2.6.0 
 plugin. The in-game documentation (`priorities.xml`, Traditional Chinese) has the full notes per version.
 [繁體中文](CHANGELOG.zh-TW.md)
 
+## [2.12.0] - 2026-11-30
+
+### Added
+- **Go mining** (new order `cwpmine`, `<Mining>`): movement menu, *Near me* or *Around the sub*, no escort needed. The
+  bot makes room, fetches a cutter, a suit, full tanks and a bag, mines and picks up, brings the ore to the cabinets and
+  goes again until nothing is left. Home when a hostile comes within 20 m (it looks again every 30 s) or air runs low.
+  *Haul it aboard* on a mineral still stuck to the rock mines it first.
+- **Doorways** (`<Doorways>`): vanilla bots press the nearest button wired to a door *in any way*. Where the levers of a
+  docking shaft's two hatches share a circuit, that opened the outer hatch to the sea. Bots now refuse the wrong button
+  and press the door's own one, don't open a door to the sea when they aren't going out, don't shut hatches on others
+  or on themselves, and an idle bot closes ways out left open (20 s). Test on K-01, five trips from between the two
+  upper hatches into the sub: outer hatch opened 0 times (vanilla button choice: 8), average 3.7 s (5.2 s).
+- **Fire team** (`<FireTeam>`): at least two per fire, no more than there are working extinguishers; once it's complete
+  the others stay at their work instead of running for an extinguisher too.
+- **Extinguisher upkeep** (`<Extinguishers>`): in peace, empty brackets are filled and ones below 50 % swapped for
+  fuller spares; what's short is reported after a fire.
+- **Departure check** (`<Departure>`): when a player takes the helm at an outpost (or first in a round), a crewmate
+  reports what isn't safe (open or broken sea doors, crew not aboard or out cold, fire, breaches, flooding, an
+  overheating reactor) and what to watch (wounded, batteries, extinguishers, supplies). Open sea doors are closed.
+- Escort helpers: free places before leaving (`freeslots`, as far as possible), a scooter only if you use one and it's
+  charged (and they use it on CWP's own routes), out of your line of fire while you cut or shoot (`keepclear`), and the
+  console says why a helper isn't mining.
+
+### Fixed
+- **Bots hauling outside cut open our own hull.** Stuck under the sub on the way to something in the water, the
+  self-rescue from outside breached a ballast tank. Only bots on their way *into* the sub may do that now (escorts
+  were never affected).
+- **Cutting minerals** (escort helpers too): the beam leaves the barrel, not the shoulder, so aiming at the middle of a
+  mineral often passed beside it. The miss is measured and corrected before firing, and time with the beam off no
+  longer counts as "can't be cut". Before, 3 to 5 of 6 test minerals failed per trip; after, all 6 were cut in each
+  completed run.
+- **Coming home**: a bot counted as "arrived" while still outside the hatch, stopped there and blocked it (hauling,
+  escorts, carrying a casualty in). It has to be inside now.
+- **Haul it aboard**: a second order never joined the running one (the first items were forgotten); find-safety pulled
+  bots hauling on their own back in; an interrupted cleanup dropped items in the hatch room; items without a cabinet
+  went onto the hatch room floor.
+- Bots hung on a ladder when a hatch's button wasn't in reach *yet*.
+
+### Performance
+- On a dedicated server (K-01, 6 bots, idle, no players): 4.0 ms per second (0.4 %) for all of CWP, longest single call
+  15 ms just after the start. Whole process, CWP on/off in turns: 127/121 ms of CPU per second.
+
+### Not tested in play
+- Mining the level's own minerals: the tests used ore placed in open water, not against rock.
+- Scooters on CWP's own routes, the reasons a helper gives for not mining, and more than one miner at once.
+- The new features have only run on K-01, on a dedicated server without players.
+
 ## [2.11.1] - 2026-11-30
 
 ### Fixed

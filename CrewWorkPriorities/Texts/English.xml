@@ -13,6 +13,15 @@
   <orderdialogself.cwpescort.medic>I'll come along as your medic!</orderdialogself.cwpescort.medic>
   <orderdialogself.cwpescort.assist>I'll come along to help!</orderdialogself.cwpescort.assist>
   <orderdialog.dismissed.cwpescort>[name], you don't need to come outside with me.</orderdialog.dismissed.cwpescort>
+  <ordername.cwpmine>Go mining</ordername.cwpmine>
+  <orderoptions.cwpmine>Near me,Around the sub</orderoptions.cwpmine>
+  <orderdialog.cwpmine>[name], go out and mine!</orderdialog.cwpmine>
+  <orderdialog.cwpmine.near>[name], mine what's around here!</orderdialog.cwpmine.near>
+  <orderdialog.cwpmine.sub>[name], mine what's around the sub!</orderdialog.cwpmine.sub>
+  <orderdialogself.cwpmine>I'm going mining.</orderdialogself.cwpmine>
+  <orderdialogself.cwpmine.near>I'll mine what's around here.</orderdialogself.cwpmine.near>
+  <orderdialogself.cwpmine.sub>I'll mine what's around the sub.</orderdialogself.cwpmine.sub>
+  <orderdialog.dismissed.cwpmine>[name], you can stop mining.</orderdialog.dismissed.cwpmine>
   <ordername.cwphaul>Haul it aboard</ordername.cwphaul>
   <orderdialog.cwphaul>[name], carry this back aboard and put it away!</orderdialog.cwphaul>
   <orderdialogself.cwphaul>I'll bring it aboard.</orderdialogself.cwphaul>

@@ -724,7 +724,7 @@ namespace CrewWorkPriorities
             {
                 if (!WorldState.Holds(entry.When)) { continue; }
                 int have = CountCarried(character, entry);
-                if (have >= entry.Count || (have > 0 && LeaveForOthers(entry, now))) { continue; }
+                if (have >= entry.Count || (have > 0 && LeaveForOthers(entry, now)) || Escort.LeftBehind(character, entry)) { continue; }
                 if (!Aboard(entry, false, now)) { continue; }
                 float priority = Managed.CarryPriority(entry.Priority, IsMedical(entry));
                 // No backpack slot for it: vanilla would juggle it through the hands and drop things.

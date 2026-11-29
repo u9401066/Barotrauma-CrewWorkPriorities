@@ -530,7 +530,9 @@ namespace CrewWorkPriorities
                 () => new AIObjectiveGoTo(destination, character, objectiveManager, repeat: false, getDivingGearIfNeeded: true, priorityModifier: 1f, minimumCloseEnoughDistance: 250f)
                 {
                     AllowGoingOutside = true,
-                    SpeakIfFails = false
+                    SpeakIfFails = false,
+                    // From just outside a small hatch room it's close enough to the centre: that isn't in yet.
+                    requiredCondition = () => character.CurrentHull != null && WorldState.IsCrewSub(character.Submarine)
                 },
                 onCompleted: () =>
                 {

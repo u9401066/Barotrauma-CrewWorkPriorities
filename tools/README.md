@@ -23,9 +23,15 @@ Generated files go to `tools/work/` (git-ignored).
 commands into `LocalMods/CrewWorkPriorities/devtest_cmd.txt` (read once a second): server console commands
 (`gamemode 0`, `botcount 6`, `startgame`) and `cwp:` commands: `cwp:selftest`, `cwp:bots`, `cwp:inv`, `cwp:orders`,
 `cwp:arms`, `cwp:scenario <name>` with `suit`, `recharge`, `refill`, `rotate`, `floor`, `floor2`, `pockets`,
-`escortkit guard|assist`, `escortout [flood]`, `trail`, `battle [species] [count]`, `haul`, `wounded`, `fuel` (reactor rods worn
-to 8%: a fresh one should be loaded), `boss [species]` (an idle boss next to the sub; it must be seen from a periscope),
+`escortkit guard|assist`, `escortspace` (a helper makes room), `escortout [flood]`, `trail`, `battle [species] [count]`,
+`haul`, `mine [near|sub] [threat]` (attached ore outside; no god mode, it counts as immune to pressure and skips the suit),
+`aside [off]` (out of the line of fire), `wounded`, `fuel same|heavy|double|keep` (watch the temperature, not just the
+rods), `hatch [up] [off]`, `hatchfix [off]`, `chamber [up] [off]` (between two shut hatches; the outer one must stay
+shut), `patrol`, `fire [off]`, `brackets`, `check` (departure check), `boss [species]` (an idle boss next to the sub; it must be seen from a periscope),
 `medic` (the medic without medicine, a crewmate bleeding); `cwp:quiet` (vanilla noise lines go out once per crew),
-`cwp:shelves` (crate shelves and whether their crates count as storage). Switch the submarine with the console command `submarine <name>` before
+`cwp:shelves` (crate shelves and whether their crates count as storage); `cwp:perf` (cost per feature) and
+`cwp:cpu [seconds]` (whole process, CWP on and off in turns; that time counts as "on" in `cwp:perf`). `off` runs the
+control: compare in the same round, rounds differ a lot. On an empty server monsters are disabled, so a test hostile
+needs `Params.DisableDistance` raised; loose items outside sink, hold them in place. Switch the submarine with the console command `submarine <name>` before
 `startgame`. Results are
 `[CWP 測試]` lines in the server output. Delete `devtest.flag` afterwards.

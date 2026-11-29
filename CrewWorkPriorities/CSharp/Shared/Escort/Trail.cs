@@ -362,6 +362,7 @@ namespace CrewWorkPriorities
             s.Decision = $"游向第 {s.Index} 點（{distance / 100f:0} 公尺）";
             Vector2 direction = goal - bot.WorldPosition;
             if (direction.LengthSquared() > 1f) { direction = Vector2.Normalize(direction); }
+            Scooters.Drive(bot, goal, distance + s.Index * 300f);
             ai.SteeringManager.SteeringManual(deltaTime, direction);
             ai.SteeringManager.SteeringAvoid(deltaTime, 3f, 0.5f);
             return true;
@@ -438,6 +439,7 @@ namespace CrewWorkPriorities
                 chase[bot] = state;
             }
             if (state.Index < 0) { return false; }
+            Scooters.Drive(bot, points[state.Index], Vector2.Distance(bot.WorldPosition, charge.WorldPosition));
             Vector2 direction = points[state.Index] - bot.WorldPosition;
             if (direction.LengthSquared() < ArriveRange * ArriveRange && state.Index < points.Count - 1)
             {

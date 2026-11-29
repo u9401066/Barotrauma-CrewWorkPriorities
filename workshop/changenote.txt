@@ -1,18 +1,17 @@
-2.11.0 (first Workshop release)
-- Refuel ahead: a fresh fuel rod is loaded before the reactor runs dry (no more blackouts that send the sub into the rocks).
-- Boss fights: battle stations at once, every turret manned, aim at the nearest body part, posts kept, everyone suited up first.
-- Teamwork: clear the path for a stuck crewmate, bring medicine to a medic who ran out, bring ammo to an empty gun.
-- Stuck bots: crew-wide stuck spots, trap spots left alone, a last-resort push past physics snags.
-- Crate shelves used as storage; ammo boxes off the floor when the shelves are full.
-- Battle stations: bearings of the hostiles on the radio; vanilla gunner chatter once per 45 s for the whole crew.
-- New order "Haul it aboard"; casualty care (badly hurt bots go to the medic); compatibility report (cwp_compat).
-Full changelog: https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/CHANGELOG.md
+2.12.0 (first Workshop release)
+- New order "Go mining": near you or around the sub, back and forth until nothing is left; home when a hostile comes close.
+- Doors and hatches: bots press the right button, don't open the outer hatch by mistake or shut hatches on anyone, and close ways out left open.
+- Fire team of at least two while the rest keeps working; extinguisher brackets refilled and checked after a fire.
+- Safety check when you take the helm: open sea doors, crew not aboard, fire, breaches, flooding and more.
+- Escort helpers keep room free, leave a dead scooter behind, move out of your line of fire and say why they aren't mining.
+- Fixed: bots hauling outside could cut open our own hull; cutting minerals often missed; bots stopped outside the hatch; a second haul order was lost.
+Full changelog (with 2.10 to 2.11.1): https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/CHANGELOG.md
 
-2.11.0（第一個工作坊版本）
-- 燃料預補：反應爐燒完之前就裝新的燃料棒（不再停電撞岩壁）。
-- BOSS 戰：立刻戰鬥崗位、所有砲塔派人、瞄準最近的部位、崗位不撤、先穿好潛水衣。
-- 協作：幫卡住的人清路、醫師沒藥有人送、槍打空有人送彈藥。
-- 卡住的 bot：全船共用卡點記憶、陷阱點先不撿、物理卡住時推一把。
-- 貨架當收納櫃用；彈藥架滿了的彈藥箱不再丟在地上。
-- 戰鬥崗位用無線電報敵人方位；原版砲手的雜訊台詞全船 45 秒一句。
-- 新指令「搬回船上」；傷兵後送（重傷的 bot 去找醫師）；相容性報告（cwp_compat）。
+2.12.0（第一個工作坊版本）
+- 新指令「採礦」：你附近或潛艇周圍，來回採到沒有為止；敵人靠近就回船。
+- 門和艙口：會按對按鈕，不再誤開外艙口、不把艙口關在人身上，開著沒關的通海門會派人關上。
+- 滅火班至少兩人，其他人繼續工作；滅火器架會補滿，火滅後檢查。
+- 坐上駕駛台時做安全檢查：通海的門、沒上船的人、火、破洞、淹水等。
+- 陪同助手會盡量空出位置、把沒電的推進器收起來、讓開射線，並說明為什麼沒採礦。
+- 修正：在船外搬東西的 bot 可能切開自己的船；切割礦物常常沒打中；回船時停在艙口外；第二張搬運指令會讓前一批消失。
+完整更新紀錄（含 2.10 到 2.11.1）：https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/CHANGELOG.zh-TW.md

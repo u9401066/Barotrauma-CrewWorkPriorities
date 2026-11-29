@@ -31,6 +31,8 @@ namespace CrewWorkPriorities
             if (Charge == null || Charge.Removed) { ClearJobs(); return; }
             if (job != Job.Follow) { ForceWalkTemporarily = false; }
             WatchStuck(Timing.TotalTime);
+            // In the way of the charge's cutter or gun: nothing else until it's out of the line.
+            if (StepAside(deltaTime)) { return; }
             switch (job)
             {
                 case Job.Suit: ActSuit(); break;
@@ -432,7 +434,9 @@ namespace CrewWorkPriorities
                 () => new AIObjectiveGoTo(hull, character, objectiveManager, repeat: false, getDivingGearIfNeeded: true, priorityModifier: 1f, minimumCloseEnoughDistance: 250f)
                 {
                     AllowGoingOutside = true,
-                    SpeakIfFails = false
+                    SpeakIfFails = false,
+                    // From just outside a small hatch room it's close enough to the centre: that isn't in yet.
+                    requiredCondition = () => character.CurrentHull != null && WorldState.IsCrewSub(character.Submarine)
                 },
                 onCompleted: () =>
                 {

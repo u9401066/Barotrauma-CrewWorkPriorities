@@ -19,6 +19,7 @@ namespace CrewWorkPriorities
             sb.AppendLine(Armory.Summary());
             sb.AppendLine(Gunnery.Summary());
             sb.AppendLine(ReactorFuel.Summary());
+            sb.AppendLine(Doorways.Summary());
             sb.AppendLine(Perf.Summary());
             string stock = AmmoStock.Summary();
             if (stock.Length > 0) { sb.AppendLine(stock); }
@@ -33,6 +34,7 @@ namespace CrewWorkPriorities
             sb.AppendLine(Teamwork.Summary());
             sb.AppendLine(Passengers.Summary());
             sb.AppendLine($"{HelmWatch.Summary()}｜{BattleDoors.Summary()}｜{Readiness.Summary()}");
+            sb.AppendLine($"{Departure.Summary()}｜{Extinguishers.Summary()}");
             string acting = WorldState.ActingMedic != null ? $"（代理醫師：{WorldState.ActingMedic.Name}）" : "";
             sb.AppendLine($"可用醫師：{(WorldState.AvailableMedics.Any() ? string.Join(", ", WorldState.AvailableMedics.Select(c => c.Name)) : "無")}{acting}");
             var gaps = Config.Fallback.Where(f => WorldState.Holds(f.When) && !WorldState.IsCovered(f)).ToList();

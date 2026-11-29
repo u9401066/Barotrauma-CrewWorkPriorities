@@ -31,6 +31,11 @@ namespace CrewWorkPriorities
                 kitNeed = missing;
                 return Job.Kit;
             }
+            if (MakeSpace(now))
+            {
+                stowTarget = haul.FirstOrDefault();
+                return stowTarget != null ? Job.Unload : Job.None;
+            }
             return Job.None;
         }
 
@@ -186,7 +191,8 @@ namespace CrewWorkPriorities
                 Source = i => i.ConditionPercentage >= ShelfTankMin && ShelfTank(i),
                 Score = i => i.ConditionPercentage
             });
-            if (Escort.Settings.Scooter && Charge?.Inventory?.FindItem(i => i.HasTag(Tags.Scooter), recursive: true) != null)
+            // Only one that runs, and only to keep up with one that runs: otherwise it just takes up a slot.
+            if (Escort.Settings.Scooter && OutsideLoad.UsesScooter(Charge))
             {
                 list.Add(new KitNeed
                 {
@@ -195,8 +201,8 @@ namespace CrewWorkPriorities
                     Have = () => character.Inventory.FindAllItems(i => i.HasTag(Tags.Scooter), recursive: true).Count,
                     Has = i => i.HasTag(Tags.Scooter),
                     Ids = new[] { Tags.Scooter },
-                    Source = i => TaskSpawner.IsRestockSource(i, character),
-                    Score = i => i.ContainedItems.Any(b => b.Condition > 0f) ? 2f : 1f
+                    Source = i => Scooters.Charged(i) && TaskSpawner.IsRestockSource(i, character),
+                    Score = i => i.ContainedItems.Max(b => b.ConditionPercentage)
                 });
             }
             if (Role == EscortRole.Guard) { AddWeaponNeeds(list); }

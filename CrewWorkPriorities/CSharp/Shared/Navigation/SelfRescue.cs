@@ -185,10 +185,14 @@ namespace CrewWorkPriorities
             return $"推到下一個路點 #{node.ID}（{delta.Length() / 100f:0.#} m，中間沒有牆，物理卡住）";
         }
 
-        public static string OnStuck(Character character, HumanAIController ai, int count, int crewCount = 0)
+        /// <param name="target">Where it's going: from the water only a bot on its way into a sub may cut its way in.</param>
+        public static string OnStuck(Character character, HumanAIController ai, int count, int crewCount = 0, ISpatialEntity target = null)
         {
             if (!Config.Enabled || !Settings.Enabled || IsBreaching(character)) { return null; }
             bool outside = character.CurrentHull == null;
+            // Out to something in the water (a mineral, an item, someone out there): a hole in our hull gets it nowhere.
+            // A hauler stuck under the sub cut open the ballast tank from outside on its way to a mineral.
+            if (outside && target != null && target.Submarine == null) { return null; }
             var path = ai.PathSteering?.CurrentPath;
             var door = BlockingDoor(character, path);
             // Running out of air outside (or stuck there again and again): flooding a dry room is the lesser evil.

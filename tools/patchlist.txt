@@ -52,3 +52,6 @@ AIObjectiveGoTo|Act|Single|Trail|prefix=GoToActPrefix
 AIObjectiveReturn|FindAirlockHull||Trail|prefix=FindAirlockPrefix
 AIObjectiveCleanupItems|IsValidTarget|Item,Character,Boolean,Boolean,Boolean,Boolean|FloorSweep|postfix=CleanupTargetPostfix
 Reactor|Update|Single,Camera|ReactorFuel|prefix=BalancePrefix
+Door|SetState|Boolean,Boolean,Boolean,Boolean|Doorways|prefix=SetStatePrefix;postfix=SetStatePostfix
+Item|TryInteract|Character,Boolean,Boolean,Boolean|Doorways|prefix=InteractPrefix
+IndoorsSteeringManager|CheckDoorsInPath||Doorways|prefix=CheckDoorsPrefix;postfix=CheckDoorsPostfix

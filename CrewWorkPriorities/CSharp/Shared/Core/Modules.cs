@@ -149,8 +149,8 @@ namespace CrewWorkPriorities
             new Module("陪同出艙")
             {
                 Tick = (m, c) => Escort.Update(),
-                Reset = Escort.Reset,
-                Sections = new[] { new SettingsSection("Escort", Escort.Settings.Load) },
+                Reset = () => { Escort.Reset(); Haul.Reset(); Mining.Reset(); AIObjectiveLeaveSub.ResetLog(); },
+                Sections = new[] { new SettingsSection("Escort", Escort.Settings.Load), new SettingsSection("Mining", Mining.Settings.Load) },
                 Patches = p =>
                 {
                     // The custom order's objective, fighting back while keeping up, what the player drops for the helper.
@@ -179,6 +179,22 @@ namespace CrewWorkPriorities
                 }
             },
             new Module("卡住偵測") { Tick = Unstuck.Update, Reset = Unstuck.Reset },
+            // Nobody closes a hatch on someone (or on itself); ways out left open get closed.
+            new Module("門口禮讓與巡艙口")
+            {
+                Tick = (m, c) => Doorways.Update(),
+                Reset = Doorways.Reset,
+                Sections = new[] { new SettingsSection("Doorways", Doorways.Settings.Load) },
+                Patches = p =>
+                {
+                    p.Patch(typeof(Door), "SetState", typeof(Doorways), prefix: nameof(Doorways.SetStatePrefix), postfix: nameof(Doorways.SetStatePostfix),
+                        args: new[] { typeof(bool), typeof(bool), typeof(bool), typeof(bool) });
+                    p.Patch(typeof(Item), nameof(Item.TryInteract), typeof(Doorways), prefix: nameof(Doorways.InteractPrefix),
+                        args: new[] { typeof(Character), typeof(bool), typeof(bool), typeof(bool) });
+                    p.Patch(typeof(IndoorsSteeringManager), "CheckDoorsInPath", typeof(Doorways),
+                        prefix: nameof(Doorways.CheckDoorsPrefix), postfix: nameof(Doorways.CheckDoorsPostfix), args: Type.EmptyTypes);
+                }
+            },
             // Queued report/chatter lines go out when their turn comes.
             // Misplaced items back to their zone (one move at a time; the move itself is started from the restock pass).
             new Module("分區收納") { Tick = (m, c) => Storage.Update() },
@@ -226,6 +242,12 @@ namespace CrewWorkPriorities
                 Reset = Readiness.Reset,
                 Sections = new[] { new SettingsSection("Readiness", Readiness.Settings.Load) }
             },
+            new Module("出航安全檢查")
+            {
+                Tick = (m, c) => Departure.Update(),
+                Reset = Departure.Reset,
+                Sections = new[] { new SettingsSection("Departure", Departure.Settings.Load) }
+            },
             new Module("駕駛值班")
             {
                 Tick = (m, c) => HelmWatch.Update(),
@@ -260,7 +282,14 @@ namespace CrewWorkPriorities
             },
             new Module("滅火")
             {
+                Sections = new[] { new SettingsSection("FireTeam", FireFighting.Settings.Load) },
                 Patches = p => p.Patch(typeof(AIObjectiveExtinguishFire), "Act", typeof(FireFighting), postfix: nameof(FireFighting.ExtinguishActPostfix))
+            },
+            new Module("滅火器整備")
+            {
+                Tick = (m, c) => Extinguishers.Update(),
+                Reset = Extinguishers.Reset,
+                Sections = new[] { new SettingsSection("Extinguishers", Extinguishers.Settings.Load) }
             },
             new Module("珍貴工具")
             {
