@@ -193,6 +193,7 @@ namespace CrewWorkPriorities
                         args: new[] { typeof(Character), typeof(bool), typeof(bool), typeof(bool) });
                     p.Patch(typeof(IndoorsSteeringManager), "CheckDoorsInPath", typeof(Doorways),
                         prefix: nameof(Doorways.CheckDoorsPrefix), postfix: nameof(Doorways.CheckDoorsPostfix), args: Type.EmptyTypes);
+                    p.Patch(typeof(HumanAIController), nameof(HumanAIController.Update), typeof(Doorways), postfix: nameof(Doorways.BotUpdatePostfix), args: new[] { typeof(float) });
                 }
             },
             // Queued report/chatter lines go out when their turn comes.
@@ -228,6 +229,30 @@ namespace CrewWorkPriorities
                 Tick = (m, c) => Teamwork.Update(),
                 Reset = Teamwork.Reset,
                 Sections = new[] { new SettingsSection("Teamwork", Teamwork.Settings.Load) }
+            },
+            new Module("借用") { Tick = (m, c) => Lending.Update(), Reset = Lending.Reset, Sections = new[] { new SettingsSection("Lending", Lending.Settings.Load) } },
+            new Module("擊殺歡呼")
+            {
+                Tick = (m, c) => Kills.Update(),
+                Reset = Kills.Reset,
+                Sections = new[] { new SettingsSection("Kills", Kills.Settings.Load) },
+                Patches = p => p.Patch(typeof(Character), nameof(Character.Kill), typeof(Kills), prefix: nameof(Kills.KillPrefix), postfix: nameof(Kills.KillPostfix),
+                    args: new[] { typeof(CauseOfDeathType), typeof(Affliction), typeof(bool), typeof(bool) })
+            },
+            new Module("維修工具") { Sections = new[] { new SettingsSection("Toolkit", Toolkit.Settings.Load) } },
+            new Module("採集") { Reset = Gathering.Reset },
+            new Module("燈具") { Reset = AIObjectiveEscort.ResetFights, Sections = new[] { new SettingsSection("Lights", Lights.Settings.Load) } },
+            new Module("助推器")
+            {
+                Reset = Scooters.Reset,
+                Patches = p => p.Patch(typeof(AIObjectiveGoTo), nameof(AIObjectiveGoTo.Act), typeof(Scooters), prefix: nameof(Scooters.GoToPrefix), args: new[] { typeof(float) })
+            },
+            new Module("潛水裝選擇")
+            {
+                Tick = SuitChoice.Tick,
+                Reset = SuitChoice.Reset,
+                Sections = new[] { new SettingsSection("SuitChoice", SuitChoice.Settings.Load) },
+                Patches = p => p.Patch(typeof(AIObjectiveGetItem), "FindTargetItem", typeof(SuitChoice), prefix: nameof(SuitChoice.FindTargetPrefix))
             },
             // Escort-mission passengers: treated (rescue postfix), given air (buddy aid), guarded (rescue fight), carried (teamwork).
             new Module("乘客照護")

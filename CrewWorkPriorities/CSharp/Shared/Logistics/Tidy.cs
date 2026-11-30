@@ -186,13 +186,15 @@ namespace CrewWorkPriorities
                 if (stack.Count == 0 || stack.Any(Holds)) { continue; }
                 junk.Add(stack[0]);
             }
-            // In its bags only spent tanks and cells (a swap trades the spent one into the bag): to a shelf or dock.
+            // In its bags only spent tanks and cells (a swap trades the spent one into the bag): to a shelf or dock, and
+            // the wrench or screwdriver a tool it now carries does the job of (not one a player handed it).
             // Nothing else in a bag is touched (a player may have put it there).
             foreach (var bag in Pockets.Bags(character, inv))
             {
                 foreach (var item in bag.Inventory.AllItems)
                 {
-                    if (Storage.IsRefillable(item, out _) && item.ConditionPercentage < SpentBelow && !Holds(item)) { junk.Add(item); }
+                    if (Holds(item)) { continue; }
+                    if ((Storage.IsRefillable(item, out _) && item.ConditionPercentage < SpentBelow) || Toolkit.Replaced(item, kept)) { junk.Add(item); }
                 }
             }
             return junk;
@@ -223,10 +225,11 @@ namespace CrewWorkPriorities
             var kept = new HashSet<Item>();
 
             // Items packed away (bag, kit, loaded in a tool) count first, so the loose ones are the spares.
-            void Quota(Func<Item, bool> match, int count, Func<Item, float> score = null)
+            void Quota(Func<Item, bool> match, int count, Func<Item, float> score = null, bool scoreFirst = false)
             {
                 if (count <= 0) { return; }
-                foreach (var it in all.Where(match).OrderBy(i => i.ParentInventory == inv ? 1 : 0).ThenByDescending(i => score?.Invoke(i) ?? 0f).Take(count))
+                foreach (var it in all.Where(match).OrderByDescending(i => scoreFirst ? score(i) : 0f).ThenBy(i => i.ParentInventory == inv ? 1 : 0)
+                    .ThenByDescending(i => score?.Invoke(i) ?? 0f).Take(count))
                 {
                     kept.Add(it);
                 }
@@ -234,7 +237,8 @@ namespace CrewWorkPriorities
 
             foreach (var entry in carryList.Concat(profile.Carry).Distinct())
             {
-                Quota(entry.Matches, entry.Count, i => TaskSpawner.ScoreItem(entry, i));
+                // Repair tools: the fastest (or the one that is two in one) wherever it is.
+                Quota(entry.Matches, entry.Count, i => TaskSpawner.ScoreItem(entry, i, character), Toolkit.IsFor(entry));
             }
             foreach (var entry in profile.Wear)
             {
@@ -252,7 +256,8 @@ namespace CrewWorkPriorities
                 foreach (var jobItem in job.Prefab.GetJobItems(job.Variant, _ => true))
                 {
                     var id = jobItem.ItemIdentifier;
-                    Quota(i => i.Prefab.Identifier == id, Math.Max(1, jobItem.Amount));
+                    // The wrench it started with, while it carries something that does its job: back to a cabinet.
+                    Quota(i => i.Prefab.Identifier == id && !Toolkit.Replaced(i, kept), Math.Max(1, jobItem.Amount));
                 }
             }
             // The medic's assorted medicine, unless the room is needed for a restock.

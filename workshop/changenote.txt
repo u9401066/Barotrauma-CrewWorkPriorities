@@ -1,17 +1,33 @@
-2.12.0 (first Workshop release)
+2.13.0 (first Workshop release)
+- Kill cheers: bots say what they killed and from how far; gunners name the turret.
+- Guards spread out beside you, stay out of each other's line of fire, bring lights and say what they are shooting at.
+- Fixed bots getting trapped in hatches (moving up and down, or shutting the hatch on themselves); they now close hatches behind them.
+- Ion cutters and drills get batteries, plants are picked by hand, and crewmates lend tools that aren't in any cabinet.
+- Bots take the nearest suitable diving gear with air. One repair pack replaces wrench and screwdriver. Bags are chosen by what they need to hold.
+- Fixed guards swapping gun and scooter several times a second, and cutters taking the oxygen tank from the suit a bot is wearing.
+
+From 2.12.0:
 - New order "Go mining": near you or around the sub, back and forth until nothing is left; home when a hostile comes close.
 - Doors and hatches: bots press the right button, don't open the outer hatch by mistake or shut hatches on anyone, and close ways out left open.
 - Fire team of at least two while the rest keeps working; extinguisher brackets refilled and checked after a fire.
 - Safety check when you take the helm: open sea doors, crew not aboard, fire, breaches, flooding and more.
 - Escort helpers keep room free, leave a dead scooter behind, move out of your line of fire and say why they aren't mining.
 - Fixed: bots hauling outside could cut open our own hull; cutting minerals often missed; bots stopped outside the hatch; a second haul order was lost.
-Full changelog (with 2.10 to 2.11.1): https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/CHANGELOG.md
+Full changelog (with 2.10 to 2.12.0): https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/CHANGELOG.md
 
-2.12.0（第一個工作坊版本）
+2.13.0（第一個工作坊版本）
+- 擊殺歡呼：說出打死哪一隻、離多遠，砲手也會說用哪座砲塔。
+- 護衛在你左右排開，不再互相擋住射線；會帶燈，也會說在打什麼。
+- 修正 bot 卡在艙口（上上下下，或把艙口關在自己身上）；通過後會隨手關門。
+- 離子切割器和鑽具會裝電池，植物改成徒手採，櫃子裡沒有的工具可以向隊友借。
+- 挑最近、撐得住深度、有氧氣的潛水裝；一支萬用工具代替扳手和螺絲起子；背包看要裝的東西來挑。
+- 修正護衛每秒在槍和助推器之間換好幾次，以及把正在穿的潛水衣裡的氧氣瓶拿去裝切割器。
+
+2.12.0 的內容：
 - 新指令「採礦」：你附近或潛艇周圍，來回採到沒有為止；敵人靠近就回船。
 - 門和艙口：會按對按鈕，不再誤開外艙口、不把艙口關在人身上，開著沒關的通海門會派人關上。
 - 滅火班至少兩人，其他人繼續工作；滅火器架會補滿，火滅後檢查。
 - 坐上駕駛台時做安全檢查：通海的門、沒上船的人、火、破洞、淹水等。
 - 陪同助手會盡量空出位置、把沒電的推進器收起來、讓開射線，並說明為什麼沒採礦。
 - 修正：在船外搬東西的 bot 可能切開自己的船；切割礦物常常沒打中；回船時停在艙口外；第二張搬運指令會讓前一批消失。
-完整更新紀錄（含 2.10 到 2.11.1）：https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/CHANGELOG.zh-TW.md
+完整更新紀錄（含 2.10 到 2.12.0）：https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/CHANGELOG.zh-TW.md

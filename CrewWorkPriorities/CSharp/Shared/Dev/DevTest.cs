@@ -16,7 +16,7 @@ namespace CrewWorkPriorities
     /// (one per line, read once a second, then deleted): "cwp:..." runs a CWP check or scenario, anything else goes to
     /// the server console (gamemode, startgame, spawnitem...). Output: "[CWP 測試]" lines.
     /// </summary>
-    internal static class DevTest
+    internal static partial class DevTest
     {
         private const string Dir = "LocalMods/CrewWorkPriorities";
         private static string Flag => Path.Combine(Dir, "devtest.flag");
@@ -127,7 +127,7 @@ namespace CrewWorkPriorities
                 bot.Speak($"（測試 {i}）目標已死", null, 0f, $"killedtarget{9000 + i}".ToIdentifier(), 0f);
                 bot.Speak($"（測試 {i}）沒彈藥了", null, 0f, "outofammo".ToIdentifier(), 0f);
             }
-            Log($"quiet：{bots.Count} 個 bot 各說 fireturret、killedtarget、outofammo 一次；預期 fireturret 與 killedtarget 各只出現 1 句，" +
+            Log($"quiet：{bots.Count} 個 bot 各說 fireturret、killedtarget、outofammo 一次；預期 fireturret 只出現 1 句、killedtarget 0 句（改由擊殺歡呼說），" +
                 $"outofammo {bots.Count} 句（不在清單）｜之前：{before}");
             After(3, "quiet", () => Log($"quiet 之後：{Speech.Summary()}"));
         }
@@ -396,6 +396,7 @@ namespace CrewWorkPriorities
         private static void Scenario(string name, string[] parts)
         {
             if (Submarine.MainSub == null) { Log("沒有進行中的回合", Color.Orange); return; }
+            if (Outside(name, parts)) { return; }
             var spawner = Entity.Spawner;
             switch (name)
             {
@@ -764,6 +765,7 @@ namespace CrewWorkPriorities
                             Vector2.Distance(w.WorldPosition, exit.WorldPosition) > 600f)
                         .OrderBy(w => Math.Abs(Vector2.Distance(w.WorldPosition, exit.WorldPosition) - 1000f)).FirstOrDefault();
                     if (spot == null || !Prefab("divingsuit", out var suitPrefab) || !Prefab("coilgunammobox", out var boxPrefab)) { Log("找不到船外的位置或物品", Color.Orange); return; }
+                    if (parts.Contains("trace")) { Doorways.Trace = true; After(200, "haul trace off", () => Doorways.Trace = false); }
                     var items = new List<Item>();
                     Vector2 at = spot.WorldPosition;
                     for (int i = 0; i < 2; i++) { spawner.AddItemToSpawnQueue(suitPrefab, at + new Vector2(i * 60f, 0f), onSpawned: it => items.Add(it)); }
@@ -1356,7 +1358,7 @@ namespace CrewWorkPriorities
                     break;
                 }
                 default:
-                    Log($"情境：suit / recharge / refill / rotate / floor / pockets / escortkit [guard|assist] / escortspace / trail / floor2 / escortout [flood] / battle [物種] [數量] / haul / mine [near|sub] [threat] / aside [off] / wounded / fuel [same|heavy|double|keep] / hatch [up] [off] / chamber [up] [off] / fire [off] / brackets / check / hatchfix [off] / patrol / boss [物種] / medic", Color.Orange);
+                    Log($"情境：suit / recharge / refill / rotate / floor / pockets / escortkit [guard|assist] / escortspace / trail / floor2 / escortout [flood] / battle [物種] [數量] / haul / mine [near|sub] [threat] / aside [off] / wounded / fuel [same|heavy|double|keep] / hatch [up] [off] / chamber [up] [off] / fire [off] / brackets / check / hatchfix [off] / patrol / boss [物種] / medic / gather [ion|lend] / suits [off] / guards [off] [dark|lit|far] / toolkit / light [head] / home [up] [off|plain|notrail] [trace] / spot <艙室> [n] [x] [y]", Color.Orange);
                     break;
             }
         }

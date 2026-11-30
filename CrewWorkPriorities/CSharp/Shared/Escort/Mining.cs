@@ -32,6 +32,8 @@ namespace CrewWorkPriorities
             public static float SafeDistance = 2000f;
             /// <summary>Free places it sets out with.</summary>
             public static int FreeSlots = 8;
+            /// <summary>Plants too (picked by hand, no tool needed).</summary>
+            public static bool Plants = true;
 
             public static void Load(SectionReader r)
             {
@@ -40,6 +42,7 @@ namespace CrewWorkPriorities
                 SubRange = r.Float("subrange", 50f, 5f, 150f) * 100f;
                 SafeDistance = r.Float("safedistance", 20f, 0f, 100f) * 100f;
                 FreeSlots = r.Int("freeslots", 8, 0, 30);
+                Plants = r.Bool("plants", true);
             }
         }
 
@@ -112,7 +115,6 @@ namespace CrewWorkPriorities
     /// <summary>The mining side of a haul: what to mine, getting ready aboard, staying safe, cutting.</summary>
     internal sealed partial class AIObjectiveHaul
     {
-        private static readonly Identifier Cutting = "cuttingequipment".ToIdentifier();
         private const double RefillInterval = 5.0;
         private const double ReadyInterval = 2.0;
         private const float SuitTankGood = 60f;
@@ -137,8 +139,10 @@ namespace CrewWorkPriorities
         private readonly List<Item> clutter = new List<Item>();
         private AIObjective prepare;
         private string preparing;
-        private AIObjectiveEscortMine cut;
+        private AIObjectiveGather cut;
         private Item cutTarget;
+        /// <summary>Cutting tools aboard are no use (no fuel for them, all gone): only plants this time.</summary>
+        private bool plantsOnly;
 
         internal bool IsMining => site != null || queue.Any(Escort.IsAttachedMineral);
 
@@ -152,8 +156,9 @@ namespace CrewWorkPriorities
             site = where;
             siteLabel = label;
             Refill(Timing.TotalTime);
-            Haul.Log(character, $"接到採礦：{label}，找到 {queue.Count(Escort.IsAttachedMineral)} 個礦{(queue.Count >= Haul.MaxQueue ? "（先排這些，採完再找）" : "")}");
-            Speech.Say(character, Talk.Report, Topic.Escort, queue.Count > 0 ? $"好，我去採{label}的礦。" : $"{label}沒有看到礦。", $"cwpmine{character.ID}", 10f);
+            int plants = queue.Count(Gathering.ByHand);
+            Haul.Log(character, $"接到採礦：{label}，找到 {queue.Count(Escort.IsAttachedMineral) - plants} 個礦{(plants > 0 ? $"、{plants} 株植物（徒手採）" : "")}{(queue.Count >= Haul.MaxQueue ? "（先排這些，採完再找）" : "")}");
+            Speech.Say(character, Talk.Report, Topic.Escort, queue.Count > 0 ? $"好，我去採{label}的{(plants == queue.Count ? "植物" : plants > 0 ? "礦和植物" : "礦")}。" : $"{label}沒有看到礦。", $"cwpmine{character.ID}", 10f);
         }
 
         /// <summary>The nearest minerals of the site nobody else is after.</summary>
@@ -162,7 +167,7 @@ namespace CrewWorkPriorities
             if (site == null || now < nextRefill || queue.Count >= Haul.MaxQueue / 2) { return; }
             nextRefill = now + RefillInterval;
             var found = Mining.Minerals()
-                .Where(i => site(i) && !queue.Contains(i) && !(failed.TryGetValue(i, out double until) && now < until) && !Haul.TargetedByOther(i, character))
+                .Where(i => site(i) && (Mining.Settings.Plants || !Gathering.ByHand(i)) && (!plantsOnly || Gathering.ByHand(i) || Haul.Loose(i)) && !queue.Contains(i) && !(failed.TryGetValue(i, out double until) && now < until) && !Haul.TargetedByOther(i, character))
                 .OrderBy(i => Vector2.DistanceSquared(i.WorldPosition, character.WorldPosition))
                 .Take(Haul.MaxQueue - queue.Count).ToList();
             queue.AddRange(found);
@@ -261,38 +266,19 @@ namespace CrewWorkPriorities
             if (character.Inventory is not CharacterInventory inv) { return false; }
 
             if (ClearOut("space")) { return true; }
-            if (!skipped.Contains("bag") && inv.GetItemInLimbSlot(InvSlotType.Bag) == null && Outfit.FindBag(character, now) is Item bag)
+            if (!skipped.Contains("bag") && Outfit.FindBag(character, now, queue.FirstOrDefault(Escort.IsAttachedMineral)?.Prefab ?? Outfit.Ore) is Item bag)
             {
                 skipped.Add("bag");
+                Haul.Log(character, $"背上 {bag.Name}（能裝礦的格子 {Outfit.Room(bag, Outfit.Ore)} 格）");
                 Outfit.Reserve(bag, character, 90.0);
                 return Start("背包", new AIObjectiveChangeClothes(character, objectiveManager, bag, InvSlotType.Bag));
             }
-            var cutter = inv.FindItem(i => IsCutter(i) && SelfRescue.IsReadyCutter(i), recursive: true) ?? inv.FindItem(IsCutter, recursive: true);
-            if (cutter == null)
+            // Only minerals need a tool; plants are picked by hand.
+            Item cutter = null;
+            if (queue.Any(i => Escort.IsAttachedMineral(i) && !Gathering.ByHand(i)))
             {
-                if (skipped.Contains("cutter"))
-                {
-                    Finish("船上沒有拿得到的電漿切割器");
-                    return true;
-                }
-                skipped.Add("cutter");
-                return Start("電漿切割器", new AIObjectiveGetItem(character, Cutting, objectiveManager, equip: false)
-                {
-                    AllowStealing = false,
-                    SpeakIfFails = false,
-                    ItemFilter = i => IsCutter(i) && (i.GetRootInventoryOwner() == character || (TaskSpawner.IsRestockSource(i, character) && !Precious.IsPrecious(i))),
-                    GetItemPriority = i => SelfRescue.IsReadyCutter(i) ? 2f : 1f
-                });
-            }
-            if (!SelfRescue.IsReadyCutter(cutter))
-            {
-                if (skipped.Contains("cuttertank") || cutter.GetComponent<ItemContainer>() is not ItemContainer chamber)
-                {
-                    Finish($"{cutter.Name} 沒有能用的氧氣瓶");
-                    return true;
-                }
-                skipped.Add("cuttertank");
-                return Start("切割器的氧氣瓶", Tank(chamber, 20f, i => i.Condition <= 0f || !i.HasTag(Tags.OxygenSource)));
+                if (PrepareCutter(now, out cutter)) { return true; }
+                if (cutter == null && !queue.Any(i => Fetchable(i))) { return true; }
             }
             // The suit before its tank: that's the one to check.
             if (SuitUp()) { return true; }
@@ -327,8 +313,88 @@ namespace CrewWorkPriorities
             skipped.Add("space2");
             skipped.Add("bag");
             trips++;
-            Haul.Log(character, $"準備好了（空位 {OutsideLoad.FreePlaces(character)} 格，{cutter.Name}）→ 出去採礦（第 {trips} 趟，還有 {queue.Count(Escort.IsAttachedMineral)} 個礦）");
+            Haul.Log(character, $"準備好了（空位 {OutsideLoad.FreePlaces(character)} 格，{(cutter == null ? "徒手" : cutter.Name)}）→ 出去採礦（第 {trips} 趟，還有 {queue.Count(Escort.IsAttachedMineral)} 個）");
             return false;
+        }
+
+        /// <summary>Cutters that couldn't be fuelled after all: on to the next one.</summary>
+        private readonly HashSet<Item> badCutters = new HashSet<Item>();
+
+        /// <summary>
+        /// A cutter, what it runs on and some to spare. From a cabinet, else lent by a crewmate, else asked for from a
+        /// player. True: still at it (or given up). Without any: just the plants.
+        /// </summary>
+        private bool PrepareCutter(double now, out Item cutter)
+        {
+            bool Usable(Item i) => !badCutters.Contains(i) && Cutters.Score(character, i) > 0f;
+            cutter = character.Inventory.FindAllItems(Usable, recursive: true).OrderByDescending(i => Cutters.Score(character, i)).FirstOrDefault();
+            if (cutter == null)
+            {
+                if (skipped.Add("cutter") && Item.ItemList.Any(i => Cutters.IsSource(character, i) && Usable(i)))
+                {
+                    return Start("切割器", new AIObjectiveGetItem(character, Cutters.Tag, objectiveManager, equip: false)
+                    {
+                        AllowStealing = false,
+                        SpeakIfFails = false,
+                        ItemFilter = i => Usable(i) && (i.GetRootInventoryOwner() == character || Cutters.IsSource(character, i)),
+                        GetItemPriority = i => Cutters.Score(character, i)
+                    });
+                }
+                if (Lending.Request(character, "cutter", "切割器", Usable, now) != Lending.Reply.None) { return true; }
+                string who = Lending.Holders(character, Cutters.Is);
+                NoCutter(who == null ? "船上沒有能用的切割器" : $"切割器在 {who} 身上，沒借到");
+                return finished;
+            }
+            var tool = cutter;
+            if (!Cutters.Ready(tool))
+            {
+                if (Cutters.Reload(character, tool, keepOne: false) is string done)
+                {
+                    Haul.Log(character, done);
+                    return true;
+                }
+                if (skipped.Add($"fuel{tool.ID}"))
+                {
+                    return Start($"{tool.Name} 的{Cutters.FuelName(tool)}", Fuel(tool, 20f));
+                }
+                Haul.Log(character, $"{Cutters.NotReady(tool)} → 換別的切割器", Color.Orange);
+                badCutters.Add(tool);
+                skipped.Remove("cutter");
+                nextReadyCheck = 0;
+                return true;
+            }
+            float seconds = queue.Where(i => Escort.IsAttachedMineral(i) && !Gathering.ByHand(i)).Sum(i => i.GetComponent<LevelResource>().DeattachDuration);
+            int spares = Cutters.Spares(tool, seconds);
+            int have = Cutters.CarriedFuel(character, tool).Count();
+            if (have < spares && skipped.Add($"spare{have}"))
+            {
+                return Start($"{tool.Name} 備用的{Cutters.FuelName(tool)}", Fuel(tool, 60f));
+            }
+            return false;
+        }
+
+        /// <summary>One more of what the cutter runs on (it's put in once it's here).</summary>
+        private AIObjectiveGetItem Fuel(Item tool, float min) =>
+            new AIObjectiveGetItem(character, Cutters.FuelIds(tool).ToArray(), objectiveManager, equip: false, checkInventory: false)
+            {
+                ItemCount = 1,
+                AllowStealing = false,
+                SpeakIfFails = false,
+                // Carried ones count as fetched through the same filter: only those there were none of before.
+                ItemFilter = i => i.GetRootInventoryOwner() == character ? Cutters.CarriedFuel(character, tool).Contains(i) : Cutters.IsFuelSource(character, tool, i, min)
+            };
+
+        private void NoCutter(string why)
+        {
+            if (!queue.Any(i => Gathering.ByHand(i) || Haul.Loose(i)))
+            {
+                Finish(why);
+                return;
+            }
+            plantsOnly = true;
+            queue.RemoveAll(i => Escort.IsAttachedMineral(i) && !Gathering.ByHand(i));
+            Haul.Log(character, $"{why} → 只採植物", Color.Orange);
+            Speech.Say(character, Talk.Report, Topic.Escort, $"{why}，我先採不用工具的植物。", $"cwpplants{character.ID}", 60f);
         }
 
         /// <summary>Puts what it doesn't need out there into the cabinets, one by one, until there's room (once per step).</summary>
@@ -348,6 +414,7 @@ namespace CrewWorkPriorities
             return Start("收東西", new AIObjectiveCleanupItem(next, character, objectiveManager) { PreferredContainer = Storage.ContainerFor(character, next)?.GetComponent<ItemContainer>() });
         }
 
+        /// <summary>For gear only (see <see cref="Fuel"/>).</summary>
         private AIObjectiveContainItem Tank(ItemContainer into, float condition, Func<Item, bool> removeOld)
         {
             var fill = new AIObjectiveContainItem(character, Tags.OxygenSource, into, objectiveManager)
@@ -383,9 +450,6 @@ namespace CrewWorkPriorities
             }
             return true;
         }
-
-        private static bool IsCutter(Item i) =>
-            i != null && !i.Removed && i.Condition > 0f && i.HasTag(Cutting) && i.GetComponent<RepairTool>() is RepairTool t && t.StructureFixAmount < 0f;
 
         // ---------------------------------------------------------------- out there: cutting
 
@@ -426,11 +490,29 @@ namespace CrewWorkPriorities
                 Haul.Log(character, $"{item.Name} 太深，潛水裝受不了 → 跳過", Color.Orange);
                 return;
             }
-            var tool = character.Inventory?.FindItem(i => IsCutter(i) && SelfRescue.IsReadyCutter(i), recursive: true)?.GetComponent<RepairTool>();
-            if (tool == null)
+            RepairTool tool = null;
+            if (!Gathering.ByHand(item))
             {
-                HeadHome("切割器沒氧氣瓶了", Timing.TotalTime, danger: false);
-                return;
+                var cutter = Cutters.Carried(character, ready: true);
+                if (cutter == null && Cutters.Carried(character, ready: false) is Item empty)
+                {
+                    if (Cutters.Reload(character, empty, keepOne: true) is string done)
+                    {
+                        cutter = empty;
+                        Haul.Log(character, done);
+                    }
+                    else
+                    {
+                        HeadHome($"{empty.Name} 的{Cutters.FuelName(empty)}用完了", Timing.TotalTime, danger: false);
+                        return;
+                    }
+                }
+                if (cutter == null)
+                {
+                    HeadHome("身上沒有切割器", Timing.TotalTime, danger: false);
+                    return;
+                }
+                tool = cutter.GetComponent<RepairTool>();
             }
             bool near = Vector2.DistanceSquared(character.WorldPosition, item.WorldPosition) < CutRange * CutRange && character.CanSeeTarget(item);
             if (!near && cut == null)
@@ -457,7 +539,7 @@ namespace CrewWorkPriorities
             cutTarget = item;
             var mineral = item;
             TryAddSubObjective(ref cut,
-                () => new AIObjectiveEscortMine(character, objectiveManager, mineral, tool),
+                () => AIObjectiveGather.Create(character, objectiveManager, mineral, tool),
                 onCompleted: () => RemoveSubObjective(ref cut),
                 onAbandon: () =>
                 {

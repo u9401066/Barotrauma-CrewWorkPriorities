@@ -4,7 +4,6 @@ using FarseerPhysics;
 using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
-using System.Collections.Immutable;
 using System.Linq;
 namespace CrewWorkPriorities
 {
@@ -90,6 +89,8 @@ namespace CrewWorkPriorities
             public Item Specific;
             public ItemContainer Fill;
             public float FillCondition;
+            /// <summary>Not in any cabinet: a crewmate may lend one.</summary>
+            public Func<Item, bool> Borrow;
             public Func<Item, bool> RemoveOld;
             /// <summary>The weapon this one takes the place of: put back once it is in hand.</summary>
             public Item Replaces;
@@ -117,7 +118,7 @@ namespace CrewWorkPriorities
         private AIObjectiveRescue treat;
         private AIObjectiveOutsideRescue drag;
         private AIObjectiveEscortReach reach;
-        private AIObjectiveEscortMine mine;
+        private AIObjectiveGather mine;
         private AIObjectiveCleanupItem stow;
         private AIObjectiveGoTo home;
         private AIObjectiveGetItem suitUp;

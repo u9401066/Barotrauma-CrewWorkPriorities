@@ -414,7 +414,7 @@ namespace CrewWorkPriorities
     /// Cuts a mineral off the level wall with a plasma cutter (like a player: hold the beam on it until it comes loose),
     /// never with a crewmate in the beam. The loose mineral is then picked up by the escort's next errand.
     /// </summary>
-    internal sealed class AIObjectiveEscortMine : AIObjective
+    internal sealed class AIObjectiveEscortMine : AIObjectiveGather
     {
         private const float TimeLimit = 40f;
         /// <summary>No progress this long with the beam on: give up rather than burn the tank.</summary>
@@ -427,56 +427,43 @@ namespace CrewWorkPriorities
         private const float FriendlyClearance = 70f;
 
         public override Identifier Identifier { get; set; } = "cwp escort mine".ToIdentifier();
-        public override bool AllowOutsideSubmarine => true;
-        public override bool AllowInAnySub => true;
-        public override bool ConcurrentObjectives => true;
-        public override bool KeepDivingGearOn => true;
 
-        public readonly Item Mineral;
         private readonly RepairTool tool;
-        private readonly LevelResource resource;
         private AIObjectiveGoTo goTo;
         private float elapsed;
         private float sinceProgress;
         private float sinceFree;
         private Vector2 aimOffset;
         private float lastTimer = -1f;
-        private bool finished;
 
         public AIObjectiveEscortMine(Character character, AIObjectiveManager objectiveManager, Item mineral, RepairTool tool)
-            : base(character, objectiveManager, 1f)
+            : base(character, objectiveManager, mineral)
         {
-            AbandonWhenCannotCompleteSubObjectives = false;
-            Mineral = mineral;
             this.tool = tool;
-            resource = mineral?.GetComponent<LevelResource>();
         }
-
-        public override float GetPriority()
-        {
-            Priority = finished ? 0f : AIObjectiveManager.LowestOrderPriority;
-            return Priority;
-        }
-
-        public override bool CheckObjectiveState() => finished && !Abandon;
 
         public override void Act(float deltaTime)
         {
-            if (finished) { return; }
-            if (Mineral == null || Mineral.Removed || resource == null || !resource.Attached)
-            {
-                Finish(true, null);
-                return;
-            }
+            if (finished || Off()) { return; }
             if ((elapsed += deltaTime) > TimeLimit)
             {
                 Finish(false, "超時");
                 return;
             }
             var item = tool?.Item;
-            if (item == null || !SelfRescue.IsReadyCutter(item) || item.GetRootInventoryOwner() != character)
+            if (item == null || !Cutters.Is(item) || item.GetRootInventoryOwner() != character)
             {
-                Finish(false, "切割器不能用了（沒氧氣瓶或不在身上）");
+                Finish(false, "切割器不在身上或壞了");
+                return;
+            }
+            if (!Cutters.Ready(item))
+            {
+                if (Cutters.Reload(character, item) is string done)
+                {
+                    Escort.Log(character, done);
+                    return;
+                }
+                Finish(false, Cutters.NotReady(item));
                 return;
             }
             Vector2 target = Mineral.WorldPosition;
@@ -538,6 +525,7 @@ namespace CrewWorkPriorities
             float timer = resource.DeattachTimer;
             if (timer > lastTimer + 0.001f)
             {
+                Ours |= held == null && lastTimer >= 0f;
                 sinceProgress = 0f;
                 sinceFree = 0f;
             }
@@ -565,9 +553,7 @@ namespace CrewWorkPriorities
             Vector2 back = from - target;
             if (back.LengthSquared() < 1f) { return true; }
             Vector2 front = target + Vector2.Normalize(back) * 40f;
-            Vector2 start = character.SimPosition + ConvertUnits.ToSimUnits(from - character.WorldPosition);
-            Vector2 end = character.SimPosition + ConvertUnits.ToSimUnits(front - character.WorldPosition);
-            return Submarine.CheckVisibility(start, end, ignoreLevel: false, ignoreSubs: false, ignoreSensors: true) == null;
+            return Submarine.CheckVisibility(ConvertUnits.ToSimUnits(from), ConvertUnits.ToSimUnits(front), ignoreLevel: false, ignoreSubs: false, ignoreSensors: true) == null;
         }
 
         private void Aim(Vector2 target)
@@ -624,18 +610,6 @@ namespace CrewWorkPriorities
                 Submarine => "船殼",
                 var other => other.GetType().Name
             };
-        }
-
-        private void Finish(bool success, string reason)
-        {
-            if (finished) { return; }
-            finished = true;
-            if (success) { IsCompleted = true; }
-            else
-            {
-                Abandon = true;
-                Escort.Log(character, $"沒採到 {Mineral?.Name}：{reason}", Color.Orange);
-            }
         }
 
         public override void Reset()

@@ -60,6 +60,9 @@ namespace CrewWorkPriorities
         private const float CrouchDrop = 50f;
         // Time to stand up before walking off to find another line.
         private const double StandGrace = 0.75;
+        // Out in the water people drift: their lane grows by how far they get before the next check, up to this much.
+        private const float DriftTime = 0.2f;
+        private const float MaxDrift = 60f;
         // Rays per pellet when weighing the spread.
         private const int Samples = 41;
         // Hitscan rounds and missed or piercing projectiles fly on until a wall.
@@ -94,6 +97,17 @@ namespace CrewWorkPriorities
             rockLog.Clear();
             lineCache.Clear();
         }
+
+        /// <summary>Tests: how often the trigger was let go or pulled, and why (null: not counting).</summary>
+        internal static Dictionary<string, int> Trace;
+
+        private static void Count(string what)
+        {
+            if (Trace != null) { Trace[what] = Trace.TryGetValue(what, out int n) ? n + 1 : 1; }
+        }
+
+        /// <summary>A crewmate is (or just was) in its way.</summary>
+        internal static bool HeldUp(Character bot, double now) => blocked.TryGetValue(bot, out var b) && now - b.Last < 0.5;
 
         private static bool Active => Config.Enabled && Settings.Enabled && Config.IsAuthority;
 
@@ -136,6 +150,7 @@ namespace CrewWorkPriorities
                     string why = FireLineBlocked(bot, enemy, weapon, gun);
                     if (why != null)
                     {
+                        Count(why);
                         HoldLine(__instance, bot, enemy, why, now);
                         return false;
                     }
@@ -161,6 +176,7 @@ namespace CrewWorkPriorities
                     blocker = InBlast(bot, enemy, BlastRadius(ranged));
                     reason = "在爆炸範圍內";
                 }
+                Count(blocker == null ? "開火" : $"隊友{reason}");
                 if (blocker == null)
                 {
                     blocked.Remove(bot);
@@ -492,18 +508,34 @@ namespace CrewWorkPriorities
             {
                 // friendlyfire="false" rounds fly through teammates.
                 if (projectile != null && !projectile.FriendlyFire && c.IsFriendly(bot)) { continue; }
-                if (!InCone(c, muzzle, heading, spread, length, out bool lower) || !bot.CanSeeTarget(c, weapon)) { continue; }
+                if (!InCone(c, muzzle, heading, spread, length, out bool lower, Drift(bot, c)) || !bot.CanSeeTarget(c, weapon)) { continue; }
                 inLane.Add((c, lower));
             }
             if (inLane.Count == 0) { return null; }
             if (component is RangedWeapon gun && Settings.FriendlyRisk > 0f &&
-                Risk(bot, enemy, inLane.Select(f => f.C), muzzle, heading, gun, projectile, length) <= Settings.FriendlyRisk)
+                Risk(bot, enemy, inLane.Select(f => f.C), muzzle, heading, gun, projectile, length) <= RiskPerShot(gun))
             {
                 return null;
             }
             var (friend, low) = inLane.OrderBy(f => f.C.IsBot).First();
             duck = !low && friend.AnimController is HumanoidAnimController h && !h.Crouching && !h.InWater && !h.IsClimbing;
             return friend;
+        }
+
+        /// <summary>
+        /// The accepted risk holds for a second of firing, not for each round of it: 10 % a shot was as good as a hit
+        /// every second with a submachine gun.
+        /// </summary>
+        private static float RiskPerShot(RangedWeapon gun)
+        {
+            float shots = MathHelper.Clamp(1f / Math.Max(gun.Reload, 0.02f), 1f, 50f);
+            return 1f - MathF.Pow(1f - MathHelper.Clamp(Settings.FriendlyRisk, 0f, 0.99f), 1f / shots);
+        }
+
+        private static float Drift(Character bot, Character friend)
+        {
+            if (bot.CurrentHull != null || friend.AnimController?.Collider == null) { return 0f; }
+            return Math.Min(ConvertUnits.ToDisplayUnits(friend.AnimController.Collider.LinearVelocity.Length()) * DriftTime, MaxDrift);
         }
 
         /// <summary>
@@ -514,7 +546,9 @@ namespace CrewWorkPriorities
             RangedWeapon gun, Projectile projectile, float length)
         {
             var foes = Shapes(enemy).Select(s => (s.Limb, s.A - muzzle, s.B - muzzle, s.Radius)).ToList();
-            var mates = friends.SelectMany(f => Shapes(f)).Select(s => (s.Limb, s.A - muzzle, s.B - muzzle, s.Radius + LaneWidth)).ToList();
+            var mates = friends.SelectMany(f => Shapes(f).Select(s => (s.Limb, s.A - muzzle, s.B - muzzle, s.Radius + LaneWidth + Drift(bot, f)))).ToList();
+            // Out in the water there is room to move aside: never through a crewmate.
+            bool through = Settings.PierceFriends && bot.CurrentHull != null;
             int pierce = Math.Max(projectile?.MaxTargetsToHit ?? 1, 1);
             float weaponHalf = gun.GetSpread(bot) / 2f;
             float roundSpread = MathHelper.ToRadians(projectile?.Spread ?? 0f);
@@ -527,23 +561,23 @@ namespace CrewWorkPriorities
                 for (int i = 0; i < pellets; i++)
                 {
                     float offset = (i - (pellets - 1) / 2f) * roundSpread;
-                    safe *= 1.0 - Wasted(centre + offset, weaponHalf, 0f, foes, mates, pierce, length);
+                    safe *= 1.0 - Wasted(centre + offset, weaponHalf, 0f, foes, mates, pierce, length, through);
                 }
                 safe = Math.Pow(safe, shots);
             }
             else
             {
-                safe = Math.Pow(1.0 - Wasted(centre, weaponHalf, Math.Abs(roundSpread) / 2f, foes, mates, pierce, length), pellets * shots);
+                safe = Math.Pow(1.0 - Wasted(centre, weaponHalf, Math.Abs(roundSpread) / 2f, foes, mates, pierce, length, through), pellets * shots);
             }
             return (float)(1.0 - safe);
         }
 
         /// <summary>Share of rounds fired around <paramref name="centre"/> (±a uniform plus ±b uniform) that are wasted on crewmates.</summary>
         private static float Wasted(float centre, float a, float b, List<(Limb, Vector2, Vector2, float)> foes,
-            List<(Limb, Vector2, Vector2, float)> mates, int pierce, float length)
+            List<(Limb, Vector2, Vector2, float)> mates, int pierce, float length, bool through)
         {
             float half = a + b, wide = Math.Max(a, b), narrow = Math.Min(a, b);
-            if (half < 0.0005f) { return Wastes(centre, foes, mates, pierce, length) ? 1f : 0f; }
+            if (half < 0.0005f) { return Wastes(centre, foes, mates, pierce, length, through) ? 1f : 0f; }
             float total = 0f, bad = 0f;
             for (int i = 0; i < Samples; i++)
             {
@@ -551,7 +585,7 @@ namespace CrewWorkPriorities
                 // Sum of two uniform offsets: flat in the middle, falling to zero at the edges.
                 float w = Math.Abs(x) <= wide - narrow ? 1f : (half - Math.Abs(x)) / (2f * narrow);
                 total += w;
-                if (Wastes(centre + x, foes, mates, pierce, length)) { bad += w; }
+                if (Wastes(centre + x, foes, mates, pierce, length, through)) { bad += w; }
             }
             return total > 0f ? bad / total : 0f;
         }
@@ -562,7 +596,7 @@ namespace CrewWorkPriorities
         /// when piercing is not accepted or it is their head.
         /// </summary>
         private static bool Wastes(float angle, List<(Limb, Vector2, Vector2, float)> foes, List<(Limb, Vector2, Vector2, float)> mates,
-            int pierce, float length)
+            int pierce, float length, bool through)
         {
             var d = new Vector2((float)Math.Cos(angle), (float)Math.Sin(angle));
             float enemyAt = float.MaxValue;
@@ -591,7 +625,7 @@ namespace CrewWorkPriorities
             if (before >= pierce) { return true; }
             bool throughBehind = behind && pierce - before > 1;
             if (before == 0 && !throughBehind) { return false; }
-            return !Settings.PierceFriends || headBefore || (throughBehind && headBehind);
+            return !through || headBefore || (throughBehind && headBehind);
         }
 
         /// <summary>Whether a ray from the origin along <paramref name="d"/> enters the capsule AB within <paramref name="length"/>, and roughly where.</summary>
@@ -627,7 +661,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Whether any limb, by its real shape, enters the cone; <paramref name="lower"/> if a waist, leg or foot does.</summary>
-        private static bool InCone(Character c, Vector2 from, Vector2 dir, float halfAngle, float length, out bool lower)
+        private static bool InCone(Character c, Vector2 from, Vector2 dir, float halfAngle, float length, out bool lower, float drift = 0f)
         {
             lower = false;
             bool hit = false;
@@ -635,7 +669,7 @@ namespace CrewWorkPriorities
             float tan = (float)Math.Tan(a), sec = 1f / (float)Math.Cos(a);
             foreach (var (limb, p, q, r) in Shapes(c))
             {
-                if (!Touches(p - from, q - from, dir, tan, LaneWidth + r * sec, length + r, -r)) { continue; }
+                if (!Touches(p - from, q - from, dir, tan, LaneWidth + drift + r * sec, length + r, -r)) { continue; }
                 hit = true;
                 if (limb == null || IsLower(limb.type))
                 {

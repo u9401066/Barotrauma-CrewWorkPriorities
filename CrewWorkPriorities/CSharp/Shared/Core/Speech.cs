@@ -26,7 +26,7 @@ namespace CrewWorkPriorities
     {
         Contact, Gunnery, Ammo, AmmoStock, FireLine, FriendlyFire, Armory, Husk, Antibiotics, Escort, SubAlert,
         SelfRescue, Buddy, Rescue, Medic, Damage, Foam, Diving, Outfit, Tidy, SelfAid, Return, Work,
-        Passenger, Teamwork, Readiness, Helm, Doors,
+        Passenger, Teamwork, Readiness, Helm, Doors, Kill,
     }
 
     internal enum SpeechLevel { Off, Quiet, Normal, Chatty }
@@ -49,7 +49,7 @@ namespace CrewWorkPriorities
         {
             "敵蹤", "砲位", "送彈", "彈藥庫存", "射線", "友傷", "配槍", "畫皮", "抗生素", "陪同", "船況",
             "自救", "互助", "救援", "救護", "損管", "泡沫", "潛水裝", "換裝", "收納", "自我照護", "回船", "工作",
-            "乘客", "協作", "整備", "掌舵", "水密門",
+            "乘客", "協作", "整備", "掌舵", "水密門", "擊殺",
         };
         private static readonly string[] LevelNames = { "關閉", "安靜（只有警告、求援）", "一般（警告、求援、回報）", "多話（含閒聊）" };
 
@@ -192,9 +192,15 @@ namespace CrewWorkPriorities
             try
             {
                 if (sending || identifier.IsEmpty || string.IsNullOrEmpty(message) || !Config.IsAuthority) { return true; }
-                if (CrewLines.Length == 0 && QuietLines.Length == 0) { return true; }
                 if (__instance == null || !__instance.IsBot || !__instance.IsOnPlayerTeam || __instance.SpeechImpediment >= 100f) { return true; }
                 string id = identifier.Value;
+                // Whoever made the kill says what it was and how far off.
+                if (Kills.Replaces(id))
+                {
+                    mutedQuiet++;
+                    return false;
+                }
+                if (CrewLines.Length == 0 && QuietLines.Length == 0) { return true; }
                 double now = Timing.TotalTime;
                 if (CrewLines.Any(prefix => id.StartsWith(prefix.Value, StringComparison.OrdinalIgnoreCase)))
                 {

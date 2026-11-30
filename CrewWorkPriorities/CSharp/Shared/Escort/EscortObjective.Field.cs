@@ -260,6 +260,9 @@ namespace CrewWorkPriorities
             return best;
         }
 
+        /// <summary>Another guard is on it already: as if it were this much farther away.</summary>
+        private const float SharedTarget = 600f;
+
         /// <summary>
         /// Hostiles near the charge (or chasing the team): guards engage the most pressing one within the leash; big
         /// monsters only when they attack. Everyone calls out what's coming.
@@ -272,6 +275,9 @@ namespace CrewWorkPriorities
             float best = float.MaxValue;
             Character big = null;
             float bigGap = 0f;
+            Character dark = null;
+            float darkGap = float.MaxValue;
+            bool threatAttacks = false;
             foreach (var c in Character.CharacterList)
             {
                 if (!c.Enabled || !WorldState.IsHostile(c)) { continue; }
@@ -294,26 +300,41 @@ namespace CrewWorkPriorities
                     }
                     continue;
                 }
+                // Not attacking, and nobody could tell what's being shot at.
+                if (!attacking && Lights.Settings.HoldDark && character.CurrentHull == null && !IsFighting(ai, c) &&
+                    !Lights.Seen(c, team.Select(e => e.character).Append(charge)))
+                {
+                    if (toCharge < darkGap)
+                    {
+                        dark = c;
+                        darkGap = toCharge;
+                    }
+                    continue;
+                }
                 float score = toCharge - (attacking ? 1000f : 0f);
+                // Several of them: one guard each, unless it's going for the charge.
+                if (!GoingFor(c, charge)) { score += SharedTarget * team.Count(e => e != this && e.Role == EscortRole.Guard && Fighting(e) == c); }
                 if (score < best)
                 {
                     threat = c;
                     best = score;
+                    threatAttacks = attacking;
                 }
             }
+            if (Role == EscortRole.Guard && !team.Any(e => e.Role == EscortRole.Guard && e.character.ID < character.ID)) { CallClear(charge, threat != null); }
+            if (threat == null && dark != null && (Role == EscortRole.Guard || !team.Any(e => e.Role == EscortRole.Guard))) { CallDark(charge, dark); }
             if (big != null && Note($"big{big.ID}", now))
             {
                 Speech.Say(character, Talk.Alert, Topic.Escort, $"注意！{big.DisplayName} 在 {bigGap / 100f:0} 公尺外，太大隻了，別靠近，必要時撤回船上。", $"cwpescortbig{big.ID}_{charge.ID}", 60f, crew: true);
                 Escort.Log(character, $"大型生物 {big.DisplayName}（生命 {big.MaxVitality:0}）在 {bigGap / 100f:0} 公尺外，沒有攻擊就不主動打", Color.Orange);
             }
             if (threat == null) { return; }
-            float gap = Vector2.Distance(threat.WorldPosition, charge.WorldPosition) / 100f;
             if (Role != EscortRole.Guard)
             {
                 if (!team.Any(e => e.Role == EscortRole.Guard) && (!calledOut.TryGetValue(threat, out double said) || now - said > 30.0))
                 {
                     calledOut[threat] = now;
-                    Speech.Say(character, Talk.Alert, Topic.Escort, $"小心！{threat.DisplayName} 靠近了（{gap:0} 公尺）！", $"cwpescortwarn{threat.ID}_{charge.ID}", 30f, crew: true);
+                    Speech.Say(character, Talk.Alert, Topic.Escort, $"小心！{Where(charge, threat)}有 {threat.DisplayName}！", $"cwpescortwarn{threat.ID}_{charge.ID}", 30f, crew: true);
                 }
                 return;
             }
@@ -336,8 +357,7 @@ namespace CrewWorkPriorities
             if (!calledOut.TryGetValue(enemy, out double last) || now - last > 30.0)
             {
                 calledOut[enemy] = now;
-                Speech.Say(character, Talk.Alert, Topic.Escort, $"{enemy.DisplayName} 靠近 {charge.DisplayName}（{gap:0} 公尺），我來對付！", $"cwpescortengage{enemy.ID}", 30f);
-                Escort.Log(character, $"護衛：迎擊 {enemy.DisplayName}（離 {charge.Name} {gap:0} 公尺）");
+                CallTarget(charge, enemy, team, threatAttacks);
             }
         }
 
@@ -382,7 +402,9 @@ namespace CrewWorkPriorities
 
         private Item PickMineral(double now)
         {
-            if (!Escort.Settings.Mine || !Escort.Settings.Collect || Cutter(ready: true) == null) { return null; }
+            if (!Escort.Settings.Mine || !Escort.Settings.Collect) { return null; }
+            // Plants need no tool; without one that cuts they're all it gathers.
+            bool cutter = Cutter(ready: true) != null;
             Item best = null;
             float bestScore = float.MaxValue;
             float limit = MineReach * MineReach;
@@ -390,6 +412,7 @@ namespace CrewWorkPriorities
             bool? room = null;
             foreach (var item in Escort.MineralsNear(Charge, Escort.Settings.CollectRange))
             {
+                if (!cutter && !Gathering.ByHand(item)) { continue; }
                 if (itemCooldown.TryGetValue(item, out double until) && now < until) { continue; }
                 if (Escort.ClaimedByOther(item, character)) { continue; }
                 // The player commands; the assistant mines. Only the one the player is cutting right now is left to them.
@@ -412,8 +435,8 @@ namespace CrewWorkPriorities
             Vector2 toBot = character.WorldPosition - item.WorldPosition;
             if (toBot.LengthSquared() < 1f) { return true; }
             Vector2 front = item.WorldPosition + Vector2.Normalize(toBot) * 60f;
-            Vector2 end = character.SimPosition + ConvertUnits.ToSimUnits(front - character.WorldPosition);
-            return Submarine.CheckVisibility(character.SimPosition, end, ignoreLevel: false, ignoreSubs: false, ignoreSensors: true) == null;
+            return Submarine.CheckVisibility(ConvertUnits.ToSimUnits(character.WorldPosition), ConvertUnits.ToSimUnits(front),
+                ignoreLevel: false, ignoreSubs: false, ignoreSensors: true) == null;
         }
 
         /// <summary>
@@ -471,8 +494,7 @@ namespace CrewWorkPriorities
             return now >= suitRetry && now >= noSuitUntil;
         }
 
-        private static float SuitTank(Item suit) =>
-            suit.OwnInventory?.AllItems.Where(i => i.HasTag(Tags.OxygenSource)).Select(i => i.ConditionPercentage).DefaultIfEmpty(0f).Max() ?? 0f;
+        private static float SuitTank(Item suit) => SuitChoice.Air(suit);
 
         /// <summary>
         /// The suit to put on: the nearest one aboard nobody wears or has reserved, that this bot may open; one in a
@@ -497,11 +519,7 @@ namespace CrewWorkPriorities
                 if (!WorldState.IsCrewSub(root.Submarine) || root.CurrentHull == null) { continue; }
                 if (Outfit.IsReserved(item, character) || Armory.IsLocked(item, character) || Precious.IsPrecious(item)) { continue; }
                 if (ai != null && ai.UnreachableHulls.Contains(root.CurrentHull)) { continue; }
-                float score = Vector2.Distance(item.WorldPosition, character.WorldPosition);
-                float water = root.CurrentHull.WaterPercentage;
-                score += water > 60f ? 3000f : water * 10f;
-                float tank = SuitTank(item);
-                score += tank < 10f ? 1500f : tank < 50f ? 500f : 0f;
+                float score = SuitChoice.Cost(character, item);
                 if (!AIObjectiveFindDivingGear.IsSuitablePressureProtection(item, Tags.HeavyDivingGear, character)) { score += 5000f; }
                 if (score < bestScore)
                 {
@@ -642,11 +660,18 @@ namespace CrewWorkPriorities
             return inv.CanBePut(item) || character.HeldItems.All(h => h.AllowedSlots.Contains(InvSlotType.Any) && inv.IsAnySlotAvailable(h));
         }
 
-        private RepairTool Cutter(bool ready) =>
-            character.Inventory?.FindItem(i => IsCutter(i) && (!ready || SelfRescue.IsReadyCutter(i)), recursive: true)?.GetComponent<RepairTool>();
-
-        private static bool IsCutter(Item i) =>
-            !i.Removed && i.Condition > 0f && i.HasTag(CuttingEquipment) && i.GetComponent<RepairTool>() is RepairTool t && t.StructureFixAmount < 0f;
+        /// <summary>The best one it carries; ready also when it has a spare to put in.</summary>
+        private RepairTool Cutter(bool ready)
+        {
+            var item = (ready ? Cutters.Carried(character, ready: true) : null) ?? Cutters.Carried(character, ready: false);
+            if (item == null) { return null; }
+            if (ready && !Cutters.Ready(item))
+            {
+                if (Cutters.Reload(character, item) is not string done) { return null; }
+                Escort.Log(character, done);
+            }
+            return item.GetComponent<RepairTool>();
+        }
 
         private void SetPick(Item item)
         {

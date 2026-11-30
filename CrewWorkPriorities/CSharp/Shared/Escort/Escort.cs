@@ -55,6 +55,8 @@ namespace CrewWorkPriorities
             public static int FreeSlots = 6;
             /// <summary>Out of the player's line of fire while they cut, weld or shoot.</summary>
             public static bool KeepClear = true;
+            /// <summary>Guards fight from places abreast of the charge, escorts don't float into each other.</summary>
+            public static bool Formation = true;
             /// <summary>What each role takes along besides air (a spare tank), the guard's gun and the helper's cutter.</summary>
             public static List<(EscortRole[] Roles, CarryEntry Entry)> Kit = DefaultKit();
 
@@ -76,6 +78,7 @@ namespace CrewWorkPriorities
                 Scooter = r.Bool("scooter", true);
                 FreeSlots = r.Int("freeslots", 6, 0, 30);
                 KeepClear = r.Bool("keepclear", true);
+                Formation = r.Bool("formation", true);
                 var kit = new List<(EscortRole[], CarryEntry)>();
                 foreach (var c in r.Children("carry"))
                 {
@@ -309,8 +312,10 @@ namespace CrewWorkPriorities
 
         internal static bool IsMineral(Item item) => item?.GetComponent<LevelResource>() != null;
 
+        /// <summary>Still on the rock, and something a bot can get off it (cut loose or picked by hand).</summary>
         internal static bool IsAttachedMineral(Item item) =>
-            item != null && !item.Removed && item.ParentInventory == null && item.GetComponent<LevelResource>() is LevelResource r && r.Attached;
+            item != null && !item.Removed && item.ParentInventory == null && item.GetComponent<LevelResource>() is LevelResource r && r.Attached &&
+            Gathering.WayOf(item) != Gathering.Way.None;
 
         /// <summary>Loose items near the charge a helper may take: what the charge dropped, minerals cut loose.</summary>
         internal static IEnumerable<Item> LootNear(Character charge, float range, double now)
@@ -470,7 +475,10 @@ namespace CrewWorkPriorities
                 // In the field; or still out in the water while the charge is going (or gone) back in: keep up with them.
                 if (escort == null || escort.Charge == null || escort.Charge == enemy) { return true; }
                 if (!escort.InField && !(bot.CurrentHull == null && (escort.IsOut || escort.Returning))) { return true; }
-                if (escort.InField && escort.Role == EscortRole.Guard && __instance.Mode == AIObjectiveCombat.CombatMode.Offensive && escort.WithinLeash(enemy)) { return true; }
+                if (escort.InField && escort.Role == EscortRole.Guard && __instance.Mode == AIObjectiveCombat.CombatMode.Offensive && escort.WithinLeash(enemy))
+                {
+                    return !escort.CombatStation(__instance, enemy, deltaTime);
+                }
                 var follow = escort.FollowForCombat();
                 if (follow == null) { return true; }
                 if (!follow.IsCloseEnough) { __instance.isMoving = true; }

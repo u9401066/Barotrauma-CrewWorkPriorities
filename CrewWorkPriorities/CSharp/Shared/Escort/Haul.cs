@@ -236,8 +236,21 @@ namespace CrewWorkPriorities
             return put;
         }
 
+        /// <summary>Already in its inventory although nothing picked it up from the list (a plant picked by hand).</summary>
+        private void Adopt()
+        {
+            foreach (var i in queue.Where(i => !i.Removed && i.GetRootInventoryOwner() == character).ToList())
+            {
+                queue.Remove(i);
+                if (carried.Contains(i)) { continue; }
+                carried.Add(i);
+                Haul.Log(character, $"{(Gathering.ByHand(i) ? "徒手採到" : "拿到")} {i.Name}｜{Status}");
+            }
+        }
+
         private Item NextItem(double now)
         {
+            Adopt();
             Item best = null;
             float bestDistance = float.MaxValue;
             foreach (var i in queue)

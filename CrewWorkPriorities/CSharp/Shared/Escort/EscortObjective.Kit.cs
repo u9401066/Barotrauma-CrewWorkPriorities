@@ -4,7 +4,6 @@ using FarseerPhysics;
 using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
-using System.Collections.Immutable;
 using System.Linq;
 namespace CrewWorkPriorities
 {
@@ -51,7 +50,12 @@ namespace CrewWorkPriorities
             {
                 if (need.Have() >= need.Count) { continue; }
                 if (kitBackoff.TryGetValue(need.Key, out var backoff) && now < backoff.NextTry) { continue; }
-                if (!Aboard(need, now)) { continue; }
+                if (!Aboard(need, now))
+                {
+                    // Not to be had from a cabinet: whoever isn't using theirs brings it (nothing to do here meanwhile).
+                    if (need.Borrow != null && character.CurrentHull != null && RoomFor(need)) { Lending.Request(character, need.Key, need.Label, need.Borrow, now); }
+                    continue;
+                }
                 // No slot for it: vanilla would take it into the hands and drop what's there (the gun), then go back for that.
                 if (!RoomFor(need) && !MakeRoom(need))
                 {
@@ -121,13 +125,14 @@ namespace CrewWorkPriorities
                 int missing = list.Where(n => n.Fill == null && n.Have() < n.Count).Sum(n => Math.Min(2, (int)Math.Ceiling(n.Count - n.Have())));
                 if (Pockets.FreeAnySlots(inv) + Pockets.FreeBagSlots(character) > missing) { return; }
             }
-            var bag = Outfit.FindBag(character, Timing.TotalTime);
+            // The helper's is for ore.
+            var bag = Outfit.FindBag(character, Timing.TotalTime, Role == EscortRole.Assist ? Outfit.Ore : null);
             if (bag == null) { return; }
             list.Insert(0, new KitNeed
             {
                 Key = "bag",
                 Label = $"背包（{bag.Name}）",
-                Have = () => inv.GetItemInLimbSlot(InvSlotType.Bag) != null ? 1f : 0f,
+                Have = () => inv.GetItemInLimbSlot(InvSlotType.Bag) == bag ? 1f : 0f,
                 Has = i => i == inv.GetItemInLimbSlot(InvSlotType.Bag),
                 Wear = bag
             });
@@ -314,6 +319,7 @@ namespace CrewWorkPriorities
                     });
                 }
             }
+            AddLightNeed(list, gun);
         }
 
         /// <summary>
@@ -382,35 +388,60 @@ namespace CrewWorkPriorities
             return rounds <= 0f ? "沒有彈藥" : $"彈藥約 {rounds:0.#} 份";
         }
 
+        /// <summary>Seconds of cutting a helper should have fuel for (a full bag of minerals).</summary>
+        private const float EscortCutting = 60f;
+
         private void AddCutterNeeds(List<KitNeed> list)
         {
-            var cutter = character.Inventory.FindItem(IsCutter, recursive: true);
-            if (cutter == null)
+            // One nothing aboard fuels is no use: another one instead.
+            var tool = Cutters.Carried(character, ready: false) is Item own && Cutters.Score(character, own) > 0f ? own : null;
+            if (tool == null)
             {
                 list.Add(new KitNeed
                 {
                     Key = "cutter",
-                    Label = "電漿切割器",
-                    Have = () => character.Inventory.FindItem(IsCutter, recursive: true) != null ? 1f : 0f,
-                    Has = IsCutter,
-                    Ids = new[] { CuttingEquipment },
-                    Source = i => IsCutter(i) && TaskSpawner.IsRestockSource(i, character) && !Precious.IsPrecious(i),
-                    Score = i => SelfRescue.IsReadyCutter(i) ? 2f : 1f
+                    Label = "切割器",
+                    Have = () => Cutters.Carried(character, ready: false) is Item c && Cutters.Score(character, c) > 0f ? 1f : 0f,
+                    Has = Cutters.Is,
+                    Ids = new[] { Cutters.Tag },
+                    Source = i => Cutters.IsSource(character, i),
+                    Score = i => Cutters.Score(character, i),
+                    Borrow = i => Cutters.Score(character, i) > 0f
                 });
                 return;
             }
-            var tool = cutter;
-            list.Add(new KitNeed { Key = "cutterheld", Label = tool.Name, Have = () => 1f, Has = i => i == tool || (i.HasTag(Tags.OxygenSource) && i.Container == tool) });
-            if (!SelfRescue.IsReadyCutter(tool) && tool.GetComponent<ItemContainer>() is ItemContainer container)
+            list.Add(new KitNeed { Key = "cutterheld", Label = tool.Name, Have = () => 1f, Has = i => i == tool || i.Container == tool });
+            if (!Cutters.Ready(tool) && character.CurrentHull != null)
+            {
+                if (Cutters.Reload(character, tool, keepOne: false) is string done) { Escort.Log(character, done); }
+                else
+                {
+                    list.Add(new KitNeed
+                    {
+                        Key = "cutterfuel",
+                        Label = $"{tool.Name} 的{Cutters.FuelName(tool)}",
+                        // Fetched it's put in the next time round.
+                        Have = () => Cutters.Ready(tool) || Cutters.CarriedFuel(character, tool).Any() ? 1f : 0f,
+                        Has = i => Cutters.IsFuel(tool, i),
+                        Ids = Cutters.FuelIds(tool).ToArray(),
+                        Source = i => Cutters.IsFuelSource(character, tool, i, 20f)
+                    });
+                    return;
+                }
+            }
+            // Batteries last for a handful of minerals (oxygen for dozens: the spare tank does for that).
+            int spares = Cutters.Spares(tool, EscortCutting);
+            if (spares > 0)
             {
                 list.Add(new KitNeed
                 {
-                    Key = "cutterfuel",
-                    Label = $"{tool.Name} 的氧氣瓶",
-                    Have = () => SelfRescue.IsReadyCutter(tool) ? 1f : 0f,
-                    Fill = container,
-                    FillCondition = 20f,
-                    RemoveOld = i => i.HasTag(Tags.OxygenSource) && i.Condition <= 0f
+                    Key = "cutterspare",
+                    Label = $"{tool.Name} 備用的{Cutters.FuelName(tool)}",
+                    Count = spares,
+                    Have = () => Cutters.CarriedFuel(character, tool).Count(),
+                    Has = i => Cutters.IsFuel(tool, i) && i.Container != tool,
+                    Ids = Cutters.FuelIds(tool).ToArray(),
+                    Source = i => Cutters.IsFuelSource(character, tool, i, 60f)
                 });
             }
         }

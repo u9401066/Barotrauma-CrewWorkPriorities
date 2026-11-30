@@ -362,20 +362,7 @@ namespace CrewWorkPriorities
             return best?.GetComponent<RepairTool>();
         }
 
-        internal static bool IsReadyCutter(Item item)
-        {
-            if (item == null || item.Removed || item.Condition <= 0f || item.GetComponent<RepairTool>() is not RepairTool tool || tool.StructureFixAmount >= 0f) { return false; }
-            var contained = item.OwnInventory?.AllItems;
-            if (contained == null) { return false; }
-            bool fuel = false;
-            foreach (var c in contained)
-            {
-                // Welding fuel in a plasma cutter explodes.
-                if (c.HasTag("weldingfueltank".ToIdentifier()) || c.HasTag("incendiumfueltank".ToIdentifier())) { return false; }
-                if (c.Condition > 0f && c.HasTag(Tags.OxygenSource)) { fuel = true; }
-            }
-            return fuel;
-        }
+        internal static bool IsReadyCutter(Item item) => Cutters.CutsHull(item) && Cutters.Ready(item);
 
         /// <summary>
         /// The hull section closest to the bot with open water on its side and a walkable room behind it: an airlock

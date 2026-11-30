@@ -32,7 +32,7 @@ namespace CrewWorkPriorities
             if (job != Job.Follow) { ForceWalkTemporarily = false; }
             WatchStuck(Timing.TotalTime);
             // In the way of the charge's cutter or gun: nothing else until it's out of the line.
-            if (StepAside(deltaTime)) { return; }
+            if (StepAside(deltaTime) || KeepApart(deltaTime)) { return; }
             switch (job)
             {
                 case Job.Suit: ActSuit(); break;
@@ -151,8 +151,42 @@ namespace CrewWorkPriorities
             }
             var goTo = EnsureFollow();
             // In open water a straight swim (the level's waypoints often don't reach where the charge is).
-            if (goTo != null && character.CurrentHull == null) { goTo.UsePathingOutside = !(outside && Trail.InSight(character, charge)); }
+            if (goTo != null && character.CurrentHull == null) { goTo.UsePathingOutside = !(outside && (Trail.InSight(character, charge) || Detour(charge))); }
             ForceWalkTemporarily = goTo != null && !goTo.ShouldRun(true);
+            if (goTo != null && goTo.IsCloseEnough) { Scooters.PutAway(character, charge); }
+        }
+
+        /// <summary>A way round through the level's waypoints is fine up to this many times the straight line, plus a bit.</summary>
+        private const float DetourFactor = 3f;
+        private const float DetourExtra = 1500f;
+        private const double DetourTime = 15.0;
+        private double noDetourUntil;
+
+        /// <summary>
+        /// The waypoint path to a charge out of sight is far longer than the way to them (the points around them aren't
+        /// connected to ours): it leads through half the level, and vanilla heads for whichever point it sees on it, 200 m
+        /// off. Straight for them instead, around the rock as it comes.
+        /// </summary>
+        private bool Detour(Character charge)
+        {
+            double now = Timing.TotalTime;
+            if (now < noDetourUntil) { return true; }
+            var path = PathSteering?.CurrentPath;
+            if (path == null || path.Finished || path.Unreachable || path.Nodes.Count == 0 || path.CurrentIndex >= path.Nodes.Count) { return false; }
+            float straight = Vector2.Distance(character.WorldPosition, charge.WorldPosition);
+            float limit = straight * DetourFactor + DetourExtra;
+            Vector2 at = character.WorldPosition;
+            float length = 0f;
+            for (int i = Math.Max(path.CurrentIndex, 0); i < path.Nodes.Count && length <= limit; i++)
+            {
+                length += Vector2.Distance(at, path.Nodes[i].WorldPosition);
+                at = path.Nodes[i].WorldPosition;
+            }
+            if (length <= limit) { return false; }
+            noDetourUntil = now + DetourTime;
+            PathSteering.ResetPath();
+            if (Note("detour", now, 60.0)) { Escort.Log(character, $"照路點去找 {charge.Name} 要繞超過 {limit / 100f:0} 公尺（直線 {straight / 100f:0} 公尺）→ 不繞，直接游過去"); }
+            return true;
         }
 
         private AIObjectiveLeaveSub leave;
@@ -326,19 +360,28 @@ namespace CrewWorkPriorities
         private void ActMine()
         {
             var item = mineTarget;
-            var cutter = Cutter(ready: true);
-            if (item == null || !Escort.IsAttachedMineral(item) || cutter == null) { ClearJobs(); nextEval = 0.0; return; }
+            bool byHand = Gathering.ByHand(item);
+            var cutter = byHand ? null : Cutter(ready: true);
+            // Picked by hand it's in the bot's inventory before this one reports back.
+            if (item != null && item.GetRootInventoryOwner() == character && mine != null && subObjectives.Contains(mine)) { return; }
+            if (item == null || !Escort.IsAttachedMineral(item) || (cutter == null && !byHand)) { ClearJobs(); nextEval = 0.0; return; }
             ClearJobs(Job.Mine);
             if (mine != null && (!subObjectives.Contains(mine) || mine.Mineral != item)) { RemoveSubObjective(ref mine); }
-            if (mine == null) { Escort.Log(character, $"用 {cutter.Item.Name} 採 {item.Name}"); }
+            if (mine == null) { Escort.Log(character, byHand ? $"徒手採 {item.Name}" : $"用 {cutter.Item.Name} 採 {item.Name}"); }
             TryAddSubObjective(ref mine,
-                () => new AIObjectiveEscortMine(character, objectiveManager, item, cutter),
+                () => AIObjectiveGather.Create(character, objectiveManager, item, cutter),
                 onCompleted: () =>
                 {
+                    bool ours = mine?.Ours ?? false;
                     RemoveSubObjective(ref mine);
                     SetMine(null);
                     JobDone();
-                    Escort.Log(character, $"{item.Name} 採下來了");
+                    if (item.GetRootInventoryOwner() == character)
+                    {
+                        haul.Add(item);
+                        Escort.Log(character, $"徒手採到 {item.Name}（這趟共 {haul.Count} 件）");
+                    }
+                    else { Escort.Log(character, ours ? $"{item.Name} 採下來了" : $"{item.Name} 不在岩壁上了（別人採的）"); }
                 },
                 onAbandon: () =>
                 {

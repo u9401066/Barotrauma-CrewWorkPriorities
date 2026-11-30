@@ -1028,7 +1028,7 @@ namespace CrewWorkPriorities
                 .FirstOrDefault();
         }
 
-        private static string Bearing(Vector2 v) => Bearings[BearingIndex(v)];
+        internal static string Bearing(Vector2 v) => Bearings[BearingIndex(v)];
 
         /// <summary>One of the 8 <see cref="Bearings"/> (0 = right, counter-clockwise).</summary>
         private static int BearingIndex(Vector2 v)

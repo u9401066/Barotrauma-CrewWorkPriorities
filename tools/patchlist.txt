@@ -49,6 +49,10 @@ Turret|CanShoot|Body,Identifier,Boolean,Boolean,Boolean|CloseCombat|postfix=Turr
 AIObjectiveRescue|GetPriority|*|RearAid|prefix=RescuePriorityPrefix
 AIObjective|get_IgnoreUnsafeHulls|*|RearAid|postfix=IgnoreUnsafeHullsPostfix
 AIObjectiveGoTo|Act|Single|Trail|prefix=GoToActPrefix
+AIObjectiveGoTo|Act|Single|Scooters|prefix=GoToPrefix
+AIObjectiveGetItem|FindTargetItem|*|SuitChoice|prefix=FindTargetPrefix
+HumanAIController|Update|Single|Doorways|postfix=BotUpdatePostfix
+Character|Kill|CauseOfDeathType,Affliction,Boolean,Boolean|Kills|prefix=KillPrefix;postfix=KillPostfix
 AIObjectiveReturn|FindAirlockHull||Trail|prefix=FindAirlockPrefix
 AIObjectiveCleanupItems|IsValidTarget|Item,Character,Boolean,Boolean,Boolean,Boolean|FloorSweep|postfix=CleanupTargetPostfix
 Reactor|Update|Single,Camera|ReactorFuel|prefix=BalancePrefix

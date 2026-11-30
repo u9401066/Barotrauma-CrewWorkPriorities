@@ -216,6 +216,8 @@ namespace CrewWorkPriorities
                 if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority) { return true; }
                 var bot = __instance.character;
                 if (bot == null || !bot.IsBot || bot.IsIncapacitated || bot.CurrentHull != null || !Config.IsManagedBot(bot)) { return true; }
+                // In the hatch already: the way in is vanilla's.
+                if (bot.Submarine != null && WorldState.IsCrewSub(bot.Submarine)) { return true; }
                 if (!Destination(__instance.Target, out Vector2 destination))
                 {
                     if (lastSkip.Count > 64) { lastSkip.Clear(); }
@@ -237,6 +239,10 @@ namespace CrewWorkPriorities
                 return true;
             }
         }
+
+        /// <summary>Tests: whether this module is steering the bot home right now, else why it isn't.</summary>
+        internal static string DebugState(Character bot) =>
+            steering.TryGetValue(bot, out var s) && Timing.TotalTime - s.LastCall < 0.5 ? $"回航路線：往 {s.Goal}（第 {s.Index} 點）" : lastSkip.TryGetValue(bot, out string why) ? $"回航路線沒接手：{why}" : "回航路線沒接手";
 
         private static string Describe(ISpatialEntity target) => target switch
         {
@@ -459,8 +465,10 @@ namespace CrewWorkPriorities
         /// <summary>No level rock between the bot and the point (subs and wrecks don't count: the way in is through them).</summary>
         private static bool Clear(Character bot, Vector2 worldPosition)
         {
-            Vector2 end = bot.SimPosition + ConvertUnits.ToSimUnits(worldPosition - bot.WorldPosition);
-            return Submarine.CheckVisibility(bot.SimPosition, end, ignoreLevel: false, ignoreSubs: true, ignoreSensors: true) == null;
+            // World coordinates: half through a hatch the bot already counts as aboard (no room yet), and its SimPosition
+            // is the sub's. The ray started elsewhere, "hit rock", and the bot was sent back out of the hatch, again and again.
+            return Submarine.CheckVisibility(ConvertUnits.ToSimUnits(bot.WorldPosition), ConvertUnits.ToSimUnits(worldPosition),
+                ignoreLevel: false, ignoreSubs: true, ignoreSensors: true) == null;
         }
 
         /// <summary>"船的左下方 45 公尺" (from our main sub).</summary>

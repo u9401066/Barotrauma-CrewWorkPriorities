@@ -210,6 +210,8 @@ namespace CrewWorkPriorities
         public override bool ConcurrentObjectives => true;
 
         public readonly Door Door;
+        /// <summary>Why it was given up (null: it wasn't, or it's no longer needed).</summary>
+        public string Failure { get; private set; }
         private readonly Hull dry;
         /// <summary>For other reasons than a flood (<see cref="Doorways"/>): whether it's still wanted, and how much.</summary>
         private readonly Func<bool> stillNeeded;
@@ -261,13 +263,13 @@ namespace CrewWorkPriorities
         {
             if (Door.Item.Removed || Door.IsBroken || Door.IsJammed || Door.IsStuck)
             {
-                Abandon = true;
+                Fail("門壞了或卡死");
                 return;
             }
             button ??= DoorControl.FindButton(Door, character, dry);
             if (button == null)
             {
-                Abandon = true;
+                Fail("找不到按得到的開關");
                 return;
             }
             if (character.CanInteractWith(button, checkLinked: false))
@@ -281,7 +283,7 @@ namespace CrewWorkPriorities
                 // A button wired to set_state may only open the door.
                 if (presses++ >= MaxPresses)
                 {
-                    Abandon = true;
+                    Fail($"按了 {MaxPresses} 次都沒關上");
                     return;
                 }
                 pressTimer = PressInterval;
@@ -298,9 +300,15 @@ namespace CrewWorkPriorities
                     };
                 },
                 onCompleted: () => RemoveSubObjective(ref goTo),
-                onAbandon: () => Abandon = true);
+                onAbandon: () => Fail($"走不到 {button.Name}#{button.ID}（{Storage.HullName(button.CurrentHull)}）"));
             // Arrived but still out of reach (behind a wall, wrong level...).
-            if (approaches > MaxApproaches) { Abandon = true; }
+            if (approaches > MaxApproaches) { Fail("走到了還是按不到"); }
+        }
+
+        private void Fail(string why)
+        {
+            Failure = why;
+            Abandon = true;
         }
 
         public override void Reset()

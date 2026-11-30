@@ -725,7 +725,11 @@ namespace CrewWorkPriorities
                 if (!WorldState.Holds(entry.When)) { continue; }
                 int have = CountCarried(character, entry);
                 if (have >= entry.Count || (have > 0 && LeaveForOthers(entry, now)) || Escort.LeftBehind(character, entry)) { continue; }
-                if (!Aboard(entry, false, now)) { continue; }
+                if (!Aboard(entry, false, now))
+                {
+                    if (have == 0) { Lending.Restock(character, entry, now); }
+                    continue;
+                }
                 float priority = Managed.CarryPriority(entry.Priority, IsMedical(entry));
                 // No backpack slot for it: vanilla would juggle it through the hands and drop things.
                 if (!Tidy.HasRoom(character, entry))
@@ -757,14 +761,15 @@ namespace CrewWorkPriorities
             foreach (var entry in profile.Carry.Cast<GearEntry>().Concat(profile.Wear))
             {
                 float priority = entry.Priority - 2f;
-                if (!entry.Upgrade || priority <= bestPriority || !WorldState.Holds(entry.When)) { continue; }
+                if (!(entry.Upgrade || Toolkit.IsFor(entry)) || priority <= bestPriority || !WorldState.Holds(entry.When)) { continue; }
                 if (!state.Upgrades.TryGetValue(entry, out var us))
                 {
                     us = new UpgradeState();
                     state.Upgrades[entry] = us;
                 }
                 if (us.Objective != null || now < us.NextTry) { continue; }
-                us.NextTry = now + UpgradeScanInterval;
+                // Through every item aboard: repair tools (every bot that carries some) less often.
+                us.NextTry = now + (entry.Upgrade ? UpgradeScanInterval : UpgradeScanInterval * 3.0);
                 var candidate = FindUpgrade(character, entry, us.Ignored, now);
                 if (candidate == null) { continue; }
                 us.Target = candidate;
@@ -842,7 +847,7 @@ namespace CrewWorkPriorities
                     // Normally an item in a flooded room just waits; medicine (and anything during a flood) is worth suiting up for.
                     AllowToFindDivingGear = DamageControl.Flooding || IsMedical(carry),
                     ItemFilter = item => IsRestockSource(item, character),
-                    GetItemPriority = item => ScoreItem(carry, item)
+                    GetItemPriority = item => ScoreItem(carry, item, character)
                 };
                 info = new ManagedInfo(GearKind.Carry, carry.Key, carry.Priority, carry.When) { Medical = IsMedical(carry) };
             }
@@ -910,14 +915,14 @@ namespace CrewWorkPriorities
                 int count = ((CarryEntry)entry).Count;
                 var carried = character.Inventory.FindAllItems(entry.Matches, recursive: true);
                 if (carried.Count < count) { return null; }
-                baseline = carried.Select(i => ScoreItem(entry, i)).OrderByDescending(s => s).ElementAt(count - 1);
+                baseline = carried.Select(i => ScoreItem(entry, i, character)).OrderByDescending(s => s).ElementAt(count - 1);
             }
             return Item.ItemList
                 .Where(i => entry.Matches(i) && i.Condition > 0 && (wear == null || wear.FitsSlot(i)) && !(ignored.TryGetValue(i, out double until) && now < until))
                 // A precious tool only when listed by its identifier (a tag match would bypass Precious.CheckItem).
                 .Where(i => !Precious.IsPrecious(i) || entry.Items.Contains(i.Prefab.Identifier))
                 .Where(i => i.GetRootInventoryOwner() != character && IsRestockSource(i, character))
-                .Select(i => (item: i, score: ScoreItem(entry, i)))
+                .Select(i => (item: i, score: ScoreItem(entry, i, character)))
                 .Where(p => p.score > baseline + 0.01f)
                 .OrderByDescending(p => p.score)
                 .ThenBy(p => Vector2.DistanceSquared(p.item.WorldPosition, character.WorldPosition))
@@ -939,7 +944,7 @@ namespace CrewWorkPriorities
             var carried = character.Inventory.FindAllItems(entry.Matches, recursive: true);
             if (carried.Count > count)
             {
-                var old = carried.Where(i => i != us.Target).OrderBy(i => ScoreItem(entry, i)).First();
+                var old = carried.Where(i => i != us.Target).OrderBy(i => ScoreItem(entry, i, character)).First();
                 if (us.Source?.Owner != null && !us.Source.Owner.Removed && us.Source.TryPutItem(old, character))
                 {
                     message += $"，{old.Name} 放回原處";
@@ -1082,7 +1087,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Earlier entries in the list dominate; prefer="value" ranks by price and quality instead.</summary>
-        internal static float ScoreItem(GearEntry entry, Item item)
+        internal static float ScoreItem(GearEntry entry, Item item, Character bot = null)
         {
             if (entry.PreferValue)
             {
@@ -1094,7 +1099,7 @@ namespace CrewWorkPriorities
             if (entry.ByTreatment) { return entry.Matches(item) ? 1f + entry.TreatmentRank(item) / 10f : 0f; }
             // Equivalent treatments (treats="...") rank after everything listed.
             if (index < 0) { return entry.Matches(item) ? 0.5f : 0f; }
-            return MathF.Pow(4f, entry.Items.Length - 1 - index);
+            return MathF.Pow(4f, entry.Items.Length - 1 - index) + Toolkit.Extra(bot, item);
         }
 
         /// <summary>

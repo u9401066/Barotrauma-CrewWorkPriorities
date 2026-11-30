@@ -617,7 +617,7 @@
                 站著還是擋到才移動換位置；站著能打、蹲下會打到前排時，會一直站著打。
                 爆炸彈（榴彈等）：自己或隊友在爆炸半徑內時不開火，並改用其他武器（不受 risk 影響）。
                 噴火器、焊槍等工具仍然是碰到隊友就不用。
-    risk        每次扣扳機可接受的「白打隊友」機率（預設 0.1 = 10%，散彈槍算任一顆彈丸）；部分重疊但大多打得到敵人就開火。
+    risk        射擊一秒內可接受的「白打隊友」機率（預設 0.1 = 10%，散彈槍算任一顆彈丸）；部分重疊但大多打得到敵人就開火。
                 連發武器每發都算一次，連續掃射累積起來會更多。0 = 有碰到就不開（最保守）。
     pierce      穿透彈射穿隊友（非頭部）再打中敵人時照樣開火（預設 true）；false 時這種情況也算白打。
     meleeslots  同一個敵人同時最多幾人近戰（預設 1，0 = 不限）；已經跟敵人纏鬥的玩家也算一個。
@@ -1020,6 +1020,42 @@
     先處理：通海的門開著或壞了、有人還沒上船、有人昏迷、火、破洞、淹水、反應爐過熱；
     注意：有人受傷、反應爐關著、電池不到 40%、滅火器不夠（不在前哨站時也包含整備清單的缺項）。開著的通海門會派人去關，
     停靠中也會。只提醒，不會阻止開船。有問題時 repeat 秒後（預設 120）再坐上駕駛台會再報一次，每次停靠最多 3 次。
+
+  ======== 2.13.0 ========
+  切割器（採礦、陪同助手、卡住自救共用）：要裝什麼直接看工具自己的設定（電漿切割器裝氧氣瓶；離子切割器、採礦鑽裝電池），
+    不再一律當成氧氣瓶。沒有燃料可裝的就換另一支；耗電快的會多帶備用，在外面用完直接換。
+    不會再把正在穿的潛水衣裡的氧氣瓶拔來裝切割器。噴火器、背在背上的大型鑽具不當切割器用。
+  採植物：植物沒有「需要的工具」，原版的切割器永遠切不下來（以前一直對著它燒），現在徒手採（約 1 秒）。沒有切割器也能採植物；
+    <Mining plants="false"> 可以只採礦。永遠拆不下來的假礦（偽裝成礦的怪物、鑽探目標）會跳過。你先採走的不再寫成是助手採的。
+  借用（<Lending>）：採礦、陪同要用的切割器或手電筒，櫃子裡沒有時，由沒在用的船員送過來；日常裝備只借對方多出來的。
+    絕不從玩家身上拿：只有你有的時候會用無線電問你（askplayers），等 wait 秒（預設 45）。戰鬥或有敵人登艦時不借。主控台「[CWP 借用]」。
+  潛水裝怎麼挑（<SuitChoice>）：原版用「物品的 bot 優先值 × 距離」挑，距離要到 100 公尺才降到 0，而且不看氧氣；戰鬥潛水服的優先值是 2，
+    一般潛水服是 1，所以會跑去拿船另一頭的。現在還是先選撐得住這個深度的，再挑走過去最近的（上下樓算 2.5 倍），
+    沒氧氣、房間淹水、別人要拿的都往後排；優先值低於 1 的仍然盡量不用。主控台「[CWP 潛水裝] X：拿 …｜比較近但沒拿：…」會寫出原因。
+  維修工具（<Toolkit>）：修理速度看的是工具種類（萬用工具 +20%、重型扳手 +40%），原版算的是機器的品質，不是扳手或螺絲起子的品質。
+    所以會換成比較快的種類；需要扳手和螺絲起子的人優先用一支萬用工具，換下來的（放在背包裡的也是，你給的除外）收回櫃子，省一格。
+    焊接器和切割器的品質有用，照價格和品質挑。
+  背包：採礦和陪同助手看「能裝礦的格子」挑背包（採礦背包、戰術背包都算），採礦時身上的空背包少 3 格以上就換；醫生看能裝藥的格子。
+  船外護衛：
+    隊形（<Escort formation>）：拿槍的護衛在你左右排開，站在定點上開火，不再往敵人游（以前被隊友擋住就往前擠，最後疊在一起）；
+      還是被擋住的人往外側移。平常也會和你、其他人保持距離。有好幾隻敵人時分開打（衝著你來的一起打）。
+    射線：risk 改成每「一秒射擊」可接受的機率，不是每發子彈（以前衝鋒槍每發 10%，等於每秒都可能打中人）；船外不再射穿隊友，並預留移動的距離。
+    燈具（<Lights>）：陪同出艙的人會帶有電的手電筒，優先裝在槍上，不能裝就戴在頭上。holddark：沒有燈照到、離得比 sight 公尺遠
+      （預設 5）、也沒有攻擊我們的，先不開火，只說方位。
+    通報：一個護衛說方位、距離、種類和數量（「右下 9 公尺有 X ×3，開火！」），打別的目標的人會說打哪一隻，打完說「附近安全了」。
+    助推器：戰鬥中、剛打完 6 秒內、在艙內或通海的門旁邊都不拿出來（原版每秒在槍和助推器之間換好幾次）；跟上你之後收起來。
+    找你的路比直線長太多時不照關卡的路點繞（以前會被帶到 200 公尺外），直接游過去。
+  艙口：
+    隨手關門（<Doorways closebehind>）：看 bot 的位置判斷有沒有穿過門，最後通過的人關上：進來的從裡面關，出去的用外面的開關關（有的話）。
+      以前從外面回來時會重新規劃路線，「這不是要走的門」的規則反而擋住它關門。停靠前哨站時不關。
+    外面有人、過渡艙淹滿而內門關著時，巡艙口不派人去關外門（開內門會讓水灌進來）；沒關成時會寫出原因。
+    回航路線：一半在艙口裡的 bot 算在船上，卻用錯座標檢查，以為隔著岩壁，被一再帶回艙外。K-01 下層艙口實測 5 趟都進不來，修正後 5 趟都成功。
+    游泳時也不會把艙口關在自己身上；被關著的艙口夾住 1 秒以上就按那扇門的按鈕打開（碰不到按鈕的話，5 秒後直接打開），通海的門也可以。
+    有感應器的艙口：還沒進到感應範圍時不按按鈕（按了會馬上被感應器關掉，以前要在梯子上重複好幾次），繼續往前走。
+  擊殺歡呼（<Kills>）：打死敵人的 bot 會歡呼，說出打死哪一隻、離多遠（砲手從砲塔算起，也會說是哪座砲塔）：
+    「漂亮！在 14 公尺外打死 X！」。merge 秒內（預設 2）連續打死的合成一句，說最遠的距離；BOSS 另外說。
+    玩家打死的由最近的 bot 歡呼（players）。流血致死的算最後打傷牠的人，被水壓壓死或淹死的不算。原版的「目標已擊殺」就不再說。
+    每一隻都會寫在主控台「[CWP 擊殺]」；在 <Speech mute="擊殺"> 可以只關掉這類對話。
 -->
 <CrewWorkPriorities enabled="true" disableunlisted="true" toppriority="59" step="3" minpriority="5" combatrange="6000" trace="true">
 
@@ -1036,8 +1072,16 @@
 
   <!-- 危急等級：據點幾秒內會淹滿、每個能焊的人要對付幾個破洞 -->
   <Crisis floodeta="60" breachesperhand="3" />
-  <!-- 門口禮讓（courtesy：不把艙口關在別人或自己身上）與巡艙口（patrol：對外的門開著 delay 秒沒人用就去關） -->
-  <Doorways enabled="true" courtesy="true" patrol="true" delay="20" priority="45" />
+  <!-- 門口禮讓（courtesy：不把艙口關在別人或自己身上）、隨手關門（closebehind：最後通過的人關）與巡艙口（patrol：對外的門開著 delay 秒沒人用就去關） -->
+  <Doorways enabled="true" courtesy="true" patrol="true" closebehind="true" delay="20" priority="45" />
+  <!-- 向隊友借櫃子裡沒有的東西；askplayers 只有玩家有時用無線電問，wait 等幾秒；不會從玩家身上拿 -->
+  <Lending enabled="true" askplayers="true" wait="45" />
+  <!-- 潛水裝：撐得住深度的裡面挑最近、有氧氣的；enabled="false" 恢復原版（看物品的 bot 優先值） -->
+  <SuitChoice enabled="true" />
+  <!-- 擊殺歡呼：說出打死哪一隻、離多遠；players 玩家打死的也歡呼，merge 幾秒內的合成一句 -->
+  <Kills enabled="true" players="true" merge="2" />
+  <!-- 維修工具：換比較快的種類，一支萬用工具代替扳手和螺絲起子；enabled="false" 關閉 -->
+  <Toolkit enabled="true" />
   <!-- 燃料管理：快燒完的燃料棒一根換一根；balance 自動控制平衡；relieve 過熱時拿掉多的；enabled="false" 關閉 -->
   <ReactorFuel enabled="true" low="10" lead="75" fresh="50" relieve="true" balance="true" />
   <!-- 珍貴工具：只在危急時使用，之後歸位 -->
@@ -1091,7 +1135,7 @@
   <!-- 畫皮：不近戰、補槍到死透、無線電警告別靠近、感染回報與自動合成 Calyxanide（stock = 遇到畫皮後要備幾支） -->
   <Husks enabled="true" meleeguard="true" finish="true" announce="true" craft="true" stock="1" stockpriority="40" antibiotics="true" antibioticitems="auto" prevent="contact" maxorgandamage="40" />
   <!-- 近身混戰：隊友在揮擊範圍或射線上時不揮/不開火、喊玩家閃開；同一敵人最多 meleeslots 個 bot 近戰，其餘用槍；
-       開槍時白打隊友機率不超過 risk 就開，穿透彈射穿隊友再中敵人可接受（pierce）；
+       射擊一秒內白打隊友的機率不超過 risk 才開，穿透彈射穿隊友再中敵人可接受（pierce；船外一律不行）；
        rearaid：敵人離得夠遠時，醫護仍上前治療戰線後的玩家；
        fireline：船外（outside）槍管沒對準、或中間有岩壁/還沒清掉的可破壞岩石/船殼時不開槍（all = 船內也檢查，off = 原版） -->
   <CloseCombat enabled="true" warn="true" meleeslots="1" risk="0.1" pierce="true" rearaid="true" fireline="outside" />
@@ -1104,9 +1148,11 @@
   <Extinguishers enabled="true" swapbelow="50" priority="20" />
   <!-- 出航安全檢查：玩家坐上駕駛台時檢查並回報；enabled="false" 關閉 -->
   <Departure enabled="true" repeat="120" />
-  <!-- 採礦指令：range 我附近、subrange 潛艇周圍（公尺）、safedistance 敵人多近就回船、freeslots 出發前空幾格 -->
-  <Mining enabled="true" range="30" subrange="50" safedistance="20" freeslots="8" />
-  <Escort enabled="true" outposts="false" guardrange="1200" leash="2500" bighealth="1000" collect="true" mine="true" freeslots="6" keepclear="true" collectrange="1500"
+  <!-- 採礦指令：range 我附近、subrange 潛艇周圍（公尺）、safedistance 敵人多近就回船、freeslots 出發前空幾格、plants 也採植物（徒手） -->
+  <Mining enabled="true" range="30" subrange="50" safedistance="20" freeslots="8" plants="true" />
+  <!-- 燈具：陪同的人帶手電筒；holddark 沒照到、比 sight 公尺遠、也沒攻擊我們的先不開火 -->
+  <Lights enabled="true" holddark="true" sight="5" />
+  <Escort enabled="true" outposts="false" guardrange="1200" leash="2500" bighealth="1000" collect="true" mine="true" freeslots="6" keepclear="true" formation="true" collectrange="1500"
           care="90" ammo="2" chorepriority="40" scooter="true">
     <Carry role="medic" items="antibleeding3,antibleeding2,antibleeding1" treats="bleeding" count="4" />
     <Carry role="medic" items="antidama2,antidama1" count="2" />

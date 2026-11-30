@@ -4,6 +4,78 @@ All notable changes. Versions before 2.6.0 targeted Barotrauma 1.13; from 2.6.0 
 plugin. The in-game documentation (`priorities.xml`, Traditional Chinese) has the full notes per version.
 [繁體中文](CHANGELOG.zh-TW.md)
 
+## [2.13.0] - 2026-12-01
+
+### Added
+- **Kill cheers** (`<Kills>`): whoever kills something says what it was and how far off ("Nice! Killed X at 14 m!"), gunners
+  with the turret's name and the distance from it. Kills within 2 s become one line; the nearest crewmate cheers for a
+  player's kill. Replaces vanilla's "target down" line. (Bot lines are in Chinese.)
+- **Lending** (`<Lending>`): when a cutter or flashlight for a mining or escort order isn't in any cabinet, a crewmate who
+  isn't using one brings it; everyday gear only if they carry more than they need. Nothing is taken from players: they
+  are asked on the radio.
+- **Lights** (`<Lights>`): escorts take a charged flashlight, mounted on the gun if it fits, else worn on the head. Out in
+  the water guards don't open fire on something that is neither lit, close (5 m) nor attacking; they give its bearing.
+- **Guard formation** (`<Escort formation>`): guards with guns spread out beside you and shoot from there instead of
+  closing in on the enemy; blocked ones move outwards. Several enemies are shared out. One guard calls the target with
+  bearing, distance and number, and reports when the area is clear.
+- **Closing hatches behind** (`<Doorways closebehind>`): the last bot through an airlock or hatch closes it, going out
+  with the outside lever if there is one.
+- **Plants** are picked by hand (no cutter needed). `<Mining plants="false">` mines ore only.
+
+### Changed
+- **Diving gear** (`<SuitChoice>`): vanilla weighs a per-item "bot priority" (combat suit 2, plain suit 1) against a
+  distance that only counts fully at 100 m, and ignores the oxygen. CWP takes the nearest gear with air that stands the
+  depth, and logs why nearer ones were passed over. Test: with a full suit 1.5 m away, vanilla went to a combat suit 30 m away.
+- **Repair tools** (`<Toolkit>`): faster kinds are preferred (repair pack +20 %, heavy wrench +40 %). A repair pack
+  replaces wrench and screwdriver for bots that carry both; the old ones go back to a cabinet, out of their bags too. A
+  better-quality wrench or screwdriver doesn't repair faster (vanilla reads the machine's quality there).
+- **Bags**: miners and escort helpers choose by how much ore fits, medics by how much medicine fits. A miner may swap an
+  empty bag for one with at least 3 more places.
+- **Friendly fire**: `risk` is now the accepted chance per second of firing, not per round. Out in the water bots no longer
+  shoot through crewmates and leave room for people drifting.
+
+### Fixed
+- **Bots trapped in hatches, going up and down or around in circles:**
+  - The way-home module compared a bot halfway through a hatch in the wrong coordinates, took it for hidden behind rock
+    and led it back outside, over and over. K-01, lower hatch, following someone inside: 0 of 5 trips got in, now 5 of 5
+    (7.0 s on average; all of CWP off, same round: 9.7 s).
+  - A swimming bot could close the hatch on itself, and CWP's rule against opening sea doors kept it from getting free
+    (upper hatch: 2 of 15 trips failed, then none of 10). A bot caught in a closed hatch for 1 s now opens it.
+  - 2.12.0's "wrong button" rule kept returning bots from closing the outer hatch. With people outside, nobody is sent
+    to the outer door of a flooded airlock any more (the inner door would let the water in).
+  - Hatches on a motion sensor are pressed only within the sensor's range; pressed from farther off they shut again at
+    once. Same round, 5 trips each, upper hatch, going out: 11.7 s on average with the rule, 16.6 s without.
+- **Guards swapped gun and scooter several times a second** (vanilla's go-to takes out the scooter, combat the gun). No
+  scooters in a fight or for 6 s after it, inside, or near hatches. Scooters taken out in 65 s: 29 to 35 with the new
+  rules off, 1 or 2 with them on (enemy 14 m away).
+- **Guards piled up in each other's line of fire** when blocked, as vanilla then swims towards the enemy. 65 s, enemies
+  9 m away: within 1 m of each other or of the player's stand-in 45.9 s before, 1.6 s now; someone in another's line of
+  fire 34.0 s before, 2.1 s now. They fired less in that test (about 65 rounds instead of 129).
+- **A guard could lose its charge** when out of sight: the level's waypoints led it up to 215 m away. Routes much longer
+  than the straight line are no longer followed.
+- **Cutters**: what they run on is read from the tool (ion cutters and drills take batteries; everything used to be given
+  oxygen). **The tank of the suit the bot is wearing is never taken for the cutter.** Without fuel for one cutter the
+  bot looks for another.
+- Plants were cut forever without result (vanilla's tools don't work on them), and plants the player had picked were
+  logged as the helper's. Fake minerals that never come off are skipped.
+
+### Performance
+- Dedicated server, K-01, 6 bots, no players, idle: 3.1 ms per second (0.31 %). With tests running: 4.8 ms per second,
+  longest single call 15.7 ms; work scheduling took over 8 ms 69 times in 637 s (cause not isolated). The search for
+  better repair tools, which goes through every item aboard, was then cut from every 20 s to every 60 s (not measured
+  again).
+
+### Not tested or not solved
+- Not tested: kill cheers for players, bosses or several kills at once; wearing the flashlight on the head; asking a
+  player to lend something; swapping bags; the shorter follow route (it was never needed after the change).
+- Guards were tested against enemies that don't move or fight back. The log doesn't show bots hitting crewmates, so it
+  can't confirm hits in earlier sessions.
+- Not solved: in one hauling test a bot couldn't find a way from the upper hatch chamber to a dry room and put the suit
+  down in the chamber after about 40 s. It didn't happen in the next test, which used the lower hatch.
+- Not reproduced: bots stuck in K-01's lower engineering bay, as seen in play. The existing handling (avoiding the spot
+  for 15 minutes) still applies.
+- Everything was tested on K-01, on a dedicated server without players.
+
 ## [2.12.0] - 2026-11-30
 
 ### Added

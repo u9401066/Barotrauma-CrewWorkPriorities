@@ -35,6 +35,7 @@ namespace CrewWorkPriorities
             sb.AppendLine(Passengers.Summary());
             sb.AppendLine($"{HelmWatch.Summary()}｜{BattleDoors.Summary()}｜{Readiness.Summary()}");
             sb.AppendLine($"{Departure.Summary()}｜{Extinguishers.Summary()}");
+            sb.AppendLine($"{Lending.Summary()}｜{Scooters.Summary()}｜{Kills.Summary()}");
             string acting = WorldState.ActingMedic != null ? $"（代理醫師：{WorldState.ActingMedic.Name}）" : "";
             sb.AppendLine($"可用醫師：{(WorldState.AvailableMedics.Any() ? string.Join(", ", WorldState.AvailableMedics.Select(c => c.Name)) : "無")}{acting}");
             var gaps = Config.Fallback.Where(f => WorldState.Holds(f.When) && !WorldState.IsCovered(f)).ToList();

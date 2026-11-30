@@ -30,9 +30,15 @@ namespace CrewWorkPriorities
     /// the doorway. Not more than that: a hatch is the floor of the room above, whoever just came up through it falls
     /// back down while it stays open.
     ///
+    /// Closing behind: whether a bot has gone through a hatch, a door to the sea or an airlock door is seen from where it
+    /// is, not from its path (that's planned anew on the way in, and no longer knew the hatch just passed: miners left
+    /// the outer hatch open). The last one through closes it: coming in from inside, going out with the lever outside,
+    /// if there is one.
+    ///
     /// Patrol: leaving through one way out and coming back through another leaves the first one open. A door or hatch to
     /// the sea (or an airlock's inner door) open with nobody using it gets closed by a free crewmate; not while someone
-    /// out there may still come back through it, nor one that can't be opened again from outside.
+    /// out there may still come back through it, nor one that can't be opened again from outside, nor (with people out)
+    /// the outer door of a flooded airlock whose inner door is shut: to get there it would have to let the water in.
     /// </summary>
     internal static class Doorways
     {
@@ -42,6 +48,8 @@ namespace CrewWorkPriorities
             public static bool Enabled = true;
             public static bool Courtesy = true;
             public static bool Patrol = true;
+            /// <summary>The last bot through closes it.</summary>
+            public static bool CloseBehind = true;
             /// <summary>Open with nobody using it this long: someone goes and closes it.</summary>
             public static float Delay = 20f;
             public static float Priority = 45f;
@@ -51,6 +59,7 @@ namespace CrewWorkPriorities
                 Enabled = r.Bool("enabled", true);
                 Courtesy = r.Bool("courtesy", true);
                 Patrol = r.Bool("patrol", true);
+                CloseBehind = r.Bool("closebehind", true);
                 Delay = r.Float("delay", 20f, 3f, 600f);
                 Priority = r.Priority("priority", 45f);
             }
@@ -80,7 +89,7 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<Door, double> waitSince = new Dictionary<Door, double>();
         private static readonly Dictionary<Item, Door> buttonDoors = new Dictionary<Item, Door>();
         private static readonly Dictionary<Door, double> notes = new Dictionary<Door, double>();
-        private static int held, wrongButton, seaDoor, tooFar, redirected;
+        private static int held, wrongButton, seaDoor, tooFar, redirected, wedged;
         private static readonly Dictionary<Door, List<Item>> doorButtons = new Dictionary<Door, List<Item>>();
         /// <summary>Farther than this from the door, its button may well be out of reach yet.</summary>
         private const float NotThereYet = 130f;
@@ -130,7 +139,15 @@ namespace CrewWorkPriorities
             unusedSince.Clear();
             jobs.Clear();
             cooldown.Clear();
-            nextUpdate = closeNowUntil = 0;
+            sides.Clear();
+            passed.Clear();
+            behind.Clear();
+            nextLook.Clear();
+            narrow.Clear();
+            caught.Clear();
+            sensorWait.Clear();
+            nextUpdate = closeNowUntil = nextNarrow = 0;
+            closedBehind = wedged = 0;
             held = wrongButton = seaDoor = tooFar = redirected = closed = failed = Changes = 0;
         }
 
@@ -199,7 +216,8 @@ namespace CrewWorkPriorities
                 if (!Settings.Enabled || !Settings.Courtesy || !Config.Enabled || !Config.IsAuthority || !user.IsOnPlayerTeam) { return true; }
                 var door = DoorOf(__instance);
                 if (door == null || door.IsBroken || !WorldState.IsCrewSub(door.Item.Submarine)) { return true; }
-                string why = door.IsOpen ? HoldOpen(door, user) ?? (direct ? null : WrongButton(door, __instance, user)) : direct ? null : DontOpen(door, __instance, user);
+                string wrong = direct ? null : door.IsOpen ? WrongButton(door, __instance, user) : DontOpen(door, __instance, user);
+                string why = wrong ?? (door.IsOpen ? HoldOpen(door, user) : direct ? null : OutOfSensor(door, user));
                 if (Trace)
                 {
                     var p = Path(user);
@@ -209,7 +227,7 @@ namespace CrewWorkPriorities
                 if (why == null) { return true; }
                 // Only refused, the door it does need stayed shut: between the two hatches of a docking shaft the nearest
                 // lever is the outer one's, and the bot stood there until it gave up.
-                if (!door.IsOpen && !direct && RightButton(user, door, out var wanted) is Item right)
+                if (wrong != null && RightButton(user, door, out var wanted) is Item right)
                 {
                     redirected++;
                     if (Trace || !notes.TryGetValue(wanted, out double nextNote) || Timing.TotalTime >= nextNote)
@@ -235,12 +253,43 @@ namespace CrewWorkPriorities
         /// <summary>Why a bot walking its path shouldn't open this door (vanilla's choice of button); null: go ahead.</summary>
         private static string DontOpen(Door door, Item pressed, Character user)
         {
+            // Caught in the closed hatch itself: opening it is the only way off it.
+            if (InOwnHatch(door, user))
+            {
+                wedged++;
+                return null;
+            }
             if (IsWayOut(door) && user.CurrentHull != null && !IsDocked(door) && !GoingOut(user, door))
             {
                 seaDoor++;
                 return "要去的地方在船內，不打開通海的門";
             }
             return WrongButton(door, pressed, user);
+        }
+
+        /// <summary>A sensor that doesn't open its door after all: pressed as usual after this long.</summary>
+        private const double SensorWait = 4.0;
+        /// <summary>Tests only: off, doors on a sensor are pressed from anywhere.</summary>
+        internal static bool SensorRule = true;
+        private static readonly Dictionary<(Door, Character), (double Since, double Last)> sensorWait = new Dictionary<(Door, Character), (double, double)>();
+
+        /// <summary>
+        /// The door's own motion sensor sets its state: pressed from outside the sensor's range it opens and shuts again
+        /// at once, and vanilla stands still for a second after each press (half a minute on the ladder below it). Not
+        /// pressed, the bot walks on into the range.
+        /// </summary>
+        private static string OutOfSensor(Door door, Character user)
+        {
+            if (!SensorRule) { return null; }
+            var sensor = door.Item.GetDirectlyConnectedComponent<MotionSensor>();
+            if (sensor?.Item == null || sensor.Item.Removed || !sensor.TriggersOn(user)) { return null; }
+            Vector2 d = user.WorldPosition - (sensor.Item.WorldPosition + sensor.TransformedDetectOffset);
+            if (Math.Abs(d.X) <= sensor.RangeX && Math.Abs(d.Y) <= sensor.RangeY) { return null; }
+            double now = Timing.TotalTime;
+            var key = (door, user);
+            if (!sensorWait.TryGetValue(key, out var wait) || now - wait.Last > 2.0) { wait.Since = now; }
+            sensorWait[key] = (wait.Since, now);
+            return now - wait.Since < SensorWait ? "感應門，再靠近一點就會開" : null;
         }
 
         /// <summary>
@@ -252,6 +301,7 @@ namespace CrewWorkPriorities
             if (pressed == door.Item || Path(user) is not SteeringPath path || InTheWay(door, user, path)) { return null; }
             if (door.IsOpen)
             {
+                if (passed.TryGetValue((door, user), out double at) && Timing.TotalTime - at < BehindTime) { return null; }
                 // Closing behind itself: one of the nodes it passed last.
                 for (int i = Math.Max(path.CurrentIndex - 4, 0); i < path.CurrentIndex && i < path.Nodes.Count; i++)
                 {
@@ -275,7 +325,7 @@ namespace CrewWorkPriorities
                 if (door?.Item == null || door == not || door.IsOpen || door.IsBroken || door.HasIntegratedButtons) { continue; }
                 if (IsWayOut(door) && user.CurrentHull != null && !IsDocked(door) && !GoingOut(user, door)) { continue; }
                 var best = Buttons(door).Where(b => !b.Removed && CanPress(user, b)).OrderBy(b => Vector2.DistanceSquared(b.WorldPosition, user.WorldPosition)).FirstOrDefault();
-                if (best == null) { continue; }
+                if (best == null || OutOfSensor(door, user) != null) { continue; }
                 wanted = door;
                 return best;
             }
@@ -348,8 +398,7 @@ namespace CrewWorkPriorities
             {
                 if (c != closer && Counts(c) && InDoorway(door, c)) { return $"{c.Name} 在門口"; }
             }
-            Vector2 own = closer.WorldPosition - door.Item.WorldPosition;
-            if (door.IsHorizontal && Math.Abs(own.Y) < OwnHatchHalf && Math.Abs(own.X) < AcrossHalf && closer.IsClimbing) { return "自己還在艙口裡"; }
+            if (InOwnHatch(door, closer)) { return "自己還在艙口裡"; }
             if (!onPurpose && Path(closer) is SteeringPath path && Between(door, closer.WorldPosition, path.CurrentNode.WorldPosition)) { return "自己還沒過去"; }
             if (!onPurpose && opened.TryGetValue(door, out var last) && last.By == closer && last.Side != 0 && now - last.At < ThroughTime && Side(door, closer) == last.Side)
             {
@@ -365,6 +414,17 @@ namespace CrewWorkPriorities
             }
             if (!waitSince.TryGetValue(door, out double since)) { waitSince[door] = since = now; }
             return now - since < (door.IsHorizontal ? MaxWaitHatch : MaxWait) ? $"{coming.Name} 正要通過" : null;
+        }
+
+        /// <summary>
+        /// Upright in a hatch (on the ladder or swimming up or down the shaft): half a body to either side. Closed on
+        /// itself the hatch holds it there. On foot it's only the floor it stands next to.
+        /// </summary>
+        private static bool InOwnHatch(Door door, Character c)
+        {
+            if (!door.IsHorizontal || !(c.IsClimbing || c.AnimController.InWater)) { return false; }
+            Vector2 d = c.WorldPosition - door.Item.WorldPosition;
+            return Math.Abs(d.Y) < OwnHatchHalf && Math.Abs(d.X) < AcrossHalf;
         }
 
         /// <summary>Which side of the door someone is on: 1 above or to the right, -1 below or to the left.</summary>
@@ -385,7 +445,7 @@ namespace CrewWorkPriorities
         {
             Vector2 d = c.WorldPosition - door.Item.WorldPosition;
             return door.IsHorizontal
-                ? Math.Abs(d.Y) < HatchHalf && Math.Abs(d.X) < AcrossHalf
+                ? InOwnHatch(door, c) || (Math.Abs(d.Y) < HatchHalf && Math.Abs(d.X) < AcrossHalf)
                 : Math.Abs(d.X) < (c.AnimController.InWater ? SwimHalf : DoorHalf) && Math.Abs(d.Y) < AcrossHalf;
         }
 
@@ -432,6 +492,173 @@ namespace CrewWorkPriorities
             buttonDoors[item] = nearest;
             return nearest;
         }
+
+        // ---------------------------------------------------------------- closing behind
+
+        private const double LookInterval = 0.1;
+        private const double NarrowInterval = 5.0;
+        /// <summary>Through it this long ago: still its to close.</summary>
+        private const double BehindTime = 8.0;
+        private const double PressInterval = 1.0;
+        private const int MaxPresses = 2;
+        private const float PassAlong = 300f;
+
+        private sealed class Passage
+        {
+            public Door Door;
+            public double Until, NextPress;
+            public int Presses;
+        }
+
+        private static readonly Dictionary<(Door, Character), int> sides = new Dictionary<(Door, Character), int>();
+        private static readonly Dictionary<(Door, Character), double> passed = new Dictionary<(Door, Character), double>();
+        private static readonly Dictionary<Character, Passage> behind = new Dictionary<Character, Passage>();
+        private static readonly Dictionary<Character, double> nextLook = new Dictionary<Character, double>();
+        private static readonly List<Door> narrow = new List<Door>();
+        private static double nextNarrow;
+        private static int closedBehind;
+
+        /// <summary>HumanAIController.Update postfix: did the bot just go through one, and is it time to close it?</summary>
+        public static void BotUpdatePostfix(HumanAIController __instance)
+        {
+            var bot = __instance.Character;
+            if (!Settings.CloseBehind || !Settings.Enabled || !Config.Enabled || !Config.IsAuthority || bot == null) { return; }
+            double now = Timing.TotalTime;
+            if (nextLook.TryGetValue(bot, out double next) && now < next) { return; }
+            nextLook[bot] = now + LookInterval;
+            try
+            {
+                if (!Config.IsManagedBot(bot) || bot.IsIncapacitated) { return; }
+                if (now >= nextNarrow)
+                {
+                    nextNarrow = now + NarrowInterval;
+                    narrow.Clear();
+                    narrow.AddRange(Door.DoorList.Where(d => d?.Item != null && !d.Item.Removed && WorldState.IsCrewSub(d.Item.Submarine) && (IsWayOut(d) || IsInnerDoor(d))));
+                }
+                foreach (var door in narrow)
+                {
+                    var key = (door, bot);
+                    Vector2 d = bot.WorldPosition - door.Item.WorldPosition;
+                    if (Math.Abs(door.IsHorizontal ? d.Y : d.X) > PassAlong || Math.Abs(door.IsHorizontal ? d.X : d.Y) > AcrossHalf)
+                    {
+                        sides.Remove(key);
+                        continue;
+                    }
+                    int side = Side(door, bot);
+                    if (sides.TryGetValue(key, out int before) && before != 0 && side != 0 && before != side && (door.IsOpen || door.IsBroken))
+                    {
+                        passed[key] = now;
+                        behind[bot] = new Passage { Door = door, Until = now + BehindTime };
+                    }
+                    sides[key] = side;
+                }
+                if (behind.TryGetValue(bot, out var passage)) { CloseBehind(bot, passage, now); }
+                FreeFromHatch(bot, now);
+            }
+            catch (Exception e) { Patches.Log("Doorways.BotUpdate", e); }
+        }
+
+        /// <summary>The middle of the body this close to a closed hatch: the hatch is through it (just below one it's farther off).</summary>
+        private const float CaughtHalf = 60f;
+        private const float CaughtSpeed = 0.5f;
+        private const double CaughtTime = 1.0;
+        private const double CaughtForce = 5.0;
+        private static readonly Dictionary<Character, (Door Door, double Since, double Next)> caught = new Dictionary<Character, (Door, double, double)>();
+
+        /// <summary>
+        /// Held fast by a hatch that shut on it (a motion sensor shuts its hatch on whoever stands still in it). Vanilla
+        /// only opens the next door on its path, not the one around its waist: that one's own button is pressed, and if
+        /// none is in reach it's opened anyway after a while.
+        /// </summary>
+        private static void FreeFromHatch(Character bot, double now)
+        {
+            Door hatch = null;
+            if (bot.IsClimbing || bot.AnimController.InWater)
+            {
+                foreach (var d in narrow)
+                {
+                    if (d?.Item == null || d.Item.Removed || !d.IsHorizontal || !d.IsClosed || d.IsBroken || d.IsStuck || d.IsJammed) { continue; }
+                    Vector2 off = bot.WorldPosition - d.Item.WorldPosition;
+                    if (Math.Abs(off.Y) < CaughtHalf && Math.Abs(off.X) < AcrossHalf) { hatch = d; break; }
+                }
+            }
+            if (hatch == null || (bot.AnimController.Collider?.LinearVelocity.Length() ?? 0f) > CaughtSpeed)
+            {
+                caught.Remove(bot);
+                return;
+            }
+            if (!caught.TryGetValue(bot, out var state) || state.Door != hatch)
+            {
+                caught[bot] = (hatch, now, now + CaughtTime);
+                return;
+            }
+            if (now < state.Next) { return; }
+            caught[bot] = (hatch, state.Since, now + PressInterval);
+            var button = Buttons(hatch).Where(b => !b.Removed && CanPress(bot, b)).OrderBy(b => Vector2.DistanceSquared(b.WorldPosition, bot.WorldPosition)).FirstOrDefault();
+            if (button != null && !bot.LockHands) { Press(button, bot); }
+            else if (now - state.Since >= CaughtForce) { hatch.TrySetState(true, false, true); }
+            else { return; }
+            wedged++;
+            DebugConsole.NewMessage($"[CWP 艙門] {bot.Name} 被 {Label(hatch)} 夾住 → {(button != null ? $"按 {button.Name}#{button.ID} 打開" : "碰不到按鈕，直接打開")}脫身", Color.Orange);
+        }
+
+        private static void CloseBehind(Character bot, Passage passage, double now)
+        {
+            var door = passage.Door;
+            if (now > passage.Until || door.Item.Removed || door.IsClosed || door.IsBroken || door.IsJammed || door.IsStuck || passage.Presses >= MaxPresses)
+            {
+                behind.Remove(bot);
+                return;
+            }
+            if (now < passage.NextPress || bot.LockHands || !ShouldCloseBehind(door, bot) || InDoorway(door, bot) || HoldOpen(door, bot, onPurpose: true) != null) { return; }
+            var button = door.HasIntegratedButtons ? (bot.CanInteractWith(door.Item) ? door.Item : null)
+                : Buttons(door).Where(b => !b.Removed && CanPress(bot, b)).OrderBy(b => Vector2.DistanceSquared(b.WorldPosition, bot.WorldPosition)).FirstOrDefault();
+            if (button == null) { return; }
+            passage.NextPress = now + PressInterval;
+            passage.Presses++;
+            Press(button, bot);
+            if (!door.IsClosed && door.IsOpen) { return; }
+            behind.Remove(bot);
+            closedBehind++;
+            DebugConsole.NewMessage($"[CWP 艙門] {bot.Name} {(bot.CurrentHull == null ? "出去" : "進來")}後隨手關上 {Label(door)}", Color.LightGreen);
+        }
+
+        /// <summary>
+        /// Not on a docked sub or at an outpost (people walk in and out). A door to the sea: nobody who'd be shut out,
+        /// whoever is right outside is let in first.
+        /// </summary>
+        private static bool ShouldCloseBehind(Door door, Character bot)
+        {
+            bool wayOut = IsWayOut(door);
+            if ((door.BotsShouldKeepOpen && !wayOut) || IsDocked(door) || (WorldState.Docked && WorldState.AtOutpost)) { return false; }
+            if (!wayOut) { return true; }
+            bool opens = OpensFromOutside(door);
+            if (bot.CurrentHull == null && !opens) { return false; }
+            foreach (var c in Character.CharacterList)
+            {
+                if (c == bot || !Counts(c) || c.CurrentHull != null || c.Submarine != null) { continue; }
+                // Back inside: the others out there open it themselves, unless they are at the door already (or can't).
+                if (!opens || (bot.CurrentHull != null && Vector2.DistanceSquared(c.WorldPosition, door.Item.WorldPosition) < PlayerComing * PlayerComing && Heading(door, c))) { return false; }
+            }
+            return true;
+        }
+
+        /// <summary>On its way to the door (a bot by its path, anyone by the way they move).</summary>
+        private static bool Heading(Door door, Character c)
+        {
+            if (c.IsBot && OnPath(door, c)) { return true; }
+            Vector2 toDoor = door.Item.WorldPosition - c.WorldPosition;
+            Vector2 velocity = c.AnimController?.Collider?.LinearVelocity ?? Vector2.Zero;
+            return velocity.Length() > 0.5f && Vector2.Dot(velocity, toDoor) > 0.5f * velocity.Length() * toDoor.Length();
+        }
+
+        /// <summary>
+        /// A flooded airlock or hatch chamber shut off from the rest of the sub: going in to its outer door lets the
+        /// water through.
+        /// </summary>
+        private static bool SealedFlooded(Hull room) =>
+            room != null && Escort.IsExit(room) && room.WaterPercentage > 40f &&
+            room.ConnectedGaps.Where(g => g.IsRoomToRoom).All(g => g.ConnectedDoor is Door d ? d.IsClosed && !d.IsBroken : g.Open < 0.1f);
 
         // ---------------------------------------------------------------- ways out
 
@@ -539,6 +766,7 @@ namespace CrewWorkPriorities
             var room = Inside(door);
             urgent = threat || (room != null && !room.IsWetRoom && !Escort.IsExit(room));
             if (outside == null) { return null; }
+            if (SealedFlooded(room)) { return $"過渡艙淹滿、內門關著，派人進去會讓水灌進來，等 {outside.Name} 回來再關"; }
             // They may be on their way back to this one; with a hostile about only whoever is right there counts.
             if (nearest < (threat ? RightThere : ReturnRange)) { return $"{outside.Name} 在外面 {nearest / 100f:0} 公尺，可能從這裡回來"; }
             return OpensFromOutside(door) ? null : $"{outside.Name} 在外面，這扇門從外面打不開";
@@ -600,7 +828,7 @@ namespace CrewWorkPriorities
                 if (!needed) { continue; }
                 failed++;
                 cooldown[door] = now + FailCooldown;
-                DebugConsole.NewMessage($"[CWP 艙門] {job.Bot.Name} 沒關成 {Label(door)} → {FailCooldown:0} 秒後再看", Color.Orange);
+                DebugConsole.NewMessage($"[CWP 艙門] {job.Bot.Name} 沒關成 {Label(door)}（{job.Objective.Failure ?? "被別的事打斷"}）→ {FailCooldown:0} 秒後再看", Color.Orange);
             }
         }
 
@@ -632,7 +860,7 @@ namespace CrewWorkPriorities
             var open = OpenWaysOut();
             string now = open.Count == 0 ? "對外的門都關著" : $"對外開著：{string.Join("、", open.Take(4).Select(Label))}";
             string running = jobs.Count == 0 ? "" : $"｜{string.Join("、", jobs.Select(j => $"{j.Value.Bot.Name} 去關 {Label(j.Key)}"))}";
-            return $"艙門：{now}{running}｜先不關 {held} 次、擋下按錯門 {wrongButton} 次、改按對的 {redirected} 次、擋下亂開通海門 {seaDoor} 次、還太遠先別放棄 {tooFar} 次、關好 {closed} 扇、沒關成 {failed} 次";
+            return $"艙門：{now}{running}｜先不關 {held} 次、擋下按錯門 {wrongButton} 次、改按對的 {redirected} 次、擋下亂開通海門 {seaDoor} 次、夾在艙口裡開門脫身 {wedged} 次、還太遠先別放棄 {tooFar} 次、隨手關上 {closedBehind} 次、派人關好 {closed} 扇、沒關成 {failed} 次";
         }
     }
 }

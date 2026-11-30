@@ -203,7 +203,30 @@ namespace CrewWorkPriorities
         {
             var primary = character.Info?.Job?.PrimarySkill?.Identifier ?? Identifier.Empty;
             float skills = info.Skills.Sum(s => s.value * (s.skill == primary ? 1f : 0.25f));
-            return info.Protection + info.Stats + skills + info.Capacity * BagSlotValue + item.Quality * 0.5f;
+            // The medic's bag is for medicine: places that take only that count in full.
+            float capacity = info.Slot == InvSlotType.Bag && primary == Medical && Medicine is ItemPrefab medicine ? Math.Max(info.Capacity, Room(item, medicine)) : info.Capacity;
+            return info.Protection + info.Stats + skills + capacity * BagSlotValue + item.Quality * 0.5f;
+        }
+
+        private static readonly Identifier Medical = "medical".ToIdentifier();
+        private static readonly Identifier OreTag = "ore".ToIdentifier();
+        private static ItemPrefab Medicine => ItemPrefab.Prefabs.TryGet("antibleeding1".ToIdentifier(), out ItemPrefab p) ? p : null;
+
+        /// <summary>Any ore, to see how much of it a bag takes.</summary>
+        internal static ItemPrefab Ore => ItemPrefab.Prefabs.TryGet("titanite".ToIdentifier(), out ItemPrefab p) ? p : ItemPrefab.Prefabs.FirstOrDefault(o => o.Tags.Contains(OreTag));
+
+        /// <summary>How many of a bag's places take this kind of item (a mining bag's take ore, a bandolier's don't).</summary>
+        internal static int Room(Item bag, ItemPrefab load)
+        {
+            int room = 0;
+            foreach (var container in bag.GetComponents<ItemContainer>())
+            {
+                for (int i = 0; i < container.Inventory.Capacity; i++)
+                {
+                    if (container.CanBeContained(load, i)) { room++; }
+                }
+            }
+            return room;
         }
 
         private static State Get(Character character)
@@ -281,19 +304,22 @@ namespace CrewWorkPriorities
         /// The bag this bot would pick for its empty bag slot (same scoring as a normal outfit swap: slots, minus any
         /// speed penalty), for an escort that is to carry its kit and the haul. Null with a bag on or none aboard.
         /// </summary>
-        internal static Item FindBag(Character character, double now)
+        internal static Item FindBag(Character character, double now, ItemPrefab load = null)
         {
-            if (!Settings.Enabled || character?.Inventory is not CharacterInventory inv || inv.GetItemInLimbSlot(InvSlotType.Bag) != null) { return null; }
+            if (!Settings.Enabled || character?.Inventory is not CharacterInventory inv) { return null; }
+            // With something to carry: an empty bag it wears may make way for one that takes clearly more of it.
+            var worn = inv.GetItemInLimbSlot(InvSlotType.Bag);
+            if (worn != null && (load == null || worn.OwnInventory == null || !worn.OwnInventory.IsEmpty() || !Swappable(worn, character))) { return null; }
             var state = Get(character);
             Item best = null;
-            float bestScore = BagMargin;
+            float bestScore = BagMargin + (worn == null ? 0f : (Room(worn, load) + MoreRoom) * BagSlotValue);
             float bestDistance = float.MaxValue;
             foreach (var item in Item.ItemList)
             {
                 if (item.Removed) { continue; }
                 var info = Info(item);
                 if (info.Slot != InvSlotType.Bag || !Candidate(character, item, state, now) || Claimed(item, character) || WantedByOther(item, character)) { continue; }
-                float score = Score(character, item, info);
+                float score = load == null ? Score(character, item, info) : Room(item, load) * BagSlotValue + item.Quality * 0.5f;
                 float distance = Vector2.DistanceSquared(item.WorldPosition, character.WorldPosition);
                 if (score < bestScore - 0.5f || (score <= bestScore + 0.5f && distance >= bestDistance)) { continue; }
                 best = item;
@@ -302,6 +328,9 @@ namespace CrewWorkPriorities
             }
             return best;
         }
+
+        /// <summary>At least this many more places to swap an empty bag for another.</summary>
+        private const int MoreRoom = 3;
 
         /// <summary>Left to the profile (its &lt;Wear&gt; holds for the slot and has something aboard) or not ours to take off.</summary>
         private static bool LeftAlone(Character character, Profile profile, InvSlotType slot, Item worn, double now)
