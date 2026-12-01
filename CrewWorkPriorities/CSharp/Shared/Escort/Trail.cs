@@ -50,9 +50,28 @@ namespace CrewWorkPriorities
         private const double PauseAfterGiveUp = 20.0;
         private static readonly string[] Bearings = { "右", "右上", "上", "左上", "左", "左下", "下", "右下" };
 
+        /// <summary>A place someone has been: in a sub (or wreck, ruin) it stays there when that sub moves.</summary>
+        internal readonly struct Crumb
+        {
+            public readonly Submarine Sub;
+            /// <summary>In a room (between a ruin's modules, or halfway through a hatch, it's the sub's but in none).</summary>
+            public readonly bool Inside;
+            private readonly Vector2 local;
+
+            public Crumb(Vector2 world, Submarine sub, bool inside = false)
+            {
+                Sub = sub;
+                Inside = inside;
+                local = sub == null ? world : world - sub.Position;
+            }
+
+            public Vector2 World => Sub == null ? local : local + Sub.Position;
+            public static implicit operator Vector2(Crumb c) => c.World;
+        }
+
         private sealed class Route
         {
-            public readonly List<Vector2> Points = new List<Vector2>();
+            public readonly List<Crumb> Points = new List<Crumb>();
             public bool Active = true;
             public double Ended;
         }
@@ -64,8 +83,12 @@ namespace CrewWorkPriorities
             public double NextScan;
             public float BestDistance = float.MaxValue;
             public double LastProgress;
+            public double LostSince = double.NaN;
+            public double SpentUntil;
             public int Stucks;
+            public int Around = -1;
             public double PauseUntil;
+            public double PauseStart;
             public double Started;
             public bool Announced;
             public double LastReport;
@@ -131,7 +154,7 @@ namespace CrewWorkPriorities
                     route = new Route();
                     routes[c] = route;
                 }
-                Add(route, c.WorldPosition);
+                Add(route, new Crumb(c.WorldPosition, c.Submarine, c.CurrentHull != null));
             }
             foreach (var c in routes.Keys.Where(c => c.Removed || c.IsDead || (!routes[c].Active && now - routes[c].Ended > KeepAfterReturn)).ToList())
             {
@@ -141,21 +164,28 @@ namespace CrewWorkPriorities
             guided.RemoveWhere(c => c.Removed || c.IsDead);
         }
 
-        private static void Add(Route route, Vector2 position)
+        private static void Add(Route route, Crumb crumb)
         {
+            Vector2 position = crumb;
             var points = route.Points;
             if (points.Count > 0 && Vector2.DistanceSquared(points[points.Count - 1], position) < Step * Step) { return; }
             // Came back to where it was before: the way out is the shorter one, without the detour.
             for (int i = 0; i < points.Count - 2; i++)
             {
-                if (Vector2.DistanceSquared(points[i], position) < LoopCut * LoopCut)
+                // Not through a wall: the next room can be this close.
+                if (points[i].Sub == crumb.Sub && Vector2.DistanceSquared(points[i], position) < LoopCut * LoopCut && Open(points[i], crumb))
                 {
                     points.RemoveRange(i + 1, points.Count - i - 1);
                     break;
                 }
             }
-            if (points.Count < MaxPoints) { points.Add(position); }
+            if (points.Count < MaxPoints) { points.Add(crumb); }
         }
+
+        /// <summary>No wall between two points of the same sub.</summary>
+        private static bool Open(Crumb a, Crumb b) =>
+            a.Sub == null || Submarine.PickBody(ConvertUnits.ToSimUnits(a.World - a.Sub.Position), ConvertUnits.ToSimUnits(b.World - b.Sub.Position),
+                collisionCategory: Physics.CollisionWall) == null;
 
         // ---------------------------------------------------------------- steering
 
@@ -206,38 +236,111 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Prefix of AIObjectiveGoTo.Act: a managed bot out in the water heading for a room of our sub it can't see
-        /// (rock in between) swims a recorded route instead; false = handled here, vanilla's pathing skipped this frame.
+        /// From <see cref="Travel.GoToActPrefix"/>: a managed bot out in the water heading for a room of our sub it can't
+        /// see (rock in between) swims a recorded route instead; false = handled here, vanilla's pathing skipped this frame.
         /// </summary>
-        public static bool GoToActPrefix(AIObjectiveGoTo __instance, float deltaTime)
+        internal static bool GoToAct(AIObjectiveGoTo goTo, Character bot, float deltaTime)
         {
-            try
+            if (!Settings.Enabled || bot.CurrentHull != null) { return true; }
+            // In the hatch already: the way in is vanilla's.
+            if (bot.Submarine != null && WorldState.IsCrewSub(bot.Submarine)) { return true; }
+            if (!Destination(goTo.Target, out Vector2 destination))
             {
-                if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority) { return true; }
-                var bot = __instance.character;
-                if (bot == null || !bot.IsBot || bot.IsIncapacitated || bot.CurrentHull != null || !Config.IsManagedBot(bot)) { return true; }
-                // In the hatch already: the way in is vanilla's.
-                if (bot.Submarine != null && WorldState.IsCrewSub(bot.Submarine)) { return true; }
-                if (!Destination(__instance.Target, out Vector2 destination))
-                {
-                    if (lastSkip.Count > 64) { lastSkip.Clear(); }
-                    lastSkip[bot] = $"目的地不在本船：{Describe(__instance.Target)}";
-                    return true;
-                }
-                lastSkip.Remove(bot);
-                bool handled = SteerHome(bot, destination, deltaTime);
-                if (steering.TryGetValue(bot, out var s))
-                {
-                    s.Goal = Describe(__instance.Target);
-                    s.LastCall = Timing.TotalTime;
-                }
-                return !handled;
-            }
-            catch (Exception e)
-            {
-                Patches.Log("Trail.GoToAct", e);
+                if (lastSkip.Count > 64) { lastSkip.Clear(); }
+                lastSkip[bot] = $"目的地不在本船：{Describe(goTo.Target)}";
                 return true;
             }
+            lastSkip.Remove(bot);
+            bool handled = SteerHome(bot, destination, deltaTime);
+            if (steering.TryGetValue(bot, out var s))
+            {
+                s.Goal = Describe(goTo.Target);
+                s.LastCall = Timing.TotalTime;
+            }
+            return !handled;
+        }
+
+        // ---------------------------------------------------------------- inside wrecks and ruins
+
+        /// <summary>How far it is back to our sub: along its own route, or else the straight line and a half.</summary>
+        internal static float LengthHome(Character c)
+        {
+            var sub = Submarine.MainSub;
+            if (sub == null) { return 0f; }
+            Vector2 exit = Hull.HullList.Where(h => WorldState.IsCrewSub(h.Submarine) && Escort.IsExit(h)).Select(h => h.WorldPosition)
+                .DefaultIfEmpty(sub.WorldPosition).OrderBy(p => Vector2.DistanceSquared(p, c.WorldPosition)).First();
+            float straight = Vector2.Distance(c.WorldPosition, exit);
+            if (!routes.TryGetValue(c, out var route) || !route.Active || route.Points.Count < 2) { return straight * 1.5f; }
+            float length = Vector2.Distance(c.WorldPosition, route.Points[route.Points.Count - 1]);
+            for (int i = 1; i < route.Points.Count; i++) { length += Vector2.Distance(route.Points[i - 1], route.Points[i]); }
+            // The sub may have come nearer, or gone off, since.
+            return Math.Max(straight, length + Math.Min(Vector2.Distance(route.Points[0], exit), straight));
+        }
+
+        internal static bool HasRoute(Character c) => c != null && routes.TryGetValue(c, out var route) && route.Points.Count > 1;
+
+        /// <summary>The room through which the bot (else a crewmate) came into the site: the way out it knows.</summary>
+        internal static Hull EntryInto(Character bot, Submarine site)
+        {
+            foreach (var route in routes.Where(p => p.Key == bot).Concat(routes.Where(p => p.Key != bot)).Select(p => p.Value))
+            {
+                var points = route.Points;
+                for (int i = points.Count - 2; i >= 0; i--)
+                {
+                    if (points[i].Inside || !points[i + 1].Inside || points[i + 1].Sub != site) { continue; }
+                    Vector2 at = points[i + 1];
+                    return Hull.HullList.Where(h => h.Submarine == site && AIObjectiveLeaveSub.SeaGap(h, holes: true) is Gap gap && Vector2.DistanceSquared(gap.WorldPosition, at) < EntryRange * EntryRange)
+                        .OrderBy(h => Vector2.DistanceSquared(AIObjectiveLeaveSub.SeaGap(h, holes: true).WorldPosition, at)).FirstOrDefault();
+                }
+            }
+            return null;
+        }
+
+        private const float EntryRange = 600f;
+
+        /// <summary>
+        /// The farthest place along the other one's route that can be reached in a straight line from here (in the same
+        /// sub), and the place after it. False: none.
+        /// </summary>
+        internal static bool Ahead(Character bot, Character lead, ref int index, ref double nextScan, float range, float arrive, out Vector2 goal, out Vector2 beyond)
+        {
+            goal = beyond = Vector2.Zero;
+            if (!routes.TryGetValue(lead, out var route)) { return false; }
+            var points = route.Points;
+            bool Here(int i) => i >= 0 && i < points.Count && Reachable(points[i], bot);
+            if (Timing.TotalTime >= nextScan || !Here(index))
+            {
+                nextScan = Timing.TotalTime + ScanInterval;
+                int best = -1, close = -1;
+                for (int i = points.Count - 1; i >= 0 && best < 0; i--)
+                {
+                    if (!Here(i)) { continue; }
+                    float d = Vector2.DistanceSquared(points[i], bot.WorldPosition);
+                    if (d > range * range) { continue; }
+                    if (LocalPath.Clear(bot, points[i])) { best = i; }
+                    else if (close < 0 && d < 300f * 300f && LocalPath.Clear(bot, points[i], thin: true)) { close = i; }
+                }
+                index = Math.Max(best, close);
+            }
+            if (!Here(index)) { return false; }
+            if (Vector2.DistanceSquared(points[index], bot.WorldPosition) < arrive * arrive && Here(index + 1) && LocalPath.Clear(bot, points[index + 1], thin: true)) { index++; }
+            goal = points[index];
+            beyond = Here(index + 1) ? points[index + 1] : goal;
+            return true;
+        }
+
+        /// <summary>Of the sub the bot is in, or between its rooms: those walls are what it can be told from.</summary>
+        private static bool Reachable(Crumb crumb, Character bot) => crumb.Sub == bot.Submarine || crumb.Sub == null || bot.Submarine == null;
+
+        /// <summary>The latest place on the other one's route this close (walls in between or not), in the same sub.</summary>
+        internal static Vector2? Nearest(Character bot, Character lead, float range)
+        {
+            if (!routes.TryGetValue(lead, out var route)) { return null; }
+            for (int i = route.Points.Count - 1; i >= 0; i--)
+            {
+                if (Reachable(route.Points[i], bot) && Vector2.DistanceSquared(route.Points[i], bot.WorldPosition) < range * range) { return route.Points[i]; }
+            }
+            return null;
         }
 
         /// <summary>Tests: whether this module is steering the bot home right now, else why it isn't.</summary>
@@ -277,7 +380,15 @@ namespace CrewWorkPriorities
                 s = new Steer();
                 steering[bot] = s;
             }
-            if (now < s.PauseUntil) { s.Decision = "暫停中"; return false; }
+            if (now < s.PauseUntil)
+            {
+                s.Decision = "暫停中";
+                // Vanilla's turn; with no way either it would swim straight at the sub, often back into the ruin.
+                if ((bot.AIController as HumanAIController)?.PathSteering?.CurrentPath?.Unreachable != true || now - s.PauseStart < 2.0) { return false; }
+                bot.AIController.SteeringManager.Reset();
+                return true;
+            }
+            s.PauseStart = now;
             // Open water to the sub: vanilla manages from here.
             if (Clear(bot, destination))
             {
@@ -287,12 +398,14 @@ namespace CrewWorkPriorities
             }
             if (s.Route == null || s.Index >= s.Route.Points.Count)
             {
-                if (!PickRoute(bot, s))
+                if (now < s.SpentUntil || !PickRoute(bot, s))
                 {
-                    s.PauseUntil = now + 5.0;
                     s.Decision = "附近沒有路線";
+                    if (NoWayHome(bot, s, now)) { return true; }
+                    s.PauseUntil = now + 2.0;
                     return false;
                 }
+                s.LostSince = double.NaN;
                 s.Started = now;
                 s.LastProgress = now;
                 s.BestDistance = float.MaxValue;
@@ -305,12 +418,21 @@ namespace CrewWorkPriorities
                 s.NextScan = now + ScanInterval;
                 for (int i = 0; i < s.Index; i++)
                 {
-                    if (Vector2.DistanceSquared(points[i], bot.WorldPosition) > JoinRange * JoinRange * 4f || !Clear(bot, points[i])) { continue; }
+                    if (points[i].Inside) { continue; }
+                    if (Vector2.DistanceSquared(points[i], bot.WorldPosition) > JoinRange * JoinRange * 4f || !Roomy(bot, points[i])) { continue; }
                     s.Index = i;
                     s.BestDistance = float.MaxValue;
                     s.LastProgress = now;
                     break;
                 }
+            }
+            if (points[s.Index].Inside && !SkipInside(bot, s))
+            {
+                // From here it went through a wreck or a ruin: not back in there.
+                s.Route = null;
+                s.PauseUntil = now + 10.0;
+                s.Decision = "路線接下來在沉船或遺跡裡（交給原版）";
+                return false;
             }
             Vector2 goal = points[s.Index];
             float distance = Vector2.Distance(bot.WorldPosition, goal);
@@ -318,10 +440,25 @@ namespace CrewWorkPriorities
             {
                 if (s.Index == 0)
                 {
-                    // End of the route (just outside the hatch it left by): vanilla takes it in.
                     s.Route = null;
+                    if (Vector2.DistanceSquared(goal, destination) > AtSub * AtSub)
+                    {
+                        // The sub isn't where it left it: the route leads nowhere now.
+                        s.SpentUntil = now + 60.0;
+                        s.Decision = "到路線起點，但船不在那裡了";
+                        return false;
+                    }
+                    // End of the route (just outside the hatch it left by): vanilla takes it in.
                     s.PauseUntil = now + 10.0;
                     s.Decision = "到路線起點（交給原版）";
+                    return false;
+                }
+                if (points[s.Index - 1].Inside)
+                {
+                    if (SkipInside(bot, s)) { return true; }
+                    s.Route = null;
+                    s.PauseUntil = now + 10.0;
+                    s.Decision = "路線接下來在沉船或遺跡裡（交給原版）";
                     return false;
                 }
                 s.Index--;
@@ -334,6 +471,13 @@ namespace CrewWorkPriorities
             {
                 s.BestDistance = distance;
                 s.LastProgress = now;
+            }
+            else if (now - s.LastProgress > StuckTime / 2 && s.Around != s.Index && Travel.Settings.Unsnag && LocalPath.Plan(bot, goal) != null)
+            {
+                // Held up at an edge (once for each point): around it first.
+                s.Around = s.Index;
+                s.LastProgress = now;
+                s.BestDistance = float.MaxValue;
             }
             else if (now - s.LastProgress > StuckTime)
             {
@@ -370,18 +514,78 @@ namespace CrewWorkPriorities
             if (direction.LengthSquared() > 1f) { direction = Vector2.Normalize(direction); }
             Scooters.Drive(bot, goal, distance + s.Index * 300f);
             ai.SteeringManager.SteeringManual(deltaTime, direction);
-            ai.SteeringManager.SteeringAvoid(deltaTime, 3f, 0.5f);
+            // In a gap between a hull and the rock avoiding them pushes it back out: the points were swum, they fit.
+            if (distance > AvoidRange) { ai.SteeringManager.SteeringAvoid(deltaTime, 3f, 0.5f); }
             return true;
         }
+
+        private const float AvoidRange = 300f;
+
+        /// <summary>The route went through a wreck or ruin: on from the last point before it that can be seen from here.</summary>
+        private static bool SkipInside(Character bot, Steer s)
+        {
+            var points = s.Route.Points;
+            for (int i = s.Index - 1; i >= 0; i--)
+            {
+                if (points[i].Inside || Vector2.DistanceSquared(points[i], bot.WorldPosition) > JoinRange * JoinRange * 4f || !Clear(bot, points[i])) { continue; }
+                s.Index = i;
+                s.BestDistance = float.MaxValue;
+                s.LastProgress = Timing.TotalTime;
+                s.Decision = "跳過在沉船或遺跡裡的那段";
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>A straight line there with room for a body, not only for a ray (cut corners got them caught on edges).</summary>
+        private static bool Roomy(Character bot, Vector2 world) => Clear(bot, world) && LocalPath.Clear(bot, world);
+
+        /// <summary>
+        /// No recorded way and vanilla has none either for a while: stays where it is and says so, instead of swimming
+        /// against the rock (or back into the wreck) until its air runs out.
+        /// </summary>
+        private static bool NoWayHome(Character bot, Steer s, double now)
+        {
+            var steeringNow = (bot.AIController as HumanAIController)?.PathSteering;
+            if (steeringNow?.CurrentPath == null || !steeringNow.CurrentPath.Unreachable)
+            {
+                s.LostSince = double.NaN;
+                return false;
+            }
+            if (double.IsNaN(s.LostSince)) { s.LostSince = now; }
+            if (now - s.LostSince < LostTime) { return false; }
+            // Vanilla gets another look every now and then (the sub may have come closer).
+            if ((now - s.LostSince) % LostLook < 2.0) { return false; }
+            s.Decision = "沒有回船的路，原地等";
+            bot.AIController.SteeringManager.Reset();
+            if (now - s.LastReport > 60.0)
+            {
+                s.LastReport = now;
+                DebugConsole.NewMessage($"[CWP 回船] {bot.Name} 沒有回船的路（{Where(bot)}）→ 留在原地等人帶路", Color.Orange);
+                Speech.Say(bot, Talk.Help, Topic.Return, $"我在{Where(bot)}，找不到回船的路！請來帶路，或把船開近一點。", $"cwptraillost{bot.ID}", 60f);
+            }
+            return true;
+        }
+
+        /// <summary>A route that starts farther than this from where the bot is heading isn't a way home any more.</summary>
+        private const float AtSub = 4000f;
+        private const double LostTime = 8.0;
+        private const double LostLook = 20.0;
 
         /// <summary>Its own route if it is on it; else the crewmate's route with a point nearest to it in sight (players first).</summary>
         private static bool PickRoute(Character bot, Steer s)
         {
-            if (routes.TryGetValue(bot, out var own) && own.Active && own.Points.Count > 1 &&
+            if (routes.TryGetValue(bot, out var own) && own.Active && own.Points.Count > 1 && !own.Points[own.Points.Count - 1].Inside &&
                 Vector2.DistanceSquared(own.Points[own.Points.Count - 1], bot.WorldPosition) < JoinRange * JoinRange)
             {
                 s.Route = own;
                 s.Index = own.Points.Count - 1;
+                // The place on it nearest home in sight: its end can be the stretch it just came out of the ruin by.
+                for (int i = 0; i < s.Index; i++)
+                {
+                    if (own.Points[i].Inside || Vector2.DistanceSquared(own.Points[i], bot.WorldPosition) > JoinRange * JoinRange || !Clear(bot, own.Points[i])) { continue; }
+                    s.Index = i;
+                }
                 return true;
             }
             Route best = null;
@@ -392,6 +596,7 @@ namespace CrewWorkPriorities
                 var points = pair.Value.Points;
                 for (int i = 0; i < points.Count; i++)
                 {
+                    if (points[i].Inside) { continue; }
                     float d = Vector2.DistanceSquared(points[i], bot.WorldPosition);
                     if (d > JoinRange * JoinRange) { continue; }
                     // Nearer home along the route is better; a player's route (they found the way) a little more so.
@@ -418,57 +623,118 @@ namespace CrewWorkPriorities
             Speech.Say(bot, Talk.Help, Topic.Return, $"我卡在外面回不去，在{Where(bot)}，需要人帶路！", $"cwptrailstuck{bot.ID}", 60f);
         }
 
-        private static readonly Dictionary<Character, (int Index, double NextScan)> chase = new Dictionary<Character, (int, double)>();
+        private sealed class Chase
+        {
+            public int Index = -1;
+            public double NextScan;
+            public float Best = float.MaxValue;
+            public double LastProgress;
+            public int Around = -1;
+            public double PauseUntil;
+        }
+
+        private static readonly Dictionary<Character, Chase> chase = new Dictionary<Character, Chase>();
 
         /// <summary>
-        /// An escort out in the water with its charge out of sight (rock in between): swims the charge's own route after
-        /// them, aiming at the farthest point along it that it can see. False: no usable route (vanilla follows).
+        /// Out in the water with the one it follows out of sight (rock or a hull in between, or gone into a wreck): swims
+        /// their own route after them, in through the opening they took, aiming at the farthest point along it that it
+        /// can see. False: no usable route (vanilla follows).
         /// </summary>
-        internal static bool SteerAfter(Character bot, Character charge, float deltaTime)
+        /// <param name="entering">They're inside: to where they went in first, not straight at a room behind the hull.</param>
+        internal static bool SteerAfter(AIObjectiveGoTo goTo, Character bot, Character charge, float deltaTime, bool entering = false)
         {
             if (!Settings.Enabled || bot?.AIController is not HumanAIController ai) { return false; }
             if (!routes.TryGetValue(charge, out var route) || !route.Active || route.Points.Count < 2) { return false; }
             var points = route.Points;
             double now = Timing.TotalTime;
-            chase.TryGetValue(bot, out var state);
+            if (!chase.TryGetValue(bot, out var state))
+            {
+                if (chase.Count > 64) { chase.Clear(); }
+                chase[bot] = state = new Chase { LastProgress = now };
+            }
+            if (now < state.PauseUntil) { return false; }
             if (now >= state.NextScan || state.Index >= points.Count)
             {
-                int best = -1;
-                for (int i = points.Count - 1; i >= 0; i--)
+                int best = -1, last = points.Count - 1;
+                if (entering)
+                {
+                    while (last > 0 && points[last].Inside) { last--; }
+                    last = Math.Min(last + 2, points.Count - 1);
+                }
+                int thin = -1;
+                for (int i = last; i >= 0; i--)
                 {
                     if (Vector2.DistanceSquared(points[i], bot.WorldPosition) > JoinRange * JoinRange * 4f || !Clear(bot, points[i])) { continue; }
-                    best = i;
-                    break;
+                    if (LocalPath.Clear(bot, points[i]))
+                    {
+                        best = i;
+                        break;
+                    }
+                    if (thin < 0) { thin = i; }
                 }
-                if (chase.Count > 64) { chase.Clear(); }
-                state = (best, now + ScanInterval);
-                chase[bot] = state;
+                if (best < 0) { best = thin; }
+                state.NextScan = now + ScanInterval;
+                if (best != state.Index)
+                {
+                    state.Index = best;
+                    state.Best = float.MaxValue;
+                    state.LastProgress = now;
+                }
             }
             if (state.Index < 0) { return false; }
-            Scooters.Drive(bot, points[state.Index], Vector2.Distance(bot.WorldPosition, charge.WorldPosition));
+            if (Hazards.HoldsBack(goTo, bot, points[state.Index]))
+            {
+                state.LastProgress = now;
+                return true;
+            }
             Vector2 direction = points[state.Index] - bot.WorldPosition;
             if (direction.LengthSquared() < ArriveRange * ArriveRange && state.Index < points.Count - 1)
             {
-                state = (state.Index + 1, state.NextScan);
-                chase[bot] = state;
+                state.Index++;
+                state.Best = float.MaxValue;
+                state.LastProgress = now;
                 direction = points[state.Index] - bot.WorldPosition;
             }
+            float distance = direction.Length();
+            if (distance < state.Best - StuckProgress)
+            {
+                state.Best = distance;
+                state.LastProgress = now;
+            }
+            else if (now - state.LastProgress > StuckTime / 2)
+            {
+                // Held up at an edge (a hatch, a corner): around it once, then vanilla's turn for a moment.
+                state.LastProgress = now;
+                state.Best = float.MaxValue;
+                if (state.Around == state.Index || !Travel.Settings.Unsnag || LocalPath.Plan(bot, points[state.Index]) == null)
+                {
+                    state.PauseUntil = now + 4.0;
+                    state.Around = -1;
+                    return false;
+                }
+                state.Around = state.Index;
+                return true;
+            }
+            Scooters.Drive(bot, points[state.Index], Vector2.Distance(bot.WorldPosition, charge.WorldPosition));
             if (direction.LengthSquared() > 1f) { direction = Vector2.Normalize(direction); }
             ai.SteeringManager.SteeringManual(deltaTime, direction);
-            ai.SteeringManager.SteeringAvoid(deltaTime, 3f, 0.5f);
+            if (distance > AvoidRange) { ai.SteeringManager.SteeringAvoid(deltaTime, 3f, 0.5f); }
             return true;
         }
 
         /// <summary>Nothing but water between the bot and the character (for the escort's follow).</summary>
         internal static bool InSight(Character bot, Character other) => Clear(bot, other.WorldPosition);
 
-        /// <summary>No level rock between the bot and the point (subs and wrecks don't count: the way in is through them).</summary>
+        /// <summary>No level rock and no wreck, ruin or other sub than ours between the bot and the point (ours doesn't count: the way in is through it).</summary>
         private static bool Clear(Character bot, Vector2 worldPosition)
         {
             // World coordinates: half through a hatch the bot already counts as aboard (no room yet), and its SimPosition
             // is the sub's. The ray started elsewhere, "hit rock", and the bot was sent back out of the hatch, again and again.
-            return Submarine.CheckVisibility(ConvertUnits.ToSimUnits(bot.WorldPosition), ConvertUnits.ToSimUnits(worldPosition),
-                ignoreLevel: false, ignoreSubs: true, ignoreSensors: true) == null;
+            Vector2 from = ConvertUnits.ToSimUnits(bot.WorldPosition), to = ConvertUnits.ToSimUnits(worldPosition);
+            if (Submarine.CheckVisibility(from, to, ignoreLevel: false, ignoreSubs: true, ignoreSensors: true) != null) { return false; }
+            // Out of a wreck with our sub on the other side of it, "nothing in between" had the bot swim against the wreck.
+            return bot.Submarine != null || Submarine.PickBody(from, to, collisionCategory: Physics.CollisionWall,
+                customPredicate: f => f.Body?.UserData is Submarine sub && !WorldState.IsCrewSub(sub)) == null;
         }
 
         /// <summary>"船的左下方 45 公尺" (from our main sub).</summary>
@@ -485,9 +751,17 @@ namespace CrewWorkPriorities
         internal static void TestRoute(Character bot, List<Vector2> points)
         {
             var route = new Route();
-            route.Points.AddRange(points);
+            route.Points.AddRange(points.Select(p => new Crumb(p, null)));
             routes[bot] = route;
             steering.Remove(bot);
+        }
+
+        /// <summary>Dev harness: the way from our sub to where it was put, as if it had swum it.</summary>
+        internal static void TestPrepend(Character c, List<Vector2> points)
+        {
+            if (!routes.TryGetValue(c, out var route) || !route.Active) { routes[c] = route = new Route(); }
+            route.Points.InsertRange(0, points.Select(p => new Crumb(p, null)));
+            steering.Remove(c);
         }
 
         /// <summary>Dev harness: what the bot's route-following is doing.</summary>

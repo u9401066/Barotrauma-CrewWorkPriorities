@@ -15,7 +15,7 @@ Barotrauma uploads through its own menu with the Steam account the game runs und
 4. After the first upload the game writes the workshop id into `filelist.xml` (`steamworkshopid`): sync it into the
    repo (`tools/sync-from-game.ps1`) and commit, so later updates go to the same item.
 5. Test the upload: on a save without the local copy (or rename `LocalMods/CrewWorkPriorities` temporarily), subscribe,
-   enable LuaCs + the workshop copy, start a round, look for `[CWP] 已載入設定 … 28/28 段模組設定` and `[CWP 相容]`.
+   enable LuaCs + the workshop copy, start a round, look for `[CWP] 已載入設定 … 44/44 段模組設定` and `[CWP 相容]`.
 
 ## Screenshots worth adding (F12 in Steam)
 

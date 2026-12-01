@@ -180,7 +180,7 @@ namespace CrewWorkPriorities
                 if (c == borrower || !OnTeam(c) || !c.IsBot || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || c.LockHands) { continue; }
                 if (c.CurrentHull == null || borrower.CurrentHull == null || !WorldState.IsCrewSub(c.Submarine)) { continue; }
                 if (c.AIController is not HumanAIController ai || Escort.HasActiveOrders(ai.ObjectiveManager) || Casualty.IsWounded(c)) { continue; }
-                if (loans.Values.Any(l => l.Lender == c) || Haul.Of(c) != null) { continue; }
+                if (loans.Values.Any(l => l.Lender == c) || Haul.Of(c) != null || SiteWork.Of(c) != null) { continue; }
                 // Busy with something that matters (it may well need the tool for it).
                 if (ai.ObjectiveManager.CurrentObjective is AIObjective current && current is not AIObjectiveIdle && current.Priority >= Busy) { continue; }
                 float d = Vector2.DistanceSquared(c.WorldPosition, borrower.WorldPosition);

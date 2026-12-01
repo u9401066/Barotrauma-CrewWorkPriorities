@@ -287,6 +287,10 @@ namespace CrewWorkPriorities
 
         // Character.CurrentHull is only refreshed while the character is enabled; the server disables
         // AI characters far from every client, so fall back to the ragdoll's hull.
+        /// <summary>A place to explore: not ours (or docked to ours) and not the friendly outpost: wrecks, ruins, beacon stations, other subs and outposts.</summary>
+        internal static bool IsSite(Submarine sub) =>
+            sub != null && !IsCrewSub(sub) && !(sub.Info?.IsOutpost == true && Level.IsLoadedFriendlyOutpost);
+
         internal static bool IsInside(Character c, Submarine mainSub) =>
             (c.CurrentHull ?? c.AnimController?.CurrentHull) != null && (c.Submarine == mainSub || IsCrewSub(c.Submarine));
 

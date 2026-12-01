@@ -21,13 +21,60 @@ namespace CrewWorkPriorities
             public static bool Enabled = true;
             public static float Range = 5000f;
             public static float HostileGap = 1500f;
+            /// <summary>Under water the one towed is held by the torso as well, not just by one forearm.</summary>
+            public static bool Grip = true;
+            /// <summary>Dragging somebody unconscious keeps a bot out of vanilla's simple physics.</summary>
+            public static bool FullPhysics = true;
 
             public static void Load(SectionReader r)
             {
                 Enabled = r.Bool("enabled", true);
                 Range = r.Float("range", 5000f, 500f, 30000f);
                 HostileGap = r.Float("hostilegap", 1500f, 0f, 10000f);
+                Grip = r.Bool("grip", true);
+                FullPhysics = r.Bool("fullphysics", true);
             }
+        }
+
+        /// <summary>
+        /// Prefix of Ragdoll.SimplePhysicsEnabled's setter. Far from every player (20 m indoors, 100 m outside) vanilla
+        /// puts a bot into simple physics, and there its animation ends before DragCharacter: whoever it drags isn't
+        /// pulled at all and sinks. A bot of ours with somebody unconscious in tow stays out of it.
+        /// </summary>
+        public static void SimplePhysicsPrefix(Ragdoll __instance, ref bool value)
+        {
+            if (!value || !Settings.Enabled || !Settings.FullPhysics || !Config.Enabled || !Config.IsAuthority) { return; }
+            var bot = __instance.character;
+            if (bot?.SelectedCharacter is Character body && body.IsHuman && body.IsIncapacitated && bot.IsBot && Config.IsManagedBot(bot)) { value = false; }
+        }
+
+        /// <summary>Behind the one towing, in the direction they swim (m).</summary>
+        private const float GripBehind = 0.4f;
+        private const float GripForce = 5000f;
+
+        /// <summary>
+        /// Postfix of HumanoidAnimController.DragCharacter: swimming, vanilla pulls one forearm only and slows down whoever
+        /// drags by how far off the body is (half speed at 1 m, none at 1.5 m). On a ladder it also pulls the torso next
+        /// to them; under water the same is done here, just behind them (out of a wreck and home: 55-72 s, with vanilla's
+        /// hold 82-108 s). Bots of ours with somebody unconscious only.
+        /// </summary>
+        public static void DragPostfix(HumanoidAnimController __instance, Character target)
+        {
+            try
+            {
+                var bot = __instance.character;
+                if (!Settings.Enabled || !Settings.Grip || !Config.Enabled || !Config.IsAuthority || target == null || bot == null || !bot.IsBot || bot.SelectedCharacter != target ||
+                    !target.IsHuman || !target.IsIncapacitated || !__instance.InWater || bot.IsClimbing || !Config.IsManagedBot(bot)) { return; }
+                var mine = __instance.GetLimb(LimbType.Torso);
+                var torso = target.AnimController.GetLimb(LimbType.Torso) ?? target.AnimController.MainLimb;
+                if (mine == null || torso == null || torso.IsSevered) { return; }
+                Vector2 velocity = __instance.Collider.LinearVelocity;
+                Vector2 behind = velocity.LengthSquared() > 0.09f ? -Vector2.Normalize(velocity) : new Vector2(-__instance.Dir, 0f);
+                torso.PullJointEnabled = true;
+                torso.PullJointWorldAnchorB = Submarine.GetRelativeSimPosition(mine.SimPosition + behind * GripBehind, target.Submarine, bot.Submarine);
+                torso.PullJointMaxForce = GripForce;
+            }
+            catch (Exception e) { Patches.Log("OutsideRescue.Drag", e); }
         }
 
         private const double Interval = 1.0;
@@ -189,8 +236,8 @@ namespace CrewWorkPriorities
         /// <summary>With the patient bleeding out, only a hostile this close holds a rescue back.</summary>
         private const float CriticalHostileGap = 500f;
 
-        /// <summary>Still bleeding, or already past zero vitality: minutes, not more.</summary>
-        internal static bool BleedingOut(Character patient) => patient.Bleeding > 5f || patient.Vitality < 0f;
+        /// <summary>Still bleeding, or already past zero vitality, or dying by the forecast: minutes, not more.</summary>
+        internal static bool BleedingOut(Character patient) => patient.Bleeding > 5f || patient.Vitality < 0f || Triage.Urgent(patient);
 
         internal static bool NearestHostile(Vector2 position, float range, out Character enemy, out float distance)
         {
@@ -305,6 +352,7 @@ namespace CrewWorkPriorities
     internal sealed class AIObjectiveOutsideRescue : AIObjective
     {
         private const double Timeout = 180.0;
+        private const double EscortTimeout = 480.0;
         private const double CheckInterval = 0.5;
         private const float AbortGap = 800f;
         private const float LowTank = 10f;
@@ -394,7 +442,9 @@ namespace CrewWorkPriorities
             if (!Patient.IsIncapacitated) { Succeed("已經恢復行動，不用拖了"); return; }
             // An escort may start inside a wreck or ruin (not "available" to the crew there, but able).
             if ((!ByEscort && !WorldState.IsAvailable(character)) || character.IsIncapacitated || !WorldState.HasHands(character, both: true)) { Fail("救援者無法行動"); return; }
-            if (now - started > Timeout) { Fail($"超時（{Timeout:0} 秒）"); return; }
+            // Out of a ruin and home from there takes an escort longer than fetching someone next to the sub.
+            double limit = ByEscort ? EscortTimeout : Timeout;
+            if (now - started > limit) { Fail($"超時（{limit:0} 秒）"); return; }
             if (tripStarted)
             {
                 if (DivingGear.WornDivingGear(character, out float tank) == null || !HumanAIController.HasDivingSuit(character, 0f, false, false))
@@ -453,7 +503,16 @@ namespace CrewWorkPriorities
             }
 
             bool holding = character.SelectedCharacter == Patient;
-            if (wasHolding && !holding && ++lostGrips > MaxLostGrips)
+            if (wasHolding && !holding)
+            {
+                Vector2 apart = Patient.WorldPosition - character.WorldPosition;
+                var node = HumanAIController?.PathSteering?.CurrentPath?.CurrentNode;
+                DebugConsole.NewMessage($"[CWP 出艙救援] {character.Name} 抓不住 {Patient.Name}（第 {lostGrips + 1} 次，差 ({apart.X / 100f:0.0}, {apart.Y / 100f:0.0}) 公尺，" +
+                    $"在 {Storage.HullName(character.CurrentHull)}，{(character.IsClimbing ? "爬梯子" : character.AnimController.InWater ? "游泳" : "走路")}{(LocalPath.Active(character) ? "、正在繞過邊緣" : "")}" +
+                    $"{(node == null ? "" : $"，下一點 #{node.ID}{(node.Ladders != null ? "（梯子）" : "")}{(node.ConnectedDoor != null ? "（門）" : "")}")}）", Color.Gray);
+            }
+            // Out of a site there are more narrow spots than next to the sub (a beacon's airlock: 12 lost grips, home all the same).
+            if (wasHolding && !holding && ++lostGrips > (ByEscort ? MaxLostGrips * 4 : MaxLostGrips))
             {
                 Fail("一直抓不住傷患");
                 return;
@@ -473,6 +532,15 @@ namespace CrewWorkPriorities
                 if (destination == null) { DebugConsole.NewMessage($"[CWP 出艙救援] {character.Name} 抓住了 {Patient.Name}，往船內拖", Color.LightGreen); }
             }
             BringIn(now);
+        }
+
+        /// <summary>For the log of someone stuck with a body in tow: where it is and whether vanilla pulls it at all. Empty otherwise.</summary>
+        internal static string TowState(Character bot)
+        {
+            var body = bot.SelectedCharacter;
+            if (body == null || !body.IsIncapacitated) { return ""; }
+            Vector2 apart = body.WorldPosition - bot.WorldPosition;
+            return $"｜拖著 {body.Name}（差 ({apart.X / 100f:0.0}, {apart.Y / 100f:0.0}) 公尺，{(bot.AnimController.SimplePhysicsEnabled ? "簡化物理：拉不動" : "完整物理")}）";
         }
 
         private void Approach(double now)

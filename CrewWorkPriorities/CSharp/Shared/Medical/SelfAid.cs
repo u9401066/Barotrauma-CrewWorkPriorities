@@ -17,7 +17,6 @@ namespace CrewWorkPriorities
     {
         private const double Interval = 2.0;
         private const double HypoxiaInterval = 10.0;
-        private const float HeavyBleeding = 10f;
         private const float HypoxiaThreshold = 50f;
 
         private static readonly Dictionary<Character, double> nextUse = new Dictionary<Character, double>();
@@ -29,8 +28,7 @@ namespace CrewWorkPriorities
             if (character.IsIncapacitated || character.BothHandsDisabled || character.Inventory == null) { return; }
             double now = Timing.TotalTime;
             if (nextUse.TryGetValue(character, out double next) && now < next) { return; }
-            float vitality = AIObjectiveRescueAll.GetVitalityFactor(character);
-            bool critical = vitality < Patches.CriticalVitality || character.Bleeding > HeavyBleeding;
+            bool critical = Triage.Critical(character);
             var hypoxia = character.CharacterHealth.GetAffliction(AfflictionPrefab.OxygenLow.Identifier, allowLimbAfflictions: false);
             bool suffocating = hypoxia != null && hypoxia.Strength >= HypoxiaThreshold &&
                 character.OxygenAvailable < CharacterHealth.InsufficientOxygenThreshold;

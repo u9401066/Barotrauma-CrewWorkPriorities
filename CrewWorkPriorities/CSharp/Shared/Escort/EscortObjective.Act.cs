@@ -36,6 +36,7 @@ namespace CrewWorkPriorities
             switch (job)
             {
                 case Job.Suit: ActSuit(); break;
+                case Job.Avoid: ActAvoid(); break;
                 case Job.Follow: ActFollow(deltaTime); break;
                 case Job.Kit: ActKit(); break;
                 case Job.Treat: ActTreat(); break;
@@ -77,6 +78,7 @@ namespace CrewWorkPriorities
             if (keep != Job.Unload) { RemoveSubObjective(ref stow); }
             if (keep != Job.Home) { RemoveSubObjective(ref home); }
             if (keep != Job.Suit) { RemoveSubObjective(ref suitUp); }
+            if (keep != Job.Avoid) { RemoveSubObjective(ref avoid); }
             if (keep != Job.Pickup) { SetPick(null); }
             if (keep != Job.Mine) { SetMine(null); }
         }
@@ -90,6 +92,16 @@ namespace CrewWorkPriorities
             if (patient != null && character.SelectedCharacter == patient) { character.DeselectCharacter(); }
         }
 
+        private bool IsRearGuard
+        {
+            get
+            {
+                if (Role != EscortRole.Guard) { return false; }
+                var guards = Escort.TeamOf(Charge).Where(e => e.Role == EscortRole.Guard).ToList();
+                return guards.Count > 1 && guards.All(e => e.character.ID <= character.ID);
+            }
+        }
+
         private AIObjectiveGoTo EnsureFollow()
         {
             if (follow != null && !subObjectives.Contains(follow)) { follow = null; }
@@ -99,7 +111,8 @@ namespace CrewWorkPriorities
                 () => new AIObjectiveGoTo(Charge, character, objectiveManager, repeat: true, getDivingGearIfNeeded: true, priorityModifier: 1f)
                 {
                     CloseEnough = Rand.Range(80f, 100f),
-                    CloseEnoughMultiplier = Math.Min(1f + index * Rand.Range(0.8f, 1f), 4f),
+                    // The last of several guards stays farther back and covers the rear.
+                    CloseEnoughMultiplier = Math.Min(1f + index * Rand.Range(0.8f, 1f), 4f) + (IsRearGuard ? 2f : 0f),
                     ExtraDistanceOutsideSub = 100f,
                     ExtraDistanceWhileSwimming = 100f,
                     AllowGoingOutside = true,
@@ -140,15 +153,8 @@ namespace CrewWorkPriorities
                 return;
             }
             EndExit();
-            // Out in the water with the charge behind rock: after them along the route they swam.
             bool outside = character.CurrentHull == null && charge.CurrentHull == null;
-            if (outside && Vector2.DistanceSquared(character.WorldPosition, charge.WorldPosition) > 300f * 300f && !Trail.InSight(character, charge) &&
-                Trail.SteerAfter(character, charge, deltaTime))
-            {
-                RemoveSubObjective(ref follow);
-                if (Note("chase", Timing.TotalTime, 60.0)) { Escort.Log(character, $"看不到 {charge.Name}（中間有岩壁）→ 照他游過的路線跟過去"); }
-                return;
-            }
+            // Out of sight: along the route they swam (Travel.FollowOutside).
             var goTo = EnsureFollow();
             // In open water a straight swim (the level's waypoints often don't reach where the charge is).
             if (goTo != null && character.CurrentHull == null) { goTo.UsePathingOutside = !(outside && (Trail.InSight(character, charge) || Detour(charge))); }
@@ -156,9 +162,6 @@ namespace CrewWorkPriorities
             if (goTo != null && goTo.IsCloseEnough) { Scooters.PutAway(character, charge); }
         }
 
-        /// <summary>A way round through the level's waypoints is fine up to this many times the straight line, plus a bit.</summary>
-        private const float DetourFactor = 3f;
-        private const float DetourExtra = 1500f;
         private const double DetourTime = 15.0;
         private double noDetourUntil;
 
@@ -171,18 +174,8 @@ namespace CrewWorkPriorities
         {
             double now = Timing.TotalTime;
             if (now < noDetourUntil) { return true; }
-            var path = PathSteering?.CurrentPath;
-            if (path == null || path.Finished || path.Unreachable || path.Nodes.Count == 0 || path.CurrentIndex >= path.Nodes.Count) { return false; }
+            if (!Travel.FarRound(character, charge.WorldPosition, out float limit)) { return false; }
             float straight = Vector2.Distance(character.WorldPosition, charge.WorldPosition);
-            float limit = straight * DetourFactor + DetourExtra;
-            Vector2 at = character.WorldPosition;
-            float length = 0f;
-            for (int i = Math.Max(path.CurrentIndex, 0); i < path.Nodes.Count && length <= limit; i++)
-            {
-                length += Vector2.Distance(at, path.Nodes[i].WorldPosition);
-                at = path.Nodes[i].WorldPosition;
-            }
-            if (length <= limit) { return false; }
             noDetourUntil = now + DetourTime;
             PathSteering.ResetPath();
             if (Note("detour", now, 60.0)) { Escort.Log(character, $"照路點去找 {charge.Name} 要繞超過 {limit / 100f:0} 公尺（直線 {straight / 100f:0} 公尺）→ 不繞，直接游過去"); }
@@ -226,6 +219,39 @@ namespace CrewWorkPriorities
                 {
                     RemoveSubObjective(ref leave);
                     leaveRetry = Timing.TotalTime + 15.0;
+                });
+        }
+
+        private void ActAvoid()
+        {
+            ClearJobs(Job.Avoid);
+            var to = avoidTo;
+            if (avoid != null && (!subObjectives.Contains(avoid) || avoid.Target != to)) { RemoveSubObjective(ref avoid); }
+            if (to == null)
+            {
+                JobDone();
+                return;
+            }
+            TryAddSubObjective(ref avoid,
+                () => new AIObjectiveGoTo(to, character, objectiveManager, repeat: false, getDivingGearIfNeeded: false, priorityModifier: 1f, minimumCloseEnoughDistance: 60f)
+                {
+                    SpeakIfFails = false,
+                    DebugLogWhenFails = false,
+                    // Between a ruin's modules waypoints are in no room: "outside" to vanilla, which gave up at once.
+                    AllowGoingOutside = character.Submarine?.Info?.IsRuin == true,
+                    // Vanilla calls it there about a metre short: that can still be in it.
+                    requiredCondition = () => Hazards.At(character) == null
+                },
+                onCompleted: () =>
+                {
+                    RemoveSubObjective(ref avoid);
+                    JobDone();
+                },
+                onAbandon: () =>
+                {
+                    RemoveSubObjective(ref avoid);
+                    avoidTo = null;
+                    JobDone();
                 });
         }
 
@@ -280,7 +306,8 @@ namespace CrewWorkPriorities
                 return;
             }
             ClearJobs(Job.Treat);
-            if (treat == null) { Escort.Log(character, $"治療 {patient.Name}（生命 {AIObjectiveRescueAll.GetVitalityFactor(patient):0}%{(patient.IsIncapacitated ? "，倒地" : "")}）"); }
+            Escort.NoteTreating(patient);
+            if (treat == null) { Escort.Log(character, $"治療 {patient.Name}（生命 {AIObjectiveRescueAll.GetVitalityFactor(patient):0}%{(patient.IsIncapacitated ? "，倒地" : "")}{(Triage.Describe(patient) is string left ? $"，{left}" : "")}）"); }
             TryAddSubObjective(ref treat, () => new AIObjectiveRescue(character, patient, objectiveManager),
                 onCompleted: () =>
                 {
@@ -311,12 +338,14 @@ namespace CrewWorkPriorities
                 return;
             }
             ClearJobs(Job.Drag);
+            var patient = drag?.Patient ?? dragTarget ?? Charge;
             if (drag == null)
             {
-                Escort.Log(character, $"{Charge.Name} 倒地沒人能就地救 → 拖回船上");
-                Speech.Say(character, Talk.Alert, Topic.Escort, $"{Charge.DisplayName} 倒下了，我把他拖回船上！", $"cwpescortdrag{character.ID}", 30f);
+                Escort.Log(character, $"{patient.Name} 倒地沒人能就地救{(Triage.Describe(patient) is string left ? $"（{left}）" : "")} → 拖回船上");
+                Speech.Say(character, Talk.Alert, Topic.Escort, patient == Charge ? $"{patient.DisplayName} 倒下了，我把他拖回船上！" : $"{Charge.DisplayName}，{patient.DisplayName} 倒下了，我先把他拖回船上！",
+                    $"cwpescortdrag{character.ID}", 30f);
             }
-            TryAddSubObjective(ref drag, () => new AIObjectiveOutsideRescue(character, objectiveManager, Charge) { ByEscort = true },
+            TryAddSubObjective(ref drag, () => new AIObjectiveOutsideRescue(character, objectiveManager, patient) { ByEscort = true },
                 onCompleted: () =>
                 {
                     RemoveSubObjective(ref drag);
@@ -326,7 +355,7 @@ namespace CrewWorkPriorities
                 onAbandon: () =>
                 {
                     RemoveSubObjective(ref drag);
-                    LetGo(Charge);
+                    LetGo(patient);
                     dragRetry = Timing.TotalTime + 10.0;
                     JobDone();
                 });
@@ -394,7 +423,7 @@ namespace CrewWorkPriorities
 
         private void ActGiveAir()
         {
-            var charge = Charge;
+            var charge = airTarget ?? Charge;
             if (reach != null && (!subObjectives.Contains(reach) || reach.Target != charge)) { RemoveSubObjective(ref reach); }
             if (reach == null && Timing.TotalTime < giveAirUntil)
             {
@@ -533,6 +562,7 @@ namespace CrewWorkPriorities
             stow = null;
             home = null;
             suitUp = null;
+            avoid = null;
             leave = null;
             nextEval = 0.0;
         }

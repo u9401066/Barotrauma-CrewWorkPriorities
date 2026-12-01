@@ -22,6 +22,7 @@ namespace CrewWorkPriorities
         private static string Flag => Path.Combine(Dir, "devtest.flag");
         private static string CmdFile => Path.Combine(Dir, "devtest_cmd.txt");
         private static double next;
+        private static Level level;
         private static readonly List<(double At, string Name, Action Act)> scheduled = new List<(double, string, Action)>();
         private static int pass, fail;
 
@@ -38,13 +39,48 @@ namespace CrewWorkPriorities
 
         private static void Log(string text, Color? color = null) => DebugConsole.NewMessage($"[CWP 測試] {text}", color ?? Color.Cyan);
 
+        /// <summary>
+        /// Nobody connected counts as "every player infinitely far off": vanilla keeps all conscious bots in simple physics
+        /// (no dragging, colliders only), which isn't what a crew near its player does. "cwp:physics real" turns this off.
+        /// </summary>
+        private static bool fullPhysics = true;
+
+        private static void SetPhysics()
+        {
+            foreach (var c in Character.CharacterList)
+            {
+                if (!c.IsHuman || c.Params == null || c.Params.SimplePhysicsDistanceIndoors == (fullPhysics ? float.MaxValue : 2000f)) { continue; }
+                c.Params.SimplePhysicsDistanceIndoors = fullPhysics ? float.MaxValue : 2000f;
+                c.Params.SimplePhysicsDistanceOutdoors = fullPhysics ? float.MaxValue : 10000f;
+            }
+        }
+
+        private static string PhysicsReport()
+        {
+            var bots = Character.CharacterList.Where(c => c.IsBot && c.IsHuman && !c.IsDead).ToList();
+            return $"測試用{(fullPhysics ? "完整物理（像旁邊有玩家）" : "原版設定（沒有玩家：簡化物理）")}｜清醒的 bot {bots.Count(c => !c.IsIncapacitated)} 個，簡化物理 {bots.Count(c => !c.IsIncapacitated && c.AnimController.SimplePhysicsEnabled)} 個";
+        }
+
         private static void Think()
         {
             // A dedicated server with nobody connected counts "the whole crew down" and ends the round after 120 s.
 #if SERVER
             if (GameMain.Server != null && GameMain.GameSession?.IsRunning == true) { GameMain.Server.EndRoundTimer = 0f; }
 #endif
+            SetPhysics();
             double now = Timing.TotalTime;
+            if (Level.Loaded != level)
+            {
+                // A new round: what an unfinished scenario still had to do would act on characters that are gone.
+                if (scheduled.Count > 0) { Log($"換關卡 → 取消 {scheduled.Count} 個還沒做的測試步驟", Color.Orange); }
+                scheduled.Clear();
+                level = Level.Loaded;
+                Config.Enabled = true;
+                SiteRules(true);
+                Hazards.Settings.Enabled = Triage.Settings.Enabled = Escort.Settings.Formation = true;
+                CloseCombat.Trace = null;
+                OutsideRescue.Settings.Grip = true;
+            }
             for (int i = scheduled.Count - 1; i >= 0; i--)
             {
                 if (scheduled[i].At > now) { continue; }
@@ -98,8 +134,24 @@ namespace CrewWorkPriorities
                     int seconds = parts.Length > 1 && int.TryParse(parts[1], out int s) ? s : 60;
                     for (int t = 10; t <= seconds; t += 10) { After(t, "watch", () => Log(Bots())); }
                     break;
-                case "scenario": Scenario(parts.Length > 1 ? parts[1] : "", parts); break;
+                case "scenario":
+                    fullPhysics = !parts.Contains("real");
+                    OutsideRescue.Settings.FullPhysics = !parts.Contains("nofix");
+                    SetPhysics();
+                    Scenario(parts.Length > 1 ? parts[1] : "", parts);
+                    After(8, "physics report", () => Log(PhysicsReport()));
+                    break;
                 case "quiet": QuietTest(); break;
+                case "site": ForceSite(parts); break;
+                case "sites": Log(SitesReport()); break;
+                case "park": Park(parts.Length > 1 ? parts[1] : "wreck"); break;
+                case "physics":
+                    if (parts.Length > 1) { fullPhysics = parts[1] != "real"; SetPhysics(); }
+                    After(1, "physics report", () => Log(PhysicsReport()));
+                    break;
+                case "leaks": Log($"進水檢查：{(Site(parts.Length > 1 ? parts[1] : "beacon") is Submarine leaking ? $"{leaking.Info?.Name}，積水過半的房間 {Hull.HullList.Count(h => h.Submarine == leaking && h.WaterPercentage > 50f)}，{SeaWays(leaking)}" : "沒有這個地點")}"); break;
+                case "doors": Doors(parts); break;
+                case "look": Look(parts.Length > 1 ? parts[1] : ""); break;
                 case "shelves": Log(Shelves()); break;
                 default: Log($"不認得 cwp:{command}", Color.Orange); break;
             }
@@ -396,7 +448,7 @@ namespace CrewWorkPriorities
         private static void Scenario(string name, string[] parts)
         {
             if (Submarine.MainSub == null) { Log("沒有進行中的回合", Color.Orange); return; }
-            if (Outside(name, parts)) { return; }
+            if (Outside(name, parts) || Sites(name, parts) || Medical(name, parts)) { return; }
             var spawner = Entity.Spawner;
             switch (name)
             {

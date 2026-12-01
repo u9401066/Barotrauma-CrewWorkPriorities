@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!-- Crew Work Priorities: 陪同出艙 (escort). Order wheel → 移動 (movement) → 陪同出艙 → role. Logic: CSharp/Shared/Escort*.cs
      採礦 (mine): order wheel → 移動 (movement) → 採礦 → near me / around the sub; mines on its own, several trips. Logic: Mining.cs
+     探索工作 (site): order wheel → 移動 (movement) → 探索工作 → search the room you stand in / restore the beacon station. Logic: SiteWork.cs
      搬回船上 (haul): the command menu on any item you can pick up → a crewmate carries it (and the same kind lying close by) home. Logic: Haul.cs -->
 <Orders>
   <Order identifier="cwpescort"
@@ -29,6 +30,21 @@
     <OptionSprites>
       <Sprite name="Command_CwpMine_Near" texture="Content/UI/CommandUIBackground.png" sheetindex="4,7" sheetelementsize="128,128"/>
       <Sprite name="Command_CwpMine_Sub" texture="Content/UI/CommandUIAtlas.png" sourcerect="128,256,128,128"/>
+    </OptionSprites>
+  </Order>
+  <!-- autodismiss: a movement order replaces the one before; this one goes back to it (the escort) when it's done -->
+  <Order identifier="cwpsite"
+         assignmentpriority="80"
+         category="movement"
+         autodismiss="false"
+         options="search,restore"
+         mustmanuallyassign="true"
+         coloredwhencontrollinggiver="true"
+         displaygiverintooltip="true">
+    <Sprite name="Command_CwpSite" texture="Content/UI/CommandUIAtlas.png" sourcerect="128,256,128,128"/>
+    <OptionSprites>
+      <Sprite name="Command_CwpSite_Search" texture="Content/UI/CommandUIAtlas.png" sourcerect="896,512,128,128"/>
+      <Sprite name="Command_CwpSite_Restore" texture="Content/UI/CommandUIBackground.png" sheetindex="4,7" sheetelementsize="128,128"/>
     </OptionSprites>
   </Order>
   <Order identifier="cwphaul"

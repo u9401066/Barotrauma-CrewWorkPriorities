@@ -2,6 +2,7 @@ using Barotrauma;
 using Barotrauma.Items.Components;
 using Barotrauma.Networking;
 using FarseerPhysics;
+using FarseerPhysics.Dynamics;
 using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
@@ -207,19 +208,33 @@ namespace CrewWorkPriorities
             return actions.Count > 0 ? string.Join("；", actions) : null;
         }
 
+        /// <summary>Held up there again: the stretch of path is closed for this bot for a while. Null: no path.</summary>
+        internal static string Detour(Character character, HumanAIController ai) =>
+            Config.Enabled && Settings.Enabled && BlockEdge(character, ai.PathSteering?.CurrentPath, out string edge) ? $"{edge} 對他封鎖 {Settings.BlockSeconds:0} 秒，改走別條路" : null;
+
         public static void NodePenaltyPostfix(Character ___character, PathNode node, PathNode nextNode, ref float? __result)
         {
-            if (!Config.Enabled || blocks.Count == 0 || __result == null || ___character == null || !blocks.TryGetValue(___character, out var list)) { return; }
+            if (!Config.Enabled || __result == null || ___character == null) { return; }
             var a = node?.Waypoint;
             var b = nextNode?.Waypoint;
-            foreach (var block in list)
+            if (Travel.KeepsOutOf(___character, b))
             {
-                if ((block.From == a && block.To == b) || (block.From == b && block.To == a))
+                __result = null;
+                return;
+            }
+            if (blocks.Count > 0 && blocks.TryGetValue(___character, out var list))
+            {
+                foreach (var block in list)
                 {
-                    if (Timing.TotalTime < block.Until) { __result = null; }
-                    return;
+                    if ((block.From == a && block.To == b) || (block.From == b && block.To == a))
+                    {
+                        if (Timing.TotalTime >= block.Until) { break; }
+                        __result = null;
+                        return;
+                    }
                 }
             }
+            if (Hazards.Any) { __result += Hazards.Cost(___character, a, b); }
         }
 
         internal static void Finished(Character character, AIObjectiveBreach breach, bool success, string text)
@@ -314,6 +329,34 @@ namespace CrewWorkPriorities
             Speech.Say(character, Talk.Report, Topic.SelfRescue, $"我被困在艙外進不去，從{entry.DisplayName.Value}切開船殼進去，之後要補洞！", "cwpbreachwall", 60f);
             return $"從艙外用 {tool.Item.Name} 切開 {entry.DisplayName.Value} 的船殼（{sections.Length} 段，之後由補洞工作焊回）";
         }
+
+        /// <summary>
+        /// Following someone in a wreck or ruin it came to a door that won't open: cuts it with the cutter it carries,
+        /// unless a drier room would flood. Someone else at it already: true too. False: <paramref name="why"/> says why.
+        /// </summary>
+        internal static bool CutThrough(Character bot, HumanAIController ai, Door door, out string why)
+        {
+            why = null;
+            if (IsBreaching(bot) || breaches.Any(b => b.Key != bot && b.Value.Door == door && IsBreaching(b.Key))) { return true; }
+            if (!Config.Enabled || !Settings.Enabled || !Settings.CutDoors) { why = "切門的功能關著"; }
+            else if (!SafeToOpen(door, false)) { why = "切開會淹到乾的房間"; }
+            else if (!CanCut(door, bot, false)) { why = "這扇門切不開"; }
+            else if (FindCutter(bot, fetch: false) is not RepairTool cutter) { why = "身上沒有能用的切割器"; }
+            else if (cooldowns.TryGetValue(bot, out double until) && Timing.TotalTime < until) { why = "剛剛沒切開"; }
+            else
+            {
+                Start(bot, ai.ObjectiveManager, new AIObjectiveBreach(bot, ai.ObjectiveManager, cutter, door));
+                Speech.Say(bot, Talk.Report, Topic.SelfRescue, $"{door.Item.Name}焊死了，我用{cutter.Item.Name}切開！", "cwpbreachdoor", 60f);
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>A crewmate close by could cut it (it's on its way to the same door).</summary>
+        internal static bool OtherCutter(Character bot, Door door) =>
+            Settings.Enabled && Settings.CutDoors && SafeToOpen(door, false) && Character.CharacterList.Any(c => c != bot && Config.IsManagedBot(c) && WorldState.IsAvailable(c) &&
+                c.Submarine == door.Item.Submarine && Vector2.DistanceSquared(c.WorldPosition, door.Item.WorldPosition) < 1500f * 1500f &&
+                !(cooldowns.TryGetValue(c, out double until) && Timing.TotalTime < until) && FindCutter(c, fetch: false) != null);
 
         private static void Start(Character character, AIObjectiveManager manager, AIObjectiveBreach breach)
         {
@@ -433,6 +476,9 @@ namespace CrewWorkPriorities
         private const float WallTime = 90f;
         private const float EnterTime = 15f;
         private const float FriendlyClearance = 60f;
+        private const float BlockedTime = 12f;
+        private const float AimGain = 3f;
+        private const float MaxAim = 120f;
 
         public override Identifier Identifier { get; set; } = "cwp breach".ToIdentifier();
         public override bool ForceRun => true;
@@ -458,6 +504,8 @@ namespace CrewWorkPriorities
         private AIObjectiveGoTo goTo;
         private float elapsed;
         private float sinceProgress;
+        private float sinceFree;
+        private Vector2 aimOffset;
         private float enterTimer;
         private float lastValue = float.NaN;
         private bool entering;
@@ -621,23 +669,85 @@ namespace CrewWorkPriorities
                 SteeringManager.SteeringManual(deltaTime, -Vector2.Normalize(toTarget));
             }
             if (dist > reach && !character.IsClimbing) { return; }
-            Aim(target);
-            Vector2 barrel = target - item.WorldPosition;
-            if (item.body != null && Angle(item.body.TransformedRotation, barrel) < MathHelper.PiOver4 && !FriendlyInLine(item.WorldPosition, target))
+            // Like the mining cutter: by how much the beam misses is measured, and aimed that much the other way.
+            Vector2 muzzle = item.WorldPosition + tool.TransformedBarrelPos;
+            Vector2 forward = item.body == null ? Vector2.Normalize(toTarget) : new Vector2(MathF.Cos(item.body.TransformedRotation), MathF.Sin(item.body.TransformedRotation));
+            Vector2 toBeam = target - muzzle;
+            aimOffset += (toBeam - forward * Vector2.Dot(toBeam, forward)) * Math.Min(1f, AimGain * deltaTime);
+            if (aimOffset.LengthSquared() > MaxAim * MaxAim) { aimOffset = Vector2.Normalize(aimOffset) * MaxAim; }
+            Aim(target + aimOffset);
+            // Only with the beam on the target itself. It used to start anywhere within 45 degrees of it, and a plasma
+            // cutter damages hull walls: next to a hatch overhead it could cut the hull open instead.
+            string held = !BeamOnTarget(muzzle, forward, out string hits) ? $"光束會打到{hits}" : FriendlyInLine(item.WorldPosition, target) ? "隊友在射線上" : null;
+            if (held == null)
             {
+                sinceFree = 0f;
                 character.SetInput(InputType.Shoot, hit: false, held: true);
                 tool.Use(deltaTime, character);
+            }
+            else if ((sinceFree += deltaTime) > BlockedTime)
+            {
+                Fail($"{held}，{BlockedTime:0} 秒都沒辦法切");
+                return;
             }
             // Door: condition and weld both drop while cutting; wall: section damage rises.
             float value = Door != null ? Door.Item.Condition + Door.Stuck : -Wall.SectionDamage(section);
             if (!float.IsNaN(lastValue) && value < lastValue - 0.01f) { sinceProgress = 0f; }
-            else if ((sinceProgress += deltaTime) > StallTime)
+            // Not lined up: no reason to call it uncuttable.
+            else if (held == null && (sinceProgress += deltaTime) > StallTime)
             {
                 Fail($"切不動（{StallTime:0} 秒沒有進展）");
                 return;
             }
             lastValue = value;
         }
+
+        /// <summary>
+        /// The first solid thing the beam meets is what is to be cut: on its line and at both edges of its spread (vanilla
+        /// sways it by skill). With a wall between hand and muzzle vanilla starts the beam at that wall.
+        /// </summary>
+        private bool BeamOnTarget(Vector2 muzzle, Vector2 forward, out string hits)
+        {
+            hits = "別的東西";
+            var sub = Door != null ? Door.Item.Submarine : Wall.Submarine;
+            if (sub == null) { return false; }
+            // Walls and doors are in their own sub's frame, from outside as well.
+            Body Pick(Vector2 a, Vector2 b) => Submarine.PickBody(ConvertUnits.ToSimUnits(a - sub.Position), ConvertUnits.ToSimUnits(b - sub.Position), collisionCategory: Physics.CollisionWall);
+            if (Pick(character.AnimController.AimSourceWorldPos, muzzle) is Body wall && !IsTarget(wall))
+            {
+                hits = $"槍口前的{Solid(wall)}";
+                return false;
+            }
+            float spread = MathHelper.ToRadians(MathHelper.Lerp(tool.UnskilledSpread, tool.Spread, tool.DegreeOfSuccess(character))) / 2f;
+            foreach (float side in new[] { 0f, -spread, spread })
+            {
+                var direction = new Vector2(forward.X * MathF.Cos(side) - forward.Y * MathF.Sin(side), forward.X * MathF.Sin(side) + forward.Y * MathF.Cos(side));
+                var hit = Pick(muzzle, muzzle + direction * tool.Range);
+                if (hit != null && !IsTarget(hit))
+                {
+                    hits = Solid(hit);
+                    return false;
+                }
+                // Straight ahead it has to reach it; beside it nothing is fine.
+                if (side == 0f && hit == null)
+                {
+                    hits = "空的地方（沒對準）";
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        private bool IsTarget(Body body) => Door != null ? body.UserData == Door.Item : body.UserData == Wall;
+
+        private static string Solid(Body body) => body.UserData switch
+        {
+            Structure s => $"牆 {s.Prefab.Identifier}#{s.ID}",
+            Item i => i.Name,
+            Submarine => "船殼",
+            null => "別的東西",
+            var other => other.GetType().Name
+        };
 
         private void Aim(Vector2 target)
         {
@@ -692,13 +802,6 @@ namespace CrewWorkPriorities
             float length = ab.LengthSquared();
             float t = length < 0.0001f ? 0f : MathHelper.Clamp(Vector2.Dot(p - a, ab) / length, 0f, 1f);
             return Vector2.Distance(p, a + ab * t);
-        }
-
-        private static float Angle(float rotation, Vector2 to)
-        {
-            if (to.LengthSquared() < 0.0001f) { return 0f; }
-            Vector2 forward = new Vector2(MathF.Cos(rotation), MathF.Sin(rotation));
-            return MathF.Acos(MathHelper.Clamp(Vector2.Dot(forward, Vector2.Normalize(to)), -1f, 1f));
         }
 
         private void Succeed(string text)

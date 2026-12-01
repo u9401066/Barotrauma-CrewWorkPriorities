@@ -163,12 +163,9 @@ namespace CrewWorkPriorities
 
         private static bool Armed(Character c) => c.IsHuman && c.HeldItems.Any(i => i.GetComponent<RangedWeapon>() != null);
 
-        private const float HeavyBleeding = 10f;
-
-        /// <summary>A crewmate of ours down, critical or bleeding hard.</summary>
+        /// <summary>A crewmate of ours down, critical, bleeding hard or about to pass out.</summary>
         internal static bool BadlyHurt(Character c) =>
-            c.IsHuman && c.IsOnPlayerTeam && !c.IsDead &&
-            (c.IsIncapacitated || c.Bleeding > HeavyBleeding || AIObjectiveRescueAll.GetVitalityFactor(c) < Patches.CriticalVitality);
+            c.IsHuman && c.IsOnPlayerTeam && !c.IsDead && Triage.Critical(c);
 
         /// <summary>An active hostile within <see cref="Reach"/> of either: a fight is on (whether or not it's close).</summary>
         internal static bool InFight(Character medic, Character patient) =>

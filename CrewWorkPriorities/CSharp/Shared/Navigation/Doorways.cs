@@ -134,6 +134,7 @@ namespace CrewWorkPriorities
             Trace = false;
             waitSince.Clear();
             buttonDoors.Clear();
+            lastPress.Clear();
             doorButtons.Clear();
             notes.Clear();
             unusedSince.Clear();
@@ -196,9 +197,20 @@ namespace CrewWorkPriorities
             catch (Exception e) { Patches.Log("Doorways.CheckDoors", e); }
         }
 
-        /// <summary>Presses a door (or its button) on purpose: no second-guessing which door is meant.</summary>
+        private const double PressGap = 1.5;
+        private static readonly Dictionary<Item, (Character Who, double At)> lastPress = new Dictionary<Item, (Character, double)>();
+
+        /// <summary>
+        /// Presses a door (or its button) on purpose: no second-guessing which door is meant. Not right after someone
+        /// else did: most buttons toggle, and two bots "shutting" the same airlock behind them left it open.
+        /// </summary>
         internal static bool Press(Item button, Character character)
         {
+            var key = DoorOf(button)?.Item ?? button;
+            double now = Timing.TotalTime;
+            if (lastPress.TryGetValue(key, out var last) && last.Who != character && now - last.At < PressGap) { return false; }
+            if (lastPress.Count > 64) { lastPress.Clear(); }
+            lastPress[key] = (character, now);
             direct = true;
             try { return button.TryInteract(character, ignoreRequiredItems: false, forceSelectKey: true, forceUseKey: false); }
             finally { direct = false; }

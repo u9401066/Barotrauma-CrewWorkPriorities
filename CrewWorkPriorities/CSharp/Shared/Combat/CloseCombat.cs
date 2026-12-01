@@ -547,8 +547,8 @@ namespace CrewWorkPriorities
         {
             var foes = Shapes(enemy).Select(s => (s.Limb, s.A - muzzle, s.B - muzzle, s.Radius)).ToList();
             var mates = friends.SelectMany(f => Shapes(f).Select(s => (s.Limb, s.A - muzzle, s.B - muzzle, s.Radius + LaneWidth + Drift(bot, f)))).ToList();
-            // Out in the water there is room to move aside: never through a crewmate.
-            bool through = Settings.PierceFriends && bot.CurrentHull != null;
+            // Out in the water, or in a flooded room out there, there is room to move aside: never through a crewmate.
+            bool through = Settings.PierceFriends && bot.CurrentHull != null && !(bot.AnimController.InWater && WorldState.IsSite(bot.Submarine));
             int pierce = Math.Max(projectile?.MaxTargetsToHit ?? 1, 1);
             float weaponHalf = gun.GetSpread(bot) / 2f;
             float roundSpread = MathHelper.ToRadians(projectile?.Spread ?? 0f);

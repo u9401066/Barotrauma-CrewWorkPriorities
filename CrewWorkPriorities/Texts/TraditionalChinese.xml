@@ -26,4 +26,13 @@
   <orderdialog.cwphaul>[name]，把這個搬回船上收好！</orderdialog.cwphaul>
   <orderdialogself.cwphaul>我把它搬回船上。</orderdialogself.cwphaul>
   <orderdialog.dismissed.cwphaul>[name]，先不用搬了。</orderdialog.dismissed.cwphaul>
+  <ordername.cwpsite>探索工作</ordername.cwpsite>
+  <orderoptions.cwpsite>搜索這個房間,修復信標站</orderoptions.cwpsite>
+  <orderdialog.cwpsite>[name]，在這裡做點事！</orderdialog.cwpsite>
+  <orderdialog.cwpsite.search>[name]，搜索這個房間，值錢的帶走！</orderdialog.cwpsite.search>
+  <orderdialog.cwpsite.restore>[name]，把這座信標站修好！</orderdialog.cwpsite.restore>
+  <orderdialogself.cwpsite>我來處理這裡。</orderdialogself.cwpsite>
+  <orderdialogself.cwpsite.search>我來搜這個房間。</orderdialogself.cwpsite.search>
+  <orderdialogself.cwpsite.restore>我來修這座信標站。</orderdialogself.cwpsite.restore>
+  <orderdialog.dismissed.cwpsite>[name]，這裡先不用管了。</orderdialog.dismissed.cwpsite>
 </infotexts>

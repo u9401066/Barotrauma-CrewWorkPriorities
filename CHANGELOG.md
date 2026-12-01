@@ -4,6 +4,82 @@ All notable changes. Versions before 2.6.0 targeted Barotrauma 1.13; from 2.6.0 
 plugin. The in-game documentation (`priorities.xml`, Traditional Chinese) has the full notes per version.
 [繁體中文](CHANGELOG.zh-TW.md)
 
+## [2.14.0] - 2026-12-01
+
+Exploring wrecks, ruins, beacon stations and hostile or abandoned outposts with several escorts. You lead; each bot gets
+its own *Escort me outside* order.
+
+### Added
+- **Moving around sites** (`<Sites>`): bots leave a site before heading anywhere outside it (vanilla has no path from inside one sub
+  to another, so they stood there until their air ran out). Where vanilla has no path, or only a long way round, they follow
+  the way their leader went. Swimmers caught on the edge of an opening look for a way around it, and bots that fall behind
+  ask you to wait. Linked airlocks (the inner door opens only once the outer one is shut) are used together. A door welded or
+  jammed shut is cut open by someone who carries a cutter, unless a drier room would flood; otherwise the bots say why and
+  wait at the door.
+- **Hazards** (`<Hazards>`): fire, pressure beyond the suit's limit, active gas, acid and artifacts (by their effects, modded
+  ones included), discharge coils and automatic turrets. Bots go around them, or stop at the edge and say what and where.
+  Places where someone was burned or irradiated without a visible cause are remembered for a while. Mild effects (nausea,
+  hallucinations) are reported but don't split the team.
+- **Air and ammo** (`<Supplies>`): air left at each person's measured use is compared with the way home. Bots remind you in
+  time; those that can't wait go back for air and then return, unless a crewmate gives them a tank. Guards report when they
+  run out of ammo.
+- **Injury forecast** (`<Triage>`): how long until someone passes out or dies, by vanilla's own rules. First aid, self-aid,
+  falling back, outside rescue and escorts all use it to decide who goes first. The idea of watching how vitality changes comes
+  from HealthTimer (3842136273); none of its code is used.
+- **New order *Exploration work*** (`<SiteWork>`), for bots already in the site. *Search this room* takes the most valuable
+  things that fit and reports what couldn't be carried. *Restore the beacon station* repairs devices, welds holes and inserts
+  the fuel rods the bot carries. Starting the reactor, wiring and switching the sonar to active are left to you, and the
+  bot lists what's still missing.
+
+### Changed
+- **Downed crewmates**: escorts treat each other, most urgent first. Without anyone to treat them, or after 40 s, a helper
+  drags them home. A spare tank can also go to a crewmate who is nearly out of air.
+- **Fighting inside sites**: guards with a clear shot hold their ground instead of chasing enemies into unseen rooms, defend
+  teammates as well as you, use the swimming formation in flooded rooms and don't shoot through crewmates there. With two or
+  more guards, one hangs back as the rear guard.
+- **Dragging under water** (`<OutsideRescue grip>`): the torso is held as well, as vanilla does on ladders. Vanilla slows the
+  dragger the further behind the body is (half speed at 1 m, stopped at 1.5 m).
+
+### Fixed
+- **Escort medics never treated downed teammates**: downed crew weren't counted as part of the team.
+- **Draggers far from every player didn't move the casualty.** By default, vanilla switches bots more than 20 m (indoors) or 100 m
+  (outside) from every player to simple physics, where dragging has no effect. Bots dragging an unconscious human now
+  stay out of it (`<OutsideRescue fullphysics>`).
+- **Cutting doors and hulls**: bots fired the cutter whenever it pointed within 45° of the target, and plasma cutters damage
+  hull walls. Now the first thing the beam (including its spread) would hit must be the target; after 12 s without a clear
+  shot, the bot gives up and calls for help.
+- **Two bots pressing the same door button** could undo each other, as most buttons toggle. For 1.5 s after one bot presses a
+  door's button, CWP's door actions won't have another bot press it. In the test beacon, crew had been left behind a linked airlock.
+
+### Tested
+On a dedicated server with no players connected (K-01 Nautilus, one seed with one wreck, one beacon and one ruin). Full physics
+was forced, as when a player is nearby. Each result below is from one run in its own round unless noted, and on/off runs used
+different crews. The wreck and fire runs predate the last airlock and button changes.
+- **Leader suddenly back aboard:**
+  - Wreck: 3 of 3 crew home after 60 s; after 240 s with the four `<Sites>` rules off.
+  - Ruin: all 3 got in. In two runs, 2 of 3 were home after 240 s (the third was outside, still on the way), and 3 of 3
+    after 210 s. With the rules off, 1 of 3 was with the leader at the innermost point and none were home after 240 s.
+  - Beacon: 3 of 3 home in all three runs (60, 60 and 180 s). Just before the button fix, 1 of 3 runs succeeded.
+- **Fire in the beacon:** nobody entered the burning area and all 3 stayed at 100 % health. With `<Hazards>` off, all 3 died.
+- **Casualty with no medicine, dragged out of the wreck:** back aboard alive after 56 s and 72 s in two runs, the second before
+  the final clean-up (they would die after about 110 s). Survival after that wasn't tested. In a test that kept the casualty
+  alive, with no player nearby and an earlier build, the physics fix took 72 s; without it they were still in the wreck after 300 s.
+- **Fights against 4 crawlers:** with the new rules, all were killed in the wreck (24 s) and the beacon (28 s) with nobody hurt.
+  These runs had no comparison with the rules off.
+- **Welded door in the wreck** (tested in vanilla's simple physics only): with cutters, one bot cut it open and all 3 were with
+  the leader at the 30 s check, with no wall damage. Without cutters, they waited at the door.
+- **Self-test:** 35/35. Server CPU with the crew aboard was 145.6 ms/s with CWP on and 138.4 ms/s off, a difference within the
+  variation between samples. A team exploring wasn't measured.
+
+### Known limits
+- **Not tested:** real players; other wrecks, beacons, ruins or subs; hostile outposts; Thalamus, turrets and coils; a suit
+  that can't take the pressure; cutting into a hull from outside with the new beam check. Room search, beacon repair, the
+  injury forecast, air and ammo warnings, sharing tanks, gas and depth limits were only tested in vanilla's simple physics.
+- **Cutting a hatch overhead from a ladder** didn't work in the beacon test; each attempt was blocked by crewmates in the beam.
+- **Not handled:** collapsing passages and sudden flooding have no rules of their own, and guards don't choose positions
+  beside doorways.
+- **The test beacon flooded by itself** within about a minute of the round starting, even with no bots in it. The cause wasn't found.
+
 ## [2.13.0] - 2026-12-01
 
 ### Added

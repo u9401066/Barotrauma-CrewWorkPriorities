@@ -15,19 +15,19 @@ CWP stops loading the console shows `Package Error: Crew Work Priorities: Compil
 
 ## How CWP stays compatible
 
-- **No content overrides.** CWP adds three orders (*Escort me outside*, *Haul it aboard*, *Go mining*) and their texts. It never
+- **No content overrides.** CWP adds four orders (*Escort me outside*, *Haul it aboard*, *Go mining*, *Exploration work*) and their texts. It never
   overrides items, afflictions, jobs or characters, so it cannot conflict with content mods at the XML level.
 - **Modded content recognised by function, not by name.** Weapons by their components and ammo requirements (read the
   way vanilla reads them, `tags=` included), medicine by its treatment data, diving gear and tanks by tags, cabinets by
   what they hold and where they are, exits by doors and openings. `cwp_catalog` writes how every item was classified;
   `<Weapon>` in `priorities.xml` fixes a misrecognised weapon.
-- **Behaviour only, in isolated patches.** Harmony patches on 55 game methods, all bot behaviour (objective priorities and
+- **Behaviour only, in isolated patches.** Harmony patches on 59 game methods, all bot behaviour (objective priorities and
   validity, combat, rescue, steering, storage). A feature's error is caught and logged without stopping the others;
   a game method that no longer exists only disables that one patch.
 - **Server-side.** All of it runs where the bots are simulated (the server, or single player). Client-only mods
   (rendering, HUD, performance plugins) don't touch it.
 - **Every feature can be switched off** (`enabled="false"` in its section) if it clashes with another mod.
-- **Compatibility report.** At the first round start: `[CWP 相容] CWP 改了 55 個原版方法；…` lists other mods (C# and
+- **Compatibility report.** At the first round start: `[CWP 相容] CWP 改了 59 個原版方法；…` lists other mods (C# and
   Lua) that patch the same methods; `cwp_compat` shows it any time.
 
 ## Tested with
@@ -85,6 +85,8 @@ What can differ from sub to sub:
 - **Other bot AI mods** (that rewrite objective priorities, following or combat) may fight over the same decisions. The
   compatibility report names them; disable one side's overlapping feature.
 - Bot chat lines and console logs are in Traditional Chinese (English lines in progress).
+- Exploring (2.14.0) has been tested with one wreck, one beacon station and one ruin, on a server with no players connected.
+  Hostile outposts, Thalamus, automatic turrets and real players haven't been tested. See the changelog for details.
 - Wrecks: only items lying loose can be ordered to be hauled (items in cabinets can't be clicked in the world).
 
 ## Reporting a problem

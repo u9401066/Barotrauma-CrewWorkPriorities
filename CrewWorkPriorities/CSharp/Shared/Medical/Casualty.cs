@@ -23,7 +23,6 @@ namespace CrewWorkPriorities
     {
         internal const float WoundedVitality = 30f;
         private const float RecoveredVitality = 50f;
-        private const float HeavyBleeding = 20f;
         private const float StoppedBleeding = 5f;
         /// <summary>What the deferred work drops to: above idling, below everything that matters.</summary>
         internal const float DeferredPriority = 10f;
@@ -58,7 +57,7 @@ namespace CrewWorkPriorities
             bool wounded = states.TryGetValue(c, out var state);
             if (wounded)
             {
-                if (vitality >= RecoveredVitality && c.Bleeding < StoppedBleeding)
+                if (vitality >= RecoveredVitality && c.Bleeding < StoppedBleeding && !Triage.Urgent(c))
                 {
                     End(c, manager, $"傷勢穩定了（生命 {vitality:0}%）→ 回去工作");
                     return;
@@ -66,11 +65,13 @@ namespace CrewWorkPriorities
             }
             else
             {
-                if (vitality >= WoundedVitality && c.Bleeding <= HeavyBleeding) { return; }
+                // Hypoxia alone is for diving gear and fresh air, not for the medic.
+                bool fading = Triage.Urgent(c) && c.Oxygen > 50f;
+                if (vitality >= WoundedVitality && c.Bleeding <= Triage.SevereBleeding && !fading) { return; }
                 state = new State { Since = Timing.TotalTime };
                 states[c] = state;
                 var medic = Caregiver(c);
-                DebugConsole.NewMessage($"[CWP 傷兵] {c.Name} 重傷（生命 {vitality:0}%、出血 {c.Bleeding:0}，在 {Storage.HullName(c.CurrentHull)}）→ 先退下來" +
+                DebugConsole.NewMessage($"[CWP 傷兵] {c.Name} 重傷（生命 {vitality:0}%、出血 {c.Bleeding:0}{(Triage.Describe(c) is string left ? $"、{left}" : "")}，在 {Storage.HullName(c.CurrentHull)}）→ 先退下來" +
                     (medic != null ? $"找 {medic.Name} 治療，手上的工作先放著" : "，船上沒有能治療的人，靠自己身上的藥"), Color.Orange);
                 Speech.Say(c, Talk.Help, Topic.Medic, medic != null ? $"我傷得很重，先退下來找{medic.DisplayName}包紮！" : "我傷得很重，先退下來！", $"cwpwounded{c.ID}", 60f, fresh: true);
             }

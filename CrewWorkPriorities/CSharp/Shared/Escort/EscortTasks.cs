@@ -200,6 +200,18 @@ namespace CrewWorkPriorities
     {
         private const double WalkLimit = 90.0;
         private const double OutLimit = 30.0;
+        /// <summary>How long it waits for a linked airlock's inner door, and how often it looks for a way again.</summary>
+        private const double InnerWait = 75.0;
+        private const double InnerRetry = 3.0;
+        /// <summary>With the outer door shut this long and the inner one still not open, it's cut (or help is called).</summary>
+        private const double InnerCut = 20.0;
+        private double innerSince = double.NaN;
+        private double outerShutSince = double.NaN;
+        private double outerOpenSince = double.NaN;
+        /// <summary>The outer door still open this long with nobody shutting it: the leader is asked to.</summary>
+        private const double OuterOpen = 30.0;
+        private double innerNote;
+        private double nextTry;
 
         public override Identifier Identifier { get; set; } = "cwp leave sub".ToIdentifier();
         public override bool AllowOutsideSubmarine => true;
@@ -210,7 +222,16 @@ namespace CrewWorkPriorities
         private const double LogInterval = 15.0;
         private static readonly Dictionary<Character, (string Text, double At)> lastLog = new Dictionary<Character, (string, double)>();
 
-        internal static void ResetLog() => lastLog.Clear();
+        internal static void ResetLog()
+        {
+            lastLog.Clear();
+            heading.Clear();
+        }
+
+        private static readonly Dictionary<Character, double> heading = new Dictionary<Character, double>();
+
+        /// <summary>On its way out of the sub it's in right now.</summary>
+        internal static bool IsHeadingOut(Character c) => heading.TryGetValue(c, out double at) && Timing.TotalTime - at < 3.0;
 
         private readonly Func<Vector2> toward;
         private readonly Func<Hull> preferred;
@@ -226,10 +247,14 @@ namespace CrewWorkPriorities
 
         public Hull Exit => exitHull;
 
-        public AIObjectiveLeaveSub(Character character, AIObjectiveManager objectiveManager, Func<Vector2> toward, Func<Hull> preferred, string purpose)
+        private readonly Func<bool> needed;
+
+        /// <param name="needed">False once it has no reason to leave any more (the one it follows came back in).</param>
+        public AIObjectiveLeaveSub(Character character, AIObjectiveManager objectiveManager, Func<Vector2> toward, Func<Hull> preferred, string purpose, Func<bool> needed = null)
             : base(character, objectiveManager, 1f)
         {
             AbandonWhenCannotCompleteSubObjectives = false;
+            this.needed = needed;
             this.toward = toward;
             this.preferred = preferred;
             this.purpose = purpose;
@@ -243,9 +268,68 @@ namespace CrewWorkPriorities
 
         public override bool CheckObjectiveState()
         {
-            if (!finished && character.CurrentHull == null) { Finish(true); }
+            if (!finished && IsOut() && !shutting && Travel.ShutBehind(character, exitHull, out _) == null) { Finish(true); }
             return finished && !Abandon;
         }
+
+        private bool shutting;
+        private double shutUntil;
+
+        /// <summary>Someone's still in there and the outer door being open keeps the inner one shut: shuts it from outside.</summary>
+        private bool ShutBehind(float deltaTime)
+        {
+            double now = Timing.TotalTime;
+            if (shutting && now > shutUntil) { return false; }
+            var button = Travel.ShutBehind(character, exitHull, out var outer);
+            if (button == null || character.CurrentHull != null) { return false; }
+            if (!shutting)
+            {
+                shutting = true;
+                shutUntil = now + 12.0;
+                Escort.Log(character, $"裡面還有人 → 從外面關上 {outer.Item.Name}，讓裡面的門能打開", Color.LightBlue);
+            }
+            RemoveSubObjective(ref goTo);
+            // Not on anyone coming out right now.
+            if (Character.CharacterList.Any(c => c != character && !c.IsDead && c.IsOnPlayerTeam && Vector2.DistanceSquared(c.WorldPosition, outer.Item.WorldPosition) < 200f * 200f))
+            {
+                SteeringManager.Reset();
+                return true;
+            }
+            if (character.CanInteractWith(button, checkLinked: false))
+            {
+                SteeringManager.Reset();
+                if ((pressTimer -= deltaTime) <= 0f)
+                {
+                    pressTimer = 1.5f;
+                    Doorways.Press(button, character);
+                }
+                return true;
+            }
+            Vector2 to = button.WorldPosition - character.WorldPosition;
+            if (to.LengthSquared() > 1f) { SteeringManager.SteeringManual(deltaTime, Vector2.Normalize(to)); }
+            return true;
+        }
+
+        /// <summary>
+        /// Clear of the way out, not just halfway through it: there vanilla turns straight for its goal again and swims
+        /// back in, over and over.
+        /// </summary>
+        private bool IsOut()
+        {
+            if (character.CurrentHull != null)
+            {
+                outSince = double.NaN;
+                return false;
+            }
+            if (double.IsNaN(outSince)) { outSince = Timing.TotalTime; }
+            // A ruin's porch is the ruin's but in no room, and turns a corner: out of the rooms for a while counts too.
+            return exitGap == null || character.Submarine == null || Timing.TotalTime - outSince > OutTime ||
+                Vector2.DistanceSquared(character.WorldPosition, exitGap.WorldPosition) > ClearOf * ClearOf;
+        }
+
+        private const float ClearOf = 220f;
+        private const double OutTime = 4.0;
+        private double outSince = double.NaN;
 
         /// <summary>
         /// The sea door, hatch or opening of a way out (a broken door is an open one). Out of a wreck or a ruin a hole in
@@ -253,9 +337,17 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static Gap SeaGap(Hull hull, bool holes = false) =>
             hull.ConnectedGaps.FirstOrDefault(g => !g.IsRoomToRoom && g.ConnectedDoor != null) ??
-            hull.ConnectedGaps.FirstOrDefault(g => !g.IsRoomToRoom && g.ConnectedDoor == null && (holes || g.ConnectedWall == null) && g.Open > 0.5f && g.Size >= 50f);
+            hull.ConnectedGaps.FirstOrDefault(g => !g.IsRoomToRoom && g.ConnectedDoor == null && (holes || g.ConnectedWall == null) && g.Open > 0.5f && g.Size >= 50f && Passable(g));
 
-        private static Vector2 Outward(Gap gap, Hull hull) =>
+        /// <summary>Nothing solid across the opening (a ruin's openings can have a wall right behind them).</summary>
+        private static bool Passable(Gap gap)
+        {
+            if (gap.Submarine == null) { return true; }
+            Vector2 across = gap.IsHorizontal ? new Vector2(120f, 0f) : new Vector2(0f, 120f);
+            return Submarine.PickBody(ConvertUnits.ToSimUnits(gap.Position - across), ConvertUnits.ToSimUnits(gap.Position + across), collisionCategory: Physics.CollisionWall) == null;
+        }
+
+        internal static Vector2 Outward(Gap gap, Hull hull) =>
             gap.IsHorizontal ? new Vector2(Math.Sign(gap.WorldPosition.X - hull.WorldPosition.X), 0f) : new Vector2(0f, Math.Sign(gap.WorldPosition.Y - hull.WorldPosition.Y));
 
         /// <summary>The way out on the far side of the sub (or behind rock) is worth this much of a detour less.</summary>
@@ -288,6 +380,7 @@ namespace CrewWorkPriorities
                 if (ai != null && ai.UnreachableHulls.Contains(hull)) { continue; }
                 var gap = SeaGap(hull, holes: !ours);
                 if (gap == null) { continue; }
+                if (!ours && hull != prefer && !LocalPath.LeadsOut(gap, Outward(gap, hull))) { continue; }
                 float score = hull == prefer ? 0f : Vector2.Distance(gap.WorldPosition, goal) + Vector2.Distance(gap.WorldPosition, character.WorldPosition) * 0.5f +
                     (ours && !ClearFrom(gap, hull, goal) ? BlockedExit : 0f);
                 if (score >= bestScore) { continue; }
@@ -310,15 +403,21 @@ namespace CrewWorkPriorities
         public override void Act(float deltaTime)
         {
             if (finished) { return; }
-            if (character.CurrentHull == null)
+            if (IsOut())
+            {
+                if (!ShutBehind(deltaTime)) { Finish(true); }
+                return;
+            }
+            double now = Timing.TotalTime;
+            heading[character] = now;
+            if (character.CurrentHull != null && needed?.Invoke() == false)
             {
                 Finish(true);
                 return;
             }
-            double now = Timing.TotalTime;
             if (exitHull == null || exitHull.Removed || exitGap == null)
             {
-                if (!PickExit())
+                if (character.CurrentHull == null || !PickExit())
                 {
                     Escort.Log(character, $"{Storage.HullName(character.CurrentHull)} 這艘船找不到能出去的出口", Color.Orange);
                     Finish(false);
@@ -331,6 +430,13 @@ namespace CrewWorkPriorities
                 if (!lastLog.TryGetValue(character, out var last) || last.Text != text || now - last.At > LogInterval) { Escort.Log(character, text); }
                 lastLog[character] = (text, now);
             }
+            // Not in the exit room any more (the inner door opened, or the water pushed it out): that time starts again.
+            if (!double.IsNaN(arrived) && character.CurrentHull != null && character.CurrentHull != exitHull &&
+                Vector2.DistanceSquared(character.WorldPosition, exitGap.WorldPosition) >= 160f * 160f)
+            {
+                arrived = double.NaN;
+                started = now;
+            }
             bool hasArrived = !double.IsNaN(arrived);
             if (hasArrived ? now - arrived > OutLimit : now - started > WalkLimit)
             {
@@ -339,9 +445,14 @@ namespace CrewWorkPriorities
             }
             var gap = exitGap;
             bool atGap = Vector2.DistanceSquared(character.WorldPosition, gap.WorldPosition) < 160f * 160f;
-            if (character.CurrentHull != exitHull && !atGap)
+            if (character.CurrentHull != null && character.CurrentHull != exitHull && !atGap)
             {
                 var hull = exitHull;
+                if (now < nextTry)
+                {
+                    SteeringManager.Reset();
+                    return;
+                }
                 TryAddSubObjective(ref goTo,
                     () => new AIObjectiveGoTo(hull, character, objectiveManager, repeat: false, getDivingGearIfNeeded: false, priorityModifier: 1f, minimumCloseEnoughDistance: 60f)
                     {
@@ -350,7 +461,11 @@ namespace CrewWorkPriorities
                         DebugLogWhenFails = false
                     },
                     onCompleted: () => RemoveSubObjective(ref goTo),
-                    onAbandon: () => Drop($"走不到 {Storage.HullName(hull)} → 換一個出口"));
+                    onAbandon: () =>
+                    {
+                        if (AwaitInner(hull)) { RemoveSubObjective(ref goTo); }
+                        else { Drop($"走不到 {Storage.HullName(hull)} → 換一個出口"); }
+                    });
                 return;
             }
             // In the exit room: open the way and swim out through it.
@@ -358,7 +473,14 @@ namespace CrewWorkPriorities
             var door = gap.ConnectedDoor;
             if (door != null && !door.IsOpen && !door.IsBroken)
             {
-                var button = door.HasIntegratedButtons ? (door.HasAccess(character) ? door.Item : null) : DoorControl.FindButton(door, character, exitHull);
+                if (character.CurrentHull == exitHull && Travel.WaitForOthers(character, exitHull))
+                {
+                    arrived = now;
+                    RemoveSubObjective(ref goTo);
+                    SteeringManager.Reset();
+                    return;
+                }
+                var button = DoorControl.FindButton(door, character, exitHull);
                 if (button == null)
                 {
                     Drop($"{Storage.HullName(exitHull)} 的 {door.Item.Name} 打不開（沒權限或沒有開關）→ 換一個出口");
@@ -392,6 +514,47 @@ namespace CrewWorkPriorities
                 Vector2 direction = outside - character.WorldPosition;
                 if (direction.LengthSquared() > 1f) { SteeringManager.SteeringManual(deltaTime, Vector2.Normalize(direction)); }
             }
+        }
+
+        /// <summary>
+        /// No way to a linked airlock because its inner door is shut: those in there (or outside) have the outer one open,
+        /// and it opens once that is shut again. Waits for it, still on its way out (so the others wait too). One bot
+        /// dropped the only exit 17 times like this and was left behind in a beacon.
+        /// </summary>
+        private bool AwaitInner(Hull hull)
+        {
+            if (WorldState.IsCrewSub(hull.Submarine) || !Travel.Linked(hull, character, out var outer, out bool innerShut) || !innerShut) { return false; }
+            double now = Timing.TotalTime;
+            if (double.IsNaN(innerSince)) { innerSince = now; }
+            if (now - innerSince > InnerWait) { return false; }
+            nextTry = now + InnerRetry;
+            if (outer.IsOpen)
+            {
+                outerShutSince = double.NaN;
+                if (double.IsNaN(outerOpenSince)) { outerOpenSince = now; }
+                if (now - outerOpenSince > OuterOpen)
+                {
+                    Speech.Say(character, Talk.Help, Topic.Escort, $"{Storage.HullName(hull)}外面的門開著，裡面的門就不會開，我出不去！請從外面把 {outer.Item.Name} 關上！",
+                        $"cwpouteropen{character.ID}", 45f, crew: true);
+                }
+            }
+            else
+            {
+                outerOpenSince = double.NaN;
+                if (double.IsNaN(outerShutSince)) { outerShutSince = now; }
+            }
+            bool stuck = now - outerShutSince > InnerCut;
+            string why = null;
+            var inner = Travel.InnerDoor(hull, character);
+            if (stuck && inner != null && SelfRescue.CutThrough(character, HumanAIController, inner, out why)) { why = "正在切開"; }
+            if (now >= innerNote)
+            {
+                innerNote = now + 20.0;
+                Escort.Log(character, $"{Storage.HullName(hull)}是連動的氣閘，裡面的門關著 → 等它打開（外面的門{(outer.IsOpen ? "開著" : $"關了 {(double.IsNaN(outerShutSince) ? 0.0 : now - outerShutSince):0} 秒")}、" +
+                    $"氣閘積水 {hull.WaterPercentage:0}%、裡門耐久 {inner?.Item.ConditionPercentage ?? 0f:0}%{(why == null ? "" : $"，{why}")}）", Color.Orange);
+                if (stuck && why != "正在切開") { Speech.Say(character, Talk.Help, Topic.Escort, $"{Storage.HullName(hull)}裡面的門打不開，{why ?? "需要有人幫忙"}，我還在{Storage.HullName(character.CurrentHull)}！", $"cwpinnerdoor{character.ID}", 60f); }
+            }
+            return true;
         }
 
         private void Finish(bool success)

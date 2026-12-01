@@ -440,7 +440,7 @@ namespace CrewWorkPriorities
 
         internal static bool IsUrgentPatient(Character c)
         {
-            if (c.IsIncapacitated || Husks.NeedsCure(c)) { return true; }
+            if (c.IsIncapacitated || Husks.NeedsCure(c) || Triage.Urgent(c)) { return true; }
             float vitality = AIObjectiveRescueAll.GetVitalityFactor(c);
             return vitality < CriticalVitality || (IsVipPatient(c) && vitality < PlayerUrgentVitality);
         }
@@ -610,7 +610,7 @@ namespace CrewWorkPriorities
                 bool friendlyFire = character.GetDamageDoneByAttacker(target) > 0;
                 if (friendlyFire && !Forgives(humanAI, target)) { return; }
                 bool downed = target.IsIncapacitated;
-                bool critical = downed || AIObjectiveRescueAll.GetVitalityFactor(target) < CriticalVitality;
+                bool critical = Triage.Critical(target);
                 if (!character.IsMedic && !ordered)
                 {
                     if (Config.GetProfile(character)?.FirstAid != true) { return; }
@@ -698,8 +698,10 @@ namespace CrewWorkPriorities
                     __result = true;
                     return;
                 }
-                if (character == target || !IsVipPatient(target)) { return; }
-                if (AIObjectiveRescueAll.GetVitalityFactor(target) >= CareThreshold(null, character, target)) { return; }
+                // Looks fine now, passes out within a minute: not a minor wound.
+                bool fading = Triage.Urgent(target);
+                if (character == target || (!IsVipPatient(target) && !fading)) { return; }
+                if (!fading && AIObjectiveRescueAll.GetVitalityFactor(target) >= CareThreshold(null, character, target)) { return; }
                 if (!AIObjectiveRescueAll.GetTreatableAfflictions(target, ignoreTreatmentThreshold: false).Any()) { return; }
                 ignoredAsMinorWounds = false;
                 __result = true;
@@ -725,8 +727,10 @@ namespace CrewWorkPriorities
                     __result = false;
                     return false;
                 }
-                if (target == character || !IsVipPatient(target)) { return true; }
-                if (AIObjectiveRescueAll.GetVitalityFactor(target) >= CareThreshold(__instance.objectiveManager, character, target)) { return true; }
+                // Above 75 % but still bleeding out: not done yet.
+                bool fading = Triage.Urgent(target);
+                if (!fading && (target == character || !IsVipPatient(target))) { return true; }
+                if (!fading && AIObjectiveRescueAll.GetVitalityFactor(target) >= CareThreshold(__instance.objectiveManager, character, target)) { return true; }
                 if (!AIObjectiveRescueAll.GetTreatableAfflictions(target, ignoreTreatmentThreshold: false).Any()) { return true; }
                 __result = false;
                 return false;
@@ -764,14 +768,30 @@ namespace CrewWorkPriorities
             catch (Exception e) { Log("RescueAll.GetTargetPriority", e); }
         }
 
-        /// <summary>selfcare="X": below X% vitality the bot treats itself before anyone else.</summary>
+        /// <summary>Rescue priorities of someone dying within the forecast, and of someone passing out soon (vanilla's go up to 90).</summary>
+        private const float DyingPriority = 86f;
+        private const float FadingPriority = 80f;
+
+        /// <summary>Patients by the time they have left; selfcare="X": below X% vitality the bot treats itself before anyone else.</summary>
         public static void RescuePriorityPostfix(AIObjectiveRescue __instance, ref float __result)
         {
             try
             {
                 if (!Config.IsAuthority || __instance.Abandon) { return; }
                 var character = __instance.character;
-                if (__instance.Target != character || !Config.IsManagedBot(character)) { return; }
+                if (!Config.IsManagedBot(character) || __instance.Target == null) { return; }
+                if (__instance.Target != character)
+                {
+                    // Whoever dies first goes first: vanilla only looks at the wounds now (down but stable beats bleeding out).
+                    if (__result <= 0f || !Triage.Settings.Enabled) { return; }
+                    double left = Triage.Of(__instance.Target).Death;
+                    float near = 1f - MathHelper.Clamp(Vector2.Distance(character.WorldPosition, __instance.Target.WorldPosition) / 5000f, 0f, 1f);
+                    float ranked = left < Triage.Settings.Horizon ? DyingPriority + 2f * (1f - (float)left / Triage.Settings.Horizon) + near
+                        : Triage.Urgent(__instance.Target) ? Math.Max(__result, FadingPriority + near) : Math.Min(__result, DyingPriority - 1f);
+                    __instance.Priority = ranked;
+                    __result = ranked;
+                    return;
+                }
                 float threshold = Config.GetProfile(character)?.SelfCare ?? 0f;
                 if (threshold <= 0f || AIObjectiveRescueAll.GetVitalityFactor(character) >= threshold) { return; }
                 float boosted = AIObjectiveManager.EmergencyObjectivePriority - 1;

@@ -1,4 +1,13 @@
-2.13.0 (first Workshop release)
+2.14.0
+- Explore wrecks, ruins and beacon stations with several escorts. They follow where vanilla has no path, and leave through a known way out when you go home.
+- They avoid fire, gas, traps, turrets and deadly pressure, watch everyone's air, and cut welded doors open if no drier room would flood.
+- Escorts now treat downed teammates and drag them home. Fixed: bots more than 20 m indoors (100 m outside) from every player didn't move the person they were dragging.
+- First aid now puts whoever will die soonest first.
+- New order "Exploration work": search a room or repair a beacon station.
+- Fixed: cutters could fire at the hull beside the target, and two bots could undo each other's door presses.
+Not tested yet: real players, hostile outposts, Thalamus and turrets. Details and test results are in the full changelog.
+
+2.13.0
 - Kill cheers: bots say what they killed and from how far; gunners name the turret.
 - Guards spread out beside you, stay out of each other's line of fire, bring lights and say what they are shooting at.
 - Fixed bots getting trapped in hatches (moving up and down, or shutting the hatch on themselves); they now close hatches behind them.
@@ -15,7 +24,16 @@ From 2.12.0:
 - Fixed: bots hauling outside could cut open our own hull; cutting minerals often missed; bots stopped outside the hatch; a second haul order was lost.
 Full changelog (with 2.10 to 2.12.0): https://github.com/u9401066/Barotrauma-CrewWorkPriorities/blob/main/CHANGELOG.md
 
-2.13.0（第一個工作坊版本）
+2.14.0
+- 可以帶好幾個陪同的 NPC 探索沉船、遺跡和信標站：原版找不到路時也會跟上；你回船時，會從能通到外面的出口離開。
+- 避開火、毒氣、陷阱、砲塔和致命水壓，注意每個人的氧氣；不會淹到較乾的房間時，切開焊死的門。
+- 陪同的人會救倒下的隊友，也會拖回船。修正：離所有玩家太遠（室內 20 公尺、室外 100 公尺）的 bot 拉不動拖著的人。
+- 急救改成先救最快會死的人。
+- 新指令「探索工作」：搜索房間或修復信標站。
+- 修正：切割器可能切到目標旁邊的船殼；兩個 bot 會抵消彼此按的門按鈕。
+還沒測：真實玩家、敵對站點、Thalamus 和砲塔。細節和測試結果見完整更新紀錄。
+
+2.13.0
 - 擊殺歡呼：說出打死哪一隻、離多遠，砲手也會說用哪座砲塔。
 - 護衛在你左右排開，不再互相擋住射線；會帶燈，也會說在打什麼。
 - 修正 bot 卡在艙口（上上下下，或把艙口關在自己身上）；通過後會隨手關門。

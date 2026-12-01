@@ -28,13 +28,26 @@ namespace CrewWorkPriorities
             // Still aboard without a suit (the charge suiting up, or gone out first): a suit is the first job, its own
             // trip to a locker, not left to the follow (that went for the way out and the locker in turns).
             if (NeedsSuit(now)) { wanted = Job.Suit; }
+            // Out of a fire, gas, a turret's sight… first (for a charge down there, the rescue decides).
+            else if (InDanger(away && charge.IsIncapacitated)) { wanted = Job.Avoid; }
             else if (away && charge.IsIncapacitated) { wanted = DownedJob(now, team); }
-            else if (CanGiveAir(charge, now)) { wanted = Job.GiveAir; }
+            else if (PickAir(charge, now) is Character thirsty)
+            {
+                airTarget = thirsty;
+                wanted = Job.GiveAir;
+            }
+            else if (MateToDrag(now, team) is Character downed)
+            {
+                dragTarget = downed;
+                wanted = Job.Drag;
+            }
             else if (PickPatient(now, team) is Character patient)
             {
                 treatTarget = patient;
                 wanted = Job.Treat;
             }
+            // Its air only just gets it home and the leader stays: home for a fresh tank (and out again).
+            else if (Supplies.IsLeaving(character)) { wanted = Job.Home; }
             else
             {
                 wanted = Job.Follow;
@@ -95,10 +108,14 @@ namespace CrewWorkPriorities
                 return Role == EscortRole.Guard || now - holdSince > HoldLimit ? Job.Follow : Job.Hold;
             }
             holdSince = double.NaN;
-            if (CanGiveAir(charge, now)) { return Job.GiveAir; }
+            if (CanGiveAir(charge, now))
+            {
+                airTarget = charge;
+                return Job.GiveAir;
+            }
             bool tooLong = Escort.DownedFor(charge, now) > TreatBeforeDrag;
             // Someone is already dragging the charge home: the medic goes along instead of tugging at the same body.
-            if (team.Any(e => e != this && e.IsDragging)) { return Job.Follow; }
+            if (team.Any(e => e != this && e.Dragging == charge)) { return Job.Follow; }
             // A lone medic treats for a while, then drags; with company it keeps treating until someone starts dragging.
             if (medic == this && !gaveUp && (team.Count > 1 || !tooLong))
             {
@@ -112,7 +129,32 @@ namespace CrewWorkPriorities
                 .OrderBy(e => e.Role == EscortRole.Guard && team.Count > 2 ? 1 : 0)
                 .ThenBy(e => Vector2.DistanceSquared(e.character.WorldPosition, charge.WorldPosition))
                 .FirstOrDefault();
-            return dragger == this ? Job.Drag : Job.Follow;
+            if (dragger != this) { return Job.Follow; }
+            dragTarget = charge;
+            return Job.Drag;
+        }
+
+        /// <summary>
+        /// A crewmate down out there (not the charge) whom nobody could get up in time, or with nobody to treat them: the
+        /// one who drags them home (a helper first, then a guard; never the medic, and somebody stays with the charge).
+        /// </summary>
+        private Character MateToDrag(double now, List<AIObjectiveEscort> team)
+        {
+            if (job == Job.Drag && drag != null) { return drag.Patient == Charge ? null : drag.Patient; }
+            if (now < dragRetry || team.Count < 2 || Role == EscortRole.Medic) { return null; }
+            foreach (var mate in Escort.MatesOf(Charge).Where(c => c != character && c.IsIncapacitated).OrderBy(Triage.Rank))
+            {
+                if (team.Any(e => e.Dragging == mate) || (mate.SelectedBy != null && mate.SelectedBy != character && !team.Any(e => e.character == mate.SelectedBy))) { continue; }
+                // Right after a dose nothing more seems to help for a moment: whoever treats them isn't done yet.
+                double downFor = Escort.DownedFor(mate, now);
+                bool treatable = team.Any(e => e.Treating == mate || e.CanTreat(mate)) || Escort.TreatedLately(mate, now);
+                if (downFor < (treatable ? TreatBeforeDrag : NoHelpBeforeDrag)) { continue; }
+                if (Danger(mate.WorldPosition, out _, out _)) { continue; }
+                var dragger = team.Where(e => e.Role != EscortRole.Medic && !e.IsDragging).OrderBy(e => e.Role == EscortRole.Guard ? 1 : 0)
+                    .ThenBy(e => Vector2.DistanceSquared(e.character.WorldPosition, mate.WorldPosition)).FirstOrDefault();
+                if (dragger == this) { return mate; }
+            }
+            return null;
         }
 
         /// <summary>An active hostile near the position (a downed husk that only plays dead doesn't hold everyone off).</summary>
@@ -129,6 +171,35 @@ namespace CrewWorkPriorities
                 distance = d;
             }
             return enemy != null;
+        }
+
+        /// <summary>In a hazard of a wreck, ruin… with a way out of it; for a downed charge only what kills at once counts.</summary>
+        private bool InDanger(bool rescue)
+        {
+            if (!Hazards.Any || !WorldState.IsSite(character.Submarine)) { return false; }
+            var hazard = Hazards.At(character);
+            if (hazard == null || (rescue && !hazard.Lethal)) { return false; }
+            double now = Timing.TotalTime;
+            if (now < noAvoidUntil) { return false; }
+            // Getting nowhere (a way it can't take counts too): following the leader out of it is better than standing in it.
+            if (double.IsNaN(avoidSince) || now - avoidSeen > 3.0 || Vector2.DistanceSquared(character.WorldPosition, avoidFrom) > 150f * 150f)
+            {
+                avoidFrom = character.WorldPosition;
+                avoidSince = now;
+            }
+            avoidSeen = now;
+            if (now - avoidSince >= AvoidStuck)
+            {
+                noAvoidUntil = now + 15.0;
+                avoidSince = double.NaN;
+                Escort.Log(character, $"退不出{hazard.Reason}（{AvoidStuck:0} 秒沒有移動）→ 先跟著 {Charge?.Name}", Color.Orange);
+                return false;
+            }
+            if (job == Job.Avoid && avoid != null && avoidTo != null && Hazards.At(character, avoidTo.WorldPosition, avoidTo.CurrentHull) == null) { return true; }
+            avoidTo = Hazards.SafeSpot(character);
+            if (avoidTo == null) { return false; }
+            if (Note("danger", Timing.TotalTime, 10.0)) { Hazards.Escaping(character, hazard, avoidTo); }
+            return true;
         }
 
         private void CheckOwnAir(double now)
@@ -177,10 +248,38 @@ namespace CrewWorkPriorities
                 Vector2.DistanceSquared(e.character.WorldPosition, charge.WorldPosition) < mine);
         }
 
+        /// <summary>
+        /// Who needs a tank: the charge first; then a crewmate nearly out with no spare, from someone who has enough
+        /// left for itself.
+        /// </summary>
+        private Character PickAir(Character charge, double now)
+        {
+            if (CanGiveAir(charge, now)) { return charge; }
+            if (now < giveAirUntil || Escort.SpareTank(character, SpareTankMin) == null) { return null; }
+            if (job == Job.GiveAir && airTarget != null && airTarget != charge && reach != null && AirLow(airTarget)) { return airTarget; }
+            if (DivingGear.WornDivingGear(character, out float own) == null || own < 40f) { return null; }
+            foreach (var mate in Escort.MatesOf(charge))
+            {
+                if (mate == character || !AirLow(mate) || Vector2.Distance(mate.WorldPosition, character.WorldPosition) > Leash) { continue; }
+                float mine = Vector2.DistanceSquared(character.WorldPosition, mate.WorldPosition);
+                if (Escort.TeamOf(charge).Any(e => e != this && e.character != mate && Escort.SpareTank(e.character, SpareTankMin) != null &&
+                    Vector2.DistanceSquared(e.character.WorldPosition, mate.WorldPosition) < mine)) { continue; }
+                return mate;
+            }
+            return null;
+        }
+
+        private static bool AirLow(Character c)
+        {
+            if (c.Removed || c.IsDead || !c.NeedsAir || DivingGear.WornDivingGear(c, out float level) == null || level >= (c.IsIncapacitated ? 5f : ChargeTankLow)) { return false; }
+            if (c.CurrentHull != null && !c.AnimController.HeadInWater && c.CurrentHull.OxygenPercentage > 30f) { return false; }
+            return c.IsIncapacitated || Escort.SpareTank(c, SpareTankMin) == null;
+        }
+
         private bool GiveAir()
         {
             var tank = Escort.SpareTank(character, SpareTankMin);
-            var charge = Charge;
+            var charge = airTarget ?? Charge;
             if (tank == null || charge == null) { return false; }
             giveAirUntil = Timing.TotalTime + 30.0;
             // Read again right at the swap: they may have put a full tank in themselves on the way.
@@ -201,10 +300,22 @@ namespace CrewWorkPriorities
             return true;
         }
 
+        /// <summary>The patient it is treating, for callouts.</summary>
+        internal Character Treating => job == Job.Treat && treat != null ? treatTarget : null;
+
+        private const double SwitchMargin = 30.0;
+        private const double NoHelpBeforeDrag = 10.0;
+
+        private const double AvoidStuck = 5.0;
+        private Vector2 avoidFrom;
+        private double avoidSince = double.NaN;
+        private double avoidSeen;
+        private double noAvoidUntil;
+
         private static bool NeedsCare(Character c, float threshold)
         {
             if (c.IsIncapacitated || Husks.NeedsCure(c)) { return true; }
-            return AIObjectiveRescueAll.GetVitalityFactor(c) < threshold && AIObjectiveRescueAll.GetTreatableAfflictions(c, ignoreTreatmentThreshold: false).Any();
+            return (AIObjectiveRescueAll.GetVitalityFactor(c) < threshold || Triage.Urgent(c)) && AIObjectiveRescueAll.GetTreatableAfflictions(c, ignoreTreatmentThreshold: false).Any();
         }
 
         private readonly Dictionary<Identifier, float> suitabilities = new Dictionary<Identifier, float>();
@@ -231,14 +342,21 @@ namespace CrewWorkPriorities
             {
                 // Above what the rescue itself treats to (90% for the player) it would only end at once and start again.
                 candidates.Add((Charge, Math.Min(Escort.Settings.Care, Patches.CareThreshold(objectiveManager, character, Charge))));
-                foreach (var e in team) { if (e != this) { candidates.Add((e.character, TeamCare)); } }
+                // The downed too (they used to be left out: no longer part of the team).
+                foreach (var mate in Escort.MatesOf(Charge)) { if (mate != character) { candidates.Add((mate, TeamCare)); } }
             }
             else if (!team.Any(e => e != this && e.Role == EscortRole.Medic))
             {
                 candidates.Add((Charge, HelpCare));
+                // No medic along: whoever is down, by the nearest helper (a guard only without one).
+                foreach (var mate in Escort.MatesOf(Charge).Where(c => c != character && c.IsIncapacitated))
+                {
+                    var helper = team.OrderBy(e => e.Role == EscortRole.Guard ? 1 : 0).ThenBy(e => Vector2.DistanceSquared(e.character.WorldPosition, mate.WorldPosition)).First();
+                    if (helper == this) { candidates.Add((mate, 0f)); }
+                }
             }
             Character best = null;
-            float bestVitality = float.MaxValue;
+            double bestRank = double.MaxValue;
             foreach (var (who, threshold) in candidates)
             {
                 if (who == null || who.Removed || who.IsDead) { continue; }
@@ -246,14 +364,17 @@ namespace CrewWorkPriorities
                 if (who.SelectedBy != null && who.SelectedBy != character) { continue; }
                 if (Vector2.Distance(character.WorldPosition, who.WorldPosition) > Escort.Settings.Leash) { continue; }
                 if (!NeedsCare(who, threshold) || !CanTreat(who)) { continue; }
-                float vitality = AIObjectiveRescueAll.GetVitalityFactor(who);
-                if (vitality < bestVitality)
+                // Whoever has the least time left.
+                double rank = Triage.Rank(who);
+                if (rank < bestRank)
                 {
                     best = who;
-                    bestVitality = vitality;
+                    bestRank = rank;
                 }
             }
-            if (job == Job.Treat && treatTarget != null && treat != null && candidates.Any(c => c.Who == treatTarget) && NeedsCare(treatTarget, 100f))
+            // Stays with the one being treated, unless someone else is about to die and this one isn't.
+            if (job == Job.Treat && treatTarget != null && treat != null && candidates.Any(c => c.Who == treatTarget) && NeedsCare(treatTarget, 100f) &&
+                !(best != null && best != treatTarget && Triage.Of(best).Death < Triage.Settings.Horizon && Triage.Rank(treatTarget) > bestRank + SwitchMargin))
             {
                 return treatTarget;
             }
@@ -278,14 +399,17 @@ namespace CrewWorkPriorities
             Character dark = null;
             float darkGap = float.MaxValue;
             bool threatAttacks = false;
+            bool site = character.CurrentHull != null && WorldState.IsSite(character.Submarine);
+            var mates = site ? Escort.MatesOf(charge) : null;
             foreach (var c in Character.CharacterList)
             {
                 if (!c.Enabled || !WorldState.IsHostile(c)) { continue; }
                 // Vanilla drops a fight from inside a sub against something out in the water: don't start one.
                 if (character.Submarine != null && c.Submarine == null) { continue; }
                 float toCharge = Vector2.Distance(c.WorldPosition, charge.WorldPosition);
-                if (toCharge > Escort.Settings.Leash) { continue; }
-                bool attacking = EnemyAIController.IsTargetBeingChasedBy(charge, c) || EnemyAIController.IsLatchedTo(c, charge) ||
+                if (toCharge > Leash) { continue; }
+                // In the rooms of a site whoever comes close to any of them counts, not only to the charge.
+                bool attacking = (site && mates.Any(m => Vector2.DistanceSquared(m.WorldPosition, c.WorldPosition) < AttackClose * AttackClose && m.CanSeeTarget(c))) || EnemyAIController.IsTargetBeingChasedBy(charge, c) || EnemyAIController.IsLatchedTo(c, charge) ||
                     team.Any(e => EnemyAIController.IsTargetBeingChasedBy(e.character, c) || EnemyAIController.IsLatchedTo(c, e.character)) ||
                     toCharge < AttackClose;
                 float range = Escort.Settings.GuardRange * (IsFighting(ai, c) ? GuardHysteresis : 1f);
@@ -366,6 +490,12 @@ namespace CrewWorkPriorities
 
         private static bool IsFighting(HumanAIController ai, Character enemy) =>
             ai.ObjectiveManager.Objectives.Any(o => o is AIObjectiveCombat combat && combat.Enemy == enemy && !combat.Abandon);
+
+        /// <summary>Carries a gun at all, and rounds for one (loaded or spare).</summary>
+        internal bool HasGun => character.Inventory?.FindItem(i => Weapons.IsWeapon(i) && Weapons.Get(i).Ranged, recursive: true) != null;
+
+        internal bool HasRounds => character.Inventory?.FindItem(i => Weapons.IsWeapon(i) && Weapons.Get(i).Ranged &&
+            (Armory.IsLoaded(i, character, Weapons.Get(i)) || Armory.SpareAmmo(character, Weapons.Get(i)) > 0f), recursive: true) != null;
 
         private bool HasWeapon() =>
             character.Inventory?.FindItem(i => Weapons.IsWeapon(i) && (Armory.IsLoaded(i, character, Weapons.Get(i)) || Armory.SpareAmmo(character, Weapons.Get(i)) > 0f), recursive: true) != null;

@@ -30,6 +30,10 @@ namespace CrewWorkPriorities
             sb.AppendLine(Storage.Summary());
             sb.AppendLine($"{Pockets.Summary()}｜{Recharge.Summary()}");
             sb.AppendLine($"{FloorSweep.Summary()}｜{Trail.Summary()}");
+            sb.AppendLine(Travel.Summary());
+            sb.AppendLine(Triage.Summary());
+            sb.AppendLine(Hazards.Summary());
+            sb.AppendLine(Supplies.Summary());
             sb.AppendLine(Sidearm.Summary());
             sb.AppendLine(Teamwork.Summary());
             sb.AppendLine(Passengers.Summary());

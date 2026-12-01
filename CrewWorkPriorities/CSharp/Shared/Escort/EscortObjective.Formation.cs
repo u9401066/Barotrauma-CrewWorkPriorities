@@ -42,8 +42,11 @@ namespace CrewWorkPriorities
         internal bool CombatStation(AIObjectiveCombat combat, Character enemy, float deltaTime)
         {
             var charge = Charge;
-            if (!Escort.Settings.Formation || combat.WeaponComponent is not RangedWeapon || charge == null || charge.CurrentHull != null ||
-                character.CurrentHull != null || !character.AnimController.InWater) { return false; }
+            if (!Escort.Settings.Formation || combat.WeaponComponent is not RangedWeapon || charge == null) { return false; }
+            if (character.CurrentHull != null && WorldState.IsSite(character.Submarine) && HoldGround(combat, enemy)) { return true; }
+            // In the sea, or both in the same flooded room.
+            if (character.CurrentHull != charge.CurrentHull || (charge.CurrentHull != null && !WorldState.IsSite(charge.Submarine)) ||
+                !character.AnimController.InWater || !charge.AnimController.InWater) { return false; }
             // Vanilla's swim toward the enemy would go on beside this.
             combat.RemoveFollowTarget();
             double now = Timing.TotalTime;
@@ -66,6 +69,24 @@ namespace CrewWorkPriorities
             return true;
         }
 
+        private const float HoldRange = 1000f;
+        private const float HoldClose = 250f;
+
+        /// <summary>
+        /// On the dry floor of a wreck's (ruin's…) room with a clear shot: stands and shoots instead of walking up to the
+        /// enemy, through doors into rooms nobody has seen. With a crewmate in the way (held up) vanilla moves it.
+        /// </summary>
+        private bool HoldGround(AIObjectiveCombat combat, Character enemy)
+        {
+            if (character.AnimController.InWater || character.IsClimbing || CloseCombat.HeldUp(character, Timing.TotalTime)) { return false; }
+            float distance = Vector2.Distance(character.WorldPosition, enemy.WorldPosition);
+            if (distance > HoldRange || distance < HoldClose || !character.CanSeeTarget(enemy)) { return false; }
+            combat.RemoveFollowTarget();
+            combat.isMoving = false;
+            SteeringManager.Reset();
+            return true;
+        }
+
         private static Character Fighting(AIObjectiveEscort escort) =>
             escort.character.AIController is HumanAIController ai
                 ? ai.ObjectiveManager.Objectives.OfType<AIObjectiveCombat>().FirstOrDefault(o => !o.Abandon && o.Enemy != null && !o.Enemy.Removed && !o.Enemy.IsDead)?.Enemy
@@ -73,7 +94,7 @@ namespace CrewWorkPriorities
 
         private Vector2 Station(Character charge, Character enemy)
         {
-            var guards = Escort.TeamOf(charge).Where(e => e.Role == EscortRole.Guard && e.character.CurrentHull == null).OrderBy(e => e.character.ID).ToList();
+            var guards = Escort.TeamOf(charge).Where(e => e.Role == EscortRole.Guard && e.character.CurrentHull == charge.CurrentHull).OrderBy(e => e.character.ID).ToList();
             int index = Math.Max(guards.IndexOf(this), 0);
             Vector2 at = charge.WorldPosition;
             // One line for all of them, across the way to everything they fight; enemies all around: each its own.
@@ -94,7 +115,7 @@ namespace CrewWorkPriorities
             foreach (float offset in new[] { side * out1, -side * (out1 + StationSpacing * 0.5f) })
             {
                 Vector2 spot = at + across * offset + axis * StationAhead;
-                if (Open(at, spot)) { return spot; }
+                if (charge.CurrentHull == null ? Open(at, spot) : LocalPath.Clear(charge, spot) && Hull.FindHull(spot, charge.CurrentHull, useWorldCoordinates: true) == charge.CurrentHull) { return spot; }
             }
             return at - axis * FirstStation - across * side * StationSpacing * 0.5f;
         }

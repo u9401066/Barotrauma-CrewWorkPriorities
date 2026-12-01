@@ -26,4 +26,13 @@
   <orderdialog.cwphaul>[name], carry this back aboard and put it away!</orderdialog.cwphaul>
   <orderdialogself.cwphaul>I'll bring it aboard.</orderdialogself.cwphaul>
   <orderdialog.dismissed.cwphaul>[name], you can stop hauling.</orderdialog.dismissed.cwphaul>
+  <ordername.cwpsite>Exploration work</ordername.cwpsite>
+  <orderoptions.cwpsite>Search this room,Restore the beacon station</orderoptions.cwpsite>
+  <orderdialog.cwpsite>[name], get to work in here!</orderdialog.cwpsite>
+  <orderdialog.cwpsite.search>[name], search this room and take what is worth it!</orderdialog.cwpsite.search>
+  <orderdialog.cwpsite.restore>[name], get this beacon station working!</orderdialog.cwpsite.restore>
+  <orderdialogself.cwpsite>I'll see to this place.</orderdialogself.cwpsite>
+  <orderdialogself.cwpsite.search>I'll search this room.</orderdialogself.cwpsite.search>
+  <orderdialogself.cwpsite.restore>I'll restore this beacon station.</orderdialogself.cwpsite.restore>
+  <orderdialog.dismissed.cwpsite>[name], leave this place be for now.</orderdialog.dismissed.cwpsite>
 </infotexts>

@@ -17,6 +17,10 @@ namespace CrewWorkPriorities
     internal static class Unstuck
     {
         private const double Window = 8.0;
+        private const double FollowWindow = 4.0;
+        /// <summary>Out in the water with no path at all: nothing to be done each time, logged this often.</summary>
+        private const double NoPathInterval = 60.0;
+        private static readonly Dictionary<Character, double> noPathLogged = new Dictionary<Character, double>();
         private const double Grace = 3.0;
         // A stuck bot bounces against the obstacle; a walking one (even slowed by injuries) leaves this radius within seconds.
         private const float Radius = 250f;
@@ -92,6 +96,7 @@ namespace CrewWorkPriorities
             states.Clear();
             spots.Clear();
             hotspots.Clear();
+            noPathLogged.Clear();
         }
 
         private static HotSpot RecordHot(Character character, Vector2 position, double now)
@@ -157,7 +162,8 @@ namespace CrewWorkPriorities
             }
             state.LastWalking = now;
             state.Walked += delta;
-            if (state.Walked < Window * (state.Level + 1)) { return; }
+            // Following someone: they're getting away.
+            if (state.Walked < (goTo.IsFollowOrder ? FollowWindow : Window) * (state.Level + 1)) { return; }
             state.Level++;
 
             int count = CountSpot(character, position, now, state.Level == 1);
@@ -166,33 +172,49 @@ namespace CrewWorkPriorities
             int crewCount = hot?.Count ?? 0;
             string repeat = count > 1 ? $"（{SpotMemory:0} 秒內第 {count} 次卡在這附近）" : crewCount > 1 ? $"（全船 {HotMemory / 60:0} 分鐘內第 {crewCount} 次有人卡在這裡）" : "";
             string where = Describe(character, ai, goTo, state.Walked);
+            bool noPath = character.CurrentHull == null && (ai.PathSteering?.CurrentPath?.Unreachable ?? true);
+            bool quiet = noPath && noPathLogged.TryGetValue(character, out double last) && now - last < NoPathInterval;
+            if (noPath && !quiet) { noPathLogged[character] = now; }
             bool ordered = manager.IsOrder(manager.CurrentObjective);
             bool special = OutsideRescue.IsRescuer(character) || Escort.IsOut(character);
+            bool outside = character.CurrentHull == null;
+            var lead = goTo.IsFollowOrder ? goTo.Target as Character : null;
             if (state.Level == 1)
             {
                 // Reads the current path, so before it is reset.
                 // Something lying in the way: carried off (nothing else to do then).
                 string clear = special ? null : SelfRescue.ClearObstacle(character, ai);
+                // Swimming with its body against an edge (vanilla turns before it's through the opening): around it.
+                string around = clear == null ? Around(character, ai) : null;
                 // A rescuer in the water must not cut its way back in with the patient out there; nor an escort out with its charge.
-                string action = clear ?? (special ? null : SelfRescue.OnStuck(character, ai, count, crewCount, goTo.Target));
-                ai.PathSteering?.ResetPath();
-                ai.SteeringManager?.Reset();
-                Log($"{where}｜處理：{action ?? "重新規劃路線"}{repeat}");
+                string action = clear ?? around ?? (lead != null && count >= 2 && Travel.TakeTrail(character, lead) ? $"沿 {lead.Name} 走過的路跟上" : null) ??
+                    (special ? (count >= 2 && !outside ? SelfRescue.Detour(character, ai) : null) : SelfRescue.OnStuck(character, ai, count, crewCount, goTo.Target));
+                if (around == null)
+                {
+                    ai.PathSteering?.ResetPath();
+                    ai.SteeringManager?.Reset();
+                }
+                if (!quiet) { Log($"{where}｜處理：{action ?? "重新規劃路線"}{repeat}"); }
                 if (hot != null) { Hint(character, ai, hot); }
                 return;
             }
             // Rerouting didn't help at a spot that already caught someone: a short push past the snag instead of giving up.
-            if (!special && (count >= 2 || crewCount >= 2) && SelfRescue.TryNudge(character, ai) is string nudged)
+            if (lead != null) { AskToWait(character, lead); }
+            if ((!special || (!outside && WorldState.IsSite(character.Submarine))) && (count >= 2 || crewCount >= 2) && SelfRescue.TryNudge(character, ai) is string nudged)
             {
                 Log($"{where}｜重新規劃路線仍無效 → {nudged}");
                 states.Remove(character);
                 return;
             }
-            if (ordered)
+            if (lead != null && Travel.TakeTrail(character, lead))
+            {
+                Log($"{where}｜重新規劃路線仍無效 → 沿 {lead.Name} 走過的路跟上");
+            }
+            else if (ordered)
             {
                 ai.PathSteering?.ResetPath();
                 ai.SteeringManager?.Reset();
-                Log($"{where}｜重新規劃路線仍無效（玩家指令，不放棄；請改下別的指令或移動它）");
+                if (!quiet) { Log($"{where}｜重新規劃路線仍無效（玩家指令，不放棄；請改下別的指令或移動它）"); }
             }
             else
             {
@@ -202,10 +224,41 @@ namespace CrewWorkPriorities
             states.Remove(character);
         }
 
+        /// <summary>A way around whatever its body is pressed against, to the node it is heading for.</summary>
+        private static string Around(Character character, HumanAIController ai)
+        {
+            if (!Travel.Settings.Unsnag) { return null; }
+            var path = ai.PathSteering?.CurrentPath;
+            if (path == null || path.Unreachable || path.Finished) { return null; }
+            var node = path.CurrentNode;
+            if (node != null && path.NextNode != null && Vector2.Distance(node.WorldPosition, character.WorldPosition) < 80f) { node = path.NextNode; }
+            return node == null || node.Submarine != character.Submarine ? null : LocalPath.Plan(character, node.WorldPosition);
+        }
+
+        private static void AskToWait(Character character, Character lead) =>
+            Speech.Say(character, Talk.Help, Topic.Escort, $"{lead.DisplayName}，我卡在{Place(character.CurrentHull)}跟不上，等我一下，或回來帶路！", $"cwpfollowstuck{character.ID}", 60f);
+
+        /// <summary>
+        /// Following someone in a site or the water and not with them (next to them it just stands there). Aboard our sub
+        /// the escort's own watch takes care of the way out.
+        /// </summary>
+        private static bool Apart(Character character, AIObjectiveGoTo goTo)
+        {
+            if (!Travel.Settings.WatchFollow || goTo.Target is not Character lead || (character.CurrentHull != null && !WorldState.IsSite(character.Submarine))) { return false; }
+            float distance = Vector2.Distance(character.WorldPosition, lead.WorldPosition);
+            return distance > ApartFar || (distance > ApartNear && !character.CanSeeTarget(lead));
+        }
+
+        private const float ApartFar = 700f;
+        private const float ApartNear = 250f;
+
         private static bool Walking(AIObjectiveManager manager, HumanAIController ai, AIObjectiveGoTo goTo)
         {
-            if (goTo == null || goTo.Abandon || goTo.IsFollowOrder || goTo.IsWaitOrder || goTo.Target == null || goTo.IsCloseEnough) { return false; }
+            if (goTo == null || goTo.Abandon || goTo.IsWaitOrder || goTo.Target == null || goTo.IsCloseEnough) { return false; }
             var character = ai.Character;
+            if (goTo.IsFollowOrder && !Apart(character, goTo)) { return false; }
+            // Already on its way around something, or waiting at the edge of a fire or a trap.
+            if (LocalPath.Active(character) || Hazards.IsHolding(character)) { return false; }
             if (character.IsIncapacitated || character.IsRagdolled || character.Stun > 0f) { return false; }
             // Combat moves the bot on its own terms (taking cover, holding position to shoot).
             if (manager.CurrentObjective is AIObjectiveCombat) { return false; }
@@ -213,7 +266,7 @@ namespace CrewWorkPriorities
             var path = ai.PathSteering.CurrentPath;
             // Unreachable / arrived: vanilla handles those (except outside, where a bot without a way in just drifts).
             // No path at all while the bot isn't moving counts as stuck too.
-            return path == null || (!path.Unreachable && !path.Finished) || (path.Unreachable && character.CurrentHull == null);
+            return path == null || (!path.Unreachable && !path.Finished) || (path.Unreachable && (character.CurrentHull == null || goTo.IsFollowOrder));
         }
 
         private static int CountSpot(Character character, Vector2 position, double now, bool record)
@@ -259,7 +312,7 @@ namespace CrewWorkPriorities
             return $"{character.Name}[{job}] @{Place(character.CurrentHull)}（{character.WorldPosition.X:0},{character.WorldPosition.Y:0}）" +
                 $" {seconds:0} 秒沒前進｜在做 {Reports.Describe(manager.CurrentObjective)}" +
                 $"，要去 {name}@{Place(targetHull)}（{distance:0.#} m）｜{route}" +
-                (character.IsClimbing ? "｜在梯子上" : "") + (character.InWater ? "｜在水中" : "");
+                (character.IsClimbing ? "｜在梯子上" : "") + (character.InWater ? "｜在水中" : "") + AIObjectiveOutsideRescue.TowState(character);
         }
 
         private static string Place(Hull hull) => hull?.DisplayName.Value ?? "艙外";

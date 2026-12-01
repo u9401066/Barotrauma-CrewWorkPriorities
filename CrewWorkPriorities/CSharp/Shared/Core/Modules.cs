@@ -171,13 +171,31 @@ namespace CrewWorkPriorities
                 Tick = (m, c) => Trail.Update(),
                 Reset = Trail.Reset,
                 Sections = new[] { new SettingsSection("Trail", Trail.Settings.Load) },
+                // Ordered back: our sub's way in, not the outpost's airlock.
+                Patches = p => p.Patch(typeof(AIObjectiveReturn), "FindAirlockHull", typeof(Trail), prefix: nameof(Trail.FindAirlockPrefix), args: Type.EmptyTypes)
+            },
+            // Wrecks, ruins, beacon stations: out of them, along the leader's way, around edges; in the water the way home.
+            new Module("地點移動")
+            {
+                Reset = Travel.Reset,
+                Sections = new[] { new SettingsSection("Sites", Travel.Settings.Load) },
                 Patches = p =>
                 {
-                    p.Patch(typeof(AIObjectiveGoTo), "Act", typeof(Trail), prefix: nameof(Trail.GoToActPrefix), args: new[] { typeof(float) });
-                    // Ordered back: our sub's way in, not the outpost's airlock.
-                    p.Patch(typeof(AIObjectiveReturn), "FindAirlockHull", typeof(Trail), prefix: nameof(Trail.FindAirlockPrefix), args: Type.EmptyTypes);
+                    p.Patch(typeof(AIObjectiveGoTo), "Act", typeof(Travel), prefix: nameof(Travel.GoToActPrefix), args: new[] { typeof(float) });
+                    p.Patch(typeof(AIObjectiveGoTo), "SeekGaps", typeof(Travel), postfix: nameof(Travel.SeekGapsPostfix), args: new[] { typeof(float) });
                 }
             },
+            // Fires, gas, traps, turrets and pressure in wrecks, ruins…: round them, else stop at the edge and say so.
+            new Module("環境危害")
+            {
+                Tick = (m, c) => Hazards.Update(),
+                Reset = Hazards.Reset,
+                Sections = new[] { new SettingsSection("Hazards", Hazards.Settings.Load) },
+                Patches = p => p.Patch(typeof(ElectricalDischarger), "Discharge", typeof(Hazards), postfix: nameof(Hazards.DischargePostfix), args: Type.EmptyTypes)
+            },
+            // The point of no return of a team outside: air against the way back, ammunition.
+            new Module("補給與撤退") { Tick = (m, c) => Supplies.Update(), Reset = Supplies.Reset, Sections = new[] { new SettingsSection("Supplies", Supplies.Settings.Load) } },
+            new Module("探索工作") { Sections = new[] { new SettingsSection("SiteWork", SiteWork.Settings.Load) } },
             new Module("卡住偵測") { Tick = Unstuck.Update, Reset = Unstuck.Reset },
             // Nobody closes a hatch on someone (or on itself); ways out left open get closed.
             new Module("門口禮讓與巡艙口")
@@ -404,12 +422,23 @@ namespace CrewWorkPriorities
             new Module("工作追蹤") { Reset = Reports.ResetTrace },
             new Module("事件紀錄") { Reset = Incidents.Reset },
             new Module("同伴互助") { Reset = BuddyAid.Reset, Sections = new[] { new SettingsSection("BuddyAid", BuddyAid.Settings.Load) } },
-            new Module("出艙救援") { Reset = OutsideRescue.Reset, Sections = new[] { new SettingsSection("OutsideRescue", OutsideRescue.Settings.Load) } },
+            new Module("出艙救援")
+            {
+                Reset = OutsideRescue.Reset,
+                Patches = p =>
+                {
+                    p.Patch(typeof(HumanoidAnimController), "DragCharacter", typeof(OutsideRescue), postfix: nameof(OutsideRescue.DragPostfix), args: new[] { typeof(Character), typeof(float) });
+                    p.Patch(typeof(Ragdoll), "set_SimplePhysicsEnabled", typeof(OutsideRescue), prefix: nameof(OutsideRescue.SimplePhysicsPrefix), args: new[] { typeof(bool) });
+                },
+                Sections = new[] { new SettingsSection("OutsideRescue", OutsideRescue.Settings.Load) }
+            },
             new Module("自動換裝") { Reset = Outfit.Reset, Sections = new[] { new SettingsSection("Outfit", Outfit.Settings.Load) } },
             // Driven by the world state refresh; only its settings live here.
             new Module("損管") { Sections = new[] { new SettingsSection("Crisis", DamageControl.Settings.Load), new SettingsSection("FoamGrenade", FoamGrenades.Settings.Load) } },
             new Module("戰鬥救援") { Reset = RescueFight.Reset },
             new Module("傷兵後送") { Tick = Casualty.Update, Reset = Casualty.Reset },
+            // How long a patient has left; used by first aid, casualty care, rear aid, rescues outside and the escorts' medics.
+            new Module("傷勢預測") { Tick = (m, c) => Triage.Update(), Reset = Triage.Reset, Sections = new[] { new SettingsSection("Triage", Triage.Settings.Load) } },
         };
 
         public static void PatchAll(Harmony harmony)

@@ -151,6 +151,7 @@ namespace CrewWorkPriorities
             claims.Clear();
             downedSince.Clear();
             treatGaveUp.Clear();
+            treatedAt.Clear();
             resources.Clear();
             nextUpdate = 0.0;
             nextResourceScan = 0.0;
@@ -225,6 +226,24 @@ namespace CrewWorkPriorities
             return team;
         }
 
+        /// <summary>Everyone of ours out there with the charge (not the charge): escorts, other players; the downed too.</summary>
+        internal static List<Character> MatesOf(Character charge)
+        {
+            var mates = new List<Character>();
+            if (charge == null) { return mates; }
+            foreach (var c in Character.CharacterList)
+            {
+                if (c == charge || c.Removed || c.IsDead || !c.IsHuman || !c.IsOnPlayerTeam || !IsAway(c)) { continue; }
+                if (Of(c)?.Charge == charge || Vector2.DistanceSquared(c.WorldPosition, charge.WorldPosition) < AIObjectiveEscort.TeamRange * AIObjectiveEscort.TeamRange) { mates.Add(c); }
+            }
+            return mates;
+        }
+
+        /// <summary>Whoever escorts are out with right now.</summary>
+        internal static List<Character> Charges() =>
+            Character.CharacterList.Where(c => c.IsBot && !c.Removed && !c.IsDead).Select(Of).Where(e => e != null && e.IsOut && e.Charge != null && !e.Charge.Removed && !e.Charge.IsDead)
+                .Select(e => e.Charge).Distinct().ToList();
+
         /// <summary>
         /// An escort actually out there (in the water or in the other sub, not still aboard looking for a suit) is close
         /// enough to take care of the downed charge: no one needs to come from the sub.
@@ -249,10 +268,12 @@ namespace CrewWorkPriorities
             var escort = Of(bot);
             bool escorting = escort != null && (escort.IsOut || (escort.Returning && !escort.Idle));
             // Hauling or mining on its own too: vanilla only lets go-to and return orders stay out there.
-            if (!escorting && Haul.Of(bot)?.InField != true) { return false; }
+            if (!escorting && Haul.Of(bot)?.InField != true && SiteWork.Of(bot)?.Working != true) { return false; }
             var hull = bot.CurrentHull;
             // Gathering aboard: our own sub's dangers are handled as usual.
             if (hull != null && WorldState.IsCrewSub(bot.Submarine)) { return false; }
+            // A hauler in a fire or gas: find safety gets it out (an escort has its own way out, EscortObjective.ActAvoid).
+            if (!escorting && Hazards.Any && Hazards.At(bot) != null) { return false; }
             if (hull == null) { return HumanAIController.HasDivingSuit(bot) || (bot.IsImmuneToPressure && !bot.IsLowInOxygen); }
             if (bot.IsLowInOxygen && (bot.AnimController.HeadInWater ? !HumanAIController.HasDivingGear(bot) : HumanAIController.HasDivingSuit(bot, 0f, requireOxygenTank: false)))
             {
@@ -362,6 +383,18 @@ namespace CrewWorkPriorities
         internal static double DownedFor(Character charge, double now) =>
             downedSince.TryGetValue(charge, out double since) ? now - since : 0.0;
 
+        private static readonly Dictionary<Character, double> treatedAt = new Dictionary<Character, double>();
+        private const double TreatMemory = 20.0;
+
+        internal static void NoteTreating(Character patient)
+        {
+            if (treatedAt.Count > 64) { treatedAt.Clear(); }
+            treatedAt[patient] = Timing.TotalTime;
+        }
+
+        /// <summary>Somebody out there was at it within the last seconds.</summary>
+        internal static bool TreatedLately(Character patient, double now) => treatedAt.TryGetValue(patient, out double at) && now - at < TreatMemory;
+
         internal static void GaveUpTreating(Character charge) => treatGaveUp[charge] = Timing.TotalTime;
 
         internal static bool TreatGaveUp(Character charge, double now) =>
@@ -392,13 +425,15 @@ namespace CrewWorkPriorities
             {
                 claims.Remove(item);
             }
-            foreach (var charge in downedSince.Keys.Where(c => c.Removed || c.IsDead || !c.IsIncapacitated || !charges.Contains(c)).ToList())
+            var watched = new HashSet<Character>(charges);
+            foreach (var charge in charges) { watched.UnionWith(MatesOf(charge)); }
+            foreach (var c in downedSince.Keys.Where(c => c.Removed || c.IsDead || !c.IsIncapacitated || !watched.Contains(c)).ToList())
             {
-                downedSince.Remove(charge);
+                downedSince.Remove(c);
             }
-            foreach (var charge in charges)
+            foreach (var c in watched)
             {
-                if (charge.IsIncapacitated && !downedSince.ContainsKey(charge)) { downedSince[charge] = now; }
+                if (c.IsIncapacitated && !downedSince.ContainsKey(c)) { downedSince[c] = now; }
             }
             foreach (var charge in treatGaveUp.Keys.Where(c => now - treatGaveUp[c] > GaveUpMemory).ToList()) { treatGaveUp.Remove(charge); }
 
@@ -437,6 +472,11 @@ namespace CrewWorkPriorities
                 if (order.Identifier == Haul.OrderId)
                 {
                     __result = ___character == null || order.TargetEntity is not Item ? null : Haul.Create(___character, __instance, order, priorityModifier);
+                    return false;
+                }
+                if (order.Identifier == SiteWork.OrderId)
+                {
+                    __result = ___character == null ? null : SiteWork.Create(___character, __instance, order, priorityModifier);
                     return false;
                 }
                 if (order.Identifier != OrderId) { return true; }

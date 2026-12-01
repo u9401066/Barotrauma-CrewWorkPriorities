@@ -27,6 +27,7 @@ rework of how NPC crewmates see, decide and act. The name stayed.
 | **Damage control** | Leaks and repairs from the most important rooms outward, flooding doors shut, fire teams (and extinguishers kept in their brackets), reactor hand and refuelling before it runs dry, foam grenades for breach clusters, diving gear when water comes in (and off again afterwards). |
 | **First aid** | Medics reach patients behind the line, badly hurt bots fall back to the medic instead of fighting on, buddy aid (masks, oxygen, opening doors), outside rescue, safe painkiller use. |
 | **Escort & haul** (new orders) | *Escort me outside*: a guard, medic or helper suits up, follows you out, fights, treats, mines and hauls. *Haul it aboard*: on any item, a bot carries it (and the same kind lying nearby) home, as many trips as it takes. *Go mining*: near you or around the sub, on its own, back and forth until nothing is left. |
+| **Exploring** | Take several escorts into wrecks, ruins and beacon stations: they follow where vanilla has no path, avoid fire, gas, traps and deadly pressure, watch everyone's air, cut welded doors open when no drier room would flood, and treat or drag out the downed. New order *Exploration work*: search a room or repair a beacon station (starting the reactor, wiring and switching the sonar to active stay with you). |
 | **Teamwork** | Specialist takeover, supply runs (welding fuel, oxygen, medicine for the medic, ammo for an empty gun), stretcher to the medic, clearing the path for a stuck crewmate. |
 | **Logistics** | Zoned storage (medical, workshop, engineering, airlock, armory, cargo; crates on shelves too), floor sweeping, pockets and bags actually used, outfit upgrades, recharging tanks and batteries, pre-departure readiness report and safety check at the helm. |
 | **Navigation** | Smoother swimming, stuck detection and self-rescue (crew-wide stuck spots, cut through a jammed door, a push past physics snags), the right button for each door, hatches not shut on anyone and closed when left open, return routes out of caves, helm watch when you leave the controls. |
@@ -44,7 +45,7 @@ Everything is optional: each feature has its own section in `priorities.xml` wit
 ## Installation
 
 - **Steam Workshop**: subscribe, enable it in the mod list (below LuaCs), start a round. The console shows
-  `[CWP] 已載入設定 … 28/28 段模組設定` when it loaded.
+  `[CWP] 已載入設定 … 44/44 段模組設定` when it loaded.
 - **Manual**: copy the `CrewWorkPriorities` folder into `Barotrauma/LocalMods/` and enable it.
 
 ## Language

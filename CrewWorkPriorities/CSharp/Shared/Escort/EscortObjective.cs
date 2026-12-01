@@ -15,7 +15,7 @@ namespace CrewWorkPriorities
     internal sealed partial class AIObjectiveEscort : AIObjective
     {
         public enum Phase { Idle, Prepare, Standby, Gather, Follow, Return }
-        private enum Job { None, Follow, Kit, Treat, Drag, Hold, Pickup, Mine, GiveAir, Unload, Home, Suit }
+        private enum Job { None, Follow, Kit, Treat, Drag, Hold, Pickup, Mine, GiveAir, Unload, Home, Suit, Avoid }
 
         internal const float TeamRange = 4000f;
         private const double EvalInterval = 0.5;
@@ -64,7 +64,9 @@ namespace CrewWorkPriorities
         /// <summary>Who gave the order (resolved later if a campaign save restored the order before its giver spawned).</summary>
         public Character Charge { get; private set; }
         public readonly EscortRole Role;
-        /// <summary>Dragging the downed charge home right now.</summary>
+        /// <summary>Whom it is dragging home.</summary>
+        public Character Dragging => IsDragging ? drag.Patient : null;
+        /// <summary>Dragging the downed charge (or a crewmate) home right now.</summary>
         public bool IsDragging => job == Job.Drag && drag != null && subObjectives.Contains(drag) && !drag.Finished;
         public bool OnStandby => phase is Phase.Standby or Phase.Idle;
         public bool IsOut => phase is Phase.Gather or Phase.Follow;
@@ -72,6 +74,8 @@ namespace CrewWorkPriorities
         public bool InField => phase == Phase.Follow;
         /// <summary>The charge is back aboard and the escort still on its way in.</summary>
         public bool Returning => phase == Phase.Return;
+        /// <summary>Getting out of a hazard: its go-to isn't stopped by the one it's in (or the next one).</summary>
+        public bool Avoiding => job == Job.Avoid && avoid != null;
         /// <summary>Returning but with no way to steer (follow failed, no livable room): let find safety or the come-aboard logic work.</summary>
         public bool Idle => phase == Phase.Return && job == Job.None;
 
@@ -106,6 +110,9 @@ namespace CrewWorkPriorities
         private double nextEval;
         private double homeSince = double.NaN;
         private double excursionStart = double.NaN;
+        private bool forAir;
+        private double airStop = double.NegativeInfinity;
+        private const double AirStopLimit = 90.0;
         private bool prepared;
         private bool wasOut;
         private bool wasSuited;
@@ -121,6 +128,8 @@ namespace CrewWorkPriorities
         private AIObjectiveGather mine;
         private AIObjectiveCleanupItem stow;
         private AIObjectiveGoTo home;
+        private AIObjectiveGoTo avoid;
+        private WayPoint avoidTo;
         private AIObjectiveGetItem suitUp;
         private Item suitTarget;
         private double suitStarted;
@@ -143,6 +152,8 @@ namespace CrewWorkPriorities
 
         private KitNeed kitNeed;
         private Character treatTarget;
+        private Character dragTarget;
+        private Character airTarget;
         private Item pickTarget;
         private Item mineTarget;
         private Item stowTarget;
@@ -197,7 +208,7 @@ namespace CrewWorkPriorities
                 {
                     Job.Kit => $"拿{kitNeed?.Label}",
                     Job.Treat => $"治療{treatTarget?.Name}",
-                    Job.Drag => $"拖{Charge?.Name}回船",
+                    Job.Drag => $"拖{(drag?.Patient ?? dragTarget ?? Charge)?.Name}回船",
                     Job.Hold => "保持距離",
                     Job.Pickup => $"撿{pickTarget?.Name}",
                     Job.Mine => $"採{mineTarget?.Name}",
@@ -205,6 +216,7 @@ namespace CrewWorkPriorities
                     Job.Unload => $"收好{stowTarget?.Name}",
                     Job.Home => "回船",
                     Job.Suit => $"穿{suitTarget?.Name ?? "潛水衣"}",
+                    Job.Avoid => "退出危險區",
                     _ => null
                 };
                 var missing = lastNeeds.Where(n => n.Have() < n.Count).Select(n => n.Label).ToList();
@@ -219,8 +231,12 @@ namespace CrewWorkPriorities
 
         /// <summary>A guard keeps fighting this enemy (instead of falling back to its charge).</summary>
         public bool WithinLeash(Character enemy) =>
-            Charge != null && Vector2.Distance(enemy.WorldPosition, Charge.WorldPosition) < Escort.Settings.Leash &&
-            Vector2.Distance(character.WorldPosition, Charge.WorldPosition) < Escort.Settings.Leash;
+            Charge != null && Vector2.Distance(enemy.WorldPosition, Charge.WorldPosition) < Leash && Vector2.Distance(character.WorldPosition, Charge.WorldPosition) < Leash;
+
+        /// <summary>Shorter in the rooms of a wreck or ruin: 25 m there is several rooms away.</summary>
+        private float Leash => character.CurrentHull != null && WorldState.IsSite(character.Submarine) ? Math.Min(Escort.Settings.Leash, SiteLeash) : Escort.Settings.Leash;
+
+        private const float SiteLeash = 1500f;
 
         public AIObjectiveGoTo FollowForCombat() => Charge == null || Charge.Removed ? null : EnsureFollow();
 
@@ -330,6 +346,15 @@ namespace CrewWorkPriorities
                 if (wasOut) { suitExpired = true; }
             }
 
+            // Came home for air: time to get tanks (and whatever else is missing) again before going back out.
+            if (Supplies.IsLeaving(character)) { forAir = true; }
+            else if (forAir && onOwnSub)
+            {
+                forAir = false;
+                airStop = now;
+                kitCheckUntil = 0.0;
+            }
+            bool topUp = now - excursionStart < TopUpLimit || now - airStop < AirStopLimit;
             var missing = onOwnSub && !character.IsIncapacitated ? NextKit(now) : null;
             Phase next;
             // Right after the order: get the kit first (as long as it takes, within reason).
@@ -345,7 +370,7 @@ namespace CrewWorkPriorities
                     if (home) { Speech.Say(character, Talk.Report, Topic.Escort, $"{charge.DisplayName}，{Escort.RoleName(Role)}準備好了{KitShortfall()}，你出艙時我就跟上。", $"cwpescortready{character.ID}", 20f); }
                 }
                 if (home) { next = onCrewSub ? Phase.Standby : Phase.Return; }
-                else if (missing != null && onOwnSub && now - excursionStart < TopUpLimit) { next = Phase.Prepare; }
+                else if (missing != null && onOwnSub && topUp) { next = Phase.Prepare; }
                 else { next = away ? Phase.Follow : Phase.Gather; }
             }
             SetPhase(next, now);
