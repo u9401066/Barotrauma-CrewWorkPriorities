@@ -1,0 +1,102 @@
+using Barotrauma;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>The escort settings.</summary>
+    internal static partial class Escort
+    {
+        /// <summary>&lt;Escort&gt;: the escort order (陪同出艙), bots going out with the player as guard, medic or helper.</summary>
+        internal static class Settings
+        {
+            public static bool Enabled = true;
+            /// <summary>Also follow the player into a friendly outpost (off: they wait aboard there).</summary>
+            public static bool Outposts;
+            /// <summary>Guards take on hostiles this close to the player (or attacking the team).</summary>
+            public static float GuardRange = 1200f;
+            /// <summary>Farther than this from the player, escorts drop what they're doing (a chase, a pickup) and catch up.</summary>
+            public static float Leash = 2500f;
+            /// <summary>Monsters with at least this much health are only fought when they attack (0 = fight anything).</summary>
+            public static float BigHealth = 1000f;
+            /// <summary>Helpers pick up what the player drops and minerals cut loose; mine with a plasma cutter.</summary>
+            public static bool Collect = true;
+            public static bool Mine = true;
+            public static float CollectRange = 1500f;
+            /// <summary>Medics treat the player below this vitality (and crewmates out with them below 60).</summary>
+            public static float Care = 90f;
+            /// <summary>Spare magazines/stacks a guard takes along.</summary>
+            public static int Ammo = 2;
+            /// <summary>Waiting aboard: restocking the kit and stowing what was brought back, at this priority.</summary>
+            public static float ChorePriority = 40f;
+            /// <summary>Take a scooter along when the player carries one.</summary>
+            public static bool Scooter = true;
+            /// <summary>Free places (backpack and bag slots) a helper sets out with; what it doesn't need stays aboard (0 = off).</summary>
+            public static int FreeSlots = 6;
+            /// <summary>Out of the player's line of fire while they cut, weld or shoot.</summary>
+            public static bool KeepClear = true;
+            /// <summary>Guards fight from places abreast of the charge, escorts don't float into each other.</summary>
+            public static bool Formation = true;
+            /// <summary>What each role takes along besides air (a spare tank), the guard's gun and the helper's cutter.</summary>
+            public static List<(EscortRole[] Roles, CarryEntry Entry)> Kit = DefaultKit();
+
+            private static readonly EscortRole[] AllRoles = { EscortRole.Guard, EscortRole.Medic, EscortRole.Assist };
+
+            public static void Load(SectionReader r)
+            {
+                Enabled = r.Bool("enabled", true);
+                Outposts = r.Bool("outposts", false);
+                GuardRange = r.Float("guardrange", 1200f, 200f, 5000f);
+                Leash = r.Float("leash", 2500f, 500f, 10000f);
+                BigHealth = r.Float("bighealth", 1000f, 0f, 100000f);
+                Collect = r.Bool("collect", true);
+                Mine = r.Bool("mine", true);
+                CollectRange = r.Float("collectrange", 1500f, 200f, 5000f);
+                Care = r.Float("care", 90f, 10f, 100f);
+                Ammo = r.Int("ammo", 2, 0, 10);
+                ChorePriority = r.Priority("chorepriority", 40f);
+                Scooter = r.Bool("scooter", true);
+                FreeSlots = r.Int("freeslots", 6, 0, 30);
+                KeepClear = r.Bool("keepclear", true);
+                Formation = r.Bool("formation", true);
+                var kit = new List<(EscortRole[], CarryEntry)>();
+                foreach (var c in r.Children("carry"))
+                {
+                    var roles = new List<EscortRole>();
+                    foreach (var id in Config.SplitIds(c.Attribute("role")?.Value ?? "all"))
+                    {
+                        if (id == "all") { roles.AddRange(AllRoles); }
+                        else if (Enum.TryParse(id.Value, ignoreCase: true, out EscortRole role)) { roles.Add(role); }
+                        else { r.Warn($"Escort：<Carry role=\"{id}\"> 無效（可用 guard, medic, assist, all）"); }
+                    }
+                    var entry = ProfileParser.ParseCarry(c, "Escort", r.Warnings);
+                    if (entry != null && roles.Count > 0) { kit.Add((roles.Distinct().ToArray(), entry)); }
+                }
+                Kit = r.Children("carry").Any() ? kit : DefaultKit();
+            }
+
+            /// <summary>Medic: bandages, painkillers, blood; everyone else: a bandage, a burn treatment and a painkiller.</summary>
+            private static List<(EscortRole[] Roles, CarryEntry Entry)> DefaultKit()
+            {
+                CarryEntry Entry(string items, int count, string treats = null) => new CarryEntry
+                {
+                    Items = Config.SplitIds(items).ToArray(),
+                    Count = count,
+                    Treats = Config.SplitIds(treats).ToArray()
+                };
+                return new List<(EscortRole[], CarryEntry)>
+                {
+                    (new[] { EscortRole.Medic }, Entry("antibleeding3,antibleeding2,antibleeding1", 4, "bleeding")),
+                    (new[] { EscortRole.Medic }, Entry("antidama2,antidama1", 2)),
+                    (new[] { EscortRole.Medic }, Entry("antibloodloss2,antibloodloss1", 2)),
+                    // Out there whoever goes along patches the player up: bleeding, burns (plastiseal) and pain (bites, gunshots).
+                    (new[] { EscortRole.Guard, EscortRole.Assist }, Entry("antibleeding2,antibleeding1", 2, "bleeding")),
+                    // A burn treatment and a painkiller: these vanilla ones or anything treating as well (modded ones too).
+                    (new[] { EscortRole.Guard, EscortRole.Assist }, Entry("antibleeding2", 1, "burn")),
+                    (new[] { EscortRole.Guard, EscortRole.Assist }, Entry("antidama1", 1, "damage")),
+                };
+            }
+        }
+    }
+}

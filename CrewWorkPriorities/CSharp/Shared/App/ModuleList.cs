@@ -1,0 +1,100 @@
+using System.Collections.Generic;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// Every feature, in the order their per-bot hooks run (<see cref="Module.Tick"/>: what comes first gets the bot
+    /// first), they are reset, read their settings and install their patches. What a feature registers is in its own
+    /// class, in Register(). A new feature: write its Register(), then add it here.
+    /// </summary>
+    internal static class ModuleList
+    {
+        public static IReadOnlyList<Module> Create() => new List<Module>
+        {
+            // The work: what a bot should be doing, its own wounds, how important each job is.
+            TaskSpawner.Register(),
+            SelfAid.Register(),
+            PriorityRules.Register(),
+            Heartbeat.Register(),
+            RepairRules.Register(),
+            FirstAidRules.Register(),
+
+            // Weapons, turrets and husks.
+            Armory.Register(),
+            Gunnery.Register(),
+            TurretAmmo.Register(),
+            AmmoStock.Register(),
+            Husks.Register(),
+
+            // Outside: the escort order and what hangs on it, and who has to get home.
+            Escort.Register(),
+            Haul.Register(),
+            Mining.Register(),
+            AIObjectiveLeaveSub.Register(),
+            SubAlert.Register(),
+            Stranded.Register(),
+            Trail.Register(),
+
+            // Exploring. Travel before Scooters below: both hook AIObjectiveGoTo.Act, in this order.
+            Travel.Register(),
+            Hazards.Register(),
+            Supplies.Register(),
+            SiteWork.Register(),
+
+            // Getting through, and putting things where they belong.
+            Unstuck.Register(),
+            Doorways.Register(),
+            Storage.Register(),
+            Sidearm.Register(),
+            FloorSweep.Register(),
+            Pockets.Register(),
+            Recharge.Register(),
+            ReactorFuel.Register(),
+
+            // The crew among themselves, and their gear.
+            Teamwork.Register(),
+            Lending.Register(),
+            Kills.Register(),
+            Toolkit.Register(),
+            Gathering.Register(),
+            Lights.Register(),
+            AIObjectiveEscort.Register(),
+            Scooters.Register(),
+            SuitChoice.Register(),
+
+            // Passengers, setting out, and the helm.
+            Passengers.Register(),
+            Readiness.Register(),
+            Departure.Register(),
+            HelmWatch.Register(),
+            BattleDoors.Register(),
+
+            // After everything above: the lines that queued up go out when their turn comes.
+            Speech.Register(),
+
+            // Mostly driven by their own patches and by the situation's refresh.
+            DivingGear.Register(),
+            FireFighting.Register(),
+            Extinguishers.Register(),
+            Precious.Register(),
+            Awareness.Register(),
+            Swimming.Register(),
+            SelfRescue.Register(),
+            Tidy.Register(),
+            CloseCombat.Register(),
+            RearAid.Register(),
+            WorldState.Register(),
+            Perf.Register(),
+            Reports.Register(),
+            Incidents.Register(),
+            BuddyAid.Register(),
+            OutsideRescue.Register(),
+            Outfit.Register(),
+            DamageControl.Register(),
+            FoamGrenades.Register(),
+            RescueFight.Register(),
+            Casualty.Register(),
+            Triage.Register(),
+        };
+    }
+}

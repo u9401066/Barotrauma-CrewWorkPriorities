@@ -1,0 +1,200 @@
+using Barotrauma;
+using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// 協作 (crew teamwork). Vanilla bots each pick their own work; nobody looks at what a crewmate is struggling with.
+    /// This is the crew-wide layer where one bot sees another's trouble and steps in — one helper per need, the
+    /// nearest free one, logged as "A → B" and said on the radio:
+    /// - 技能接手 (specialist takeover): a crewmate repairing a device it is bad at (slow, and a failed attempt can
+    ///   shock it or damage the device) is relieved by a free crewmate who is clearly better at it. Vanilla only lets one
+    ///   repair a device at a time and the weaker one steps back when the better one starts;
+    /// - 送料 (supply run): a welder at a leak whose fuel is running out, or a diver at work whose tank is, with no spare
+    ///   on them, gets one brought by a free crewmate, instead of walking to the cabinet and back;
+    /// - 傷患後送 (stretcher): a downed crewmate or passenger whose medic is busy with another patient or far away is
+    ///   carried by a free crewmate to the medic (or the medbay, or out of a flooding/burning room), so treatment
+    ///   starts sooner;
+    /// - 清路 (clear the path): a bot stuck behind something lying in the way that it can't pick up itself (hands full,
+    ///   too heavy for its free slots) gets a crewmate who carries it off (the radio call for help used to go unanswered);
+    /// - 醫療補給 (medic resupply): the medic (or acting medic) with patients waiting and no medicine on them gets some
+    ///   brought from the cabinets, and keeps treating instead of walking to the medbay and back;
+    /// - 送彈匣 (ammo for an empty gun): a crewmate fighting boarders with an empty gun and no spare gets a magazine
+    ///   brought by a crewmate who isn't fighting.
+    /// A helper is only taken from work it ranks lower; one pulled away by something more urgent is released and the
+    /// need may be picked up by someone else. The same need isn't served twice within its cooldown.
+    /// </summary>
+    internal static partial class Teamwork
+    {
+        internal static Module Register() => new Module("協作")
+        {
+            Tick = (m, c) => Update(),
+            Reset = Reset,
+            Sections = new[] { new SettingsSection("Teamwork", Settings.Load) }
+        };
+
+        internal enum Kind { TakeOver, Supply, Stretcher, ClearPath, MedicSupply, AmmoShare }
+        private static readonly string[] KindNames = { "技能接手", "送料", "傷患後送", "清路", "醫療補給", "送彈匣" };
+
+        private sealed class Job
+        {
+            public Kind Kind;
+            public string Key;
+            public Character Helper;
+            public Character Client;
+            public Item Target;
+            public AIObjective Objective;
+            public double Started;
+            public string What;
+        }
+
+        private const double UpdateInterval = 2.0;
+        private const double JobTimeout = 150.0;
+        private const double TakeOverCooldown = 120.0;
+        private const double SupplyCooldown = 90.0;
+        private const double StretcherCooldown = 45.0;
+        private const float GoodEnough = 0.6f;
+        private const float LowFuel = 25f;
+        private const float LowTank = 30f;
+        /// <summary>A free medic this close to a downed patient gets there soon enough: no stretcher.</summary>
+        private const float MedicNear = 1200f;
+
+        private static readonly List<Job> jobs = new List<Job>();
+        private static readonly Dictionary<string, double> cooldown = new Dictionary<string, double>();
+        private static readonly int[] done = new int[6], failed = new int[6];
+        /// <summary>Path clearing is tracked by the floor sweep (the carrying itself): only the requests are counted here.</summary>
+        private static int clearRequests;
+        private const double ClearCooldown = 60.0;
+        private const double MedicCooldown = 120.0;
+        private const double AmmoCooldown = 45.0;
+        /// <summary>A patient worth the medic's time: below this share of vitality, or bleeding.</summary>
+        private const float PatientVitality = 0.8f;
+        private const float PatientBleeding = 5f;
+        /// <summary>Supplies handed over: the recipient keeps them for a while (not tidied away as spares).</summary>
+        private static readonly Dictionary<Item, (Character To, double At)> delivered = new Dictionary<Item, (Character, double)>();
+        private const double DeliveredHold = 300.0;
+        private static double nextUpdate;
+
+        public static void Reset()
+        {
+            jobs.Clear();
+            cooldown.Clear();
+            delivered.Clear();
+            Array.Clear(done, 0, done.Length);
+            Array.Clear(failed, 0, failed.Length);
+            clearRequests = 0;
+            nextUpdate = 0;
+        }
+
+        /// <summary>Supplies and carrying: right after the bot's first task (below rescuing the downed and orders).</summary>
+        internal static float SupplyPriority => Config.TopPriority - Config.Step * 0.5f;
+        internal static float StretcherPriority => Math.Min(Config.TopPriority + 0.4f, AIObjectiveManager.LowestOrderPriority - 0.3f);
+        internal static float TakeOverPriority => Config.TopPriority - Config.Step * 0.3f;
+
+        internal static bool IsHelper(Character c) => jobs.Any(j => j.Helper == c);
+
+        /// <summary>A supply handed to <paramref name="character"/> in the last few minutes.</summary>
+        internal static bool Delivered(Item item, Character character) =>
+            item != null && delivered.TryGetValue(item, out var d) && d.To == character && Timing.TotalTime - d.At < DeliveredHold;
+
+        public static void Update()
+        {
+            if (!Config.Enabled || !Config.IsAuthority) { return; }
+            double now = Timing.TotalTime;
+            if (now < nextUpdate) { return; }
+            nextUpdate = now + UpdateInterval;
+            Settle(now);
+            if (!Settings.Enabled || Submarine.MainSub is not Submarine mainSub) { return; }
+            if (Settings.TakeOver) { ScanTakeOver(mainSub, now); }
+            if (Settings.Supply) { ScanSupply(mainSub, now); }
+            if (Settings.Stretcher) { ScanStretcher(mainSub, now); }
+            if (Settings.MedicSupply) { ScanMedic(mainSub, now); }
+            if (Settings.AmmoShare && (WorldState.Boarded || WorldState.InCombat)) { ScanAmmo(mainSub, now); }
+        }
+
+        // ---------------- bookkeeping ----------------
+
+        private static void Settle(double now)
+        {
+            foreach (var job in jobs.ToList())
+            {
+                var manager = (job.Helper?.AIController as HumanAIController)?.ObjectiveManager;
+                bool running = manager != null && job.Helper.IsBot && WorldState.IsAvailable(job.Helper) &&
+                    manager.Objectives.Contains(job.Objective) && !job.Objective.Abandon && !job.Objective.IsCompleted;
+                if (running && now - job.Started < JobTimeout) { continue; }
+                if (job.Kind == Kind.Stretcher && job.Helper?.SelectedCharacter == job.Client) { job.Helper.DeselectCharacter(); }
+                if (running) { job.Objective.Abandon = true; manager.Objectives.Remove(job.Objective); }
+                jobs.Remove(job);
+                bool ok = job.Objective.IsCompleted && !job.Objective.Abandon;
+                if (ok) { done[(int)job.Kind]++; } else { failed[(int)job.Kind]++; }
+                if (ok && job.Kind is Kind.Supply or Kind.MedicSupply or Kind.AmmoShare && job.Target != null)
+                {
+                    if (delivered.Count > 128) { delivered.Clear(); }
+                    delivered[job.Target] = (job.Client, now);
+                }
+                string why = ok ? "完成" : !running && now - job.Started >= JobTimeout ? "超時" : manager == null || !WorldState.IsAvailable(job.Helper) ? "幫手無法行動" : "沒完成（被更急的事叫走或做不到）";
+                DebugConsole.NewMessage($"[CWP 協作] {KindNames[(int)job.Kind]}：{job.Helper?.Name} → {job.Client?.Name}（{job.What}）{why}", ok ? Color.LightGreen : Color.Orange);
+            }
+        }
+
+        private static bool Busy(string key, double now) =>
+            jobs.Any(j => j.Key == key) || (cooldown.TryGetValue(key, out double until) && now < until);
+
+        private static void Start(Kind kind, string key, Character helper, Character client, Item target, AIObjective objective, string what, double hold, double now)
+        {
+            var manager = ((HumanAIController)helper.AIController).ObjectiveManager;
+            manager.AddObjective(objective);
+            if (!manager.Objectives.Contains(objective)) { return; }
+            jobs.Add(new Job { Kind = kind, Key = key, Helper = helper, Client = client, Target = target, Objective = objective, Started = now, What = what });
+            cooldown[key] = now + hold;
+            if (cooldown.Count > 512) { foreach (var k in cooldown.Where(p => p.Value < now).Select(p => p.Key).ToList()) { cooldown.Remove(k); } }
+        }
+
+        /// <summary>
+        /// The best free managed bot for a job at <paramref name="near"/>: available aboard, not tied to a player order,
+        /// an escort job or a turret post, not already helping, and doing nothing it ranks at <paramref name="priority"/> or
+        /// higher; then lowest <paramref name="cost"/> (distance by default, climbing counts double).
+        /// </summary>
+        private static Character PickHelper(Vector2 near, float priority, Func<Character, bool> accept, Func<Character, float> cost = null, Character except = null)
+        {
+            Character best = null;
+            float bestCost = float.MaxValue;
+            var mainSub = Submarine.MainSub;
+            foreach (var c in Character.CharacterList)
+            {
+                if (c == except || !c.IsBot || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || c.CurrentHull == null || !WorldState.IsInside(c, mainSub)) { continue; }
+                if (c.AIController is not HumanAIController ai || IsHelper(c) || Gunnery.HoldsPost(c) || OutsideRescue.IsRescuer(c) || !WorldState.HasHands(c, both: false)) { continue; }
+                var manager = ai.ObjectiveManager;
+                if (manager.CurrentOrder != null || Escort.HasActiveOrders(manager)) { continue; }
+                var current = manager.CurrentObjective;
+                if (current != null && current is not AIObjectiveIdle && current.Priority >= priority) { continue; }
+                if (accept != null && !accept(c)) { continue; }
+                float d = Distance(c.WorldPosition, near);
+                if (d > Settings.Range) { continue; }
+                float score = cost?.Invoke(c) ?? d;
+                if (score < bestCost)
+                {
+                    bestCost = score;
+                    best = c;
+                }
+            }
+            return best;
+        }
+
+        private static float Distance(Vector2 a, Vector2 b) => Math.Abs(a.X - b.X) + Math.Abs(a.Y - b.Y) * 2f;
+
+        private static string Room(Character c) => c?.CurrentHull?.DisplayName?.Value ?? "?";
+
+        public static string Summary()
+        {
+            if (!Settings.Enabled) { return "協作：關閉"; }
+            string running = jobs.Count == 0 ? "沒有進行中" : string.Join("、", jobs.Select(j => $"{KindNames[(int)j.Kind]} {j.Helper?.Name}→{j.Client?.Name}"));
+            string totals = string.Join("、", Enumerable.Range(0, KindNames.Length).Where(i => done[i] + failed[i] > 0).Select(i => $"{KindNames[i]} {done[i]}/{done[i] + failed[i]}")
+                .Concat(clearRequests > 0 ? new[] { $"清路 {clearRequests} 次" } : Array.Empty<string>()));
+            return $"協作：{running}{(totals.Length > 0 ? $"｜本回合（完成/次數）{totals}" : "")}";
+        }
+    }
+}

@@ -4,6 +4,50 @@ All notable changes. Versions before 2.6.0 targeted Barotrauma 1.13; from 2.6.0 
 plugin. The in-game documentation (`priorities.xml`, Traditional Chinese) has the full notes per version.
 [繁體中文](CHANGELOG.zh-TW.md)
 
+## [2.15.0] - 2026-12-01
+
+The source code was split into smaller submodules, and the developer documentation was completed. **Bot behaviour is
+meant to be the same as in 2.14.0**, and settings don't need any changes. If you update by hand, remove the old folder
+first; otherwise the mod won't load, because the old files are compiled as well.
+
+### Changed
+- **Structure:** 86 files are now 270, none longer than 400 lines, in four layers (`Foundation`, `Crew`, ten feature
+  areas, `App`/`Dev`). A layer only uses itself and the ones below it. Each feature registers itself (`Register()`),
+  `App/ModuleList.cs` sets the order, and `App/Wiring.cs` connects the five calls that go from a lower to an upper layer.
+- **Split up:** `Patches` is now `PriorityRules`, `RepairRules`, `FirstAidRules`, `Patients`, `Heartbeat` and `ModLog`.
+  `TaskSpawner` handed what bots carry and wear over to `Loadout`. `MedicDuty` (who goes to a patient) and `ShipFacts`
+  (leaks, overheating reactors) are new, too.
+- **`cwp_status`, `cwp_perf` and `cwp_compat`** list 67 features instead of 57. For example, first-aid rules, turret ammo and
+  mining now have their own lines. Settings (44 sections) and patches (65 on 59 methods) are the same.
+- **Test harness:** all 45 scenarios are in one list. `cwp:scenario` without a name shows what each one tests.
+
+### Developer tools and documentation
+- **`tools/inspect.ps1`:** `check` (now part of `check-all.ps1`) finds calls to a higher layer, patches naming the wrong
+  class, unregistered features, misplaced or overlong files, missing summaries and outdated lists. `update` generates
+  the module index and `patchlist.txt`. `compare` checks whether two builds do the same thing, and `registry` lists what
+  each feature registers.
+- **Safer scripts:** `sync-from-game.ps1` refuses to overwrite newer or uncommitted work. `install-to-game.ps1` checks its
+  backup before installing, and keeps it outside `LocalMods`, where the game would list it as another mod.
+- **Fixed:** with many files, `build.ps1` could report 0 errors although the compiler hadn't started. Files with the same
+  name in different folders could also overwrite each other, and after `checkpatch.ps1`, the next build in the same
+  PowerShell window could fail.
+- **Documentation:** architecture, contributing guide with a complete example feature, testing guide, notes on
+  vanilla behaviour, a generated module index, notes for AI coding agents, and issue and pull request templates. Both
+  READMEs were rewritten.
+
+### Tested
+- All four builds were compared with 2.14.0: 2361 of 2385 methods are identical. Each of the other 24 is a deliberate
+  change: new connections between layers, features that now clear their own data, and the test harness.
+- On a dedicated server without players (two runs, plus a 2.14.0 run for comparison): 44/44 settings sections, 59 patched
+  methods, self-test 35/35, all 67 features fine, no errors. Storage, recharging, fuel, injuries, triage, fire, hatches,
+  hauling, mining, exploring and fighting in a wreck all worked. CWP's CPU use is about the same: 6.9 ms of server time
+  per second, compared with 7.1.
+- **Compared with 2.14.0:** fights ended much the same (wreck *Barsuk*: 2, 3, 3 and 4 of 4 monsters killed, compared with
+  4, 3, 3 and 4). Fires in other rooms were put out in 6 and 7 s by 2 bots. In the gun room, 5 bots went once, although
+  the fire team has 3. 2.14.0 never sent more than 2 in five runs, but none of them was in that room. The cause isn't
+  known yet, and there were only a few runs.
+- **Not tested:** real players, and carrying an unconscious casualty out (the bot in the test got up after 4 s).
+
 ## [2.14.0] - 2026-12-01
 
 Exploring wrecks, ruins, beacon stations and hostile or abandoned outposts with several escorts. You lead; each bot gets

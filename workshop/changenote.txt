@@ -1,3 +1,10 @@
+2.15.0
+- The code was reorganised into smaller modules. Bots should behave the same as in 2.14.0, and your settings don't need changes.
+- cwp_status, cwp_perf and cwp_compat list more features separately.
+- Installing by hand? Remove the old folder first (back up priorities.xml if you changed it).
+- New developer documentation on GitHub.
+Tested on a server without players; not yet with real players.
+
 2.14.0
 - Explore wrecks, ruins and beacon stations with several escorts. They follow where vanilla has no path, and leave through a known way out when you go home.
 - They avoid fire, gas, traps, turrets and deadly pressure, watch everyone's air, and cut welded doors open if no drier room would flood.

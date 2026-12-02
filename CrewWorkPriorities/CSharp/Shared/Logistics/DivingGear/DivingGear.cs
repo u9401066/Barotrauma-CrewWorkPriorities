@@ -1,0 +1,203 @@
+using Barotrauma;
+using Barotrauma.Items.Components;
+using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// Diving gear for managed bots on our own sub: suit up when water comes in, swap the tank before it runs dry,
+    /// keep the gear on between wet rooms and put it away (never drop it) once it isn't needed any more.
+    /// </summary>
+    internal static partial class DivingGear
+    {
+        internal static Module Register() => new Module("潛水裝")
+        {
+            Reset = Reset,
+            Patches = p =>
+            {
+                p.Patch(typeof(HumanAIController), nameof(HumanAIController.NeedsDivingGear), typeof(DivingGear), postfix: nameof(NeedsSuitPostfix));
+                p.Patch(typeof(HumanAIController), "UnequipUnnecessaryItems", typeof(DivingGear), prefix: nameof(UnequipPrefix));
+            }
+        };
+
+        private const double DiveRetryInterval = 30.0;
+        private const float TankSwapCondition = 25f;
+        /// <summary>Tanks at or above this count as full enough to swap in or carry as a spare.</summary>
+        private const float TankFullCondition = 50f;
+        /// <summary>Swap once the worn tank would run dry within this many seconds at the current use rate.</summary>
+        private const float TankSwapSeconds = 60f;
+        private const double SpareRetryInterval = 60.0;
+        /// <summary>Gear stays on this long after it was last needed, so it isn't taken off between two wet rooms.</summary>
+        private const double KeepTime = 30.0;
+        private static readonly Identifier MobileContainer = "mobilecontainer".ToIdentifier();
+        private static readonly Identifier[] DivingTags = new[] { "diving", "deepdiving", "lightdiving" }.Select(s => s.ToIdentifier()).ToArray();
+
+        private sealed class DiveState
+        {
+            public AIObjective Dive;
+            public bool DiveSuit;
+            /// <summary>No diving suit could be reached during this flood: settle for a mask.</summary>
+            public bool SuitUnavailable;
+            public double NextDive;
+            public double NextTank;
+            public double NextSpare;
+            /// <summary>Last sampled worn tank level (-1: none) and its drain in % per second.</summary>
+            public float TankLevel = -1f;
+            public double TankTime;
+            public float TankRate;
+            /// <summary>Last time the worn gear was needed (water, bad air, a task that wants it on).</summary>
+            public double LastNeeded = double.NegativeInfinity;
+            /// <summary>Already said the gear waits for a quiet moment to be put away.</summary>
+            public bool StowNoted;
+            /// <summary>The trip putting an unneeded suit away, and when to look again after none could be found.</summary>
+            public AIObjective Stow;
+            public ItemContainer StowContainer;
+            /// <summary>Why the suit is still on (for the dev harness).</summary>
+            public string StowReason;
+            public double NextStow;
+            public int StowFailures;
+        }
+
+        /// <summary>
+        /// Putting an unneeded suit away: above the turret watch (50), the helm (52) and ammo runs (53), which kept the
+        /// watch gunner and the helmsman suited for the rest of the trip after a fight (the tank draining all the while),
+        /// below fixing leaks and emergencies. Only in peace, so it is a short trip that rarely interrupts anything.
+        /// </summary>
+        private const float StowPriority = 54f;
+        private const double StowRetryInterval = 30.0;
+
+        /// <summary>Dev harness only: vanilla's own unequip is held back for this bot, as CWP's chores do in play.</summary>
+        internal static Character TestBlockVanilla;
+
+        private static readonly Dictionary<Character, DiveState> states = new Dictionary<Character, DiveState>();
+
+        private const double RationInterval = 2.0;
+        private const double RationNoteInterval = 60.0;
+        private static readonly Identifier MechanicalSkill = "mechanical".ToIdentifier();
+        /// <summary>Bots told to settle for a mask this flood: fewer free suits aboard than bots without one.</summary>
+        private static readonly HashSet<Character> rationed = new HashSet<Character>();
+        private static double nextRation;
+        private static double lastRationNote = double.NegativeInfinity;
+        private static string rationNote;
+
+        public static void Reset()
+        {
+            states.Clear();
+            rationed.Clear();
+            nextRation = 0.0;
+            lastRationNote = double.NegativeInfinity;
+            rationNote = null;
+        }
+
+        private static DiveState Get(Character character)
+        {
+            if (!states.TryGetValue(character, out var state))
+            {
+                if (states.Count > 256) { states.Clear(); }
+                state = new DiveState();
+                states[character] = state;
+            }
+            return state;
+        }
+
+        public static bool IsDivingGear(Item item) => item != null && DivingTags.Any(item.HasTag);
+
+        /// <summary>No diving suit could be reached during this flood: the bot settles for a mask.</summary>
+        public static bool SuitUnavailable(Character character) => states.TryGetValue(character, out var state) && state.SuitUnavailable;
+
+        /// <summary>The bot leaves the few suits aboard to crewmates who need them more and takes a mask.</summary>
+        public static bool SuitYielded(Character character) => rationed.Contains(character);
+
+        /// <summary>The bot is on its way to a diving suit (or mask) because water is coming in.</summary>
+        public static bool FetchingDivingGear(AIObjectiveManager manager, Character character) =>
+            states.TryGetValue(character, out var state) && state.Dive is AIObjectiveFindDivingGear dive &&
+            !dive.IsCompleted && !dive.Abandon && manager.Objectives.Contains(dive);
+
+        /// <summary>
+        /// Water coming in: when vanilla sends a managed bot without any diving gear for some (room over 60% water, low
+        /// oxygen), it fetches a suit rather than a mask. Vanilla only asks for a suit once the pressure is already lethal,
+        /// too late to walk to the locker, and a mask doesn't survive the room filling up. With no suit within reach this
+        /// flood (or vanilla failing to find one) the mask is still the fallback.
+        /// </summary>
+        public static void NeedsSuitPostfix(HumanAIController __instance, ref bool needsSuit, ref bool __result)
+        {
+            try
+            {
+                if (!__result || needsSuit || !DamageControl.SuitUp || !Config.Enabled || !Config.IsAuthority) { return; }
+                var character = __instance.Character;
+                if (character == null || character.IsImmuneToPressure || !Config.IsManagedBot(character)) { return; }
+                if (SuitUnavailable(character) || SuitYielded(character) ||
+                    HumanAIController.HasDivingGear(character, conditionPercentage: 0f, requireOxygenTank: false)) { return; }
+                needsSuit = true;
+            }
+            catch (Exception e) { ModLog.Error("NeedsDivingGear", e); }
+        }
+
+        /// <summary>
+        /// Vanilla takes diving gear off as soon as the bot's room is dry, so a bot going between wet rooms keeps taking
+        /// it off and fetching it again; and when busy (any task at run priority, i.e. nearly all work) it drops the suit
+        /// on the floor instead of putting it away. Managed bots on our own sub keep it on while flooding and for
+        /// <see cref="KeepTime"/> after it was last needed; after that it comes off at the next quiet moment, when vanilla
+        /// puts it in a locker. Vanilla still runs when the bot is short of air (it drops an empty suit to breathe).
+        /// </summary>
+        public static bool UnequipPrefix(HumanAIController __instance)
+        {
+            try
+            {
+                if (!Config.Enabled || !Config.IsAuthority) { return true; }
+                var character = __instance.Character;
+                if (character != null && !character.IsLowInOxygen && OutsideRescue.IsRescuer(character)) { return false; }
+                if (character != null && character == TestBlockVanilla) { return false; }
+                if (character == null || character.IsLowInOxygen || !Config.IsManagedBot(character) || !Loadout.OnOwnSub(character)) { return true; }
+                if (!HumanAIController.HasDivingGear(character, conditionPercentage: 0f, requireOxygenTank: false)) { return true; }
+                var state = Get(character);
+                double now = Timing.TotalTime;
+                if (NeedsGear(__instance, character))
+                {
+                    state.LastNeeded = now;
+                    state.StowNoted = false;
+                }
+                if (now - state.LastNeeded < KeepTime) { return false; }
+                if (__instance.ObjectiveManager.GetCurrentPriority() < AIObjectiveManager.RunPriority) { return true; }
+                if (!state.StowNoted)
+                {
+                    state.StowNoted = true;
+                    DebugConsole.NewMessage($"[CWP] {character.Name}：不再需要潛水裝，手上工作告一段落再收進櫃子（原版忙時會直接丟在地上）", Color.LightBlue);
+                }
+                return false;
+            }
+            catch (Exception e)
+            {
+                ModLog.Error("UnequipUnnecessaryItems", e);
+                return true;
+            }
+        }
+
+        /// <summary>A reason to keep the suit on right now that a dry airlock isn't: flooding, water, pressure, bad air, a task that wants it.</summary>
+        private static bool Endangered(HumanAIController ai, Character character)
+        {
+            if (DamageControl.SuitUp || character.AnimController.InWater || character.AnimController.HeadInWater) { return true; }
+            var hull = character.CurrentHull;
+            if (hull == null || hull.LethalPressure > 0f || hull.WaterPercentage > 60f || hull.OxygenPercentage < 40f) { return true; }
+            var current = ai.ObjectiveManager.CurrentObjective;
+            return current != null && current.GetSubObjectivesRecursive(includingSelf: true).Any(o => o.KeepDivingGearOn);
+        }
+
+        /// <summary>Water coming in, the bot in water, a wet/airless/deadly room, or a task that wants the gear on.</summary>
+        private static bool NeedsGear(HumanAIController ai, Character character)
+        {
+            if (DamageControl.SuitUp || character.AnimController.InWater || character.AnimController.HeadInWater) { return true; }
+            var hull = character.CurrentHull;
+            // Vanilla keeps the gear on below 40% oxygen too.
+            if (hull == null || hull.IsWetRoom || hull.LethalPressure > 0f || hull.WaterPercentage > 60f || hull.OxygenPercentage < 40f)
+            {
+                return true;
+            }
+            var current = ai.ObjectiveManager.CurrentObjective;
+            return current != null && current.GetSubObjectivesRecursive(includingSelf: true).Any(o => o.KeepDivingGearOn);
+        }
+    }
+}

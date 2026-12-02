@@ -1,0 +1,173 @@
+using Barotrauma;
+using Barotrauma.Items.Components;
+using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>The self-test and the measurements.</summary>
+    internal static partial class DevTest
+    {
+        private static int pass, fail;
+
+        /// <summary>
+        /// Every bot says vanilla's quiet lines (fireturret, killedtarget with a different target each) and one that isn't
+        /// on the list (outofammo): the quiet ones should go out once for the crew, the other one from everyone.
+        /// The lines that get through show up as chat lines in the server output.
+        /// </summary>
+        private static void QuietTest()
+        {
+            var bots = Character.CharacterList.Where(c => Speech.CanSpeak(c)).Take(4).ToList();
+            if (bots.Count < 2)
+            {
+                Log("quiet：要至少 2 個能說話的 bot", Color.Orange);
+                return;
+            }
+            string before = Speech.Summary();
+            int i = 0;
+            foreach (var bot in bots)
+            {
+                i++;
+                bot.Speak($"（測試 {i}）開火！", null, 0f, "fireturret".ToIdentifier(), 0f);
+                bot.Speak($"（測試 {i}）目標已死", null, 0f, $"killedtarget{9000 + i}".ToIdentifier(), 0f);
+                bot.Speak($"（測試 {i}）沒彈藥了", null, 0f, "outofammo".ToIdentifier(), 0f);
+            }
+            Log($"quiet：{bots.Count} 個 bot 各說 fireturret、killedtarget、outofammo 一次；預期 fireturret 只出現 1 句、killedtarget 0 句（改由擊殺歡呼說），" +
+                $"outofammo {bots.Count} 句（不在清單）｜之前：{before}");
+            After(3, "quiet", () => Log($"quiet 之後：{Speech.Summary()}"));
+        }
+
+        /// <summary>
+        /// The whole server process with CWP on and off in turns (CPU time per second of game time): what all its patches
+        /// cost together, not only the timed ones.
+        /// </summary>
+        private static void CpuTest(int seconds)
+        {
+            var process = System.Diagnostics.Process.GetCurrentProcess();
+            TimeSpan cpu = default;
+            double wall = 0;
+            var on = new List<double>();
+            var off = new List<double>();
+            bool enabled = Config.Enabled;
+            int rounds = 6;
+            void Mark()
+            {
+                process.Refresh();
+                cpu = process.TotalProcessorTime;
+                wall = System.Diagnostics.Stopwatch.GetTimestamp() / (double)System.Diagnostics.Stopwatch.Frequency;
+            }
+            for (int i = 0; i < rounds; i++)
+            {
+                int n = i;
+                After(1 + n * seconds, "cpu", () =>
+                {
+                    if (n > 0)
+                    {
+                        process.Refresh();
+                        double took = (process.TotalProcessorTime - cpu).TotalMilliseconds / (System.Diagnostics.Stopwatch.GetTimestamp() / (double)System.Diagnostics.Stopwatch.Frequency - wall);
+                        (Config.Enabled ? on : off).Add(took);
+                    }
+                    Config.Enabled = n % 2 == 0;
+                    Mark();
+                });
+            }
+            After(1 + rounds * seconds, "cpu end", () =>
+            {
+                process.Refresh();
+                double took = (process.TotalProcessorTime - cpu).TotalMilliseconds / (System.Diagnostics.Stopwatch.GetTimestamp() / (double)System.Diagnostics.Stopwatch.Frequency - wall);
+                (Config.Enabled ? on : off).Add(took);
+                Config.Enabled = enabled;
+                Log($"cpu 結果（伺服器整個程序，每秒 CPU 毫秒）：開 CWP {on.Average():0.0}（{string.Join("、", on.Select(x => $"{x:0}"))}）｜關 CWP {off.Average():0.0}（{string.Join("、", off.Select(x => $"{x:0}"))}）｜差 {on.Average() - off.Average():0.0} 毫秒");
+            });
+            Log($"cpu：開、關 CWP 輪流各 {seconds} 秒，共 {rounds} 段");
+        }
+
+        // ---------------- checks without a round (real prefabs: vanilla and every enabled mod) ----------------
+
+        private static void Check(string name, bool ok, string detail = "")
+        {
+            if (ok) { pass++; } else { fail++; }
+            Log($"{(ok ? "通過" : "失敗")}：{name}{(detail.Length > 0 ? $"（{detail}）" : "")}", ok ? Color.LightGreen : Color.Red);
+        }
+
+        private static void SelfTest()
+        {
+            pass = fail = 0;
+            // Zone of what an item is for (2.6 put nearly everything into the armory).
+            var expected = new (string Id, Zone Zone)[]
+            {
+                ("weldingfueltank", Zone.Workshop), ("weldingtool", Zone.Workshop), ("plasmacutter", Zone.Workshop),
+                ("wrench", Zone.Workshop), ("screwdriver", Zone.Workshop), ("iron", Zone.Workshop), ("steel", Zone.Workshop),
+                ("batterycell", Zone.Engineering), ("fulguriumbatterycell", Zone.Engineering), ("fuelrod", Zone.Engineering),
+                ("smg", Zone.Armory), ("smgmagazine", Zone.Armory), ("revolver", Zone.Armory), ("shotgun", Zone.Armory),
+                ("antibleeding1", Zone.Medical), ("antidama1", Zone.Medical), ("antibiotics", Zone.Medical),
+                ("divingsuit", Zone.Airlock), ("divingmask", Zone.Airlock), ("oxygentank", Zone.Airlock),
+            };
+            foreach (var (id, zone) in expected)
+            {
+                if (!ItemPrefab.Prefabs.TryGet(id.ToIdentifier(), out ItemPrefab prefab)) { Log($"略過 {id}（沒有這個物品）", Color.Orange); continue; }
+                var got = Storage.ZoneOf(prefab);
+                Check($"分區 {prefab.Name.Value}[{id}] → {Storage.Name(zone)}", got == zone, $"得到 {Storage.Name(got)}");
+            }
+            var counts = ItemPrefab.Prefabs.GroupBy(p => Storage.ZoneOf(p)).ToDictionary(g => g.Key, g => g.Count());
+            int total = counts.Values.Sum();
+            Log("各區物品數：" + string.Join("、", counts.OrderBy(p => (int)p.Key).Select(p => $"{Storage.Name(p.Key)} {p.Value}")));
+            counts.TryGetValue(Zone.Armory, out int armory);
+            Check("軍械不超過全部物品四成", armory < total * 0.4, $"{armory}/{total}");
+
+            // Refill tags on the vanilla prefabs.
+            bool Tagged(string id, string tag) => ItemPrefab.Prefabs.TryGet(id.ToIdentifier(), out ItemPrefab p) && p.Tags.Contains(tag.ToIdentifier());
+            Check("氧氣瓶可充氣（refillableoxygensource）", Tagged("oxygentank", "refillableoxygensource"));
+            Check("電池可充電（mobilebattery）", Tagged("batterycell", "mobilebattery"));
+            Check("氧氣瓶架是充氣處", Tagged("oxygentankshelf", "oxygentankrefiller"));
+            Check("充電座是充電處", Tagged("chargingdock", "batterycellrecharger"));
+
+            // Readiness substitutes: what counts as a painkiller / bleeding treatment.
+            foreach (var (label, items, treats) in new[] { ("止痛", "antidama1,antidama2", "damage"), ("止血", "antibleeding1", "bleeding") })
+            {
+                var entry = new CarryEntry { Items = Config.SplitIds(items).ToArray(), Treats = Config.SplitIds(treats).ToArray() };
+                var names = entry.Equivalents.OrderByDescending(p => p.Value).Select(p => ItemPrefab.Prefabs.TryGet(p.Key, out ItemPrefab ip) ? ip.Name.Value : p.Key.Value).ToList();
+                Check($"整備「{label}」認得列出的藥和替代品", entry.Equivalents.Count >= 2, $"{names.Count} 種：{string.Join("、", names.Take(12))}");
+            }
+
+            // Pockets: a syringe and a wrench are packable (they have melee components), a real gun is not.
+            Check("扳手不算武器（可收進工具帶）", ItemPrefab.Prefabs.TryGet("wrench".ToIdentifier(), out ItemPrefab wrench) && !(Weapons.Get(wrench).IsWeapon && ItemCatalog.Of(wrench)?.ToolTags.Count == 0),
+                $"IsWeapon={Weapons.Get(wrench)?.IsWeapon} tools={ItemCatalog.Of(wrench)?.ToolTags.Count}");
+            Check("衝鋒槍是武器（留在手邊）", ItemPrefab.Prefabs.TryGet("smg".ToIdentifier(), out ItemPrefab smg) && Weapons.Get(smg).IsWeapon);
+
+            // Weapon ammo read like vanilla's RelatedItem (tags= too); an attachment slot (flashlight) is never ammo.
+            // Glowing rounds (flares, glowing harpoons) are real ammo; an attachment lamp is not: guessed ammo never includes a lamp.
+            var lamps = ItemPrefab.Prefabs.Where(p => p.ConfigElement?.Element?.Elements().Any(e => e.Name.LocalName.Equals("LightComponent", StringComparison.OrdinalIgnoreCase)) == true).ToList();
+            var lampGuess = Weapons.All().Where(w => w.IsWeapon && w.AmmoSource == "推測" && lamps.Any(l => Weapons.IsAmmoFor(l, w))).Select(w => w.Prefab.Identifier.Value).ToList();
+            Check("推測出的彈藥不含會發光的配件", lampGuess.Count == 0, string.Join(",", lampGuess.Take(10)));
+            if (ItemPrefab.Prefabs.TryGet("flashlight".ToIdentifier(), out ItemPrefab flashlight))
+            {
+                var users = Weapons.All().Where(w => w.IsWeapon && Weapons.IsAmmoFor(flashlight, w)).Select(w => w.Prefab.Identifier.Value).ToList();
+                Check("沒有武器把手電筒當彈藥", users.Count == 0, string.Join(",", users.Take(10)));
+                Check("手電筒不歸軍械", Storage.ZoneOf(flashlight) != Zone.Armory, $"得到 {Storage.Name(Storage.ZoneOf(flashlight))}");
+            }
+            if (ItemPrefab.Prefabs.TryGet("scp_ump45".ToIdentifier(), out ItemPrefab ump))
+            {
+                var info = Weapons.Get(ump);
+                Check("模組槍的彈藥讀得到 tags=（Coalition Heavy SMG）", info.AmmoSource == "需求" && info.Ammo.Contains("45ammo".ToIdentifier()) && (flashlight == null || !Weapons.IsAmmoFor(flashlight, info)),
+                    $"{string.Join(",", info.Ammo)}（{info.AmmoSource}）");
+            }
+            var guessed = Weapons.All().Count(w => w.IsWeapon && w.Ranged && w.AmmoSource == "推測");
+            Log($"遠程武器彈藥來源：需求 {Weapons.All().Count(w => w.IsWeapon && w.Ranged && w.AmmoSource == "需求")}、推測 {guessed}、無 {Weapons.All().Count(w => w.IsWeapon && w.Ranged && w.Ammo.Length == 0)}");
+
+            // With a round: the loaded sub.
+            var sub = Submarine.MainSub;
+            if (sub != null)
+            {
+                var reactors = Item.ItemList.Where(i => i.Submarine == sub && i.GetComponent<Reactor>() != null).ToList();
+                int decor = reactors.Count(WorldState.IsDecor);
+                Check("潛艇有真的反應爐", reactors.Count - decor >= 1, $"反應爐 {reactors.Count} 個，裝飾 {decor} 個");
+                string ready = Readiness.Report();
+                Check("整備清單不報裝飾反應爐", ready.Split('\n').Count(l => l.Contains("爐內燃料")) == reactors.Count - decor, ready.Split('\n').FirstOrDefault(l => l.Contains("爐內燃料")) ?? "");
+            }
+            Log($"自我測試：通過 {pass}、失敗 {fail}", fail == 0 ? Color.LightGreen : Color.Red);
+        }
+    }
+}

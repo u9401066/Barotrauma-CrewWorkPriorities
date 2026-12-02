@@ -1,0 +1,174 @@
+using Barotrauma;
+using Barotrauma.Items.Components;
+using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// 燃料管理 (reactor fuel). Vanilla only loads a fuel rod while a bot sits at the reactor, and then only when the rods
+    /// are about to run dry; under automatic control nobody sits there, so the rod burns to zero, the sub goes dark and
+    /// drifts into the rocks.
+    ///
+    /// How a reactor works (Reactor.cs): every rod with anything left adds a fixed amount of fuel F (uranium 80, thorium
+    /// 100, fulgurium 150; how worn it is doesn't matter), heat = fission x F / 100 x 2, and fission can't exceed F. So a
+    /// fresh rod NEXT TO the worn one doubles the heat at once: 2.11.0 did that, and four of six refuels set the reactor
+    /// room on fire. Therefore:
+    /// - one out, one in, in the same frame: a worn rod is swapped for one that gives the same heat if there is one;
+    /// - if the total changes anyway, whoever changed it (a player adding a rod too), automatic control scales the fission
+    ///   rate by old/new in that very frame (<see cref="BalancePrefix"/>), so the heat doesn't jump; on its own it moves
+    ///   by 2 a second while the temperature rises by 10;
+    /// - a worn rod isn't replaced at all when the others cover the load (<see cref="NeededFuel"/>);
+    /// - still overheating on automatic control with more rods than the load needs: a bot takes the surplus out;
+    /// - hands off while a player is at the controls; on manual control only like for like.
+    /// </summary>
+    internal static partial class ReactorFuel
+    {
+        internal static Module Register() => new Module("燃料管理")
+        {
+            Tick = (m, c) => Update(),
+            Reset = Reset,
+            Sections = new[] { new SettingsSection("ReactorFuel", Settings.Load) },
+            Patches = p => p.Patch(typeof(Reactor), nameof(Reactor.Update), typeof(ReactorFuel), prefix: nameof(BalancePrefix), args: new[] { typeof(float), typeof(Camera) })
+        };
+
+        internal static readonly Identifier FuelTag = "reactorfuel".ToIdentifier();
+        private static readonly Identifier AvailableFuelProperty = "availablefuel".ToIdentifier();
+        private const double UpdateInterval = 1.0;
+        private const double ScanInterval = 10.0;
+        /// <summary>The burn rate is measured over at least this long.</summary>
+        private const double SampleTime = 20.0;
+        private const double JobTimeout = 120.0;
+        private const double FailCooldown = 5.0;
+        /// <summary>A spare a bot couldn't get hold of (someone else took it) is passed over this long.</summary>
+        private const double BadSpareTime = 30.0;
+        /// <summary>Share of a rod per second no reactor burns (a rod lasts minutes): it was changed by hand.</summary>
+        private const float MaxRate = 1f;
+        /// <summary>Fuel a rod adds when the reactor's own data doesn't say (a custom rod).</summary>
+        private const float DefaultHeat = 100f;
+        /// <summary>Load (% of the reactor's output) kept in hand when working out how much fuel is enough.</summary>
+        private const float LoadMargin = 10f;
+        /// <summary>The highest load seen lately counts, not just this second's.</summary>
+        private const double PeakMemory = 180.0;
+        /// <summary>Overheating this long before a rod is taken out (automatic control gets a moment to settle).</summary>
+        private const double HotTime = 1.0;
+        /// <summary>Fuel changes smaller than this aren't a rod.</summary>
+        private const float RodStep = 5f;
+        /// <summary>Above this temperature less fuel may cool the reactor: the fission rate isn't raised to make up for it.</summary>
+        private const float CoolAbove = 60f;
+        /// <summary>On manual control only rods this close in heat are swapped (share).</summary>
+        private const float LikeForLike = 0.05f;
+
+        private sealed class Watch
+        {
+            public Item Item;
+            public Reactor Reactor;
+            public ItemContainer Container;
+            /// <summary>The weakest live rod being timed.</summary>
+            public Item Rod;
+            public double SampleAt = double.NaN;
+            public float SampleLevel;
+            /// <summary>Percent of the rod per second (0 = not measured yet).</summary>
+            public float Rate;
+            public float Peak;
+            public double PeakAt;
+            public double HotSince = double.NaN;
+            public double CooldownUntil;
+            public string Note;
+        }
+
+        private sealed class Job
+        {
+            public Character Bot;
+            public AIObjectiveSwapRod Objective;
+            public double Started;
+        }
+
+        private static readonly Dictionary<Item, Watch> watches = new Dictionary<Item, Watch>();
+        private static readonly Dictionary<Item, Job> jobs = new Dictionary<Item, Job>();
+        private static readonly Dictionary<Item, double> badSpares = new Dictionary<Item, double>();
+        private static readonly Dictionary<(ItemPrefab, ItemPrefab), float> heats = new Dictionary<(ItemPrefab, ItemPrefab), float>();
+        private static double nextUpdate, nextScan;
+        private static int swapped, relieved, failedSwaps, balanced;
+        private static double balanceNote;
+
+        /// <summary>Above the battle stations and the ammo runs (a blackout stops the turrets too), below suiting up in a flood.</summary>
+        internal static float Priority => Math.Min(Config.TopPriority + 0.4f, AIObjectiveManager.LowestOrderPriority - 0.2f);
+
+        public static void Reset()
+        {
+            watches.Clear();
+            jobs.Clear();
+            badSpares.Clear();
+            heats.Clear();
+            nextUpdate = nextScan = 0;
+            swapped = relieved = failedSwaps = balanced = 0;
+            balanceNote = 0;
+        }
+
+        /// <summary>The bot is on its way with a fuel rod (or to take one out).</summary>
+        internal static bool IsRefueling(Character c) => c != null && jobs.Values.Any(j => j.Bot == c);
+
+        public static void Update()
+        {
+            if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority) { return; }
+            double now = Timing.TotalTime;
+            if (now < nextUpdate) { return; }
+            nextUpdate = now + UpdateInterval;
+            var mainSub = Submarine.MainSub;
+            if (mainSub == null) { return; }
+            if (now >= nextScan)
+            {
+                nextScan = now + ScanInterval;
+                Scan();
+            }
+            foreach (var watch in watches.Values.ToList())
+            {
+                if (watch.Item.Removed || !WorldState.IsCrewSub(watch.Item.Submarine))
+                {
+                    watches.Remove(watch.Item);
+                    jobs.Remove(watch.Item);
+                    continue;
+                }
+                Check(mainSub, watch, now);
+            }
+        }
+
+        private static void Scan()
+        {
+            foreach (var item in Item.ItemList)
+            {
+                if (item.Removed || watches.ContainsKey(item) || !WorldState.IsCrewSub(item.Submarine) || WorldState.IsDecor(item)) { continue; }
+                if (item.GetComponent<Reactor>() is not Reactor reactor || item.GetComponent<ItemContainer>() is not ItemContainer container) { continue; }
+                watches[item] = new Watch { Item = item, Reactor = reactor, Container = container };
+            }
+        }
+
+        private static AIObjectiveManager ManagerOf(Character c) => (c?.AIController as HumanAIController)?.ObjectiveManager;
+
+        private static string Label(Item item) => $"{item.Name}（{item.CurrentHull?.DisplayName.Value ?? "?"}）";
+
+        private static void Log(string text, Color color) => DebugConsole.NewMessage(text, color);
+
+        public static string Summary()
+        {
+            if (!Settings.Enabled) { return "燃料管理：關閉"; }
+            var parts = new List<string>();
+            foreach (var watch in watches.Values)
+            {
+                if (watch.Item.Removed) { continue; }
+                var rods = Rods(watch.Container).ToList();
+                if (rods.Count == 0 && !watch.Reactor.PowerOn) { continue; }
+                var weakest = LiveRods(watch.Container).OrderBy(i => i.ConditionPercentage).FirstOrDefault();
+                string eta = weakest != null && watch.Rate > 0f ? $"，最少的一根約 {weakest.ConditionPercentage / watch.Rate / 60f:0.#} 分鐘燒完" : "";
+                string job = jobs.TryGetValue(watch.Item, out var j) ? $"，{j.Bot.Name} {(j.Objective.Spare != null ? "正在換燃料棒" : "正在拿出多的燃料棒")}" : "";
+                parts.Add($"{watch.Item.Name} 燃料量 {Total(watch.Container):0}（負載 {watch.Reactor.CorrectTurbineOutput:0}%，需要 {Needed(watch):0}）" +
+                    $"，燃料棒 {string.Join("、", rods.Select(i => $"{i.Name} {i.ConditionPercentage:0}%"))}{eta}，溫度 {watch.Reactor.Temperature:0}{job}");
+            }
+            string totals = swapped + relieved + failedSwaps + balanced > 0 ? $"｜換棒 {swapped} 次、拿掉多的 {relieved} 次、沒換成 {failedSwaps} 次、調整分裂率 {balanced} 次" : "";
+            return parts.Count == 0 ? "燃料管理：沒有在用的反應爐" : $"燃料管理：{string.Join("；", parts)}｜備用 {Item.ItemList.Count(IsSpare)} 根{totals}";
+        }
+    }
+}

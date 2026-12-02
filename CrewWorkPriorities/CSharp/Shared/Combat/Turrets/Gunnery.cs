@@ -1,0 +1,271 @@
+using Barotrauma;
+using Barotrauma.Items.Components;
+using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// Turret watch: while the sub is under way one bot always sits at a turret and hands over when it's called away;
+    /// it moves to the turret facing the hostiles the crew knows about (sonar, periscopes, crew outside, heard).
+    /// Battle stations: in combat a share of the crew mans the threatened turrets ahead of repairs (skill only ranks
+    /// who goes where), the rest stays on damage control and first aid.
+    /// In combat the best gunners move to the most threatened turrets, only between turrets close to each other.
+    /// </summary>
+    internal static partial class Gunnery
+    {
+        internal static Module Register() => new Module("砲塔值班")
+        {
+            Tick = (m, c) => Update(),
+            Reset = Reset,
+            Sections = new[] { new SettingsSection("Gunnery", Settings.Load) },
+            // Lookout: a bot at a periscope with nothing to aim at sweeps the turret back and forth.
+            Patches = p => p.Patch(typeof(Turret), nameof(Turret.CrewAIOperate), typeof(Gunnery), prefix: nameof(SweepPrefix), postfix: nameof(SweepPostfix), priority: Patcher.Middle)
+        };
+
+        private const double UpdateInterval = 2.0;
+        private const double ScanInterval = 10.0;
+        /// <summary>The watch starts this long after leaving the dock (bots finish stowing gear first).</summary>
+        private const double UndockDelay = 20.0;
+        /// <summary>Watcher busy elsewhere this long (in peace) -> a free crewmate takes over the watch.</summary>
+        private const double HandoverDelay = 20.0;
+        /// <summary>A turret whose watch falls through (unreachable, no controller) is skipped this long.</summary>
+        private const double FailCooldown = 60.0;
+        /// <summary>A gunner moves only if the other turret faces this much more threat (ratio and minimum).</summary>
+        private const float ThreatRatio = 1.5f;
+        private const float MinThreat = 1f;
+        /// <summary>Hostiles count for a turret within its AI firing range times this.</summary>
+        private const float ThreatReach = 1.2f;
+        /// <summary>A post vanilla rates 0 this long (no power, no ammo) is given up.</summary>
+        private const double BlockedTime = 10.0;
+        /// <summary>A post out of every hostile's arc this long moves to an unmanned threatened turret.</summary>
+        private const double ColdTime = 10.0;
+        /// <summary>A hostile stays known this long after the crew last saw or heard it.</summary>
+        private const double ContactMemory = 15.0;
+        /// <summary>Out of sight this long: forgotten (the sonar calls it out again when it shows up).</summary>
+        private const double ContactForget = 60.0;
+        /// <summary>A sonar operator calls out new contacts at most this often.</summary>
+        private const double CalloutInterval = 10.0;
+        /// <summary>Crew outside see hostiles this close (as for combat detection).</summary>
+        private const float OutsideSight = 1500f;
+        /// <summary>The watch turns to known hostiles worth at least this (a lone crawler at about twice the range).</summary>
+        private const float MinFacing = 0.25f;
+        /// <summary>Along the barrel a lookout at the periscope sees this many times the turret's reach.</summary>
+        private const float FarScope = 2f;
+        /// <summary>Half-width of that view (about 15°).</summary>
+        private const float BeamHalf = 0.26f;
+        private const string FarScopeHow = "潛望鏡遠望";
+        /// <summary>Idle sweep speed (rad/s, about 20°/s) and how far from the arc's ends it turns back.</summary>
+        private const float SweepSpeed = 0.35f;
+        private const float SweepMargin = 0.1f;
+        private static readonly Vector2 SweepMark = new Vector2(0.137f, 0f);
+        /// <summary>The watch keeps an "ahead" turret at least this long; under this speed (m/s) there is no ahead.</summary>
+        private const double HeadingHold = 60.0;
+        private const float HeadingSpeed = 1f;
+        private static readonly string[] Bearings = { "右", "右上", "上", "左上", "左", "左下", "下", "右下" };
+        private static readonly Identifier OperateWeapons = "operateweapons".ToIdentifier();
+        private static readonly Identifier WeaponsSkill = "weapons".ToIdentifier();
+        private static readonly Identifier MechanicalSkill = "mechanical".ToIdentifier();
+        private static readonly Identifier ElectricalSkill = "electrical".ToIdentifier();
+
+        private sealed class Post
+        {
+            public Gun Gun;
+            public AIObjectiveOperateItem Objective;
+            public double ZeroSince = double.NaN;
+            public double ColdSince = double.NaN;
+        }
+
+        private static readonly Dictionary<Character, Post> posts = new Dictionary<Character, Post>();
+        private static readonly HashSet<AIObjective> postObjectives = new HashSet<AIObjective>();
+        /// <summary>Managed crew left for damage control and first aid besides the gunners at their posts.</summary>
+        public static int Reserve { get; private set; }
+
+        internal sealed class Gun
+        {
+            public Item Item;
+            public Turret Turret;
+            public Controller Controller;
+            public string Name;
+            public float Threat;
+            /// <summary>Known hostiles in its arc at any distance: where the watch should look.</summary>
+            public float Facing;
+            /// <summary>The known hostile that counts most for <see cref="Facing"/>.</summary>
+            public Character Lead;
+            public float LeadScore;
+            /// <summary>Managed bot whose current objective is this turret (not ordered).</summary>
+            public Character Gunner;
+            public AIObjectiveOperateItem Objective;
+            /// <summary>A player at the periscope, or a bot ordered (or not managed) operating it.</summary>
+            public bool Busy;
+        }
+
+        private sealed class Contact
+        {
+            public double Seen;
+            /// <summary>Who saw it last and how (sonar, periscope, outside, heard).</summary>
+            public Character By;
+            public string How;
+            /// <summary>Sonar operator (or lookout) who has yet to call it out.</summary>
+            public Character Caller;
+            public string CallVia;
+        }
+
+        /// <summary>Hostiles outside the crew knows about (awareness on).</summary>
+        private static readonly Dictionary<Character, Contact> contacts = new Dictionary<Character, Contact>();
+        private static readonly Dictionary<Character, double> callouts = new Dictionary<Character, double>();
+        private static readonly List<Gun> guns = new List<Gun>();
+        private static readonly Dictionary<Item, double> failed = new Dictionary<Item, double>();
+        private static readonly Dictionary<Character, double> lastMove = new Dictionary<Character, double>();
+        private static double nextUpdate, nextScan;
+        private static Character watcher;
+        private static AIObjectiveOperateItem watch;
+        private static double awaySince = double.NaN;
+        private static string pending;
+        private static string lastNote;
+        /// <summary>Battle stations also before the first shot: a known hostile within a turret's range (held this long after).</summary>
+        private const double AlertHold = 15.0;
+        private static double alertUntil = double.NegativeInfinity;
+        private static bool alerted;
+        /// <summary>Battle callouts: at most this often, the same side again only after BearingHold, at most MaxSides sides a line.</summary>
+        private const double BattleCallGap = 6.0;
+        private const double BearingHold = 25.0;
+        private const int MaxSides = 3;
+        /// <summary>No battle stations this long: the next fight starts with a new summary.</summary>
+        private const double CalmReset = 20.0;
+        /// <summary>Hostiles already called out (by the sonar or a battle callout), and when each side was last called out.</summary>
+        private static readonly HashSet<Character> reported = new HashSet<Character>();
+        private static readonly double[] sideSaid = new double[8];
+        private static bool stationsCalled;
+        private static double nextBattleCall;
+        private static double calmSince = double.NaN;
+        /// <summary>Boss fight: a known boss within BossRange (held this long after it was last there).</summary>
+        private const double BossHold = 20.0;
+        private static double bossUntil = double.NegativeInfinity;
+        private static Character boss;
+        private static readonly HashSet<Character> bossesCalled = new HashSet<Character>();
+        /// <summary>More posts than needed since then: released only after <see cref="ReleaseDelay"/> (hostiles circle in and out of the arcs).</summary>
+        private const double ReleaseDelay = 8.0;
+        private static double excessSince = double.NaN;
+
+        public static void Reset()
+        {
+            guns.Clear();
+            failed.Clear();
+            lastMove.Clear();
+            contacts.Clear();
+            callouts.Clear();
+            nextUpdate = nextScan = 0;
+            watcher = null;
+            watch = null;
+            awaySince = double.NaN;
+            pending = null;
+            lastNote = null;
+            alertUntil = double.NegativeInfinity;
+            alerted = false;
+            reported.Clear();
+            Array.Fill(sideSaid, double.NegativeInfinity);
+            stationsCalled = false;
+            nextBattleCall = 0;
+            calmSince = double.NaN;
+            bossUntil = double.NegativeInfinity;
+            boss = null;
+            bossesCalled.Clear();
+            excessSince = double.NaN;
+            posts.Clear();
+            postObjectives.Clear();
+            Reserve = 0;
+            TurretAmmo.Reset();
+            AmmoStock.Reset();
+        }
+
+        public static bool IsWatch(AIObjective objective) => objective != null && objective == watch;
+        public static bool IsPost(AIObjective objective) => postObjectives.Count > 0 && objective != null && postObjectives.Contains(objective);
+        public static bool HoldsPost(Character character) => posts.ContainsKey(character);
+        /// <summary>On the watch, at a battle station or seated at a turret by its profile.</summary>
+        public static bool IsGunner(Character character) => character == watcher || posts.ContainsKey(character) || guns.Any(g => g.Gunner == character);
+
+        /// <summary>The watch's own priority; in combat whatever ranks higher, the watch or the profile's gunnery.</summary>
+        public static float Priority(Character character, AIObjective objective)
+        {
+            // Crisis in peace time: every hand to damage control, the watch waits.
+            float priority = DamageControl.Level >= 2 && !WorldState.InCombat ? Config.MinPriority : Settings.WatchPriority;
+            var profile = Config.GetProfile(character);
+            var entry = profile?.Find(objective, out _);
+            if (entry != null && TaskSpawner.IsActive(entry)) { priority = Math.Max(priority, Config.PriorityFor(profile, entry)); }
+            return priority;
+        }
+
+        public static void Update()
+        {
+            if (!Config.Enabled || !Config.IsAuthority) { return; }
+            double now = Timing.TotalTime;
+            if (now < nextUpdate) { return; }
+            nextUpdate = now + UpdateInterval;
+            if (!Settings.Watch && !Settings.Swap && Settings.CombatGunners <= 0)
+            {
+                Release("已關閉");
+                ReleasePosts(null);
+                return;
+            }
+            var mainSub = Submarine.MainSub;
+            if (mainSub == null || !OrderPrefab.Prefabs.TryGet(OperateWeapons, out OrderPrefab prefab)) { return; }
+
+            WorldState.Refresh();
+            Scan(mainSub, prefab, now);
+            Survey(mainSub, now);
+            TurretAmmo.Update(mainSub, guns, now);
+            AmmoStock.Update(mainSub, guns, now);
+            if (Settings.Watch) { UpdateWatch(mainSub, prefab, now); }
+            else { Release("已關閉"); }
+            BossWatch(mainSub, now);
+            bool stations = WorldState.InCombat || ((Settings.CombatGunners > 0 || Settings.Callouts) && Alert(now)) || BossActive;
+            if (Settings.CombatGunners > 0 && stations) { UpdatePosts(mainSub, prefab, now); }
+            else { ReleasePosts(Settings.CombatGunners <= 0 ? "已關閉" : alerted ? "敵人離開射程" : "戰鬥結束"); }
+            BattleCallouts(mainSub, stations, now);
+            if (!WorldState.InCombat && now >= alertUntil) { alerted = false; }
+            if (Settings.Swap && WorldState.InCombat) { Place(prefab, now); }
+            else { pending = null; }
+        }
+
+        private static Gun GunOf(AIObjectiveOperateItem objective) =>
+            objective == null ? null : guns.FirstOrDefault(g => g.Turret == objective.Component);
+
+        private static AIObjectiveManager ManagerOf(Character c) => (c?.AIController as HumanAIController)?.ObjectiveManager;
+
+        /// <summary>Close enough to switch turrets: climbing counts double.</summary>
+        private static bool Near(Character bot, Item target) =>
+            bot.Submarine == target.Submarine && Distance(bot, target) <= Settings.SwapRange;
+
+        private static float Distance(Character bot, Item target) =>
+            Math.Abs(bot.WorldPosition.X - target.WorldPosition.X) + Math.Abs(bot.WorldPosition.Y - target.WorldPosition.Y) * 2f;
+
+        private static void Log(string message, Color color) => DebugConsole.NewMessage(message, color);
+
+        /// <summary>Logs a recurring state once, until something changes.</summary>
+        private static void Note(string message, Color color)
+        {
+            if (message == lastNote) { return; }
+            lastNote = message;
+            DebugConsole.NewMessage(message, color);
+        }
+
+        public static string Summary()
+        {
+            if (!Settings.Watch && !Settings.Swap) { return "砲塔：值班與砲手調度已關閉"; }
+            string duty = watcher == null ? "無" : $"{watcher.Name} @ {GunOf(watch)?.Name ?? "?"}" +
+                (double.IsNaN(awaySince) ? "" : $"（暫離 {Timing.TotalTime - awaySince:0} 秒）");
+            string list = guns.Count == 0 ? "（沒有砲塔）" : string.Join("、", guns.Select(g =>
+                $"{g.Name} 威脅 {g.Threat:0.#} {(g.Gunner != null ? g.Gunner.Name : g.Busy ? "有人" : "無人")}"));
+            string stations = posts.Count == 0 ? "" : $"｜戰鬥崗位 {string.Join("、", posts.Select(p => $"{p.Key.Name}@{p.Value.Gun.Name}"))}（留 {Reserve} 人損管/急救）";
+            double now = Timing.TotalTime;
+            var seen = contacts.Values.Where(c => now - c.Seen <= ContactMemory).ToList();
+            string known = !Awareness.Enabled ? "" : seen.Count == 0 ? "｜已知敵蹤：無"
+                : $"｜已知敵蹤：{string.Join("、", seen.GroupBy(c => c.How).Select(g => $"{g.Key} {g.Count()}"))}";
+            string bossNote = Boss is Character b ? $"｜BOSS 戰：{b.DisplayName}" : "";
+            return $"砲塔：值班 {duty}｜{list}{stations}{bossNote}{known}{TurretAmmo.Summary(guns)}";
+        }
+    }
+}

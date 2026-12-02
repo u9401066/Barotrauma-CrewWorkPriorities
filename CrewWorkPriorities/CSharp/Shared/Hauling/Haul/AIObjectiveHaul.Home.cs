@@ -1,0 +1,217 @@
+using Barotrauma;
+using Barotrauma.Items.Components;
+using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>The way home, and putting things away.</summary>
+    internal sealed partial class AIObjectiveHaul
+    {
+        private void Deliver(float deltaTime)
+        {
+            if (!Aboard)
+            {
+                Return();
+                return;
+            }
+            Stow();
+        }
+
+        private const double StowRetry = 1.0;
+        private const int MaxStowFailures = 3;
+        /// <summary>No cabinet: this long to get to a dry room, then down where it is (never standing there for good).</summary>
+        private const double DryTime = 40.0;
+        private Item dryItem;
+        private double dryUntil;
+        private double nextStow;
+        private readonly Dictionary<Item, int> stowFailures = new Dictionary<Item, int>();
+        /// <summary>Doesn't go into a cabinet: down in a dry room.</summary>
+        private readonly HashSet<Item> noCabinet = new HashSet<Item>();
+
+        private void Return()
+        {
+            // Out of a wreck first; out in the water, home (rock in the way: the route module steers).
+            if (character.CurrentHull != null && !WorldState.IsCrewSub(character.Submarine) &&
+                !(character.Submarine != null && Submarine.MainSub != null && character.Submarine.IsConnectedTo(Submarine.MainSub)))
+            {
+                ClearJobs(leave);
+                TryAddSubObjective(ref leave,
+                    () => new AIObjectiveLeaveSub(character, objectiveManager, () => Submarine.MainSub?.WorldPosition ?? character.WorldPosition, null, $"帶著 {carried.Count} 件回船"),
+                    onCompleted: () => RemoveSubObjective(ref leave),
+                    onAbandon: () => RemoveSubObjective(ref leave));
+                return;
+            }
+            var hull = HomeHull();
+            if (hull == null) { return; }
+            ClearJobs(home);
+            TryAddSubObjective(ref home,
+                () => new AIObjectiveGoTo(hull, character, objectiveManager, repeat: false, getDivingGearIfNeeded: true, priorityModifier: 1f, minimumCloseEnoughDistance: 200f)
+                {
+                    AllowGoingOutside = true,
+                    SpeakIfFails = false,
+                    DebugLogWhenFails = false,
+                    // From just outside a small hatch room it's close enough to the centre: that isn't in yet.
+                    requiredCondition = () => character.CurrentHull != null && WorldState.IsCrewSub(character.Submarine)
+                },
+                onCompleted: () => RemoveSubObjective(ref home),
+                onAbandon: () => RemoveSubObjective(ref home));
+        }
+
+        private void Stow()
+        {
+            // Aboard: one item at a time into its cabinet (the big one first: the hands are needed for the rest).
+            var item = stowTarget != null && carried.Contains(stowTarget) ? stowTarget : carried.OrderBy(i => Haul.HandsOnly(i) ? 0 : 1).First();
+            if (stow != null && (stow.item != item || !subObjectives.Contains(stow))) { RemoveSubObjective(ref stow); }
+            if (stow != null)
+            {
+                ClearJobs(stow);
+                // Interrupted (half out of a hatch it always is), vanilla drops what it holds right there: kept on the bot.
+                if (stow.moveItemObjective != null) { stow.moveItemObjective.DropIfFails = false; }
+                return;
+            }
+            if (Timing.TotalTime < nextStow) { return; }
+            stowTarget = item;
+            var container = noCabinet.Contains(item) ? null : Storage.ContainerFor(character, item);
+            if (container == null)
+            {
+                // No cabinet has room (the suit lockers full, say): aboard and out of the way beats out there.
+                var room = DryRoom();
+                if (dryItem != item)
+                {
+                    dryItem = item;
+                    dryUntil = Timing.TotalTime + DryTime;
+                }
+                if (room == null || Timing.TotalTime > dryUntil || (character.CurrentHull is Hull here && !Escort.IsExit(here) && OutsideRescue.Settled(here)))
+                {
+                    item.Drop(character);
+                    carried.Remove(item);
+                    stowTarget = null;
+                    dropped++;
+                    Haul.Log(character, $"沒有櫃子放得下 {item.Name} → 放在 {Storage.HullName(character.CurrentHull)} 的地上｜{Status}", Color.Orange);
+                    return;
+                }
+                ClearJobs(home);
+                TryAddSubObjective(ref home,
+                    () => new AIObjectiveGoTo(Spot(room), character, objectiveManager, repeat: false, getDivingGearIfNeeded: false, priorityModifier: 1f, minimumCloseEnoughDistance: 50f)
+                    {
+                        SpeakIfFails = false,
+                        // Its centre can be close by from the room next to it (a hatch room, say): really in it.
+                        requiredCondition = () => character.CurrentHull == room
+                    },
+                    onCompleted: () => RemoveSubObjective(ref home),
+                    onAbandon: () => RemoveSubObjective(ref home));
+                return;
+            }
+            ClearJobs(null);
+            var target = container.GetComponent<ItemContainer>();
+            var stowing = item;
+            TryAddSubObjective(ref stow, () => new AIObjectiveCleanupItem(stowing, character, objectiveManager) { PreferredContainer = target },
+                onCompleted: () => Stowed(stowing),
+                onAbandon: () => Stowed(stowing));
+        }
+
+        private void Stowed(Item item)
+        {
+            RemoveSubObjective(ref stow);
+            stowTarget = null;
+            if (item.Removed || item.GetRootInventoryOwner() != character)
+            {
+                int put = Settle();
+                Haul.Log(character, $"{item.Name}{(put > 1 ? $"×{put}" : "")} 收進 {item.Container?.Name ?? "?"}｜{Status}");
+                return;
+            }
+            // Cleaning up isn't allowed outside: half out of the hatch it's dropped at once, that says nothing about the
+            // cabinet. Not down there either (the hatch opens and it's gone): tried again, then in a dry room further in.
+            nextStow = Timing.TotalTime + StowRetry;
+            if (!Aboard) { return; }
+            stowFailures.TryGetValue(item, out int failures);
+            stowFailures[item] = ++failures;
+            if (failures < MaxStowFailures) { return; }
+            if (noCabinet.Add(item)) { Haul.Log(character, $"{item.Name} 試了 {failures} 次都收不進櫃子 → 帶到乾燥的房間放下", Color.Orange); }
+        }
+
+        /// <summary>A way into our main sub nearest to the bot (it swims through the gap; vanilla manages the last few metres).</summary>
+        private Hull HomeHull()
+        {
+            Hull best = null;
+            float bestDistance = float.MaxValue;
+            foreach (var hull in Hull.HullList)
+            {
+                if (hull.Removed || !WorldState.IsCrewSub(hull.Submarine)) { continue; }
+                float d = Vector2.DistanceSquared(hull.WorldPosition, character.WorldPosition) + (Escort.IsExit(hull) ? 0f : 4000f * 4000f);
+                if (d < bestDistance)
+                {
+                    best = hull;
+                    bestDistance = d;
+                }
+            }
+            return best;
+        }
+
+        /// <summary>A waypoint on the floor of the room, near its middle (not at a door or ladder); else the room.</summary>
+        private static ISpatialEntity Spot(Hull room)
+        {
+            WayPoint best = null;
+            float bestDistance = float.MaxValue;
+            foreach (var w in WayPoint.WayPointList)
+            {
+                if (w.CurrentHull != room || w.Ladders != null || w.ConnectedGap != null || w.ConnectedDoor != null) { continue; }
+                float d = Math.Abs(w.WorldPosition.X - room.WorldPosition.X);
+                if (d >= bestDistance) { continue; }
+                best = w;
+                bestDistance = d;
+            }
+            return (ISpatialEntity)best ?? room;
+        }
+
+        private Hull DryRoom()
+        {
+            Hull best = null;
+            float bestDistance = float.MaxValue;
+            foreach (var hull in Hull.HullList)
+            {
+                if (hull.Removed || !WorldState.IsCrewSub(hull.Submarine) || Escort.IsExit(hull) || !OutsideRescue.Settled(hull)) { continue; }
+                float d = Vector2.DistanceSquared(hull.WorldPosition, character.WorldPosition);
+                if (d < bestDistance)
+                {
+                    best = hull;
+                    bestDistance = d;
+                }
+            }
+            return best;
+        }
+
+        private void Finish(string why = null)
+        {
+            if (finished) { return; }
+            finished = true;
+            bool mining = IsMining || mined > 0 || trips > 0;
+            ClearJobs(null);
+            IsCompleted = true;
+            string what = mining ? $"採礦{(why == null ? "完成" : "結束")}（{siteLabel ?? "指定的礦"}）：採下 {mined} 個" : "搬運完成：";
+            string summary = $"{what}{(mining ? "，" : "")}收好 {stowed} 件{(dropped > 0 ? $"、{dropped} 件沒櫃子放得下放在地上" : "")}{(failed.Count > 0 ? $"、{failed.Count} 件拿不到或採不到" : "")}{(why == null ? "" : $"｜{why}")}";
+            Haul.Log(character, summary, why == null ? null : Color.Orange);
+            string name = giver != null ? giver.DisplayName + "，" : "";
+            Speech.Say(character, Talk.Report, Topic.Escort, why != null ? $"{name}{why}，我先不採了。" : mining ? $"{name}礦採完了，採下 {mined} 個，收好 {stowed} 件。" : $"{name}東西搬完了，收好 {stowed} 件。", $"cwphauldone{character.ID}", 10f);
+            // The order is done: back to the one it had before (an escort carries on escorting).
+            var order = objectiveManager.CurrentOrders.FirstOrDefault(o => o?.Objective == this);
+            if (order != null) { objectiveManager.DismissSelf(order); }
+        }
+
+        public override void Reset()
+        {
+            base.Reset();
+            fetch = null;
+            leave = null;
+            home = null;
+            stow = null;
+            suitUp = null;
+            cut = null;
+            prepare = null;
+            ready = false;
+        }
+    }
+}

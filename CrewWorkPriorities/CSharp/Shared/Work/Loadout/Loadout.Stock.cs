@@ -1,0 +1,171 @@
+using Barotrauma;
+using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>What is aboard: how much of it the others need, what ran out, and whether there is any left to fetch.</summary>
+    internal static partial class Loadout
+    {
+        private const double StockInterval = 10.0;
+        private const double ShortNoteInterval = 300.0;
+
+        private sealed class Stock
+        {
+            public double Until;
+            public int Free;
+            public int Lacking;
+            public bool Short;
+            public double Noted = double.NegativeInfinity;
+        }
+
+        private static readonly Dictionary<CarryEntry, Stock> stocks = new Dictionary<CarryEntry, Stock>();
+
+        /// <summary>
+        /// Supplies running short: with no more of an item left aboard than crewmates who have none, a bot that already
+        /// carries one doesn't take more (the medic's spare bandages wait), so the last ones go round one each.
+        /// </summary>
+        private static bool LeaveForOthers(CarryEntry entry, double now)
+        {
+            if (!stocks.TryGetValue(entry, out var stock))
+            {
+                stock = new Stock();
+                stocks[entry] = stock;
+            }
+            if (now >= stock.Until) { CountStock(entry, stock, now); }
+            return stock.Short;
+        }
+
+        private static void CountStock(CarryEntry entry, Stock stock, double now)
+        {
+            stock.Until = now + StockInterval;
+            stock.Free = 0;
+            foreach (var item in Item.ItemList)
+            {
+                if (!entry.Matches(item) || item.Illegitimate) { continue; }
+                var root = item.GetRootInventoryOwner();
+                if (root is Character || !WorldState.IsCrewSub(item.Submarine ?? root?.Submarine)) { continue; }
+                stock.Free++;
+            }
+            stock.Lacking = 0;
+            foreach (var c in Character.CharacterList)
+            {
+                if (!c.IsBot || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || Config.GetProfile(c) is not Profile profile) { continue; }
+                if (CarryFor(c, profile).Any(e => WorldState.Holds(e.When) && e.SameNeed(entry) && CountCarried(c, e) == 0))
+                {
+                    stock.Lacking++;
+                }
+            }
+            bool wasShort = stock.Short;
+            stock.Short = stock.Lacking > 0 && stock.Free <= stock.Lacking;
+            if (!stock.Short || wasShort || now < stock.Noted + ShortNoteInterval) { return; }
+            stock.Noted = now;
+            string left = stock.Free == 0 ? "船上已經沒有了（請補貨）" : $"船上只剩 {stock.Free} 件";
+            DebugConsole.NewMessage($"[CWP] 物資吃緊：{entry.Key} {left}，{stock.Lacking} 人還沒有 → 已有的人先不多拿", Color.Orange);
+        }
+
+        private const double SupplyInterval = 15.0;
+        private const double AbsentNoteInterval = 600.0;
+
+        private sealed class Supply
+        {
+            public double Until;
+            public bool Any;
+            public double Noted = double.NegativeInfinity;
+        }
+
+        private static readonly Dictionary<(GearEntry entry, bool fill), Supply> supplies = new Dictionary<(GearEntry entry, bool fill), Supply>();
+
+        /// <summary>A "none aboard" answer older than this is stale: nobody went looking since (they got one another way).</summary>
+        private const double MissingStaleAfter = 120.0;
+
+        /// <summary>
+        /// What a loadout asked for and is still nowhere aboard (for the readiness check): looked for within the last
+        /// couple of minutes, still none spare right now, and some managed bot still lacks it. A bot that took its body
+        /// armour off for a diving suit used to leave "no body armour aboard" on the list for the rest of the round.
+        /// </summary>
+        internal static List<string> MissingSupplies()
+        {
+            double now = Timing.TotalTime;
+            var result = new List<string>();
+            foreach (var pair in supplies)
+            {
+                var (entry, fill) = pair.Key;
+                if (pair.Value.Any || pair.Value.Until <= 0 || now > pair.Value.Until + MissingStaleAfter) { continue; }
+                if (Item.ItemList.Any(i => Spare(entry, fill, i)) || !StillWanted(entry, fill)) { continue; }
+                result.Add(fill ? Speech.Names(entry.Fill) : entry.Label);
+            }
+            return result.Distinct().ToList();
+        }
+
+        /// <summary>Some managed bot aboard still lacks this loadout entry (worn, carried or loaded into its tool).</summary>
+        private static bool StillWanted(GearEntry entry, bool fill)
+        {
+            foreach (var c in Character.CharacterList)
+            {
+                if (!c.IsBot || c.IsDead || !Config.IsManagedBot(c) || !OnOwnSub(c) || c.Inventory == null) { continue; }
+                var profile = Config.GetProfile(c);
+                if (profile == null || !WorldState.Holds(entry.When)) { continue; }
+                if (fill)
+                {
+                    if (!profile.Carry.Cast<GearEntry>().Concat(profile.Wear).Contains(entry)) { continue; }
+                    if (c.Inventory.FindAllItems(entry.Matches, recursive: true).Any(tool => NeedsFill(entry, tool, out _))) { return true; }
+                    continue;
+                }
+                if (entry is WearEntry wear)
+                {
+                    if (!profile.Wear.Contains(wear)) { continue; }
+                    var worn = WornItem(c, wear);
+                    if (worn == null || !wear.Matches(worn)) { return true; }
+                    continue;
+                }
+                if (entry is CarryEntry carry && CarryFor(c, profile).Contains(carry) && CountCarried(c, carry) < carry.Count) { return true; }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Something for the entry lies aboard outside anyone's hands (rechecked every 15 s). Otherwise bots don't search
+        /// the sub for it, e.g. a gunner's helmet trip every minute on a sub that carries none.
+        /// </summary>
+        internal static bool Aboard(GearEntry entry, bool fill, double now)
+        {
+            var key = (entry, fill);
+            if (!supplies.TryGetValue(key, out var supply))
+            {
+                supply = new Supply();
+                supplies[key] = supply;
+            }
+            if (now >= supply.Until)
+            {
+                supply.Until = now + SupplyInterval;
+                supply.Any = Item.ItemList.Any(i => Spare(entry, fill, i));
+            }
+            if (!supply.Any && now >= supply.Noted + AbsentNoteInterval)
+            {
+                supply.Noted = now;
+                string what = fill ? string.Join("/", entry.Fill)
+                    : entry is WearEntry w ? $"{w.Slot.ToString().ToLowerInvariant()}：{string.Join(",", entry.Items)}" : entry.Key;
+                DebugConsole.NewMessage($"[CWP] 船上沒有可用的 {what}（沒人拿著的）→ 先不去找，船上有了會自動拿", Color.Orange);
+                Speech.Say(Speech.Anyone(), Talk.Chatter, Topic.Work, $"船上找不到能用的{(fill ? Speech.Names(entry.Fill) : entry.Label)}，有機會的話補一些上船。",
+                    $"cwpnosupply{entry.Key}{fill}", 1800f, crew: true);
+            }
+            return supply.Any;
+        }
+
+        private static bool Spare(GearEntry entry, bool fill, Item item)
+        {
+            // A refill has to be one the fill objective accepts (ConditionLevel).
+            if (fill ? !entry.IsFill(item) || item.ConditionPercentage < Math.Max(entry.FillMin + 1f, 50f) : !entry.Matches(item) || item.Condition <= 0f) { return false; }
+            if (!fill && entry is WearEntry wear && !wear.FitsSlot(item)) { return false; }
+            // A precious tool counts only when listed by its identifier.
+            if (!fill && Precious.IsPrecious(item) && !entry.Items.Contains(item.Prefab.Identifier)) { return false; }
+            if (item.Illegitimate) { return false; }
+            var root = item.GetRootInventoryOwner();
+            return root is not Character && WorldState.IsCrewSub(item.Submarine ?? root?.Submarine);
+        }
+    }
+}

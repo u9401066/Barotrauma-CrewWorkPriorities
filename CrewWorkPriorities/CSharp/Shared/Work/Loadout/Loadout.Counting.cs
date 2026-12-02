@@ -1,0 +1,83 @@
+using Barotrauma;
+using Barotrauma.Items.Components;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>What a bot has on it, and which of its things need filling.</summary>
+    internal static partial class Loadout
+    {
+        private static readonly Identifier MedicalTag = "medical".ToIdentifier();
+        private static readonly Dictionary<(GearEntry entry, Identifier tool), Identifier[]> fillCache = new Dictionary<(GearEntry entry, Identifier tool), Identifier[]>();
+        private static readonly Dictionary<GearEntry, bool> medicalCache = new Dictionary<GearEntry, bool>();
+        private static int cacheVersion = -1;
+
+        /// <summary>A carried item list made of medicine (bandages, morphine…).</summary>
+        internal static bool IsMedical(GearEntry entry)
+        {
+            if (entry is not CarryEntry) { return false; }
+            if (!medicalCache.TryGetValue(entry, out bool medical))
+            {
+                medical = entry.ByTreatment || entry.Items.Any(id => ItemPrefab.Prefabs.Any(p => (p.Identifier == id || p.Tags.Contains(id)) && p.Tags.Contains(MedicalTag)));
+                medicalCache[entry] = medical;
+            }
+            return medical;
+        }
+
+        // ---------- Loadout ----------
+
+        public static int CountCarried(Character character, GearEntry entry) =>
+            character.Inventory?.FindAllItems(entry.Matches, recursive: true).Count ?? 0;
+
+        public static Item WornItem(Character character, WearEntry entry) =>
+            character.Inventory?.GetItemInLimbSlot(entry.Slot);
+
+        /// <summary>已穿 worn / 缺 missing / 佔用 slot taken by something else / 潛水裝 left alone.</summary>
+        public static string DescribeWear(Character character, WearEntry entry)
+        {
+            string slot = entry.Slot.ToString().ToLowerInvariant();
+            var worn = WornItem(character, entry);
+            if (worn != null && entry.Matches(worn)) { return $"{slot}已穿"; }
+            if (!WorldState.Holds(entry.When)) { return $"{slot}(不適用)"; }
+            if (worn == null) { return $"{slot}缺"; }
+            return DivingGear.IsDivingGear(worn) ? $"{slot}(潛水裝)" : $"{slot}(佔用:{worn.Name})";
+        }
+
+        private static bool NeedsFill(GearEntry entry, Item tool, out ItemContainer container)
+        {
+            container = tool.GetComponent<ItemContainer>();
+            if (container?.Inventory == null || CompatibleFills(entry, container).Length == 0) { return false; }
+            return !container.Inventory.AllItems.Any(i => entry.IsFill(i) && i.ConditionPercentage > entry.FillMin);
+        }
+
+        /// <summary>The fill ids/tags this particular tool can actually hold (e.g. fuel for a welder, batteries for an electric one).</summary>
+        private static Identifier[] CompatibleFills(GearEntry entry, ItemContainer container)
+        {
+            var key = (entry, container.Item.Prefab.Identifier);
+            if (!fillCache.TryGetValue(key, out var fills))
+            {
+                fills = entry.Fill
+                    .Where(id => ItemPrefab.Prefabs.Any(p => (p.Identifier == id || p.Tags.Contains(id)) && container.CanBeContained(p)))
+                    .ToArray();
+                fillCache[key] = fills;
+            }
+            return fills;
+        }
+
+        private static float Measure(Character character, GearEntry entry, bool fill)
+        {
+            if (fill)
+            {
+                return character.Inventory.FindAllItems(entry.Matches, recursive: true).Count(tool => !NeedsFill(entry, tool, out _));
+            }
+            if (entry is WearEntry wear)
+            {
+                var worn = WornItem(character, wear);
+                return worn != null && wear.Matches(worn) ? 1f : 0f;
+            }
+            return CountCarried(character, entry);
+        }
+    }
+}

@@ -1,0 +1,203 @@
+using Barotrauma;
+using Barotrauma.Items.Components;
+using Microsoft.Xna.Framework;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// 隨手充電換氣 (swap spent cells and tanks). Gear runs down and nobody notices until it's needed: a diving suit
+    /// put back in its locker with the tank empty, a scooter with a dead battery, a flashlight or stun baton nearly out,
+    /// a plasma cutter on its last oxygen. Vanilla only swaps the tank a bot is breathing from. In peace an idle managed
+    /// bot takes one such item at a time for the whole crew (its own carried gear first): it gets a full tank or charged
+    /// cell that fits (from a tank shelf / charging dock first, which leaves room there for the spent one), swaps it in
+    /// where the gear lies and takes the spent one to a shelf or dock to be topped up (no shelf with room: it keeps it
+    /// and tidying puts it there later). Spent tanks and cells lying loose in cabinets go to the shelves through zoned
+    /// storage's reshelving; this is the gear holding them.
+    /// </summary>
+    internal static class Recharge
+    {
+        internal static Module Register() => new Module("隨手充電換氣") { Tick = (m, c) => Update(), Reset = Reset, Sections = new[] { new SettingsSection("Recharge", Settings.Load) } };
+
+        /// <summary>&lt;Recharge&gt;: swap spent tanks/cells in gear that's stored or carried.</summary>
+        internal static class Settings
+        {
+            public static bool Enabled = true;
+            public static float Priority = 22f;
+            /// <summary>Gear whose tank or cell is below this (%) gets a fresh one.</summary>
+            public static float Below = 60f;
+
+            public static void Load(SectionReader r)
+            {
+                Enabled = r.Bool("enabled", true);
+                Priority = r.Priority("priority", 22f);
+                Below = r.Float("below", 60f, 1f, 95f);
+            }
+        }
+
+        /// <summary>What goes in counts as fresh from this (%).</summary>
+        internal const float FreshCondition = 90f;
+        private const double ScanInterval = 20.0;
+        private const double JobTimeout = 180.0;
+        private const double SkipTime = 1200.0;
+
+        private sealed class Job
+        {
+            public Character Bot;
+            public AIObjectiveSwapCharge Objective;
+            public Item Gear;
+            public double Started;
+        }
+
+        private static Job job;
+        private static double nextScan;
+        private static readonly Dictionary<Item, double> skip = new Dictionary<Item, double>();
+        private static int swapped, failed;
+
+        public static void Reset()
+        {
+            job = null;
+            nextScan = 0;
+            skip.Clear();
+            swapped = failed = 0;
+        }
+
+        /// <summary>
+        /// The spent tank or cell inside portable gear (not a bag, a cabinet or a shelf): the gear uses what it holds.
+        /// A suit with a refilling locker around it is left to the locker.
+        /// </summary>
+        internal static Item SpentIn(Item gear, out bool battery)
+        {
+            battery = false;
+            if (gear == null || gear.Removed || gear.GetComponent<Pickable>() == null || gear.HasTag("mobilecontainer".ToIdentifier())) { return null; }
+            var container = gear.GetComponent<ItemContainer>();
+            if (container?.Inventory == null || Storage.IsStorage(gear)) { return null; }
+            foreach (var item in container.Inventory.AllItems)
+            {
+                if (!Storage.IsRefillable(item, out battery) || item.ConditionPercentage >= Settings.Below) { continue; }
+                if (Storage.IsRefiller(gear, battery) || Storage.IsRefiller(gear.RootContainer, battery)) { return null; }
+                // 1.15's diving suit locker tops up the suit's tank itself (a Vent fed by the oxygen generator, powered),
+                // also on older subs whose saved locker lacks the refiller tag.
+                if (!battery && gear.RootContainer?.GetComponent<Vent>() != null) { return null; }
+                return item;
+            }
+            return null;
+        }
+
+        /// <summary>A fresh one of the same kind that this gear takes: on our sub, not in someone else's hands or in other gear.</summary>
+        internal static bool IsFreshFor(Item candidate, ItemContainer gear, bool battery, Character character)
+        {
+            if (candidate == null || candidate.Removed || candidate.ConditionPercentage < FreshCondition) { return false; }
+            if (!Storage.IsRefillable(candidate, out bool kind) || kind != battery || !gear.CanBeContained(candidate)) { return false; }
+            if (!Loadout.IsRestockSource(candidate, character)) { return false; }
+            // Not one that is in use in other gear (a suit's tank, a lamp's cell): loose, on a shelf/dock, in a cabinet or a bag.
+            var holder = candidate.Container;
+            return holder == null || Storage.IsStorageLike(holder) || Storage.IsRefiller(holder, battery) || holder.HasTag("mobilecontainer".ToIdentifier());
+        }
+
+        /// <summary>
+        /// From the restock pass, after tidying: one swap at <see cref="Settings.Priority"/> (above tidying, below every
+        /// task in <paramref name="above"/>), only in peace, one job crew-wide.
+        /// </summary>
+        internal static bool TryStart(AIObjectiveManager manager, Character character, float above, double now)
+        {
+            if (!Settings.Enabled || !Config.Enabled || Settings.Priority <= above || job != null) { return false; }
+            if (!WorldState.Holds(Cond.Peace) || DamageControl.Active || WorldState.Boarded) { return false; }
+            if (!WorldState.IsAvailable(character) || !WorldState.HasHands(character, both: false) || character.CurrentHull == null || !Loadout.OnOwnSub(character)) { return false; }
+            if (character.Inventory is not CharacterInventory inv || DivingGear.OrderKeepsGear(manager)) { return false; }
+            var current = manager.CurrentObjective;
+            if (current != null && current is not AIObjectiveIdle && current.Priority >= Settings.Priority) { return false; }
+            // Its own gear doesn't wait for the crew-wide scan; anyone else's stored gear does.
+            var (gear, spent, battery) = FindOwn(character, now);
+            if (gear == null)
+            {
+                if (now < nextScan) { return false; }
+                nextScan = now + ScanInterval;
+                (gear, spent, battery) = FindStored(character, now);
+            }
+            if (gear == null) { return false; }
+            var container = gear.GetComponent<ItemContainer>();
+            // Fetching a fresh one takes a free backpack slot (the swap itself trades places, no second one).
+            bool carriesFresh = inv.FindItem(i => i != spent && IsFreshFor(i, container, battery, character), recursive: true) != null;
+            if (!carriesFresh && !Enumerable.Range(0, inv.Capacity).Any(i => inv.SlotTypes[i] == InvSlotType.Any && inv.GetItemAt(i) == null)) { return false; }
+            if (!carriesFresh && !Item.ItemList.Any(i => IsFreshFor(i, container, battery, character))) { skip[gear] = now + SkipTime / 4; return false; }
+            var objective = new AIObjectiveSwapCharge(character, manager, gear, spent, battery, Settings.Priority);
+            job = new Job { Bot = character, Objective = objective, Gear = gear, Started = now };
+            Managed.Add(manager, objective, new ManagedInfo(GearKind.Fill, $"{(battery ? "換電池" : "換氧氣瓶")}({gear.Name})", Settings.Priority, Cond.Peace));
+            string where = gear.GetRootInventoryOwner() == character ? "身上的" : $"{(gear.RootContainer ?? gear).Name} 裡的";
+            DebugConsole.NewMessage($"[CWP 充電] {character.Name}：{where}{gear.Name} 的 {spent.Name} 剩 {spent.ConditionPercentage:0}% → 換一個{(battery ? "充飽的電池" : "滿的氧氣瓶")}，舊的拿去{(battery ? "充電" : "充氣")}", Color.LightBlue);
+            Speech.Say(character, Talk.Chatter, Topic.Tidy, $"{gear.Name}的{(battery ? "電池" : "氧氣")}快沒了，我換一個。", "cwprecharge", 300f);
+            return true;
+        }
+
+        /// <summary>Gear the bot carries (not worn diving gear: the diving modules swap that while it's in use).</summary>
+        private static (Item, Item, bool) FindOwn(Character character, double now)
+        {
+            foreach (var gear in character.Inventory.FindAllItems(i => i.OwnInventory != null, recursive: true))
+            {
+                if (skip.TryGetValue(gear, out double until) && now < until) { continue; }
+                if (DivingGear.IsDivingGear(gear) && character.HasEquippedItem(gear)) { continue; }
+                var spent = SpentIn(gear, out bool battery);
+                if (spent != null) { return (gear, spent, battery); }
+            }
+            return (null, null, false);
+        }
+
+        /// <summary>The nearest gear stored in a cabinet or locker of our sub that the bot may open.</summary>
+        private static (Item, Item, bool) FindStored(Character character, double now)
+        {
+            Item bestGear = null, bestSpent = null;
+            bool bestBattery = false;
+            float bestDistance = float.MaxValue;
+            foreach (var gear in Item.ItemList)
+            {
+                if (gear.Removed || gear.OwnInventory == null || gear.Container == null || gear.Illegitimate) { continue; }
+                var root = gear.RootContainer;
+                if (root == null || !Storage.IsStorage(root) || !WorldState.IsCrewSub(root.Submarine)) { continue; }
+                if (skip.TryGetValue(gear, out double until) && now < until) { continue; }
+                if (!root.HasAccess(character) || !root.IsInteractable(character) || !gear.IsInteractable(character)) { continue; }
+                var spent = SpentIn(gear, out bool battery);
+                if (spent == null) { continue; }
+                float distance = Vector2.DistanceSquared(character.WorldPosition, root.WorldPosition);
+                if (distance >= bestDistance) { continue; }
+                bestDistance = distance;
+                bestGear = gear;
+                bestSpent = spent;
+                bestBattery = battery;
+            }
+            return (bestGear, bestSpent, bestBattery);
+        }
+
+        /// <summary>Once per second: the swap under way finished, failed or timed out.</summary>
+        internal static void Update()
+        {
+            if (job == null) { return; }
+            double now = Timing.TotalTime;
+            var current = job;
+            var manager = (current.Bot?.AIController as HumanAIController)?.ObjectiveManager;
+            bool running = manager != null && manager.Objectives.Contains(current.Objective) && !current.Objective.Abandon && current.Bot.IsBot && WorldState.IsAvailable(current.Bot);
+            if (running && now - current.Started < JobTimeout) { return; }
+            // Always out of the bot's list: one knocked out (or taken over) would otherwise resume it later, untracked.
+            manager?.Objectives.Remove(current.Objective);
+            job = null;
+            if (current.Objective.Swapped)
+            {
+                swapped++;
+                return;
+            }
+            // Called away (a fight, a crisis) isn't a failure: tried again soon.
+            if (current.Objective.Failure == null)
+            {
+                skip[current.Gear] = now + 60.0;
+                return;
+            }
+            failed++;
+            skip[current.Gear] = now + SkipTime;
+            DebugConsole.NewMessage($"[CWP 充電] {current.Bot?.Name}：{current.Gear.Name} 沒換成（{current.Objective.Failure}）→ 20 分鐘內不再試", Color.Orange);
+        }
+
+        public static string Summary() => !Settings.Enabled ? "隨手充電換氣：關閉" :
+            $"隨手充電換氣：換了 {swapped} 次、沒換成 {failed} 次{(job != null ? $"｜進行中：{job.Bot?.Name} → {job.Gear.Name}" : "")}";
+    }
+}

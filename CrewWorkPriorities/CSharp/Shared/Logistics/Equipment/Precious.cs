@@ -1,0 +1,271 @@
+using Barotrauma;
+using Barotrauma.Items.Components;
+using HarmonyLib;
+using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection.Emit;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// Precious tools and consumables (foam sprayer and its canisters, foam grenades): managed bots leave them alone
+    /// unless damage control is in a crisis, so small repairs don't burn them. Asked for by name (a profile's Carry,
+    /// a refuel with exactly that canister, the foam grenade job) they are always allowed. After a crisis the ones
+    /// taken from a container go back to it.
+    /// </summary>
+    internal static class Precious
+    {
+        internal static Module Register() => new Module("珍貴工具")
+        {
+            Reset = Reset,
+            Sections = new[] { new SettingsSection("Precious", Settings.Load) { Merged = true } },
+            Patches = p =>
+            {
+                // Precious tools: only in a crisis, and never an empty one.
+                p.Patch(typeof(AIObjectiveGetItem), "CheckItem", typeof(Precious), postfix: nameof(CheckItemPostfix));
+                p.Patch(typeof(AIObjectiveFixLeak), "Act", typeof(Precious), transpiler: nameof(FixLeakActTranspiler));
+            }
+        };
+
+        /// <summary>&lt;Precious&gt; (all of them together): tools and consumables managed bots only take in a crisis.</summary>
+        internal static class Settings
+        {
+            public static Identifier[] Items = Array.Empty<Identifier>();
+
+            public static void Load(SectionReader r)
+            {
+                r.Known("items");
+                var items = r.All.SelectMany(p => Config.SplitIds(p.Attribute("items")?.Value)).Distinct().ToArray();
+                Config.WarnUnknownItems(items, "Precious", "Precious", r.Warnings);
+                Items = items;
+                ClearCache();
+            }
+        }
+
+        /// <summary>Seconds after the crisis ends before the bots put the precious items back.</summary>
+        public const double ReturnDelay = 30.0;
+        private const int MaxReturnAttempts = 3;
+        private const double ReturnRetry = 20.0;
+
+        private sealed class Home
+        {
+            public ItemContainer Container;
+            public Character Bot;
+            public AIObjective Objective;
+            public int Attempts;
+            public double NextTry;
+        }
+
+        private static readonly Dictionary<ItemPrefab, bool> prefabs = new Dictionary<ItemPrefab, bool>();
+        /// <summary>Where each precious item was stored when the crisis began.</summary>
+        private static readonly Dictionary<Item, Home> homes = new Dictionary<Item, Home>();
+
+        internal static bool HasHome(Item item) => homes.ContainsKey(item);
+        private static bool wasCrisis;
+
+        /// <summary>Managed bots may use precious items now.</summary>
+        public static bool Allowed => DamageControl.Level >= 2;
+
+        public static void ClearCache() => prefabs.Clear();
+
+        public static void Reset()
+        {
+            homes.Clear();
+            wasCrisis = false;
+        }
+
+        public static bool IsPrecious(Item item)
+        {
+            if (item?.Prefab == null || Settings.Items.Length == 0) { return false; }
+            if (!prefabs.TryGetValue(item.Prefab, out bool precious))
+            {
+                precious = Settings.Items.Any(id => item.Prefab.Identifier == id || item.Prefab.Tags.Contains(id));
+                prefabs[item.Prefab] = precious;
+            }
+            return precious;
+        }
+
+        /// <summary>A container item (the foam sprayer) with something usable inside; other items always count.</summary>
+        public static bool HasFuel(Item item)
+        {
+            var inventory = item.OwnInventory;
+            if (inventory == null) { return true; }
+            foreach (var contained in inventory.AllItems)
+            {
+                if (contained.Condition > 0f) { return true; }
+            }
+            return false;
+        }
+
+        private static bool Applies(Character character) =>
+            Config.Enabled && Settings.Items.Length > 0 && Config.IsManagedBot(character) && Config.GetProfile(character) != null;
+
+        /// <summary>
+        /// Postfix on AIObjectiveGetItem.CheckItem: a managed bot fetching something by tag (welding equipment, fuel)
+        /// skips precious items outside a crisis, and an empty precious tool always (it would only send the bot off
+        /// looking for a canister).
+        /// </summary>
+        public static void CheckItemPostfix(AIObjectiveGetItem __instance, Item __0, ref bool __result)
+        {
+            try
+            {
+                if (!__result || !IsPrecious(__0) || !Applies(__instance.character)) { return; }
+                // Asked for that very item (cleanup, putting it back) or by its identifier.
+                if (__instance.originalTarget != null) { return; }
+                if (__instance.IdentifiersOrTags != null && __instance.IdentifiersOrTags.Contains(__0.Prefab.Identifier)) { return; }
+                if (!Allowed || !HasFuel(__0)) { __result = false; }
+            }
+            catch (Exception e) { ModLog.Error("Precious.CheckItem", e); }
+        }
+
+        /// <summary>
+        /// Replaces the inventory lookup in AIObjectiveFixLeak.Act (runs every frame while sealing): outside a crisis a
+        /// managed bot welds with a regular tool (null = vanilla fetches one); in a crisis it prefers a loaded precious
+        /// one it already carries, and an empty one counts as no tool rather than sending it off to look for a canister.
+        /// </summary>
+        public static Item FindLeakTool(Inventory inventory, Identifier tag, bool recursive)
+        {
+            if (inventory == null) { return null; }
+            var tool = inventory.FindItemByTag(tag, recursive);
+            if (Settings.Items.Length == 0) { return tool; }
+            try
+            {
+                bool allowed = Allowed;
+                if (!allowed && (tool == null || !IsPrecious(tool))) { return tool; }
+                if (inventory.Owner is not Character owner || !Applies(owner)) { return tool; }
+                if (!allowed) { return Search(inventory, tag, recursive, precious: false); }
+                if (tool != null && IsPrecious(tool) && HasFuel(tool)) { return tool; }
+                var loaded = Search(inventory, tag, recursive, precious: true);
+                if (loaded != null) { return loaded; }
+                return tool != null && IsPrecious(tool) ? Search(inventory, tag, recursive, precious: false) : tool;
+            }
+            catch (Exception e)
+            {
+                ModLog.Error("Precious.FindLeakTool", e);
+                return tool;
+            }
+        }
+
+        private static Item Search(Inventory inventory, Identifier tag, bool recursive, bool precious)
+        {
+            foreach (var item in inventory.AllItems)
+            {
+                if (item.HasTag(tag) && IsPrecious(item) == precious && (!precious || HasFuel(item))) { return item; }
+                if (recursive && item.OwnInventory != null)
+                {
+                    var inner = Search(item.OwnInventory, tag, recursive, precious);
+                    if (inner != null) { return inner; }
+                }
+            }
+            return null;
+        }
+
+        public static IEnumerable<CodeInstruction> FixLeakActTranspiler(IEnumerable<CodeInstruction> instructions)
+        {
+            var find = AccessTools.Method(typeof(Inventory), nameof(Inventory.FindItemByTag), new[] { typeof(Identifier), typeof(bool) });
+            var replacement = AccessTools.Method(typeof(Precious), nameof(FindLeakTool));
+            int replaced = 0;
+            foreach (var instruction in instructions)
+            {
+                if (find != null && instruction.Calls(find))
+                {
+                    instruction.opcode = OpCodes.Call;
+                    instruction.operand = replacement;
+                    replaced++;
+                }
+                yield return instruction;
+            }
+            if (replaced == 0)
+            {
+                DebugConsole.NewMessage("[CWP] 找不到 FixLeak 的工具查找，珍貴工具限制只對取用生效（遊戲版本不同？）", Color.Orange);
+            }
+        }
+
+        /// <summary>Called once per second from <see cref="DamageControl.Refresh"/>.</summary>
+        public static void Update()
+        {
+            if (!Config.IsAuthority || Settings.Items.Length == 0) { return; }
+            bool crisis = Allowed;
+            if (crisis && !wasCrisis) { RecordHomes(); }
+            wasCrisis = crisis;
+            if (homes.Count == 0 || crisis || Timing.TotalTime - DamageControl.CrisisEnded < ReturnDelay) { return; }
+            ReturnItems(Timing.TotalTime);
+        }
+
+        /// <summary>Remembers the container every stored precious item sits in.</summary>
+        private static void RecordHomes()
+        {
+            foreach (var item in Item.ItemList)
+            {
+                if (item.Removed || !IsPrecious(item) || homes.ContainsKey(item) || !WorldState.IsCrewSub(item.Submarine)) { continue; }
+                var container = item.Container;
+                if (container == null || IsPrecious(container) || item.GetRootInventoryOwner() is Character) { continue; }
+                if ((item.ParentInventory as ItemInventory)?.Container is ItemContainer itemContainer) { homes[item] = new Home { Container = itemContainer }; }
+            }
+        }
+
+        private static void ReturnItems(double now)
+        {
+            foreach (var pair in homes.ToList())
+            {
+                var item = pair.Key;
+                var home = pair.Value;
+                if (item.Removed || home.Container?.Item == null || home.Container.Item.Removed || item.Container == home.Container.Item)
+                {
+                    homes.Remove(item);
+                    continue;
+                }
+                // Stored elsewhere, dropped, loaded into a precious tool (it goes back with the tool), or with someone
+                // who isn't ours to manage (a player).
+                if (item.GetRootInventoryOwner() is not Character bot || !Config.IsManagedBot(bot) || Config.GetProfile(bot) == null ||
+                    (item.Container != null && IsPrecious(item.Container)))
+                {
+                    homes.Remove(item);
+                    continue;
+                }
+                // Kept on purpose: the profile carries it.
+                if (Config.GetProfile(bot).Carry.Any(c => c.IsListed(item)) || Config.GetProfile(bot).Wear.Any(w => w.IsListed(item)))
+                {
+                    homes.Remove(item);
+                    continue;
+                }
+                if (bot.AIController is not HumanAIController ai) { continue; }
+                var manager = ai.ObjectiveManager;
+                if (home.Objective != null)
+                {
+                    if (home.Bot == bot && manager.Objectives.Contains(home.Objective)) { continue; }
+                    home.Objective = null;
+                    if (++home.Attempts >= MaxReturnAttempts)
+                    {
+                        homes.Remove(item);
+                        DebugConsole.NewMessage($"[CWP] {bot.Name} 無法把 {item.Name} 放回 {home.Container.Item.Name}，留在身上", Color.Orange);
+                        continue;
+                    }
+                    home.NextTry = now + ReturnRetry;
+                }
+                if (now < home.NextTry || !WorldState.IsAvailable(bot) || Escort.HasActiveOrders(manager)) { continue; }
+                if (Managed.Active(manager, out _) != null) { continue; }
+                if (!home.Container.Inventory.CanBePut(item))
+                {
+                    homes.Remove(item);
+                    DebugConsole.NewMessage($"[CWP] {home.Container.Item.Name} 已滿，{bot.Name} 保留 {item.Name}", Color.Orange);
+                    continue;
+                }
+                var objective = new AIObjectiveContainItem(bot, item, home.Container, manager)
+                {
+                    RemoveEmpty = false,
+                    AllowToFindDivingGear = false
+                };
+                Managed.Add(manager, objective, new ManagedInfo(GearKind.Return, $"{item.Name}→{home.Container.Item.Name}", Armory.Settings.ReturnPriority, Cond.None));
+                home.Objective = objective;
+                home.Bot = bot;
+            }
+        }
+
+        public static string Summary() =>
+            Settings.Items.Length == 0 ? "珍貴工具：未設定" :
+            $"珍貴工具：{(Allowed ? "危急中可用" : "保留")}（{string.Join(",", Settings.Items)}）｜待歸位 {homes.Count(h => h.Key.GetRootInventoryOwner() is Character)}";
+    }
+}

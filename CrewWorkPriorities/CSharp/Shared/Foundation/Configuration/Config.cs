@@ -1,0 +1,295 @@
+using Barotrauma;
+using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Xml.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// priorities.xml: the core work-priority settings and the profiles are read here; every feature's own element
+    /// (&lt;Gunnery&gt;, &lt;Husks&gt;…) is read by that feature's Settings class, named in its
+    /// <see cref="Module.Sections"/>. The file is polled and reloaded when it changes.
+    /// </summary>
+    internal static class Config
+    {
+        private const string PackageName = "Crew Work Priorities";
+        private const string FileName = "priorities.xml";
+        private const double PollInterval = 5.0;
+
+        public static bool Enabled = true;
+        public static bool DisableUnlisted = true;
+        public static float TopPriority = AIObjectiveManager.LowestOrderPriority - 1;
+        public static float Step = 3f;
+        public static float MinPriority = 5f;
+        public static float CombatRange = 6000f;
+        /// <summary>Log every work switch of managed bots to the console (saved to ConsoleLogs on exit).</summary>
+        public static bool Trace;
+
+        public static readonly float DefaultArmPriority = AIObjectiveManager.LowestOrderPriority - 0.5f;
+        public static readonly float MaxGearPriority = AIObjectiveManager.LowestOrderPriority - 0.1f;
+
+        public static HashSet<Identifier> ManualOnly = new HashSet<Identifier>();
+        public static Dictionary<string, Profile> Profiles = new Dictionary<string, Profile>(StringComparer.OrdinalIgnoreCase);
+        public static Dictionary<Identifier, Profile> JobProfiles = new Dictionary<Identifier, Profile>();
+        public static Dictionary<string, Profile> CharacterProfiles = new Dictionary<string, Profile>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>Profile for crew bots whose job has no &lt;Job&gt; mapping (null = vanilla behaviour).</summary>
+        public static Profile DefaultProfile;
+        public static List<TaskEntry> Fallback = new List<TaskEntry>();
+        public static List<string> Warnings = new List<string>();
+
+        private static DateTime lastWriteTime;
+        private static double nextPollTime;
+
+        public static int Version { get; private set; }
+
+        public static bool IsAuthority => GameMain.NetworkMember == null || GameMain.NetworkMember.IsServer;
+
+        public static readonly Identifier[] DefaultManualOnly = new[]
+        {
+            "follow", "wait", "return", "getitem", "findweapon", "prepareforexpedition", "setchargepct",
+            "escapehandcuffs", "steer", "dismissed", "deconstructthis", "ignorethis", "unignorethis", "cwpescort"
+        }.Select(s => s.ToIdentifier()).ToArray();
+
+        /// <summary>Attributes of the root element.</summary>
+        private static readonly string[] RootAttributes = { "enabled", "disableunlisted", "toppriority", "step", "minpriority", "combatrange", "trace" };
+
+        /// <summary>Elements read here (the rest belong to the modules' settings sections).</summary>
+        private static readonly string[] CoreElements = { "profile", "job", "character", "default", "fallback", "manualonly", "weapon" };
+
+        public static string ModDir
+        {
+            get
+            {
+                var package = ContentPackageManager.EnabledPackages.All.FirstOrDefault(p => p.Name == PackageName);
+                return package?.Dir ?? Path.Combine("LocalMods", "CrewWorkPriorities");
+            }
+        }
+
+        /// <summary>New settings are in place: whatever was planned by the old ones starts over. Set in App/Wiring.cs.</summary>
+        internal static Action Loaded;
+
+        public static string Load()
+        {
+            string path = Path.Combine(ModDir, FileName);
+            try
+            {
+                if (!File.Exists(path)) { return $"[CWP] 找不到設定檔：{path}"; }
+                var root = XDocument.Load(path).Root;
+                if (root == null) { return $"[CWP] 設定檔是空的：{path}"; }
+
+                var warnings = new List<string>();
+                Enabled = GetBool(root, "enabled", true);
+                DisableUnlisted = GetBool(root, "disableunlisted", true);
+                TopPriority = MathHelper.Clamp(GetFloat(root, "toppriority", AIObjectiveManager.LowestOrderPriority - 1), 10f, AIObjectiveManager.LowestOrderPriority - 1);
+                Step = MathHelper.Clamp(GetFloat(root, "step", 3f), 0.5f, 20f);
+                MinPriority = MathHelper.Clamp(GetFloat(root, "minpriority", 5f), 1f, TopPriority);
+                CombatRange = Math.Max(0f, GetFloat(root, "combatrange", 6000f));
+                Trace = GetBool(root, "trace", false);
+                foreach (var a in root.Attributes().Where(a => !RootAttributes.Contains(a.Name.LocalName)))
+                {
+                    string meant = RootAttributes.FirstOrDefault(n => n.Equals(a.Name.LocalName, StringComparison.OrdinalIgnoreCase));
+                    warnings.Add($"<{root.Name.LocalName}> 不認得的屬性 {a.Name.LocalName}" + (meant != null ? $"（大小寫不對，要寫成 {meant}；這個設定不會生效）" : "（打錯字？這個設定不會生效）"));
+                }
+
+                var manual = new HashSet<Identifier>(DefaultManualOnly);
+                foreach (var e in Children(root, "manualonly"))
+                {
+                    foreach (var id in SplitIds(e.Attribute("orders")?.Value)) { manual.Add(id); }
+                }
+                ManualOnly = manual;
+
+                // Every module's own element. The weapon rules feed the item catalog; everything after them asks the
+                // catalog what an item is good for (weapons, medicine, cures, antibiotics).
+                var sections = Modules.All.SelectMany(m => m.Sections.Select(s => (Module: m, Section: s))).ToList();
+                foreach (var (module, section) in sections.Where(x => x.Section.BeforeCatalog)) { LoadSection(module, section, root, warnings); }
+                ItemCatalog.Build(force: true);
+                foreach (var (module, section) in sections.Where(x => !x.Section.BeforeCatalog)) { LoadSection(module, section, root, warnings); }
+                foreach (var e in root.Elements())
+                {
+                    string name = e.Name.LocalName;
+                    if (CoreElements.Contains(name, StringComparer.OrdinalIgnoreCase) ||
+                        sections.Any(x => x.Section.Tag.Equals(name, StringComparison.OrdinalIgnoreCase))) { continue; }
+                    warnings.Add($"設定檔有不認得的 <{name}>（打錯字？這段不會生效）");
+                }
+
+                var defs = new Dictionary<string, XElement>(StringComparer.OrdinalIgnoreCase);
+                foreach (var e in Children(root, "profile"))
+                {
+                    string id = e.Attribute("id")?.Value?.Trim();
+                    if (string.IsNullOrEmpty(id)) { warnings.Add("有 <Profile> 缺少 id，已略過"); continue; }
+                    if (defs.ContainsKey(id)) { warnings.Add($"Profile \"{id}\" 重複定義，使用最後一個"); }
+                    defs[id] = e;
+                }
+
+                var fallback = new List<TaskEntry>();
+                foreach (var f in Children(root, "fallback"))
+                {
+                    foreach (var t in Children(f, "task"))
+                    {
+                        var entry = ProfileParser.ParseTask(t, "Fallback", warnings);
+                        if (entry == null) { continue; }
+                        entry.IsFallback = true;
+                        if (!entry.Priority.HasValue)
+                        {
+                            entry.Priority = 30f;
+                            warnings.Add($"Fallback {entry} 沒有 priority，預設 30");
+                        }
+                        fallback.Add(entry);
+                    }
+                }
+
+                var resolved = new Dictionary<string, Profile>(StringComparer.OrdinalIgnoreCase);
+                foreach (var id in defs.Keys.ToList())
+                {
+                    ProfileParser.Resolve(id, defs, resolved, new HashSet<string>(StringComparer.OrdinalIgnoreCase), warnings);
+                }
+
+                var jobs = new Dictionary<Identifier, Profile>();
+                foreach (var e in Children(root, "job"))
+                {
+                    string id = e.Attribute("identifier")?.Value?.Trim();
+                    if (string.IsNullOrEmpty(id)) { continue; }
+                    var p = ProfileParser.ResolveInline($"job:{id}", e, defs, resolved, warnings);
+                    if (p != null) { jobs[id.ToIdentifier()] = p; }
+                    if (!JobPrefab.Prefabs.ContainsKey(id.ToIdentifier()))
+                    {
+                        warnings.Add($"職業 \"{id}\" 目前未載入（對應的模組沒啟用？），設定保留但不會生效");
+                    }
+                }
+
+                var chars = new Dictionary<string, Profile>(StringComparer.OrdinalIgnoreCase);
+                foreach (var e in Children(root, "character"))
+                {
+                    string name = e.Attribute("name")?.Value?.Trim();
+                    if (string.IsNullOrEmpty(name)) { continue; }
+                    var p = ProfileParser.ResolveInline($"character:{name}", e, defs, resolved, warnings);
+                    if (p != null) { chars[name] = p; }
+                }
+
+                Profile defaultProfile = null;
+                var defaultElement = Children(root, "default").LastOrDefault();
+                if (defaultElement != null)
+                {
+                    defaultProfile = ProfileParser.ResolveInline("default", defaultElement, defs, resolved, warnings);
+                }
+
+                foreach (var p in resolved.Values.Concat(jobs.Values).Concat(chars.Values).Append(defaultProfile).Where(p => p != null).Distinct())
+                {
+                    p.Effective = p.Tasks
+                        .Concat(fallback.Where(f => !p.Tasks.Any(t => t.Overlaps(f.Order, f.Option))))
+                        .ToList();
+                }
+
+                Profiles = resolved;
+                JobProfiles = jobs;
+                CharacterProfiles = chars;
+                DefaultProfile = defaultProfile;
+                Fallback = fallback;
+                Warnings = warnings;
+                lastWriteTime = File.GetLastWriteTimeUtc(path);
+                Version++;
+                Loaded?.Invoke();
+                foreach (var w in warnings) { DebugConsole.NewMessage($"[CWP] {w}", Color.Orange); }
+                return $"[CWP] 已載入設定：{resolved.Count} 個 profile、{jobs.Count} 個職業、{chars.Count} 個角色、{(defaultProfile != null ? $"其他職業用 {defaultProfile.Id}、" : "")}{fallback.Count} 個補位工作、{sections.Count(x => Children(root, x.Section.Tag).Any())}/{sections.Count} 段模組設定、{warnings.Count} 個警告（enabled={Enabled}{(Trace ? "，工作追蹤開啟" : "")}）";
+            }
+            catch (Exception e)
+            {
+                return $"[CWP] 讀取設定失敗（沿用舊設定）：{e.Message}";
+            }
+        }
+
+        /// <summary>One module's element: a failure only affects that section (its remaining values stay as they were).</summary>
+        private static void LoadSection(Module module, SettingsSection section, XElement root, List<string> warnings)
+        {
+            var elements = Children(root, section.Tag).ToList();
+            if (elements.Count > 1 && !section.Merged) { warnings.Add($"<{section.Tag}> 出現 {elements.Count} 次，只用最後一個"); }
+            var reader = new SectionReader(section.Tag, elements.LastOrDefault(), root, warnings);
+            try { section.Load(reader); }
+            catch (Exception e)
+            {
+                warnings.Add($"<{section.Tag}>（{module.Name}）讀取失敗，這段還沒讀到的設定沿用舊值：{e.Message}");
+                return;
+            }
+            foreach (var name in reader.Unread())
+            {
+                string meant = reader.CaseOf(name);
+                warnings.Add($"<{section.Tag}> 不認得的屬性 {name}" + (meant != null ? $"（大小寫不對，要寫成 {meant}；這個設定不會生效）" : "（打錯字？這個設定不會生效）"));
+            }
+        }
+
+        public static void PollForChanges()
+        {
+            if (Timing.TotalTime < nextPollTime) { return; }
+            nextPollTime = Timing.TotalTime + PollInterval;
+            try
+            {
+                string path = Path.Combine(ModDir, FileName);
+                if (File.Exists(path) && File.GetLastWriteTimeUtc(path) != lastWriteTime)
+                {
+                    DebugConsole.NewMessage(Load(), Color.LightGreen);
+                }
+            }
+            catch (Exception e)
+            {
+                DebugConsole.NewMessage($"[CWP] 檢查設定檔失敗：{e.Message}", Color.Orange);
+            }
+        }
+
+        // ---------------------------------------------------------------- xml helpers
+
+        internal static void WarnUnknownItems(IEnumerable<Identifier> ids, string owner, string tag, List<string> warnings)
+        {
+            foreach (var id in ids)
+            {
+                bool known = ItemPrefab.Prefabs.ContainsKey(id) || ItemPrefab.Prefabs.Any(p => p.Tags.Contains(id));
+                if (!known) { warnings.Add($"{owner}：<{tag}> 找不到物品或標籤 \"{id}\"（對應模組沒啟用？）"); }
+            }
+        }
+
+        public static IEnumerable<XElement> Children(XElement parent, string name) =>
+            parent.Elements().Where(e => e.Name.LocalName.Equals(name, StringComparison.OrdinalIgnoreCase));
+
+        internal static IEnumerable<Identifier> SplitIds(string text) =>
+            (text ?? "").Split(new[] { ',', ' ' }, StringSplitOptions.RemoveEmptyEntries).Select(s => s.Trim().ToIdentifier());
+
+        internal static bool GetBool(XElement e, string name, bool defaultValue) => GetNullableBool(e, name) ?? defaultValue;
+
+        internal static bool? GetNullableBool(XElement e, string name) =>
+            bool.TryParse(e.Attribute(name)?.Value?.Trim(), out bool v) ? v : null;
+
+        internal static float GetFloat(XElement e, string name, float defaultValue) =>
+            float.TryParse(e.Attribute(name)?.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out float v) ? v : defaultValue;
+
+        // ---------------------------------------------------------------- lookups
+
+        public static bool IsManagedBot(Character character) =>
+            character != null &&
+            !character.Removed &&
+            !character.IsDead &&
+            character.IsBot &&
+            character.IsOnPlayerTeam &&
+            character.AIController is HumanAIController;
+
+        /// <summary>Returns the profile for a bot, or null when the bot keeps vanilla behaviour.</summary>
+        public static Profile GetProfile(Character character)
+        {
+            if (!Enabled || character?.Info == null) { return null; }
+            if (CharacterProfiles.TryGetValue(character.Name ?? "", out var byName)) { return byName; }
+            var job = character.Info.Job?.Prefab?.Identifier ?? Identifier.Empty;
+            if (!job.IsEmpty && JobProfiles.TryGetValue(job, out var byJob)) { return byJob; }
+            // Unmapped jobs (captain, modded jobs) on our crew still work instead of idling.
+            return character.IsOnPlayerTeam ? DefaultProfile : null;
+        }
+
+        public static float PriorityFor(Profile profile, TaskEntry entry)
+        {
+            if (entry.Priority.HasValue) { return entry.Priority.Value; }
+            int rank = profile.ListedRank(entry);
+            return Math.Max(MinPriority, TopPriority - Math.Max(0, rank) * Step);
+        }
+    }
+}

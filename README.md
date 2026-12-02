@@ -5,9 +5,15 @@ turret watch, everyone to battle stations when monsters close in, damage control
 outward, medics who reach the wounded behind the line, escorts who suit up and follow you out of the airlock, and a
 crew that keeps the sub tidy and stocked between fights.
 
-[繁體中文說明](README.zh-TW.md) · [Changelog](CHANGELOG.md) · [Compatibility](docs/COMPATIBILITY.md)
+[繁體中文說明](README.zh-TW.md) · [Changelog](CHANGELOG.md) · [Compatibility](docs/COMPATIBILITY.md) ·
+[Contributing](CONTRIBUTING.md)
 
 ![Preview](CrewWorkPriorities/PreviewImage.png)
+
+**Contents:** [Features](#features) · [New orders](#new-orders) · [Requirements](#requirements) ·
+[Installation](#installation) · [Settings](#settings) · [Console commands](#console-commands) ·
+[Compatibility](#compatibility) · [How it works](#how-it-works) · [What has been tested](#what-has-been-tested) ·
+[Development](#development)
 
 ## How it started
 
@@ -17,75 +23,177 @@ reached a wounded player, the crew that stood idle while one gunner fought alone
 flooding room, the escort who never made it out of the airlock. Fix by fix, "work priorities" turned into a broad
 rework of how NPC crewmates see, decide and act. The name stayed.
 
-## What it does
+## Features
 
-| Area | Highlights |
+| Area | What the crew does |
 | --- | --- |
-| **Work priorities** | Per-job (or per-character) priority lists for automatic work, understaffing fallback (someone always covers the reactor, repairs, first aid), loadouts that bots restock themselves. |
-| **Awareness** | Bots only react to what the crew saw, heard, was told over the radio or noticed through skill: no more omniscient crews. |
-| **Combat** | Turret watch while under way, battle stations before the first shot with the hostiles' bearings on the radio, boss fights (every turret manned, suits on before it hits), gunners moved to the threatened side, ammo runners, smarter weapon choice by ammo supply, everyone keeps a sidearm, boarding response with locked-cabinet hand-overs, husk tactics, no friendly fire in close quarters. |
-| **Damage control** | Leaks and repairs from the most important rooms outward, flooding doors shut, fire teams (and extinguishers kept in their brackets), reactor hand and refuelling before it runs dry, foam grenades for breach clusters, diving gear when water comes in (and off again afterwards). |
-| **First aid** | Medics reach patients behind the line, badly hurt bots fall back to the medic instead of fighting on, buddy aid (masks, oxygen, opening doors), outside rescue, safe painkiller use. |
-| **Escort & haul** (new orders) | *Escort me outside*: a guard, medic or helper suits up, follows you out, fights, treats, mines and hauls. *Haul it aboard*: on any item, a bot carries it (and the same kind lying nearby) home, as many trips as it takes. *Go mining*: near you or around the sub, on its own, back and forth until nothing is left. |
-| **Exploring** | Take several escorts into wrecks, ruins and beacon stations: they follow where vanilla has no path, avoid fire, gas, traps and deadly pressure, watch everyone's air, cut welded doors open when no drier room would flood, and treat or drag out the downed. New order *Exploration work*: search a room or repair a beacon station (starting the reactor, wiring and switching the sonar to active stay with you). |
-| **Teamwork** | Specialist takeover, supply runs (welding fuel, oxygen, medicine for the medic, ammo for an empty gun), stretcher to the medic, clearing the path for a stuck crewmate. |
-| **Logistics** | Zoned storage (medical, workshop, engineering, airlock, armory, cargo; crates on shelves too), floor sweeping, pockets and bags actually used, outfit upgrades, recharging tanks and batteries, pre-departure readiness report and safety check at the helm. |
-| **Navigation** | Smoother swimming, stuck detection and self-rescue (crew-wide stuck spots, cut through a jammed door, a push past physics snags), the right button for each door, hatches not shut on anyone and closed when left open, return routes out of caves, helm watch when you leave the controls. |
+| **Work** | Each job (or a single character) has its own list of work in order of importance. When nobody is left for something, others step in, so the reactor, repairs and first aid are always covered. Bots keep themselves stocked and switch to better gear they find aboard. |
+| **Awareness** | Bots only react to what the crew saw, heard, was told over the radio, learned from an alarm or noticed through skill. They no longer know everything. |
+| **Combat** | Someone keeps watch at a turret while under way. Before monsters are in range, the crew goes to battle stations and reports their direction. Against bosses, every turret is manned, and everyone puts on a suit before it hits. Gunners move to the side under threat, and others bring ammo. Weapons are chosen by the ammo available, everyone keeps a sidearm, and weapons are handed out when the sub is boarded, even from locked cabinets. Bots handle husks carefully and avoid hitting crewmates at close range. They also cheer kills and say from how far away. |
+| **Damage control** | Leaks and repairs start with the most important rooms. Flooding rooms are closed off. Only as many bots fight a fire as needed, and they refill the brackets afterwards. One bot is in charge of the reactor and swaps fuel rods one at a time, before they run out. Foam grenades go to clusters of breaches. When water comes in, everyone puts on diving gear, and puts it away again afterwards. |
+| **First aid** | The crew works out how long each patient has left and treats the most urgent first. Medics reach patients behind the line. Badly wounded bots pull back to a medic instead of fighting on. Bots help each other with masks, oxygen and jammed doors, rescue people who are down outside, and watch for painkiller overdoses. |
+| **Outside** | Guards, medics and helpers can come with you. They suit up, follow, keep formation, fight, treat, mine, collect things and carry lights. Others haul things home or go mining by themselves. Everyone finds the way back, even out of caves. |
+| **Exploring** | Take several escorts into wrecks, ruins and beacon stations. They follow where vanilla has no path, avoid fire, gas, traps and deadly pressure, and watch everyone's air. They cut welded doors open if no drier room would flood, and treat or drag out anyone who goes down. |
+| **Teamwork** | Skilled bots take over difficult jobs. Others bring supplies (welding fuel, oxygen, medicine for the medic, ammo for an empty gun), carry the wounded to the medic, clear the way for someone who's stuck, and lend tools or weapons that aren't in any cabinet. Away from the sub, you're told when something goes wrong aboard. |
+| **Logistics** | Things are stored by zone: medical, workshop, engineering, airlock, armory and cargo, crates on shelves included. Bots clear the floor, use their pockets and bags, choose better outfits and faster tools, and recharge tanks and batteries. Before departure, they report what's missing, and the helm gives you a safety check. |
+| **Navigation** | Smoother swimming. Stuck bots free themselves by taking another route, cutting through a door or asking for help. They press the right button, don't shut hatches on anyone, and close ways out that were left open. Someone takes the helm while you're away. |
 
-Everything is optional: each feature has its own section in `priorities.xml` with `enabled="false"`.
+You can turn off almost every feature in `priorities.xml` ([settings](#settings)).
+
+## New orders
+
+Your own orders always come before automatic work.
+
+| Order | Where to find it | What it does |
+| --- | --- | --- |
+| **Escort me outside** | Command wheel → movement | The bot gets ready, then follows you outside and back. Choose *by job*, *guard*, *medic* or *helper*, and give the order to several bots for a team. |
+| **Go mining** | Command wheel → movement | Mines by itself, *near me* or *around the sub*, in as many trips as it takes. It comes home if a hostile gets close. |
+| **Exploration work** | Command wheel → movement | For bots already in a wreck, ruin or station: *search this room*, or *restore the beacon station*. You start the reactor, do the wiring and switch the sonar to active. |
+| **Haul it aboard** | Command menu on an item you can pick up | Carries it home, along with others of the same kind lying nearby, in as many trips as it takes. |
 
 ## Requirements
 
 - Barotrauma **1.15.x**
-- [Lua For Barotrauma (LuaCs)](https://steamcommunity.com/sharedfiles/filedetails/?id=2559634234), enabled, **with C# allowed**
-  (accept the prompt to run C# code, or set `CsRunPolicy` to `Enabled` in `Data/Mods/LuaCsForBarotrauma/SettingsData.xml`).
-- Multiplayer: the mod runs on the server (the host's game when you host from the client). Everyone needs the mod
-  installed (the orders and their texts are content), the workshop downloads it for joining players.
+- [Lua For Barotrauma (LuaCs)](https://steamcommunity.com/sharedfiles/filedetails/?id=2559634234), enabled, **with C# allowed**.
+  Accept when the game asks whether to run C# code, or set `CsRunPolicy` to `Enabled` in
+  `Data/Mods/LuaCsForBarotrauma/SettingsData.xml`.
+- **Multiplayer:** CWP runs on the server, or on your computer if you host from the game. Everyone needs the mod because it
+  adds orders and texts. Players who join get it from the workshop.
 
 ## Installation
 
-- **Steam Workshop**: subscribe, enable it in the mod list (below LuaCs), start a round. The console shows
-  `[CWP] 已載入設定 … 44/44 段模組設定` when it loaded.
-- **Manual**: copy the `CrewWorkPriorities` folder into `Barotrauma/LocalMods/` and enable it.
+- **Steam Workshop:** subscribe, then enable CWP below LuaCs in the mod list.
+- **Manually:** copy `CrewWorkPriorities` to `Barotrauma/LocalMods/` and enable it. If you're updating, **remove the old
+  folder first** (keep a copy of `priorities.xml` if you've changed it). If old source files stay behind, the mod
+  won't load.
 
-## Language
+**Did it work?** When the game starts, the console shows `[CWP] 已載入設定 … 44/44 段模組設定、0 個警告`. Once the first round
+starts, `[CWP 相容]` lists any other mods that change the same methods. If both lines are missing, LuaCs isn't enabled
+or may not run C#. If it says `Compilation failed`, the game and LuaCs versions probably don't match.
 
-Order names and menus: English / 繁體中文 / 简体中文. Bot chat lines and console logs are currently in Traditional
-Chinese; English bot lines are in progress.
+## Settings
+
+Everything is in `priorities.xml`: what each job does, carries, wears and fights with, the settings of every feature,
+and full notes (in Traditional Chinese). Changes apply a few seconds after you save. The console reports typos, such as
+unknown elements and attributes.
+
+**Turning a feature off** (most have `enabled`; for the rest, see the notes):
+
+```xml
+<Kills enabled="false" />
+```
+
+**Less talking** (`off`, `quiet`, `normal` or `chatty`). Change `level` in the existing `<Speech>` line.
+
+**A job's work, most important first:**
+
+```xml
+<Profile id="mechanic" inherit="crew">
+  <Task order="fixleaks" />
+  <Task order="extinguishfires" />
+  <Task order="repairmechanical" />
+</Profile>
+<Job identifier="mechanic" profile="mechanic" />
+```
+
+This is an excerpt. The existing profiles also list what each job carries, wears and fights with, so edit those instead
+of replacing them. For a job from a mod, add a `<Job>` line. If CWP gets a modded weapon wrong, correct it with
+`<Weapon>`.
 
 ## Console commands
 
 | Command | What it shows |
 | --- | --- |
-| `cwp_status` | Every bot's schedule, carried items, staffing gaps, module states |
-| `cwp_compat` | Which other mods (C# and Lua) change the same game methods as CWP |
-| `cwp_ready` | Pre-departure checklist: fuel, ammo, diving gear, medicine, repairs |
-| `cwp_storage` | Which zone every cabinet belongs to and why |
-| `cwp_catalog` | Writes `catalog.txt`: how every item (modded ones included) was classified |
-| `cwp_trace` | Toggles the per-bot job trace in the console log |
-| `cwp_reload` | Reloads `priorities.xml` |
-
-## Configuration
-
-`priorities.xml` holds the profiles (one per job), every feature's settings and the full documentation (in Traditional
-Chinese, as comments). Typos in element or attribute names are reported on load. Modded jobs can be mapped to a
-profile with `<Job identifier="..." profile="..."/>`; misrecognised modded weapons with `<Weapon>`.
+| `cwp_status` | What each bot is doing and will do next, what it's carrying, jobs nobody covers, and whether every feature is working |
+| `cwp_compat` | Which other mods (C# and Lua) change the same game methods |
+| `cwp_perf` | How much server time each feature takes |
+| `cwp_ready` | What's missing before departure: fuel, ammo, diving gear, medicine, repairs |
+| `cwp_storage` | Which zone each cabinet belongs to, and why |
+| `cwp_catalog` | Writes `catalog.txt`: how every item was classified, modded ones included |
+| `cwp_trace` | Turns job tracking on or off: the console log shows every change of job, and why nobody handles a problem |
+| `cwp_reload` | Loads `priorities.xml` again |
 
 ## Compatibility
 
-CWP recognises modded content by what it does (weapon components and ammo requirements, treatment data, tags), never
-overrides game content, and patches only bot behaviour through isolated Harmony patches. At the start of the first
-round it lists every other mod that changes the same game methods. Details, tested mods and known limits:
-[docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
+CWP doesn't change any game content. It recognises modded weapons, medicine and gear by what they do, and only changes
+how bots behave. When the first round starts, it lists any other mod that changes the same methods. Tested mods,
+submarines and known limits are in [COMPATIBILITY](docs/COMPATIBILITY.md).
+
+Nothing has been tested with Neurotrauma, or with other mods that rewrite bot AI.
+
+## How it works
+
+CWP is a C# plugin that LuaCs compiles when the game starts. It patches 59 vanilla methods with
+[Harmony](https://harmony.pardeike.net/). Whenever vanilla ranks a bot's jobs again, each feature gets a turn:
+
+```text
+vanilla ranks a bot's jobs
+ └─ each feature in turn: what's missing? who needs help? which post is free?
+     └─ priorities come from the job's list, damage control and emergencies
+         └─ vanilla picks the job and does it, so player orders and emergencies always win
+```
+
+Features are isolated, so an error in one doesn't stop the others. If a method is missing in your version of the game, only
+the part that needs it is switched off, and `cwp_status` lists it. In tests with no players connected, CWP used about
+7 ms of server time per second (idle crew of six).
+
+Details: [ARCHITECTURE](docs/ARCHITECTURE.md).
+
+## What has been tested
+
+- **Offline:** before every release, CWP is built four ways, and every patched method is checked against the installed
+  game ([how](docs/TESTING.md#offline-checks)).
+- **On a dedicated server, with no players:** 45 scenarios, such as fires, injuries, mining, and fights in wrecks. Not all are
+  run for every version. The [latest results](docs/TESTING.md#reference-values) include how often each was run.
+- **In play:** mostly in a hosted campaign with about 70 mods. Player reports have led to many of the fixes.
+- **Not tested:** hostile outposts, Thalamus and automatic turrets, and exploring with real players. For anything else, see
+  [COMPATIBILITY](docs/COMPATIBILITY.md#not-tested--limits).
+
+Found a problem? Please [open an issue](https://github.com/u9401066/Barotrauma-CrewWorkPriorities/issues/new/choose) and
+attach the console log. Most bugs are found that way.
+
+## Language
+
+Order names and menus are in English, 繁體中文 and 简体中文. What the bots say, the console and the settings notes are
+in Traditional Chinese; English bot lines are in progress.
 
 ## Development
 
-The source is in `CrewWorkPriorities/CSharp/Shared` (feature folders, see its README). LuaCs compiles it when the game
-starts, so there is no build step for players. `tools/` has the offline checks used before every release
-(`check-all.ps1`: server and client builds against LuaCs's and the game's references, a run-time binding check, Harmony
-target signatures, static rules, XML) and a dev harness for dedicated-server tests (`Dev/DevTest.cs`, inert unless a
-`devtest.flag` file exists). See [tools/README.md](tools/README.md).
+```text
+CrewWorkPriorities/            the mod: this folder goes into LocalMods or the workshop
+  priorities.xml               all settings, with notes
+  Orders.xml, Texts/           the new orders, in three languages
+  Lua/Autorun/                 console commands
+  CSharp/Shared/               the source code, in four layers:
+    App, Dev                   puts everything together, and the test harness
+    Work … Navigation          the features, in ten areas
+    Crew                       shared: the situation, what the crew knows, how it talks
+    Foundation                 module engine, settings, what items are good for
+docs/                          documentation for developers
+tools/                         checks, and scripts for installing
+workshop/                      Steam Workshop texts and how to publish
+```
 
-## License
+| Document | What it covers |
+| --- | --- |
+| [CONTRIBUTING](CONTRIBUTING.md) | Setting up, daily work, adding a feature (with a complete example), releasing |
+| [ARCHITECTURE](docs/ARCHITECTURE.md) | What happens when, the layers, where to find things, and why it's built this way |
+| [Module index](docs/MODULES.md) | Every submodule and class, what they register and who uses them (generated) |
+| [TESTING](docs/TESTING.md) | Offline checks, checking a refactoring, tests on a server |
+| [VANILLA-NOTES](docs/VANILLA-NOTES.md) | Surprising behaviour in Barotrauma and LuaCs |
+| [tools/README](tools/README.md) | Every script |
+| [AGENTS](AGENTS.md) | Rules for AI coding agents |
 
-[MIT](LICENSE)
+Quick start on Windows, with the game, LuaCs, a .NET SDK and Python 3:
+
+```powershell
+cd tools
+.\publicize.ps1         # once, and after every game update
+.\check-all.ps1         # must end with CHECK OK
+.\install-to-game.ps1   # replaces the copy in LocalMods (the old one is backed up)
+```
+
+## License and thanks
+
+[MIT](LICENSE). The injury forecast was inspired by
+[HealthTimer](https://steamcommunity.com/sharedfiles/filedetails/?id=3842136273), but doesn't use any of its code.

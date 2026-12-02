@@ -1,0 +1,140 @@
+using Barotrauma;
+using Microsoft.Xna.Framework;
+using System;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>Things brought to whoever needs them: tools, tanks, medicine, ammunition; what lies in the way moved.</summary>
+    internal static partial class Teamwork
+    {
+        /// <summary>
+        /// From <see cref="SelfRescue"/>: <paramref name="stuck"/> can't carry off <paramref name="item"/> lying in its way.
+        /// The nearest free crewmate with both hands free comes and does it. Returns what was started, or null.
+        /// </summary>
+        internal static string RequestClear(Character stuck, Item item)
+        {
+            if (!Settings.Enabled || !Settings.ClearPath || item == null || !Config.IsAuthority) { return null; }
+            double now = Timing.TotalTime;
+            string key = $"clear:{item.ID}";
+            if (Busy(key, now)) { return $"{item.Name} 擋路，已經請人來搬"; }
+            var helper = PickHelper(item.WorldPosition, FloorSweep.Settings.Priority + 1f, c => WorldState.HasHands(c, both: true), except: stuck);
+            if (helper == null) { return null; }
+            string started = FloorSweep.Clear(helper, item, now);
+            if (started == null) { return null; }
+            cooldown[key] = now + ClearCooldown;
+            clearRequests++;
+            DebugConsole.NewMessage($"[CWP 協作] 清路：{stuck.Name} 卡在 {Room(stuck)}，自己搬不動 {item.Name} → {helper.Name} 來搬開", Color.LightBlue);
+            Speech.Say(helper, Talk.Report, Topic.Teamwork, $"{stuck.DisplayName}，擋路的{item.Name}我來搬。", $"cwpclear{item.ID}", 60f, fresh: true);
+            return $"自己搬不動 {item.Name}（手上有東西或放不下）→ 請 {helper.Name} 來搬開";
+        }
+
+        // ---------------- 醫療補給 ----------------
+
+        private static bool NeedsCare(Character p) =>
+            !p.Removed && !p.IsDead && p.IsHuman && (p.Vitality < p.MaxVitality * PatientVitality || p.Bleeding > PatientBleeding);
+
+        private static void ScanMedic(Submarine mainSub, double now)
+        {
+            var patients = Character.CharacterList.Where(p => (p.IsOnPlayerTeam || Passengers.IsPassenger(p)) && WorldState.IsInside(p, mainSub) && NeedsCare(p)).ToList();
+            if (patients.Count == 0) { return; }
+            foreach (var medic in Caregivers())
+            {
+                if (!Config.IsManagedBot(medic) || !WorldState.IsInside(medic, mainSub) || medic.Inventory == null || IsHelper(medic)) { continue; }
+                // The medic hurt as well doesn't count itself; somebody else must need it.
+                if (!patients.Any(p => p != medic)) { continue; }
+                if (Carries(medic, i => ItemCatalog.Of(i)?.IsMedicine == true && i.Condition > 0f)) { continue; }
+                if (TrySupply(medic, $"medic:{medic.ID}", i => ItemCatalog.Of(i) is ItemFacts info && info.IsMedicine && i.Condition > 0f && Treating(info),
+                    "醫療用品", "身上沒有藥了，傷患還在等", now, Kind.MedicSupply, MedicCooldown)) { return; }
+            }
+        }
+
+        /// <summary>Medicine for the usual wounds (bleeding, injuries, burns), not an antidote nobody needs.</summary>
+        private static bool Treating(ItemFacts info) =>
+            info.Treats.TryGetValue("bleeding".ToIdentifier(), out float b) && b > 0f ||
+            info.Treats.TryGetValue("damage".ToIdentifier(), out float d) && d > 0f ||
+            info.Treats.TryGetValue("burn".ToIdentifier(), out float u) && u > 0f;
+
+        // ---------------- 送彈匣 ----------------
+
+        private static void ScanAmmo(Submarine mainSub, double now)
+        {
+            foreach (var fighter in Character.CharacterList)
+            {
+                if (!fighter.IsBot || !Config.IsManagedBot(fighter) || !WorldState.IsAvailable(fighter) || !WorldState.IsInside(fighter, mainSub)) { continue; }
+                if (fighter.AIController is not HumanAIController ai || ai.ObjectiveManager.CurrentObjective is not AIObjectiveCombat || IsHelper(fighter)) { continue; }
+                var weapon = fighter.HeldItems.FirstOrDefault(Weapons.IsWeapon);
+                var info = Weapons.Get(weapon);
+                if (weapon == null || info == null || info.Ammo.Length == 0) { continue; }
+                if (Armory.LoadedAmmo(weapon, info) > 0f || Armory.SpareAmmo(fighter, info) > 0f) { continue; }
+                if (TrySupply(fighter, $"ammo:{fighter.ID}", i => Weapons.IsUsableAmmoFor(i, info) && !Armory.InsideWeapon(i),
+                    $"{weapon.Name} 的彈藥", $"{weapon.Name}打空了", now, Kind.AmmoShare, AmmoCooldown)) { return; }
+            }
+        }
+
+        // ---------------- 送料 ----------------
+
+        private static void ScanSupply(Submarine mainSub, double now)
+        {
+            foreach (var worker in Character.CharacterList)
+            {
+                if (!worker.IsBot || !Config.IsManagedBot(worker) || !WorldState.IsAvailable(worker) || !WorldState.IsInside(worker, mainSub)) { continue; }
+                if (worker.AIController is not HumanAIController ai || worker.Inventory == null || IsHelper(worker)) { continue; }
+                var current = ai.ObjectiveManager.CurrentObjective;
+                if (current is AIObjectiveFixLeaks && WeldingFuelLow(worker, out float fuel))
+                {
+                    if (TrySupply(worker, $"supply:fuel:{worker.ID}", i => ItemCatalog.Of(i)?.WeldingFuel == true && i.ConditionPercentage >= 50f,
+                        $"焊槍燃料（剩 {fuel:0}%）", "焊槍快沒燃料了", now)) { return; }
+                }
+                if (current != null && current is not AIObjectiveIdle && current is not AIObjectiveFindDivingGear && current is not AIObjectiveFindSafety &&
+                    worker.AnimController.HeadInWater && DivingGear.WornDivingGear(worker, out float tank) != null && tank < LowTank && !Carries(worker, i => i.HasTag(Tags.OxygenSource) && i.ConditionPercentage >= 50f && !DivingGear.IsDivingGear(i.Container)))
+                {
+                    if (TrySupply(worker, $"supply:tank:{worker.ID}", i => i.HasTag(Tags.OxygenSource) && i.ConditionPercentage >= 80f && !DivingGear.IsDivingGear(i.Container),
+                        $"氧氣瓶（剩 {tank:0}%）", "氧氣快沒了", now)) { return; }
+                }
+            }
+        }
+
+        private static bool WeldingFuelLow(Character worker, out float fuel)
+        {
+            fuel = 100f;
+            var tool = worker.HeldItems.FirstOrDefault(i => i.HasTag("weldingequipment".ToIdentifier()));
+            if (tool?.OwnInventory == null) { return false; }
+            var tank = tool.OwnInventory.AllItems.FirstOrDefault(i => ItemCatalog.Of(i)?.WeldingFuel == true);
+            fuel = tank?.ConditionPercentage ?? 0f;
+            if (fuel > LowFuel) { return false; }
+            return !Carries(worker, i => ItemCatalog.Of(i)?.WeldingFuel == true && i.Container != tool && i.ConditionPercentage > 10f);
+        }
+
+        private static bool Carries(Character c, Func<Item, bool> match) => c.Inventory.FindItem(i => match(i), recursive: true) != null;
+
+        private static bool TrySupply(Character worker, string key, Func<Item, bool> match, string what, string because, double now,
+            Kind kind = Kind.Supply, double hold = SupplyCooldown)
+        {
+            if (Busy(key, now)) { return false; }
+            // The spare nearest to the worker that nobody holds (not mission cargo).
+            Item spare = null;
+            float best = float.MaxValue;
+            foreach (var item in Item.ItemList)
+            {
+                if (item.Removed || item.Illegitimate || !WorldState.IsCrewSub(item.Submarine) || item.CurrentHull == null || !match(item)) { continue; }
+                if (item.GetRootInventoryOwner() is Character || !Loadout.IsRestockSource(item, worker)) { continue; }
+                float d = Distance(item.WorldPosition, worker.WorldPosition);
+                if (d < best)
+                {
+                    best = d;
+                    spare = item;
+                }
+            }
+            if (spare == null) { return false; }
+            var helper = PickHelper(spare.WorldPosition, SupplyPriority, c => !Carries(c, i => i == spare) && spare.IsInteractable(c), except: worker);
+            if (helper == null) { return false; }
+            var manager = ((HumanAIController)helper.AIController).ObjectiveManager;
+            var objective = new AIObjectiveHandOver(helper, manager, spare, worker, SupplyPriority);
+            Start(kind, key, helper, worker, spare, objective, what, hold, now);
+            DebugConsole.NewMessage($"[CWP 協作] {KindNames[(int)kind]}：{worker.Name} {because}（{Room(worker)}）→ {helper.Name} 拿 {spare.Name} 送過去", Color.LightBlue);
+            Speech.Say(helper, Talk.Report, Topic.Teamwork, $"{worker.DisplayName}，{because}，我拿{spare.Name}過去給你，你繼續做。", $"cwpsupply{worker.ID}", 60f, fresh: true);
+            return true;
+        }
+    }
+}

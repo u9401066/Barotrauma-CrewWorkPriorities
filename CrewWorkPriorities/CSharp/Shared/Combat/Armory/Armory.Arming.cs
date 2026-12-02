@@ -1,0 +1,209 @@
+using Barotrauma;
+using Barotrauma.Items.Components;
+using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>Boarded: who gets which weapon.</summary>
+    internal static partial class Armory
+    {
+        private static void Distribute(double now)
+        {
+            var bots = new List<(Character bot, ArmEntry arm, AIObjectiveManager manager)>();
+            foreach (var c in Character.CharacterList)
+            {
+                if (!Config.IsManagedBot(c) || c.Inventory == null || !WorldState.IsAvailable(c) || !WorldState.IsCrewSub(c.Submarine)) { continue; }
+                var arm = Config.GetProfile(c)?.Arm;
+                var manager = ManagerOf(c);
+                if (arm == null || manager == null) { continue; }
+                if (Escort.HasActiveOrders(manager))
+                {
+                    shortfalls[c] = "執行玩家指令中，不自動配發";
+                    continue;
+                }
+                bots.Add((c, arm, manager));
+            }
+            bots.Sort((a, b) => a.arm.Rank != b.arm.Rank
+                ? a.arm.Rank.CompareTo(b.arm.Rank)
+                : b.bot.GetSkillLevel(WeaponsSkill).CompareTo(a.bot.GetSkillLevel(WeaponsSkill)));
+
+            var reserved = new HashSet<Item>(pending.Values.Select(p => p.Weapon).Concat(handovers.Values.Select(h => h.Weapon)));
+            var pool = Item.ItemList.Where(i => !reserved.Contains(i) && IsLoose(i)).ToList();
+            var locked = new HashSet<Item>();
+
+            // Pass 0 arms everyone who has nothing; pass 1 hands out upgrades with what is left.
+            for (int pass = 0; pass < 2; pass++)
+            {
+                foreach (var (bot, arm, manager) in bots)
+                {
+                    if (pending.ContainsKey(bot)) { continue; }
+                    var held = BestHeld(bot, arm, out float heldScore);
+                    if ((pass == 0) != (held == null)) { continue; }
+                    // A more urgent CWP errand (e.g. a medic restocking) finishes first; retried next plan.
+                    if (Managed.Active(manager, out var busy) != null && busy.Kind != GearKind.Ammo && busy.Kind != GearKind.Arm && Managed.PriorityFor(busy) >= ArmPriority(arm)) { continue; }
+                    if (handovers.ContainsKey(bot) || handovers.Values.Any(h => h.Keyholder == bot)) { continue; }
+                    var pick = Pick(bot, arm, pool, heldScore, locked, out bool sawLocked, out bool sawFailed, out string skipped);
+                    if (pick != null)
+                    {
+                        Give(bot, arm, manager, pick);
+                        pool.Remove(pick);
+                        shortfalls.Remove(bot);
+                    }
+                    else if (held == null)
+                    {
+                        // Only locked ones left: a crewmate who can open the cabinet brings one over.
+                        if (sawLocked && Quartermaster(bot, arm, locked, pool, now)) { shortfalls.Remove(bot); continue; }
+                        shortfalls[bot] = sawLocked ? "武器不足（剩下的都上鎖/無權限）"
+                            : sawFailed ? "武器不足（剩下的拿不到，可能門禁或路線不通）"
+                            : $"武器不足（船上沒有可用的武器{skipped}）";
+                    }
+                    else
+                    {
+                        shortfalls.Remove(bot);
+                    }
+                }
+            }
+
+            foreach (var (bot, arm, manager) in bots)
+            {
+                if (pending.ContainsKey(bot)) { continue; }
+                var held = BestHeld(bot, arm, out _);
+                if (held != null) { EnsureAmmo(bot, arm, manager, held, now); }
+            }
+
+            SpareWeapons = pool.Count(i => !locked.Contains(i));
+            LockedWeapons = locked.Count(pool.Contains);
+            foreach (var pair in shortfalls)
+            {
+                if (reported.Add(pair.Key)) { DebugConsole.NewMessage($"[CWP] {pair.Key.Name}：{pair.Value}", Color.Orange); }
+            }
+            AnnounceLocked(locked.Where(pool.Contains).ToList());
+        }
+
+        private static bool lockedAnnounced;
+
+        /// <summary>
+        /// Crew left unarmed while weapons sit in cabinets nobody aboard can open: say so over the radio (once per
+        /// boarding), so a player (the captain's ID opens them) can hand them out.
+        /// </summary>
+        private static void AnnounceLocked(List<Item> lockedWeapons)
+        {
+            if (lockedAnnounced || lockedWeapons.Count == 0) { return; }
+            var unarmed = shortfalls.Where(p => p.Value.Contains("上鎖")).Select(p => p.Key).Where(c => !c.Removed && !c.IsDead).ToList();
+            if (unarmed.Count == 0) { return; }
+            lockedAnnounced = true;
+            var places = lockedWeapons.Select(i => i.Container?.Name ?? i.CurrentHull?.DisplayName?.Value ?? "?").Distinct().Take(3);
+            string text = $"{string.Join("、", unarmed.Select(c => c.Name))} 沒有槍！{string.Join("、", places)} 裡還有 {lockedWeapons.Count} 把" +
+                $"（{string.Join("、", lockedWeapons.Select(i => i.Name).Distinct().Take(4))}），但我們沒有權限打開，有權限的人（艦長、保安）請拿出來發！";
+            var speaker = unarmed.FirstOrDefault(c => c.IsBot && !c.IsIncapacitated);
+            if (speaker != null) { Speech.Say(speaker, Talk.Help, Topic.Armory, text, "cwplockedweapons", 120f); }
+            DebugConsole.NewMessage($"[CWP] 配槍：{text}", Color.Orange);
+        }
+
+        private static float BaseScore(ArmEntry arm, Item item)
+        {
+            var info = Weapons.Get(item);
+            if (info == null || !info.IsWeapon) { return 0f; }
+            if (arm.Items.Length > 0)
+            {
+                int index = arm.IndexOf(item);
+                if (index < 0) { return 0f; }
+                if (arm.PreferList) { return (arm.Items.Length - index) * 1000f + info.Score; }
+            }
+            return Math.Max(1f, info.Score);
+        }
+
+        /// <summary>
+        /// The profile's ranking of a weapon (its list position, if any, plus the combat value) with the combat value
+        /// scaled by how well it is supplied (<see cref="WeaponValue"/>); null = an empty gun with nothing to reload it.
+        /// </summary>
+        internal static float? Rated(ArmEntry arm, Item item, Character bot, float want, bool canFetch)
+        {
+            float score = BaseScore(arm, item);
+            if (score <= 0f) { return 0f; }
+            var info = Weapons.Get(item);
+            float rank = Math.Max(1f, info.Score);
+            return WeaponValue(item, bot, info, rank, want, canFetch) is float value ? score - rank + value : null;
+        }
+
+        private static bool CanFetch(Character bot) => bot.CurrentHull != null && WorldState.IsCrewSub(bot.Submarine);
+
+        /// <summary>
+        /// The bot's best weapon by this profile's ranking and its ammo (in the gun, in its pockets, within reach
+        /// aboard). An empty gun with nothing to reload it scores next to nothing, so a usable weapon replaces it.
+        /// </summary>
+        public static Item BestHeld(Character bot, ArmEntry arm, out float score)
+        {
+            Item best = null;
+            score = 0f;
+            if (bot.Inventory == null) { return null; }
+            bool fetch = CanFetch(bot);
+            foreach (var item in bot.Inventory.FindAllItems(Weapons.IsWeapon, recursive: true))
+            {
+                if (Rated(arm, item, bot, arm.Ammo, fetch) is not float rated) { rated = UselessScore; }
+                else if (rated <= 0f) { continue; }
+                if (rated > score)
+                {
+                    score = rated;
+                    best = item;
+                }
+            }
+            return best;
+        }
+
+        private static Item Pick(Character bot, ArmEntry arm, List<Item> pool, float heldScore, HashSet<Item> locked,
+            out bool sawLocked, out bool sawFailed, out string skipped)
+        {
+            sawLocked = false;
+            sawFailed = false;
+            int noAmmo = 0, noRoom = 0;
+            Item best = null;
+            float bestScore = heldScore;
+            foreach (var item in pool)
+            {
+                if (BaseScore(arm, item) <= 0f) { continue; }
+                // Empty with nothing that fits within reach (spent magazines don't count): not worth fetching.
+                if (Rated(arm, item, bot, arm.Ammo, canFetch: true) is not float score) { noAmmo++; continue; }
+                if (score <= bestScore) { continue; }
+                if (failed.ContainsKey((bot, item))) { sawFailed = true; continue; }
+                if (!CanStow(bot, item)) { noRoom++; continue; }
+                if (IsLocked(item, bot))
+                {
+                    sawLocked = true;
+                    locked.Add(item);
+                    continue;
+                }
+                best = item;
+                bestScore = score;
+            }
+            skipped = (noAmmo > 0 ? $"；{noAmmo} 把沒彈藥" : "") + (noRoom > 0 ? $"；{noRoom} 把身上放不下（手上/背包滿）" : "");
+            return best;
+        }
+
+        private static void Give(Character bot, ArmEntry arm, AIObjectiveManager manager, Item weapon)
+        {
+            float priority = ArmPriority(arm);
+            Managed.Prune(manager, below: priority);
+            var objective = new AIObjectiveGetItem(bot, weapon, manager, equip: false)
+            {
+                MustBeSpecificItem = true,
+                AllowStealing = false,
+                SpeakIfFails = false
+            };
+            Managed.Add(manager, objective, new ManagedInfo(GearKind.Arm, weapon.Name, priority, Cond.Boarded));
+            pending[bot] = new Pending
+            {
+                Objective = objective,
+                Weapon = weapon,
+                Origin = (weapon.ParentInventory as ItemInventory)?.Container,
+                Keep = arm.Keep
+            };
+            string where = weapon.Container != null ? weapon.Container.Name : weapon.CurrentHull?.DisplayName?.Value ?? "地上";
+            DebugConsole.NewMessage($"[CWP] 配槍：{bot.Name}（順位{arm.Rank}）→ {weapon.Name} [{weapon.Prefab.Identifier}]，位於 {where}", Color.LightGreen);
+            Speech.Say(bot, Talk.Report, Topic.Armory, $"我去{where}拿{weapon.Name}！", "cwparm", 60f, fresh: true);
+        }
+    }
+}

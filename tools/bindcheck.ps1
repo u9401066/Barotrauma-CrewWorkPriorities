@@ -10,6 +10,7 @@ $resolver = New-Object Mono.Cecil.DefaultAssemblyResolver
 foreach ($d in $resolver.GetSearchDirectories()) { $resolver.RemoveSearchDirectory($d) }
 $resolver.AddSearchDirectory($GameDir)
 $rp = New-Object Mono.Cecil.ReaderParameters
+$rp.InMemory = $true
 $rp.AssemblyResolver = $resolver
 $m = [Mono.Cecil.ModuleDefinition]::ReadModule($Dll, $rp)
 $game = @('Barotrauma', 'DedicatedServer', 'BarotraumaCore')

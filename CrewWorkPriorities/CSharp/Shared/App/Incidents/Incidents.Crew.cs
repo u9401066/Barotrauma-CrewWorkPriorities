@@ -1,0 +1,111 @@
+using Barotrauma;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>Who is hurt or down, and why nobody helps.</summary>
+    internal static partial class Incidents
+    {
+        private static void UpdateCrew(List<Character> bots)
+        {
+            foreach (var c in Character.CharacterList)
+            {
+                if (c.Removed || !c.IsHuman || !c.IsOnPlayerTeam || WorldState.Unplaced(c)) { continue; }
+                string key = $"c{c.ID}";
+                if (c.IsDead)
+                {
+                    if (deaths.Add(c.ID))
+                    {
+                        Log($"{Who(c)}：死亡 @{Place(c.CurrentHull)}");
+                        entries.Remove(key);
+                    }
+                    continue;
+                }
+                bool needsCare = AIObjectiveRescueAll.GetVitalityFactor(c) < Patients.CareThreshold(null, null, c)
+                    && AIObjectiveRescueAll.GetTreatableAfflictions(c, ignoreTreatmentThreshold: false).Any();
+                string state = c.IsIncapacitated ? "昏迷" : needsCare ? "需治療" : "正常";
+                Track(key, Who(c), state, state != "正常", Health(c), () => DescribeHelp(c, bots), CrewRepeat);
+            }
+        }
+
+        private static string Health(Character c)
+        {
+            var afflictions = AIObjectiveRescueAll.GetTreatableAfflictions(c, ignoreTreatmentThreshold: true)
+                .Where(a => a.Strength >= 1f)
+                .OrderByDescending(a => a.Strength)
+                .Take(4)
+                .Select(a => $"{a.Prefab.Name.Value} {a.Strength:0}");
+            return $"生命 {AIObjectiveRescueAll.GetVitalityFactor(c):0}%｜{string.Join("、", afflictions)} @{Place(c.CurrentHull)}";
+        }
+
+        private static (string Key, string Text) DescribeHelp(Character patient, List<Character> bots)
+        {
+            if (patient.AIController is HumanAIController own && MedicDuty.RescueTarget(own) == patient) { return ("self", "自己治療中"); }
+            if (patient.CurrentHull == null && OutsideRescue.Status(patient) is string outsideStatus) { return ("outside:" + outsideStatus, outsideStatus); }
+            var keys = new List<string>();
+            var reasons = new List<string>();
+            foreach (var bot in bots)
+            {
+                if (bot == patient) { continue; }
+                if (MedicDuty.RescueTarget((HumanAIController)bot.AIController) == patient) { return ($"by{bot.ID}", $"{bot.Name} 治療中"); }
+                var (code, text) = RescueBlocker(patient, bot);
+                keys.Add($"{bot.ID}:{code}");
+                reasons.Add($"{bot.Name}：{text}");
+            }
+            return reasons.Count == 0
+                ? ("none", "沒有能行動的 bot")
+                : (string.Join(",", keys), "沒人在治療｜" + string.Join("；", reasons));
+        }
+
+        private static (string Code, string Text) RescueBlocker(Character patient, Character bot)
+        {
+            var manager = Manager(bot);
+            var rescue = manager.CurrentOrder as AIObjectiveRescueAll ?? manager.GetObjective<AIObjectiveRescueAll>();
+            if (rescue == null) { return ("norescue", $"沒有急救工作（在做 {Busy(manager)}）"); }
+            if (rescue.Targets.Contains(patient)) { return ("listed", $"已列入但在做 {Busy(manager)}，急救 p={rescue.Priority:0}"); }
+            if (!AIObjectiveRescueAll.IsValidTarget(patient, bot, out bool minor))
+            {
+                if (minor) { return ("minor", "判定傷勢輕微"); }
+                if (patient.CurrentHull == null && bot.Submarine != null) { return ("outside", OutsideRescue.Status(patient) ?? "傷患在船外（原版船內的人不出艙救人，只有同在船外的隊友會救）"); }
+                var ai = (HumanAIController)bot.AIController;
+                if (patient.CurrentHull != null && ai.UnsafeHulls.Contains(patient.CurrentHull) && !manager.IsOrder(rescue))
+                {
+                    bool overridden = patient.IsIncapacitated && Config.IsManagedBot(bot);
+                    return ("unsafe", overridden ? "傷患所在房間著火或有敵人" : "傷患所在房間危險");
+                }
+                if (!bot.IsMedic && bot != WorldState.ActingMedic)
+                {
+                    if (Config.GetProfile(bot)?.FirstAid != true) { return ("nofirstaid", "非醫師、沒開急救"); }
+                    if (MedicDuty.HasFreeMedicFor(patient, bot)) { return ("medic", "留給醫師（醫師較近或傷勢不急）"); }
+                    if (Character.CharacterList.Any(c => c != bot && c != patient && c.AIController is HumanAIController other &&
+                        MedicDuty.RescueTarget(other) == patient && (!WorldState.IsCaregiver(c) || MedicDuty.MedicFirst(c, patient, bot))))
+                    {
+                        return ("helper", "已有其他人負責");
+                    }
+                }
+                if (patient.CurrentHull != null &&
+                    Character.CharacterList.Any(c => c.CurrentHull == patient.CurrentHull && !HumanAIController.IsFriendly(bot, c) && HumanAIController.IsActive(c)))
+                {
+                    return ("enemy", "傷患房間有敵人（等武裝船員清除）");
+                }
+                if (patient.IsBot && patient.AIController is HumanAIController patientAI && HumanAIController.IsActive(patient))
+                {
+                    var pm = patientAI.ObjectiveManager;
+                    if (pm.HasActiveObjective<AIObjectiveCombat>()) { return ("fighting", "傷患正在戰鬥（危急時會自己用身上的藥）"); }
+                    if (pm.HasActiveObjective<AIObjectiveFindSafety>()) { return ("fleeing", "傷患正在逃離危險區"); }
+                    if (pm.HasActiveObjective<AIObjectiveRescue>()) { return ("selftreat", "傷患正在自我治療"); }
+                }
+                if (bot.GetDamageDoneByAttacker(patient) > 0)
+                {
+                    return Config.IsManagedBot(bot)
+                        ? ("attacker", "正在與傷患交戰")
+                        : ("attacker", "傷患剛誤傷過他（原版不救攻擊過自己的人）");
+                }
+                return ("invalid", "不符原版急救條件");
+            }
+            if (!rescue.ReportedTargets.Contains(patient)) { return ("unaware", "不知道有傷患（沒看到也沒人回報）"); }
+            return ("known", "已得知，但暫未排入（剛處理完或暫時略過）");
+        }
+    }
+}

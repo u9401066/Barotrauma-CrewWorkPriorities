@@ -1,0 +1,6 @@
+<Project>
+  <!-- Has to be set before the SDK's own props, so not in the project file. -->
+  <PropertyGroup>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)..\work\inspect-obj\</BaseIntermediateOutputPath>
+  </PropertyGroup>
+</Project>

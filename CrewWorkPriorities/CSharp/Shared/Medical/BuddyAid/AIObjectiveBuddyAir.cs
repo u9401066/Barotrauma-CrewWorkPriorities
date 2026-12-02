@@ -1,0 +1,175 @@
+using Barotrauma;
+using Microsoft.Xna.Framework;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// Gets its own diving gear if the crewmate's room needs it, fetches a mask/suit/tank (unless carrying one),
+    /// walks to the crewmate and puts it on or hands it over.
+    /// </summary>
+    internal sealed class AIObjectiveBuddyAir : AIObjective
+    {
+        private const float TimeLimit = 90f;
+
+        public override Identifier Identifier { get; set; } = "cwp buddy air".ToIdentifier();
+        public override bool ForceRun => true;
+        // Act every frame while walking: hand it over as soon as the crewmate is within reach.
+        public override bool ConcurrentObjectives => true;
+        public override bool KeepDivingGearOn => true;
+
+        public readonly Character Patient;
+        /// <summary>Gave up (not pulled away or no longer needed).</summary>
+        public bool Failed { get; private set; }
+        private readonly BuddyAid.Need need;
+        private readonly double started = Timing.TotalTime;
+        private AIObjectiveFindDivingGear ownGear;
+        private bool ownGearChecked;
+        private AIObjectiveGetItem getGear;
+        private AIObjectiveGoTo goTo;
+        private float elapsed;
+        private bool finished;
+
+        public AIObjectiveBuddyAir(Character character, AIObjectiveManager objectiveManager, Character patient, BuddyAid.Need need)
+            : base(character, objectiveManager, 1f)
+        {
+            AbandonWhenCannotCompleteSubObjectives = false;
+            Patient = patient;
+            this.need = need;
+        }
+
+        public override float GetPriority()
+        {
+            if (!IsAllowed)
+            {
+                HandleDisallowed();
+                return Priority;
+            }
+            if (finished && !Abandon)
+            {
+                IsCompleted = true;
+                Priority = 0f;
+            }
+            else if (!Config.Enabled || !BuddyAid.Settings.Enabled || BuddyAid.NeedOf(Patient) != need)
+            {
+                // No longer needed, or something else is (a suit instead of a mask): a new job takes over.
+                Priority = 0f;
+                Abandon = true;
+            }
+            else if (Timing.TotalTime - started > TimeLimit * 2f)
+            {
+                Fail("超時（一直被更急的事打斷）");
+                Priority = 0f;
+            }
+            else
+            {
+                Priority = Abandon ? 0f : BuddyAid.Priority;
+            }
+            return Priority;
+        }
+
+        public override bool CheckObjectiveState() => finished && !Abandon;
+
+        public override void Act(float deltaTime)
+        {
+            if (finished) { return; }
+            if ((elapsed += deltaTime) > TimeLimit)
+            {
+                Fail("超時");
+                return;
+            }
+            // Own gear first: on the way vanilla would put on the very mask meant for the crewmate.
+            if (!ownGearChecked)
+            {
+                bool needsSuit = false;
+                if (ownGear == null && !NeedsOwnGear(out needsSuit))
+                {
+                    ownGearChecked = true;
+                }
+                else
+                {
+                    if (ownGear == null)
+                    {
+                        RemoveSubObjective(ref getGear);
+                        RemoveSubObjective(ref goTo);
+                    }
+                    TryAddSubObjective(ref ownGear,
+                        () => new AIObjectiveFindDivingGear(character, needsSuit, objectiveManager, 1f),
+                        onCompleted: () =>
+                        {
+                            RemoveSubObjective(ref ownGear);
+                            ownGearChecked = true;
+                        },
+                        onAbandon: () => Fail("自己拿不到潛水裝"));
+                    return;
+                }
+            }
+            var item = BuddyAid.Carried(character, need);
+            if (item == null)
+            {
+                RemoveSubObjective(ref goTo);
+                TryAddSubObjective(ref getGear,
+                    () => new AIObjectiveGetItem(character, BuddyAid.TagOf(need), objectiveManager, equip: false, checkInventory: false)
+                    {
+                        AllowStealing = false,
+                        SpeakIfFails = false,
+                        ItemFilter = i => BuddyAid.Fetchable(i, character, need)
+                    },
+                    onCompleted: () => RemoveSubObjective(ref getGear),
+                    onAbandon: () => Fail($"拿不到{BuddyAid.NeedName(need)}"));
+                return;
+            }
+            RemoveSubObjective(ref getGear);
+            // Within reach and in sight (not through a wall or a closed hatch).
+            if (Vector2.DistanceSquared(character.WorldPosition, Patient.WorldPosition) < BuddyAid.HandRange * BuddyAid.HandRange &&
+                character.CanSeeTarget(Patient))
+            {
+                RemoveSubObjective(ref goTo);
+                string done = BuddyAid.Give(character, Patient, need, item);
+                if (done == null) { Fail($"沒辦法把 {item.Name} 給 {Patient.Name}"); }
+                else { Succeed(done); }
+                return;
+            }
+            TryAddSubObjective(ref goTo,
+                () => new AIObjectiveGoTo(Patient, character, objectiveManager, repeat: false, getDivingGearIfNeeded: false, priorityModifier: 1f, minimumCloseEnoughDistance: BuddyAid.HandRange * 0.6f)
+                {
+                    SpeakIfFails = false
+                },
+                onCompleted: () => RemoveSubObjective(ref goTo),
+                onAbandon: () => Fail($"走不到 {Patient.Name} 身邊"));
+        }
+
+        /// <summary>The crewmate's room needs diving gear (a suit under pressure) the helper doesn't wear yet.</summary>
+        private bool NeedsOwnGear(out bool needsSuit)
+        {
+            needsSuit = false;
+            if (!character.NeedsAir || Patient.CurrentHull == null || HumanAIController == null) { return false; }
+            if (!HumanAIController.NeedsDivingGear(Patient.CurrentHull, out needsSuit, objectiveManager)) { return false; }
+            return needsSuit ? !HumanAIController.HasDivingSuit(character, 0f, true, true) : !HumanAIController.HasDivingGear(character, 0f, true);
+        }
+
+        private void Succeed(string text)
+        {
+            finished = true;
+            IsCompleted = true;
+            if (!Patient.IsIncapacitated) { Speech.Say(character, Talk.Help, Topic.Buddy, $"{Patient.Name}，{BuddyAid.NeedName(need)}給你，快戴上！", "cwpbuddyair", 60f); }
+            DebugConsole.NewMessage($"[CWP 互助] {character.Name}：{text}", Color.LightGreen);
+        }
+
+        private void Fail(string reason)
+        {
+            if (finished) { return; }
+            finished = true;
+            Failed = true;
+            Abandon = true;
+            DebugConsole.NewMessage($"[CWP 互助] {character.Name} 沒能幫 {Patient.Name}：{reason}", Color.Orange);
+        }
+
+        public override void Reset()
+        {
+            base.Reset();
+            ownGear = null;
+            getGear = null;
+            goTo = null;
+        }
+    }
+}

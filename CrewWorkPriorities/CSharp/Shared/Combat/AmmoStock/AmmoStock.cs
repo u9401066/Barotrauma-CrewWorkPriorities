@@ -1,0 +1,147 @@
+using Barotrauma;
+using Barotrauma.Items.Components;
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// Turret ammo stock in peace (our main sub's turret loaders that take ammo boxes).
+    /// Vanilla bots only refill a loader whose box is completely empty, and the combat runner swaps out boxes below
+    /// lowammo %, so leftovers pile up on the shelves (a box at 20 % is never used again) and spent boxes lie on the
+    /// floor (an empty box has no preferred container, vanilla cleanup never picks it up). Here one free bot at a time:
+    /// tops up a loaded box from a leftover of the same kind (vanilla's "combine": the box in the loader gains what
+    /// the leftover had), swaps a spent loaded box for a full one, merges leftovers on the shelves into full boxes,
+    /// recycles empty boxes at the fabricator (the "recycle" recipe: an empty box plus a little material, far cheaper
+    /// than a new box) while the spare stock is below the reserve, puts empty boxes lying around onto a shelf, and
+    /// scraps empty supply crates at the deconstructor. Shortages are logged and radioed when docked at an outpost.
+    /// </summary>
+    internal static partial class AmmoStock
+    {
+        internal static Module Register() => new Module("彈藥庫存") { Sections = new[] { new SettingsSection("AmmoStock", Settings.Load) } };
+
+        private const double Interval = 6.0;
+        private const double JobLimit = 240.0;
+        private const double ItemCooldown = 300.0;
+        private const double MakeRetry = 120.0;
+        /// <summary>A loaded box at least this many % below full gets topped up from a leftover.</summary>
+        private const float TopUpGap = 10f;
+        /// <summary>A spare at least this full may replace a spent box in a loader.</summary>
+        private const float FreshShare = 90f;
+        /// <summary>Things lying around (an empty crate, a finished box in the fabricator) are left this long first.</summary>
+        private const double LooseGrace = 30.0;
+        private const double LedgerInterval = 120.0;
+        private const double ShortNoteInterval = 600.0;
+        private const double RunningLimit = 300.0;
+
+        private static readonly Identifier AmmoBoxTag = "ammobox".ToIdentifier();
+        private static readonly Identifier CrateTag = "crate".ToIdentifier();
+        private static readonly Identifier AmmoShelfTag = "ammoboxcontainer".ToIdentifier();
+        private static readonly Identifier AmmoSourceTag = "turretammosource".ToIdentifier();
+        private static readonly Identifier LoadItems = "loaditems".ToIdentifier();
+        private static readonly Identifier CleanupItems = "cleanupitems".ToIdentifier();
+        private static readonly Identifier WeaponsSkill = "weapons".ToIdentifier();
+
+        /// <summary>All loaders of one kind (same loader item) on our turrets, and the boxes they take.</summary>
+        private sealed class Kind
+        {
+            public Identifier Key;
+            public string Name;
+            public ImmutableHashSet<Identifier> Containable;
+            public readonly List<ItemContainer> Loaders = new List<ItemContainer>();
+            public int Slots;
+            /// <summary>Boxes in these loaders with something left.</summary>
+            public readonly List<Item> Loaded = new List<Item>();
+            /// <summary>Boxes with something left anywhere else aboard (shelves, floor, a bot's hands).</summary>
+            public readonly List<Item> Stored = new List<Item>();
+            public float LoadedShare, StoredShare;
+            public int Partial;
+            /// <summary>Why no box could be made last time (null: not tried or fine).</summary>
+            public string Missing;
+
+            public float Target => Settings.Reserve * Slots;
+            public bool Takes(Item item) => item.HasIdentifierOrTags(Containable);
+            public bool Takes(ItemPrefab prefab) => Containable.Contains(prefab.Identifier) || prefab.Tags.Any(Containable.Contains);
+        }
+
+        private sealed class Job
+        {
+            public Character Bot;
+            public AIObjectiveManager Manager;
+            public AIObjective Objective;
+            public string What;
+            public Item Item;
+            public double Since;
+            public Action Done;
+        }
+
+        private sealed class Running
+        {
+            public Fabricator Fab;
+            public FabricationRecipe Recipe;
+            public Character Bot;
+            public double Since;
+            /// <summary>What was in the output when the batch started.</summary>
+            public HashSet<Item> Before;
+        }
+
+        /// <summary>Boxes our batches produced, still waiting in a fabricator: collected without the usual wait.</summary>
+        private static readonly HashSet<Item> made = new HashSet<Item>();
+        private static readonly List<Kind> kinds = new List<Kind>();
+        private static readonly HashSet<Item> loaderItems = new HashSet<Item>();
+        private static readonly List<Item> empties = new List<Item>();
+        private static readonly Dictionary<Item, double> cooldown = new Dictionary<Item, double>();
+        private static readonly Dictionary<Item, double> seen = new Dictionary<Item, double>();
+        private static readonly Dictionary<Identifier, bool> takesBoxes = new Dictionary<Identifier, bool>();
+        private static Job job;
+        private static Running running;
+        private static double nextUpdate, nextMake, lastLedgerAt, lastShortNote;
+        private static string lastLedger;
+        private static bool outpostNoted;
+
+        public static void Reset()
+        {
+            ShortageText = null;
+            kinds.Clear();
+            loaderItems.Clear();
+            empties.Clear();
+            cooldown.Clear();
+            seen.Clear();
+            made.Clear();
+            takesBoxes.Clear();
+            job = null;
+            running = null;
+            nextUpdate = nextMake = lastLedgerAt = 0;
+            lastShortNote = double.NegativeInfinity;
+            lastLedger = null;
+            outpostNoted = false;
+        }
+
+        /// <summary>Every <see cref="Interval"/> s from <see cref="Gunnery.Update"/>, after the turrets were surveyed.</summary>
+        public static void Update(Submarine mainSub, List<Gunnery.Gun> guns, double now)
+        {
+            if (!Settings.Enabled || now < nextUpdate) { return; }
+            nextUpdate = now + Interval;
+            try
+            {
+                Survey(guns, now);
+                SettleJob(now);
+                WatchRunning(now);
+                Ledger(now);
+                Shortages(now);
+                if (job != null || !WorldState.Holds(Cond.Peace) || WorldState.Boarded || DamageControl.Active) { return; }
+                foreach (var item in cooldown.Where(p => now >= p.Value).Select(p => p.Key).ToList()) { cooldown.Remove(item); }
+                // One job at a time, the most useful first.
+                if (CollectMade(mainSub, now)) { return; }
+                if (Settings.TopUp && (TopUp(mainSub, now) || Swap(mainSub, now))) { return; }
+                if (Settings.Merge && Merge(mainSub, now)) { return; }
+                if (Settings.Make != "off" && Make(mainSub, now)) { return; }
+                if (ShelveEmpty(mainSub, now)) { return; }
+                if (Settings.ScrapCrates) { ScrapCrate(mainSub, now); }
+            }
+            catch (Exception e) { ModLog.Error("AmmoStock.Update", e); }
+        }
+    }
+}

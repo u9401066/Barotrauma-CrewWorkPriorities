@@ -1,0 +1,142 @@
+using Barotrauma;
+using Barotrauma.Items.Components;
+using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>The sub's turrets: how they are worked, what they can hit, what is out there.</summary>
+    internal static partial class Gunnery
+    {
+        private static void Scan(Submarine mainSub, OrderPrefab prefab, double now)
+        {
+            if (now < nextScan && guns.All(g => !g.Item.Removed)) { return; }
+            nextScan = now + ScanInterval;
+            // Keep the same Gun objects: posts and the watch hold on to them.
+            var known = new Dictionary<Item, Gun>();
+            foreach (var g in guns) { known[g.Item] = g; }
+            guns.Clear();
+            foreach (var item in prefab.GetMatchingItems(mainSub, mustBelongToPlayerSubOrOutpost: false, requiredTeam: mainSub.TeamID))
+            {
+                if (item.Removed || !WorldState.IsCrewSub(item.Submarine) || item.GetComponent<Turret>() is not Turret turret) { continue; }
+                var controller = item.FindController(prefab.ControllerTags);
+                if (controller == null) { continue; }
+                if (!known.TryGetValue(item, out var gun)) { gun = new Gun { Item = item }; }
+                gun.Turret = turret;
+                gun.Controller = controller;
+                guns.Add(gun);
+            }
+            foreach (var g in guns)
+            {
+                Vector2 d = g.Item.WorldPosition - mainSub.WorldPosition;
+                string side = (d.Y > 100f ? "上" : d.Y < -100f ? "下" : "") + (d.X < -100f ? "左" : d.X > 100f ? "右" : "");
+                g.Name = $"{g.Item.Name}（{(side.Length > 0 ? side : "中")}）";
+            }
+            // Same model on the same side: number them.
+            foreach (var group in guns.GroupBy(g => g.Name).Where(x => x.Count() > 1))
+            {
+                int i = 1;
+                foreach (var g in group) { g.Name += $"#{i++}"; }
+            }
+        }
+
+        /// <summary>
+        /// Per turret: threat (known hostiles in range it can aim at, weighted by strength and distance), facing
+        /// (known hostiles in its arc at any distance) and who is on it.
+        /// </summary>
+        private static void Survey(Submarine mainSub, double now)
+        {
+            foreach (var g in guns)
+            {
+                g.Threat = 0f;
+                g.Facing = 0f;
+                g.Lead = null;
+                g.LeadScore = 0f;
+                g.Gunner = null;
+                g.Objective = null;
+                g.Busy = false;
+            }
+            if (guns.Count == 0) { return; }
+            bool aware = Awareness.Enabled;
+            if (aware) { Spot(mainSub, now); }
+            foreach (var enemy in Character.CharacterList)
+            {
+                if (!Outside(enemy) || (aware && !Known(enemy, now))) { continue; }
+                // Awareness off: the watch still only turns to hostiles within sonar range.
+                bool far = !aware && Vector2.Distance(enemy.WorldPosition, mainSub.WorldPosition) > Sonar.DefaultSonarRange;
+                float strength = enemy.Params.AI?.CombatStrength ?? enemy.MaxVitality;
+                float weight = MathHelper.Clamp(strength / 100f, 0.5f, 20f) * Math.Min(enemy.AITurretPriority, 3f);
+                bool big = IsBoss(enemy);
+                foreach (var g in guns)
+                {
+                    // A boss is as long as the sub: its nearest part the turret can aim at counts, not its centre.
+                    if (!AimPoint(g, enemy, big, out Vector2 aim)) { continue; }
+                    float reach = Math.Max(g.Turret.AIRange, 1000f) * ThreatReach;
+                    float dist = Vector2.Distance(aim, g.Item.WorldPosition);
+                    // Closer counts more: x1.5 point blank, x0.5 at the edge of the range, fading beyond it.
+                    float score = weight * (dist <= reach ? 1.5f - dist / reach : 0.5f * reach / dist);
+                    if (dist <= reach) { g.Threat += score; }
+                    if (far) { continue; }
+                    g.Facing += score;
+                    if (score > g.LeadScore)
+                    {
+                        g.LeadScore = score;
+                        g.Lead = enemy;
+                    }
+                }
+            }
+            foreach (var c in Character.CharacterList)
+            {
+                if (c.Removed || c.IsDead || !c.IsOnPlayerTeam) { continue; }
+                if (!c.IsBot)
+                {
+                    foreach (var g in guns.Where(g => c.IsAnySelectedItem(g.Controller.Item))) { g.Busy = true; }
+                    continue;
+                }
+                if (c.AIController is not HumanAIController ai || !WorldState.IsAvailable(c)) { continue; }
+                if (ai.ObjectiveManager.CurrentObjective is not AIObjectiveOperateItem op || op.Component is not Turret turret) { continue; }
+                var gun = guns.FirstOrDefault(g => g.Turret == turret);
+                if (gun == null) { continue; }
+                if (gun.Gunner == null && Config.IsManagedBot(c) && !ai.ObjectiveManager.IsOrder(op))
+                {
+                    gun.Gunner = c;
+                    gun.Objective = op;
+                }
+                else { gun.Busy = true; }
+            }
+        }
+
+        /// <summary>A hostile the turrets could fight: not aboard us, not a monster inside a wreck or another sub.</summary>
+        private static bool Outside(Character enemy) =>
+            WorldState.IsHostile(enemy) && enemy.AITurretPriority > 0f && !WorldState.IsCrewSub(enemy.Submarine) &&
+            (enemy.IsHuman || enemy.CurrentHull == null);
+
+        /// <summary>Where the turret would aim at <paramref name="enemy"/>: its centre, or for a boss its nearest limb in the arc.</summary>
+        private static bool AimPoint(Gun g, Character enemy, bool big, out Vector2 aim)
+        {
+            aim = enemy.WorldPosition;
+            if (!big || enemy.AnimController?.Limbs == null)
+            {
+                return g.Turret.IsWithinAimingRadius(aim);
+            }
+            float best = float.MaxValue;
+            bool found = false;
+            foreach (var limb in enemy.AnimController.Limbs)
+            {
+                if (limb == null || limb.IsSevered || limb.Removed) { continue; }
+                var p = limb.WorldPosition;
+                if (!g.Turret.IsWithinAimingRadius(p)) { continue; }
+                float d = Vector2.DistanceSquared(p, g.Item.WorldPosition);
+                if (d < best)
+                {
+                    best = d;
+                    aim = p;
+                    found = true;
+                }
+            }
+            return found;
+        }
+    }
+}

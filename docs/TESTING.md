@@ -1,0 +1,177 @@
+# Testing
+
+CWP has no unit tests: nearly everything depends on the running game. Instead, there are offline checks for mistakes
+the compiler can't find, and scenarios on a dedicated server for the behaviour itself. [繁體中文](TESTING.zh-TW.md)
+
+## Offline checks
+
+`tools/check-all.ps1` runs everything and must end with `CHECK OK`:
+
+| Step | Finds |
+| --- | --- |
+| Four builds: server and client, against LuaCs's references and the installed game | Code that only compiles with one of them |
+| Binding check | Vanilla types and members that exist in LuaCs's references but not in the installed game (a `MissingMethodException` in play) |
+| Patch check | Patched methods that don't exist, have different argument types, or have parameters with other names |
+| `inspect.ps1 check` | Patches that don't match `patchlist.txt`, name the wrong class, or belong to a feature missing from `ModuleList`. Also calls to a higher layer, classes spread over several folders, wrong file names, files that are too long, missing or doubled summaries, and an outdated module index. |
+| `lint_cwp.py` | Mistakes that once made it into a release |
+| XML | Files that can't be read |
+
+After a game update, first run `publicize.ps1`. While working, `inspect.ps1 check` is quicker (one build).
+
+Each check exists because the compiler can't find that kind of mistake. When checking `inspect.ps1 check`, five mistakes
+were added on purpose: a call upwards, a patch naming the wrong class, a feature missing from the list, a file named
+after the wrong class, and a class in two folders. The build reported 0 errors. The check found all five.
+
+## Checking a refactoring
+
+When code only moves around, the compiled program must do the same thing. `inspect.ps1 compare` checks this method by
+method:
+
+```powershell
+cd tools
+.\check-all.ps1                       # builds the old version
+Copy-Item work\cwp_*.dll C:\Temp\before\
+# … refactor …
+.\check-all.ps1
+.\inspect.ps1 compare C:\Temp\before\cwp_luacs_DedicatedServer.dll work\cwp_luacs_DedicatedServer.dll renames.txt
+```
+
+Compare the other three builds the same way. `renames.txt` is optional, with one move or rename per line:
+
+```text
+Patches::CareThreshold -> Patients::CareThreshold
+OldClass -> NewClass
+```
+
+- **Nothing to check:** things the compiler numbers by position (lambdas, closures, local functions) are compared by
+  content. Private and internal count as the same.
+- **`order`:** a class's field initializers come out in a different order. **`moved`:** static initializers moved to
+  another class along with their fields. Both are harmless as long as no initializer reads another field, so check
+  those classes.
+- **Everything else** (`CHANGED`, `GONE`, `NEW`, `SHAPE`) needs an explanation, or it's a mistake.
+
+`inspect.ps1 registry order` lists all hooks, resets, settings sections and patches in the order they run. Save the
+output before and after to see whether anything moved.
+
+## Live tests
+
+The test harness is in `CrewWorkPriorities/CSharp/Shared/Dev`. It's inactive unless
+`LocalMods/CrewWorkPriorities/devtest.flag` exists. **Delete that file before playing.**
+
+### Before you start
+
+- **Close the game.** Both share settings, and nobody should be playing while you test.
+- **Back up** `serversettings.xml`, `config_player.xml`, `LuaCsSetupConfig.xml`, `creature_metrics.xml` and `Data/*.xml`
+  in the game folder, as well as
+  `%LOCALAPPDATA%\Daedalic Entertainment GmbH\Barotrauma\Multiplayer` (the saves). Save the hashes of the saves, so you can
+  check afterwards that they didn't change. Restore the settings when you're done.
+- **Never load a campaign.** Use sandbox mode (`gamemode 0`). If the server asks about a campaign or a save, don't answer
+  `y` or with a number.
+- **Note which logs exist** in `ConsoleLogs` and `ServerLogs`, so that you can tell the test's from your own. A test
+  produces hundreds of them.
+
+### Running a test
+
+1. Install the mod: `.\install-to-game.ps1`. To leave your installed copy untouched, copy the repository's
+   `CrewWorkPriorities` folder to, for example, `LocalMods/CWPTest`, and change the path in `config_player.xml` from
+   `LocalMods/CrewWorkPriorities/filelist.xml` to that folder. The flag and command files still go in
+   `LocalMods/CrewWorkPriorities`.
+2. Create an empty `devtest.flag`.
+3. Start the server with a random password on a separate port, and write its output to a file. The tests so far did
+   this in Git Bash, which saves the text unchanged, in the Windows code page (950 on Traditional Chinese Windows).
+   PowerShell's `>` converts the text and hasn't been tried.
+
+   ```bash
+   ./DedicatedServer.exe -name CWPTEST -password <random> -port 27035 -queryport 27036 > server.txt 2> errors.txt
+   ```
+
+4. Wait for `[CWP 測試] 開發測試通道已啟用`. The next line should be
+   `[CWP] 已載入設定 … 44/44 段模組設定、0 個警告`. If neither appears, the mod didn't load: look for `Compilation failed`.
+5. Send commands by writing `devtest_cmd.txt`, one per line. Write to a temporary file and then rename it, so the server
+   never reads a half-written file. It's read once a second, then deleted. Lines starting with `cwp:` are for the
+   harness, the rest are server console commands. For example:
+
+   ```text
+   gamemode 0
+   botcount 6
+   startgame
+   cwp:selftest
+   cwp:scenario wounded
+   ```
+
+6. Results are the `[CWP 測試]` lines. Also look for the features' own lines (`[CWP …]`) and any exceptions.
+7. Send `quit`. Restore the settings, compare the saves' hashes, delete the flag, and move the test's logs away. If you
+   used a separate folder, remove it from `LocalMods`.
+
+After changing code, restart the server: LuaCs only compiles at start-up. Check that the build works **before** you
+restart. If it doesn't, the mod isn't loaded and commands aren't read.
+
+### Commands
+
+| Command | What it does |
+| --- | --- |
+| `cwp:selftest` | Checks the basics (35 of 35 must pass) |
+| `cwp:scenario` | Lists all scenarios with their options. `cwp:scenario <name> [options]` runs one. |
+| `cwp:status`, `cwp:ready`, `cwp:storage`, `cwp:perf` | The console commands of the same name |
+| `cwp:bots`, `cwp:inv`, `cwp:orders [name]`, `cwp:arms [name]` | What the bots are doing, carrying, ordered to do and armed with |
+| `cwp:watch [seconds]` | `cwp:bots` every 10 seconds |
+| `cwp:cpu [seconds]` | Server CPU with CWP on and off in turns (three times each). Run it with the crew aboard and nothing else going on. |
+| `cwp:site wreck\|beacon\|ruin\|off [name]`, `cwp:sites` | Which sites the next round will have; which ones this round has |
+| `cwp:park`, `cwp:doors`, `cwp:look`, `cwp:leaks` | Moves the sub next to a site; details about sites |
+| `cwp:physics full\|real` | See below |
+| `cwp:quiet`, `cwp:shelves` | Speech for the whole crew; crates on shelves |
+
+The server's own `seed <text>` and `submarine <name>`, sent before `startgame`, make rounds easier to compare. The crew
+is still random.
+
+### Which physics?
+
+With no player connected, vanilla treats every player as infinitely far away and switches conscious bots to
+**simple physics**. In that mode, dragging someone doesn't work at all, and bots move as simple colliders. That's not
+how a crew near a player behaves. The harness therefore forces full physics. `real` (as a scenario option or
+`cwp:physics real`) switches back to vanilla's distances. Check the `簡化物理 N 個` line before drawing any
+conclusions about moving, dragging or fighting.
+
+### Reading the results
+
+These mistakes have led to wrong conclusions before:
+
+- **Always compare.** Run the `off` control in the **same round**. Levels, crews and rooms differ a lot. To compare
+  two versions, use the same seed, submarine and sites, and repeat the runs. One run each proves nothing.
+  *Example:* the same fight in the same place killed 4, 3, 3 and 4 of 4 monsters with 2.14.0. The ones missing had
+  swum away. Putting out a fire took 5 to 56 seconds, depending on the room.
+- **Wait until a scenario has finished.** Some make bots invulnerable until the end. A `wounded` started during `fire`
+  didn't injure anyone.
+- **Check that the test can fail.** If the goal is already met when it starts, the result means nothing.
+- **Check the bot.** Is it alive and wearing a suit, and does the order really apply to it? Invulnerable bots are also
+  immune to pressure, and then don't look for a suit.
+- **When something makes no sense,** check whether the game runs that code at all before adding a workaround (see
+  simple physics).
+- **Fast events** are missed when you check only ten times a second. Count the log lines instead.
+- **Monsters** don't do much on an empty server, and turrets only fire when one comes close. `boss` and `battle` show
+  who mans which turret; for real fights, use `fight`.
+- **Loose items outside sink.** Scenarios hold them in place.
+
+### What these tests can't show
+
+Real players, joining and leaving, lag, and most mod combinations. Hostile outposts, Thalamus and automatic turrets haven't
+been tested at all. Say so when you report results.
+
+## Reference values
+
+Version 2.15.0, 1 December 2026, no players connected, full physics, submarine K-01 Nautilus, about 70 mods:
+
+| What | Result |
+| --- | --- |
+| Loading | 44/44 settings sections, 0 warnings, 67 features without errors, 59 patched methods |
+| `selftest` | 35/35 |
+| `fire` | With the fire team (3 bots): out in 6 and 7 s, with 2 bots going. In the gun room: 22 s with 5 bots going and 20 s with 3. Why 5 went isn't known yet; 2.14.0 sent at most 2 in five runs, all in other rooms. Without the fire team: 7 and 9 s, with 5 bots. |
+| `wounded` | Bot pulls back, the medic treats it, back at work after about 20 s |
+| `triage` | The medic treats the one with less time left first. Both survive. |
+| `hatch` | 20 of 20 trips completed, 2.4 s on average |
+| `mine near` | 6 of 6 minerals cut, brought back and stored |
+| `haul` | All 3 items back aboard in three trips (about 110 s). One suit went into the suit locker; there was no room for the other two items, so they were left on the floor. |
+| `fight` | Wreck *Kastrull* and beacon *Asumus*: 4 of 4 monsters killed in 26 s each. Wreck *Barsuk*, four runs: 2, 3, 3 and 4 of 4 (with 2.14.0: 4, 3, 3 and 4). |
+| `cpu 40`, idle crew | About 7 ms more per second with CWP on (179.6 compared with 172.7 ms/s) |
+
+Each result is from one to four runs, so small differences don't mean much.

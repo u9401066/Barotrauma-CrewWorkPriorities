@@ -10,16 +10,6 @@ namespace CrewWorkPriorities
     /// <summary>Triage: how close the forecast comes to what really happens, and whom a medic treats first.</summary>
     internal static partial class DevTest
     {
-        private static bool Medical(string name, string[] parts)
-        {
-            switch (name)
-            {
-                case "forecast": ForecastTest(parts); return true;
-                case "triage": TriageTest(parts.Contains("off"), parts.Contains("swap")); return true;
-                default: return false;
-            }
-        }
-
         private static void Hurt(Character c, string affliction, float strength, LimbType limb = LimbType.Torso)
         {
             var prefab = AfflictionPrefab.Prefabs[affliction.ToIdentifier()];

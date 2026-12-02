@@ -1,0 +1,221 @@
+using Barotrauma;
+using Barotrauma.Items.Components;
+using HarmonyLib;
+using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// Damage control after a disaster (reactor destroyed, hull breached, flooding): revive the downed first,
+    /// seal a dry base, restore power and life support, then reclaim the sub room by room outward from the base.
+    /// </summary>
+    internal static partial class DamageControl
+    {
+        internal static Module Register() => new Module("損管") { Reset = Reset, Sections = new[] { new SettingsSection("Crisis", Settings.Load) } };
+
+        public enum ReactorNeed { None, NoPower, Overheat }
+
+        private const double HoldTime = 30.0;
+        private const int BreachThreshold = 3;
+        private const int RoomThreshold = 2;
+        private const float FloodedWater = 50f;
+        private const float DryWater = 30f;
+        private const float LowOxygen = 30f;
+        /// <summary>Below this share of battery charge the reactor becomes the bottleneck again.</summary>
+        private const float BatteryReserve = 0.25f;
+        /// <summary>Seconds under way (undocked) before an untouched, unpowered reactor gets started.</summary>
+        private const double UnderwayDelay = 20.0;
+        private const float RingFalloff = 0.6f;
+        private const float MinWeight = 0.15f;
+        private const float MinorWeight = 0.3f;
+        private const float CriticalFloor = 0.55f;
+        private const float CriticalTagWeight = 2f;
+        /// <summary>Share of a critical device's weight that comes from its place in the power chain (the rest from its ring).</summary>
+        private const float ChainShare = 0.6f;
+        /// <summary>Electronics under water corrode again right after a repair: they wait for the pumps.</summary>
+        private const float SubmergedFactor = 0.4f;
+        private const float MinPowerCharge = 0.05f;
+        /// <summary>Water pooling in a breached room: the leak is real, time to suit up.</summary>
+        private const float LeakWater = 5f;
+        /// <summary>While breaches still let water in, only a critical device that lost this much of its function outranks the leaks.</summary>
+        private const float FailingLoss = 0.75f;
+        /// <summary>Share of a critical device's weight that comes from the function it lost (the rest from chain and ring).</summary>
+        private const float LossShare = 0.5f;
+        /// <summary>A dead junction box/battery that isn't between the reactor and a pump or oxygen generator.</summary>
+        private const float OffPathLoss = 0.5f;
+        /// <summary>Triage: a device this far back up works again; the next one that is out comes first, the rest later.</summary>
+        public const float TriageCondition = 30f;
+        private const double ClaimTime = 30.0;
+        private const double DeferTime = 90.0;
+        private const double PathRescan = 10.0;
+        private static readonly MethodInfo LastUserSetter = AccessTools.PropertySetter(typeof(Reactor), nameof(Reactor.LastUser));
+        // The LastUser setter returns early when the user is already null, leaving the player flag set.
+        private static readonly MethodInfo WasPlayerSetter = AccessTools.PropertySetter(typeof(Reactor), nameof(Reactor.LastUserWasPlayer));
+        private static readonly Identifier FuelTag = "reactorfuel".ToIdentifier();
+        private const float RefuelSkill = 0.3f;
+
+        private static double lastTrigger = double.NegativeInfinity;
+        private static double lastFlood = double.NegativeInfinity;
+        private static readonly Dictionary<Hull, int> rings = new Dictionary<Hull, int>();
+        private static readonly HashSet<Item> emergency = new HashSet<Item>();
+        private static readonly Dictionary<Item, ReactorNeed> reactorNeeds = new Dictionary<Item, ReactorNeed>();
+        private static readonly Dictionary<Item, Character> reactorHands = new Dictionary<Item, Character>();
+        private static readonly Dictionary<ItemPrefab, bool> waterDecay = new Dictionary<ItemPrefab, bool>();
+        private static bool fuelAboard;
+
+        private enum Part { Other, Reactor, Link, Pump, Oxygen }
+
+        /// <summary>What a device is, looked up once per prefab (priority checks run every frame for every bot).</summary>
+        private sealed class DeviceInfo
+        {
+            public Part Part;
+            public bool Critical;
+            /// <summary>Fixed battery/supercapacitor (a battery cell in a toolbox doesn't power the sub).</summary>
+            public bool Battery;
+        }
+        private static readonly Dictionary<ItemPrefab, DeviceInfo> devices = new Dictionary<ItemPrefab, DeviceInfo>();
+
+        // Power grid of the crew sub, collected by ScanPower for the supply-path analysis.
+        private static readonly List<Item> batteries = new List<Item>();
+        private static readonly List<Item> loads = new List<Item>();
+        private static readonly List<Item> bridges = new List<Item>();
+        private static readonly List<Item> brokenLinks = new List<Item>();
+        private static readonly HashSet<Item> supplyPath = new HashSet<Item>();
+        private static readonly Dictionary<object, object> gridParent = new Dictionary<object, object>();
+        private static int pathSignature;
+        private static double nextPathScan;
+
+        // Triage: critical devices that are out, which bot is on its way to each, and what it left half done for them.
+        private static readonly List<Item> outages = new List<Item>();
+        private static readonly Dictionary<Item, (Character Bot, double Time)> claims = new Dictionary<Item, (Character, double)>();
+        private static readonly Dictionary<(Character Bot, Item Item), double> deferred = new Dictionary<(Character, Item), double>();
+
+        public static bool Active { get; private set; }
+        public static bool ReactorBroken { get; private set; }
+        public static int Breaches { get; private set; }
+        public static int FloodedRooms { get; private set; }
+        public static int StaleRooms { get; private set; }
+        public static bool ReactorOnline { get; private set; }
+        private static bool hasReactor;
+        /// <summary>Charge of the working fixed batteries / supercapacitors, 0-1 (-1 = none).</summary>
+        public static float Battery { get; private set; } = -1f;
+        /// <summary>No reactor power and too little battery left: restarting the reactor comes first.</summary>
+        public static bool ReactorUrgent => hasReactor && !ReactorOnline && Battery < BatteryReserve;
+        /// <summary>Pumps and oxygen generators can run (reactor power or some battery charge left).</summary>
+        public static bool HasPower => ReactorOnline || Battery > MinPowerCharge;
+        /// <summary>No open hull breach lets water into the base.</summary>
+        public static bool BaseSealed { get; private set; } = true;
+        /// <summary>
+        /// Water is getting in: a breach with water pooling behind it, or (damage control) several rooms flooded or no
+        /// dry room left. Everyone gets into a diving suit and keeps it on; with a suit a flooded room is safe to work
+        /// in instead of a place to flee. Waiting for rooms to fill first left the lockers under water and the bots
+        /// without a suit when the pressure turned lethal.
+        /// </summary>
+        public static bool Flooding { get; private set; }
+        /// <summary>Everyone into a diving suit: water coming in, or a boss closing in (suited before it rams the hull, not mid-fight).</summary>
+        public static bool SuitUp => Flooding || Gunnery.BossActive;
+        /// <summary>Why everyone is suiting up, for the logs and lines.</summary>
+        public static string SuitReason => Flooding ? "船艙進水" : "大型怪物接近";
+        /// <summary>0 = peace, 1 = damage control, 2 = crisis (precious tools and foam grenades allowed).</summary>
+        public static int Level { get; private set; }
+        public static string CrisisReason { get; private set; } = "";
+        public static double CrisisEnded { get; private set; } = double.NegativeInfinity;
+        private static double lastCrisis = double.NegativeInfinity;
+        /// <summary>Water volume, time and smoothed net inflow (volume/s) per room, while damage control is on.</summary>
+        private static readonly Dictionary<Hull, (float Water, double Time, float Rate)> inflow = new Dictionary<Hull, (float, double, float)>();
+        public static IReadOnlyCollection<Item> EmergencyItems => emergency;
+        public static IEnumerable<Hull> BaseHulls => rings.Where(p => p.Value == 0).Select(p => p.Key);
+        public static IEnumerable<Hull> NextHulls => rings.Where(p => p.Value == 1).Select(p => p.Key);
+
+        public static void Reset()
+        {
+            lastTrigger = double.NegativeInfinity;
+            lastFlood = double.NegativeInfinity;
+            lastCrisis = double.NegativeInfinity;
+            CrisisEnded = double.NegativeInfinity;
+            Level = 0;
+            CrisisReason = "";
+            inflow.Clear();
+            Active = false;
+            Flooding = false;
+            BaseSealed = true;
+            DoorControl.Reset();
+            rings.Clear();
+            emergency.Clear();
+            ShipFacts.Reactors.Clear();
+            reactorNeeds.Clear();
+            reactorHands.Clear();
+            devices.Clear();
+            batteries.Clear();
+            loads.Clear();
+            bridges.Clear();
+            brokenLinks.Clear();
+            supplyPath.Clear();
+            gridParent.Clear();
+            pathSignature = 0;
+            nextPathScan = 0.0;
+            outages.Clear();
+            claims.Clear();
+            deferred.Clear();
+        }
+
+        public static void Refresh()
+        {
+            var hulls = Hull.HullList.Where(h => !h.IsWetRoom && WorldState.IsCrewSub(h.Submarine)).ToList();
+            // Only what the crew knows: breaches someone noticed, room levels as last seen.
+            var breaches = Gap.GapList.Where(g => ShipFacts.IsBreach(g) && Awareness.Known(Awareness.Kind.Breach, g)).ToList();
+            ScanPower();
+            Breaches = breaches.Count;
+            FloodedRooms = hulls.Count(h => Awareness.Water(h) > FloodedWater);
+            StaleRooms = hulls.Count(h => Awareness.Oxygen(h) < LowOxygen);
+
+            double now = Timing.TotalTime;
+            // Single rooms (an airlock after docking, a tiny unventilated hull) aren't a disaster.
+            if (ReactorBroken || Breaches >= BreachThreshold || FloodedRooms >= RoomThreshold || StaleRooms >= RoomThreshold)
+            {
+                lastTrigger = now;
+            }
+            Active = now - lastTrigger < HoldTime;
+            ScanReactors();
+
+            rings.Clear();
+            emergency.Clear();
+            outages.Clear();
+            BaseSealed = true;
+            bool wet = false;
+            bool dryBase = true;
+            if (Active)
+            {
+                dryBase = MapRings(hulls);
+                BaseSealed = !breaches.Any(g => g.linkedTo.Any(e => e is Hull h && Ring(h) == 0));
+                FindEmergencies();
+                wet = hulls.Count > 0 && (!dryBase || FloodedRooms >= RoomThreshold || (Breaches > 0 && FloodedRooms > 0));
+            }
+            if (outages.Count == 0)
+            {
+                claims.Clear();
+                deferred.Clear();
+            }
+            bool leaking = breaches.Any(g => g.linkedTo.Any(e => e is Hull h && !h.IsWetRoom && Awareness.Water(h) >= LeakWater));
+            if (wet || leaking) { lastFlood = now; }
+            bool wasFlooding = Flooding;
+            Flooding = now - lastFlood < HoldTime;
+            if (wasFlooding && !Flooding) { Speech.Forget("cwpflood"); }
+            if (Flooding && !wasFlooding && Config.IsAuthority)
+            {
+                DebugConsole.NewMessage($"[CWP] 進水（破洞 {Breaches}、淹水過半 {FloodedRooms}/{hulls.Count} 間）→ 全員先穿潛水衣，下水照常搶修", Color.Orange);
+                Speech.Say(Speech.Anyone(), Talk.Alert, Topic.Damage,
+                    $"船艙進水了（破洞 {Breaches} 個、{FloodedRooms} 間淹水過半）！大家先穿潛水衣，下水照常搶修。", "cwpflood", 120f, crew: true);
+            }
+            UpdateCrisis(hulls, dryBase, now);
+            DoorControl.Update();
+            BuddyAid.Update();
+            OutsideRescue.Update();
+            Precious.Update();
+            FoamGrenades.Update(breaches);
+        }
+    }
+}

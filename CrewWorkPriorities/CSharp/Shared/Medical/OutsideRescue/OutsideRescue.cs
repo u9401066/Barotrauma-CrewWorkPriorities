@@ -1,0 +1,317 @@
+using Barotrauma;
+using Barotrauma.Networking;
+using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// Rescue outside the sub. Vanilla bots inside never treat a patient in the water (and an outside bot only treats in
+    /// place), so a crewmate knocked down next to the hatch drowns. Here a free bot suits up, goes out through the
+    /// airlock, grabs the downed crewmate and drags them into a safe room of the main sub, where the normal first aid
+    /// takes over. Never while an enemy is near the patient; one rescuer per patient, one patient per rescuer.
+    /// </summary>
+    internal static partial class OutsideRescue
+    {
+        internal static Module Register() => new Module("出艙救援")
+        {
+            Reset = Reset,
+            Patches = p =>
+            {
+                p.Patch(typeof(HumanoidAnimController), "DragCharacter", typeof(OutsideRescue), postfix: nameof(DragPostfix), args: new[] { typeof(Character), typeof(float) });
+                p.Patch(typeof(Ragdoll), "set_SimplePhysicsEnabled", typeof(OutsideRescue), prefix: nameof(SimplePhysicsPrefix), args: new[] { typeof(bool) });
+            },
+            Sections = new[] { new SettingsSection("OutsideRescue", Settings.Load) }
+        };
+
+        /// <summary>&lt;OutsideRescue&gt;: a bot suits up, goes out and drags a downed crewmate in the water back into the sub.</summary>
+        internal static class Settings
+        {
+            public static bool Enabled = true;
+            public static float Range = 5000f;
+            public static float HostileGap = 1500f;
+            /// <summary>Under water the one towed is held by the torso as well, not just by one forearm.</summary>
+            public static bool Grip = true;
+            /// <summary>Dragging somebody unconscious keeps a bot out of vanilla's simple physics.</summary>
+            public static bool FullPhysics = true;
+
+            public static void Load(SectionReader r)
+            {
+                Enabled = r.Bool("enabled", true);
+                Range = r.Float("range", 5000f, 500f, 30000f);
+                HostileGap = r.Float("hostilegap", 1500f, 0f, 10000f);
+                Grip = r.Bool("grip", true);
+                FullPhysics = r.Bool("fullphysics", true);
+            }
+        }
+
+        private const double Interval = 1.0;
+        private const double FailCooldown = 30.0;
+        private const double ReassignDelay = 2.0;
+        private const double PreemptLimit = 15.0;
+        private const double WaitNote = 60.0;
+        private const double WaitRecheck = 2.0;
+        private const double NoRescuerRecheck = 3.0;
+        /// <summary>Tank level a suit must have for the trip.</summary>
+        internal const float MinTank = 25f;
+        /// <summary>A bot already outside this close to the patient goes first.</summary>
+        private const float AlreadyThere = 1500f;
+
+        private sealed class Job
+        {
+            public Character Rescuer;
+            public Character Patient;
+            public AIObjectiveOutsideRescue Objective;
+            public double LastCurrent;
+        }
+
+        private static readonly Dictionary<Character, Job> jobs = new Dictionary<Character, Job>();
+        private static readonly Dictionary<Character, Job> rescuers = new Dictionary<Character, Job>();
+        private static readonly Dictionary<Character, (string Reason, double Until)> cooldowns = new Dictionary<Character, (string, double)>();
+        private static readonly Dictionary<Character, (string Reason, double Next)> waits = new Dictionary<Character, (string, double)>();
+        private static readonly Dictionary<Character, double> waitNoted = new Dictionary<Character, double>();
+        private static readonly Dictionary<Character, double> noRescuerNoted = new Dictionary<Character, double>();
+        private static double nextUpdate;
+
+        /// <summary>Above dragging the downed inside (top + 0.75), below player orders.</summary>
+        public static float Priority => Math.Min(Config.TopPriority + 0.75f, AIObjectiveManager.LowestOrderPriority - 0.1f);
+
+        public static void Reset()
+        {
+            jobs.Clear();
+            rescuers.Clear();
+            cooldowns.Clear();
+            waits.Clear();
+            waitNoted.Clear();
+            noRescuerNoted.Clear();
+            nextUpdate = 0.0;
+        }
+
+        /// <summary>The bot is on an outside rescue (suiting up, going out, dragging in).</summary>
+        public static bool IsRescuer(Character bot) =>
+            bot != null && rescuers.TryGetValue(bot, out var job) && !job.Objective.Abandon && !job.Objective.Finished;
+
+        /// <summary>Who is rescuing the downed crewmate, or why nobody is; null if outside rescue has nothing to say.</summary>
+        public static string Status(Character patient)
+        {
+            if (patient == null) { return null; }
+            if (jobs.TryGetValue(patient, out var job) && !job.Objective.Abandon && !job.Objective.Finished) { return $"{job.Rescuer.Name} 出艙救援中"; }
+            if (cooldowns.TryGetValue(patient, out var cooldown) && Timing.TotalTime < cooldown.Until) { return $"出艙救援失敗（{cooldown.Reason}），稍後重試"; }
+            return waits.TryGetValue(patient, out var wait) ? wait.Reason : null;
+        }
+
+        /// <summary>Wearing a suit that holds the pressure and breathing from it: the way to keep a rescuer from fleeing in.</summary>
+        public static bool KeepsOut(Character bot)
+        {
+            if (!IsRescuer(bot) || bot.IsLowInOxygen || !HumanAIController.HasDivingSuit(bot)) { return false; }
+            var hull = bot.CurrentHull;
+            return hull == null || (hull.FireSources.Count == 0 && (hull.IsWetRoom || hull.WaterPercentage > 10f));
+        }
+
+        /// <summary>Called once per second from <see cref="DamageControl.Refresh"/>.</summary>
+        public static void Update()
+        {
+            if (!Config.IsAuthority) { return; }
+            double now = Timing.TotalTime;
+            if (now < nextUpdate) { return; }
+            nextUpdate = now + Interval;
+            Prune(now);
+            var mainSub = Submarine.MainSub;
+            if (!Config.Enabled || !Settings.Enabled || mainSub == null)
+            {
+                waits.Clear();
+                return;
+            }
+            foreach (var stale in waits.Keys.Where(p => !IsCandidate(p, out _)).ToList()) { waits.Remove(stale); }
+            foreach (var patient in Character.CharacterList)
+            {
+                if (!IsCandidate(patient, out _) || jobs.ContainsKey(patient)) { continue; }
+                if (cooldowns.TryGetValue(patient, out var cooldown) && now < cooldown.Until) { continue; }
+                if (waits.TryGetValue(patient, out var wait) && now < wait.Next) { continue; }
+                // Only what the crew knows about; someone dragging the patient already has them.
+                if (!(Awareness.Known(Awareness.Kind.Patient, patient) || OnRadio(patient)) || patient.SelectedBy != null) { continue; }
+                // Escorts out there with the patient take care of it (treat in place or drag home).
+                if (Escort.Handles(patient)) { continue; }
+                // Bleeding out: waiting for the enemies to leave is waiting for the patient to die (seen in play: the
+                // bandits stayed 6 m away until it was over). Only one right next to the patient holds the rescue back.
+                bool bleeding = BleedingOut(patient);
+                float hold = bleeding ? Math.Min(Settings.HostileGap, CriticalHostileGap) : Settings.HostileGap;
+                if (NearestHostile(patient.WorldPosition, hold, out var enemy, out float gap))
+                {
+                    waits[patient] = ($"等待：附近還有 {enemy.DisplayName}", now + WaitRecheck);
+                    if (!waitNoted.TryGetValue(patient, out double noted) || now - noted > WaitNote)
+                    {
+                        waitNoted[patient] = now;
+                        DebugConsole.NewMessage($"[CWP 出艙救援] 等待：{patient.Name} 附近還有 {enemy.DisplayName}（{gap / 100f:0} 公尺{(bleeding ? "，傷患在失血，只等貼身的敵人" : "")}）", Color.Orange);
+                    }
+                    continue;
+                }
+                waitNoted.Remove(patient);
+                var rescuer = PickRescuer(patient);
+                if (rescuer?.AIController is not HumanAIController ai)
+                {
+                    waits[patient] = ("沒有能出艙的人（缺潛水裝或都在忙）", now + NoRescuerRecheck);
+                    if (!noRescuerNoted.TryGetValue(patient, out double noted) || now - noted > WaitNote)
+                    {
+                        noRescuerNoted[patient] = now;
+                        DebugConsole.NewMessage($"[CWP 出艙救援] {patient.Name} 倒在船外，但沒有能出艙的人（缺潛水裝或都在忙）", Color.Orange);
+                    }
+                    continue;
+                }
+                waits.Remove(patient);
+                noRescuerNoted.Remove(patient);
+                var objective = new AIObjectiveOutsideRescue(rescuer, ai.ObjectiveManager, patient);
+                ai.ObjectiveManager.AddObjective(objective);
+                var job = new Job { Rescuer = rescuer, Patient = patient, Objective = objective, LastCurrent = now };
+                jobs[patient] = job;
+                rescuers[rescuer] = job;
+                Speech.Say(rescuer, Talk.Report, Topic.Rescue, $"我出去把 {patient.DisplayName} 帶回來！", $"cwpoutsiderescue{patient.ID}", 60f);
+                float meters = Vector2.Distance(rescuer.WorldPosition, patient.WorldPosition) / 100f;
+                DebugConsole.NewMessage($"[CWP 出艙救援] {rescuer.Name} → 出艙救 {patient.Name}（{meters:0} 公尺）", Color.LightGreen);
+            }
+        }
+
+        /// <summary>A downed crew member in the water within range of the main sub.</summary>
+        private static bool IsCandidate(Character c, out float distance)
+        {
+            distance = float.MaxValue;
+            if (c == null || c.Removed || c.IsDead || !c.IsHuman || !c.IsOnPlayerTeam || !c.IsIncapacitated) { return false; }
+            if (c.Submarine != null || (c.CurrentHull ?? c.AnimController?.CurrentHull) != null || WorldState.Unplaced(c)) { return false; }
+            distance = DistanceToMainSub(c.WorldPosition);
+            return distance <= Settings.Range;
+        }
+
+        /// <summary>Down with a working headset a conscious bot's radio receives: the crew hears them go silent.</summary>
+        private static bool OnRadio(Character patient) =>
+            ChatMessage.CanUseRadio(patient, out var radio) &&
+            Character.CharacterList.Any(c => c != patient && Config.IsManagedBot(c) && !c.IsUnconscious && !c.IsDead && Awareness.Receives(c, radio));
+
+        private static float DistanceToMainSub(Vector2 position)
+        {
+            float best = float.MaxValue;
+            foreach (var hull in Hull.HullList)
+            {
+                if (hull.Removed || !WorldState.IsCrewSub(hull.Submarine)) { continue; }
+                var rect = hull.WorldRect;
+                float x = MathHelper.Clamp(position.X, rect.X, rect.X + rect.Width);
+                float y = MathHelper.Clamp(position.Y, rect.Y - rect.Height, rect.Y);
+                best = Math.Min(best, Vector2.Distance(position, new Vector2(x, y)));
+            }
+            return best;
+        }
+
+        /// <summary>With the patient bleeding out, only a hostile this close holds a rescue back.</summary>
+        private const float CriticalHostileGap = 500f;
+
+        /// <summary>Still bleeding, or already past zero vitality, or dying by the forecast: minutes, not more.</summary>
+        internal static bool BleedingOut(Character patient) => patient.Bleeding > 5f || patient.Vitality < 0f || Triage.Urgent(patient);
+
+        /// <summary>The nearest active hostile within <paramref name="range"/> of the position.</summary>
+        internal static bool NearestHostile(Vector2 position, float range, out Character enemy, out float distance)
+        {
+            enemy = null;
+            distance = range;
+            foreach (var c in Character.CharacterList)
+            {
+                if (!c.Enabled || !WorldState.IsHostile(c)) { continue; }
+                float d = Vector2.Distance(c.WorldPosition, position);
+                if (d >= distance) { continue; }
+                enemy = c;
+                distance = d;
+            }
+            return enemy != null;
+        }
+
+        private static Character PickRescuer(Character patient)
+        {
+            Character best = null;
+            float bestScore = float.MaxValue;
+            foreach (var c in Character.CharacterList)
+            {
+                if (c == patient || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || c.AIController is not HumanAIController ai) { continue; }
+                if (IsRescuer(c) || BuddyAid.IsHelping(c) || SelfRescue.IsBreaching(c) || FireFighting.IsAssigned(c)) { continue; }
+                var manager = ai.ObjectiveManager;
+                if (Escort.HasActiveOrders(manager)) { continue; }
+                var current = manager.CurrentObjective;
+                if (current != null && (current is AIObjectiveCombat || current.Priority >= Priority || manager.IsOrder(current))) { continue; }
+                bool outside = c.Submarine == null && c.CurrentHull == null;
+                bool suited = HumanAIController.HasDivingSuit(c, MinTank, true, true);
+                if (!suited && (outside || HumanAIController.HasDivingSuit(c, 0f, false, false) || !SuitObtainable(c))) { continue; }
+                float distance = Vector2.Distance(c.WorldPosition, patient.WorldPosition);
+                float score = distance;
+                if (outside && distance < AlreadyThere) { score -= 10000f; }
+                else if (suited) { score -= 800f; }
+                if (Gunnery.HoldsPost(c)) { score += 2000f; }
+                if (score < bestScore)
+                {
+                    best = c;
+                    bestScore = score;
+                }
+            }
+            return best;
+        }
+
+        private static bool HasTank(Item item) =>
+            item.OwnInventory?.AllItems.Any(i => i.HasTag(Tags.OxygenSource) && i.ConditionPercentage >= MinTank) == true;
+
+        /// <summary>A pressure-proof suit with air the bot carries or can pick up aboard (a tank to put in counts too).</summary>
+        private static bool SuitObtainable(Character c)
+        {
+            bool Usable(Item i) => !i.Removed && i.Condition > 0f && i.HasTag(Tags.HeavyDivingGear) &&
+                AIObjectiveFindDivingGear.IsSuitablePressureProtection(i, Tags.HeavyDivingGear, c);
+            if (c.Inventory?.FindItem(i => Usable(i) && HasTank(i), recursive: true) != null) { return true; }
+            bool tankAboard = Item.ItemList.Any(i => !i.Removed && i.HasTag(Tags.OxygenSource) && i.ConditionPercentage >= MinTank &&
+                i.GetRootInventoryOwner() is not Character && Loadout.IsRestockSource(i, c));
+            return Item.ItemList.Any(i => Usable(i) && i.GetRootInventoryOwner() is not Character && Loadout.IsRestockSource(i, c) && (tankAboard || HasTank(i)));
+        }
+
+        /// <summary>Dry, breathable, no fire, no lethal pressure, no enemy: a patient can be treated here.</summary>
+        internal static bool Livable(Hull hull) =>
+            hull != null && !hull.Removed && hull.WaterPercentage < 40f && hull.OxygenPercentage >= 30f && hull.LethalPressure <= 0f &&
+            hull.FireSources.Count == 0 && !Character.CharacterList.Any(c => WorldState.IsHostile(c) && (c.CurrentHull ?? c.AnimController?.CurrentHull) == hull);
+
+        /// <summary>A proper room: livable and no airlock or wet room.</summary>
+        internal static bool Settled(Hull hull) => Livable(hull) && !hull.IsWetRoom && !hull.IsAirlock && hull.WaterPercentage < 10f;
+
+        /// <summary>
+        /// Still on it: not done, the rescuer able and its objective in place, and actually working on it (not pulled
+        /// away by an order, or by something more urgent for longer than <see cref="PreemptLimit"/>).
+        /// </summary>
+        private static bool Running(Job job, double now)
+        {
+            var objective = job.Objective;
+            if (objective.IsCompleted || objective.Finished || objective.Abandon || !job.Rescuer.IsBot || !WorldState.IsAvailable(job.Rescuer) ||
+                job.Rescuer.AIController is not HumanAIController ai || !ai.ObjectiveManager.Objectives.Contains(objective)) { return false; }
+            var current = ai.ObjectiveManager.CurrentObjective;
+            if (current == objective)
+            {
+                job.LastCurrent = now;
+                return true;
+            }
+            return !(current != null && ai.ObjectiveManager.IsOrder(current)) && now - job.LastCurrent < PreemptLimit;
+        }
+
+        private static void Prune(double now)
+        {
+            foreach (var pair in jobs.ToList())
+            {
+                var job = pair.Value;
+                if (Running(job, now)) { continue; }
+                jobs.Remove(pair.Key);
+                rescuers.Remove(job.Rescuer);
+                var objective = job.Objective;
+                bool failed = objective.Failed;
+                bool succeeded = objective.Succeeded;
+                bool pulled = !failed && !succeeded && !objective.Abandon;
+                objective.Abandon = !succeeded;
+                if (job.Rescuer.SelectedCharacter == job.Patient) { job.Rescuer.DeselectCharacter(); }
+                if (succeeded) { continue; }
+                // Only a real failure waits long; pulled away picks another rescuer right away.
+                cooldowns[pair.Key] = (failed ? objective.FailReason : "被更急的事拉走", now + (failed ? FailCooldown : ReassignDelay));
+                if (!failed) { DebugConsole.NewMessage($"[CWP 出艙救援] {job.Rescuer.Name} 被更急的事拉走或無法行動 → 換人救 {pair.Key.Name}", Color.LightBlue); }
+            }
+        }
+    }
+}

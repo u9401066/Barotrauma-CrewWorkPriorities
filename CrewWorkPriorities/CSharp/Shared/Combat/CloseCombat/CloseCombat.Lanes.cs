@@ -1,0 +1,139 @@
+using Barotrauma;
+using Barotrauma.Items.Components;
+using FarseerPhysics;
+using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>Crewmates in the swing or in the line of fire.</summary>
+    internal static partial class CloseCombat
+    {
+        private static IEnumerable<Character> Friends(Character bot, Character enemy, Vector2 near, float range)
+        {
+            float r2 = range * range;
+            foreach (var c in Character.CharacterList)
+            {
+                if (c == bot || c == enemy || c.Removed || c.IsDead || c.AnimController == null) { continue; }
+                if (Vector2.DistanceSquared(c.WorldPosition, near) > r2) { continue; }
+                if (!HumanAIController.IsFriendly(bot, c)) { continue; }
+                yield return c;
+            }
+        }
+
+        /// <summary>Every limb where it is right now (standing, crouched, climbing, lying down) with its size.</summary>
+        private static IEnumerable<(Vector2 Pos, float Radius)> Parts(Character c)
+        {
+            var limbs = c.AnimController.Limbs;
+            if (limbs == null || limbs.Length == 0)
+            {
+                yield return (c.WorldPosition, 30f);
+                yield break;
+            }
+            foreach (var limb in limbs)
+            {
+                if (limb == null || limb.IsSevered || limb.Removed || limb.body == null) { continue; }
+                yield return (limb.WorldPosition, Math.Min(ConvertUnits.ToDisplayUnits(limb.body.GetMaxExtent()), MaxLimbRadius));
+            }
+        }
+
+        private static float Size(Character c) =>
+            c.AnimController?.Collider == null ? 0f : Math.Min(ConvertUnits.ToDisplayUnits(c.AnimController.Collider.GetMaxExtent()), 300f);
+
+        /// <summary>The arc swept from the shoulder in front of the bot (up to the enemy), or wrapped up with the enemy on the bot's side.</summary>
+        private static Character SwingBlocked(Character bot, Character enemy, MeleeWeapon melee)
+        {
+            Vector2 shoulder = bot.AnimController.AimSourceWorldPos, to = enemy.WorldPosition;
+            float facing = bot.AnimController.Dir;
+            float side = Math.Sign(to.X - shoulder.X);
+            if (side == 0f) { side = facing; }
+            float itemLength = melee.Item.body == null ? 30f : ConvertUnits.ToDisplayUnits(melee.Item.body.GetMaxExtent()) * 2f;
+            float reach = Math.Max(ArmReach + itemLength, melee.Range) + SwingMargin;
+            float tangle = TangleRange + Size(enemy);
+            float search = Math.Max(reach, Vector2.Distance(shoulder, to) + tangle) + MaxLimbRadius;
+            foreach (var c in Friends(bot, enemy, shoulder, search))
+            {
+                foreach (var (p, r) in Parts(c))
+                {
+                    Vector2 d = p - shoulder;
+                    bool ahead = d.X * facing > -(BehindTolerance + r) || d.X * side > -(BehindTolerance + r);
+                    if (ahead && d.Length() - r < reach) { return c; }
+                    Vector2 e = p - to;
+                    if (e.Length() - r < tangle && (e.X * side < 0f || Math.Abs(e.X) < 40f + r)) { return c; }
+                }
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// A crewmate the shot can reach: the cone along the barrel as held at the moment of firing, widened by the
+        /// weapon and projectile spread, running past the enemy, and only where no wall stands between them.
+        /// <paramref name="drop"/> tests the same aim point from a muzzle that much lower (as if crouched).
+        /// <paramref name="duck"/> is set when only the upper body of a standing crewmate is in the way.
+        /// </summary>
+        private static Character LaneBlocked(Character bot, Character enemy, Item weapon, ItemComponent component, float drop, out bool duck)
+        {
+            duck = false;
+            Vector2 muzzle = weapon.WorldPosition, to = enemy.WorldPosition;
+            float rotation = weapon.body?.Rotation ?? weapon.RotationRad;
+            float dir = weapon.body?.Dir ?? 1f;
+            Vector2 heading;
+            float spread, length;
+            switch (component)
+            {
+                case RangedWeapon ranged:
+                    muzzle += ConvertUnits.ToDisplayUnits(ranged.TransformedBarrelPos);
+                    heading = new Vector2((float)Math.Cos(rotation), (float)Math.Sin(rotation)) * dir;
+                    spread = ranged.GetSpread(bot) / 2f + ProjectileSpread(ranged.FindProjectile());
+                    length = Vector2.Distance(muzzle, to) + Overshoot;
+                    break;
+                case RepairTool tool:
+                    muzzle += tool.TransformedBarrelPos;
+                    float angle = rotation + MathHelper.ToRadians(tool.BarrelRotation);
+                    heading = new Vector2((float)Math.Cos(angle), (float)Math.Sin(angle)) * dir;
+                    spread = MathHelper.ToRadians(Math.Abs(MathHelper.Lerp(tool.UnskilledSpread, tool.Spread, tool.DegreeOfSuccess(bot)))) / 2f + ToolCone;
+                    length = tool.Range + ToolOvershoot;
+                    break;
+                default:
+                    // No barrel: vanilla turns toward the enemy with some sway.
+                    heading = to - muzzle;
+                    float len = heading.Length();
+                    if (len < 1f) { return null; }
+                    heading /= len;
+                    float accuracy = bot.AIController is HumanAIController ai ? ai.AimAccuracy : 1f;
+                    float sway = Math.Max(0f, 1f - accuracy) * 500f * MathHelper.Clamp(len * len / 1000000f, 0f, 1f);
+                    spread = (float)Math.Atan2(sway, len);
+                    length = len + ToolOvershoot;
+                    break;
+            }
+            if (drop > 0f)
+            {
+                Vector2 aimPoint = muzzle + heading * Vector2.Distance(muzzle, to);
+                muzzle.Y -= drop;
+                heading = aimPoint - muzzle;
+                if (heading.LengthSquared() < 1f) { return null; }
+                heading.Normalize();
+            }
+            var projectile = (component as RangedWeapon)?.FindProjectile();
+            var inLane = new List<(Character C, bool Lower)>();
+            foreach (var c in Friends(bot, enemy, muzzle, length + MaxLimbRadius))
+            {
+                // friendlyfire="false" rounds fly through teammates.
+                if (projectile != null && !projectile.FriendlyFire && c.IsFriendly(bot)) { continue; }
+                if (!InCone(c, muzzle, heading, spread, length, out bool lower, Drift(bot, c)) || !bot.CanSeeTarget(c, weapon)) { continue; }
+                inLane.Add((c, lower));
+            }
+            if (inLane.Count == 0) { return null; }
+            if (component is RangedWeapon gun && Settings.FriendlyRisk > 0f &&
+                Risk(bot, enemy, inLane.Select(f => f.C), muzzle, heading, gun, projectile, length) <= RiskPerShot(gun))
+            {
+                return null;
+            }
+            var (friend, low) = inLane.OrderBy(f => f.C.IsBot).First();
+            duck = !low && friend.AnimController is HumanoidAnimController h && !h.Crouching && !h.InWater && !h.IsClimbing;
+            return friend;
+        }
+    }
+}

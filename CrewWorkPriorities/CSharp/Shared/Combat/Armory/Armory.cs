@@ -1,0 +1,203 @@
+using Barotrauma;
+using Barotrauma.Items.Components;
+using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// Boarding response: when hostiles get inside, hands the sub's spare weapons to bots with an
+    /// &lt;Arm&gt; entry (lowest rank first, then highest weapons skill), tops up their ammo and,
+    /// once it has been quiet for a while, puts issued weapons back where they were taken from.
+    /// </summary>
+    internal static partial class Armory
+    {
+        internal static Module Register() => new Module("被登艦配槍")
+        {
+            Tick = (m, c) => Update(),
+            Reset = Reset,
+            // The weapon rules go into the item catalog, which is rebuilt right after them.
+            Sections = new[] { new SettingsSection("Armory", Settings.Load) { BeforeCatalog = true } },
+            // Ammo-aware weapon choice in a fight: an empty gun with nothing to reload it is worth nothing (after the husk rules).
+            Patches = p => p.Patch(typeof(AIObjectiveCombat), "GetWeaponPriority", typeof(Armory), postfix: nameof(WeaponAmmoPostfix), priority: Patcher.Last)
+        };
+
+        private const double PlanInterval = 1.0;
+        private const double FailCooldown = 60.0;
+        private const double AmmoRetry = 30.0;
+        private const double ReturnRetry = 30.0;
+        private const int MaxReturnAttempts = 3;
+        private const float LoadedBonus = 3f;
+        /// <summary>Per carried stack of ammo the bot has or can get (up to 3).</summary>
+        private const float AmmoSupplyBonus = 2f;
+        /// <summary>A held gun that is empty with nothing to reload it: anything usable beats it.</summary>
+        private const float UselessScore = 0.5f;
+        private const float AmmoPriorityOffset = 0.25f;
+
+        private static readonly Identifier WeaponsSkill = "weapons".ToIdentifier();
+        private static readonly Identifier DontTakeItems = "donttakeitems".ToIdentifier();
+        private static readonly InvSlotType[] LimbSlots =
+        {
+            InvSlotType.Bag, InvSlotType.Head, InvSlotType.InnerClothes, InvSlotType.OuterClothes, InvSlotType.Headset, InvSlotType.Card
+        };
+
+        private sealed class Pending
+        {
+            public AIObjective Objective;
+            public Item Weapon;
+            public ItemContainer Origin;
+            public bool Keep;
+        }
+
+        private sealed class Issue
+        {
+            public Character Bot;
+            public ItemContainer Origin;
+            public AIObjective Objective;
+            public int Attempts;
+            public double NextTry;
+        }
+
+        private sealed class AmmoState
+        {
+            public AIObjective Objective;
+            public float UnitsAtStart;
+            public double NextTry;
+        }
+
+        private static double nextPlan;
+        private static bool wasBoarded;
+        private static readonly Dictionary<Character, Pending> pending = new Dictionary<Character, Pending>();
+        private static readonly Dictionary<Item, Issue> issued = new Dictionary<Item, Issue>();
+
+        internal static bool IsIssued(Item item) => issued.ContainsKey(item);
+        private static readonly Dictionary<(Character, Item), double> failed = new Dictionary<(Character, Item), double>();
+        private static readonly Dictionary<Character, AmmoState> ammo = new Dictionary<Character, AmmoState>();
+        private static readonly Dictionary<Character, string> shortfalls = new Dictionary<Character, string>();
+        private static readonly HashSet<Character> reported = new HashSet<Character>();
+
+        public static int SpareWeapons { get; private set; }
+        public static int LockedWeapons { get; private set; }
+
+        public static void Reset()
+        {
+            nextPlan = 0;
+            wasBoarded = false;
+            pending.Clear();
+            issued.Clear();
+            failed.Clear();
+            ammo.Clear();
+            shortfalls.Clear();
+            reported.Clear();
+            SpareWeapons = 0;
+            LockedWeapons = 0;
+            handovers.Clear();
+            lockedAnnounced = false;
+            supplyCache.Clear();
+        }
+
+        private static AIObjectiveManager ManagerOf(Character c) => (c?.AIController as HumanAIController)?.ObjectiveManager;
+
+        /// <summary>Husks aboard: melee means infection, so getting a gun beats the bot's other work (the medic's included).</summary>
+        internal static bool HuskBoarding => WorldState.Intruders.Any(Husks.IsHusk);
+
+        private static float ArmPriority(ArmEntry arm) => HuskBoarding ? Math.Max(arm.Priority, Config.DefaultArmPriority) : arm.Priority;
+
+        public static void Update()
+        {
+            if (!Config.Enabled || !Settings.Enabled || !Config.IsAuthority) { return; }
+            double now = Timing.TotalTime;
+            if (now < nextPlan) { return; }
+            nextPlan = now + PlanInterval;
+
+            WorldState.Refresh();
+            Settle(now);
+            bool boarded = WorldState.Boarded;
+            if (boarded != wasBoarded)
+            {
+                wasBoarded = boarded;
+                if (boarded)
+                {
+                    string who = string.Join(", ", WorldState.Intruders.Take(5).Select(c => c.DisplayName));
+                    DebugConsole.NewMessage($"[CWP] 入侵警報：船內有 {WorldState.Intruders.Count} 個敵人（{who}），開始配發武器", Color.Orange);
+                }
+                else
+                {
+                    shortfalls.Clear();
+                    reported.Clear();
+                    lockedAnnounced = false;
+                    DebugConsole.NewMessage(Settings.ReturnAfter >= 0
+                        ? $"[CWP] 入侵解除，{Settings.ReturnAfter:0} 秒內沒有新敵人就歸還配發的武器（{issued.Count} 把）"
+                        : "[CWP] 入侵解除", Color.LightGreen);
+                }
+            }
+
+            if (boarded) { Distribute(now); }
+            else if (Settings.ReturnAfter >= 0 && now - WorldState.LastBoardedTime >= Settings.ReturnAfter) { ReturnWeapons(now); }
+        }
+
+        // ---------- bookkeeping ----------
+
+        private static void Settle(double now)
+        {
+            foreach (var pair in pending.ToList())
+            {
+                var bot = pair.Key;
+                var p = pair.Value;
+                var manager = ManagerOf(bot);
+                if (manager != null && !bot.IsDead && manager.Objectives.Contains(p.Objective)) { continue; }
+                pending.Remove(bot);
+                if (bot.Removed || bot.IsDead || p.Weapon.Removed) { continue; }
+                if (p.Weapon.GetRootInventoryOwner() == bot)
+                {
+                    if (!p.Keep && p.Origin?.Item != null && !issued.ContainsKey(p.Weapon))
+                    {
+                        issued[p.Weapon] = new Issue { Bot = bot, Origin = p.Origin };
+                    }
+                }
+                else if (p.Objective.Abandon)
+                {
+                    failed[(bot, p.Weapon)] = now + FailCooldown;
+                    DebugConsole.NewMessage($"[CWP] {bot.Name} 沒拿到 {p.Weapon.Name}（路線不通或被上鎖？），改找其他武器", Color.Orange);
+                }
+                else
+                {
+                    // Taken off the queue by something more urgent (suiting up for the flood): not the weapon's fault.
+                    DebugConsole.NewMessage($"[CWP] {bot.Name} 領 {p.Weapon.Name} 被更急的事打斷 → 稍後重新配發", Color.LightBlue);
+                }
+            }
+            foreach (var key in failed.Where(f => f.Value <= now).Select(f => f.Key).ToList()) { failed.Remove(key); }
+            SettleHandovers(now);
+            foreach (var bot in ammo.Keys.Where(c => c.Removed || c.IsDead).ToList()) { ammo.Remove(bot); }
+        }
+
+        // ---------- reporting ----------
+
+        public static string Summary()
+        {
+            if (!Settings.Enabled) { return "防衛：已停用（<Armory enabled=\"false\">）"; }
+            string state = WorldState.Boarded ? $"登艦中（入侵者 {WorldState.Intruders.Count}）" : "平時";
+            // Outside boardings Distribute doesn't run, so count the loose weapons on demand.
+            string spare = WorldState.Boarded
+                ? $"{SpareWeapons}（上鎖 {LockedWeapons}）"
+                : Item.ItemList.Count(IsLoose).ToString();
+            return $"防衛：{state}｜可用備用武器 {spare}｜配發中 {pending.Count}｜待歸還 {issued.Count}";
+        }
+
+        public static string DescribeBot(Character bot, ArmEntry arm)
+        {
+            var held = BestHeld(bot, arm, out _);
+            string text = held == null ? "無" : held.Name;
+            if (held != null)
+            {
+                var info = Weapons.Get(held);
+                if (info.Ammo.Length > 0) { text += $"（{(IsLoaded(held, bot, info) ? "已裝填" : "未裝填")}，備彈 {SpareAmmo(bot, info):0.#}/{arm.Ammo}）"; }
+            }
+            if (pending.TryGetValue(bot, out var p)) { text += $"｜正在領取 {p.Weapon.Name}"; }
+            if (shortfalls.TryGetValue(bot, out var reason)) { text += $"｜{reason}"; }
+            return $"武器（順位{arm.Rank}）：{text}";
+        }
+    }
+}

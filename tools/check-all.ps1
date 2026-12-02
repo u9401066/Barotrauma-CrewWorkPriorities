@@ -3,8 +3,10 @@
 #  2. binding check: every game type/member the built mod references still exists in the installed game
 #     (LuaCs's references can be an older game build: a removed member is a MissingMethodException in play)
 #  3. patch check: every Harmony target and patch method signature in patchlist.txt
-#  4. lint_cwp.py: static rules for bugs that shipped once
-#  5. every XML file parses
+#  4. inspect.ps1 check: patchlist.txt is what the source registers, the structure (layers, one folder per class, file
+#     names and lengths, summaries) holds, and docs/MODULES.md is up to date
+#  5. lint_cwp.py: static rules for bugs that shipped once
+#  6. every XML file parses
 # Run publicize.ps1 once per game update first. Exit code 1 if anything failed.
 . "$PSScriptRoot\env.ps1"
 $failed = 0
@@ -26,6 +28,8 @@ foreach ($target in 'DedicatedServer', 'Barotrauma') {
     $bad
     if ($bad.Count -gt 0) { $failed++ }
 }
+& "$PSScriptRoot\inspect.ps1" check -NoBuild
+if ($LASTEXITCODE -ne 0) { $failed++ }
 $lint = & python (Join-Path $PSScriptRoot 'lint_cwp.py') (Join-Path $ModSource 'CSharp\Shared') | Select-Object -Last 1
 $lint
 if ($lint -notmatch 'findings=0') { $failed++ }

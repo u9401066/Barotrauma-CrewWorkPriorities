@@ -3,8 +3,14 @@
 # the game with those argument types, and the host must have the patch methods with the parameter names Harmony injects.
 . "$PSScriptRoot\env.ps1"
 [void][System.Reflection.Assembly]::LoadFrom("$Game\Mono.Cecil.dll")
-$g = [Mono.Cecil.ModuleDefinition]::ReadModule($GameDll)
-$mod = [Mono.Cecil.ModuleDefinition]::ReadModule($ModDll)
+# In memory: an open file can't be replaced by the next build from the same PowerShell.
+$reader = New-Object Mono.Cecil.ReaderParameters
+$reader.InMemory = $true
+$resolver = New-Object Mono.Cecil.DefaultAssemblyResolver
+$resolver.AddSearchDirectory((Split-Path $GameDll))
+$reader.AssemblyResolver = $resolver
+$g = [Mono.Cecil.ModuleDefinition]::ReadModule($GameDll, $reader)
+$mod = [Mono.Cecil.ModuleDefinition]::ReadModule($ModDll, $reader)
 $types = @{}; foreach ($t in $g.GetTypes()) { if (-not $types.ContainsKey($t.Name)) { $types[$t.Name] = @() }; $types[$t.Name] += $t }
 $modTypes = @{}; foreach ($t in $mod.GetTypes()) { $modTypes[$t.Name] = $t }
 function Find($tn, $mn, $argList) {

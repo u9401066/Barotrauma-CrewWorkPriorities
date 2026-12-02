@@ -1,0 +1,207 @@
+using Barotrauma;
+using Barotrauma.Items.Components;
+using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>Battle stations: which turrets need a gunner, and who goes.</summary>
+    internal static partial class Gunnery
+    {
+        /// <summary>
+        /// Keeps K bots at the most threatened free turrets: K = threatened turrets, at most CombatGunners and at most
+        /// the crew minus the share kept for damage control (at least one gunner). Posts are sticky; the seated gunner
+        /// of a turret keeps it, others are picked by weapons skill, gunnery in the profile, distance, and not being
+        /// the medic or a repair specialist. The post outranks repairs; fire, the downed and diving gear still go first.
+        /// </summary>
+        private static void UpdatePosts(Submarine mainSub, OrderPrefab prefab, double now)
+        {
+            foreach (var (bot, post) in posts.ToList())
+            {
+                var manager = ManagerOf(bot);
+                bool lost = post.Objective.Abandon || manager == null || !manager.Objectives.Contains(post.Objective);
+                if (post.Objective.Priority > 0f) { post.ZeroSince = double.NaN; }
+                else if (double.IsNaN(post.ZeroSince)) { post.ZeroSince = now; }
+                bool blocked = now - post.ZeroSince >= BlockedTime;
+                bool dry = TurretAmmo.IsDry(post.Gun.Item);
+                string reason = !WorldState.IsAvailable(bot) || !Config.IsManagedBot(bot) ? "無法行動"
+                    : manager != null && Escort.HasActiveOrders(manager) ? "收到玩家指令"
+                    : dry ? "砲塔沒彈藥了，船上也找不到備彈"
+                    : lost ? LostReason(post.Gun, bot)
+                    : post.Gun.Item.Removed || Taken(post.Gun, bot) ? "砲塔有人用了"
+                    : blocked ? "砲塔暫時不能用（沒電、壞了或起火）" : null;
+                if (reason == null) { continue; }
+                if (lost || blocked || dry) { failed[post.Gun.Item] = now + FailCooldown; }
+                ReleasePost(bot, reason);
+            }
+            var crew = Character.CharacterList.Where(c => Config.IsManagedBot(c) && WorldState.IsAvailable(c) && WorldState.IsInside(c, mainSub) &&
+                ManagerOf(c) is AIObjectiveManager m && !Escort.HasActiveOrders(m)).ToList();
+            int reserve = ReserveFor(crew.Count);
+            bool Manable(Gun g) => !g.Item.Removed && g.Item.Condition > 0f && !Taken(g, null) && !TurretAmmo.IsDry(g.Item) &&
+                !(failed.TryGetValue(g.Item, out double until) && now < until);
+            // Battle stations: the turrets with a hostile in range first, then every other one that faces a known
+            // hostile (out of range yet, circling): manned before they come in, not after.
+            var hot = guns.Where(g => g.Threat >= MinThreat && Manable(g)).OrderByDescending(g => g.Threat).ToList();
+            var wanted = hot.Concat(guns.Where(g => g.Threat < MinThreat && g.Facing >= MinFacing && Manable(g)).OrderByDescending(g => g.Facing)).ToList();
+            // A boss fight: every turret gets a gunner (the boss circles the sub, and every periscope manned sees what else comes).
+            if (BossActive) { wanted.AddRange(guns.Where(g => Manable(g) && !wanted.Contains(g))); }
+            // A gunner at a turret with nothing in its arc moves to a threatened one nobody mans.
+            bool unmannedHot = hot.Any(g => !posts.Values.Any(p => p.Gun.Item == g.Item));
+            bool unmanned = wanted.Any(g => !posts.Values.Any(p => p.Gun.Item == g.Item));
+            foreach (var (bot, post) in posts.ToList())
+            {
+                bool isHot = hot.Any(g => g.Item == post.Gun.Item);
+                bool isWanted = isHot || wanted.Any(g => g.Item == post.Gun.Item);
+                if (isHot || (isWanted && !unmannedHot))
+                {
+                    post.ColdSince = double.NaN;
+                    continue;
+                }
+                if (double.IsNaN(post.ColdSince)) { post.ColdSince = now; }
+                if ((isWanted ? unmannedHot : unmanned) && now - post.ColdSince >= ColdTime) { ReleasePost(bot, "砲塔沒有目標，換去有威脅的砲塔"); }
+            }
+            // Hostiles out of every turret's arc for a moment: keep the posts as they are.
+            int target = wanted.Count == 0 ? posts.Count : Math.Min(Math.Min(wanted.Count, Math.Max(1, crew.Count - reserve)), Settings.CombatGunners);
+            // A boss circles in and out of the arcs: the posts stay (a crisis still takes hands for the repairs).
+            if (BossActive && DamageControl.Level < 2) { target = Math.Max(target, Math.Min(posts.Count, Math.Max(1, crew.Count - reserve))); }
+            // Fewer posts needed: only once that has lasted a few seconds (or the repairs are critical), no ping-pong.
+            if (posts.Count <= target) { excessSince = double.NaN; }
+            else if (double.IsNaN(excessSince)) { excessSince = now; }
+            bool release = DamageControl.Level >= 2 || (!double.IsNaN(excessSince) && now - excessSince >= ReleaseDelay);
+            while (release && posts.Count > target)
+            {
+                var weakest = posts.OrderBy(p => p.Value.Gun.Threat).ThenBy(p => p.Value.Gun.Facing).First().Key;
+                ReleasePost(weakest, DamageControl.Level >= 2 ? "危急損管，人手轉去搶修" : DamageControl.Active ? "要損管，人手轉去修" : "砲塔威脅降低");
+            }
+            foreach (var gun in wanted)
+            {
+                if (posts.Count >= target) { break; }
+                if (posts.Values.Any(p => p.Gun.Item == gun.Item)) { continue; }
+                var bot = PickGunner(crew, gun, now);
+                if (bot == null) { continue; }
+                var manager = ManagerOf(bot);
+                var created = Create(bot, manager, gun, prefab);
+                if (created == null)
+                {
+                    failed[gun.Item] = now + FailCooldown;
+                    continue;
+                }
+                // Another turret task would compete with the post.
+                manager.Objectives.RemoveAll(o => o != created && o != watch && o is AIObjectiveOperateItem op && op.Component is Turret);
+                posts[bot] = new Post { Gun = gun, Objective = created };
+                postObjectives.Add(created);
+                Log($"[CWP] 戰鬥崗位：{bot.Name}（武器 {bot.GetSkillLevel(WeaponsSkill):0}）→ {gun.Name}（{(gun.Threat >= MinThreat ? $"威脅 {gun.Threat:0.#}" : $"射界有敵蹤 {gun.Facing:0.#}，還沒進射程")}）" +
+                    $"｜可用 {crew.Count} 人，要上砲 {target} 座（有敵蹤的砲塔 {wanted.Count}），留 {Math.Max(0, crew.Count - target)} 人{ReserveWhy()}", Color.Orange);
+                string lead = gun.Lead != null ? $"，{Bearing(gun.Lead.WorldPosition - mainSub.WorldPosition)}方有{gun.Lead.DisplayName}" : "";
+                Speech.Say(bot, Talk.Report, Topic.Gunnery, $"我去{gun.Name}{lead}！", "cwppost", 30f, fresh: true);
+            }
+            Reserve = Math.Max(0, crew.Count - posts.Count);
+        }
+
+        /// <summary>
+        /// Stand to before the first shot: combat only starts once a turret fires (or someone outside sees a hostile), so
+        /// monsters circling within range left a single watch gunner at the turrets and everyone else at their chores.
+        /// A hostile the crew knows about inside any turret's range now mans the posts as well.
+        /// </summary>
+        private static bool Alert(double now)
+        {
+            var hot = guns.FirstOrDefault(g => g.Threat >= MinThreat);
+            if (hot != null)
+            {
+                alertUntil = now + AlertHold;
+                if (!alerted && !WorldState.InCombat)
+                {
+                    Log($"[CWP] 戒備：{hot.Name} 射程內有 {hot.Lead?.DisplayName ?? "敵人"}（還沒開火）→ 戰鬥崗位上砲", Color.Orange);
+                }
+                alerted = true;
+            }
+            return now < alertUntil;
+        }
+
+        /// <summary>
+        /// Hands kept off the turrets: with nothing broken, one (whatever comes up next: a leak, a casualty); while damage
+        /// control runs, repairshare of the crew; in a crisis crisisshare. Fixed shares kept most of the crew idle while
+        /// monsters circled an undamaged sub.
+        /// </summary>
+        private static int ReserveFor(int crew)
+        {
+            // A boss: killing it is the damage control. One hand for leaks; in a crisis the repair share, not the crisis share.
+            if (BossActive) { return DamageControl.Level >= 2 ? (int)Math.Round(crew * Settings.RepairShare) : crew >= 3 ? 1 : 0; }
+            if (DamageControl.Level >= 2) { return (int)Math.Round(crew * Settings.CrisisShare); }
+            if (DamageControl.Active) { return (int)Math.Round(crew * Settings.RepairShare); }
+            return crew >= 3 ? 1 : 0;
+        }
+
+        private static string ReserveWhy() =>
+            BossActive ? (DamageControl.Level >= 2 ? "BOSS 戰＋危急損管" : "BOSS 戰，只留一人補洞") :
+            DamageControl.Level >= 2 ? "危急損管" : DamageControl.Active ? "損管/急救" : "待命（船沒受損，至少留一人應變）";
+
+        private static Character PickGunner(List<Character> crew, Gun gun, double now)
+        {
+            Character best = null;
+            float bestScore = float.MinValue;
+            foreach (var c in crew)
+            {
+                if (posts.ContainsKey(c) || FireFighting.IsAssigned(c) || !Usable(gun, c, now)) { continue; }
+                // Bringing a crewmate air, opening a door for one, cutting itself free.
+                if (BuddyAid.IsHelping(c) || SelfRescue.IsBreaching(c) || OutsideRescue.IsRescuer(c)) { continue; }
+                var manager = ManagerOf(c);
+                var current = manager.CurrentObjective;
+                // Something more urgent than the post (fire, the downed, diving gear, fleeing, boarders).
+                if (current is AIObjectiveCombat || (current != null && current.Priority > Settings.CombatPriority && !(current is AIObjectiveOperateItem op && op.Component is Turret))) { continue; }
+                var profile = Config.GetProfile(c);
+                bool seated = gun.Gunner == c || c.IsAnySelectedItem(gun.Controller.Item);
+                float score = c.GetSkillLevel(WeaponsSkill)
+                    + (profile != null && profile.Tasks.Any(t => t.Order == OperateWeapons) ? 15f : 0f)
+                    + (seated ? 40f : 0f)
+                    - Math.Min(Distance(c, gun.Controller.Item) / 100f, 25f)
+                    - (WorldState.IsCaregiver(c) ? 20f : 0f)
+                    - 0.25f * Math.Max(c.GetSkillLevel(MechanicalSkill), c.GetSkillLevel(ElectricalSkill));
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    best = c;
+                }
+            }
+            return best;
+        }
+
+        /// <summary>A player, or a bot that is ordered or not managed, at the turret's controls.</summary>
+        private static bool Taken(Gun gun, Character except) => Character.CharacterList.Any(c =>
+            c != except && !c.IsDead && c.IsAnySelectedItem(gun.Controller.Item) &&
+            (!c.IsBot || !Config.IsManagedBot(c) || (ManagerOf(c) is AIObjectiveManager m && m.IsOrder(m.CurrentObjective))));
+
+        /// <summary>
+        /// The turret task fell through. Out of ammo it was vanilla giving up after a failed reload (not the way there);
+        /// the gunner may try the loaders again next time.
+        /// </summary>
+        private static string LostReason(Gun gun, Character bot)
+        {
+            if (!TurretAmmo.IsEmpty(gun.Item)) { return "到不了砲塔"; }
+            TurretAmmo.Forgive(bot, gun.Item);
+            return "砲塔沒彈藥，裝填失敗";
+        }
+
+        private static void ReleasePost(Character bot, string reason)
+        {
+            if (!posts.TryGetValue(bot, out var post)) { return; }
+            posts.Remove(bot);
+            postObjectives.Remove(post.Objective);
+            // In combat the turret task stays only at the profile's own gunnery priority; otherwise it goes.
+            var entry = Config.GetProfile(bot)?.Find(post.Objective, out _);
+            bool keep = WorldState.InCombat && entry != null && TaskSpawner.IsActive(entry);
+            if (!keep && post.Objective != watch) { ManagerOf(bot)?.Objectives.Remove(post.Objective); }
+            if (reason != null) { Log($"[CWP] 戰鬥崗位解除：{bot.Name} @ {post.Gun.Name}（{reason}）", Color.LightGreen); }
+        }
+
+        private static void ReleasePosts(string reason)
+        {
+            if (posts.Count == 0) { return; }
+            foreach (var bot in posts.Keys.ToList()) { ReleasePost(bot, null); }
+            Reserve = 0;
+            if (reason != null) { Log($"[CWP] 戰鬥崗位解除：{reason}", Color.LightGreen); }
+        }
+    }
+}

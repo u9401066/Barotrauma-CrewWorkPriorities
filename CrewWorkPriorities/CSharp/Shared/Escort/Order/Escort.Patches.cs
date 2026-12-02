@@ -1,0 +1,140 @@
+using Barotrauma;
+using Barotrauma.Items.Components;
+using System;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>Vanilla methods changed for the order: its objective, moving in combat, what players drop.</summary>
+    internal static partial class Escort
+    {
+        /// <summary>The escort order has no vanilla objective: build ours (on clients too, so no error is logged).</summary>
+        public static bool CreateObjectivePrefix(AIObjectiveManager __instance, Order order, float priorityModifier, Character ___character, ref AIObjective __result)
+        {
+            try
+            {
+                if (order == null || order.IsDismissal) { return true; }
+                if (order.Identifier == Mining.OrderId)
+                {
+                    __result = ___character == null ? null : Mining.Create(___character, __instance, order, priorityModifier);
+                    return false;
+                }
+                if (order.Identifier == Haul.OrderId)
+                {
+                    __result = ___character == null || order.TargetEntity is not Item ? null : Haul.Create(___character, __instance, order, priorityModifier);
+                    return false;
+                }
+                if (order.Identifier == SiteWork.OrderId)
+                {
+                    __result = ___character == null ? null : SiteWork.Create(___character, __instance, order, priorityModifier);
+                    return false;
+                }
+                if (order.Identifier != OrderId) { return true; }
+                var giver = order.OrderGiver;
+                if (___character == null || giver == ___character)
+                {
+                    __result = null;
+                    return false;
+                }
+                // No giver: a campaign save restored the order before the player spawned; the objective finds them later.
+                __result = new AIObjectiveEscort(___character, __instance, giver, order.Option, priorityModifier);
+                return false;
+            }
+            catch (Exception e)
+            {
+                ModLog.Error("Escort.CreateObjective", e);
+                return true;
+            }
+        }
+
+        /// <summary>
+        /// Like vanilla followers, an escort fights back while keeping up with its charge instead of chasing or fleeing:
+        /// only a guard engaging a threat within the leash moves on its own terms. Retreating (no weapon) stays vanilla.
+        /// </summary>
+        public static bool CombatMovePrefix(AIObjectiveCombat __instance, float deltaTime)
+        {
+            try
+            {
+                if (!Config.IsAuthority || !Config.Enabled || !Settings.Enabled) { return true; }
+                if (__instance.Mode == AIObjectiveCombat.CombatMode.Retreat) { return true; }
+                var enemy = __instance.Enemy;
+                var bot = __instance.character;
+                if (enemy == null || enemy.IsPlayer || bot == null || !bot.IsOnPlayerTeam) { return true; }
+                var escort = Of(bot);
+                // Aboard (gathering at the airlock) the crew fights intruders as usual.
+                // In the field; or still out in the water while the charge is going (or gone) back in: keep up with them.
+                if (escort == null || escort.Charge == null || escort.Charge == enemy) { return true; }
+                if (!escort.InField && !(bot.CurrentHull == null && (escort.IsOut || escort.Returning))) { return true; }
+                if (escort.InField && escort.Role == EscortRole.Guard && __instance.Mode == AIObjectiveCombat.CombatMode.Offensive && escort.WithinLeash(enemy))
+                {
+                    return !escort.CombatStation(__instance, enemy, deltaTime);
+                }
+                var follow = escort.FollowForCombat();
+                if (follow == null) { return true; }
+                if (!follow.IsCloseEnough) { __instance.isMoving = true; }
+                follow.FaceTargetOnCompleted = false;
+                follow.ForceAct(deltaTime);
+                if (!bot.AnimController.InWater && __instance.IsEnemyClose(300f) && bot.AIController is HumanAIController ai)
+                {
+                    ai.FaceTarget(enemy);
+                    ai.AutoFaceMovement = false;
+                    if (!follow.ShouldRun(true)) { __instance.ForceWalkTemporarily = true; }
+                }
+                return false;
+            }
+            catch (Exception e)
+            {
+                ModLog.Error("Escort.CombatMove", e);
+                return true;
+            }
+        }
+
+        /// <summary>Notes whether the item leaves the player's own inventory (the drop itself clears that).</summary>
+        public static void DropPrefix(Item __instance, Character dropper, out bool __state)
+        {
+            __state = false;
+            try
+            {
+                if (!Config.IsAuthority || __instance == null || dropper == null || dropper.IsBot || __instance.Removed) { return; }
+                // Thrown flares, glowsticks, grenades are put to use, not handed over.
+                if (__instance.GetComponent<Throwable>() != null) { return; }
+                __state = __instance.GetRootInventoryOwner() == dropper;
+            }
+            catch (Exception e) { ModLog.Error("Escort.Drop", e); }
+        }
+
+        /// <summary>
+        /// The player dropped something on the ground (not just moved it between containers) while out with a helper:
+        /// the helper may pick it up and carry it home.
+        /// </summary>
+        public static void DropPostfix(Item __instance, Character dropper, bool __state)
+        {
+            try
+            {
+                if (!__state || __instance.Removed || __instance.ParentInventory != null || !IsAway(dropper)) { return; }
+                foreach (var c in Character.CharacterList)
+                {
+                    if (!c.IsBot || c.Removed || c.IsDead) { continue; }
+                    if (Of(c) is AIObjectiveEscort escort && escort.Charge == dropper && escort.Role == EscortRole.Assist)
+                    {
+                        dropped[__instance] = (dropper, Timing.TotalTime);
+                        return;
+                    }
+                }
+            }
+            catch (Exception e) { ModLog.Error("Escort.Drop", e); }
+        }
+
+        /// <summary>
+        /// Vanilla treats any order as "busy with an order" (bots then walk through burning or flooded rooms on their own
+        /// work, don't come to help a crewmate under attack, never pause). An escort waiting aboard isn't.
+        /// </summary>
+        public static void HasOrdersPostfix(AIObjectiveManager __instance, ref bool __result)
+        {
+            try
+            {
+                if (__result && Config.IsAuthority && !HasActiveOrders(__instance)) { __result = false; }
+            }
+            catch (Exception e) { ModLog.Error("Escort.HasOrders", e); }
+        }
+    }
+}
