@@ -10,7 +10,7 @@ layer App Dev
 # What each area is for (goes into the module index).
 about Foundation | What everything stands on: the module engine, the settings and profiles, what items are good for, compatibility and measuring. Knows no feature.
 about Crew | What the features share: the situation, what each crew member senses and knows, and how they talk.
-about Work | Which job a bot does next, by its profile, and what it carries and wears for it.
+about Work | Which job a bot does next, by its profile, what it carries and wears for it, and how things are made at the fabricators.
 about Teamwork | Bots helping each other: lending tools and weapons, carrying, joint work, reports about the sub.
 about Combat | Weapons, turrets and their ammunition, fighting at close range and against boarders, husks, kills.
 about Medical | Who needs help, how urgently, who goes, and getting the wounded out, aboard and outside.

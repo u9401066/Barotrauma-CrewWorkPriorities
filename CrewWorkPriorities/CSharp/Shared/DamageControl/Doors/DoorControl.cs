@@ -173,7 +173,8 @@ namespace CrewWorkPriorities
         /// What to press: the door itself if it has integrated buttons, otherwise a wired or linked button near the
         /// door, preferring the one on the dry side (the bot ends up on the safe side of the closed door).
         /// </summary>
-        public static Item FindButton(Door door, Character character, Hull dry)
+        /// <param name="skip">Buttons already tried that didn't open it (an airlock's lever for the other door).</param>
+        public static Item FindButton(Door door, Character character, Hull dry, ICollection<Item> skip = null)
         {
             if (door.HasIntegratedButtons) { return door.HasAccess(character) ? door.Item : null; }
             var buttons = door.Item.GetConnectedComponents<Controller>(recursive: true, connectionFilter: c => c.Name is "toggle" or "set_state");
@@ -186,7 +187,7 @@ namespace CrewWorkPriorities
             Vector2 side = dry?.WorldPosition ?? character.WorldPosition;
             int drySide = Math.Sign((hatch ? side.Y : side.X) - doorPos);
             return buttons
-                .Where(b => b?.Item != null && !b.Item.Removed && b.HasAccess(character) && b.Item.IsInteractable(character))
+                .Where(b => b?.Item != null && !b.Item.Removed && b.HasAccess(character) && b.Item.IsInteractable(character) && (skip == null || !skip.Contains(b.Item)))
                 .Where(b => Vector2.DistanceSquared(b.Item.WorldPosition, door.Item.WorldPosition) < ButtonRange * ButtonRange)
                 .OrderBy(b => Math.Sign((hatch ? b.Item.WorldPosition.Y : b.Item.WorldPosition.X) - doorPos) == drySide ? 0 : 1)
                 .ThenBy(b => Vector2.DistanceSquared(b.Item.WorldPosition, character.WorldPosition))

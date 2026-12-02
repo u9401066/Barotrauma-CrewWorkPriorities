@@ -14,7 +14,7 @@ namespace CrewWorkPriorities
     /// farther out it plans a path it never finds and stands there ("沒法到那兒！"). An exit it can't use (no path in
     /// 90 s, not out 30 s after arriving, no access to the door) is dropped for the next. Completes once outside.
     /// </summary>
-    internal sealed class AIObjectiveLeaveSub : AIObjective
+    internal sealed partial class AIObjectiveLeaveSub : AIObjective
     {
         internal static Module Register() => new Module("出艙") { Reset = ResetLog };
 
@@ -62,6 +62,13 @@ namespace CrewWorkPriorities
         private double started;
         private double arrived = double.NaN;
         private float pressTimer;
+        /// <summary>
+        /// Pressed and the door still shut 1.5 s later: not this door's button after all. An interlocked airlock wires every
+        /// lever to both doors through its logic, and the nearest one opened the inner door and shut the outer one again
+        /// (seven presses in a row on the K-01's upper hatch).
+        /// </summary>
+        private readonly HashSet<Item> wrongButtons = new HashSet<Item>();
+        private Item lastPressed;
         private AIObjectiveGoTo goTo;
         private bool finished;
 
@@ -143,73 +150,14 @@ namespace CrewWorkPriorities
             }
             if (double.IsNaN(outSince)) { outSince = Timing.TotalTime; }
             // A ruin's porch is the ruin's but in no room, and turns a corner: out of the rooms for a while counts too.
-            return exitGap == null || character.Submarine == null || Timing.TotalTime - outSince > OutTime ||
+            // Not "in no sub": vanilla sets that as soon as the head is through the hatch, and the bot swam straight back in.
+            return exitGap == null || Timing.TotalTime - outSince > OutTime ||
                 Vector2.DistanceSquared(character.WorldPosition, exitGap.WorldPosition) > ClearOf * ClearOf;
         }
 
         private const float ClearOf = 220f;
         private const double OutTime = 4.0;
         private double outSince = double.NaN;
-
-        /// <summary>
-        /// The sea door, hatch or opening of a way out (a broken door is an open one). Out of a wreck or a ruin a hole in
-        /// the wall big enough to swim through counts too.
-        /// </summary>
-        internal static Gap SeaGap(Hull hull, bool holes = false) =>
-            hull.ConnectedGaps.FirstOrDefault(g => !g.IsRoomToRoom && g.ConnectedDoor != null) ??
-            hull.ConnectedGaps.FirstOrDefault(g => !g.IsRoomToRoom && g.ConnectedDoor == null && (holes || g.ConnectedWall == null) && g.Open > 0.5f && g.Size >= 50f && Passable(g));
-
-        /// <summary>Nothing solid across the opening (a ruin's openings can have a wall right behind them).</summary>
-        private static bool Passable(Gap gap)
-        {
-            if (gap.Submarine == null) { return true; }
-            Vector2 across = gap.IsHorizontal ? new Vector2(120f, 0f) : new Vector2(0f, 120f);
-            return Submarine.PickBody(ConvertUnits.ToSimUnits(gap.Position - across), ConvertUnits.ToSimUnits(gap.Position + across), collisionCategory: Physics.CollisionWall) == null;
-        }
-
-        internal static Vector2 Outward(Gap gap, Hull hull) =>
-            gap.IsHorizontal ? new Vector2(Math.Sign(gap.WorldPosition.X - hull.WorldPosition.X), 0f) : new Vector2(0f, Math.Sign(gap.WorldPosition.Y - hull.WorldPosition.Y));
-
-        /// <summary>The way out on the far side of the sub (or behind rock) is worth this much of a detour less.</summary>
-        private const float BlockedExit = 4000f;
-
-        /// <summary>From just outside the way out straight to the goal: neither the sub nor rock in between.</summary>
-        private static bool ClearFrom(Gap gap, Hull hull, Vector2 goal)
-        {
-            Vector2 start = gap.WorldPosition + Outward(gap, hull) * 250f;
-            return Submarine.CheckVisibility(ConvertUnits.ToSimUnits(start), ConvertUnits.ToSimUnits(goal), ignoreLevel: false, ignoreSubs: false, ignoreSensors: true) == null;
-        }
-
-        /// <summary>The preferred way out, else the one nearest to the goal (and not too far from the bot), with a clear way to it.</summary>
-        private bool PickExit()
-        {
-            exitHull = null;
-            exitGap = null;
-            var sub = character.Submarine;
-            if (sub == null) { return false; }
-            var ai = HumanAIController;
-            var prefer = preferred?.Invoke();
-            Vector2 goal = toward();
-            float bestScore = float.MaxValue;
-            // Our sub: its real ways out. A wreck or a ruin: any way to the water, holes in the hull included.
-            bool ours = WorldState.IsCrewSub(sub);
-            foreach (var hull in Hull.HullList)
-            {
-                if (hull.Removed || hull.Submarine == null || bad.Contains(hull)) { continue; }
-                if (ours ? !Escort.IsExit(hull) || !WorldState.IsCrewSub(hull.Submarine) : hull.Submarine != sub) { continue; }
-                if (ai != null && ai.UnreachableHulls.Contains(hull)) { continue; }
-                var gap = SeaGap(hull, holes: !ours);
-                if (gap == null) { continue; }
-                if (!ours && hull != prefer && !LocalPath.LeadsOut(gap, Outward(gap, hull))) { continue; }
-                float score = hull == prefer ? 0f : Vector2.Distance(gap.WorldPosition, goal) + Vector2.Distance(gap.WorldPosition, character.WorldPosition) * 0.5f +
-                    (ours && !ClearFrom(gap, hull, goal) ? BlockedExit : 0f);
-                if (score >= bestScore) { continue; }
-                bestScore = score;
-                exitHull = hull;
-                exitGap = gap;
-            }
-            return exitHull != null;
-        }
 
         private void Drop(string why)
         {
@@ -300,7 +248,13 @@ namespace CrewWorkPriorities
                     SteeringManager.Reset();
                     return;
                 }
-                var button = DoorControl.FindButton(door, character, exitHull);
+                var button = DoorControl.FindButton(door, character, exitHull, wrongButtons);
+                if (button == null && wrongButtons.Count > 0)
+                {
+                    // Every one tried: round again (the door may have been held shut by someone else meanwhile).
+                    wrongButtons.Clear();
+                    button = DoorControl.FindButton(door, character, exitHull);
+                }
                 if (button == null)
                 {
                     Drop($"{Storage.HullName(exitHull)} 的 {door.Item.Name} 打不開（沒權限或沒有開關）→ 換一個出口");
@@ -322,11 +276,19 @@ namespace CrewWorkPriorities
                 RemoveSubObjective(ref goTo);
                 if ((pressTimer -= deltaTime) <= 0f)
                 {
+                    if (lastPressed == button && wrongButtons.Add(button) && DoorControl.FindButton(door, character, exitHull, wrongButtons) is Item other)
+                    {
+                        Escort.Log(character, $"按了 {button.Name} 但 {door.Item.Name} 沒開（大概是另一扇門的開關）→ 改按 {other.Name}", Color.LightBlue);
+                        lastPressed = null;
+                        return;
+                    }
                     pressTimer = 1.5f;
                     Doorways.Press(button, character);
+                    lastPressed = button;
                 }
                 return;
             }
+            lastPressed = null;
             RemoveSubObjective(ref goTo);
             Vector2 outside = gap.WorldPosition + Outward(gap, exitHull) * 250f;
             if (!HumanAIController.SteerThroughGap(gap, outside, deltaTime, -1f, false))

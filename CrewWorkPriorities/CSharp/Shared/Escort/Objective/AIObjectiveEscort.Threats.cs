@@ -18,6 +18,7 @@ namespace CrewWorkPriorities
         {
             var charge = Charge;
             if (character.AIController is not HumanAIController ai) { return; }
+            WarnParalysis(charge, team, now);
             Character threat = null;
             float best = float.MaxValue;
             Character big = null;
@@ -100,15 +101,49 @@ namespace CrewWorkPriorities
                 if (Note("noweapon", now)) { Escort.Log(character, $"{threat.DisplayName} 靠近 {charge.Name}，但身上沒有能用的武器", Color.Orange); }
                 return;
             }
+            // Badly hurt or half paralysed: no new fight (it went on attacking at paralysis 86 and 8% vitality).
+            if (Hampered(character))
+            {
+                if (Note("hampered", now)) { Escort.Log(character, $"{threat.DisplayName} 靠近，但自己{(Triage.Paralysis(character) >= HamperedParalysis ? $"麻痹 {Triage.Paralysis(character):0}" : "重傷")} → 不迎擊", Color.Orange); }
+                return;
+            }
             var enemy = threat;
             ai.AddCombatObjective(AIObjectiveCombat.CombatMode.Offensive, enemy, 0f,
                 abortCondition: _ => !IsOut || !objectiveManager.IsOrder(this) || enemy.Removed || enemy.IsDead || Charge == null || Charge.Removed || !WithinLeash(enemy) ||
-                    (character.CurrentHull == null && !Escort.IsAway(Charge)));
+                    (character.CurrentHull == null && !Escort.IsAway(Charge)) || Hampered(character));
             if (!calledOut.TryGetValue(enemy, out double last) || now - last > 30.0)
             {
                 calledOut[enemy] = now;
                 CallTarget(charge, enemy, team, threatAttacks);
             }
+        }
+
+        private const float HamperedParalysis = 50f;
+        private const float ParalysisWarning = 20f;
+        private static readonly Identifier ParalysisType = "paralysis".ToIdentifier();
+
+        private static bool Hampered(Character c) => Casualty.IsWounded(c) || Triage.Paralysis(c) >= HamperedParalysis;
+
+        /// <summary>
+        /// Paralysis grows by itself once it's there and only an antidote turns it back: out in the water whoever has
+        /// it calls the team home (once in a while), with the seconds left before they can't move, unless the antidote
+        /// is with the team (vanilla first aid uses it). The team was 300 m out when it started; nobody said a word.
+        /// </summary>
+        private void WarnParalysis(Character charge, List<AIObjectiveEscort> team, double now)
+        {
+            if (character.CurrentHull != null || charge == null || !Escort.IsAway(charge)) { return; }
+            var group = team.Select(e => e.character).Append(charge).Where(c => c != null && !c.IsDead).Distinct().ToList();
+            var worst = group.OrderByDescending(Triage.Paralysis).FirstOrDefault();
+            float level = Triage.Paralysis(worst);
+            if (worst == null || level < ParalysisWarning) { return; }
+            bool antidote = group.Any(c => c.Inventory?.FindItem(i => i.Prefab.GetTreatmentSuitability(ParalysisType) > 0f, recursive: true) != null);
+            if (antidote || !Note("paralysis", now, 45.0)) { return; }
+            double left = Triage.Of(worst).Unconscious;
+            string when = double.IsInfinity(left) ? "" : $"約 {left:0} 秒後就動不了，";
+            float home = Submarine.MainSub == null ? 0f : Vector2.Distance(worst.WorldPosition, Submarine.MainSub.WorldPosition) / 100f;
+            Escort.Log(character, $"{worst.Name} 麻痹 {level:0}（{(double.IsInfinity(left) ? "還在加重" : $"{left:0} 秒後動不了")}），離船約 {home:0} 公尺，隊上沒有解藥 → 叫大家回船", Color.Orange);
+            Speech.Say(character, Talk.Alert, Topic.Escort, $"{worst.DisplayName}中了麻痹毒，{when}隊上沒有解藥，船在 {home:0} 公尺外，現在回船！",
+                $"cwpescortparalysis{charge.ID}", 45f, crew: true);
         }
 
         private static bool GoingFor(Character enemy, Character target) =>

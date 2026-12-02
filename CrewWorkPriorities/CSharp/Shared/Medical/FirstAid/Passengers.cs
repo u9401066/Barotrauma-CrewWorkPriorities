@@ -14,7 +14,7 @@ namespace CrewWorkPriorities
     /// intruder in a passenger's room before anything else they'd do on their own. Passengers who turned hostile
     /// (terrorists) are never helped.
     /// </summary>
-    internal static class Passengers
+    internal static partial class Passengers
     {
         internal static Module Register() => new Module("乘客照護")
         {
@@ -28,11 +28,20 @@ namespace CrewWorkPriorities
         {
             public static bool Enabled = true;
             public static bool Guard = true;
+            /// <summary>care="report": looked over and reported first, one caretaker, supplies rationed (<see cref="Ration"/>); "full": like a player.</summary>
+            public static bool Report = true;
+            /// <summary>Until it's urgent, the last this many of each supply aboard stay for the crew.</summary>
+            public static int Reserve = 2;
+            /// <summary>Below this vitality (%) a passenger is urgent: the medic and one helper, with anything aboard.</summary>
+            public static float UrgentBelow = 40f;
 
             public static void Load(SectionReader r)
             {
                 Enabled = r.Bool("enabled", true);
                 Guard = r.Bool("guard", true);
+                Report = r.Choice("care", "report", "report", "full") == "report";
+                Reserve = r.Int("reserve", 2, 0, 20);
+                UrgentBelow = r.Float("urgent", 40f, 0f, 100f);
             }
         }
 
@@ -51,6 +60,7 @@ namespace CrewWorkPriorities
             treating.Clear();
             nextCheck = 0;
             treated = 0;
+            ResetCare();
         }
 
         /// <summary>An escort-mission passenger of this round, alive and not hostile.</summary>
@@ -72,7 +82,7 @@ namespace CrewWorkPriorities
             float vitality = AIObjectiveRescueAll.GetVitalityFactor(target);
             bool low = vitality < AIObjectiveRescueAll.GetVitalityThreshold(ai.ObjectiveManager, character, target);
             bool treatable = AIObjectiveRescueAll.GetTreatableAfflictions(target, ignoreTreatmentThreshold: false).Any();
-            if (low && treatable) { return true; }
+            if (low && treatable) { return MayTreat(character, target); }
             ignoredAsMinorWounds = treatable || vitality < 100f;
             return false;
         }
@@ -82,7 +92,8 @@ namespace CrewWorkPriorities
             treated++;
             float vitality = AIObjectiveRescueAll.GetVitalityFactor(passenger);
             DebugConsole.NewMessage($"[CWP 乘客] {medic.Name} 去治療乘客 {passenger.Name}（生命 {vitality:0}%）", Color.LightGreen);
-            Speech.Say(medic, Talk.Report, Topic.Passenger, $"乘客{passenger.DisplayName}受傷了，我去處理。", $"cwppassenger{passenger.ID}", 120f, crew: true);
+            // Once looked over (report="care"), the report said it all.
+            if (!charts.ContainsKey(passenger)) { Speech.Say(medic, Talk.Report, Topic.Passenger, $"乘客{passenger.DisplayName}受傷了，我去處理。", $"cwppassenger{passenger.ID}", 120f, crew: true); }
         }
 
         /// <summary>The passengers aboard (for the stretcher and the status).</summary>
@@ -119,8 +130,8 @@ namespace CrewWorkPriorities
             if (!Settings.Enabled) { return "乘客照護：關閉"; }
             var aboard = Aboard().ToList();
             if (aboard.Count == 0) { return $"乘客照護：船上沒有乘客{(treated > 0 ? $"（本回合治療 {treated} 次）" : "")}"; }
-            return $"乘客照護：{aboard.Count} 位（" + string.Join("、", aboard.Select(p => $"{p.Name} {(p.IsIncapacitated ? "倒地" : $"{AIObjectiveRescueAll.GetVitalityFactor(p):0}%")}")) +
-                $"）｜本回合治療 {treated} 次";
+            return $"乘客照護：{aboard.Count} 位（" + string.Join("、", aboard.Select(p => $"{p.Name} {(p.IsIncapacitated ? "倒地" : $"{AIObjectiveRescueAll.GetVitalityFactor(p):0}%")}{(Urgent(p) ? " 危急" : "")}")) +
+                $"）｜本回合治療 {treated} 次｜{CareSummary()}";
         }
     }
 }

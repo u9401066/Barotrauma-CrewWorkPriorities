@@ -100,7 +100,6 @@ namespace CrewWorkPriorities
             /// </summary>
             private static List<Need> Defaults() => new List<Need>
             {
-                new Need { Label = "備用燃料棒", Ids = Ids("reactorfuel"), Min = 2, MinCondition = 10f },
                 new Need { Label = "潛水衣", Ids = Ids("deepdiving"), Kind = IsDivingSuit, Min = -1, MinCondition = 1f },
                 new Need { Label = "氧氣瓶（半瓶以上）", Ids = Ids("oxygensource"), Min = -1, MinCondition = 50f },
                 new Need { Label = "焊槍燃料", Ids = Ids("weldingfueltank,weldingfuel"), Kind = i => ItemCatalog.Of(i)?.WeldingFuel == true, Min = 2, MinCondition = 50f },
@@ -158,16 +157,25 @@ namespace CrewWorkPriorities
                 return;
             }
             if (now - WorldState.RoundStart < Settings.Delay || reports >= MaxReports) { return; }
-            var problems = Check(out _);
+            // The fuel is always said (how long it lasts), but only a shortage makes the list differ from the last report.
+            var problems = Check(out _).Where(p => !p.StartsWith(FuelPrefix)).ToList();
+            var fuel = ReactorFuel.FuelOutlook();
+            bool lowFuel = ReactorFuel.IsLow(fuel);
             string text = problems.Count == 0 ? "都齊了" : string.Join("；", problems);
+            if (lowFuel) { text = $"{text}；燃料太少"; }
             if (reports > 0 && (text == lastText || now - lastReport < RepeatInterval)) { return; }
             reports++;
             lastReport = now;
             lastText = text;
-            DebugConsole.NewMessage($"[CWP 整備] 出港前整備清單（第 {reports} 次）：{text}", problems.Count == 0 ? Color.LightGreen : Color.Orange);
+            string fuelLine = $"{ReactorFuel.OutlookText(fuel)}{(lowFuel ? $"（太少，要 {ReactorFuel.Settings.Reserve:0} 分鐘以上）" : "")}";
+            DebugConsole.NewMessage($"[CWP 整備] 出港前整備清單（第 {reports} 次）：{text}｜{fuelLine}", problems.Count == 0 && !lowFuel ? Color.LightGreen : Color.Orange);
             var speaker = Speech.Anyone(c => Speech.IsJob(c, "captain"));
-            Speech.Say(speaker, Talk.Report, Topic.Readiness, problems.Count == 0 ? "出港前整備：都齊了，可以出發。" : $"出港前整備：{text}。", $"cwpready{reports}", 60f, crew: true);
+            Speech.Say(speaker, Talk.Report, Topic.Readiness, problems.Count == 0 ? $"出港前整備：都齊了。{fuelLine}。" : $"出港前整備：{string.Join("；", problems)}。{fuelLine}。",
+                $"cwpready{reports}", 60f, crew: true);
         }
+
+        /// <summary>A checklist line about the fuel starts with this (<see cref="ReactorFuel.OutlookText"/>).</summary>
+        internal const string FuelPrefix = "燃料：";
 
         /// <summary>What's short right now (the departure check away from an outpost).</summary>
         internal static List<string> Problems() => Check(out _);
@@ -180,15 +188,10 @@ namespace CrewWorkPriorities
             var mainSub = Submarine.MainSub;
             int crew = Character.CharacterList.Count(c => c.IsOnPlayerTeam && c.IsHuman && !c.IsDead);
 
-            // Reactor fuel in the reactor(s). Decorative reactors (some subs stack a few sprites around the real one) don't count.
-            foreach (var reactor in Item.ItemList.Where(i => !i.Removed && i.Submarine == mainSub && !WorldState.IsDecor(i) && i.GetComponent<Reactor>() != null))
-            {
-                var rods = reactor.OwnInventory?.AllItems.Where(i => i.HasTag("reactorfuel".ToIdentifier())).ToList() ?? new List<Item>();
-                float left = rods.Sum(r => r.Condition);
-                string line = $"{reactor.Name}：爐內燃料 {rods.Count} 支（剩 {left:0}）";
-                all.Add(line);
-                if (left < 50f) { problems.Add(rods.Count == 0 ? $"{reactor.Name}沒有燃料" : $"{reactor.Name}燃料快用完（剩 {left:0}）"); }
-            }
+            // Fuel: the reactors and the usable spares together, and how long that lasts (always said, see Report).
+            var fuel = ReactorFuel.FuelOutlook();
+            all.Add(ReactorFuel.OutlookText(fuel));
+            if (ReactorFuel.IsLow(fuel)) { problems.Add($"{ReactorFuel.OutlookText(fuel)}（太少）"); }
 
             // The stock list.
             var stock = Item.ItemList.Where(Countable).ToList();
@@ -203,11 +206,6 @@ namespace CrewWorkPriorities
                 all.Add($"{need.Label} {have}/{want}{(kinds.Length > 0 ? $"（{kinds}）" : "")}");
                 if (have < want) { problems.Add($"{need.Label} {have}/{want}"); }
             }
-
-            // Spare rods told apart: usable (and for how long at today's burn), spent (only taking up room).
-            all.Add(ReactorFuel.SparesText());
-            var spares = ReactorFuel.Spares();
-            if (!float.IsInfinity(spares.Minutes) && spares.Minutes < 30f) { problems.Add($"{ReactorFuel.SparesText()}：不到半小時"); }
 
             // The medical kit for the installed medical mods (medical.xml): only what's missing entirely is a problem.
             var kitShort = new List<string>();

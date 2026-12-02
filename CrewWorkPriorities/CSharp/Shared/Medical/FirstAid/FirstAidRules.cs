@@ -44,6 +44,8 @@ namespace CrewWorkPriorities
                 if (patient == null || patient.IsDead) { return; }
                 // What medical.xml and Neurotrauma know, and what mustn't be used here (before the empty check: it can add).
                 MedicalKnowledge.Adjust(__instance, treatmentSuitability, limb);
+                // A passenger: looked over and reported first, and the crew's last supplies kept while it isn't urgent.
+                Passengers.Ration(patient, user, treatmentSuitability);
                 if (treatmentSuitability.Count == 0) { return; }
                 OverdoseGuard(__instance, patient, treatmentSuitability, user);
                 bool fainted = patient.Vitality < 0f, breathless = patient.Oxygen < 0f;
@@ -197,6 +199,8 @@ namespace CrewWorkPriorities
             try
             {
                 if (!Config.IsAuthority || character == null) { return; }
+                // A passenger is treated by one caretaker until it's urgent (Passengers.MayTreat), whichever rule lets it.
+                bool passenger = character != target && Passengers.IsPassenger(target);
                 // Escort-mission passengers are on another team: vanilla refuses them before looking at their wounds.
                 if (!__result && character != target && Passengers.IsPassenger(target) && Config.IsManagedBot(character) && character.AIController is HumanAIController passengerAI)
                 {
@@ -206,21 +210,22 @@ namespace CrewWorkPriorities
                         __result = true;
                         return;
                     }
-                    ignoredAsMinorWounds = minor;
+                    // Neurotrauma's organ damage or blood loss at full vitality: the caretaker still looks (and reports) below.
+                    ignoredAsMinorWounds = minor || MedicalKnowledge.NeedsCare(target);
                 }
                 if (__result || !ignoredAsMinorWounds) { return; }
                 if (!Config.IsManagedBot(character)) { return; }
                 if (Husks.NeedsCure(target))
                 {
                     ignoredAsMinorWounds = false;
-                    __result = true;
+                    __result = !passenger || Passengers.MayTreat(character, target);
                     return;
                 }
                 // Neurotrauma's wounds (an arterial cut, blood loss) take no vitality: what a known treatment covers isn't minor.
                 if (MedicalKnowledge.NeedsCare(target))
                 {
                     ignoredAsMinorWounds = false;
-                    __result = true;
+                    __result = !passenger || Passengers.MayTreat(character, target);
                     return;
                 }
                 // Looks fine now, passes out within a minute: not a minor wound.
@@ -229,7 +234,7 @@ namespace CrewWorkPriorities
                 if (!fading && AIObjectiveRescueAll.GetVitalityFactor(target) >= Patients.CareThreshold(null, character, target)) { return; }
                 if (!AIObjectiveRescueAll.GetTreatableAfflictions(target, ignoreTreatmentThreshold: false).Any()) { return; }
                 ignoredAsMinorWounds = false;
-                __result = true;
+                __result = !passenger || Passengers.MayTreat(character, target);
             }
             catch (Exception e) { ModLog.Error("RescueAll.IsValidTarget", e); }
         }
@@ -281,9 +286,18 @@ namespace CrewWorkPriorities
         {
             try
             {
-                if (__result < 100f || !Config.IsAuthority) { return; }
+                if (!Config.IsAuthority) { return; }
                 var character = __instance.character;
-                if (character == null || character.IsMedic || !Config.IsManagedBot(character)) { return; }
+                if (character == null || !Config.IsManagedBot(character)) { return; }
+                // Vanilla ranks first aid by the vitality missing: Neurotrauma's organ damage or a cut artery at full
+                // vitality ranks 0 and nobody ever goes. A medic (or the crew's best without one awake) goes at a modest priority.
+                if (__result > 100f - QuietCarePriority && __instance.Targets.Count > 0 && (character.IsMedic || !AnyMedicAwake(character)) &&
+                    __instance.Targets.Any(t => t != character && MedicalKnowledge.NeedsCare(t)))
+                {
+                    __result = 100f - QuietCarePriority;
+                    return;
+                }
+                if (__result < 100f || character.IsMedic) { return; }
                 if (__instance.objectiveManager.IsOrder(__instance)) { return; }
                 if (Config.GetProfile(character)?.FirstAid != true) { return; }
                 var targets = __instance.Targets;
@@ -298,6 +312,12 @@ namespace CrewWorkPriorities
             }
             catch (Exception e) { ModLog.Error("RescueAll.GetTargetPriority", e); }
         }
+
+        /// <summary>First aid for what takes no vitality (Neurotrauma): above tidying and clean-up, below guns and repairs.</summary>
+        private const float QuietCarePriority = 45f;
+
+        private static bool AnyMedicAwake(Character except) =>
+            Character.CharacterList.Any(c => c != except && c.IsMedic && c.IsOnPlayerTeam && !c.IsDead && !c.IsIncapacitated);
 
         /// <summary>Rescue priorities of someone dying within the forecast, and of someone passing out soon (vanilla's go up to 90).</summary>
         private const float DyingPriority = 86f;

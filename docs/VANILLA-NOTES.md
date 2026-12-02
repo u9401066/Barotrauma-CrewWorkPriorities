@@ -66,7 +66,11 @@ To read a class yourself: `ilspycmd -t Barotrauma.AIObjectiveGoTo DedicatedServe
   that `Hull.FindHull` finds nothing there.
 - **Buttons:** to open a door, vanilla uses the closest button connected to it in any way, even if it works a different
   door too. Most buttons toggle, so when two bots press the same one, they cancel each other out. If a hatch's motion
-  sensor sends `set_state`, the hatch closes again as soon as nobody is in range.
+  sensor sends `set_state`, the hatch closes again as soon as nobody is in range. In an interlocked airlock every lever
+  reaches both hatches through its logic gates, so "connected in any way" includes the other door's lever: pressing it
+  opens one hatch and shuts the other.
+- **Halfway through a hatch the character is in no sub:** `Ragdoll.FindHull` sets `Submarine` from the current hull,
+  so `Submarine == null` as soon as `CurrentHull` is. It doesn't mean "clear of the sub".
 - **Loose items never block characters.** Their bodies don't collide. If a bot gets stuck where something is lying, the
   cause is something else, such as a gap or a trap.
 
@@ -105,6 +109,10 @@ To read a class yourself: `ilspycmd -t Barotrauma.AIObjectiveGoTo DedicatedServe
 - **Repair speed** depends on the tool's type and the machine's quality, not on the tool's quality.
 - **First aid:** vanilla's `GetVitalityFactor` counts bleeding twice and looks 10 seconds ahead, but stops at 0. Badly hurt
   patients can therefore score the same, even if one has much less time left. `Triage` uses the time left instead.
+- **First aid priority is 100 minus the lowest vitality factor:** a patient at full vitality ranks 0 and nobody goes, so
+  afflictions that take no vitality (Neurotrauma's organ damage) are never treated unless something else raises it.
+- **A bot's harmless "attack":** `RespondToAttack` ignores damage ≤ 0 from a bot (or the same team), so an affliction
+  without vitality (Neurotrauma's blood loss from a blood draw) makes nobody hostile and costs no reputation.
 - **Invulnerable (`GodMode`) also means immune to pressure:** the bot then doesn't look for a suit.
 
 ## Server

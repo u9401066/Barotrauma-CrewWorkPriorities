@@ -32,7 +32,7 @@ namespace CrewWorkPriorities
             foreach (var pack in doc.Root?.Elements("Pack") ?? Enumerable.Empty<XElement>())
             {
                 string mods = (string)pack.Attribute("mod") ?? "";
-                if (!Enabled(mods)) { continue; }
+                if (!Config.AnyEnabled(mods)) { continue; }
                 foreach (var e in pack.Elements())
                 {
                     switch (e.Name.LocalName)
@@ -41,6 +41,9 @@ namespace CrewWorkPriorities
                         case "Avoid":
                             foreach (var item in Ids(e, "item")) { avoid.Add((item, (string)e.Attribute("limb") ?? "", (string)e.Attribute("why") ?? "")); }
                             break;
+                        case "Hold":
+                            foreach (var id in Ids(e, "affliction")) { holds.Add((id, (string)e.Attribute("why") ?? "", Ids(e, "item").Where(i => ItemPrefab.Prefabs.ContainsKey(i)).ToArray())); }
+                            break;
                         case "Procedure":
                             procedures.Add(((string)e.Attribute("id") ?? "?", (string)e.Attribute("steps") ?? "", (string)e.Attribute("note") ?? ""));
                             break;
@@ -48,13 +51,6 @@ namespace CrewWorkPriorities
                     }
                 }
             }
-        }
-
-        /// <summary>Any of the comma-separated package names is enabled (case-insensitive).</summary>
-        private static bool Enabled(string mods)
-        {
-            var names = mods.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            return names.Any(n => ContentPackageManager.EnabledPackages.All.Any(p => string.Equals(p.Name, n, StringComparison.OrdinalIgnoreCase)));
         }
 
         private static Identifier[] Ids(XElement e, string attribute) =>
@@ -97,6 +93,8 @@ namespace CrewWorkPriorities
                         Temporary = (bool?)e.Attribute("temporary") ?? false,
                         Then = (string)e.Attribute("then") ?? "",
                         Note = (string)e.Attribute("note") ?? "",
+                        From = float.TryParse((string)e.Attribute("from"), out float from) ? from : 0f,
+                        OrWith = (string)e.Attribute("orwith") ?? "",
                     });
                 }
             }

@@ -9,8 +9,11 @@
          limb="部位：torso、head、arms、legs、leftarm…（不寫：病症所在的部位，或任何部位）"
          requires="要先有的病症ID,…" forbids="不能有的病症ID,…"
          skill="技能檢定，例如 medical:40、surgery:30（失敗可能傷到病人）"
-         temporary="true：只是暫時撐住" then="之後要做的事" note="說明" />
+         temporary="true：只是暫時撐住" then="之後要做的事" note="說明"
+         from="病症強度到這個值才用" orwith="有這些病症時不管強度都用" />
   <Avoid item="物品ID,…" limb="部位（不寫：任何部位）" why="原因" />：絕對不要這樣用。
+  <Hold affliction="病症ID,…" item="物品ID,…" why="原因" />：有這個病症時（例如在停滯袋裡）沒人治療這個病人；
+    item（可省略）是會造成這個狀態的物品，乘客評估時船上有就會提醒「撐不住時可以讓病情暫停」。
   <Procedure id="名稱" steps="步驟" note="說明" />：多步驟處置（之後的醫療階段會照這個執行）。
 -->
 <Medical>
@@ -30,11 +33,14 @@
     <Treat item="defibrillator" affliction="fibrillation,increasedheartrate" skill="medical:60" effect="50" note="要裝電池；成功機率看醫療技能" />
     <Treat item="autocpr" affliction="cardiacarrest" effect="40" note="穿在病人的外衣欄、要電池、不能在水裡；持續做 CPR" />
     <Treat item="streptokinase" affliction="heartattack,hemotransfusionshock" forbids="stroke" effect="60" note="有中風時會讓中風惡化" />
-    <Treat item="immunosuppressant" affliction="hemotransfusionshock" skill="medical:10" effect="30" note="降低免疫反應；失敗可能敗血症" />
     <!-- 胸腔 -->
     <Treat item="needle" affliction="pneumothorax,tamponade" limb="torso" forbids="retractedskin" skill="medical:20" temporary="true" then="開刀後引流或縫合" effect="60"
            note="只能用在軀幹；沒有氣胸或心包填塞時反而造成氣胸；失敗會器官損傷與出血" />
     <Treat item="drainage" affliction="pneumothorax" limb="torso" requires="retractedskin" effect="100" note="軀幹開刀撐開後才能用" />
+    <!-- 失血：30 以下又止住血就讓它自己恢復；30–45 先打食鹽水／林格氏液撐血壓；45 以上（或心室顫動、心跳停止）才輸血 -->
+    <Treat item="antibloodloss1,ringerssolution" affliction="bloodloss" from="30" effect="40" note="不補血量，只撐血壓（一袋約 3 分鐘）；兩種一起用酸鹼會抵銷" />
+    <Treat item="antibloodloss2" affliction="bloodloss" from="45" orwith="fibrillation,cardiacarrest" effect="100" note="O- 血袋：失血 45 以上才用" />
+
     <!-- 呼吸與缺氧 -->
     <Treat item="bvm" affliction="respiratoryarrest" effect="50" note="要裝氧氣瓶；裝氧化石瓶還能解除呼吸停止" />
     <Treat item="bvm" affliction="oxygenlow" effect="50" note="要裝氧氣瓶" />
@@ -45,6 +51,9 @@
     <!-- 傷口與感染 -->
     <Treat item="ointment" affliction="burn" skill="medical:10" effect="30" note="只處理到 50 的燒傷" />
     <Treat item="tweezers" affliction="foreignbody" skill="surgery:30" effect="60" note="最好開刀時用；不開刀只能取槍傷、爆炸傷裡的異物，而且會造成創傷性休克" />
+
+    <!-- 有這個病症時不治療（<Hold affliction why />） -->
+    <Hold affliction="stasis" item="stasisbag" why="在停滯袋裡：病情暫停，打藥、電擊都是浪費，先送到能治療的地方" />
 
     <!-- 絕對不要這樣用 -->
     <Avoid item="tourniquet" limb="head" why="頭部上止血帶會致命" />

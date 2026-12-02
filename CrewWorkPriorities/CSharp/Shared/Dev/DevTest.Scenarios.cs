@@ -58,6 +58,7 @@ namespace CrewWorkPriorities
             ("triage", "[off] [swap]", "醫師和兩個倒下的人：先救剩下時間少的嗎；off：不看預測", p => TriageTest(p.Contains("off"), p.Contains("swap"))),
             ("fuel", "[same|heavy|double|keep]", "快用完的燃料棒：該換、換成重的、多了一支要拿出來、不該換", FuelScenario),
             ("fire", "[off]", "有一個 bot 的房間起火：派誰去、還有誰會去、多久滅掉", FireScenario),
+            ("passenger", "[病症:強度[:部位] …] [urgent=秒]", "任務乘客受傷：醫官先評估報告、只有一位照護者、藥留給船員；危急後才加幫手", PassengerScenario),
             ("hurt", "病症:強度[:部位] …", "任意病症（例如 Neurotrauma 的 dislocation:100:LeftArm pneumothorax:60）放在一個不是醫師的 bot 身上：誰治療、用什麼、病症怎麼變", HurtScenario),
             ("smoke", "[closed] [off]", "兩個房間外起火（沒有煙霧偵測器）：聞不聞得到煙、有沒有人照著煙找到火；closed：起火房間的門關著", SmokeScenario),
             ("blast", "", "沒人看得到的房間裡爆炸（沒有傷害）：誰聽到、有沒有人去看", p => NoiseScenario(p, blast: true)),

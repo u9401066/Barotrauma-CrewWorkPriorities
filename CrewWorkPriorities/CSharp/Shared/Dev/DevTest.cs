@@ -26,6 +26,7 @@ namespace CrewWorkPriorities
         public static void Init()
         {
             if (!File.Exists(Flag)) { return; }
+            Config.Testing = true;
             LuaCsSetup.Instance.Hook.Add("think", "cwp.devtest", (object[] args) =>
             {
                 Think();

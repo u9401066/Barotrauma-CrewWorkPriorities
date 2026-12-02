@@ -47,6 +47,12 @@ namespace CrewWorkPriorities
             /// <summary>Only buys time; the real treatment comes after (<see cref="Then"/>).</summary>
             public bool Temporary;
             public string Then = "", Note = "";
+            /// <summary>The affliction it is for (set when added).</summary>
+            public Identifier For;
+            /// <summary>Only from this strength of <see cref="For"/> on (blood only from 45 blood loss)…</summary>
+            public float From;
+            /// <summary>…unless one of these is there (fibrillation, cardiac arrest).</summary>
+            public string OrWith = "";
         }
 
         /// <summary>What CWP knows about one affliction.</summary>
@@ -75,6 +81,8 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<Identifier, Condition> conditions = new Dictionary<Identifier, Condition>();
         private static readonly List<(Identifier Item, string Limb, string Why)> avoid = new List<(Identifier, string, string)>();
         private static readonly List<(string Id, string Steps, string Note)> procedures = new List<(string, string, string)>();
+        /// <summary>medical.xml &lt;Hold&gt;: while one of these is on someone, nobody treats them (a stasis bag).</summary>
+        private static readonly List<(Identifier Affliction, string Why, Identifier[] Items)> holds = new List<(Identifier, string, Identifier[])>();
         private static readonly List<string> tableWarnings = new List<string>();
         private static bool built;
 
@@ -104,6 +112,7 @@ namespace CrewWorkPriorities
             conditions.Clear();
             avoid.Clear();
             procedures.Clear();
+            holds.Clear();
             tableWarnings.Clear();
             try
             {
@@ -172,7 +181,8 @@ namespace CrewWorkPriorities
             {
                 foreach (var pack in NtBridge.BloodPacks())
                 {
-                    Add(bloodloss, new Remedy { Item = pack.ToIdentifier(), Effect = 100f, Source = Source.Neurotrauma, Note = "血型要相容（O- 都可以）" });
+                    Add(bloodloss, new Remedy { Item = pack.ToIdentifier(), Effect = 100f, Source = Source.Neurotrauma, From = 45f, OrWith = "fibrillation,cardiacarrest",
+                        Note = "血型要相容；失血 45 以上（或心室顫動、心跳停止）才用，30–45 先打食鹽水" });
                 }
             }
             if (conditions.TryGetValue("dislocation".ToIdentifier(), out var dislocation))
@@ -187,6 +197,7 @@ namespace CrewWorkPriorities
         /// <summary>Adds the remedy unless the same item from the same source is there already.</summary>
         private static void Add(Condition c, Remedy remedy)
         {
+            remedy.For = c.Prefab.Identifier;
             if (c.Remedies.Any(r => r.Item == remedy.Item && r.Source == remedy.Source)) { return; }
             c.Remedies.Add(remedy);
         }
@@ -195,13 +206,26 @@ namespace CrewWorkPriorities
         public static IEnumerable<Remedy> RemediesFor(Identifier affliction) =>
             Of(affliction)?.Remedies.Where(r => r.Effect > 0f).OrderByDescending(r => r.Effect) ?? Enumerable.Empty<Remedy>();
 
+        /// <summary>Why nobody should treat this patient now (medical.xml &lt;Hold&gt;), or null.</summary>
+        public static string OnHold(Character patient)
+        {
+            Build();
+            if (holds.Count == 0 || patient?.CharacterHealth == null) { return null; }
+            foreach (var a in patient.CharacterHealth.GetAllAfflictions())
+            {
+                if (a.Strength <= 0.1f) { continue; }
+                foreach (var (id, why, _) in holds) { if (a.Identifier == id) { return why; } }
+            }
+            return null;
+        }
+
         /// <summary>Never use this item there (medical.xml &lt;Avoid&gt;): why, or null.</summary>
-        public static string Avoided(Identifier item, LimbType limb)
+        public static string Avoided(Identifier item, LimbType? limb)
         {
             Build();
             foreach (var (id, where, why) in avoid)
             {
-                if (id == item && (where.Length == 0 || LimbMatches(where, limb))) { return why; }
+                if (id == item && (where.Length == 0 || (limb.HasValue && LimbMatches(where, limb.Value)))) { return why; }
             }
             return null;
         }

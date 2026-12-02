@@ -93,12 +93,20 @@ namespace CrewWorkPriorities
         {
             if (!Active) { return; }
             var patient = health.Character;
+            // In a stasis bag (medical.xml <Hold>): nothing works on a paused patient, so nothing is used.
+            if (OnHold(patient) != null)
+            {
+                suitability.Clear();
+                return;
+            }
             var on = Present(health, limb).ToList();
-            var where = limb?.type ?? LimbType.Torso;
+            // No limb: the whole patient (what to fetch). Limb rules only apply when a limb is given (a tourniquet is
+            // never for the torso, but it is for this patient's leg: without this it was never fetched).
+            LimbType? where = limb?.type;
             // Kept from vanilla bots by a treatment threshold above the maximum: treated when a known remedy allows it.
             foreach (var a in on)
             {
-                if (a.Prefab.TreatmentThreshold <= a.Prefab.MaxStrength || Of(a.Identifier) is not Condition c) { continue; }
+                if (a.Prefab.IsBuff || a.Prefab.TreatmentThreshold <= a.Prefab.MaxStrength || Of(a.Identifier) is not Condition c) { continue; }
                 foreach (var r in c.Remedies)
                 {
                     if (r.Source == Source.Declared || r.Effect <= 0f || !Holds(r, health, on, where)) { continue; }
@@ -121,13 +129,16 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>The afflictions a treatment on this limb works on (all of them when no limb is given).</summary>
+        /// <summary>
+        /// The afflictions on this limb (all of them when no limb is given), buffs included: what a treatment needs first
+        /// or mustn't meet is often one (Neurotrauma's "bandaged" under a cast), so without them a cast never went on.
+        /// </summary>
         private static IEnumerable<Affliction> Present(CharacterHealth health, Limb limb) =>
-            health.GetAllAfflictions().Where(a => a.Strength > 0f && !a.Prefab.IsBuff &&
+            health.GetAllAfflictions().Where(a => a.Strength > 0f &&
                 (limb == null || !a.Prefab.LimbSpecific || health.GetAfflictionLimb(a) == limb));
 
         /// <summary>Why not (null: fine): the item's known remedies for what is there all fail their conditions.</summary>
-        private static string Blocked(Identifier item, CharacterHealth health, List<Affliction> on, LimbType where)
+        private static string Blocked(Identifier item, CharacterHealth health, List<Affliction> on, LimbType? where)
         {
             bool any = false;
             foreach (var a in on)
@@ -143,11 +154,14 @@ namespace CrewWorkPriorities
             return any ? "條件不符" : null;
         }
 
-        private static bool Holds(Remedy r, CharacterHealth health, List<Affliction> on, LimbType where)
+        private static bool Holds(Remedy r, CharacterHealth health, List<Affliction> on, LimbType? where)
         {
-            if (r.Limb.Length > 0 && !LimbMatches(r.Limb, where)) { return false; }
+            if (r.Limb.Length > 0 && where.HasValue && !LimbMatches(r.Limb, where.Value)) { return false; }
             foreach (var id in Split(r.Requires)) { if (!on.Any(a => a.Identifier == id)) { return false; } }
             foreach (var id in Split(r.Forbids)) { if (on.Any(a => a.Identifier == id)) { return false; } }
+            // Not for a little of it (a whole blood pack for 10 blood loss), unless something urgent is there.
+            if (r.From > 0f && health.GetAllAfflictions().Where(a => a.Identifier == r.For).Select(a => a.Strength).DefaultIfEmpty(0f).Max() < r.From &&
+                !Split(r.OrWith).Any(id => health.GetAllAfflictions().Any(a => a.Identifier == id && a.Strength > 0f))) { return false; }
             return true;
         }
 
@@ -227,19 +241,22 @@ namespace CrewWorkPriorities
         /// (with Neurotrauma, wounds such as an arterial cut take no vitality, so vitality alone misses them).
         /// </summary>
         public static bool NeedsCare(Character c) =>
-            Active && c?.CharacterHealth != null && !c.IsDead && c.CharacterHealth.GetAllAfflictions().Any(a => NeedsCare(a));
+            Active && c?.CharacterHealth != null && !c.IsDead && OnHold(c) == null && c.CharacterHealth.GetAllAfflictions().Any(a => NeedsCare(a, c.CharacterHealth));
 
         /// <summary>
         /// Worth treating: 10 or more (and at least its treatment threshold), not a symptom, and something known treats it.
         /// One kept from vanilla bots (threshold above its maximum: a bandage, a tourniquet or a cast that is on) only counts
         /// when CWP knows a treatment of its own for it (the arterial cut), so nobody cuts a bandage off.
         /// </summary>
-        private static bool NeedsCare(Affliction a)
+        private static bool NeedsCare(Affliction a, CharacterHealth health)
         {
             if (a.Prefab.IsBuff || a.Strength < 10f || Of(a.Identifier) is not Condition k || k.Symptom) { return false; }
             bool suppressed = a.Prefab.TreatmentThreshold > a.Prefab.MaxStrength;
             if (!suppressed && a.Strength < a.Prefab.TreatmentThreshold) { return false; }
-            return k.Remedies.Any(r => r.Effect > 0f && (!suppressed || r.Source != Source.Declared));
+            // A declaration is replaced by CWP's own entry for the same item (which may only start at some strength).
+            return k.Remedies.Any(r => r.Effect > 0f && (!suppressed || r.Source != Source.Declared) &&
+                !(r.Source == Source.Declared && k.Remedies.Any(o => o.Source != Source.Declared && o.Item == r.Item)) &&
+                (r.From <= 0f || a.Strength >= r.From || Split(r.OrWith).Any(id => health.GetAllAfflictions().Any(x => x.Identifier == id && x.Strength > 0f))));
         }
 
         /// <summary>The rescuer has something it could still give (asked like vanilla asks, with its filters).</summary>

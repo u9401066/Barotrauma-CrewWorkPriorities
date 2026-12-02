@@ -4,6 +4,41 @@ All notable changes. Versions before 2.6.0 targeted Barotrauma 1.13; from 2.6.0 
 plugin. The in-game documentation (`priorities.xml`, Traditional Chinese) has the full notes per version.
 [繁體中文](CHANGELOG.zh-TW.md)
 
+## [2.17.0] - 2026-12-03
+
+Fixes from a Neurotrauma campaign: a patient transport, an escort and a fabricator that kept failing. Checked on
+Barotrauma 1.15.34.1.
+
+### Added
+- **Passengers looked over first (`<Passengers care>`):** the medic who reaches a passenger reports on the radio what they
+  have, what would treat it and how many are aboard, what can't be done aboard, and how long they have. Until it's urgent
+  one caretaker treats them and the last 2 of each supply stay for the crew; when it's urgent the medic and one helper act
+  with anything aboard. A mission patient no longer uses up the ship's medicine in the first minutes.
+- **Fabrication (`Work/Fabrication`):** the husk cure, ammo boxes and the medical kit are made the same way. A busy
+  fabricator or one with a full output is skipped; finished items blocking it are taken out after 30 s; materials left in a
+  fabricator may be used; why a batch failed is logged and a batch that was only interrupted is retried after a minute.
+- **Fuel at every port and departure:** reactors plus usable spares, how many minutes that lasts at the measured burn (the
+  last voyage's in port) and the spent rods to recycle. Too little at sea is said on the radio (`<ReactorFuel reserve
+  reserverods warn>`).
+- **Paralysis:** the forecast knows that paralysis at its maximum means not moving; an escort team without an antidote is
+  called home when someone gets paralysed; escorts carry one antidote; a guard badly hurt or half paralysed stops attacking.
+
+### Changed
+- **Blood types** come from Neurotrauma's donor card in the ID card first (shared with NT Medical Records), and the record
+  is kept per campaign save, per character; never written in sandbox or while testing. The old shared file is taken over
+  by name.
+- **With Neurotrauma:** everyone carries a tourniquet (the medic three), the medic one antibiotic gel instead of four, no
+  morphine for wounds, and the medic carries the handheld health scanner (Neurotrauma's can't be worn). `mod`/`notmod` on
+  `<Carry>`/`<Wear>` keep vanilla lines unchanged.
+- A medic's medical gear (a defibrillator) gets a fresh battery during fights too.
+
+### Fixed
+- First aid for what takes no vitality (Neurotrauma's organ damage at full vitality) ranked 0 and nobody went.
+- Escorts swam back into the hatch over and over (25 s at one hatch): once on the way out they finish getting out.
+- An interlocked airlock: the escort pressed the lever of the other door seven times; a lever that didn't open the door is
+  now skipped.
+- The port checklist's in-reactor fuel line ("剩 42") replaced by the fuel outlook.
+
 ## [2.16.0] - 2026-12-02
 
 Bots act on what they can perceive, treat Neurotrauma injuries, and look after supplies, weapons and fuel better.

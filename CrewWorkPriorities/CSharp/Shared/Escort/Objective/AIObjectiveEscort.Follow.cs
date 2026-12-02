@@ -61,8 +61,9 @@ namespace CrewWorkPriorities
             var charge = Charge;
             // Vanilla only finds the way from a room to someone out in the water within 5 m of the hull (it swims to the
             // nearest gap); farther out it plans a path it never finds and stands there ("沒法到那兒！"). So first out
-            // through a way out: the one the charge took, or the nearest to them.
-            if (NeedsWayOut(charge))
+            // through a way out: the one the charge took, or the nearest to them. Once on the way out it goes all the way:
+            // handed back to vanilla with its head through the hatch, it swam back in and started over (25 s at one hatch).
+            if ((leave != null && subObjectives.Contains(leave)) || NeedsWayOut(charge))
             {
                 RemoveSubObjective(ref follow);
                 ActExit(deltaTime);
@@ -73,7 +74,11 @@ namespace CrewWorkPriorities
             // Out of sight: along the route they swam (Travel.FollowOutside).
             var goTo = EnsureFollow();
             // In open water a straight swim (the level's waypoints often don't reach where the charge is).
-            if (goTo != null && character.CurrentHull == null) { goTo.UsePathingOutside = !(outside && (Trail.InSight(character, charge) || Detour(charge))); }
+            if (goTo != null && character.CurrentHull == null)
+            {
+                // Just out of the hatch: straight away from it first (the path starts at the hatch's waypoint, back inside).
+                goTo.UsePathingOutside = !(Timing.TotalTime < straightUntil || (outside && (Trail.InSight(character, charge) || Detour(charge))));
+            }
             ForceWalkTemporarily = goTo != null && !goTo.ShouldRun(true);
             if (goTo != null && goTo.IsCloseEnough) { Scooters.PutAway(character, charge); }
         }
@@ -101,6 +106,10 @@ namespace CrewWorkPriorities
         private AIObjectiveLeaveSub leave;
         private Hull lastChargeHull;
         private double leaveRetry;
+        private double straightUntil;
+        /// <summary>Ways out started for this order (more than one: it came back in).</summary>
+        private int exits;
+        private const double StraightAfterExit = 4.0;
 
         /// <summary>Aboard (suited, or not needing a suit) while the charge is away and too far for vanilla's gap seeking.</summary>
         private bool NeedsWayOut(Character charge)
@@ -108,6 +117,9 @@ namespace CrewWorkPriorities
             if (charge == null || character.CurrentHull == null || !WorldState.IsCrewSub(character.Submarine) || !Escort.IsAway(charge)) { return false; }
             // Docked to where the charge is: the docking hatch joins the paths.
             if (charge.Submarine != null && character.Submarine.IsConnectedTo(charge.Submarine)) { return false; }
+            // Vanilla gave up on the way to them a moment ago ("沒法到那兒"): out through the exit even when they're close.
+            double now = Timing.TotalTime;
+            if (now < followRetry && now >= noSuitUntil && HumanAIController.HasDivingSuit(character)) { return true; }
             return Vector2.DistanceSquared(character.WorldPosition, charge.WorldPosition) > 450f * 450f;
         }
 
@@ -129,8 +141,13 @@ namespace CrewWorkPriorities
             TryAddSubObjective(ref leave,
                 () => new AIObjectiveLeaveSub(character, objectiveManager, () => Charge?.WorldPosition ?? character.WorldPosition,
                     () => Escort.IsExit(lastChargeHull) ? lastChargeHull : null,
-                    $"{charge.Name} 已經在外面（{Vector2.Distance(character.WorldPosition, charge.WorldPosition) / 100f:0} 公尺）"),
-                onCompleted: () => RemoveSubObjective(ref leave),
+                    // No distance in it: the same line is said once (it said it 11 times, each a few metres different).
+                    $"{charge.Name} 已經在外面{(++exits > 1 ? $"（第 {exits} 次出艙）" : "")}"),
+                onCompleted: () =>
+                {
+                    RemoveSubObjective(ref leave);
+                    straightUntil = Timing.TotalTime + StraightAfterExit;
+                },
                 onAbandon: () =>
                 {
                     RemoveSubObjective(ref leave);

@@ -19,6 +19,12 @@ namespace CrewWorkPriorities
             public static bool Relieve = true;
             /// <summary>Automatic control keeps the heat steady when rods are added, taken out or burn out.</summary>
             public static bool Balance = true;
+            /// <summary>Fuel for less than this many minutes (reactors plus spares, at the measured burn) is too little.</summary>
+            public static float Reserve = 20f;
+            /// <summary>With no burn measured yet: less than this many rods in all is too little.</summary>
+            public static float ReserveRods = 2f;
+            /// <summary>Say it on the radio at sea when the fuel gets that low.</summary>
+            public static bool Warn = true;
 
             public static void Load(SectionReader r)
             {
@@ -28,6 +34,9 @@ namespace CrewWorkPriorities
                 Fresh = r.Float("fresh", 50f, 10f, 100f);
                 Relieve = r.Bool("relieve", true);
                 Balance = r.Bool("balance", true);
+                Reserve = r.Float("reserve", 20f, 0f, 600f);
+                ReserveRods = r.Float("reserverods", 2f, 0f, 20f);
+                Warn = r.Bool("warn", true);
             }
         }
     }

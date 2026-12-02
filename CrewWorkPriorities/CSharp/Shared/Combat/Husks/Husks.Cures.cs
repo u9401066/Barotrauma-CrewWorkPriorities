@@ -24,13 +24,13 @@ namespace CrewWorkPriorities
                 if (!cure) { antibiotics++; continue; }
                 cureAboard++;
                 // Vanilla never takes from a fabricator ("don't take" tag); a finished one is collected first.
-                if (holder == null ? !InFabricator(item) : holder.IsBot) { cureReachable++; }
+                if (holder == null ? !Fabrication.InFabricator(item) : holder.IsBot) { cureReachable++; }
             }
         }
 
         private static string PlanText(Plan plan)
         {
-            if (plan.Fabricator == null) { return "船上沒有能合成它的製造機。"; }
+            if (plan.Fabricator == null) { return plan.Busy != null ? $"現在不能合成：{plan.Busy}。" : "船上沒有能合成它的製造機。"; }
             if (plan.Step == null) { return $"合成還缺：{string.Join("、", plan.Missing)}。"; }
             string target = plan.Step.Recipe.TargetItem.Name.Value;
             return plan.Intermediate
@@ -143,13 +143,12 @@ namespace CrewWorkPriorities
             running = null;
         }
 
-        internal static bool InFabricator(Item item) => item.Container?.GetComponent<Fabricator>() != null;
 
         /// <summary>A finished cure waiting in a fabricator: the crafter takes it so vanilla treatment can use it.</summary>
         private static bool Collect(Character bot, AIObjectiveManager manager, float priority)
         {
             var item = Item.ItemList.FirstOrDefault(i =>
-                !i.Removed && IsCure(i.Prefab) && i.Condition > 0f && InFabricator(i) && i.ParentInventory?.Locked == false &&
+                !i.Removed && IsCure(i.Prefab) && i.Condition > 0f && Fabrication.InFabricator(i) && i.ParentInventory?.Locked == false &&
                 WorldState.IsCrewSub(i.Submarine) && !bot.IsItemTakenBySomeoneElse(i));
             if (item == null) { return false; }
             Managed.Prune(manager, below: priority);
@@ -205,100 +204,27 @@ namespace CrewWorkPriorities
             return relevant;
         }
 
-        internal static List<Fabricator> Fabricators()
-        {
-            var list = new List<Fabricator>();
-            foreach (var item in Item.ItemList)
-            {
-                if (item.Removed || item.Condition <= 0f || !WorldState.IsCrewSub(item.Submarine)) { continue; }
-                if (item.GetComponent<Fabricator>() is Fabricator fab && fab.InputContainer != null && fab.OutputContainer != null) { list.Add(fab); }
-            }
-            return list;
-        }
-
-        internal static Fabricator FabricatorFor(List<Fabricator> fabs, FabricationRecipe recipe, Character bot)
-        {
-            if (recipe.RequiredMoney > 0 || recipe.HideForNonTraitors) { return null; }
-            return fabs
-                .Where(f => f.fabricationRecipes.ContainsKey(recipe.RecipeHash) && !f.MissingRequiredRecipe(recipe, bot) && f.Item.IsInteractable(bot) &&
-                    !(f.fabricationLimits.TryGetValue(recipe.RecipeHash, out int left) && left <= 0))
-                .OrderBy(f => f.fabricatedItem != null ? 1 : 0)
-                .ThenBy(f => Vector2.DistanceSquared(f.Item.WorldPosition, bot.WorldPosition))
-                .FirstOrDefault();
-        }
-
-        /// <summary>Ingredients the bot may use: its own, or loose/stored on our sub and not locked away. Own and nearest first.</summary>
-        private static List<Item> Pool(Character bot) => Pool(bot, Relevant());
-
-        internal static List<Item> Pool(Character bot, HashSet<ItemPrefab> wanted)
-        {
-            var list = new List<Item>();
-            foreach (var item in Item.ItemList)
-            {
-                if (item.Removed || !wanted.Contains(item.Prefab) || item.ParentInventory?.Locked == true) { continue; }
-                if (item.GetRootInventoryOwner() != bot)
-                {
-                    if (!Loadout.IsRestockSource(item, bot) || Armory.IsLocked(item, bot) || NoTake(item)) { continue; }
-                    var root = item.GetRootInventoryOwner();
-                    if (!WorldState.IsCrewSub(item.Submarine ?? root?.Submarine)) { continue; }
-                }
-                list.Add(item);
-            }
-            return list
-                .OrderBy(i => i.GetRootInventoryOwner() == bot ? 0 : 1)
-                .ThenBy(i => Vector2.DistanceSquared(i.WorldPosition, bot.WorldPosition))
-                .ToList();
-        }
-
-        private static bool NoTake(Item item)
-        {
-            // Fabricator slots are tagged "don't take", but leftovers and finished batches are fair game here.
-            if (InFabricator(item)) { return false; }
-            for (var parent = item.Container; parent != null; parent = parent.Container)
-            {
-                if (parent.HasTag(DontTakeItems)) { return true; }
-            }
-            return false;
-        }
-
-        /// <summary>Picks ingredients for one batch; on success they are reserved. Returns the requirements that can't be met.</summary>
-        internal static List<FabricationRecipe.RequiredItem> Gather(FabricationRecipe recipe, List<Item> pool, HashSet<Item> reserved, out List<Item> items)
-        {
-            items = new List<Item>();
-            var missing = new List<FabricationRecipe.RequiredItem>();
-            var taken = new HashSet<Item>(reserved);
-            foreach (var req in recipe.RequiredItems)
-            {
-                for (int n = 0; n < req.Amount; n++)
-                {
-                    var item = pool.FirstOrDefault(i => !taken.Contains(i) && req.MatchesItem(i) && req.IsConditionSuitable(i.ConditionPercentage));
-                    if (item == null)
-                    {
-                        missing.Add(req);
-                        break;
-                    }
-                    taken.Add(item);
-                    items.Add(item);
-                }
-            }
-            if (missing.Count == 0) { reserved.UnionWith(items); }
-            return missing;
-        }
+        /// <summary>Ingredients the bot may use for the cure (<see cref="Fabrication.Pool"/>).</summary>
+        private static List<Item> Pool(Character bot) => Fabrication.Pool(bot, Relevant());
 
         /// <summary>The cure if everything is aboard, otherwise a missing ingredient one recipe down; else what's missing.</summary>
         private static Plan MakePlan(Character bot)
         {
             var plan = new Plan();
             if (bot == null || Cures.Count == 0) { return plan; }
-            var fabs = Fabricators();
+            var fabs = Fabrication.Fabricators();
             var pool = Pool(bot);
             foreach (var recipe in Cures.SelectMany(c => c.FabricationRecipes.Values))
             {
-                var fab = FabricatorFor(fabs, recipe, bot);
-                if (fab == null) { continue; }
+                var fab = Fabrication.FabricatorFor(fabs, recipe, bot);
+                if (fab == null)
+                {
+                    plan.Busy ??= Fabrication.WhyNot(fabs, recipe, bot);
+                    continue;
+                }
                 plan.Fabricator ??= fab.Item.Name;
                 var reserved = new HashSet<Item>();
-                var missing = Gather(recipe, pool, reserved, out var items);
+                var missing = Fabrication.Gather(recipe, pool, reserved, out var items);
                 if (missing.Count == 0)
                 {
                     plan.Step = new Step { Fab = fab, Recipe = recipe, Items = items };
@@ -315,9 +241,9 @@ namespace CrewWorkPriorities
                     {
                         foreach (var subRecipe in prefab.FabricationRecipes.Values)
                         {
-                            var subFab = FabricatorFor(fabs, subRecipe, bot);
+                            var subFab = Fabrication.FabricatorFor(fabs, subRecipe, bot);
                             if (subFab == null) { continue; }
-                            var m = Gather(subRecipe, pool, reserved, out var subItems);
+                            var m = Fabrication.Gather(subRecipe, pool, reserved, out var subItems);
                             if (m.Count == 0)
                             {
                                 sub = new Step { Fab = subFab, Recipe = subRecipe, Items = subItems };

@@ -21,6 +21,8 @@ namespace CrewWorkPriorities
         private const double PollInterval = 5.0;
 
         public static bool Enabled = true;
+        /// <summary>The test harness is on (devtest.flag): nothing is written into the player's records.</summary>
+        public static bool Testing;
         public static bool DisableUnlisted = true;
         public static float TopPriority = AIObjectiveManager.LowestOrderPriority - 1;
         public static float Step = 3f;
@@ -47,6 +49,13 @@ namespace CrewWorkPriorities
         public static int Version { get; private set; }
 
         public static bool IsAuthority => GameMain.NetworkMember == null || GameMain.NetworkMember.IsServer;
+
+        /// <summary>Any of the comma-separated package names is enabled (case-insensitive): medical.xml packs, mod="…"/notmod="…" in profiles.</summary>
+        internal static bool AnyEnabled(string mods)
+        {
+            var names = (mods ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            return names.Any(n => ContentPackageManager.EnabledPackages.All.Any(p => string.Equals(p.Name, n, StringComparison.OrdinalIgnoreCase)));
+        }
 
         public static readonly Identifier[] DefaultManualOnly = new[]
         {

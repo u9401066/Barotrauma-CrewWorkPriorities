@@ -100,6 +100,7 @@ namespace CrewWorkPriorities
         public static void Reset()
         {
             watches.Clear();
+            ResetWarning();
             jobs.Clear();
             badSpares.Clear();
             heats.Clear();
@@ -134,6 +135,7 @@ namespace CrewWorkPriorities
                 }
                 Check(mainSub, watch, now);
             }
+            WarnIfLow(now);
         }
 
         private static void Scan()

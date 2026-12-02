@@ -95,6 +95,8 @@ namespace CrewWorkPriorities
                     // A burn treatment and a painkiller: these vanilla ones or anything treating as well (modded ones too).
                     (new[] { EscortRole.Guard, EscortRole.Assist }, Entry("antibleeding2", 1, "burn")),
                     (new[] { EscortRole.Guard, EscortRole.Assist }, Entry("antidama1", 1, "damage")),
+                    // Paralysis grows by itself once it's there (a paralytic shark's bite) and only this turns it back.
+                    (new[] { EscortRole.Guard, EscortRole.Assist, EscortRole.Medic }, Entry("antiparalysis", 1, "paralysis")),
                 };
             }
         }

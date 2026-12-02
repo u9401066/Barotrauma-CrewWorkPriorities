@@ -10,10 +10,13 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// 血型 (blood types, Neurotrauma). Everyone has a blood type (a hidden affliction such as a_negative), but nobody
-    /// knows it until a blood analyser was used on them, by a player or a bot. From then on the crew remembers it, across
-    /// rounds (ModConfigs/CrewWorkPriorities/bloodtypes.xml, by name: reinstalling the mod doesn't lose it). A transfusion
-    /// for someone whose type is known uses compatible blood, the same type first (O- is kept for the unknown); without
-    /// it only O-. Packs are named after the type (bloodpacka_negative), O- is antibloodloss2.
+    /// knows it until it was tested. What the crew knows, in this order: the donor card in the person's ID card
+    /// (Neurotrauma puts it there when blood is drawn and analysed; NT Medical Records reads the same card), then what a
+    /// blood analyser showed this round, then the campaign's own record (ModConfigs/CrewWorkPriorities/
+    /// bloodtypes_[mp_]save.xml, per character, written only in a campaign and never while testing; passengers are
+    /// only remembered for the round). A transfusion for someone whose type is known uses compatible blood, the same
+    /// type first (O- is kept for the unknown); without it only O-. Packs are named after the type
+    /// (bloodpacka_negative), O- is antibloodloss2.
     /// </summary>
     internal static partial class BloodTypes
     {
@@ -25,24 +28,67 @@ namespace CrewWorkPriorities
                 args: new[] { typeof(Character), typeof(Character), typeof(Limb) })
         };
 
+        private static readonly Identifier DonorCard = "donorcard".ToIdentifier();
+        /// <summary>The campaign record, by character (<see cref="Key"/>).</summary>
         private static readonly Dictionary<string, string> known = new Dictionary<string, string>();
-        private static bool loaded;
+        /// <summary>Tested this round but not for the record (passengers, outside a campaign, while testing).</summary>
+        private static readonly Dictionary<Character, string> thisRound = new Dictionary<Character, string>();
+        /// <summary>The old shared file (by name, before 2.16.1): taken over into the campaign record when the name turns up there.</summary>
+        private static Dictionary<string, string> oldByName;
+        private static string loadedFor;
 
-        private static string FilePath => Path.Combine(SaveUtil.DefaultSaveFolder, "ModConfigs", "CrewWorkPriorities", "bloodtypes.xml");
+        private static string Folder => Path.Combine(SaveUtil.DefaultSaveFolder, "ModConfigs", "CrewWorkPriorities");
+
+        /// <summary>This campaign's record, or null outside a campaign or while testing.</summary>
+        private static string FilePath
+        {
+            get
+            {
+                if (Config.Testing || GameMain.GameSession?.GameMode is not CampaignMode) { return null; }
+                string save = GameMain.GameSession.DataPath.SavePath;
+                if (string.IsNullOrEmpty(save)) { return null; }
+                return Path.Combine(Folder, $"bloodtypes_{(GameMain.NetworkMember != null ? "mp_" : "")}{Path.GetFileNameWithoutExtension(save)}.xml");
+            }
+        }
 
         public static void Reset()
         {
+            thisRound.Clear();
+            loadedFor = null;
             Load();
             ResetTesting();
         }
 
-        private static string Key(Character c) => c?.Info?.Name;
+        /// <summary>Per character, like NT Medical Records: a renamed or same-named character keeps its own.</summary>
+        private static string Key(Character c) => c?.Info == null ? null : $"i{c.Info.GetIdentifierUsingOriginalName()}";
 
         /// <summary>The blood type the crew knows for this person ("a_negative"…), or null.</summary>
         public static string Known(Character c)
         {
+            if (c == null) { return null; }
+            if (FromCard(c) is string card) { return card; }
+            if (thisRound.TryGetValue(c, out var tested)) { return tested; }
             Load();
-            return Key(c) is string key && known.TryGetValue(key, out var type) ? type : null;
+            if (Key(c) is not string key) { return null; }
+            if (known.TryGetValue(key, out var type)) { return type; }
+            // Known before 2.16.1 by name: into this campaign's record.
+            if (FilePath != null && c.IsOnPlayerTeam && oldByName != null && c.Info?.Name is string name && oldByName.TryGetValue(name, out type))
+            {
+                known[key] = type;
+                Save();
+                return type;
+            }
+            return null;
+        }
+
+        /// <summary>The donor card in the ID card ("o_negativecard" → "o_negative"), or null.</summary>
+        private static string FromCard(Character c)
+        {
+            var card = c.Inventory?.GetItemInLimbSlot(InvSlotType.Card)?.OwnInventory?.AllItems.FirstOrDefault(i => i.HasTag(DonorCard));
+            string id = card?.Prefab.Identifier.Value;
+            if (id == null || !id.EndsWith("card", StringComparison.OrdinalIgnoreCase)) { return null; }
+            string type = id.Substring(0, id.Length - 4).ToLowerInvariant();
+            return Parse(type) != null ? type : null;
         }
 
         /// <summary>What the blood really is (Neurotrauma's hidden affliction), whether anyone knows it or not.</summary>
@@ -92,12 +138,18 @@ namespace CrewWorkPriorities
         {
             try
             {
-                if (!Config.IsAuthority || __instance?.Prefab.Identifier != "bloodanalyzer" || character == null || Key(character) is not string key) { return; }
+                if (!Config.IsAuthority || __instance?.Prefab.Identifier != "bloodanalyzer" || character == null) { return; }
                 string type = Actual(character);
-                if (type == null || (known.TryGetValue(key, out var had) && had == type)) { return; }
-                known[key] = type;
-                Save();
-                DebugConsole.NewMessage($"[CWP 醫療] {user?.Name ?? "?"} 驗了 {character.Name} 的血型：{Display(type)}（之後輸血照這個血型）", Color.LightGreen);
+                if (type == null || Known(character) == type) { return; }
+                // The record only for our own crew in a campaign; anyone else (a passenger) for this round.
+                bool record = FilePath != null && character.IsOnPlayerTeam && Key(character) != null;
+                if (record)
+                {
+                    known[Key(character)] = type;
+                    Save();
+                }
+                else { thisRound[character] = type; }
+                DebugConsole.NewMessage($"[CWP 醫療] {user?.Name ?? "?"} 驗了 {character.Name} 的血型：{Display(type)}（之後輸血照這個血型{(record ? "" : "，只記這一回合")}）", Color.LightGreen);
             }
             catch (Exception e) { ModLog.Error("BloodTypes.Treatment", e); }
         }
@@ -106,33 +158,48 @@ namespace CrewWorkPriorities
 
         private static void Load()
         {
-            if (loaded) { return; }
-            loaded = true;
+            string path = FilePath;
+            if (loadedFor == (path ?? "")) { return; }
+            loadedFor = path ?? "";
+            known.Clear();
             try
             {
-                if (!File.Exists(FilePath)) { return; }
-                foreach (var e in XDocument.Load(FilePath).Root?.Elements("Person") ?? Enumerable.Empty<XElement>())
+                if (oldByName == null)
                 {
-                    if ((string)e.Attribute("name") is string name && (string)e.Attribute("type") is string type && Parse(type) != null) { known[name] = type; }
+                    oldByName = new Dictionary<string, string>();
+                    string old = Path.Combine(Folder, "bloodtypes.xml");
+                    if (File.Exists(old)) { Read(old, "name", oldByName); }
                 }
+                if (path != null && File.Exists(path)) { Read(path, "key", known); }
             }
             catch (Exception e) { ModLog.Error("BloodTypes.Load", e); }
         }
 
+        private static void Read(string path, string by, Dictionary<string, string> into)
+        {
+            foreach (var e in XDocument.Load(path).Root?.Elements("Person") ?? Enumerable.Empty<XElement>())
+            {
+                if ((string)e.Attribute(by) is string id && (string)e.Attribute("type") is string type && Parse(type) != null) { into[id] = type; }
+            }
+        }
+
         private static void Save()
         {
+            string path = FilePath;
+            if (path == null) { return; }
             try
             {
-                Directory.CreateDirectory(Path.GetDirectoryName(FilePath));
-                new XDocument(new XElement("BloodTypes", known.OrderBy(p => p.Key).Select(p => new XElement("Person", new XAttribute("name", p.Key), new XAttribute("type", p.Value)))))
-                    .Save(FilePath);
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                // The name only to make the file readable; the key is what counts.
+                var names = Character.CharacterList.Where(c => Key(c) != null).GroupBy(Key).ToDictionary(g => g.Key, g => g.First().Info.Name);
+                new XDocument(new XElement("BloodTypes", known.OrderBy(p => p.Key).Select(p => new XElement("Person", new XAttribute("key", p.Key),
+                    new XAttribute("name", names.TryGetValue(p.Key, out var n) ? n : ""), new XAttribute("type", p.Value))))).Save(path);
             }
             catch (Exception e) { ModLog.Error("BloodTypes.Save", e); }
         }
 
         public static string Summary()
         {
-            Load();
             var crew = Character.CharacterList.Where(c => c.IsHuman && c.IsOnPlayerTeam && !c.IsDead).ToList();
             int typed = crew.Count(c => Known(c) != null);
             return $"血型：船員 {typed}/{crew.Count} 人驗過{(crew.Count > typed ? $"（沒驗過：{string.Join("、", crew.Where(c => Known(c) == null).Take(4).Select(c => c.Name))}）" : "")}";

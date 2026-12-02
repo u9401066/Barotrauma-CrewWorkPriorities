@@ -60,6 +60,8 @@
                 只寫 treats 不寫 items（例如 <Carry treats="burn" count="1" />，只限 <Carry>）：由物品目錄挑船上治這個症狀最好的藥，
                 療效至少是最好那種的一半才算；排序依療效，會成癮的（嗎啡、芬太尼…）打 7 折。注意：門檻跟著「最好的」走，
                 模組有特別強的藥時，一般藥可能被排除（例如止血泡沫 100 讓嗎啡 40 不算），所以預設設定都寫 items 當下限。
+    mod / notmod  模組名稱（逗號分隔）：mod = 有啟用其中一個時這行才算；notmod = 都沒啟用時才算（例如 Neurotrauma 跟原版分兩行）。
+                <Wear> 也可以用；Escort 的 <Carry> 全被排除時清單是空的，不會退回預設
     物資吃緊：船上（櫃子、地上）剩下的數量不超過「身上一件都沒有的人數」時，已經有至少一件的人不再多拿
                 （例如醫師的第 2-4 個繃帶先等），讓最後幾件一人一件；每 10 秒重新計算，補貨後自動恢復。
                 主控台橙色「物資吃緊：X 船上只剩 N 件，M 人還沒有」（同一項 5 分鐘內不重複）。
@@ -241,6 +243,9 @@
       發熱不變：玩家自己多放燃料棒也不會過熱，其中一根燒完也不會突然沒電。用電路訊號控制的反應爐不碰；已經過熱時不會再加溫。
     過熱（relieve="true"）：自動控制、燃料比負載需要的多而且正在過熱 → 派人一次拿出所有多的燃料棒。
     玩家坐在反應爐前時都不動手；手動控制時只換熱量相同的。船上沒有備用燃料棒時提早用主控台與無線電通知。
+    還能撐多久：爐內 + 能用的備用棒（10% 以下算用完、只佔空間）÷ 實際量到的耗用（不照遊戲公式算；在港口用上一趟的耗用）。
+      每次停靠前哨站的整備清單、離港／出發前的出航檢查一定報這一行；不到 reserve 分鐘（預設 20；還沒量到耗用時看
+      reserverods 根，預設 2）算太少，列為問題。航行中變太少時（warn="true"）輪機員用無線電主動說，剩一半或 10 分鐘後再說一次。
     優先度在戰鬥崗位與送砲彈之上（停電砲塔也會停），在進水穿潛水衣之下。主控台「[CWP 燃料] …」，cwp_status 有「燃料管理」行。
     2.11.0 的「燃料預補」是在舊棒旁邊多放一根，6 次裡有 4 次讓反應堆機房起火；2.11.1 改成上面的做法。
 
@@ -715,6 +720,10 @@
     護衛：離你 guardrange（預設 12 公尺）內、看得到的敵人，或正在追你/咬住你或隊友、貼近你 4 公尺內的敵人，主動迎擊；
           離你超過 leash（預設 25 公尺）就放掉回來。生命值 ≥ bighealth（預設 1000）的大型生物沒攻擊就不打，
           改用無線電警告「太大隻了，別靠近」。沒有護衛時其他人會喊「小心！X 靠近了」。
+          自己重傷或麻痹 50 以上時不再迎擊。麻痹（麻痹鯊的咬傷等）會自己一直加重到動不了：隊上有人麻痹 20 以上、
+          又沒人帶抗麻痹藥時，會用無線電喊「X 中了麻痹毒，約 N 秒後就動不了，船在 M 公尺外，現在回船！」（陪同的人預設各帶 1 支）。
+    出艙：一旦開始走出口就走完（以前頭一出艙口就交還原版跟隨，又游回艙內重來，卡在艙口 25 秒）；出去後先直線游開 4 秒；
+          原版跟隨說「沒法到那兒」時，就算你離得很近也改走出口。
     救護：你的生命低於 care（預設 90%）且有能處理的傷時（含畫皮寄生蟲），就在水裡幫你治療；同行的隊友低於 60% 也會治。
           沒有救護同行時，其他人在你低於 50% 時用身上的藥幫你處理。
     你倒下時：還能動的敵人在你 8 公尺內 → 護衛清除，救護照樣就地急救，其他人先保持距離（最多 20 秒，之後回到你身邊）；
@@ -773,9 +782,15 @@
     現在醫師（與可以急救的 bot）治療本回合的乘客，標準跟玩家一樣（治療門檻、治到多好、緊急時最近的人先去）；
     倒地缺氧的乘客有人送面罩（<BuddyAid>）、會被拖到醫師那裡（<Teamwork>）；guard="true"：入侵者在乘客的房間時，
     有槍的船員先清掉它（跟救援戰同一套）。翻臉的乘客（恐怖份子）不救。主控台「[CWP 乘客]」。
+    先評估再治療（care="report"，預設）：第一位走到乘客身邊的醫官先看過，用無線電報告：有哪些問題、各用什麼藥（船上幾個）、
+      哪些船上治不了（要開刀、缺藥、沒有治法＝要送到目的地）、照現在的情況多久有生命危險、計畫；船上有停滯袋會提醒。
+      之後出現嚴重的新狀況（20 以上）會再報（最多 2 分鐘一次）。不危急時只有一位照護者（醫官；沒醫官時醫療技能最高的 bot），
+      其他人照做自己的事，而且每樣藥留 reserve 份（預設 2）給船員；生命低於 urgent%（預設 40）或預測快死時，
+      醫官加一位幫手（沒空的醫官才找別人）全力搶救。任務病人（NTCS 的 Patient transport）一路惡化，這樣藥不會一出港就用光。
 
-  出港前整備清單（<Readiness>）：停靠前哨站 delay 秒後（預設 25），一位船員（艦長優先）用無線電報一次「只列有問題的」：
-    反應爐爐內燃料、備用燃料棒、潛水衣與半瓶以上的氧氣瓶（每人一套）、焊槍燃料、繃帶、嗎啡/芬太尼、抗生素、
+  出港前整備清單（<Readiness>）：停靠前哨站 delay 秒後（預設 25），一位船員（艦長優先）用無線電報一次「只列有問題的」，
+    再加一行燃料（一定報：爐內 + 能用的備用棒還能撐幾分鐘、用完的幾根可以回收，見 <ReactorFuel reserve>）：
+    燃料太少、潛水衣與半瓶以上的氧氣瓶（每人一套）、焊槍燃料、繃帶、嗎啡/芬太尼、抗生素、
     砲彈（<AmmoStock> 的不足）、裝備清單在船上找不到的東西、還沒修好的設備、船殼破洞。清單有變化時最多再報 2 次（間隔 5 分鐘）。
     只報告，不會自己買或搬。子節點 <Need items="id 或 tag" treats="症狀" min="數量或 crew（每人一個）" condition="最低耐久%" label="名稱" />
     寫了就取代預設清單；items 和 treats 至少寫一個：treats 跟 <Carry treats> 同一套，治這個症狀至少跟列出的藥一樣好的都算
@@ -817,7 +832,8 @@
   隨手充電換氣（<Recharge>）：放在櫃子裡的裝備（潛水衣、面罩、推進器、手電筒、聲納、電擊棍、切割器…）或 bot 自己帶的，
     裡面的氧氣瓶 / 電池低於 below%（預設 60），平時一位有空的 bot（全船一次一件，自己身上的優先）去拿一個滿的
     （優先從充電座 / 氧氣瓶架拿，空出位置給舊的）、到櫃子前換上，舊的放上充電座 / 氧氣瓶架。優先度 priority（預設 22，比收納高、比工作低）。
-    換不成的那件 20 分鐘內不再試。主控台「[CWP 充電]」，cwp_status 有「隨手充電換氣」。
+    換不成的那件 20 分鐘內不再試。醫官身上的醫療器材（電擊器等）不限平時：戰鬥中也會換（優先度 55，高於操作武器），
+    因為沒電的電擊器等於沒有（病人心跳停止時醫官的電擊器 0% 拖了十分鐘）。主控台「[CWP 充電]」，cwp_status 有「隨手充電換氣」。
 
   口袋收納（<Pockets>）：原版 bot 從不把東西放進身上的工具帶 / 藥品腰帶 / 子彈帶 / 背包 / 有口袋的衣服，主欄位塞滿後
     撿東西就拿在手上，拔槍時掉在地上（在船外就掉進海裡）。現在 bot 把「本來就該帶的東西」（裝備清單、陪同裝備、工作物品、
@@ -1168,7 +1184,7 @@
   <!-- 維修工具：換比較快的種類，一支萬用工具代替扳手和螺絲起子；enabled="false" 關閉 -->
   <Toolkit enabled="true" />
   <!-- 燃料管理：快燒完的燃料棒一根換一根；balance 自動控制平衡；relieve 過熱時拿掉多的；enabled="false" 關閉 -->
-  <ReactorFuel enabled="true" low="10" lead="75" fresh="50" relieve="true" balance="true" />
+  <ReactorFuel enabled="true" low="10" lead="75" fresh="50" relieve="true" balance="true" reserve="20" reserverods="2" warn="true" />
   <!-- 珍貴工具：只在危急時使用，之後歸位 -->
   <Precious items="ekutility_metalfoam_gun,ekutility_metalfoam_tank,fixfoamgrenade" />
   <!-- 危急時對密集破洞丟泡沫手榴彈；enabled="false" 關閉 -->
@@ -1187,7 +1203,9 @@
        （石膏、止血帶、AED、引流…），並照每個病人的狀況擋掉不該用的（部位不對、缺前置步驟、<Avoid> 列的）；
        safeblood="true"：輸血照血液分析儀驗過的血型（同血型優先，O- 留給沒驗過的），沒驗過只輸 O-；驗過的血型跨回合記住；leftovers="true"：治療完還有處理不了的（要開刀、不知道怎麼治）就說出來；
        kit：出港前整備清單裡每樣醫療用品（medical.xml 列的、不用開刀的，以及 Neurotrauma 的 O- 血袋）要幾個，一個都沒有時會用無線電提醒；
-       craft="true"：平時有空的醫官會用船上的材料在製造機做不夠的醫療用品（一次一批；缺材料就留給整備清單報）。 -->
+       craft="true"：平時有空的醫官會用船上的材料在製造機做不夠的醫療用品（一次一批；缺材料就留給整備清單報）。
+       製造共用「製造管理」：製造機忙或輸出格滿了先不去（輸出格的成品放 30 秒沒人拿、又擋住要做的東西時，有空的人取出、
+       之後收進櫃子）；玩家留在製造機輸入格的材料也可以用；沒做成會寫原因（主控台「[CWP 醫療]」「[CWP 製造]」）。 -->
   <Medical enabled="true" safeblood="true" leftovers="true" kit="2" craft="true" />
   <!-- 對話：level off/quiet/normal/chatty；mute 可關掉整個主題（例如 mute="tidy,outfit"）；log 把說出的話也寫進主控台 -->
   <Speech enabled="true" level="chatty" cooldown="1" perbot="6" crew="2" chatter="30" log="true" mute="" crewlines="notreatableafflictions" quietlines="fireturret,newtargetspotted,identifiedtargetspotted,unidentifiedtargetspotted,killedtarget,sonartarget,leaksfixed,swappingoxygentank,getdivinggear" quiethold="45" />
@@ -1233,8 +1251,9 @@
   <Triage enabled="true" soon="60" horizon="180" />
   <!-- 協作：技能接手（不擅長修的讓給專家）、送料（焊槍燃料/氧氣瓶送到手上）、傷患後送（拖到醫師/醫務室）；skillgap 百分點、range 公尺 -->
   <Teamwork enabled="true" takeover="true" supply="true" stretcher="true" clearpath="true" medicsupply="true" ammoshare="true" skillgap="25" range="30" />
-  <!-- 乘客照護：醫師治療客運乘客（標準同玩家）；guard：入侵者在乘客房間時先清掉 -->
-  <Passengers enabled="true" guard="true" />
+  <!-- 乘客照護：醫師治療客運乘客；guard：入侵者在乘客房間時先清掉；care="report"：醫官先評估、用無線電報告再治療，
+       不危急時只有一位照護者、每樣藥留 reserve 份給船員，生命低於 urgent% 或快死時才全力搶救（care="full"：跟玩家一樣） -->
+  <Passengers enabled="true" guard="true" care="report" reserve="2" urgent="40" />
   <!-- 出港前整備清單：停靠前哨站時無線電報一次缺什麼（可加 <Need> 取代預設清單；cwp_ready 看完整清單） -->
   <Readiness enabled="true" delay="25" />
   <!-- 駕駛值班：你離開駕駛台（船還在動）或有人出艙時，自動駕駛原地待命並派人掌舵 -->
@@ -1270,13 +1289,20 @@
          items 是下限（塑膠封口、嗎啡），treats 讓療效不輸它們的模組藥也算（有原版的會先拿原版的） -->
     <Carry role="guard,assist" items="antibleeding2,antibleeding1" treats="bleeding" count="2" />
     <Carry role="guard,assist" items="antibleeding2" treats="burn" count="1" />
-    <Carry role="guard,assist" items="antidama1" treats="damage" count="1" />
+    <Carry role="guard,assist" items="antidama1" treats="damage" count="1" notmod="Neurotrauma CS,Neurotrauma" />
+    <!-- 麻痹（例如麻痹鯊的咬傷）會自己一直加重、只有抗麻痹藥能退：陪同的人各帶 1 支 -->
+    <Carry role="guard,assist,medic" items="antiparalysis" treats="paralysis" count="1" />
   </Escort>
 
   <!-- 所有人共用：急救能力、一個止血用品（止血泡沫等同效藥品也算）、一支嗎啡、耳機（藥品損管時不延後） -->
   <Profile id="crew" firstaid="true" selfcare="60">
-    <Carry items="antibleeding2,antibleeding1" treats="bleeding" count="1" priority="25" />
-    <Carry items="antidama1" count="1" priority="24" />
+    <!-- 原版：塑膠封口、繃帶或同效藥 -->
+    <Carry items="antibleeding2,antibleeding1" treats="bleeding" count="1" priority="25" notmod="Neurotrauma CS,Neurotrauma" />
+    <!-- Neurotrauma：不找同效藥（縫合線、凝膠要醫療技能，失敗會傷人）；每人一條止血帶（動脈斷裂時救命） -->
+    <Carry items="antibleeding2,antibleeding1" count="1" priority="25" mod="Neurotrauma CS,Neurotrauma" />
+    <Carry items="tourniquet" count="1" priority="26" mod="Neurotrauma CS,Neurotrauma" />
+    <!-- Neurotrauma 拿掉了嗎啡治外傷的宣告，bot 不會拿它來治傷：裝了 NT 就不帶 -->
+    <Carry items="antidama1" count="1" priority="24" notmod="Neurotrauma CS,Neurotrauma" />
     <Wear slot="headset" items="headset" priority="45" />
   </Profile>
 
@@ -1286,11 +1312,17 @@
     <Task order="operateweapons" when="combat" />
     <Task order="fixleaks" />
     <!-- 醫師常備藥：止血 > 止痛/內傷 > 失血，越前面的越高級越先拿 -->
-    <Carry items="antibleeding3,antibleeding2,antibleeding1" treats="bleeding" count="4" priority="57" />
+    <Carry items="antibleeding3,antibleeding2,antibleeding1" treats="bleeding" count="4" priority="57" notmod="Neurotrauma CS,Neurotrauma" />
+    <!-- Neurotrauma：凝膠要醫療 55，失敗可能心臟病發 → 塑膠封口、繃帶為主，凝膠只帶 1 個；止血帶 3 條 -->
+    <Carry items="antibleeding2,antibleeding1" count="4" priority="57" mod="Neurotrauma CS,Neurotrauma" />
+    <Carry items="antibleeding3" count="1" priority="52" mod="Neurotrauma CS,Neurotrauma" />
+    <Carry items="tourniquet" count="3" priority="54" mod="Neurotrauma CS,Neurotrauma" />
     <Carry items="antidama2,antidama1" count="3" priority="56" />
     <Carry items="antibloodloss2,antibloodloss1" count="2" priority="55" />
     <Carry items="liquidoxygenite" count="1" priority="40" when="peace" />
-    <Wear slot="head" items="healthscanner" replace="true" priority="35" when="peace" />
+    <Wear slot="head" items="healthscanner" replace="true" priority="35" when="peace" notmod="Neurotrauma CS,Neurotrauma" />
+    <!-- Neurotrauma 把健康掃描器改成手持（要電池，對人用＝全身掃描）：帶在身上；乘客評估時有它才看得到器官損傷等掃描器才顯示的傷 -->
+    <Carry items="healthscanner" count="1" priority="35" when="peace" mod="Neurotrauma CS,Neurotrauma" />
     <!-- 醫師最後配槍，且急救優先於領槍 -->
     <Arm rank="9" ammo="1" priority="48" />
   </Profile>

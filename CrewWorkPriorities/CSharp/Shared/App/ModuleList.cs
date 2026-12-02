@@ -13,6 +13,7 @@ namespace CrewWorkPriorities
         {
             // The work: what a bot should be doing, its own wounds, how important each job is.
             TaskSpawner.Register(),
+            Fabrication.Register(),
             SelfAid.Register(),
             PriorityRules.Register(),
             Heartbeat.Register(),

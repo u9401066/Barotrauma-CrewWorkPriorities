@@ -164,8 +164,10 @@ namespace CrewWorkPriorities
                 var reactors = Item.ItemList.Where(i => i.Submarine == sub && i.GetComponent<Reactor>() != null).ToList();
                 int decor = reactors.Count(WorldState.IsDecor);
                 Check("潛艇有真的反應爐", reactors.Count - decor >= 1, $"反應爐 {reactors.Count} 個，裝飾 {decor} 個");
-                string ready = Readiness.Report();
-                Check("整備清單不報裝飾反應爐", ready.Split('\n').Count(l => l.Contains("爐內燃料")) == reactors.Count - decor, ready.Split('\n').FirstOrDefault(l => l.Contains("爐內燃料")) ?? "");
+                // The fuel line counts the rods in real reactors only (some subs stack decorative ones around the real one).
+                int rods = reactors.Where(r => !WorldState.IsDecor(r)).Sum(r => r.OwnInventory?.AllItems.Count(i => i.HasTag("reactorfuel".ToIdentifier())) ?? 0);
+                var fuel = ReactorFuel.FuelOutlook();
+                Check("整備清單不報裝飾反應爐", fuel.InReactor == rods, $"{ReactorFuel.OutlookText(fuel)}（真反應爐裡 {rods} 根）");
             }
             Log($"自我測試：通過 {pass}、失敗 {fail}", fail == 0 ? Color.LightGreen : Color.Red);
         }

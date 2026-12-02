@@ -90,13 +90,18 @@ namespace CrewWorkPriorities
             reports++;
             lastReport = now;
             clean = stop.Count == 0;
+            // The fuel is always said: a shortage as a warning, otherwise how long it lasts.
+            var fuel = ReactorFuel.FuelOutlook();
+            string fuelLine = ReactorFuel.OutlookText(fuel);
+            if (ReactorFuel.IsLow(fuel)) { notice.Add($"{fuelLine}（太少）"); }
             var sb = new StringBuilder();
             if (stop.Count > 0) { sb.Append($"先處理：{string.Join("；", stop)}"); }
             if (notice.Count > 0) { sb.Append($"{(sb.Length > 0 ? "。" : "")}注意：{string.Join("；", notice)}"); }
             lastText = sb.Length == 0 ? "都安全" : sb.ToString();
-            DebugConsole.NewMessage($"[CWP 出航檢查] {(port ? "離港前" : "出發前")}（第 {reports} 次）：{lastText}", stop.Count > 0 ? Color.Orange : Color.LightGreen);
+            string fuelInfo = ReactorFuel.IsLow(fuel) ? "" : $"{fuelLine}。";
+            DebugConsole.NewMessage($"[CWP 出航檢查] {(port ? "離港前" : "出發前")}（第 {reports} 次）：{lastText}{(fuelInfo.Length > 0 ? $"｜{fuelLine}" : "")}", stop.Count > 0 ? Color.Orange : Color.LightGreen);
             Speech.Say(Speech.Anyone(c => Speech.IsJob(c, "captain")), Talk.Report, Topic.Readiness,
-                stop.Count > 0 ? $"出航前檢查，先不要開船！{lastText}。" : notice.Count > 0 ? $"出航前檢查：可以出發。{lastText}。" : "出航前檢查：都安全，可以出發。",
+                stop.Count > 0 ? $"出航前檢查，先不要開船！{lastText}。{fuelInfo}" : notice.Count > 0 ? $"出航前檢查：可以出發。{lastText}。{fuelInfo}" : $"出航前檢查：都安全，可以出發。{fuelInfo}",
                 $"cwpdeparture{reports}", 30f, crew: true);
             if (Doorways.OpenWaysOut().Count > 0) { Doorways.CloseNow(now); }
         }
@@ -148,7 +153,7 @@ namespace CrewWorkPriorities
             }
             if (Extinguishers.Shortage() is string shortage) { notice.Add(shortage); }
             // At an outpost the checklist has been radioed already.
-            if (!port) { notice.AddRange(Readiness.Problems().Where(p => !p.StartsWith("船殼破洞"))); }
+            if (!port) { notice.AddRange(Readiness.Problems().Where(p => !p.StartsWith("船殼破洞") && !p.StartsWith(Readiness.FuelPrefix))); }
             return (stop, notice);
         }
 

@@ -168,6 +168,9 @@ namespace CrewWorkPriorities
 
         private static bool ParseGear(GearEntry entry, XElement e, string owner, string tag, float defaultPriority, List<string> warnings)
         {
+            // mod="A,B": only while one of these packages is enabled; notmod: only while none is. Skipped quietly.
+            string mod = e.Attribute("mod")?.Value, notmod = e.Attribute("notmod")?.Value;
+            if ((mod != null && !Config.AnyEnabled(mod)) || (notmod != null && Config.AnyEnabled(notmod))) { return false; }
             entry.Items = Config.SplitIds(e.Attribute("items")?.Value).ToArray();
             entry.Treats = Config.SplitIds(e.Attribute("treats")?.Value).ToArray();
             foreach (var id in entry.Treats)

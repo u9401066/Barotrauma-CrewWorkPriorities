@@ -9,9 +9,9 @@ namespace CrewWorkPriorities
     /// <summary>
     /// 醫療用品製作 (making the medical kit). The port checklist knows what the installed medical mods need aboard
     /// (<see cref="MedicalKnowledge.Kit"/>); what a fabricator aboard can make from what is aboard, a free medic makes in
-    /// peace, one batch at a time, with the same steps as the husk cure (<see cref="Husks"/>: fetch the ingredients, start
-    /// the fabricator). Missing ingredients are left for the checklist to report, and that item isn't tried again for a
-    /// while. Only medics craft medicine.
+    /// peace, one batch at a time, through <see cref="Fabrication"/> (fetch the ingredients, start the fabricator).
+    /// Missing ingredients are left for the checklist to report and that item waits a while; a busy fabricator or one
+    /// called away only waits a minute. Why a batch wasn't made is in the log. Only medics craft medicine.
     /// </summary>
     internal static class MedicalCrafting
     {
@@ -20,7 +20,11 @@ namespace CrewWorkPriorities
         private const double UpdateInterval = 10.0;
         private const double Timeout = 180.0;
         private const double RetryAfter = 300.0;
+        /// <summary>Called away, or the fabricator was busy: tried again after this.</summary>
+        private const double ShortRetry = 60.0;
         private const float Priority = 25f;
+        /// <summary>After starting a batch, that item isn't looked at again for this long.</summary>
+        private const double Settle = 120.0;
 
         private sealed class Job
         {
@@ -57,7 +61,7 @@ namespace CrewWorkPriorities
             if (kit.Count == 0) { return; }
             var medic = PickMedic();
             if (medic?.AIController is not HumanAIController ai) { return; }
-            var fabs = Husks.Fabricators();
+            var fabs = Fabrication.Fabricators();
             foreach (var k in kit)
             {
                 if ((skip.TryGetValue(k.Item, out double until) && now < until) || Aboard(k.Item) >= MedicalKnowledge.KitCount) { continue; }
@@ -68,12 +72,19 @@ namespace CrewWorkPriorities
         private static bool TryStart(MedicalKnowledge.KitItem k, Character medic, HumanAIController ai, List<Fabricator> fabs, double now)
         {
             var prefab = ItemPrefab.Prefabs[k.Item];
+            bool busy = false;
             foreach (var recipe in prefab.FabricationRecipes.Values)
             {
-                var fab = Husks.FabricatorFor(fabs, recipe, medic);
-                if (fab == null) { continue; }
+                var fab = Fabrication.FabricatorFor(fabs, recipe, medic);
+                if (fab == null)
+                {
+                    string why = Fabrication.WhyNot(fabs, recipe, medic);
+                    if (why != null) { lastShort = $"{k.Name}：{why}"; }
+                    busy |= why != null && why.StartsWith("製造機");
+                    continue;
+                }
                 var wanted = recipe.RequiredItems.SelectMany(r => r.ItemPrefabs).ToHashSet();
-                var missing = Husks.Gather(recipe, Husks.Pool(medic, wanted), new HashSet<Item>(), out var items);
+                var missing = Fabrication.Gather(recipe, Fabrication.Pool(medic, wanted), new HashSet<Item>(), out var items);
                 if (missing.Count > 0)
                 {
                     lastShort = $"{k.Name} 缺 {string.Join("、", missing.Select(m => m.FirstMatchingPrefab?.Name.Value ?? "?").Distinct().Take(3))}";
@@ -87,7 +98,7 @@ namespace CrewWorkPriorities
                 Speech.Say(medic, Talk.Chatter, Topic.Medic, $"{k.Name}不夠，我去做一個。", "cwpmedcraft", 120f);
                 return true;
             }
-            skip[k.Item] = now + RetryAfter;
+            skip[k.Item] = now + (busy ? ShortRetry : RetryAfter);
             return false;
         }
 
@@ -98,9 +109,8 @@ namespace CrewWorkPriorities
                     (ai.ObjectiveManager.CurrentObjective is not AIObjective current || current is AIObjectiveIdle || current.Priority < Priority))
                 .OrderBy(c => c.CurrentHull == null ? 1 : 0).FirstOrDefault();
 
-        private static int Aboard(Identifier item) =>
-            Item.ItemList.Count(i => !i.Removed && i.Prefab.Identifier == item && i.ConditionPercentage >= 1f &&
-                (WorldState.IsCrewSub(i.Submarine) || (i.GetRootInventoryOwner() is Character owner && owner.IsOnPlayerTeam)));
+        /// <summary>Aboard, plus what a fabricator is making right now (the objective is done once it starts).</summary>
+        private static int Aboard(Identifier item) => MedicalKnowledge.CountAboard(item) + Fabrication.Making(item);
 
         private static void Follow(double now)
         {
@@ -109,13 +119,22 @@ namespace CrewWorkPriorities
             bool running = manager != null && !job.Objective.IsCompleted && !job.Objective.Abandon && manager.Objectives.Contains(job.Objective);
             if (running && now - job.Started < Timeout && !job.Bot.IsDead) { return; }
             if (running) { job.Objective.Abandon = true; }
-            if (job.Objective.IsCompleted) { made++; }
+            string why = null;
+            if (job.Objective.IsCompleted)
+            {
+                made++;
+                // Started, not finished: the item turns up when the fabricator is done; don't start it again before.
+                skip[job.Item] = now + Settle;
+            }
             else
             {
                 failed++;
-                skip[job.Item] = now + RetryAfter;
+                why = running ? $"超過 {Timeout:0} 秒" : job.Bot.IsDead || !WorldState.IsAvailable(job.Bot) ? "人倒下了" : job.Objective.Failure ?? "被叫去做更急的事";
+                // Called away or timed out: tried again soon; a real failure (an ingredient gone, no fabricator) waits.
+                skip[job.Item] = now + (job.Objective.Failure == null ? ShortRetry : RetryAfter);
             }
-            DebugConsole.NewMessage($"[CWP 醫療] {job.Bot.Name} {(job.Objective.IsCompleted ? "做好了" : "沒做成")} {ItemPrefab.Prefabs[job.Item].Name.Value}", job.Objective.IsCompleted ? Color.LightGreen : Color.Orange);
+            DebugConsole.NewMessage($"[CWP 醫療] {job.Bot.Name} {(job.Objective.IsCompleted ? "開始做" : "沒做成")} {ItemPrefab.Prefabs[job.Item].Name.Value}" +
+                $"{(why != null ? $"（{why}，{(job.Objective.Failure == null ? ShortRetry : RetryAfter):0} 秒後再試）" : "")}", job.Objective.IsCompleted ? Color.LightGreen : Color.Orange);
             job = null;
         }
 

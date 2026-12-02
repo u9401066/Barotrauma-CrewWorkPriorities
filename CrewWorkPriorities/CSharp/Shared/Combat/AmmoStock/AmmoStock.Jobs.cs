@@ -96,7 +96,7 @@ namespace CrewWorkPriorities
         /// <summary>A box we made (or someone left) in a fabricator's output: onto a shelf.</summary>
         private static bool CollectMade(Submarine mainSub, double now)
         {
-            foreach (var fab in Husks.Fabricators())
+            foreach (var fab in Fabrication.Fabricators())
             {
                 var output = fab.OutputContainer?.Inventory;
                 if (output == null || output.Locked) { continue; }
@@ -126,7 +126,7 @@ namespace CrewWorkPriorities
             var bot = PickBot(mainSub, null, crafter: true);
             if (bot == null) { return false; }
             nextMake = now + MakeRetry;
-            var fabs = Husks.Fabricators();
+            var fabs = Fabrication.Fabricators();
             if (fabs.Count == 0)
             {
                 foreach (var kind in needy) { kind.Missing = "船上沒有加工台"; }
@@ -183,7 +183,7 @@ namespace CrewWorkPriorities
             var recipes = prefabs.SelectMany(p => p.FabricationRecipes.Values).Where(r => r.RequiredMoney <= 0 && !r.HideForNonTraitors).ToList();
             var wanted = new HashSet<ItemPrefab>(recipes.SelectMany(r => r.RequiredItems).SelectMany(r => r.ItemPrefabs));
             // Boxes with ammo left are never recycled (merge them instead); the rest as the calyxanide crafting takes them.
-            var pool = Husks.Pool(bot, wanted).Where(i => (!IsBox(i) || i.Condition <= 0f) && !Cooling(i)).ToList();
+            var pool = Fabrication.Pool(bot, wanted).Where(i => (!IsBox(i) || i.Condition <= 0f) && !Cooling(i)).ToList();
             string firstMissing = null;
             bool anyFab = false;
             // Pass 1: recycle an empty box. Pass 2 (make="auto"): a new box from materials.
@@ -192,10 +192,10 @@ namespace CrewWorkPriorities
                 if (!recycle && empties.Any(e => Free(e, bot))) { break; }
                 foreach (var recipe in recipes.Where(r => IsRecycle(r) == recycle))
                 {
-                    var fab = Husks.FabricatorFor(fabs, recipe, bot);
+                    var fab = Fabrication.FabricatorFor(fabs, recipe, bot);
                     if (fab == null) { continue; }
                     anyFab = true;
-                    var lacking = Husks.Gather(recipe, pool, new HashSet<Item>(), out var items);
+                    var lacking = Fabrication.Gather(recipe, pool, new HashSet<Item>(), out var items);
                     if (lacking.Count == 0) { return (fab, recipe, items); }
                     firstMissing ??= $"{(recycle ? "回收" : "新做")} {recipe.TargetItem.Name.Value} 缺 {string.Join("、", lacking.Select(Describe))}";
                 }

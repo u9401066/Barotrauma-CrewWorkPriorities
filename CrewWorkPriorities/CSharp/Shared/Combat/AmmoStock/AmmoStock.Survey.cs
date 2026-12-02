@@ -77,7 +77,7 @@ namespace CrewWorkPriorities
                 kind.Partial = kind.Stored.Count(b => !b.IsFullCondition);
             }
             foreach (var item in seen.Keys.Where(i => i.Removed).ToList()) { seen.Remove(item); }
-            made.RemoveWhere(i => i.Removed || !Husks.InFabricator(i));
+            made.RemoveWhere(i => i.Removed || !Fabrication.InFabricator(i));
         }
 
         /// <summary>
@@ -87,7 +87,7 @@ namespace CrewWorkPriorities
         private static bool Free(Item item, Character bot = null, bool fromFabricator = false)
         {
             if (item.Removed || Cooling(item) || (item.Container != null && Cooling(item.Container)) || Item.DeconstructItems.Contains(item)) { return false; }
-            if (!fromFabricator && Husks.InFabricator(item)) { return false; }
+            if (!fromFabricator && Fabrication.InFabricator(item)) { return false; }
             var root = item.GetRootInventoryOwner();
             if (root is Character holder && holder != bot) { return false; }
             return bot == null || !Armory.IsLocked(item, bot);

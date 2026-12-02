@@ -116,6 +116,13 @@ namespace CrewWorkPriorities
                     }
                     vitality = Vitality(health, loss) + other + extra * t;
                     if (t <= EarlySpan) { early = (vitality - begin) / t; }
+                    // Paralysis takes no vitality, but at its maximum the character can't move (a paralytic shark's bite
+                    // grows by itself): as good as passing out, out in the water.
+                    if (double.IsInfinity(result.Unconscious) && Paralysed(parts) is string paralysis)
+                    {
+                        result.Unconscious = t;
+                        result.Cause = paralysis;
+                    }
                     if (double.IsInfinity(result.Unconscious) && vitality <= 0f)
                     {
                         result.Unconscious = t;
@@ -225,5 +232,22 @@ namespace CrewWorkPriorities
             if (a >= -TrendStart || b >= -TrendStart || d >= -TrendStart) { return null; }
             return Math.Max(Math.Min(a, b), Math.Min(Math.Max(a, b), d));
         }
+
+        private static readonly Identifier ParalysisType = "paralysis".ToIdentifier();
+
+        /// <summary>The paralysis that has reached its maximum (the character can't move), or null.</summary>
+        private static string Paralysed(List<Part> parts)
+        {
+            for (int i = 0; i < parts.Count; i++)
+            {
+                var p = parts[i];
+                if (!p.Oxygen && p.Affliction.Prefab.AfflictionType == ParalysisType && p.Strength >= p.Affliction.Prefab.MaxStrength - 0.5f) { return p.Affliction.Prefab.Name.Value; }
+            }
+            return null;
+        }
+
+        /// <summary>How paralysed (vanilla's paralysis type, a paralytic shark's bite): 0 to its maximum.</summary>
+        internal static float Paralysis(Character c) =>
+            c?.CharacterHealth == null ? 0f : c.CharacterHealth.GetAfflictionStrengthByType(ParalysisType, allowLimbAfflictions: true);
     }
 }

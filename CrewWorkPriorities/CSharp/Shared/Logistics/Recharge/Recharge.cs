@@ -1,6 +1,7 @@
 using Barotrauma;
 using Barotrauma.Items.Components;
 using Microsoft.Xna.Framework;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -38,6 +39,13 @@ namespace CrewWorkPriorities
 
         /// <summary>What goes in counts as fresh from this (%).</summary>
         internal const float FreshCondition = 90f;
+        /// <summary>
+        /// A medic's own medical gear outside peace (a fight, monsters around): above manning a gun, below first aid. A
+        /// defibrillator with a dead cell is no defibrillator: the medic carried one at 0% for ten minutes of fighting
+        /// while a passenger went into cardiac arrest.
+        /// </summary>
+        private const float MedicalPriority = 55f;
+        private static readonly Identifier MedicalTag = "medical".ToIdentifier();
         private const double ScanInterval = 20.0;
         private const double JobTimeout = 180.0;
         private const double SkipTime = 1200.0;
@@ -102,17 +110,22 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool TryStart(AIObjectiveManager manager, Character character, float above, double now)
         {
-            if (!Settings.Enabled || !Config.Enabled || Settings.Priority <= above || job != null) { return false; }
-            if (!WorldState.Holds(Cond.Peace) || DamageControl.Active || WorldState.Boarded) { return false; }
+            if (!Settings.Enabled || !Config.Enabled || job != null || WorldState.Boarded) { return false; }
+            // Outside peace only a medic's own medical gear.
+            bool peace = WorldState.Holds(Cond.Peace) && !DamageControl.Active;
+            if (!peace && !character.IsMedic) { return false; }
+            float priority = peace ? Settings.Priority : Math.Max(Settings.Priority, MedicalPriority);
+            if (priority <= above) { return false; }
             if (!WorldState.IsAvailable(character) || !WorldState.HasHands(character, both: false) || character.CurrentHull == null || !Loadout.OnOwnSub(character)) { return false; }
             if (character.Inventory is not CharacterInventory inv || DivingGear.OrderKeepsGear(manager)) { return false; }
             var current = manager.CurrentObjective;
-            if (current != null && current is not AIObjectiveIdle && current.Priority >= Settings.Priority) { return false; }
-            // Its own gear doesn't wait for the crew-wide scan; anyone else's stored gear does.
-            var (gear, spent, battery) = FindOwn(character, now);
+            if (current != null && current is not AIObjectiveIdle && current.Priority >= priority) { return false; }
+            // Its own gear doesn't wait for the crew-wide scan (medical gear first); anyone else's stored gear does.
+            var (gear, spent, battery) = FindOwn(character, now, medical: true);
+            if (gear == null && peace) { (gear, spent, battery) = FindOwn(character, now, medical: false); }
             if (gear == null)
             {
-                if (now < nextScan) { return false; }
+                if (!peace || now < nextScan) { return false; }
                 nextScan = now + ScanInterval;
                 (gear, spent, battery) = FindStored(character, now);
             }
@@ -122,19 +135,19 @@ namespace CrewWorkPriorities
             bool carriesFresh = inv.FindItem(i => i != spent && IsFreshFor(i, container, battery, character), recursive: true) != null;
             if (!carriesFresh && !Enumerable.Range(0, inv.Capacity).Any(i => inv.SlotTypes[i] == InvSlotType.Any && inv.GetItemAt(i) == null)) { return false; }
             if (!carriesFresh && !Item.ItemList.Any(i => IsFreshFor(i, container, battery, character))) { skip[gear] = now + SkipTime / 4; return false; }
-            var objective = new AIObjectiveSwapCharge(character, manager, gear, spent, battery, Settings.Priority);
+            var objective = new AIObjectiveSwapCharge(character, manager, gear, spent, battery, priority);
             job = new Job { Bot = character, Objective = objective, Gear = gear, Started = now };
-            Managed.Add(manager, objective, new ManagedInfo(GearKind.Fill, $"{(battery ? "換電池" : "換氧氣瓶")}({gear.Name})", Settings.Priority, Cond.Peace));
+            Managed.Add(manager, objective, new ManagedInfo(GearKind.Fill, $"{(battery ? "換電池" : "換氧氣瓶")}({gear.Name})", priority, peace ? Cond.Peace : Cond.None));
             string where = gear.GetRootInventoryOwner() == character ? "身上的" : $"{(gear.RootContainer ?? gear).Name} 裡的";
             DebugConsole.NewMessage($"[CWP 充電] {character.Name}：{where}{gear.Name} 的 {spent.Name} 剩 {spent.ConditionPercentage:0}% → 換一個{(battery ? "充飽的電池" : "滿的氧氣瓶")}，舊的拿去{(battery ? "充電" : "充氣")}", Color.LightBlue);
             Speech.Say(character, Talk.Chatter, Topic.Tidy, $"{gear.Name}的{(battery ? "電池" : "氧氣")}快沒了，我換一個。", "cwprecharge", 300f);
             return true;
         }
 
-        /// <summary>Gear the bot carries (not worn diving gear: the diving modules swap that while it's in use).</summary>
-        private static (Item, Item, bool) FindOwn(Character character, double now)
+        /// <summary>Gear the bot carries (not worn diving gear: the diving modules swap that while it's in use); medical gear or the rest.</summary>
+        private static (Item, Item, bool) FindOwn(Character character, double now, bool medical)
         {
-            foreach (var gear in character.Inventory.FindAllItems(i => i.OwnInventory != null, recursive: true))
+            foreach (var gear in character.Inventory.FindAllItems(i => i.OwnInventory != null && i.HasTag(MedicalTag) == medical, recursive: true))
             {
                 if (skip.TryGetValue(gear, out double until) && now < until) { continue; }
                 if (DivingGear.IsDivingGear(gear) && character.HasEquippedItem(gear)) { continue; }

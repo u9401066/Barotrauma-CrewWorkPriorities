@@ -58,7 +58,6 @@ namespace CrewWorkPriorities
 
         /// <summary>What to call the cure in radio lines (the best one's name).</summary>
         private static string CureName => Cures.FirstOrDefault()?.Name.Value ?? "Calyxanide";
-        private static readonly Identifier DontTakeItems = "donttakeitems".ToIdentifier();
 
         private const double UpdateInterval = 1.0;
         private const double StockInterval = 5.0;
@@ -97,6 +96,8 @@ namespace CrewWorkPriorities
             /// <summary>The step makes an ingredient, not the cure itself.</summary>
             public bool Intermediate;
             public string Fabricator;
+            /// <summary>Why the fabricator that could make it can't start now (busy, output full).</summary>
+            public string Busy;
             public List<string> Missing = new List<string>();
         }
 

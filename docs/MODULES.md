@@ -41,7 +41,7 @@ Used by: App, Foundation/Modules, Logistics/Storage
 
 Uses: Foundation/Items, Foundation/Modules, Foundation/Profiles
 
-Used by: App, App/Incidents, App/Reports, Combat/AmmoStock, Combat/Armory, Combat/Boarding, Combat/CloseCombat, Combat/Husks, Combat/Kills, Combat/Turrets, Crew/Awareness, Crew/Senses, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Doors, DamageControl/Fire, DamageControl/Foam, DamageControl/Reactor, DamageControl/Repairs, Dev, Duties/Investigation, Escort/Equipment, Escort/Objective, Escort/Order, Exploration/Hazards, Exploration/SiteWork, Exploration/Supplies, Exploration/Travel, Foundation/Modules, Foundation/Profiles, Hauling/Haul, Hauling/Mining, Logistics/Departure, Logistics/DivingGear, Logistics/Equipment, Logistics/Outfit, Logistics/Recharge, Logistics/Storage, Medical/BuddyAid, Medical/Casualty, Medical/FirstAid, Medical/Knowledge, Medical/Neurotrauma, Medical/OutsideRescue, Medical/Supplies, Medical/Triage, Navigation/Doorways, Navigation/Helm, Navigation/Return, Navigation/Stuck, Navigation/Swimming, Teamwork/Assistance, Teamwork/Lending, Teamwork/SubAlert, Work/Loadout, Work/Priorities, Work/Scheduling
+Used by: App, App/Incidents, App/Reports, Combat/AmmoStock, Combat/Armory, Combat/Boarding, Combat/CloseCombat, Combat/Husks, Combat/Kills, Combat/Turrets, Crew/Awareness, Crew/Senses, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Doors, DamageControl/Fire, DamageControl/Foam, DamageControl/Reactor, DamageControl/Repairs, Dev, Duties/Investigation, Escort/Equipment, Escort/Objective, Escort/Order, Exploration/Hazards, Exploration/SiteWork, Exploration/Supplies, Exploration/Travel, Foundation/Modules, Foundation/Profiles, Hauling/Haul, Hauling/Mining, Logistics/Departure, Logistics/DivingGear, Logistics/Equipment, Logistics/Outfit, Logistics/Recharge, Logistics/Storage, Medical/BuddyAid, Medical/Casualty, Medical/FirstAid, Medical/Knowledge, Medical/Neurotrauma, Medical/OutsideRescue, Medical/Supplies, Medical/Triage, Navigation/Doorways, Navigation/Helm, Navigation/Return, Navigation/Stuck, Navigation/Swimming, Teamwork/Assistance, Teamwork/Lending, Teamwork/SubAlert, Work/Fabrication, Work/Loadout, Work/Priorities, Work/Scheduling
 
 ### Foundation/Diagnostics
 
@@ -77,7 +77,7 @@ Used by: App, App/Reports, Combat/Armory, Combat/Boarding, Combat/Husks, Dev, Es
 
 Uses: Foundation/Compatibility, Foundation/Configuration, Foundation/Diagnostics
 
-Used by: App, App/Incidents, App/Reports, Combat/AmmoStock, Combat/Armory, Combat/Boarding, Combat/CloseCombat, Combat/Husks, Combat/Kills, Combat/Turrets, Crew/Awareness, Crew/Senses, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Fire, DamageControl/Foam, DamageControl/Reactor, DamageControl/Repairs, Duties/Investigation, Escort/Equipment, Escort/Objective, Escort/Order, Escort/Tasks, Exploration/Hazards, Exploration/SiteWork, Exploration/Supplies, Exploration/Travel, Foundation/Compatibility, Foundation/Configuration, Foundation/Diagnostics, Hauling/Gathering, Hauling/Haul, Hauling/Mining, Logistics/Departure, Logistics/DivingGear, Logistics/Equipment, Logistics/Outfit, Logistics/Recharge, Logistics/Storage, Medical/BuddyAid, Medical/Casualty, Medical/FirstAid, Medical/Knowledge, Medical/Neurotrauma, Medical/OutsideRescue, Medical/Supplies, Medical/Triage, Navigation/Doorways, Navigation/Helm, Navigation/Return, Navigation/Stuck, Navigation/Swimming, Teamwork/Assistance, Teamwork/Lending, Teamwork/SubAlert, Work/Priorities, Work/Scheduling
+Used by: App, App/Incidents, App/Reports, Combat/AmmoStock, Combat/Armory, Combat/Boarding, Combat/CloseCombat, Combat/Husks, Combat/Kills, Combat/Turrets, Crew/Awareness, Crew/Senses, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Fire, DamageControl/Foam, DamageControl/Reactor, DamageControl/Repairs, Duties/Investigation, Escort/Equipment, Escort/Objective, Escort/Order, Escort/Tasks, Exploration/Hazards, Exploration/SiteWork, Exploration/Supplies, Exploration/Travel, Foundation/Compatibility, Foundation/Configuration, Foundation/Diagnostics, Hauling/Gathering, Hauling/Haul, Hauling/Mining, Logistics/Departure, Logistics/DivingGear, Logistics/Equipment, Logistics/Outfit, Logistics/Recharge, Logistics/Storage, Medical/BuddyAid, Medical/Casualty, Medical/FirstAid, Medical/Knowledge, Medical/Neurotrauma, Medical/OutsideRescue, Medical/Supplies, Medical/Triage, Navigation/Doorways, Navigation/Helm, Navigation/Return, Navigation/Stuck, Navigation/Swimming, Teamwork/Assistance, Teamwork/Lending, Teamwork/SubAlert, Work/Fabrication, Work/Priorities, Work/Scheduling
 
 ### Foundation/Profiles
 
@@ -95,7 +95,7 @@ Used by: App, App/Incidents, App/Reports, Combat/AmmoStock, Combat/Armory, Comba
 
 Uses: Foundation/Configuration, Foundation/Items
 
-Used by: App/Incidents, App/Reports, Combat/AmmoStock, Combat/Armory, Combat/Husks, Combat/Turrets, Crew/Situation, DamageControl/Assessment, DamageControl/Fire, DamageControl/Reactor, Dev, Escort/Objective, Escort/Order, Foundation/Configuration, Foundation/Items, Hauling/Haul, Logistics/Departure, Logistics/DivingGear, Logistics/Equipment, Logistics/Outfit, Logistics/Recharge, Logistics/Storage, Medical/FirstAid, Medical/Knowledge, Medical/Supplies, Teamwork/Lending, Work/Loadout, Work/Priorities, Work/Scheduling
+Used by: App/Incidents, App/Reports, Combat/AmmoStock, Combat/Armory, Combat/Husks, Combat/Turrets, Crew/Situation, DamageControl/Assessment, DamageControl/Fire, DamageControl/Reactor, Dev, Escort/Objective, Escort/Order, Foundation/Configuration, Foundation/Items, Hauling/Haul, Logistics/Departure, Logistics/DivingGear, Logistics/Equipment, Logistics/Outfit, Logistics/Recharge, Logistics/Storage, Medical/FirstAid, Medical/Knowledge, Medical/Supplies, Teamwork/Lending, Work/Fabrication, Work/Loadout, Work/Priorities, Work/Scheduling
 
 ## Crew
 
@@ -130,7 +130,7 @@ Used by: App, App/Reports, Crew/Awareness, Dev, Duties/Investigation
 
 Uses: Crew/Awareness, Foundation/Configuration, Foundation/Modules, Foundation/Profiles
 
-Used by: App, App/Incidents, App/Reports, Combat/AmmoStock, Combat/Armory, Combat/Boarding, Combat/CloseCombat, Combat/Husks, Combat/Turrets, Crew/Awareness, Crew/Senses, Crew/Speech, DamageControl/Assessment, DamageControl/Doors, DamageControl/Fire, DamageControl/Foam, DamageControl/Reactor, Dev, Duties/Investigation, Escort/Equipment, Escort/Objective, Escort/Order, Escort/Tasks, Exploration/Hazards, Exploration/SiteWork, Exploration/Supplies, Exploration/Travel, Hauling/Haul, Hauling/Mining, Logistics/Departure, Logistics/DivingGear, Logistics/Equipment, Logistics/Outfit, Logistics/Recharge, Logistics/Storage, Medical/BuddyAid, Medical/Casualty, Medical/FirstAid, Medical/Knowledge, Medical/OutsideRescue, Medical/Supplies, Navigation/Doorways, Navigation/Helm, Navigation/Return, Navigation/Stuck, Teamwork/Assistance, Teamwork/Lending, Teamwork/SubAlert, Work/Loadout, Work/Priorities, Work/Scheduling
+Used by: App, App/Incidents, App/Reports, Combat/AmmoStock, Combat/Armory, Combat/Boarding, Combat/CloseCombat, Combat/Husks, Combat/Turrets, Crew/Awareness, Crew/Senses, Crew/Speech, DamageControl/Assessment, DamageControl/Doors, DamageControl/Fire, DamageControl/Foam, DamageControl/Reactor, Dev, Duties/Investigation, Escort/Equipment, Escort/Objective, Escort/Order, Escort/Tasks, Exploration/Hazards, Exploration/SiteWork, Exploration/Supplies, Exploration/Travel, Hauling/Haul, Hauling/Mining, Logistics/Departure, Logistics/DivingGear, Logistics/Equipment, Logistics/Outfit, Logistics/Recharge, Logistics/Storage, Medical/BuddyAid, Medical/Casualty, Medical/FirstAid, Medical/Knowledge, Medical/OutsideRescue, Medical/Supplies, Navigation/Doorways, Navigation/Helm, Navigation/Return, Navigation/Stuck, Teamwork/Assistance, Teamwork/Lending, Teamwork/SubAlert, Work/Fabrication, Work/Loadout, Work/Priorities, Work/Scheduling
 
 ### Crew/Speech
 
@@ -147,7 +147,18 @@ Used by: App, App/Reports, Combat/AmmoStock, Combat/Armory, Combat/Boarding, Com
 
 ## Work
 
-Which job a bot does next, by its profile, and what it carries and wears for it.
+Which job a bot does next, by its profile, what it carries and wears for it, and how things are made at the fabricators.
+
+### Work/Fabrication
+
+| Class | What it does | Registers |
+|---|---|---|
+| `AIObjectiveFabricate` | Brings the ingredients to a fabricator and starts one batch (the fabricator finishes it on its own). Why it couldn't is in `Failure` (null when it was only called away). |  |
+| `Fabrication` | 製造管理 (the fabricators). The husk cure, ammo boxes and the medical kit are made the same way: which fabricators are ours, which one can make a recipe for this bot right now (not busy, room in the output), what the bot may use (its own, stored aboard, and whatever was left in a fabricator, the player's too), one batch with `AIObjectiveFabricate`. Why a batch couldn't start is said in the log. Finished items nobody took out block the next batch: once a job wants that fabricator and they've sat there a while with nobody at it, a free bot takes them out and tidying puts them away. | 製造管理, tick, reset |
+
+Uses: Combat/Armory, Crew/Situation, DamageControl/Assessment, Foundation/Configuration, Foundation/Modules, Foundation/Profiles, Work/Loadout, Work/Scheduling
+
+Used by: App, App/Reports, Combat/AmmoStock, Combat/Husks, Medical/Supplies
 
 ### Work/Loadout
 
@@ -157,7 +168,7 @@ Which job a bot does next, by its profile, and what it carries and wears for it.
 
 Uses: Combat/Armory, Crew/Situation, Crew/Speech, DamageControl/Assessment, Escort/Order, Foundation/Configuration, Foundation/Profiles, Logistics/DivingGear, Logistics/Equipment, Logistics/Outfit, Logistics/Recharge, Logistics/Storage, Teamwork/Lending, Work/Scheduling
 
-Used by: App/Reports, Combat/Armory, Combat/Husks, DamageControl/Fire, Duties/Investigation, Escort/Equipment, Escort/Objective, Hauling/Haul, Hauling/Mining, Logistics/Departure, Logistics/DivingGear, Logistics/Equipment, Logistics/Outfit, Logistics/Recharge, Logistics/Storage, Medical/BuddyAid, Medical/Knowledge, Medical/OutsideRescue, Medical/Supplies, Navigation/Stuck, Teamwork/Assistance, Teamwork/Lending, Work/Scheduling
+Used by: App/Reports, Combat/Armory, Combat/Husks, DamageControl/Fire, Duties/Investigation, Escort/Equipment, Escort/Objective, Hauling/Haul, Hauling/Mining, Logistics/Departure, Logistics/DivingGear, Logistics/Equipment, Logistics/Outfit, Logistics/Recharge, Logistics/Storage, Medical/BuddyAid, Medical/Knowledge, Medical/OutsideRescue, Medical/Supplies, Navigation/Stuck, Teamwork/Assistance, Teamwork/Lending, Work/Fabrication, Work/Scheduling
 
 ### Work/Priorities
 
@@ -180,7 +191,7 @@ Used by: App, DamageControl/Repairs
 
 Uses: Crew/Awareness, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Fire, Foundation/Configuration, Foundation/Modules, Foundation/Profiles, Logistics/DivingGear, Medical/FirstAid, Work/Loadout
 
-Used by: App, App/Incidents, App/Reports, Combat/AmmoStock, Combat/Armory, Combat/Husks, Combat/Turrets, DamageControl/Fire, DamageControl/Reactor, Dev, Logistics/DivingGear, Logistics/Equipment, Logistics/Outfit, Logistics/Recharge, Logistics/Storage, Medical/Casualty, Medical/FirstAid, Medical/Supplies, Navigation/Stuck, Work/Loadout, Work/Priorities
+Used by: App, App/Incidents, App/Reports, Combat/AmmoStock, Combat/Armory, Combat/Husks, Combat/Turrets, DamageControl/Fire, DamageControl/Reactor, Dev, Logistics/DivingGear, Logistics/Equipment, Logistics/Outfit, Logistics/Recharge, Logistics/Storage, Medical/Casualty, Medical/FirstAid, Medical/Supplies, Navigation/Stuck, Work/Fabrication, Work/Loadout, Work/Priorities
 
 ## Teamwork
 
@@ -230,7 +241,7 @@ Weapons, turrets and their ammunition, fighting at close range and against board
 | `AIObjectiveStockMove` | Fetches one specific item and puts it into a container (a turret loader, a shelf, the deconstructor), or with no container wherever vanilla cleanup would; `RemoveExisting` picks the spent box it replaces and `Then` runs once the item is in (starting the deconstructor). |  |
 | `AmmoStock` (6 files) | Turret ammo stock in peace (our main sub's turret loaders that take ammo boxes). Vanilla bots only refill a loader whose box is completely empty, and the combat runner swaps out boxes below lowammo %, so leftovers pile up on the shelves (a box at 20 % is never used again) and spent boxes lie on the floor (an empty box has no preferred container, vanilla cleanup never picks it up). Here one free bot at a time: tops up a loaded box from a leftover of the same kind (vanilla's "combine": the box in the loader gains what the leftover had), swaps a spent loaded box for a full one, merges leftovers on the shelves into full boxes, recycles empty boxes at the fabricator (the "recycle" recipe: an empty box plus a little material, far cheaper than a new box) while the spare stock is below the reserve, puts empty boxes lying around onto a shelf, and scraps empty supply crates at the deconstructor. Shortages are logged and radioed when docked at an outpost. | 彈藥庫存, `<AmmoStock>` |
 
-Uses: Combat/Armory, Combat/Husks, Combat/Turrets, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Fire, Escort/Order, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Foundation/Profiles, Logistics/Departure, Medical/BuddyAid, Medical/OutsideRescue, Navigation/Stuck, Work/Scheduling
+Uses: Combat/Armory, Combat/Turrets, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Fire, Escort/Order, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Foundation/Profiles, Logistics/Departure, Medical/BuddyAid, Medical/OutsideRescue, Navigation/Stuck, Work/Fabrication, Work/Scheduling
 
 Used by: App, App/Reports, Combat/Turrets, Logistics/Departure, Logistics/Storage
 
@@ -243,7 +254,7 @@ Used by: App, App/Reports, Combat/Turrets, Logistics/Departure, Logistics/Storag
 
 Uses: Combat/Husks, Crew/Situation, Crew/Speech, DamageControl/Assessment, Escort/Order, Escort/Tasks, Foundation/Configuration, Foundation/Diagnostics, Foundation/Items, Foundation/Modules, Foundation/Profiles, Logistics/Equipment, Logistics/Storage, Work/Loadout, Work/Scheduling
 
-Used by: App, App/Reports, Combat/AmmoStock, Combat/Husks, DamageControl/Reactor, Dev, Escort/Equipment, Escort/Objective, Exploration/SiteWork, Logistics/DivingGear, Logistics/Equipment, Logistics/Storage, Teamwork/Assistance, Work/Loadout
+Used by: App, App/Reports, Combat/AmmoStock, Combat/Husks, DamageControl/Reactor, Dev, Escort/Equipment, Escort/Objective, Exploration/SiteWork, Logistics/DivingGear, Logistics/Equipment, Logistics/Storage, Teamwork/Assistance, Work/Fabrication, Work/Loadout
 
 ### Combat/Boarding
 
@@ -271,13 +282,12 @@ Used by: App, Dev, Escort/Objective
 | Class | What it does | Registers |
 |---|---|---|
 | `AIObjectiveDose` | Walks (or swims) to the patient and injects the antibiotics it carries; backs off if an enemy gets close. |  |
-| `AIObjectiveFabricate` | Brings the ingredients to a fabricator and starts one batch (the fabricator finishes it on its own). |  |
 | `HuskMeds` (3 files) | Antibiotics against husks. A dose gives "husk infection resistance" for 10 minutes (the parasite grows at half speed) and, below the active stage (75%), pushes an infection back by about 30% over a minute — at the price of about 33 organ damage (a third of a crewmate's health, treated like any injury with painkillers). Vanilla bots never use them against husks (the parasite barely costs vitality), and CWP only said "use antibiotics". Now: - the infected (below 75%) get a dose when calyxanide is out of reach and the last dose has worn off (resistance gone: about every 9 minutes; sooner once past 50%) — they come first, and the stock is kept for them; - prevention only for those in contact with a husk (fighting one, or one within a few metres) — or everyone while husks are a threat with prevent="all"; - nobody gets one with organ damage already at `HuskMeds.Settings.MaxOrganDamage` or more; - bots inject themselves (fetching one aboard first); one caregiver (or another bot carrying a dose) brings it to players and the downed; a player carrying one is only reminded to use it. |  |
 | `Husks` (6 files) | Husks plant a parasite with every hit that kills within minutes and turns the body into another husk, and a downed husk gets back up. Crew keep their distance (guns only, melee just in self-defence), finish downed husks from range and call them out on the radio until confirmed dead. Infections are reported with the time left and the cure: the medic counts the calyxanide aboard and crafts more when the ingredients are there. | 畫皮, tick, reset, `<Husks>`, 4 patches |
 
-Uses: Combat/Armory, Crew/Awareness, Crew/Situation, Crew/Speech, DamageControl/Assessment, Escort/Tasks, Foundation/Configuration, Foundation/Diagnostics, Foundation/Items, Foundation/Modules, Foundation/Profiles, Medical/FirstAid, Work/Loadout, Work/Scheduling
+Uses: Combat/Armory, Crew/Awareness, Crew/Situation, Crew/Speech, DamageControl/Assessment, Escort/Tasks, Foundation/Configuration, Foundation/Diagnostics, Foundation/Items, Foundation/Modules, Foundation/Profiles, Medical/FirstAid, Work/Fabrication, Work/Loadout, Work/Scheduling
 
-Used by: App, Combat/AmmoStock, Combat/Armory, Escort/Objective, Medical/FirstAid, Medical/Supplies, Teamwork/SubAlert
+Used by: App, Combat/Armory, Escort/Objective, Medical/FirstAid, Teamwork/SubAlert
 
 ### Combat/Kills
 
@@ -325,7 +335,7 @@ Used by: App, Combat/AmmoStock, Combat/Turrets, DamageControl/Assessment, Damage
 
 Uses: Crew/Situation, Crew/Speech, Foundation/Configuration, Foundation/Modules, Logistics/Storage, Medical/FirstAid, Medical/Triage, Work/Scheduling
 
-Used by: App, DamageControl/Fire, DamageControl/Reactor, Dev, Duties/Investigation, Medical/FirstAid, Medical/Knowledge, Medical/Supplies, Navigation/Doorways, Teamwork/Lending, Work/Priorities
+Used by: App, DamageControl/Fire, DamageControl/Reactor, Dev, Duties/Investigation, Escort/Objective, Medical/FirstAid, Medical/Knowledge, Medical/Supplies, Navigation/Doorways, Teamwork/Lending, Work/Priorities
 
 ### Medical/FirstAid
 
@@ -333,7 +343,7 @@ Used by: App, DamageControl/Fire, DamageControl/Reactor, Dev, Duties/Investigati
 |---|---|---|
 | `FirstAidRules` | Vanilla's first aid, changed: who treats whom, who comes first, and which medicine is safe. | 急救規則, 6 patches |
 | `MedicDuty` | Who goes to a patient: whether a medic is free for them, or the helper nearby should, and who treats whom right now. |  |
-| `Passengers` | 客運乘客照護. Escort-mission passengers (VIPs, refugees, prisoners until they turn) are on another team (FriendlyNPC), and vanilla first aid only treats its own team: an injured passenger is never treated, and a dead one fails the mission. Here the medics (and whoever may give first aid) treat this round's passengers like a player: same thresholds, cared for up to the same level, the nearest helper for an urgent case. The crew also brings a downed passenger air (buddy aid) and carries them to the medic (teamwork), and armed crew go for an intruder in a passenger's room before anything else they'd do on their own. Passengers who turned hostile (terrorists) are never helped. | 乘客照護, tick, reset, `<Passengers>` |
+| `Passengers` (2 files) | 客運乘客照護. Escort-mission passengers (VIPs, refugees, prisoners until they turn) are on another team (FriendlyNPC), and vanilla first aid only treats its own team: an injured passenger is never treated, and a dead one fails the mission. Here the medics (and whoever may give first aid) treat this round's passengers like a player: same thresholds, cared for up to the same level, the nearest helper for an urgent case. The crew also brings a downed passenger air (buddy aid) and carries them to the medic (teamwork), and armed crew go for an intruder in a passenger's room before anything else they'd do on their own. Passengers who turned hostile (terrorists) are never helped. | 乘客照護, tick, reset, `<Passengers>` |
 | `Patients` | Who counts as a patient, from which vitality on, and who is urgent. |  |
 | `RearAid` | First aid behind the line. Vanilla keeps rescuers out of any room with an enemy in it, drops a patient as soon as one walks in and makes a bot that spots one back off, so a wounded player at the back of a fight is left alone. Managed bots still go to a player while every enemy stays `StartGap` away from the patient, the bot and the straight way between them (and no armed human has either in sight), and give up as soon as one comes within `KeepGap`, staying out for `Pause` seconds. A downed player is dragged to a safe room by vanilla once reached. | 後排救護, reset, 2 patches |
 | `SelfAid` | Emergency self-treatment. Vanilla bots only treat themselves through the rescue objective, which loses to combat and fleeing and is abandoned outright while an enemy shares the room, so a bot can bleed out with a bandage in its pocket. A critical bot uses the best medicine it carries right away, like a player would, picked the same way vanilla picks treatments (predicted effects included, so no overdosing). It never goes looking for items. A bot running out of air (no air to breathe and oxygen at or below 50%) uses oxygen medicine such as liquid oxygenite to buy time, at most every `HypoxiaInterval` seconds. | 自我照護, tick |
@@ -347,8 +357,8 @@ Used by: App, App/Incidents, App/Reports, Combat/Boarding, Combat/CloseCombat, C
 | Class | What it does | Registers |
 |---|---|---|
 | `AIObjectiveBloodTest` | Gets a blood analyser (at least half charged), walks up to a crewmate and uses it on them, like a player does from the health screen; `BloodTypes` remembers the result. Done once their type is known. |  |
-| `BloodTypes` (2 files) | 血型 (blood types, Neurotrauma). Everyone has a blood type (a hidden affliction such as a_negative), but nobody knows it until a blood analyser was used on them, by a player or a bot. From then on the crew remembers it, across rounds (ModConfigs/CrewWorkPriorities/bloodtypes.xml, by name: reinstalling the mod doesn't lose it). A transfusion for someone whose type is known uses compatible blood, the same type first (O- is kept for the unknown); without it only O-. Packs are named after the type (bloodpacka_negative), O- is antibloodloss2. | 血型, tick, reset, 1 patch |
-| `MedicalKnowledge` (5 files) | 醫療知識 (medical knowledge): every affliction the game knows (vanilla, Neurotrauma, any mod), what it is, and what treats it, with where that came from. Built once per round from: the items' own declared treatments (SuitableTreatment, as vanilla bots use them), CWP's table in medical.xml (for what a mod keeps in code, such as Neurotrauma's casts, surgery and drainage: only the packs whose mod is enabled), and what Neurotrauma tells at run time (what suture and drainage close, its blood packs and wrenches). Nothing here acts yet; cwp_medical shows it all, including the afflictions nothing is known to treat. | 醫療知識, reset, `<Medical>`, 3 patches |
+| `BloodTypes` (2 files) | 血型 (blood types, Neurotrauma). Everyone has a blood type (a hidden affliction such as a_negative), but nobody knows it until it was tested. What the crew knows, in this order: the donor card in the person's ID card (Neurotrauma puts it there when blood is drawn and analysed; NT Medical Records reads the same card), then what a blood analyser showed this round, then the campaign's own record (ModConfigs/CrewWorkPriorities/ bloodtypes_[mp_]save.xml, per character, written only in a campaign and never while testing; passengers are only remembered for the round). A transfusion for someone whose type is known uses compatible blood, the same type first (O- is kept for the unknown); without it only O-. Packs are named after the type (bloodpacka_negative), O- is antibloodloss2. | 血型, tick, reset, 1 patch |
+| `MedicalKnowledge` (6 files) | 醫療知識 (medical knowledge): every affliction the game knows (vanilla, Neurotrauma, any mod), what it is, and what treats it, with where that came from. Built once per round from: the items' own declared treatments (SuitableTreatment, as vanilla bots use them), CWP's table in medical.xml (for what a mod keeps in code, such as Neurotrauma's casts, surgery and drainage: only the packs whose mod is enabled), and what Neurotrauma tells at run time (what suture and drainage close, its blood packs and wrenches). Nothing here acts yet; cwp_medical shows it all, including the afflictions nothing is known to treat. | 醫療知識, reset, `<Medical>`, 3 patches |
 
 Uses: Crew/Situation, Crew/Speech, DamageControl/Assessment, Foundation/Configuration, Foundation/Diagnostics, Foundation/Items, Foundation/Modules, Foundation/Profiles, Medical/Casualty, Medical/Neurotrauma, Work/Loadout
 
@@ -380,9 +390,9 @@ Used by: App, App/Incidents, Combat/AmmoStock, Combat/Turrets, DamageControl/Ass
 
 | Class | What it does | Registers |
 |---|---|---|
-| `MedicalCrafting` | 醫療用品製作 (making the medical kit). The port checklist knows what the installed medical mods need aboard (`MedicalKnowledge.Kit`); what a fabricator aboard can make from what is aboard, a free medic makes in peace, one batch at a time, with the same steps as the husk cure (`Husks`: fetch the ingredients, start the fabricator). Missing ingredients are left for the checklist to report, and that item isn't tried again for a while. Only medics craft medicine. | 醫療用品製作, tick, reset |
+| `MedicalCrafting` | 醫療用品製作 (making the medical kit). The port checklist knows what the installed medical mods need aboard (`MedicalKnowledge.Kit`); what a fabricator aboard can make from what is aboard, a free medic makes in peace, one batch at a time, through `Fabrication` (fetch the ingredients, start the fabricator). Missing ingredients are left for the checklist to report and that item waits a while; a busy fabricator or one called away only waits a minute. Why a batch wasn't made is in the log. Only medics craft medicine. | 醫療用品製作, tick, reset |
 
-Uses: Combat/Husks, Crew/Situation, Crew/Speech, DamageControl/Assessment, Foundation/Configuration, Foundation/Modules, Foundation/Profiles, Medical/Casualty, Medical/Knowledge, Work/Loadout, Work/Scheduling
+Uses: Crew/Situation, Crew/Speech, DamageControl/Assessment, Foundation/Configuration, Foundation/Modules, Foundation/Profiles, Medical/Casualty, Medical/Knowledge, Work/Fabrication, Work/Loadout, Work/Scheduling
 
 Used by: App, App/Reports
 
@@ -408,7 +418,7 @@ What is broken and how bad it is; leaks, fires, doors, the reactor and repairs.
 
 Uses: Combat/Turrets, Crew/Awareness, Crew/Situation, Crew/Speech, DamageControl/Doors, DamageControl/Foam, Foundation/Configuration, Foundation/Modules, Foundation/Profiles, Logistics/Equipment, Medical/BuddyAid, Medical/OutsideRescue
 
-Used by: App, App/Incidents, App/Reports, Combat/AmmoStock, Combat/Armory, Combat/Husks, Combat/Turrets, DamageControl/Doors, DamageControl/Fire, DamageControl/Foam, DamageControl/Reactor, DamageControl/Repairs, Dev, Escort/Objective, Logistics/Departure, Logistics/DivingGear, Logistics/Equipment, Logistics/Outfit, Logistics/Recharge, Logistics/Storage, Medical/Knowledge, Medical/Supplies, Navigation/Helm, Teamwork/SubAlert, Work/Loadout, Work/Priorities, Work/Scheduling
+Used by: App, App/Incidents, App/Reports, Combat/AmmoStock, Combat/Armory, Combat/Husks, Combat/Turrets, DamageControl/Doors, DamageControl/Fire, DamageControl/Foam, DamageControl/Reactor, DamageControl/Repairs, Dev, Escort/Objective, Logistics/Departure, Logistics/DivingGear, Logistics/Equipment, Logistics/Outfit, Logistics/Recharge, Logistics/Storage, Medical/Knowledge, Medical/Supplies, Navigation/Helm, Teamwork/SubAlert, Work/Fabrication, Work/Loadout, Work/Priorities, Work/Scheduling
 
 ### DamageControl/Doors
 
@@ -559,7 +569,7 @@ Used by: App, App/Reports, Dev, Escort/Objective, Hauling/Haul, Navigation/Retur
 |---|---|---|
 | `AIObjectiveEscort` (17 files) | The escort order's objective. Phases: Prepare (fetch the kit right after the order), Standby (aboard, normal work; restock and stow at chore priority), Gather (the charge suited up or in the airlock: suit up and join), Follow (the charge is away: role work in the field), Return (the charge is home, the escort isn't), Idle (no charge). | 陪同中的戰鬥, reset |
 
-Uses: Combat/Armory, Combat/CloseCombat, Combat/Husks, Combat/Turrets, Crew/Situation, Crew/Speech, DamageControl/Assessment, Escort/Equipment, Escort/Order, Escort/Tasks, Exploration/Hazards, Exploration/Supplies, Exploration/Travel, Foundation/Configuration, Foundation/Items, Foundation/Modules, Foundation/Profiles, Hauling/Gathering, Hauling/Mining, Logistics/DivingGear, Logistics/Equipment, Logistics/Outfit, Logistics/Storage, Medical/FirstAid, Medical/OutsideRescue, Medical/Triage, Navigation/Return, Navigation/Stuck, Teamwork/Lending, Work/Loadout
+Uses: Combat/Armory, Combat/CloseCombat, Combat/Husks, Combat/Turrets, Crew/Situation, Crew/Speech, DamageControl/Assessment, Escort/Equipment, Escort/Order, Escort/Tasks, Exploration/Hazards, Exploration/Supplies, Exploration/Travel, Foundation/Configuration, Foundation/Items, Foundation/Modules, Foundation/Profiles, Hauling/Gathering, Hauling/Mining, Logistics/DivingGear, Logistics/Equipment, Logistics/Outfit, Logistics/Storage, Medical/Casualty, Medical/FirstAid, Medical/OutsideRescue, Medical/Triage, Navigation/Return, Navigation/Stuck, Teamwork/Lending, Work/Loadout
 
 Used by: App, App/Reports, Dev, Escort/Order, Exploration/Supplies, Exploration/Travel, Logistics/DivingGear, Medical/FirstAid, Medical/Triage, Navigation/Return, Teamwork/SubAlert
 
@@ -580,7 +590,7 @@ Used by: App, App/Reports, Combat/AmmoStock, Combat/Armory, Combat/Turrets, Dama
 |---|---|---|
 | `AIObjectiveEscortReach` | Goes to a character or an item (inside or out in the water) and does something once there: pick it up, hand over a tank. Vanilla's get-item gives up as soon as the bot is outside the sub, so the escort's errands use this. |  |
 | `AIObjectiveHandOver` | Fetches a specific item (a weapon out of a locked cabinet) and puts it into a crewmate's inventory. |  |
-| `AIObjectiveLeaveSub` | Gets out of the sub the bot is in (ours, a wreck, a ruin) into the open water: walks to a way out (the one it is told to prefer, else the nearest to where it is heading), opens the door or hatch (the door itself or a switch next to it) and swims out through it. Vanilla only finds this way when the goal is within 5 m of the hull; farther out it plans a path it never finds and stands there ("沒法到那兒！"). An exit it can't use (no path in 90 s, not out 30 s after arriving, no access to the door) is dropped for the next. Completes once outside. | 出艙, reset |
+| `AIObjectiveLeaveSub` (2 files) | Gets out of the sub the bot is in (ours, a wreck, a ruin) into the open water: walks to a way out (the one it is told to prefer, else the nearest to where it is heading), opens the door or hatch (the door itself or a switch next to it) and swims out through it. Vanilla only finds this way when the goal is within 5 m of the hull; farther out it plans a path it never finds and stands there ("沒法到那兒！"). An exit it can't use (no path in 90 s, not out 30 s after arriving, no access to the door) is dropped for the next. Completes once outside. | 出艙, reset |
 
 Uses: Crew/Situation, Crew/Speech, DamageControl/Doors, Escort/Order, Exploration/Travel, Foundation/Modules, Logistics/Storage, Navigation/Doorways, Navigation/Stuck
 
@@ -756,7 +766,7 @@ Puts it all together: the plugin, the module list and its order, the calls betwe
 | `ModuleList` | Every feature, in the order their per-bot hooks run (`Module.Tick`: what comes first gets the bot first), they are reset, read their settings and install their patches. What a feature registers is in its own class, in Register(). A new feature: write its Register(), then add it here. |  |
 | `Wiring` | What the lower layers need from the ones above them, without knowing them: connected here, once, before anything else runs. Everything else calls downwards (tools/structure.txt has the layers, check-all.ps1 checks them). |  |
 
-Uses: App/Incidents, App/Reports, Combat/AmmoStock, Combat/Armory, Combat/Boarding, Combat/CloseCombat, Combat/Husks, Combat/Kills, Combat/Turrets, Crew/Awareness, Crew/Senses, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Fire, DamageControl/Foam, DamageControl/Reactor, DamageControl/Repairs, Dev, Duties/Investigation, Escort/Equipment, Escort/Objective, Escort/Order, Escort/Tasks, Exploration/Hazards, Exploration/SiteWork, Exploration/Supplies, Exploration/Travel, Foundation/Compatibility, Foundation/Configuration, Foundation/Diagnostics, Foundation/Items, Foundation/Modules, Hauling/Gathering, Hauling/Haul, Hauling/Mining, Logistics/Departure, Logistics/DivingGear, Logistics/Equipment, Logistics/Outfit, Logistics/Recharge, Logistics/Storage, Medical/BuddyAid, Medical/Casualty, Medical/FirstAid, Medical/Knowledge, Medical/Neurotrauma, Medical/OutsideRescue, Medical/Supplies, Medical/Triage, Navigation/Doorways, Navigation/Helm, Navigation/Return, Navigation/Stuck, Navigation/Swimming, Teamwork/Assistance, Teamwork/Lending, Teamwork/SubAlert, Work/Priorities, Work/Scheduling
+Uses: App/Incidents, App/Reports, Combat/AmmoStock, Combat/Armory, Combat/Boarding, Combat/CloseCombat, Combat/Husks, Combat/Kills, Combat/Turrets, Crew/Awareness, Crew/Senses, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Fire, DamageControl/Foam, DamageControl/Reactor, DamageControl/Repairs, Dev, Duties/Investigation, Escort/Equipment, Escort/Objective, Escort/Order, Escort/Tasks, Exploration/Hazards, Exploration/SiteWork, Exploration/Supplies, Exploration/Travel, Foundation/Compatibility, Foundation/Configuration, Foundation/Diagnostics, Foundation/Items, Foundation/Modules, Hauling/Gathering, Hauling/Haul, Hauling/Mining, Logistics/Departure, Logistics/DivingGear, Logistics/Equipment, Logistics/Outfit, Logistics/Recharge, Logistics/Storage, Medical/BuddyAid, Medical/Casualty, Medical/FirstAid, Medical/Knowledge, Medical/Neurotrauma, Medical/OutsideRescue, Medical/Supplies, Medical/Triage, Navigation/Doorways, Navigation/Helm, Navigation/Return, Navigation/Stuck, Navigation/Swimming, Teamwork/Assistance, Teamwork/Lending, Teamwork/SubAlert, Work/Fabrication, Work/Priorities, Work/Scheduling
 
 ### App/Incidents
 
@@ -774,7 +784,7 @@ Used by: App
 |---|---|---|
 | `Reports` (3 files) | cwp_status: the settings in use, every feature's own line, what each bot is doing and what it would do next. | 工作追蹤, reset |
 
-Uses: Combat/AmmoStock, Combat/Armory, Combat/Boarding, Combat/Kills, Combat/Turrets, Crew/Awareness, Crew/Senses, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Fire, DamageControl/Foam, DamageControl/Reactor, Duties/Investigation, Escort/Equipment, Escort/Objective, Escort/Order, Exploration/Hazards, Exploration/Supplies, Exploration/Travel, Foundation/Configuration, Foundation/Diagnostics, Foundation/Items, Foundation/Modules, Foundation/Profiles, Logistics/Departure, Logistics/Equipment, Logistics/Recharge, Logistics/Storage, Medical/FirstAid, Medical/Knowledge, Medical/Neurotrauma, Medical/Supplies, Medical/Triage, Navigation/Doorways, Navigation/Helm, Navigation/Return, Teamwork/Assistance, Teamwork/Lending, Work/Loadout, Work/Scheduling
+Uses: Combat/AmmoStock, Combat/Armory, Combat/Boarding, Combat/Kills, Combat/Turrets, Crew/Awareness, Crew/Senses, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Fire, DamageControl/Foam, DamageControl/Reactor, Duties/Investigation, Escort/Equipment, Escort/Objective, Escort/Order, Exploration/Hazards, Exploration/Supplies, Exploration/Travel, Foundation/Configuration, Foundation/Diagnostics, Foundation/Items, Foundation/Modules, Foundation/Profiles, Logistics/Departure, Logistics/Equipment, Logistics/Recharge, Logistics/Storage, Medical/FirstAid, Medical/Knowledge, Medical/Neurotrauma, Medical/Supplies, Medical/Triage, Navigation/Doorways, Navigation/Helm, Navigation/Return, Teamwork/Assistance, Teamwork/Lending, Work/Fabrication, Work/Loadout, Work/Scheduling
 
 Used by: App, Dev
 
@@ -785,7 +795,7 @@ The test harness (off unless `devtest.flag` is there): scenarios, commands and t
 | Class | What it does | Registers |
 |---|---|---|
 | `AIObjectiveTestGo` | Test only: walk to a room, above everything else. |  |
-| `DevTest` (20 files) | Development harness, inert unless LocalMods/CrewWorkPriorities/devtest.flag exists (delete it for normal play). A dedicated server ignores redirected console input, so commands come from devtest_cmd.txt in the same folder (one per line, read once a second, then deleted): "cwp:..." runs a CWP check or scenario, anything else goes to the server console (gamemode, startgame, spawnitem...). Output: "[CWP 測試]" lines. |  |
+| `DevTest` (21 files) | Development harness, inert unless LocalMods/CrewWorkPriorities/devtest.flag exists (delete it for normal play). A dedicated server ignores redirected console input, so commands come from devtest_cmd.txt in the same folder (one per line, read once a second, then deleted): "cwp:..." runs a CWP check or scenario, anything else goes to the server console (gamemode, startgame, spawnitem...). Output: "[CWP 測試]" lines. |  |
 
 Uses: App/Reports, Combat/Armory, Combat/CloseCombat, Combat/Turrets, Crew/Awareness, Crew/Senses, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Fire, DamageControl/Reactor, Duties/Investigation, Escort/Equipment, Escort/Objective, Escort/Order, Escort/Tasks, Exploration/Hazards, Exploration/SiteWork, Exploration/Supplies, Exploration/Travel, Foundation/Configuration, Foundation/Diagnostics, Foundation/Items, Foundation/Profiles, Hauling/Gathering, Hauling/Haul, Hauling/Mining, Logistics/Departure, Logistics/DivingGear, Logistics/Equipment, Logistics/Recharge, Logistics/Storage, Medical/Casualty, Medical/FirstAid, Medical/Knowledge, Medical/Neurotrauma, Medical/OutsideRescue, Medical/Triage, Navigation/Doorways, Navigation/Return, Navigation/Stuck, Teamwork/Assistance, Teamwork/Lending, Work/Scheduling
 

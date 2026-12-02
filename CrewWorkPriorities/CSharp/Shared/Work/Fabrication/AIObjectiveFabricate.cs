@@ -5,7 +5,10 @@ using System.Linq;
 
 namespace CrewWorkPriorities
 {
-    /// <summary>Brings the ingredients to a fabricator and starts one batch (the fabricator finishes it on its own).</summary>
+    /// <summary>
+    /// Brings the ingredients to a fabricator and starts one batch (the fabricator finishes it on its own). Why it
+    /// couldn't is in <see cref="Failure"/> (null when it was only called away).
+    /// </summary>
     internal sealed class AIObjectiveFabricate : AIObjective
     {
         private const int MaxApproaches = 3;
@@ -110,6 +113,7 @@ namespace CrewWorkPriorities
             if (selected) { character.SelectedItem = station; }
             Fabricator.user = character;
             Fabricator.RefreshAvailableIngredients();
+            if (Fabrication.OutputBlocked(Fabricator, Recipe)) { Fail("輸出格滿了"); return; }
             if (!Fabricator.CanBeFabricated(Recipe, Fabricator.availableIngredients, character))
             {
                 if (selected) { character.SelectedItem = null; }

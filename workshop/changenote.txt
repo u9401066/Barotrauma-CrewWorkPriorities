@@ -1,3 +1,11 @@
+2.17.0
+- Passengers: the medic looks them over and reports first; one caretaker, and the crew's last medicine is kept unless it's urgent.
+- Fabricators: shared crafting that skips busy or full fabricators, clears blocking output, and logs why a batch failed.
+- Fuel: how long it lasts is reported at every port and departure, and on the radio when it runs low.
+- Neurotrauma: blood types from the donor card, per campaign; tourniquets for everyone, the handheld health scanner for the medic.
+- Escorts: no more swimming back into the hatch, the right airlock lever, and a call to go home when paralysed.
+Tested on a server without players; not yet with real players.
+
 2.16.0
 - Bots act on what they hear, see and smell, and go and check clues.
 - Neurotrauma support: bots give first aid again, use its items, know blood types, and the medic keeps a medical kit.
