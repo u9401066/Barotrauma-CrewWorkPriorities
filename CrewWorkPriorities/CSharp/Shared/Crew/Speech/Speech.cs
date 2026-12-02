@@ -60,12 +60,10 @@ namespace CrewWorkPriorities
         /// <summary>Every line said also goes to the console ([CWP 對話]).</summary>
         public static bool LogLines = true;
         public static HashSet<Topic> Muted = new HashSet<Topic>();
-        /// <summary>
-        /// Vanilla line ids (prefixes) every bot says about the same thing, each once per target ("X's injuries are minor,
-        /// not worth the medicine"): said once for the whole crew, then quiet for <see cref="CrewLineHold"/> seconds.
-        /// </summary>
-        public static Identifier[] CrewLines = { "notreatableafflictions".ToIdentifier() };
-        private const float CrewLineHold = 60f;
+        /// <summary>Vanilla ids (prefixes, with the patient's name) every bot says in turn: once for the crew per <see cref="CrewLineHold"/>.</summary>
+        public const string CrewDefault = "notreatableafflictions,foundwoundedtarget,foundunconscioustarget,listrequiredtreatments,targethealed,cannottreatpatient";
+        public static Identifier[] CrewLines = Array.Empty<Identifier>();
+        public static float CrewLineHold = 120f;
         /// <summary>
         /// Vanilla noise every gunner, welder and diver repeats on their own cooldown ("Firing!", "New target spotted!",
         /// "Target down!", the sonar's clock bearings, "All leaks fixed", "Swapping the oxygen tank"): one line per id
@@ -149,7 +147,8 @@ namespace CrewWorkPriorities
             }
             Muted = muted;
             // crewlines="" turns it off.
-            CrewLines = r.Ids("crewlines", "notreatableafflictions");
+            CrewLines = r.Ids("crewlines", CrewDefault);
+            CrewLineHold = r.Float("crewhold", 120f, 1f, 3600f);
             QuietHold = r.Float("quiethold", 45f, 1f, 3600f);
             var quiet = new List<(Identifier, float)>();
             // quietlines="" lets every vanilla line through again.

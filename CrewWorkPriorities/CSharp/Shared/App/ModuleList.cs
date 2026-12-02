@@ -19,6 +19,7 @@ namespace CrewWorkPriorities
             Heartbeat.Register(),
             RepairRules.Register(),
             FirstAidRules.Register(),
+            RescueGate.Register(),
             NeurotraumaCare.Register(),
             MedicalKnowledge.Register(),
             MedicalCrafting.Register(),

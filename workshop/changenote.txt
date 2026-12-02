@@ -1,3 +1,7 @@
+2.17.1
+- Fixed bots walking back and forth into walls when first aid had nothing to give (common with Neurotrauma).
+- Vanilla first-aid lines no longer flood the chat: each is said once for the whole crew.
+
 2.17.0
 - Passengers: the medic looks them over and reports first; one caretaker, and the crew's last medicine is kept unless it's urgent.
 - Fabricators: shared crafting that skips busy or full fabricators, clears blocking output, and logs why a batch failed.

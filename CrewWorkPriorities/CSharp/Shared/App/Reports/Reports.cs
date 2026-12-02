@@ -28,6 +28,7 @@ namespace CrewWorkPriorities
             sb.AppendLine($"{Senses.Summary()}｜{Investigation.Summary()}");
             sb.AppendLine($"{NeurotraumaCare.Summary()}｜{MedicalKnowledge.UseSummary()}｜{MedicalCrafting.Summary()}｜{BloodTypes.Summary()}");
             sb.AppendLine(Fabrication.Summary());
+            sb.AppendLine(RescueGate.Summary());
             sb.AppendLine(Speech.Summary());
             sb.AppendLine(Storage.Summary());
             sb.AppendLine($"{Pockets.Summary()}｜{Recharge.Summary()}");

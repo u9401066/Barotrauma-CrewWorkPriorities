@@ -1,0 +1,146 @@
+using Barotrauma;
+using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// 急救不空轉 (no first aid that goes nowhere). Vanilla takes a patient whenever they're hurt and drops them as soon
+    /// as it finds nothing to give; a moment later the patient is on its list again. With Neurotrauma (wounds the bots have
+    /// no item for, or none they may take) whole crews walked back and forth like that for minutes, into the walls. Here a
+    /// managed bot only takes a patient it could give something to now (carried, or aboard where it may take it), or one
+    /// who is down or out of breath (CPR and dragging need nothing); and after it gave up on a patient it leaves them for
+    /// <see cref="Settings.Wait"/> seconds. Said in the log once a minute per pair ("[CWP 急救]").
+    /// </summary>
+    internal static class RescueGate
+    {
+        internal static Module Register() => new Module("急救不空轉")
+        {
+            Reset = Reset,
+            Sections = new[] { new SettingsSection("RescueGate", Settings.Load) },
+            Patches = p => p.Patch(typeof(AIObjectiveRescue), nameof(AIObjectiveRescue.OnAbandon), typeof(RescueGate), postfix: nameof(AbandonPostfix))
+        };
+
+        /// <summary>&lt;RescueGate&gt;: only go where something can be given; wait after giving up.</summary>
+        internal static class Settings
+        {
+            public static bool Enabled = true;
+            public static float Wait = 60f;
+
+            public static void Load(SectionReader r)
+            {
+                Enabled = r.Bool("enabled", true);
+                Wait = r.Float("wait", 60f, 0f, 600f);
+            }
+        }
+
+        private const double CacheTime = 2.0;
+        private const double NoteEvery = 60.0;
+
+        private static readonly Dictionary<(Character, Character), double> waitUntil = new Dictionary<(Character, Character), double>();
+        private static readonly Dictionary<(Character, Character), (double At, bool Can)> cache = new Dictionary<(Character, Character), (double, bool)>();
+        private static readonly Dictionary<(Character, Character), double> noted = new Dictionary<(Character, Character), double>();
+        /// <summary>Items aboard by identifier, rebuilt every <see cref="CacheTime"/> (one pass instead of one per question).</summary>
+        private static readonly Dictionary<Identifier, List<Item>> aboard = new Dictionary<Identifier, List<Item>>();
+        private static double aboardAt = double.NegativeInfinity;
+        private static int skipped, waits;
+
+        public static void Reset()
+        {
+            waitUntil.Clear();
+            cache.Clear();
+            noted.Clear();
+            aboard.Clear();
+            aboardAt = double.NegativeInfinity;
+            skipped = waits = 0;
+        }
+
+        /// <summary>From the first-aid target check, once it said yes: whether this managed bot really goes.</summary>
+        internal static bool Allow(Character rescuer, Character patient)
+        {
+            if (!Settings.Enabled || rescuer == null || patient == null || patient.IsDead) { return true; }
+            // Down or out of breath: CPR and dragging need no item. A passenger nobody has looked over yet: the medic goes to look.
+            if (patient.IsIncapacitated || patient.Oxygen < 0f || (Passengers.IsPassenger(patient) && !Passengers.Charted(patient))) { return true; }
+            double now = Timing.TotalTime;
+            var key = (rescuer, patient);
+            if (waitUntil.TryGetValue(key, out double until) && now < until) { return false; }
+            if (!cache.TryGetValue(key, out var known) || now - known.At > CacheTime)
+            {
+                known = (now, CanGive(rescuer, patient));
+                if (cache.Count > 512) { cache.Clear(); }
+                cache[key] = known;
+                if (!known.Can)
+                {
+                    skipped++;
+                    Note(rescuer, patient, now, "身上和船上拿得到的地方都沒有能用的東西");
+                }
+            }
+            return known.Can;
+        }
+
+        /// <summary>Something that would help now (as vanilla asks, with this rescuer's filters) is carried or may be taken aboard.</summary>
+        private static bool CanGive(Character rescuer, Character patient)
+        {
+            var usable = new Dictionary<Identifier, float>();
+            patient.CharacterHealth.GetSuitableTreatments(usable, rescuer, null, ignoreHiddenAfflictions: false, checkTreatmentThreshold: true, checkTreatmentSuggestionThreshold: false);
+            if (usable.Count == 0) { return false; }
+            RefreshAboard();
+            foreach (var (id, value) in usable)
+            {
+                if (value <= 0f) { continue; }
+                if (rescuer.Inventory?.FindItem(i => i.Prefab.Identifier == id && i.Condition > 0f, recursive: true) != null) { return true; }
+                if (aboard.TryGetValue(id, out var items) && items.Any(i => MayTake(i, rescuer))) { return true; }
+            }
+            return false;
+        }
+
+        private static void RefreshAboard()
+        {
+            double now = Timing.TotalTime;
+            if (now - aboardAt < CacheTime) { return; }
+            aboardAt = now;
+            aboard.Clear();
+            foreach (var item in Item.ItemList)
+            {
+                if (item.Removed || item.Condition <= 0f) { continue; }
+                if (!aboard.TryGetValue(item.Prefab.Identifier, out var list)) { aboard[item.Prefab.Identifier] = list = new List<Item>(); }
+                list.Add(item);
+            }
+        }
+
+        /// <summary>Ours to take: on our sub, not in someone else's hands, not locked away.</summary>
+        private static bool MayTake(Item item, Character rescuer) =>
+            !item.Removed && item.ParentInventory?.Locked != true && Loadout.IsRestockSource(item, rescuer) && !Armory.IsLocked(item, rescuer) &&
+            WorldState.IsCrewSub(item.Submarine ?? item.GetRootInventoryOwner()?.Submarine);
+
+        /// <summary>A managed bot gave up on a patient (nothing to give, couldn't get there…): leave them a while.</summary>
+        public static void AbandonPostfix(AIObjectiveRescue __instance)
+        {
+            try
+            {
+                if (!Settings.Enabled || !Config.IsAuthority || Settings.Wait <= 0f) { return; }
+                var rescuer = __instance.character;
+                var patient = __instance.Target;
+                if (rescuer == null || patient == null || patient.IsDead || !Config.IsManagedBot(rescuer) || patient.IsIncapacitated) { return; }
+                double now = Timing.TotalTime;
+                waitUntil[(rescuer, patient)] = now + Settings.Wait;
+                waits++;
+                Note(rescuer, patient, now, $"放棄了，{Settings.Wait:0} 秒內不再去");
+            }
+            catch (Exception e) { ModLog.Error("RescueGate.Abandon", e); }
+        }
+
+        private static void Note(Character rescuer, Character patient, double now, string why)
+        {
+            var key = (rescuer, patient);
+            if (noted.TryGetValue(key, out double last) && now - last < NoteEvery) { return; }
+            noted[key] = now;
+            DebugConsole.NewMessage($"[CWP 急救] {rescuer.Name} 不去處理 {(rescuer == patient ? "自己" : patient.Name)}（生命 {AIObjectiveRescueAll.GetVitalityFactor(patient):0}%）：{why}", Color.Orange);
+        }
+
+        public static string Summary() =>
+            !Settings.Enabled ? "急救不空轉：關閉" : $"急救不空轉：沒東西可用而不去 {skipped} 次、放棄後暫停 {waits} 次（{Settings.Wait:0} 秒）";
+    }
+}

@@ -4,6 +4,16 @@ All notable changes. Versions before 2.6.0 targeted Barotrauma 1.13; from 2.6.0 
 plugin. The in-game documentation (`priorities.xml`, Traditional Chinese) has the full notes per version.
 [繁體中文](CHANGELOG.zh-TW.md)
 
+## [2.17.1] - 2026-12-03
+
+### Fixed
+- **Bots walking back and forth into walls:** vanilla took a hurt crewmate as a first-aid target, found nothing to give and
+  dropped them, and took them again a moment later; with Neurotrauma whole crews did this for minutes. A managed bot now
+  only goes to a patient it can give something to (carried, or aboard where it may take it), or one who needs CPR, and
+  leaves a patient alone for a minute after giving up (`<RescueGate>`).
+- **Vanilla first-aid lines flooding the chat** ("rescuing X", "I need X", "X is fine now" from every bot in turn): each
+  is said once for the whole crew per patient every 120 s (`<Speech crewlines crewhold>`).
+
 ## [2.17.0] - 2026-12-03
 
 Fixes from a Neurotrauma campaign: a patient transport, an escort and a fabricator that kept failing. Checked on

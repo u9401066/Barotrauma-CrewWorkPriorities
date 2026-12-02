@@ -43,6 +43,9 @@ namespace CrewWorkPriorities
             examined = 0;
         }
 
+        /// <summary>A medic has looked this passenger over (the first look happens even with nothing to give).</summary>
+        internal static bool Charted(Character p) => charts.ContainsKey(p);
+
         /// <summary>Dying within the forecast, or so weak it can't wait.</summary>
         internal static bool Urgent(Character p) =>
             p != null && !p.IsDead && (Triage.Of(p).Death < Triage.Settings.Horizon || AIObjectiveRescueAll.GetVitalityFactor(p) < Settings.UrgentBelow);

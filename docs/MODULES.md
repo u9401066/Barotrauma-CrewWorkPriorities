@@ -168,7 +168,7 @@ Used by: App, App/Reports, Combat/AmmoStock, Combat/Husks, Medical/Supplies
 
 Uses: Combat/Armory, Crew/Situation, Crew/Speech, DamageControl/Assessment, Escort/Order, Foundation/Configuration, Foundation/Profiles, Logistics/DivingGear, Logistics/Equipment, Logistics/Outfit, Logistics/Recharge, Logistics/Storage, Teamwork/Lending, Work/Scheduling
 
-Used by: App/Reports, Combat/Armory, Combat/Husks, DamageControl/Fire, Duties/Investigation, Escort/Equipment, Escort/Objective, Hauling/Haul, Hauling/Mining, Logistics/Departure, Logistics/DivingGear, Logistics/Equipment, Logistics/Outfit, Logistics/Recharge, Logistics/Storage, Medical/BuddyAid, Medical/Knowledge, Medical/OutsideRescue, Medical/Supplies, Navigation/Stuck, Teamwork/Assistance, Teamwork/Lending, Work/Fabrication, Work/Scheduling
+Used by: App/Reports, Combat/Armory, Combat/Husks, DamageControl/Fire, Duties/Investigation, Escort/Equipment, Escort/Objective, Hauling/Haul, Hauling/Mining, Logistics/Departure, Logistics/DivingGear, Logistics/Equipment, Logistics/Outfit, Logistics/Recharge, Logistics/Storage, Medical/BuddyAid, Medical/FirstAid, Medical/Knowledge, Medical/OutsideRescue, Medical/Supplies, Navigation/Stuck, Teamwork/Assistance, Teamwork/Lending, Work/Fabrication, Work/Scheduling
 
 ### Work/Priorities
 
@@ -254,7 +254,7 @@ Used by: App, App/Reports, Combat/Turrets, Logistics/Departure, Logistics/Storag
 
 Uses: Combat/Husks, Crew/Situation, Crew/Speech, DamageControl/Assessment, Escort/Order, Escort/Tasks, Foundation/Configuration, Foundation/Diagnostics, Foundation/Items, Foundation/Modules, Foundation/Profiles, Logistics/Equipment, Logistics/Storage, Work/Loadout, Work/Scheduling
 
-Used by: App, App/Reports, Combat/AmmoStock, Combat/Husks, DamageControl/Reactor, Dev, Escort/Equipment, Escort/Objective, Exploration/SiteWork, Logistics/DivingGear, Logistics/Equipment, Logistics/Storage, Teamwork/Assistance, Work/Fabrication, Work/Loadout
+Used by: App, App/Reports, Combat/AmmoStock, Combat/Husks, DamageControl/Reactor, Dev, Escort/Equipment, Escort/Objective, Exploration/SiteWork, Logistics/DivingGear, Logistics/Equipment, Logistics/Storage, Medical/FirstAid, Teamwork/Assistance, Work/Fabrication, Work/Loadout
 
 ### Combat/Boarding
 
@@ -346,9 +346,10 @@ Used by: App, DamageControl/Fire, DamageControl/Reactor, Dev, Duties/Investigati
 | `Passengers` (2 files) | 客運乘客照護. Escort-mission passengers (VIPs, refugees, prisoners until they turn) are on another team (FriendlyNPC), and vanilla first aid only treats its own team: an injured passenger is never treated, and a dead one fails the mission. Here the medics (and whoever may give first aid) treat this round's passengers like a player: same thresholds, cared for up to the same level, the nearest helper for an urgent case. The crew also brings a downed passenger air (buddy aid) and carries them to the medic (teamwork), and armed crew go for an intruder in a passenger's room before anything else they'd do on their own. Passengers who turned hostile (terrorists) are never helped. | 乘客照護, tick, reset, `<Passengers>` |
 | `Patients` | Who counts as a patient, from which vitality on, and who is urgent. |  |
 | `RearAid` | First aid behind the line. Vanilla keeps rescuers out of any room with an enemy in it, drops a patient as soon as one walks in and makes a bot that spots one back off, so a wounded player at the back of a fight is left alone. Managed bots still go to a player while every enemy stays `StartGap` away from the patient, the bot and the straight way between them (and no armed human has either in sight), and give up as soon as one comes within `KeepGap`, staying out for `Pause` seconds. A downed player is dragged to a safe room by vanilla once reached. | 後排救護, reset, 2 patches |
+| `RescueGate` | 急救不空轉 (no first aid that goes nowhere). Vanilla takes a patient whenever they're hurt and drops them as soon as it finds nothing to give; a moment later the patient is on its list again. With Neurotrauma (wounds the bots have no item for, or none they may take) whole crews walked back and forth like that for minutes, into the walls. Here a managed bot only takes a patient it could give something to now (carried, or aboard where it may take it), or one who is down or out of breath (CPR and dragging need nothing); and after it gave up on a patient it leaves them for `Settings.Wait` seconds. Said in the log once a minute per pair ("[CWP 急救]"). | 急救不空轉, reset, `<RescueGate>`, 1 patch |
 | `SelfAid` | Emergency self-treatment. Vanilla bots only treat themselves through the rescue objective, which loses to combat and fleeing and is abandoned outright while an enemy shares the room, so a bot can bleed out with a bandage in its pocket. A critical bot uses the best medicine it carries right away, like a player would, picked the same way vanilla picks treatments (predicted effects included, so no overdosing). It never goes looking for items. A bot running out of air (no air to breathe and oxygen at or below 50%) uses oxygen medicine such as liquid oxygenite to buy time, at most every `HypoxiaInterval` seconds. | 自我照護, tick |
 
-Uses: Combat/Husks, Crew/Situation, Crew/Speech, Escort/Objective, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Foundation/Profiles, Medical/Casualty, Medical/Knowledge, Medical/Triage, Work/Scheduling
+Uses: Combat/Armory, Combat/Husks, Crew/Situation, Crew/Speech, Escort/Objective, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Foundation/Profiles, Medical/Casualty, Medical/Knowledge, Medical/Triage, Work/Loadout, Work/Scheduling
 
 Used by: App, App/Incidents, App/Reports, Combat/Boarding, Combat/CloseCombat, Combat/Husks, Dev, Escort/Objective, Exploration/Hazards, Medical/BuddyAid, Medical/Casualty, Medical/Triage, Navigation/Doorways, Teamwork/Assistance, Work/Priorities, Work/Scheduling
 

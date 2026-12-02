@@ -190,8 +190,11 @@
     damage 損管、foam 泡沫、diving 潛水裝、outfit 換裝、tidy 收納、selfaid 自我照護、return 回船、work 工作、
     passenger 乘客、teamwork 協作、readiness 整備、helm 掌舵、doors 水密門、kill 擊殺、clue 線索。
   log="true"（預設）：說出的每句也寫進主控台「[CWP 對話] 名字（類別・主題）：內容」，方便對照紀錄。
-  crewlines：原版台詞裡「每個 bot 對同一件事各說一次」的那種，全船只說一次（60 秒內，乘上 cooldown 倍率）。
-    逗號分隔的台詞 ID 開頭；預設 notreatableafflictions（「某某的傷勢極輕，我不認為需要浪費藥物」）。
+  crewlines：原版台詞裡「每個 bot 對同一件事各說一次」的那種，全船只說一次（crewhold 秒內，預設 120，乘上 cooldown 倍率）。
+    逗號分隔的台詞 ID 開頭；預設是急救的那幾句：notreatableafflictions（「某某的傷勢極輕…」）、foundwoundedtarget
+    （「救援在某處的某某！」）、foundunconscioustarget（「對某處的某某進行急救！」）、listrequiredtreatments（「我需要 X 來救治某某」
+    「我得找到 X」）、targethealed（「某某狀態良好／業已恢復正常」）、cannottreatpatient（「無法為某某治療」）。同一個病人的同一句
+    全船 120 秒只說一次（以前每個 bot 各說一次，整個聊天欄被洗版）。
     crewlines="" 關掉（每個 bot 照原版各說一次）。這項與 enabled 無關。
   quietlines：原版的雜訊台詞，每個砲手、焊工、潛水員各自按冷卻一直重複（6 個砲手每人每 30 秒「開火！」），
     改成全船同一種台詞 quiethold 秒（預設 45，乘上 cooldown 倍率）內只說一句。逗號分隔的台詞 ID 開頭，
@@ -782,6 +785,10 @@
     現在醫師（與可以急救的 bot）治療本回合的乘客，標準跟玩家一樣（治療門檻、治到多好、緊急時最近的人先去）；
     倒地缺氧的乘客有人送面罩（<BuddyAid>）、會被拖到醫師那裡（<Teamwork>）；guard="true"：入侵者在乘客的房間時，
     有槍的船員先清掉它（跟救援戰同一套）。翻臉的乘客（恐怖份子）不救。主控台「[CWP 乘客]」。
+    急救不空轉（<RescueGate>，2.17.1）：原版只要有人受傷就把他列為目標，走過去發現沒東西可給就放棄，幾秒後又列回去；
+      裝了 Neurotrauma 後很多傷 bot 沒有藥、或藥放在拿不到的地方，整船的人來回走好幾分鐘（看起來像一直撞牆）。
+      現在 bot 只去處理身上或船上拿得到能用東西的傷患（倒地或缺氧要 CPR 的照去，還沒評估過的乘客醫官照去看），
+      放棄一個傷患後 wait 秒（預設 60）內不再去。主控台「[CWP 急救] X 不去處理 Y：原因」（同一對每分鐘最多一次）。
     先評估再治療（care="report"，預設）：第一位走到乘客身邊的醫官先看過，用無線電報告：有哪些問題、各用什麼藥（船上幾個）、
       哪些船上治不了（要開刀、缺藥、沒有治法＝要送到目的地）、照現在的情況多久有生命危險、計畫；船上有停滯袋會提醒。
       之後出現嚴重的新狀況（20 以上）會再報（最多 2 分鐘一次）。不危急時只有一位照護者（醫官；沒醫官時醫療技能最高的 bot），
@@ -1208,7 +1215,7 @@
        之後收進櫃子）；玩家留在製造機輸入格的材料也可以用；沒做成會寫原因（主控台「[CWP 醫療]」「[CWP 製造]」）。 -->
   <Medical enabled="true" safeblood="true" leftovers="true" kit="2" craft="true" />
   <!-- 對話：level off/quiet/normal/chatty；mute 可關掉整個主題（例如 mute="tidy,outfit"）；log 把說出的話也寫進主控台 -->
-  <Speech enabled="true" level="chatty" cooldown="1" perbot="6" crew="2" chatter="30" log="true" mute="" crewlines="notreatableafflictions" quietlines="fireturret,newtargetspotted,identifiedtargetspotted,unidentifiedtargetspotted,killedtarget,sonartarget,leaksfixed,swappingoxygentank,getdivinggear" quiethold="45" />
+  <Speech enabled="true" level="chatty" cooldown="1" perbot="6" crew="2" chatter="30" log="true" mute="" crewlines="notreatableafflictions,foundwoundedtarget,foundunconscioustarget,listrequiredtreatments,targethealed,cannottreatpatient" crewhold="120" quietlines="fireturret,newtargetspotted,identifiedtargetspotted,unidentifiedtargetspotted,killedtarget,sonartarget,leaksfixed,swappingoxygentank,getdivinggear" quiethold="45" />
   <!-- 游泳順暢化（抄捷徑、過頭算到、弧線過彎、游泳/走路不來回切換）；enabled="false" 恢復原版 -->
   <Swimming enabled="true" />
   <!-- 砲塔值班（離港時永遠一人站崗）、戰鬥崗位（戰鬥中面向敵蹤的砲塔都派人，船沒受損只留一人應變）、依威脅調度砲手與戰鬥中送砲彈；watch/swap/ammorunner="false"、combatgunners="0" 關閉；
@@ -1254,6 +1261,8 @@
   <!-- 乘客照護：醫師治療客運乘客；guard：入侵者在乘客房間時先清掉；care="report"：醫官先評估、用無線電報告再治療，
        不危急時只有一位照護者、每樣藥留 reserve 份給船員，生命低於 urgent% 或快死時才全力搶救（care="full"：跟玩家一樣） -->
   <Passengers enabled="true" guard="true" care="report" reserve="2" urgent="40" />
+  <!-- 急救不空轉：只去處理「身上或船上拿得到能用的東西」的傷患（倒地、缺氧要 CPR 的照去）；放棄一個傷患後 wait 秒內不再去 -->
+  <RescueGate enabled="true" wait="60" />
   <!-- 出港前整備清單：停靠前哨站時無線電報一次缺什麼（可加 <Need> 取代預設清單；cwp_ready 看完整清單） -->
   <Readiness enabled="true" delay="25" />
   <!-- 駕駛值班：你離開駕駛台（船還在動）或有人出艙時，自動駕駛原地待命並派人掌舵 -->

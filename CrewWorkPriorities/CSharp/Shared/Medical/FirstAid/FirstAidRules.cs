@@ -196,6 +196,17 @@ namespace CrewWorkPriorities
         /// </summary>
         public static void RescueTargetPostfix(Character target, Character character, ref bool ignoredAsMinorWounds, bool onlyTreatAutomaticallyIfMedicOrOrdered, ref bool __result)
         {
+            RescueTargetRules(target, character, ref ignoredAsMinorWounds, onlyTreatAutomaticallyIfMedicOrOrdered, ref __result);
+            // Last: a managed bot only goes where it can give something (or do CPR), and not right after giving up there.
+            try
+            {
+                if (__result && Config.IsAuthority && character != null && Config.IsManagedBot(character) && !RescueGate.Allow(character, target)) { __result = false; }
+            }
+            catch (Exception e) { ModLog.Error("RescueGate.Allow", e); }
+        }
+
+        private static void RescueTargetRules(Character target, Character character, ref bool ignoredAsMinorWounds, bool onlyTreatAutomaticallyIfMedicOrOrdered, ref bool __result)
+        {
             try
             {
                 if (!Config.IsAuthority || character == null) { return; }

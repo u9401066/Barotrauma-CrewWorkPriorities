@@ -16,6 +16,7 @@ AIObjectiveRescue|CheckObjectiveState|*|FirstAidRules|prefix=RescueDonePrefix
 AIObjectiveRescueAll|GetTargetPriority|*|FirstAidRules|postfix=RescueAllTargetPriorityPostfix
 AIObjectiveRescue|GetPriority|*|FirstAidRules|postfix=RescuePriorityPostfix
 CharacterHealth|GetSuitableTreatments|*|FirstAidRules|postfix=CriticalTreatmentPostfix
+AIObjectiveRescue|OnAbandon|*|RescueGate|postfix=AbandonPostfix
 AIObjectiveRescueAll|IsValidTarget|Character|NeurotraumaCare|postfix=TargetPostfix
 Item|ApplyTreatment|Character,Character,Limb|NeurotraumaCare|prefix=LimbPrefix
 AfflictionPrefab|RefreshTreatmentSuitabilities|*|MedicalKnowledge|postfix=RefreshPostfix
