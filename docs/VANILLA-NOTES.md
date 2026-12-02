@@ -1,15 +1,19 @@
 # Notes on vanilla behaviour
 
 Things about Barotrauma and LuaCs that have already caused bugs in CWP, or cost a lot of time. They come from the
-decompiled game (1.15.33.2 unless noted otherwise) and from tests. Vanilla can change at any time, so check the code
+decompiled game (1.15.33.2 unless noted otherwise; 1.15.34.1 changed none of the server code they're about) and from
+tests. Vanilla can change at any time, so check the code
 before relying on one of these. [繁體中文](VANILLA-NOTES.zh-TW.md)
 
 To read a class yourself: `ilspycmd -t Barotrauma.AIObjectiveGoTo DedicatedServer.dll`
 
 ## LuaCs
 
-- **LuaCs compiles mods against its own copy of the game,** which can be older than the installed one (LuaCs 1.0.120:
-  1.15.24, with 1.15.33.2 installed). If a call exists only in the installed game, the mod doesn't compile, and then
+- **Since 1.15.34.1 the game loads code mods itself.** LuaCs 1.0.121 is a Workshop plugin (`PluginInfo.xml`), and the
+  game's files no longer contain LuaCs, so a game update doesn't remove it. After an update, run `publicize.ps1` before
+  `check-all.ps1`, which fails while `tools/work/pub` is from another game version.
+- **LuaCs compiles mods against its own copy of the game,** which can be older than the installed one (LuaCs 1.0.120
+  had 1.15.24 with 1.15.33.2 installed; 1.0.121 has 1.15.33.2 with 1.15.34.1 installed). If a call exists only in the installed game, the mod doesn't compile, and then
   *none* of it loads (2.6.0). If it exists only in LuaCs's copy, you get a `MissingMethodException` in play. That's why
   everything is built against both, and the binding check is run. Use `Compat` for calls that differ.
 - **Every `.cs` in `CSharp/Shared` is compiled, at any folder depth.** The order of the files isn't guaranteed, so a

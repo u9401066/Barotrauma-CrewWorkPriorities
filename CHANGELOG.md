@@ -4,6 +4,40 @@ All notable changes. Versions before 2.6.0 targeted Barotrauma 1.13; from 2.6.0 
 plugin. The in-game documentation (`priorities.xml`, Traditional Chinese) has the full notes per version.
 [繁體中文](CHANGELOG.zh-TW.md)
 
+## [2.16.0] - 2026-12-02
+
+Bots act on what they can perceive, treat Neurotrauma injuries, and look after supplies, weapons and fuel better.
+Checked on Barotrauma 1.15.34.1.
+
+### Added
+- **Senses:** sound travels through rooms (closed doors muffle it, walls let little through); explosions aboard and hits on
+  the hull are heard; smoke spreads through open doors. Something heard or smelled is a clue, and the nearest free crew
+  member goes to look (`<Senses>`, `<Investigate>`). Harmless "explosions" that mods use for sound effects are ignored.
+- **Neurotrauma:** CWP's bots give first aid even though Neurotrauma turns vanilla bot first aid off (`<Neurotrauma>`).
+  Patients are recognised by what they have, not by vitality (Neurotrauma's wounds take none), and treatments without a
+  limb go to the torso, so Neurotrauma's items work.
+- **Medical knowledge (`cwp_medical`, `medical.xml`):** every affliction from every mod, what treats it and where that
+  comes from (the items, Neurotrauma's own tables, and `medical.xml` for what Neurotrauma keeps in code). Bots use it with
+  per-patient checks (limb, steps needed first, never-do list) and say what is left that they can't treat (`<Medical>`).
+- **Medical kit:** the port checklist lists what the installed medical mods need aboard; a free medic makes what the
+  fabricator can make from what is aboard.
+- **Blood types (Neurotrauma):** a type is known once a blood analyser was used on someone (remembered across rounds);
+  transfusions use compatible blood, O- only when unknown; the medic tests the crew in peace.
+- **Diving suits:** the best suits are left for players without one.
+
+### Fixed
+- Weapons: ammo is only what the weapon itself requires and its magazine slot takes (no more batteries, attachments or
+  another mod's rounds); rounds inside a magazine aren't counted as spares; ammo left in a bag that fits none of the
+  bot's guns is put away.
+- Reactor fuel: partly used spare rods are used up first (rods below 50 % used to pile up); the checklist tells usable
+  and spent rods apart and how many minutes the usable ones last at the current burn.
+- `check-all.ps1` fails when `tools/work/pub` is from another game version.
+
+### Tested
+- On a dedicated server without players, with Neurotrauma: settings load, self-test 35/35, smoke/explosion/hull-hit
+  clues, Neurotrauma injuries (dislocation, pneumothorax, arterial cut). **Not tested live yet:** the medical kit and
+  crafting, blood tests, the weapon, fuel and diving suit changes, and real players.
+
 ## [2.15.0] - 2026-12-01
 
 The source code was split into smaller submodules, and the developer documentation was completed. **Bot behaviour is

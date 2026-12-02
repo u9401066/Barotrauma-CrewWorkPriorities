@@ -8,7 +8,7 @@ namespace CrewWorkPriorities
     /// <summary>
     /// Calls into vanilla whose signature differs between builds of the game. LuaCs compiles mods against the publicized
     /// game it ships (its ModConfig.xml reference assemblies), which can be an older build than the one installed —
-    /// LuaCs 1.0.120 ships 1.15.24 while Steam runs 1.15.33.2. A direct call then either fails to compile (a parameter the
+    /// LuaCs 1.0.120 shipped 1.15.24 while Steam ran 1.15.33.2. A direct call then either fails to compile (a parameter the
     /// older build lacks) or compiles against a signature the running game no longer has (MissingMethodException at run
     /// time). These go through reflection on the running game instead, matching parameters by name.
     /// </summary>

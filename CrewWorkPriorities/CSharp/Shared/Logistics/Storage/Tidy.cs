@@ -202,10 +202,21 @@ namespace CrewWorkPriorities
                 foreach (var item in bag.Inventory.AllItems)
                 {
                     if (Holds(item)) { continue; }
-                    if ((Storage.IsRefillable(item, out _) && item.ConditionPercentage < SpentBelow) || Toolkit.Replaced(item, kept)) { junk.Add(item); }
+                    if ((Storage.IsRefillable(item, out _) && item.ConditionPercentage < SpentBelow) || Toolkit.Replaced(item, kept) || IsStrayAmmo(character, item)) { junk.Add(item); }
                 }
             }
             return junk;
+        }
+
+        /// <summary>
+        /// Hand-weapon ammo that fits none of the guns the bot carries: left in a bag from a gun it gave back or swapped
+        /// (in play an escort kept harpoons in its belt after its harpoon gun went back to the cabinet).
+        /// </summary>
+        private static bool IsStrayAmmo(Character character, Item item)
+        {
+            if (ItemCatalog.Of(item) is not ItemFacts facts || !facts.AmmoFor.Any(p => Weapons.Get(p)?.IsWeapon == true)) { return false; }
+            var guns = character.Inventory.FindAllItems(i => Weapons.Get(i.Prefab)?.IsWeapon == true, recursive: true);
+            return !guns.Any(g => Weapons.IsAmmoFor(item, Weapons.Get(g.Prefab)));
         }
 
         /// <summary>Part of the bot's own loadout (a carry/wear entry, a job item) or kept weapons (&lt;Arm keep&gt;).</summary>

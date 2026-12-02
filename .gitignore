@@ -7,6 +7,7 @@ CrewWorkPriorities/devtest.flag
 CrewWorkPriorities/devtest_cmd.txt
 CrewWorkPriorities/devtest_cmd.tmp
 CrewWorkPriorities/catalog.txt
+CrewWorkPriorities/medical.txt
 
 # Editors / OS
 .vs/

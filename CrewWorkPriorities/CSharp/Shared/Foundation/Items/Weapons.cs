@@ -63,7 +63,13 @@ namespace CrewWorkPriorities
         /// Ammo that still shoots: a spent magazine keeps its ammo tag (it waits to be recycled), so tags alone count
         /// empty magazines as ammo.
         /// </summary>
-        public static bool IsUsableAmmoFor(Item item, WeaponInfo info) => item.Condition > 0f && IsAmmoFor(item, info);
+        public static bool IsUsableAmmoFor(Item item, WeaponInfo info) => item.Condition > 0f && IsAmmoFor(item, info) && !InsideAmmo(item, info);
+
+        /// <summary>
+        /// A round inside a magazine of the same gun is part of that magazine, not a spare of its own (some mods tag
+        /// both alike: four magazines counted as five).
+        /// </summary>
+        public static bool InsideAmmo(Item item, WeaponInfo info) => item.Container is Item parent && IsAmmoFor(parent, info);
 
         /// <summary>
         /// How much of a full stack this is, as far as shooting goes: a magazine by its rounds left (condition),
@@ -101,11 +107,20 @@ namespace CrewWorkPriorities
             }
             else
             {
+                // The weapon's own requirements only: one inside a status effect is for that effect (a battery, a muzzle part).
                 var requirements = components
-                    .SelectMany(c => c.Descendants())
+                    .SelectMany(c => c.Elements())
                     .Where(e => (Is(e, "RequiredItems") || Is(e, "RequiredItem")) && string.Equals(Attr(e, "type"), "Contained", StringComparison.OrdinalIgnoreCase))
                     .ToList();
                 var required = requirements.SelectMany(RelatedIds).Distinct().ToArray();
+                // And only what its magazine slot takes: a gun may list another mod's rounds that never fit (in play a bot
+                // "restocked" a 9 mm round that the EK handgun's slot doesn't take). If none would be left, the list stays.
+                var slot = Children(root, "ItemContainer").SelectMany(c => Children(c, "Containable")).SelectMany(RelatedIds).Distinct().ToArray();
+                if (slot.Length > 0)
+                {
+                    var fitting = required.Where(id => ItemPrefab.Prefabs.Any(p => (p.Identifier == id || p.Tags.Contains(id)) && Matches(p, slot))).ToArray();
+                    if (fitting.Length > 0) { required = fitting; }
+                }
                 if (required.Length > 0)
                 {
                     info.Ammo = required;

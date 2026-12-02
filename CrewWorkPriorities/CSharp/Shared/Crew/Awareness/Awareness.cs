@@ -12,7 +12,9 @@ namespace CrewWorkPriorities
     /// drives the crew once someone perceived it: seen or heard by a crew member (bot or player), shown on a status
     /// monitor, sensed by a skilled crew member nearby, or announced by an alarm. Whoever finds it reports it like
     /// vanilla does (chat line + report icon): over the radio to everyone whose headset receives it, otherwise only
-    /// to those within earshot. Room water/oxygen levels are what someone last saw (forgotten after a minute).
+    /// to those within earshot. Room water/oxygen levels are what someone last saw (forgotten after a minute). Sounds
+    /// carry along the rooms (<see cref="Senses"/>); smoke smelled and an explosion or a hit on the hull heard without
+    /// a known cause are only clues of where to look (<c>Awareness.Clues</c>), until someone sees what it was.
     /// </summary>
     internal static partial class Awareness
     {
@@ -52,6 +54,8 @@ namespace CrewWorkPriorities
             public Hull Hull;
             public Vector2 Position;
             public Submarine Sub;
+            /// <summary>When it started (or CWP first saw it).</summary>
+            public double Since;
             /// <summary>Heard within this distance (0 = silent).</summary>
             public float Noise;
             public bool Alive;
@@ -120,6 +124,8 @@ namespace CrewWorkPriorities
             nextLine = 0;
             lastOrder = default;
             mutedLines = 0;
+            clues.Clear();
+            fireKnownAt = double.NegativeInfinity;
         }
 
         /// <summary>Some crew member knows about it.</summary>
@@ -156,9 +162,11 @@ namespace CrewWorkPriorities
             }
             finders.Clear();
             alarms.Clear();
+            Senses.Update(now);
             Alarms(now);
             foreach (var c in crew) { Perceive(c, now); }
             Share();
+            UpdateClues(now);
             if (alarms.Count > 0)
             {
                 string list = string.Join("；", alarms.GroupBy(a => a.Source).Select(g => $"{g.Key}：{Counted(g.Select(a => a.What).ToList())}"));
@@ -189,7 +197,7 @@ namespace CrewWorkPriorities
                 if (all > 0) { parts.Add($"{KindNames[(int)kind]} {known}/{all}"); }
             }
             string muted = mutedLines > 0 ? $"；聊天略過 {mutedLines} 行重複/過密回報" : "";
-            return $"感知（已知/實際）：{(parts.Count > 0 ? string.Join("、", parts) : "無事件")}{muted}";
+            return $"感知（已知/實際）：{(parts.Count > 0 ? string.Join("、", parts) : "無事件")}{muted}｜{ClueSummary()}";
         }
     }
 }

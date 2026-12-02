@@ -125,7 +125,8 @@
   （60 秒沒人看就當作正常）。無人艙室裡發生的事，沒有聲響、警報或人經過就不會有人知道。得知的管道：
     1. 自己看到：所在房間與看得見的房間（bot 與玩家都算；傷患自己也知道自己受傷）。
     2. 聽到：hearing（預設 600 px）內外殼破洞的進水聲、剛壞掉的裝置（一半距離）、入侵者的聲響；
-       內牆破洞、磨損中的裝置聽不到。
+       傷得很重（生命 50 以下）但還清醒、能說話的人會喊叫，shout 距離內聽得到（玩家也算）。
+       內牆破洞、磨損中的裝置聽不到。距離是聲音沿著房間走的距離（見下面的 <Senses>），不是直線。
     3. 別人告知：發現的人戴著耳機就用無線電通報（戴著耳機、收得到那個頻道的人都知道），
        沒耳機就喊話（shout，預設 800 px 內的人知道）；聽到喊話、有耳機的人會再用無線電轉報。
        bot 會像原版一樣在聊天框說出通報並顯示通報圖示（同一件事還在通報中就不重複）；
@@ -149,6 +150,25 @@
   橙色「警報：水感測器：房間破洞×件數 → 船上的人都知道了」；cwp_status 的「感知（已知/實際）」那行可看每類事件有多少已被發現。
   電路分析（哪些電箱切斷供電）仍照實際電網計算，只有已知的損壞會優先修與顯示。enabled="false" 恢復舊的全知行為。
 
+  感官（<Senses>）：聲音和煙怎麼在船上傳。
+    聲音沿著房間走：開著的門和破口照常通過，關著的門多算 doors（預設 400 px）的距離，
+    隔著牆只傳得到 1/walls（預設 1/3）那麼遠；人在船外時只能隔著船殼聽。
+    瞬間的聲響：船上的爆炸（傷害範圍的 blast 倍，預設 4 倍）、有東西撞上船殼（knock，預設 1500 px，0 = 不聽）。
+    煙味（smell="true"）：起火的房間充滿煙，每秒有 spread（預設 0.3）比例的濃度差經由開著的門或破口流到隔壁，
+      關著的門只算開了 leak（預設 0.02）；沒有火時每秒散掉 clear（預設 0.02），淹水的房間沒有煙。
+      濃度到 smellat（預設 0.05）以上，沒戴面罩或潛水衣的人就聞得到。
+    聞到煙味、聽到爆炸聲或撞擊聲，但不知道原因時，只算「線索」：大概知道在哪裡，還不會當成火災或破洞處理。
+      第一個發現的 bot 會說出來（有耳機用無線電，沒有就喊），再由「查看」派人去看。
+      船員已經知道的火災（或 2 分鐘內才撲滅的火）冒出的煙不算線索。
+    主控台「[CWP 線索] 名字：煙味（房間…；其實是 …）→ 無線電告訴 N 人」「[CWP 線索] … ：找到火源／看過了…」。
+    enabled="false"：聲音照直線距離（舊版），沒有煙味和瞬間聲響。
+
+  查看（<Investigate>）：有線索時，知道這件事、手上工作比較不重要的人裡最近的那個去看。
+    煙味照著越來越濃的方向找（最多再走 4 個房間），看到火就照常通報，滅火班接手；沒找到也會說。
+    聽到爆炸或撞擊就去那個房間看，看到破洞、傷患、起火就照常通報。
+    priority（預設 50）：去找煙的優先度；noise（預設 40）：去看聲響的優先度；timeout（預設 90）秒還沒看完就放棄，換別人去。
+    一個線索只派一個人；去不了的人不會再被派去同一個線索。主控台「[CWP 查看] 名字 去 房間 看煙味」。
+
   對話（<Speech>）：CWP 讓 bot 說的每一句話都走同一個出口，分四類：
     警告 alert   ：危險（聲納/潛望鏡敵蹤、畫皮、擋到射線、進水、斷電、大型怪物靠近、敵人守在傷患旁邊…）
     求援 help    ：要人幫忙或補給（卡住、氧氣快沒了、找不到潛水衣、槍鎖在櫃子裡、過不去的破洞、缺解藥）
@@ -166,7 +186,7 @@
     contact 敵蹤、gunnery 砲位/值班、ammo 送彈、ammostock 彈藥庫存、fireline 射線、friendlyfire 友傷、armory 配槍、
     husk 畫皮、antibiotics 抗生素、escort 陪同、subalert 船況、selfrescue 自救、buddy 互助、rescue 救援、medic 救護、
     damage 損管、foam 泡沫、diving 潛水裝、outfit 換裝、tidy 收納、selfaid 自我照護、return 回船、work 工作、
-    passenger 乘客、teamwork 協作、readiness 整備、helm 掌舵、doors 水密門。
+    passenger 乘客、teamwork 協作、readiness 整備、helm 掌舵、doors 水密門、kill 擊殺、clue 線索。
   log="true"（預設）：說出的每句也寫進主控台「[CWP 對話] 名字（類別・主題）：內容」，方便對照紀錄。
   crewlines：原版台詞裡「每個 bot 對同一件事各說一次」的那種，全船只說一次（60 秒內，乘上 cooldown 倍率）。
     逗號分隔的台詞 ID 開頭；預設 notreatableafflictions（「某某的傷勢極輕，我不認為需要浪費藥物」）。
@@ -1024,6 +1044,11 @@
     注意：有人受傷、反應爐關著、電池不到 40%、滅火器不夠（不在前哨站時也包含整備清單的缺項）。開著的通海門會派人去關，
     停靠中也會。只提醒，不會阻止開船。有問題時 repeat 秒後（預設 120）再坐上駕駛台會再報一次，每次停靠最多 3 次。
 
+  ======== 2.16.0 ========
+  感官與查看（聲音沿房間傳、煙味、爆炸與撞擊聲 → 派人去看）；Neurotrauma 急救（bot 照常急救、依傷判斷傷患）；
+    醫療知識（cwp_medical、medical.xml）、醫療用品清單與醫官製作、血型與驗血；武器彈藥對應修正；燃料棒先用剩的、
+    整備清單分能用/用完與可用分鐘；最好的潛水衣留給玩家。新的設定段：<Senses> <Investigate> <Neurotrauma> <Medical>。
+
   ======== 2.15.0 ========
   程式重新整理成比較小的子模組，預期 bot 的行為和 2.14.0 相同，設定不用修改。
     cwp_status、cwp_perf、cwp_compat 把一些功能分開列（57 → 67 項），例如急救規則、砲塔送彈、採礦。
@@ -1150,6 +1175,20 @@
   <FoamGrenade enabled="true" items="fixfoamgrenade" minbreaches="3" radius="600" cooldown="20" />
   <!-- 感知：bot 只處理船員看到、聽到、被告知、警報或技能察覺的事；enabled="false" 恢復全知 -->
   <Awareness enabled="true" hearing="600" shout="800" skill="60" skillrange="1000" playerreports="true" chatinterval="2" chatperbot="8" awayalerts="true" />
+  <!-- 感官：聲音沿房間傳（關門 doors、隔牆 walls）、爆炸與撞擊聲、煙味擴散；enabled="false" 聲音照直線距離、沒有煙味 -->
+  <Senses enabled="true" doors="400" walls="3" smell="true" spread="0.3" leak="0.02" smellat="0.05" clear="0.02" blast="4" knock="1500" />
+  <!-- 查看：聞到煙、聽到爆炸或撞擊時派人去看；priority 找煙、noise 看聲響的優先度 -->
+  <Investigate enabled="true" priority="50" noise="40" timeout="90" />
+  <!-- Neurotrauma 模組：它預設關掉原版 bot 的急救，bots="true" 讓 CWP 管理的 bot 照常急救；
+       torso="true"：不在某個部位的病症（例如氣胸），治療用在軀幹（原版不指定部位，Neurotrauma 的物品就沒有效果）。
+       沒裝 Neurotrauma 時這段不會生效。Neurotrauma 自己的設定不會被修改。 -->
+  <Neurotrauma bots="true" torso="true" />
+  <!-- 醫療知識（cwp_medical 可查看）：enabled="true" 時 bot 除了物品自己宣告的治療，也用 medical.xml 與 Neurotrauma 的資料
+       （石膏、止血帶、AED、引流…），並照每個病人的狀況擋掉不該用的（部位不對、缺前置步驟、<Avoid> 列的）；
+       safeblood="true"：輸血照血液分析儀驗過的血型（同血型優先，O- 留給沒驗過的），沒驗過只輸 O-；驗過的血型跨回合記住；leftovers="true"：治療完還有處理不了的（要開刀、不知道怎麼治）就說出來；
+       kit：出港前整備清單裡每樣醫療用品（medical.xml 列的、不用開刀的，以及 Neurotrauma 的 O- 血袋）要幾個，一個都沒有時會用無線電提醒；
+       craft="true"：平時有空的醫官會用船上的材料在製造機做不夠的醫療用品（一次一批；缺材料就留給整備清單報）。 -->
+  <Medical enabled="true" safeblood="true" leftovers="true" kit="2" craft="true" />
   <!-- 對話：level off/quiet/normal/chatty；mute 可關掉整個主題（例如 mute="tidy,outfit"）；log 把說出的話也寫進主控台 -->
   <Speech enabled="true" level="chatty" cooldown="1" perbot="6" crew="2" chatter="30" log="true" mute="" crewlines="notreatableafflictions" quietlines="fireturret,newtargetspotted,identifiedtargetspotted,unidentifiedtargetspotted,killedtarget,sonartarget,leaksfixed,swappingoxygentank,getdivinggear" quiethold="45" />
   <!-- 游泳順暢化（抄捷徑、過頭算到、弧線過彎、游泳/走路不來回切換）；enabled="false" 恢復原版 -->

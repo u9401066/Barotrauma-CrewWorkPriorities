@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  CWP 醫療知識表。物品自己宣告的治療（SuitableTreatment）CWP 會自動讀；這裡補上模組寫在程式裡、物品沒有宣告的治療方法。
+  每個 <Pack mod="套件名稱"> 只在那個套件啟用時才讀，可以為任何醫療模組和它的 add-on 各寫一段（名稱用逗號分隔，符合任一個就讀）。
+  cwp_medical 會列出讀到的內容；寫錯的 ID 會列在「medical.xml 警告」，其他照常讀。
+
+  <Treat item="物品ID,…" affliction="病症ID,…"
+         effect="效果（預設 50；和原版 suitability 同一個尺度）"
+         limb="部位：torso、head、arms、legs、leftarm…（不寫：病症所在的部位，或任何部位）"
+         requires="要先有的病症ID,…" forbids="不能有的病症ID,…"
+         skill="技能檢定，例如 medical:40、surgery:30（失敗可能傷到病人）"
+         temporary="true：只是暫時撐住" then="之後要做的事" note="說明" />
+  <Avoid item="物品ID,…" limb="部位（不寫：任何部位）" why="原因" />：絕對不要這樣用。
+  <Procedure id="名稱" steps="步驟" note="說明" />：多步驟處置（之後的醫療階段會照這個執行）。
+-->
+<Medical>
+  <!-- Neurotrauma 2.0.x（CS 版）。內容依反編譯的 Neurotrauma CS 2.0.13 核對過。 -->
+  <Pack mod="Neurotrauma CS,Neurotrauma">
+    <!-- 骨折與脫臼 -->
+    <Treat item="gypsum" affliction="fracturedextremity" limb="arms,legs" requires="bandaged" forbids="plastercast,surgeryincision" skill="medical:40" effect="60"
+           note="先包繃帶再上石膏；失敗石膏照樣用掉但沒效果；之後骨折慢慢癒合，用創傷剪拆" />
+    <Treat item="osteosynthesisimplants" affliction="fracturedextremity,fracturedskull,fracturedneck,fracturedribs" requires="drilledbones" skill="surgery:45" effect="100"
+           note="手術：開刀、鑽骨後打骨釘，再縫合；肋骨在軀幹、顱骨與頸椎在頭部做" />
+    <!-- 出血與循環 -->
+    <Treat item="tourniquet" affliction="arterialcut" limb="arms,legs" skill="medical:30" temporary="true" then="開刀後縫合" effect="60"
+           note="只能用在手腳；留太久會壞疽；失敗會鈍傷，止血帶不會用掉" />
+    <Treat item="adrenaline" affliction="cardiacarrest" then="電擊（aed）" effect="80" note="心跳會變成心室顫動，要接著電擊" />
+    <Treat item="aed" affliction="fibrillation,increasedheartrate" effect="70" note="要裝電池；一定會清除心室顫動與心搏過速" />
+    <Treat item="aed" affliction="cardiacarrest" effect="30" note="要裝電池；只有部分機率恢復心跳，先 CPR 或腎上腺素" />
+    <Treat item="defibrillator" affliction="fibrillation,increasedheartrate" skill="medical:60" effect="50" note="要裝電池；成功機率看醫療技能" />
+    <Treat item="autocpr" affliction="cardiacarrest" effect="40" note="穿在病人的外衣欄、要電池、不能在水裡；持續做 CPR" />
+    <Treat item="streptokinase" affliction="heartattack,hemotransfusionshock" forbids="stroke" effect="60" note="有中風時會讓中風惡化" />
+    <Treat item="immunosuppressant" affliction="hemotransfusionshock" skill="medical:10" effect="30" note="降低免疫反應；失敗可能敗血症" />
+    <!-- 胸腔 -->
+    <Treat item="needle" affliction="pneumothorax,tamponade" limb="torso" forbids="retractedskin" skill="medical:20" temporary="true" then="開刀後引流或縫合" effect="60"
+           note="只能用在軀幹；沒有氣胸或心包填塞時反而造成氣胸；失敗會器官損傷與出血" />
+    <Treat item="drainage" affliction="pneumothorax" limb="torso" requires="retractedskin" effect="100" note="軀幹開刀撐開後才能用" />
+    <!-- 呼吸與缺氧 -->
+    <Treat item="bvm" affliction="respiratoryarrest" effect="50" note="要裝氧氣瓶；裝氧化石瓶還能解除呼吸停止" />
+    <Treat item="bvm" affliction="oxygenlow" effect="50" note="要裝氧氣瓶" />
+    <!-- 腦與器官 -->
+    <Treat item="mannitol" affliction="neurotrauma" skill="medical:60" effect="40" note="要血壓 ≥70 且缺氧 ≤30 才有效；副作用器官損傷" />
+    <Treat item="thiamine" affliction="organdamage,heartdamage,lungdamage,liverdamage,kidneydamage" skill="medical:10" effect="20" note="只是加快器官恢復" />
+    <Treat item="spinalimplant" affliction="spinalcordinjury" requires="retractedskin" skill="surgery:45" effect="100" note="手術：在受傷部位開刀撐開後植入，再縫合" />
+    <!-- 傷口與感染 -->
+    <Treat item="ointment" affliction="burn" skill="medical:10" effect="30" note="只處理到 50 的燒傷" />
+    <Treat item="tweezers" affliction="foreignbody" skill="surgery:30" effect="60" note="最好開刀時用；不開刀只能取槍傷、爆炸傷裡的異物，而且會造成創傷性休克" />
+
+    <!-- 絕對不要這樣用 -->
+    <Avoid item="tourniquet" limb="head" why="頭部上止血帶會致命" />
+    <Avoid item="tourniquet" limb="torso" why="軀幹上止血帶沒有效果，白白用掉" />
+    <Avoid item="surgerysaw" why="截肢（頭部也鋸得下去）：bot 不做" />
+    <Avoid item="organscalpel_liver,organscalpel_lungs,organscalpel_heart,organscalpel_kidneys,organscalpel_brain" why="摘除器官：bot 不做" />
+    <Avoid item="alienblood" why="失血更嚴重，還會輸血反應與精神病" />
+    <Avoid item="emptybloodpack" why="抽血會讓被抽的人失血" />
+
+    <!-- 多步驟處置 -->
+    <Procedure id="開刀" steps="advscalpel（切開，等到 ≥99）→ advhemostat（夾住，等到 ≥99）→ advretractors（撐開，等到 ≥99）→ 術式 → suture（縫合）"
+               note="先止痛（analgesia &gt; 1）或讓病人昏迷；最好在手術台旁（不會創傷性休克、有人工通氣）；技能 surgery 30" />
+    <Procedure id="骨折內固定" steps="開刀 → surgicaldrill（鑽骨，≥99）→ osteosynthesisimplants → suture" note="技能 surgery 45" />
+    <Procedure id="四肢骨折" steps="繃帶 → gypsum（石膏）→ 自行癒合 → traumashears 拆石膏" note="技能 medical 40" />
+    <Procedure id="氣胸" steps="needle（暫時）→ 軀幹開刀 → drainage → suture" />
+    <Procedure id="動脈出血" steps="tourniquet（暫時）→ 開刀 → suture" note="頸動脈與內出血也是開刀後縫合" />
+    <Procedure id="心跳停止" steps="CPR 或 adrenaline → 變成心室顫動 → aed → 處理病因（失血、缺氧、氣胸、心包填塞、心臟損傷）" />
+    <Procedure id="輸血" steps="bloodanalyzer 看血型（或直接用 O-）→ 血袋" note="血型不合會輸血反應" />
+    <Procedure id="脫臼" steps="先止痛 → wrench" note="技能 medical 60，止痛後 30；失敗會骨折" />
+  </Pack>
+</Medical>

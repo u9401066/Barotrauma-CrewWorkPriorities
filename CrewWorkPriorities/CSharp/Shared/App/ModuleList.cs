@@ -18,6 +18,10 @@ namespace CrewWorkPriorities
             Heartbeat.Register(),
             RepairRules.Register(),
             FirstAidRules.Register(),
+            NeurotraumaCare.Register(),
+            MedicalKnowledge.Register(),
+            MedicalCrafting.Register(),
+            BloodTypes.Register(),
 
             // Weapons, turrets and husks.
             Armory.Register(),
@@ -77,7 +81,9 @@ namespace CrewWorkPriorities
             FireFighting.Register(),
             Extinguishers.Register(),
             Precious.Register(),
+            Senses.Register(),
             Awareness.Register(),
+            Investigation.Register(),
             Swimming.Register(),
             SelfRescue.Register(),
             Tidy.Register(),

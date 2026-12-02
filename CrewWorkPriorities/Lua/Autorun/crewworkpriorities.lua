@@ -12,6 +12,7 @@ local COMMANDS = {
     { name = "ready", help = "出港前整備清單：燃料、砲彈、潛水裝、醫療品、缺貨、待修（現在的狀況）" },
     { name = "perf", help = "效能：CWP 各功能每秒花伺服器多少毫秒、單次最長多久" },
     { name = "compat", help = "相容性報告：哪些模組（含 Lua 模組）也改了 CWP 用到的原版方法" },
+    { name = "medical", help = "醫療知識：每種病症知道哪些治療方法、資料從哪來、哪些還不知道怎麼治（寫到 medical.txt）" },
 }
 
 local function callCs(name)

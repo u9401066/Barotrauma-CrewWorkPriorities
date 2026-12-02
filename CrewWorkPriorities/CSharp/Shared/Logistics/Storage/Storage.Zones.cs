@@ -32,7 +32,10 @@ namespace CrewWorkPriorities
             var facts = ItemCatalog.Of(prefab);
             var category = prefab.Category;
             bool weapon = facts?.Weapon?.IsWeapon == true;
-            if (facts?.IsMedicine == true || category.HasFlag(MapEntityCategory.Medical) || prefab.Tags.Contains("medical".ToIdentifier())) { return Zone.Medical; }
+            // A repair tool that also treats something stays a tool (Neurotrauma sets dislocations with the wrench).
+            bool tool = facts != null && facts.ToolTags.Count > 0;
+            bool medicalItem = category.HasFlag(MapEntityCategory.Medical) || prefab.Tags.Contains("medical".ToIdentifier());
+            if (medicalItem || (facts?.IsMedicine == true && !tool)) { return Zone.Medical; }
             if ((facts != null && (facts.Diving || facts.Oxygen)) || category.HasFlag(MapEntityCategory.Diving)) { return Zone.Airlock; }
             if (weapon) { return Zone.Armory; }
             if (facts != null && (facts.WeldingFuel || facts.ToolTags.Count > 0)) { return Zone.Workshop; }

@@ -1,3 +1,10 @@
+2.16.0
+- Bots act on what they hear, see and smell, and go and check clues.
+- Neurotrauma support: bots give first aid again, use its items, know blood types, and the medic keeps a medical kit.
+- cwp_medical shows what CWP knows about every affliction.
+- Weapon ammo matching, reactor fuel leftovers and diving suits for players improved.
+Tested on a server without players; not yet with real players.
+
 2.15.0
 - The code was reorganised into smaller modules. Bots should behave the same as in 2.14.0, and your settings don't need changes.
 - cwp_status, cwp_perf and cwp_compat list more features separately.

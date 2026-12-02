@@ -22,6 +22,7 @@ namespace CrewWorkPriorities
 
             WorldState.StaysHostile = Husks.StaysHostile;
             Awareness.CareThreshold = c => Patients.CareThreshold(null, null, c);
+            Awareness.NeedsCare = MedicalKnowledge.NeedsCare;
             Speech.Replaced = Kills.Replaces;
         }
     }

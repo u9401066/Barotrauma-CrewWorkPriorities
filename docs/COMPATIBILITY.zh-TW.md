@@ -6,7 +6,7 @@
 
 | | 版本 |
 | --- | --- |
-| Barotrauma | 1.15.x（開發版本 1.15.33.2） |
+| Barotrauma | 1.15.x（開發版本 1.15.33.2；已離線檢查 1.15.34.1） |
 | Lua For Barotrauma（LuaCs） | 外掛版 1.0.12x，允許執行 C#（`CsRunPolicy` = `Enabled`） |
 
 LuaCs 在遊戲啟動時用它自帶的遊戲參考編譯 CWP。遊戲或 LuaCs 更新後，CWP 沒載入時主控台會出現

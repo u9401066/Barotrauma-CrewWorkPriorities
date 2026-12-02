@@ -7,9 +7,15 @@
 #     names and lengths, summaries) holds, and docs/MODULES.md is up to date
 #  5. lint_cwp.py: static rules for bugs that shipped once
 #  6. every XML file parses
-# Run publicize.ps1 once per game update first. Exit code 1 if anything failed.
+# Run publicize.ps1 once per game update first: the builds against the installed game use its copy in tools\work\pub,
+# and fail here when that copy is from another game version. Exit code 1 if anything failed.
 . "$PSScriptRoot\env.ps1"
 $failed = 0
+foreach ($target in 'DedicatedServer', 'Barotrauma') {
+    $installed = (Get-Item "$Game\$target.dll").VersionInfo.FileVersion
+    $copy = if (Test-Path "$Work\pub\$target.dll") { (Get-Item "$Work\pub\$target.dll").VersionInfo.FileVersion } else { 'missing' }
+    if ($copy -ne $installed) { "PUB tools\work\pub\$target.dll is $copy, the game is ${installed}: run publicize.ps1"; $failed++ }
+}
 foreach ($target in 'DedicatedServer', 'Barotrauma') {
     foreach ($refs in 'luacs', 'game') {
         $line = & "$PSScriptRoot\build.ps1" -Target $target -RefSet $refs | Select-Object -Last 1

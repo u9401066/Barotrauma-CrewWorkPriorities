@@ -1,0 +1,159 @@
+using Barotrauma;
+using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// 感官 (senses): how far a sound carries aboard, and where smoke drifts. A sound goes from room to room: an open
+    /// door or a hole passes it on, a closed door muffles it (<see cref="Settings.Doors"/> more distance), and through
+    /// walls it carries only a fraction as far (<see cref="Settings.Walls"/>). Smoke from a fire spreads every second into
+    /// the rooms next to it through open doors and holes, and only seeps past a closed door; a crew member without a mask
+    /// smells it from <see cref="Settings.SmellAt"/> on. Brief noises vanilla keeps no record of (an explosion aboard,
+    /// something hitting the hull) are kept until the next refresh for whoever may have heard them. Who knows what is
+    /// <see cref="Awareness"/>'s business; this is only the physics of it.
+    /// </summary>
+    internal static partial class Senses
+    {
+        internal static Module Register() => new Module("感官")
+        {
+            Reset = Reset,
+            Sections = new[] { new SettingsSection("Senses", Settings.Load) },
+            Patches = p =>
+            {
+                p.Patch(typeof(Explosion), nameof(Explosion.Explode), typeof(Senses), postfix: nameof(ExplodePostfix));
+                p.Patch(typeof(Structure), nameof(Structure.AddDamage), typeof(Senses), postfix: nameof(HullHitPostfix),
+                    args: new[] { typeof(Character), typeof(Vector2), typeof(Attack), typeof(Vector2), typeof(float), typeof(bool) });
+            }
+        };
+
+        public enum NoiseKind { Blast, Knock }
+
+        /// <summary>A brief noise: where, how far it carries, and what made it (for the logs and the tests).</summary>
+        internal sealed class Noise
+        {
+            public NoiseKind Kind;
+            public Vector2 Position;
+            /// <summary>The room it starts in (a hit on the hull: the room behind that wall).</summary>
+            public Hull Hull;
+            public Submarine Sub;
+            public float Range;
+            public double Time;
+            public string What;
+        }
+
+        /// <summary>Noises older than this are dropped, heard or not (nobody asked: awareness is off).</summary>
+        private const double NoiseTtl = 3.0;
+        /// <summary>The same wall hit again within this many seconds is the same noise.</summary>
+        private const double KnockMerge = 1.0;
+
+        private static readonly List<Noise> noises = new List<Noise>();
+
+        public static void Reset()
+        {
+            noises.Clear();
+            spreads.Clear();
+            smoke.Clear();
+            lastSmoke = 0;
+        }
+
+        /// <summary>Once a second, before anyone perceives anything: the smoke moves on, and sounds are worked out anew.</summary>
+        public static void Update(double now)
+        {
+            spreads.Clear();
+            noises.RemoveAll(n => now - n.Time > NoiseTtl);
+            UpdateSmoke(now);
+        }
+
+        /// <summary>The noises since the last call; each is handed out once.</summary>
+        internal static List<Noise> TakeNoises()
+        {
+            var taken = new List<Noise>(noises);
+            noises.Clear();
+            return taken;
+        }
+
+        /// <summary>For the test harness, and anything else that makes a noise vanilla doesn't record.</summary>
+        internal static Noise MakeNoise(NoiseKind kind, Vector2 position, Submarine sub, float range, string what)
+        {
+            var hull = Nearest(position, sub);
+            if (hull == null || range <= 0f) { return null; }
+            double now = Timing.TotalTime;
+            noises.RemoveAll(n => now - n.Time > NoiseTtl);
+            var noise = new Noise { Kind = kind, Position = position, Hull = hull, Sub = sub, Range = range, Time = now, What = what };
+            noises.Add(noise);
+            return noise;
+        }
+
+        private static void ExplodePostfix(Explosion __instance, Vector2 worldPosition, Entity damageSource)
+        {
+            try
+            {
+                if (!Settings.Enabled || !Config.IsAuthority) { return; }
+                // Mods play sounds and flashes through harmless explosions: nothing hurt, nothing pushed, nothing to hear.
+                var attack = __instance.Attack;
+                if (__instance.force <= 0f && (attack == null || (attack.Afflictions.Count == 0 && attack.StructureDamage <= 0f && attack.ItemDamage <= 0f))) { return; }
+                // Out in the water it's the fight's business; aboard, nobody knows yet what it did.
+                var hull = Hull.FindHull(worldPosition);
+                if (hull?.Submarine == null || !WorldState.IsCrewSub(hull.Submarine)) { return; }
+                float range = Math.Max(__instance.Attack?.Range ?? 0f, 100f) * Settings.Blast;
+                MakeNoise(NoiseKind.Blast, worldPosition, hull.Submarine, Math.Min(range, 5000f), damageSource is Item source ? $"{source.Name} 爆炸" : "爆炸");
+            }
+            catch (Exception e) { ModLog.Error("Senses.Explode", e); }
+        }
+
+        private static void HullHitPostfix(Structure __instance, Character attacker, Vector2 worldPosition, Attack attack)
+        {
+            try
+            {
+                if (!Settings.Enabled || Settings.Knock <= 0f || !Config.IsAuthority || attack == null || attack.StructureDamage <= 0f) { return; }
+                var sub = __instance.Submarine;
+                if (sub == null || !WorldState.IsCrewSub(sub) || sub.Info?.IsOutpost == true) { return; }
+                double now = Timing.TotalTime;
+                foreach (var n in noises)
+                {
+                    if (n.Kind == NoiseKind.Knock && now - n.Time < KnockMerge && Vector2.DistanceSquared(n.Position, worldPosition) < 300f * 300f) { return; }
+                }
+                MakeNoise(NoiseKind.Knock, worldPosition, sub, Settings.Knock, attacker?.DisplayName ?? "撞擊");
+            }
+            catch (Exception e) { ModLog.Error("Senses.HullHit", e); }
+        }
+
+        /// <summary>The room a position is in, else the nearest room of that sub (a hit on the outer wall).</summary>
+        internal static Hull Nearest(Vector2 position, Submarine sub)
+        {
+            var hull = Hull.FindHull(position);
+            if (hull != null && (sub == null || hull.Submarine == sub)) { return hull; }
+            Hull best = null;
+            float bestDistance = float.MaxValue;
+            foreach (var h in Hull.HullList)
+            {
+                if (h.Submarine != sub) { continue; }
+                var rect = h.WorldRect;
+                float dx = Math.Max(0f, Math.Max(rect.X - position.X, position.X - (rect.X + rect.Width)));
+                float dy = Math.Max(0f, Math.Max((rect.Y - rect.Height) - position.Y, position.Y - rect.Y));
+                float d = dx * dx + dy * dy;
+                if (d < bestDistance)
+                {
+                    bestDistance = d;
+                    best = h;
+                }
+            }
+            return best;
+        }
+
+        /// <summary>No mask or suit in the way.</summary>
+        internal static bool CanSmell(Character c) => c != null && !c.IsUnconscious && !HumanAIController.HasDivingGear(c, 0f, requireOxygenTank: false);
+
+        internal static bool SameSub(Submarine a, Submarine b) => a != null && b != null && (a == b || a.IsConnectedTo(b));
+
+        public static string Summary()
+        {
+            if (!Settings.Enabled) { return "感官：關閉（聲音照直線距離）"; }
+            int smoky = 0;
+            foreach (var s in smoke.Values) { if (s >= Settings.SmellAt) { smoky++; } }
+            return $"感官：關門 +{Settings.Doors / 100f:0.#} 公尺、隔牆 1/{Settings.Walls:0.#}｜煙味{(Settings.Smell ? $" {smoky} 個房間聞得到" : "關閉")}";
+        }
+    }
+}

@@ -67,8 +67,37 @@ namespace CrewWorkPriorities
             if (hull != null) { cost += hull.WaterPercentage > 60f ? Flooded : hull.WaterPercentage * 10f; }
             float air = Air(gear);
             cost += air < 10f ? NoAir : air < 50f ? LittleAir : 0f;
-            if (Outfit.IsReserved(gear, bot)) { cost += Reserved; }
+            if (Outfit.IsReserved(gear, bot) || KeptForPlayers(gear)) { cost += Reserved; }
             return cost;
+        }
+
+        private static readonly HashSet<Item> keptForPlayers = new HashSet<Item>();
+        private static double keptAt = double.NegativeInfinity;
+
+        /// <summary>
+        /// The best suits aboard (by price: a combat or abyss suit over a plain one, modded ones too), one per player aboard
+        /// without a suit on: bots take the others first, so the player finds a good one. Only a cost, never a ban.
+        /// </summary>
+        private static bool KeptForPlayers(Item gear)
+        {
+            double now = Timing.TotalTime;
+            if (now - keptAt > 5.0)
+            {
+                keptAt = now;
+                keptForPlayers.Clear();
+                int players = Character.CharacterList.Count(c => !c.IsBot && c.IsHuman && c.IsOnPlayerTeam && !c.IsDead && c.Submarine != null &&
+                    WorldState.IsCrewSub(c.Submarine) && !HumanAIController.HasDivingSuit(c, 0f, requireOxygenTank: false, requireSuitablePressureProtection: false));
+                if (players > 0)
+                {
+                    foreach (var suit in Item.ItemList.Where(i => !i.Removed && i.HasTag("deepdiving".ToIdentifier()) && WorldState.IsCrewSub(i.Submarine) &&
+                            i.GetRootInventoryOwner() is not Character && i.ConditionPercentage > 20f)
+                        .OrderByDescending(i => i.Prefab.DefaultPrice?.Price ?? 0).Take(players))
+                    {
+                        keptForPlayers.Add(suit);
+                    }
+                }
+            }
+            return keptForPlayers.Contains(gear);
         }
 
         /// <summary>

@@ -21,7 +21,7 @@ if (-not $Force) {
     }
     if ($reasons.Count -gt 0) { 'NOT synced, the repo would lose work:'; $reasons | ForEach-Object { "  - $_" }; 'Copy what you need by hand, or use -Force.'; exit 1 }
 }
-robocopy $GameMod $ModSource /MIR /NFL /NDL /NJH /NJS /NP /XF devtest.flag devtest_cmd.txt devtest_cmd.tmp catalog.txt *.bak | Out-Null
+robocopy $GameMod $ModSource /MIR /NFL /NDL /NJH /NJS /NP /XF devtest.flag devtest_cmd.txt devtest_cmd.tmp catalog.txt medical.txt *.bak | Out-Null
 if ($LASTEXITCODE -ge 8) { "robocopy failed ($LASTEXITCODE)"; exit 1 }
 "synced $GameMod -> $ModSource ($(@(Get-ChildItem $ModSource -Recurse -File).Count) files)"
 exit 0

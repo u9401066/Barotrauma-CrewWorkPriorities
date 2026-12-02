@@ -38,10 +38,13 @@ namespace CrewWorkPriorities
         {
             try
             {
-                if (!Config.IsAuthority || ignoreHiddenAfflictions || treatmentSuitability.Count == 0) { return; }
+                if (!Config.IsAuthority || ignoreHiddenAfflictions) { return; }
                 if (user == null || !Config.IsManagedBot(user)) { return; }
                 var patient = __instance.Character;
                 if (patient == null || patient.IsDead) { return; }
+                // What medical.xml and Neurotrauma know, and what mustn't be used here (before the empty check: it can add).
+                MedicalKnowledge.Adjust(__instance, treatmentSuitability, limb);
+                if (treatmentSuitability.Count == 0) { return; }
                 OverdoseGuard(__instance, patient, treatmentSuitability, user);
                 bool fainted = patient.Vitality < 0f, breathless = patient.Oxygen < 0f;
                 if (!fainted && !breathless) { return; }
@@ -213,6 +216,13 @@ namespace CrewWorkPriorities
                     __result = true;
                     return;
                 }
+                // Neurotrauma's wounds (an arterial cut, blood loss) take no vitality: what a known treatment covers isn't minor.
+                if (MedicalKnowledge.NeedsCare(target))
+                {
+                    ignoredAsMinorWounds = false;
+                    __result = true;
+                    return;
+                }
                 // Looks fine now, passes out within a minute: not a minor wound.
                 bool fading = Triage.Urgent(target);
                 if (character == target || (!Patients.IsVipPatient(target) && !fading)) { return; }
@@ -238,6 +248,12 @@ namespace CrewWorkPriorities
                 if (target == null || target.Removed || !Config.IsManagedBot(character)) { return true; }
                 // Infected: not done until the parasite is gone (vanilla stops once vitality looks fine).
                 if (Husks.NeedsCure(target))
+                {
+                    __result = false;
+                    return false;
+                }
+                // Vitality fine but still something a known treatment covers (Neurotrauma), with a treatment to give: not done.
+                if (MedicalKnowledge.NeedsCare(target) && MedicalKnowledge.CanTreat(target, character))
                 {
                     __result = false;
                     return false;

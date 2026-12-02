@@ -9,8 +9,14 @@ namespace CrewWorkPriorities
     /// <summary>Which rod, which bot, and the swap itself.</summary>
     internal static partial class ReactorFuel
     {
+        /// <summary>
+        /// Partly used rods are spares too, down to this much (or "fresh", if lower): otherwise every rod taken out at
+        /// half sat in a cabinet for good, and they piled up.
+        /// </summary>
+        private const float UseUpFrom = 20f;
+
         private static bool IsSpare(Item i) =>
-            !i.Removed && !i.Illegitimate && i.HasTag(FuelTag) && i.ConditionPercentage >= Settings.Fresh &&
+            !i.Removed && !i.Illegitimate && i.HasTag(FuelTag) && i.ConditionPercentage >= Math.Min(Settings.Fresh, UseUpFrom) &&
             WorldState.IsCrewSub(i.Submarine) && i.Container?.GetComponent<Reactor>() == null && i.GetRootInventoryOwner() is not Character;
 
         private static bool AnySpare() => Item.ItemList.Any(IsSpare);
@@ -36,6 +42,8 @@ namespace CrewWorkPriorities
                 float after = rest + heat;
                 float score = after < target ? 3f * (target - after) : after - target;
                 score += Vector2.Distance(item.WorldPosition, watch.Item.WorldPosition) / 10000f;
+                // Same heat either way (a rod's heat doesn't depend on its wear): the most used one first, leftovers burn up.
+                score += item.ConditionPercentage / 200f;
                 if (score >= bestScore) { continue; }
                 bestScore = score;
                 best = item;

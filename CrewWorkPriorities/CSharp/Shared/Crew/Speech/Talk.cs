@@ -20,7 +20,7 @@ namespace CrewWorkPriorities
     {
         Contact, Gunnery, Ammo, AmmoStock, FireLine, FriendlyFire, Armory, Husk, Antibiotics, Escort, SubAlert,
         SelfRescue, Buddy, Rescue, Medic, Damage, Foam, Diving, Outfit, Tidy, SelfAid, Return, Work,
-        Passenger, Teamwork, Readiness, Helm, Doors, Kill,
+        Passenger, Teamwork, Readiness, Helm, Doors, Kill, Clue,
     }
 
     /// <summary>How much the bots say (&lt;Speech level&gt;): nothing, only what matters, also reports, or everything.</summary>

@@ -1,0 +1,173 @@
+using Barotrauma;
+using Microsoft.Xna.Framework;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// 查看 (checking on a clue). Smoke smelled or a noise heard (<see cref="Awareness.Clues"/>) only says roughly where
+    /// to look, and vanilla has nobody who goes. Here the nearest free crew member who knows of it goes and looks
+    /// (<see cref="AIObjectiveInvestigate"/>): smoke is followed to where it's thicker. Seen, the cause is reported and
+    /// handled like anything else the crew knows; nothing found is said too. One person per clue, and only someone
+    /// whose current work matters less (smoke <see cref="Settings.Priority"/>, noises <see cref="Settings.Noise"/>).
+    /// </summary>
+    internal static class Investigation
+    {
+        internal static Module Register() => new Module("查看")
+        {
+            Tick = (m, c) => Update(),
+            Reset = Reset,
+            Sections = new[] { new SettingsSection("Investigate", Settings.Load) }
+        };
+
+        /// <summary>&lt;Investigate&gt;: who goes to look, and how important it is.</summary>
+        internal static class Settings
+        {
+            public static bool Enabled = true;
+            /// <summary>Following smoke: below emergencies, above routine work.</summary>
+            public static float Priority = 50f;
+            /// <summary>Looking where an explosion or a hit on the hull was heard.</summary>
+            public static float Noise = 40f;
+            /// <summary>Given up after this many seconds.</summary>
+            public static float Timeout = 90f;
+
+            public static void Load(SectionReader r)
+            {
+                Enabled = r.Bool("enabled", true);
+                Priority = r.Priority("priority", 50f);
+                Noise = r.Priority("noise", 40f);
+                Timeout = r.Float("timeout", 90f, 10f, 600f);
+            }
+        }
+
+        private sealed class Job
+        {
+            public Character Bot;
+            public AIObjectiveInvestigate Objective;
+            public double Started;
+        }
+
+        private const double UpdateInterval = 1.0;
+        private static readonly Dictionary<Awareness.Clue, Job> jobs = new Dictionary<Awareness.Clue, Job>();
+        /// <summary>Who already went and couldn't look, per clue.</summary>
+        private static readonly Dictionary<Awareness.Clue, HashSet<Character>> tried = new Dictionary<Awareness.Clue, HashSet<Character>>();
+        private static double nextUpdate;
+        private static int sent, found, nothing, failed;
+
+        public static void Reset()
+        {
+            jobs.Clear();
+            tried.Clear();
+            nextUpdate = 0;
+            sent = found = nothing = failed = 0;
+        }
+
+        public static void Update()
+        {
+            if (!Config.Enabled || !Config.IsAuthority || Submarine.MainSub == null) { return; }
+            double now = Timing.TotalTime;
+            if (now < nextUpdate) { return; }
+            nextUpdate = now + UpdateInterval;
+            Follow(now);
+            foreach (var old in tried.Keys.Where(k => k.Resolved).ToList()) { tried.Remove(old); }
+            if (!Settings.Enabled || !Awareness.Enabled) { return; }
+            foreach (var clue in Awareness.Clues)
+            {
+                if (clue.Resolved || clue.Investigator != null || jobs.ContainsKey(clue)) { continue; }
+                Start(clue, now);
+            }
+        }
+
+        private static float PriorityOf(Awareness.Clue clue) => clue.Kind == Awareness.ClueKind.Smoke ? Settings.Priority : Settings.Noise;
+
+        private static void Start(Awareness.Clue clue, double now)
+        {
+            float priority = PriorityOf(clue);
+            var bot = PickBot(clue, priority);
+            if (bot?.AIController is not HumanAIController ai) { return; }
+            var objective = new AIObjectiveInvestigate(bot, ai.ObjectiveManager, clue, priority);
+            ai.ObjectiveManager.AddObjective(objective);
+            jobs[clue] = new Job { Bot = bot, Objective = objective, Started = now };
+            clue.Investigator = bot;
+            sent++;
+            string room = Awareness.RoomName(clue.Hull);
+            DebugConsole.NewMessage($"[CWP 查看] {bot.Name} 去 {room} 看{Awareness.ClueName(clue.Kind)}（{clue.Knowers.Count} 人知道；其實是 {clue.Cause}）", Color.LightBlue);
+            Speech.Say(bot, Talk.Report, Topic.Clue, $"我去{room}看看。", "cwpinvestigate", 20f, fresh: true);
+        }
+
+        /// <summary>Someone who knows of it, is free for it and can walk there; the nearest.</summary>
+        private static Character PickBot(Awareness.Clue clue, float priority)
+        {
+            Character best = null;
+            float bestDistance = float.MaxValue;
+            var at = clue.Hull.WorldPosition;
+            tried.TryGetValue(clue, out var gaveUp);
+            foreach (var c in clue.Knowers)
+            {
+                if (gaveUp?.Contains(c) == true) { continue; }
+                if (!c.IsBot || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || !Loadout.OnOwnSub(c) || c.CurrentHull == null) { continue; }
+                if (c.AIController is not HumanAIController ai || Escort.HasActiveOrders(ai.ObjectiveManager)) { continue; }
+                if (Casualty.IsWounded(c) || BuddyAid.IsHelping(c) || SelfRescue.IsBreaching(c) || OutsideRescue.IsRescuer(c)) { continue; }
+                // Hurt itself (Neurotrauma's wounds don't show in vitality), or the medic: not for a noise.
+                if (MedicalKnowledge.NeedsCare(c) || (c.IsMedic && clue.Kind != Awareness.ClueKind.Smoke)) { continue; }
+                if (ai.ObjectiveManager.CurrentObjective is AIObjective current && current is not AIObjectiveIdle && current.Priority >= priority) { continue; }
+                if (!Senses.SameSub(c.Submarine, clue.Sub)) { continue; }
+                float d = Vector2.Distance(c.WorldPosition, at);
+                if (d >= bestDistance) { continue; }
+                best = c;
+                bestDistance = d;
+            }
+            return best;
+        }
+
+        private static void Follow(double now)
+        {
+            if (jobs.Count == 0) { return; }
+            foreach (var pair in jobs.ToList())
+            {
+                var clue = pair.Key;
+                var job = pair.Value;
+                var manager = (job.Bot.AIController as HumanAIController)?.ObjectiveManager;
+                bool running = manager != null && !job.Objective.IsCompleted && !job.Objective.Abandon && manager.Objectives.Contains(job.Objective);
+                bool late = now - job.Started > Settings.Timeout;
+                if (running && !late && !clue.Resolved && !job.Bot.IsDead) { continue; }
+                if (running) { job.Objective.Abandon = true; }
+                jobs.Remove(clue);
+                string outcome = job.Objective.Outcome;
+                if (clue.Resolved) { found++; }
+                else if (job.Objective.Found)
+                {
+                    found++;
+                    Awareness.Resolve(clue, outcome);
+                }
+                else if (job.Objective.Looked)
+                {
+                    nothing++;
+                    Awareness.Resolve(clue, outcome);
+                    string where = Awareness.RoomName(job.Objective.Target);
+                    Speech.Say(job.Bot, Talk.Report, Topic.Clue, clue.Kind == Awareness.ClueKind.Smoke ? $"{where}沒看到火，煙可能是從別處飄過來的。" : $"{where}看過了，沒事。",
+                        "cwpinvestigated", 20f);
+                }
+                else
+                {
+                    // Couldn't get there, pulled away, too slow or dead: someone else may go, not this one again.
+                    failed++;
+                    clue.Investigator = null;
+                    if (!tried.TryGetValue(clue, out var gaveUp)) { tried[clue] = gaveUp = new HashSet<Character>(); }
+                    gaveUp.Add(job.Bot);
+                    DebugConsole.NewMessage($"[CWP 查看] {job.Bot.Name} 沒看成 {Awareness.RoomName(clue.Hull)}（{(late ? "太久" : outcome ?? "被叫去做別的")}）", Color.Orange);
+                }
+            }
+        }
+
+        public static string Summary()
+        {
+            if (!Settings.Enabled) { return "查看：關閉"; }
+            string running = jobs.Count > 0
+                ? "｜進行中：" + string.Join("、", jobs.Select(p => $"{p.Value.Bot.Name} → {Awareness.RoomName(p.Value.Objective.Target)}（{Awareness.ClueName(p.Key.Kind)}）"))
+                : "";
+            return $"查看：派了 {sent} 次、找到 {found}、沒事 {nothing}、沒看成 {failed}{running}";
+        }
+    }
+}

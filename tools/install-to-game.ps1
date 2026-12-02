@@ -17,7 +17,7 @@ if (Test-Path $GameMod) {
         "note: the game's priorities.xml was different; yours is in the backup"
     }
 }
-robocopy $ModSource $GameMod /MIR /NFL /NDL /NJH /NJS /NP /XF devtest.flag devtest_cmd.txt devtest_cmd.tmp catalog.txt | Out-Null
+robocopy $ModSource $GameMod /MIR /NFL /NDL /NJH /NJS /NP /XF devtest.flag devtest_cmd.txt devtest_cmd.tmp catalog.txt medical.txt | Out-Null
 if ($LASTEXITCODE -ge 8) { "robocopy failed ($LASTEXITCODE)"; exit 1 }
 "installed $ModSource -> $GameMod"
 exit 0

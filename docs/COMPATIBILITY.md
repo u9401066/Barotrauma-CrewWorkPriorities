@@ -6,7 +6,7 @@
 
 | | Version |
 | --- | --- |
-| Barotrauma | 1.15.x (developed on 1.15.33.2) |
+| Barotrauma | 1.15.x (developed on 1.15.33.2; 1.15.34.1 checked offline) |
 | Lua For Barotrauma (LuaCs) | plugin version 1.0.12x, C# allowed (`CsRunPolicy` = `Enabled`) |
 
 LuaCs compiles CWP when the game starts, against the game references LuaCs ships. After a game or LuaCs update, if

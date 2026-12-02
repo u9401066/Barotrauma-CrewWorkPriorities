@@ -25,6 +25,8 @@ namespace CrewWorkPriorities
             string level = DamageControl.Level switch { 2 => $"危急（{DamageControl.CrisisReason}）", 1 => "損管中", _ => "平時" };
             sb.AppendLine($"損管：{level}｜破洞 {DamageControl.Breaches}｜{Precious.Summary()}｜{FoamGrenades.Summary()}");
             sb.AppendLine(Awareness.Summary());
+            sb.AppendLine($"{Senses.Summary()}｜{Investigation.Summary()}");
+            sb.AppendLine($"{NeurotraumaCare.Summary()}｜{MedicalKnowledge.UseSummary()}｜{MedicalCrafting.Summary()}｜{BloodTypes.Summary()}");
             sb.AppendLine(Speech.Summary());
             sb.AppendLine(Storage.Summary());
             sb.AppendLine($"{Pockets.Summary()}｜{Recharge.Summary()}");

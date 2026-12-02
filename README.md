@@ -106,6 +106,7 @@ of replacing them. For a job from a mod, add a `<Job>` line. If CWP gets a modde
 | --- | --- |
 | `cwp_status` | What each bot is doing and will do next, what it's carrying, jobs nobody covers, and whether every feature is working |
 | `cwp_compat` | Which other mods (C# and Lua) change the same game methods |
+| `cwp_medical` | What CWP knows about every affliction (vanilla and mods): what treats it, where that knowledge comes from, and what it can't treat yet. The full list goes to `medical.txt`. Treatments that a mod keeps in its code (Neurotrauma's casts, surgery…) are added in `medical.xml`. |
 | `cwp_perf` | How much server time each feature takes |
 | `cwp_ready` | What's missing before departure: fuel, ammo, diving gear, medicine, repairs |
 | `cwp_storage` | Which zone each cabinet belongs to, and why |

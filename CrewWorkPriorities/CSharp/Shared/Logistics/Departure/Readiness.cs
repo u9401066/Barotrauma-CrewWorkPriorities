@@ -14,7 +14,8 @@ namespace CrewWorkPriorities
     /// Docked at an outpost, a crewmate (the captain first) radios one checklist with only what's wrong — reactor fuel
     /// (in the reactor and spare rods), turret ammo (from the ammo stock), what the loadouts found nowhere aboard (from
     /// the restock), the stock list (spare fuel rods, diving suits and oxygen tanks for the crew, welding fuel, bandages,
-    /// painkillers, antibiotics — or the &lt;Need&gt; list in priorities.xml), devices still broken and hull breaches —
+    /// painkillers, antibiotics — or the &lt;Need&gt; list in priorities.xml), the medical kit for the installed medical mods
+    /// (<see cref="MedicalKnowledge.Kit"/>: only what is missing entirely is radioed), devices still broken and hull breaches —
     /// once after docking and again (at most every 5 minutes, 3 times per stay) when the list changes. It only reports;
     /// nothing is bought or moved. cwp_ready prints the full list any time.
     /// </summary>
@@ -202,6 +203,22 @@ namespace CrewWorkPriorities
                 all.Add($"{need.Label} {have}/{want}{(kinds.Length > 0 ? $"（{kinds}）" : "")}");
                 if (have < want) { problems.Add($"{need.Label} {have}/{want}"); }
             }
+
+            // Spare rods told apart: usable (and for how long at today's burn), spent (only taking up room).
+            all.Add(ReactorFuel.SparesText());
+            var spares = ReactorFuel.Spares();
+            if (!float.IsInfinity(spares.Minutes) && spares.Minutes < 30f) { problems.Add($"{ReactorFuel.SparesText()}：不到半小時"); }
+
+            // The medical kit for the installed medical mods (medical.xml): only what's missing entirely is a problem.
+            var kitShort = new List<string>();
+            foreach (var k in MedicalKnowledge.Kit())
+            {
+                int have = stock.Count(i => i.Prefab.Identifier == k.Item && i.ConditionPercentage >= 1f);
+                int want = MedicalKnowledge.KitCount;
+                all.Add($"醫療：{k.Name} {have}/{want}（{k.For}）{(have < want ? $"｜{k.How}" : "")}");
+                if (have == 0) { kitShort.Add($"{k.Name}（{k.How}）"); }
+            }
+            if (kitShort.Count > 0) { problems.Add($"醫療用品一個都沒有：{string.Join("、", kitShort.Take(5))}{(kitShort.Count > 5 ? $" 等 {kitShort.Count} 種" : "")}"); }
 
             // Turret ammo and what the loadouts couldn't find.
             if (AmmoStock.ShortageText is string ammo)

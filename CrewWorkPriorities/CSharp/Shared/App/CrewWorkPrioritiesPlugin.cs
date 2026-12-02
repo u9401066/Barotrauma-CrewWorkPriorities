@@ -27,6 +27,7 @@ namespace CrewWorkPriorities
             LuaCsSetup.Instance.Hook.Add("cwp.storage", "cwp.storage", (object[] args) => Storage.Report());
             LuaCsSetup.Instance.Hook.Add("cwp.ready", "cwp.ready", (object[] args) => Readiness.Report());
             LuaCsSetup.Instance.Hook.Add("cwp.compat", "cwp.compat", (object[] args) => CompatReport.Command());
+            LuaCsSetup.Instance.Hook.Add("cwp.medical", "cwp.medical", (object[] args) => MedicalKnowledge.Command());
             LuaCsSetup.Instance.Hook.Add("cwp.perf", "cwp.perf", (object[] args) => Perf.Report());
             // Development harness: inert unless devtest.flag exists in the mod folder.
             DevTest.Init();

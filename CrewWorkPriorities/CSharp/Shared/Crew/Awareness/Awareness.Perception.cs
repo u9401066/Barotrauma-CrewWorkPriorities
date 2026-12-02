@@ -42,7 +42,7 @@ namespace CrewWorkPriorities
                 case Kind.Overheat:
                     // Only the reactor panel shows it (the siren is an alarm).
                     if (c.SelectedItem == e.Target || c.SelectedSecondaryItem == e.Target) { return "看到"; }
-                    return Senses(c, e) ? "技能" : null;
+                    return SkillSenses(c, e) ? "技能" : null;
                 case Kind.Patient when e.Target == c:
                     return "自己";
                 case Kind.Intruder when ((Character)e.Target).InDetectable:
@@ -57,7 +57,7 @@ namespace CrewWorkPriorities
                 if (e.Kind == Kind.Breach && monitor.ShowHullIntegrity && !((Gap)e.Target).IsRoomToRoom) { return "監控"; }
                 if (e.Kind == Kind.Device && monitor.EnableElectricalView) { return "監控"; }
             }
-            if (e.Kind == Kind.Device && Senses(c, e)) { return "技能"; }
+            if (e.Kind == Kind.Device && SkillSenses(c, e)) { return "技能"; }
             return null;
         }
 
@@ -74,15 +74,15 @@ namespace CrewWorkPriorities
             return e.Hull != null && seen.Contains(e.Hull);
         }
 
-        private static bool Hears(Character c, Event e) =>
-            e.Noise > 0f && SameSub(c.Submarine, e.Sub) && Vector2.DistanceSquared(c.WorldPosition, e.Position) <= e.Noise * e.Noise;
+        /// <summary>Within earshot along the way the sound takes through the rooms (`Senses`).</summary>
+        private static bool Hears(Character c, Event e) => e.Noise > 0f && Senses.Hears(c, e.Position, e.Hull, e.Sub, e.Noise);
 
         /// <summary>A crewmate out in the water, close by and in sight (through windows too).</summary>
         private static bool Spots(Character c, Character target) =>
             Vector2.DistanceSquared(c.WorldPosition, target.WorldPosition) <= OutsideSight * OutsideSight && SeesThroughWindows(c, target);
 
         /// <summary>Skilled enough to repair it: notices it acting up nearby, through walls.</summary>
-        private static bool Senses(Character c, Event e)
+        private static bool SkillSenses(Character c, Event e)
         {
             if (Settings.SenseSkill <= 0f || e.Target is not Item item || !SameSub(c.Submarine, e.Sub)) { return false; }
             if (Vector2.DistanceSquared(c.WorldPosition, e.Position) > Settings.SenseRange * Settings.SenseRange) { return false; }

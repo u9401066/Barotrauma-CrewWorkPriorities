@@ -121,6 +121,7 @@ namespace CrewWorkPriorities
                 case "bots": Log(Bots()); break;
                 case "inv": Log(Inventories()); break;
                 case "status": Log(Reports.Status()); break;
+                case "medical": Log(MedicalKnowledge.Command()); break;
                 case "ready": Log(Readiness.Report()); break;
                 case "perf": Log(Perf.Report()); break;
                 case "cpu": CpuTest(parts.Length > 1 && int.TryParse(parts[1], out int span) ? span : 40); break;

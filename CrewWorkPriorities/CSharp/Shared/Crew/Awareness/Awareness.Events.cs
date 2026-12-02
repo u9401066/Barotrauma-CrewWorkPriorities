@@ -12,6 +12,12 @@ namespace CrewWorkPriorities
         /// <summary>Below this vitality someone is a patient. Set in App/Wiring.cs.</summary>
         internal static Func<Character, float> CareThreshold = c => AIObjectiveRescueAll.GetVitalityThreshold(null, null, c);
 
+        /// <summary>Needs treatment whatever the vitality says (Neurotrauma's wounds take none). Set in App/Wiring.cs.</summary>
+        internal static Func<Character, bool> NeedsCare = c => false;
+
+        /// <summary>Below this vitality (vanilla's 0 to 100) a conscious patient calls out, heard within shouting distance.</summary>
+        private const float CryBelow = 50f;
+
         private static void ScanEvents(Submarine mainSub)
         {
             foreach (var e in events.Values) { e.Alive = false; }
@@ -41,9 +47,12 @@ namespace CrewWorkPriorities
                     // Out in the water counts too: a headset reaches the crew.
                     bool outside = c.Submarine == null && c.CurrentHull == null;
                     if (!outside && (c.CurrentHull == null || !WorldState.IsCrewSub(c.Submarine))) { continue; }
-                    if (c.IsIncapacitated || AIObjectiveRescueAll.GetVitalityFactor(c) < CareThreshold(c))
+                    float vitality = AIObjectiveRescueAll.GetVitalityFactor(c);
+                    if (c.IsIncapacitated || vitality < CareThreshold(c) || NeedsCare(c))
                     {
-                        Touch(Kind.Patient, c, c.CurrentHull, c.WorldPosition, 0f);
+                        // Badly hurt and still able to: calls out (a player too, whom the bots can't hear otherwise).
+                        float cry = !c.IsIncapacitated && vitality < CryBelow && c.SpeechImpediment < 100f ? Settings.ShoutRange : 0f;
+                        Touch(Kind.Patient, c, c.CurrentHull, c.WorldPosition, cry);
                     }
                 }
                 else if (WorldState.IsHostile(c) && WorldState.IsInside(c, mainSub))
@@ -72,7 +81,7 @@ namespace CrewWorkPriorities
         {
             if (!events.TryGetValue((kind, target), out var e))
             {
-                e = new Event { Kind = kind, Target = target };
+                e = new Event { Kind = kind, Target = target, Since = Timing.TotalTime };
                 events[(kind, target)] = e;
             }
             e.Alive = true;
