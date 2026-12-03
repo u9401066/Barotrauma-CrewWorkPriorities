@@ -240,14 +240,19 @@ namespace CrewWorkPriorities
             }
 
             // The medical kit for the installed medical mods (medical.xml), each with its own need (saline 4, the blood
-            // bank's empty packs and cartridges by the crew): only what's missing entirely is a problem.
+            // bank's empty packs and cartridges by the crew): only what's missing entirely is a problem. Counted as the
+            // medic counts what to make (a reusable device whatever its condition: an AutoPulse a patient wears, an AED
+            // just used); a device someone wears is named, and if all of them are worn it is missing too.
             var kitShort = new List<string>();
             foreach (var k in MedicalKnowledge.Kit())
             {
-                int have = stock.Count(i => i.Prefab.Identifier == k.Item && i.ConditionPercentage >= 1f);
+                int have = MedicalKnowledge.CountAboard(k.Item);
                 int want = k.Need;
-                all.Add($"醫療：{k.Name} {have}/{want}（{k.For}）{(have < want ? $"｜{k.How}" : "")}");
-                if (have == 0 && want > 0) { kitShort.Add($"{k.Name}（{k.How}）"); }
+                var worn = MedicalKnowledge.WornBy(k.Item);
+                string wearers = string.Join("、", worn.Select(c => c.Name).Distinct().Take(3));
+                string wornText = worn.Count > 0 ? $"（其中 {worn.Count} 個穿在 {wearers} 身上，要用得先脫下來）" : "";
+                all.Add($"醫療：{k.Name} {have}/{want}{wornText}（{k.For}）{(have < want ? $"｜{k.How}" : "")}");
+                if (MedicalKnowledge.KitMissing(have, worn.Count, want)) { kitShort.Add(have > 0 ? $"{k.Name}（都穿在 {wearers} 身上）" : $"{k.Name}（{k.How}）"); }
             }
             if (kitShort.Count > 0) { problems.Add($"醫療用品一個都沒有：{string.Join("、", kitShort.Take(5))}{(kitShort.Count > 5 ? $" 等 {kitShort.Count} 種" : "")}"); }
             // The blood bank (Neurotrauma): how much blood for whom, and its real gaps.

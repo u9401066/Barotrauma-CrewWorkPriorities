@@ -76,8 +76,9 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// P2-1 and the reports: a mission patient's illness is "only the destination", a trial drug's state and a good gene
-        /// aren't problems, a tainted gene is (though it costs no vitality); a contraindication isn't "given already"; and
-        /// a blood pack's own "any blood loss" doesn't count (CWP's entries say from 45).
+        /// aren't problems, a tainted gene is (though it costs no vitality); neither are a burn degree mark or antibiotics'
+        /// drunk vulnerability (medical.xml &lt;Ignore&gt;); a contraindication isn't "given already"; and a blood pack's own
+        /// "any blood loss" doesn't count (CWP's entries say from 45).
         /// </summary>
         private static void ReportRules(Character p, Character u, Dictionary<Affliction, float> t)
         {
@@ -104,6 +105,15 @@ namespace CrewWorkPriorities
                 var heart = MedicalKnowledge.Assess(p, u, scanner: true).FirstOrDefault(f => f.Affliction.Identifier == "heartattack");
                 Check("心臟病發加中風：鏈激酶不能用，不說「已處理，等藥效」", heart?.Problem != null && heart.Problem != "已處理，等藥效" &&
                     (heart.Problem.Contains("不能用") || heart.Problem.StartsWith("缺")), Said(heart));
+                Restore(t, p);
+            }
+            // Live 12-02/03: "First-degree Burn 33（不知道怎麼治）" (Neurotrauma's mark of the burn's degree, no effect) and
+            // "酒精敏感 27（不知道怎麼治）" (antibiotics' drunk vulnerability): medical.xml <Ignore>s them.
+            if (Afflict(p, "drunkweakness", 30f, t) is Affliction drunk)
+            {
+                var degree = Afflict(p, "firstdegreeburn", 33f, t);
+                string left = MedicalKnowledge.Leftovers(p, u) ?? "";
+                Check("酒精敏感、燒傷程度標示：治療完的「還剩」不提", !Mentions(left, drunk) && !Mentions(left, degree), left);
                 Restore(t, p);
             }
             if (Afflict(p, "bloodloss", 25f, t) == null) { return; }

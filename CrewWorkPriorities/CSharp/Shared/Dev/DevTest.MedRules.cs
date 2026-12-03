@@ -25,6 +25,12 @@ namespace CrewWorkPriorities
                 MedicalKnowledge.MainLimb(LimbType.RightFoot) == LimbType.RightLeg && MedicalKnowledge.MainLimb(LimbType.LeftForearm) == LimbType.LeftArm &&
                 MedicalKnowledge.MainLimb(LimbType.Waist) == LimbType.Torso && MedicalKnowledge.MainLimb(LimbType.Head) == LimbType.Head);
             int prerequisites = MedicalKnowledge.Conditions.Keys.Sum(id => MedicalKnowledge.Prerequisites(id).Count);
+            // Reusable devices counted whatever their condition (DevTest.MedDeviceChecks.cs; its pure part without Neurotrauma too).
+            MedDeviceChecks();
+            if (Config.AnyEnabled("Vanilla"))
+            {
+                Check("抗生素的酒精敏感 drunkweakness：不回報（不扣生命、自己會退）", MedicalKnowledge.Ignored("drunkweakness".ToIdentifier()));
+            }
             // The blood bank (DevTest.BloodBank.cs): without Neurotrauma it must do nothing at all.
             BloodBankSelfTest();
             if (!NtBridge.Present)
@@ -48,6 +54,8 @@ namespace CrewWorkPriorities
             var cast = MedicalKnowledge.RemediesFor("fracturedextremity".ToIdentifier()).FirstOrDefault(r => r.Item == "gypsum" && r.Source == MedicalKnowledge.Source.Table);
             Check("石膏 strict：技能不到的人不上（失敗也會用掉）", cast != null && cast.Strict && cast.Skill.Length > 0, cast?.Skill ?? "沒有石膏條目");
             Check("石膏前的繃帶、復位的扳手不列入醫療整備（整備清單的「止血」已經算繃帶）", !MedicalKnowledge.Kit().Any(k => k.Item == "antibleeding1" || k.Item == "wrench"));
+            Check("燒傷程度標示（first/second/thirddegreeburn）：不回報，治療看 burn 本身",
+                new[] { "firstdegreeburn", "seconddegreeburn", "thirddegreeburn" }.All(id => MedicalKnowledge.Ignored(id.ToIdentifier())));
             var drains = MedicalKnowledge.RemediesFor("pneumothorax".ToIdentifier()).Where(r => r.Item == "drainage").ToList();
             Check("引流（medical.xml 和 Neurotrauma 自己的表）都要先軀幹開刀撐開", drains.Count > 0 && drains.All(r => Ids(r.Requires).Contains("retractedskin")),
                 string.Join("；", drains.Select(r => $"{r.Source} 要 {r.Requires}")));

@@ -12,7 +12,8 @@ namespace CrewWorkPriorities
     /// reaches a passenger first looks them over and reports on the radio what they have, what would treat it here and
     /// how many of that are aboard, what can't be done aboard, and the plan. Until it's urgent (dying, or vitality below
     /// <see cref="Settings.UrgentBelow"/>) one caretaker treats them (a medic; without one, the bot best at medicine)
-    /// and the last <see cref="Settings.Reserve"/> of each supply stay for the crew. When it's urgent, the medic and one
+    /// and the last <see cref="Settings.Reserve"/> of each supply stay for the crew (not a reusable device, nothing of it
+    /// is used up: <see cref="Rationed"/>). When it's urgent, the medic and one
     /// helper act at once with whatever is aboard. care="full" turns this off (treated like a player).
     /// </summary>
     internal static partial class Passengers
@@ -86,7 +87,7 @@ namespace CrewWorkPriorities
             {
                 if (suitability[id] <= 0f) { continue; }
                 int aboard = MedicalKnowledge.CountAboard(id);
-                if (aboard > Settings.Reserve) { continue; }
+                if (!Rationed(aboard, Settings.Reserve, MedicalKnowledge.IsDevice(id))) { continue; }
                 suitability.Remove(id);
                 // None aboard isn't kept for anyone (only no "I need X" for something that isn't there).
                 if (aboard > 0 && keptFor.Add((p, id)))
@@ -101,7 +102,14 @@ namespace CrewWorkPriorities
         /// engine asks before a first step: no bandage goes on for a cast the crew keeps.
         /// </summary>
         internal static bool Keeps(Character p, Character medic, Identifier item) =>
-            Settings.Report && Settings.Reserve > 0 && medic != p && IsPassenger(p) && !Urgent(p) && MedicalKnowledge.CountAboard(item) <= Settings.Reserve;
+            Settings.Report && Settings.Reserve > 0 && medic != p && IsPassenger(p) && !Urgent(p) &&
+            Rationed(MedicalKnowledge.CountAboard(item), Settings.Reserve, MedicalKnowledge.IsDevice(item));
+
+        /// <summary>
+        /// Kept for the crew (pure, self-tested): the last <paramref name="reserve"/> of a supply; never a reusable
+        /// device (Neurotrauma's bag valve mask or AED is ready again seconds later, nothing is used up).
+        /// </summary>
+        internal static bool Rationed(int aboard, int reserve, bool device) => !device && aboard <= reserve;
 
         private static void Examine(Character p, Character medic, bool urgent)
         {

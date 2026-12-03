@@ -4,6 +4,38 @@ All notable changes. Versions before 2.6.0 targeted Barotrauma 1.13; from 2.6.0 
 plugin. The in-game documentation (`priorities.xml`, Traditional Chinese) has the full notes per version.
 [繁體中文](CHANGELOG.zh-TW.md)
 
+## [2.18.1] - 2026-12-03
+
+A medical hotfix for 2.18.0, after a report that the medic made too many AutoPulses. Checked offline (`check-all`) so
+far, not yet in game; the new checks run with `cwp:selftest` and `cwp:scenario medrules`.
+
+### Fixed
+- **The medic kept making AutoPulses:** Neurotrauma uses the condition of its AutoPulse, AED and bag valve mask as a
+  cooldown, not as what is left. An AutoPulse it puts on a patient (outer clothes slot; no bot takes it off) is at 0% for
+  3 s of every 3.3 s. The kit count only took items at 1% or more, so it missed that one, and the medic made another for
+  every patient wearing one. A reusable medical device (its XML puts its own condition back once it breaks) now counts
+  aboard whatever its condition, and the port checklist uses the same number. A device is also made at most its need per
+  round (`[CWP 醫療] 這一趟已經做了… → 這一趟不再做`); only a batch that turns up counts toward that, and one the
+  fabricator cancels (a player's cancel, an ingredient taken out) is tried again a minute later
+  (`[CWP 醫療] X 沒做出來（製造被取消或材料被拿走）`).
+- **What counts as aboard:** the medic and the port checklist now count the same things: items on our subs (a body lying
+  there included) or carried by a living crewmate anywhere; not stolen goods, nor what a crewman who died off the sub
+  still carries (the checklist would otherwise have shown that AED as aboard).
+- **Devices someone wears:** an AutoPulse left on a patient who recovered still counts, but no bot takes it off. The
+  port checklist now says who wears it (`其中 1 個穿在 A 身上，要用得先脫下來`), and when every one is worn the item is
+  reported as missing.
+- **Medical kit sizes (`medical.xml`):** one AED, one bag valve mask and one AutoPulse. They were two each under
+  `<Medical kit="2">`, plus two manual defibrillators: six FPGA circuits. The manual defibrillator is no longer in the kit
+  or made by the medic (the AED does its job, and Neurotrauma's new subs carry none), but one aboard is still used.
+  Nothing already aboard is taken apart.
+- **Passengers:** the crew's reserve (`<Passengers reserve>`) no longer holds back a reusable device. A bag valve mask or
+  an AED is ready again seconds later, so a passenger who isn't critical yet gets it.
+- **Neurotrauma's diving knife in the medical zone:** it also cuts a tourniquet, so put-away and reshelving kept carrying
+  it from the armory into full medical cabinets. A weapon that treats something now stays in the armory zone.
+- **Harmless marks reported as "不知道怎麼治" (no known treatment):** the treatment leftovers no longer name Neurotrauma's
+  first-, second- and third-degree burn marks (they only show how bad the burn is; the burn itself is treated) or
+  antibiotics' drunk vulnerability (`<Ignore>`).
+
 ## [2.18.0] - 2026-12-03
 
 The emergency repair core, Neurotrauma treatment trees and a blood bank aboard. The medical part was tested on the

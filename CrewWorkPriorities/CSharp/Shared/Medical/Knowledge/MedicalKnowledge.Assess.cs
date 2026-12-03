@@ -115,10 +115,27 @@ namespace CrewWorkPriorities
         /// <summary>The item's name alone (the reports to the crew).</summary>
         private static string ShortName(Identifier item) => ItemPrefab.Prefabs.TryGet(item, out var p) ? p.Name.Value : item.Value;
 
-        /// <summary>How many usable ones are aboard our sub or on one of us (bags too).</summary>
-        internal static int CountAboard(Identifier item) =>
-            Item.ItemList.Count(i => !i.Removed && i.Prefab.Identifier == item && i.ConditionPercentage >= 1f &&
-                (WorldState.IsCrewSub(i.Submarine) || (i.GetRootInventoryOwner() is Character owner && owner.IsOnPlayerTeam)));
+        /// <summary>
+        /// How many usable ones are aboard our sub or on one of us (bags too, <see cref="Ours(Item)"/>): from 1%
+        /// condition, a reusable device whatever its condition (<see cref="IsDevice"/>: an AutoPulse a patient wears is
+        /// mostly at 0, an AED for 5 s after a shock). The medic's crafting and the port checklist both count by this.
+        /// </summary>
+        internal static int CountAboard(Identifier item)
+        {
+            bool device = IsDevice(item);
+            return Item.ItemList.Count(i => !i.Removed && i.Prefab.Identifier == item && Counts(i.ConditionPercentage, device) && Ours(i));
+        }
+
+        /// <summary>
+        /// Ours aboard: on our subs (a body lying there too), or carried by one of us alive anywhere; not stolen goods,
+        /// nor what a crewman who died off the sub still carries (the port checklist never counted those either).
+        /// </summary>
+        internal static bool Ours(Item i) => i.GetRootInventoryOwner() is Character c
+            ? Ours(i.Illegitimate, WorldState.IsCrewSub(i.Submarine) || WorldState.IsCrewSub(c.Submarine), c.IsOnPlayerTeam && !c.IsDead)
+            : Ours(i.Illegitimate, WorldState.IsCrewSub(i.Submarine), false);
+
+        /// <summary>The rule of <see cref="Ours(Item)"/> (pure, self-tested).</summary>
+        internal static bool Ours(bool illegitimate, bool onCrewSub, bool carriedByLivingCrew) => !illegitimate && (onCrewSub || carriedByLivingCrew);
 
         /// <summary>
         /// What aboard can pause a patient (medical.xml &lt;Hold item="…"&gt;, e.g. Neurotrauma's stasis bag), as a hint

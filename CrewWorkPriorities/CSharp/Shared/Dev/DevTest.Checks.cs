@@ -102,6 +102,8 @@ namespace CrewWorkPriorities
                 ("wrench", Zone.Workshop), ("screwdriver", Zone.Workshop), ("iron", Zone.Workshop), ("steel", Zone.Workshop),
                 ("batterycell", Zone.Engineering), ("fulguriumbatterycell", Zone.Engineering), ("fuelrod", Zone.Engineering),
                 ("smg", Zone.Armory), ("smgmagazine", Zone.Armory), ("revolver", Zone.Armory), ("shotgun", Zone.Armory),
+                // Neurotrauma's knife also cuts a tourniquet: still a weapon, not medicine (2.17 kept moving it to sick bay).
+                ("divingknife", Zone.Armory),
                 ("antibleeding1", Zone.Medical), ("antidama1", Zone.Medical), ("antibiotics", Zone.Medical),
                 ("divingsuit", Zone.Airlock), ("divingmask", Zone.Airlock), ("oxygentank", Zone.Airlock),
             };

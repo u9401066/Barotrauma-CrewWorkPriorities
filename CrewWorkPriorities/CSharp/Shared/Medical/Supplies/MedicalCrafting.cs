@@ -14,7 +14,10 @@ namespace CrewWorkPriorities
     /// called away only waits a minute. Why a batch wasn't made is in the log. Only medics craft medicine. Each item is
     /// made up to its own need (saline 4; with Neurotrauma the blood bank's empty packs and cartridges by the crew), and
     /// never from what the kit needs itself: no blood pack is ever an ingredient (none can be made aboard), and another
-    /// kit item only down to its need (Ringer's and bandages take saline).
+    /// kit item only down to its need (Ringer's and bandages take saline). A reusable device is counted whatever its
+    /// condition (<see cref="MedicalKnowledge.IsDevice"/>: Neurotrauma's AutoPulse on a patient is mostly at 0) and made
+    /// at most its need per round (<see cref="MayStart"/>): it is never used up, so more means the count misses one. A
+    /// batch the fabricator cancels (a player's cancel, an ingredient taken out) doesn't count and is tried again soon.
     /// </summary>
     internal static class MedicalCrafting
     {
@@ -35,10 +38,23 @@ namespace CrewWorkPriorities
             public AIObjectiveFabricate Objective;
             public Identifier Item;
             public double Started;
+            /// <summary>How many were aboard when the medic set off (<see cref="Made"/>).</summary>
+            public int Before;
+        }
+
+        /// <summary>A batch the fabricator is on: counted once the item turns up, not if the batch is cancelled.</summary>
+        private sealed class Batch
+        {
+            public Fabricator Fab;
+            public FabricationRecipe Recipe;
+            public int Before;
         }
 
         private static Job job;
         private static readonly Dictionary<Identifier, double> skip = new Dictionary<Identifier, double>();
+        /// <summary>Batches of each kit item made this round (<see cref="MayStart"/>): turned up, not just started.</summary>
+        private static readonly Dictionary<Identifier, int> started = new Dictionary<Identifier, int>();
+        private static readonly Dictionary<Identifier, Batch> pending = new Dictionary<Identifier, Batch>();
         private static double nextUpdate;
         private static int made, failed;
         private static string lastShort;
@@ -47,6 +63,8 @@ namespace CrewWorkPriorities
         {
             job = null;
             skip.Clear();
+            started.Clear();
+            pending.Clear();
             nextUpdate = 0;
             made = failed = 0;
             lastShort = null;
@@ -59,6 +77,7 @@ namespace CrewWorkPriorities
             if (now < nextUpdate) { return; }
             nextUpdate = now + UpdateInterval;
             Follow(now);
+            SettleBatches(now);
             if (job != null || !WorldState.Holds(Cond.Peace) || DamageControl.Active || WorldState.Boarded) { return; }
             var kit = MedicalKnowledge.Kit();
             if (kit.Count == 0) { return; }
@@ -69,7 +88,49 @@ namespace CrewWorkPriorities
             foreach (var k in kit)
             {
                 if ((skip.TryGetValue(k.Item, out double until) && now < until) || Aboard(k.Item) >= k.Need) { continue; }
+                int n = started.GetValueOrDefault(k.Item);
+                if (!MayStart(n, k.Need, MedicalKnowledge.IsDevice(k.Item)))
+                {
+                    skip[k.Item] = double.PositiveInfinity;
+                    DebugConsole.NewMessage($"[CWP 醫療] 這一趟已經做了 {n} 個 {k.Name}，船上只算到 {Aboard(k.Item)}/{k.Need}（裝置不會用掉，算不到的可能被帶下船或掉在船外）→ 這一趟不再做", Color.Orange);
+                    continue;
+                }
                 if (TryStart(k, medic, ai, fabs, now, spare ??= Spare(kit))) { return; }
+            }
+        }
+
+        /// <summary>
+        /// Whether another batch may start this round (pure, self-tested): a reusable device at most its need per round
+        /// (batches that turned up, <see cref="Made"/>), anything else (used up: saline, casts) as often as it runs short.
+        /// </summary>
+        internal static bool MayStart(int madeThisRound, int need, bool device) => !device || madeThisRound < need;
+
+        /// <summary>
+        /// A started batch (pure, self-tested): still being made (null), made (one more aboard than when the medic set
+        /// off), or not (the fabricator cancelled it: a player pressed cancel, an ingredient was taken out).
+        /// </summary>
+        internal static bool? Made(bool stillMaking, int before, int after) => stillMaking ? null : after > before;
+
+        /// <summary>
+        /// A device's started batch that is done: a made one counts toward <see cref="MayStart"/>, a cancelled one is
+        /// tried again soon (a consumable isn't followed: being used meanwhile, its count says nothing).
+        /// </summary>
+        private static void SettleBatches(double now)
+        {
+            foreach (var (item, b) in pending.ToList())
+            {
+                bool making = !b.Fab.Item.Removed && b.Fab.fabricatedItem == b.Recipe;
+                if (Made(making, b.Before, MedicalKnowledge.CountAboard(item)) is not bool done) { continue; }
+                pending.Remove(item);
+                if (done)
+                {
+                    started[item] = started.GetValueOrDefault(item) + 1;
+                    continue;
+                }
+                made--;
+                failed++;
+                skip[item] = now + ShortRetry;
+                DebugConsole.NewMessage($"[CWP 醫療] {ItemPrefab.Prefabs[item].Name.Value} 沒做出來（製造被取消或材料被拿走），{ShortRetry:0} 秒後再試", Color.Orange);
             }
         }
 
@@ -118,7 +179,7 @@ namespace CrewWorkPriorities
                 var manager = ai.ObjectiveManager;
                 var objective = new AIObjectiveFabricate(medic, manager, fab, recipe, items);
                 Managed.Add(manager, objective, new ManagedInfo(GearKind.Craft, k.Name, Priority, Cond.Peace) { Medical = true });
-                job = new Job { Bot = medic, Objective = objective, Item = k.Item, Started = now };
+                job = new Job { Bot = medic, Objective = objective, Item = k.Item, Started = now, Before = MedicalKnowledge.CountAboard(k.Item) };
                 DebugConsole.NewMessage($"[CWP 醫療] {medic.Name} 去 {fab.Item.Name} 做 {k.Name}（船上 {Aboard(k.Item)}/{k.Need}，用來治 {k.For}）", Color.LightBlue);
                 Speech.Say(medic, Talk.Chatter, Topic.Medic, $"{k.Name}不夠，我去做一個。", "cwpmedcraft", 120f);
                 return true;
@@ -148,6 +209,11 @@ namespace CrewWorkPriorities
             if (job.Objective.IsCompleted)
             {
                 made++;
+                // A device counts toward the round's limit once it turns up (SettleBatches), not if the fabricator cancels it.
+                if (MedicalKnowledge.IsDevice(job.Item))
+                {
+                    pending[job.Item] = new Batch { Fab = job.Objective.Fabricator, Recipe = job.Objective.Recipe, Before = job.Before };
+                }
                 // Started, not finished: the item turns up when the fabricator is done; don't start it again before.
                 skip[job.Item] = now + Settle;
             }

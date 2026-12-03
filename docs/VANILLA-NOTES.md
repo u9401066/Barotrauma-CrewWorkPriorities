@@ -162,6 +162,15 @@ To read a class yourself: `ilspycmd -t Barotrauma.AIObjectiveGoTo DedicatedServe
   The pack (`antibloodloss2` for O-, else `bloodpack` + type) is spawned 35 ms later through the spawn queue into
   the user's inventory (at their feet when it is full), tagged `acid:N`, `alkal:N` or `sepsis` when the donor
   had any of them above 0; tags don't stop it stacking with clean packs. Without Neurotrauma none of this exists.
+- **A Neurotrauma device's condition is a cooldown, not what is left** (checked against 2.0.14h1): the AED drops to 0 when
+  used and an `OnBroken` effect puts 100 back 5 s later (the bag valve mask after 1 s, the blood analyser after 5 s; the
+  manual defibrillator and the antiseptic spray do the same in its C# code). The AutoPulse, worn in the outer clothes slot
+  where Neurotrauma puts it on a patient, pulses: back at 100 it loses 100 after 0.3 s, then gets it back 3 s later, so it
+  is at 0 for 3 s of every 3.3 s for as long as it is worn (no bot takes it off, a dead patient included; a player can, with a wrench on the wearer). Its
+  `<Condition Condition="gte 99"/>` child is never read (vanilla only reads `Conditional`). At 0 condition
+  `ItemComponent.ApplyStatusEffects` skips every effect but `OnBroken` and those allowed when broken; delayed effects still
+  run. Neurotrauma sets these devices back to 100 when they spawn and when a round starts. CWP counts an item whose XML
+  restores its own condition once broken as aboard whatever its condition.
 - **Invulnerable (`GodMode`) also means immune to pressure:** the bot then doesn't look for a suit.
 
 ## Fire, water and the reactor

@@ -1,3 +1,12 @@
+2.18.1
+- Fixed the medic making AutoPulse after AutoPulse: Neurotrauma's devices (an AutoPulse on a patient, an AED or bag valve mask just used) now count aboard whatever their condition, and a device is made at most its need per round (a cancelled batch is tried again).
+- The medical kit wants one AED, one bag valve mask and one AutoPulse; manual defibrillators are no longer made (one aboard is still used).
+- The port checklist says who still wears an AutoPulse, and no longer counts what a crewman who died off the sub carries.
+- Passengers who aren't critical yet may use the bag valve mask and AED again (nothing of them is used up).
+- Neurotrauma's diving knife is stored with the weapons again, not in the medical cabinets.
+- Burn degree marks and drunk vulnerability are no longer reported as untreatable.
+Checked offline; not yet tested in game.
+
 2.18.0
 - Damage control now goes by how soon each thing is lost: breaches before the reactor unless power is more urgent, and at most one bot on the reactor.
 - Fire safety: bots spray from outside the flames, get out before they burn down, and shut in a fire they can't win.

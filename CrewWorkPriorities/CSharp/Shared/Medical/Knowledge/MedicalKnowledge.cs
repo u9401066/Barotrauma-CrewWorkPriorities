@@ -13,7 +13,8 @@ namespace CrewWorkPriorities
     /// run time (what suture and drainage close, its blood packs and wrenches). medical.xml also says what isn't a
     /// problem (&lt;Ignore&gt;: a trial drug's state, a good gene) and what only a hospital cures (&lt;Chronic&gt;: a mission
     /// patient's illness), and what an item makes that a later step needs (&lt;Produce&gt;: Neurotrauma's treatments are
-    /// trees, a bandage before the cast). How bots use it is in the other parts; cwp_medical shows it all, including the
+    /// trees, a bandage before the cast). A reusable device counts aboard whatever its condition, a cooldown for
+    /// Neurotrauma's AED and AutoPulse. How bots use it is in the other parts; cwp_medical shows it all, including the
     /// afflictions nothing is known to treat.
     /// </summary>
     internal static partial class MedicalKnowledge
@@ -166,6 +167,7 @@ namespace CrewWorkPriorities
             tableWarnings.Clear();
             bloodPacks.Clear();
             producers.Clear();
+            devices.Clear();
             try
             {
                 foreach (var prefab in AfflictionPrefab.Prefabs)
