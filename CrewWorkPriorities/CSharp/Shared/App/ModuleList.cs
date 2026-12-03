@@ -34,6 +34,8 @@ namespace CrewWorkPriorities
             // Weapons, turrets and husks.
             Armory.Register(),
             Gunnery.Register(),
+            // What the turrets cover outside (asked before a hostile out there keeps someone aboard).
+            FieldsOfFire.Register(),
             TurretAmmo.Register(),
             AmmoStock.Register(),
             Husks.Register(),

@@ -7,7 +7,7 @@ using System.Linq;
 
 namespace CrewWorkPriorities
 {
-    /// <summary>The mining side of a haul: what to mine, getting ready aboard, staying safe, cutting.</summary>
+    /// <summary>The mining side of a haul: what to mine, getting ready aboard, when to set out, cutting.</summary>
     internal sealed partial class AIObjectiveHaul
     {
         private const double RefillInterval = 5.0;
@@ -26,10 +26,14 @@ namespace CrewWorkPriorities
         /// <summary>Fills the list by itself (the mining order); null: only what was ordered.</summary>
         private Func<Item, bool> site;
         private string siteLabel;
-        private double nextRefill, nextReadyCheck, waitUntil, outSince;
-        private int threatWaits, mined, trips;
+        private double nextRefill, nextReadyCheck, outSince;
+        private int mined, trips;
         private bool goHome, ready;
-        private string homeReason;
+        /// <summary>Waiting aboard for a hostile out there, and whether the player insisted (<see cref="Mining.Create"/>).</summary>
+        private readonly MineWait wait = new MineWait();
+        internal MineWait Wait => wait;
+        /// <summary>Which mining order this is ("sub", "near"): the same one again while it waits means "go now".</summary>
+        internal string SiteKind;
         private readonly HashSet<string> skipped = new HashSet<string>();
         private readonly List<Item> clutter = new List<Item>();
         private AIObjective prepare;
@@ -53,6 +57,12 @@ namespace CrewWorkPriorities
             Refill(Timing.TotalTime);
             int plants = queue.Count(Gathering.ByHand);
             Haul.Log(character, $"接到採礦：{label}，找到 {queue.Count(Escort.IsAttachedMineral) - plants} 個礦{(plants > 0 ? $"、{plants} 株植物（徒手採）" : "")}{(queue.Count >= Haul.MaxQueue ? "（先排這些，採完再找）" : "")}");
+            if (wait.Insist && queue.Count > 0)
+            {
+                Haul.Log(character, "同樣的採礦指令又下了一次（還在等敵人離開）→ 不等了，這個指令不再因為敵人留在船上或回船（原版的自衛、逃跑照常）", Color.Orange);
+                Speech.Say(character, Talk.Report, Topic.Escort, "好，不等了，我現在就出去。", $"cwpmine{character.ID}", 10f);
+                return;
+            }
             Speech.Say(character, Talk.Report, Topic.Escort, queue.Count > 0 ? $"好，我去採{label}的{(plants == queue.Count ? "植物" : plants > 0 ? "礦和植物" : "礦")}。" : $"{label}沒有看到礦。", $"cwpmine{character.ID}", 10f);
         }
 
@@ -79,7 +89,7 @@ namespace CrewWorkPriorities
             {
                 if (outSince <= 0.0) { outSince = now; }
                 if (now - outSince > TripTime) { ready = false; }
-                if (!goHome && Mining.Threat(character) is Character enemy) { HeadHome($"{enemy.DisplayName} 離 {Vector2.Distance(enemy.WorldPosition, character.WorldPosition) / 100f:0} 公尺", now, danger: true); }
+                if (!goHome) { LookOutside(now); }
                 if (!goHome && DivingGear.WornDivingGear(character, out float level) != null && level < TankLow)
                 {
                     var spare = Escort.SpareTank(character, SpareGood);
@@ -102,18 +112,8 @@ namespace CrewWorkPriorities
             if (carried.Count > 0) { return false; }
             if (!queue.Any(i => Fetchable(i))) { return false; }
             // One wait at a time: this still runs for a few frames until the priority of 0 takes effect.
-            if (now >= waitUntil && (Mining.Threat(character) is Character threat ? threat.DisplayName : WorldState.InCombat || WorldState.Boarded ? "戰鬥中" : null) is string danger)
-            {
-                homeReason = danger;
-                if (++threatWaits > MaxThreatWaits)
-                {
-                    Finish($"外面一直不安全（{homeReason}）");
-                    return true;
-                }
-                waitUntil = now + ThreatWait;
-                Haul.Log(character, $"外面還不安全（{danger}）→ {ThreatWait:0} 秒後再看（第 {threatWaits}/{MaxThreatWaits} 次）");
-            }
-            if (now < waitUntil)
+            if (BeforeSettingOut(now)) { return true; }
+            if (wait.Waiting(now))
             {
                 ready = false;
                 ClearJobs(null);
@@ -121,19 +121,6 @@ namespace CrewWorkPriorities
             }
             if (ready) { return false; }
             return Prepare(now);
-        }
-
-        /// <param name="danger">Something out there to wait for; otherwise it goes again as soon as it's ready.</param>
-        private void HeadHome(string reason, double now, bool danger)
-        {
-            goHome = true;
-            if (danger)
-            {
-                homeReason = reason;
-                waitUntil = now + ThreatWait;
-            }
-            Haul.Log(character, $"{reason} → 先回船（帶著 {carried.Count} 件），之後再繼續", Color.Orange);
-            Speech.Say(character, Talk.Report, Topic.Escort, $"{reason}，我先回船上。", $"cwpminehome{character.ID}", 60f);
         }
     }
 }

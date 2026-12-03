@@ -47,6 +47,8 @@ namespace CrewWorkPriorities
             var wanted = hot.Concat(guns.Where(g => g.Threat < MinThreat && g.Facing >= MinFacing && Manable(g)).OrderByDescending(g => g.Facing)).ToList();
             // A boss fight: every turret gets a gunner (the boss circles the sub, and every periscope manned sees what else comes).
             if (BossActive) { wanted.AddRange(guns.Where(g => Manable(g) && !wanted.Contains(g))); }
+            // Cover asked for someone working outside: the turrets that can reach that hostile, even a lone crawler.
+            wanted.AddRange(guns.Where(g => Manable(g) && !wanted.Contains(g) && FieldsOfFire.Asked(g)));
             // A gunner at a turret with nothing in its arc moves to a threatened one nobody mans.
             bool unmannedHot = hot.Any(g => !posts.Values.Any(p => p.Gun.Item == g.Item));
             bool unmanned = wanted.Any(g => !posts.Values.Any(p => p.Gun.Item == g.Item));
@@ -92,7 +94,7 @@ namespace CrewWorkPriorities
                 manager.Objectives.RemoveAll(o => o != created && o != watch && o is AIObjectiveOperateItem op && op.Component is Turret);
                 posts[bot] = new Post { Gun = gun, Objective = created };
                 postObjectives.Add(created);
-                Log($"[CWP] 戰鬥崗位：{bot.Name}（武器 {bot.GetSkillLevel(WeaponsSkill):0}）→ {gun.Name}（{(gun.Threat >= MinThreat ? $"威脅 {gun.Threat:0.#}" : $"射界有敵蹤 {gun.Facing:0.#}，還沒進射程")}）" +
+                Log($"[CWP] 戰鬥崗位：{bot.Name}（武器 {bot.GetSkillLevel(WeaponsSkill):0}）→ {gun.Name}（{(gun.Threat >= MinThreat ? $"威脅 {gun.Threat:0.#}" : gun.Facing < MinFacing && FieldsOfFire.Asked(gun) ? "掩護船外工作的人" : $"射界有敵蹤 {gun.Facing:0.#}，還沒進射程")}）" +
                     $"｜可用 {crew.Count} 人，要上砲 {target} 座（有敵蹤的砲塔 {wanted.Count}），留 {Math.Max(0, crew.Count - target)} 人{ReserveWhy()}", Color.Orange);
                 string lead = gun.Lead != null ? $"，{Bearing(gun.Lead.WorldPosition - mainSub.WorldPosition)}方有{gun.Lead.DisplayName}" : "";
                 Speech.Say(bot, Talk.Report, Topic.Gunnery, $"我去{gun.Name}{lead}！", "cwppost", 30f, fresh: true);

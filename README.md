@@ -47,7 +47,7 @@ Your own orders always come before automatic work.
 | Order | Where to find it | What it does |
 | --- | --- | --- |
 | **Escort me outside** | Command wheel → movement | The bot gets ready, then follows you outside and back. Choose *by job*, *guard*, *medic* or *helper*, and give the order to several bots for a team. |
-| **Go mining** | Command wheel → movement | Mines by itself, *near me* or *around the sub*, in as many trips as it takes. It comes home if a hostile gets close. |
+| **Go mining** | Command wheel → movement | Mines by itself, *near me* or *around the sub*, in as many trips as it takes. It comes home if a hostile no turret covers gets close, and asks the gunners for cover. |
 | **Exploration work** | Command wheel → movement | For bots already in a wreck, ruin or station: *search this room*, or *restore the beacon station*. You start the reactor, do the wiring and switch the sonar to active. |
 | **Haul it aboard** | Command menu on an item you can pick up | Carries it home, along with others of the same kind lying nearby, in as many trips as it takes. |
 

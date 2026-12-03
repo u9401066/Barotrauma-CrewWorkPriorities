@@ -152,6 +152,14 @@ These mistakes have led to wrong conclusions before:
 - **Fast events** are missed when you check only ten times a second. Count the log lines instead.
 - **Monsters** don't do much on an empty server, and turrets only fire when one comes close. `boss` and `battle` show
   who mans which turret; for real fights, use `fight`.
+- **Miners and turret cover** (`minecover`, 2.18.2): a crawler that doesn't move is put next to the minerals outside an
+  exit, then a bot gets the mining order. `cover` picks a spot a turret can aim at and passes when the miner goes out
+  within 120 s without a single wait and someone sits down at that turret; `nocover` counts every turret as unusable and
+  passes when the miner stays aboard and says on the radio what it waits for and how far away it is; `insist` is
+  `nocover` with the same order given again after 40 s, and passes when the new order insists and the miner goes out
+  within 120 s. The weak rule is off during the run (the miner might carry a weapon). The last line reads
+  `情境 minecover 結果：…｜通過 N、失敗 0`. `cover` depends on the sub: if no turret can aim at the spots tried, it says so
+  and stops.
 - **Loose items outside sink.** Scenarios hold them in place.
 - **Pressure is only in full rooms.** Live run 128's logs showed which suit a bot went for, not why it dropped one or how
   full and pressurised the rooms were. The emergency scenarios now add, for each bot without a suit, its room's water and

@@ -221,9 +221,10 @@ namespace CrewWorkPriorities
             if (Settings.Watch) { UpdateWatch(mainSub, prefab, now); }
             else { Release("已關閉"); }
             BossWatch(mainSub, now);
-            bool stations = WorldState.InCombat || ((Settings.CombatGunners > 0 || Settings.Callouts) && Alert(now)) || BossActive;
+            // Someone working outside asked for cover (FieldsOfFire.RequestCover): stand to as well.
+            bool stations = WorldState.InCombat || ((Settings.CombatGunners > 0 || Settings.Callouts) && Alert(now)) || BossActive || FieldsOfFire.CoverAsked(now);
             if (Settings.CombatGunners > 0 && stations) { UpdatePosts(mainSub, prefab, now); }
-            else { ReleasePosts(Settings.CombatGunners <= 0 ? "已關閉" : alerted ? "敵人離開射程" : "戰鬥結束"); }
+            else { ReleasePosts(Settings.CombatGunners <= 0 ? "已關閉" : alerted ? "敵人離開射程" : "戰鬥結束或不用再掩護"); }
             BattleCallouts(mainSub, stations, now);
             if (!WorldState.InCombat && now >= alertUntil) { alerted = false; }
             if (Settings.Swap && WorldState.InCombat) { Place(prefab, now); }

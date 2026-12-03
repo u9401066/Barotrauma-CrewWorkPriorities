@@ -65,7 +65,7 @@ Used by: App, App/Reports, Combat/AmmoStock, Combat/Armory, Combat/CloseCombat, 
 
 Uses: Foundation/Profiles
 
-Used by: App, App/Reports, Combat/Armory, Combat/Boarding, Combat/Husks, Dev, Escort/Equipment, Escort/Objective, Foundation/Configuration, Foundation/Profiles, Logistics/Departure, Logistics/Equipment, Logistics/Outfit, Logistics/Storage, Medical/Knowledge, Teamwork/Assistance
+Used by: App, App/Reports, Combat/Armory, Combat/Boarding, Combat/Husks, Dev, Escort/Equipment, Escort/Objective, Foundation/Configuration, Foundation/Profiles, Hauling/Mining, Logistics/Departure, Logistics/Equipment, Logistics/Outfit, Logistics/Storage, Medical/Knowledge, Teamwork/Assistance
 
 ### Foundation/Modules
 
@@ -303,12 +303,15 @@ Used by: App, App/Reports
 
 | Class | What it does | Registers |
 |---|---|---|
-| `Gunnery` (9 files) | Turret watch: while the sub is under way one bot always sits at a turret and hands over when it's called away; it moves to the turret facing the hostiles the crew knows about (sonar, periscopes, crew outside, heard). Battle stations: in combat a share of the crew mans the threatened turrets ahead of repairs (skill only ranks who goes where), the rest stays on damage control and first aid. In combat the best gunners move to the most threatened turrets, only between turrets close to each other. | 砲塔值班, tick, reset, `<Gunnery>`, 1 patch |
+| `FieldsOfFire` (4 files) | 射界: what our sub's turrets can cover outside. Per turret (from the gunnery's survey): its arc (vanilla's rotation limits, a flipped turret's already turned), its reach (vanilla's AI range times its kind's and the settings' factor, a minimum range for the explosive ones), whether it can fire (condition, ammo, power) and who mans it. Each weapon kind has a profile (`GunProfile`). A hostile is covered when a usable turret that suits it can aim at it and someone is at it (or, asked with includeMannable, the battle stations would send someone now); features that keep a bot aboard because of a hostile outside ask here first, and `RequestCover` makes the gunners stand to. The sonar shows contacts far beyond what any turret hits, so being on the sonar isn't cover; it's enough to ask for it. | 射界, reset, `<FieldsOfFire>` |
+| `GunKind` | The kinds of turret weapon. |  |
+| `GunProfile` | What one kind of turret weapon covers: reach (a factor on vanilla's AI range), a minimum range, a direction limit (depth charges only go down), what it's a match for, and the projectile (kept for later rules; only shown now). |  |
+| `Gunnery` (10 files) | Turret watch: while the sub is under way one bot always sits at a turret and hands over when it's called away; it moves to the turret facing the hostiles the crew knows about (sonar, periscopes, crew outside, heard). Battle stations: in combat a share of the crew mans the threatened turrets ahead of repairs (skill only ranks who goes where), the rest stays on damage control and first aid. In combat the best gunners move to the most threatened turrets, only between turrets close to each other. | 砲塔值班, tick, reset, `<Gunnery>`, 1 patch |
 | `TurretAmmo` | Turret ammo in combat. Vanilla gunners reload only once every loader is empty, one item per trip, and after one failed trip ignore the loader and give the turret up. Here a free crewmate brings ammo to a manned turret running low (an empty slot filled, a spent box swapped) while the gunner keeps shooting; a dry gunner waits a little for that runner, then reloads itself. A turret that is empty with no ammo left aboard gets nobody posted to it. | 砲塔送彈, 1 patch |
 
 Uses: Combat/AmmoStock, Crew/Awareness, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Fire, Escort/Order, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Foundation/Profiles, Medical/BuddyAid, Medical/OutsideRescue, Navigation/Stuck, Work/Scheduling
 
-Used by: App, App/Reports, Combat/AmmoStock, Combat/Boarding, Combat/CloseCombat, Combat/Kills, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Reactor, Dev, Escort/Objective, Medical/BuddyAid, Medical/OutsideRescue, Navigation/Doorways, Navigation/Helm, Teamwork/Assistance, Work/Priorities
+Used by: App, App/Reports, Combat/AmmoStock, Combat/Boarding, Combat/CloseCombat, Combat/Kills, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Reactor, Dev, Escort/Objective, Hauling/Mining, Medical/BuddyAid, Medical/OutsideRescue, Navigation/Doorways, Navigation/Helm, Teamwork/Assistance, Work/Priorities
 
 ## Medical
 
@@ -636,7 +639,7 @@ Used by: App, Dev, Escort/Objective, Escort/Order, Hauling/Haul, Hauling/Mining
 
 | Class | What it does | Registers |
 |---|---|---|
-| `AIObjectiveHaul` (6 files) | The haul and mining orders at work (`Haul`, `Mining`): out, take one thing after the other, home when full, hurt or called back, put everything away, out again while there is something left. |  |
+| `AIObjectiveHaul` (7 files) | The haul and mining orders at work (`Haul`, `Mining`): out, take one thing after the other, home when full, hurt or called back, put everything away, out again while there is something left. |  |
 | `Haul` | 搬回船上 (order "cwphaul", on an item: the command menu on any item you can pick up). Big things (ammo boxes, diving suits, crates) don't fit in a backpack, so a helper out there could take one in its hands and then nothing more until the trip ended. Ordered to haul an item, a bot fetches it, and with it every loose item of the same kind lying close by; small ones go into its pockets and bags and it keeps collecting, a big one in its hands means a trip home: it brings it aboard (out of a wreck through a way out, home along its route), puts each into the cabinet its zone has room in (or down in a dry room when none has), and goes back for the next, as many round trips as it takes. Ordering it again on another item adds that one (and its like) to the list. Done, it drops the order and carries on with the one it had before (an escort keeps escorting). | 搬運, reset |
 
 Uses: Crew/Situation, Crew/Speech, Escort/Equipment, Escort/Order, Escort/Tasks, Foundation/Configuration, Foundation/Modules, Foundation/Profiles, Hauling/Gathering, Hauling/Mining, Logistics/DivingGear, Logistics/Equipment, Logistics/Outfit, Logistics/Storage, Medical/OutsideRescue, Teamwork/Lending, Work/Loadout
@@ -649,9 +652,10 @@ Used by: App, DamageControl/Fire, Dev, Escort/Equipment, Escort/Order, Explorati
 |---|---|---|
 | `AIObjectiveEscortMine` | Cuts a mineral off the level wall with a plasma cutter (like a player: hold the beam on it until it comes loose), never with a crewmate in the beam. The loose mineral is then picked up by the escort's next errand. |  |
 | `Cutters` | Cutting tools, the modded ones included: what a tool runs on is read from the tool itself (a plasma cutter takes oxygen, an ion cutter or a mining drill batteries), never assumed. |  |
-| `Mining` | 採礦 (order "cwpmine"): a bot goes out on its own to mine, without anyone to escort. "Near me" covers the minerals around where the order was given, "Around the sub" those close to the hull. It's a haul (`AIObjectiveHaul`) whose list refills itself: aboard it makes room, takes a cutter with a full tank, a fresh tank for its suit, a spare and a bag; outside it cuts and picks up until it's full, brings the ore home, puts it away, tops up and goes again, until nothing is left. A hostile close by or running low on air sends it home first. The haul order on a mineral still stuck to the rock mines that one (and its like next to it) the same way. | 採礦, reset, `<Mining>` |
+| `MineWait` | A miner kept aboard by a hostile outside: until when, how many times in a row, why, whether it told the player, and whether the player insisted (the same order again while it waited: no more waiting for hostiles on this order). No game objects in here, so the self-test can run it. |  |
+| `Mining` (2 files) | 採礦 (order "cwpmine"): a bot goes out on its own to mine, without anyone to escort. "Near me" covers the minerals around where the order was given, "Around the sub" those close to the hull. It's a haul (`AIObjectiveHaul`) whose list refills itself: aboard it makes room, takes a cutter with a full tank, a fresh tank for its suit, a spare and a bag; outside it cuts and picks up until it's full, brings the ore home, puts it away, tops up and goes again, until nothing is left. A hostile close by that no turret covers, or running low on air, sends it home first (`Threat`). The haul order on a mineral still stuck to the rock mines that one (and its like next to it) the same way. | 採礦, reset, `<Mining>` |
 
-Uses: Crew/Situation, Escort/Order, Foundation/Configuration, Foundation/Modules, Hauling/Gathering, Hauling/Haul, Logistics/Equipment, Work/Loadout
+Uses: Combat/Turrets, Crew/Situation, Escort/Order, Foundation/Configuration, Foundation/Items, Foundation/Modules, Hauling/Gathering, Hauling/Haul, Logistics/Equipment, Work/Loadout
 
 Used by: App, Dev, Escort/Objective, Escort/Order, Hauling/Gathering, Hauling/Haul, Navigation/Stuck
 
@@ -815,7 +819,7 @@ The test harness (off unless `devtest.flag` is there): scenarios, commands and t
 | Class | What it does | Registers |
 |---|---|---|
 | `AIObjectiveTestGo` | Test only: walk to a room (or a spot: a waypoint), above everything else. |  |
-| `DevTest` (40 files) | Development harness, inert unless LocalMods/CrewWorkPriorities/devtest.flag exists (delete it for normal play). A dedicated server ignores redirected console input, so commands come from devtest_cmd.txt in the same folder (one per line, read once a second, then deleted): "cwp:..." runs a CWP check or scenario, anything else goes to the server console (gamemode, startgame, spawnitem...). Output: "[CWP 測試]" lines. |  |
+| `DevTest` (42 files) | Development harness, inert unless LocalMods/CrewWorkPriorities/devtest.flag exists (delete it for normal play). A dedicated server ignores redirected console input, so commands come from devtest_cmd.txt in the same folder (one per line, read once a second, then deleted): "cwp:..." runs a CWP check or scenario, anything else goes to the server console (gamemode, startgame, spawnitem...). Output: "[CWP 測試]" lines. |  |
 
 Uses: App/Reports, Combat/Armory, Combat/Boarding, Combat/CloseCombat, Combat/Turrets, Crew/Awareness, Crew/Senses, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Doors, DamageControl/Fire, DamageControl/Reactor, Duties/Investigation, Escort/Equipment, Escort/Objective, Escort/Order, Escort/Tasks, Exploration/Hazards, Exploration/SiteWork, Exploration/Supplies, Exploration/Travel, Foundation/Configuration, Foundation/Diagnostics, Foundation/Items, Foundation/Profiles, Hauling/Gathering, Hauling/Haul, Hauling/Mining, Logistics/Departure, Logistics/DivingGear, Logistics/Equipment, Logistics/Recharge, Logistics/Storage, Medical/Casualty, Medical/FirstAid, Medical/Knowledge, Medical/Neurotrauma, Medical/OutsideRescue, Medical/Supplies, Medical/Triage, Navigation/Doorways, Navigation/Return, Navigation/Stuck, Teamwork/Assistance, Teamwork/Lending, Work/Scheduling
 

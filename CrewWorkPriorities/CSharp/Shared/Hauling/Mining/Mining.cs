@@ -11,10 +11,11 @@ namespace CrewWorkPriorities
     /// around where the order was given, "Around the sub" those close to the hull. It's a haul (<see cref="AIObjectiveHaul"/>)
     /// whose list refills itself: aboard it makes room, takes a cutter with a full tank, a fresh tank for its suit, a
     /// spare and a bag; outside it cuts and picks up until it's full, brings the ore home, puts it away, tops up and
-    /// goes again, until nothing is left. A hostile close by or running low on air sends it home first. The haul order
-    /// on a mineral still stuck to the rock mines that one (and its like next to it) the same way.
+    /// goes again, until nothing is left. A hostile close by that no turret covers, or running low on air, sends it home
+    /// first (<see cref="Threat"/>). The haul order on a mineral still stuck to the rock mines that one (and its like next
+    /// to it) the same way.
     /// </summary>
-    internal static class Mining
+    internal static partial class Mining
     {
         internal static Module Register() => new Module("採礦") { Reset = Reset, Sections = new[] { new SettingsSection("Mining", Settings.Load) } };
 
@@ -35,6 +36,10 @@ namespace CrewWorkPriorities
             public static int FreeSlots = 8;
             /// <summary>Plants too (picked by hand, no tool needed).</summary>
             public static bool Plants = true;
+            /// <summary>A hostile with at most this much vitality is no reason to wait while the miner carries a weapon (0 = off).</summary>
+            public static float Weak = 100f;
+            /// <summary>Any fight (a turret firing, someone at a periscope) keeps the miners aboard, as before 2.18.2.</summary>
+            public static bool CombatWait;
 
             public static void Load(SectionReader r)
             {
@@ -44,6 +49,8 @@ namespace CrewWorkPriorities
                 SafeDistance = r.Float("safedistance", 20f, 0f, 100f) * 100f;
                 FreeSlots = r.Int("freeslots", 8, 0, 30);
                 Plants = r.Bool("plants", true);
+                Weak = r.Float("weak", 100f, 0f, 100000f);
+                CombatWait = r.Bool("combatwait", false);
             }
         }
 
@@ -51,10 +58,13 @@ namespace CrewWorkPriorities
         {
             if (!Settings.Enabled) { return null; }
             var haul = new AIObjectiveHaul(bot, manager, priorityModifier);
-            if (Haul.Running(Haul.Mines, bot) is AIObjectiveHaul old) { haul.TakeOver(old); }
+            var old = Haul.Running(Haul.Mines, bot);
+            if (old != null) { haul.TakeOver(old); }
             Haul.Mines[bot] = haul;
             var giver = order.OrderGiver;
             bool sub = order.Option == SubOption || giver == null || giver.Removed;
+            haul.SiteKind = sub ? "sub" : "near";
+            if (old != null && MineWait.Insists(old.Wait, old.SiteKind == haul.SiteKind, Timing.TotalTime)) { haul.Wait.Insist = true; }
             Vector2 at = giver?.WorldPosition ?? Vector2.Zero;
             haul.Mine(giver, sub
                 ? i => OutsideHull(i.WorldPosition) < Settings.SubRange
@@ -103,13 +113,5 @@ namespace CrewWorkPriorities
         internal static bool TooDeep(Character bot, Item item) =>
             !bot.IsImmuneToPressure && bot.CurrentHull == null && Level.Loaded != null &&
             Level.Loaded.GetRealWorldDepth(item.WorldPosition.Y) > bot.PressureProtection;
-
-        internal static Character Threat(Character bot)
-        {
-            float range = Settings.SafeDistance;
-            if (range <= 0f) { return null; }
-            return Character.CharacterList.FirstOrDefault(c => c.Enabled && !c.IsIncapacitated && WorldState.IsHostile(c) && c.CurrentHull == null &&
-                Vector2.DistanceSquared(c.WorldPosition, bot.WorldPosition) < range * range);
-        }
     }
 }

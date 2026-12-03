@@ -4,6 +4,41 @@ All notable changes. Versions before 2.6.0 targeted Barotrauma 1.13; from 2.6.0 
 plugin. The in-game documentation (`priorities.xml`, Traditional Chinese) has the full notes per version.
 [繁體中文](CHANGELOG.zh-TW.md)
 
+## [2.18.2] - 2026-12-03
+
+A hotfix after a report that the mining order stopped working: the bot took the order and then stayed aboard, logging
+"外面還不安全" every 30 seconds, without the player ever learning why. Tested on the test server (K-01: `cwp:selftest` 234/234; `cwp:scenario minecover` cover, nocover
+and insist pass; the fracture and medical-rule regressions pass).
+
+### Fixed
+- **Miners stayed aboard because of a hostile the turrets could deal with:** any hostile within `safedistance` (20 m)
+  kept the miner in, measured from the bot even while it was still inside the hull, and whether a turret covered it
+  didn't matter. "In combat" kept it in as well, and that is exactly when a player sits at a periscope or a gunner has a
+  target. Now, aboard, the distance is measured to the way out (from the exit to the nearest spot) and to every spot on
+  its list; outside, from the miner as before. A hostile a turret covers doesn't count (someone at a usable turret that
+  can aim at it within reach, or one the battle stations would man now, for 45 s after cover was first asked), and the
+  gunners are asked to cover it. A hostile with at most `<Mining weak>` vitality (100; a crawler has 80) doesn't count
+  while the miner carries a weapon. Combat alone no longer keeps it in (`<Mining combatwait="true">` brings that back);
+  intruders aboard still do.
+- **The player never learned why:** the first wait of an order is said once on the radio (what, how far, that it looks
+  again every 30 s, and that the same order again makes it go). The same order again while it waits makes it insist:
+  "好，不等了，我現在就出去。", and that order no longer waits or turns back for hostiles (vanilla's self-defence and
+  fleeing still apply). Giving up after the most waits is said too.
+- **Out, home, out again:** being sent home by a hostile now counts as one of the waits in a row (the count starts over
+  when it gets something), so it can't go on forever.
+
+### Added
+- **Fields of fire (`<FieldsOfFire>`, module 射界):** what each turret on our sub covers: its arc (vanilla's rotation
+  limits, flips included), its reach (vanilla's AI range × its kind × `reach`), whether it can fire (condition, ammo,
+  power) and who mans it. Each weapon kind has a profile: coilgun, double coilgun, chaingun, pulse laser and others
+  plain; flak not closer than 3 m; railgun not closer than 5 m and only against large hostiles; depth charges only below
+  the tube (±30°) and only against large hostiles; a fixed modded turret along its barrel. Vanilla turrets are recognised
+  by identifier, modded ones by their data; `<Gun item="…" kind="…" reach="…" minrange="…" against="…" />` overrides a
+  turret or a whole kind. Being on the sonar isn't cover (the sonar sees about 100 m, the turrets reach 35 m), but it's
+  enough to ask the gunners to stand to. `cwp_status` has a new line for it.
+- **Cover for someone working outside:** a turret that can reach a hostile someone asked cover for gets a gunner at
+  battle stations, a lone crawler included.
+
 ## [2.18.1] - 2026-12-03
 
 A medical hotfix for 2.18.0, after a report that the medic made too many AutoPulses. Checked offline (`check-all`) so

@@ -94,7 +94,7 @@ namespace CrewWorkPriorities
         {
             LastUpdate = Timing.TotalTime;
             // Waiting aboard for the danger out there to pass: its usual work meanwhile.
-            if (finished || !Config.Enabled || !Config.IsAuthority || (Timing.TotalTime < waitUntil && Aboard && carried.Count == 0))
+            if (finished || !Config.Enabled || !Config.IsAuthority || (wait.Waiting(Timing.TotalTime) && Aboard && carried.Count == 0))
             {
                 Priority = 0f;
                 return Priority;

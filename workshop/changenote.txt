@@ -1,3 +1,10 @@
+2.18.2
+- Fixed the mining order staying aboard: a hostile near the sub no longer keeps miners in when a turret covers it (manned, or one the battle stations man now), and distance is measured from the exit and the mining spots, not from inside the hull.
+- New fields of fire (<FieldsOfFire>): each turret's arc, reach, ammo, power and gunner, with weapon kinds (depth charges only below, railguns only against large monsters) and overrides for modded turrets.
+- Weak monsters (a crawler) don't keep an armed miner aboard; combat alone no longer does either.
+- The first wait is explained on the radio, and giving the same order again makes the miner go anyway.
+Tested on the test server (minecover cover/nocover/insist pass).
+
 2.18.1
 - Fixed the medic making AutoPulse after AutoPulse: Neurotrauma's devices (an AutoPulse on a patient, an AED or bag valve mask just used) now count aboard whatever their condition, and a device is made at most its need per round (a cancelled batch is tried again).
 - The medical kit wants one AED, one bag valve mask and one AutoPulse; manual defibrillators are no longer made (one aboard is still used).

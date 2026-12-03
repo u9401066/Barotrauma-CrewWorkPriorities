@@ -132,6 +132,7 @@ Lua 模組到這時才會裝好補丁，所以報告放在這裡。
 | bot 攜帶和穿戴的東西 | `Work/Loadout`、`Logistics/Equipment`、`Logistics/Outfit` |
 | bot 選哪把武器 | `Combat/Armory`；辨識武器：`Foundation/Items/Weapons.cs` |
 | 誰去砲塔、戰鬥崗位、BOSS 戰 | `Combat/Turrets` |
+| 砲塔掩護得到船外哪裡（射界、武器種類），決定船外有敵人時要不要把人留在船上 | `Combat/Turrets/FieldsOfFire*.cs` |
 | 誰治療誰、先後順序 | `Medical/FirstAid`、`Medical/Triage` |
 | 破洞、維修、反應爐 | `DamageControl` |
 | 東西收在哪裡 | `Logistics/Storage` |

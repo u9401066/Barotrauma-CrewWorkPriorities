@@ -100,6 +100,15 @@ To read a class yourself: `ilspycmd -t Barotrauma.AIObjectiveGoTo DedicatedServe
   themselves, and `WorldState.IsHostile` doesn't count them either (except husks, which get back up). Monsters are often
   unconscious just before they die. To find out who killed what, decide in a prefix on `Character.Kill`.
 - **Distant monsters are switched off.** On a server without players they don't move, so turrets hardly ever fire.
+- **A turret's rotation limits are world angles.** `Turret.IsWithinAimingRadius` compares `-atan2(dy, dx)` (y up, so
+  straight down is +90°) with `minRotation..maxRotation`. A flipped turret's limits are turned once when it loads
+  (`FlipX`/`FlipY`); the item's own rotation isn't added. Top turrets are 180–360, flipped ones underneath 0–180.
+- **A fixed turret hardly ever passes the arc test.** The depth charge tube has `rotationlimits="90,90"` (straight
+  down), so `IsWithinAimingRadius(Vector2)` is only true exactly on that line (only the overload with a target size
+  treats a fixed barrel as a line through a box). Gunnery's threat survey uses the first one, so it never counts depth
+  charges; CWP's fields of fire use a cone instead.
+- **Turret reach is `AIRange`:** 3500 px (35 m) by default, 2000 for the depth charge tube. That's where bots fire;
+  the sonar sees much farther (about 100 m), so a contact on the sonar is usually far out of reach.
 
 ## Tools, suits and medicine
 

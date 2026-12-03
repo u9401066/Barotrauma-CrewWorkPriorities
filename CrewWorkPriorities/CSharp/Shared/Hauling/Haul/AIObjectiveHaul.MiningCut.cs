@@ -24,7 +24,7 @@ namespace CrewWorkPriorities
                 if (!i.Removed && Vector2.DistanceSquared(i.WorldPosition, character.WorldPosition) < CutCountRange * CutCountRange)
                 {
                     mined++;
-                    threatWaits = 0;
+                    wait.Progress();
                 }
                 return true;
             });

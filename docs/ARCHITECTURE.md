@@ -155,6 +155,7 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
 | what a bot carries and wears | `Work/Loadout`, `Logistics/Equipment`, `Logistics/Outfit` |
 | which weapon a bot chooses | `Combat/Armory`; recognising weapons: `Foundation/Items/Weapons.cs` |
 | who goes to the turrets, battle stations, boss fights | `Combat/Turrets` |
+| what the turrets cover outside (fields of fire, weapon kinds), before a hostile keeps someone aboard | `Combat/Turrets/FieldsOfFire*.cs` |
 | who treats whom, and in which order | `Medical/FirstAid`, `Medical/Triage` |
 | leaks, repairs, the reactor | `DamageControl` |
 | where things are stored | `Logistics/Storage` |

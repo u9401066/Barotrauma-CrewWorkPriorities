@@ -17,6 +17,7 @@ namespace CrewWorkPriorities
             sb.AppendLine(Modules.Summary());
             sb.AppendLine(Armory.Summary());
             sb.AppendLine(Gunnery.Summary());
+            sb.AppendLine(FieldsOfFire.Summary());
             sb.AppendLine(ReactorFuel.Summary());
             sb.AppendLine(Doorways.Summary());
             sb.AppendLine(Perf.Summary());

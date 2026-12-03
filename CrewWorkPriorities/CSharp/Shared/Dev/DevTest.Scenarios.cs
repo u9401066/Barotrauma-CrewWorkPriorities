@@ -35,6 +35,7 @@ namespace CrewWorkPriorities
             // Outside: hauling, mining, guards (DevTest.EscortWork, .Outside, .Guards)
             ("haul", "[trace]", "水裡兩套潛水衣和一箱彈藥：一趟帶回來", HaulScenario),
             ("mine", "[near|sub] [threat]", "出口附近的礦：出去採、採完回來；threat：出去後旁邊出現敵人", MineScenario),
+            ("minecover", "[cover|nocover|insist]", "出口外的礦旁邊有一隻不會動的爬行者，然後下採礦指令：cover：有砲塔瞄得到 → 馬上出去、一次都不等、有人坐上那座砲塔；nocover：砲塔都當成不能用 → 留在船上、用無線電說等什麼和距離；insist：同 nocover，40 秒後再下一次同樣的指令 → 不再等、120 秒內出去", MineCoverScenario),
             ("gather", "[ion|lend]", "礦、植物和一個採不下來的；ion：只有離子切割槍和電池；lend：唯一的切割槍在別人身上", Gather),
             ("aside", "[off]", "玩家拿切割槍瞄準助手：有沒有讓開", AsideScenario),
             ("guards", "[off] [dark|lit|far] [mortal]", "兩個護衛在水裡迎敵：切換武器、互相漂開、打到自己人", p => Guards(p.Contains("off"), p.Contains("dark"), p.Contains("far"), p.Contains("lit"), p.Contains("mortal"))),
