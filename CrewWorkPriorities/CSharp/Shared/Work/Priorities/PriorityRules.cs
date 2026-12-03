@@ -89,6 +89,18 @@ namespace CrewWorkPriorities
             }
             if (__instance is AIObjectiveFindSafety)
             {
+                // Being taken out of the flames by CWP (AIObjectiveLeaveFire) or out of a reactor's blast (Meltdown), or the
+                // reactor's hand on its way to touch the controls in them or running them in its burning room: vanilla's escape
+                // would steer from the fire's left edge only or fetch diving gear first, and leave the bot in the flames (or
+                // take the hand away; stop in the first safe room inside the blast). Not when
+                // drowning, nor short of air once out of the flames while CWP isn't taking it where it can breathe: then
+                // vanilla fetches a mask (2.18.0 review: waiting at the spot, it passed out).
+                if (original > 0f && (FireSafety.Guiding(character) || FireSafety.ReactorTrip(character) || Meltdown.Guiding(character)) &&
+                    !FireSafety.AirFirst(FireSafety.ShortOfAir(character), character.AnimController.HeadInWater, FireSafety.Exposed(character), FireSafety.GuidingToAir(character)))
+                {
+                    Set(__instance, ref __result, 0f);
+                    return;
+                }
                 // Out in the water on a rescue, suited: the way in is with the patient, not alone.
                 if (original > 0f && OutsideRescue.KeepsOut(character))
                 {
@@ -112,13 +124,20 @@ namespace CrewWorkPriorities
                     Set(__instance, ref __result, SelfRescue.Priority - 1f);
                     return;
                 }
-                // Water coming in and the bot on its way to a diving suit: fleeing a wet (not yet deadly) room only to
-                // come back for the suit seconds later loses the race with the water. Vanilla still takes over once
-                // the bot runs short of air, the pressure turns lethal or there is fire.
-                if (original > Managed.DivePriority && DivingGear.FetchingDivingGear(manager, character) && !character.IsLowInOxygen &&
-                    character.CurrentHull is Hull hull && hull.LethalPressure <= 0f && hull.FireSources.Count == 0)
+                // Water coming in: the suit run (a suit reached in time, or a room that stays survivable to wait in) holds
+                // vanilla's finding safety, which for the crew inside the sub only fetches diving gear with no regard for
+                // pressure (live run 128: three bots walked into crushing rooms), until short of air, fire or an order.
+                // A bot the run doesn't decide for (a mask the ration sent it for, nothing planned): on CWP's diving gear
+                // trip, fleeing a wet (not yet deadly) room only to come back for the gear seconds later loses the race
+                // with the water; vanilla takes over once the pressure is lethal (review: per bot, not per setting).
+                if (original > Managed.DivePriority && character.CurrentHull is Hull hull)
                 {
-                    Set(__instance, ref __result, Managed.DivePriority - 0.1f);
+                    bool owned = SuitRun.Owns(character);
+                    if (SuitRun.HoldsSafety(owned, owned && SuitRun.HoldsFindSafety(manager, character), DivingGear.FetchingDivingGear(manager, character),
+                        character.IsLowInOxygen, hull.LethalPressure > 0f, hull.FireSources.Count > 0))
+                    {
+                        Set(__instance, ref __result, (owned ? SuitRun.RunPriority(character) : Managed.DivePriority) - 0.1f);
+                    }
                 }
                 return;
             }
@@ -145,9 +164,13 @@ namespace CrewWorkPriorities
             {
                 float gear = Managed.PriorityFor(managed);
                 // Medicine is never deferred: a bandage or morphine at hand buys time for the next casualty.
-                if (DamageControl.Active && !managed.Medical && managed.Kind is GearKind.Carry or GearKind.Wear or GearKind.Return or GearKind.Stow or GearKind.Stock) { gear = Math.Min(gear, Config.MinPriority); }
+                // Fuel rods too, except for the bot given the power job (Dispatch): the reactor gets one pair of hands.
+                if (DamageControl.Active && !managed.Medical && (managed.Kind is GearKind.Carry or GearKind.Wear or GearKind.Return or GearKind.Stow or GearKind.Stock ||
+                    (managed.Kind == GearKind.Fuel && Dispatch.DefersFuel(character)))) { gear = Math.Min(gear, Config.MinPriority); }
                 // Otherwise the bot flip-flops between the cabinet and the repairs and never gets there.
                 else if (DamageControl.Active && managed.Medical && manager.CurrentObjective == __instance) { gear = Math.Max(gear, Managed.MedicalTripPriority); }
+                // The suit trip while the bot's own room is about to crush it: above orders and the way out of the flames (SuitRun).
+                if (managed.Kind == GearKind.Dive && gear > 0f && SuitRun.Urgent(character)) { gear = Math.Max(gear, SuitRun.RunPriority(character)); }
                 Set(__instance, ref __result, gear);
                 return;
             }
@@ -164,12 +187,21 @@ namespace CrewWorkPriorities
             if (profile == null) { return; }
             if (__instance is AIObjectiveRescueAll rescue && rescue.Targets.Contains(character))
             {
-                // Burns from the fire being fought wait until it's out, unless they get serious or someone is down.
-                if (FireFighting.Active && original > FireFighting.Priority && FireFighting.IsAssigned(character) &&
+                // Burns from the fire being fought wait until it's out, unless they get serious or someone is down
+                // (and, with fire safety, only out of the flames and well enough).
+                if (FireFighting.Active && original > FireFighting.Priority && FireFighting.IsAssigned(character) && FireSafety.BurnsCanWait(character) &&
                     AIObjectiveRescueAll.GetVitalityFactor(character) >= Math.Max(Patients.CriticalVitality, profile.SelfCare ?? 0f) &&
                     !rescue.Targets.Any(t => t != character && t.IsIncapacitated))
                 {
                     Set(__instance, ref __result, FireFighting.Priority - 0.1f);
+                    return;
+                }
+                // Its own wounds that aren't urgent wait for the diving suit while its room floods, and during damage control
+                // for its duty and the fire team (SelfCare; live run 127). Not while someone else on the list is urgent.
+                if (original > 0f && !rescue.Targets.Any(t => t != character && Patients.IsUrgentPatient(t)) &&
+                    SelfCare.Ceiling(character, manager, profile.SelfCare, original) is float ceiling && original > ceiling)
+                {
+                    Set(__instance, ref __result, ceiling);
                 }
                 return;
             }
@@ -204,14 +236,16 @@ namespace CrewWorkPriorities
             // automatic control that ran dry, so the designated hand goes anyway (to load fuel), and for intruders
             // while a security officer is aboard, so crew whose profile lists the fight join in.
             bool boarders = __instance is AIObjectiveFightIntruders { Targets: { Count: > 0 } } && __instance.IsAllowed && !__instance.Abandon;
-            if (original <= 0f && !boarders && (hand != character || __instance.Abandon)) { return; }
+            if (original <= 0f && !boarders && (hand != character || __instance.Abandon || !FireSafety.HandMayOverride(character, reactor, need == DamageControl.ReactorNeed.Overheat))) { return; }
             float priority = Config.PriorityFor(profile, entry);
             if (__instance is AIObjectiveRescueAll all)
             {
                 var patients = all.Targets.Where(t => t != character).ToList();
                 // Treatment is instant, so a revived crewmate is another pair of hands: the downed go before any
                 // autonomous work (except fighting off boarders); other critical patients right after the first task.
-                if (!WorldState.Boarded && patients.Any(t => t.IsIncapacitated))
+                // Someone paused in a stasis bag is down but can't be helped until it comes off; nor someone down in the
+                // flames: the fire team puts the fire around them out first (FireSafety).
+                if (!WorldState.Boarded && patients.Any(t => t.IsIncapacitated && !Triage.Held(t) && (!FireSafety.On || !FireSafety.Exposed(t))))
                 {
                     priority = Math.Max(priority, Math.Min(Config.TopPriority + 0.75f, AIObjectiveManager.LowestOrderPriority - 0.1f));
                 }
@@ -224,6 +258,9 @@ namespace CrewWorkPriorities
                 {
                     priority = Math.Max(priority, Config.TopPriority - Config.Step);
                 }
+                // Getting blood for a patient (BloodBank's emergency draw or test, at the top of automatic work) with nothing
+                // to give them meanwhile and nobody else worse off: the blood first, else the medic stood by them for 150 s.
+                if (BloodBank.HoldsFirstAid(character, patients)) { priority = Math.Min(priority, BloodBank.EmergencyPriority - 0.5f); }
                 // Gunners at battle stations leave first aid to the crew kept back for it.
                 if (Gunnery.HoldsPost(character) && Gunnery.Reserve > 0) { priority = Math.Min(priority, Gunnery.Settings.CombatPriority - 0.1f); }
             }
@@ -238,41 +275,18 @@ namespace CrewWorkPriorities
                     // One bot runs the reactor, the others keep working. Overheating beats everything autonomous
                     // (the fire it starts keeps coming back); no power comes right after the bot's first task.
                     priority = hand != character ? 0f
-                        : need == DamageControl.ReactorNeed.Overheat ? Math.Min(Config.TopPriority + 0.5f, AIObjectiveManager.LowestOrderPriority - 0.1f)
-                        : Math.Max(priority, Config.TopPriority - Config.Step / 3f);
+                        : need == DamageControl.ReactorNeed.Overheat ? FireSafety.OverheatPriority(character, reactor, Math.Min(Config.TopPriority + 0.5f, AIObjectiveManager.LowestOrderPriority - 0.1f))
+                        : Dispatch.NoPowerPriority(character, reactor.Item, Math.Max(priority, Config.TopPriority - Config.Step / 3f));
+                    // At controls clear of the flames in a burning room: vanilla's finding safety waits (FireSafety.ReactorTrip).
+                    if (hand == character && priority > 0f) { FireSafety.RunsReactor(character, reactor); }
                 }
                 // Running fine: leave it to the automatic control and get back to damage control.
                 else if (need == DamageControl.ReactorNeed.None && DamageControl.Active) { priority = Math.Min(priority, Config.MinPriority); }
             }
-            else if (DamageControl.Active)
-            {
-                if (CrisisDeferred.Contains(__instance.Identifier)) { priority = Math.Min(priority, Config.MinPriority); }
-                // With the base sealed and power available, pumping out comes before repairs: drained rooms stop
-                // corroding the electronics and the oxygen generators can catch up.
-                else if (__instance is AIObjectivePumpWater && DamageControl.BaseSealed && DamageControl.FloodedRooms > 0 && DamageControl.HasPower)
-                {
-                    priority = Math.Max(priority, Config.TopPriority - Config.Step / 2f);
-                }
-                // Once the base is sealed, restoring power and life support goes ahead of everything but the bot's first task.
-                // While breaches elsewhere still let water in, only devices that are out (or nearly) and not under water do.
-                // Without reactor power or battery reserve the reactor can't wait for that (one bot on it, the rest keep sealing).
-                else if (__instance is AIObjectiveRepairItems repairs && (DamageControl.BaseSealed || DamageControl.ReactorUrgent) &&
-                    repairs.Targets.Any(t => (DamageControl.BaseSealed ? DamageControl.NeedsRestoring(t) :
-                            DamageControl.IsReactor(t) && !t.Repairables.Any(r => r.CurrentFixer != null && r.CurrentFixer != character)) &&
-                        AIObjectiveRepairItems.GetTargetPriority(t, character, AIObjectiveRepairItems.RequiredSuccessFactor) > 0f))
-                {
-                    priority = Math.Max(priority, Config.TopPriority - Config.Step * 2f / 3f);
-                }
-                // Water still coming in: sealing the hull goes ahead of the other repairs. Fixing the electronics first
-                // only feeds the water more of them to corrode.
-                else if (__instance is AIObjectiveFixLeaks && DamageControl.Breaches > 0)
-                {
-                    priority = Math.Max(priority, Config.TopPriority - Config.Step);
-                }
-            }
+            // Damage control: the job each bot was given by the clocks (Dispatch), or 2.17.1's base-first order.
+            else if (DamageControl.Active) { priority = Dispatch.Rank(__instance, character, priority); }
             Set(__instance, ref __result, priority);
         }
-        private static readonly Identifier[] CrisisDeferred = { "loaditems".ToIdentifier(), "cleanupitems".ToIdentifier(), "refuelitems".ToIdentifier() };
 
         internal static void Set(AIObjective objective, ref float result, float value)
         {

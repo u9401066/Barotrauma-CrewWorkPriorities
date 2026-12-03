@@ -49,7 +49,10 @@ namespace CrewWorkPriorities
         private static readonly ConditionalWeakTable<AIObjective, object> tuned = new ConditionalWeakTable<AIObjective, object>();
         private static readonly object Marker = new object();
         private static double lastFireTime = double.NegativeInfinity;
-        private static bool wasBurning, teamComplete;
+        private static bool wasBurning, teamComplete, healthyCandidate;
+
+        /// <summary>Someone for the fire team who isn't badly hurt (the badly hurt then leave fires to them).</summary>
+        public static bool HasHealthyCandidate => healthyCandidate;
 
         /// <summary>Some room aboard is burning right now.</summary>
         public static bool Active => burning.Count > 0;
@@ -71,7 +74,7 @@ namespace CrewWorkPriorities
             burning.Clear();
             assigned.Clear();
             lastFireTime = double.NegativeInfinity;
-            wasBurning = teamComplete = false;
+            wasBurning = teamComplete = healthyCandidate = false;
         }
 
         public static void Refresh()
@@ -88,7 +91,8 @@ namespace CrewWorkPriorities
             if (burning.Count == 0)
             {
                 if (wasBurning && Config.IsAuthority) { DebugConsole.NewMessage("[CWP] 火已撲滅", Color.LightGreen); }
-                wasBurning = teamComplete = false;
+                wasBurning = teamComplete = healthyCandidate = false;
+                FireSafety.UpdateRooms(burning, h => 0);
                 if (now - lastFireTime >= HoldTime) { assigned.Clear(); }
                 return;
             }
@@ -97,11 +101,16 @@ namespace CrewWorkPriorities
             if (!Config.IsAuthority) { return; }
             Reveal();
 
+            var pool = new List<Character>();
+            foreach (var c in Character.CharacterList) { if (Eligible(c, out _)) { pool.Add(c); } }
+            healthyCandidate = pool.Any(c => !Casualty.IsWounded(c));
+            // Fire safety: which fires can be won, by how many who could fight each safely.
+            FireSafety.UpdateRooms(burning, h => pool.Count(c => FireSafety.Fightable(c, h, out _)));
             assigned.RemoveWhere(c => !IsCandidate(c, out _));
             // Someone without an extinguisher only gets in the way (and burnt).
-            int needed = Math.Max(Math.Max(burning.Count, 1 + (int)(width / WidthPerHand)), Settings.MinTeam);
+            int needed = Needed(width, pool);
             int working = Extinguishers.Working();
-            needed = Math.Max(1, Math.Min(needed, working));
+            needed = FireSafety.On ? Math.Min(needed, working) : Math.Max(1, Math.Min(needed, working));
             teamComplete = assigned.Count >= needed;
             if (teamComplete) { return; }
             var added = Character.CharacterList
@@ -110,6 +119,9 @@ namespace CrewWorkPriorities
                 .Where(p => p.ok)
                 // The bot running an overheating reactor stays on it (that's what keeps relighting the fire).
                 .OrderBy(p => DamageControl.IsOverheatHand(p.c))
+                // The badly hurt only when nobody else is left; then those without a more urgent damage-control job.
+                .ThenBy(p => Casualty.IsWounded(p.c))
+                .ThenBy(p => Dispatch.HasDuty(p.c))
                 .ThenByDescending(p => p.primary)
                 .ThenByDescending(p => IsExtinguishing(p.c))
                 .ThenByDescending(p => p.c.Inventory?.FindItemByTag(Tags.FireExtinguisher, recursive: true) != null)
@@ -142,13 +154,51 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>A managed bot aboard that can work, isn't under a player order, has fire-fighting in its profile and knows of a fire.</summary>
+        /// <summary>
+        /// The hands a fire needs. With fire safety: per burning room enough to put it out within
+        /// <see cref="FireSafety.Settings.FireTime"/> (one more for someone down in the flames), nobody for a room being
+        /// contained, and <see cref="Settings.MinTeam"/> only from bots without a damage-control job (two bots no
+        /// longer both leave the leaks for a small fire). Without it: one per room and per 150 px, at least minteam.
+        /// </summary>
+        private static int Needed(float width, List<Character> pool)
+        {
+            if (!FireSafety.On) { return Math.Max(Math.Max(burning.Count, 1 + (int)(width / WidthPerHand)), Settings.MinTeam); }
+            var stock = FireSafety.Extinguishing();
+            float amount = stock.Amount > 0f ? stock.Amount : 60f;
+            int needed = 0;
+            foreach (var hull in burning)
+            {
+                if (FireSafety.Containing(hull)) { continue; }
+                needed += FireSafety.HandsNeeded(hull.FireSources.Sum(f => f.Size.X), hull.FireSources.Count, hull.OxygenPercentage, amount, FireSafety.Settings.FireTime);
+                if (Character.CharacterList.Any(c => c.IsIncapacitated && !c.IsDead && c.CurrentHull == hull && FireSafety.Exposed(c))) { needed++; }
+            }
+            int free = pool.Count(c => assigned.Contains(c) || !Dispatch.HasDuty(c));
+            if (needed > 0 && free >= Settings.MinTeam) { needed = Math.Max(needed, Settings.MinTeam); }
+            return needed;
+        }
+
+        /// <summary>
+        /// A candidate for the fire team. With fire safety, not the badly hurt while anyone else can go, and only a bot
+        /// that may fight at least one of the fires it knows (<see cref="FireSafety.MayFight"/>).
+        /// </summary>
         private static bool IsCandidate(Character c, out bool primary)
+        {
+            if (!Eligible(c, out primary)) { return false; }
+            if (!FireSafety.On) { return true; }
+            if (Casualty.IsWounded(c) && healthyCandidate) { return false; }
+            return burning.Any(h => Awareness.Knows(c, Awareness.Kind.Fire, h) && FireSafety.MayFight(c, h));
+        }
+
+        /// <summary>
+        /// A managed bot aboard that can work, isn't under a player order nor getting blood for a patient (a medic: the
+        /// draw is 59, the fire team 59.4), has fire-fighting in its profile and knows of a fire.
+        /// </summary>
+        private static bool Eligible(Character c, out bool primary)
         {
             primary = false;
             if (!c.IsBot || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || !WorldState.IsCrewSub(c.Submarine)) { return false; }
             // An extinguisher takes both hands (vanilla 1.15 won't let a one-handed bot fight a fire).
-            if (!WorldState.HasHands(c, both: true)) { return false; }
+            if (!WorldState.HasHands(c, both: true) || BloodBank.FetchingFor(c)) { return false; }
             if (c.AIController is not HumanAIController ai || Escort.HasActiveOrders(ai.ObjectiveManager)) { return false; }
             if (!burning.Any(h => Awareness.Knows(c, Awareness.Kind.Fire, h))) { return false; }
             var entry = Config.GetProfile(c)?.Effective.FirstOrDefault(e => e.Order == ExtinguishFires);

@@ -108,6 +108,12 @@ namespace CrewWorkPriorities
         /// <summary>No diving suit could be reached during this flood: the bot settles for a mask.</summary>
         public static bool SuitUnavailable(Character character) => states.TryGetValue(character, out var state) && state.SuitUnavailable;
 
+        /// <summary>The suit run found the bot a suit in time: it goes for suits again (not the mask) this flood.</summary>
+        internal static void SuitFound(Character character)
+        {
+            if (states.TryGetValue(character, out var state)) { state.SuitUnavailable = false; }
+        }
+
         /// <summary>The bot leaves the few suits aboard to crewmates who need them more and takes a mask.</summary>
         public static bool SuitYielded(Character character) => rationed.Contains(character);
 

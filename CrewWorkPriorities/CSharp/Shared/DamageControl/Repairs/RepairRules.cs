@@ -13,6 +13,7 @@ namespace CrewWorkPriorities
             Patches = p =>
             {
                 p.Patch(typeof(AIObjectiveRepairItems), "GetTargetPriority", typeof(RepairRules), postfix: nameof(RepairItemsTargetPriorityPostfix), args: Type.EmptyTypes);
+                p.Patch(typeof(AIObjectiveFixLeaks), "GetTargetPriority", typeof(RepairRules), postfix: nameof(FixLeaksTargetPriorityPostfix), args: Type.EmptyTypes);
                 p.Patch(typeof(AIObjectiveRepairItems), "GetTargetPriority", typeof(RepairRules), prefix: nameof(RepairGatePrefix), args: new[] { typeof(Item), typeof(Character), typeof(float) });
                 p.Patch(typeof(AIObjectiveRepairItems), "IsValidTarget", typeof(RepairRules), postfix: nameof(RepairTargetPostfix), args: new[] { typeof(Item) });
                 // Loop sub-objectives are re-ranked through GetPriority() (SortSubObjectives), not CalculatePriority().
@@ -44,18 +45,37 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
+        /// Vanilla drops autonomous leak sealing to 0 while "enough" others seal (more than five, or three quarters of the
+        /// crew). A bot given the sealing job by damage control (<see cref="Dispatch"/>) keeps sealing.
+        /// </summary>
+        public static void FixLeaksTargetPriorityPostfix(AIObjectiveFixLeaks __instance, ref float __result)
+        {
+            try
+            {
+                if (__result > 0f || !Config.Enabled || !Config.IsAuthority) { return; }
+                var manager = __instance.objectiveManager;
+                if (manager == null || manager.IsOrder(__instance) || __instance.Targets.Count == 0) { return; }
+                if (Dispatch.DutyOf(__instance.character) != Dispatch.Duty.Seal) { return; }
+                __result = __instance.Targets.Sum(t => AIObjectiveFixLeaks.GetLeakSeverity(t));
+            }
+            catch (Exception e) { ModLog.Error("FixLeaks.GetTargetPriority", e); }
+        }
+
+        /// <summary>
         /// Damage control: when no available bot is skilled enough for a critical device, managed bots repair it anyway
-        /// (a failed attempt only zaps them), like a player would rather than wait for the sub to die.
+        /// (a failed attempt only zaps them), like a player would rather than wait for the sub to die. With the
+        /// dispatch, only the bot given that device.
         /// </summary>
         public static void RepairGatePrefix(Item item, Character character, ref float requiredSuccessFactor)
         {
-            if (requiredSuccessFactor > 0f && DamageControl.IsEmergency(item) && Config.IsManagedBot(character)) { requiredSuccessFactor = 0f; }
+            if (requiredSuccessFactor > 0f && DamageControl.IsEmergency(item) && Config.IsManagedBot(character) && Dispatch.MayForce(character, item)) { requiredSuccessFactor = 0f; }
         }
 
         /// <summary>
         /// Managed bots leave electronics that corrode under water alone until the room is pumped out: repaired with the
         /// leaks still open they break again right away and the electrician never gets to the leaks. Orders still go.
-        /// A device the bot set aside (triage) waits until no critical device is out any more.
+        /// A device the bot set aside (triage) waits until no critical device is out any more. During damage control the
+        /// reactor is only for the bot given the power job (<see cref="Dispatch"/>).
         /// </summary>
         public static void RepairTargetPostfix(AIObjectiveRepairItems __instance, Item item, ref bool __result)
         {
@@ -64,7 +84,7 @@ namespace CrewWorkPriorities
                 if (!__result || !Config.Enabled || !Config.IsAuthority) { return; }
                 var manager = __instance.objectiveManager;
                 if (manager == null || !Config.IsManagedBot(__instance.character) || manager.IsOrder(__instance)) { return; }
-                if (DamageControl.WaitsForPumps(item) || DamageControl.IsDeferred(item, __instance.character)) { __result = false; }
+                if (DamageControl.WaitsForPumps(item) || DamageControl.IsDeferred(item, __instance.character) || Dispatch.KeepsOffReactor(__instance.character, item)) { __result = false; }
             }
             catch (Exception e) { ModLog.Error("RepairItems.IsValidTarget", e); }
         }

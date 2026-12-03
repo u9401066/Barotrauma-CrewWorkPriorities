@@ -80,7 +80,7 @@ namespace CrewWorkPriorities
             bracket.GetComponent<ItemContainer>().Inventory.AllItems.Where(i => i.HasTag(Tags.FireExtinguisher)).OrderByDescending(i => i.ConditionPercentage).FirstOrDefault();
 
         /// <summary>Every extinguisher of ours aboard, in a bracket, a cabinet, on the floor or on a crewmate.</summary>
-        private static IEnumerable<Item> Aboard() =>
+        internal static IEnumerable<Item> Aboard() =>
             Item.ItemList.Where(i => !i.Removed && i.HasTag(Tags.FireExtinguisher) && !i.Illegitimate &&
                 WorldState.IsCrewSub(i.Submarine ?? i.GetRootInventoryOwner()?.Submarine));
 

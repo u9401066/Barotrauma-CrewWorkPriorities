@@ -86,7 +86,8 @@ The test harness is in `CrewWorkPriorities/CSharp/Shared/Dev`. It's inactive unl
    ```
 
 4. Wait for `[CWP 測試] 開發測試通道已啟用`. The next line should be
-   `[CWP] 已載入設定 … 44/44 段模組設定、0 個警告`. If neither appears, the mod didn't load: look for `Compilation failed`.
+   `[CWP] 已載入設定 … 53/53 段模組設定、0 個警告` (2.18.0; equal numbers mean every section was
+   found). If neither appears, the mod didn't load: look for `Compilation failed`.
 5. Send commands by writing `devtest_cmd.txt`, one per line. Write to a temporary file and then rename it, so the server
    never reads a half-written file. It's read once a second, then deleted. Lines starting with `cwp:` are for the
    harness, the rest are server console commands. For example:
@@ -110,7 +111,7 @@ restart. If it doesn't, the mod isn't loaded and commands aren't read.
 
 | Command | What it does |
 | --- | --- |
-| `cwp:selftest` | Checks the basics (35 of 35 must pass) |
+| `cwp:selftest` | Checks the basics; every check must pass (the last line reads 失敗 0) |
 | `cwp:scenario` | Lists all scenarios with their options. `cwp:scenario <name> [options]` runs one. |
 | `cwp:status`, `cwp:ready`, `cwp:storage`, `cwp:perf` | The console commands of the same name |
 | `cwp:bots`, `cwp:inv`, `cwp:orders [name]`, `cwp:arms [name]` | What the bots are doing, carrying, ordered to do and armed with |
@@ -120,6 +121,7 @@ restart. If it doesn't, the mod isn't loaded and commands aren't read.
 | `cwp:park`, `cwp:doors`, `cwp:look`, `cwp:leaks` | Moves the sub next to a site; details about sites |
 | `cwp:physics full\|real` | See below |
 | `cwp:quiet`, `cwp:shelves` | Speech for the whole crew; crates on shelves |
+| `cwp:fixall` | Walls and devices repaired, fires out, dry rooms drained, air and burns back to normal (between the emergency scenarios) |
 
 The server's own `seed <text>` and `submarine <name>`, sent before `startgame`, make rounds easier to compare. The crew
 is still random.
@@ -151,6 +153,18 @@ These mistakes have led to wrong conclusions before:
 - **Monsters** don't do much on an empty server, and turrets only fire when one comes close. `boss` and `battle` show
   who mans which turret; for real fights, use `fight`.
 - **Loose items outside sink.** Scenarios hold them in place.
+- **Pressure is only in full rooms.** Live run 128's logs showed which suit a bot went for, not why it dropped one or how
+  full and pressurised the rooms were. The emergency scenarios now add, for each bot without a suit, its room's water and
+  pressure, its pressure timer and the suit run's plan, and list every room with pressure (`水壓：房間 壓力/水%`).
+  `meltdown` fails on more than a second in a room at pressure 80 or more, and with `smallfire` also on going back into
+  the flames, the fire escape cutting into the blast escape more than once (one turn back from a crossing, then waiting,
+  is the design), or the safety net. Who was "in the blast" counts only bots with no wall or shut door between them and
+  the reactor just before it blew (vanilla's cover: a wall lets a hundredth through), so a bot waiting behind the reactor
+  room's floor is not a failure. `suitrun` (with `near`, `trap`, `stay`, `order`: under a player's order to fix leaks; it locks the other suits away with their
+  cabinets, put back at its end, by `cwp:fixall` and on a new round) and `blasttrap` (with `weak`: passes only when the
+  bot left early because it was trapped, before the reactor was found past saving; a start only after that is reported
+  as inconclusive) test the suit run and the way out past a burning reactor room on their own; compare each with its
+  `off` run.
 
 ### What these tests can't show
 
@@ -163,7 +177,7 @@ Version 2.15.0, 1 December 2026, no players connected, full physics, submarine K
 
 | What | Result |
 | --- | --- |
-| Loading | 44/44 settings sections, 0 warnings, 67 features without errors, 59 patched methods |
+| Loading | 44/44 settings sections, 0 warnings, 67 features without errors, 59 patched methods (2.15.0; 2.18.0 has 53 settings sections and 81 features, `cwp_status`: 模組：81 個，都正常) |
 | `selftest` | 35/35 |
 | `fire` | With the fire team (3 bots): out in 6 and 7 s, with 2 bots going. In the gun room: 22 s with 5 bots going and 20 s with 3. Why 5 went isn't known yet; 2.14.0 sent at most 2 in five runs, all in other rooms. Without the fire team: 7 and 9 s, with 5 bots. |
 | `wounded` | Bot pulls back, the medic treats it, back at work after about 20 s |

@@ -15,6 +15,11 @@ namespace CrewWorkPriorities
             TaskSpawner.Register(),
             Fabrication.Register(),
             SelfAid.Register(),
+            SelfCare.Register(),
+            // Before the priority rules: how long each bot has been in the flames, and taking it out, the same re-rank;
+            // then who still goes to a reactor about to melt down, and taking the others out of its blast.
+            FireSafety.Register(),
+            Meltdown.Register(),
             PriorityRules.Register(),
             Heartbeat.Register(),
             RepairRules.Register(),
@@ -24,6 +29,7 @@ namespace CrewWorkPriorities
             MedicalKnowledge.Register(),
             MedicalCrafting.Register(),
             BloodTypes.Register(),
+            BloodBank.Register(),
 
             // Weapons, turrets and husks.
             Armory.Register(),
@@ -66,6 +72,8 @@ namespace CrewWorkPriorities
             Lights.Register(),
             AIObjectiveEscort.Register(),
             Scooters.Register(),
+            // The suit run first: SuitChoice's log leaves out the suit it has given the bot.
+            SuitRun.Register(),
             SuitChoice.Register(),
 
             // Passengers, setting out, and the helm.
@@ -99,6 +107,7 @@ namespace CrewWorkPriorities
             OutsideRescue.Register(),
             Outfit.Register(),
             DamageControl.Register(),
+            Dispatch.Register(),
             FoamGrenades.Register(),
             RescueFight.Register(),
             Casualty.Register(),

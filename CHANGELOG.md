@@ -4,6 +4,90 @@ All notable changes. Versions before 2.6.0 targeted Barotrauma 1.13; from 2.6.0 
 plugin. The in-game documentation (`priorities.xml`, Traditional Chinese) has the full notes per version.
 [繁體中文](CHANGELOG.zh-TW.md)
 
+## [2.18.0] - 2026-12-03
+
+The emergency repair core, Neurotrauma treatment trees and a blood bank aboard. The medical part was tested on the
+test server (Barotrauma 1.15.34.1, Neurotrauma and three add-ons); for damage control see the test note below.
+
+Damage control changed after two reports from sub editor tests: bots fighting a fire burned themselves down, and
+after a reactor explosion the repair crew went for the reactor while the hull breaches were still open.
+
+### Changed
+- **Damage-control dispatch (`<Dispatch>`):** damage control no longer goes by a "dry base" that shrank as rooms flooded
+  (with 45 breaches open it looked sealed). Every threat gets a clock from the game's own rules (each pool of connected
+  dry rooms filling up, the sub losing its buoyancy or sinking to its crush depth, the batteries, what power keeps going,
+  a meltdown, the air), and once a second each bot gets one job, the shortest clock first. The reactor gets at most one
+  bot (`reactorhands`), and only when it is more urgent than the breaches. The console writes the threats and who does
+  what (`[CWP 損管] 威脅` / `指派`). `enabled="false"` goes back to 2.17.1.
+- **Fire safety (`<FireSafety>`):** managed bots spray from outside the flames' reach (from the next room through an open
+  door if the room is too small, and only where a door or hatch is behind them), are taken out of the flames after a
+  second (or before they wouldn't hold out), stay out a while after, and a bot under orders stays out while going back
+  in would down it. Bots near a fire are re-ranked four times a second. A fire that can't be won is shut in once nobody
+  is inside. The downed in the flames are left to the fire team, which puts the fire around them out first.
+  - Escape: bots leave early by how fast the fire spreads, for a door or hatch and a room the fire won't reach (through the
+    flames if they must). Vanilla's "don't enter unsafe rooms" no longer blocks the way out, and a bot standing still in the
+    flames for 0.75 s picks another room. A fire reaching into the next room through an open door makes that room unsafe for
+    bots passing through (a medic, door closing or repair headed for that room still goes).
+  - An overheating reactor whose controls are in the flames: a bot touches them only if automatic control is then in time,
+    stays at the controls only if that is in time and it can hold out for the work plus the way in and out, and otherwise
+    doesn't go. The reactor hand may enter a reactor room that is unsafe only because of fire.
+- **Meltdown evacuation (`<Meltdown>`):** a bot goes to the controls only if, by the game's own formulas, it can bring the
+  temperature back in time. When the reactor can't be saved, bots within the blast range (750 px, read from the reactor)
+  plus `margin` leave at once; while it can still be saved, everyone in range except the bot saving it leaves in time for
+  the walk out. They wait in a room wholly outside the blast until it goes off or the temperature is back in range. The
+  first to leave says "the reactor is about to blow" once on the radio, which is also the players' warning. The way out
+  avoids burning rooms, and crosses flames only when the bot can take it with a margin to spare.
+- **Suit run (`<SuitRun>`):** in a big flood (say twenty rooms filling after a reactor blast) every bot without a suit
+  gets one it can reach along the real path before the rooms on the way turn deadly with pressure, shared out across
+  the crew so no two race for the same suit and nobody keeps switching. With none in time it waits in a room that won't
+  fill, and vanilla's find-safety no longer walks it into pressurised rooms. `enabled="false"` goes back to the old choice.
+- **Light wounds wait:** vanilla ranks treating yourself at 60–70 even for light wounds, above every job. A wound that isn't
+  urgent now waits behind fetching a diving suit when the bot's room is flooding, and behind its damage-control job when
+  it has one and 60%+ vitality. Heavy bleeding, emergency self-aid and casualty evacuation are unchanged.
+
+### Added
+- **Treatment trees (Neurotrauma):** bots now work through the steps instead of only giving painkillers:
+  - A fracture is bandaged, then cast, and only by someone with medical 40+ (a failed cast is used up too).
+  - A dislocation is reduced with a wrench: at medical 60+ straight away; at 30–59 after one painkiller the medic is
+    sure to pass, with the mildest side effects; below 30 not at all, only bandaged. Never with an opiate overdose.
+  - A dirty bandage is only changed where there is a wound or infection, a cast is never cut off, and trauma shears and
+    diving knives are only used with enough skill.
+  - Broken ribs or neck: a bandage anywhere on the body counts, so they aren't bandaged again.
+  - A drug still working isn't given again (mannitol, thiamine, saline, Ringer's); a patient in a stasis bag is left alone.
+- **Blood bank (`<BloodBank>`, Neurotrauma):**
+  - In peace, a medic with medical 30+ draws healthy crewmates up to the stock target.
+  - A donor isn't given blood or fluids for the drawn blood for 10 minutes; real blood loss, bleeding or heart trouble is
+    treated as usual.
+  - Emergency: when someone needs blood now and nothing aboard fits, the medic draws a compatible crewmate. Failing
+    that, it announces the requisition on the radio and borrows one pack from a healthy passenger (not a mission
+    patient, once per passenger per round, `passengers="emergency|never"`).
+  - Players are never drawn automatically; with `players="ask"` the medic only asks on the radio.
+- **Departure checklist** with per-item counts (saline 4, Ringer's 2, empty blood packs, cartridges); medical crafting never
+  uses blood packs as ingredients.
+- medical.xml: NT Medical Records, NTCS Mission Expansion, NTCS Gene Adaptation; `<Ignore>` and `<Chronic>` keep trial-drug
+  states and helpful genes out of reports, and a mission's main illness is reported as "only at the destination".
+
+### Fixed
+- Taking over a reactor from the player no longer clears its last user, which set its temperature ranges to the
+  narrowest until the bot reached the controls.
+- A stroke's entry kept a cut on the hand from being sutured; conditions are now checked per limb.
+- A blood analyser below 50 charge doesn't count as a test; after a Neurotrauma revival rerolls the blood type, the old
+  record is no longer used.
+- Another mod's bandage-removing tools made a dirty bandage without a wound count as needing care.
+- The departure checklist was rebuilt every time while docked, causing hitches.
+
+**Damage control on the test server** (K-01 Nautilus, 4 bots, runs 127–129):
+- Passes: breaches before the reactor (with several holes open the crew seals them first; vanilla never finished);
+  an overheat that can be saved is saved; when it can't, nobody is in range when it blows (also with the controls on
+  fire); no pressure deaths in the flood after a blast
+  (meltdown hot and the suit-run scenarios; three in development run 128); small fires, escaping a room
+  without air; light wounds waiting for a damage-control job.
+- Known issues, fixed next: a big fire judged unwinnable isn't shut in when its room opens without a door into the next
+  one, so it spreads there; when the only way out of a blast leads through a reactor room on fire, a bot can come out
+  badly burned (worse than vanilla); escaping a fast-growing fire starts about 0.5–1 s after the first burn; with only
+  one or two small holes "suit first" may not kick in; damage control may hand a repair to a bot without repair work
+  (a captain, say).
+
 ## [2.17.1] - 2026-12-03
 
 ### Fixed

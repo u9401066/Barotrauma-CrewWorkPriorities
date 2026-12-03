@@ -12,7 +12,7 @@ namespace CrewWorkPriorities
     /// stays where the leak is. Vanilla bots only close doors behind themselves while walking a path.
     /// Doors are never welded shut: a stuck door also blocks the crew's own repair and rescue paths.
     /// </summary>
-    internal static class DoorControl
+    internal static partial class DoorControl
     {
         /// <summary>The wet side must be at least this flooded...</summary>
         private const float WetLevel = 20f;
@@ -44,11 +44,15 @@ namespace CrewWorkPriorities
         /// <summary>Above the bot's first task (a few seconds' work that saves a room), below rescuing the downed and orders.</summary>
         public static float Priority => Math.Min(Config.TopPriority + 0.25f, AIObjectiveManager.LowestOrderPriority - 0.2f);
 
+        /// <summary>Door jobs given up because the bot couldn't get to the button, this round (for the test harness).</summary>
+        internal static int Unreached { get; private set; }
+
         public static void Reset()
         {
             jobs.Clear();
             cooldown.Clear();
             shut.Clear();
+            Unreached = 0;
         }
 
         /// <summary>Called once per second from <see cref="DamageControl.Refresh"/>.</summary>
@@ -71,6 +75,11 @@ namespace CrewWorkPriorities
                 bool alive = !job.Objective.Abandon && job.Bot.IsBot && WorldState.IsAvailable(job.Bot) &&
                     job.Bot.AIController is HumanAIController ai && ai.ObjectiveManager.Objectives.Contains(job.Objective);
                 if (alive) { continue; }
+                if (job.Objective.Failure is string why)
+                {
+                    if (why.StartsWith("走不到", StringComparison.Ordinal)) { Unreached++; }
+                    DebugConsole.NewMessage($"[CWP] {job.Bot.Name} 沒關上 {Doorways.Label(door)}：{why}（{FailCooldown:0} 秒內不再派）", Color.Orange);
+                }
                 job.Objective.Abandon = true;
                 jobs.Remove(door);
                 cooldown[door] = now + FailCooldown;
@@ -84,7 +93,10 @@ namespace CrewWorkPriorities
                     cooldown[door] = now + ReopenCooldown;
                 }
             }
-            if (!Config.Enabled || !DamageControl.Active) { return; }
+            if (!Config.Enabled) { return; }
+            // Fires the crew can't win are shut in, damage control or not (FireSafety).
+            UpdateFireDoors(now);
+            if (!DamageControl.Active) { return; }
 
             foreach (var door in Door.DoorList)
             {

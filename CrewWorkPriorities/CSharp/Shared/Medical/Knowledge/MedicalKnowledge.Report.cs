@@ -18,10 +18,13 @@ namespace CrewWorkPriorities
                 string summary = Summary();
                 sb.AppendLine(summary);
                 Neurotrauma(sb);
+                // The blood bank (Neurotrauma): what it holds, for whom, and what it is doing.
+                string bank = NtBridge.Present ? $"{BloodBank.Summary()}{(BloodBank.ChecklistLine(out _) is string line ? $"\n  {line}" : "")}\n" : "";
+                sb.Append(bank);
                 Write(sb);
                 string path = Path.Combine(Config.ModDir ?? "", "medical.txt");
                 File.WriteAllText(path, sb.ToString(), Encoding.UTF8);
-                return $"{summary}\n{(NtBridge.Present ? NeurotraumaLine() + "\n" : "")}全部病症與治療方法寫到 {path}";
+                return $"{summary}\n{(NtBridge.Present ? NeurotraumaLine() + "\n" : "")}{bank}全部病症與治療方法寫到 {path}";
             }
             catch (Exception e)
             {
@@ -35,7 +38,9 @@ namespace CrewWorkPriorities
             Build();
             var all = conditions.Values.ToList();
             int treated = all.Count(c => c.Remedies.Any(r => r.Effect > 0f));
-            var untreated = all.Where(c => !c.Remedies.Any(r => r.Effect > 0f) && c.Matters).ToList();
+            // Not counted: what medical.xml says isn't a problem (<Ignore>) or only a hospital cures (<Chronic>).
+            var untreated = all.Where(c => !c.Remedies.Any(r => r.Effect > 0f) && c.Matters &&
+                !ignored.ContainsKey(c.Prefab.Identifier) && !chronic.ContainsKey(c.Prefab.Identifier)).ToList();
             bool effects = all.Any(c => c.Prefab.Effects.Any());
             var bySource = Enum.GetValues(typeof(Source)).Cast<Source>()
                 .Select(s => (s, n: all.Sum(c => c.Remedies.Count(r => r.Source == s))))
@@ -44,6 +49,7 @@ namespace CrewWorkPriorities
             return $"醫療知識：病症 {all.Count} 種（{string.Join("、", mods.Take(5))}）｜知道怎麼治 {treated} 種｜不知道怎麼治 {untreated.Count} 種" +
                 $"（{(effects ? $"其中會扣生命的 {untreated.Count(c => c.Danger > 0f)} 種" : "回合開始後才知道哪些會扣生命")}；不算症狀與看不到、不扣生命的模組內部狀態）" +
                 $"｜治療方法：{string.Join("、", bySource)}" +
+                $"{(ignored.Count + chronic.Count > 0 ? $"｜不用回報 {ignored.Count} 種、船上治不了 {chronic.Count} 種" : "")}" +
                 $"{(tableWarnings.Count > 0 ? $"｜medical.xml 警告 {tableWarnings.Count} 個" : "")}";
         }
 
@@ -64,7 +70,7 @@ namespace CrewWorkPriorities
             sb.AppendLine(NeurotraumaLine());
             sb.AppendLine($"  血液分析儀看得到：{string.Join("、", NtBridge.AnalyzerShows())}");
             sb.AppendLine($"  縫合會清除：{string.Join("、", NtBridge.Clears(drainage: false).Select(p => p.Affliction))}");
-            sb.AppendLine($"  引流會清除：{string.Join("、", NtBridge.Clears(drainage: true).Select(p => p.Case.Length > 0 ? $"{p.Affliction}（要有 {p.Case}）" : p.Affliction))}");
+            sb.AppendLine($"  引流會清除：{string.Join("、", NtBridge.Clears(drainage: true).Select(p => p.Case.Length > 0 && p.Case != p.Affliction ? $"{p.Affliction}（要有 {p.Case}）" : p.Affliction))}（都要軀幹開刀撐開）");
         }
 
         private static void Write(StringBuilder sb)
@@ -81,7 +87,8 @@ namespace CrewWorkPriorities
             sb.AppendLine();
             sb.AppendLine("== 不知道怎麼治的病症（會扣生命、看得到或掃描器、血液分析儀查得到的；危險的在前）");
             var unknown = conditions.Values.Where(c => !c.Remedies.Any(r => r.Effect > 0f)).ToList();
-            foreach (var c in unknown.Where(c => c.Matters).OrderByDescending(c => c.Danger).ThenBy(c => c.Prefab.Identifier.Value))
+            foreach (var c in unknown.Where(c => c.Matters && !ignored.ContainsKey(c.Prefab.Identifier) && !chronic.ContainsKey(c.Prefab.Identifier))
+                .OrderByDescending(c => c.Danger).ThenBy(c => c.Prefab.Identifier.Value))
             {
                 sb.AppendLine(Describe(c));
             }
@@ -93,13 +100,44 @@ namespace CrewWorkPriorities
             sb.AppendLine("== 不能這樣用（medical.xml <Avoid>）");
             foreach (var (item, limb, why) in avoid) { sb.AppendLine($"{ItemName(item)}{(limb.Length > 0 ? $"（{limb}）" : "")}：{why}"); }
             sb.AppendLine();
+            sb.AppendLine("== 有這個病症時沒人治療（medical.xml <Hold>）");
+            foreach (var (id, why, _) in holds) { sb.AppendLine($"{Name(id)}（{id}）：{why}"); }
+            sb.AppendLine();
+            sb.AppendLine("== 不用回報（medical.xml <Ignore>）");
+            foreach (var p in ignored.OrderBy(p => p.Key.Value)) { sb.AppendLine($"{Name(p.Key)}（{p.Key}）{(p.Value.Length > 0 ? $"：{p.Value}" : "")}"); }
+            sb.AppendLine();
+            sb.AppendLine("== 船上治不了（medical.xml <Chronic>）");
+            foreach (var p in chronic.OrderBy(p => p.Key.Value)) { sb.AppendLine($"{Name(p.Key)}（{p.Key}）：{p.Value}"); }
+            sb.AppendLine();
             sb.AppendLine("== 多步驟處置（medical.xml <Procedure>）");
             foreach (var (id, steps, note) in procedures) { sb.AppendLine($"{id}：{steps}{(note.Length > 0 ? $"｜{note}" : "")}"); }
+            WriteSteps(sb);
             if (tableWarnings.Count > 0)
             {
                 sb.AppendLine();
                 sb.AppendLine("== medical.xml 警告");
                 foreach (var w in tableWarnings) { sb.AppendLine(w); }
+            }
+        }
+
+        /// <summary>What makes each state a step needs, and each treatment that needs one first (the step engine's table).</summary>
+        private static void WriteSteps(StringBuilder sb)
+        {
+            sb.AppendLine();
+            sb.AppendLine($"== 前置步驟（要先有的狀態由什麼產生：medical.xml <Produce> 與物品自己的效果）{(Settings.Steps ? "" : "：已關閉（<Medical steps=\"false\">）")}");
+            foreach (var pair in producers.OrderBy(p => p.Key.Value))
+            {
+                // The maker's own skill (only who passes it for sure uses it as a step) and what it makes worse (the gentlest first).
+                sb.AppendLine($"{Name(pair.Key)}（{pair.Key}）← {string.Join("、", pair.Value.Select(m => $"{ItemName(m.Item)}（{(m.Source == Source.Table ? "medical.xml" : "物品效果")}" +
+                    $"{(m.Limb.Length > 0 ? $"，部位 {m.Limb}" : "")}{(m.Skill.Length > 0 ? $"，技能 {m.Skill}" : "")}{(Harm(m.Item) > 0f ? $"，副作用 {Harm(m.Item):0}" : "")}）"))}");
+            }
+            foreach (var c in conditions.Values.OrderBy(c => c.Prefab.Identifier.Value))
+            {
+                var needs = Prerequisites(c.Prefab.Identifier);
+                if (needs.Count == 0) { continue; }
+                var lines = needs.Select(n => $"{ItemName(n.Then.Item)}{(n.Eases ? $"（技能 {n.Then.Skill}，有 {Name(n.State)} 時 {n.Then.EasedSkill:0}）" : $" 要先有 {Name(n.State)}")}" +
+                    $" ← {(n.Makers.Count > 0 ? string.Join("、", n.Makers.Select(m => ItemName(m.Item))) : "不知道什麼會產生")}");
+                sb.AppendLine($"{c.Prefab.Name.Value}（{c.Prefab.Identifier}）：{string.Join("；", lines.Distinct())}");
             }
         }
 
@@ -118,7 +156,11 @@ namespace CrewWorkPriorities
                 r.Limb.Length > 0 ? $"部位 {r.Limb}" : null,
                 r.Requires.Length > 0 ? $"要先有 {r.Requires}" : null,
                 r.Forbids.Length > 0 ? $"不能有 {r.Forbids}" : null,
-                r.Skill.Length > 0 ? $"技能 {r.Skill}" : null,
+                r.IfAny.Length > 0 ? $"只在有 {r.IfAny} 其中之一的部位用" : null,
+                r.Given.Length > 0 ? $"有 {r.Given} 表示已用過、不再給{(r.GivenAnywhere ? "（身上任何部位有就算）" : "")}" : null,
+                r.Skill.Length > 0 ? $"技能 {r.Skill}{(Easable(r) ? $"（有 {r.Eased} 時 {r.EasedSkill:0}）" : "")}{(r.Strict ? "（不到不用）" : "")}" : null,
+                r.From > 0f ? $"{r.From:0} 以上才用{(r.OrWith.Length > 0 ? $"（有 {r.OrWith} 時不限）" : "")}" : null,
+                !r.Kit ? "不列入整備清單" : null,
                 r.Temporary ? $"暫時處置{(r.Then.Length > 0 ? $"，之後 {r.Then}" : "")}" : (r.Then.Length > 0 ? $"之後 {r.Then}" : null),
             }.Where(s => s != null);
             return $"{ItemName(r.Item)} {r.Effect:0}（{string.Join("，", parts)}）{(r.Note.Length > 0 ? $" {r.Note}" : "")}";

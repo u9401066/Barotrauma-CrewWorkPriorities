@@ -26,7 +26,9 @@ namespace CrewWorkPriorities
             string power = DamageControl.ReactorOnline ? "反應爐供電"
                 : DamageControl.Battery < 0f ? "全船斷電（沒有可用電池）"
                 : $"電池 {DamageControl.Battery * 100f:0}%";
-            string stage = DamageControl.ReactorUrgent ? "反應爐優先（沒有反應爐電力、電池不足）" + (DamageControl.BaseSealed ? "" : "，其他人封住據點破洞")
+            // The dispatch's stage (by the clocks); with it off, 2.17.1's base-first stages.
+            string stage = Dispatch.Settings.Enabled && Dispatch.Stage.Length > 0 ? Dispatch.Stage
+                : DamageControl.ReactorUrgent ? "反應爐優先（沒有反應爐電力、電池不足）" + (DamageControl.BaseSealed ? "" : "，其他人封住據點破洞")
                 : !DamageControl.BaseSealed ? "封住據點破洞" + (DamageControl.ReactorOnline ? "" : "（電池撐著）")
                 : "恢復電力與維生（由據點往外修）";
             var baseNames = DamageControl.BaseHulls.Select(Place).Distinct().ToList();
@@ -34,7 +36,7 @@ namespace CrewWorkPriorities
             string nextRooms = Rooms(DamageControl.NextHulls.Where(h => !baseNames.Contains(Place(h))));
             string key = string.Join("|",
                 DamageControl.ReactorBroken, DamageControl.Breaches > 0, DamageControl.FloodedRooms > 0, DamageControl.StaleRooms > 0,
-                DamageControl.ReactorOnline, DamageControl.ReactorUrgent, DamageControl.BaseSealed, baseRooms);
+                DamageControl.ReactorOnline, DamageControl.ReactorUrgent, DamageControl.BaseSealed, baseRooms, stage.Split('（')[0]);
             double now = Timing.TotalTime;
             if (key == crisisKey || (crisisKey != null && now - crisisLoggedAt < SummaryInterval)) { return; }
             Log($"損管：{(crisisKey == null ? "啟動" : "更新")}（{string.Join("、", reasons)}）｜電力：{power}｜階段：{stage}" +

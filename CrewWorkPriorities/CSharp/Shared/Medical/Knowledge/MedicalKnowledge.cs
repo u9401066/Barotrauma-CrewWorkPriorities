@@ -10,8 +10,11 @@ namespace CrewWorkPriorities
     /// treats it, with where that came from. Built once per round from: the items' own declared treatments
     /// (SuitableTreatment, as vanilla bots use them), CWP's table in medical.xml (for what a mod keeps in code, such as
     /// Neurotrauma's casts, surgery and drainage: only the packs whose mod is enabled), and what Neurotrauma tells at
-    /// run time (what suture and drainage close, its blood packs and wrenches). Nothing here acts yet; cwp_medical shows
-    /// it all, including the afflictions nothing is known to treat.
+    /// run time (what suture and drainage close, its blood packs and wrenches). medical.xml also says what isn't a
+    /// problem (&lt;Ignore&gt;: a trial drug's state, a good gene) and what only a hospital cures (&lt;Chronic&gt;: a mission
+    /// patient's illness), and what an item makes that a later step needs (&lt;Produce&gt;: Neurotrauma's treatments are
+    /// trees, a bandage before the cast). How bots use it is in the other parts; cwp_medical shows it all, including the
+    /// afflictions nothing is known to treat.
     /// </summary>
     internal static partial class MedicalKnowledge
     {
@@ -42,8 +45,36 @@ namespace CrewWorkPriorities
             public string Limb = "";
             /// <summary>Afflictions that have to be there first / mustn't be (comma-separated ids).</summary>
             public string Requires = "", Forbids = "";
+            /// <summary>
+            /// What shows it was given already and still works (a drug's marker, a cast): not given again meanwhile, and the
+            /// reports say to wait. Unlike <see cref="Forbids"/>, which is what it mustn't be used with (a stroke).
+            /// </summary>
+            public string Given = "";
+            /// <summary>
+            /// <see cref="Given"/> is looked for on the whole patient, not only where it goes (Neurotrauma's broken ribs and
+            /// neck stop doing harm with a bandage on any limb).
+            /// </summary>
+            public bool GivenAnywhere;
+            /// <summary>
+            /// Only where one of these is (comma-separated ids), else it isn't needed there: unlike <see cref="Requires"/> no
+            /// step makes them (a dirty bandage only harms a limb with a wound or an infection).
+            /// </summary>
+            public string IfAny = "";
             /// <summary>"medical:40", "surgery:30": the skill check it makes (failing can hurt).</summary>
             public string Skill = "";
+            /// <summary>Failing the check wastes it (a cast): only someone with the whole <see cref="Skill"/> uses it.</summary>
+            public bool Strict;
+            /// <summary>
+            /// With one of these on the patient (at least <see cref="EasedFrom"/>) the check is only <see cref="EasedSkill"/>
+            /// (Neurotrauma's wrench on a dislocation: 60, or 30 with a painkiller working). A strict entry then has a step
+            /// first for someone in between: what makes one of these.
+            /// </summary>
+            public string Eased = "";
+            public float EasedSkill;
+            /// <summary>In the port checklist's medical kit (false: the checklist counts it already, bandages).</summary>
+            public bool Kit = true;
+            /// <summary>How many the kit wants aboard (kit="4"; 0: as many as &lt;Medical kit&gt; says for every item).</summary>
+            public int KitNeed;
             /// <summary>Only buys time; the real treatment comes after (<see cref="Then"/>).</summary>
             public bool Temporary;
             public string Then = "", Note = "";
@@ -53,6 +84,15 @@ namespace CrewWorkPriorities
             public float From;
             /// <summary>…unless one of these is there (fibrillation, cardiac arrest).</summary>
             public string OrWith = "";
+
+            /// <summary>The same rule for another item (another of Neurotrauma's wrenches).</summary>
+            public Remedy CopyFor(Identifier item, Source source)
+            {
+                var copy = (Remedy)MemberwiseClone();
+                copy.Item = item;
+                copy.Source = source;
+                return copy;
+            }
         }
 
         /// <summary>What CWP knows about one affliction.</summary>
@@ -83,7 +123,13 @@ namespace CrewWorkPriorities
         private static readonly List<(string Id, string Steps, string Note)> procedures = new List<(string, string, string)>();
         /// <summary>medical.xml &lt;Hold&gt;: while one of these is on someone, nobody treats them (a stasis bag).</summary>
         private static readonly List<(Identifier Affliction, string Why, Identifier[] Items)> holds = new List<(Identifier, string, Identifier[])>();
+        /// <summary>medical.xml &lt;Ignore&gt;: not a problem worth naming (a trial drug's state, a gene), and why.</summary>
+        private static readonly Dictionary<Identifier, string> ignored = new Dictionary<Identifier, string>();
+        /// <summary>medical.xml &lt;Chronic&gt;: nothing aboard cures it (a mission patient's illness); what to say instead.</summary>
+        private static readonly Dictionary<Identifier, string> chronic = new Dictionary<Identifier, string>();
         private static readonly List<string> tableWarnings = new List<string>();
+        /// <summary>Neurotrauma's blood packs (asked once per round: first aid asks about every item it considers).</summary>
+        private static readonly HashSet<Identifier> bloodPacks = new HashSet<Identifier>();
         private static bool built;
 
         public static void Reset()
@@ -92,6 +138,8 @@ namespace CrewWorkPriorities
             leftoverSaid.Clear();
             added.Clear();
             dropped.Clear();
+            cared.Clear();
+            ResetSteps();
         }
 
         public static IReadOnlyDictionary<Identifier, Condition> Conditions
@@ -113,7 +161,11 @@ namespace CrewWorkPriorities
             avoid.Clear();
             procedures.Clear();
             holds.Clear();
+            ignored.Clear();
+            chronic.Clear();
             tableWarnings.Clear();
+            bloodPacks.Clear();
+            producers.Clear();
             try
             {
                 foreach (var prefab in AfflictionPrefab.Prefabs)
@@ -139,6 +191,9 @@ namespace CrewWorkPriorities
                 AddDeclared();
                 LoadTable();
                 if (NtBridge.Present) { AddNeurotrauma(); }
+                // Last: only the states the entries above ask for are looked for in the items.
+                ScanProducers();
+                IndexSteps();
             }
             catch (Exception e) { ModLog.Error("MedicalKnowledge.Build", e); }
         }
@@ -160,36 +215,67 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>What Neurotrauma says at run time: suture and drainage tables, blood packs, wrenches.</summary>
+        /// <summary>
+        /// Entries of Neurotrauma's suture and drainage tables that only count with one of its settings (NTItemsData: the
+        /// tamponade is closed by suture, or with NT_OpenCloseTamponade by drainage; NT_HardmodeAorticRupture keeps
+        /// suture from closing an aortic rupture). Kept when the setting (false when missing) equals When.
+        /// </summary>
+        private static readonly (string Affliction, bool Drainage, string Setting, bool When)[] NeurotraumaGates =
+        {
+            ("tamponade", false, "NT_OpenCloseTamponade", false),
+            ("tamponade", true, "NT_OpenCloseTamponade", true),
+            ("aorticrupture", false, "NT_HardmodeAorticRupture", false),
+        };
+
+        private static bool Gated(string affliction, bool drainage) =>
+            NeurotraumaGates.Any(g => g.Affliction == affliction && g.Drainage == drainage && (NtBridge.Setting(g.Setting) is true) != g.When);
+
+        /// <summary>
+        /// What Neurotrauma says at run time: suture and drainage tables, blood packs, wrenches. Its tables' own conditions
+        /// are code CWP can't read; what they share is the skin opened and held back there (retractedskin). A drainage
+        /// entry's Case is what must be there for it, which for Neurotrauma's own is the affliction itself.
+        /// </summary>
         private static void AddNeurotrauma()
         {
             foreach (var (affliction, _) in NtBridge.Clears(drainage: false))
             {
-                if (conditions.TryGetValue(affliction.ToIdentifier(), out var c))
+                if (!Gated(affliction, drainage: false) && conditions.TryGetValue(affliction.ToIdentifier(), out var c))
                 {
                     Add(c, new Remedy { Item = "suture".ToIdentifier(), Effect = 100f, Source = Source.Neurotrauma, Requires = "retractedskin", Note = "開刀撐開後縫合時清除（一般傷口另有物品自己的宣告）" });
                 }
             }
             foreach (var (affliction, required) in NtBridge.Clears(drainage: true))
             {
-                if (conditions.TryGetValue(affliction.ToIdentifier(), out var c))
-                {
-                    Add(c, new Remedy { Item = "drainage".ToIdentifier(), Effect = 100f, Source = Source.Neurotrauma, Limb = "torso", Requires = required, Note = "引流：軀幹開刀撐開後" });
-                }
+                if (Gated(affliction, drainage: true) || !conditions.TryGetValue(affliction.ToIdentifier(), out var c)) { continue; }
+                // With only the Case required (the affliction itself) drainage "held" on a closed chest, was picked over the
+                // needle (100 against 60) and did nothing, every 2 s (Neurotrauma neither drains then nor uses it up).
+                string requires = required.Length > 0 && required != affliction ? $"retractedskin,{required}" : "retractedskin";
+                Add(c, new Remedy { Item = "drainage".ToIdentifier(), Effect = 100f, Source = Source.Neurotrauma, Limb = "torso", Requires = requires, Note = "引流：軀幹開刀撐開後" });
             }
+            foreach (var pack in NtBridge.BloodPacks()) { bloodPacks.Add(pack.ToIdentifier()); }
             if (conditions.TryGetValue("bloodloss".ToIdentifier(), out var bloodloss))
             {
-                foreach (var pack in NtBridge.BloodPacks())
+                foreach (var pack in bloodPacks)
                 {
-                    Add(bloodloss, new Remedy { Item = pack.ToIdentifier(), Effect = 100f, Source = Source.Neurotrauma, From = 45f, OrWith = "fibrillation,cardiacarrest",
+                    Add(bloodloss, new Remedy { Item = pack, Effect = 100f, Source = Source.Neurotrauma, From = 45f, OrWith = "fibrillation,cardiacarrest",
                         Note = "血型要相容；失血 45 以上（或心室顫動、心跳停止）才用，30–45 先打食鹽水" });
                 }
             }
             if (conditions.TryGetValue("dislocation".ToIdentifier(), out var dislocation))
             {
-                foreach (var wrench in NtBridge.Wrenches())
+                // Every wrench Neurotrauma knows (an add-on can add some) follows medical.xml's entry for one of them; without
+                // one, its code (NTItemsData WrenchFunctionality): 60, 30 with a painkiller or adrenaline working, a chance
+                // of skill/required, and failing breaks the limb, so only someone sure of it reduces.
+                var wrenches = NtBridge.Wrenches().Select(w => w.ToIdentifier()).ToList();
+                var rule = dislocation.Remedies.FirstOrDefault(r => r.Source == Source.Table && wrenches.Contains(r.Item)) ?? new Remedy
                 {
-                    Add(dislocation, new Remedy { Item = wrench.ToIdentifier(), Effect = 50f, Source = Source.Neurotrauma, Skill = "medical:60", Note = "失敗會骨折；先止痛可降到 30" });
+                    Effect = 50f, Skill = "medical:60", Strict = true, Eased = "analgesia,afadrenaline", EasedSkill = 30f, Kit = false,
+                    Note = "失敗會骨折；有止痛（或腎上腺素）時只要 30",
+                };
+                foreach (var wrench in wrenches)
+                {
+                    if (!ItemPrefab.Prefabs.ContainsKey(wrench) || dislocation.Remedies.Any(r => r.Item == wrench && r.Source == Source.Table)) { continue; }
+                    Add(dislocation, rule.CopyFor(wrench, Source.Neurotrauma));
                 }
             }
         }
@@ -219,6 +305,30 @@ namespace CrewWorkPriorities
             return null;
         }
 
+        /// <summary>Not a problem worth naming (medical.xml &lt;Ignore&gt;).</summary>
+        internal static bool Ignored(Identifier affliction)
+        {
+            Build();
+            return ignored.ContainsKey(affliction);
+        }
+
+        /// <summary>What to say about it instead of a treatment (medical.xml &lt;Chronic&gt;), or null.</summary>
+        internal static string Chronic(Identifier affliction)
+        {
+            Build();
+            return chronic.TryGetValue(affliction, out var note) ? note : null;
+        }
+
+        /// <summary>What was wrong in medical.xml (for the self-test; cwp_medical lists them too).</summary>
+        internal static IReadOnlyList<string> TableWarnings
+        {
+            get
+            {
+                Build();
+                return tableWarnings;
+            }
+        }
+
         /// <summary>Never use this item there (medical.xml &lt;Avoid&gt;): why, or null.</summary>
         public static string Avoided(Identifier item, LimbType? limb)
         {
@@ -244,6 +354,20 @@ namespace CrewWorkPriorities
             }
             return false;
         }
+
+        /// <summary>
+        /// The limb a limb health is named after, as Neurotrauma names it (HF.NormalizeLimbType): vanilla's
+        /// GetAfflictionLimb returns the first limb of that health in ragdoll order, which for a leg is the thigh.
+        /// </summary>
+        internal static LimbType MainLimb(LimbType limb) => limb switch
+        {
+            LimbType.LeftHand or LimbType.LeftForearm => LimbType.LeftArm,
+            LimbType.RightHand or LimbType.RightForearm => LimbType.RightArm,
+            LimbType.LeftThigh or LimbType.LeftFoot => LimbType.LeftLeg,
+            LimbType.RightThigh or LimbType.RightFoot => LimbType.RightLeg,
+            LimbType.Waist => LimbType.Torso,
+            _ => limb,
+        };
 
         private static string SourceName(Source s) => SourceNames[(int)s];
     }

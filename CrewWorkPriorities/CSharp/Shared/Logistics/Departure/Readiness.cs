@@ -15,7 +15,8 @@ namespace CrewWorkPriorities
     /// (in the reactor and spare rods), turret ammo (from the ammo stock), what the loadouts found nowhere aboard (from
     /// the restock), the stock list (spare fuel rods, diving suits and oxygen tanks for the crew, welding fuel, bandages,
     /// painkillers, antibiotics — or the &lt;Need&gt; list in priorities.xml), the medical kit for the installed medical mods
-    /// (<see cref="MedicalKnowledge.Kit"/>: only what is missing entirely is radioed), devices still broken and hull breaches —
+    /// (<see cref="MedicalKnowledge.Kit"/>, each item with its own need: only what is missing entirely is radioed), the blood
+    /// bank with Neurotrauma (<see cref="BloodBank.ChecklistLine"/>: blood per person, its real gaps), devices still broken and hull breaches —
     /// once after docking and again (at most every 5 minutes, 3 times per stay) when the list changes. It only reports;
     /// nothing is bought or moved. cwp_ready prints the full list any time.
     /// </summary>
@@ -131,17 +132,21 @@ namespace CrewWorkPriorities
         private const double UpdateInterval = 5.0;
         private const double RepeatInterval = 300.0;
         private const int MaxReports = 3;
+        /// <summary>An unchanged list is worked out again only this often (the reset on leaving still runs every 5 s).</summary>
+        private const double RecheckInterval = 60.0;
 
-        private static double nextUpdate, lastReport = double.NegativeInfinity;
+        private static double nextUpdate, nextCheck, lastReport = double.NegativeInfinity;
         private static int reports;
         private static string lastText;
 
         public static void Reset()
         {
             nextUpdate = 0;
+            nextCheck = 0;
             lastReport = double.NegativeInfinity;
             reports = 0;
             lastText = null;
+            cachedProblems = null;
         }
 
         public static void Update()
@@ -154,16 +159,22 @@ namespace CrewWorkPriorities
             {
                 reports = 0;
                 lastText = null;
+                nextCheck = 0;
                 return;
             }
             if (now - WorldState.RoundStart < Settings.Delay || reports >= MaxReports) { return; }
+            if (!Due(now, reports, lastReport, nextCheck)) { return; }
             // The fuel is always said (how long it lasts), but only a shortage makes the list differ from the last report.
             var problems = Check(out _).Where(p => !p.StartsWith(FuelPrefix)).ToList();
             var fuel = ReactorFuel.FuelOutlook();
             bool lowFuel = ReactorFuel.IsLow(fuel);
             string text = problems.Count == 0 ? "都齊了" : string.Join("；", problems);
             if (lowFuel) { text = $"{text}；燃料太少"; }
-            if (reports > 0 && (text == lastText || now - lastReport < RepeatInterval)) { return; }
+            if (reports > 0 && text == lastText)
+            {
+                nextCheck = now + RecheckInterval;
+                return;
+            }
             reports++;
             lastReport = now;
             lastText = text;
@@ -174,11 +185,32 @@ namespace CrewWorkPriorities
                 $"cwpready{reports}", 60f, crew: true);
         }
 
+        /// <summary>
+        /// The list is worked out now: not before another report could go out, nor more than once a minute while it stays
+        /// the same (<paramref name="nextCheck"/>). The whole list scans every item aboard several times (up to 59 ms), and
+        /// it ran every 5 s while docked. Checked by cwp:selftest.
+        /// </summary>
+        internal static bool Due(double now, int reports, double lastReport, double nextCheck) =>
+            (reports == 0 || now - lastReport >= RepeatInterval) && now >= nextCheck;
+
         /// <summary>A checklist line about the fuel starts with this (<see cref="ReactorFuel.OutlookText"/>).</summary>
         internal const string FuelPrefix = "燃料：";
 
-        /// <summary>What's short right now (the departure check away from an outpost).</summary>
-        internal static List<string> Problems() => Check(out _);
+        private const double ProblemsCache = 10.0;
+        private static List<string> cachedProblems;
+        private static double cachedAt = double.NegativeInfinity;
+
+        /// <summary>What's short right now (the departure check away from an outpost); worked out at most every 10 s.</summary>
+        internal static List<string> Problems()
+        {
+            double now = Timing.TotalTime;
+            if (cachedProblems == null || now - cachedAt > ProblemsCache || now < cachedAt)
+            {
+                cachedProblems = Check(out _);
+                cachedAt = now;
+            }
+            return cachedProblems.ToList();
+        }
 
         /// <summary>What's short; <paramref name="all"/> gets every line (good ones too) for the console command.</summary>
         private static List<string> Check(out List<string> all)
@@ -207,16 +239,23 @@ namespace CrewWorkPriorities
                 if (have < want) { problems.Add($"{need.Label} {have}/{want}"); }
             }
 
-            // The medical kit for the installed medical mods (medical.xml): only what's missing entirely is a problem.
+            // The medical kit for the installed medical mods (medical.xml), each with its own need (saline 4, the blood
+            // bank's empty packs and cartridges by the crew): only what's missing entirely is a problem.
             var kitShort = new List<string>();
             foreach (var k in MedicalKnowledge.Kit())
             {
                 int have = stock.Count(i => i.Prefab.Identifier == k.Item && i.ConditionPercentage >= 1f);
-                int want = MedicalKnowledge.KitCount;
+                int want = k.Need;
                 all.Add($"醫療：{k.Name} {have}/{want}（{k.For}）{(have < want ? $"｜{k.How}" : "")}");
-                if (have == 0) { kitShort.Add($"{k.Name}（{k.How}）"); }
+                if (have == 0 && want > 0) { kitShort.Add($"{k.Name}（{k.How}）"); }
             }
             if (kitShort.Count > 0) { problems.Add($"醫療用品一個都沒有：{string.Join("、", kitShort.Take(5))}{(kitShort.Count > 5 ? $" 等 {kitShort.Count} 種" : "")}"); }
+            // The blood bank (Neurotrauma): how much blood for whom, and its real gaps.
+            if (BloodBank.ChecklistLine(out var bankShort) is string bank)
+            {
+                all.Add(bank);
+                problems.AddRange(bankShort);
+            }
 
             // Turret ammo and what the loadouts couldn't find.
             if (AmmoStock.ShortageText is string ammo)

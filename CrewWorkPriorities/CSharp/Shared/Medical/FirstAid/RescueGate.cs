@@ -80,26 +80,38 @@ namespace CrewWorkPriorities
             return known.Can;
         }
 
-        /// <summary>Something that would help now (as vanilla asks, with this rescuer's filters) is carried or may be taken aboard.</summary>
+        /// <summary>
+        /// Something that would help now (as vanilla asks, with this rescuer's filters) is carried or may be taken aboard.
+        /// Asked through CWP's first-aid postfix, so it is what the rescuer would really consider: medical.xml's entries
+        /// and their rules, and a step that has to come first (the bandage for the cast, the painkiller for the wrench).
+        /// A look-up (<see cref="MedicalKnowledge.Lookup"/>): vanilla's next item scores stay with the patient it asked about.
+        /// </summary>
         private static bool CanGive(Character rescuer, Character patient)
         {
             var usable = new Dictionary<Identifier, float>();
-            patient.CharacterHealth.GetSuitableTreatments(usable, rescuer, null, ignoreHiddenAfflictions: false, checkTreatmentThreshold: true, checkTreatmentSuggestionThreshold: false);
-            if (usable.Count == 0) { return false; }
-            RefreshAboard();
-            foreach (var (id, value) in usable)
-            {
-                if (value <= 0f) { continue; }
-                if (rescuer.Inventory?.FindItem(i => i.Prefab.Identifier == id && i.Condition > 0f, recursive: true) != null) { return true; }
-                if (aboard.TryGetValue(id, out var items) && items.Any(i => MayTake(i, rescuer))) { return true; }
-            }
-            return false;
+            MedicalKnowledge.Lookup(patient.CharacterHealth, usable, rescuer, null);
+            return usable.Any(p => p.Value > 0f && Reachable(p.Key, rescuer));
         }
+
+        /// <summary>
+        /// The rescuer carries one, or may take one aboard (<see cref="MayTake"/>). The medical knowledge asks the same
+        /// before a first step: a bandage is only worth it when the cast after it can be had.
+        /// </summary>
+        internal static bool Reachable(Identifier id, Character rescuer)
+        {
+            if (rescuer == null) { return false; }
+            if (rescuer.Inventory?.FindItem(i => i.Prefab.Identifier == id && i.Condition > 0f, recursive: true) != null) { return true; }
+            RefreshAboard();
+            return aboard.TryGetValue(id, out var items) && items.Any(i => MayTake(i, rescuer));
+        }
+
+        /// <summary>Look through the sub again on the next question (the test harness adds items within the second).</summary>
+        internal static void ForgetAboard() => aboardAt = double.NegativeInfinity;
 
         private static void RefreshAboard()
         {
             double now = Timing.TotalTime;
-            if (now - aboardAt < CacheTime) { return; }
+            if (now >= aboardAt && now - aboardAt < CacheTime) { return; }
             aboardAt = now;
             aboard.Clear();
             foreach (var item in Item.ItemList)
@@ -124,6 +136,8 @@ namespace CrewWorkPriorities
                 var rescuer = __instance.character;
                 var patient = __instance.Target;
                 if (rescuer == null || patient == null || patient.IsDead || !Config.IsManagedBot(rescuer) || patient.IsIncapacitated) { return; }
+                // Left because the patient is in the flames (FireSafety): back as soon as the fire around them is out.
+                if (FireSafety.On && FireSafety.Exposed(patient)) { return; }
                 double now = Timing.TotalTime;
                 waitUntil[(rescuer, patient)] = now + Settings.Wait;
                 waits++;

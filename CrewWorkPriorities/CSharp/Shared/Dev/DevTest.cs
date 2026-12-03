@@ -74,6 +74,8 @@ namespace CrewWorkPriorities
                 scheduled.Clear();
                 level = Level.Loaded;
                 Config.Enabled = true;
+                Unlock();
+                SuitRun.TestOff = false;
                 SiteRules(true);
                 Hazards.Settings.Enabled = Triage.Settings.Enabled = Escort.Settings.Formation = true;
                 CloseCombat.Trace = null;
@@ -152,6 +154,10 @@ namespace CrewWorkPriorities
                 case "doors": Doors(parts); break;
                 case "look": Look(parts.Length > 1 ? parts[1] : ""); break;
                 case "shelves": Log(Shelves()); break;
+                case "fixall":
+                    FixAll();
+                    Log("已修好牆和設備、熄火、乾艙排水、補氧、治好燒傷");
+                    break;
                 default: Log($"不認得 cwp:{command}", Color.Orange); break;
             }
         }

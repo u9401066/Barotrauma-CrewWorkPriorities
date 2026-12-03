@@ -95,8 +95,11 @@ namespace CrewWorkPriorities
             return null;
         }
 
-        /// <summary>Ingredients the bot may use: its own, or loose/stored on our sub and not locked away, own and nearest first.</summary>
-        internal static List<Item> Pool(Character bot, HashSet<ItemPrefab> wanted)
+        /// <summary>
+        /// Ingredients the bot may use: its own, or loose/stored on our sub and not locked away, own and nearest first.
+        /// <paramref name="limit"/>: at most this many of a prefab (0: none; the medical kit keeps what it needs itself).
+        /// </summary>
+        internal static List<Item> Pool(Character bot, HashSet<ItemPrefab> wanted, IReadOnlyDictionary<ItemPrefab, int> limit = null)
         {
             var list = new List<Item>();
             foreach (var item in Item.ItemList)
@@ -111,10 +114,19 @@ namespace CrewWorkPriorities
                 }
                 list.Add(item);
             }
-            return list
+            var sorted = list
                 .OrderBy(i => i.GetRootInventoryOwner() == bot ? 0 : 1)
                 .ThenBy(i => Vector2.DistanceSquared(i.WorldPosition, bot.WorldPosition))
                 .ToList();
+            if (limit == null || limit.Count == 0) { return sorted; }
+            var taken = new Dictionary<ItemPrefab, int>();
+            return sorted.Where(i =>
+            {
+                if (!limit.TryGetValue(i.Prefab, out int most)) { return true; }
+                int n = taken.GetValueOrDefault(i.Prefab) + 1;
+                taken[i.Prefab] = n;
+                return n <= most;
+            }).ToList();
         }
 
         private static bool NoTake(Item item)

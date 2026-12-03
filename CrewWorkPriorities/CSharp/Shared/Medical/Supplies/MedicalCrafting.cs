@@ -11,7 +11,10 @@ namespace CrewWorkPriorities
     /// (<see cref="MedicalKnowledge.Kit"/>); what a fabricator aboard can make from what is aboard, a free medic makes in
     /// peace, one batch at a time, through <see cref="Fabrication"/> (fetch the ingredients, start the fabricator).
     /// Missing ingredients are left for the checklist to report and that item waits a while; a busy fabricator or one
-    /// called away only waits a minute. Why a batch wasn't made is in the log. Only medics craft medicine.
+    /// called away only waits a minute. Why a batch wasn't made is in the log. Only medics craft medicine. Each item is
+    /// made up to its own need (saline 4; with Neurotrauma the blood bank's empty packs and cartridges by the crew), and
+    /// never from what the kit needs itself: no blood pack is ever an ingredient (none can be made aboard), and another
+    /// kit item only down to its need (Ringer's and bandages take saline).
     /// </summary>
     internal static class MedicalCrafting
     {
@@ -62,14 +65,34 @@ namespace CrewWorkPriorities
             var medic = PickMedic();
             if (medic?.AIController is not HumanAIController ai) { return; }
             var fabs = Fabrication.Fabricators();
+            Dictionary<ItemPrefab, int> spare = null;
             foreach (var k in kit)
             {
-                if ((skip.TryGetValue(k.Item, out double until) && now < until) || Aboard(k.Item) >= MedicalKnowledge.KitCount) { continue; }
-                if (TryStart(k, medic, ai, fabs, now)) { return; }
+                if ((skip.TryGetValue(k.Item, out double until) && now < until) || Aboard(k.Item) >= k.Need) { continue; }
+                if (TryStart(k, medic, ai, fabs, now, spare ??= Spare(kit))) { return; }
             }
         }
 
-        private static bool TryStart(MedicalKnowledge.KitItem k, Character medic, HumanAIController ai, List<Fabricator> fabs, double now)
+        /// <summary>
+        /// How many of an ingredient a batch may use up: none of the blood packs, and of a kit item only what is aboard
+        /// beyond its need. Anything else isn't listed (no limit).
+        /// </summary>
+        internal static Dictionary<ItemPrefab, int> Spare(List<MedicalKnowledge.KitItem> kit)
+        {
+            var spare = new Dictionary<ItemPrefab, int>();
+            foreach (var pack in MedicalKnowledge.BloodPacks)
+            {
+                if (ItemPrefab.Prefabs.TryGet(pack, out var prefab)) { spare[prefab] = 0; }
+            }
+            foreach (var k in kit)
+            {
+                if (!ItemPrefab.Prefabs.TryGet(k.Item, out var prefab) || spare.ContainsKey(prefab)) { continue; }
+                spare[prefab] = System.Math.Max(0, MedicalKnowledge.CountAboard(k.Item) - k.Need);
+            }
+            return spare;
+        }
+
+        private static bool TryStart(MedicalKnowledge.KitItem k, Character medic, HumanAIController ai, List<Fabricator> fabs, double now, Dictionary<ItemPrefab, int> spare)
         {
             var prefab = ItemPrefab.Prefabs[k.Item];
             bool busy = false;
@@ -84,17 +107,19 @@ namespace CrewWorkPriorities
                     continue;
                 }
                 var wanted = recipe.RequiredItems.SelectMany(r => r.ItemPrefabs).ToHashSet();
-                var missing = Fabrication.Gather(recipe, Fabrication.Pool(medic, wanted), new HashSet<Item>(), out var items);
+                var missing = Fabrication.Gather(recipe, Fabrication.Pool(medic, wanted, spare), new HashSet<Item>(), out var items);
                 if (missing.Count > 0)
                 {
-                    lastShort = $"{k.Name} 缺 {string.Join("、", missing.Select(m => m.FirstMatchingPrefab?.Name.Value ?? "?").Distinct().Take(3))}";
+                    // An ingredient the kit needs itself (a blood pack, the last saline) is kept, not used up.
+                    bool kept = missing.Any(m => m.ItemPrefabs.Any(spare.ContainsKey));
+                    lastShort = $"{k.Name} 缺 {string.Join("、", missing.Select(m => m.FirstMatchingPrefab?.Name.Value ?? "?").Distinct().Take(3))}{(kept ? "（船上的要留著用）" : "")}";
                     continue;
                 }
                 var manager = ai.ObjectiveManager;
                 var objective = new AIObjectiveFabricate(medic, manager, fab, recipe, items);
                 Managed.Add(manager, objective, new ManagedInfo(GearKind.Craft, k.Name, Priority, Cond.Peace) { Medical = true });
                 job = new Job { Bot = medic, Objective = objective, Item = k.Item, Started = now };
-                DebugConsole.NewMessage($"[CWP 醫療] {medic.Name} 去 {fab.Item.Name} 做 {k.Name}（船上 {Aboard(k.Item)}/{MedicalKnowledge.KitCount}，用來治 {k.For}）", Color.LightBlue);
+                DebugConsole.NewMessage($"[CWP 醫療] {medic.Name} 去 {fab.Item.Name} 做 {k.Name}（船上 {Aboard(k.Item)}/{k.Need}，用來治 {k.For}）", Color.LightBlue);
                 Speech.Say(medic, Talk.Chatter, Topic.Medic, $"{k.Name}不夠，我去做一個。", "cwpmedcraft", 120f);
                 return true;
             }

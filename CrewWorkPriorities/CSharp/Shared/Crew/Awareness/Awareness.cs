@@ -142,6 +142,10 @@ namespace CrewWorkPriorities
 
         public static float WaterVolume(Hull hull) => !Enabled ? hull.WaterVolume : Water(hull) / 100f * hull.Volume;
 
+        /// <summary>When the crew last saw the room's water (now with awareness off; never: negative infinity).</summary>
+        internal static double WaterSeenAt(Hull hull) =>
+            !Enabled ? Timing.TotalTime : hull != null && observed.TryGetValue(hull, out var o) ? o.Time : double.NegativeInfinity;
+
         private static bool Observation(Hull hull, out (float Water, float Oxygen, double Time) o) =>
             observed.TryGetValue(hull, out o) && Timing.TotalTime - o.Time < ObservationTtl;
 

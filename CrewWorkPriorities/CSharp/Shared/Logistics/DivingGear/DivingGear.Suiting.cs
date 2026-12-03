@@ -10,12 +10,16 @@ namespace CrewWorkPriorities
     /// <summary>When to put one on, and who gets it when there aren't enough.</summary>
     internal static partial class DivingGear
     {
-        /// <summary>Between full scans: water coming in sends a bot without a suit for one right away.</summary>
+        /// <summary>
+        /// Between full scans: water coming in sends a bot without a suit for one right away, and a trip vanilla dropped
+        /// (given up on: no longer in the bot's list) is cleared and planned again now, not at the next full scan 5 s later
+        /// (review: a suit the suit run had found in time waited that long).
+        /// </summary>
         public static void FloodCheck(AIObjectiveManager manager, Character character, double now)
         {
             if (!DamageControl.SuitUp || !Loadout.OnOwnSub(character) || HumanAIController.HasDivingSuit(character)) { return; }
             var state = Get(character);
-            if (state.Dive == null) { Ensure(manager, character, state, now); }
+            if (state.Dive == null || !manager.Objectives.Contains(state.Dive)) { Ensure(manager, character, state, now); }
         }
 
         /// <summary>
@@ -47,11 +51,13 @@ namespace CrewWorkPriorities
                     if (DamageControl.SuitUp && !dropSpare && !yieldSuit) { return true; }
                     manager.Objectives.Remove(state.Dive);
                 }
-                else if (state.DiveSuit && !HumanAIController.HasDivingSuit(character)) { state.SuitUnavailable = true; }
+                // The suit run decides for this bot: a trip given up on (the suit taken, the way failed, no suit in time) is
+                // planned again in a moment, not traded for a mask for the rest of the flood (live run 128).
+                else if (state.DiveSuit && !HumanAIController.HasDivingSuit(character) && !SuitRun.Owns(character)) { state.SuitUnavailable = true; }
                 if (spare) { state.NextSpare = Math.Max(state.NextSpare, now + SpareRetryInterval); }
                 else
                 {
-                    if (!HumanAIController.HasDivingGear(character) && !yieldSuit) { state.NextDive = now + DiveRetryInterval; }
+                    if (!HumanAIController.HasDivingGear(character) && !yieldSuit) { state.NextDive = now + (SuitRun.Owns(character) ? SuitRun.RetrySeconds : DiveRetryInterval); }
                     if (WornDivingGear(character, out float left) != null && left < TankFullCondition) { state.NextTank = now + DiveRetryInterval; }
                 }
                 state.Dive = null;
@@ -68,8 +74,11 @@ namespace CrewWorkPriorities
             if (!lowTank)
             {
                 if (HumanAIController.HasDivingSuit(character)) { return FetchSpareTank(manager, character, state, now); }
-                if ((!needsSuit && HumanAIController.HasDivingGear(character)) || now < state.NextDive) { return false; }
+                // A suit the suit run has found in time is fetched at once, whatever the retry wait.
+                if ((!needsSuit && HumanAIController.HasDivingGear(character)) || (now < state.NextDive && SuitRun.Committed(character) == null)) { return false; }
             }
+            // No suit in time: the bot waits in a room that stays survivable (SuitRun's AIObjectiveAirPocket) until one is.
+            if (!lowTank && SuitRun.Waits(character)) { return false; }
             // Vanilla is already on it (the bot's own room is flooding). Its diving gear search only swaps an empty tank.
             if (!lowTank && (manager.Objectives.Any(o => o is AIObjectiveFindDivingGear) ||
                 manager.CurrentObjective?.GetSubObjectivesRecursive(includingSelf: true).Any(o => o is AIObjectiveFindDivingGear) == true))

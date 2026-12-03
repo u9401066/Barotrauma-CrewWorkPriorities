@@ -28,6 +28,12 @@ namespace CrewWorkPriorities
             nextTest = 0;
         }
 
+        /// <summary>
+        /// A medic is out testing someone for this module (the blood bank then doesn't send one of its own: vanilla keeps
+        /// one objective of a type per bot, and a second test would replace the first).
+        /// </summary>
+        internal static bool TestRunning => test.Objective != null && !test.Objective.IsCompleted && !test.Objective.Abandon;
+
         private static void Testing()
         {
             if (!MedicalKnowledge.Settings.SafeBlood || !NtBridge.Present || !Config.Enabled || !Config.IsAuthority || Submarine.MainSub == null) { return; }
@@ -48,7 +54,7 @@ namespace CrewWorkPriorities
                 test = default;
             }
             if (!WorldState.Holds(Cond.Peace) || DamageControl.Active || WorldState.Boarded) { return; }
-            if (!Item.ItemList.Any(i => !i.Removed && i.Prefab.Identifier == "bloodanalyzer" && WorldState.IsCrewSub(i.Submarine ?? i.GetRootInventoryOwner()?.Submarine))) { return; }
+            if (!Item.ItemList.Any(i => !i.Removed && i.Prefab.Identifier == Analyser && WorldState.IsCrewSub(i.Submarine ?? i.GetRootInventoryOwner()?.Submarine))) { return; }
             var medic = Character.CharacterList.FirstOrDefault(c => c.IsBot && c.IsMedic && Config.IsManagedBot(c) && WorldState.IsAvailable(c) && Loadout.OnOwnSub(c) &&
                 !Casualty.IsWounded(c) && !MedicalKnowledge.NeedsCare(c) && c.AIController is HumanAIController ai &&
                 (ai.ObjectiveManager.CurrentObjective is not AIObjective current || current is AIObjectiveIdle || current.Priority < TestPriority));

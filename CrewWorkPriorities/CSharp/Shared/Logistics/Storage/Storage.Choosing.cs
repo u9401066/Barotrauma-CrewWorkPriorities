@@ -71,6 +71,9 @@ namespace CrewWorkPriorities
             if (i.HasTag(DespawnContainer) || (i.RootContainer?.HasTag(DespawnContainer) ?? false)) { return false; }
             if (!i.IsInteractable(character) || (ignored != null && ignored.Contains(i))) { return false; }
             if (i.Submarine == null || !character.IsAllowedToInteractWithItemsOnSub(i.Submarine) || i.CurrentHull == null || i.Condition <= 0f) { return false; }
+            // Not into a burning room or the flames' reach (the floor sweep's rule): live run 128, a spent fuel rod was taken to
+            // the storage in the burning reactor room and the bot was caught in the flames there.
+            if (i.CurrentHull.FireSources.Count > 0 || FireSafety.InDanger(i.WorldPosition, FireSafety.Settings.Standoff, i.CurrentHull)) { return false; }
             var sub = item.Submarine ?? character.Submarine;
             if (sub != null && !sub.IsEntityFoundOnThisSub(i, includingConnectedSubs: true)) { return false; }
             if (character.IsItemTakenBySomeoneElse(i)) { return false; }

@@ -1,4 +1,5 @@
 using Barotrauma;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -7,37 +8,56 @@ namespace CrewWorkPriorities
     /// <summary>
     /// The medical kit a sub should carry for the medical mods that are installed: every item medical.xml lists for
     /// them that works without surgery (a tourniquet, a cast, a needle, an AED…), plus O- blood with Neurotrauma, each
-    /// with what it is for and how more is had (the fabricator, a store). The port checklist (Readiness) counts it; in a
-    /// vanilla game it is empty (the checklist's own lines cover bandages and painkillers).
+    /// with what it is for, how many are wanted aboard and how more is had (the fabricator, a store). How many: what
+    /// medical.xml says for it (kit="4": saline), else &lt;Medical kit&gt;; with Neurotrauma the blood bank's own items
+    /// follow the crew (<see cref="BloodBank.KitNeeds"/>: empty packs for its stock, a cartridge per crewmate without a
+    /// donor card, the O- reserve). The port checklist (Readiness) counts it and the medic makes what is short
+    /// (MedicalCrafting); in a vanilla game it is empty (the checklist's own lines cover bandages and painkillers, so an
+    /// entry with kit="false", the bandage under a cast, isn't in it either).
     /// </summary>
     internal static partial class MedicalKnowledge
     {
-        /// <summary>How many of each kit item the checklist wants aboard.</summary>
+        /// <summary>How many of each kit item the checklist wants aboard, unless medical.xml or the blood bank says.</summary>
         public static int KitCount = 2;
 
         internal sealed class KitItem
         {
             public Identifier Item;
             public string Name, For, How;
+            /// <summary>How many are wanted aboard.</summary>
+            public int Need;
         }
 
         public static List<KitItem> Kit()
         {
             Build();
             var kit = new Dictionary<Identifier, List<string>>();
+            var needs = new Dictionary<Identifier, int>();
+            void Use(Identifier item, string purpose)
+            {
+                if (!kit.TryGetValue(item, out var uses)) { kit[item] = uses = new List<string>(); }
+                if (!uses.Contains(purpose)) { uses.Add(purpose); }
+            }
             foreach (var c in conditions.Values)
             {
                 foreach (var r in c.Remedies)
                 {
-                    if (r.Source != Source.Table || r.Effect <= 0f || IsSurgical(r) || !ItemPrefab.Prefabs.ContainsKey(r.Item)) { continue; }
-                    if (!kit.TryGetValue(r.Item, out var uses)) { kit[r.Item] = uses = new List<string>(); }
-                    if (!uses.Contains(c.Prefab.Name.Value)) { uses.Add(c.Prefab.Name.Value); }
+                    if (r.Source != Source.Table || r.Effect <= 0f || !r.Kit || IsSurgical(r) || !ItemPrefab.Prefabs.ContainsKey(r.Item)) { continue; }
+                    Use(r.Item, c.Prefab.Name.Value);
+                    if (r.KitNeed > 0) { needs[r.Item] = Math.Max(needs.GetValueOrDefault(r.Item), r.KitNeed); }
                 }
             }
-            if (NtBridge.Present && conditions.TryGetValue("bloodloss".ToIdentifier(), out var bloodloss))
+            if (NtBridge.Present && conditions.TryGetValue(BloodLoss, out var bloodloss))
             {
-                var universal = "antibloodloss2".ToIdentifier();
-                if (ItemPrefab.Prefabs.ContainsKey(universal) && !kit.ContainsKey(universal)) { kit[universal] = new List<string> { bloodloss.Prefab.Name.Value }; }
+                var universal = BloodTypes.PackFor("o_negative");
+                if (ItemPrefab.Prefabs.ContainsKey(universal) && !kit.ContainsKey(universal)) { Use(universal, bloodloss.Prefab.Name.Value); }
+            }
+            // The blood bank's items: as many as its stock and the crew need (they replace medical.xml's and <Medical kit>).
+            foreach (var (item, need, purpose) in BloodBank.KitNeeds())
+            {
+                if (!ItemPrefab.Prefabs.ContainsKey(item)) { continue; }
+                Use(item, purpose);
+                needs[item] = need;
             }
             return kit.Select(p => new KitItem
             {
@@ -45,6 +65,7 @@ namespace CrewWorkPriorities
                 Name = ItemPrefab.Prefabs[p.Key].Name.Value,
                 For = string.Join("、", p.Value.Take(3)),
                 How = HowToGet(ItemPrefab.Prefabs[p.Key]),
+                Need = needs.TryGetValue(p.Key, out int n) ? n : KitCount,
             }).OrderBy(k => k.Name).ToList();
         }
 

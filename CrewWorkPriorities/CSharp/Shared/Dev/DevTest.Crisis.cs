@@ -100,11 +100,14 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// A fire in a room with one bot: who is sent, who else goes for it, how long it burns. "fire off": the
-        /// control (one is enough for a small fire, everyone who sees it may go).
+        /// control (one is enough for a small fire, everyone who sees it may go). "mortal": nobody invulnerable, with
+        /// vitality, burns and time in the flames measured (otherwise burns can't be seen at all).
         /// </summary>
         private static void FireScenario(string[] parts)
         {
             bool team = !parts.Skip(2).Contains("off");
+            bool mortal = parts.Contains("mortal");
+            var meter = new Meter { Net = false };
             var bots = ManagedBots().ToList();
             var room = Hull.HullList.Where(h => h.Submarine == Submarine.MainSub && !h.IsWetRoom && !Escort.IsExit(h) && h.FireSources.Count == 0 && h.Rect.Width > 250)
                 .OrderBy(h => Math.Abs(bots.Count(c => c.CurrentHull == h) - 1)).ThenByDescending(h => h.Rect.Width).FirstOrDefault();
@@ -113,8 +116,8 @@ namespace CrewWorkPriorities
             if (!bots.Any(c => c.CurrentHull == room)) { bots[0].TeleportTo(room.WorldPosition); }
             FireFighting.Settings.MinTeam = team ? 2 : 1;
             FireFighting.Settings.HoldBack = team;
-            foreach (var c in bots) { c.GodMode = true; }
-            Log($"情境 fire（滅火班{(team ? "開" : "關")}）：{Storage.HullName(room)} 起火（裡面有 {bots.Count(c => c.CurrentHull == room)} 個 bot），船上能用的滅火器 {Extinguishers.Working()} 支");
+            foreach (var c in bots) { c.GodMode = !mortal; }
+            Log($"情境 fire（滅火班{(team ? "開" : "關")}{(mortal ? "、會受傷" : "")}）：{Storage.HullName(room)} 起火（裡面有 {bots.Count(c => c.CurrentHull == room)} 個 bot），船上能用的滅火器 {Extinguishers.Working()} 支");
             new FireSource(new Vector2(room.WorldRect.X + room.WorldRect.Width / 2f, room.WorldRect.Y - room.WorldRect.Height + 20f), room);
             var everWent = new HashSet<Character>();
             double outAt = -1;
@@ -123,6 +126,7 @@ namespace CrewWorkPriorities
                 int sec = t;
                 After(t, "fire watch", () =>
                 {
+                    if (mortal) { meter.Sample(1f); }
                     foreach (var c in bots)
                     {
                         if (((HumanAIController)c.AIController).ObjectiveManager.CurrentObjective is AIObjectiveExtinguishFires) { everWent.Add(c); }
@@ -134,7 +138,8 @@ namespace CrewWorkPriorities
                         FireFighting.Settings.MinTeam = 2;
                         FireFighting.Settings.HoldBack = true;
                         foreach (var c in bots) { c.GodMode = false; }
-                        Log($"情境 fire 結果（滅火班{(team ? "開" : "關")}）：{(outAt < 0 ? "90 秒還沒滅" : $"{outAt:0} 秒滅掉")}，跑去滅火的共 {everWent.Count} 人（{string.Join("、", everWent.Select(c => c.Name))}）｜{Extinguishers.Summary()}", outAt < 0 ? Color.Orange : Color.LightGreen);
+                        Log($"情境 fire 結果（滅火班{(team ? "開" : "關")}）：{(outAt < 0 ? "90 秒還沒滅" : $"{outAt:0} 秒滅掉")}，跑去滅火的共 {everWent.Count} 人（{string.Join("、", everWent.Select(c => c.Name))}）｜{Extinguishers.Summary()}" +
+                            (mortal ? $"｜{meter.Text()}" : ""), outAt < 0 || (mortal && (meter.MinVitality < 80f || meter.Overstay > 0.5f)) ? Color.Orange : Color.LightGreen);
                     }
                 });
             }

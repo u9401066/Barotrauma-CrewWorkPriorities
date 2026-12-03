@@ -24,9 +24,13 @@ namespace CrewWorkPriorities
             if (stock.Length > 0) { sb.AppendLine(stock); }
             string level = DamageControl.Level switch { 2 => $"危急（{DamageControl.CrisisReason}）", 1 => "損管中", _ => "平時" };
             sb.AppendLine($"損管：{level}｜破洞 {DamageControl.Breaches}｜{Precious.Summary()}｜{FoamGrenades.Summary()}");
+            sb.AppendLine(Dispatch.Summary());
+            sb.AppendLine(FireSafety.Summary());
+            sb.AppendLine($"{Meltdown.Summary()}｜{SuitRun.Summary()}｜{SelfCare.Summary()}");
             sb.AppendLine(Awareness.Summary());
             sb.AppendLine($"{Senses.Summary()}｜{Investigation.Summary()}");
             sb.AppendLine($"{NeurotraumaCare.Summary()}｜{MedicalKnowledge.UseSummary()}｜{MedicalCrafting.Summary()}｜{BloodTypes.Summary()}");
+            if (NtBridge.Present) { sb.AppendLine(BloodBank.Summary()); }
             sb.AppendLine(Fabrication.Summary());
             sb.AppendLine(RescueGate.Summary());
             sb.AppendLine(Speech.Summary());

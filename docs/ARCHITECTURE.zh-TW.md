@@ -51,7 +51,7 @@ Lua 模組到這時才會裝好補丁，所以報告放在這裡。
 ### 遊戲進行中
 
 ```text
-原版 AIObjectiveManager.SortObjectives       原版重新排序某個 bot 的工作時
+原版 AIObjectiveManager.SortObjectives       原版重新排序某個 bot 的工作時（每秒一次）
  ├─ Heartbeat（prefix）
  │   ├─ Config.PollForChanges                priorities.xml 存檔了？重新載入
  │   └─ Modules.Tick                         照 ModuleList 的順序呼叫每個功能，個別攔截錯誤
@@ -63,7 +63,7 @@ Lua 模組到這時才會裝好補丁，所以報告放在這裡。
 - **順序很重要**：排在前面的功能先決定這個 bot 要做什麼，所以順序只由 `ModuleList.cs` 決定。兩個補丁改到同一個方法時，
   通常會明確寫出 `priority`。例外是 `AIObjectiveGoTo.Act`：`Travel` 必須排在 `Scooters` 前面，清單裡有註明。
 - **每個 bot 都會呼叫一次這些函式。** 大多數其實是一次處理全船，約每秒一次（`Update()` 有自己的計時器）；參數有 bot 的才只處理那個 bot。
-- **狀況**（`WorldState`）每秒更新一次，由第一個需要它的功能觸發。更新完會執行 `Refreshed`：先更新損管，再更新滅火班。
+- **狀況**（`WorldState`）每秒更新一次，由第一個需要它的功能觸發。更新完會執行 `Refreshed`：先更新損管，再更新滅火班，最後是損管調度。
 
 ## 核心概念
 
@@ -108,7 +108,7 @@ Lua 模組到這時才會裝好補丁，所以報告放在這裡。
 | 宣告在 | 接到 | 原因 |
 | --- | --- | --- |
 | `Config.Loaded` | `TaskSpawner.Reset` | 設定更新後重新安排 bot 的工作 |
-| `WorldState.Refreshed` | 先 `DamageControl.Refresh`，再 `FireFighting.Refresh` | 兩者都要依最新狀況計算，而且順序固定 |
+| `WorldState.Refreshed` | 先 `DamageControl.Refresh`，再 `FireFighting.Refresh`，最後 `Dispatch.Refresh` | 都要依最新狀況計算，而且順序固定（滅火班看的是上一秒的損管指派） |
 | `WorldState.StaysHostile` | `Husks.StaysHostile` | 昏迷的畫皮還會爬起來 |
 | `Awareness.CareThreshold` | `Patients.CareThreshold` | 生命低於多少需要治療 |
 | `Speech.Replaced` | `Kills.Replaces` | 用我們的擊殺台詞取代原版的 |

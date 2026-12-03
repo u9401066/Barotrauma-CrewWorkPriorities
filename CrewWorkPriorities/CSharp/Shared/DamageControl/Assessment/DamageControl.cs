@@ -9,8 +9,10 @@ using System.Linq;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// Damage control after a disaster (reactor destroyed, hull breached, flooding): revive the downed first,
-    /// seal a dry base, restore power and life support, then reclaim the sub room by room outward from the base.
+    /// Damage control after a disaster (reactor destroyed, hull breached, flooding): revive the downed first, then
+    /// whatever is lost soonest by its clock (a pool of dry rooms filling, the sub's buoyancy, power, a meltdown, air;
+    /// <see cref="Dispatch"/> gives out the jobs); with the dispatch off, 2.17.1's order: seal a dry base, restore power
+    /// and life support, then reclaim the sub room by room outward from the base.
     /// </summary>
     internal static partial class DamageControl
     {
@@ -51,8 +53,7 @@ namespace CrewWorkPriorities
         private const double ClaimTime = 30.0;
         private const double DeferTime = 90.0;
         private const double PathRescan = 10.0;
-        private static readonly MethodInfo LastUserSetter = AccessTools.PropertySetter(typeof(Reactor), nameof(Reactor.LastUser));
-        // The LastUser setter returns early when the user is already null, leaving the player flag set.
+        // Vanilla bots never touch a reactor the player used last; only this flag says so.
         private static readonly MethodInfo WasPlayerSetter = AccessTools.PropertySetter(typeof(Reactor), nameof(Reactor.LastUserWasPlayer));
         private static readonly Identifier FuelTag = "reactorfuel".ToIdentifier();
         private const float RefuelSkill = 0.3f;
@@ -148,6 +149,7 @@ namespace CrewWorkPriorities
             ShipFacts.Reactors.Clear();
             reactorNeeds.Clear();
             reactorHands.Clear();
+            handSince.Clear();
             devices.Clear();
             batteries.Clear();
             loads.Clear();
@@ -160,6 +162,7 @@ namespace CrewWorkPriorities
             outages.Clear();
             claims.Clear();
             deferred.Clear();
+            ResetClocks();
         }
 
         public static void Refresh()
@@ -173,8 +176,10 @@ namespace CrewWorkPriorities
             StaleRooms = hulls.Count(h => Awareness.Oxygen(h) < LowOxygen);
 
             double now = Timing.TotalTime;
+            // How long until what is lost, before deciding whether to start (the clocks may start it too).
+            UpdateClocks(breaches, now);
             // Single rooms (an airlock after docking, a tiny unventilated hull) aren't a disaster.
-            if (ReactorBroken || Breaches >= BreachThreshold || FloodedRooms >= RoomThreshold || StaleRooms >= RoomThreshold)
+            if (ReactorBroken || Breaches >= BreachThreshold || FloodedRooms >= RoomThreshold || StaleRooms >= RoomThreshold || Dispatch.Activates)
             {
                 lastTrigger = now;
             }
@@ -194,6 +199,7 @@ namespace CrewWorkPriorities
                 FindEmergencies();
                 wet = hulls.Count > 0 && (!dryBase || FloodedRooms >= RoomThreshold || (Breaches > 0 && FloodedRooms > 0));
             }
+            BuildThreats();
             if (outages.Count == 0)
             {
                 claims.Clear();

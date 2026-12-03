@@ -179,7 +179,7 @@ objective, keep your own list.
    `gameversion` too.
 2. Describe the changes in `CHANGELOG.md`, `CHANGELOG.zh-TW.md`, `workshop/changenote.txt` and the notes in
    `priorities.xml`. If needed, update the READMEs, `docs/COMPATIBILITY*.md` and the workshop description. In
-   particular, check the numbers: settings sections (`44/44`) and patched methods (`59`).
+   particular, check the numbers: settings sections (`51/51`) and patched methods (`69`).
 3. Run `check-all.ps1` and the [live tests](docs/TESTING.md).
 4. Commit and push, then [publish on the Steam Workshop](workshop/README.md).
 

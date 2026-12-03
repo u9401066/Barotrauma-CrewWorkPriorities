@@ -7,24 +7,79 @@
   <Treat item="物品ID,…" affliction="病症ID,…"
          effect="效果（預設 50；和原版 suitability 同一個尺度）"
          limb="部位：torso、head、arms、legs、leftarm…（不寫：病症所在的部位，或任何部位）"
-         requires="要先有的病症ID,…" forbids="不能有的病症ID,…"
+         requires="要先有的病症ID,…" forbids="有這些病症時不能用（禁忌，例如中風時不能打鏈激酶）"
+         given="表示已經用過、還在作用的病症ID,…（藥效標記、石膏）：還在時不再給，回報說「等藥效」"
+         givenanywhere="true：given 看整個病人（任何部位有就算），例如 Neurotrauma 的肋骨、頸椎骨折只要身上任何一處有繃帶就不再惡化"
+         ifany="病症ID,…：那個部位（加上不在部位上的病症）至少有其中一個時才用，否則算「那裡不需要」，不治療也不回報；
+           例如髒繃帶只在有傷口或感染的部位才換。和 requires 不同：不會為了它先做別的步驟"
          skill="技能檢定，例如 medical:40、surgery:30（失敗可能傷到病人）"
+         strict="true：技能不到就不用（失敗會白白用掉或傷到人，例如石膏、扳手復位）"
+         eased="病症ID,…" easedskill="數字"：病人身上有其中一個（強度至少 1）時，技能只要 easedskill
+           （例如扳手復位：醫療 60，有止痛 analgesia 或腎上腺素 afadrenaline 時 30）。strict 的條目對技能介於兩者之間的人，
+           會先給「產生 eased 狀態」的物品（先打止痛藥，再復位）；止痛藥本身不算治好脫臼。
          temporary="true：只是暫時撐住" then="之後要做的事" note="說明"
-         from="病症強度到這個值才用" orwith="有這些病症時不管強度都用" />
+         from="病症強度到這個值才用" orwith="有這些病症時不管強度都用"
+         kit="false：不列入出港整備清單的醫療用品（整備清單自己已經算了，例如繃帶）；數字：列入、船上要有幾個（例如食鹽水 4），
+           醫官製作時也做到這個數量，別的醫療用品製作時不會把它用到這個數量以下；不寫或 true：照 <Medical kit>。
+           Neurotrauma 血庫自己的用品（空血袋、卡匣 bloodcollector、O- 保留量）照 <BloodBank> 算，不看這裡" />
+    requires / forbids / given 看的是「要用的那個部位上的病症」加上「不在任何部位的病症」，包括 buff
+    （例如 Neurotrauma 的 bandaged、plastercast、afmannitol、stasis）。所以 given 可以用來防止重複施打：
+    藥效標記還在時不再給。沒指定部位時（決定要去拿什麼），只要病人身上有一個部位符合就算。
+    治療完的「還剩」和乘客評估也照病症所在的部位看：右手上了石膏，不代表左腳的骨折「已處理」。
+    物品自己宣告能治的病症不受別的病症的條件影響：例如病人有中風（要開顱才能縫），手上的一般傷口照樣可以縫。
+    同一個物品對同一個病症有這裡的條目時，物品自己的宣告不算（例如 Neurotrauma 的血袋宣告任何失血都能用，這裡寫 45 以上）。
+  前置步驟（<Medical steps="true">）：條目的 requires 在那個部位還沒有時（石膏要先有 bandaged），或 strict 的條目要靠 eased 才夠技能時，
+    「產生那個狀態」的物品就變成那個部位可以用的治療，分數照它後面那個條目對這個病症的分數算；先做這一步，下一步才輪得到。
+    產生者有兩種來源：物品自己的效果（掃描物品 XML：用在病人或那個部位上的 OnUse/OnSuccess/OnTreatment 效果，不需要先裝東西、
+    沒有條件；例如 Neurotrauma 的止痛藥會加 analgesia），以及下面的 <Produce>（模組寫在程式裡的，例如繃帶的 bandaged）。
+    產生者只給「一定成功」的人用：物品自己的 RequiredSkill（或 <Produce skill>）要夠，因為原版低於要求就有機會失敗
+    （Neurotrauma 的止痛藥：鴉片 40、嗎啡 50、芬太尼 72；失敗的鴉片類藥物中毒更重）；有好幾種時先用副作用最小的
+    （物品自己宣告「會變糟」的總和，例如嗎啡 40 比鴉片 50、芬太尼 70 溫和）；病人鴉片類中毒 25 以上時不用鴉片類當前置步驟。
+    後面那個條目的物品要「拿得到」：身上、倒下的病人身上，或船上可以拿的地方（不在別人身上、沒鎖、不是貨運任務的貨或商店的貨）；
+    乘客不危急時，船上只剩幾個、要留給船員的物品（<Passengers reserve>）也不為它做前置步驟。
+    產生者自己也要先有別的狀態時再往下一層（最多 3 層，不會繞圈，也不會走到開刀的步驟）。只在這個人之後真的能用那個條目
+    （技能夠、那個物品身上或船上有）時才做；狀態已經有了、或條目表示已經用過（given）就不再做，所以不會在包好的部位再包一次。
+    治療完的「還剩」與乘客評估會說下一步（「下一步：先用 繃帶（Bandaged），再用 石膏」），做不了時說缺什麼。
+  <Produce item="物品ID,…" state="病症ID,…" limb="部位" requires="…" forbids="…" skill="…" strict="…" note="說明" />：
+    用了這個物品會產生這個狀態（模組寫在程式裡、物品 XML 看不出來的）。state 在部位上的（bandaged）就產生在用的那個部位。
+    寫了 skill 時，技能不到的人不拿它當前置步驟（不必 strict）。
   <Avoid item="物品ID,…" limb="部位（不寫：任何部位）" why="原因" />：絕對不要這樣用。
-  <Hold affliction="病症ID,…" item="物品ID,…" why="原因" />：有這個病症時（例如在停滯袋裡）沒人治療這個病人；
+  <Hold affliction="病症ID,…" item="物品ID,…" why="原因" />：有這個病症時（例如在停滯袋裡）沒人治療這個病人，CWP 管理的 bot 也不把他當急救目標
+    （不過去、不做 CPR；已經在處理的就停下），傷勢預測也當他是穩定的；
     item（可省略）是會造成這個狀態的物品，乘客評估時船上有就會提醒「撐不住時可以讓病情暫停」。
+  <Ignore affliction="病症ID,…" why="原因" />：不算要處理的問題（例如試驗藥的狀態、有益的基因），治療完的「還剩」和乘客評估都不提。
+  <Chronic affliction="病症ID,…" note="要說的話" />：船上治不了的（例如任務病人的主病），「還剩」和乘客評估說 note，不說「不知道怎麼治」。
   <Procedure id="名稱" steps="步驟" note="說明" />：多步驟處置（之後的醫療階段會照這個執行）。
 -->
 <Medical>
   <!-- Neurotrauma 2.0.x（CS 版）。內容依反編譯的 Neurotrauma CS 2.0.13 核對過。 -->
   <Pack mod="Neurotrauma CS,Neurotrauma">
-    <!-- 骨折與脫臼 -->
-    <Treat item="gypsum" affliction="fracturedextremity" limb="arms,legs" requires="bandaged" forbids="plastercast,surgeryincision" skill="medical:40" effect="60"
-           note="先包繃帶再上石膏；失敗石膏照樣用掉但沒效果；之後骨折慢慢癒合，用創傷剪拆" />
+    <!-- 骨折與脫臼（依反編譯的 Neurotrauma 核對：NTItemsData.cs 的 gypsum、WrenchFunctionality、antibleeding1/2，
+         NTAfflictionsToAdd.cs 的 fracturedextremity、dislocation、plastercast、bandaged；Neurotrauma 的技能檢定是機率：技能/要求） -->
+    <!-- 繃帶在用的那個部位產生 bandaged（Neurotrauma 程式；同時清掉髒繃帶）：石膏前的那一步由前置步驟自動先做 -->
+    <Produce item="antibleeding1,antibleeding2" state="bandaged" note="Neurotrauma 程式：在用的部位加 bandaged、清掉 bandageddirty" />
+    <!-- 石膏：成功率是醫療技能/40，失敗也會用掉，所以 strict：醫療 40 以上的人才上；要那個部位先有繃帶（前置步驟會先包），
+         上好後繃帶被石膏取代，石膏還在時不再包、不再上 -->
+    <Treat item="gypsum" affliction="fracturedextremity" limb="arms,legs" requires="bandaged" given="plastercast" forbids="surgeryincision" skill="medical:40" strict="true" effect="60"
+           note="先包繃帶再上石膏；失敗石膏照樣用掉但沒效果；之後骨折每秒 −1/3 慢慢癒合，用創傷剪拆" />
+    <!-- 扳手復位：要求醫療 60，有止痛（analgesia）或腎上腺素（afadrenaline）時 30；成功率是技能/要求，失敗會把那隻手腳弄斷，
+         所以 strict。醫療 30–60 的人先打止痛藥（前置步驟），止痛起來再復位；止痛藥本身也要技能夠才打（鴉片 40、嗎啡 50、
+         芬太尼 72，原版技能不到有機會失敗，失敗的鴉片類中毒更重），所以醫療 30–40 的人沒有能確定打成功的止痛藥時只包繃帶。
+         Neurotrauma 認得的其他扳手照這一條。
+         腎上腺素的 afadrenaline 是 Neurotrauma 程式加的，刻意不寫成 <Produce>：已經有的算數，但 bot 不會為了脫臼去打腎上腺素。 -->
+    <Treat item="wrench" affliction="dislocation" skill="medical:60" strict="true" eased="analgesia,afadrenaline" easedskill="30" kit="false" effect="50"
+           note="成功脫臼立刻消失；失敗那個部位骨折；沒止痛時不論成敗都劇痛" />
+    <!-- 復位不了時先包起來：脫臼的部位有繃帶（或石膏）時 Neurotrauma 不再讓它造成內傷與劇痛 -->
+    <Treat item="antibleeding1,antibleeding2" affliction="dislocation" given="bandaged,bandageddirty,plastercast" temporary="true" then="止痛後用扳手復位"
+           effect="15" kit="false" note="只是止住傷害，脫臼還在" />
+    <!-- 肋骨與頸椎骨折：只有開刀打骨釘治得好；身上沒有任何繃帶時，肋骨會引發氣胸、頸椎會傷頭部與脊髓
+         （Neurotrauma 看的是第一個找到的繃帶或髒繃帶，哪個部位都算，所以 givenanywhere：手腳已經有繃帶就不再包）。
+         bot 對不在部位上的病症的處置會給軀幹，所以包在軀幹。 -->
+    <Treat item="antibleeding1,antibleeding2" affliction="fracturedribs,fracturedneck" limb="torso" given="bandaged,bandageddirty" givenanywhere="true" temporary="true" then="開刀打骨釘"
+           effect="20" kit="false" note="暫時處置：擋住肋骨的氣胸、頸椎的頭部內傷與脊髓損傷（身上任何一處有繃帶就夠）" />
     <Treat item="osteosynthesisimplants" affliction="fracturedextremity,fracturedskull,fracturedneck,fracturedribs" requires="drilledbones" skill="surgery:45" effect="100"
            note="手術：開刀、鑽骨後打骨釘，再縫合；肋骨在軀幹、顱骨與頸椎在頭部做" />
-    <!-- 出血與循環 -->
+    <!-- 出血與循環（停滯袋裡的人由下面的 <Hold> 處理：不電擊、不打藥） -->
     <Treat item="tourniquet" affliction="arterialcut" limb="arms,legs" skill="medical:30" temporary="true" then="開刀後縫合" effect="60"
            note="只能用在手腳；留太久會壞疽；失敗會鈍傷，止血帶不會用掉" />
     <Treat item="adrenaline" affliction="cardiacarrest" then="電擊（aed）" effect="80" note="心跳會變成心室顫動，要接著電擊" />
@@ -32,27 +87,44 @@
     <Treat item="aed" affliction="cardiacarrest" effect="30" note="要裝電池；只有部分機率恢復心跳，先 CPR 或腎上腺素" />
     <Treat item="defibrillator" affliction="fibrillation,increasedheartrate" skill="medical:60" effect="50" note="要裝電池；成功機率看醫療技能" />
     <Treat item="autocpr" affliction="cardiacarrest" effect="40" note="穿在病人的外衣欄、要電池、不能在水裡；持續做 CPR" />
-    <Treat item="streptokinase" affliction="heartattack,hemotransfusionshock" forbids="stroke" effect="60" note="有中風時會讓中風惡化" />
+    <Treat item="streptokinase" affliction="heartattack,hemotransfusionshock" forbids="stroke" effect="60" note="有中風時會讓中風惡化；輸血反應也用它（免疫抑制劑對已經發生的反應沒用）" />
     <!-- 胸腔 -->
-    <Treat item="needle" affliction="pneumothorax,tamponade" limb="torso" forbids="retractedskin" skill="medical:20" temporary="true" then="開刀後引流或縫合" effect="60"
+    <!-- 針頭插著（needlec）時氣胸、心包填塞會慢慢退，不再插；胸腔打開了就改用引流或縫合 -->
+    <Treat item="needle" affliction="pneumothorax,tamponade" limb="torso" forbids="retractedskin" given="needlec" skill="medical:20" temporary="true" then="開刀後引流或縫合" effect="60"
            note="只能用在軀幹；沒有氣胸或心包填塞時反而造成氣胸；失敗會器官損傷與出血" />
     <Treat item="drainage" affliction="pneumothorax" limb="torso" requires="retractedskin" effect="100" note="軀幹開刀撐開後才能用" />
-    <!-- 失血：30 以下又止住血就讓它自己恢復；30–45 先打食鹽水／林格氏液撐血壓；45 以上（或心室顫動、心跳停止）才輸血 -->
-    <Treat item="antibloodloss1,ringerssolution" affliction="bloodloss" from="30" effect="40" note="不補血量，只撐血壓（一袋約 3 分鐘）；兩種一起用酸鹼會抵銷" />
+    <!-- 失血：30 以下又止住血就讓它自己恢復；30–45 先打食鹽水／林格氏液撐血壓；45 以上（或心室顫動、心跳停止）才輸血。
+         補液的藥效標記（afsaline、afringerssolution）還在時不再給同一種，免得每 2 秒打一袋。
+         剛捐過血的人（<BloodBank>）不為抽掉的血輸血或補液。船上要有食鹽水 4 袋、林格氏液 2 袋（kit） -->
+    <Treat item="antibloodloss1" affliction="bloodloss" from="30" given="afsaline" skill="medical:10" temporary="true" then="止血，等自然恢復或輸血" effect="40" kit="4"
+           note="不補血量，只撐血壓（一袋約 3 分鐘）；會酸中毒，和林格氏液一起用可以中和" />
+    <Treat item="ringerssolution" affliction="bloodloss" from="30" given="afringerssolution" skill="medical:20" temporary="true" then="止血，等自然恢復或輸血" effect="35" kit="2"
+           note="血壓再撐一段；會鹼中毒，和食鹽水一起用可以中和" />
     <Treat item="antibloodloss2" affliction="bloodloss" from="45" orwith="fibrillation,cardiacarrest" effect="100" note="O- 血袋：失血 45 以上才用" />
 
     <!-- 呼吸與缺氧 -->
     <Treat item="bvm" affliction="respiratoryarrest" effect="50" note="要裝氧氣瓶；裝氧化石瓶還能解除呼吸停止" />
     <Treat item="bvm" affliction="oxygenlow" effect="50" note="要裝氧氣瓶" />
-    <!-- 腦與器官 -->
-    <Treat item="mannitol" affliction="neurotrauma" skill="medical:60" effect="40" note="要血壓 ≥70 且缺氧 ≤30 才有效；副作用器官損傷" />
-    <Treat item="thiamine" affliction="organdamage,heartdamage,lungdamage,liverdamage,kidneydamage" skill="medical:10" effect="20" note="只是加快器官恢復" />
+    <!-- 腦與器官（藥效標記 afmannitol、afthiamine 還在時不再給） -->
+    <Treat item="mannitol" affliction="neurotrauma" given="afmannitol" skill="medical:60" effect="40" note="要血壓 ≥70 且缺氧 ≤30 才有效；每劑都傷心臟、腎臟，一次一劑" />
+    <Treat item="thiamine" affliction="organdamage,heartdamage,lungdamage,liverdamage,kidneydamage" given="afthiamine" skill="medical:10" effect="20" note="只是加快器官恢復" />
     <Treat item="spinalimplant" affliction="spinalcordinjury" requires="retractedskin" skill="surgery:45" effect="100" note="手術：在受傷部位開刀撐開後植入，再縫合" />
-    <!-- 傷口與感染 -->
+    <!-- 傷口與感染：感染（infectedwound）用藥膏、抗菌繃帶等物品自己宣告的；敗血症用抗生素（藥效還在時原版就不再打）。
+         髒繃帶（bandageddirty）超過 10 時，那個部位的感染與傷口（割傷、槍傷、咬傷、爆炸傷、燒傷、異物）會讓感染變重：用新繃帶換掉
+         （Neurotrauma 的 antibleeding1 也會清掉髒繃帶，只是物品沒宣告）。每個繃帶最後都會變髒（約 6–8 分鐘），
+         沒有傷口的部位髒了也沒關係（對骨折、脫臼、肋骨照樣算有繃帶），所以 ifany：只在有傷口或感染的部位處理，否則繃帶會換不完。
+         創傷剪會把那個部位的繃帶、止血帶和石膏一起剪掉，潛水刀會剪掉止血帶：有石膏或止血帶的部位不用它們處理髒繃帶。
+         兩者的醫療檢定是機率（技能/10、技能/30），失敗會出血 +15、割傷 +10，髒繃帶還在、2 秒後又試，所以 strict。 -->
+    <Treat item="antibleeding1,antibleeding2" affliction="bandageddirty" ifany="infectedwound,lacerations,gunshotwound,bitewounds,explosiondamage,burn,foreignbody"
+           effect="60" kit="false" note="新繃帶換掉髒繃帶（只在有傷口或感染的部位）" />
+    <Treat item="traumashears" affliction="bandageddirty" ifany="infectedwound,lacerations,gunshotwound,bitewounds,explosiondamage,burn,foreignbody"
+           forbids="plastercast,tourniqueted" skill="medical:10" strict="true" effect="100" kit="false" note="會連石膏、止血帶一起剪掉；醫療 10 檢定失敗會割傷" />
+    <Treat item="divingknife" affliction="bandageddirty" ifany="infectedwound,lacerations,gunshotwound,bitewounds,explosiondamage,burn,foreignbody"
+           forbids="tourniqueted" skill="medical:30" strict="true" effect="50" kit="false" note="會連止血帶一起割掉；醫療 30 檢定失敗會割傷" />
     <Treat item="ointment" affliction="burn" skill="medical:10" effect="30" note="只處理到 50 的燒傷" />
     <Treat item="tweezers" affliction="foreignbody" skill="surgery:30" effect="60" note="最好開刀時用；不開刀只能取槍傷、爆炸傷裡的異物，而且會造成創傷性休克" />
 
-    <!-- 有這個病症時不治療（<Hold affliction why />） -->
+    <!-- 有這個病症時不治療（<Hold affliction why />）：停滯中 Neurotrauma 會一直加心跳停止與呼吸停止，電擊、打藥都是浪費 -->
     <Hold affliction="stasis" item="stasisbag" why="在停滯袋裡：病情暫停，打藥、電擊都是浪費，先送到能治療的地方" />
 
     <!-- 絕對不要這樣用 -->
@@ -67,11 +139,84 @@
     <Procedure id="開刀" steps="advscalpel（切開，等到 ≥99）→ advhemostat（夾住，等到 ≥99）→ advretractors（撐開，等到 ≥99）→ 術式 → suture（縫合）"
                note="先止痛（analgesia &gt; 1）或讓病人昏迷；最好在手術台旁（不會創傷性休克、有人工通氣）；技能 surgery 30" />
     <Procedure id="骨折內固定" steps="開刀 → surgicaldrill（鑽骨，≥99）→ osteosynthesisimplants → suture" note="技能 surgery 45" />
-    <Procedure id="四肢骨折" steps="繃帶 → gypsum（石膏）→ 自行癒合 → traumashears 拆石膏" note="技能 medical 40" />
+    <Procedure id="四肢骨折" steps="繃帶（bandaged）→ gypsum（石膏，醫療 40）→ 每秒 −1/3 自行癒合 → traumashears 拆石膏" note="沒有夾板；新的骨折會拆掉石膏" />
+    <Procedure id="肋骨、頸椎骨折" steps="繃帶（暫時，擋住氣胸、頭部內傷與脊髓損傷）→ 開刀 → surgicaldrill → osteosynthesisimplants → suture" note="骨折每秒 +4，不會自己好" />
+    <Procedure id="傷口感染" steps="髒繃帶換新的（只在有傷口或感染的部位）→ ointment 或 antibleeding3（或裝了 antiseptic 的 antisepticspray）→ 敗血症時 antibiotics"
+               note="新鮮的繃帶、藥膏和免疫力讓感染退；髒繃帶超過 10 會讓它變重；感染 50 以上會引發敗血症；敗血症會造成壞疽，壞疽只能截肢" />
     <Procedure id="氣胸" steps="needle（暫時）→ 軀幹開刀 → drainage → suture" />
     <Procedure id="動脈出血" steps="tourniquet（暫時）→ 開刀 → suture" note="頸動脈與內出血也是開刀後縫合" />
     <Procedure id="心跳停止" steps="CPR 或 adrenaline → 變成心室顫動 → aed → 處理病因（失血、缺氧、氣胸、心包填塞、心臟損傷）" />
-    <Procedure id="輸血" steps="bloodanalyzer 看血型（或直接用 O-）→ 血袋" note="血型不合會輸血反應" />
-    <Procedure id="脫臼" steps="先止痛 → wrench" note="技能 medical 60，止痛後 30；失敗會骨折" />
+    <Procedure id="輸血" steps="止血 → 失血 30 以上先 antibloodloss1 撐血壓（不補血量，可加 ringerssolution 中和酸鹼）→ 失血 45 以上或心室顫動、心跳停止 → 相容血袋"
+               note="血型：bloodanalyzer（充能 ≥50%：用一次會用光，約 5 秒後回滿）對病人用，結果馬上顯示；先裝一個 bloodcollector 的話，捐血卡稍後會放進病人 ID 卡（Neurotrauma 35 毫秒後才排進生成，0.5 秒內會出現；Medical Records 也看得到）。沒驗過只用 O-。血型不合是淨傷害；輸血反應用 streptokinase。用完會拿回空血袋，可以再抽血" />
+    <Procedure id="抽血（玩家自己做）" steps="醫療 ≥30 的人對捐血者用 emptybloodpack → 得到捐血者血型的血袋（Neurotrauma 只在捐血者失血 31 以下才抽得出來）"
+               note="以下是 CWP 的建議，不是遊戲規則：捐血者失血 0、沒有感染或酸鹼異常；同一人至少隔 10 分鐘；分析儀看不到輕微敗血症，最近受傷或感染過的人別抽。遊戲規則：抽一次失血 +30，醫療不足 30 時有機會（機率看技能）變成 +40，可能心跳停止；捐血者有敗血症、酸中毒或鹼中毒時血袋會帶標記，受血者會跟著得。CWP 的醫官（醫療 30 以上）會自己照 &lt;BloodBank&gt; 補血庫；誰抽的都一樣，捐血後 10 分鐘內不為抽掉的血輸血或補液" />
+    <Procedure id="脫臼" steps="醫療 60 以上：wrench；30–60：先止痛（analgesia，用技能夠的止痛藥：opium 40、antidama1 50）→ wrench；其他情況：繃帶暫時處置"
+               note="成功率技能/要求，失敗會骨折；扳手不會用掉；脫臼不會自己好；芬太尼（antidama2）要醫療 72，不拿來當復位前的止痛" />
+  </Pack>
+
+  <!-- NT Medical Records 1.4.1（Workshop 3843082391）：純 Lua，只加了病歷平板 mr_tablet，沒有新病症，也不改任何治療。 -->
+  <Pack mod="NT Medical Records">
+    <Avoid item="mr_tablet" why="病歷平板不是治療：用在病人身上只會替使用者打開病歷（bot 沒有畫面，什麼都不會發生）" />
+    <Procedure id="驗血型（病歷會記）"
+               steps="bloodanalyzer（充能 ≥50%）先裝一個 bloodcollector → 對病人使用 → 稍後（Neurotrauma 35 毫秒後才排進生成，0.5 秒內）病人 ID 卡裡會有捐血卡（例如 a_negativecard）"
+               note="Medical Records 只認 ID 卡或分析儀裡的捐血卡；空的分析儀只會讓病人失血 1–3、在讀數裡顯示血型，病歷照樣是未知。病人 ID 卡已經有卡時，新卡留在分析儀，下次驗血會被當卡匣用掉。CWP 的醫官驗血時，對方 ID 卡有空位、船上拿得到 bloodcollector 就會先裝上，所以病歷也看得到；拿不到就用空的分析儀照樣驗。bloodcollector：一般製造機，塑膠 1 個做 4 個（medical 30）" />
+    <Procedure id="器官移植與排斥"
+               steps="（只在 Neurotrauma 設定 NT_organRejection 開啟時）移植前先給 immunosuppressant；Medical Records 會在移植當回合和之後 2 回合提醒補藥"
+               note="Neurotrauma 的排斥在移植當下依免疫擲骰；一劑約 200 秒；Medical Records 的追蹤在伺服器重開後就沒了" />
+  </Pack>
+
+  <!-- NTCS Mission Expansion 0.3.0（Workshop 3835893756）。四種主病（ntme_heartfailure、ntme_brainbleed、ntme_chestinjury、ntme_septicshock）
+       無藥可治，只能送到；路上要處理的是它們引發的 Neurotrauma 病症。刻意不寫 <Treat>：主病的 treatmentthreshold 是 1000，
+       寫了醫官就會一直守著病人。 -->
+  <Pack mod="NTCS Mission Expansion">
+    <Avoid item="ntme_trialdrug_cardiac,ntme_trialdrug_neuro,ntme_trialdrug_regen"
+           why="臨床試驗藥：注射後會依航程發作心臟、神經或出血副作用，由玩家決定給誰" />
+    <Chronic affliction="ntme_heartfailure,ntme_brainbleed,ntme_chestinjury,ntme_septicshock" note="只能送到目的地" />
+    <Ignore affliction="ntme_trial_cardiac,ntme_trial_neuro,ntme_trial_regen" why="臨床試驗藥的狀態：副作用另外會以 Neurotrauma 的病症出現" />
+    <Ignore affliction="ntme_patient" why="任務病人的標記" />
+    <Procedure id="病患運送：心臟衰竭"
+               steps="心室顫動 → aed；心跳停止 → adrenaline → aed；心包填塞 → needle（之後會再來）；低血壓 → antibloodloss1＋ringerssolution；危急期 → stasisbag"
+               note="病人永遠昏迷，只要活著送到就算完成" />
+    <Procedure id="病患運送：腦出血"
+               steps="每次中風 → 頭部開刀撐開 → suture；neurotrauma → mannitol（一次一劑，藥效過了再給）；危急期 → stasisbag"
+               note="不要用 streptokinase（中風會惡化）；中風每隔幾分鐘 +4 累積，不開刀撐不過長航程" />
+    <Procedure id="病患運送：胸部重傷"
+               steps="needle（暫時）→ 軀幹開刀 → drainage → suture；內出血 → 開刀縫合"
+               note="氣胸會一直漏，針頭擋不住，要反覆引流" />
+    <Procedure id="病患運送：敗血性休克"
+               steps="antibiotics（藥效過了再給）；低血壓 → antibloodloss1＋ringerssolution；危急期 → stasisbag"
+               note="後期敗血症增加得比抗生素清得快" />
+    <Procedure id="停滯袋 stasisbag"
+               steps="穿在病人外衣欄 → 惡化變慢、不會發作 → 約 400 秒後袋子破掉，立刻換新的或急救"
+               note="停滯中 Neurotrauma 會一直加心跳停止與呼吸停止，這時不要電擊或打腎上腺素；脫袋後約 3 秒停滯結束，心跳與呼吸停止會留著" />
+    <Procedure id="遇難船救援：最重傷者"
+               steps="靠近前先備好 stasisbag 或 O- 血袋 → 靠近約 10 m 時他的內出血變 40（每秒失血 +1）→ 穩住 → 拖回潛艇 → 軀幹開刀 → suture"
+               note="陪同出艙的 bot 靠近也會觸發；倖存者血型沒驗過只能用 O-，驗過後 CWP 會用相容的" />
+    <Procedure id="臨床試驗"
+               steps="出港後由玩家注射給驗過血型、不是醫官的船員 → 依副作用處置 → 抵達後等受試者清醒再進港"
+               note="停滯中副作用不發作，試驗就完成不了；regen 藥會反覆失血與敗血症，受試者不能捐血；回合結束會還原這些病症" />
+  </Pack>
+
+  <!-- NT Gene Adaptation & NTCS 1.5.0（Workshop 3774500993，套件名稱是「NTCS Gene Adaptation」）：純 Lua，沒有新物品或病症，
+       只改原版基因在 Neurotrauma CS 下的效果。p = 基因純度（強度/100）。 -->
+  <Pack mod="NTCS Gene Adaptation,NT Gene Adaptation &amp; NTCS">
+    <Ignore affliction="increasedswimmingspeed,naturalmeleeweapon,naturalrangedweapon,damageresistance,decreasedoxygenconsumption,increasedwalkingspeed,increasedmeleedamage,healdamage,vigorondamage,hyperactivityondamage,increasedmeleedamageondamage,increasedmeleedamage_temporary,husktransformimmunity"
+            why="基因拼接器裡的基因（有益的效果）" />
+    <Chronic affliction="tunnelvision,rigidjoints,hypersensitivity,xenobiology,outsideinfluence,glassjaw,decrepify,musculardystrophy,inflamedlung"
+             note="污染的基因造成的：把那個基因從基因拼接器取下" />
+    <Procedure id="基因：錘頭鯊女王（healdamage）"
+               steps="骨折（四肢、肋骨、顱骨、頸椎）不再惡化，每分鐘癒合 6+39p；骨質損傷同速；器官損傷 0.25 倍、neurotrauma 0.2 倍、壞疽 0.35 倍（敗血症 &lt;5 時）；心跳停止或心室顫動時有很小機率自行解除"
+               note="不補失血；肋骨、顱骨、頸椎骨折可以等它好；不要同時打開 NT_DoExtraMatriarchHealing；摘過一顆腎的人會被治回正常" />
+    <Procedure id="基因：殼蟲（husktransformimmunity）"
+               steps="敗血症增加量 ×(1−0.7p)、腔內感染 ×(1−0.85p)、傷口感染 ×(1−0.9p)；免疫的淨下降退回 0.75p"
+               note="移植前用的 immunosuppressant 仍能把免疫壓到底，只是比較慢（純度 1 約 2 分鐘），要提早給" />
+    <Procedure id="基因：泥迅龍（naturalmeleeweapon）"
+               steps="創傷性休克每秒 −2p；neurotrauma 增加量 ×(1−0.25p)" />
+    <Procedure id="基因：老虎長尾鯊 100%（decreasedoxygenconsumption）"
+               steps="肺損傷不再增加；肺損傷到 100 或肺被摘除時不缺氧，但會一直昏迷 → 軀幹開刀撐開 → lungtransplant → suture"
+               note="不要對這種人摘肺；肺已摘除時不要取下基因（會缺氧）；換肺會多生成一副滿品質的肺" />
+    <Procedure id="基因：摩洛克（damageresistance）"
+               steps="在 Neurotrauma CS 下沒有額外效果，只剩原版 10–25% 傷害抗性"
+               note="GA 的骨折倍率名稱寫錯，脫臼倍率在受傷前就被清掉" />
   </Pack>
 </Medical>

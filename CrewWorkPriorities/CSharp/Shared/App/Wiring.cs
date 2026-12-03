@@ -13,11 +13,13 @@ namespace CrewWorkPriorities
             // New settings: the bots' work is planned again from the start.
             Config.Loaded = TaskSpawner.Reset;
 
-            // Once a second, from the new situation; the fire teams go by what damage control just worked out.
+            // Once a second, from the new situation; the fire teams go by what damage control just worked out, and the
+            // damage-control jobs by both (the fire teams read last second's jobs).
             WorldState.Refreshed = () =>
             {
                 DamageControl.Refresh();
                 FireFighting.Refresh();
+                Dispatch.Refresh();
             };
 
             WorldState.StaysHostile = Husks.StaysHostile;

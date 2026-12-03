@@ -252,6 +252,10 @@ namespace CrewWorkPriorities
         internal static bool IsReserved(Item item, Character character) =>
             item != null && reserved.TryGetValue(item, out var r) && r.By != character && !r.By.Removed && !r.By.IsDead && Timing.TotalTime < r.Until;
 
+        /// <summary>Who is on the way to put it on right now (null: nobody).</summary>
+        internal static Character ReservedBy(Item item) =>
+            item != null && reserved.TryGetValue(item, out var r) && !r.By.Removed && !r.By.IsDead && Timing.TotalTime < r.Until ? r.By : null;
+
         /// <summary>An escort is on its way to put this bag (or suit) on: no one else's outfit swap goes for it meanwhile.</summary>
         internal static void Reserve(Item item, Character by, double seconds)
         {

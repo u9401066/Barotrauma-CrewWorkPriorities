@@ -1,3 +1,15 @@
+2.18.0
+- Damage control now goes by how soon each thing is lost: breaches before the reactor unless power is more urgent, and at most one bot on the reactor.
+- Fire safety: bots spray from outside the flames, get out before they burn down, and shut in a fire they can't win.
+- Meltdown: bots go to an overheating reactor only if they can save it in time, and otherwise clear the blast range.
+- Light wounds wait behind the diving suit while flooding, and behind damage-control jobs.
+- Taking over the reactor no longer narrows its temperature ranges.
+- Neurotrauma treatment trees: bandage before the cast, a painkiller before the wrench when the medic needs it, dirty bandages only over wounds.
+- Blood bank: the medic keeps blood packs in stock from healthy crew, and in an emergency borrows from a compatible crewmate or passenger.
+- Suit run: in a big flood every bot gets a suit it can reach before the rooms on the way crush it, or waits where it is safe.
+Damage control tested on a server without players (K-01, 4 bots): breaches, meltdowns and floods pass; known issues: a big fire next to a
+doorless room spreads instead of being shut in, a blast escape through a burning reactor room can burn bots badly, fixed next.
+
 2.17.1
 - Fixed bots walking back and forth into walls when first aid had nothing to give (common with Neurotrauma).
 - Vanilla first-aid lines no longer flood the chat: each is said once for the whole crew.

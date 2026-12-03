@@ -1,9 +1,15 @@
 AIObjectiveFixLeaks|IsValidTarget|Gap,Character,Boolean,Boolean|TaskSpawner|postfix=FixLeaksValidPostfix
+HumanAIController|CalculateHullSafety|Hull,Character,IEnumerable`1|FireSafety|postfix=HullSafetyPostfix
+AIObjectiveExtinguishFires|IsValidTarget|Hull,Character|FireSafety|postfix=FireTargetPostfix
+AIObjectiveExtinguishFire|Act|*|FireSafety|prefix=ExtinguishActPrefix
+HumanAIController|Update|Single|FireSafety|postfix=BotUpdatePostfix
+AIObjective|get_IgnoreUnsafeHulls|*|FireSafety|postfix=ReactorIgnoreUnsafePostfix
 AIObjective|CalculatePriority|*|PriorityRules|postfix=CalculatePriorityPostfix
 AIObjectiveManager|CreateAutonomousObjectives|*|PriorityRules|postfix=CreateAutonomousObjectivesPostfix
 AIObjectiveIdle|CleanupItems|*|PriorityRules|prefix=IdleCleanupPrefix
 AIObjectiveManager|SortObjectives|*|Heartbeat|prefix=SortObjectivesPrefix;postfix=SortObjectivesPostfix
 AIObjectiveRepairItems|GetTargetPriority||RepairRules|postfix=RepairItemsTargetPriorityPostfix
+AIObjectiveFixLeaks|GetTargetPriority||RepairRules|postfix=FixLeaksTargetPriorityPostfix
 AIObjectiveRepairItems|GetTargetPriority|Item,Character,Single|RepairRules|prefix=RepairGatePrefix
 AIObjectiveRepairItems|IsValidTarget|Item|RepairRules|postfix=RepairTargetPostfix
 AIObjectiveRepairItem|GetPriority|*|RepairRules|postfix=DamageControlPriorityPostfix
@@ -22,7 +28,8 @@ Item|ApplyTreatment|Character,Character,Limb|NeurotraumaCare|prefix=LimbPrefix
 AfflictionPrefab|RefreshTreatmentSuitabilities|*|MedicalKnowledge|postfix=RefreshPostfix
 AfflictionPrefab|GetTreatmentSuitability|Item|MedicalKnowledge|postfix=SuitabilityPostfix
 AIObjectiveRescue|CheckObjectiveState|*|MedicalKnowledge|postfix=RescueDonePostfix
-Item|ApplyTreatment|Character,Character,Limb|BloodTypes|postfix=TreatmentPostfix
+Item|ApplyTreatment|Character,Character,Limb|BloodTypes|prefix=TreatmentPrefix;postfix=TreatmentPostfix
+Item|ApplyTreatment|Character,Character,Limb|BloodBank|prefix=DrawPrefix;postfix=DrawPostfix
 AIObjectiveCombat|GetWeaponPriority|*|Armory|postfix=WeaponAmmoPostfix
 Turret|CrewAIOperate|*|Gunnery|prefix=SweepPrefix;postfix=SweepPostfix
 Turret|CrewAIOperate|*|TurretAmmo|prefix=CrewAIOperatePrefix
@@ -49,6 +56,8 @@ AIObjectiveCleanupItems|IsValidTarget|Item,Character,Boolean,Boolean,Boolean,Boo
 Reactor|Update|Single,Camera|ReactorFuel|prefix=BalancePrefix
 Character|Kill|CauseOfDeathType,Affliction,Boolean,Boolean|Kills|prefix=KillPrefix;postfix=KillPostfix
 AIObjectiveGoTo|Act|Single|Scooters|prefix=GoToPrefix
+AIObjective|get_IgnoreUnsafeHulls|*|SuitRun|postfix=IgnoreUnsafePostfix
+IndoorsSteeringManager|GetNodePenalty|*|SuitRun|postfix=NodePenaltyPostfix
 AIObjectiveGetItem|FindTargetItem|*|SuitChoice|prefix=FindTargetPrefix
 Character|Speak|*|Speech|prefix=VanillaSpeakPrefix
 HumanAIController|NeedsDivingGear|*|DivingGear|postfix=NeedsSuitPostfix

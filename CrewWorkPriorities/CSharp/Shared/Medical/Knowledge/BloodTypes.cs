@@ -14,8 +14,9 @@ namespace CrewWorkPriorities
     /// (Neurotrauma puts it there when blood is drawn and analysed; NT Medical Records reads the same card), then what a
     /// blood analyser showed this round, then the campaign's own record (ModConfigs/CrewWorkPriorities/
     /// bloodtypes_[mp_]save.xml, per character, written only in a campaign and never while testing; passengers are
-    /// only remembered for the round). A transfusion for someone whose type is known uses compatible blood, the same
-    /// type first (O- is kept for the unknown); without it only O-. Packs are named after the type
+    /// only remembered for the round). What the crew knew only counts while it is still the blood's (Neurotrauma's
+    /// revival clears the blood type and rolls a new one). A transfusion for someone whose type is known uses compatible
+    /// blood, the same type first (O- is kept for the unknown); without it only O-. Packs are named after the type
     /// (bloodpacka_negative), O- is antibloodloss2.
     /// </summary>
     internal static partial class BloodTypes
@@ -24,11 +25,16 @@ namespace CrewWorkPriorities
         {
             Reset = Reset,
             Tick = (m, c) => Testing(),
-            Patches = p => p.Patch(typeof(Item), nameof(Item.ApplyTreatment), typeof(BloodTypes), postfix: nameof(TreatmentPostfix),
+            Patches = p => p.Patch(typeof(Item), nameof(Item.ApplyTreatment), typeof(BloodTypes), prefix: nameof(TreatmentPrefix), postfix: nameof(TreatmentPostfix),
                 args: new[] { typeof(Character), typeof(Character), typeof(Limb) })
         };
 
+        /// <summary>Neurotrauma's blood analyser does nothing below this charge (its condition; each use drains it, 5 s later it is full).</summary>
+        internal const float AnalyserCharge = 50f;
+        internal static readonly Identifier Analyser = "bloodanalyzer".ToIdentifier();
         private static readonly Identifier DonorCard = "donorcard".ToIdentifier();
+        /// <summary>Whose record no longer matched their blood this round (said once).</summary>
+        private static readonly HashSet<Character> stale = new HashSet<Character>();
         /// <summary>The campaign record, by character (<see cref="Key"/>).</summary>
         private static readonly Dictionary<string, string> known = new Dictionary<string, string>();
         /// <summary>Tested this round but not for the record (passengers, outside a campaign, while testing).</summary>
@@ -54,6 +60,7 @@ namespace CrewWorkPriorities
         public static void Reset()
         {
             thisRound.Clear();
+            stale.Clear();
             loadedFor = null;
             Load();
             ResetTesting();
@@ -62,21 +69,46 @@ namespace CrewWorkPriorities
         /// <summary>Per character, like NT Medical Records: a renamed or same-named character keeps its own.</summary>
         private static string Key(Character c) => c?.Info == null ? null : $"i{c.Info.GetIdentifierUsingOriginalName()}";
 
-        /// <summary>The blood type the crew knows for this person ("a_negative"…), or null.</summary>
+        /// <summary>
+        /// The blood type the crew knows for this person ("a_negative"…), or null. The blood itself is only looked at when
+        /// something is known (first aid asks for every blood pack it considers).
+        /// </summary>
         public static string Known(Character c)
         {
             if (c == null) { return null; }
-            if (FromCard(c) is string card) { return card; }
-            if (thisRound.TryGetValue(c, out var tested)) { return tested; }
+            string card = FromCard(c);
+            thisRound.TryGetValue(c, out var tested);
             Load();
-            if (Key(c) is not string key) { return null; }
-            if (known.TryGetValue(key, out var type)) { return type; }
+            string key = Key(c);
+            string record = key != null && known.TryGetValue(key, out var type) ? type : null;
             // Known before 2.16.1 by name: into this campaign's record.
-            if (FilePath != null && c.IsOnPlayerTeam && oldByName != null && c.Info?.Name is string name && oldByName.TryGetValue(name, out type))
+            string old = record == null && key != null && oldByName is { Count: > 0 } && c.IsOnPlayerTeam && c.Info?.Name is string name &&
+                oldByName.TryGetValue(name, out var byName) && FilePath != null ? byName : null;
+            if (card == null && tested == null && record == null && old == null) { return null; }
+            string actual = Actual(c);
+            if (Still(c, card, actual) is string fromCard) { return fromCard; }
+            if (Still(c, tested, actual) is string round) { return round; }
+            if (record != null) { return Still(c, record, actual); }
+            if (old != null && Still(c, old, actual) != null)
             {
-                known[key] = type;
+                known[key] = old;
                 Save();
-                return type;
+                return old;
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// The type the crew knows, while it is still the blood's. Neurotrauma's revival takes every affliction to 0, the
+        /// blood type too, and rolls a new one the next time it asks (an analyser, a transfusion): until then nobody knows
+        /// it, after that an old card or record may be wrong. Without Neurotrauma there is nothing to compare.
+        /// </summary>
+        private static string Still(Character c, string type, string actual)
+        {
+            if (type == null || !NtBridge.Present || type == actual) { return type; }
+            if (actual != null && stale.Add(c))
+            {
+                DebugConsole.NewMessage($"[CWP 醫療] {c.Name} 的血型紀錄（{Display(type)}）和現在的血不符（例如 Neurotrauma 復活後會重抽血型）→ 當成沒驗過：只輸 O-，之後再驗", Color.Orange);
             }
             return null;
         }
@@ -91,9 +123,13 @@ namespace CrewWorkPriorities
             return Parse(type) != null ? type : null;
         }
 
-        /// <summary>What the blood really is (Neurotrauma's hidden affliction), whether anyone knows it or not.</summary>
+        /// <summary>
+        /// What the blood really is (Neurotrauma's hidden affliction), whether anyone knows it or not. Only one that is
+        /// there (above 0, as Neurotrauma asks): a mission patient's other types are set to 0 (NTCS Mission Expansion), and
+        /// a revival leaves them all at 0.
+        /// </summary>
         private static string Actual(Character c) =>
-            c?.CharacterHealth?.GetAllAfflictions().Select(a => a.Identifier.Value).FirstOrDefault(id => Parse(id) != null);
+            c?.CharacterHealth?.GetAllAfflictions().Where(a => a.Strength > 0f).Select(a => a.Identifier.Value).FirstOrDefault(id => Parse(id) != null);
 
         /// <summary>"a_negative" → (A: true, B: false, Rh: false); null if it isn't a blood type.</summary>
         private static (bool A, bool B, bool Rh)? Parse(string type)
@@ -118,14 +154,29 @@ namespace CrewWorkPriorities
             pack == "antibloodloss2" ? "o_negative" : pack.Value.StartsWith("bloodpack") && Parse(pack.Value.Substring("bloodpack".Length)) != null ? pack.Value.Substring("bloodpack".Length) : null;
 
         /// <summary>
+        /// The pack a draw from someone of this type gives, as Neurotrauma names it (NTItemsData, "emptybloodpack": O- is
+        /// antibloodloss2, any other "bloodpack" + type).
+        /// </summary>
+        public static Identifier PackFor(string type) => (type == "o_negative" ? "antibloodloss2" : $"bloodpack{type}").ToIdentifier();
+
+        /// <summary>Every blood type the game knows (Neurotrauma's afflictions, an add-on's too), O- first.</summary>
+        internal static List<string> AllTypes() =>
+            AfflictionPrefab.Prefabs.Select(p => p.Identifier.Value).Where(id => Parse(id) != null).Distinct().OrderBy(id => id == "o_negative" ? 0 : 1).ThenBy(id => id).ToList();
+
+        /// <summary>How many types this blood may go to (O- all of them, AB+ only its own): the rarer to give away, the higher.</summary>
+        internal static int Universality(string type) => type == null ? 0 : AllTypes().Count(t => FitFor(PackFor(type), t) > 0f);
+
+        /// <summary>
         /// Whether the pack may go to this patient: 1 the same type, 0.8 compatible, 0 not (or not known to be: only O-
         /// for someone whose type nobody has checked).
         /// </summary>
-        public static float Fit(Identifier pack, Character patient)
+        public static float Fit(Identifier pack, Character patient) => Parse(PackType(pack)) == null ? 1f : FitFor(pack, Known(patient));
+
+        /// <summary><see cref="Fit(Identifier, Character)"/> for a patient whose known type (or null) was asked already.</summary>
+        internal static float FitFor(Identifier pack, string type)
         {
             var donor = Parse(PackType(pack));
             if (donor == null) { return 1f; }
-            string type = Known(patient);
             if (type == null) { return PackType(pack) == "o_negative" ? 1f : 0f; }
             var to = Parse(type).Value;
             var d = donor.Value;
@@ -133,12 +184,22 @@ namespace CrewWorkPriorities
             return !fits ? 0f : PackType(pack) == type ? 1f : 0.8f;
         }
 
-        /// <summary>A blood analyser used on someone (by anyone): the crew now knows their type.</summary>
-        public static void TreatmentPostfix(Item __instance, Character user, Character character)
+        /// <summary>The analyser's charge before it is used (the use drains it before <see cref="TreatmentPostfix"/>).</summary>
+        public static void TreatmentPrefix(Item __instance, out float __state) => __state = __instance?.Condition ?? 0f;
+
+        /// <summary>
+        /// A blood analyser used on someone (by anyone): the crew now knows their type. As Neurotrauma does it
+        /// (NTItemsData, "bloodanalyzer"): below half charge nothing at all; from half charge the type is in the readout
+        /// right away, with or without a cartridge (a cartridge, used up, only adds the donor card to the ID card a moment
+        /// later: Neurotrauma queues it after 35 ms, so it is there well within half a second; or to the analyser when
+        /// the ID card has one already). A patient with no type yet gets one then.
+        /// </summary>
+        public static void TreatmentPostfix(Item __instance, Character user, Character character, float __state)
         {
             try
             {
-                if (!Config.IsAuthority || __instance?.Prefab.Identifier != "bloodanalyzer" || character == null) { return; }
+                if (!Config.IsAuthority || !NtBridge.Present || __instance?.Prefab.Identifier != Analyser || character == null || user == null) { return; }
+                if (__state < AnalyserCharge) { return; }
                 string type = Actual(character);
                 if (type == null || Known(character) == type) { return; }
                 // The record only for our own crew in a campaign; anyone else (a passenger) for this round.
@@ -152,6 +213,34 @@ namespace CrewWorkPriorities
                 DebugConsole.NewMessage($"[CWP 醫療] {user?.Name ?? "?"} 驗了 {character.Name} 的血型：{Display(type)}（之後輸血照這個血型{(record ? "" : "，只記這一回合")}）", Color.LightGreen);
             }
             catch (Exception e) { ModLog.Error("BloodTypes.Treatment", e); }
+        }
+
+        /// <summary>Neurotrauma's blood type afflictions ("a_negative"…).</summary>
+        internal static bool IsBloodType(string id) => Parse(id) != null;
+
+        /// <summary>The type on the donor card in the ID card, or null (for the test harness).</summary>
+        internal static string CardType(Character c) => c == null ? null : FromCard(c);
+
+        /// <summary>The test harness: what the blood really is (known or not), to make it known for a scenario.</summary>
+        internal static string ActualType(Character c) => Actual(c);
+
+        /// <summary>
+        /// The test harness: forget what this round learned about this person (the campaign record is never touched), and
+        /// say what it was, to put back with <see cref="RestoreRound"/>.
+        /// </summary>
+        internal static (string Type, bool Stale) ForgetRound(Character c)
+        {
+            var was = (thisRound.TryGetValue(c, out var type) ? type : null, stale.Contains(c));
+            thisRound.Remove(c);
+            stale.Remove(c);
+            return was;
+        }
+
+        /// <summary>The test harness: what this round knew about this person before a test, back as it was.</summary>
+        internal static void RestoreRound(Character c, (string Type, bool Stale) was)
+        {
+            if (was.Type != null) { thisRound[c] = was.Type; } else { thisRound.Remove(c); }
+            if (was.Stale) { stale.Add(c); } else { stale.Remove(c); }
         }
 
         public static string Display(string type) => type == null ? "未知" : type.Replace("_positive", "+").Replace("_negative", "-").ToUpperInvariant();

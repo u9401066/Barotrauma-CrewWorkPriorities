@@ -36,11 +36,11 @@ namespace CrewWorkPriorities
         private static float Distance(Character a, Character b) =>
             System.Math.Abs(a.WorldPosition.X - b.WorldPosition.X) + System.Math.Abs(a.WorldPosition.Y - b.WorldPosition.Y) * 2f;
 
-        /// <summary>Doing something it ranks above first aid right now.</summary>
+        /// <summary>Doing something it ranks above first aid right now (waiting out the water without a suit too: SuitRun).</summary>
         private static bool Occupied(HumanAIController ai)
         {
             var current = ai.ObjectiveManager.CurrentObjective;
-            return current != null && (Managed.TryGet(current, out _) || current is AIObjectiveFindDivingGear or AIObjectiveCombat or AIObjectiveFindSafety);
+            return current != null && (Managed.TryGet(current, out _) || current is AIObjectiveFindDivingGear or AIObjectiveCombat or AIObjectiveFindSafety or AIObjectiveAirPocket);
         }
 
         /// <summary>Who the bot is currently treating (null if it isn't doing first aid right now).</summary>

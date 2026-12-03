@@ -1,0 +1,105 @@
+using Barotrauma;
+using System;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// Damage control in the priority rules (<see cref="PriorityRules"/>): the job a bot was given goes ahead of its own
+    /// list; with the dispatch off, 2.17.1's base-first order as it was.
+    /// </summary>
+    internal static partial class Dispatch
+    {
+        private static readonly Identifier[] CrisisDeferred = { "loaditems".ToIdentifier(), "cleanupitems".ToIdentifier(), "refuelitems".ToIdentifier() };
+
+        /// <summary>A profile task's priority during damage control (everything but the reactor's controls).</summary>
+        internal static float Rank(AIObjective objective, Character c, float priority)
+        {
+            if (CrisisDeferred.Contains(objective.Identifier)) { return Math.Min(priority, Config.MinPriority); }
+            if (!Settings.Enabled) { return Legacy(objective, c, priority); }
+            var duty = DutyOf(c, out var item);
+            switch (objective)
+            {
+                case AIObjectivePumpWater:
+                    return duty == Duty.Pumps ? Math.Max(priority, DutyPriority) : priority;
+                case AIObjectiveRepairItems repairs:
+                    if (duty is Duty.Device or Duty.Air or Duty.Power && item != null && repairs.Targets.Contains(item)) { return Math.Max(priority, DutyPriority); }
+                    // Hull before power even when every clock is long (all rooms full, the sub not sinking): the repairs
+                    // stay below the leaks while a known breach still lets water into a dry room.
+                    return RepairCeiling(priority, DamageControl.DryBreaches);
+                case AIObjectiveFixLeaks:
+                    if (duty == Duty.Seal) { return Math.Max(priority, DutyPriority); }
+                    return DamageControl.Breaches > 0 ? Math.Max(priority, Config.TopPriority - Config.Step) : priority;
+            }
+            return priority;
+        }
+
+        /// <summary>
+        /// The hand of a reactor that isn't producing: the job if it has the power job, else the lowest (dispatch on,
+        /// damage control running); otherwise as before, right after its first task. A hand the dispatch can't give
+        /// jobs to (only picked when nobody else could) also runs it as before, or nobody would.
+        /// </summary>
+        internal static float NoPowerPriority(Character c, Item reactor, float normal)
+        {
+            if (!On) { return normal; }
+            if (DutyOf(c, out var item) == Duty.Power && item == reactor) { return Math.Max(normal, DutyPriority); }
+            return CanTake(c) ? Math.Min(normal, Config.MinPriority) : normal;
+        }
+
+        /// <summary>Fuel rods during damage control: only the bot with the power job.</summary>
+        internal static bool DefersFuel(Character c) => On && DutyOf(c) != Duty.Power;
+
+        /// <summary>The reactor isn't a repair target during damage control for anyone without the power job.</summary>
+        internal static bool KeepsOffReactor(Character c, Item item) => On && DamageControl.IsReactor(item) && DutyOf(c) != Duty.Power;
+
+        /// <summary>Repairing a device nobody is skilled enough for: only the bot given that device (dispatch on).</summary>
+        internal static bool MayForce(Character c, Item item) => !On || DutyItem(c) == item;
+
+        /// <summary>
+        /// A skill take-over of the reactor hands the power job over; otherwise the reactor isn't taken over. Not while the
+        /// reactor has its hand (overheating, or not producing while still working): the power job is that hand's only
+        /// (<see cref="Job.Designated"/>), so it would go straight back and leave two on the reactor.
+        /// </summary>
+        internal static bool AllowsTakeOver(Character fixer, Item item) =>
+            !On || !DamageControl.IsReactor(item) || (DutyOf(fixer) == Duty.Power && DamageControl.ReactorHand(item) == null);
+
+        /// <summary>The reactor's power job goes with the repair to the more skilled bot; the other one is free again.</summary>
+        internal static void HandOver(Character fixer, Character helper, Item item)
+        {
+            if (!On || !DamageControl.IsReactor(item) || !duties.TryGetValue(fixer, out var a) || a.Job.Duty != Duty.Power) { return; }
+            duties.Remove(fixer);
+            duties[helper] = new Assignment { Job = a.Job, Since = Timing.TotalTime };
+        }
+
+        /// <summary>
+        /// 2.17.1 (dispatch off): once the base is sealed, pumping out, then restoring power and life support, ahead of
+        /// everything but the first task; the reactor first without battery reserve; the leaks right after the first task.
+        /// </summary>
+        private static float Legacy(AIObjective objective, Character c, float priority)
+        {
+            // With the base sealed and power available, pumping out comes before repairs: drained rooms stop
+            // corroding the electronics and the oxygen generators can catch up.
+            if (objective is AIObjectivePumpWater && DamageControl.BaseSealed && DamageControl.FloodedRooms > 0 && DamageControl.HasPower)
+            {
+                return Math.Max(priority, Config.TopPriority - Config.Step / 2f);
+            }
+            // Once the base is sealed, restoring power and life support goes ahead of everything but the bot's first task.
+            // While breaches elsewhere still let water in, only devices that are out (or nearly) and not under water do.
+            // Without reactor power or battery reserve the reactor can't wait for that (one bot on it, the rest keep sealing).
+            if (objective is AIObjectiveRepairItems repairs && (DamageControl.BaseSealed || DamageControl.ReactorUrgent) &&
+                repairs.Targets.Any(t => (DamageControl.BaseSealed ? DamageControl.NeedsRestoring(t) :
+                        DamageControl.IsReactor(t) && !t.Repairables.Any(r => r.CurrentFixer != null && r.CurrentFixer != c)) &&
+                    AIObjectiveRepairItems.GetTargetPriority(t, c, AIObjectiveRepairItems.RequiredSuccessFactor) > 0f))
+            {
+                return Math.Max(priority, Config.TopPriority - Config.Step * 2f / 3f);
+            }
+            // Water still coming in: sealing the hull goes ahead of the other repairs. Fixing the electronics first
+            // only feeds the water more of them to corrode.
+            if (objective is AIObjectiveFixLeaks && DamageControl.Breaches > 0)
+            {
+                return Math.Max(priority, Config.TopPriority - Config.Step);
+            }
+            return priority;
+        }
+    }
+}

@@ -1,6 +1,9 @@
 using Barotrauma;
 using Barotrauma.Items.Components;
+using HarmonyLib;
 using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace CrewWorkPriorities
@@ -8,6 +11,8 @@ namespace CrewWorkPriorities
     /// <summary>The reactors: what they need, and whose hands they are in.</summary>
     internal static partial class DamageControl
     {
+        /// <summary>When each reactor's hand was picked (it keeps the job a while).</summary>
+        private static readonly Dictionary<Item, double> handSince = new Dictionary<Item, double>();
 
         public static ReactorNeed Need(Item reactor) => reactor != null && reactorNeeds.TryGetValue(reactor, out var need) ? need : ReactorNeed.None;
 
@@ -23,12 +28,18 @@ namespace CrewWorkPriorities
         /// <summary>The bot is the one assigned to some reactor.</summary>
         public static bool IsReactorHand(Character character) => character != null && reactorHands.ContainsValue(character);
 
+        /// <summary>Seconds since this reactor's hand was picked (infinite: it has none).</summary>
+        internal static double HandSeconds(Item reactor) =>
+            reactor != null && reactorHands.ContainsKey(reactor) && handSince.TryGetValue(reactor, out double since) ? Timing.TotalTime - since : double.PositiveInfinity;
+
         private static ReactorNeed Evaluate(Reactor reactor)
         {
             // A broken reactor is a repair job first.
             if (reactor.Item.Condition <= 0f) { return ReactorNeed.None; }
-            // Under automatic control the reactor cools itself (and a bot wouldn't touch it anyway).
-            if (ShipFacts.IsOverheating(reactor)) { return reactor.AutoTemp ? ReactorNeed.None : ReactorNeed.Overheat; }
+            // Under automatic control the reactor cools itself (and a bot of its own accord leaves that on), unless it
+            // can't before the meltdown: then a hand goes, whose skill speeds the control up while it stands there, if
+            // that is in time (Meltdown.AutoTooSlow, HandCoolSeconds).
+            if (ShipFacts.IsOverheating(reactor)) { return reactor.AutoTemp && !Meltdown.AutoTooSlow(reactor) ? ReactorNeed.None : ReactorNeed.Overheat; }
             if (ShipFacts.IsProducing(reactor)) { return ReactorNeed.None; }
             // Another reactor already feeds the grid: leave the spare alone.
             if (ReactorOnline) { return ReactorNeed.None; }
@@ -62,22 +73,58 @@ namespace CrewWorkPriorities
                 if (Character.CharacterList.Any(c => c.IsPlayer && !c.IsDead && c.SelectedItem == item)) { continue; }
                 var hand = PickHand(item, reactor, previous);
                 if (hand == null) { continue; }
+                if (hand != previous) { handSince[item] = Timing.TotalTime; }
                 reactorHands[item] = hand;
-                if (reactor.LastUserWasPlayer && LastUserSetter != null)
+                if (reactor.LastUserWasPlayer && WasPlayerSetter != null)
                 {
-                    LastUserSetter.Invoke(reactor, new object[] { null });
-                    if (reactor.LastUserWasPlayer) { WasPlayerSetter?.Invoke(reactor, new object[] { false }); }
+                    // Only the player flag stops vanilla bots (AIObjectiveOperateItem, ReactorBase.CrewAIOperate). Clearing
+                    // LastUser too (up to 2.17.1) set the temperature ranges to the narrowest (fire from 60, meltdown from
+                    // 70) until the hand reached the controls.
+                    WasPlayerSetter.Invoke(reactor, new object[] { false });
                     string why = need == ReactorNeed.Overheat ? $"過熱（溫度 {reactor.Temperature:0}）" : "沒有供電";
-                    DebugConsole.NewMessage($"[CWP] {item.Name}{why}，玩家不在控制台 → 交給 {hand.Name} 接手", Color.Orange);
+                    string range = OptimalRange(reactor) is Vector2 optimal ? $"，保留 {reactor.LastUser?.Name ?? "上一位"} 的溫度範圍（最佳 {optimal.X:0}–{optimal.Y:0}）" : "";
+                    DebugConsole.NewMessage($"[CWP] {item.Name}{why}，玩家不在控制台 → 交給 {hand.Name} 接手（只清「玩家用過」{range}）", Color.Orange);
                     Speech.Say(hand, Talk.Report, Topic.Damage, $"{item.Name}{why}，我來接手！", $"cwpreactor{item.ID}", 60f, fresh: true);
                 }
             }
         }
 
+        private static readonly FieldInfo OptimalField = AccessTools.Field(typeof(Reactor), "optimalTemperature");
+        private static readonly FieldInfo AllowedField = AccessTools.Field(typeof(Reactor), "allowedTemperature");
+        private static readonly FieldInfo MeltdownTimerField = AccessTools.Field(typeof(Reactor), "meltDownTimer");
+
+        private static Vector2? OptimalRange(Reactor reactor) => OptimalField?.GetValue(reactor) is Vector2 v ? v : null;
+
+        /// <summary>The temperature range the meltdown timer doesn't run in (vanilla's private allowedTemperature, by the last user's skill).</summary>
+        internal static Vector2? AllowedRange(Reactor reactor) => AllowedField?.GetValue(reactor) is Vector2 v ? v : null;
+
+        /// <summary>
+        /// Seconds until the reactor melts down (infinite unless above its allowed temperature): vanilla's meltdown timer
+        /// runs 1-2 per second by condition up to <see cref="Reactor.MeltdownDelay"/> (Reactor.UpdateFailures), switched off
+        /// too until the temperature is back in range (2.18.0 review: switching it off ended the evacuation at once).
+        /// </summary>
+        public static float MeltdownSeconds(Reactor reactor)
+        {
+            if (reactor?.Item == null || reactor.Item.Condition <= 0f) { return float.PositiveInfinity; }
+            if (AllowedField?.GetValue(reactor) is not Vector2 allowed || reactor.Temperature <= allowed.Y) { return float.PositiveInfinity; }
+            float timer = MeltdownTimerField?.GetValue(reactor) is float t ? t : 0f;
+            float rate = MathHelper.Lerp(2f, 1f, reactor.Item.MaxCondition > 0f ? reactor.Item.Condition / reactor.Item.MaxCondition : 1f);
+            return Math.Max(0f, reactor.MeltdownDelay - timer) / rate;
+        }
+
+        /// <summary>
+        /// The reactor's hand: skill first, whoever is at the controls stays. With fire safety, controls in the flames
+        /// aren't for the badly hurt or the burnt, and nobody being taken out of the flames is picked while anyone else
+        /// can be (2.17.1 picked anyone, and a reactor without a hand keeps the player's claim and melts down). With
+        /// damage control dispatching, a reactor without power goes to a bot the dispatch can give the power job to.
+        /// </summary>
         private static Character PickHand(Item item, Reactor reactor, Character previous)
         {
-            Character best = null;
-            float bestScore = float.NegativeInfinity;
+            Character best = null, held = null, spare = null;
+            float bestScore = float.NegativeInfinity, spareScore = float.NegativeInfinity;
+            bool safety = FireSafety.On;
+            bool inFlames = safety && !FireSafety.Clear(item);
+            bool dispatched = Dispatch.On && Need(item) == ReactorNeed.NoPower;
             foreach (var c in Character.CharacterList)
             {
                 if (!c.IsBot || !WorldState.IsAvailable(c) || c.AIController is not HumanAIController ai) { continue; }
@@ -87,7 +134,13 @@ namespace CrewWorkPriorities
                 if (!Config.IsManagedBot(c) || Config.GetProfile(c) == null) { continue; }
                 var operate = manager.Objectives.OfType<AIObjectiveOperateItem>().FirstOrDefault(o => o.Component == reactor);
                 if (operate == null) { continue; }
-                if (item.CurrentHull != null && ai.UnsafeHulls.Contains(item.CurrentHull)) { continue; }
+                // A room unsafe only for its fire: the hand goes if the controls are clear or it can touch them and get out
+                // (otherwise only the fire-fighters, who ignore fire, could ever be picked).
+                if (item.CurrentHull != null && ai.UnsafeHulls.Contains(item.CurrentHull) &&
+                    !(safety && FireSafety.UnsafeOnlyForFire(c, item.CurrentHull) && FireSafety.HandMayOverride(c, reactor, Need(item) == ReactorNeed.Overheat)))
+                {
+                    continue;
+                }
                 // Vanilla bots below this skill never load fuel rods.
                 if (reactor.AvailableFuel <= 0f && reactor.DegreeOfSuccess(c) <= RefuelSkill) { continue; }
                 // Skill first; whoever is already at the controls stays; bots tied up by emergencies or orders come last.
@@ -95,14 +148,38 @@ namespace CrewWorkPriorities
                 if (manager.CurrentObjective == operate) { score += 10f; }
                 else if (manager.CurrentObjective != null && manager.CurrentObjective.Priority >= AIObjectiveManager.LowestOrderPriority) { score -= 5f; }
                 if (c == previous) { score += 0.25f; }
+                // The fire team only when nobody else can (it was the fire-fighters taking turns at the controls in the flames).
+                if (safety && FireFighting.IsAssigned(c)) { score -= 20f; }
+                // Its power job is only for the hand (Dispatch.Job.Designated): one the dispatch can't use only if nobody else.
+                if (dispatched && !Dispatch.CanTake(c)) { score -= 15f; }
                 score -= Vector2.Distance(c.WorldPosition, item.WorldPosition) / 20000f;
+                // Fire safety, and out of a meltdown's blast (held there until it blows or cools): only if nobody else can. With
+                // the controls in the flames, one just out of them neither (live run 128: the hand went back and forth between
+                // two bots fresh from the flames, each sent back into a growing fire).
+                if ((safety && (FireSafety.Escaping(c) || (inFlames && (FireSafety.FreshFromFire(c, item) || Casualty.IsWounded(c) || c.Vitality < FireSafety.Settings.FightVitality / 100f * c.MaxVitality)))) ||
+                    Meltdown.Evacuating(c))
+                {
+                    if (score > spareScore)
+                    {
+                        spare = c;
+                        spareScore = score;
+                    }
+                    continue;
+                }
+                if (c == previous) { held = c; }
                 if (score > bestScore)
                 {
                     best = c;
                     bestScore = score;
                 }
             }
-            return best;
+            // The hand keeps it a while (two fire-fighters took turns every 1-3 seconds), unless it no longer qualifies.
+            if (safety && held != null && best != held && handSince.TryGetValue(item, out double since) && Timing.TotalTime - since < Dispatch.Settings.Hold &&
+                !FireFighting.IsAssigned(held) && !(dispatched && !Dispatch.CanTake(held)))
+            {
+                return held;
+            }
+            return best ?? spare;
         }
     }
 }

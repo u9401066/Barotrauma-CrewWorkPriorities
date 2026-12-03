@@ -21,13 +21,13 @@ CWP stops loading the console shows `Package Error: Crew Work Priorities: Compil
   way vanilla reads them, `tags=` included), medicine by its treatment data, diving gear and tanks by tags, cabinets by
   what they hold and where they are, exits by doors and openings. `cwp_catalog` writes how every item was classified;
   `<Weapon>` in `priorities.xml` fixes a misrecognised weapon.
-- **Behaviour only, in isolated patches.** Harmony patches on 59 game methods, all bot behaviour (objective priorities and
+- **Behaviour only, in isolated patches.** Harmony patches on 69 game methods, all bot behaviour (objective priorities and
   validity, combat, rescue, steering, storage). A feature's error is caught and logged without stopping the others;
   a game method that no longer exists only disables that one patch.
 - **Server-side.** All of it runs where the bots are simulated (the server, or single player). Client-only mods
   (rendering, HUD, performance plugins) don't touch it.
 - **Every feature can be switched off** (`enabled="false"` in its section) if it clashes with another mod.
-- **Compatibility report.** At the first round start: `[CWP 相容] CWP 改了 59 個原版方法；…` lists other mods (C# and
+- **Compatibility report.** At the first round start: `[CWP 相容] CWP 改了 69 個原版方法；…` lists other mods (C# and
   Lua) that patch the same methods; `cwp_compat` shows it any time.
 
 ## Tested with
@@ -81,7 +81,12 @@ What can differ from sub to sub:
 
 - **Neurotrauma** and other medical overhauls: CWP's first aid follows the game's treatment data. With a different
   medical system bots may treat less well than that mod's own AI expects. If needed, switch off CWP's first aid for
-  non-medics in the profiles (`firstaid="false"`).
+  non-medics in the profiles (`firstaid="false"`). What CWP knows about a medical mod beyond its items' own data is in
+  `medical.xml`, one pack per mod: Neurotrauma CS, and its add-ons NT Medical Records, NTCS Mission Expansion and NTCS
+  Gene Adaptation (only read while the mod is enabled; `cwp_medical` lists what was read and any wrong id). With
+  Neurotrauma, where no blood pack can be made aboard, the medic also keeps a blood bank at sea (`<BloodBank>`): it draws
+  blood from healthy bots of the crew (never from a player; from an escort passenger only in an emergency), and a donor's
+  drawn blood isn't given back. Without Neurotrauma it does nothing.
 - **Other bot AI mods** (that rewrite objective priorities, following or combat) may fight over the same decisions. The
   compatibility report names them; disable one side's overlapping feature.
 - Bot chat lines and console logs are in Traditional Chinese (English lines in progress).

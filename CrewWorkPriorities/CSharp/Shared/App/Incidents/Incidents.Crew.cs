@@ -94,6 +94,7 @@ namespace CrewWorkPriorities
                     var pm = patientAI.ObjectiveManager;
                     if (pm.HasActiveObjective<AIObjectiveCombat>()) { return ("fighting", "傷患正在戰鬥（危急時會自己用身上的藥）"); }
                     if (pm.HasActiveObjective<AIObjectiveFindSafety>()) { return ("fleeing", "傷患正在逃離危險區"); }
+                    if (pm.HasActiveObjective<AIObjectiveAirPocket>()) { return ("fleeing", "傷患沒有潛水衣，正在躲水壓"); }
                     if (pm.HasActiveObjective<AIObjectiveRescue>()) { return ("selftreat", "傷患正在自我治療"); }
                 }
                 if (bot.GetDamageDoneByAttacker(patient) > 0)

@@ -9,7 +9,27 @@ namespace CrewWorkPriorities
     /// <summary>The forecast itself: vanilla's rules run ahead, second by second.</summary>
     internal static partial class Triage
     {
-        private static Outlook Forecast(Character c)
+        /// <summary>
+        /// Seconds until the bot passes out with <paramref name="extra"/> more vitality each second (negative: lost), as
+        /// for someone standing in flames (FireSafety). At most half a second old; not kept as the bot's outlook.
+        /// </summary>
+        internal static double Exposure(Character c, float extra)
+        {
+            if (!Settings.Enabled || c == null || c.Removed || c.IsDead || c.GodMode || c.CharacterHealth == null || c.CharacterHealth.Unkillable) { return double.PositiveInfinity; }
+            double now = Timing.TotalTime;
+            if (exposures.TryGetValue(c, out var known) && now - known.At < ExposureCache && Math.Abs(known.Extra - extra) < 0.5f) { return known.Down; }
+            if (exposures.Count > 64) { exposures.Clear(); }
+            double down = Forecast(c, extra).Unconscious;
+            exposures[c] = (now, extra, down);
+            return down;
+        }
+
+        private const double ExposureCache = 0.5;
+        private static readonly Dictionary<Character, (double At, float Extra, double Down)> exposures = new Dictionary<Character, (double, float, double)>();
+
+        /// <param name="extra">More vitality each second (negative: lost), such as standing in flames.</param>
+        /// <param name="trend">Also the vitality measured falling (false: the rules alone, for a donor just drawn).</param>
+        private static Outlook Forecast(Character c, float extra = 0f, bool trend = true)
         {
             var health = c.CharacterHealth;
             var result = new Outlook();
@@ -56,14 +76,14 @@ namespace CrewWorkPriorities
             float recovery = 1f / (1f + c.GetStatValue(StatTypes.DebuffDurationMultiplier));
             float min = health.MinVitality;
             var start = parts.ToList();
-            float own = Run(0f);
+            float own = Run(extra);
             // Falling faster than that explains: the rest on top of it.
-            if (Slope(c) is float slope && slope < own - Math.Max(TrendStart * 2f, -own * 0.25f))
+            if (trend && Slope(c) is float slope && slope < own - Math.Max(TrendStart * 2f, -own * 0.25f))
             {
                 parts.Clear();
                 parts.AddRange(start);
                 result = new Outlook { Trend = true };
-                Run(slope - own);
+                Run(extra + slope - own);
             }
             return result;
 

@@ -4,19 +4,28 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// Gets a blood analyser (at least half charged), walks up to a crewmate and uses it on them, like a player does
-    /// from the health screen; <see cref="BloodTypes"/> remembers the result. Done once their type is known.
+    /// from the health screen; <see cref="BloodTypes"/> remembers the result. Done once their type is known. When their
+    /// ID card has room for a donor card and a cartridge (bloodcollector) can be had, it goes into the analyser first,
+    /// as a player would: Neurotrauma then puts the donor card into the ID card, where NT Medical Records reads it (an
+    /// empty analyser only shows the type in the readout). Without one the test is made all the same.
     /// </summary>
     internal sealed class AIObjectiveBloodTest : AIObjective
     {
-        private static readonly Identifier Analyser = "bloodanalyzer".ToIdentifier();
         private const float Reach = 120f;
+        internal static readonly Identifier Cartridge = "bloodcollector".ToIdentifier();
 
         public override Identifier Identifier { get; set; } = "cwp blood test".ToIdentifier();
         public readonly Character Target;
         public string Failure { get; private set; }
+        /// <summary>Failed because vanilla's go-to gave up on the way to them (an unsafe room): retried soon, not after 5 minutes.</summary>
+        public bool Unreachable { get; private set; }
+        /// <summary>A cartridge went in for this test (for the log and the test harness).</summary>
+        public bool Loaded { get; private set; }
         private readonly float priority;
-        private AIObjectiveGetItem getItem;
+        private AIObjectiveGetItem getItem, getCartridge;
         private AIObjectiveGoTo goTo;
+        /// <summary>No cartridge to be had (none aboard, or it wouldn't go in): tested without one.</summary>
+        private bool noCartridge;
 
         public AIObjectiveBloodTest(Character character, AIObjectiveManager manager, Character target, float priority) : base(character, manager, 1f)
         {
@@ -45,25 +54,54 @@ namespace CrewWorkPriorities
 
         public override void Act(float deltaTime)
         {
-            var analyser = character.Inventory?.FindItem(i => i.Prefab.Identifier == Analyser && i.ConditionPercentage >= 50f, recursive: true);
+            // Neurotrauma's own check is on the charge itself (condition), not the percentage.
+            var analyser = character.Inventory?.FindItem(i => i.Prefab.Identifier == BloodTypes.Analyser && i.Condition >= BloodTypes.AnalyserCharge, recursive: true);
             if (analyser == null)
             {
-                TryAddSubObjective(ref getItem, () => new AIObjectiveGetItem(character, Analyser, objectiveManager, equip: true),
+                TryAddSubObjective(ref getItem, () => new AIObjectiveGetItem(character, BloodTypes.Analyser, objectiveManager, equip: true),
                     onCompleted: () => RemoveSubObjective(ref getItem),
                     onAbandon: () => Fail("拿不到能用的血液分析儀"));
                 return;
+            }
+            if (!noCartridge && !Loaded && analyser.OwnInventory is ItemInventory slot && slot.IsEmpty() && CardFits(Target))
+            {
+                var cartridge = character.Inventory.FindItem(i => i.Prefab.Identifier == Cartridge, recursive: true);
+                if (cartridge == null)
+                {
+                    TryAddSubObjective(ref getCartridge, () => new AIObjectiveGetItem(character, Cartridge, objectiveManager, equip: false),
+                        onCompleted: () => RemoveSubObjective(ref getCartridge),
+                        onAbandon: () =>
+                        {
+                            RemoveSubObjective(ref getCartridge);
+                            noCartridge = true;
+                        });
+                    return;
+                }
+                if (slot.TryPutItem(cartridge, character)) { Loaded = true; }
+                else { noCartridge = true; }
             }
             if (character.CurrentHull != Target.CurrentHull || Microsoft.Xna.Framework.Vector2.Distance(character.WorldPosition, Target.WorldPosition) > Reach)
             {
                 TryAddSubObjective(ref goTo, () => new AIObjectiveGoTo(Target, character, objectiveManager, repeat: false, getDivingGearIfNeeded: false) { SpeakIfFails = false },
                     onCompleted: () => RemoveSubObjective(ref goTo),
-                    onAbandon: () => Fail($"走不到 {Target.Name} 身邊"));
+                    onAbandon: () =>
+                    {
+                        Unreachable = true;
+                        Fail($"走不到 {Target.Name} 身邊");
+                    });
                 return;
             }
             var torso = Target.AnimController?.GetLimb(LimbType.Torso) ?? Target.AnimController?.MainLimb;
             analyser.ApplyTreatment(character, Target, torso);
             if (BloodTypes.Known(Target) == null) { Fail("分析儀沒有結果"); }
         }
+
+        /// <summary>
+        /// The donor card would land in their ID card: Neurotrauma puts it into the first slot of the first item they
+        /// carry (the ID card) when that slot is free, else into the analyser (NTItemsData, "bloodanalyzer").
+        /// </summary>
+        internal static bool CardFits(Character c) =>
+            c?.Inventory?.GetItemAt(0) is Item card && card.OwnInventory != null && card.OwnInventory.GetItemAt(0) == null;
 
         private void Fail(string why)
         {

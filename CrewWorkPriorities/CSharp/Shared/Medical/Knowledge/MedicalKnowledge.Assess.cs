@@ -1,5 +1,6 @@
 using Barotrauma;
 using Barotrauma.Items.Components;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -7,9 +8,13 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// A medic looking a patient over before treating (a passenger): each problem worth naming, the item this medic
-    /// would use on it and how many are aboard, or why nothing aboard helps (another step first, a missing item,
-    /// surgery, or no known treatment at all). Asked like vanilla asks, with this medic's filters. What only a health
-    /// scanner shows (Neurotrauma's organ damage) only with one on the medic.
+    /// would use on it, picked as vanilla's rescuer scores them (or the step before: the bandage, then the cast; the
+    /// painkiller, then the wrench) and how many are aboard, or why nothing it can get helps (another step first and
+    /// what makes it, a skill the medic lacks, a missing item or one it can't take, given already and working, not with
+    /// something else there, surgery, no known treatment at all, or medical.xml's &lt;Chronic&gt; note such as "only the
+    /// destination can cure it", also for what costs no vitality, a tainted gene). Asked like vanilla asks, with this
+    /// medic's filters. What only a health scanner shows (Neurotrauma's organ damage) only with one on the medic; what
+    /// medical.xml says to &lt;Ignore&gt;, or what needs nothing where it is (a dirty bandage without a wound), not at all.
     /// </summary>
     internal static partial class MedicalKnowledge
     {
@@ -19,46 +24,96 @@ namespace CrewWorkPriorities
             public string Name;
             /// <summary>What this medic would use now (default when nothing aboard helps).</summary>
             public Identifier Item;
+            /// <summary>What <see cref="Item"/> is the step before (the cast after the bandage; default: it treats it).</summary>
+            public Identifier Then;
             public int Aboard;
             /// <summary>Why nothing aboard helps (null: <see cref="Item"/> is the plan).</summary>
             public string Problem;
         }
 
-        internal static List<Finding> Assess(Character patient, Character medic, float minStrength = 5f)
+        /// <param name="scanner">Whether the medic has a health scanner (null: look in its inventory; the test harness says).</param>
+        internal static List<Finding> Assess(Character patient, Character medic, float minStrength = 5f, bool? scanner = null)
         {
             var list = new List<Finding>();
             var health = patient?.CharacterHealth;
             if (health == null || medic == null) { return list; }
             var usable = new Dictionary<Identifier, float>();
             var present = health.GetAllAfflictions().Where(x => x.Strength > 0f).Select(x => x.Identifier).ToHashSet();
-            bool scanner = medic.Inventory?.FindItem(i => i.GetComponent<StatusHUD>() != null, recursive: true) != null;
+            bool scans = scanner ?? medic.Inventory?.FindItem(i => i.GetComponent<StatusHUD>() != null, recursive: true) != null;
             foreach (var a in health.GetAllAfflictions().Where(a => a.Strength >= minStrength && !a.Prefab.IsBuff).OrderByDescending(a => a.Strength))
             {
-                if (Of(a.Identifier) is not Condition c || !c.Matters || (c.Hidden && !(scanner && c.ScannerShows)) || (c.Danger <= 0f && a.Strength < 20f)) { continue; }
-                // Harmless and nothing treats it (a blood type, a mod's marker): not a problem.
-                if (c.Danger <= 0f && !c.Remedies.Any(r => r.Effect > 0f)) { continue; }
+                if (Of(a.Identifier) is not Condition c || Ignored(a.Identifier) || !c.Matters || (c.Hidden && !(scans && c.ScannerShows)) || (c.Danger <= 0f && a.Strength < 20f)) { continue; }
+                // Harmless and nothing treats it (a blood type, a mod's marker): not a problem, unless medical.xml says
+                // what it is (<Chronic>: a tainted gene costs no vitality, but taking the gene out helps).
+                if (c.Danger <= 0f && !c.Remedies.Any(r => r.Effect > 0f) && Chronic(a.Identifier) == null) { continue; }
+                // A donor's drawn blood and the faster heartbeat after it (the blood bank): they go away by themselves, nothing is given for them.
+                if (BloodBank.ExemptFrom(patient, a)) { continue; }
                 var finding = new Finding { Affliction = a, Name = a.Prefab.Name.Value };
-                health.GetSuitableTreatments(usable, medic, health.GetAfflictionLimb(a), ignoreHiddenAfflictions: false, checkTreatmentThreshold: true, checkTreatmentSuggestionThreshold: false);
-                var item = usable.Where(p => p.Value > 0f && Treats(p.Key, a) && CountAboard(p.Key) > 0).OrderByDescending(p => p.Value).Select(p => p.Key).FirstOrDefault();
+                var limb = health.GetAfflictionLimb(a);
+                Lookup(health, usable, medic, limb);
+                // What vanilla's rescuer would use on it: the best of its value here times how well it counts against this
+                // affliction, a step as what it opens (the painkiller before the wrench outscores the bandage that only holds
+                // a dislocation), among what this medic can get.
+                var item = Identifier.Empty;
+                var then = Identifier.Empty;
+                float best = 0f;
+                foreach (var (id, value) in usable)
+                {
+                    if (value <= 0f) { continue; }
+                    var (against, step) = Against(a, id, health, limb, medic);
+                    if (value * against <= best || !Stocked(id, medic, patient)) { continue; }
+                    (item, best) = (id, value * against);
+                    then = step?.Item ?? Identifier.Empty;
+                }
                 if (!item.IsEmpty)
                 {
                     finding.Item = item;
+                    finding.Then = then;
                     finding.Aboard = CountAboard(item);
                 }
                 else
                 {
-                    var helping = c.Remedies.Where(r => r.Effect > 0f).ToList();
-                    var first = helping.FirstOrDefault(r => !IsSurgical(r) && Aboard(r.Item) && Split(r.Requires).Any(id => !present.Contains(id)));
-                    var missing = helping.Where(r => !IsSurgical(r) && !Aboard(r.Item)).Select(r => ItemPrefab.Prefabs.TryGet(r.Item, out var p) ? p.Name.Value : r.Item.Value).Distinct().Take(2).ToList();
-                    finding.Problem = helping.Count == 0 ? "船上沒有治法"
-                        : first != null ? $"要先有{string.Join("、", Split(first.Requires).Where(id => !present.Contains(id)).Select(Name))}"
+                    var helping = Helping(c);
+                    var o = Options(helping, health, a);
+                    // Too little of it to treat yet (blood loss below 30), or nothing to do about it there (a dirty bandage on
+                    // a limb without a wound): not a problem now.
+                    if ((o.Early || o.NotNeeded) && Chronic(a.Identifier) == null) { continue; }
+                    var first = o.Steps.FirstOrDefault(r => !IsSurgical(r) && Stocked(r.Item, medic, patient));
+                    var unskilled = o.Open.FirstOrDefault(r => !IsSurgical(r) && Aboard(r.Item) && !Skilled(r, medic, health));
+                    var missing = o.Open.Where(r => !IsSurgical(r) && !Aboard(r.Item)).Select(r => ShortName(r.Item)).Distinct().Take(2).ToList();
+                    var unreachable = o.Open.Where(r => !IsSurgical(r) && Aboard(r.Item) && !Stocked(r.Item, medic, patient)).Select(r => ShortName(r.Item)).Distinct().Take(2).ToList();
+                    finding.Problem = Chronic(a.Identifier) is string note ? note
+                        : helping.Count == 0 ? "船上沒有治法"
+                        : first != null ? (CouldUse(first, medic) ? FirstNeed(first, health, a, medic, brief: true) : SkillNeed(first, health, a, medic, brief: true))
+                        : unskilled != null ? SkillNeed(unskilled, health, a, medic, brief: true)
                         : missing.Count > 0 ? $"缺{string.Join("、", missing)}"
+                        : unreachable.Count > 0 ? $"{string.Join("、", unreachable)}拿不到"
+                        : o.Waiting != null ? (o.Waiting.Temporary && o.Waiting.Then.Length > 0 ? $"已暫時處置，之後要{o.Waiting.Then}" : "已處理，等藥效")
+                        : o.Forbidden != null ? $"有{ForbiddenBy(o.Forbidden, present)}，不能用{ShortName(o.Forbidden.Item)}"
                         : helping.Any(IsSurgical) ? "要開刀" : "現在用不上";
                 }
                 list.Add(finding);
             }
             return list;
         }
+
+        /// <summary>
+        /// How vanilla's rescuer counts the item against this affliction there (AfflictionPrefab.GetTreatmentSuitability
+        /// with CWP's postfix): its own declaration, else CWP's entry that holds there, or the step it is towards (with
+        /// the treatment that step opens).
+        /// </summary>
+        private static (float Against, Remedy Step) Against(Affliction a, Identifier item, CharacterHealth health, Limb limb, Character medic)
+        {
+            if (!ItemPrefab.Prefabs.TryGet(item, out var prefab)) { return (0f, null); }
+            float declared = Math.Max(prefab.GetTreatmentSuitability(a.Identifier), prefab.GetTreatmentSuitability(a.Prefab.AfflictionType));
+            if (declared > 0f) { return (declared, null); }
+            float own = OwnEffect(a.Prefab, item, health, limb);
+            float step = StepEffect(a.Prefab, item, health, limb, medic);
+            return step > own ? (step, StepThen(item, a, health, medic)) : (own, null);
+        }
+
+        /// <summary>The item's name alone (the reports to the crew).</summary>
+        private static string ShortName(Identifier item) => ItemPrefab.Prefabs.TryGet(item, out var p) ? p.Name.Value : item.Value;
 
         /// <summary>How many usable ones are aboard our sub or on one of us (bags too).</summary>
         internal static int CountAboard(Identifier item) =>

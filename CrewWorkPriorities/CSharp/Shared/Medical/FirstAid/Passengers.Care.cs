@@ -46,9 +46,9 @@ namespace CrewWorkPriorities
         /// <summary>A medic has looked this passenger over (the first look happens even with nothing to give).</summary>
         internal static bool Charted(Character p) => charts.ContainsKey(p);
 
-        /// <summary>Dying within the forecast, or so weak it can't wait.</summary>
+        /// <summary>Dying within the forecast, or so weak it can't wait (not while paused in a stasis bag).</summary>
         internal static bool Urgent(Character p) =>
-            p != null && !p.IsDead && (Triage.Of(p).Death < Triage.Settings.Horizon || AIObjectiveRescueAll.GetVitalityFactor(p) < Settings.UrgentBelow);
+            p != null && !p.IsDead && !Triage.Held(p) && (Triage.Of(p).Death < Triage.Settings.Horizon || AIObjectiveRescueAll.GetVitalityFactor(p) < Settings.UrgentBelow);
 
         /// <summary>Who looks after passengers while it isn't urgent: a medic; without one awake, the managed bot best at medicine.</summary>
         private static bool IsCaretaker(Character bot)
@@ -96,6 +96,13 @@ namespace CrewWorkPriorities
             }
         }
 
+        /// <summary>
+        /// <see cref="Ration"/> would keep this supply from the passenger now (not urgent, the last few aboard). The step
+        /// engine asks before a first step: no bandage goes on for a cast the crew keeps.
+        /// </summary>
+        internal static bool Keeps(Character p, Character medic, Identifier item) =>
+            Settings.Report && Settings.Reserve > 0 && medic != p && IsPassenger(p) && !Urgent(p) && MedicalKnowledge.CountAboard(item) <= Settings.Reserve;
+
         private static void Examine(Character p, Character medic, bool urgent)
         {
             double now = Timing.TotalTime;
@@ -130,7 +137,7 @@ namespace CrewWorkPriorities
         }
 
         private static string Line(MedicalKnowledge.Finding f) =>
-            $"{f.Name} {f.Affliction.Strength:0}（{f.Problem ?? $"用{ItemName(f.Item)}，船上 {f.Aboard}"}）";
+            $"{f.Name} {f.Affliction.Strength:0}（{f.Problem ?? $"用{ItemName(f.Item)}{(f.Then.IsEmpty ? "" : $"再用{ItemName(f.Then)}")}，船上 {f.Aboard}"}）";
 
         private static string ItemName(Identifier id) => ItemPrefab.Prefabs.TryGet(id, out var prefab) ? prefab.Name.Value : id.Value;
 

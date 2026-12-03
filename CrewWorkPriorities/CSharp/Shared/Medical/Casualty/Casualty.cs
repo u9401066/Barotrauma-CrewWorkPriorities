@@ -109,7 +109,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Work a badly hurt bot leaves for later: leaks, repairs, ammo, turrets, cleanup, pumping, treating someone else,
-        /// CWP's own errands (except suiting up and medicine).
+        /// CWP's own errands (except suiting up and medicine), and with fire safety fires (unless nobody else can go).
         /// </summary>
         internal static bool Defers(Character c, AIObjective objective)
         {
@@ -118,10 +118,12 @@ namespace CrewWorkPriorities
             {
                 case AIObjectiveSeekCare:
                 case AIObjectiveFindSafety:
-                case AIObjectiveExtinguishFires:
                 case AIObjectiveFindDivingGear:
                 case AIObjectiveCombat:
                     return false;
+                // Fire safety: fires are left to others while there's anyone else for the fire team.
+                case AIObjectiveExtinguishFires:
+                    return FireSafety.WoundedLeaveFires;
                 case AIObjectiveRescueAll all:
                     // Treating itself goes on; others wait for someone who isn't bleeding out.
                     return !all.Targets.Contains(c);

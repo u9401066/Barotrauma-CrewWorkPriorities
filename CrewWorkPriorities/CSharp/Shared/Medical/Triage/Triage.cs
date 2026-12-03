@@ -20,6 +20,7 @@ namespace CrewWorkPriorities
     ///   said "70 s" for someone who had 140). The idea of watching the
     ///   vitality comes from the HealthTimer mod (3842136273); none of its code is used.
     /// Passing out: vitality 0. Death: the character's minimum vitality (minus its maximum for anyone with a job).
+    /// Someone paused in a stasis bag (medical.xml &lt;Hold&gt;) counts as stable: not urgent, not critical.
     /// </summary>
     internal static partial class Triage
     {
@@ -80,6 +81,7 @@ namespace CrewWorkPriorities
         public static void Reset()
         {
             outlooks.Clear();
+            exposures.Clear();
             tracks.Clear();
             called.Clear();
             parts.Clear();
@@ -89,17 +91,29 @@ namespace CrewWorkPriorities
 
         // ---------------------------------------------------------------- asking
 
-        /// <summary>The forecast, at most a second old.</summary>
+        /// <summary>
+        /// The forecast, at most a second old. Someone paused (medical.xml &lt;Hold&gt;: Neurotrauma's stasis bag) is
+        /// stable for now: in stasis Neurotrauma adds cardiac and respiratory arrest every update, so the numbers said
+        /// "dying" and the medic kept rushing to a patient nothing can be done for until the bag comes off. A donor just
+        /// drawn for the blood bank (<see cref="BloodBank.Exempt"/>: not bleeding, the heart beating normally) is forecast by
+        /// the rules alone: the vitality Neurotrauma takes for the drawn blood while it comes back isn't a trend to act on.
+        /// </summary>
         internal static Outlook Of(Character c)
         {
             if (!Settings.Enabled || c == null || c.Removed || c.IsDead || c.GodMode || c.CharacterHealth == null || c.CharacterHealth.Unkillable) { return Fine; }
             double now = Timing.TotalTime;
             if (outlooks.TryGetValue(c, out var known) && now - known.At < CacheTime) { return known; }
             if (outlooks.Count > 256) { outlooks.Clear(); }
-            var outlook = Forecast(c);
+            var outlook = Held(c) ? new Outlook() : Forecast(c, trend: !BloodBank.Exempt(c));
             outlook.At = now;
             return outlooks[c] = outlook;
         }
+
+        /// <summary>Forecast again on the next ask (the test harness changes afflictions within the second).</summary>
+        internal static void Forget(Character c) => outlooks.Remove(c);
+
+        /// <summary>Paused (medical.xml &lt;Hold&gt;, a stasis bag): nothing to rush for, whatever the numbers say.</summary>
+        internal static bool Held(Character c) => c != null && MedicalKnowledge.OnHold(c) != null;
 
         /// <summary>Passing out soon, or down and dying: goes before wounds that can wait.</summary>
         internal static bool Urgent(Character c)
@@ -108,9 +122,9 @@ namespace CrewWorkPriorities
             return o.Death < Settings.Horizon || o.Unconscious < Settings.Soon;
         }
 
-        /// <summary>Down, badly hurt, bleeding hard or about to pass out.</summary>
+        /// <summary>Down, badly hurt, bleeding hard or about to pass out (not while paused in a stasis bag).</summary>
         internal static bool Critical(Character c) =>
-            c.IsIncapacitated || c.Bleeding > HeavyBleeding || AIObjectiveRescueAll.GetVitalityFactor(c) < Patients.CriticalVitality || Urgent(c);
+            !Held(c) && (c.IsIncapacitated || c.Bleeding > HeavyBleeding || AIObjectiveRescueAll.GetVitalityFactor(c) < Patients.CriticalVitality || Urgent(c));
 
         /// <summary>
         /// Who first: the smaller number. Dying: the seconds left. Then passing out, then the rest by their vitality now.

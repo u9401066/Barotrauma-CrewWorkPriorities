@@ -196,10 +196,12 @@ namespace CrewWorkPriorities
         /// <summary>
         /// Corroding under water in a room that gets pumped out (not a ballast/wet room): a repair now only lasts until
         /// the water eats it again, an endless loop while the leaks stay open. It waits for the pumps, except a broken
-        /// critical device once every breach is sealed (it may be what powers the pumps).
+        /// critical device once every breach is sealed (it may be what powers the pumps); with <see cref="Dispatch"/>,
+        /// once its own pool is sealed (the rest of the sub needn't be).
         /// </summary>
         public static bool WaitsForPumps(Item item) =>
-            Submerged(item) && item.CurrentHull is Hull hull && !hull.IsWetRoom && !(Breaches == 0 && item.Condition <= 0f && IsCritical(item));
+            Submerged(item) && item.CurrentHull is Hull hull && !hull.IsWetRoom &&
+            !((Dispatch.Settings.Enabled ? PoolSealed(hull) : Breaches == 0) && item.Condition <= 0f && IsCritical(item));
 
         /// <summary>
         /// Restoring it goes ahead of the leaks once the base is sealed: a critical device that isn't waiting for the
@@ -220,10 +222,11 @@ namespace CrewWorkPriorities
         {
             switch (objective)
             {
+                // Dispatch: the most urgent pool and the biggest hole first (by rank; time shares are all 1 under 30 s).
                 case AIObjectiveFixLeak fix when fix.Leak != null:
-                    return fix.Leak.linkedTo.OfType<Hull>().Select(RingWeight).DefaultIfEmpty(MinWeight).Max();
+                    return Dispatch.Settings.Enabled ? LeakWeight(fix.Leak) : fix.Leak.linkedTo.OfType<Hull>().Select(RingWeight).DefaultIfEmpty(MinWeight).Max();
                 case AIObjectiveRepairItem repair when repair.Item != null:
-                    return ItemWeight(repair.Item);
+                    return Dispatch.DutyItem(repair.character) == repair.Item ? 1f : ItemWeight(repair.Item);
                 default:
                     return 1f;
             }

@@ -11,8 +11,10 @@ namespace CrewWorkPriorities
     {
         /// <summary>
         /// "hurt dislocation:100:LeftArm pneumothorax:60 …": the afflictions on a bot that isn't a medic (limb only for
-        /// those on a limb, torso by default). Every 5 seconds for two minutes: each affliction's strength, what the
-        /// patient and the medic are doing, and the Neurotrauma line (how often a treatment got the torso).
+        /// those on a limb, torso by default). Every 5 seconds for two minutes: each affliction's strength, the states the
+        /// medical rules look at (a bandage, a cast, a drug still working: one dose shows as one rise and fall), how many
+        /// of each known treatment were used up since the start, what the patient and the medic are doing, and the
+        /// Neurotrauma line (how often a treatment got the torso).
         /// </summary>
         private static void HurtScenario(string[] parts)
         {
@@ -34,6 +36,9 @@ namespace CrewWorkPriorities
                 given.Add(prefab.Identifier.Value);
             }
             Log($"情境 hurt：{patient.Name}（{patient.Info?.Job?.Prefab.Identifier}）{string.Join("、", parts.Skip(2))}；醫師 {medic?.Name ?? "沒有"}");
+            var states = MedicalKnowledge.ConditionAfflictions();
+            var items = given.SelectMany(id => MedicalKnowledge.RemediesFor(id.ToIdentifier()).Select(r => r.Item)).Distinct().ToList();
+            var before = items.ToDictionary(i => i, MedicalKnowledge.CountAboard);
             for (int t = 5; t <= 120; t += 5)
             {
                 int sec = t;
@@ -43,7 +48,12 @@ namespace CrewWorkPriorities
                         .Where(a => a.Strength >= 1f && !a.Prefab.IsBuff)
                         .GroupBy(a => a.Identifier.Value)
                         .Select(g => $"{g.Key} {g.Max(a => a.Strength):0}{(given.Contains(g.Key) ? "*" : "")}");
+                    var health = patient.CharacterHealth;
+                    var shown = health.GetAllAfflictions().Where(a => a.Strength >= 1f && a.Prefab.IsBuff && states.Contains(a.Identifier))
+                        .Select(a => $"{a.Identifier} {a.Strength:0}{(a.Prefab.LimbSpecific && health.GetAfflictionLimb(a) is Limb l ? $"@{MedicalKnowledge.MainLimb(l.type)}" : "")}");
+                    var used = items.Select(i => (i, n: before[i] - MedicalKnowledge.CountAboard(i))).Where(x => x.n > 0).Select(x => $"{x.i}×{x.n}");
                     Log($"情境 hurt +{sec}s：{patient.Name} 生命 {AIObjectiveRescueAll.GetVitalityFactor(patient):0}%｜{string.Join("、", afflictions)}" +
+                        $"｜狀態：{string.Join("、", shown)}｜用掉：{string.Join("、", used)}" +
                         $"｜{patient.Name} 做 {Doing(patient)}｜{medic?.Name ?? "（沒有醫師）"} 做 {Doing(medic)}｜{NeurotraumaCare.Summary()}");
                 });
             }

@@ -78,7 +78,7 @@ namespace CrewWorkPriorities
         /// The best suits aboard (by price: a combat or abyss suit over a plain one, modded ones too), one per player aboard
         /// without a suit on: bots take the others first, so the player finds a good one. Only a cost, never a ban.
         /// </summary>
-        private static bool KeptForPlayers(Item gear)
+        internal static bool KeptForPlayers(Item gear)
         {
             double now = Timing.TotalTime;
             if (now - keptAt > 5.0)
@@ -102,21 +102,27 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// AIObjectiveGetItem.FindTargetItem prefix: for diving gear (<see cref="AIObjectiveFindDivingGear"/>) the cost is
-        /// worked into vanilla's item priority, once per objective. Vanilla's depth rule stays (a factor of 1000).
+        /// worked into vanilla's item priority, once per objective. Vanilla's depth rule stays (a factor of 1000). While
+        /// the suit run decides for the bot (<see cref="SuitRun.Steer"/>), a suit search goes straight for its suit, or
+        /// gives up at once with none in time (false: vanilla's search is skipped); suits it can't reach in time count 0.
         /// </summary>
-        public static void FindTargetPrefix(AIObjectiveGetItem __instance)
+        public static bool FindTargetPrefix(AIObjectiveGetItem __instance)
         {
-            if (!__instance.IsFindDivingGearSubObjective || !Settings.Enabled || !Config.Enabled || !Config.IsAuthority) { return; }
+            if (!__instance.IsFindDivingGearSubObjective || !Config.Enabled || !Config.IsAuthority) { return true; }
             try
             {
                 var bot = __instance.character;
-                if (!Config.IsManagedBot(bot) || wrapped.TryGetValue(__instance, out _)) { return; }
+                if (!Config.IsManagedBot(bot)) { return true; }
+                if (SuitRun.Steer(__instance)) { return false; }
+                if (!Settings.Enabled && !SuitRun.On) { return true; }
+                if (wrapped.TryGetValue(__instance, out _)) { return true; }
                 wrapped.Add(__instance, null);
                 var vanilla = __instance.GetItemPriority;
                 __instance.GetItemPriority = item =>
                 {
                     float value = vanilla?.Invoke(item) ?? 1f;
-                    if (value <= 0f) { return value; }
+                    if (value <= 0f || SuitRun.Blocked(bot, item)) { return 0f; }
+                    if (!Settings.Enabled) { return value; }
                     float preference = item.Prefab.BotPriority;
                     // Preferred items count like any other one, those to avoid (below 1) stay that way.
                     if (preference > 1f) { value /= preference; }
@@ -124,6 +130,7 @@ namespace CrewWorkPriorities
                 };
             }
             catch (Exception e) { ModLog.Error("SuitChoice.FindTarget", e); }
+            return true;
         }
 
         /// <summary>What it goes for, and the nearer ones it passed by with the reason (once per choice).</summary>
@@ -139,12 +146,18 @@ namespace CrewWorkPriorities
             }
             if (noted.TryGetValue(bot, out var last) && last == target) { return; }
             noted[bot] = target;
+            // The suit run logs its own choice (with the way there and how soon the rooms turn deadly).
+            if (SuitRun.Committed(bot) == target) { return; }
             bool heavy = target.HasTag(Tags.HeavyDivingGear);
             float walk = Walk(bot, target);
             var nearer = Item.ItemList.Where(i => i != target && !i.Removed && i.Condition > 0f && i.HasTag(heavy ? Tags.HeavyDivingGear : Tags.LightDivingGear) &&
                     WorldState.IsCrewSub((i.RootContainer ?? i).Submarine) && i.GetRootInventoryOwner() is not Character && Walk(bot, i) < walk - WorthNoting)
                 .OrderBy(i => Walk(bot, i)).Take(2).Select(i => $"{Where(i)}：{WhyNot(bot, i, target)}").ToList();
-            DebugConsole.NewMessage($"[CWP 潛水裝] {bot.Name}：拿 {target.Name}（{Where(target)}，約 {walk / 100f:0} 公尺，氧氣 {Air(target):0}%）{(nearer.Count == 0 ? "" : $"｜比較近但沒拿：{string.Join("；", nearer)}")}", Color.LightBlue);
+            // Why the last one was dropped (live run 128 showed the switches, not why): taken, or vanilla's go-to gave up.
+            string dropped = last == null || last.Removed || last == target ? ""
+                : last.GetRootInventoryOwner() is Character owner && owner != bot ? $"｜上一個 {Where(last)} 被 {owner.Name} 拿走"
+                : find.getDivingGear?.ignoredItems.Contains(last) == true ? $"｜上一個 {Where(last)} 走不到（原版放棄：路上有不安全的房間或沒有路）" : "";
+            DebugConsole.NewMessage($"[CWP 潛水裝] {bot.Name}：拿 {target.Name}（{Where(target)}，直線約 {walk / 100f:0} 公尺，氧氣 {Air(target):0}%）{(nearer.Count == 0 ? "" : $"｜比較近但沒拿：{string.Join("；", nearer)}")}{dropped}", Color.LightBlue);
         }
 
         private static string Where(Item item) => $"{item.Name}@{Storage.HullName((item.RootContainer ?? item).CurrentHull)}";

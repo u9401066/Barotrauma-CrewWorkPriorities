@@ -153,7 +153,7 @@ namespace CrewWorkPriorities
 
 1. 更新 `CrewWorkPriorities/filelist.xml` 的版本（`modversion`）。如果已在更新的遊戲版本上測過，也更新 `gameversion`。
 2. 把變更寫進 `CHANGELOG.md`、`CHANGELOG.zh-TW.md`、`workshop/changenote.txt` 和 `priorities.xml` 裡的說明。
-   需要時，也更新兩份 README、`docs/COMPATIBILITY*.md` 和工作坊說明。請特別核對數字：設定段落（`44/44`）和補丁修改的方法數（`59`）。
+   需要時，也更新兩份 README、`docs/COMPATIBILITY*.md` 和工作坊說明。請特別核對數字：設定段落（`51/51`）和補丁修改的方法數（`69`）。
 3. 執行 `check-all.ps1` 和[實測](docs/TESTING.zh-TW.md)。
 4. 提交並推送，再[發布到 Steam 工作坊](workshop/README.md)。
 

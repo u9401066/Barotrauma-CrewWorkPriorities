@@ -7,7 +7,7 @@ using System.Linq;
 namespace CrewWorkPriorities
 {
     /// <summary>Vanilla's first aid, changed: who treats whom, who comes first, and which medicine is safe.</summary>
-    internal static class FirstAidRules
+    internal static partial class FirstAidRules
     {
         internal static Module Register() => new Module("急救規則")
         {
@@ -38,14 +38,21 @@ namespace CrewWorkPriorities
         {
             try
             {
-                if (!Config.IsAuthority || ignoreHiddenAfflictions) { return; }
-                if (user == null || !Config.IsManagedBot(user)) { return; }
+                if (!Config.IsAuthority || ignoreHiddenAfflictions || user == null) { return; }
+                if (!Config.IsManagedBot(user))
+                {
+                    // Another team's bot: CWP's entries are on every affliction's list, so their conditions hold for it too.
+                    if (user.IsBot && __instance.Character is Character target && !target.IsDead) { MedicalKnowledge.Screen(__instance, treatmentSuitability, limb, user); }
+                    return;
+                }
                 var patient = __instance.Character;
                 if (patient == null || patient.IsDead) { return; }
                 // What medical.xml and Neurotrauma know, and what mustn't be used here (before the empty check: it can add).
-                MedicalKnowledge.Adjust(__instance, treatmentSuitability, limb);
+                MedicalKnowledge.Adjust(__instance, treatmentSuitability, limb, user);
                 // A passenger: looked over and reported first, and the crew's last supplies kept while it isn't urgent.
                 Passengers.Ration(patient, user, treatmentSuitability);
+                // Vanilla now scores each item for the affliction it asked about (after the look-over, which asks again).
+                MedicalKnowledge.Asked(user, __instance, limb);
                 if (treatmentSuitability.Count == 0) { return; }
                 OverdoseGuard(__instance, patient, treatmentSuitability, user);
                 bool fainted = patient.Vitality < 0f, breathless = patient.Oxygen < 0f;
@@ -69,38 +76,6 @@ namespace CrewWorkPriorities
             catch (Exception e) { ModLog.Error("GetSuitableTreatments", e); }
         }
 
-        private static readonly Identifier OpiateOverdose = "opiateoverdose".ToIdentifier();
-        private static readonly Identifier OpiateTag = "opiate".ToIdentifier();
-        /// <summary>Overdose strength from which no more opiates are given.</summary>
-        private const float OverdoseLimit = 25f;
-        private static readonly Dictionary<Character, double> overdoseNoted = new Dictionary<Character, double>();
-
-        /// <summary>
-        /// Vanilla only takes a little off a painkiller's score per point of overdose (morphine: -20 against +40 for pain),
-        /// so bots kept injecting morphine into a bleeding crewmate: a 19% overdose and 37% addiction were seen in one
-        /// fight, on top of the wounds. From <see cref="OverdoseLimit"/> no opiate (tagged so, or anything that adds to an
-        /// opiate overdose) counts as a treatment for that patient.
-        /// </summary>
-        private static void OverdoseGuard(CharacterHealth health, Character patient, Dictionary<Identifier, float> suitability, Character user)
-        {
-            var overdose = health.GetAffliction(OpiateOverdose, allowLimbAfflictions: false);
-            if (overdose == null || overdose.Strength < OverdoseLimit) { return; }
-            bool blocked = false;
-            foreach (var id in suitability.Keys.ToList())
-            {
-                if (suitability[id] <= 0f || !ItemPrefab.Prefabs.TryGet(id, out ItemPrefab item)) { continue; }
-                if (!item.Tags.Contains(OpiateTag) && item.GetTreatmentSuitability(OpiateOverdose) >= 0f) { continue; }
-                suitability[id] = -1f;
-                blocked = true;
-            }
-            if (!blocked) { return; }
-            double now = Timing.TotalTime;
-            if (overdoseNoted.TryGetValue(patient, out double last) && now - last < 120.0) { return; }
-            if (overdoseNoted.Count > 64) { overdoseNoted.Clear(); }
-            overdoseNoted[patient] = now;
-            DebugConsole.NewMessage($"[CWP 用藥] {patient.Name} 鴉片類藥物中毒 {overdose.Strength:0}% → {user.Name} 不再給嗎啡等鴉片類止痛藥，改用其他藥", Color.Orange);
-        }
-
         /// <summary>
         /// Vanilla never lets non-medics treat others autonomously, so a downed medic simply dies.
         /// With firstaid="true" they may treat crewmates no medic can take care of right now
@@ -108,7 +83,8 @@ namespace CrewWorkPriorities
         /// The player and urgent patients get whoever is nearest; a medic arriving takes over.
         /// With no medic available, the acting medic (<see cref="WorldState.ActingMedic"/>) treats like one.
         /// Anyone who may treat also goes after a downed crewmate in a flooded or airless room (diving gear is fetched
-        /// on the way); fire and enemies still keep them out (enemies at a distance don't, for a player: <see cref="RearAid"/>).
+        /// on the way); fire and enemies still keep them out (enemies at a distance don't, for a player: <see cref="RearAid"/>;
+        /// nor flames next door reaching into the room while the patient is out of them: <see cref="FireSafety.SafeButForReach"/>).
         /// A critical bot treating itself (often with nothing at
         /// hand) still gets help, which vanilla refuses.
         /// </summary>
@@ -116,7 +92,10 @@ namespace CrewWorkPriorities
         {
             try
             {
-                if (__result || !Config.IsAuthority || humanAI == null) { return; }
+                if (!Config.IsAuthority || humanAI == null) { return; }
+                // Someone down in the flames is the fire team's first (FireSafety), for every managed bot, medics too.
+                if (__result && FireSafety.BlocksRescue(humanAI.Character, target, humanAI.ObjectiveManager.HasOrder<AIObjectiveRescueAll>())) { __result = false; return; }
+                if (__result) { return; }
                 var character = humanAI.Character;
                 if (character == target || !Config.IsManagedBot(character)) { return; }
                 // Badly hurt itself: its own care first, others are left to someone who isn't bleeding out.
@@ -131,6 +110,8 @@ namespace CrewWorkPriorities
                 if (friendlyFire && !Forgives(humanAI, target)) { return; }
                 bool downed = target.IsIncapacitated;
                 bool critical = Triage.Critical(target);
+                // The room counts as unsafe only for flames next door that reach into it, not where the patient is (FireSafety).
+                bool reachOnly = !ordered && FireSafety.SafeButForReach(humanAI, target);
                 if (!character.IsMedic && !ordered)
                 {
                     if (Config.GetProfile(character)?.FirstAid != true) { return; }
@@ -148,14 +129,14 @@ namespace CrewWorkPriorities
                         return;
                     }
                 }
-                // Medics: vanilla's refusal stands for non-critical patients, unless it only came from forgiven friendly fire
-                // or enemies kept at a distance.
-                else if (!ordered && !critical && !friendlyFire && !rear) { return; }
+                // Medics: vanilla's refusal stands for non-critical patients, unless it only came from forgiven friendly fire,
+                // enemies kept at a distance or flames next door.
+                else if (!ordered && !critical && !friendlyFire && !rear && !reachOnly) { return; }
 
                 // Re-apply the remaining vanilla safety checks.
                 var hull = target.CurrentHull;
-                if (!ordered && hull != null && humanAI.UnsafeHulls.Contains(hull) && !(downed && hull.FireSources.Count == 0) &&
-                    !(rear && RearAid.SafeButForEnemies(character, hull)))
+                if (!ordered && hull != null && humanAI.UnsafeHulls.Contains(hull) && !(downed && (FireSafety.On ? !FireSafety.Exposed(target) : hull.FireSources.Count == 0)) &&
+                    !(rear && RearAid.SafeButForEnemies(character, hull)) && !reachOnly)
                 {
                     return;
                 }
@@ -192,7 +173,10 @@ namespace CrewWorkPriorities
         /// Vanilla ignores injuries above 75% vitality as minor (90% only when the player orders first aid), so a hurt
         /// player who doesn't order anything is left alone. Managed bots treat the player below <see cref="Patients.PlayerCareVitality"/>,
         /// and anyone with a husk infection while calyxanide is aboard (the parasite barely touches vitality until it's too late).
-        /// Runs after every vanilla check passed (the minor-injury flag is only set at the very end).
+        /// Runs after every vanilla check passed (the minor-injury flag is only set at the very end). Nobody takes on
+        /// someone paused in a stasis bag (medical.xml &lt;Hold&gt;): vanilla still would (low vitality, cardiac arrest),
+        /// then had nothing to give and either stood by them or, out of breath, did CPR for the whole stasis, which with
+        /// Neurotrauma only hurts (blunt trauma, broken ribs).
         /// </summary>
         public static void RescueTargetPostfix(Character target, Character character, ref bool ignoredAsMinorWounds, bool onlyTreatAutomaticallyIfMedicOrOrdered, ref bool __result)
         {
@@ -210,6 +194,12 @@ namespace CrewWorkPriorities
             try
             {
                 if (!Config.IsAuthority || character == null) { return; }
+                if (character != target && Config.Enabled && Config.IsManagedBot(character) && Triage.Held(target))
+                {
+                    __result = false;
+                    ignoredAsMinorWounds = false;
+                    return;
+                }
                 // A passenger is treated by one caretaker until it's urgent (Passengers.MayTreat), whichever rule lets it.
                 bool passenger = character != target && Passengers.IsPassenger(target);
                 // Escort-mission passengers are on another team: vanilla refuses them before looking at their wounds.
@@ -253,6 +243,7 @@ namespace CrewWorkPriorities
         /// <summary>
         /// Vanilla calls a treatment done once the patient is above 75%; for the player, managed bots keep going up to
         /// <see cref="Patients.PlayerCareVitality"/> (otherwise they walk over, declare the player healed and leave).
+        /// Someone put into a stasis bag meanwhile: done for now (see <see cref="RescueTargetPostfix"/>).
         /// </summary>
         public static bool RescueDonePrefix(AIObjectiveRescue __instance, ref bool __result)
         {
@@ -262,6 +253,11 @@ namespace CrewWorkPriorities
                 var target = __instance.Target;
                 var character = __instance.character;
                 if (target == null || target.Removed || !Config.IsManagedBot(character)) { return true; }
+                if (target != character && Config.Enabled && Triage.Held(target))
+                {
+                    __result = true;
+                    return false;
+                }
                 // Infected: not done until the parasite is gone (vanilla stops once vitality looks fine).
                 if (Husks.NeedsCure(target))
                 {
@@ -350,6 +346,12 @@ namespace CrewWorkPriorities
                     float near = 1f - MathHelper.Clamp(Vector2.Distance(character.WorldPosition, __instance.Target.WorldPosition) / 5000f, 0f, 1f);
                     float ranked = left < Triage.Settings.Horizon ? DyingPriority + 2f * (1f - (float)left / Triage.Settings.Horizon) + near
                         : Triage.Urgent(__instance.Target) ? Math.Max(__result, FadingPriority + near) : Math.Min(__result, DyingPriority - 1f);
+                    // Getting blood for this very patient (BloodBank, an emergency): standing by them with nothing to give waits
+                    // (the first aid as a whole waits too: BloodBank.HoldsFirstAid in PriorityRules).
+                    if (BloodBank.WaitsForBlood(character, __instance.Target))
+                    {
+                        ranked = Math.Min(ranked, BloodBank.EmergencyPriority - 1f);
+                    }
                     __instance.Priority = ranked;
                     __result = ranked;
                     return;

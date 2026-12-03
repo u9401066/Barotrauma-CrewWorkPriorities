@@ -31,6 +31,11 @@ To read a class yourself: `ilspycmd -t Barotrauma.AIObjectiveGoTo DedicatedServe
   only compares their option. So a second trip usually replaces the first. Always use `Managed`.
 - **Two ways to a priority:** main objectives are ranked through `CalculatePriority`, but the sub-objectives of loops
   (repairs, leaks) through `GetPriority`. A patch on only one of them misses half the cases.
+- **A loop's priority stays below 60:** without an order, `AIObjectiveLoop.GetPriority` takes the larger of its target
+  priority and its current sub-objective's and maps it (plus devotion) onto 0–59 (90 for first aid on oneself). First aid
+  for a patient dying at 86 is about 56–59 as a whole. CWP's `PriorityRules` then sets a managed bot's whole first aid
+  from its profile instead (the medic's first task: 59; 59.75 with someone down), so an automatic objective at 59 (the
+  blood bank's emergency draw) only comes first while first aid is held below it (`BloodBank.HoldsFirstAid`).
 - **Reports:** loop objectives without an order only work on reported targets. Vanilla bots report a damaged device only
   below half its repair threshold (usually about 40%), so worn devices were never repaired. They also skip targets they
   once failed to reach.
@@ -111,9 +116,125 @@ To read a class yourself: `ilspycmd -t Barotrauma.AIObjectiveGoTo DedicatedServe
   patients can therefore score the same, even if one has much less time left. `Triage` uses the time left instead.
 - **First aid priority is 100 minus the lowest vitality factor:** a patient at full vitality ranks 0 and nobody goes, so
   afflictions that take no vitality (Neurotrauma's organ damage) are never treated unless something else raises it.
+- **How a rescuer picks what to use:** for each affliction it asks `GetSuitableTreatments` with that affliction's limb
+  (one on no limb: no limb, so every affliction counts), multiplies each item's score by that affliction's own
+  `GetTreatmentSuitability(item)`, and applies the best to that affliction's limb (none for one on no limb). An item
+  allowed for a cut on the arm can so be picked "for" a stroke and applied to no limb, again every 2 seconds if it does
+  nothing there (Neurotrauma's suture isn't used up then). CWP's suitability postfix only counts its entries whose
+  conditions hold on the patient just asked about. `GetTreatmentSuitability(Item)` is called only there (and by CWP's
+  `SelfAid`), each time right after its own question, so CWP's look-ups for other patients never change it.
+- **An item is only given where it treats something:** nothing in vanilla gives an item for what it makes possible.
+  Neurotrauma's cast needs the limb bandaged first, but the bandage only goes where something bleeds, so a broken limb
+  was never treated. CWP's step engine (`MedicalKnowledge.Steps.cs`) gives such a first step.
+- **Neurotrauma's skill checks are chances:** skill/required (its `NT_vanillaSkillCheck`: (100 − (required − skill))/100).
+  A cast fails at 30 of 40 one time in four and is used up anyway; a wrench at 20 of 60 reduces a dislocation one time
+  in three and breaks the limb otherwise. Only a sure check is a safe one.
+- **An item's own `RequiredSkill` is a chance too:** `Item.ApplyTreatment` rolls `Rand(0, 0.5)` against
+  `DegreeOfSuccess` = (skill − required + 100)/200 and applies `OnFailure` instead of `OnSuccess`, so below the requirement
+  it can fail: it succeeds (skill − required + 100)/100 of the time. Neurotrauma's fentanyl (72) given at 45 fails one time
+  in four, and a failed one overdoses by 40 instead of 25 (from 30 breathing gets shallow, from 60 it stops).
+- **Trauma shears cut everything on that limb:** bandage, dirty bandage, tourniquet and cast. They're declared for a dirty
+  bandage, so vanilla cut casts off with it; the diving knife takes the tourniquet the same way. Both check medical
+  (10 and 30) as a chance, and failing cuts the patient (bleeding +15, lacerations +10).
+- **Every Neurotrauma bandage gets dirty:** `bandaged` wears off (0.1 a second or faster) and turns into `bandageddirty`,
+  which grows again; a dirty bandage still counts as a bandage for a fracture, a dislocation and the ribs. Only above 10,
+  and only where there's a wound or an infection, does it make the infection worse.
+- **The limb of a limb affliction is the first limb of that limb health:** `GetAfflictionLimb` walks `Limbs` in ID order,
+  so an affliction on a leg comes back as the thigh (`LeftThigh`, ID 6, before `LeftLeg`, ID 7); an arm's comes back as
+  the arm. Name limbs as Neurotrauma does (`HF.NormalizeLimbType`) when logging or comparing.
+- **A condition on a limb affliction, from the character:** `<Conditional bandaged="eq 0">` on an affliction's effect
+  reads the first `bandaged` found on any limb. Neurotrauma's broken ribs stop causing a pneumothorax (and a broken neck
+  stops hurting the spine) with a bandage anywhere.
+- **A rescuer with nothing to give an unconscious patient stays:** `GiveTreatment` only abandons a conscious patient. With
+  the patient's oxygen below 0 it does CPR instead, else it just stands there, and `CheckObjectiveState` waits for the
+  vitality threshold. For someone paused in Neurotrauma's stasis bag (cardiac and respiratory arrest added every update)
+  that would last the whole stasis (whether its oxygen goes below 0 there isn't tested); Neurotrauma's failed CPR also adds blunt trauma and can break ribs. CWP doesn't make
+  them a first-aid target meanwhile.
 - **A bot's harmless "attack":** `RespondToAttack` ignores damage ≤ 0 from a bot (or the same team), so an affliction
   without vitality (Neurotrauma's blood loss from a blood draw) makes nobody hostile and costs no reputation.
+- **Neurotrauma's blood draw** (an `emptybloodpack` used on someone, its `ApplyTreatment` prefix): only on a human with
+  less than 31 blood loss and a pack above 0 condition; no consent, consciousness or interval check. It adds 30 blood loss
+  (40 when the user fails a medical 30 check, a chance of skill/30: from 30 on never). `HF.AddAffliction` sets the old
+  strength plus that, times max vitality / 100 / (1 − the torso's resistance to blood loss), but vanilla's
+  `AddLimbAffliction` then multiplies it by 100 / max vitality × (1 − the resistance where it lands; blood loss is on no
+  limb, so every resistance to it counts). Max vitality cancels out (a campaign's crew vitality, a job's or a talent's
+  changes nothing): the draw is 30 × (1 − resistance anywhere) / (1 − resistance on the torso), 30 without any.
+  The pack (`antibloodloss2` for O-, else `bloodpack` + type) is spawned 35 ms later through the spawn queue into
+  the user's inventory (at their feet when it is full), tagged `acid:N`, `alkal:N` or `sepsis` when the donor
+  had any of them above 0; tags don't stop it stacking with clean packs. Without Neurotrauma none of this exists.
 - **Invulnerable (`GodMode`) also means immune to pressure:** the bot then doesn't look for a suit.
+
+## Fire, water and the reactor
+
+Checked against 1.15.34.1 for the emergency repair core (2.18.0).
+
+- **Fighting a fire, a bot ignores every room's fire:** while `AIObjectiveExtinguishFire` is in its current objective chain,
+  or it has a fire order, hull safety leaves fire out for all rooms. It never flees the fire it fights, however big.
+  Finding safety drops to 0 at once at 100 % safety (not 10 per second), and hull safety only counts fire in the room
+  itself and the rooms linked to it in the editor, while a fire burns people in the next room too.
+- **Vanilla's fire-fighting measures to the fire's left edge,** walks there (to 0.8 × the range), and stops to spray
+  wherever it is once in range, inside the flames too. Coming from the right, it walks into the fire. Only the first
+  fire of a room is aimed at.
+- **Finding safety's simple escape** steers away from the fire's left edge, horizontally only, and stops 50 px from a wall:
+  someone right of that edge runs through the fire. Below 31 % oxygen it first goes for diving gear.
+- **A breach lets in 500 × size × open² per second, whatever the depth** (`Gap`); a full room takes no more. A wall hole is
+  at most 0.75 open.
+- **The sub holds its depth only while the water in it is below 7 % of its whole volume** (`SubmarineBody.CalculateBuoyancy`,
+  ballast included). With more water than that in the dry rooms, no ballast pumping helps.
+- **`Reactor.LastUser = null` sets the temperature ranges to the narrowest** (fire from 60, meltdown timer from 70), as
+  they follow the last user's skill. Only `LastUserWasPlayer` keeps bots off a reactor. An AI user that lets go of the
+  controls while still within reach switches the automatic control on (`ReactorBase.Update`).
+- **A bot's own reactor job leaves the automatic control on:** `ReactorBase.CrewAIOperate` runs the controls by hand only
+  when `objective.Override || !autoTemp`, and an autonomous job has `Override` false (its order giver is the bot itself;
+  `IsCommanding` holds only for players and an AI captain). With the automatic control on, the bot only becomes the last
+  user (the allowed range follows its skill) and speeds the control up `Lerp(0.5, 2, skill)` times while it stands
+  there (`Reactor.UpdateAutoTemp`).
+- **The meltdown timer runs with the reactor switched off:** `Reactor.Update` calls `UpdateFailures` either way, so the
+  timer keeps rising until the temperature is back in its allowed range. Switched off, the fission rate falls to 1/e
+  in about a second, the turbine faster.
+- **Vents bring oxygen whatever the doors do:** the oxygen generator shares its output among the vents by room volume.
+  A shut door stops a fire spreading (it only spreads through open gaps) and its air from the next room, not that.
+- **`AnimController.GetCurrentSpeed` is in sim units per second,** fire positions and ranges in display units (100 times
+  as large). Convert before dividing.
+- **A bot re-ranks its work once a second** (`HumanAIController.Update`: `SortTimer = 1` after each `SortObjectives`;
+  the 0.225–0.375 s timer is `reactTimer`, which only refreshes hull safety and reports). CWP's per-bot hook runs then,
+  so anything it measures per bot lags up to a second; `FireSafety` lowers `SortTimer` near a fire, as vanilla's combat
+  does.
+- **A fire burns only what it reaches through the rooms:** besides `IsInDamageRange`, `FireSource.DamageCharacters` needs
+  `Hull.GetApproximateDistance` from the flame to be at most its width + range + flame height. Shut doors and gaps under
+  75 % open block it, so the range alone wrongly counts people behind a wall or a shut door, or far up a shaft.
+- **`Pump.CurrFlow` is the absolute flow** (0 when the pump is off). Whether it pumps out or in is the sign of
+  `FlowPercentage`.
+- **`Gap.IsHorizontal` is true for openings between rooms side by side** (doors and passages: taller than wide,
+  `Gap.AutoOrient`); hatches in floors and ceilings are false.
+- **Only a full room has pressure** (`Gap.cs`, `Hull.cs`): with water at Volume / 1.05 or more, each breach to the sea
+  adds 15 (100 at the crush depth) × size / 100 × open a second; two full rooms open to each other even out at 15 × the
+  opening a second, and once water overflows into a full room it copies a tenth of the pressure difference every frame
+  (within a second); a room that isn't full loses it. A bot without pressure protection (`PressureProtection` below the
+  depth: a suit still within 500 m of its limit protects, though vanilla's suit search already wants a deeper one) in a
+  room at 80 or more builds its pressure timer by pressure / 5 a second, takes organ damage from a timer of 0.5
+  (`PressureKillDelay` × 0.1, at once in practice), and is crushed at 100 (about 5 s at pressure 100); out of the room
+  the timer is back to 0.
+- **Vanilla's unsafe-room rule when walking** (`AIObjectiveGoTo.Act`): for a bot without orders whose current objective
+  doesn't have `IgnoreUnsafeHulls`, a target room or any room on the way (its own included) in `UnsafeHulls` stops it
+  where it is, and the go-to gives up after 3 s. Without a suit, a room about 75 % full or with any pressure is unsafe
+  (`CalculateHullSafety`), and the safety of seen rooms is shared by the whole crew. `AIObjectiveFindDivingGear` doesn't
+  override `IgnoreUnsafeHulls`, so the way to a suit stops and is given up on as soon as it floods; `AIObjectiveGetItem`
+  then leaves that suit out and looks for another (live run 128: five suit targets in a row).
+- **The crew's finding safety inside the sub never picks a safe room** (decompiled 1.15.34.1, `FindBestHull`: with
+  `allowChangingSubmarine` true, every room in the sub scores 0, and `Act` passes true for the crew;
+  not yet confirmed by a live probe). It only fetches diving gear (`AllowDangerousPressure`, its path check
+  only needs `CurrentHull` not null, so pressure isn't looked at), or does the simple escape and wanders. With pressure
+  in the room and no suit, its priority is 100, set before the checks for orders, so a player's order doesn't lower it.
+- **A go-to told not to fetch diving gear gives up on a room that wants some** (`AIObjectiveGoTo.Act`,
+  `getDivingGearIfNeeded: false`): if `NeedsDivingGear(target room)` (any pressure: a suit; over 60 % water, under 31 %
+  oxygen or an opening to the sea open over 90 %: any gear) and the bot lacks it, it is abandoned on its first frame. CWP's postfix asks for a suit there too for a managed bot with no gear during a flood. A wait in such a
+  room never starts, so CWP's rooms to wait in leave them out.
+- **A wall takes a blast** (`Explosion.GetObstacleDamageMultiplier`): every intact wall section or shut door between
+  the blast and a limb multiplies the damage by 0.01 (a leaking section by 0.1, anything else in the way by 0.1). A bot
+  within a reactor's 750 px behind the reactor room's floor takes about a hundredth.
+- **A duct block is a door too** (`doors.xml`), but `Impassable`: water and air pass, people don't. Vanilla's paths
+  don't use openings narrower than `AIController.MinGapSize` either (`Gap.CanFitThrough`).
 
 ## Server
 

@@ -56,6 +56,7 @@ namespace CrewWorkPriorities
                 }
             }
             Battery = capacity > 0f ? charge / capacity : -1f;
+            batteryCharge = charge;
             ScanSupplyPaths();
         }
 

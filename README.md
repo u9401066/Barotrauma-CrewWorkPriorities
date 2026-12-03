@@ -67,7 +67,7 @@ Your own orders always come before automatic work.
   folder first** (keep a copy of `priorities.xml` if you've changed it). If old source files stay behind, the mod
   won't load.
 
-**Did it work?** When the game starts, the console shows `[CWP] 已載入設定 … 44/44 段模組設定、0 個警告`. Once the first round
+**Did it work?** When the game starts, the console shows `[CWP] 已載入設定 … 51/51 段模組設定、0 個警告`. Once the first round
 starts, `[CWP 相容]` lists any other mods that change the same methods. If both lines are missing, LuaCs isn't enabled
 or may not run C#. If it says `Compilation failed`, the game and LuaCs versions probably don't match.
 
@@ -124,7 +124,7 @@ Nothing has been tested with Neurotrauma, or with other mods that rewrite bot AI
 
 ## How it works
 
-CWP is a C# plugin that LuaCs compiles when the game starts. It patches 59 vanilla methods with
+CWP is a C# plugin that LuaCs compiles when the game starts. It patches 69 vanilla methods with
 [Harmony](https://harmony.pardeike.net/). Whenever vanilla ranks a bot's jobs again, each feature gets a turn:
 
 ```text

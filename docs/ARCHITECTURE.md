@@ -59,7 +59,7 @@ the same methods. It waits until then because Lua mods only install their patche
 ### While playing
 
 ```text
-vanilla: AIObjectiveManager.SortObjectives   whenever vanilla re-ranks one bot's objectives
+vanilla: AIObjectiveManager.SortObjectives   whenever vanilla re-ranks one bot's objectives (once a second)
  ├─ Heartbeat (prefix)
  │   ├─ Config.PollForChanges                priorities.xml was saved? Load it again
  │   └─ Modules.Tick                         each feature's hook in ModuleList's order, errors caught one by one
@@ -74,7 +74,7 @@ vanilla: AIObjectiveManager.SortObjectives   whenever vanilla re-ranks one bot's
 - **Hooks are called for every bot.** Most of them still do their work for the whole crew at once, every second or so
   (`Update()` with its own timer). Those that take the bot as a parameter work on that bot.
 - **The situation** (`WorldState`) is refreshed once a second, on the first request. When that's done, `Refreshed` runs damage
-  control, then the fire teams.
+  control, then the fire teams, then the damage-control dispatch.
 
 ## Main ideas
 
@@ -127,7 +127,7 @@ Sometimes a lower layer needs something from a feature. It then declares a deleg
 | Declared in | Connected to | Why |
 | --- | --- | --- |
 | `Config.Loaded` | `TaskSpawner.Reset` | New settings: plan the bots' work again |
-| `WorldState.Refreshed` | `DamageControl.Refresh`, then `FireFighting.Refresh` | Both are worked out from the new situation, in this order |
+| `WorldState.Refreshed` | `DamageControl.Refresh`, then `FireFighting.Refresh`, then `Dispatch.Refresh` | All are worked out from the new situation, in this order (the fire teams read last second's damage-control jobs) |
 | `WorldState.StaysHostile` | `Husks.StaysHostile` | An unconscious husk gets back up |
 | `Awareness.CareThreshold` | `Patients.CareThreshold` | From which vitality on someone needs care |
 | `Speech.Replaced` | `Kills.Replaces` | Our kill line replaces vanilla's |

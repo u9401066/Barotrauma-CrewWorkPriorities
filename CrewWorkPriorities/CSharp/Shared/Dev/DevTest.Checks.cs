@@ -156,6 +156,8 @@ namespace CrewWorkPriorities
             }
             var guessed = Weapons.All().Count(w => w.IsWeapon && w.Ranged && w.AmmoSource == "推測");
             Log($"遠程武器彈藥來源：需求 {Weapons.All().Count(w => w.IsWeapon && w.Ranged && w.AmmoSource == "需求")}、推測 {guessed}、無 {Weapons.All().Count(w => w.IsWeapon && w.Ranged && w.Ammo.Length == 0)}");
+            // The emergency repair core: fire safety and the damage-control dispatch (DevTest.EmergencyChecks).
+            EmergencyChecks();
 
             // With a round: the loaded sub.
             var sub = Submarine.MainSub;
@@ -168,7 +170,10 @@ namespace CrewWorkPriorities
                 int rods = reactors.Where(r => !WorldState.IsDecor(r)).Sum(r => r.OwnInventory?.AllItems.Count(i => i.HasTag("reactorfuel".ToIdentifier())) ?? 0);
                 var fuel = ReactorFuel.FuelOutlook();
                 Check("整備清單不報裝飾反應爐", fuel.InReactor == rods, $"{ReactorFuel.OutlookText(fuel)}（真反應爐裡 {rods} 根）");
+                EmergencyRoundChecks(sub);
             }
+            // medical.xml and the entries the medical rules depend on (DevTest.MedRules).
+            MedicalSelfTest();
             Log($"自我測試：通過 {pass}、失敗 {fail}", fail == 0 ? Color.LightGreen : Color.Red);
         }
     }

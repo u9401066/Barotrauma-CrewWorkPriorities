@@ -48,9 +48,15 @@ namespace CrewWorkPriorities
             if (hull == null) { return null; }
             return Character.CharacterList.FirstOrDefault(c =>
                 c != bot && !c.Removed && !c.IsDead && c.IsHuman && c.CurrentHull == hull &&
-                ((c.IsOnPlayerTeam && Patients.IsUrgentPatient(c) && Awareness.Knows(bot, Awareness.Kind.Patient, c)) ||
+                ((c.IsOnPlayerTeam && Defenceless(c) && Awareness.Knows(bot, Awareness.Kind.Patient, c)) ||
                  (Passengers.Settings.Guard && Passengers.IsPassenger(c))));
         }
+
+        /// <summary>
+        /// Can't get away from an intruder: down, or an urgent patient. Down counts on its own: someone paused in a stasis
+        /// bag isn't an urgent patient (first aid can do nothing then), but is out cold and an intruder still hurts them.
+        /// </summary>
+        internal static bool Defenceless(Character c) => c.IsIncapacitated || Patients.IsUrgentPatient(c);
 
         private static bool OtherCanGo(Character bot, Character enemy) => Character.CharacterList.Any(c =>
             c != bot && c.IsBot && Config.IsManagedBot(c) && WorldState.IsAvailable(c) && !Gunnery.HoldsPost(c) && Armed(c) &&

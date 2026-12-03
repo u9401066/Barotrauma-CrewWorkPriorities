@@ -100,8 +100,8 @@ namespace CrewWorkPriorities
         {
             if (patient == null || patient.IsDead || character.Inventory == null) { return false; }
             if (patient.IsIncapacitated && patient.Oxygen < 0f) { return true; }
-            patient.CharacterHealth.GetSuitableTreatments(suitabilities, character, null,
-                ignoreHiddenAfflictions: false, checkTreatmentThreshold: true, checkTreatmentSuggestionThreshold: false, predictFutureDuration: 10f);
+            // A look-up: vanilla's next item scores stay with the patient it asked about.
+            MedicalKnowledge.Lookup(patient.CharacterHealth, suitabilities, character, null, predictFutureDuration: 10f);
             foreach (var pair in suitabilities)
             {
                 if (pair.Value > 0f && AIObjectiveRescue.FindMedicalItem(character.Inventory, pair.Key) != null) { return true; }

@@ -1,5 +1,7 @@
 using Barotrauma;
 using System;
+using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Xml.Linq;
@@ -9,7 +11,10 @@ namespace CrewWorkPriorities
     /// <summary>
     /// medical.xml: what CWP knows about treatments a mod keeps in its code, where no item says what it treats. Each
     /// &lt;Pack mod="…"&gt; is only read while a package of that name is enabled, so the file can cover any number of mods
-    /// and their add-ons. A wrong id or attribute is reported (cwp_medical), the rest is still read.
+    /// and their add-ons. Besides treatments: what an item makes that the mod's code adds (&lt;Produce&gt;: the state a
+    /// later step requires), what never to use (&lt;Avoid&gt;), when nobody treats (&lt;Hold&gt;), what isn't a problem
+    /// (&lt;Ignore&gt;), what only a hospital cures (&lt;Chronic&gt;) and procedures. A wrong id or element is reported
+    /// (cwp_medical), the rest is still read.
     /// </summary>
     internal static partial class MedicalKnowledge
     {
@@ -38,6 +43,7 @@ namespace CrewWorkPriorities
                     switch (e.Name.LocalName)
                     {
                         case "Treat": Treat(e); break;
+                        case "Produce": Produce(e); break;
                         case "Avoid":
                             foreach (var item in Ids(e, "item")) { avoid.Add((item, (string)e.Attribute("limb") ?? "", (string)e.Attribute("why") ?? "")); }
                             break;
@@ -47,16 +53,58 @@ namespace CrewWorkPriorities
                         case "Procedure":
                             procedures.Add(((string)e.Attribute("id") ?? "?", (string)e.Attribute("steps") ?? "", (string)e.Attribute("note") ?? ""));
                             break;
+                        case "Ignore":
+                            foreach (var id in Afflictions(e)) { ignored[id] = (string)e.Attribute("why") ?? ""; }
+                            break;
+                        case "Chronic":
+                            foreach (var id in Afflictions(e)) { chronic[id] = (string)e.Attribute("note") ?? "船上治不了"; }
+                            break;
                         default: tableWarnings.Add($"medical.xml：不認得 <{e.Name.LocalName}>"); break;
                     }
                 }
             }
         }
 
+        /// <summary>
+        /// kit="false": not in the port checklist's kit; kit="4": in it, 4 wanted aboard; missing or "true": in it, as
+        /// many as &lt;Medical kit&gt; says (<paramref name="need"/> 0). Anything else is reported and counts as "true".
+        /// </summary>
+        private static bool KitAttribute(XElement e, out int need)
+        {
+            need = 0;
+            string value = ((string)e.Attribute("kit"))?.Trim();
+            if (string.IsNullOrEmpty(value) || value.Equals("true", StringComparison.OrdinalIgnoreCase)) { return true; }
+            if (value.Equals("false", StringComparison.OrdinalIgnoreCase)) { return false; }
+            if (int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int n) && n >= 0)
+            {
+                need = Math.Min(n, 99);
+                return n > 0;
+            }
+            tableWarnings.Add($"medical.xml：kit=\"{value}\" 看不懂（true、false 或數量），當成 true（{(string)e.Attribute("item")}）");
+            return true;
+        }
+
         private static Identifier[] Ids(XElement e, string attribute) =>
             ((string)e.Attribute(attribute) ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(s => s.ToIdentifier()).ToArray();
 
-        /// <summary>&lt;Treat item="…" affliction="…" limb skill requires forbids temporary then note effect /&gt;</summary>
+        /// <summary>The element's affliction="…" ids that exist (the others are reported).</summary>
+        private static List<Identifier> Afflictions(XElement e)
+        {
+            var found = new List<Identifier>();
+            var ids = Ids(e, "affliction");
+            if (ids.Length == 0) { tableWarnings.Add($"medical.xml：<{e.Name.LocalName}> 要有 affliction（{e}）"); }
+            foreach (var id in ids)
+            {
+                if (AfflictionPrefab.Prefabs.ContainsKey(id)) { found.Add(id); }
+                else { tableWarnings.Add($"medical.xml：沒有病症 {id}（<{e.Name.LocalName}>，模組版本不同？）"); }
+            }
+            return found;
+        }
+
+        /// <summary>
+        /// &lt;Treat item="…" affliction="…" limb skill strict eased easedskill requires forbids given givenanywhere ifany temporary
+        /// then note effect from orwith kit /&gt;
+        /// </summary>
         private static void Treat(XElement e)
         {
             var items = Ids(e, "item");
@@ -67,6 +115,7 @@ namespace CrewWorkPriorities
                 return;
             }
             float effect = float.TryParse((string)e.Attribute("effect"), out float f) ? f : 50f;
+            bool kit = KitAttribute(e, out int kitNeed);
             foreach (var id in afflictions)
             {
                 if (!conditions.TryGetValue(id, out var c))
@@ -89,12 +138,64 @@ namespace CrewWorkPriorities
                         Limb = (string)e.Attribute("limb") ?? "",
                         Requires = (string)e.Attribute("requires") ?? "",
                         Forbids = (string)e.Attribute("forbids") ?? "",
+                        Given = (string)e.Attribute("given") ?? "",
+                        GivenAnywhere = (bool?)e.Attribute("givenanywhere") ?? false,
+                        IfAny = (string)e.Attribute("ifany") ?? "",
                         Skill = (string)e.Attribute("skill") ?? "",
+                        Strict = (bool?)e.Attribute("strict") ?? false,
+                        Eased = (string)e.Attribute("eased") ?? "",
+                        EasedSkill = float.TryParse((string)e.Attribute("easedskill"), NumberStyles.Float, CultureInfo.InvariantCulture, out float eased) ? eased : 0f,
+                        Kit = kit,
+                        KitNeed = kitNeed,
                         Temporary = (bool?)e.Attribute("temporary") ?? false,
                         Then = (string)e.Attribute("then") ?? "",
                         Note = (string)e.Attribute("note") ?? "",
                         From = float.TryParse((string)e.Attribute("from"), out float from) ? from : 0f,
                         OrWith = (string)e.Attribute("orwith") ?? "",
+                    });
+                }
+            }
+        }
+
+        /// <summary>
+        /// &lt;Produce item="…" state="…" limb requires forbids skill strict note /&gt;: what an item puts on the patient that
+        /// a mod's code adds and no item says (Neurotrauma's bandage: "bandaged" on the limb it goes on). The step engine
+        /// gives it first where an entry still requires that state (MedicalKnowledge.Steps.cs).
+        /// </summary>
+        private static void Produce(XElement e)
+        {
+            var items = Ids(e, "item");
+            var states = Ids(e, "state");
+            if (items.Length == 0 || states.Length == 0)
+            {
+                tableWarnings.Add($"medical.xml：<Produce> 要有 item 和 state（{e}）");
+                return;
+            }
+            foreach (var state in states)
+            {
+                if (!AfflictionPrefab.Prefabs.ContainsKey(state))
+                {
+                    tableWarnings.Add($"medical.xml：沒有病症 {state}（<Produce>，模組版本不同？）");
+                    continue;
+                }
+                foreach (var item in items)
+                {
+                    if (!ItemPrefab.Prefabs.ContainsKey(item))
+                    {
+                        tableWarnings.Add($"medical.xml：沒有物品 {item}（<Produce> {state}）");
+                        continue;
+                    }
+                    AddProducer(new Remedy
+                    {
+                        Item = item,
+                        For = state,
+                        Source = Source.Table,
+                        Limb = (string)e.Attribute("limb") ?? "",
+                        Requires = (string)e.Attribute("requires") ?? "",
+                        Forbids = (string)e.Attribute("forbids") ?? "",
+                        Skill = (string)e.Attribute("skill") ?? "",
+                        Strict = (bool?)e.Attribute("strict") ?? false,
+                        Note = (string)e.Attribute("note") ?? "",
                     });
                 }
             }
