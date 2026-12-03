@@ -116,8 +116,10 @@ namespace CrewWorkPriorities
                 {
                     if (Config.GetProfile(character)?.FirstAid != true) { return; }
                     WorldState.Refresh();
-                    // The acting medic treats like a medic; other helpers leave patients to it.
-                    if (character != WorldState.ActingMedic &&
+                    // The acting medic treats like a medic; other helpers leave patients to it. Not halfway to a treatment bed
+                    // (Surgery): the patient would be dropped where they are (run 133: across the medbay hatch); the medic
+                    // takes over by the bed.
+                    if (character != WorldState.ActingMedic && !Surgery.Dragging(character, target) &&
                         (MedicDuty.HasFreeMedicFor(target, character) ||
                         // Don't pile on: one helper per patient (stable tie-break by ID so two helpers don't both back off).
                         Character.CharacterList.Any(c => c != character && c != target && c.AIController is HumanAIController other &&
@@ -222,6 +224,13 @@ namespace CrewWorkPriorities
                     __result = !passenger || Passengers.MayTreat(character, target);
                     return;
                 }
+                // Down and better off by a treatment bed (Surgery): a rescue target, so the medic comes and drags them there.
+                if (Surgery.WantsBed(target, character))
+                {
+                    ignoredAsMinorWounds = false;
+                    __result = !passenger || Passengers.MayTreat(character, target);
+                    return;
+                }
                 // Neurotrauma's wounds (an arterial cut, blood loss) take no vitality: what a known treatment covers isn't minor.
                 if (MedicalKnowledge.NeedsCare(target))
                 {
@@ -256,6 +265,12 @@ namespace CrewWorkPriorities
                 if (target != character && Config.Enabled && Triage.Held(target))
                 {
                     __result = true;
+                    return false;
+                }
+                // Still to be taken to a treatment bed (Surgery): not done before the drag starts.
+                if (Surgery.HoldsRescue(__instance))
+                {
+                    __result = false;
                     return false;
                 }
                 // Infected: not done until the parasite is gone (vanilla stops once vitality looks fine).

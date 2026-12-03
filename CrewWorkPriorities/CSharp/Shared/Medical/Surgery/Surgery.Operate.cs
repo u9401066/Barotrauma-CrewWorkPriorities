@@ -1,0 +1,386 @@
+using Barotrauma;
+using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// Who operates on whom (phase 2, &lt;Surgery operate&gt;). Every 2 s: a bot of ours (never a player) that is down
+    /// by a bed, waiting there for surgery, or really unconscious where no bed can be used, whose plan
+    /// (<see cref="PlanFor"/>) isn't empty, gets the nearest medic who passes every gate (skill, tools and sutures, a
+    /// painkiller when needed, no order, not hurt); every reason not to is logged in Chinese when it changes. Every second
+    /// each operation is watched: a patient left open (the surgeon called away, down, gone) gets someone else to close
+    /// them, or the crew is asked on the radio. One surgeon per patient.
+    /// </summary>
+    internal static partial class Surgery
+    {
+        /// <summary>One operation (kept while anything it opened is still open).</summary>
+        internal sealed class Op
+        {
+            public Character Patient, Surgeon, Closer;
+            public OpPlan Plan;
+            public readonly OpProgress Progress = new OpProgress();
+            public AIObjectiveOperate Objective;
+            public bool InPlace, Finished, Interrupted;
+            public double Started, LastActed = double.NaN, FirstCut = double.NaN, DoseAt = double.NaN, NextUse;
+            public double NotPresentSince = double.NaN, HelpSaid = double.NegativeInfinity, UnsafeSince = double.NaN;
+            /// <summary>When analgesia and overdose were last looked at before a dose, and what they were (a dose in flight shows as a rise).</summary>
+            public double NumbSeen = double.NaN;
+            public float NumbAnalgesia, NumbOverdose;
+            public AIObjective OrderAtStart;
+            public string Result, Interruption;
+            public (StepMove Move, float Before, double At)? Pending;
+            public readonly Dictionary<string, double> WaitSince = new Dictionary<string, double>();
+            public readonly Dictionary<string, int> Misses = new Dictionary<string, int>();
+            /// <summary>What the surgeon is getting now and since when (null: nothing); the walk to the patient was logged.</summary>
+            public Identifier? FetchId;
+            public double FetchSince = double.NaN;
+            public int FetchHave;
+            public bool WalkSaid;
+            public int Doses;
+            public float PeakShock;
+            /// <summary>Anything this operation opened is still open (by its own record: cheap, for priorities).</summary>
+            public bool Open => Progress.Opened.Any(l => !Progress.Closed.Contains(l));
+            public Character Hands => Closer ?? Surgeon;
+        }
+
+        private static readonly Dictionary<Character, Op> ops = new Dictionary<Character, Op>();
+        /// <summary>No new operation for this patient before then (a refusal, a failure).</summary>
+        private static readonly Dictionary<Character, double> opCooldowns = new Dictionary<Character, double>();
+        private static readonly Dictionary<Character, string> opNotes = new Dictionary<Character, string>();
+        private static int opStarted, opDone, opAborted, opClosedUp;
+        private static double nextOperate;
+        private static readonly Identifier Unconsciousness = "unconsciousness".ToIdentifier(), Analgesia = "analgesia".ToIdentifier(),
+            SafeSurgery = "safesurgery".ToIdentifier(), Shock = "traumaticshock".ToIdentifier(), Overdose = "opiateoverdose".ToIdentifier(),
+            CardiacArrest = "cardiacarrest".ToIdentifier();
+
+        /// <summary>Before the first cut, for an urgent operation (the operation is the cure: a ruptured aorta), and while open.</summary>
+        internal static float PrepPriority => Math.Min(Config.TopPriority + 0.85f, AIObjectiveManager.LowestOrderPriority - 0.05f);
+        internal const float UrgentPriority = AIObjectiveManager.EmergencyObjectivePriority - 2f;
+        internal const float OpenPriority = AIObjectiveManager.EmergencyObjectivePriority - 1f;
+
+        private static void ResetOps()
+        {
+            ops.Clear();
+            opCooldowns.Clear();
+            opNotes.Clear();
+            opStarted = opDone = opAborted = opClosedUp = 0;
+            nextOperate = 0;
+        }
+
+        /// <summary>Someone is being operated on (or left open) by our bots: nobody drags them, nobody else operates.</summary>
+        internal static bool Operating(Character p) => p != null && ops.ContainsKey(p);
+
+        internal static Op OpOf(Character p) => p != null && ops.TryGetValue(p, out var op) ? op : null;
+
+        /// <summary>Logged per patient only when the reason changes.</summary>
+        internal static void OpNote(Character p, string why)
+        {
+            if (p == null || (opNotes.TryGetValue(p, out var last) && last == why)) { return; }
+            if (opNotes.Count > 128) { opNotes.Clear(); }
+            opNotes[p] = why;
+            DebugConsole.NewMessage($"[CWP 手術] {p.Name} 不開刀：{why}", Color.LightBlue);
+        }
+
+        /// <summary>The test harness: the last reason logged for not operating on this patient (null: none).</summary>
+        internal static string LastOpNote(Character p) => p != null && opNotes.TryGetValue(p, out var why) ? why : null;
+
+        /// <summary>The test harness: forget refusals now.</summary>
+        internal static void OperateNow()
+        {
+            opCooldowns.Clear();
+            opNotes.Clear();
+            nextOperate = 0;
+        }
+
+        private static void Operations(double now, bool start)
+        {
+            foreach (var op in ops.Values.ToList()) { Watch(op, now); }
+            if (!start || !Settings.Operate || MedicalKnowledge.SurgeryRules == null || now < nextOperate) { return; }
+            nextOperate = now + 2.0;
+            foreach (var p in Character.CharacterList.ToList())
+            {
+                if (ops.ContainsKey(p) || !Config.IsManagedBot(p) || p.CurrentHull == null) { continue; }
+                if (opCooldowns.TryGetValue(p, out double until) && now < until) { continue; }
+                // Down (where they are decides: PatientGate), or awake and waiting by a bed for surgery (not anyone walking past).
+                bool waiting = JobOf(p) is Job j && j.How == How.Walk && j.Stage == Stage.Waiting && j.Need?.Surgical == true;
+                if (!p.IsIncapacitated && !waiting) { continue; }
+                if (TryStart(p, now)) { return; }
+            }
+        }
+
+        /// <summary>What is on the patient that the crew can know (a scanner for what only it shows).</summary>
+        internal static List<Finding> Findings(Character p, bool scans)
+        {
+            var list = new List<Finding>();
+            var h = p.CharacterHealth;
+            foreach (var a in h.GetAllAfflictions())
+            {
+                if (a.Strength <= 0f || !MedicalKnowledge.Visible(a, scans)) { continue; }
+                var limb = a.Prefab.LimbSpecific ? h.GetAfflictionLimb(a)?.type ?? LimbType.None : LimbType.None;
+                list.Add(new Finding(a.Identifier, a.Strength, limb));
+            }
+            return list;
+        }
+
+        private static bool SettingOn(string key) => NtBridge.Setting(key) is bool on && on;
+
+        /// <summary>Why this patient isn't operated on now (null: they may be), and whether it would be in place.</summary>
+        internal static string PatientGate(Character p, out bool inPlace)
+        {
+            inPlace = false;
+            if (!NtBridge.Present) { return "沒有 Neurotrauma"; }
+            if (!Config.IsManagedBot(p) || Patients.IsPlayerPatient(p)) { return "不是我方 bot（玩家不開刀，只用無線電提醒）"; }
+            if (!MayMove(p)) { return "停滯袋、船外或不是船員"; }
+            if (p.SelectedBy is Character holder && !holder.IsBot) { return $"{holder.Name} 正在處理"; }
+            if (JobOf(p) is Job moving && moving.Stage == Stage.Moving) { return "正在送去病床"; }
+            if (SurgeryStatesOn(p) && !ops.ContainsKey(p)) { return "身上已有開著的切口（不是 bot 開的），不碰"; }
+            var hull = p.CurrentHull;
+            if (hull == null || !Teamwork.Safe(hull) || hull.WaterPercentage >= 10f) { return $"房間不安全（{(hull == null ? "不在船艙裡" : Danger(hull))}）"; }
+            if (WorldState.Boarded) { return "被登艦"; }
+            if (WorldState.InCombat) { return "戰鬥中"; }
+            float unconscious = MedicalKnowledge.Strongest(p, Unconsciousness);
+            if (InZone(p) && MedicalKnowledge.Strongest(p, SafeSurgery) >= 30f) { return null; }
+            if (unconscious >= 0.1f && Settings.InPlace == "unconscious" && BedFor(p, null, out _) == null)
+            {
+                inPlace = true;
+                return unconscious >= 0.5f ? null : $"不在病床旁，昏迷 {unconscious:0.0} 不夠深（要 0.5）";
+            }
+            if (InZone(p)) { return "在病床旁，但還沒有 safesurgery"; }
+            return unconscious >= 0.1f ? "先送到病床旁（有可用的病床）" : "不在病床旁（清醒的人只在病床旁開刀）";
+        }
+
+        /// <summary>Gates, a surgeon, and the start. True when an operation started.</summary>
+        private static bool TryStart(Character p, double now)
+        {
+            var rules = MedicalKnowledge.SurgeryRules;
+            // First what to do (nothing: nothing to say), then whether it can be done here and now.
+            var plan = PlanFor(Findings(p, Examined(p)), MedicalKnowledge.Operations, SettingOn, Settings.Procedures);
+            if (plan.Empty)
+            {
+                if (plan.Skipped.Count > 0) { Refuse(p, string.Join("；", plan.Skipped), now, 30.0); }
+                return false;
+            }
+            string why = PatientGate(p, out bool inPlace);
+            if (why != null) { return Refuse(p, why, now, 10.0); }
+            double death = Triage.Of(p).Death;
+            if (death < 45.0 && !plan.Urgent) { return Refuse(p, $"傷勢預測約 {death:0} 秒，先急救", now, 10.0); }
+            Character chosen = null;
+            OpPlan chosenPlan = null;
+            string best = null;
+            foreach (var m in Character.CharacterList.Where(c => c != p && Config.IsManagedBot(c) && WorldState.IsCaregiver(c) && WorldState.IsAvailable(c))
+                .OrderBy(c => Vector2.DistanceSquared(c.WorldPosition, p.WorldPosition)))
+            {
+                string no = SurgeonGate(m, p, plan, rules, out var restricted);
+                if (no == null)
+                {
+                    (chosen, chosenPlan) = (m, restricted);
+                    break;
+                }
+                best ??= $"{m.Name}：{no}";
+            }
+            if (chosen == null) { return Refuse(p, best ?? "沒有能開刀的醫官", now, 10.0); }
+            Start(p, chosen, chosenPlan, inPlace, now);
+            return true;
+        }
+
+        private static bool Refuse(Character p, string why, double now, double wait)
+        {
+            OpNote(p, why);
+            opCooldowns[p] = now + wait;
+            return false;
+        }
+
+        /// <summary>Why this medic can't operate on this patient now (null: it can; <paramref name="restricted"/> is what it can do).</summary>
+        internal static string SurgeonGate(Character m, Character p, OpPlan plan, MedicalKnowledge.SurgeryRulesRow rules, out OpPlan restricted)
+        {
+            restricted = null;
+            var manager = (m.AIController as HumanAIController)?.ObjectiveManager;
+            if (manager == null) { return "不是 AI"; }
+            if (manager.CurrentOrder != null) { return "有玩家命令"; }
+            if (Casualty.IsWounded(m) || m.IsIncapacitated) { return "自己受傷"; }
+            if (!WorldState.HasHands(m, both: true)) { return "手不能用"; }
+            if (ops.Values.Any(o => o.Hands == m && !o.Finished)) { return "正在替別人開刀"; }
+            bool kit = Settings.Kit && !rules.Kit.IsEmpty && RescueGate.Reachable(rules.Kit, m);
+            bool Has(Identifier i) => RescueGate.Reachable(i, m) || (kit && rules.KitTools.Contains(i) && NtBridge.HasKitTool(i.Value));
+            float skill = NtBridge.SurgerySkill(m);
+            restricted = Restrict(plan, rules, skill, Has, Settings.SkillOpen, Settings.SkillDeep);
+            if (restricted.Empty) { return restricted.Skipped.LastOrDefault() ?? "做不了"; }
+            int sutures = RescueGate.ReachableCount(rules.Close, m);
+            if (sutures < restricted.Limbs.Count) { return $"{ItemName(rules.Close)}只有 {sutures} 條／要 {restricted.Limbs.Count} 條"; }
+            if (!NumbOk(MedicalKnowledge.Strongest(p, Analgesia), MedicalKnowledge.Strongest(p, Unconsciousness), StartAnalgesia) && Painkiller(m, p, carriedOnly: false) == null)
+            {
+                return $"病人沒有止痛，也沒有能打的止痛藥（醫療 {m.GetSkillLevel("medical".ToIdentifier()):0}、鴉片類中毒 {MedicalKnowledge.Strongest(p, Overdose):0}／上限 {rules.OverdoseLimit:0}）";
+            }
+            return null;
+        }
+
+        /// <summary>Analgesia to open a limb with (the operation then lasts while it wears off: about 0.3 a second).</summary>
+        internal const float StartAnalgesia = 8f;
+
+        /// <summary>
+        /// A painkiller this medic may give the patient now: medical.xml's &lt;SurgeryRules painkillers&gt;, the least
+        /// overdose first, one the medic passes the check of for sure, not ruled out by an opiate overdose, and whose
+        /// dose keeps the overdose within &lt;SurgeryRules overdose&gt;. Carried (or reachable aboard).
+        /// </summary>
+        internal static Identifier? Painkiller(Character m, Character p, bool carriedOnly)
+        {
+            var rules = MedicalKnowledge.SurgeryRules;
+            if (rules == null || p?.CharacterHealth == null) { return null; }
+            float overdose = MedicalKnowledge.Strongest(p, Overdose);
+            var makers = MedicalKnowledge.ProducersOf(Analgesia);
+            foreach (var (id, dose) in rules.Painkillers.OrderBy(x => x.Value))
+            {
+                if (!DoseOk(overdose, dose, rules.OverdoseLimit) || FirstAidRules.OpiateBlocked(p.CharacterHealth, id)) { continue; }
+                var maker = makers.FirstOrDefault(r => r.Item == id);
+                if (maker == null || !MedicalKnowledge.Sure(maker, m)) { continue; }
+                bool carried = m.Inventory?.FindItem(i => i.Prefab.Identifier == id && i.Condition > 0f, recursive: true) != null;
+                if (carried || (!carriedOnly && RescueGate.Reachable(id, m))) { return id; }
+            }
+            return null;
+        }
+
+        private static void Start(Character p, Character m, OpPlan plan, bool inPlace, double now)
+        {
+            var manager = ((HumanAIController)m.AIController).ObjectiveManager;
+            var op = new Op { Patient = p, Surgeon = m, Plan = plan, InPlace = inPlace, Started = now, OrderAtStart = manager.CurrentOrder };
+            op.Objective = new AIObjectiveOperate(m, manager, op);
+            ops[p] = op;
+            manager.AddObjective(op.Objective);
+            opStarted++;
+            opNotes.Remove(p);
+            var rules = MedicalKnowledge.SurgeryRules;
+            bool kit = Settings.Kit && RescueGate.Reachable(rules.Kit, m);
+            DebugConsole.NewMessage($"[CWP 手術] {m.Name} 替 {p.Name} 開刀：{plan.Names}（醫療 {NtBridge.SurgerySkill(m):0}；{(kit ? "手術包" : "實體器械")}；" +
+                $"{ItemName(rules.Close)} {RescueGate.ReachableCount(rules.Close, m)} 條；{(inPlace ? $"就地（昏迷 {MedicalKnowledge.Strongest(p, Unconsciousness):0.0}）" : "在病床旁")}" +
+                $"{(plan.Skipped.Count > 0 ? $"；不做：{string.Join("、", plan.Skipped)}" : "")}）", Color.LightGreen);
+            Speech.Say(m, Talk.Report, Topic.Medic, $"開始替{p.DisplayName}開刀：{string.Join("、", plan.Ops.Select(o => o.Name).Distinct())}。", $"cwpopstart{p.ID}", 120f, fresh: true);
+        }
+
+        /// <summary>Every second: a dead patient ends it; one left open without anyone closing gets someone (or the radio).</summary>
+        private static void Watch(Op op, double now)
+        {
+            var p = op.Patient;
+            if (p.Removed || p.IsDead)
+            {
+                Finish(op, p.IsDead ? "病人死亡" : "病人不見了");
+                ops.Remove(p);
+                return;
+            }
+            bool open = OpenNow(op);
+            if (op.Finished && !open)
+            {
+                ops.Remove(p);
+                return;
+            }
+            var hands = op.Hands;
+            var manager = (hands?.AIController as HumanAIController)?.ObjectiveManager;
+            // Its objective is the one it works on (Act doesn't run while a sub-objective fetches or walks, so not by LastActed alone).
+            bool present = hands != null && !hands.Removed && !hands.IsDead && !hands.IsIncapacitated && !op.Finished && manager != null &&
+                manager.Objectives.Contains(op.Objective) && (manager.CurrentObjective == op.Objective || (!double.IsNaN(op.LastActed) && now - op.LastActed < 2.0));
+            if (!open && !op.Finished && !present)
+            {
+                // Before anything was opened: its objective gone (cleared, the surgeon gone), an order since, or never
+                // getting to it (outranked for long): given up, nothing to close.
+                string gone = manager == null || !manager.Objectives.Contains(op.Objective) ? "醫官不在了"
+                    : manager.CurrentOrder != null && manager.CurrentOrder != op.OrderAtStart ? "醫官接到命令"
+                    : now - op.Started > 120.0 && (double.IsNaN(op.LastActed) || now - op.LastActed > 30.0) ? "醫官一直在忙別的" : null;
+                if (gone != null)
+                {
+                    DebugConsole.NewMessage($"[CWP 手術] {op.Surgeon?.Name ?? "?"} 沒有替 {p.Name} 開刀：{gone}（還沒下刀）", Color.Orange);
+                    Finish(op, gone);
+                    opCooldowns[p] = now + 30.0;
+                    return;
+                }
+            }
+            if (!open || present)
+            {
+                op.NotPresentSince = double.NaN;
+                return;
+            }
+            if (double.IsNaN(op.NotPresentSince)) { op.NotPresentSince = now; }
+            if (!Settings.CloseUp || now - op.NotPresentSince < Settings.CloseUpDelay) { return; }
+            CloseUp(op, now);
+        }
+
+        /// <summary>The patient is open on a limb this operation opened (by the afflictions now).</summary>
+        internal static bool OpenNow(Op op)
+        {
+            if (op.Progress.Opened.Count == 0) { return false; }
+            var v = ViewOf(op, danger: false);
+            var states = OpenStates(op.Plan, MedicalKnowledge.SurgeryRules);
+            return op.Progress.Opened.Any(l => IsOpen(v, l, states));
+        }
+
+        /// <summary>Gives the closing to the best bot that can (a caregiver first, the nearest), or asks the crew on the radio.</summary>
+        private static void CloseUp(Op op, double now)
+        {
+            var rules = MedicalKnowledge.SurgeryRules;
+            var p = op.Patient;
+            if (rules == null || (p.SelectedBy is Character holder && !holder.IsBot)) { return; }
+            var closer = Character.CharacterList.Where(c => c != p && Config.IsManagedBot(c) && WorldState.IsAvailable(c) && !Casualty.IsWounded(c) && WorldState.HasHands(c, both: true) &&
+                    c.AIController is HumanAIController ai && ai.ObjectiveManager.CurrentOrder == null && !ops.Values.Any(o => o.Hands == c && !o.Finished) &&
+                    NtBridge.SurgerySkill(c) >= Math.Max(rules.CloseSkill, Settings.SkillOpen) && RescueGate.ReachableCount(rules.Close, c) > 0)
+                .OrderBy(c => WorldState.IsCaregiver(c) ? 0 : 1).ThenBy(c => Vector2.DistanceSquared(c.WorldPosition, p.WorldPosition)).FirstOrDefault();
+            if (closer == null)
+            {
+                if (now - op.HelpSaid < 60.0) { return; }
+                op.HelpSaid = now;
+                DebugConsole.NewMessage($"[CWP 手術] {p.Name} 開刀開到一半，沒有人能縫合（要醫療 {rules.CloseSkill:0} 和{ItemName(rules.Close)}）→ 用無線電求助", Color.Red);
+                var speaker = Character.CharacterList.Where(c => Config.IsManagedBot(c) && !c.IsIncapacitated && c != p).OrderBy(c => Vector2.DistanceSquared(c.WorldPosition, p.WorldPosition)).FirstOrDefault();
+                if (speaker != null) { Speech.Say(speaker, Talk.Help, Topic.Medic, $"{p.DisplayName}開刀開到一半沒人縫，需要有人帶{ItemName(rules.Close)}過去！", $"cwpophelp{p.ID}", 60f); }
+                return;
+            }
+            var manager = ((HumanAIController)closer.AIController).ObjectiveManager;
+            string why = op.Hands == null ? "原本的醫官不在" : $"{op.Hands.Name} 不在（{(op.Hands.IsIncapacitated ? "倒下" : "被叫走")}）";
+            op.Progress.Aborting ??= why;
+            op.Progress.CloseOnly = true;
+            op.Finished = false;
+            op.Closer = closer;
+            op.Pending = null;
+            op.NotPresentSince = double.NaN;
+            op.LastActed = double.NaN;
+            (op.FetchId, op.FetchSince, op.FetchHave, op.WalkSaid) = (null, double.NaN, 0, false);
+            op.Objective = new AIObjectiveOperate(closer, manager, op);
+            manager.AddObjective(op.Objective);
+            opClosedUp++;
+            DebugConsole.NewMessage($"[CWP 手術] {p.Name} 開刀開到一半（{why}）→ {closer.Name} 去縫合", Color.Orange);
+            Speech.Say(closer, Talk.Report, Topic.Medic, $"{p.DisplayName}開刀開到一半，我來縫合。", $"cwpopclose{p.ID}", 60f, fresh: true);
+        }
+
+        /// <summary>The operation is over for its surgeon (what is still open is the close-up's job).</summary>
+        internal static void Finish(Op op, string result)
+        {
+            if (op.Finished) { return; }
+            op.Finished = true;
+            op.Result = result;
+            op.Pending = null;
+            // Not again right away (a stop before the first cut would otherwise start over every 2 s).
+            if (result != "完成" || op.Progress.Aborting != null || op.Progress.Failed.Count > 0) { opCooldowns[op.Patient] = Timing.TotalTime + Settings.Cooldown; }
+        }
+
+        private static string OpSummary()
+        {
+            if (!Settings.Operate && ops.Count == 0) { return "｜開刀：關閉（<Surgery operate>）"; }
+            var now = ops.Values.Where(o => !o.Finished || o.Open).Select(o => $"{o.Hands?.Name ?? "沒有人"} 替 {o.Patient.Name} {(o.Progress.CloseOnly || o.Progress.Aborting != null ? "縫合" : string.Join("、", o.Plan.Ops.Select(x => x.Name).Distinct()))}").ToList();
+            return $"｜開刀 {opStarted} 次（完成 {opDone}、中止 {opAborted}、接手縫合 {opClosedUp}）{(now.Count > 0 ? $"｜正在：{string.Join("、", now)}" : "")}";
+        }
+
+        /// <summary>For cwp_medical: the operations bots may do.</summary>
+        internal static IEnumerable<string> OpsReport()
+        {
+            var rules = MedicalKnowledge.SurgeryRules;
+            if (rules == null) { yield return "  開刀：medical.xml 沒有 <SurgeryRules>/<Open>，bot 不開刀"; yield break; }
+            yield return $"  開刀（<Surgery operate={(Settings.Operate ? "true" : "false")}>）：{string.Join(" → ", rules.Open.Select(s => s.Label))} → 術式 → {rules.CloseLabel}；" +
+                $"醫療 {Settings.SkillOpen:0}（鑽骨、植入 {Settings.SkillDeep:0}）；止痛藥 {string.Join("、", rules.Painkillers.Select(x => $"{ItemName(x.Key)}（中毒 +{x.Value:0}）"))}，中毒上限 {rules.OverdoseLimit:0}";
+            foreach (var o in MedicalKnowledge.Operations)
+            {
+                bool allowed = Settings.Procedures == null || Settings.Procedures.Contains(o.Id);
+                yield return $"  <Operation {o.Id}> {o.Name}：{string.Join(",", o.Afflictions)} ≥{o.From:0}（{o.Limb}）{(o.Steps.Count > 0 ? $" → {string.Join(" → ", o.Steps.Select(s => s.Label))}" : "，撐開後縫合")}" +
+                    $"{(o.Urgent ? "，急" : "")}{(o.Unless.Length > 0 ? $"，{o.Unless} 開著時不做" : "")}{(allowed ? "" : "，沒開放")}";
+            }
+        }
+    }
+}

@@ -1,3 +1,22 @@
+2.19.1
+- Bots operate (Neurotrauma), on by default: set <Surgery operate="false"> to only have patients put by the bed.
+- Operations: ruptured aorta, carotid and limb arteries, internal bleeding, pneumothorax and tamponade (drainage), skull, neck and rib fractures (drill and implants), spinal cord injury, foreign bodies. Never saws, organ removal or transplants.
+- Only on our bots, never on players; by the bed, or really unconscious where no bed can be used; with medical 30 to open and close and 45 to drill and implant; a painkiller first, within a safe opiate dose.
+- Every step is checked, and an operation always ends with the suture: interrupted, in danger or out of supplies, the medic closes first, or someone else is sent.
+- Tweezers are only used on an opened limb.
+- Fixed: no patient was ever taken to a bed (2.19.0 too).
+- Fixed: a patient dragged down a hatch could be left hanging in it; bots now wait on the ladder for the body and take it again from above.
+- Fixed: a first-aider dropped the patient halfway when the medic arrived; a patient upstairs counted as already by the bed through the floor.
+- Respiratory arrest goes to the bed however low the oxygen has fallen (only cardiac arrest keeps it in place); a medic with a bag valve mask uses it first.
+Tested on a server without players (K-01, runs 133-134): the operation tests and the medical rules (67/67) pass, and the bed tests for breathing, shock, the downed and ladders; taking a downed patient to the bed can still be slow when another bot holds them.
+
+2.19.0
+- Bots use Neurotrauma's hospital bed and operating table: downed crewmates with respiratory arrest, shock or wounds only surgery cures are dragged next to the bed before treatment.
+- The stretcher helper takes patients straight to the bed; conscious bots in shock walk there and try to lie down.
+- A carrier called away, a worsening patient or a fire or flood on the way makes the carrier put the patient down (never on a ladder).
+- Players are only told on the radio, never moved.
+Checks: cwp:selftest and the bed scenarios. In game no transfer started in this version (fixed in 2.19.1).
+
 2.18.2
 - Fixed the mining order staying aboard: a hostile near the sub no longer keeps miners in when a turret covers it (manned, or one the battle stations man now), and distance is measured from the exit and the mining spots, not from inside the hull.
 - New fields of fire (<FieldsOfFire>): each turret's arc, reach, ammo, power and gunner, with weapon kinds (depth charges only below, railguns only against large monsters) and overrides for modded turrets.

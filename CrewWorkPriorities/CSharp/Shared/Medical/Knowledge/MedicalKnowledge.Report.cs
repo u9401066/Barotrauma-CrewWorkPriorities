@@ -21,10 +21,13 @@ namespace CrewWorkPriorities
                 // The blood bank (Neurotrauma): what it holds, for whom, and what it is doing.
                 string bank = NtBridge.Present ? $"{BloodBank.Summary()}{(BloodBank.ChecklistLine(out _) is string line ? $"\n  {line}" : "")}\n" : "";
                 sb.Append(bank);
+                // Treatment beds (Neurotrauma): what is recognised as one, where they are, who goes there.
+                string beds = Surgery.Report();
+                sb.AppendLine(beds);
                 Write(sb);
                 string path = Path.Combine(Config.ModDir ?? "", "medical.txt");
                 File.WriteAllText(path, sb.ToString(), Encoding.UTF8);
-                return $"{summary}\n{(NtBridge.Present ? NeurotraumaLine() + "\n" : "")}{bank}全部病症與治療方法寫到 {path}";
+                return $"{summary}\n{(NtBridge.Present ? NeurotraumaLine() + "\n" : "")}{bank}{Surgery.Summary()}\n全部病症與治療方法寫到 {path}";
             }
             catch (Exception e)
             {

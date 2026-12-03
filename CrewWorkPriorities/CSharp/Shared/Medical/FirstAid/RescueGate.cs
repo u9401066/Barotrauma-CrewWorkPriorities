@@ -105,6 +105,15 @@ namespace CrewWorkPriorities
             return aboard.TryGetValue(id, out var items) && items.Any(i => MayTake(i, rescuer));
         }
 
+        /// <summary>How many usable ones the rescuer carries plus those it may take aboard (an operation's sutures).</summary>
+        internal static int ReachableCount(Identifier id, Character rescuer)
+        {
+            if (rescuer == null) { return 0; }
+            int carried = rescuer.Inventory?.FindAllItems(i => i.Prefab.Identifier == id && i.Condition > 0f, recursive: true).Count ?? 0;
+            RefreshAboard();
+            return carried + (aboard.TryGetValue(id, out var items) ? items.Count(i => i.GetRootInventoryOwner() != rescuer && MayTake(i, rescuer)) : 0);
+        }
+
         /// <summary>Look through the sub again on the next question (the test harness adds items within the second).</summary>
         internal static void ForgetAboard() => aboardAt = double.NegativeInfinity;
 

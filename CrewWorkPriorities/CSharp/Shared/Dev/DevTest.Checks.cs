@@ -179,6 +179,10 @@ namespace CrewWorkPriorities
             }
             // medical.xml and the entries the medical rules depend on (DevTest.MedRules).
             MedicalSelfTest();
+            // Treatment beds (DevTest.SurgeryChecks): the rows, the bed aboard, who needs it.
+            BedSelfTest();
+            // Operating (DevTest.OperateChecks): the planner, the gates, the step machine.
+            OperateSelfTest();
             Log($"自我測試：通過 {pass}、失敗 {fail}", fail == 0 ? Color.LightGreen : Color.Red);
         }
     }

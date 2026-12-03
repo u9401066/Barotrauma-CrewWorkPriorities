@@ -42,7 +42,7 @@ namespace CrewWorkPriorities
             bool scans = scanner ?? medic.Inventory?.FindItem(i => i.GetComponent<StatusHUD>() != null, recursive: true) != null;
             foreach (var a in health.GetAllAfflictions().Where(a => a.Strength >= minStrength && !a.Prefab.IsBuff).OrderByDescending(a => a.Strength))
             {
-                if (Of(a.Identifier) is not Condition c || Ignored(a.Identifier) || !c.Matters || (c.Hidden && !(scans && c.ScannerShows)) || (c.Danger <= 0f && a.Strength < 20f)) { continue; }
+                if (Of(a.Identifier) is not Condition c || Ignored(a.Identifier) || !c.Matters || !Shows(c, scans) || (c.Danger <= 0f && a.Strength < 20f)) { continue; }
                 // Harmless and nothing treats it (a blood type, a mod's marker): not a problem, unless medical.xml says
                 // what it is (<Chronic>: a tainted gene costs no vitality, but taking the gene out helps).
                 if (c.Danger <= 0f && !c.Remedies.Any(r => r.Effect > 0f) && Chronic(a.Identifier) == null) { continue; }

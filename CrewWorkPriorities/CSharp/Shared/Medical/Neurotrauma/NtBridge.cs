@@ -1,3 +1,4 @@
+using Barotrauma;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -10,7 +11,8 @@ namespace CrewWorkPriorities
     /// What Neurotrauma's plugin tells about itself while the game runs, read by reflection only (CWP doesn't reference
     /// it, and works the same without it): which of its afflictions are symptoms, which mod defined an affliction or an
     /// item (its add-ons too), what suture and drainage close, what the blood analyser shows, its blood packs and
-    /// wrenches, its settings and the add-ons registered with it. Most of its item code is opaque; that knowledge is in
+    /// wrenches, its settings and the add-ons registered with it, its surgery skill, and a surgical kit's tool used as
+    /// its own buttons do (the item code run without an item). Most of its item code is opaque; that knowledge is in
     /// medical.xml. Anything missing (another version, renamed members) reads as empty.
     /// </summary>
     internal static class NtBridge
@@ -96,6 +98,76 @@ namespace CrewWorkPriorities
 
         /// <summary>A Neurotrauma setting as it is now (null: no such setting).</summary>
         public static object Setting(string key) => Dictionary("NTConfig", "Entries") is IDictionary d && d.Contains(key) ? Member(d[key], "Value") : null;
+
+        private static MethodInfo surgerySkill, ntHuman;
+        private static Type infosType;
+        private static bool skillLooked, kitLooked;
+
+        /// <summary>
+        /// Neurotrauma's surgery skill (HF.GetSurgerySkill: medical, or the surgery skill with NT Surgery Plus switched to
+        /// it), talents and gear included; the medical skill when it can't be asked.
+        /// </summary>
+        public static float SurgerySkill(Character c)
+        {
+            if (c == null) { return 0f; }
+            if (!skillLooked)
+            {
+                skillLooked = true;
+                surgerySkill = Assembly?.GetType("Neurotrauma.HF")?.GetMethod("GetSurgerySkill", Any, null, new[] { typeof(Character) }, null);
+            }
+            try
+            {
+                if (surgerySkill?.Invoke(null, new object[] { c }) is float skill) { return skill; }
+            }
+            catch (Exception e)
+            {
+                ModLog.Error("NtBridge.SurgerySkill", e);
+                surgerySkill = null;
+            }
+            return c.GetSkillLevel("medical".ToIdentifier());
+        }
+
+        private static readonly Dictionary<string, bool> kitTools = new Dictionary<string, bool>();
+
+        /// <summary>Neurotrauma's code runs this tool from a surgical kit's buttons (its item registry has it; asked once per id).</summary>
+        public static bool HasKitTool(string id)
+        {
+            if (kitTools.TryGetValue(id, out bool known)) { return known; }
+            bool has = Dictionary("NTItems", "NTItemsRegistry") is IDictionary d && d.Contains(id) && d[id] is Delegate;
+            if (Present) { kitTools[id] = has; }
+            return has;
+        }
+
+        /// <summary>
+        /// Uses a surgical kit's tool on the limb the way the kit's button does on the server: Neurotrauma's item code with
+        /// no item. The caller checks first what the server checks (the kit carried, within 200 px and in sight, both
+        /// alive, the user not down). False with why when it couldn't be run.
+        /// </summary>
+        public static bool KitTool(string id, Character user, Character target, Limb limb, out string why)
+        {
+            why = null;
+            try
+            {
+                if (!kitLooked)
+                {
+                    kitLooked = true;
+                    ntHuman = Assembly?.GetType("Neurotrauma.NTHuman")?.GetMethod("getNTHumanFromCharacter", Any, null, new[] { typeof(Character) }, null);
+                    infosType = Assembly?.GetType("Neurotrauma.NTItems+ItemUpdateFunctionInfos");
+                }
+                if (Dictionary("NTItems", "NTItemsRegistry") is not IDictionary registry || !registry.Contains(id) || registry[id] is not Delegate tool) { why = $"Neurotrauma 沒有 {id} 的程式"; return false; }
+                if (ntHuman == null || infosType == null) { why = "Neurotrauma 的版本不同（找不到手術包的呼叫方式）"; return false; }
+                object u = ntHuman.Invoke(null, new object[] { user }), t = ntHuman.Invoke(null, new object[] { target });
+                if (u == null || t == null) { why = "Neurotrauma 還沒登記這個人"; return false; }
+                tool.DynamicInvoke(Activator.CreateInstance(infosType, new object[] { null, u, t, limb }));
+                return true;
+            }
+            catch (Exception e)
+            {
+                ModLog.Error($"NtBridge.KitTool {id}", e);
+                why = $"例外：{e.GetBaseException().Message}";
+                return false;
+            }
+        }
 
         public static List<string> Addons() =>
             (Dictionary("NTInfo", "RegisteredAddons")?.Keys.Cast<object>() ?? Enumerable.Empty<object>())

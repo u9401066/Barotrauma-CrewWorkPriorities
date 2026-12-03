@@ -32,6 +32,7 @@ namespace CrewWorkPriorities
             sb.AppendLine($"{Senses.Summary()}｜{Investigation.Summary()}");
             sb.AppendLine($"{NeurotraumaCare.Summary()}｜{MedicalKnowledge.UseSummary()}｜{MedicalCrafting.Summary()}｜{BloodTypes.Summary()}");
             if (NtBridge.Present) { sb.AppendLine(BloodBank.Summary()); }
+            if (NtBridge.Present) { sb.AppendLine(Surgery.Summary()); }
             sb.AppendLine(Fabrication.Summary());
             sb.AppendLine(RescueGate.Summary());
             sb.AppendLine(Speech.Summary());

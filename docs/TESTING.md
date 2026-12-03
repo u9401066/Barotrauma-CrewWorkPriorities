@@ -144,6 +144,47 @@ These mistakes have led to wrong conclusions before:
   swum away. Putting out a fire took 5 to 56 seconds, depending on the room.
 - **Wait until a scenario has finished.** Some make bots invulnerable until the end. A `wounded` started during `fire`
   didn't injure anyone.
+- **Beds (`bed`):** every variant counts "bad drags" (seconds a managed bot held the patient, the patient moved, and nothing
+  in the holder's chain was about them) and must have none. The patient is kept down by paralysis and Neurotrauma's
+  unconsciousness, put back every second (not in `awake` and `ntdown`): in run 132 a first-aider's paralysis cure woke
+  the `shock` patient, who walked off. A run where the patient was up before anything moved them (looked at each second
+  before they are put down again) is invalid, not failed. `ntdown` is marked invalid, not passed, when the patient's
+  vitality is below 75 at the start (then vanilla keeps the rescue alive anyway). `breath far`, `cardiac`, `dying` and
+  `wetroute` pass when nobody is moved and the log gives the reason (「太遠」, 「床幫不上」, 「撐不到」, 「路上不安全」; for
+  `wetroute` the bed room's 「病床在…進水」 is right too, but then the route wasn't tested and the log says so);
+  `breath far` and `cardiac` also need the medic treating in place: CPR, or 5 s by the patient with its rescue on them
+  (with Neurotrauma the ambu bag keeps the oxygen up, so vanilla never chooses CPR). `wetroute` floods a room on the way
+  that isn't one with the start's room (in run 132 the water ran into the start room), shuts that room's doors and
+  hatches and keeps the start's and the bed's rooms dry every second (in run 133 the water ran through the open hatch
+  into the medbay), and fails only when the patient is moved into a wet room; water in the start room is only logged.
+  It is invalid when no such room lies between the start and the bed. Being at the bed counts only in its room: in run
+  133 `down` and `shock` patients lying in the room above, inside the circle through the floor, counted as covered and
+  waited 20 s; that no longer counts. Bed runs switch `<Surgery operate>` off for their length (operating has its own
+  scenarios). Drags log how they keep hold: `一抓就被放開` (a grab vanilla undid at once, at most 12; only a grip that held
+  0.5 s counts as a lost grip), `卡在艙口` (the patient hung in the hatch above: let go of and taken again from above; the
+  third time ends the transfer) and `在梯子上等` (the carrier waits on the ladder for a patient who trails behind). `shock` keeps the shock and the painkiller until arrival (they used to fall below the row within 10 s).
+  The event variants (`fire`, `order`, `firecall`, `parkedfire`) fail, not pass, when their event never happened (no
+  transfer reached halfway, or nobody was parked). A transfer may wait while the medic gives what it carries in place
+  ("先就地處置", surgery needs, at most 20 s from when it reached the patient; a respiratory arrest with the oxygen below
+  50 and a bag valve mask carried, at most 8 s): its 15 s and the arrival limit count from then. `down farmedic` puts the medic in the farthest room: the timeout counts the drag from the first grip, so no
+  "逾時" or "太久" failure is allowed. `parkedfire` sets the bed's room on fire 5 s after the patient was parked: the job
+  ends within 3 s, the patient is out of the fire (or it is out) within 60 s, and the guard lets go of nobody. Run each
+  variant three times with its `off` in the same round; lying down is logged, not judged. The last line of a run is
+  `情境 bed … 結果：…｜通過 N、失敗 M` (an invalid run: `通過 0、失敗 0`), so a runner can wait for it. Every downed patient a
+  medic is with gets a `[CWP 病床] … 不送病床：…` line, so a transfer that doesn't start is explained in the log.
+- **Operating (`operate`, 2.19.1):** the patient is down by the bed with one condition (`ribs`, `artery`, `pneumothorax`,
+  `foreignbody`), the medic beside them at medical 60 with the tools, two sutures, the implant or drain and painkillers.
+  Every run checks, from the afflictions sampled each second: the patient is alive, no limb is left open at the end, and
+  no incision appeared while the patient had neither analgesia ≥ 1 nor unconsciousness ≥ 0.1, no retraction or drilling
+  without safe surgery or unconsciousness. The default, `nopain` and `kit` also need a cut and the condition gone;
+  `nopain` also a painkiller that worked before the cut and an opiate overdose of at most 30. `nobed`, `lowskill` and
+  `off` pass when nobody is cut, and the first two when the logged reason says why ("病床", "醫療"). `interrupt` gives an
+  order as soon as the limb is retracted to 99, looked at 20 times a second (the suture follows within a quarter of a
+  second, so in run 132 a look once a second missed it and the operation was over before any order came): everything
+  must be closed within 20 s of it. What the surgeon fetches and its walk to the patient are logged (`[CWP 手術] … 去拿`),
+  and either gives up with a reason after 45 s. The harness zeroes any surgical
+  state left at the end so the round stays usable, but the run has failed by then. The pure parts (planner, gates, step
+  machine) are in `cwp:selftest` and need no live run.
 - **Check that the test can fail.** If the goal is already met when it starts, the result means nothing.
 - **Check the bot.** Is it alive and wearing a suit, and does the order really apply to it? Invulnerable bots are also
   immune to pressure, and then don't look for a suit.

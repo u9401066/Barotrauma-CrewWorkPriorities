@@ -347,7 +347,7 @@ namespace CrewWorkPriorities
         internal static HashSet<Identifier> ConditionAfflictions()
         {
             Build();
-            var ids = new HashSet<Identifier>(holds.Select(h => h.Affliction));
+            var ids = new HashSet<Identifier>(holds.Select(h => h.Affliction).Concat(BedIds()));
             foreach (var r in conditions.Values.SelectMany(c => c.Remedies).Concat(producers.Values.SelectMany(p => p)))
             {
                 ids.UnionWith(Split(r.Requires));

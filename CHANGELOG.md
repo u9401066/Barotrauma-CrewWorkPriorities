@@ -4,6 +4,149 @@ All notable changes. Versions before 2.6.0 targeted Barotrauma 1.13; from 2.6.0 
 plugin. The in-game documentation (`priorities.xml`, Traditional Chinese) has the full notes per version.
 [繁體中文](CHANGELOG.zh-TW.md)
 
+## [2.19.1] - 2026-12-03
+
+Phase 2 of the treatment beds (Neurotrauma): bots operate, on by default (`<Surgery operate="true">`) since it passed in
+game. Live run 132 (test server, no players, K-01, one run each): the self-test passed (304 checks), and `operate ribs`,
+`artery`, `foreignbody` and the refusals (`nobed`, `lowskill`) passed; no transfer to a bed started at all, and three
+operations stood still. Live run 133 (the same, 4 bots, full physics forced, one run each), after those fixes: all nine
+`operate` scenarios passed (`ribs`, `artery`, `pneumothorax`, `foreignbody`, `ribs nopain`, `ribs nobed`, `ribs lowskill`,
+`artery interrupt`, `ribs kit`), `medrules` 67/67, and `bed ntdown` and `bed cardiac`; `bed down`, `breath`, `shock` and
+`wetroute` failed. Live run 134 after those fixes: the self-test (323 checks), `bed breath` (twice), `shock`, `ntdown`, `cardiac`
+and `ladder` pass, and the eight `operate` scenarios and `medrules` 67/67 still pass. Known limits: one `bed down` took 76 s
+to reach the bed (another bot held the patient; the target is 60 s); the mid-drag events of `bed down order` and `fire`
+did not trigger, so those are not tested live yet; `bed wetroute` got no medic that round. Real players and other
+submarines are untested.
+
+### Added
+- **Bots operate (`<Surgery operate>`, Neurotrauma):** a medic operates on a bot of ours that is down by the bed, waits
+  there for surgery, or is really unconscious (0.5) where no bed can be used. Players are never operated on, only told
+  on the radio. What is done comes from medical.xml's new `<Operation>` rows: a ruptured aorta, a carotid cut, internal
+  bleeding from 40 and an arm or leg artery (opened, retracted, closed: the suture cures them), pneumothorax and
+  tamponade (drainage), skull, neck and rib fractures (drill, then osteosynthesis implants, on the real Head or Torso),
+  spinal cord injury (spinal implant) and foreign bodies from 15 (tweezers). Several on one limb share one opening, life
+  threats first. Saws, organ scalpels, transplants and the multiscalpel are refused whatever the file says.
+- **Every gate before the first cut, each logged as `[CWP 手術] X 不開刀：…` when it changes:** the patient by a bed with
+  safe surgery 30 or more (or unconscious in place), no fire, flood, intruders, boarding or combat there, nobody else's
+  incision on them, and a forecast of at least 45 s unless the operation is the cure; the medic without an order, not
+  hurt, both hands, Neurotrauma's surgery skill (medical) at least `skillopen` (30) to open and close and `skilldeep`
+  (45) to drill and implant (Neurotrauma's success chance is skill/required, so bots only operate at 100 %), the tools
+  (real ones or a surgical kit used as its buttons are), one suture per limb, the implant or drain, and, unless the
+  patient already has analgesia or is unconscious, a painkiller the medic surely succeeds with whose dose keeps the
+  opiate overdose within 30 (opium +25, morphine +30, from `<SurgeryRules painkillers overdose>`).
+- **The operation (`AIObjectiveOperate`):** everything is fetched before the first cut and never after it; the cut waits
+  for analgesia 8 (or unconsciousness); each use is checked a second later on the afflictions, because Neurotrauma's
+  tools silently do nothing when a condition fails (two misses give the step up or abort); a state gets at most 30 s to
+  reach 99; retracting and drilling need safe surgery or unconsciousness again right before.
+- **It always closes:** an order, danger, traumatic shock at `shockabort` (25), cardiac arrest, the patient out of the
+  bed's range for 3 s (in place: waking up), analgesia gone with no dose left, a tool without effect or a run over 6
+  minutes abort, and an abort only sutures every limb it opened, then stops. While a limb is open the operation ranks
+  just below vanilla's emergencies, so an order waits for the suture. A medic taken away anyway or down is replaced by
+  another bot with medical 30 and a suture after `closeupdelay` (6 s); with nobody, the crew is asked on the radio.
+- **Locks:** on an opened patient nobody's first aid uses the suture, drainage, implants, tweezers, cast, needle or the
+  tools (`<SurgeryRules lock>`), nobody drags them, nobody takes them to a bed, and a second medic doesn't operate.
+- **Settings and reports:** `<Surgery operate inplace skillopen skilldeep procedures kit closeup closeupdelay shockabort
+  maxattempts>`; medical.xml `<SurgeryRules>`, `<Open>`, `<Operation>`/`<Do>`; `cwp_status` counts operations (done,
+  aborted, closed up by someone else) and who is operating; `cwp_medical` lists the operations.
+- **Tests:** `cwp:selftest` checks the rows, the forbidden tools, limb normalisation (Waist to Torso, Jaw to Head), the
+  planner on made-up afflictions, the gates and the step machine move by move (abort closes every opened limb), and on
+  a live bot the lock and Neurotrauma's surgery skill and kit tools. `cwp:scenario operate ribs|artery|pneumothorax|foreignbody
+  [nobed|nopain|lowskill|interrupt|kit|off]` runs one operation by the bed.
+
+### Changed
+- **Bots operate by default:** `<Surgery operate>` is `true` now (it was `false` until live run 133). Set it to `false`
+  to have patients only put by the bed.
+- **Respiratory arrest goes to the bed whatever the hypoxemia:** medical.xml's ventilation row no longer rules out
+  hypoxemia from 30 (only a cardiac arrest). Neurotrauma's hypoxemia rises only while the oxygen is below 50 (at most
+  6.25 a second) and falls about 12 a second once it is back to 100, and the bed's ventilation gives that oxygen at any
+  hypoxemia, while in place without a ventilation aid it only rises: the higher it is, the more the bed is needed. The
+  drag is still at most 20 s (`maxeta`).
+- **Tweezers only after retracting:** without an opened limb Neurotrauma's "field" tweezers add 5 traumatic shock per
+  use whatever the painkillers; medical.xml's entry now requires `retractedskin` and a foreign body of 15.
+
+### Fixed (live run 132)
+- **No transfer to a bed ever started (2.19.0 too):** every bed hook on vanilla's rescue (the drag, keeping the rescue
+  alive, its priority, letting go before fetching) only took rescues whose `SourceObjective` is first aid's `RescueAll`,
+  but vanilla's loop adds its rescues without one, so none of them ever acted, silently. They now take any rescue that
+  no other objective added (an escort's own still isn't theirs).
+- **Every "no" is logged:** a medic with a downed patient writes why the patient isn't taken to the bed, also when there
+  is no bed need at all, the bed can't help (respiratory arrest with cardiac arrest: 「床幫不上」), someone holds or carries
+  them, they are there already or a failed transfer is cooling down. A reason is printed when it changes, at most every
+  30 s while two take turns. Ruling-out reasons (too far, won't make it, an unsafe way) now come before "treat in place
+  first", so a flooded route is named as such.
+- **Treating in place before a surgery drag ends:** only what the medic (or the downed patient) carries counts, and at
+  most 20 s from when the medic got there; then the drag starts and the treatment goes on by the bed. A condition that
+  keeps coming back held the drag up forever.
+- **Held while doing something else:** a rescuer that switched to other work (changing clothes, supplies) kept dragging
+  the patient along, because vanilla tells only the top-level objective it was deselected. With beds active, a bot
+  holding a downed person with nothing in its current work about them lets go (not on a ladder; not while the room is
+  killing the patient). The medic also lets go before fetching an item anywhere, not only by the bed: vanilla dragged
+  the patient to the cabinet through a flooded room.
+- **The stretcher doesn't drag for convenience through water:** to a busy medic or the medbay only along a safe way;
+  out of a room that is killing the patient as before.
+- **Operations no longer stand still:** three operations (pneumothorax, ribs without a painkiller, ribs with only the
+  kit) started and then did nothing for 150 s without a log line, behind a fetch or walk that never finished.
+  `AIObjectiveOperate` now runs them alongside, ends a fetch as soon as the item is carried and the walk as soon as the
+  patient is near, gives either 45 s, and logs what it fetches and that it walks over.
+- **Tests:** `cwp:selftest` builds vanilla's own `RescueAll` and checks that its rescue is taken (and an escort's isn't),
+  what counts as being about a patient, the reasons for not moving, the 20 s in-place limit, the operation's concurrent
+  fetches and time limit, and the chest rule against the 2.19.1 lock (an opened torso's drain is the operation's, first
+  aid doesn't offer it). `bed` keeps its patients down with Neurotrauma's unconsciousness too (a paralysis cure woke one),
+  is invalid when the patient was up before anything moved them, keeps `shock`'s shock until arrival, floods a
+  `wetroute` room not joined to the start's and fails only a drag into water, accepts treatment in place instead of CPR
+  for `cardiac`, logs the room, water and who holds, and ends with `情境 bed … 結果：…｜通過 N、失敗 M`. `operate interrupt`
+  looks for the retraction 20 times a second.
+
+### Fixed (live run 133)
+- **A patient hung in the medbay hatch ("抓不住 5 次"):** the carrier climbed down faster than the body came, stepped off
+  the ladder, and the patient stayed lying across the hatch 1.4 m above it for 8 s; vanilla's drag then let go each time
+  the carrier grabbed from below (it drops a grip with a floor between the hands and the arms), so the five "lost grips"
+  were five frames in under a second. Now a grab is only made where vanilla's drag keeps it (no wall or floor between,
+  not with the patient hung above in another room); a grip lost within 0.5 s is a slip, not a drop (at most 12); a
+  patient hung in a hatch for a second is let go of and taken again from above or from the ladder (the third time the
+  transfer gives up);
+  and on a ladder the carrier waits (at most 4 s each time) while the patient trails more than 0.9 m behind, because
+  vanilla pulls the body through the hatch only while it climbs. Each is logged (`一抓就被放開`, `卡在艙口`, `在梯子上等`).
+- **The patient dropped halfway when the medic arrived:** a first-aider dragging a patient to the bed handed them over
+  to the arriving medic by letting go where they were (in the hatch, in `breath`). A helper now finishes the drag; the
+  medic takes over by the bed. A new carrier's drag starts its counters from nothing (the medic had inherited the
+  helper's 4 drops).
+- **Respiratory arrest abandoned on the way:** the drag stopped at hypoxemia 38 and never started again ("床幫不上"). On
+  the way to ventilation now only a cardiac arrest stops it (not the falling oxygen, the hypoxemia or the forecast they
+  make: the bed reverses them). A medic carrying a bag valve mask gives it first when the oxygen is below 50, at most 8 s.
+- **"Already in the bed's range" through the ceiling:** a patient lying in the room above, 196 px from the bed, got its
+  safe surgery through the floor and counted as covered, so no transfer started for 20 s, until a nudge took them 9 px
+  out (`shock`; also `down`). Being covered now needs the bed's room, as arriving and staying always did (anaesthesia's
+  own safe surgery doesn't count either).
+- **Tests:** `cwp:selftest` checks the slip/drop rule, the hatch rule, waiting on a ladder, the counters for a new
+  carrier, vanilla's wall test in the sub's coordinates, the ceiling not counting as the bed's room, a ventilation drag
+  going on at hypoxemia 60 and stopping for a cardiac arrest, and no bag first while the oxygen is up. `bed wetroute`
+  shuts the flooded room's doors and hatches and keeps the start's and bed's rooms dry (the water had run into the
+  medbay); the bed room's reason is accepted too but logged as not testing the route. Bed runs switch operating off
+  for their length.
+
+## [2.19.0] - 2026-12-03
+
+Phase 1 of the treatment beds (Neurotrauma), after the report "NPC 不會用船上的病床，所以不會進行手術". Bots still don't
+operate in this version. Its checks are `cwp:selftest` and the `bed` scenarios listed below. In game no transfer ever
+started in this version (live run 132, fixed in 2.19.1); with 2.19.1's fixes `bed ntdown` and `bed cardiac` passed in
+live run 133, and `down`, `breath`, `shock` and `wetroute` were fixed after it.
+
+### Added
+- **Bots use the bed (`<Surgery>`, module 病床與手術):** Neurotrauma's hospital bed and operating table give safe
+  surgery and artificial ventilation to everyone within 2 m, lying on it or not. A downed crewmate with respiratory
+  arrest (reachable within 20 s), traumatic shock under a painkiller, or a wound only surgery cures is dragged next to
+  the bed by the medic before treatment; a busy medic's stretcher helper takes them straight to the bed, not just into
+  the medbay. Conscious bots in shock walk there and try to lie down.
+- **Stopping on the way:** a medic called away, a patient getting worse, or fire or flooding on the route make the
+  carrier put the patient down and treat in place; never on a ladder. A patient pushed out of range is brought back.
+- **Players are only told on the radio, never moved.** Patients waiting for surgery are put by the bed so a player can
+  operate there.
+- **Data and tests:** the new `<Surgery>` settings section; medical.xml `<Station>` and `<Bed>`; stations are recognised
+  by what they do, not by name. `cwp:selftest`; `cwp:scenario bed` (down, ntdown, breath, breath far, shock, awake,
+  cardiac, dying, ladder, ladder busy, wetroute, down far, down farmedic, fire, order, firecall, parkedfire, each with
+  an `off` control).
+
 ## [2.18.2] - 2026-12-03
 
 A hotfix after a report that the mining order stopped working: the bot took the order and then stayed aboard, logging

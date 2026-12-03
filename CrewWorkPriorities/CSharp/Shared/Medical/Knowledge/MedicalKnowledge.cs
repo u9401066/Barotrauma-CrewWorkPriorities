@@ -167,6 +167,7 @@ namespace CrewWorkPriorities
             tableWarnings.Clear();
             bloodPacks.Clear();
             producers.Clear();
+            ResetBeds();
             devices.Clear();
             try
             {

@@ -30,6 +30,9 @@ AfflictionPrefab|GetTreatmentSuitability|Item|MedicalKnowledge|postfix=Suitabili
 AIObjectiveRescue|CheckObjectiveState|*|MedicalKnowledge|postfix=RescueDonePostfix
 Item|ApplyTreatment|Character,Character,Limb|BloodTypes|prefix=TreatmentPrefix;postfix=TreatmentPostfix
 Item|ApplyTreatment|Character,Character,Limb|BloodBank|prefix=DrawPrefix;postfix=DrawPostfix
+AIObjectiveRescue|Act|Single|Surgery|prefix=RescueActPrefix
+AIObjectiveRescue|GiveTreatment|Single|Surgery|postfix=GiveTreatmentPostfix
+AIObjectiveRescue|GetPriority|*|Surgery|postfix=RescuePriorityPostfix
 AIObjectiveCombat|GetWeaponPriority|*|Armory|postfix=WeaponAmmoPostfix
 Turret|CrewAIOperate|*|Gunnery|prefix=SweepPrefix;postfix=SweepPostfix
 Turret|CrewAIOperate|*|TurretAmmo|prefix=CrewAIOperatePrefix

@@ -29,6 +29,43 @@ To read a class yourself: `ilspycmd -t Barotrauma.AIObjectiveGoTo DedicatedServe
 - **One trip at a time:** `AddObjective` removes all other objectives of the same type (such as `ContainItem`). For types
   that allow several (such as `GetItem`), it removes the first one if `IsDuplicate` says it's the same, which by default
   only compares their option. So a second trip usually replaces the first. Always use `Managed`.
+- **`AIObjectiveGoTo` clears `SelectedSecondaryItem` every frame** (unless it's a ladder), but not `SelectedCharacter`:
+  a bot can walk anywhere while still dragging someone.
+- **A parent waits for its sub-objective:** a non-concurrent objective with a sub-objective runs only that one; its own
+  `Act` isn't called, and its `CheckObjectiveState` only runs once it has none. A sub-objective that can't be completed
+  (`Abandon`) abandons its parent (`AbandonWhenCannotCompleteSubObjectives`, on by default). `OnSelected` calls `Reset`,
+  which drops every sub-objective (a rescue also lets go of its patient).
+- **Only the top-level objective hears that it was deselected:** `AIObjectiveManager` calls `OnDeselected` on the old
+  top-level objective; loops such as first aid don't pass it on. A medic sent to a fire while dragging a patient keeps
+  dragging them unless something else lets go.
+- **But a loop swapping its own sub-objectives does:** `SortSubObjectives` calls `OnDeselected` on the sub-objective that
+  lost first place. When first aid switches to a more urgent patient, `AIObjectiveRescue.OnDeselected` lets go of the
+  one being dragged at once, on a ladder too (`Reset` and `OnAbandon` clear `SelectedCharacter` as well).
+- **A loop's objectives have no `SourceObjective`:** `AIObjectiveLoop.CreateObjectives` (first aid's `RescueAll`, repairs,
+  leaks…) adds them with `subObjectives.Add`; only `AddSubObjective` and `TryAddSubObjective` set `SourceObjective`. So
+  `rescue.SourceObjective is AIObjectiveRescueAll` is never true: in 2.19.0 and 2.19.1 every bed hook on the rescue
+  checked that, did nothing, and no transfer ever started (live run 132). A rescue some other objective added (an
+  escort's) has that objective as its source.
+- **The rescuer drags the patient off to fetch an item:** `GiveTreatment` adds its `GetItem`, then selects the patient for
+  CPR; the `GetItem` walks to the cabinet with the patient in tow, by any way, flooded rooms included.
+- **`GetItem` decides it's done by the inventory's own slots:** after taking the item, `CountItems` counts
+  `Inventory.AllItems` (the slots, not what is inside a toolbelt or bag), while `CheckInventory` searches containers too
+  (`FindItem(…, recursive: true)`). When the two disagree it starts over (`ResetInternal`) instead of completing. Three
+  operations stood still behind a sub-objective in live run 132; that this was the one isn't proven (the log didn't show
+  sub-objectives then). Don't wait for a vanilla fetch to finish: check what is carried yourself (`AIObjectiveOperate`
+  does, with its fetches running alongside and a time limit).
+- **First aid drags a patient to a cabinet:** with nothing to give but CPR useful, `AIObjectiveRescue.GiveTreatment` adds
+  its item search and selects the patient for CPR; the next frame the search walks off, still holding them.
+- **Dragging lets go across a wall or floor, and pulls hard only on a ladder** (`HumanoidAnimController.DragCharacter`):
+  off a ladder, each frame and for each hand, `Submarine.CheckVisibility` from the hand to the patient's forearm (in the
+  sub's own coordinates, platforms and open doors don't count): anything in between and it calls `DeselectCharacter`. It
+  then pulls the patient by the forearms to its hands, and the patient ignores platforms only as the carrier does. While
+  climbing it skips that test, pulls the torso and forearms to the carrier's torso with force 5000 and makes the patient
+  ignore platforms. A bot climbing down a hatch faster than the body comes steps off the ladder and leaves it lying
+  across the hatch (live run 133: 1.4 m above the carrier for 8 s, then dropped). `CanInteractWith(character)` is no
+  guide: it measures 200 px and caches `CanSeeTarget` (any limb, from the head) for a second, so a grab from below the
+  hatch succeeds and is undone the same frame. Unless it can run while dragging, the dragger can't walk away from the
+  body either: moving away scales its movement by `1.5 − distance` (m).
 - **Two ways to a priority:** main objectives are ranked through `CalculatePriority`, but the sub-objectives of loops
   (repairs, leaks) through `GetPriority`. A patch on only one of them misses half the cases.
 - **A loop's priority stays below 60:** without an order, `AIObjectiveLoop.GetPriority` takes the larger of its target
@@ -181,6 +218,28 @@ To read a class yourself: `ilspycmd -t Barotrauma.AIObjectiveGoTo DedicatedServe
   run. Neurotrauma sets these devices back to 100 when they spawn and when a round starts. CWP counts an item whose XML
   restores its own condition once broken as aboard whatever its condition.
 - **Invulnerable (`GodMode`) also means immune to pressure:** the bot then doesn't look for a suit.
+- **Beds work by range, not by lying on them.** An effect with `target="NearbyCharacters"` reaches everyone within its
+  `range` of the item's position, as a circle through walls and ceilings, unless it has `onlysharedhull`
+  (`StatusEffect.CheckDistance`). A Controller's effects are merged into `Item.statusEffectLists`, and `OnNotContained`
+  keeps running while nobody uses the bed. Neurotrauma's hospital bed and operating table give safe surgery 70 and
+  artificial ventilation 100 that way, every second, within 2 m.
+- **Nobody incapacitated stays on a bed:** `Character.Update` clears an incapacitated character's selections every frame,
+  and the hospital bed has neither `ForceUserToStayAttached` nor `AllowPuttingInOtherCharacters`. A dragger that selects
+  the bed lets go of the patient and lies down itself.
+- **Neurotrauma's surgical tools fail silently** (checked against 2.0.14h1, `NTItemsData.cs`): scalpel, hemostat,
+  retractors, drill, implants and tweezers do nothing at all unless the patient has analgesia ≥ 1 or its
+  `unconsciousness` symptom ≥ 0.1 (`HF.CanPerformSurgeryOn`), and each needs the previous state at 99 on that limb.
+  Nothing is used up and nothing is said, so an operating bot must read the afflictions after every use. Each use rolls
+  `clamp(skill / required)` (medical without NT Surgery Plus), and a failed roll hurts the patient: bots only operate
+  at 100 %. The surgical states never close by themselves; only the suture closes them, and it also cures the arterial
+  cut, aortic rupture or internal bleeding when that limb is retracted to 99. Drainage, needle and the organ tools
+  compare the limb type exactly, so they must be given the real Torso or Head (not Waist or Jaw). A surgical kit's
+  buttons run the same code with no item (`NTItemsLoader.Get(id)`), after the server checks the kit in the user's
+  inventory and `CanInteractWith(target, 200)`.
+- **Lying down:** `TryInteract` on a secondary item that is already selected deselects it (the bot gets up again). A
+  Controller with `UserPos` first walks its user into place in X, setting `TargetMovement` itself and returning before
+  its `OnActive` effects, while AI steering writes `TargetMovement` too: reset the steering while lying. `Stun` clears
+  `SelectedSecondaryItem` and `SelectedCharacter`.
 
 ## Fire, water and the reactor
 

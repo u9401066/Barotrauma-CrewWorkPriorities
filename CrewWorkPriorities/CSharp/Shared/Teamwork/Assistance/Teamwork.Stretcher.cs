@@ -15,17 +15,30 @@ namespace CrewWorkPriorities
             {
                 if (patient.Removed || patient.IsDead || !patient.IsIncapacitated || !patient.IsHuman) { continue; }
                 if (!(patient.IsOnPlayerTeam || Passengers.IsPassenger(patient)) || patient.CurrentHull == null || !WorldState.IsInside(patient, mainSub)) { continue; }
-                if (patient.SelectedBy != null) { continue; }
+                if (patient.SelectedBy != null || Surgery.Operating(patient)) { continue; }
+                // By a treatment bed already, or on the way there (Surgery): left alone; one pushed out of range is not, and
+                // neither is one whose room by the bed turned deadly (fire, flood: out of there first).
+                if (Surgery.Active && ((Surgery.InZone(patient) && Safe(patient.CurrentHull)) || Surgery.Carried(patient))) { continue; }
                 string key = $"stretcher:{patient.ID}";
                 if (Busy(key, now)) { continue; }
                 if (BeingTreated(patient, null) || Caregivers().Any(m => Vector2.Distance(m.WorldPosition, patient.WorldPosition) < 300f)) { continue; }
-                var destination = Destination(patient, out string why);
-                if (destination == null || destination == patient.CurrentHull) { continue; }
+                var destination = Destination(patient, out string why, out var bed);
+                if (destination == null || (destination == patient.CurrentHull && bed == null)) { continue; }
                 var helper = PickHelper(patient.WorldPosition, StretcherPriority, c => !WorldState.IsCaregiver(c) && WorldState.HasHands(c, both: true), except: patient);
                 if (helper == null) { continue; }
                 var manager = ((HumanAIController)helper.AIController).ObjectiveManager;
-                var objective = new AIObjectiveStretcher(helper, manager, patient, destination, StretcherPriority);
                 string to = destination.DisplayName?.Value ?? "?";
+                if (bed != null)
+                {
+                    // To the bed, not just into its room (the foot of the ladder is out of its range).
+                    var toBed = new AIObjectiveToBed(helper, manager, patient, bed.Station, StretcherPriority, keepHold: false);
+                    Start(Kind.Stretcher, key, helper, patient, null, toBed, $"{Room(patient)} → {to} 的病床", StretcherCooldown, now);
+                    if (!manager.Objectives.Contains(toBed)) { continue; }
+                    Surgery.StartJob(patient, bed, helper, Surgery.How.Stretcher);
+                    DebugConsole.NewMessage($"[CWP 協作] 傷患後送：{patient.Name} 倒在 {Room(patient)}（{why}）→ {helper.Name} 把人拖到 {to} 的病床旁", Color.LightBlue);
+                    return;
+                }
+                var objective = new AIObjectiveStretcher(helper, manager, patient, destination, StretcherPriority);
                 Start(Kind.Stretcher, key, helper, patient, null, objective, $"{Room(patient)} → {to}", StretcherCooldown, now);
                 DebugConsole.NewMessage($"[CWP 協作] 傷患後送：{patient.Name} 倒在 {Room(patient)}（{why}）→ {helper.Name} 把人拖到 {to}", Color.LightBlue);
                 Speech.Say(helper, Talk.Report, Topic.Teamwork, $"{patient.DisplayName}倒下了，我把人拖去{to}。", $"cwpstretcher{patient.ID}", 60f, fresh: true);
@@ -43,25 +56,36 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Where the downed patient should go: out of a room that is killing them; to the medic busy with someone else;
-        /// to the medbay when no medic is free nearby. Null: stay (the medic is coming, or there's nowhere better).
+        /// to the medbay when no medic is free nearby. Null: stay (the medic is coming, or there's nowhere better). A patient
+        /// better off by a treatment bed goes there first (<paramref name="bed"/>: next to it, also within its own room).
         /// </summary>
-        private static Hull Destination(Character patient, out string why)
+        private static Hull Destination(Character patient, out string why, out Surgery.Plan bed)
         {
             why = null;
+            bed = null;
             var here = patient.CurrentHull;
             bool deadly = !Safe(here);
             var free = Caregivers().Where(m => MedicDuty.RescueTarget((HumanAIController)m.AIController) == null).ToList();
             bool medicComing = free.Any(m => Vector2.Distance(m.WorldPosition, patient.WorldPosition) < MedicNear);
             if (!deadly && medicComing) { return null; }
-            // The medic is treating someone else: bring the patient there (a treatment station).
+            if (Surgery.Settings.Stretcher && Surgery.Decide(patient, null, Surgery.Examined(patient), out var plan) == Surgery.Decision.Go)
+            {
+                why = plan.Why;
+                bed = plan;
+                return plan.Station.Hull;
+            }
+            // The medic is treating someone else: bring the patient there (a treatment station). Not for convenience
+            // through water or danger (the patient lies with the head at the floor): only out of a room that is killing them.
             var busy = Caregivers().Select(m => (m, MedicDuty.RescueTarget((HumanAIController)m.AIController))).FirstOrDefault(x => x.Item2 != null && x.Item2 != patient).m;
-            if (busy?.CurrentHull != null && busy.CurrentHull != here && Safe(busy.CurrentHull) && WorldState.IsCrewSub(busy.CurrentHull.Submarine))
+            if (busy?.CurrentHull != null && busy.CurrentHull != here && Safe(busy.CurrentHull) && WorldState.IsCrewSub(busy.CurrentHull.Submarine) &&
+                (deadly || Surgery.DragRouteSafe(patient, null, busy.CurrentHull, busy.CurrentHull, out _)))
             {
                 why = $"醫師 {busy.Name} 正在 {busy.CurrentHull.DisplayName?.Value} 治療別人";
                 return busy.CurrentHull;
             }
             var medbay = Storage.MedicalHull(patient.WorldPosition);
-            if (medbay != null && medbay != here && Safe(medbay) && (deadly || free.Count == 0 || !medicComing))
+            if (medbay != null && medbay != here && Safe(medbay) && (deadly || free.Count == 0 || !medicComing) &&
+                (deadly || Surgery.DragRouteSafe(patient, null, medbay, medbay, out _)))
             {
                 why = deadly ? "這裡會要命" : free.Count == 0 ? "醫師都在忙" : "醫師離得遠";
                 return medbay;

@@ -30,6 +30,8 @@ namespace CrewWorkPriorities
             MedicalCrafting.Register(),
             BloodTypes.Register(),
             BloodBank.Register(),
+            // Treatment beds: before Teamwork's stretcher and Casualty below, which look at its jobs.
+            Surgery.Register(),
 
             // Weapons, turrets and husks.
             Armory.Register(),

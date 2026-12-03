@@ -288,7 +288,12 @@ namespace CrewWorkPriorities
                 $"{Offered(offered)}｜引流評分 {drain:0}");
             var open = Afflict(p, "retractedskin", 100f, t);
             offered = Ask(p, u, torso);
-            Check("軀幹開刀撐開：用引流，不用針頭", open != null && Offers(offered, "drainage") && !Offers(offered, "needle"), Offered(offered));
+            drain = MedicalKnowledge.OwnEffect(pneumothorax.Prefab, "drainage".ToIdentifier(), p.CharacterHealth, torso);
+            // Opened, the drain is what helps (its own score), but first aid doesn't use it: since 2.19.1 an opened patient's
+            // drain, suture and the like are the operation's (<SurgeryRules lock>; OperateChecks checks the lock itself).
+            bool locked = MedicalKnowledge.SurgeryRules?.Lock.Contains("drainage".ToIdentifier()) == true;
+            Check($"軀幹開刀撐開：引流管有作用、針頭不用{(locked ? "；引流留給開刀的人，急救不用（<SurgeryRules lock>）" : "，急救用引流")}",
+                open != null && drain > 0f && !Offers(offered, "needle") && Offers(offered, "drainage") != locked, $"{Offered(offered)}｜引流評分 {drain:0}");
             Afflict(p, "retractedskin", 0f, t);
             Afflict(p, "needlec", 100f, t);
             offered = Ask(p, u, torso);

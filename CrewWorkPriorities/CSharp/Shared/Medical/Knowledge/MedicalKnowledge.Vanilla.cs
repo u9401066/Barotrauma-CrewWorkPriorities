@@ -156,6 +156,8 @@ namespace CrewWorkPriorities
             }
             // After the rules: a step is never dropped for what it doesn't treat yet (the bandage, for the cast).
             AddSteps(health, suitability, limb, user);
+            // Last: on an opened patient (surgery) nobody's first aid closes or works on the opened limbs.
+            LockOpened(health, suitability);
         }
 
         /// <summary>

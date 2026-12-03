@@ -52,6 +52,33 @@
   <Ignore affliction="病症ID,…" why="原因" />：不算要處理的問題（例如試驗藥的狀態、有益的基因），治療完的「還剩」和乘客評估都不提。
   <Chronic affliction="病症ID,…" note="要說的話" />：船上治不了的（例如任務病人的主病），「還剩」和乘客評估說 note，不說「不知道怎麼治」。
   <Procedure id="名稱" steps="步驟" note="說明" />：多步驟處置（之後的醫療階段會照這個執行）。
+  <Station state="病症ID" ventilation="病症ID" note="說明" />：治療設備給「附近的人」的狀態（Neurotrauma：病床、手術台給 safesurgery 和人工通氣）。
+    CWP 用這個認出船上的病床：物品有一個「附近的人」效果（OnNotContained 或 Always，target="NearbyCharacters"）會給 state，就算病床，
+    範圍就是那個效果的 range；不看物品 ID。只給「躺在上面的人」的（OnActive，例如 Neurotrauma 的上下舖）列在 cwp_medical，第三階段才用。
+    範圍是穿牆的圓，CWP 另外要求在同一個房間（中間沒有門或艙口）。沒有 <Station> 時（沒裝 Neurotrauma）病床功能不動作。
+  <Bed kind="ventilate|shock" affliction="病症ID" from="強度" with="…" forbids="…" who="down|awake|any" maxeta="秒" reason="原因" note="說明" />：
+    哪些人在病床旁比較好（<Surgery ventilate shock> 開關對應 kind）。affliction 至少 from（預設 1）；with 至少一項成立；forbids 一項都不能成立。
+    with、forbids 的每一項寫「病症ID」（強度大於 0）或「病症ID:數字」（強度大於那個數字），用逗號分隔。
+    who：down 只送倒下的、awake 只讓清醒的自己走過去、any 都算。maxeta：拖過去預計要超過這麼多秒就不拖，就地處理
+    （拖運途中沒人能 CPR；清醒的人自己走不受限制）；不寫就不限。reason 是記錄和無線電裡說的原因。
+    「要開刀」（只有開刀治得好的傷）不用寫在這裡：由 <Treat> 裡要先開刀的條目判斷，<Surgery surgery> 決定送不送。
+    只算船員知道的：看不到的傷（例如肋骨骨折 90 以下）要有帶健康掃描器的醫官看過才算。
+  bot 開刀（<Surgery operate="true"> 時，2.19.1 起）：
+  <SurgeryRules kit="手術包ID" kittools="手術包提供的工具ID,…" close="縫合的物品ID" closeskill="技能" closelabel="名稱" ready="狀態要到多少才算好"
+                painkillers="止痛藥ID:一劑最多加的鴉片類中毒,…" overdose="鴉片類中毒上限" lock="開刀中別人不能用的物品ID,…" note="說明" />
+    kittools 的工具可以用手術包代替（照手術包按鈕在伺服器上的做法：要帶著手術包、2 公尺內看得到病人）；縫線、骨釘、引流管、
+    脊髓植入物一定要實體物品。painkillers 以外的止痛藥 bot 不拿來讓病人「可以開刀」；打之前算「現在的中毒 + 一劑最多加的量」
+    不能超過 overdose，醫官的醫療技能要確定打得成功（物品自己的 RequiredSkill）。lock：病人身上有切口、止血鉗、撐開或鑽骨時，
+    任何人的急救都不用這些物品（例如原版會拿縫線在開刀途中把人縫起來）；開刀的醫官自己直接用，不受影響。
+  <Open item="物品ID" state="病症ID" skill="技能" safe="true" label="名稱" />：打開一個部位的步驟，照順序（切開 → 止血 → 撐開），
+    每一步等 state 到 ready 再做下一步。safe="true"：病人要在病床旁（safesurgery 30 以上）或真的昏迷（unconsciousness 0.1 以上）才做。
+  <Operation id="代號" name="名稱" affliction="病症ID,…" from="強度" limb="torso|head|own" rank="順序" urgent="true" unless="Neurotrauma 設定" note="說明">
+    <Do item="物品ID" state="病症ID" skill="技能" safe="true" label="名稱" />（做出一個狀態，例如鑽骨，等它到 ready）
+    <Do item="物品ID" cures="病症ID,…" skill="技能" until="強度" repeat="次數" label="名稱" />（治好 cures，直到低於 until；最多用 repeat 次）
+  </Operation>：開刀治的病。limb：torso、head 一定在真正的軀幹、頭部做（不是腰、下巴：Neurotrauma 只認這兩個）；own 是病症所在的手腳。
+    同一個部位的術式一起做（只開一次刀），先做 rank 小的；沒有 <Do> 的術式是撐開後縫合就好（主動脈、動脈、內出血）。
+    urgent：會要命的，開刀就是治療，比不能治它的急救優先。unless：那個 Neurotrauma 設定開著時不做（做法不同）。
+    鋸骨、器官刀、器官移植、多功能手術刀一律不做，寫了也不讀。
 -->
 <Medical>
   <!-- 原版（核心套件的名稱是 Vanilla，任何模組組合都會讀）。 -->
@@ -136,7 +163,67 @@
     <Treat item="divingknife" affliction="bandageddirty" ifany="infectedwound,lacerations,gunshotwound,bitewounds,explosiondamage,burn,foreignbody"
            forbids="tourniqueted" skill="medical:30" strict="true" effect="50" kit="false" note="會連止血帶一起割掉；醫療 30 檢定失敗會割傷" />
     <Treat item="ointment" affliction="burn" skill="medical:10" effect="30" note="只處理到 50 的燒傷" />
-    <Treat item="tweezers" affliction="foreignbody" skill="surgery:30" effect="60" note="最好開刀時用；不開刀只能取槍傷、爆炸傷裡的異物，而且會造成創傷性休克" />
+    <!-- 鑷子只在開刀撐開後用（2.19.1 起 requires retractedskin）：沒撐開時是「野戰模式」，每次創傷性休克 +5（不管有沒有止痛），
+         沒有槍傷、爆炸傷時只會弄傷人。15 以下的異物會自己慢慢退 -->
+    <Treat item="tweezers" affliction="foreignbody" requires="retractedskin" from="15" skill="surgery:30" effect="60" note="開刀撐開後才用；不開刀的野戰模式每次休克 +5" />
+
+    <!-- 病床（<Surgery>）：Neurotrauma 的醫院床 opdeco_hospitalbed 和手術台 operatingtable 對床中心 2 公尺（200 px）內的人每秒給 safesurgery 70、
+         人工通氣 100（Override.xml、OtherEquipment.xml；不用躺上去，昏迷的人也躺不住醫院床，所以 bot 把人放在床邊）。
+         safesurgery 每 2 秒 −60、通氣 −40，所以在範圍內大約維持 40 以上；到了 2.5 秒後確認 safesurgery > 0。 -->
+    <Station state="safesurgery" ventilation="artificialventilation"
+             note="病床、手術台：中心 2 公尺內每秒給 safesurgery 70 與人工通氣 100（範圍穿牆，CWP 另外要求同一個房間；不用躺）" />
+    <!-- 呼吸停止每秒缺氧 +15，約 13 秒到底；床邊的人工通氣每秒 −100，肺裡維持滿氧。拖運途中沒人能 CPR，所以只送 20 秒內到得了的。
+         hypoxemia 不擋（2.19.1 以前 30 以上不送）：Neurotrauma 的 hypoxemia 只在氧氣低於 50 時上升（每秒最多 (50−氧氣)/8，約 6），
+         氧氣回到 100 就每秒約 −12；床的通氣不管 hypoxemia 多高都有效（超過 70 時呼吸停止不會自己好，但通氣照樣給氧），
+         就地沒有通氣器材時只會一直升，所以越高越該送。身上有甦醒球（Ambu 袋）時先就地補一次氧再拖（最多 8 秒）。
+         心跳停止時通氣沒用（可用氧氣是 0），照樣就地 CPR、電擊；拖運途中出現心跳停止才放下，缺氧、hypoxemia 上升不放下（床就是解法）。 -->
+    <Bed kind="ventilate" affliction="respiratoryarrest" forbids="cardiacarrest" who="down" maxeta="20" reason="呼吸停止"
+         note="床邊的人工通氣讓肺裡維持滿氧（呼吸停止每秒 +15 缺氧，通氣 −100）；拖運途中沒人能 CPR，約 13 秒就缺氧到底，所以只送 20 秒內到得了的；hypoxemia 不擋（到床邊就降，就地沒器材只會升）；心跳停止時沒用，照樣就地 CPR／電擊" />
+    <!-- 創傷性休克：有鎮靜（Neurotrauma 的 sedated：止痛、麻醉 10 以上、酒醉 20 以上）又在床邊時每秒 −2，不在床邊 −0.5；
+         麻醉 15 以上本身就是 −2，床沒有幫助；休克 30 以上每次更新有 20% 機率呼吸停止，所以一樣只送近的。 -->
+    <Bed kind="shock" affliction="traumaticshock" from="20" with="analgesia,anesthesia:10,drunk:20" forbids="anesthesia:15" who="any" maxeta="20" reason="創傷性休克"
+         note="有鎮靜時床邊的休克每秒 −2（不在床邊 −0.5）；麻醉 15 以上本身就是 −2，床沒有幫助；30 以上每次更新 20% 機率呼吸停止，所以只送近的" />
+
+    <!-- bot 開刀（<Surgery operate="true">；依反編譯的 Neurotrauma CS 2.0.14 核對：NTItemsData.cs、HF.cs、Surgical.xml）。
+         開刀前：病人有止痛（analgesia ≥ 1）或真的昏迷（unconsciousness ≥ 0.1），否則刀、鉗、撐開器、骨鑽、植入物都「沒有作用」，什麼都不發生；
+         撐開、鑽骨時要在病床旁（safesurgery）或昏迷，否則每秒創傷性休克 +2（麻醉藥本身不算）。技能看醫療（沒裝 NT Surgery Plus 時）：
+         成功率是 醫療/要求，所以 bot 只在 醫療 ≥ 要求時做（切開、撐開、縫合、鑷子 30；鑽骨、骨內固定、脊髓植入 45）。
+         切口不會自己關、縫合是唯一的關法：中途停下也一定先縫合。 -->
+    <SurgeryRules kit="surgerykit" kittools="advscalpel,advhemostat,advretractors,surgicaldrill,tweezers" close="suture" closeskill="30" closelabel="縫合" ready="99"
+                  painkillers="opium:25,antidama1:30,antidama2:40" overdose="30"
+                  lock="suture,drainage,osteosynthesisimplants,spinalimplant,tweezers,gypsum,needle,traumashears,advscalpel,advhemostat,advretractors,surgicaldrill,endovascballoon,medstent"
+                  note="一劑最多加的鴉片類中毒：鴉片 25、嗎啡 30、芬太尼 40（30 以上呼吸變淺，60 以上呼吸停止）" />
+    <Open item="advscalpel" state="surgeryincision" skill="30" label="切開" />
+    <Open item="advhemostat" state="clampedbleeding" label="止血" />
+    <Open item="advretractors" state="retractedskin" skill="30" safe="true" label="撐開" />
+    <!-- 撐開後縫合就清掉（縫合時那個部位撐開 ≥ 99）：主動脈破裂（NT_HardmodeAorticRupture 開著時要用氣球和支架，第三階段）、頸動脈、內出血、動脈 -->
+    <Operation id="aorta" name="主動脈修補" affliction="aorticrupture" limb="torso" rank="1" urgent="true" unless="NT_HardmodeAorticRupture" />
+    <Operation id="carotid" name="頸動脈修補" affliction="carotidarterialcut" limb="head" rank="2" urgent="true" />
+    <Operation id="internal" name="內出血縫合" affliction="internalbleeding" from="40" limb="torso" rank="3" urgent="true" note="40 以下會自己慢慢凝血" />
+    <!-- 引流不用技能檢定；只看軀幹撐開 ≥ 99，會清掉氣胸、針頭和心包填塞（NT_OpenCloseTamponade 開著時心包填塞不清） -->
+    <Operation id="drain" name="胸腔引流" affliction="pneumothorax" from="5" limb="torso" rank="4" urgent="true">
+      <Do item="drainage" cures="pneumothorax" label="引流" />
+    </Operation>
+    <Operation id="tamponade" name="心包引流" affliction="tamponade" from="5" limb="torso" rank="4" urgent="true" unless="NT_OpenCloseTamponade">
+      <Do item="drainage" cures="tamponade" label="引流" />
+    </Operation>
+    <Operation id="artery" name="動脈修補" affliction="arterialcut" limb="own" rank="5" note="止血帶可以暫時撐住；縫合時也會拆掉止血帶" />
+    <!-- 骨內固定：鑽骨（+15/秒，等到 99）→ 骨釘（一盒用 4 次）。頭部一次清掉顱骨和頸椎骨折；縫合會把鑽骨一起清掉，所以骨釘一定在縫合前 -->
+    <Operation id="skull" name="顱骨、頸椎內固定" affliction="fracturedskull,fracturedneck" from="5" limb="head" rank="6">
+      <Do item="surgicaldrill" state="drilledbones" skill="45" safe="true" label="鑽骨" />
+      <Do item="osteosynthesisimplants" cures="fracturedskull,fracturedneck" skill="45" label="骨內固定" />
+    </Operation>
+    <Operation id="ribs" name="肋骨內固定" affliction="fracturedribs" from="5" limb="torso" rank="7">
+      <Do item="surgicaldrill" state="drilledbones" skill="45" safe="true" label="鑽骨" />
+      <Do item="osteosynthesisimplants" cures="fracturedribs" skill="45" label="骨內固定" />
+    </Operation>
+    <Operation id="spine" name="脊髓植入" affliction="spinalcordinjury" from="5" limb="head" rank="8">
+      <Do item="spinalimplant" cures="spinalcordinjury" skill="45" label="脊髓植入" />
+    </Operation>
+    <!-- 撐開後鑷子每次取出 3–10 的異物（撕裂傷 +5，縫合會減 20）；15 以下自己會退，取到 5 以下就好 -->
+    <Operation id="foreign" name="取異物" affliction="foreignbody" from="15" limb="own" rank="9">
+      <Do item="tweezers" cures="foreignbody" skill="30" until="5" repeat="12" label="取異物" />
+    </Operation>
 
     <!-- 有這個病症時不治療（<Hold affliction why />）：停滯中 Neurotrauma 會一直加心跳停止與呼吸停止，電擊、打藥都是浪費 -->
     <Hold affliction="stasis" item="stasisbag" why="在停滯袋裡：病情暫停，打藥、電擊都是浪費，先送到能治療的地方" />
@@ -155,8 +242,8 @@
 
     <!-- 多步驟處置 -->
     <Procedure id="開刀" steps="advscalpel（切開，等到 ≥99）→ advhemostat（夾住，等到 ≥99）→ advretractors（撐開，等到 ≥99）→ 術式 → suture（縫合）"
-               note="先止痛（analgesia &gt; 1）或讓病人昏迷；最好在手術台旁（不會創傷性休克、有人工通氣）；技能 surgery 30" />
-    <Procedure id="骨折內固定" steps="開刀 → surgicaldrill（鑽骨，≥99）→ osteosynthesisimplants → suture" note="技能 surgery 45" />
+               note="先止痛（analgesia ≥ 1）或讓病人昏迷（unconsciousness ≥ 0.1），否則工具沒有作用；撐開、鑽骨、鋸骨時病人要在病床或手術台 2 公尺內（safesurgery）或真的昏迷，否則創傷性休克（麻醉藥不算）；技能看醫療 30。CWP 2.19 起倒下要開刀的人會被拖到病床旁（&lt;Surgery surgery=&quot;downed&quot;&gt;）；2.19.1 起 &lt;Surgery operate=&quot;true&quot;&gt; 時 bot 照上面的 &lt;Operation&gt; 開刀" />
+    <Procedure id="骨折內固定" steps="開刀 → surgicaldrill（鑽骨，≥99）→ osteosynthesisimplants → suture" note="技能看醫療 45（沒裝 NT Surgery Plus 時）" />
     <Procedure id="四肢骨折" steps="繃帶（bandaged）→ gypsum（石膏，醫療 40）→ 每秒 −1/3 自行癒合 → traumashears 拆石膏" note="沒有夾板；新的骨折會拆掉石膏" />
     <Procedure id="肋骨、頸椎骨折" steps="繃帶（暫時，擋住氣胸、頭部內傷與脊髓損傷）→ 開刀 → surgicaldrill → osteosynthesisimplants → suture" note="骨折每秒 +4，不會自己好" />
     <Procedure id="傷口感染" steps="髒繃帶換新的（只在有傷口或感染的部位）→ ointment 或 antibleeding3（或裝了 antiseptic 的 antisepticspray）→ 敗血症時 antibiotics"

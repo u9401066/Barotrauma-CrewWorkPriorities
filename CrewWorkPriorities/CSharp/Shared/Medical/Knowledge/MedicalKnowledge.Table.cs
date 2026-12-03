@@ -56,6 +56,11 @@ namespace CrewWorkPriorities
                         case "Ignore":
                             foreach (var id in Afflictions(e)) { ignored[id] = (string)e.Attribute("why") ?? ""; }
                             break;
+                        case "Station": StationElement(e); break;
+                        case "Bed": BedElement(e); break;
+                        case "SurgeryRules": SurgeryRulesElement(e); break;
+                        case "Open": OpenElement(e); break;
+                        case "Operation": OperationElement(e); break;
                         case "Chronic":
                             foreach (var id in Afflictions(e)) { chronic[id] = (string)e.Attribute("note") ?? "船上治不了"; }
                             break;

@@ -157,6 +157,7 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
 | who goes to the turrets, battle stations, boss fights | `Combat/Turrets` |
 | what the turrets cover outside (fields of fire, weapon kinds), before a hostile keeps someone aboard | `Combat/Turrets/FieldsOfFire*.cs` |
 | who treats whom, and in which order | `Medical/FirstAid`, `Medical/Triage` |
+| treatment beds, surgery (Neurotrauma) | `Medical/Surgery`; the data: `medical.xml` `<Station>`, `<Bed>`; who goes: `Surgery.Needs.cs` (`Decide`), `Surgery.InPlace.cs` (what is done first); the drag: `AIObjectiveToBed`, `Surgery.Grip.cs` (keeping hold by vanilla's drag rules, hatches, ladders); operating: `Surgery.Planner.cs` (what), `Surgery.Steps.cs` (the step machine), `Surgery.Operate.cs` (who, gates, close-up), `AIObjectiveOperate`; the data: `<SurgeryRules>`, `<Open>`, `<Operation>` |
 | leaks, repairs, the reactor | `DamageControl` |
 | where things are stored | `Logistics/Storage` |
 | escorts: getting ready, following, fighting outside | `Escort/Objective` (the states), `Escort/Order` (the order itself) |

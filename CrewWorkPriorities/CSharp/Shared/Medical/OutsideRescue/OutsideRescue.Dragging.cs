@@ -10,13 +10,18 @@ namespace CrewWorkPriorities
         /// <summary>
         /// Prefix of Ragdoll.SimplePhysicsEnabled's setter. Far from every player (20 m indoors, 100 m outside) vanilla
         /// puts a bot into simple physics, and there its animation ends before DragCharacter: whoever it drags isn't
-        /// pulled at all and sinks. A bot of ours with somebody unconscious in tow stays out of it.
+        /// pulled at all and sinks. A bot of ours with somebody unconscious in tow stays out of it (with &lt;OutsideRescue
+        /// fullphysics&gt;; with &lt;Surgery fullphysics&gt; only while it drags someone to a treatment bed).
         /// </summary>
         public static void SimplePhysicsPrefix(Ragdoll __instance, ref bool value)
         {
-            if (!value || !Settings.Enabled || !Settings.FullPhysics || !Config.Enabled || !Config.IsAuthority) { return; }
+            if (!value || !Config.Enabled || !Config.IsAuthority) { return; }
             var bot = __instance.character;
-            if (bot?.SelectedCharacter is Character body && body.IsHuman && body.IsIncapacitated && bot.IsBot && Config.IsManagedBot(bot)) { value = false; }
+            if (bot?.SelectedCharacter is not Character body || !body.IsHuman || !body.IsIncapacitated || !bot.IsBot || !Config.IsManagedBot(bot)) { return; }
+            // <Surgery fullphysics> only for its own drags (no Neurotrauma: no beds, nothing changes).
+            bool any = Settings.Enabled && Settings.FullPhysics;
+            bool toBed = Surgery.Settings.FullPhysics && Surgery.Active && Surgery.JobOf(body) is Surgery.Job job && job.Carrier == bot;
+            if (any || toBed) { value = false; }
         }
 
         /// <summary>Behind the one towing, in the direction they swim (m).</summary>

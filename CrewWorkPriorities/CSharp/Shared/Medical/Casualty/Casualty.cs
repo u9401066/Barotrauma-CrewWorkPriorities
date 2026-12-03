@@ -90,7 +90,12 @@ namespace CrewWorkPriorities
                 }
             }
 
-            // To the medic and wait there.
+            // To the medic and wait there (not while walking to a treatment bed: Surgery).
+            if (Surgery.Walking(c))
+            {
+                if (state.Seek != null) { manager.Objectives.Remove(state.Seek); state.Seek = null; }
+                return;
+            }
             if (Caregiver(c) == null) { return; }
             if (state.Seek == null || !manager.Objectives.Contains(state.Seek))
             {
@@ -117,6 +122,7 @@ namespace CrewWorkPriorities
             switch (objective)
             {
                 case AIObjectiveSeekCare:
+                case AIObjectiveWalkToBed:
                 case AIObjectiveFindSafety:
                 case AIObjectiveFindDivingGear:
                 case AIObjectiveCombat:

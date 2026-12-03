@@ -1,0 +1,82 @@
+using Barotrauma;
+using Microsoft.Xna.Framework;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// Conscious crewmates: a bot that needs the bed walks there itself (AIObjectiveWalkToBed), unless a player order,
+    /// boarders, a damage-control crisis or a fight need it more and it isn't urgent; a player is only told, never moved.
+    /// </summary>
+    internal static partial class Surgery
+    {
+        /// <summary>Walking to the bed: below fire teams, damage-control duties, the stretcher and seeking care.</summary>
+        internal static float BedPriority => Config.TopPriority - 1.5f;
+        private const float PlayerHint = 300f;
+
+        /// <summary>Why this conscious bot should go to a bed (rows for the awake, and surgery with surgery="all"), or null.</summary>
+        internal static Need AwakeNeed(Character c)
+        {
+            if (c == null || c.IsIncapacitated) { return null; }
+            bool scans = Examined(c) || Scans(c);
+            var need = NeedOf(c, Casualty.Caregiver(c) ?? c, scans, SurgeryFor(downed: false));
+            if (need == null) { return null; }
+            if (need.Cause != null && recalls.TryGetValue((c, need.Cause.Identifier), out double until) && Timing.TotalTime < until) { return null; }
+            return need;
+        }
+
+        /// <summary>Not now for a bot that isn't urgent: a player order, boarders, a damage-control crisis, a fight.</summary>
+        internal static bool Busy(Character c, out string why)
+        {
+            why = null;
+            if (Triage.Urgent(c) || AIObjectiveRescueAll.GetVitalityFactor(c) < Casualty.WoundedVitality) { return false; }
+            var manager = (c.AIController as HumanAIController)?.ObjectiveManager;
+            if (manager?.CurrentOrder != null) { why = "有玩家命令"; }
+            else if (WorldState.Boarded) { why = "被登艦"; }
+            else if (DamageControl.Level == 2) { why = "損管危急"; }
+            else if (WorldState.InCombat) { why = "戰鬥中"; }
+            return why != null;
+        }
+
+        private static void Walks(double now)
+        {
+            foreach (var c in Character.CharacterList)
+            {
+                if (!Config.IsManagedBot(c) || c.IsIncapacitated || !MayMove(c) || c.CurrentHull == null) { continue; }
+                if (JobOf(c) != null || cooldowns.TryGetValue(c, out double until) && now < until) { continue; }
+                if (InZone(c) || AwakeNeed(c) is not Need need || Busy(c, out _)) { continue; }
+                var bed = BedFor(c, c, out string why, need);
+                if (bed == null)
+                {
+                    Note(c, why);
+                    continue;
+                }
+                var manager = ((HumanAIController)c.AIController).ObjectiveManager;
+                var plan = new Plan { Station = bed, Need = need, Eta = Eta(c, bed), Why = need.Why };
+                var job = StartJob(c, plan, c, How.Walk);
+                job.Walker = new AIObjectiveWalkToBed(c, manager, bed);
+                manager.AddObjective(job.Walker);
+            }
+        }
+
+        /// <summary>A conscious player with a known bed need, and a usable bed: the nearest caregiver bot says so (every 5 minutes per reason).</summary>
+        private static void Players(double now)
+        {
+            foreach (var p in Character.CharacterList)
+            {
+                if (!Patients.IsPlayerPatient(p) || !p.IsOnPlayerTeam || p.IsIncapacitated || p.CurrentHull == null || InZone(p)) { continue; }
+                var need = NeedOf(p, null, Examined(p), Settings.SurgeryMode != "off");
+                if (need == null || BedFor(p, null, out _, need) is not Station bed) { continue; }
+                var speaker = Character.CharacterList.Where(m => Config.IsManagedBot(m) && WorldState.IsCaregiver(m) && WorldState.IsAvailable(m))
+                    .OrderBy(m => Vector2.DistanceSquared(m.WorldPosition, p.WorldPosition)).FirstOrDefault();
+                if (speaker == null) { continue; }
+                string reason = need.Surgical ? need.Why : $"{need.Why}";
+                if (Speech.Say(speaker, Talk.Help, Topic.Medic, $"{p.DisplayName}，你{reason}，到{Room(bed.Hull)}的病床旁邊（躺上去或站在床邊兩公尺內）比較安全。",
+                    $"cwpbed{p.ID}{need.Cause?.Identifier}", PlayerHint))
+                {
+                    DebugConsole.NewMessage($"[CWP 病床] {p.Name} 不送病床：是玩家（已用無線電提醒：{reason}）", Color.LightBlue);
+                }
+            }
+        }
+    }
+}

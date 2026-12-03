@@ -134,6 +134,7 @@ Lua 模組到這時才會裝好補丁，所以報告放在這裡。
 | 誰去砲塔、戰鬥崗位、BOSS 戰 | `Combat/Turrets` |
 | 砲塔掩護得到船外哪裡（射界、武器種類），決定船外有敵人時要不要把人留在船上 | `Combat/Turrets/FieldsOfFire*.cs` |
 | 誰治療誰、先後順序 | `Medical/FirstAid`、`Medical/Triage` |
+| 病床、手術（Neurotrauma） | `Medical/Surgery`；資料：`medical.xml` 的 `<Station>`、`<Bed>`；誰送：`Surgery.Needs.cs`（`Decide`）、`Surgery.InPlace.cs`（先就地做什麼）；拖運：`AIObjectiveToBed`、`Surgery.Grip.cs`（照原版拖人的規則抓住病人、艙口、梯子）；開刀：`Surgery.Planner.cs`（做什麼）、`Surgery.Steps.cs`（步驟機）、`Surgery.Operate.cs`（誰做、門檻、接手縫合）、`AIObjectiveOperate`；資料：`<SurgeryRules>`、`<Open>`、`<Operation>` |
 | 破洞、維修、反應爐 | `DamageControl` |
 | 東西收在哪裡 | `Logistics/Storage` |
 | 陪同：準備、跟隨、船外戰鬥 | `Escort/Objective`（各個階段）、`Escort/Order`（指令本身） |

@@ -22,6 +22,32 @@
 
 - **一次只有一趟**：`AddObjective` 會移除所有同類型的工作（例如 `ContainItem`）。允許同時有多個的類型（例如 `GetItem`），
   則會在 `IsDuplicate` 判斷相同時移除第一個；預設只比較選項。所以第二趟通常會取代第一趟，一律使用 `Managed`。
+- **`AIObjectiveGoTo` 每一幀都清掉 `SelectedSecondaryItem`**（梯子除外），但不清 `SelectedCharacter`：bot 可以拖著人走到任何地方。
+- **上層工作會等子工作**：不是並行的工作有子工作時只執行那個子工作，自己的 `Act` 不會被呼叫，`CheckObjectiveState` 也要等到沒有子工作才執行。
+  做不完（`Abandon`）的子工作會讓上層工作一起放棄（`AbandonWhenCannotCompleteSubObjectives`，預設開）。`OnSelected` 會呼叫
+  `Reset`，丟掉所有子工作（急救也會放開病人）。
+- **只有最上層的工作知道自己被換掉**：`AIObjectiveManager` 只對原本最上層的工作呼叫 `OnDeselected`，急救這類迴圈工作不會往下傳。
+  醫官拖著病人時被叫去滅火，除非有別的東西讓他放手，否則會一直拖著病人走。
+- **但迴圈工作換自己的子工作時會通知**：`SortSubObjectives` 會對掉出第一位的子工作呼叫 `OnDeselected`。急救換去救更急的病人時，
+  `AIObjectiveRescue.OnDeselected` 會立刻放開正在拖的人，在梯子上也一樣（`Reset` 和 `OnAbandon` 也會清掉 `SelectedCharacter`）。
+- **迴圈工作建立的子工作沒有 `SourceObjective`**：`AIObjectiveLoop.CreateObjectives`（急救的 `RescueAll`、修理、補漏…）用
+  `subObjectives.Add` 加進去；只有 `AddSubObjective`、`TryAddSubObjective` 會設定 `SourceObjective`。所以
+  `rescue.SourceObjective is AIObjectiveRescueAll` 永遠不成立：2.19.0、2.19.1 病床掛在急救上的每個地方都這樣判斷，結果什麼都沒做，
+  轉送從來沒開始過（第 132 次實測）。別的工作（陪同出艙）加的急救，`SourceObjective` 是那個工作。
+- **急救的人去拿東西時會把病人拖著走**：`GiveTreatment` 先加 `GetItem`，再為了 CPR 抓住病人；`GetItem` 走去藥櫃時就拖著病人，
+  走什麼路都不管，淹水的房間也一樣。
+- **`GetItem` 只看身上的格子判斷拿到了沒**：拿了之後 `CountItems` 數的是 `Inventory.AllItems`（只有格子，不看工具帶、袋子裡面），
+  `CheckInventory` 卻會找進容器（`FindItem(…, recursive: true)`）。兩者不一致時它會重來（`ResetInternal`）而不是完成。第 132 次實測有三台
+  手術卡在子工作後面不動；是不是就是這個沒有證實（那時紀錄看不到子工作）。不要等原版的取物自己結束：自己看身上有沒有
+  （`AIObjectiveOperate` 就是這樣，取物和它同時執行，而且有時限）。
+- **急救會把病人拖到櫃子那裡**：沒東西可給、但 CPR 有用時，`AIObjectiveRescue.GiveTreatment` 會加上找物品的子工作，並選取病人做 CPR；
+  下一幀找物品的子工作就走開了，手上還抓著病人。
+- **拖人時中間隔著牆或地板就放手，只有爬梯子時用力拉**（`HumanoidAnimController.DragCharacter`）：不在梯子上時每一幀、每隻手都用
+  `Submarine.CheckVisibility` 看手到病人前臂之間（船內座標；平台和開著的門不算）有沒有東西，有就 `DeselectCharacter`；之後拉著前臂
+  往手的位置拖，病人跟拖的人一樣才會穿過平台。爬梯子時不做這個檢查，用 5000 的力把軀幹和前臂拉到拖的人的軀幹，病人也穿過平台。
+  拖的人爬下艙口比病人快，下了梯子就把病人留在艙口上面橫躺著（第 133 次實測：高 1.4 公尺、8 秒，然後放手）。
+  `CanInteractWith(character)` 不能當依據：它量 200 px，`CanSeeTarget`（從頭看任一肢體）快取一秒，所以從艙口下面抓得到，同一幀又被放開。
+  不能邊拖邊跑的人也走不遠：往離開病人的方向走時，移動量乘上 `1.5 − 距離`（公尺）。
 - **優先度有兩種算法**：主要工作用 `CalculatePriority`，迴圈類工作（維修、補漏）的子工作則用 `GetPriority`。只改其中一個，就會漏掉一半的情況。
 - **迴圈類工作的優先度不會到 60**：沒有指令時，`AIObjectiveLoop.GetPriority` 取目標優先度和目前子工作優先度較大的那個，
   加上投入度後換算到 0–59（急救自己時是 90）。病人快死、子工作 86 的急救整體約 56–59。不過 CWP 的 `PriorityRules`
@@ -136,6 +162,21 @@
   只套用 `OnBroken` 和允許壞掉時套用的效果；延遲效果照樣會跑。Neurotrauma 在這些裝置生成和回合開始時會把耐久設回 100。
   CWP 把「物品 XML 寫了壞了會把自己的耐久加回來」的物品，不管耐久多少都算船上有。
 - **無敵（`GodMode`）也不怕水壓**，所以這時 bot 不會去找潛水衣。
+- **病床看距離，不用躺上去**：`target="NearbyCharacters"` 的效果作用在離物品位置 `range` 內的所有人，是穿牆、穿天花板的圓，
+  除非有 `onlysharedhull`（`StatusEffect.CheckDistance`）。Controller 的效果會併進 `Item.statusEffectLists`，
+  `OnNotContained` 在沒人用床時也一直執行。Neurotrauma 的醫院床和手術台就是這樣每秒對 2 公尺內的人給安全手術 70、人工通氣 100。
+- **倒下的人留不在床上**：`Character.Update` 每一幀都會清掉倒下的人選取的東西，醫院床又沒有 `ForceUserToStayAttached`
+  和 `AllowPuttingInOtherCharacters`。拖人的人選取這張床時會放開病人、自己躺上去。
+- **Neurotrauma 的手術工具失敗時沒有任何反應**（對照 2.0.14h1 的 `NTItemsData.cs`）：手術刀、止血鉗、撐開器、骨鑽、植入物和鑷子，
+  病人沒有止痛（analgesia ≥ 1）也沒有昏迷症狀（`unconsciousness` ≥ 0.1，`HF.CanPerformSurgeryOn`）時完全不作用，而且每一步都要那個部位的
+  前一個狀態到 99。不會用掉東西、也不會提示，所以開刀的 bot 每用一次都要看病症確認。每次使用各擲一次 `clamp(技能/要求)`
+  （沒裝 NT Surgery Plus 時看醫療），失敗會傷到病人，所以 bot 只在 100% 時做。手術狀態永遠不會自己關，只有縫線能關；
+  那個部位撐開到 99 時縫合還會順便治好動脈、主動脈破裂和內出血。引流管、針頭和器官刀直接比對部位類型，要給真正的軀幹或頭部
+  （不是腰、下巴）。手術包的按鈕跑的是同一段程式、沒有物品（`NTItemsLoader.Get(id)`），伺服器先檢查使用者身上有手術包、
+  `CanInteractWith(目標, 200)`。
+- **躺床**：對已經選取的副物品再 `TryInteract` 會取消選取（bot 又起來了）。有 `UserPos` 的 Controller 會先自己把使用者在 X 方向
+  帶到位置（自己設 `TargetMovement`，並在 `OnActive` 效果之前就返回），AI 的轉向也在寫 `TargetMovement`：躺的時候要重設轉向。
+  `Stun` 會清掉 `SelectedSecondaryItem` 和 `SelectedCharacter`。
 
 ## 火、水和反應爐
 

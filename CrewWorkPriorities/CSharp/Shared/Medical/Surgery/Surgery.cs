@@ -1,0 +1,290 @@
+using Barotrauma;
+using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// 病床 (treatment beds; phase 1 of surgery, Neurotrauma only). Neurotrauma's hospital bed and operating table give
+    /// everyone within 2 m (medical.xml &lt;Station&gt;: safe surgery and artificial ventilation), whether lying on it or
+    /// not; vanilla bots never use them. Now a downed crewmate who is better off there (medical.xml &lt;Bed&gt;: respiratory
+    /// arrest, shock under a sedative, and with &lt;Surgery surgery&gt; what only surgery cures) is dragged next to the bed
+    /// by the medic who comes for them (AIObjectiveToBed, from the rescue's own Act), or by a stretcher helper when the
+    /// medic is busy; a conscious bot that needs it walks there and tries to lie down (AIObjectiveWalkToBed). Only when the
+    /// trip is short and safe and nothing in place comes first (Surgery.Needs.cs: <see cref="Decide"/>; Surgery.InPlace.cs).
+    /// The drag keeps hold by vanilla's rules (Surgery.Grip.cs: through a hatch, on a ladder). A carrier called away drops
+    /// the patient (never on a ladder), a patient pushed out is brought back (Surgery.Guard.cs). Players are never moved,
+    /// only told. Phase 2 (&lt;Surgery operate&gt;, on by default): a medic operates on a bot by the bed, or a really
+    /// unconscious one where no bed can be used (Surgery.Operate.cs, AIObjectiveOperate), and always closes.
+    /// </summary>
+    internal static partial class Surgery
+    {
+        internal static Module Register() => new Module("病床與手術")
+        {
+            Tick = (m, c) => Update(),
+            Reset = Reset,
+            Sections = new[] { new SettingsSection("Surgery", Settings.Load) },
+            Patches = p =>
+            {
+                p.Patch(typeof(AIObjectiveRescue), "Act", typeof(Surgery), prefix: nameof(RescueActPrefix), args: new[] { typeof(float) });
+                p.Patch(typeof(AIObjectiveRescue), "GiveTreatment", typeof(Surgery), postfix: nameof(GiveTreatmentPostfix), args: new[] { typeof(float) });
+                p.Patch(typeof(AIObjectiveRescue), "GetPriority", typeof(Surgery), postfix: nameof(RescuePriorityPostfix), priority: Patcher.Last);
+            }
+        };
+
+        /// <summary>&lt;Surgery&gt;: beds (phase 1) and operating (phase 2).</summary>
+        internal static class Settings
+        {
+            public static bool Enabled = true;
+            /// <summary>medical.xml &lt;Bed kind="ventilate"&gt; rows (respiratory arrest).</summary>
+            public static bool Ventilate = true;
+            /// <summary>&lt;Bed kind="shock"&gt; rows.</summary>
+            public static bool Shock = true;
+            /// <summary>"off", "downed" or "all": who is put by the bed for what only surgery cures.</summary>
+            public static string SurgeryMode = "downed";
+            public static bool Walk = true;
+            public static bool Lie = true;
+            public static bool Stretcher = true;
+            /// <summary>Dragging keeps full physics (shared with &lt;OutsideRescue fullphysics&gt;).</summary>
+            public static bool FullPhysics = true;
+            public static bool TellPlayers = true;
+            /// <summary>Arrived within this share of a station's range; kept within <see cref="Keep"/>.</summary>
+            public static float Reach = 0.75f, Keep = 0.9f;
+            public static float Margin = 20f, Wait = 180f, Recall = 600f, Cooldown = 60f;
+            /// <summary>Longest drag (s) for what only surgery cures.</summary>
+            public static float SurgeryEta = 60f;
+            /// <summary>Phase 2: bots operate (medical.xml &lt;Operation&gt;); on by default since live run 133. Off: patients are only put by the bed.</summary>
+            public static bool Operate = true;
+            /// <summary>"unconscious": a really unconscious patient with no usable bed is operated on where they are; "never".</summary>
+            public static string InPlace = "unconscious";
+            /// <summary>Least medical (Neurotrauma's surgery skill) to open and close; to drill, put in implants.</summary>
+            public static float SkillOpen = 30f, SkillDeep = 45f;
+            /// <summary>The &lt;Operation&gt; ids bots may do (null: all of them).</summary>
+            public static HashSet<string> Procedures;
+            /// <summary>A surgical kit's tools count (used as its buttons do); consumables are always real items.</summary>
+            public static bool Kit = true;
+            /// <summary>Someone else closes a patient left open; after this long without the surgeon (s).</summary>
+            public static bool CloseUp = true;
+            public static float CloseUpDelay = 6f;
+            /// <summary>Stop and close at this traumatic shock.</summary>
+            public static float ShockAbort = 25f;
+            /// <summary>Uses of a step without effect before giving it up.</summary>
+            public static int MaxAttempts = 2;
+
+            public static void Load(SectionReader r)
+            {
+                Enabled = r.Bool("enabled", true);
+                Ventilate = r.Bool("ventilate", true);
+                Shock = r.Bool("shock", true);
+                SurgeryMode = r.Choice("surgery", "downed", "off", "downed", "all");
+                Walk = r.Bool("walk", true);
+                Lie = r.Bool("lie", true);
+                Stretcher = r.Bool("stretcher", true);
+                FullPhysics = r.Bool("fullphysics", true);
+                TellPlayers = r.Bool("tellplayers", true);
+                Reach = r.Float("reach", 0.75f, 0.3f, 0.95f);
+                Keep = Math.Max(Reach, r.Float("keep", 0.9f, 0.3f, 1f));
+                Margin = r.Float("margin", 20f, 0f, 120f);
+                Wait = r.Float("wait", 180f, 30f, 900f);
+                Recall = r.Float("recall", 600f, 60f, 3600f);
+                Cooldown = r.Float("cooldown", 60f, 10f, 600f);
+                SurgeryEta = r.Float("surgeryeta", 60f, 10f, 600f);
+                Operate = r.Bool("operate", true);
+                InPlace = r.Choice("inplace", "unconscious", "unconscious", "never");
+                SkillOpen = r.Float("skillopen", 30f, 30f, 100f);
+                SkillDeep = Math.Max(SkillOpen, r.Float("skilldeep", 45f, 45f, 100f));
+                string procedures = (r.Text("procedures") ?? "all").Trim();
+                Procedures = procedures.Length == 0 || procedures.Equals("all", StringComparison.OrdinalIgnoreCase) ? null
+                    : procedures.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(x => x.ToLowerInvariant()).ToHashSet();
+                Kit = r.Bool("kit", true);
+                CloseUp = r.Bool("closeup", true);
+                CloseUpDelay = r.Float("closeupdelay", 6f, 3f, 15f);
+                ShockAbort = r.Float("shockabort", 25f, 10f, 30f);
+                MaxAttempts = r.Int("maxattempts", 2, 1, 4);
+            }
+        }
+
+        internal enum How { Medic, Stretcher, Walk }
+        internal enum Stage { Moving, Parked, Waiting }
+
+        /// <summary>One patient's way to a bed and stay there (what a transfer objective can't keep: vanilla resets it).</summary>
+        internal sealed class Job
+        {
+            public Character Patient, Carrier;
+            public Station Station;
+            public How How;
+            public Need Need;
+            public Stage Stage;
+            public double Started, Arrived = double.NaN, ConfirmAt = double.NaN, NeedGoneSince = double.NaN, Unclaimed = double.NaN;
+            public double WaitUntil = double.NaN, DropPendingSince = double.NaN, NextCheck;
+            /// <summary>The carrier's first grip on the patient (NaN: still walking over): the drag's timeout counts from here.</summary>
+            public double DragStarted = double.NaN;
+            /// <summary>The carrier's climb with the patient began (its rescue outranks others for at most 5 s of it).</summary>
+            public double ClimbSince = double.NaN;
+            /// <summary>Seconds the carrier may take to reach the patient (its distance at the start, at a slow walk).</summary>
+            public float Eta, StartDistance, ApproachLimit = float.PositiveInfinity;
+            /// <summary>The current carrier's real drops, failed walks; grips vanilla undid at once; times the patient hung in a hatch.</summary>
+            public int LostGrips, GoToFailures, LieTries, Slips, Hangs;
+            /// <summary>Whose counters these are: a new carrier starts from nothing (in run 133 the medic took over a helper's 4 drops).</summary>
+            public Character CountedFor;
+            public string Failure;
+            public bool Confirmed;
+            public AIObjectiveWalkToBed Walker;
+        }
+
+        private static readonly Dictionary<Character, Job> jobs = new Dictionary<Character, Job>();
+        /// <summary>No new transfer for this patient before then (after a failure).</summary>
+        private static readonly Dictionary<Character, double> cooldowns = new Dictionary<Character, double>();
+        /// <summary>A conscious bot that waited for surgery in vain: not sent again for that reason before then.</summary>
+        private static readonly Dictionary<(Character, Identifier), double> recalls = new Dictionary<(Character, Identifier), double>();
+        /// <summary>The last reason per patient for not moving them (logged on change).</summary>
+        private static readonly Dictionary<Character, string> notes = new Dictionary<Character, string>();
+        /// <summary>When each reason was last printed per patient: one flapping between two reasons is said every 30 s at most.</summary>
+        private static readonly Dictionary<(Character, string), double> printed = new Dictionary<(Character, string), double>();
+        /// <summary>dropped: let go by the guard (a carrier called away, a parked or operated patient); released: held by someone doing something else.</summary>
+        private static int dragged, stretchered, walked, stopped, failed, dropped, released;
+        private static double nextTick, nextGuard, nextStations;
+
+        public static void Reset()
+        {
+            foreach (var job in jobs.Values.ToList()) { ReleaseAll(job); }
+            jobs.Clear();
+            cooldowns.Clear();
+            recalls.Clear();
+            notes.Clear();
+            printed.Clear();
+            examined.Clear();
+            decisions.Clear();
+            needs.Clear();
+            routes.Clear();
+            ForgetInPlace(null);
+            stations.Clear();
+            kinds.Clear();
+            suspectSaid.Clear();
+            heldSaid.Clear();
+            fetchNoted.Clear();
+            failures.Clear();
+            ResetOps();
+            dragged = stretchered = walked = stopped = failed = dropped = released = 0;
+            nextTick = nextGuard = nextStations = 0;
+        }
+
+        /// <summary>Beds are in use: switched on, CWP on and in charge, and medical.xml knows a station (Neurotrauma).</summary>
+        internal static bool Active => Settings.Enabled && Config.Enabled && Config.IsAuthority && MedicalKnowledge.Station != null;
+
+        /// <summary>From the per-bot tick: the guard twice a second, the rest once a second for the whole crew.</summary>
+        public static void Update()
+        {
+            if (!Config.Enabled || !Config.IsAuthority) { return; }
+            double now = Timing.TotalTime;
+            if (now < nextGuard) { return; }
+            nextGuard = now + 0.5;
+            try
+            {
+                if (!Active)
+                {
+                    if (jobs.Count > 0) { foreach (var job in jobs.Values.ToList()) { EndJob(job, "病床功能關閉"); } }
+                    // Nothing counts as "by a bed" while off (the stretcher and the guard look at the stations).
+                    stations.Clear();
+                    // A patient left open still gets closed.
+                    if (ops.Count > 0 && now >= nextTick) { nextTick = now + 1.0; Operations(now, start: false); }
+                    return;
+                }
+                Guard(now);
+                if (now < nextTick) { return; }
+                nextTick = now + 1.0;
+                if (now >= nextStations)
+                {
+                    nextStations = now + 5.0;
+                    RefreshStations();
+                }
+                Examine(now);
+                Jobs(now);
+                if (Settings.Walk) { Walks(now); }
+                if (Settings.TellPlayers) { Players(now); }
+                Operations(now, start: true);
+            }
+            catch (Exception e) { ModLog.Error("Surgery.Update", e); }
+        }
+
+        internal static Job JobOf(Character patient) => patient != null && jobs.TryGetValue(patient, out var job) ? job : null;
+
+        /// <summary>Parked by a bed (downed or waiting).</summary>
+        internal static bool Parked(Character p) => JobOf(p) is Job j && j.Stage != Stage.Moving;
+
+        /// <summary>Being dragged to a bed by someone.</summary>
+        internal static bool Carried(Character p) => JobOf(p) is Job j && j.Stage == Stage.Moving && j.Carrier != null;
+
+        /// <summary>A conscious bot on its way to or waiting by a bed (Casualty leaves it alone).</summary>
+        internal static bool Walking(Character c) => JobOf(c) is Job j && j.How == How.Walk;
+
+        /// <summary>The test harness: forget cooldowns and cached decisions now.</summary>
+        internal static void DecideNow()
+        {
+            cooldowns.Clear();
+            recalls.Clear();
+            decisions.Clear();
+            needs.Clear();
+            routes.Clear();
+            ForgetInPlace(null);
+            notes.Clear();
+            printed.Clear();
+            nextTick = nextGuard = nextStations = 0;
+        }
+
+        /// <summary>The test harness: what is going on with this patient ("" when nothing).</summary>
+        internal static string Describe(Character p) =>
+            JobOf(p) is Job j ? $"{j.Stage}/{j.How}/{j.Carrier?.Name ?? "-"}{(j.Failure != null ? $"（{j.Failure}）" : "")}" : "";
+
+        /// <summary>The test harness: the last reason logged for not moving this patient (null: none).</summary>
+        internal static string LastNote(Character p) => p != null && notes.TryGetValue(p, out var why) ? why : null;
+
+        /// <summary>The test harness: patients let go by the guard so far this round.</summary>
+        internal static int DropCount => dropped;
+
+        /// <summary>The test harness: this patient's rescue was kept alive for the bed (said once per job).</summary>
+        internal static bool WasHeld(Character p) => p != null && heldSaid.Contains(p);
+
+        /// <summary>For cwp_status.</summary>
+        public static string Summary()
+        {
+            if (!Settings.Enabled) { return "病床：關閉"; }
+            if (MedicalKnowledge.Station == null) { return "病床：沒有 Neurotrauma（medical.xml 沒有 <Station>），不動作"; }
+            if (stations.Count == 0) { return "病床：船上沒有會給 safesurgery 的設備"; }
+            double now = Timing.TotalTime;
+            var beds = stations.GroupBy(s => Storage.HullName(s.Hull)).Select(g => g.Count() > 1 ? $"{g.Key}×{g.Count()}" : g.Key);
+            var parked = jobs.Values.Where(j => j.Stage != Stage.Moving)
+                .Select(j => $"{j.Patient.Name}（{j.Need?.Why ?? "?"}{(j.Stage == Stage.Waiting && !double.IsNaN(j.Arrived) ? $" {(now - j.Arrived) / 60.0:0}:{(now - j.Arrived) % 60.0:00}" : "")}）").ToList();
+            var moving = jobs.Values.Where(j => j.Stage == Stage.Moving)
+                .Select(j => j.Carrier != null ? $"{j.Carrier.Name} 把 {j.Patient.Name} 拖去病床" : $"{j.Patient.Name} 等人拖去病床").ToList();
+            return $"病床：{stations.Count} 張（{string.Join("、", beds)}）｜送上床：醫官拖 {dragged}、擔架 {stretchered}、自己走 {walked}、中途停 {stopped}、失敗 {failed}、放下 {dropped}、放開 {released}" +
+                $"{(parked.Count > 0 ? $"｜在床邊：{string.Join("、", parked)}" : "")}{(moving.Count > 0 ? $"｜正在：{string.Join("、", moving)}" : "")}{OpSummary()}";
+        }
+
+        /// <summary>
+        /// Why a patient isn't taken to a bed now, logged when it changes (null clears it). A reason printed for this
+        /// patient in the last 30 s isn't printed again (two reasons taking turns), but it is still the last one.
+        /// </summary>
+        internal static void Note(Character patient, string why)
+        {
+            if (patient == null) { return; }
+            if (why == null)
+            {
+                notes.Remove(patient);
+                return;
+            }
+            if (notes.TryGetValue(patient, out var last) && last == why) { return; }
+            if (notes.Count > 128) { notes.Clear(); }
+            notes[patient] = why;
+            double now = Timing.TotalTime;
+            if (printed.TryGetValue((patient, why), out double at) && now - at < 30.0) { return; }
+            if (printed.Count > 256) { printed.Clear(); }
+            printed[(patient, why)] = now;
+            DebugConsole.NewMessage($"[CWP 病床] {patient.Name} 不送病床：{why}", Color.LightBlue);
+        }
+
+        private static string Room(Hull hull) => Storage.HullName(hull);
+    }
+}
