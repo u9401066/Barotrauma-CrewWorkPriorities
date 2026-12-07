@@ -136,7 +136,7 @@ namespace CrewWorkPriorities
             Item best = null;
             float bestScore = Useless;
             int pool = 0, locked = 0;
-            foreach (var item in Item.ItemList)
+            foreach (var item in Armory.LooseWeapons(now))
             {
                 if (!Armory.IsLoose(item) || Armory.IsIssued(item) || reserved.Contains(item) || Precious.IsPrecious(item)) { continue; }
                 // Carried in a backpack slot, hands free for work.
@@ -185,7 +185,7 @@ namespace CrewWorkPriorities
             Item weapon = null;
             Character keyholder = null;
             float bestScore = Useless;
-            foreach (var item in Item.ItemList)
+            foreach (var item in Armory.LooseWeapons(now))
             {
                 if (!Armory.IsLoose(item) || Armory.IsIssued(item) || reserved.Contains(item) || Precious.IsPrecious(item)) { continue; }
                 if (!item.AllowedSlots.Contains(InvSlotType.Any) || !Armory.IsLocked(item, bot)) { continue; }

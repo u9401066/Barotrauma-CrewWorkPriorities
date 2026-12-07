@@ -44,7 +44,10 @@ namespace CrewWorkPriorities
             {
                 if (!Config.IsManagedBot(c) || c.IsIncapacitated || !MayMove(c) || c.CurrentHull == null) { continue; }
                 if (JobOf(c) != null || cooldowns.TryGetValue(c, out double until) && now < until) { continue; }
-                if (InZone(c) || AwakeNeed(c) is not Need need || Busy(c, out _)) { continue; }
+                if (AwakeNeed(c) is not Need need || Busy(c, out _)) { continue; }
+                // Already by a bed: nothing to walk to, unless it has to wait there for the surgeon (2.20.3: a patient who
+                // had come to the medic at the bed was never "waiting for surgery", so nobody operated).
+                if (InZone(c) && !need.Surgical) { continue; }
                 var bed = BedFor(c, c, out string why, need);
                 if (bed == null)
                 {

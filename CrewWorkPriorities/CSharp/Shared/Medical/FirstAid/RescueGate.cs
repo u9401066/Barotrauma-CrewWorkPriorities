@@ -58,6 +58,7 @@ namespace CrewWorkPriorities
             cache.Clear();
             treatable.Clear();
             noted.Clear();
+            notedReason.Clear();
             aboard.Clear();
             aboardAt = double.NegativeInfinity;
             skipped = waits = 0;
@@ -210,6 +211,12 @@ namespace CrewWorkPriorities
             catch (Exception e) { ModLog.Error("RescueGate.Abandon", e); }
         }
 
+        private static readonly Dictionary<(Character, string), double> notedReason = new Dictionary<(Character, string), double>();
+        private const double ReasonEvery = 300.0;
+
+        /// <summary>The reason without its numbers (a strength that drifts isn't a new reason). Checked by cwp:selftest.</summary>
+        internal static string NoteKey(string why) => new string((why ?? "").Where(ch => !char.IsDigit(ch)).ToArray());
+
         private static void Note(Character rescuer, Character patient, double now, string why, bool missing = false)
         {
             var key = (rescuer, patient);
@@ -217,6 +224,11 @@ namespace CrewWorkPriorities
             noted[key] = now;
             // What is wrong and what it would take (2.20.1: 187 lines of "nothing usable" said nothing about radiation or antirad).
             if (missing && MedicalKnowledge.Brief(patient, rescuer) is string brief) { why += $"｜{brief}"; }
+            // Once per patient and reason for the whole crew (2.20.3: nine bots each said the same every minute, 450 lines a session).
+            var said = (patient, NoteKey(why));
+            if (notedReason.TryGetValue(said, out double before) && now - before < ReasonEvery) { return; }
+            if (notedReason.Count > 256) { notedReason.Clear(); }
+            notedReason[said] = now;
             DebugConsole.NewMessage($"[CWP 急救] {rescuer.Name} 不去處理 {(rescuer == patient ? "自己" : patient.Name)}（生命 {AIObjectiveRescueAll.GetVitalityFactor(patient):0}%）：{why}", Color.Orange);
         }
 

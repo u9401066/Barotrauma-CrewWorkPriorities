@@ -22,6 +22,8 @@ namespace CrewWorkPriorities
         {
             public readonly string Name;
             public long Ticks, MaxTicks, Calls, Slow;
+            /// <summary>A part of another slot: listed by cwp_perf, not added to the totals.</summary>
+            public bool Detail;
             public double MaxAt;
 
             public Slot(string name) { Name = name; }
@@ -44,6 +46,14 @@ namespace CrewWorkPriorities
         internal static readonly Slot Priorities = Of("優先度計算（補丁）");
         internal static readonly Slot Trace = Of("工作追蹤紀錄");
         internal static readonly Slot IncidentLog = Of("事件紀錄");
+
+        /// <summary>A part of a feature's time (inside one of the other slots).</summary>
+        internal static Slot Part(string name)
+        {
+            var slot = Of(name);
+            slot.Detail = true;
+            return slot;
+        }
 
         internal static Slot Of(string name)
         {
@@ -100,18 +110,18 @@ namespace CrewWorkPriorities
             if (now < nextReport) { return; }
             nextReport = now + 60.0;
             double share = Share(now);
-            long slow = slots.Values.Sum(s => s.Slow);
+            long slow = slots.Values.Where(s => !s.Detail).Sum(s => s.Slow);
             if (share < HighShare && slow < 5) { return; }
             nextReport = now + ReportInterval;
-            var top = slots.Values.OrderByDescending(s => s.Ticks).First();
-            var worst = slots.Values.OrderByDescending(s => s.MaxTicks).First();
+            var top = slots.Values.Where(s => !s.Detail).OrderByDescending(s => s.Ticks).First();
+            var worst = slots.Values.Where(s => !s.Detail).OrderByDescending(s => s.MaxTicks).First();
             DebugConsole.NewMessage($"[CWP 效能] CWP 用掉伺服器 {share:0.0}% 的時間（最多的是「{top.Name}」）；單次最長 {worst.MaxTicks * msPerTick:0.0} 毫秒（「{worst.Name}」），" +
                 $"超過 {SlowMs:0} 毫秒的有 {slow} 次。cwp_perf 看各功能", Color.Orange);
         }
 
         /// <summary>Percent of real time spent (100 = one whole core).</summary>
         private static double Share(double now) =>
-            double.IsNaN(since) || now - since < 1.0 ? 0.0 : slots.Values.Sum(s => s.Ticks) * msPerTick / ((now - since) * 1000.0) * 100.0;
+            double.IsNaN(since) || now - since < 1.0 ? 0.0 : slots.Values.Where(s => !s.Detail).Sum(s => s.Ticks) * msPerTick / ((now - since) * 1000.0) * 100.0;
 
         public static string Summary()
         {
@@ -133,7 +143,7 @@ namespace CrewWorkPriorities
             foreach (var slot in slots.Values.Where(s => s.Calls > 0).OrderByDescending(s => s.Ticks))
             {
                 double total = slot.Ticks * msPerTick;
-                sb.Append($"\n  {slot.Name}｜{total / seconds:0.000}｜{slot.Calls}｜{total * 1000.0 / slot.Calls:0.0}｜{slot.MaxTicks * msPerTick:0.00}（開始後 {Math.Max(slot.MaxAt - since, 0):0} 秒）｜{slot.Slow}");
+                sb.Append($"\n  {(slot.Detail ? "　└ " : "")}{slot.Name}｜{total / seconds:0.000}｜{slot.Calls}｜{total * 1000.0 / slot.Calls:0.0}｜{slot.MaxTicks * msPerTick:0.00}（開始後 {Math.Max(slot.MaxAt - since, 0):0} 秒）｜{slot.Slow}");
             }
             return sb.ToString();
         }

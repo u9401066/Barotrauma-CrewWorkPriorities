@@ -50,6 +50,7 @@ namespace CrewWorkPriorities
         private const int PrefabFailLimit = 3;
         private const double PrefabSkip = 1200.0;
         private const double JobTimeout = 120.0;
+        private const double QuickFail = 2.0;
         private const double FailBackoff = 180.0;
         private const double MaxBackoff = 1800.0;
         private const double ReportInterval = 120.0;
@@ -84,7 +85,13 @@ namespace CrewWorkPriorities
             looseSince.Clear();
             skip.Clear();
             due.Clear();
-            prefabFails.Clear();
+            // What couldn't be stowed last round gets one try in the new one, not three (2.20.3: the same skins and nests
+            // cost three trips each at the start of every round).
+            foreach (var prefab in prefabFails.Keys.ToList())
+            {
+                if (prefabFails[prefab].Failures >= PrefabFailLimit) { prefabFails[prefab] = (PrefabFailLimit - 1, 0.0); }
+                else { prefabFails.Remove(prefab); }
+            }
             noRoom.Clear();
             nextScan = nextReport = 0.0;
             swept = failed = 0;
@@ -193,11 +200,13 @@ namespace CrewWorkPriorities
                 }
                 failed++;
                 skip.TryGetValue(item, out var s);
-                int failures = s.Failures + 1;
+                // Given up at once: it can't be picked up or there is no way to it; no point in coming back soon.
+                bool atOnce = now - job.Started < QuickFail;
+                int failures = s.Failures + (atOnce ? 3 : 1);
                 double wait = Math.Min(MaxBackoff, FailBackoff * (1 << Math.Min(failures - 1, 4)));
                 skip[item] = (now + wait, failures);
                 string where = item.GetRootInventoryOwner() == job.Bot ? "還在身上，收納會再處理" : item.ParentInventory == null ? "還在地上" : $"在 {item.Container?.Name}";
-                DebugConsole.NewMessage($"[CWP 地板] {job.Bot.Name} 沒收好 {item.Name}（{where}）→ {wait / 60:0} 分鐘後再試", Color.Orange);
+                DebugConsole.NewMessage($"[CWP 地板] {job.Bot.Name} 沒收好 {item.Name}（{where}{(atOnce ? "；一開始就放棄：拿不起來或走不到" : "")}）→ {wait / 60:0} 分鐘後再試", Color.Orange);
                 prefabFails.TryGetValue(item.Prefab, out var pf);
                 prefabFails[item.Prefab] = (pf.Failures + 1, pf.Failures + 1 >= PrefabFailLimit ? now + PrefabSkip : pf.Until);
                 if (pf.Failures + 1 == PrefabFailLimit)

@@ -42,6 +42,14 @@ namespace CrewWorkPriorities
             Check("生命徵象：上升時停工的病人，90 秒內不再上升也還是停工（不再每十幾秒退下又回去工作）；不嚴重了或過了 90 秒才恢復",
                 Triage.StaysOff(true, 20.0, Triage.OffDutyHold) && !Triage.StaysOff(false, 20.0, Triage.OffDutyHold) && !Triage.StaysOff(true, 95.0, Triage.OffDutyHold));
             Check("缺藥回報：只報標成醫療或化學品的東西（繃帶算，啤酒不算）", MedicalKnowledge.IsMedicine("antibleeding1".ToIdentifier()) && !MedicalKnowledge.IsMedicine("weldingtool".ToIdentifier()));
+            var (side0, ahead0) = AIObjectiveEscort.StationOffset(0, 0f);
+            var (side1, ahead1) = AIObjectiveEscort.StationOffset(0, 300f);
+            Check("護衛站位（2.20.3）：平常在陪同對象旁 2 公尺、前 0.3 公尺；射線被擋越久越往前往外，最多到前 3.3 公尺、旁 3.5 公尺（對象落在槍口後方）",
+                side0 == 200f && ahead0 == 30f && side1 == 350f && ahead1 == 330f, $"{side0}/{ahead0} → {side1}/{ahead1}");
+            Check("停靠的站點不算自己的船（2.20.3）：同隊的接駁艇算，同隊的站點不算，沒接上的不算",
+                WorldState.OwnDocked(true, false, true) && !WorldState.OwnDocked(true, true, true) && !WorldState.OwnDocked(true, false, false) && !WorldState.OwnDocked(false, false, true));
+            Check("「不去處理」的原因只看文字不看數字（2.20.3）：輻射病 27 和 26 是同一個原因", RescueGate.NoteKey("輻射病 27（缺消輻靈）") == RescueGate.NoteKey("輻射病 26（缺消輻靈）") &&
+                RescueGate.NoteKey("輻射病 27") != RescueGate.NoteKey("肺損傷 27"));
             Check("醫官上砲：只有船上沒有其他人手、而且沒有嚴重傷患時", Gunnery.MedicMayMan(0, false) && !Gunnery.MedicMayMan(1, false) && !Gunnery.MedicMayMan(0, true));
         }
 
@@ -60,7 +68,10 @@ namespace CrewWorkPriorities
             var bots = ManagedBots().Where(c => !c.IsDead && !c.IsIncapacitated).ToList();
             var others = bots.Where(c => !WorldState.IsCaregiver(c)).ToList();
             var spot = OpenWater(700f);
-            var paralysis = AfflictionPrefab.Prefabs.Where(x => x.AfflictionType == AfflictionPrefab.ParalysisType && !x.LimbSpecific).OrderBy(x => x.TreatmentSuitabilities.Count).FirstOrDefault();
+            // The strongest of the ones with the fewest treatments, by name: which came first changed from round to round
+            // (run 148 got one with a maximum of 1 that wore off within the second, and the charge kept coming to).
+            var paralysis = AfflictionPrefab.Prefabs.Where(x => x.AfflictionType == AfflictionPrefab.ParalysisType && !x.LimbSpecific)
+                .OrderBy(x => x.TreatmentSuitabilities.Count).ThenByDescending(x => x.MaxStrength).ThenBy(x => x.Identifier.Value).FirstOrDefault();
             var suit = Item.ItemList.FirstOrDefault(i => i.HasTag(Tags.HeavyDivingGear) && i.Container != null && i.Submarine == sub && i.OwnInventory?.AllItems.Any(t => t.HasTag(Tags.OxygenSource) && t.ConditionPercentage > 50f) == true);
             if (others.Count < 3 || spot == null || paralysis == null || suit == null || !Prefab("smg", out var gun) || !Prefab("smgmagazine", out var mag) ||
                 !Prefab("divingsuit", out var suitPrefab) || !Prefab("oxygentank", out var tankPrefab))

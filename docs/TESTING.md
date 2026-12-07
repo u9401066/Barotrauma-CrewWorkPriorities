@@ -284,7 +284,11 @@ These mistakes have led to wrong conclusions before:
   lies out of the flames' reach in the room next door and its burns are held where the scenario put them (Neurotrauma's
   after-burn killed run 128's patient, placed inside the reach); the fire team is one bot so the doctor isn't sent to the
   fire (if it is: `略過`). `病人在火焰範圍外、一直活著` makes the run valid.
-- **escortdown** (2.20.2; passes on runs 146 and 147) needs three bots that aren't medics and a locker suit with a tank.
+- **operate pneumothorax awake** (2.20.3; passes on run 151): the patient is conscious, in a room 8 m or more from the
+  bed, with a pneumothorax of 20 and no painkiller; the medic is at the bed with the instruments and a drainage tube. To
+  pass: the patient gets to the bed by itself, the medic gives a painkiller first (overdose 30 at most) and only then
+  cuts, the pneumothorax is gone, every incision is closed, the patient lives. Watched for 240 s.
+- **escortdown** (2.20.2; passes on runs 146, 147 and 151) needs three bots that aren't medics and a locker suit with a tank.
   One bot stands in for the one escorted (its AI off, in a suit, mortal) in open water about 29 m from the sub; a guard
   with a submachine gun is put 1.4 m beside it; at +8 s four crawlers that can't die or move appear within 4 m, one of
   them straight behind the charge as the guard sees it; at +15 s the charge goes down (paralysis). To pass: the guard fired

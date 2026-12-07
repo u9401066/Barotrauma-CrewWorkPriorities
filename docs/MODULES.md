@@ -52,7 +52,7 @@ Used by: App, App/Incidents, App/Reports, Combat/AmmoStock, Combat/Armory, Comba
 
 Uses: Foundation/Modules
 
-Used by: App, App/Reports, Combat/AmmoStock, Combat/Armory, Combat/CloseCombat, Combat/Husks, Combat/Kills, Combat/Turrets, Crew/Awareness, Crew/Senses, Crew/Speech, DamageControl/Fire, DamageControl/Reactor, DamageControl/Repairs, Dev, Escort/Equipment, Escort/Order, Exploration/Hazards, Exploration/Travel, Foundation/Modules, Logistics/DivingGear, Logistics/Equipment, Logistics/Storage, Medical/Briefing, Medical/FirstAid, Medical/Knowledge, Medical/Neurotrauma, Medical/OutsideRescue, Medical/Supplies, Medical/Surgery, Navigation/Doorways, Navigation/Return, Navigation/Swimming, Work/Priorities
+Used by: App, App/Reports, Combat/AmmoStock, Combat/Armory, Combat/CloseCombat, Combat/Husks, Combat/Kills, Combat/Turrets, Crew/Awareness, Crew/Senses, Crew/Speech, DamageControl/Fire, DamageControl/Reactor, DamageControl/Repairs, Dev, Escort/Equipment, Escort/Order, Exploration/Hazards, Exploration/Travel, Foundation/Modules, Logistics/DivingGear, Logistics/Equipment, Logistics/Storage, Medical/Briefing, Medical/FirstAid, Medical/Knowledge, Medical/Neurotrauma, Medical/OutsideRescue, Medical/Supplies, Medical/Surgery, Navigation/Doorways, Navigation/Return, Navigation/Swimming, Work/Loadout, Work/Priorities, Work/Scheduling
 
 ### Foundation/Items
 
@@ -166,7 +166,7 @@ Used by: App, App/Reports, Combat/AmmoStock, Combat/Husks, Medical/Supplies
 |---|---|---|
 | `Loadout` (4 files) | What a bot carries and wears by its profile: fetched, kept filled, swapped for something better. One trip at a time. |  |
 
-Uses: Combat/Armory, Crew/Situation, Crew/Speech, DamageControl/Assessment, Escort/Order, Foundation/Configuration, Foundation/Profiles, Logistics/DivingGear, Logistics/Equipment, Logistics/Outfit, Logistics/Recharge, Logistics/Storage, Medical/Supplies, Teamwork/Lending, Work/Scheduling
+Uses: Combat/Armory, Crew/Situation, Crew/Speech, DamageControl/Assessment, Escort/Order, Foundation/Configuration, Foundation/Diagnostics, Foundation/Profiles, Logistics/DivingGear, Logistics/Equipment, Logistics/Outfit, Logistics/Recharge, Logistics/Storage, Medical/Supplies, Teamwork/Lending, Work/Scheduling
 
 Used by: App/Reports, Combat/Armory, Combat/Husks, DamageControl/Fire, Duties/Investigation, Escort/Equipment, Escort/Objective, Hauling/Haul, Hauling/Mining, Logistics/Departure, Logistics/DivingGear, Logistics/Equipment, Logistics/Outfit, Logistics/Recharge, Logistics/Storage, Medical/BuddyAid, Medical/FirstAid, Medical/Knowledge, Medical/OutsideRescue, Medical/Supplies, Navigation/Stuck, Teamwork/Assistance, Teamwork/Lending, Work/Fabrication, Work/Scheduling
 
@@ -189,7 +189,7 @@ Used by: App, DamageControl/Repairs
 | `ManagedInfo` | What CWP knows about an objective it created: what for, how important, and when it still applies. |  |
 | `TaskSpawner` (3 files) | Creates/maintains the autonomous objectives described by a bot's profile. | 工作排程與補貨, tick, reset, 1 patch |
 
-Uses: Crew/Awareness, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Fire, DamageControl/Repairs, DamageControl/SealGuard, Foundation/Configuration, Foundation/Modules, Foundation/Profiles, Logistics/DivingGear, Medical/FirstAid, Work/Loadout
+Uses: Crew/Awareness, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Fire, DamageControl/Repairs, DamageControl/SealGuard, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Foundation/Profiles, Logistics/DivingGear, Medical/FirstAid, Work/Loadout
 
 Used by: App, App/Incidents, App/Reports, Combat/AmmoStock, Combat/Armory, Combat/Husks, Combat/Kills, Combat/Turrets, DamageControl/Dispatch, DamageControl/Fire, DamageControl/Reactor, DamageControl/Repairs, DamageControl/SealGuard, Dev, Exploration/Hazards, Logistics/DivingGear, Logistics/Equipment, Logistics/Outfit, Logistics/Recharge, Logistics/Storage, Medical/Briefing, Medical/Casualty, Medical/FirstAid, Medical/Supplies, Medical/Surgery, Navigation/Stuck, Work/Fabrication, Work/Loadout, Work/Priorities
 

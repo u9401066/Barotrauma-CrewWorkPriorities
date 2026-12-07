@@ -247,10 +247,12 @@
     <Operation id="carotid" name="頸動脈修補" affliction="carotidarterialcut" limb="head" rank="2" urgent="true" />
     <Operation id="internal" name="內出血縫合" affliction="internalbleeding" from="40" limb="torso" rank="3" urgent="true" note="40 以下會自己慢慢凝血" />
     <!-- 引流不用技能檢定；只看軀幹撐開 ≥ 99，會清掉氣胸、針頭和心包填塞（NT_OpenCloseTamponade 開著時心包填塞不清） -->
-    <Operation id="drain" name="胸腔引流" affliction="pneumothorax" from="5" limb="torso" rank="4" urgent="true">
+    <!-- awake（2.20.3）：針頭只能把氣胸壓在 15 上下（Neurotrauma：15 以上每秒 -0.5、以下每秒 +0.5），針的效果退了又會漲回去，只有引流能清掉；
+         清醒的病人自己走到病床旁等開刀，不用等到倒下（實際遊戲裡兩個氣胸病人壓著針等了五分鐘，沒有人安排手術）。 -->
+    <Operation id="drain" name="胸腔引流" affliction="pneumothorax" from="5" limb="torso" rank="4" urgent="true" awake="true">
       <Do item="drainage" cures="pneumothorax" label="引流" />
     </Operation>
-    <Operation id="tamponade" name="心包引流" affliction="tamponade" from="5" limb="torso" rank="4" urgent="true" unless="NT_OpenCloseTamponade">
+    <Operation id="tamponade" name="心包引流" affliction="tamponade" from="5" limb="torso" rank="4" urgent="true" awake="true" unless="NT_OpenCloseTamponade">
       <Do item="drainage" cures="tamponade" label="引流" />
     </Operation>
     <Operation id="artery" name="動脈修補" affliction="arterialcut" limb="own" rank="5" note="止血帶可以暫時撐住；縫合時也會拆掉止血帶" />

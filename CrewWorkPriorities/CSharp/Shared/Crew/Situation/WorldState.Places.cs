@@ -20,17 +20,28 @@ namespace CrewWorkPriorities
         /// </summary>
         public static bool IsDecor(Item item) => item == null || item.NonInteractable;
 
-        /// <summary>Our main sub, or one of our own subs docked to it (shuttles, drones).</summary>
+        /// <summary>
+        /// Our main sub, or one of our own subs docked to it (shuttles, drones). Never an outpost, also not one on our own
+        /// team (2.20.3: docked at a station the crew owns, bots "tidied" the station's cabinets into the sub and the
+        /// sub's oxygen tanks into the station's).
+        /// </summary>
         public static bool IsCrewSub(Submarine sub)
         {
             var mainSub = Submarine.MainSub;
             if (sub == null || mainSub == null) { return false; }
-            return sub == mainSub || (sub.TeamID == mainSub.TeamID && sub.IsConnectedTo(mainSub));
+            return sub == mainSub || OwnDocked(sub.TeamID == mainSub.TeamID, sub.Info?.IsOutpost == true, sub.IsConnectedTo(mainSub));
         }
+
+        /// <summary>A docked sub that counts as ours. Checked by cwp:selftest.</summary>
+        internal static bool OwnDocked(bool sameTeam, bool outpost, bool connected) => sameTeam && !outpost && connected;
+
+        /// <summary>An outpost where the crew is at home: the level's friendly one, or one on the crew's own team.</summary>
+        internal static bool IsFriendlyOutpost(Submarine sub) =>
+            sub?.Info?.IsOutpost == true && (Level.IsLoadedFriendlyOutpost || (Submarine.MainSub != null && sub.TeamID == Submarine.MainSub.TeamID));
 
         /// <summary>A place to explore: not ours (or docked to ours) and not the friendly outpost: wrecks, ruins, beacon stations, other subs and outposts.</summary>
         internal static bool IsSite(Submarine sub) =>
-            sub != null && !IsCrewSub(sub) && !(sub.Info?.IsOutpost == true && Level.IsLoadedFriendlyOutpost);
+            sub != null && !IsCrewSub(sub) && !IsFriendlyOutpost(sub);
 
         // Character.CurrentHull is only refreshed while the character is enabled; the server disables
         // AI characters far from every client, so fall back to the ragdoll's hull.

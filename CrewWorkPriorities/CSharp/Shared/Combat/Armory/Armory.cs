@@ -84,6 +84,7 @@ namespace CrewWorkPriorities
         public static void Reset()
         {
             nextPlan = 0;
+            ResetLoose();
             wasBoarded = false;
             pending.Clear();
             issued.Clear();
@@ -96,6 +97,7 @@ namespace CrewWorkPriorities
             handovers.Clear();
             lockedAnnounced = false;
             supplyCache.Clear();
+            ammoLists.Clear();
         }
 
         private static AIObjectiveManager ManagerOf(Character c) => (c?.AIController as HumanAIController)?.ObjectiveManager;

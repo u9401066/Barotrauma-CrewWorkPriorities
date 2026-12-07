@@ -57,14 +57,14 @@ namespace CrewWorkPriorities
             var run = new OpRun
             {
                 Case = name,
-                Variant = new[] { "nobed", "nopain", "lowskill", "interrupt", "kit", "off" }.FirstOrDefault(parts.Contains) ?? "",
+                Variant = new[] { "nobed", "nopain", "lowskill", "interrupt", "kit", "off", "awake" }.FirstOrDefault(parts.Contains) ?? "",
                 Target = c.Id.ToIdentifier(),
                 Limb = c.Limb,
                 Done = c.Done,
             };
             bool refuses = run.Variant is "nobed" or "lowskill" or "off";
             int seconds = parts.Select(s => s.StartsWith("time=") && int.TryParse(s.Substring(5), out int t) ? t : 0).FirstOrDefault(t => t > 0);
-            if (seconds <= 0) { seconds = refuses ? 45 : 150; }
+            if (seconds <= 0) { seconds = refuses ? 45 : run.Variant == "awake" ? 240 : 150; }
             run.Bed = Surgery.RefreshNow().FirstOrDefault();
             if (run.Bed == null) { Log("情境 operate：船上沒有病床", Color.Orange); return; }
             var bots = ManagedBots().Where(x => !x.IsDead && !x.IsIncapacitated && x.CharacterHealth != null && !x.GodMode).ToList();
@@ -72,7 +72,9 @@ namespace CrewWorkPriorities
             run.Patient = bots.FirstOrDefault(x => x != run.Medic && !x.IsMedic);
             if (run.Medic?.Info?.Job == null || run.Patient == null) { Log("情境 operate：要一位醫師 bot 和一個不是醫師的 bot", Color.Orange); return; }
             var start = run.Bed.Spot.WorldPosition;
-            if (run.Variant == "nobed")
+            // awake (2.20.3): the patient is up and somewhere else; it has to walk to the bed by itself and be operated there.
+            bool awake = run.Variant == "awake";
+            if (run.Variant == "nobed" || awake)
             {
                 var far = Hull.HullList.Where(h => h.Submarine == Submarine.MainSub && h != run.Bed.Hull && !Surgery.SameRoom(h, run.Bed) && !h.IsWetRoom && h.WaterPercentage < 5f && Teamwork.Safe(h) &&
                         Vector2.Distance(h.WorldPosition, Surgery.Centre(run.Bed)) > 800f)
@@ -81,7 +83,7 @@ namespace CrewWorkPriorities
                 start = far.WorldPosition;
             }
             run.Patient.TeleportTo(start);
-            run.Medic.TeleportTo(start + new Vector2(60f, 0f));
+            run.Medic.TeleportTo(awake ? run.Bed.Spot.WorldPosition : start + new Vector2(60f, 0f));
             var saved = (Surgery.Settings.Enabled, Surgery.Settings.Operate, Surgery.Settings.SurgeryMode, Surgery.Settings.Kit);
             Surgery.Settings.Enabled = true;
             Surgery.Settings.Operate = run.Variant != "off";
@@ -97,9 +99,10 @@ namespace CrewWorkPriorities
             foreach (var id in items) { if (Prefab(id, out var prefab)) { Entity.Spawner.AddItemToSpawnQueue(prefab, run.Medic.Inventory); } }
             var scratch = new Dictionary<Affliction, float>();
             var paralysis = AfflictionPrefab.Prefabs.Where(x => x.AfflictionType == AfflictionPrefab.ParalysisType && !x.LimbSpecific).OrderBy(x => x.TreatmentSuitabilities.Count).FirstOrDefault();
+            if (awake) { paralysis = null; }
             if (paralysis != null) { Afflict(run.Patient, paralysis.Identifier.Value, paralysis.MaxStrength, scratch); }
-            Afflict(run.Patient, c.Id, c.Strength, scratch, c.Limb);
-            if (run.Variant != "nopain") { Afflict(run.Patient, "analgesia", 40f, scratch); }
+            Afflict(run.Patient, c.Id, awake ? Math.Min(c.Strength, 20f) : c.Strength, scratch, c.Limb);
+            if (run.Variant != "nopain" && !awake) { Afflict(run.Patient, "analgesia", 40f, scratch); }
             run.Patient.CharacterHealth.CalculateVitality();
             Surgery.SetExamined(run.Patient);
             Surgery.DecideNow();
@@ -252,7 +255,7 @@ namespace CrewWorkPriorities
                         int saline = OpCount(run.Medic, "antibloodloss1");
                         Check($"{name}：清洗做出來了（caviclean 出現過）、食鹽水用掉至少一袋", run.PeakWash >= 1f && run.Saline >= 0 && saline < run.Saline, $"caviclean 最高 {run.PeakWash:0}、食鹽水 {run.Saline} → {saline}");
                     }
-                    if (run.Variant == "nopain")
+                    if (run.Variant is "nopain" or "awake")
                     {
                         Check($"{name}：先打止痛藥、止痛起來才下刀", run.FirstNumb >= 0 && run.FirstCut >= 0 && run.FirstNumb <= run.FirstCut, $"止痛 {run.FirstNumb}s、下刀 {run.FirstCut}s");
                         Check($"{name}：鴉片類中毒最高 ≤ 30", run.PeakOverdose <= 30f, $"{run.PeakOverdose:0}");

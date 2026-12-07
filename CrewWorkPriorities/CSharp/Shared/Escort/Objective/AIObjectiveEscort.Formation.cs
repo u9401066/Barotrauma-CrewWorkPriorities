@@ -110,15 +110,28 @@ namespace CrewWorkPriorities
             axis.Normalize();
             Vector2 across = new Vector2(-axis.Y, axis.X);
             float side = index % 2 == 0 ? 1f : -1f;
-            float out1 = FirstStation + StationSpacing * (index / 2) + shift;
+            var (lateral, ahead) = StationOffset(index, shift);
+            float out1 = lateral;
+            if (shift > 100f && Note("stepahead", Timing.TotalTime, 20.0))
+            {
+                Escort.Log(character, $"{charge.Name} 擋在射線上 → 往前站到 {charge.Name} 和 {enemy.DisplayName} 之間再開火");
+            }
             // Rock on that side: beyond the others on the other side, else behind the charge.
             foreach (float offset in new[] { side * out1, -side * (out1 + StationSpacing * 0.5f) })
             {
-                Vector2 spot = at + across * offset + axis * StationAhead;
+                Vector2 spot = at + across * offset + axis * ahead;
                 if (charge.CurrentHull == null ? Open(at, spot) : LocalPath.Clear(charge, spot) && Hull.FindHull(spot, charge.CurrentHull, useWorldCoordinates: true) == charge.CurrentHull) { return spot; }
             }
             return at - axis * FirstStation - across * side * StationSpacing * 0.5f;
         }
+
+        /// <summary>
+        /// A guard's place relative to the charge, facing the enemy: beside the charge and a step ahead; the longer a
+        /// crewmate (the charge, mostly) is in its line of fire, the farther ahead and out, until the charge is behind
+        /// its muzzle (2.20.3: holding fire is no protection; it moves to where it can shoot). Checked by cwp:selftest.
+        /// </summary>
+        internal static (float Lateral, float Ahead) StationOffset(int index, float shift) =>
+            (FirstStation + StationSpacing * (index / 2) + shift * 0.5f, StationAhead + shift);
 
         private static bool Open(Vector2 from, Vector2 to) =>
             Submarine.CheckVisibility(ConvertUnits.ToSimUnits(from), ConvertUnits.ToSimUnits(to), ignoreLevel: false, ignoreSubs: false, ignoreSensors: true) == null;

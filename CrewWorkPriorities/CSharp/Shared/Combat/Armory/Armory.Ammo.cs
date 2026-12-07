@@ -67,6 +67,30 @@ namespace CrewWorkPriorities
             return (float)Math.Round(units, 3);
         }
 
+        private const double AmmoListTime = 5.0;
+        private static readonly Dictionary<ItemPrefab, (double Time, List<Item> Items)> ammoLists = new Dictionary<ItemPrefab, (double, List<Item>)>();
+
+        /// <summary>
+        /// The stored ammunition for this kind of weapon, whoever asks, a few seconds old (2.20.3: each bot rating each
+        /// kind of gun in the armory went through every item aboard for it, on every one of its scans; what one bot may
+        /// take of it is still asked per bot).
+        /// </summary>
+        private static List<Item> AmmoAboard(WeaponInfo info, double now)
+        {
+            if (ammoLists.TryGetValue(info.Prefab, out var hit) && now - hit.Time < AmmoListTime && now >= hit.Time) { return hit.Items; }
+            var list = hit.Items ?? new List<Item>();
+            list.Clear();
+            foreach (var item in Item.ItemList)
+            {
+                if (item.Removed || !Weapons.IsUsableAmmoFor(item, info) || InsideWeapon(item)) { continue; }
+                if (item.GetRootInventoryOwner() is Character || item.Container?.HasTag(DontTakeItems) == true) { continue; }
+                list.Add(item);
+            }
+            if (ammoLists.Count > 128) { ammoLists.Clear(); }
+            ammoLists[info.Prefab] = (now, list);
+            return list;
+        }
+
         private const double SupplyCacheTime = 2.0;
         private static readonly Dictionary<(ItemPrefab, Character), (double Time, float Units)> supplyCache = new Dictionary<(ItemPrefab, Character), (double, float)>();
 
@@ -80,11 +104,10 @@ namespace CrewWorkPriorities
             double now = Timing.TotalTime;
             if (supplyCache.TryGetValue((info.Prefab, bot), out var hit) && now - hit.Time < SupplyCacheTime) { return hit.Units; }
             float units = 0f;
-            foreach (var item in Item.ItemList)
+            foreach (var item in AmmoAboard(info, now))
             {
-                if (item.Removed || !Weapons.IsUsableAmmoFor(item, info) || InsideWeapon(item)) { continue; }
+                if (item.Removed || item.Condition <= 0f) { continue; }
                 if (item.GetRootInventoryOwner() is Character || !Loadout.IsRestockSource(item, bot) || IsLocked(item, bot)) { continue; }
-                if (item.Container?.HasTag(DontTakeItems) == true) { continue; }
                 units += Weapons.AmmoUnits(item);
             }
             units = (float)Math.Round(units, 3);

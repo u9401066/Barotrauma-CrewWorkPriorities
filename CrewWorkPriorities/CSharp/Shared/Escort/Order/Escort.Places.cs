@@ -15,7 +15,7 @@ namespace CrewWorkPriorities
             var sub = c.Submarine;
             if (hull == null || sub == null) { return true; }
             if (WorldState.IsCrewSub(sub)) { return false; }
-            if (sub.Info?.IsOutpost == true && Level.IsLoadedFriendlyOutpost && !Settings.Outposts) { return false; }
+            if (WorldState.IsFriendlyOutpost(sub) && !Settings.Outposts) { return false; }
             return true;
         }
 

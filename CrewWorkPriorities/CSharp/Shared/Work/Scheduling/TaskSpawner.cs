@@ -121,6 +121,7 @@ namespace CrewWorkPriorities
             bool retryPatients = now >= state.NextPatientRetry;
             if (retryPatients) { state.NextPatientRetry = now + PatientRetryInterval; }
 
+            long listStarted = Perf.Begin();
             for (int rank = 0; rank < profile.Effective.Count; rank++)
             {
                 var entry = profile.Effective[rank];
@@ -137,8 +138,13 @@ namespace CrewWorkPriorities
                 if (created != null) { RevealTargets(created, character, retryDevices: false, retryLeaks: false, retryPatients: false); }
             }
 
+            Perf.End(PerfList, listStarted);
+            long stockStarted = Perf.Begin();
             Loadout.Ensure(manager, character, profile, state, now);
+            Perf.End(PerfStock, stockStarted);
         }
+
+        private static readonly Perf.Slot PerfList = Perf.Part("排程：工作清單"), PerfStock = Perf.Part("排程：補貨、穿戴與收納");
 
         public static bool IsActive(TaskEntry entry) =>
             WorldState.Holds(entry.When) &&

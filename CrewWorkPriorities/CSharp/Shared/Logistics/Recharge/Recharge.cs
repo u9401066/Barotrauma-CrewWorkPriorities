@@ -114,8 +114,30 @@ namespace CrewWorkPriorities
         internal static bool WantsCell(bool portable, bool powered, bool takesCell, bool hasCell, bool room) => portable && powered && takesCell && !hasCell && room;
 
         /// <summary>The container of the gear that takes a battery cell (null: none).</summary>
-        internal static ItemContainer CellContainer(Item gear) =>
-            gear?.GetComponents<ItemContainer>().FirstOrDefault(c => ItemPrefab.Prefabs.Any(p => p.Tags.Contains("mobilebattery".ToIdentifier()) && c.CanBeContained(p)));
+        internal static ItemContainer CellContainer(Item gear)
+        {
+            if (gear == null) { return null; }
+            // Which of its containers takes a cell depends on the kind of item only: worked out once per kind (2.20.3: it
+            // went through every item prefab of every mod for every container a bot carried, on each of its scans; with
+            // nine bots that was three quarters of what CWP took of the server's time).
+            if (!cellIndex.TryGetValue(gear.Prefab, out int index))
+            {
+                batteryPrefabs ??= ItemPrefab.Prefabs.Where(p => p.Tags.Contains(MobileBattery)).ToList();
+                index = -1;
+                int i = 0;
+                foreach (var c in gear.GetComponents<ItemContainer>())
+                {
+                    if (batteryPrefabs.Any(p => c.CanBeContained(p))) { index = i; break; }
+                    i++;
+                }
+                cellIndex[gear.Prefab] = index;
+            }
+            return index < 0 ? null : gear.GetComponents<ItemContainer>().ElementAtOrDefault(index);
+        }
+
+        private static readonly Identifier MobileBattery = "mobilebattery".ToIdentifier();
+        private static List<ItemPrefab> batteryPrefabs;
+        private static readonly Dictionary<ItemPrefab, int> cellIndex = new Dictionary<ItemPrefab, int>();
 
         /// <summary>A fresh one of the same kind that this gear takes: on our sub, not in someone else's hands or in other gear.</summary>
         internal static bool IsFreshFor(Item candidate, ItemContainer gear, bool battery, Character character)

@@ -100,8 +100,7 @@ namespace CrewWorkPriorities
         internal static bool HeadWorn(Item item) => IsScanner(item) && item.GetComponent<Wearable>() is Wearable w && w.AllowedSlots.Contains(InvSlotType.Head);
 
         /// <summary>Runs on a battery: one of its containers takes a battery cell.</summary>
-        internal static bool NeedsBattery(Item item) =>
-            item?.GetComponents<ItemContainer>().Any(c => ItemPrefab.Prefabs.Any(p => p.Tags.Contains(BatteryTag) && c.CanBeContained(p))) == true;
+        internal static bool NeedsBattery(Item item) => Recharge.CellContainer(item) != null;
 
         /// <summary>The battery in it (null: none, or none needed).</summary>
         internal static Item Battery(Item item) =>

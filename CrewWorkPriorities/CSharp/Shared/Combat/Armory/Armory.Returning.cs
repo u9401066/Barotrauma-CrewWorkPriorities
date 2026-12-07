@@ -2,6 +2,7 @@ using Barotrauma;
 using Barotrauma.Items.Components;
 using Microsoft.Xna.Framework;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace CrewWorkPriorities
@@ -9,6 +10,32 @@ namespace CrewWorkPriorities
     /// <summary>What is free to take, and weapons put back afterwards.</summary>
     internal static partial class Armory
     {
+        private static readonly List<Item> looseList = new List<Item>();
+        private static double looseAt = double.NegativeInfinity;
+        private const double LooseListTime = 3.0;
+
+        /// <summary>
+        /// The weapons in our cabinets and on our floors, at most a few seconds old; ask <see cref="IsLoose"/> again before
+        /// taking one. (2.20.3: every bot without a sidearm went through every item aboard on each of its scans, twice
+        /// when the cabinets were locked: four fifths of what CWP took of the server's time with nine bots.)
+        /// </summary>
+        internal static IReadOnlyList<Item> LooseWeapons(double now)
+        {
+            if (now - looseAt >= LooseListTime || now < looseAt)
+            {
+                looseAt = now;
+                looseList.Clear();
+                foreach (var item in Item.ItemList) { if (IsLoose(item)) { looseList.Add(item); } }
+            }
+            return looseList;
+        }
+
+        private static void ResetLoose()
+        {
+            looseList.Clear();
+            looseAt = double.NegativeInfinity;
+        }
+
         internal static bool IsLoose(Item item)
         {
             if (item.Removed || item.Condition <= 0f || item.Illegitimate || !Weapons.IsWeapon(item)) { return false; }

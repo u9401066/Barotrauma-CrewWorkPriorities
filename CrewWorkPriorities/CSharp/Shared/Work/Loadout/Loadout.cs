@@ -55,6 +55,7 @@ namespace CrewWorkPriorities
             }
             Managed.Prune(manager);
             if (character.Inventory == null) { return; }
+            long settleStarted = Perf.Begin();
 
             foreach (var pair in state.Gear)
             {
@@ -97,10 +98,11 @@ namespace CrewWorkPriorities
 
             WearCarried(character, profile, state, now);
 
+            Perf.End(PSettle, settleStarted);
             // Only restock aboard our own sub so bots never loot outposts or wrecks.
             if (!OnOwnSub(character)) { return; }
-            if (DivingGear.Ensure(manager, character, now)) { return; }
-            if (DivingGear.TryStowSuit(manager, character, now)) { return; }
+            if (Timed(PDive, () => DivingGear.Ensure(manager, character, now) || DivingGear.TryStowSuit(manager, character, now))) { return; }
+            long pickStarted = Perf.Begin();
             var carryList = CarryFor(character, profile);
             var current = Managed.Active(manager, out var currentInfo);
             if (current != null)
@@ -220,20 +222,22 @@ namespace CrewWorkPriorities
                 Managed.Add(manager, upgradeState.Objective, new ManagedInfo(wearing ? GearKind.Wear : GearKind.Carry, $"{(wearing ? "換穿" : "換用")}{target.Name}", bestPriority, upgradeEntry.When));
                 return;
             }
+            Perf.End(PPick, pickStarted);
             // A restock waiting for room: put a stray item away first (ranked like the restock, capped).
             if (blocked != null && blockedPriority > bestPriority)
             {
                 float tidy = Math.Max(Tidy.Settings.Priority, Math.Min(blockedPriority, Tidy.Settings.FullPriority));
-                if (Tidy.TryStart(manager, character, profile, carryList, tidy, float.NegativeInfinity, full: true, now, out bool nothing)) { return; }
+                bool nothing = false;
+                if (Timed(PTidy, () => Tidy.TryStart(manager, character, profile, carryList, tidy, float.NegativeInfinity, full: true, now, out nothing))) { return; }
                 if (nothing) { Tidy.NoteFull(character, blocked, now); }
             }
-            if (Outfit.TryStart(manager, character, profile, bestPriority, now)) { return; }
-            if (Tidy.TryStart(manager, character, profile, carryList, Tidy.Settings.Priority, bestPriority, full: false, now, out _)) { return; }
-            if (Sidearm.TryStart(manager, character, bestPriority, now)) { return; }
-            if (Recharge.TryStart(manager, character, bestPriority, now)) { return; }
-            if (HealthScanner.TryStart(manager, character, bestPriority, now)) { return; }
-            if (FloorSweep.TryStart(manager, character, bestPriority, now)) { return; }
-            if (Storage.TryReshelve(manager, character, bestPriority, now)) { return; }
+            float above = bestPriority;
+            if (Timed(POutfit, () => Outfit.TryStart(manager, character, profile, above, now))) { return; }
+            if (Timed(PTidy, () => Tidy.TryStart(manager, character, profile, carryList, Tidy.Settings.Priority, above, full: false, now, out _))) { return; }
+            if (Timed(PArm, () => Sidearm.TryStart(manager, character, above, now))) { return; }
+            if (Timed(PSmall, () => Recharge.TryStart(manager, character, above, now) || HealthScanner.TryStart(manager, character, above, now))) { return; }
+            if (Timed(PSweep, () => FloorSweep.TryStart(manager, character, above, now))) { return; }
+            if (Timed(PShelve, () => Storage.TryReshelve(manager, character, above, now))) { return; }
             if (best == null) { return; }
 
             AIObjective objective;
@@ -290,6 +294,18 @@ namespace CrewWorkPriorities
             chosen.Objective = objective;
             chosen.MeasureAtStart = Measure(character, best, bestFill);
             Managed.Add(manager, objective, info);
+        }
+
+        // Where the restock pass spends its time (cwp_perf; parts of 工作排程與補貨).
+        private static readonly Perf.Slot PSettle = Perf.Part("補貨：結算、穿上身上的"), PDive = Perf.Part("補貨：潛水裝"), PPick = Perf.Part("補貨：挑下一件"),
+            POutfit = Perf.Part("補貨：服裝"), PTidy = Perf.Part("補貨：口袋雜物"), PArm = Perf.Part("補貨：配槍"), PSmall = Perf.Part("補貨：充電、掃描器"),
+            PSweep = Perf.Part("補貨：地板"), PShelve = Perf.Part("補貨：櫃子歸位");
+
+        private static bool Timed(Perf.Slot slot, Func<bool> act)
+        {
+            long started = Perf.Begin();
+            try { return act(); }
+            finally { Perf.End(slot, started); }
         }
 
         internal static bool OnOwnSub(Character character) =>

@@ -4,6 +4,49 @@ All notable changes. Versions before 2.6.0 targeted Barotrauma 1.13; from 2.6.0 
 plugin. The in-game documentation (`priorities.xml`, Traditional Chinese) has the full notes per version.
 [繁體中文](CHANGELOG.zh-TW.md)
 
+## [2.20.3] - 2026-12-07
+
+Five things from the same session's log, and the user's remark on 2.20.2: "won't just holding fire get me killed by the
+monsters? The NPC could move to avoid it."
+
+**Tested** (dedicated server without players, K-01, Neurotrauma CS 2.0.18, nine bots, runs 148–151): selftest 520 of 520 (run 148; on run 150 519 passed and the "stretcher to the bed" check failed, see the known issues).
+`operate pneumothorax awake` passed 7 of 7: the patient walked to the bed, the medic gave a painkiller first (overdose 15
+at most), cut after 36 s, drained the pneumothorax and closed up. `escortdown` passed 7 of 7 (354 shots, no friendly hit,
+the drag started in 1 s, the charge was inside in 19 s). `operate pneumothorax`, `operate cavity`, `medrules` (67),
+`minecover cover` and `recharge` (one cell swapped) pass.
+Performance (same map, nine bots, 200 s each): 15.1 → 5.5 ms a second overall; "work scheduling and restocking"
+9.5 → 2.2 ms a second, calls over 8 ms 77 → 1.
+Fixed while testing: on run 148 the patient already stood at the bed and nobody operated (the second cause fixed here);
+the paralysis `escortdown` picked differed from round to round (the test's own fault, now fixed).
+
+### Fixed
+- **Guards move to where they can shoot** (`AIObjectiveEscort.Formation.cs`): the longer a crewmate (the one escorted,
+  mostly) is in a guard's line of fire, the farther ahead and out its place moves, up to 3.3 m ahead of the charge and
+  3.5 m to the side: the charge is then behind the muzzle. It used to move out sideways only.
+- **Conscious patients with a pneumothorax or tamponade get their operation** (`medical.xml`: `awake="true"` on `drain`
+  and `tamponade`; `Surgery.Walk.cs`): a needle only holds a pneumothorax around 15, drainage is the cure. A conscious
+  patient walks to the bed and waits; one already standing at the bed now counts as waiting for surgery too (it didn't,
+  so the medic never cut).
+- **A docked outpost is not our sub** (`WorldState.IsCrewSub`): an outpost on the crew's own team is no longer tidied,
+  swept, restocked from, or searched for suits and cells (in play bots carried the station's goods aboard and stowed
+  the sub's oxygen tanks in the station).
+- **"Won't treat …" no longer floods the console** (`RescueGate`): once per patient and reason for the whole crew in
+  five minutes.
+- **Items that can't be stowed** (`FloorSweep`): a kind that failed three times last round gets one try in the next;
+  a trip given up at once counts as three and says so.
+
+### Performance
+- With nine bots CWP's share of the server went from about 15 ms to about 5.5 ms a second, and calls over 8 ms from 77
+  to 1 in 200 s. `Recharge.CellContainer` went through every item prefab for every container (now once per kind of
+  item); `Armory.AmmoSupply` and the sidearm search went through every item aboard per bot and kind of gun (now one
+  shared list). `cwp_perf` lists the parts (`Perf.Part`).
+
+### Known issues
+- As before: nobody guards against a hostile outside a breach; `burn reactor order` loses a bot to pressure; the
+  selftest's "stretcher to the bed" check fails from some starting positions; the `guards` scenario is out of date.
+- The outpost rule has its selftest only: no docked outpost was tested (the sandbox has none). The guards' move was seen
+  in the log and the evacuation scenario still passes; how much shorter a guard is held up was not measured.
+
 ## [2.20.2] - 2026-12-07
 
 From the second session of the same day: the captain (the player) went out on a scooter with one guard carrying a

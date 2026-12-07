@@ -1,3 +1,10 @@
+2.20.3
+- Guards no longer just hold fire when you are in their line: they move ahead of you, between you and the hostile, and shoot from there.
+- Conscious crew with a pneumothorax or tamponade walk to the bed and get the drainage operation; a needle only holds it for a while.
+- A docked outpost on your own team is no longer treated as your sub (bots moved its goods aboard and stowed your oxygen tanks there).
+- Much less console noise from "won't treat" lines; items that can't be stowed aren't retried three times every round.
+- Performance: about a third of the server time with a large crew (two per-bot scans over every item and every item prefab are gone).
+
 2.20.2
 - From a real session: the escort shot the player in the head from 1.4 m, then "cleared hostiles first" for 68 s while the player bled out, with four crew standing by aboard.
 - Every round a bot fires is now checked as it leaves the gun, including the ones vanilla fires from the held trigger key (and the one a stunned bot fired when it came to).
