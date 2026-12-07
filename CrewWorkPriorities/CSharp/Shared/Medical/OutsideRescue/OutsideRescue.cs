@@ -30,7 +30,7 @@ namespace CrewWorkPriorities
         internal static class Settings
         {
             public static bool Enabled = true;
-            public static float Range = 5000f;
+            public static float Range = 15000f;
             public static float HostileGap = 1500f;
             /// <summary>Under water the one towed is held by the torso as well, not just by one forearm.</summary>
             public static bool Grip = true;
@@ -40,7 +40,7 @@ namespace CrewWorkPriorities
             public static void Load(SectionReader r)
             {
                 Enabled = r.Bool("enabled", true);
-                Range = r.Float("range", 5000f, 500f, 30000f);
+                Range = r.Float("range", 15000f, 500f, 30000f);
                 HostileGap = r.Float("hostilegap", 1500f, 0f, 10000f);
                 Grip = r.Bool("grip", true);
                 FullPhysics = r.Bool("fullphysics", true);
@@ -173,6 +173,8 @@ namespace CrewWorkPriorities
             }
         }
 
+        private static bool HeadsHome(AIObjective current) => current is AIObjectiveFindSafety || current is AIObjectiveComeAboard || current is AIObjectiveIdle;
+
         /// <summary>A downed crew member in the water within range of the main sub.</summary>
         private static bool IsCandidate(Character c, out float distance)
         {
@@ -235,8 +237,11 @@ namespace CrewWorkPriorities
                 var manager = ai.ObjectiveManager;
                 if (Escort.HasActiveOrders(manager)) { continue; }
                 var current = manager.CurrentObjective;
-                if (current != null && (current is AIObjectiveCombat || current.Priority >= Priority || manager.IsOrder(current))) { continue; }
                 bool outside = c.Submarine == null && c.CurrentHull == null;
+                // Out there already and only on its way home (find safety, coming aboard): it takes the patient along
+                // (2.20.4: two escorts whose order had just been dismissed swam home past their downed crewmate).
+                bool homing = outside && HeadsHome(current);
+                if (current != null && !homing && (current is AIObjectiveCombat || current.Priority >= Priority || manager.IsOrder(current))) { continue; }
                 bool suited = HumanAIController.HasDivingSuit(c, MinTank, true, true);
                 if (!suited && (outside || HumanAIController.HasDivingSuit(c, 0f, false, false) || !SuitObtainable(c))) { continue; }
                 float distance = Vector2.Distance(c.WorldPosition, patient.WorldPosition);

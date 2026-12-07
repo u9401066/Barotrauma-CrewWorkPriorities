@@ -22,6 +22,10 @@ namespace CrewWorkPriorities
             public static float CloseRange = 300f;
             /// <summary>Rounds fired by the held Shoot key are checked too, and a held key without a fight fires nothing.</summary>
             public static bool Gate = true;
+            /// <summary>Fire only when the shot is likely to land, and automatic weapons in bursts.</summary>
+            public static bool Discipline = true;
+            /// <summary>The least share of the cone that has to land on the enemy (0 to 1).</summary>
+            public static float MinHit = 0.15f;
             /// <summary>Bot gunners hold a turret's fire while one of ours out in the water is this close to the line or the landing point (px; 0: vanilla).</summary>
             public static float TurretMargin = 250f;
             public static bool PierceFriends = true;
@@ -45,6 +49,8 @@ namespace CrewWorkPriorities
                 PlayerRisk = r.Float("playerrisk", 0f, 0f, 1f);
                 CloseRange = r.Float("closerange", 300f, 0f, 2000f);
                 Gate = r.Bool("gate", true);
+                Discipline = r.Bool("discipline", true);
+                MinHit = r.Float("minhit", 0.15f, 0f, 1f);
                 TurretMargin = r.Float("turretmargin", 250f, 0f, 2000f);
                 PierceFriends = r.Bool("pierce", true);
                 FireLine = r.Choice("fireline", "outside", "outside", "all", "off");

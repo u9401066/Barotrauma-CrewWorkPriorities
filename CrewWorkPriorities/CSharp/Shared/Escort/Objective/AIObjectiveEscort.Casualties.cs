@@ -17,7 +17,9 @@ namespace CrewWorkPriorities
         private Job DownedJob(double now, List<AIObjectiveEscort> team)
         {
             var charge = Charge;
-            var medic = team.Where(e => e.Role == EscortRole.Medic && e.CanTreat(charge))
+            // Not breathing out in the water: nothing to do for them there (2.20.4).
+            bool drowning = Drowning(charge);
+            var medic = drowning ? null : team.Where(e => e.Role == EscortRole.Medic && e.CanTreat(charge))
                 .OrderBy(e => Vector2.DistanceSquared(e.character.WorldPosition, charge.WorldPosition)).FirstOrDefault();
             bool gaveUp = Escort.TreatGaveUp(charge, now);
             if (Danger(charge.WorldPosition, out var enemy, out float gap))
@@ -108,21 +110,34 @@ namespace CrewWorkPriorities
         private Character MateToDrag(double now, List<AIObjectiveEscort> team)
         {
             if (job == Job.Drag && drag != null) { return drag.Patient == Charge ? null : drag.Patient; }
-            if (now < dragRetry || team.Count < 2 || Role == EscortRole.Medic) { return null; }
+            if (now < dragRetry || Role == EscortRole.Medic) { return null; }
             foreach (var mate in Escort.MatesOf(Charge).Where(c => c != character && c.IsIncapacitated).OrderBy(Triage.Rank))
             {
+                // Somebody stays with the charge, unless the mate is dying: then even the last escort takes them home
+                // (2.20.4: with two guards out and one down, the other swam on beside the charge while he drifted off).
+                bool dying = Drowning(mate) || OutsideRescue.BleedingOut(mate);
+                if (!MayLeaveCharge(team.Count, dying)) { continue; }
                 if (team.Any(e => e.Dragging == mate) || (mate.SelectedBy != null && mate.SelectedBy != character && !team.Any(e => e.character == mate.SelectedBy))) { continue; }
                 // Right after a dose nothing more seems to help for a moment: whoever treats them isn't done yet.
                 double downFor = Escort.DownedFor(mate, now);
-                bool treatable = team.Any(e => e.Treating == mate || e.CanTreat(mate)) || Escort.TreatedLately(mate, now);
-                if (downFor < (treatable ? TreatBeforeDrag : NoHelpBeforeDrag)) { continue; }
-                if (Danger(mate.WorldPosition, out _, out _)) { continue; }
+                bool treatable = !Drowning(mate) && (team.Any(e => e.Treating == mate || e.CanTreat(mate)) || Escort.TreatedLately(mate, now));
+                if (downFor < DragWait(treatable, Triage.Seizing(mate))) { continue; }
+                // A hostile at them: only a dying mate is pulled out all the same (as the charge is).
+                bool danger = Danger(mate.WorldPosition, out _, out _);
+                if (danger && !(dying && Escort.Settings.Evacuate)) { continue; }
                 var dragger = team.Where(e => e.Role != EscortRole.Medic && !e.IsDragging).OrderBy(e => e.Role == EscortRole.Guard ? 1 : 0)
                     .ThenBy(e => Vector2.DistanceSquared(e.character.WorldPosition, mate.WorldPosition)).FirstOrDefault();
-                if (dragger == this) { return mate; }
+                if (dragger == this)
+                {
+                    evacuate = danger;
+                    return mate;
+                }
             }
             return null;
         }
+
+        /// <summary>An escort may leave the charge to drag a mate home: with another escort staying, or for a mate who is dying. Checked by cwp:selftest.</summary>
+        internal static bool MayLeaveCharge(int team, bool mateDying) => team >= 2 || mateDying;
 
         /// <summary>The patient it is treating, for callouts.</summary>
         internal Character Treating => job == Job.Treat && treat != null ? treatTarget : null;
@@ -133,11 +148,32 @@ namespace CrewWorkPriorities
             return (AIObjectiveRescueAll.GetVitalityFactor(c) < threshold || Triage.Urgent(c)) && AIObjectiveRescueAll.GetTreatableAfflictions(c, ignoreTreatmentThreshold: false).Any();
         }
 
-        /// <summary>Carries something that treats what the patient has (anyone can do CPR on the downed).</summary>
+        /// <summary>
+        /// How long a downed crewmate is left where they are before someone drags them home: while somebody can treat
+        /// them there, <see cref="TreatBeforeDrag"/>; a seizure ends by itself; else at once (2.20.4: a crewman who had
+        /// stopped breathing in open water was "treated" for 40 s and then left). Checked by cwp:selftest.
+        /// </summary>
+        internal static double DragWait(bool treatable, bool seizing) => treatable ? TreatBeforeDrag : seizing ? NoHelpBeforeDrag : QuickDrag;
+
+        private const double QuickDrag = 3.0;
+
+        /// <summary>CPR takes a floor to kneel on: not in the water (vanilla can't either).</summary>
+        internal static bool CprPossible(bool rescuerInWater, bool patientInWater) => !rescuerInWater && !patientInWater;
+
+        /// <summary>Down in open water and not breathing (out of air, an arrest, a sign about breathing): only the sub helps.</summary>
+        private static bool Drowning(Character c)
+        {
+            if (c == null || !c.IsIncapacitated || c.CurrentHull != null) { return false; }
+            var vitals = Triage.VitalsOf(c);
+            return c.Oxygen < 0f || vitals.Arrest || vitals.Breath;
+        }
+
+        /// <summary>Carries something that treats what the patient has (CPR counts where it can be given).</summary>
         public bool CanTreat(Character patient)
         {
             if (patient == null || patient.IsDead || character.Inventory == null) { return false; }
-            if (patient.IsIncapacitated && patient.Oxygen < 0f) { return true; }
+            if (Drowning(patient)) { return false; }
+            if (patient.IsIncapacitated && patient.Oxygen < 0f && CprPossible(character.AnimController.InWater, patient.AnimController.InWater)) { return true; }
             // A look-up: vanilla's next item scores stay with the patient it asked about.
             MedicalKnowledge.Lookup(patient.CharacterHealth, suitabilities, character, null, predictFutureDuration: 10f);
             foreach (var pair in suitabilities)

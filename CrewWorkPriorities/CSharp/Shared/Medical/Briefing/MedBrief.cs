@@ -22,7 +22,7 @@ namespace CrewWorkPriorities
     ///   by the worst patient) instead of wandering (<see cref="AIObjectiveStandBy"/>), until something can be given.
     /// What a patient has comes from <see cref="MedicalKnowledge.BriefOf"/> (the medic's own assessment).
     /// </summary>
-    internal static class MedBrief
+    internal static partial class MedBrief
     {
         internal static Module Register() => new Module("醫療回報") { Tick = (m, c) => Update(), Reset = Reset, Sections = new[] { new SettingsSection("MedReport", Settings.Load) } };
 
@@ -125,6 +125,7 @@ namespace CrewWorkPriorities
         {
             standby.Clear();
             briefs.Clear();
+            ResetDeaths();
             standbys = 0;
             diagnosed.Clear();
             missingSaid.Clear();
@@ -226,12 +227,20 @@ namespace CrewWorkPriorities
             var medic = Speaker();
             if (medic == null) { return; }
             var patients = Patients(medic);
+            Deaths(medic, patients, now);
             if (Settings.Diagnose) { Diagnose(medic, patients, now); }
             Standby(medic, patients, now);
             string key = string.Join("|", patients.Select(e => e.Key));
             if (!Due(key, lastKey, now - lastAt, Settings.Gap, Settings.Interval)) { return; }
             // Nothing to report and nothing was: silence (the all-clear is only said after a report).
             if (key.Length == 0 && lastKey.Length == 0) { return; }
+            // Nobody left on the list because the patient died: no "nobody is seriously ill" on top of that.
+            if (key.Length == 0 && !AllClearAllowed(now - lastDeath))
+            {
+                lastKey = key;
+                lastAt = now;
+                return;
+            }
             Say(medic, patients, now);
             lastKey = key;
             lastAt = now;

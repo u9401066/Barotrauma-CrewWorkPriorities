@@ -130,7 +130,7 @@ namespace CrewWorkPriorities
                 Speech.Say(character, Talk.Alert, Topic.Escort, patient == Charge ? $"{patient.DisplayName} 倒下了，我把他拖回船上！" : $"{Charge.DisplayName}，{patient.DisplayName} 倒下了，我先把他拖回船上！",
                     $"cwpescortdrag{character.ID}", 30f);
             }
-            TryAddSubObjective(ref drag, () => new AIObjectiveOutsideRescue(character, objectiveManager, patient) { ByEscort = true, UnderFire = evacuate && patient == Charge },
+            TryAddSubObjective(ref drag, () => new AIObjectiveOutsideRescue(character, objectiveManager, patient) { ByEscort = true, UnderFire = evacuate },
                 onCompleted: () =>
                 {
                     RemoveSubObjective(ref drag);

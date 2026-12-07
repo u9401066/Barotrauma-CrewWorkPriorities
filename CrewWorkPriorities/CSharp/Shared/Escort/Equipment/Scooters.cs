@@ -43,6 +43,8 @@ namespace CrewWorkPriorities
         private static string WhyNot(Character bot, HumanAIController ai)
         {
             if (!Gate) { return null; }
+            // Towing someone who is down: speed is what counts (2.20.4: one hand holds, the scooter pulls, as a player would).
+            if (bot.SelectedCharacter is { IsIncapacitated: true }) { return null; }
             double now = Timing.TotalTime;
             if (ai.ObjectiveManager.Objectives.Any(o => o is AIObjectiveCombat { Abandon: false } combat && combat.Enemy != null && !combat.Enemy.IsDead))
             {

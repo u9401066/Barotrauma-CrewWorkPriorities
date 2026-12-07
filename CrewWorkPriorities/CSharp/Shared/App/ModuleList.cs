@@ -59,6 +59,7 @@ namespace CrewWorkPriorities
             // Exploring. Travel before Scooters below: both hook AIObjectiveGoTo.Act, in this order.
             Travel.Register(),
             Hazards.Register(),
+            LevelDangers.Register(),
             Supplies.Register(),
             SiteWork.Register(),
 

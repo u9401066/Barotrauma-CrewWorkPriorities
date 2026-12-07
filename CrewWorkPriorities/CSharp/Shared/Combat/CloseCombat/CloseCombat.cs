@@ -85,6 +85,7 @@ namespace CrewWorkPriorities
             rockLog.Clear();
             lineCache.Clear();
             gateLog.Clear();
+            ResetDiscipline();
             firing = null;
             ResetShooters();
         }
@@ -185,6 +186,12 @@ namespace CrewWorkPriorities
                 if (blocker == null)
                 {
                     blocked.Remove(bot);
+                    // Nobody in the way: still only a shot that is likely to land (CloseCombat.Discipline.cs).
+                    if (component is RangedWeapon aimed && Undisciplined(bot, enemy, weapon, aimed, now) is string wait)
+                    {
+                        Count(wait);
+                        return false;
+                    }
                     // Back rank: stay up while crouching would bring the front rank into the shot.
                     if (__instance.standUpTimer > 0f && LaneBlocked(bot, enemy, weapon, component, CrouchDrop, out _) != null)
                     {

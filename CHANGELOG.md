@@ -4,6 +4,46 @@ All notable changes. Versions before 2.6.0 targeted Barotrauma 1.13; from 2.6.0 
 plugin. The in-game documentation (`priorities.xml`, Traditional Chinese) has the full notes per version.
 [繁體中文](CHANGELOG.zh-TW.md)
 
+## [2.20.4] - 2026-12-07
+
+From a third session: three guards with the captain mining 80 m from the sub; one was poisoned by a bite and stopped
+breathing. The other two "treated" him in the water for 40 s; the captain dismissed the escort orders to go on mining and
+both swam home. The captain dragged the casualty in himself and kept hold of him; vanilla's first aid gives a patient up
+while a player holds them, so the medic's started and stopped eleven times. A minute later he was dead, and the medic's
+next line was "nobody is seriously ill".
+
+**Hardly tested** (the user asked to leave testing to play): the selftest (529 of 529) and one run of `escortmate`. That
+run failed and showed that with two guards out and one down the other never drags; fixed, not run again. Everything else
+has been compiled, bind-checked and covered by pure-rule selftests only.
+
+### Fixed
+- **What can't be treated in the water is dragged at once** (`AIObjectiveEscort.Casualties.cs`): someone down in open water
+  and not breathing doesn't count as treatable there (CPR takes a floor): 3 s, not 40; the last escort leaves the charge
+  for a dying mate; a dying mate is pulled out with hostiles near.
+- **Scooters while towing** (`Scooters`).
+- **Dismissing an escort doesn't abandon a casualty** (`OutsideRescue.PickRescuer`): a bot already out there and only
+  heading home takes the downed along.
+- **Ranges**: outside rescue 50 → 150 m, reinforcements 60 → 150 m, and reinforcements may be bots already out there.
+- **Fading warning** (`WarnFading`): someone about to pass out with nothing in the party to treat it: called on the radio
+  with who, what, how long and how far home.
+- **First aid while a player holds a downed patient** (`FirstAidRules.Held.cs`).
+- **Deaths are reported** (`MedBrief.Deaths.cs`) with the cause and the last state; no all-clear for three minutes after.
+
+### Added
+- **Fire discipline** (`<CloseCombat discipline="true" minhit="0.15">`, `CloseCombat.Discipline.cs`): no shot unless
+  enough of the cone lands on the enemy (except within 2.5 m or when it has hold of the bot); automatic weapons fire in
+  bursts by skill (3 rounds / 0.75 s to 6 rounds / 0.35 s).
+- **Danger avoidance** (`<Dangers>`, `Exploration/Hazards/LevelDangers.cs`): the level's own triggers that hurt people, and
+  spots where one of ours was hurt out there by something with no attacker, are steered round.
+
+### Known issues
+- As in 2.20.3. Almost nothing new here has been seen working: towing speed with a scooter, who takes over after a
+  dismissal, first aid beside a player, how the discipline feels with modded weapons, whether the avoidance pushes bots
+  off where they have to go. The "bots kept hitting spikes" of that session left no trace in the log (damage without an
+  attacker wasn't logged), so the avoidance is built on a guess; from this version such damage is written to the console.
+- Planned for 2.20.5: the medic keeping stock by deconstructing and fabricating, ward rounds, a full check of
+  Neurotrauma's afflictions against the treatments and stop-gaps, and timing treatment by the trend.
+
 ## [2.20.3] - 2026-12-07
 
 Five things from the same session's log, and the user's remark on 2.20.2: "won't just holding fire get me killed by the

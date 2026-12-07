@@ -17,6 +17,9 @@ namespace CrewWorkPriorities
                 p.Patch(typeof(AIObjectiveRescueAll), "IsValidTarget", typeof(FirstAidRules), postfix: nameof(RescueTargetPostfix),
                     args: new[] { typeof(Character), typeof(Character), typeof(bool).MakeByRefType(), typeof(bool) });
                 p.Patch(typeof(AIObjectiveRescue), "CheckObjectiveState", typeof(FirstAidRules), prefix: nameof(RescueDonePrefix));
+                // A downed patient in a player's hands is still treated (FirstAidRules.Held.cs). First of the prefixes on Act.
+                p.Patch(typeof(AIObjectiveRescue), "Act", typeof(FirstAidRules), prefix: nameof(RescueHeldPrefix), postfix: nameof(RescueHeldPostfix),
+                    args: new[] { typeof(float) }, priority: Patcher.First);
                 p.Patch(typeof(AIObjectiveRescueAll), "GetTargetPriority", typeof(FirstAidRules), postfix: nameof(RescueAllTargetPriorityPostfix));
                 p.Patch(typeof(AIObjectiveRescue), "GetPriority", typeof(FirstAidRules), postfix: nameof(RescuePriorityPostfix));
                 p.Patch(typeof(CharacterHealth), nameof(CharacterHealth.GetSuitableTreatments), typeof(FirstAidRules), postfix: nameof(CriticalTreatmentPostfix));

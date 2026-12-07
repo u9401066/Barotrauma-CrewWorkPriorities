@@ -21,6 +21,7 @@ RepairTool|CalculateReach|*|WeldReach|postfix=ReachPostfix
 AIObjectiveRescueAll|IsValidTargetForAI|*|FirstAidRules|postfix=RescueValidTargetPostfix
 AIObjectiveRescueAll|IsValidTarget|Character,Character,Boolean&,Boolean|FirstAidRules|postfix=RescueTargetPostfix
 AIObjectiveRescue|CheckObjectiveState|*|FirstAidRules|prefix=RescueDonePrefix
+AIObjectiveRescue|Act|Single|FirstAidRules|prefix=RescueHeldPrefix;postfix=RescueHeldPostfix
 AIObjectiveRescueAll|GetTargetPriority|*|FirstAidRules|postfix=RescueAllTargetPriorityPostfix
 AIObjectiveRescue|GetPriority|*|FirstAidRules|postfix=RescuePriorityPostfix
 CharacterHealth|GetSuitableTreatments|*|FirstAidRules|postfix=CriticalTreatmentPostfix
@@ -50,6 +51,7 @@ AIObjectiveReturn|FindAirlockHull||Trail|prefix=FindAirlockPrefix
 AIObjectiveGoTo|Act|Single|Travel|prefix=GoToActPrefix
 AIObjectiveGoTo|SeekGaps|Single|Travel|postfix=SeekGapsPostfix
 ElectricalDischarger|Discharge||Hazards|postfix=DischargePostfix
+HumanAIController|Update|Single|LevelDangers|postfix=SteerPostfix
 Door|SetState|Boolean,Boolean,Boolean,Boolean|Doorways|prefix=SetStatePrefix;postfix=SetStatePostfix
 Item|TryInteract|Character,Boolean,Boolean,Boolean|Doorways|prefix=InteractPrefix
 IndoorsSteeringManager|CheckDoorsInPath||Doorways|prefix=CheckDoorsPrefix;postfix=CheckDoorsPostfix

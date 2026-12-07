@@ -10,7 +10,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal sealed class AIObjectiveOutsideRescue : AIObjective
     {
-        private const double Timeout = 180.0;
+        private const double Timeout = 300.0;
         private const double EscortTimeout = 480.0;
         private const double CheckInterval = 0.5;
         private const float AbortGap = 800f;

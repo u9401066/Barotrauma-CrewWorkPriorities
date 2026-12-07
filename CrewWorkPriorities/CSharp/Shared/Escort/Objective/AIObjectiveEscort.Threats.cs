@@ -19,6 +19,7 @@ namespace CrewWorkPriorities
             var charge = Charge;
             if (character.AIController is not HumanAIController ai) { return; }
             WarnParalysis(charge, team, now);
+            WarnFading(charge, team, now);
             Character threat = null;
             float best = float.MaxValue;
             Character big = null;
@@ -146,6 +147,36 @@ namespace CrewWorkPriorities
             Escort.Log(character, $"{worst.Name} 麻痹 {level:0}（{(double.IsInfinity(left) ? "還在加重" : $"{left:0} 秒後動不了")}），離船約 {home:0} 公尺，隊上沒有解藥 → 叫大家回船", Color.Orange);
             Speech.Say(character, Talk.Alert, Topic.Escort, $"{worst.DisplayName}中了麻痹毒，{when}隊上沒有解藥，船在 {home:0} 公尺外，現在回船！",
                 $"cwpescortparalysis{charge.ID}", 45f, crew: true);
+        }
+
+        /// <summary>Someone will pass out within this many seconds: said now, while they can still swim.</summary>
+        private const double FadingWarn = 90.0;
+
+        /// <summary>Worth calling the team home for (pure): a sign that is acute, or passing out soon. Checked by cwp:selftest.</summary>
+        internal static bool FadingRule(bool acute, double secondsLeft, double warn) => acute || secondsLeft < warn;
+
+        /// <summary>
+        /// One of the party is going down (poison, no air, bleeding) and nobody out here carries what helps: one escort says
+        /// who, what and how long, and that it is time to go home. In play a guard poisoned by a bite swam on for 50 s and
+        /// collapsed 80 m from the sub; the medic's report had named the poison, nobody said "back to the sub".
+        /// </summary>
+        private void WarnFading(Character charge, List<AIObjectiveEscort> team, double now)
+        {
+            if (character.CurrentHull != null || charge == null || !Escort.IsAway(charge)) { return; }
+            if (team.Any(e => e.character.ID < character.ID)) { return; }
+            foreach (var c in team.Select(e => e.character).Append(charge).Distinct())
+            {
+                if (c == null || c.IsDead || c.IsIncapacitated) { continue; }
+                double left = Triage.Of(c).Unconscious;
+                if (!FadingRule(Triage.VitalsOf(c).Acute, left, FadingWarn) || team.Any(e => e.CanTreat(c))) { continue; }
+                if (!Note($"fading{c.ID}", now, 30.0)) { continue; }
+                string what = Triage.SignsText(c) ?? Triage.Describe(c) ?? "傷勢惡化";
+                string when = double.IsInfinity(left) ? "" : $"，約 {left:0} 秒後昏迷";
+                float home = Submarine.MainSub == null ? 0f : Vector2.Distance(c.WorldPosition, Submarine.MainSub.WorldPosition) / 100f;
+                Escort.Log(character, $"{c.Name} 撐不住了（{what}{when}），隊上沒有能治的，離船約 {home:0} 公尺 → 叫大家回船", Color.Orange);
+                Speech.Say(character, Talk.Alert, Topic.Escort, $"{c.DisplayName} 撐不住了（{what}{when}），這裡沒有能治的，船在 {home:0} 公尺外：現在回船！倒下的話我拖他。",
+                    $"cwpescortfading{c.ID}", 30f, crew: true);
+            }
         }
 
         private static bool GoingFor(Character enemy, Character target) =>

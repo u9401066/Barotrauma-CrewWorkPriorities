@@ -84,7 +84,16 @@ namespace CrewWorkPriorities
                 var victim = __instance;
                 if (victim == null || victim.Removed || !victim.IsHuman || !victim.IsOnPlayerTeam) { return; }
                 var source = current?.SourceItem;
-                if (attacker == null && source == null) { return; }
+                if (attacker == null && source == null)
+                {
+                    // Nobody and nothing behind it, out in the water: the level itself (spikes, vents...). The spot is learnt (2.20.4).
+                    if (victim.CurrentHull == null && victim.Submarine == null && __result.Damage >= 3f)
+                    {
+                        string hurt = __result.Afflictions?.Where(a => a.Strength >= 1f && !a.Prefab.IsBuff).OrderByDescending(a => a.Strength).FirstOrDefault()?.Prefab.Name.Value;
+                        LevelDangers.Learn(victim, hurt == null ? "地形" : $"地形（{hurt}）");
+                    }
+                    return;
+                }
                 var hits = __result.Afflictions?.Where(a => a.Strength >= 1f && !a.Prefab.IsBuff).ToList();
                 if ((hits == null || hits.Count == 0) && __result.Damage < 1f) { return; }
                 string weapon = Weapon(source, attacker);

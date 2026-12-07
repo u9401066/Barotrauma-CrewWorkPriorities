@@ -47,7 +47,7 @@ namespace CrewWorkPriorities
             /// <summary>This many of the able crew (players count) stay aboard.</summary>
             public static int KeepAboard = 1;
             /// <summary>Only for a party this close to the sub (px).</summary>
-            public static float ReinforceRange = 6000f;
+            public static float ReinforceRange = 15000f;
             /// <summary>What each role takes along besides air (a spare tank), the guard's gun and the helper's cutter.</summary>
             public static List<(EscortRole[] Roles, CarryEntry Entry)> Kit = DefaultKit();
 
@@ -74,7 +74,7 @@ namespace CrewWorkPriorities
                 Reinforce = r.Bool("reinforce", true);
                 Reinforcements = r.Int("reinforcements", 2, 0, 6);
                 KeepAboard = r.Int("keepaboard", 1, 0, 10);
-                ReinforceRange = r.Float("reinforcerange", 6000f, 500f, 30000f);
+                ReinforceRange = r.Float("reinforcerange", 15000f, 500f, 30000f);
                 var kit = new List<(EscortRole[], CarryEntry)>();
                 foreach (var c in r.Children("carry"))
                 {

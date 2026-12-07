@@ -35,6 +35,8 @@ namespace CrewWorkPriorities
         private const double SendInterval = 3.0;
         private const double NeedMemory = 15.0;
         private const float PartyRange = 1200f;
+        /// <summary>A bot out in the water this close to the one in trouble can be sent without coming from the sub.</summary>
+        private const float NearOutside = 3000f;
 
         /// <summary>Above every job aboard, below a player's orders.</summary>
         internal static float ReinforcePriority => AIObjectiveManager.LowestOrderPriority - 0.05f;
@@ -162,17 +164,17 @@ namespace CrewWorkPriorities
         {
             none = "沒有閒著的人";
             int aboard = Character.CharacterList.Count(c => c.IsHuman && c.IsOnPlayerTeam && WorldState.IsAvailable(c) && WorldState.IsInside(c, mainSub));
-            if (aboard - 1 < Settings.KeepAboard)
-            {
-                none = $"船上只剩 {aboard} 人能行動（至少留 {Settings.KeepAboard} 人）";
-                return null;
-            }
+            bool spare = aboard - 1 >= Settings.KeepAboard;
+            if (!spare) { none = $"船上只剩 {aboard} 人能行動（至少留 {Settings.KeepAboard} 人）"; }
             Character best = null;
             float bestScore = float.MinValue;
             bool noSuit = false;
             foreach (var c in Character.CharacterList)
             {
-                if (c == charge || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || !WorldState.IsInside(c, mainSub)) { continue; }
+                if (c == charge || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c)) { continue; }
+                // From aboard (while the sub can spare one), or already out there near them without an order (2.20.4).
+                bool near = c.CurrentHull == null && c.Submarine == null && Vector2.DistanceSquared(c.WorldPosition, charge.WorldPosition) < NearOutside * NearOutside;
+                if (!near && !(spare && WorldState.IsInside(c, mainSub))) { continue; }
                 if (c.AIController is not HumanAIController ai || sorties.ContainsKey(c) || Of(c) != null || HasActiveOrders(ai.ObjectiveManager)) { continue; }
                 if (WorldState.IsCaregiver(c) || Casualty.IsWounded(c) || Triage.OffDuty(c)) { continue; }
                 if (FireFighting.IsAssigned(c) || OutsideRescue.IsRescuer(c) || BuddyAid.IsHelping(c) || SelfRescue.IsBreaching(c)) { continue; }
@@ -185,7 +187,7 @@ namespace CrewWorkPriorities
                 bool gun = c.Inventory?.FindItem(i => Weapons.IsWeapon(i) && Weapons.Get(i).Ranged, recursive: true) != null;
                 float score = c.GetSkillLevel(Tags.WeaponsSkill) + (gun ? 30f : 0f) + (suited ? 15f : 0f)
                     - (Gunnery.HoldsPost(c) ? 40f : 0f) - (c.Info?.Job?.Prefab?.Identifier == CaptainJob ? 50f : 0f)
-                    - Math.Min(Vector2.Distance(c.WorldPosition, charge.WorldPosition) / 100f, 30f);
+                    - Math.Min(Vector2.Distance(c.WorldPosition, charge.WorldPosition) / 100f, 30f) + (near ? 100f : 0f);
                 if (score > bestScore)
                 {
                     bestScore = score;

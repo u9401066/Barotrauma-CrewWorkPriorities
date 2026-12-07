@@ -1,3 +1,11 @@
+2.20.4
+- A crewmate down in the water and not breathing is dragged home at once (with the scooter), also by the last escort, also after you dismiss the escort order; rescue reaches 150 m from the sub.
+- Bots give first aid to a downed patient while a player holds them; the medic reports deaths instead of "nobody is seriously ill".
+- Escorts call the party home when someone is about to pass out and nobody carries the cure.
+- Fire discipline: bots fire only when the shot is likely to land, and in bursts whose length goes with their weapons skill.
+- Danger avoidance: bots steer round level hazards and spots where someone was hurt.
+- Little of this was tested beyond the selftest; please report from play.
+
 2.20.3
 - Guards no longer just hold fire when you are in their line: they move ahead of you, between you and the hostile, and shoot from there.
 - Conscious crew with a pneumothorax or tamponade walk to the bed and get the drainage operation; a needle only holds it for a while.

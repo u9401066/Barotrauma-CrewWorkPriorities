@@ -1417,6 +1417,30 @@
     注意：有人受傷、反應爐關著、電池不到 40%、滅火器不夠（不在前哨站時也包含整備清單的缺項）。開著的通海門會派人去關，
     停靠中也會。只提醒，不會阻止開船。有問題時 repeat 秒後（預設 120）再坐上駕駛台會再報一次，每次停靠最多 3 次。
 
+  ======== 2.20.4 ========
+
+  船外救助鏈（起因是 12 月 7 日第三場：三個護衛陪艦長採礦，一個護衛被 Caver 咬到中毒、離船 80 公尺停止呼吸。另外兩人在水裡「治療」了 40 秒，
+    艦長想繼續採礦而解除了陪同指令，兩人就各自游回船；艦長自己把人拖回來後一直抓著他，原版的急救看到玩家抓著就放棄，醫官的急救開始又放棄 11 次，
+    一分鐘後人死了，醫官的下一句是「目前沒有重傷病的人」）。這一版只跑了自我測試和一次情境，其餘請實際遊玩回報。
+    · 水裡救不了的馬上拖：倒在開闊水域而且沒在呼吸的人（缺氧、呼吸或心跳停止），不算「能就地治」（CPR 要在地上做），3 秒後就拖，不再等 40 秒。
+      隊上只剩一個護衛時，隊友快不行了也照樣去拖（以前要留一個人陪你，所以兩人隊裡一人倒下就沒人管）。倒下的隊友旁邊有敵人時，快不行的照樣拖走。
+    · 拖人用推進器：抓著倒下的人時推進器不受「剛打完、戰鬥中」的限制。
+    · 解除陪同只代表不用再跟著你：外面有人倒下時，已經在船外、正要游回船的 bot 會被出艙救援選去把人帶回來（以前只選船內的人，而且「正在回船」的不選）。
+    · 出艙救援和增援的範圍從 50／60 公尺加到 150 公尺（<OutsideRescue range>、<Escort reinforcerange>）；增援也會選已經在船外附近的人。
+    · 撐不住的警告：隊上有人生命徵象危急、或 90 秒內會昏迷而隊上沒有能治的，一個護衛用無線電說是誰、什麼狀況、還有幾秒、離船多遠，「現在回船」。
+    · 玩家抓著倒地的人時 bot 照樣急救（給藥、CPR），並請你把人放在地上；清醒的病人你抓著時還是留給你。
+    · 死亡回報：病人死亡時醫官說出是誰、死因和最後的狀況；之後 3 分鐘不說「目前沒有重傷病的人」。
+  射擊紀律（<CloseCombat discipline minhit>）：原版 bot 的槍口在敵人 45 度內就扣著扳機不放，瞄準永遠完美，武器技能只影響槍本身的散布
+    （這把衝鋒槍：熟練 13 度、不熟 30 度）、裝填時間和卡彈。所以不熟的人對 10 公尺外的魚掃光彈匣（那一場出艙兩分鐘就「沒有彈藥了」）。現在：
+    · 射擊錐裡落在敵人身上的比例不到 minhit（預設 0.15）就先不開火，等牠靠近；2.5 公尺內或被咬住時照開。熟練的人散布小，所以能在比較遠就開火。
+    · 自動武器點發：熟練度越高一次打越多發、停越短（3 發／0.75 秒 到 6 發／0.35 秒）；有六成以上把握時不停。
+    主控台「[CWP 射擊] … 先不開火：打得中的機會 N%」。
+  自動危險迴避（新模組 <Dangers enabled margin memory radius>）：開局掃出地圖上會傷到人的地形（帶攻擊或病症的機關，不看名稱）；
+    另外任何船員在船外被「沒有攻擊者的東西」弄傷 3 點以上，那個位置記 10 分鐘。bot 在船外游動時自動繞開（留 1.5 公尺），碰到就往外游；
+    第一個受傷的人用無線電說在哪裡。主控台「[CWP 危險迴避]」。
+    新的設定：<CloseCombat discipline minhit>、<Dangers>；<OutsideRescue range> 和 <Escort reinforcerange> 的預設改為 15000。
+    測試：cwp:selftest（救助鏈、射擊紀律、危險迴避共 10 項）；cwp:scenario escortmate [dismiss]。
+
   ======== 2.20.3 ========
 
   同一場遊戲（12 月 7 日第二場）紀錄裡的五件事，加上「護衛停火時要自己換位置」：
@@ -2104,9 +2128,11 @@
        玩家、陪同對象、倒地或重傷的人、槍口 closerange（像素，預設 300 = 3 公尺）內的人在射擊錐裡時一發都不開（playerrisk 預設 0；
        risk 只用在 3 公尺外、能自己閃的 bot 隊友，預設由 0.1 降為 0.05）；開闊水域的射擊錐算到子彈的實際射程（最多 60 公尺）；
        turretmargin：bot 砲手在自己人（在船外的）離射線或落點這麼近時不開砲（像素，預設 250；0 = 原版，只看射線上第一個東西） -->
-  <CloseCombat enabled="true" warn="true" meleeslots="1" risk="0.05" playerrisk="0" closerange="300" gate="true" turretmargin="250" pierce="true" rearaid="true" fireline="outside" roomshooters="2" crowd="3" crowdrisk="0.02" toolsdown="true" />
+  <CloseCombat enabled="true" warn="true" meleeslots="1" risk="0.05" playerrisk="0" closerange="300" gate="true" discipline="true" minhit="0.15" turretmargin="250" pierce="true" rearaid="true" fireline="outside" roomshooters="2" crowd="3" crowdrisk="0.02" toolsdown="true" />
   <!-- 出艙救援：倒在船外的隊友由一名 bot 穿潛水衣出艙拖回船內；range = 離主艦多遠內才救，hostilegap = 傷患附近多遠內有敵人就先等 -->
-  <OutsideRescue enabled="true" range="5000" hostilegap="1500" grip="true" fullphysics="true" />
+  <!-- 自動危險迴避（2.20.4）：船外會傷人的地形和受過傷的位置，bot 自動繞開；margin 多留的距離、memory 受傷位置記幾秒、radius 受傷位置算多大（像素） -->
+  <Dangers enabled="true" margin="150" memory="600" radius="150" />
+  <OutsideRescue enabled="true" range="15000" hostilegap="1500" grip="true" fullphysics="true" />
   <!-- 陪同出艙（指令輪盤 → 移動 → 陪同出艙 → 依職業/護衛/救護/助手）：你出艙時跟著你，護衛打怪、救護治療、助手撿東西採礦，回船後收好戰利品 -->
   <!-- 滅火班：至少幾個人去（有空的人時；人手要給更急的事時會少派）；人夠了其他人繼續工作（holdback="false" 恢復看到火就去） -->
   <FireTeam minteam="2" holdback="true" />
@@ -2120,7 +2146,7 @@
   <Mining enabled="true" range="30" subrange="50" safedistance="20" freeslots="8" plants="true" weak="100" combatwait="false" />
   <!-- 燈具：陪同的人帶手電筒；holddark 沒照到、比 sight 公尺遠、也沒攻擊我們的先不開火 -->
   <Lights enabled="true" holddark="true" sight="5" />
-  <Escort enabled="true" outposts="false" guardrange="1200" leash="2500" bighealth="1000" collect="true" mine="true" freeslots="6" keepclear="true" formation="true" evacuate="true" reinforce="true" reinforcements="2" keepaboard="1" reinforcerange="6000" collectrange="1500"
+  <Escort enabled="true" outposts="false" guardrange="1200" leash="2500" bighealth="1000" collect="true" mine="true" freeslots="6" keepclear="true" formation="true" evacuate="true" reinforce="true" reinforcements="2" keepaboard="1" reinforcerange="15000" collectrange="1500"
           care="90" ammo="2" chorepriority="40" scooter="true">
     <Carry role="medic" items="antibleeding3,antibleeding2,antibleeding1" treats="bleeding" count="4" />
     <Carry role="medic" items="antidama2,antidama1" count="2" />

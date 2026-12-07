@@ -47,7 +47,9 @@ namespace CrewWorkPriorities
                 if (!Active || !Settings.Gate || character == null || __instance?.Item == null) { return true; }
                 bool managed = Config.IsManagedBot(character);
                 bool checkedNow = firing == character && firingAt == Timing.TotalTime;
-                if (!managed || checkedNow || __instance.ReloadTimer > 0f) { return true; }
+                if (!managed || __instance.ReloadTimer > 0f) { return true; }
+                // A round is about to leave: the pause between bursts holds it, whichever way the trigger was pulled.
+                if (checkedNow) { return HoldBurst(character, __instance, ref __result); }
                 var weapon = __instance.Item;
                 var combat = (character.AIController as HumanAIController)?.ObjectiveManager.GetActiveObjectives<AIObjectiveCombat>()
                     .FirstOrDefault(o => o.Weapon == weapon && o.Enemy != null && !o.Enemy.Removed && !o.Abandon);
@@ -69,6 +71,7 @@ namespace CrewWorkPriorities
                 }
                 if (why == null)
                 {
+                    if (!HoldBurst(character, __instance, ref __result)) { return false; }
                     Count("按鍵擊發");
                     return true;
                 }
@@ -89,6 +92,15 @@ namespace CrewWorkPriorities
                 ModLog.Error("CloseCombat.RangedUse", e);
                 return true;
             }
+        }
+
+        /// <summary>True: the round may go. False: between two bursts (the key is let go, nothing is fired).</summary>
+        private static bool HoldBurst(Character character, RangedWeapon gun, ref bool result)
+        {
+            if (BurstAllows(character, gun, Timing.TotalTime)) { return true; }
+            character.ClearInput(InputType.Shoot);
+            result = false;
+            return false;
         }
 
         /// <summary>

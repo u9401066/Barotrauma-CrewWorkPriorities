@@ -188,6 +188,7 @@ namespace CrewWorkPriorities
             // 2.20.1 (DevTest.Radiation): radiation and fainting as signs, light duty, the report, aboard hazards, doses, the contract.
             RadiationChecks();
             EscortDownChecks();
+            RescueChainChecks();
             Log($"自我測試：通過 {pass}、失敗 {fail}", fail == 0 ? Color.LightGreen : Color.Red);
         }
     }
