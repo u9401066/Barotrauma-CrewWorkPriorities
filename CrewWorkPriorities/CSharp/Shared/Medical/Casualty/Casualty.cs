@@ -21,6 +21,10 @@ namespace CrewWorkPriorities
     /// With Neurotrauma (2.20.0) its vital signs count too (<see cref="Triage.OffDuty"/>): organ failure, an abdominal
     /// infection, sepsis or an arrest take the bot off duty at any vitality, and it isn't sent back while they last (in
     /// play "stable at 75 %, back to work" was said with the heart, lungs, liver and kidneys at 100). Steering is left too.
+    /// 2.20.1: a bot off duty by its signs alone, with nothing aboard anyone could give it (radiation sickness and no
+    /// antirad), doesn't stand by the medic for the rest of the round: after <see cref="LightDutyAfter"/> seconds it goes back
+    /// to light duty (its own jobs; the helm, the turrets, the dispatch and going outside still leave it out through
+    /// <see cref="Triage.OffDuty"/>), and it steps back again as soon as something for it can be had (<see cref="RescueGate.Treatable"/>).
     /// </summary>
     internal static class Casualty
     {
@@ -49,8 +53,26 @@ namespace CrewWorkPriorities
         private const double SignsSettle = 10.0;
 
         private static readonly Dictionary<Character, State> states = new Dictionary<Character, State>();
+        /// <summary>Back on light duty with signs nothing aboard treats; looked at again when that changes.</summary>
+        private static readonly HashSet<Character> lightDuty = new HashSet<Character>();
+        /// <summary>Waiting by the medic with nothing to be given: this long, then light duty.</summary>
+        internal const double LightDutyAfter = 45.0;
 
-        public static void Reset() => states.Clear();
+        public static void Reset()
+        {
+            states.Clear();
+            lightDuty.Clear();
+        }
+
+        /// <summary>Off duty by its signs, but nothing aboard treats them: on light duty (for the reports).</summary>
+        internal static bool OnLightDuty(Character c) => c != null && lightDuty.Contains(c);
+
+        /// <summary>
+        /// The pure rule: waiting by the medic makes no sense when it is off duty by its signs alone, none of them a threat
+        /// right now, it has waited long enough to be looked at, and nobody could give it anything.
+        /// </summary>
+        internal static bool LightDuty(bool bySigns, bool acute, double waited, bool treatable) =>
+            bySigns && !acute && waited >= LightDutyAfter && !treatable;
 
         /// <summary>Badly hurt and being looked after by this module.</summary>
         internal static bool IsWounded(Character c) => c != null && states.ContainsKey(c);
@@ -61,7 +83,11 @@ namespace CrewWorkPriorities
             if (!Config.Enabled || !Config.IsAuthority) { return; }
             if (!Config.IsManagedBot(c) || c.IsDead || c.IsIncapacitated || Config.GetProfile(c) == null)
             {
+                // Out cold for a seizure's ten seconds (Neurotrauma): the same casualty when it comes to, with the same clock
+                // (else every seizure started the wait by the medic afresh and light duty never came).
+                if (!c.IsDead && Config.IsManagedBot(c) && states.ContainsKey(c) && Triage.Seizing(c)) { return; }
                 End(c, manager, null);
+                if (c.IsDead || !Config.IsManagedBot(c)) { lightDuty.Remove(c); }
                 return;
             }
             float vitality = AIObjectiveRescueAll.GetVitalityFactor(c);
@@ -74,6 +100,14 @@ namespace CrewWorkPriorities
                 if (!recovered || !state.BySigns) { state.FitSince = double.NaN; }
                 else if (double.IsNaN(state.FitSince)) { state.FitSince = Timing.TotalTime; }
                 if (recovered && state.BySigns && Timing.TotalTime - state.FitSince < SignsSettle) { recovered = false; }
+                if (!recovered && vitality >= WoundedVitality && c.Bleeding <= Triage.SevereBleeding && !Surgery.Walking(c) &&
+                    LightDuty(state.BySigns, signs.Acute, Timing.TotalTime - state.Since, RescueGate.Treatable(c)))
+                {
+                    lightDuty.Add(c);
+                    End(c, manager, $"船上現在沒有能治的（{signs.Text}）→ 先回去做輕的工作（不掌舵、不上砲塔、不派損管），有藥了再回來找醫官");
+                    Speech.Say(c, Talk.Report, Topic.Medic, "醫官現在沒有藥能給我，我先回去做輕的工作，有藥了再叫我。", $"cwplightduty{c.ID}", 300f);
+                    return;
+                }
                 if (recovered)
                 {
                     // What is left doesn't get worse by itself (an old organ damage, gangrene): back to work, the medic knows.
@@ -85,7 +119,17 @@ namespace CrewWorkPriorities
             {
                 // Hypoxia alone is for diving gear and fresh air, not for the medic.
                 bool fading = Triage.Urgent(c) && c.Oxygen > 50f;
-                if (!Unfit(vitality, c.Bleeding, fading, signs)) { return; }
+                if (!Unfit(vitality, c.Bleeding, fading, signs))
+                {
+                    lightDuty.Remove(c);
+                    return;
+                }
+                // On light duty with the same signs: back to the medic only once something for them can be had, or it got worse.
+                if (lightDuty.Contains(c))
+                {
+                    if (vitality >= WoundedVitality && c.Bleeding <= Triage.SevereBleeding && !fading && !signs.Acute && !RescueGate.Treatable(c)) { return; }
+                    lightDuty.Remove(c);
+                }
                 state = new State { Since = Timing.TotalTime };
                 states[c] = state;
                 var medic = Caregiver(c);
@@ -201,6 +245,7 @@ namespace CrewWorkPriorities
         }
 
         public static string Summary() =>
-            states.Count == 0 ? "傷兵後送：沒有" : $"傷兵後送：{string.Join("、", states.Keys.Select(c => $"{c.Name}（生命 {AIObjectiveRescueAll.GetVitalityFactor(c):0}%）"))}";
+            (states.Count == 0 ? "傷兵後送：沒有" : $"傷兵後送：{string.Join("、", states.Keys.Select(c => $"{c.Name}（生命 {AIObjectiveRescueAll.GetVitalityFactor(c):0}%）"))}") +
+            (lightDuty.Count > 0 ? $"｜沒藥可治、先做輕的工作：{string.Join("、", lightDuty.Select(c => c.Name))}" : "");
     }
 }

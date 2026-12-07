@@ -29,6 +29,8 @@ namespace CrewWorkPriorities
             public int Aboard;
             /// <summary>Why nothing aboard helps (null: <see cref="Item"/> is the plan).</summary>
             public string Problem;
+            /// <summary>What isn't aboard that would treat it (the best two; empty unless that is the problem).</summary>
+            public List<Identifier> Missing = new List<Identifier>();
         }
 
         /// <param name="scanner">Whether the medic has a health scanner (null: look in its inventory; the test harness says).</param>
@@ -80,8 +82,11 @@ namespace CrewWorkPriorities
                     if ((o.Early || o.NotNeeded) && Chronic(a) == null) { continue; }
                     var first = o.Steps.FirstOrDefault(r => !IsSurgical(r) && Stocked(r.Item, medic, patient));
                     var unskilled = o.Open.FirstOrDefault(r => !IsSurgical(r) && Aboard(r.Item) && !Skilled(r, medic, health));
-                    var missing = o.Open.Where(r => !IsSurgical(r) && !Aboard(r.Item)).Select(r => ShortName(r.Item)).Distinct().Take(2).ToList();
+                    // The best of what is missing first (2.20.1: the list order named a beer for a gunshot wound).
+                    var missingIds = o.Open.Where(r => !IsSurgical(r) && !Aboard(r.Item)).OrderByDescending(r => r.Effect).Select(r => r.Item).Distinct().Take(2).ToList();
+                    var missing = missingIds.Select(ShortName).ToList();
                     var unreachable = o.Open.Where(r => !IsSurgical(r) && Aboard(r.Item) && !Stocked(r.Item, medic, patient)).Select(r => ShortName(r.Item)).Distinct().Take(2).ToList();
+                    if (Chronic(a) == null && helping.Count > 0 && first == null && unskilled == null) { finding.Missing = missingIds; }
                     finding.Problem = Chronic(a) is string note ? note
                         : helping.Count == 0 ? "船上沒有治法"
                         : first != null ? (CouldUse(first, medic) ? FirstNeed(first, health, a, medic, brief: true) : SkillNeed(first, health, a, medic, brief: true))

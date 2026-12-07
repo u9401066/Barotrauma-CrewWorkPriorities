@@ -18,6 +18,9 @@ namespace CrewWorkPriorities
     /// - places where someone got burned or irradiated with no enemy around.
     /// Ways through them cost more, so bots go round; with no way round they stop at the edge and say what is there
     /// (<see cref="HoldsBack"/>); a bot in one gets out first (<see cref="SafeSpot"/>).
+    /// 2.20.1: an item's Always effect reaches out of a cabinet or a bag too (a fuel rod in a wreck's safe), radiation is
+    /// never "mild" (Neurotrauma's takes no vitality, and never goes away), and our own sub is watched for sources of it
+    /// (Hazards.Aboard.cs).
     /// </summary>
     internal static partial class Hazards
     {
@@ -63,6 +66,10 @@ namespace CrewWorkPriorities
             /// <summary>Unpleasant, but costs no vitality (nausea, psychosis): told, and gone round if it's cheap, not stopped for.</summary>
             public bool Mild;
             public double Until;
+            /// <summary>On our own sub (Hazards.Aboard.cs): kept out of for good, except with a reason that has a clock.</summary>
+            public bool Aboard;
+            /// <summary>The item that does it, when known.</summary>
+            public Item Source;
 
             public Vector2 World => Hull?.WorldPosition ?? Local + (Site?.Position ?? Vector2.Zero);
 
@@ -82,6 +89,8 @@ namespace CrewWorkPriorities
             public float Radius;
             public string What;
             public bool Mild;
+            /// <summary>An Always effect without conditions: it works from inside a cabinet or a bag too.</summary>
+            public bool Anywhere;
         }
 
         private sealed class SiteItems
@@ -120,12 +129,13 @@ namespace CrewWorkPriorities
             wounds.Clear();
             called.Clear();
             depthCalled.Clear();
+            ResetAboard();
             nextScan = 0.0;
             found = holds = escapes = 0;
         }
 
         public static string Summary() => !Settings.Enabled ? "環境危害：關閉" :
-            $"環境危害：目前 {hazards.Count} 處{(hazards.Count > 0 ? $"（{string.Join("、", hazards.Select(h => h.Reason).Distinct().Take(4))}）" : "")}｜發現 {found} 處、停在邊緣 {holds} 次、退出來 {escapes} 次";
+            $"環境危害：目前 {hazards.Count} 處{(hazards.Count > 0 ? $"（{string.Join("、", hazards.Select(h => h.Reason).Distinct().Take(4))}）" : "")}｜發現 {found} 處、停在邊緣 {holds} 次、退出來 {escapes} 次{AboardSummary()}";
 
         internal static bool Any => hazards.Count > 0;
 

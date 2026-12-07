@@ -12,7 +12,12 @@ namespace CrewWorkPriorities
     /// no item for, or none they may take) whole crews walked back and forth like that for minutes, into the walls. Here a
     /// managed bot only takes a patient it could give something to now (carried, or aboard where it may take it), or one
     /// who is down or out of breath (CPR and dragging need nothing); and after it gave up on a patient it leaves them for
-    /// <see cref="Settings.Wait"/> seconds. Said in the log once a minute per pair ("[CWP 急救]").
+    /// <see cref="Settings.Wait"/> seconds. Said in the log once a minute per pair ("[CWP 急救]"), with what is missing.
+    /// 2.20.1 (play 12-07, a crew with radiation sickness and no drug for it): someone out cold for the ten seconds of a
+    /// Neurotrauma seizure (<see cref="Triage.Seizing"/>) is no reason to run there with nothing to give (the medic ran from
+    /// one to the next all round); the only dose aboard in a crewmate's pocket is asked for (<see cref="Lending"/>: it was
+    /// "none aboard" while a bot carried the bottle around to stow it); and <see cref="Treatable"/> tells the casualty
+    /// care and the medical report whether anyone could give the patient anything now.
     /// </summary>
     internal static class RescueGate
     {
@@ -51,6 +56,7 @@ namespace CrewWorkPriorities
         {
             waitUntil.Clear();
             cache.Clear();
+            treatable.Clear();
             noted.Clear();
             aboard.Clear();
             aboardAt = double.NegativeInfinity;
@@ -64,7 +70,7 @@ namespace CrewWorkPriorities
             // Down or out of breath: CPR and dragging need no item; nor does Neurotrauma's respiratory or cardiac arrest at any
             // vitality (play 13:59: the man in respiratory arrest was "fine" at 73 %). A passenger nobody has looked over yet:
             // the medic goes to look.
-            if (patient.IsIncapacitated || patient.Oxygen < 0f || Triage.VitalsOf(patient).Arrest || (Passengers.IsPassenger(patient) && !Passengers.Charted(patient))) { return true; }
+            if ((patient.IsIncapacitated && !Triage.Seizing(patient)) || patient.Oxygen < 0f || Triage.VitalsOf(patient).Arrest || (Passengers.IsPassenger(patient) && !Passengers.Charted(patient))) { return true; }
             double now = Timing.TotalTime;
             var key = (rescuer, patient);
             if (waitUntil.TryGetValue(key, out double until) && now < until) { return false; }
@@ -76,7 +82,7 @@ namespace CrewWorkPriorities
                 if (!known.Can)
                 {
                     skipped++;
-                    Note(rescuer, patient, now, "身上和船上拿得到的地方都沒有能用的東西");
+                    Note(rescuer, patient, now, "身上和船上拿得到的地方都沒有能用的東西", missing: true);
                 }
             }
             return known.Can;
@@ -92,7 +98,54 @@ namespace CrewWorkPriorities
         {
             var usable = new Dictionary<Identifier, float>();
             MedicalKnowledge.Lookup(patient.CharacterHealth, usable, rescuer, null);
-            return usable.Any(p => p.Value > 0f && Reachable(p.Key, rescuer));
+            if (usable.Any(p => p.Value > 0f && Reachable(p.Key, rescuer))) { return true; }
+            Borrow(rescuer, patient, usable);
+            return false;
+        }
+
+        /// <summary>
+        /// Nothing it may take, but a crewmate carries something that would help: a caregiver asks for the best of it
+        /// (<see cref="Lending"/>: a bot that isn't busy brings it over, a player is asked on the radio). Once it is in the
+        /// caregiver's hands the next look finds it.
+        /// </summary>
+        private static void Borrow(Character rescuer, Character patient, Dictionary<Identifier, float> usable)
+        {
+            if (rescuer == patient || !WorldState.IsCaregiver(rescuer) || usable.Count == 0) { return; }
+            RefreshAboard();
+            foreach (var (id, value) in usable.OrderByDescending(p => p.Value))
+            {
+                if (value <= 0f || !aboard.TryGetValue(id, out var items)) { continue; }
+                if (!items.Any(i => i.GetRootInventoryOwner() is Character holder && holder != rescuer && holder != patient && holder.IsOnPlayerTeam && !holder.IsDead)) { continue; }
+                string name = ItemPrefab.Prefabs.TryGet(id, out var prefab) ? prefab.Name.Value : id.Value;
+                Lending.Request(rescuer, $"med{id}", name, i => i.Prefab.Identifier == id && i.Condition > 0f, Timing.TotalTime);
+                return;
+            }
+        }
+
+        private static readonly Dictionary<Character, (double At, bool Can)> treatable = new Dictionary<Character, (double, bool)>();
+
+        /// <summary>
+        /// Someone could give this patient something now: a caregiver aboard who can work, or the patient (a managed bot)
+        /// itself. At most <see cref="CacheTime"/> old. False: nothing aboard helps that anyone may take (the casualty care
+        /// then stops making the patient wait by the medic, and the medical report says what is missing).
+        /// </summary>
+        internal static bool Treatable(Character patient)
+        {
+            if (patient?.CharacterHealth == null || patient.IsDead) { return false; }
+            double now = Timing.TotalTime;
+            if (treatable.TryGetValue(patient, out var known) && now >= known.At && now - known.At < CacheTime) { return known.Can; }
+            if (treatable.Count > 128) { treatable.Clear(); }
+            bool can = false;
+            foreach (var c in Character.CharacterList)
+            {
+                if (c.Removed || c.IsDead || !c.IsOnPlayerTeam || c.IsIncapacitated || !c.IsBot) { continue; }
+                if (c != patient && !(WorldState.IsCaregiver(c) && WorldState.IsCrewSub(c.Submarine))) { continue; }
+                var usable = new Dictionary<Identifier, float>();
+                MedicalKnowledge.Lookup(patient.CharacterHealth, usable, c, null);
+                if (usable.Any(p => p.Value > 0f && Reachable(p.Key, c))) { can = true; break; }
+            }
+            treatable[patient] = (now, can);
+            return can;
         }
 
         /// <summary>
@@ -157,11 +210,13 @@ namespace CrewWorkPriorities
             catch (Exception e) { ModLog.Error("RescueGate.Abandon", e); }
         }
 
-        private static void Note(Character rescuer, Character patient, double now, string why)
+        private static void Note(Character rescuer, Character patient, double now, string why, bool missing = false)
         {
             var key = (rescuer, patient);
             if (noted.TryGetValue(key, out double last) && now - last < NoteEvery) { return; }
             noted[key] = now;
+            // What is wrong and what it would take (2.20.1: 187 lines of "nothing usable" said nothing about radiation or antirad).
+            if (missing && MedicalKnowledge.Brief(patient, rescuer) is string brief) { why += $"｜{brief}"; }
             DebugConsole.NewMessage($"[CWP 急救] {rescuer.Name} 不去處理 {(rescuer == patient ? "自己" : patient.Name)}（生命 {AIObjectiveRescueAll.GetVitalityFactor(patient):0}%）：{why}", Color.Orange);
         }
 

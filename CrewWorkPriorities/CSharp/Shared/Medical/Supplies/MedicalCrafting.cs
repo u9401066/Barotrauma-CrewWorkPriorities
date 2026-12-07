@@ -192,7 +192,7 @@ namespace CrewWorkPriorities
         private static Character PickMedic() =>
             Character.CharacterList.Where(c => c.IsBot && c.IsMedic && Config.IsManagedBot(c) && WorldState.IsAvailable(c) && Loadout.OnOwnSub(c) &&
                     !Casualty.IsWounded(c) && !MedicalKnowledge.NeedsCare(c) && c.AIController is HumanAIController ai &&
-                    (ai.ObjectiveManager.CurrentObjective is not AIObjective current || current is AIObjectiveIdle || current.Priority < Priority))
+                    (ai.ObjectiveManager.CurrentObjective is not AIObjective current || current is AIObjectiveIdle || current is AIObjectiveStandBy || current.Priority < Priority))
                 .OrderBy(c => c.CurrentHull == null ? 1 : 0).FirstOrDefault();
 
         /// <summary>Aboard, plus what a fabricator is making right now (the objective is done once it starts).</summary>

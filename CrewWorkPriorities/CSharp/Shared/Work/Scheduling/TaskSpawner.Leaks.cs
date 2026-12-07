@@ -12,8 +12,6 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<(Character, Gap), (int Count, double Last)> leakGiveUps = new Dictionary<(Character, Gap), (int, double)>();
         /// <summary>Give-ups WeldWatch has counted already: the retry that finds them on the ignore list doesn't count them again.</summary>
         private static readonly HashSet<(Character, Gap)> leakCounted = new HashSet<(Character, Gap)>();
-        /// <summary>Breaches found out of a welder's reach (WeldWatch), by anyone: how often and when last.</summary>
-        private static readonly Dictionary<Gap, (int Count, double Last)> leakOutOfReach = new Dictionary<Gap, (int, double)>();
 
         /// <summary>
         /// Leaks a bot gave up on are retried during damage control — except one it gave up on twice (no path to it,
@@ -30,6 +28,8 @@ namespace CrewWorkPriorities
             }
             foreach (var gap in ignored.ToList())
             {
+                // Judged out of the welders' reach: nobody's to retry (and not this bot's give-up) while that holds.
+                if (WeldReach.Holds(gap)) { continue; }
                 var key = (character, gap);
                 leakGiveUps.TryGetValue(key, out var g);
                 if (g.Count >= 2)
@@ -62,11 +62,14 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// A leak the bot gave up on twice is held back a while (vanilla clears its ignore list on every reselect), and one
-        /// found out of a welder's reach twice, by anyone, for the whole crew (<see cref="LeakGivenUp"/>).
+        /// judged out of the welders' reach for the whole crew until something changes (<see cref="WeldReach.Holds"/>).
+        /// For who is given what to seal (the dispatch, the seal guard).
         /// </summary>
-        internal static bool LeakHeld(Character character, Gap gap) =>
-            character != null && gap != null && (Held(leakGiveUps.TryGetValue((character, gap), out var g) ? g.Count : 0, Timing.TotalTime - g.Last) ||
-                Held(leakOutOfReach.TryGetValue(gap, out var o) ? o.Count : 0, Timing.TotalTime - o.Last));
+        internal static bool LeakHeld(Character character, Gap gap) => HeldFor(character, gap) || WeldReach.Holds(gap);
+
+        /// <summary>This bot gave up on the leak twice, the last time less than <see cref="LeakHold"/> s ago.</summary>
+        private static bool HeldFor(Character character, Gap gap) =>
+            character != null && gap != null && Held(leakGiveUps.TryGetValue((character, gap), out var g) ? g.Count : 0, Timing.TotalTime - g.Last);
 
         /// <summary>Given up on twice, the last time less than <see cref="LeakHold"/> s ago. Checked by cwp:selftest.</summary>
         internal static bool Held(int count, double ago) => count >= 2 && ago < LeakHold;
@@ -75,46 +78,37 @@ namespace CrewWorkPriorities
         internal static int Counted(int count, double ago) => ago > LeakHold ? 1 : count + 1;
 
         /// <summary>
-        /// WeldWatch put this bot's weld on the gap down (no progress within twice the reach): counted here, since the
-        /// retries above only run during damage control and its tail. Live run 135 (breachorder high: one hole, damage
-        /// control never on): nothing counted, vanilla forgot its ignore list on the next reselect, and the same bot stood
-        /// under the hole 15 s again every 40 s. <paramref name="outOfReach"/>: the gap is farther than the welder reaches
-        /// from where its path ends; the next bot's reach is the same, so two such findings hold it for everyone
-        /// (the room's height, not the bot). True: held now (the bot's second give-up, or the crew's second out of reach).
+        /// WeldWatch put this bot's weld on the gap down (no progress within twice the reach, the weld blocked): counted
+        /// here, since the retries above only run during damage control and its tail. Live run 135 (breachorder high: one
+        /// hole, damage control never on): nothing counted, vanilla forgot its ignore list on the next reselect, and the
+        /// same bot stood under the hole 15 s again every 40 s. A gap out of the welders' reach doesn't come here: the
+        /// weld reach judges that for the whole crew (2.20.1). True: held now (the bot's second give-up).
         /// </summary>
-        internal static bool LeakGivenUp(Character character, Gap gap, bool outOfReach, out bool forAll)
+        internal static bool LeakGivenUp(Character character, Gap gap)
         {
             double now = Timing.TotalTime;
             var key = (character, gap);
             leakGiveUps.TryGetValue(key, out var g);
             leakGiveUps[key] = g = (Counted(g.Count, now - g.Last), now);
             leakCounted.Add(key);
-            forAll = false;
-            if (outOfReach)
-            {
-                if (leakOutOfReach.Count > 256) { leakOutOfReach.Clear(); }
-                leakOutOfReach.TryGetValue(gap, out var o);
-                leakOutOfReach[gap] = o = (Counted(o.Count, now - o.Last), now);
-                forAll = o.Count >= 2;
-            }
-            return forAll || g.Count >= 2;
+            return g.Count >= 2;
         }
 
         private static void ResetLeaks()
         {
             leakGiveUps.Clear();
             leakCounted.Clear();
-            leakOutOfReach.Clear();
         }
 
         /// <summary>
         /// Vanilla's leak check (also used when scanning and reporting): a held-back leak isn't a target for that bot, nor
         /// one in the flames' reach (vanilla welds in the fire; FireSafety), nor a breach in a room the seal guard keeps
-        /// it out of this second (a hostile there, the room's welders are complete, ballast that waits: <see cref="SealGuard"/>).
+        /// it out of this second (a hostile there, the room's welders are complete, ballast that waits: <see cref="SealGuard"/>),
+        /// nor one judged out of the welders' reach or with a known hazard at its spot (<see cref="WeldReach.Denies"/>).
         /// </summary>
         public static void FixLeaksValidPostfix(Gap gap, Character character, ref bool __result)
         {
-            if (__result && Config.IsAuthority && (LeakHeld(character, gap) || FireSafety.LeakInFire(gap, character) || SealGuard.Denies(character, gap))) { __result = false; }
+            if (__result && Config.IsAuthority && (HeldFor(character, gap) || FireSafety.LeakInFire(gap, character) || SealGuard.Denies(character, gap) || WeldReach.Denies(character, gap))) { __result = false; }
         }
     }
 }

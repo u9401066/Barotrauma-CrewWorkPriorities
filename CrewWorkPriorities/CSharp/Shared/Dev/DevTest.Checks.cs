@@ -185,6 +185,8 @@ namespace CrewWorkPriorities
             OperateSelfTest();
             // 2.20.0's medical core (DevTest.NtCareChecks): Neurotrauma's vital signs, off duty, the overrides, mannitol, the scanner.
             NtCareChecks();
+            // 2.20.1 (DevTest.Radiation): radiation and fainting as signs, light duty, the report, aboard hazards, doses, the contract.
+            RadiationChecks();
             Log($"自我測試：通過 {pass}、失敗 {fail}", fail == 0 ? Color.LightGreen : Color.Red);
         }
     }

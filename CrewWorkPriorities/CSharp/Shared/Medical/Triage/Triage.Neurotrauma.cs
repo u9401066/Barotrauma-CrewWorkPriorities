@@ -45,7 +45,16 @@ namespace CrewWorkPriorities
             /// diving gear and fresh air (vanilla's find safety), not for the medic, so it doesn't count as rising there.
             /// </summary>
             public bool AirDriven;
+            /// <summary>Said after the number when nothing else is (what it does: "會癲癇昏迷"), and its unit (" 次").</summary>
+            public string CriticalNote = "", Unit = "";
         }
+
+        /// <summary>
+        /// Not an affliction: how often the crewmate passed out with vitality left during the last <see cref="FaintSpan"/>
+        /// seconds (Neurotrauma's seizures from radiation, acidosis, a stroke: ten seconds down, up again, down again).
+        /// </summary>
+        internal const string FaintsId = "cwp_faints";
+        internal const double FaintSpan = 300.0;
 
         /// <summary>
         /// The signs, from Neurotrauma CS 2.0.14 (NTAfflictionsToAdd.cs, HF.OrganDamageCalc: an organ at 99 is set to 100 and
@@ -73,6 +82,11 @@ namespace CrewWorkPriorities
             new Sign { Id = "fibrillation", Name = "心室顫動", Serious = 10f, Critical = 40f, Acute = 40f, Grows = true },
             new Sign { Id = "stroke", Name = "中風", Serious = 1f, Critical = 30f },
             new Sign { Id = "traumaticshock", Name = "創傷性休克", Serious = 20f, Critical = 40f, Acute = 40f },
+            // 2.20.1 (Neurotrauma CS 2.0.18, NTAfflictionsToAdd.cs radiationsickness): it takes no vitality and shows no icon;
+            // above 25 it damages lungs, bones and every organ each second and only fades 0.02 a second, from 50 on it
+            // causes seizures (ten seconds out cold, again and again). Play 12-07: five of nine at 50-132 kept working.
+            new Sign { Id = "radiationsickness", Name = "輻射病", Serious = 25f, Critical = 50f, CriticalNote = "（會癲癇昏迷、持續傷肺）" },
+            new Sign { Id = FaintsId, Name = "反覆昏迷", Serious = 2f, Critical = 2f, Unit = " 次" },
         };
 
         /// <summary>A rise of this much over the last five seconds counts as rising.</summary>
@@ -128,8 +142,9 @@ namespace CrewWorkPriorities
                 v.Arrest |= s.Arrest;
                 v.Breath |= s.Breath;
                 v.Ids.Add(s.Id);
-                string note = irreversible ? "（只能動手術）" : acute ? (rising ? "（快速上升）" : "（危急）") : x > s.Operate ? "（藥沒用了，要開刀）" : rising ? "（上升中）" : held ? "（暫時壓住）" : "";
-                v.Reasons.Add(($"{s.Name} {x:0}{note}", (critical || acute ? 1000 : 0) + (int)Math.Min(x, 200f)));
+                string note = irreversible ? "（只能動手術）" : acute ? (rising ? "（快速上升）" : "（危急）") : x > s.Operate ? "（藥沒用了，要開刀）" : rising ? "（上升中）" : held ? "（暫時壓住）"
+                    : critical ? s.CriticalNote : "";
+                v.Reasons.Add(($"{s.Name} {x:0}{s.Unit}{note}", (critical || acute ? 1000 : 0) + (int)Math.Min(x, 200f)));
             }
             return v;
         }
@@ -150,7 +165,44 @@ namespace CrewWorkPriorities
             signHistory.Clear();
             lastSaid.Clear();
             lastSaidAt.Clear();
+            faints.Clear();
+            wasDown.Clear();
         }
+
+        /// <summary>When each crewmate passed out with vitality left (the last <see cref="FaintSpan"/> seconds), and who was down a second ago.</summary>
+        private static readonly Dictionary<Character, List<double>> faints = new Dictionary<Character, List<double>>();
+        private static readonly HashSet<Character> wasDown = new HashSet<Character>();
+
+        /// <summary>How often they passed out with vitality left lately (0 without the vital signs).</summary>
+        internal static int Faints(Character c) => c != null && faints.TryGetValue(c, out var list) ? list.Count : 0;
+
+        /// <summary>Counted once a second: down now, up a second ago, and not because the vitality ran out (that is vanilla's own "down").</summary>
+        private static void CountFaints(Character c, double now)
+        {
+            bool down = c.IsIncapacitated;
+            bool before = wasDown.Contains(c);
+            if (down) { wasDown.Add(c); } else { wasDown.Remove(c); }
+            if (faints.TryGetValue(c, out var list)) { list.RemoveAll(t => now - t > FaintSpan); }
+            if (!down || before || c.Vitality <= 0f) { return; }
+            if (list == null) { faints[c] = list = new List<double>(); }
+            list.Add(now);
+        }
+
+        /// <summary>
+        /// Out cold for some seconds by a Neurotrauma seizure and nothing else: vitality left, breathing, no arrest. It ends by
+        /// itself (seizure fades 1 a second from 10), and nobody at the scene can do anything about it: not a reason to run
+        /// there, and not "about to pass out" (Neurotrauma's givein marker is a paralysis at its maximum, which the forecast
+        /// took for one: in play "約 5 秒後昏迷" was said 13 times about people already down for ten seconds).
+        /// </summary>
+        internal static bool Seizing(Character c)
+        {
+            if (!VitalsActive || c?.CharacterHealth == null || !c.IsIncapacitated || c.Vitality <= 0f || c.Oxygen < 50f || c.Bleeding > HeavyBleeding) { return false; }
+            if (c.CharacterHealth.GetAfflictionStrengthByIdentifier(SeizureId, allowLimbAfflictions: false) <= 0.1f) { return false; }
+            var v = VitalsOf(c);
+            return !v.Arrest && !v.Acute;
+        }
+
+        private static readonly Identifier SeizureId = "seizure".ToIdentifier();
 
         /// <summary>The signs are read: the setting is on and Neurotrauma is there (without it nothing changes).</summary>
         internal static bool VitalsActive => Settings.Enabled && Settings.Vitals && Config.Enabled && NtBridge.Present;
@@ -173,6 +225,8 @@ namespace CrewWorkPriorities
                     if (a.Identifier == ids[i] && a.Strength > values[i]) { values[i] = a.Strength; }
                 }
             }
+            int faintsAt = Array.IndexOf(ids, FaintsId);
+            if (faintsAt >= 0) { values[faintsAt] = Faints(c); }
             return values;
         }
 
@@ -180,6 +234,7 @@ namespace CrewWorkPriorities
         private static void SampleSigns(Character c, double now)
         {
             if (!VitalsActive) { return; }
+            CountFaints(c, now);
             if (!signHistory.TryGetValue(c, out var queue)) { signHistory[c] = queue = new Queue<(double, float[])>(); }
             queue.Enqueue((now, Sample(c)));
             while (queue.Count > 8) { queue.Dequeue(); }
@@ -219,6 +274,9 @@ namespace CrewWorkPriorities
         /// <summary>One of the signs at its serious strength or more (the reports name it even when only a scanner would show it).</summary>
         internal static bool IsSign(Affliction a) =>
             VitalsActive && a != null && Signs.Any(s => a.Identifier == s.Id && a.Strength >= s.Serious && a.Strength > 0f);
+
+        /// <summary>The sign ids Neurotrauma should define (the contract check; not CWP's own counters).</summary>
+        internal static IEnumerable<string> SignIds => Signs.Where(s => s.Id != FaintsId).Select(s => s.Id).Concat(Signs.Select(s => s.HeldBy).Where(h => h.Length > 0)).Distinct();
 
         /// <summary>Serious or worse by Neurotrauma's signs (not in a stasis bag).</summary>
         internal static bool Serious(Character c) => VitalsOf(c).Serious;

@@ -169,6 +169,46 @@ namespace CrewWorkPriorities
             }
         }
 
+        /// <summary>
+        /// Everything read here by name, each with what is lost when it is gone (null: it is there), for the contract
+        /// check (<see cref="NtContract"/>): a type, a static member of the expected shape, a method, a constructor.
+        /// </summary>
+        internal static List<(string Member, string Cost)> Probe()
+        {
+            var list = new List<(string, string)>();
+            void Table(string type, string member, string cost, bool filled = true)
+            {
+                object value = Static(type, member);
+                bool ok = value is IEnumerable && (!filled || ((IEnumerable)value).Cast<object>().Any());
+                list.Add(($"{type}.{member}", ok ? null : value == null ? cost : $"{cost}（是空的）"));
+            }
+            Table("NTAfflictions", "NTAfflictionsPrefabRegistry", "不知道哪些病症是症狀、在哪個部位");
+            Table("NTAfflictions", "NTAfflictionsPrefabModDefinerRegistry", "不知道病症是哪個附加模組的", filled: false);
+            Table("NTItems", "NTItemsRegistry", "手術包的工具不能用、不知道哪些物品有 Neurotrauma 的程式");
+            Table("NTItems", "NTItemsModDefinerRegistry", "不知道物品是哪個附加模組的", filled: false);
+            Table("NTItems", "SutureAfflictions", "不知道縫合能清掉什麼（開刀的報告會少）");
+            Table("NTItems", "DrainageAfflictions", "不知道引流能清掉什麼");
+            Table("NTItems", "HematologyDetectable", "不知道血液分析儀看得到什麼");
+            Table("NTItems", "BloodPacks", "不認得血袋（輸血不看血型、血庫不動作）");
+            Table("NTItems", "WrenchItems", "不認得能復位的扳手");
+            Table("NTConfig", "Entries", "讀不到 Neurotrauma 的設定（都當成關閉）");
+            Table("NTInfo", "RegisteredAddons", "不知道裝了哪些附加模組", filled: false);
+            Table("NTInfo", "LuaRegisteredAddons", "不知道裝了哪些 Lua 附加模組", filled: false);
+            var registry = Dictionary("NTAfflictions", "NTAfflictionsPrefabRegistry");
+            object first = registry?.Values.Cast<object>().FirstOrDefault();
+            list.Add(("NTAfflictionPrefab.Symptom", first == null || Member(first, "Symptom") is bool ? null : "症狀會被當成要治的病"));
+            object suture = Dictionary("NTItems", "SutureAfflictions")?.Values.Cast<object>().FirstOrDefault();
+            list.Add(("ItemsAfflictionInfos.AfflictionID", suture == null || Member(suture, "AfflictionID") != null ? null : "不知道縫合能清掉什麼"));
+            list.Add(("HF.GetSurgerySkill(Character)", Assembly?.GetType("Neurotrauma.HF")?.GetMethod("GetSurgerySkill", Any, null, new[] { typeof(Character) }, null) != null ? null : "手術技能改看醫療技能"));
+            list.Add(("NTHuman.getNTHumanFromCharacter(Character)", Assembly?.GetType("Neurotrauma.NTHuman")?.GetMethod("getNTHumanFromCharacter", Any, null, new[] { typeof(Character) }, null) != null ? null : "手術包的工具不能用"));
+            var infos = Assembly?.GetType("Neurotrauma.NTItems+ItemUpdateFunctionInfos");
+            list.Add(("NTItems.ItemUpdateFunctionInfos(Item, NTHuman, NTHuman, Limb)", infos != null && infos.GetConstructors(Instance).Any(c => c.GetParameters().Length == 4) ? null : "手術包的工具不能用"));
+            return list;
+        }
+
+        /// <summary>The plugin's own version constant (null: not there; 2.0.14h1 still said 2.0.12).</summary>
+        public static string Version() => Static("NTInfo", "Version")?.ToString();
+
         public static List<string> Addons() =>
             (Dictionary("NTInfo", "RegisteredAddons")?.Keys.Cast<object>() ?? Enumerable.Empty<object>())
             .Concat(Dictionary("NTInfo", "LuaRegisteredAddons")?.Keys.Cast<object>() ?? Enumerable.Empty<object>())

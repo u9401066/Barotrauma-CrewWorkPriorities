@@ -159,11 +159,15 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
 | who treats whom, and in which order | `Medical/FirstAid`, `Medical/Triage` |
 | who is seriously ill whatever the vitality (Neurotrauma's vital signs), who is taken off duty | `Medical/Triage/Triage.Neurotrauma.cs` (the classifier), `Medical/Casualty` |
 | the medic's health scanner and its battery | `Medical/Supplies/HealthScanner*.cs`, `Logistics/Recharge` |
+| what the medic tells the crew (diagnosis, the crew report, missing medicine), standing by with nothing to give | `Medical/Briefing` (`MedBrief`, `AIObjectiveStandBy`); one patient's line: `Medical/Knowledge/MedicalKnowledge.Brief.cs` |
+| radiation sources aboard our own sub (who keeps out, who may go in) | `Exploration/Hazards/Hazards.Aboard.cs`, `AIObjectiveLeaveHazard` |
+| what CWP expects of Neurotrauma (checked every round) | `Medical/Neurotrauma/NtContract.cs`, `NtBridge.Probe` |
 | who hurt whom (the injury log, friendly fire) | `Combat/Kills/InjuryLog.cs` |
 | how many bots fire at one hostile inside the sub, the line of fire in a crowded room | `Combat/CloseCombat/CloseCombat.Shooters.cs` (with `Lanes`, `Risk`) |
 | treatment beds, surgery (Neurotrauma) | `Medical/Surgery`; the data: `medical.xml` `<Station>`, `<Bed>`; who goes: `Surgery.Needs.cs` (`Decide`), `Surgery.InPlace.cs` (what is done first); the drag: `AIObjectiveToBed`, `Surgery.Grip.cs` (keeping hold by vanilla's drag rules, hatches, ladders); operating: `Surgery.Planner.cs` (what), `Surgery.Steps.cs` (the step machine), `Surgery.Operate.cs` (who, gates, close-up), `Surgery.Operating.cs` (using and loading the items), `AIObjectiveOperate`; the data: `<SurgeryRules>`, `<Open>`, `<Operation>` (`<Do loaded>`, `awake`) |
 | leaks, repairs, the reactor | `DamageControl` |
 | who is sent to seal which breached room, and how many (hostiles in or at the room, welders per room, ballast that waits) | `DamageControl/SealGuard` (`SealGuard.Rules.cs`: the pure rules; enforced in `TaskSpawner.FixLeaksValidPostfix` and `RepairRules`) |
+| a breach the welders don't reach (the beam's real reach, water, foam, welding from outside, telling the crew) | `DamageControl/Repairs`: `WeldReach.Rules.cs` (the arithmetic and the choice), `WeldReach.cs` (the reach a bot is told), `WeldReach.Verdicts.cs` (what is decided and held), `AIObjectiveOutsideWeld`; a weld that makes no progress: `WeldWatch` |
 | where things are stored | `Logistics/Storage` |
 | escorts: getting ready, following, fighting outside | `Escort/Objective` (the states), `Escort/Order` (the order itself) |
 | wrecks, ruins, beacon stations | `Exploration` |

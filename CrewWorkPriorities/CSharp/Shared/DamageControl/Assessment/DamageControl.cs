@@ -149,6 +149,7 @@ namespace CrewWorkPriorities
             lastFlood = double.NegativeInfinity;
             lastCrisis = double.NegativeInfinity;
             CrisisEnded = double.NegativeInfinity;
+            TestCrisisUntil = 0.0;
             Level = 0;
             CrisisReason = "";
             inflow.Clear();

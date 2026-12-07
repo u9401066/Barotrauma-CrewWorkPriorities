@@ -169,7 +169,7 @@ namespace CrewWorkPriorities
             {
                 if (!Config.Enabled || !Config.IsAuthority) { return true; }
                 var character = __instance.Character;
-                if (character != null && !character.IsLowInOxygen && OutsideRescue.IsRescuer(character)) { return false; }
+                if (character != null && !character.IsLowInOxygen && (OutsideRescue.IsRescuer(character) || WeldReach.OutsideWelder(character))) { return false; }
                 if (character != null && character == TestBlockVanilla) { return false; }
                 if (character == null || character.IsLowInOxygen || !Config.IsManagedBot(character) || !Loadout.OnOwnSub(character)) { return true; }
                 if (!HumanAIController.HasDivingGear(character, conditionPercentage: 0f, requireOxygenTank: false)) { return true; }

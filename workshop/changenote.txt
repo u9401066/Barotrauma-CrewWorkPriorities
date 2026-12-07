@@ -1,3 +1,18 @@
+2.20.1
+- From a real session: a modded fuel rod stored in a cabinet irradiated most of the crew (Neurotrauma), and nobody said what was wrong.
+- Radiation sources aboard: an item that irradiates whoever is near, even from inside a cabinet or a bag, is found once someone is caught by it, announced on the radio with the room and the cabinet, and kept away from by every bot; nothing is stowed next to it. Only your orders, escapes and real emergencies go in.
+- Radiation sickness (25 serious, 50 off duty) and repeated fainting count as vital signs with Neurotrauma.
+- Medical report: the medic says a diagnosis for each patient, radios the crew's state when it changes, and says once what medicine is missing and how to get it. New console command: cwp_medreport.
+- With nothing to give, the medic waits by the treatment bed instead of running from patient to patient; patients nobody can treat go back to light duty and return when the medicine arrives.
+- Medicine in a crewmate's pocket is asked for; a long-acting dose that still works isn't given again.
+- Antirad is in the medical kit list with Neurotrauma and is made by the medic when the ingredients are aboard.
+- Bots now weld breaches high up in tall rooms: vanilla counted the welding tool's reach as 186 px, the beam really goes about 245 px, so a bot under a ceiling breach aims up and seals it like a player would.
+- A breach really out of reach is judged once instead of bots taking turns under it: swim up, wait for water that comes soon, one foam grenade in a crisis, or a weld from outside in a diving suit; if nothing works one radio line says why.
+- No welder is sent to a breach next to a known hazard such as radiation. New setting <WeldReach>.
+- Checked against Neurotrauma CS 2.0.18; a check at round start prints "[CWP 相容]" lines if a future update changes what CWP reads.
+- Fixed: "passing out in 5 seconds" said about people already unconscious; the tamponade setting of Neurotrauma 2.0.18.
+Tested on a server without players (K-01, Neurotrauma CS 2.0.18, runs 138-140): the radiation scenarios, welding high breaches from the floor, with rising water and from outside, vital-sign care, surgery, the bed and the medical rules pass. Known issues as in 2.20.0.
+
 2.20.0
 - Neurotrauma's vital signs count whatever the vitality: organ damage, an abdominal infection, sepsis, an arrest, rising hypoxemia or brain damage make a crewmate serious or critical.
 - A crewmate unfit by them steps back from duty (no welding, steering or turrets) and is not sent back to work while it lasts; the medic's first aid then ranks above battle stations, stowing and crafting, still below escaping and your orders.

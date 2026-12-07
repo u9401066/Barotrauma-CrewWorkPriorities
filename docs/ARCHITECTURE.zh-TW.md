@@ -136,11 +136,15 @@ Lua 模組到這時才會裝好補丁，所以報告放在這裡。
 | 誰治療誰、先後順序 | `Medical/FirstAid`、`Medical/Triage` |
 | 誰病得重（不管生命多少，Neurotrauma 的生命徵象）、誰要停工 | `Medical/Triage/Triage.Neurotrauma.cs`（判斷）、`Medical/Casualty` |
 | 醫官的健康掃描器和電池 | `Medical/Supplies/HealthScanner*.cs`、`Logistics/Recharge` |
+| 醫官對全船說什麼（確診、醫療回報、缺的藥）、沒藥可給時待命 | `Medical/Briefing`（`MedBrief`、`AIObjectiveStandBy`）；單一病人那一行：`Medical/Knowledge/MedicalKnowledge.Brief.cs` |
+| 自己船上的輻射來源（誰不進去、誰可以進去） | `Exploration/Hazards/Hazards.Aboard.cs`、`AIObjectiveLeaveHazard` |
+| CWP 對 Neurotrauma 的假設（每回合核對） | `Medical/Neurotrauma/NtContract.cs`、`NtBridge.Probe` |
 | 誰打傷誰（受傷紀錄、誤傷） | `Combat/Kills/InjuryLog.cs` |
 | 船內同一隻敵人幾個 bot 開槍、人多的房間的射線規則 | `Combat/CloseCombat/CloseCombat.Shooters.cs`（配合 `Lanes`、`Risk`） |
 | 病床、手術（Neurotrauma） | `Medical/Surgery`；資料：`medical.xml` 的 `<Station>`、`<Bed>`；誰送：`Surgery.Needs.cs`（`Decide`）、`Surgery.InPlace.cs`（先就地做什麼）；拖運：`AIObjectiveToBed`、`Surgery.Grip.cs`（照原版拖人的規則抓住病人、艙口、梯子）；開刀：`Surgery.Planner.cs`（做什麼）、`Surgery.Steps.cs`（步驟機）、`Surgery.Operate.cs`（誰做、門檻、接手縫合）、`Surgery.Operating.cs`（用物品、先裝好要裝的東西）、`AIObjectiveOperate`；資料：`<SurgeryRules>`、`<Open>`、`<Operation>`（`<Do loaded>`、`awake`） |
 | 破洞、維修、反應爐 | `DamageControl` |
 | 誰去補哪一間的破洞、去幾個人（房間裡或破洞外的敵人、每間房的名額、延後的壓載艙） | `DamageControl/SealGuard`（`SealGuard.Rules.cs`：純規則；在 `TaskSpawner.FixLeaksValidPostfix` 和 `RepairRules` 執行） |
+| 焊槍搆不到的破洞（光束實際的距離、等水位、泡沫、從船外焊、告訴船員） | `DamageControl/Repairs`：`WeldReach.Rules.cs`（計算和選方法）、`WeldReach.cs`（告訴 bot 的可及距離）、`WeldReach.Verdicts.cs`（判定和擱置）、`AIObjectiveOutsideWeld`；焊了沒進展的：`WeldWatch` |
 | 東西收在哪裡 | `Logistics/Storage` |
 | 陪同：準備、跟隨、船外戰鬥 | `Escort/Objective`（各個階段）、`Escort/Order`（指令本身） |
 | 沉船、遺跡、信標站 | `Exploration` |

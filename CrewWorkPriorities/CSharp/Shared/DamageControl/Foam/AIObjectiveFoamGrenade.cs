@@ -20,6 +20,8 @@ namespace CrewWorkPriorities
         public Vector2 DropPosition { get; private set; }
         /// <summary>Kept up to date by <see cref="FoamGrenades.Update"/>: enough breaches left around the target.</summary>
         public bool Worthwhile = true;
+        /// <summary>For one breach no welder reaches (<see cref="WeldReach"/>), not a cluster.</summary>
+        public bool Single;
         private AIObjectiveGetItem getGrenade;
         private AIObjectiveGoTo goTo;
         private int approaches;
@@ -67,6 +69,12 @@ namespace CrewWorkPriorities
             }
             if (Target.Removed || !ShipFacts.IsBreach(Target))
             {
+                // The one breach it was for got sealed (the water came, someone reached it): the grenade is kept.
+                if (Single)
+                {
+                    Abandon = true;
+                    return;
+                }
                 var next = FoamGrenades.NearestBreach(Center);
                 if (next == null)
                 {
@@ -91,8 +99,7 @@ namespace CrewWorkPriorities
                 return;
             }
             RemoveSubObjective(ref getGrenade);
-            if (character.CurrentHull != null &&
-                Vector2.DistanceSquared(character.WorldPosition, Target.WorldPosition) < FoamGrenades.DropRange * FoamGrenades.DropRange)
+            if (character.CurrentHull != null && FoamGrenades.InDropRange(character.WorldPosition, Target.WorldPosition, Target.linkedTo.Contains(character.CurrentHull)))
             {
                 RemoveSubObjective(ref goTo);
                 // The grenade's own fuse (OnUse arms it, ~3 s): no aiming or throwing needed.

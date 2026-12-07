@@ -337,6 +337,27 @@ Checked against 1.15.34.1 for the emergency repair core (2.18.0).
   (`AIObjectiveGoTo`), and an abandoned go-to there is only replaced. `RepairTool.CrewAIOperate` gives up after 5 s,
   except behind a door stuck over 90 %, where it never starts. Autonomous `AIObjectiveFixLeaks` sends one bot per outer
   breach, and its ignore list is cleared only when it is selected again (`OnSelected` → `Reset`), never on a timer.
+- **A welder's reach is 186 px for bots, and the beam goes about 245** (2.20.1). `RepairTool.CalculateReach` is
+  `Range + BarrelPos.X + 2 × ArmLength`, and `ArmLength` is in metres, so the arms add 1 px: 150 + 35 + 1 for the welding
+  tool. `AIObjectiveFixLeak.Act` starts welding only when the gap's middle is within that of `AimSourceWorldPos` (the top
+  of the collider, 140 px above the floor for a standing human; 40 px higher in water) and gives its go-to that as
+  `CloseEnough`; `RepairTool.CrewAIOperate` aims and fires only within it (or while climbing, whatever the distance),
+  walks closer beyond three quarters of it (sideways only out of water, both ways in water: bots do swim up to a gap),
+  and stops after 5 s of aiming. The beam itself (`RepairTool.Use`) starts at the item's position plus
+  `TransformedBarrelPos` and runs `Range` along the item's direction; the item is held at `Holdable.AimPos` (60 px) from
+  the shoulder. So a player standing under a breach reaches about 245 px from the shoulder, a bot 186: a ceiling 3.4 m
+  up (222 px from the aim point) is welded by a player aiming up and never by a vanilla bot. `Repair` → `FixBody` mends
+  the 96 px wall section the ray hits (`Structure.FindSectionIndex`), its neighbour at a wall's end or when that one is
+  short, and walls overlapping within `MaxOverlappingWallDist` (100 px); it only has to touch the wall, and a wall gap's
+  rectangle is the wall's body plus 10 px a side (`Structure.SetDamage`), so the near face is half the thickness nearer
+  than the gap's middle. CWP tells a managed bot the beam's reach for the gap it stands under (`WeldReach`).
+- **Vanilla bots never weld from outside the hull.** The leak's go-to needs `Leak.Submarine == character.Submarine` and
+  the bot in the gap's room (or one joined to it), and `CrewAIOperate` ends when `gap.Submarine != character.Submarine`
+  (a character in the water has no submarine). The tool itself works from out there: `Use` repairs along the ray on
+  every sub within five times its range. CWP's own objective does it (`AIObjectiveOutsideWeld`).
+- **A foam grenade mends every wall within 10 m, through anything** (`fixfoamgrenade`: an explosion with range 1000 and
+  `structuredamage` −200; `Explosion.RangedStructureDamage` takes 200 × (1 − distance / 1000) off every wall section in
+  range, no line of sight asked). Dropped on the floor it seals a breach in any ceiling above it.
 - **Vanilla's limit on welders** (`AIObjectiveFixLeaks.GetTargetPriority`, not ordered): with other bots of the sub
   already on the leaks, 0 when there are as many of them as outer leaks among this bot's targets, when more than five
   are on them, or when they are over three quarters of the crew's bots. `AIObjectiveFixLeak.GetPriority` is 0 for a leak

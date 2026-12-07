@@ -23,6 +23,8 @@ namespace CrewWorkPriorities
             PriorityRules.Register(),
             Heartbeat.Register(),
             RepairRules.Register(),
+            // Before the progress watch: the reach a bot is told for the gap it stands under, and gaps judged out of reach.
+            WeldReach.Register(),
             WeldWatch.Register(),
             FirstAidRules.Register(),
             RescueGate.Register(),
@@ -121,6 +123,8 @@ namespace CrewWorkPriorities
             RescueFight.Register(),
             Casualty.Register(),
             Triage.Register(),
+            // What the medic tells the crew (after the signs were sampled this second).
+            MedBrief.Register(),
         };
     }
 }

@@ -10,7 +10,8 @@ namespace CrewWorkPriorities
     /// Crisis only: a cluster of breaches gets a foam grenade instead of a welder for each. A managed bot fetches one,
     /// walks to the middle of the cluster, arms it and drops it at its feet (the foam reseals every wall within range,
     /// strongest at the centre, and hurts nobody). One grenade at a time, never twice on the same spot within the cooldown.
-    /// Vanilla bots never use them.
+    /// Vanilla bots never use them. 2.20.1: also for a single breach no welder reaches (<see cref="WeldReach"/> asks for
+    /// it; the foam reaches 10 m through anything, so it is dropped on the floor under the breach).
     /// </summary>
     internal static class FoamGrenades
     {
@@ -39,6 +40,17 @@ namespace CrewWorkPriorities
         /// <summary>Arm and drop within this distance of the target breach.</summary>
         public const float DropRange = 200f;
         private const float MaxDistance = 4000f;
+
+        /// <summary>
+        /// Close enough to arm and drop: within <see cref="DropRange"/> of the breach, or under (or over) it in its own
+        /// room, no more than three quarters of that to the side and half the foam's reach away (a breach in a high
+        /// ceiling: the bot never gets within 2 m of it, and the foam goes 10 m). Checked by cwp:selftest.
+        /// </summary>
+        internal static bool InDropRange(Vector2 bot, Vector2 breach, bool sameRoom, float reach = 1000f)
+        {
+            float distance = Vector2.Distance(bot, breach);
+            return distance < DropRange || (sameRoom && Math.Abs(bot.X - breach.X) < DropRange * 0.75f && distance < reach * 0.5f);
+        }
         private const double FailCooldown = 15.0;
         private const double NoGrenadeCooldown = 10.0;
 
@@ -49,6 +61,10 @@ namespace CrewWorkPriorities
         }
 
         private static Job job;
+        /// <summary>A breach out of the welders' reach that is to get a grenade of its own (<see cref="Request"/>).</summary>
+        private static Gap requested;
+        private static int requestTries;
+        private const int MaxRequestTries = 3;
         private static List<Gap> latest = new List<Gap>();
         private static readonly List<(Vector2 Position, double Time)> recent = new List<(Vector2, double)>();
         private static readonly Dictionary<ItemPrefab, bool> prefabs = new Dictionary<ItemPrefab, bool>();
@@ -63,6 +79,8 @@ namespace CrewWorkPriorities
         public static void Reset()
         {
             job = null;
+            requested = null;
+            requestTries = 0;
             latest = new List<Gap>();
             recent.Clear();
             nextTry = 0.0;
@@ -101,6 +119,7 @@ namespace CrewWorkPriorities
                 if (objective.Armed)
                 {
                     recent.Add((objective.DropPosition, now));
+                    if (objective.Single) { requested = null; }
                     job = null;
                     failures = 0;
                 }
@@ -111,23 +130,24 @@ namespace CrewWorkPriorities
                         job.Bot.AIController is HumanAIController ai && ai.ObjectiveManager.Objectives.Contains(objective);
                     if (alive)
                     {
-                        objective.Worthwhile = Count(objective.Center, breaches) >= Math.Max(2, Settings.MinBreaches - 1);
+                        objective.Worthwhile = objective.Single ? requested == objective.Target && ShipFacts.IsLeak(objective.Target) : Count(objective.Center, breaches) >= Math.Max(2, Settings.MinBreaches - 1);
                         return;
                     }
                     objective.Abandon = true;
+                    if (objective.Single && ++requestTries >= MaxRequestTries) { requested = null; }
                     job = null;
                     // A grenade out of reach (locked cabinet, no path) fails every time: wait longer after each try.
                     nextTry = now + FailCooldown * Math.Min(++failures, 4);
                 }
             }
             if (DamageControl.Level < 2) { failures = 0; }
+            if (requested != null && (requested.Removed || !ShipFacts.IsLeak(requested) || !Config.Enabled || !Settings.Enabled || !Precious.Allowed)) { requested = null; }
             if (!Config.Enabled || !Settings.Enabled || DamageControl.Level < 2 || now < nextTry) { return; }
-            if (breaches.Count < Settings.MinBreaches) { return; }
 
             Gap target = null;
             int bestCount = 0;
             float bestScore = 0f;
-            foreach (var gap in breaches)
+            foreach (var gap in breaches.Count < Settings.MinBreaches ? new List<Gap>() : breaches)
             {
                 if (!gap.linkedTo.Any(e => e is Hull h && !h.IsWetRoom)) { continue; }
                 if (recent.Any(r => Vector2.DistanceSquared(r.Position, gap.WorldPosition) < Settings.Radius * Settings.Radius)) { continue; }
@@ -148,21 +168,63 @@ namespace CrewWorkPriorities
                     bestScore = score;
                 }
             }
+            // No cluster: the breach nobody reaches gets one of its own (unless a grenade just went off within its range).
+            bool single = target == null && requested != null && !FoamedNear(requested.WorldPosition);
+            if (single) { target = requested; }
             if (target == null) { return; }
 
             var bot = PickBot(target, out bool carrying);
             if (bot == null)
             {
                 nextTry = now + NoGrenadeCooldown;
+                if (single && ++requestTries >= MaxRequestTries) { requested = null; }
                 return;
             }
             var manager = ((HumanAIController)bot.AIController).ObjectiveManager;
-            var job2 = new AIObjectiveFoamGrenade(bot, target, manager);
+            var job2 = new AIObjectiveFoamGrenade(bot, target, manager) { Single = single };
             manager.AddObjective(job2);
             job = new Job { Bot = bot, Objective = job2 };
+            if (single)
+            {
+                DebugConsole.NewMessage($"[CWP] 泡沫手榴彈：{bot.Name}{(carrying ? "" : "（先去拿）")} → {Name(target)} 搆不到的破洞（焊槍和水位都到不了）", Color.Orange);
+                Speech.Say(bot, Talk.Report, Topic.Foam, $"{Name(target)}的破洞太高焊不到，我去底下丟泡沫手榴彈！", "cwpfoam", 30f, fresh: true);
+                return;
+            }
             DebugConsole.NewMessage($"[CWP] 泡沫手榴彈：{bot.Name}{(carrying ? "" : "（先去拿）")} → {Name(target)} 附近破洞 {bestCount} 個", Color.Orange);
             Speech.Say(bot, Talk.Report, Topic.Foam, $"{Name(target)}附近有 {bestCount} 個破洞，我去丟泡沫手榴彈！", "cwpfoam", 30f, fresh: true);
         }
+
+        /// <summary>
+        /// A foam grenade could be used on this breach now: the feature is on, it is a crisis (the precious rule), no grenade
+        /// went off within range of it lately, and one is carried or stored aboard.
+        /// </summary>
+        internal static bool CanFoam(Gap gap)
+        {
+            if (gap == null || !Config.Enabled || !Settings.Enabled || !Precious.Allowed || FoamedNear(gap.WorldPosition)) { return false; }
+            if (requested == gap || (job != null && job.Objective.Target == gap)) { return true; }
+            return Character.CharacterList.Any(c => c.IsBot && Config.IsManagedBot(c) && WorldState.IsAvailable(c) && c.Inventory?.FindItem(FreshGrenade, true) != null) || GrenadeStored();
+        }
+
+        /// <summary>A grenade for this one breach, when no cluster asks for it first (false: one is already asked for elsewhere).</summary>
+        internal static bool Request(Gap gap)
+        {
+            if (gap == null || (requested != null && requested != gap && !requested.Removed)) { return false; }
+            if (requested != gap) { requestTries = 0; }
+            requested = gap;
+            return true;
+        }
+
+        /// <summary>The breach isn't to get a grenade of its own any more (its job, if on its way, ends).</summary>
+        internal static void Cancel(Gap gap)
+        {
+            if (requested == gap) { requested = null; }
+        }
+
+        /// <summary>The grenade for this breach is asked for or on its way.</summary>
+        internal static bool Busy(Gap gap) => gap != null && (requested == gap || (job != null && !job.Objective.Armed && job.Objective.Target == gap));
+
+        /// <summary>A grenade went off within range of this place in the last <see cref="Settings.Cooldown"/> seconds.</summary>
+        internal static bool FoamedNear(Vector2 world) => recent.Any(r => Timing.TotalTime - r.Time < Settings.Cooldown && Vector2.DistanceSquared(r.Position, world) < Settings.Radius * Settings.Radius);
 
         /// <summary>Breaches within range of the cluster centre.</summary>
         private static int Count(Vector2 center, List<Gap> breaches)

@@ -248,6 +248,21 @@
 - **補漏水在焊槍可及距離的兩倍內永遠不會放棄**（`AIObjectiveFixLeak.Act`）：搆不到但在兩倍內時，走路（`CloseEnough` = 可及距離）
   走到破洞下面就停；走完的路徑仍算有效（`AIObjectiveGoTo`），在那裡放棄的走路只會換一個新的。`RepairTool.CrewAIOperate` 5 秒後放棄，
   但隔著卡住超過 90% 的門時根本不會開始。自動的 `AIObjectiveFixLeaks` 每個通海破洞只派一個 bot，它的忽略清單只在重新被選上時清掉（`OnSelected` → `Reset`），不會定時清。
+- **bot 的焊槍可及距離是 186 px，光束其實到 245 px 左右**（2.20.1）。`RepairTool.CalculateReach` 是
+  `Range + BarrelPos.X + 2 × ArmLength`，`ArmLength` 的單位是公尺，所以手臂只加了 1 px：焊槍是 150 + 35 + 1。
+  `AIObjectiveFixLeak.Act` 要破洞中心在 `AimSourceWorldPos`（碰撞體頂端，站著的人離地板 140 px；在水裡再高 40 px）的這個距離內才開始焊，
+  走路的 `CloseEnough` 也是它；`RepairTool.CrewAIOperate` 只在這個距離內瞄準開火（爬梯子時不看距離），超過四分之三就再走近
+  （不在水裡只會左右走，在水裡兩個方向都游：bot 會游到破洞旁邊），瞄準 5 秒後結束。光束本身（`RepairTool.Use`）從物品位置加
+  `TransformedBarrelPos` 出發，沿物品的方向射 `Range`；物品舉在肩膀前 `Holdable.AimPos`（60 px）的地方。所以玩家站在破洞正下方，
+  從肩膀算搆得到約 245 px，bot 只有 186：離地 3.4 公尺的天花板（離瞄準點 222 px）玩家往上瞄就焊得到，原版 bot 永遠焊不到。
+  `Repair` → `FixBody` 修的是光束打到的那一段牆（96 px 一段，`Structure.FindSectionIndex`）、在牆的兩端或那段很短時連旁邊一段，
+  以及 `MaxOverlappingWallDist`（100 px）內重疊的牆；只要碰到牆就算，而牆上破洞的框是牆的碰撞體每邊加 10 px（`Structure.SetDamage`），
+  所以牆面比破洞中心近半個牆厚。CWP 會把光束的距離告訴站在破洞底下的受管理 bot（`WeldReach`）。
+- **原版 bot 不會從船外焊。** 補漏水的走路要 `Leak.Submarine == character.Submarine`、而且 bot 在破洞那間房（或相連的房間），
+  `CrewAIOperate` 在 `gap.Submarine != character.Submarine` 時直接結束（在水裡的角色沒有所屬的船）。工具本身在船外可以用：
+  `Use` 會沿光束修補射程五倍內每一艘船。CWP 用自己的目標做（`AIObjectiveOutsideWeld`）。
+- **泡沫手榴彈會修補 10 公尺內所有的牆，不管中間隔著什麼**（`fixfoamgrenade`：範圍 1000、`structuredamage` −200 的爆炸；
+  `Explosion.RangedStructureDamage` 對範圍內每一段牆減 200 × (1 − 距離 / 1000)，不檢查視線）。丟在地板上就能封住正上方任何高度的天花板破洞。
 - **原版對補洞人數的限制**（`AIObjectiveFixLeaks.GetTargetPriority`，沒有命令時）：同一艘船已經有別的 bot 在補時，
   「在補的人數 ≥ 這個 bot 的目標裡通海破洞數」、「超過 5 人在補」或「超過船上 bot 的四分之三」就是 0。`AIObjectiveFixLeak.GetPriority`
   對別的 bot 正在補的那個洞是 0，別的 bot 在補通往同一間房（`FlowTargetHull`）的洞時乘 0.1。就這樣：完全不看房間裡或破洞外有沒有敵人，

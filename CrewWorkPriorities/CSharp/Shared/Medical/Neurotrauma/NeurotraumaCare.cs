@@ -26,6 +26,8 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("Neurotrauma 急救")
         {
             Reset = Reset,
+            // The contract check (NtContract): said once a round, from the first bot tick.
+            Tick = (m, c) => NtContract.Once(),
             Sections = new[] { new SettingsSection("Neurotrauma", Settings.Load) },
             Patches = p =>
             {
@@ -61,6 +63,7 @@ namespace CrewWorkPriorities
         public static void Reset()
         {
             restored.Clear();
+            NtContract.Reset();
             limbs = 0;
             announced = false;
             futile.Clear();

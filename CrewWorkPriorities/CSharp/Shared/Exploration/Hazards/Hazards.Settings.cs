@@ -18,6 +18,10 @@ namespace CrewWorkPriorities
             public static float Memory = 60f;
             /// <summary>Not deeper than the suit takes, less this (metres).</summary>
             public static float DepthMargin = 50f;
+            /// <summary>Our own sub is watched for items that irradiate whoever is near (2.20.1).</summary>
+            public static bool Aboard = true;
+            /// <summary>A bot with this much radiation sickness goes into a known source's reach for nothing but an order or its own escape.</summary>
+            public static float Dose = 50f;
 
             public static void Load(SectionReader r)
             {
@@ -29,6 +33,8 @@ namespace CrewWorkPriorities
                 Learn = r.Bool("learn", true);
                 Memory = r.Float("memory", 60f, 5f, 600f);
                 DepthMargin = r.Float("depthmargin", 50f, 0f, 500f);
+                Aboard = r.Bool("aboard", true);
+                Dose = r.Float("dose", 50f, 0f, 200f);
             }
         }
     }

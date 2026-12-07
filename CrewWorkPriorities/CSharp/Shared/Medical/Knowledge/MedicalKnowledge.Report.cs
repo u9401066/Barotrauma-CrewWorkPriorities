@@ -27,7 +27,8 @@ namespace CrewWorkPriorities
                 Write(sb);
                 string path = Path.Combine(Config.ModDir ?? "", "medical.txt");
                 File.WriteAllText(path, sb.ToString(), Encoding.UTF8);
-                return $"{summary}\n{(NtBridge.Present ? NeurotraumaLine() + "\n" : "")}{bank}{Surgery.Summary()}\n全部病症與治療方法寫到 {path}";
+                string contract = string.Join("\n", NtContract.Report(out _));
+                return $"{summary}\n{(contract.Length > 0 ? contract + "\n" : "")}{(NtBridge.Present ? NeurotraumaLine() + "\n" : "")}{bank}{Surgery.Summary()}\n{MedBrief.Summary()}\n全部病症與治療方法寫到 {path}";
             }
             catch (Exception e)
             {
@@ -63,12 +64,13 @@ namespace CrewWorkPriorities
             var coded = NtBridge.CodedItems();
             int fromAddons = coded.Count(id => NtBridge.ItemMod(id) is string mod && mod != "Neurotrauma C#");
             return $"Neurotrauma：關掉原版 bot 急救={Setting("NT_disableBotAlgorithms")}、器官刀={Setting("NT_DoOrganScalpels")}、" +
-                $"心包填塞用引流={Setting("NT_OpenCloseTamponade")}、主動脈困難模式={Setting("NT_HardmodeAorticRupture")}｜" +
+                $"心包填塞撐開縫合就好（關：要引流）={Setting("NT_OpenCloseTamponade")}、主動脈困難模式={Setting("NT_HardmodeAorticRupture")}｜" +
                 $"add-on：{(addons.Count > 0 ? string.Join("、", addons) : "無")}｜有程式的物品 {coded.Count} 個（add-on 的 {fromAddons} 個）";
         }
 
         private static void Neurotrauma(StringBuilder sb)
         {
+            foreach (var line in NtContract.Report(out _)) { sb.AppendLine(line); }
             if (!NtBridge.Present) { return; }
             sb.AppendLine(NeurotraumaLine());
             sb.AppendLine($"  血液分析儀看得到：{string.Join("、", NtBridge.AnalyzerShows())}");

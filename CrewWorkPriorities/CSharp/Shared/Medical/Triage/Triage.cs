@@ -129,7 +129,8 @@ namespace CrewWorkPriorities
         internal static bool Urgent(Character c)
         {
             var o = Of(c);
-            return o.Death < Settings.Horizon || o.Unconscious < Settings.Soon || VitalsOf(c).Acute;
+            // A seizure's ten seconds out cold (Neurotrauma) pass by themselves: not "passing out soon" (2.20.1).
+            return o.Death < Settings.Horizon || (o.Unconscious < Settings.Soon && !Seizing(c)) || VitalsOf(c).Acute;
         }
 
         /// <summary>
@@ -157,7 +158,8 @@ namespace CrewWorkPriorities
         {
             var o = Of(c);
             string cause = o.Cause.Length > 0 ? $"（{o.Cause}）" : "";
-            if (!c.IsUnconscious && o.Unconscious < Settings.Horizon) { return $"約 {Time(o.Unconscious)}後昏迷{cause}"; }
+            // Already down (vitality gone, paralysed, or out cold by Neurotrauma): nothing left to forecast about passing out.
+            if (!c.IsIncapacitated && o.Unconscious < Settings.Horizon) { return $"約 {Time(o.Unconscious)}後昏迷{cause}"; }
             return o.Death < Settings.Horizon ? $"約 {Time(o.Death)}後死亡{cause}" : null;
         }
 

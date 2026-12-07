@@ -74,6 +74,8 @@ namespace CrewWorkPriorities
             // Not into a burning room or the flames' reach (the floor sweep's rule): live run 128, a spent fuel rod was taken to
             // the storage in the burning reactor room and the bot was caught in the flames there.
             if (i.CurrentHull.FireSources.Count > 0 || FireSafety.InDanger(i.WorldPosition, FireSafety.Settings.Standoff, i.CurrentHull)) { return false; }
+            // Nor into the reach of something that irradiates (Hazards, 2.20.1: 119 trips to the cabinets next to a fuel rod).
+            if (Hazards.KeepsOut(character, i.WorldPosition, i.CurrentHull)) { return false; }
             var sub = item.Submarine ?? character.Submarine;
             if (sub != null && !sub.IsEntityFoundOnThisSub(i, includingConnectedSubs: true)) { return false; }
             if (character.IsItemTakenBySomeoneElse(i)) { return false; }

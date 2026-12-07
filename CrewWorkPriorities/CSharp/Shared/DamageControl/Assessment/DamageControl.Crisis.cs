@@ -13,6 +13,8 @@ namespace CrewWorkPriorities
         /// dry room is left while water still comes in), the breaches far outnumber the bots that can weld, or the base
         /// runs out of air with no power for the oxygen generators. Held for 30 s after the last trigger.
         /// </summary>
+        internal static double TestCrisisUntil;
+
         private static void UpdateCrisis(List<Hull> hulls, bool dryBase, double now)
         {
             string reason = null;
@@ -51,6 +53,8 @@ namespace CrewWorkPriorities
                 {
                     reasons.Add($"缺氧 {StaleRooms}/{hulls.Count} 間且沒有電力");
                 }
+                // The test harness needs a crisis without wrecking the sub for it (breachorder high foam).
+                if (now < TestCrisisUntil) { reasons.Add("測試指定"); }
                 if (reasons.Count > 0)
                 {
                     lastCrisis = now;

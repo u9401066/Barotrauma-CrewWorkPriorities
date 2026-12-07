@@ -28,8 +28,9 @@ namespace CrewWorkPriorities
             remembered.RemoveAll(h => now > h.Until);
             if (Settings.Learn) { Learn(crew, now); }
             hazards.AddRange(remembered);
-            if (sites.Count == 0) { return; }
-            foreach (var hull in Hull.HullList)
+            // Our own sub: sources of radiation someone was caught by (Hazards.Aboard.cs).
+            Aboard(crew, now);
+            foreach (var hull in sites.Count == 0 ? Enumerable.Empty<Hull>() : Hull.HullList)
             {
                 if (!sites.Contains(hull.Submarine)) { continue; }
                 if (Settings.Fire && hull.FireSources.Count > 0) { hazards.Add(new Hazard { Key = $"fire{hull.ID}", Reason = "起火", Site = hull.Submarine, Hull = hull }); }
@@ -45,7 +46,8 @@ namespace CrewWorkPriorities
                 {
                     foreach (var e in list.Emitters)
                     {
-                        if (e.Item.Removed || e.Item.Condition <= 0f || e.Item.ParentInventory != null || !Live(e)) { continue; }
+                        // In a cabinet or a bag only what works from in there (a fuel rod's Always effect did, through a wreck's safe).
+                        if (e.Item.Removed || e.Item.Condition <= 0f || (e.Item.ParentInventory != null && !e.Anywhere) || !Live(e)) { continue; }
                         hazards.Add(new Hazard { Key = $"item{e.Item.ID}", Reason = $"{e.Item.Name}（{e.What}）", Site = site, Local = e.Item.WorldPosition - site.Position, Radius = e.Radius, Mild = e.Mild });
                     }
                 }
@@ -62,7 +64,7 @@ namespace CrewWorkPriorities
                     }
                 }
             }
-            foreach (var hazard in hazards) { CallOut(hazard, crew, now); }
+            foreach (var hazard in hazards) { if (!hazard.Aboard) { CallOut(hazard, crew, now); } }
             if (called.Count > 256) { called.Clear(); }
             foreach (var c in waits.Keys.Where(c => c.Removed || c.IsDead || now - waits[c].Last > 60.0).ToList()) { waits.Remove(c); }
         }
@@ -109,7 +111,8 @@ namespace CrewWorkPriorities
                         list.Emitters.Add(new Emitter
                         {
                             Item = item, Component = component, Always = pair.Key == ActionType.Always,
-                            Radius = Math.Min(near.Max(e => e.Range), MaxRadius), What = what, Mild = mild
+                            Radius = Math.Min(near.Max(e => e.Range), MaxRadius), What = what, Mild = mild,
+                            Anywhere = pair.Key == ActionType.Always && near.All(e => !e.HasConditions)
                         });
                     }
                 }
@@ -121,8 +124,9 @@ namespace CrewWorkPriorities
         private static string Harm(IEnumerable<StatusEffect> effects, out bool mild)
         {
             var bad = effects.SelectMany(e => e.Afflictions).Where(a => a?.Prefab != null && !a.Prefab.IsBuff && a.Strength > 0f).ToList();
-            var worst = bad.FirstOrDefault(a => Hurts(a.Prefab)) ?? bad.FirstOrDefault();
-            mild = worst != null && !Hurts(worst.Prefab);
+            // Burns and radiation are never mild: Neurotrauma's radiation sickness takes no vitality itself, it destroys the organs.
+            var worst = bad.FirstOrDefault(a => Hurts(a.Prefab) || Harms.Contains(a.Identifier)) ?? bad.FirstOrDefault();
+            mild = worst != null && !Hurts(worst.Prefab) && !Harms.Contains(worst.Identifier);
             return worst?.Prefab.Name.Value;
         }
 

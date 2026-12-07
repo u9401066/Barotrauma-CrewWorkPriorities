@@ -97,7 +97,9 @@
     <Ignore affliction="drunkweakness" why="抗生素的副作用（酒精敏感），不扣生命，自己會退" />
   </Pack>
 
-  <!-- Neurotrauma 2.0.x（CS 版）。內容依反編譯的 Neurotrauma CS 2.0.13 核對過。 -->
+  <!-- Neurotrauma 2.0.x（CS 版）。內容依反編譯的 Neurotrauma CS 2.0.13、2.0.14h1 核對過；2.20.1 再依 2.0.18 核對（物品、病症 ID 都還在；
+       心包填塞：2.0.18 預設只有引流清得掉，NT_OpenCloseTamponade 開著時才是撐開後縫合；出血換算成失血的速度只剩 Neurotrauma 自己那一份）。
+       回合開始時 CWP 會核對它讀 Neurotrauma 的介面和這裡用到的 ID，對不上會印「[CWP 相容] …」。 -->
   <Pack mod="Neurotrauma CS,Neurotrauma">
     <!-- 骨折與脫臼（依反編譯的 Neurotrauma 核對：NTItemsData.cs 的 gypsum、WrenchFunctionality、antibleeding1/2，
          NTAfflictionsToAdd.cs 的 fracturedextremity、dislocation、plastercast、bandaged；Neurotrauma 的技能檢定是機率：技能/要求） -->
@@ -164,6 +166,17 @@
            note="只有醫官、醫療 60 以上；血壓 ≥70 且缺氧血症 ≤30 才有效，否則先處理缺氧與血壓；每劑都傷心臟、腎臟，一次一劑" />
     <!-- 硫胺只加快器官恢復；器官到 99 就固定在 100、不會再好（HF.OrganDamageCalc），所以 98 以上不給（upto） -->
     <Treat item="thiamine" affliction="organdamage,heartdamage,lungdamage,liverdamage,kidneydamage" given="afthiamine" upto="98" skill="medical:10" effect="20" note="只是加快器官恢復；損傷到 100 的器官不會再好" />
+    <!-- 輻射病（2.20.1；依反編譯的 Neurotrauma CS 2.0.18 核對：NTAfflictionsToAdd.cs radiationsickness、seizure，NTStats.cs neworgandamage，
+         XML/Afflictions/Overrides.xml）。Neurotrauma 改掉了原版的輻射病：不扣生命、不顯示圖示（showiconthreshold 700，健康掃描器 25 以上才看得到），
+         每秒只退 0.02（100 退到 25 要一個多小時）；超過 25 就持續傷肺 (強度−25)/800、骨 (強度−25)/600、所有器官 (強度−25)/400（每秒），
+         50 以上每次更新有 強度/200×10% 的機率癲癇（seizure +10：昏迷約 10 秒，醒來又發作），80 以上噁心。不治療的話 70 的輻射病會把肺一路傷到衰竭。
+         治療只有原版的消輻靈 antirad（醫療 25：成功 −100、失敗 −25；醫療 13 以上一定成功）和其他模組自己宣告的藥
+         （例如 Deep sea Warfare 的 Anti-Hazard Pill Bottle：一劑 120 秒內 −90，一瓶 5 劑）；Neurotrauma 自己沒有治輻射病的藥，硫胺只是加快器官恢復。
+         消輻靈：醫療加工台，輻射毒劑 radiotoxin＋療素 stabilozine（醫療 35）；輻射毒劑：釷 1、鈾 2（醫療 56；滿的鈾燃料棒拆解可得鈾）。
+         25 以下不打（from：不再傷人，自己會退）。船上要有 2 支（kit），醫官有材料時會自己做。
+         Neurotrauma 的健康掃描器每掃一次病人 +1、自己 +0.6（按住時 80px 內每秒 +0.5）：CWP 的 bot 直接讀病症、不用掃描器，不會因此照到人。 -->
+    <Treat item="antirad" affliction="radiationsickness" from="25" effect="100" kit="2"
+           note="25 以上才打（以下不再傷人）；成功 −100；Neurotrauma 的輻射病不會自己好，超過 25 持續傷肺、骨和器官，50 以上會癲癇昏迷" />
     <!-- 船上治不了的：器官損傷到 100（Neurotrauma 不會再恢復，只能開刀移植）、壞疽 15 以上（不會再退，只能截肢）。bot 不移植也不截肢。 -->
     <Chronic affliction="heartdamage,lungdamage,liverdamage,kidneydamage" from="99" note="器官衰竭，只能開刀移植（bot 不做）" />
     <Chronic affliction="gangrene" from="15" note="15 以上不會再退，只能截肢（bot 不做）" />
@@ -280,7 +293,7 @@
     <Avoid item="tourniquet" limb="torso" why="軀幹上止血帶沒有效果，白白用掉" />
     <Avoid item="surgerysaw" why="截肢（頭部也鋸得下去）：bot 不做" />
     <Avoid item="organscalpel_liver,organscalpel_lungs,organscalpel_heart,organscalpel_kidneys,organscalpel_brain" why="摘除器官：bot 不做" />
-    <Avoid item="alienblood" why="失血更嚴重，還會輸血反應與精神病" />
+    <Avoid item="alienblood" why="會輸血反應（100）與精神病（Neurotrauma 2.0.14 起它不再讓失血變重，但反應本身就夠致命）" />
     <Avoid item="emptybloodpack" why="抽血會讓被抽的人失血" />
 
     <!-- 多步驟處置 -->
@@ -294,6 +307,8 @@
     <Procedure id="氣胸" steps="needle（暫時）→ 軀幹開刀 → drainage → suture" />
     <Procedure id="腹腔感染（infectedcavity）" steps="20 以下：antibiotics 一劑（每秒 −0.8，藥效約 100 秒）→ 藥效過了再看；20 以上：軀幹開刀撐開 → 裝了 antibloodloss1 的 antisepticspray 清腹腔（caviclean 到 100）→ 感染清掉後 suture"
                note="Neurotrauma 只在 70 以上引發敗血症，但不會自己好；看不到（掃描器 1 以上才顯示），症狀是腹痛、發燒、噁心；抗生素每劑都傷肝腎心肺。CWP 2.20.0 起 bot 照 &lt;Operation id=&quot;cavity&quot;&gt; 做（清醒的 bot 也自己走去病床等）" />
+    <Procedure id="輻射病（radiationsickness）" steps="先找出來源並移走（會放輻射的物品放在櫃子、背包裡照樣照到附近的人）→ 25 以上：antirad 一支（−100），還超過 25 再一支 → 器官損傷用 thiamine 加快恢復"
+               note="Neurotrauma 下不扣生命、沒有圖示，健康掃描器 25 以上才看得到；每秒只退 0.02。50 以上會反覆癲癇昏迷（約 10 秒），不要掌舵、爬梯、出艙。消輻靈：醫療加工台 radiotoxin＋stabilozine，或在站點買。CWP 2.20.1 起：25 以上算嚴重（醫官要看）、50 以上或 5 分鐘內昏迷 2 次不派工作；船上沒有藥時醫官會在無線電上說缺什麼" />
     <Procedure id="動脈出血" steps="tourniquet（暫時）→ 開刀 → suture" note="頸動脈與內出血也是開刀後縫合" />
     <Procedure id="心跳停止" steps="CPR 或 adrenaline → 變成心室顫動 → aed → 處理病因（失血、缺氧、氣胸、心包填塞、心臟損傷）" />
     <Procedure id="輸血" steps="止血 → 失血 30 以上先 antibloodloss1 撐血壓（不補血量，可加 ringerssolution 中和酸鹼）→ 失血 45 以上或心室顫動、心跳停止 → 相容血袋"

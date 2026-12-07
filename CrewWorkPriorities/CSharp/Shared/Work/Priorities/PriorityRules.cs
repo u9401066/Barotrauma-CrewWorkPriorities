@@ -101,8 +101,9 @@ namespace CrewWorkPriorities
                     Set(__instance, ref __result, 0f);
                     return;
                 }
-                // Out in the water on a rescue, suited: the way in is with the patient, not alone.
-                if (original > 0f && OutsideRescue.KeepsOut(character))
+                // Out in the water on a rescue, suited: the way in is with the patient, not alone. The same for whoever
+                // welds a breach from outside (WeldReach), until it turns back.
+                if (original > 0f && (OutsideRescue.KeepsOut(character) || WeldReach.KeepsOut(character)))
                 {
                     Set(__instance, ref __result, 0f);
                     return;

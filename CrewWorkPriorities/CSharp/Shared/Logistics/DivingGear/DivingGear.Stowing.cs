@@ -78,7 +78,7 @@ namespace CrewWorkPriorities
             if (suit == null) { reason = "沒穿"; return false; }
             if (suit.HasTag(Tags.DivingGearWearableIndoors) || !suit.IsInteractable(character)) { reason = "室內可穿"; return false; }
             if (now < state.NextStow) { reason = $"退避中（{state.NextStow - now:0} 秒）"; return false; }
-            if (character.IsLowInOxygen || !Loadout.OnOwnSub(character) || OutsideRescue.IsRescuer(character)) { reason = "缺氧/不在自己船/救援中"; return false; }
+            if (character.IsLowInOxygen || !Loadout.OnOwnSub(character) || OutsideRescue.IsRescuer(character) || WeldReach.OutsideWelder(character)) { reason = "缺氧/不在自己船/救援或船外焊補中"; return false; }
             // Badly hurt or unfit by Neurotrauma's signs: the suit stays on until treated (in play a crewman in respiratory
             // trouble walked off to stow his suit at 54 while his own care ranked 47.5).
             if (Casualty.IsWounded(character) || Triage.OffDuty(character)) { reason = "傷勢嚴重，治療前不收"; return false; }

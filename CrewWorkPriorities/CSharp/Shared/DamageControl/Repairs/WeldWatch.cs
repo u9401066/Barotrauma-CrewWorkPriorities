@@ -15,8 +15,11 @@ namespace CrewWorkPriorities
     /// bots stood 31 s and 53 s at the last breach without closing it. A managed bot within twice its reach whose gap hasn't
     /// got smaller for <see cref="Stall"/> seconds puts it down and says why (an order only gets the line); vanilla then
     /// ignores the gap until it next reselects the job, so the give-up is counted here (TaskSpawner.LeakGivenUp): the bot
-    /// tries once more and is held off it after two, and a gap found out of reach twice, by anyone, is held for the whole
-    /// crew (live run 135: outside damage control nothing counted, and each bot in turn stood under the same hole).
+    /// tries once more and is held off it after two (live run 135: outside damage control nothing counted, and each bot
+    /// in turn stood under the same hole). 2.20.1: "within reach" is measured by vanilla's own number (twice 186 px for
+    /// the welding tool), whatever <see cref="WeldReach"/> tells the bot; a gap beyond the beam, or welded under the
+    /// longer reach without getting smaller, isn't counted per bot any more but judged there for the whole crew at once
+    /// (2.20.0 held it after two finds, for three minutes: in play the bots came back to the same three holes 34 times).
     /// </summary>
     internal static class WeldWatch
     {
@@ -24,8 +27,6 @@ namespace CrewWorkPriorities
 
         /// <summary>Seconds within twice the reach without the gap getting smaller.</summary>
         internal const double Stall = 15.0;
-        private static readonly Identifier WeldingTag = "weldingequipment".ToIdentifier();
-
         private sealed class State
         {
             public Gap Gap;
@@ -59,7 +60,7 @@ namespace CrewWorkPriorities
         {
             if (!Config.Enabled || !Dispatch.Settings.Enabled || !Config.IsAuthority || c.IsIncapacitated || !Config.IsManagedBot(c) || manager.CurrentObjective is not AIObjectiveFixLeaks leaks ||
                 leaks.SubObjectives.FirstOrDefault() is not AIObjectiveFixLeak fix || fix.Leak == null || fix.getWeldingTool != null || fix.refuelObjective != null ||
-                c.Inventory?.FindItemByTag(WeldingTag, recursive: true)?.GetComponent<RepairTool>() is not RepairTool tool)
+                WeldReach.LeakTool(c) is not RepairTool tool)
             {
                 states.Remove(c);
                 return;
@@ -67,7 +68,7 @@ namespace CrewWorkPriorities
             var gap = fix.Leak;
             double now = Timing.TotalTime;
             if (!states.TryGetValue(c, out var s) || s.Gap != gap) { states[c] = s = new State { Gap = gap, Best = gap.Open }; }
-            float reach = tool.CalculateReach(c);
+            float reach = WeldReach.VanillaReach(tool, c), limit = WeldReach.LimitFor(tool, c, gap);
             float d = Vector2.Distance(gap.WorldPosition, c.AnimController.AimSourceWorldPos);
             // Only within vanilla's own give-up distance: farther out the go-to is still on its way.
             if (d > 2f * reach)
@@ -90,24 +91,25 @@ namespace CrewWorkPriorities
             var hull = gap.linkedTo.OfType<Hull>().FirstOrDefault();
             string room = Storage.HullName(hull);
             float height = hull == null ? 0f : gap.WorldPosition.Y - (hull.WorldRect.Y - hull.WorldRect.Height);
-            // Out of reach from where the path ends (not a weld that is blocked): the next welder's reach is the same.
-            bool beyond = OutOfReach(d, reach, fix.operateObjective != null);
-            bool held = false, forAll = false;
-            if (!ordered) { held = TaskSpawner.LeakGivenUp(c, gap, beyond, out forAll); }
-            DebugConsole.NewMessage($"[CWP 損管] {c.Name}：{room} 的破洞焊了 {Stall:0} 秒沒進展（開口 {gap.Open:0.00}、距離 {d:0}px／焊槍可及 {reach:0}px、離地板 {height:0}px、" +
+            // Beyond the beam from where the path ends, or the beam on it for nothing (not a weld that is blocked): the next
+            // welder's reach is the same, so the weld reach judges it for everyone (and says so on the radio).
+            bool wasHeld = WeldReach.Holds(gap);
+            bool forAll = wasHeld || WeldReach.Stalled(c, fix, tool, d, ordered);
+            bool held = !ordered && !forAll && TaskSpawner.LeakGivenUp(c, gap);
+            DebugConsole.NewMessage($"[CWP 損管] {c.Name}：{room} 的破洞焊了 {Stall:0} 秒沒進展（開口 {gap.Open:0.00}、距離 {d:0}px／光束可及 {limit:0}px、原版判定 {reach:0}px、離地板 {height:0}px、" +
                 $"{(gap.IsHorizontal ? "牆上" : "地板或天花板")}、正在 {Doing(c, fix)}、焊槍到破洞之間先碰到 {FirstBody(tool, gap)}）→ " +
-                (ordered ? "有命令，照做" : forAll ? "搆不到，已經兩次 → 3 分鐘內全船不再派人去" : held ? "第二次了 → 3 分鐘內不再派他去" : "先放下"), Color.Orange);
+                (ordered ? "有命令，照做" : forAll ? $"搆不到 → 全船擱置（{WeldReach.Label(WeldReach.Of(gap)?.Method ?? WeldReach.Method.None)}）" : held ? "第二次了 → 3 分鐘內不再派他去" : "先放下"), Color.Orange);
             if (ordered) { return; }
             fix.Abandon = true;
             states.Remove(c);
-            Speech.Say(c, Talk.Help, Topic.Damage, forAll ? $"{room}的破洞太高搆不到，從裡面補不了，先做別的。" : $"{room}的破洞我焊不到，先做別的，誰能過去補一下？", $"cwpweld{gap.ID}", 120f, crew: true);
+            if (!forAll) { Speech.Say(c, Talk.Help, Topic.Damage, $"{room}的破洞我焊不到，先做別的，誰能過去補一下？", $"cwpweld{hull?.ID}", 120f, crew: true); }
         }
 
         /// <summary>
-        /// The gap is farther than the welder reaches and it isn't welding (its path ended short of it): out of reach for
-        /// anyone with the same tool, not a weld something blocks. Checked by cwp:selftest.
+        /// The gap is farther than the beam gets to (<see cref="WeldReach.Limit"/>) and it isn't welding (its path ended short
+        /// of it): out of reach for anyone with the same tool, not a weld something blocks. Checked by cwp:selftest.
         /// </summary>
-        internal static bool OutOfReach(float distance, float reach, bool welding) => !welding && distance > reach;
+        internal static bool OutOfReach(float distance, float limit, bool welding) => !welding && distance >= limit;
 
         /// <summary>What the fix is doing: walking (its path finished, unreachable, or still going), or welding.</summary>
         private static string Doing(Character c, AIObjectiveFixLeak fix)

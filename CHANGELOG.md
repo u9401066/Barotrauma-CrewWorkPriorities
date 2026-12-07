@@ -4,6 +4,93 @@ All notable changes. Versions before 2.6.0 targeted Barotrauma 1.13; from 2.6.0 
 plugin. The in-game documentation (`priorities.xml`, Traditional Chinese) has the full notes per version.
 [繁體中文](CHANGELOG.zh-TW.md)
 
+## [2.20.1] - 2026-12-07
+
+From a real session (campaign, K-01, Neurotrauma CS 2.0.18 and about 80 mods): "nearly the whole crew was dying and
+nobody said of what". The captain brought an EK Mods *Incendium Fuel Rod* back from a wreck and stored it in a cabinet
+in engineering. That item's effect is "always, everyone within 1.25 m: radiation sickness +2 a second", and vanilla
+applies an item's Always effects wherever it is, a cabinet or a bag included. The crew stowed loot in the cabinets next
+to it 119 times in 25 minutes. Neurotrauma's radiation sickness takes no vitality, shows no icon, fades 0.02 a second,
+damages lungs, bones and organs above 25 and causes seizures from 50 (ten seconds out cold, again and again). There was
+no antirad aboard; the one bottle of another mod's pills was carried around as clutter. The medic ran to every seizure,
+had nothing to give and left; 187 console lines said "nothing usable", and the captain was told nothing.
+Not caused by the mod updates of that morning: radiation sickness is the same code in Neurotrauma 2.0.14h1 and 2.0.18.
+
+**Tested** on a dedicated server without players (K-01, Neurotrauma CS 2.0.18, runs 138-140): all 498 self-test checks
+pass, and so do `radiation`, `radiation nomeds`, `radiation off`, `breachorder high beam|water|outside|none`,
+`ntcare infection`, `operate ribs`, `bed breath`, `breachorder ballast threat`, `escape`, `minecover cover` and `medrules`
+(67 checks). `breachorder high foam` can't be set up on the K-01 (no dry room high enough) and wasn't run. Three things
+were fixed during these runs: the outside weld went round the sub's bounding box and never reached the spot outside the
+breach; the medic's standby ended every time a patient fainted, and blood typing and tidying took it for walks; the
+`radiation` scenario needed five bots (four will do now). Known issues carried over from 2.20.0: a hostile outside a
+breach isn't guarded against, and `burn reactor order` loses a bot to pressure. Anything with human players aboard
+needs reports from real play.
+
+### Added
+- **Radiation sources aboard** (`<Hazards aboard="true" dose="50">`, `Exploration/Hazards/Hazards.Aboard.cs`): an item
+  whose own Always effect irradiates whoever is near, wherever it lies (found by what it does). Once someone's
+  radiation rises within its reach the crew knows it: said on the radio once (the item, the room, the cabinet or who
+  carries it, "take it apart or throw it out"), every bot goes round it, stops at its edge and drops the trip after 8 s,
+  nothing is stowed into containers in its reach, and a bot standing in it leaves (`AIObjectiveLeaveHazard`). Only a job
+  with a clock goes in: a player's order, an escape, and for bots below `dose` radiation a fire, a fight, someone down,
+  damage control in a crisis. Whoever wears gear that takes nine tenths of it isn't kept out. A rise nothing explains
+  (three seconds in a row) makes a learned place for `memory` seconds.
+- **Radiation sickness and repeated fainting as vital signs** (Neurotrauma): serious from 25 (the medic looks), critical
+  and off duty from 50 or while it rises; passing out twice within five minutes with vitality left is critical too.
+- **Medical report** (`<MedReport>`, `Medical/Briefing`): the medic says a diagnosis the first time it is with a patient
+  ("確診：X 輻射病 101（缺消輻靈）、肺損傷 62（用 …）"), radios the crew's state when it changes materially (at most every
+  `gap` seconds, again every `interval` while someone is serious), and says once per missing item how to get it (the
+  recipe with what of it is aboard, a store). Console command `cwp_medreport`: the full list, and said now.
+- **The medic stands by** while a serious patient can be given nothing: by the treatment bed, or the worst patient
+  without one, instead of wandering, blood typing or tidying (`standby`); making and fetching medicine still come first,
+  and patients that can be treated are treated, after which it comes back.
+- **Light duty**: a bot off duty by its signs alone that nobody can give anything goes back to its own jobs after 45 s
+  (still no helm, turrets or dispatch), and returns to the medic as soon as something for it can be had.
+- **Borrowed medicine**: what a caregiver needs and only a crewmate carries is asked for (`<Lending>`).
+- **A dose that still works isn't repeated**: an item whose own lasting effect is running on the patient and covers
+  what it is for is not given again (vanilla looks 10 s ahead; a 120 s medicine was given every 2 s).
+- **Neurotrauma contract check**: at the start of a round CWP checks every member it reads by reflection, the settings
+  it reads, the ids of the vital signs and medical.xml's ids, and prints `[CWP 相容] Neurotrauma 2.0.18：… 都對得上`, or
+  one red line per problem with what it costs; a version newer than the one checked (2.0.18) is noted.
+- medical.xml: antirad for radiation sickness (from 25; two in the kit, made by the medic when the ingredients are
+  aboard), a procedure note for radiation.
+- Dev harness: `cwp:scenario radiation [nomeds|off]`, and self-test checks for all of the above.
+
+### Changed
+- A Neurotrauma seizure's ten seconds out cold is no reason for a medic to run there with nothing to give, and isn't
+  "passing out soon".
+- The "nothing usable" line names what the patient has and what is missing.
+- "Not aboard: …" names the most effective missing item first (it used to follow the list order and named a beer).
+- In wrecks an Always source inside a cabinet is recognised as the item it is, and radiation is never a "mild" hazard.
+
+### Fixed
+- "約 5 秒後昏迷" said about someone already out cold: Neurotrauma's unconsciousness marker (a paralysis at its maximum)
+  was taken for a paralysis about to peak.
+- Neurotrauma 2.0.18: the tamponade is cleared by drainage unless `NT_OpenCloseTamponade` is on (then by opening and
+  closing); CWP's table had the 2.0.13 meaning (the other way round), which hid the drainage entry by default.
+- medical.xml: alien blood's note (it no longer adds blood loss since 2.0.14; still never used).
+
+### Weld reach (breaches high up in tall rooms)
+In play, three small holes in the K-01's reactor room ceiling stayed open a whole session while the bots took turns standing
+under them, 34 times. Vanilla decides a welder's reach from a number that adds the arm's length in metres to pixels: 186 px for
+the welding tool, while its beam ends about 245 px from the shoulder and only has to touch the wall. A player aiming up seals
+such a breach; a bot was stopped by that number.
+- Weld reach (`<WeldReach>`): a bot whose path ends under a breach beyond vanilla's reach but within the beam's welds it from
+  where it stands (8 s of that without the breach getting smaller counts as a miscalculation).
+- A breach beyond the beam is judged once and held for the whole crew, then in this order: swum up to when the water is deep
+  enough, waited for when the water gets there within 90 s, a foam grenade in a crisis, someone in a diving suit welding it
+  from outside; only then is it left alone, with one radio line saying why and what would work.
+- Welding from outside (`AIObjectiveOutsideWeld`): not during a fight, while the sub moves, or with a hostile no turret covers
+  within 20 m of the breach; back in for a hostile close by, little air or health, no way there, or no progress. The way
+  there is searched round the hull as it really is and the rock near it (`WeldReach.Route`: a 1.5 m grid joined by rays
+  as wide as a swimmer, planned again every 3 s); walled in outside, the bot is back within 6 s and says why.
+- No welder is sent to a breach whose spot is inside a known hazard (radiation, a discharge coil…) until it has passed (unless
+  the room is about to be lost and the hazard doesn't kill).
+- A foam grenade is dropped straight under the breach (it had to be within 2 m, so never for a ceiling) and may be used for a
+  single breach nothing else reaches (still in a crisis only).
+- The weld watch now only handles blocked welds; "held for everyone after two finds, for three minutes" is replaced by the weld reach.
+- `cwp:scenario breachorder high beam|water|foam|outside|none`; 19 more self-test checks (WeldChecks).
+
 ## [2.20.0] - 2026-12-04
 
 Part 1 of the medical core, from the death analysis of a real session (with Neurotrauma): a crewman shot in the torso

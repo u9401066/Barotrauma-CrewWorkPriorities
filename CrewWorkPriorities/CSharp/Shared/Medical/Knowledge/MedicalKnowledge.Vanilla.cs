@@ -152,6 +152,7 @@ namespace CrewWorkPriorities
                 string why = Avoided(item, where) is string avoid ? avoid
                     : fit <= 0f ? "血型不合或還沒驗"
                     : donor && ForDrawnBlood(item, health) ? "剛捐過血"
+                    : DoseRunning(item, health) ? "上一劑還在作用"
                     : Blocked(item, health, on, limb, user);
                 if (why == null) { continue; }
                 suitability.Remove(item);
@@ -245,7 +246,7 @@ namespace CrewWorkPriorities
                 // As the step engine sees it: the treatment after the step has to be one this medic can get.
                 var first = o.Steps.FirstOrDefault(r => !IsSurgical(r) && Stocked(r.Item, medic, patient));
                 var unskilled = o.Open.FirstOrDefault(r => !IsSurgical(r) && Aboard(r.Item) && !Skilled(r, medic, health));
-                var missing = o.Open.Where(r => !IsSurgical(r) && !Aboard(r.Item)).Select(r => ItemName(r.Item)).Distinct().Take(2).ToList();
+                var missing = o.Open.Where(r => !IsSurgical(r) && !Aboard(r.Item)).OrderByDescending(r => r.Effect).Select(r => ItemName(r.Item)).Distinct().Take(2).ToList();
                 var unreachable = o.Open.Where(r => !IsSurgical(r) && Aboard(r.Item) && !Stocked(r.Item, medic, patient)).Select(r => ItemName(r.Item)).Distinct().Take(2).ToList();
                 string need = Chronic(a) is string note ? note
                     : helping.Count == 0 ? "不知道怎麼治"

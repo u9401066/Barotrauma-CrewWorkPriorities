@@ -237,8 +237,31 @@ These mistakes have led to wrong conclusions before:
   X, so a drifting sub doesn't count as walking. Not comparable with run 128's numbers.
 - **breachorder**: a power job the dispatch only holds (its hold or margin) is not counted as touching the reactor
   first (`調度保留反應爐 N 秒` shows it apart). `tail` opens one more hole within reach as damage control is about to end
-  and checks that sealing it stays ahead of routine repairs and is done within 60 s; `high` opens one out of the
-  welders' reach and checks that it is put down within 18 s, held after two tries, and the others sealed.
+  and checks that sealing it stays ahead of routine repairs and is done within 60 s. `high` is its own set of runs
+  (2.20.1, below); what this and the run-135 notes say about `high` is the 2.20.0 test it replaces.
+- **breachorder high** (2.20.1, the weld reach; from a session where three small holes in the K-01's reactor room
+  ceiling, 222 px from the aim point against vanilla's 186, were stood under 34 times and never sealed). A hole high in
+  the tallest dry room and two ordinary ones elsewhere, all reported to the crew at +2 s. `beam` (the default): the hole
+  is above vanilla's reach from the floor and within the beam's; passes when it is sealed within 60 s, the bot welded
+  under the longer reach (`照光束距離焊`), no verdict was given and no foam grenade was used (`crisis` forces a crisis
+  and hands out a grenade first, to prove that). The other variants count the beam as no longer than vanilla's for the
+  run (`WeldReach.TestBeamCap`), so the same ceiling stands in for one really out of reach. `water`: the room's water
+  is held at 60 px and raised at +25 s to what a swimmer needs (outside and foam are off): a verdict within 25 s, no
+  more than 20 s under the hole before the water, released within 5 s of the water, sealed within 60 s of it. `foam`
+  (a small hole, a crisis forced through `DamageControl.TestCrisisUntil`, one grenade in a bot's pocket): the verdict
+  is foam, exactly one grenade is used, sealed within 120 s. `outside` (a small hole, no crisis): the verdict is
+  outside and someone was out there as the welder, sealed within 270 s, everyone aboard at the end. `none` (outside and
+  foam off): judged within 10 s of the first bot getting there, once, and no more than 20 s under the hole in the whole
+  run (it stays open; that isn't judged). Every run also checks: nobody at one gap for 20 s without progress, the other
+  holes sealed, nobody down and nobody's oxygen at 0. `off` switches the weld reach off for the run and is expected to
+  fail (compare in the same round, after `cwp:fixall`). The last line reads `情境 breachorder high … 結果：…｜通過 N、
+  失敗 M`; a run that can't be set up (no dry room high enough, no welding tool) ends `結果：略過 … 通過 0、失敗 0`.
+  The holes are small in `foam`, `outside` and `none` (`open=0.15`, an opening of 0.03, like the session's) so the room
+  doesn't flood meanwhile. Run live on the K-01 (runs 138-140): `beam`, `water`, `outside` and `none` pass; `foam` can't
+  be set up there (no dry room high enough: `略過`). The pure parts (the reach, the wall's depth, the water needed, the
+  way chosen, the route round a hull with a tower, the foam's drop spot) are in `WeldChecks`. `outside` swims a route
+  searched round the real hull (`[CWP 船外焊補] … 繞船殼游過去：N 段`); a spot walled in outside ends the trip with
+  `找不到游到破洞外側的路` and the run fails.
 - **burn**: the fire is kept at least (40 + grow × t) / flames px wide each whoever sprays it, so the "can't win" verdict
   is the expected end and the checks are about containing it: the verdict only after the whole team sprayed (up to two
   hands added; with fewer spraying, after 10 s) or when a boundary door was about to be in the flames' reach (`門`), at
@@ -261,6 +284,17 @@ These mistakes have led to wrong conclusions before:
   lies out of the flames' reach in the room next door and its burns are held where the scenario put them (Neurotrauma's
   after-burn killed run 128's patient, placed inside the reach); the fire team is one bot so the doctor isn't sent to the
   fire (if it is: `略過`). `病人在火焰範圍外、一直活著` makes the run valid.
+- **radiation** (2.20.1, Neurotrauma; passes on run 140) needs a medical doctor, three other bots and a cabinet away from
+  the bed. A fuel rod is put into the cabinet and taken for a source (the harness adds the radiation itself: +2 a second
+  within 1.5 m, so no modded item is needed), one bot is put next to it, two get radiation sickness 80 and 60 (one, at 80,
+  in a crew of four), the last is sent to the cabinet with the harness's go-to at the priority of ordinary work (40). Every variant passes when: the source is found within 15 s (someone's
+  radiation rose within its reach), the bot beside it is out of its reach within 5 s of that (at most 5 s inside
+  afterwards), the bot sent to the cabinet spends at most 2 s in its reach, the medic said at least one diagnosis and one
+  crew report, and the two patients spend at most 3 s steering, at a turret or welding while off duty. Default (three
+  antirad on the medic): both are below 25 by the end and at least one antirad is left. `nomeds` (every item that treats
+  radiation sickness is removed from the round): the report named a missing item, the medic stood by and moved less than
+  8 m in the last 30 s, and a patient went to light duty. `off` switches the report and the aboard hazards off: the control, which passes when nothing is found,
+  diagnosed or reported. The last line is `情境 radiation … 結果：…｜通過 N、失敗 M`. The pure rules are in `cwp:selftest`.
 - **ntcare** (2.20.0, Neurotrauma) needs a medical doctor and a bot that isn't one; it clears both bots' afflictions and
   puts the antibiotics or thiamine on the doctor. `infection` (abdominal infection 10) and `sepsis` (20) pass when the
   doctor is at the patient within 60 s, the patient becomes a casualty and is never sent back while unfit, does no turret,

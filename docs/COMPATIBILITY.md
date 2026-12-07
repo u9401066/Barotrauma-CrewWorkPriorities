@@ -87,6 +87,17 @@ What can differ from sub to sub:
   Neurotrauma, where no blood pack can be made aboard, the medic also keeps a blood bank at sea (`<BloodBank>`): it draws
   blood from healthy bots of the crew (never from a player; from an escort passenger only in an emergency), and a donor's
   drawn blood isn't given back. Without Neurotrauma it does nothing.
+  Checked against **Neurotrauma CS 2.0.18** (2.20.1; before that 2.0.13 and 2.0.14h1). CWP reads Neurotrauma's plugin by
+  reflection and names its afflictions and items by id, so at the start of every round it checks all of that and prints
+  `[CWP 相容] Neurotrauma <version>：…`: one green line when everything is there, a red line per missing member or id
+  with what it costs, and a note when the installed version is newer than the one checked. What 2.0.18 changed for CWP:
+  the tamponade is cleared by drainage unless `NT_OpenCloseTamponade` is on, bleeding turns into blood loss at half the
+  former rate (vanilla's own update is skipped), two new settings that are off by default. Radiation sickness, seizures
+  and the health scanner are unchanged.
+- **Items that irradiate from inside a container** (EK Mods' Incendium Fuel Rod: +2 a second within 1.25 m, always):
+  with Neurotrauma that radiation never wears off by itself. CWP finds such an item aboard once someone is caught by
+  it, says where it is and keeps the bots away (`<Hazards aboard>`), but only you can get rid of it: take it apart or
+  throw it out.
 - **Other bot AI mods** (that rewrite objective priorities, following or combat) may fight over the same decisions. The
   compatibility report names them; disable one side's overlapping feature.
 - Bot chat lines and console logs are in Traditional Chinese (English lines in progress).

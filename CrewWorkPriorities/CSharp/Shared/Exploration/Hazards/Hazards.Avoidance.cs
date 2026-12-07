@@ -49,6 +49,12 @@ namespace CrewWorkPriorities
             if (!Settings.Enabled) { return false; }
             if (TooDeep(goTo, bot)) { return true; }
             if (hazards.Count == 0 || bot.AIController is not HumanAIController ai) { return false; }
+            // Aboard: where it is going is in one, and it is nearly there (the last steps are made without a path).
+            if (goTo.Target is ISpatialEntity goal && Vector2.DistanceSquared(goal.WorldPosition, bot.WorldPosition) < 500f * 500f && At(bot) == null &&
+                At(bot, goal.WorldPosition, Hull.FindHull(goal.WorldPosition, bot.CurrentHull, useWorldCoordinates: true)) is Hazard there && there.Aboard)
+            {
+                return Stop(goTo, bot, there);
+            }
             var path = ai.PathSteering?.CurrentPath;
             if (ai.SteeringManager != ai.PathSteering || path == null || path.Unreachable || path.Finished || path.CurrentNode == null) { return false; }
             // Already in it: getting out is another matter.
@@ -102,6 +108,24 @@ namespace CrewWorkPriorities
             }
             wait.Last = now;
             if (now < wait.PassUntil) { return false; }
+            if (ahead.Aboard)
+            {
+                // Our own sub: through it only with a reason that has a clock; other work gives this trip up.
+                if (Justified(bot, out string why))
+                {
+                    wait.PassUntil = now + PassTime;
+                    DebugConsole.NewMessage($"[CWP 危害] {bot.Name} 穿過 {ahead.Reason} 的範圍：{why}", Color.Orange);
+                    return false;
+                }
+                if (now - wait.Since > AboardWait)
+                {
+                    // The same wait goes on (no "stops at" line again when the job sends it straight back).
+                    wait.Since = now;
+                    DropTrip(goTo, bot, ahead);
+                }
+                bot.AIController.SteeringManager.Reset();
+                return true;
+            }
             bool desperate = bot.IsLowInOxygen || (DivingGear.WornDivingGear(bot, out float tank) != null && tank < 10f);
             if (!ahead.Lethal && (desperate || (!goTo.IsFollowOrder && now - wait.Since > WaitLimit)))
             {
