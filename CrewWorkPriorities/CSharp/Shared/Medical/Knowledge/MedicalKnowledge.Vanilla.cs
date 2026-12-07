@@ -25,7 +25,7 @@ namespace CrewWorkPriorities
     internal static partial class MedicalKnowledge
     {
         /// <summary>&lt;Medical&gt;: how bots use the medical knowledge.</summary>
-        internal static class Settings
+        internal static partial class Settings
         {
             /// <summary>Bots use medical.xml and Neurotrauma's own tables, not only the items' declared treatments.</summary>
             public static bool Use = true;
@@ -37,6 +37,14 @@ namespace CrewWorkPriorities
             public static bool Craft = true;
             /// <summary>What a treatment needs first is done first (a bandage before the cast, a painkiller before the wrench).</summary>
             public static bool Steps = true;
+            /// <summary>A missing ingredient that a fabricator makes from what is aboard is made first.</summary>
+            public static bool Chains = true;
+            /// <summary>A missing ingredient is had by deconstructing something medical.xml lists as expendable.</summary>
+            public static bool Salvage = true;
+            /// <summary>Nothing worth more than this (its base price) is deconstructed, listed or not.</summary>
+            public static float SalvageMax = 300f;
+            /// <summary>What a player carried is left alone this many seconds after it left their hands.</summary>
+            public static float SalvageWait = 300f;
 
             public static void Load(SectionReader r)
             {
@@ -46,6 +54,12 @@ namespace CrewWorkPriorities
                 KitCount = (int)r.Float("kit", 2f, 0f, 20f);
                 Craft = r.Bool("craft", true);
                 Steps = r.Bool("steps", true);
+                Chains = r.Bool("chains", true);
+                Salvage = r.Bool("salvage", true);
+                SalvageMax = r.Float("salvagemax", 300f, 0f, 100000f);
+                SalvageWait = r.Float("salvagewait", 300f, 0f, 3600f);
+                LoadLearning(r);
+                LoadDerivation(r);
             }
         }
 
@@ -65,13 +79,16 @@ namespace CrewWorkPriorities
                 var list = __instance.TreatmentSuitabilities;
                 foreach (var r in c.Remedies)
                 {
+                    // A derived item's harm goes on the list too (as vanilla's morphine for an overdose), so a patient
+                    // who already has it scores it lower (MedicalKnowledge.Derived.cs).
+                    if (r.Source == Source.Derived && r.Effect != 0f) { list = list.SetItem(WroteDerived(r.Item), r.Effect); continue; }
                     if (r.Source == Source.Declared || r.Effect <= 0f) { continue; }
                     if (!list.TryGetValue(r.Item, out float had) || had < r.Effect) { list = list.SetItem(r.Item, r.Effect); }
                 }
                 if (list != __instance.TreatmentSuitabilities)
                 {
                     __instance.TreatmentSuitabilities = list;
-                    __instance.HasTreatments = true;
+                    __instance.HasTreatments = list.Values.Any(v => v > 0f);
                 }
             }
             catch (Exception e) { ModLog.Error("MedicalKnowledge.Refresh", e); }
@@ -85,9 +102,15 @@ namespace CrewWorkPriorities
         /// </summary>
         public static void SuitabilityPostfix(AfflictionPrefab __instance, Item item, ref float __result)
         {
-            if (__result > 0f || item == null || !Active) { return; }
+            if (item == null || !Active) { return; }
             try
             {
+                // Learnt this round not to help with it (Efficacy): it counts for nothing against it for a managed rescuer.
+                if (__result > 0f)
+                {
+                    if (Efficacy.Useless(item.Prefab.Identifier, __instance.Identifier) && AskedAbout(item) != null) { __result = 0f; }
+                    return;
+                }
                 var health = AskedAbout(item);
                 var id = item.Prefab.Identifier;
                 float own = OwnEffect(__instance, id, health, health != null ? asked.Limb : null);
@@ -102,8 +125,10 @@ namespace CrewWorkPriorities
         /// <summary>
         /// For a managed rescuer, from <see cref="FirstAidRules.CriticalTreatmentPostfix"/>: adds what Neurotrauma keeps
         /// from vanilla bots, then drops whatever mustn't be used on this patient and limb, or by this user (a cast
-        /// without the skill: it is used up whether it works or not), then adds what has to come first
-        /// (MedicalKnowledge.Steps.cs: the bandage under the cast, the painkiller before the wrench).
+        /// without the skill: it is used up whether it works or not; one that would only treat what is being watched,
+        /// <see cref="Watch"/>, or what it was learnt not to help with, <see cref="Efficacy"/>), then adds what has to come
+        /// first (MedicalKnowledge.Steps.cs: the bandage under the cast, the painkiller before the wrench), and ranks
+        /// another mod's item below the proven ones.
         /// </summary>
         public static void Adjust(CharacterHealth health, Dictionary<Identifier, float> suitability, Limb limb, Character user)
         {
@@ -116,6 +141,8 @@ namespace CrewWorkPriorities
                 return;
             }
             var on = Present(health, limb).ToList();
+            // Being watched (Watch: small wounds that heal by themselves): nothing added, and nothing offered only for them.
+            var watched = WatchedOn(patient, on, user);
             // No limb: the whole patient (what to fetch), and each entry is checked where it would go (a tourniquet is
             // never for the torso, but it is for this patient's leg: without this it was never fetched).
             LimbType? where = limb?.type;
@@ -123,12 +150,13 @@ namespace CrewWorkPriorities
             // starts lower (an abdominal infection at 5: vanilla waits for 10): treated when a known remedy allows it.
             foreach (var a in on)
             {
-                if (a.Prefab.IsBuff || Of(a.Identifier) is not Condition c) { continue; }
+                if (a.Prefab.IsBuff || Of(a.Identifier) is not Condition c || watched?.Contains(a) == true) { continue; }
                 bool suppressed = a.Prefab.TreatmentThreshold > a.Prefab.MaxStrength;
                 if (!suppressed && !Early(c, a)) { continue; }
                 foreach (var r in c.Remedies)
                 {
-                    if (r.Source == Source.Declared || r.Effect <= 0f || (!suppressed && r.From <= 0f) || !Holds(r, health, on, limb) || !Skilled(r, user, health)) { continue; }
+                    if (r.Source == Source.Declared || r.Effect <= 0f || (!suppressed && r.From <= 0f) || Efficacy.Useless(r.Item, a.Identifier) ||
+                        !Holds(r, health, on, limb) || !Skilled(r, user, health)) { continue; }
                     suitability[r.Item] = suitability.GetValueOrDefault(r.Item) + r.Effect * a.Strength / 100f;
                     added.Add((patient, r.Item));
                 }
@@ -153,6 +181,9 @@ namespace CrewWorkPriorities
                     : fit <= 0f ? "血型不合或還沒驗"
                     : donor && ForDrawnBlood(item, health) ? "剛捐過血"
                     : DoseRunning(item, health) ? "上一劑還在作用"
+                    : Worn(item, user, patient) ? "物品耐久不夠，沒有作用"
+                    : OnlyForWatched(item, on, watched) ? "先觀察"
+                    : OnlyForUseless(item, on) ? "沒有效果"
                     : Blocked(item, health, on, limb, user);
                 if (why == null) { continue; }
                 suitability.Remove(item);
@@ -162,6 +193,8 @@ namespace CrewWorkPriorities
             AddSteps(health, suitability, limb, user);
             // Last: on an opened patient (surgery) nobody's first aid closes or works on the opened limbs.
             LockOpened(health, suitability);
+            // Another mod's item below the proven ones for the same affliction (Efficacy.Origin.cs).
+            RankForeign(health, on, limb, user, suitability);
         }
 
         /// <summary>
@@ -232,13 +265,15 @@ namespace CrewWorkPriorities
             foreach (var a in health.GetAllAfflictions().Where(a => a.Strength >= 5f).OrderByDescending(a => a.Strength))
             {
                 if (Of(a.Identifier) is not Condition c || Ignored(a.Identifier) || !c.Matters || (c.Danger <= 0f && a.Strength < 20f)) { continue; }
+                // Being watched (Watch): not left over, it heals by itself (the watch said so when it began).
+                if (Watch.Watched(patient, a, medic)) { continue; }
                 // Hidden ones only when they are Neurotrauma's vital signs (Triage): the medic was at the patient (2.20.0: the
                 // report left out the failing organs and the infection that killed him).
                 if (c.Hidden && !Triage.IsSign(a)) { continue; }
                 Lookup(health, usable, medic, health.GetAfflictionLimb(a));
                 // Something to give for it that this medic can get, or a step towards that (the bandage for the cast): not
                 // left over.
-                if (usable.Any(p => p.Value > 0f && (Treats(p.Key, a) || IsStep(p.Key, a, health, medic)) && Stocked(p.Key, medic, patient))) { continue; }
+                if (usable.Any(p => p.Value > 0f && !Efficacy.Useless(p.Key, a.Identifier) && (Treats(p.Key, a) || IsStep(p.Key, a, health, medic)) && Stocked(p.Key, medic, patient))) { continue; }
                 var helping = Helping(c);
                 var o = Options(helping, health, a);
                 // Too little of it yet (blood loss below 30), or nothing to do about it there (a dirty bandage on a limb without a wound).
@@ -246,14 +281,14 @@ namespace CrewWorkPriorities
                 // As the step engine sees it: the treatment after the step has to be one this medic can get.
                 var first = o.Steps.FirstOrDefault(r => !IsSurgical(r) && Stocked(r.Item, medic, patient));
                 var unskilled = o.Open.FirstOrDefault(r => !IsSurgical(r) && Aboard(r.Item) && !Skilled(r, medic, health));
-                var missing = o.Open.Where(r => !IsSurgical(r) && !Aboard(r.Item)).OrderByDescending(r => r.Effect).Select(r => ItemName(r.Item)).Distinct().Take(2).ToList();
+                var missing = o.Open.Where(r => !IsSurgical(r) && r.Source != Source.Derived && !Aboard(r.Item)).OrderByDescending(r => r.Effect).Select(r => ItemName(r.Item)).Distinct().Take(2).ToList();
                 var unreachable = o.Open.Where(r => !IsSurgical(r) && Aboard(r.Item) && !Stocked(r.Item, medic, patient)).Select(r => ItemName(r.Item)).Distinct().Take(2).ToList();
                 string need = Chronic(a) is string note ? note
-                    : helping.Count == 0 ? "不知道怎麼治"
+                    : helping.Count == 0 ? BannedNote(c) ?? "不知道怎麼治"
                     : first != null ? (CouldUse(first, medic) ? FirstNeed(first, health, a, medic, brief: false) : SkillNeed(first, health, a, medic, brief: false))
                     : unskilled != null ? SkillNeed(unskilled, health, a, medic, brief: false)
                     : missing.Count > 0 ? $"船上沒有 {string.Join("、", missing)}{(helping.Any(IsSurgical) ? "，不然要開刀" : "")}"
-                    : unreachable.Count > 0 ? $"{string.Join("、", unreachable)} 在別人身上或鎖著，拿不到"
+                    : unreachable.Count > 0 ? $"{string.Join("、", unreachable)} 在別人身上、鎖著或還在機器裡，拿不到"
                     : o.Waiting != null ? (o.Waiting.Temporary && o.Waiting.Then.Length > 0 ? $"已先用 {ItemName(o.Waiting.Item)} 暫時處置，之後要{o.Waiting.Then}" : $"已用過 {ItemName(o.Waiting.Item)}，等它見效")
                     : o.Late != null ? $"超過 {o.Late.UpTo:0}，{ItemName(o.Late.Item)} 沒用了{(helping.Any(IsSurgical) ? "，要開刀" : "")}"
                     : o.Forbidden != null ? $"有 {ForbiddenNames(o.Forbidden, health)}，不能用 {ItemName(o.Forbidden.Item)}"
@@ -264,9 +299,9 @@ namespace CrewWorkPriorities
             return parts.Count > 0 ? string.Join("、", parts) : null;
         }
 
-        /// <summary>One is aboard our sub or on one of us (bags too).</summary>
+        /// <summary>One is aboard our sub or on one of us (bags too); a banned one never counts.</summary>
         private static bool Aboard(Identifier item) =>
-            Item.ItemList.Any(i => !i.Removed && i.Prefab.Identifier == item &&
+            !ItemBans.Banned(item) && Item.ItemList.Any(i => !i.Removed && i.Prefab.Identifier == item &&
                 (WorldState.IsCrewSub(i.Submarine) || (i.GetRootInventoryOwner() is Character owner && owner.IsOnPlayerTeam)));
 
         private static string Name(Identifier affliction) => AfflictionPrefab.Prefabs.TryGet(affliction, out var p) ? p.Name.Value : affliction.Value;
@@ -308,24 +343,27 @@ namespace CrewWorkPriorities
         /// Worth treating: 10 or more (and at least its treatment threshold), not a symptom, and something known treats it.
         /// One kept from vanilla bots (threshold above its maximum: a bandage, a tourniquet or a cast that is on) only counts
         /// when CWP knows a treatment of its own for it (the arterial cut), so nobody cuts a bandage off. CWP's entries
-        /// only count from their strength on (blood from 45 blood loss) and while nothing there rules them out where the
+        /// only count from their strength on (blood from 40 blood loss) and while nothing there rules them out where the
         /// affliction is (a cast already on that limb, the same drug still working, streptokinase with a stroke: else the
         /// medic stood by the patient with nothing to give). Surgery alone counts (so the medic comes and says so), unless
         /// something given already is working on it (a cast). The blood loss of a donor just drawn for the blood bank, and
         /// the faster heartbeat that follows it, don't count (<see cref="BloodBank.ExemptFrom"/>): they go away by
         /// themselves, and giving the blood back made the draw useless (an AED for the heartbeat stunned the donor).
         /// </summary>
-        private static bool NeedsCare(Affliction a, CharacterHealth health)
+        private static bool NeedsCare(Affliction a, CharacterHealth health, Character rescuer = null)
         {
             if (a.Prefab.IsBuff || Of(a.Identifier) is not Condition k || k.Symptom || a.Strength < Math.Min(10f, EarliestFrom(k))) { return false; }
             if (BloodBank.ExemptFrom(health.Character, a)) { return false; }
+            // Being watched (Watch): it heals by itself, so it is no reason to go (unless the rescuer was ordered to).
+            if (Watch.Watched(health.Character, a, rescuer)) { return false; }
             bool suppressed = a.Prefab.TreatmentThreshold > a.Prefab.MaxStrength;
             // Below vanilla's threshold only for an entry whose from says so (an abdominal infection from 1).
             if (!suppressed && a.Strength < a.Prefab.TreatmentThreshold && !Early(k, a)) { return false; }
             bool surgery = false, done = false, needless = NeedlessHere(k.Remedies, health, a);
             foreach (var r in k.Remedies)
             {
-                if (r.Effect <= 0f) { continue; }
+                // Learnt this round not to help with it (Efficacy): no reason to go.
+                if (r.Effect <= 0f || Efficacy.Useless(r.Item, a.Identifier)) { continue; }
                 if (r.Source == Source.Declared)
                 {
                     // A declaration is replaced by CWP's own entry for the same item, and counts for nothing where CWP's
@@ -357,9 +395,5 @@ namespace CrewWorkPriorities
             Lookup(patient.CharacterHealth, usable, medic, null);
             return usable.Any(p => p.Value > 0f && Aboard(p.Key));
         }
-
-        public static string UseSummary() =>
-            !Settings.Use ? "醫療知識：bot 只用物品自己宣告的治療" : $"醫療知識：bot 也用 medical.xml 與 Neurotrauma 的資料｜本回合補上 {added.Count} 次、擋掉 {dropped.Count} 次" +
-            $"、排入前置步驟 {stepped.Count} 組（傷患×物品{(Settings.Steps ? "" : "；前置步驟關閉")}）｜{(Settings.SafeBlood ? "輸血照驗過的血型，沒驗過只用 O-" : "血袋不限血型")}";
     }
 }

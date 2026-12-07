@@ -12,6 +12,8 @@ namespace CrewWorkPriorities
             /// <summary>Keep one bot at a turret while under way (not docked, not at an outpost).</summary>
             public static bool Watch = true;
             public static float WatchPriority = 50f;
+            /// <summary>Seconds of one watch shift before the next on the roster takes over (0 = no rotation: one watcher until called away).</summary>
+            public static float Shift = 480f;
             /// <summary>In combat, move better gunners to more threatened turrets close by.</summary>
             public static bool Swap = true;
             public static float SwapRange = 800f;
@@ -44,6 +46,7 @@ namespace CrewWorkPriorities
             {
                 Watch = r.Bool("watch", true);
                 WatchPriority = r.Priority("watchpriority", 50f);
+                Shift = r.Float("shift", 480f, 0f, 7200f);
                 Swap = r.Bool("swap", true);
                 SwapRange = r.Float("swaprange", 800f, 0f, 5000f);
                 SwapSkill = r.Float("swapskill", 10f, 0f, 100f);

@@ -50,12 +50,12 @@ namespace CrewWorkPriorities
             if (NtBridge.Present && conditions.TryGetValue(BloodLoss, out var bloodloss))
             {
                 var universal = BloodTypes.PackFor("o_negative");
-                if (ItemPrefab.Prefabs.ContainsKey(universal) && !kit.ContainsKey(universal)) { Use(universal, bloodloss.Prefab.Name.Value); }
+                if (ItemPrefab.Prefabs.ContainsKey(universal) && !kit.ContainsKey(universal) && !ItemBans.Banned(universal)) { Use(universal, bloodloss.Prefab.Name.Value); }
             }
             // The blood bank's items: as many as its stock and the crew need (they replace medical.xml's and <Medical kit>).
             foreach (var (item, need, purpose) in BloodBank.KitNeeds())
             {
-                if (!ItemPrefab.Prefabs.ContainsKey(item)) { continue; }
+                if (!ItemPrefab.Prefabs.ContainsKey(item) || ItemBans.Banned(item)) { continue; }
                 Use(item, purpose);
                 needs[item] = need;
             }

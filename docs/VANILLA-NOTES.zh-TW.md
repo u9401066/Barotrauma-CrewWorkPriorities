@@ -199,6 +199,14 @@
 - **躺床**：對已經選取的副物品再 `TryInteract` 會取消選取（bot 又起來了）。有 `UserPos` 的 Controller 會先自己把使用者在 X 方向
   帶到位置（自己設 `TargetMovement`，並在 `OnActive` 效果之前就返回），AI 的轉向也在寫 `TargetMovement`：躺的時候要重設轉向。
   `Stun` 會清掉 `SelectedSecondaryItem` 和 `SelectedCharacter`。
+- **bot 不會從製造機、分解機拿東西**：用識別碼或標籤找物品時（`AIObjectiveGetItem.FindTargetItem`），直接容器有 `donttakeitems`
+  標籤的一律跳過；沒有 `AllowStealing` 時 `donttakeitemsunlessemergency` 也跳過。所有製造機和分解機都有 `donttakeitems`，
+  而製造機的成品就生在自己的輸出格（`Fabricator.Fabricate`）。急救（`AIObjectiveRescue`）、補給、抽血都是這樣找，
+  所以做好的東西要有人取出來它們才拿得到；指定單一物品的取物（`MustBeSpecificItem`）不走這個搜尋，拿得到。
+- **採礦任務在回合結束時才判定**：`MineralMission.DetermineCompleted` 用 `EnoughHaveBeenCollected` 數任務自己的礦石
+  有幾個在船員身上或船上，已移除的物品不算（`HasBeenCollected`）；原版沒有任何任務設 `CompleteOnCollection`。
+  這些礦石沒有任何標記（不是 `Illegitimate`，也沒有 `ignorebyai` 標籤），和貨運任務的貨不一樣：拆掉一個當材料，任務就失敗。
+  任務要的種類在 `resourceAmounts`。
 
 ## 火、水和反應爐
 

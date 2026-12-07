@@ -131,7 +131,8 @@ namespace CrewWorkPriorities
             var order = Plan(null, null, F("fracturedskull", 40f), F("arterialcut", 50f, LimbType.RightArm), F("carotidarterialcut", 30f));
             Check("計畫：頸動脈（頭）先於右手動脈；頭部的顱骨一起做", order.Limbs.Count == 2 && order.Limbs[0].Limb == LimbType.Head && order.Limbs[1].Limb == LimbType.RightArm &&
                 order.Limbs[0].Ops.Select(o => o.Id).SequenceEqual(new[] { "carotid", "skull" }), PlanText(order));
-            Check("計畫：內出血 20（門檻 40）→ 不開", Plan(null, null, F("internalbleeding", 20f)).Empty);
+            Check("計畫：內出血 10（門檻 12，2.20.5 以前 40）→ 不開；20 → 軀幹撐開後縫合",
+                Plan(null, null, F("internalbleeding", 10f)).Empty && Plan(null, null, F("internalbleeding", 20f)).Limbs.Count == 1);
             var closed = Plan(null, new HashSet<string> { "aorta" }, F("fracturedribs", 60f));
             Check("計畫：<Surgery procedures> 沒開放肋骨 → 不開，寫出原因", closed.Empty && closed.Skipped.Any(x => x.Contains("沒開放")), PlanText(closed));
             bool All(Identifier _) => true;

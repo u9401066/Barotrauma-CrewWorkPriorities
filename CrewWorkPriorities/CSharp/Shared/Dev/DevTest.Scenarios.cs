@@ -89,6 +89,8 @@ namespace CrewWorkPriorities
             ("ntcare", "infection|sepsis|organs|arrestsuit [off]", "Neurotrauma 的生命徵象（2.20.0）：不是醫師的 bot 生命約 100%，身上只有一種 Neurotrauma 的狀況（infection 腹腔感染 10、sepsis 敗血症 20、organs 心肺 92、肝腎 100、arrestsuit 穿潛水衣呼吸停止），醫官身上放抗生素或硫胺：醫官 60 秒內來（arrestsuit 30 秒，原版找安全處不擋）、抗生素一次一劑（藥效還在時不再給）、病症在退、病人退下來不做砲塔駕駛補洞維修、嚴重時不被送回去工作、organs 的「還剩」說只能移植；off：關掉生命徵象對照", NtCareScenario),
             ("radiation", "[nomeds|off] [time=秒]", "船上的輻射（2.20.1，要 Neurotrauma）：櫃子裡放一個測試用的輻射來源（1.5 公尺內每秒 +2，由測試加上去），一個 bot 站在旁邊、兩個 bot 已經輻射病 80 和 60，另一個 bot 被叫去那個櫃子：來源 15 秒內被找到並通報、站在裡面的人離開、被叫去的人不進去、醫官確診並做醫療回報；預設：醫官身上有 3 支消輻靈 → 兩人都降到 25 以下、不多打；nomeds：拿走船上所有治輻射病的藥 → 回報說缺什麼、醫官在病床或病人旁待命（最後 30 秒幾乎不動）、病人不做掌舵／砲塔／補洞、等不到藥後改做輕的工作；off：關掉醫療回報和船上危害對照（預期不過）", RadiationScenario),
             ("scanner", "helmet|nohelmet|empty", "醫官的健康掃描器（2.20.0）：先拿走醫官的掃描器；helmet：要戴頭盔（強制）、旁邊有掃描器和頭盔 → 掃描器收在背包、戴上頭盔；nohelmet：頭戴式就戴上、手持式帶著；empty：身上的掃描器電池格是空的、遠處有充飽的電池 → 協作的人送來（或等 90 秒後醫官自己拿）、最後有電；一開始沒電不算有掃描器；掃描器不佔手", ScannerScenario),
+            ("watch", "[off]", "先觀察再治療（2.20.5，要 Neurotrauma）：一個不是醫官的 bot 兩手撕裂傷 12（會自己好）→ 40 秒內沒有人去治療（包括自己）、兩處都在觀察；左手加到 30（超過上限 25）→ 15 秒內有人去治療；off：關掉觀察對照（第一項預期失敗）", WatchScenario),
+            ("rounds", "[noscanner] [time=秒]", "巡房（2.20.5）：間隔當成已過、所有人當成沒看過，離醫官最遠的 bot 加肝損傷 40（Neurotrauma；隱藏、掃描器才看得到、還不到嚴重）；醫官沒有能用的掃描器就給一台，noscanner：拿走掃描器 → 醫官有空就開始巡、巡得完、有掃描器時那個人算檢查過而且被確診，沒有時紀錄寫明只看外表", RoundsScenario),
             ("smoke", "[closed] [off]", "兩個房間外起火（沒有煙霧偵測器）：聞不聞得到煙、有沒有人照著煙找到火；closed：起火房間的門關著", SmokeScenario),
             ("blast", "", "沒人看得到的房間裡爆炸（沒有傷害）：誰聽到、有沒有人去看", p => NoiseScenario(p, blast: true)),
             ("knock", "", "沒人看得到的房間外殼被撞：誰聽到、有沒有人去看", p => NoiseScenario(p, blast: false)),
@@ -113,7 +115,17 @@ namespace CrewWorkPriorities
         {
             if (Submarine.MainSub == null) { Log("沒有進行中的回合", Color.Orange); return; }
             var found = Scenarios.FirstOrDefault(s => s.Name == name);
-            if (found.Run != null) { found.Run(parts); return; }
+            if (found.Run != null)
+            {
+                // No ward round in the middle of another scenario (it would take the medic off what that one times).
+                Rounds.TestOff = name != "rounds";
+                // Every other scenario counts on immediate treatment (medrules asks on fresh afflictions, selfcare's light cuts).
+                Watch.TestOff = name != "watch";
+                // Afflictions set by hand would teach that the treatments didn't help (Efficacy): nothing is learnt.
+                Efficacy.TestOff = true;
+                found.Run(parts);
+                return;
+            }
             Log($"cwp:scenario <名稱> [選項]，共 {Scenarios.Length} 個（都可以加 real、nofix）：", Color.Orange);
             foreach (var s in Scenarios) { Log($"  {s.Name}{(s.Options.Length > 0 ? " " + s.Options : "")}：{s.What}", Color.Orange); }
         }

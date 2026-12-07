@@ -18,6 +18,8 @@ namespace CrewWorkPriorities
         public bool? IdleCleanup;
         public float? SelfCare;
         public bool? FirstAid;
+        /// <summary>Share of the turret watch rotation (watch="1"; 0 = only when nobody else can), so jobs can stand more or fewer turns; null = inherited, else 1.</summary>
+        public float? Watch;
 
         public TaskEntry Find(AIObjective objective, out int rank)
         {

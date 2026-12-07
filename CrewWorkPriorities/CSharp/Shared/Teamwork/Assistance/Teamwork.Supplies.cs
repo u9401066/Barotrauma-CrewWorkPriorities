@@ -64,8 +64,9 @@ namespace CrewWorkPriorities
                 if (!Config.IsManagedBot(medic) || !WorldState.IsInside(medic, mainSub) || medic.Inventory == null || IsHelper(medic)) { continue; }
                 // The medic hurt as well doesn't count itself; somebody else must need it.
                 if (!patients.Any(p => p != medic)) { continue; }
-                if (Carries(medic, i => ItemCatalog.Of(i)?.IsMedicine == true && i.Condition > 0f)) { continue; }
-                if (TrySupply(medic, $"medic:{medic.ID}", i => ItemCatalog.Of(i) is ItemFacts info && info.IsMedicine && i.Condition > 0f && Treating(info),
+                // A banned item (medical.xml <Ban>, 2.20.5) is no medicine: neither what the medic carries nor what is brought.
+                if (Carries(medic, i => ItemCatalog.Of(i)?.IsMedicine == true && i.Condition > 0f && !ItemBans.Banned(i.Prefab))) { continue; }
+                if (TrySupply(medic, $"medic:{medic.ID}", i => ItemCatalog.Of(i) is ItemFacts info && info.IsMedicine && i.Condition > 0f && Treating(info) && !ItemBans.Banned(i.Prefab),
                     "醫療用品", "身上沒有藥了，傷患還在等", now, Kind.MedicSupply, MedicCooldown)) { return; }
             }
         }

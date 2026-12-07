@@ -13,8 +13,9 @@ namespace CrewWorkPriorities
     /// &lt;Pack mod="…"&gt; is only read while a package of that name is enabled, so the file can cover any number of mods
     /// and their add-ons. Besides treatments: what an item makes that the mod's code adds (&lt;Produce&gt;: the state a
     /// later step requires), what never to use (&lt;Avoid&gt;), when nobody treats (&lt;Hold&gt;), what isn't a problem
-    /// (&lt;Ignore&gt;), what only a hospital cures (&lt;Chronic&gt;) and procedures. A wrong id or element is reported
-    /// (cwp_medical), the rest is still read.
+    /// (&lt;Ignore&gt;), what only a hospital cures (&lt;Chronic&gt;), what may be deconstructed for an ingredient
+    /// (&lt;Salvage&gt;), what heals by itself while it is small (&lt;Watch&gt;), corrections to what is derived from
+    /// an item's own effects (&lt;Derive&gt;), items banned from the game (&lt;Ban&gt;, read by ItemBans) and procedures. A wrong id or element is reported (cwp_medical), the rest is still read.
     /// </summary>
     internal static partial class MedicalKnowledge
     {
@@ -22,11 +23,13 @@ namespace CrewWorkPriorities
 
         private static void LoadTable()
         {
+            watchRows.Clear();
             if (!File.Exists(TablePath))
             {
                 tableWarnings.Add("找不到 medical.xml");
                 return;
             }
+            leastCondition.Clear();
             XDocument doc;
             try { doc = XDocument.Load(TablePath); }
             catch (Exception e)
@@ -62,6 +65,10 @@ namespace CrewWorkPriorities
                         case "Open": OpenElement(e); break;
                         case "Operation": OperationElement(e); break;
                         case "Chronic": ChronicElement(e); break;
+                        case "Salvage": SalvageElement(e); break;
+                        case "Watch": WatchElement(e); break;
+                        case "Derive": DeriveElement(e); break;
+                        case "Ban": BanElement(e, mods); break;
                         default: tableWarnings.Add($"medical.xml：不認得 <{e.Name.LocalName}>"); break;
                     }
                 }
@@ -106,7 +113,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// &lt;Treat item="…" affliction="…" limb skill strict medic eased easedskill requires forbids given givenanywhere ifany temporary
-        /// then note effect from upto orwith kit /&gt;
+        /// then note effect from upto orwith mincondition kit /&gt;
         /// </summary>
         private static void Treat(XElement e)
         {
@@ -119,6 +126,7 @@ namespace CrewWorkPriorities
             }
             float effect = float.TryParse((string)e.Attribute("effect"), out float f) ? f : 50f;
             bool kit = KitAttribute(e, out int kitNeed);
+            float worn = Number(e, "mincondition", 0f);
             foreach (var id in afflictions)
             {
                 if (!conditions.TryGetValue(id, out var c))
@@ -157,7 +165,10 @@ namespace CrewWorkPriorities
                         UpTo = float.TryParse((string)e.Attribute("upto"), NumberStyles.Float, CultureInfo.InvariantCulture, out float upto) ? upto : 0f,
                         MedicOnly = (bool?)e.Attribute("medic") ?? false,
                         OrWith = (string)e.Attribute("orwith") ?? "",
+                        MinCondition = worn,
                     });
+                    // The item itself does nothing below it, whatever it is used for.
+                    if (worn > 0f) { leastCondition[item] = Math.Max(worn, leastCondition.GetValueOrDefault(item)); }
                 }
             }
         }

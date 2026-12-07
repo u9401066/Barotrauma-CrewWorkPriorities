@@ -292,8 +292,11 @@ namespace CrewWorkPriorities
             if (pneumothorax == null || torso == null || !ItemPrefab.Prefabs.ContainsKey("drainage".ToIdentifier())) { return; }
             var offered = Ask(p, u, torso);
             float drain = MedicalKnowledge.OwnEffect(pneumothorax.Prefab, "drainage".ToIdentifier(), p.CharacterHealth, torso);
-            Check("氣胸 40、胸腔沒打開：用針頭，不用引流（挑藥評分也不算引流）", Offers(offered, "needle") && !Offers(offered, "drainage") && drain <= 0f,
-                $"{Offered(offered)}｜引流評分 {drain:0}");
+            // 2.20.5: the needle is strict (a failed check damages the organs and is tried again): only by someone with medical 20.
+            var needle = MedicalKnowledge.RemediesFor(pneumothorax.Identifier).FirstOrDefault(r => r.Item == "needle" && r.Source == MedicalKnowledge.Source.Table);
+            bool steady = needle == null || MedicalKnowledge.Skilled(needle, u);
+            Check($"氣胸 40、胸腔沒打開：{(steady ? "用針頭" : $"{u.Name} 技能不到 {needle.Skill}，不插針")}，不用引流（挑藥評分也不算引流）",
+                Offers(offered, "needle") == steady && !Offers(offered, "drainage") && drain <= 0f, $"{Offered(offered)}｜引流評分 {drain:0}");
             var open = Afflict(p, "retractedskin", 100f, t);
             offered = Ask(p, u, torso);
             drain = MedicalKnowledge.OwnEffect(pneumothorax.Prefab, "drainage".ToIdentifier(), p.CharacterHealth, torso);

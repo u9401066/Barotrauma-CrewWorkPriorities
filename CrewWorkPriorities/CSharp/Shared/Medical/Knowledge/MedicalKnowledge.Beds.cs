@@ -182,28 +182,42 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// What on the patient only surgery cures, as far as the crew can know (<paramref name="scans"/>: a health scanner
-        /// looked): the same filters as the "left over" report (strength, worth treating, not ignored, not a symptom), an
-        /// entry that needs an opened patient helps, and nothing else that isn't only temporary (a bandage on ribs, the
-        /// needle, a tourniquet) is there to get for <paramref name="viewer"/> (null: aboard). The surgical states themselves
-        /// (an incision) aren't needs. Strongest first.
+        /// looked): the same filters as the "left over" report (strength, worth treating, not ignored, not a symptom) or
+        /// an operation written for it at this strength (<see cref="WorthSurgery"/>), an entry that needs an opened
+        /// patient helps, and nothing else that isn't only temporary (a bandage on ribs, the needle, a tourniquet) is there
+        /// to get for <paramref name="viewer"/> (null: aboard) or on already and working (a cast: with the last one used
+        /// up, a broken leg in its cast was "for surgery"). The surgical states themselves (an incision) aren't needs.
+        /// Strongest first.
         /// </summary>
         internal static List<Affliction> SurgicalNeeds(Character patient, Character viewer, bool scans)
         {
             var list = new List<Affliction>();
             var health = patient?.CharacterHealth;
             if (health == null || patient.IsDead || !Active) { return list; }
-            foreach (var a in health.GetAllAfflictions().Where(a => a.Strength >= 5f && !a.Prefab.IsBuff).OrderByDescending(a => a.Strength))
+            foreach (var a in health.GetAllAfflictions().Where(a => a.Strength > 0f && !a.Prefab.IsBuff).OrderByDescending(a => a.Strength))
             {
                 if (SurgicalStates.Contains(a.Identifier.Value) || Of(a.Identifier) is not Condition c || Ignored(a.Identifier) || !c.Matters) { continue; }
-                if (!Visible(a, scans) || (c.Danger <= 0f && a.Strength < 20f) || a.Strength < a.Prefab.TreatmentThreshold && a.Prefab.TreatmentThreshold <= a.Prefab.MaxStrength) { continue; }
+                bool treated = a.Strength >= a.Prefab.TreatmentThreshold || a.Prefab.TreatmentThreshold > a.Prefab.MaxStrength;
+                if (!Visible(a, scans) || !WorthSurgery(a.Strength, c.Danger, treated, Operated(a))) { continue; }
                 var helping = Helping(c);
                 // An entry that needs an opened patient and applies at this strength (the abdominal wash only above 20).
                 if (!helping.Any(r => IsSurgical(r) && Enough(r, health))) { continue; }
-                if (helping.Any(r => !IsSurgical(r) && !r.Temporary && Enough(r, health) && Stocked(r.Item, viewer, patient))) { continue; }
+                if (helping.Any(r => !IsSurgical(r) && !r.Temporary && Enough(r, health) && (Stocked(r.Item, viewer, patient) || StandingFor(r, health, a) == Fit.Given))) { continue; }
                 list.Add(a);
             }
             return list;
         }
+
+        /// <summary>
+        /// The pure rule of <see cref="SurgicalNeeds"/>: an affliction an operation is written for at this strength
+        /// (<paramref name="operated"/>) always counts; anything else from 5 on, from 20 when it costs no vitality, and
+        /// from where vanilla would treat it (<paramref name="treated"/>). Until 2.20.5 the last three applied to
+        /// everything, and most of Neurotrauma costs no vitality: a pneumothorax the needle holds at 15 (its vanilla
+        /// threshold is 30), a ruptured aorta (strength 1) and internal bleeding below 20 never were reasons to go to
+        /// the bed, whatever their &lt;Operation from&gt; said. Checked by cwp:selftest.
+        /// </summary>
+        internal static bool WorthSurgery(float strength, float danger, bool treated, bool operated) =>
+            operated || (strength >= 5f && (danger > 0f || strength >= 20f) && treated);
 
         /// <summary>The states an opened patient has (an incision, retracted skin, drilled bones, a clamp).</summary>
         internal static IReadOnlyList<string> SurgeryStates => SurgicalStates;

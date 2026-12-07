@@ -8,7 +8,8 @@ namespace CrewWorkPriorities
     /// <summary>
     /// The operation planner (phase 2 of surgery), pure: from what is on a patient (<see cref="Finding"/>: affliction,
     /// strength, limb) and medical.xml's &lt;Operation&gt; rows it decides which operations are needed and on which limb
-    /// (torso and head ones on the real Torso or Head, never Waist or Jaw; the arm or leg one is on), the limbs in order
+    /// (torso and head ones on the real Torso or Head, never Waist or Jaw; the arm or leg one is on; not a limb that has
+    /// what the row says it mustn't, a cast), the limbs in order
     /// of their most urgent operation (life threats first), and several operations on one limb sharing one opening. What a
     /// surgeon can't do (skill, missing items) is taken out afterwards (<see cref="Restrict"/>). The self-test drives it
     /// with made-up afflictions.
@@ -74,12 +75,14 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The plan for these findings. <paramref name="settingOn"/>: whether a Neurotrauma setting is on (an operation
-        /// with unless="…" that is on isn't done); <paramref name="allowed"/>: the operation ids allowed (null: all).
+        /// with unless="…" that is on isn't done); <paramref name="allowed"/>: the operation ids allowed (null: all). A row's
+        /// without="…" (a cast) only keeps it off a limb nothing else opens: the incision takes the cast off.
         /// </summary>
         internal static OpPlan PlanFor(IEnumerable<Finding> findings, IReadOnlyList<MedicalKnowledge.OperationRow> rows, Func<string, bool> settingOn, ICollection<string> allowed)
         {
             var plan = new OpPlan();
             var list = findings.ToList();
+            List<(MedicalKnowledge.OperationRow Row, LimbType Limb)> deferred = null;
             foreach (var row in rows.OrderBy(r => r.Rank))
             {
                 var hits = list.Where(f => row.Afflictions.Contains(f.Id) && f.Strength >= row.From).ToList();
@@ -103,10 +106,23 @@ namespace CrewWorkPriorities
                         plan.Skipped.Add($"{row.Name}（不知道在哪個部位）");
                         continue;
                     }
+                    // Being dealt with there already (a cast on that limb): nothing to operate on, unless something else
+                    // opens that limb anyway (decided below, once every row is placed).
+                    if (row.Without.Length > 0 && list.Any(f => f.Strength > 0f && Normalise(f.Limb) == limb && row.Without.Contains(f.Id)))
+                    {
+                        (deferred ??= new List<(MedicalKnowledge.OperationRow, LimbType)>()).Add((row, limb));
+                        continue;
+                    }
                     var lp = plan.Limbs.FirstOrDefault(l => l.Limb == limb);
                     if (lp == null) { plan.Limbs.Add(lp = new LimbPlan { Limb = limb }); }
                     if (!lp.Ops.Contains(row)) { lp.Ops.Add(row); }
                 }
+            }
+            // Neurotrauma's scalpel takes the cast (and the bandage) off the limb it cuts: a limb opened for something else
+            // loses its cast, so what the cast was holding (the fracture) is fixed under that same opening.
+            foreach (var (row, limb) in deferred ?? Enumerable.Empty<(MedicalKnowledge.OperationRow, LimbType)>())
+            {
+                if (plan.Limbs.FirstOrDefault(l => l.Limb == limb) is LimbPlan opened && !opened.Ops.Contains(row)) { opened.Ops.Add(row); }
             }
             foreach (var lp in plan.Limbs) { lp.Ops.Sort((a, b) => a.Rank.CompareTo(b.Rank)); }
             plan.Limbs.Sort((a, b) => a.Rank != b.Rank ? a.Rank.CompareTo(b.Rank) : a.Limb.CompareTo(b.Limb));

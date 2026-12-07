@@ -31,9 +31,9 @@ namespace CrewWorkPriorities
             }
         };
 
-        public enum Source { Declared, Table, Neurotrauma, Learned }
+        public enum Source { Declared, Table, Neurotrauma, Learned, Derived }
 
-        private static readonly string[] SourceNames = { "物品宣告", "medical.xml", "Neurotrauma", "觀察學到" };
+        private static readonly string[] SourceNames = { "物品宣告", "medical.xml", "Neurotrauma", "觀察學到", "自動判讀" };
 
         /// <summary>One way to treat an affliction: an item, under what conditions.</summary>
         internal sealed class Remedy
@@ -81,7 +81,7 @@ namespace CrewWorkPriorities
             public string Then = "", Note = "";
             /// <summary>The affliction it is for (set when added).</summary>
             public Identifier For;
-            /// <summary>Only from this strength of <see cref="For"/> on (blood only from 45 blood loss)…</summary>
+            /// <summary>Only from this strength of <see cref="For"/> on (blood only from 40 blood loss)…</summary>
             public float From;
             /// <summary>Only up to this strength of <see cref="For"/> (0: no limit; antibiotics clear an infection up to 20).</summary>
             public float UpTo;
@@ -89,6 +89,8 @@ namespace CrewWorkPriorities
             public bool MedicOnly;
             /// <summary>…unless one of these is there (fibrillation, cardiac arrest).</summary>
             public string OrWith = "";
+            /// <summary>The item does nothing below this condition (Neurotrauma's ice pack below 25); 0: any.</summary>
+            public float MinCondition;
 
             /// <summary>The same rule for another item (another of Neurotrauma's wrenches).</summary>
             public Remedy CopyFor(Identifier item, Source source)
@@ -172,8 +174,11 @@ namespace CrewWorkPriorities
             tableWarnings.Clear();
             bloodPacks.Clear();
             producers.Clear();
+            ResetSalvage();
             ResetBeds();
             devices.Clear();
+            ResetDerived();
+            ResetBans();
             try
             {
                 foreach (var prefab in AfflictionPrefab.Prefabs)
@@ -199,6 +204,7 @@ namespace CrewWorkPriorities
                 AddDeclared();
                 LoadTable();
                 if (NtBridge.Present) { AddNeurotrauma(); }
+                AddDerived(); // what declares nothing and has no row: by its own effects
                 // Last: only the states the entries above ask for are looked for in the items.
                 ScanProducers();
                 IndexSteps();
@@ -267,8 +273,8 @@ namespace CrewWorkPriorities
             {
                 foreach (var pack in bloodPacks)
                 {
-                    Add(bloodloss, new Remedy { Item = pack, Effect = 100f, Source = Source.Neurotrauma, From = 45f, OrWith = "fibrillation,cardiacarrest",
-                        Note = "血型要相容；失血 45 以上（或心室顫動、心跳停止）才用，30–45 先打食鹽水" });
+                    Add(bloodloss, new Remedy { Item = pack, Effect = 100f, Source = Source.Neurotrauma, From = 40f, OrWith = "fibrillation,cardiacarrest",
+                        Note = "血型要相容；失血 40 以上（或心室顫動、心跳停止）才用，30–40 先打食鹽水" });
                 }
             }
             if (conditions.TryGetValue("dislocation".ToIdentifier(), out var dislocation))
@@ -290,13 +296,22 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>Adds the remedy unless the same item from the same source is there already.</summary>
+        /// <summary>
+        /// Adds the remedy unless that item from that source is there already (one item's different cases: <see cref="SameCase"/>) or it is banned (2.20.5).
+        /// </summary>
         private static void Add(Condition c, Remedy remedy)
         {
             remedy.For = c.Prefab.Identifier;
-            if (c.Remedies.Any(r => r.Item == remedy.Item && r.Source == remedy.Source)) { return; }
-            c.Remedies.Add(remedy);
+            if (c.Remedies.Any(r => r.Item == remedy.Item && r.Source == remedy.Source && (r.Source != Source.Table || SameCase(r, remedy)))) { return; }
+            if (!Banned(c, remedy)) { c.Remedies.Add(remedy); }
         }
+
+        /// <summary>
+        /// Two entries for the same item and affliction are the same case (the second is a repeat): the same strengths,
+        /// limb and requirements. Plastiseal on a burn up to 50 and, on an opened limb, on one above 50 are two cases.
+        /// Checked by cwp:selftest.
+        /// </summary>
+        internal static bool SameCase(Remedy a, Remedy b) => a.From == b.From && a.UpTo == b.UpTo && a.Limb == b.Limb && a.Requires == b.Requires;
 
         /// <summary>The ways known to treat it, best first (only those that help).</summary>
         public static IEnumerable<Remedy> RemediesFor(Identifier affliction) =>

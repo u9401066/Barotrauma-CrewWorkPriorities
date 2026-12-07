@@ -311,8 +311,17 @@ namespace CrewWorkPriorities
         internal static bool OnOwnSub(Character character) =>
             character.Submarine is Submarine sub && sub.TeamID == character.TeamID && !sub.Info.IsOutpost;
 
-        /// <summary>Loose items or items in containers on our own non-outpost sub; never from someone else's hands.</summary>
-        internal static bool IsRestockSource(Item item, Character character)
+        /// <summary>
+        /// Loose items or items in containers on our own non-outpost sub; never from someone else's hands, and never a
+        /// banned item (medical.xml &lt;Ban&gt;, 2.20.5): every fetch for gear, ammunition, medicine or an ingredient asks here.
+        /// </summary>
+        internal static bool IsRestockSource(Item item, Character character) => !ItemBans.Banned(item.Prefab) && OursToTake(item, character);
+
+        /// <summary>
+        /// <see cref="IsRestockSource"/> whatever the ban list says: the medic may still take a banned item to the
+        /// deconstructor (MedicalCrafting's salvage).
+        /// </summary>
+        internal static bool OursToTake(Item item, Character character)
         {
             // Cargo-mission items and outpost goods: vanilla bots of the crew never take them (stealing; delivery fails).
             if (item.Illegitimate) { return false; }

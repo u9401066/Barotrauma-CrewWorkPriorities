@@ -273,6 +273,17 @@ To read a class yourself: `ilspycmd -t Barotrauma.AIObjectiveGoTo DedicatedServe
   Controller with `UserPos` first walks its user into place in X, setting `TargetMovement` itself and returning before
   its `OnActive` effects, while AI steering writes `TargetMovement` too: reset the steering while lying. `Stun` clears
   `SelectedSecondaryItem` and `SelectedCharacter`.
+- **Bots never take from a fabricator or a deconstructor:** a search by identifier or tag
+  (`AIObjectiveGetItem.FindTargetItem`) skips every item whose direct container has the `donttakeitems` tag, and without
+  `AllowStealing` also `donttakeitemsunlessemergency`. Every fabricator and deconstructor is tagged `donttakeitems`,
+  and a fabricator makes into its own output (`Fabricator.Fabricate`). First aid (`AIObjectiveRescue`), restocking and
+  the blood draw all search that way, so what is made stays out of their reach until someone takes it out; a get-item
+  for one specific item (`MustBeSpecificItem`) doesn't run that search and takes it.
+- **A mining mission is decided when the round ends:** `MineralMission.DetermineCompleted` counts
+  (`EnoughHaveBeenCollected`) how many of its own ore items are in a crew member's inventory or aboard, and a removed
+  item doesn't count (`HasBeenCollected`); no vanilla mission sets `CompleteOnCollection`. The ore has no mark (not
+  `Illegitimate`, no `ignorebyai` tag), unlike a cargo mission's goods: deconstructing one for its materials fails the
+  mission. `resourceAmounts` has the kinds asked for.
 
 ## Fire, water and the reactor
 

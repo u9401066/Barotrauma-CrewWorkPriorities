@@ -29,20 +29,39 @@ namespace CrewWorkPriorities
             watch = created;
             awaySince = double.NaN;
             lastNote = null;
+            // A new shift: its own clock, and the roster lists it from now on.
+            stint = 0.0;
+            stayNoted = double.NaN;
+            if (!stood.ContainsKey(bot)) { stood[bot] = 0.0; }
             return true;
         }
 
-        /// <summary>Ends the watch. In combat the turret task stays (the profile's gunnery takes it over).</summary>
+        /// <summary>
+        /// Ends the watch. In combat the turret task stays (the profile's gunnery takes it over); in peace the bot is no
+        /// gunner from this moment on, so the ammunition, armory and recharge work can have it at their next check.
+        /// </summary>
         private static void Release(string reason)
         {
+            CancelIncoming(null);
             if (watcher == null)
             {
                 watch = null;
                 return;
             }
             var manager = ManagerOf(watcher);
-            if (manager != null && watch != null && !WorldState.InCombat) { manager.Objectives.Remove(watch); }
+            if (manager != null && watch != null && !WorldState.InCombat)
+            {
+                manager.Objectives.Remove(watch);
+                foreach (var g in guns.Where(g => g.Gunner == watcher))
+                {
+                    g.Gunner = null;
+                    g.Objective = null;
+                }
+            }
             if (reason != null) { Log($"[CWP] 砲塔值班解除：{reason}", Color.LightGreen); }
+            offAt[watcher] = Timing.TotalTime;
+            stint = 0.0;
+            stayNoted = double.NaN;
             watcher = null;
             watch = null;
             awaySince = double.NaN;

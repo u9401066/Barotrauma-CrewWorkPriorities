@@ -12,8 +12,8 @@ crew that keeps the sub tidy and stocked between fights.
 
 **Contents:** [Features](#features) · [New orders](#new-orders) · [Requirements](#requirements) ·
 [Installation](#installation) · [Settings](#settings) · [Console commands](#console-commands) ·
-[Compatibility](#compatibility) · [How it works](#how-it-works) · [What has been tested](#what-has-been-tested) ·
-[Development](#development)
+[Compatibility](#compatibility) · [Items from other mods](#items-from-other-mods) · [How it works](#how-it-works) ·
+[What has been tested](#what-has-been-tested) · [Development](#development)
 
 ## How it started
 
@@ -121,11 +121,21 @@ CWP doesn't change any game content. It recognises modded weapons, medicine and 
 how bots behave. When the first round starts, it lists any other mod that changes the same methods. Tested mods,
 submarines and known limits are in [COMPATIBILITY](docs/COMPATIBILITY.md).
 
-Nothing has been tested with Neurotrauma, or with other mods that rewrite bot AI.
+The medical features are built against Neurotrauma CS 2.0.18 (see COMPATIBILITY for what was checked). Nothing has been
+tested with other mods that rewrite bot AI.
+
+## Items from other mods
+
+CWP has no list of item names: it reads every item of every enabled mod and uses it by what it does. Medicine by its
+treatment data (or, when its author declared none, by its own effects), weapons by their components and ammo, tools,
+diving gear, tanks and cells by vanilla's tags, cabinets by their tags and the room they stand in, recipes from the
+fabricators. Where that isn't enough, `medical.xml` and `priorities.xml` take corrections per mod (`<Pack mod>`,
+`<Weapon>`, `<Carry>`, `<Job>`). [MOD-ITEMS](docs/MOD-ITEMS.md) explains each area, what is not automatic, a checklist
+for mod authors, and how to find out why an item isn't used (`cwp_meditems`, `cwp_catalog`).
 
 ## How it works
 
-CWP is a C# plugin that LuaCs compiles when the game starts. It patches 69 vanilla methods with
+CWP is a C# plugin that LuaCs compiles when the game starts. It patches 82 vanilla methods with
 [Harmony](https://harmony.pardeike.net/). Whenever vanilla ranks a bot's jobs again, each feature gets a turn:
 
 ```text

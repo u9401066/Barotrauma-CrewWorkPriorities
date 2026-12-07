@@ -12,7 +12,9 @@ namespace CrewWorkPriorities
     /// bot may use (its own, stored aboard, and whatever was left in a fabricator, the player's too), one batch with
     /// <see cref="AIObjectiveFabricate"/>. Why a batch couldn't start is said in the log. Finished items nobody took out
     /// block the next batch: once a job wants that fabricator and they've sat there a while with nobody at it, a free
-    /// bot takes them out and tidying puts them away.
+    /// bot takes them out and tidying puts them away. The deconstructors are ours the same way (2.20.5: what a batch
+    /// lacks is salvaged with <see cref="AIObjectiveSalvage"/>), and what one has put out may be used like anything
+    /// stored aboard.
     /// </summary>
     internal static class Fabrication
     {
@@ -53,15 +55,20 @@ namespace CrewWorkPriorities
         internal static bool InFabricator(Item item) => item.Container?.GetComponent<Fabricator>() != null;
 
         /// <summary>Working fabricators on our subs.</summary>
-        internal static List<Fabricator> Fabricators()
+        internal static List<Fabricator> Fabricators() => Machines().Fabs;
+
+        /// <summary>Working fabricators and deconstructors on our subs, in one look at the items (the medic asks for both every ten seconds).</summary>
+        internal static (List<Fabricator> Fabs, List<Deconstructor> Decons) Machines()
         {
-            var list = new List<Fabricator>();
+            var fabs = new List<Fabricator>();
+            var decons = new List<Deconstructor>();
             foreach (var item in Item.ItemList)
             {
                 if (item.Removed || item.Condition <= 0f || !WorldState.IsCrewSub(item.Submarine)) { continue; }
-                if (item.GetComponent<Fabricator>() is Fabricator fab && fab.InputContainer != null && fab.OutputContainer != null) { list.Add(fab); }
+                if (item.GetComponent<Fabricator>() is Fabricator fab && fab.InputContainer != null && fab.OutputContainer != null) { fabs.Add(fab); }
+                else if (item.GetComponent<Deconstructor>() is Deconstructor d && d.InputContainer != null && d.OutputContainer != null) { decons.Add(d); }
             }
-            return list;
+            return (fabs, decons);
         }
 
         /// <summary>The output can't take what this recipe makes (finished items left in it).</summary>
@@ -69,17 +76,36 @@ namespace CrewWorkPriorities
             !fab.OutputContainer.Inventory.CanProbablyBePut(recipe.TargetItem, recipe.OutCondition * recipe.TargetItem.Health);
 
         /// <summary>
+        /// The output still can't take the batch once these ingredients are taken out of it (2.20.5: an ingredient the
+        /// medic made first sits in the very output its next batch needs, and would block that batch for good).
+        /// </summary>
+        internal static bool OutputBlocked(Fabricator fab, FabricationRecipe recipe, ICollection<Item> leaving) =>
+            OutputBlocked(fab, recipe) && fab.OutputContainer.Inventory.AllItems.Any(i => !leaving.Contains(i));
+
+        /// <summary>
+        /// The fabricators that make this recipe for this bot at all (the recipe known, not used up, the machine usable),
+        /// nearest first; busy ones too.
+        /// </summary>
+        internal static List<Fabricator> Makers(List<Fabricator> fabs, FabricationRecipe recipe, Character bot)
+        {
+            if (recipe.RequiredMoney > 0 || recipe.HideForNonTraitors) { return new List<Fabricator>(); }
+            return fabs.Where(f => f.fabricationRecipes.ContainsKey(recipe.RecipeHash) && !f.MissingRequiredRecipe(recipe, bot) && f.Item.IsInteractable(bot) &&
+                !(f.fabricationLimits.TryGetValue(recipe.RecipeHash, out int left) && left <= 0))
+                .OrderBy(f => Vector2.DistanceSquared(f.Item.WorldPosition, bot.WorldPosition)).ToList();
+        }
+
+        /// <summary>A job wants this fabricator but its output is full: its finished items get taken out.</summary>
+        internal static void Want(Fabricator fab) => wanted[fab] = Timing.TotalTime;
+
+        /// <summary>
         /// The nearest fabricator that makes this recipe for this bot and could start it now: not busy, room in the output.
         /// One that only fails on its output is noted, so its finished items get taken out.
         /// </summary>
         internal static Fabricator FabricatorFor(List<Fabricator> fabs, FabricationRecipe recipe, Character bot)
         {
-            if (recipe.RequiredMoney > 0 || recipe.HideForNonTraitors) { return null; }
-            var able = fabs.Where(f => f.fabricationRecipes.ContainsKey(recipe.RecipeHash) && !f.MissingRequiredRecipe(recipe, bot) && f.Item.IsInteractable(bot) &&
-                !(f.fabricationLimits.TryGetValue(recipe.RecipeHash, out int left) && left <= 0) && f.fabricatedItem == null)
-                .OrderBy(f => Vector2.DistanceSquared(f.Item.WorldPosition, bot.WorldPosition)).ToList();
+            var able = Makers(fabs, recipe, bot).Where(f => f.fabricatedItem == null).ToList();
             var free = able.FirstOrDefault(f => !OutputBlocked(f, recipe));
-            if (free == null && able.Count > 0) { wanted[able[0]] = Timing.TotalTime; }
+            if (free == null && able.Count > 0) { Want(able[0]); }
             return free;
         }
 
@@ -104,15 +130,7 @@ namespace CrewWorkPriorities
             var list = new List<Item>();
             foreach (var item in Item.ItemList)
             {
-                if (item.Removed || !wanted.Contains(item.Prefab) || item.ParentInventory?.Locked == true) { continue; }
-                if (item.GetRootInventoryOwner() != bot)
-                {
-                    // What was left in a fabricator (the player's too) may be used; anything else must be ours to take.
-                    if (!InFabricator(item) && (!Loadout.IsRestockSource(item, bot) || Armory.IsLocked(item, bot) || NoTake(item))) { continue; }
-                    var root = item.GetRootInventoryOwner();
-                    if (!WorldState.IsCrewSub(item.Submarine ?? root?.Submarine)) { continue; }
-                }
-                list.Add(item);
+                if (wanted.Contains(item.Prefab) && Usable(item, bot)) { list.Add(item); }
             }
             var sorted = list
                 .OrderBy(i => i.GetRootInventoryOwner() == bot ? 0 : 1)
@@ -128,6 +146,35 @@ namespace CrewWorkPriorities
                 return n <= most;
             }).ToList();
         }
+
+        /// <summary>
+        /// The bot may use this item as an ingredient: its own, or ours to take aboard and not locked away. What was left
+        /// in a fabricator (the player's too) or put out by a deconstructor may be used, though vanilla tags both machines
+        /// as not to be taken from. A banned item (medical.xml &lt;Ban&gt;, 2.20.5) never, except to be deconstructed
+        /// (<paramref name="salvage"/>: the medic's salvage run, its own rules decide).
+        /// </summary>
+        internal static bool Usable(Item item, Character bot, bool salvage = false)
+        {
+            if (item.Removed || item.ParentInventory?.Locked == true || (!salvage && ItemBans.Banned(item.Prefab))) { return false; }
+            if (item.GetRootInventoryOwner() == bot) { return true; }
+            if (!InFabricator(item) && !Salvaged(item) && (!Loadout.OursToTake(item, bot) || Armory.IsLocked(item, bot) || NoTake(item))) { return false; }
+            return WorldState.IsCrewSub(item.Submarine ?? item.GetRootInventoryOwner()?.Submarine);
+        }
+
+        /// <summary>In a deconstructor's output: what it made of something.</summary>
+        internal static bool Salvaged(Item item) =>
+            item.Container?.GetComponent<Deconstructor>() is Deconstructor d && item.ParentInventory == d.OutputContainer?.Inventory;
+
+        /// <summary>
+        /// Vanilla's search for an item by identifier or tag skips this one: it sits directly in a container tagged as not
+        /// to be taken from (AIObjectiveGetItem.FindTargetItem; every fabricator and deconstructor is tagged so). First
+        /// aid, restocking and the blood draw all search that way, so medicine in a machine's output is out of their
+        /// reach until someone takes it out by hand (review of 2.20.5: the thiamine the medic had just made stayed in
+        /// the medical fabricator while first aid gave up on the patient every minute). The emergency-only tag counts
+        /// too: those searches don't steal.
+        /// </summary>
+        internal static bool NotForTaking(Item item) =>
+            item.Container is Item holder && (holder.HasTag(Tags.DontTakeItems) || holder.HasTag(Tags.DontTakeItemsUnlessEmergency));
 
         private static bool NoTake(Item item)
         {
@@ -163,7 +210,10 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>How many of this item fabricators aboard are making right now.</summary>
-        internal static int Making(Identifier item) => Fabricators().Count(f => f.fabricatedItem?.TargetItem?.Identifier == item);
+        internal static int Making(Identifier item) => Making(Fabricators(), item);
+
+        /// <summary>How many of this item these fabricators are making right now (the list already in hand).</summary>
+        internal static int Making(List<Fabricator> fabs, Identifier item) => fabs.Count(f => f.fabricatedItem?.TargetItem?.Identifier == item);
 
         // ---------------------------------------------------------------- clearing a blocked output
 

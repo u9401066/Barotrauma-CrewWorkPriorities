@@ -8,11 +8,12 @@ namespace CrewWorkPriorities
     /// <summary>Which air gear someone needs, who has it, and handing it over.</summary>
     internal static partial class BuddyAid
     {
-        /// <summary>What the crewmate is missing to breathe; only the downed, and players (bots fetch their own).</summary>
+        /// <summary>What the crewmate is missing to breathe; only the downed, and players (bots fetch their own); aboard or at our outpost.</summary>
         public static Need NeedOf(Character c)
         {
             if (c == null || c.Removed || c.IsDead || !c.NeedsAir || !(c.IsOnPlayerTeam || Passengers.IsPassenger(c)) || c.CurrentHull is not Hull hull) { return Need.None; }
-            if (!WorldState.IsCrewSub(c.Submarine) || c.Inventory == null) { return Need.None; }
+            // Our own outpost too (2.20.5: the captain suffocated in its corridor and nobody brought a mask).
+            if (!Ours(c.Submarine) || c.Inventory == null) { return Need.None; }
             bool downed = c.IsIncapacitated;
             if (!downed && (c.IsBot || !Settings.Players)) { return Need.None; }
             // A downed passenger gets air like a crewmate (their own AI can't fetch it).
@@ -70,9 +71,10 @@ namespace CrewWorkPriorities
             return inv?.FindItem(i => Suitable(i, need) && !WornSlots.Any(s => inv.GetItemInLimbSlot(s) == i), recursive: true);
         }
 
-        /// <summary>Something the helper may fetch for the crewmate: lying aboard our own sub, in nobody's hands.</summary>
+        /// <summary>Something the helper may fetch for the crewmate: lying aboard our own sub or at our own outpost, in nobody's hands.</summary>
         internal static bool Fetchable(Item i, Character helper, Need need) =>
-            Suitable(i, need) && i.GetRootInventoryOwner() is not Character && Loadout.IsRestockSource(i, helper);
+            Suitable(i, need) && i.GetRootInventoryOwner() is not Character &&
+            (Loadout.IsRestockSource(i, helper) || (!i.Illegitimate && WorldState.IsOwnOutpost(i.Submarine)));
 
         /// <summary>
         /// Puts the gear on the downed, or into a conscious player's backpack (at their feet if it's full: a player's

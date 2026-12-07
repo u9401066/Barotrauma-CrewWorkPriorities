@@ -47,13 +47,12 @@ namespace CrewWorkPriorities
             {
                 Check($"整備清單：卡匣＝沒有捐血卡的船員 {plan.NoCard} 人 + 2", Need("bloodcollector") == plan.NoCard + 2, $"卡匣 {Need("bloodcollector")}");
             }
-            var spare = MedicalCrafting.Spare(kit);
-            var usable = MedicalKnowledge.BloodPacks.Where(id => !ItemPrefab.Prefabs.TryGet(id, out var p) || !spare.TryGetValue(p, out int n) || n != 0).ToList();
+            var reserved = MedicalCrafting.Reserved(kit);
+            var usable = MedicalKnowledge.BloodPacks.Where(id => !ItemPrefab.Prefabs.TryGet(id, out var p) || !reserved.TryGetValue(p, out int n) || n != int.MaxValue).ToList();
             Check("醫療製作絕不拿血袋當材料", usable.Count == 0, string.Join(",", usable));
             if (ItemPrefab.Prefabs.TryGet("antibloodloss1".ToIdentifier(), out var saline))
             {
-                int aboard = MedicalKnowledge.CountAboard(saline.Identifier);
-                Check($"醫療製作只用超過需求的食鹽水（船上 {aboard}，留 4）", spare.TryGetValue(saline, out int s) && s == Math.Max(0, aboard - 4), $"可以用 {s}");
+                Check("醫療製作只用超過需求的食鹽水（留 4）", reserved.TryGetValue(saline, out int s) && s == 4, $"留 {s}");
             }
         }
 
@@ -61,7 +60,7 @@ namespace CrewWorkPriorities
         /// "donor": on a bot that isn't a medic (the patient) and a medic, within one frame: blood loss 30 is treated
         /// (saline) until the bot counts as a donor just drawn, then nothing is given for it, it isn't urgent and the
         /// look-over doesn't list it, nor the faster heartbeat after a draw (20; 45 is treated as without a draw);
-        /// fibrillation, 40 blood loss or bleeding end that. When someone needs blood now (45, or 30 with fibrillation).
+        /// fibrillation, 40 blood loss or bleeding end that. When someone needs blood now (40, or 30 with fibrillation).
         /// Who may give (0.5 blood loss, sepsis 0.05, a stasis bag, a mission patient, vitality below 90 %, blood pressure
         /// 80, given lately: not; a max vitality of 80 % or 120 %: yes, the draw stays 30), who may draw (medical 29: not), a
         /// player never; a passenger a second later; then a real draw by Neurotrauma at 80 % max vitality (DonorDraw).

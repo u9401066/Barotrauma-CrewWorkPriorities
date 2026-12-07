@@ -293,10 +293,12 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The entries that help with it, without the declarations CWP's own entry for the same item replaces (Neurotrauma's
-        /// blood packs declare 100 against any blood loss, CWP's count from 45), as <see cref="NeedsCare(Affliction, CharacterHealth)"/> reads them.
+        /// blood packs declare 100 against any blood loss, CWP's count from 40), as <see cref="NeedsCare(Affliction, CharacterHealth)"/> reads them.
+        /// Nor what was learnt this round not to help with it (Efficacy): the reports never ask for it.
         /// </summary>
         private static List<Remedy> Helping(Condition c) =>
-            c.Remedies.Where(r => r.Effect > 0f && !(r.Source == Source.Declared && c.Remedies.Any(o => o.Source != Source.Declared && o.Item == r.Item))).ToList();
+            c.Remedies.Where(r => r.Effect > 0f && !Efficacy.Useless(r.Item, c.Prefab.Identifier) &&
+                !(r.Source == Source.Declared && c.Remedies.Any(o => o.Source != Source.Declared && o.Item == r.Item))).ToList();
 
         /// <summary>For the reports: the entries for one affliction, sorted by how they stand where it is.</summary>
         private sealed class Choices

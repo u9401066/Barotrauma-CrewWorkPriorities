@@ -30,6 +30,8 @@ namespace CrewWorkPriorities
             RescueGate.Register(),
             NeurotraumaCare.Register(),
             MedicalKnowledge.Register(),
+            // Items banned in medical.xml: the stores, the round start's containers, the round's line (the bots ask ItemBans themselves).
+            Bans.Register(),
             MedicalCrafting.Register(),
             BloodTypes.Register(),
             BloodBank.Register(),
@@ -72,6 +74,8 @@ namespace CrewWorkPriorities
             Pockets.Register(),
             Recharge.Register(),
             ReactorFuel.Register(),
+            // Our own outpost's oxygen and fuel machines (Home & Harbor), after the reactor: its hand is never taken.
+            HomePort.Register(),
 
             // The crew among themselves, and their gear.
             Teamwork.Register(),
@@ -124,8 +128,18 @@ namespace CrewWorkPriorities
             RescueFight.Register(),
             Casualty.Register(),
             Triage.Register(),
+            // Small wounds that heal by themselves: their trends and verdicts (after the forecast, before the report reads them).
+            Watch.Register(),
+            // Whether each treatment helped, judged against the trends Watch just sampled; other mods' medical items.
+            Efficacy.Register(),
+            // Other mods' medical items that declare nothing, used by their own effects: the round's console line.
+            Derivation.Register(),
             // What the medic tells the crew (after the signs were sampled this second).
             MedBrief.Register(),
+            // The caregiver's rounds in quiet times (after the report: it asks whether the medic is standing by).
+            Rounds.Register(),
+            // Other mods' broken definitions repaired in memory (patches on constructors and the settings' sweep; no hook).
+            ContentFixes.Register(),
         };
     }
 }

@@ -41,7 +41,13 @@ namespace CrewWorkPriorities
         {
             try
             {
-                if (!Config.IsAuthority || ignoreHiddenAfflictions || user == null) { return; }
+                if (!Config.IsAuthority) { return; }
+                // Banned items (medical.xml <Ban>, 2.20.5): no bot, ours or another team's, gives one; a player's health screen is left alone.
+                if (user?.IsBot == true) { ItemBans.Drop(treatmentSuitability); }
+                // Items used by their derived effects (2.20.5) are for CWP's own bots: anyone else's list never has them,
+                // and nobody's has one switched off since vanilla built its lists.
+                MedicalKnowledge.DropDerived(treatmentSuitability, managed: user != null && Config.IsManagedBot(user));
+                if (ignoreHiddenAfflictions || user == null) { return; }
                 if (!Config.IsManagedBot(user))
                 {
                     // Another team's bot: CWP's entries are on every affliction's list, so their conditions hold for it too.
@@ -54,6 +60,8 @@ namespace CrewWorkPriorities
                 MedicalKnowledge.Adjust(__instance, treatmentSuitability, limb, user);
                 // A passenger: looked over and reported first, and the crew's last supplies kept while it isn't urgent.
                 Passengers.Ration(patient, user, treatmentSuitability);
+                // The crew's last doses: kept for whoever is in danger (Watch.Reserve.cs).
+                Watch.Reserve(patient, user, __instance, limb, treatmentSuitability);
                 // Vanilla now scores each item for the affliction it asked about (after the look-over, which asks again).
                 MedicalKnowledge.Asked(user, __instance, limb);
                 if (treatmentSuitability.Count == 0) { return; }
@@ -223,7 +231,7 @@ namespace CrewWorkPriorities
                         return;
                     }
                     // Neurotrauma's organ damage or blood loss at full vitality: the caretaker still looks (and reports) below.
-                    ignoredAsMinorWounds = minor || MedicalKnowledge.NeedsCare(target);
+                    ignoredAsMinorWounds = minor || MedicalKnowledge.NeedsCare(target, character);
                 }
                 if (__result || !ignoredAsMinorWounds) { return; }
                 if (!Config.IsManagedBot(character)) { return; }
@@ -240,8 +248,9 @@ namespace CrewWorkPriorities
                     __result = !passenger || Passengers.MayTreat(character, target);
                     return;
                 }
-                // Neurotrauma's wounds (an arterial cut, blood loss) take no vitality: what a known treatment covers isn't minor.
-                if (MedicalKnowledge.NeedsCare(target))
+                // Neurotrauma's wounds (an arterial cut, blood loss) take no vitality: what a known treatment covers isn't minor
+                // (a small wound being watched too, for a rescuer under a player's first-aid order).
+                if (MedicalKnowledge.NeedsCare(target, character))
                 {
                     ignoredAsMinorWounds = false;
                     __result = !passenger || Passengers.MayTreat(character, target);
@@ -261,7 +270,8 @@ namespace CrewWorkPriorities
         /// <summary>
         /// Vanilla calls a treatment done once the patient is above 75%; for the player, managed bots keep going up to
         /// <see cref="Patients.PlayerCareVitality"/> (otherwise they walk over, declare the player healed and leave).
-        /// Someone put into a stasis bag meanwhile: done for now (see <see cref="RescueTargetPostfix"/>).
+        /// Someone put into a stasis bag meanwhile: done for now (see <see cref="RescueTargetPostfix"/>). Only small wounds
+        /// left that are being watched (<see cref="Watch"/>): done for now too.
         /// </summary>
         public static bool RescueDonePrefix(AIObjectiveRescue __instance, ref bool __result)
         {
@@ -289,9 +299,16 @@ namespace CrewWorkPriorities
                     return false;
                 }
                 // Vitality fine but still something a known treatment covers (Neurotrauma), with a treatment to give: not done.
-                if (MedicalKnowledge.NeedsCare(target) && MedicalKnowledge.CanTreat(target, character))
+                if (MedicalKnowledge.NeedsCare(target, character) && MedicalKnowledge.CanTreat(target, character))
                 {
                     __result = false;
+                    return false;
+                }
+                // Only small wounds left that are being watched (Watch) and nothing to give: done for now (vanilla would give
+                // up and say it can't treat them).
+                if (!Triage.Urgent(target) && Watch.WatchOnly(target) && !MedicalKnowledge.CanTreat(target, character))
+                {
+                    __result = true;
                     return false;
                 }
                 // Above 75 % but still bleeding out: not done yet.

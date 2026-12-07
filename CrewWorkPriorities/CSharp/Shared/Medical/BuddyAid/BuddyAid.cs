@@ -16,7 +16,13 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class BuddyAid
     {
-        internal static Module Register() => new Module("同伴互助") { Reset = Reset, Sections = new[] { new SettingsSection("BuddyAid", Settings.Load) } };
+        internal static Module Register() => new Module("同伴互助")
+        {
+            Reset = Reset,
+            Sections = new[] { new SettingsSection("BuddyAid", Settings.Load) },
+            // After the treatment bed's prefix: a patient on the way to a bed already goes where there is air.
+            Patches = p => p.Patch(typeof(AIObjectiveRescue), "Act", typeof(BuddyAid), prefix: nameof(ToAirPrefix), args: new[] { typeof(float) }, priority: Patcher.Last)
+        };
 
         /// <summary>&lt;BuddyAid&gt;: crewmates bring air to the downed (and to players), and open or cut doors for a bot radioing for help.</summary>
         internal static class Settings
@@ -24,12 +30,21 @@ namespace CrewWorkPriorities
             public static bool Enabled = true;
             public static bool Players = true;
             public static bool Doors = true;
+            /// <summary>The downed in a room without air are dragged where they can breathe before first aid (2.20.5).</summary>
+            public static bool ToAir = true;
+            /// <summary>A room with at least this much oxygen (%) is one to take them to.</summary>
+            public static float Breathe = 60f;
+            /// <summary>Farther than this (m, straight line) a mask is brought instead of dragging.</summary>
+            public static float Far = 30f;
 
             public static void Load(SectionReader r)
             {
                 Enabled = r.Bool("enabled", true);
                 Players = r.Bool("players", true);
                 Doors = r.Bool("doors", true);
+                ToAir = r.Bool("toair", true);
+                Breathe = r.Float("breathe", 60f, 31f, 100f);
+                Far = r.Float("far", 30f, 1f, 200f);
             }
         }
 
@@ -70,6 +85,7 @@ namespace CrewWorkPriorities
             requests.Clear();
             airCooldown.Clear();
             doorCooldown.Clear();
+            ResetAir();
         }
 
         public static bool IsHelping(Character c) =>
@@ -107,6 +123,7 @@ namespace CrewWorkPriorities
                 string state = patient.IsIncapacitated ? "倒地沒有空氣" : "沒有潛水裝快沒氣了";
                 DebugConsole.NewMessage($"[CWP 互助] {patient.Name} {state} → {helper.Name} 帶{NeedName(need)}過去", Color.LightBlue);
             }
+            if (Settings.ToAir) { TellPlayers(now); }
 
             foreach (var pair in requests.ToList())
             {
@@ -149,7 +166,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static bool Running(Job job, double now)
         {
-            if (job.Objective.IsCompleted || job.Objective.Abandon || !job.Helper.IsBot || !WorldState.IsAvailable(job.Helper) ||
+            if (job.Objective.IsCompleted || job.Objective.Abandon || !job.Helper.IsBot || !CanHelp(job.Helper) ||
                 job.Helper.AIController is not HumanAIController ai || !ai.ObjectiveManager.Objectives.Contains(job.Objective)) { return false; }
             var current = ai.ObjectiveManager.CurrentObjective;
             if (current == job.Objective)
@@ -181,15 +198,19 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>The nearest managed bot with nothing more urgent (or an order) on its hands.</summary>
+        /// <summary>
+        /// The nearest managed bot aboard or at our own outpost (<see cref="CanHelp"/>), where it can walk to the one in need
+        /// (its sub is theirs or docked to it), with nothing more urgent (or an order) on its hands.
+        /// </summary>
         private static Character PickHelper(Character target, Vector2 pos, float priority, Func<Character, float> bonus)
         {
             Character best = null;
             float bestScore = float.MaxValue;
             foreach (var c in Character.CharacterList)
             {
-                if (c == target || !c.IsBot || !WorldState.IsAvailable(c) || !Config.IsManagedBot(c) || c.AIController is not HumanAIController ai) { continue; }
-                if (c.CurrentHull == null || !WorldState.IsCrewSub(c.Submarine) || IsHelping(c) || OutsideRescue.IsRescuer(c)) { continue; }
+                if (c == target || !c.IsBot || !CanHelp(c) || !Config.IsManagedBot(c) || c.AIController is not HumanAIController ai) { continue; }
+                if (c.CurrentHull == null || !Ours(c.Submarine) || IsHelping(c) || OutsideRescue.IsRescuer(c)) { continue; }
+                if (target.Submarine != null && !c.Submarine.IsConnectedTo(target.Submarine)) { continue; }
                 var current = ai.ObjectiveManager.CurrentObjective;
                 if (current != null && (current.Priority >= priority || ai.ObjectiveManager.IsOrder(current))) { continue; }
                 float score = Vector2.Distance(c.WorldPosition, pos);

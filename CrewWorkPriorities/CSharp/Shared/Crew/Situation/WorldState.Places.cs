@@ -39,6 +39,17 @@ namespace CrewWorkPriorities
         internal static bool IsFriendlyOutpost(Submarine sub) =>
             sub?.Info?.IsOutpost == true && (Level.IsLoadedFriendlyOutpost || (Submarine.MainSub != null && sub.TeamID == Submarine.MainSub.TeamID));
 
+        /// <summary>
+        /// An outpost on the crew's own team: Home &amp; Harbor's player outpost (OutpostBuilder sets its TeamID to Team1, like
+        /// the main sub's). Never an NPC outpost (FriendlyNPC) and never a crew sub, so <see cref="IsCrewSub"/> keeps leaving
+        /// it out; only the features that look after the outpost itself (HomePort, air for the suffocating) ask this.
+        /// </summary>
+        internal static bool IsOwnOutpost(Submarine sub)
+        {
+            var mainSub = Submarine.MainSub;
+            return sub != null && mainSub != null && sub != mainSub && sub.Info?.IsOutpost == true && sub.TeamID == mainSub.TeamID;
+        }
+
         /// <summary>A place to explore: not ours (or docked to ours) and not the friendly outpost: wrecks, ruins, beacon stations, other subs and outposts.</summary>
         internal static bool IsSite(Submarine sub) =>
             sub != null && !IsCrewSub(sub) && !IsFriendlyOutpost(sub);

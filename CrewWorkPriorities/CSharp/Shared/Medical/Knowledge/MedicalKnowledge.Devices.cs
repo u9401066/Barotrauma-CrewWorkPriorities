@@ -8,7 +8,7 @@ using System.Xml.Linq;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// Reusable medical devices: never used up, so counted aboard whatever their condition (<see cref="CountAboard"/>,
+    /// Reusable medical devices: never used up, so counted aboard whatever their condition (<see cref="CountAboard(Identifier)"/>,
     /// the port checklist, the medic's crafting). Neurotrauma uses its devices' condition as a cooldown or a pulse, not
     /// as what is left: an AED or a bag valve mask drops to 0 when used and is back at 100 a few seconds later, and an
     /// AutoPulse a patient wears (Neurotrauma puts it in the outer clothes slot; no bot takes it off) is at 0 for 3 s
@@ -47,7 +47,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Who wears one of these devices (an AutoPulse left on a patient who recovered): counted by
-        /// <see cref="CountAboard"/>, but no bot takes it off them, so the port checklist names them. Not one in a hand.
+        /// <see cref="CountAboard(Identifier)"/>, but no bot takes it off them, so the port checklist names them. Not one in a hand.
         /// </summary>
         internal static List<Character> WornBy(Identifier item)
         {

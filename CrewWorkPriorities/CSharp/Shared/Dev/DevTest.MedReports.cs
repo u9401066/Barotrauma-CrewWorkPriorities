@@ -78,7 +78,7 @@ namespace CrewWorkPriorities
         /// P2-1 and the reports: a mission patient's illness is "only the destination", a trial drug's state and a good gene
         /// aren't problems, a tainted gene is (though it costs no vitality); neither are a burn degree mark or antibiotics'
         /// drunk vulnerability (medical.xml &lt;Ignore&gt;); a contraindication isn't "given already"; and a blood pack's own
-        /// "any blood loss" doesn't count (CWP's entries say from 45).
+        /// "any blood loss" doesn't count (CWP's entries say from 40).
         /// </summary>
         private static void ReportRules(Character p, Character u, Dictionary<Affliction, float> t)
         {

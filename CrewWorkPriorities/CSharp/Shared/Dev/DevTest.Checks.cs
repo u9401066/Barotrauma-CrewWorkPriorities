@@ -189,6 +189,26 @@ namespace CrewWorkPriorities
             RadiationChecks();
             EscortDownChecks();
             RescueChainChecks();
+            // 2.20.5's ward rounds (DevTest.RoundsChecks): when, who, in which order, and what is said at the end.
+            RoundsChecks();
+            // 2.20.5's medicine stock (DevTest.MedStockChecks): the planner on made-up recipes, urgency, what is never salvaged.
+            MedStockChecks();
+            // 2.20.5's Neurotrauma coverage (DevTest.NtCoverageChecks): thresholds, the new signs, medical.xml's rows and operations.
+            NtCoverageChecks();
+            // 2.20.5's life support at our own outpost and the air rescue (DevTest.HomePortChecks): machines, urgency, who, where to.
+            HomePortChecks();
+            // 2.20.5's watchful waiting and the reserve of last doses (DevTest.WatchChecks): trends, the verdict, the fold.
+            WatchChecks();
+            // 2.20.5's treatments that do nothing and other mods' medical items (DevTest.EfficacyChecks): the verdict, the count, the rank.
+            EfficacyChecks();
+            // 2.20.5's other mods' medical items that declare nothing (DevTest.DerivationChecks): the verdict, the harm, the conditions.
+            DerivationChecks();
+            // 2.20.5's ban list (DevTest.BanChecks): the rows, who a row forbids what, missing items, the salvage rule.
+            BanChecks();
+            // 2.20.5's watch rotation (DevTest.RotationChecks): who is next, when a shift may change, the better gunner on a contact, crew sizes.
+            RotationChecks();
+            // 2.20.5's repairs of other mods' definitions (DevTest.ContentFixChecks): the move rule, the rewrite, skill aliases, extinguishers.
+            ContentFixChecks();
             Log($"自我測試：通過 {pass}、失敗 {fail}", fail == 0 ? Color.LightGreen : Color.Red);
         }
     }

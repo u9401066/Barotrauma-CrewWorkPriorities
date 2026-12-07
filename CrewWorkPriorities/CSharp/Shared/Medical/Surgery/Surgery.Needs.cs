@@ -60,6 +60,22 @@ namespace CrewWorkPriorities
         /// <summary>The test harness: count them as examined now.</summary>
         internal static void SetExamined(Character p) { if (p != null) { examined[p] = Timing.TotalTime; } }
 
+        /// <summary>Close enough to this caregiver and in its sight: what a scanner on it would be shown of them.</summary>
+        private static bool InExamReach(Character medic, Character p) =>
+            p != medic && !p.IsDead && p.IsHuman && Vector2.Distance(p.WorldPosition, medic.WorldPosition) <= ExamineRange && medic.CanSeeTarget(p);
+
+        /// <summary>
+        /// This caregiver looks at this patient now (the ward round standing by them): an exam like the one made in passing
+        /// (<see cref="Examine"/>) when it carries a charged scanner and has them close and in sight. False: no scanner,
+        /// or not in reach; then it was a look at what shows without one, and nothing is recorded here.
+        /// </summary>
+        internal static bool ExamineBy(Character medic, Character patient)
+        {
+            if (medic == null || patient == null || !MedicalKnowledge.HasScanner(medic) || !InExamReach(medic, patient)) { return false; }
+            examined[patient] = Timing.TotalTime;
+            return true;
+        }
+
         private static void Examine(double now)
         {
             foreach (var m in Character.CharacterList)
@@ -67,8 +83,7 @@ namespace CrewWorkPriorities
                 if (!Config.IsManagedBot(m) || !WorldState.IsCaregiver(m) || !WorldState.IsAvailable(m) || !MedicalKnowledge.HasScanner(m)) { continue; }
                 foreach (var p in Character.CharacterList)
                 {
-                    if (p == m || p.IsDead || !p.IsHuman || Vector2.Distance(p.WorldPosition, m.WorldPosition) > ExamineRange || !m.CanSeeTarget(p)) { continue; }
-                    examined[p] = now;
+                    if (InExamReach(m, p)) { examined[p] = now; }
                 }
             }
             if (examined.Count > 128) { foreach (var k in examined.Where(p => now - p.Value > ExaminedFor).Select(p => p.Key).ToList()) { examined.Remove(k); } }

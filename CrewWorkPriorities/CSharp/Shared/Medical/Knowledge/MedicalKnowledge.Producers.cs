@@ -28,9 +28,10 @@ namespace CrewWorkPriorities
         private static readonly string[] AppliedWhen = { "onuse", "onsuccess", "ontreatment" };
         private static readonly string[] OnPatient = { "usetarget", "character" }, OnLimb = { "limb", "alllimbs" };
 
-        /// <summary>One maker per item and state: medical.xml's comes first, the scan doesn't repeat it.</summary>
+        /// <summary>One maker per item and state: medical.xml's comes first, the scan doesn't repeat it. Never a banned item (2.20.5).</summary>
         private static void AddProducer(Remedy maker)
         {
+            if (ItemBans.Banned(maker.Item)) { return; }
             if (!producers.TryGetValue(maker.For, out var list)) { producers[maker.For] = list = new List<Remedy>(); }
             if (list.Any(p => p.Item == maker.Item)) { return; }
             list.Add(maker);

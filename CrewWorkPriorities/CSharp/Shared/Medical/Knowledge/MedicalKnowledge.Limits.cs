@@ -13,7 +13,8 @@ namespace CrewWorkPriorities
     /// the heart and kidneys), only by a caregiver (medic="true": mannitol given at medical 30), treatment below vanilla's
     /// treatment threshold when the entry's from says so (from="1": an infection is cured while small; vanilla waits for 10),
     /// and what is past saving aboard (&lt;Chronic from="99"&gt;: an organ at 100, gangrene from 15: "only a transplant or
-    /// an amputation" instead of "nobody knows how to treat it").
+    /// an amputation" instead of "nobody knows how to treat it"). 2.20.5: not with an item too worn to work
+    /// (mincondition="25": Neurotrauma's ice pack).
     /// </summary>
     internal static partial class MedicalKnowledge
     {
@@ -62,6 +63,27 @@ namespace CrewWorkPriorities
                     return p.Contains('<') ? $"{Name(id)} 低於 {p.Split('<')[1]}" : p.Contains(':') ? $"{Name(id)} 超過 {p.Split(':')[1]}" : Name(id);
                 }).ToList();
             return string.Join("、", hits);
+        }
+
+        /// <summary>medical.xml mincondition: the condition below which an item does nothing, whatever it is used for.</summary>
+        private static readonly Dictionary<Identifier, float> leastCondition = new Dictionary<Identifier, float>();
+
+        /// <summary>
+        /// The pure rule: an item below the condition its entry asks for does nothing (Neurotrauma's ice pack below 25 puts
+        /// no ice on and isn't used up, so a bot applied a melted one every two seconds). Checked by cwp:selftest.
+        /// </summary>
+        internal static bool TooWorn(float condition, float least) => least > 0f && condition < least;
+
+        /// <summary>
+        /// The one vanilla's rescuer would take (the first it finds on itself, else on a patient who is down) is too worn
+        /// to do anything: not used now. With none carried it is still fetched.
+        /// </summary>
+        private static bool Worn(Identifier item, Character user, Character patient)
+        {
+            if (!leastCondition.TryGetValue(item, out float least) || user == null) { return false; }
+            var found = AIObjectiveRescue.FindMedicalItem(user.Inventory, item) ??
+                (patient != null && patient.IsIncapacitated ? AIObjectiveRescue.FindMedicalItem(patient.Inventory, item) : null);
+            return found != null && TooWorn(found.Condition, least);
         }
 
         /// <summary>Too much of it for the entry (upto: antibiotics don't clear an infection above 20).</summary>

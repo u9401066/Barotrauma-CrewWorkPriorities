@@ -8,8 +8,9 @@ namespace CrewWorkPriorities
     /// One patient in a line, for the diagnosis a medic says aloud and the crew's medical report (2.20.1): what is wrong
     /// worth naming, and for each the item this medic would use or why nothing aboard helps, as <see cref="Assess"/> finds
     /// it ("輻射病 101（缺消輻靈）、肺損傷 62（用 Thiamine）"). What only a scanner shows is named with a charged scanner
-    /// on the medic, or when it is one of Neurotrauma's vital signs at its serious strength (as the left-over report does).
-    /// Also how a missing item is had: the fabricator's recipe, a store.
+    /// on the medic, after an exam with one (the ward round, 2.20.5), or when it is one of Neurotrauma's vital signs at its
+    /// serious strength (as the left-over report does).
+    /// Also how a missing item is had: the medic's own plan to make it, else the fabricator's recipe, a store.
     /// </summary>
     internal static partial class MedicalKnowledge
     {
@@ -23,6 +24,8 @@ namespace CrewWorkPriorities
             public bool Lacking;
             /// <summary>Changes when the problems or the plans change (not with every point of strength).</summary>
             public string Key;
+            /// <summary>The afflictions named or counted here (one per finding).</summary>
+            public readonly List<Identifier> Conditions = new List<Identifier>();
         }
 
         private const int BriefParts = 3;
@@ -35,7 +38,8 @@ namespace CrewWorkPriorities
         {
             if (!Active || patient?.CharacterHealth == null || medic == null || patient.IsDead) { return null; }
             var signs = Triage.VitalsOf(patient);
-            var findings = Assess(patient, medic, 5f, scanner: HealthScanner.Usable(medic) || signs.Serious);
+            bool scanned = Scanned(patient, medic);
+            var findings = Assess(patient, medic, 5f, scanner: scanned || signs.Serious);
             var info = new BriefInfo();
             var parts = new List<string>();
             var key = new List<string>();
@@ -44,12 +48,15 @@ namespace CrewWorkPriorities
                 var a = f.Affliction;
                 bool sign = signs.Ids.Contains(a.Identifier.Value);
                 // Worth a line: one of the vital signs, something a medic treats, or what medical.xml has a note for.
-                if (!sign && !NeedsCare(a, patient.CharacterHealth) && Chronic(a) == null) { continue; }
-                if (Of(a.Identifier) is Condition c && c.Hidden && !sign && !HealthScanner.Usable(medic)) { continue; }
+                if (!sign && !f.Watched && !NeedsCare(a, patient.CharacterHealth) && Chronic(a) == null) { continue; }
+                if (Of(a.Identifier) is Condition c && c.Hidden && !sign && !scanned) { continue; }
                 string plan = !f.Item.IsEmpty ? (f.Then.IsEmpty ? $"用{ShortName(f.Item)}" : $"先用{ShortName(f.Item)}，再用{ShortName(f.Then)}") : f.Problem;
-                if (f.Item.IsEmpty) { info.Lacking = true; }
+                // Being watched isn't lacking anything (the medic doesn't stand by for it, nothing is made for it).
+                if (f.Item.IsEmpty && !f.Watched) { info.Lacking = true; }
                 foreach (var id in f.Missing) { if (!info.Missing.Contains(id)) { info.Missing.Add(id); } }
-                key.Add($"{a.Identifier}:{(f.Item.IsEmpty ? f.Problem : f.Item.Value)}");
+                // A watch's text changes every second (its trend): its key doesn't, or the diagnosis was said again and again.
+                key.Add($"{a.Identifier}:{(f.Watched ? "watch" : f.Item.IsEmpty ? f.Problem : f.Item.Value)}");
+                info.Conditions.Add(a.Identifier);
                 if (parts.Count < BriefParts) { parts.Add($"{f.Name} {a.Strength:0}（{plan}）"); }
             }
             int faints = Triage.Faints(patient);
@@ -64,10 +71,31 @@ namespace CrewWorkPriorities
             return info;
         }
 
-        /// <summary>"醫療加工台可做（輻射毒劑×1、療素×1），站點也有賣", "只能買", or "船上做不出來、也買不到，只能找"; with how many are aboard of each ingredient.</summary>
-        internal static string Obtain(Identifier item)
+        /// <summary>
+        /// What only a scanner shows on this patient is known to this medic: it carries a charged one, or a caregiver with
+        /// one examined the patient in the last ten minutes (<see cref="Surgery.Examined"/>: in passing, or on its ward
+        /// round), so the report still names it when the battery has run out since or someone else speaks.
+        /// </summary>
+        private static bool Scanned(Character patient, Character medic) => HealthScanner.Usable(medic) || Surgery.Examined(patient);
+
+        /// <summary>How a missing item is had (<see cref="Obtain(Identifier, out bool)"/>).</summary>
+        internal static string Obtain(Identifier item) => Obtain(item, out _);
+
+        /// <summary>
+        /// How a missing item is had. When the medic can make it from what is aboard (2.20.5: by deconstructing something
+        /// expendable, or making an ingredient first), that plan, and <paramref name="planned"/>: "拿 Y 去拆出 Z，再合成".
+        /// Only when nothing aboard helps the advice: "醫療加工台可做：輻射毒劑×1（船上 0）…；站點也有賣", "做不出來，要到站點買",
+        /// or "做不出來也買不到，只能找".
+        /// </summary>
+        internal static string Obtain(Identifier item, out bool planned)
         {
+            planned = false;
             if (!ItemPrefab.Prefabs.TryGet(item, out var prefab)) { return ""; }
+            if (MedicalCrafting.PlanText(item) is string plan)
+            {
+                planned = true;
+                return $"{plan}（醫官有空就做）";
+            }
             var recipe = prefab.FabricationRecipes.Values.FirstOrDefault();
             bool sold = prefab.CanBeBought;
             if (recipe == null) { return sold ? "做不出來，要到站點買" : "做不出來也買不到，只能找"; }

@@ -6,7 +6,7 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// Blood, as the blood bank (<see cref="BloodBank"/>) needs it: Neurotrauma's blood packs, whether someone needs one
-    /// now (by the blood loss rules of medical.xml and Neurotrauma's packs: from 45, or with fibrillation or cardiac
+    /// now (by the blood loss rules of medical.xml and Neurotrauma's packs: from 40, or with fibrillation or cardiac
     /// arrest once there is enough blood loss for anything to be given for it at all, 30), and what a donor just drawn
     /// isn't given back for the drawn blood (a blood pack, saline, Ringer's: what treats nothing else on them).
     /// </summary>

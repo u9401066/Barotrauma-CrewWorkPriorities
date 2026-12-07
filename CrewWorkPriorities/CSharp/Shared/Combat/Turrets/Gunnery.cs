@@ -8,8 +8,9 @@ using System.Linq;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// Turret watch: while the sub is under way one bot always sits at a turret and hands over when it's called away;
-    /// it moves to the turret facing the hostiles the crew knows about (sonar, periscopes, crew outside, heard).
+    /// Turret watch: while the sub is under way one bot always sits at a turret, in shifts by a roster (a stand-in when
+    /// it's called away, the best gunner once a contact is known); it moves to the turret facing the hostiles the crew
+    /// knows about (sonar, periscopes, crew outside, heard).
     /// Battle stations: in combat a share of the crew mans the threatened turrets ahead of repairs (skill only ranks
     /// who goes where), the rest stays on damage control and first aid.
     /// In combat the best gunners move to the most threatened turrets, only between turrets close to each other.
@@ -177,15 +178,18 @@ namespace CrewWorkPriorities
             posts.Clear();
             postObjectives.Clear();
             Reserve = 0;
+            ResetRotation();
+            ResetHandover();
             TurretAmmo.Reset();
             AmmoStock.Reset();
         }
 
-        public static bool IsWatch(AIObjective objective) => objective != null && objective == watch;
+        /// <summary>The watch's turret task, or the next watcher's on its way during a handover (both at the watch's priority).</summary>
+        public static bool IsWatch(AIObjective objective) => objective != null && (objective == watch || objective == incomingWatch);
         public static bool IsPost(AIObjective objective) => postObjectives.Count > 0 && objective != null && postObjectives.Contains(objective);
         public static bool HoldsPost(Character character) => posts.ContainsKey(character);
         /// <summary>On the watch, at a battle station or seated at a turret by its profile.</summary>
-        public static bool IsGunner(Character character) => character == watcher || posts.ContainsKey(character) || guns.Any(g => g.Gunner == character);
+        public static bool IsGunner(Character character) => character == watcher || character == incoming || posts.ContainsKey(character) || guns.Any(g => g.Gunner == character);
 
         /// <summary>The watch's own priority; in combat whatever ranks higher, the watch or the profile's gunnery.</summary>
         public static float Priority(Character character, AIObjective objective)
@@ -256,8 +260,8 @@ namespace CrewWorkPriorities
         public static string Summary()
         {
             if (!Settings.Watch && !Settings.Swap) { return "砲塔：值班與砲手調度已關閉"; }
-            string duty = watcher == null ? "無" : $"{watcher.Name} @ {GunOf(watch)?.Name ?? "?"}" +
-                (double.IsNaN(awaySince) ? "" : $"（暫離 {Timing.TotalTime - awaySince:0} 秒）");
+            string duty = (watcher == null ? "無" : $"{watcher.Name} @ {GunOf(watch)?.Name ?? "?"}" +
+                (double.IsNaN(awaySince) ? "" : $"（暫離 {Timing.TotalTime - awaySince:0} 秒）")) + RosterText();
             string list = guns.Count == 0 ? "（沒有砲塔）" : string.Join("、", guns.Select(g =>
                 $"{g.Name} 威脅 {g.Threat:0.#} {(g.Gunner != null ? g.Gunner.Name : g.Busy ? "有人" : "無人")}"));
             string stations = posts.Count == 0 ? "" : $"｜戰鬥崗位 {string.Join("、", posts.Select(p => $"{p.Key.Name}@{p.Value.Gun.Name}"))}（留 {Reserve} 人損管/急救）";

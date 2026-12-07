@@ -19,6 +19,7 @@ namespace CrewWorkPriorities
             sb.AppendLine(Gunnery.Summary());
             sb.AppendLine(FieldsOfFire.Summary());
             sb.AppendLine(ReactorFuel.Summary());
+            sb.AppendLine($"{HomePort.Summary()}｜{BuddyAid.AirSummary()}");
             sb.AppendLine(Doorways.Summary());
             sb.AppendLine(Perf.Summary());
             string stock = AmmoStock.Summary();
@@ -44,6 +45,9 @@ namespace CrewWorkPriorities
             sb.AppendLine(Travel.Summary());
             sb.AppendLine(Triage.Summary());
             sb.AppendLine(MedBrief.Summary());
+            sb.AppendLine(Rounds.Summary());
+            sb.AppendLine(Watch.Summary());
+            sb.AppendLine(Efficacy.Summary());
             sb.AppendLine(Hazards.Summary());
             sb.AppendLine(Supplies.Summary());
             sb.AppendLine(Sidearm.Summary());

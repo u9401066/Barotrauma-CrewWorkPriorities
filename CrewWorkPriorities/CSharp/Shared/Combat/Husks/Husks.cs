@@ -34,22 +34,36 @@ namespace CrewWorkPriorities
         private static readonly Identifier HuskGroup = "husk".ToIdentifier();
         private static readonly Identifier HuskInfection = "huskinfection".ToIdentifier();
         private static readonly Identifier FallbackCure = "calyxanide".ToIdentifier();
-        private static List<ItemPrefab> cures;
+        private static List<ItemPrefab> allCures, cures;
         private static int curesVersion = -1;
+        /// <summary>Which of <see cref="allCures"/> were banned when <see cref="cures"/> was made (one bit each).</summary>
+        private static long bannedCures;
 
         /// <summary>
         /// The husk cure(s): whatever treats the husk infection about as well as the best treatment (item catalog,
-        /// vanilla's calyxanide and modded equivalents), best first; antibiotics only hold it off and aren't one.
+        /// vanilla's calyxanide and modded equivalents), best first; antibiotics only hold it off and aren't one. A banned
+        /// one (medical.xml &lt;Ban&gt;, ItemBans) isn't: never counted aboard, crafted or fetched.
         /// </summary>
         internal static List<ItemPrefab> Cures
         {
             get
             {
-                if (cures != null && curesVersion == ItemCatalog.Version) { return cures; }
-                cures = ItemCatalog.BestTreatments(HuskInfection);
-                curesVersion = ItemCatalog.Version;
-                relevant = null;
-                if (cures.Count == 0 && ItemPrefab.Prefabs.TryGet(FallbackCure, out ItemPrefab fallback)) { cures.Add(fallback); }
+                if (allCures == null || curesVersion != ItemCatalog.Version)
+                {
+                    allCures = ItemCatalog.BestTreatments(HuskInfection);
+                    curesVersion = ItemCatalog.Version;
+                    if (allCures.Count == 0 && ItemPrefab.Prefabs.TryGet(FallbackCure, out ItemPrefab fallback)) { allCures.Add(fallback); }
+                    cures = null;
+                }
+                // The ban list is read again each round (and on a reload): asked every time, without allocating.
+                long banned = 0;
+                for (int i = 0; i < allCures.Count && i < 64; i++) { if (ItemBans.Banned(allCures[i])) { banned |= 1L << i; } }
+                if (cures == null || banned != bannedCures)
+                {
+                    cures = allCures.Where(c => !ItemBans.Banned(c)).ToList();
+                    bannedCures = banned;
+                    relevant = null;
+                }
                 return cures;
             }
         }
@@ -151,7 +165,7 @@ namespace CrewWorkPriorities
             guns.Clear();
             huskAfflictions = null;
             relevant = null;
-            cures = null;
+            allCures = cures = null;
             cureAboard = cureReachable = antibiotics = 0;
             job = null;
             running = null;

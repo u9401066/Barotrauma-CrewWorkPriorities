@@ -349,6 +349,63 @@ These mistakes have led to wrong conclusions before:
   antiseptic sprayer and one bag of saline. Besides the usual checks (alive, nothing left open, no cut without a
   painkiller, the infection below 1) the wash must have appeared (`caviclean`) and at least one bag of saline must be
   gone. Each second's line shows the wash and the saline count; the suture must come only after the infection is gone.
+- **Neurotrauma coverage** (2.20.5; `NtCoverageChecks` in `cwp:selftest`, no scenario of its own): the pure rules (an
+  item too worn to work, two entries of one item being different cases, what is worth the trip to the bed, the vital
+  signs for blood loss, a cut artery, internal bleeding and traumatic shock) run with or without Neurotrauma; with it,
+  medical.xml's rows and operations are checked for the thresholds this version set (needle 15 and 5, blood 40, internal
+  bleeding 12, stroke 6, burns above 50, and so on). Nothing of it ran in the game. `medrules` now expects the needle for
+  a pneumothorax only from an asker with medical 20 (the row is strict since 2.20.5), and the self-test's plan for an
+  internal bleeding of 20 is "operate" (the threshold went from 40 to 12).
+- **Own outpost life support** (2.20.5; `HomePortChecks` in `cwp:selftest`, no scenario of its own): the pure rules of
+  `HomePort` (what may go into a machine's fuel slot, when it is due, when it is life-critical, which spare and which bot,
+  too few spares before leaving) and of `BuddyAid`'s air rescue (airless, breathable, drag or mask or tell), 38 checks,
+  with or without the DLC. Nothing of it ran in the game: the test server has no Home & Harbor campaign. Look for
+  `[CWP 哨站]` and `[CWP 互助]` lines at your own outpost.
+- **watch [off]** (2.20.5, needs Neurotrauma; `WatchChecks` in `cwp:selftest`, 30 checks, 26 without Neurotrauma): a bot
+  that isn't a medic gets lacerations 12 on both arms. For 40 s nobody may take it as a rescue target (itself included)
+  and both cuts must be watched; then the left arm goes to 30 (over the limit of 25) and someone has to take it within
+  15 s. `off` switches watching off (the control: its first check is expected to fail). Under 50 % vitality or urgent the
+  run is marked not valid. **Every other scenario switches watching off** for the session (`Watch.TestOff`, as with the
+  ward round): they check immediate treatment (`medrules` asks on fresh afflictions, `selfcare` counts on light cuts
+  being treated, `ntcare`, `radiation`, `operate`, `bed`, `bloodbank`, `passenger`). Not run in the game yet. The last
+  line reads `情境 watch … 結果：…｜通過 N、失敗 M`.
+- **Treatments that do nothing, other mods' items** (2.20.5; `EfficacyChecks` in `cwp:selftest`, 25 checks, 23 without
+  Neurotrauma; no scenario of its own): the verdict on one application (a bandage on bleeding 30, a painkiller judged by
+  its state, an antibiotic that only slows an infection, another mod's item that Neurotrauma works back within 2 s, the
+  cases that can't be judged), the settle time, the count of two failures at two different times, the overlap that keeps
+  two items from being judged, the rank of another mod's item, the kinds of origin; with Neurotrauma also that none of
+  its coded items is foreign. **Every scenario switches learning off** (`Efficacy.TestOff`): afflictions set by hand
+  would teach that the treatments didn't help. Nothing of it ran in the game: look for `[CWP 醫療] … 沒有降`,
+  `… 沒有效果` and the `[CWP 相容] 其他模組的醫療物品` line at round start.
+- **Other mods' medical items that declare nothing** (2.20.5; `DerivationChecks` in `cwp:selftest`, 19 checks; no
+  scenario of its own): the verdict of `Derivation.Derive` on made-up items written as real ones are (vanilla's bandage
+  and antibiotic glue must come back as their own declarations, an opiate dart, a stimulant, a snack on the user, a husk
+  symbiosis syringe, a painkiller that is mostly a buff, holy water, a weapon, an item that has to be loaded, effects
+  under conditions the code can't tell), the harm boundary, the cap of 100 and the conditionals; in a round also that
+  every item used this way is of the derived kind and none is in the kit. Nothing of it ran in the game: look for the
+  `[CWP 相容] 自動判讀其他模組的醫療物品` line at round start and run `cwp_meditems` (all items go to `meditems.txt`).
+- **The ban list** (2.20.5; `BanChecks` in `cwp:selftest`, 17 checks, 3 more while a `<Ban>` row is in force; no scenario
+  of its own): how a `<Ban>` row is read, what it forbids for whom (the bots always, the stores and the containers as the
+  row and `<Bans stores loot>` say), that a row whose item doesn't exist is ignored, two rows for one item, a treatment
+  list losing banned items, and the medic's salvage taking a banned medicine while every other rule holds; in a round
+  also that no banned item is in the medical knowledge, the kit or a count aboard. The list ships empty, so to see more
+  add a row in a copy (e.g. `<Pack mod="Vanilla"><Ban item="antibleeding1" /></Pack>`). Nothing of it ran in the game:
+  look for `[CWP 禁用]` at round start, after a round ends at an outpost (a store taking items off its shelves), and in
+  `cwp_medical`.
+- **The watch rotation** (2.20.5; `RotationChecks` in `cwp:selftest`, 24 checks; no scenario of its own): who is next
+  on the roster (least watch time for the share, then off watch longest, then nearest), busy bots skipped, a zero share
+  only when nobody else can, nobody to take over, when a shift may change (shift stood, at least 60 s, quiet for 60 s,
+  retry after 30 s), the better gunner on a contact (by `swapskill`, never back), and whole voyages of one, two, three
+  and eight bots and of shares 2/1/1. The pure rules were also run once outside the game against the built DLL (22 of
+  22). Not run in the game: look for `[CWP] 值班交接：換班／代班／敵蹤`, `砲塔換班` and the roster in the `砲塔：` line of
+  `cwp_status`.
+- **Other mods' broken definitions** (2.20.5; `ContentFixChecks` in `cwp:selftest`, 25 checks; no scenario of its own):
+  the move rule between `afflictiontypes` and `afflictionidentifiers` on made-up sets (wrong way round both ways, valid
+  in both, neither, empty, duplicates, case), the rewrite through vanilla's setters on a real `DamageModifier` (a right
+  one is left as it was), the skill alias rule and its parser, and which extinguisher definitions lack vanilla's effect
+  on people. The pure rules were also run once outside the game against the built DLL (21 of 21, plus the two real
+  extinguisher definitions: vanilla's has the effect, Enhanced Immersion's lacks it). Not run in the game: look for the
+  `[CWP 相容]` lines after loading, the last part of `cwp_compat`, and the tooltip of Abyss waifu++'s Combat Engineer.
 - **What ran outside the game** (2.20.0 part 2): the self-test's pure parts for the seal guard, the dispatch and the
   shooters' rule (`SealChecks`, `PlanChecks`), and the wash's planner and step machine on hand-made rows, were compiled
   with the mod's sources against the publicized game assemblies and run in a plain .NET process (65 checks, all passing).

@@ -104,6 +104,7 @@ namespace CrewWorkPriorities
             sb.AppendLine();
             sb.AppendLine("== 不能這樣用（medical.xml <Avoid>）");
             foreach (var (item, limb, why) in avoid) { sb.AppendLine($"{ItemName(item)}{(limb.Length > 0 ? $"（{limb}）" : "")}：{why}"); }
+            Bans.Write(sb);
             sb.AppendLine();
             sb.AppendLine("== 有這個病症時沒人治療（medical.xml <Hold>）");
             foreach (var (id, why, _) in holds) { sb.AppendLine($"{Name(id)}（{id}）：{why}"); }
@@ -114,9 +115,16 @@ namespace CrewWorkPriorities
             sb.AppendLine("== 船上治不了（medical.xml <Chronic>）");
             foreach (var p in chronic.OrderBy(p => p.Key.Value)) { sb.AppendLine($"{Name(p.Key)}（{p.Key}）：{p.Value}"); }
             sb.AppendLine();
+            sb.AppendLine("== 先觀察再治療（medical.xml <Watch>）");
+            foreach (var r in watchRows.Values.OrderBy(r => r.Affliction.Value))
+            {
+                sb.AppendLine($"{Name(r.Affliction)}（{r.Affliction}）：{r.Below:0} 以下觀察、{r.Turns:0} 會惡化、{r.Within:0} 秒內會到就治療{(r.Unless.Length > 0 ? $"、{r.Unless} 時不觀察" : "")}{(r.Why.Length > 0 ? $"｜{r.Why}" : "")}");
+            }
+            sb.AppendLine();
             sb.AppendLine("== 多步驟處置（medical.xml <Procedure>）");
             foreach (var (id, steps, note) in procedures) { sb.AppendLine($"{id}：{steps}{(note.Length > 0 ? $"｜{note}" : "")}"); }
             WriteSteps(sb);
+            WriteSalvage(sb);
             if (tableWarnings.Count > 0)
             {
                 sb.AppendLine();
@@ -172,5 +180,11 @@ namespace CrewWorkPriorities
         }
 
         private static string ItemName(Identifier id) => ItemPrefab.Prefabs.TryGet(id, out var p) ? $"{p.Name.Value}[{id}]" : id.Value;
+
+        /// <summary>For cwp_status: what the medical knowledge did this round.</summary>
+        public static string UseSummary() =>
+            !Settings.Use ? "醫療知識：bot 只用物品自己宣告的治療" : $"醫療知識：bot 也用 medical.xml 與 Neurotrauma 的資料｜本回合補上 {added.Count} 次、擋掉 {dropped.Count} 次" +
+            $"、排入前置步驟 {stepped.Count} 組（傷患×物品{(Settings.Steps ? "" : "；前置步驟關閉")}）｜{(Settings.SafeBlood ? "輸血照驗過的血型，沒驗過只用 O-" : "血袋不限血型")}" +
+            $"｜自動判讀其他模組的醫療物品 {(Settings.Derive ? $"{derivedUsed.Count} 種" : "關閉")}";
     }
 }

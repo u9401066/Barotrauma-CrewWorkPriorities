@@ -41,7 +41,7 @@ namespace CrewWorkPriorities
             var parent = string.IsNullOrEmpty(parentId) ? null : Resolve(parentId, defs, resolved, new HashSet<string>(StringComparer.OrdinalIgnoreCase), warnings);
             if (!string.IsNullOrEmpty(parentId) && parent == null) { return null; }
             bool hasOwnData = element.Elements().Any() ||
-                element.Attributes().Any(a => a.Name.LocalName is "idle" or "idleroom" or "idlecleanup" or "selfcare" or "firstaid");
+                element.Attributes().Any(a => a.Name.LocalName is "idle" or "idleroom" or "idlecleanup" or "selfcare" or "firstaid" or "watch");
             if (!hasOwnData)
             {
                 if (parent == null) { warnings.Add($"{id} 沒有指定 profile 也沒有任何工作"); }
@@ -104,6 +104,8 @@ namespace CrewWorkPriorities
             profile.FirstAid = Config.GetNullableBool(element, "firstaid") ?? parent?.FirstAid;
             float selfCare = Config.GetFloat(element, "selfcare", float.NaN);
             profile.SelfCare = float.IsNaN(selfCare) ? parent?.SelfCare : MathHelper.Clamp(selfCare, 0f, 100f);
+            float watch = Config.GetFloat(element, "watch", float.NaN);
+            profile.Watch = float.IsNaN(watch) ? parent?.Watch : MathHelper.Clamp(watch, 0f, 10f);
             return profile;
         }
 

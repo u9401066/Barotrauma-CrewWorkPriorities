@@ -17,7 +17,9 @@ namespace CrewWorkPriorities
     /// Neurotrauma seizure (<see cref="Triage.Seizing"/>) is no reason to run there with nothing to give (the medic ran from
     /// one to the next all round); the only dose aboard in a crewmate's pocket is asked for (<see cref="Lending"/>: it was
     /// "none aboard" while a bot carried the bottle around to stow it); and <see cref="Treatable"/> tells the casualty
-    /// care and the medical report whether anyone could give the patient anything now.
+    /// care and the medical report whether anyone could give the patient anything now. 2.20.5: a patient with only
+    /// small wounds that are being watched (<see cref="Watch"/>) is logged as "先觀察", and once a watch turns to "treat"
+    /// the pause after giving up and the cached answer no longer hold the rescuer back.
     /// </summary>
     internal static class RescueGate
     {
@@ -74,8 +76,13 @@ namespace CrewWorkPriorities
             if ((patient.IsIncapacitated && !Triage.Seizing(patient)) || patient.Oxygen < 0f || Triage.VitalsOf(patient).Arrest || (Passengers.IsPassenger(patient) && !Passengers.Charted(patient))) { return true; }
             double now = Timing.TotalTime;
             var key = (rescuer, patient);
-            if (waitUntil.TryGetValue(key, out double until) && now < until) { return false; }
-            if (!cache.TryGetValue(key, out var known) || now - known.At > CacheTime)
+            // A watch that turned to "treat" since (Watch: rising, too big, not shrinking) doesn't wait for the pause or the cache.
+            if (waitUntil.TryGetValue(key, out double until) && now < until)
+            {
+                if (!Watch.EndedAfter(patient, until - Settings.Wait)) { return false; }
+                waitUntil.Remove(key);
+            }
+            if (!cache.TryGetValue(key, out var known) || now - known.At > CacheTime || Watch.EndedAfter(patient, known.At))
             {
                 known = (now, CanGive(rescuer, patient));
                 if (cache.Count > 512) { cache.Clear(); }
@@ -83,7 +90,9 @@ namespace CrewWorkPriorities
                 if (!known.Can)
                 {
                     skipped++;
-                    Note(rescuer, patient, now, "身上和船上拿得到的地方都沒有能用的東西", missing: true);
+                    // Only what heals by itself (Watch): watched, not "nothing usable" (with the trend and how long it takes).
+                    if (Watch.WatchOnly(patient)) { Note(rescuer, patient, now, $"先觀察：{Watch.Text(patient)}"); }
+                    else { Note(rescuer, patient, now, "身上和船上拿得到的地方都沒有能用的東西", missing: true); }
                 }
             }
             return known.Can;
@@ -187,9 +196,14 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>Ours to take: on our sub, not in someone else's hands, not locked away.</summary>
+        /// <summary>
+        /// Ours to take: on our sub, not in someone else's hands, not locked away, and not in a container vanilla's search
+        /// never takes from (<see cref="Fabrication.NotForTaking"/>: a dose left in a fabricator's or deconstructor's
+        /// output counted as within reach, first aid took the patient, found nothing and gave up, every minute).
+        /// </summary>
         private static bool MayTake(Item item, Character rescuer) =>
             !item.Removed && item.ParentInventory?.Locked != true && Loadout.IsRestockSource(item, rescuer) && !Armory.IsLocked(item, rescuer) &&
+            (item.GetRootInventoryOwner() == rescuer || !Fabrication.NotForTaking(item)) &&
             WorldState.IsCrewSub(item.Submarine ?? item.GetRootInventoryOwner()?.Submarine);
 
         /// <summary>A managed bot gave up on a patient (nothing to give, couldn't get there…): leave them a while.</summary>

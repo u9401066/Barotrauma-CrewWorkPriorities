@@ -15,9 +15,10 @@ namespace CrewWorkPriorities
     /// - 醫療回報: the caregiver (anyone who can talk without one) radios the whole crew's state when it changes
     ///   materially (a new serious patient, someone getting worse, a drug running out or arriving), at most every
     ///   <see cref="Settings.Gap"/> seconds, and again every <see cref="Settings.Interval"/> while someone is serious;
-    /// - what nothing aboard treats is said once per missing item, with how to get it (the fabricator's recipe and what
-    ///   of it is aboard, a store);
-    /// - cwp_medreport prints the whole list and has it said now;
+    /// - what nothing aboard treats is said once per missing item, with how to get it (2.20.5: the medic's plan to make
+    ///   it from what is aboard; else the fabricator's recipe and what of it is aboard, a store), and handed to the medic
+    ///   to make (<see cref="MissingNow"/>: the report's patients, and whoever a ward round found lacking something);
+    /// - cwp_medreport prints the whole list and has it said now (and what Efficacy learnt, other mods' medical items);
     /// - with serious patients and nothing to give any of them, the caregiver stays by the treatment bed (without one,
     ///   by the worst patient) instead of wandering (<see cref="AIObjectiveStandBy"/>), until something can be given.
     /// What a patient has comes from <see cref="MedicalKnowledge.BriefOf"/> (the medic's own assessment).
@@ -62,25 +63,47 @@ namespace CrewWorkPriorities
             public Triage.Gravity Level;
             public bool Down, Lacking;
             public string Text, Key;
+            /// <summary>What is named, by affliction (sorted): the ward round says a diagnosis again when this changes.</summary>
+            public string Detail = "";
             public List<Identifier> Missing = new List<Identifier>();
         }
 
-        private static readonly Dictionary<Character, (string Key, double At)> diagnosed = new Dictionary<Character, (string, double)>();
+        private static readonly Dictionary<Character, (string Key, string Detail, double At)> diagnosed = new Dictionary<Character, (string, string, double)>();
         private static readonly HashSet<Identifier> missingSaid = new HashSet<Identifier>();
+        /// <summary>What the patients of the last look lack, and when that was.</summary>
+        private static HashSet<Identifier> missingNow = new HashSet<Identifier>();
+        private static double missingAt = double.NegativeInfinity;
+        private const double MissingFor = 30.0;
+
+        /// <summary>
+        /// What a patient needs now and nothing aboard gives (2.20.5: the medic makes these first, <see cref="MedicalCrafting"/>),
+        /// for the report's patients and for those a ward round found lacking something (<see cref="ExamMissing"/>);
+        /// empty when the report is off or nobody has looked for half a minute.
+        /// </summary>
+        internal static IReadOnlyCollection<Identifier> MissingNow =>
+            Settings.Enabled && Timing.TotalTime - missingAt < MissingFor ? missingNow : (IReadOnlyCollection<Identifier>)Array.Empty<Identifier>();
         private static string lastKey = "";
         private static double lastAt = double.NegativeInfinity, nextUpdate;
         private static int reports, diagnoses;
 
         /// <summary>Staying put: above tidying and stowing (the quiet first aid's place), below guns, repairs and real first aid.</summary>
         internal const float StandbyPriority = 44f;
-        private static readonly Dictionary<Character, ISpatialEntity> standby = new Dictionary<Character, ISpatialEntity>();
+        /// <summary>Where each caregiver stands by, and since when without a break.</summary>
+        private static readonly Dictionary<Character, (ISpatialEntity Place, double Since)> standby = new Dictionary<Character, (ISpatialEntity, double)>();
         private static int standbys;
         private const double StandbyHold = 15.0;
         private static double standbyHold;
 
         /// <summary>Where this caregiver stays while nothing can be given (null: not standing by).</summary>
         internal static ISpatialEntity StandbyPlace(Character medic) =>
-            Settings.Enabled && Settings.Standby && medic != null && standby.TryGetValue(medic, out var place) && !medic.IsIncapacitated ? place : null;
+            Settings.Enabled && Settings.Standby && medic != null && standby.TryGetValue(medic, out var at) && !medic.IsIncapacitated ? at.Place : null;
+
+        /// <summary>
+        /// How long this caregiver has stood by without a break, in seconds (negative: it isn't standing by). The ward
+        /// round waits for a standby only so long (<see cref="Rounds.StandbyHolds"/>): with a patient nothing aboard
+        /// treats the standby lasts the whole trip, and nobody else was ever looked at.
+        /// </summary>
+        internal static double StandbyFor(Character medic) => StandbyPlace(medic) != null ? Timing.TotalTime - standby[medic].Since : -1.0;
 
         /// <summary>
         /// The pure rule: stand by while someone serious can be given nothing, unless the caregiver is badly hurt or under
@@ -99,7 +122,8 @@ namespace CrewWorkPriorities
             }
             var others = patients.Where(e => e.Patient != medic).ToList();
             // Asked of the rescue gate itself (what anyone could give now), not of the report's wording.
-            var serious = others.Where(e => e.Level >= Triage.Gravity.Serious && !RescueGate.Treatable(e.Patient)).ToList();
+            // Only small wounds being watched (Watch) are no reason to stand by: nothing is given for them on purpose.
+            var serious = others.Where(e => e.Level >= Triage.Gravity.Serious && !RescueGate.Treatable(e.Patient) && !Watch.WatchOnly(e.Patient)).ToList();
             if (!StandsBy(serious.Count, Casualty.IsWounded(medic), ai.ObjectiveManager.HasOrders()))
             {
                 // Held a little longer: what can be given flips for a moment (a dose wearing off, an item changing hands).
@@ -111,8 +135,8 @@ namespace CrewWorkPriorities
                 .OrderBy(s => Vector2.DistanceSquared(s.Item.WorldPosition, medic.WorldPosition)).FirstOrDefault()?.Item;
             place ??= serious.Where(e => WorldState.IsCrewSub(e.Patient.Submarine)).Select(e => e.Patient).FirstOrDefault();
             if (place == null) { standby.Remove(medic); return; }
-            bool started = !standby.ContainsKey(medic);
-            standby[medic] = place;
+            bool started = !standby.TryGetValue(medic, out var was);
+            standby[medic] = (place, started ? now : was.Since);
             if (!ai.ObjectiveManager.Objectives.Any(o => o is AIObjectiveStandBy)) { ai.ObjectiveManager.AddObjective(new AIObjectiveStandBy(medic, ai.ObjectiveManager)); }
             if (!started) { return; }
             standbys++;
@@ -126,9 +150,12 @@ namespace CrewWorkPriorities
             standby.Clear();
             briefs.Clear();
             ResetDeaths();
+            examLacking.Clear();
             standbys = 0;
             diagnosed.Clear();
             missingSaid.Clear();
+            missingNow = new HashSet<Identifier>();
+            missingAt = double.NegativeInfinity;
             lastKey = "";
             lastAt = double.NegativeInfinity;
             nextUpdate = 0.0;
@@ -152,18 +179,28 @@ namespace CrewWorkPriorities
             foreach (var c in Character.CharacterList)
             {
                 if (c.Removed || c.IsDead || !c.IsHuman || !c.IsOnPlayerTeam || c.CharacterHealth == null || Triage.Held(c) || !Reportable(c)) { continue; }
-                var brief = BriefOf(c, medic);
-                var signs = Triage.VitalsOf(c);
-                float vitality = AIObjectiveRescueAll.GetVitalityFactor(c);
-                string text = brief?.Text ?? signs.Text;
-                if (string.IsNullOrEmpty(text)) { text = c.IsIncapacitated ? $"倒地（生命 {vitality:0}%）" : $"生命 {vitality:0}%"; }
-                else if (vitality < 50f) { text = $"生命 {vitality:0}%、{text}"; }
-                var entry = new Entry { Patient = c, Level = signs.Level, Down = c.IsIncapacitated && !Triage.Seizing(c), Lacking = brief?.Lacking == true, Text = text };
-                if (brief != null) { entry.Missing.AddRange(brief.Missing); }
-                entry.Key = Key(c.ID, entry.Level, entry.Down, entry.Lacking, entry.Missing);
-                list.Add(entry);
+                list.Add(EntryOf(c, medic));
             }
             return list.OrderByDescending(e => e.Down).ThenByDescending(e => e.Level).ThenBy(e => Triage.Rank(e.Patient)).ToList();
+        }
+
+        /// <summary>One crewmate as <paramref name="medic"/> sees them: the report's entry, and what the ward round's look comes to (MedBrief.Exam.cs).</summary>
+        private static Entry EntryOf(Character c, Character medic)
+        {
+            var brief = BriefOf(c, medic);
+            var signs = Triage.VitalsOf(c);
+            float vitality = AIObjectiveRescueAll.GetVitalityFactor(c);
+            string text = brief?.Text ?? signs.Text;
+            if (string.IsNullOrEmpty(text)) { text = c.IsIncapacitated ? $"倒地（生命 {vitality:0}%）" : $"生命 {vitality:0}%"; }
+            else if (vitality < 50f) { text = $"生命 {vitality:0}%、{text}"; }
+            var entry = new Entry { Patient = c, Level = signs.Level, Down = c.IsIncapacitated && !Triage.Seizing(c), Lacking = brief?.Lacking == true, Text = text };
+            if (brief != null)
+            {
+                entry.Missing.AddRange(brief.Missing);
+                entry.Detail = string.Join(",", brief.Conditions.Select(id => id.Value).Distinct().OrderBy(id => id));
+            }
+            entry.Key = Key(c.ID, entry.Level, entry.Down, entry.Lacking, entry.Missing);
+            return entry;
         }
 
         private const double BriefCache = 5.0;
@@ -227,6 +264,8 @@ namespace CrewWorkPriorities
             var medic = Speaker();
             if (medic == null) { return; }
             var patients = Patients(medic);
+            missingNow = patients.SelectMany(e => e.Missing).Concat(ExamMissing(medic, patients, now)).ToHashSet();
+            missingAt = now;
             Deaths(medic, patients, now);
             if (Settings.Diagnose) { Diagnose(medic, patients, now); }
             Standby(medic, patients, now);
@@ -268,29 +307,13 @@ namespace CrewWorkPriorities
                 if (!missingSaid.Add(id)) { continue; }
                 string name = ItemPrefab.Prefabs.TryGet(id, out var prefab) ? prefab.Name.Value : id.Value;
                 var who = patients.Where(e => e.Missing.Contains(id)).Select(e => e.Patient.DisplayName).ToList();
-                string text = $"船上沒有{name}（{string.Join("、", who.Take(4))}要用，至少 {who.Count} 個）：{MedicalKnowledge.Obtain(id)}。";
+                // 2.20.5: when the medic can make it from what is aboard, the plan is said, not where to buy it.
+                string how = MedicalKnowledge.Obtain(id, out bool planned);
+                string text = planned ? $"缺{name}（{string.Join("、", who.Take(4))}要用）：{how}。" : $"船上沒有{name}（{string.Join("、", who.Take(4))}要用，至少 {who.Count} 個）：{how}。";
                 DebugConsole.NewMessage($"[CWP 醫療回報] 缺藥：{text}", Color.Orange);
                 Speech.Say(medic, Talk.Alert, Topic.Medic, text.Length > LineLimit ? text.Substring(0, LineLimit - 1) + "…" : text, $"cwpmedmissing{id}", 300f, delay: delay, crew: true);
                 delay += 2.5f;
             }
-        }
-
-        /// <summary>A caregiver with a patient says what it found, once per patient and finding.</summary>
-        private static void Diagnose(Character medic, List<Entry> patients, double now)
-        {
-            foreach (var e in patients)
-            {
-                var p = e.Patient;
-                if (p == medic || p.Submarine != medic.Submarine || Vector2.DistanceSquared(p.WorldPosition, medic.WorldPosition) > ExamRange * ExamRange) { continue; }
-                string key = $"{(int)e.Level}{(e.Lacking ? "x" : "")}{string.Join(",", e.Missing.Select(m => m.Value))}";
-                if (diagnosed.TryGetValue(p, out var known) && (known.Key == key || now - known.At < DiagnoseAgain)) { continue; }
-                diagnosed[p] = (key, now);
-                diagnoses++;
-                string text = $"確診：{p.DisplayName} {e.Text}。";
-                DebugConsole.NewMessage($"[CWP 醫療] {medic.Name} 確診 {p.Name}：{e.Text}", Color.Orange);
-                Speech.Say(medic, Talk.Report, Topic.Medic, text.Length > LineLimit ? text.Substring(0, LineLimit - 1) + "…" : text, $"cwpdiag{p.ID}", 30f);
-            }
-            if (diagnosed.Count > 64) { foreach (var gone in diagnosed.Keys.Where(c => c.Removed || c.IsDead).ToList()) { diagnosed.Remove(gone); } }
         }
 
         /// <summary>cwp_medreport: everyone worth naming, in full, and said on the radio now.</summary>
@@ -312,7 +335,7 @@ namespace CrewWorkPriorities
                 var missing = patients.SelectMany(e => e.Missing).Distinct().Select(id => $"  缺 {(ItemPrefab.Prefabs.TryGet(id, out var p) ? p.Name.Value : id.Value)}：{MedicalKnowledge.Obtain(id)}");
                 return $"[CWP] 醫療回報（{medic.Name}；{patients.Count} 人）\n" +
                     string.Join("\n", patients.Select(e => $"  {e.Patient.Name}：{e.Text}{(Casualty.OnLightDuty(e.Patient) ? "｜沒藥可治，先做輕的工作" : Casualty.IsWounded(e.Patient) ? "｜退下來等治療" : "")}").Concat(missing)) +
-                    (patients.Count == 0 ? "  目前沒有重傷病的人" : "") + $"\n{Hazards.Summary()}";
+                    (patients.Count == 0 ? "  目前沒有重傷病的人" : "") + $"\n{Hazards.Summary()}\n{Efficacy.Report()}";
             }
             catch (Exception e)
             {

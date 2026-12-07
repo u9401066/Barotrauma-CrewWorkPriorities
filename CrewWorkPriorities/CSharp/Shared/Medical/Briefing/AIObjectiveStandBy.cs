@@ -7,7 +7,8 @@ namespace CrewWorkPriorities
     /// A caregiver with serious patients and nothing to give any of them (<see cref="MedBrief.StandbyPlace"/>): goes to
     /// the treatment bed (or, without one, the worst patient) and stays there instead of wandering or tidying, so the
     /// patients who step back find it in one place and it is where the medicine will be used once there is some. Below
-    /// guns and repairs, above tidying; it steps aside for its own medical errands (making or fetching medicine).
+    /// guns and repairs, above tidying; it steps aside for its own medical errands (making or fetching medicine), and
+    /// for its ward round once that has waited the standby out (<see cref="Rounds.StandbyHolds"/>), and comes back.
     /// </summary>
     internal sealed class AIObjectiveStandBy : AIObjective
     {
@@ -38,11 +39,12 @@ namespace CrewWorkPriorities
                 place = next;
                 RemoveSubObjective(ref goTo);
             }
-            // Making or fetching medicine comes first: that is how this ends.
-            bool errand = false;
+            // Making or fetching medicine comes first: that is how this ends. A ward round under way does too: it only
+            // runs here after waiting the standby out, and is over in minutes.
+            bool errand = Rounds.TargetOf(character) != null;
             foreach (var o in objectiveManager.Objectives)
             {
-                if (o != this && Managed.TryGet(o, out var info) && info.Medical) { errand = true; break; }
+                if (o != this && Managed.TryGet(o, out var info) && (info.Medical || info.Errand)) { errand = true; break; }
             }
             Priority = errand ? 0f : MedBrief.StandbyPriority;
             return Priority;

@@ -182,10 +182,10 @@ namespace CrewWorkPriorities
             return result;
         }
 
-        /// <summary>For cwp_compat.</summary>
+        /// <summary>For cwp_compat: the patches, then other mods' definitions repaired this session (<see cref="ContentFixes"/>).</summary>
         public static string Command()
         {
-            try { return Build(); }
+            try { return Build() + "\n" + ContentFixes.Summary(); }
             catch (Exception e) { return $"[CWP 相容] 檢查失敗：{e.Message}"; }
         }
     }

@@ -4,6 +4,67 @@ All notable changes. Versions before 2.6.0 targeted Barotrauma 1.13; from 2.6.0 
 plugin. The in-game documentation (`priorities.xml`, Traditional Chinese) has the full notes per version.
 [繁體中文](CHANGELOG.zh-TW.md)
 
+## [2.20.5] - 2026-12-08
+
+Ten requests from the user, plus one urgent one: at their own Home & Harbor outpost nobody swapped the oxygen or refuelled
+the generator, and they ran out of air in their own station.
+
+**Tested: no.** The user asked to keep testing for real play. This release had the build, the binding check (both
+targets, all 102 patches), the structure and lint checks (CHECK OK) and the pure-rule selftests only; the rotation,
+ban-list, derivation and content-fix rules were also run outside the game against the built DLL and all passed. None of
+what follows has been seen in the game yet.
+
+### Fixed
+- **Own-outpost life support** (new module, `<HomePort enabled oxygen="35" fuel="25" air="40">`, `Logistics/HomePort/`):
+  CWP turned off vanilla's refuel task and, since 2.20.3, an outpost isn't our sub, so 31 oxygen tanks sat in the station
+  while its only dispenser ran dry. Now, at an outpost on the crew's team only (never an NPC outpost), while the sub is
+  docked or crew are inside: when an oxygen machine is below 35% or empty within 120 s, or a generator is below 25% fuel,
+  the nearest free bot fetches the fullest suitable spare (the station's first) and swaps it in, stowing the old one;
+  never welding fuel or incendium. With people in a room below 50% oxygen, or the source about to run out, its priority
+  is just under the reactor refuel. Radio and console "[CWP 哨站]" warnings below 40% air in a room, a report on
+  arrival, and a departure warning when fewer than 3 oxygen spares or 2 fuels remain.
+- **Suffocating crew are taken to air** (`BuddyAid.ToAir.cs`): first aid used to stay where the patient lay and gave no
+  mask, and at the outpost nobody counted as a helper. Now a mask first, otherwise a drag to a connected room with air
+  (the sub, or a station room at 60% or more). This part works without the DLC.
+- **Neurotrauma treatment coverage** (`medical.xml`): internal bleeding operated from 12, also awake; needle only from
+  pneumothorax 15 and tamponade 5; blood packs 45 → 40; no saline or Ringer above blood pressure 110; new rows for ice
+  packs, acidosis and alkalosis, traumatic shock, alcohol withdrawal, husk infection, and stroke, burn, deep-wound and
+  limb-fixation operations; one tourniquet only; several false declarations by mods cancelled. New vital signs: blood
+  loss, arterial cuts. Not done: hard-mode aorta, hypertension drugs, propofol, dialysis, transplants, amputation.
+
+### Added
+- **Ward rounds** (`<Rounds>`) and **medicine stock** (`<Medical chains salvage>`, medical.xml `<Salvage>`): in quiet
+  times the medic visits every crew member; when medicine runs short the medic deconstructs spare items, fabricates, and
+  collects the products.
+- **Watchful waiting** (`<Watch rise hold recheck players reserve>`, medical.xml `<Watch>`): minor wounds are watched for
+  their trend and treated only when they grow, time runs short or they stop healing; the last dose is kept for those who
+  need it.
+- **Ineffective treatments** (`<Medical learn foreignweight settle>`): an item that did nothing twice for an affliction is
+  not used for it again that round; other mods' unproven claims rank below proven items.
+- **Other mods' medicine without declarations** (`<Medical derive derivedweight>`, medical.xml `<Derive>`,
+  `cwp_meditems`): CWP reads the item's effects and works out what it treats, ranked below declared items; weapons,
+  explosives, poisons, items whose buffs outweigh the benefit or that leave a permanent effect are not used.
+- **Ban list** (medical.xml `<Ban item store loot>`, `<Bans>`): bots don't use, fetch or make a listed item; stores don't
+  sell it and the level doesn't spawn it. Empty by default.
+- **Turret watch rotation** (`<Gunnery shift="480">`, `<Profile watch>`): everyone takes turns, by watch time over their
+  share (medic 0); busy bots are skipped and someone stands in; on contact the best gunner takes over, and the rotation
+  resumes after 60 s of quiet; at a change the old watcher stays until the new one is seated. Security officers also
+  load turret ammo.
+- **Other mods' clothing repaired** (`<ContentFixes wearables extinguisher skillaliases>`, `cwp_compat`): protections
+  written in the wrong list (Abyss Combat Engineer and Project Assistant radiation, HaloWeapons concussion…) and misspelt
+  skills (`medic` → `medical`) are corrected on load; Enhanced Immersion's extinguisher gets back its effect on burning
+  people. Each repaired item is named once in the console.
+- **Docs:** `docs/MOD-ITEMS.md` (and `.zh-TW`) explains how CWP uses other mods' weapons, medicine, gear, tools, fuel and
+  cells, with checklists for mod authors and players.
+
+### Known issues
+- Nothing was tested in the game. The outpost matters most: search the console for "[CWP 哨站]".
+- On a one-turret sub the turret is unmanned while the new watcher walks over at a shift change.
+- The clothing repair leaves alone: a mod overridden by another (Abyss's exosuit over Better Exosuit), missing tags,
+  recipes, sprites, descriptions; also Neurotrauma's head fall-damage sign and EK Utility Mk-I's slowdown. Abyss diving
+  masks don't supply air from an EK rebreather.
+- As before: nobody guards against a hostile outside a breach; `burn reactor order` loses a bot to pressure.
+
 ## [2.20.4] - 2026-12-07
 
 From a third session: three guards with the captain mining 80 m from the sub; one was poisoned by a bite and stopped

@@ -41,6 +41,11 @@ namespace CrewWorkPriorities
             /// <summary>What holds it below its critical strength (Neurotrauma's needle in the chest: needlec).</summary>
             public string HeldBy = "";
             /// <summary>
+            /// What holds it stops it at any strength (a tourniquet on a cut artery): held, it is neither critical nor acute.
+            /// Both are on limbs, and it is held only when every limb that has it has what holds it (<see cref="HeldEverywhere"/>).
+            /// </summary>
+            public bool Stops;
+            /// <summary>
             /// Rises with the air around (hypoxemia, and the brain damage it causes): in a room without air its rise is for
             /// diving gear and fresh air (vanilla's find safety), not for the medic, so it doesn't count as rising there.
             /// </summary>
@@ -58,7 +63,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The signs, from Neurotrauma CS 2.0.14 (NTAfflictionsToAdd.cs, HF.OrganDamageCalc: an organ at 99 is set to 100 and
-        /// never heals; NTStats: lungs at 100 or a cardiac arrest leave no available oxygen).
+        /// never heals; NTStats: lungs at 100 or a cardiac arrest leave no available oxygen). 2.20.5, checked against 2.0.18:
+        /// what bleeds a crewmate to death takes no vitality either, so blood loss and a cut artery are signs too.
         /// </summary>
         internal static readonly Sign[] Signs =
         {
@@ -76,12 +82,30 @@ namespace CrewWorkPriorities
             new Sign { Id = "gangrene", Name = "壞疽", Serious = 10f, Irreversible = 15f },
             new Sign { Id = "pneumothorax", Name = "氣胸", Serious = 5f, Critical = 50f, Acute = 50f, Grows = true, Breath = true, HeldBy = "needlec" },
             new Sign { Id = "tamponade", Name = "心包填塞", Serious = 5f, Critical = 40f, Acute = 40f, Grows = true, HeldBy = "needlec" },
-            new Sign { Id = "internalbleeding", Name = "內出血", Serious = 20f, Critical = 50f, Acute = 50f, Grows = true },
+            // 2.20.5: it bleeds strength × 0.025 a second and clots 0.02 a second (blood comes back 0.1 a second): from 12 on
+            // the blood loss it adds up to passes 40 (0.625 s² − 5 s + 10), at 40 it is a blood loss of 0.9 a second.
+            // It was serious from 20 and acute from 50.
+            new Sign { Id = "internalbleeding", Name = "內出血", Serious = 12f, Critical = 30f, Acute = 40f, Grows = true },
             new Sign { Id = "aorticrupture", Name = "主動脈破裂", Serious = 1f, Critical = 1f, Acute = 1f, Grows = true },
-            new Sign { Id = "heartattack", Name = "心肌梗塞", Serious = 1f, Critical = 1f, Acute = 1f, Grows = true },
+            // 2.20.5: the same bleeding as a ruptured aorta (Head.xml: blood loss 4 and internal bleeding 8 every 1 to 3 s).
+            new Sign { Id = "carotidarterialcut", Name = "頸動脈出血", Serious = 1f, Critical = 1f, Acute = 1f, Grows = true },
+            // 2.20.5: a cut artery (Extremities.xml) takes no vitality and bleeds 1.5 blood loss a second until a tourniquet
+            // is on that limb: 40 in 27 s. Held by one it waits for the surgeon. Both are per limb (limbspecific, and the
+            // tourniquet only stops the bleeding of its own limb): held only when every cut limb has one (HeldEverywhere).
+            new Sign { Id = "arterialcut", Name = "動脈出血", Serious = 1f, Critical = 1f, Acute = 1f, Grows = true, HeldBy = "tourniqueted", Stops = true },
+            // 2.20.5: blood loss takes no vitality. Blood pressure follows it (100 − loss without fluids); below 76.5 the
+            // heart rate climbs to fibrillation: up to about 35 the blood comes back first (0.1 a second), from about 37 it
+            // doesn't, and at 50 fibrillation is half a minute away. Rising from 35: still bleeding (acute). A donor's
+            // draw is 30.
+            new Sign { Id = "bloodloss", Name = "失血", Serious = 35f, Critical = 50f, RisingAcute = 35f },
+            // 2.20.5: it fades by itself (1 a second from 50, the heart taking 0.5 a second meanwhile), so it doesn't
+            // "grow"; it stays acute while it lasts: streptokinase only saves the heart within that minute.
+            new Sign { Id = "heartattack", Name = "心肌梗塞", Serious = 1f, Critical = 1f, Acute = 1f },
             new Sign { Id = "fibrillation", Name = "心室顫動", Serious = 10f, Critical = 40f, Acute = 40f, Grows = true },
             new Sign { Id = "stroke", Name = "中風", Serious = 1f, Critical = 30f },
-            new Sign { Id = "traumaticshock", Name = "創傷性休克", Serious = 20f, Critical = 40f, Acute = 40f },
+            // 2.20.5: above 30 every update has a 20 % chance of a respiratory arrest (above 40 also 10 % of a cardiac
+            // arrest); it was critical only from 40.
+            new Sign { Id = "traumaticshock", Name = "創傷性休克", Serious = 20f, Critical = 30f, Acute = 30f },
             // 2.20.1 (Neurotrauma CS 2.0.18, NTAfflictionsToAdd.cs radiationsickness): it takes no vitality and shows no icon;
             // above 25 it damages lungs, bones and every organ each second and only fades 0.02 a second, from 50 on it
             // causes seizures (ten seconds out cold, again and again). Play 12-07: five of nine at 50-132 kept working.
@@ -131,9 +155,11 @@ namespace CrewWorkPriorities
                 if (x < s.Serious || x <= 0f) { continue; }
                 float b = before?.Invoke(s.Id) ?? float.NaN;
                 bool rising = !float.IsNaN(b) && x - b >= RiseMin && !(lowAir && s.AirDriven);
-                bool held = s.HeldBy.Length > 0 && x < s.Critical && now(s.HeldBy) > 0f;
-                bool critical = x >= s.Critical;
-                bool acute = x >= s.Acute || (rising && x >= s.RisingAcute);
+                bool held = s.HeldBy.Length > 0 && (s.Stops || x < s.Critical) && now(s.HeldBy) > 0f;
+                // What only holds a sign down does so below its critical strength (so held it never is critical here);
+                // what stops it does at any strength.
+                bool critical = x >= s.Critical && !held;
+                bool acute = (x >= s.Acute && !held) || (rising && x >= s.RisingAcute);
                 bool irreversible = x >= s.Irreversible;
                 var gravity = critical || acute ? Gravity.Critical : Gravity.Serious;
                 if (gravity > v.Level) { v.Level = gravity; }
@@ -220,7 +246,11 @@ namespace CrewWorkPriorities
 
         private static string[] Sampled => sampled ??= Signs.Select(s => s.Id).Concat(Signs.Select(s => s.HeldBy).Where(h => h.Length > 0)).Distinct().ToArray();
 
-        /// <summary>The strongest of each sampled id on them now (every limb for those on a limb).</summary>
+        /// <summary>
+        /// The strongest of each sampled id on them now (every limb for those on a limb). What stops a sign on a limb (the
+        /// tourniquet) reads 1 only when every limb with that sign has it, else 0: one tourniquet on the left leg holds
+        /// nothing on the right.
+        /// </summary>
         private static float[] Sample(Character c)
         {
             var ids = Sampled;
@@ -233,10 +263,38 @@ namespace CrewWorkPriorities
                     if (a.Identifier == ids[i] && a.Strength > values[i]) { values[i] = a.Strength; }
                 }
             }
+            foreach (var s in Signs)
+            {
+                if (!s.Stops || s.HeldBy.Length == 0) { continue; }
+                int at = Array.IndexOf(ids, s.HeldBy);
+                if (at >= 0) { values[at] = values[at] > 0f && HeldOnLimbs(c.CharacterHealth, s) ? 1f : 0f; }
+            }
             int faintsAt = Array.IndexOf(ids, FaintsId);
             if (faintsAt >= 0) { values[faintsAt] = Faints(c); }
             return values;
         }
+
+        /// <summary>Every limb that has the sign has what holds it there (the limbs read from vanilla's limb health).</summary>
+        private static bool HeldOnLimbs(CharacterHealth health, Sign s)
+        {
+            List<int> signed = null;
+            HashSet<int> holding = null;
+            foreach (var a in health.GetAllAfflictions())
+            {
+                if (a.Strength <= 0f) { continue; }
+                if (a.Identifier == s.Id) { (signed ??= new List<int>()).Add(health.GetAfflictionLimb(a)?.HealthIndex ?? -1); }
+                else if (a.Identifier == s.HeldBy) { (holding ??= new HashSet<int>()).Add(health.GetAfflictionLimb(a)?.HealthIndex ?? -1); }
+            }
+            return HeldEverywhere(signed, holding);
+        }
+
+        /// <summary>
+        /// A sign on limbs is held only when it is on at least one limb and each of those limbs (by limb health index) also
+        /// has what holds it: a tourniquet stops only its own limb's cut artery (Neurotrauma 2.0.18, Extremities.xml).
+        /// Checked by cwp:selftest.
+        /// </summary>
+        internal static bool HeldEverywhere(IReadOnlyCollection<int> signLimbs, IReadOnlyCollection<int> holderLimbs) =>
+            signLimbs != null && signLimbs.Count > 0 && holderLimbs != null && signLimbs.All(l => holderLimbs.Contains(l));
 
         /// <summary>From <see cref="Update"/>, once a second for every crewmate: what rising is measured against.</summary>
         private static void SampleSigns(Character c, double now)

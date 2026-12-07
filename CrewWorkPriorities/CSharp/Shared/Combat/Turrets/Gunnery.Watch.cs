@@ -10,6 +10,7 @@ namespace CrewWorkPriorities
     {
         private static void UpdateWatch(Submarine mainSub, OrderPrefab prefab, double now)
         {
+            Tally(now);
             string off = WorldState.Docked ? "停靠中" : WorldState.AtOutpost ? "在前哨站" : guns.Count == 0 ? "船上沒有可操作的砲塔" : null;
             if (off != null || WorldState.UndockedFor < UndockDelay)
             {
@@ -29,12 +30,14 @@ namespace CrewWorkPriorities
             if (watcher != null && (Casualty.IsWounded(watcher) || Triage.OffDuty(watcher))) { Release($"{watcher.Name} 傷勢嚴重（{Triage.SignsText(watcher) ?? "重傷"}），先去治療"); }
             if (watcher != null)
             {
-                Maintain(mainSub, prefab, now);
+                if (!FollowIncoming(prefab, now) && !ContactRelief(mainSub, prefab, now)) { Maintain(mainSub, prefab, now); }
                 return;
             }
             // In combat the profiles man the turrets; the watch only fills in when nobody does.
             if (WorldState.InCombat && guns.Any(g => g.Gunner != null)) { return; }
-            var (bot, gun) = PickWatcher(mainSub, now, exclude: null, freeOnly: false);
+            // A contact out there: the best free gunner; otherwise whoever's turn it is (a busy bot rather than nobody).
+            var (bot, gun) = Alarm && posts.Count == 0 ? BestGunner(mainSub, now, exclude: null) : (null, null);
+            if (bot == null) { (bot, gun) = PickHand(mainSub, now, exclude: null, anyBusy: true); }
             if (bot == null)
             {
                 Note("[CWP] 砲塔值班：目前沒有可以站崗的 bot（都有玩家指令、無法行動或沒有可用砲塔）", Color.Orange);
@@ -59,9 +62,8 @@ namespace CrewWorkPriorities
                 if (gun != null) { failed[gun.Item] = now + FailCooldown; }
                 string why = gun == null ? "到不了砲塔" : LostReason(gun, watcher);
                 Log($"[CWP] 砲塔值班：{watcher.Name} @ {gun?.Name ?? "砲塔"} 值不了班（{why}），重新安排", Color.Orange);
-                watcher = null;
-                watch = null;
-                awaySince = double.NaN;
+                // Off watch like any other end: when it came off counts for the roster, the turret's marks are cleared.
+                Release(null);
                 return;
             }
             // Someone else took the turret (a player at the periscope, a better gunner), or it ran dry: watch from a free one nearby.
@@ -100,6 +102,7 @@ namespace CrewWorkPriorities
             if (current == watch)
             {
                 awaySince = double.NaN;
+                Rotate(mainSub, prefab, now);
                 return;
             }
             // In combat the profiles and the gunner placement decide; a crisis needs every hand.
@@ -110,7 +113,10 @@ namespace CrewWorkPriorities
                 return;
             }
             if (now - awaySince < HandoverDelay) { return; }
-            var (bot, next) = PickWatcher(mainSub, now, exclude: watcher, freeOnly: true);
+            // A stand-in (代班) by the roster; with a contact out there the best free gunner (else the contact rule
+            // would replace a weak stand-in at the next update).
+            var (bot, _) = Alarm ? BestGunner(mainSub, now, watcher) : (null, null);
+            if (bot == null) { (bot, _) = PickHand(mainSub, now, watcher, anyBusy: false); }
             string what = Managed.Describe(current);
             if (bot == null)
             {
@@ -118,55 +124,14 @@ namespace CrewWorkPriorities
                 return;
             }
             var old = watcher;
-            Release(null);
-            if (Assign(bot, next, prefab, now))
+            // The shift cut short counts as a whole one (ChargedShift): the bot called away most isn't first again.
+            stood[old] = (stood.TryGetValue(old, out double had) ? had : 0.0) + ChargedShift(stint, ShiftLength) - stint;
+            var next = HandOver(bot, prefab, now, keepSeat: false);
+            if (next != null)
             {
-                Log($"[CWP] 值班交接：{old.Name} 去處理 {what} → {bot.Name}（武器 {bot.GetSkillLevel(WeaponsSkill):0}）接手 {next.Name}", Color.LightBlue);
+                Log($"[CWP] 值班交接：代班，{old.Name} 去處理 {what} → {bot.Name}（武器 {bot.GetSkillLevel(WeaponsSkill):0}，本回合值班 {Minutes(bot)} 分）接手 {next.Name}", Color.LightBlue);
                 Speech.Say(bot, Talk.Chatter, Topic.Gunnery, $"{old.DisplayName}去忙了，{next.Name}我來顧。", "cwpwatchswap", 120f);
             }
-        }
-
-        /// <summary>Best bot for the watch: weapons skill, gunnery in its profile, close to a free turret, not busy.</summary>
-        private static (Character bot, Gun gun) PickWatcher(Submarine mainSub, double now, Character exclude, bool freeOnly)
-        {
-            // The medic only on a crew with no other hands, and never with a serious patient waiting (as for the posts).
-            var pick = PickWatcher(mainSub, now, exclude, freeOnly, medics: false);
-            if (pick.bot != null) { return pick; }
-            int others = Character.CharacterList.Count(c => c != exclude && Config.IsManagedBot(c) && WorldState.IsAvailable(c) && WorldState.IsInside(c, mainSub) && !WorldState.IsCaregiver(c));
-            return MedicMayMan(others, SeriousPatient()) ? PickWatcher(mainSub, now, exclude, freeOnly, medics: true) : (null, null);
-        }
-
-        private static (Character bot, Gun gun) PickWatcher(Submarine mainSub, double now, Character exclude, bool freeOnly, bool medics)
-        {
-            Character best = null;
-            Gun bestGun = null;
-            float bestScore = float.MinValue;
-            foreach (var c in Character.CharacterList)
-            {
-                if (c == exclude || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || !WorldState.IsInside(c, mainSub)) { continue; }
-                if (WorldState.IsCaregiver(c) != medics) { continue; }
-                if (c.AIController is not HumanAIController ai || Casualty.IsWounded(c) || Triage.OffDuty(c)) { continue; }
-                var manager = ai.ObjectiveManager;
-                var profile = Config.GetProfile(c);
-                if (profile == null || Escort.HasActiveOrders(manager)) { continue; }
-                var current = manager.CurrentObjective;
-                bool busy = current != null && current.Priority >= Settings.WatchPriority;
-                if (busy && freeOnly) { continue; }
-                var gun = PickGun(c, now, exclude: null);
-                if (gun == null) { continue; }
-                float score = c.GetSkillLevel(WeaponsSkill)
-                    + (profile.Tasks.Any(t => t.Order == OperateWeapons) ? 15f : 0f)
-                    - Math.Min(Distance(c, gun.Controller.Item) / 100f, 25f)
-                    - (busy ? 30f : 0f)
-                    - (WorldState.IsCaregiver(c) ? 20f : 0f);
-                if (score > bestScore)
-                {
-                    bestScore = score;
-                    best = c;
-                    bestGun = gun;
-                }
-            }
-            return (best, bestGun);
         }
 
         /// <summary>The usable turret nobody else is on facing known hostiles the most, else covering the way ahead, else the closest.</summary>

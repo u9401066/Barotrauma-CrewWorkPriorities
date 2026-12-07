@@ -10,8 +10,13 @@ namespace CrewWorkPriorities
         {
             Modules.Use(ModuleList.Create());
 
-            // New settings: the bots' work is planned again from the start.
-            Config.Loaded = TaskSpawner.Reset;
+            // New settings: the bots' work is planned again from the start, and the medical knowledge is built again on
+            // its next use (derive="false" or a medical.xml change applies now, not a round later).
+            Config.Loaded = () =>
+            {
+                TaskSpawner.Reset();
+                MedicalKnowledge.Reset();
+            };
 
             // Once a second, from the new situation; the seal guard goes by damage control's clocks (who may seal which
             // room), the fire teams by what damage control just worked out, and the damage-control jobs by all three (the

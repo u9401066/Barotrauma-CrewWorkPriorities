@@ -31,6 +31,9 @@ Item|ApplyTreatment|Character,Character,Limb|NeurotraumaCare|prefix=LimbPrefix
 AfflictionPrefab|RefreshTreatmentSuitabilities|*|MedicalKnowledge|postfix=RefreshPostfix
 AfflictionPrefab|GetTreatmentSuitability|Item|MedicalKnowledge|postfix=SuitabilityPostfix
 AIObjectiveRescue|CheckObjectiveState|*|MedicalKnowledge|postfix=RescueDonePostfix
+ItemPrefab|CanBeBoughtFrom|StoreInfo,PriceInfo&|Bans|postfix=BoughtPostfix
+Location|UpdateStores|*|Bans|prefix=UpdateStoresPrefix
+AutoItemPlacer|CreateItems|*|Bans|prefix=CreateItemsPrefix
 Item|ApplyTreatment|Character,Character,Limb|BloodTypes|prefix=TreatmentPrefix;postfix=TreatmentPostfix
 Item|ApplyTreatment|Character,Character,Limb|BloodBank|prefix=DrawPrefix;postfix=DrawPostfix
 AIObjectiveRescue|Act|Single|Surgery|prefix=RescueActPrefix
@@ -90,5 +93,10 @@ AIObjectiveCombat|GetWeaponPriority|*|CloseCombat|postfix=WeaponPriorityPostfix
 Turret|CanShoot|Body,Identifier,Boolean,Boolean,Boolean|CloseCombat|postfix=TurretCanShootPostfix
 AIObjectiveRescue|GetPriority|*|RearAid|prefix=RescuePriorityPrefix
 AIObjective|get_IgnoreUnsafeHulls|*|RearAid|postfix=IgnoreUnsafeHullsPostfix
+AIObjectiveRescue|Act|Single|BuddyAid|prefix=ToAirPrefix
 HumanoidAnimController|DragCharacter|Character,Single|OutsideRescue|postfix=DragPostfix
 Ragdoll|set_SimplePhysicsEnabled|Boolean|OutsideRescue|prefix=SimplePhysicsPrefix
+Item|ApplyTreatment|Character,Character,Limb|Efficacy|prefix=TreatmentPrefix
+DamageModifier|.ctor|ContentXElement,String,Boolean|ContentFixes|postfix=ModifierPostfix
+Wearable|.ctor|Item,ContentXElement|ContentFixes|postfix=WearablePostfix
+RepairTool|Repair|Vector2,Vector2,Single,Character,Single,List`1,Single|ContentFixes|postfix=RepairPostfix

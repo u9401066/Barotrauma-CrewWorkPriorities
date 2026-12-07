@@ -76,6 +76,9 @@ namespace CrewWorkPriorities
                 Config.Enabled = true;
                 Unlock();
                 SuitRun.TestOff = false;
+                Rounds.TestOff = false;
+                Watch.TestOff = false;
+                Efficacy.TestOff = false;
                 FieldsOfFire.TestNoGuns = false;
                 if (mineCoverWeak is float weak) { Mining.Settings.Weak = weak; }
                 mineCoverWeak = null;

@@ -1,0 +1,365 @@
+# Items from other mods
+
+[繁體中文](MOD-ITEMS.zh-TW.md)
+
+CWP keeps no list of item names. When the game has loaded, it reads the definition of every item in every enabled
+package (vanilla and each mod) and sorts the items by what they do: their components, tags, status effects, recipes and
+treatment data. A modded rifle, bandage, diving suit or locker is used the same way as the vanilla one it resembles,
+as long as its author defined it the way vanilla defines that kind of item.
+
+This page goes through each area: what CWP looks at, what works without any setup, how to add or correct something
+yourself, and what is not automatic. The settings are in `priorities.xml`, the medical knowledge in `medical.xml`;
+both files carry full notes in Traditional Chinese. The console commands named here are listed at the end.
+
+## Rules that hold everywhere
+
+- Wherever a setting takes `items`, each entry can be an item identifier or a tag. An entry that matches nothing
+  loaded is reported as a settings warning (console, `cwp_status`, and `cwp_catalog`'s "設定警告" section).
+- `mod="A,B"` and `notmod="A,B"` on `<Carry>` and `<Wear>`, and `<Pack mod="A,B">` in `medical.xml`, compare with the
+  package names shown in the mod list, ignoring case. The core game's package is `Vanilla`.
+- Bots take things only from the crew's own sub: the main sub, and subs of the same team docked to it (shuttles,
+  drones). Never from someone else's hands, never cargo-mission items or store goods, and never from an outpost, except
+  for the upkeep of the crew's own outpost (section 10).
+- The bots' decisions run where the bots are simulated: on the server, or in single player. The repairs of broken
+  definitions (section 9: protections, skill bonuses) run on every machine with CWP, so a client's tooltips show the
+  repaired values; only the extinguisher's added effect is server-side.
+
+## 1. Medical items
+
+**What CWP looks at.** For every affliction, CWP builds a list of what treats it from four sources:
+
+1. **`medical.xml`.** One `<Pack mod="…">` block per mod, read only while a package of that name is enabled. It holds
+   what a mod does in code and no item states (Neurotrauma's casts, drainage, surgery), corrections to what items
+   claim, and the other rows described below. The shipped file has packs for Vanilla, Neurotrauma CS, Deep sea
+   Warfare, Artifacts and Ruins Enhanced, NT Medical Records, NTCS Mission Expansion and NTCS Gene Adaptation.
+2. **Neurotrauma itself**, while it is enabled: what its suture and drainage close, its blood packs and the wrenches
+   it sets dislocations with, read from its plugin at run time. Items of Neurotrauma's package, of add-ons registered
+   with it, and items it runs code for count as Neurotrauma's own.
+3. **The item's own declaration** (`SuitableTreatment`, by affliction identifier or type), the data vanilla bots
+   use.
+4. **The item's own effects** (自動判讀, `<Medical derive="true">`): an item with no declaration and no row is read the
+   way vanilla's health interface applies it. What its `OnUse`, `OnSuccess` and `OnTreatment` status effects reduce on
+   the patient (target `UseTarget`, `Limb` or `NearbyCharacters`), times the effect's duration when it has one,
+   becomes its value on vanilla's scale, at most 100; what it adds that harms counts against it.
+
+**How they are ranked.** Vanilla's rescuer scores the items it can get for the affliction it is treating. CWP edits that
+list per patient and per limb. A `medical.xml` row for the same item and affliction replaces the item's own
+declaration, with its conditions. Items fall into four kinds, highest first: `medical.xml`, Neurotrauma's own, and
+items that only claim afflictions of their own package or of vanilla; then **other mods' items** (an item claiming an
+affliction that another mod defines or overrides, such as any bleeding item while Neurotrauma replaces bleeding);
+then **derived** items. When the bot can get a higher-ranked item for the same affliction, a lower one scores at most
+`foreignweight` (0.6) or `derivedweight` (0.5) times that item's score. When nothing higher can be had, it is used at
+its full value.
+
+**The skill gate.** A `medical.xml` row with `skill="medical:40" strict="true"` is used only by someone with that skill
+(or `easedskill` while one of `eased` is on the patient); `medic="true"` rows only by the medic or the acting medic. A
+derived item whose component has a `RequiredSkill` is strict the same way: only someone who passes vanilla's roll for
+sure uses it. One whose component checks several skills is not derived at all: vanilla's roll averages them, so passing
+one doesn't make it sure. A step before a treatment (the bandage before a cast) is only taken by someone sure of that item's own
+skill check. Items with only a declaration have no extra gate; vanilla's own roll applies.
+
+**Learning that a treatment does nothing** (`<Medical learn="true">`). Every item a CWP bot applies is judged `settle`
+seconds later (8 by default; longer for an item that acts over a duration, up to 30). It worked if the affliction fell
+at least 5 % of its strength (at least 1) below where its own course would have taken it, or if a state the item is
+known to make appeared. Two applications at different moments, of the same item against the same affliction, that did
+nothing (and none that worked) end its use against that affliction for the round. Nothing is concluded when two items
+were given for the same thing at once, the patient was hurt again meanwhile, the user might have failed the item's
+skill check, or the item is a reusable device.
+
+**Watching small wounds** (`<Watch>`, rows `<Watch affliction below turns within recheck unless>`). Only afflictions
+listed in `medical.xml` are watched instead of treated; the shipped rows are in the Neurotrauma pack. A watched wound is
+treated as soon as it reaches `below`, rises, would reach `turns` within `within` seconds, stops shrinking for
+`recheck` seconds, or the patient is in danger, down, an escort passenger, or (with `players="false"`) a player.
+
+**The last-dose reserve** (`<Watch reserve="1">`). When only that many of a medicine are left aboard, they go only to a
+patient in danger, down, serious by Neurotrauma's vital signs, treated under a player's first-aid order, or with a
+wound that isn't healing by itself right now: not listed, at or past `turns`, rising, due to reach `turns` within
+`within`, under its `unless`, or no longer shrinking. Reusable devices never count.
+
+**The ban list** (`<Ban item why store loot>` in a pack, `<Bans>` in `priorities.xml`). A banned item is never used,
+fetched, carried, restocked, crafted or asked for by any bot, and counts as zero aboard everywhere (a banned husk cure
+included: it isn't counted, crafted or fetched as one). Stores stop offering
+it (`store`), and the round start stops placing it in containers (`loot`). What already exists stays: once a round the
+console lists where it is, and the medic may deconstruct it for an ingredient. A ban does not remove the item from the
+game, hide its fabricator recipe, or touch starting crates, job equipment, creature loot or mission rewards. A row for
+an item that isn't loaded is ignored without a warning. `<Avoid item limb why>` only stops its use as a treatment
+(there, or anywhere when no limb is given); the item keeps its other uses.
+
+**Crafting and salvaging medicine** (`<Medical craft chains salvage salvagemax salvagewait>`). In peace a free medic
+makes what is short: the kit (`medical.xml` rows that need no surgery, `kit="N"` per item or `<Medical kit>`; with
+Neurotrauma also the blood bank's packs and cartridges) and whatever a patient needs now that nothing aboard gives.
+Recipes are the fabricators' own. A missing ingredient is made first (one level down) or had by deconstructing
+something a `<Salvage item tag keep>` row lists (or a banned item). Never salvaged, listed or not: weapons, ammunition,
+tools, diving gear, tanks, batteries, anything worn, powered or holding things, medicine (unless banned), mission items, store goods,
+precious tools, anything someone carries, and anything above `salvagemax`.
+
+**Adding or correcting it yourself.** Put the rows in a pack named after the mod, as it appears in the mod list:
+
+```xml
+<Pack mod="Imaginary Medkits">
+  <Treat item="imaginary_splint" affliction="fracturedextremity" effect="40" skill="medical:30" strict="true" kit="false" />
+  <Treat item="imaginary_gel" affliction="bleeding" from="999" effect="1" note="the declaration does nothing" />
+  <Derive item="imaginary_salve" affliction="burn" effect="30" />
+  <Derive item="imaginary_tonic" use="false" why="makes people fall asleep" />
+  <Avoid item="imaginary_powder" why="explodes when used on someone" />
+  <Watch affliction="imaginary_rash" below="20" turns="40" within="60" why="heals by itself" />
+  <Ban item="imaginary_pill" why="does nothing under Neurotrauma" store="false" />
+</Pack>
+```
+
+`from="999"` cancels a declaration (the row replaces it and is never reached). `<Treat>` makes any item usable, derived
+or not; `<Derive>` only corrects or switches off an item the derivation uses. The full attribute list of every row is
+at the top of `medical.xml`.
+
+**Limits.** The derivation refuses, and says why in `cwp_meditems`: items Neurotrauma runs code for, items the health
+interface can't use, weapons, explosives, items tagged `poison`, items that aren't medicine (no `medical`, `chem` or
+`syringe` tag and not in the Medical category: food, plants, seeds), items that must hold something first, items that
+only reach the user, items whose component checks several skills, effects under conditions it can't evaluate (a
+threshold on the affliction it treats, such as `lt 75`, counts as one; only "present" and "absent" are read), items that
+leave a buff or a protection that never wears off, stimulants (more buff than benefit), and items whose harm is at least
+half of what they treat (a harm that never wears off counts twice). A derived item is not used on an affliction while it
+heals by itself (from 0 up through the ranges of its definition that lower it; one that does so up to its maximum, never),
+nor on one its mod keeps from bots (treatment threshold above the maximum), by identifier or by type. Derived items are
+used only by CWP's own bots, are never in the kit, never crafted and never named as missing; one switched off is gone
+from every list as soon as the settings reload. `<Carry treats>` and
+`<Need treats>` find substitutes only among items that declare their treatment. Surgery, beds and multi-step
+procedures come only from `medical.xml` rows (shipped for Neurotrauma).
+
+## 2. Weapons and ammunition
+
+**What CWP looks at.** An item with a `RangedWeapon` or `MeleeWeapon` component is weapon-like. It is handed out when its
+combat value (the component's `combatpriority`) is at least `<Armory mincombat>` (30) and it isn't `Throwable`.
+Ranged weapons rank by that value. Melee weapons rank by the higher of that value and a score from their own attack:
+wounds and burns in full, bleeding half, a second of stun as 20, anything else a quarter; half per hit and half per
+second; capped at 49, below the guns. Ammunition is the weapon's own `RequiredItem(s) type="Contained"` (read the way
+vanilla reads it: `items`, `item`, `identifiers`, `tags`, `identifier`, `tag`, and the `excluded…` lists), kept to
+what its magazine slot accepts when that leaves anything. Without one, a ranged weapon's ammo is guessed from its
+magazine slot, skipping attachment slots (flashlights, scopes).
+
+**What works out of the box.** Weapons of any mod are issued on boarding and kept as a sidearm in peace (profiles
+with an `<Arm>`), and escorts take them along. A gun counts by how well it is supplied: loaded, spare ammo carried, and what can still be fetched aboard. A
+strong gun with one magazine loses to a weaker one with plenty, and an empty gun with nothing to reload it is worth
+nothing. Magazines count by the rounds left in them, spent ones not at all, and a round inside a magazine of the same
+gun is not a spare of its own.
+
+**Turret ammunition.** A turret's loaders are the containers linked to it that its link rules allow; its ammo is
+whatever those containers accept. A free crewmate brings ammo to a manned turret below half a load, and the gunner
+waits up to 25 s for it. In peace `<AmmoStock>` keeps loaders that take items tagged `ammobox`: it tops loaded boxes
+up from leftovers, swaps spent boxes (below `<Gunnery lowammo>`) for one at least 90 % full, merges leftovers,
+recycles empty boxes with any recipe that takes an empty box (condition at most 10 %), makes new boxes from materials
+only with `make="auto"` and no empty box to recycle, keeps `reserve` boxes per loader slot, and scraps empty supply
+crates at the deconstructor (`scrapcrates`).
+
+**What the fire rules read from a weapon.** The barrel position and rotation, vanilla's skill-dependent spread, the
+projectile's own spread and pellet count, its hitscan range, `friendlyfire="false"` (such rounds pass teammates),
+how many targets it pierces, and the largest damaging explosion of the loaded round. A weapon firing a round every
+0.25 s or faster fires in bursts of 3 to 6 rounds by skill. A bot fires only when at least `<CloseCombat minhit>`
+(0.15) of its cone lands on the enemy, unless the enemy is within 2.5 m or holding it. Melee swings use the weapon's
+reach.
+
+**Adding or correcting it yourself.** In `<Armory>` (or at the top level of `priorities.xml`):
+
+```xml
+<Weapon items="somemodrifle" score="80" ammo="somemodmagazine" />
+<Weapon items="somemodflaregun" exclude="true" />
+<Weapon items="somemodspear" weapon="true" />
+```
+
+`<Arm items="…" prefer="list">` restricts a profile to certain weapons in that order.
+
+**Limits.** Weapons in cabinets that need an ID card are only handed out by someone who can open them. A guessed ammo
+type can be wrong: `cwp_catalog` marks it `推測`. Loaders that take no item tagged `ammobox` (railgun shells, depth
+charges) get ammo brought in combat but aren't stocked in peace.
+
+## 3. Tools and repairs
+
+**What CWP looks at.** Tool tags: every tag a `Repairable` asks for in any loaded item, plus `weldingequipment`,
+`cuttingequipment`, `fireextinguisher`, `handlocker`, `mobileradio`, `wrenchitem`, `screwdriveritem`, `wrench`,
+`screwdriver` and `crowbar`. Welding fuel by `weldingtoolfuel`, batteries by `mobilebattery`, fuel rods by
+`reactorfuel`, extinguisher brackets by `extinguisherholder`.
+
+**What works out of the box.** The default profiles carry `wrenchitem` and `screwdriveritem` by tag, so any mod's tool
+with those tags counts. Among them the faster one (`addedrepairspeedmultiplier`) is preferred, and one tool with both
+tags replaces two.
+
+**Adding or correcting it yourself.** `<Carry>` and `<Wear>` take identifiers and tags:
+
+```xml
+<Carry items="weldingtool" count="1" prefer="value" upgrade="true" fill="weldingtoolfuel,mobilebattery" priority="44" />
+```
+
+- Without `prefer`, earlier entries in `items` win. `prefer="value"` ranks by price and quality instead.
+- `upgrade="true"`: a strictly better one aboard is fetched and the old one goes where the new one was (worn gear: not
+  while diving gear or a bag with things in it is worn).
+- `fill`: what the tool must hold. Only what this tool can contain is used (fuel for a gas welder, a cell for an
+  electric one). It is refilled once nothing in it is above `fillmin` % (10), with one at least `fillmin`+1 and at
+  least 50 % full.
+- `<Precious items="…">`: tools only taken in a crisis. A precious tool counts for a `<Carry>` only when listed by its
+  identifier.
+
+**Why some tools are listed by identifier.** A tag is shared by everything that carries it: modded jetpacks and repair
+packs also carry `weldingequipment` and can't close a breach, and `cuttingequipment` includes ancient weapons. With
+`prefer="value"` the most expensive item with the tag would win, so the welder and the cutter are named. Use `fill`
+with `weldingtoolfuel`, not `weldingfuel`: EK's metal foam canister is tagged `weldingfuel`. The "工具" section of
+`catalog.txt` lists which items each tag includes.
+
+**Limits.** A tag that is too broad pulls in the wrong items; name the item instead. Restocking only happens aboard.
+
+## 4. Diving gear and oxygen
+
+**What CWP looks at.** Vanilla's tags: `deepdiving` (suits), `lightdiving` (masks), `diving`, `oxygensource` (tanks),
+`refillableoxygensource` (tanks the shelves refill), `scooter`, and the gear's pressure protection as vanilla
+computes it.
+
+**What works out of the box.** Suits are chosen by vanilla's depth rule first, then by the walk to them, with extra
+cost for a nearly empty tank or a flooded room. A worn tank is swapped when it is nearly empty or would run dry within
+a minute. In the water a bot doesn't go deeper than its worn gear's pressure protection minus
+`<Hazards depthmargin>` (50 m). Scooters of any mod are used on CWP's routes when charged.
+
+**What the player keeps.** While a player aboard has no suit on, the most expensive `deepdiving` suits, one per such
+player, are the bots' last choice (a cost, never a ban).
+
+**Adding or correcting it yourself.** Nothing to configure; a modded suit needs vanilla's tags. `<Need>` in
+`<Readiness>` can change what the departure check counts.
+
+**Limits.** Gear without these tags is not diving gear to CWP. A mask never protects against pressure.
+
+## 5. Power
+
+**What CWP looks at.** Cells by `mobilebattery`, charging docks by `batterycellrecharger`, tank shelves and oxygen
+generators by `oxygentankrefiller`.
+
+**What works out of the box** (`<Recharge>`). In peace an idle bot takes any pickable gear (not a bag) whose tank or
+cell is below `below` % (60), puts in one at least 90 % full, and takes the spent one to a dock or shelf. Carried
+gear with an empty battery slot gets a cell. Spent tanks and cells in cabinets go to the docks through storage.
+
+**Adding or correcting it yourself.** `fill="mobilebattery"` on a `<Carry>` keeps a tool charged.
+
+**Limits.** Only tanks tagged `refillableoxygensource` and cells tagged `mobilebattery` are swapped; docks and
+shelves without their tag aren't used. The sub's own batteries are vanilla's `chargebatteries` order (an engineer's
+`<Task>`).
+
+## 6. Storage and tidying
+
+**What CWP looks at.** Storage is any interactable container of the crew's sub tagged `container`, `locker`, `crate`,
+`cargocontainer`, `suppliescontainer` or `weaponholder` (crates on a shelf included). Each belongs to a zone: by room
+name (`med`, `reactor`/`engine`/`electrical`, `command`/`bridge`, `airlock`/`dock`, `armory`, `cargo`/`stowage`/
+`storage`), else by a device in the room (fabricators, deconstructors, reactors, engines, the nav terminal, docking
+ports, containers tagged `medcontainer`, `toxcontainer`, `divingsuitcontainer`, `oxygentankcontainer`, `weaponholder`,
+`securecontainer`, `ammoboxcontainer`, `railgunammocontainer`), else the nearest device within `range` (6 m).
+
+**What is put where.** Items by what they are: medicine and the Medical category to medical; diving gear and oxygen to
+the airlock; weapons to the armory; tools, welding fuel and materials to the workshop; fuel rods, cells, fuel and
+electrical parts to engineering; turret ammo and ammo for recognised weapons to the armory. Vanilla's container labels
+still win; the zone decides among unlabelled lockers.
+
+**Items that can't be stowed.** Vanilla's cleanup skips items that name no preferred container (most modded items).
+`<FloorSweep>` takes those, and anything else left on the floor for `settle` seconds, to a cabinet of their zone. It
+skips items marked not to be cleaned up or for deconstruction, wired or attached items, turret ammo while an ammo
+shelf has room for it, rooms on fire or more than half flooded, and leaves a kind alone for 20 minutes after it failed
+three times in a row. Empty ammo boxes and supply crates are `<AmmoStock>`'s. Its report lists what no cabinet has
+room for (a full suit locker, say).
+
+**Limits.** A container without one of the storage tags is not storage. `cwp_storage` shows each cabinet's zone and why.
+
+## 7. Fabrication and deconstruction
+
+**What CWP looks at.** The recipes each fabricator of the crew's sub knows, as loaded from every package. A recipe is
+skipped when it costs money, is traitor-only, isn't learnt yet, or has reached its limit.
+
+**What works out of the box.** One batch crew-wide at a time, at the nearest free fabricator, with ingredients the bot
+may take (its own, stored aboard, or left in a fabricator or a deconstructor's output). What is made: turret ammo
+boxes (section 2), the husk cure (the item treating `huskinfection` best, `<Husks craft>`), and medicine (section 1).
+A medic doesn't start a medicine batch that its skill would stretch beyond 300 s. Deconstruction: the medic's salvage
+runs (section 1) and empty supply crates (`<AmmoStock scrapcrates>`); nothing else.
+
+**Limits.** Nothing is bought. Outputs a deconstructor gives at random, outputs that need a second item, or outputs
+that come out worn don't count as a way to get an ingredient.
+
+## 8. Jobs, profiles and orders of other mods
+
+**What CWP looks at.** The character's job identifier, its name, and the orders loaded from every package.
+
+**What works out of the box.** A job without a `<Job>` line gets the `<Default profile>` (`general`). Any order of any
+mod can be a `<Task order="…">`; unknown orders, report orders and `<ManualOnly>` orders are refused with a warning.
+`cwp_catalog` lists every order with its package and whether it can be automatic, and every job with its profile.
+
+**Adding or correcting it yourself.**
+
+```xml
+<Job identifier="pilot" profile="gunner" />
+<Profile id="diver" inherit="crew">
+  <Task order="somemodorder" option="someoption" />
+</Profile>
+```
+
+A `<Job>` for a job that isn't loaded is kept and reported once; it takes effect when the mod is enabled.
+
+**Limits.** With `disableunlisted="true"` (the default), an automatic objective that belongs to an order not in the
+bot's profile is switched off; list a mod's order to keep it.
+
+## 9. Definitions repaired at runtime, and what is only reported
+
+**Repaired** (`<ContentFixes>`, in memory, nothing on disk; each repair is said once in the console and listed by
+`cwp_compat`):
+
+- `wearables`: a damage modifier (clothing, armour, limbs) with an affliction identifier in `afflictiontypes`, or a type
+  in `afflictionidentifiers`, protects against nothing; the entry moves to the right list. An entry valid where it is,
+  or valid in neither, stays. The identifier list is never emptied: when its only entry moves, it stays there as well
+  (vanilla reads an empty identifier list as "every affliction" on its own, and a creature with `damage` 0 on every limb
+  would count as immune to fire).
+- `skillaliases`: a skill bonus for a skill no job has is re-keyed through the alias list (`medic=medical,…`) only when
+  the alias is a real skill and the item has no bonus for it yet.
+- `extinguisher`: an extinguisher whose override lost vanilla's effect on a burning person gets it back (15 burning a
+  second off whoever it sprays).
+
+**Reported, not repaired:** skill bonuses with no alias (in `cwp_compat`); other mods patching the same game methods,
+C# and Lua (`[CWP 相容]` at the first round, `cwp_compat`); a Neurotrauma version whose members or ids moved
+(`[CWP 相容] Neurotrauma …` every round); other mods' medical items and derived items (a console line each round);
+wrong ids in `medical.xml` (`cwp_medical`); items aboard that irradiate from inside a container (`<Hazards aboard>`).
+
+## 10. Submarines and stations of other mods
+
+- **Turrets:** found the way vanilla's "operate weapons" order finds them, with the controller (periscope) linked to
+  each; a turret without a linked controller is not manned. Re-scanned every 10 s.
+- **Beds for surgery** (Neurotrauma only): an item whose `OnNotContained` or `Always` effect on `NearbyCharacters`
+  gives the `<Station state>` of `medical.xml` is a bed, whatever its name, with that effect's range, in the same room.
+- **Lockers:** section 6. **Exits:** doors and hatches to the sea, undocked docking ports, open shafts.
+- **Docked subs** of the same team that aren't outposts count as part of the crew's sub.
+- **Outposts** never count as the crew's sub. At the crew's own Home & Harbor outpost (`<HomePort>`), every machine
+  tagged `refuelableitem` whose fuel slot lets bots refill it (oxygen dispensers, generators, any mod's) is refilled
+  from the outpost's spares, then the sub's (only while the sub is docked there), with what its own containable rules
+  accept. NPC outposts are left alone.
+
+## Checklist for mod authors
+
+To have bots use your item:
+
+- **Medicine:** declare `SuitableTreatment`, or leave it undeclared with `ReduceAffliction` in `OnUse`/`OnSuccess`
+  effects on `UseTarget` or `Limb`, a `medical`, `chem` or `syringe` tag, health-interface use, the skill on the
+  component, and side effects below half the benefit. With Neurotrauma, a declaration for an affliction it overrides
+  ranks below its own items; a `<Pack mod>` block in `medical.xml` vouches for it.
+- **Weapons:** a `RangedWeapon` or `MeleeWeapon` with `combatpriority` of 30 or more, and a `RequiredItems
+  type="Contained"` naming the ammo that the magazine slot accepts.
+- **Turret ammo:** tag boxes `ammobox`; a recycle recipe takes the empty box at condition 10 % or less.
+- **Tools, gear, power:** vanilla's tags (`wrenchitem`, `screwdriveritem`, `weldingequipment`, `deepdiving`,
+  `lightdiving`, `oxygensource`, `refillableoxygensource`, `mobilebattery`, `scooter`, `fireextinguisher`), and the
+  dock and shelf tags `batterycellrecharger`, `oxygentankrefiller`.
+- **Storage:** containers tagged as in section 6, items in the right category.
+- **Clothes:** identifiers in `afflictionidentifiers`, types in `afflictiontypes`, skill bonuses for real skills.
+
+## Checklist for players: an item isn't being used
+
+1. `cwp_meditems <word>`: every medical item matching a package, name or id, its kind (banned, avoided, `medical.xml`,
+   Neurotrauma, declared, derived) and value, or why it is not used, and what was learnt about it this round.
+2. `cwp_catalog`: writes `catalog.txt` with the weapon recognition (handed out or why not, ammo and where it came
+   from), the item catalog (tools per tag, diving gear, oxygen, cells, turret ammo), orders, jobs and settings warnings.
+3. `cwp_medical`: writes `medical.txt`, what treats each affliction and from which source, with `medical.xml` warnings
+   and the ban rows in force or not applied.
+4. `cwp_medreport`: the crew's health now, other mods' items and what was learnt ("沒效，這一局停用").
+5. `cwp_status`, `cwp_ready`, `cwp_storage`, `cwp_compat`; `cwp_trace` logs every change of job and why.
+
+Common reasons: the item is banned or `<Avoid>`ed; it lies at an outpost, in a locked cabinet, or in someone's hands;
+its combat value is below 30; there is no ammo for it; it is a precious tool; it is the last dose and the patient isn't
+in danger; the wound is being watched; it did nothing twice this round; the bot lacks the skill; the `<Pack mod>` name
+doesn't match the mod list.

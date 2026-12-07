@@ -22,12 +22,13 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// <paramref name="priority"/>: Harmony's order among several patches on one method (higher runs first),
-        /// so the order doesn't depend on which module registers first.
+        /// so the order doesn't depend on which module registers first. <paramref name="method"/> ".ctor" (written as
+        /// that literal, so the patch list can read it) is the constructor with <paramref name="args"/>.
         /// </summary>
         public void Patch(Type type, string method, Type host, string prefix = null, string postfix = null, Type[] args = null,
             string transpiler = null, int priority = HarmonyLib.Priority.Normal)
         {
-            MethodInfo target = AccessTools.Method(type, method, args);
+            MethodBase target = method == ".ctor" ? AccessTools.Constructor(type, args) : AccessTools.Method(type, method, args);
             if (target == null)
             {
                 if (Current != null) { Current.Failed++; }

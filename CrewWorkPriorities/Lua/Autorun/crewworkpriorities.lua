@@ -11,13 +11,28 @@ local COMMANDS = {
     { name = "storage", help = "列出每個櫃子屬於哪一區、為什麼、裡面放了什麼（分區收納）" },
     { name = "ready", help = "出港前整備清單：燃料、砲彈、潛水裝、醫療品、缺貨、待修（現在的狀況）" },
     { name = "perf", help = "效能：CWP 各功能每秒花伺服器多少毫秒、單次最長多久" },
-    { name = "compat", help = "相容性報告：哪些模組（含 Lua 模組）也改了 CWP 用到的原版方法" },
+    { name = "compat", help = "相容性報告：哪些模組（含 Lua 模組）也改了 CWP 用到的原版方法，以及這次修正了哪些其他模組的定義錯誤" },
     { name = "medical", help = "醫療知識：每種病症知道哪些治療方法、資料從哪來、哪些還不知道怎麼治（寫到 medical.txt）" },
     { name = "medreport", help = "醫療回報：現在每個船員的傷病、醫官打算怎麼處置或缺什麼藥（也會在無線電上報一次）" },
+    { name = "meditems", args = true, help = "醫療物品：每個模組的每種醫療物品 CWP 怎麼用（medical.xml、Neurotrauma、宣告、自動判讀、不用和原因）；可加關鍵字過濾，例如 cwp_meditems Enhanced" },
 }
 
-local function callCs(name)
-    local ok, result = pcall(Hook.Call, name)
+-- The words typed after a command (a table from LuaCs; anything else gives no words).
+local function joinArgs(args)
+    local parts = {}
+    pcall(function()
+        for _, a in ipairs(args) do parts[#parts + 1] = tostring(a) end
+    end)
+    return table.concat(parts, " ")
+end
+
+local function callCs(name, arg)
+    local ok, result
+    if arg == nil then
+        ok, result = pcall(Hook.Call, name)
+    else
+        ok, result = pcall(Hook.Call, name, arg)
+    end
     if not ok then
         return "[CWP] 呼叫 C# 失敗: " .. tostring(result)
     end
@@ -42,15 +57,20 @@ if SERVER then
 
     for _, cmd in ipairs(COMMANDS) do
         local hook = "cwp." .. cmd.name
-        Networking.Receive(hook, function(_, client)
+        Networking.Receive(hook, function(message, client)
             if not canManage(client) then
                 reply(client, "[CWP] 你沒有權限使用 cwp_" .. cmd.name)
                 return
             end
-            reply(client, callCs(hook))
+            local arg = nil
+            if cmd.args then
+                local ok, text = pcall(function() return message.ReadString() end)
+                if ok then arg = text end
+            end
+            reply(client, callCs(hook, arg))
         end)
-        Game.AddCommand("cwp_" .. cmd.name, "Crew Work Priorities: " .. cmd.help, function()
-            print(callCs(hook))
+        Game.AddCommand("cwp_" .. cmd.name, "Crew Work Priorities: " .. cmd.help, function(args)
+            print(callCs(hook, cmd.args and joinArgs(args) or nil))
         end)
     end
 end
@@ -64,11 +84,14 @@ if CLIENT then
 
     for _, cmd in ipairs(COMMANDS) do
         local hook = "cwp." .. cmd.name
-        Game.AddCommand("cwp_" .. cmd.name, "Crew Work Priorities: " .. cmd.help, function()
+        Game.AddCommand("cwp_" .. cmd.name, "Crew Work Priorities: " .. cmd.help, function(args)
+            local arg = cmd.args and joinArgs(args) or nil
             if Game.IsMultiplayer then
-                Networking.Send(Networking.Start(hook))
+                local message = Networking.Start(hook)
+                if cmd.args then message.WriteString(arg) end
+                Networking.Send(message)
             else
-                print(callCs(hook))
+                print(callCs(hook, arg))
             end
         end)
     end

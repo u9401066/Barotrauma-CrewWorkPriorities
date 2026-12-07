@@ -26,8 +26,9 @@ namespace CrewWorkPriorities
 
         public abstract string Key { get; }
 
+        /// <summary>The item does this entry's job; a banned one (medical.xml &lt;Ban&gt;) never does, listed or not.</summary>
         public bool Matches(Item item) =>
-            item != null && !item.Removed && (IsListed(item) || (Treats.Length > 0 && Equivalents.ContainsKey(item.Prefab.Identifier)));
+            item != null && !item.Removed && !ItemBans.Banned(item.Prefab) && (IsListed(item) || (Treats.Length > 0 && Equivalents.ContainsKey(item.Prefab.Identifier)));
 
         public bool IsListed(Item item) => Items.Any(id => item.Prefab.Identifier == id || item.HasTag(id));
 
@@ -70,7 +71,8 @@ namespace CrewWorkPriorities
             float min = listed.Count > 0 ? listed.Min() : Items.Length > 0 ? 1f : list.Max(p => p.Suitability) * 0.5f;
             foreach (var (prefab, suitability) in list)
             {
-                if (suitability >= min) { result[prefab.Identifier] = ItemCatalog.Rank(prefab, suitability); }
+                // Never a banned item (medical.xml <Ban>): it would be searched for, and named when none is aboard.
+                if (suitability >= min && !ItemBans.Banned(prefab)) { result[prefab.Identifier] = ItemCatalog.Rank(prefab, suitability); }
             }
             return result;
         }

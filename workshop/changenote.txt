@@ -1,3 +1,12 @@
+2.20.5
+- Your own outpost (Home & Harbor) is kept alive: bots swap oxygen tanks in the dispensers and refuel generators, warn when a room runs low on air, and take suffocating crew to air.
+- Medic: ward rounds, keeps medicine in stock by deconstructing and fabricating, watches minor wounds before treating, learns which treatments do nothing.
+- Medicine from other mods without treatment data is used by reading its effects; a ban list keeps items away from bots, stores and loot.
+- Neurotrauma: many more afflictions and operations covered, with corrected thresholds.
+- Turret watch rotates through the whole crew with stand-ins; the best gunner takes over on contact.
+- Fixes broken armour/clothing values from other mods on load (Abyss waifu++, HaloWeapons…); new MOD-ITEMS guide.
+- Nothing of this was tested in the game yet; please report from play.
+
 2.20.4
 - A crewmate down in the water and not breathing is dragged home at once (with the scooter), also by the last escort, also after you dismiss the escort order; rescue reaches 150 m from the sub.
 - Bots give first aid to a downed patient while a player holds them; the medic reports deaths instead of "nobody is seriously ill".

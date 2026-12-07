@@ -50,7 +50,8 @@ namespace CrewWorkPriorities
 
             public bool Matches(Item item)
             {
-                if (item == null) { return false; }
+                // A banned item (medical.xml <Ban>, 2.20.5) is no supply, whatever it is.
+                if (item == null || ItemBans.Banned(item.Prefab)) { return false; }
                 if (Ids.Any(id => item.Prefab.Identifier == id || item.HasTag(id))) { return true; }
                 if (Kind != null && Kind(item)) { return true; }
                 if (Treats.Length == 0) { return false; }
@@ -285,6 +286,12 @@ namespace CrewWorkPriorities
                 string line = $"待修：{string.Join("、", broken.Take(5))}{(broken.Count > 5 ? $" 等 {broken.Count} 項" : "")}";
                 all.Add(line);
                 problems.Add(line);
+            }
+            // Our own outpost (Home & Harbor): its spare oxygen sources and fuel, said when they won't last until the next visit.
+            if (HomePort.ReadinessLine(out bool homeShort) is string home)
+            {
+                all.Add(home);
+                if (homeShort) { problems.Add(home); }
             }
             if (DamageControl.Breaches > 0)
             {

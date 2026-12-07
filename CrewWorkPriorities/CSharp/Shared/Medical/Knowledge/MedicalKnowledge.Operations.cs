@@ -51,6 +51,8 @@ namespace CrewWorkPriorities
             public bool Urgent;
             /// <summary>A Neurotrauma setting that, when on, makes this operation work differently (then it isn't done).</summary>
             public string Unless = "";
+            /// <summary>Not on a limb that has one of these (a cast on it: the broken leg is healing already).</summary>
+            public Identifier[] Without = Array.Empty<Identifier>();
             /// <summary>
             /// Not to be waited with: a conscious bot goes to the bed for it by itself whatever &lt;Surgery surgery&gt; says short
             /// of "off" (the abdominal infection never heals and turns into sepsis).
@@ -143,7 +145,7 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>&lt;Operation id name affliction from limb rank urgent unless awake note&gt; &lt;Do … /&gt; &lt;/Operation&gt;</summary>
+        /// <summary>&lt;Operation id name affliction from limb rank urgent unless without awake note&gt; &lt;Do … /&gt; &lt;/Operation&gt;</summary>
         private static void OperationElement(XElement e)
         {
             string limb = ((string)e.Attribute("limb") ?? "own").Trim().ToLowerInvariant();
@@ -157,6 +159,7 @@ namespace CrewWorkPriorities
                 Rank = (int)Number(e, "rank", 50f),
                 Urgent = string.Equals((string)e.Attribute("urgent"), "true", StringComparison.OrdinalIgnoreCase),
                 Unless = ((string)e.Attribute("unless") ?? "").Trim(),
+                Without = Ids(e, "without"),
                 Awake = string.Equals((string)e.Attribute("awake"), "true", StringComparison.OrdinalIgnoreCase),
                 Note = (string)e.Attribute("note") ?? "",
             };
@@ -256,9 +259,16 @@ namespace CrewWorkPriorities
         internal static bool AwakeOperation(Affliction a) =>
             a != null && Operations.Any(o => o.Awake && a.Strength >= o.From && o.Afflictions.Contains(a.Identifier));
 
+        /// <summary>
+        /// An operation is written for this affliction at this strength (&lt;Operation from&gt;): surgery is its cure from
+        /// there on, however little of it there is (a ruptured aorta is 1, a pneumothorax held by the needle 15).
+        /// </summary>
+        internal static bool Operated(Affliction a) =>
+            a != null && Operations.Any(o => a.Strength >= o.From && o.Afflictions.Contains(a.Identifier));
+
         /// <summary>The operations' ids (afflictions, states, items) for the self-test's "ids exist" check.</summary>
         internal static IEnumerable<string> OperationIds() =>
-            operations.SelectMany(o => o.Afflictions.Select(a => a.Value).Concat(o.Steps.SelectMany(s => new[] { s.Item.Value, s.State.Value, s.Loaded.Value }.Concat(s.Cures.Select(c => c.Value)))))
+            operations.SelectMany(o => o.Afflictions.Concat(o.Without).Select(a => a.Value).Concat(o.Steps.SelectMany(s => new[] { s.Item.Value, s.State.Value, s.Loaded.Value }.Concat(s.Cures.Select(c => c.Value)))))
                 .Concat(surgeryRules?.Open.SelectMany(s => new[] { s.Item.Value, s.State.Value }) ?? Enumerable.Empty<string>())
                 .Where(s => s.Length > 0).Distinct();
     }

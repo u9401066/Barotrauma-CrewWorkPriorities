@@ -231,12 +231,12 @@ namespace CrewWorkPriorities
         /// Where the user can get one: carried, aboard where the rescue gate lets it take one (<see cref="RescueGate.Reachable"/>:
         /// on our sub, not in a crewmate's hands, not locked away, not cargo or goods), or on the patient when the patient
         /// is down (vanilla takes from them then). A cast it can't take made the bandage before it a waste, and a wrench it
-        /// can't take made the painkiller one, again each time it wore off. No user known: one is aboard.
+        /// can't take made the painkiller one, again each time it wore off. No user known: one is aboard. Never a banned one.
         /// </summary>
         private static bool Stocked(Identifier item, Character user, Character patient = null)
         {
             bool Carries(Character c) => c?.Inventory?.FindItem(i => i.Prefab.Identifier == item && i.Condition > 0f, recursive: true) != null;
-            return (user != null ? RescueGate.Reachable(item, user) : CountAboard(item) > 0) || (patient != null && patient.IsIncapacitated && Carries(patient));
+            return !ItemBans.Banned(item) && ((user != null ? RescueGate.Reachable(item, user) : CountAboard(item) > 0) || (patient != null && patient.IsIncapacitated && Carries(patient)));
         }
 
         /// <summary>
@@ -250,7 +250,8 @@ namespace CrewWorkPriorities
             var done = new HashSet<(Identifier, Affliction)>();
             foreach (var s in steps)
             {
-                if (!done.Add((s.Item, s.For))) { continue; }
+                // Not for what is being watched (Watch): no bandage for a small cut that heals by itself.
+                if (Watch.Watched(health.Character, s.For, user) || !done.Add((s.Item, s.For))) { continue; }
                 suitability[s.Item] = suitability.GetValueOrDefault(s.Item) + s.Value;
                 stepped.Add((health.Character, s.Item));
                 NoteStep(health.Character, s);

@@ -163,6 +163,14 @@ namespace CrewWorkPriorities
         public static bool IsCaregiver(Character c) => c != null && (c.IsMedic || c == ActingMedic);
 
         /// <summary>
+        /// A crew member who can actually work right now, wherever they are (<see cref="IsAvailable"/> without its "on or
+        /// docked to the main sub": what looks after our own outpost while the sub is away asks this, for the bots left there).
+        /// </summary>
+        public static bool IsAble(Character c) =>
+            // 1.15: a hand can be lost alive; with none left (or cuffed) nothing can be done.
+            c != null && !c.Removed && !c.IsDead && c.IsOnPlayerTeam && !c.IsUnconscious && !c.IsIncapacitated && !c.BothHandsDisabled;
+
+        /// <summary>
         /// Vanilla 1.15's hand rule for objectives: ones needing both hands (first aid, leaks, fires, carrying) refuse a
         /// character cuffed or missing a hand; one-hand ones (repairs, fetching, operating) only refuse one with none left.
         /// </summary>
@@ -172,9 +180,7 @@ namespace CrewWorkPriorities
         /// <summary>A crew member who can actually work right now and is on (or docked to) the main sub.</summary>
         public static bool IsAvailable(Character c)
         {
-            if (c == null || c.Removed || c.IsDead || !c.IsOnPlayerTeam) { return false; }
-            // 1.15: a hand can be lost alive; with none left (or cuffed) nothing can be done.
-            if (c.IsUnconscious || c.IsIncapacitated || c.BothHandsDisabled) { return false; }
+            if (!IsAble(c)) { return false; }
             var mainSub = Submarine.MainSub;
             if (c.Submarine == null || mainSub == null) { return true; }
             return c.Submarine == mainSub || c.Submarine.IsConnectedTo(mainSub);

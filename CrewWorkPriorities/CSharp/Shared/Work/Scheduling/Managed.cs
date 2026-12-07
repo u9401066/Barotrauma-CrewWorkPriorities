@@ -17,6 +17,13 @@ namespace CrewWorkPriorities
         public readonly Cond When;
         /// <summary>Restocking medicine: never deferred by damage control.</summary>
         public bool Medical;
+        /// <summary>
+        /// The medic's own errand for medicine (making it, salvaging for it, taking it out of a machine): its standby
+        /// steps aside for it. Unlike <see cref="Medical"/> it is not raised during damage control: a salvage run stands by
+        /// a deconstructor for a minute and more, and marked medical it would have outranked the medic's own leak and fire
+        /// duties at 57 (review of 2.20.5).
+        /// </summary>
+        public bool Errand;
 
         public ManagedInfo(GearKind kind, string label, float priority, Cond when)
         {
@@ -64,6 +71,17 @@ namespace CrewWorkPriorities
         }
 
         public static bool TryGet(AIObjective objective, out ManagedInfo info) => table.TryGetValue(objective, out info);
+
+        /// <summary>
+        /// A trip under way became more or less important (the outpost's air failing, HomePort): the work priority rules
+        /// rank a managed objective by what is recorded here, not by what it says itself.
+        /// </summary>
+        public static void SetPriority(AIObjective objective, float priority)
+        {
+            if (!table.TryGetValue(objective, out var info) || info.Priority == priority) { return; }
+            table.Remove(objective);
+            table.Add(objective, new ManagedInfo(info.Kind, info.Label, priority, info.When) { Medical = info.Medical, Errand = info.Errand });
+        }
 
         /// <summary>What a bot is doing, in words (logs and reports).</summary>
         internal static string Describe(AIObjective objective)
