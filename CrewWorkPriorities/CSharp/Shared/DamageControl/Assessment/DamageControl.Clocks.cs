@@ -29,6 +29,8 @@ namespace CrewWorkPriorities
             public Hull Hull;
             /// <summary>Water per second the biggest breach lets in (sealing it gains the most).</summary>
             public float Gain;
+            /// <summary>The breaches to seal for it (a pool's, or the ballast and airlock ones); null for the others.</summary>
+            public List<Gap> Gaps;
             public string Text = "";
         }
 
@@ -98,6 +100,13 @@ namespace CrewWorkPriorities
         internal static float SinkBudget(float volumeAll, float waterDry) => 0.07f * volumeAll - waterDry;
 
         /// <summary>
+        /// What breached ballast tanks and airlocks add to the sinking: their inflow, unless nothing comes into the dry rooms
+        /// and the tanks have less room left than the budget (they are full before the sub is too heavy; 2.20.0: a tank
+        /// filling up for a few seconds read "loses its buoyancy in 7 s"). Checked by cwp:selftest.
+        /// </summary>
+        internal static float TankSinkRate(float dryRate, float tankRate, float tankRoom, float budget) => dryRate <= 0f && tankRoom < budget ? 0f : tankRate;
+
+        /// <summary>
         /// Water a pump takes out per second: 60 × its flow (Pump.Update) while it is on, powered, working and set to
         /// pump out. Pump.CurrFlow is the absolute flow (0 when off), so the direction comes from FlowPercentage.
         /// </summary>
@@ -127,6 +136,38 @@ namespace CrewWorkPriorities
         /// <summary>No known breach lets water into this room's pool.</summary>
         internal static bool PoolSealed(Hull hull) => hull == null || !poolOf.TryGetValue(hull, out var pool) || pool.Breaches.Count == 0;
 
+        /// <summary>
+        /// Seconds until this room (with the dry rooms linked to it in the editor) is full from its own known breaches, as if
+        /// none of the water ran on, minus what its pumps take out (infinite: no known breach, or not a dry room). Live run
+        /// 128: two holes in 槍炮庫 drained through the hatch into 醫療艙 below, the room itself never reached 5 % and the
+        /// crew-wide alarm never came, so the bot in it treated its cuts before getting a suit.
+        /// </summary>
+        internal static float OwnBreachSeconds(Hull hull)
+        {
+            if (!MeantDry(hull)) { return float.PositiveInfinity; }
+            float volume = 0f, water = 0f, net = 0f;
+            foreach (var room in hull.linkedTo.OfType<Hull>().Where(MeantDry).Prepend(hull))
+            {
+                volume += room.Volume;
+                water += Awareness.WaterVolume(room);
+                foreach (var gap in room.ConnectedGaps)
+                {
+                    if (gap != null && ShipFacts.IsBreach(gap) && Awareness.Known(Awareness.Kind.Breach, gap)) { net += Inflow(gap); }
+                }
+                foreach (var item in loads)
+                {
+                    if (item.CurrentHull == room && item.GetComponent<Pump>() is Pump pump) { net -= PumpRate(pump); }
+                }
+            }
+            return FillSeconds(volume, water, net);
+        }
+
+        /// <summary>The bot's room fills from its own breaches, or its pool of dry rooms fills, within <paramref name="soon"/> seconds. Checked by cwp:selftest.</summary>
+        internal static bool FloodsSoon(float ownSeconds, float poolSeconds, float soon) => ownSeconds < soon || poolSeconds < soon;
+
+        /// <summary>This room (<see cref="OwnBreachSeconds"/>) or its pool (<see cref="PoolSeconds"/>) is full within <paramref name="soon"/> seconds.</summary>
+        internal static bool FloodsSoon(Hull hull, float soon) => hull != null && FloodsSoon(OwnBreachSeconds(hull), PoolSeconds(hull), soon);
+
         private static float Inflow(Gap gap)
         {
             float overlap = OverlapField?.GetValue(gap) is float o ? o : 0f;
@@ -143,6 +184,7 @@ namespace CrewWorkPriorities
             air.Clear();
             Threats.Clear();
             leakWeights.Clear();
+            breachClocks.Clear();
             lastCharge = float.NaN;
             chargeRate = 0f;
             FloodClock = BuoyancyClock = CrushClock = PowerClock = GuardedClock = AirClock = float.PositiveInfinity;
@@ -177,8 +219,10 @@ namespace CrewWorkPriorities
                 space += pool.Volume - pool.Water;
                 rate += Math.Max(0f, pool.Net);
             }
-            // A breached ballast tank its pumps can't keep up with weighs the sub down too.
+            // A breached ballast tank its pumps can't keep up with weighs the sub down too, by as much as it still has room for.
             WetBreaches = 0;
+            float tankRate = 0f, tankRoom = 0f;
+            var tanks = new HashSet<Hull>();
             foreach (var gap in breaches)
             {
                 var hull = gap.linkedTo.OfType<Hull>().FirstOrDefault();
@@ -186,12 +230,13 @@ namespace CrewWorkPriorities
                 WetBreaches++;
                 if (hull.WaterVolume >= hull.Volume * 0.98f) { continue; }
                 float drained = pumps.Where(p => p.Item.CurrentHull == hull).Sum(PumpRate);
-                dryRate += Math.Max(0f, Inflow(gap) - drained);
+                tankRate += Math.Max(0f, Inflow(gap) - drained);
+                if (tanks.Add(hull)) { tankRoom += hull.Volume - hull.WaterVolume; }
             }
             DryBreaches = pools.Sum(p => p.Breaches.Count);
             FloodClock = FillSeconds(space, 0f, rate);
             float budget = SinkBudget(volumeAll, waterDry);
-            BuoyancyClock = budget <= 0f ? 0f : FillSeconds(budget, 0f, dryRate);
+            BuoyancyClock = budget <= 0f ? 0f : FillSeconds(budget, 0f, dryRate + TankSinkRate(dryRate, tankRate, tankRoom, budget));
             var sub = Submarine.MainSub;
             CrushClock = float.PositiveInfinity;
             if (budget <= 0f && sub != null && Barotrauma.Level.Loaded != null && sub.Velocity.Y < -0.05f)

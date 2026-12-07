@@ -25,8 +25,17 @@ namespace CrewWorkPriorities
             /// <summary>Bots a player order sends to the reactor: not counted as "the reactor before the hull" (only in the head count).</summary>
             public readonly HashSet<Character> Ordered = new HashSet<Character>();
             public double Started = Timing.TotalTime, SealedAt = -1, FirstWeld = -1;
+            /// <summary>WeldWatch's round-wide count when this meter started (the result line gives this run's own).</summary>
+            private readonly int stallsBefore = WeldWatch.Stalls;
             public float ReactorFirst, InRangeMax, Overstay = float.NegativeInfinity, MinVitality = 100f;
             public int OnReactorMax, Reentries, Stuck, RescueInFire, Swaps10, Downed, NetHits, MaxFlooded;
+            /// <summary>
+            /// Who the head count at the reactor was (live run 135: 2 in "breachorder order" and "meltdown hot near" read as a
+            /// fault): the most at its controls at once, the most repairing it, the most there under a player's order, and
+            /// the seconds of "the reactor before the hull" in which the dispatch itself had given the job (a spare hand).
+            /// </summary>
+            public int OperateMax, RepairMax, OrderedMax;
+            public float AssignedSec;
             /// <summary>
             /// Longest stretch (s) a bot without pressure protection stood in a crushing room (80+), the highest pressure clock
             /// (%), and how often the fire escape cut into the blast escape (live run 128: back and forth under the burning
@@ -34,6 +43,17 @@ namespace CrewWorkPriorities
             /// </summary>
             public float PressureMax, PressureClockMax;
             public int BlastFlips;
+            /// <summary>
+            /// Seconds an unordered bot was on the reactor with breaches open while the dispatch only held its job (hold or
+            /// margin: not counted as the reactor first), the tail after damage control and how often a repair outranked a
+            /// leak in it, the longest stretch a bot was on one gap without it getting smaller, and the sub's impacts.
+            /// </summary>
+            public float HeldOverSec, TailSeconds, WeldStallMax;
+            public int TailInversions, Impacts;
+            private readonly Dictionary<Character, double> netAt = new Dictionary<Character, double>();
+            private readonly Dictionary<Character, (Barotrauma.Gap Gap, float Best, double Since)> welds = new Dictionary<Character, (Barotrauma.Gap, float, double)>();
+            private Vector2 lastVelocity;
+            private int lastBreaches = -1;
             private readonly Dictionary<Character, float> crushing = new Dictionary<Character, float>();
             private readonly Dictionary<Character, string> escapeKind = new Dictionary<Character, string>();
             private readonly Dictionary<Character, (double Since, float TOut)> inRange = new Dictionary<Character, (double, float)>();
@@ -46,14 +66,28 @@ namespace CrewWorkPriorities
             {
                 double now = Timing.TotalTime;
                 int onReactor = Character.CharacterList.Count(c => c.IsPlayer && !c.IsDead && Reactor != null && c.SelectedItem == Reactor);
-                int unordered = onReactor;
-                bool welding = false;
+                int unordered = onReactor, operating = onReactor, repairing = 0, ordered = 0, assigned = 0;
+                bool welding = false, heldOver = false;
                 foreach (var c in ManagedBots().ToList())
                 {
                     var manager = ((HumanAIController)c.AIController).ObjectiveManager;
                     Job(c, Reactor, out bool reactor, out bool leak);
-                    if (reactor) { onReactor++; }
-                    if (reactor && !Ordered.Contains(c)) { unordered++; }
+                    if (reactor)
+                    {
+                        onReactor++;
+                        if (manager.CurrentObjective?.GetSubObjectivesRecursive(includingSelf: true).Any(o => o is AIObjectiveRepairItem) == true) { repairing++; } else { operating++; }
+                        if (Ordered.Contains(c)) { ordered++; }
+                    }
+                    // A power job only the dispatch's hold or margin keeps (live run 128, breachorder spread: 3 s flip) is counted apart.
+                    if (reactor && !Ordered.Contains(c))
+                    {
+                        if (Dispatch.HeldOver(c)) { heldOver = true; }
+                        else
+                        {
+                            unordered++;
+                            if (Dispatch.DutyOf(c) == Dispatch.Duty.Power) { assigned++; }
+                        }
+                    }
                     welding |= leak;
                     float vitality = c.MaxVitality > 0f ? c.Vitality / c.MaxVitality * 100f : 100f;
                     MinVitality = Math.Min(MinVitality, vitality);
@@ -88,10 +122,23 @@ namespace CrewWorkPriorities
                         Swaps10 = Math.Max(Swaps10, list.Count - 1);
                     }
                     Pressure(c, current, dt);
-                    if (Net && vitality < 35f && !c.IsDead) { SafetyNet(c, vitality); }
+                    Welding(c, chain, manager, now, dt);
+                    if (Net && !c.IsDead && NetFires(vitality, now - (netAt.TryGetValue(c, out double net) ? net : double.NegativeInfinity)))
+                    {
+                        netAt[c] = now;
+                        SafetyNet(c, vitality);
+                    }
                 }
                 OnReactorMax = Math.Max(OnReactorMax, onReactor);
-                if (unordered > 0 && Dispatch.HullFirst && TrueBreaches(dry: true) > 0) { ReactorFirst += dt; }
+                (OperateMax, RepairMax, OrderedMax) = (Math.Max(OperateMax, operating), Math.Max(RepairMax, repairing), Math.Max(OrderedMax, ordered));
+                if (unordered > 0 && Dispatch.HullFirst && TrueBreaches(dry: true) > 0)
+                {
+                    ReactorFirst += dt;
+                    if (assigned == unordered) { AssignedSec += dt; }
+                }
+                if (heldOver && unordered == 0 && Dispatch.HullFirst && TrueBreaches(dry: true) > 0) { HeldOverSec += dt; }
+                if (!DamageControl.Active && DamageControl.SealTail) { TailSeconds += dt; }
+                Impact();
                 if (welding && FirstWeld < 0) { FirstWeld = now - Started; }
                 if (SealedAt < 0 && TrueBreaches(dry: true) == 0) { SealedAt = now - Started; }
                 MaxFlooded = Math.Max(MaxFlooded, Hull.HullList.Count(h => h.Submarine == Submarine.MainSub && DamageControl.MeantDry(h) && h.WaterPercentage > 50f));
@@ -142,24 +189,88 @@ namespace CrewWorkPriorities
                 escapeKind[c] = kind;
             }
 
-            /// <summary>Taken out of the flames and the burns healed, so the rest of the crew can still be watched.</summary>
+            /// <summary>
+            /// The tail after damage control: a repair the bot runs above its leaks while those still rank (F1); and one bot on
+            /// the same gap without it getting smaller (walking there included).
+            /// </summary>
+            private void Welding(Character c, List<AIObjective> chain, AIObjectiveManager manager, double now, float dt)
+            {
+                if (!DamageControl.Active && DamageControl.SealTail && manager.GetObjective<AIObjectiveFixLeaks>() is AIObjectiveFixLeaks leaks && leaks.Priority > 0f &&
+                    manager.CurrentObjective is AIObjectiveRepairItems repairs && repairs.Priority > leaks.Priority)
+                {
+                    TailInversions++;
+                    Log($"量測：損管解除後 {c.Name} 的維修（{repairs.Priority:0.0}）排在補洞（{leaks.Priority:0.0}）前面", Color.Orange);
+                }
+                if (chain.OfType<AIObjectiveFixLeak>().FirstOrDefault()?.Leak is not Barotrauma.Gap gap)
+                {
+                    welds.Remove(c);
+                    return;
+                }
+                // Only within twice the welder's reach, as WeldWatch counts: the walk there isn't standing at the gap (run 135: 9 s of it counted).
+                float reach = WelderReach(c);
+                if (reach > 0f && Vector2.Distance(gap.WorldPosition, c.AnimController.AimSourceWorldPos) > 2f * reach)
+                {
+                    welds.Remove(c);
+                    return;
+                }
+                if (!welds.TryGetValue(c, out var w) || w.Gap != gap || WeldWatch.Progressed(w.Best, gap.Open)) { welds[c] = (gap, gap.Open, now); }
+                else { WeldStallMax = Math.Max(WeldStallMax, (float)(now - w.Since)); }
+            }
+
+            /// <summary>The sub hit the seabed or the terrain: the breaches and the injuries after it are vanilla's impact (live run 128: 14 logs).</summary>
+            private void Impact()
+            {
+                var sub = Submarine.MainSub;
+                if (sub == null) { return; }
+                int breaches = TrueBreaches();
+                if (lastBreaches >= 0 && Impacted(lastVelocity, sub.Velocity))
+                {
+                    Impacts++;
+                    Log($"量測：船撞到海底／地形（速度 Y {lastVelocity.Y:0.0} → {sub.Velocity.Y:0.0} m/s，破洞 {lastBreaches} → {breaches}）→ 之後的鈍器傷、撕裂傷多半是原版撞擊" +
+                        "（SubmarineBody.ApplyImpact、牆破開時的碎片 Structure.CreateWallDamageExplosion）", Color.Orange);
+                }
+                lastVelocity = sub.Velocity;
+                lastBreaches = breaches;
+            }
+
+            /// <summary>
+            /// Once per incident (not every half second, live run 128: 19 times for one bot): what is healed is logged first
+            /// (burns, damage, bleeding), then healed. Moved only when its room isn't safe (outside, fire within 300 px, water,
+            /// pressure, a hole to the sea), to the nearest roomy safe room's waypoint (K-01's 23 px command-room slivers and a
+            /// freshly breached room put a bot outside).
+            /// </summary>
             private void SafetyNet(Character c, float vitality)
             {
                 NetHits++;
-                float burn = c.CharacterHealth.GetAfflictionStrengthByType(AfflictionPrefab.BurnType);
+                var health = c.CharacterHealth;
+                float burn = health.GetAfflictionStrengthByType(AfflictionPrefab.BurnType), damage = health.GetAfflictionStrengthByType(AfflictionPrefab.DamageType);
                 string doing = ((HumanAIController)c.AIController).ObjectiveManager.CurrentObjective?.Identifier.Value ?? "無";
-                Log($"FAIL：{c.Name} 撐不住（生命 {vitality:0}%、燒傷 {burn:0}、在火焰範圍內 {(inRange.TryGetValue(c, out var r) ? Timing.TotalTime - r.Since : 0):0.0} 秒、做 {doing}）→ 安全網：移出並治療", Color.Red);
-                var dry = Hull.HullList.Where(h => h.Submarine == Submarine.MainSub && h.FireSources.Count == 0 && !h.IsWetRoom && h.WaterPercentage < 10f && !FireSafety.InDanger(h.WorldPosition, 300f))
-                    .OrderByDescending(h => Vector2.Distance(h.WorldPosition, c.WorldPosition)).FirstOrDefault();
-                if (dry != null) { c.TeleportTo(dry.WorldPosition); }
-                c.CharacterHealth.ReduceAfflictionOnAllLimbs(AfflictionPrefab.BurnType, 1000f);
+                var hull = c.CurrentHull;
+                bool move = hull == null || FireSafety.InDanger(c.WorldPosition, 300f, hull) || hull.WaterPercentage >= 10f || hull.LethalPressure > 0f || OpenToSea(hull);
+                Log($"FAIL：{c.Name} 撐不住（生命 {vitality:0}%、燒傷 {burn:0}、傷 {damage:0}、出血 {c.Bleeding:0}、在火焰範圍內 {(inRange.TryGetValue(c, out var r) ? Timing.TotalTime - r.Since : 0):0.0} 秒、" +
+                    $"做 {doing}、在 {Storage.HullName(hull)}）→ 安全網：{(move ? "移出並" : "原地")}治療（燒傷、傷、出血）", Color.Red);
+                if (move && Hull.HullList.Where(h => h.Submarine == Submarine.MainSub && h.FireSources.Count == 0 && !h.IsWetRoom && h.WaterPercentage < 10f && h.LethalPressure <= 0f &&
+                    NetRoomFits(h.Rect.Width, h.Rect.Height) && !OpenToSea(h) && !FireSafety.InDanger(h.WorldPosition, 300f))
+                    .OrderBy(h => Vector2.Distance(h.WorldPosition, c.WorldPosition)).FirstOrDefault() is Hull safe)
+                {
+                    var spot = WayPoint.WayPointList.Where(w => w.CurrentHull == safe && w.SpawnType == SpawnType.Path).OrderBy(w => Vector2.DistanceSquared(w.WorldPosition, safe.WorldPosition)).FirstOrDefault();
+                    c.TeleportTo(spot?.WorldPosition ?? new Vector2(safe.WorldPosition.X, safe.WorldRect.Y - safe.WorldRect.Height + 60f));
+                    After(0.5, "safety net", () => { if (!c.Removed && !c.IsDead && c.CurrentHull == null) { Log($"量測：安全網把 {c.Name} 放到船外", Color.Red); } });
+                }
+                health.ReduceAfflictionOnAllLimbs(AfflictionPrefab.BurnType, 1000f);
+                health.ReduceAfflictionOnAllLimbs(AfflictionPrefab.DamageType, 1000f);
+                health.ReduceAfflictionOnAllLimbs("bleeding".ToIdentifier(), 1000f);
             }
 
+            private static bool OpenToSea(Hull hull) => hull.ConnectedGaps.Any(g => g != null && !g.IsRoomToRoom && g.Open > 0f);
+
             public string Text() =>
-                $"破洞還在時碰反應爐 {ReactorFirst:0.0} 秒｜同時碰反應爐最多 {OnReactorMax} 人｜在火焰範圍內最長 {InRangeMax:0.0} 秒、超時 {(float.IsNegativeInfinity(Overstay) ? "無" : $"{Overstay:+0.0;-0.0}")} 秒｜" +
+                $"破洞還在時碰反應爐 {ReactorFirst:0.0} 秒{(AssignedSec > 0f ? $"（其中 {AssignedSec:0.0} 秒是調度指派的）" : "")}｜" +
+                $"同時碰反應爐最多 {OnReactorMax} 人{(OnReactorMax > 1 ? $"（操作最多 {OperateMax}、修理最多 {RepairMax}，有命令的最多 {OrderedMax}）" : "")}｜在火焰範圍內最長 {InRangeMax:0.0} 秒、超時 {(float.IsNegativeInfinity(Overstay) ? "無" : $"{Overstay:+0.0;-0.0}")} 秒｜" +
                 $"撤離後又進去 {Reentries} 次｜逃生卡在火裡 {Stuck} 次｜滅火↔反應爐 10 秒內最多換 {Swaps10} 次｜進火場救人 {RescueInFire} 次｜" +
                 $"最低生命 {MinVitality:0}%、倒下 {Downed}、安全網 {NetHits} 次｜第一次焊 {(FirstWeld < 0 ? "沒有" : $"+{FirstWeld:0}s")}、封完 {(SealedAt < 0 ? "沒有" : $"+{SealedAt:0}s")}、最多淹水 {MaxFlooded} 間｜" +
-                $"致命水壓中最久 {PressureMax:0.0} 秒、最高水壓計時 {PressureClockMax:0}%｜熔毀撤離被退出火場打斷 {BlastFlips} 次";
+                $"致命水壓中最久 {PressureMax:0.0} 秒、最高水壓計時 {PressureClockMax:0}%｜熔毀撤離被退出火場打斷 {BlastFlips} 次｜" +
+                $"調度保留反應爐 {HeldOverSec:0.0} 秒（不算在碰反應爐裡）、損管解除後補洞優先 {TailSeconds:0} 秒（維修排在補洞前 {TailInversions} 次）、同一個破洞沒進展最久 {WeldStallMax:0} 秒、焊不到放下 {WeldWatch.Stalls - stallsBefore} 次｜撞到海底 {Impacts} 次";
         }
 
         /// <summary>Our working reactor (not decor).</summary>
@@ -172,9 +283,12 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Opens up to <paramref name="count"/> holes to the sea in a room with vanilla's own wall damage (share of the
-        /// wall's health: 0.9 = 62 % open). A section that turns out to lead elsewhere is repaired at once.
+        /// wall's health: 0.9 = 62 % open). A section that turns out to lead elsewhere is repaired at once. Without
+        /// <paramref name="explode"/> no blast (vanilla's AddDamage bursts a section opening by over 0.25: lacerations 5 ×
+        /// open within 500 × open px; live run 128 cut the selfcare scenario's own bot to 37 %). <paramref name="below"/>:
+        /// only sections at most that high above the room's floor (a welder reaches them).
         /// </summary>
-        private static List<Barotrauma.Gap> Breach(Hull hull, int count, float fraction)
+        private static List<Barotrauma.Gap> Breach(Hull hull, int count, float fraction, bool explode = true, float below = float.PositiveInfinity)
         {
             var made = new List<Barotrauma.Gap>();
             var box = hull.WorldRect;
@@ -183,8 +297,9 @@ namespace CrewWorkPriorities
                 for (int i = 0; i < wall.SectionCount && made.Count < count; i++)
                 {
                     var p = wall.SectionPosition(i, world: true);
-                    if (wall.SectionIsLeaking(i) || p.X < box.X - 80 || p.X > box.Right + 80 || p.Y > box.Y + 80 || p.Y < box.Y - box.Height - 80) { continue; }
-                    wall.AddDamage(i, wall.MaxHealth * fraction);
+                    if (wall.SectionIsLeaking(i) || p.X < box.X - 80 || p.X > box.Right + 80 || p.Y > box.Y + 80 || p.Y < box.Y - box.Height - 80 || p.Y - (box.Y - box.Height) > below) { continue; }
+                    if (explode) { wall.AddDamage(i, wall.MaxHealth * fraction); }
+                    else { wall.SetDamage(i, wall.SectionDamage(i) + wall.MaxHealth * fraction, createExplosionEffect: false); }
                     var gap = Barotrauma.Gap.GapList.FirstOrDefault(g => g.ConnectedWall == wall && ShipFacts.IsBreach(g) && g.linkedTo.Contains(hull) && !made.Contains(g));
                     if (gap == null) { wall.SetDamage(i, 0f); continue; }
                     made.Add(gap);
@@ -211,10 +326,34 @@ namespace CrewWorkPriorities
                 hull.OxygenPercentage = 100f;
             }
             foreach (var c in ManagedBots()) { c.CharacterHealth.ReduceAfflictionOnAllLimbs(AfflictionPrefab.BurnType, 1000f); }
-            // What a scenario cut short left behind: suits locked away, the suit run's control switch.
+            // What a scenario cut short left behind: suits locked away, the suit run's control switch, the sub held in place.
             Unlock();
             SuitRun.TestOff = false;
+            if (Submarine.LockY) { Log("解除船的垂直移動鎖定"); }
+            Submarine.LockY = false;
         }
+
+        /// <summary>
+        /// The emergency scenarios hold the sub's depth (vanilla's LockY: no buoyancy, no vertical speed) unless "sink": live
+        /// run 128's flooded, unpiloted sub sank onto the seabed in 14 of them, and the impact's breaches and injuries
+        /// swamped what was measured. Returns whether it locked.
+        /// </summary>
+        private static bool LockSub(string[] parts)
+        {
+            if (parts.Contains("sink")) { return false; }
+            Submarine.LockY = true;
+            Log("鎖住船的垂直移動（不下沉、不撞海底；加 sink 照原版下沉）");
+            return true;
+        }
+
+        /// <summary>A sudden change of the sub's speed between two samples: an impact (vanilla damages only from 3 m/s). Checked by cwp:selftest.</summary>
+        internal static bool Impacted(Vector2 before, Vector2 after) => (after - before).Length() >= 1.5f;
+
+        /// <summary>The safety net steps in: below 35 % and not within 10 s of the last time for that bot. Checked by cwp:selftest.</summary>
+        internal static bool NetFires(float vitality, double sinceLast) => vitality < 35f && sinceLast >= 10.0;
+
+        /// <summary>A room to put a bot in: wide and tall enough to stand in (K-01's command room has 23-29 px slivers). Checked by cwp:selftest.</summary>
+        internal static bool NetRoomFits(float width, float height) => width >= 100f && height >= 150f;
 
         /// <summary>What a bot is on right now, and whether that is the reactor (repairing, at the controls, fuel) or a leak.</summary>
         private static string Job(Character c, Item reactorItem, out bool onReactor, out bool onLeak)

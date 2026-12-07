@@ -74,7 +74,7 @@ vanilla: AIObjectiveManager.SortObjectives   whenever vanilla re-ranks one bot's
 - **Hooks are called for every bot.** Most of them still do their work for the whole crew at once, every second or so
   (`Update()` with its own timer). Those that take the bot as a parameter work on that bot.
 - **The situation** (`WorldState`) is refreshed once a second, on the first request. When that's done, `Refreshed` runs damage
-  control, then the fire teams, then the damage-control dispatch.
+  control, then the seal guard (who may seal which breached room), then the fire teams, then the damage-control dispatch.
 
 ## Main ideas
 
@@ -127,7 +127,7 @@ Sometimes a lower layer needs something from a feature. It then declares a deleg
 | Declared in | Connected to | Why |
 | --- | --- | --- |
 | `Config.Loaded` | `TaskSpawner.Reset` | New settings: plan the bots' work again |
-| `WorldState.Refreshed` | `DamageControl.Refresh`, then `FireFighting.Refresh`, then `Dispatch.Refresh` | All are worked out from the new situation, in this order (the fire teams read last second's damage-control jobs) |
+| `WorldState.Refreshed` | `DamageControl.Refresh`, then `SealGuard.Refresh`, `FireFighting.Refresh`, `Dispatch.Refresh` | All are worked out from the new situation, in this order (the seal guard needs damage control's clocks, the dispatch gives its sealing job to the seal guard's welders, the fire teams read last second's damage-control jobs) |
 | `WorldState.StaysHostile` | `Husks.StaysHostile` | An unconscious husk gets back up |
 | `Awareness.CareThreshold` | `Patients.CareThreshold` | From which vitality on someone needs care |
 | `Speech.Replaced` | `Kills.Replaces` | Our kill line replaces vanilla's |
@@ -157,8 +157,13 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
 | who goes to the turrets, battle stations, boss fights | `Combat/Turrets` |
 | what the turrets cover outside (fields of fire, weapon kinds), before a hostile keeps someone aboard | `Combat/Turrets/FieldsOfFire*.cs` |
 | who treats whom, and in which order | `Medical/FirstAid`, `Medical/Triage` |
-| treatment beds, surgery (Neurotrauma) | `Medical/Surgery`; the data: `medical.xml` `<Station>`, `<Bed>`; who goes: `Surgery.Needs.cs` (`Decide`), `Surgery.InPlace.cs` (what is done first); the drag: `AIObjectiveToBed`, `Surgery.Grip.cs` (keeping hold by vanilla's drag rules, hatches, ladders); operating: `Surgery.Planner.cs` (what), `Surgery.Steps.cs` (the step machine), `Surgery.Operate.cs` (who, gates, close-up), `AIObjectiveOperate`; the data: `<SurgeryRules>`, `<Open>`, `<Operation>` |
+| who is seriously ill whatever the vitality (Neurotrauma's vital signs), who is taken off duty | `Medical/Triage/Triage.Neurotrauma.cs` (the classifier), `Medical/Casualty` |
+| the medic's health scanner and its battery | `Medical/Supplies/HealthScanner*.cs`, `Logistics/Recharge` |
+| who hurt whom (the injury log, friendly fire) | `Combat/Kills/InjuryLog.cs` |
+| how many bots fire at one hostile inside the sub, the line of fire in a crowded room | `Combat/CloseCombat/CloseCombat.Shooters.cs` (with `Lanes`, `Risk`) |
+| treatment beds, surgery (Neurotrauma) | `Medical/Surgery`; the data: `medical.xml` `<Station>`, `<Bed>`; who goes: `Surgery.Needs.cs` (`Decide`), `Surgery.InPlace.cs` (what is done first); the drag: `AIObjectiveToBed`, `Surgery.Grip.cs` (keeping hold by vanilla's drag rules, hatches, ladders); operating: `Surgery.Planner.cs` (what), `Surgery.Steps.cs` (the step machine), `Surgery.Operate.cs` (who, gates, close-up), `Surgery.Operating.cs` (using and loading the items), `AIObjectiveOperate`; the data: `<SurgeryRules>`, `<Open>`, `<Operation>` (`<Do loaded>`, `awake`) |
 | leaks, repairs, the reactor | `DamageControl` |
+| who is sent to seal which breached room, and how many (hostiles in or at the room, welders per room, ballast that waits) | `DamageControl/SealGuard` (`SealGuard.Rules.cs`: the pure rules; enforced in `TaskSpawner.FixLeaksValidPostfix` and `RepairRules`) |
 | where things are stored | `Logistics/Storage` |
 | escorts: getting ready, following, fighting outside | `Escort/Objective` (the states), `Escort/Order` (the order itself) |
 | wrecks, ruins, beacon stations | `Exploration` |

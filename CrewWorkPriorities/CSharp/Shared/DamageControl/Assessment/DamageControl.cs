@@ -95,6 +95,18 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<(Character Bot, Item Item), double> deferred = new Dictionary<(Character, Item), double>();
 
         public static bool Active { get; private set; }
+        /// <summary>
+        /// Damage control has ended while a known breach still lets water into a dry room: sealing stays ahead of routine
+        /// repairs until it is sealed, for at most <see cref="TailLimit"/> seconds (<see cref="Dispatch.TailRank(AIObjective, float)"/>;
+        /// live run 128, breachorder fire: the last breach stayed open for 100 s below a 53 junction box repair).
+        /// </summary>
+        public static bool SealTail { get; private set; }
+        private static double tailSince = double.NaN;
+        private const double TailLimit = 300.0;
+        /// <summary>The breaches the crew knows of, as of the last refresh.</summary>
+        internal static IReadOnlyList<Gap> KnownBreaches { get; private set; } = new List<Gap>();
+        /// <summary>For the test harness: seconds until damage control ends if nothing starts it again (0: not running).</summary>
+        internal static double ActiveLeft => Active ? Math.Max(0, HoldTime - (Timing.TotalTime - lastTrigger)) : 0;
         public static bool ReactorBroken { get; private set; }
         public static int Breaches { get; private set; }
         public static int FloodedRooms { get; private set; }
@@ -141,6 +153,9 @@ namespace CrewWorkPriorities
             CrisisReason = "";
             inflow.Clear();
             Active = false;
+            SealTail = false;
+            tailSince = double.NaN;
+            KnownBreaches = new List<Gap>();
             Flooding = false;
             BaseSealed = true;
             DoorControl.Reset();
@@ -170,6 +185,7 @@ namespace CrewWorkPriorities
             var hulls = Hull.HullList.Where(h => !h.IsWetRoom && WorldState.IsCrewSub(h.Submarine)).ToList();
             // Only what the crew knows: breaches someone noticed, room levels as last seen.
             var breaches = Gap.GapList.Where(g => ShipFacts.IsBreach(g) && Awareness.Known(Awareness.Kind.Breach, g)).ToList();
+            KnownBreaches = breaches;
             ScanPower();
             Breaches = breaches.Count;
             FloodedRooms = hulls.Count(h => Awareness.Water(h) > FloodedWater);
@@ -178,12 +194,17 @@ namespace CrewWorkPriorities
             double now = Timing.TotalTime;
             // How long until what is lost, before deciding whether to start (the clocks may start it too).
             UpdateClocks(breaches, now);
-            // Single rooms (an airlock after docking, a tiny unventilated hull) aren't a disaster.
-            if (ReactorBroken || Breaches >= BreachThreshold || FloodedRooms >= RoomThreshold || StaleRooms >= RoomThreshold || Dispatch.Activates)
+            // Single rooms (an airlock after docking, a tiny unventilated hull) aren't a disaster. Nor are breaches into
+            // ballast tanks and airlocks while the sub keeps its buoyancy (SealGuard; in play six of them alone started
+            // damage control and sent seven bots into a tank with a monster in it).
+            int counted = SealGuard.On ? SealGuard.CountedBreaches(DryBreaches, WetBreaches, SealGuard.BuoyancyAtRisk(HullClock, SealGuard.Settings.Buoyancy)) : Breaches;
+            if (ReactorBroken || counted >= BreachThreshold || FloodedRooms >= RoomThreshold || StaleRooms >= RoomThreshold || Dispatch.Activates)
             {
                 lastTrigger = now;
             }
+            bool wasActive = Active;
             Active = now - lastTrigger < HoldTime;
+            UpdateTail(now, wasActive);
             ScanReactors();
 
             rings.Clear();
@@ -222,6 +243,33 @@ namespace CrewWorkPriorities
             OutsideRescue.Update();
             Precious.Update();
             FoamGrenades.Update(breaches);
+        }
+
+        /// <summary>
+        /// The tail after damage control (<see cref="SealTail"/>): a known breach into a dry room, and damage control running
+        /// or the tail on for less than <see cref="TailLimit"/> seconds. Breaches in peacetime never start it (damage control
+        /// starts at 3 that count: <see cref="SealGuard.CountedBreaches"/>). Checked by cwp:selftest.
+        /// </summary>
+        internal static bool TailHolds(bool tail, bool active, int dryBreaches, double tailFor) => dryBreaches > 0 && (active || (tail && tailFor < TailLimit));
+
+        private static void UpdateTail(double now, bool wasActive)
+        {
+            double tailFor = double.IsNaN(tailSince) ? 0 : now - tailSince;
+            // With CWP or the dispatch off, 2.17.1's order as it was.
+            bool tail = !Active && Config.Enabled && Dispatch.Settings.Enabled && TailHolds(SealTail || wasActive, false, DryBreaches, tailFor);
+            if (tail && !SealTail)
+            {
+                tailSince = now;
+                if (Config.IsAuthority) { DebugConsole.NewMessage($"[CWP 損管] 損管解除，但還有 {DryBreaches} 個已知破洞通往乾艙 → 封好前補洞照樣排在其他維修前（補洞 56、其他維修最多 55，最多 {TailLimit / 60:0} 分鐘）", Color.LightBlue); }
+            }
+            else if (!tail && SealTail && !Active && Config.IsAuthority)
+            {
+                DebugConsole.NewMessage(DryBreaches == 0 ? "[CWP 損管] 通往乾艙的破洞封好了 → 回到平時的順序"
+                    : !Config.Enabled || !Dispatch.Settings.Enabled ? $"[CWP 損管] CWP 或損管分派關掉了 → 損管解除後的補洞優先結束（還有 {DryBreaches} 個）"
+                    : $"[CWP 損管] 損管解除後補洞優先已滿 {TailLimit / 60:0} 分鐘（還有 {DryBreaches} 個）→ 回到平時的順序", Color.LightGreen);
+            }
+            if (!tail) { tailSince = double.NaN; }
+            SealTail = tail;
         }
     }
 }

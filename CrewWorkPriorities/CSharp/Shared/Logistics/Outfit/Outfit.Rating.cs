@@ -85,6 +85,9 @@ namespace CrewWorkPriorities
             }
         }
 
+        /// <summary>How well a head item protects (Outfit's score; 0 when not worn on the head or worn for what it does: a lamp, a HUD).</summary>
+        internal static float HeadProtection(Item item) => item != null && Info(item) is WearInfo info && info.Slot == InvSlotType.Head ? info.Protection : 0f;
+
         /// <summary>A bag's slots: the ones taking ordinary small/medium items in full, the rest (ammo, medicine only) at a third.</summary>
         private static float BagCapacity(Item item)
         {

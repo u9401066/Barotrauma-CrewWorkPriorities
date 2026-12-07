@@ -63,7 +63,7 @@ Lua 模組到這時才會裝好補丁，所以報告放在這裡。
 - **順序很重要**：排在前面的功能先決定這個 bot 要做什麼，所以順序只由 `ModuleList.cs` 決定。兩個補丁改到同一個方法時，
   通常會明確寫出 `priority`。例外是 `AIObjectiveGoTo.Act`：`Travel` 必須排在 `Scooters` 前面，清單裡有註明。
 - **每個 bot 都會呼叫一次這些函式。** 大多數其實是一次處理全船，約每秒一次（`Update()` 有自己的計時器）；參數有 bot 的才只處理那個 bot。
-- **狀況**（`WorldState`）每秒更新一次，由第一個需要它的功能觸發。更新完會執行 `Refreshed`：先更新損管，再更新滅火班，最後是損管調度。
+- **狀況**（`WorldState`）每秒更新一次，由第一個需要它的功能觸發。更新完會執行 `Refreshed`：先更新損管，再更新補洞安全（誰可以去補哪一間的破洞），然後是滅火班，最後是損管調度。
 
 ## 核心概念
 
@@ -108,7 +108,7 @@ Lua 模組到這時才會裝好補丁，所以報告放在這裡。
 | 宣告在 | 接到 | 原因 |
 | --- | --- | --- |
 | `Config.Loaded` | `TaskSpawner.Reset` | 設定更新後重新安排 bot 的工作 |
-| `WorldState.Refreshed` | 先 `DamageControl.Refresh`，再 `FireFighting.Refresh`，最後 `Dispatch.Refresh` | 都要依最新狀況計算，而且順序固定（滅火班看的是上一秒的損管指派） |
+| `WorldState.Refreshed` | 先 `DamageControl.Refresh`，再 `SealGuard.Refresh`、`FireFighting.Refresh`，最後 `Dispatch.Refresh` | 都要依最新狀況計算，而且順序固定（補洞安全要損管的時鐘，損管調度的「封破洞」只派給補洞安全分到房間的人，滅火班看的是上一秒的損管指派） |
 | `WorldState.StaysHostile` | `Husks.StaysHostile` | 昏迷的畫皮還會爬起來 |
 | `Awareness.CareThreshold` | `Patients.CareThreshold` | 生命低於多少需要治療 |
 | `Speech.Replaced` | `Kills.Replaces` | 用我們的擊殺台詞取代原版的 |
@@ -134,8 +134,13 @@ Lua 模組到這時才會裝好補丁，所以報告放在這裡。
 | 誰去砲塔、戰鬥崗位、BOSS 戰 | `Combat/Turrets` |
 | 砲塔掩護得到船外哪裡（射界、武器種類），決定船外有敵人時要不要把人留在船上 | `Combat/Turrets/FieldsOfFire*.cs` |
 | 誰治療誰、先後順序 | `Medical/FirstAid`、`Medical/Triage` |
-| 病床、手術（Neurotrauma） | `Medical/Surgery`；資料：`medical.xml` 的 `<Station>`、`<Bed>`；誰送：`Surgery.Needs.cs`（`Decide`）、`Surgery.InPlace.cs`（先就地做什麼）；拖運：`AIObjectiveToBed`、`Surgery.Grip.cs`（照原版拖人的規則抓住病人、艙口、梯子）；開刀：`Surgery.Planner.cs`（做什麼）、`Surgery.Steps.cs`（步驟機）、`Surgery.Operate.cs`（誰做、門檻、接手縫合）、`AIObjectiveOperate`；資料：`<SurgeryRules>`、`<Open>`、`<Operation>` |
+| 誰病得重（不管生命多少，Neurotrauma 的生命徵象）、誰要停工 | `Medical/Triage/Triage.Neurotrauma.cs`（判斷）、`Medical/Casualty` |
+| 醫官的健康掃描器和電池 | `Medical/Supplies/HealthScanner*.cs`、`Logistics/Recharge` |
+| 誰打傷誰（受傷紀錄、誤傷） | `Combat/Kills/InjuryLog.cs` |
+| 船內同一隻敵人幾個 bot 開槍、人多的房間的射線規則 | `Combat/CloseCombat/CloseCombat.Shooters.cs`（配合 `Lanes`、`Risk`） |
+| 病床、手術（Neurotrauma） | `Medical/Surgery`；資料：`medical.xml` 的 `<Station>`、`<Bed>`；誰送：`Surgery.Needs.cs`（`Decide`）、`Surgery.InPlace.cs`（先就地做什麼）；拖運：`AIObjectiveToBed`、`Surgery.Grip.cs`（照原版拖人的規則抓住病人、艙口、梯子）；開刀：`Surgery.Planner.cs`（做什麼）、`Surgery.Steps.cs`（步驟機）、`Surgery.Operate.cs`（誰做、門檻、接手縫合）、`Surgery.Operating.cs`（用物品、先裝好要裝的東西）、`AIObjectiveOperate`；資料：`<SurgeryRules>`、`<Open>`、`<Operation>`（`<Do loaded>`、`awake`） |
 | 破洞、維修、反應爐 | `DamageControl` |
+| 誰去補哪一間的破洞、去幾個人（房間裡或破洞外的敵人、每間房的名額、延後的壓載艙） | `DamageControl/SealGuard`（`SealGuard.Rules.cs`：純規則；在 `TaskSpawner.FixLeaksValidPostfix` 和 `RepairRules` 執行） |
 | 東西收在哪裡 | `Logistics/Storage` |
 | 陪同：準備、跟隨、船外戰鬥 | `Escort/Objective`（各個階段）、`Escort/Order`（指令本身） |
 | 沉船、遺跡、信標站 | `Exploration` |

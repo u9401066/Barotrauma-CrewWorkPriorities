@@ -1,0 +1,172 @@
+using Barotrauma;
+using Barotrauma.Items.Components;
+using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// 受傷紀錄 (who hurt whom, 2.20.0). In play a crewman took a torso gunshot while five bots crowded a ballast tank
+    /// shooting a scurrywag, and the log never said who shot him: the infection that killed him 20 minutes later could
+    /// only be guessed back to friendly fire. Every hit on a crewmate by someone (or a weapon) is logged once per attacker
+    /// and weapon every few seconds, with the weapon (the launcher for a projectile), the limb and the afflictions, and
+    /// friendly fire is marked with what the shooter was doing (whom it fought, how far, whether in the same room). The
+    /// close combat's shooters' rule reads it (a bot that just hit a crewmate in a crowd holds its fire a moment), and so do
+    /// the scenarios. Fire, pressure and the like (no attacker, no weapon) aren't logged. Nothing is changed in the game here.
+    /// </summary>
+    internal static class InjuryLog
+    {
+        internal static Module Register() => new Module("受傷紀錄")
+        {
+            Reset = Reset,
+            Sections = new[] { new SettingsSection("Injuries", Settings.Load) },
+            Patches = p =>
+            {
+                p.Patch(typeof(Character), nameof(Character.ApplyAttack), typeof(InjuryLog), prefix: nameof(AttackPrefix), postfix: nameof(AttackPostfix),
+                    args: new[] { typeof(Character), typeof(Vector2), typeof(Attack), typeof(float), typeof(Vector2), typeof(bool), typeof(Limb), typeof(float) });
+                p.Patch(typeof(Character), nameof(Character.DamageLimb), typeof(InjuryLog), postfix: nameof(DamagePostfix),
+                    args: new[] { typeof(Vector2), typeof(Limb), typeof(IEnumerable<Affliction>), typeof(float), typeof(bool), typeof(Vector2), typeof(Character),
+                        typeof(float), typeof(bool), typeof(float), typeof(bool), typeof(bool), typeof(bool) });
+            }
+        };
+
+        /// <summary>&lt;Injuries&gt;: the injury log.</summary>
+        internal static class Settings
+        {
+            public static bool Enabled = true;
+            /// <summary>One line per victim, attacker and weapon at most this often (seconds); the hits between are counted.</summary>
+            public static float Every = 5f;
+
+            public static void Load(SectionReader r)
+            {
+                Enabled = r.Bool("enabled", true);
+                Every = r.Float("every", 5f, 0f, 60f);
+            }
+        }
+
+        private sealed class Tally
+        {
+            public double LastLogged = double.NegativeInfinity;
+            public int Hits;
+            public float Damage;
+        }
+
+        /// <summary>The attack being applied (ApplyAttack calls DamageLimb within it): its weapon.</summary>
+        private static Attack current;
+        private static readonly Dictionary<(Character, Character, string), Tally> tallies = new Dictionary<(Character, Character, string), Tally>();
+        /// <summary>Friendly hits this round: shooter, victim, when.</summary>
+        private static readonly List<(Character Shooter, Character Victim, double At)> friendly = new List<(Character, Character, double)>();
+        private static int logged;
+
+        /// <summary>Friendly hits this round (the close combat's rules and the test harness read it).</summary>
+        internal static int FriendlyHits { get; private set; }
+
+        public static void Reset()
+        {
+            current = null;
+            tallies.Clear();
+            friendly.Clear();
+            logged = 0;
+            FriendlyHits = 0;
+        }
+
+        public static void AttackPrefix(Attack attack) => current = attack;
+
+        public static void AttackPostfix() => current = null;
+
+        public static void DamagePostfix(Character __instance, Limb hitLimb, Character attacker, AttackResult __result)
+        {
+            try
+            {
+                if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority) { return; }
+                var victim = __instance;
+                if (victim == null || victim.Removed || !victim.IsHuman || !victim.IsOnPlayerTeam) { return; }
+                var source = current?.SourceItem;
+                if (attacker == null && source == null) { return; }
+                var hits = __result.Afflictions?.Where(a => a.Strength >= 1f && !a.Prefab.IsBuff).ToList();
+                if ((hits == null || hits.Count == 0) && __result.Damage < 1f) { return; }
+                string weapon = Weapon(source, attacker);
+                double now = Timing.TotalTime;
+                var key = (victim, attacker, weapon);
+                if (!tallies.TryGetValue(key, out var tally))
+                {
+                    if (tallies.Count > 256) { tallies.Clear(); }
+                    tallies[key] = tally = new Tally();
+                }
+                tally.Hits++;
+                tally.Damage += __result.Damage;
+                bool friendlyFire = attacker != null && attacker != victim && attacker.IsHuman && attacker.TeamID == victim.TeamID;
+                if (friendlyFire)
+                {
+                    FriendlyHits++;
+                    friendly.Add((attacker, victim, now));
+                    if (friendly.Count > 200) { friendly.RemoveAt(0); }
+                }
+                if (now - tally.LastLogged < Settings.Every) { return; }
+                int count = tally.Hits;
+                float total = tally.Damage;
+                tally.LastLogged = now;
+                tally.Hits = 0;
+                tally.Damage = 0f;
+                logged++;
+                string who = attacker == null ? "（沒有攻擊者）" : attacker == victim ? "自己" : attacker.Name;
+                string limb = hitLimb == null ? "?" : LimbName(MedicalKnowledge.MainLimb(hitLimb.type));
+                string what = hits == null || hits.Count == 0 ? $"傷害 {total:0.#}" : string.Join("、", hits.OrderByDescending(a => a.Strength).Take(4).Select(a => $"{a.Prefab.Name.Value} {a.Strength:0.#}"));
+                string again = count > 1 ? $"｜{Settings.Every:0} 秒內 {count} 次" : "";
+                DebugConsole.NewMessage($"[CWP 受傷] {victim.Name} ← {who}（{(friendlyFire ? "誤傷！" : "")}{weapon}、{limb}、{what}）{again}" +
+                    (friendlyFire ? $"｜誤傷提示：{Hint(attacker, victim)}" : ""), friendlyFire ? Color.OrangeRed : Color.Orange);
+            }
+            catch (Exception e) { ModLog.Error("InjuryLog.Damage", e); }
+        }
+
+        /// <summary>The weapon: the launcher of a projectile, the item itself, what the attacker holds, or "近戰／攻擊".</summary>
+        private static string Weapon(Item source, Character attacker)
+        {
+            if (source?.GetComponent<Projectile>()?.Launcher is Item launcher && launcher != source) { return $"{launcher.Name}（{source.Name}）"; }
+            if (source != null) { return source.Name; }
+            if (attacker?.HeldItems.FirstOrDefault(Weapons.IsWeapon) is Item held) { return held.Name; }
+            return attacker != null && !attacker.IsHuman ? $"{attacker.DisplayName} 的攻擊" : "近戰";
+        }
+
+        /// <summary>What the shooter was doing when it hit a crewmate: whom it fought, how far, the same room or not.</summary>
+        private static string Hint(Character shooter, Character victim)
+        {
+            float meters = Vector2.Distance(shooter.WorldPosition, victim.WorldPosition) / 100f;
+            string doing = shooter.AIController is HumanAIController ai
+                ? ai.ObjectiveManager.Objectives.OfType<AIObjectiveCombat>().FirstOrDefault(o => o.Enemy != null && !o.Abandon) is AIObjectiveCombat combat
+                    ? $"正在打 {combat.Enemy.DisplayName}（離射手 {Vector2.Distance(shooter.WorldPosition, combat.Enemy.WorldPosition) / 100f:0.#} 公尺）"
+                    : $"在做 {Managed.Describe(ai.ObjectiveManager.CurrentObjective)}"
+                : shooter.IsPlayer ? "玩家" : "?";
+            string room = shooter.CurrentHull != null && shooter.CurrentHull == victim.CurrentHull ? $"同一間 {Storage.HullName(victim.CurrentHull)}" : $"{Storage.HullName(shooter.CurrentHull)} → {Storage.HullName(victim.CurrentHull)}";
+            int recent = FriendlyHitsBy(shooter, 60.0);
+            return $"{shooter.Name} {doing}，{victim.Name} 離射手 {meters:0.#} 公尺、{room}{(recent > 1 ? $"；這個射手 60 秒內誤傷 {recent} 次" : "")}";
+        }
+
+        /// <summary>How many crewmates the shooter hit in the last <paramref name="seconds"/> (for the friendly-fire rules).</summary>
+        internal static int FriendlyHitsBy(Character shooter, double seconds)
+        {
+            double now = Timing.TotalTime;
+            return friendly.Count(f => f.Shooter == shooter && now - f.At <= seconds);
+        }
+
+        private static string LimbName(LimbType limb) => limb switch
+        {
+            LimbType.Head => "頭部",
+            LimbType.Torso => "軀幹",
+            LimbType.LeftArm => "左手",
+            LimbType.RightArm => "右手",
+            LimbType.LeftLeg => "左腳",
+            LimbType.RightLeg => "右腳",
+            _ => limb.ToString(),
+        };
+
+        public static string Summary()
+        {
+            if (!Settings.Enabled) { return "受傷紀錄：關閉"; }
+            var pairs = friendly.GroupBy(f => (f.Shooter, f.Victim)).Select(g => $"{g.Key.Shooter?.Name}→{g.Key.Victim?.Name} ×{g.Count()}").Take(5).ToList();
+            return $"受傷紀錄：本回合 {logged} 筆、誤傷 {FriendlyHits} 次{(pairs.Count > 0 ? $"（{string.Join("、", pairs)}）" : "")}";
+        }
+    }
+}

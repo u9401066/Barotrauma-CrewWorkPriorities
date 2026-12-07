@@ -197,7 +197,8 @@ namespace CrewWorkPriorities
                 if (SurgicalStates.Contains(a.Identifier.Value) || Of(a.Identifier) is not Condition c || Ignored(a.Identifier) || !c.Matters) { continue; }
                 if (!Visible(a, scans) || (c.Danger <= 0f && a.Strength < 20f) || a.Strength < a.Prefab.TreatmentThreshold && a.Prefab.TreatmentThreshold <= a.Prefab.MaxStrength) { continue; }
                 var helping = Helping(c);
-                if (!helping.Any(IsSurgical)) { continue; }
+                // An entry that needs an opened patient and applies at this strength (the abdominal wash only above 20).
+                if (!helping.Any(r => IsSurgical(r) && Enough(r, health))) { continue; }
                 if (helping.Any(r => !IsSurgical(r) && !r.Temporary && Enough(r, health) && Stocked(r.Item, viewer, patient))) { continue; }
                 list.Add(a);
             }
@@ -207,7 +208,10 @@ namespace CrewWorkPriorities
         /// <summary>The states an opened patient has (an incision, retracted skin, drilled bones, a clamp).</summary>
         internal static IReadOnlyList<string> SurgeryStates => SurgicalStates;
 
-        /// <summary>Carries something that shows a patient's hidden afflictions (a health scanner), as <see cref="Assess"/> checks.</summary>
-        internal static bool HasScanner(Character c) => c?.Inventory?.FindItem(i => i.GetComponent<StatusHUD>() != null, recursive: true) != null;
+        /// <summary>
+        /// Carries something that shows a patient's hidden afflictions, charged (<see cref="HealthScanner.Usable"/>: an empty
+        /// battery shows nothing), as <see cref="Assess"/> checks.
+        /// </summary>
+        internal static bool HasScanner(Character c) => HealthScanner.Usable(c);
     }
 }

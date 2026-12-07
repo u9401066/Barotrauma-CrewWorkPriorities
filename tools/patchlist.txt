@@ -3,6 +3,7 @@ HumanAIController|CalculateHullSafety|Hull,Character,IEnumerable`1|FireSafety|po
 AIObjectiveExtinguishFires|IsValidTarget|Hull,Character|FireSafety|postfix=FireTargetPostfix
 AIObjectiveExtinguishFire|Act|*|FireSafety|prefix=ExtinguishActPrefix
 HumanAIController|Update|Single|FireSafety|postfix=BotUpdatePostfix
+Hull|AddFireSource|*|FireSafety|postfix=AddFireSourcePostfix
 AIObjective|get_IgnoreUnsafeHulls|*|FireSafety|postfix=ReactorIgnoreUnsafePostfix
 AIObjective|CalculatePriority|*|PriorityRules|postfix=CalculatePriorityPostfix
 AIObjectiveManager|CreateAutonomousObjectives|*|PriorityRules|postfix=CreateAutonomousObjectivesPostfix
@@ -58,6 +59,8 @@ ItemInventory|TryPutItem|Item,Character,IEnumerable`1,Boolean,Boolean,Boolean,Bo
 AIObjectiveCleanupItems|IsValidTarget|Item,Character,Boolean,Boolean,Boolean,Boolean|FloorSweep|postfix=CleanupTargetPostfix
 Reactor|Update|Single,Camera|ReactorFuel|prefix=BalancePrefix
 Character|Kill|CauseOfDeathType,Affliction,Boolean,Boolean|Kills|prefix=KillPrefix;postfix=KillPostfix
+Character|ApplyAttack|Character,Vector2,Attack,Single,Vector2,Boolean,Limb,Single|InjuryLog|prefix=AttackPrefix;postfix=AttackPostfix
+Character|DamageLimb|Vector2,Limb,IEnumerable`1,Single,Boolean,Vector2,Character,Single,Boolean,Single,Boolean,Boolean,Boolean|InjuryLog|postfix=DamagePostfix
 AIObjectiveGoTo|Act|Single|Scooters|prefix=GoToPrefix
 AIObjective|get_IgnoreUnsafeHulls|*|SuitRun|postfix=IgnoreUnsafePostfix
 IndoorsSteeringManager|GetNodePenalty|*|SuitRun|postfix=NodePenaltyPostfix
@@ -66,6 +69,7 @@ Character|Speak|*|Speech|prefix=VanillaSpeakPrefix
 HumanAIController|NeedsDivingGear|*|DivingGear|postfix=NeedsSuitPostfix
 HumanAIController|UnequipUnnecessaryItems|*|DivingGear|prefix=UnequipPrefix
 AIObjectiveExtinguishFire|Act|*|FireFighting|postfix=ExtinguishActPostfix
+HumanAIController|UnequipUnnecessaryItems|*|FireFighting|prefix=KeepExtinguisherPrefix;postfix=KeepExtinguisherPostfix
 AIObjectiveGetItem|CheckItem|*|Precious|postfix=CheckItemPostfix
 AIObjectiveFixLeak|Act|*|Precious|transpiler=FixLeakActTranspiler
 Explosion|Explode|*|Senses|postfix=ExplodePostfix

@@ -65,7 +65,9 @@ namespace CrewWorkPriorities
             BlastChecks();
             SuitRunChecks();
             PlanChecks();
+            SealChecks();
             EscapeChecks();
+            FireChecks();
         }
 
         private static float Number(System.Xml.Linq.XElement e, string name) =>
@@ -101,6 +103,51 @@ namespace CrewWorkPriorities
             Check("分派 (h) 同樣只剩浮力時鐘：大洞先", hh.TryGetValue("A", out var hA) && hA == big);
             Check("分派 (i) 還有通往乾艙的破洞時，其他維修 ≤ 55", Dispatch.RepairCeiling(57f, 3) <= Config.TopPriority - 4f && Dispatch.RepairCeiling(57f, 0) == 57f,
                 $"{Dispatch.RepairCeiling(57f, 3):0.0}");
+            // Device jobs only for bots vanilla's repairs would act on (live run 128: the captain at 0.33 got the junction box).
+            const DamageControl.ThreatKind Device = DamageControl.ThreatKind.Device;
+            Check("損管分派（live 128 艦長）：接線盒成功率 0.33、不是緊急 → 不能派；0.6 → 0.6", Dispatch.RepairChance(0.33f, true, false) == 0f && Dispatch.RepairChance(0.6f, true, false) == 0.6f);
+            Check("沒人夠格（緊急搶修）→ 最會的人強修；不在它的維修目標（不知道／別人在修／放棄過）→ 0", Dispatch.RepairChance(0.33f, true, true) > 0f && Dispatch.RepairChance(0.9f, false, false) == 0f);
+            float captain = Dispatch.RepairChance(0.33f, true, false);
+            var j = Dispatch.Plan(new List<Dispatch.Job> { J(Device, 30f) }, new List<Dispatch.Hand> { H("C", reactor: captain), H("E", reactor: 0.6f) }, 0, 1, 1, h);
+            var k = Dispatch.Plan(new List<Dispatch.Job> { J(Device, 30f) }, new List<Dispatch.Hand> { H("C", reactor: captain) }, 0, 1, 1, h);
+            Check("分派 (j) 修裝置給成功率夠的工程師、艦長沒有；(k) 只有艦長 → 沒人", j.ContainsKey("E") && !j.ContainsKey("C") && k.Count == 0);
+            var device = J(Device, 30f);
+            var l = Dispatch.Plan(new List<Dispatch.Job> { device }, new List<Dispatch.Hand> { H("C", reactor: 0f), H("E", reactor: 0.6f) }, 0, 1, 1, h, keep: new Dictionary<object, Dispatch.Job> { ["C"] = device });
+            var m = Dispatch.Plan(new List<Dispatch.Job> { J(Device, 30f) }, new List<Dispatch.Hand> { H("C", reactor: Dispatch.RepairChance(0.33f, true, true)) }, 0, 1, 1, h);
+            Check("分派 (l) 留著的工作排不上（0）→ 換給工程師；(m) 緊急、只有艦長 → 艦長強修", l.ContainsKey("E") && !l.ContainsKey("C") && m.ContainsKey("C"));
+            Check("損管分派：10 秒沒排上 → 改派；有排上或不到 10 秒 → 留著", Dispatch.Stale(false, 0, 10.5, 10f) && !Dispatch.Stale(true, 0, 30, 10f) && !Dispatch.Stale(false, 0, 9, 10f));
+            Check("損管分派：保留在 hold 內、或在 margin 內 → 留；都超過 → 換", Dispatch.Keeps(3, 53f, 3f, 10f, 10f) && !Dispatch.Keeps(12, 53f, 3f, 10f, 10f) && Dispatch.Keeps(12, 12f, 3f, 10f, 10f));
+            Check("反應爐（live 128 breachorder order）：被命令修理、這次修的是反應爐 → 去拿潛水衣時也算有人；自己走過去的不算",
+                Dispatch.OccupiesReactor(false, false, false, true, false) && !Dispatch.OccupiesReactor(false, false, false, false, false));
+            Check("反應爐：被命令修理、這次修的是反應爐，但反應爐還能用、要人開或補燃料 → 不佔名額（指定的人照去）",
+                !Dispatch.OccupiesReactor(false, false, false, true, true) && Dispatch.OccupiesReactor(false, false, true, false, true));
+            Check("補洞：沒有已知破洞、或有一個沒被擱置 → 可以派；全部擱置 → 不派", Dispatch.CanSealAny(0, 0) && !Dispatch.CanSealAny(2, 2) && Dispatch.CanSealAny(2, 1));
+            // After damage control (live run 128, breachorder fire: the last breach stayed open under 53 repairs).
+            Check("損管解除後：還有通往乾艙的破洞 → 補洞優先（最多 5 分鐘）；封好、平時的破洞、超過 5 分鐘 → 不",
+                DamageControl.TailHolds(false, true, 1, 0) && DamageControl.TailHolds(true, false, 1, 100) && !DamageControl.TailHolds(true, false, 0, 10) &&
+                !DamageControl.TailHolds(false, false, 3, 0) && !DamageControl.TailHolds(true, false, 1, 301));
+            float step = Config.TopPriority - Config.Step;
+            Check("損管解除後：補洞 50 → 56、維修 53 照舊、維修 59 → 55、沒破洞時補洞 50、其他 59 照舊",
+                Near(Dispatch.TailRank(true, false, 50f, 1), step, 0.01f) && Dispatch.TailRank(false, true, 53f, 1) == 53f && Dispatch.TailRank(false, true, 59f, 1) <= Config.TopPriority - 4f &&
+                Dispatch.TailRank(true, false, 50f, 0) == 50f && Dispatch.TailRank(false, false, 59f, 1) == 59f, $"補洞 {Dispatch.TailRank(true, false, 50f, 1):0.0}");
+            HarnessChecks();
+        }
+
+        /// <summary>The weld watch's and the test harness's own rules (live run 128: a gap stood at for good, the seabed, the safety net).</summary>
+        private static void HarnessChecks()
+        {
+            Check("焊補：15 秒沒進展 → 放下；還沒開始或不到 15 秒 → 不", !WeldWatch.Stalled(double.NaN, 100, 15) && WeldWatch.Stalled(85, 100, 15) && !WeldWatch.Stalled(90, 100, 15));
+            Check("焊補：開口小了 0.015 → 有進展；0.005 → 沒有", WeldWatch.Progressed(0.40f, 0.385f) && !WeldWatch.Progressed(0.40f, 0.395f));
+            Check("焊補（live 135 high）：距離 221、可及 186、路走完沒在焊 → 搆不到；正在焊卻沒進展、距離 150 → 不算搆不到",
+                WeldWatch.OutOfReach(221f, 186f, false) && !WeldWatch.OutOfReach(221f, 186f, true) && !WeldWatch.OutOfReach(150f, 186f, false));
+            Check("焊補：放下 1 次 → 還派；2 次、60 秒前 → 3 分鐘內不派；200 秒前 → 再派；隔了 200 秒再放下 → 從 1 算起",
+                !TaskSpawner.Held(1, 10.0) && TaskSpawner.Held(2, 60.0) && !TaskSpawner.Held(2, 200.0) && TaskSpawner.Counted(1, 30.0) == 2 && TaskSpawner.Counted(2, 200.0) == 1);
+            Check("量測：爆炸在 705／750px、沒牆擋 → 約 6%；隔一道牆（×0.01）→ 不到 0.1%；範圍外 → 0",
+                Near(BlastShare(705f, 750f, 1f), 0.06f, 0.001f) && BlastShare(705f, 750f, 0.01f) < 0.001f && BlastShare(800f, 750f, 1f) == 0f);
+            Check("量測：速度 Y −3.2 → 0 是撞擊；−0.3 → 0、橫向 1 → 1.2 不是",
+                Impacted(new Vector2(0f, -3.2f), Vector2.Zero) && !Impacted(new Vector2(0f, -0.3f), Vector2.Zero) && !Impacted(new Vector2(1f, 0f), new Vector2(1.2f, 0f)));
+            Check("安全網：生命 30、上次 20 秒前 → 出手；5 秒前、生命 40 → 不", NetFires(30f, 20.0) && !NetFires(30f, 5.0) && !NetFires(40f, 20.0));
+            Check("安全網：K-01 指揮室 23×57 的細長房間不放人；688×304 可以", !NetRoomFits(23f, 57f) && NetRoomFits(688f, 304f));
         }
 
         /// <summary>With a round: what the clocks and the sub's rooms say (recorded, not judged, where noted).</summary>

@@ -25,6 +25,7 @@ namespace CrewWorkPriorities
             }
             if (watcher != null && !WorldState.IsAvailable(watcher)) { Release($"{watcher.Name} 無法行動"); }
             if (watcher != null && !Config.IsManagedBot(watcher)) { Release($"{watcher.Name} 不再由本模組管理"); }
+            if (watcher != null && (Casualty.IsWounded(watcher) || Triage.OffDuty(watcher))) { Release($"{watcher.Name} 傷勢嚴重（{Triage.SignsText(watcher) ?? "重傷"}），先去治療"); }
             if (watcher != null)
             {
                 Maintain(mainSub, prefab, now);
@@ -133,7 +134,7 @@ namespace CrewWorkPriorities
             foreach (var c in Character.CharacterList)
             {
                 if (c == exclude || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || !WorldState.IsInside(c, mainSub)) { continue; }
-                if (c.AIController is not HumanAIController ai) { continue; }
+                if (c.AIController is not HumanAIController ai || Casualty.IsWounded(c) || Triage.OffDuty(c)) { continue; }
                 var manager = ai.ObjectiveManager;
                 var profile = Config.GetProfile(c);
                 if (profile == null || Escort.HasActiveOrders(manager)) { continue; }

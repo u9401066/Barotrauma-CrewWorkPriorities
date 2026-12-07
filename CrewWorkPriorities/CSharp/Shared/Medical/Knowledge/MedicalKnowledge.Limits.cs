@@ -1,0 +1,117 @@
+using Barotrauma;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// The limits medical.xml can put on an entry (2.20.0), from a session where a crewman died of Neurotrauma's abdominal
+    /// infection: only up to a strength (upto="20": antibiotics clear the infection only while it is 20 or less), not with a
+    /// strength above or below a value (forbids="hypoxemia:30,bloodpressure&lt;70": mannitol does nothing then and still hurts
+    /// the heart and kidneys), only by a caregiver (medic="true": mannitol given at medical 30), treatment below vanilla's
+    /// treatment threshold when the entry's from says so (from="1": an infection is cured while small; vanilla waits for 10),
+    /// and what is past saving aboard (&lt;Chronic from="99"&gt;: an organ at 100, gangrene from 15: "only a transplant or
+    /// an amputation" instead of "nobody knows how to treat it").
+    /// </summary>
+    internal static partial class MedicalKnowledge
+    {
+        /// <summary>medical.xml &lt;Chronic from="…"&gt;: past saving aboard only from this strength on.</summary>
+        private static readonly List<(Identifier Affliction, float From, string Note)> chronicFrom = new List<(Identifier, float, string)>();
+
+        /// <summary>
+        /// One forbids entry: "id" (there at all), "id:n" (stronger than n) or "id&lt;n" (weaker than n; not there counts as
+        /// 0). <paramref name="strength"/> gives an id's strength (0 when absent). A malformed one never holds.
+        /// </summary>
+        internal static bool ForbidHolds(string part, Func<Identifier, float> strength)
+        {
+            part = part.Trim();
+            int below = part.IndexOf('<'), above = part.IndexOf(':');
+            if (below > 0)
+            {
+                return float.TryParse(part.Substring(below + 1), NumberStyles.Float, CultureInfo.InvariantCulture, out float limit) &&
+                    strength(part.Substring(0, below).Trim().ToIdentifier()) < limit;
+            }
+            if (above > 0)
+            {
+                return float.TryParse(part.Substring(above + 1), NumberStyles.Float, CultureInfo.InvariantCulture, out float limit) &&
+                    strength(part.Substring(0, above).Trim().ToIdentifier()) > limit;
+            }
+            return part.Length > 0 && strength(part.ToIdentifier()) > 0f;
+        }
+
+        /// <summary>The affliction ids a forbids list names (without their limits).</summary>
+        internal static IEnumerable<Identifier> ForbidIds(string list) =>
+            list.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Select(p => p.Split('<', ':')[0].Trim()).Where(p => p.Length > 0).Select(p => p.ToIdentifier());
+
+        /// <summary>A forbids entry of the remedy holds on what is there (<paramref name="on"/>: that limb and what is on no limb).</summary>
+        private static bool ForbiddenThere(Remedy r, List<Affliction> on) =>
+            r.Forbids.Length > 0 && r.Forbids.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Any(p => ForbidHolds(p, id => on.Where(a => a.Identifier == id).Select(a => a.Strength).DefaultIfEmpty(0f).Max()));
+
+        /// <summary>The forbids entries that hold (names and the limit), for the reports.</summary>
+        private static string ForbiddenNames(Remedy r, CharacterHealth health)
+        {
+            var hits = r.Forbids.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Where(p => ForbidHolds(p, id => Strength(health, id)))
+                .Select(p =>
+                {
+                    var id = ForbidIds(p).First();
+                    return p.Contains('<') ? $"{Name(id)} 低於 {p.Split('<')[1]}" : p.Contains(':') ? $"{Name(id)} 超過 {p.Split(':')[1]}" : Name(id);
+                }).ToList();
+            return string.Join("、", hits);
+        }
+
+        /// <summary>Too much of it for the entry (upto: antibiotics don't clear an infection above 20).</summary>
+        private static bool TooLate(Remedy r, CharacterHealth health) => r.UpTo > 0f && Strength(health, r.For) > r.UpTo;
+
+        /// <summary>The user may use the entry: medic="true" entries only by a caregiver (the medic, or the acting medic). No user: yes.</summary>
+        internal static bool MedicMay(Remedy r, Character user) => user == null || MedicMay(r, WorldState.IsCaregiver(user));
+
+        /// <summary>The rule of <see cref="MedicMay(Remedy, Character)"/> (pure).</summary>
+        internal static bool MedicMay(Remedy r, bool caregiver) => !r.MedicOnly || caregiver;
+
+        /// <summary>
+        /// A table entry treats this affliction below vanilla's treatment threshold (its from is lower, and the strength has
+        /// reached it): vanilla's rescuer never offers anything then, so CWP adds it (an abdominal infection at 5).
+        /// </summary>
+        private static bool Early(Condition k, Affliction a) =>
+            a.Strength < a.Prefab.TreatmentThreshold && k.Remedies.Any(r => r.Source != Source.Declared && r.Effect > 0f && r.From > 0f && a.Strength >= r.From);
+
+        /// <summary>The lowest from of an entry for it that starts below 10 (10: none).</summary>
+        private static float EarliestFrom(Condition k) =>
+            k.Remedies.Where(r => r.Source != Source.Declared && r.Effect > 0f && r.From > 0f).Select(r => r.From).DefaultIfEmpty(10f).Min();
+
+        /// <summary>
+        /// What to say about it instead of a treatment (medical.xml &lt;Chronic&gt;; one with from only at that strength:
+        /// an organ at 100, gangrene from 15), or null.
+        /// </summary>
+        internal static string Chronic(Affliction a)
+        {
+            if (a == null) { return null; }
+            if (Chronic(a.Identifier) is string note) { return note; }
+            // The highest from it has reached (gangrene: below 15 it recedes, from 15 only an amputation).
+            string best = null;
+            float reached = 0f;
+            foreach (var (id, from, text) in chronicFrom)
+            {
+                if (id == a.Identifier && a.Strength >= from && from >= reached) { (best, reached) = (text, from); }
+            }
+            return best;
+        }
+
+        /// <summary>&lt;Chronic affliction="…" from="…" note="…" /&gt;</summary>
+        private static void ChronicElement(System.Xml.Linq.XElement e)
+        {
+            string note = (string)e.Attribute("note") ?? "船上治不了";
+            float from = float.TryParse((string)e.Attribute("from"), NumberStyles.Float, CultureInfo.InvariantCulture, out float f) ? f : 0f;
+            foreach (var id in Afflictions(e))
+            {
+                if (from > 0f) { chronicFrom.Add((id, from, note)); }
+                else { chronic[id] = note; }
+            }
+        }
+    }
+}

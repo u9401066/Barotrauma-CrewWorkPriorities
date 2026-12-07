@@ -13,18 +13,21 @@ namespace CrewWorkPriorities
             // New settings: the bots' work is planned again from the start.
             Config.Loaded = TaskSpawner.Reset;
 
-            // Once a second, from the new situation; the fire teams go by what damage control just worked out, and the
-            // damage-control jobs by both (the fire teams read last second's jobs).
+            // Once a second, from the new situation; the seal guard goes by damage control's clocks (who may seal which
+            // room), the fire teams by what damage control just worked out, and the damage-control jobs by all three (the
+            // fire teams read last second's jobs).
             WorldState.Refreshed = () =>
             {
                 DamageControl.Refresh();
+                SealGuard.Refresh();
                 FireFighting.Refresh();
                 Dispatch.Refresh();
             };
 
             WorldState.StaysHostile = Husks.StaysHostile;
             Awareness.CareThreshold = c => Patients.CareThreshold(null, null, c);
-            Awareness.NeedsCare = MedicalKnowledge.NeedsCare;
+            // Neurotrauma's serious signs too: an organ failing at full vitality is a patient the crew should know about.
+            Awareness.NeedsCare = c => MedicalKnowledge.NeedsCare(c) || Triage.Serious(c);
             Speech.Replaced = Kills.Replaces;
         }
     }

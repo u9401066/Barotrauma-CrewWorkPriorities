@@ -85,8 +85,11 @@ namespace CrewWorkPriorities
         /// <summary>For the test harness: how the bot is getting out of the blast (None: not leaving one).</summary>
         internal static WayKind WayOf(Character c) => c != null && escapes.TryGetValue(c, out var escape) ? escape.Kind : WayKind.None;
 
-        /// <summary>The bot is on its way out of a blast: vanilla's finding safety waits (it would stop in the first safe room, often inside it).</summary>
-        internal static bool Guiding(Character c) => c != null && escapes.TryGetValue(c, out var escape) && !escape.Holding;
+        /// <summary>
+        /// The bot is on its way out of a blast, or waits out of its reach: vanilla's finding safety waits (it would stop in
+        /// the first safe room, often inside the blast, or take the bot back into it from a spot it calls unsafe).
+        /// </summary>
+        internal static bool Guiding(Character c) => c != null && escapes.TryGetValue(c, out var escape) && (!escape.Holding || escape.KeepsOut);
 
         /// <summary>The automatic control won't cool this reactor in time for its meltdown: it needs a hand at the controls.</summary>
         internal static bool AutoTooSlow(Reactor reactor)
@@ -115,7 +118,7 @@ namespace CrewWorkPriorities
         /// 128: a hand that had touched already (priority 0 for the reactor) was named as saving it.
         /// </summary>
         private static bool HandSaves(Character hand, Reactor reactor) =>
-            FireSafety.On && !FireSafety.Clear(reactor.Item) ? FireSafety.WouldGo(hand, reactor) : HandMayRun(hand, reactor);
+            FireSafety.On && !FireSafety.Clear(reactor.Item) ? FireSafety.WouldGo(hand, reactor) : HandMayRun(hand, reactor) && FireSafety.WayToControls(hand, reactor);
 
         private static Character AtControls(Item item) => Character.CharacterList.FirstOrDefault(c => !c.IsDead && !c.IsIncapacitated && c.SelectedItem == item);
 
@@ -179,8 +182,9 @@ namespace CrewWorkPriorities
             else if (double.IsNaN(run.NobodySince)) { run.NobodySince = now; }
             if (plan != run.Plan)
             {
+                bool byPerson = saver != null && plan == saver.Name;
                 DebugConsole.NewMessage(plan.Length > 0
-                    ? $"[CWP 熔毀] {item.Name} 約 {left:0} 秒後熔毀 → {plan} 來得及降回範圍（手動約 {best:0} 秒）；範圍內{(saver != null ? $"除了 {saver.Name}，" : "")}其他人照走出去要的時間撤離（降回範圍就不用）"
+                    ? PlanLine(item.Name, left, plan, byPerson, byPerson ? best : self, byPerson ? null : saver?.Name, saver != null && (saver.SelectedItem == item || Operating(saver, item)))
                     : $"[CWP 熔毀] {item.Name} 約 {left:0} 秒後熔毀，現在沒人能安全地救（接手人 {hand?.Name ?? "無"}{(hand != null && Evacuating(hand) ? "，正在撤離" : "")}）→ 範圍內的人照走出去要的時間撤離", Color.Orange);
                 run.Plan = plan;
             }
@@ -190,6 +194,16 @@ namespace CrewWorkPriorities
                 Warn(item, run, Speech.Anyone());
             }
         }
+
+        /// <summary>
+        /// The plan line: a person saving it (its manual time, everyone else leaves in time), or the automatic control or the
+        /// shutdown doing it (its own time, no one needed; whoever is at the controls is only beside it). Live run 128 (hot
+        /// save) named the one at the controls as the saver while the automatic control saved it. The hand still on its way
+        /// (<paramref name="atControls"/> false) is said to be on its way, not at the controls. Checked by cwp:selftest.
+        /// </summary>
+        internal static string PlanLine(string item, float left, string plan, bool byPerson, float seconds, string beside, bool atControls = true) => byPerson
+            ? $"[CWP 熔毀] {item} 約 {left:0} 秒後熔毀 → {plan} 來得及降回範圍（手動約 {seconds:0} 秒）；範圍內除了 {plan}，其他人照走出去要的時間撤離（降回範圍就不用）"
+            : $"[CWP 熔毀] {item} 約 {left:0} 秒後熔毀 → {plan}來得及降回範圍（約 {seconds:0} 秒，不用人操作）；{(string.IsNullOrEmpty(beside) ? "" : $"{beside} {(atControls ? "在控制台前" : "正在去控制台")}（不用撤離）、")}範圍內其他人照走出去要的時間撤離（降回範圍就不用）";
 
         /// <summary>
         /// Who runs the reactor now (<see cref="StallWatch"/>): a bot operating it (with the automatic control on or off),

@@ -13,11 +13,17 @@ namespace CrewWorkPriorities
     {
         /// <summary>Breach weights by rank (first 1, then 0.15 less each, at least 0.15): a share of seconds gives no order when every clock is under 30 s.</summary>
         private static readonly Dictionary<Gap, float> leakWeights = new Dictionary<Gap, float>();
+        /// <summary>Each known breach's clock: its pool filling or the hull's (ballast and airlock breaches: only the hull's).</summary>
+        private static readonly Dictionary<Gap, float> breachClocks = new Dictionary<Gap, float>();
+
+        /// <summary>Seconds until what this known breach costs is lost (infinite: nothing more, or not a known breach).</summary>
+        internal static float BreachClock(Gap gap) => gap != null && breachClocks.TryGetValue(gap, out float clock) ? clock : float.PositiveInfinity;
 
         private static void BuildThreats()
         {
             Threats.Clear();
             leakWeights.Clear();
+            breachClocks.Clear();
             float hull = HullClock;
             var ranked = new List<(Gap Gap, float Clock, float Inflow)>();
             foreach (var pool in pools)
@@ -33,13 +39,20 @@ namespace CrewWorkPriorities
                     Hands = pool.Breaches.Count,
                     Hull = pool.Breaches[0].linkedTo.OfType<Hull>().FirstOrDefault(),
                     Gain = gain,
+                    Gaps = pool.Breaches.ToList(),
                     Text = $"{PoolName(pool)}{(pool.Full ? "已淹滿" : $" {Seconds(pool.Seconds)}淹滿")}（破洞 {pool.Breaches.Count}、進水 {pool.Inflow:0}/s、泵浦 {pool.Pumped:0}/s）"
                 });
-                foreach (var gap in pool.Breaches) { ranked.Add((gap, clock, Inflow(gap))); }
+                foreach (var gap in pool.Breaches)
+                {
+                    ranked.Add((gap, clock, Inflow(gap)));
+                    breachClocks[gap] = clock;
+                }
             }
             if (WetBreaches > 0)
             {
-                Threats.Add(new Threat { Kind = ThreatKind.Buoyancy, Clock = hull, Hands = WetBreaches, Text = $"壓載艙/氣閘破洞 {WetBreaches}（只影響浮力）" });
+                var tanks = KnownBreaches.Where(g => g.linkedTo.OfType<Hull>().FirstOrDefault() is Hull h && !MeantDry(h)).ToList();
+                foreach (var gap in tanks) { breachClocks[gap] = hull; }
+                Threats.Add(new Threat { Kind = ThreatKind.Buoyancy, Clock = hull, Hands = WetBreaches, Gaps = tanks, Text = $"壓載艙/氣閘破洞 {WetBreaches}（只影響浮力）" });
             }
             if (hasReactor && !ReactorOnline)
             {

@@ -114,6 +114,8 @@ namespace CrewWorkPriorities
                 seaDoor++;
                 return "要去的地方在船內，不打開通海的門";
             }
+            // Shut on a fire the crew can't win: not opened again by someone only walking past (FireSafety.KeepsShut).
+            if (FireSafety.KeepsShut(door, user)) { return "圍堵中的火場，門關著隔火"; }
             return WrongButton(door, pressed, user);
         }
 
@@ -174,6 +176,7 @@ namespace CrewWorkPriorities
             {
                 if (door?.Item == null || door == not || door.IsOpen || door.IsBroken || door.HasIntegratedButtons) { continue; }
                 if (IsWayOut(door) && user.CurrentHull != null && !IsDocked(door) && !GoingOut(user, door)) { continue; }
+                if (FireSafety.KeepsShut(door, user)) { continue; }
                 var best = Buttons(door).Where(b => !b.Removed && CanPress(user, b)).OrderBy(b => Vector2.DistanceSquared(b.WorldPosition, user.WorldPosition)).FirstOrDefault();
                 if (best == null || OutOfSensor(door, user) != null) { continue; }
                 wanted = door;

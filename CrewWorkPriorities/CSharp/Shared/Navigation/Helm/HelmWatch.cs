@@ -13,7 +13,9 @@ namespace CrewWorkPriorities
     /// nobody steers — the autopilot is set to hold the current position (if it was navigating somewhere it keeps doing
     /// so, unless a player is outside: then it stops and waits), and a bot takes the helm on "maintain position": the
     /// captain first, else the best helmsman not busy with more important work. The bot hands the helm back the moment a
-    /// player takes it, and steps away for player orders, docking and a crisis (the autopilot keeps holding).
+    /// player takes it, and steps away for player orders, docking and a crisis (the autopilot keeps holding). Nobody badly
+    /// hurt or unfit by Neurotrauma's signs is sent, and one who becomes so is relieved (2.20.0: in play a crewman whose
+    /// organs were failing held the helm for 12 minutes).
     /// </summary>
     internal static class HelmWatch
     {
@@ -177,6 +179,10 @@ namespace CrewWorkPriorities
             if (manager == null || !helmsman.IsBot || !WorldState.IsAvailable(helmsman)) { why = $"{helmsman?.Name} 無法行動"; }
             else if (watch == null || watch.Abandon || !manager.Objectives.Contains(watch)) { why = "到不了駕駛台"; failedUntil = now + FailCooldown; }
             else if (manager.CurrentOrder != null || Escort.HasActiveOrders(manager)) { why = $"{helmsman.Name} 有指令"; }
+            else if (Casualty.IsWounded(helmsman) || Triage.OffDuty(helmsman))
+            {
+                why = $"{helmsman.Name} 傷勢嚴重（{Triage.SignsText(helmsman) ?? $"生命 {AIObjectiveRescueAll.GetVitalityFactor(helmsman):0}%"}）→ 先去治療，換人掌舵";
+            }
             else if (DamageControl.Level >= 2 && !WorldState.InCombat) { why = "船上危急，全員損管（自動駕駛繼續原地待命）"; }
             if (why != null) { Release(why, null); }
         }
@@ -206,6 +212,7 @@ namespace CrewWorkPriorities
             {
                 if (!c.IsBot || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || !WorldState.IsInside(c, mainSub)) { continue; }
                 if (c.AIController is not HumanAIController ai || Teamwork.IsHelper(c) || Gunnery.HoldsPost(c)) { continue; }
+                if (Casualty.IsWounded(c) || Triage.OffDuty(c)) { continue; }
                 var manager = ai.ObjectiveManager;
                 if (manager.CurrentOrder != null || Escort.HasActiveOrders(manager)) { continue; }
                 var current = manager.CurrentObjective;

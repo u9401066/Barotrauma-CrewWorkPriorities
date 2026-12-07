@@ -133,6 +133,19 @@ To read a class yourself: `ilspycmd -t Barotrauma.AIObjectiveGoTo DedicatedServe
 - **Ammo requirements** may be written with `items=` or `tags=`. Only the requirement with `type="Contained"` is for
   ammo. Slots for flashlights or scopes aren't.
 - **A blocked shot makes the bot move closer.** Several bots then end up in the same place.
+- **Vanilla's own check before a shot is one ray** (`AIObjectiveCombat.Attack`): from the weapon to the enemy's position,
+  against friendly limbs, once the barrel points within 45° (plus the bot's inaccuracy) of the enemy. Nothing limits how
+  many bots fire at one enemy, in whatever room. CWP's close combat tests the real cone and lets only a few fire at one
+  hostile inside the sub (`<CloseCombat roomshooters>`).
+- **Any item with a combat priority is a weapon to a bot, tools too:** `GetWeaponPriority` takes every `ItemComponent`
+  whose `CombatPriority` is above 0, a `RepairTool` as well (a welder, a cutter; only its `UsableIn` is checked). A bot
+  left with no weapon component at all says so and switches to `CombatMode.Retreat` (`TryArm`), unless it is on the
+  offensive aboard its own team's sub (an intruder fight), where it goes to find a weapon instead. So a tool counted as
+  no weapon makes an unarmed bot back away.
+- **Fighting intruders ranks 100 or 0, then at most 59:** `AIObjectiveFightIntruders.GetTargetPriority` is 100 for
+  security, for an order, or when no security officer is aboard, else 0 (CWP lets a profile that lists the fight join in);
+  as an `AIObjectiveLoop` it is then capped at 59 for anything not ordered, so a CWP job at 59.15 (the damage-control
+  dispatch) or 59.2 (battle stations) outranks it. The seal guard raises one armed bot's fight to 59.75.
 - **Unconscious monsters usually aren't targets.** Vanilla's intruder objective drops them unless they regenerate by
   themselves, and `WorldState.IsHostile` doesn't count them either (except husks, which get back up). Monsters are often
   unconscious just before they die. To find out who killed what, decide in a prefix on `Character.Kill`.
@@ -162,6 +175,17 @@ To read a class yourself: `ilspycmd -t Barotrauma.AIObjectiveGoTo DedicatedServe
   patients can therefore score the same, even if one has much less time left. `Triage` uses the time left instead.
 - **First aid priority is 100 minus the lowest vitality factor:** a patient at full vitality ranks 0 and nobody goes, so
   afflictions that take no vitality (Neurotrauma's organ damage) are never treated unless something else raises it.
+- **First aid stops at 59 and refuses busy patients:** `AIObjectiveLoop` lerps first aid for others up to 59 (90 only for
+  the bot itself), so a turret post at 59.2 beats it. `IsValidTargetForAI` refuses a bot patient whose own active
+  objective is combat, "find safety" or first aid. With Neurotrauma a crewman in respiratory arrest wearing a suit runs
+  "find safety" at 100 (`AIObjectiveFindSafety`: low on oxygen with a suit on), and one giving itself useless pills counts
+  as treated: the medic never came (2.20.0's death analysis). CWP raises the medic's first aid with a serious patient to
+  59.35 and keeps such patients valid (`NeurotraumaCare.FleesOnlyForBreath`, `SelfCareFutile`).
+- **The treatment threshold defaults to 10** (`max(ActivationThreshold, 10)`): below it vanilla offers nothing, so
+  Neurotrauma's abdominal infection, which one dose of antibiotics cures only up to 20, had a 10-to-20 window. medical.xml's
+  `from` below 10 makes CWP offer it earlier.
+- **`Inventory.EmptySlotCount` counts the slots that are not empty** (`slots.Count(i => !i.Empty())`). Count the items
+  against the capacity instead.
 - **How a rescuer picks what to use:** for each affliction it asks `GetSuitableTreatments` with that affliction's limb
   (one on no limb: no limb, so every affliction counts), multiplies each item's score by that affliction's own
   `GetTreatmentSuitability(item)`, and applies the best to that affliction's limb (none for one on no limb). An item
@@ -236,6 +260,15 @@ To read a class yourself: `ilspycmd -t Barotrauma.AIObjectiveGoTo DedicatedServe
   compare the limb type exactly, so they must be given the real Torso or Head (not Waist or Jaw). A surgical kit's
   buttons run the same code with no item (`NTItemsLoader.Get(id)`), after the server checks the kit in the user's
   inventory and `CanInteractWith(target, 200)`.
+- **Neurotrauma's abdominal wash** (checked against 2.0.14h1: `NTItemsData.cs` `antisepticspray`, `NTAfflictionsToAdd.cs`
+  `caviclean` and `infectedcavity`, `Surgical.xml`): the antiseptic sprayer reads the item in its first slot. With saline
+  (`antibloodloss1`) there, used on the real Torso of a patient with an abdominal infection of at least 1 and
+  `retractedskin` at 99 (it asks for the first one found on any limb), it uses the saline up and adds `caviclean`
+  (medical / 2, at least 10) to the torso; no skill check, no stasis, and the sprayer is at condition 0 for 2 s after any
+  use. `caviclean` grows by 10 a second, and when it is exactly 100 Neurotrauma's update (every 2 s) sets it and the
+  infection to 0. The suture clears `caviclean` whatever its strength, so closing before the infection is gone throws
+  the wash away. With antiseptic in the slot the sprayer treats an infected wound instead. Above 20 the infection ignores
+  antibiotics and keeps growing; from 70 it starts sepsis.
 - **Lying down:** `TryInteract` on a secondary item that is already selected deselects it (the bot gets up again). A
   Controller with `UserPos` first walks its user into place in X, setting `TargetMovement` itself and returning before
   its `OnActive` effects, while AI steering writes `TargetMovement` too: reset the steering while lying. `Stun` clears
@@ -268,7 +301,8 @@ Checked against 1.15.34.1 for the emergency repair core (2.18.0).
   there (`Reactor.UpdateAutoTemp`).
 - **The meltdown timer runs with the reactor switched off:** `Reactor.Update` calls `UpdateFailures` either way, so the
   timer keeps rising until the temperature is back in its allowed range. Switched off, the fission rate falls to 1/e
-  in about a second, the turbine faster.
+  in about a second, the turbine faster. Back in range the timer only runs down 1 a second (it rose 1-2 a second), so
+  lowering `MeltdownDelay` below what has built up melts the reactor down on its next hot frame.
 - **Vents bring oxygen whatever the doors do:** the oxygen generator shares its output among the vents by room volume.
   A shut door stops a fire spreading (it only spreads through open gaps) and its air from the next room, not that.
 - **`AnimController.GetCurrentSpeed` is in sim units per second,** fire positions and ranges in display units (100 times
@@ -276,7 +310,45 @@ Checked against 1.15.34.1 for the emergency repair core (2.18.0).
 - **A bot re-ranks its work once a second** (`HumanAIController.Update`: `SortTimer = 1` after each `SortObjectives`;
   the 0.225–0.375 s timer is `reactTimer`, which only refreshes hull safety and reports). CWP's per-bot hook runs then,
   so anything it measures per bot lags up to a second; `FireSafety` lowers `SortTimer` near a fire, as vanilla's combat
-  does.
+  does. A `SortTimer` of 0.25 sorts every 17 frames (0.25 − 15/60 is a float hair above 0), `SortTimer = 0` on the next
+  frame. An objective added in the `SortObjectives` prefix (CWP's per-bot hook) is ranked and made current in that same
+  sort, and acts that frame.
+- **A new path is searched only once the path timer has run out** (`IndoorsSteeringManager.CalculateSteeringSeek`:
+  `findPathTimer < 0`, reset to 1.0-1.2 s after each search for a human). A new go-to doesn't reset it, and inside a room
+  the bot follows the old path or stands still meanwhile.
+- **A new flame sits 5 px right of the point it was made at, 10 px wide** (`FireSource` ctor), and the `Size` setter and
+  vanilla's growth keep its centre (each edge moves half of the width's growth).
+- **Finding safety runs** (`ForceRun`) and its priority climbs 100 × (1 − safety / 100) a second while the room's safety is
+  at most 40: it overtakes a bot's work within about a second in a burning room.
+- **Damaging a wall section blasts** (`Structure.AddDamage` → `SetDamage(createExplosionEffect: true)`): an outer gap
+  opening by more than 0.25 at once calls `CreateWallDamageExplosion`: lacerations 5 × the opening (less near other open
+  breaches), within 500 × the opening px, inside only, no falloff, a stun. A seabed impact (`SubmarineBody.ApplyImpact`)
+  knocks everyone aboard back, gives blunt trauma from an impact of 5, and damages the walls within impact × 50 px, so
+  every section it opens bursts too. Tests that make holes call `SetDamage(createExplosionEffect: false)`. The reactor's
+  2000 px EMP carries radiation with falloff. Water coming in through a breach pushes inward, never out.
+- **A breach alone never makes vanilla fetch diving gear**: `NeedsDivingGear` counts an opening to the sea only above 0.9
+  open, and a wall hole is at most 0.75. Only water over 60 %, oxygen under 31 % or pressure do.
+- **Autonomous repairs need a 0.4 chance of success**: `AIObjectiveRepairItems.GetTargetPriority` (the loop) and
+  `AIObjectiveRepairItem.GetPriority` use `GetTargetPriority(item, character, 0.4)` unless ordered, and
+  `DegreeOfSuccess` = (skill − required + 100) / 200, so a bot 20 below the requirement repairs nothing on its own.
+  `IsValidTarget` doesn't check skill: the device sits in its `Targets` at priority 0.
+- **Fixing a leak never gives up within twice the welder's reach** (`AIObjectiveFixLeak.Act`): out of reach but within
+  twice it, the go-to (`CloseEnough` = reach) ends its path below the gap; a finished path counts as valid
+  (`AIObjectiveGoTo`), and an abandoned go-to there is only replaced. `RepairTool.CrewAIOperate` gives up after 5 s,
+  except behind a door stuck over 90 %, where it never starts. Autonomous `AIObjectiveFixLeaks` sends one bot per outer
+  breach, and its ignore list is cleared only when it is selected again (`OnSelected` → `Reset`), never on a timer.
+- **Vanilla's limit on welders** (`AIObjectiveFixLeaks.GetTargetPriority`, not ordered): with other bots of the sub
+  already on the leaks, 0 when there are as many of them as outer leaks among this bot's targets, when more than five
+  are on them, or when they are over three quarters of the crew's bots. `AIObjectiveFixLeak.GetPriority` is 0 for a leak
+  another bot's active fix is on, and a tenth when another bot works on a leak into the same room (`FlowTargetHull`).
+  That is all: nothing looks at hostiles in the room or outside the breach, and a room-to-room count per room doesn't
+  exist. Up to 2.19.1 CWP lifted the first rule for every bot the dispatch gave the sealing job, one per breach. The
+  first rule counts the bot's own targets, so a bot whose targets are one room's breaches gets 0 once as many others weld
+  anywhere: the seal guard's welders are exempt from it (the guard limits their number itself).
+- **Whether a leak is a bot's target is asked about once a second** (`AIObjectiveLoop`: the target list is rebuilt every
+  1 / priority modifier seconds through `IsValidTarget`, and sub-objectives for dropped targets go within another
+  second). `AIObjectiveFixLeaks.IsValidTarget(gap, character, …)` is static and also what a bot asks before reporting a
+  leak; a postfix on it is where CWP keeps a bot off a leak (held back, in the flames, not its room by the seal guard).
 - **A fire burns only what it reaches through the rooms:** besides `IsInDamageRange`, `FireSource.DamageCharacters` needs
   `Hull.GetApproximateDistance` from the flame to be at most its width + range + flame height. Shut doors and gaps under
   75 % open block it, so the range alone wrongly counts people behind a wall or a shut door, or far up a shaft.
@@ -312,6 +384,19 @@ Checked against 1.15.34.1 for the emergency repair core (2.18.0).
   within a reactor's 750 px behind the reactor room's floor takes about a hundredth.
 - **A duct block is a door too** (`doors.xml`), but `Impassable`: water and air pass, people don't. Vanilla's paths
   don't use openings narrower than `AIController.MinGapSize` either (`Gap.CanFitThrough`).
+- **Idle bots stow what they hold** (`HumanAIController.UnequipUnnecessaryItems`, every reaction cycle): while the current
+  and active objectives allow it (`AllowAutomaticItemUnequipping`: idle, pumping, charging, operating), a held item that
+  fits neither a slot nor a bag goes into a cabinet through `AIObjectiveMoveItem`. The extinguisher fits only both hands
+  (`Holdable` `RightHand+LeftHand`), so a fire team stood down puts it away at once. Items with `UnequipAutomatically`
+  false (job gear) are skipped, and CWP sets it for a held extinguisher while a fire is known.
+- **Overlapping flames merge** (`FireSource.UpdateAll`): the later flame is removed and the earlier one widened to cover
+  both. Measuring each flame's width change reads a merge as growth or shrink; CWP measures the covered floor instead.
+- **The extinguisher works along its ray** (`RepairTool`): it puts out every flame within 100 px of points spaced a tenth
+  of the way along where it points, up to what the ray hits, so flames behind the sprayer aren't touched.
+- **A fire spreads only through an open gap its body overlaps** (`FireSource.TrySpreadToNearbyHulls`): every 5 s, 15 %
+  per such gap, a new flame 20 px into the next room. A shut door stops it; its reach still burns through an open one.
+- **`DialogFindExtinguisher` is said with a 2 s delay** when the bot starts fetching an extinguisher
+  (`AIObjectiveExtinguishFire`), so "得找個滅火器！" in the log comes 2 s after the fetch began, not when it sprays.
 
 ## Server
 

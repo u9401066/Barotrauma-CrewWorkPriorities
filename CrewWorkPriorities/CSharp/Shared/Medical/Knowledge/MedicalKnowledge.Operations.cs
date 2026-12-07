@@ -30,6 +30,11 @@ namespace CrewWorkPriorities
             public float Until = 1f;
             /// <summary>At most this many uses (tweezers take a few).</summary>
             public int Repeat = 1;
+            /// <summary>
+            /// What the item has to hold to work, put in before each use and used up by it (Neurotrauma's antiseptic sprayer
+            /// washes the abdomen only with saline in it); empty: nothing.
+            /// </summary>
+            public Identifier Loaded = Identifier.Empty;
             public string Label = "";
         }
 
@@ -46,6 +51,11 @@ namespace CrewWorkPriorities
             public bool Urgent;
             /// <summary>A Neurotrauma setting that, when on, makes this operation work differently (then it isn't done).</summary>
             public string Unless = "";
+            /// <summary>
+            /// Not to be waited with: a conscious bot goes to the bed for it by itself whatever &lt;Surgery surgery&gt; says short
+            /// of "off" (the abdominal infection never heals and turns into sepsis).
+            /// </summary>
+            public bool Awake;
             public readonly List<OpStepRow> Steps = new List<OpStepRow>();
             public float Skill => Steps.Select(s => s.Skill).DefaultIfEmpty(0f).Max();
         }
@@ -133,7 +143,7 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>&lt;Operation id name affliction from limb rank urgent unless note&gt; &lt;Do … /&gt; &lt;/Operation&gt;</summary>
+        /// <summary>&lt;Operation id name affliction from limb rank urgent unless awake note&gt; &lt;Do … /&gt; &lt;/Operation&gt;</summary>
         private static void OperationElement(XElement e)
         {
             string limb = ((string)e.Attribute("limb") ?? "own").Trim().ToLowerInvariant();
@@ -147,6 +157,7 @@ namespace CrewWorkPriorities
                 Rank = (int)Number(e, "rank", 50f),
                 Urgent = string.Equals((string)e.Attribute("urgent"), "true", StringComparison.OrdinalIgnoreCase),
                 Unless = ((string)e.Attribute("unless") ?? "").Trim(),
+                Awake = string.Equals((string)e.Attribute("awake"), "true", StringComparison.OrdinalIgnoreCase),
                 Note = (string)e.Attribute("note") ?? "",
             };
             if (op.Id.Length == 0 || op.Afflictions.Length == 0)
@@ -205,11 +216,18 @@ namespace CrewWorkPriorities
                 tableWarnings.Add($"medical.xml：<{where}> 的 cures 沒有病症 {id}");
                 return false;
             }).ToArray();
+            var loaded = ((string)e.Attribute("loaded") ?? "").Trim().ToIdentifier();
+            if (!loaded.IsEmpty && !ItemPrefab.Prefabs.ContainsKey(loaded))
+            {
+                tableWarnings.Add($"medical.xml：<{where}> 的 loaded 沒有物品 {loaded}（模組版本不同？）");
+                return null;
+            }
             return new OpStepRow
             {
                 Item = item,
                 State = state,
                 Cures = cures,
+                Loaded = loaded,
                 Skill = Number(e, "skill", 0f),
                 Safe = string.Equals((string)e.Attribute("safe"), "true", StringComparison.OrdinalIgnoreCase),
                 Until = Number(e, "until", 1f),
@@ -231,9 +249,16 @@ namespace CrewWorkPriorities
             foreach (var item in rules.Lock) { suitability.Remove(item); }
         }
 
+        /// <summary>
+        /// The affliction is one an operation says not to wait with (&lt;Operation awake="true"&gt;, from its strength on): a
+        /// conscious bot walks to the bed for it.
+        /// </summary>
+        internal static bool AwakeOperation(Affliction a) =>
+            a != null && Operations.Any(o => o.Awake && a.Strength >= o.From && o.Afflictions.Contains(a.Identifier));
+
         /// <summary>The operations' ids (afflictions, states, items) for the self-test's "ids exist" check.</summary>
         internal static IEnumerable<string> OperationIds() =>
-            operations.SelectMany(o => o.Afflictions.Select(a => a.Value).Concat(o.Steps.SelectMany(s => new[] { s.Item.Value, s.State.Value }.Concat(s.Cures.Select(c => c.Value)))))
+            operations.SelectMany(o => o.Afflictions.Select(a => a.Value).Concat(o.Steps.SelectMany(s => new[] { s.Item.Value, s.State.Value, s.Loaded.Value }.Concat(s.Cures.Select(c => c.Value)))))
                 .Concat(surgeryRules?.Open.SelectMany(s => new[] { s.Item.Value, s.State.Value }) ?? Enumerable.Empty<string>())
                 .Where(s => s.Length > 0).Distinct();
     }

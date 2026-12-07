@@ -10,7 +10,7 @@ namespace CrewWorkPriorities
     /// <summary>
     /// Fire safety at the reactor's controls: whether they are in the flames, whether its hand holds out to touch them
     /// and get out (or to stay and run them) as the flames will be when it gets there, how long a hand fresh from the
-    /// flames is kept away, and its priority for the job.
+    /// flames is kept away, whether it may cross flames on its way to controls that are clear, and its priority for the job.
     /// </summary>
     internal static partial class FireSafety
     {
@@ -160,7 +160,7 @@ namespace CrewWorkPriorities
         internal static float OverheatPriority(Character hand, Reactor reactor, float normal)
         {
             if (!On) { return normal; }
-            if (Clear(reactor.Item)) { return Meltdown.HandMayRun(hand, reactor) ? normal : 0f; }
+            if (Clear(reactor.Item)) { return Meltdown.HandMayRun(hand, reactor) && WayToControls(hand, reactor, allow: true) ? normal : 0f; }
             float life = 0f, trip = 0f, width = 0f, cool = 0f;
             var verdict = TouchVerdict.Wait;
             if (Settings.Touch) { verdict = Verdict(hand, reactor, out life, out trip, out width, out cool); }
@@ -188,6 +188,49 @@ namespace CrewWorkPriorities
                 DebugConsole.NewMessage($"[CWP 火場] 反應爐控制台在火焰範圍內（火 {ConsoleFire(reactor.Item):0}px）→ {what}", Color.Orange);
             }
             return result;
+        }
+
+        private static readonly Dictionary<Character, (double At, bool Ok, float Seconds, bool Fire, double Noted)> crossings = new Dictionary<Character, (double, bool, float, bool, double)>();
+
+        /// <summary>A crossing of the flames' reach is affordable: the bot holds out for it with <paramref name="margin"/> to spare (the blast escape's rule). Checked by cwp:selftest.</summary>
+        internal static bool CrossOk(float life, float fireSeconds, float margin) => life - fireSeconds >= margin;
+
+        /// <summary>
+        /// The overheat hand's way to controls that are clear of the flames: free of them, or through a flame's reach that
+        /// it holds out for with the escape margin and a second to spare (<see cref="CrossOk"/>; worked out twice a second
+        /// by Meltdown.FireOnWay, the flames as they will be when it gets there). With <paramref name="allow"/> it is then
+        /// allowed in the flames for what it has been in them, the rest of the crossing and a second; the burns are still
+        /// watched (it leaves once it wouldn't hold out). Live run 135 (burn reactor run): the flames in the 48 px ladder
+        /// room every way to K-01's reactor leads through; the exposure watch turned four hands back in turn as each
+        /// stepped into the reach, and nobody got to the controls of a reactor 100 s from its meltdown.
+        /// </summary>
+        internal static bool WayToControls(Character hand, Reactor reactor, bool allow = false)
+        {
+            if (!On || hand == null || reactor?.Item?.CurrentHull == null || hand.SelectedItem == reactor.Item) { return true; }
+            if (Escaping(hand)) { return false; }
+            double now = Timing.TotalTime;
+            if (!crossings.TryGetValue(hand, out var known) || now - known.At > 0.5 || now < known.At)
+            {
+                bool fire = Meltdown.FireOnWay(hand, reactor.Item.CurrentHull, out float px, out float burn);
+                float seconds = fire ? Math.Max(0f, SecondsOut(px, hand.AnimController.GetCurrentSpeed(useMaxSpeed: true)) - ReactTime) : 0f;
+                float life = fire ? SecondsToDown(hand, burn * BurnFactor(hand), measured: Exposed(hand)) : float.PositiveInfinity;
+                bool ok = !fire || CrossOk(life, seconds, Settings.EscapeMargin + Meltdown.CrossSlack);
+                // Said when it first comes up and when it changes (at most every 5 s).
+                double noted = known.Noted;
+                if (fire && (!known.Fire || now - known.At > 15.0 || (known.Ok != ok && now - noted > 5.0)))
+                {
+                    noted = now;
+                    DebugConsole.NewMessage($"[CWP 火場] 反應爐控制台在火焰範圍外，{hand.Name} 去的路上要穿過火約 {seconds:0.0} 秒、撐得住約 {Show(life)} 秒 → {(ok ? "穿過去操作" : "不去（等火小一點或換人）")}", Color.Orange);
+                }
+                if (crossings.Count > 64) { crossings.Clear(); }
+                crossings[hand] = known = (now, ok, seconds, fire, noted);
+            }
+            if (allow && known.Ok && known.Fire)
+            {
+                var s = StateOf(hand);
+                Allow(hand, (double.IsNaN(s.Since) ? 0f : (float)(now - s.Since)) + known.Seconds + 1f, reactor: true);
+            }
+            return known.Ok;
         }
 
         /// <summary>

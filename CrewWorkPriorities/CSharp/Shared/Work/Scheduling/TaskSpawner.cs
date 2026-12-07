@@ -65,7 +65,7 @@ namespace CrewWorkPriorities
             states.Clear();
             shadowWarnings.Clear();
             helpNoted.Clear();
-            leakGiveUps.Clear();
+            ResetLeaks();
             Loadout.Reset();
         }
 
@@ -114,8 +114,10 @@ namespace CrewWorkPriorities
 
             WorldState.Refresh();
             ApplyIdle(manager, character, profile);
-            bool retryIgnored = DamageControl.Active && now >= state.NextIgnoreRetry;
-            if (retryIgnored) { state.NextIgnoreRetry = now + IgnoreRetryInterval; }
+            // Critical devices given up on are retried during damage control; leaks also after it while one into a dry room is still open.
+            bool due = now >= state.NextIgnoreRetry;
+            bool retryDevices = DamageControl.Active && due, retryLeaks = (DamageControl.Active || DamageControl.SealTail) && due;
+            if (retryLeaks) { state.NextIgnoreRetry = now + IgnoreRetryInterval; }
             bool retryPatients = now >= state.NextPatientRetry;
             if (retryPatients) { state.NextPatientRetry = now + PatientRetryInterval; }
 
@@ -125,14 +127,14 @@ namespace CrewWorkPriorities
                 var existing = FindExisting(manager, entry);
                 if (existing != null)
                 {
-                    RevealTargets(existing, character, retryIgnored, retryPatients);
+                    RevealTargets(existing, character, retryDevices, retryLeaks, retryPatients);
                     continue;
                 }
                 if (!IsActive(entry) && !FireFighting.Wants(character, entry)) { continue; }
                 if (!force && state.NextRetry.TryGetValue(entry, out double next) && now < next) { continue; }
                 state.NextRetry[entry] = now + RetryInterval;
                 var created = TryCreate(manager, character, profile, entry, rank);
-                if (created != null) { RevealTargets(created, character, retryIgnored: false, retryPatients: false); }
+                if (created != null) { RevealTargets(created, character, retryDevices: false, retryLeaks: false, retryPatients: false); }
             }
 
             Loadout.Ensure(manager, character, profile, state, now);

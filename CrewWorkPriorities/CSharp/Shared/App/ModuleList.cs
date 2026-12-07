@@ -23,6 +23,7 @@ namespace CrewWorkPriorities
             PriorityRules.Register(),
             Heartbeat.Register(),
             RepairRules.Register(),
+            WeldWatch.Register(),
             FirstAidRules.Register(),
             RescueGate.Register(),
             NeurotraumaCare.Register(),
@@ -30,6 +31,8 @@ namespace CrewWorkPriorities
             MedicalCrafting.Register(),
             BloodTypes.Register(),
             BloodBank.Register(),
+            // Which scanner a caregiver keeps (from Loadout's restock pass, below the blood work).
+            HealthScanner.Register(),
             // Treatment beds: before Teamwork's stretcher and Casualty below, which look at its jobs.
             Surgery.Register(),
 
@@ -71,6 +74,7 @@ namespace CrewWorkPriorities
             Teamwork.Register(),
             Lending.Register(),
             Kills.Register(),
+            InjuryLog.Register(),
             Toolkit.Register(),
             Gathering.Register(),
             Lights.Register(),
@@ -111,6 +115,7 @@ namespace CrewWorkPriorities
             OutsideRescue.Register(),
             Outfit.Register(),
             DamageControl.Register(),
+            SealGuard.Register(),
             Dispatch.Register(),
             FoamGrenades.Register(),
             RescueFight.Register(),

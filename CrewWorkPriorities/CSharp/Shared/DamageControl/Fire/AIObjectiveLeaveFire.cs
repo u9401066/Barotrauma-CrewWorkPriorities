@@ -14,7 +14,9 @@ namespace CrewWorkPriorities
     /// bot under an order that leads back in stays out longer while going back in and out again would down it (design
     /// §3.3). Vanilla's finding safety stands down meanwhile (it would steer away from the fire's left edge only, or go
     /// for diving gear first, and leave the bot in the flames); it takes over when there is no way out or vanilla's
-    /// go-to keeps giving up (or standing still in the flames).
+    /// go-to keeps giving up (or standing still in the flames). Leaving a contained compartment (FireSafety.Evacuate,
+    /// <see cref="Evacuating"/>): out of it at <see cref="FireSafety.EvacuatePriority"/> (the escape's own once near the
+    /// flames), done as soon as it is outside and clear, so that it can shut the door behind it.
     /// </summary>
     internal sealed class AIObjectiveLeaveFire : AIObjective
     {
@@ -64,7 +66,12 @@ namespace CrewWorkPriorities
         /// <summary>The seconds out from where it stood, and the room it left (for going back in).</summary>
         private readonly float secondsOut;
         private readonly Hull fled;
+        /// <summary>The contained compartment it is leaving (null: an escape from the flames).</summary>
+        private readonly HashSet<Hull> keepOut;
         private bool holding;
+
+        /// <summary>Leaving a contained compartment rather than escaping the flames.</summary>
+        internal bool Evacuating => keepOut != null;
 
         /// <summary>No clear spot on this floor and no room without fire near: vanilla's finding safety takes over meanwhile.</summary>
         public bool Lost { get; private set; }
@@ -78,11 +85,12 @@ namespace CrewWorkPriorities
         /// <summary>Heading for another room through a door or a hatch (vanilla's go-to), not along the floor.</summary>
         internal bool ToRoom => room != null;
 
-        public AIObjectiveLeaveFire(Character character, AIObjectiveManager objectiveManager, float secondsOut, Hull fled) : base(character, objectiveManager, 1f)
+        public AIObjectiveLeaveFire(Character character, AIObjectiveManager objectiveManager, float secondsOut, Hull fled, HashSet<Hull> keepOut = null) : base(character, objectiveManager, 1f)
         {
             AbandonWhenCannotCompleteSubObjectives = false;
             this.secondsOut = secondsOut;
             this.fled = fled;
+            this.keepOut = keepOut;
         }
 
         public override float GetPriority()
@@ -98,11 +106,20 @@ namespace CrewWorkPriorities
                 Abandon = true;
                 return Priority;
             }
+            // The compartment is no longer shut in (or there is no way out of it): nothing to leave.
+            if (Evacuating && !FireSafety.ContainedArea.Any(keepOut.Contains))
+            {
+                Priority = 0f;
+                Abandon = true;
+                return Priority;
+            }
             Plan();
+            if (Evacuating && Lost) { Abandon = true; }
             // Out of the flames and leaving a reactor's blast too: that goes on now (waiting out the re-entry time at the
             // fire's edge left the bot inside the blast).
             bool blast = !double.IsNaN(safeSince) && Meltdown.Evacuating(character);
-            Priority = Lost ? 0f : blast ? Meltdown.EscapePriority - 1f : holding ? LifeHoldPriority : FireSafety.EscapePriority;
+            bool calm = Evacuating && !FireSafety.Exposed(character) && !FireSafety.InDanger(character.WorldPosition, FireSafety.Settings.Standoff / 2f, character.CurrentHull);
+            Priority = Lost ? 0f : blast ? Meltdown.EscapePriority - 1f : holding ? LifeHoldPriority : calm ? FireSafety.EvacuatePriority : FireSafety.EscapePriority;
             return Priority;
         }
 
@@ -129,14 +146,14 @@ namespace CrewWorkPriorities
             }
             foreach (var gone in avoid.Where(p => p.Value <= now).Select(p => p.Key).ToList()) { avoid.Remove(gone); }
             // On a ladder no floor spot can be steered to (it would hang there): into a room without fire, vanilla's go-to climbs.
-            if (!FireSafety.EscapeSpot(character, out spotX, out room, floor: !character.IsClimbing, keep: previous, avoid: avoid.Keys)) { spotX = float.NaN; }
+            if (!FireSafety.EscapeSpot(character, out spotX, out room, floor: !character.IsClimbing, keep: previous, avoid: avoid.Keys, keepOut: keepOut)) { spotX = float.NaN; }
             if (room != previous) { RemoveSubObjective(ref goTo); }
             Lost = float.IsNaN(spotX) && room == null;
             ToAir = !Lost && FireSafety.Breathable(character.AIController as HumanAIController, room ?? Heading);
             string route = Lost ? "沒有出路，交給原版找安全處" : room != null ? $"去 {Storage.HullName(room)}（走門或艙口）" : $"沿地板到 {Storage.HullName(Heading)}";
             if (route == lastRoute) { return; }
             lastRoute = route;
-            DebugConsole.NewMessage($"[CWP 火場] {character.Name} 撤離：{route}", Color.LightBlue);
+            DebugConsole.NewMessage($"[CWP 火場] {character.Name} {(Evacuating ? "離開隔間" : "撤離")}：{route}", Color.LightBlue);
         }
 
         /// <summary>Vanilla only completes the current objective: one held back (lost, or something more urgent ran) still ends once clear.</summary>
@@ -158,6 +175,8 @@ namespace CrewWorkPriorities
                 return false;
             }
             if (double.IsNaN(safeSince)) { safeSince = now; }
+            // Out of the compartment: done at once (it may be the one to shut the door).
+            if (Evacuating) { return character.CurrentHull != null && !keepOut.Contains(character.CurrentHull); }
             if (now - safeSince < Math.Max(1.0, FireSafety.Settings.Reentry)) { return false; }
             Hold();
             return !holding;
@@ -206,7 +225,11 @@ namespace CrewWorkPriorities
             if (room != null)
             {
                 TryAddSubObjective(ref goTo,
-                    () => new AIObjectiveGoTo(room, character, objectiveManager, repeat: false, getDivingGearIfNeeded: false) { SpeakIfFails = false },
+                    () =>
+                    {
+                        FreshPath();
+                        return new AIObjectiveGoTo(room, character, objectiveManager, repeat: false, getDivingGearIfNeeded: false) { SpeakIfFails = false };
+                    },
                     onCompleted: () =>
                     {
                         RemoveSubObjective(ref goTo);
@@ -218,6 +241,19 @@ namespace CrewWorkPriorities
                 return;
             }
             SteeringManager.Reset();
+        }
+
+        /// <summary>
+        /// The way to the room is searched on the go-to's first step: vanilla searches a new path only once its path timer
+        /// has run out (IndoorsSteeringManager: 1.0-1.2 s after the last search for a human, and a new go-to doesn't reset
+        /// it), and inside a room it follows the old path or stands still meanwhile. Not when the current path already
+        /// leads there.
+        /// </summary>
+        private void FreshPath()
+        {
+            if (HumanAIController?.PathSteering is not IndoorsSteeringManager steering || steering.CurrentPath?.Nodes.LastOrDefault()?.CurrentHull == room) { return; }
+            steering.ResetPath();
+            steering.findPathTimer = Math.Min(steering.findPathTimer, -0.01f);
         }
 
         /// <summary>The go-to gave up on the room (or stood still in the flames): another one for a while, after <see cref="MaxAbandons"/> vanilla's finding safety.</summary>

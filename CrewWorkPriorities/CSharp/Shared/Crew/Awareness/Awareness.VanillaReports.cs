@@ -26,6 +26,15 @@ namespace CrewWorkPriorities
             catch (Exception e) { ModLog.Error("Awareness.AddOrder", e); }
         }
 
+        /// <summary>
+        /// The test harness: this crew member reports what is in that room (reportbreach, reportintruders…) as with vanilla's
+        /// report buttons, so a scenario doesn't depend on who happens to look into the room.
+        /// </summary>
+        internal static void Report(Character reporter, string order, Hull hull)
+        {
+            if (OrderPrefab.Prefabs.TryGet(order.ToIdentifier(), out OrderPrefab prefab)) { Reported(reporter, new Order(prefab, hull, null, reporter), hull); }
+        }
+
         private static void Reported(Character reporter, Order order, Hull hull)
         {
             if (!Enabled || reporter == null || order == null || reporter.IsDead || !reporter.IsOnPlayerTeam) { return; }

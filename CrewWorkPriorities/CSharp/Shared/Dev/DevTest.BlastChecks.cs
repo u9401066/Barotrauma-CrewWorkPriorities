@@ -24,6 +24,16 @@ namespace CrewWorkPriorities
             var pocket = Trapped(new HashSet<int> { 2, 3, 7 });
             Check("被火困住（live 128 K-01）：反應堆機房兩段和上層艉著火 → 工程艙、艙底", pocket.SequenceEqual(new[] { 0, 1 }), string.Join(",", pocket));
             Check("被火困住：沒有火 → 沒有；只有最遠那段反應堆機房著火 → 沒有", Trapped(new HashSet<int>()).Count == 0 && Trapped(new HashSet<int> { 8 }).Count == 0);
+            // Live run 135: the engine bay (9) is partly out of the blast but leads on only through the reactor room (wholly
+            // inside it, like 0-3, 7 and 8); the lower docking port (4) leads on to the oxygen room (5, beyond the blast).
+            var within = new HashSet<int> { 0, 1, 2, 3, 7, 8 };
+            var behind = Meltdown.Pocketed(10, edges, within.Contains, i => i is 5 or 6);
+            Check("爆炸範圍後面的死路（live 135 K-01）：引擎艙只通到反應堆機房 → 是；下層對接艙口通到制氧艙 → 不是",
+                Enumerable.Range(0, 10).Where(i => behind[i]).SequenceEqual(new[] { 9 }), string.Join(",", Enumerable.Range(0, 10).Where(i => behind[i])));
+            Check("爆炸範圍後面的死路：沒有任何房間在範圍外 → 不算（沒得比）", !Meltdown.Pocketed(10, edges, within.Contains, i => false).Any(p => p));
+            // Live run 135 (burn link): the oxygen room (5) burns; its floor hatch is pressed from the lower docking port (4).
+            var around = Meltdown.Cut(10, edges, i => i == 5, i => i == 4);
+            Check("關門隔火（live 135 link）：制氧艙著火，儲物艙的人只能穿過它才到得了艙口下面 → 不派；上層艉、反應堆機房的人到得了", !around[6] && around[3] && around[2]);
 
             // The way out: fire-free first, then out of reach, then through the flames only with the escape margin (the
             // default 5, not the configured one: the check mustn't depend on priorities.xml) and a second more to spare.

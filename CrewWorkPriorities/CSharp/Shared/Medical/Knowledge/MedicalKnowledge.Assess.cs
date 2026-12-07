@@ -38,14 +38,14 @@ namespace CrewWorkPriorities
             var health = patient?.CharacterHealth;
             if (health == null || medic == null) { return list; }
             var usable = new Dictionary<Identifier, float>();
-            var present = health.GetAllAfflictions().Where(x => x.Strength > 0f).Select(x => x.Identifier).ToHashSet();
-            bool scans = scanner ?? medic.Inventory?.FindItem(i => i.GetComponent<StatusHUD>() != null, recursive: true) != null;
+            // A scanner carried and charged (HealthScanner: an empty one shows nothing).
+            bool scans = scanner ?? HealthScanner.Usable(medic);
             foreach (var a in health.GetAllAfflictions().Where(a => a.Strength >= minStrength && !a.Prefab.IsBuff).OrderByDescending(a => a.Strength))
             {
                 if (Of(a.Identifier) is not Condition c || Ignored(a.Identifier) || !c.Matters || !Shows(c, scans) || (c.Danger <= 0f && a.Strength < 20f)) { continue; }
                 // Harmless and nothing treats it (a blood type, a mod's marker): not a problem, unless medical.xml says
                 // what it is (<Chronic>: a tainted gene costs no vitality, but taking the gene out helps).
-                if (c.Danger <= 0f && !c.Remedies.Any(r => r.Effect > 0f) && Chronic(a.Identifier) == null) { continue; }
+                if (c.Danger <= 0f && !c.Remedies.Any(r => r.Effect > 0f) && Chronic(a) == null) { continue; }
                 // A donor's drawn blood and the faster heartbeat after it (the blood bank): they go away by themselves, nothing is given for them.
                 if (BloodBank.ExemptFrom(patient, a)) { continue; }
                 var finding = new Finding { Affliction = a, Name = a.Prefab.Name.Value };
@@ -77,19 +77,20 @@ namespace CrewWorkPriorities
                     var o = Options(helping, health, a);
                     // Too little of it to treat yet (blood loss below 30), or nothing to do about it there (a dirty bandage on
                     // a limb without a wound): not a problem now.
-                    if ((o.Early || o.NotNeeded) && Chronic(a.Identifier) == null) { continue; }
+                    if ((o.Early || o.NotNeeded) && Chronic(a) == null) { continue; }
                     var first = o.Steps.FirstOrDefault(r => !IsSurgical(r) && Stocked(r.Item, medic, patient));
                     var unskilled = o.Open.FirstOrDefault(r => !IsSurgical(r) && Aboard(r.Item) && !Skilled(r, medic, health));
                     var missing = o.Open.Where(r => !IsSurgical(r) && !Aboard(r.Item)).Select(r => ShortName(r.Item)).Distinct().Take(2).ToList();
                     var unreachable = o.Open.Where(r => !IsSurgical(r) && Aboard(r.Item) && !Stocked(r.Item, medic, patient)).Select(r => ShortName(r.Item)).Distinct().Take(2).ToList();
-                    finding.Problem = Chronic(a.Identifier) is string note ? note
+                    finding.Problem = Chronic(a) is string note ? note
                         : helping.Count == 0 ? "船上沒有治法"
                         : first != null ? (CouldUse(first, medic) ? FirstNeed(first, health, a, medic, brief: true) : SkillNeed(first, health, a, medic, brief: true))
                         : unskilled != null ? SkillNeed(unskilled, health, a, medic, brief: true)
                         : missing.Count > 0 ? $"缺{string.Join("、", missing)}"
                         : unreachable.Count > 0 ? $"{string.Join("、", unreachable)}拿不到"
                         : o.Waiting != null ? (o.Waiting.Temporary && o.Waiting.Then.Length > 0 ? $"已暫時處置，之後要{o.Waiting.Then}" : "已處理，等藥效")
-                        : o.Forbidden != null ? $"有{ForbiddenBy(o.Forbidden, present)}，不能用{ShortName(o.Forbidden.Item)}"
+                        : o.Late != null ? $"超過 {o.Late.UpTo:0}，{ShortName(o.Late.Item)}沒用了{(helping.Any(IsSurgical) ? "，要開刀" : "")}"
+                        : o.Forbidden != null ? $"有{ForbiddenNames(o.Forbidden, health)}，不能用{ShortName(o.Forbidden.Item)}"
                         : helping.Any(IsSurgical) ? "要開刀" : "現在用不上";
                 }
                 list.Add(finding);

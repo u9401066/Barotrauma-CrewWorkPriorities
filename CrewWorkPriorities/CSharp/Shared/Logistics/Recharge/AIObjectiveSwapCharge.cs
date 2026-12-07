@@ -5,7 +5,10 @@ using System;
 
 namespace CrewWorkPriorities
 {
-    /// <summary>Get a fresh tank/cell, go to the gear, swap, take the spent one to a shelf or dock.</summary>
+    /// <summary>
+    /// Get a fresh tank/cell, go to the gear, swap, take the spent one to a shelf or dock. With no spent one (an empty cell
+    /// slot, 2.20.0) the fresh one just goes in.
+    /// </summary>
     internal sealed class AIObjectiveSwapCharge : AIObjective
     {
         public override Identifier Identifier { get; set; } = "cwp swap charge".ToIdentifier();
@@ -54,7 +57,7 @@ namespace CrewWorkPriorities
 
         private void Done() => finished = true;
 
-        private ItemContainer GearContainer => gear.GetComponent<ItemContainer>();
+        private ItemContainer GearContainer => spent == null ? Recharge.CellContainer(gear) ?? gear.GetComponent<ItemContainer>() : gear.GetComponent<ItemContainer>();
 
         public override void Act(float deltaTime)
         {
@@ -65,8 +68,8 @@ namespace CrewWorkPriorities
                 return;
             }
             if (gear.Removed || GearContainer == null) { Fail("東西不見了"); return; }
-            // Someone else swapped it, took the gear, or the spent one is gone already.
-            if (spent.Removed || spent.Container != gear) { Done(); return; }
+            // Someone else swapped it, took the gear, or the spent one is gone already; an empty slot someone filled.
+            if (spent == null ? HealthScanner.Battery(gear) != null : spent.Removed || spent.Container != gear) { Done(); return; }
             var owner = gear.GetRootInventoryOwner();
             if (owner is Character holder && holder != character) { Fail("被別人拿走了"); return; }
 
@@ -128,6 +131,13 @@ namespace CrewWorkPriorities
         private void Swap(Item fresh)
         {
             var container = GearContainer;
+            if (spent == null)
+            {
+                if (!container.Inventory.TryPutItem(fresh, character)) { Fail("新的放不進去"); return; }
+                Swapped = true;
+                DebugConsole.NewMessage($"[CWP 充電] {character.Name}：{gear.Name} 裝上 {fresh.Name}（{fresh.ConditionPercentage:0}%），原本是空的", Color.LightGreen);
+                return;
+            }
             int slot = container.Inventory.FindIndex(spent);
             float before = spent.ConditionPercentage;
             if (slot >= 0) { container.Inventory.TryPutItem(fresh, slot, allowSwapping: true, allowCombine: false, character); }
@@ -156,7 +166,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private void ActReturn()
         {
-            if (spent.Removed || spent.GetRootInventoryOwner() != character) { Done(); return; }
+            if (spent == null || spent.Removed || spent.GetRootInventoryOwner() != character) { Done(); return; }
             if (shelf == null || shelf.Removed)
             {
                 shelf = Storage.NearestRefiller(spent, battery, character, character.WorldPosition);

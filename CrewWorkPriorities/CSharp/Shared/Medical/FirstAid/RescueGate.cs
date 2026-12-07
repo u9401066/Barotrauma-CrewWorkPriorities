@@ -61,8 +61,10 @@ namespace CrewWorkPriorities
         internal static bool Allow(Character rescuer, Character patient)
         {
             if (!Settings.Enabled || rescuer == null || patient == null || patient.IsDead) { return true; }
-            // Down or out of breath: CPR and dragging need no item. A passenger nobody has looked over yet: the medic goes to look.
-            if (patient.IsIncapacitated || patient.Oxygen < 0f || (Passengers.IsPassenger(patient) && !Passengers.Charted(patient))) { return true; }
+            // Down or out of breath: CPR and dragging need no item; nor does Neurotrauma's respiratory or cardiac arrest at any
+            // vitality (play 13:59: the man in respiratory arrest was "fine" at 73 %). A passenger nobody has looked over yet:
+            // the medic goes to look.
+            if (patient.IsIncapacitated || patient.Oxygen < 0f || Triage.VitalsOf(patient).Arrest || (Passengers.IsPassenger(patient) && !Passengers.Charted(patient))) { return true; }
             double now = Timing.TotalTime;
             var key = (rescuer, patient);
             if (waitUntil.TryGetValue(key, out double until) && now < until) { return false; }

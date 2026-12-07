@@ -22,8 +22,11 @@ namespace CrewWorkPriorities
                     }
                     continue;
                 }
-                bool needsCare = AIObjectiveRescueAll.GetVitalityFactor(c) < Patients.CareThreshold(null, null, c)
-                    && AIObjectiveRescueAll.GetTreatableAfflictions(c, ignoreTreatmentThreshold: false).Any();
+                // Neurotrauma's signs (organ failure, an infection, an arrest) need care whatever the vitality (2.20.0): unfit for
+                // duty, or serious with something known to treat it (old gangrene with nothing to give isn't logged forever).
+                bool needsCare = (AIObjectiveRescueAll.GetVitalityFactor(c) < Patients.CareThreshold(null, null, c)
+                    && AIObjectiveRescueAll.GetTreatableAfflictions(c, ignoreTreatmentThreshold: false).Any()) ||
+                    (Triage.Serious(c) && (Triage.OffDuty(c) || MedicalKnowledge.NeedsCare(c)));
                 string state = c.IsIncapacitated ? "昏迷" : needsCare ? "需治療" : "正常";
                 Track(key, Who(c), state, state != "正常", Health(c), () => DescribeHelp(c, bots), CrewRepeat);
             }
@@ -36,7 +39,9 @@ namespace CrewWorkPriorities
                 .OrderByDescending(a => a.Strength)
                 .Take(4)
                 .Select(a => $"{a.Prefab.Name.Value} {a.Strength:0}");
-            return $"生命 {AIObjectiveRescueAll.GetVitalityFactor(c):0}%｜{string.Join("、", afflictions)} @{Place(c.CurrentHull)}";
+            var signs = Triage.VitalsOf(c);
+            string vital = signs.Serious ? $"{(signs.Critical ? "危急" : "嚴重")}：{signs.Text}｜" : "";
+            return $"生命 {AIObjectiveRescueAll.GetVitalityFactor(c):0}%｜{vital}{string.Join("、", afflictions)} @{Place(c.CurrentHull)}";
         }
 
         private static (string Key, string Text) DescribeHelp(Character patient, List<Character> bots)

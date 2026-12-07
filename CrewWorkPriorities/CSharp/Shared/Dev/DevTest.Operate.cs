@@ -8,7 +8,8 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// "operate" (Neurotrauma, phase 2): a crewmate down by the bed with one condition only surgery cures (ribs: broken
-    /// ribs; artery: an arterial cut on the left leg; pneumothorax; foreignbody: in the right arm), the medic beside them
+    /// ribs; artery: an arterial cut on the left leg; pneumothorax; foreignbody: in the right arm; cavity: an abdominal
+    /// infection of 40, washed out with the sprayer and saline), the medic beside them
     /// at medical 60 with the tools, two sutures, the implant or drain and painkillers. Logged every second: the surgical
     /// states, the condition, shock, safe surgery, analgesia, unconsciousness, overdose, what the medic does. Variants:
     /// nobed (far from the bed, not unconscious: must not cut), nopain (no analgesia at first: a painkiller before the
@@ -26,6 +27,9 @@ namespace CrewWorkPriorities
             public LimbType Limb;
             public float Done;
             public int FirstCut = -1, FirstNumb = -1, OrderAt = -1, ClosedAfterOrder = -1, Violations, OpenAtEnd;
+            /// <summary>cavity: the medic's saline once the items are there (-1: not counted yet), and the wash's highest strength.</summary>
+            public int Saline = -1;
+            public float PeakWash;
             public float PeakShock, PeakOverdose, LastAnalgesia, LastUncon, LastSafe;
             public double Start;
             public bool EverOpened, Died;
@@ -45,6 +49,8 @@ namespace CrewWorkPriorities
                 ["artery"] = ("arterialcut", LimbType.LeftLeg, 50f, 1f, new string[0]),
                 ["pneumothorax"] = ("pneumothorax", LimbType.Torso, 40f, 1f, new[] { "drainage" }),
                 ["foreignbody"] = ("foreignbody", LimbType.RightArm, 40f, 15f, new[] { "tweezers" }),
+                // 2.20.0: the abdominal wash (the sprayer and a bag of saline to put in it; antibiotics do nothing above 20).
+                ["cavity"] = ("infectedcavity", LimbType.Torso, 40f, 1f, new[] { "antisepticspray", "antibloodloss1" }),
             };
             string name = cases.Keys.FirstOrDefault(parts.Contains) ?? "ribs";
             var c = cases[name];
@@ -119,7 +125,7 @@ namespace CrewWorkPriorities
                     finally
                     {
                         // Never leave the test patient open (a failure is already counted).
-                        foreach (var a in run.Patient.CharacterHealth?.GetAllAfflictions().Where(a => OpStates.Contains(a.Identifier.Value)).ToList() ?? new List<Affliction>()) { a.Strength = 0f; }
+                        foreach (var a in run.Patient.CharacterHealth?.GetAllAfflictions().Where(a => OpStates.Contains(a.Identifier.Value) || a.Identifier == "caviclean").ToList() ?? new List<Affliction>()) { a.Strength = 0f; }
                         Restore(scratch, run.Patient);
                         (Surgery.Settings.Enabled, Surgery.Settings.Operate, Surgery.Settings.SurgeryMode, Surgery.Settings.Kit) = saved;
                         foreach (var (x, level) in skilled) { if (!x.Removed) { x.Info.SetSkillLevel(MedicalSkillId, level); } }
@@ -200,14 +206,19 @@ namespace CrewWorkPriorities
             (run.LastAnalgesia, run.LastUncon, run.LastSafe) = (analgesia, uncon, safe);
             run.PeakShock = Math.Max(run.PeakShock, shock);
             run.PeakOverdose = Math.Max(run.PeakOverdose, overdose);
+            run.PeakWash = Math.Max(run.PeakWash, L("caviclean", LimbType.Torso));
+            if (run.Case == "cavity" && run.Saline < 0 && sec >= 3) { run.Saline = OpCount(run.Medic, "antibloodloss1"); }
             if (Surgery.LastOpNote(p) is string note) { run.Notes.Add(note); }
             var target = run.Limb == LimbType.Torso && !(AfflictionPrefab.Prefabs.TryGet(run.Target, out var tp) && tp.LimbSpecific) ? LimbType.None : run.Limb;
             if (run.OrderAt >= 0 && run.ClosedAfterOrder < 0 && open == 0) { run.ClosedAfterOrder = sec; }
             string states = string.Join(" ", limbs.Where(l => OpStates.Any(s => L(s, l) > 0.1f)).Select(l => $"{Surgery.LimbName(l)}[{string.Join("/", OpStates.Select(s => $"{L(s, l):0}"))}]"));
             var op = Surgery.OpOf(p);
             Log($"operate t={sec}s 切口/止血/撐開/鑽骨 {(states.Length > 0 ? states : "沒有")} {run.Target} {L(run.Target.Value, target):0} 休克 {shock:0} safesurgery {safe:0} 止痛 {analgesia:0} 昏迷 {uncon:0.0} 中毒 {overdose:0} " +
-                $"失血 {L("bloodloss"):0} 內傷 {L("internaldamage", run.Limb):0}｜醫官 {Doing(run.Medic)}｜{(op == null ? "沒有手術" : $"手術：{op.Result ?? (op.Progress.Aborting != null ? "中止中：" + op.Progress.Aborting : "進行中")}")}");
+                $"失血 {L("bloodloss"):0} 內傷 {L("internaldamage", run.Limb):0}{(run.Case == "cavity" ? $" 清洗 {L("caviclean", LimbType.Torso):0} 食鹽水 {OpCount(run.Medic, "antibloodloss1")}" : "")}｜醫官 {Doing(run.Medic)}｜{(op == null ? "沒有手術" : $"手術：{op.Result ?? (op.Progress.Aborting != null ? "中止中：" + op.Progress.Aborting : "進行中")}")}");
         }
+
+        /// <summary>How many of an item the medic carries (bags and what is inside other items too).</summary>
+        private static int OpCount(Character m, string id) => m?.Inventory?.FindAllItems(i => i.Prefab.Identifier == id, recursive: true).Count ?? 0;
 
         private static void OperateVerdict(OpRun run)
         {
@@ -236,6 +247,11 @@ namespace CrewWorkPriorities
                 default:
                     Check($"{name}：有下刀", run.EverOpened, run.FirstCut < 0 ? "沒有" : $"{run.FirstCut}s");
                     Check($"{name}：{run.Target} 好了（< {run.Done:0}）", left < run.Done, $"還有 {left:0}");
+                    if (run.Case == "cavity")
+                    {
+                        int saline = OpCount(run.Medic, "antibloodloss1");
+                        Check($"{name}：清洗做出來了（caviclean 出現過）、食鹽水用掉至少一袋", run.PeakWash >= 1f && run.Saline >= 0 && saline < run.Saline, $"caviclean 最高 {run.PeakWash:0}、食鹽水 {run.Saline} → {saline}");
+                    }
                     if (run.Variant == "nopain")
                     {
                         Check($"{name}：先打止痛藥、止痛起來才下刀", run.FirstNumb >= 0 && run.FirstCut >= 0 && run.FirstNumb <= run.FirstCut, $"止痛 {run.FirstNumb}s、下刀 {run.FirstCut}s");

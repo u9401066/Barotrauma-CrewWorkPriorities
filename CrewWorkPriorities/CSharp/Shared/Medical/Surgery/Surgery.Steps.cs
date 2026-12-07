@@ -10,7 +10,8 @@ namespace CrewWorkPriorities
     /// the surgical states per limb, the afflictions, numb, safe) and what this operation did so far
     /// (<see cref="OpProgress"/>: limbs opened and closed, operations given up, an abort). One limb at a time: open it
     /// (scalpel, wait, hemostat, wait, retractors, wait), each operation's steps (a state step such as the drill waits
-    /// for its state, a cure step repeats until what it cures is gone), then close it with the suture. Danger with a limb
+    /// for its state, a cure step repeats until what it cures is gone, a state that is the cure itself, the abdominal
+    /// wash, waits until what it cures is gone), then close it with the suture. Danger with a limb
     /// open, or losing the safe conditions before retracting, aborts; an abort only closes, every limb this operation
     /// opened, and then stops. Nothing here touches the game: <see cref="AIObjectiveOperate"/> does what it says.
     /// </summary>
@@ -140,11 +141,15 @@ namespace CrewWorkPriorities
                             float level = v.Get(st.State, limb);
                             if (level < 1f)
                             {
+                                // A state that is the cure itself (the abdominal wash) is made at most Repeat times.
+                                if (st.Cures.Length > 0 && pr.Uses.TryGetValue(key, out int made) && made >= st.Repeat) { break; }
                                 if (Unsafe(st, v) is string why) { return new StepMove(Move.Abort, limb, st, op, why); }
                                 if (!v.Numb) { return new StepMove(Move.Numb, limb, st, op, "止痛退了"); }
                                 return new StepMove(Move.Use, limb, st, op);
                             }
-                            if (level < rules.Ready) { return new StepMove(Move.Wait, limb, st, op); }
+                            // Its state is the cure (Neurotrauma clears the infection once the wash is full, and the suture
+                            // would clear the wash): wait until what it cures is gone (checked above), not for the state.
+                            if (st.Cures.Length > 0 || level < rules.Ready) { return new StepMove(Move.Wait, limb, st, op); }
                             continue;
                         }
                         if (!st.Cures.Any(c => v.Get(c, limb) >= st.Until)) { continue; }

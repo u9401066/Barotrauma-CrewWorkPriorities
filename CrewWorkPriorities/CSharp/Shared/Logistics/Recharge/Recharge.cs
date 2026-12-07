@@ -16,6 +16,10 @@ namespace CrewWorkPriorities
     /// where the gear lies and takes the spent one to a shelf or dock to be topped up (no shelf with room: it keeps it
     /// and tidying puts it there later). Spent tanks and cells lying loose in cabinets go to the shelves through zoned
     /// storage's reshelving; this is the gear holding them.
+    /// A powered item carried with its battery slot empty gets a charged cell too (2.20.0: nothing used to notice an empty
+    /// slot, the swap needed an old cell to take out). A caregiver's health scanner (<see cref="HealthScanner"/>) waits for an
+    /// idle crewmate to bring the cell (Teamwork) for <see cref="HealthScanner.Settings.Wait"/> seconds and is swapped on the
+    /// spot, below blood typing and the blood bank (<see cref="HealthScanner.Settings.Priority"/>), and only in peace.
     /// </summary>
     internal static class Recharge
     {
@@ -93,6 +97,26 @@ namespace CrewWorkPriorities
             return null;
         }
 
+        /// <summary>
+        /// Portable gear that runs on a battery (a powered part or a scanner) with no battery cell in it and room for one:
+        /// a fresh cell goes in, with nothing to take out.
+        /// </summary>
+        internal static bool EmptyCellSlot(Item gear)
+        {
+            if (gear == null || gear.Removed) { return false; }
+            var cells = CellContainer(gear);
+            return WantsCell(gear.GetComponent<Pickable>() != null && !gear.HasTag("mobilecontainer".ToIdentifier()) && !Storage.IsStorage(gear),
+                gear.GetComponent<Powered>() != null || HealthScanner.IsScanner(gear), cells != null, HealthScanner.Battery(gear) != null,
+                cells != null && cells.Inventory.AllItems.Count() < cells.Capacity);
+        }
+
+        /// <summary>The rule of <see cref="EmptyCellSlot"/> (pure): portable, runs on power, takes a cell, has none, and has room.</summary>
+        internal static bool WantsCell(bool portable, bool powered, bool takesCell, bool hasCell, bool room) => portable && powered && takesCell && !hasCell && room;
+
+        /// <summary>The container of the gear that takes a battery cell (null: none).</summary>
+        internal static ItemContainer CellContainer(Item gear) =>
+            gear?.GetComponents<ItemContainer>().FirstOrDefault(c => ItemPrefab.Prefabs.Any(p => p.Tags.Contains("mobilebattery".ToIdentifier()) && c.CanBeContained(p)));
+
         /// <summary>A fresh one of the same kind that this gear takes: on our sub, not in someone else's hands or in other gear.</summary>
         internal static bool IsFreshFor(Item candidate, ItemContainer gear, bool battery, Character character)
         {
@@ -115,14 +139,17 @@ namespace CrewWorkPriorities
             bool peace = WorldState.Holds(Cond.Peace) && !DamageControl.Active;
             if (!peace && !character.IsMedic) { return false; }
             float priority = peace ? Settings.Priority : Math.Max(Settings.Priority, MedicalPriority);
-            if (priority <= above) { return false; }
+            // A scanner's cell ranks below blood typing and the blood bank (HealthScanner), and only in peace.
+            float scannerPriority = Math.Min(Settings.Priority, HealthScanner.Settings.Priority);
+            if (Math.Min(priority, scannerPriority) <= above) { return false; }
             if (!WorldState.IsAvailable(character) || !WorldState.HasHands(character, both: false) || character.CurrentHull == null || !Loadout.OnOwnSub(character)) { return false; }
             if (character.Inventory is not CharacterInventory inv || DivingGear.OrderKeepsGear(manager)) { return false; }
             var current = manager.CurrentObjective;
             if (current != null && current is not AIObjectiveIdle && current.Priority >= priority) { return false; }
             // Its own gear doesn't wait for the crew-wide scan (medical gear first); anyone else's stored gear does.
-            var (gear, spent, battery) = FindOwn(character, now, medical: true);
-            if (gear == null && peace) { (gear, spent, battery) = FindOwn(character, now, medical: false); }
+            var (gear, spent, battery) = FindOwn(character, now, medical: true, peace, priority > above, scannerPriority > above);
+            if (gear == null && peace) { (gear, spent, battery) = FindOwn(character, now, medical: false, peace, priority > above, scannerPriority > above); }
+            if (gear != null && HealthScanner.IsScanner(gear)) { priority = scannerPriority; }
             if (gear == null)
             {
                 if (!peace || now < nextScan) { return false; }
@@ -130,29 +157,44 @@ namespace CrewWorkPriorities
                 (gear, spent, battery) = FindStored(character, now);
             }
             if (gear == null) { return false; }
-            var container = gear.GetComponent<ItemContainer>();
+            var container = spent == null ? CellContainer(gear) ?? gear.GetComponent<ItemContainer>() : gear.GetComponent<ItemContainer>();
             // Fetching a fresh one takes a free backpack slot (the swap itself trades places, no second one).
             bool carriesFresh = inv.FindItem(i => i != spent && IsFreshFor(i, container, battery, character), recursive: true) != null;
+            // A caregiver's scanner: an idle crewmate brings the cell first (Teamwork), the medic only swaps it in.
+            if (!carriesFresh && HealthScanner.IsScanner(gear) && HealthScanner.WaitsForBattery(character, gear))
+            {
+                Teamwork.RequestBattery(character, gear, i => IsFreshFor(i, container, true, character), scannerPriority);
+                return false;
+            }
             if (!carriesFresh && !Enumerable.Range(0, inv.Capacity).Any(i => inv.SlotTypes[i] == InvSlotType.Any && inv.GetItemAt(i) == null)) { return false; }
             if (!carriesFresh && !Item.ItemList.Any(i => IsFreshFor(i, container, battery, character))) { skip[gear] = now + SkipTime / 4; return false; }
             var objective = new AIObjectiveSwapCharge(character, manager, gear, spent, battery, priority);
             job = new Job { Bot = character, Objective = objective, Gear = gear, Started = now };
             Managed.Add(manager, objective, new ManagedInfo(GearKind.Fill, $"{(battery ? "換電池" : "換氧氣瓶")}({gear.Name})", priority, peace ? Cond.Peace : Cond.None));
             string where = gear.GetRootInventoryOwner() == character ? "身上的" : $"{(gear.RootContainer ?? gear).Name} 裡的";
-            DebugConsole.NewMessage($"[CWP 充電] {character.Name}：{where}{gear.Name} 的 {spent.Name} 剩 {spent.ConditionPercentage:0}% → 換一個{(battery ? "充飽的電池" : "滿的氧氣瓶")}，舊的拿去{(battery ? "充電" : "充氣")}", Color.LightBlue);
+            DebugConsole.NewMessage(spent == null
+                ? $"[CWP 充電] {character.Name}：{where}{gear.Name} 沒有電池 → 裝一個充飽的{(carriesFresh ? "（身上就有）" : "")}"
+                : $"[CWP 充電] {character.Name}：{where}{gear.Name} 的 {spent.Name} 剩 {spent.ConditionPercentage:0}% → 換一個{(battery ? "充飽的電池" : "滿的氧氣瓶")}，舊的拿去{(battery ? "充電" : "充氣")}{(carriesFresh ? "（身上就有）" : "")}", Color.LightBlue);
             Speech.Say(character, Talk.Chatter, Topic.Tidy, $"{gear.Name}的{(battery ? "電池" : "氧氣")}快沒了，我換一個。", "cwprecharge", 300f);
             return true;
         }
 
-        /// <summary>Gear the bot carries (not worn diving gear: the diving modules swap that while it's in use); medical gear or the rest.</summary>
-        private static (Item, Item, bool) FindOwn(Character character, double now, bool medical)
+        /// <summary>
+        /// Gear the bot carries (not worn diving gear: the diving modules swap that while it's in use); medical gear or the
+        /// rest; a spent cell or tank, or an empty cell slot. A scanner only in peace and when its rank is free
+        /// (<paramref name="scanners"/>), other gear when its own is (<paramref name="others"/>).
+        /// </summary>
+        private static (Item, Item, bool) FindOwn(Character character, double now, bool medical, bool peace, bool others, bool scanners)
         {
             foreach (var gear in character.Inventory.FindAllItems(i => i.OwnInventory != null && i.HasTag(MedicalTag) == medical, recursive: true))
             {
                 if (skip.TryGetValue(gear, out double until) && now < until) { continue; }
                 if (DivingGear.IsDivingGear(gear) && character.HasEquippedItem(gear)) { continue; }
+                bool scanner = HealthScanner.IsScanner(gear);
+                if (scanner ? !(peace && scanners) : !others) { continue; }
                 var spent = SpentIn(gear, out bool battery);
                 if (spent != null) { return (gear, spent, battery); }
+                if (EmptyCellSlot(gear)) { return (gear, null, true); }
             }
             return (null, null, false);
         }

@@ -12,7 +12,8 @@ namespace CrewWorkPriorities
     /// muzzle as currently held (standing, crouched, climbing or swimming), against the real shape of every limb of
     /// every crewmate, so a standing back rank still fires over a crouched front rank when the shot clears it.
     /// Explosive rounds are kept away from crewmates, and players are told to move or duck.
-    /// Only <see cref="CloseCombat.Settings.MeleeSlots"/> fighters (bots or players) take an enemy in melee at a time.
+    /// Only <see cref="CloseCombat.Settings.MeleeSlots"/> fighters (bots or players) take an enemy in melee at a time, and
+    /// only <see cref="CloseCombat.Settings.RoomShooters"/> bots fire at one hostile inside the sub (CloseCombat.Shooters.cs).
     /// Line of fire (<see cref="CloseCombat.Settings.FireLine"/>): out in the water a shot is only taken when it can land, and bot
     /// gunners don't spend turret ammo on a destructible rock in front of the target (<see cref="Gunnery.Settings.ShootRocks"/>).
     /// </summary>
@@ -81,6 +82,7 @@ namespace CrewWorkPriorities
             lineLog.Clear();
             rockLog.Clear();
             lineCache.Clear();
+            ResetShooters();
         }
 
         /// <summary>Tests: how often the trigger was let go or pulled, and why (null: not counting).</summary>
@@ -111,6 +113,11 @@ namespace CrewWorkPriorities
                     if (!EnemyAIController.IsLatchedTo(enemy, bot) && SlotTaken(bot, enemy, Timing.TotalTime)) { __result = 0f; }
                 }
                 else if (weapon is RangedWeapon ranged && InBlast(bot, enemy, BlastRadius(ranged)) != null)
+                {
+                    __result = 0f;
+                }
+                // A welder or cutter isn't a weapon with crewmates in the room: an unarmed repairer backs away (vanilla, with nothing to fight with).
+                else if (ToolDown(bot, enemy, weapon))
                 {
                     __result = 0f;
                 }
@@ -154,14 +161,22 @@ namespace CrewWorkPriorities
                     Claim(bot, enemy, now);
                     return true;
                 }
-                string reason = "在射線上";
+                string reason = Crowded(bot, enemy) ? "在射線上（房間裡人多，從嚴）" : "在射線上";
                 var blocker = LaneBlocked(bot, enemy, weapon, component, 0f, out bool duck);
                 if (blocker == null && component is RangedWeapon ranged)
                 {
                     blocker = InBlast(bot, enemy, BlastRadius(ranged));
                     reason = "在爆炸範圍內";
                 }
-                Count(blocker == null ? "開火" : $"隊友{reason}");
+                // A clear shot, but enough others are firing at this one inside the sub (or this bot just hit a crewmate): hold.
+                string held = blocker == null && component is RangedWeapon ? ShooterHeld(bot, enemy, now) : null;
+                Count(held != null ? "射手已滿" : blocker == null ? "開火" : $"隊友{reason}");
+                if (held != null)
+                {
+                    blocked.Remove(bot);
+                    HoldShooter(bot, enemy, held, now);
+                    return false;
+                }
                 if (blocker == null)
                 {
                     blocked.Remove(bot);

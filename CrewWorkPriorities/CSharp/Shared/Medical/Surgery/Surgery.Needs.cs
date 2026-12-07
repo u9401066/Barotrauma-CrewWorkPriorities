@@ -91,8 +91,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Why they should be by a bed, first a ventilation row, then shock, then surgery: the rows for their state (down or
-        /// awake), with what the crew can see (<paramref name="scans"/>). <paramref name="surgery"/>: surgical needs count.
-        /// Kept a second.
+        /// awake), with what the crew can see (<paramref name="scans"/>). <paramref name="surgery"/>: surgical needs count
+        /// (without it, for someone conscious, only those of an operation marked awake). Kept a second.
         /// </summary>
         internal static Need NeedOf(Character patient, Character viewer, bool scans, bool surgery)
         {
@@ -115,7 +115,11 @@ namespace CrewWorkPriorities
                 }
                 if (need != null) { break; }
             }
-            if (need == null && surgery && MedicalKnowledge.SurgicalNeeds(patient, viewer, scans).FirstOrDefault() is Affliction a)
+            // Surgery: what only it cures; for the conscious with surgery="downed" still what an operation says not to wait
+            // with (<Operation awake="true">: the abdominal infection), while bots operate.
+            bool awakeOnly = !surgery && !down && Settings.SurgeryMode != "off" && Settings.Operate;
+            if (need == null && (surgery || awakeOnly) &&
+                MedicalKnowledge.SurgicalNeeds(patient, viewer, scans).FirstOrDefault(x => surgery || MedicalKnowledge.AwakeOperation(x)) is Affliction a)
             {
                 var limb = patient.CharacterHealth.GetAfflictionLimb(a);
                 need = new Need { Cause = a, Surgical = true, MaxEta = Settings.SurgeryEta, Why = $"要開刀：{a.Prefab.Name.Value}{(limb != null && a.Prefab.LimbSpecific ? $"（{MedicalKnowledge.MainLimb(limb.type)}）" : "")}" };

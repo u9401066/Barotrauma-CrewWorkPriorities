@@ -24,10 +24,11 @@ namespace CrewWorkPriorities
             string stock = AmmoStock.Summary();
             if (stock.Length > 0) { sb.AppendLine(stock); }
             string level = DamageControl.Level switch { 2 => $"危急（{DamageControl.CrisisReason}）", 1 => "損管中", _ => "平時" };
-            sb.AppendLine($"損管：{level}｜破洞 {DamageControl.Breaches}｜{Precious.Summary()}｜{FoamGrenades.Summary()}");
+            sb.AppendLine($"損管：{level}｜破洞 {DamageControl.Breaches}｜{Precious.Summary()}｜{FoamGrenades.Summary()}｜{WeldWatch.Summary()}");
             sb.AppendLine(Dispatch.Summary());
+            sb.AppendLine(SealGuard.Summary());
             sb.AppendLine(FireSafety.Summary());
-            sb.AppendLine($"{Meltdown.Summary()}｜{SuitRun.Summary()}｜{SelfCare.Summary()}");
+            sb.AppendLine($"{Meltdown.Summary()}｜{SuitRun.Summary()}｜{DivingGear.Summary()}｜{SelfCare.Summary()}");
             sb.AppendLine(Awareness.Summary());
             sb.AppendLine($"{Senses.Summary()}｜{Investigation.Summary()}");
             sb.AppendLine($"{NeurotraumaCare.Summary()}｜{MedicalKnowledge.UseSummary()}｜{MedicalCrafting.Summary()}｜{BloodTypes.Summary()}");
@@ -37,7 +38,7 @@ namespace CrewWorkPriorities
             sb.AppendLine(RescueGate.Summary());
             sb.AppendLine(Speech.Summary());
             sb.AppendLine(Storage.Summary());
-            sb.AppendLine($"{Pockets.Summary()}｜{Recharge.Summary()}");
+            sb.AppendLine($"{Pockets.Summary()}｜{Recharge.Summary()}｜{HealthScanner.Summary()}");
             sb.AppendLine($"{FloorSweep.Summary()}｜{Trail.Summary()}");
             sb.AppendLine(Travel.Summary());
             sb.AppendLine(Triage.Summary());
@@ -48,7 +49,7 @@ namespace CrewWorkPriorities
             sb.AppendLine(Passengers.Summary());
             sb.AppendLine($"{HelmWatch.Summary()}｜{BattleDoors.Summary()}｜{Readiness.Summary()}");
             sb.AppendLine($"{Departure.Summary()}｜{Extinguishers.Summary()}");
-            sb.AppendLine($"{Lending.Summary()}｜{Scooters.Summary()}｜{Kills.Summary()}");
+            sb.AppendLine($"{Lending.Summary()}｜{Scooters.Summary()}｜{Kills.Summary()}｜{InjuryLog.Summary()}");
             string acting = WorldState.ActingMedic != null ? $"（代理醫師：{WorldState.ActingMedic.Name}）" : "";
             sb.AppendLine($"可用醫師：{(WorldState.AvailableMedics.Any() ? string.Join(", ", WorldState.AvailableMedics.Select(c => c.Name)) : "無")}{acting}");
             var gaps = Config.Fallback.Where(f => WorldState.Holds(f.When) && !WorldState.IsCovered(f)).ToList();

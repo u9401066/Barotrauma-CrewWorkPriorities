@@ -9,14 +9,13 @@ using System.Linq;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// Scenarios for the emergency repair core: the reactor blowing up with breaches and fire (meltdown), and the order
-    /// of breaches against the reactor without an explosion (breachorder). The user's third sub: with 45 breaches open
-    /// and 10 rooms flooded, the engineer went for the reactor (2.17.1's shrinking base looked sealed).
+    /// Scenarios for the emergency repair core: the reactor blowing up with breaches and fire (meltdown; breachorder is in
+    /// DevTest.BreachOrder), and what they share: who is behind a wall, the batteries run flat, the situation line.
     /// </summary>
     internal static partial class DevTest
     {
         /// <summary>
-        /// meltdown [break|hot] [save] [pin] [smallfire] [flat] [near] [holes=N] [fire] [off] [mortal]: break = the reactor
+        /// meltdown [break|hot] [save] [pin] [smallfire] [flat] [near] [holes=N] [fire] [off] [mortal] [sink]: break = the reactor
         /// broken at once (its explosion, as the third sub); hot = a real meltdown run-up of 8 s that nobody can stop
         /// (everyone stays out of the blast: Meltdown); save = the same overheat 90 s from the blast with the controls clear
         /// (the hand cools it in time: passes only with no blast, never past saving, nobody sent out and the hand at the
@@ -62,6 +61,7 @@ namespace CrewWorkPriorities
             }
             if (parts.Contains("flat")) { Flat(); }
             if (off) { Config.Enabled = false; }
+            LockSub(parts);
             Log($"情境 meltdown（{(hot ? "hot" : "break")}{(save ? " save" : "")}{(pin ? " pin" : "")}{(smallfire ? " smallfire" : "")}{(off ? " off" : "")}）：{Submarine.MainSub.Info?.Name}，反應爐 {reactorItem.Name} 燃料 {reactor.AvailableFuel:0}，" +
                 $"電池 {DamageControl.Battery * 100f:0}%，bot：{string.Join("、", bots.Select(c => $"{c.Name}[{c.Info?.Job?.Prefab.Identifier}]"))}");
             void Overheat()
@@ -119,6 +119,7 @@ namespace CrewWorkPriorities
                     reactor.MeltdownDelay = delay;
                     reactor.FireDelay = fireDelay;
                     Config.Enabled = true;
+                    Submarine.LockY = false;
                     int dead = bots.Count(c => c.IsDead), crushed = bots.Count(c => c.IsDead && c.CauseOfDeath?.Type == CauseOfDeathType.Pressure);
                     bool blastOk = inBlast <= 0 || (!hot && !smallfire && parts.Contains("near"));
                     // Live run 128: no more than a second in a crushing room; with fire on the way out, no going back into the
@@ -135,100 +136,6 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>
-        /// breachorder [spread] [flat] [holes=N] [reactor=0|5] [off] [ballast] [nopump] [order] [fire] [single]: breaches
-        /// in several rooms, the reactor at 5 % (or broken without its fuel, so it doesn't blow) and a dead junction
-        /// box; spread = every dry room but three breached (the moment the old base looked sealed). Passes when nobody
-        /// touches the reactor while by the clocks the hull comes first (reactorFirstSec = 0); with order (the engineer
-        /// ordered to repair systems, the reactor too) when nobody joins it there and the others weld.
-        /// </summary>
-        private static void BreachOrderScenario(string[] parts)
-        {
-            var reactorItem = ReactorItem();
-            var reactor = reactorItem?.GetComponent<Reactor>();
-            var bots = ManagedBots().ToList();
-            if (reactor == null || bots.Count < 2 || Submarine.MainSub.GodMode) { Log("breachorder：要有反應爐和至少 2 個 bot", Color.Orange); return; }
-            bool ballast = parts.Contains("ballast"), single = parts.Contains("single"), off = parts.Contains("off");
-            var meter = new Meter { Reactor = reactorItem };
-            var dry = Hull.HullList.Where(h => h.Submarine == Submarine.MainSub && DamageControl.MeantDry(h) && h.WaterPercentage < 10f && !Escort.IsExit(h)).OrderBy(h => h.ID).ToList();
-            int holes = single ? 1 : (int)Option(parts, "holes", 4);
-            var rooms = parts.Contains("spread") ? dry.Skip(3).ToList() : dry.Where((h, i) => i % Math.Max(1, dry.Count / Math.Max(1, holes)) == 0).Take(holes).ToList();
-            if (ballast) { rooms = Hull.HullList.Where(h => h.Submarine == Submarine.MainSub && !DamageControl.MeantDry(h) && !Escort.IsExit(h)).Take(1).ToList(); }
-            if (off) { Config.Enabled = false; }
-            if (parts.Contains("flat")) { Flat(); }
-            if (!ballast && !single)
-            {
-                if (Option(parts, "reactor", 5f) <= 0f)
-                {
-                    // Without fuel the broken reactor doesn't blow (reactor.xml: AvailableFuel gt 1).
-                    foreach (var rod in reactorItem.OwnInventory?.AllItems.ToList() ?? new List<Item>()) { Entity.Spawner.AddItemToRemoveQueue(rod); }
-                    After(2, "breachorder reactor", () => reactorItem.Condition = 0f);
-                }
-                else { reactorItem.Condition = reactorItem.MaxCondition * 0.05f; }
-                var box = Item.ItemList.FirstOrDefault(i => i.Submarine == Submarine.MainSub && i.GetComponent<PowerTransfer>() != null && i.Repairables.Any() && i.GetComponent<Reactor>() == null);
-                if (box != null) { box.Condition = 0f; }
-            }
-            if (parts.Contains("nopump"))
-            {
-                foreach (var pump in Item.ItemList.Where(i => i.Submarine == Submarine.MainSub && i.GetComponent<Pump>() != null).ToList()) { pump.Condition = 0f; }
-            }
-            if (parts.Contains("order"))
-            {
-                var engineer = bots.OrderByDescending(c => reactor.DegreeOfSuccess(c)).First();
-                engineer.SetOrder(new Order(OrderPrefab.Prefabs["repairsystems".ToIdentifier()], null, null, null).WithManualPriority(CharacterInfo.HighestManualOrderPriority), isNewOrder: true, speak: false);
-                meter.Ordered.Add(engineer);
-                Log($"情境 breachorder：命令 {engineer.Name} 修理系統（含反應爐）");
-            }
-            var made = new List<Barotrauma.Gap>();
-            // The fill-up model (Gap: 500 × size × open² per second) against the real time, per breached room (ttfError).
-            var predicted = new Dictionary<Hull, (double At, float Seconds)>();
-            var errors = new List<float>();
-            After(3, "breachorder holes", () =>
-            {
-                foreach (var h in rooms) { made.AddRange(Breach(h, ballast ? 2 : 1, 0.9f)); }
-                foreach (var h in rooms)
-                {
-                    float inflow = made.Where(g => g.linkedTo.Contains(h)).Sum(g => DamageControl.BreachInflow(g.Size, g.Open));
-                    if (inflow > 0f) { predicted[h] = (Timing.TotalTime, DamageControl.FillSeconds(h.Volume, h.WaterVolume, inflow)); }
-                }
-                if (parts.Contains("fire") && rooms.FirstOrDefault() is Hull burning)
-                {
-                    new FireSource(new Vector2(burning.WorldRect.X + burning.WorldRect.Width / 2f, burning.WorldRect.Y - burning.WorldRect.Height + 20f), burning);
-                }
-                Log($"情境 breachorder{(off ? " off" : "")}：破洞 {made.Count}（乾艙 {TrueBreaches(dry: true)}）在 {string.Join("、", rooms.Select(Storage.HullName))}；反應爐 {reactorItem.ConditionPercentage:0}%，電池 {DamageControl.Battery * 100f:0}%");
-            });
-            int maxLevel = 0;
-            bool everActive = false;
-            for (int t = 4; t <= 154; t++)
-            {
-                int at = t;
-                After(at, "breachorder watch", () =>
-                {
-                    meter.Sample(1f);
-                    foreach (var h in predicted.Keys.ToList())
-                    {
-                        if (h.WaterPercentage < 98f) { continue; }
-                        float actual = (float)(Timing.TotalTime - predicted[h].At);
-                        errors.Add(Math.Abs(predicted[h].Seconds - actual) / Math.Max(1f, actual));
-                        Log($"情境 breachorder：{Storage.HullName(h)} 淹滿，預測 {predicted[h].Seconds:0} 秒、實際 {actual:0} 秒");
-                        predicted.Remove(h);
-                    }
-                    maxLevel = Math.Max(maxLevel, DamageControl.Level);
-                    everActive |= DamageControl.Active;
-                    if (made.Any(g => g.Removed) || at % 5 == 0)
-                    {
-                        Log($"情境 breachorder +{at - 3}s：{Situation(reactorItem)}｜知道的破洞 {DamageControl.Breaches}／實際 {TrueBreaches()}");
-                    }
-                    if (at < 154) { return; }
-                    Config.Enabled = true;
-                    bool pass = single ? maxLevel <= 1 : ballast ? maxLevel <= 1
-                        : meter.ReactorFirst <= 0f && meter.OnReactorMax <= 1 && (meter.Ordered.Count == 0 || meter.FirstWeld >= 0);
-                    string ttf = errors.Count == 0 ? "沒有房間淹滿" : $"{errors.Count} 間淹滿，平均誤差 {errors.Average() * 100f:0}%（≤ 30% 算準）";
-                    Log($"情境 breachorder 結果：{meter.Text()}｜損管{(everActive ? "啟動過" : "沒啟動")}、危急等級最高 {maxLevel}｜淹滿模型 {ttf}｜{Dispatch.Summary()}", pass ? Color.LightGreen : Color.Red);
-                });
-            }
-        }
-
         /// <summary>A wall (or shut door) takes the blast when vanilla's cover multiplier is below this (× 0.01 each intact one, × 0.1 leaking).</summary>
         private const float Bare = 0.05f;
 
@@ -239,6 +146,12 @@ namespace CrewWorkPriorities
             if (c.Submarine != null) { at -= c.Submarine.Position; }
             return Explosion.GetObstacleDamageMultiplier(ConvertUnits.ToSimUnits(at), reactor.WorldPosition, c.SimPosition);
         }
+
+        /// <summary>
+        /// The share of a blast that gets to someone <paramref name="distance"/> px from it: vanilla scales it by 1 − distance
+        /// / range (Explosion.DamageCharacters) and by the cover. Checked by cwp:selftest (live run 135: 705 px of 750, 6 %).
+        /// </summary>
+        internal static float BlastShare(float distance, float range, float cover) => range <= 0f ? 0f : Math.Max(0f, 1f - distance / range) * Math.Max(0f, cover);
 
         /// <summary>The batteries at 5 % (no reactor power: 2.17.1's "reactor urgent").</summary>
         private static void Flat()

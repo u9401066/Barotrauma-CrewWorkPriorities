@@ -4,6 +4,168 @@ All notable changes. Versions before 2.6.0 targeted Barotrauma 1.13; from 2.6.0 
 plugin. The in-game documentation (`priorities.xml`, Traditional Chinese) has the full notes per version.
 [繁體中文](CHANGELOG.zh-TW.md)
 
+## [2.20.0] - 2026-12-04
+
+Part 1 of the medical core, from the death analysis of a real session (with Neurotrauma): a crewman shot in the torso
+(most likely friendly fire while five bots crowded a ballast tank) got Neurotrauma's abdominal infection, which one dose
+of antibiotics cures while it is 20 or less, but nothing told the bots so; it became sepsis, antibiotics were stacked five
+doses deep (each one harms the liver, kidneys, heart and lungs), he gave himself mannitol at medical 30 (it needs 60), and
+his heart, lungs, liver and kidneys reached 100 while CWP, reading vitality only (84-100 %), said "stable, back to work",
+sent him to weld and left him at the helm for 12 minutes; the medic manned a gun, and vanilla refused to treat a patient
+running its own "find safety". Also merged: the fourth round of damage-control fixes (after live runs 128 and 129).
+
+Part 2, from the same session (13:40:58 to 13:41:10): six breaches into a ballast tank that only cost buoyancy started
+damage control, six and then seven bots were sent to seal them while a monster was in the tank and another bit through a
+breach, five drew guns in the tank at once, five of the session's nine new injuries were bots sent there, and that is
+where the torso gunshot came from. The causes: damage control started at three known breaches whatever they led to, the
+buoyancy job took one hand per breach without a limit, a dispatched job (59.15) outranked fighting intruders (59), nothing
+looked at hostiles when sending someone, and vanilla's own limit (nobody joins when more than five others are on the
+leaks) was switched off for dispatched bots. Now the seal guard decides who is sent to which breached room, only a few
+bots fire at one hostile inside the sub, and the abdominal infection above 20 is operated on.
+
+**Live tests (test server, no players, K-01, 4 bots, runs 135–137):** the self-test passes (475 checks).
+- Pass: the four vital-sign cases (abdominal infection, sepsis, organ failure, respiratory arrest in a suit; the control
+  with the feature off fails as it should), both light-wound cases, the four escapes (leaving before the first burn), no
+  unarmed bots sent into a ballast tank with a hostile in it, the per-room welder cap, the abdominal wash operation, a
+  battery brought for an empty scanner, all six meltdown scenarios (no deaths), the suit run, mining cover, operations
+  (ribs, artery), the medical rules 67/67; a big fire is now fought by three bots from the corridor and its door is shut.
+- Known issues (next version): a hostile outside a breach isn't held back by the seal guard and no cover is asked for;
+  in the scenario that forces a meltdown with fire and flooding at once (`burn reactor order`) one bot still got no suit
+  and was crushed; an extinguisher was stowed once while the fire burned; a patient taken to the bed sometimes leaves
+  its range for a few seconds; two scanner scenarios ran out of their 90 s (the medic types blood first, which is the
+  intended order; the limit is too short). Real players and other submarines are untested.
+
+### Added
+- **Neurotrauma's vital signs** (`Medical/Triage/Triage.Neurotrauma.cs`, `<Triage vitals="true">`): one classifier by
+  affliction id, whatever the vitality. Serious: an organ at 60 or more, sepsis, an abdominal infection, gangrene from 10,
+  pneumothorax or tamponade from 5, internal bleeding from 20, hypoxemia from 10, brain damage from 5, a stroke,
+  fibrillation, traumatic shock from 20. Critical: an organ at 90, an arrest, hypoxemia from 50, brain damage from 30, a
+  ruptured aorta, a heart attack, sepsis from 50. Acute (as urgent as passing out within the minute): an arrest, heart or
+  lungs at 99, hypoxemia or brain damage rising over five seconds (not in a room without air: that is for diving gear).
+  Off duty: critical, or serious and getting worse. Without Neurotrauma nothing changes.
+- **Injury log** (`<Injuries>`): `[CWP 受傷] X ← Y (weapon, limb, afflictions)` for every hit on a crewmate by someone or
+  a weapon, throttled per attacker and weapon; friendly fire is marked with what the shooter was doing, how far, in which
+  room (the basis for the friendly-fire rules of part 2). Log only.
+- **Health scanner choice** (`<Scanner>`): what a scanner is comes from the item (a StatusHUD, head-worn or held, a
+  battery slot), not its id. A head-worn one is worn while no helmet is needed; with combat, boarders or a dive a helmet
+  aboard goes on and the scanner into the bag; a handheld one is carried and kept charged. Scanner chores rank 21, below
+  blood typing and blood-bank draws (22); the scanner never takes the hands; an empty or low battery is brought by an
+  idle crewmate (assistants first) before the medic walks for it (`wait`, 90 s).
+- **medical.xml:** `upto` (only up to a strength), `medic="true"` (caregivers only), forbids with limits (`id:n` above n,
+  `id<n` below n), `<Chronic from>`, and `from` below vanilla's treatment threshold now treats early.
+- **Tests:** `cwp:selftest` (the classifier on made-up affliction sets, off duty and back to work, the rescue-target
+  override, the forbids grammar and mannitol's gates, the scanner plan, charged versus empty, the empty cell slot; with a
+  round and Neurotrauma, antibiotics offered, no second dose, mannitol by the medic only, the report naming the organs);
+  `cwp:scenario ntcare infection|sepsis|organs|arrestsuit [off]` and `cwp:scenario scanner helmet|nohelmet|empty`.
+- **Seal guard** (part 2; new module `DamageControl/SealGuard`, `<SealGuard>`): once a second every room with known
+  breaches gets a verdict, enforced where vanilla asks whether a leak is a bot's target, so it holds with and without
+  damage control. Players and bots under a player's order to fix leaks are never limited.
+  - *Danger rule:* with a known hostile in the room, or one outside within 4 m of a breach (`reach`), no unarmed bot is
+    sent. Inside: nobody seals; one armed bot clears the room first (its fight ranks 59.75, above the dispatched jobs)
+    and the room opens again once it is clear. Outside: at most one armed welder, and the turrets are asked for cover
+    (`FieldsOfFire.RequestCover`) every second. When the room's clock is under 90 s (`force`), or a dry room has been
+    held for 120 s (`maxwait`), armed welders go anyway and the crew calls for help on the radio when there are none;
+    unarmed welders go only when the sub itself is lost within 90 s (buoyancy, crush depth, the last dry rooms) and
+    nobody armed could go for 15 s (`lastresort`, 0: never). Console: `[CWP 損管] X 不派去 房間：裡面有 敵人（…）→ …`.
+  - *Welders per room:* a ballast tank or airlock 1 (2 with the buoyancy at risk), a dry room 2, a room of 25 m² or more
+    3, never more than its breaches, one room per welder, 6 ship-wide (vanilla's "more than five others"); a room lost
+    within 90 s takes a welder per breach, up to five, whatever its size and the ship-wide number. The rest wait their
+    turn; a welder that doesn't go for 12 s gives its room to the next. The dispatch's sealing job goes to those bots
+    only.
+  - *Buoyancy-only breaches* (ballast tanks, airlocks) wait during a fight or boarding and while anything has a shorter
+    clock, unless the sub loses its buoyancy within 300 s (`buoyancyrisk`); and they no longer start damage control by
+    themselves.
+  - A device or reactor job in a room with a known hostile isn't given to an unarmed bot (unless its clock is under 90 s).
+- **Shooters inside the sub** (`<CloseCombat roomshooters crowd crowdrisk toolsdown>`): at most 2 bots fire at one hostile
+  inside the sub at a time (the one it has hold of or goes for always may); with 3 or more of the crew in the room the
+  accepted chance of a wasted round on a crewmate drops from 10 % to 2 % a second, rounds through a crewmate aren't
+  accepted, and a bot that just hit a crewmate (the injury log) holds its fire for 5 s; a welder or cutter isn't used as
+  a weapon while a crewmate shares the room (an unarmed repairer backs away, as vanilla does with nothing to fight with).
+- **Abdominal wash** (medical.xml `<Operation id="cavity">`, Neurotrauma): above 20 antibiotics do nothing, so the medic
+  opens the torso, retracts, uses the antiseptic sprayer loaded with saline (`antibloodloss1`; the medic loads it), waits
+  until the infection is gone (Neurotrauma clears it when `caviclean` reaches 100; the suture would clear the wash) and
+  closes. The same gates as every operation. `<Operation awake="true">`: a conscious bot with it (seen by the medic's
+  scanner) walks to the bed and waits, also with `<Surgery surgery="downed">`. New in medical.xml: `<Do loaded>`, a step
+  with both `state` and `cures`, `<Operation awake>`.
+- **Tests (part 2):** `cwp:selftest` (what starts damage control, the deferral, the welders per room, the danger rule,
+  who gets which room and who queues, the dispatch's sealing and device jobs, the shooters' rule and the crowd, the
+  wash's plan and steps); `cwp:scenario breachorder ballast threat [outside] [off]`, `breachorder crowd [off]` and
+  `operate cavity`.
+
+### Changed
+- **Casualty care** takes a bot unfit by the vital signs off duty at any vitality and never says "stable, back to work"
+  while it is; what is left that doesn't get worse (old organ damage, gangrene) is named when it goes back. Steering is
+  left too.
+- **No duty for the unfit:** the damage-control dispatch, the helm watch and the turret posts and watch skip them, and
+  relieve one who becomes so. Their diving suit isn't stowed meanwhile.
+- **The medic's first aid** ranks 59.35 with a serious or urgent patient: above battle stations (59.2), the dispatch,
+  stowing, crafting and restocking; below the fire team, suiting up, the downed, escaping and the player's orders. A
+  serious patient ranks before the merely hurt among the medic's patients.
+- **Vanilla's first-aid refusals:** a patient running "find safety" only for its own breath (Neurotrauma's breathing in a
+  room with air, no fire or water) or treating itself with nothing that helps is still a target for the medic;
+  Neurotrauma's arrests pass the rescue gate (CPR needs no item).
+- **The "left over" report** names Neurotrauma's hidden vital signs (organs, infection); what only a scanner shows
+  counts only with a charged scanner (`MedicalKnowledge.HasScanner`, the patient assessment).
+- **Damage control starts** at three breaches that count: those into ballast tanks and airlocks only while the sub loses
+  its buoyancy within 300 s. The dispatch's sealing job takes as many hands as the seal guard gave its rooms, not one per
+  breach; vanilla's limit on welders is no longer lifted without a bound for dispatched bots.
+- **The buoyancy clock** counts a breached ballast tank only for the room it has left: with nothing coming into the dry
+  rooms and less room in the tanks than the buoyancy budget, "the sub loses its buoyancy in N s" no longer counts down
+  while a tank fills up.
+- **The vital signs** say "藥沒用了，要開刀" for an abdominal infection above 20, the "left over" report "要開刀", and such a
+  patient counts as a surgical need (a surgical entry now has to apply at the strength there is). The antiseptic sprayer
+  is part of the medical kit list (1) and locked for first aid on an opened patient.
+- **Antibiotics** treat the abdominal infection from 1 up to 20 and, like sepsis, one dose at a time (`given`); **mannitol**
+  only by a caregiver with medical 60, never with hypoxemia above 30 or blood pressure below 70; **thiamine** not on an
+  organ at 99 or more; an organ at 99+ is "only a transplant", gangrene from 15 "only an amputation", below 15 "recedes by
+  itself"; respiratory arrest with the lungs at 99+ isn't taken to the bed.
+- **Recharge** also fills an empty battery slot in powered gear a bot carries.
+- **The medic's Neurotrauma scanner entry:** `fill="mobilebattery"`, priority 35 → 21 (the vanilla head scanner too).
+- **Damage control, round 4 (merged):** after damage control ends, a breach into a dry room stays ahead of routine
+  repairs (up to 5 minutes); a breach out of reach is put down after 15 s without progress and given to someone else
+  after two tries; device jobs only go to bots vanilla would let repair them and are moved after 10 s unused; an
+  ordered reactor repairer counts against the reactor's hands. Fire: bots in a burning room are checked 20 times a
+  second and taken out before vanilla's escape leads them into flames; "can't win" only after the whole team sprayed
+  (up to two more hands) or when a boundary door is about to be lost, the compartment is emptied before its doors are
+  shut, the verdict holds at least 15 s, and extinguishers aren't stowed while it burns. Light wounds wait for the suit
+  when the bot's own room floods within 60 s, and for a duty only when that duty really ranks. Emergency scenarios lock
+  the sub's vertical movement (`sink` keeps it).
+
+### Fixed
+- Neurotrauma's abdominal infection was untreated (no known treatment); antibiotics were stacked at high sepsis.
+- A crewman with failing organs was sent back to work, to weld and to steer; the medic manned a gun first.
+- The report said "nobody knows how to treat" gangrene and organ failure.
+- Six ballast breaches that only cost buoyancy started damage control and sent seven bots into a tank with a monster in
+  it; unarmed bots were sent to seal and repair next to hostiles; any number of bots piled into one room to weld.
+- Five bots fired at one monster in one room; a welder was used as a weapon in a crowd.
+- Nothing could be done about an abdominal infection above 20.
+
+### Fixed (live run 135)
+Live run 135 tested part 1 and the fourth damage-control round. The fixes below were spot-checked in live run 137
+(12 scenarios; see the test note above); not every item was re-run.
+- **Meltdown:** a bot waited out of the blast in the engine bay, a dead end behind the reactor room; the blast breached
+  both and it was crushed 9 s later with no suit and no way out. A room that leads on only through rooms wholly inside
+  the blast is now the last choice for a bot without a suit (crossing flames it holds out for comes first). A bot
+  already out of the blast's reach no longer leaves its spot to cross flames, and vanilla's "find safety" waits while
+  it holds there.
+- **Fire, nobody sprayed:** a spray spot was only looked for in the burning room and the one next to it, so a wide
+  fire next to a short room had "no safe spot" and was never fought. Spots are now looked for along the whole floor
+  within the extinguisher's reach.
+- **Fire doors:** the "door about to be lost" verdict waited for the sprayed part to stop shrinking while other flames
+  grew to the door; it now also counts the fire as a whole. A fire door is only given to someone who gets to its button
+  without crossing the burning compartment (a hatch in its floor was given to bots on the wrong side, twice). A fire
+  door found open again after the crew shut it, unless a player opened it, is shut again after 5 s and logged (it was
+  left alone 45 s; what run 135's log suggests happened), and bots only walking past don't open the doors of a
+  compartment being shut in.
+- **Reactor behind a fire:** with the controls clear but flames on the only way there, every hand was turned back as
+  it stepped into their reach. The hand of an overheating reactor now crosses them when it holds out for it.
+- **Breach out of reach:** outside damage control a put-down weld wasn't counted, so the same bot went back to stand
+  under the same hole again and again. It is counted now, and a hole found out of reach twice is left alone by the
+  whole crew for 3 minutes.
+- **Test scenarios:** `breachorder` opened its holes with vanilla's wall burst (14 at once cut a bot to 32 %) and some
+  out of the welders' reach (never sealed); `blasttrap` never exercised its trapped rule; several measurements counted
+  the wrong thing. See [TESTING](docs/TESTING.md).
+
 ## [2.19.1] - 2026-12-03
 
 Phase 2 of the treatment beds (Neurotrauma): bots operate, on by default (`<Surgery operate="true">`) since it passed in

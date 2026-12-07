@@ -30,6 +30,8 @@ namespace CrewWorkPriorities
         /// <summary>Someone opened a door we shut: they had a reason, leave it for a while.</summary>
         private const double ReopenCooldown = 45.0;
         private const double FailCooldown = 60.0;
+        /// <summary>A job dropped because it was no longer needed (a fire no longer contained): soon again if it is.</summary>
+        private const double DroppedCooldown = 5.0;
 
         private sealed class Job
         {
@@ -53,6 +55,7 @@ namespace CrewWorkPriorities
             cooldown.Clear();
             shut.Clear();
             Unreached = 0;
+            ResetFire();
         }
 
         /// <summary>Called once per second from <see cref="DamageControl.Refresh"/>.</summary>
@@ -80,9 +83,11 @@ namespace CrewWorkPriorities
                     if (why.StartsWith("走不到", StringComparison.Ordinal)) { Unreached++; }
                     DebugConsole.NewMessage($"[CWP] {job.Bot.Name} 沒關上 {Doorways.Label(door)}：{why}（{FailCooldown:0} 秒內不再派）", Color.Orange);
                 }
+                // Only a real failure keeps the door from being tried again for a minute (live run 128: a fire flipping back
+                // and forth between lost and winnable put its doors on the failure cooldown).
+                cooldown[door] = now + (job.Objective.Failure != null ? FailCooldown : DroppedCooldown);
                 job.Objective.Abandon = true;
                 jobs.Remove(door);
-                cooldown[door] = now + FailCooldown;
             }
             foreach (var door in shut.ToList())
             {
@@ -90,7 +95,7 @@ namespace CrewWorkPriorities
                 else if (door.IsOpen)
                 {
                     shut.Remove(door);
-                    cooldown[door] = now + ReopenCooldown;
+                    cooldown[door] = now + (ReopenedFireDoor(door) ? DroppedCooldown : ReopenCooldown);
                 }
             }
             if (!Config.Enabled) { return; }
@@ -155,10 +160,12 @@ namespace CrewWorkPriorities
             Vector2.DistanceSquared(c.WorldPosition, door.Item.WorldPosition) < DoorwayRange * DoorwayRange);
 
         /// <summary>The closest managed bot that isn't busy with something more urgent (or an order).</summary>
-        private static Character PickBot(Door door, Hull wet)
+        private static Character PickBot(Door door, Hull wet) => Candidates(door, wet, MaxDistance).FirstOrDefault();
+
+        /// <summary>The managed bots that aren't busy with something more urgent (or an order), nearest first (in <paramref name="wet"/>: half as far again).</summary>
+        private static List<Character> Candidates(Door door, Hull wet, float maxDistance)
         {
-            Character best = null;
-            float bestScore = float.MaxValue;
+            var found = new List<(Character Bot, float Score)>();
             float priority = Priority;
             foreach (var c in Character.CharacterList)
             {
@@ -169,16 +176,11 @@ namespace CrewWorkPriorities
                 var current = ai.ObjectiveManager.CurrentObjective;
                 if (current != null && current.Priority >= priority) { continue; }
                 float distance = Vector2.Distance(c.WorldPosition, door.Item.WorldPosition);
-                if (distance > MaxDistance) { continue; }
+                if (distance > maxDistance) { continue; }
                 // Someone on the dry side shuts it without wading through first.
-                if (c.CurrentHull == wet) { distance *= 1.5f; }
-                if (distance < bestScore)
-                {
-                    best = c;
-                    bestScore = distance;
-                }
+                found.Add((c, c.CurrentHull == wet ? distance * 1.5f : distance));
             }
-            return best;
+            return found.OrderBy(p => p.Score).Select(p => p.Bot).ToList();
         }
 
         /// <summary>
@@ -188,24 +190,34 @@ namespace CrewWorkPriorities
         /// <param name="skip">Buttons already tried that didn't open it (an airlock's lever for the other door).</param>
         public static Item FindButton(Door door, Character character, Hull dry, ICollection<Item> skip = null)
         {
-            if (door.HasIntegratedButtons) { return door.HasAccess(character) ? door.Item : null; }
-            var buttons = door.Item.GetConnectedComponents<Controller>(recursive: true, connectionFilter: c => c.Name is "toggle" or "set_state");
-            foreach (var linked in door.Item.linkedTo)
-            {
-                if (linked is Item item && item.GetComponent<Controller>() is Controller controller && !buttons.Contains(controller)) { buttons.Add(controller); }
-            }
+            if (door.HasIntegratedButtons) { return door.HasAccess(character) && (skip == null || !skip.Contains(door.Item)) ? door.Item : null; }
+            var buttons = Controllers(door);
             bool hatch = door.IsHorizontal;
             float doorPos = hatch ? door.Item.WorldPosition.Y : door.Item.WorldPosition.X;
             Vector2 side = dry?.WorldPosition ?? character.WorldPosition;
             int drySide = Math.Sign((hatch ? side.Y : side.X) - doorPos);
             return buttons
-                .Where(b => b?.Item != null && !b.Item.Removed && b.HasAccess(character) && b.Item.IsInteractable(character) && (skip == null || !skip.Contains(b.Item)))
-                .Where(b => Vector2.DistanceSquared(b.Item.WorldPosition, door.Item.WorldPosition) < ButtonRange * ButtonRange)
+                .Where(b => b.HasAccess(character) && b.Item.IsInteractable(character) && (skip == null || !skip.Contains(b.Item)))
                 .OrderBy(b => Math.Sign((hatch ? b.Item.WorldPosition.Y : b.Item.WorldPosition.X) - doorPos) == drySide ? 0 : 1)
                 .ThenBy(b => Vector2.DistanceSquared(b.Item.WorldPosition, character.WorldPosition))
                 .Select(b => b.Item)
                 .FirstOrDefault();
         }
+
+        /// <summary>The buttons near the door wired or linked to it (toggle, set_state).</summary>
+        private static List<Controller> Controllers(Door door)
+        {
+            var buttons = door.Item.GetConnectedComponents<Controller>(recursive: true, connectionFilter: c => c.Name is "toggle" or "set_state");
+            foreach (var linked in door.Item.linkedTo)
+            {
+                if (linked is Item item && item.GetComponent<Controller>() is Controller controller && !buttons.Contains(controller)) { buttons.Add(controller); }
+            }
+            return buttons.Where(b => b?.Item != null && !b.Item.Removed && Vector2.DistanceSquared(b.Item.WorldPosition, door.Item.WorldPosition) < ButtonRange * ButtonRange).ToList();
+        }
+
+        /// <summary>Everything that works the door, whoever presses it: the door itself with built-in buttons, else its buttons nearby.</summary>
+        internal static List<Item> Buttons(Door door) =>
+            door?.Item == null ? new List<Item>() : door.HasIntegratedButtons ? new List<Item> { door.Item } : Controllers(door).Select(b => b.Item).ToList();
 
         private static string Name(Hull hull) => hull.DisplayName?.Value ?? hull.ToString();
     }

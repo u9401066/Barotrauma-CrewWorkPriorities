@@ -14,8 +14,10 @@ namespace CrewWorkPriorities
     /// would turn it round halfway: live run 128, back and forth under the burning reactor room), else to the fire-free
     /// spot farthest from the reactor; then held there until the reactor has blown or its timer falls again, so no job
     /// takes the bot back in. Once the fire escape has turned it back from a crossing, no crossing for 10 s. Vanilla's finding
-    /// safety waits on the way (it stops in the first safe room, often inside the blast); the way out of the flames still
-    /// goes first.
+    /// safety waits on the way (it stops in the first safe room, often inside the blast) and while the bot waits out of
+    /// the blast's reach (<see cref="KeepsOut"/>); the way out of the flames still goes first. A spot in a pocket behind
+    /// the blast is the last resort for a bot without a suit, and one already out of the blast's reach stays where it is
+    /// rather than cross the flames (<see cref="Meltdown.Route"/>; live run 135).
     /// </summary>
     internal sealed class AIObjectiveLeaveBlast : AIObjective
     {
@@ -42,6 +44,13 @@ namespace CrewWorkPriorities
 
         /// <summary>In the room it went to (no part of it within the blast), at its spot, or out of the blast with nowhere better: waiting there.</summary>
         internal bool Holding { get; private set; }
+
+        /// <summary>
+        /// Waiting out of the blast's reach: vanilla's finding safety waits too (a room it calls unsafe for the flames next
+        /// door sent the bot off, and back within the blast: live run 135, 705 px from the reactor when it blew). The way
+        /// out of the flames and of rising water still go first, and air (PriorityRules).
+        /// </summary>
+        internal bool KeepsOut => Holding && Meltdown.OutOfReach(character.WorldPosition, reactor);
 
         /// <summary>For the test harness: how it is getting out (or waiting).</summary>
         internal Meltdown.WayKind Kind => way.Kind;
@@ -143,7 +152,9 @@ namespace CrewWorkPriorities
             string route = way.Kind switch
             {
                 Meltdown.WayKind.Beyond => $"去 {where}（約 {way.Seconds:0.0} 秒，不經過火）",
-                Meltdown.WayKind.Outside => $"去 {where} 離反應爐最遠處（爆炸範圍外，約 {way.Seconds:0.0} 秒）",
+                Meltdown.WayKind.Outside => way.Seconds <= 0f ? $"已經在爆炸範圍外（{where}），沒有不經過火又更遠的地方 → 留在這裡等"
+                    : way.Pocket ? $"去 {where} 離反應爐最遠處（爆炸範圍外，約 {way.Seconds:0.0} 秒；那裡只通到爆炸範圍內，別的路要穿過火、撐不住）"
+                    : $"去 {where} 離反應爐最遠處（爆炸範圍外，約 {way.Seconds:0.0} 秒）",
                 Meltdown.WayKind.Cross => $"去 {where}（要穿過火約 {way.FireSeconds:0.0} 秒，撐得住約 {Show(way.Life)} 秒）",
                 Meltdown.WayKind.Shelter => $"出去的路都要穿過火、撐不住或沒有路 → 先在 {where} 離反應爐最遠處等",
                 _ => "沒有更遠的地方 → 留在這裡等",

@@ -173,7 +173,7 @@ These mistakes have led to wrong conclusions before:
   `情境 bed … 結果：…｜通過 N、失敗 M` (an invalid run: `通過 0、失敗 0`), so a runner can wait for it. Every downed patient a
   medic is with gets a `[CWP 病床] … 不送病床：…` line, so a transfer that doesn't start is explained in the log.
 - **Operating (`operate`, 2.19.1):** the patient is down by the bed with one condition (`ribs`, `artery`, `pneumothorax`,
-  `foreignbody`), the medic beside them at medical 60 with the tools, two sutures, the implant or drain and painkillers.
+  `foreignbody`; 2.20.0: `cavity`, see below), the medic beside them at medical 60 with the tools, two sutures, the implant or drain and painkillers.
   Every run checks, from the afflictions sampled each second: the patient is alive, no limb is left open at the end, and
   no incision appeared while the patient had neither analgesia ≥ 1 nor unconsciousness ≥ 0.1, no retraction or drilling
   without safe surgery or unconsciousness. The default, `nopain` and `kit` also need a cut and the condition gone;
@@ -214,6 +214,121 @@ These mistakes have led to wrong conclusions before:
   bot left early because it was trapped, before the reactor was found past saving; a start only after that is reported
   as inconclusive) test the suit run and the way out past a burning reactor room on their own; compare each with its
   `off` run.
+- **The scenario must not cause what it measures.** Live run 128: the selfcare scenario's own holes blasted its bot
+  (vanilla's wall-damage burst) to 37 %, and 14 emergency logs show the flooded, unpiloted sub sinking onto the seabed
+  (+17 to +45 breaches, injuries, the safety net). The emergency scenarios (`meltdown`, `breachorder`, `selfcare`,
+  `blasttrap`, `suitrun`, `burn`) now lock the sub's vertical movement; `sink` keeps vanilla's sinking (one `breachorder sink`
+  in a suite tests the crush clock). The meter logs any impact (`船撞到海底`) and counts `撞到海底 N 次`. The safety net
+  steps in once per incident (not every half second), logs the burns, damage and bleeding it heals, and moves the bot
+  only when its room isn't safe, to the nearest roomy safe room's waypoint (`安全網把 … 放到船外` if that still fails).
+- **selfcare**: run `selfcare suit` and `selfcare suit off` (likewise `duty`) back to back in the same round; run 128's
+  on and off picked different bots and rooms. Its holes don't blast; under 50 % or urgent the run is marked
+  `結果不準`. `suit` logs at +1 s the room's own-breach and pool clocks and the crew-wide alarm, and passes only when the
+  bot starts for a suit within 3 s of the holes and within 1 s of its own-room trigger (learning of a quiet hole takes up
+  to 1 s and the flood check runs once a second; trigger `自己房間` or `全船警報`), treats itself at most 1 s before
+  suiting, and is suited within 45 s. `duty` takes the best electrician, counts only a duty that really ranks above its
+  own care (`排得上`), and fails when any bot holds a device job it doesn't act on for over 5 s. The `off` run is
+  expected to fail on the time spent treating itself.
+- **escape** is measured every frame now: the flames start 40 px wide with their near edges 100 px from the bot (run
+  128's started 10 px wide, 5 px off, then jumped), the bot is held at its spot as at a station until it is reached or
+  taken out, and it must start out within one re-rank on the next frame of being reached (≤ 0.08 s; at vanilla's
+  growth strictly before), see a new flame by the next frame, and set off within 0.3 s of deciding. The result line
+  names what decided it (`預測`, `原版找安全處往火裡帶`, `已在範圍內`…). Movement is measured from the room, not in world
+  X, so a drifting sub doesn't count as walking. Not comparable with run 128's numbers.
+- **breachorder**: a power job the dispatch only holds (its hold or margin) is not counted as touching the reactor
+  first (`調度保留反應爐 N 秒` shows it apart). `tail` opens one more hole within reach as damage control is about to end
+  and checks that sealing it stays ahead of routine repairs and is done within 60 s; `high` opens one out of the
+  welders' reach and checks that it is put down within 18 s, held after two tries, and the others sealed.
+- **burn**: the fire is kept at least (40 + grow × t) / flames px wide each whoever sprays it, so the "can't win" verdict
+  is the expected end and the checks are about containing it: the verdict only after the whole team sprayed (up to two
+  hands added; with fewer spraying, after 10 s) or when a boundary door was about to be in the flames' reach (`門`), at
+  most one flip (`order`: two; run 128 had eleven), the compartment empty of managed bots within 10 s of it, its boundary
+  doors shut within 20 s, and no extinguisher stowed while it burns. The doors are the compartment's boundary (rooms
+  joined without a door count, duct blocks don't), not the room's own gaps (the reactor room's only one was a closed duct
+  block). A door whose every button was already in the flames' reach at the verdict (within 1.5 s) is logged `關不了` and
+  its check reported `略過` (run 128's `grow=30 solo`: the reach came through the door 2 s after the verdict); a door lost
+  later fails the check with `開關在判定後 N 秒才進火焰範圍`. The verdict is taken as it is given, and the room's old
+  verdict is forgotten at the start, so runs on the same room in one round don't read each other's. `link` sets the fire in a room joined to a dry
+  room without a door (K-01: the oxygen generator room and the ladder room by door #501) and holds a bot there until the
+  verdict; it has to leave within 10 s. K-01's reactor has MeltdownDelay 30 and FireDelay 10: plain `burn reactor` keeps
+  that (it can't be saved, so the check is nobody in the blast), `touch` and `run` raise the meltdown delay to 120 s and
+  put it back once the reactor is in range, cutting vanilla's meltdown timer (it only runs down 1 a second) to at most
+  half the old delay, or the next overheat would melt it down at once. `touch` passes when the hand touched the controls and the automatic control
+  brought the reactor back into range within 60 s, without a meltdown; `run` puts its flames at the far end of the
+  reactor's room or a room linked to it on its floor, far enough from its sides (on K-01 the ladder room right of it), or
+  prints `略過`. Every refusal ends with a `情境 burn 結果：略過` line, and the 2 s status ticks are back.
+- **reach patient** needs a medical doctor in the round (an acting medic doesn't count: `略過`, not a failure). The patient
+  lies out of the flames' reach in the room next door and its burns are held where the scenario put them (Neurotrauma's
+  after-burn killed run 128's patient, placed inside the reach); the fire team is one bot so the doctor isn't sent to the
+  fire (if it is: `略過`). `病人在火焰範圍外、一直活著` makes the run valid.
+- **ntcare** (2.20.0, Neurotrauma) needs a medical doctor and a bot that isn't one; it clears both bots' afflictions and
+  puts the antibiotics or thiamine on the doctor. `infection` (abdominal infection 10) and `sepsis` (20) pass when the
+  doctor is at the patient within 60 s, the patient becomes a casualty and is never sent back while unfit, does no turret,
+  helm, leak or repair work for more than 3 s, at least one dose is given and none while the last one still works
+  (`afantibiotics` above 1 when the count drops), and the condition is lower at the end; `organs` (heart and lungs 92,
+  liver and kidneys 100) adds that the left-over report says "移植"; `arrestsuit` (a suit worn, respiratory arrest held by
+  hypoxemia 75) only needs the doctor within 30 s and logs how long vanilla's "find safety" ran. Run each with its `off`
+  (the vital signs switched off), which is expected to fail. Doses are counted from the doctor's inventory, so another bot
+  dosing the patient from its own pocket isn't seen.
+- **scanner** (2.20.0) removes the doctor's scanners first. `helmet` forces "a helmet is needed" and puts a scanner (with a
+  battery when it takes one) and `ballistichelmet1` next to the doctor; `nohelmet` only the scanner; `empty` puts a
+  battery scanner with an empty cell slot in the doctor's bag and a charged cell 4 m away. Each passes when the doctor
+  ends with a charged scanner that isn't in its hands (and `helmet`: a helmet on its head; `empty`: the scanner didn't
+  count as one at the start). The `[CWP 協作]` lines show whether a crewmate brought the cell (the wait is 90 s, the run 150).
+- **breachorder ballast threat / crowd** (2.20.0, the seal guard; from a session where seven bots were sent into a ballast
+  tank with a monster in it). `ballast threat`: 3 holes (`holes=N`) into the biggest ballast tank and a hostile
+  (`species=crawler`) in its middle that doesn't move (its AI is off, it is kept in the room). Each second the run counts
+  the managed bots on their way to weld there and those in the room, against a yardstick worked out from the seal guard's
+  own rules on what is true at that moment (with the hostile known: 0 welders, or the room's cap when its clock is under
+  `force`; afterwards the cap, 1 for a ballast tank), the same with the guard on or off. It passes when the welders never
+  exceed the yardstick for more than 2 s running, no unarmed bot is on its way to weld there (from 3 s after the hostile
+  became known) or in the room (from 10 s after), the injury log counts no friendly hit during the run, the guard held the
+  room back at least once, and every hole is sealed at the end. The breaches (2 s after they open) and the hostile are
+  reported to the crew the way vanilla's report buttons do, so the run doesn't depend on who happens to look into the
+  tank; with `unseen` the hostile isn't reported and whoever goes in has to find it (the result says `不確定` when nobody
+  does). If it is still alive after 90 s the test removes it, so "sealed afterwards" is
+  tested even when nobody aboard is armed (the result says who cleared it). `outside` puts the hostile 2 m outside the
+  first hole, where nothing can kill it, and removes it after 60 s: at most one armed welder goes meanwhile, and cover
+  must have been asked for (`[CWP 射界] … 請砲手掩護`). `crowd`: 6 small holes (`open=0.3` of the wall's health, 12 % open:
+  bigger ones put the room's clock under `force` at once) low in the biggest dry room; passes when
+  the welders stay within the room's cap (2 or 3; a welder per breach up to 5 while its clock is under `force`: the
+  result gives the range of the yardstick, so check that the plain cap was really exercised) and everything is sealed;
+  compare the time with `off`. `off` switches the seal guard off for the run and is expected to fail. The room has to be
+  recognised as a ballast tank (`cwp:selftest` lists them; a tank whose pump was never seen running isn't one yet). Not
+  comparable with the older `breachorder ballast` (2 holes, no hostile), which only checks the crisis level. The last
+  line reads `情境 breachorder … 結果：…｜通過 N、失敗 M`.
+- **operate cavity** (2.20.0): the `operate` setup with an abdominal infection of 40; the medic carries the tools, the
+  antiseptic sprayer and one bag of saline. Besides the usual checks (alive, nothing left open, no cut without a
+  painkiller, the infection below 1) the wash must have appeared (`caviclean`) and at least one bag of saline must be
+  gone. Each second's line shows the wash and the saline count; the suture must come only after the infection is gone.
+- **What ran outside the game** (2.20.0 part 2): the self-test's pure parts for the seal guard, the dispatch and the
+  shooters' rule (`SealChecks`, `PlanChecks`), and the wash's planner and step machine on hand-made rows, were compiled
+  with the mod's sources against the publicized game assemblies and run in a plain .NET process (65 checks, all passing).
+  That harness is not part of the repository. It proves the rules' arithmetic, nothing about what the bots then do.
+- **After live run 135** (2.20.0; what follows passed the offline checks only and replaces the older text above where
+  they differ):
+  - `breachorder` opens its holes without vanilla's wall burst (`blast` keeps it): `spread`'s 14 bursts at once cut a
+    bot to 32 % (lacerations 158, no burns, no bleeding) before anything had started, and the safety net stepped in.
+    The holes are also no higher than a welder reaches from the floor: in `fire` and `order` one was in the reactor
+    room's ceiling (361 px up, 223 px from where the path ends, reach 186), so "sealed" never came. That case is
+    `high`'s. `high` now measures its 18 s over the unbroken stretch a welder was near and on the hole (one that left
+    for a suit restarted WeldWatch's clock but not the test's), and "no progress on one gap" counts only within twice
+    the reach (the walk there was counted). The result line splits the head count at the reactor (running it,
+    repairing it, under an order) and says how much of "the reactor before the hull" was a spare hand the dispatch
+    itself sent: an ordered repairer and the hand that runs the reactor for it are two by design (`order`), and so is
+    a routine repair beside the hand (`meltdown hot near`).
+  - `burn`: where the reactor blows, time in the flames is judged up to the blast (after it the hull is open), and the
+    door check is skipped (`略過`) when the crew was leaving the blast within 20 s of the verdict. `reactor run` on
+    K-01 puts its flames in the ladder room every way to the reactor leads through, so the hand has to cross their
+    reach; the log says `穿過去操作` or `不去`. A door shut on the fire and opened again logs who opened it. `link`: a
+    door whose button nobody outside gets to without crossing the burning compartment counts as lost like one in the
+    flames (`關不了`; on K-01 the oxygen room's floor hatch is pressed from the corridor below, and everything aft of it
+    is reached only through that hatch, so with the crew forward "走不到" was true).
+  - `blasttrap` has 60 s to the meltdown (K-01's reactor is past saving below 32 s: with 40 s that came at +8 s, before
+    the trapped rule's 3 s, or 8 s for the fire team, were up) and holds its bot in its room until its blast escape
+    starts (it had walked up into the fire as a fire-fighter). A start only after "past saving" now fails, and is
+    inconclusive only when that came within 12 s. The blast line gives the share of the blast that got to the bot
+    (run 135: 705 px of 750 with no wall, 6 %: inside by the rule, not hurt by it).
 
 ### What these tests can't show
 
@@ -226,7 +341,7 @@ Version 2.15.0, 1 December 2026, no players connected, full physics, submarine K
 
 | What | Result |
 | --- | --- |
-| Loading | 44/44 settings sections, 0 warnings, 67 features without errors, 59 patched methods (2.15.0; 2.18.0 has 53 settings sections and 81 features, `cwp_status`: 模組：81 個，都正常) |
+| Loading | 44/44 settings sections, 0 warnings, 67 features without errors, 59 patched methods (2.15.0; 2.18.0 has 53 settings sections and 82 features, `cwp_status`: 模組：82 個，都正常) |
 | `selftest` | 35/35 |
 | `fire` | With the fire team (3 bots): out in 6 and 7 s, with 2 bots going. In the gun room: 22 s with 5 bots going and 20 s with 3. Why 5 went isn't known yet; 2.14.0 sent at most 2 in five runs, all in other rooms. Without the fire team: 7 and 9 s, with 5 bots. |
 | `wounded` | Bot pulls back, the medic treats it, back at work after about 20 s |

@@ -36,6 +36,8 @@ namespace CrewWorkPriorities
         private const float TrendStart = 0.15f;
         private const float EarlySpan = 3f;
         private const double CallInterval = 60.0;
+        /// <summary>Where an acute Neurotrauma sign ranks: as passing out in this many seconds.</summary>
+        private const double AcuteRank = 30.0;
 
         internal sealed class Outlook
         {
@@ -87,6 +89,7 @@ namespace CrewWorkPriorities
             parts.Clear();
             nextUpdate = 0.0;
             urgentCalls = 0;
+            ResetVitals();
         }
 
         // ---------------------------------------------------------------- asking
@@ -110,21 +113,31 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Forecast again on the next ask (the test harness changes afflictions within the second).</summary>
-        internal static void Forget(Character c) => outlooks.Remove(c);
+        internal static void Forget(Character c)
+        {
+            outlooks.Remove(c);
+            vitals.Remove(c);
+        }
 
         /// <summary>Paused (medical.xml &lt;Hold&gt;, a stasis bag): nothing to rush for, whatever the numbers say.</summary>
         internal static bool Held(Character c) => c != null && MedicalKnowledge.OnHold(c) != null;
 
-        /// <summary>Passing out soon, or down and dying: goes before wounds that can wait.</summary>
+        /// <summary>
+        /// Passing out soon, or down and dying, or (Neurotrauma) a vital sign that is a threat right now (an arrest,
+        /// rising hypoxemia: <see cref="VitalsOf"/>): goes before wounds that can wait.
+        /// </summary>
         internal static bool Urgent(Character c)
         {
             var o = Of(c);
-            return o.Death < Settings.Horizon || o.Unconscious < Settings.Soon;
+            return o.Death < Settings.Horizon || o.Unconscious < Settings.Soon || VitalsOf(c).Acute;
         }
 
-        /// <summary>Down, badly hurt, bleeding hard or about to pass out (not while paused in a stasis bag).</summary>
+        /// <summary>
+        /// Down, badly hurt, bleeding hard, about to pass out, or critical by Neurotrauma's signs (not while paused in a
+        /// stasis bag).
+        /// </summary>
         internal static bool Critical(Character c) =>
-            !Held(c) && (c.IsIncapacitated || c.Bleeding > HeavyBleeding || AIObjectiveRescueAll.GetVitalityFactor(c) < Patients.CriticalVitality || Urgent(c));
+            !Held(c) && (c.IsIncapacitated || c.Bleeding > HeavyBleeding || AIObjectiveRescueAll.GetVitalityFactor(c) < Patients.CriticalVitality || Urgent(c) || VitalsOf(c).Critical);
 
         /// <summary>
         /// Who first: the smaller number. Dying: the seconds left. Then passing out, then the rest by their vitality now.
@@ -134,6 +147,8 @@ namespace CrewWorkPriorities
             var o = Of(c);
             if (o.Death < Settings.Horizon) { return o.Death; }
             if (o.Unconscious < Settings.Horizon) { return Settings.Horizon + o.Unconscious; }
+            // Neurotrauma's acute signs (an arrest, rising hypoxemia): as if passing out within half a minute.
+            if (VitalsOf(c).Acute) { return Settings.Horizon + AcuteRank; }
             return Settings.Horizon * 2 + AIObjectiveRescueAll.GetVitalityFactor(c);
         }
 
@@ -167,9 +182,12 @@ namespace CrewWorkPriorities
                 if (!tracks.TryGetValue(c, out var track)) { tracks[c] = track = new Track(); }
                 track.Samples.Enqueue(c.CharacterHealth.VitalityDisregardingDeath);
                 while (track.Samples.Count > 6) { track.Samples.Dequeue(); }
+                SampleSigns(c, now);
+                if (VitalsActive) { SayVitals(c); }
                 CallOut(c, now);
             }
             foreach (var c in tracks.Keys.Where(c => c.Removed || c.IsDead).ToList()) { tracks.Remove(c); }
+            foreach (var c in signHistory.Keys.Where(c => c.Removed || c.IsDead).ToList()) { signHistory.Remove(c); lastSaid.Remove(c); lastSaidAt.Remove(c); }
         }
 
         /// <summary>
@@ -194,7 +212,7 @@ namespace CrewWorkPriorities
             if (!Settings.Enabled) { return "傷勢預測：關閉"; }
             var hurt = Character.CharacterList.Where(c => !c.Removed && !c.IsDead && c.IsHuman && c.IsOnPlayerTeam && Describe(c) != null)
                 .OrderBy(Rank).Select(c => $"{c.Name} {Describe(c)}").ToList();
-            return $"傷勢預測：{(hurt.Count == 0 ? "都穩定" : string.Join("、", hurt))}（提醒 {urgentCalls} 次）";
+            return $"傷勢預測：{(hurt.Count == 0 ? "都穩定" : string.Join("、", hurt))}（提醒 {urgentCalls} 次）｜{VitalsSummary()}";
         }
     }
 }

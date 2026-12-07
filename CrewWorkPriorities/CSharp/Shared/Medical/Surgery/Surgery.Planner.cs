@@ -142,7 +142,7 @@ namespace CrewWorkPriorities
                 {
                     float need = op.Skill > open ? Math.Max(op.Skill, deepLeast) : open;
                     if (need > skill) { result.Skipped.Add($"{op.Name}（醫療 {skill:0}／要 {need:0}）"); continue; }
-                    var lacking = op.Steps.Select(s => s.Item).Where(i => !has(i)).Distinct().ToList();
+                    var lacking = op.Steps.SelectMany(s => s.Loaded.IsEmpty ? new[] { s.Item } : new[] { s.Item, s.Loaded }).Where(i => !has(i)).Distinct().ToList();
                     if (lacking.Count > 0) { result.Skipped.Add($"{op.Name}（缺 {string.Join("、", lacking.Select(ItemName))}）"); continue; }
                     kept.Ops.Add(op);
                 }
@@ -151,14 +151,19 @@ namespace CrewWorkPriorities
             return result;
         }
 
-        /// <summary>Every item the plan uses (tools and consumables), with how many of each (a suture per limb, a step's item once).</summary>
+        /// <summary>Every item the plan uses (tools and consumables), with how many of each (a suture per limb, a step's item and what it has to hold once).</summary>
         internal static Dictionary<Identifier, int> ItemsFor(OpPlan plan, MedicalKnowledge.SurgeryRulesRow rules)
         {
             var need = new Dictionary<Identifier, int>();
             if (plan.Empty) { return need; }
             foreach (var s in rules.Open) { need[s.Item] = 1; }
             need[rules.Close] = plan.Limbs.Count;
-            foreach (var step in plan.Ops.SelectMany(o => o.Steps)) { need[step.Item] = Math.Max(need.GetValueOrDefault(step.Item), 1); }
+            foreach (var step in plan.Ops.SelectMany(o => o.Steps))
+            {
+                need[step.Item] = Math.Max(need.GetValueOrDefault(step.Item), 1);
+                // What the item has to hold (the sprayer's saline): one, in it or carried.
+                if (!step.Loaded.IsEmpty) { need[step.Loaded] = Math.Max(need.GetValueOrDefault(step.Loaded), 1); }
+            }
             return need;
         }
 

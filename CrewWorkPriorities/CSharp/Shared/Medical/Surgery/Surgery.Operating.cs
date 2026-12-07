@@ -89,8 +89,11 @@ namespace CrewWorkPriorities
         /// <summary>Close enough to work on the patient (the kit's own sight check is made when it is used).</summary>
         internal static bool Near(Character m, Character p) => Vector2.Distance(m.WorldPosition, p.WorldPosition) < 120f;
 
-        /// <summary>Uses the item on the limb: a real one if carried, else the kit's tool. False with why when it couldn't.</summary>
-        internal static bool Apply(Op op, Identifier item, LimbType limbType, out string how)
+        /// <summary>
+        /// Uses the item on the limb: a real one if carried (with <paramref name="loaded"/> put into it first when the step
+        /// says so), else the kit's tool. False with why when it couldn't.
+        /// </summary>
+        internal static bool Apply(Op op, Identifier item, LimbType limbType, out string how, Identifier loaded = default)
         {
             var m = op.Hands;
             var p = op.Patient;
@@ -99,6 +102,7 @@ namespace CrewWorkPriorities
             var physical = m.Inventory?.FindItem(i => i.Prefab.Identifier == item && i.Condition > 0f, recursive: true);
             if (physical != null)
             {
+                if (!loaded.IsEmpty && !Load(m, physical, loaded, out how)) { return false; }
                 physical.ApplyTreatment(m, p, limb);
                 how = "";
                 return true;
@@ -111,6 +115,25 @@ namespace CrewWorkPriorities
                 return false;
             }
             how = $"沒有{ItemName(item)}";
+            return false;
+        }
+
+        /// <summary>
+        /// The item holds what the step needs (Neurotrauma's sprayer reads its first slot): already in it, or one the medic
+        /// carries is put in, what was in there before going back to the medic. False with why when there is none.
+        /// </summary>
+        private static bool Load(Character m, Item item, Identifier loaded, out string how)
+        {
+            how = "";
+            var inside = item.OwnInventory;
+            if (inside == null) { how = $"{item.Name}裝不了{ItemName(loaded)}"; return false; }
+            var first = inside.GetItemAt(0);
+            if (first != null && first.Prefab.Identifier == loaded && first.Condition > 0f) { return true; }
+            var fill = m.Inventory?.FindItem(i => i.Prefab.Identifier == loaded && i.Condition > 0f && i.ParentInventory != inside, recursive: true);
+            if (fill == null) { how = $"沒有{ItemName(loaded)}可以裝進{item.Name}"; return false; }
+            if (first != null && !m.Inventory.TryPutItem(first, m, CharacterInventory.AnySlot)) { first.Drop(m); }
+            if (inside.TryPutItem(fill, m)) { return true; }
+            how = $"{ItemName(loaded)}裝不進{item.Name}";
             return false;
         }
 
@@ -171,7 +194,7 @@ namespace CrewWorkPriorities
             if (now < op.NextUse) { return false; }
             var item = move.Move == Move.Close ? rules.Close : move.Step.Item;
             float before = Measure(op, v, move);
-            if (!Apply(op, item, move.Limb, out string how))
+            if (!Apply(op, item, move.Limb, out string how, move.Move == Move.Close ? default : move.Step.Loaded))
             {
                 StepLog(op, move, $" ✗ {how}", v, Color.Orange);
                 if (move.Move == Move.Close)
@@ -193,7 +216,8 @@ namespace CrewWorkPriorities
                 if (double.IsNaN(op.FirstCut)) { op.FirstCut = now; }
             }
             op.Pending = (move, before, now);
-            op.NextUse = now + UseEvery;
+            // An item that holds what it uses (Neurotrauma's sprayer) is at condition 0 for 2 s after every use.
+            op.NextUse = now + (move.Step?.Loaded.IsEmpty == false ? 3.0 : UseEvery);
             StepLog(op, move, $" …{how}", v, Color.LightBlue);
             return false;
         }

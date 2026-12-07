@@ -35,6 +35,44 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
+        /// The bot's objective its job runs through (<see cref="Rank"/> raises it): its leaks (seal), pumping out (pumps), its
+        /// repairs with the device among their targets (device, oxygen), the reactor's controls, its repairs or a rod swap
+        /// (power); null without a job or such an objective. Dispatched bots have no orders (<see cref="CanTake(Character)"/>).
+        /// </summary>
+        internal static AIObjective DutyObjective(AIObjectiveManager manager, Character c)
+        {
+            var duty = DutyOf(c, out var item);
+            if (duty == Duty.None || manager == null) { return null; }
+            foreach (var o in manager.Objectives)
+            {
+                if (o.Abandon || o.IsCompleted) { continue; }
+                bool carries = duty switch
+                {
+                    Duty.Seal => o is AIObjectiveFixLeaks,
+                    Duty.Pumps => o is AIObjectivePumpWater,
+                    Duty.Power => (o is AIObjectiveOperateItem op && op.Component?.Item == item) || (o is AIObjectiveRepairItems r && r.Targets.Contains(item)) || o is AIObjectiveSwapRod,
+                    _ => o is AIObjectiveRepairItems repairs && item != null && repairs.Targets.Contains(item)
+                };
+                if (carries) { return o; }
+            }
+            return null;
+        }
+
+        /// <summary>The bot acts on its job: the objective it runs through is raised to the duty's priority (every duty boost is at least that).</summary>
+        internal static bool Acting(Character c) =>
+            c?.AIController is HumanAIController ai && DutyObjective(ai.ObjectiveManager, c) is AIObjective o && o.Priority >= DutyPriority - 0.01f;
+
+        /// <summary>
+        /// After damage control (<see cref="DamageControl.SealTail"/>): while a known breach still lets water into a dry room,
+        /// sealing stays ahead of routine repairs (56 against at most 55). Not with the dispatch off (2.17.1 as it was).
+        /// </summary>
+        internal static float TailRank(AIObjective o, float p) => !Settings.Enabled ? p : TailRank(o is AIObjectiveFixLeaks, o is AIObjectiveRepairItems, p, DamageControl.DryBreaches);
+
+        /// <summary>The tail's ranks on plain numbers. Checked by cwp:selftest.</summary>
+        internal static float TailRank(bool leaks, bool repairs, float p, int dry) =>
+            dry <= 0 ? p : leaks ? Math.Max(p, Config.TopPriority - Config.Step) : repairs ? RepairCeiling(p, dry) : p;
+
+        /// <summary>
         /// The hand of a reactor that isn't producing: the job if it has the power job, else the lowest (dispatch on,
         /// damage control running); otherwise as before, right after its first task. A hand the dispatch can't give
         /// jobs to (only picked when nobody else could) also runs it as before, or nobody would.

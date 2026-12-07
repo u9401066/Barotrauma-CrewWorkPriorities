@@ -200,8 +200,17 @@ namespace CrewWorkPriorities
         /// where it can breathe without gear: vanilla's finding safety, let go first for air, fetched a mask through the
         /// flames and was turned round in them, back and forth (2.18.0 review); with nowhere like that it is vanilla's
         /// (<see cref="AirFirst"/>). <paramref name="avoid"/>: rooms the go-to just gave up on. True: a spot; false: a room or nothing.
+        /// Not into a compartment being shut in (<see cref="ContainedArea"/>; with nowhere else, as before), and with
+        /// <paramref name="keepOut"/> (leaving a contained compartment) never into that one.
         /// </summary>
-        internal static bool EscapeSpot(Character c, out float x, out Hull room, bool floor = true, Hull keep = null, ICollection<Hull> avoid = null)
+        internal static bool EscapeSpot(Character c, out float x, out Hull room, bool floor = true, Hull keep = null, ICollection<Hull> avoid = null, ICollection<Hull> keepOut = null)
+        {
+            var shut = keepOut ?? (containedArea.Count > 0 ? containedArea : null);
+            if (FindEscape(c, out x, out room, floor, keep, avoid, shut) || room != null || keepOut != null || shut == null) { return !float.IsNaN(x); }
+            return FindEscape(c, out x, out room, floor, keep, avoid, null);
+        }
+
+        private static bool FindEscape(Character c, out float x, out Hull room, bool floor, Hull keep, ICollection<Hull> avoid, ICollection<Hull> shut)
         {
             room = null;
             x = float.NaN;
@@ -209,10 +218,11 @@ namespace CrewWorkPriorities
             var ai = c.AIController as HumanAIController;
             bool air = ShortOfAir(c);
             // Flames below can reach up through a hatch: the spot has to be clear of every one of them.
-            bool Clear(float at) => !InDanger(new Vector2(at, y), margin) && (!air || Breathable(ai, Hull.FindHull(new Vector2(at, y), c.CurrentHull)));
+            bool Clear(float at) => !InDanger(new Vector2(at, y), margin) && (!air || Breathable(ai, Hull.FindHull(new Vector2(at, y), c.CurrentHull))) &&
+                (shut == null || !shut.Contains(Hull.FindHull(new Vector2(at, y), c.CurrentHull)));
             if (floor) { x = ClearSpot(c, margin, hold, Clear); }
             if (!float.IsNaN(x)) { return true; }
-            room = keep != null && keep != c.CurrentHull && Fits(c, keep, ai, null, air, avoid) ? keep : WayOff(c, margin, hold, air, avoid);
+            room = keep != null && keep != c.CurrentHull && Fits(c, keep, ai, null, air, avoid, shut) ? keep : WayOff(c, margin, hold, air, avoid, shut);
             if (room != null) { return false; }
             if (floor) { x = ClearSpot(c, margin, 0f, Clear); }
             return !float.IsNaN(x);
@@ -230,7 +240,7 @@ namespace CrewWorkPriorities
         /// (Meltdown.Trapped) counts <see cref="DeadEnd"/> farther and the search goes on past it (live run 128: the
         /// escape took three bots into the engine room under the burning reactor room, and they were caught there).
         /// </summary>
-        private static Hull WayOff(Character c, float margin, float hold, bool air, ICollection<Hull> avoid)
+        private static Hull WayOff(Character c, float margin, float hold, bool air, ICollection<Hull> avoid, ICollection<Hull> shut)
         {
             var start = c.CurrentHull;
             if (start == null) { return null; }
@@ -246,7 +256,9 @@ namespace CrewWorkPriorities
             Hull best = null;
             float bestScore = float.MaxValue;
             bool bestClear = false;
-            for (int depth = 0; depth < 3 && !(bestClear && !(blast && Meltdown.Trapped(best))); depth++)
+            // Out of a contained compartment the way may be longer (through its rooms without doors).
+            int depths = shut == null ? 3 : Math.Max(3, shut.Count + 2);
+            for (int depth = 0; depth < depths && !(bestClear && !(blast && Meltdown.Trapped(best))); depth++)
             {
                 var next = new List<Hull>();
                 foreach (var hull in frontier)
@@ -267,7 +279,7 @@ namespace CrewWorkPriorities
                 }
                 foreach (var h in next)
                 {
-                    if (!Fits(c, h, ai, gear, air, avoid)) { continue; }
+                    if (!Fits(c, h, ai, gear, air, avoid, shut)) { continue; }
                     var (cost, at) = way[h];
                     float score = cost + Vector2.Distance(at, h.WorldPosition);
                     bool clear = !InReachLater(h.WorldPosition, h, margin, SecondsOut(score, speed) + hold);
@@ -290,11 +302,11 @@ namespace CrewWorkPriorities
         /// none vanilla's go-to stands still in front of: one finding safety found unreachable (3 s a try whatever the bot
         /// ignores, two tries in the flames: 2.18.0 review), one too low to stand in (finding safety leaves those out too),
         /// one that needs diving gear the bot doesn't have (AIObjectiveGoTo without getting gear). Short of air
-        /// (<paramref name="air"/>): one it can breathe in without gear.
+        /// (<paramref name="air"/>): one it can breathe in without gear. None in <paramref name="shut"/> (a compartment being shut in).
         /// </summary>
-        private static bool Fits(Character c, Hull h, HumanAIController ai, bool? gear, bool air, ICollection<Hull> avoid)
+        private static bool Fits(Character c, Hull h, HumanAIController ai, bool? gear, bool air, ICollection<Hull> avoid, ICollection<Hull> shut = null)
         {
-            if (h == null || h.FireSources.Count > 0 || (avoid != null && avoid.Contains(h)) || (ai != null && ai.UnreachableHulls.Contains(h))) { return false; }
+            if (h == null || h.FireSources.Count > 0 || (avoid != null && avoid.Contains(h)) || (shut != null && shut.Contains(h)) || (ai != null && ai.UnreachableHulls.Contains(h))) { return false; }
             if (h.Rect.Height < ConvertUnits.ToDisplayUnits(c.AnimController.ColliderHeightFromFloor) * 2f || InDanger(h.WorldPosition, 0f, h)) { return false; }
             bool hasGear = !air && (gear ?? HumanAIController.HasDivingGear(c));
             if (ai != null && ai.NeedsDivingGear(h, out _) && !hasGear) { return false; }

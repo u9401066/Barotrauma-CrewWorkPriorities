@@ -251,8 +251,14 @@ namespace CrewWorkPriorities
         private static void RepeatRules(Character p, Character u, Dictionary<Affliction, float> t)
         {
             bool clean = !MedicalKnowledge.NeedsCare(p);
-            if (Afflict(p, "neurotrauma", 40f, t) != null)
+            // 2.20.0: mannitol only by a caregiver with medical 60, blood pressure 70 or more and hypoxemia 30 or less.
+            float hadSkill = u.Info?.Job?.GetSkillLevel(MedicalSkillId) ?? 0f;
+            if (u.Info?.Job != null && hadSkill < 60f) { u.Info.SetSkillLevel(MedicalSkillId, 70f); }
+            try
             {
+            if (Afflict(p, "neurotrauma", 40f, t) != null && Afflict(p, "bloodpressure", 100f, t) != null)
+            {
+                Afflict(p, "hypoxemia", 0f, t);
                 var offered = Ask(p, u, null);
                 bool before = Offers(offered, "mannitol");
                 bool careBefore = MedicalKnowledge.NeedsCare(p);
@@ -262,6 +268,8 @@ namespace CrewWorkPriorities
                 if (clean) { Check("甘露醇還在作用：醫官不會守著病人（NeedsCare）", careBefore && !MedicalKnowledge.NeedsCare(p), $"之前 {careBefore}，之後 {MedicalKnowledge.NeedsCare(p)}"); }
                 Restore(t, p);
             }
+            }
+            finally { if (u.Info?.Job != null) { u.Info.SetSkillLevel(MedicalSkillId, hadSkill); } }
             if (Afflict(p, "bloodloss", 35f, t) == null) { return; }
             var fluids = Ask(p, u, null);
             Check("失血 35：食鹽水、林格氏液都可以，血袋還不用", Offers(fluids, "antibloodloss1") && Offers(fluids, "ringerssolution") && !Offers(fluids, "antibloodloss2"), Offered(fluids));

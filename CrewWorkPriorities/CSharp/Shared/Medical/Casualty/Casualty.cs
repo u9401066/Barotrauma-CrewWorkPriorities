@@ -18,6 +18,9 @@ namespace CrewWorkPriorities
     ///   chase it through the fight.
     /// Its own first aid (<see cref="SelfAid"/>), fires, diving gear and fleeing still come first. Over once vitality is
     /// back above <see cref="RecoveredVitality"/> and the bleeding has stopped.
+    /// With Neurotrauma (2.20.0) its vital signs count too (<see cref="Triage.OffDuty"/>): organ failure, an abdominal
+    /// infection, sepsis or an arrest take the bot off duty at any vitality, and it isn't sent back while they last (in
+    /// play "stable at 75 %, back to work" was said with the heart, lungs, liver and kidneys at 100). Steering is left too.
     /// </summary>
     internal static class Casualty
     {
@@ -37,7 +40,13 @@ namespace CrewWorkPriorities
             public double Since;
             public bool Retreated;
             public AIObjectiveSeekCare Seek;
+            /// <summary>Taken off duty by Neurotrauma's signs alone; when it first looked fit again (NaN: not yet).</summary>
+            public bool BySigns;
+            public double FitSince = double.NaN;
         }
+
+        /// <summary>Back from the signs only after looking fit this long (a rising sign flips on and off from second to second).</summary>
+        private const double SignsSettle = 10.0;
 
         private static readonly Dictionary<Character, State> states = new Dictionary<Character, State>();
 
@@ -57,11 +66,18 @@ namespace CrewWorkPriorities
             }
             float vitality = AIObjectiveRescueAll.GetVitalityFactor(c);
             bool wounded = states.TryGetValue(c, out var state);
+            // Neurotrauma's signs that keep it off duty whatever the vitality (critical, or serious and getting worse).
+            var signs = Triage.VitalsOf(c);
             if (wounded)
             {
-                if (vitality >= RecoveredVitality && c.Bleeding < StoppedBleeding && !Triage.Urgent(c))
+                bool recovered = Recovered(vitality, c.Bleeding, Triage.Urgent(c), signs);
+                if (!recovered || !state.BySigns) { state.FitSince = double.NaN; }
+                else if (double.IsNaN(state.FitSince)) { state.FitSince = Timing.TotalTime; }
+                if (recovered && state.BySigns && Timing.TotalTime - state.FitSince < SignsSettle) { recovered = false; }
+                if (recovered)
                 {
-                    End(c, manager, $"傷勢穩定了（生命 {vitality:0}%）→ 回去工作");
+                    // What is left doesn't get worse by itself (an old organ damage, gangrene): back to work, the medic knows.
+                    End(c, manager, signs.Serious ? $"傷勢穩定了（生命 {vitality:0}%；還有 {signs.Text}，不會自己惡化）→ 回去工作" : $"傷勢穩定了（生命 {vitality:0}%）→ 回去工作");
                     return;
                 }
             }
@@ -69,13 +85,20 @@ namespace CrewWorkPriorities
             {
                 // Hypoxia alone is for diving gear and fresh air, not for the medic.
                 bool fading = Triage.Urgent(c) && c.Oxygen > 50f;
-                if (vitality >= WoundedVitality && c.Bleeding <= Triage.SevereBleeding && !fading) { return; }
+                if (!Unfit(vitality, c.Bleeding, fading, signs)) { return; }
                 state = new State { Since = Timing.TotalTime };
                 states[c] = state;
                 var medic = Caregiver(c);
-                DebugConsole.NewMessage($"[CWP 傷兵] {c.Name} 重傷（生命 {vitality:0}%、出血 {c.Bleeding:0}{(Triage.Describe(c) is string left ? $"、{left}" : "")}，在 {Storage.HullName(c.CurrentHull)}）→ 先退下來" +
+                bool quiet = signs.OffDuty && vitality >= WoundedVitality && c.Bleeding <= Triage.SevereBleeding && !fading;
+                state.BySigns = quiet;
+                string how = quiet
+                    ? $"傷勢嚴重（{signs.Text}；生命 {vitality:0}%，Neurotrauma 的傷不扣生命"
+                    : $"重傷（生命 {vitality:0}%、出血 {c.Bleeding:0}{(Triage.Describe(c) is string left ? $"、{left}" : "")}{(signs.Serious ? $"、{signs.Text}" : "")}";
+                DebugConsole.NewMessage($"[CWP 傷兵] {c.Name} {how}，在 {Storage.HullName(c.CurrentHull)}）→ 先退下來" +
                     (medic != null ? $"找 {medic.Name} 治療，手上的工作先放著" : "，船上沒有能治療的人，靠自己身上的藥"), Color.Orange);
-                Speech.Say(c, Talk.Help, Topic.Medic, medic != null ? $"我傷得很重，先退下來找{medic.DisplayName}包紮！" : "我傷得很重，先退下來！", $"cwpwounded{c.ID}", 60f, fresh: true);
+                Speech.Say(c, Talk.Help, Topic.Medic, quiet
+                    ? (medic != null ? $"我身體很不對勁（{signs.Text}），先退下來找{medic.DisplayName}看！" : $"我身體很不對勁（{signs.Text}），先退下來！")
+                    : medic != null ? $"我傷得很重，先退下來找{medic.DisplayName}包紮！" : "我傷得很重，先退下來！", $"cwpwounded{c.ID}", 60f, fresh: true);
             }
 
             // Out of the fight: vanilla's own retreat (away from the enemy, to a safer room).
@@ -103,6 +126,14 @@ namespace CrewWorkPriorities
                 manager.AddObjective(state.Seek);
             }
         }
+
+        /// <summary>Taken off duty (pure): badly hurt, bleeding hard, passing out soon, or unfit by Neurotrauma's signs.</summary>
+        internal static bool Unfit(float vitality, float bleeding, bool fading, Triage.Vitals signs) =>
+            vitality < WoundedVitality || bleeding > Triage.SevereBleeding || fading || signs.OffDuty;
+
+        /// <summary>Back to work (pure): vitality back, bleeding stopped, nothing urgent, no sign that keeps it off duty.</summary>
+        internal static bool Recovered(float vitality, float bleeding, bool urgent, Triage.Vitals signs) =>
+            vitality >= RecoveredVitality && bleeding < StoppedBleeding && !urgent && !signs.OffDuty;
 
         private static void End(Character c, AIObjectiveManager manager, string why)
         {
@@ -142,7 +173,8 @@ namespace CrewWorkPriorities
                 case AIObjectiveFightIntruders:
                     return true;
                 case AIObjectiveOperateItem op:
-                    return op.Component is Turret;
+                    // The turrets, and the helm (a serious patient steered for 12 minutes in play).
+                    return op.Component is Turret || op.Component is Steering;
             }
             if (Managed.TryGet(objective, out var info)) { return info.Kind != GearKind.Dive && !info.Medical; }
             return false;

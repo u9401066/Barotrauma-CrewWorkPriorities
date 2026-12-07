@@ -253,6 +253,10 @@ namespace CrewWorkPriorities
                 {
                     priority = Math.Max(priority, Config.TopPriority - Config.Step / 2f);
                 }
+                // A caregiver with a serious patient (Neurotrauma's signs, at any vitality) or an urgent one: above battle
+                // stations, stowing, crafting and restocking, below the downed, orders and escaping (FirstAidRules).
+                bool seriousCare = WorldState.IsCaregiver(character) && patients.Any(t => !Triage.Held(t) && (Triage.Serious(t) || Patients.IsUrgentPatient(t)));
+                if (seriousCare) { priority = Math.Max(priority, FirstAidRules.SeriousCarePriority); }
                 // Standing in for the medic: first aid comes right after the bot's first task.
                 else if (patients.Count > 0 && character == WorldState.ActingMedic)
                 {
@@ -262,11 +266,12 @@ namespace CrewWorkPriorities
                 // to give them meanwhile and nobody else worse off: the blood first, else the medic stood by them for 150 s.
                 if (BloodBank.HoldsFirstAid(character, patients)) { priority = Math.Min(priority, BloodBank.EmergencyPriority - 0.5f); }
                 // Gunners at battle stations leave first aid to the crew kept back for it.
-                if (Gunnery.HoldsPost(character) && Gunnery.Reserve > 0) { priority = Math.Min(priority, Gunnery.Settings.CombatPriority - 0.1f); }
+                if (Gunnery.HoldsPost(character) && Gunnery.Reserve > 0 && !seriousCare) { priority = Math.Min(priority, Gunnery.Settings.CombatPriority - 0.1f); }
             }
             else if (__instance is AIObjectiveFightIntruders defend)
             {
-                if (RescueFight.Urgent(defend, character)) { priority = Math.Max(priority, Math.Min(Config.TopPriority + 0.75f, AIObjectiveManager.LowestOrderPriority - 0.1f)); }
+                // A crewmate down by the intruder, or this bot is the armed one that clears a breached room before anyone seals it (SealGuard).
+                if (RescueFight.Urgent(defend, character) || SealGuard.Clears(character)) { priority = Math.Max(priority, Math.Min(Config.TopPriority + 0.75f, AIObjectiveManager.LowestOrderPriority - 0.1f)); }
             }
             else if (reactor != null)
             {
@@ -285,6 +290,8 @@ namespace CrewWorkPriorities
             }
             // Damage control: the job each bot was given by the clocks (Dispatch), or 2.17.1's base-first order.
             else if (DamageControl.Active) { priority = Dispatch.Rank(__instance, character, priority); }
+            // Damage control over with a breach into a dry room still open: sealing stays ahead of routine repairs (live run 128).
+            else if (DamageControl.SealTail) { priority = Dispatch.TailRank(__instance, priority); }
             Set(__instance, ref __result, priority);
         }
 

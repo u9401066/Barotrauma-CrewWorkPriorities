@@ -27,9 +27,10 @@ namespace CrewWorkPriorities
         /// told over the radio, shown on a status monitor, alarm) is reported, whatever its condition.
         /// Targets a bot gave up on stay ignored forever in vanilla: critical patients are retried every
         /// <see cref="PatientRetryInterval"/> seconds, and during damage control critical devices and leaks every
-        /// <see cref="IgnoreRetryInterval"/> seconds.
+        /// <see cref="IgnoreRetryInterval"/> seconds (leaks also after it, while one into a dry room is still open:
+        /// <see cref="DamageControl.SealTail"/>).
         /// </summary>
-        private static void RevealTargets(AIObjective objective, Character character, bool retryIgnored, bool retryPatients)
+        private static void RevealTargets(AIObjective objective, Character character, bool retryDevices, bool retryLeaks, bool retryPatients)
         {
             if (objective.objectiveManager.IsOrder(objective)) { return; }
             if (objective is AIObjectiveRepairItems repair)
@@ -56,7 +57,7 @@ namespace CrewWorkPriorities
                     if (!item.Repairables.Any(r => r.IsBelowRepairThreshold) || !Awareness.Knows(character, Awareness.Kind.Device, item)) { continue; }
                     if (AIObjectiveRepairItems.IsValidTarget(item, character)) { repair.ReportedTargets.Add(item); }
                 }
-                if (retryIgnored) { IgnoreList(repair)?.RemoveWhere(DamageControl.IsCritical); }
+                if (retryDevices) { IgnoreList(repair)?.RemoveWhere(DamageControl.IsCritical); }
             }
             else if (objective is AIObjectiveFixLeaks leaks)
             {
@@ -64,7 +65,7 @@ namespace CrewWorkPriorities
                 {
                     if (AIObjectiveFixLeaks.IsValidTarget(gap, character) && Awareness.Knows(character, Awareness.Kind.Breach, gap)) { leaks.ReportedTargets.Add(gap); }
                 }
-                if (retryIgnored && IgnoreList(leaks) is HashSet<Gap> ignored) { RetryLeaks(character, ignored); }
+                if (retryLeaks && IgnoreList(leaks) is HashSet<Gap> ignored) { RetryLeaks(character, ignored); }
             }
             else if (objective is AIObjectiveRescueAll rescue)
             {

@@ -83,6 +83,10 @@ namespace CrewWorkPriorities
             public Identifier For;
             /// <summary>Only from this strength of <see cref="For"/> on (blood only from 45 blood loss)…</summary>
             public float From;
+            /// <summary>Only up to this strength of <see cref="For"/> (0: no limit; antibiotics clear an infection up to 20).</summary>
+            public float UpTo;
+            /// <summary>Only a caregiver (the medic or the acting medic) uses it (mannitol: anyone else only does harm).</summary>
+            public bool MedicOnly;
             /// <summary>…unless one of these is there (fibrillation, cardiac arrest).</summary>
             public string OrWith = "";
 
@@ -164,6 +168,7 @@ namespace CrewWorkPriorities
             holds.Clear();
             ignored.Clear();
             chronic.Clear();
+            chronicFrom.Clear();
             tableWarnings.Clear();
             bloodPacks.Clear();
             producers.Clear();

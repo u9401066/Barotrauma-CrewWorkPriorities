@@ -28,6 +28,8 @@ namespace CrewWorkPriorities
                 bool dry = TurretAmmo.IsDry(post.Gun.Item);
                 string reason = !WorldState.IsAvailable(bot) || !Config.IsManagedBot(bot) ? "無法行動"
                     : manager != null && Escort.HasActiveOrders(manager) ? "收到玩家指令"
+                    // Badly hurt, or unfit by Neurotrauma's signs at any vitality: off the gun, to the medic.
+                    : Casualty.IsWounded(bot) || Triage.OffDuty(bot) ? $"傷勢嚴重（{Triage.SignsText(bot) ?? $"生命 {AIObjectiveRescueAll.GetVitalityFactor(bot):0}%"}），先去治療"
                     : dry ? "砲塔沒彈藥了，船上也找不到備彈"
                     : lost ? LostReason(post.Gun, bot)
                     : post.Gun.Item.Removed || Taken(post.Gun, bot) ? "砲塔有人用了"
@@ -37,7 +39,7 @@ namespace CrewWorkPriorities
                 ReleasePost(bot, reason);
             }
             var crew = Character.CharacterList.Where(c => Config.IsManagedBot(c) && WorldState.IsAvailable(c) && WorldState.IsInside(c, mainSub) &&
-                ManagerOf(c) is AIObjectiveManager m && !Escort.HasActiveOrders(m)).ToList();
+                ManagerOf(c) is AIObjectiveManager m && !Escort.HasActiveOrders(m) && !Casualty.IsWounded(c) && !Triage.OffDuty(c)).ToList();
             int reserve = ReserveFor(crew.Count);
             bool Manable(Gun g) => !g.Item.Removed && g.Item.Condition > 0f && !Taken(g, null) && !TurretAmmo.IsDry(g.Item) &&
                 !(failed.TryGetValue(g.Item, out double until) && now < until);

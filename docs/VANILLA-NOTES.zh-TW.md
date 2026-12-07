@@ -95,6 +95,14 @@
 
 - **彈藥需求**可能寫成 `items=` 或 `tags=`。只有 `type="Contained"` 的需求才是彈藥；手電筒或瞄準鏡的插槽不算。
 - **射線被擋住時，原版會讓 bot 再靠近一點**，所以好幾個 bot 會擠在一起。
+- **原版開槍前只檢查一條線**（`AIObjectiveCombat.Attack`）：槍管朝向敵人 45°（加上 bot 的不準度）以內後，從武器到敵人位置的一條線上有沒有自己人的肢體。
+  同一隻敵人幾個 bot 開槍、在哪種房間，完全沒有限制。CWP 的近身混戰檢查真正的錐形，船內同一隻敵人只讓少數人開槍（`<CloseCombat roomshooters>`）。
+- **有戰鬥優先值的物品對 bot 都是武器，工具也是**：`GetWeaponPriority` 接受所有 `CombatPriority` 大於 0 的 `ItemComponent`，`RepairTool`
+  （焊槍、切割器）也算（只檢查 `UsableIn`）。完全沒有武器的 bot 會說沒有武器、改成 `CombatMode.Retreat`（`TryArm`）；
+  只有在自己隊伍的船上主動進攻（打入侵者）時改成去找武器。所以把工具當成「不是武器」，沒武器的 bot 就會退開。
+- **打入侵者的優先度不是 100 就是 0，而且最高 59**：`AIObjectiveFightIntruders.GetTargetPriority` 對保全、有命令、或船上沒有保全時是 100，
+  其他是 0（CWP 讓 profile 有列這項的人照樣加入）；它是 `AIObjectiveLoop`，沒有命令時最高到 59，所以 CWP 59.15 的工作（損管分派）或 59.2 的
+  砲塔崗位會排在它前面。補洞安全把一個帶武器的 bot 的打入侵者提到 59.75。
 - **昏迷的怪物通常不是目標**。除非會自行回復，否則原版會把它們從入侵者目標中移除；`WorldState.IsHostile` 也不算（會再爬起來的畫皮例外）。
   怪物死亡前常常已經昏迷，所以要判斷誰殺了什麼，請在 `Character.Kill` 的 prefix 裡處理。
 - **離玩家太遠的怪物會停止更新**。伺服器沒有玩家時，怪物不會移動，砲塔幾乎不會開火。
@@ -120,6 +128,14 @@
   所以重傷患者的分數可能一樣，即使其中一個剩下的時間少很多。`Triage` 改為比較剩餘時間。
 - **急救優先度是 100 減最低的生命係數**：生命 100% 的病人排 0，沒有人會去，所以不扣生命值的傷（NT 的器官損傷）
   除非有別的東西拉高優先度，否則永遠不會被處理。
+- **替別人急救最高 59，而且不救在忙的病人**：`AIObjectiveLoop` 把替別人急救的優先度最多拉到 59（自己才到 90），
+  所以 59.2 的砲塔崗位會贏。`IsValidTargetForAI` 不救「自己正在戰鬥、找安全處或急救」的 bot。裝了 Neurotrauma，
+  穿著潛水衣呼吸停止的船員會以 100 跑「找安全處」（`AIObjectiveFindSafety`：穿著潛水衣又缺氧），自己吃沒用的藥也算在治療：
+  醫官一直沒來（2.20.0 的死亡分析）。CWP 讓醫官有嚴重傷患時的急救是 59.35，並讓這種病人照樣算目標
+  （`NeurotraumaCare.FleesOnlyForBreath`、`SelfCareFutile`）。
+- **治療門檻預設 10**（`max(ActivationThreshold, 10)`）：低於它原版什麼都不給，所以 Neurotrauma 的腹腔感染（一劑抗生素只在 20 以下有效）
+  只有 10 到 20 這段能治。medical.xml 的 `from` 低於 10 時 CWP 會提早給。
+- **`Inventory.EmptySlotCount` 算的是「不是空的」格子**（`slots.Count(i => !i.Empty())`）。要用物品數和容量比。
 - **急救的人怎麼挑要用的東西**：對每個病症，用那個病症的部位問 `GetSuitableTreatments`（不在部位上的病症就不指定部位，
   所以全身的病症都算進去），再把每樣物品的分數乘上那個病症自己的 `GetTreatmentSuitability(item)`，最高的用在那個病症的部位上
   （不在部位上的就不指定部位）。所以因為手上傷口才可以用的物品，可能被挑去「治中風」、用在沒有部位的地方；如果在那裡沒有作用
@@ -174,6 +190,12 @@
   那個部位撐開到 99 時縫合還會順便治好動脈、主動脈破裂和內出血。引流管、針頭和器官刀直接比對部位類型，要給真正的軀幹或頭部
   （不是腰、下巴）。手術包的按鈕跑的是同一段程式、沒有物品（`NTItemsLoader.Get(id)`），伺服器先檢查使用者身上有手術包、
   `CanInteractWith(目標, 200)`。
+- **Neurotrauma 的腹腔清洗**（對照 2.0.14h1：`NTItemsData.cs` 的 `antisepticspray`、`NTAfflictionsToAdd.cs` 的 `caviclean` 與 `infectedcavity`、
+  `Surgical.xml`）：噴霧器看的是自己第一格裝的東西。裝食鹽水（`antibloodloss1`）、用在真正的軀幹上、病人腹腔感染至少 1、
+  `retractedskin` 99（它查的是任何部位第一個找到的）時，食鹽水用掉、軀幹加上 `caviclean`（醫療/2，至少 10）；沒有技能檢定，停滯袋裡不作用，
+  噴霧器每用一次耐久歸 0、2 秒後回滿。`caviclean` 每秒 +10，剛好到 100 時 Neurotrauma 的更新（每 2 秒）把它和感染一起清成 0。
+  縫合不管強度都會清掉 `caviclean`，所以感染清掉前縫合，清洗就白做了。第一格裝消毒水時噴霧器是治傷口感染。感染超過 20 時抗生素沒用、照樣變重，
+  70 以上開始引發敗血症。
 - **躺床**：對已經選取的副物品再 `TryInteract` 會取消選取（bot 又起來了）。有 `UserPos` 的 Controller 會先自己把使用者在 X 方向
   帶到位置（自己設 `TargetMovement`，並在 `OnActive` 效果之前就返回），AI 的轉向也在寫 `TargetMovement`：躺的時候要重設轉向。
   `Stun` 會清掉 `SelectedSecondaryItem` 和 `SelectedCharacter`。
@@ -198,12 +220,42 @@
   而自動排的工作 `Override` 是 false（命令者是 bot 自己，`IsCommanding` 只對玩家或 AI 艦長成立）。自動控溫開著時，
   它只成為上一位使用者（容許範圍跟著它的技能），並讓自動控溫在它站在控制台時加快 `Lerp(0.5, 2, 技能)` 倍（`Reactor.UpdateAutoTemp`）。
 - **反應爐關掉時熔毀計時照跑**：`Reactor.Update` 不管開關都呼叫 `UpdateFailures`，溫度降回容許範圍前計時都會往上加；
-  關掉後分裂率約每秒降到剩 1/e、渦輪更快。
+  關掉後分裂率約每秒降到剩 1/e、渦輪更快。降回範圍後計時每秒只退 1（上升是每秒 1–2），所以把 `MeltdownDelay` 調低到
+  已累積的計時以下，下一次過熱的那一幀就熔毀。
 - **通風口照樣送氧，門關不關都一樣**：製氧機照房間容量把產量分給每個通風口。關門擋得住火的蔓延（只經過開著的開口）和隔壁的空氣，擋不住通風口。
 - **`AnimController.GetCurrentSpeed` 是 sim 單位／秒**，火的位置和範圍是顯示單位（大 100 倍），相除前要先換算。
 - **bot 每秒只重排一次工作**（`HumanAIController.Update`：每次 `SortObjectives` 後 `SortTimer = 1`；0.225–0.375 秒的是
   `reactTimer`，只重算安全度和回報）。CWP 的每個 bot 的 hook 就在這時跑，所以逐個 bot 量的東西最多慢一秒；
-  `FireSafety` 在火附近會把 `SortTimer` 調低，原版戰鬥也這樣做。
+  `FireSafety` 在火附近會把 `SortTimer` 調低，原版戰鬥也這樣做。`SortTimer` 設 0.25 時每 17 格重排一次（0.25 − 15/60
+  在浮點數裡還比 0 大一點點），設成 0 就在下一格重排。在 `SortObjectives` 的 prefix（CWP 每個 bot 的 hook）裡加進去的目標，
+  同一次排序就會算出優先度、成為目前的目標，並在那一格開始動作。
+- **路徑只在路徑計時器跑完後才重新搜尋**（`IndoorsSteeringManager.CalculateSteeringSeek`：`findPathTimer < 0`，
+  人每次搜尋後重設成 1.0–1.2 秒）。新的走路不會重設它，在房間裡這段時間 bot 照舊的路走或站著不動。
+- **新起的火在起火點右邊 5 px、寬 10 px**（`FireSource` 建構子），`Size` 的 setter 和原版的成長都保持火的中心不動
+  （兩邊各移動寬度成長的一半）。
+- **逃生（FindSafety）用跑的**（`ForceRun`），房間安全度 ≤ 40 時優先度每秒加 100 × (1 − 安全度 / 100)：在著火的房間裡
+  大約一秒就超過 bot 手上的工作。
+- **打破牆段會爆開**（`Structure.AddDamage` → `SetDamage(createExplosionEffect: true)`）：通海的開口一次開大超過 0.25 時呼叫
+  `CreateWallDamageExplosion`：撕裂傷 5 × 開口（附近有別的破洞時較少）、範圍 500 × 開口 px、只在船內、不隨距離減弱、會暈眩。
+  撞到海底（`SubmarineBody.ApplyImpact`）會把船上所有人往後推、撞擊 5 以上給鈍器傷，並損壞撞擊點 撞擊 × 50 px 內的牆，
+  所以每個被撞開的牆段也會爆開。測試開破洞時用 `SetDamage(createExplosionEffect: false)`。反應爐 2000 px 的 EMP 帶輻射、
+  隨距離減弱。從破洞進來的水只往裡面推，不會把人吸出去。
+- **光有破洞原版不會去拿潛水裝備**：`NeedsDivingGear` 只把開超過 0.9 的通海開口算進去，而牆上的洞最多開 0.75；
+  只有水超過 60%、氧氣低於 31% 或有水壓才會。
+- **自動維修要成功率 0.4**：沒有命令時，`AIObjectiveRepairItems.GetTargetPriority`（整個迴圈）和 `AIObjectiveRepairItem.GetPriority`
+  都用 `GetTargetPriority(item, character, 0.4)`，而 `DegreeOfSuccess` = (技能 − 要求 + 100) / 200，所以技能比要求低 20 的 bot
+  自己什麼都不修。`IsValidTarget` 不看技能：裝置照樣在它的 `Targets` 裡，優先度 0。
+- **補漏水在焊槍可及距離的兩倍內永遠不會放棄**（`AIObjectiveFixLeak.Act`）：搆不到但在兩倍內時，走路（`CloseEnough` = 可及距離）
+  走到破洞下面就停；走完的路徑仍算有效（`AIObjectiveGoTo`），在那裡放棄的走路只會換一個新的。`RepairTool.CrewAIOperate` 5 秒後放棄，
+  但隔著卡住超過 90% 的門時根本不會開始。自動的 `AIObjectiveFixLeaks` 每個通海破洞只派一個 bot，它的忽略清單只在重新被選上時清掉（`OnSelected` → `Reset`），不會定時清。
+- **原版對補洞人數的限制**（`AIObjectiveFixLeaks.GetTargetPriority`，沒有命令時）：同一艘船已經有別的 bot 在補時，
+  「在補的人數 ≥ 這個 bot 的目標裡通海破洞數」、「超過 5 人在補」或「超過船上 bot 的四分之三」就是 0。`AIObjectiveFixLeak.GetPriority`
+  對別的 bot 正在補的那個洞是 0，別的 bot 在補通往同一間房（`FlowTargetHull`）的洞時乘 0.1。就這樣：完全不看房間裡或破洞外有沒有敵人，
+  也沒有「每間房幾個人」。2.19.1 以前 CWP 對損管調度指派補洞的人把第一條整個繞過，一個破洞派一個人。第一條算的是這個 bot 自己的目標，
+  所以目標只有一間房的破洞時，只要別處有同樣多的人在補就變成 0：補洞安全分到房間的人不受這一條限制（人數由補洞安全自己管）。
+- **「這個破洞是不是這個 bot 的目標」大約每秒問一次**（`AIObjectiveLoop`：每 1 / 優先度係數 秒用 `IsValidTarget` 重建目標清單，
+  被拿掉的目標的子工作再 1 秒內消失）。`AIObjectiveFixLeaks.IsValidTarget(gap, character, …)` 是靜態方法，bot 回報破洞前也問它；
+  CWP 在它的 postfix 讓 bot 不去某個破洞（擱置的、在火焰範圍內的、補洞安全沒分給它的房間）。
 - **火只燒得到沿著房間走得到的人**：`FireSource.DamageCharacters` 除了 `IsInDamageRange`，還要從火到人的
   `Hull.GetApproximateDistance` 不超過火寬 + 範圍 + 火焰高度。關著的門、開口小於 75% 都算不通，所以只看範圍會把牆後、門後、
   豎井上方太遠的人也算進去。
@@ -230,6 +282,18 @@
   （漏水的牆段乘 0.1，其他擋在中間的東西乘 0.1）。反應爐 750 px 範圍內、隔著反應堆機房地板的 bot 大約只受百分之一。
 - **管道（ductblock）也是門**（`doors.xml`），但是 `Impassable`：人過不去，只有水和空氣過得去。比 `AIController.MinGapSize`
   窄的開口原版的路徑也不走（`Gap.CanFitThrough`）。
+- **閒著的 bot 會把手上的東西收起來**（`HumanAIController.UnequipUnnecessaryItems`，每個反應週期）：目前和正在做的目標
+  允許時（`AllowAutomaticItemUnequipping`：閒著、抽水、充電、操作裝置），放不進格子也放不進袋子的手持物品會用
+  `AIObjectiveMoveItem` 收進櫃子。滅火器只能雙手拿（`Holdable` `RightHand+LeftHand`），所以滅火班一解散就馬上收起來。
+  `UnequipAutomatically` 為 false 的物品（職業裝備）不收；知道有火時，CWP 對手上的滅火器設成 false。
+- **重疊的火會合併**（`FireSource.UpdateAll`）：後面那團被移除，前面那團加寬到蓋住兩團。逐團量寬度變化時，合併會被當成變大
+  或變小；CWP 改量被蓋住的地板長度。
+- **滅火器沿著噴的方向作用**（`RepairTool`）：沿著瞄準的方向每十分之一長度取一點，熄滅離這些點 100 px 內的每團火，
+  到射線打到的東西為止；噴的人背後的火不受影響。
+- **火只會從火焰本體蓋到的、開著的開口蔓延**（`FireSource.TrySpreadToNearbyHulls`）：每 5 秒，每個這種開口 15%，
+  在隔壁房間離牆 20 px 處起一團新火。關上的門擋得住；火焰範圍照樣從開著的門燒過去。
+- **`DialogFindExtinguisher` 會延遲 2 秒才說**：bot 開始去拿滅火器時（`AIObjectiveExtinguishFire`），所以紀錄裡的
+  「得找個滅火器！」比開始拿晚 2 秒，不是開始噴的時候。
 
 ## 伺服器
 

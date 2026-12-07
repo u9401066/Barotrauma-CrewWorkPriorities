@@ -49,7 +49,63 @@ namespace CrewWorkPriorities
             Check("止痛藥劑量：中毒 0 + 鴉片 25 ≤ 30 可以，中毒 10 + 25 不行", Surgery.DoseOk(0f, 25f, 30f) && !Surgery.DoseOk(10f, 25f, 30f) && !Surgery.DoseOk(0f, 40f, 30f));
             PlannerChecks(rules, ops);
             StepMachineChecks(rules, ops);
+            CavityChecks(rules, ops);
             OperateLiveChecks(rules);
+        }
+
+        /// <summary>
+        /// The abdominal wash (2.20.0): planned only above 20 (antibiotics below), the sprayer with saline in it, waiting
+        /// for the infection (not the wash) before the suture, the knowledge row and the lock, who walks to the bed for it.
+        /// </summary>
+        private static void CavityChecks(MedicalKnowledge.SurgeryRulesRow rules, IReadOnlyList<MedicalKnowledge.OperationRow> ops)
+        {
+            var row = ops.FirstOrDefault(o => o.Id == "cavity");
+            Check("<Operation cavity>：腹腔感染超過 20、軀幹、裝食鹽水的噴霧器、狀態 caviclean、清醒的人也去病床",
+                row != null && row.From > 20f && row.From < 21f && row.Limb == "torso" && row.Awake && !row.Urgent && row.Steps.Count == 1 && row.Steps[0].Item == "antisepticspray" &&
+                row.Steps[0].Loaded == "antibloodloss1" && row.Steps[0].State == "caviclean" && row.Steps[0].Cures.Contains("infectedcavity".ToIdentifier()),
+                row == null ? "沒有這個術式" : $"from {row.From} {row.Limb} awake={row.Awake} steps={row.Steps.Count}");
+            if (row == null) { return; }
+            Surgery.OpPlan Plan(float strength) => Surgery.PlanFor(new[] { F("infectedcavity", strength) }, ops, _ => false, null);
+            var plan = Plan(40f);
+            Check("計畫：腹腔感染 40 → 軀幹、腹腔清洗；15、20 → 不開（抗生素）", plan.Limbs.Count == 1 && plan.Limbs[0].Limb == LimbType.Torso && plan.Limbs[0].Ops[0].Id == "cavity" &&
+                Plan(15f).Empty && Plan(20f).Empty && !Plan(21f).Empty, PlanText(plan));
+            var items = Surgery.ItemsFor(plan, rules);
+            Check("腹腔清洗要拿的：噴霧器、食鹽水、縫線各一", items.GetValueOrDefault("antisepticspray".ToIdentifier()) == 1 && items.GetValueOrDefault("antibloodloss1".ToIdentifier()) == 1 &&
+                items.GetValueOrDefault("suture".ToIdentifier()) == 1, string.Join(",", items.Select(p => $"{p.Key}×{p.Value}")));
+            var noSaline = Surgery.Restrict(plan, rules, 60f, i => i != "antibloodloss1", 30f, 45f);
+            Check("沒有食鹽水 → 不做、寫出缺什麼；醫療 30 就能做（沒有技能檢定）", noSaline.Empty && noSaline.Skipped.Any(x => x.Contains("缺")) && !Surgery.Restrict(plan, rules, 30f, _ => true, 30f, 45f).Empty, PlanText(noSaline));
+            var pr = new Surgery.OpProgress();
+            pr.Opened.Add(LimbType.Torso);
+            var v = new Surgery.OpView { Numb = true, NumbToStart = true, Safe = true };
+            foreach (var s in new[] { "surgeryincision", "clampedbleeding", "retractedskin" }) { v.Set(s.ToIdentifier(), LimbType.Torso, 100f); }
+            var (infection, wash) = (("infectedcavity".ToIdentifier(), LimbType.None), ("caviclean".ToIdentifier(), LimbType.Torso));
+            v.Levels[infection] = 40f;
+            var spray = Surgery.Next(plan, rules, pr, v);
+            pr.Uses[spray.Key] = 1;
+            v.Levels[wash] = 40f;
+            var wait = Surgery.Next(plan, rules, pr, v);
+            v.Levels[wash] = 100f;
+            var full = Surgery.Next(plan, rules, pr, v);
+            (v.Levels[wash], v.Levels[infection]) = (0f, 0f);
+            var close = Surgery.Next(plan, rules, pr, v);
+            Check("步驟：撐開後噴 → 清洗 40 等 → 清洗 100、感染還在照等（先縫會把清洗清掉）→ 感染清掉才縫合",
+                spray.Move == Surgery.Move.Use && spray.Step?.Item == "antisepticspray" && wait.Move == Surgery.Move.Wait && full.Move == Surgery.Move.Wait && close.Move == Surgery.Move.Close,
+                $"{spray} → {wait} → {full} → {close}");
+            v.Levels[infection] = 40f;
+            var again = Surgery.Next(plan, rules, pr, v);
+            Check("步驟：清洗沒了、感染還在、已經噴過（上限 1 次）→ 縫合，不一直用食鹽水；噴了以後 caviclean 出現才算有作用",
+                again.Move == Surgery.Move.Close && Surgery.Worked(spray, 0f, 31f, rules) && !Surgery.Worked(spray, 0f, 0f, rules), again.ToString());
+            var remedy = MedicalKnowledge.RemediesFor("infectedcavity".ToIdentifier()).FirstOrDefault(r => r.Item == "antisepticspray");
+            Check("medical.xml：腹腔感染超過 20 → 要先撐開的噴霧器條目（「還剩」說要開刀）；開刀中鎖住噴霧器",
+                remedy != null && remedy.From > 20f && remedy.Requires.Contains("retractedskin") && rules.Lock.Contains("antisepticspray".ToIdentifier()),
+                remedy == null ? "沒有條目" : $"from {remedy.From} requires {remedy.Requires}");
+            if (AfflictionPrefab.Prefabs.TryGet("infectedcavity".ToIdentifier(), out var prefab))
+            {
+                Check("清醒的人：腹腔感染 40 自己去病床等開刀、15 不去（抗生素）", MedicalKnowledge.AwakeOperation(prefab.Instantiate(40f)) && !MedicalKnowledge.AwakeOperation(prefab.Instantiate(15f)));
+            }
+            var high = Triage.Classify(Strengths(("infectedcavity", 40f)), Strengths(("infectedcavity", 40f)));
+            var low = Triage.Classify(Strengths(("infectedcavity", 10f)), Strengths(("infectedcavity", 10f)));
+            Check("生命徵象：腹腔感染 40 說「藥沒用了，要開刀」、10 不說", high.Text.Contains("要開刀") && !low.Text.Contains("要開刀") && high.OffDuty, $"{high.Text}｜{low.Text}");
         }
 
         private static Surgery.Finding F(string id, float strength, LimbType limb = LimbType.None) => new Surgery.Finding(id.ToIdentifier(), strength, limb);

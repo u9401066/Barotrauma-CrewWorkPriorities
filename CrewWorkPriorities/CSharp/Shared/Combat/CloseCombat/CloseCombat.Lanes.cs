@@ -118,16 +118,19 @@ namespace CrewWorkPriorities
             }
             var projectile = (component as RangedWeapon)?.FindProjectile();
             var inLane = new List<(Character C, bool Lower)>();
+            // In a crowded room: crewmates on the move get a wider berth, less risk is accepted, no rounds through anyone.
+            bool crowd = Crowded(bot, enemy);
             foreach (var c in Friends(bot, enemy, muzzle, length + MaxLimbRadius))
             {
                 // friendlyfire="false" rounds fly through teammates.
                 if (projectile != null && !projectile.FriendlyFire && c.IsFriendly(bot)) { continue; }
-                if (!InCone(c, muzzle, heading, spread, length, out bool lower, Drift(bot, c)) || !bot.CanSeeTarget(c, weapon)) { continue; }
+                if (!InCone(c, muzzle, heading, spread, length, out bool lower, Drift(bot, c, crowd)) || !bot.CanSeeTarget(c, weapon)) { continue; }
                 inLane.Add((c, lower));
             }
             if (inLane.Count == 0) { return null; }
-            if (component is RangedWeapon gun && Settings.FriendlyRisk > 0f &&
-                Risk(bot, enemy, inLane.Select(f => f.C), muzzle, heading, gun, projectile, length) <= RiskPerShot(gun))
+            float accepted = AcceptedRisk(crowd, Settings.FriendlyRisk, Settings.CrowdRisk);
+            if (component is RangedWeapon gun && accepted > 0f &&
+                Risk(bot, enemy, inLane.Select(f => f.C), muzzle, heading, gun, projectile, length, crowd) <= RiskPerShot(gun, accepted))
             {
                 return null;
             }

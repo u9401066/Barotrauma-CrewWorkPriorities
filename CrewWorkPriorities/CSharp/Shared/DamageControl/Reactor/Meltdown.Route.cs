@@ -15,7 +15,10 @@ namespace CrewWorkPriorities
     /// take bots into them when there is another room. The way itself (<see cref="Route"/>): fire-free first, then out of
     /// the blast's reach in a room partly inside it, then through the flames (as they will be when the bot gets there)
     /// only while it holds out for the crossing with the escape margin and a second more to spare, else wait at the
-    /// farthest fire-free spot (<see cref="Choose"/>).
+    /// farthest fire-free spot (<see cref="Choose"/>). A spot out of the blast's reach in a room that leads on only through
+    /// rooms wholly inside it (<see cref="Pocketed"/>) is the last of these for a bot without a suit: live run 135, the
+    /// engine bay behind K-01's reactor room, breached by the blast, its only way out through the burning, flooding
+    /// reactor room; the bot waiting there survived the blast and was crushed 9 s later.
     /// </summary>
     internal static partial class Meltdown
     {
@@ -146,15 +149,7 @@ namespace CrewWorkPriorities
             {
                 var hulls = Hull.HullList.Where(h => h.Submarine == item.Submarine).ToList();
                 if (!hulls.Any(Burning)) { continue; }
-                var index = new Dictionary<Hull, int>();
-                for (int i = 0; i < hulls.Count; i++) { index[hulls[i]] = i; }
-                var edges = new List<(int, int)>();
-                foreach (var gap in Gap.GapList)
-                {
-                    if (gap.Submarine != item.Submarine || !FireSafety.Passes(gap, minGap)) { continue; }
-                    var linked = gap.linkedTo.OfType<Hull>().Where(index.ContainsKey).ToList();
-                    if (linked.Count == 2) { edges.Add((index[linked[0]], index[linked[1]])); }
-                }
+                var edges = Edges(hulls, minGap);
                 var burning = hulls.Select(Burning).ToArray();
                 var safe = hulls.Select(h => Beyond(h, item) || Outside(h, item)).ToArray();
                 var clear = Cut(hulls.Count, edges, i => burning[i], i => safe[i]);
@@ -176,6 +171,8 @@ namespace CrewWorkPriorities
             public Hull Room;
             public Vector2 Spot;
             public float Seconds, FireSeconds, Life;
+            /// <summary>An Outside spot in a pocket behind the blast (<see cref="Pocketed"/>): taken only with no other way.</summary>
+            public bool Pocket;
         }
 
         /// <summary>
@@ -184,6 +181,8 @@ namespace CrewWorkPriorities
         /// (no escape halfway through), and none at all while the fire escape has just turned it back from one
         /// (<paramref name="refused"/>: the log says 10 s, so it is). <paramref name="keep"/>: the room it went for, kept
         /// while that is as good a way (the same tier of <see cref="Choose"/>). <paramref name="left"/>: seconds to the blast.
+        /// For a bot the pressure would crush, a spot in a pocket behind the blast comes after all of these, the crossing
+        /// too (<see cref="Pocketed"/>); one already standing out of the blast's reach with nothing better stays there.
         /// </summary>
         internal static Way Route(Character c, Item reactor, ICollection<Hull> avoid, Hull keep, float left, bool refused)
         {
@@ -193,6 +192,9 @@ namespace CrewWorkPriorities
             var free = Paths(c, fireFree: true);
             var any = Paths(c, fireFree: false);
             var rooms = new List<(Hull Room, WayKind Kind, Vector2 Spot, float Cost, float Fire, float Life)>();
+            var pockets = new List<(Hull Room, Vector2 Spot, float Cost)>();
+            HashSet<Hull> behind = null;
+            bool crushable = c.NeedsAir && !c.IsImmuneToPressure && !c.IsProtectedFromPressure && !HumanAIController.HasDivingSuit(c, 0f, requireOxygenTank: false);
             // The burn forecast once per burn strength (Triage's forecast isn't free).
             var lives = new Dictionary<float, float>();
             float Life(float burn) => burn <= 0f ? float.PositiveInfinity : lives.TryGetValue(burn, out float known) ? known
@@ -208,6 +210,11 @@ namespace CrewWorkPriorities
                     if (!beyond && !Outside(h, reactor)) { continue; }
                     var spot = beyond ? h.WorldPosition : FarSpot(h, reactor);
                     float walk = cost + Math.Abs(spot.X - at.X) + ClimbWeight * Math.Abs(spot.Y - at.Y);
+                    if (!beyond && crushable && (behind ??= Pockets(reactor, FireSafety.MinGap(c))).Contains(h))
+                    {
+                        if (fireFree) { pockets.Add((h, spot, walk)); }
+                        continue;
+                    }
                     rooms.Add((h, beyond ? WayKind.Beyond : WayKind.Outside, spot, walk, fireFree ? 0f : ToSeconds(firePx, speed), fireFree ? float.PositiveInfinity : Life(burn)));
                 }
             }
@@ -215,10 +222,25 @@ namespace CrewWorkPriorities
             float margin = refused ? float.PositiveInfinity : FireSafety.Settings.EscapeMargin + CrossSlack;
             // Keep the room it goes for while that is as good a way (a plan every half second doesn't send it back and forth).
             int pick = Choose(options, margin, keep == null ? -1 : rooms.FindIndex(r => r.Room == keep));
-            if (pick >= 0)
+            // Out of the blast's reach already and clear of the flames: only a fire-free way farther out is worth leaving for.
+            bool outNow = OutOfReach(c.WorldPosition, reactor) && !FireSafety.InDanger(c.WorldPosition, 0f, c.CurrentHull);
+            if (pick >= 0 && !(outNow && Tier(options[pick], margin) > 2))
             {
                 var r = rooms[pick];
                 return new Way { Kind = r.Fire > 0f ? WayKind.Cross : r.Kind, Room = r.Room, Spot = r.Spot, Seconds = FireSafety.SecondsOut(r.Cost, speed), FireSeconds = r.Fire, Life = r.Life };
+            }
+            if (outNow) { return new Way { Kind = WayKind.Outside, Room = c.CurrentHull, Spot = c.WorldPosition }; }
+            // Only a pocket behind the blast is left: out of the blast first, whatever comes after it.
+            if (pockets.Count > 0)
+            {
+                int at = keep == null ? -1 : pockets.FindIndex(p => p.Room == keep);
+                if (at < 0) { at = Enumerable.Range(0, pockets.Count).OrderBy(i => pockets[i].Cost).First(); }
+                return new Way { Kind = WayKind.Outside, Room = pockets[at].Room, Spot = pockets[at].Spot, Seconds = FireSafety.SecondsOut(pockets[at].Cost, speed), Pocket = true };
+            }
+            // Its own room burns elsewhere now (the fire came in behind it): on to its end out of the blast while the floor is clear.
+            if (OwnEnd(c, reactor, speed) is Vector2 end)
+            {
+                return new Way { Kind = WayKind.Outside, Room = c.CurrentHull, Spot = end, Seconds = FireSafety.SecondsOut(Math.Abs(end.X - c.WorldPosition.X), speed) };
             }
             // Nowhere out without too much fire: the fire-free spot farthest from the reactor, if farther than where it is.
             Hull far = null;
@@ -237,6 +259,7 @@ namespace CrewWorkPriorities
         }
 
         private static float ToSeconds(float px, float speed) => ConvertUnits.ToSimUnits(Math.Max(0f, px)) / Math.Max(0.5f, speed);
+
 
         /// <summary>
         /// The tier of a way out (<see cref="Choose"/>): 1 a room beyond the blast reached without fire in time (the walk ×

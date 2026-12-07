@@ -32,8 +32,11 @@ namespace CrewWorkPriorities
                     args: new[] { typeof(Hull), typeof(Character) });
                 // Before FireFighting's postfix on the same method (that one only tunes the extinguisher search).
                 p.Patch(typeof(AIObjectiveExtinguishFire), "Act", typeof(FireSafety), prefix: nameof(ExtinguishActPrefix), priority: Patcher.First);
-                // After vanilla has set the next re-rank a second away: bots near a fire are re-ranked four times a second.
+                // After vanilla has set the next re-rank a second away: bots near a fire are re-ranked four times a second, and
+                // on the next frame when the watch says they have to leave (FireSafety.Watch).
                 p.Patch(typeof(HumanAIController), nameof(HumanAIController.Update), typeof(FireSafety), postfix: nameof(BotUpdatePostfix), args: new[] { typeof(float) });
+                // A new flame is seen on the next frame, not when the fire list is next refreshed.
+                p.Patch(typeof(Hull), nameof(Hull.AddFireSource), typeof(FireSafety), postfix: nameof(AddFireSourcePostfix));
                 // The reactor's hand into its unsafe room (RearAid's postfix on the same getter only concerns first aid; both only ever set true).
                 p.Patch(typeof(AIObjective), "get_IgnoreUnsafeHulls", typeof(FireSafety), postfix: nameof(ReactorIgnoreUnsafePostfix));
             }
@@ -73,6 +76,10 @@ namespace CrewWorkPriorities
             public double SelectedAt = double.NegativeInfinity, Released = double.NegativeInfinity;
             /// <summary>The flames that reached it when it was last taken out, px wide in all (<see cref="FreshFromFire(Character, Item)"/>).</summary>
             public float FledWidth;
+            /// <summary>Last looked at by the per-frame watch, and last re-ranked by it (<see cref="Watch"/>).</summary>
+            public double WatchedAt = double.NegativeInfinity, ForcedAt = double.NegativeInfinity;
+            /// <summary>What decided the last escape (for the test harness).</summary>
+            public string Why = "";
         }
 
         private static readonly Dictionary<Character, State> states = new Dictionary<Character, State>();
@@ -94,6 +101,7 @@ namespace CrewWorkPriorities
             burnFactors.Clear();
             touchNotes.Clear();
             settled.Clear();
+            crossings.Clear();
             spots.Clear();
             spray = default;
             sprayAt = double.NegativeInfinity;
@@ -271,6 +279,8 @@ namespace CrewWorkPriorities
             // The escape still running (or holding the bot out)?
             if (s.Escape != null && (s.Escape.IsCompleted || s.Escape.Abandon || !manager.Objectives.Contains(s.Escape)))
             {
+                // Out of a contained compartment: its rooms are worked out afresh, now as shut in (KeptOut), not only their fire.
+                if (s.Escape.Evacuating && c.AIController is HumanAIController ai) { foreach (var h in containedArea) { ai.AskToRecalculateHullSafety(h); } }
                 s.Escape = null;
                 s.EscapedAt = now;
                 leaving.Remove(c);
@@ -283,7 +293,7 @@ namespace CrewWorkPriorities
                 s.Since = double.NaN;
                 s.Samples.Clear();
                 TouchedReactor(c, s, now);
-                if (s.Escape == null && Cornered(c, s, manager, now)) { StartEscape(c, s, manager, SecondsOut(OutDistance(c), c.AnimController.GetCurrentSpeed(useMaxSpeed: true)), false, true); }
+                if (s.Escape == null && Cornered(c, s, manager, now, out string why, out string kind)) { StartEscape(c, s, manager, SecondsOut(OutDistance(c), c.AnimController.GetCurrentSpeed(useMaxSpeed: true)), false, kind, why); }
                 return;
             }
             if (double.IsNaN(s.Since)) { s.Since = now; }
@@ -296,44 +306,43 @@ namespace CrewWorkPriorities
             float tOut = SecondsOut(OutDistance(c), speed);
             // Touched the controls in the flames and let go: straight out, not on to whatever comes next in them (live run 128:
             // the hand stayed to spray, 1.7 s in all).
-            if (s.Released == now) { StartEscape(c, s, manager, tOut, false, false); return; }
+            if (s.Released == now) { StartEscape(c, s, manager, tOut, false, "碰完控制台", null); return; }
             float down = SecondsToDown(c, BurnRate(c), measured: true);
             float life = down - tOut;
-            float allowed = now < s.AllowedUntil ? Math.Max(Settings.Exposure, s.Allowance) : Settings.Exposure;
+            float allowed = Allowed(s, now);
             bool tooLong = now - s.Since > allowed;
             bool tooHot = life < Settings.EscapeMargin;
-            if (!tooLong && !tooHot) { return; }
-            StartEscape(c, s, manager, tOut, tooHot, false);
-            DebugConsole.NewMessage($"[CWP 火場] {c.Name} 在火焰範圍內 {now - s.Since:0.0} 秒（{Storage.HullName(c.CurrentHull)}，火 {s.FledWidth:0}px，燒傷 {BurnRate(c):0.0}/s，" +
+            // The allowance is for walking past: standing or stopping in the flames, it leaves now (live run 128: 1.1 s in them first).
+            float rest = 0f;
+            bool stays = !tooLong && !tooHot && Stays(c, s, manager, now, allowed - (float)(now - s.Since), out rest);
+            if (!tooLong && !tooHot && !stays) { return; }
+            StartEscape(c, s, manager, tOut, tooHot, tooHot ? "撐不住" : stays ? "已在範圍內" : "超時", null);
+            DebugConsole.NewMessage(stays
+                ? $"[CWP 火場] {c.Name} 在火焰範圍內，照現在的走法 {rest:0.0} 秒後還在火裡（{Storage.HullName(c.CurrentHull)}，火 {s.FledWidth:0}px）→ 不等 {Settings.Exposure:0.#} 秒，先退出"
+                : $"[CWP 火場] {c.Name} 在火焰範圍內 {now - s.Since:0.0} 秒（{Storage.HullName(c.CurrentHull)}，火 {s.FledWidth:0}px，燒傷 {BurnRate(c):0.0}/s，" +
                 $"約 {Show(down)} 秒昏迷，出去要 {tOut:0.0} 秒）→ 退出{(tooHot ? "（撐不住）" : "")}", Color.Orange);
             if (tooHot) { Speech.Say(c, Talk.Alert, Topic.Damage, "火太大了，我先退出來！", "cwpfireout", 20f, fresh: true); }
         }
 
-        /// <summary>Takes the bot out of the flames (<see cref="AIObjectiveLeaveFire"/>): <paramref name="forLife"/>, it wouldn't have held out.</summary>
-        private static void StartEscape(Character c, State s, AIObjectiveManager manager, float tOut, bool forLife, bool early)
+        /// <summary>Seconds the bot may stay in the flames right now: <see cref="Settings.Exposure"/>, or more for an allowed job.</summary>
+        private static float Allowed(State s, double now) => now < s.AllowedUntil ? Math.Max(Settings.Exposure, s.Allowance) : Settings.Exposure;
+
+        /// <summary>
+        /// Takes the bot out of the flames (<see cref="AIObjectiveLeaveFire"/>): <paramref name="forLife"/>, it wouldn't have
+        /// held out; <paramref name="kind"/>, what decided it (for the test harness); <paramref name="why"/>, the log line for
+        /// leaving before the flames got to it (null: none); <paramref name="keepOut"/>, a contained compartment it leaves (<see cref="Evacuate"/>).
+        /// </summary>
+        private static void StartEscape(Character c, State s, AIObjectiveManager manager, float tOut, bool forLife, string kind, string why, HashSet<Hull> keepOut = null)
         {
-            s.Escape = new AIObjectiveLeaveFire(c, manager, tOut, c.CurrentHull);
+            s.Escape = new AIObjectiveLeaveFire(c, manager, tOut, c.CurrentHull, keepOut);
             s.ForLife = forLife;
+            s.Why = kind;
             s.FledWidth = Fires().Where(f => f.Submarine == c.Submarine && f.IsInDamageRange(c, f.DamageRange)).Sum(f => f.Size.X);
             manager.AddObjective(s.Escape);
             leaving.Add(c);
             escapes++;
-            if (early) { DebugConsole.NewMessage($"[CWP 火場] {c.Name} 所在的 {Storage.HullName(c.CurrentHull)} 火在變大，{EarlyLook:0.00} 秒內就燒到這裡 → 先退出", Color.Orange); }
+            if (why != null) { DebugConsole.NewMessage($"[CWP 火場] {c.Name} {why}", Color.Orange); }
         }
-
-        /// <summary>A bot not yet in the flames is taken out once their reach will get to it within this many seconds (a re-rank and turning round).</summary>
-        private const float EarlyLook = ReactTime + SortPeriod;
-
-        /// <summary>
-        /// Not in the flames yet, but in a burning room whose flames, growing as vanilla grows them, reach where the bot
-        /// stands within <see cref="EarlyLook"/>: it walks out now instead of being burned for the exposure time first
-        /// (live run 127: three flames set a 688 px room ablaze within 5 s, and vanilla's finding safety had walked a bot
-        /// into them meanwhile). Not a fire-fighter (vanilla leaves fire out of its safety, it stands clear by the
-        /// standoff), nor the reactor's hand on its allowed trip.
-        /// </summary>
-        private static bool Cornered(Character c, State s, AIObjectiveManager manager, double now) =>
-            c.CurrentHull is Hull hull && hull.FireSources.Count > 0 && now >= s.AllowedUntil && !IgnoresFire(manager) &&
-            InReachLater(c.WorldPosition, hull, 0f, EarlyLook);
 
         private static string Show(float seconds) => float.IsInfinity(seconds) || seconds > 999f ? "∞" : seconds.ToString("0");
 
@@ -360,27 +369,10 @@ namespace CrewWorkPriorities
             DebugConsole.NewMessage($"[CWP 火場] {c.Name} 碰過 {reactor.Item.Name} 的控制台（火焰範圍內）→ 放開，交給自動控溫，馬上退開", Color.LightBlue);
         }
 
-        /// <summary>
-        /// Every frame, after vanilla has set a bot's next re-rank up to a second away: a managed bot near a flame's reach
-        /// (from the first frame it gets there) or being taken out is re-ranked every <see cref="SortPeriod"/>, as
-        /// vanilla's own combat does (AIObjectiveCombat sets SortTimer to 0).
-        /// </summary>
-        public static void BotUpdatePostfix(HumanAIController __instance)
-        {
-            if (!On || (leaving.Count == 0 && Fires().Count == 0)) { return; }
-            try
-            {
-                var c = __instance.Character;
-                if (c == null || __instance.SortTimer <= SortPeriod || c.IsDead) { return; }
-                if ((leaving.Contains(c) || NearFire(c)) && Config.IsManagedBot(c)) { __instance.SortTimer = SortPeriod; }
-            }
-            catch (Exception e) { ModLog.Error("HumanAIController.Update (fire)", e); }
-        }
-
         /// <summary>For cwp_status.</summary>
         internal static string Summary() =>
             !Settings.Enabled ? "火場安全：關閉" :
-            $"火場安全：撤離 {escapes} 次、不派去 {refusals} 次、碰一下交給自動控溫 {touches} 次、撐不住留在外面 {holds} 次｜撤離中 {leaving.Count} 人｜圍堵中 {containing.Count} 間";
+            $"火場安全：撤離 {escapes} 次、不派去 {refusals} 次、碰一下交給自動控溫 {touches} 次、撐不住留在外面 {holds} 次｜撤離中 {leaving.Count} 人｜圍堵中 {containing.Count} 間、圍堵撤出 {evacuated} 人、判定翻轉 {flips} 次";
 
         /// <summary>A bot under orders is kept out of the fire it left (<see cref="AIObjectiveLeaveFire"/>), for cwp_status.</summary>
         internal static void HeldForLife() => holds++;
@@ -390,5 +382,8 @@ namespace CrewWorkPriorities
 
         /// <summary>For the test harness: how often the reactor's hand touched the controls in the flames this round.</summary>
         internal static int Touches => touches;
+
+        /// <summary>For the test harness: what decided the bot's last escape (預測, 原版找安全處往火裡帶, 已在範圍內, 超時, 撐不住…).</summary>
+        internal static string EscapeReason(Character c) => c != null && states.TryGetValue(c, out var s) ? s.Why : "";
     }
 }

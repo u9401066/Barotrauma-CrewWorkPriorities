@@ -83,6 +83,7 @@ namespace CrewWorkPriorities
             jobs.Clear();
             cooldown.Clear();
             delivered.Clear();
+            batteryAsked.Clear();
             Array.Clear(done, 0, done.Length);
             Array.Clear(failed, 0, failed.Length);
             clearRequests = 0;
@@ -167,6 +168,8 @@ namespace CrewWorkPriorities
             {
                 if (c == except || !c.IsBot || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || c.CurrentHull == null || !WorldState.IsInside(c, mainSub)) { continue; }
                 if (c.AIController is not HumanAIController ai || IsHelper(c) || Gunnery.HoldsPost(c) || OutsideRescue.IsRescuer(c) || !WorldState.HasHands(c, both: false)) { continue; }
+                // Badly hurt or unfit by Neurotrauma's signs (2.20.0): getting care, not carrying for others.
+                if (Casualty.IsWounded(c) || Triage.OffDuty(c)) { continue; }
                 var manager = ai.ObjectiveManager;
                 if (manager.CurrentOrder != null || Escort.HasActiveOrders(manager)) { continue; }
                 var current = manager.CurrentObjective;

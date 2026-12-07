@@ -133,7 +133,7 @@ namespace CrewWorkPriorities
 
             foreach (var entry in profile.Wear)
             {
-                if (!WorldState.Holds(entry.When)) { continue; }
+                if (!WorldState.Holds(entry.When) || HealthScanner.HoldsWear(character, entry)) { continue; }
                 var worn = WornItem(character, entry);
                 if (worn != null && entry.Matches(worn)) { continue; }
                 if (worn != null)
@@ -177,6 +177,8 @@ namespace CrewWorkPriorities
                 foreach (var tool in character.Inventory.FindAllItems(entry.Matches, recursive: true))
                 {
                     if (!NeedsFill(entry, tool, out var container)) { continue; }
+                    // A caregiver's scanner: a crewmate brings the cell first (HealthScanner, Recharge).
+                    if (HealthScanner.WaitsForBattery(character, tool)) { break; }
                     if (Aboard(entry, true, now)) { Consider(entry, true, entry.Priority - 1f, tool, container); }
                     break;
                 }
@@ -229,6 +231,7 @@ namespace CrewWorkPriorities
             if (Tidy.TryStart(manager, character, profile, carryList, Tidy.Settings.Priority, bestPriority, full: false, now, out _)) { return; }
             if (Sidearm.TryStart(manager, character, bestPriority, now)) { return; }
             if (Recharge.TryStart(manager, character, bestPriority, now)) { return; }
+            if (HealthScanner.TryStart(manager, character, bestPriority, now)) { return; }
             if (FloorSweep.TryStart(manager, character, bestPriority, now)) { return; }
             if (Storage.TryReshelve(manager, character, bestPriority, now)) { return; }
             if (best == null) { return; }

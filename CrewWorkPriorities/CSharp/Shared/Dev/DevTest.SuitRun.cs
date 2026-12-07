@@ -35,6 +35,7 @@ namespace CrewWorkPriorities
                 Log("suitrun：要一個沒穿潛水衣、在乾的房間裡的 bot", Color.Orange);
                 return;
             }
+            LockSub(parts);
             var here = bot.CurrentHull;
             float minGap = FireSafety.MinGap(bot);
             // The rooms a body reaches from here without going through `without`.
@@ -168,6 +169,7 @@ namespace CrewWorkPriorities
                     if (at < 60 && !bot.IsDead) { return; }
                     ended = true;
                     SuitRun.TestOff = false;
+                    Submarine.LockY = false;
                     Unlock();
                     if (order && !bot.IsDead) { bot.SetOrder(new Order(OrderPrefab.Dismissal, null), isNewOrder: true, speak: false); }
                     string firstName = first?.DescriptionTag ?? first?.Name ?? "無";

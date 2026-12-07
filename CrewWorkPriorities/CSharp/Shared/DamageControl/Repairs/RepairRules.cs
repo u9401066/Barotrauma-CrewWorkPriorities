@@ -46,7 +46,11 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Vanilla drops autonomous leak sealing to 0 while "enough" others seal (more than five, or three quarters of the
-        /// crew). A bot given the sealing job by damage control (<see cref="Dispatch"/>) keeps sealing.
+        /// crew, or as many as this bot has outer leaks among its targets). A bot given the sealing job by damage control
+        /// (<see cref="Dispatch"/>) keeps sealing, and so does a welder the seal guard gave a room, with or without damage
+        /// control: its targets are that room's breaches only, so vanilla's "as many others as my leaks" would stop it as
+        /// soon as a welder is on another room. The guard itself keeps the numbers down: a few per room and ship-wide about
+        /// as many as vanilla lets join (<see cref="SealGuard"/>; up to 2.19.1 it was one per breach, however many).
         /// </summary>
         public static void FixLeaksTargetPriorityPostfix(AIObjectiveFixLeaks __instance, ref float __result)
         {
@@ -55,7 +59,7 @@ namespace CrewWorkPriorities
                 if (__result > 0f || !Config.Enabled || !Config.IsAuthority) { return; }
                 var manager = __instance.objectiveManager;
                 if (manager == null || manager.IsOrder(__instance) || __instance.Targets.Count == 0) { return; }
-                if (Dispatch.DutyOf(__instance.character) != Dispatch.Duty.Seal) { return; }
+                if (Dispatch.DutyOf(__instance.character) != Dispatch.Duty.Seal && !SealGuard.Allotted(__instance.character)) { return; }
                 __result = __instance.Targets.Sum(t => AIObjectiveFixLeaks.GetLeakSeverity(t));
             }
             catch (Exception e) { ModLog.Error("FixLeaks.GetTargetPriority", e); }
@@ -75,7 +79,8 @@ namespace CrewWorkPriorities
         /// Managed bots leave electronics that corrode under water alone until the room is pumped out: repaired with the
         /// leaks still open they break again right away and the electrician never gets to the leaks. Orders still go.
         /// A device the bot set aside (triage) waits until no critical device is out any more. During damage control the
-        /// reactor is only for the bot given the power job (<see cref="Dispatch"/>).
+        /// reactor is only for the bot given the power job (<see cref="Dispatch"/>). Nothing in a compartment being shut in
+        /// for its fire (<see cref="FireSafety.ShutIn"/>): the bots were just taken out of it.
         /// </summary>
         public static void RepairTargetPostfix(AIObjectiveRepairItems __instance, Item item, ref bool __result)
         {
@@ -84,7 +89,8 @@ namespace CrewWorkPriorities
                 if (!__result || !Config.Enabled || !Config.IsAuthority) { return; }
                 var manager = __instance.objectiveManager;
                 if (manager == null || !Config.IsManagedBot(__instance.character) || manager.IsOrder(__instance)) { return; }
-                if (DamageControl.WaitsForPumps(item) || DamageControl.IsDeferred(item, __instance.character) || Dispatch.KeepsOffReactor(__instance.character, item)) { __result = false; }
+                if (DamageControl.WaitsForPumps(item) || DamageControl.IsDeferred(item, __instance.character) || Dispatch.KeepsOffReactor(__instance.character, item) ||
+                    FireSafety.ShutIn(item.CurrentHull)) { __result = false; }
             }
             catch (Exception e) { ModLog.Error("RepairItems.IsValidTarget", e); }
         }
@@ -140,6 +146,12 @@ namespace CrewWorkPriorities
             try
             {
                 if (!Config.Enabled || !Config.IsAuthority || __result <= 0f || __instance.Abandon) { return; }
+                // Not this bot's room this second (SealGuard): at once, before vanilla's next look at its targets.
+                if (__instance is AIObjectiveFixLeak fix && SealGuard.Denies(__instance.character, fix.Leak))
+                {
+                    PriorityRules.Set(__instance, ref __result, 0f);
+                    return;
+                }
                 bool active = DamageControl.Active;
                 if (!active && __instance is not AIObjectiveRepairItem) { return; }
                 var manager = __instance.objectiveManager;

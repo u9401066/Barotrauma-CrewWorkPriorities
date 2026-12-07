@@ -7,70 +7,216 @@ using System.Linq;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// Shutting in a fire the crew can't win (<see cref="FireSafety.Containing"/>): once nobody awake is left in its
-    /// compartment (the burning room and every room joined to it by an opening without a door, which can't be shut),
-    /// the nearest free bot outside shuts the compartment's open doors from a button outside the flames' reach. A
-    /// shut door stops the fire spreading (vanilla only spreads it through open gaps) and its air from the next room;
-    /// vents still bring oxygen, so the fire usually shrinks to something the fire team can win from the doorway.
+    /// Shutting in a fire the crew can't win (<see cref="FireSafety.Containing"/>): once nobody awake is left in its burning
+    /// rooms or the flames' reach (the managed bots are taken out: FireSafety.Evacuate), the nearest free bot outside shuts
+    /// the compartment's open doors (the burning room and every room joined to it by an opening without a door, which
+    /// can't be shut) from a button outside the flames' reach. Someone in a room of the compartment that doesn't burn keeps
+    /// its doors open, except a burning room's own door while that one still has another way out. A shut door stops the
+    /// fire spreading (vanilla only spreads it through open gaps) and its air from the next room; vents still bring oxygen,
+    /// so the fire usually shrinks to something the fire team can win from the doorway. Live run 128: the door waited 15 s
+    /// for the stood-down fire team, then its only button was in the flames and it was left open without a word, and only
+    /// the nearest bot was ever asked. Live run 135: a closer's job ended within a second without a failure, yet the door
+    /// stood open 6 s later with its button in the flames: shut and opened again as far as the log tells (nothing was
+    /// logged; a reopened door was left alone 45 s as one "someone had a reason to open"). And the hatch in the burning room's floor was given twice to bots who could only get below it through
+    /// that room (K-01: everything aft hangs on the oxygen room's hatch), "走不到" both times. Only someone who gets to
+    /// the button's side without crossing the compartment is sent now (<see cref="FireSafety.WayAround"/>).
     /// </summary>
     internal static partial class DoorControl
     {
+        private const double NoteEvery = 30.0;
+
+        private static readonly Dictionary<(object, string), double> fireNotes = new Dictionary<(object, string), double>();
+        /// <summary>Open boundary doors of contained fires with every button in the flames' reach, and since when (worked out afresh every pass).</summary>
+        private static readonly Dictionary<Door, double> doorsInFlames = new Dictionary<Door, double>();
+
+        /// <summary>For the test harness: open boundary doors of contained fires that can't be shut now, every button in the flames' reach.</summary>
+        internal static int FireDoorsInFlames => doorsInFlames.Count;
+
+        /// <summary>For the test harness: this open boundary door can't be shut now, every button of it in the flames' reach.</summary>
+        internal static bool InFlames(Door door) => door != null && doorsInFlames.ContainsKey(door);
+
+        /// <summary>For the test harness: since when (Timing.TotalTime) every button of this door has been in the flames' reach (NaN: not now).</summary>
+        internal static double InFlamesSince(Door door) => door != null && doorsInFlames.TryGetValue(door, out double at) ? at : double.NaN;
+
+        /// <summary>Open boundary doors of contained fires that nobody free gets to without crossing the compartment, and since when.</summary>
+        private static readonly Dictionary<Door, double> doorsCutOff = new Dictionary<Door, double>();
+
+        /// <summary>For the test harness: since when nobody has been able to get to this door's button without crossing the fire's compartment (NaN: not now).</summary>
+        internal static double CutOffSince(Door door) => door != null && doorsCutOff.TryGetValue(door, out double at) ? at : double.NaN;
+
+        /// <summary>
+        /// A door the crew shut on a fire still being contained is open again and no player opened it (a bot walking its
+        /// path, a sensor): logged with who did, and shut again after the short wait instead of the 45 s that respect a
+        /// player's reason (someone in the compartment or a player in the doorway still keeps it open: UpdateFireDoors).
+        /// </summary>
+        private static bool ReopenedFireDoor(Door door)
+        {
+            if (!FireSafety.On || door.LinkedGap?.linkedTo.OfType<Hull>().Any(FireSafety.ShutIn) != true) { return false; }
+            var by = door.lastUser;
+            if (by != null && !by.IsBot) { return false; }
+            string who = by == null ? "不知道是誰" : $"{by.Name}（在做 {(by.AIController as HumanAIController)?.ObjectiveManager.CurrentObjective?.Identifier.Value ?? "無"}）";
+            DebugConsole.NewMessage($"[CWP 火場] 關門隔火：{Doorways.Label(door)} 關上後又被打開（{who}）→ {DroppedCooldown:0} 秒後再關", Color.Orange);
+            return true;
+        }
+
+        private static void ResetFire()
+        {
+            fireNotes.Clear();
+            doorsInFlames.Clear();
+            doorsCutOff.Clear();
+        }
+
         private static void UpdateFireDoors(double now)
         {
-            if (!FireSafety.On || !FireSafety.Settings.Contain || FireSafety.ContainedRooms.Count == 0) { return; }
+            if (!FireSafety.On || !FireSafety.Settings.Contain || FireSafety.ContainedRooms.Count == 0)
+            {
+                doorsInFlames.Clear();
+                doorsCutOff.Clear();
+                return;
+            }
+            float margin = FireSafety.Settings.Standoff / 2f;
+            MarkDoorsInFlames(now, margin);
+            MarkDoorsCutOff(now);
             foreach (var hull in FireSafety.ContainedRooms.ToList())
             {
-                var compartment = Compartment(hull);
-                // Anyone awake inside (players too) gets out first; the downed are the fire team's (see FireSafety).
-                if (Character.CharacterList.Any(c => !c.IsDead && !c.IsIncapacitated && c.CurrentHull != null && compartment.Contains(c.CurrentHull))) { continue; }
-                foreach (var door in Boundary(compartment))
+                var compartment = FireSafety.Compartment(hull);
+                var burning = compartment.Where(h => h.FireSources.Count > 0).ToList();
+                var awake = Character.CharacterList.Where(c => !c.IsDead && !c.IsIncapacitated && c.CurrentHull != null && compartment.Contains(c.CurrentHull)).ToList();
+                // In a burning room or the flames' reach (players and ordered bots too): out first; the downed are the fire team's.
+                var inFire = awake.Where(c => burning.Contains(c.CurrentHull) || FireSafety.InDanger(c.WorldPosition, margin, c.CurrentHull)).ToList();
+                if (inFire.Count > 0)
+                {
+                    Note(hull, "wait", now, $"[CWP 火場] 關門隔火：{Name(hull)} 等 {string.Join("、", inFire.Select(c => c.Name))} 離開");
+                    continue;
+                }
+                var doors = FireSafety.Boundary(compartment).ToList();
+                float width = burning.Sum(h => h.FireSources.Sum(f => f.Size.X));
+                foreach (var door in doors)
                 {
                     if (jobs.ContainsKey(door) || (cooldown.TryGetValue(door, out double until) && now < until)) { continue; }
-                    if (!door.IsOpen || door.IsBroken || door.IsJammed || door.IsStuck || PlayerInDoorway(door)) { continue; }
-                    var outside = door.LinkedGap.linkedTo.OfType<Hull>().FirstOrDefault(h => !compartment.Contains(h));
-                    var bot = PickBot(door, hull);
-                    if (bot?.AIController is not HumanAIController ai || FireSafety.Exposed(bot) || FireSafety.Escaping(bot)) { continue; }
-                    // The button the bot would press has to be clear of the flames, or the door stays open.
-                    var button = FindButton(door, bot, outside);
-                    if (button == null || FireSafety.InDanger(button.WorldPosition, FireSafety.Settings.Standoff / 2f, button.CurrentHull)) { continue; }
-                    var shut = hull;
+                    if (!door.IsOpen || door.IsBroken || door.IsJammed || door.IsStuck || door.Impassable || door.LinkedGap == null || PlayerInDoorway(door)) { continue; }
+                    var sides = door.LinkedGap.linkedTo.OfType<Hull>().ToList();
+                    var inside = sides.FirstOrDefault(compartment.Contains);
+                    var outside = sides.FirstOrDefault(h => !compartment.Contains(h));
+                    // Someone in a room of the compartment without fire: only a burning room's own door, and only while each of
+                    // them still gets out through another boundary door without crossing a burning room.
+                    if (awake.Count > 0 && !(burning.Contains(inside) && awake.All(c => WayOut(c, door, compartment, doors, burning))))
+                    {
+                        Note(door, "wait", now, $"[CWP 火場] 關門隔火：{Name(hull)} 等 {string.Join("、", awake.Select(c => c.Name))} 離開（{Doorways.Label(door)}）");
+                        continue;
+                    }
+                    var inFlames = Buttons(door).Where(b => FireSafety.InDanger(b.WorldPosition, margin, b.CurrentHull)).ToList();
+                    if (InFlames(door))
+                    {
+                        Note(door, "flames", now, $"[CWP 火場] 關門隔火：{Name(hull)} 的 {Doorways.Label(door)} 開關在火焰範圍內（火 {width:0}px）→ 關不了");
+                        continue;
+                    }
+                    // Every free bot outside, nearest first, until one has a button clear of the flames (no distance limit). The
+                    // compartment's side is the one penalised (it was the room just outside, the best closers: 2.18.0 review).
+                    Character bot = null;
+                    Item button = null;
+                    bool cutOff = false;
+                    foreach (var c in Candidates(door, inside, float.MaxValue))
+                    {
+                        if (compartment.Contains(c.CurrentHull) || FireSafety.Exposed(c) || FireSafety.Escaping(c)) { continue; }
+                        var pick = FindButton(door, c, outside, inFlames);
+                        if (pick == null) { continue; }
+                        // Not someone who could only get to it through the compartment (a door's own buttons: from its outer side).
+                        if (!FireSafety.WayAround(c, pick == door.Item ? outside : pick.CurrentHull, compartment))
+                        {
+                            cutOff = true;
+                            continue;
+                        }
+                        (bot, button) = (c, pick);
+                        break;
+                    }
+                    if (bot == null && cutOff) { Note(door, "cutoff", now, $"[CWP 火場] 關門隔火：{Name(hull)} 的 {Doorways.Label(door)} 開關那一側要穿過火場才到得了，那邊沒有空的人 → 關不了"); }
+                    if (bot?.AIController is not HumanAIController ai) { continue; }
+                    var shutIn = hull;
                     var objective = new AIObjectiveCloseDoor(bot, door, outside, ai.ObjectiveManager,
-                        stillNeeded: () => FireSafety.Containing(shut) && door.IsOpen, priority: () => Priority);
+                        stillNeeded: () => FireSafety.Containing(shutIn) && door.IsOpen, priority: () => Priority, button: button, fire: true);
                     ai.ObjectiveManager.AddObjective(objective);
                     jobs[door] = new Job { Bot = bot, Objective = objective };
-                    DebugConsole.NewMessage($"[CWP 火場] 關門隔火：{Name(hull)} 的火打不贏、裡面沒人 → {bot.Name} 去關 {Doorways.Label(door)}（按 {button.Name}）", Color.Orange);
+                    DebugConsole.NewMessage($"[CWP 火場] 關門隔火：{Name(hull)} 的火打不贏、火裡沒人 → {bot.Name} 去關 {Doorways.Label(door)}（按 {button.Name}）", Color.Orange);
                     Speech.Say(bot, Talk.Report, Topic.Damage, $"{Name(hull)}的火太大了，我去把門關上，讓它缺氧。", "cwpfiredoor", 30f, fresh: true);
                 }
             }
         }
 
-        /// <summary>The burning room and every room joined to it by an opening without a door (those can't be shut).</summary>
-        private static HashSet<Hull> Compartment(Hull hull)
+        /// <summary>
+        /// Every open boundary door of the contained compartments whose buttons are all in the flames' reach, kept with the
+        /// time it first was; a door that is shut, clear again or no longer on a boundary is dropped. It only ever grew
+        /// before, so a later fire read an earlier one's doors (2.18.0 review). Worked out before anyone is waited for, so
+        /// the time is when the door was lost, not when it was looked at.
+        /// </summary>
+        private static void MarkDoorsInFlames(double now, float margin)
         {
-            var rooms = new HashSet<Hull> { hull };
-            var queue = new Queue<Hull>();
-            queue.Enqueue(hull);
-            while (queue.Count > 0)
+            var lost = new HashSet<Door>();
+            foreach (var hull in FireSafety.ContainedRooms)
             {
-                var room = queue.Dequeue();
+                foreach (var door in FireSafety.Boundary(FireSafety.Compartment(hull)))
+                {
+                    if (!door.IsOpen || door.Impassable || door.IsBroken || door.IsJammed || door.IsStuck || door.LinkedGap == null) { continue; }
+                    var buttons = Buttons(door);
+                    if (buttons.Count > 0 && buttons.All(b => FireSafety.InDanger(b.WorldPosition, margin, b.CurrentHull))) { lost.Add(door); }
+                }
+            }
+            foreach (var door in doorsInFlames.Keys.Where(d => !lost.Contains(d)).ToList()) { doorsInFlames.Remove(door); }
+            foreach (var door in lost) { if (!doorsInFlames.ContainsKey(door)) { doorsInFlames[door] = now; } }
+        }
+
+        /// <summary>
+        /// Every open boundary door of the contained compartments (not lost to the flames) whose buttons no managed bot
+        /// outside gets to without crossing the compartment (<see cref="FireSafety.WayAround"/>; busy or not), kept with
+        /// the time it first was, as <see cref="MarkDoorsInFlames"/> does: worked out before anyone is waited for.
+        /// </summary>
+        private static void MarkDoorsCutOff(double now)
+        {
+            var cut = new HashSet<Door>();
+            foreach (var hull in FireSafety.ContainedRooms)
+            {
+                var compartment = FireSafety.Compartment(hull);
+                var outsiders = Character.CharacterList.Where(c => c.IsBot && WorldState.IsAvailable(c) && Config.IsManagedBot(c) && c.CurrentHull != null && !compartment.Contains(c.CurrentHull)).ToList();
+                foreach (var door in FireSafety.Boundary(compartment))
+                {
+                    if (!door.IsOpen || door.Impassable || door.IsBroken || door.IsJammed || door.IsStuck || door.LinkedGap == null || InFlames(door)) { continue; }
+                    var outside = door.LinkedGap.linkedTo.OfType<Hull>().FirstOrDefault(h => !compartment.Contains(h));
+                    var sides = Buttons(door).Select(b => b == door.Item ? outside : b.CurrentHull).Where(h => h != null).Distinct().ToList();
+                    if (!outsiders.Any(c => sides.Any(side => FireSafety.WayAround(c, side, compartment)))) { cut.Add(door); }
+                }
+            }
+            foreach (var door in doorsCutOff.Keys.Where(d => !cut.Contains(d)).ToList()) { doorsCutOff.Remove(door); }
+            foreach (var door in cut) { if (!doorsCutOff.ContainsKey(door)) { doorsCutOff[door] = now; } }
+        }
+
+        /// <summary>
+        /// This person (in a room of the compartment without fire) still gets out with <paramref name="skip"/> shut: through
+        /// the openings without doors, not through a burning room, to another boundary door it gets through.
+        /// </summary>
+        private static bool WayOut(Character c, Door skip, HashSet<Hull> compartment, List<Door> doors, List<Hull> burning)
+        {
+            var links = new List<(Hull, Hull)>();
+            foreach (var room in compartment)
+            {
                 foreach (var gap in room.ConnectedGaps)
                 {
                     if (gap == null || !gap.IsRoomToRoom || gap.ConnectedDoor != null) { continue; }
-                    foreach (var entity in gap.linkedTo)
-                    {
-                        if (entity is Hull other && rooms.Add(other)) { queue.Enqueue(other); }
-                    }
+                    foreach (var other in gap.linkedTo.OfType<Hull>()) { if (other != room && compartment.Contains(other)) { links.Add((room, other)); } }
                 }
             }
-            return rooms;
+            float minGap = FireSafety.MinGap(c);
+            var exits = doors.Where(d => d.LinkedGap != null && FireSafety.Passes(d.LinkedGap, minGap))
+                .SelectMany(d => d.LinkedGap.linkedTo.OfType<Hull>().Where(compartment.Contains).Select(h => (h, d)));
+            return FireSafety.WayOutWithout(c.CurrentHull, skip, links, exits, burning);
         }
 
-        /// <summary>The doors between the compartment and the rest of the sub.</summary>
-        private static IEnumerable<Door> Boundary(HashSet<Hull> compartment) =>
-            compartment.SelectMany(h => h.ConnectedGaps)
-                .Where(g => g != null && g.IsRoomToRoom && g.ConnectedDoor != null && g.linkedTo.OfType<Hull>().Any(h => !compartment.Contains(h)))
-                .Select(g => g.ConnectedDoor)
-                .Where(d => d?.Item != null && !d.Item.Removed && WorldState.IsCrewSub(d.Item.Submarine))
-                .Distinct();
+        /// <summary>A fire-door line at most every <see cref="NoteEvery"/> s per door or room and kind.</summary>
+        private static void Note(object key, string kind, double now, string text)
+        {
+            if (fireNotes.TryGetValue((key, kind), out double last) && now - last < NoteEvery) { return; }
+            if (fireNotes.Count > 256) { fireNotes.Clear(); }
+            fireNotes[(key, kind)] = now;
+            DebugConsole.NewMessage(text, Color.LightBlue);
+        }
     }
 }

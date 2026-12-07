@@ -110,6 +110,8 @@ namespace CrewWorkPriorities
                 if (friendlyFire && !Forgives(humanAI, target)) { return; }
                 bool downed = target.IsIncapacitated;
                 bool critical = Triage.Critical(target);
+                // Neurotrauma's signs (organ failure, an infection, an arrest) at any vitality: as a critical patient here.
+                bool serious = Triage.Serious(target);
                 // The room counts as unsafe only for flames next door that reach into it, not where the patient is (FireSafety).
                 bool reachOnly = !ordered && FireSafety.SafeButForReach(humanAI, target);
                 if (!character.IsMedic && !ordered)
@@ -132,8 +134,8 @@ namespace CrewWorkPriorities
                     }
                 }
                 // Medics: vanilla's refusal stands for non-critical patients, unless it only came from forgiven friendly fire,
-                // enemies kept at a distance or flames next door.
-                else if (!ordered && !critical && !friendlyFire && !rear && !reachOnly) { return; }
+                // enemies kept at a distance, flames next door, or the patient's own flight or self-care (NeurotraumaCare).
+                else if (!ordered && !critical && !serious && !friendlyFire && !rear && !reachOnly) { return; }
 
                 // Re-apply the remaining vanilla safety checks.
                 var hull = target.CurrentHull;
@@ -152,10 +154,14 @@ namespace CrewWorkPriorities
                     var targetManager = targetAI.ObjectiveManager;
                     // Fighting (or backing off): vanilla waits until it's over, by then a bleeding bot is dead. Patched up
                     // anyway when badly hurt and the enemies keep their distance (rear aid), or no enemy is around at all.
-                    bool busy = targetManager.HasActiveObjective<AIObjectiveCombat>() || targetManager.HasActiveObjective<AIObjectiveFindSafety>();
+                    // Fleeing only for its own breath (Neurotrauma's hypoxia or arrest in a room that is fine) isn't fleeing:
+                    // vanilla's find safety took off the man's suit and kept the medic away while he suffocated (play 14:03).
+                    bool fleeing = targetManager.HasActiveObjective<AIObjectiveFindSafety>() && !NeurotraumaCare.FleesOnlyForBreath(target);
+                    bool busy = targetManager.HasActiveObjective<AIObjectiveCombat>() || fleeing;
                     // With a fight on, rear aid alone decides (it also backs off when enemies come close or have the line).
-                    if (busy && !rear && !(critical && !RearAid.InFight(character, target))) { return; }
-                    if (targetManager.HasActiveObjective<AIObjectiveRescue>() && !critical) { return; }
+                    if (busy && !rear && !((critical || serious) && !RearAid.InFight(character, target))) { return; }
+                    // Treating itself: left to it unless it is critical, serious by Neurotrauma's signs, or has nothing that helps.
+                    if (targetManager.HasActiveObjective<AIObjectiveRescue>() && !critical && !serious && !NeurotraumaCare.SelfCareFutile(target)) { return; }
                 }
                 if (!rear && target.CurrentHull != null &&
                     Character.CharacterList.Any(c => c.CurrentHull == target.CurrentHull && !HumanAIController.IsFriendly(character, c) && HumanAIController.IsActive(c)))
@@ -298,89 +304,6 @@ namespace CrewWorkPriorities
                 ModLog.Error("Rescue.CheckObjectiveState", e);
                 return true;
             }
-        }
-
-        /// <summary>
-        /// Vanilla: while any medic is conscious, non-medics don't even treat themselves.
-        /// With firstaid="true" they compute the normal priority instead.
-        /// </summary>
-        public static void RescueAllTargetPriorityPostfix(AIObjectiveRescueAll __instance, ref float __result)
-        {
-            try
-            {
-                if (!Config.IsAuthority) { return; }
-                var character = __instance.character;
-                if (character == null || !Config.IsManagedBot(character)) { return; }
-                // Vanilla ranks first aid by the vitality missing: Neurotrauma's organ damage or a cut artery at full
-                // vitality ranks 0 and nobody ever goes. A medic (or the crew's best without one awake) goes at a modest priority.
-                if (__result > 100f - QuietCarePriority && __instance.Targets.Count > 0 && (character.IsMedic || !AnyMedicAwake(character)) &&
-                    __instance.Targets.Any(t => t != character && MedicalKnowledge.NeedsCare(t)))
-                {
-                    __result = 100f - QuietCarePriority;
-                    return;
-                }
-                if (__result < 100f || character.IsMedic) { return; }
-                if (__instance.objectiveManager.IsOrder(__instance)) { return; }
-                if (Config.GetProfile(character)?.FirstAid != true) { return; }
-                var targets = __instance.Targets;
-                if (targets.Count == 0) { return; }
-                float worst = targets.Min(t => AIObjectiveRescueAll.GetVitalityFactor(t));
-                if (targets.Contains(character))
-                {
-                    if (character.Bleeding > 10) { worst = 0; }
-                    worst /= 2;
-                }
-                __result = worst;
-            }
-            catch (Exception e) { ModLog.Error("RescueAll.GetTargetPriority", e); }
-        }
-
-        /// <summary>First aid for what takes no vitality (Neurotrauma): above tidying and clean-up, below guns and repairs.</summary>
-        private const float QuietCarePriority = 45f;
-
-        private static bool AnyMedicAwake(Character except) =>
-            Character.CharacterList.Any(c => c != except && c.IsMedic && c.IsOnPlayerTeam && !c.IsDead && !c.IsIncapacitated);
-
-        /// <summary>Rescue priorities of someone dying within the forecast, and of someone passing out soon (vanilla's go up to 90).</summary>
-        private const float DyingPriority = 86f;
-        private const float FadingPriority = 80f;
-
-        /// <summary>Patients by the time they have left; selfcare="X": below X% vitality the bot treats itself before anyone else.</summary>
-        public static void RescuePriorityPostfix(AIObjectiveRescue __instance, ref float __result)
-        {
-            try
-            {
-                if (!Config.IsAuthority || __instance.Abandon) { return; }
-                var character = __instance.character;
-                if (!Config.IsManagedBot(character) || __instance.Target == null) { return; }
-                if (__instance.Target != character)
-                {
-                    // Whoever dies first goes first: vanilla only looks at the wounds now (down but stable beats bleeding out).
-                    if (__result <= 0f || !Triage.Settings.Enabled) { return; }
-                    double left = Triage.Of(__instance.Target).Death;
-                    float near = 1f - MathHelper.Clamp(Vector2.Distance(character.WorldPosition, __instance.Target.WorldPosition) / 5000f, 0f, 1f);
-                    float ranked = left < Triage.Settings.Horizon ? DyingPriority + 2f * (1f - (float)left / Triage.Settings.Horizon) + near
-                        : Triage.Urgent(__instance.Target) ? Math.Max(__result, FadingPriority + near) : Math.Min(__result, DyingPriority - 1f);
-                    // Getting blood for this very patient (BloodBank, an emergency): standing by them with nothing to give waits
-                    // (the first aid as a whole waits too: BloodBank.HoldsFirstAid in PriorityRules).
-                    if (BloodBank.WaitsForBlood(character, __instance.Target))
-                    {
-                        ranked = Math.Min(ranked, BloodBank.EmergencyPriority - 1f);
-                    }
-                    __instance.Priority = ranked;
-                    __result = ranked;
-                    return;
-                }
-                float threshold = Config.GetProfile(character)?.SelfCare ?? 0f;
-                if (threshold <= 0f || AIObjectiveRescueAll.GetVitalityFactor(character) >= threshold) { return; }
-                float boosted = AIObjectiveManager.EmergencyObjectivePriority - 1;
-                if (__result < boosted)
-                {
-                    __instance.Priority = boosted;
-                    __result = boosted;
-                }
-            }
-            catch (Exception e) { ModLog.Error("Rescue.GetPriority", e); }
         }
     }
 }

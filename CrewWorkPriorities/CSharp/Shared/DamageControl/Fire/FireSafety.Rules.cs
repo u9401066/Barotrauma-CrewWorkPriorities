@@ -13,27 +13,10 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class FireSafety
     {
-        /// <summary>Spraying this long while the flames don't get smaller: the fire is being lost.</summary>
-        private const double MeasureSpan = 5.0;
-        /// <summary>A lost fire is measured again after this long (the doors may have starved it).</summary>
-        private const double LostFor = 30.0;
         /// <summary>Vanilla's hull safety below which a room counts as unsafe (HumanAIController.UnsafeHulls).</summary>
         private const float UnsafeSafety = 40f;
         /// <summary>Breathable without diving gear (vanilla's low-oxygen line).</summary>
         private const float BreathableOxygen = 30f;
-
-        private sealed class Room
-        {
-            public double SprayedAt = double.NegativeInfinity, SprayStart = double.NaN, WidthAt = double.NaN, LostAt = double.NegativeInfinity;
-            public float Width, Rate, LostWidth;
-            public bool Losing;
-            /// <summary>
-            /// The flames a spray reached lately (when, and their width at the last measurement). An extinguisher only
-            /// shrinks what it reaches while the others keep growing: the room's whole width can stay put while the
-            /// fire is being put out flame by flame.
-            /// </summary>
-            public readonly Dictionary<FireSource, (double SprayedAt, float Width)> Hit = new Dictionary<FireSource, (double, float)>();
-        }
 
         private static readonly Dictionary<Hull, Room> rooms = new Dictionary<Hull, Room>();
         private static readonly HashSet<Hull> containing = new HashSet<Hull>();
@@ -48,104 +31,15 @@ namespace CrewWorkPriorities
             containing.Clear();
             checks.Clear();
             refusedAt.Clear();
+            verdicts.Clear();
+            flips = 0;
+            ResetContain();
         }
 
         /// <summary>A burning room the crew can't win: nobody goes in, and its doors get shut (<see cref="DoorControl"/>).</summary>
         internal static bool Containing(Hull hull) => hull != null && containing.Contains(hull);
 
         internal static IReadOnlyCollection<Hull> ContainedRooms => containing;
-
-        /// <summary>
-        /// A managed bot at <paramref name="x"/> is spraying this room's fire (from the standoff patch): the measurement
-        /// runs on the flames within the extinguisher's <paramref name="range"/> (the spray hits every flame along it, RepairTool).
-        /// </summary>
-        internal static void Sprayed(Hull hull, float x, float range)
-        {
-            if (!rooms.TryGetValue(hull, out var room)) { rooms[hull] = room = new Room(); }
-            double now = Timing.TotalTime;
-            if (now - room.SprayedAt > 1.5)
-            {
-                // A new round of spraying: measured afresh.
-                room.SprayStart = now;
-                room.Rate = float.NaN;
-                room.Hit.Clear();
-            }
-            room.SprayedAt = now;
-            foreach (var f in hull.FireSources)
-            {
-                if (f == null || f.Removed || Math.Abs(NearestEdge(f, x) - x) > range) { continue; }
-                room.Hit[f] = (now, room.Hit.TryGetValue(f, out var known) ? known.Width : float.NaN);
-            }
-        }
-
-        /// <summary>How fast the sprayed flames grew since the last measurement (px/s; null: nothing to compare yet).</summary>
-        private static float? SprayedChange(Room room, Hull hull, double now, double dt)
-        {
-            float change = 0f;
-            bool any = false;
-            foreach (var f in room.Hit.Keys.ToList())
-            {
-                var (at, before) = room.Hit[f];
-                // Put out: removed, or gone from the room.
-                float width = f.Removed || !hull.FireSources.Contains(f) ? 0f : f.Size.X;
-                if (!float.IsNaN(before)) { change += width - before; any = true; }
-                if (width <= 0f || now - at > 1.5) { room.Hit.Remove(f); }
-                else { room.Hit[f] = (at, width); }
-            }
-            return any && dt > 0 ? (float)(change / dt) : null;
-        }
-
-        /// <summary>
-        /// Once a second from <see cref="FireFighting.Refresh"/>, with how many bots could fight in each burning room:
-        /// which fires can't be won (by the formula, or measured: sprayed for five seconds without getting smaller).
-        /// </summary>
-        internal static void UpdateRooms(List<Hull> burning, Func<Hull, int> fighters)
-        {
-            foreach (var hull in rooms.Keys.Where(h => !burning.Contains(h)).ToList()) { rooms.Remove(hull); }
-            containing.RemoveWhere(h => !burning.Contains(h));
-            if (checks.Count > 512) { checks.Clear(); }
-            if (refusedAt.Count > 512) { refusedAt.Clear(); }
-            if (!On) { containing.Clear(); return; }
-            MarkReached(burning);
-            double now = Timing.TotalTime;
-            var stock = Extinguishing();
-            foreach (var hull in burning)
-            {
-                if (!rooms.TryGetValue(hull, out var room)) { rooms[hull] = room = new Room(); }
-                float width = hull.FireSources.Sum(f => f.Size.X);
-                int count = hull.FireSources.Count;
-                if (!double.IsNaN(room.WidthAt) && now > room.WidthAt && SprayedChange(room, hull, now, now - room.WidthAt) is float change)
-                {
-                    room.Rate = float.IsNaN(room.Rate) ? change : 0.5f * room.Rate + 0.5f * change;
-                }
-                room.Width = width;
-                room.WidthAt = now;
-                bool spraying = now - room.SprayedAt < 1.5;
-                if (!spraying) { room.SprayStart = double.NaN; }
-                if (spraying && !room.Losing && now - room.SprayStart >= MeasureSpan && !float.IsNaN(room.Rate) && room.Rate >= 0f)
-                {
-                    room.Losing = true;
-                    room.LostAt = now;
-                    room.LostWidth = width;
-                }
-                if (room.Losing && (width <= 0.7f * room.LostWidth || now - room.LostAt > LostFor)) { room.Losing = false; }
-                int hands = fighters(hull);
-                string why = hands == 0 ? "沒有人能安全地過去"
-                    : stock.Count == 0 ? "沒有能用的滅火器"
-                    : !Winnable(width, count, hull.OxygenPercentage, stock.Amount, hands, stock.Seconds) ? $"滅火器剩的量不夠（約 {stock.Seconds:0} 秒）"
-                    : room.Losing ? $"噴了 {MeasureSpan:0} 秒，噴到的火沒有變小（{room.Rate:+0;-0}px/s）"
-                    : null;
-                bool contain = why != null && Settings.Contain;
-                if (contain && containing.Add(hull))
-                {
-                    DebugConsole.NewMessage($"[CWP 火場] {Storage.HullName(hull)}：火 {width:0}px／{count} 團，{why} → 打不贏，房內沒人後關門隔絕", Color.Orange);
-                }
-                else if (!contain && containing.Remove(hull))
-                {
-                    DebugConsole.NewMessage($"[CWP 火場] {Storage.HullName(hull)}：火 {width:0}px → 打得贏了，滅火班從門口回去滅", Color.LightGreen);
-                }
-            }
-        }
 
         /// <summary>The bot may be sent to this burning room: it isn't being contained, and the bot can fight it safely.</summary>
         internal static bool MayFight(Character c, Hull hull) => !Containing(hull) && Fightable(c, hull, out _);
@@ -167,6 +61,9 @@ namespace CrewWorkPriorities
             return why == null;
         }
 
+        /// <summary>Only a spot in the flames' reach, and the fire measured not shrinking (<see cref="Holding"/>).</summary>
+        private const string InReachHeld = "噴了沒變小、只剩火焰範圍內的站位";
+
         private static string Check(Character c, Hull hull)
         {
             // The badly hurt leave fires to others; with nobody else, one may still put out the fire in its own room.
@@ -174,7 +71,7 @@ namespace CrewWorkPriorities
             if (Escaping(c)) { return "剛退出火場"; }
             if (RetreatedForLife(c)) { return "剛撐不住退出來"; }
             if (hull.OxygenPercentage < BreathableOxygen && !HumanAIController.HasDivingGear(c)) { return "缺氧、沒有潛水裝備"; }
-            if (Stand(c, hull, out _, out _)) { return null; }
+            if (Stand(c, hull, out _, out float budget)) { return budget > 0f && Holding(hull) ? InReachHeld : null; }
             float vitality = c.MaxVitality > 0f ? c.Vitality / c.MaxVitality * 100f : 100f;
             return vitality < Settings.FightVitality ? $"沒有範圍外的站位，生命 {vitality:0}% 不夠在範圍內噴" : "沒有安全的站位";
         }
@@ -214,6 +111,8 @@ namespace CrewWorkPriorities
         /// 688 px fire, and in again 0.5 s after an escape). The bot's own room is left to vanilla and the exposure watch
         /// (finding safety would otherwise move everyone away from a corridor next to a fire), and so is the room it is
         /// heading for, to a spot out of the flames' reach (<see cref="HeadsFor"/>): only the way through counts them.
+        /// The rooms of a compartment being shut in (<see cref="KeptOut"/>) are unsafe too, so routine work doesn't walk
+        /// an evacuee straight back in.
         /// </summary>
         public static void HullSafetyPostfix(HumanAIController __instance, Hull hull, Character character, IEnumerable<Hull> visibleHulls, ref float __result)
         {
@@ -234,6 +133,11 @@ namespace CrewWorkPriorities
                     return;
                 }
                 if (current || !On || Fires().Count == 0 || !Config.IsManagedBot(character) || IgnoresFire(__instance.ObjectiveManager)) { return; }
+                if (KeptOut(containedArea.Contains(hull), __instance.ObjectiveManager.HasOrders(), ReactorTrip(character)))
+                {
+                    __result = Math.Min(__result, ShutInSafety);
+                    return;
+                }
                 float fire = ReachedFire(hull);
                 if (fire > 0f && !HeadsFor(__instance, hull)) { __result *= 1f - Math.Min(1f, fire); }
             }
@@ -262,11 +166,15 @@ namespace CrewWorkPriorities
         internal static bool BlocksRescue(Character rescuer, Character patient, bool ordered) =>
             On && !ordered && patient != null && rescuer != patient && Config.IsManagedBot(rescuer) && Exposed(patient);
 
-        /// <summary>A leak inside the flames' reach (plus the standoff) isn't for a managed bot without a leak order: vanilla welds in the fire.</summary>
+        /// <summary>
+        /// A leak inside the flames' reach (plus the standoff), or in a compartment being shut in, isn't for a managed bot
+        /// without a leak order: vanilla welds in the fire.
+        /// </summary>
         internal static bool LeakInFire(Gap gap, Character c)
         {
             if (!On || gap == null || c == null || !Config.IsManagedBot(c)) { return false; }
             if (c.AIController is HumanAIController ai && ai.ObjectiveManager.HasOrder<AIObjectiveFixLeaks>()) { return false; }
+            if (gap.linkedTo.OfType<Hull>().Any(ShutIn)) { return true; }
             return InDanger(gap.WorldPosition, Settings.Standoff, gap.linkedTo.OfType<Hull>().FirstOrDefault());
         }
 

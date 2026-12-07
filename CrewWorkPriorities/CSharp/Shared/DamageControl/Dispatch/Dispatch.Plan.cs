@@ -18,6 +18,18 @@ namespace CrewWorkPriorities
         /// <summary>Seconds to weld a breach shut until measured (a skilled welder with a full tank).</summary>
         internal const float WeldSeconds = 8f;
 
+        /// <summary>
+        /// A device job's chance for a bot as vanilla's repairs would act on it: the device among its repair targets, and at
+        /// least vanilla's 0.4 for a repair nobody ordered (AIObjectiveRepairItems.GetTargetPriority(item, c, 0.4) and
+        /// AIObjectiveRepairItem.GetPriority), unless damage control forces it (an emergency: <see cref="RepairRules"/>
+        /// lifts the gate for the bot given that device). Live run 128: the captain at 0.33 got the junction box and never
+        /// ranked it above 0. Checked by cwp:selftest.
+        /// </summary>
+        internal static float RepairChance(float success, bool target, bool forced) => target && (success >= RequiredSkill || forced) ? Math.Max(0.01f, success) : 0f;
+
+        /// <summary>A welder can be given the sealing job: no known breach yet, or one not held back for it. Checked by cwp:selftest.</summary>
+        internal static bool CanSealAny(int known, int held) => known == 0 || held < known;
+
         /// <summary>One damage-control job: a threat with the hands it needs.</summary>
         internal sealed class Job
         {
@@ -27,6 +39,8 @@ namespace CrewWorkPriorities
             public Item Item;
             public Hull Hull;
             public float Gain;
+            /// <summary>The breaches a sealing job is about (null: every welder may take it, as before the seal guard).</summary>
+            public List<Gap> Gaps;
             /// <summary>Someone is already picked to run this reactor (<see cref="DamageControl.ReactorHand"/>): only that one gets it.</summary>
             public bool Designated;
             public string Text = "";
@@ -58,6 +72,10 @@ namespace CrewWorkPriorities
             public Func<Job, float> Skill;
             /// <summary>To the job (px, climbing counts triple).</summary>
             public Func<Job, float> Distance;
+            /// <summary>The seal guard gave it one of the sealing job's rooms (null: any welder).</summary>
+            public Func<Job, bool> Allotted;
+            /// <summary>Not for this bot now: a device in a room with a hostile, and the bot unarmed (null: never).</summary>
+            public Func<Job, bool> Barred;
         }
 
         private static float Work(Job job) => job.Duty switch
@@ -86,13 +104,17 @@ namespace CrewWorkPriorities
 
         private static bool Same(Job a, Job b) => a.Duty == b.Duty && (a.Duty is Duty.Seal or Duty.Pumps || a.Item == b.Item);
 
-        /// <summary>Can take the job at all: welds for the leaks, runs pumps, is the reactor's picked hand, can repair the device (skill above 0).</summary>
+        /// <summary>
+        /// Can take the job at all: welds for the leaks (and has one of the job's rooms from the seal guard), runs pumps, is
+        /// the reactor's picked hand, can repair the device (skill above 0); and isn't kept off it (unarmed, a hostile in
+        /// the device's room).
+        /// </summary>
         private static bool Qualifies(Hand hand, Job job) => job.Duty switch
         {
-            Duty.Seal => hand.Welds,
+            Duty.Seal => hand.Welds && (hand.Allotted?.Invoke(job) ?? true),
             Duty.Pumps => hand.Pumps,
-            Duty.Power => job.Designated ? hand.Designated : (hand.Skill?.Invoke(job) ?? 0.5f) > 0f,
-            _ => (hand.Skill?.Invoke(job) ?? 0.5f) > 0f
+            Duty.Power => (job.Designated ? hand.Designated : (hand.Skill?.Invoke(job) ?? 0.5f) > 0f) && !(hand.Barred?.Invoke(job) ?? false),
+            _ => (hand.Skill?.Invoke(job) ?? 0.5f) > 0f && !(hand.Barred?.Invoke(job) ?? false)
         };
 
         /// <summary>

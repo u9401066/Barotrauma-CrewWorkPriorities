@@ -78,10 +78,30 @@ namespace CrewWorkPriorities
             Check("自我治療（live 127 潛水衣）：輕傷不急、出血 2、房間在淹、正要去拿潛水衣 → 先拿潛水衣", SelfCare.SuitFirst(urgent: false, bleeding: 2f, flooding: true, fetching: true));
             Check("自我治療：快昏迷了、出血 12（原版排 90）→ 先治療；沒在淹或沒去拿 → 照原版",
                 !SelfCare.SuitFirst(true, 2f, true, true) && !SelfCare.SuitFirst(false, 12f, true, true) && !SelfCare.SuitFirst(false, 2f, false, true) && !SelfCare.SuitFirst(false, 2f, true, false));
-            Check("自我治療（live 127 損管）：有損管工作、生命 72、selfcare 60、出血 2 → 先做工作", SelfCare.DutyFirst(false, false, 72f, 60f, 2f, true));
+            // A duty counts only when its objective ranks above the cap (the duty's 59.15 against 59.05; live run 128).
+            const float duty = 59.15f, cap = 59.05f;
+            Check("自我治療（live 127 損管）：有損管工作、生命 72、selfcare 60、出血 2 → 先做工作", SelfCare.DutyFirst(false, false, 72f, 60f, 2f, duty, cap));
             Check("自我治療：生命 55 低於 selfcare 60、出血 12、傷兵、快昏迷、沒工作 → 先治療",
-                !SelfCare.DutyFirst(false, false, 55f, 60f, 2f, true) && !SelfCare.DutyFirst(false, false, 72f, 60f, 12f, true) &&
-                !SelfCare.DutyFirst(false, true, 72f, 60f, 2f, true) && !SelfCare.DutyFirst(true, false, 72f, 60f, 2f, true) && !SelfCare.DutyFirst(false, false, 72f, 60f, 2f, false));
+                !SelfCare.DutyFirst(false, false, 55f, 60f, 2f, duty, cap) && !SelfCare.DutyFirst(false, false, 72f, 60f, 12f, duty, cap) &&
+                !SelfCare.DutyFirst(false, true, 72f, 60f, 2f, duty, cap) && !SelfCare.DutyFirst(true, false, 72f, 60f, 2f, duty, cap) && !SelfCare.DutyFirst(false, false, 72f, 60f, 2f, 0f, cap));
+            Check("自我治療（live 128 艦長）：分派了修接線盒，但它的維修任務是 0（成功率不到 0.4）→ 不壓治療", !SelfCare.DutyFirst(false, false, 84f, 60f, 0f, 0f, cap));
+            Check("自我治療：分派的工作沒被拉高（53：裝置不在它的目標裡）→ 不壓", !SelfCare.DutyFirst(false, false, 84f, 60f, 0f, 53f, cap));
+            // Its own room before the crew-wide alarm (live run 128: two 62 % holes in 槍炮庫, the water ran down to 醫療艙).
+            float own = DamageControl.FillSeconds(154112f, 0f, 2f * DamageControl.BreachInflow(32f, 0.62f));
+            Check("自己房間淹水（live 128 槍炮庫：兩個 62% 的破洞，水流到樓下醫療艙、房間自己不到 5%）→ 算淹水", DamageControl.FloodsSoon(own, float.PositiveInfinity, 60f), $"{own:0} 秒淹滿");
+            Check("小破洞（開口 0.1，約 960 秒）、整組乾艙 200 秒 → 不算；整組乾艙 40 秒 → 算",
+                !DamageControl.FloodsSoon(DamageControl.FillSeconds(154112f, 0f, DamageControl.BreachInflow(32f, 0.1f)), 200f, 60f) && DamageControl.FloodsSoon(float.PositiveInfinity, 40f, 60f));
+            Check("全船警報前自己房間破洞 10 秒前 → 要穿；31 秒前 → 不用；全船警報 → 要穿",
+                DivingGear.SuitsUp(false, 10, 30) && !DivingGear.SuitsUp(false, 31, 30) && DivingGear.SuitsUp(true, double.PositiveInfinity, 30));
+            // The meltdown plan's line names who saves it (live run 128, hot save: the one at the controls was named while the automatic control saved it).
+            string autoLine = Meltdown.PlanLine("核反應爐", 82f, "自動控溫", false, 34f, "A"), personLine = Meltdown.PlanLine("核反應爐", 89f, "B", true, 24f, null);
+            Check("熔毀計畫：自動控溫救 → 寫自動控溫、控制台前的人只是在旁邊", autoLine.Contains("自動控溫來得及") && autoLine.Contains("A 在控制台前") && !autoLine.Contains("除了 A"), autoLine);
+            Check("熔毀計畫：接手人救 → 除了它、照手動的時間", personLine.Contains("除了 B") && personLine.Contains("手動約 24 秒"), personLine);
+            string walking = Meltdown.PlanLine("核反應爐", 82f, "自動控溫", false, 34f, "A", atControls: false);
+            Check("熔毀計畫：自動控溫救、接手人還在路上 → 寫「正在去控制台」，不是「在控制台前」", walking.Contains("A 正在去控制台") && !walking.Contains("在控制台前"), walking);
+            // The own-room trigger while the bot is away for its suit (2.18.0 review: a suit over 30 s away dropped the trip half-way).
+            Check("潛水衣：在進水的房間 → 觸發；出去拿潛水衣、那間還在淹 → 繼續；沒在拿或那間不淹了 → 不",
+                DivingGear.OwnHolds(true, false, false) && DivingGear.OwnHolds(false, true, true) && !DivingGear.OwnHolds(false, false, true) && !DivingGear.OwnHolds(false, true, false));
         }
     }
 }

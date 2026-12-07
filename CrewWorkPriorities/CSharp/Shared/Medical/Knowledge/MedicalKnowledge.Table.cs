@@ -61,9 +61,7 @@ namespace CrewWorkPriorities
                         case "SurgeryRules": SurgeryRulesElement(e); break;
                         case "Open": OpenElement(e); break;
                         case "Operation": OperationElement(e); break;
-                        case "Chronic":
-                            foreach (var id in Afflictions(e)) { chronic[id] = (string)e.Attribute("note") ?? "船上治不了"; }
-                            break;
+                        case "Chronic": ChronicElement(e); break;
                         default: tableWarnings.Add($"medical.xml：不認得 <{e.Name.LocalName}>"); break;
                     }
                 }
@@ -107,8 +105,8 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// &lt;Treat item="…" affliction="…" limb skill strict eased easedskill requires forbids given givenanywhere ifany temporary
-        /// then note effect from orwith kit /&gt;
+        /// &lt;Treat item="…" affliction="…" limb skill strict medic eased easedskill requires forbids given givenanywhere ifany temporary
+        /// then note effect from upto orwith kit /&gt;
         /// </summary>
         private static void Treat(XElement e)
         {
@@ -155,7 +153,9 @@ namespace CrewWorkPriorities
                         Temporary = (bool?)e.Attribute("temporary") ?? false,
                         Then = (string)e.Attribute("then") ?? "",
                         Note = (string)e.Attribute("note") ?? "",
-                        From = float.TryParse((string)e.Attribute("from"), out float from) ? from : 0f,
+                        From = float.TryParse((string)e.Attribute("from"), NumberStyles.Float, CultureInfo.InvariantCulture, out float from) ? from : 0f,
+                        UpTo = float.TryParse((string)e.Attribute("upto"), NumberStyles.Float, CultureInfo.InvariantCulture, out float upto) ? upto : 0f,
+                        MedicOnly = (bool?)e.Attribute("medic") ?? false,
                         OrWith = (string)e.Attribute("orwith") ?? "",
                     });
                 }

@@ -15,6 +15,14 @@ namespace CrewWorkPriorities
         public override bool ForceRun => true;
         // Act every frame while walking: press the button as soon as it's within reach, like a player.
         public override bool ConcurrentObjectives => true;
+        /// <summary>
+        /// A fire door's button in the compartment being shut in (a door with built-in buttons): that room is unsafe for
+        /// managed bots (FireSafety.KeptOut), and vanilla's go-to would give up on it.
+        /// </summary>
+        public override bool IgnoreUnsafeHulls => button?.CurrentHull is Hull h && FireSafety.ShutIn(h);
+
+        /// <summary>The button is in the flames' reach by now (with the margin DoorControl picks buttons by).</summary>
+        private static bool InFlames(Item button) => FireSafety.InDanger(button.WorldPosition, FireSafety.Settings.Standoff / 2f, button.CurrentHull);
 
         public readonly Door Door;
         /// <summary>Why it was given up (null: it wasn't, or it's no longer needed).</summary>
@@ -23,6 +31,10 @@ namespace CrewWorkPriorities
         /// <summary>For other reasons than a flood (<see cref="Doorways"/>): whether it's still wanted, and how much.</summary>
         private readonly Func<bool> stillNeeded;
         private readonly Func<float> priority;
+        /// <summary>The button picked when the job was given (one clear of the flames, for a fire), pressed rather than another.</summary>
+        private readonly Item preferred;
+        /// <summary>The door shuts in a fire (DoorControl.Fire).</summary>
+        private readonly bool fire;
         private Item button;
         private AIObjectiveGoTo goTo;
         private int presses;
@@ -30,7 +42,7 @@ namespace CrewWorkPriorities
         private float pressTimer;
 
         public AIObjectiveCloseDoor(Character character, Door door, Hull dry, AIObjectiveManager objectiveManager,
-            Func<bool> stillNeeded = null, Func<float> priority = null)
+            Func<bool> stillNeeded = null, Func<float> priority = null, Item button = null, bool fire = false)
             : base(character, objectiveManager, 1f)
         {
             AbandonWhenCannotCompleteSubObjectives = false;
@@ -38,6 +50,8 @@ namespace CrewWorkPriorities
             this.dry = dry;
             this.stillNeeded = stillNeeded;
             this.priority = priority;
+            preferred = button;
+            this.fire = fire;
         }
 
         public override float GetPriority()
@@ -73,7 +87,7 @@ namespace CrewWorkPriorities
                 Fail("門壞了或卡死");
                 return;
             }
-            button ??= DoorControl.FindButton(Door, character, dry);
+            button ??= preferred is Item p && !p.Removed ? p : DoorControl.FindButton(Door, character, dry);
             if (button == null)
             {
                 Fail("找不到按得到的開關");
@@ -95,6 +109,12 @@ namespace CrewWorkPriorities
                 }
                 pressTimer = PressInterval;
                 Doorways.Press(button, character);
+                return;
+            }
+            // Still on the way and the flames' reach has got to the button: not walked into.
+            if (fire && InFlames(button))
+            {
+                Fail("開關進了火焰範圍");
                 return;
             }
             TryAddSubObjective(ref goTo,

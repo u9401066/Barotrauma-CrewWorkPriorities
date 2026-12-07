@@ -119,13 +119,16 @@ namespace CrewWorkPriorities
             // No limb: the whole patient (what to fetch), and each entry is checked where it would go (a tourniquet is
             // never for the torso, but it is for this patient's leg: without this it was never fetched).
             LimbType? where = limb?.type;
-            // Kept from vanilla bots by a treatment threshold above the maximum: treated when a known remedy allows it.
+            // Kept from vanilla bots by a treatment threshold above the maximum, or below vanilla's threshold where an entry's from
+            // starts lower (an abdominal infection at 5: vanilla waits for 10): treated when a known remedy allows it.
             foreach (var a in on)
             {
-                if (a.Prefab.IsBuff || a.Prefab.TreatmentThreshold <= a.Prefab.MaxStrength || Of(a.Identifier) is not Condition c) { continue; }
+                if (a.Prefab.IsBuff || Of(a.Identifier) is not Condition c) { continue; }
+                bool suppressed = a.Prefab.TreatmentThreshold > a.Prefab.MaxStrength;
+                if (!suppressed && !Early(c, a)) { continue; }
                 foreach (var r in c.Remedies)
                 {
-                    if (r.Source == Source.Declared || r.Effect <= 0f || !Holds(r, health, on, limb) || !Skilled(r, user, health)) { continue; }
+                    if (r.Source == Source.Declared || r.Effect <= 0f || (!suppressed && r.From <= 0f) || !Holds(r, health, on, limb) || !Skilled(r, user, health)) { continue; }
                     suitability[r.Item] = suitability.GetValueOrDefault(r.Item) + r.Effect * a.Strength / 100f;
                     added.Add((patient, r.Item));
                 }
@@ -225,10 +228,12 @@ namespace CrewWorkPriorities
             var parts = new List<string>();
             var health = patient.CharacterHealth;
             var usable = new Dictionary<Identifier, float>();
-            var present = health.GetAllAfflictions().Where(x => x.Strength > 0f).Select(x => x.Identifier).ToHashSet();
             foreach (var a in health.GetAllAfflictions().Where(a => a.Strength >= 5f).OrderByDescending(a => a.Strength))
             {
-                if (Of(a.Identifier) is not Condition c || Ignored(a.Identifier) || !c.Matters || c.Hidden || (c.Danger <= 0f && a.Strength < 20f)) { continue; }
+                if (Of(a.Identifier) is not Condition c || Ignored(a.Identifier) || !c.Matters || (c.Danger <= 0f && a.Strength < 20f)) { continue; }
+                // Hidden ones only when they are Neurotrauma's vital signs (Triage): the medic was at the patient (2.20.0: the
+                // report left out the failing organs and the infection that killed him).
+                if (c.Hidden && !Triage.IsSign(a)) { continue; }
                 Lookup(health, usable, medic, health.GetAfflictionLimb(a));
                 // Something to give for it that this medic can get, or a step towards that (the bandage for the cast): not
                 // left over.
@@ -236,20 +241,21 @@ namespace CrewWorkPriorities
                 var helping = Helping(c);
                 var o = Options(helping, health, a);
                 // Too little of it yet (blood loss below 30), or nothing to do about it there (a dirty bandage on a limb without a wound).
-                if ((o.Early || o.NotNeeded) && Chronic(a.Identifier) == null) { continue; }
+                if ((o.Early || o.NotNeeded) && Chronic(a) == null) { continue; }
                 // As the step engine sees it: the treatment after the step has to be one this medic can get.
                 var first = o.Steps.FirstOrDefault(r => !IsSurgical(r) && Stocked(r.Item, medic, patient));
                 var unskilled = o.Open.FirstOrDefault(r => !IsSurgical(r) && Aboard(r.Item) && !Skilled(r, medic, health));
                 var missing = o.Open.Where(r => !IsSurgical(r) && !Aboard(r.Item)).Select(r => ItemName(r.Item)).Distinct().Take(2).ToList();
                 var unreachable = o.Open.Where(r => !IsSurgical(r) && Aboard(r.Item) && !Stocked(r.Item, medic, patient)).Select(r => ItemName(r.Item)).Distinct().Take(2).ToList();
-                string need = Chronic(a.Identifier) is string note ? note
+                string need = Chronic(a) is string note ? note
                     : helping.Count == 0 ? "不知道怎麼治"
                     : first != null ? (CouldUse(first, medic) ? FirstNeed(first, health, a, medic, brief: false) : SkillNeed(first, health, a, medic, brief: false))
                     : unskilled != null ? SkillNeed(unskilled, health, a, medic, brief: false)
                     : missing.Count > 0 ? $"船上沒有 {string.Join("、", missing)}{(helping.Any(IsSurgical) ? "，不然要開刀" : "")}"
                     : unreachable.Count > 0 ? $"{string.Join("、", unreachable)} 在別人身上或鎖著，拿不到"
                     : o.Waiting != null ? (o.Waiting.Temporary && o.Waiting.Then.Length > 0 ? $"已先用 {ItemName(o.Waiting.Item)} 暫時處置，之後要{o.Waiting.Then}" : $"已用過 {ItemName(o.Waiting.Item)}，等它見效")
-                    : o.Forbidden != null ? $"有 {ForbiddenBy(o.Forbidden, present)}，不能用 {ItemName(o.Forbidden.Item)}"
+                    : o.Late != null ? $"超過 {o.Late.UpTo:0}，{ItemName(o.Late.Item)} 沒用了{(helping.Any(IsSurgical) ? "，要開刀" : "")}"
+                    : o.Forbidden != null ? $"有 {ForbiddenNames(o.Forbidden, health)}，不能用 {ItemName(o.Forbidden.Item)}"
                     : helping.Any(IsSurgical) ? "要開刀" : "要先做別的處置";
                 parts.Add($"{a.Prefab.Name.Value} {a.Strength:0}（{need}）");
                 if (parts.Count >= 3) { break; }
@@ -310,10 +316,11 @@ namespace CrewWorkPriorities
         /// </summary>
         private static bool NeedsCare(Affliction a, CharacterHealth health)
         {
-            if (a.Prefab.IsBuff || a.Strength < 10f || Of(a.Identifier) is not Condition k || k.Symptom) { return false; }
+            if (a.Prefab.IsBuff || Of(a.Identifier) is not Condition k || k.Symptom || a.Strength < Math.Min(10f, EarliestFrom(k))) { return false; }
             if (BloodBank.ExemptFrom(health.Character, a)) { return false; }
             bool suppressed = a.Prefab.TreatmentThreshold > a.Prefab.MaxStrength;
-            if (!suppressed && a.Strength < a.Prefab.TreatmentThreshold) { return false; }
+            // Below vanilla's threshold only for an entry whose from says so (an abdominal infection from 1).
+            if (!suppressed && a.Strength < a.Prefab.TreatmentThreshold && !Early(k, a)) { return false; }
             bool surgery = false, done = false, needless = NeedlessHere(k.Remedies, health, a);
             foreach (var r in k.Remedies)
             {

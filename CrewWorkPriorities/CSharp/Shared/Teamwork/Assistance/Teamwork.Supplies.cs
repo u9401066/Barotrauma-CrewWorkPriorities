@@ -29,6 +29,27 @@ namespace CrewWorkPriorities
             return $"自己搬不動 {item.Name}（手上有東西或放不下）→ 請 {helper.Name} 來搬開";
         }
 
+        private static readonly System.Collections.Generic.Dictionary<string, double> batteryAsked = new System.Collections.Generic.Dictionary<string, double>();
+        private const double BatteryAskEvery = 5.0;
+
+        /// <summary>
+        /// From <see cref="Recharge"/>: a caregiver's scanner (<see cref="HealthScanner"/>) needs a charged cell and it carries
+        /// none. An idle crewmate (assistants first, nobody busy with anything at <paramref name="priority"/> or more) brings
+        /// one, so the medic doesn't walk to the charging dock. True while one is on its way or just started.
+        /// </summary>
+        internal static bool RequestBattery(Character client, Item gear, Func<Item, bool> fresh, float priority)
+        {
+            if (!Settings.Enabled || !Settings.Supply || !Config.IsAuthority || client == null || gear == null) { return false; }
+            string key = $"battery:{gear.ID}";
+            if (jobs.Any(j => j.Key == key)) { return true; }
+            // Asked from every restock pass: the search through the sub at most every few seconds.
+            double now = Timing.TotalTime;
+            if (batteryAsked.TryGetValue(key, out double next) && now < next) { return false; }
+            if (batteryAsked.Count > 64) { batteryAsked.Clear(); }
+            batteryAsked[key] = now + BatteryAskEvery;
+            return TrySupply(client, key, fresh, "充飽的電池", $"{gear.Name}沒電了", now, Kind.Supply, SupplyCooldown, priority, assistantsFirst: true);
+        }
+
         // ---------------- 醫療補給 ----------------
 
         private static bool NeedsCare(Character p) =>
@@ -109,8 +130,9 @@ namespace CrewWorkPriorities
         private static bool Carries(Character c, Func<Item, bool> match) => c.Inventory.FindItem(i => match(i), recursive: true) != null;
 
         private static bool TrySupply(Character worker, string key, Func<Item, bool> match, string what, string because, double now,
-            Kind kind = Kind.Supply, double hold = SupplyCooldown)
+            Kind kind = Kind.Supply, double hold = SupplyCooldown, float priority = float.NaN, bool assistantsFirst = false)
         {
+            float rank = float.IsNaN(priority) ? SupplyPriority : priority;
             if (Busy(key, now)) { return false; }
             // The spare nearest to the worker that nobody holds (not mission cargo).
             Item spare = null;
@@ -127,10 +149,12 @@ namespace CrewWorkPriorities
                 }
             }
             if (spare == null) { return false; }
-            var helper = PickHelper(spare.WorldPosition, SupplyPriority, c => !Carries(c, i => i == spare) && spare.IsInteractable(c), except: worker);
+            // Assistants first (half the distance), for chores a medic shouldn't walk for (a scanner's battery).
+            Func<Character, float> cost = assistantsFirst ? c => Distance(c.WorldPosition, spare.WorldPosition) * (Speech.IsJob(c, "assistant") ? 0.5f : 1f) : null;
+            var helper = PickHelper(spare.WorldPosition, rank, c => !Carries(c, i => i == spare) && spare.IsInteractable(c), cost, except: worker);
             if (helper == null) { return false; }
             var manager = ((HumanAIController)helper.AIController).ObjectiveManager;
-            var objective = new AIObjectiveHandOver(helper, manager, spare, worker, SupplyPriority);
+            var objective = new AIObjectiveHandOver(helper, manager, spare, worker, rank);
             Start(kind, key, helper, worker, spare, objective, what, hold, now);
             DebugConsole.NewMessage($"[CWP 協作] {KindNames[(int)kind]}：{worker.Name} {because}（{Room(worker)}）→ {helper.Name} 拿 {spare.Name} 送過去", Color.LightBlue);
             Speech.Say(helper, Talk.Report, Topic.Teamwork, $"{worker.DisplayName}，{because}，我拿{spare.Name}過去給你，你繼續做。", $"cwpsupply{worker.ID}", 60f, fresh: true);

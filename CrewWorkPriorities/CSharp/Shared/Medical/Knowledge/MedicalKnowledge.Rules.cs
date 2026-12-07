@@ -111,7 +111,7 @@ namespace CrewWorkPriorities
             if (r.Limb.Length > 0 && where.HasValue && !LimbMatches(r.Limb, where.Value)) { return Fit.Elsewhere; }
             if (r.IfAny.Length > 0 && !Split(r.IfAny).Any(id => on.Any(a => a.Identifier == id))) { return Fit.Needless; }
             if (Split(r.Given).Any(id => r.GivenAnywhere && health != null ? Strength(health, id) > 0f : on.Any(a => a.Identifier == id))) { return Fit.Given; }
-            if (Split(r.Forbids).Any(id => on.Any(a => a.Identifier == id))) { return Fit.Forbidden; }
+            if (ForbiddenThere(r, on)) { return Fit.Forbidden; }
             return Split(r.Requires).All(id => on.Any(a => a.Identifier == id)) ? Fit.Open : Fit.Step;
         }
 
@@ -146,9 +146,12 @@ namespace CrewWorkPriorities
         private static bool Holds(Remedy r, CharacterHealth health, List<Affliction> on, Limb limb) =>
             Enough(r, health) && Standing(r, health, limb, on) == Fit.Open;
 
-        /// <summary>Not for a little of it (a whole blood pack for 10 blood loss), unless something urgent is there.</summary>
+        /// <summary>
+        /// Not for a little of it (a whole blood pack for 10 blood loss), unless something urgent is there; nor for more of
+        /// it than the entry is good for (upto: antibiotics on an abdominal infection above 20).
+        /// </summary>
         private static bool Enough(Remedy r, CharacterHealth health) =>
-            r.From <= 0f || Strength(health, r.For) >= r.From || Split(r.OrWith).Any(id => Strength(health, id) > 0f);
+            !TooLate(r, health) && (r.From <= 0f || Strength(health, r.For) >= r.From || Split(r.OrWith).Any(id => Strength(health, id) > 0f));
 
         private static float Strength(CharacterHealth health, Identifier id) =>
             health.GetAllAfflictions().Where(a => a.Identifier == id).Select(a => a.Strength).DefaultIfEmpty(0f).Max();
@@ -161,6 +164,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool Skilled(Remedy r, Character user, CharacterHealth health = null)
         {
+            if (!MedicMay(r, user)) { return false; }
             if (!r.Strict || user == null || !SkillCheck(r, out var skill, out float level)) { return true; }
             float have = user.GetSkillLevel(skill);
             return have >= level || (Easable(r) && have >= r.EasedSkill && health != null && Eased(r, health));
@@ -200,6 +204,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool CouldUse(Remedy r, Character user)
         {
+            if (!MedicMay(r, user)) { return false; }
             if (!r.Strict || user == null || !SkillCheck(r, out var skill, out float level)) { return true; }
             return user.GetSkillLevel(skill) >= (Easable(r) ? Math.Min(level, r.EasedSkill) : level);
         }
@@ -306,6 +311,8 @@ namespace CrewWorkPriorities
             public bool Early;
             /// <summary>Some entry isn't needed where it is (&lt;ifany&gt;: a dirty bandage on a limb without a wound).</summary>
             public bool Needless;
+            /// <summary>The first entry it is too strong for now (upto: antibiotics on an infection above 20).</summary>
+            public Remedy Late;
             /// <summary>Nothing to do about it there at all: not a problem worth naming.</summary>
             public bool NotNeeded => Needless && Open.Count == 0 && Waiting == null && Forbidden == null;
         }
@@ -320,6 +327,7 @@ namespace CrewWorkPriorities
             bool enough = false, needless = NeedlessHere(helping, health, a);
             foreach (var r in helping)
             {
+                if (TooLate(r, health)) { o.Late ??= r; continue; }
                 if (!Enough(r, health)) { continue; }
                 enough = true;
                 var fit = r.Source == Source.Declared ? (needless ? Fit.Needless : Fit.Open) : StandingFor(r, health, a);
@@ -332,13 +340,9 @@ namespace CrewWorkPriorities
                     case Fit.Forbidden: o.Forbidden ??= r; break;
                 }
             }
-            o.Early = helping.Count > 0 && !enough;
+            o.Early = helping.Count > 0 && !enough && o.Late == null;
             return o;
         }
-
-        /// <summary>What there keeps the entry from being used (names), for the reports.</summary>
-        private static string ForbiddenBy(Remedy r, HashSet<Identifier> present) =>
-            string.Join("、", Split(r.Forbids).Where(present.Contains).Select(Name));
 
         /// <summary>
         /// Every affliction an entry or a maker looks for (requires, forbids, given, ifany, orwith, eased, &lt;Hold&gt;): what
@@ -351,7 +355,7 @@ namespace CrewWorkPriorities
             foreach (var r in conditions.Values.SelectMany(c => c.Remedies).Concat(producers.Values.SelectMany(p => p)))
             {
                 ids.UnionWith(Split(r.Requires));
-                ids.UnionWith(Split(r.Forbids));
+                ids.UnionWith(ForbidIds(r.Forbids));
                 ids.UnionWith(Split(r.Given));
                 ids.UnionWith(Split(r.IfAny));
                 ids.UnionWith(Split(r.OrWith));

@@ -15,15 +15,16 @@ namespace CrewWorkPriorities
         /// The accepted risk holds for a second of firing, not for each round of it: 10 % a shot was as good as a hit
         /// every second with a submachine gun.
         /// </summary>
-        private static float RiskPerShot(RangedWeapon gun)
+        private static float RiskPerShot(RangedWeapon gun, float accepted)
         {
             float shots = MathHelper.Clamp(1f / Math.Max(gun.Reload, 0.02f), 1f, 50f);
-            return 1f - MathF.Pow(1f - MathHelper.Clamp(Settings.FriendlyRisk, 0f, 0.99f), 1f / shots);
+            return 1f - MathF.Pow(1f - MathHelper.Clamp(accepted, 0f, 0.99f), 1f / shots);
         }
 
-        private static float Drift(Character bot, Character friend)
+        /// <summary>How far a crewmate gets before the round does: out in the water, and in a crowded room (<paramref name="crowd"/>).</summary>
+        private static float Drift(Character bot, Character friend, bool crowd = false)
         {
-            if (bot.CurrentHull != null || friend.AnimController?.Collider == null) { return 0f; }
+            if ((bot.CurrentHull != null && !crowd) || friend.AnimController?.Collider == null) { return 0f; }
             return Math.Min(ConvertUnits.ToDisplayUnits(friend.AnimController.Collider.LinearVelocity.Length()) * DriftTime, MaxDrift);
         }
 
@@ -32,12 +33,13 @@ namespace CrewWorkPriorities
         /// (weapon and round spread each uniform, per pellet).
         /// </summary>
         private static float Risk(Character bot, Character enemy, IEnumerable<Character> friends, Vector2 muzzle, Vector2 heading,
-            RangedWeapon gun, Projectile projectile, float length)
+            RangedWeapon gun, Projectile projectile, float length, bool crowd = false)
         {
             var foes = Shapes(enemy).Select(s => (s.Limb, s.A - muzzle, s.B - muzzle, s.Radius)).ToList();
-            var mates = friends.SelectMany(f => Shapes(f).Select(s => (s.Limb, s.A - muzzle, s.B - muzzle, s.Radius + LaneWidth + Drift(bot, f)))).ToList();
+            var mates = friends.SelectMany(f => Shapes(f).Select(s => (s.Limb, s.A - muzzle, s.B - muzzle, s.Radius + LaneWidth + Drift(bot, f, crowd)))).ToList();
             // Out in the water, or in a flooded room out there, there is room to move aside: never through a crewmate.
-            bool through = Settings.PierceFriends && bot.CurrentHull != null && !(bot.AnimController.InWater && WorldState.IsSite(bot.Submarine));
+            // Nor in a crowded room: the one shot through is the one the crowd can't dodge.
+            bool through = Settings.PierceFriends && !crowd && bot.CurrentHull != null && !(bot.AnimController.InWater && WorldState.IsSite(bot.Submarine));
             int pierce = Math.Max(projectile?.MaxTargetsToHit ?? 1, 1);
             float weaponHalf = gun.GetSpread(bot) / 2f;
             float roundSpread = MathHelper.ToRadians(projectile?.Spread ?? 0f);

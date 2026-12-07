@@ -20,7 +20,8 @@ namespace CrewWorkPriorities
             if (entry is not CarryEntry) { return false; }
             if (!medicalCache.TryGetValue(entry, out bool medical))
             {
-                medical = entry.ByTreatment || entry.Items.Any(id => ItemPrefab.Prefabs.Any(p => (p.Identifier == id || p.Tags.Contains(id)) && p.Tags.Contains(MedicalTag)));
+                // A health scanner is a tool, not medicine: not rushed during damage control (HealthScanner: below the blood work).
+                medical = entry.ByTreatment || entry.Items.Any(id => ItemPrefab.Prefabs.Any(p => (p.Identifier == id || p.Tags.Contains(id)) && p.Tags.Contains(MedicalTag) && !HealthScanner.IsScanner(p)));
                 medicalCache[entry] = medical;
             }
             return medical;

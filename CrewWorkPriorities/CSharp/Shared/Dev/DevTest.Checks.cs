@@ -183,6 +183,8 @@ namespace CrewWorkPriorities
             BedSelfTest();
             // Operating (DevTest.OperateChecks): the planner, the gates, the step machine.
             OperateSelfTest();
+            // 2.20.0's medical core (DevTest.NtCareChecks): Neurotrauma's vital signs, off duty, the overrides, mannitol, the scanner.
+            NtCareChecks();
             Log($"自我測試：通過 {pass}、失敗 {fail}", fail == 0 ? Color.LightGreen : Color.Red);
         }
     }

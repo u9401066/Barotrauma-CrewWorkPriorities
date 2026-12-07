@@ -21,7 +21,13 @@ namespace CrewWorkPriorities
         {
             Reset = Reset,
             Sections = new[] { new SettingsSection("FireTeam", Settings.Load) },
-            Patches = p => p.Patch(typeof(AIObjectiveExtinguishFire), "Act", typeof(FireFighting), postfix: nameof(ExtinguishActPostfix))
+            Patches = p =>
+            {
+                p.Patch(typeof(AIObjectiveExtinguishFire), "Act", typeof(FireFighting), postfix: nameof(ExtinguishActPostfix));
+                // Holding on to the extinguisher while a fire is known (DivingGear's prefix on the same method is about suits).
+                p.Patch(typeof(HumanAIController), nameof(HumanAIController.UnequipUnnecessaryItems), typeof(FireFighting),
+                    prefix: nameof(KeepExtinguisherPrefix), postfix: nameof(KeepExtinguisherPostfix));
+            }
         };
 
         /// <summary>&lt;FireTeam&gt;: who goes to a fire.</summary>
@@ -46,6 +52,8 @@ namespace CrewWorkPriorities
 
         private static readonly List<Hull> burning = new List<Hull>();
         private static readonly HashSet<Character> assigned = new HashSet<Character>();
+        /// <summary>The hands each burning room gets (with fire safety), as worked out at the last refresh.</summary>
+        private static readonly Dictionary<Hull, int> teams = new Dictionary<Hull, int>();
         private static readonly ConditionalWeakTable<AIObjective, object> tuned = new ConditionalWeakTable<AIObjective, object>();
         private static readonly object Marker = new object();
         private static double lastFireTime = double.NegativeInfinity;
@@ -62,6 +70,12 @@ namespace CrewWorkPriorities
 
         public static bool IsAssigned(Character character) => assigned.Contains(character);
 
+        /// <summary>The hands this burning room's fire gets (its share of the team, extra hands included; 0: none, or contained).</summary>
+        internal static int TeamFor(Hull hull) => hull != null && teams.TryGetValue(hull, out int n) ? n : 0;
+
+        /// <summary>The bot knows of a room burning right now.</summary>
+        internal static bool KnowsFire(Character c) => c != null && burning.Any(h => Awareness.Knows(c, Awareness.Kind.Fire, h));
+
         /// <summary>The fire team is complete, and this bot isn't part of it nor in a burning room: back to its work.</summary>
         public static bool HoldsBack(Character character) =>
             Settings.HoldBack && teamComplete && Active && !assigned.Contains(character) && !burning.Contains(character.CurrentHull);
@@ -73,6 +87,7 @@ namespace CrewWorkPriorities
         {
             burning.Clear();
             assigned.Clear();
+            teams.Clear();
             lastFireTime = double.NegativeInfinity;
             wasBurning = teamComplete = healthyCandidate = false;
         }
@@ -90,6 +105,7 @@ namespace CrewWorkPriorities
             double now = Timing.TotalTime;
             if (burning.Count == 0)
             {
+                teams.Clear();
                 if (wasBurning && Config.IsAuthority) { DebugConsole.NewMessage("[CWP] 火已撲滅", Color.LightGreen); }
                 wasBurning = teamComplete = healthyCandidate = false;
                 FireSafety.UpdateRooms(burning, h => 0);
@@ -156,26 +172,44 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The hands a fire needs. With fire safety: per burning room enough to put it out within
-        /// <see cref="FireSafety.Settings.FireTime"/> (one more for someone down in the flames), nobody for a room being
-        /// contained, and <see cref="Settings.MinTeam"/> only from bots without a damage-control job (two bots no
-        /// longer both leave the leaks for a small fire). Without it: one per room and per 150 px, at least minteam.
+        /// <see cref="FireSafety.Settings.FireTime"/> (one more for someone down in the flames, and the hands added after
+        /// the team sprayed without winning: <see cref="FireSafety.ExtraHands"/>), nobody for a room being contained, and
+        /// <see cref="Settings.MinTeam"/> only from bots without a damage-control job (two bots no longer both leave the
+        /// leaks for a small fire; a single fire's room gets them). Without it: one per room and per 150 px, at least minteam.
         /// </summary>
         private static int Needed(float width, List<Character> pool)
         {
+            teams.Clear();
             if (!FireSafety.On) { return Math.Max(Math.Max(burning.Count, 1 + (int)(width / WidthPerHand)), Settings.MinTeam); }
             var stock = FireSafety.Extinguishing();
             float amount = stock.Amount > 0f ? stock.Amount : 60f;
-            int needed = 0;
+            var bases = new Dictionary<Hull, int>();
             foreach (var hull in burning)
             {
                 if (FireSafety.Containing(hull)) { continue; }
-                needed += FireSafety.HandsNeeded(hull.FireSources.Sum(f => f.Size.X), hull.FireSources.Count, hull.OxygenPercentage, amount, FireSafety.Settings.FireTime);
-                if (Character.CharacterList.Any(c => c.IsIncapacitated && !c.IsDead && c.CurrentHull == hull && FireSafety.Exposed(c))) { needed++; }
+                int hands = FireSafety.HandsNeeded(hull.FireSources.Sum(f => f.Size.X), hull.FireSources.Count, hull.OxygenPercentage, amount, FireSafety.Settings.FireTime);
+                if (Character.CharacterList.Any(c => c.IsIncapacitated && !c.IsDead && c.CurrentHull == hull && FireSafety.Exposed(c))) { hands++; }
+                bases[hull] = hands;
             }
-            int free = pool.Count(c => assigned.Contains(c) || !Dispatch.HasDuty(c));
-            if (needed > 0 && free >= Settings.MinTeam) { needed = Math.Max(needed, Settings.MinTeam); }
+            bool enough = pool.Count(c => assigned.Contains(c) || !Dispatch.HasDuty(c)) >= Settings.MinTeam;
+            int needed = 0;
+            foreach (var pair in bases)
+            {
+                teams[pair.Key] = TeamOf(pair.Value, Settings.MinTeam, bases.Count == 1, enough, FireSafety.ExtraHands(pair.Key));
+                needed += teams[pair.Key];
+            }
+            if (needed > 0 && enough) { needed = Math.Max(needed, Settings.MinTeam); }
             return needed;
         }
+
+        /// <summary>
+        /// One room's team: its hands, at least <paramref name="minTeam"/> when it is the only fire and there are enough
+        /// bots without a damage-control job, then the hands added after spraying without winning on top. Added before
+        /// that floor, the first one was swallowed by it (a one-hand fire with minteam 2 stayed at 2 while the log said 3,
+        /// 2.18.0 review). Checked by cwp:selftest.
+        /// </summary>
+        internal static int TeamOf(int hands, int minTeam, bool onlyRoom, bool enough, int extra) =>
+            (onlyRoom && enough ? Math.Max(hands, minTeam) : hands) + Math.Max(0, extra);
 
         /// <summary>
         /// A candidate for the fire team. With fire safety, not the badly hurt while anyone else can go, and only a bot
@@ -213,6 +247,37 @@ namespace CrewWorkPriorities
         /// <summary>To the nearest burning room; climbing counts triple.</summary>
         private static float Distance(Character c) => burning.Min(h =>
             Math.Abs(h.WorldPosition.X - c.WorldPosition.X) + Math.Abs(h.WorldPosition.Y - c.WorldPosition.Y) * 3f);
+
+        /// <summary>
+        /// Vanilla stows what a bot holds whenever its current objective allows it (idle: HumanAIController.UnequipUnnecessaryItems,
+        /// every reaction cycle), and an extinguisher only fits both hands, so it goes into a cabinet. Live run 128: the fire
+        /// team stood down at the verdict put theirs away while the engine room burned on. A managed bot on its own sub holding
+        /// a working one keeps it while it knows of a fire (only the extinguisher is held back: vanilla still handles suits).
+        /// </summary>
+        public static void KeepExtinguisherPrefix(HumanAIController __instance, out List<Item> __state)
+        {
+            __state = null;
+            try
+            {
+                var c = __instance?.Character;
+                // The cheap gates first: vanilla calls this every frame while a bot looks for an item.
+                if (c == null || !Config.IsAuthority || !FireSafety.On || !Active || !Config.IsManagedBot(c)) { return; }
+                var held = c.HeldItems.Where(i => i != null && i.UnequipAutomatically && i.HasTag(Tags.FireExtinguisher) && i.Condition > 0f).ToList();
+                if (!KeepsExtinguisher(FireSafety.On, Config.IsManagedBot(c) && Loadout.OnOwnSub(c), held.Count > 0, Active && KnowsFire(c))) { return; }
+                foreach (var item in held) { item.UnequipAutomatically = false; }
+                __state = held;
+            }
+            catch (Exception e) { ModLog.Error("UnequipUnnecessaryItems (extinguisher)", e); }
+        }
+
+        public static void KeepExtinguisherPostfix(List<Item> __state)
+        {
+            if (__state == null) { return; }
+            foreach (var item in __state) { item.UnequipAutomatically = true; }
+        }
+
+        /// <summary>The extinguisher in hand isn't stowed: fire safety on, a managed bot on its own sub, holding a working one, a fire it knows of. Checked by cwp:selftest.</summary>
+        internal static bool KeepsExtinguisher(bool on, bool managed, bool holds, bool fireKnown) => on && managed && holds && fireKnown;
 
         /// <summary>
         /// Vanilla grabs the extinguisher nearest the bot, even one the opposite way from the fire. Managed bots weigh

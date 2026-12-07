@@ -11,9 +11,11 @@ namespace CrewWorkPriorities
     /// instead of fetching the diving suit 13 m away and died of the pressure; an engineer at 72 % patched itself up instead
     /// of the junction box damage control had given it. Now wounds that aren't urgent (<see cref="Triage.Urgent"/>: passing
     /// out soon or dying; nor down, nor bleeding hard: vanilla's 90) wait for the diving suit while the bot's room needs
-    /// diving gear or its pool of dry rooms fills within <see cref="FloodSoon"/> seconds and it is on its way to one
-    /// (<see cref="SuitFirst"/>); and during damage control, while the bot is well (<see cref="DutyFirst"/>), for its
-    /// dispatch duty and the fire team. It treats itself after that, or as soon as it gets urgent. <see cref="SelfAid"/>
+    /// diving gear, fills from its own breaches or its pool of dry rooms fills within <see cref="FloodSoon"/> seconds, and
+    /// it is on its way to one (<see cref="SuitFirst"/>; live run 128: before the crew-wide alarm too); and during damage
+    /// control, while the bot is well (<see cref="DutyFirst"/>), for its dispatch duty and the fire team, as long as that
+    /// job really ranks above it (live run 128: a captain given a junction box he couldn't repair waited for nothing). It
+    /// treats itself after that, or as soon as it gets urgent. <see cref="SelfAid"/>
     /// still uses what it carries once it is critical, and a casualty (<see cref="Casualty"/>) still steps back to the
     /// medic: those aren't held back.
     /// </summary>
@@ -46,11 +48,13 @@ namespace CrewWorkPriorities
         internal static bool SuitFirst(bool urgent, float bleeding, bool flooding, bool fetching) => !urgent && bleeding < Triage.HeavyBleeding && flooding && fetching;
 
         /// <summary>
-        /// Its own wounds wait for its damage-control duty or the fire team: not urgent, not a casualty, vitality at least
-        /// <see cref="DutyVitality"/> and its selfcare threshold, no heavy bleeding. Checked by cwp:selftest.
+        /// Its own wounds wait for its damage-control duty or the fire team: that job's objective ranks above the cap
+        /// (<paramref name="duty"/>: its priority, 0 without one; a duty the bot doesn't act on is no reason to wait), not
+        /// urgent, not a casualty, vitality at least <see cref="DutyVitality"/> and its selfcare threshold, no heavy bleeding.
+        /// Checked by cwp:selftest.
         /// </summary>
-        internal static bool DutyFirst(bool urgent, bool wounded, float vitality, float selfCare, float bleeding, bool duty) =>
-            duty && !urgent && !wounded && vitality >= System.Math.Max(DutyVitality, selfCare) && bleeding < Triage.HeavyBleeding;
+        internal static bool DutyFirst(bool urgent, bool wounded, float vitality, float selfCare, float bleeding, float duty, float ceiling) =>
+            duty > ceiling && !urgent && !wounded && vitality >= System.Math.Max(DutyVitality, selfCare) && bleeding < Triage.HeavyBleeding;
 
         /// <summary>
         /// The highest priority the bot's first aid on itself may have right now (null: as ranked), just below what it
@@ -71,9 +75,8 @@ namespace CrewWorkPriorities
             if (DamageControl.Active)
             {
                 bool fire = FireFighting.Active && FireFighting.IsAssigned(c);
-                bool duty = Dispatch.On && Dispatch.HasDuty(c);
                 float below = fire ? FireFighting.Priority - 0.1f : Dispatch.DutyPriority - 0.1f;
-                if (DutyFirst(urgent, Casualty.IsWounded(c), AIObjectiveRescueAll.GetVitalityFactor(c), selfCare ?? 0f, c.Bleeding, fire || duty) && (ceiling == null || below < ceiling))
+                if (DutyFirst(urgent, Casualty.IsWounded(c), AIObjectiveRescueAll.GetVitalityFactor(c), selfCare ?? 0f, c.Bleeding, JobRank(manager, c, fire), below) && (ceiling == null || below < ceiling))
                 {
                     why = fire ? "fire" : "duty";
                     ceiling = below;
@@ -82,13 +85,39 @@ namespace CrewWorkPriorities
             return Note(c, why, ranked, ceiling);
         }
 
-        /// <summary>Its room needs diving gear (vanilla's line, with CWP's suit rule), or its pool of dry rooms fills soon.</summary>
+        /// <summary>
+        /// How its fire-team job or its dispatch duty ranks in its list right now (the objective it runs through; 0 without
+        /// one, or abandoned). An ordered fire-team member's order ranks 60 or more.
+        /// </summary>
+        private static float JobRank(AIObjectiveManager manager, Character c, bool fire)
+        {
+            var job = fire ? FireObjective(manager) : Dispatch.On ? Dispatch.DutyObjective(manager, c) : null;
+            return job == null || job.Abandon || job.IsCompleted ? 0f : job.Priority;
+        }
+
+        /// <summary>The fire team's objective: an extinguishing order, else its own fire fighting.</summary>
+        private static AIObjective FireObjective(AIObjectiveManager manager) =>
+            manager.CurrentOrders.Select(o => o.Objective).FirstOrDefault(o => o is AIObjectiveExtinguishFires) ?? manager.GetObjective<AIObjectiveExtinguishFires>();
+
+        /// <summary>For the test harness: its fire-team job or dispatch duty ranks above where its own care would be capped.</summary>
+        internal static bool DutyAhead(AIObjectiveManager manager, Character c)
+        {
+            bool fire = DamageControl.Active && FireFighting.Active && FireFighting.IsAssigned(c);
+            float below = fire ? FireFighting.Priority - 0.1f : Dispatch.DutyPriority - 0.1f;
+            return (fire || Dispatch.HasDuty(c)) && JobRank(manager, c, fire) > below;
+        }
+
+        /// <summary>
+        /// Its room needs diving gear (vanilla's line, with CWP's suit rule), its own room fills from its breaches or its pool
+        /// of dry rooms fills soon, or it is on its way out of such a room to a suit (<see cref="DivingGear.OwnFlood"/>).
+        /// </summary>
         private static bool Flooding(Character c)
         {
+            if (DivingGear.OwnFlood(c)) { return true; }
             var hull = c.CurrentHull;
             if (hull == null) { return false; }
             if (c.AIController is HumanAIController ai && ai.NeedsDivingGear(hull, out _)) { return true; }
-            return DamageControl.PoolSeconds(hull) < FloodSoon;
+            return DamageControl.FloodsSoon(hull, FloodSoon);
         }
 
         /// <summary>On its way to a diving suit or mask (CWP's trip, vanilla's own), or the suit run has it wait for one somewhere it survives.</summary>

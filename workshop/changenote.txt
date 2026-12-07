@@ -1,3 +1,19 @@
+2.20.0
+- Neurotrauma's vital signs count whatever the vitality: organ damage, an abdominal infection, sepsis, an arrest, rising hypoxemia or brain damage make a crewmate serious or critical.
+- A crewmate unfit by them steps back from duty (no welding, steering or turrets) and is not sent back to work while it lasts; the medic's first aid then ranks above battle stations, stowing and crafting, still below escaping and your orders.
+- The medic also treats a patient running vanilla's "find safety" only for its breath, or treating itself with nothing useful; arrests need no item.
+- Antibiotics treat the abdominal infection (up to 20) and are given one dose at a time; mannitol only by a medic with medical 60, with oxygen and blood pressure in range.
+- The "left over" report names failing organs and infections, and says "only a transplant" or "only an amputation" where that is the case.
+- New injury log: who hit a crewmate with what, friendly fire marked.
+- Health scanner chosen by what it is (head-worn or handheld); a helmet when one is needed; counted only when charged; below blood typing; batteries brought by idle crew.
+- Merged: damage-control round 4 (breach tail, welding out of reach, device jobs, fire containment, escape timing, self-care triggers).
+- New seal guard (<SealGuard>): no unarmed bot is sent to seal or repair in a room with a hostile in it, or at a breach a hostile outside can reach; one armed bot clears the room first, turrets are asked to cover a hostile outside, and only a clock too short for the fight sends armed welders in.
+- A few welders per room (ballast tank 1, room 2, big room 3, 6 ship-wide; a room about to be lost up to 5), the rest wait their turn.
+- Breaches that only cost buoyancy (ballast tanks, airlocks) wait during a fight and no longer start damage control by themselves.
+- At most 2 bots fire at one hostile inside the sub; stricter line-of-fire rules in a crowded room; welders and cutters aren't weapons next to crewmates.
+- Bots operate on an abdominal infection above 20 (Neurotrauma): torso opened, washed out with the antiseptic sprayer and saline, closed once it is gone. A conscious bot with it walks to the bed.
+Tested on a server without players (K-01, runs 135-137): vital-sign care, escapes, meltdowns, the seal guard inside rooms, the abdominal wash and the medical rules pass; known issues: a hostile outside a breach is not guarded against yet, and one forced-meltdown scenario still loses a bot to pressure.
+
 2.19.1
 - Bots operate (Neurotrauma), on by default: set <Surgery operate="false"> to only have patients put by the bed.
 - Operations: ruptured aorta, carotid and limb arteries, internal bleeding, pneumothorax and tamponade (drainage), skull, neck and rib fractures (drill and implants), spinal cord injury, foreign bodies. Never saws, organ removal or transplants.

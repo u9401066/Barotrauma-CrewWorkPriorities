@@ -63,7 +63,8 @@ namespace CrewWorkPriorities
             Awareness.Knows(c, Awareness.Kind.Intruder, enemy) &&
             c.AIController is HumanAIController ai && ai.ObjectiveManager.GetObjective<AIObjectiveFightIntruders>() != null);
 
-        private static bool Armed(Character c) => c.Inventory?.FindItem(Weapons.IsWeapon, recursive: true) != null;
+        /// <summary>Carries a weapon (<see cref="Weapons"/>: what the armoury hands out, not a tool).</summary>
+        internal static bool Armed(Character c) => c?.Inventory?.FindItem(Weapons.IsWeapon, recursive: true) != null;
 
         private static Hull RoomOf(Character c) => c.CurrentHull ?? c.AnimController?.CurrentHull;
     }

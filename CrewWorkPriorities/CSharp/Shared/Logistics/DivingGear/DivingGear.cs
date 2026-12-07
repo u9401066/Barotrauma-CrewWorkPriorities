@@ -32,6 +32,11 @@ namespace CrewWorkPriorities
         private const double SpareRetryInterval = 60.0;
         /// <summary>Gear stays on this long after it was last needed, so it isn't taken off between two wet rooms.</summary>
         private const double KeepTime = 30.0;
+        /// <summary>The bot's own room (or its pool of dry rooms) full within this many seconds: suit up before the crew-wide alarm.</summary>
+        internal const float OwnSoon = 60f;
+        /// <summary>The own-room reason holds this long after it was last true (the bot walks out of the room to its suit).</summary>
+        private const double OwnHold = 30.0;
+        private static int ownTrips;
         private static readonly Identifier MobileContainer = "mobilecontainer".ToIdentifier();
         private static readonly Identifier[] DivingTags = new[] { "diving", "deepdiving", "lightdiving" }.Select(s => s.ToIdentifier()).ToArray();
 
@@ -50,6 +55,10 @@ namespace CrewWorkPriorities
             public float TankRate;
             /// <summary>Last time the worn gear was needed (water, bad air, a task that wants it on).</summary>
             public double LastNeeded = double.NegativeInfinity;
+            /// <summary>Last time the bot's own room was about to flood (<see cref="CheckOwn"/>), which room, and whether by its own breach.</summary>
+            public double OwnAt = double.NegativeInfinity;
+            public Hull OwnRoom;
+            public bool OwnBreach;
             /// <summary>Already said the gear waits for a quiet moment to be put away.</summary>
             public bool StowNoted;
             /// <summary>The trip putting an unneeded suit away, and when to look again after none could be found.</summary>
@@ -87,6 +96,7 @@ namespace CrewWorkPriorities
         {
             states.Clear();
             rationed.Clear();
+            ownTrips = 0;
             nextRation = 0.0;
             lastRationNote = double.NegativeInfinity;
             rationNote = null;
@@ -114,6 +124,9 @@ namespace CrewWorkPriorities
             if (states.TryGetValue(character, out var state)) { state.SuitUnavailable = false; }
         }
 
+        /// <summary>For cwp_status.</summary>
+        internal static string Summary() => $"潛水裝：全船警報前自己房間進水先穿 {ownTrips} 次";
+
         /// <summary>The bot leaves the few suits aboard to crewmates who need them more and takes a mask.</summary>
         public static bool SuitYielded(Character character) => rationed.Contains(character);
 
@@ -126,15 +139,16 @@ namespace CrewWorkPriorities
         /// Water coming in: when vanilla sends a managed bot without any diving gear for some (room over 60% water, low
         /// oxygen), it fetches a suit rather than a mask. Vanilla only asks for a suit once the pressure is already lethal,
         /// too late to walk to the locker, and a mask doesn't survive the room filling up. With no suit within reach this
-        /// flood (or vanilla failing to find one) the mask is still the fallback.
+        /// flood (or vanilla failing to find one) the mask is still the fallback. Also for a bot whose own room floods soon
+        /// before the crew-wide alarm (<see cref="OwnFlood"/>).
         /// </summary>
         public static void NeedsSuitPostfix(HumanAIController __instance, ref bool needsSuit, ref bool __result)
         {
             try
             {
-                if (!__result || needsSuit || !DamageControl.SuitUp || !Config.Enabled || !Config.IsAuthority) { return; }
+                if (!__result || needsSuit || !Config.Enabled || !Config.IsAuthority) { return; }
                 var character = __instance.Character;
-                if (character == null || character.IsImmuneToPressure || !Config.IsManagedBot(character)) { return; }
+                if (character == null || character.IsImmuneToPressure || !Config.IsManagedBot(character) || !SuitUpFor(character)) { return; }
                 if (SuitUnavailable(character) || SuitYielded(character) ||
                     HumanAIController.HasDivingGear(character, conditionPercentage: 0f, requireOxygenTank: false)) { return; }
                 needsSuit = true;
@@ -185,7 +199,7 @@ namespace CrewWorkPriorities
         /// <summary>A reason to keep the suit on right now that a dry airlock isn't: flooding, water, pressure, bad air, a task that wants it.</summary>
         private static bool Endangered(HumanAIController ai, Character character)
         {
-            if (DamageControl.SuitUp || character.AnimController.InWater || character.AnimController.HeadInWater) { return true; }
+            if (SuitUpFor(character) || character.AnimController.InWater || character.AnimController.HeadInWater) { return true; }
             var hull = character.CurrentHull;
             if (hull == null || hull.LethalPressure > 0f || hull.WaterPercentage > 60f || hull.OxygenPercentage < 40f) { return true; }
             var current = ai.ObjectiveManager.CurrentObjective;
@@ -195,7 +209,7 @@ namespace CrewWorkPriorities
         /// <summary>Water coming in, the bot in water, a wet/airless/deadly room, or a task that wants the gear on.</summary>
         private static bool NeedsGear(HumanAIController ai, Character character)
         {
-            if (DamageControl.SuitUp || character.AnimController.InWater || character.AnimController.HeadInWater) { return true; }
+            if (SuitUpFor(character) || character.AnimController.InWater || character.AnimController.HeadInWater) { return true; }
             var hull = character.CurrentHull;
             // Vanilla keeps the gear on below 40% oxygen too.
             if (hull == null || hull.IsWetRoom || hull.LethalPressure > 0f || hull.WaterPercentage > 60f || hull.OxygenPercentage < 40f)

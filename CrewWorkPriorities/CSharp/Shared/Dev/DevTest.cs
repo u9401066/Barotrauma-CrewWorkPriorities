@@ -79,6 +79,7 @@ namespace CrewWorkPriorities
                 FieldsOfFire.TestNoGuns = false;
                 if (mineCoverWeak is float weak) { Mining.Settings.Weak = weak; }
                 mineCoverWeak = null;
+                Submarine.LockY = false;
                 SiteRules(true);
                 Hazards.Settings.Enabled = Triage.Settings.Enabled = Escort.Settings.Formation = true;
                 CloseCombat.Trace = null;

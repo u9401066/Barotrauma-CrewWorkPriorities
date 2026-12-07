@@ -21,7 +21,9 @@ namespace CrewWorkPriorities
         /// within the extinguisher's reach of the target flame, and with a way off the floor from there (an opening to a
         /// room without fire, not a wall) that the fire takes the escape margin to reach; nearest to the bot without
         /// walking through a flame. Without one, a spot as far out as the floor allows if the burns while putting it
-        /// out are affordable (<paramref name="budget"/>: seconds allowed in the flames for it).
+        /// out are affordable (<paramref name="budget"/>: seconds allowed in the flames for it). Not in a compartment being
+        /// shut in other than this room's own (<see cref="ShutSpans"/>), unless there is no other spot. The floor is the
+        /// fire's room and the rooms on its level as far back as the spray reaches (<see cref="SprayFloor"/>).
         /// </summary>
         internal static bool Stand(Character c, Hull hull, out float x, out float budget) => Stand(c, hull, new List<Hull>(), out x, out budget, out _);
 
@@ -31,30 +33,34 @@ namespace CrewWorkPriorities
             budget = 0f;
             target = null;
             var flames = Flames(hull);
-            Strip(hull, strip, out float left, out float right);
+            float range = RangeOf(c) * Reach;
+            SprayFloor(hull, strip, range, out float left, out float right);
             if (flames.Count == 0) { return true; }
             var zones = new List<(float, float, float, float, FireSource)>();
             var exits = new List<float>();
             Zones(strip, Settings.Standoff, zones);
             Exits(strip, exits, MinGap(c));
-            float range = RangeOf(c) * Reach;
             float spread = SideGrowth * Math.Max(0.1f, Growth(hull.OxygenPercentage));
             bool onFloor = c.CurrentHull != null && strip.Contains(c.CurrentHull) && !c.IsClimbing;
             float from = MathHelper.Clamp(c.WorldPosition.X, left, right);
             target = Target(flames, from, out var patient);
+            var shut = ShutSpans(strip, hull);
             float best = float.NaN, bestScore = float.MaxValue;
-            for (float p = left + WallGap; p <= right - WallGap; p += ScanStep)
+            for (int pass = shut.Count > 0 ? 0 : 1; pass < 2 && float.IsNaN(best); pass++)
             {
-                if (InZone(p, zones)) { continue; }
-                float edge = p < target.WorldPosition.X ? target.WorldPosition.X : target.WorldPosition.X + target.Size.X;
-                if (Math.Abs(p - edge) > range) { continue; }
-                if (!SafeExit(p, edge, target.DamageRange, spread, exits, zones)) { continue; }
-                if (onFloor && !Passable(from, p, zones)) { continue; }
-                // Someone down in the flames: spray from their side, the flames around them go first.
-                float score = Math.Abs(p - from) + (patient != null && Math.Sign(p - edge) != Math.Sign(patient.WorldPosition.X - edge) ? 2000f : 0f);
-                if (score >= bestScore) { continue; }
-                best = p;
-                bestScore = score;
+                for (float p = left + WallGap; p <= right - WallGap; p += ScanStep)
+                {
+                    if (InZone(p, zones) || (pass == 0 && shut.Any(s => p >= s.Lo && p <= s.Hi))) { continue; }
+                    float edge = p < target.WorldPosition.X ? target.WorldPosition.X : target.WorldPosition.X + target.Size.X;
+                    if (Math.Abs(p - edge) > range) { continue; }
+                    if (!SafeExit(p, edge, target.DamageRange, spread, exits, zones)) { continue; }
+                    if (onFloor && !Passable(from, p, zones)) { continue; }
+                    // Someone down in the flames: spray from their side, the flames around them go first.
+                    float score = Math.Abs(p - from) + (patient != null && Math.Sign(p - edge) != Math.Sign(patient.WorldPosition.X - edge) ? 2000f : 0f);
+                    if (score >= bestScore) { continue; }
+                    best = p;
+                    bestScore = score;
+                }
             }
             if (!float.IsNaN(best))
             {
@@ -73,6 +79,34 @@ namespace CrewWorkPriorities
             x = MathHelper.Clamp(near + side * Math.Min(range, target.DamageRange + Settings.Standoff), left + WallGap, right - WallGap);
             budget = tOut * 2f + width / Math.Max(1f, amount - 2f * SideGrowth * Growth(hull.OxygenPercentage));
             return true;
+        }
+
+        /// <summary>
+        /// The floor a fire is sprayed from: <see cref="Strip"/> (the room and those next to it on its level through open
+        /// doors) carried on the same way while the next room still lies within the spray's <paramref name="range"/> of the
+        /// fire's room. A wide fire's reach and the standoff (up to 310 px) covered all of a short room next door, and
+        /// nobody looked one room further back, where an extinguisher (500 px) still reaches the flames' edge: live run
+        /// 135, a 610 px fire in K-01's engine bay, "沒有安全的站位" for everyone and the fire never fought.
+        /// </summary>
+        private static void SprayFloor(Hull hull, List<Hull> rooms, float range, out float left, out float right)
+        {
+            Strip(hull, rooms, out left, out right);
+            float floor = hull.WorldRect.Y - hull.WorldRect.Height, lo = hull.WorldRect.X - range, hi = hull.WorldRect.Right + range;
+            for (int i = 1; i < rooms.Count; i++)
+            {
+                foreach (var gap in rooms[i].ConnectedGaps)
+                {
+                    if (gap == null || !gap.IsHorizontal || !gap.IsRoomToRoom || gap.Open <= 0f) { continue; }
+                    foreach (var entity in gap.linkedTo)
+                    {
+                        if (entity is not Hull other || rooms.Contains(other) || Math.Abs(other.WorldRect.Y - other.WorldRect.Height - floor) > SameLevel) { continue; }
+                        if (other.WorldRect.Right < lo || other.WorldRect.X > hi) { continue; }
+                        rooms.Add(other);
+                        left = Math.Min(left, other.WorldRect.X);
+                        right = Math.Max(right, other.WorldRect.Right);
+                    }
+                }
+            }
         }
 
         private static List<FireSource> Flames(Hull hull) => hull.FireSources.Where(f => f != null && !f.Removed && f.Size.X > 0f).ToList();
@@ -153,6 +187,19 @@ namespace CrewWorkPriorities
                     __instance.Abandon = true;
                     return false;
                 }
+                // The budget in the flames assumes the fire shrinks: once measured not shrinking, a spot in the flames' reach is
+                // given up (live run 128: 3.5 s in them; going in without the budget only got the bot pulled out and the
+                // round restarted, 2.18.0 review). An order still goes, without the budget (the escape takes it out in time).
+                if (spot.Budget > 0f && Holding(hull))
+                {
+                    if (ai.ObjectiveManager.HasOrder<AIObjectiveExtinguishFires>()) { spot.Budget = 0f; }
+                    else
+                    {
+                        Refused(c, hull, InReachHeld);
+                        __instance.Abandon = true;
+                        return false;
+                    }
+                }
                 if (spot.Budget > 0f) { Allow(c, spot.Budget); }
                 if (__instance.gotoObjective != null) { __instance.RemoveSubObjective(ref __instance.gotoObjective); }
                 float dx = spot.X - c.WorldPosition.X;
@@ -180,7 +227,7 @@ namespace CrewWorkPriorities
                 }
                 c.SetInput(!item.IsShootable ? InputType.Use : InputType.Shoot, hit: false, held: true);
                 tool.Use(deltaTime, c);
-                if (sees) { Sprayed(hull, c.WorldPosition.X, tool.Range); }
+                if (sees) { Sprayed(hull, c, c.WorldPosition.X, edge, tool.Range); }
                 return false;
             }
             catch (Exception e)
