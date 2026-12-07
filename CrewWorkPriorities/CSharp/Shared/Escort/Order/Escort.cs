@@ -77,6 +77,7 @@ namespace CrewWorkPriorities
             treatGaveUp.Clear();
             treatedAt.Clear();
             resources.Clear();
+            ResetReinforce();
             nextUpdate = 0.0;
             nextResourceScan = 0.0;
             anyOut = false;
@@ -140,6 +141,7 @@ namespace CrewWorkPriorities
                 if (c.IsIncapacitated && !downedSince.ContainsKey(c)) { downedSince[c] = now; }
             }
             foreach (var charge in treatGaveUp.Keys.Where(c => now - treatGaveUp[c] > GaveUpMemory).ToList()) { treatGaveUp.Remove(charge); }
+            UpdateReinforce(now);
 
             if (!anyOut)
             {

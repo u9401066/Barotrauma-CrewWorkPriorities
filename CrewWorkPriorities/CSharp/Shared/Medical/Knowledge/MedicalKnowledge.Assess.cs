@@ -18,6 +18,12 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class MedicalKnowledge
     {
+        /// <summary>Something a medic would ask for: tagged medical or chem (not a drink or food that happens to treat something).</summary>
+        internal static bool IsMedicine(Identifier id) =>
+            ItemPrefab.Prefabs.TryGet(id, out var prefab) && (prefab.Tags.Contains(MedicalTag) || prefab.Tags.Contains(ChemTag));
+
+        private static readonly Identifier MedicalTag = "medical".ToIdentifier(), ChemTag = "chem".ToIdentifier();
+
         internal sealed class Finding
         {
             public Affliction Affliction;
@@ -83,7 +89,8 @@ namespace CrewWorkPriorities
                     var first = o.Steps.FirstOrDefault(r => !IsSurgical(r) && Stocked(r.Item, medic, patient));
                     var unskilled = o.Open.FirstOrDefault(r => !IsSurgical(r) && Aboard(r.Item) && !Skilled(r, medic, health));
                     // The best of what is missing first (2.20.1: the list order named a beer for a gunshot wound).
-                    var missingIds = o.Open.Where(r => !IsSurgical(r) && !Aboard(r.Item)).OrderByDescending(r => r.Effect).Select(r => r.Item).Distinct().Take(2).ToList();
+                    // And only medicine (2.20.2: "船上沒有Beer" was still radioed for a player dying of gunshots: a mod's beer eases pain).
+                    var missingIds = o.Open.Where(r => !IsSurgical(r) && !Aboard(r.Item) && IsMedicine(r.Item)).OrderByDescending(r => r.Effect).Select(r => r.Item).Distinct().Take(2).ToList();
                     var missing = missingIds.Select(ShortName).ToList();
                     var unreachable = o.Open.Where(r => !IsSurgical(r) && Aboard(r.Item) && !Stocked(r.Item, medic, patient)).Select(r => ShortName(r.Item)).Distinct().Take(2).ToList();
                     if (Chronic(a) == null && helping.Count > 0 && first == null && unskilled == null) { finding.Missing = missingIds; }

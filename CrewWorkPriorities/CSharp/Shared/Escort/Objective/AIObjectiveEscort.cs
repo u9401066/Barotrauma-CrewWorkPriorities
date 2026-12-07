@@ -32,6 +32,12 @@ namespace CrewWorkPriorities
         private const double TreatBeforeDrag = 40.0;
         /// <summary>With an enemy at the downed charge and no guard to clear it, the others keep clear at most this long.</summary>
         private const double HoldLimit = 20.0;
+        /// <summary>A guard clears what is at the downed charge at most this long (less if the charge is dying), then pulls them out.</summary>
+        internal const double ClearLimit = 6.0;
+        internal const double DyingClear = 2.0;
+        /// <summary>Sent out as reinforcement: what it can't find in this time it goes without.</summary>
+        private const double RushPrepare = 40.0;
+        private bool evacuate;
         private const double TreatCooldown = 20.0;
         private const double ItemCooldown = 60.0;
         private const double NoteInterval = 60.0;
@@ -66,6 +72,12 @@ namespace CrewWorkPriorities
         /// <summary>Who gave the order (resolved later if a campaign save restored the order before its giver spawned).</summary>
         public Character Charge { get; private set; }
         public readonly EscortRole Role;
+        /// <summary>Sent out by the crew itself (Escort.Reinforce): a plain objective with no order behind it.</summary>
+        public bool Auto { get; set; }
+        /// <summary>Still in force: the order stands (or, sent by the crew, the objective is still in the list).</summary>
+        private bool Stands => Auto ? objectiveManager.Objectives.Contains(this) : objectiveManager.IsOrder(this);
+        /// <summary>Pulling the downed charge out from among hostiles: nothing else, no fight (the others cover).</summary>
+        public bool Evacuating => job == Job.Drag && evacuate;
         /// <summary>Whom it is dragging home.</summary>
         public Character Dragging => IsDragging ? drag.Patient : null;
         /// <summary>Dragging the downed charge (or a crewmate) home right now.</summary>

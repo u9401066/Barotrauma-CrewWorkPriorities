@@ -1417,6 +1417,33 @@
     注意：有人受傷、反應爐關著、電池不到 40%、滅火器不夠（不在前哨站時也包含整備清單的缺項）。開著的通海門會派人去關，
     停靠中也會。只提醒，不會阻止開船。有問題時 repeat 秒後（預設 120）再坐上駕駛台會再報一次，每次停靠最多 3 次。
 
+  ======== 2.20.2 ========
+
+  護衛誤擊與船外撤離（起因是 12 月 7 日的第二場遊戲：艦長騎推進器出艙，護衛帶衝鋒槍陪同，遇到八隻魚。護衛才喊完「你在我的射線上」，
+    四秒後一串子彈打在 1.4 公尺旁的艦長頭上，Neurotrauma 下當場倒地；之後護衛一直「先清除敵人」，艦長在他旁邊流了 68 秒的血死亡。
+    船上 4 個人待命，沒有人出艙；醫官被派去砲塔）。現在：
+    · 開火閘門（<CloseCombat gate>）：原版 bot 開槍時除了擊發還會把「扳機鍵」設成按住，角色自己的更新會在下一幀靠這個按鍵再擊發，
+      那一發不經過任何檢查；bot 被咬到暈眩時 AI 停止更新、扳機還按著，醒來的那一幀槍指到哪就打到哪。現在每一發離槍前都照同一套
+      規則再檢查（射線、射擊錐裡的隊友、爆炸範圍），沒有在打的目標就不擊發。
+    · 零容許：玩家、陪同對象、倒地或重傷的人、槍口 3 公尺（closerange）內的任何人在射擊錐裡 → 一發都不開。以前「一秒內打到隊友的機率
+      不超過 risk」對誰都適用，連續開火十幾秒就等於一定會中；現在 risk 只用在 3 公尺外、能自己閃的 bot 隊友，預設也從 0.1 降到 0.05。
+      玩家移動時保留的閃避空間加倍。5 公尺內的隊友不再問原版「看不看得到」（那個答案會被快取一秒）。
+    · 射擊錐的長度：開闊水域裡沒打中的子彈會一直飛。以前只檢查到敵人後方 15 公尺，實測時護衛的流彈打中 34 公尺外正趕來的增援；
+      現在算到子彈的實際射程（最多 60 公尺）。
+    · 砲塔（<CloseCombat turretmargin>）：bot 砲手在船外的自己人離射線或落點 2.5 公尺內時不開砲（原版只看射線上第一個東西；
+      實測時脈衝鐳射燒到站在目標旁的護衛）。
+    · 倒地撤離（<Escort evacuate>）：陪同對象倒下而敵人還在時，護衛最多清 6 秒（對象快不行時 2 秒）；敵人 3 隻以上、或隊上沒有人還能打，
+      馬上拖。由不能打的人拖，其他護衛繼續掩護；拖的人不再被戰鬥目標拉回去。
+    · 增援（<Escort reinforce reinforcements keepaboard reinforcerange>）：船外的人倒下而旁邊有敵人、或敵人 3 隻以上而且超過能打的人兩倍，
+      船上自動派最多 2 人穿潛水衣、帶槍出艙（不派醫官，船上至少留 1 人；離船 60 公尺內才派）。只拿氧氣瓶、槍和彈藥，不等其他裝備。
+      這不是指令：不會存進戰役，你下任何指令都會取代它；對象回到船上就結束。同時請砲手掩護靠近他們的敵人。
+      沒有陪同的人倒在船外、旁邊有敵人時也一樣派（以前的出艙救援要等敵人離開）。
+    · 醫官不上砲：戰鬥崗位和砲塔值班都只有在船上沒有其他人手、而且沒有嚴重傷患時才派醫官；出現嚴重傷患時醫官離開砲塔。
+    · 生命徵象：因為「上升中」停工的病人，90 秒內不再上升也還是停工（用針壓住的氣胸在 15 和 16 之間跳，病人每十幾秒被叫去找醫官又叫回去工作）。
+    · 缺藥回報只報標成醫療或化學品的東西（別的模組的啤酒能止痛，「船上沒有 Beer」被當成缺藥廣播）。
+    新的設定：<CloseCombat gate playerrisk closerange turretmargin>（risk 預設改為 0.05）、<Escort evacuate reinforce reinforcements keepaboard reinforcerange>。
+    測試：cwp:selftest（開火閘門、零容許、射擊錐長度、砲塔掩護、倒地撤離、增援、醫官上砲等 10 項）；cwp:scenario escortdown [off]。
+
   ======== 2.20.1 ========
 
   焊補可及（新模組 <WeldReach>，詳見上面「焊補可及」）：挑高房間的破洞焊不到（K-01 反應堆機房天花板三個小破洞整場沒封，bot 輪流去底下站了 34 次）。
@@ -2054,8 +2081,12 @@
        rearaid：敵人離得夠遠時，醫護仍上前治療戰線後的玩家；
        fireline：船外（outside）槍管沒對準、或中間有岩壁/還沒清掉的可破壞岩石/船殼時不開槍（all = 船內也檢查，off = 原版）；
        2.20.0：roomshooters 船內同一隻敵人最多幾個 bot 同時開槍（0 不限）；crowd 房間裡船員幾人以上算人多（0 不啟用），
-       人多時白打隊友的機率改用 crowdrisk、不接受穿透隊友；toolsdown 房間裡有別的船員時焊槍、切割器不當武器 -->
-  <CloseCombat enabled="true" warn="true" meleeslots="1" risk="0.1" pierce="true" rearaid="true" fireline="outside" roomshooters="2" crowd="3" crowdrisk="0.02" toolsdown="true" />
+       人多時白打隊友的機率改用 crowdrisk、不接受穿透隊友；toolsdown 房間裡有別的船員時焊槍、切割器不當武器
+       2.20.2：gate 每一發子彈離槍前都再檢查一次射線（包含原版靠「扳機鍵按住」打出去的那些；被打暈後還按著的扳機不擊發）；
+       玩家、陪同對象、倒地或重傷的人、槍口 closerange（像素，預設 300 = 3 公尺）內的人在射擊錐裡時一發都不開（playerrisk 預設 0；
+       risk 只用在 3 公尺外、能自己閃的 bot 隊友，預設由 0.1 降為 0.05）；開闊水域的射擊錐算到子彈的實際射程（最多 60 公尺）；
+       turretmargin：bot 砲手在自己人（在船外的）離射線或落點這麼近時不開砲（像素，預設 250；0 = 原版，只看射線上第一個東西） -->
+  <CloseCombat enabled="true" warn="true" meleeslots="1" risk="0.05" playerrisk="0" closerange="300" gate="true" turretmargin="250" pierce="true" rearaid="true" fireline="outside" roomshooters="2" crowd="3" crowdrisk="0.02" toolsdown="true" />
   <!-- 出艙救援：倒在船外的隊友由一名 bot 穿潛水衣出艙拖回船內；range = 離主艦多遠內才救，hostilegap = 傷患附近多遠內有敵人就先等 -->
   <OutsideRescue enabled="true" range="5000" hostilegap="1500" grip="true" fullphysics="true" />
   <!-- 陪同出艙（指令輪盤 → 移動 → 陪同出艙 → 依職業/護衛/救護/助手）：你出艙時跟著你，護衛打怪、救護治療、助手撿東西採礦，回船後收好戰利品 -->
@@ -2071,7 +2102,7 @@
   <Mining enabled="true" range="30" subrange="50" safedistance="20" freeslots="8" plants="true" weak="100" combatwait="false" />
   <!-- 燈具：陪同的人帶手電筒；holddark 沒照到、比 sight 公尺遠、也沒攻擊我們的先不開火 -->
   <Lights enabled="true" holddark="true" sight="5" />
-  <Escort enabled="true" outposts="false" guardrange="1200" leash="2500" bighealth="1000" collect="true" mine="true" freeslots="6" keepclear="true" formation="true" collectrange="1500"
+  <Escort enabled="true" outposts="false" guardrange="1200" leash="2500" bighealth="1000" collect="true" mine="true" freeslots="6" keepclear="true" formation="true" evacuate="true" reinforce="true" reinforcements="2" keepaboard="1" reinforcerange="6000" collectrange="1500"
           care="90" ammo="2" chorepriority="40" scooter="true">
     <Carry role="medic" items="antibleeding3,antibleeding2,antibleeding1" treats="bleeding" count="4" />
     <Carry role="medic" items="antidama2,antidama1" count="2" />

@@ -65,7 +65,7 @@ Used by: App, App/Reports, Combat/AmmoStock, Combat/Armory, Combat/CloseCombat, 
 
 Uses: Foundation/Profiles
 
-Used by: App, App/Reports, Combat/Armory, Combat/Boarding, Combat/Husks, Combat/Kills, DamageControl/SealGuard, Dev, Escort/Equipment, Escort/Objective, Foundation/Configuration, Foundation/Profiles, Hauling/Mining, Logistics/Departure, Logistics/Equipment, Logistics/Outfit, Logistics/Storage, Medical/Knowledge, Teamwork/Assistance
+Used by: App, App/Reports, Combat/Armory, Combat/Boarding, Combat/Husks, Combat/Kills, DamageControl/SealGuard, Dev, Escort/Equipment, Escort/Objective, Escort/Order, Foundation/Configuration, Foundation/Profiles, Hauling/Mining, Logistics/Departure, Logistics/Equipment, Logistics/Outfit, Logistics/Storage, Medical/Knowledge, Teamwork/Assistance
 
 ### Foundation/Modules
 
@@ -143,7 +143,7 @@ Used by: App, App/Incidents, App/Reports, Combat/AmmoStock, Combat/Armory, Comba
 
 Uses: Crew/Situation, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules
 
-Used by: App, App/Reports, Combat/AmmoStock, Combat/Armory, Combat/Boarding, Combat/CloseCombat, Combat/Husks, Combat/Kills, Combat/Turrets, Crew/Awareness, DamageControl/Assessment, DamageControl/Doors, DamageControl/Fire, DamageControl/Foam, DamageControl/Reactor, DamageControl/Repairs, DamageControl/SealGuard, Dev, Duties/Investigation, Escort/Objective, Escort/Tasks, Exploration/Hazards, Exploration/SiteWork, Exploration/Supplies, Exploration/Travel, Hauling/Haul, Logistics/Departure, Logistics/DivingGear, Logistics/Outfit, Logistics/Recharge, Logistics/Storage, Medical/Briefing, Medical/BuddyAid, Medical/Casualty, Medical/FirstAid, Medical/Knowledge, Medical/OutsideRescue, Medical/Supplies, Medical/Surgery, Medical/Triage, Navigation/Doorways, Navigation/Helm, Navigation/Return, Navigation/Stuck, Teamwork/Assistance, Teamwork/Lending, Teamwork/SubAlert, Work/Loadout, Work/Scheduling
+Used by: App, App/Reports, Combat/AmmoStock, Combat/Armory, Combat/Boarding, Combat/CloseCombat, Combat/Husks, Combat/Kills, Combat/Turrets, Crew/Awareness, DamageControl/Assessment, DamageControl/Doors, DamageControl/Fire, DamageControl/Foam, DamageControl/Reactor, DamageControl/Repairs, DamageControl/SealGuard, Dev, Duties/Investigation, Escort/Objective, Escort/Order, Escort/Tasks, Exploration/Hazards, Exploration/SiteWork, Exploration/Supplies, Exploration/Travel, Hauling/Haul, Logistics/Departure, Logistics/DivingGear, Logistics/Outfit, Logistics/Recharge, Logistics/Storage, Medical/Briefing, Medical/BuddyAid, Medical/Casualty, Medical/FirstAid, Medical/Knowledge, Medical/OutsideRescue, Medical/Supplies, Medical/Surgery, Medical/Triage, Navigation/Doorways, Navigation/Helm, Navigation/Return, Navigation/Stuck, Teamwork/Assistance, Teamwork/Lending, Teamwork/SubAlert, Work/Loadout, Work/Scheduling
 
 ## Work
 
@@ -176,7 +176,7 @@ Used by: App/Reports, Combat/Armory, Combat/Husks, DamageControl/Fire, Duties/In
 |---|---|---|
 | `PriorityRules` | How important each of a bot's objectives is: the profile's order, damage control, emergencies. | 核心優先度, tick, reset, 3 patches |
 
-Uses: Combat/Boarding, Combat/Turrets, Crew/Situation, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Fire, DamageControl/Reactor, DamageControl/Repairs, DamageControl/SealGuard, Escort/Order, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Foundation/Profiles, Logistics/DivingGear, Medical/Casualty, Medical/FirstAid, Medical/OutsideRescue, Medical/Supplies, Medical/Triage, Navigation/Helm, Navigation/Stuck, Work/Scheduling
+Uses: Combat/Boarding, Combat/Turrets, Crew/Situation, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Fire, DamageControl/Reactor, DamageControl/Repairs, DamageControl/SealGuard, Escort/Objective, Escort/Order, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Foundation/Profiles, Logistics/DivingGear, Medical/Casualty, Medical/FirstAid, Medical/OutsideRescue, Medical/Supplies, Medical/Triage, Navigation/Helm, Navigation/Stuck, Work/Scheduling
 
 Used by: App, DamageControl/Repairs
 
@@ -271,9 +271,9 @@ Used by: App, App/Reports, DamageControl/SealGuard, Dev, Work/Priorities
 
 | Class | What it does | Registers |
 |---|---|---|
-| `CloseCombat` (8 files) | Friendly fire in close quarters. Vanilla swings melee weapons without looking and checks a single ray to the enemy's centre before shooting. Managed bots test the real swing arc and shot cone, taken from the shoulder and muzzle as currently held (standing, crouched, climbing or swimming), against the real shape of every limb of every crewmate, so a standing back rank still fires over a crouched front rank when the shot clears it. Explosive rounds are kept away from crewmates, and players are told to move or duck. Only `CloseCombat.Settings.MeleeSlots` fighters (bots or players) take an enemy in melee at a time, and only `CloseCombat.Settings.RoomShooters` bots fire at one hostile inside the sub (CloseCombat.Shooters.cs). Line of fire (`CloseCombat.Settings.FireLine`): out in the water a shot is only taken when it can land, and bot gunners don't spend turret ammo on a destructible rock in front of the target (`Gunnery.Settings.ShootRocks`). | 近身戰與射線, reset, `<CloseCombat>`, 3 patches |
+| `CloseCombat` (9 files) | Friendly fire in close quarters. Vanilla swings melee weapons without looking and checks a single ray to the enemy's centre before shooting. Managed bots test the real swing arc and shot cone, taken from the shoulder and muzzle as currently held (standing, crouched, climbing or swimming), against the real shape of every limb of every crewmate, so a standing back rank still fires over a crouched front rank when the shot clears it. Explosive rounds are kept away from crewmates, and players are told to move or duck. Only `CloseCombat.Settings.MeleeSlots` fighters (bots or players) take an enemy in melee at a time, and only `CloseCombat.Settings.RoomShooters` bots fire at one hostile inside the sub (CloseCombat.Shooters.cs). Line of fire (`CloseCombat.Settings.FireLine`): out in the water a shot is only taken when it can land, and bot gunners don't spend turret ammo on a destructible rock in front of the target (`Gunnery.Settings.ShootRocks`). | 近身戰與射線, reset, `<CloseCombat>`, 4 patches |
 
-Uses: Combat/Kills, Combat/Turrets, Crew/Situation, Crew/Speech, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Medical/FirstAid
+Uses: Combat/Kills, Combat/Turrets, Crew/Situation, Crew/Speech, Escort/Objective, Escort/Order, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Medical/Casualty, Medical/FirstAid
 
 Used by: App, Dev, Escort/Objective
 
@@ -312,7 +312,7 @@ Used by: App, App/Reports, Combat/CloseCombat, Dev
 
 Uses: Combat/AmmoStock, Crew/Awareness, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Fire, Escort/Order, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Foundation/Profiles, Medical/BuddyAid, Medical/Casualty, Medical/OutsideRescue, Medical/Triage, Navigation/Stuck, Work/Scheduling
 
-Used by: App, App/Reports, Combat/AmmoStock, Combat/Boarding, Combat/CloseCombat, Combat/Kills, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Reactor, DamageControl/Repairs, DamageControl/SealGuard, Dev, Escort/Objective, Hauling/Mining, Medical/BuddyAid, Medical/OutsideRescue, Navigation/Doorways, Navigation/Helm, Teamwork/Assistance, Work/Priorities
+Used by: App, App/Reports, Combat/AmmoStock, Combat/Boarding, Combat/CloseCombat, Combat/Kills, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Reactor, DamageControl/Repairs, DamageControl/SealGuard, Dev, Escort/Objective, Escort/Order, Hauling/Mining, Medical/BuddyAid, Medical/OutsideRescue, Navigation/Doorways, Navigation/Helm, Teamwork/Assistance, Work/Priorities
 
 ## Medical
 
@@ -339,7 +339,7 @@ Used by: App, App/Reports, Dev, Medical/Knowledge, Medical/Supplies
 
 Uses: Combat/Turrets, Crew/Awareness, Crew/Situation, Crew/Speech, DamageControl/Doors, Foundation/Configuration, Foundation/Modules, Logistics/DivingGear, Medical/FirstAid, Medical/OutsideRescue, Navigation/Doorways, Navigation/Stuck, Work/Loadout
 
-Used by: App, Combat/AmmoStock, Combat/Turrets, DamageControl/Assessment, DamageControl/Fire, DamageControl/Reactor, DamageControl/Repairs, Duties/Investigation, Medical/OutsideRescue, Navigation/Stuck
+Used by: App, Combat/AmmoStock, Combat/Turrets, DamageControl/Assessment, DamageControl/Fire, DamageControl/Reactor, DamageControl/Repairs, Duties/Investigation, Escort/Order, Medical/OutsideRescue, Navigation/Stuck
 
 ### Medical/Casualty
 
@@ -350,7 +350,7 @@ Used by: App, Combat/AmmoStock, Combat/Turrets, DamageControl/Assessment, Damage
 
 Uses: Crew/Situation, Crew/Speech, DamageControl/Fire, Foundation/Configuration, Foundation/Modules, Logistics/Storage, Medical/FirstAid, Medical/Surgery, Medical/Triage, Work/Scheduling
 
-Used by: App, Combat/Turrets, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Fire, DamageControl/Reactor, DamageControl/Repairs, DamageControl/SealGuard, Dev, Duties/Investigation, Escort/Objective, Logistics/DivingGear, Medical/Briefing, Medical/FirstAid, Medical/Knowledge, Medical/Supplies, Medical/Surgery, Navigation/Doorways, Navigation/Helm, Teamwork/Assistance, Teamwork/Lending, Work/Priorities
+Used by: App, Combat/CloseCombat, Combat/Turrets, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Fire, DamageControl/Reactor, DamageControl/Repairs, DamageControl/SealGuard, Dev, Duties/Investigation, Escort/Objective, Escort/Order, Logistics/DivingGear, Medical/Briefing, Medical/FirstAid, Medical/Knowledge, Medical/Supplies, Medical/Surgery, Navigation/Doorways, Navigation/Helm, Teamwork/Assistance, Teamwork/Lending, Work/Priorities
 
 ### Medical/FirstAid
 
@@ -402,7 +402,7 @@ Used by: App, App/Reports, Dev, Medical/FirstAid, Medical/Knowledge, Medical/Sup
 
 Uses: Combat/Turrets, Crew/Awareness, Crew/Situation, Crew/Speech, DamageControl/Fire, Escort/Order, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Logistics/DivingGear, Logistics/Storage, Medical/BuddyAid, Medical/Surgery, Medical/Triage, Navigation/Stuck, Work/Loadout
 
-Used by: App, App/Incidents, Combat/AmmoStock, Combat/Turrets, DamageControl/Assessment, DamageControl/Fire, DamageControl/Reactor, DamageControl/Repairs, Dev, Duties/Investigation, Escort/Objective, Hauling/Haul, Logistics/DivingGear, Medical/BuddyAid, Medical/Surgery, Navigation/Doorways, Navigation/Return, Navigation/Stuck, Teamwork/Assistance, Work/Priorities
+Used by: App, App/Incidents, Combat/AmmoStock, Combat/Turrets, DamageControl/Assessment, DamageControl/Fire, DamageControl/Reactor, DamageControl/Repairs, Dev, Duties/Investigation, Escort/Objective, Escort/Order, Hauling/Haul, Logistics/DivingGear, Medical/BuddyAid, Medical/Surgery, Navigation/Doorways, Navigation/Return, Navigation/Stuck, Teamwork/Assistance, Work/Priorities
 
 ### Medical/Supplies
 
@@ -438,7 +438,7 @@ Used by: App, App/Reports, Dev, Medical/Briefing, Medical/Casualty, Medical/Firs
 
 Uses: Crew/Speech, Escort/Objective, Escort/Order, Foundation/Configuration, Foundation/Modules, Medical/FirstAid, Medical/Knowledge, Medical/Neurotrauma, Medical/Supplies
 
-Used by: App, App/Incidents, App/Reports, Combat/Turrets, DamageControl/Dispatch, DamageControl/Fire, DamageControl/SealGuard, Dev, Escort/Objective, Exploration/Hazards, Logistics/DivingGear, Medical/Briefing, Medical/Casualty, Medical/FirstAid, Medical/Knowledge, Medical/Neurotrauma, Medical/OutsideRescue, Medical/Supplies, Medical/Surgery, Navigation/Helm, Teamwork/Assistance, Work/Priorities
+Used by: App, App/Incidents, App/Reports, Combat/Turrets, DamageControl/Dispatch, DamageControl/Fire, DamageControl/SealGuard, Dev, Escort/Objective, Escort/Order, Exploration/Hazards, Logistics/DivingGear, Medical/Briefing, Medical/Casualty, Medical/FirstAid, Medical/Knowledge, Medical/Neurotrauma, Medical/OutsideRescue, Medical/Supplies, Medical/Surgery, Navigation/Helm, Teamwork/Assistance, Work/Priorities
 
 ## DamageControl
 
@@ -486,7 +486,7 @@ Used by: Combat/Boarding, DamageControl/Assessment, DamageControl/Fire, DamageCo
 
 Uses: Crew/Awareness, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Doors, DamageControl/Reactor, Escort/Objective, Escort/Order, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Foundation/Profiles, Hauling/Haul, Logistics/DivingGear, Logistics/Equipment, Logistics/Storage, Medical/BuddyAid, Medical/Casualty, Medical/FirstAid, Medical/OutsideRescue, Medical/Supplies, Medical/Triage, Navigation/Doorways, Navigation/Stuck, Work/Loadout, Work/Scheduling
 
-Used by: App, App/Reports, Combat/AmmoStock, Combat/Turrets, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Doors, DamageControl/Reactor, DamageControl/Repairs, Dev, Exploration/Hazards, Logistics/Departure, Logistics/DivingGear, Logistics/Storage, Medical/Casualty, Medical/FirstAid, Medical/OutsideRescue, Medical/Supplies, Navigation/Doorways, Teamwork/SubAlert, Work/Priorities, Work/Scheduling
+Used by: App, App/Reports, Combat/AmmoStock, Combat/Turrets, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Doors, DamageControl/Reactor, DamageControl/Repairs, Dev, Escort/Order, Exploration/Hazards, Logistics/Departure, Logistics/DivingGear, Logistics/Storage, Medical/Casualty, Medical/FirstAid, Medical/OutsideRescue, Medical/Supplies, Navigation/Doorways, Teamwork/SubAlert, Work/Priorities, Work/Scheduling
 
 ### DamageControl/Foam
 
@@ -634,18 +634,18 @@ Used by: App, App/Reports, Dev, Escort/Objective, Hauling/Haul, Navigation/Retur
 
 Uses: Combat/Armory, Combat/CloseCombat, Combat/Husks, Combat/Turrets, Crew/Situation, Crew/Speech, DamageControl/Assessment, Escort/Equipment, Escort/Order, Escort/Tasks, Exploration/Hazards, Exploration/Supplies, Exploration/Travel, Foundation/Configuration, Foundation/Items, Foundation/Modules, Foundation/Profiles, Hauling/Gathering, Hauling/Mining, Logistics/DivingGear, Logistics/Equipment, Logistics/Outfit, Logistics/Storage, Medical/Casualty, Medical/FirstAid, Medical/Knowledge, Medical/OutsideRescue, Medical/Triage, Navigation/Return, Navigation/Stuck, Teamwork/Lending, Work/Loadout
 
-Used by: App, App/Reports, DamageControl/Fire, Dev, Escort/Order, Exploration/Supplies, Exploration/Travel, Logistics/DivingGear, Medical/FirstAid, Medical/Surgery, Medical/Triage, Navigation/Return, Teamwork/SubAlert
+Used by: App, App/Reports, Combat/CloseCombat, DamageControl/Fire, Dev, Escort/Order, Exploration/Supplies, Exploration/Travel, Logistics/DivingGear, Medical/FirstAid, Medical/Surgery, Medical/Triage, Navigation/Return, Teamwork/SubAlert, Work/Priorities
 
 ### Escort/Order
 
 | Class | What it does | Registers |
 |---|---|---|
-| `Escort` (6 files) | 陪同出艙 (order "cwpescort"): the player picks a bot and a role (by job, guard, medic, helper). Vanilla only has "follow": followers trail the player around the sub, don't fight what attacks the player (outside they only back away from what attacks them), never treat anyone in the water, don't fetch what they'd need out there and don't help carry. An escort instead: - gets ready right away (spare oxygen tank; the guard a gun and ammo, the medic medicine, the helper a loaded plasma cutter; a scooter when the player carries one), then keeps working aboard; - goes along once the player suits up, enters the airlock or leaves the sub (wrecks, ruins, the open sea); - guard: takes on hostiles near the player or attacking the team (big monsters only when they attack), within a leash; - medic: treats the player (and crewmates out with them) in the water, revives the downed in place; - helper: picks up what the player drops and minerals cut loose, mines nearby minerals, hauls it all home; - everyone: swaps its own tank from the spare, gives the player a fresh tank, drags the downed player home when nobody can treat them; follows while fighting back instead of fleeing into the sub; - back aboard: stows what it brought, restocks, and goes back to work. | 陪同出艙, tick, reset, `<Escort>`, 4 patches |
+| `Escort` (7 files) | 陪同出艙 (order "cwpescort"): the player picks a bot and a role (by job, guard, medic, helper). Vanilla only has "follow": followers trail the player around the sub, don't fight what attacks the player (outside they only back away from what attacks them), never treat anyone in the water, don't fetch what they'd need out there and don't help carry. An escort instead: - gets ready right away (spare oxygen tank; the guard a gun and ammo, the medic medicine, the helper a loaded plasma cutter; a scooter when the player carries one), then keeps working aboard; - goes along once the player suits up, enters the airlock or leaves the sub (wrecks, ruins, the open sea); - guard: takes on hostiles near the player or attacking the team (big monsters only when they attack), within a leash; - medic: treats the player (and crewmates out with them) in the water, revives the downed in place; - helper: picks up what the player drops and minerals cut loose, mines nearby minerals, hauls it all home; - everyone: swaps its own tank from the spare, gives the player a fresh tank, drags the downed player home when nobody can treat them; follows while fighting back instead of fleeing into the sub; - back aboard: stows what it brought, restocks, and goes back to work. | 陪同出艙, tick, reset, `<Escort>`, 4 patches |
 | `EscortRole` | What an escort is along for; decides what it takes with it and does out there. |  |
 
-Uses: Crew/Situation, Escort/Objective, Exploration/Hazards, Exploration/SiteWork, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Foundation/Profiles, Hauling/Gathering, Hauling/Haul, Hauling/Mining, Logistics/DivingGear
+Uses: Combat/Turrets, Crew/Situation, Crew/Speech, DamageControl/Fire, Escort/Objective, Exploration/Hazards, Exploration/SiteWork, Foundation/Configuration, Foundation/Diagnostics, Foundation/Items, Foundation/Modules, Foundation/Profiles, Hauling/Gathering, Hauling/Haul, Hauling/Mining, Logistics/DivingGear, Medical/BuddyAid, Medical/Casualty, Medical/OutsideRescue, Medical/Triage, Navigation/Stuck
 
-Used by: App, App/Reports, Combat/AmmoStock, Combat/Armory, Combat/Turrets, DamageControl/Dispatch, DamageControl/Fire, DamageControl/Reactor, DamageControl/Repairs, DamageControl/SealGuard, Dev, Duties/Investigation, Escort/Equipment, Escort/Objective, Escort/Tasks, Exploration/Supplies, Exploration/Travel, Hauling/Gathering, Hauling/Haul, Hauling/Mining, Logistics/Departure, Logistics/Equipment, Logistics/Storage, Medical/OutsideRescue, Medical/Triage, Navigation/Doorways, Navigation/Helm, Navigation/Return, Navigation/Stuck, Teamwork/Assistance, Teamwork/Lending, Teamwork/SubAlert, Work/Loadout, Work/Priorities
+Used by: App, App/Reports, Combat/AmmoStock, Combat/Armory, Combat/CloseCombat, Combat/Turrets, DamageControl/Dispatch, DamageControl/Fire, DamageControl/Reactor, DamageControl/Repairs, DamageControl/SealGuard, Dev, Duties/Investigation, Escort/Equipment, Escort/Objective, Escort/Tasks, Exploration/Supplies, Exploration/Travel, Hauling/Gathering, Hauling/Haul, Hauling/Mining, Logistics/Departure, Logistics/Equipment, Logistics/Storage, Medical/OutsideRescue, Medical/Triage, Navigation/Doorways, Navigation/Helm, Navigation/Return, Navigation/Stuck, Teamwork/Assistance, Teamwork/Lending, Teamwork/SubAlert, Work/Loadout, Work/Priorities
 
 ### Escort/Tasks
 
@@ -793,7 +793,7 @@ Used by: App, App/Reports, Dev, Escort/Objective, Exploration/Supplies, Explorat
 
 Uses: Crew/Situation, Crew/Speech, DamageControl/Doors, Escort/Order, Exploration/Hazards, Exploration/Travel, Foundation/Configuration, Foundation/Modules, Hauling/Mining, Logistics/DivingGear, Logistics/Equipment, Logistics/Storage, Medical/BuddyAid, Medical/OutsideRescue, Teamwork/Assistance, Work/Loadout, Work/Scheduling
 
-Used by: App, Combat/AmmoStock, Combat/Turrets, DamageControl/Fire, DamageControl/Reactor, DamageControl/Repairs, Dev, Duties/Investigation, Escort/Objective, Escort/Tasks, Exploration/Travel, Logistics/Storage, Medical/BuddyAid, Medical/OutsideRescue, Navigation/Doorways, Navigation/Return, Work/Priorities
+Used by: App, Combat/AmmoStock, Combat/Turrets, DamageControl/Fire, DamageControl/Reactor, DamageControl/Repairs, Dev, Duties/Investigation, Escort/Objective, Escort/Order, Escort/Tasks, Exploration/Travel, Logistics/Storage, Medical/BuddyAid, Medical/OutsideRescue, Navigation/Doorways, Navigation/Return, Work/Priorities
 
 ### Navigation/Swimming
 
@@ -860,7 +860,7 @@ The test harness (off unless `devtest.flag` is there): scenarios, commands and t
 | Class | What it does | Registers |
 |---|---|---|
 | `AIObjectiveTestGo` | Test only: walk to a room (or a spot: a waypoint), above everything else. |  |
-| `DevTest` (60 files) | Development harness, inert unless LocalMods/CrewWorkPriorities/devtest.flag exists (delete it for normal play). A dedicated server ignores redirected console input, so commands come from devtest_cmd.txt in the same folder (one per line, read once a second, then deleted): "cwp:..." runs a CWP check or scenario, anything else goes to the server console (gamemode, startgame, spawnitem...). Output: "[CWP 測試]" lines. |  |
+| `DevTest` (61 files) | Development harness, inert unless LocalMods/CrewWorkPriorities/devtest.flag exists (delete it for normal play). A dedicated server ignores redirected console input, so commands come from devtest_cmd.txt in the same folder (one per line, read once a second, then deleted): "cwp:..." runs a CWP check or scenario, anything else goes to the server console (gamemode, startgame, spawnitem...). Output: "[CWP 測試]" lines. |  |
 
 Uses: App/Reports, Combat/Armory, Combat/Boarding, Combat/CloseCombat, Combat/Kills, Combat/Turrets, Crew/Awareness, Crew/Senses, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Doors, DamageControl/Fire, DamageControl/Foam, DamageControl/Reactor, DamageControl/Repairs, DamageControl/SealGuard, Duties/Investigation, Escort/Equipment, Escort/Objective, Escort/Order, Escort/Tasks, Exploration/Hazards, Exploration/SiteWork, Exploration/Supplies, Exploration/Travel, Foundation/Compatibility, Foundation/Configuration, Foundation/Diagnostics, Foundation/Items, Foundation/Profiles, Hauling/Gathering, Hauling/Haul, Hauling/Mining, Logistics/Departure, Logistics/DivingGear, Logistics/Equipment, Logistics/Outfit, Logistics/Recharge, Logistics/Storage, Medical/Briefing, Medical/Casualty, Medical/FirstAid, Medical/Knowledge, Medical/Neurotrauma, Medical/OutsideRescue, Medical/Supplies, Medical/Surgery, Medical/Triage, Navigation/Doorways, Navigation/Return, Navigation/Stuck, Teamwork/Assistance, Teamwork/Lending, Work/Scheduling
 

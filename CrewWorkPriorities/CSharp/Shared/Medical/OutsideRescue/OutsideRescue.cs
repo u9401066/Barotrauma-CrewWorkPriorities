@@ -257,7 +257,7 @@ namespace CrewWorkPriorities
             item.OwnInventory?.AllItems.Any(i => i.HasTag(Tags.OxygenSource) && i.ConditionPercentage >= MinTank) == true;
 
         /// <summary>A pressure-proof suit with air the bot carries or can pick up aboard (a tank to put in counts too).</summary>
-        private static bool SuitObtainable(Character c)
+        internal static bool SuitObtainable(Character c)
         {
             bool Usable(Item i) => !i.Removed && i.Condition > 0f && i.HasTag(Tags.HeavyDivingGear) &&
                 AIObjectiveFindDivingGear.IsSuitablePressureProtection(i, Tags.HeavyDivingGear, c);

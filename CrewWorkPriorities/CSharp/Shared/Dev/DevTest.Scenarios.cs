@@ -38,6 +38,7 @@ namespace CrewWorkPriorities
             ("minecover", "[cover|nocover|insist]", "出口外的礦旁邊有一隻不會動的爬行者，然後下採礦指令：cover：有砲塔瞄得到 → 馬上出去、一次都不等、有人坐上那座砲塔；nocover：砲塔都當成不能用 → 留在船上、用無線電說等什麼和距離；insist：同 nocover，40 秒後再下一次同樣的指令 → 不再等、120 秒內出去", MineCoverScenario),
             ("gather", "[ion|lend]", "礦、植物和一個採不下來的；ion：只有離子切割槍和電池；lend：唯一的切割槍在別人身上", Gather),
             ("aside", "[off]", "玩家拿切割槍瞄準助手：有沒有讓開", AsideScenario),
+            ("escortdown", "[off]", "護衛誤擊與倒地撤離（2.20.2）：陪同對象在船外，護衛帶衝鋒槍貼在 1.4 公尺旁，四隻打不死的敵人圍著（一隻正好在陪同對象後面）；12 秒後陪同對象倒下。要過：陪同對象一槍都沒中、倒下後 10 秒內開始拖、10 秒內船上派出增援、120 秒內拖回船內、醫官沒被派上砲塔；off：關掉開火閘門、撤離和增援對照（不派人、10 秒內不拖才算通過）", p => EscortDown(p.Contains("off"))),
             ("guards", "[off] [dark|lit|far] [mortal]", "兩個護衛在水裡迎敵：切換武器、互相漂開、打到自己人", p => Guards(p.Contains("off"), p.Contains("dark"), p.Contains("far"), p.Contains("lit"), p.Contains("mortal"))),
             ("light", "[head]", "手電筒：裝在槍上，head：戴在頭上", p => LightTest(p.Contains("head"))),
             ("toolkit", "", "助手有一般工具，櫃子裡有更好的：換哪一個", p => ToolkitTest()),

@@ -15,7 +15,15 @@ namespace CrewWorkPriorities
             public static bool Warn = true;
             /// <summary>Melee bots per enemy (0 = no limit).</summary>
             public static int MeleeSlots = 1;
-            public static float FriendlyRisk = 0.1f;
+            public static float FriendlyRisk = 0.05f;
+            /// <summary>The accepted chance per second of hitting a player (0: never with a player in the cone).</summary>
+            public static float PlayerRisk;
+            /// <summary>No chance is taken with a crewmate this close to the muzzle (px).</summary>
+            public static float CloseRange = 300f;
+            /// <summary>Rounds fired by the held Shoot key are checked too, and a held key without a fight fires nothing.</summary>
+            public static bool Gate = true;
+            /// <summary>Bot gunners hold a turret's fire while one of ours out in the water is this close to the line or the landing point (px; 0: vanilla).</summary>
+            public static float TurretMargin = 250f;
             public static bool PierceFriends = true;
             /// <summary>Hold fire unless the round can land: "outside" (bot or enemy in open water), "all", "off".</summary>
             public static string FireLine = "outside";
@@ -33,7 +41,11 @@ namespace CrewWorkPriorities
                 Enabled = r.Bool("enabled", true);
                 Warn = r.Bool("warn", true);
                 MeleeSlots = r.Int("meleeslots", 1, 0, 5);
-                FriendlyRisk = r.Float("risk", 0.1f, 0f, 1f);
+                FriendlyRisk = r.Float("risk", 0.05f, 0f, 1f);
+                PlayerRisk = r.Float("playerrisk", 0f, 0f, 1f);
+                CloseRange = r.Float("closerange", 300f, 0f, 2000f);
+                Gate = r.Bool("gate", true);
+                TurretMargin = r.Float("turretmargin", 250f, 0f, 2000f);
                 PierceFriends = r.Bool("pierce", true);
                 FireLine = r.Choice("fireline", "outside", "outside", "all", "off");
                 RoomShooters = r.Int("roomshooters", 2, 0, 5);

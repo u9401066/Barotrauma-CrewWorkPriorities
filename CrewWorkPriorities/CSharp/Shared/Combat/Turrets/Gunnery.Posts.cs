@@ -30,6 +30,7 @@ namespace CrewWorkPriorities
                     : manager != null && Escort.HasActiveOrders(manager) ? "收到玩家指令"
                     // Badly hurt, or unfit by Neurotrauma's signs at any vitality: off the gun, to the medic.
                     : Casualty.IsWounded(bot) || Triage.OffDuty(bot) ? $"傷勢嚴重（{Triage.SignsText(bot) ?? $"生命 {AIObjectiveRescueAll.GetVitalityFactor(bot):0}%"}），先去治療"
+                    : WorldState.IsCaregiver(bot) && SeriousPatient() ? "有傷患要醫官看"
                     : dry ? "砲塔沒彈藥了，船上也找不到備彈"
                     : lost ? LostReason(post.Gun, bot)
                     : post.Gun.Item.Removed || Taken(post.Gun, bot) ? "砲塔有人用了"
@@ -144,10 +145,25 @@ namespace CrewWorkPriorities
 
         private static Character PickGunner(List<Character> crew, Gun gun, double now)
         {
+            // The medic only when nobody else can go and nobody needs a medic (2.20.2: in play the medic was sent to a
+            // turret five times, with four hands standing by and two patients waiting).
+            return PickGunner(crew, gun, now, medics: false) ?? (MedicMayMan(crew.Count(c => !WorldState.IsCaregiver(c)), SeriousPatient()) ? PickGunner(crew, gun, now, medics: true) : null);
+        }
+
+        /// <summary>Someone of ours is down, badly hurt, or unfit by Neurotrauma's signs: the medic's work.</summary>
+        private static bool SeriousPatient() =>
+            Character.CharacterList.Any(c => c.IsHuman && c.IsOnPlayerTeam && !c.Removed && !c.IsDead && (c.IsIncapacitated || Casualty.IsWounded(c) || Triage.Serious(c)));
+
+        /// <summary>A medic takes a turret only on a crew with no other hands at all, and never with a serious patient waiting. Checked by cwp:selftest.</summary>
+        internal static bool MedicMayMan(int otherHands, bool seriousPatient) => otherHands == 0 && !seriousPatient;
+
+        private static Character PickGunner(List<Character> crew, Gun gun, double now, bool medics)
+        {
             Character best = null;
             float bestScore = float.MinValue;
             foreach (var c in crew)
             {
+                if (WorldState.IsCaregiver(c) != medics) { continue; }
                 if (posts.ContainsKey(c) || FireFighting.IsAssigned(c) || !Usable(gun, c, now)) { continue; }
                 // Bringing a crewmate air, opening a door for one, cutting itself free.
                 if (BuddyAid.IsHelping(c) || SelfRescue.IsBreaching(c) || OutsideRescue.IsRescuer(c)) { continue; }

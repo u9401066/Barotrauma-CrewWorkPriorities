@@ -34,6 +34,8 @@ namespace CrewWorkPriorities
         public readonly Character Patient;
         /// <summary>Run by an escort out with the patient (as its sub-objective), not dispatched from the sub.</summary>
         public bool ByEscort { get; set; }
+        /// <summary>Pulling the downed out from among hostiles (an escort's evacuation, 2.20.2): they don't stop it.</summary>
+        public bool UnderFire { get; set; }
         public bool Finished { get; private set; }
         public bool Succeeded { get; private set; }
         public bool Failed { get; private set; }
@@ -116,7 +118,7 @@ namespace CrewWorkPriorities
                 if (lowAir > LowAirLimit) { Fail("救援者缺氧"); return; }
             }
             // Boarders inside are the combat logic's business; out in the water the rescue stops.
-            if (character.CurrentHull == null || Patient.CurrentHull == null)
+            if (!UnderFire && (character.CurrentHull == null || Patient.CurrentHull == null))
             {
                 if (OutsideRescue.NearestHostile(Patient.WorldPosition, AbortGap, out var enemy, out float gap) ||
                     OutsideRescue.NearestHostile(character.WorldPosition, AbortGap, out enemy, out gap))

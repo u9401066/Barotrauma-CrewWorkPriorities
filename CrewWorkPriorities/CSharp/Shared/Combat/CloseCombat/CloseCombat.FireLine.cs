@@ -117,6 +117,31 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
+        /// Whether a point is within <paramref name="margin"/> of the shot from <paramref name="from"/> to
+        /// <paramref name="to"/> (the line, a little past the target, and the landing point). Checked by cwp:selftest.
+        /// </summary>
+        internal static bool NearShot(Vector2 point, Vector2 from, Vector2 to, float margin)
+        {
+            Vector2 d = to - from;
+            float length = d.Length();
+            if (length < 1f) { return Vector2.Distance(point, to) < margin; }
+            d /= length;
+            float along = MathHelper.Clamp(Vector2.Dot(point - from, d), 0f, length + margin);
+            return Vector2.Distance(point, from + d * along) < margin;
+        }
+
+        /// <summary>Someone of ours out in the water (not the gunner) too close to the shot.</summary>
+        private static Character CrewNearShot(Character gunner, Vector2 from, Vector2 to, float margin)
+        {
+            foreach (var c in Character.CharacterList)
+            {
+                if (c == gunner || c.Removed || c.IsDead || !c.IsHuman || c.CurrentHull != null || c.Submarine != null || c.TeamID != gunner.TeamID) { continue; }
+                if (NearShot(c.WorldPosition, from, to, margin)) { return c; }
+            }
+            return null;
+        }
+
+        /// <summary>
         /// Postfix of <see cref="Turret.CanShoot"/> (vanilla checks the first thing along the barrel, up to the AI range,
         /// before every shot). Our bot gunners aiming at a target hold fire when that first thing is
         /// - a destructible rock that doesn't hurt the sub (vanilla fires: it can be shot down; the monster behind takes
@@ -133,6 +158,18 @@ namespace CrewWorkPriorities
                 if (!__result || !Config.Enabled || !Config.IsAuthority || user == null || !Config.IsManagedBot(user)) { return; }
                 var target = __instance.currentTarget;
                 if (target == null || targetBody == null) { return; }
+                // One of ours out in the water next to the line or to where the round lands (2.20.2: a pulse laser
+                // covering an escort burned the guard beside its target; vanilla only looks at the first thing on the line).
+                if (Settings.TurretMargin > 0f && target is ISpatialEntity aim0 && CrewNearShot(user, __instance.Item.WorldPosition, aim0.WorldPosition, Settings.TurretMargin) is Character near)
+                {
+                    __result = false;
+                    Count("砲塔停火：自己人太近");
+                    double at = Timing.TotalTime;
+                    if (rockLog.TryGetValue(__instance.Item, out double said) && at - said < 30.0) { return; }
+                    rockLog[__instance.Item] = at;
+                    DebugConsole.NewMessage($"[CWP 友傷] {user.Name} @ {__instance.Item.Name}：{near.Name} 離射線或落點不到 {Settings.TurretMargin / 100f:0.#} 公尺 → 不開砲", Color.Yellow);
+                    return;
+                }
                 string why = null;
                 if (targetBody.UserData is VoronoiCell cell)
                 {

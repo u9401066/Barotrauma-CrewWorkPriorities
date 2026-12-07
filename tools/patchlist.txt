@@ -82,7 +82,8 @@ IndoorsSteeringManager|GetDiffAndAdvance|*|Swimming|prefix=AdvancePrefix;postfix
 Ragdoll|UpdateRagdoll|*|Swimming|prefix=RagdollPrefix;postfix=RagdollPostfix
 IndoorsSteeringManager|GetNodePenalty|*|SelfRescue|postfix=NodePenaltyPostfix
 CharacterInventory|TryPutItem|Item,Int32,Boolean,Boolean,Character,Boolean,Boolean,Boolean,Boolean,Boolean|Tidy|postfix=GivenPostfix
-AIObjectiveCombat|UseWeapon|*|CloseCombat|prefix=UseWeaponPrefix
+AIObjectiveCombat|UseWeapon|*|CloseCombat|prefix=UseWeaponPrefix;postfix=UseWeaponPostfix
+RangedWeapon|Use|Single,Character|CloseCombat|prefix=RangedUsePrefix
 AIObjectiveCombat|GetWeaponPriority|*|CloseCombat|postfix=WeaponPriorityPostfix
 Turret|CanShoot|Body,Identifier,Boolean,Boolean,Boolean|CloseCombat|postfix=TurretCanShootPostfix
 AIObjectiveRescue|GetPriority|*|RearAid|prefix=RescuePriorityPrefix

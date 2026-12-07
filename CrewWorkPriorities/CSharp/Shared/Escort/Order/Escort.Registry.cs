@@ -10,7 +10,10 @@ namespace CrewWorkPriorities
     {
         /// <summary>The bot's escort order, if it has one.</summary>
         internal static AIObjectiveEscort Of(Character bot) =>
-            bot?.AIController is HumanAIController ai ? Of(ai.ObjectiveManager) : null;
+            bot?.AIController is HumanAIController ai ? Of(ai.ObjectiveManager) ?? AutoOf(bot) : null;
+
+        /// <summary>Pulling its downed charge out from among hostiles: no fight is started or kept up meanwhile.</summary>
+        internal static bool IsEvacuating(Character bot) => Of(bot) is { Evacuating: true };
 
         internal static AIObjectiveEscort Of(AIObjectiveManager manager)
         {
@@ -33,6 +36,8 @@ namespace CrewWorkPriorities
         {
             if (manager == null) { return false; }
             if (manager.ForcedOrder != null) { return true; }
+            // Sent out as reinforcement: as busy as with an order until it is back aboard.
+            if (AutoOf(manager.character) is { OnStandby: false }) { return true; }
             foreach (var order in manager.CurrentOrders)
             {
                 if (order?.Objective is AIObjectiveEscort escort && escort.OnStandby) { continue; }

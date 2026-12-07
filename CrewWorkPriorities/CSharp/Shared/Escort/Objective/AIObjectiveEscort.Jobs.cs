@@ -124,13 +124,13 @@ namespace CrewWorkPriorities
             }
             ClearJobs(Job.Drag);
             var patient = drag?.Patient ?? dragTarget ?? Charge;
-            if (drag == null)
+            if (drag == null && !evacuate)
             {
                 Escort.Log(character, $"{patient.Name} 倒地沒人能就地救{(Triage.Describe(patient) is string left ? $"（{left}）" : "")} → 拖回船上");
                 Speech.Say(character, Talk.Alert, Topic.Escort, patient == Charge ? $"{patient.DisplayName} 倒下了，我把他拖回船上！" : $"{Charge.DisplayName}，{patient.DisplayName} 倒下了，我先把他拖回船上！",
                     $"cwpescortdrag{character.ID}", 30f);
             }
-            TryAddSubObjective(ref drag, () => new AIObjectiveOutsideRescue(character, objectiveManager, patient) { ByEscort = true },
+            TryAddSubObjective(ref drag, () => new AIObjectiveOutsideRescue(character, objectiveManager, patient) { ByEscort = true, UnderFire = evacuate && patient == Charge },
                 onCompleted: () =>
                 {
                     RemoveSubObjective(ref drag);

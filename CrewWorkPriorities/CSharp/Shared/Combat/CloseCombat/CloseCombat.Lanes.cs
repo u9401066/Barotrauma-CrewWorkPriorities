@@ -87,7 +87,8 @@ namespace CrewWorkPriorities
                     muzzle += ConvertUnits.ToDisplayUnits(ranged.TransformedBarrelPos);
                     heading = new Vector2((float)Math.Cos(rotation), (float)Math.Sin(rotation)) * dir;
                     spread = ranged.GetSpread(bot) / 2f + ProjectileSpread(ranged.FindProjectile());
-                    length = Vector2.Distance(muzzle, to) + Overshoot;
+                    var round = ranged.FindProjectile();
+                    length = ShotReach(Vector2.Distance(muzzle, to), round != null && round.Hitscan, round?.HitScanMaxRange ?? 0f, bot.CurrentHull == null);
                     break;
                 case RepairTool tool:
                     muzzle += tool.TransformedBarrelPos;
@@ -124,11 +125,13 @@ namespace CrewWorkPriorities
             {
                 // friendlyfire="false" rounds fly through teammates.
                 if (projectile != null && !projectile.FriendlyFire && c.IsFriendly(bot)) { continue; }
-                if (!InCone(c, muzzle, heading, spread, length, out bool lower, Drift(bot, c, crowd)) || !bot.CanSeeTarget(c, weapon)) { continue; }
+                if (!InCone(c, muzzle, heading, spread, length, out bool lower, Drift(bot, c, crowd)) || !CanReach(bot, c, weapon, muzzle)) { continue; }
                 inLane.Add((c, lower));
             }
             if (inLane.Count == 0) { return null; }
             float accepted = AcceptedRisk(crowd, Settings.FriendlyRisk, Settings.CrowdRisk);
+            // A player, the one escorted, someone down, anyone next to the muzzle: no chance at all is taken (2.20.2).
+            if (accepted > 0f && inLane.Any(f => NoRisk(bot, f.C, muzzle))) { accepted = 0f; }
             if (component is RangedWeapon gun && accepted > 0f &&
                 Risk(bot, enemy, inLane.Select(f => f.C), muzzle, heading, gun, projectile, length, crowd) <= RiskPerShot(gun, accepted))
             {

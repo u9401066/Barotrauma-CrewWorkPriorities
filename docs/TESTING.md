@@ -284,6 +284,16 @@ These mistakes have led to wrong conclusions before:
   lies out of the flames' reach in the room next door and its burns are held where the scenario put them (Neurotrauma's
   after-burn killed run 128's patient, placed inside the reach); the fire team is one bot so the doctor isn't sent to the
   fire (if it is: `略過`). `病人在火焰範圍外、一直活著` makes the run valid.
+- **escortdown** (2.20.2; passes on runs 146 and 147) needs three bots that aren't medics and a locker suit with a tank.
+  One bot stands in for the one escorted (its AI off, in a suit, mortal) in open water about 29 m from the sub; a guard
+  with a submachine gun is put 1.4 m beside it; at +8 s four crawlers that can't die or move appear within 4 m, one of
+  them straight behind the charge as the guard sees it; at +15 s the charge goes down (paralysis). To pass: the guard fired
+  and the charge took no round while up, no friendly hit at all, the drag starts within 10 s, a reinforcement is sent
+  within 10 s, the charge is inside and alive within 120 s, and the medic never holds a turret post. `off` switches the
+  shot gate, the evacuation and the reinforcements off (the control: passes when nobody is sent and no drag starts within 10 s; on run 147 it started after 52 s, with the rounds gone).
+  Two traps of the test itself: a bot with its AI off is no bot for the server and gets switched off with no player near
+  (it can't be hit or grabbed), so the scenario switches it back on every second; and the guard needs its order before
+  its suit, or it puts the suit back in the locker. The last line is `情境 escortdown 結果：…｜通過 N、失敗 M`.
 - **radiation** (2.20.1, Neurotrauma; passes on run 140) needs a medical doctor, three other bots and a cabinet away from
   the bed. A fuel rod is put into the cabinet and taken for a source (the harness adds the radiation itself: +2 a second
   within 1.5 m, so no modded item is needed), one bot is put next to it, two get radiation sickness 80 and 60 (one, at 80,

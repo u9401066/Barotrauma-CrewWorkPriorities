@@ -27,7 +27,9 @@ namespace CrewWorkPriorities
             Patches = p =>
             {
                 // No swings or shots through crewmates, one melee bot per enemy, no shots that can't land.
-                p.Patch(typeof(AIObjectiveCombat), "UseWeapon", typeof(CloseCombat), prefix: nameof(UseWeaponPrefix));
+                p.Patch(typeof(AIObjectiveCombat), "UseWeapon", typeof(CloseCombat), prefix: nameof(UseWeaponPrefix), postfix: nameof(UseWeaponPostfix));
+                // Every round is checked as it is fired, the ones the held Shoot key fires too (CloseCombat.Gate.cs).
+                p.Patch(typeof(RangedWeapon), nameof(RangedWeapon.Use), typeof(CloseCombat), prefix: nameof(RangedUsePrefix), args: new[] { typeof(float), typeof(Character) });
                 p.Patch(typeof(AIObjectiveCombat), "GetWeaponPriority", typeof(CloseCombat), postfix: nameof(WeaponPriorityPostfix), priority: Patcher.Middle);
                 // Bot gunners don't spend turret ammo on a destructible rock in front of the target.
                 p.Patch(typeof(Turret), "CanShoot", typeof(CloseCombat), postfix: nameof(TurretCanShootPostfix),
@@ -82,6 +84,8 @@ namespace CrewWorkPriorities
             lineLog.Clear();
             rockLog.Clear();
             lineCache.Clear();
+            gateLog.Clear();
+            firing = null;
             ResetShooters();
         }
 
@@ -125,7 +129,8 @@ namespace CrewWorkPriorities
             catch (Exception e) { ModLog.Error("CloseCombat.GetWeaponPriority", e); }
         }
 
-        public static bool UseWeaponPrefix(AIObjectiveCombat __instance)
+        /// <summary>Whether vanilla's UseWeapon may run now (the prefix itself is in CloseCombat.Gate.cs).</summary>
+        private static bool MayUse(AIObjectiveCombat __instance)
         {
             try
             {

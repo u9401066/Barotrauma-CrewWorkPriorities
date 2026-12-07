@@ -80,6 +80,8 @@ namespace CrewWorkPriorities
                 Escort.Log(character, $"大型生物 {big.DisplayName}（生命 {big.MaxVitality:0}）在 {bigGap / 100f:0} 公尺外，沒有攻擊就不主動打", Color.Orange);
             }
             if (threat == null) { return; }
+            // Out in the water: the gunners stand to for what comes at the team (the turrets that reach it get manned).
+            if (character.CurrentHull == null && threatAttacks) { FieldsOfFire.RequestCover(threat, character, $"陪同 {charge.Name} 在船外遇敵"); }
             if (Role != EscortRole.Guard)
             {
                 if (!team.Any(e => e.Role == EscortRole.Guard) && (!calledOut.TryGetValue(threat, out double said) || now - said > 30.0))
@@ -109,7 +111,7 @@ namespace CrewWorkPriorities
             }
             var enemy = threat;
             ai.AddCombatObjective(AIObjectiveCombat.CombatMode.Offensive, enemy, 0f,
-                abortCondition: _ => !IsOut || !objectiveManager.IsOrder(this) || enemy.Removed || enemy.IsDead || Charge == null || Charge.Removed || !WithinLeash(enemy) ||
+                abortCondition: _ => !IsOut || !Stands || Evacuating || enemy.Removed || enemy.IsDead || Charge == null || Charge.Removed || !WithinLeash(enemy) ||
                     (character.CurrentHull == null && !Escort.IsAway(Charge)) || Hampered(character));
             if (!calledOut.TryGetValue(enemy, out double last) || now - last > 30.0)
             {

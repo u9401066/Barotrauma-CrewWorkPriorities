@@ -54,7 +54,7 @@ namespace CrewWorkPriorities
             Escort.Log(character, $"找回陪同對象：{found.Name}（{Escort.RoleName(Role)}）");
         }
 
-        private float OrderPriority => objectiveManager.IsOrder(this)
+        private float OrderPriority => Auto ? Escort.ReinforcePriority : objectiveManager.IsOrder(this)
             ? Math.Max(objectiveManager.GetOrderPriority(this), AIObjectiveManager.LowestOrderPriority)
             : AIObjectiveManager.LowestOrderPriority;
 
@@ -124,7 +124,7 @@ namespace CrewWorkPriorities
             var missing = onOwnSub && !character.IsIncapacitated ? NextKit(now) : null;
             Phase next;
             // Right after the order: get the kit first (as long as it takes, within reason).
-            if (!prepared && missing != null && now - created < PrepareLimit)
+            if (!prepared && missing != null && now - created < (Auto ? RushPrepare : PrepareLimit))
             {
                 next = Phase.Prepare;
             }

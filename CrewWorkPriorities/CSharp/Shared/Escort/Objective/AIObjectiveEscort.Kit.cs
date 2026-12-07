@@ -36,6 +36,9 @@ namespace CrewWorkPriorities
             return Job.None;
         }
 
+        /// <summary>What a reinforcement still fetches before going out. Checked by cwp:selftest.</summary>
+        internal static bool RushKit(string key) => key == "suittank" || key == "gun" || key.StartsWith("weapon") || key.StartsWith("ammo");
+
         /// <summary>The first piece of kit the bot lacks that is aboard and not waiting out a failed trip.</summary>
         private KitNeed NextKit(double now)
         {
@@ -47,6 +50,8 @@ namespace CrewWorkPriorities
             foreach (var need in lastNeeds)
             {
                 if (need.Have() >= need.Count) { continue; }
+                // Sent out as reinforcement: air, a gun and rounds; the rest of the kit would cost the minute that counts.
+                if (Auto && !RushKit(need.Key)) { continue; }
                 if (kitBackoff.TryGetValue(need.Key, out var backoff) && now < backoff.NextTry) { continue; }
                 if (!Aboard(need, now))
                 {

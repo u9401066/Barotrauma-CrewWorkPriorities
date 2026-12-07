@@ -25,7 +25,9 @@ namespace CrewWorkPriorities
         private static float Drift(Character bot, Character friend, bool crowd = false)
         {
             if ((bot.CurrentHull != null && !crowd) || friend.AnimController?.Collider == null) { return 0f; }
-            return Math.Min(ConvertUnits.ToDisplayUnits(friend.AnimController.Collider.LinearVelocity.Length()) * DriftTime, MaxDrift);
+            // A player turns and darts about (a scooter does 6 m/s): twice the berth of a bot keeping its course.
+            float scale = friend.IsBot ? 1f : 2f;
+            return Math.Min(ConvertUnits.ToDisplayUnits(friend.AnimController.Collider.LinearVelocity.Length()) * DriftTime * scale, MaxDrift * scale);
         }
 
         /// <summary>

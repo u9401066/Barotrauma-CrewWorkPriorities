@@ -4,6 +4,67 @@ All notable changes. Versions before 2.6.0 targeted Barotrauma 1.13; from 2.6.0 
 plugin. The in-game documentation (`priorities.xml`, Traditional Chinese) has the full notes per version.
 [繁體中文](CHANGELOG.zh-TW.md)
 
+## [2.20.2] - 2026-12-07
+
+From the second session of the same day: the captain (the player) went out on a scooter with one guard carrying a
+submachine gun and met eight fish. The guard had just said "you are in my line of fire"; four seconds later a burst hit the
+captain in the head from 1.4 m, which with Neurotrauma put him down at once. The guard then "cleared the hostiles first"
+while the captain bled out beside it for 68 s. Four of the crew were standing by aboard and nobody came out; the medic had
+been sent to a turret.
+
+**Tested** (dedicated server without players, K-01, Neurotrauma CS 2.0.18, runs 141–147): selftest 516 passed, 1 failed (six bots; 508 of 508 with four, see the known issues).
+`escortdown` passed 7 of 7 twice: with the charge 1.4 m beside the guard the guard fired 289 / 351 times with no friendly
+hit; after the charge went down the drag started in 1 s, a reinforcement was sent in 1 s, and the charge was inside in
+18–20 s; the medic never held a turret post. `escortdown off` (the control): nobody is sent, the guard starts dragging
+after 52 s when its rounds are gone, and the charge isn't home within 140 s. Regression: `minecover cover`,
+`radiation nomeds`, `ntcare infection`, `operate ribs`, `medrules` (67), `escape`, `breachorder ballast threat` pass;
+`breachorder ballast threat outside` is still 2.20.0's known issue (two checks fail, as on run 136).
+**Not reproduced**: the control (the old rules) didn't hit the charge in this scenario either, so the very round that hit
+the player wasn't reproduced; what changed are three gaps found in vanilla's code and the logs (rounds fired from the held
+key without a check, an accepted chance that applied to players too, a cone checked for 15 m only), two of which (the
+stray round, the turret) did happen in testing before they were fixed. The `guards` scenario is out of date (its guards
+have no suits, and the air rule sends them home first); its result this time means nothing. What a human player changes
+has to come from play.
+
+### Fixed
+- **Shot gate** (`<CloseCombat gate="true">`, `Combat/CloseCombat/CloseCombat.Gate.cs`): vanilla's
+  `AIObjectiveCombat.UseWeapon` holds the Shoot key down as well as firing, and the character's own update fires the held
+  gun from that key on the next frame (most rounds of an automatic weapon leave that way) with no friendly-fire check; a
+  bot stunned by a bite gets no AI update, keeps the key, and fires wherever the gun points when it comes to. Every round
+  is now checked as it is fired, and a held key with no fight behind it fires nothing.
+- **No chances** (`playerrisk="0"`, `closerange="300"`): with a player, the one escorted, someone down or badly hurt, or
+  anyone within 3 m of the muzzle in the cone, nothing is fired. `risk` (the accepted chance per second of hitting a
+  crewmate) now only applies to able bots further away, and its default goes from 0.1 to 0.05. Players get twice the
+  berth; crewmates within 5 m are no longer put to vanilla's sight check (its answer is cached for a second).
+- **Length of the cone**: out in open water crewmates are looked for as far as the round flies (60 m at most); it was 15 m
+  past the enemy (in testing a stray round hit a reinforcement 34 m off).
+- **Turrets** (`turretmargin="250"`): bot gunners hold fire while one of ours out in the water is within 2.5 m of the line
+  or the landing point (in testing a pulse laser burned the guard beside its target).
+- **Evacuation** (`<Escort evacuate="true">`): with the one escorted down and hostiles still at them, guards clear for 6 s
+  at most (2 s when the casualty is dying); against three or more, or with nobody left who can fight, the drag starts at
+  once. Whoever can't fight drags, the others cover; the dragger isn't pulled back into a fight, and the drag isn't
+  dropped because a hostile is near.
+- **Reinforcements** (`<Escort reinforce="true" reinforcements="2" keepaboard="1" reinforcerange="6000">`,
+  `Escort/Order/Escort.Reinforce.cs`): when someone is down out there with hostiles around, or the hostiles are three or
+  more and over twice those who can fight, the crew sends armed hands out on its own (never the medic, one stays aboard,
+  within 60 m of the sub) with a tank, a gun and rounds only. It is a plain objective, not an order: nothing is saved
+  with the campaign, a player's order replaces it, and it ends when the casualty is aboard. The gunners are asked to
+  cover. Also for someone down in the water with no escort (the outside rescue waits for hostiles to leave).
+- **No medic at the turrets**: battle stations and the turret watch take the medic only with no other hands and no
+  serious patient; a medic at a turret leaves it when one comes up. (In that session the medic was posted five times with
+  four to seven hands standing by and two pneumothorax patients waiting.)
+- **Vital signs no longer flap**: a patient off duty because a sign was rising stays off for 90 s after it last rose.
+- **Missing medicine** is only reported for items tagged medical or chem (no more "no Beer aboard").
+
+### Known issues
+- From 2.20.0: nobody guards against a hostile outside a breach; `burn reactor order` loses a bot to pressure.
+- Seen in the same session, not handled yet: a pneumothorax marked "needs surgery" got a needle only; docked at an outpost,
+  bots took items from the outpost's cabinets and stowed the sub's oxygen tanks there; about 450 lines of "won't treat …
+  nothing usable" in one session; items that don't fit any cabinet are retried every round; "work scheduling and
+  restocking" took 118 ms once.
+- The selftest's "stretcher to the bed" check fails at the start of a six-bot round (that bot has no path to the bed at
+  that moment) and passes with four; unrelated to this version.
+
 ## [2.20.1] - 2026-12-07
 
 From a real session (campaign, K-01, Neurotrauma CS 2.0.18 and about 80 mods): "nearly the whole crew was dying and

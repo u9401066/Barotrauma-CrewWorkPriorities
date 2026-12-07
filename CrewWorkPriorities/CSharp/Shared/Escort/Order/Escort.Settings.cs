@@ -38,6 +38,16 @@ namespace CrewWorkPriorities
             public static bool KeepClear = true;
             /// <summary>Guards fight from places abreast of the charge, escorts don't float into each other.</summary>
             public static bool Formation = true;
+            /// <summary>A downed charge with hostiles still at them is pulled out after a short clearing (or at once against a swarm).</summary>
+            public static bool Evacuate = true;
+            /// <summary>The crew sends armed hands out on its own to a party that is outnumbered or has someone down.</summary>
+            public static bool Reinforce = true;
+            /// <summary>At most this many per party.</summary>
+            public static int Reinforcements = 2;
+            /// <summary>This many of the able crew (players count) stay aboard.</summary>
+            public static int KeepAboard = 1;
+            /// <summary>Only for a party this close to the sub (px).</summary>
+            public static float ReinforceRange = 6000f;
             /// <summary>What each role takes along besides air (a spare tank), the guard's gun and the helper's cutter.</summary>
             public static List<(EscortRole[] Roles, CarryEntry Entry)> Kit = DefaultKit();
 
@@ -60,6 +70,11 @@ namespace CrewWorkPriorities
                 FreeSlots = r.Int("freeslots", 6, 0, 30);
                 KeepClear = r.Bool("keepclear", true);
                 Formation = r.Bool("formation", true);
+                Evacuate = r.Bool("evacuate", true);
+                Reinforce = r.Bool("reinforce", true);
+                Reinforcements = r.Int("reinforcements", 2, 0, 6);
+                KeepAboard = r.Int("keepaboard", 1, 0, 10);
+                ReinforceRange = r.Float("reinforcerange", 6000f, 500f, 30000f);
                 var kit = new List<(EscortRole[], CarryEntry)>();
                 foreach (var c in r.Children("carry"))
                 {

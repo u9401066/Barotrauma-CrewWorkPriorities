@@ -25,6 +25,7 @@ namespace CrewWorkPriorities
             }
             if (watcher != null && !WorldState.IsAvailable(watcher)) { Release($"{watcher.Name} 無法行動"); }
             if (watcher != null && !Config.IsManagedBot(watcher)) { Release($"{watcher.Name} 不再由本模組管理"); }
+            if (watcher != null && WorldState.IsCaregiver(watcher) && SeriousPatient()) { Release($"{watcher.Name} 是醫官，有傷患要看"); }
             if (watcher != null && (Casualty.IsWounded(watcher) || Triage.OffDuty(watcher))) { Release($"{watcher.Name} 傷勢嚴重（{Triage.SignsText(watcher) ?? "重傷"}），先去治療"); }
             if (watcher != null)
             {
@@ -128,12 +129,22 @@ namespace CrewWorkPriorities
         /// <summary>Best bot for the watch: weapons skill, gunnery in its profile, close to a free turret, not busy.</summary>
         private static (Character bot, Gun gun) PickWatcher(Submarine mainSub, double now, Character exclude, bool freeOnly)
         {
+            // The medic only on a crew with no other hands, and never with a serious patient waiting (as for the posts).
+            var pick = PickWatcher(mainSub, now, exclude, freeOnly, medics: false);
+            if (pick.bot != null) { return pick; }
+            int others = Character.CharacterList.Count(c => c != exclude && Config.IsManagedBot(c) && WorldState.IsAvailable(c) && WorldState.IsInside(c, mainSub) && !WorldState.IsCaregiver(c));
+            return MedicMayMan(others, SeriousPatient()) ? PickWatcher(mainSub, now, exclude, freeOnly, medics: true) : (null, null);
+        }
+
+        private static (Character bot, Gun gun) PickWatcher(Submarine mainSub, double now, Character exclude, bool freeOnly, bool medics)
+        {
             Character best = null;
             Gun bestGun = null;
             float bestScore = float.MinValue;
             foreach (var c in Character.CharacterList)
             {
                 if (c == exclude || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || !WorldState.IsInside(c, mainSub)) { continue; }
+                if (WorldState.IsCaregiver(c) != medics) { continue; }
                 if (c.AIController is not HumanAIController ai || Casualty.IsWounded(c) || Triage.OffDuty(c)) { continue; }
                 var manager = ai.ObjectiveManager;
                 var profile = Config.GetProfile(c);

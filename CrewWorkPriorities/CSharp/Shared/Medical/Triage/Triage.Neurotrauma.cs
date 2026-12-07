@@ -159,8 +159,16 @@ namespace CrewWorkPriorities
         /// <summary>A change that isn't worse than the last line waits this long (rising flips on and off).</summary>
         private const double SayEvery = 15.0;
 
+        private static readonly Dictionary<Character, double> offDutyAt = new Dictionary<Character, double>();
+        /// <summary>Once off duty by a sign that rises, a patient stays off this long after it last rose (while still serious).</summary>
+        internal const double OffDutyHold = 90.0;
+
+        /// <summary>Still off duty although the sign isn't rising right now. Checked by cwp:selftest.</summary>
+        internal static bool StaysOff(bool serious, double sinceOff, double hold) => serious && sinceOff < hold;
+
         private static void ResetVitals()
         {
+            offDutyAt.Clear();
             vitals.Clear();
             signHistory.Clear();
             lastSaid.Clear();
@@ -258,6 +266,10 @@ namespace CrewWorkPriorities
                     foreach (var (at, values) in queue) { if (now - at >= RiseSpan - 0.5) { past = values; } }
                 }
                 value = Classify(id => Value(current, id), past == null ? null : id => Value(past, id), c.OxygenAvailable < CharacterHealth.InsufficientOxygenThreshold);
+                // Off duty lasts (2.20.2): a pneumothorax held by a needle wavers between 15 and 16, and with every
+                // waver the patient was sent to the medic and back to work, every 10 to 30 s for the rest of the round.
+                if (value.OffDuty) { offDutyAt[c] = now; }
+                else if (offDutyAt.TryGetValue(c, out double at) && StaysOff(value.Serious, now - at, OffDutyHold)) { value.OffDuty = true; }
             }
             vitals[c] = (now, value);
             return value;

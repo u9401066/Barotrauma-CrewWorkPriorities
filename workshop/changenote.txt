@@ -1,3 +1,14 @@
+2.20.2
+- From a real session: the escort shot the player in the head from 1.4 m, then "cleared hostiles first" for 68 s while the player bled out, with four crew standing by aboard.
+- Every round a bot fires is now checked as it leaves the gun, including the ones vanilla fires from the held trigger key (and the one a stunned bot fired when it came to).
+- Bots never fire with a player, the one they escort, someone down, or anyone within 3 m of the muzzle in the cone. The accepted risk (now 5 % a second) only applies to able bots further away.
+- Out in open water the cone is checked as far as the round flies; bot gunners hold a turret's fire while a crewmate in the water is within 2.5 m of the line or the landing point.
+- Escorts pull a downed charge out after a few seconds of clearing (at once against three or more) instead of fighting until the swarm is gone.
+- Reinforcements: when someone is down out there with hostiles around, or a party is badly outnumbered, the crew sends up to two armed hands out on its own and asks the gunners for cover.
+- The medic is no longer sent to a turret while anyone else can go or a serious patient waits.
+- Patients with a wavering vital sign are no longer sent to the medic and back every few seconds; "missing medicine" reports only name medicine.
+- New settings: <CloseCombat gate playerrisk closerange turretmargin>, <Escort evacuate reinforce reinforcements keepaboard reinforcerange>.
+
 2.20.1
 - From a real session: a modded fuel rod stored in a cabinet irradiated most of the crew (Neurotrauma), and nobody said what was wrong.
 - Radiation sources aboard: an item that irradiates whoever is near, even from inside a cabinet or a bag, is found once someone is caught by it, announced on the radio with the room and the cabinet, and kept away from by every bot; nothing is stowed next to it. Only your orders, escapes and real emergencies go in.

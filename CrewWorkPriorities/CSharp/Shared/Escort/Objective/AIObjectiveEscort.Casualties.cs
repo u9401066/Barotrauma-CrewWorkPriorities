@@ -34,9 +34,35 @@ namespace CrewWorkPriorities
                     treatTarget = charge;
                     return Job.Treat;
                 }
+                // 2.20.2: clearing is limited. In play a lone guard "cleared first" for 68 s against a swarm that kept
+                // coming while the player bled to death beside it. Now one pulls the charge out (the others cover).
+                bool canFight = Role == EscortRole.Guard && HasRounds && !Hampered(character);
+                string why = !Escort.Settings.Evacuate ? null : EvacuateRule(now - holdSince, Hostiles(charge.WorldPosition, DangerGap), OutsideRescue.BleedingOut(charge),
+                    canFight || team.Any(e => e != this && e.Role == EscortRole.Guard && e.HasRounds && !Hampered(e.character)));
+                if (why != null && !team.Any(e => e != this && e.Dragging == charge))
+                {
+                    // Whoever can't fight pulls; among fighters the nearest.
+                    var puller = team.Where(e => e != medic || team.Count == 1)
+                        .OrderBy(e => e.Role == EscortRole.Guard && e.HasRounds && !Hampered(e.character) && team.Count > 1 ? 1 : 0)
+                        .ThenBy(e => Vector2.DistanceSquared(e.character.WorldPosition, charge.WorldPosition)).FirstOrDefault();
+                    if (puller == this && (!evacuate || now >= dragRetry))
+                    {
+                        if (Note("evacuate", now, 20.0))
+                        {
+                            Escort.Log(character, $"{charge.Name} 倒下，{why} → 不再清敵，直接拖回船", Color.Orange);
+                            Speech.Say(character, Talk.Alert, Topic.Escort, $"{charge.DisplayName} 倒下了，{why}，我先把人拖回船！掩護我！", $"cwpescortevac{character.ID}", 30f, crew: true);
+                        }
+                        // A drag that just failed because of these very hostiles doesn't hold this one back.
+                        if (!evacuate) { dragRetry = 0.0; }
+                        evacuate = true;
+                        dragTarget = charge;
+                        return Job.Drag;
+                    }
+                }
                 return Role == EscortRole.Guard || now - holdSince > HoldLimit ? Job.Follow : Job.Hold;
             }
             holdSince = double.NaN;
+            evacuate = false;
             if (CanGiveAir(charge, now))
             {
                 airTarget = charge;
@@ -62,6 +88,18 @@ namespace CrewWorkPriorities
             dragTarget = charge;
             return Job.Drag;
         }
+
+        /// <summary>
+        /// Why the downed charge is pulled out now although hostiles are still at them (null: keep clearing):
+        /// nobody on the team can fight, a swarm, or the clearing took its time (short when the charge is dying).
+        /// Checked by cwp:selftest.
+        /// </summary>
+        internal static string EvacuateRule(double clearing, int hostiles, bool dying, bool canFight) =>
+            !canFight ? "沒有人能擋" : hostiles >= Escort.Swarm ? $"敵人太多（{hostiles} 隻）"
+            : dying && clearing > DyingClear ? "傷患撐不久" : clearing > ClearLimit ? $"清了 {ClearLimit:0} 秒還有敵人" : null;
+
+        private static int Hostiles(Vector2 position, float range) =>
+            Character.CharacterList.Count(c => c.Enabled && !c.IsIncapacitated && WorldState.IsHostile(c) && Vector2.DistanceSquared(c.WorldPosition, position) < range * range);
 
         /// <summary>
         /// A crewmate down out there (not the charge) whom nobody could get up in time, or with nobody to treat them: the

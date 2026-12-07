@@ -69,6 +69,8 @@ namespace CrewWorkPriorities
             if (manager == null || !Config.IsManagedBot(character)) { return; }
             if (__instance is AIObjectiveFixLeak || __instance is AIObjectiveRepairItem) { return; }
             if (manager.IsOrder(__instance) || !manager.Objectives.Contains(__instance)) { return; }
+            // Sent out as reinforcement (Escort.Reinforce): it carries the escort order's name but is no profile task.
+            if (__instance is AIObjectiveEscort { Auto: true }) { return; }
             // Badly hurt: what can wait drops below going to the medic (Casualty).
             if (__result > Casualty.DeferredPriority && Casualty.Defers(character, __instance))
             {
@@ -79,7 +81,9 @@ namespace CrewWorkPriorities
             float original = __result;
             if (__instance is AIObjectiveCombat combat)
             {
-                if (original > 0f && RetreatInside(combat, manager, character)) { Set(__instance, ref __result, 0f); }
+                // Pulling its downed charge out from among hostiles (an escort, 2.20.2): the fight would hold it there.
+                if (original > 0f && Escort.IsEvacuating(character)) { Set(__instance, ref __result, 0f); }
+                else if (original > 0f && RetreatInside(combat, manager, character)) { Set(__instance, ref __result, 0f); }
                 else if (original > 0f && combat.Mode is AIObjectiveCombat.CombatMode.Defensive or AIObjectiveCombat.CombatMode.Retreat &&
                     RearAid.Holds(manager, character))
                 {
