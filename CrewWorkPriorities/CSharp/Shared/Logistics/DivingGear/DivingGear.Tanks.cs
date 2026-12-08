@@ -47,6 +47,19 @@ namespace CrewWorkPriorities
                 (level < TankFullCondition && state.TankRate > 0f && level / state.TankRate < TankSwapSeconds);
         }
 
+        /// <summary>
+        /// Vanilla is getting diving gear or a tank for the bot right now: a find-diving-gear (find safety's tank swap, a
+        /// go-to's gear check, a suit for the water) in any of its running objectives. Whoever else would fetch its air
+        /// (the escort's kit) leaves it to that one: two owners fought over the same tank in 2.20.5.
+        /// </summary>
+        internal static bool GearTrip(Character character)
+        {
+            if (character?.AIController is not HumanAIController ai) { return false; }
+            var manager = ai.ObjectiveManager;
+            static bool Running(AIObjective o) => o != null && o.GetSubObjectivesRecursive(includingSelf: true).Any(s => s is AIObjectiveFindDivingGear && !s.IsCompleted && !s.Abandon);
+            return manager.Objectives.Any(o => o.Priority > 0f && Running(o)) || manager.CurrentOrders.Any(o => Running(o?.Objective));
+        }
+
         /// <summary>A tank good enough to swap in, carried in the bot's pockets or bag (not in its gear or tools).</summary>
         private static bool HasSpareTank(Character character) =>
             character.Inventory?.FindItem(i => i.HasTag(Tags.OxygenSource) && i.ConditionPercentage >= TankFullCondition &&

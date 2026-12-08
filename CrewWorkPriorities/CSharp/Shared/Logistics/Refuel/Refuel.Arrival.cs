@@ -7,8 +7,9 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// What the crew is told about the station's machines: the arrival report, and the readiness list's lines before
-    /// leaving (its machines and spares against the reserve, its open repairs, what it holds that the sub lacks). Nothing
-    /// is hauled: the station's stock is the station's (the ownership boundary).
+    /// leaving (its machines and spares against the reserve, its open repairs, what it holds that the sub lacks). The
+    /// station's stock is never taken to the sub (the ownership boundary); the sub's surplus is carried over by the
+    /// restock (2.20.7, Logistics/Upkeep), which the shortage line says.
     /// </summary>
     internal static partial class Refuel
     {
@@ -63,7 +64,7 @@ namespace CrewWorkPriorities
                 bool shortage = SparesShort(oxygenMachines, oxygen, HomeScope.Settings.ReserveOxygen) || SparesShort(fuelMachines, fuel, HomeScope.Settings.ReserveFuel);
                 lines.Add(($"自家哨站{name}：{string.Join("、", list.Select(MachineText))}｜" +
                     SpareText("備品", oxygenMachines, oxygen, oxygenName, fuelMachines, fuel, fuelName) +
-                    (shortage ? "，撐不到下次回來，出港前從船上搬一些過去" : ""), shortage));
+                    (shortage ? $"，撐不到下次回來，{Upkeep.RestockNote()}" : ""), shortage));
             }
             var repairs = Item.RepairableItems
                 .Where(i => !i.Removed && i.Submarine == station && !WorldState.IsDecor(i) && i.Repairables.Any(r => r.IsBelowRepairThreshold))

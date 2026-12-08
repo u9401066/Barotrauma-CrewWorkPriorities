@@ -46,6 +46,7 @@ namespace CrewWorkPriorities
             if (watcher == null)
             {
                 watch = null;
+                if (reason != null) { ReleaseMate(reason); }
                 return;
             }
             var manager = ManagerOf(watcher);
@@ -59,6 +60,8 @@ namespace CrewWorkPriorities
                 }
             }
             if (reason != null) { Log($"[CWP] 砲塔值班解除：{reason}", Color.LightGreen); }
+            // The watch ends for a reason (docked, ordered, off): its second gunner too; a handover keeps it.
+            if (reason != null) { ReleaseMate(reason); }
             offAt[watcher] = Timing.TotalTime;
             stint = 0.0;
             stayNoted = double.NaN;
@@ -122,15 +125,13 @@ namespace CrewWorkPriorities
             }
             pending = null;
             float threatFrom = bestFrom.Threat, threatTo = bestTo.Threat;
-            if (!Retarget(gunner, bestFrom.Objective, bestTo, prefab)) { return; }
-            lastMove[gunner] = now;
+            if (!Move(gunner, bestFrom.Objective, bestTo, prefab, now)) { return; }
             if (other == null)
             {
                 Log($"[CWP] 砲手調度：{gunner.Name}（武器 {gunner.GetSkillLevel(WeaponsSkill):0}）{bestFrom.Name} → {bestTo.Name}（威脅 {threatFrom:0.#} → {threatTo:0.#}）", Color.Orange);
                 return;
             }
-            Retarget(other, bestTo.Objective, bestFrom, prefab);
-            lastMove[other] = now;
+            Move(other, bestTo.Objective, bestFrom, prefab, now);
             Log($"[CWP] 砲手調度：{gunner.Name}（武器 {gunner.GetSkillLevel(WeaponsSkill):0}）↔ {other.Name}（武器 {other.GetSkillLevel(WeaponsSkill):0}）：" +
                 $"{gunner.Name} 去 {bestTo.Name}（威脅 {threatTo:0.#}），{other.Name} 去 {bestFrom.Name}（威脅 {threatFrom:0.#}）", Color.Orange);
         }
@@ -139,6 +140,8 @@ namespace CrewWorkPriorities
         private static bool Movable(Character bot, Gun gun, double now)
         {
             if (lastMove.TryGetValue(bot, out double t) && now - t < Settings.SwapHold) { return false; }
+            // 2.20.7: the watch and its second gunner follow the threat's bearing themselves.
+            if (Settings.Plan && (bot == watcher || bot == mate)) { return false; }
             if (!bot.IsAnySelectedItem(gun.Controller.Item) || gun.Objective == null) { return false; }
             var entry = Config.GetProfile(bot)?.Find(gun.Objective, out _);
             return entry == null || entry.TargetTag.IsEmpty;
@@ -153,11 +156,14 @@ namespace CrewWorkPriorities
             if (created == null) { return false; }
             if (old != null && old != created) { manager.Objectives.Remove(old); }
             if (old != null && old == watch) { watch = created; }
+            if (old != null && old == mateWatch) { mateWatch = created; }
             if (old != null && posts.TryGetValue(bot, out var post) && post.Objective == old)
             {
                 postObjectives.Remove(old);
                 post.Objective = created;
                 post.Gun = gun;
+                // A new turret: its own cold clock (a stale one from the old turret would drop the plan-hold pin at once).
+                if (old != created) { post.ColdSince = double.NaN; }
                 postObjectives.Add(created);
             }
             return true;

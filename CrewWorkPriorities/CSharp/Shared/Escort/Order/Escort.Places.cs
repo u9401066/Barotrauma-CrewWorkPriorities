@@ -9,15 +9,34 @@ namespace CrewWorkPriorities
     {
         /// <summary>
         /// In the water, or in a sub that isn't ours: a wreck, ruin, beacon, enemy or mission sub (a friendly outpost only
-        /// with outposts="true"). Our own station is home, never away (2.20.6), whatever outposts says.
+        /// with outposts="true"). Our own station is home, never away (2.20.6), whatever outposts says. Our own shuttle or
+        /// drone out on a trip is away (the escort goes along with its charge), but no site to send anyone home from
+        /// (<see cref="IsOwnVessel"/>).
         /// </summary>
         internal static bool IsAway(Character c)
         {
             if (c == null) { return false; }
             var hull = c.CurrentHull ?? c.AnimController?.CurrentHull;
-            var sub = c.Submarine;
-            return Away(hull != null && sub != null, WorldState.IsCrewSub(sub), HomeScope.PlaceOf(sub) == HomePlace.Station,
-                WorldState.IsFriendlyOutpost(sub), Settings.Outposts);
+            return hull == null || c.Submarine == null || AwayIn(c.Submarine, Settings.Outposts);
+        }
+
+        /// <summary>
+        /// In a room of this sub counts as away (<see cref="IsAway"/> for someone in one of its rooms, with the outposts
+        /// setting given; the smoke check reads it).
+        /// </summary>
+        internal static bool AwayIn(Submarine sub, bool outposts) =>
+            Away(sub != null, WorldState.IsCrewSub(sub), HomeScope.PlaceOf(sub) == HomePlace.Station, WorldState.IsFriendlyOutpost(sub), outposts);
+
+        /// <summary>
+        /// Our own vessel: a sub on the crew's team that is no outpost, the main sub and its shuttles and drones, docked or
+        /// out on a trip (undocked it is no crew sub and counts as a site). Never a site to send anyone home from: vanilla
+        /// idles in it (same team) and keeps suits on there, so its riders were sent home and swam off mid-trip (2.20.7).
+        /// Wrecks, ruins, beacons and enemy or mission subs are never on the crew's team.
+        /// </summary>
+        internal static bool IsOwnVessel(Submarine sub)
+        {
+            var mainSub = Submarine.MainSub;
+            return sub != null && mainSub != null && sub.TeamID == mainSub.TeamID && sub.Info?.IsOutpost != true;
         }
 
         /// <summary>

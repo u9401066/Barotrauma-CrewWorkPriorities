@@ -147,6 +147,14 @@ namespace CrewWorkPriorities
                 return;
             }
             if (original >= AIObjectiveManager.EmergencyObjectivePriority) { return; }
+            // 2.20.7: a medic saving an urgent patient (crew, passenger, dweller) isn't pulled to a gun, unless under attack with
+            // nobody else to man one (MedicDuty.KeptFromGuns): in play the medic went back to the turret 27 times while a
+            // passenger in cardiac trouble waited.
+            if (original > 0f && MedicDuty.IsGunJob(__instance) && MedicDuty.KeptFromGuns(character, out _))
+            {
+                Set(__instance, ref __result, Math.Min(original, Config.MinPriority));
+                return;
+            }
             // Battle stations outrank repairs: someone has to shoot back (not at a turret vanilla can't use now).
             if (Gunnery.IsPost(__instance))
             {

@@ -46,6 +46,25 @@ namespace CrewWorkPriorities
         private const float EntryRange = 600f;
 
         /// <summary>
+        /// Where <paramref name="lead"/> last went from the water into <paramref name="site"/>: their first point inside it and
+        /// the one before (in the water). False: their route doesn't show it.
+        /// </summary>
+        internal static bool EntryOf(Character lead, Submarine site, out Vector2 inside, out Vector2 before)
+        {
+            inside = before = Vector2.Zero;
+            if (lead == null || site == null || !routes.TryGetValue(lead, out var route)) { return false; }
+            var points = route.Points;
+            for (int i = points.Count - 2; i >= 0; i--)
+            {
+                if (points[i].Inside || !points[i + 1].Inside || points[i + 1].Sub != site) { continue; }
+                inside = points[i + 1];
+                before = points[i];
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>
         /// The farthest place along the other one's route that can be reached in a straight line from here (in the same
         /// sub), and the place after it. False: none.
         /// </summary>

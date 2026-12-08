@@ -216,7 +216,7 @@ namespace CrewWorkPriorities
                 var manager = ai.ObjectiveManager;
                 if (manager.CurrentOrder != null || Escort.HasActiveOrders(manager)) { continue; }
                 var current = manager.CurrentObjective;
-                if (current != null && current is not AIObjectiveIdle && current.Priority >= Settings.Priority && !Gunnery.IsWatch(current)) { continue; }
+                if (current != null && current is not AIObjectiveIdle && current.Priority >= Settings.Priority && !Gunnery.IsMainWatch(current)) { continue; }
                 float score = c.GetSkillLevel(Tags.HelmSkill)
                     + (Speech.IsJob(c, "captain") ? 40f : 0f)
                     - (WorldState.IsCaregiver(c) ? 25f : 0f)

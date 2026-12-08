@@ -32,19 +32,22 @@ namespace CrewWorkPriorities
         /// Hands the watch to <paramref name="bot"/>. <paramref name="keepSeat"/> (a shift change) and another usable free
         /// turret: the bot goes there and the old watcher stays until it is seated (<see cref="FollowIncoming"/>).
         /// Otherwise the watch ends now and the bot takes the best turret, the one just left included. Null: failed.
+        /// <paramref name="to"/> (2.20.7, a contact): that turret, and never the fallback that stands the watcher up first.
         /// </summary>
-        private static Gun HandOver(Character bot, OrderPrefab prefab, double now, bool keepSeat)
+        private static Gun HandOver(Character bot, OrderPrefab prefab, double now, bool keepSeat, Gun to = null)
         {
             CancelIncoming(null);
             var own = GunOf(watch);
-            if (keepSeat && watcher != null && own != null && PickGun(bot, now, exclude: own) is Gun other && ManagerOf(bot) is AIObjectiveManager manager &&
-                Create(bot, manager, other, prefab) is AIObjectiveOperateItem created)
+            if (keepSeat && watcher != null && own != null && (to ?? PickGun(bot, now, exclude: own, other: GunOf(mateWatch))) is Gun other && other != own &&
+                ManagerOf(bot) is AIObjectiveManager manager && Create(bot, manager, other, prefab) is AIObjectiveOperateItem created)
             {
                 (incoming, incomingWatch, incomingGun, incomingSince) = (bot, created, other, now);
                 other.Gunner = bot;
                 other.Objective = created;
+                Drafted(bot, now);
                 return other;
             }
+            if (to != null) { return null; }
             Release(null);
             var gun = PickGun(bot, now, exclude: null);
             return gun != null && Assign(bot, gun, prefab, now) ? gun : null;

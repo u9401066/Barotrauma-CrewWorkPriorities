@@ -92,10 +92,12 @@ namespace CrewWorkPriorities
         /// Taking from one place for use in another: always within one place; across places only for a flagged need
         /// while the consumer has nothing usable of its own. A rescue ignores the source's reserve (a life outranks the next
         /// voyage); a critical need leaves the reserve there. Normal needs (loadout, comfort, upgrades, crafting stock,
-        /// the station's reactor fuel) never cross.
+        /// the station's reactor fuel) never cross. A restock (2.20.7) is no emergency and a transfer for good: it takes
+        /// only what the source holds above its reserve, whatever the consumer still has (it is below its own reserve).
         /// </summary>
         internal static bool MayDraw(HomePlace source, HomePlace consumer, DrawNeed need, int sourceLeft, int sourceReserve, bool consumerHasUsable) =>
-            source == consumer || (!consumerHasUsable && (need == DrawNeed.Rescue || (need == DrawNeed.Critical && sourceLeft > sourceReserve)));
+            source == consumer || (need == DrawNeed.Restock && sourceLeft > sourceReserve) ||
+            (!consumerHasUsable && (need == DrawNeed.Rescue || (need == DrawNeed.Critical && sourceLeft > sourceReserve)));
 
         /// <summary>
         /// Taking something for a rescue (a mask for the suffocating, medicine for a waiting patient), on plain values
@@ -120,6 +122,23 @@ namespace CrewWorkPriorities
         /// (a suit for a flood or a trip out from there). A worn station suit stays the station's and goes back there.
         /// </summary>
         internal static bool MayWear(HomePlace origin, HomePlace standing) => origin != HomePlace.Station || standing == HomePlace.Station;
+
+        /// <summary>
+        /// The one exception to the storing boundary (2.20.7, on plain values): a tank or cell may be put on a refill shelf
+        /// or charging dock of home, the other place's too while its own place has none that works
+        /// (<paramref name="ownSideRefills"/> false: the station's shelf with no oxygen generator linked). Its origin stays,
+        /// and it goes back once full. What came from away may use either place's, like storing.
+        /// </summary>
+        internal static bool MayRefillAt(HomePlace origin, HomePlace shelf, bool ownSideRefills) =>
+            shelf != HomePlace.Away && (origin == shelf || origin == HomePlace.Away || !ownSideRefills);
+
+        /// <summary>
+        /// <see cref="MayRefillAt(HomePlace, HomePlace, bool)"/> for this item and shelf (by the item's origin and where the
+        /// shelf is); whether the item's own place has a working refiller is the caller's to say (storage knows). Without an
+        /// own station, any shelf.
+        /// </summary>
+        internal static bool MayRefillAt(Barotrauma.Item item, Barotrauma.Item shelf, bool ownSideRefills) =>
+            item != null && shelf != null && (Station == null || MayRefillAt(Origin(item, quiet: true), PlaceOf(shelf.Submarine), ownSideRefills));
 
         /// <summary>Deconstructing or salvaging: never the station's property (what came from away or the sub's own may go).</summary>
         internal static bool MaySalvage(HomePlace origin) => origin != HomePlace.Station;

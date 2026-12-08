@@ -73,6 +73,7 @@ namespace CrewWorkPriorities
             if (!started)
             {
                 started = true;
+                if (character.Inventory != null) { carriedAtOrder.UnionWith(character.Inventory.FindAllItems(recursive: true)); }
                 Escort.Log(character, charge == null
                     ? "有陪同出艙指令，但找不到下令的人（讀檔時還沒生成？）→ 稍後再找，找不到請重新下令"
                     : $"接到 {charge.Name} 的陪同出艙指令（{Escort.RoleName(Role)}）", charge == null ? Color.Orange : Color.LightGreen);
@@ -202,7 +203,9 @@ namespace CrewWorkPriorities
             if (next == phase) { return; }
             var previous = phase;
             phase = next;
-            ClearJobs();
+            // Gathering and following are both "out": the way out (or the follow) running stays. Cleared on every change, it
+            // was started over and counted twice per exit ("第 2 次出艙" in the same second).
+            if (!(previous is Phase.Gather or Phase.Follow && next is Phase.Gather or Phase.Follow)) { ClearJobs(); }
             chargeTrack.Clear();
             stuckSince = double.NaN;
             if (next is Phase.Standby or Phase.Idle)
@@ -233,9 +236,11 @@ namespace CrewWorkPriorities
                 case Phase.Standby:
                     if (wasOut)
                     {
-                        string brought = haul.Count > 0 ? $"，帶回 {haul.Count} 件：{string.Join("、", haul.Take(5).Select(i => i.Name))}{(haul.Count > 5 ? "…" : "")}" : "";
+                        // Only what was picked up out there: the strays it carried before the order (put away to make room) aren't.
+                        var loot = Brought();
+                        string brought = loot.Count > 0 ? $"，帶回 {loot.Count} 件：{string.Join("、", loot.Take(5).Select(i => i.Name))}{(loot.Count > 5 ? "…" : "")}" : "";
                         Escort.Log(character, $"回到船上待命{brought}");
-                        if (haul.Count > 0) { Speech.Say(character, Talk.Report, Topic.Escort, $"回到船上了，我把帶回來的 {haul.Count} 件東西放好。", $"cwpescorthome{character.ID}", 30f); }
+                        if (loot.Count > 0) { Speech.Say(character, Talk.Report, Topic.Escort, $"回到船上了，我把帶回來的 {loot.Count} 件東西放好。", $"cwpescorthome{character.ID}", 30f); }
                     }
                     wasOut = false;
                     break;

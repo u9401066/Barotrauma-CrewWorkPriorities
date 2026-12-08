@@ -1,4 +1,5 @@
 using Barotrauma;
+using Barotrauma.Items.Components;
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -58,11 +59,22 @@ namespace CrewWorkPriorities
             public double NextPress;
             public bool Around;
             public bool Logged;
+            /// <summary>Following into a site from the water: CWP steers (true) or vanilla (false), and since when the other is wanted.</summary>
+            public bool Ours;
+            public double OwnerSeen = double.NegativeInfinity;
+            public double SwitchSince = double.NaN;
+            public double NextProbe;
+            public bool VanillaWay;
+            public double NextEntryPlan;
+            /// <summary>The door it is working on (opening) and since when.</summary>
+            public Door DoorWorked;
+            public double DoorSince;
+            public double DoorSeen;
         }
 
         private static ConditionalWeakTable<AIObjectiveGoTo, Exit> exits = new ConditionalWeakTable<AIObjectiveGoTo, Exit>();
         private static readonly Dictionary<Character, Chase> chases = new Dictionary<Character, Chase>();
-        private static int leaves, trails, doorsOpened;
+        private static int leaves, trails, doorsOpened, outsideOpened;
         /// <summary>Out in the water: the sub each bot's current goal is in (null: in the water) and when that was.</summary>
         private static readonly Dictionary<Character, (Submarine To, double At)> goals = new Dictionary<Character, (Submarine, double)>();
 
@@ -83,11 +95,21 @@ namespace CrewWorkPriorities
             gathering.Clear();
             LocalPath.Reset();
             shutSaid.Clear();
-            leaves = trails = doorsOpened = 0;
+            steeredAt.Clear();
+            pressedAt.Clear();
+            doorSaid.Clear();
+            doorSkip.Clear();
+            ownerSaid.Clear();
+            leaves = trails = doorsOpened = outsideOpened = 0;
         }
 
-        public static string Summary() => $"沉船、遺跡裡的移動：先離開再去 {leaves} 次｜沿走過的路跟上 {trails} 次（開門 {doorsOpened}）｜{LocalPath.Summary()}";
+        /// <summary>For cwp_status.</summary>
+        public static string Summary() => $"沉船、遺跡裡的移動：先離開再去 {leaves} 次｜沿走過的路跟上 {trails} 次（開門 {doorsOpened}，其中從外面 {outsideOpened}）｜{LocalPath.Summary()}";
 
+        /// <summary>
+        /// AIObjectiveGoTo.Act prefix: the go-to of a managed bot is CWP's to steer this frame (false) or vanilla's (true).
+        /// Whenever CWP steers it is noted, so vanilla's "can't get there" line stays quiet meanwhile (<see cref="Steering"/>).
+        /// </summary>
         public static bool GoToActPrefix(AIObjectiveGoTo __instance, float deltaTime)
         {
             try
@@ -95,21 +117,18 @@ namespace CrewWorkPriorities
                 if (!Config.Enabled || !Config.IsAuthority) { return true; }
                 var bot = __instance.character;
                 if (bot == null || !bot.IsBot || bot.IsIncapacitated || !Config.IsManagedBot(bot)) { return true; }
-                if (LocalPath.Steer(bot, deltaTime)) { return false; }
-                // Fire, gas, traps, turrets, pressure ahead: stops at the edge (not while getting out of one).
-                if (__instance.SourceObjective is not AIObjectiveEscort { Avoiding: true } && Hazards.HoldsBack(__instance, bot)) { return false; }
-                if (bot.CurrentHull != null && WorldState.IsSite(bot.Submarine))
+                // Any follow (vanilla's order too): its "can't get there" is about vanilla's own path, quiet while CWP steers.
+                if (__instance.IsFollowOrder && __instance.SpeakCannotReachCondition == null)
                 {
-                    if (Settings.Leave && LeaveFirst(__instance, bot)) { return false; }
-                    return !(Settings.FollowTrail && FollowInside(__instance, bot, deltaTime));
+                    __instance.SpeakCannotReachCondition = () => !Steering(bot) && !OwnsEntry(bot);
                 }
-                // Not through a wreck or ruin its goal isn't in (vanilla's way "home" led back in through the next hatch).
-                if (bot.CurrentHull == null)
+                bool vanilla = Decide(__instance, bot, deltaTime);
+                if (!vanilla)
                 {
-                    goals[bot] = (__instance.Target?.Submarine, Timing.TotalTime);
-                    if (Settings.FollowTrail && FollowOutside(__instance, bot, deltaTime)) { return false; }
+                    if (steeredAt.Count > 64) { steeredAt.Clear(); }
+                    steeredAt[bot] = Timing.TotalTime;
                 }
-                return Trail.GoToAct(__instance, bot, deltaTime);
+                return vanilla;
             }
             catch (Exception e)
             {
@@ -117,5 +136,30 @@ namespace CrewWorkPriorities
                 return true;
             }
         }
+
+        private static bool Decide(AIObjectiveGoTo goTo, Character bot, float deltaTime)
+        {
+            if (LocalPath.Steer(bot, deltaTime)) { return false; }
+            // Fire, gas, traps, turrets, pressure ahead: stops at the edge (not while getting out of one).
+            if (goTo.SourceObjective is not AIObjectiveEscort { Avoiding: true } && Hazards.HoldsBack(goTo, bot)) { return false; }
+            if (bot.CurrentHull != null && WorldState.IsSite(bot.Submarine))
+            {
+                if (Settings.Leave && LeaveFirst(goTo, bot)) { return false; }
+                return !(Settings.FollowTrail && FollowInside(goTo, bot, deltaTime));
+            }
+            // Not through a wreck or ruin its goal isn't in (vanilla's way "home" led back in through the next hatch).
+            if (bot.CurrentHull == null)
+            {
+                goals[bot] = (goTo.Target?.Submarine, Timing.TotalTime);
+                if (Settings.FollowTrail && FollowOutside(goTo, bot, deltaTime)) { return false; }
+            }
+            return Trail.GoToAct(goTo, bot, deltaTime);
+        }
+
+        /// <summary>When CWP last steered each bot's go-to instead of vanilla.</summary>
+        private static readonly Dictionary<Character, double> steeredAt = new Dictionary<Character, double>();
+
+        /// <summary>CWP steers the bot's go-to right now (within the last 1.5 s): vanilla's missing path isn't the bot's.</summary>
+        internal static bool Steering(Character bot) => bot != null && steeredAt.TryGetValue(bot, out double at) && Timing.TotalTime - at < 1.5;
     }
 }

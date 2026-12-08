@@ -302,7 +302,7 @@ namespace CrewWorkPriorities
         /// <summary>One is aboard our sub or on one of us (bags too); a banned one never counts (our station's stock is said apart: "站裡有").</summary>
         private static bool Aboard(Identifier item) =>
             !ItemBans.Banned(item) && Item.ItemList.Any(i => !i.Removed && i.Prefab.Identifier == item &&
-                (WorldState.IsCrewSub(i.Submarine) || (i.GetRootInventoryOwner() is Character owner && owner.IsOnPlayerTeam)));
+                (WorldState.IsCrewSub(i.Submarine) || (i.GetRootInventoryOwner() is Character owner && Patients.IsCrew(owner))));
 
         private static string Name(Identifier affliction) => AfflictionPrefab.Prefabs.TryGet(affliction, out var p) ? p.Name.Value : affliction.Value;
 

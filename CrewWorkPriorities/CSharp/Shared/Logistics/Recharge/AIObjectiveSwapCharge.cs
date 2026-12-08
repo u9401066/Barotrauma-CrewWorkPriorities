@@ -7,7 +7,8 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// Get a fresh tank/cell, go to the gear, swap, take the spent one to a shelf or dock. With no spent one (an empty cell
-    /// slot, 2.20.0) the fresh one just goes in.
+    /// slot, 2.20.0) the fresh one just goes in. No shelf of its place with room (2.20.7): the spent one is handed to the
+    /// empties (<see cref="Empties.Stow"/>: the other place's shelf, recycling, the bin), never kept silently.
     /// </summary>
     internal sealed class AIObjectiveSwapCharge : AIObjective
     {
@@ -29,6 +30,10 @@ namespace CrewWorkPriorities
 
         public bool Swapped { get; private set; }
         public string Failure { get; private set; }
+        /// <summary>The spent tank or cell taken out (null: an empty slot was filled).</summary>
+        public Item Spent => spent;
+        /// <summary>The spent one was put on a shelf, or offered to the empties (said in the log either way).</summary>
+        public bool Returned { get; private set; }
 
         public AIObjectiveSwapCharge(Character character, AIObjectiveManager objectiveManager, Item gear, Item spent, bool battery, float priority)
             : base(character, objectiveManager, 1f)
@@ -161,8 +166,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The spent one onto the nearest shelf/dock with room, put there directly when in reach (vanilla's move drops
-        /// it on the floor if the shelf filled up meanwhile). No shelf with room: the bot keeps it, tidying takes it there later.
+        /// The spent one onto the nearest working shelf/dock of its place with room, put there directly when in reach
+        /// (vanilla's move drops it on the floor if the shelf filled up meanwhile). None, all full or out of reach: handed to
+        /// the empties (2.20.7; before, the bot kept it silently and tidying tried again every ten minutes).
         /// </summary>
         private void ActReturn()
         {
@@ -170,25 +176,40 @@ namespace CrewWorkPriorities
             if (shelf == null || shelf.Removed)
             {
                 shelf = Storage.NearestRefiller(spent, battery, character, character.WorldPosition);
-                if (shelf == null) { Done(); return; }
+                if (shelf == null) { HandOver("沒有空的架子"); return; }
             }
             var container = shelf.GetComponent<ItemContainer>();
             if (container?.Inventory == null || !container.Inventory.CanBePut(spent))
             {
                 shelf = null;
-                if (++shelfTries > 2) { Done(); }
+                if (++shelfTries > 2) { HandOver("架子都滿了"); }
                 return;
             }
             if (!character.CanInteractWith(shelf))
             {
-                GoTo(shelf, Done);
+                GoTo(shelf, () => HandOver($"走不到 {shelf?.Name}"));
                 return;
             }
             RemoveSubObjective(ref goTo);
             if (container.Inventory.TryPutItem(spent, character))
             {
+                Returned = true;
                 DebugConsole.NewMessage($"[CWP 充電] {character.Name}：換下的 {spent.Name} 放上 {shelf.Name} {(battery ? "充電" : "充氣")}", Color.LightGreen);
+                Done();
+                return;
             }
+            HandOver($"放不上 {shelf.Name}");
+        }
+
+        /// <summary>No shelf of its own place took the spent one: the empties take it over (another place's shelf, recycling, the bin).</summary>
+        private void HandOver(string why)
+        {
+            RemoveSubObjective(ref goTo);
+            bool taken = Empties.Stow(character, spent);
+            Returned = true;
+            DebugConsole.NewMessage(taken
+                ? $"[CWP 充電] 換下的 {spent.Name}（{spent.ConditionPercentage:0}%）沒地方充（{why}）→ 交給回收（{character.Name}）"
+                : $"[CWP 充電] 換下的 {spent.Name}（{spent.ConditionPercentage:0}%）沒地方充（{why}）→ {character.Name} 先帶在身上（之後收）", Color.LightBlue);
             Done();
         }
 

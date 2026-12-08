@@ -55,12 +55,23 @@ namespace CrewWorkPriorities
             bool critical = state.Critical;
             if (jobs.TryGetValue(machine.Item, out var job))
             {
-                job.Objective.Critical = critical;
-                job.Objective.Urgency = critical ? CriticalPriority : Settings.Priority;
-                if (!job.Objective.Swapped) { Managed.SetPriority(job.Objective, job.Objective.Urgency); }
+                var o = job.Objective;
+                o.Critical = critical;
+                // A top-up that became due meanwhile is an ordinary swap now (2.20.7).
+                if (state.Due) { o.Leaving = false; }
+                o.Urgency = critical ? CriticalPriority : o.Leaving ? TopUpPriority : Settings.Priority;
+                if (!o.Swapped) { Managed.SetPriority(o, o.Urgency); }
+                // A top-up no longer wanted (the recall's grace is over, a fight, the station left): put down.
+                if (o.Leaving && !o.Swapped && !state.TopUp && !state.Due && o.Unneeded == null)
+                {
+                    Release(machine.Item, job, HomeScope.Recall ? "要開船了，來不及補滿" : "現在不是補滿的時候");
+                    machine.CooldownUntil = now + FailCooldown;
+                    return;
+                }
                 // An ordinary station swap the gate no longer allows (the sub needs hands, a recall, the sub's own came up):
-                // put down the way the station's other ordinary work is.
-                if (!critical && !job.Objective.Swapped && HomeScope.WhyNotAt(job.Bot, machine.Sub, HomeWork.Refuel, false) is string stop)
+                // put down the way the station's other ordinary work is. A top-up on the recall is life-critical for the gate.
+                if (!critical && !o.Swapped && o.Unneeded == null &&
+                    HomeScope.WhyNotAt(job.Bot, machine.Sub, HomeWork.Refuel, o.Leaving && HomeScope.Recall) is string stop)
                 {
                     Release(machine.Item, job, stop);
                     machine.CooldownUntil = now + FailCooldown;
@@ -80,34 +91,55 @@ namespace CrewWorkPriorities
                 return;
             }
             if (now < machine.CooldownUntil) { return; }
-            if (!state.Wanted || !state.Due)
+            bool topUp = !state.Due && state.TopUp;
+            if (!state.Wanted || (!state.Due && !topUp))
             {
                 machine.Note = null;
                 return;
             }
-            float priority = critical ? CriticalPriority : Settings.Priority;
+            float priority = critical ? CriticalPriority : topUp ? TopUpPriority : Settings.Priority;
             var need = NeedOf(critical);
             float level = state.Level;
-            string what = level <= 0f ? (state.Worst != null ? $"裡面是 {state.Worst.Name}，不該放這裡" : "空了") :
-                $"剩 {level:0}%{(float.IsPositiveInfinity(state.Left) ? "" : $"（約 {state.Left:0} 秒）")}";
-            var bot = PickBot(machine, priority, critical, out string gate);
-            var spare = bot == null ? null : PickSpare(machine, bot, level, need, now);
+            string what = WhatsIn(machine, state);
+            var bot = PickBot(machine, priority, critical, topUp && HomeScope.Recall, out string gate);
+            var spare = bot == null ? null : PickSpare(machine, bot, level, need, now, topUp);
             if (bot == null || spare == null)
             {
-                bool none = bot != null || !AnySpare(machine, level, need, now);
-                string why = none ? $"{SpareWhere(machine, need)}都沒有能換的（{Threshold(machine) + SpareMargin:0}% 以上）" : gate ?? NoHandNote;
+                bool none = bot != null || !AnySpare(machine, level, need, now, topUp);
+                string why = none ? $"{SpareWhere(machine, need)}都沒有能換的（{WorthText(machine, level, topUp)}）" : gate ?? NoHandNote;
                 if (machine.Note != why)
                 {
                     machine.Note = why;
-                    Log(machine.Place, $"{Label(machine.Item)} {what}，{why}{(critical ? "（維生，稍後再試）" : "（稍後再試）")}", Color.Orange);
+                    Log(machine.Place, $"{Label(machine.Item)} {what}{(topUp ? $"，離家前想補到 {Leave(machine):0}% 以上" : "")}，{why}{(critical ? "（維生，稍後再試）" : "（稍後再試）")}",
+                        topUp ? Color.LightGray : Color.Orange);
                     if (critical) { SayNoSwap(machine, what, none); }
                 }
                 machine.CooldownUntil = now + (critical ? CriticalCooldown : FailCooldown);
                 return;
             }
             string whose = HomeScope.PlaceOf(spare.Submarine) == machine.Place ? $"{PlaceWord(machine.Place)}的" : $"{PlaceWord(HomeScope.PlaceOf(spare.Submarine))}的，維生借用";
-            Start(machine, bot, spare, critical, now,
-                $"{what} → {bot.Name} 去換上 {spare.Name}（{spare.ConditionPercentage:0}%，{whose}）{(critical ? "｜維生，優先" : "")}");
+            Start(machine, bot, spare, critical, topUp, now,
+                $"{what} → {bot.Name} 去換上 {spare.Name}（{spare.ConditionPercentage:0}%，{whose}）{(critical ? "｜維生，優先" : topUp ? $"｜離家前補滿（低於 {Leave(machine):0}%）" : "")}");
+        }
+
+        /// <summary>
+        /// What is in the machine, in words: empty; the same kind used up (2.20.7: a 0 % tank of the right kind was called
+        /// "不該放這裡"); something that doesn't belong; or how much is left and for how long.
+        /// </summary>
+        private static string WhatsIn(Machine machine, State state)
+        {
+            if (state.Level > 0f) { return $"剩 {state.Level:0}%{(float.IsPositiveInfinity(state.Left) ? "" : $"（約 {state.Left:0} 秒）")}"; }
+            if (state.Worst == null) { return "空了"; }
+            return Fits(machine, state.Worst.Prefab) ? $"裡面的 {state.Worst.Name} 用完了（0%）" : $"裡面是 {state.Worst.Name}，不該放這裡";
+        }
+
+        /// <summary>What a spare needs to be worth it here, for the "none" line.</summary>
+        private static string WorthText(Machine machine, float level, bool topUp)
+        {
+            float atLeast = machine.Oxygen || Settings.FuelLead <= 0f
+                ? Math.Max((topUp ? Leave(machine) : Threshold(machine)) + SpareMargin, level + SpareGain)
+                : Math.Max(topUp ? Leave(machine) : FuelDueLevel(Settings.Fuel, machine.Rate, Settings.FuelLead), level) + SpareMargin;
+            return $"{atLeast:0}% 以上";
         }
 
         /// <summary>Where a spare could have come from, for the "none" line: the machine's place, and the other one when a life-critical swap may draw from it.</summary>
@@ -120,9 +152,10 @@ namespace CrewWorkPriorities
         /// else (a life-critical swap may take it off a swap that isn't: <see cref="Preempts"/>), not busy with something
         /// that ranks as high, and let through by the station gate (<see cref="HomeScope.WhyNotAt"/>: in the station while it
         /// is home, an ordinary swap waits behind the sub); the best <see cref="HomeScope.BotScore"/>. <paramref name="gate"/>:
-        /// the gate's reason when it held someone back.
+        /// the gate's reason when it held someone back. <paramref name="lifeGate"/>: the gate treats it as life-critical (a
+        /// top-up on the departure recall: only the bots still in the station).
         /// </summary>
-        private static Character PickBot(Machine machine, float priority, bool critical, out string gate)
+        private static Character PickBot(Machine machine, float priority, bool critical, bool lifeGate, out string gate)
         {
             gate = null;
             Character best = null;
@@ -142,7 +175,7 @@ namespace CrewWorkPriorities
                 var current = manager.CurrentObjective;
                 if (current != null && current.Priority >= priority) { continue; }
                 if (Managed.Active(manager, out var busy) != null && (busy.Kind == GearKind.Dive || Managed.PriorityFor(busy) >= priority)) { continue; }
-                if (HomeScope.WhyNotAt(c, sub, HomeWork.Refuel, critical, quiet: true) is string why)
+                if (HomeScope.WhyNotAt(c, sub, HomeWork.Refuel, critical || lifeGate, quiet: true) is string why)
                 {
                     gate ??= $"{PlaceWord(machine.Place)}一般的換燃料先等：{why}";
                     continue;
@@ -161,7 +194,7 @@ namespace CrewWorkPriorities
 
         private static string Label(Item item) => $"{item.Name}（{Storage.HullName(item.CurrentHull)}）";
 
-        private static void Start(Machine machine, Character bot, Item spare, bool critical, double now, string text)
+        private static void Start(Machine machine, Character bot, Item spare, bool critical, bool topUp, double now, string text)
         {
             var manager = ManagerOf(bot);
             // Taken off a swap that isn't life-critical (Preempts): that one is called off, its machine tended again.
@@ -173,16 +206,20 @@ namespace CrewWorkPriorities
                 manager.Objectives.Remove(current);
                 TaskSpawner.Forget(bot, current);
             }
+            // Right before the swap the machine is asked again (2.20.7): a tank a player put in meanwhile isn't swapped out.
             var objective = new AIObjectiveRefuel(bot, manager, machine.Item, machine.Container, spare, i => Fits(machine, i.Prefab),
-                critical ? CriticalPriority : Settings.Priority, Settings.Priority) { Critical = critical };
+                critical ? CriticalPriority : topUp ? TopUpPriority : Settings.Priority, Settings.Priority, s => NotNeeded(machine, s, topUp))
+            { Critical = critical, Leaving = topUp };
             // Not "fuel": the sub's damage control defers reactor rods for everyone but its power hand, never someone's air.
-            Managed.Add(manager, objective, new ManagedInfo(GearKind.Fill, $"{PlaceWord(machine.Place)}補燃料→{machine.Item.Name}", objective.Urgency, Cond.None));
+            Managed.Add(manager, objective, new ManagedInfo(GearKind.Fill, $"{PlaceWord(machine.Place)}{(topUp ? "補滿" : "補燃料")}→{machine.Item.Name}", objective.Urgency, Cond.None));
             if (!manager.Objectives.Contains(objective)) { return; }
             jobs[machine.Item] = new Job { Bot = bot, Objective = objective, Started = now, LastCurrent = now };
             machine.Note = null;
             Log(machine.Place, $"{Label(machine.Item)} {text}", critical ? Color.Orange : Color.LightBlue);
             string what = machine.Oxygen ? "氧氣瓶" : spare.Name;
-            Speech.Say(bot, critical ? Talk.Alert : Talk.Chatter, Topic.Damage, $"{PlaceWord(machine.Place)}的{machine.Item.Name}快沒了，我去換{what}。", $"cwphomefuel{machine.Item.ID}", 120f, crew: true);
+            Speech.Say(bot, critical ? Talk.Alert : Talk.Chatter, Topic.Damage,
+                topUp ? $"{PlaceWord(machine.Place)}的{machine.Item.Name}我先換滿，離開後才撐得到下次回來。" : $"{PlaceWord(machine.Place)}的{machine.Item.Name}快沒了，我去換{what}。",
+                $"cwphomefuel{machine.Item.ID}", 120f, crew: true);
         }
 
         /// <summary>One swap called off without counting as a failure: the bot drops it and puts away what it fetched.</summary>
@@ -220,6 +257,14 @@ namespace CrewWorkPriorities
         {
             var manager = ManagerOf(job.Bot);
             var objective = job.Objective;
+            // At the machine it no longer wanted the spare (a player put a full one in): no swap, no failure.
+            if (objective.Unneeded != null)
+            {
+                Release(machine.Item, job, objective.Unneeded);
+                machine.Fails = 0;
+                machine.CooldownUntil = now + FailCooldown;
+                return;
+            }
             // Swapped: taking the old one away is the bot's own chore now, and the machine is free for the next job.
             if (objective.Done || objective.Swapped)
             {
@@ -227,6 +272,7 @@ namespace CrewWorkPriorities
                 Managed.SetPriority(objective, Settings.Priority);
                 if (objective.Done) { manager?.Objectives.Remove(objective); }
                 swapped++;
+                if (objective.Leaving) { toppedUp++; }
                 machine.Fails = 0;
                 machine.Note = null;
                 Log(machine.Place, $"{Label(machine.Item)}：{job.Bot.Name} {objective.Result}（花了 {now - job.Started:0} 秒）", Color.LightGreen);
@@ -242,6 +288,13 @@ namespace CrewWorkPriorities
                 : now - job.LastCurrent > (objective.Critical ? CriticalPreempt : PreemptLimit) ? "一直在做更急的事，換人"
                 : now - job.Started > JobTimeout ? $"超過 {JobTimeout:0} 秒" : null;
             if (why == null) { return; }
+            // A top-up is an idle bot's chore: taken off it by real work is no failure, it is offered again later.
+            if (objective.Leaving && objective.Failure == null && !objective.Abandon && why != "無法行動")
+            {
+                Release(machine.Item, job, why);
+                machine.CooldownUntil = now + PreemptLimit;
+                return;
+            }
             jobs.Remove(machine.Item);
             manager?.Objectives.Remove(objective);
             failedSwaps++;

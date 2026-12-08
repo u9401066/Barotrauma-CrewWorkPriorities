@@ -111,7 +111,7 @@ restart. If it doesn't, the mod isn't loaded and commands aren't read.
 
 | Command | What it does |
 | --- | --- |
-| `cwp:selftest` | Checks the basics; every check must pass (the last line reads 失敗 0) |
+| `cwp:selftest` | Checks the basics; every check must pass (the last line reads 失敗 0). In a round it also runs the 2.20.7 smoke checks on the real content, sub and crew |
 | `cwp:scenario` | Lists all scenarios with their options. `cwp:scenario <name> [options]` runs one. |
 | `cwp:status`, `cwp:ready`, `cwp:storage`, `cwp:perf` | The console commands of the same name |
 | `cwp:bots`, `cwp:inv`, `cwp:orders [name]`, `cwp:arms [name]` | What the bots are doing, carrying, ordered to do and armed with |
@@ -518,6 +518,55 @@ These mistakes have led to wrong conclusions before:
   still comes); a vent pest next to a player in the station (no `船上有敵人登艦`); a station fire with bots inside and
   extinguishers there (they go first); a lent sub tank in the station's dispenser (left there); a spent station tank after a
   swap (put away in a station cabinet).
+- **The 2.20.7 smoke checks** (`StorageSmoke`, `GunnerySmoke`, `MedicalSmoke`, `EscortSmoke`, `UpkeepSmoke`,
+  `EmptiesSmoke`, `CarrySmoke`, `RodsSmoke`, `RescueSmoke`, at the end of `cwp:selftest` while a round runs; no scenarios
+  of their own): unlike the pure checks above they use what is really loaded and present (every item prefab of every
+  enabled mod, the sub and our joined station, the crew and everyone else in the round) and ask whether parts that must
+  agree do; each failure names the item, device, room or person. Run them at a real sub, best after a trip and with
+  someone hurt (some parts skip with a note when nothing applies). None of them has run in a round yet.
+  - `StorageSmoke`: every prefab gets a stock kind; the map holds only furniture and the cabinets by a fabricator are the
+    workshop's; each refill shelf's wiring agrees with the oxygen the game lets in; every stored or floor item's home is
+    furniture with room on its own side of the dock (a crate only with the same item, never a dead shelf for a spent
+    tank), a homeless item really has no cabinet that takes it, put-away and gathering agree (no back and forth); one main
+    cabinet per kind with stock; a bot outside is never sent to a cabinet.
+  - `GunnerySmoke`: every turret's rotation limits; the planner's "can aim" against each turret's own arc at 8 bearings,
+    15 and 80 m, still and drifting; the time to the real hull; the watch's sector rule with each turret as the current
+    one; the battle-station plan on the real crew from each bearing (nobody outside, no bot on two turrets, nothing
+    unusable, the same answer twice, a seated gunner who covers is never moved); no duplicates in the live duty.
+  - `MedicalSmoke`: every medical item of every mod is reusable or used up without an error, and a device counted whatever
+    its condition is never rationed (with Neurotrauma: defibrillators, AED, AutoPulse, Ambu bag reusable; stasis bag,
+    needle, adrenaline, saline used up); every character: a hostile is nobody's patient, whoever needs no item is urgent,
+    someone down at home is urgent and in care, a downed dweller's bed is in the station; for urgent patients nothing on
+    vanilla's list is held back by the passengers' rationing or the last-dose reserve, and the gate lets the medic through.
+  - `EscortSmoke`: every room of every sub is "a site to come home from" exactly where the escort counts as away; every
+    site has a way to the sea; every closed sea door of a site is found by the door finder from 1.5 m outside (doors with
+    no outside button listed); nothing is both escort kit and loot; no scooter flip within the hold time without a reason;
+    no suit held by two bots; the sub has a proper room; live: nobody idle in a site past 2×`siteidle`+2 s, no step-aside
+    through a wall, everyone following into a site from the water has someone steering.
+  - `UpkeepSmoke`: why each home device is or isn't overhauled, and each worn one someone can do and vanilla's repair (with
+    the patch) really takes at a priority of 1 or more; every machine's swap against the re-check at the machine (no walk
+    for nothing), the station's spare count against what its machines can take, each room's air warning naming its own
+    machine; each station spare under its reserve restocked into a cabinet that takes it, or a reason; every reactor's
+    pulled rod against the recycle line read from the recipes (vanilla's rod 10 %).
+  - `EmptiesSmoke`: every prefab gets a verdict at 0 % and full, every "recycle" has a recipe a loaded fabricator makes, a
+    full item is never an empty; no rod is both recycled and still burnt by the reactor; one bin per place, map furniture,
+    not a crate, the only one tagged; "refilling" and "refilled away" never both; every empty at home has a way out or a
+    reason, and the way out agrees with storage, the home scope and the fabricators (a shelf that refills, crossing only
+    when its own place has none, a batch that contains it and leaves the sub's keep); a suit in a dead locker gets its tank.
+  - `CarrySmoke`: which carried containers of every mod tidying opens and which go back whole; per bot: the locked weapon
+    is on it with ammo aboard (or melee) and isn't given back, vanilla's re-equip list lets go; with `ledger="on"` every
+    carried item has an entry or a kept reason, nothing claimed, given or hauled by an escort is queued to go back, and
+    every bag tidying doesn't open holds nothing stray.
+  - `RodsSmoke`: every rod prefab's recycle line and which reactors take it; every rod present (cabinets, floors,
+    pockets, reactors) in exactly one class, and none the swap or a free slot would burn counted spent; every reactor's
+    plan: a second rod only on automatic control that rebalances with a free slot, the choice lasts the lead time with the
+    rest and is no new rod while a leftover would do, nothing from someone else's pocket or the station while the sub has
+    its own, an overheating reactor keeps enough.
+  - `RescueSmoke`: every item of every mod that declares a treatment for an arrest, fibrillation or hypoxemia is a
+    life-saver (unless `medical.xml` rules it out or surgery comes first); with Neurotrauma the defibrillator row and
+    real, unbanned AED stand-ins; vanilla's "can't treat" text names the patient; every character: whoever needs CPR is
+    urgent and passes the gate, nobody in arrest is dragged to surgery, a surgical drag only for someone a bot will
+    operate on, a mission's people are never rationed, the medic is kept from the guns only for an urgent patient in care.
 - **What ran outside the game** (2.20.0 part 2): the self-test's pure parts for the seal guard, the dispatch and the
   shooters' rule (`SealChecks`, `PlanChecks`), and the wash's planner and step machine on hand-made rows, were compiled
   with the mod's sources against the publicized game assemblies and run in a plain .NET process (65 checks, all passing).

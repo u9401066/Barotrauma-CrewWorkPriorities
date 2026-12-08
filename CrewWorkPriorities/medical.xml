@@ -28,7 +28,10 @@
            醫官製作時也做到這個數量，別的醫療用品製作時不會把它用到這個數量以下；不寫或 true：照 <Medical kit>。
            Neurotrauma 血庫自己的用品（空血袋、卡匣 bloodcollector、O- 保留量）照 <BloodBank> 算，不看這裡。
            船上有幾個：消耗品要耐久 1% 以上才算；可重複用的裝置（物品 XML 寫了「壞了會把自己的耐久加回來」，例如 Neurotrauma 的
-           AED、甦醒球、AutoPulse）不看耐久，耐久只是冷卻；裝置每回合最多做到這個數量" />
+           AED、甦醒球、AutoPulse）不看耐久，耐久只是冷卻；裝置每回合最多做到這個數量"
+         reusable="true|false（2.20.7）：這個物品用了不會用掉（不寫：自動判讀。會自己回滿的裝置，或裝電池、用了不會被移除也不會扣自己耐久的，
+           例如 Neurotrauma 的手動電擊器，算可重複用；停滯袋、針劑、繃帶不算）。可重複用的不會「留給船員」（<Passengers reserve>、
+           <Watch reserve>），醫官每回合最多做到 kit 的數量。同一個物品寫了好幾條時以最後讀到的為準" />
     requires / forbids / given 看的是「要用的那個部位上的病症」加上「不在任何部位的病症」，包括 buff
     （例如 Neurotrauma 的 bandaged、plastercast、afmannitol、stasis）。所以 given 可以用來防止重複施打：
     藥效標記還在時不再給。沒指定部位時（決定要去拿什麼），只要病人身上有一個部位符合就算。
@@ -230,6 +233,12 @@
     <Treat item="defibrillator" affliction="fibrillation" skill="medical:60" effect="50" kit="false"
            note="要裝電池；成功機率看醫療技能；有 AED 就夠，不列入整備（Neurotrauma 新船也不放）" />
     <Treat item="defibrillator" affliction="increasedheartrate" from="70" skill="medical:60" effect="50" kit="false" note="要裝電池；70 以上才電" />
+    <!-- 2.20.7：手動電擊器也治心跳停止（Neurotrauma 2.0.18 NTItemsData.cs defibrillator：恢復心跳的機率是（醫療÷100）的四次方，醫療 60 約 13%、80 約 41%；
+         失敗只是暈 2 秒、電池 −20、5 秒後才能再電，對已經心跳停止的人沒有損失，所以不寫 skill）。effect 20：排在腎上腺素（80）、AED（30）之後，有 AED 先用 AED。
+         上一局（救援任務）船上沒有 AED，醫官身上一直帶著充飽電的手動電擊器，CWP 卻不知道它能治心跳停止，評估只列腎上腺素、出港清單只報「AED 0/1」。
+         心跳停止時救命的先用（<Resuscitation lifefirst>）：它也算救命品。出港整備清單：沒有 AED 但船上有手動電擊器時，電擊這一步算有（不再報缺 AED）。 -->
+    <Treat item="defibrillator" affliction="cardiacarrest" effect="20" kit="false"
+           note="要裝電池；恢復心跳的機率看醫療技能（60 約 13%、80 約 41%），失敗對心跳停止的人沒有損失；有 AED 先用 AED" />
     <Treat item="autocpr" affliction="cardiacarrest" effect="40" kit="1" note="穿在病人的外衣欄、要電池、不能在水裡；持續做 CPR；只是 CPR 的備援，每個要一個 FPGA" />
     <!-- 鏈激酶（NTItemsData.cs streptokinase、NTStats.cs clottingrate）：心肌梗塞、輸血反應各 −100（當場清掉）；有中風時中風 +5、腦損傷 +10。
          藥效標記 afstreptokinase 50（每秒 −0.25）在 1 以上的約 200 秒裡凝血是 0：出血、內出血、中風這段時間完全不會自己退。

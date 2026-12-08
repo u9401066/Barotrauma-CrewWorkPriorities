@@ -281,7 +281,7 @@ namespace CrewWorkPriorities
                     {
                         Check($"{name}：到達 5 秒內氧氣 ≥ 0", run.OxygenOkAfterArrival);
                         if (seconds - run.ArrivedSec >= 35) { Check($"{name}：停止重設呼吸停止後 20 秒氧氣都 ≥ 0", run.NegOxygenAfterStop == 0, $"{run.NegOxygenAfterStop} 秒 < 0"); }
-                        Check($"{name}：到達後醫官沒有 CPR", run.CprAfterArrival == 0, $"{run.CprAfterArrival} 秒");
+                        Check($"{name}：到達後醫官沒有 CPR（病人不需要 CPR 時；心跳停止照樣 CPR）", run.CprAfterArrival == 0, $"{run.CprAfterArrival} 秒");
                         if (run.DragAt >= 0) { Check($"{name}：拖運（第一次抓到起）≤ 25 秒", run.ArrivedSec - run.DragAt <= 25, $"{run.ArrivedSec - run.DragAt} 秒"); }
                     }
                     break;

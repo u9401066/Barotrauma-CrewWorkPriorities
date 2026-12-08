@@ -11,8 +11,17 @@ namespace CrewWorkPriorities
     {
         internal static Module Register() => new Module("急救規則")
         {
+            // 2.20.7: the resuscitation watch, the mission brief and their settings (Resuscitation).
+            Tick = (m, c) => Resuscitation.Update(),
+            Reset = Resuscitation.Reset,
+            Sections = new[] { Resuscitation.Section },
             Patches = p =>
             {
+                // CPR whatever vanilla's oxygen says (Resuscitation.Cpr.cs): first of the patches on GiveTreatment.
+                p.Patch(typeof(AIObjectiveRescue), "GiveTreatment", typeof(Resuscitation), prefix: nameof(Resuscitation.GiveTreatmentPrefix),
+                    postfix: nameof(Resuscitation.GiveTreatmentPostfix), args: new[] { typeof(float) }, priority: Patcher.First);
+                p.Patch(typeof(AIObjectiveRescue), nameof(AIObjectiveRescue.ApplyTreatment), typeof(Resuscitation), postfix: nameof(Resuscitation.ApplyTreatmentPostfix));
+                p.Patch(typeof(AIObjectiveRescue), nameof(AIObjectiveRescue.OnAbandon), typeof(Resuscitation), postfix: nameof(Resuscitation.RescueAbandonPostfix));
                 p.Patch(typeof(AIObjectiveRescueAll), "IsValidTargetForAI", typeof(FirstAidRules), postfix: nameof(RescueValidTargetPostfix));
                 p.Patch(typeof(AIObjectiveRescueAll), "IsValidTarget", typeof(FirstAidRules), postfix: nameof(RescueTargetPostfix),
                     args: new[] { typeof(Character), typeof(Character), typeof(bool).MakeByRefType(), typeof(bool) });
@@ -58,13 +67,16 @@ namespace CrewWorkPriorities
                 if (patient == null || patient.IsDead) { return; }
                 // What medical.xml and Neurotrauma know, and what mustn't be used here (before the empty check: it can add).
                 MedicalKnowledge.Adjust(__instance, treatmentSuitability, limb, user);
-                // A dweller the crew only gets air to (dwellers="air"): no medicine of the crew's or the station's on them.
-                if (Passengers.AirOnly(patient))
+                // A dweller the crew only gets air to (dwellers="air"): no medicine of the crew's or the station's on them, unless
+                // their life is at stake (2.20.7, Patients.AirLife: then nothing life-saving is taken from the list).
+                if (Passengers.AirOnly(patient) && !Passengers.TreatedNow(patient))
                 {
                     treatmentSuitability.Clear();
                     return;
                 }
-                // A passenger: looked over and reported first, and the crew's last supplies kept while it isn't urgent.
+                // A passenger: looked over and reported first, and the crew's last supplies kept while it isn't urgent
+                // (Patients.IsUrgent, the answer the rescue gate and the retry use too: nothing is taken from someone the gate
+                // sent a rescuer to because they need no item).
                 Passengers.Ration(patient, user, treatmentSuitability);
                 // The crew's last doses: kept for whoever is in danger (Watch.Reserve.cs).
                 Watch.Reserve(patient, user, __instance, limb, treatmentSuitability);
@@ -72,6 +84,9 @@ namespace CrewWorkPriorities
                 MedicalKnowledge.Asked(user, __instance, limb);
                 if (treatmentSuitability.Count == 0) { return; }
                 OverdoseGuard(__instance, patient, treatmentSuitability, user);
+                // In arrest the life-savers first, fetched when not carried (2.20.7, Resuscitation.LifeFirst.cs).
+                Resuscitation.LifeFirst(patient, user, treatmentSuitability);
+                if (treatmentSuitability.Count == 0) { return; }
                 bool fainted = patient.Vitality < 0f, breathless = patient.Oxygen < 0f;
                 if (!fainted && !breathless) { return; }
                 var hypoxia = __instance.GetAffliction(AfflictionPrefab.OxygenLow.Identifier, allowLimbAfflictions: false);
@@ -191,7 +206,7 @@ namespace CrewWorkPriorities
         }
 
         internal static bool Forgives(HumanAIController ai, Character attacker) =>
-            attacker.TeamID == ai.Character.TeamID &&
+            Patients.SameTeam(attacker, ai.Character) &&
             !ai.ObjectiveManager.Objectives.Any(o => o is AIObjectiveCombat combat && combat.Enemy == attacker);
 
         /// <summary>
@@ -234,11 +249,11 @@ namespace CrewWorkPriorities
                     return;
                 }
                 // A passenger is treated by one caretaker until it's urgent (Passengers.MayTreat), whichever rule lets it
-                // (a dweller under dwellers="care" too).
-                bool passenger = character != target && Passengers.IsCared(target);
-                // A dweller the crew only gets air to (dwellers="air"): a rescue target only while down without air, so the
-                // drag to air (BuddyAid.ToAir) takes them where they can breathe.
-                if (!__result && character != target && Passengers.AirOnly(target) && Config.IsManagedBot(character) && character.AIController is HumanAIController airAI)
+                // (a dweller under dwellers="care" too, and one under "air" while their life is at stake: Passengers.TreatedNow).
+                bool passenger = character != target && Passengers.TreatedNow(target);
+                // A dweller the crew only gets air to (dwellers="air"), their life not at stake: a rescue target only while
+                // down without air, so the drag to air (BuddyAid.ToAir) takes them where they can breathe.
+                if (!__result && character != target && Passengers.AirOnly(target) && !passenger && Config.IsManagedBot(character) && character.AIController is HumanAIController airAI)
                 {
                     ignoredAsMinorWounds = false;
                     __result = BuddyAid.NeedsDragToAir(target) && !target.IsInstigator && AIObjectiveRescueAll.IsValidTargetForAI(target, airAI, onlyTreatAutomaticallyIfMedicOrOrdered);

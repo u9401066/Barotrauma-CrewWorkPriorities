@@ -51,7 +51,7 @@ namespace CrewWorkPriorities
         private const float QuietCarePriority = 45f;
 
         private static bool AnyMedicAwake(Character except) =>
-            Character.CharacterList.Any(c => c != except && c.IsMedic && c.IsOnPlayerTeam && !c.IsDead && !c.IsIncapacitated);
+            Character.CharacterList.Any(c => c != except && c.IsMedic && Patients.IsCrew(c) && !c.IsDead && !c.IsIncapacitated);
 
         /// <summary>Rescue priorities of someone dying within the forecast, and of someone passing out soon (vanilla's go up to 90).</summary>
         private const float DyingPriority = 86f;

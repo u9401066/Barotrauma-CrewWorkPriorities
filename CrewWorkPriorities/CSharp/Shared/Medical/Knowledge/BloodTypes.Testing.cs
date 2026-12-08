@@ -62,7 +62,7 @@ namespace CrewWorkPriorities
                 (ai.ObjectiveManager.CurrentObjective is not AIObjective current || current is AIObjectiveIdle || current.Priority < TestPriority));
             if (medic?.AIController is not HumanAIController medicAi) { return; }
             var target = Character.CharacterList
-                .Where(c => c.IsHuman && c.IsOnPlayerTeam && !c.IsDead && !c.IsUnconscious && c.CurrentHull != null && HomeScope.IsHome(c.Submarine) &&
+                .Where(c => c.IsHuman && Patients.IsCrew(c) && !c.IsDead && !c.IsUnconscious && c.CurrentHull != null && HomeScope.IsHome(c.Submarine) &&
                     Known(c) == null && !(notBefore.TryGetValue(c, out double until) && now < until))
                 .OrderByDescending(c => WorldState.IsCrewSub(c.Submarine)).ThenBy(c => Vector2.DistanceSquared(c.WorldPosition, medic.WorldPosition)).FirstOrDefault();
             if (target == null) { return; }

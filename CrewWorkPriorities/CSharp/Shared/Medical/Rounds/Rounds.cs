@@ -40,6 +40,8 @@ namespace CrewWorkPriorities
             public static float Examine = 3f;
             /// <summary>Players are visited too (false: bots only).</summary>
             public static bool Players = true;
+            /// <summary>2.20.7: the passengers and the dwellers the crew treats are visited too, after the sub's crew (false: the crew only).</summary>
+            public static bool Passengers = true;
 
             public static void Load(SectionReader r)
             {
@@ -48,6 +50,7 @@ namespace CrewWorkPriorities
                 Every = r.Float("every", 600f, 60f, 7200f);
                 Examine = r.Float("examine", 3f, 1f, 30f);
                 Players = r.Bool("players", true);
+                Passengers = r.Bool("passengers", true);
             }
         }
 
@@ -236,10 +239,14 @@ namespace CrewWorkPriorities
             return n;
         }
 
-        /// <summary>Someone the round looks at (<see cref="Visits"/>).</summary>
+        /// <summary>
+        /// Someone the round looks at (<see cref="Visits"/>): one of the crew, and (2.20.7, &lt;Rounds passengers&gt;) a passenger
+        /// or a dweller the crew treats (<see cref="Patients.Routine"/>: in play a mission patient got worse for minutes
+        /// and was first looked at when she fell).
+        /// </summary>
         private static bool Counts(Character c, Character medic) =>
             c != null && !c.Removed && c.IsHuman && c.CharacterHealth != null &&
-            Visits(c == medic, !c.IsDead, c.IsOnPlayerTeam, HomeScope.IsAtHome(c), Triage.Held(c), Patients.IsPlayerPatient(c), Settings.Players);
+            Visits(c == medic, !c.IsDead, Patients.IsCrew(c) || (Settings.Passengers && Patients.Routine(c)), HomeScope.IsAtHome(c), Triage.Held(c), Patients.IsPlayerPatient(c), Settings.Players);
 
         /// <summary>
         /// Everyone due for a visit by this caregiver now (<see cref="Due"/>), leaving out who it couldn't get to lately and

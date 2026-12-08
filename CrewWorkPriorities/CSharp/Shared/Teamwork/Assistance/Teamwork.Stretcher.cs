@@ -5,7 +5,10 @@ using System.Linq;
 
 namespace CrewWorkPriorities
 {
-    /// <summary>The downed carried to a medic or to a safe room, at home (aboard, and in our station while it is home).</summary>
+    /// <summary>
+    /// The downed carried to a medic or to a safe room, at home (aboard, and in our station while it is home): the crew and
+    /// whoever the crew treats (2.20.7: Patients.InCare, so the station's dwellers too, only within the station).
+    /// </summary>
     internal static partial class Teamwork
     {
         private static void ScanStretcher(Submarine mainSub, double now)
@@ -14,7 +17,7 @@ namespace CrewWorkPriorities
             foreach (var patient in Character.CharacterList)
             {
                 if (patient.Removed || patient.IsDead || !patient.IsIncapacitated || !patient.IsHuman) { continue; }
-                if (!(patient.IsOnPlayerTeam || Passengers.IsPassenger(patient)) || patient.CurrentHull == null || !HomeScope.IsAtHome(patient)) { continue; }
+                if (!(Patients.IsCrew(patient) || Passengers.TreatedNow(patient)) || patient.CurrentHull == null || !HomeScope.IsAtHome(patient)) { continue; }
                 if (patient.SelectedBy != null || Surgery.Operating(patient)) { continue; }
                 // By a treatment bed already, or on the way there (Surgery): left alone; one pushed out of range is not, and
                 // neither is one whose room by the bed turned deadly (fire, flood: out of there first).
@@ -24,6 +27,8 @@ namespace CrewWorkPriorities
                 if (BeingTreated(patient, null) || Caregivers().Any(m => Vector2.Distance(m.WorldPosition, patient.WorldPosition) < 300f)) { continue; }
                 var destination = Destination(patient, out string why, out var bed);
                 if (destination == null || (destination == patient.CurrentHull && bed == null)) { continue; }
+                // A dweller stays in the station (out of it they would be nobody's patient).
+                if (Patients.StaysInPlace(patient) && destination.Submarine != patient.CurrentHull.Submarine) { continue; }
                 var helper = PickHelper(patient.WorldPosition, StretcherPriority, c => !WorldState.IsCaregiver(c) && WorldState.HasHands(c, both: true), except: patient);
                 if (helper == null) { continue; }
                 var manager = ((HumanAIController)helper.AIController).ObjectiveManager;

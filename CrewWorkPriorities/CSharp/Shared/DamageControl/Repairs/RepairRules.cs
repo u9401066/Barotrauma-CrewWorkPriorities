@@ -6,7 +6,7 @@ using System.Linq;
 namespace CrewWorkPriorities
 {
     /// <summary>Vanilla's repairs, changed: who may repair what, in which order, and when a device is good enough for now.</summary>
-    internal static class RepairRules
+    internal static partial class RepairRules
     {
         internal static Module Register() => new Module("維修規則")
         {
@@ -22,6 +22,9 @@ namespace CrewWorkPriorities
                 p.Patch(typeof(AIObjectiveRepairItem), "CheckObjectiveState", typeof(RepairRules), postfix: nameof(TriagePostfix));
                 // A repair ended before the device is whole (yielded, triage) keeps it reported for everyone.
                 p.Patch(typeof(AIObjectiveRepairItems), "OnObjectiveCompleted", typeof(RepairRules), prefix: nameof(RepairCompletedPrefix), args: new[] { typeof(AIObjective), typeof(Item) });
+                // 2.20.7's overhaul (RepairRules.Overhaul.cs): after the work priority rules, the repair job of a bot on an
+                // overhaul ranks in the overhaul's band while that is all it has.
+                p.Patch(typeof(AIObjective), nameof(AIObjective.CalculatePriority), typeof(RepairRules), postfix: nameof(OverhaulPriorityPostfix), priority: Patcher.Last);
             }
         };
 
@@ -88,7 +91,10 @@ namespace CrewWorkPriorities
         {
             try
             {
-                if (!__result || !Config.Enabled || !Config.IsAuthority) { return; }
+                if (!Config.Enabled || !Config.IsAuthority) { return; }
+                // 2.20.7: the device this bot was given for an overhaul passes vanilla's "nearly full" check (and only that one).
+                if (!__result && OverhaulTarget(__instance, item)) { __result = true; }
+                if (!__result) { return; }
                 var manager = __instance.objectiveManager;
                 if (manager == null || !Config.IsManagedBot(__instance.character) || manager.IsOrder(__instance)) { return; }
                 if (DamageControl.WaitsForPumps(item) || DamageControl.IsDeferred(item, __instance.character) || Dispatch.KeepsOffReactor(__instance.character, item) ||

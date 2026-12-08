@@ -48,6 +48,22 @@ namespace CrewWorkPriorities
             public static int KeepAboard = 1;
             /// <summary>Only for a party this close to the sub (px).</summary>
             public static float ReinforceRange = 15000f;
+            /// <summary>Scooter (every managed bot, not only escorts): out over this far (px), away under <see cref="ScooterOff"/>.</summary>
+            public static float ScooterOn = 800f;
+            /// <summary>A scooter in hand goes back into its slot under this far (px).</summary>
+            public static float ScooterOff = 300f;
+            /// <summary>A scooter that just came out or went in stays so this long (seconds).</summary>
+            public static float ScooterHold = 3.5f;
+            /// <summary>No scooter this long after coming out of a room (seconds).</summary>
+            public static float ScooterHatch = 2f;
+            /// <summary>Dismissed while away (in the water or a site): straight home instead of standing there.</summary>
+            public static bool DismissHome = true;
+            /// <summary>Stepping out of the charge's line of fire only with a clear line between them, in the same sub.</summary>
+            public static bool AsideClear = true;
+            /// <summary>Stepping aside holds up following at most this long at a time (seconds; 0 = no limit).</summary>
+            public static float AsideMax = 5f;
+            /// <summary>Air first: clutter with no cabinet makes way for the spare tank (a container in the room, else the floor).</summary>
+            public static bool AirFirst = true;
             /// <summary>What each role takes along besides air (a spare tank), the guard's gun and the helper's cutter.</summary>
             public static List<(EscortRole[] Roles, CarryEntry Entry)> Kit = DefaultKit();
 
@@ -75,6 +91,14 @@ namespace CrewWorkPriorities
                 Reinforcements = r.Int("reinforcements", 2, 0, 6);
                 KeepAboard = r.Int("keepaboard", 1, 0, 10);
                 ReinforceRange = r.Float("reinforcerange", 15000f, 500f, 30000f);
+                ScooterOn = r.Float("scooteron", 800f, 100f, 5000f);
+                ScooterOff = Math.Min(r.Float("scooteroff", 300f, 0f, 5000f), ScooterOn);
+                ScooterHold = r.Float("scooterhold", 3.5f, 0f, 30f);
+                ScooterHatch = r.Float("scooterhatch", 2f, 0f, 30f);
+                DismissHome = r.Bool("dismisshome", true);
+                AsideClear = r.Bool("asideclear", true);
+                AsideMax = r.Float("asidemax", 5f, 0f, 120f);
+                AirFirst = r.Bool("airfirst", true);
                 var kit = new List<(EscortRole[], CarryEntry)>();
                 foreach (var c in r.Children("carry"))
                 {

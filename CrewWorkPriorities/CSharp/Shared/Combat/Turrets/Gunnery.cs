@@ -65,6 +65,8 @@ namespace CrewWorkPriorities
         /// <summary>The watch keeps an "ahead" turret at least this long; under this speed (m/s) there is no ahead.</summary>
         private const double HeadingHold = 60.0;
         private const float HeadingSpeed = 1f;
+        /// <summary>A bot walks about this fast to a turret (px/s, 1.5 m/s); ladders already count double in <see cref="Distance"/>.</summary>
+        private const float WalkSpeed = 150f;
         private static readonly string[] Bearings = { "右", "右上", "上", "左上", "左", "左下", "下", "右下" };
         private static readonly Identifier OperateWeapons = "operateweapons".ToIdentifier();
         private static readonly Identifier WeaponsSkill = "weapons".ToIdentifier();
@@ -106,6 +108,9 @@ namespace CrewWorkPriorities
         private sealed class Contact
         {
             public double Seen;
+            /// <summary>When and how it was first spotted (for the fight's summary line).</summary>
+            public double First;
+            public string FirstHow;
             /// <summary>Who saw it last and how (sonar, periscope, outside, heard).</summary>
             public Character By;
             public string How;
@@ -180,16 +185,20 @@ namespace CrewWorkPriorities
             Reserve = 0;
             ResetRotation();
             ResetHandover();
+            ResetLead();
+            ResetPlan();
             TurretAmmo.Reset();
             AmmoStock.Reset();
         }
 
-        /// <summary>The watch's turret task, or the next watcher's on its way during a handover (both at the watch's priority).</summary>
-        public static bool IsWatch(AIObjective objective) => objective != null && (objective == watch || objective == incomingWatch);
+        /// <summary>The watch's turret task, the next watcher's on its way during a handover, or the second gunner's (all at the watch's priority).</summary>
+        public static bool IsWatch(AIObjective objective) => objective != null && (objective == watch || objective == incomingWatch || objective == mateWatch);
+        /// <summary>The watcher's own turret task only, not the second gunner's or the next watcher's (other work may take the watcher itself, never those two).</summary>
+        public static bool IsMainWatch(AIObjective objective) => objective != null && objective == watch;
         public static bool IsPost(AIObjective objective) => postObjectives.Count > 0 && objective != null && postObjectives.Contains(objective);
         public static bool HoldsPost(Character character) => posts.ContainsKey(character);
         /// <summary>On the watch, at a battle station or seated at a turret by its profile.</summary>
-        public static bool IsGunner(Character character) => character == watcher || character == incoming || posts.ContainsKey(character) || guns.Any(g => g.Gunner == character);
+        public static bool IsGunner(Character character) => character != null && (character == watcher || character == incoming || character == mate || posts.ContainsKey(character) || guns.Any(g => g.Gunner == character));
 
         /// <summary>The watch's own priority; in combat whatever ranks higher, the watch or the profile's gunnery.</summary>
         public static float Priority(Character character, AIObjective objective)
@@ -220,20 +229,50 @@ namespace CrewWorkPriorities
             WorldState.Refresh();
             Scan(mainSub, prefab, now);
             Survey(mainSub, now);
+            FindLead(mainSub, now);
             TurretAmmo.Update(mainSub, guns, now);
             AmmoStock.Update(mainSub, guns, now);
-            if (Settings.Watch) { UpdateWatch(mainSub, prefab, now); }
-            else { Release("已關閉"); }
-            BossWatch(mainSub, now);
-            // Someone working outside asked for cover (FieldsOfFire.RequestCover): stand to as well.
-            bool stations = WorldState.InCombat || ((Settings.CombatGunners > 0 || Settings.Callouts) && Alert(now)) || BossActive || FieldsOfFire.CoverAsked(now);
-            if (Settings.CombatGunners > 0 && stations) { UpdatePosts(mainSub, prefab, now); }
-            else { ReleasePosts(Settings.CombatGunners <= 0 ? "已關閉" : alerted ? "敵人離開射程" : "戰鬥結束或不用再掩護"); }
+            bool stations;
+            if (Settings.Plan)
+            {
+                // 2.20.7: one owner of who sits where. Battle stations take the watch (and its second gunner) over as
+                // posts, so the watch's own moves never compete with the posts' planner.
+                BossWatch(mainSub, now);
+                stations = Stations(now);
+                if (Settings.CombatGunners > 0 && stations)
+                {
+                    StandTo(now);
+                    // Not quiet: no shift change right after the fight (the watch's own update doesn't run meanwhile).
+                    Tally(now);
+                    UpdatePosts(mainSub, prefab, now);
+                }
+                else
+                {
+                    ReleasePosts(Settings.CombatGunners <= 0 ? "已關閉" : alerted ? "敵人離開射程" : "戰鬥結束或不用再掩護");
+                    if (Settings.Watch) { UpdateWatch(mainSub, prefab, now); }
+                    else { Release("已關閉"); }
+                }
+            }
+            else
+            {
+                if (Settings.Watch) { UpdateWatch(mainSub, prefab, now); }
+                else { Release("已關閉"); }
+                BossWatch(mainSub, now);
+                stations = Stations(now);
+                if (Settings.CombatGunners > 0 && stations) { UpdatePosts(mainSub, prefab, now); }
+                else { ReleasePosts(Settings.CombatGunners <= 0 ? "已關閉" : alerted ? "敵人離開射程" : "戰鬥結束或不用再掩護"); }
+            }
             BattleCallouts(mainSub, stations, now);
             if (!WorldState.InCombat && now >= alertUntil) { alerted = false; }
-            if (Settings.Swap && WorldState.InCombat) { Place(prefab, now); }
+            // The planner owns the posts; the old pairwise swap only runs without it (or with the posts off).
+            if (Settings.Swap && WorldState.InCombat && (!Settings.Plan || Settings.CombatGunners <= 0)) { Place(prefab, now); }
             else { pending = null; }
+            FightStats(mainSub, stations, now);
         }
+
+        /// <summary>Battle stations are up: a fight, the alert (a known hostile in range), a boss, or someone outside asked for cover.</summary>
+        private static bool Stations(double now) =>
+            WorldState.InCombat || ((Settings.CombatGunners > 0 || Settings.Callouts) && Alert(now)) || BossActive || FieldsOfFire.CoverAsked(now);
 
         private static Gun GunOf(AIObjectiveOperateItem objective) =>
             objective == null ? null : guns.FirstOrDefault(g => g.Turret == objective.Component);
@@ -261,7 +300,8 @@ namespace CrewWorkPriorities
         {
             if (!Settings.Watch && !Settings.Swap) { return "砲塔：值班與砲手調度已關閉"; }
             string duty = (watcher == null ? "無" : $"{watcher.Name} @ {GunOf(watch)?.Name ?? "?"}" +
-                (double.IsNaN(awaySince) ? "" : $"（暫離 {Timing.TotalTime - awaySince:0} 秒）")) + RosterText();
+                (double.IsNaN(awaySince) ? "" : $"（暫離 {Timing.TotalTime - awaySince:0} 秒）")) +
+                (mate == null ? "" : $"＋第二砲手 {mate.Name} @ {GunOf(mateWatch)?.Name ?? "?"}") + RosterText();
             string list = guns.Count == 0 ? "（沒有砲塔）" : string.Join("、", guns.Select(g =>
                 $"{g.Name} 威脅 {g.Threat:0.#} {(g.Gunner != null ? g.Gunner.Name : g.Busy ? "有人" : "無人")}"));
             string stations = posts.Count == 0 ? "" : $"｜戰鬥崗位 {string.Join("、", posts.Select(p => $"{p.Key.Name}@{p.Value.Gun.Name}"))}（留 {Reserve} 人損管/急救）";

@@ -72,6 +72,8 @@ namespace CrewWorkPriorities
             bool scanned = Surgery.ExamineBy(medic, p);
             visited[p] = (now, scanned);
             string finding = MedBrief.Examine(medic, p, out bool news);
+            // A passenger or dweller: looked over as at a first treatment (their chart, the report on the radio).
+            if (Patients.Outsider(p)) { Passengers.ExamineOnRound(p, medic); }
             r.Seen.Add((p.Name, finding, scanned, news));
             misses.Remove(p);
             visits++;
@@ -110,7 +112,7 @@ namespace CrewWorkPriorities
                 r.Due.Remove(gone);
                 if (gone != medic && !gone.Removed && !gone.IsDead) { r.Missed.Add((gone.Name, Triage.Held(gone) ? "在停滯袋裡" : "不在船上了")); }
             }
-            // The sub's crew first; those in our station (while it is home) after them (2.20.6).
+            // The sub's people first (crew and passengers alike, nearest first); those in our station (while it is home) after them (2.20.6).
             var pool = HomeScope.SubFirst(r.Due, c => HomeScope.PlaceOf(c.Submarine));
             int next = Next(pool.Select(c => ((int)c.ID, c.WorldPosition.X - medic.WorldPosition.X, c.WorldPosition.Y - medic.WorldPosition.Y)).ToList());
             r.Target = next < 0 ? null : pool[next];

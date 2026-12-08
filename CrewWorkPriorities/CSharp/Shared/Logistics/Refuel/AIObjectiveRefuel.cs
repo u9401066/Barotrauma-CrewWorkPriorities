@@ -43,14 +43,20 @@ namespace CrewWorkPriorities
         public float Urgency;
         /// <summary>Set by the upkeep: the swap keeps people breathing.</summary>
         public bool Critical;
+        /// <summary>Set by the upkeep (2.20.7): a top-up before leaving home, not a swap that was due.</summary>
+        public bool Leaving;
         /// <summary>The new one is in (the old one may still be on its way to a shelf).</summary>
         public bool Swapped { get; private set; }
         public bool Done { get; private set; }
         public string Result { get; private set; }
         public string Failure { get; private set; }
+        /// <summary>At the machine it no longer wanted the spare (someone put a fresh one in): why; nothing was swapped.</summary>
+        public string Unneeded { get; private set; }
 
         private readonly ItemContainer slot;
         private readonly Func<Item, bool> belongs;
+        /// <summary>Asked right before the swap: why the machine doesn't want the spare any more, or null.</summary>
+        private readonly Func<Item, string> notNeeded;
         private readonly float stowPriority;
         private Item old;
         private Item shelf;
@@ -59,7 +65,7 @@ namespace CrewWorkPriorities
         private int shelfTries;
 
         public AIObjectiveRefuel(Character character, AIObjectiveManager manager, Item machine, ItemContainer slot, Item spare, Func<Item, bool> belongs,
-            float urgency, float stowPriority)
+            float urgency, float stowPriority, Func<Item, string> notNeeded = null)
             : base(character, manager, 1f)
         {
             AbandonWhenCannotCompleteSubObjectives = false;
@@ -67,6 +73,7 @@ namespace CrewWorkPriorities
             this.slot = slot;
             Spare = spare;
             this.belongs = belongs;
+            this.notNeeded = notNeeded;
             Urgency = urgency;
             this.stowPriority = stowPriority;
         }
@@ -78,7 +85,7 @@ namespace CrewWorkPriorities
                 HandleDisallowed();
                 return Priority;
             }
-            Priority = Done || Failure != null ? 0f : Swapped ? stowPriority : Urgency;
+            Priority = Done || Failure != null || Unneeded != null ? 0f : Swapped ? stowPriority : Urgency;
             return Priority;
         }
 
@@ -98,7 +105,7 @@ namespace CrewWorkPriorities
 
         public override void Act(float deltaTime)
         {
-            if (Done || Failure != null) { return; }
+            if (Done || Failure != null || Unneeded != null) { return; }
             if (Swapped)
             {
                 Stow();
@@ -130,6 +137,13 @@ namespace CrewWorkPriorities
                 return;
             }
             RemoveSubObjective(ref goTo);
+            // 2.20.7: a player may have put a full one in while the bot was on its way ("換上 100%，拿出 100%").
+            if (notNeeded?.Invoke(Spare) is string why)
+            {
+                Unneeded = why;
+                IsCompleted = true;
+                return;
+            }
             Swap();
         }
 
@@ -180,29 +194,31 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The old one onto the nearest tank shelf with room that its place may use (the ownership boundary: a station tank
-        /// never goes onto the sub's shelf), put there directly when in reach. Nothing to refill it, or no room: put away
-        /// the vanilla way, or kept for the carry-back to take home.
+        /// The old one onto the nearest working tank shelf with room that its place may use (the ownership boundary: a
+        /// station tank never goes onto the sub's shelf here), put there directly when in reach. Nothing of its place to
+        /// refill it, no room, out of reach, or not a tank (a spent fuel bottle): handed to the empties (2.20.7,
+        /// <see cref="Empties.Stow"/>: the other place's shelf, recycling, the bin); what they don't take is put away the
+        /// vanilla way (not a tank) or kept for the carry-back to take home, as before.
         /// </summary>
         private void Stow()
         {
             if (old == null || old.Removed || old.GetRootInventoryOwner() != character) { Finish(); return; }
             if (!Storage.IsRefillable(old, out bool battery) || battery)
             {
-                if (character.AIController is HumanAIController ai) { ai.StoreItem(old); }
+                if (!Empties.Stow(character, old) && character.AIController is HumanAIController ai) { ai.StoreItem(old); }
                 Finish();
                 return;
             }
             if (shelf == null || shelf.Removed)
             {
                 shelf = Storage.NearestRefiller(old, false, character, character.WorldPosition);
-                if (shelf == null) { Finish(); return; }
+                if (shelf == null) { HandOver("這一處沒有會充的架子"); return; }
             }
             var container = shelf.GetComponent<ItemContainer>();
             if (container?.Inventory == null || !container.Inventory.CanBePut(old))
             {
                 shelf = null;
-                if (++shelfTries > 2) { Finish(); }
+                if (++shelfTries > 2) { HandOver("架子都滿了"); }
                 return;
             }
             if (!character.CanInteractWith(shelf))
@@ -214,7 +230,7 @@ namespace CrewWorkPriorities
                     onAbandon: () =>
                     {
                         RemoveSubObjective(ref goTo);
-                        Finish();
+                        HandOver($"走不到 {shelf?.Name}");
                     });
                 return;
             }
@@ -222,7 +238,18 @@ namespace CrewWorkPriorities
             if (container.Inventory.TryPutItem(old, character))
             {
                 DebugConsole.NewMessage($"{Refuel.Tag(Machine.Submarine)} {character.Name}：換下的 {old.Name}（{old.ConditionPercentage:0}%）放上 {shelf.Name} 充氣", Color.LightGreen);
+                Finish();
+                return;
             }
+            HandOver($"放不上 {shelf.Name}");
+        }
+
+        /// <summary>No shelf of its place took the old tank: the empties take it over, else the bot keeps it for the carry-back (as before).</summary>
+        private void HandOver(string why)
+        {
+            bool taken = Empties.Stow(character, old);
+            DebugConsole.NewMessage($"{Refuel.Tag(Machine.Submarine)} {character.Name}：換下的 {old.Name}（{old.ConditionPercentage:0}%）沒放上架子（{why}）→ " +
+                (taken ? "交給回收" : "先帶在身上（之後收，或帶回原處）"), Color.LightBlue);
             Finish();
         }
 

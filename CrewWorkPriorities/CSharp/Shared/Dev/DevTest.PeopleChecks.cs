@@ -65,9 +65,9 @@ namespace CrewWorkPriorities
                 Passengers.Effective(DwellerCare.Care, false, true, true) == DwellerCare.None);
             Check("居民：每一級都包含前一級（care > air > report > none）",
                 DwellerCare.Care > DwellerCare.Air && DwellerCare.Air > DwellerCare.Report && DwellerCare.Report > DwellerCare.None);
-            Check("居民設定：dwellers=\"care\" 讀成治療；沒寫 → air；不認得的字 → air 並警告",
-                ReadDwellers("care", out _) == DwellerCare.Care && ReadDwellers(null, out int quiet) == DwellerCare.Air && quiet == 0 &&
-                ReadDwellers("everyone", out int warned) == DwellerCare.Air && warned == 1);
+            Check("居民設定：dwellers=\"care\" 讀成治療；沒寫 → care；不認得的字 → care 並警告",
+                ReadDwellers("care", out _) == DwellerCare.Care && ReadDwellers(null, out int quiet) == DwellerCare.Care && quiet == 0 &&
+                ReadDwellers("everyone", out int warned) == DwellerCare.Care && warned == 1);
         }
 
         /// <summary>&lt;Passengers dwellers&gt; read by a real settings reader (null: the attribute left out); how many warnings it gave.</summary>

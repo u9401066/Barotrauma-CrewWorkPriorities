@@ -41,6 +41,19 @@ namespace CrewWorkPriorities
             public static float BossStrength = 800f;
             /// <summary>Battle stations and diving suits once a known boss is this close (pixels; set in metres).</summary>
             public static float BossRange = 9000f;
+            /// <summary>
+            /// 2.20.7: one planner decides who sits at which turret (the watch's sector, its second gunner, the battle
+            /// stations); false: the 2.20.6 controllers (the watch's facing score, contact relief, the greedy posts, swaps).
+            /// </summary>
+            public static bool Plan = true;
+            /// <summary>Seconds a bot keeps the turret it was just moved to, unless that turret can't aim at any known hostile.</summary>
+            public static float PlanHold = 12f;
+            /// <summary>What changing turrets costs in the planner, in seconds on top of the walk (0 for the turret it is at).</summary>
+            public static float SwitchCost = 8f;
+            /// <summary>After the watch changes sector it stays this long once it gets there (the walk is added), unless the threat has been out of the new arc for two updates.</summary>
+            public static float SectorHold = 10f;
+            /// <summary>A contact with a better gunner free: that gunner takes a second turret that covers it (the watcher stays seated).</summary>
+            public static bool Second = true;
 
             public static void Load(SectionReader r)
             {
@@ -64,6 +77,11 @@ namespace CrewWorkPriorities
                 Callouts = r.Bool("callouts", true);
                 BossStrength = r.Float("bossstrength", 800f, 0f, 100000f);
                 BossRange = r.Float("bossrange", 90f, 20f, 300f) * 100f;
+                Plan = r.Bool("plan", true);
+                PlanHold = r.Float("planhold", 12f, 0f, 120f);
+                SwitchCost = r.Float("switchcost", 8f, 0f, 120f);
+                SectorHold = r.Float("sectorhold", 10f, 0f, 120f);
+                Second = r.Bool("second", true);
             }
         }
     }

@@ -151,7 +151,12 @@ namespace CrewWorkPriorities
         {
             finished = true;
             IsCompleted = true;
-            if (!Patient.IsIncapacitated) { Speech.Say(character, Talk.Help, Topic.Buddy, $"{Patient.Name}，{BuddyAid.NeedName(need)}給你，快戴上！", "cwpbuddyair", 60f); }
+            // An awake passenger or dweller has it put on (2.20.7); a player is handed it.
+            if (!Patient.IsIncapacitated)
+            {
+                Speech.Say(character, Talk.Help, Topic.Buddy, BuddyAid.AwakeOutsider(Patient) ? $"{Patient.Name}，別動，我幫你戴上{BuddyAid.NeedName(need)}。"
+                    : $"{Patient.Name}，{BuddyAid.NeedName(need)}給你，快戴上！", "cwpbuddyair", 60f);
+            }
             DebugConsole.NewMessage($"[CWP 互助] {character.Name}：{text}", Color.LightGreen);
         }
 

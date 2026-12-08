@@ -7,7 +7,7 @@ namespace CrewWorkPriorities
     /// <summary>
     /// The crew's reserve of last doses (2.20.5). Next to Passengers.Ration in the first-aid postfix: when only
     /// <see cref="Settings.Reserve"/> of a medicine are left aboard (a reusable device never counts, nothing of it is used
-    /// up), it goes only to a patient who needs it (<see cref="Needed"/>: in danger, down, serious by Neurotrauma's signs,
+    /// up: <see cref="MedicalKnowledge.IsReusable"/>), it goes only to a patient who needs it (<see cref="Needed"/>: in danger, down, serious by Neurotrauma's signs,
     /// a rescuer under a player's first-aid order, or for something not known to heal by itself:
     /// MedicalKnowledge.MinorHere). Others are told once what is kept and why. Escort passengers keep their own rationing.
     /// The counts aboard are taken in one look at the items once a second, for every medicine asked about the second
@@ -51,7 +51,7 @@ namespace CrewWorkPriorities
 
         /// <summary>The patient needs whatever is left, whatever it is for (one look, not per item).</summary>
         private static bool InDanger(Character patient, Character user) =>
-            Triage.Critical(patient) || Triage.Urgent(patient) || Triage.Serious(patient) || Ordered(user);
+            Patients.IsUrgent(patient) || Triage.Critical(patient) || Triage.Serious(patient) || Ordered(user);
 
         /// <summary>
         /// The reserve would keep this item from the patient there (<paramref name="limb"/>: where it would go; null: the
@@ -59,9 +59,9 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool Keeps(Character patient, Character user, Limb limb, Identifier item)
         {
-            if (!On || Settings.Reserve <= 0 || patient?.CharacterHealth == null || Passengers.IsCared(patient)) { return false; }
+            if (!On || Settings.Reserve <= 0 || patient?.CharacterHealth == null || Passengers.TreatedNow(patient)) { return false; }
             bool needed = Needed(InDanger(patient, user), patient.IsIncapacitated, false, false, MedicalKnowledge.MinorHere(patient.CharacterHealth, limb, item));
-            return Kept(Aboard(item), Settings.Reserve, MedicalKnowledge.IsDevice(item), needed);
+            return Kept(Aboard(item), Settings.Reserve, MedicalKnowledge.IsReusable(item), needed);
         }
 
         /// <summary>
@@ -70,14 +70,14 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static void Reserve(Character patient, Character user, CharacterHealth health, Limb limb, Dictionary<Identifier, float> suitability)
         {
-            if (!On || Settings.Reserve <= 0 || suitability.Count == 0 || patient == null || Passengers.IsCared(patient)) { return; }
+            if (!On || Settings.Reserve <= 0 || suitability.Count == 0 || patient == null || Passengers.TreatedNow(patient)) { return; }
             // The cheap part first: most items aren't down to their last (asked every half second per rescuer).
             List<(Identifier Item, int Aboard)> last = null;
             foreach (var (item, value) in suitability)
             {
                 if (value <= 0f) { continue; }
                 int aboard = Aboard(item);
-                if (Kept(aboard, Settings.Reserve, MedicalKnowledge.IsDevice(item), false)) { (last ??= new List<(Identifier, int)>()).Add((item, aboard)); }
+                if (Kept(aboard, Settings.Reserve, MedicalKnowledge.IsReusable(item), false)) { (last ??= new List<(Identifier, int)>()).Add((item, aboard)); }
             }
             if (last == null || patient.IsIncapacitated || InDanger(patient, user)) { return; }
             foreach (var (item, aboard) in last)

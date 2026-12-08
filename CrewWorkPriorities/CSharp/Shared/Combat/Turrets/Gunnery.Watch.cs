@@ -30,7 +30,9 @@ namespace CrewWorkPriorities
             if (watcher != null && (Casualty.IsWounded(watcher) || Triage.OffDuty(watcher))) { Release($"{watcher.Name} 傷勢嚴重（{Triage.SignsText(watcher) ?? "重傷"}），先去治療"); }
             if (watcher != null)
             {
-                if (!FollowIncoming(prefab, now) && !ContactRelief(mainSub, prefab, now)) { Maintain(mainSub, prefab, now); }
+                // 2.20.7: a contact never stands the seated watcher up (Reinforce); the old relief only with plan="false".
+                bool handed = FollowIncoming(prefab, now) || (Settings.Plan ? Reinforce(mainSub, prefab, now) : ContactRelief(mainSub, prefab, now));
+                if (!handed) { Maintain(mainSub, prefab, now); }
                 return;
             }
             // In combat the profiles man the turrets; the watch only fills in when nobody does.
@@ -45,7 +47,8 @@ namespace CrewWorkPriorities
             }
             if (Assign(bot, gun, prefab, now))
             {
-                string toward = gun.Facing >= MinFacing ? $"（{Toward(gun, mainSub)}）" : "";
+                string toward = Settings.Plan && lead != null ? $"（{(CoversLead(gun, Walk(bot, gun)) ? "打得到" : "打不到")} {LeadText(mainSub)}）"
+                    : gun.Facing >= MinFacing ? $"（{Toward(gun, mainSub)}）" : "";
                 Log($"[CWP] 砲塔值班：{bot.Name}（武器 {bot.GetSkillLevel(WeaponsSkill):0}）→ {gun.Name}{toward}", Color.LightBlue);
                 Speech.Say(bot, Talk.Chatter, Topic.Gunnery, $"我去{gun.Name}值班{toward}。", "cwpwatch", 300f);
             }
@@ -66,37 +69,8 @@ namespace CrewWorkPriorities
                 Release(null);
                 return;
             }
-            // Someone else took the turret (a player at the periscope, a better gunner), or it ran dry: watch from a free one nearby.
-            bool dry = gun != null && TurretAmmo.IsDry(gun.Item);
-            if (gun != null && (dry || gun.Busy || (gun.Gunner != null && gun.Gunner != watcher)))
-            {
-                var other = PickGun(watcher, now, exclude: gun);
-                if (other != null && Retarget(watcher, watch, other, prefab))
-                {
-                    Log($"[CWP] 砲塔值班：{gun.Name} {(dry ? "沒彈藥了" : "有人使用")}，{watcher.Name} 改到 {other.Name}", Color.LightBlue);
-                }
-                return;
-            }
-            // Peace: the crew knows where hostiles are -> the watch moves to the turret facing them.
-            if (!WorldState.InCombat && gun != null && Facing(watcher, gun, now) is Gun better)
-            {
-                lastMove[watcher] = now;
-                if (Retarget(watcher, watch, better, prefab))
-                {
-                    Log($"[CWP] 砲塔值班：{Toward(better, mainSub)} → {watcher.Name} 從 {gun.Name} 改到 {better.Name}", Color.LightBlue);
-                    return;
-                }
-            }
-            // Peace, nothing known out there, underway: watch the way ahead (that's where new trouble comes from).
-            if (!WorldState.InCombat && gun != null && Ahead(watcher, gun, mainSub, now) is Gun ahead)
-            {
-                lastMove[watcher] = now;
-                if (Retarget(watcher, watch, ahead, prefab))
-                {
-                    Log($"[CWP] 砲塔值班：船往{Bearing(mainSub.Velocity)}開、沒有敵蹤 → {watcher.Name} 從 {gun.Name} 改到 {ahead.Name}（看前方）", Color.LightBlue);
-                    return;
-                }
-            }
+            // 2.20.7: the turret by the lead threat's bearing, then the way ahead when nothing is known out there.
+            if (Settings.Plan ? SteerWatch(mainSub, prefab, now) || LookAhead(mainSub, prefab, now) : OldSteer(mainSub, prefab, now, gun)) { return; }
 
             var current = manager.CurrentObjective;
             if (current == watch)
@@ -134,10 +108,64 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>The usable turret nobody else is on facing known hostiles the most, else covering the way ahead, else the closest.</summary>
-        private static Gun PickGun(Character bot, double now, Gun exclude) =>
-            guns.Where(g => g != exclude && !g.Busy && (g.Gunner == null || g.Gunner == bot) && Usable(g, bot, now))
-                .OrderByDescending(g => g.Facing >= MinFacing ? g.Facing : 0f)
+        /// <summary>
+        /// The 2.20.6 steering (plan="false"): another turret when the watch's is taken or dry, the turret facing the known
+        /// hostiles most by score, the way ahead. True: moved, nothing else this update.
+        /// </summary>
+        private static bool OldSteer(Submarine mainSub, OrderPrefab prefab, double now, Gun gun)
+        {
+            // Someone else took the turret (a player at the periscope, a better gunner), or it ran dry: watch from a free one nearby.
+            bool dry = gun != null && TurretAmmo.IsDry(gun.Item);
+            if (gun != null && (dry || gun.Busy || (gun.Gunner != null && gun.Gunner != watcher)))
+            {
+                var other = PickGun(watcher, now, exclude: gun);
+                if (other != null && Retarget(watcher, watch, other, prefab))
+                {
+                    Log($"[CWP] 砲塔值班：{gun.Name} {(dry ? "沒彈藥了" : "有人使用")}，{watcher.Name} 改到 {other.Name}", Color.LightBlue);
+                }
+                return true;
+            }
+            // Peace: the crew knows where hostiles are -> the watch moves to the turret facing them.
+            if (!WorldState.InCombat && gun != null && Facing(watcher, gun, now) is Gun better)
+            {
+                lastMove[watcher] = now;
+                if (Retarget(watcher, watch, better, prefab))
+                {
+                    Log($"[CWP] 砲塔值班：{Toward(better, mainSub)} → {watcher.Name} 從 {gun.Name} 改到 {better.Name}", Color.LightBlue);
+                    return true;
+                }
+            }
+            // Peace, nothing known out there, underway: watch the way ahead (that's where new trouble comes from).
+            if (!WorldState.InCombat && gun != null && Ahead(watcher, gun, mainSub, now) is Gun ahead)
+            {
+                headingMoveAt = now;
+                if (Retarget(watcher, watch, ahead, prefab))
+                {
+                    Log($"[CWP] 砲塔值班：船往{Bearing(mainSub.Velocity)}開、沒有敵蹤 → {watcher.Name} 從 {gun.Name} 改到 {ahead.Name}（看前方）", Color.LightBlue);
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>Nothing known out there, underway: the watch takes a turret that can aim ahead. True: moved.</summary>
+        private static bool LookAhead(Submarine mainSub, OrderPrefab prefab, double now)
+        {
+            if (WorldState.InCombat || GunOf(watch) is not Gun gun || Ahead(watcher, gun, mainSub, now) is not Gun ahead) { return false; }
+            headingMoveAt = now;
+            if (!Move(watcher, watch, ahead, prefab, now)) { return false; }
+            Log($"[CWP] 砲塔值班：船往{Bearing(mainSub.Velocity)}開、沒有敵蹤 → {watcher.Name} 從 {gun.Name} 改到 {ahead.Name}（看前方）", Color.LightBlue);
+            return true;
+        }
+
+        /// <summary>
+        /// The usable turret nobody else is on (not <paramref name="other"/>): 2.20.7 first one that covers the lead threat
+        /// by the time the bot gets there; then facing known hostiles the most, else covering the way ahead, else the closest.
+        /// </summary>
+        private static Gun PickGun(Character bot, double now, Gun exclude, Gun other = null) =>
+            guns.Where(g => g != exclude && g != other && !g.Busy && (g.Gunner == null || g.Gunner == bot) && Usable(g, bot, now))
+                .OrderByDescending(g => Settings.Plan && CoversLead(g, Walk(bot, g)))
+                .ThenByDescending(g => g.Facing >= MinFacing ? g.Facing : 0f)
                 .ThenByDescending(g => Settings.WatchAhead && Submarine.MainSub is Submarine sub && Moving(sub) && CoversHeading(g, sub.Velocity))
                 .ThenBy(g => Distance(bot, g.Controller.Item))
                 .FirstOrDefault();
@@ -148,14 +176,20 @@ namespace CrewWorkPriorities
         private static bool CoversHeading(Gun g, Vector2 velocity) =>
             velocity.LengthSquared() > 0.0001f && g.Turret.IsWithinAimingRadius(g.Item.WorldPosition + Vector2.Normalize(velocity) * 2000f);
 
-        /// <summary>Nothing known out there and the watch's turret can't aim ahead: a free one that can (null = stay).</summary>
+        /// <summary>
+        /// Nothing known out there and the watch's turret can't aim ahead: a free one that can (null = stay). 2.20.7: any
+        /// contact known within ContactMemory, whatever its score, means stay (it used to need a score of 0.25 and moved
+        /// the watch away from a crawler known on sonar), and the heading has its own clock (a look-ahead move blocked a
+        /// move for a threat for SwapHold).
+        /// </summary>
         private static Gun Ahead(Character bot, Gun gun, Submarine mainSub, double now)
         {
-            if (!Settings.WatchAhead || !Moving(mainSub) || guns.Any(g => g.Facing >= MinFacing)) { return null; }
-            if (lastMove.TryGetValue(bot, out double t) && now - t < HeadingHold) { return null; }
+            if (!Settings.WatchAhead || !Moving(mainSub) || lead != null || contacts.Values.Any(c => now - c.Seen <= ContactMemory)) { return null; }
+            if (now - headingMoveAt < HeadingHold) { return null; }
             var v = mainSub.Velocity;
             if (CoversHeading(gun, v)) { return null; }
-            return guns.Where(g => g != gun && !g.Busy && (g.Gunner == null || g.Gunner == bot) && Usable(g, bot, now) && CoversHeading(g, v))
+            var second = GunOf(mateWatch);
+            return guns.Where(g => g != gun && g != second && !g.Busy && (g.Gunner == null || g.Gunner == bot) && Usable(g, bot, now) && CoversHeading(g, v))
                 .OrderBy(g => Distance(bot, g.Controller.Item))
                 .FirstOrDefault();
         }

@@ -20,8 +20,8 @@ namespace CrewWorkPriorities
     /// <see cref="MaxBatchSeconds"/> doesn't start it. Never used up: a blood pack (none can be made aboard), another
     /// kit item below its own count, the last of an ingredient a more urgent medicine needs. A reusable device is
     /// counted whatever its condition (<see cref="MedicalKnowledge.IsDevice"/>: Neurotrauma's AutoPulse on a patient is
-    /// mostly at 0) and made at most its need per round (<see cref="MayStart"/>): it is never used up, so more means the
-    /// count misses one. A batch the fabricator cancels (a player's cancel, an ingredient taken out) doesn't count and
+    /// mostly at 0); what is reusable at all (<see cref="MedicalKnowledge.IsReusable"/>, also a battery-run device) is made
+    /// at most its need per round (<see cref="MayStart"/>): it is never used up, so more means the count misses one. A batch the fabricator cancels (a player's cancel, an ingredient taken out) doesn't count and
     /// is tried again soon. What is made doesn't stay in the machine (MedicalCrafting.Collect.cs), the medic's other
     /// duties decide what it may take on (<see cref="Takes"/>), and trouble aboard puts the job down (MedicalCrafting.Jobs.cs).
     /// </summary>
@@ -164,7 +164,7 @@ namespace CrewWorkPriorities
             {
                 if ((skip.TryGetValue(t.Item, out double until) && now < until) || !Takes(duty, t.Patient, indirect: false)) { continue; }
                 int n = started.GetValueOrDefault(t.Item);
-                if (!MayStart(n, t.Need, MedicalKnowledge.IsDevice(t.Item)))
+                if (!MayStart(n, t.Need, MedicalKnowledge.IsReusable(t.Item)))
                 {
                     skip[t.Item] = double.PositiveInfinity;
                     DebugConsole.NewMessage($"[CWP 醫療] 這一趟已經做了 {n} 個 {t.Name}，船上只算到 {t.Have}/{t.Need}（裝置不會用掉，算不到的可能被帶下船或掉在船外）→ 這一趟不再做", Color.Orange);

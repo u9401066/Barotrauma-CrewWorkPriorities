@@ -72,6 +72,10 @@ namespace CrewWorkPriorities
             public static float ShockAbort = 25f;
             /// <summary>Uses of a step without effect before giving it up.</summary>
             public static int MaxAttempts = 2;
+            /// <summary>2.20.7: a passenger or dweller under full care who is down is operated on like a crewmate (false: only the crew, as before).</summary>
+            public static bool Outsiders = true;
+            /// <summary>2.20.7: someone in arrest (or out of breath) is never dragged for surgery, and only those a bot will operate on are (false: 2.20.6's drag).</summary>
+            public static bool ArrestFirst = true;
 
             public static void Load(SectionReader r)
             {
@@ -103,6 +107,8 @@ namespace CrewWorkPriorities
                 CloseUpDelay = r.Float("closeupdelay", 6f, 3f, 15f);
                 ShockAbort = r.Float("shockabort", 25f, 10f, 30f);
                 MaxAttempts = r.Int("maxattempts", 2, 1, 4);
+                Outsiders = r.Bool("outsiders", true);
+                ArrestFirst = r.Bool("arrestfirst", true);
             }
         }
 

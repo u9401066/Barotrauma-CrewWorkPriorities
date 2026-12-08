@@ -184,6 +184,7 @@ namespace CrewWorkPriorities
         {
             why = null;
             if (s.Item.Removed || s.Item.ParentInventory != null || s.Hull == null) { why = "病床被拿走了"; }
+            else if (Patients.StaysInPlace(patient) && s.Item.Submarine != HomeScope.RoomOf(patient)?.Submarine) { why = "居民只在哨站裡移動：這張病床不在哨站"; }
             else if (!Teamwork.Safe(s.Hull)) { why = $"病床在 {Room(s.Hull)}，那裡不安全（{Danger(s.Hull)}）"; }
             else if (s.Hull.WaterPercentage >= 10f) { why = $"病床在 {Room(s.Hull)}，那裡進水了"; }
             else if (ai != null && ai.GetHullSafety(s.Hull, patient) < 40f) { why = $"病床在 {Room(s.Hull)}，那裡不安全（{Danger(s.Hull)}）"; }

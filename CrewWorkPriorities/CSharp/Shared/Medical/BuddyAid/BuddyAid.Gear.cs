@@ -10,15 +10,18 @@ namespace CrewWorkPriorities
     {
         /// <summary>
         /// What the crewmate is missing to breathe; only the downed, and players (bots fetch their own); at home's life tier
-        /// (a passenger and a dweller the crew looks after, <see cref="Passengers.AirFor"/>, too).
+        /// (a passenger and a dweller the crew looks after, <see cref="Passengers.AirFor"/>, too). 2.20.7: a passenger or
+        /// dweller awake but running out of breath too (<see cref="AwakeOutsider"/>; in play a dweller called "I can't
+        /// breathe" for minutes and got nothing until she collapsed).
         /// </summary>
         public static Need NeedOf(Character c)
         {
-            if (c == null || c.Removed || c.IsDead || !c.NeedsAir || !(c.IsOnPlayerTeam || Passengers.AirFor(c)) || c.CurrentHull is not Hull hull) { return Need.None; }
+            if (c == null || c.Removed || c.IsDead || !c.NeedsAir || !Patients.GetsAir(c) || c.CurrentHull is not Hull hull) { return Need.None; }
             // Our own station too (2.20.5: the captain suffocated in its corridor and nobody brought a mask).
             if (!HomeScope.IsLifeHome(c.Submarine) || c.Inventory == null) { return Need.None; }
             bool downed = c.IsIncapacitated;
-            if (!downed && (c.IsBot || !Settings.Players)) { return Need.None; }
+            bool awakeOutsider = !downed && AwakeOutsider(c);
+            if (!downed && !awakeOutsider && (c.IsBot || !Settings.Players)) { return Need.None; }
             // A downed passenger or dweller gets air like a crewmate (their own AI can't fetch it).
             if (downed && c.IsBot && !Config.IsManagedBot(c) && !Passengers.AirFor(c)) { return Need.None; }
             bool noAir = c.AnimController.HeadInWater || hull.OxygenPercentage < LowAir;
@@ -35,6 +38,10 @@ namespace CrewWorkPriorities
             if (!noAir || (!downed && c.Oxygen > PlayerBreath) || (!downed && CarriesGear(c))) { return Need.None; }
             return lethal ? Need.Suit : Need.Mask;
         }
+
+        /// <summary>An awake bot the crew brings air to who isn't one of ours (a passenger, a dweller: their AI doesn't fetch a mask), with &lt;BuddyAid awake&gt;.</summary>
+        internal static bool AwakeOutsider(Character c) =>
+            Settings.Awake && c != null && c.IsBot && !c.IsIncapacitated && !Config.IsManagedBot(c) && Patients.Outsider(c) && Passengers.AirFor(c);
 
         private static bool CarriesGear(Character c) =>
             c.Inventory.FindItem(i => (i.HasTag(Tags.LightDivingGear) || i.HasTag(Tags.HeavyDivingGear)) && HasTank(i), recursive: true) != null;
@@ -114,7 +121,8 @@ namespace CrewWorkPriorities
                 foreach (var tank in old) { container.Inventory.TryPutItem(tank, helper); }
                 return null;
             }
-            if (!patient.IsIncapacitated)
+            // A player gets it in the backpack (they put it on themselves); an awake passenger or dweller has it put on like someone down.
+            if (!patient.IsIncapacitated && !AwakeOutsider(patient))
             {
                 if (inv.TryPutItem(item, helper, new[] { InvSlotType.Any })) { return $"把 {item.Name} 交給 {patient.Name}"; }
                 item.Drop(helper);

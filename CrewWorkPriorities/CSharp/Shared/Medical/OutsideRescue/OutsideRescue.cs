@@ -179,7 +179,7 @@ namespace CrewWorkPriorities
         private static bool IsCandidate(Character c, out float distance)
         {
             distance = float.MaxValue;
-            if (c == null || c.Removed || c.IsDead || !c.IsHuman || !c.IsOnPlayerTeam || !c.IsIncapacitated) { return false; }
+            if (c == null || c.Removed || c.IsDead || !c.IsHuman || !Patients.IsCrew(c) || !c.IsIncapacitated) { return false; }
             if (c.Submarine != null || (c.CurrentHull ?? c.AnimController?.CurrentHull) != null || WorldState.Unplaced(c)) { return false; }
             distance = DistanceToMainSub(c.WorldPosition);
             return distance <= Settings.Range;
@@ -277,8 +277,12 @@ namespace CrewWorkPriorities
             hull != null && !hull.Removed && hull.WaterPercentage < 40f && hull.OxygenPercentage >= 30f && hull.LethalPressure <= 0f &&
             hull.FireSources.Count == 0 && !Character.CharacterList.Any(c => HomeScope.HostileHere(c) && (c.CurrentHull ?? c.AnimController?.CurrentHull) == hull);
 
-        /// <summary>A proper room: livable and no airlock or wet room.</summary>
-        internal static bool Settled(Hull hull) => Livable(hull) && !hull.IsWetRoom && !hull.IsAirlock && hull.WaterPercentage < 10f;
+        /// <summary>
+        /// A proper room: the same as coming aboard's (<see cref="AIObjectiveComeAboard.Settled"/>: livable, dry, no wet room,
+        /// not a way in). 2.20.7: not vanilla's Hull.IsAirlock any more, which is set for every room once any airlock-tagged
+        /// item is somewhere else, so a rescuer could find no room to put the patient down in.
+        /// </summary>
+        internal static bool Settled(Hull hull) => AIObjectiveComeAboard.Settled(hull);
 
         /// <summary>
         /// Still on it: not done, the rescuer able and its objective in place, and actually working on it (not pulled

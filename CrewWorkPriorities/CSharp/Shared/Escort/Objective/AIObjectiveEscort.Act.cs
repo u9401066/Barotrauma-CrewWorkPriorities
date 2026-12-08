@@ -99,6 +99,7 @@ namespace CrewWorkPriorities
             reach = null;
             mine = null;
             stow = null;
+            stowing = null;
             home = null;
             suitUp = null;
             avoid = null;

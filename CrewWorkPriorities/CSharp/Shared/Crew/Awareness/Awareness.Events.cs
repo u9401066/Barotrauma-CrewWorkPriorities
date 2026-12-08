@@ -10,8 +10,8 @@ namespace CrewWorkPriorities
     /// What is going on at home, whether anyone knows it or not: fires and damaged devices on the sub and, while it is home
     /// (<see cref="HomeScope.IsHome"/>), in our station; intruders by <see cref="HomeScope.HostileHere(Character)"/>, in the
     /// station also while it only counts for life support (they are its own then); patients on the sub and in our station
-    /// while it is home (<see cref="HomeScope.StationPatients"/>), and the station's dwellers the crew looks after
-    /// (<see cref="CaredDweller"/>); breaches on the sub and in our station while it is home (damage control's
+    /// while it is home (<see cref="HomeScope.StationPatients"/>), and the passengers and dwellers the crew looks after
+    /// (<see cref="CaredPatient"/>); breaches on the sub and in our station while it is home (damage control's
     /// counts only ever take the sub's, <see cref="ShipFacts.IsBreach"/>); overheating is the sub's.
     /// </summary>
     internal static partial class Awareness
@@ -23,10 +23,12 @@ namespace CrewWorkPriorities
         internal static Func<Character, bool> NeedsCare = c => false;
 
         /// <summary>
-        /// A dweller of our station the crew looks after (Passengers' dwellers="air" or more, Medical): down or hurt, a
-        /// patient event like a crew member's, while the station counts for life support. Set in App/Wiring.cs.
+        /// Someone not of the crew whom the crew looks after as a patient (Medical's Patients: an escort passenger, a dweller
+        /// of our station under dwellers="report" or more): down or hurt, a patient event like a crew member's, so anyone
+        /// who sees, hears or is told of them knows (2.20.7: a passenger was known only to a medic who saw them). A dweller
+        /// while the station counts for life support, a passenger where a crew member would be. Set in App/Wiring.cs.
         /// </summary>
-        internal static Func<Character, bool> CaredDweller = c => false;
+        internal static Func<Character, bool> CaredPatient = c => false;
 
         /// <summary>Below this vitality (vanilla's 0 to 100) a conscious patient calls out, heard within shouting distance.</summary>
         private const float CryBelow = 50f;
@@ -56,14 +58,16 @@ namespace CrewWorkPriorities
             foreach (var c in Character.CharacterList)
             {
                 if (c.Removed || c.IsDead) { continue; }
-                bool dweller = c.IsHuman && !c.IsOnPlayerTeam && HomeScope.IsDweller(c) && CaredDweller(c);
-                if (c.IsHuman && (c.IsOnPlayerTeam || dweller))
+                bool cared = c.IsHuman && !c.IsOnPlayerTeam && CaredPatient(c);
+                bool dweller = cared && HomeScope.IsDweller(c);
+                if (c.IsHuman && (c.IsOnPlayerTeam || cared))
                 {
-                    // Out in the water counts too: a headset reaches the crew (a dweller only in the station's rooms).
-                    bool outside = !dweller && c.Submarine == null && c.CurrentHull == null;
+                    // Out in the water counts too: a headset reaches the crew (not for those who aren't crew: no headset of ours).
+                    bool outside = !cared && c.Submarine == null && c.CurrentHull == null;
                     if (!outside && (c.CurrentHull == null || !(dweller ? HomeScope.IsLifeHome(c.Submarine) : PatientPlace(c)))) { continue; }
                     float vitality = AIObjectiveRescueAll.GetVitalityFactor(c);
-                    if (c.IsIncapacitated || vitality < CareThreshold(c) || NeedsCare(c))
+                    // A passenger or dweller a player called first aid for is one too, however light it looks (2.20.7).
+                    if (c.IsIncapacitated || vitality < CareThreshold(c) || NeedsCare(c) || (cared && Asked(c)))
                     {
                         // Badly hurt and still able to: calls out (a player too, whom the bots can't hear otherwise).
                         float cry = !c.IsIncapacitated && vitality < CryBelow && c.SpeechImpediment < 100f ? Settings.ShoutRange : 0f;

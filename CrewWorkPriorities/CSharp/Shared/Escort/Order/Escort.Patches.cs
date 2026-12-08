@@ -136,5 +136,35 @@ namespace CrewWorkPriorities
             }
             catch (Exception e) { ModLog.Error("Escort.HasOrders", e); }
         }
+
+        /// <summary>Before the bot's orders change: the escort order it has now (to tell a dismissal afterwards).</summary>
+        public static void SetOrderPrefix(AIObjectiveManager __instance, out AIObjectiveEscort __state)
+        {
+            __state = null;
+            try
+            {
+                if (Config.IsAuthority && Config.Enabled) { __state = Of(__instance); }
+            }
+            catch (Exception e) { ModLog.Error("Escort.SetOrder", e); }
+        }
+
+        /// <summary>
+        /// After the orders changed: the escort order is gone (dismissed, or replaced by "dismiss all") and no other order
+        /// took its place, with the bot still away (in the water, a wreck, a ruin…): it comes aboard at once. Vanilla's idle
+        /// doesn't leave a wreck or ruin, so it stood there for minutes (2.20.5: 2 and 6 minutes, at 20 % air). Never from
+        /// our own shuttle or drone out on a trip (<see cref="IsOwnVessel"/>): it would swim off mid-trip.
+        /// </summary>
+        public static void SetOrderPostfix(AIObjectiveManager __instance, Character ___character, AIObjectiveEscort __state)
+        {
+            try
+            {
+                var bot = ___character;
+                if (__state == null || bot == null || !Settings.Enabled || !Settings.DismissHome || !Config.IsManagedBot(bot) || bot.IsDead || bot.IsIncapacitated) { return; }
+                if (Of(__instance) != null || HasActiveOrders(__instance) || !IsAway(bot) || IsOwnVessel(bot.Submarine)) { return; }
+                string where = bot.CurrentHull == null ? "在船外" : $"在{bot.Submarine?.Info?.Name ?? "別的地點"}";
+                Stranded.SendHome(__instance, bot, $"被解除陪同（{where}）", "收到，我先回船上。");
+            }
+            catch (Exception e) { ModLog.Error("Escort.SetOrder", e); }
+        }
     }
 }

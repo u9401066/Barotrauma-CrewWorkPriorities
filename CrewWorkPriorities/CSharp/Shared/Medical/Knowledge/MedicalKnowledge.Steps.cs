@@ -250,8 +250,9 @@ namespace CrewWorkPriorities
             var done = new HashSet<(Identifier, Affliction)>();
             foreach (var s in steps)
             {
-                // Not for what is being watched (Watch): no bandage for a small cut that heals by itself.
-                if (Watch.Watched(health.Character, s.For, user) || !done.Add((s.Item, s.For))) { continue; }
+                // Not for what is being watched (Watch): no bandage for a small cut that heals by itself. Nor while the
+                // patient is in arrest (2.20.7): the life-savers come first, the bandage for a cast waits.
+                if (Watch.Watched(health.Character, s.For, user) || Resuscitation.PausesSteps(health.Character, s.For.Identifier) || !done.Add((s.Item, s.For))) { continue; }
                 suitability[s.Item] = suitability.GetValueOrDefault(s.Item) + s.Value;
                 stepped.Add((health.Character, s.Item));
                 NoteStep(health.Character, s);

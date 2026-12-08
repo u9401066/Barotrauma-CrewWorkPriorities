@@ -237,7 +237,7 @@ namespace CrewWorkPriorities
         private void ActUnload()
         {
             var item = stowTarget;
-            if (stow != null && (!subObjectives.Contains(stow) || stow.item != item)) { RemoveSubObjective(ref stow); }
+            if (stow != null && (!subObjectives.Contains(stow) || stowing != item)) { RemoveSubObjective(ref stow); }
             if (item == null || item.Removed || item.GetRootInventoryOwner() != character || !haul.Contains(item) ||
                 (stow == null && itemCooldown.TryGetValue(item, out double until) && Timing.TotalTime < until))
             {
@@ -247,7 +247,8 @@ namespace CrewWorkPriorities
                 return;
             }
             ClearJobs(Job.Unload);
-            TryAddSubObjective(ref stow, () => new AIObjectiveCleanupItem(item, character, objectiveManager),
+            stowing = item;
+            TryAddSubObjective(ref stow, () => StowObjective(item),
                 onCompleted: () => Stowed(item),
                 onAbandon: () => Stowed(item));
         }
@@ -255,10 +256,13 @@ namespace CrewWorkPriorities
         private void Stowed(Item item)
         {
             RemoveSubObjective(ref stow);
+            stowing = null;
             JobDone();
+            bool stashed = stashIn.Remove(item);
             if (item.Removed || item.GetRootInventoryOwner() != character)
             {
                 haul.Remove(item);
+                strays.Remove(item);
                 // Vanilla's move drops the item on the floor when no container takes it.
                 string where = item.Container != null ? $"收進 {item.Container.Name}" : item.ParentInventory == null ? $"放在地上（{item.CurrentHull?.DisplayName.Value ?? "?"}，沒有櫃子收得下）" : "收好了";
                 Escort.Log(character, $"{item.Name} {where}（還有 {haul.Count} 件）", item.Container != null ? Color.LightGreen : Color.Orange);
@@ -266,6 +270,7 @@ namespace CrewWorkPriorities
             }
             itemCooldown[item] = Timing.TotalTime + ItemCooldown * 5;
             haul.Remove(item);
+            if (stashed) { stashFailed.Add(item); }
             Escort.Log(character, $"找不到地方放 {item.Name}，先帶在身上", Color.Orange);
         }
     }

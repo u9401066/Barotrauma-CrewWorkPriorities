@@ -34,6 +34,12 @@ Rules (each one is a bug that shipped once, or a boundary a design keeps):
       vanilla's search looks on, then the ownership boundary for a rescue): BuddyAid.Fetchable (a mask or tank for the
       suffocating) and RescueGate.MayTake (medicine for a waiting patient). Asking anything else again counts the sub's
       stock for a patient in the station (the give-up loop) or the station's cabinet as the sub's.
+  R12 (2.20.7) Who is a patient is Patients' (Medical/FirstAid/Patients*.cs: KindOf, CareOf, InCare, IsUrgent, IsCrew,
+      SameTeam): no file in Medical/ and not the first-aid dispatch (the AIObjectiveRescueAll branch of
+      TaskSpawner.Targets.cs) asks IsOnPlayerTeam or TeamID itself. 2.20.6 added the station's dwellers to some fifteen such
+      checks by hand and missed half; passengers were never in the dispatch, so the medic learned of a hurt one only by
+      seeing her (play 12-08: three non-crew died). The crew's team for what isn't about patients (holders, donors) is
+      Patients.IsCrew.
 Exceptions match by file name. Usage: python lint_cwp.py <CSharp/Shared dir>   (exit 1 on findings)
 """
 import os
@@ -134,6 +140,24 @@ def body(text, name):
     return text[m.start():]
 
 
+R12 = re.compile(r'\b(IsOnPlayerTeam|TeamID)\b')
+R12_BRANCH = ('TaskSpawner.Targets.cs', 'objective is AIObjectiveRescueAll')
+
+
+def block_after(text, marker):
+    """The braced block that follows `marker` (its first '{' to the matching '}'), or None if the marker isn't there."""
+    at = text.find(marker)
+    if at == -1:
+        return None
+    start = text.find('{', at)
+    depth = 0
+    for j in range(start, len(text)):
+        depth += {'{': 1, '}': -1}.get(text[j], 0)
+        if depth == 0:
+            return text[start:j + 1]
+    return text[start:]
+
+
 def code_only(text):
     return '\n'.join(line.split('//', 1)[0] for line in text.splitlines())
 
@@ -153,6 +177,18 @@ for path, name in files:
                 continue
             if rx.search(code):
                 findings.append(f'{rule} {name}:{n}: {line.strip()}')
+    parts = os.path.normpath(path).split(os.sep)
+    if 'Medical' in parts and not name.startswith('Patients.'):
+        for n, line in enumerate(text.splitlines(), 1):
+            if R12.search(line.split('//', 1)[0]):
+                findings.append(f'R12 {name}:{n}: a raw team check in Medical (ask Patients: KindOf/InCare/IsCrew/SameTeam): {line.strip()}')
+    if name == R12_BRANCH[0]:
+        seen_files.add(name)
+        branch = block_after(text, R12_BRANCH[1])
+        if branch is None:
+            findings.append(f'R12 {name}: the rescue branch ({R12_BRANCH[1]}) not found (renamed? update R12_BRANCH in lint_cwp.py)')
+        elif R12.search(code_only(branch)):
+            findings.append(f'R12 {name}: the first-aid dispatch asks IsOnPlayerTeam/TeamID itself (ask Patients.SameTeam/InCare)')
     if name in CHOOSERS:
         seen_files.add(name)
     for method in CHOOSERS.get(name, []):
@@ -175,7 +211,7 @@ for path, name in files:
         check, fallback = b.find('Ownership.Refuses('), b.find('return true')
         if check == -1 or (fallback != -1 and fallback < check):
             findings.append('R7 Storage.Choosing.cs: FindContainerPrefix can hand back to vanilla before asking Ownership.Refuses')
-for name in sorted((set(CHOOSERS) | set(MUST_CALL)) - seen_files):
+for name in sorted((set(CHOOSERS) | set(MUST_CALL) | {R12_BRANCH[0]}) - seen_files):
     findings.append(f'R6 {name}: file not found (renamed? update CHOOSERS in lint_cwp.py)')
 for x in findings:
     print(x)

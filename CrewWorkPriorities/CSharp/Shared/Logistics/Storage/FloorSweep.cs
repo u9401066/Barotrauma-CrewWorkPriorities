@@ -12,11 +12,12 @@ namespace CrewWorkPriorities
     /// don't), only with a free backpack slot or free hands, and never empties the duffel bags that new hires and
     /// benched crew leave on the floor; what a failed move drops stays there. Here, in peace, a free managed bot takes
     /// one item that has lain on our sub's floor for a while (or one thing out of a duffel bag) to where storage puts
-    /// it (its zone first, else a general cabinet). Turret ammo is left to the ammo keeper, wired or attached things,
-    /// rooms on fire or flooded, and items another bot is already carrying are skipped; an item nobody could put away
-    /// is retried later and later.
+    /// it (<see cref="Storage.HomeFor"/>), carried there by a move of our own (2.20.7; vanilla's cleanup failed 89 of 141
+    /// trips). Turret ammo is left to the ammo keeper, wired or attached things, rooms on fire or flooded, and items another
+    /// bot is already carrying are skipped. A kind with no cabinet at a place waits as a kind; an item nobody could pick up
+    /// is retried later and later; being called away is no failure (FloorSweep.Trips.cs).
     /// </summary>
-    internal static class FloorSweep
+    internal static partial class FloorSweep
     {
         internal static Module Register() => new Module("地板巡查")
         {
@@ -62,6 +63,8 @@ namespace CrewWorkPriorities
             public Item Item;
             public Item Bag;
             public AIObjective Objective;
+            /// <summary>The cabinet it goes to (null for an obstacle with no cabinet).</summary>
+            public Item Target;
             public double Started;
             public string From;
             /// <summary>Carrying off something that blocked the way: picked up is good enough.</summary>
@@ -76,6 +79,8 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<ItemPrefab, (int Failures, double Until)> prefabFails = new Dictionary<ItemPrefab, (int, double)>();
         /// <summary>Due items no cabinet has room for (the suit lockers full, say): told apart in the report.</summary>
         private static readonly HashSet<Item> noRoom = new HashSet<Item>();
+        /// <summary>Kinds of item with no cabinet at a place, until when: one wait per kind and place, not per item.</summary>
+        private static readonly Dictionary<(ItemPrefab, HomePlace), double> noPlace = new Dictionary<(ItemPrefab, HomePlace), double>();
         private static double nextScan, nextReport;
         private static int swept, failed;
 
@@ -93,6 +98,7 @@ namespace CrewWorkPriorities
                 else { prefabFails.Remove(prefab); }
             }
             noRoom.Clear();
+            noPlace.Clear();
             nextScan = nextReport = 0.0;
             swept = failed = 0;
         }
@@ -164,58 +170,14 @@ namespace CrewWorkPriorities
             if (Unstuck.IsTrap(item.WorldPosition)) { return false; }
             // The other home place's (a station tank left aboard): the carry-back takes it home, not into our cabinets.
             if (!HomeScope.MayTidy(item)) { return false; }
+            // Empties (spent tanks, cells, done rods) are the empties routine's: refill, recycle or the bin, not a cabinet first.
+            if (Empties.Settings.Enabled && Empties.Classify(item) != EmptyKind.Keep) { return false; }
             // Turret ammo goes to the ammo shelves (the ammo keeper); with every shelf full it would lie on the floor for
             // good (a dropped pulse laser box blocked a walkway for twenty minutes): then into a cabinet like anything else.
             if (ItemCatalog.Of(item)?.TurretAmmo == true && AmmoStock.ShelfTakes(item)) { return false; }
             var hull = item.CurrentHull;
             if (hull == null || hull.FireSources.Count > 0 || hull.WaterPercentage > 50f) { return false; }
             return inBag || item.ParentInventory == null;
-        }
-
-        private static void Settle(double now)
-        {
-            for (int i = jobs.Count - 1; i >= 0; i--)
-            {
-                var job = jobs[i];
-                var manager = (job.Bot?.AIController as HumanAIController)?.ObjectiveManager;
-                bool running = manager != null && manager.Objectives.Contains(job.Objective) && !job.Objective.Abandon && job.Bot.IsBot && WorldState.IsAvailable(job.Bot);
-                if (running && now - job.Started < JobTimeout) { continue; }
-                if (running) { manager.Objectives.Remove(job.Objective); }
-                jobs.RemoveAt(i);
-                var item = job.Item;
-                if (item.Removed) { continue; }
-                looseSince.Remove(item);
-                if (job.Obstacle && item.ParentInventory != null)
-                {
-                    DebugConsole.NewMessage($"[CWP 卡住] {job.Bot.Name} 把{job.From}的 {item.Name} 搬開了" +
-                        (item.Container != null && item.GetRootInventoryOwner() is not Character ? $"（收進 {item.Container.Name}）" : "（還在身上，收納會再處理）"), Color.LightGreen);
-                    continue;
-                }
-                var container = item.Container;
-                if (container != null && container != job.Bag && item.GetRootInventoryOwner() is not Character)
-                {
-                    swept++;
-                    skip.Remove(item);
-                    prefabFails.Remove(item.Prefab);
-                    DebugConsole.NewMessage($"[CWP 地板] {job.Bot.Name} 把{job.From}的 {item.Name} 收進 {container.Name} @ {Storage.HullName(container.CurrentHull)}", Color.LightGreen);
-                    continue;
-                }
-                failed++;
-                skip.TryGetValue(item, out var s);
-                // Given up at once: it can't be picked up or there is no way to it; no point in coming back soon.
-                bool atOnce = now - job.Started < QuickFail;
-                int failures = s.Failures + (atOnce ? 3 : 1);
-                double wait = Math.Min(MaxBackoff, FailBackoff * (1 << Math.Min(failures - 1, 4)));
-                skip[item] = (now + wait, failures);
-                string where = item.GetRootInventoryOwner() == job.Bot ? "還在身上，收納會再處理" : item.ParentInventory == null ? "還在地上" : $"在 {item.Container?.Name}";
-                DebugConsole.NewMessage($"[CWP 地板] {job.Bot.Name} 沒收好 {item.Name}（{where}{(atOnce ? "；一開始就放棄：拿不起來或走不到" : "")}）→ {wait / 60:0} 分鐘後再試", Color.Orange);
-                prefabFails.TryGetValue(item.Prefab, out var pf);
-                prefabFails[item.Prefab] = (pf.Failures + 1, pf.Failures + 1 >= PrefabFailLimit ? now + PrefabSkip : pf.Until);
-                if (pf.Failures + 1 == PrefabFailLimit)
-                {
-                    DebugConsole.NewMessage($"[CWP 地板] {item.Name} 這種東西連續 {PrefabFailLimit} 次收不起來 → {PrefabSkip / 60:0} 分鐘內不再派人收（省下人手收別的）", Color.Orange);
-                }
-            }
         }
 
         // ---------------------------------------------------------------- one trip
@@ -244,8 +206,17 @@ namespace CrewWorkPriorities
                 if (inBag && !(item.Container is Item holder && holder.HasTag(DespawnContainer) && holder.ParentInventory == null)) { continue; }
                 float distance = Vector2.DistanceSquared(item.WorldPosition, character.WorldPosition);
                 if (distance >= best || !CanCarry(character, inv, item) || Carried(item)) { continue; }
+                var place = HomeScope.PlaceOf(item.Submarine);
+                if (noPlace.TryGetValue((item.Prefab, place), out double waitUntil) && now < waitUntil) { continue; }
                 var container = Storage.ContainerFor(character, item);
                 if (container == null) { noRoom.Add(item); } else { noRoom.Remove(item); }
+                if (container == null && Storage.Settings.Homes)
+                {
+                    // No cabinet for this kind at this place: the kind waits, not item by item.
+                    noPlace[(item.Prefab, place)] = now + FailBackoff;
+                    DebugConsole.NewMessage($"[CWP 地板] 沒有地方收 {item.Name}（{Storage.HomeReason(item)}）→ {FailBackoff / 60:0} 分鐘內{HomeScope.PlaceName(place)}的這種東西先不收", Color.Orange);
+                    continue;
+                }
                 if (container == null || container == item.Container)
                 {
                     skip[item] = (now + FailBackoff, skip.TryGetValue(item, out var f) ? f.Failures + 1 : 1);
@@ -258,9 +229,10 @@ namespace CrewWorkPriorities
             if (pick == null) { return false; }
 
             var bag = pick.ParentInventory != null ? pick.Container : null;
-            AIObjective objective = bag == null
-                // Its container named up front: vanilla's own search gave up on items no cabinet "prefers".
+            AIObjective objective = bag == null && !Storage.Settings.Homes
+                // 2.20.6 (<Storage homes="false">): vanilla's cleanup with its container named up front.
                 ? new AIObjectiveCleanupItem(pick, character, manager) { PreferredContainer = target.GetComponent<ItemContainer>() }
+                // A move of our own, like reshelving: picks it up (into the hands if it only goes there) and puts it in.
                 : new AIObjectiveMoveItem(character, pick, manager, null, target.GetComponent<ItemContainer>())
                 {
                     TakeWholeStack = true,
@@ -268,7 +240,7 @@ namespace CrewWorkPriorities
                     Equip = false
                 };
             string from = bag != null ? $"{bag.Name}裡" : $"地上（{Storage.HullName(pick.CurrentHull)}）";
-            jobs.Add(new Job { Bot = character, Item = pick, Bag = bag, Objective = objective, Started = now, From = from });
+            jobs.Add(new Job { Bot = character, Item = pick, Bag = bag, Objective = objective, Target = target, Started = now, From = from });
             Managed.Add(manager, objective, new ManagedInfo(GearKind.Stow, $"收{pick.Name}", Settings.Priority, Cond.Peace));
             DebugConsole.NewMessage($"[CWP 地板] {character.Name} 去收{from}的 {pick.Name} → {target.Name} @ {Storage.HullName(target.CurrentHull)}", Color.LightBlue);
             Speech.Say(character, Talk.Chatter, Topic.Tidy, bag != null ? $"把{bag.Name}裡的{pick.Name}收好。" : $"地上有{pick.Name}，我收起來。", "cwpfloor", 300f);
@@ -281,10 +253,12 @@ namespace CrewWorkPriorities
             if (item == null) { return false; }
             // Lying in a spot that traps whoever goes in to pick it up.
             if (item.ParentInventory == null && Unstuck.IsTrap(item.WorldPosition)) { return true; }
-            if (skip.Count == 0 && prefabFails.Count == 0) { return false; }
+            if (skip.Count == 0 && prefabFails.Count == 0 && noPlace.Count == 0) { return false; }
             double now = Timing.TotalTime;
+            // A kind with no cabinet at this place: vanilla would walk over, find none and give up, again and again.
             return (skip.TryGetValue(item, out var s) && now < s.Until && s.Failures >= 2) ||
-                (prefabFails.TryGetValue(item.Prefab, out var pf) && now < pf.Until);
+                (prefabFails.TryGetValue(item.Prefab, out var pf) && now < pf.Until) ||
+                (noPlace.TryGetValue((item.Prefab, HomeScope.PlaceOf(item.Submarine)), out double wait) && now < wait);
         }
 
         /// <summary>
@@ -329,7 +303,7 @@ namespace CrewWorkPriorities
                 ? new AIObjectiveCleanupItem(item, character, manager) { PreferredContainer = container.GetComponent<ItemContainer>() }
                 : new AIObjectiveGetItem(character, item, manager, equip: false);
             string from = $"擋路（{Storage.HullName(item.CurrentHull)}）";
-            jobs.Add(new Job { Bot = character, Item = item, Bag = null, Objective = objective, Started = now, From = from, Obstacle = true });
+            jobs.Add(new Job { Bot = character, Item = item, Bag = null, Objective = objective, Target = container, Started = now, From = from, Obstacle = true });
             Managed.Add(manager, objective, new ManagedInfo(GearKind.Clear, $"搬開{item.Name}", priority, Cond.None));
             string where = container != null ? $"收進 {container.Name} @ {Storage.HullName(container.CurrentHull)}" : "先撿起來（沒有櫃子放得下）";
             Speech.Say(character, Talk.Report, Topic.SelfRescue, $"有{item.Name}擋在路上，我先把它搬開。", "cwpclear", 60f, fresh: true);

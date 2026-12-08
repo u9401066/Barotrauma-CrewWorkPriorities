@@ -23,6 +23,8 @@ namespace CrewWorkPriorities
             if (HomeScope.Station != null) { sb.AppendLine(Awareness.AirSummary()); }
             if (HomeScope.Station != null) { sb.AppendLine($"{DamageControl.StationSummary()}｜{Departure.RecallSummary()}"); }
             sb.AppendLine($"{Refuel.Summary()}｜{BuddyAid.AirSummary()}");
+            sb.AppendLine(Upkeep.Summary());
+            sb.AppendLine(Empties.Summary());
             sb.AppendLine(Doorways.Summary());
             sb.AppendLine(Perf.Summary());
             string stock = AmmoStock.Summary();

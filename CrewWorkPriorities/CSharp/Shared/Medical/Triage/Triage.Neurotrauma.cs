@@ -377,13 +377,14 @@ namespace CrewWorkPriorities
                 return;
             }
             DebugConsole.NewMessage($"[CWP 生命徵象] {c.Name}：{level}（{v.Text}；生命 {AIObjectiveRescueAll.GetVitalityFactor(c):0}%）" +
-                $"{(v.OffDuty ? "→ 不派工作、退下來治療" : "→ 醫官要看，可以繼續工作")}{(v.Acute ? "，算急救" : "")}", Microsoft.Xna.Framework.Color.Orange);
+                $"{(!Patients.IsCrew(c) ? $"（{Patients.KindName(Patients.KindOf(c))}）→ 醫官要看" : v.OffDuty ? "→ 不派工作、退下來治療" : "→ 醫官要看，可以繼續工作")}{(v.Acute ? "，算急救" : "")}",
+                Microsoft.Xna.Framework.Color.Orange);
         }
 
         private static string VitalsSummary()
         {
             if (!VitalsActive) { return Settings.Vitals ? "生命徵象：沒有 Neurotrauma" : "生命徵象：關閉"; }
-            var list = Character.CharacterList.Where(c => !c.Removed && !c.IsDead && c.IsHuman && c.IsOnPlayerTeam && Serious(c))
+            var list = Character.CharacterList.Where(c => !c.Removed && !c.IsDead && c.IsHuman && Patients.Sampled(c) && Serious(c))
                 .Select(c => $"{c.Name} {(VitalsOf(c).Critical ? "危急" : "嚴重")}（{VitalsOf(c).Text}）").ToList();
             return $"生命徵象：{(list.Count == 0 ? "沒有嚴重的" : string.Join("、", list))}";
         }

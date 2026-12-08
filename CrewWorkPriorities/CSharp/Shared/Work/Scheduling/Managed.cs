@@ -59,7 +59,7 @@ namespace CrewWorkPriorities
     /// Get/Contain objectives created by CWP. The game keeps only one GetItem and one ContainItem
     /// per bot (AddObjective replaces duplicates), so these share a single queue per bot.
     /// </summary>
-    internal static class Managed
+    internal static partial class Managed
     {
         private static readonly ConditionalWeakTable<AIObjective, ManagedInfo> table = new ConditionalWeakTable<AIObjective, ManagedInfo>();
 
@@ -67,6 +67,8 @@ namespace CrewWorkPriorities
         {
             table.Remove(objective);
             table.Add(objective, info);
+            // What vanilla's AddObjective is about to drop for this one is recorded as replaced (Managed.Endings.cs).
+            Track(manager, objective, info);
             manager.AddObjective(objective);
         }
 
@@ -122,7 +124,9 @@ namespace CrewWorkPriorities
             foreach (var objective in manager.Objectives.ToList())
             {
                 if (!table.TryGetValue(objective, out var info)) { continue; }
-                if (WorldState.Holds(info.When) && info.Priority >= below) { continue; }
+                bool holds = WorldState.Holds(info.When);
+                if (holds && info.Priority >= below) { continue; }
+                Mark(objective, holds ? ManagedEnd.Preempted : ManagedEnd.Pruned, holds ? $"讓給優先度 {below:0.#} 以上的差事" : $"條件不再成立（{info.When}）");
                 manager.Objectives.Remove(objective);
                 // Dropped for something more urgent: retried in a minute, not counted as a trip that found nothing.
                 if (manager.HumanAIController?.Character is Character owner) { TaskSpawner.Forget(owner, objective); }

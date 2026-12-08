@@ -15,6 +15,8 @@ namespace CrewWorkPriorities
             public static float Horizon = 180f;
             /// <summary>Neurotrauma's vital signs count whatever the vitality (Triage.Neurotrauma.cs); off: vitality alone, as before 2.20.0.</summary>
             public static bool Vitals = true;
+            /// <summary>2.20.7: in arrest, Neurotrauma's hypoxemia and the brain damage it makes are run ahead too (Triage.Arrest.cs); off: vanilla's rules only.</summary>
+            public static bool Arrest = true;
 
             public static void Load(SectionReader r)
             {
@@ -22,6 +24,7 @@ namespace CrewWorkPriorities
                 Soon = r.Float("soon", 60f, 10f, 300f);
                 Horizon = r.Float("horizon", 180f, 60f, 600f);
                 Vitals = r.Bool("vitals", true);
+                Arrest = r.Bool("arrest", true);
             }
         }
     }

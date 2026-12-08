@@ -140,7 +140,8 @@ namespace CrewWorkPriorities
         private AIObjectiveOutsideRescue drag;
         private AIObjectiveEscortReach reach;
         private AIObjectiveGather mine;
-        private AIObjectiveCleanupItem stow;
+        /// <summary>Putting one unload item away: vanilla's cleanup, or a move into a container chosen for air (<see cref="StowObjective"/>).</summary>
+        private AIObjective stow;
         private AIObjectiveGoTo home;
         private AIObjectiveGoTo avoid;
         private WayPoint avoidTo;
@@ -234,8 +235,9 @@ namespace CrewWorkPriorities
                     _ => null
                 };
                 var missing = lastNeeds.Where(n => n.Have() < n.Count).Select(n => n.Label).ToList();
+                int brought = Brought().Count, putAway = haul.Count - brought;
                 return $"{Charge?.Name}（{Escort.RoleName(Role)}）{phaseName}{(jobName != null ? $"／{jobName}" : "")}" +
-                    (missing.Count > 0 ? $"｜缺：{string.Join("、", missing)}" : "") + (haul.Count > 0 ? $"｜帶回 {haul.Count} 件" : "");
+                    (missing.Count > 0 ? $"｜缺：{string.Join("、", missing)}" : "") + (brought > 0 ? $"｜帶回 {brought} 件" : "") + (putAway > 0 ? $"｜要收回櫃子 {putAway} 件" : "");
             }
         }
 

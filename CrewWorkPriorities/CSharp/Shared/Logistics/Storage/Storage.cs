@@ -9,17 +9,16 @@ namespace CrewWorkPriorities
     /// 分區收納 (zoned storage). Vanilla puts an item into the container with the best label (restricted to it 10,
     /// preferred 5, secondary 2, anything 1, fallback locker 0.5) times how close it is to the bot, so whatever has no
     /// label of its own ends up in the locker nearest to where the bot happened to be, and nobody finds it again.
-    /// Here every storage container of our sub belongs to a zone by where it is: the room's name (medbay, engine room,
-    /// command room, airlock, armory, cargo...), else the devices in its room (medical fabricator or medicine cabinet,
-    /// fabricator or deconstructor, reactor or engine, nav terminal, diving lockers or docking port or a door to the
-    /// sea, weapon holder or ammo shelf), else the nearest such device within <see cref="Settings.Range"/>.
-    /// Items belong to a zone by their own category (any mod): medicine → medical, diving gear and oxygen → airlock,
-    /// weapons and ammo → armory, tools, welding fuel and materials → workshop (near the fabricator), fuel and
-    /// electrical parts → engineering. A managed bot putting something away (vanilla cleanup, tidying, unequipping)
-    /// picks by label × zone × "same kind already in there" × fixed (not a loose crate) × distance: a label still wins,
-    /// the zone decides among the unlabeled lockers, and inside the zone the one next to its device comes first.
-    /// In peace an idle bot also takes one item that sits in another zone's container (not a labelled spot, not one a
-    /// player put there this round) to its own zone, one move at a time for the whole crew.
+    /// Here every storage cabinet at home (the crew sub, and our own station while it is joined, each a place of its own)
+    /// belongs to a zone by where it is: the room's name (medbay, engine room, command room, airlock, armory, cargo...),
+    /// else the devices in its room (medical fabricator or medicine cabinet, fabricator or deconstructor, reactor or engine,
+    /// nav terminal, diving lockers or docking port or a door to the sea, weapon holder or ammo shelf), else the nearest
+    /// such device within <see cref="Settings.Range"/>; cabinets right next to a fabricator or deconstructor are the
+    /// workshop's whatever the room is called. Since 2.20.7 each kind of stock (<see cref="StoreKind"/>: medicine, diving
+    /// spares, fuel rods, ammo, tools, materials...) has one main cabinet per place, kept on the cabinet as a tag across
+    /// rounds, and <see cref="HomeFor"/> is the one answer to "where does this go" for every put-away path: the main
+    /// cabinet, then the overflow nearest to it (not to the bot). In peace idle bots also gather scattered stock back to
+    /// its main cabinet, a couple of moves at a time crew-wide (Storage.Gather.cs).
     /// </summary>
     internal static partial class Storage
     {
@@ -60,7 +59,10 @@ namespace CrewWorkPriorities
             /// <summary>1 next to the zone's device, down to 0.7 far from it.</summary>
             public float Near = 1f;
             public string Why;
+            /// <summary>Not fixed furniture: a crate on a shelf or on the floor (it takes only a kind already in it, last of all).</summary>
             public bool Mobile;
+            /// <summary>Which home place the cabinet is in (each has its own plan).</summary>
+            public HomePlace Place;
         }
 
         private sealed class Anchor
@@ -85,6 +87,11 @@ namespace CrewWorkPriorities
             public bool Refill;
             /// <summary>Taking a topped-up one off a full shelf/dock to make room for a spent one.</summary>
             public bool Rotate;
+            /// <summary>Gathering scattered stock toward its main cabinet (consolidation), and how many items.</summary>
+            public bool Gather;
+            public int Count;
+            /// <summary>Where it goes, in words (the main cabinet, the same stack, its zone...).</summary>
+            public string Toward;
         }
 
         private static readonly Dictionary<Item, Box> boxes = new Dictionary<Item, Box>();
@@ -97,10 +104,12 @@ namespace CrewWorkPriorities
         /// <summary>On an item a player put into a storage container: saved with the sub, so it holds across rounds.</summary>
         private static readonly Identifier PlacedTag = "cwpplayerplaced".ToIdentifier();
         private static Submarine mapSub;
+        private static bool mapJoined;
         private static double mapUntil = double.NegativeInfinity;
         private static double nextScan;
-        private static Move move;
-        private static int zoned, moved, failedMoves, refills;
+        /// <summary>Moves under way (reshelving, refills, gathering), at most <see cref="Settings.Moves"/> crew-wide.</summary>
+        private static readonly List<Move> moves = new List<Move>();
+        private static int zoned, moved, failedMoves, refills, gathered;
 
         public static void Reset()
         {
@@ -111,10 +120,16 @@ namespace CrewWorkPriorities
             placedByPlayer.Clear();
             decisionLogged.Clear();
             mapSub = null;
+            mapJoined = false;
             mapUntil = double.NegativeInfinity;
             nextScan = 0;
-            move = null;
-            zoned = moved = failedMoves = refills = 0;
+            moves.Clear();
+            zoned = moved = failedMoves = refills = gathered = 0;
+            itemKinds.Clear();
+            plans.Clear();
+            reasons.Clear();
+            unreachable.Clear();
+            handedBack.Clear();
         }
     }
 }

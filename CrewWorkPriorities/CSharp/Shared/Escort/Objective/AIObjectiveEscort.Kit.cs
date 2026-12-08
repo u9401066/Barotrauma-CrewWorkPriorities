@@ -7,7 +7,10 @@ using System.Linq;
 
 namespace CrewWorkPriorities
 {
-    /// <summary>Aboard: the kit (air, weapon and ammo, cutter, bag, medicine) and the chores while waiting.</summary>
+    /// <summary>
+    /// Aboard: the kit (air, weapon and ammo, cutter, bag, medicine) and the chores while waiting. 2.20.7: what it got for
+    /// the kit is claimed on the carry ledger while this order lasts (tidying puts it back a minute after the order ends).
+    /// </summary>
     internal sealed partial class AIObjectiveEscort
     {
         private Job PickChore(double now, KitNeed missing)
@@ -53,6 +56,9 @@ namespace CrewWorkPriorities
                 // Sent out as reinforcement: air, a gun and rounds; the rest of the kit would cost the minute that counts.
                 if (Auto && !RushKit(need.Key)) { continue; }
                 if (kitBackoff.TryGetValue(need.Key, out var backoff) && now < backoff.NextTry) { continue; }
+                // Vanilla is fetching diving gear or a tank for it right now (find safety, a go-to's gear check): its air has
+                // one owner. Both at once, the escort's fetch was given up twice and backed off a minute (2.20.5, 22:03).
+                if (need.Fill != null && AirTaken(now)) { continue; }
                 if (!Aboard(need, now))
                 {
                     // Not to be had from a cabinet: whoever isn't using theirs brings it (nothing to do here meanwhile).
@@ -81,39 +87,6 @@ namespace CrewWorkPriorities
             if (need.Fill != null || need.Wear != null) { return true; }
             var item = need.Specific ?? need.Sample;
             return item == null || Pockets.HasRoomFor(character, item);
-        }
-
-        /// <summary>
-        /// The kit doesn't fit: first what it is meant to carry goes into its bags, then the stray things in its slots
-        /// (not loadout, not kit, not a weapon or diving gear, nothing a player handed over) go back to the cabinets
-        /// before it sets out. False if nothing can be freed.
-        /// </summary>
-        private bool MakeRoom(KitNeed need)
-        {
-            // Stray things already on their way back to the cabinets: the room comes once they're put away.
-            if (haul.Any(i => !i.Removed && i.GetRootInventoryOwner() == character)) { return true; }
-            if (Pockets.PackNow(character) > 0 && RoomFor(need)) { return true; }
-            if (character.Inventory is not CharacterInventory inv) { return false; }
-            var kept = Tidy.KeptFor(character);
-            // One spare tank goes along (the fullest); more of them are just weight.
-            var spare = inv.FindAllItems(IsSpareTank, recursive: true).OrderByDescending(i => i.ConditionPercentage).FirstOrDefault();
-            var clutter = new List<Item>();
-            for (int i = 0; i < inv.Capacity; i++)
-            {
-                if (inv.SlotTypes[i] != InvSlotType.Any) { continue; }
-                var item = inv.GetItemAt(i);
-                if (item == null || haul.Contains(item) || Tidy.IsGiven(item, character)) { continue; }
-                bool surplusTank = item.HasTag(Tags.OxygenSource) && item != spare;
-                if (!surplusTank && (kept.Contains(item) || IsKit(item) || Weapons.IsWeapon(item) || DivingGear.IsDivingGear(item) || item.HasTag(Tags.OxygenSource)))
-                {
-                    continue;
-                }
-                clutter.Add(item);
-            }
-            if (clutter.Count == 0) { return false; }
-            foreach (var item in clutter) { haul.Add(item); }
-            Escort.Log(character, $"身上放不下 {need.Label}：先把 {string.Join("、", clutter.Select(i => i.Name).Distinct())} 收回櫃子");
-            return true;
         }
 
         private bool Aboard(KitNeed need, double now)
@@ -219,15 +192,35 @@ namespace CrewWorkPriorities
                     return;
                 }
                 Escort.Log(character, $"拿到 {need.Label}（{have:0.#}/{need.Count:0.#}）");
+                ClaimKit(need);
                 if (need.Specific != null) { RetireReplaced(need); }
                 LoadGun();
                 StashHands();
                 return;
             }
             kitBackoff.TryGetValue(need.Key, out var backoff);
+            // The tank swap gave way to vanilla's own (find safety took over): not a failure, look again shortly.
+            if (need.Fill != null && AirTaken(now))
+            {
+                kitBackoff[need.Key] = (now + 5.0, backoff.Failures);
+                return;
+            }
             int failures = backoff.Failures + 1;
             kitBackoff[need.Key] = (now + KitRetry * (1 << Math.Min(failures - 1, 3)), failures);
             Escort.Log(character, $"沒拿到 {need.Label}{(completed ? "" : "（路線不通或被拿走）")}，{KitRetry * (1 << Math.Min(failures - 1, 3)):0} 秒後再試", Color.Orange);
+        }
+
+        /// <summary>What it carries for this piece of kit is claimed on the carry ledger while this escort order lasts and it still is kit.</summary>
+        private void ClaimKit(KitNeed need)
+        {
+            if (need.Has == null || character.Inventory == null) { return; }
+            var self = this;
+            var bot = character;
+            foreach (var item in character.Inventory.FindAllItems(i => need.Has(i), recursive: true))
+            {
+                var it = item;
+                CarryLedger.Claim(bot, it, "陪同", $"陪同裝備：{need.Label}", () => Escort.Of(bot) == self && self.IsKit(it));
+            }
         }
     }
 }

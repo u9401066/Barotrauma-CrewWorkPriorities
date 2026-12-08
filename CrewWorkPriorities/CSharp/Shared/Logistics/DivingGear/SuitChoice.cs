@@ -15,7 +15,7 @@ namespace CrewWorkPriorities
     /// empty tank or a flooded room costing extra steps. Items vanilla wants bots to avoid stay a last resort.
     /// Escorts pick theirs by the same cost (<see cref="Cost"/>).
     /// </summary>
-    internal static class SuitChoice
+    internal static partial class SuitChoice
     {
         internal static Module Register() => new Module("潛水裝選擇")
         {
@@ -29,8 +29,15 @@ namespace CrewWorkPriorities
         internal static class Settings
         {
             public static bool Enabled = true;
+            /// <summary>The suit picked stays the choice unless another one costs less than this share of it (1 = no hold, as before 2.20.7).</summary>
+            public static float Keep = 0.6f;
 
-            public static void Load(SectionReader r) => Enabled = r.Bool("enabled", true);
+            /// <summary>Reads &lt;SuitChoice&gt;.</summary>
+            public static void Load(SectionReader r)
+            {
+                Enabled = r.Bool("enabled", true);
+                Keep = r.Float("keep", 0.6f, 0.1f, 1f);
+            }
         }
 
         /// <summary>Ladders and stairs: up or down counts this much more than along a deck.</summary>
@@ -47,7 +54,12 @@ namespace CrewWorkPriorities
         private static readonly ConditionalWeakTable<AIObjectiveGetItem, object> wrapped = new ConditionalWeakTable<AIObjectiveGetItem, object>();
         private static readonly Dictionary<Character, Item> noted = new Dictionary<Character, Item>();
 
-        public static void Reset() => noted.Clear();
+        /// <summary>Forgets the round's choices.</summary>
+        public static void Reset()
+        {
+            noted.Clear();
+            commits.Clear();
+        }
 
         internal static float Air(Item gear) =>
             gear.OwnInventory?.AllItems.Where(i => i.HasTag(Tags.OxygenSource)).Select(i => i.ConditionPercentage).DefaultIfEmpty(0f).Max() ?? 0f;
@@ -126,7 +138,9 @@ namespace CrewWorkPriorities
                     float preference = item.Prefab.BotPriority;
                     // Preferred items count like any other one, those to avoid (below 1) stay that way.
                     if (preference > 1f) { value /= preference; }
-                    return value * HalfWay / (HalfWay + Cost(bot, item));
+                    // The suit chosen a moment ago (this search or the last one, before something else pre-empted the
+                    // trip) counts as nearer: a new one has to be clearly better, not a step nearer from where it stands now.
+                    return value * HalfWay / (HalfWay + Cost(bot, item) * (Kept(bot, item) ? Settings.Keep : 1f));
                 };
             }
             catch (Exception e) { ModLog.Error("SuitChoice.FindTarget", e); }
@@ -144,6 +158,7 @@ namespace CrewWorkPriorities
                 if (find == null) { noted.Remove(bot); }
                 return;
             }
+            Hold(bot, target, find);
             if (noted.TryGetValue(bot, out var last) && last == target) { return; }
             noted[bot] = target;
             // The suit run logs its own choice (with the way there and how soon the rooms turn deadly).
@@ -156,7 +171,8 @@ namespace CrewWorkPriorities
             // Why the last one was dropped (live run 128 showed the switches, not why): taken, or vanilla's go-to gave up.
             string dropped = last == null || last.Removed || last == target ? ""
                 : last.GetRootInventoryOwner() is Character owner && owner != bot ? $"｜上一個 {Where(last)} 被 {owner.Name} 拿走"
-                : find.getDivingGear?.ignoredItems.Contains(last) == true ? $"｜上一個 {Where(last)} 走不到（原版放棄：路上有不安全的房間或沒有路）" : "";
+                : find.getDivingGear?.ignoredItems.Contains(last) == true ? $"｜上一個 {Where(last)} 走不到（原版放棄：路上有不安全的房間或沒有路）"
+                : $"｜換掉上一個 {Where(last)}（{CostText(bot, last)}；這件 {CostText(bot, target)}）";
             DebugConsole.NewMessage($"[CWP 潛水裝] {bot.Name}：拿 {target.Name}（{Where(target)}，直線約 {walk / 100f:0} 公尺，氧氣 {Air(target):0}%）{(nearer.Count == 0 ? "" : $"｜比較近但沒拿：{string.Join("；", nearer)}")}{dropped}", Color.LightBlue);
         }
 
@@ -173,7 +189,12 @@ namespace CrewWorkPriorities
             float air = Air(item);
             if (air < 50f && Air(chosen) > air) { return air < 10f ? "沒有氧氣" : $"氧氣只剩 {air:0}%"; }
             if ((item.RootContainer ?? item).CurrentHull is Hull hull && hull.WaterPercentage > 20f) { return "那裡淹水"; }
-            return item.Prefab.BotPriority < 1f ? "原版設定成盡量不用" : "走過去的路比較遠或到不了";
+            if (item.Prefab.BotPriority < 1f) { return "原版設定成盡量不用"; }
+            // What was actually worked out (2.20.5 always said "the way there is longer or blocked", whatever it was).
+            float mine = Cost(bot, item), theirs = Cost(bot, chosen);
+            if (Kept(bot, chosen) && mine >= theirs * Settings.Keep) { return $"已經選定 {chosen.Name}，這件沒有近到值得換（{CostText(bot, item)}；選定的 {CostText(bot, chosen)}）"; }
+            if (mine > theirs) { return $"算起來比較遠（{CostText(bot, item)}；選的 {CostText(bot, chosen)}）"; }
+            return $"原版的評分較低（耐久、深度或物品設定；{CostText(bot, item)}）";
         }
     }
 }

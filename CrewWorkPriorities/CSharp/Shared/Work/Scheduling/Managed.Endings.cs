@@ -1,0 +1,207 @@
+using Barotrauma;
+using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.CompilerServices;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>How a managed trip ended (<see cref="Managed.EndOf"/>).</summary>
+    internal enum ManagedEnd
+    {
+        /// <summary>Still on the bot's list.</summary>
+        Running,
+        /// <summary>Vanilla marked it done.</summary>
+        Completed,
+        /// <summary>It gave up itself (no way there, nothing to take, the target gone or full...).</summary>
+        Abandoned,
+        /// <summary>A new objective of the same type took its place (vanilla keeps one per type).</summary>
+        Replaced,
+        /// <summary>Dropped by <see cref="Managed.Prune"/>: its condition (peace...) no longer holds.</summary>
+        Pruned,
+        /// <summary>Dropped for something more important (Prune with a floor, or removed while a higher priority ran).</summary>
+        Preempted,
+        /// <summary>Taken off the list by some feature, nothing more urgent running.</summary>
+        Removed,
+        /// <summary>Its owner took it off after too long.</summary>
+        TimedOut
+    }
+
+    /// <summary>When and why a managed objective ended, and what took over.</summary>
+    internal sealed class ManagedEnding
+    {
+        public ManagedEnd End;
+        /// <summary>What took over or why (an objective in words, a condition), when known.</summary>
+        public string By;
+        public double At;
+        /// <summary>The trip in words (<see cref="ManagedInfo.Describe"/>) and its priority.</summary>
+        public string Trip;
+        public float Priority;
+        public double Started;
+
+        /// <summary>Taken away for something else, not a failure of its own: no penalty, try again later.</summary>
+        public bool Interrupted => End is ManagedEnd.Replaced or ManagedEnd.Pruned or ManagedEnd.Preempted or ManagedEnd.Removed;
+
+        /// <summary>The ending in the crew's words.</summary>
+        public string Describe()
+        {
+            string what = End switch
+            {
+                ManagedEnd.Running => "還在做",
+                ManagedEnd.Completed => "完成",
+                ManagedEnd.Abandoned => "自己放棄",
+                ManagedEnd.Replaced => "被同類的差事換掉",
+                ManagedEnd.Pruned => "條件不再成立",
+                ManagedEnd.Preempted => "被更急的事搶先",
+                ManagedEnd.TimedOut => "做太久",
+                _ => "被拿掉"
+            };
+            return By == null ? what : $"{what}（{By}）";
+        }
+    }
+
+    /// <summary>
+    /// Why each managed objective ended (2.20.7): completed, abandoned, replaced by a new one of its type, pruned, preempted
+    /// by something more urgent, removed, or timed out, and what took over. Features that judged a trip by "it's gone and
+    /// the item is still on the bot" (tidying, the floor sweep, reshelving) ask <see cref="EndOf"/> instead, so being
+    /// called away is no longer counted as "no cabinet". The trace (cwp_trace) prints one line per ending.
+    /// </summary>
+    internal static partial class Managed
+    {
+        private sealed class Live
+        {
+            public AIObjective Objective;
+            public ManagedInfo Info;
+            public Character Bot;
+            public double Started;
+        }
+
+        private static readonly ConditionalWeakTable<AIObjective, ManagedEnding> endings = new ConditionalWeakTable<AIObjective, ManagedEnding>();
+        private static readonly Dictionary<AIObjectiveManager, List<Live>> live = new Dictionary<AIObjectiveManager, List<Live>>();
+        /// <summary>Endings not yet printed by the trace, per bot (kept only while the trace is on).</summary>
+        private static readonly List<(Character Bot, ManagedEnding Ending)> unseen = new List<(Character, ManagedEnding)>();
+        private static readonly ManagedEnding Running = new ManagedEnding { End = ManagedEnd.Running };
+        private const int UnseenMax = 64;
+
+        /// <summary>A new round: nothing of the last one is tracked (from the trace module's reset).</summary>
+        internal static void ResetEndings()
+        {
+            live.Clear();
+            unseen.Clear();
+        }
+
+        /// <summary>Starts tracking a managed objective; the ones vanilla is about to drop for it are recorded as replaced.</summary>
+        private static void Track(AIObjectiveManager manager, AIObjective objective, ManagedInfo info)
+        {
+            if (manager == null || objective == null) { return; }
+            Sweep(manager);
+            var type = objective.GetType();
+            // Vanilla's AddObjective: of a type that allows several, only the first one that is a duplicate; else all of the type.
+            var dropped = objective.AllowMultipleInstances
+                ? manager.Objectives.Where(o => o != objective && o.GetType() == type).Take(1).Where(o => o.IsDuplicate(objective))
+                : manager.Objectives.Where(o => o != objective && o.GetType() == type);
+            foreach (var old in dropped.ToList()) { Mark(old, ManagedEnd.Replaced, info.Describe()); }
+            if (!live.TryGetValue(manager, out var list))
+            {
+                list = new List<Live>();
+                live[manager] = list;
+            }
+            if (list.Any(l => l.Objective == objective)) { return; }
+            var bot = manager.HumanAIController?.Character;
+            list.Add(new Live { Objective = objective, Info = info, Bot = bot, Started = Timing.TotalTime });
+            objective.Completed += () => Mark(objective, ManagedEnd.Completed, null);
+            objective.Abandoned += () => Mark(objective, ManagedEnd.Abandoned, null);
+        }
+
+        /// <summary>Records how a managed objective ended (the first record stands).</summary>
+        private static void Mark(AIObjective objective, ManagedEnd end, string by)
+        {
+            if (objective == null || !table.TryGetValue(objective, out var info) || endings.TryGetValue(objective, out _)) { return; }
+            var entry = FindLive(objective);
+            var ending = new ManagedEnding { End = end, By = by, At = Timing.TotalTime, Trip = info.Describe(), Priority = info.Priority, Started = entry?.Started ?? Timing.TotalTime };
+            endings.Add(objective, ending);
+            if (Config.Trace && entry?.Bot != null)
+            {
+                if (unseen.Count >= UnseenMax) { unseen.RemoveAt(0); }
+                unseen.Add((entry.Bot, ending));
+            }
+        }
+
+        private static Live FindLive(AIObjective objective)
+        {
+            foreach (var list in live.Values)
+            {
+                foreach (var l in list)
+                {
+                    if (l.Objective == objective) { return l; }
+                }
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// A feature takes its own managed objective off the bot and says why (a timeout, its target gone): recorded first,
+        /// so <see cref="EndOf"/> doesn't guess.
+        /// </summary>
+        public static void Drop(AIObjectiveManager manager, AIObjective objective, ManagedEnd end, string by)
+        {
+            if (objective == null) { return; }
+            Mark(objective, end, by);
+            manager?.Objectives.Remove(objective);
+        }
+
+        /// <summary>
+        /// How a managed objective ended: <see cref="ManagedEnd.Running"/> while it is still on <paramref name="manager"/>'s
+        /// list; otherwise what was recorded, or worked out now (completed, abandoned, replaced by one of its type still
+        /// there, preempted when what runs now ranks higher, else removed) and recorded. Null for an objective CWP didn't make.
+        /// </summary>
+        public static ManagedEnding EndOf(AIObjective objective, AIObjectiveManager manager)
+        {
+            if (objective == null) { return null; }
+            if (endings.TryGetValue(objective, out var ending)) { return ending; }
+            if (manager != null && manager.Objectives.Contains(objective)) { return Running; }
+            if (!table.TryGetValue(objective, out var info)) { return null; }
+            if (objective.IsCompleted) { Mark(objective, ManagedEnd.Completed, null); }
+            else if (objective.Abandon) { Mark(objective, ManagedEnd.Abandoned, null); }
+            else if (manager?.Objectives.FirstOrDefault(o => o != objective && o.GetType() == objective.GetType()) is AIObjective same)
+            {
+                Mark(objective, ManagedEnd.Replaced, Describe(same));
+            }
+            else if (manager?.CurrentObjective is AIObjective current && current != objective && current.Priority > PriorityFor(info))
+            {
+                Mark(objective, ManagedEnd.Preempted, $"{Describe(current)} p={current.Priority:0.#}");
+            }
+            else
+            {
+                Mark(objective, ManagedEnd.Removed, manager?.CurrentObjective is AIObjective now ? $"現在做 {Describe(now)}" : null);
+            }
+            return endings.TryGetValue(objective, out ending) ? ending : null;
+        }
+
+        /// <summary>Records the endings of this bot's tracked objectives that left its list; called when a trip is added and by the trace.</summary>
+        public static void Sweep(AIObjectiveManager manager)
+        {
+            if (manager == null || !live.TryGetValue(manager, out var list)) { return; }
+            for (int i = list.Count - 1; i >= 0; i--)
+            {
+                var l = list[i];
+                if (manager.Objectives.Contains(l.Objective) && l.Bot is { Removed: false }) { continue; }
+                EndOf(l.Objective, manager);
+                list.RemoveAt(i);
+            }
+            if (list.Count == 0) { live.Remove(manager); }
+        }
+
+        /// <summary>The endings the trace hasn't printed yet for this bot (taken off the queue).</summary>
+        public static List<ManagedEnding> TakeEndings(Character bot)
+        {
+            var result = new List<ManagedEnding>();
+            for (int i = 0; i < unseen.Count; i++)
+            {
+                if (unseen[i].Bot != bot) { continue; }
+                result.Add(unseen[i].Ending);
+                unseen.RemoveAt(i--);
+            }
+            return result;
+        }
+    }
+}

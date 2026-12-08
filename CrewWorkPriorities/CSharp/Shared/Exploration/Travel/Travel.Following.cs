@@ -185,9 +185,22 @@ namespace CrewWorkPriorities
             var hull = lead.CurrentHull ?? lead.AnimController?.CurrentHull;
             if (hull != null && !WorldState.IsSite(hull.Submarine)) { return false; }
             if (hull == null && (Vector2.DistanceSquared(bot.WorldPosition, lead.WorldPosition) < 300f * 300f || Trail.InSight(bot, lead))) { return false; }
-            // Gone in somewhere: vanilla knows doors; only where it has no way, or one all the way round.
-            if (hull != null && !TakesOver(bot, Of(bot), Timing.TotalTime, NoGoodWay(bot, lead))) { return false; }
-            if (!Trail.SteerAfter(goTo, bot, lead, deltaTime, entering: hull != null)) { return false; }
+            if (hull != null)
+            {
+                // Gone in somewhere: vanilla knows doors; only where it has no way, or one all the way round. One owner
+                // with a hold (Travel.Outside), not 12 s turns with 4 s back to a vanilla that has no path.
+                var s = Of(bot);
+                double now = Timing.TotalTime;
+                if (Settings.HoldSteer ? !OwnsOutside(bot, lead, s, now) : !TakesOver(bot, s, now, NoGoodWay(bot, lead))) { return false; }
+                if (Settings.OutsideDoors && DoorIntoSite(bot, lead, hull.Submarine, s, deltaTime, now)) { return true; }
+                if (!Trail.SteerAfter(goTo, bot, lead, deltaTime, entering: true))
+                {
+                    // Ours to steer and the route gives nothing this moment (held up at its edge): round the edge towards
+                    // the way they went in, else vanilla for now.
+                    return Settings.HoldSteer && TowardsEntry(bot, lead, hull.Submarine);
+                }
+            }
+            else if (!Trail.SteerAfter(goTo, bot, lead, deltaTime)) { return false; }
             if (!chasing.TryGetValue(bot, out double said) || Timing.TotalTime - said > 60.0)
             {
                 chasing[bot] = Timing.TotalTime;

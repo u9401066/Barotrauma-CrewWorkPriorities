@@ -13,7 +13,8 @@ namespace CrewWorkPriorities
     /// Precious tools and consumables (foam sprayer and its canisters, foam grenades): managed bots leave them alone
     /// unless damage control is in a crisis, so small repairs don't burn them. Asked for by name (a profile's Carry,
     /// a refuel with exactly that canister, the foam grenade job) they are always allowed. After a crisis the ones
-    /// taken from a container go back to it.
+    /// taken from a container go back: 2.20.7 to their home by the storage plan (<see cref="Storage.HomeFor"/>), else to the
+    /// container they came from; while they wait for that they are claimed on the carry ledger (tidying leaves them).
     /// </summary>
     internal static class Precious
     {
@@ -190,6 +191,7 @@ namespace CrewWorkPriorities
             bool crisis = Allowed;
             if (crisis && !wasCrisis) { RecordHomes(); }
             wasCrisis = crisis;
+            ClaimCarried();
             if (homes.Count == 0 || crisis || Timing.TotalTime - DamageControl.CrisisEnded < ReturnDelay) { return; }
             ReturnItems(Timing.TotalTime);
         }
@@ -206,13 +208,24 @@ namespace CrewWorkPriorities
             }
         }
 
+        /// <summary>A precious item with a recorded home that a managed bot carries is claimed for the return (once per item and bot).</summary>
+        private static void ClaimCarried()
+        {
+            foreach (var item in homes.Keys)
+            {
+                if (item.Removed || item.GetRootInventoryOwner() is not Character bot || !Config.IsManagedBot(bot) || CarryLedger.HasClaim(bot, item, "珍貴工具")) { continue; }
+                var it = item;
+                CarryLedger.Claim(bot, it, "珍貴工具", "危機後放回原處", () => homes.ContainsKey(it));
+            }
+        }
+
         private static void ReturnItems(double now)
         {
             foreach (var pair in homes.ToList())
             {
                 var item = pair.Key;
                 var home = pair.Value;
-                if (item.Removed || home.Container?.Item == null || home.Container.Item.Removed || item.Container == home.Container.Item)
+                if (item.Removed || home.Container?.Item == null || home.Container.Item.Removed)
                 {
                     homes.Remove(item);
                     continue;
@@ -222,17 +235,15 @@ namespace CrewWorkPriorities
                 if (item.GetRootInventoryOwner() is not Character bot || !Config.IsManagedBot(bot) || Config.GetProfile(bot) == null ||
                     (item.Container != null && IsPrecious(item.Container)))
                 {
+                    if (home.Objective != null && item.GetRootInventoryOwner() is not Character && item.Container != null)
+                    {
+                        DebugConsole.NewMessage($"[CWP] {home.Bot?.Name} 把 {item.Name} 放回 {item.Container.Name} @ {Storage.HullName(item.Container.CurrentHull)}", Color.LightGreen);
+                    }
                     homes.Remove(item);
                     continue;
                 }
                 // Kept on purpose: the profile carries it.
                 if (Config.GetProfile(bot).Carry.Any(c => c.IsListed(item)) || Config.GetProfile(bot).Wear.Any(w => w.IsListed(item)))
-                {
-                    homes.Remove(item);
-                    continue;
-                }
-                // The ownership boundary (its home was recorded aboard, so this holds unless the item's record says otherwise).
-                if (!HomeScope.MayStore(item, home.Container.Item))
                 {
                     homes.Remove(item);
                     continue;
@@ -246,25 +257,29 @@ namespace CrewWorkPriorities
                     if (++home.Attempts >= MaxReturnAttempts)
                     {
                         homes.Remove(item);
-                        DebugConsole.NewMessage($"[CWP] {bot.Name} 無法把 {item.Name} 放回 {home.Container.Item.Name}，留在身上", Color.Orange);
+                        DebugConsole.NewMessage($"[CWP] {bot.Name} 無法把 {item.Name} 放回櫃子，留在身上（之後收納再收）", Color.Orange);
                         continue;
                     }
                     home.NextTry = now + ReturnRetry;
                 }
                 if (now < home.NextTry || !WorldState.IsAvailable(bot) || Escort.HasActiveOrders(manager)) { continue; }
                 if (Managed.Active(manager, out _) != null) { continue; }
-                if (!home.Container.Inventory.CanBePut(item))
+                // Its home by the storage plan (the ownership boundary is inside it), else the container it came from, if
+                // that is of its own place (its record says so unless it was carried across) and has room.
+                var target = Storage.HomeFor(item, bot);
+                if (target == null && HomeScope.MayStore(item, home.Container.Item) && home.Container.Inventory.CanBePut(item)) { target = home.Container; }
+                if (target == null)
                 {
                     homes.Remove(item);
-                    DebugConsole.NewMessage($"[CWP] {home.Container.Item.Name} 已滿，{bot.Name} 保留 {item.Name}", Color.Orange);
+                    DebugConsole.NewMessage($"[CWP] 沒有櫃子放得下 {item.Name}（{Storage.HomeReason(item)}），{bot.Name} 先留在身上（之後收納再收）", Color.Orange);
                     continue;
                 }
-                var objective = new AIObjectiveContainItem(bot, item, home.Container, manager)
+                var objective = new AIObjectiveContainItem(bot, item, target, manager)
                 {
                     RemoveEmpty = false,
                     AllowToFindDivingGear = false
                 };
-                Managed.Add(manager, objective, new ManagedInfo(GearKind.Return, $"{item.Name}→{home.Container.Item.Name}", Armory.Settings.ReturnPriority, Cond.None));
+                Managed.Add(manager, objective, new ManagedInfo(GearKind.Return, $"{item.Name}→{target.Item.Name}", Armory.Settings.ReturnPriority, Cond.None));
                 home.Objective = objective;
                 home.Bot = bot;
             }

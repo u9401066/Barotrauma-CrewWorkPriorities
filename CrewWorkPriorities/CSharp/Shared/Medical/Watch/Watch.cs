@@ -152,16 +152,19 @@ namespace CrewWorkPriorities
             Speak(now);
         }
 
-        /// <summary>One of the crew whose afflictions are watched: a living human of the player's team.</summary>
-        private static bool Patient(Character c) => c != null && !c.Removed && !c.IsDead && c.IsHuman && c.IsOnPlayerTeam && c.CharacterHealth != null;
+        /// <summary>
+        /// Someone whose afflictions are sampled: a patient with routine care (<see cref="Patients.Routine"/>: the crew, and
+        /// since 2.20.7 the passengers and the dwellers the crew treats, for the trends; nothing is watched on them, <see cref="Exempt"/>).
+        /// </summary>
+        private static bool Patient(Character c) => c != null && c.CharacterHealth != null && Patients.Routine(c);
 
         /// <summary>
         /// Nothing is watched on this patient: in danger otherwise (critical, urgent, down, off duty by Neurotrauma's
-        /// signs: something grows or rises), an escort passenger (rationed by Passengers instead), or a player while
+        /// signs: something grows or rises), a passenger or a dweller (rationed by Passengers instead), or a player while
         /// players="false".
         /// </summary>
         private static bool Exempt(Character c) =>
-            c.IsIncapacitated || Passengers.IsPassenger(c) || (!Settings.Players && Patients.IsPlayerPatient(c)) ||
+            c.IsIncapacitated || Patients.Outsider(c) || (!Settings.Players && Patients.IsPlayerPatient(c)) ||
             Triage.Critical(c) || Triage.Urgent(c) || Triage.VitalsOf(c).OffDuty;
 
         private static void Sample(Track t, double now, float strength)

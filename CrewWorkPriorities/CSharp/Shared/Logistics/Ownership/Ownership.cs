@@ -52,10 +52,12 @@ namespace CrewWorkPriorities
         /// TryPutItem overloads, the auto-equip path and a client's drag-and-drop on the server all pass here). Taken by a
         /// bot (or by nobody in particular): the item keeps its record or gets the place it came from. Stored by a bot into
         /// a container of its own place (or from away): the record goes, that place now says it. Moved by a player: the
-        /// record goes too (players decide what belongs where). Authority only; nothing while there's no own station.
+        /// record goes too (players decide what belongs where). Authority only; nothing while there's no own station. First of
+        /// all (with or without a station) the carry ledger writes down what comes onto a managed bot (<see cref="CarryLedger.Put"/>).
         /// </summary>
-        public static void PutPrefix(Inventory __instance, Item item, Character user)
+        public static void PutPrefix(Inventory __instance, Item item, int i, Character user)
         {
+            CarryLedger.Put(__instance, item, i, user);
             try
             {
                 if (!Config.Enabled || !Config.IsAuthority || item == null || item.Removed || HomeScope.Station == null || __instance == null) { return; }

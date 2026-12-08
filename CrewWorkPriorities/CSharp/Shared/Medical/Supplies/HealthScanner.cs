@@ -191,7 +191,7 @@ namespace CrewWorkPriorities
 
         public static string Summary() => !Settings.Enabled ? "健康掃描器：關閉" :
             $"健康掃描器：拿了 {fetched} 次、換頭盔 {helmets} 次｜醫官：" + string.Join("、", Character.CharacterList
-                .Where(c => !c.IsDead && WorldState.IsCaregiver(c) && c.IsOnPlayerTeam)
+                .Where(c => !c.IsDead && WorldState.IsCaregiver(c) && Patients.IsCrew(c))
                 .Select(c => Carried(c) is Item s ? $"{c.Name} {s.Name}{(NeedsBattery(s) ? $"（電池 {(Battery(s)?.ConditionPercentage ?? 0f):0}%）" : "")}" : $"{c.Name} 沒有"));
     }
 }

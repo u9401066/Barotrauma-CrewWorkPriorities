@@ -203,6 +203,7 @@ namespace CrewWorkPriorities
             if (Armory.IsIssued(old) || Tidy.IsGiven(old, character) || Tidy.IsLoadout(character, old)) { return; }
             if (Weapons.Get(old)?.Ranged != Weapons.Get(need.Specific)?.Ranged) { return; }
             haul.Add(old);
+            strays.Add(old);
             Escort.Log(character, $"換用 {need.Specific.Name}，{old.Name} 放回去（不帶兩把）");
         }
 

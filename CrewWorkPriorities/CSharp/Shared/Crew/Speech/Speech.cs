@@ -18,7 +18,7 @@ namespace CrewWorkPriorities
     /// A queued line is only said if the bot can still talk then. Lines go out through <see cref="Character.Speak"/>
     /// with their id, so vanilla's own lines with that id still wait.
     /// </summary>
-    internal static class Speech
+    internal static partial class Speech
     {
         internal static Module Register() => new Module("對話")
         {
@@ -149,6 +149,7 @@ namespace CrewWorkPriorities
             // crewlines="" turns it off.
             CrewLines = r.Ids("crewlines", CrewDefault);
             CrewLineHold = r.Float("crewhold", 120f, 1f, 3600f);
+            OwnLines = r.Bool("ownlines", true);
             QuietHold = r.Float("quiethold", 45f, 1f, 3600f);
             var quiet = new List<(Identifier, float)>();
             // quietlines="" lets every vanilla line through again.
@@ -165,56 +166,6 @@ namespace CrewWorkPriorities
                 quiet.Add((parts[0].ToIdentifier(), MathHelper.Clamp(hold, 1f, 3600f)));
             }
             QuietLines = quiet.ToArray();
-        }
-
-        /// <summary>A vanilla line one of ours says better (by its identifier): it isn't said. Set in App/Wiring.cs.</summary>
-        internal static Func<string, bool> Replaced = id => false;
-
-        /// <summary>
-        /// Character.Speak prefix: a vanilla line on the crew-wide list goes out once for everyone ("X's injuries are
-        /// minor" from every bot in turn otherwise); a quiet line once per prefix and hold for the whole crew; our own
-        /// lines and anything else pass.
-        /// </summary>
-        public static bool VanillaSpeakPrefix(Character __instance, string message, Identifier identifier)
-        {
-            try
-            {
-                if (sending || identifier.IsEmpty || string.IsNullOrEmpty(message) || !Config.IsAuthority) { return true; }
-                if (__instance == null || !__instance.IsBot || !__instance.IsOnPlayerTeam || __instance.SpeechImpediment >= 100f) { return true; }
-                string id = identifier.Value;
-                // Whoever made the kill says what it was and how far off.
-                if (Replaced(id))
-                {
-                    mutedQuiet++;
-                    return false;
-                }
-                if (CrewLines.Length == 0 && QuietLines.Length == 0) { return true; }
-                double now = Timing.TotalTime;
-                if (CrewLines.Any(prefix => id.StartsWith(prefix.Value, StringComparison.OrdinalIgnoreCase)))
-                {
-                    if (crewLineSaid.TryGetValue(identifier, out double last) && now - last < CrewLineHold * CooldownScale)
-                    {
-                        mutedVanilla++;
-                        return false;
-                    }
-                    if (crewLineSaid.Count > PruneAt) { crewLineSaid.Clear(); }
-                    crewLineSaid[identifier] = now;
-                    return true;
-                }
-                foreach (var (prefix, hold) in QuietLines)
-                {
-                    if (!id.StartsWith(prefix.Value, StringComparison.OrdinalIgnoreCase)) { continue; }
-                    if (quietSaid.TryGetValue(prefix, out double last) && now - last < hold * CooldownScale)
-                    {
-                        mutedQuiet++;
-                        return false;
-                    }
-                    quietSaid[prefix] = now;
-                    return true;
-                }
-                return true;
-            }
-            catch (Exception e) { ModLog.Error("Speech.VanillaSpeak", e); return true; }
         }
 
         /// <summary>Names only (Enum.TryParse also takes numbers and comma lists).</summary>

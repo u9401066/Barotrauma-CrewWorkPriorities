@@ -70,23 +70,18 @@ namespace CrewWorkPriorities
         {
             string room = Storage.HullName(hull) + (rooms > 1 ? $"等 {rooms} 個房間" : "");
             float oxygen = hull.OxygenPercentage;
-            Machine machine = null;
-            float level = float.MaxValue;
-            foreach (var m in machines.Where(m => m.Oxygen && m.Sub == station))
-            {
-                float l = FuelLevel(m, out _);
-                if (l < level)
-                {
-                    level = l;
-                    machine = m;
-                }
-            }
+            // The room's own oxygen machine (2.20.7: the line named the emptiest one anywhere in the station, in a room
+            // that had none at all), the emptiest if it has several.
+            var machine = RoomMachine(station, hull, out float level);
+            bool stationHasOne = machines.Any(m => m.Oxygen && m.Sub == station);
             Character speaker;
             string text;
             if (machine == null)
             {
                 speaker = Speech.Anyone(c => HomeScope.SpeaksFor(c, station), HomeScope.Available);
-                text = $"哨站{room}氧氣只剩 {oxygen:0}%，這裡沒有供氧的機器，大家回船上或戴面罩！";
+                text = stationHasOne
+                    ? $"哨站{room}氧氣只剩 {oxygen:0}%，這個房間沒有自己的供氧機器（只靠隔壁的空氣），大家回船上或戴面罩！"
+                    : $"哨站{room}氧氣只剩 {oxygen:0}%，哨站沒有供氧的機器，大家回船上或戴面罩！";
             }
             else
             {
@@ -108,6 +103,27 @@ namespace CrewWorkPriorities
             }
             Log(HomePlace.Station, $"{room} 氧氣 {oxygen:0}%（{people} 人在最差的那間）：{text}", Color.Orange);
             Speech.Say(speaker, Talk.Alert, Topic.Damage, text, $"cwphomeair{station.ID}", 60f, crew: true);
+        }
+
+        /// <summary>The oxygen machine in this very room (the emptiest of several), or null when the room has none of its own (the smoke check asks).</summary>
+        internal static Item RoomMachineItem(Hull hull, out float level) => RoomMachine(hull?.Submarine, hull, out level)?.Item;
+
+        /// <summary>The oxygen machine in this very room of <paramref name="sub"/> (the emptiest of several), or null; <paramref name="level"/>: what is left in it.</summary>
+        private static Machine RoomMachine(Submarine sub, Hull hull, out float level)
+        {
+            Machine machine = null;
+            level = float.MaxValue;
+            if (hull == null) { return null; }
+            foreach (var m in machines.Where(m => m.Oxygen && m.Sub == sub && !m.Item.Removed && m.Item.CurrentHull == hull && m.Container.Inventory != null))
+            {
+                float l = FuelLevel(m, out _);
+                if (l < level)
+                {
+                    level = l;
+                    machine = m;
+                }
+            }
+            return machine;
         }
 
         /// <summary>"｜哨站房間氧氣最低 X 45%（2 人）" for the reports (empty without a station that counts).</summary>

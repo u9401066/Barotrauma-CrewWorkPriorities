@@ -105,5 +105,40 @@ namespace CrewWorkPriorities
         /// fuel included, is Normal and stays within its place.
         /// </summary>
         internal static DrawNeed NeedOf(bool critical) => critical ? DrawNeed.Critical : DrawNeed.Normal;
+
+        /// <summary>
+        /// 2.20.7, fuel nothing refills (a generator's ethanol): due when empty, or once it would run out within
+        /// <paramref name="fuelLead"/> seconds at the measured burn; with no burn measured (or the lead off) below
+        /// <paramref name="threshold"/>. 2.20.5/6 took it out at 25 %, and that quarter bottle was never used again.
+        /// </summary>
+        internal static bool FuelDue(float level, float threshold, float secondsLeft, float fuelLead) =>
+            level <= 0f || (fuelLead > 0f && !float.IsPositiveInfinity(secondsLeft) ? secondsLeft <= fuelLead : level < threshold);
+
+        /// <summary>
+        /// The level at which fuel nothing refills is due again (for "is this spare worth it"): what the lead takes at the
+        /// measured burn, never below the threshold.
+        /// </summary>
+        internal static float FuelDueLevel(float threshold, float rate, float fuelLead) =>
+            fuelLead > 0f && rate > MinRate ? Math.Max(threshold, rate * fuelLead) : threshold;
+
+        /// <summary>
+        /// A spare of fuel nothing refills is worth the trip when it lasts clearly past the next due point
+        /// (<paramref name="wantAbove"/> + <see cref="SpareMargin"/>) and is clearly fuller than what is in: a bottle left at
+        /// a quarter is used, not just the full ones.
+        /// </summary>
+        internal static bool FuelSpareWorth(float spare, float current, float wantAbove) =>
+            spare >= Math.Max(wantAbove, current) + SpareMargin;
+
+        /// <summary>
+        /// Which spare of fuel nothing refills first: the emptiest worth it (partly used bottles are used up first, a
+        /// full one keeps), the nearer among about as empty ones.
+        /// </summary>
+        internal static float FuelSpareScore(float condition, float distance) => -condition - Math.Min(distance / 1000f, 9f);
+
+        /// <summary>
+        /// Leaving home (2.20.7): a station machine below its leave level (&lt;Refuel leaveoxygen leavefuel&gt;, 0 = off) is
+        /// topped up even though it isn't due, so the saved station holds out until the next visit.
+        /// </summary>
+        internal static bool TopUpDue(float level, float leave) => leave > 0f && level < leave;
     }
 }

@@ -17,7 +17,11 @@ AIObjectiveRepairItem|GetPriority|*|RepairRules|postfix=DamageControlPriorityPos
 AIObjectiveFixLeak|GetPriority|*|RepairRules|postfix=DamageControlPriorityPostfix
 AIObjectiveRepairItem|CheckObjectiveState|*|RepairRules|postfix=TriagePostfix
 AIObjectiveRepairItems|OnObjectiveCompleted|AIObjective,Item|RepairRules|prefix=RepairCompletedPrefix
+AIObjective|CalculatePriority|*|RepairRules|postfix=OverhaulPriorityPostfix
 RepairTool|CalculateReach|*|WeldReach|postfix=ReachPostfix
+AIObjectiveRescue|GiveTreatment|Single|Resuscitation|prefix=GiveTreatmentPrefix;postfix=GiveTreatmentPostfix
+AIObjectiveRescue|ApplyTreatment|*|Resuscitation|postfix=ApplyTreatmentPostfix
+AIObjectiveRescue|OnAbandon|*|Resuscitation|postfix=RescueAbandonPostfix
 AIObjectiveRescueAll|IsValidTargetForAI|*|FirstAidRules|postfix=RescueValidTargetPostfix
 AIObjectiveRescueAll|IsValidTarget|Character,Character,Boolean&,Boolean|FirstAidRules|postfix=RescueTargetPostfix
 AIObjectiveRescue|CheckObjectiveState|*|FirstAidRules|prefix=RescueDonePrefix
@@ -50,6 +54,7 @@ AIObjectiveManager|CreateObjective|Order,Single,Boolean|Escort|prefix=CreateObje
 AIObjectiveCombat|Move|Single|Escort|prefix=CombatMovePrefix
 Item|Drop|Character,Boolean,Boolean,Boolean|Escort|prefix=DropPrefix;postfix=DropPostfix
 AIObjectiveManager|HasOrders||Escort|postfix=HasOrdersPostfix
+AIObjectiveManager|SetOrder|Order,Boolean|Escort|prefix=SetOrderPrefix;postfix=SetOrderPostfix
 AIObjectiveReturn|FindAirlockHull||Trail|prefix=FindAirlockPrefix
 AIObjectiveGoTo|Act|Single|Travel|prefix=GoToActPrefix
 AIObjectiveGoTo|SeekGaps|Single|Travel|postfix=SeekGapsPostfix
@@ -89,6 +94,7 @@ IndoorsSteeringManager|GetDiffAndAdvance|*|Swimming|prefix=AdvancePrefix;postfix
 Ragdoll|UpdateRagdoll|*|Swimming|prefix=RagdollPrefix;postfix=RagdollPostfix
 IndoorsSteeringManager|GetNodePenalty|*|SelfRescue|postfix=NodePenaltyPostfix
 CharacterInventory|TryPutItem|Item,Int32,Boolean,Boolean,Character,Boolean,Boolean,Boolean,Boolean,Boolean|Tidy|postfix=GivenPostfix
+AIController|TakeItem|*|CarryLedger|prefix=TakeItemPrefix
 AIObjectiveCombat|UseWeapon|*|CloseCombat|prefix=UseWeaponPrefix;postfix=UseWeaponPostfix
 RangedWeapon|Use|Single,Character|CloseCombat|prefix=RangedUsePrefix
 AIObjectiveCombat|GetWeaponPriority|*|CloseCombat|postfix=WeaponPriorityPostfix

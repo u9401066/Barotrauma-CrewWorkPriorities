@@ -67,6 +67,8 @@ namespace CrewWorkPriorities
             // Both start at nothing and grow from something else.
             Add(health, health.BloodlossAffliction, p => p.Blood, blood: true);
             if (c.NeedsOxygen) { Add(health, health.oxygenLowAffliction, p => p.Oxygen, blood: false); }
+            // 2.20.7: in arrest, Neurotrauma's hypoxemia and brain damage grow by its own rules (no affliction file says how).
+            var arrest = ArrestRates.For(c, health, parts);
 
             float vitality = Vitality(health, null);
             // What its numbers don't explain (a mod's own vitality, say) stays as it is.
@@ -106,7 +108,8 @@ namespace CrewWorkPriorities
                     {
                         var p = parts[i];
                         float rate = 0f;
-                        if (p.Oxygen)
+                        if (arrest != null && arrest.Rate(p.Affliction, parts, out float grown)) { rate = grown; }
+                        else if (p.Oxygen)
                         {
                             // Strength is the missing oxygen. CPR, a mask or air turn it round: nobody helps in this forecast.
                             rate = down ? Math.Max(0.1f, 1f - oxygenResist)

@@ -101,7 +101,7 @@ namespace CrewWorkPriorities
                 case JobKind.Batch:
                     made++;
                     // A device counts toward the round's limit once it turns up (SettleBatches), not if the fabricator cancels it.
-                    if (MedicalKnowledge.IsDevice(j.Item)) { pending[j.Item] = new Batch { Fab = j.Batch.Fabricator, Recipe = j.Batch.Recipe, Before = j.Before }; }
+                    if (MedicalKnowledge.IsReusable(j.Item)) { pending[j.Item] = new Batch { Fab = j.Batch.Fabricator, Recipe = j.Batch.Recipe, Before = j.Before }; }
                     // Started, not finished: the item turns up when the fabricator is done; don't start it again before.
                     skip[j.Target] = now + Settle;
                     float batch = j.Batch.Fabricator.GetRequiredTime(j.Batch.Recipe, j.Bot);

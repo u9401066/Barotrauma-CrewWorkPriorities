@@ -29,13 +29,13 @@ rework of how NPC crewmates see, decide and act. The name stayed.
 | --- | --- |
 | **Work** | Each job (or a single character) has its own list of work in order of importance. When nobody is left for something, others step in, so the reactor, repairs and first aid are always covered. Bots keep themselves stocked and switch to better gear they find aboard. |
 | **Awareness** | Bots only react to what the crew saw, heard, was told over the radio, learned from an alarm or noticed through skill. They no longer know everything. |
-| **Combat** | Someone keeps watch at a turret while under way. Before monsters are in range, the crew goes to battle stations and reports their direction. Against bosses, every turret is manned, and everyone puts on a suit before it hits. Gunners move to the side under threat, and others bring ammo. Weapons are chosen by the ammo available, everyone keeps a sidearm, and weapons are handed out when the sub is boarded, even from locked cabinets. Bots handle husks carefully and avoid hitting crewmates at close range. They also cheer kills and say from how far away. |
-| **Damage control** | Leaks and repairs start with the most important rooms. Flooding rooms are closed off. Only as many bots fight a fire as needed, and they refill the brackets afterwards. One bot is in charge of the reactor and swaps fuel rods one at a time, before they run out. Foam grenades go to clusters of breaches. When water comes in, everyone puts on diving gear, and puts it away again afterwards. |
-| **First aid** | The crew works out how long each patient has left and treats the most urgent first. Medics reach patients behind the line. Badly wounded bots pull back to a medic instead of fighting on. Bots help each other with masks, oxygen and jammed doors, rescue people who are down outside, and watch for painkiller overdoses. |
+| **Combat** | Someone keeps watch at a turret while under way. Before monsters are in range, the crew goes to battle stations and reports their direction. Against bosses, every turret is manned, and everyone puts on a suit before it hits. The watch moves to a turret that can aim at the threat, battle stations seat every gunner in one plan, and others bring ammo. Weapons are chosen by the ammo available, everyone keeps a sidearm, and weapons are handed out when the sub is boarded, even from locked cabinets. Bots handle husks carefully and avoid hitting crewmates at close range. They also cheer kills and say from how far away. |
+| **Damage control** | Leaks and repairs start with the most important rooms. Flooding rooms are closed off. Only as many bots fight a fire as needed, and they refill the brackets afterwards. One bot is in charge of the reactor and uses leftover fuel rods up before taking a new one. Foam grenades go to clusters of breaches. When water comes in, everyone puts on diving gear, and puts it away again afterwards. |
+| **First aid** | The crew works out how long each patient has left and treats the most urgent first. Medics reach patients behind the line. Badly wounded bots pull back to a medic instead of fighting on. Passengers, mission survivors and your station's people are patients like the crew. Someone in cardiac arrest gets CPR and life-savers where they lie. Bots help each other with masks, oxygen and jammed doors, rescue people who are down outside, and watch for painkiller overdoses. |
 | **Outside** | Guards, medics and helpers can come with you. They suit up, follow, keep formation, fight, treat, mine, collect things and carry lights. Others haul things home or go mining by themselves. Everyone finds the way back, even out of caves. |
 | **Exploring** | Take several escorts into wrecks, ruins and beacon stations. They follow where vanilla has no path, avoid fire, gas, traps and deadly pressure, and watch everyone's air. They cut welded doors open if no drier room would flood, and treat or drag out anyone who goes down. |
 | **Teamwork** | Skilled bots take over difficult jobs. Others bring supplies (welding fuel, oxygen, medicine for the medic, ammo for an empty gun), carry the wounded to the medic, clear the way for someone who's stuck, and lend tools or weapons that aren't in any cabinet. Away from the sub, you're told when something goes wrong aboard. |
-| **Logistics** | Things are stored by zone: medical, workshop, engineering, airlock, armory and cargo, crates on shelves included. Bots clear the floor, use their pockets and bags, choose better outfits and faster tools, and recharge tanks and batteries. Before departure, they report what's missing, and the helm gives you a safety check. |
+| **Logistics** | Every kind of item has one home cabinet, chosen by zone (medical, workshop, engineering, airlock, armory, cargo), and scattered stock is gathered there. Bots clear the floor, give back what nobody needs, use their pockets and bags, choose better outfits and faster tools, recharge tanks and batteries, and recycle empties and spent rods. Docked, they look after home: worn devices, a maintenance round, the station's spares. Before departure, they report what's missing, and the helm gives you a safety check. |
 | **Navigation** | Smoother swimming. Stuck bots free themselves by taking another route, cutting through a door or asking for help. They press the right button, don't shut hatches on anyone, and close ways out that were left open. Someone takes the helm while you're away. |
 
 You can turn off almost every feature in `priorities.xml` ([settings](#settings)).
@@ -67,7 +67,7 @@ Your own orders always come before automatic work.
   folder first** (keep a copy of `priorities.xml` if you've changed it). If old source files stay behind, the mod
   won't load.
 
-**Did it work?** When the game starts, the console shows `[CWP] 已載入設定 … 51/51 段模組設定、0 個警告`. Once the first round
+**Did it work?** When the game starts, the console shows `[CWP] 已載入設定 … 72/73 段模組設定、0 個警告` (the one left out is the retired `<HomePort>`). Once the first round
 starts, `[CWP 相容]` lists any other mods that change the same methods. If both lines are missing, LuaCs isn't enabled
 or may not run C#. If it says `Compilation failed`, the game and LuaCs versions probably don't match.
 
@@ -110,7 +110,8 @@ of replacing them. For a job from a mod, add a `<Job>` line. If CWP gets a modde
 | `cwp_medreport` | The crew's health right now: what each patient has, what the medic will use or what medicine is missing and how to get it (also said on the radio) |
 | `cwp_perf` | How much server time each feature takes |
 | `cwp_ready` | What's missing before departure: fuel, ammo, diving gear, medicine, repairs |
-| `cwp_storage` | Which zone each cabinet belongs to, and why |
+| `cwp_storage` | Which zone each cabinet belongs to and why, and each kind's main cabinet; `cwp_storage home <kind> <id>` chooses another (`auto` to undo) |
+| `cwp_carry` | What each bot carries and who wants it (owner, reason, how long); what nobody wants is given back. `cwp_carry <name>` for one bot |
 | `cwp_catalog` | Writes `catalog.txt`: how every item was classified, modded ones included |
 | `cwp_trace` | Turns job tracking on or off: the console log shows every change of job, and why nobody handles a problem |
 | `cwp_reload` | Loads `priorities.xml` again |
@@ -135,7 +136,7 @@ for mod authors, and how to find out why an item isn't used (`cwp_meditems`, `cw
 
 ## How it works
 
-CWP is a C# plugin that LuaCs compiles when the game starts. It patches 83 vanilla methods with
+CWP is a C# plugin that LuaCs compiles when the game starts. It patches 86 vanilla methods with
 [Harmony](https://harmony.pardeike.net/). Whenever vanilla ranks a bot's jobs again, each feature gets a turn:
 
 ```text

@@ -39,6 +39,8 @@ namespace CrewWorkPriorities
             public static float Gap = 45f;
             /// <summary>With nothing to give, the caregiver stays by the bed or the worst patient.</summary>
             public static bool Standby = true;
+            /// <summary>2.20.7: a passenger's or dweller's death is reported too, with the care of their last minute (false: only the crew's).</summary>
+            public static bool Outsiders = true;
 
             public static void Load(SectionReader r)
             {
@@ -47,6 +49,7 @@ namespace CrewWorkPriorities
                 Interval = r.Float("interval", 180f, 0f, 1800f);
                 Gap = r.Float("gap", 45f, 10f, 600f);
                 Standby = r.Bool("standby", true);
+                Outsiders = r.Bool("outsiders", true);
             }
         }
 
@@ -179,7 +182,7 @@ namespace CrewWorkPriorities
             if (medic == null) { return list; }
             foreach (var c in Character.CharacterList)
             {
-                if (c.Removed || c.IsDead || !c.IsHuman || !c.IsOnPlayerTeam || c.CharacterHealth == null || Triage.Held(c) || !Reportable(c)) { continue; }
+                if (c.Removed || c.IsDead || !c.IsHuman || !global::CrewWorkPriorities.Patients.IsCrew(c) || c.CharacterHealth == null || Triage.Held(c) || !Reportable(c)) { continue; }
                 list.Add(EntryOf(c, medic));
             }
             return list.OrderByDescending(e => e.Down).ThenByDescending(e => e.Level).ThenBy(e => Triage.Rank(e.Patient)).ToList();

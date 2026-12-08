@@ -293,6 +293,29 @@ namespace CrewWorkPriorities
             return missing;
         }
 
+        /// <summary>
+        /// Another planner's batch or salvage run has this item on its list (2.20.7: the empties' recycling reserves its
+        /// materials the same way): a bot's live <see cref="AIObjectiveFabricate"/> with it among its ingredients, or an
+        /// <see cref="AIObjectiveSalvage"/> taking it to the deconstructor.
+        /// </summary>
+        internal static bool Claimed(Item item) => item != null && ClaimedItems().Contains(item);
+
+        /// <summary>Every item <see cref="Claimed"/> now (a new set: the caller may add to it).</summary>
+        internal static HashSet<Item> ClaimedItems()
+        {
+            var claimed = new HashSet<Item>();
+            foreach (var c in Character.CharacterList)
+            {
+                if (c.Removed || c.IsDead || c.AIController is not HumanAIController ai) { continue; }
+                foreach (var objective in ai.ObjectiveManager.Objectives)
+                {
+                    if (objective is AIObjectiveFabricate f && !f.Started && !f.Abandon) { claimed.UnionWith(f.Ingredients); }
+                    if (objective is AIObjectiveSalvage s && !s.Abandon && s.Source != null) { claimed.Add(s.Source); }
+                }
+            }
+            return claimed;
+        }
+
         /// <summary>How many of this item fabricators aboard are making right now.</summary>
         internal static int Making(Identifier item) => Making(Fabricators(), item);
 

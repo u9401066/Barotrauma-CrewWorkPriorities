@@ -1,13 +1,15 @@
 using Barotrauma;
 using Barotrauma.Items.Components;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// Brings the ingredients to a fabricator and starts one batch (the fabricator finishes it on its own). Why it
-    /// couldn't is in <see cref="Failure"/> (null when it was only called away).
+    /// Brings the ingredients to a fabricator and starts one batch (the fabricator finishes it on its own), or with
+    /// <see cref="Batches"/> above 1 as many as the ingredients put into its input make (2.20.7: the empties' recycling).
+    /// Why it couldn't is in <see cref="Failure"/> (null when it was only called away).
     /// </summary>
     internal sealed class AIObjectiveFabricate : AIObjective
     {
@@ -21,6 +23,10 @@ namespace CrewWorkPriorities
         private readonly List<Item> ingredients;
         public string Failure;
         public bool Started;
+        /// <summary>Batches wanted (the ingredients hold that many sets); 1 for every caller before 2.20.7.</summary>
+        public int Batches = 1;
+        /// <summary>Batches the fabricator was set to make when it started (only the complete sets that fit in its input).</summary>
+        public int BatchesStarted { get; private set; }
         private AIObjectiveGetItem getItem;
         private Item fetching;
         private AIObjectiveGoTo goTo;
@@ -121,7 +127,9 @@ namespace CrewWorkPriorities
                 Fail("材料不符");
                 return;
             }
-            Fabricator.amountRemaining = 1;
+            // Further batches take their ingredients from the input only (the bot doesn't stay at the machine).
+            BatchesStarted = Batches <= 1 ? 1 : Math.Max(1, Math.Min(Batches, SetsIn(input)));
+            Fabricator.amountRemaining = BatchesStarted;
             Fabricator.StartFabricating(Recipe, character);
             if (selected) { character.SelectedItem = null; }
             if (Fabricator.fabricatedItem != Recipe)
@@ -133,6 +141,29 @@ namespace CrewWorkPriorities
             Started = true;
             IsCompleted = true;
             Fabrication.NoteBatch(Fabricator, Recipe);
+        }
+
+        /// <summary>The ingredients this batch is carrying or putting in (reserved: no other planner takes them).</summary>
+        public IReadOnlyList<Item> Ingredients => ingredients;
+
+        /// <summary>How many complete sets of the recipe's ingredients lie in the input (at most <see cref="Batches"/>).</summary>
+        private int SetsIn(Inventory input)
+        {
+            var used = new HashSet<Item>();
+            var inside = input.AllItems.ToList();
+            for (int n = 0; n < Batches; n++)
+            {
+                foreach (var req in Recipe.RequiredItems)
+                {
+                    for (int k = 0; k < req.Amount; k++)
+                    {
+                        var item = inside.FirstOrDefault(i => !used.Contains(i) && req.MatchesItem(i) && req.IsConditionSuitable(i.ConditionPercentage));
+                        if (item == null) { return n; }
+                        used.Add(item);
+                    }
+                }
+            }
+            return Batches;
         }
 
         public override void Reset()

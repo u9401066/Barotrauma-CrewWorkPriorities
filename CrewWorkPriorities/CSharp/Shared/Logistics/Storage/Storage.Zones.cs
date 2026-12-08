@@ -51,46 +51,8 @@ namespace CrewWorkPriorities
             return Zone.None;
         }
 
-        // ---------------- recharging and refilling ----------------
-
-        private static readonly Identifier OxygenRefillerTag = "oxygentankrefiller".ToIdentifier();
-        private static readonly Identifier BatteryRechargerTag = "batterycellrecharger".ToIdentifier();
-        private static readonly Identifier RefillableOxygenTag = "refillableoxygensource".ToIdentifier();
-        private static readonly Identifier MobileBatteryTag = "mobilebattery".ToIdentifier();
-        /// <summary>A tank or cell below this (%) goes to a shelf or dock that tops it up.</summary>
         private static readonly Identifier DespawnContainer = "despawncontainer".ToIdentifier();
-        internal const float RefillBelow = 95f;
-        /// <summary>A trip of its own to a shelf/dock only below this (put away anyway: below <see cref="RefillBelow"/>).</summary>
-        internal const float RefillTripBelow = 80f;
-
-        /// <summary>An oxygen tank the tank shelves / oxygen generator refill, or a battery cell the charging docks charge.</summary>
-        internal static bool IsRefillable(Item item, out bool battery)
-        {
-            battery = false;
-            if (item == null) { return false; }
-            if (item.HasTag(RefillableOxygenTag)) { return true; }
-            battery = item.HasTag(MobileBatteryTag);
-            return battery;
-        }
-
-        /// <summary>A tank shelf, oxygen generator or charging dock for this kind of refillable (any mod using vanilla's tags).</summary>
-        internal static bool IsRefiller(Item container, bool battery) =>
-            container != null && !container.NonInteractable && container.HasTag(battery ? BatteryRechargerTag : OxygenRefillerTag);
-
-        /// <summary>Wants topping up: a refillable below <see cref="RefillBelow"/>.</summary>
-        internal static bool NeedsRefill(Item item, out bool battery) => IsRefillable(item, out battery) && item.ConditionPercentage < RefillBelow;
-
-        /// <summary>
-        /// A spent tank or cell belongs where it gets refilled (the shelf or dock, ×8), not back into a cabinet or into
-        /// a stored suit or lamp (×0.25), where the next one to grab it gets an empty one.
-        /// </summary>
-        private static float RefillFactor(Item container, Item item)
-        {
-            if (!NeedsRefill(item, out bool battery)) { return 1f; }
-            var root = container.RootContainer ?? container;
-            if (IsRefiller(container, battery)) { return 8f; }
-            return root != container || container.GetComponent<Wearable>() != null || container.GetComponent<Pickable>() != null ? 0.25f : 1f;
-        }
+        private static readonly Identifier MobileContainerTag = "mobilecontainer".ToIdentifier();
 
         /// <summary>Zones that are a fair second choice ("loose but orderly").</summary>
         private static bool Fallback(Zone want, Zone have) => want switch
@@ -172,15 +134,26 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// A cabinet, locker, shelf or crate of our sub standing in a room, or a crate on a shelf (<see cref="ShelfOf"/>);
-        /// not a device, not inside another inventory.
+        /// not a device, not inside another inventory. The crew sub's only (other features ask this); the storage map
+        /// uses <see cref="IsHomeStorage"/>.
         /// </summary>
-        internal static bool IsStorage(Item item)
+        internal static bool IsStorage(Item item) => StorageAt(item, WorldState.IsCrewSub(item?.Submarine));
+
+        /// <summary>
+        /// <see cref="IsStorage"/> anywhere at home (the sub, and our station while it is joined), and real storage
+        /// furniture only: nothing worn (a backpack or suit some mod tags as a container) and no carried kit (toolbox,
+        /// medkit: "mobilecontainer").
+        /// </summary>
+        internal static bool IsHomeStorage(Item item) =>
+            item != null && StorageAt(item, HomeScope.IsHome(item.Submarine)) && item.GetComponent<Wearable>() == null && !item.HasTag(MobileContainerTag);
+
+        private static bool StorageAt(Item item, bool home)
         {
-            if (item.Removed || item.CurrentHull == null || item.Illegitimate) { return false; }
+            if (item == null || !home || item.Removed || item.CurrentHull == null || item.Illegitimate) { return false; }
             if (item.ParentInventory != null && ShelfOf(item) == null) { return false; }
             // Decoration (a cabinet sprite nobody can open) isn't storage.
             if (item.NonInteractable || item.HiddenInGame) { return false; }
-            if (!WorldState.IsCrewSub(item.Submarine) || item.GetComponent<ItemContainer>() == null) { return false; }
+            if (item.GetComponent<ItemContainer>() == null) { return false; }
             if (item.GetComponent<Fabricator>() != null || item.GetComponent<Deconstructor>() != null || item.GetComponent<Reactor>() != null ||
                 item.GetComponent<Turret>() != null || item.GetComponent<Engine>() != null || item.GetComponent<Steering>() != null)
             {

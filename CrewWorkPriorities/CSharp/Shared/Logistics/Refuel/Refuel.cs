@@ -73,7 +73,8 @@ namespace CrewWorkPriorities
             stationSince = double.NaN;
             sparesAt = double.NegativeInfinity;
             arrivalSaid = false;
-            swapped = failedSwaps = 0;
+            swapped = failedSwaps = toppedUp = 0;
+            leaving = recallSaid = false;
             HomeScope.SubRefuelOpen = false;
         }
 
@@ -109,6 +110,8 @@ namespace CrewWorkPriorities
                 if (jobs.TryGetValue(machine.Item, out var job)) { Release(machine.Item, job, "哨站已經不算家（船離開、也沒人留下）"); }
                 machines.Remove(machine);
             }
+            // Leaving home: whether the station's machines are topped up this second (2.20.7).
+            UpdateLeaving();
             // Each machine assessed once (its burn measured), then tended in the home order.
             var assessed = machines.Select(m => (Machine: m, State: Assess(m, now))).ToList();
             HomeScope.SubRefuelOpen = assessed.Any(a => a.Machine.Place == HomePlace.Sub && !a.State.Critical && a.State.Wanted && a.State.Due &&
@@ -188,7 +191,7 @@ namespace CrewWorkPriorities
                 if (list.Count > 0) { parts.Add($"{(place == HomePlace.Station ? $"哨站 {HomeScope.StationName(HomeScope.Station)}" : "船")}：{string.Join("、", list.Select(MachineText))}"); }
             }
             string running = jobs.Count == 0 ? "" : $"｜進行中：{string.Join("、", jobs.Select(j => $"{j.Value.Bot.Name} → {j.Key.Name}{(j.Value.Objective.Critical ? "（維生）" : "")}"))}";
-            return $"機器換燃料{mode}：{string.Join("；", parts)}{LowestText()}｜換了 {swapped} 次、沒換成 {failedSwaps} 次{running}";
+            return $"機器換燃料{mode}：{string.Join("；", parts)}{LowestText()}｜換了 {swapped} 次（其中離家補滿 {toppedUp} 次）、沒換成 {failedSwaps} 次{running}";
         }
     }
 }

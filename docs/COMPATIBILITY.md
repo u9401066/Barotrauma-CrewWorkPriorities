@@ -22,13 +22,13 @@ CWP stops loading the console shows `Package Error: Crew Work Priorities: Compil
   what they hold and where they are, exits by doors and openings. `cwp_catalog` writes how every item was classified;
   `<Weapon>` in `priorities.xml` fixes a misrecognised weapon. Every area in detail, with what isn't automatic:
   [MOD-ITEMS](MOD-ITEMS.md).
-- **Behaviour only, in isolated patches.** Harmony patches on 83 game methods, all bot behaviour (objective priorities and
+- **Behaviour only, in isolated patches.** Harmony patches on 86 game methods, all bot behaviour (objective priorities and
   validity, combat, rescue, steering, storage). A feature's error is caught and logged without stopping the others;
   a game method that no longer exists only disables that one patch.
 - **Server-side.** All of it runs where the bots are simulated (the server, or single player). Client-only mods
   (rendering, HUD, performance plugins) don't touch it.
 - **Every feature can be switched off** (`enabled="false"` in its section) if it clashes with another mod.
-- **Compatibility report.** At the first round start: `[CWP 相容] CWP 改了 83 個原版方法；…` lists other mods (C# and
+- **Compatibility report.** At the first round start: `[CWP 相容] CWP 改了 86 個原版方法；…` lists other mods (C# and
   Lua) that patch the same methods; `cwp_compat` shows it any time.
 
 ## Tested with
@@ -54,7 +54,8 @@ the same way:
 
 - **Storage zones** come from room names, cabinet labels and the devices in each room (medical, engineering, command,
   ways out, armory, cargo). The console line `[CWP 收納] 分區：…` at round start shows how the sub was zoned;
-  `cwp_storage` lists every cabinet.
+  `cwp_storage` lists every cabinet. Each kind of stock gets one main cabinet per place (a `cwphome:` tag saved with the
+  sub; `cwp_storage home` changes it), and one plain cabinet by the workshop is the empties bin (`<Empties bin>`).
 - **Turrets** are scanned with their periscopes or controllers, loaders and firing arcs (re-scanned every 10 s); the
   watch and battle stations use whatever the sub has.
 - **Ways out**: doors and hatches to the sea, docking ports that aren't docked, moonpools and open shafts.
@@ -104,6 +105,8 @@ What can differ from sub to sub:
 - Bot chat lines and console logs are in Traditional Chinese (English lines in progress).
 - Exploring (2.14.0) has been tested with one wreck, one beacon station and one ruin, on a server with no players connected.
   Hostile outposts, Thalamus, automatic turrets and real players haven't been tested. See the changelog for details.
+- Turrets: CWP seats the watch and the gunners at a turret that can aim at the threat, but vanilla still picks the
+  target and bots only fire within a turret's AI range (35 m), whatever the sonar shows.
 - Wrecks: only items lying loose can be ordered to be hauled (items in cabinets can't be clicked in the world).
 
 ## Reporting a problem

@@ -24,7 +24,12 @@ namespace CrewWorkPriorities
     /// first, then searches only that side: the sub's stock is out of reach for a patient in the station), by the ownership
     /// boundary for a rescue (<see cref="HomeScope.RescueSource"/>): the station's medicine for a crewmate there only while
     /// none of the crew's own can be had on that side, so the gate never sends a rescuer to a patient whose medicine its
-    /// search can't find (the give-up loop).
+    /// search can't find (the give-up loop). 2.20.7: one verdict for the gate, the rationing and the retry. Who needs no item
+    /// (<see cref="Patients.NeedsNoItem"/>) is always urgent (<see cref="Patients.IsUrgent"/>), so no rationing or reserve
+    /// empties the list the rescuer finds there (play 12-08: a passenger down with hypoxemia at 100 was let through here,
+    /// stripped of every treatment by the passengers' rationing, given up and taken on again sixteen times); and the
+    /// first-aid retry takes a patient off the ignore list only when this gate would let the rescuer go now
+    /// (<see cref="Retry"/>, "[CWP 急救] X 再去處理 Y").
     /// </summary>
     internal static class RescueGate
     {
@@ -57,7 +62,7 @@ namespace CrewWorkPriorities
         /// <summary>Items aboard by identifier, rebuilt every <see cref="CacheTime"/> (one pass instead of one per question).</summary>
         private static readonly Dictionary<Identifier, List<Item>> aboard = new Dictionary<Identifier, List<Item>>();
         private static double aboardAt = double.NegativeInfinity;
-        private static int skipped, waits;
+        private static int skipped, waits, retries;
 
         public static void Reset()
         {
@@ -68,7 +73,8 @@ namespace CrewWorkPriorities
             notedReason.Clear();
             aboard.Clear();
             aboardAt = double.NegativeInfinity;
-            skipped = waits = 0;
+            retried.Clear();
+            skipped = waits = retries = 0;
         }
 
         /// <summary>From the first-aid target check, once it said yes: whether this managed bot really goes.</summary>
@@ -78,7 +84,7 @@ namespace CrewWorkPriorities
             // Down or out of breath: CPR and dragging need no item; nor does Neurotrauma's respiratory or cardiac arrest at any
             // vitality (play 13:59: the man in respiratory arrest was "fine" at 73 %). A passenger nobody has looked over yet:
             // the medic goes to look.
-            if ((patient.IsIncapacitated && !Triage.Seizing(patient)) || patient.Oxygen < 0f || Triage.VitalsOf(patient).Arrest || (Passengers.IsCared(patient) && !Passengers.Charted(patient))) { return true; }
+            if (Patients.NeedsNoItem(patient) || (Passengers.TreatedNow(patient) && !Passengers.Charted(patient))) { return true; }
             double now = Timing.TotalTime;
             var key = (rescuer, patient);
             // A watch that turned to "treat" since (Watch: rising, too big, not shrinking) doesn't wait for the pause or the cache.
@@ -101,6 +107,28 @@ namespace CrewWorkPriorities
                 }
             }
             return known.Can;
+        }
+
+        private static readonly Dictionary<(Character, Character), double> retried = new Dictionary<(Character, Character), double>();
+
+        /// <summary>
+        /// From the first-aid dispatch (TaskSpawner), every few seconds for each patient on a rescuer's ignore list (vanilla
+        /// never takes a patient it gave up on again): back on the list only when the patient is urgent and this gate lets
+        /// the rescuer go now (<see cref="Allow"/>: the same verdict as the target check, so a rescue isn't started only to be
+        /// refused or emptied again). Said once a minute per pair.
+        /// </summary>
+        internal static bool Retry(Character rescuer, Character patient)
+        {
+            if (rescuer == null || patient == null || patient.Removed || patient.IsDead || !Patients.IsUrgent(patient) || !Allow(rescuer, patient)) { return false; }
+            double now = Timing.TotalTime;
+            if (!retried.TryGetValue((rescuer, patient), out double last) || now - last >= NoteEvery)
+            {
+                if (retried.Count > 128) { retried.Clear(); }
+                retried[(rescuer, patient)] = now;
+                retries++;
+                DebugConsole.NewMessage($"[CWP 急救] {rescuer.Name} 再去處理 {(rescuer == patient ? "自己" : patient.Name)}（危急：{Patients.UrgencyOf(patient) ?? "?"}）", Color.LightBlue);
+            }
+            return true;
         }
 
         /// <summary>
@@ -152,7 +180,7 @@ namespace CrewWorkPriorities
             foreach (var (id, value) in usable.OrderByDescending(p => p.Value))
             {
                 if (value <= 0f || !aboard.TryGetValue(id, out var items)) { continue; }
-                if (!items.Any(i => i.GetRootInventoryOwner() is Character holder && holder != rescuer && holder != patient && holder.IsOnPlayerTeam && !holder.IsDead)) { continue; }
+                if (!items.Any(i => i.GetRootInventoryOwner() is Character holder && holder != rescuer && holder != patient && Patients.IsCrew(holder) && !holder.IsDead)) { continue; }
                 string name = ItemPrefab.Prefabs.TryGet(id, out var prefab) ? prefab.Name.Value : id.Value;
                 Lending.Request(rescuer, $"med{id}", name, i => i.Prefab.Identifier == id && i.Condition > 0f, Timing.TotalTime);
                 return;
@@ -176,7 +204,7 @@ namespace CrewWorkPriorities
             bool can = false;
             foreach (var c in Character.CharacterList)
             {
-                if (c.Removed || c.IsDead || !c.IsOnPlayerTeam || c.IsIncapacitated || !c.IsBot) { continue; }
+                if (c.Removed || c.IsDead || !Patients.IsCrew(c) || c.IsIncapacitated || !c.IsBot) { continue; }
                 if (c != patient && !(WorldState.IsCaregiver(c) && HomeScope.IsHome(c.Submarine))) { continue; }
                 var usable = new Dictionary<Identifier, float>();
                 MedicalKnowledge.Lookup(patient.CharacterHealth, usable, c, null);
@@ -302,6 +330,7 @@ namespace CrewWorkPriorities
         }
 
         public static string Summary() =>
-            !Settings.Enabled ? "急救不空轉：關閉" : $"急救不空轉：沒東西可用而不去 {skipped} 次、放棄後暫停 {waits} 次（{Settings.Wait:0} 秒）";
+            (!Settings.Enabled ? "急救不空轉：關閉" : $"急救不空轉：沒東西可用而不去 {skipped} 次、放棄後暫停 {waits} 次（{Settings.Wait:0} 秒）、危急的再去處理 {retries} 次") +
+            $"｜{Resuscitation.Summary()}";
     }
 }

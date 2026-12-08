@@ -7,33 +7,36 @@ using System.Linq;
 
 namespace CrewWorkPriorities
 {
-    /// <summary>The map of the sub: every cabinet and its zone.</summary>
+    /// <summary>The map of home: every cabinet of the sub (and of our station while it is joined) and its zone.</summary>
     internal static partial class Storage
     {
         private static void EnsureMap(double now)
         {
             var sub = Submarine.MainSub;
-            if (sub == mapSub && now < mapUntil) { return; }
+            bool joined = HomeScope.Station != null && HomeScope.IsHome(HomeScope.Station);
+            if (sub == mapSub && joined == mapJoined && now < mapUntil) { return; }
             mapSub = sub;
+            mapJoined = joined;
             mapUntil = now + MapInterval;
             boxes.Clear();
             anchors.Clear();
+            plans.Clear();
             if (sub == null) { return; }
             foreach (var hull in Hull.HullList)
             {
-                if (!WorldState.IsCrewSub(hull.Submarine)) { continue; }
+                if (!HomeScope.IsHome(hull.Submarine)) { continue; }
                 var zone = RoomZone(hull);
                 if (zone != Zone.None) { anchors.Add(new Anchor { Zone = zone, Hull = hull, Pos = hull.WorldPosition, Rank = 3, Name = HullName(hull) }); }
             }
             foreach (var item in Item.ItemList)
             {
-                if (item.Removed || item.CurrentHull == null || item.ParentInventory != null || !WorldState.IsCrewSub(item.Submarine)) { continue; }
+                if (item.Removed || item.CurrentHull == null || item.ParentInventory != null || !HomeScope.IsHome(item.Submarine)) { continue; }
                 var (zone, rank) = DeviceZone(item);
                 if (zone != Zone.None) { anchors.Add(new Anchor { Zone = zone, Hull = item.CurrentHull, Pos = item.WorldPosition, Rank = rank, Name = AnchorName(item) }); }
             }
             foreach (var door in Door.DoorList)
             {
-                if (door?.Item == null || door.Item.Removed || !WorldState.IsCrewSub(door.Item.Submarine)) { continue; }
+                if (door?.Item == null || door.Item.Removed || !HomeScope.IsHome(door.Item.Submarine)) { continue; }
                 var gap = door.LinkedGap;
                 if (gap == null || gap.IsRoomToRoom) { continue; }
                 var hull = gap.linkedTo.OfType<Hull>().FirstOrDefault();
@@ -41,13 +44,13 @@ namespace CrewWorkPriorities
             }
             foreach (var item in Item.ItemList)
             {
-                if (!IsStorage(item)) { continue; }
+                if (!IsHomeStorage(item)) { continue; }
                 var box = new Box
                 {
                     Item = item,
                     Container = item.GetComponent<ItemContainer>(),
-                    // A crate on a shelf stays put like a cabinet.
-                    Mobile = item.GetComponent<Pickable>() != null && item.ParentInventory == null
+                    Place = HomeScope.PlaceOf(item.Submarine),
+                    Mobile = IsMobile(item)
                 };
                 Place(box);
                 boxes[item] = box;
@@ -59,6 +62,12 @@ namespace CrewWorkPriorities
                 DebugConsole.NewMessage($"[CWP 收納] 分區：{ZoneCounts()}（cwp_storage 看每個櫃子）", Color.LightBlue);
             }
         }
+
+        /// <summary>
+        /// A crate (on a crate shelf or on the floor) or anything else one can pick up and carry off: not furniture. One that
+        /// is attached to the wall (some mods' cabinets are holdables fixed in place) is.
+        /// </summary>
+        private static bool IsMobile(Item item) => item.GetComponent<Pickable>() != null && item.GetComponent<Holdable>()?.Attached != true;
 
         private static void Place(Box box)
         {
@@ -87,6 +96,20 @@ namespace CrewWorkPriorities
                     box.Why = $"靠近{best.Name}（{Vector2.Distance(best.Pos, pos) / 100f:0} 公尺）";
                 }
             }
+            // The workshop is the fabricator's corner, whatever the room is called (2.20.5: the fabricator stood in the
+            // engine room, the room name won, and the workshop had no cabinet at all). Never the medbay's.
+            if (Settings.Workshop > 0f && box.Zone != Zone.Medical && box.Zone != Zone.Workshop)
+            {
+                var bench = here
+                    .Where(a => a.Zone == Zone.Workshop && a.Rank == 2 && Vector2.DistanceSquared(a.Pos, pos) <= Settings.Workshop * Settings.Workshop)
+                    .OrderBy(a => Vector2.DistanceSquared(a.Pos, pos))
+                    .FirstOrDefault();
+                if (bench != null)
+                {
+                    box.Zone = Zone.Workshop;
+                    box.Why = $"在{bench.Name}旁邊（{Vector2.Distance(bench.Pos, pos) / 100f:0.#} 公尺）";
+                }
+            }
             if (box.Zone == Zone.None) { return; }
             var device = anchors
                 .Where(a => a.Zone == box.Zone && a.Rank < 3 && a.Hull?.Submarine == hull.Submarine)
@@ -101,20 +124,25 @@ namespace CrewWorkPriorities
             var parts = new List<string>();
             for (var zone = Zone.Medical; zone <= Zone.Cargo; zone++)
             {
-                int n = boxes.Values.Count(b => b.Zone == zone);
+                int n = boxes.Values.Count(b => b.Zone == zone && !b.Mobile);
                 if (n > 0) { parts.Add($"{Name(zone)} {n}"); }
             }
-            int none = boxes.Values.Count(b => b.Zone == Zone.None);
+            int none = boxes.Values.Count(b => b.Zone == Zone.None && !b.Mobile);
             parts.Add($"未分區 {none}");
-            return string.Join("、", parts) + " 個櫃子";
+            int crates = boxes.Values.Count(b => b.Mobile);
+            int station = boxes.Values.Count(b => b.Place == HomePlace.Station);
+            return string.Join("、", parts) + " 個櫃子" + (crates > 0 ? $"，另有貨箱 {crates} 個" : "") + (station > 0 ? $"（其中哨站 {station} 個）" : "");
         }
 
-        /// <summary>The medbay (else the room with the medical fabricator or medicine cabinet) nearest to <paramref name="pos"/>.</summary>
+        /// <summary>
+        /// The sub's medbay (else the room with the medical fabricator or medicine cabinet) nearest to <paramref name="pos"/>;
+        /// the sub's only, as before the map covered our station.
+        /// </summary>
         internal static Hull MedicalHull(Vector2 pos)
         {
             EnsureMap(Timing.TotalTime);
             return anchors
-                .Where(a => a.Zone == Zone.Medical && a.Hull != null && !a.Hull.Removed)
+                .Where(a => a.Zone == Zone.Medical && a.Hull != null && !a.Hull.Removed && WorldState.IsCrewSub(a.Hull.Submarine))
                 .OrderByDescending(a => a.Rank)
                 .ThenBy(a => Vector2.DistanceSquared(a.Pos, pos))
                 .Select(a => a.Hull)

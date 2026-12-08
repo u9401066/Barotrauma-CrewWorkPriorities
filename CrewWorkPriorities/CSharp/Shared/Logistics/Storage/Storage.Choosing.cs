@@ -98,26 +98,27 @@ namespace CrewWorkPriorities
             return owner is not Item ownerItem || ownerItem.IsInteractable(character);
         }
 
+        /// <summary>2.20.6's score of a cabinet for reshelving (&lt;Storage homes="false"&gt;); the distance factor never below 0.05.</summary>
         private static float Score(Item container, ItemContainer component, Item item, Character character, Zone want, bool withDistance)
         {
             float label = Label(component, item, character);
             if (label <= 0f) { return 0f; }
             var box = BoxOf(container);
             float score = label * ZoneFactor(box, want) * KindFactor(component, item, want) * (box?.Mobile == true ? 0.5f : 1f) * RefillFactor(container, item);
-            if (withDistance)
-            {
-                var root = container.GetRootInventoryOwner() ?? container;
-                score *= AIObjective.GetDistanceFactor(character.WorldPosition, root.WorldPosition, 0f, 5f, 10000f);
-            }
-            return score;
+            return withDistance ? score * LegacyDistance(character, container) : score;
         }
+
+        /// <summary>When vanilla's own search was last left to (per item), and why: the hand-back is logged once a minute per item.</summary>
+        private static readonly Dictionary<Item, double> handedBack = new Dictionary<Item, double>();
 
         /// <summary>
         /// Prefix of the static <see cref="HumanAIController.FindSuitableContainer(Character, Item, List{Item}, ref int, out Item)"/>
-        /// (vanilla cleanup, tidying and unequipping all go through it): for managed bots aboard our sub the zone decides
-        /// among the containers vanilla would accept. Picks at once instead of vanilla's 100 items per frame. The ownership
-        /// boundary comes first, before any way back to vanilla (a lint keeps it so): a thing of the other home place is
-        /// "searched, nothing here" whatever &lt;Storage&gt; says (<see cref="Ownership.Refuses"/>, its own guard runs ahead too).
+        /// (vanilla cleanup and unequipping go through it): for managed bots at home <see cref="HomeFor"/> answers, at once
+        /// instead of vanilla's 100 items per frame. The ownership boundary comes first, before any way back to vanilla (a
+        /// lint keeps it so): a thing of the other home place is "searched, nothing here" whatever &lt;Storage&gt; says
+        /// (<see cref="Ownership.Refuses"/>, its own guard runs ahead too). With no home for the item the answer is
+        /// "nothing" too (vanilla would put it into a diving suit, a gun or a crate); only a bot that isn't ours or isn't
+        /// at home, and &lt;Storage homes="false"&gt;, are left to vanilla, with a line in the log.
         /// </summary>
         public static bool FindContainerPrefix(Character character, Item containableItem, List<Item> ignoredItems, ref int itemIndex, ref Item suitableContainer, ref bool __result)
         {
@@ -130,15 +131,36 @@ namespace CrewWorkPriorities
                     return false;
                 }
                 if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority || character == null || containableItem == null) { return true; }
-                if (!Config.IsManagedBot(character) || character.AIController is not HumanAIController ai || !WorldState.IsCrewSub(character.Submarine)) { return true; }
+                if (!Config.IsManagedBot(character) || character.AIController is not HumanAIController ai)
+                {
+                    HandBack(character, containableItem, "不是 CWP 管的 bot");
+                    return true;
+                }
+                if (!HomeScope.IsHome(character.Submarine))
+                {
+                    HandBack(character, containableItem, "不在家（船上或接上的自家哨站）");
+                    return true;
+                }
                 double now = Timing.TotalTime;
-                var want = ZoneOf(containableItem.Prefab);
-                var best = Pick(character, containableItem, ignoredItems, out bool loose);
-                if (best == null) { return true; }
+                var best = Home(containableItem, character, null, ignoredItems)?.Item;
+                if (best == null)
+                {
+                    if (!Settings.Homes)
+                    {
+                        HandBack(character, containableItem, HomeReason(containableItem));
+                        return true;
+                    }
+                    NoHome(character, containableItem, now);
+                    suitableContainer = null;
+                    __result = true;
+                    return false;
+                }
                 // Through Compat: FindPath's signature differs between the game LuaCs compiles against and the one running.
                 if (Compat.FindPath(ai.PathSteering?.PathFinder, character.SimPosition, Submarine.GetRelativeSimPosition(character, best), character.Submarine,
                     "CWP storage", node => node.Waypoint.CurrentHull != null, character.CurrentHull) is SteeringPath path && path.Unreachable)
                 {
+                    // Left out for this bot (vanilla's list is the objective's; ours lasts for the next trips too) and asked again.
+                    MarkUnreachable(character, best);
                     ignoredItems?.Add(best);
                     itemIndex = 0;
                     suitableContainer = null;
@@ -148,7 +170,7 @@ namespace CrewWorkPriorities
                 suitableContainer = best;
                 __result = true;
                 if (containableItem.HasTag(PlacedTag)) { containableItem.RemoveTag(PlacedTag); }
-                LogDecision(character, containableItem, best, want, now, loose);
+                LogDecision(character, containableItem, best, now);
                 return false;
             }
             catch (Exception e)
@@ -158,80 +180,50 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>Where a managed bot would put the item away (its zone's labelled spot first, else a general cabinet); null if nowhere.</summary>
+        /// <summary>A line when vanilla's own search is left to find a container (once a minute per item; ours only).</summary>
+        private static void HandBack(Character character, Item item, string why)
+        {
+            if (character == null || item == null || !character.IsOnPlayerTeam || character.IsPlayer) { return; }
+            double now = Timing.TotalTime;
+            if (handedBack.TryGetValue(item, out double last) && now - last < DecisionLogHold) { return; }
+            if (handedBack.Count > 512) { handedBack.Clear(); }
+            handedBack[item] = now;
+            DebugConsole.NewMessage($"[CWP 收納] 交回原版：{character.Name} 要收 {item.Name}，原版自己找櫃子（{why}）", Color.Orange);
+        }
+
+        /// <summary>A line when a managed bot has nowhere to put something (once a minute per item).</summary>
+        private static void NoHome(Character character, Item item, double now)
+        {
+            if (handedBack.TryGetValue(item, out double last) && now - last < DecisionLogHold) { return; }
+            if (handedBack.Count > 512) { handedBack.Clear(); }
+            handedBack[item] = now;
+            DebugConsole.NewMessage($"[CWP 收納] {character.Name} 沒有地方收 {item.Name}（{HomeReason(item)}）：不交給原版亂塞", Color.Orange);
+        }
+
+        /// <summary>Where a managed bot would put the item away (<see cref="HomeFor"/>); null if nowhere or &lt;Storage enabled="false"&gt;.</summary>
         internal static Item ContainerFor(Character character, Item item, List<Item> ignored = null) =>
-            Settings.Enabled && character != null && item != null ? Pick(character, item, ignored, out _) : null;
+            Settings.Enabled && character != null && item != null ? Home(item, character, null, ignored)?.Item : null;
 
         /// <summary>
         /// A container of home place <paramref name="place"/> for the item, wherever the bot stands now (the carry-back: back
-        /// to the place it came from). Not tied to &lt;Storage enabled&gt;: the ownership boundary is always on.
+        /// to the place it came from), ranked like <see cref="HomeFor"/>. Not tied to &lt;Storage enabled&gt;: the ownership
+        /// boundary is always on.
         /// </summary>
         internal static Item ContainerIn(Character character, Item item, HomePlace place) =>
-            character != null && item != null && place != HomePlace.Away ? Pick(character, item, null, out _, place) : null;
+            character != null && item != null && place != HomePlace.Away ? Home(item, character, place, null)?.Item : null;
 
-        private static Item Pick(Character character, Item containableItem, List<Item> ignoredItems, out bool loose, HomePlace? place = null)
-        {
-            EnsureMap(Timing.TotalTime);
-            var want = ZoneOf(containableItem.Prefab);
-            var origin = HomeScope.Origin(containableItem);
-            Item best = null;
-            float bestScore = 0f;
-            foreach (var i in Item.ContainerItems)
-            {
-                if (i.GetComponent<ItemContainer>() is not ItemContainer component || !Searchable(i, character, containableItem, ignoredItems, origin, place)) { continue; }
-                float score = Score(i, component, containableItem, character, want, withDistance: true);
-                if (score > bestScore)
-                {
-                    bestScore = score;
-                    best = i;
-                }
-            }
-            // Nothing its labels accept (its own cabinets locked, full or missing on this sub): vanilla would drop it on
-            // the floor or give up. Any general cabinet of ours that physically takes it, the item's zone first.
-            loose = false;
-            if (best == null)
-            {
-                foreach (var box in boxes.Values)
-                {
-                    if (!Searchable(box.Item, character, containableItem, ignoredItems, origin, place)) { continue; }
-                    float score = LooseScore(box, containableItem, character, want);
-                    if (score > bestScore)
-                    {
-                        bestScore = score;
-                        best = box.Item;
-                        loose = true;
-                    }
-                }
-            }
-            return best;
-        }
+        /// <summary>The "要收 X → cabinet" line for a trip that doesn't go through vanilla's search (tidying): once a minute per item.</summary>
+        internal static void NoteDecision(Character character, Item item, Item container) => LogDecision(character, item, container, Timing.TotalTime);
 
-        /// <summary>
-        /// A general cabinet (not a device, not a gun rack or suit locker meant for something else) that takes the item
-        /// although its labels don't list it: a tenth of a labelled spot, by zone, kind and distance.
-        /// </summary>
-        private static float LooseScore(Box box, Item item, Character character, Zone want)
-        {
-            var component = box.Container;
-            if (component == null || box.Item.Removed || !box.Item.HasAccess(character) || !component.Inventory.CanBePut(item)) { return 0f; }
-            if (!component.ShouldBeContained(item, out _)) { return 0f; }
-            var (deviceZone, _) = DeviceZone(box.Item);
-            if (deviceZone != Zone.None && deviceZone != want) { return 0f; }
-            float score = 0.1f * ZoneFactor(box, want) * KindFactor(component, item, want) * (box.Mobile ? 0.5f : 1f) * RefillFactor(box.Item, item);
-            return score * AIObjective.GetDistanceFactor(character.WorldPosition, box.Item.WorldPosition, 0f, 5f, 10000f);
-        }
-
-        private static void LogDecision(Character character, Item item, Item container, Zone want, double now, bool loose = false)
+        private static void LogDecision(Character character, Item item, Item container, double now)
         {
             if (decisionLogged.TryGetValue(item, out double last) && now - last < DecisionLogHold) { return; }
             if (decisionLogged.Count > 512) { decisionLogged.Clear(); }
             decisionLogged[item] = now;
             var box = BoxOf(container);
             string zone = box == null || box.Zone == Zone.None ? "未分區" : Name(box.Zone);
-            string kind = want == Zone.None ? "" : $"（屬於{Name(want)}）";
-            string refill = NeedsRefill(item, out bool battery) && IsRefiller(container, battery) ? (battery ? "，去充電" : "，去充氣") : "";
-            string why = loose ? "，它專用的櫃子都滿了或打不開，先放一般櫃子" : "";
-            DebugConsole.NewMessage($"[CWP 收納] {character.Name} 要收 {item.Name}{kind} → {container.Name} @ {HullName(container.CurrentHull)}（{zone}{refill}{why}）", Color.LightGreen);
+            string kind = $"（{KindName(KindOf(item.Prefab))}）";
+            DebugConsole.NewMessage($"[CWP 收納] {character.Name} 要收 {item.Name}{kind} → {container.Name} @ {HullName(container.CurrentHull)}（{zone}；{HomeReason(item)}）", Color.LightGreen);
         }
     }
 }

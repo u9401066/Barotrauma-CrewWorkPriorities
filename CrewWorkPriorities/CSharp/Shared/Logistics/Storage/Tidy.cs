@@ -7,20 +7,33 @@ using System.Linq;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// In peace a bot puts away stray items in its backpack slots (left over from interrupted jobs), one stack per
-    /// trip, into a cabinet of the item's zone (<see cref="Storage"/>). Kept: its loadout (carry counts, fills, wear), job items,
-    /// medicine for the medic, diving gear and one spare tank, ID card/headset, issued or kept weapons, and anything
-    /// a player handed over. When full slots block a restock, it tidies sooner and the medic's extra medicine counts too.
+    /// In peace a bot puts away what it carries for nobody, one stack per trip, into the cabinet
+    /// <see cref="Storage.HomeFor"/> names, carried there by a move of our own (2.20.7; before, a target-less vanilla cleanup
+    /// gave up within seconds 97% of the time). 2.20.7: tidying is the one that puts things back; what to put back is the
+    /// carry ledger's verdict (<see cref="CarryLedger"/>: no live claim, not kept by <see cref="KeptWhy"/>, not a player's
+    /// gift or an escort's haul), the bags included (before, only the backpack slots: what the pockets had packed stayed
+    /// for good); empties go to <see cref="Empties.Stow"/> first. &lt;Carry ledger="shadow"/"off"&gt;: 2.20.6's choice
+    /// (the backpack slots, and only spent tanks, replaced tools and stray ammo from the bags). When full slots block a
+    /// restock, it tidies sooner and the medic's extra medicine counts too. A trip that ends is judged by how it ended
+    /// (<see cref="Managed.EndOf"/>, Tidy.Trips.cs): called away is no failure; only "no cabinet at all" waits, per kind of
+    /// item and place. The module also carries the ledger's section, hook and patch.
     /// </summary>
-    internal static class Tidy
+    internal static partial class Tidy
     {
         internal static Module Register() => new Module("順手整理")
         {
             Reset = Reset,
-            Sections = new[] { new SettingsSection("Tidy", Settings.Load) },
-            // Items a player drags into a bot's inventory are kept.
-            Patches = p => p.Patch(typeof(CharacterInventory), nameof(CharacterInventory.TryPutItem), typeof(Tidy), postfix: nameof(GivenPostfix),
-                args: new[] { typeof(Item), typeof(int), typeof(bool), typeof(bool), typeof(Character), typeof(bool), typeof(bool), typeof(bool), typeof(bool), typeof(bool) })
+            // The carry ledger: vanilla's re-equip list and the 10-minute line, per bot.
+            Tick = CarryLedger.Tick,
+            Sections = new[] { new SettingsSection("Tidy", Settings.Load), new SettingsSection("Carry", CarryLedger.Settings.Load) },
+            Patches = p =>
+            {
+                // Items a player drags into a bot's inventory are kept.
+                p.Patch(typeof(CharacterInventory), nameof(CharacterInventory.TryPutItem), typeof(Tidy), postfix: nameof(GivenPostfix),
+                    args: new[] { typeof(Item), typeof(int), typeof(bool), typeof(bool), typeof(Character), typeof(bool), typeof(bool), typeof(bool), typeof(bool), typeof(bool) });
+                // An equip blocked by the hands or the slot frees it into a bag first (the carry ledger).
+                p.Patch(typeof(AIController), nameof(AIController.TakeItem), typeof(CarryLedger), prefix: nameof(CarryLedger.TakeItemPrefix));
+            }
         };
 
         /// <summary>&lt;Tidy&gt;: in peace, bots put away stray items in their backpack slots; sooner when that blocks a restock.</summary>
@@ -43,6 +56,11 @@ namespace CrewWorkPriorities
         private const float SpentBelow = 50f;
         private const double FailCooldown = 600.0;
         private const double FullNoteInterval = 600.0;
+        /// <summary>A trip taking longer than this (seconds) is taken off and judged.</summary>
+        private const double TripTimeout = 180.0;
+        private const double InterruptNoteInterval = 60.0;
+        /// <summary>Within this of the cabinet (pixels) the bot got there.</summary>
+        private const float AtCabinet = 250f;
 
         private static readonly Identifier MedicJob = "medicaldoctor".ToIdentifier();
         private static readonly Identifier MedicalTag = "medical".ToIdentifier();
@@ -50,8 +68,13 @@ namespace CrewWorkPriorities
         private sealed class State
         {
             public double NextScan;
-            public AIObjectiveCleanupItem Objective;
+            public AIObjective Objective;
+            /// <summary>What the trip carries and where to (Target null: 2.20.6's vanilla cleanup, &lt;Storage homes="false"&gt;).</summary>
+            public Item Item, Target;
+            public double Started;
             public double FullNoted = double.NegativeInfinity;
+            public double InterruptNoted = double.NegativeInfinity;
+            /// <summary>2.20.6's per-item wait (&lt;Storage homes="false"&gt; only).</summary>
             public readonly Dictionary<Item, double> Ignored = new Dictionary<Item, double>();
         }
 
@@ -59,13 +82,24 @@ namespace CrewWorkPriorities
         /// <summary>Items a player put into a bot's inventory, and which bot.</summary>
         private static readonly Dictionary<Item, Character> given = new Dictionary<Item, Character>();
 
+        /// <summary>
+        /// Kinds of item with no cabinet at a place, crew-wide, until when: one wait per kind and place, not per item
+        /// (2.20.5: stray rounds in a bag were tried one round at a time, a failure every 10 s).
+        /// </summary>
+        private static readonly Dictionary<(ItemPrefab, HomePlace), double> noPlace = new Dictionary<(ItemPrefab, HomePlace), double>();
+
+        /// <summary>Empties handed to <see cref="Empties.Stow"/>, not handed again for a while.</summary>
+        private static readonly Dictionary<Item, double> toEmpties = new Dictionary<Item, double>();
+        private const double EmptiesHold = 120.0;
+
         public static void Reset()
         {
             states.Clear();
             given.Clear();
+            noPlace.Clear();
+            toEmpties.Clear();
+            CarryLedger.Reset();
         }
-
-        internal static bool IsGiven(Item item, Character character) => item != null && given.TryGetValue(item, out var to) && to == character;
 
         /// <summary>A player dragged an item into a bot's inventory: the bot keeps it.</summary>
         public static void GivenPostfix(CharacterInventory __instance, Item item, Character user, bool __result)
@@ -74,7 +108,7 @@ namespace CrewWorkPriorities
             {
                 if (!__result || item == null || user == null || user.IsBot) { return; }
                 if (__instance.Owner is not Character owner || owner == user || !owner.IsBot) { return; }
-                given[item] = owner;
+                Give(item, owner);
             }
             catch (Exception e) { DebugConsole.NewMessage($"[CWP] Tidy.GivenPostfix 錯誤：{e.Message}", Color.Red); }
         }
@@ -113,29 +147,9 @@ namespace CrewWorkPriorities
             return free;
         }
 
-        /// <summary>Logs the outcome of a finished trip; an item that couldn't be put away is left for a while.</summary>
-        internal static void Settle(AIObjectiveManager manager, Character character, double now)
-        {
-            if (!states.TryGetValue(character, out var state) || state.Objective == null || manager.Objectives.Contains(state.Objective)) { return; }
-            var item = state.Objective.item;
-            state.Objective = null;
-            if (item == null || item.Removed) { return; }
-            if (item.GetRootInventoryOwner() != character)
-            {
-                string where = item.Container != null ? $"放進 {item.Container.Name}" : "放下";
-                DebugConsole.NewMessage($"[CWP] {character.Name} 收好身上的雜物 {item.Name} → {where}（背包空位 {FreeSlots(character.Inventory)}）", Color.LightGreen);
-                Speech.Say(character, Talk.Chatter, Topic.Tidy, item.Container != null ? $"把{item.Name}收進{item.Container.Name}。" : $"把用不到的{item.Name}放下。", "cwptidy", 120f);
-                return;
-            }
-            // Interrupted by a crisis or combat: not a failure.
-            if (!WorldState.Holds(Cond.Peace) || DamageControl.Active) { return; }
-            state.Ignored[item] = now + FailCooldown;
-            DebugConsole.NewMessage($"[CWP] {character.Name} 收不好 {item.Name}（找不到能放的櫃子）→ 10 分鐘內不再試", Color.Orange);
-        }
-
         /// <summary>
         /// Starts a trip to put one stray stack away. <paramref name="full"/>: a restock waits for the room
-        /// (no scan interval; the medic's spare medicine may go too). <paramref name="nothing"/>: nothing to put away.
+        /// (no scan interval; the medic's spare medicine may go too). <paramref name="nothing"/>: nothing to put away now.
         /// </summary>
         internal static bool TryStart(AIObjectiveManager manager, Character character, Profile profile, IReadOnlyList<CarryEntry> carryList,
             float priority, float above, bool full, double now, out bool nothing)
@@ -162,16 +176,58 @@ namespace CrewWorkPriorities
             }
             // The other home place's things wait for the carry-back (Ownership): no cabinet here may take them.
             var here = HomeScope.PlaceOf(character.Submarine);
-            var item = Junk(character, profile, carryList, ai, inv, full).FirstOrDefault(i => !(state.Ignored.TryGetValue(i, out double until) && now < until) &&
-                HomeScope.MayStore(HomeScope.Origin(i, quiet: true), here));
-            if (item == null)
+            foreach (var item in Junk(character, profile, carryList, ai, inv, full, now))
             {
-                nothing = true;
-                return false;
+                if (!HomeScope.MayStore(HomeScope.Origin(item, quiet: true), here)) { continue; }
+                // Spent and empty things have their own way out (refill, recycle, the bin); one hand-off per item a while.
+                if (toEmpties.TryGetValue(item, out double handed) && now < handed) { continue; }
+                if (Empties.Stow(character, item))
+                {
+                    if (toEmpties.Count > 512) { toEmpties.Clear(); }
+                    toEmpties[item] = now + EmptiesHold;
+                    CarryLedger.NoteReturn(character, item, now);
+                    DebugConsole.NewMessage($"[CWP 攜帶] {character.Name}：{item.Name} 是空的或用完的 → 交給空罐處理（充、回收或空罐箱）", Color.LightBlue);
+                    return true;
+                }
+                if (!Storage.Settings.Homes)
+                {
+                    if (state.Ignored.TryGetValue(item, out double ignored) && now < ignored) { continue; }
+                    Start(manager, character, state, item, null, new AIObjectiveCleanupItem(item, character, manager), priority, now);
+                    CarryLedger.NoteReturn(character, item, now);
+                    return true;
+                }
+                if (noPlace.TryGetValue((item.Prefab, here), out double until) && now < until) { continue; }
+                var target = Storage.HomeFor(item, character);
+                if (target == null)
+                {
+                    // Nowhere at all at this place: the whole kind waits, with the real reason.
+                    noPlace[(item.Prefab, here)] = now + FailCooldown;
+                    DebugConsole.NewMessage($"[CWP] {character.Name} 收不好 {item.Name}（{Storage.HomeReason(item)}）→ {FailCooldown / 60:0} 分鐘內{HomeScope.PlaceName(here)}的這種東西都不再試", Color.Orange);
+                    continue;
+                }
+                var move = new AIObjectiveMoveItem(character, item, manager, null, target)
+                {
+                    TakeWholeStack = true,
+                    // Can't put it in: it stays on the bot (judged when the trip ends), never dropped where it stands.
+                    DropIfFails = false,
+                    Equip = false
+                };
+                Start(manager, character, state, item, target.Item, move, priority, now);
+                Storage.NoteDecision(character, item, target.Item);
+                CarryLedger.NoteReturn(character, item, now);
+                return true;
             }
-            state.Objective = new AIObjectiveCleanupItem(item, character, manager);
-            Managed.Add(manager, state.Objective, new ManagedInfo(GearKind.Stow, item.Name, priority, Cond.Peace));
-            return true;
+            nothing = true;
+            return false;
+        }
+
+        private static void Start(AIObjectiveManager manager, Character character, State state, Item item, Item target, AIObjective objective, float priority, double now)
+        {
+            state.Objective = objective;
+            state.Item = item;
+            state.Target = target;
+            state.Started = now;
+            Managed.Add(manager, objective, new ManagedInfo(GearKind.Stow, item.Name, priority, Cond.Peace));
         }
 
         /// <summary>A restock skipped for lack of room (at most every 10 minutes per bot).</summary>
@@ -182,130 +238,6 @@ namespace CrewWorkPriorities
             state.FullNoted = now;
             DebugConsole.NewMessage($"[CWP] {character.Name} 背包滿了，先不去拿 {entry.Key}（身上的東西都用得到）", Color.Orange);
             Speech.Say(character, Talk.Chatter, Topic.Tidy, $"背包滿了，{entry.Label}先不拿。", "cwpbagfull", 600f);
-        }
-
-        /// <summary>Backpack-slot stacks with nothing kept in them (or inside them).</summary>
-        private static List<Item> Junk(Character character, Profile profile, IReadOnlyList<CarryEntry> carryList, HumanAIController ai, CharacterInventory inv, bool full)
-        {
-            var kept = Kept(character, profile, carryList, ai, inv, full);
-            bool Holds(Item it) => kept.Contains(it) || (it.OwnInventory != null && it.OwnInventory.FindAllItems(kept.Contains, recursive: true).Count > 0);
-            var junk = new List<Item>();
-            for (int i = 0; i < inv.Capacity; i++)
-            {
-                if (inv.SlotTypes[i] != InvSlotType.Any) { continue; }
-                var stack = inv.GetItemsAt(i).ToList();
-                if (stack.Count == 0 || stack.Any(Holds)) { continue; }
-                junk.Add(stack[0]);
-            }
-            // In its bags only spent tanks and cells (a swap trades the spent one into the bag): to a shelf or dock, and
-            // the wrench or screwdriver a tool it now carries does the job of (not one a player handed it).
-            // Nothing else in a bag is touched (a player may have put it there).
-            foreach (var bag in Pockets.Bags(character, inv))
-            {
-                foreach (var item in bag.Inventory.AllItems)
-                {
-                    if (Holds(item)) { continue; }
-                    if ((Storage.IsRefillable(item, out _) && item.ConditionPercentage < SpentBelow) || Toolkit.Replaced(item, kept) || IsStrayAmmo(character, item)) { junk.Add(item); }
-                }
-            }
-            return junk;
-        }
-
-        /// <summary>
-        /// Hand-weapon ammo that fits none of the guns the bot carries: left in a bag from a gun it gave back or swapped
-        /// (in play an escort kept harpoons in its belt after its harpoon gun went back to the cabinet).
-        /// </summary>
-        private static bool IsStrayAmmo(Character character, Item item)
-        {
-            if (ItemCatalog.Of(item) is not ItemFacts facts || !facts.AmmoFor.Any(p => Weapons.Get(p)?.IsWeapon == true)) { return false; }
-            var guns = character.Inventory.FindAllItems(i => Weapons.Get(i.Prefab)?.IsWeapon == true, recursive: true);
-            return !guns.Any(g => Weapons.IsAmmoFor(item, Weapons.Get(g.Prefab)));
-        }
-
-        /// <summary>Part of the bot's own loadout (a carry/wear entry, a job item) or kept weapons (&lt;Arm keep&gt;).</summary>
-        internal static bool IsLoadout(Character character, Item item)
-        {
-            var profile = Config.GetProfile(character);
-            if (profile == null || item == null) { return false; }
-            if (profile.Arm?.Keep == true && Weapons.IsWeapon(item)) { return true; }
-            if (Loadout.CarryFor(character, profile).Any(e => e.Matches(item)) || profile.Wear.Any(e => e.Matches(item))) { return true; }
-            var job = character.Info?.Job;
-            return job != null && job.Prefab.GetJobItems(job.Variant, _ => true).Any(j => j.ItemIdentifier == item.Prefab.Identifier);
-        }
-
-        /// <summary>What the bot is meant to carry (its loadout, kit, job items, a spare tank...): what tidying leaves on it.</summary>
-        internal static HashSet<Item> KeptFor(Character character)
-        {
-            var profile = Config.GetProfile(character);
-            if (profile == null || character.Inventory is not CharacterInventory inv || character.AIController is not HumanAIController ai) { return new HashSet<Item>(); }
-            return Kept(character, profile, Loadout.CarryFor(character, profile), ai, inv, full: false);
-        }
-
-        private static HashSet<Item> Kept(Character character, Profile profile, IReadOnlyList<CarryEntry> carryList, HumanAIController ai, CharacterInventory inv, bool full)
-        {
-            var all = inv.FindAllItems(recursive: true);
-            var kept = new HashSet<Item>();
-
-            // Items packed away (bag, kit, loaded in a tool) count first, so the loose ones are the spares.
-            void Quota(Func<Item, bool> match, int count, Func<Item, float> score = null, bool scoreFirst = false)
-            {
-                if (count <= 0) { return; }
-                foreach (var it in all.Where(match).OrderByDescending(i => scoreFirst ? score(i) : 0f).ThenBy(i => i.ParentInventory == inv ? 1 : 0)
-                    .ThenByDescending(i => score?.Invoke(i) ?? 0f).Take(count))
-                {
-                    kept.Add(it);
-                }
-            }
-
-            foreach (var entry in carryList.Concat(profile.Carry).Distinct())
-            {
-                // Repair tools: the fastest (or the one that is two in one) wherever it is.
-                Quota(entry.Matches, entry.Count, i => Loadout.ScoreItem(entry, i, character), Toolkit.IsFor(entry));
-            }
-            foreach (var entry in profile.Wear)
-            {
-                var worn = inv.GetItemInLimbSlot(entry.Slot);
-                if (worn == null || !entry.Matches(worn)) { Quota(i => entry.Matches(i) && entry.FitsSlot(i), 1, i => Loadout.ScoreItem(entry, i)); }
-            }
-            // One spare fill besides what is loaded in the tools.
-            foreach (var entry in profile.Carry.Cast<GearEntry>().Concat(profile.Wear).Where(e => e.Fill.Length > 0))
-            {
-                Quota(i => entry.IsFill(i) && !(i.Container != null && entry.Matches(i.Container)) && i.ConditionPercentage >= SpentBelow, 1, i => i.ConditionPercentage);
-            }
-            var job = character.Info?.Job;
-            if (job != null)
-            {
-                foreach (var jobItem in job.Prefab.GetJobItems(job.Variant, _ => true))
-                {
-                    var id = jobItem.ItemIdentifier;
-                    // The wrench it started with, while it carries something that does its job: back to a cabinet.
-                    Quota(i => i.Prefab.Identifier == id && !Toolkit.Replaced(i, kept), Math.Max(1, jobItem.Amount));
-                }
-            }
-            // The medic's assorted medicine, unless the room is needed for a restock.
-            if (!full && (job?.Prefab.Identifier == MedicJob || character == WorldState.ActingMedic))
-            {
-                Quota(i => i.HasTag(MedicalTag), int.MaxValue);
-            }
-            // One spare tank: a good one (half full or more), the fullest; a spent one is junk for tidying to take to a shelf.
-            Quota(i => i.HasTag(Tags.OxygenSource) && !DivingGear.IsDivingGear(i.Container) && i.ConditionPercentage >= 50f, 1, i => i.ConditionPercentage);
-
-            // The sidearm every armed profile keeps on it, with a spare stack.
-            Sidearm.AddKept(character, all, kept);
-            var weapons = profile.Arm?.Keep == true ? all.Where(Weapons.IsWeapon).ToList() : new List<Item>();
-            foreach (var it in all)
-            {
-                // Haul brought back by an escort is the escort's to stow (even if the player handed it over out there).
-                if (Escort.IsHaul(it, character)) { continue; }
-                if (DivingGear.IsDivingGear(it) || it.IgnoreByAI(character) || ai.unequippedItems.Contains(it) ||
-                    it.AllowedSlots.Any(s => s == InvSlotType.Card || s == InvSlotType.Headset || s == InvSlotType.Bag) ||
-                    Armory.IsIssued(it) || IsGiven(it, character) || Teamwork.Delivered(it, character) || Precious.HasHome(it) || Escort.IsKit(it, character) ||
-                    weapons.Contains(it) || weapons.Any(w => Weapons.IsAmmoFor(it, Weapons.Get(w))))
-                {
-                    kept.Add(it);
-                }
-            }
-            return kept;
         }
     }
 }

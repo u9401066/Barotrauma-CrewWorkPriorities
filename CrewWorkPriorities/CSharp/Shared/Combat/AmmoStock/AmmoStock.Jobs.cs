@@ -93,7 +93,10 @@ namespace CrewWorkPriorities
             return true;
         }
 
-        /// <summary>A box we made (or someone left) in a fabricator's output: onto a shelf.</summary>
+        /// <summary>
+        /// A box we made (or someone left) in a fabricator's output: to where storage puts it (<see cref="Storage.HomeFor"/>,
+        /// 2.20.7: the turret ammo's main cabinet or shelf, the one answer every put-away path asks), else vanilla's cleanup.
+        /// </summary>
         private static bool CollectMade(Submarine mainSub, double now)
         {
             foreach (var fab in Fabrication.Fabricators())
@@ -106,8 +109,10 @@ namespace CrewWorkPriorities
                     if (!made.Contains(item) && !Settled(item, now)) { continue; }
                     var bot = PickBot(mainSub, item);
                     if (bot == null) { return false; }
-                    Start(bot, new AIObjectiveStockMove(bot, ManagerOf(bot), item, null), $"從{fab.Item.Name}取出 {item.Name} 放上彈藥架", item, now,
-                        say: $"把{fab.Item.Name}做好的{item.Name}放上彈藥架。");
+                    var home = Storage.HomeFor(item, bot);
+                    string where = home != null ? $"{home.Item.Name} @ {Storage.HullName(home.Item.CurrentHull)}" : "彈藥架（原版找）";
+                    Start(bot, new AIObjectiveStockMove(bot, ManagerOf(bot), item, home), $"從{fab.Item.Name}取出 {item.Name} 收進 {where}", item, now,
+                        say: $"把{fab.Item.Name}做好的{item.Name}收好。");
                     return true;
                 }
             }
@@ -162,9 +167,12 @@ namespace CrewWorkPriorities
             return false;
         }
 
-        /// <summary>The recycle recipe takes a spent box (condition at most 10 %, not used up).</summary>
+        /// <summary>
+        /// The recycle recipe takes a spent box: a recycle requirement of the shape every mod uses (<see cref="Empties.IsRecycleRequirement"/>:
+        /// not used up, condition at most 10 %) that takes an ammo box.
+        /// </summary>
         private static bool IsRecycle(FabricationRecipe recipe) =>
-            recipe.RequiredItems.Any(r => !r.UseCondition && r.MaxCondition <= 0.1f && r.ItemPrefabs.Any(p => p.Tags.Contains(AmmoBoxTag)));
+            recipe.RequiredItems.Any(r => Empties.IsRecycleRequirement(r) && r.ItemPrefabs.Any(p => p.Tags.Contains(AmmoBoxTag)));
 
         private static (Fabricator, FabricationRecipe, List<Item>)? PlanBox(Kind kind, Character bot, List<Fabricator> fabs, out string missing)
         {
@@ -206,7 +214,7 @@ namespace CrewWorkPriorities
 
         private static string Describe(FabricationRecipe.RequiredItem req)
         {
-            if (!req.UseCondition && req.MaxCondition <= 0.1f && req.ItemPrefabs.Any(p => p.Tags.Contains(AmmoBoxTag))) { return "空彈藥箱"; }
+            if (Empties.IsRecycleRequirement(req) && req.ItemPrefabs.Any(p => p.Tags.Contains(AmmoBoxTag))) { return "空彈藥箱"; }
             string name = req.FirstMatchingPrefab?.Name.Value ?? req.ItemPrefabs.FirstOrDefault()?.Name.Value ?? "?";
             return req.Amount > 1 ? $"{name}×{req.Amount}" : name;
         }

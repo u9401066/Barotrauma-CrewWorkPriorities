@@ -24,6 +24,8 @@ namespace CrewWorkPriorities
         private static void LoadTable()
         {
             watchRows.Clear();
+            reusable.Clear();
+            reusableRows.Clear();
             if (!File.Exists(TablePath))
             {
                 tableWarnings.Add("找不到 medical.xml");
@@ -113,7 +115,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// &lt;Treat item="…" affliction="…" limb skill strict medic eased easedskill requires forbids given givenanywhere ifany temporary
-        /// then note effect from upto orwith mincondition kit /&gt;
+        /// then note effect from upto orwith mincondition kit reusable /&gt;
         /// </summary>
         private static void Treat(XElement e)
         {
@@ -127,6 +129,7 @@ namespace CrewWorkPriorities
             float effect = float.TryParse((string)e.Attribute("effect"), out float f) ? f : 50f;
             bool kit = KitAttribute(e, out int kitNeed);
             float worn = Number(e, "mincondition", 0f);
+            ReusableRow(e, items.Where(i => ItemPrefab.Prefabs.ContainsKey(i)));
             foreach (var id in afflictions)
             {
                 if (!conditions.TryGetValue(id, out var c))

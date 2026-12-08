@@ -72,7 +72,8 @@ namespace CrewWorkPriorities
             Math.Min(RetryAfter * Math.Pow(2.0, Math.Clamp(missesInARow - 1, 0, 8)), Math.Max(RetryAfter, 2.0 * every));
 
         /// <summary>
-        /// Someone a round looks at, at all: one of the crew, alive, aboard our sub, not the caregiver itself and not paused
+        /// Someone a round looks at, at all: one of the crew (or, since 2.20.7, a passenger or dweller the crew treats:
+        /// <paramref name="crew"/> is the caller's "one of ours"), alive, at home, not the caregiver itself and not paused
         /// in a stasis bag; conscious or not, a bot or (with players="true") a player. Checked by cwp:selftest.
         /// </summary>
         internal static bool Visits(bool self, bool alive, bool crew, bool aboard, bool held, bool player, bool players) =>

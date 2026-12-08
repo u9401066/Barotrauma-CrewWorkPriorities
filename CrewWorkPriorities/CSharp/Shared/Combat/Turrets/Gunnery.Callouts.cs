@@ -43,7 +43,7 @@ namespace CrewWorkPriorities
                 var (by, how) = Spotter(enemy, sonars, scopes, inside, outside);
                 if (by == null) { continue; }
                 bool fresh = !contacts.TryGetValue(enemy, out var contact);
-                if (fresh) { contacts[enemy] = contact = new Contact(); }
+                if (fresh) { contacts[enemy] = contact = new Contact { First = now, FirstHow = how }; }
                 contact.Seen = now;
                 contact.By = by;
                 contact.How = how;

@@ -16,6 +16,9 @@ namespace CrewWorkPriorities
     /// 100, fulgurium 150; how worn it is doesn't matter), heat = fission x F / 100 x 2, and fission can't exceed F. So a
     /// fresh rod NEXT TO the worn one doubles the heat at once: 2.11.0 did that, and four of six refuels set the reactor
     /// room on fire. Therefore:
+    /// - 2.20.7: leftovers first (<see cref="ChooseRod"/>): a rod's heat doesn't depend on its wear, so the most used rod with
+    ///   fuel left goes in; with a free slot on automatic control it goes in beside the weakest, which burns to 0
+    ///   (<see cref="FuelPlan"/>); what comes out is put away (<see cref="QueueStow"/>), spent rods to the empties;
     /// - one out, one in, in the same frame: a worn rod is swapped for one that gives the same heat if there is one;
     /// - if the total changes anyway, whoever changed it (a player adding a rod too), automatic control scales the fission
     ///   rate by old/new in that very frame (<see cref="BalancePrefix"/>), so the heat doesn't jump; on its own it moves
@@ -72,6 +75,8 @@ namespace CrewWorkPriorities
             public float SampleLevel;
             /// <summary>Percent of the rod per second (0 = not measured yet).</summary>
             public float Rate;
+            /// <summary>How many live rods shared the burn when <see cref="Rate"/> was measured (each burns slower beside others).</summary>
+            public int RateRods = 1;
             public float Peak;
             public double PeakAt;
             public double HotSince = double.NaN;
@@ -84,14 +89,18 @@ namespace CrewWorkPriorities
             public Character Bot;
             public AIObjectiveSwapRod Objective;
             public double Started;
+            /// <summary>The wait for the recycle line was logged (once per swap).</summary>
+            public bool HoldSaid;
         }
 
         private static readonly Dictionary<Item, Watch> watches = new Dictionary<Item, Watch>();
         private static readonly Dictionary<Item, Job> jobs = new Dictionary<Item, Job>();
         private static readonly Dictionary<Item, double> badSpares = new Dictionary<Item, double>();
         private static readonly Dictionary<(ItemPrefab, ItemPrefab), float> heats = new Dictionary<(ItemPrefab, ItemPrefab), float>();
+        /// <summary>Our station's reactors (not run by us; only asked whether the station's own rods still burn somewhere).</summary>
+        private static readonly List<Item> stationReactors = new List<Item>();
         private static double nextUpdate, nextScan;
-        private static int swapped, relieved, failedSwaps, balanced;
+        private static int swapped, relieved, failedSwaps, balanced, burnedUp, besides, cleared;
         private static double balanceNote;
 
         /// <summary>Above the battle stations and the ammo runs (a blackout stops the turrets too), below suiting up in a flood.</summary>
@@ -104,9 +113,12 @@ namespace CrewWorkPriorities
             jobs.Clear();
             badSpares.Clear();
             heats.Clear();
+            stationReactors.Clear();
             nextUpdate = nextScan = 0;
-            swapped = relieved = failedSwaps = balanced = 0;
+            swapped = relieved = failedSwaps = balanced = burnedUp = besides = cleared = 0;
             balanceNote = 0;
+            ResetBurnUp();
+            ResetStow();
         }
 
         /// <summary>The bot is on its way with a fuel rod (or to take one out).</summary>
@@ -135,13 +147,17 @@ namespace CrewWorkPriorities
                 }
                 Check(mainSub, watch, now);
             }
+            UpdateStow(now);
             WarnIfLow(now);
         }
 
         private static void Scan()
         {
+            stationReactors.Clear();
+            var station = HomeScope.Station;
             foreach (var item in Item.ItemList)
             {
+                if (station != null && item.Submarine == station && !item.Removed && item.GetComponent<Reactor>() != null && item.GetComponent<ItemContainer>() != null) { stationReactors.Add(item); }
                 if (item.Removed || watches.ContainsKey(item) || !WorldState.IsCrewSub(item.Submarine) || WorldState.IsDecor(item)) { continue; }
                 if (item.GetComponent<Reactor>() is not Reactor reactor || item.GetComponent<ItemContainer>() is not ItemContainer container) { continue; }
                 watches[item] = new Watch { Item = item, Reactor = reactor, Container = container };
@@ -165,12 +181,15 @@ namespace CrewWorkPriorities
                 if (rods.Count == 0 && !watch.Reactor.PowerOn) { continue; }
                 var weakest = LiveRods(watch.Container).OrderBy(i => i.ConditionPercentage).FirstOrDefault();
                 string eta = weakest != null && watch.Rate > 0f ? $"，最少的一根約 {weakest.ConditionPercentage / watch.Rate / 60f:0.#} 分鐘燒完" : "";
-                string job = jobs.TryGetValue(watch.Item, out var j) ? $"，{j.Bot.Name} {(j.Objective.Spare != null ? "正在換燃料棒" : "正在拿出多的燃料棒")}" : "";
+                string job = jobs.TryGetValue(watch.Item, out var j) ? $"，{j.Bot.Name} 正在{j.Objective.What}" : "";
                 parts.Add($"{watch.Item.Name} 燃料量 {Total(watch.Container):0}（負載 {watch.Reactor.CorrectTurbineOutput:0}%，需要 {Needed(watch):0}）" +
                     $"，燃料棒 {string.Join("、", rods.Select(i => $"{i.Name} {i.ConditionPercentage:0}%"))}{eta}，溫度 {watch.Reactor.Temperature:0}{job}");
             }
-            string totals = swapped + relieved + failedSwaps + balanced > 0 ? $"｜換棒 {swapped} 次、拿掉多的 {relieved} 次、沒換成 {failedSwaps} 次、調整分裂率 {balanced} 次" : "";
-            return parts.Count == 0 ? "燃料管理：沒有在用的反應爐" : $"燃料管理：{string.Join("；", parts)}｜備用 {Item.ItemList.Count(IsSpare)} 根{totals}";
+            string totals = swapped + relieved + failedSwaps + balanced + burnedUp + besides + cleared > 0
+                ? $"｜換棒 {swapped} 次、加一根讓舊的燒完 {besides} 次、拿掉多的 {relieved} 次、燒完剩棒 {burnedUp} 次、清掉燒完的 {cleared} 次、沒換成 {failedSwaps} 次、調整分裂率 {balanced} 次" : "";
+            var (left, fresh) = CountPool();
+            string spares = Settings.Leftovers ? $"備用 {left + fresh} 根（{left} 根剩的待用完、新的 {fresh} 根）" : $"備用 {Item.ItemList.Count(IsSpare)} 根";
+            return parts.Count == 0 ? "燃料管理：沒有在用的反應爐" : $"燃料管理：{string.Join("；", parts)}｜{spares}{totals}{StowSummary()}";
         }
     }
 }

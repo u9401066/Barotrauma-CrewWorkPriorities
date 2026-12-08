@@ -4,7 +4,7 @@ using System;
 namespace CrewWorkPriorities
 {
     /// <summary>Who counts as a patient, from which vitality on, and who is urgent.</summary>
-    internal static class Patients
+    internal static partial class Patients
     {
         internal const float CriticalVitality = 50f;
         /// <summary>Vanilla's threshold for first aid the player asked for (rescue order); used for the player always.</summary>
@@ -18,14 +18,8 @@ namespace CrewWorkPriorities
         /// <summary>Cared for like the player (thresholds, nearest helper): players, escort-mission passengers and dwellers under dwellers="care".</summary>
         internal static bool IsVipPatient(Character c) => IsPlayerPatient(c) || Passengers.IsCared(c);
 
-        /// <summary>Down, infected, fading or badly hurt; never while paused in a stasis bag (nothing can be done then).</summary>
-        internal static bool IsUrgentPatient(Character c)
-        {
-            if (Triage.Held(c)) { return false; }
-            if (c.IsIncapacitated || Husks.NeedsCure(c) || Triage.Urgent(c)) { return true; }
-            float vitality = AIObjectiveRescueAll.GetVitalityFactor(c);
-            return vitality < CriticalVitality || (IsVipPatient(c) && vitality < PlayerUrgentVitality);
-        }
+        /// <summary>Urgent (<see cref="IsUrgent"/>): the name the rest of the mod has always asked by.</summary>
+        internal static bool IsUrgentPatient(Character c) => IsUrgent(c);
 
         /// <summary>Vanilla threshold, raised to <see cref="PlayerCareVitality"/> for the player (rescuer null = any managed bot).</summary>
         internal static float CareThreshold(AIObjectiveManager manager, Character rescuer, Character target)

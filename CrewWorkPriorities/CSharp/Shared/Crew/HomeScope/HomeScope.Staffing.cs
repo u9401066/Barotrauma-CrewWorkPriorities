@@ -244,7 +244,7 @@ namespace CrewWorkPriorities
             HomeWork.Fire => "滅火",
             HomeWork.Refuel => "換燃料",
             HomeWork.Rescue => "照顧傷患",
-            HomeWork.Upkeep => "保養（換電池、氧氣瓶）",
+            HomeWork.Upkeep => "保養（換電池、氧氣瓶、巡檢、補貨）",
             _ => "關門隔水"
         };
 

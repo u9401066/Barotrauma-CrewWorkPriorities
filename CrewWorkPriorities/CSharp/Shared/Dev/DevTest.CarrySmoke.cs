@@ -1,0 +1,152 @@
+using Barotrauma;
+using Barotrauma.Items.Components;
+using Microsoft.Xna.Framework;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// The smoke check for 2.20.7's carry ledger, run inside the round on the managed bots there are now and everything
+    /// they carry (other mods' items and bags included). It asks whether the parts that must agree do: every carried item
+    /// has a ledger entry or a reason tidying keeps it (the orphans named), nothing claimed is queued to go back, nothing a
+    /// player gave or an escort hauls is queued, the locked weapon is on the bot and has ammo aboard (or is a melee weapon)
+    /// and isn't queued, every bag-like container carried is one tidying looks into (or holds nothing stray), and vanilla's
+    /// re-equip list lets go. Each failure names the bot and the item. Also a sweep of every loaded container prefab a bot
+    /// could carry: which ones tidying opens (a mobilecontainer) and which it takes back whole.
+    /// </summary>
+    internal static partial class DevTest
+    {
+        private static void CarrySmoke()
+        {
+            var bots = Character.CharacterList.Where(c => Config.IsManagedBot(c) && c.Inventory is CharacterInventory).ToList();
+            Log($"攜帶煙霧測試：帳本 {CarryLedger.Settings.Ledger}、受管理的 bot {bots.Count} 個｜{CarryLedger.Summary()}");
+            CarryContentSweep();
+            if (bots.Count == 0)
+            {
+                Log("攜帶：現在沒有受管理的 bot，略過身上的檢查", Color.Orange);
+                return;
+            }
+            double now = Timing.TotalTime;
+            var noRecord = new List<string>();
+            var both = new List<string>();
+            var gifts = new List<string>();
+            var locks = new List<string>();
+            var hidden = new List<string>();
+            var listed = new List<string>();
+            var bagKinds = new Dictionary<string, bool>();
+            foreach (var bot in bots)
+            {
+                var kept = Tidy.KeptWhy(bot);
+                var units = CarryLedger.Units(bot);
+                var junk = Tidy.JunkFor(bot);
+                var trip = Tidy.TripItem(bot);
+                int owned = 0;
+                foreach (var unit in units)
+                {
+                    var item = unit.Item;
+                    if (CarryLedger.KeptBy(bot, item, kept, now, out _) != null) { owned++; }
+                    if (CarryLedger.EntryOf(item, bot) == null && !kept.ContainsKey(item) && !Tidy.IsGiven(item, bot) && !Escort.IsHaul(item, bot))
+                    {
+                        noRecord.Add($"{bot.Name}：{item.Name}#{item.ID} @{unit.Bag?.Name ?? "背包格"}");
+                    }
+                }
+                foreach (var item in junk.Concat(trip != null ? new[] { trip } : Enumerable.Empty<Item>()).Distinct())
+                {
+                    if (CarryLedger.LiveClaim(bot, item, now) is CarryLedger.CarryClaim claim) { both.Add($"{bot.Name}：{item.Name}#{item.ID}（{claim.Owner}：{claim.Reason}）"); }
+                    if (Tidy.IsGiven(item, bot) || Escort.IsHaul(item, bot)) { gifts.Add($"{bot.Name}：{item.Name}#{item.ID}（{(Tidy.IsGiven(item, bot) ? "玩家給的" : "陪同帶回的")}）"); }
+                }
+                LockSmoke(bot, junk, locks);
+                BagSmoke(bot, units, kept, now, hidden, bagKinds);
+                if (bot.AIController is HumanAIController ai && CarryLedger.Settings.Unequipped > 0f)
+                {
+                    foreach (var item in ai.unequippedItems)
+                    {
+                        // Let go within a minute (and the 5-second hook) unless something fetches into the hands or it's clothing.
+                        if (item == null || item.Removed || item.GetComponent<Wearable>() != null || CarryLedger.UnequippedSince(item) is not double since) { continue; }
+                        if (now - since > CarryLedger.Settings.Unequipped + 15f && !ai.ObjectiveManager.Objectives.Any(o => o.GetSubObjectivesRecursive(true).Any(s => s is AIObjectiveGetItem { Equip: true })))
+                        {
+                            listed.Add($"{bot.Name}：{item.Name}#{item.ID}（{now - since:0} 秒）");
+                        }
+                    }
+                }
+                Log($"  {bot.Name}：看得到 {units.Count} 件（有主 {owned}、會歸還 {junk.Count}）｜常備武器 {Sidearm.LockOf(bot)?.Name ?? "無"}｜原版換手清單 {(bot.AIController as HumanAIController)?.unequippedItems.Count ?? 0} 件");
+            }
+            if (bagKinds.Count > 0) { Log($"攜帶：身上的袋子 {string.Join("、", bagKinds.Select(b => $"{b.Key}（{(b.Value ? "收納看得到裡面" : "整個收回")}）"))}"); }
+            Check("攜帶：鎖定的常備武器在他身上、有彈藥（或是近戰），收納不收它", locks.Count == 0, Few(locks));
+            Check($"攜帶：原版換手清單 {CarryLedger.Settings.Unequipped:0} 秒後放手（沒有要拿東西在手上的工作時）", listed.Count == 0, Few(listed));
+            if (!CarryLedger.Settings.On)
+            {
+                // Shadow and off: tidying chooses as 2.20.6 did (no claims, no bags); only reported.
+                Log($"攜帶（{CarryLedger.Settings.Ledger}，收納照 2.20.6，只列出）：沒有記錄 {Few(noRecord)}｜宣告又排進歸還 {Few(both)}｜看不到裡面 {Few(hidden)}", Color.Orange);
+                return;
+            }
+            Check("攜帶：身上每件東西都有帳本記錄或收納要留的理由（沒有記錄的列出來）", noRecord.Count == 0, Few(noRecord));
+            Check("攜帶：沒有東西同時被宣告要留又排進歸還", both.Count == 0, Few(both));
+            Check("攜帶：玩家給的、陪同帶回的都不排進歸還", gifts.Count == 0, Few(gifts));
+            Check("攜帶：身上每個像袋子的容器，收納都看得到裡面（或裡面沒有沒人要的東西）", hidden.Count == 0, Few(hidden));
+        }
+
+        /// <summary>The bot's locked sidearm: on it, usable (ammo aboard or melee), not queued to go back.</summary>
+        private static void LockSmoke(Character bot, List<Item> junk, List<string> fails)
+        {
+            var arm = Sidearm.ArmOf(bot);
+            var locked = Sidearm.LockOf(bot);
+            if (!Sidearm.Settings.Lock || arm == null || locked == null) { return; }
+            if (locked.Removed || locked.GetRootInventoryOwner() != bot)
+            {
+                fails.Add($"{bot.Name}：{locked.Name}#{locked.ID} 不在他身上");
+                return;
+            }
+            var info = Weapons.Get(locked);
+            bool melee = info == null || !info.Ranged || info.Ammo.Length == 0;
+            if (!melee && Armory.CanFetch(bot) && Armory.Rated(arm, locked, bot, arm.Ammo, canFetch: true) == null) { fails.Add($"{bot.Name}：{locked.Name}#{locked.ID} 沒有彈藥，船上也拿不到"); }
+            if (junk.Contains(locked)) { fails.Add($"{bot.Name}：{locked.Name}#{locked.ID} 被排進歸還"); }
+        }
+
+        /// <summary>
+        /// Every bag-like container on the bot (it shows its slots, takes things out by hand, holds three or more, isn't a gun,
+        /// tool or diving gear) whose inside tidying doesn't walk: a failure if something in it is kept by nobody.
+        /// </summary>
+        private static void BagSmoke(Character bot, List<CarryLedger.Unit> units, Dictionary<Item, string> kept, double now, List<string> fails, Dictionary<string, bool> kinds)
+        {
+            var walked = new HashSet<Inventory>(units.Select(u => u.In)) { bot.Inventory };
+            foreach (var item in bot.Inventory.FindAllItems(recursive: true))
+            {
+                if (item.ParentInventory is not ItemInventory inner || inner.Container is not ItemContainer holder) { continue; }
+                if (!BagLike(holder)) { continue; }
+                bool seen = walked.Contains(inner);
+                kinds[holder.Item.Name] = seen || (kinds.TryGetValue(holder.Item.Name, out bool before) && before);
+                if (seen) { continue; }
+                // Inside a holder that goes back whole (it is itself put back) is fine; a kept holder hides its strays.
+                if (CarryLedger.KeptBy(bot, item, kept, now, out _) != null) { continue; }
+                if (CarryLedger.KeptBy(bot, holder.Item, kept, now, out _) == null && units.Any(u => u.Item == holder.Item)) { continue; }
+                fails.Add($"{bot.Name}：{item.Name}#{item.ID} 在 {holder.Item.Name}#{holder.Item.ID} 裡（收納看不到這個容器裡面）");
+            }
+        }
+
+        private static bool BagLike(ItemContainer container) =>
+            container.DrawInventory && container.AllowAccess && !container.AutoInject && container.Capacity >= 3 &&
+            container.Item.GetComponent<RangedWeapon>() == null && container.Item.GetComponent<RepairTool>() == null && !DivingGear.IsDivingGear(container.Item);
+
+        /// <summary>Every loaded item prefab that is a carried container: which ones tidying opens (mobilecontainer) and which go back whole.</summary>
+        private static void CarryContentSweep()
+        {
+            int opened = 0;
+            var whole = new List<string>();
+            foreach (var prefab in ItemPrefab.Prefabs)
+            {
+                var config = prefab.ConfigElement;
+                if (config == null) { continue; }
+                var container = config.Elements().FirstOrDefault(e => e.Name.ToString().Equals("ItemContainer", System.StringComparison.OrdinalIgnoreCase));
+                if (container == null || container.GetAttributeInt("capacity", 0) < 3) { continue; }
+                // Carried: it can be picked up into a hand, a backpack slot or the bag slot.
+                var pick = config.Elements().FirstOrDefault(e => e.Name.ToString() is "Pickable" or "Holdable" or "Wearable" or "MeleeWeapon");
+                if (pick == null) { continue; }
+                if (prefab.Tags.Contains("mobilecontainer".ToIdentifier())) { opened++; }
+                else { whole.Add(prefab.Identifier.Value); }
+            }
+            Log($"攜帶：可以帶在身上的容器 {opened + whole.Count} 種，收納看得到裡面 {opened} 種（mobilecontainer），其他放在背包格裡時整個收回（穿在身上、有口袋的衣服另外算）：{string.Join("、", whole.Take(12))}{(whole.Count > 12 ? "…" : "")}");
+        }
+    }
+}

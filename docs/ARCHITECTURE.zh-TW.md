@@ -84,7 +84,13 @@ Lua 模組到這時才會裝好補丁，所以報告放在這裡。
 辨識錯誤時，可以在 `priorities.xml` 用 `<Weapon>` 修正。
 
 **一次只跑一趟**：原版的每個 bot 只能有一個拿東西（`GetItem`）和一個放東西（`ContainItem`）的工作，新的會取代舊的。
-所以 CWP 安排的每一趟都經過 `Managed`。它知道這趟是為了什麼、有多重要，原因不存在時就會取消。
+所以 CWP 安排的每一趟都經過 `Managed`。它知道這趟是為了什麼、有多重要，原因不存在時就會取消。這一趟怎麼結束的（完成、被打斷、被取代、
+被更急的事搶先、逾時）看 `Managed.EndOf`；要把一趟從 bot 身上拿掉用 `Managed.Drop`，不要直接移除，結束的原因才不用猜。
+
+**共用的主人（2.20.7）**：每個功能都會碰的東西各有一個主人，要問它，不要自己決定。bot 身上的東西：`CarryLedger`
+（交給 bot 的東西用 `Claim` 宣告、用完 `Release`；沒人要的由順手整理收回）。東西該回哪裡：`Storage.HomeFor`。空罐、用完的東西去哪：
+`Empties.Stow`。誰坐哪座砲塔：砲位規劃器（改派只能經過 `Gunnery.Move`）。誰是病人、誰危急：`Patients.KindOf`、`InCare`、`IsUrgent`
+（不要自己看 `TeamID`；lint R12）。
 
 **對話**：所有台詞都經過 `Speech.Say`，並標明類型（`Talk`）和主題（`Topic`）。它會處理重複、排隊，以及玩家設定的對話等級。
 
@@ -103,7 +109,7 @@ Lua 模組到這時才會裝好補丁，所以報告放在這裡。
 
 ## 下層呼叫上層
 
-下層有時需要某個功能的資訊。這時下層會宣告一個有安全預設值的委派，由 `App/Wiring.cs` 接上。目前（2.15.0）只有這些：
+下層有時需要某個功能的資訊。這時下層會宣告一個有安全預設值的委派，由 `App/Wiring.cs` 接上。主要的是這些（全部在 `Wiring.cs`）：
 
 | 宣告在 | 接到 | 原因 |
 | --- | --- | --- |
@@ -111,6 +117,8 @@ Lua 模組到這時才會裝好補丁，所以報告放在這裡。
 | `WorldState.Refreshed` | 先 `DamageControl.Refresh`，再 `SealGuard.Refresh`、`FireFighting.Refresh`，最後 `Dispatch.Refresh` | 都要依最新狀況計算，而且順序固定（補洞安全要損管的時鐘，損管調度的「封破洞」只派給補洞安全分到房間的人，滅火班看的是上一秒的損管指派） |
 | `WorldState.StaysHostile` | `Husks.StaysHostile` | 昏迷的畫皮還會爬起來 |
 | `Awareness.CareThreshold` | `Patients.CareThreshold` | 生命低於多少需要治療 |
+| `Awareness.CaredPatient` | `Patients.KindOf`、`Passengers.Reported` | 哪些乘客、居民算船員知道的病人（2.20.7） |
+| `HomeScope.CwpStationJob` | `Ownership`、`Refuel`、`Upkeep`、`Empties` 的 `OnTrip`／`OnStationJob` | CWP 自己進哨站的差事也算在 `stationhands` 裡 |
 | `Speech.Replaced` | `Kills.Replaces` | 用我們的擊殺台詞取代原版的 |
 
 只有在共用的部分不適合往下層移時，才新增這種接線。通常「事實」放在 `Crew`，「決定」留在做決定的功能裡。
@@ -131,9 +139,11 @@ Lua 模組到這時才會裝好補丁，所以報告放在這裡。
 | bot 接下來做什麼、每項工作有多重要 | `Work/Scheduling`、`Work/Priorities` |
 | bot 攜帶和穿戴的東西 | `Work/Loadout`、`Logistics/Equipment`、`Logistics/Outfit` |
 | bot 選哪把武器 | `Combat/Armory`；辨識武器：`Foundation/Items/Weapons.cs` |
-| 誰去砲塔、戰鬥崗位、BOSS 戰 | `Combat/Turrets` |
+| 誰去砲塔、戰鬥崗位、BOSS 戰 | `Combat/Turrets`；誰坐哪座：`Gunnery.Planner.cs`（座位指派，純規則）、`Gunnery.Lead.cs`（領頭的敵人、「打得到」）、`Gunnery.Sector.cs`（值班的砲塔、第二砲手）、`Gunnery.Plan.cs`（戰鬥崗位）、`Gunnery.Fight.cs`（`Move`） |
 | 砲塔掩護得到船外哪裡（射界、武器種類），決定船外有敵人時要不要把人留在船上 | `Combat/Turrets/FieldsOfFire*.cs` |
 | 誰治療誰、先後順序 | `Medical/FirstAid`、`Medical/Triage` |
+| 誰是病人、誰危急（船員、玩家、乘客、居民、任務要救的人） | `Medical/FirstAid/Patients.Kinds.cs`、`Patients.Urgency.cs`、`Patients.Mission.cs` |
+| CPR、救命品先用、說明為什麼沒人救、救人任務的提醒、搶救中的醫官不去砲塔 | `Medical/FirstAid/Resuscitation*.cs`；預測裡的心跳停止：`Medical/Triage/Triage.Arrest.cs`；乘客開刀：`Medical/Surgery/Surgery.Outsiders.cs` |
 | 誰病得重（不管生命多少，Neurotrauma 的生命徵象）、誰要停工 | `Medical/Triage/Triage.Neurotrauma.cs`（判斷）、`Medical/Casualty` |
 | 醫官的健康掃描器和電池 | `Medical/Supplies/HealthScanner*.cs`、`Logistics/Recharge` |
 | 醫官對全船說什麼（確診、醫療回報、缺的藥）、沒藥可給時待命 | `Medical/Briefing`（`MedBrief`、`AIObjectiveStandBy`）；單一病人那一行：`Medical/Knowledge/MedicalKnowledge.Brief.cs` |
@@ -143,12 +153,17 @@ Lua 模組到這時才會裝好補丁，所以報告放在這裡。
 | 船內同一隻敵人幾個 bot 開槍、人多的房間的射線規則 | `Combat/CloseCombat/CloseCombat.Shooters.cs`（配合 `Lanes`、`Risk`） |
 | 病床、手術（Neurotrauma） | `Medical/Surgery`；資料：`medical.xml` 的 `<Station>`、`<Bed>`；誰送：`Surgery.Needs.cs`（`Decide`）、`Surgery.InPlace.cs`（先就地做什麼）；拖運：`AIObjectiveToBed`、`Surgery.Grip.cs`（照原版拖人的規則抓住病人、艙口、梯子）；開刀：`Surgery.Planner.cs`（做什麼）、`Surgery.Steps.cs`（步驟機）、`Surgery.Operate.cs`（誰做、門檻、接手縫合）、`Surgery.Operating.cs`（用物品、先裝好要裝的東西）、`AIObjectiveOperate`；資料：`<SurgeryRules>`、`<Open>`、`<Operation>`（`<Do loaded>`、`awake`） |
 | 破洞、維修、反應爐 | `DamageControl` |
+| 放哪根燃料棒（剩的先用、加在舊的旁邊）、把剩棒燒完、拿出來的收好 | `DamageControl/Reactor`：`ReactorFuel.Pick.cs`、`ReactorFuel.Burn.cs`（`WantsToBurn`）、`ReactorFuel.BurnUp.cs`、`ReactorFuel.Stow.cs` |
 | 誰去補哪一間的破洞、去幾個人（房間裡或破洞外的敵人、每間房的名額、延後的壓載艙） | `DamageControl/SealGuard`（`SealGuard.Rules.cs`：純規則；在 `TaskSpawner.FixLeaksValidPostfix` 和 `RepairRules` 執行） |
 | 焊槍搆不到的破洞（光束實際的距離、等水位、泡沫、從船外焊、告訴船員） | `DamageControl/Repairs`：`WeldReach.Rules.cs`（計算和選方法）、`WeldReach.cs`（告訴 bot 的可及距離）、`WeldReach.Verdicts.cs`（判定和擱置）、`AIObjectiveOutsideWeld`；焊了沒進展的：`WeldWatch` |
-| 東西收在哪裡 | `Logistics/Storage` |
+| 東西收在哪裡 | `Logistics/Storage`：`Storage.Plan.cs`（每類的主櫃）、`Storage.Home.cs`（`HomeFor`，所有收東西的路線都問它）、`Storage.Gather.cs`（集中）、`Storage.Refill.cs`（架子是不是真的會充） |
+| bot 身上的東西是誰要的、順手整理收回什麼 | `Logistics/Equipment/CarryLedger*.cs`（記錄、宣告、無主的、騰出位子）；退路的原因：`Logistics/Storage/Tidy.Kept.cs`（`KeptWhy`）；鎖定的常備武器：`Combat/Armory/Sidearm.Lock.cs` |
+| 用完的氧氣瓶、電池、燃料棒、燃料罐去哪（充、回收、空罐箱） | `Logistics/Empties`：`Empties.Plan.cs`（唯一的決定）、`Empties.Routine.cs`（日常）、`Empties.Bin.cs`、`Empties.Recycle.cs` |
+| 家裡的保養：停靠整修、保養巡檢、哨站補貨 | `Logistics/Upkeep`；機器換燃料：`Logistics/Refuel`；整修接到原版維修的地方：`DamageControl/Repairs/RepairRules.Overhaul.cs` |
 | 陪同：準備、跟隨、船外戰鬥 | `Escort/Objective`（各個階段）、`Escort/Order`（指令本身） |
 | 沉船、遺跡、信標站 | `Exploration` |
-| 門、卡住、回船路線 | `Navigation` |
+| 門、卡住、回船路線 | `Navigation`；從沉船、遺跡回船：`Navigation/Return/Stranded.cs`；從水裡跟進遺跡：`Exploration/Travel/Travel.Outside.cs` |
+| CWP 安排的一趟怎麼結束的 | `Work/Scheduling/Managed.Endings.cs`（`EndOf`、`Drop`） |
 | bot 知道什麼 | `Crew/Awareness` |
 | bot 說什麼 | `Crew/Speech`，以及說那句話的功能 |
 | 某個設定 | 該功能的 `Settings` 類別，以及 `priorities.xml` 裡的說明 |

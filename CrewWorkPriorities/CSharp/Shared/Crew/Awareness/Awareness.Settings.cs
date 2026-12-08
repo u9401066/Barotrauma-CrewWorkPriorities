@@ -23,6 +23,11 @@ namespace CrewWorkPriorities
             public static float ChatInterval = 2f;
             /// <summary>The same bot reports in chat at most once per this many seconds.</summary>
             public static float ChatPerBot = 8f;
+            /// <summary>
+            /// 2.20.7: a player's call for first aid in a room with a passenger or dweller the crew looks after makes them a
+            /// patient the crew knows of, and a medic hears of it (false: only a patient already known is passed on).
+            /// </summary>
+            public static bool PlayerCalls = true;
 
             public static void Load(SectionReader r)
             {
@@ -35,6 +40,7 @@ namespace CrewWorkPriorities
                 AwayAlerts = r.Bool("awayalerts", true);
                 ChatInterval = r.Float("chatinterval", 2f, 0f, 60f);
                 ChatPerBot = r.Float("chatperbot", 8f, 0f, 300f);
+                PlayerCalls = r.Bool("playercalls", true);
             }
         }
     }

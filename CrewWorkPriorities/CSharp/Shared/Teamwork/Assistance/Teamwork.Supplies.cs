@@ -61,7 +61,8 @@ namespace CrewWorkPriorities
 
         private static void ScanMedic(Submarine mainSub, double now)
         {
-            var patients = Character.CharacterList.Where(p => (p.IsOnPlayerTeam || Passengers.IsPassenger(p)) && HomeScope.IsAtHome(p) && NeedsCare(p)).ToList();
+            // The crew and whoever the crew treats (2.20.7: the station's dwellers too, Passengers.TreatedNow).
+            var patients = Character.CharacterList.Where(p => (Patients.IsCrew(p) || Passengers.TreatedNow(p)) && HomeScope.IsAtHome(p) && NeedsCare(p)).ToList();
             if (patients.Count == 0) { return; }
             foreach (var medic in Caregivers())
             {

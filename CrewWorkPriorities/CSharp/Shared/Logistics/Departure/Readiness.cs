@@ -252,8 +252,11 @@ namespace CrewWorkPriorities
                 var worn = MedicalKnowledge.WornBy(k.Item);
                 string wearers = string.Join("、", worn.Select(c => c.Name).Distinct().Take(3));
                 string wornText = worn.Count > 0 ? $"（其中 {worn.Count} 個穿在 {wearers} 身上，要用得先脫下來）" : "";
-                all.Add($"醫療：{k.Name} {have}/{want}{wornText}（{k.For}）{(have < want ? $"｜{k.How}" : "")}");
-                if (MedicalKnowledge.KitMissing(have, worn.Count, want)) { kitShort.Add(have > 0 ? $"{k.Name}（都穿在 {wearers} 身上）" : $"{k.Name}（{k.How}）"); }
+                // 2.20.7: none aboard, but another item does the same job (the manual defibrillator for the AED's shock): counted for it.
+                var standIn = have == 0 ? MedicalKnowledge.StandIn(k.Item) : null;
+                string standInText = standIn is { } s ? $"（可用 {s.Name} {s.Aboard} 代替）" : "";
+                all.Add($"醫療：{k.Name} {have}/{want}{wornText}{standInText}（{k.For}）{(have < want ? $"｜{k.How}" : "")}");
+                if (standIn == null && MedicalKnowledge.KitMissing(have, worn.Count, want)) { kitShort.Add(have > 0 ? $"{k.Name}（都穿在 {wearers} 身上）" : $"{k.Name}（{k.How}）"); }
             }
             if (kitShort.Count > 0) { problems.Add($"醫療用品一個都沒有：{string.Join("、", kitShort.Take(5))}{(kitShort.Count > 5 ? $" 等 {kitShort.Count} 種" : "")}"); }
             // The blood bank (Neurotrauma): how much blood for whom, and its real gaps.

@@ -73,8 +73,14 @@ namespace CrewWorkPriorities
             {
                 foreach (var c in Character.CharacterList)
                 {
-                    if (c == character || c.IsDead || c.TeamID != character.TeamID) { continue; }
-                    if (!c.IsIncapacitated && AIObjectiveRescueAll.GetVitalityFactor(c) >= Patients.CareThreshold(objective.objectiveManager, character, c)) { continue; }
+                    // Who is a patient of this bot is Patients' (2.20.7): its own team, and the passengers and dwellers the crew
+                    // treats (Patients.InCare); vanilla's same-team filter left them to whoever happened to see them.
+                    if (c == character || c.IsDead || !(Patients.SameTeam(c, character) || (Passengers.Settings.Dispatch && Patients.InCare(c, character)))) { continue; }
+                    // Hurt enough: down, below the care threshold, or (Neurotrauma) something a known treatment covers or a
+                    // serious sign at full vitality, as the crew's awareness counts a patient.
+                    // A player's call for first aid about them counts too (2.20.7, Awareness.Asked).
+                    if (!c.IsIncapacitated && AIObjectiveRescueAll.GetVitalityFactor(c) >= Patients.CareThreshold(objective.objectiveManager, character, c) &&
+                        !MedicalKnowledge.NeedsCare(c) && !Triage.Serious(c) && !Awareness.Asked(c)) { continue; }
                     // Vanilla treats a patient out in the water only from out there too.
                     bool reachable = character.Submarine == null
                         ? c.Submarine == null && c.CurrentHull == null
@@ -82,12 +88,15 @@ namespace CrewWorkPriorities
                     if (!reachable) { continue; }
                     if (!Awareness.Knows(character, Awareness.Kind.Patient, c)) { continue; }
                     rescue.ReportedTargets.Add(c);
+                    // "醫官 X 得知乘客 Y 受傷（第一次受傷後 t 秒）": once per caregiver and injury.
+                    if (Patients.Outsider(c)) { Passengers.Learned(character, c); }
                 }
                 // A rescue given up on (medicine out of reach, patient moved, interrupted) is never retried in vanilla,
-                // so a bleeding crewmate, or the bot itself, could be left to die with medicine in the next room.
+                // so a bleeding crewmate, or the bot itself, could be left to die with medicine in the next room. Back on the
+                // list only when urgent and the rescue gate would let it go now (RescueGate.Retry: one verdict for both).
                 if (retryPatients)
                 {
-                    IgnoreList(rescue)?.RemoveWhere(c => !c.Removed && !c.IsDead && Patients.IsUrgentPatient(c));
+                    IgnoreList(rescue)?.RemoveWhere(c => RescueGate.Retry(character, c));
                 }
             }
             else if (objective is AIObjectiveLoadItems loadItems)

@@ -1,0 +1,168 @@
+using Barotrauma;
+using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// Battle stations by one plan (2.20.7): every update one assignment of bots to the wanted turrets is worked out
+    /// (<see cref="AssignSeats"/>) from the posts already manned, the watch taken over and who else may go, and only the
+    /// differences are applied. Before, the posts filled the turrets one by one in threat order (a 90-skill gunner seated at
+    /// the second-hottest turret was pulled to the hottest and a weaker one walked to the seat she left), a cold post moved
+    /// after 10 s, the swaps moved gunners again, and the watch's own rule a third time: one bot was reassigned 19 times
+    /// in 8 minutes. A bot seated, or moved within planhold seconds, keeps its turret while the plan still wants it manned.
+    /// </summary>
+    internal static partial class Gunnery
+    {
+        /// <summary>What a manned seat is worth, in seconds: a hostile in range, cover asked for, a hostile in the arc, a post's turret that was wanted a moment ago.</summary>
+        private const float HotValue = 30f, CoverValue = 20f, FacingValue = 15f, WarmValue = 10f;
+        /// <summary>Taking a bot off its work costs at least this (s); a post's turret nothing can be aimed at from costs this to stay at.</summary>
+        private const float DraftBase = 5f, ColdPenalty = 5f;
+
+        /// <summary>The last plan made (for the smoke check): its turrets, bots, what they were given and the result.</summary>
+        private static List<Gun> planGuns = new List<Gun>();
+        private static List<Character> planBots = new List<Character>();
+        private static List<PlanGun> planGunViews = new List<PlanGun>();
+        private static List<PlanHand> planHands = new List<PlanHand>();
+        private static int planSeats;
+        private static int[] planResult = Array.Empty<int>();
+
+        /// <summary>For the smoke check: the last battle-station plan as it was made (turrets, bots, views, seats, result).</summary>
+        internal static (IReadOnlyList<Gun> Guns, IReadOnlyList<Character> Bots, IReadOnlyList<PlanGun> GunViews, IReadOnlyList<PlanHand> Hands, int Seats, int[] Result) LastPlan =>
+            (planGuns, planBots, planGunViews, planHands, planSeats, planResult);
+
+        private static void PlanPosts(Submarine mainSub, OrderPrefab prefab, double now, List<Character> crew, List<Gun> hot, List<Gun> wanted, int target, bool release)
+        {
+            var cand = new List<Gun>();
+            foreach (var g in wanted.Concat(posts.Values.Select(p => p.Gun)))
+            {
+                if (cand.Count < MaxPlanGuns && !g.Item.Removed && !cand.Contains(g)) { cand.Add(g); }
+            }
+            // A seat worth keeping: a hot turret, or a wanted one while every hot turret has someone. As in the 2.20.6
+            // posts, a gunner that only faces a far hostile gives way to an unmanned hot turret after ColdTime.
+            bool unmannedHot = hot.Any(g => !posts.Values.Any(p => p.Gun == g) && Seated(g) == null);
+            bool Keeps(Gun g) => hot.Contains(g) || (wanted.Contains(g) && !unmannedHot);
+            foreach (var post in posts.Values)
+            {
+                if (Keeps(post.Gun)) { post.ColdSince = double.NaN; }
+                else if (double.IsNaN(post.ColdSince)) { post.ColdSince = now; }
+            }
+            var views = cand.Select(g => ViewOf(g, hot, wanted, now)).ToList();
+            var bots = new List<Character>();
+            var hands = new List<PlanHand>();
+            foreach (var (bot, post) in posts)
+            {
+                if (bots.Count >= MaxPlanHands) { break; }
+                bots.Add(bot);
+                hands.Add(new PlanHand(bot.GetSkillLevel(WeaponsSkill), cand.IndexOf(post.Gun), Held(bot, post.Gun, Warm(post.Gun, now), now), 0f, Walks(bot, cand, now)));
+            }
+            int holders = bots.Count;
+            // The medic only on a crew with no other hands and nobody needing a medic (as for the greedy posts).
+            bool medics = MedicMayMan(crew.Count(c => !WorldState.IsCaregiver(c)), SeriousPatient());
+            var free = crew.Where(c => !posts.ContainsKey(c) && (medics || !WorldState.IsCaregiver(c)) && Draftable(c))
+                .Select(c => (Bot: c, Draft: DraftCost(c), Walk: Walks(c, cand, now)))
+                .Where(x => x.Walk.Any(w => !float.IsPositiveInfinity(w)))
+                .OrderBy(x => x.Draft + x.Walk.Min())
+                .Take(Math.Max(0, MaxPlanHands - holders));
+            foreach (var (c, draft, walk) in free)
+            {
+                bots.Add(c);
+                int at = cand.FindIndex(g => g.Gunner == c || c.IsAnySelectedItem(g.Controller.Item));
+                hands.Add(new PlanHand(c.GetSkillLevel(WeaponsSkill), at, at >= 0 && Held(c, cand[at], Keeps(cand[at]), now), draft, walk));
+            }
+            int seats = release ? target : Math.Max(target, posts.Count);
+            var plan = AssignSeats(views, hands, seats, Settings.SwitchCost);
+            (planGuns, planBots, planGunViews, planHands, planSeats, planResult) = (cand, bots, views, hands, seats, plan);
+            int had = posts.Count, kept = 0;
+            for (int i = 0; i < holders; i++)
+            {
+                if (plan[i] >= 0) { kept++; continue; }
+                int at = hands[i].Target;
+                ReleasePost(bots[i], DamageControl.Level >= 2 ? "危急損管，人手轉去搶修" : at < 0 || !views[at].Open ? "砲塔不能用了"
+                    : seats < had ? (DamageControl.Active ? "要損管，人手轉去修" : "砲塔威脅降低") : "換人：別的砲手更近或更強");
+            }
+            for (int i = 0; i < holders; i++)
+            {
+                if (plan[i] < 0 || !posts.TryGetValue(bots[i], out var post) || cand[plan[i]] == post.Gun) { continue; }
+                var from = post.Gun;
+                var to = cand[plan[i]];
+                if (!Move(bots[i], post.Objective, to, prefab, now)) { continue; }
+                string why = !Aims(from) ? $"{from.Name} 打不到任何已知敵人" : $"威脅 {from.Threat:0.#} → {to.Threat:0.#}";
+                Log($"[CWP 射界] 砲位調整：{bots[i].Name}（武器 {bots[i].GetSkillLevel(WeaponsSkill):0}）{from.Name} → {to.Name}（{why}，走約 {hands[i].Walk[plan[i]]:0} 秒）", Color.Orange);
+            }
+            for (int i = holders; i < bots.Count; i++)
+            {
+                if (plan[i] < 0) { continue; }
+                var bot = bots[i];
+                var gun = cand[plan[i]];
+                if (!AddPost(bot, gun, prefab, now)) { continue; }
+                string seat = hands[i].Target == plan[i] ? "已經在那座" : $"走約 {hands[i].Walk[plan[i]]:0} 秒";
+                Log($"[CWP] 戰鬥崗位：{bot.Name}（武器 {bot.GetSkillLevel(WeaponsSkill):0}）→ {gun.Name}（{SeatWhy(gun, hot)}，{seat}）" +
+                    $"｜可用 {crew.Count} 人，要上砲 {seats} 座（有敵蹤的砲塔 {wanted.Count}、已在崗位 {kept}），留 {Math.Max(0, crew.Count - seats)} 人{ReserveWhy()}", Color.Orange);
+                SayPost(bot, gun, mainSub);
+            }
+            // The plan never gives a turret two posts; should it happen anyway, say so (in the log of a play session).
+            var doubled = posts.GroupBy(p => p.Value.Gun).FirstOrDefault(g => g.Count() > 1);
+            if (doubled != null) { Note($"[CWP 射界] 規劃錯誤：{doubled.Key.Name} 有 {doubled.Count()} 個崗位（{string.Join("、", doubled.Select(p => p.Key.Name))}）", Color.Red); }
+        }
+
+        /// <summary>A turret as the plan sees it: open, what a gunner there is worth, the threat on it.</summary>
+        private static PlanGun ViewOf(Gun g, List<Gun> hot, List<Gun> wanted, double now)
+        {
+            bool isHot = hot.Contains(g), isWanted = isHot || wanted.Contains(g);
+            float value = isHot ? HotValue : isWanted ? (FieldsOfFire.Asked(g) ? CoverValue : FacingValue) : Warm(g, now) ? WarmValue : -ColdPenalty;
+            float threat = isHot ? g.Threat : isWanted ? Math.Max(g.Threat, 0.5f) : 0f;
+            return new PlanGun(OpenGun(g, now), value, threat);
+        }
+
+        /// <summary>A post's turret that was worth keeping (hot, or wanted with no hot turret unmanned) less than ColdTime ago (hostiles circle in and out of the arcs).</summary>
+        private static bool Warm(Gun g, double now) => posts.Values.Any(p => p.Gun == g && (double.IsNaN(p.ColdSince) || now - p.ColdSince < ColdTime));
+
+        /// <summary>Walking seconds from the bot to each turret; infinity where it can't use it.</summary>
+        private static float[] Walks(Character bot, List<Gun> cand, double now)
+        {
+            var walk = new float[cand.Count];
+            for (int i = 0; i < cand.Count; i++) { walk[i] = Usable(cand[i], bot, now) ? Walk(bot, cand[i]) : float.PositiveInfinity; }
+            return walk;
+        }
+
+        /// <summary>
+        /// What taking the bot off its work costs (s), as the old pick weighed it: a base, 20 for the medic, a quarter of the
+        /// better repair skill (repair specialists stay on the repairs), 15 less for gunnery in its profile.
+        /// </summary>
+        private static float DraftCost(Character c)
+        {
+            var profile = Config.GetProfile(c);
+            float cost = DraftBase + (WorldState.IsCaregiver(c) ? 20f : 0f) + 0.25f * Math.Max(c.GetSkillLevel(MechanicalSkill), c.GetSkillLevel(ElectricalSkill))
+                - (profile != null && profile.Tasks.Any(t => t.Order == OperateWeapons) ? 15f : 0f);
+            return Math.Max(cost, 0f);
+        }
+
+        private static string SeatWhy(Gun gun, List<Gun> hot) =>
+            hot.Contains(gun) ? $"威脅 {gun.Threat:0.#}" : FieldsOfFire.Asked(gun) ? "掩護船外工作的人" : CoversLead(gun, 0f) ? "打得到領頭的敵人，還沒進射程" : $"射界有敵蹤 {gun.Facing:0.#}，還沒進射程";
+
+        /// <summary>
+        /// For the smoke check: the plan's view of these bots for these turrets as the live plan builds it (skill, the turret
+        /// each one's task points at now, walking seconds, what drafting it costs; not held).
+        /// </summary>
+        internal static List<PlanHand> HandsFor(IReadOnlyList<Character> bots, List<Gun> cand, double now) =>
+            bots.Select(c => new PlanHand(c.GetSkillLevel(WeaponsSkill),
+                posts.TryGetValue(c, out var p) ? cand.IndexOf(p.Gun) : cand.FindIndex(g => g.Gunner == c || c.IsAnySelectedItem(g.Controller.Item)),
+                false, posts.ContainsKey(c) ? 0f : DraftCost(c), Walks(c, cand, now))).ToList();
+
+        /// <summary>For the smoke check: walking seconds from the bot to the turret as the plan counts them.</summary>
+        internal static float WalkSeconds(Character bot, Gun g) => Walk(bot, g);
+
+        /// <summary>
+        /// For the smoke check: the watch, its turret, the second gunner, its turret and how long it has been working at
+        /// something else (0: at its turret), and every post.
+        /// </summary>
+        internal static (Character Watcher, Gun WatchGun, Character Mate, Gun MateGun, double MateAway, IReadOnlyList<(Character Bot, Gun Gun)> Posts) Duty =>
+            (watcher, GunOf(watch), mate, GunOf(mateWatch), double.IsNaN(mateAway) ? 0.0 : Timing.TotalTime - mateAway, posts.Select(p => (p.Key, p.Value.Gun)).ToList());
+
+        /// <summary>For the smoke check: a second gunner kept from its turret longer than this has been held on to too long (the release delay plus two updates).</summary>
+        internal static double MateAwayLimit => HandoverDelay + 2 * UpdateInterval;
+    }
+}

@@ -51,8 +51,10 @@ namespace CrewWorkPriorities
             public readonly bool Due;
             /// <summary>The upkeep looks after it now (<see cref="Wanted"/>).</summary>
             public readonly bool Wanted;
+            /// <summary>2.20.7, leaving home: not due, but below its leave level while the station is about to be left alone (<see cref="TopUpDue"/>).</summary>
+            public readonly bool TopUp;
 
-            public State(float level, Item worst, float left, bool critical, bool due, bool wanted)
+            public State(float level, Item worst, float left, bool critical, bool due, bool wanted, bool topUp = false)
             {
                 Level = level;
                 Worst = worst;
@@ -60,6 +62,7 @@ namespace CrewWorkPriorities
                 Critical = critical;
                 Due = due;
                 Wanted = wanted;
+                TopUp = topUp;
             }
         }
 
@@ -146,8 +149,48 @@ namespace CrewWorkPriorities
             float threshold = Threshold(machine);
             bool failing = AirFailingOn(machine.Sub);
             bool critical = Critical(machine.Oxygen, PeopleOn(machine.Sub), failing, level, threshold, left, Settings.Lead);
-            bool due = machine.Item.Condition > 0f && Due(level, threshold, machine.Oxygen, failing, left, Settings.Lead);
-            return new State(level, worst, left, critical, due, Wanted(machine.Place, Settings.Station, Settings.Sub, critical));
+            bool alive = machine.Item.Condition > 0f;
+            bool due = alive && DueNow(machine, level, left, failing);
+            bool topUp = alive && !due && machine.Place == HomePlace.Station && leaving && TopUpDue(level, Leave(machine));
+            return new State(level, worst, left, critical, due, Wanted(machine.Place, Settings.Station, Settings.Sub, critical), topUp);
+        }
+
+        /// <summary>
+        /// Due by its level: oxygen below its threshold or running out (<see cref="Due"/>); fuel nothing refills only near
+        /// its end (<see cref="FuelDue"/>), or by the old threshold rule with &lt;Refuel fuellead="0"&gt;.
+        /// </summary>
+        private static bool DueNow(Machine machine, float level, float left, bool failing) =>
+            machine.Oxygen || Settings.FuelLead <= 0f ? Due(level, Threshold(machine), machine.Oxygen, failing, left, Settings.Lead)
+                : FuelDue(level, Threshold(machine), left, Settings.FuelLead);
+
+        /// <summary>The machine's leave level (&lt;Refuel leaveoxygen leavefuel&gt;).</summary>
+        private static float Leave(Machine machine) => machine.Oxygen ? Settings.LeaveOxygen : Settings.LeaveFuel;
+
+        /// <summary>
+        /// A spare of this condition is worth putting in instead of what is at <paramref name="current"/>: oxygen by the
+        /// old rule (<see cref="SpareWorth"/>); fuel nothing refills when it lasts past the next due point
+        /// (<see cref="FuelSpareWorth"/>), so partly used bottles count; a top-up against the leave level.
+        /// </summary>
+        private static bool Worth(Machine machine, float spare, float current, bool topUp)
+        {
+            if (machine.Oxygen || Settings.FuelLead <= 0f) { return SpareWorth(spare, current, topUp ? Leave(machine) : Threshold(machine)); }
+            return FuelSpareWorth(spare, current, topUp ? Leave(machine) : FuelDueLevel(Settings.Fuel, machine.Rate, Settings.FuelLead));
+        }
+
+        /// <summary>
+        /// Right before the swap (2.20.7: a player's tank put in a second earlier was swapped, "換上 100%，拿出 100%"): why the
+        /// machine doesn't want <paramref name="spare"/> any more, or null while it still does (empty, holding what doesn't
+        /// belong, due, or below its leave level for a top-up, and the spare clearly better).
+        /// </summary>
+        private static string NotNeeded(Machine machine, Item spare, bool topUp)
+        {
+            if (machine.Item.Removed || machine.Container.Inventory == null || spare == null) { return null; }
+            float level = FuelLevel(machine, out var worst);
+            if (level <= 0f || (worst != null && !Fits(machine, worst.Prefab))) { return null; }
+            float left = SecondsLeft(level, machine.Rate);
+            bool wanted = DueNow(machine, level, left, AirFailingOn(machine.Sub)) || (topUp && TopUpDue(level, Leave(machine)));
+            if (wanted && Worth(machine, spare.ConditionPercentage, level, topUp)) { return null; }
+            return $"裡面已經是 {Burning(machine)?.Name ?? "燃料"}（{level:0}%），不用換";
         }
 
         /// <summary>"製氧箱 氧氣罐 12%（約 0.8 分鐘）" for the reports.</summary>

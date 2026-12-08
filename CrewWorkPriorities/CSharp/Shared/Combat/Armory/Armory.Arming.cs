@@ -133,7 +133,7 @@ namespace CrewWorkPriorities
         /// Ammo aboard is within this bot's reach: it stands on the crew sub. Not from our station (2.20.6): vanilla's search
         /// for ammo only looks on the bot's side of the docking hatch, and the sub's ammo is the sub's.
         /// </summary>
-        private static bool CanFetch(Character bot) => bot.CurrentHull != null && WorldState.IsCrewSub(bot.Submarine);
+        internal static bool CanFetch(Character bot) => bot.CurrentHull != null && WorldState.IsCrewSub(bot.Submarine);
 
         /// <summary>
         /// The bot's best weapon by this profile's ranking and its ammo (in the gun, in its pockets, within reach

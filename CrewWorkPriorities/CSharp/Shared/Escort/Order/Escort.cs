@@ -39,6 +39,9 @@ namespace CrewWorkPriorities
                     args: new[] { typeof(Character), typeof(bool), typeof(bool), typeof(bool) });
                 // An escort waiting aboard isn't "busy with an order" for vanilla either (unsafe rooms, helping crewmates).
                 p.Patch(typeof(AIObjectiveManager), nameof(AIObjectiveManager.HasOrders), typeof(Escort), postfix: nameof(HasOrdersPostfix), args: Type.EmptyTypes);
+                // Dismissed out there: home at once, not standing in the wreck until its air runs out.
+                p.Patch(typeof(AIObjectiveManager), nameof(AIObjectiveManager.SetOrder), typeof(Escort), prefix: nameof(SetOrderPrefix), postfix: nameof(SetOrderPostfix),
+                    args: new[] { typeof(Order), typeof(bool) });
             }
         };
 

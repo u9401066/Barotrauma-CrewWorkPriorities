@@ -1,10 +1,17 @@
 using Barotrauma;
 using Barotrauma.Items.Components;
+using Microsoft.Xna.Framework;
 using System;
+using System.Linq;
 
 namespace CrewWorkPriorities
 {
-    /// <summary>Walks to the door's button (or the door itself) and presses it until the door is shut.</summary>
+    /// <summary>
+    /// Walks to the door's button (or the door itself) and presses it until the door is shut. 2.20.7: called away and
+    /// picked again (vanilla resets an objective each time it is selected), a suit search under way on the way to the
+    /// button is kept: in play a hatch's close job lost to repairs every few seconds, and each new search from where the
+    /// bot then stood picked another suit (six picks in twenty seconds).
+    /// </summary>
     internal sealed class AIObjectiveCloseDoor : AIObjective
     {
         private const int MaxPresses = 3;
@@ -140,9 +147,26 @@ namespace CrewWorkPriorities
 
         public override void Reset()
         {
+            // The walk to the button with its suit search under way: kept across the reset, so the search goes on with the
+            // suit it chose instead of starting over from wherever the bot now stands.
+            var keep = goTo != null && !goTo.IsCompleted && !goTo.Abandon && goTo.findDivingGear is AIObjectiveFindDivingGear search &&
+                !search.IsCompleted && !search.Abandon && goTo.SubObjectives.Contains(search) && button != null && !button.Removed ? goTo : null;
+            var keepButton = button;
             base.Reset();
             goTo = null;
             button = null;
+            if (keep == null) { return; }
+            goTo = keep;
+            button = keepButton;
+            AddSubObjective(keep);
+            if (!keptNoted)
+            {
+                keptNoted = true;
+                DebugConsole.NewMessage($"[CWP 關門] {character.Name} 回來關 {Door.Item.Name}#{Door.Item.ID}：繼續找剛才選的潛水裝（不重新選）", Color.LightBlue);
+            }
         }
+
+        /// <summary>The kept search was logged once for this job.</summary>
+        private bool keptNoted;
     }
 }

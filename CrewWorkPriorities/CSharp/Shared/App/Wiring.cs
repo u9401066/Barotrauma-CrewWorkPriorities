@@ -34,15 +34,16 @@ namespace CrewWorkPriorities
             // aboard (the sub-only flags), or the departure recall.
             HomeScope.SubNeedsHands = () => HomeScope.NeedsHands(DamageControl.Level, WorldState.Boarded, WorldState.Intruders.Count, FireFighting.Active, HomeScope.Recall);
             // CWP's own jobs that count among the station's workers (the cap): the carry-back trip, a swap at a station machine.
-            HomeScope.CwpStationJob = c => (Ownership.OnTrip(c) && HomeScope.InStation(c)) || Refuel.OnStationJob(c);
+            HomeScope.CwpStationJob = c => (Ownership.OnTrip(c) && HomeScope.InStation(c)) || Refuel.OnStationJob(c) || Upkeep.OnStationJob(c) || Empties.OnStationJob(c);
             // A known sub repair that can't be worked on now (waiting for the pumps, shut in for a fire) doesn't hold the station's.
             HomeScope.RepairWorkable = i => !DamageControl.WaitsForPumps(i) && !FireSafety.ShutIn(i.CurrentHull);
             Awareness.CareThreshold = c => Patients.CareThreshold(null, null, c);
             // Neurotrauma's serious signs too: an organ failing at full vitality is a patient the crew should know about.
             Awareness.NeedsCare = c => MedicalKnowledge.NeedsCare(c) || Triage.Serious(c);
-            // Our station's dwellers (<Passengers dwellers>): a patient the crew knows about unless "none", and people for
-            // the air unless "none".
-            Awareness.CaredDweller = Passengers.Reported;
+            // The passengers and our station's dwellers (<Passengers dwellers>) as patients the crew knows about (a dweller
+            // unless "none"); with <Passengers dispatch="false"> the passengers as before 2.20.7 (only who sees them), and
+            // people for the air unless "none".
+            Awareness.CaredPatient = c => Patients.KindOf(c) == PatientKind.Dweller ? Passengers.Reported(c) : Passengers.Settings.Dispatch && Patients.KnownOutsider(c);
             Awareness.CountDwellers = () => Passengers.Settings.Dwellers != DwellerCare.None;
             Speech.Replaced = Kills.Replaces;
         }

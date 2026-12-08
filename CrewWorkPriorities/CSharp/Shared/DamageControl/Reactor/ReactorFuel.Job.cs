@@ -10,71 +10,25 @@ namespace CrewWorkPriorities
     internal static partial class ReactorFuel
     {
         /// <summary>
-        /// Partly used rods are spares too, down to this much (or "fresh", if lower): otherwise every rod taken out at
-        /// half sat in a cabinet for good, and they piled up.
-        /// </summary>
-        private const float UseUpFrom = 20f;
-
-        private static bool IsSpare(Item i) =>
-            !i.Removed && !i.Illegitimate && i.HasTag(FuelTag) && i.ConditionPercentage >= Math.Min(Settings.Fresh, UseUpFrom) &&
-            WorldState.IsCrewSub(i.Submarine) && i.Container?.GetComponent<Reactor>() == null && i.GetRootInventoryOwner() is not Character;
-
-        private static bool AnySpare() => Item.ItemList.Any(IsSpare);
-
-        /// <summary>
-        /// The spare to load: the total afterwards as close as possible to what it was (or to what the load needs, if that's
-        /// more). Too little counts three times as much as too much; among equals the nearest to the reactor.
-        /// </summary>
-        private static Item PickSpare(Watch watch, Character bot, Item worn, float rest, float total, float needed)
-        {
-            // Overfuelled before: back to what the load needs. Otherwise the balance stays as it is.
-            float target = total > 0f && total <= needed * 1.25f ? Math.Max(total, needed) : needed;
-            float wornHeat = worn == null ? 0f : Heat(watch.Container, worn);
-            Item best = null;
-            float bestScore = float.MaxValue;
-            foreach (var item in Item.ItemList)
-            {
-                if (badSpares.TryGetValue(item, out double until) && Timing.TotalTime < until) { continue; }
-                if (!IsSpare(item) || !item.IsInteractable(bot) || Armory.IsLocked(item, bot) || !watch.Container.CanBeContained(item)) { continue; }
-                float heat = Heat(watch.Container, item);
-                // Manual control: nobody readjusts the sliders, so only like for like (an empty reactor takes anything).
-                if (!watch.Reactor.AutoTemp && wornHeat > 0f && Math.Abs(heat - wornHeat) > wornHeat * LikeForLike) { continue; }
-                float after = rest + heat;
-                float score = after < target ? 3f * (target - after) : after - target;
-                score += Vector2.Distance(item.WorldPosition, watch.Item.WorldPosition) / 10000f;
-                // Same heat either way (a rod's heat doesn't depend on its wear): the most used one first, leftovers burn up.
-                score += item.ConditionPercentage / 200f;
-                if (score >= bestScore) { continue; }
-                bestScore = score;
-                best = item;
-            }
-            return best;
-        }
-
-        /// <summary>
         /// A free hand: the reactor's designated hand, else an engineer, else whoever is close and not busy with
-        /// something ranked above the refuel (fire, the downed, suiting up), not at a battle station or the ammo run.
+        /// something ranked above the refuel (fire, the downed, suiting up), not at a battle station or the ammo run. A bot
+        /// that already carries a rod this reactor takes comes first among equals (no trip to the cabinet).
         /// </summary>
-        private static Character PickBot(Submarine mainSub, Watch watch, Item rod)
+        private static Character PickBot(Submarine mainSub, Watch watch, Item rod, float priority = float.NaN)
         {
+            // A chore (2.20.7's burn-up) asks for a bot idler than the refuel does.
+            if (float.IsNaN(priority)) { priority = Priority; }
             var item = watch.Item;
             Character best = null;
             float bestScore = float.MinValue;
             var hand = DamageControl.ReactorHand(item);
             foreach (var c in Character.CharacterList)
             {
-                if (!Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || !WorldState.IsAboard(c, mainSub)) { continue; }
-                if (c.AIController is not HumanAIController ai || c.LockHands) { continue; }
-                var manager = ai.ObjectiveManager;
-                if (Escort.HasActiveOrders(manager) || Casualty.IsWounded(c) || FireFighting.IsAssigned(c) || BuddyAid.IsHelping(c) ||
-                    SelfRescue.IsBreaching(c) || OutsideRescue.IsRescuer(c)) { continue; }
-                if (!item.IsInteractable(c) || !watch.Container.HasRequiredItems(c, addMessage: false)) { continue; }
-                if (item.CurrentHull != null && ai.UnsafeHulls.Contains(item.CurrentHull)) { continue; }
-                var current = manager.CurrentObjective;
-                if (current != null && current.Priority >= Priority) { continue; }
-                if (Managed.Active(manager, out var busy) != null && (busy.Kind == GearKind.Dive || Managed.PriorityFor(busy) >= Priority)) { continue; }
+                if (!MayHelp(mainSub, watch, c, priority)) { continue; }
+                bool carries = Settings.Leftovers && c.Inventory?.FindItem(i => Loadable(i, c) && watch.Container.CanBeContained(i), recursive: true) != null;
                 float score = (c == hand ? 30f : 0f)
                     + (Speech.IsJob(c, "engineer") ? 10f : 0f)
+                    + (carries ? 12f : 0f)
                     + 10f * Math.Min(watch.Reactor.DegreeOfSuccess(c), 1f)
                     - Math.Min(Vector2.Distance(c.WorldPosition, item.WorldPosition) / 100f, 25f)
                     - (Gunnery.HoldsPost(c) || Gunnery.IsGunner(c) ? 25f : 0f)
@@ -88,20 +42,39 @@ namespace CrewWorkPriorities
             return best;
         }
 
+        /// <summary>This bot may take a reactor job of <paramref name="priority"/> now: ours, free, aboard, hands free, nothing as important under way.</summary>
+        private static bool MayHelp(Submarine mainSub, Watch watch, Character c, float priority)
+        {
+            if (c == null || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || !WorldState.IsAboard(c, mainSub)) { return false; }
+            if (c.AIController is not HumanAIController ai || c.LockHands) { return false; }
+            var manager = ai.ObjectiveManager;
+            if (Escort.HasActiveOrders(manager) || Casualty.IsWounded(c) || FireFighting.IsAssigned(c) || BuddyAid.IsHelping(c) ||
+                SelfRescue.IsBreaching(c) || OutsideRescue.IsRescuer(c)) { return false; }
+            var item = watch.Item;
+            if (!item.IsInteractable(c) || !watch.Container.HasRequiredItems(c, addMessage: false)) { return false; }
+            if (item.CurrentHull != null && ai.UnsafeHulls.Contains(item.CurrentHull)) { return false; }
+            var current = manager.CurrentObjective;
+            if (current != null && current.Priority >= priority) { return false; }
+            return Managed.Active(manager, out var busy) == null || (busy.Kind != GearKind.Dive && Managed.PriorityFor(busy) < priority);
+        }
+
         // ---------------------------------------------------------------- the job
 
-        private static void Start(Watch watch, Character bot, Item spare, Item worn, double now, string text)
+        /// <summary>Sends <paramref name="bot"/> on a rod job at this reactor and logs <paramref name="text"/>.</summary>
+        private static void Start(Watch watch, Character bot, RodJob kind, Item spare, Item worn, Item beside, double now, string text)
         {
             var manager = ManagerOf(bot);
             // One errand at a time: a lower one (restocking) waits.
             var current = Managed.Active(manager, out _);
             if (current != null)
             {
-                manager.Objectives.Remove(current);
+                Managed.Drop(manager, current, ManagedEnd.Preempted, "反應爐的燃料棒優先");
                 TaskSpawner.Forget(bot, current);
             }
-            var objective = new AIObjectiveSwapRod(bot, manager, watch.Item, watch.Reactor, watch.Container, spare, worn);
-            Managed.Add(manager, objective, new ManagedInfo(GearKind.Fuel, spare != null ? $"換燃料棒→{watch.Item.Name}" : $"拿出多的燃料棒←{watch.Item.Name}", Priority, Cond.None));
+            // 2.20.7: a swap waits at the reactor for the worn rod to reach the recycle line (HoldReason).
+            var objective = new AIObjectiveSwapRod(bot, manager, watch.Item, watch.Reactor, watch.Container, kind, spare, worn, beside, () => HoldReason(watch, worn));
+            bool chore = kind == RodJob.BurnUp || kind == RodJob.Clear;
+            Managed.Add(manager, objective, new ManagedInfo(GearKind.Fuel, $"{objective.What}{watch.Item.Name}", chore ? BurnUpPriority : Priority, chore ? Cond.Peace : Cond.None));
             if (!manager.Objectives.Contains(objective)) { return; }
             jobs[watch.Item] = new Job { Bot = bot, Objective = objective, Started = now };
             watch.Note = null;
@@ -111,30 +84,53 @@ namespace CrewWorkPriorities
         private static void Follow(Watch watch, Job job, double now)
         {
             var manager = ManagerOf(job.Bot);
-            if (job.Objective.Done)
+            var objective = job.Objective;
+            if (objective.Done)
             {
                 jobs.Remove(watch.Item);
-                manager?.Objectives.Remove(job.Objective);
+                Managed.Drop(manager, objective, ManagedEnd.Completed, "燃料棒換好了");
                 watch.HotSince = double.NaN;
-                if (job.Objective.Spare != null) { swapped++; } else { relieved++; }
-                Log($"[CWP 燃料] {Label(watch.Item)}：{job.Bot.Name} {job.Objective.Result}（花了 {now - job.Started:0} 秒，溫度 {watch.Reactor.Temperature:0}）", Color.LightGreen);
+                switch (objective.Job)
+                {
+                    case RodJob.BurnUp: burnedUp++; break;
+                    case RodJob.Beside: besides++; break;
+                    case RodJob.Relieve: relieved++; break;
+                    case RodJob.Clear: cleared++; break;
+                    default: swapped++; break;
+                }
+                Log($"[CWP 燃料] {Label(watch.Item)}：{job.Bot.Name} {objective.Result}（花了 {now - job.Started:0} 秒，溫度 {watch.Reactor.Temperature:0}）", Color.LightGreen);
+                if (Settings.PutAway) { QueueStow(job.Bot, objective.TakenOut, now); }
                 return;
             }
+            // Waiting at the reactor for the recycle line: said once per swap.
+            if (objective.Holding != null && !job.HoldSaid)
+            {
+                job.HoldSaid = true;
+                Log($"[CWP 燃料] {Label(watch.Item)}：{job.Bot.Name} {objective.Holding}", Color.LightBlue);
+            }
+            // The wait for the recycle line takes at most the lead on top of the usual time.
+            double limit = JobTimeout + (Settings.Wait ? Settings.Lead : 0f);
+            bool gone = manager == null || !manager.Objectives.Contains(objective);
+            bool late = now - job.Started > limit;
             string why = job.Bot.Removed || job.Bot.IsDead || !WorldState.IsAvailable(job.Bot) ? "無法行動"
-                : job.Objective.Failure != null ? job.Objective.Failure
-                : manager == null || !manager.Objectives.Contains(job.Objective) ? "改做更急的事"
-                : job.Objective.Abandon ? "做不到"
+                : objective.Failure != null ? objective.Failure
+                : gone ? "改做更急的事"
+                : objective.Abandon ? "做不到"
                 : PlayerAt(watch.Item) ? "玩家在操作反應爐"
-                : now - job.Started > JobTimeout ? $"超過 {JobTimeout:0} 秒" : null;
+                : late ? $"超過 {limit:0} 秒" : null;
             if (why == null) { return; }
             jobs.Remove(watch.Item);
-            manager?.Objectives.Remove(job.Objective);
+            // Already off the list (something more urgent): its ending was recorded there, not guessed here.
+            if (!gone) { Managed.Drop(manager, objective, late ? ManagedEnd.TimedOut : ManagedEnd.Removed, $"燃料棒沒換成：{why}"); }
             failedSwaps++;
             watch.CooldownUntil = now + FailCooldown;
-            // The rod it had already fetched goes back into a cabinet.
-            var spare = job.Objective.Spare;
+            // The rod it had already fetched goes back to the rods' home (2.20.7), like whatever it took out.
+            var spare = objective.Spare;
             if (spare != null && !spare.IsOwnedBy(job.Bot)) { badSpares[spare] = now + BadSpareTime; }
-            if (spare != null && !spare.Removed && spare.GetRootInventoryOwner() == job.Bot && job.Bot.AIController is HumanAIController ai) { ai.StoreItem(spare); }
+            var held = objective.TakenOut.ToList();
+            if (spare != null && !spare.Removed && spare.GetRootInventoryOwner() == job.Bot) { held.Add(spare); }
+            if (Settings.PutAway) { QueueStow(job.Bot, held, now); }
+            else if (job.Bot.AIController is HumanAIController ai) { foreach (var rod in held.Where(r => !r.Removed)) { ai.StoreItem(rod); } }
             Log($"[CWP 燃料] {Label(watch.Item)}：{job.Bot.Name} 沒換成（{why}）→ {FailCooldown:0} 秒後再看", Color.Orange);
         }
 

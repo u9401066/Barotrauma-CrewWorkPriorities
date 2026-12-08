@@ -98,7 +98,14 @@ data, never by name. `cwp_catalog` writes out the result. Where recognition gets
 
 **One trip at a time.** Vanilla keeps only one fetch job (`GetItem`) and one put-away job (`ContainItem`) per bot, and a
 new one replaces the old one. So every trip CWP creates goes through `Managed`: it knows what the trip is for and how
-important it is, and drops it when the reason is gone.
+important it is, and drops it when the reason is gone. How a trip ended (done, interrupted, replaced, pre-empted, timed
+out) is `Managed.EndOf`; take one off a bot with `Managed.Drop`, never by removing it, so the ending isn't guessed.
+
+**Shared owners (2.20.7).** Things every feature touches have one owner each; ask it instead of deciding yourself.
+What a bot carries: `CarryLedger` (`Claim` what you hand a bot, `Release` it after; tidying gives back what nobody
+claims). Where an item belongs: `Storage.HomeFor`. Where an empty or spent item goes: `Empties.Stow`. Who sits at which
+turret: the gunnery planner (`Gunnery.Move` is the only way to reassign). Who is a patient and who is urgent:
+`Patients.KindOf`, `InCare`, `IsUrgent` (never `TeamID`; lint R12).
 
 **Speech.** Every line goes through `Speech.Say`, with a kind (`Talk`) and a topic (`Topic`). It handles repeats, queues
 and the user's speech level.
@@ -122,7 +129,7 @@ single run.
 ## Calls from a lower to an upper layer
 
 Sometimes a lower layer needs something from a feature. It then declares a delegate with a safe default, and
-`App/Wiring.cs` connects it. These are all of them (2.15.0):
+`App/Wiring.cs` connects it. The main ones (`Wiring.cs` has them all):
 
 | Declared in | Connected to | Why |
 | --- | --- | --- |
@@ -130,6 +137,8 @@ Sometimes a lower layer needs something from a feature. It then declares a deleg
 | `WorldState.Refreshed` | `DamageControl.Refresh`, then `SealGuard.Refresh`, `FireFighting.Refresh`, `Dispatch.Refresh` | All are worked out from the new situation, in this order (the seal guard needs damage control's clocks, the dispatch gives its sealing job to the seal guard's welders, the fire teams read last second's damage-control jobs) |
 | `WorldState.StaysHostile` | `Husks.StaysHostile` | An unconscious husk gets back up |
 | `Awareness.CareThreshold` | `Patients.CareThreshold` | From which vitality on someone needs care |
+| `Awareness.CaredPatient` | `Patients.KindOf`, `Passengers.Reported` | Which passengers and dwellers the crew knows of as patients (2.20.7) |
+| `HomeScope.CwpStationJob` | `OnTrip`/`OnStationJob` of `Ownership`, `Refuel`, `Upkeep`, `Empties` | CWP's own trips into our station count against `stationhands` |
 | `Speech.Replaced` | `Kills.Replaces` | Our kill line replaces vanilla's |
 
 Add one only if moving the shared part down doesn't make sense. A fact usually belongs in `Crew`, and a decision in the
@@ -154,9 +163,11 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
 | what a bot does next, and how important each job is | `Work/Scheduling`, `Work/Priorities` |
 | what a bot carries and wears | `Work/Loadout`, `Logistics/Equipment`, `Logistics/Outfit` |
 | which weapon a bot chooses | `Combat/Armory`; recognising weapons: `Foundation/Items/Weapons.cs` |
-| who goes to the turrets, battle stations, boss fights | `Combat/Turrets` |
+| who goes to the turrets, battle stations, boss fights | `Combat/Turrets`; who sits where: `Gunnery.Planner.cs` (the seat assignment, pure), `Gunnery.Lead.cs` (the lead enemy, "can aim"), `Gunnery.Sector.cs` (the watch's turret, the second gunner), `Gunnery.Plan.cs` (battle stations), `Gunnery.Fight.cs` (`Move`) |
 | what the turrets cover outside (fields of fire, weapon kinds), before a hostile keeps someone aboard | `Combat/Turrets/FieldsOfFire*.cs` |
 | who treats whom, and in which order | `Medical/FirstAid`, `Medical/Triage` |
+| who is a patient, who is urgent (crew, players, passengers, dwellers, a mission's people) | `Medical/FirstAid/Patients.Kinds.cs`, `Patients.Urgency.cs`, `Patients.Mission.cs` |
+| CPR, life-savers first, saying why nobody treats, the rescue-mission reminder, the medic kept from the guns | `Medical/FirstAid/Resuscitation*.cs`; an arrest in the forecast: `Medical/Triage/Triage.Arrest.cs`; surgery for passengers: `Medical/Surgery/Surgery.Outsiders.cs` |
 | who is seriously ill whatever the vitality (Neurotrauma's vital signs), who is taken off duty | `Medical/Triage/Triage.Neurotrauma.cs` (the classifier), `Medical/Casualty` |
 | the medic's health scanner and its battery | `Medical/Supplies/HealthScanner*.cs`, `Logistics/Recharge` |
 | what the medic tells the crew (diagnosis, the crew report, missing medicine), standing by with nothing to give | `Medical/Briefing` (`MedBrief`, `AIObjectiveStandBy`); one patient's line: `Medical/Knowledge/MedicalKnowledge.Brief.cs` |
@@ -166,12 +177,17 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
 | how many bots fire at one hostile inside the sub, the line of fire in a crowded room | `Combat/CloseCombat/CloseCombat.Shooters.cs` (with `Lanes`, `Risk`) |
 | treatment beds, surgery (Neurotrauma) | `Medical/Surgery`; the data: `medical.xml` `<Station>`, `<Bed>`; who goes: `Surgery.Needs.cs` (`Decide`), `Surgery.InPlace.cs` (what is done first); the drag: `AIObjectiveToBed`, `Surgery.Grip.cs` (keeping hold by vanilla's drag rules, hatches, ladders); operating: `Surgery.Planner.cs` (what), `Surgery.Steps.cs` (the step machine), `Surgery.Operate.cs` (who, gates, close-up), `Surgery.Operating.cs` (using and loading the items), `AIObjectiveOperate`; the data: `<SurgeryRules>`, `<Open>`, `<Operation>` (`<Do loaded>`, `awake`) |
 | leaks, repairs, the reactor | `DamageControl` |
+| which fuel rod goes in (leftovers first, beside the old one), burning leftovers up, putting pulled rods away | `DamageControl/Reactor`: `ReactorFuel.Pick.cs`, `ReactorFuel.Burn.cs` (`WantsToBurn`), `ReactorFuel.BurnUp.cs`, `ReactorFuel.Stow.cs` |
 | who is sent to seal which breached room, and how many (hostiles in or at the room, welders per room, ballast that waits) | `DamageControl/SealGuard` (`SealGuard.Rules.cs`: the pure rules; enforced in `TaskSpawner.FixLeaksValidPostfix` and `RepairRules`) |
 | a breach the welders don't reach (the beam's real reach, water, foam, welding from outside, telling the crew) | `DamageControl/Repairs`: `WeldReach.Rules.cs` (the arithmetic and the choice), `WeldReach.cs` (the reach a bot is told), `WeldReach.Verdicts.cs` (what is decided and held), `AIObjectiveOutsideWeld`; a weld that makes no progress: `WeldWatch` |
-| where things are stored | `Logistics/Storage` |
+| where things are stored | `Logistics/Storage`: `Storage.Plan.cs` (each kind's main cabinet), `Storage.Home.cs` (`HomeFor`, asked by every put-away path), `Storage.Gather.cs` (gathering), `Storage.Refill.cs` (does a shelf really refill) |
+| what a bot carries and who wants it, what tidying gives back | `Logistics/Equipment/CarryLedger*.cs` (entries, claims, orphans, freeing a slot); the fallback reasons: `Logistics/Storage/Tidy.Kept.cs` (`KeptWhy`); the locked sidearm: `Combat/Armory/Sidearm.Lock.cs` |
+| where spent tanks, cells, rods and fuel tanks go (refill, recycle, the empties bin) | `Logistics/Empties`: `Empties.Plan.cs` (the one decision), `Empties.Routine.cs` (the daily pass), `Empties.Bin.cs`, `Empties.Recycle.cs` |
+| home upkeep: the overhaul while docked, the upkeep round, the station's restock | `Logistics/Upkeep`; machine swaps: `Logistics/Refuel`; the overhaul's repair hook: `DamageControl/Repairs/RepairRules.Overhaul.cs` |
 | escorts: getting ready, following, fighting outside | `Escort/Objective` (the states), `Escort/Order` (the order itself) |
 | wrecks, ruins, beacon stations | `Exploration` |
-| doors, getting stuck, the way back to the sub | `Navigation` |
+| doors, getting stuck, the way back to the sub | `Navigation`; coming aboard from a wreck or ruin: `Navigation/Return/Stranded.cs`; following into a site from the water: `Exploration/Travel/Travel.Outside.cs` |
+| how a managed trip ended | `Work/Scheduling/Managed.Endings.cs` (`EndOf`, `Drop`) |
 | what bots know | `Crew/Awareness` |
 | what bots say | `Crew/Speech`, and the feature that says it |
 | a setting | the feature's `Settings` class, and its notes in `priorities.xml` |

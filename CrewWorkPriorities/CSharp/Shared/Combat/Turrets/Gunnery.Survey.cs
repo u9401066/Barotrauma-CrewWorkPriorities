@@ -66,8 +66,7 @@ namespace CrewWorkPriorities
                 if (!Outside(enemy) || (aware && !Known(enemy, now))) { continue; }
                 // Awareness off: the watch still only turns to hostiles within sonar range.
                 bool far = !aware && Vector2.Distance(enemy.WorldPosition, mainSub.WorldPosition) > Sonar.DefaultSonarRange;
-                float strength = enemy.Params.AI?.CombatStrength ?? enemy.MaxVitality;
-                float weight = MathHelper.Clamp(strength / 100f, 0.5f, 20f) * Math.Min(enemy.AITurretPriority, 3f);
+                float weight = Weight(enemy);
                 bool big = IsBoss(enemy);
                 foreach (var g in guns)
                 {

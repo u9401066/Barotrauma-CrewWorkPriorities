@@ -16,13 +16,26 @@ namespace CrewWorkPriorities
             public static bool Unsnag = true;
             /// <summary>The stuck detection also watches bots following someone there.</summary>
             public static bool WatchFollow = true;
+            /// <summary>A bot idle this long (seconds) in a room of a site, with no order or job there, comes aboard (0 = never).</summary>
+            public static float SiteIdle = 9f;
+            /// <summary>
+            /// Following from the water into a site: CWP keeps steering while vanilla has no way (looking for one every few
+            /// seconds), instead of 12 s turns with 4 s back to a vanilla go-to that has none.
+            /// </summary>
+            public static bool HoldSteer = true;
+            /// <summary>A closed door of the site on the way in is opened from outside (its outer button, or the door's own).</summary>
+            public static bool OutsideDoors = true;
 
+            /// <summary>Reads &lt;Sites&gt;.</summary>
             public static void Load(SectionReader r)
             {
                 WatchFollow = r.Bool("watch", true);
                 Leave = r.Bool("leave", true);
                 FollowTrail = r.Bool("trail", true);
                 Unsnag = r.Bool("unsnag", true);
+                SiteIdle = r.Float("siteidle", 9f, 0f, 600f);
+                HoldSteer = r.Bool("holdsteer", true);
+                OutsideDoors = r.Bool("outsidedoors", true);
             }
         }
     }

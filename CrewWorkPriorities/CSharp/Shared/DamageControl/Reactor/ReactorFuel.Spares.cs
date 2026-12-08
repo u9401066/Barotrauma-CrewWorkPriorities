@@ -8,13 +8,14 @@ namespace CrewWorkPriorities
     /// <summary>
     /// How long the fuel lasts: what's in the reactors plus the usable spares, at the rate the rods are burning now
     /// (measured in play, not worked out from the game's formula, so a change to it doesn't break this; in port, the
-    /// last voyage's rate). Spent rods only take up room (the deconstructor recycles them). Said at every port and at
+    /// last voyage's rate). Spent rods only take up room (2.20.7: what no reactor here burns any more; the empties recycle
+    /// it), leftovers are fuel and counted apart ("n 根剩的待用完"). Said at every port and at
     /// departure (<see cref="Readiness"/>), and on the radio when it gets low at sea (<see cref="Settings.Reserve"/>).
     /// </summary>
     internal static partial class ReactorFuel
     {
-        /// <summary>Below this a spare counts as spent.</summary>
-        private const float SpentBelow = 10f;
+        /// <summary>A rod at or below this counts as spent when its own prefab has no recycle recipe to say (vanilla's says 10 %).</summary>
+        private const float SpentDefault = 10f;
         private const double WarnCheck = 30.0;
         /// <summary>Said again while still low at most this often (sooner when it halves).</summary>
         private const double WarnAgain = 600.0;
@@ -31,6 +32,8 @@ namespace CrewWorkPriorities
             public int Usable;
             public float SparePercent;
             public int Spent;
+            /// <summary>Of the usable ones, the leftovers (2.20.7: below "fresh", used first and burnt up).</summary>
+            public int Leftover;
             /// <summary>Minutes everything lasts (infinite when no rate is known).</summary>
             public float Minutes = float.PositiveInfinity;
             /// <summary>The rate is from the last voyage (in port), not measured now.</summary>
@@ -54,11 +57,14 @@ namespace CrewWorkPriorities
                     continue;
                 }
                 if (!WorldState.IsCrewSub(item.Submarine) && !(item.GetRootInventoryOwner() is Character owner && owner.IsOnPlayerTeam)) { continue; }
-                if (item.ConditionPercentage < SpentBelow) { o.Spent++; }
+                // 2.20.7: spent is what no reactor here burns any more (the empties recycle it); the rest is fuel, leftovers first.
+                bool burns = Settings.Leftovers ? WantsToBurn(item) : item.ConditionPercentage > SpentAt(item.Prefab);
+                if (!burns) { o.Spent++; }
                 else
                 {
                     o.Usable++;
                     o.SparePercent += item.ConditionPercentage;
+                    if (Settings.Leftovers && item.ConditionPercentage < Settings.Fresh) { o.Leftover++; }
                 }
             }
             // Every live rod in a reactor burns at about the measured rate: that much of a rod per second in all.
@@ -79,12 +85,12 @@ namespace CrewWorkPriorities
         internal static bool IsLow(Outlook o) =>
             !float.IsInfinity(o.Minutes) ? o.Minutes < Settings.Reserve : o.Total < Settings.ReserveRods * 100f;
 
-        /// <summary>"燃料：爐內 2 根剩 33%，備用能用 3 根（240%），以現在的耗用約 95 分鐘；用完的 12 根佔空間，可以拆解回收".</summary>
+        /// <summary>"燃料：爐內 2 根剩 33%，備用能用 3 根（240%），以現在的耗用約 95 分鐘；2 根剩的待用完；用完的 12 根待回收".</summary>
         internal static string OutlookText(Outlook o)
         {
             string time = float.IsInfinity(o.Minutes) ? $"，合計約 {o.Total / 100f:0.#} 根" : $"，以{(o.FromLastVoyage ? "上一趟" : "現在")}的耗用約 {o.Minutes:0} 分鐘";
             return $"燃料：爐內 {o.InReactor} 根剩 {o.InReactorPercent:0}%，備用能用 {o.Usable} 根（{o.SparePercent:0}%）{time}" +
-                $"{(o.Spent > 0 ? $"；用完的 {o.Spent} 根佔空間，可以拆解回收" : "")}";
+                $"{(o.Leftover > 0 ? $"；{o.Leftover} 根剩的待用完" : "")}{(o.Spent > 0 ? $"；用完的 {o.Spent} 根{(Settings.Leftovers ? "待回收" : "佔空間，可以拆解回收")}" : "")}";
         }
 
         /// <summary>At sea, every <see cref="WarnCheck"/> seconds: low fuel is said on the radio, again when it halves or after a while.</summary>

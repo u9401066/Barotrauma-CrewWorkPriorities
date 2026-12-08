@@ -79,6 +79,11 @@ namespace CrewWorkPriorities
 
         // ---------- returning ----------
 
+        /// <summary>
+        /// Issued weapons go back once the boarding is over: to their home by the storage plan (<see cref="Storage.HomeFor"/>,
+        /// 2.20.7: the cabinet the rest of their kind goes to), else the cabinet they came from; the one that became the bot's
+        /// sidearm stays. With nowhere to go it stays on the bot, for tidying to put away later.
+        /// </summary>
         private static void ReturnWeapons(double now)
         {
             foreach (var pair in issued.ToList())
@@ -86,17 +91,19 @@ namespace CrewWorkPriorities
                 var weapon = pair.Key;
                 var record = pair.Value;
                 var bot = record.Bot;
-                var origin = record.Origin;
-                if (!weapon.Removed && origin?.Item != null && weapon.Container == origin.Item)
+                if (weapon.Removed || bot.Removed || bot.IsDead)
                 {
                     issued.Remove(weapon);
-                    DebugConsole.NewMessage($"[CWP] {bot.Name} 已歸還 {weapon.Name} 到 {origin.Item.Name}", Color.LightGreen);
-                    Speech.Say(bot, Talk.Chatter, Topic.Armory, $"{weapon.Name}放回{origin.Item.Name}了。", "cwparmreturn", 120f);
                     continue;
                 }
-                if (weapon.Removed || bot.Removed || bot.IsDead || origin?.Item == null || origin.Item.Removed || weapon.GetRootInventoryOwner() != bot)
+                if (weapon.GetRootInventoryOwner() != bot)
                 {
                     issued.Remove(weapon);
+                    if (record.Objective != null && weapon.Container != null)
+                    {
+                        DebugConsole.NewMessage($"[CWP] {bot.Name} 已歸還 {weapon.Name} 到 {weapon.Container.Name} @ {Storage.HullName(weapon.Container.CurrentHull)}", Color.LightGreen);
+                        Speech.Say(bot, Talk.Chatter, Topic.Armory, $"{weapon.Name}放回{weapon.Container.Name}了。", "cwparmreturn", 120f);
+                    }
                     continue;
                 }
                 var manager = ManagerOf(bot);
@@ -108,7 +115,7 @@ namespace CrewWorkPriorities
                     if (++record.Attempts >= MaxReturnAttempts)
                     {
                         issued.Remove(weapon);
-                        DebugConsole.NewMessage($"[CWP] {bot.Name} 無法把 {weapon.Name} 放回 {origin.Item.Name}，留在身上", Color.Orange);
+                        DebugConsole.NewMessage($"[CWP] {bot.Name} 無法把 {weapon.Name} 放回 {record.Target?.Item?.Name ?? "櫃子"}，留在身上（之後收納再收）", Color.Orange);
                         continue;
                     }
                     record.NextTry = now + ReturnRetry;
@@ -118,29 +125,29 @@ namespace CrewWorkPriorities
                 if (Sidearm.Keeps(bot, weapon))
                 {
                     issued.Remove(weapon);
-                    DebugConsole.NewMessage($"[CWP] {bot.Name} 把配發的 {weapon.Name} 留著當常備武器（不放回 {origin.Item.Name}）", Color.LightGreen);
+                    DebugConsole.NewMessage($"[CWP] {bot.Name} 把配發的 {weapon.Name} 留著當常備武器（不放回 {record.Origin?.Item?.Name ?? "櫃子"}）", Color.LightGreen);
                     continue;
                 }
                 if (Managed.Active(manager, out _) != null) { continue; }
-                // The ownership boundary: the cabinet it came from is in its own place unless the record says otherwise.
-                if (!HomeScope.MayStore(weapon, origin.Item))
+                // Its home by the storage plan (the ownership boundary is inside it), else where it came from if that is still
+                // of its own place and has room.
+                var target = Storage.HomeFor(weapon, bot);
+                var origin = record.Origin;
+                if (target == null && origin?.Item != null && !origin.Item.Removed && HomeScope.MayStore(weapon, origin.Item) && origin.Inventory.CanBePut(weapon)) { target = origin; }
+                if (target == null)
                 {
                     issued.Remove(weapon);
+                    DebugConsole.NewMessage($"[CWP] {bot.Name} 沒有櫃子放得下配發的 {weapon.Name}（{Storage.HomeReason(weapon)}）→ 先留在身上，之後收納再收", Color.Orange);
                     continue;
                 }
-                if (!origin.Inventory.CanBePut(weapon))
-                {
-                    issued.Remove(weapon);
-                    DebugConsole.NewMessage($"[CWP] {origin.Item.Name} 已滿，{bot.Name} 保留 {weapon.Name}", Color.Orange);
-                    continue;
-                }
-                var objective = new AIObjectiveContainItem(bot, weapon, origin, manager)
+                var objective = new AIObjectiveContainItem(bot, weapon, target, manager)
                 {
                     RemoveEmpty = false,
                     AllowToFindDivingGear = false
                 };
-                Managed.Add(manager, objective, new ManagedInfo(GearKind.Return, $"{weapon.Name}→{origin.Item.Name}", Settings.ReturnPriority, Cond.NotBoarded));
+                Managed.Add(manager, objective, new ManagedInfo(GearKind.Return, $"{weapon.Name}→{target.Item.Name}", Settings.ReturnPriority, Cond.NotBoarded));
                 record.Objective = objective;
+                record.Target = target;
             }
         }
     }

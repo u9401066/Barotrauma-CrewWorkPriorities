@@ -176,6 +176,8 @@ namespace CrewWorkPriorities
                 Check("整備清單不報裝飾反應爐", fuel.InReactor == rods, $"{ReactorFuel.OutlookText(fuel)}（真反應爐裡 {rods} 根）");
                 EmergencyRoundChecks(sub);
                 CoverRoundChecks();
+                // 2.20.7's turret planner on this sub and crew (DevTest.GunnerySmoke): arcs, arrival, sector, plan, duty.
+                GunnerySmoke(sub);
             }
             // medical.xml and the entries the medical rules depend on (DevTest.MedRules).
             MedicalSelfTest();
@@ -217,6 +219,7 @@ namespace CrewWorkPriorities
             // the sub, stale sub repairs, patients on the life tier, air rooms, the level hold, the carry-back, spares, dwellers,
             // the reveal across the dock, the crew's batches, the turrets, the fire team.
             HomeReviewChecks();
+            UpkeepSmoke(); // 2.20.7's home upkeep on the real devices, machines, spares and reactors (DevTest.UpkeepSmoke)
             // 2.20.5's watchful waiting and the reserve of last doses (DevTest.WatchChecks): trends, the verdict, the fold.
             WatchChecks();
             // 2.20.5's treatments that do nothing and other mods' medical items (DevTest.EfficacyChecks): the verdict, the count, the rank.
@@ -229,6 +232,15 @@ namespace CrewWorkPriorities
             RotationChecks();
             // 2.20.5's repairs of other mods' definitions (DevTest.ContentFixChecks): the move rule, the rewrite, skill aliases, extinguishers.
             ContentFixChecks();
+            // 2.20.7's storage smoke checks on the loaded content and the sub/station of this round (DevTest.StorageSmoke).
+            StorageSmoke();
+            MedicalSmoke(); // 2.20.7: every medical item and character present (DevTest.MedicalSmoke): reusable, patients, urgency, the gate.
+            // 2.20.7's escorts and getting home, on the loaded content and this round (DevTest.EscortSmoke).
+            EscortSmoke();
+            EmptiesSmoke(); // 2.20.7's empties on every loaded prefab and the empties at home now (DevTest.EmptiesSmoke).
+            CarrySmoke(); // 2.20.7's carry ledger on the bots of this round and what they carry (DevTest.CarrySmoke): claims, the lock, the bags.
+            RodsSmoke(); // 2.20.7: every fuel rod and reactor present (DevTest.RodsSmoke): leftovers first, burn down, nothing burnable spent.
+            RescueSmoke(); // 2.20.7: resuscitation, surgery for passengers, the mission's people (DevTest.RescueSmoke).
             Log($"自我測試：通過 {pass}、失敗 {fail}", fail == 0 ? Color.LightGreen : Color.Red);
         }
     }

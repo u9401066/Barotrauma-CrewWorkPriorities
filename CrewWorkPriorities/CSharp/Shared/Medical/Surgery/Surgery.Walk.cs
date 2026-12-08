@@ -67,7 +67,7 @@ namespace CrewWorkPriorities
         {
             foreach (var p in Character.CharacterList)
             {
-                if (!Patients.IsPlayerPatient(p) || !p.IsOnPlayerTeam || p.IsIncapacitated || p.CurrentHull == null || InZone(p)) { continue; }
+                if (!Patients.IsPlayerPatient(p) || !Patients.IsCrew(p) || p.IsIncapacitated || p.CurrentHull == null || InZone(p)) { continue; }
                 var need = NeedOf(p, null, Examined(p), Settings.SurgeryMode != "off");
                 if (need == null || BedFor(p, null, out _, need) is not Station bed) { continue; }
                 var speaker = Character.CharacterList.Where(m => Config.IsManagedBot(m) && WorldState.IsCaregiver(m) && WorldState.IsAvailable(m))

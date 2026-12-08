@@ -203,8 +203,12 @@ namespace CrewWorkPriorities
             DebugConsole.NewMessage($"[CWP 病床] {job.Patient.Name} 到了病床旁（距床 {px:0} px，{took}／預計 {job.Eta:0} 秒，掉手 {job.LostGrips} 次{how}）", Color.LightGreen);
             if (job.Need?.Surgical == true && job.Patient.IsIncapacitated && Character.CharacterList.FirstOrDefault(c => Config.IsManagedBot(c) && WorldState.IsCaregiver(c) && !c.IsIncapacitated) is Character medic)
             {
-                Speech.Say(medic, Talk.Report, Topic.Medic, $"{job.Patient.DisplayName}的{job.Need.Cause?.Prefab.Name.Value ?? "傷"}要開刀，人已經在{Room(job.Station.Hull)}病床旁邊了。",
-                    $"cwpbedready{job.Patient.ID}", 300f);
+                // 2.20.7: "ready for surgery" only when someone of ours will operate; otherwise why not (play 12-08: said, then nothing).
+                string cause = job.Need.Cause?.Prefab.Name.Value ?? "傷";
+                string noSurgeon = Settings.ArrestFirst ? NoSurgeon(job.Patient) : null;
+                if (noSurgeon != null) { DebugConsole.NewMessage($"[CWP 病床] {job.Patient.Name} 在病床旁，但沒人會開刀：{noSurgeon}", Color.Orange); }
+                Speech.Say(medic, Talk.Report, Topic.Medic, noSurgeon == null ? $"{job.Patient.DisplayName}的{cause}要開刀，人已經在{Room(job.Station.Hull)}病床旁邊了。"
+                    : $"{job.Patient.DisplayName}的{cause}要開刀，人在病床旁邊了，但現在沒人能開：{noSurgeon}。", $"cwpbedready{job.Patient.ID}", 300f);
             }
         }
 
@@ -253,6 +257,8 @@ namespace CrewWorkPriorities
             if (death < eta + Settings.Margin) { why = $"撐不到（約 {death:0} 秒）"; }
             else if (p.Bleeding > Triage.HeavyBleeding && carrier != null && MedicalKnowledge.CanTreat(p, carrier)) { why = $"大出血 {p.Bleeding:0}"; }
             else if (p.Oxygen < 0f && !(job.Need?.Ventilation == true && job.Station.Ventilates)) { why = $"缺氧 {p.Oxygen:0}"; }
+            // 2.20.7: an arrest on the way stops a surgical (or shock) drag too, not only a ventilation row's (its forbids).
+            else if (Settings.ArrestFirst && Resuscitation.ArrestOf(p) is string arrest) { why = arrest; }
             else if (Forbidden(job.Need?.Row, p) is string forbidden) { why = forbidden; }
             return why != null;
         }

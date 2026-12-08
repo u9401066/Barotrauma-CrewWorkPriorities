@@ -56,7 +56,8 @@ namespace CrewWorkPriorities
                 if (hull.Removed || !WorldState.IsCrewSub(hull.Submarine) || badHomes.Contains(hull) || ai.UnreachableHulls.Contains(hull)) { continue; }
                 if (!OutsideRescue.Livable(hull)) { continue; }
                 float score = Vector2.Distance(hull.WorldPosition, character.WorldPosition);
-                if (!OutsideRescue.Settled(hull) || Escort.IsExit(hull)) { score += 100000f; }
+                // The come-aboard's rule for a proper room (vanilla's IsAirlock is true for every room on many subs).
+                if (!AIObjectiveComeAboard.Settled(hull)) { score += 100000f; }
                 if (score < bestScore)
                 {
                     best = hull;

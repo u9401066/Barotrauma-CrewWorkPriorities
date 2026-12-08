@@ -266,7 +266,8 @@ namespace CrewWorkPriorities
                 if (since <= 3 && ss >= 30f && (!bed.Ventilates || vent > 0f)) { run.Covered30 = true; }
                 if (since <= 5 && p.Oxygen >= 0f) { run.OxygenOkAfterArrival = true; }
                 if (since <= 60 && (d > bed.Range * Surgery.Settings.Keep || !same)) { run.OutAfterArrival++; }
-                if (cpr) { run.CprAfterArrival++; }
+                // 2.20.7: CPR for a patient who needs it (a cardiac arrest, a respiratory one the bed doesn't ventilate) is right.
+                if (cpr && !Resuscitation.NeedsCpr(p)) { run.CprAfterArrival++; }
                 if (since >= 15 && since <= 35 && p.Oxygen < 0f) { run.NegOxygenAfterStop++; }
                 if (since == 10) { run.ShockLater = Level("traumaticshock"); }
                 if (since == 2) { run.ReleasedByHelper = holder == null || holder == run.Medic; }

@@ -187,7 +187,7 @@ namespace CrewWorkPriorities
 
         /// <summary>How many of the crew are still getting their blood back (drawn within the cooldown, blood loss above 0).</summary>
         private static int Recovering(double now) =>
-            drawn.Count(p => !p.Key.Removed && !p.Key.IsDead && p.Key.IsOnPlayerTeam && now - p.Value.At < Settings.Cooldown && Level(p.Key, BloodLossId) > 0f);
+            drawn.Count(p => !p.Key.Removed && !p.Key.IsDead && Patients.IsCrew(p.Key) && now - p.Value.At < Settings.Cooldown && Level(p.Key, BloodLossId) > 0f);
 
         /// <summary>Another crewmate may give: fewer than max(1, ⌊N/3⌋) of the crew are still recovering from giving.</summary>
         private static bool CrewMayGive(int crew, double now) => Recovering(now) < Math.Max(1, crew / 3);

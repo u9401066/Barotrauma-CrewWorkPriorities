@@ -128,6 +128,7 @@ namespace CrewWorkPriorities
             fireKnownAt = double.NegativeInfinity;
             dwellers.Clear();
             dwellerReports = 0;
+            asked.Clear();
             ResetAir();
         }
 

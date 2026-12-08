@@ -14,7 +14,9 @@ namespace CrewWorkPriorities
     /// Ordinary station-side work (the order between places puts it after the sub's own tidying): only while the station is
     /// joined and part of home, in peace, one trip for the whole crew at a time, at &lt;Tidy priority&gt;; a walk into the
     /// station only by a bot the sub can spare (<see cref="HomeScope.MayStaff"/>, <see cref="CarryBackNeedsSpare"/>). A bot
-    /// first takes back what it carries itself.
+    /// first takes back what it carries itself (2.20.7: what nobody keeps by the carry ledger, its bags included). 2.20.7: the
+    /// container is the item's home by the storage plan (<see cref="Storage.HomeFor"/>), and a thing on a working refiller
+    /// that isn't full yet (<see cref="Empties.Refilling"/>, a tank lent to the other side's shelf) is left there.
     /// </summary>
     internal static partial class Ownership
     {
@@ -65,7 +67,7 @@ namespace CrewWorkPriorities
             var manager = (t.Bot?.AIController as HumanAIController)?.ObjectiveManager;
             bool running = manager != null && manager.Objectives.Contains(t.Objective) && !t.Objective.Abandon && t.Bot.IsBot && WorldState.IsAvailable(t.Bot);
             if (running && now - t.Started < TripTimeout) { return; }
-            if (running) { manager.Objectives.Remove(t.Objective); }
+            if (running) { Managed.Drop(manager, t.Objective, ManagedEnd.TimedOut, $"帶回原處超過 {TripTimeout:0} 秒"); }
             trip = null;
             if (t.Item.Removed) { return; }
             if (t.Item.GetRootInventoryOwner() is not Character && HomeScope.PlaceOf(t.Item.Submarine) == t.To)
@@ -134,7 +136,9 @@ namespace CrewWorkPriorities
         {
             if (to == HomePlace.Away || HomeScope.Station == null || !HomeScope.IsHome(HomeScope.Station)) { return null; }
             if (CarryBackNeedsSpare(HomeScope.InStation(character), to, item.GetRootInventoryOwner() == character) && !MaySpare(character)) { return null; }
-            var target = Storage.ContainerIn(character, item, to);
+            // Its home by the storage plan (the place it came from is its origin); the forced place only if that answers elsewhere.
+            var target = Storage.HomeFor(item, character)?.Item;
+            if (target == null || HomeScope.PlaceOf(target.Submarine) != to) { target = Storage.ContainerIn(character, item, to); }
             return target != null && HomeScope.MayStore(item, target) ? target : null;
         }
 
@@ -162,19 +166,18 @@ namespace CrewWorkPriorities
         private static (Item, HomePlace) CarriedForeign(Character character, double now, Func<HomePlace, bool, bool> allowed)
         {
             var here = HomeScope.PlaceOf(character.Submarine);
+            Dictionary<Item, string> kept = null;
+            // The backpack slots, and (by the carry ledger) the bags too.
             var inv = character.Inventory;
-            HashSet<Item> kept = null;
-            for (int i = 0; i < inv.Capacity; i++)
+            var carried = CarryLedger.Settings.On ? CarryLedger.Units(character).SelectMany(u => u.In.GetItemsAt(u.Slot))
+                : Enumerable.Range(0, inv.Capacity).Where(i => inv.SlotTypes[i] == InvSlotType.Any).SelectMany(inv.GetItemsAt);
+            foreach (var item in carried.ToList())
             {
-                if (inv.SlotTypes[i] != InvSlotType.Any) { continue; }
-                foreach (var item in inv.GetItemsAt(i))
-                {
-                    if (!HomeScope.Recorded(item, out var origin) || origin == HomePlace.Away || (origin == here && here != HomePlace.Station) || Skipped(item, now)) { continue; }
-                    if (!allowed(origin, true)) { continue; }
-                    kept ??= Tidy.KeptFor(character);
-                    if (kept.Contains(item)) { continue; }
-                    return (item, origin);
-                }
+                if (!HomeScope.Recorded(item, out var origin) || origin == HomePlace.Away || (origin == here && here != HomePlace.Station) || Skipped(item, now)) { continue; }
+                if (!allowed(origin, true)) { continue; }
+                kept ??= Tidy.KeptWhy(character);
+                if (CarryLedger.Keeps(character, item, kept, now)) { continue; }
+                return (item, origin);
             }
             return (null, HomePlace.Away);
         }
@@ -211,6 +214,8 @@ namespace CrewWorkPriorities
         private static bool Lying(Item item, Character character)
         {
             if (item.Illegitimate || item.IgnoreByAI(character) || !item.IsInteractable(character) || item.GetRootInventoryOwner() is Character) { return false; }
+            // Filling up on a working refiller (perhaps lent to the other side's shelf): it stays until it is full.
+            if (Empties.Refilling(item)) { return false; }
             if (item.ParentInventory == null) { return item.CurrentHull != null && !Unstuck.IsTrap(item.WorldPosition); }
             var container = item.Container;
             return container != null && container.GetComponent<Powered>() == null && !HomeScope.IsHarborMachine(container) && Storage.HoldsSpares(container) &&

@@ -58,7 +58,7 @@ namespace CrewWorkPriorities
             nextTrack = now + TrackInterval;
             foreach (var c in Character.CharacterList)
             {
-                if (c.Removed || c.Inventory == null || !c.IsOnPlayerTeam || !(c.IsPlayer || !WorldState.IsCrewSub(c.Submarine))) { continue; }
+                if (c.Removed || c.Inventory == null || !Patients.IsCrew(c) || !(c.IsPlayer || !WorldState.IsCrewSub(c.Submarine))) { continue; }
                 foreach (var item in c.Inventory.FindAllItems(recursive: true)) { handled[item] = now; }
             }
             if (handled.Count <= 2000) { return; }

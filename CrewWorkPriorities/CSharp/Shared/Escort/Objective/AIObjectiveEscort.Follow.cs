@@ -35,7 +35,10 @@ namespace CrewWorkPriorities
                     IgnoreIfTargetDead = true,
                     IsFollowOrder = true,
                     Mimic = true,
-                    DialogueIdentifier = AIObjectiveGoTo.DialogCannotReachPlace
+                    DialogueIdentifier = AIObjectiveGoTo.DialogCannotReachPlace,
+                    // CWP steers it right now (along the charge's route, to a site door from outside): vanilla's "沒法到那兒！"
+                    // every few seconds was about its own missing path, not the bot's (2.20.5: said 8 times on one trip).
+                    SpeakCannotReachCondition = () => !Travel.Steering(character) && !Travel.OwnsEntry(character)
                 },
                 onAbandon: () =>
                 {

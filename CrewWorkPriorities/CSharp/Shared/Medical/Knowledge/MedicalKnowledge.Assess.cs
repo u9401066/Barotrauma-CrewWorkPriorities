@@ -200,7 +200,7 @@ namespace CrewWorkPriorities
         /// nor what a crewman who died off the sub still carries (the port checklist never counted those either).
         /// </summary>
         internal static bool Ours(Item i) => i.GetRootInventoryOwner() is Character c
-            ? Ours(i.Illegitimate, WorldState.IsCrewSub(i.Submarine) || WorldState.IsCrewSub(c.Submarine), c.IsOnPlayerTeam && !c.IsDead)
+            ? Ours(i.Illegitimate, WorldState.IsCrewSub(i.Submarine) || WorldState.IsCrewSub(c.Submarine), Patients.IsCrew(c) && !c.IsDead)
             : Ours(i.Illegitimate, WorldState.IsCrewSub(i.Submarine), false);
 
         /// <summary>The rule of <see cref="Ours(Item)"/> (pure, self-tested).</summary>

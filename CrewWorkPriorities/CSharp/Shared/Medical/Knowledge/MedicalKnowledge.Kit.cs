@@ -69,6 +69,31 @@ namespace CrewWorkPriorities
             }).OrderBy(k => k.Name).ToList();
         }
 
+        /// <summary>
+        /// 2.20.7: an item aboard that does this kit item's job (null: none): medical.xml gives it the same afflictions to
+        /// treat, and it is as reusable (the manual defibrillator for the AED: the port checklist said "AED 0/1" with one on
+        /// the medic's belt, which the crew then never thought of). The first one aboard, with how many.
+        /// </summary>
+        internal static (Identifier Item, string Name, int Aboard)? StandIn(Identifier kitItem)
+        {
+            Build();
+            var does = Treats(kitItem);
+            if (does.Count == 0) { return null; }
+            bool reusable = IsReusable(kitItem);
+            foreach (var other in conditions[does.First()].Remedies.Select(r => r.Item).Where(i => i != kitItem).Distinct())
+            {
+                if (!ItemPrefab.Prefabs.TryGet(other, out var prefab) || ItemBans.Banned(other) || IsReusable(other) != reusable || !Treats(other).SetEquals(does)) { continue; }
+                int aboard = CountAboard(other);
+                if (aboard > 0) { return (other, prefab.Name.Value, aboard); }
+            }
+            return null;
+        }
+
+        /// <summary>The afflictions medical.xml gives this item to treat (its own rows, not by surgery, not ruled out).</summary>
+        private static HashSet<Identifier> Treats(Identifier item) => conditions.Values
+            .Where(c => c.Remedies.Any(r => r.Item == item && r.Source == Source.Table && r.Effect > 0f && r.From < 999f && !IsSurgical(r)))
+            .Select(c => c.Prefab.Identifier).ToHashSet();
+
         /// <summary>"製造機可做（材料…）", "要買", or "只能找到".</summary>
         private static string HowToGet(ItemPrefab prefab)
         {

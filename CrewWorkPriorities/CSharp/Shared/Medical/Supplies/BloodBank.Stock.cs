@@ -46,7 +46,7 @@ namespace CrewWorkPriorities
             foreach (var item in Item.ItemList)
             {
                 if (item.Removed || !packs.Contains(item.Prefab.Identifier) || item.ConditionPercentage < 1f) { continue; }
-                if (!WorldState.IsCrewSub(item.Submarine) && !(item.GetRootInventoryOwner() is Character owner && owner.IsOnPlayerTeam)) { continue; }
+                if (!WorldState.IsCrewSub(item.Submarine) && !(item.GetRootInventoryOwner() is Character owner && Patients.IsCrew(owner))) { continue; }
                 if (IsTainted(item))
                 {
                     stock.Tainted++;
@@ -62,7 +62,7 @@ namespace CrewWorkPriorities
 
         /// <summary>Our humans alive (players too): who may need blood.</summary>
         private static List<Character> Crew() =>
-            Character.CharacterList.Where(c => !c.Removed && !c.IsDead && c.IsHuman && c.IsOnPlayerTeam).ToList();
+            Character.CharacterList.Where(c => !c.Removed && !c.IsDead && c.IsHuman && Patients.IsCrew(c)).ToList();
 
         internal static Plan Targets()
         {

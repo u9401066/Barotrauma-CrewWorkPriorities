@@ -52,6 +52,8 @@ namespace CrewWorkPriorities
         private static readonly Identifier MedicalTag = "medical".ToIdentifier();
         private const double ScanInterval = 20.0;
         private const double JobTimeout = 180.0;
+        /// <summary>After the swap, the walk with the spent one to a shelf gets this much longer before it is taken off (2.20.7).</summary>
+        private const double ReturnTimeout = 180.0;
         private const double SkipTime = 1200.0;
 
         private sealed class Job
@@ -90,8 +92,10 @@ namespace CrewWorkPriorities
                 if (!Storage.IsRefillable(item, out battery) || item.ConditionPercentage >= Settings.Below) { continue; }
                 if (Storage.IsRefiller(gear, battery) || Storage.IsRefiller(gear.RootContainer, battery)) { return null; }
                 // 1.15's diving suit locker tops up the suit's tank itself (a Vent fed by the oxygen generator, powered),
-                // also on older subs whose saved locker lacks the refiller tag.
-                if (!battery && gear.RootContainer?.GetComponent<Vent>() != null) { return null; }
+                // also on older subs whose saved locker lacks the refiller tag; 2.20.7: only one that really does (a locker
+                // with no power or no oxygen flowing gets its suit's tank swapped like any other).
+                var root = gear.RootContainer;
+                if (!battery && root?.GetComponent<Vent>() is Vent vent && (Storage.RefillerWorks(root) || (!Storage.IsRefillerKind(root, false) && Storage.FlowSeenAt(vent)))) { return null; }
                 return item;
             }
             return null;
@@ -152,8 +156,9 @@ namespace CrewWorkPriorities
                 ? !Loadout.IsRestockSource(candidate, character, DrawNeed.Normal, HomePlace.Station, 0, 0, true)
                 : !Loadout.IsRestockSource(candidate, character)) { return false; }
             // Not one that is in use in other gear (a suit's tank, a lamp's cell): loose, on a shelf/dock, in a cabinet or a bag.
+            // Any shelf or dock of its kind, working or not: a full cell in a dock with no power (a blackout) is still full.
             var holder = candidate.Container;
-            return holder == null || Storage.IsStorageLike(holder) || Storage.IsRefiller(holder, battery) || holder.HasTag("mobilecontainer".ToIdentifier());
+            return holder == null || Storage.IsStorageLike(holder) || Storage.IsRefillerKind(holder, battery) || holder.HasTag("mobilecontainer".ToIdentifier());
         }
 
         /// <summary>Whose gear it is (checked by cwp:selftest): our station's stays the station's, anything else is the crew's (the sub's).</summary>
@@ -277,13 +282,23 @@ namespace CrewWorkPriorities
             var current = job;
             var manager = (current.Bot?.AIController as HumanAIController)?.ObjectiveManager;
             bool running = manager != null && manager.Objectives.Contains(current.Objective) && !current.Objective.Abandon && current.Bot.IsBot && WorldState.IsAvailable(current.Bot);
-            if (running && now - current.Started < JobTimeout) { return; }
+            // 2.20.7: swapped and still walking to the shelf with the spent one is no stuck job (it was taken off at 180 s and
+            // the spent one stayed in the pocket).
+            double limit = current.Objective.Swapped && !current.Objective.IsCompleted ? JobTimeout + ReturnTimeout : JobTimeout;
+            if (running && now - current.Started < limit) { return; }
             // Always out of the bot's list: one knocked out (or taken over) would otherwise resume it later, untracked.
-            manager?.Objectives.Remove(current.Objective);
+            if (manager != null && manager.Objectives.Contains(current.Objective)) { Managed.Drop(manager, current.Objective, running ? ManagedEnd.TimedOut : ManagedEnd.Removed, "換電池換氧氣做太久或被叫走"); }
             job = null;
             if (current.Objective.Swapped)
             {
                 swapped++;
+                // The spent one still on the bot (called away, no shelf reached): the empties take it over, never kept silently.
+                var spent = current.Objective.Spent;
+                if (spent != null && !spent.Removed && spent.GetRootInventoryOwner() == current.Bot && !current.Objective.Returned)
+                {
+                    bool taken = Empties.Stow(current.Bot, spent);
+                    DebugConsole.NewMessage($"[CWP 充電] {current.Bot.Name}：換下的 {spent.Name}（{spent.ConditionPercentage:0}%）還沒放上架子 → {(taken ? "交給回收" : "先帶在身上（之後收）")}", Color.LightBlue);
+                }
                 return;
             }
             // Called away (a fight, a crisis) isn't a failure: tried again soon.

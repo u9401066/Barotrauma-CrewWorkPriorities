@@ -145,10 +145,16 @@ namespace CrewWorkPriorities
             if (bot.CanInteractWith(button, checkLinked: false))
             {
                 bot.AIController.SteeringManager.Reset();
-                if (now >= state.NextPress)
+                // Not while the door is still moving from a press of ours, this way or from outside (2.20.5: the wreck's
+                // linked doors went four times in three seconds with the bot halfway through).
+                if (now >= state.NextPress && !RecentlyPressed(outer, now))
                 {
                     state.NextPress = now + PressInterval;
-                    if (Doorways.Press(button, bot)) { doorsOpened++; }
+                    if (Doorways.Press(button, bot))
+                    {
+                        doorsOpened++;
+                        NotePress(outer, now);
+                    }
                 }
                 return true;
             }

@@ -4,12 +4,20 @@ using System.Linq;
 
 namespace CrewWorkPriorities
 {
-    /// <summary>cwp_trace: a line in the console whenever a bot switches to another job.</summary>
+    /// <summary>cwp_trace: a line in the console whenever a bot switches to another job, and when one of CWP's trips ends and why.</summary>
     internal static partial class Reports
     {
         private static readonly Dictionary<Character, string> lastTrace = new Dictionary<Character, string>();
+        /// <summary>When an ending line was last printed for a bot's trip and kind of ending (the same one at most every 30 s).</summary>
+        private static readonly Dictionary<(Character, string), double> endingSaid = new Dictionary<(Character, string), double>();
+        private const double EndingHold = 30.0;
 
-        public static void ResetTrace() => lastTrace.Clear();
+        public static void ResetTrace()
+        {
+            lastTrace.Clear();
+            endingSaid.Clear();
+            Managed.ResetEndings();
+        }
 
         public static string ToggleTrace()
         {
@@ -24,6 +32,7 @@ namespace CrewWorkPriorities
         public static void Trace(AIObjectiveManager manager, Character character)
         {
             if (character == null || !Config.IsManagedBot(character)) { return; }
+            TraceEndings(manager, character);
             var current = manager.CurrentObjective;
             var sub = current?.SubObjectives.FirstOrDefault();
             string target = sub switch
@@ -52,6 +61,25 @@ namespace CrewWorkPriorities
             DebugConsole.NewMessage(
                 $"[CWP 追蹤] {character.Name}[{job}]：{Managed.Describe(current)}{target} p={current?.Priority ?? 0:0.#}｜其次：{(others.Any() ? string.Join(", ", others) : "無")}",
                 Microsoft.Xna.Framework.Color.LightGray);
+        }
+
+        /// <summary>
+        /// One line for each of the bot's managed trips that ended since the last look (Managed.Endings.cs): how, what took
+        /// over, and how long it ran; the same trip ending the same way is printed at most every 30 s.
+        /// </summary>
+        private static void TraceEndings(AIObjectiveManager manager, Character character)
+        {
+            Managed.Sweep(manager);
+            double now = Timing.TotalTime;
+            foreach (var ending in Managed.TakeEndings(character))
+            {
+                var key = (character, $"{ending.Trip}|{ending.End}");
+                if (endingSaid.TryGetValue(key, out double last) && now - last < EndingHold) { continue; }
+                if (endingSaid.Count > 512) { endingSaid.Clear(); }
+                endingSaid[key] = now;
+                DebugConsole.NewMessage($"[CWP 追蹤] {character.Name}：{ending.Trip} p={ending.Priority:0.#} 結束：{ending.Describe()}（做了 {ending.At - ending.Started:0} 秒）",
+                    Microsoft.Xna.Framework.Color.LightGray);
+            }
         }
     }
 }

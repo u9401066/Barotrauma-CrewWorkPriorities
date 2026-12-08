@@ -42,6 +42,12 @@ namespace CrewWorkPriorities
         internal static bool Recalling => recall == RecallState.Recalled;
 
         /// <summary>
+        /// The recall is on and still within its grace for life-critical station work (2.20.7: the station's machines are
+        /// topped up to their leave level in it, Refuel.Leaving.cs).
+        /// </summary>
+        internal static bool RecallGrace => Recalling && Timing.TotalTime - recallAt < CriticalGrace;
+
+        /// <summary>
         /// The walk aboard: above the profile's work (below the fire team and the downed) while a life-critical job may still
         /// finish; once its time is up, ahead of everything but orders.
         /// </summary>
@@ -233,6 +239,8 @@ namespace CrewWorkPriorities
                 switch (objective)
                 {
                     case AIObjectiveRefuel refuel when refuel.Critical: return "換氧氣瓶";
+                    // 2.20.7: the station's machines topped up before it is left alone until the next visit.
+                    case AIObjectiveRefuel refuel when refuel.Leaving && !refuel.Swapped: return $"把{refuel.Machine.Name}補滿";
                     case AIObjectiveRescue: return "救人";
                     case AIObjectiveExtinguishFire fire when HomeScope.PlaceOf(fire.targetHull?.Submarine) == HomePlace.Station: return "滅火";
                     case AIObjectiveFixLeak fix when DamageControl.StationCritical(fix.Leak): return "補洞";

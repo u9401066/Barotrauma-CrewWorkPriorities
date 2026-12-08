@@ -333,7 +333,7 @@ namespace CrewWorkPriorities
         private static Character SafeDrawer(Character player)
         {
             if (player.GetSkillLevel(MedicalSkill) >= DrawerSkill) { return player; }
-            return Character.CharacterList.FirstOrDefault(c => c != player && Patients.IsPlayerPatient(c) && c.IsOnPlayerTeam && !c.IsIncapacitated &&
+            return Character.CharacterList.FirstOrDefault(c => c != player && Patients.IsPlayerPatient(c) && Patients.IsCrew(c) && !c.IsIncapacitated &&
                 HomeScope.IsAtHome(c) && c.GetSkillLevel(MedicalSkill) >= DrawerSkill);
         }
 

@@ -31,8 +31,8 @@ namespace CrewWorkPriorities
         /// Takes the diving suit off once nothing needs it: an expedition order called off ("算了"), back aboard after a
         /// dive, the flood over. Vanilla only takes it off at a moment when no item is being moved, and tidying and
         /// reshelving keep one going most of the time, so a bot kept the suit on aboard and breathed its tanks dry
-        /// ("this is my last oxygen tank") for minutes. Here a managed trip puts it into a suit locker (zoned storage picks
-        /// the nearest one) as soon as nothing above <see cref="StowPriority"/> is due; the mask vanilla pockets itself.
+        /// ("this is my last oxygen tank") for minutes. Here a managed trip puts it into a suit locker (its home by the storage
+        /// plan, <see cref="Storage.HomeFor"/>) as soon as nothing above <see cref="StowPriority"/> is due; the mask vanilla pockets itself.
         /// </summary>
         internal static bool TryStowSuit(AIObjectiveManager manager, Character character, double now)
         {
@@ -58,7 +58,7 @@ namespace CrewWorkPriorities
                     if (!cancel && suit != null && state.StowContainer?.Inventory != null && !state.StowContainer.Inventory.CanBePut(suit)) { cancel = true; }
                     if (cancel)
                     {
-                        manager.Objectives.Remove(state.Stow);
+                        Managed.Drop(manager, state.Stow, ManagedEnd.Removed, "要繼續穿著或櫃子滿了");
                         state.Stow = null;
                         StowFailed(state, now);
                         reason = "取消（危險或櫃子滿了）";
@@ -113,9 +113,11 @@ namespace CrewWorkPriorities
                     return false;
                 }
             }
+            // Its home by the storage plan (2.20.7: the suit lockers the other suits go to; the ownership boundary is inside it).
+            locker ??= Storage.HomeFor(suit, character)?.Item;
             int index = 0;
-            bool done = locker != null;
-            // Zoned storage answers at once; vanilla's own search (no zone map yet) goes 100 containers a call.
+            bool done = locker != null || Storage.Settings.Enabled;
+            // <Storage enabled="false">: vanilla's own search, 100 containers a call.
             for (int i = 0; i < 64 && !done; i++) { done = HumanAIController.FindSuitableContainer(character, suit, ai.IgnoredItems, ref index, out locker); }
             if (locker?.GetComponent<ItemContainer>() is not ItemContainer container)
             {

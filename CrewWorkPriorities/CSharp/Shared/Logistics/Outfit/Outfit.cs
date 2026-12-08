@@ -303,7 +303,8 @@ namespace CrewWorkPriorities
             {
                 return "舊包包裡的東西放不下";
             }
-            if (old != null && !(box != null && box.TryPutItem(old, character)) && !inv.TryPutItem(old, character, CharacterInventory.AnySlot))
+            if (old != null && !(box != null && box.TryPutItem(old, character)) && !inv.TryPutItem(old, character, CharacterInventory.AnySlot) &&
+                !(CarryLedger.FreeSlot(character, target, old) && (old.ParentInventory != inv || inv.TryPutItem(old, character, CharacterInventory.AnySlot))))
             {
                 Restore(character, old, moved);
                 return "舊的沒地方放";

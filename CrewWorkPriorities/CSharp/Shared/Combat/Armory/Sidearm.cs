@@ -13,11 +13,22 @@ namespace CrewWorkPriorities
     /// it may open, by the same ammo-aware value as the boarding armory (a gun it can feed beats a stronger one with a
     /// single magazine), loaded, with <c>ammo</c> spare stacks. When weapons are short the lower ranks (security) get
     /// theirs first. Tidying leaves it and its ammo alone; a weapon the armory issued in a boarding stays as the
-    /// sidearm; an escort's better gun takes its place.
+    /// sidearm; an escort's better gun takes its place. 2.20.7: the one weapon arbiter, with hysteresis
+    /// (Sidearm.Lock.cs): one weapon is locked as the sidearm and kept until it is lost, broken or has no usable ammo
+    /// aboard, or another one it carries rates &lt;Sidearm margin&gt;% better twice in a row; everything else goes back.
     /// </summary>
-    internal static class Sidearm
+    internal static partial class Sidearm
     {
-        internal static Module Register() => new Module("常備武器") { Tick = (m, c) => Update(), Reset = Reset, Sections = new[] { new SettingsSection("Sidearm", Settings.Load) } };
+        internal static Module Register() => new Module("常備武器")
+        {
+            Tick = (m, c) =>
+            {
+                Review(c);
+                Update();
+            },
+            Reset = Reset,
+            Sections = new[] { new SettingsSection("Sidearm", Settings.Load) }
+        };
 
         /// <summary>&lt;Sidearm&gt;: every armed profile keeps one weapon on it in peace.</summary>
         internal static class Settings
@@ -27,6 +38,10 @@ namespace CrewWorkPriorities
             public static int Ammo = 1;
             /// <summary>Only profiles whose &lt;Arm rank&gt; is at most this (1 = security only, as in the default profiles).</summary>
             public static int MaxRank = 9;
+            /// <summary>One locked sidearm with hysteresis (false: 2.20.6's best weapon of the moment).</summary>
+            public static bool Lock = true;
+            /// <summary>How much better (%) another weapon must rate, twice in a row, to take the locked one's place.</summary>
+            public static float Margin = 25f;
 
             public static void Load(SectionReader r)
             {
@@ -34,6 +49,8 @@ namespace CrewWorkPriorities
                 Priority = r.Priority("priority", 24f);
                 Ammo = r.Int("ammo", 1, 0, 5);
                 MaxRank = r.Int("maxrank", 9, 0, 99);
+                Lock = r.Bool("lock", true);
+                Margin = r.Float("margin", 25f, 0f, 500f);
             }
         }
 
@@ -68,6 +85,7 @@ namespace CrewWorkPriorities
             ammoRetry.Clear();
             short_.Clear();
             nextReport = 0.0;
+            ResetLocks();
         }
 
         /// <summary>The bot's &lt;Arm&gt; if it is to keep a sidearm.</summary>
@@ -78,27 +96,21 @@ namespace CrewWorkPriorities
             return arm != null && arm.Rank <= Settings.MaxRank ? arm : null;
         }
 
-        private static Item Held(Character bot, ArmEntry arm)
-        {
-            var weapon = Armory.BestHeld(bot, arm, out float score);
-            return weapon != null && score > Useless ? weapon : null;
-        }
-
         /// <summary>The sidearm and its spare ammo (up to <c>ammo</c> stacks): what tidying leaves on the bot.</summary>
-        internal static void AddKept(Character bot, IReadOnlyCollection<Item> all, HashSet<Item> kept)
+        internal static void AddKept(Character bot, IReadOnlyCollection<Item> all, Dictionary<Item, string> kept)
         {
             var arm = ArmOf(bot);
             if (arm == null) { return; }
             var weapon = Held(bot, arm);
             if (weapon == null) { return; }
-            kept.Add(weapon);
+            kept.TryAdd(weapon, "常備武器");
             var info = Weapons.Get(weapon);
             if (info == null || info.Ammo.Length == 0) { return; }
             float units = 0f;
             foreach (var ammo in all.Where(i => Weapons.IsUsableAmmoFor(i, info) && !Armory.InsideWeapon(i)).OrderByDescending(i => i.ConditionPercentage))
             {
                 if (units >= Math.Max(1, Settings.Ammo)) { break; }
-                kept.Add(ammo);
+                kept.TryAdd(ammo, "常備武器的備彈");
                 units += Weapons.AmmoUnits(ammo);
             }
         }
@@ -296,12 +308,13 @@ namespace CrewWorkPriorities
             bool running = manager.Objectives.Contains(job.Objective) && !job.Objective.Abandon && !(job.Objective is AIObjectiveHandOver { Done: true });
             if (running && now - job.Started < JobTimeout) { return; }
             bool timedOut = running;
-            if (running) { manager.Objectives.Remove(job.Objective); }
+            if (running) { Managed.Drop(manager, job.Objective, ManagedEnd.TimedOut, $"常備武器 {JobTimeout:0} 秒還沒拿到"); }
             jobs.Remove(bot);
             if (job.Gun != null)
             {
                 if (job.Gun.GetRootInventoryOwner() == bot)
                 {
+                    if (ArmOf(bot) is ArmEntry arm && LockOf(bot) != job.Gun && Usable(bot, arm, job.Gun) != null) { SetLock(bot, job.Gun, "剛去拿的"); }
                     DebugConsole.NewMessage($"[CWP 常備] {bot.Name} 帶上 {job.Gun.Name}{(job.Keyholder != null ? $"（{job.Keyholder.Name} 拿給他）" : "")}（{AmmoText(job.Gun, bot)}）", Color.LightGreen);
                     return;
                 }
@@ -338,7 +351,7 @@ namespace CrewWorkPriorities
                 if (Held(c, arm) != null) { armed++; }
                 else { missing.Add(c.Name); }
             }
-            return $"常備武器：{armed}/{total} 人身上有武器" + (missing.Count > 0 ? $"（沒有：{string.Join("、", missing.Take(6))}）" : "") +
+            return $"常備武器：{armed}/{total} 人身上有武器" + (missing.Count > 0 ? $"（沒有：{string.Join("、", missing.Take(6))}）" : "") + LockSummary() +
                 (jobs.Count > 0 ? $"｜去拿中：{string.Join("、", jobs.Select(j => $"{j.Key.Name}→{j.Value.Gun?.Name ?? "彈藥"}"))}" : "");
         }
 

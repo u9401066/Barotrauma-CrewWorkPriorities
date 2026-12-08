@@ -82,7 +82,7 @@ namespace CrewWorkPriorities
             string key = Key(c);
             string record = key != null && known.TryGetValue(key, out var type) ? type : null;
             // Known before 2.16.1 by name: into this campaign's record.
-            string old = record == null && key != null && oldByName is { Count: > 0 } && c.IsOnPlayerTeam && c.Info?.Name is string name &&
+            string old = record == null && key != null && oldByName is { Count: > 0 } && Patients.IsCrew(c) && c.Info?.Name is string name &&
                 oldByName.TryGetValue(name, out var byName) && FilePath != null ? byName : null;
             if (card == null && tested == null && record == null && old == null) { return null; }
             string actual = Actual(c);
@@ -203,7 +203,7 @@ namespace CrewWorkPriorities
                 string type = Actual(character);
                 if (type == null || Known(character) == type) { return; }
                 // The record only for our own crew in a campaign; anyone else (a passenger) for this round.
-                bool record = FilePath != null && character.IsOnPlayerTeam && Key(character) != null;
+                bool record = FilePath != null && Patients.IsCrew(character) && Key(character) != null;
                 if (record)
                 {
                     known[Key(character)] = type;
@@ -289,7 +289,7 @@ namespace CrewWorkPriorities
 
         public static string Summary()
         {
-            var crew = Character.CharacterList.Where(c => c.IsHuman && c.IsOnPlayerTeam && !c.IsDead).ToList();
+            var crew = Character.CharacterList.Where(c => c.IsHuman && Patients.IsCrew(c) && !c.IsDead).ToList();
             int typed = crew.Count(c => Known(c) != null);
             return $"血型：船員 {typed}/{crew.Count} 人驗過{(crew.Count > typed ? $"（沒驗過：{string.Join("、", crew.Where(c => Known(c) == null).Take(4).Select(c => c.Name))}）" : "")}";
         }

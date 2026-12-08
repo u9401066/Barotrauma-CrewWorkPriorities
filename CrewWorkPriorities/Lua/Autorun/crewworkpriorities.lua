@@ -8,12 +8,13 @@ local COMMANDS = {
     { name = "status", help = "顯示每個 bot 的工作排程、攜帶物品與人手缺口" },
     { name = "catalog", help = "輸出所有指令/職業/profile/衝突檢查到 catalog.txt" },
     { name = "trace", help = "切換工作追蹤（bot 每次換工作記一行；結束遊戲後存到 ConsoleLogs）" },
-    { name = "storage", help = "列出每個櫃子屬於哪一區、為什麼、裡面放了什麼（分區收納）" },
+    { name = "storage", args = true, help = "列出每個櫃子屬於哪一區、每類東西的主櫃、裡面放了什麼；cwp_storage home 列出主櫃，cwp_storage home <種類> <櫃子編號> 指定主櫃（auto 改回自動）" },
     { name = "ready", help = "出港前整備清單：燃料、砲彈、潛水裝、醫療品、缺貨、待修（現在的狀況）" },
     { name = "perf", help = "效能：CWP 各功能每秒花伺服器多少毫秒、單次最長多久" },
     { name = "compat", help = "相容性報告：哪些模組（含 Lua 模組）也改了 CWP 用到的原版方法，以及這次修正了哪些其他模組的定義錯誤" },
     { name = "medical", help = "醫療知識：每種病症知道哪些治療方法、資料從哪來、哪些還不知道怎麼治（寫到 medical.txt）" },
     { name = "medreport", help = "醫療回報：現在每個船員的傷病、醫官打算怎麼處置或缺什麼藥（也會在無線電上報一次）" },
+    { name = "carry", args = true, help = "攜帶帳本：每個 bot 身上每件東西是誰要的（擁有者、原因、拿了多久），沒人要的會被收回；可加名字只看那個人，例如 cwp_carry Brady" },
     { name = "meditems", args = true, help = "醫療物品：每個模組的每種醫療物品 CWP 怎麼用（medical.xml、Neurotrauma、宣告、自動判讀、不用和原因）；可加關鍵字過濾，例如 cwp_meditems Enhanced" },
 }
 

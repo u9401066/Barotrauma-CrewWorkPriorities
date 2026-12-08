@@ -37,7 +37,8 @@ namespace CrewWorkPriorities
             int free = FreePlaces();
             int missing = Escort.Settings.FreeSlots - free;
             if (missing <= 0) { return false; }
-            var items = OutsideLoad.NotNeeded(character, i => IsKit(i) || haul.Contains(i), Charge).Take(missing).ToList();
+            // Not what no cabinet took a moment ago: it would be listed again every 10 s and never go.
+            var items = OutsideLoad.NotNeeded(character, i => IsKit(i) || haul.Contains(i) || OnCooldown(i, now), Charge).Take(missing).ToList();
             if (items.Count == 0)
             {
                 if (Note("nospace", now, 300.0)) { Escort.Log(character, $"空位只有 {free} 格（想留 {Escort.Settings.FreeSlots} 格），身上沒有別的東西可以先收起來"); }
@@ -46,6 +47,7 @@ namespace CrewWorkPriorities
             foreach (var item in items)
             {
                 haul.Add(item);
+                strays.Add(item);
                 leftBehind.Add(item);
             }
             Escort.Log(character, $"出艙前留空位（現在 {free} 格，要 {Escort.Settings.FreeSlots} 格）：先把 {string.Join("、", items.Select(i => i.Name).Distinct())} 收回櫃子，陪同結束後會補上");
@@ -90,10 +92,11 @@ namespace CrewWorkPriorities
         private bool StepAside(float deltaTime)
         {
             var charge = Charge;
+            double now = Timing.TotalTime;
             if (!Escort.Settings.KeepClear || job is Job.Treat or Job.Drag or Job.GiveAir or Job.Suit or Job.Kit or Job.Unload || character.IsClimbing ||
-                !LineOfFire(charge, out Vector2 direction, out float length))
+                now < asideRestUntil || !LineOfFire(charge, out Vector2 direction, out float length))
             {
-                steppingAside = false;
+                StopAside();
                 return false;
             }
             Vector2 offset = character.WorldPosition - charge.WorldPosition;
@@ -101,9 +104,20 @@ namespace CrewWorkPriorities
             Vector2 side = offset - direction * along;
             float off = side.Length();
             bool inLane = along > -40f && along < length && off < (steppingAside ? LaneClear : LaneHalf);
-            if (!inLane)
+            // A wall, a hull or another sub between them: nothing the charge fires reaches it (2.20.5: it moved aside
+            // outside the wreck's wall from a cutter inside, instead of following in).
+            if (!inLane || (Escort.Settings.AsideClear && !Exposed(charge)))
             {
-                steppingAside = false;
+                StopAside();
+                return false;
+            }
+            if (double.IsNaN(asideSince)) { asideSince = now; }
+            if (Escort.Settings.AsideMax > 0f && now - asideSince > Escort.Settings.AsideMax)
+            {
+                // Out of the line this long and still in it (the charge keeps turning its way): follow first for a while.
+                StopAside();
+                asideRestUntil = now + AsideRest;
+                if (Note("asidecap", now, 60.0)) { Escort.Log(character, $"讓開 {charge.Name} 的射線超過 {Escort.Settings.AsideMax:0} 秒還在線上 → 先跟上，{AsideRest:0} 秒內不再讓"); }
                 return false;
             }
             // Right on the line: either side will do, the same one every time.
@@ -116,13 +130,36 @@ namespace CrewWorkPriorities
                 if (Math.Abs(direction.X) < 0.3f) { return false; }
                 steer = new Vector2(-Math.Sign(direction.X), 0f);
             }
-            if (!steppingAside && Note("aside", Timing.TotalTime, 60.0)) { Escort.Log(character, $"擋在 {charge.Name} 前面（{along / 100f:0.#} 公尺）→ 讓開"); }
+            if (!steppingAside && Note("aside", Timing.TotalTime, 60.0)) { Escort.Log(character, $"擋在 {charge.Name} 前面（{along / 100f:0.#} 公尺，中間沒有牆）→ 讓開"); }
             steppingAside = true;
             SteeringManager.Reset();
             SteeringManager.SteeringManual(deltaTime, Vector2.Normalize(steer));
             if (water) { SteeringManager.SteeringAvoid(deltaTime, 2f, 0.5f); }
             return true;
         }
+
+        private const double AsideRest = 8.0;
+        private double asideSince = double.NaN;
+        private double asideRestUntil;
+
+        private void StopAside()
+        {
+            steppingAside = false;
+            asideSince = double.NaN;
+        }
+
+        /// <summary>
+        /// In the charge's line of fire for real: in the same sub (both in its rooms) or both out in the water, and nothing
+        /// solid between them (vanilla's sight check, windows block).
+        /// </summary>
+        internal bool Exposed(Character charge) =>
+            charge != null && character.Submarine == charge.Submarine && (character.CurrentHull == null) == (charge.CurrentHull == null) && charge.CanSeeTarget(character);
+
+        /// <summary>Stepping out of the line right now (the smoke check reads it).</summary>
+        internal bool SteppingAside => steppingAside;
+
+        /// <summary>Following its charge right now (the job, with its go-to in place; the smoke check reads it).</summary>
+        internal bool FollowingNow => job == Job.Follow && follow != null && subObjectives.Contains(follow);
 
         /// <summary>A mineral in the charge's line of fire, or right next to what they are cutting: theirs.</summary>
         private bool ChargesMineral(Item item)

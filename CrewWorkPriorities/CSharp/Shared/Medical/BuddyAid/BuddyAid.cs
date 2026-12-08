@@ -36,6 +36,11 @@ namespace CrewWorkPriorities
             public static float Breathe = 60f;
             /// <summary>Farther than this (m, straight line) a mask is brought instead of dragging.</summary>
             public static float Far = 30f;
+            /// <summary>
+            /// 2.20.7: a passenger or dweller still on their feet but out of breath gets a mask put on before they collapse
+            /// (their own AI doesn't fetch one); false: only once they are down, as before.
+            /// </summary>
+            public static bool Awake = true;
 
             public static void Load(SectionReader r)
             {
@@ -45,6 +50,7 @@ namespace CrewWorkPriorities
                 ToAir = r.Bool("toair", true);
                 Breathe = r.Float("breathe", 60f, 31f, 100f);
                 Far = r.Float("far", 30f, 1f, 200f);
+                Awake = r.Bool("awake", true);
             }
         }
 
@@ -105,8 +111,9 @@ namespace CrewWorkPriorities
                 if (airJobs.ContainsKey(patient) || (airCooldown.TryGetValue(patient, out double until) && now < until)) { continue; }
                 var need = NeedOf(patient);
                 if (need == Need.None) { continue; }
-                // Only what the crew knows about: a downed crewmate must have been noticed (a player is seen by whoever is near).
-                if (patient.IsIncapacitated && !Awareness.Known(Awareness.Kind.Patient, patient)) { continue; }
+                // Only what the crew knows about: a downed crewmate must have been noticed (a player is seen by whoever is near);
+                // an awake passenger or dweller too (2.20.7: heard calling out, seen hurt, told on the radio).
+                if ((patient.IsIncapacitated || AwakeOutsider(patient)) && !Awareness.Known(Awareness.Kind.Patient, patient)) { continue; }
                 // A carrier wearing its own gear can go straight in; one without would put the carried one on itself.
                 Func<Character, float> bonus = c => Carried(c, need) == null ? 0f : HumanAIController.HasDivingGear(c, 0f, true) ? -1000f : -150f;
                 // Only a helper that carries one or can fetch one on its side of the dock (vanilla's search doesn't look

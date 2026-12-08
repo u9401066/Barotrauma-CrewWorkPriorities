@@ -134,8 +134,11 @@ namespace CrewWorkPriorities
         internal static bool BetterGunnerTakes(bool alarm, float watcherSkill, float bestSkill, float margin) =>
             alarm && bestSkill > watcherSkill && bestSkill - watcherSkill >= margin;
 
-        /// <summary>Known hostiles in a turret's arc, a fight or a boss: the watch is for real now.</summary>
-        private static bool Alarm => WorldState.InCombat || BossActive || guns.Any(g => g.Facing >= MinFacing);
+        /// <summary>
+        /// A fight, a boss, or a known hostile (2.20.7: any known contact, the lead threat; plan="false": one in a turret's
+        /// arc scoring MinFacing): the watch is for real now.
+        /// </summary>
+        private static bool Alarm => WorldState.InCombat || BossActive || (Settings.Plan ? lead != null : guns.Any(g => g.Facing >= MinFacing));
 
         private static bool Quiet => !Alarm && DamageControl.Level < 2 && !WorldState.Boarded;
 
@@ -156,7 +159,7 @@ namespace CrewWorkPriorities
             var list = new List<(Character, Gun, WatchHand)>();
             foreach (var c in Character.CharacterList)
             {
-                if (c == exclude || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || !WorldState.IsAboard(c, mainSub)) { continue; }
+                if (c == exclude || c == mate || c == incoming || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || !WorldState.IsAboard(c, mainSub)) { continue; }
                 if (WorldState.IsCaregiver(c) != medics) { continue; }
                 if (c.AIController is not HumanAIController ai || Casualty.IsWounded(c) || Triage.OffDuty(c)) { continue; }
                 var manager = ai.ObjectiveManager;

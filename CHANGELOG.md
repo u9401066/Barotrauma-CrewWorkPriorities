@@ -4,6 +4,122 @@ All notable changes. Versions before 2.6.0 targeted Barotrauma 1.13; from 2.6.0 
 plugin. The in-game documentation (`priorities.xml`, Traditional Chinese) has the full notes per version.
 [繁體中文](CHANGELOG.zh-TW.md)
 
+## [2.20.7] - 2026-12-09
+
+From the user's last play session: escorts got stuck; medical care was too slow for passengers and for the people of
+our own station (three people who weren't crew died, and a rescued survivor in cardiac arrest was dragged to a surgery
+that never happened and got no CPR); things were stored all over the sub; nobody looked after the home; empty tanks and
+spent rods piled up instead of being recycled as a daily routine; the turret watch was slow and didn't move to a turret
+that could see the threat; gear swaps failed and pockets filled up with things nobody needed; leftover fuel rods were
+never used up (always a new one).
+
+The answer is not one more special case per feature. What every feature touched without an owner now has one: the
+bot's inventory (a carry ledger: who wants each carried item, and why), item homes (`Storage.HomeFor`: one home per kind
+of stock, asked by every put-away path), the exit for empties (`Empties`) and the turret seats (one planner). Each
+managed trip also records why it ended (`Managed.EndOf`), so a failure is judged by what really happened.
+
+**Tested: no.** Each part passed check-all (four builds, binding check, structure, lint; now 110 patches on 86 methods)
+and brought a smoke check that runs in `cwp:selftest` on the real content, sub and crew of a round. Nothing was run in
+the game or on a server, and the new smoke checks have never run in a round. Every change has an old-behaviour switch.
+
+### Added / changed
+- **Escorts don't get stuck** (`<Sites siteidle holdsteer outsidedoors>`, `<Escort dismisshome airfirst scooteron
+  scooteroff scooterhold scooterhatch asideclear asidemax>`, `<Trail settle>`, `<SuitChoice keep>`): a bot dismissed in
+  a wreck or ruin, or idle there for 9 s, comes aboard (a player's own shuttle or drone isn't a site). Following into a
+  site from the water has one steering owner (vanilla while it has a path, CWP otherwise), and the site's closed doors
+  are opened from outside. The kit no longer loops on items no cabinet takes: for the spare tank, one stray item goes
+  into a plain container in the room (never a fabricator's or deconstructor's input) or onto its floor. One scooter rule
+  with a hold time for every bot; stepping out of a player's line of fire only when really in it, 5 s at most; coming
+  aboard ends in a proper room, not the hatch shaft; a chosen suit is kept after an interruption.
+- **Passengers and our station's people are patients** (`<Passengers dispatch airlife mission>`, `<Rounds passengers>`,
+  `medical.xml <Treat reusable>`): one definition of who is a patient and who is urgent for all of medical care
+  (`Patients.Kinds.cs`, `Patients.Urgency.cs`; there were about 15). Passengers and dwellers enter the crew's
+  "known → dispatched" flow, ward rounds and forecasts include them, someone down or with an acute vital sign is urgent,
+  and nothing is kept back "for the crew" from them. Reusable devices (defibrillators, AED, AutoPulse, Ambu bag) are
+  never rationed. Dwellers now get full care by default. A mission's people (escort passengers, abandoned-outpost
+  hostages, NTCS Mission Expansion survivors) get everything.
+- **Resuscitation** (new `<Resuscitation cpr lifefirst watch mission holdguns>`, `<Surgery outsiders arrestfirst>`,
+  `<Triage arrest>`, `<MedReport outsiders>`, `<Awareness playercalls>`, `<Speech ownlines>`, `<BuddyAid awake>`):
+  someone in arrest is treated where they lie, not dragged to a bed for an operation (a breathing-only arrest on a
+  ventilating bed still gets its surgery). The rescuer does CPR whenever vanilla wouldn't (nothing within reach to give,
+  or about to hand over a bandage first) and gives life-savers (adrenaline, defibrillator…) before anything else,
+  fetching them if needed; Neurotrauma's manual defibrillator treats an arrest and stands in for a missing AED.
+  Passengers and dwellers are operated on like the crew. If nobody acts for 10 s the console and radio say why; their
+  deaths are reported; the forecast counts an arrest down; a player's call for first aid reaches a medic; a rescue
+  mission's start names what to take; a medic saving someone isn't sent to a turret; an awake dweller short of air gets
+  a mask.
+- **Storage: one home per kind** (`<Storage homes gather moves idlescan refillcheck workshop>`): each kind of stock
+  (medicine, diving and oxygen, rods, cells, weapons, ammo, tools, materials…) has one main cabinet per place (sub, our
+  joined station), kept by a saved tag; `cwp_storage home <kind> <id>|auto` overrides it. Every put-away path (tidying,
+  floor sweep, reshelving, carry-back, suits, weapons, precious tools, ammo) asks `Storage.HomeFor`; with nowhere to put
+  something a bot keeps it instead of letting vanilla stuff it into a suit, a gun or a crate. Quiet times gather
+  scattered stock into the main cabinet without back-and-forth. A refill shelf counts only when it really refills (a
+  charged cell on an unpowered dock is still a fresh cell). `cwp_storage` lists the main cabinets, `cwp_status` the share
+  in them (`主櫃集中`).
+- **Home upkeep** (new `<Upkeep>`): docked at a friendly outpost or our station, worn devices are topped up (below 95 %;
+  vanilla leaves anything above 80 %), one bot each, at most two; an engineer or mechanic walks an upkeep round every
+  10 min and logs what needs repair, refuel or emptying; the station's spares are restocked from the sub above the sub's
+  own keep. `<Refuel>`: oxygen at 50 %, ethanol by time (90 s ahead, the emptiest spare still worth it) instead of at
+  25 %, a top-up before leaving (60 % / 50 %), a re-check at the machine. The reactor swap waits for the recycle line.
+- **Empties as a daily routine** (new `<Empties enabled recycle scrap bin interval priority cross batch>`): one exit for
+  spent oxygen tanks, cells, fuel rods and welding or fuel tanks: a working shelf of its own place, a shelf of the other
+  place when its own has none, the fabricator's recycle recipe (read from every mod, several at once, never below the
+  sub's keep of a material), else the empties bin of its place (one plain cabinet by the workshop; recycle-kind empties
+  wait there too). Every 10 min a routine clears pockets, floors, dead shelves and cabinets, one trip at a time; tank
+  and cell swaps, refuels, rod swaps and tidying hand their empties over. A failed one waits 10 min, whoever sends it.
+- **Fuel rods: leftovers first** (`<ReactorFuel leftovers minleft burndown putaway wait burnup>`): any rod with fuel
+  left counts, the most used one that lasts first (the heat doesn't depend on what is left), but not one so low it is
+  due again at once. On automatic control with a free slot a second rod goes in beside the old one, which burns to 0;
+  otherwise one for one at the recycle line (about 10 %). In quiet times leftovers aboard (pockets too) are burnt up one
+  extra rod at a time and burnt-out rods taken out; what comes out is put away by the bot that took it.
+- **Turret watch: one planner** (`<Gunnery plan planhold switchcost sectorhold second>`): the lead enemy is the one that
+  reaches the hull first, and "can aim" is the turret's own arc at the predicted point. The watch keeps its turret while
+  it covers the lead, else moves to the nearest free one that does; a better gunner goes to a second covering turret
+  instead of standing the seated watcher up; battle stations are one seat assignment for all gunners and turrets,
+  applied as differences, and the watch stays put as a post. Seats and the lead have a hold so nobody is moved back and
+  forth; one line per fight counts the moves and the seconds from sonar to a seated gun.
+- **Carry ledger** (new `<Carry ledger grace unequipped free summary>`, `cwp_carry [name]`): every item put on a
+  managed bot is recorded; tasks, escorts, armory issues, precious tools and gifts claim what they need, and tidying
+  gives back what nobody claims, bags included. Equipping frees the slot first (packing into a bag), vanilla's "put it
+  back on later" list lets go after 60 s, and each bot has one locked sidearm (`<Sidearm lock margin>`) that changes
+  only when lost, broken, out of ammo or clearly beaten twice in a row.
+- New patches: `AIObjectiveManager.SetOrder` (escort dismissal), `AIObjectiveRescue.GiveTreatment`,
+  `ApplyTreatment` and `OnAbandon` (CPR, who gave what, CPR after a failed fetch), `AIController.TakeItem` (freeing the slot), `AIObjective.CalculatePriority`
+  (overhaul). Nine smoke checks in `cwp:selftest` (see TESTING).
+
+### Old behaviour
+`<Storage homes="false">` (and `gather="false"`), `<Carry ledger="shadow">` (logs what it would return) or `"off"`,
+`<Sidearm lock="false">`, `<Empties enabled="false">`, `<Gunnery plan="false">`, `<Upkeep enabled="false">`,
+`<Refuel oxygen="35" fuel="25" fuellead="0" leaveoxygen="0" leavefuel="0">`, `<ReactorFuel leftovers="false"
+burndown="false" putaway="false" wait="false" burnup="false">`, `<Passengers dwellers="air" dispatch="false"
+airlife="false" mission="false">` (the default for dwellers is now `care`), `<Rounds passengers="false">`,
+`<Resuscitation cpr="false" lifefirst="false">`, `<Surgery arrestfirst="false" outsiders="false">`, `<Triage
+arrest="false">`, `<Sites siteidle="0" holdsteer="false" outsidedoors="false">`, `<Escort dismisshome="false"
+airfirst="false" asideclear="false" scooterhold="0" scooteron="500" scooteroff="500">`, `<Trail settle="false">`,
+`<SuitChoice keep="1">`.
+
+### Known issues
+- Nothing tested in the game; the new smoke checks have never run in a round. Run `cwp:selftest` (or watch the console
+  lines named in `priorities.xml`) in the first session.
+- Turrets: the planner seats a gunner at a turret that can aim, but vanilla still picks its own target and only fires
+  within the turret's AI range (35 m); one lead enemy outside battle stations (watch plus a second gunner); walking time
+  is estimated at a fixed speed.
+- Fuel rods: with no free slot or on manual control, the rod is still pulled at the recycle line and recycled when the
+  reactor can't take one more (up to about 10 % lost); a bot operating the reactor removes rods vanilla's way; station
+  reactors aren't managed; switching to manual turns small leftovers into spent rods.
+- Resuscitation: a lone rescuer stops CPR while fetching adrenaline (no split between two helpers yet); something in a
+  locked cabinet can still make vanilla's fetch fail and retry; the forecast keeps blood pressure and blood loss fixed.
+- Carry ledger: Loadout, the medic's medicine, deliveries and job items still keep through `Tidy.KeptWhy` (the fallback,
+  with reasons); spare magazines beyond `<Sidearm ammo>` are now given back; mod clothes no bag takes are still dropped
+  by vanilla; that the gift tag survives a campaign save is unverified.
+- Empties: scrapping is off by default (`scrap="spent"`), so 0 % items without a recipe go to the bin; station tanks
+  refilled on the sub stay there if the sub leaves first (taken back on the next visit); empty tanks in cabinets wait
+  there while no shelf anywhere has room; deconstructor output isn't collected.
+- Storage: when no cabinet takes an item, vanilla's unequip drops it on the floor instead (watch for piles when storage
+  is really full); loot from away goes to the sub first while docked at home.
+- Upkeep: the top-up before leaving is only done by bots already in the station; Home & Harbor's connection level still wears devices while docked.
+- A dweller dragged aboard the sub stops counting as a dweller. Passengers are now urgent below 50 % (was 40 %).
+
 ## [2.20.6] - 2026-12-08
 
 The user asked: "When the sub is docked at home, shouldn't everyone be one community handling the whole station and the

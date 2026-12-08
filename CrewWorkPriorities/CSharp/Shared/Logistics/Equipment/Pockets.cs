@@ -16,7 +16,9 @@ namespace CrewWorkPriorities
     /// slots into its own bags, the way a player drags them: into a bag only made for it first (ammo to the bandolier),
     /// then wherever it fits. Weapons and diving masks stay at hand; stray things stay in the slots for tidying to put
     /// away; nothing in its hands is touched. Vanilla looks inside bags when it needs a tool, medicine or ammo, so
-    /// nothing gets lost. A few items per bot every couple of seconds.
+    /// nothing gets lost. A few items per bot every couple of seconds. 2.20.7: tidying sees the bags too (the carry
+    /// ledger), so what was packed and is no longer needed goes back instead of staying in the bag for good; an equip
+    /// blocked by full slots packs one loose stack (<see cref="PackOne"/>).
     /// </summary>
     internal static class Pockets
     {
@@ -190,6 +192,31 @@ namespace CrewWorkPriorities
             return bag != null && bag.Inventory.TryPutItem(item, character);
         }
 
+        /// <summary>
+        /// One loose stack from the backpack slots into the bags, so the slot is free (an equip needs it for what was in the
+        /// hands); never one of <paramref name="keep"/>. The item moved, or null if no stack fits whole.
+        /// </summary>
+        internal static Item PackOne(Character character, params Item[] keep)
+        {
+            if (!Settings.Enabled || character?.Inventory is not CharacterInventory inv) { return null; }
+            var bags = Bags(character, inv);
+            if (bags.Count == 0) { return null; }
+            for (int slot = 0; slot < inv.Capacity; slot++)
+            {
+                if (inv.SlotTypes[slot] != InvSlotType.Any) { continue; }
+                var stack = inv.GetItemsAt(slot).ToList();
+                if (stack.Count == 0 || stack.Any(keep.Contains) || !Packable(stack[0], character) || BestBag(bags, stack[0]) == null) { continue; }
+                foreach (var item in stack)
+                {
+                    var bag = BestBag(bags, item);
+                    if (bag == null || !bag.Inventory.TryPutItem(item, character)) { break; }
+                    packed++;
+                }
+                if (inv.GetItemAt(slot) == null) { return stack[0]; }
+            }
+            return null;
+        }
+
         /// <summary>A bag only made for this kind of item (the bandolier for ammo) first, then the one with most room.</summary>
         private static ItemContainer BestBag(List<ItemContainer> bags, Item item)
         {
@@ -232,6 +259,6 @@ namespace CrewWorkPriorities
             DebugConsole.NewMessage($"[CWP 口袋] {character.Name} 把 {item.Name} 收進身上的 {bag.Name}（背包空位 {free}）", Color.LightBlue);
         }
 
-        public static string Summary() => !Settings.Enabled ? "口袋收納：關閉" : $"口袋收納：本回合收進袋子 {packed} 件";
+        public static string Summary() => (!Settings.Enabled ? "口袋收納：關閉" : $"口袋收納：本回合收進袋子 {packed} 件") + $"｜{CarryLedger.Summary()}";
     }
 }

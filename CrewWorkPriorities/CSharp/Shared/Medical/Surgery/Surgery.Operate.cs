@@ -66,6 +66,7 @@ namespace CrewWorkPriorities
             ops.Clear();
             opCooldowns.Clear();
             opNotes.Clear();
+            toldNoOp.Clear();
             opStarted = opDone = opAborted = opClosedUp = 0;
             nextOperate = 0;
         }
@@ -102,7 +103,8 @@ namespace CrewWorkPriorities
             nextOperate = now + 2.0;
             foreach (var p in Character.CharacterList.ToList())
             {
-                if (ops.ContainsKey(p) || !Config.IsManagedBot(p) || p.CurrentHull == null) { continue; }
+                // 2.20.7: a passenger or dweller under full care too (Surgery.Outsiders.cs); anyone else down is noted, not skipped silently.
+                if (ops.ContainsKey(p) || p.CurrentHull == null || !Candidate(p)) { continue; }
                 if (opCooldowns.TryGetValue(p, out double until) && now < until) { continue; }
                 // Down (where they are decides: PatientGate), or awake and waiting by a bed for surgery (not anyone walking past).
                 bool waiting = JobOf(p) is Job j && j.How == How.Walk && j.Stage == Stage.Waiting && j.Need?.Surgical == true;
@@ -132,7 +134,9 @@ namespace CrewWorkPriorities
         {
             inPlace = false;
             if (!NtBridge.Present) { return "沒有 Neurotrauma"; }
-            if (!Config.IsManagedBot(p) || Patients.IsPlayerPatient(p)) { return "不是我方 bot（玩家不開刀，只用無線電提醒）"; }
+            if (NotOperable(p) is string notOperable) { return notOperable; }
+            // 2.20.7: CPR and the life-savers first in a cardiac arrest (DangerOf stops it at once) or a respiratory one nothing ventilates.
+            if (Settings.ArrestFirst && Resuscitation.UncoveredArrest(p) is string arrest) { return $"{arrest}，先急救"; }
             if (!MayMove(p)) { return "停滯袋、船外或不是船員"; }
             if (p.SelectedBy is Character holder && !holder.IsBot) { return $"{holder.Name} 正在處理"; }
             if (JobOf(p) is Job moving && moving.Stage == Stage.Moving) { return "正在送去病床"; }
@@ -164,7 +168,11 @@ namespace CrewWorkPriorities
                 return false;
             }
             string why = PatientGate(p, out bool inPlace);
-            if (why != null) { return Refuse(p, why, now, 10.0); }
+            if (why != null)
+            {
+                TellNoOperation(p, plan, why);
+                return Refuse(p, why, now, 10.0);
+            }
             double death = Triage.Of(p).Death;
             if (death < 45.0 && !plan.Urgent) { return Refuse(p, $"傷勢預測約 {death:0} 秒，先急救", now, 10.0); }
             Character chosen = null;
@@ -181,7 +189,11 @@ namespace CrewWorkPriorities
                 }
                 best ??= $"{m.Name}：{no}";
             }
-            if (chosen == null) { return Refuse(p, best ?? "沒有能開刀的醫官", now, 10.0); }
+            if (chosen == null)
+            {
+                TellNoOperation(p, plan, best ?? "沒有能開刀的醫官");
+                return Refuse(p, best ?? "沒有能開刀的醫官", now, 10.0);
+            }
             Start(p, chosen, chosenPlan, inPlace, now);
             return true;
         }
@@ -251,6 +263,7 @@ namespace CrewWorkPriorities
             manager.AddObjective(op.Objective);
             opStarted++;
             opNotes.Remove(p);
+            ForgetNoOperation(p);
             var rules = MedicalKnowledge.SurgeryRules;
             bool kit = Settings.Kit && RescueGate.Reachable(rules.Kit, m);
             DebugConsole.NewMessage($"[CWP 手術] {m.Name} 替 {p.Name} 開刀：{plan.Names}（醫療 {NtBridge.SurgerySkill(m):0}；{(kit ? "手術包" : "實體器械")}；" +

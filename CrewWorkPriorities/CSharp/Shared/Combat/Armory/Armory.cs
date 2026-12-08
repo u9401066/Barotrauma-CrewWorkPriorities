@@ -55,6 +55,8 @@ namespace CrewWorkPriorities
         {
             public Character Bot;
             public ItemContainer Origin;
+            /// <summary>Where the return trip takes it (its home by the storage plan, else where it came from).</summary>
+            public ItemContainer Target;
             public AIObjective Objective;
             public int Attempts;
             public double NextTry;
@@ -157,6 +159,8 @@ namespace CrewWorkPriorities
                     if (!p.Keep && p.Origin?.Item != null && !issued.ContainsKey(p.Weapon))
                     {
                         issued[p.Weapon] = new Issue { Bot = bot, Origin = p.Origin };
+                        var weapon = p.Weapon;
+                        CarryLedger.Claim(bot, weapon, "登艦配槍", "登艦時配發（入侵結束後歸還）", () => IsIssued(weapon));
                     }
                 }
                 else if (p.Objective.Abandon)

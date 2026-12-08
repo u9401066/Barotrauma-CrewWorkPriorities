@@ -90,14 +90,18 @@ namespace CrewWorkPriorities
             PruneInPlace(now);
         }
 
-        /// <summary>Why this one is never moved (null: may be): players, anyone not human or dead, in stasis, a husk, not of the crew (unless an escort passenger who is down), away from home (the crew sub, our station while it is home).</summary>
+        /// <summary>
+        /// Why this one is never moved (null: may be): players, anyone not human or dead, in stasis, a husk, not of the crew
+        /// (unless a passenger or a dweller the crew treats who is down: 2.20.7, dwellers too; only within the station,
+        /// <see cref="Patients.StaysInPlace"/>), away from home (the crew sub, our station while it is home).
+        /// </summary>
         internal static string Unmovable(Character p)
         {
             if (p == null || p.Removed || p.IsDead || !p.IsHuman) { return "不是活著的人"; }
             if (Patients.IsPlayerPatient(p)) { return "是玩家（只用無線電提醒）"; }
             if (Triage.Held(p)) { return "在停滯袋裡"; }
             if (p.SpeciesName.Value.Contains("husk", StringComparison.OrdinalIgnoreCase)) { return "是殭屍"; }
-            if (!p.IsOnPlayerTeam && !(Passengers.IsPassenger(p) && p.IsIncapacitated)) { return "不是船員"; }
+            if (!Patients.IsCrew(p) && !(p.IsIncapacitated && Passengers.TreatedNow(p))) { return Patients.Outsider(p) ? $"{Patients.KindName(Patients.KindOf(p))}沒倒下，或不在治療範圍" : "不是船員"; }
             return HomeScope.IsAtHome(p) ? null : "不在船上";
         }
 
@@ -232,6 +236,19 @@ namespace CrewWorkPriorities
             if (cooldowns.TryGetValue(patient, out double until) && Timing.TotalTime < until)
             {
                 plan.Why = $"{need.Why}，上次沒送成（{LastFailure(patient) ?? "?"}），{until - Timing.TotalTime:0} 秒後再試";
+                return Decision.None;
+            }
+            // 2.20.7: no drag for surgery (or shock) while the heart or the breathing is stopped (the bed does nothing for an arrest and
+            // nobody operates then), nor for someone no bot will operate on (play 12-08: a survivor in arrest was dragged to
+            // a bed for an operation the operating pass never made, and nobody did CPR there).
+            if (!need.Ventilation && ArrestBlocks(patient) is string arrest)
+            {
+                plan.Why = arrest;
+                return Decision.InPlace;
+            }
+            if (need.Surgical && Settings.ArrestFirst && Settings.Operate && NotOperable(patient) is string notOperable)
+            {
+                plan.Why = $"{need.Why}，但{notOperable}，就地處理";
                 return Decision.None;
             }
             var bed = BedFor(patient, carrier, out string why, need);

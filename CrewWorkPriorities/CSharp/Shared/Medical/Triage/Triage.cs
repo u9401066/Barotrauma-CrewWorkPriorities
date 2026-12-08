@@ -167,7 +167,7 @@ namespace CrewWorkPriorities
 
         // ---------------------------------------------------------------- watching the crew
 
-        /// <summary>From the per-bot tick; does its work once a second for the whole crew (players included).</summary>
+        /// <summary>From the per-bot tick; does its work once a second for the whole crew (players included), and the passengers and dwellers it looks after.</summary>
         public static void Update()
         {
             if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority) { return; }
@@ -176,7 +176,8 @@ namespace CrewWorkPriorities
             nextUpdate = now + SampleInterval;
             foreach (var c in Character.CharacterList)
             {
-                if (c.Removed || c.IsDead || !c.IsHuman || !c.IsOnPlayerTeam)
+                // The crew, and (2.20.7) the passengers and dwellers the crew looks after: their trends and rising signs too.
+                if (c.Removed || c.IsDead || !c.IsHuman || !Patients.Sampled(c))
                 {
                     tracks.Remove(c);
                     continue;
@@ -212,7 +213,7 @@ namespace CrewWorkPriorities
         public static string Summary()
         {
             if (!Settings.Enabled) { return "傷勢預測：關閉"; }
-            var hurt = Character.CharacterList.Where(c => !c.Removed && !c.IsDead && c.IsHuman && c.IsOnPlayerTeam && Describe(c) != null)
+            var hurt = Character.CharacterList.Where(c => !c.Removed && !c.IsDead && c.IsHuman && Patients.Sampled(c) && Describe(c) != null)
                 .OrderBy(Rank).Select(c => $"{c.Name} {Describe(c)}").ToList();
             return $"傷勢預測：{(hurt.Count == 0 ? "都穩定" : string.Join("、", hurt))}（提醒 {urgentCalls} 次）｜{VitalsSummary()}";
         }

@@ -1,3 +1,15 @@
+2.20.7
+- Escorts dismissed or idle in a wreck or ruin come home; they follow you in from the water, open the site's doors from outside, and no longer get stuck on items no cabinet takes.
+- Passengers, mission survivors and your station's residents are patients like the crew: the medic hears of them, treats the urgent ones first and keeps nothing back from them.
+- Cardiac arrest is treated where the patient lies: CPR, adrenaline and the defibrillator first, no drag to a surgery that can't happen; if nobody helps, the crew says why.
+- Every kind of item has one home cabinet; everything is put away there and scattered stock is gathered (cwp_storage home to choose another).
+- Docked, the crew looks after home: worn devices topped up, a maintenance round, the station restocked from the sub, machines filled before you leave.
+- Empty tanks, cells and spent rods are refilled, recycled at the fabricator or put in one empties bin, as a routine every 10 minutes.
+- Leftover fuel rods are used up first and burnt down instead of always taking a new one; pulled rods are put away.
+- The turret watch moves to a turret that can aim at the threat, a second gunner joins, and nobody is stood up from a seated gun on contact.
+- Bots give back what nobody needs (bags too), make room before equipping, and keep one sidearm. New command: cwp_carry.
+- Every change has a setting to get the old behaviour back. Not tested in the game yet; please report from play.
+
 2.20.6
 - Docked at your own outpost (Home & Harbor), sub and station are one home: fires, leaks, air, oxygen and fuel, repairs, medical care and alarms cover both, with the same settings.
 - The sub comes first for ordinary work; at most two bots help in the station, two stay aboard, and everyone runs back when the sub needs them.

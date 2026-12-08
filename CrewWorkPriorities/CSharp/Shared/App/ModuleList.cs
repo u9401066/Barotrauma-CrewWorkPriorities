@@ -82,6 +82,12 @@ namespace CrewWorkPriorities
             // Home's oxygen and fuel machines (our own station's, the sub's when its air is at stake), after the reactor:
             // its hand is never taken. Reads 2.20.5's <HomePort> too, after <Home> (registered first).
             Refuel.Register(),
+            // 2.20.7: home kept as a routine (the overhaul while docked, the upkeep round, the station's restock), after the
+            // machines: a bot one of them just took isn't idle any more.
+            Upkeep.Register(),
+            // 2.20.7: spent tanks, cells, rods and fuel tanks refilled, recycled or binned (the swaps above hand theirs over), a
+            // crew-wide routine on its own timer with one trip at a time.
+            Empties.Register(),
 
             // The crew among themselves, and their gear.
             Teamwork.Register(),

@@ -1,4 +1,7 @@
 using Barotrauma;
+using Barotrauma.Items.Components;
+using Microsoft.Xna.Framework;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace CrewWorkPriorities
@@ -41,6 +44,60 @@ namespace CrewWorkPriorities
         {
             var current = ai.ObjectiveManager.CurrentObjective;
             return current != null && (Managed.TryGet(current, out _) || current is AIObjectiveFindDivingGear or AIObjectiveCombat or AIObjectiveFindSafety or AIObjectiveAirPocket);
+        }
+
+        /// <summary>
+        /// 2.20.7 (&lt;Resuscitation holdguns&gt;): a caregiver saving an urgent patient of the crew's care (a crewmate, a
+        /// passenger, a dweller: <see cref="Patients.InCare"/>, <see cref="Patients.IsUrgent"/>) isn't pulled to a gun by
+        /// the profile's weapons task or battle stations: in play the medic went back to the turret 27 times in four minutes
+        /// while a passenger in cardiac trouble waited, and she died. It holds for <see cref="GunHold"/> s after the rescue
+        /// last ran (a rescue dropped for a second and taken up again doesn't hand the medic to the gun meanwhile). Not when
+        /// the sub is in a fight and nobody else could man a gun. <paramref name="why"/>: for the log.
+        /// </summary>
+        internal static bool KeptFromGuns(Character medic, out string why)
+        {
+            why = null;
+            if (!Resuscitation.Settings.HoldGuns || !NoteSaving(medic)) { return false; }
+            double now = Timing.TotalTime;
+            if (!saving.TryGetValue(medic, out var last) || now - last.At > GunHold || last.Patient.Removed || last.Patient.IsDead || !Patients.IsUrgent(last.Patient))
+            {
+                saving.Remove(medic);
+                return false;
+            }
+            // Under attack with nobody else to man a gun: the gun after all.
+            if (WorldState.InCombat && !Gunnery.PostCrew().Any(c => c != medic && !WorldState.IsCaregiver(c))) { return false; }
+            why = $"正在搶救{Patients.KindName(Patients.KindOf(last.Patient))} {last.Patient.Name}（危急：{Patients.UrgencyOf(last.Patient) ?? "?"}）";
+            if (!gunNoted.TryGetValue(medic, out double noted) || now - noted > 60.0)
+            {
+                gunNoted[medic] = now;
+                DebugConsole.NewMessage($"[CWP 急救] {medic.Name} 不去砲位：{why}{(WorldState.InCombat ? "；戰鬥中，但還有別人能開砲" : "")}", Color.LightBlue);
+            }
+            return true;
+        }
+
+        /// <summary>Remembers when this caregiver last ran a rescue of an urgent patient in the crew's care (asked once a second, and by <see cref="KeptFromGuns"/>). False: not a caregiver bot.</summary>
+        internal static bool NoteSaving(Character medic)
+        {
+            if (medic == null || !WorldState.IsCaregiver(medic) || medic.AIController is not HumanAIController ai) { return false; }
+            var patient = RescueTarget(ai);
+            if (patient != null && patient != medic && Patients.InCare(patient, medic) && Patients.IsUrgent(patient)) { saving[medic] = (patient, Timing.TotalTime); }
+            return true;
+        }
+
+        /// <summary>A turret job (the profile's weapons task, the watch, a battle station): what <see cref="KeptFromGuns"/> holds back.</summary>
+        internal static bool IsGunJob(AIObjective objective) =>
+            Gunnery.IsPost(objective) || Gunnery.IsWatch(objective) || (objective is AIObjectiveOperateItem operate && operate.Component is Turret);
+
+        /// <summary>Seconds a medic's urgent rescue keeps it from the guns after it last ran.</summary>
+        private const double GunHold = 15.0;
+        private static readonly Dictionary<Character, (Character Patient, double At)> saving = new Dictionary<Character, (Character, double)>();
+        private static readonly Dictionary<Character, double> gunNoted = new Dictionary<Character, double>();
+
+        /// <summary>Forget the round's medics (from the resuscitation's reset).</summary>
+        internal static void Reset()
+        {
+            saving.Clear();
+            gunNoted.Clear();
         }
 
         /// <summary>Who the bot is currently treating (null if it isn't doing first aid right now).</summary>

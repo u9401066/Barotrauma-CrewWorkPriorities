@@ -22,7 +22,7 @@ namespace CrewWorkPriorities
             }
             var rods = LiveRods(container).ToList();
             var weakest = rods.OrderBy(i => i.ConditionPercentage).FirstOrDefault();
-            Measure(watch, weakest, now);
+            Measure(watch, weakest, rods.Count, now);
             if (jobs.TryGetValue(watch.Item, out var job))
             {
                 Follow(watch, job, now);
@@ -33,32 +33,34 @@ namespace CrewWorkPriorities
             if (now < watch.CooldownUntil || PlayerAt(watch.Item)) { return; }
             if (Relieve(mainSub, watch, rods, now)) { return; }
 
-            float total = rods.Sum(i => Heat(container, i));
-            float needed = Needed(watch);
-            float eta = weakest != null && watch.Rate > 0f ? weakest.ConditionPercentage / watch.Rate : float.PositiveInfinity;
-            bool due = weakest == null || weakest.ConditionPercentage <= Settings.Low || eta <= Settings.Lead;
-            if (!due)
-            {
-                watch.Note = null;
-                return;
-            }
-            float rest = weakest == null ? 0f : total - Heat(container, weakest);
+            var plan = MakePlan(watch);
+            float eta = weakest != null && plan.Rate > 0f ? weakest.ConditionPercentage / plan.Rate : float.PositiveInfinity;
             string left = weakest == null ? "沒有燃料了"
                 : $"{weakest.Name} 剩 {weakest.ConditionPercentage:0}%" + (float.IsInfinity(eta) ? "" : $"（約 {Math.Max(eta, 0f):0} 秒燒完）");
-            string level = $"燃料量 {total:0}、目前負載需要 {needed:0}";
-            if (weakest != null && rest >= needed)
+            string level = $"燃料量 {plan.Total:0}、目前負載需要 {plan.Needed:0}";
+            // The other rods carry the load: the weakest burns to 0 where it is (2.20.7: burn down; another would only overheat it).
+            bool enough = weakest != null && (Settings.BurnDown ? !plan.Due && !Lasts(weakest.ConditionPercentage, plan.Rate) : plan.Due && plan.Rest >= plan.Needed);
+            if (enough)
             {
-                // The other rods carry the load: another one would only overheat it.
-                Once(watch, "enough", $"[CWP 燃料] {Label(watch.Item)} {left}，其餘燃料棒（{rest:0}）就夠 → 不補，讓它燒完（{level}）", Color.LightGray);
+                Once(watch, "enough", $"[CWP 燃料] {Label(watch.Item)} {left}，其餘燃料棒（{plan.Rest:0}）就夠 → 不補，讓它燒到 0（{level}）", Color.LightGray);
+                if (!plan.Due) { TryChores(mainSub, watch, now); }
+                return;
+            }
+            if (!plan.Due)
+            {
+                watch.Note = null;
+                // Nothing to swap: a leftover rod aboard may be burnt up in here, a burnt-out one cleared (2.20.7).
+                TryChores(mainSub, watch, now);
                 return;
             }
             var bot = PickBot(mainSub, watch, weakest);
-            var spare = bot == null ? null : PickSpare(watch, bot, weakest, rest, total, needed);
+            var spare = bot == null ? null : ChooseRod(watch, bot, plan);
             if (bot == null || spare == null)
             {
                 bool none = !AnySpare();
+                string have = Settings.Leftovers ? $"船上沒有還能燒的燃料棒（剩 {Settings.MinLeft:0.#}% 以上）" : $"船上沒有能用的備用燃料棒（{Settings.Fresh:0}% 以上）";
                 Once(watch, none ? "nospare" : "nobody", none
-                    ? $"[CWP 燃料] {Label(watch.Item)} {left}，船上沒有能用的備用燃料棒（{Settings.Fresh:0}% 以上）→ 燒完就會停電，請補貨"
+                    ? $"[CWP 燃料] {Label(watch.Item)} {left}，{have} → 燒完就會停電，請補貨"
                     : $"[CWP 燃料] {Label(watch.Item)} {left}，{(bot == null ? "沒人有空去換" : reactor.AutoTemp ? "拿不到備用燃料棒" : "手動控制時只換熱量相同的，船上沒有")}（稍後再試）", Color.Orange);
                 if (none)
                 {
@@ -68,9 +70,22 @@ namespace CrewWorkPriorities
                 watch.CooldownUntil = now + 5.0;
                 return;
             }
-            float after = rest + Heat(container, spare);
-            Start(watch, bot, spare, weakest, now,
-                $"{left} → {bot.Name} 去換上 {spare.Name}（{spare.ConditionPercentage:0}%）：一根換一根，燃料量 {total:0} → {after:0}（{level}）");
+            float heat = Heat(container, spare);
+            if (plan.Add)
+            {
+                // 2.20.7: in beside the weakest, which burns to 0 there (the balance keeps the heat when the fuel doubles).
+                string which = plan.Live.Count == 1 ? "加入第二根" : "再加一根";
+                Start(watch, bot, RodJob.Beside, spare, null, weakest, now,
+                    $"{left} → {bot.Name} 去{which}讓舊的燒完（舊 {weakest.ConditionPercentage:0}%）：放上 {ChoiceText(plan)}，燃料量 {plan.Total:0} → {plan.Total + heat:0}（自動控制會調低分裂率，發熱不變；{level}）");
+                Speech.Say(bot, Talk.Report, Topic.Damage, $"{watch.Item.Name}的燃料棒快燒完了，我去再放一根。", $"cwpfuel{watch.Item.ID}", 60f, fresh: true);
+                return;
+            }
+            float after = plan.Total - (plan.Worn == null ? 0f : Heat(container, plan.Worn)) + heat;
+            // The bot waits at the reactor until the worn rod is down to the recycle line (HoldReason).
+            string wait = Settings.Wait && weakest != null && weakest.ConditionPercentage > PullAt(weakest.Prefab) ? $"，到了等它燒到 {PullAt(weakest.Prefab):0}% 再換" : "";
+            string why = Settings.BurnDown && weakest != null ? $"（不能多放一根：{plan.AddWhyNot}）" : "";
+            Start(watch, bot, RodJob.Swap, spare, plan.Worn, null, now,
+                $"{left} → {bot.Name} 去換上 {ChoiceText(plan)}：一根換一根{why}，燃料量 {plan.Total:0} → {after:0}（{level}）{wait}");
             Speech.Say(bot, Talk.Report, Topic.Damage, $"{watch.Item.Name}的燃料棒快燒完了，我去換一根。", $"cwpfuel{watch.Item.ID}", 60f, fresh: true);
         }
 
@@ -93,23 +108,35 @@ namespace CrewWorkPriorities
             if (extra == null) { return false; }
             var bot = PickBot(mainSub, watch, extra);
             if (bot == null) { return false; }
-            Start(watch, bot, null, extra, now,
+            NoteRelieved(watch.Item, now);
+            Start(watch, bot, RodJob.Relieve, null, null, null, now,
                 $"過熱（溫度 {watch.Reactor.Temperature:0}），燃料太多：{total:0}，負載只要 {needed:0} → {bot.Name} 去拿出多的燃料棒");
             Speech.Say(bot, Talk.Alert, Topic.Damage, $"{watch.Item.Name}燃料棒太多，過熱了，我去拿掉！", $"cwpfuelhot{watch.Item.ID}", 30f);
             return true;
         }
 
-        /// <summary>The rods that can come out with the rest still carrying the load: the one leaving the least too much first, the most worn among equals.</summary>
+        /// <summary>
+        /// The rods that can come out with the rest still carrying the load: the one leaving the least too much first. Among
+        /// equals 2.20.7 (burndown) keeps a set that lasts the lead time and takes the fullest out (the worn one burns down
+        /// here; the full one goes home and comes back later); otherwise, or when no such set is left, the most worn.
+        /// </summary>
         internal static List<Item> Surplus(ItemContainer container, float needed)
         {
             var rods = LiveRods(container).ToList();
+            float rate = watches.TryGetValue(container.Item, out var watch) ? RateFor(watch, Math.Max(rods.Count, 1)) : 0f;
             var surplus = new List<Item>();
             while (rods.Count > 1)
             {
                 float total = rods.Sum(i => Heat(container, i));
-                var extra = rods.Where(i => total - Heat(container, i) >= needed)
-                    .OrderBy(i => total - Heat(container, i)).ThenBy(i => i.ConditionPercentage).FirstOrDefault();
-                if (extra == null) { break; }
+                var fits = rods.Where(i => total - Heat(container, i) >= needed).ToList();
+                if (fits.Count == 0) { break; }
+                Item extra = null;
+                if (Settings.BurnDown)
+                {
+                    extra = fits.Where(i => LastingHeat(container, rods.Where(r => r != i), rate) >= needed)
+                        .OrderBy(i => total - Heat(container, i)).ThenByDescending(i => i.ConditionPercentage).FirstOrDefault();
+                }
+                extra ??= fits.OrderBy(i => total - Heat(container, i)).ThenBy(i => i.ConditionPercentage).First();
                 surplus.Add(extra);
                 rods.Remove(extra);
             }
@@ -119,7 +146,7 @@ namespace CrewWorkPriorities
         /// <summary>The fuel this reactor needs right now (for the bot taking the surplus out).</summary>
         internal static float NeededNow(Reactor reactor) => NeededFuel(reactor.CorrectTurbineOutput + LoadMargin);
 
-        private static void Measure(Watch watch, Item rod, double now)
+        private static void Measure(Watch watch, Item rod, int rods, double now)
         {
             if (rod == null || rod != watch.Rod || rod.ConditionPercentage > watch.SampleLevel + 0.5f)
             {
@@ -132,7 +159,13 @@ namespace CrewWorkPriorities
             double dt = now - watch.SampleAt;
             if (dt < SampleTime) { return; }
             float rate = (float)((watch.SampleLevel - rod.ConditionPercentage) / dt);
-            if (rate >= 0f && rate <= MaxRate) { watch.Rate = watch.Rate <= 0f ? rate : 0.5f * watch.Rate + 0.5f * rate; }
+            if (rate >= 0f && rate <= MaxRate)
+            {
+                // Kept per rod at the count it was measured with (two rods burn half as fast each): RateFor rescales it.
+                float before = watch.Rate <= 0f ? rate : watch.Rate * Math.Max(watch.RateRods, 1) / Math.Max(rods, 1);
+                watch.Rate = watch.Rate <= 0f ? rate : 0.5f * before + 0.5f * rate;
+                watch.RateRods = Math.Max(rods, 1);
+            }
             watch.SampleAt = now;
             watch.SampleLevel = rod.ConditionPercentage;
         }

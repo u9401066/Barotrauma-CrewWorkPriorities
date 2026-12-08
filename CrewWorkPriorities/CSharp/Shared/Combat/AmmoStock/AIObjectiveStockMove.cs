@@ -101,7 +101,8 @@ namespace CrewWorkPriorities
                     onAbandon: () => Fail($"放不進 {To.Item.Name}", To.Item));
                 return;
             }
-            TryAddSubObjective(ref stow, () => new AIObjectiveCleanupItem(Item, character, objectiveManager),
+            // To where storage puts it (2.20.7: the one answer of every put-away path), vanilla's own search if none.
+            TryAddSubObjective(ref stow, () => new AIObjectiveCleanupItem(Item, character, objectiveManager) { PreferredContainer = Storage.HomeFor(Item, character) },
                 onCompleted: () => IsCompleted = true,
                 onAbandon: () =>
                 {
