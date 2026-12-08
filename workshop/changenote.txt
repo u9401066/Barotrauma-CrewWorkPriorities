@@ -1,3 +1,11 @@
+2.20.6
+- Docked at your own outpost (Home & Harbor), sub and station are one home: fires, leaks, air, oxygen and fuel, repairs, medical care and alarms cover both, with the same settings.
+- The sub comes first for ordinary work; at most two bots help in the station, two stay aboard, and everyone runs back when the sub needs them.
+- Items remember whose they are: nothing is stowed across the dock any more; only a life or a critical shortage may borrow from the other side.
+- Station residents are cared for when they run out of air, and tell the crew about fires and casualties.
+- Hold the helm for 8 s and the crew leaves the station's things behind and comes aboard.
+- Not tested in the game yet; please report from play.
+
 2.20.5
 - Your own outpost (Home & Harbor) is kept alive: bots swap oxygen tanks in the dispensers and refuel generators, warn when a room runs low on air, and take suffocating crew to air.
 - Medic: ward rounds, keeps medicine in stock by deconstructing and fabricating, watches minor wounds before treating, learns which treatments do nothing.

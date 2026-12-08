@@ -115,7 +115,7 @@ namespace CrewWorkPriorities
             if (announced || !Config.IsAuthority || !Config.Enabled || !ItemBans.Settings.Enabled) { return; }
             announced = true;
             if (ItemBans.Active.Count == 0) { return; }
-            var aboard = Item.ItemList.Where(i => !i.Removed && ItemBans.Banned(i.Prefab) && (MedicalKnowledge.Ours(i) || WorldState.IsOwnOutpost(i.Submarine))).ToList();
+            var aboard = Item.ItemList.Where(i => !i.Removed && ItemBans.Banned(i.Prefab) && (MedicalKnowledge.Ours(i) || HomeScope.PlaceOf(i.Submarine) == HomePlace.Station)).ToList();
             var kinds = aboard.GroupBy(i => i.Prefab).OrderByDescending(g => g.Count()).ToList();
             string where = kinds.Count == 0 ? "沒有"
                 : string.Join("、", kinds.Take(Shown).Select(g => $"{g.Key.Name.Value}×{g.Count()}（{string.Join("、", g.Select(Where).Distinct().Take(Places))}）")) +

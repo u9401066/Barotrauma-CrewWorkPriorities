@@ -42,7 +42,9 @@ namespace CrewWorkPriorities
             return true;
         }
 
-        private static string Room(Event e) => e.Hull?.DisplayName?.Value ?? "艙外";
+        /// <summary>The room's name, "哨站" in front for a room of our station.</summary>
+        private static string Room(Event e) =>
+            e.Hull == null ? "艙外" : (HomeScope.PlaceOf(e.Hull.Submarine) == HomePlace.Station ? "哨站" : "") + (e.Hull.DisplayName?.Value ?? "");
 
         private static string Describe(Event e)
         {

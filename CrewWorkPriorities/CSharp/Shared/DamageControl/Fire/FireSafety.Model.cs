@@ -193,7 +193,7 @@ namespace CrewWorkPriorities
             if (now - sprayAt < 1.0) { return spray; }
             sprayAt = now;
             var s = new Spray();
-            foreach (var item in Extinguishers.Aboard())
+            foreach (var item in Extinguishers.AtHome())
             {
                 if (item.Condition <= 0f || item.GetComponent<RepairTool>() is not RepairTool tool || tool.ExtinguishAmount <= 0f) { continue; }
                 s.Count++;

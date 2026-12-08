@@ -11,6 +11,9 @@ namespace CrewWorkPriorities
     {
         public static IReadOnlyList<Module> Create() => new List<Module>
         {
+            // 2.20.6: where home is (the sub, and our own station while joined), before every feature that asks it.
+            HomeScope.Register(),
+
             // The work: what a bot should be doing, its own wounds, how important each job is.
             TaskSpawner.Register(),
             Fabrication.Register(),
@@ -68,14 +71,17 @@ namespace CrewWorkPriorities
             // Getting through, and putting things where they belong.
             Unstuck.Register(),
             Doorways.Register(),
+            // 2.20.6: nothing stored across the sub and our station (its guard runs ahead of storage's by patch priority).
+            Ownership.Register(),
             Storage.Register(),
             Sidearm.Register(),
             FloorSweep.Register(),
             Pockets.Register(),
             Recharge.Register(),
             ReactorFuel.Register(),
-            // Our own outpost's oxygen and fuel machines (Home & Harbor), after the reactor: its hand is never taken.
-            HomePort.Register(),
+            // Home's oxygen and fuel machines (our own station's, the sub's when its air is at stake), after the reactor:
+            // its hand is never taken. Reads 2.20.5's <HomePort> too, after <Home> (registered first).
+            Refuel.Register(),
 
             // The crew among themselves, and their gear.
             Teamwork.Register(),

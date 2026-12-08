@@ -194,7 +194,7 @@ namespace CrewWorkPriorities
             {
                 // Burns from the fire being fought wait until it's out, unless they get serious or someone is down
                 // (and, with fire safety, only out of the flames and well enough).
-                if (FireFighting.Active && original > FireFighting.Priority && FireFighting.IsAssigned(character) && FireSafety.BurnsCanWait(character) &&
+                if (FireFighting.Burning && original > FireFighting.Priority && FireFighting.IsAssigned(character) && FireSafety.BurnsCanWait(character) &&
                     AIObjectiveRescueAll.GetVitalityFactor(character) >= Math.Max(Patients.CriticalVitality, profile.SelfCare ?? 0f) &&
                     !rescue.Targets.Any(t => t != character && t.IsIncapacitated))
                 {

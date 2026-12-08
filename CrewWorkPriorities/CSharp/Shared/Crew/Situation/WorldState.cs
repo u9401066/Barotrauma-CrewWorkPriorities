@@ -33,6 +33,8 @@ namespace CrewWorkPriorities
         /// <summary>Seconds since the main sub left the dock (or since the round started undocked); 0 while docked.</summary>
         public static double UndockedFor => Docked || double.IsNaN(undockedSince) ? 0 : Timing.TotalTime - undockedSince;
         public static bool AtOutpost { get; private set; }
+        /// <summary>Docked and joined to our own station (<see cref="HomeScope.Joined"/>): the profile condition when="home".</summary>
+        public static bool AtHome { get; private set; }
         /// <summary>Hostiles are inside our sub (or a sub docked to it).</summary>
         public static bool Boarded { get; private set; }
         public static double LastBoardedTime { get; private set; } = double.NegativeInfinity;
@@ -55,6 +57,7 @@ namespace CrewWorkPriorities
             fightStart = double.NaN;
             undockedSince = double.NaN;
             InCombat = false;
+            AtHome = false;
             LastBoardedTime = double.NegativeInfinity;
             Boarded = false;
             intruders.Clear();
@@ -77,19 +80,28 @@ namespace CrewWorkPriorities
             if (Docked) { undockedSince = double.PositiveInfinity; }
             else if (double.IsNaN(undockedSince) || double.IsPositiveInfinity(undockedSince)) { undockedSince = Timing.TotalTime; }
             AtOutpost = Level.IsLoadedFriendlyOutpost;
+            // The home scope first: what follows (and every reader after this second) asks it.
+            HomeScope.Refresh(mainSub, Timing.TotalTime);
+            AtHome = Docked && HomeScope.Joined;
             Awareness.Refresh();
+            // Who is in which room of home and how much air it has (data only, whatever awareness knows).
+            Awareness.RefreshAir();
+            // Who may work in the station: the sub watch, the station's workers, the sub's own open work (nothing without a station).
+            HomeScope.RefreshStaffing(mainSub);
 
             intruders.Clear();
             string combat = null;
             if (mainSub != null)
             {
                 var threats = Character.CharacterList.Where(c => IsThreat(c, mainSub)).ToList();
-                // Boarded only once someone aboard saw, heard or was told about them.
-                intruders.AddRange(threats.Where(c => IsInside(c, mainSub) && Awareness.Known(Awareness.Kind.Intruder, c)));
+                // Boarded only once someone aboard saw, heard or was told about them. In our station only while it is home
+                // (IsThreat): one walk from the sub.
+                intruders.AddRange(threats.Where(c => (IsAboard(c, mainSub) || HomeScope.InStation(c)) && Awareness.Known(Awareness.Kind.Intruder, c)));
                 if (intruders.Count > 0) { combat = $"敵人登艦（{intruders[0].DisplayName}）"; }
                 else if (threats.Count > 0 && TurretInUse(threats)) { combat = $"敵人接近（{threats[0].DisplayName}）且砲塔使用中"; }
                 else if (OutsideSpotter(mainSub) is Character spotter) { combat = $"{spotter.Name} 在船外發現敵人"; }
             }
+            HomeScope.SetStationIntruders(StationOwnIntruders());
             if (intruders.Count > 0) { lastIntruderTime = Timing.TotalTime; }
             Boarded = Timing.TotalTime - lastIntruderTime < BoardedHoldTime;
             if (Boarded) { LastBoardedTime = Timing.TotalTime; }

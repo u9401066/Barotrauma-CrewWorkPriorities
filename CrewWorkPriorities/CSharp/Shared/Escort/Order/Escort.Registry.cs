@@ -83,7 +83,7 @@ namespace CrewWorkPriorities
         /// enough to take care of the downed charge: no one needs to come from the sub.
         /// </summary>
         internal static bool Handles(Character patient) =>
-            TeamOf(patient).Any(e => e.InField && !(e.character.CurrentHull != null && WorldState.IsCrewSub(e.character.Submarine)) &&
+            TeamOf(patient).Any(e => e.InField && !(e.character.CurrentHull != null && HomeScope.IsHome(e.character.Submarine)) &&
                 Vector2.Distance(e.character.WorldPosition, patient.WorldPosition) < AIObjectiveEscort.TeamRange);
 
         /// <summary>Gear the escort keeps while it has the order (Tidy leaves it alone).</summary>
@@ -104,8 +104,8 @@ namespace CrewWorkPriorities
             // Hauling or mining on its own too: vanilla only lets go-to and return orders stay out there.
             if (!escorting && Haul.Of(bot)?.InField != true && SiteWork.Of(bot)?.Working != true) { return false; }
             var hull = bot.CurrentHull;
-            // Gathering aboard: our own sub's dangers are handled as usual.
-            if (hull != null && WorldState.IsCrewSub(bot.Submarine)) { return false; }
+            // Gathering aboard (or in our station joined to the sub): home's dangers are handled as usual.
+            if (hull != null && HomeScope.IsHome(bot.Submarine)) { return false; }
             // A hauler in a fire or gas: find safety gets it out (an escort has its own way out, EscortObjective.ActAvoid).
             if (!escorting && Hazards.Any && Hazards.At(bot) != null) { return false; }
             if (hull == null) { return HumanAIController.HasDivingSuit(bot) || (bot.IsImmuneToPressure && !bot.IsLowInOxygen); }

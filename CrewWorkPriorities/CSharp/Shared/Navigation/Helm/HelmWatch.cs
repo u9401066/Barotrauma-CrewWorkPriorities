@@ -118,7 +118,7 @@ namespace CrewWorkPriorities
                 Release($"{ordered.Name} 奉命駕駛", null);
                 return;
             }
-            var outside = Settings.Outside ? Character.CharacterList.FirstOrDefault(c => IsHumanPlayer(c) && c.IsOnPlayerTeam && !WorldState.Unplaced(c) && !WorldState.IsInside(c, mainSub)) : null;
+            var outside = Settings.Outside ? Character.CharacterList.FirstOrDefault(c => IsHumanPlayer(c) && c.IsOnPlayerTeam && !WorldState.Unplaced(c) && !WorldState.IsAboard(c, mainSub)) : null;
             bool manual = !helm.AutoPilot;
             bool moving = mainSub.Velocity.Length() > Settings.Speed;
             bool leftMoving = manual && moving && now - lastPlayerAt >= Settings.Delay;
@@ -210,7 +210,7 @@ namespace CrewWorkPriorities
             float bestScore = float.MinValue;
             foreach (var c in Character.CharacterList)
             {
-                if (!c.IsBot || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || !WorldState.IsInside(c, mainSub)) { continue; }
+                if (!c.IsBot || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || !WorldState.IsAboard(c, mainSub)) { continue; }
                 if (c.AIController is not HumanAIController ai || Teamwork.IsHelper(c) || Gunnery.HoldsPost(c)) { continue; }
                 if (Casualty.IsWounded(c) || Triage.OffDuty(c)) { continue; }
                 var manager = ai.ObjectiveManager;

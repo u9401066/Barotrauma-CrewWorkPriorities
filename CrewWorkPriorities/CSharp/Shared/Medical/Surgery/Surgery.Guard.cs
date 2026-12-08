@@ -89,11 +89,11 @@ namespace CrewWorkPriorities
                     var active = (h.AIController as HumanAIController)?.ObjectiveManager?.GetActiveObjective();
                     if (active is AIObjectiveGetItem || active is AIObjectiveGoTo) { why = Operating(patient) ? $"放下 {patient.Name}：開刀中的病人不能拖走" : $"放下 {patient.Name}：別把病人從病床旁拖走"; }
                 }
-                else if (!carrier && !patient.IsDead && !h.IsClimbing && patient.CurrentHull != null && WorldState.IsInside(patient, Submarine.MainSub) && !HoldsFor(h, patient))
+                else if (!carrier && !patient.IsDead && !h.IsClimbing && patient.CurrentHull != null && HomeScope.IsAtHome(patient) && !HoldsFor(h, patient))
                 {
                     // A rescuer switched to other work keeps holding (vanilla deselects only the top-level objective, and first
                     // aid's loop doesn't pass it on): the patient was dragged along while it changed clothes (live run 132).
-                    // Aboard only: outside, a body let go of sinks.
+                    // At home only (aboard, our station while it is home): outside, a body let go of sinks.
                     var top = Chain(h).FirstOrDefault();
                     why = $"在做{(top != null ? Managed.Describe(top) : "別的事")}（和 {patient.Name} 無關），放開 {patient.Name}";
                     stray = true;

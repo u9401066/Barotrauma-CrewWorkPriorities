@@ -77,7 +77,7 @@ namespace CrewWorkPriorities
                 var others = items.Where(i => i.Components.Any(c => c.GetType().Name is "ElectricalDischarger" or "TriggerComponent" or "Explosive" or "MotionSensor" or "Turret" or "Reactor" or "Sonar" or "PowerTransfer"))
                     .GroupBy(i => $"{i.Prefab.Identifier}").OrderByDescending(g => g.Count()).Take(14).Select(g => $"{g.Key}×{g.Count()}");
                 sb.Append($"\n     裝置：{string.Join("、", others)}");
-                var monsters = Character.CharacterList.Where(c => !c.Removed && !c.IsDead && c.Submarine == site && WorldState.IsHostile(c)).GroupBy(c => c.SpeciesName).Select(g => $"{g.Key}×{g.Count()}");
+                var monsters = Character.CharacterList.Where(c => !c.Removed && !c.IsDead && c.Submarine == site && HomeScope.HostileHere(c)).GroupBy(c => c.SpeciesName).Select(g => $"{g.Key}×{g.Count()}");
                 sb.Append($"\n     敵對：{string.Join("、", monsters)}");
             }
             return sb.ToString();

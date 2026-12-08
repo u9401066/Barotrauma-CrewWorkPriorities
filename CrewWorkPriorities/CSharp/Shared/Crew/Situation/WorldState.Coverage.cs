@@ -43,6 +43,7 @@ namespace CrewWorkPriorities
             if (when.HasFlag(Cond.Undocked) && Docked) { return false; }
             if (when.HasFlag(Cond.Outpost) && !AtOutpost) { return false; }
             if (when.HasFlag(Cond.NonOutpost) && AtOutpost) { return false; }
+            if (when.HasFlag(Cond.Home) && !AtHome) { return false; }
             if (when.HasFlag(Cond.Boarded) && !Boarded) { return false; }
             if (when.HasFlag(Cond.NotBoarded) && Boarded) { return false; }
             return true;

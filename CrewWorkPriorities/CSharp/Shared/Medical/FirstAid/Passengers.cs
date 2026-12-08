@@ -34,6 +34,8 @@ namespace CrewWorkPriorities
             public static int Reserve = 2;
             /// <summary>Below this vitality (%) a passenger is urgent: the medic and one helper, with anything aboard.</summary>
             public static float UrgentBelow = 40f;
+            /// <summary>Our station's dwellers (2.20.6): none, report, air (default: a mask and the drag to air) or care (treated like a passenger).</summary>
+            public static DwellerCare Dwellers = DwellerCare.Air;
 
             public static void Load(SectionReader r)
             {
@@ -42,6 +44,7 @@ namespace CrewWorkPriorities
                 Report = r.Choice("care", "report", "report", "full") == "report";
                 Reserve = r.Int("reserve", 2, 0, 20);
                 UrgentBelow = r.Float("urgent", 40f, 0f, 100f);
+                Dwellers = ReadDwellers(r);
             }
         }
 
@@ -57,6 +60,7 @@ namespace CrewWorkPriorities
         public static void Reset()
         {
             lastNoted.Clear();
+            dwellerNoted.Clear();
             treating.Clear();
             nextCheck = 0;
             treated = 0;
@@ -71,13 +75,14 @@ namespace CrewWorkPriorities
             !c.IsOnPlayerTeam && c.TeamID == CharacterTeamType.FriendlyNPC && c.IsHuman;
 
         /// <summary>
-        /// Vanilla's first-aid check for a passenger, minus the same-team rule it fails on (the rest as vanilla:
-        /// visible, not an instigator, the AI's own checks, below the vitality threshold with something treatable).
+        /// Vanilla's first-aid check for a passenger (or a dweller under dwellers="care"), minus the same-team rule it fails
+        /// on (the rest as vanilla: visible, not an instigator, the AI's own checks, below the vitality threshold with
+        /// something treatable).
         /// </summary>
         internal static bool Treatable(Character target, Character character, HumanAIController ai, bool onlyTreatAutomaticallyIfMedicOrOrdered, out bool ignoredAsMinorWounds)
         {
             ignoredAsMinorWounds = false;
-            if (!IsPassenger(target) || target.InvisibleTimer > 0f || target.IsInstigator || target.IsPet) { return false; }
+            if (!IsCared(target) || target.InvisibleTimer > 0f || target.IsInstigator || target.IsPet) { return false; }
             if (!AIObjectiveRescueAll.IsValidTargetForAI(target, ai, onlyTreatAutomaticallyIfMedicOrOrdered)) { return false; }
             float vitality = AIObjectiveRescueAll.GetVitalityFactor(target);
             bool low = vitality < AIObjectiveRescueAll.GetVitalityThreshold(ai.ObjectiveManager, character, target);
@@ -91,14 +96,15 @@ namespace CrewWorkPriorities
         {
             treated++;
             float vitality = AIObjectiveRescueAll.GetVitalityFactor(passenger);
-            DebugConsole.NewMessage($"[CWP 乘客] {medic.Name} 去治療乘客 {passenger.Name}（生命 {vitality:0}%）", Color.LightGreen);
+            string who = IsPassenger(passenger) ? "乘客" : "居民";
+            DebugConsole.NewMessage($"[CWP 乘客] {medic.Name} 去治療{who} {passenger.Name}（生命 {vitality:0}%）", Color.LightGreen);
             // Once looked over (report="care"), the report said it all.
-            if (!charts.ContainsKey(passenger)) { Speech.Say(medic, Talk.Report, Topic.Passenger, $"乘客{passenger.DisplayName}受傷了，我去處理。", $"cwppassenger{passenger.ID}", 120f, crew: true); }
+            if (!charts.ContainsKey(passenger)) { Speech.Say(medic, Talk.Report, Topic.Passenger, $"{who}{passenger.DisplayName}受傷了，我去處理。", $"cwppassenger{passenger.ID}", 120f, crew: true); }
         }
 
-        /// <summary>The passengers aboard (for the stretcher and the status).</summary>
+        /// <summary>The passengers at home (aboard, or walked into our station while it is home; for the blood bank, the log and the status).</summary>
         internal static IEnumerable<Character> Aboard() =>
-            Character.CharacterList.Where(c => IsPassenger(c) && Submarine.MainSub != null && WorldState.IsInside(c, Submarine.MainSub));
+            Character.CharacterList.Where(c => IsPassenger(c) && Submarine.MainSub != null && HomeScope.IsAtHome(c));
 
         /// <summary>Logs passengers who got hurt (and why nobody treats them, if nobody can).</summary>
         internal static void Update()
@@ -112,7 +118,7 @@ namespace CrewWorkPriorities
             {
                 if (!c.IsBot || c.AIController is not HumanAIController ai || !Config.IsManagedBot(c)) { continue; }
                 var target = MedicDuty.RescueTarget(ai);
-                if (target != null && IsPassenger(target) && treating.Add((c, target))) { NoteTreatment(c, target); }
+                if (target != null && IsCared(target) && treating.Add((c, target))) { NoteTreatment(c, target); }
             }
             foreach (var p in Aboard())
             {
@@ -123,15 +129,17 @@ namespace CrewWorkPriorities
                 DebugConsole.NewMessage($"[CWP 乘客] 乘客 {p.Name} {(p.IsIncapacitated ? "倒下了" : $"受傷（生命 {vitality:0}%）")} @ {p.CurrentHull?.DisplayName?.Value ?? "?"}" +
                     $"{(medic ? "" : "｜目前沒有空著的醫師/急救員")}", p.IsIncapacitated ? Color.Orange : Color.Yellow);
             }
+            NoteDwellers();
         }
 
         public static string Summary()
         {
             if (!Settings.Enabled) { return "乘客照護：關閉"; }
             var aboard = Aboard().ToList();
-            if (aboard.Count == 0) { return $"乘客照護：船上沒有乘客{(treated > 0 ? $"（本回合治療 {treated} 次）" : "")}"; }
+            string dwellers = HomeScope.Station != null ? $"｜{DwellerSummary()}" : "";
+            if (aboard.Count == 0) { return $"乘客照護：船上沒有乘客{(treated > 0 ? $"（本回合治療 {treated} 次）" : "")}{dwellers}"; }
             return $"乘客照護：{aboard.Count} 位（" + string.Join("、", aboard.Select(p => $"{p.Name} {(p.IsIncapacitated ? "倒地" : $"{AIObjectiveRescueAll.GetVitalityFactor(p):0}%")}{(Urgent(p) ? " 危急" : "")}")) +
-                $"）｜本回合治療 {treated} 次｜{CareSummary()}";
+                $"）｜本回合治療 {treated} 次｜{CareSummary()}{dwellers}";
         }
     }
 }

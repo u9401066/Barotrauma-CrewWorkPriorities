@@ -224,7 +224,7 @@ namespace CrewWorkPriorities
             return false;
         }
 
-        /// <summary>The nearest medic (or acting medic) aboard who can treat: not this bot, not badly hurt themselves.</summary>
+        /// <summary>The nearest medic (or acting medic) at home who can treat (aboard, or in our station while it is home): not this bot, not badly hurt themselves.</summary>
         internal static Character Caregiver(Character patient)
         {
             Character best = null;
@@ -232,7 +232,7 @@ namespace CrewWorkPriorities
             foreach (var c in Character.CharacterList)
             {
                 if (c == patient || !WorldState.IsCaregiver(c) || !WorldState.IsAvailable(c) || IsWounded(c)) { continue; }
-                if (c.CurrentHull == null || !WorldState.IsCrewSub(c.Submarine)) { continue; }
+                if (c.CurrentHull == null || !HomeScope.IsHome(c.Submarine)) { continue; }
                 if (!WorldState.HasHands(c, both: true)) { continue; }
                 float d = Vector2.DistanceSquared(c.WorldPosition, patient.WorldPosition);
                 if (d < bestDistance)

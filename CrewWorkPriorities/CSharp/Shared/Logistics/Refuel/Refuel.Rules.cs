@@ -2,11 +2,14 @@ using System;
 
 namespace CrewWorkPriorities
 {
+    /// <summary>Which of the sub's machines the upkeep looks after (&lt;Refuel sub&gt;).</summary>
+    internal enum SubRefuel { Off, Critical, All }
+
     /// <summary>
-    /// The pure rules of the outpost's upkeep, apart from the game so the self-test can check them: what may go into a
-    /// machine, when it is due, when it is life-critical, which spare and which bot.
+    /// The pure rules of the machine upkeep, apart from the game so the self-test can check them: which machines, what may
+    /// go into one, when it is due, when it is life-critical, the order, which spare and which bot.
     /// </summary>
-    internal static partial class HomePort
+    internal static partial class Refuel
     {
         /// <summary>A spare is only worth the trip when it is this much (%) fuller than what is in the machine.</summary>
         internal const float SpareGain = 25f;
@@ -20,10 +23,16 @@ namespace CrewWorkPriorities
         internal const float TopUpBelow = 50f;
         /// <summary>A burn slower than this (% a second) is no burn: a generator nothing draws power from.</summary>
         internal const float MinRate = 0.001f;
-        /// <summary>Someone already inside the outpost counts as this many metres closer.</summary>
-        internal const float InsideBonus = 30f;
-        /// <summary>The caregiver goes only when nobody else can: its patients come first.</summary>
-        internal const float CaregiverPenalty = 10000f;
+        /// <summary>A room warned about is warned about again only after its air came back this much (%) above the line.</summary>
+        internal const float ReArm = 10f;
+
+        /// <summary>
+        /// The upkeep looks after this machine (checked by cwp:selftest): the station's when &lt;Refuel station&gt; is on; the
+        /// sub's all, none, or by default only while its swap is life-critical (a healthy generator, ethanol that is also a
+        /// crafting material, is left alone, so a ship with no station is almost as before).
+        /// </summary>
+        internal static bool Wanted(HomePlace place, bool station, SubRefuel sub, bool critical) =>
+            place == HomePlace.Station ? station : place == HomePlace.Sub && (sub == SubRefuel.All || (sub == SubRefuel.Critical && critical));
 
         /// <summary>
         /// The item may go into the machine's fuel slot: a containable rule that lets bots refill it matches, none that
@@ -46,44 +55,37 @@ namespace CrewWorkPriorities
             level <= 0f || level < threshold || (oxygen && (secondsLeft <= lead || (airFailing && level < TopUpBelow)));
 
         /// <summary>
-        /// The swap is life-critical (just below the reactor's refuel instead of a chore): an oxygen machine, people in the
-        /// outpost, and the air already failing where they are, or the source empty, running out within
+        /// The swap is life-critical (just below the reactor's refuel instead of a chore): an oxygen machine, people in its
+        /// place, and the air already failing where they are, or the source empty, running out within
         /// <paramref name="lead"/> seconds, or below its threshold with no burn measured yet. Checked by cwp:selftest.
         /// </summary>
         internal static bool Critical(bool oxygen, bool peopleInside, bool airFailing, float level, float threshold, float secondsLeft, float lead) =>
             oxygen && peopleInside && (airFailing || level <= 0f || secondsLeft <= lead || (float.IsPositiveInfinity(secondsLeft) && level < threshold));
 
-        /// <summary>A room counts for the air: people in it or next door, and its oxygen below <paramref name="limit"/>. Checked by cwp:selftest.</summary>
-        internal static bool AirFailing(float oxygen, bool occupied, bool nextToOccupied, float limit) =>
-            (occupied || nextToOccupied) && oxygen < limit;
+        /// <summary>
+        /// The order machines are tended in (lower first; checked by cwp:selftest): the home order
+        /// (<see cref="HomeScope.Rank"/>: life-critical anywhere, then the sub, then the station), and within one rank the
+        /// oxygen machines before the others, so the ethanol never takes the last free hand from the air.
+        /// </summary>
+        internal static int Order(bool critical, HomePlace place, bool oxygen) => HomeScope.Rank(critical, place) * 2 + (oxygen ? 0 : 1);
 
         /// <summary>A spare worth fetching: well above the threshold and clearly fuller than what it replaces. Checked by cwp:selftest.</summary>
         internal static bool SpareWorth(float spare, float current, float threshold) =>
             spare >= Math.Max(threshold + SpareMargin, current + SpareGain);
 
         /// <summary>
-        /// Which spare first: the outpost's own before the sub's, then the fullest, the nearer among nearly full ones
-        /// (every 10 m costs a point, at most 9). Checked by cwp:selftest.
+        /// Which spare first among those the draw allows: the fullest, the nearer among nearly full ones (every 10 m costs
+        /// a point, at most 9). Checked by cwp:selftest.
         /// </summary>
-        internal static float SpareScore(bool atOutpost, float condition, float distance) =>
-            (atOutpost ? 1000f : 0f) + condition - Math.Min(distance / 1000f, 9f);
+        internal static float SpareScore(float condition, float distance) => condition - Math.Min(distance / 1000f, 9f);
 
         /// <summary>
-        /// Which bot goes (the highest score): the nearest, whoever is inside the outpost already counted
-        /// <see cref="InsideBonus"/> metres closer, the caregiver only when nobody else can. Checked by cwp:selftest.
+        /// A bot can walk to the machine (checked by cwp:selftest): one that may work for the life tier
+        /// (<see cref="HomeScope.Available"/>: on or joined to the main sub, or left in our station while it counts) and
+        /// is on the machine's sub or one connected to it. Undocked, the bots aboard would need a path outside (vanilla's
+        /// go-to gives up), so only those left in the station go.
         /// </summary>
-        internal static float BotScore(float distance, bool inOutpost, bool caregiver) =>
-            -distance / 100f + (inOutpost ? InsideBonus : 0f) - (caregiver ? CaregiverPenalty : 0f);
-
-        /// <summary>
-        /// A bot can walk to the outpost's machine: it is at the outpost, or aboard one of our subs while the sub is docked
-        /// there. Undocked, the bots aboard would need a path outside (vanilla's go-to gives up), so only those left at the
-        /// outpost go. Checked by cwp:selftest.
-        /// </summary>
-        internal static bool MayGo(bool atOutpost, bool onCrewSub, bool docked) => atOutpost || (docked && onCrewSub);
-
-        /// <summary>A spare can be fetched: the outpost's own, or the sub's while it is docked there. Checked by cwp:selftest.</summary>
-        internal static bool SpareInReach(bool atOutpost, bool docked) => atOutpost || docked;
+        internal static bool MayGo(bool available, bool sameSub, bool connected) => available && (sameSub || connected);
 
         /// <summary>
         /// A bot already on one of these swaps may be taken off it for another: only for a life-critical one, from one
@@ -91,7 +93,17 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool Preempts(bool critical, bool heldCritical) => critical && !heldCritical;
 
-        /// <summary>Too few spares at the outpost to last until the next visit: only for a kind of machine it has. Checked by cwp:selftest.</summary>
+        /// <summary>Too few spares left to last until the next visit: only for a kind of machine there is. Checked by cwp:selftest.</summary>
         internal static bool SparesShort(int machines, int spares, int want) => machines > 0 && spares < want;
+
+        /// <summary>A room warned about may be warned about again: its air came back <see cref="ReArm"/> above the line. Checked by cwp:selftest.</summary>
+        internal static bool Rearmed(float oxygen, float airWarn) => oxygen >= airWarn + ReArm;
+
+        /// <summary>
+        /// Why a spare is taken for the machine (<see cref="HomeScope.MayDraw"/>): a life-critical oxygen swap is a Critical
+        /// need (it may draw from the other place above its reserve); every other swap, the station's reactor or generator
+        /// fuel included, is Normal and stays within its place.
+        /// </summary>
+        internal static DrawNeed NeedOf(bool critical) => critical ? DrawNeed.Critical : DrawNeed.Normal;
     }
 }

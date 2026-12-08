@@ -236,7 +236,7 @@ namespace CrewWorkPriorities
         private static bool Stocked(Identifier item, Character user, Character patient = null)
         {
             bool Carries(Character c) => c?.Inventory?.FindItem(i => i.Prefab.Identifier == item && i.Condition > 0f, recursive: true) != null;
-            return !ItemBans.Banned(item) && ((user != null ? RescueGate.Reachable(item, user) : CountAboard(item) > 0) || (patient != null && patient.IsIncapacitated && Carries(patient)));
+            return !ItemBans.Banned(item) && ((user != null ? RescueGate.Reachable(item, user, patient) : CountAboard(item) > 0) || (patient != null && patient.IsIncapacitated && Carries(patient)));
         }
 
         /// <summary>

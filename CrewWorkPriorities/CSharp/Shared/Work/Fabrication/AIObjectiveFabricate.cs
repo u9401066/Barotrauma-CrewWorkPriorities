@@ -132,6 +132,7 @@ namespace CrewWorkPriorities
             }
             Started = true;
             IsCompleted = true;
+            Fabrication.NoteBatch(Fabricator, Recipe);
         }
 
         public override void Reset()

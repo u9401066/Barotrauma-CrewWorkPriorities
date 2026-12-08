@@ -14,7 +14,9 @@ namespace CrewWorkPriorities
     /// block the next batch: once a job wants that fabricator and they've sat there a while with nobody at it, a free
     /// bot takes them out and tidying puts them away. The deconstructors are ours the same way (2.20.5: what a batch
     /// lacks is salvaged with <see cref="AIObjectiveSalvage"/>), and what one has put out may be used like anything
-    /// stored aboard.
+    /// stored aboard. Docked at our own station (2.20.6) its fabricators are a fallback after the sub's: what the crew makes
+    /// in one is the crew's (recorded as the sub's while it sits in the output) and is taken out soon, so it doesn't stay
+    /// behind; the station's deconstructors are not used (what one puts out would be the station's).
     /// </summary>
     internal static class Fabrication
     {
@@ -39,36 +41,115 @@ namespace CrewWorkPriorities
 
         private static readonly Dictionary<Fabricator, double> wanted = new Dictionary<Fabricator, double>();
         private static readonly Dictionary<Item, double> seenInOutput = new Dictionary<Item, double>();
+        /// <summary>
+        /// Our station's fabricators with a batch the crew started (2.20.6): what was in the output before, and what the crew's
+        /// batches make there (only that, coming out after, is the crew's).
+        /// </summary>
+        private static readonly Dictionary<Fabricator, (HashSet<Item> Before, HashSet<Identifier> Makes)> crewBatches =
+            new Dictionary<Fabricator, (HashSet<Item>, HashSet<Identifier>)>();
+        /// <summary>The crew's batch in our station's fabricator is taken out after this long (nobody else comes for it).</summary>
+        private const double StationLeftFor = 10.0;
         private static Clearing clearing;
-        private static double nextUpdate;
+        private static double nextUpdate, nextStamp;
         private static int cleared;
 
         public static void Reset()
         {
             wanted.Clear();
             seenInOutput.Clear();
+            crewBatches.Clear();
             clearing = null;
-            nextUpdate = 0;
+            nextUpdate = nextStamp = 0;
             cleared = 0;
         }
 
         internal static bool InFabricator(Item item) => item.Container?.GetComponent<Fabricator>() != null;
 
-        /// <summary>Working fabricators on our subs.</summary>
+        /// <summary>Working fabricators at home: the sub's, then our station's while it is joined.</summary>
         internal static List<Fabricator> Fabricators() => Machines().Fabs;
 
-        /// <summary>Working fabricators and deconstructors on our subs, in one look at the items (the medic asks for both every ten seconds).</summary>
+        /// <summary>
+        /// Working fabricators and deconstructors at home, in one look at the items (the medic asks for both every ten
+        /// seconds): the sub's, then (2.20.6) our station's fabricators while it is joined (<see cref="HomeScope.IsHome"/>).
+        /// Deconstructors only the sub's.
+        /// </summary>
         internal static (List<Fabricator> Fabs, List<Deconstructor> Decons) Machines()
         {
             var fabs = new List<Fabricator>();
+            var stationFabs = new List<Fabricator>();
             var decons = new List<Deconstructor>();
             foreach (var item in Item.ItemList)
             {
-                if (item.Removed || item.Condition <= 0f || !WorldState.IsCrewSub(item.Submarine)) { continue; }
-                if (item.GetComponent<Fabricator>() is Fabricator fab && fab.InputContainer != null && fab.OutputContainer != null) { fabs.Add(fab); }
-                else if (item.GetComponent<Deconstructor>() is Deconstructor d && d.InputContainer != null && d.OutputContainer != null) { decons.Add(d); }
+                if (item.Removed || item.Condition <= 0f) { continue; }
+                bool sub = WorldState.IsCrewSub(item.Submarine);
+                if (!sub && !HomeScope.IsHome(item.Submarine)) { continue; }
+                if (item.GetComponent<Fabricator>() is Fabricator fab && fab.InputContainer != null && fab.OutputContainer != null) { (sub ? fabs : stationFabs).Add(fab); }
+                else if (sub && item.GetComponent<Deconstructor>() is Deconstructor d && d.InputContainer != null && d.OutputContainer != null) { decons.Add(d); }
             }
+            fabs.AddRange(stationFabs);
             return (fabs, decons);
+        }
+
+        /// <summary>Which machines go first (lower first; checked by cwp:selftest): the sub's, then our station's, then by distance.</summary>
+        internal static int MachineRank(HomePlace place) => place == HomePlace.Station ? 1 : 0;
+
+        /// <summary>
+        /// The crew's to take out of a machine (or use) at home: anything on the crew sub, and in our station joined to it
+        /// what the crew made there (recorded as the sub's, <see cref="NoteBatch"/>).
+        /// </summary>
+        internal static bool Ours(Item item) =>
+            item != null && (WorldState.IsCrewSub(item.Submarine) || (HomeScope.IsHome(item.Submarine) && HomeScope.Origin(item, quiet: true) == HomePlace.Sub));
+
+        /// <summary>
+        /// A batch the crew started (<see cref="AIObjectiveFabricate"/>): in our station's fabricator, what it makes is recorded
+        /// as the crew's when it comes out. What already sat in the output (a dweller's, a player's) is the station's and
+        /// recorded so now.
+        /// </summary>
+        internal static void NoteBatch(Fabricator fab, FabricationRecipe recipe)
+        {
+            if (fab?.Item == null || recipe?.TargetItem == null || HomeScope.PlaceOf(fab.Item.Submarine) != HomePlace.Station) { return; }
+            if (!crewBatches.TryGetValue(fab, out var batch))
+            {
+                batch = (new HashSet<Item>(), new HashSet<Identifier>());
+                foreach (var item in fab.OutputContainer.Inventory.AllItems)
+                {
+                    batch.Before.Add(item);
+                    if (!HomeScope.Recorded(item, out _)) { HomeScope.Record(item, HomePlace.Station); }
+                }
+                crewBatches[fab] = batch;
+            }
+            batch.Makes.Add(recipe.TargetItem.Identifier);
+        }
+
+        /// <summary>
+        /// A thing in the output of our station's fabricator is the crew's batch (checked by cwp:selftest): no record yet, not
+        /// there when the crew started, and what the crew's batches make.
+        /// </summary>
+        internal static bool CrewMade(bool recorded, bool wasThere, bool madeByBatch) => !recorded && !wasThere && madeByBatch;
+
+        /// <summary>
+        /// Once a second: what the crew's batches put out in our station's fabricators is recorded as the sub's (the
+        /// ownership boundary would otherwise make it the station's when taken out) and wanted out soon. A machine is
+        /// forgotten once it is idle and empty.
+        /// </summary>
+        private static void StampBatches(double now)
+        {
+            if (crewBatches.Count == 0 || now < nextStamp) { return; }
+            nextStamp = now + 1.0;
+            foreach (var pair in crewBatches.ToList())
+            {
+                var fab = pair.Key;
+                if (fab.Item.Removed) { crewBatches.Remove(fab); continue; }
+                var output = fab.OutputContainer.Inventory.AllItems.ToList();
+                if (fab.fabricatedItem == null && output.Count == 0) { crewBatches.Remove(fab); continue; }
+                foreach (var item in output)
+                {
+                    if (!CrewMade(HomeScope.Recorded(item, out _), pair.Value.Before.Contains(item), pair.Value.Makes.Contains(item.Prefab.Identifier))) { continue; }
+                    HomeScope.Record(item, HomePlace.Sub);
+                    seenInOutput[item] = now - (LeftFor - StationLeftFor);
+                }
+                if (output.Any(Ours) && HomeScope.IsHome(fab.Item.Submarine)) { Want(fab); }
+            }
         }
 
         /// <summary>The output can't take what this recipe makes (finished items left in it).</summary>
@@ -84,14 +165,14 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The fabricators that make this recipe for this bot at all (the recipe known, not used up, the machine usable),
-        /// nearest first; busy ones too.
+        /// the sub's first (<see cref="MachineRank"/>), nearest first; busy ones too.
         /// </summary>
         internal static List<Fabricator> Makers(List<Fabricator> fabs, FabricationRecipe recipe, Character bot)
         {
             if (recipe.RequiredMoney > 0 || recipe.HideForNonTraitors) { return new List<Fabricator>(); }
             return fabs.Where(f => f.fabricationRecipes.ContainsKey(recipe.RecipeHash) && !f.MissingRequiredRecipe(recipe, bot) && f.Item.IsInteractable(bot) &&
                 !(f.fabricationLimits.TryGetValue(recipe.RecipeHash, out int left) && left <= 0))
-                .OrderBy(f => Vector2.DistanceSquared(f.Item.WorldPosition, bot.WorldPosition)).ToList();
+                .OrderBy(f => MachineRank(HomeScope.PlaceOf(f.Item.Submarine))).ThenBy(f => Vector2.DistanceSquared(f.Item.WorldPosition, bot.WorldPosition)).ToList();
         }
 
         /// <summary>A job wants this fabricator but its output is full: its finished items get taken out.</summary>
@@ -156,9 +237,12 @@ namespace CrewWorkPriorities
         internal static bool Usable(Item item, Character bot, bool salvage = false)
         {
             if (item.Removed || item.ParentInventory?.Locked == true || (!salvage && ItemBans.Banned(item.Prefab))) { return false; }
+            // The station's property is never an ingredient nor deconstructed (2.20.6 ownership), even carried aboard.
+            if (!HomeScope.MaySalvage(HomeScope.Origin(item, quiet: true))) { return false; }
             if (item.GetRootInventoryOwner() == bot) { return true; }
-            if (!InFabricator(item) && !Salvaged(item) && (!Loadout.OursToTake(item, bot) || Armory.IsLocked(item, bot) || NoTake(item))) { return false; }
-            return WorldState.IsCrewSub(item.Submarine ?? item.GetRootInventoryOwner()?.Submarine);
+            if (!InFabricator(item) && !Salvaged(item) && (!Loadout.IsRestockSource(item, bot, evenBanned: salvage) || Armory.IsLocked(item, bot) || NoTake(item))) { return false; }
+            // Stored or lying aboard; in our station only what the crew made in its fabricator (2.20.6).
+            return WorldState.IsCrewSub(item.Submarine ?? item.GetRootInventoryOwner()?.Submarine) || (InFabricator(item) && Ours(item));
         }
 
         /// <summary>In a deconstructor's output: what it made of something.</summary>
@@ -221,6 +305,7 @@ namespace CrewWorkPriorities
         {
             if (!Config.Enabled || !Config.IsAuthority || Submarine.MainSub == null) { return; }
             double now = Timing.TotalTime;
+            StampBatches(now);
             if (now < nextUpdate) { return; }
             nextUpdate = now + UpdateInterval;
             Follow(now);
@@ -230,7 +315,8 @@ namespace CrewWorkPriorities
                 if (now - at > WantedFor || fab.Item.Removed) { wanted.Remove(fab); continue; }
                 if (fab.fabricatedItem != null || Character.CharacterList.Any(c => c.SelectedItem == fab.Item)) { continue; }
                 var item = fab.OutputContainer.Inventory.AllItems.FirstOrDefault();
-                if (item == null) { wanted.Remove(fab); continue; }
+                // Our station's own things in its fabricator stay where they are (the crew takes out only what it made there).
+                if (item == null || !Ours(item)) { wanted.Remove(fab); continue; }
                 if (!seenInOutput.TryGetValue(item, out double since)) { seenInOutput[item] = since = now; }
                 if (now - since < LeftFor) { continue; }
                 if (TryClear(fab, item, now)) { return; }
@@ -240,7 +326,8 @@ namespace CrewWorkPriorities
         private static bool TryClear(Fabricator fab, Item item, double now)
         {
             var bot = Character.CharacterList
-                .Where(c => c.IsBot && Config.IsManagedBot(c) && WorldState.IsAvailable(c) && Loadout.OnOwnSub(c) && c.CurrentHull != null &&
+                .Where(c => c.IsBot && Config.IsManagedBot(c) && WorldState.IsAvailable(c) && Loadout.AtHome(c) && c.CurrentHull != null &&
+                    HomeScope.WhyNotAt(c, fab.Item.Submarine, HomeWork.Upkeep, false, quiet: true) == null &&
                     c.AIController is HumanAIController ai && (ai.ObjectiveManager.CurrentObjective is not AIObjective o || o is AIObjectiveIdle || o.Priority < ClearPriority) &&
                     c.Inventory is CharacterInventory inv && inv.CanBePut(item) && fab.Item.IsInteractable(c))
                 .OrderBy(c => Vector2.DistanceSquared(c.WorldPosition, fab.Item.WorldPosition)).FirstOrDefault();

@@ -207,14 +207,14 @@ namespace CrewWorkPriorities
             return true;
         }
 
-        /// <summary>The nearest free crewmate aboard who can open the cabinet (security, captain), not on an order or another errand.</summary>
+        /// <summary>The nearest free crewmate at home (our station joined to the sub included) who can open the cabinet (security, captain), not on an order or another errand.</summary>
         private static Character Keyholder(Item weapon, Character recipient)
         {
             Character best = null;
             float bestDistance = float.MaxValue;
             foreach (var c in Character.CharacterList)
             {
-                if (c == recipient || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || c.CurrentHull == null || !Loadout.OnOwnSub(c)) { continue; }
+                if (c == recipient || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || c.CurrentHull == null || !Loadout.AtHome(c)) { continue; }
                 if (jobs.ContainsKey(c) || jobs.Values.Any(j => j.Keyholder == c) || Armory.IsLocked(weapon, c)) { continue; }
                 if (c.AIController is not HumanAIController ai || Escort.HasActiveOrders(ai.ObjectiveManager)) { continue; }
                 var current = ai.ObjectiveManager.CurrentObjective;
@@ -236,7 +236,7 @@ namespace CrewWorkPriorities
             float skill = bot.GetSkillLevel("weapons".ToIdentifier());
             foreach (var c in Character.CharacterList)
             {
-                if (c == bot || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || c.CurrentHull == null || !Loadout.OnOwnSub(c) || jobs.ContainsKey(c)) { continue; }
+                if (c == bot || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || c.CurrentHull == null || !Loadout.AtHome(c) || jobs.ContainsKey(c)) { continue; }
                 var other = ArmOf(c);
                 if (other == null || Held(c, other) != null) { continue; }
                 if (other.Rank < arm.Rank || (other.Rank == arm.Rank && c.GetSkillLevel("weapons".ToIdentifier()) > skill)) { ahead++; }
@@ -333,7 +333,7 @@ namespace CrewWorkPriorities
             foreach (var c in Character.CharacterList)
             {
                 var arm = ArmOf(c);
-                if (arm == null || c.IsDead || c.Removed || !WorldState.IsCrewSub(c.Submarine)) { continue; }
+                if (arm == null || c.IsDead || c.Removed || !HomeScope.IsHome(c.Submarine)) { continue; }
                 total++;
                 if (Held(c, arm) != null) { armed++; }
                 else { missing.Add(c.Name); }
@@ -349,7 +349,7 @@ namespace CrewWorkPriorities
             double now = Timing.TotalTime;
             if (now < nextReport) { return; }
             nextReport = now + ReportInterval;
-            if (Character.CharacterList.Any(c => ArmOf(c) != null && WorldState.IsCrewSub(c.Submarine))) { DebugConsole.NewMessage($"[CWP 常備] {Summary()}", Color.LightBlue); }
+            if (Character.CharacterList.Any(c => ArmOf(c) != null && HomeScope.IsHome(c.Submarine))) { DebugConsole.NewMessage($"[CWP 常備] {Summary()}", Color.LightBlue); }
         }
     }
 }

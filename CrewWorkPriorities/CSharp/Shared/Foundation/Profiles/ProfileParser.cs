@@ -223,7 +223,7 @@ namespace CrewWorkPriorities
             foreach (var token in (text ?? "").Split(new[] { ',', ' ' }, StringSplitOptions.RemoveEmptyEntries))
             {
                 if (Enum.TryParse(token.Trim(), ignoreCase: true, out Cond c)) { result |= c; }
-                else { warnings.Add($"{owner}：未知的條件 when=\"{token}\"（可用 combat, peace, docked, undocked, outpost, nonoutpost, boarded, notboarded）"); }
+                else { warnings.Add($"{owner}：未知的條件 when=\"{token}\"（可用 combat, peace, docked, undocked, outpost, nonoutpost, home, boarded, notboarded）"); }
             }
             return result;
         }

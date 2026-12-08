@@ -159,7 +159,7 @@ namespace CrewWorkPriorities
         /// <summary>
         /// Vanilla takes diving gear off as soon as the bot's room is dry, so a bot going between wet rooms keeps taking
         /// it off and fetching it again; and when busy (any task at run priority, i.e. nearly all work) it drops the suit
-        /// on the floor instead of putting it away. Managed bots on our own sub keep it on while flooding and for
+        /// on the floor instead of putting it away. Managed bots at home (our own sub, our station joined to it) keep it on while flooding and for
         /// <see cref="KeepTime"/> after it was last needed; after that it comes off at the next quiet moment, when vanilla
         /// puts it in a locker. Vanilla still runs when the bot is short of air (it drops an empty suit to breathe).
         /// </summary>
@@ -171,8 +171,13 @@ namespace CrewWorkPriorities
                 var character = __instance.Character;
                 if (character != null && !character.IsLowInOxygen && (OutsideRescue.IsRescuer(character) || WeldReach.OutsideWelder(character))) { return false; }
                 if (character != null && character == TestBlockVanilla) { return false; }
-                if (character == null || character.IsLowInOxygen || !Config.IsManagedBot(character) || !Loadout.OnOwnSub(character)) { return true; }
+                if (character == null || character.IsLowInOxygen || !Config.IsManagedBot(character) || !Loadout.AtHome(character)) { return true; }
                 if (!HumanAIController.HasDivingGear(character, conditionPercentage: 0f, requireOxygenTank: false)) { return true; }
+                // The other home place's suit or mask: never vanilla's unequip (the ownership guard finds no locker for it
+                // here and vanilla would drop it on this floor). The stowing takes it back while the station is joined;
+                // until then it stays on.
+                if (WornDivingGear(character, out _) is Item worn && HomeScope.Station != null &&
+                    !HomeScope.MayStore(HomeScope.Origin(worn, quiet: true), HomeScope.PlaceOf(character.Submarine))) { return false; }
                 var state = Get(character);
                 double now = Timing.TotalTime;
                 if (NeedsGear(__instance, character))
@@ -195,6 +200,10 @@ namespace CrewWorkPriorities
                 return true;
             }
         }
+
+        /// <summary>The bot needs its diving gear on right now (water, a wet, airless or deadly room, a task that wants it).</summary>
+        internal static bool NeedsWornGear(Character character) =>
+            character?.AIController is HumanAIController ai && NeedsGear(ai, character);
 
         /// <summary>A reason to keep the suit on right now that a dry airlock isn't: flooding, water, pressure, bad air, a task that wants it.</summary>
         private static bool Endangered(HumanAIController ai, Character character)

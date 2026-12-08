@@ -9,12 +9,12 @@ namespace CrewWorkPriorities
     /// <summary>After someone else along theirs, inside wrecks and ruins too.</summary>
     internal static partial class Trail
     {
-        /// <summary>How far it is back to our sub: along its own route, or else the straight line and a half.</summary>
+        /// <summary>How far it is back to our sub (or our station joined to it): along its own route, or else the straight line and a half.</summary>
         internal static float LengthHome(Character c)
         {
             var sub = Submarine.MainSub;
             if (sub == null) { return 0f; }
-            Vector2 exit = Hull.HullList.Where(h => WorldState.IsCrewSub(h.Submarine) && Escort.IsExit(h)).Select(h => h.WorldPosition)
+            Vector2 exit = Hull.HullList.Where(h => HomeScope.IsHome(h.Submarine) && Escort.IsExit(h)).Select(h => h.WorldPosition)
                 .DefaultIfEmpty(sub.WorldPosition).OrderBy(p => Vector2.DistanceSquared(p, c.WorldPosition)).First();
             float straight = Vector2.Distance(c.WorldPosition, exit);
             if (!routes.TryGetValue(c, out var route) || !route.Active || route.Points.Count < 2) { return straight * 1.5f; }

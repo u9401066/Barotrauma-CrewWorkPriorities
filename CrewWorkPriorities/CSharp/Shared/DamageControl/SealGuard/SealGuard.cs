@@ -179,8 +179,9 @@ namespace CrewWorkPriorities
             // On another damage-control job since last second (the reactor, a device, the pumps): not a welder meanwhile.
             if (Dispatch.DutyOf(c) is not (Dispatch.Duty.None or Dispatch.Duty.Seal)) { return false; }
             var profile = Config.GetProfile(c);
+            // The sub's tools count only for a bot aboard: from our station vanilla would fetch the station's (2.20.6).
             return profile != null && profile.Effective.Any(e => e.Order == FixLeaksId && WorldState.Holds(e.When)) &&
-                (toolsAboard || c.Inventory?.FindItemByTag(WeldingTag, recursive: true) != null);
+                ((toolsAboard && !HomeScope.InStation(c)) || c.Inventory?.FindItemByTag(WeldingTag, recursive: true) != null);
         }
 
         /// <summary>

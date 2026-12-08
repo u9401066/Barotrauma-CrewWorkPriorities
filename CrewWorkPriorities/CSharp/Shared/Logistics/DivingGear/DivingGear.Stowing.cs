@@ -78,7 +78,7 @@ namespace CrewWorkPriorities
             if (suit == null) { reason = "沒穿"; return false; }
             if (suit.HasTag(Tags.DivingGearWearableIndoors) || !suit.IsInteractable(character)) { reason = "室內可穿"; return false; }
             if (now < state.NextStow) { reason = $"退避中（{state.NextStow - now:0} 秒）"; return false; }
-            if (character.IsLowInOxygen || !Loadout.OnOwnSub(character) || OutsideRescue.IsRescuer(character) || WeldReach.OutsideWelder(character)) { reason = "缺氧/不在自己船/救援或船外焊補中"; return false; }
+            if (character.IsLowInOxygen || !Loadout.AtHome(character) || OutsideRescue.IsRescuer(character) || WeldReach.OutsideWelder(character)) { reason = "缺氧/不在自己船/救援或船外焊補中"; return false; }
             // Badly hurt or unfit by Neurotrauma's signs: the suit stays on until treated (in play a crewman in respiratory
             // trouble walked off to stow his suit at 54 while his own care ranked 47.5).
             if (Casualty.IsWounded(character) || Triage.OffDuty(character)) { reason = "傷勢嚴重，治療前不收"; return false; }
@@ -101,8 +101,20 @@ namespace CrewWorkPriorities
                 return false;
             }
             Item locker = null;
+            var home = HomeScope.Origin(suit);
+            if (!HomeScope.MayStore(home, HomeScope.PlaceOf(character.Submarine)))
+            {
+                // The other home place's suit (a station suit worn aboard): back to a locker there, only while the station
+                // is joined and the sub can spare the walk; else it stays on (never into this place's lockers).
+                locker = Ownership.ReturnContainer(character, suit, home);
+                if (locker == null)
+                {
+                    reason = $"這套是{HomeScope.PlaceName(home)}的，等能回{HomeScope.PlaceName(home)}時再收";
+                    return false;
+                }
+            }
             int index = 0;
-            bool done = false;
+            bool done = locker != null;
             // Zoned storage answers at once; vanilla's own search (no zone map yet) goes 100 containers a call.
             for (int i = 0; i < 64 && !done; i++) { done = HumanAIController.FindSuitableContainer(character, suit, ai.IgnoredItems, ref index, out locker); }
             if (locker?.GetComponent<ItemContainer>() is not ItemContainer container)

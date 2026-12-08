@@ -115,7 +115,7 @@ namespace CrewWorkPriorities
 
         private static void Standby(Character medic, List<Entry> patients, double now)
         {
-            if (!Settings.Standby || !Config.IsManagedBot(medic) || !WorldState.IsCaregiver(medic) || medic.AIController is not HumanAIController ai || !WorldState.IsCrewSub(medic.Submarine))
+            if (!Settings.Standby || !Config.IsManagedBot(medic) || !WorldState.IsCaregiver(medic) || medic.AIController is not HumanAIController ai || !HomeScope.IsHome(medic.Submarine))
             {
                 standby.Clear();
                 return;
@@ -131,9 +131,10 @@ namespace CrewWorkPriorities
                 return;
             }
             standbyHold = now + StandbyHold;
-            ISpatialEntity place = Surgery.Stations.Where(s => s.Item != null && !s.Item.Removed && WorldState.IsCrewSub(s.Item.Submarine))
+            // The sub's medbay is the medic's post: a bed in our station (while it is home) only when the sub has none.
+            ISpatialEntity place = HomeScope.SubFirst(Surgery.Stations.Where(s => s.Item != null && !s.Item.Removed && HomeScope.IsHome(s.Item.Submarine)), s => HomeScope.PlaceOf(s.Item.Submarine))
                 .OrderBy(s => Vector2.DistanceSquared(s.Item.WorldPosition, medic.WorldPosition)).FirstOrDefault()?.Item;
-            place ??= serious.Where(e => WorldState.IsCrewSub(e.Patient.Submarine)).Select(e => e.Patient).FirstOrDefault();
+            place ??= HomeScope.SubFirst(serious.Where(e => HomeScope.IsHome(e.Patient.Submarine)), e => HomeScope.PlaceOf(e.Patient.Submarine)).Select(e => e.Patient).FirstOrDefault();
             if (place == null) { standby.Remove(medic); return; }
             bool started = !standby.TryGetValue(medic, out var was);
             standby[medic] = (place, started ? now : was.Since);
@@ -162,10 +163,10 @@ namespace CrewWorkPriorities
             reports = diagnoses = 0;
         }
 
-        /// <summary>Who assesses and talks: a caregiver aboard who can speak (the medic first), else anyone who can.</summary>
+        /// <summary>Who assesses and talks: a caregiver who can speak (the medic first; aboard, then at home in our station, then away), else anyone who can.</summary>
         private static Character Speaker() =>
             Character.CharacterList.Where(c => WorldState.IsCaregiver(c) && Speech.CanSpeak(c) && Config.IsManagedBot(c))
-                .OrderByDescending(c => c.IsMedic).ThenByDescending(c => WorldState.IsCrewSub(c.Submarine)).FirstOrDefault() ?? Speech.Anyone();
+                .OrderByDescending(c => c.IsMedic).ThenByDescending(c => WorldState.IsCrewSub(c.Submarine)).ThenByDescending(c => HomeScope.IsHome(c.Submarine)).FirstOrDefault() ?? Speech.Anyone();
 
         /// <summary>Worth a place in the report: serious by the signs, taken off duty, down, or badly hurt.</summary>
         private static bool Reportable(Character c) =>

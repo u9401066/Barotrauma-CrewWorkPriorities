@@ -162,6 +162,8 @@ namespace CrewWorkPriorities
             // Turret ammo has its keeper; a weapon or a treasure with a home goes back through their own modules.
             if (Armory.IsIssued(item) || Precious.HasHome(item)) { return false; }
             if (Unstuck.IsTrap(item.WorldPosition)) { return false; }
+            // The other home place's (a station tank left aboard): the carry-back takes it home, not into our cabinets.
+            if (!HomeScope.MayTidy(item)) { return false; }
             // Turret ammo goes to the ammo shelves (the ammo keeper); with every shelf full it would lie on the floor for
             // good (a dropped pulse laser box blocked a walkway for twenty minutes): then into a cabinet like anything else.
             if (ItemCatalog.Of(item)?.TurretAmmo == true && AmmoStock.ShelfTakes(item)) { return false; }
@@ -288,12 +290,14 @@ namespace CrewWorkPriorities
         /// <summary>
         /// AIObjectiveCleanupItems.IsValidTarget postfix: what CWP's floor sweep keeps failing on (an item lying where no
         /// bot can reach it, one that breaks when picked up) is skipped by vanilla's cleanup as well: in one session
-        /// the bots set off for the same Barracuda Skin every minute or two for an hour.
+        /// the bots set off for the same Barracuda Skin every minute or two for an hour. Whatever &lt;FloorSweep&gt; says, the
+        /// ownership boundary: nothing of the other home place (vanilla would store it where it lies) and no pen's food.
         /// </summary>
         public static void CleanupTargetPostfix(Item item, ref bool __result)
         {
             try
             {
+                if (__result && Config.Enabled && !HomeScope.MayTidy(item)) { __result = false; }
                 if (__result && Settings.Enabled && Config.Enabled && Skipping(item)) { __result = false; }
             }
             catch (Exception e) { ModLog.Error("FloorSweep.CleanupTarget", e); }

@@ -75,7 +75,7 @@ namespace CrewWorkPriorities
             }
             foreach (var h in Hull.HullList)
             {
-                if (h.Submarine == null || !WorldState.IsCrewSub(h.Submarine)) { continue; }
+                if (h.Submarine == null || !HomeScope.IsHome(h.Submarine)) { continue; }
                 float water = KnownWater(h), pressure = KnownPressure(h);
                 if (!roomStates.TryGetValue(h, out var r))
                 {
@@ -208,11 +208,11 @@ namespace CrewWorkPriorities
             return way;
         }
 
-        /// <summary>A room the bot may go through: on a crew sub, no fire in it or reaching into it, safe for anything but water (enemies).</summary>
+        /// <summary>A room the bot may go through: at home (a crew sub, our station joined to it), no fire in it or reaching into it, safe for anything but water (enemies).</summary>
         private static bool Enterable(Character c, Hull h)
         {
             if (enterable.TryGetValue(h, out bool known)) { return known; }
-            bool ok = h.Submarine != null && WorldState.IsCrewSub(h.Submarine) && !Meltdown.Burning(h) &&
+            bool ok = h.Submarine != null && HomeScope.IsHome(h.Submarine) && !Meltdown.Burning(h) &&
                 HumanAIController.CalculateHullSafety(h, null, c, ignoreWater: true, ignoreOxygen: true, ignoreFire: true, ignorePressureProtection: true) > UnsafeSafety;
             if (enterable.Count > 512) { enterable.Clear(); }
             enterable[h] = ok;

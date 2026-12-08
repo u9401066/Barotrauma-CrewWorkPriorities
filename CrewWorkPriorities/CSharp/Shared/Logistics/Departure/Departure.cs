@@ -13,9 +13,10 @@ namespace CrewWorkPriorities
     /// aboard or out cold, fire, breaches, flooded rooms, an overheating reactor. After that what to keep an eye on:
     /// wounded crew, the reactor off, batteries low, extinguishers short (and, away from an outpost, the checklist
     /// <see cref="Readiness"/> reports there). It sends someone to shut the open hatches; the rest is already somebody's
-    /// task. It never stops the sub from leaving.
+    /// task. It never stops the sub from leaving. At our own station (2.20.6) it runs while joined (also on a connection
+    /// level, where the level's outpost flag is false), and the recall brings the crew aboard (Departure.Home.cs).
     /// </summary>
-    internal static class Departure
+    internal static partial class Departure
     {
         internal static Module Register() => new Module("出航安全檢查")
         {
@@ -58,15 +59,19 @@ namespace CrewWorkPriorities
             reports = 0;
             wasPort = clean = false;
             lastText = null;
+            ResetRecall();
         }
 
         public static void Update()
         {
-            if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority || Submarine.MainSub == null) { return; }
+            if (!Config.IsAuthority || Submarine.MainSub == null) { return; }
             double now = Timing.TotalTime;
             if (now < nextUpdate) { return; }
             nextUpdate = now + UpdateInterval;
-            bool port = WorldState.Docked && WorldState.AtOutpost;
+            // The recall is <Home>'s: it runs whatever <Departure> says.
+            UpdateRecall(now);
+            if (!Settings.Enabled || !Config.Enabled) { return; }
+            bool port = WorldState.Docked && (WorldState.AtOutpost || HomeScope.Joined);
             // Docked again: a new departure.
             if (port && !wasPort)
             {
@@ -77,9 +82,7 @@ namespace CrewWorkPriorities
             wasPort = port;
             if (!port && now - WorldState.RoundStart > StartWindow) { return; }
             if (reports >= MaxReports || clean || now - lastReport < Settings.Repeat) { return; }
-            var player = Character.CharacterList.FirstOrDefault(c => c.IsPlayer && c.IsHuman && !c.IsDead && !c.Removed && c.IsOnPlayerTeam &&
-                c.SelectedItem?.GetComponent<Steering>() != null && WorldState.IsCrewSub(c.SelectedItem.Submarine));
-            if (player == null) { return; }
+            if (PlayerAtHelm() == null) { return; }
             Run(port, now);
         }
 
@@ -124,8 +127,14 @@ namespace CrewWorkPriorities
             if (brokenDoors.Count > 0) { stop.Add($"通海的門壞了（{string.Join("、", brokenDoors.Take(4).Select(Doorways.Label))}）"); }
 
             var crew = Character.CharacterList.Where(c => c.IsOnPlayerTeam && c.IsHuman && !c.IsDead && !c.Removed && !WorldState.Unplaced(c)).ToList();
-            var away = crew.Where(c => !WorldState.IsInside(c, mainSub)).ToList();
-            if (away.Count > 0) { stop.Add($"還沒上船：{Names(away)}"); }
+            var away = crew.Where(c => !WorldState.IsAboard(c, mainSub)).ToList();
+            if (away.Count > 0)
+            {
+                // In our station during the recall: they are on their way (2.20.6).
+                var called = Recalling ? away.Where(HomeScope.InStation).ToList() : new List<Character>();
+                var rest = away.Except(called).ToList();
+                stop.Add($"還沒上船：{(rest.Count > 0 ? Names(rest) : "")}{(rest.Count > 0 && called.Count > 0 ? "；" : "")}{(called.Count > 0 ? $"{Names(called)}（在站裡，已叫回）" : "")}");
+            }
             var down = crew.Where(c => c.IsIncapacitated && !away.Contains(c)).ToList();
             if (down.Count > 0) { stop.Add($"昏迷：{Names(down)}"); }
 
@@ -152,6 +161,9 @@ namespace CrewWorkPriorities
                 if (charge < LowBattery) { notice.Add($"電池只剩 {charge:0}%（{batteries.Count} 顆）"); }
             }
             if (Extinguishers.Shortage() is string shortage) { notice.Add(shortage); }
+            // Our station's trouble stays behind with the sub: a notice, never a stop (2.20.6).
+            if (HomeScope.Joined && FireFighting.ActiveAt(HomePlace.Station)) { notice.Add("站裡有火：留守的居民會受影響"); }
+            if (HomeScope.Joined && (DamageControl.StationBreaches.Count > 0 || DamageControl.StationFlooded > 0)) { notice.Add("站裡有破洞或淹水：留守的居民會受影響"); }
             // At an outpost the checklist has been radioed already.
             if (!port) { notice.AddRange(Readiness.Problems().Where(p => !p.StartsWith("船殼破洞") && !p.StartsWith(Readiness.FuelPrefix))); }
             return (stop, notice);

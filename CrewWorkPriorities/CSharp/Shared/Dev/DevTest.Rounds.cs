@@ -23,7 +23,7 @@ namespace CrewWorkPriorities
             if (limit <= 0) { limit = 180; }
             var medic = ManagedBots().Where(c => WorldState.IsCaregiver(c) && !c.IsIncapacitated).OrderByDescending(c => c.IsMedic).FirstOrDefault();
             if (medic?.Inventory == null) { Log($"情境 {label} 結果：略過（要一個醫官或代理醫官）｜通過 0、失敗 0", Color.Orange); return; }
-            var crew = Character.CharacterList.Where(c => c != medic && c.IsHuman && !c.IsDead && c.IsOnPlayerTeam && WorldState.IsInside(c, Submarine.MainSub)).ToList();
+            var crew = Character.CharacterList.Where(c => c != medic && c.IsHuman && !c.IsDead && c.IsOnPlayerTeam && WorldState.IsAboard(c, Submarine.MainSub)).ToList();
             var patient = crew.Where(c => c.IsBot).OrderByDescending(c => Vector2.DistanceSquared(c.WorldPosition, medic.WorldPosition)).FirstOrDefault();
             if (patient == null) { Log($"情境 {label} 結果：略過（船上要有另一個 bot）｜通過 0、失敗 0", Color.Orange); return; }
             if (noScanner)

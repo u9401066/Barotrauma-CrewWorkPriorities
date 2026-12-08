@@ -34,7 +34,7 @@ namespace CrewWorkPriorities
                 {
                     if (c.IsAnySelectedItem(g.Controller.Item)) { scopes.Add((c, g)); }
                 }
-                if (WorldState.IsInside(c, mainSub)) { inside.Add(c); }
+                if (HomeScope.IsAtHome(c)) { inside.Add(c); }
                 else { outside.Add(c); }
             }
             foreach (var enemy in Character.CharacterList)

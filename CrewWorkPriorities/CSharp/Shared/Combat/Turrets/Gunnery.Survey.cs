@@ -108,10 +108,30 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>A hostile the turrets could fight: not aboard us, not a monster inside a wreck or another sub.</summary>
+        /// <summary>
+        /// A hostile the turrets could fight: not aboard us or in our own station docked to us, not a monster inside a wreck
+        /// or another sub (<see cref="TurretTarget"/>).
+        /// </summary>
         private static bool Outside(Character enemy) =>
-            WorldState.IsHostile(enemy) && enemy.AITurretPriority > 0f && !WorldState.IsCrewSub(enemy.Submarine) &&
-            (enemy.IsHuman || enemy.CurrentHull == null);
+            HomeScope.HostileHere(enemy) && enemy.AITurretPriority > 0f && TurretTarget(Joined(enemy.Submarine), enemy.IsHuman, enemy.CurrentHull != null);
+
+        /// <summary>One of our subs, or our own station connected to the main sub (<see cref="Sheltered"/>).</summary>
+        private static bool Joined(Submarine sub) =>
+            Sheltered(WorldState.IsCrewSub(sub), HomeScope.PlaceOf(sub) == HomePlace.Station,
+                sub != null && Submarine.MainSub is Submarine main && sub.IsConnectedTo(main));
+
+        /// <summary>
+        /// Where the turrets never aim (checked by cwp:selftest): our subs, and our own station while it is docked to us
+        /// (whatever &lt;Home&gt; says). Another outpost or a pirate base we are docked to is as it was in 2.20.5.
+        /// </summary>
+        internal static bool Sheltered(bool crewSub, bool ownStation, bool connected) => crewSub || (ownStation && connected);
+
+        /// <summary>
+        /// The turret target rule on plain values: never in one of our subs or our own station docked to them (2.20.6: a
+        /// hostile human inside the station we are docked to was a turret target, shot at through the station; the fix
+        /// doesn't depend on the &lt;Home&gt; switch); a human anywhere else, a creature only out in the water. Checked by cwp:selftest.
+        /// </summary>
+        internal static bool TurretTarget(bool joined, bool human, bool inHull) => !joined && (human || !inHull);
 
         /// <summary>Where the turret would aim at <paramref name="enemy"/>: its centre, or for a boss its nearest limb in the arc.</summary>
         private static bool AimPoint(Gun g, Character enemy, bool big, out Vector2 aim)

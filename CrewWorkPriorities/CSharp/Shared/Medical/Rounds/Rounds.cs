@@ -203,10 +203,13 @@ namespace CrewWorkPriorities
             if (round != null) { manager.AddObjective(new AIObjectiveRounds(medic, manager)); }
         }
 
-        /// <summary>Who makes the rounds: a managed caregiver aboard who can work, one with a working scanner first, then a real medic.</summary>
+        /// <summary>
+        /// Who makes the rounds: a managed caregiver at home who can work (aboard, or in our station while it is home), one
+        /// aboard first, then one with a working scanner, then a real medic.
+        /// </summary>
         private static Character Caregiver() =>
-            WorldState.caregivers.Where(c => Config.IsManagedBot(c) && c.CurrentHull != null && WorldState.IsCrewSub(c.Submarine))
-                .OrderByDescending(MedicalKnowledge.HasScanner).ThenByDescending(c => c.IsMedic).ThenBy(c => c.ID).FirstOrDefault();
+            WorldState.caregivers.Where(c => Config.IsManagedBot(c) && c.CurrentHull != null && HomeScope.IsHome(c.Submarine))
+                .OrderByDescending(c => WorldState.IsCrewSub(c.Submarine)).ThenByDescending(MedicalKnowledge.HasScanner).ThenByDescending(c => c.IsMedic).ThenBy(c => c.ID).FirstOrDefault();
 
         /// <summary>
         /// A medical job of its own under way: making medicine (salvaging, a batch, taking it out of a machine), drawing
@@ -216,9 +219,9 @@ namespace CrewWorkPriorities
         private static bool OwnJob(Character medic, AIObjectiveManager manager) =>
             MedicalCrafting.Holds(medic) || manager.CurrentObjective is AIObjectiveDrawBlood || manager.CurrentObjective is AIObjectiveBloodTest;
 
-        /// <summary>Not up to a round itself: can't act, not inside our sub, badly hurt (Casualty) or off duty by its own signs.</summary>
+        /// <summary>Not up to a round itself: can't act, not at home (our sub, or our station while it is home), badly hurt (Casualty) or off duty by its own signs.</summary>
         private static bool Unfit(Character medic) =>
-            !WorldState.IsAvailable(medic) || medic.CurrentHull == null || !WorldState.IsCrewSub(medic.Submarine) || Casualty.IsWounded(medic) || Triage.OffDuty(medic);
+            !WorldState.IsAvailable(medic) || medic.CurrentHull == null || !HomeScope.IsHome(medic.Submarine) || Casualty.IsWounded(medic) || Triage.OffDuty(medic);
 
         /// <summary>A player's order other than first aid (that one is 0 with nobody to treat, and outranks the round with someone).</summary>
         private static bool Ordered(AIObjectiveManager manager) =>
@@ -236,7 +239,7 @@ namespace CrewWorkPriorities
         /// <summary>Someone the round looks at (<see cref="Visits"/>).</summary>
         private static bool Counts(Character c, Character medic) =>
             c != null && !c.Removed && c.IsHuman && c.CharacterHealth != null &&
-            Visits(c == medic, !c.IsDead, c.IsOnPlayerTeam, WorldState.IsInside(c, Submarine.MainSub), Triage.Held(c), Patients.IsPlayerPatient(c), Settings.Players);
+            Visits(c == medic, !c.IsDead, c.IsOnPlayerTeam, HomeScope.IsAtHome(c), Triage.Held(c), Patients.IsPlayerPatient(c), Settings.Players);
 
         /// <summary>
         /// Everyone due for a visit by this caregiver now (<see cref="Due"/>), leaving out who it couldn't get to lately and

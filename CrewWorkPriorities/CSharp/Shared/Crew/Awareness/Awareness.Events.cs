@@ -6,7 +6,14 @@ using System.Linq;
 
 namespace CrewWorkPriorities
 {
-    /// <summary>What is going on aboard, whether anyone knows it or not.</summary>
+    /// <summary>
+    /// What is going on at home, whether anyone knows it or not: fires and damaged devices on the sub and, while it is home
+    /// (<see cref="HomeScope.IsHome"/>), in our station; intruders by <see cref="HomeScope.HostileHere(Character)"/>, in the
+    /// station also while it only counts for life support (they are its own then); patients on the sub and in our station
+    /// while it is home (<see cref="HomeScope.StationPatients"/>), and the station's dwellers the crew looks after
+    /// (<see cref="CaredDweller"/>); breaches on the sub and in our station while it is home (damage control's
+    /// counts only ever take the sub's, <see cref="ShipFacts.IsBreach"/>); overheating is the sub's.
+    /// </summary>
     internal static partial class Awareness
     {
         /// <summary>Below this vitality someone is a patient. Set in App/Wiring.cs.</summary>
@@ -14,6 +21,12 @@ namespace CrewWorkPriorities
 
         /// <summary>Needs treatment whatever the vitality says (Neurotrauma's wounds take none). Set in App/Wiring.cs.</summary>
         internal static Func<Character, bool> NeedsCare = c => false;
+
+        /// <summary>
+        /// A dweller of our station the crew looks after (Passengers' dwellers="air" or more, Medical): down or hurt, a
+        /// patient event like a crew member's, while the station counts for life support. Set in App/Wiring.cs.
+        /// </summary>
+        internal static Func<Character, bool> CaredDweller = c => false;
 
         /// <summary>Below this vitality (vanilla's 0 to 100) a conscious patient calls out, heard within shouting distance.</summary>
         private const float CryBelow = 50f;
@@ -24,29 +37,31 @@ namespace CrewWorkPriorities
             float hear = Settings.HearRange;
             foreach (var hull in Hull.HullList)
             {
-                if (hull.FireSources.Count > 0 && WorldState.IsCrewSub(hull.Submarine)) { Touch(Kind.Fire, hull, hull, hull.WorldPosition, hear); }
+                if (hull.FireSources.Count > 0 && HomeScope.IsHome(hull.Submarine)) { Touch(Kind.Fire, hull, hull, hull.WorldPosition, hear); }
             }
             foreach (var gap in Gap.GapList)
             {
-                if (!ShipFacts.IsLeak(gap)) { continue; }
+                // The sub's leaks, and our station's while it is home (2.20.6: its own damage assessment reads them, never the sub's counts).
+                if (!ShipFacts.IsLeak(gap) && !(ShipFacts.IsLeakAt(gap, HomePlace.Station) && HomeScope.IsHome(gap.Submarine))) { continue; }
                 var hull = gap.FlowTargetHull ?? gap.linkedTo.OfType<Hull>().FirstOrDefault();
                 // Water rushing in through the hull is loud; a hole in an inner wall isn't.
                 Touch(Kind.Breach, gap, hull, gap.WorldPosition, gap.IsRoomToRoom ? 0f : hear);
             }
             foreach (var item in Item.RepairableItems)
             {
-                if (item.Removed || !WorldState.IsCrewSub(item.Submarine) || !item.Repairables.Any(r => r.IsBelowRepairThreshold)) { continue; }
+                if (item.Removed || !HomeScope.IsHome(item.Submarine) || !item.Repairables.Any(r => r.IsBelowRepairThreshold)) { continue; }
                 // A device that just broke down sparks and goes silent; a worn one is only noticed by looking.
                 Touch(Kind.Device, item, item.CurrentHull, item.WorldPosition, item.Condition <= 0f ? hear * 0.5f : 0f);
             }
             foreach (var c in Character.CharacterList)
             {
                 if (c.Removed || c.IsDead) { continue; }
-                if (c.IsHuman && c.IsOnPlayerTeam)
+                bool dweller = c.IsHuman && !c.IsOnPlayerTeam && HomeScope.IsDweller(c) && CaredDweller(c);
+                if (c.IsHuman && (c.IsOnPlayerTeam || dweller))
                 {
-                    // Out in the water counts too: a headset reaches the crew.
-                    bool outside = c.Submarine == null && c.CurrentHull == null;
-                    if (!outside && (c.CurrentHull == null || !WorldState.IsCrewSub(c.Submarine))) { continue; }
+                    // Out in the water counts too: a headset reaches the crew (a dweller only in the station's rooms).
+                    bool outside = !dweller && c.Submarine == null && c.CurrentHull == null;
+                    if (!outside && (c.CurrentHull == null || !(dweller ? HomeScope.IsLifeHome(c.Submarine) : PatientPlace(c)))) { continue; }
                     float vitality = AIObjectiveRescueAll.GetVitalityFactor(c);
                     if (c.IsIncapacitated || vitality < CareThreshold(c) || NeedsCare(c))
                     {
@@ -55,7 +70,7 @@ namespace CrewWorkPriorities
                         Touch(Kind.Patient, c, c.CurrentHull, c.WorldPosition, cry);
                     }
                 }
-                else if (WorldState.IsHostile(c) && WorldState.IsInside(c, mainSub))
+                else if (HomeScope.HostileHere(c) && (WorldState.IsAboard(c, mainSub) || (HomeScope.InStation(c) && HomeScope.StationLife)))
                 {
                     float noise = Math.Min(c.AiTarget?.SoundRange ?? 0f, hear * 3f);
                     Touch(Kind.Intruder, c, c.CurrentHull ?? c.AnimController?.CurrentHull, c.WorldPosition, noise);
@@ -75,6 +90,18 @@ namespace CrewWorkPriorities
                 else { pair.Value.Knowers.RemoveWhere(k => k.Removed || k.IsDead); }
             }
             foreach (var key in stale) { events.Remove(key); }
+        }
+
+        /// <summary>
+        /// Where a crew member hurt or down is a patient event: the sub, and our station while it is home
+        /// (<see cref="HomeScope.StationPatients"/>); someone down or out of breath there also on the life tier (left in the
+        /// station after the sub undocked, or with &lt;Home enabled="false"&gt;), so the air help still comes.
+        /// </summary>
+        private static bool PatientPlace(Character c)
+        {
+            var sub = c.Submarine;
+            return HomeScope.PatientHere(WorldState.IsCrewSub(sub), HomeScope.StationPatients && sub != null && sub == HomeScope.Station,
+                HomeScope.IsHome(sub), HomeScope.IsLifeHome(sub), c.IsIncapacitated || c.Oxygen < 0f);
         }
 
         private static void Touch(Kind kind, Entity target, Hull hull, Vector2 position, float noise)
@@ -101,6 +128,7 @@ namespace CrewWorkPriorities
                 crew.Add(c);
                 if (c.SpeechImpediment < 100f && ChatMessage.CanUseRadio(c, out var radio)) { radioOut[c] = radio; }
             }
+            GatherDwellers();
         }
     }
 }

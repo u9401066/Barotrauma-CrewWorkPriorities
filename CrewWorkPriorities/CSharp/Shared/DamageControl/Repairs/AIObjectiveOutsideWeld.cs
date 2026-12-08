@@ -99,7 +99,8 @@ namespace CrewWorkPriorities
         public override bool CheckObjectiveState() => Finished && !Abandon;
 
         private bool Sealed => Leak.Removed || Leak.Open <= 0f;
-        private bool Aboard => character.CurrentHull != null && WorldState.IsCrewSub(character.Submarine);
+        /// <summary>Back inside home: the sub, or our joined station (2.20.6).</summary>
+        private bool Aboard => HomeScope.IsAtHome(character);
 
         private void Evaluate(double now)
         {
@@ -275,7 +276,7 @@ namespace CrewWorkPriorities
             if (destination == null)
             {
                 destination = exit != null && !badHulls.Contains(exit) ? exit : Hull.HullList
-                    .Where(h => !h.Removed && WorldState.IsCrewSub(h.Submarine) && !badHulls.Contains(h) && OutsideRescue.Livable(h))
+                    .Where(h => !h.Removed && HomeScope.IsHome(h.Submarine) && !badHulls.Contains(h) && OutsideRescue.Livable(h))
                     .OrderBy(h => Vector2.DistanceSquared(h.WorldPosition, character.WorldPosition)).FirstOrDefault();
                 if (destination == null) { End(Succeeded, Succeeded ? null : FailReason); return; }
             }

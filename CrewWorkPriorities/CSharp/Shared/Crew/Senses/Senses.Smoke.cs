@@ -51,7 +51,7 @@ namespace CrewWorkPriorities
             if (dt <= 0f) { return; }
             foreach (var hull in Hull.HullList)
             {
-                if (hull.FireSources.Count == 0 || !WorldState.IsCrewSub(hull.Submarine)) { continue; }
+                if (hull.FireSources.Count == 0 || !HomeScope.IsHome(hull.Submarine)) { continue; }
                 // A small fire in a big room smokes it up less: 0.3 for a spark, 1 when it spans the room.
                 float width = 0f;
                 foreach (var fire in hull.FireSources) { width += fire.Size.X; }

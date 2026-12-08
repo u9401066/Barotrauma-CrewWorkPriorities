@@ -55,14 +55,16 @@ namespace CrewWorkPriorities
             }
             if (!WorldState.Holds(Cond.Peace) || DamageControl.Active || WorldState.Boarded) { return; }
             if (!Item.ItemList.Any(i => !i.Removed && i.Prefab.Identifier == Analyser && WorldState.IsCrewSub(i.Submarine ?? i.GetRootInventoryOwner()?.Submarine))) { return; }
+            // The medic stands aboard: it fetches the analyser and a cartridge by name, and vanilla looks only on its side of
+            // the dock (our station's are the station's). Whom it tests may be in our station while it is home, the sub's first.
             var medic = Character.CharacterList.FirstOrDefault(c => c.IsBot && c.IsMedic && Config.IsManagedBot(c) && WorldState.IsAvailable(c) && Loadout.OnOwnSub(c) &&
                 !Casualty.IsWounded(c) && !MedicalKnowledge.NeedsCare(c) && c.AIController is HumanAIController ai &&
                 (ai.ObjectiveManager.CurrentObjective is not AIObjective current || current is AIObjectiveIdle || current.Priority < TestPriority));
             if (medic?.AIController is not HumanAIController medicAi) { return; }
             var target = Character.CharacterList
-                .Where(c => c.IsHuman && c.IsOnPlayerTeam && !c.IsDead && !c.IsUnconscious && c.CurrentHull != null && WorldState.IsCrewSub(c.Submarine) &&
+                .Where(c => c.IsHuman && c.IsOnPlayerTeam && !c.IsDead && !c.IsUnconscious && c.CurrentHull != null && HomeScope.IsHome(c.Submarine) &&
                     Known(c) == null && !(notBefore.TryGetValue(c, out double until) && now < until))
-                .OrderBy(c => Vector2.DistanceSquared(c.WorldPosition, medic.WorldPosition)).FirstOrDefault();
+                .OrderByDescending(c => WorldState.IsCrewSub(c.Submarine)).ThenBy(c => Vector2.DistanceSquared(c.WorldPosition, medic.WorldPosition)).FirstOrDefault();
             if (target == null) { return; }
             var objective = new AIObjectiveBloodTest(medic, medicAi.ObjectiveManager, target, TestPriority);
             medicAi.ObjectiveManager.AddObjective(objective);

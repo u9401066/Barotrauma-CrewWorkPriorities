@@ -281,15 +281,17 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// A medic aboard with time for medicine, not hurt: a free one before one standing by or on its ward round
-        /// (<see cref="DutyOf"/>, which limits what it takes on), then the most skilled. While one carries an ingredient
-        /// it salvaged (<see cref="carrier"/>), only that one.
+        /// A medic at home (aboard, or in our station while it is home: it fetches each ingredient by name and walks to the
+        /// sub's machines) with time for medicine, not hurt: a free one before one standing by or on its ward round
+        /// (<see cref="DutyOf"/>, which limits what it takes on), then one aboard, then the most skilled. While one carries
+        /// an ingredient it salvaged (<see cref="carrier"/>), only that one.
         /// </summary>
         private static Character PickMedic(out Duty duty)
         {
-            var medic = Character.CharacterList.Where(c => c.IsBot && c.IsMedic && Config.IsManagedBot(c) && WorldState.IsAvailable(c) && Loadout.OnOwnSub(c) && (carrier == null || c == carrier) &&
+            var medic = Character.CharacterList.Where(c => c.IsBot && c.IsMedic && Config.IsManagedBot(c) && WorldState.IsAvailable(c) && HomeScope.IsHome(c.Submarine) && (carrier == null || c == carrier) &&
                     !Casualty.IsWounded(c) && !MedicalKnowledge.NeedsCare(c) && DutyOf(c) != null)
-                .OrderBy(c => (int)DutyOf(c).Value).ThenBy(c => c.CurrentHull == null ? 1 : 0).ThenByDescending(c => c.GetSkillLevel(Tags.MedicalSkill)).FirstOrDefault();
+                .OrderBy(c => (int)DutyOf(c).Value).ThenBy(c => c.CurrentHull == null ? 1 : 0).ThenByDescending(c => WorldState.IsCrewSub(c.Submarine))
+                .ThenByDescending(c => c.GetSkillLevel(Tags.MedicalSkill)).FirstOrDefault();
             duty = medic != null && DutyOf(medic) is Duty d ? d : Duty.Free;
             return medic;
         }

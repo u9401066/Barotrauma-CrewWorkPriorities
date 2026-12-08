@@ -74,7 +74,7 @@ namespace CrewWorkPriorities
             }
             if (DamageControl.Active)
             {
-                bool fire = FireFighting.Active && FireFighting.IsAssigned(c);
+                bool fire = FireFighting.Burning && FireFighting.IsAssigned(c);
                 float below = fire ? FireFighting.Priority - 0.1f : Dispatch.DutyPriority - 0.1f;
                 if (DutyFirst(urgent, Casualty.IsWounded(c), AIObjectiveRescueAll.GetVitalityFactor(c), selfCare ?? 0f, c.Bleeding, JobRank(manager, c, fire), below) && (ceiling == null || below < ceiling))
                 {
@@ -102,7 +102,7 @@ namespace CrewWorkPriorities
         /// <summary>For the test harness: its fire-team job or dispatch duty ranks above where its own care would be capped.</summary>
         internal static bool DutyAhead(AIObjectiveManager manager, Character c)
         {
-            bool fire = DamageControl.Active && FireFighting.Active && FireFighting.IsAssigned(c);
+            bool fire = DamageControl.Active && FireFighting.Burning && FireFighting.IsAssigned(c);
             float below = fire ? FireFighting.Priority - 0.1f : Dispatch.DutyPriority - 0.1f;
             return (fire || Dispatch.HasDuty(c)) && JobRank(manager, c, fire) > below;
         }

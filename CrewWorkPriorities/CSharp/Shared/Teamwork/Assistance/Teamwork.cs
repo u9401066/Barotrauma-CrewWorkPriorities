@@ -155,7 +155,8 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The best free managed bot for a job at <paramref name="near"/>: available aboard, not tied to a player order,
+        /// The best free managed bot for a job at <paramref name="near"/>: available at home (aboard, or in our station while
+        /// it is home: the crew helps across the dock), not tied to a player order,
         /// an escort job or a turret post, not already helping, and doing nothing it ranks at <paramref name="priority"/> or
         /// higher; then lowest <paramref name="cost"/> (distance by default, climbing counts double).
         /// </summary>
@@ -163,10 +164,9 @@ namespace CrewWorkPriorities
         {
             Character best = null;
             float bestCost = float.MaxValue;
-            var mainSub = Submarine.MainSub;
             foreach (var c in Character.CharacterList)
             {
-                if (c == except || !c.IsBot || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || c.CurrentHull == null || !WorldState.IsInside(c, mainSub)) { continue; }
+                if (c == except || !c.IsBot || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || c.CurrentHull == null || !HomeScope.IsAtHome(c)) { continue; }
                 if (c.AIController is not HumanAIController ai || IsHelper(c) || Gunnery.HoldsPost(c) || OutsideRescue.IsRescuer(c) || !WorldState.HasHands(c, both: false)) { continue; }
                 // Badly hurt or unfit by Neurotrauma's signs (2.20.0): getting care, not carrying for others.
                 if (Casualty.IsWounded(c) || Triage.OffDuty(c)) { continue; }

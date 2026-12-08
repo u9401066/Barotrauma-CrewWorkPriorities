@@ -112,7 +112,7 @@ namespace CrewWorkPriorities
                     {
                         AllowStealing = false,
                         SpeakIfFails = false,
-                        ItemFilter = i => BuddyAid.Fetchable(i, character, need)
+                        ItemFilter = BuddyAid.FetchFilter(character, need, HomeScope.PlaceOf(Patient.Submarine))
                     },
                     onCompleted: () => RemoveSubObjective(ref getGear),
                     onAbandon: () => Fail($"拿不到{BuddyAid.NeedName(need)}"));

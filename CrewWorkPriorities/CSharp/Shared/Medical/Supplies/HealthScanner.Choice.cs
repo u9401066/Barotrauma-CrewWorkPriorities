@@ -18,7 +18,8 @@ namespace CrewWorkPriorities
             if (!Settings.Enabled || !Config.Enabled || Settings.Priority <= above || c == null || !c.IsBot || !WorldState.IsCaregiver(c)) { return false; }
             if (nextScan.TryGetValue(c, out double next) && now < next) { return false; }
             nextScan[c] = now + ScanInterval;
-            if (c.Inventory is not CharacterInventory inv || c.CurrentHull == null || !Loadout.OnOwnSub(c) || !WorldState.IsAvailable(c)) { return false; }
+            // At home (our station while it is home too): the scanner is the sub's, fetched by name across the dock.
+            if (c.Inventory is not CharacterInventory inv || c.CurrentHull == null || !HomeScope.IsHome(c.Submarine) || !WorldState.IsAvailable(c)) { return false; }
             var current = manager.CurrentObjective;
             if (current != null && current is not AIObjectiveIdle && current.Priority >= Settings.Priority) { return false; }
             var head = inv.GetItemInLimbSlot(InvSlotType.Head);

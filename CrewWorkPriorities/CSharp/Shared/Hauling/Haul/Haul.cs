@@ -73,6 +73,28 @@ namespace CrewWorkPriorities
         /// <summary>Needs the hands (no backpack slot takes it).</summary>
         internal static bool HandsOnly(Item item) => !item.AllowedSlots.Contains(InvSlotType.Any);
 
+        /// <summary>
+        /// The room of our sub nearest to <paramref name="from"/> to come in by: a way in (an airlock, a docking hatch) before
+        /// any other room 40 m nearer, and only rooms that pass <paramref name="also"/> (the departure recall asks for dry
+        /// ones). The hauler's way home, and the way aboard from our station.
+        /// </summary>
+        internal static Hull EntryHull(Vector2 from, Func<Hull, bool> also = null)
+        {
+            Hull best = null;
+            float bestDistance = float.MaxValue;
+            foreach (var hull in Hull.HullList)
+            {
+                if (hull.Removed || !WorldState.IsCrewSub(hull.Submarine) || (also != null && !also(hull))) { continue; }
+                float d = Vector2.DistanceSquared(hull.WorldPosition, from) + (Escort.IsExit(hull) ? 0f : 4000f * 4000f);
+                if (d < bestDistance)
+                {
+                    best = hull;
+                    bestDistance = d;
+                }
+            }
+            return best;
+        }
+
         internal static void Log(Character bot, string text, Color? color = null) =>
             DebugConsole.NewMessage($"[CWP 搬運] {bot.Name}：{text}", color ?? Color.LightGreen);
     }

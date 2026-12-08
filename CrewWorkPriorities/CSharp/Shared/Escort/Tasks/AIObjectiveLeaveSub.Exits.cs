@@ -39,6 +39,12 @@ namespace CrewWorkPriorities
             return Submarine.CheckVisibility(ConvertUnits.ToSimUnits(start), ConvertUnits.ToSimUnits(goal), ignoreLevel: false, ignoreSubs: false, ignoreSensors: true) == null;
         }
 
+        /// <summary>
+        /// A room the bot may leave by (checked by cwp:selftest): from home (the sub, our own station) only a real way out of
+        /// home (the sub and our station joined to it are one), never a hole in a wall; from a wreck or a ruin any room of it.
+        /// </summary>
+        internal static bool ExitAllowed(bool ours, bool isExit, bool hullAtHome, bool hullOnSub) => ours ? isExit && hullAtHome : hullOnSub;
+
         /// <summary>The preferred way out, else the one nearest to the goal (and not too far from the bot), with a clear way to it.</summary>
         private bool PickExit()
         {
@@ -50,12 +56,13 @@ namespace CrewWorkPriorities
             var prefer = preferred?.Invoke();
             Vector2 goal = toward();
             float bestScore = float.MaxValue;
-            // Our sub: its real ways out. A wreck or a ruin: any way to the water, holes in the hull included.
-            bool ours = WorldState.IsCrewSub(sub);
+            // Our sub (and our own station, 2.20.6): its real ways out. A wreck or a ruin: any way to the water, holes in the hull included.
+            bool ours = WorldState.IsCrewSub(sub) || HomeScope.PlaceOf(sub) == HomePlace.Station;
             foreach (var hull in Hull.HullList)
             {
                 if (hull.Removed || hull.Submarine == null || bad.Contains(hull)) { continue; }
-                if (ours ? !Escort.IsExit(hull) || !WorldState.IsCrewSub(hull.Submarine) : hull.Submarine != sub) { continue; }
+                bool home = hull.Submarine == sub || (HomeScope.IsHome(hull.Submarine) && HomeScope.IsHome(sub));
+                if (!ExitAllowed(ours, Escort.IsExit(hull), home, hull.Submarine == sub)) { continue; }
                 if (ai != null && ai.UnreachableHulls.Contains(hull)) { continue; }
                 var gap = SeaGap(hull, holes: !ours);
                 if (gap == null) { continue; }

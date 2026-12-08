@@ -86,7 +86,7 @@ namespace CrewWorkPriorities
         {
             if (d == null) { return "不在了"; }
             if (!d.IsBot) { return "是玩家（只能問，不能抽）"; }
-            if (!Config.IsManagedBot(d) || !WorldState.IsAvailable(d) || !Loadout.OnOwnSub(d)) { return "不在船上或不能動"; }
+            if (!Config.IsManagedBot(d) || !WorldState.IsAvailable(d) || !HomeScope.IsHome(d.Submarine)) { return "不在船上或不能動"; }
             return WhyNotBody(d);
         }
 
@@ -96,7 +96,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static string WhyNotPassenger(Character d)
         {
-            if (!Passengers.IsPassenger(d) || Submarine.MainSub == null || !WorldState.IsInside(d, Submarine.MainSub)) { return "不是船上的乘客"; }
+            if (!Passengers.IsPassenger(d) || Submarine.MainSub == null || !HomeScope.IsAtHome(d)) { return "不是船上的乘客"; }
             if (passengerDrawn.Contains(d)) { return "本回合捐過了"; }
             return WhyNotBody(d);
         }
@@ -113,7 +113,10 @@ namespace CrewWorkPriorities
         private static Affliction Find(Character c, Identifier id) =>
             c?.CharacterHealth?.GetAllAfflictions().Where(a => a.Identifier == id).OrderByDescending(a => a.Strength).FirstOrDefault();
 
-        /// <summary>Who can draw: a medic bot with medical 30 or more right now, aboard and not hurt itself (null: none).</summary>
+        /// <summary>
+        /// Who can draw: a medic bot with medical 30 or more right now, aboard (it fetches an empty pack by name, and vanilla
+        /// looks only on its side of the dock: our station's packs are the station's) and not hurt itself (null: none).
+        /// </summary>
         internal static string WhyNotDrawer(Character m)
         {
             if (m == null || !m.IsBot || !m.IsMedic) { return "不是醫官"; }

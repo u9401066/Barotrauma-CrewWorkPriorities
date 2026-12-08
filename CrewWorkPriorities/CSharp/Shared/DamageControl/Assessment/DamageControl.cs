@@ -179,6 +179,7 @@ namespace CrewWorkPriorities
             claims.Clear();
             deferred.Clear();
             ResetClocks();
+            ResetStation();
         }
 
         public static void Refresh()
@@ -239,6 +240,8 @@ namespace CrewWorkPriorities
                     $"船艙進水了（破洞 {Breaches} 個、{FloodedRooms} 間淹水過半）！大家先穿潛水衣，下水照常搶修。", "cwpflood", 120f, crew: true);
             }
             UpdateCrisis(hulls, dryBase, now);
+            // Our station's own assessment (2.20.6): after the sub's, never mixed into it; the doors read both.
+            RefreshStation();
             DoorControl.Update();
             BuddyAid.Update();
             OutsideRescue.Update();

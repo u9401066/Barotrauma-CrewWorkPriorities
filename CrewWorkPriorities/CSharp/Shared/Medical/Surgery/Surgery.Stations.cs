@@ -92,7 +92,7 @@ namespace CrewWorkPriorities
             return kind;
         }
 
-        /// <summary>Every station on our subs, lying free or attached (not carried, not in a container).</summary>
+        /// <summary>Every station at home (our subs, our station's medbay while it is home), lying free or attached (not carried, not in a container).</summary>
         private static void RefreshStations()
         {
             var old = stations.ToDictionary(s => s.Item);
@@ -100,7 +100,7 @@ namespace CrewWorkPriorities
             if (MedicalKnowledge.Station == null) { return; }
             foreach (var item in Item.ItemList)
             {
-                if (item.Removed || item.ParentInventory != null || item.CurrentHull == null || !WorldState.IsCrewSub(item.Submarine)) { continue; }
+                if (item.Removed || item.ParentInventory != null || item.CurrentHull == null || !HomeScope.IsHome(item.Submarine)) { continue; }
                 if (KindOf(item) is not Kind kind || kind.LieOn) { continue; }
                 var controller = item.GetComponent<Controller>();
                 var s = old.TryGetValue(item, out var was) ? was : new Station { Item = item };
@@ -197,8 +197,8 @@ namespace CrewWorkPriorities
             h.FireSources.Count > 0 ? "起火" : h.WaterPercentage >= 10f ? "進水" : h.OxygenPercentage <= 30f ? "缺氧" : h.LethalPressure > 0f ? "水壓" : "有敵人";
 
         /// <summary>
-        /// The usable station on the patient's sub nearest by vanilla's rescue distance (climbing counts double), or null
-        /// with why not.
+        /// The usable station nearest by vanilla's rescue distance (climbing counts double), a bed in the patient's own
+        /// place (the sub or our station) counting <see cref="HomeScope.SamePlaceBonus"/> closer, or null with why not.
         /// </summary>
         internal static Station BedFor(Character patient, Character carrier, out string why, Need need = null)
         {
@@ -214,7 +214,7 @@ namespace CrewWorkPriorities
                     why ??= not;
                     continue;
                 }
-                float cost = Distance(patient.WorldPosition, Centre(s));
+                float cost = Distance(patient.WorldPosition, Centre(s)) + (HomeScope.PlaceOf(s.Item.Submarine) == HomeScope.PlaceOf(patient.Submarine) ? 0f : HomeScope.SamePlaceBonus);
                 if (cost < bestCost) { (best, bestCost) = (s, cost); }
             }
             if (best != null) { why = null; }

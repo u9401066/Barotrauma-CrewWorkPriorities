@@ -39,7 +39,7 @@ namespace CrewWorkPriorities
                 if (lost || blocked || dry) { failed[post.Gun.Item] = now + FailCooldown; }
                 ReleasePost(bot, reason);
             }
-            var crew = Character.CharacterList.Where(c => Config.IsManagedBot(c) && WorldState.IsAvailable(c) && WorldState.IsInside(c, mainSub) &&
+            var crew = Character.CharacterList.Where(c => Config.IsManagedBot(c) && WorldState.IsAvailable(c) && HomeScope.IsAtHome(c) &&
                 ManagerOf(c) is AIObjectiveManager m && !Escort.HasActiveOrders(m) && !Casualty.IsWounded(c) && !Triage.OffDuty(c)).ToList();
             int reserve = ReserveFor(crew.Count);
             bool Manable(Gun g) => !g.Item.Removed && g.Item.Condition > 0f && !Taken(g, null) && !TurretAmmo.IsDry(g.Item) &&

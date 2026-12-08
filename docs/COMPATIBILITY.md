@@ -22,13 +22,13 @@ CWP stops loading the console shows `Package Error: Crew Work Priorities: Compil
   what they hold and where they are, exits by doors and openings. `cwp_catalog` writes how every item was classified;
   `<Weapon>` in `priorities.xml` fixes a misrecognised weapon. Every area in detail, with what isn't automatic:
   [MOD-ITEMS](MOD-ITEMS.md).
-- **Behaviour only, in isolated patches.** Harmony patches on 82 game methods, all bot behaviour (objective priorities and
+- **Behaviour only, in isolated patches.** Harmony patches on 83 game methods, all bot behaviour (objective priorities and
   validity, combat, rescue, steering, storage). A feature's error is caught and logged without stopping the others;
   a game method that no longer exists only disables that one patch.
 - **Server-side.** All of it runs where the bots are simulated (the server, or single player). Client-only mods
   (rendering, HUD, performance plugins) don't touch it.
 - **Every feature can be switched off** (`enabled="false"` in its section) if it clashes with another mod.
-- **Compatibility report.** At the first round start: `[CWP 相容] CWP 改了 82 個原版方法；…` lists other mods (C# and
+- **Compatibility report.** At the first round start: `[CWP 相容] CWP 改了 83 個原版方法；…` lists other mods (C# and
   Lua) that patch the same methods; `cwp_compat` shows it any time.
 
 ## Tested with

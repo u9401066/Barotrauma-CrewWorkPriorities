@@ -76,15 +76,24 @@ namespace CrewWorkPriorities
             return vitality < Settings.FightVitality ? $"沒有範圍外的站位，生命 {vitality:0}% 不夠在範圍內噴" : "沒有安全的站位";
         }
 
-        /// <summary>Vanilla's fire-fighting loop asks this per room: a managed bot without a fire order leaves the rooms it may not fight.</summary>
+        /// <summary>
+        /// Vanilla's fire-fighting loop asks this per room: a managed bot without a fire order leaves the rooms it may not
+        /// fight. A fire in our station (2.20.6) is life-critical work at home, but during a departure recall only for a bot
+        /// already in the station (<see cref="HomeScope.MayWorkAt"/>, with fire safety off too).
+        /// </summary>
         public static void FireTargetPostfix(Hull hull, Character character, ref bool __result)
         {
-            if (!__result || hull == null || character == null || !On) { return; }
+            if (!__result || hull == null || character == null) { return; }
             try
             {
                 if (!Config.IsManagedBot(character) || character.AIController is not HumanAIController ai) { return; }
                 if (ai.ObjectiveManager.HasOrder<AIObjectiveExtinguishFires>()) { return; }
-                if (MayFight(character, hull)) { return; }
+                if (Config.IsAuthority && !HomeScope.MayWorkAt(character, hull.Submarine, HomeWork.Fire, lifeCritical: true))
+                {
+                    __result = false;
+                    return;
+                }
+                if (!On || MayFight(character, hull)) { return; }
                 __result = false;
                 Refused(character, hull, Containing(hull) ? "圍堵中" : checks.TryGetValue((character, hull), out var known) ? known.Why : "");
             }

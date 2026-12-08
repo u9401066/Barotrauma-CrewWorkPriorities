@@ -157,7 +157,7 @@ namespace CrewWorkPriorities
             }
 
             var patientHull = Patient.CurrentHull;
-            if (patientHull != null && character.CurrentHull != null && WorldState.IsCrewSub(Patient.Submarine) && Accepts(patientHull))
+            if (patientHull != null && character.CurrentHull != null && HomeScope.IsHome(Patient.Submarine) && Accepts(patientHull))
             {
                 Succeed(null);
                 return;
@@ -261,7 +261,7 @@ namespace CrewWorkPriorities
                     AllowGoingOutside = true,
                     SpeakIfFails = false,
                     // From just outside a small hatch room it's close enough to the centre: that isn't in yet.
-                    requiredCondition = () => character.CurrentHull != null && WorldState.IsCrewSub(character.Submarine)
+                    requiredCondition = () => character.CurrentHull != null && HomeScope.IsHome(character.Submarine)
                 },
                 onCompleted: () =>
                 {
@@ -287,7 +287,7 @@ namespace CrewWorkPriorities
         /// <summary>Patient is in a proper room, or in the room it was dragged to as long as that is livable.</summary>
         private bool Accepts(Hull hull) => OutsideRescue.Settled(hull) || (arrived && OutsideRescue.Livable(hull));
 
-        /// <summary>The proper room (no airlock, dry) nearest to the patient; any livable room if there is none.</summary>
+        /// <summary>The proper room at home (no airlock, dry; the sub, or our station while it is home) nearest to the patient; any livable room if there is none.</summary>
         private Hull PickDestination()
         {
             var ai = HumanAIController;
@@ -295,7 +295,7 @@ namespace CrewWorkPriorities
             float bestScore = float.MaxValue;
             foreach (var hull in Hull.HullList)
             {
-                if (hull.Removed || !WorldState.IsCrewSub(hull.Submarine) || badHulls.Contains(hull) || ai.UnreachableHulls.Contains(hull)) { continue; }
+                if (hull.Removed || !HomeScope.IsHome(hull.Submarine) || badHulls.Contains(hull) || ai.UnreachableHulls.Contains(hull)) { continue; }
                 if (!OutsideRescue.Livable(hull)) { continue; }
                 float score = Vector2.Distance(hull.WorldPosition, Patient.WorldPosition);
                 if (!OutsideRescue.Settled(hull)) { score += 100000f; }

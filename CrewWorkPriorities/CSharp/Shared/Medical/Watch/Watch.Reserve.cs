@@ -59,7 +59,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool Keeps(Character patient, Character user, Limb limb, Identifier item)
         {
-            if (!On || Settings.Reserve <= 0 || patient?.CharacterHealth == null || Passengers.IsPassenger(patient)) { return false; }
+            if (!On || Settings.Reserve <= 0 || patient?.CharacterHealth == null || Passengers.IsCared(patient)) { return false; }
             bool needed = Needed(InDanger(patient, user), patient.IsIncapacitated, false, false, MedicalKnowledge.MinorHere(patient.CharacterHealth, limb, item));
             return Kept(Aboard(item), Settings.Reserve, MedicalKnowledge.IsDevice(item), needed);
         }
@@ -70,7 +70,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static void Reserve(Character patient, Character user, CharacterHealth health, Limb limb, Dictionary<Identifier, float> suitability)
         {
-            if (!On || Settings.Reserve <= 0 || suitability.Count == 0 || patient == null || Passengers.IsPassenger(patient)) { return; }
+            if (!On || Settings.Reserve <= 0 || suitability.Count == 0 || patient == null || Passengers.IsCared(patient)) { return; }
             // The cheap part first: most items aren't down to their last (asked every half second per rescuer).
             List<(Identifier Item, int Aboard)> last = null;
             foreach (var (item, value) in suitability)

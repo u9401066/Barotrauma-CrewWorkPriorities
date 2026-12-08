@@ -59,7 +59,7 @@ namespace CrewWorkPriorities
             if (mainSub == null) { return; }
             Follow(now);
             bool leaving = now < closeNowUntil;
-            bool port = WorldState.Docked && WorldState.AtOutpost && !leaving;
+            bool port = WorldState.Docked && (WorldState.AtOutpost || WorldState.AtHome) && !leaving;
             foreach (var door in Door.DoorList)
             {
                 if (door?.Item == null || door.Item.Removed || jobs.ContainsKey(door)) { continue; }
@@ -85,7 +85,7 @@ namespace CrewWorkPriorities
             urgent = false;
             if (!door.IsOpen) { return "關著"; }
             if (door.IsBroken || door.IsJammed || door.IsStuck) { return "壞了或卡死"; }
-            if (!WorldState.IsCrewSub(door.Item.Submarine)) { return "不是我們的船"; }
+            if (!HomeScope.IsHome(door.Item.Submarine)) { return "不是我們的船"; }
             bool wayOut = IsWayOut(door);
             // Subs mark their docking hatches so that nobody shuts them on a docked sub; to the open sea that doesn't hold.
             if (door.BotsShouldKeepOpen && !wayOut) { return "設定成保持打開"; }
@@ -109,7 +109,7 @@ namespace CrewWorkPriorities
                 nearest = d;
                 outside = c;
             }
-            bool threat = Character.CharacterList.Any(c => WorldState.IsHostile(c) && !c.IsIncapacitated && c.Enabled && c.CurrentHull == null &&
+            bool threat = Character.CharacterList.Any(c => HomeScope.HostileHere(c) && !c.IsIncapacitated && c.Enabled && c.CurrentHull == null &&
                 Vector2.DistanceSquared(c.WorldPosition, at) < ThreatRange * ThreatRange);
             var room = Inside(door);
             urgent = threat || (room != null && !room.IsWetRoom && !Escort.IsExit(room));
@@ -187,7 +187,7 @@ namespace CrewWorkPriorities
             float bestScore = PatrolRange;
             foreach (var c in Character.CharacterList)
             {
-                if (!Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || c.CurrentHull == null || !WorldState.IsCrewSub(c.Submarine) || c.LockHands) { continue; }
+                if (!Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || c.CurrentHull == null || !HomeScope.IsHome(c.Submarine) || c.LockHands) { continue; }
                 if (c.AIController is not HumanAIController ai || jobs.Values.Any(j => j.Bot == c)) { continue; }
                 if (Escort.HasActiveOrders(ai.ObjectiveManager) || Casualty.IsWounded(c) || FireFighting.IsAssigned(c) || Gunnery.HoldsPost(c) ||
                     OutsideRescue.IsRescuer(c) || SelfRescue.IsBreaching(c) || ReactorFuel.IsRefueling(c)) { continue; }

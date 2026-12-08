@@ -63,9 +63,15 @@ namespace CrewWorkPriorities
             return boxes.TryGetValue(root, out var box) ? box : null;
         }
 
-        /// <summary>What vanilla's search would accept as a container to walk to.</summary>
-        private static bool Searchable(Item i, Character character, Item item, IEnumerable<Item> ignored)
+        /// <summary>
+        /// What vanilla's search would accept as a container to walk to, and the ownership boundary allows for a thing of
+        /// <paramref name="origin"/> (<see cref="HomeScope.MayStore(HomePlace, Item)"/>: never the other home place's, never
+        /// Home &amp; Harbor's machines or pens). <paramref name="place"/>: a container of that home place (the carry-back)
+        /// instead of one where the item is now.
+        /// </summary>
+        private static bool Searchable(Item i, Character character, Item item, IEnumerable<Item> ignored, HomePlace origin, HomePlace? place = null)
         {
+            if (!HomeScope.MayStore(origin, i)) { return false; }
             if (i == item || i.RootContainer == item || i.Removed || i.Illegitimate) { return false; }
             // A duffel bag left on the floor is to be emptied (the floor sweep does), never filled.
             if (i.HasTag(DespawnContainer) || (i.RootContainer?.HasTag(DespawnContainer) ?? false)) { return false; }
@@ -76,8 +82,16 @@ namespace CrewWorkPriorities
             if (i.CurrentHull.FireSources.Count > 0 || FireSafety.InDanger(i.WorldPosition, FireSafety.Settings.Standoff, i.CurrentHull)) { return false; }
             // Nor into the reach of something that irradiates (Hazards, 2.20.1: 119 trips to the cabinets next to a fuel rod).
             if (Hazards.KeepsOut(character, i.WorldPosition, i.CurrentHull)) { return false; }
-            var sub = item.Submarine ?? character.Submarine;
-            if (sub != null && !sub.IsEntityFoundOnThisSub(i, includingConnectedSubs: true)) { return false; }
+            if (place is HomePlace wanted)
+            {
+                var here = character.Submarine;
+                if (HomeScope.PlaceOf(i.Submarine) != wanted || here == null || (i.Submarine != here && !here.IsConnectedTo(i.Submarine))) { return false; }
+            }
+            else
+            {
+                var sub = item.Submarine ?? character.Submarine;
+                if (sub != null && !sub.IsEntityFoundOnThisSub(i, includingConnectedSubs: true)) { return false; }
+            }
             if (character.IsItemTakenBySomeoneElse(i)) { return false; }
             var owner = i.GetRootInventoryOwner();
             if (owner is Character) { return false; }
@@ -101,12 +115,20 @@ namespace CrewWorkPriorities
         /// <summary>
         /// Prefix of the static <see cref="HumanAIController.FindSuitableContainer(Character, Item, List{Item}, ref int, out Item)"/>
         /// (vanilla cleanup, tidying and unequipping all go through it): for managed bots aboard our sub the zone decides
-        /// among the containers vanilla would accept. Picks at once instead of vanilla's 100 items per frame.
+        /// among the containers vanilla would accept. Picks at once instead of vanilla's 100 items per frame. The ownership
+        /// boundary comes first, before any way back to vanilla (a lint keeps it so): a thing of the other home place is
+        /// "searched, nothing here" whatever &lt;Storage&gt; says (<see cref="Ownership.Refuses"/>, its own guard runs ahead too).
         /// </summary>
         public static bool FindContainerPrefix(Character character, Item containableItem, List<Item> ignoredItems, ref int itemIndex, ref Item suitableContainer, ref bool __result)
         {
             try
             {
+                if (Ownership.Refuses(character, containableItem))
+                {
+                    suitableContainer = null;
+                    __result = true;
+                    return false;
+                }
                 if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority || character == null || containableItem == null) { return true; }
                 if (!Config.IsManagedBot(character) || character.AIController is not HumanAIController ai || !WorldState.IsCrewSub(character.Submarine)) { return true; }
                 double now = Timing.TotalTime;
@@ -140,15 +162,23 @@ namespace CrewWorkPriorities
         internal static Item ContainerFor(Character character, Item item, List<Item> ignored = null) =>
             Settings.Enabled && character != null && item != null ? Pick(character, item, ignored, out _) : null;
 
-        private static Item Pick(Character character, Item containableItem, List<Item> ignoredItems, out bool loose)
+        /// <summary>
+        /// A container of home place <paramref name="place"/> for the item, wherever the bot stands now (the carry-back: back
+        /// to the place it came from). Not tied to &lt;Storage enabled&gt;: the ownership boundary is always on.
+        /// </summary>
+        internal static Item ContainerIn(Character character, Item item, HomePlace place) =>
+            character != null && item != null && place != HomePlace.Away ? Pick(character, item, null, out _, place) : null;
+
+        private static Item Pick(Character character, Item containableItem, List<Item> ignoredItems, out bool loose, HomePlace? place = null)
         {
             EnsureMap(Timing.TotalTime);
             var want = ZoneOf(containableItem.Prefab);
+            var origin = HomeScope.Origin(containableItem);
             Item best = null;
             float bestScore = 0f;
             foreach (var i in Item.ContainerItems)
             {
-                if (i.GetComponent<ItemContainer>() is not ItemContainer component || !Searchable(i, character, containableItem, ignoredItems)) { continue; }
+                if (i.GetComponent<ItemContainer>() is not ItemContainer component || !Searchable(i, character, containableItem, ignoredItems, origin, place)) { continue; }
                 float score = Score(i, component, containableItem, character, want, withDistance: true);
                 if (score > bestScore)
                 {
@@ -163,7 +193,7 @@ namespace CrewWorkPriorities
             {
                 foreach (var box in boxes.Values)
                 {
-                    if (!Searchable(box.Item, character, containableItem, ignoredItems)) { continue; }
+                    if (!Searchable(box.Item, character, containableItem, ignoredItems, origin, place)) { continue; }
                     float score = LooseScore(box, containableItem, character, want);
                     if (score > bestScore)
                     {

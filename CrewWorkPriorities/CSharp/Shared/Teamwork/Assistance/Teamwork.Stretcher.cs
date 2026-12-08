@@ -5,7 +5,7 @@ using System.Linq;
 
 namespace CrewWorkPriorities
 {
-    /// <summary>The downed carried to a medic or to a safe room.</summary>
+    /// <summary>The downed carried to a medic or to a safe room, at home (aboard, and in our station while it is home).</summary>
     internal static partial class Teamwork
     {
         private static void ScanStretcher(Submarine mainSub, double now)
@@ -14,7 +14,7 @@ namespace CrewWorkPriorities
             foreach (var patient in Character.CharacterList)
             {
                 if (patient.Removed || patient.IsDead || !patient.IsIncapacitated || !patient.IsHuman) { continue; }
-                if (!(patient.IsOnPlayerTeam || Passengers.IsPassenger(patient)) || patient.CurrentHull == null || !WorldState.IsInside(patient, mainSub)) { continue; }
+                if (!(patient.IsOnPlayerTeam || Passengers.IsPassenger(patient)) || patient.CurrentHull == null || !HomeScope.IsAtHome(patient)) { continue; }
                 if (patient.SelectedBy != null || Surgery.Operating(patient)) { continue; }
                 // By a treatment bed already, or on the way there (Surgery): left alone; one pushed out of range is not, and
                 // neither is one whose room by the bed turned deadly (fire, flood: out of there first).
@@ -77,7 +77,7 @@ namespace CrewWorkPriorities
             // The medic is treating someone else: bring the patient there (a treatment station). Not for convenience
             // through water or danger (the patient lies with the head at the floor): only out of a room that is killing them.
             var busy = Caregivers().Select(m => (m, MedicDuty.RescueTarget((HumanAIController)m.AIController))).FirstOrDefault(x => x.Item2 != null && x.Item2 != patient).m;
-            if (busy?.CurrentHull != null && busy.CurrentHull != here && Safe(busy.CurrentHull) && WorldState.IsCrewSub(busy.CurrentHull.Submarine) &&
+            if (busy?.CurrentHull != null && busy.CurrentHull != here && Safe(busy.CurrentHull) && HomeScope.IsHome(busy.CurrentHull.Submarine) &&
                 (deadly || Surgery.DragRouteSafe(patient, null, busy.CurrentHull, busy.CurrentHull, out _)))
             {
                 why = $"醫師 {busy.Name} 正在 {busy.CurrentHull.DisplayName?.Value} 治療別人";
@@ -93,8 +93,11 @@ namespace CrewWorkPriorities
             if (deadly)
             {
                 why = "這裡會要命";
-                return Hull.HullList.Where(h => h != here && WorldState.IsCrewSub(h.Submarine) && Safe(h) && OutsideRescue.Settled(h))
-                    .OrderBy(h => Vector2.DistanceSquared(h.WorldPosition, patient.WorldPosition)).FirstOrDefault();
+                // The nearest safe room at home, the patient's own place first (HomeScope.RankBreathable, as the drag to air).
+                var place = HomeScope.PlaceOf(patient.Submarine);
+                return Hull.HullList.Where(h => h != here && HomeScope.IsHome(h.Submarine) && Safe(h) && OutsideRescue.Settled(h))
+                    .OrderBy(h => HomeScope.RankBreathable(Vector2.Distance(h.WorldPosition, patient.WorldPosition), HomeScope.PlaceOf(h.Submarine) == place, h.OxygenPercentage, 0f, false))
+                    .FirstOrDefault();
             }
             return null;
         }

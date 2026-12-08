@@ -292,7 +292,7 @@ namespace CrewWorkPriorities
             var target = pass?.Targets.FirstOrDefault(t => t.Item == item);
             if (target == null)
             {
-                var medic = Character.CharacterList.Where(c => c.IsMedic && Config.IsManagedBot(c) && Loadout.OnOwnSub(c))
+                var medic = Character.CharacterList.Where(c => c.IsMedic && Config.IsManagedBot(c) && HomeScope.IsHome(c.Submarine))
                     .OrderByDescending(c => c.GetSkillLevel(Tags.MedicalSkill)).FirstOrDefault();
                 if (medic == null) { return null; }
                 var (fabs, decons) = Fabrication.Machines();

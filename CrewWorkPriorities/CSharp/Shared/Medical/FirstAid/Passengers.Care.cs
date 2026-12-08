@@ -79,7 +79,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static void Ration(Character p, Character medic, Dictionary<Identifier, float> suitability)
         {
-            if (examining || !Settings.Report || suitability.Count == 0 || !IsPassenger(p) || medic == p) { return; }
+            if (examining || !Settings.Report || suitability.Count == 0 || !IsCared(p) || medic == p) { return; }
             bool urgent = Urgent(p);
             if (medic.CanInteractWith(p)) { Examine(p, medic, urgent); }
             if (urgent || Settings.Reserve <= 0) { return; }
@@ -102,7 +102,7 @@ namespace CrewWorkPriorities
         /// engine asks before a first step: no bandage goes on for a cast the crew keeps.
         /// </summary>
         internal static bool Keeps(Character p, Character medic, Identifier item) =>
-            Settings.Report && Settings.Reserve > 0 && medic != p && IsPassenger(p) && !Urgent(p) &&
+            Settings.Report && Settings.Reserve > 0 && medic != p && IsCared(p) && !Urgent(p) &&
             Rationed(MedicalKnowledge.CountAboard(item), Settings.Reserve, MedicalKnowledge.IsDevice(item));
 
         /// <summary>
@@ -136,9 +136,10 @@ namespace CrewWorkPriorities
             string problems = fresh.Count == 0 ? "沒有要處理的傷病" : string.Join("、", fresh.Take(Listed).Select(Line)) + (fresh.Count > Listed ? $" 等 {fresh.Count} 項" : "");
             string plan = urgent ? "現在就搶救。"
                 : Settings.Reserve > 0 ? $"不危急時只用船上有剩的藥（每樣留 {Settings.Reserve} 份給船員），危急才全力搶救。" : "";
+            string who = IsPassenger(p) ? "乘客" : "居民";
             string text = first
-                ? $"看過乘客{p.DisplayName}了（生命 {AIObjectiveRescueAll.GetVitalityFactor(p):0}%）：{problems}。{when}{plan}{MedicalKnowledge.HoldOption()}"
-                : $"乘客{p.DisplayName}有新狀況：{problems}。{when}";
+                ? $"看過{who}{p.DisplayName}了（生命 {AIObjectiveRescueAll.GetVitalityFactor(p):0}%）：{problems}。{when}{plan}{MedicalKnowledge.HoldOption()}"
+                : $"{who}{p.DisplayName}有新狀況：{problems}。{when}";
             DebugConsole.NewMessage($"[CWP 乘客] {medic.Name} 評估 {p.Name}（{(urgent ? "危急" : "不危急")}，生命 {AIObjectiveRescueAll.GetVitalityFactor(p):0}%）：" +
                 $"{(found.Count == 0 ? "沒有要處理的" : string.Join("、", found.Select(Line)))}", Color.LightGreen);
             Speech.Say(medic, Talk.Report, Topic.Passenger, text, $"cwppassengerchart{p.ID}", 60f, crew: true);

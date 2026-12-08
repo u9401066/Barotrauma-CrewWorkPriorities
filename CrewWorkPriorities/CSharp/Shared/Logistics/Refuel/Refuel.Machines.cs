@@ -6,21 +6,19 @@ using System.Linq;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// The outpost's machines: which container is the fuel slot, what may go in (read from the machine's own containable
-    /// rules, never from item names), how full it is, how fast it burns (measured, so another mod's machine works the
-    /// same), and the spares that fit, listed by one pass over the items at most every few seconds.
+    /// Home's machines: which container is the fuel slot, what may go in (read from the machine's own containable rules,
+    /// never from item names), how full it is, how fast it burns (measured, so another mod's machine works the same), and
+    /// how it stands this second (<see cref="Assess"/>).
     /// </summary>
-    internal static partial class HomePort
+    internal static partial class Refuel
     {
         private static readonly Identifier RefuelableTag = "refuelableitem".ToIdentifier();
         /// <summary>The burn is measured over at least this long (the dispenser burns 2.5 % in it, the generator 1 %).</summary>
         private const double SampleTime = 10.0;
         /// <summary>Faster than this (% a second) isn't a burn: someone changed the item by hand.</summary>
         private const float MaxRate = 5f;
-        /// <summary>The spare list is rebuilt at most this often.</summary>
-        private const double SparesInterval = 5.0;
 
-        /// <summary>One refuelable machine of the outpost and what is known about its burn.</summary>
+        /// <summary>One refuelable machine of home and what is known about its burn.</summary>
         private sealed class Machine
         {
             public Item Item;
@@ -37,17 +35,34 @@ namespace CrewWorkPriorities
             public int Fails;
             /// <summary>The last "can't" line, so it is logged once until something changes.</summary>
             public string Note;
+            /// <summary>The sub it is on (the station is one too).</summary>
+            public Submarine Sub => Item.Submarine;
+            /// <summary>Which home place it is: the sub or the station.</summary>
+            public HomePlace Place => HomeScope.PlaceOf(Item.Submarine);
         }
 
-        /// <summary>A loose spare that fits some machine, and where it is.</summary>
-        private sealed class Spare
+        /// <summary>How a machine stands this second (worked out once per tick, the burn measured with it).</summary>
+        private readonly struct State
         {
-            public Item Item;
-            public bool AtOutpost;
+            public readonly float Level;
+            public readonly Item Worst;
+            public readonly float Left;
+            public readonly bool Critical;
+            public readonly bool Due;
+            /// <summary>The upkeep looks after it now (<see cref="Wanted"/>).</summary>
+            public readonly bool Wanted;
+
+            public State(float level, Item worst, float left, bool critical, bool due, bool wanted)
+            {
+                Level = level;
+                Worst = worst;
+                Left = left;
+                Critical = critical;
+                Due = due;
+                Wanted = wanted;
+            }
         }
 
-        private static readonly List<Spare> spares = new List<Spare>();
-        private static double sparesAt = double.NegativeInfinity;
         /// <summary>Per machine kind and item kind: does it fit (the containable rules only depend on the prefabs).</summary>
         private static readonly Dictionary<(ItemPrefab, ItemPrefab), bool> fitCache = new Dictionary<(ItemPrefab, ItemPrefab), bool>();
 
@@ -119,57 +134,20 @@ namespace CrewWorkPriorities
             machine.Container.Inventory.AllItems.Where(i => Fits(machine, i.Prefab)).OrderByDescending(i => i.ConditionPercentage).FirstOrDefault();
 
         /// <summary>
-        /// Every loose item that fits one of the machines, at the outpost or aboard our subs: not in anyone's hands, not in a
-        /// machine or in gear (a suit's tank, a cutter's), not in a container bots mustn't take from. One pass at most every
-        /// <see cref="SparesInterval"/> seconds, an item kind checked once.
+        /// The machine this second: its level and burn, whether it is due, life-critical (people on its sub and their air
+        /// failing or the source running out) and wanted (<see cref="Wanted"/>). A broken or gone machine is never due.
         /// </summary>
-        private static void RefreshSpares(double now)
+        private static State Assess(Machine machine, double now)
         {
-            if (now - sparesAt < SparesInterval && now >= sparesAt) { return; }
-            sparesAt = now;
-            spares.Clear();
-            if (machines.Count == 0) { return; }
-            foreach (var item in Item.ItemList)
-            {
-                if (item.Removed || !machines.Any(m => Fits(m, item.Prefab))) { continue; }
-                if (item.Illegitimate || item.GetRootInventoryOwner() is Character) { continue; }
-                var sub = item.Submarine;
-                bool atOutpost = sub != null && sub == outpost;
-                if (!atOutpost && !WorldState.IsCrewSub(sub)) { continue; }
-                var holder = item.Container;
-                if (holder != null && (holder.HasTag(RefuelableTag) || holder.HasTag(Tags.DontTakeItems) || holder.HasTag(Tags.DontTakeItemsUnlessEmergency) ||
-                    !(Storage.IsStorageLike(holder) || Storage.IsRefiller(holder, false) || holder.GetComponent<Pickable>() == null)))
-                {
-                    continue;
-                }
-                spares.Add(new Spare { Item = item, AtOutpost = atOutpost });
-            }
-        }
-
-        /// <summary>Usable spares at the outpost for oxygen machines and for the others (the arrival report and the readiness line).</summary>
-        private static (int Oxygen, int Fuel, string OxygenName, string FuelName) CountSpares(double now)
-        {
-            RefreshSpares(now);
-            int oxygen = 0, fuel = 0;
-            var oxygenNames = new Dictionary<string, int>();
-            var fuelNames = new Dictionary<string, int>();
-            foreach (var spare in spares)
-            {
-                if (!spare.AtOutpost || spare.Item.Removed) { continue; }
-                float condition = spare.Item.ConditionPercentage;
-                if (machines.Any(m => m.Oxygen && Fits(m, spare.Item.Prefab)) && SpareWorth(condition, 0f, Settings.Oxygen))
-                {
-                    oxygen++;
-                    oxygenNames[spare.Item.Name] = oxygenNames.TryGetValue(spare.Item.Name, out int n) ? n + 1 : 1;
-                }
-                else if (machines.Any(m => !m.Oxygen && Fits(m, spare.Item.Prefab)) && SpareWorth(condition, 0f, Settings.Fuel))
-                {
-                    fuel++;
-                    fuelNames[spare.Item.Name] = fuelNames.TryGetValue(spare.Item.Name, out int n) ? n + 1 : 1;
-                }
-            }
-            string Most(Dictionary<string, int> names, string fallback) => names.Count == 0 ? fallback : names.OrderByDescending(p => p.Value).First().Key;
-            return (oxygen, fuel, Most(oxygenNames, "氧氣瓶"), Most(fuelNames, "燃料"));
+            if (machine.Item.Removed || machine.Container.Inventory == null) { return default; }
+            float level = FuelLevel(machine, out var worst);
+            Measure(machine, Burning(machine), now);
+            float left = SecondsLeft(level, machine.Rate);
+            float threshold = Threshold(machine);
+            bool failing = AirFailingOn(machine.Sub);
+            bool critical = Critical(machine.Oxygen, PeopleOn(machine.Sub), failing, level, threshold, left, Settings.Lead);
+            bool due = machine.Item.Condition > 0f && Due(level, threshold, machine.Oxygen, failing, left, Settings.Lead);
+            return new State(level, worst, left, critical, due, Wanted(machine.Place, Settings.Station, Settings.Sub, critical));
         }
 
         /// <summary>"製氧箱 氧氣罐 12%（約 0.8 分鐘）" for the reports.</summary>
@@ -178,7 +156,8 @@ namespace CrewWorkPriorities
             float level = FuelLevel(machine, out _);
             var item = Burning(machine);
             float left = SecondsLeft(level, machine.Rate);
-            string time = level <= 0f ? "空了" : float.IsPositiveInfinity(left) ? (machine.Rate <= 0f && machine.Sampled != null && Timing.TotalTime - hereSince > SampleTime * 2 ? "沒在燒" : "耗用還沒量到")
+            bool measuredLongEnough = machine.Place != HomePlace.Station || Timing.TotalTime - stationSince > SampleTime * 2;
+            string time = level <= 0f ? "空了" : float.IsPositiveInfinity(left) ? (machine.Rate <= 0f && machine.Sampled != null && measuredLongEnough ? "沒在燒" : "耗用還沒量到")
                 : $"約 {left / 60f:0.#} 分鐘";
             return $"{machine.Item.Name} {(item != null ? $"{item.Name} " : "")}{level:0}%（{time}）";
         }

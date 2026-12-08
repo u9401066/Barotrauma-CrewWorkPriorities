@@ -83,19 +83,28 @@ namespace CrewWorkPriorities
             return false;
         }
 
-        /// <summary>Tank shelves, oxygen generators and charging docks of our sub (any mod using vanilla's tags).</summary>
+        /// <summary>
+        /// Tank shelves, oxygen generators and charging docks at home (any mod using vanilla's tags): our sub's, and our
+        /// station's while it is joined (a spent station tank tops up on the station's own shelf; who may use which is
+        /// the ownership boundary's, <see cref="HomeScope.MayStore(HomePlace, Item)"/>).
+        /// </summary>
         internal static IEnumerable<Item> Refillers(bool battery) =>
-            Item.ContainerItems.Where(i => !i.Removed && IsRefiller(i, battery) && i.CurrentHull != null && WorldState.IsCrewSub(i.Submarine));
+            Item.ContainerItems.Where(i => !i.Removed && IsRefiller(i, battery) && i.CurrentHull != null && HomeScope.IsHome(i.Submarine));
 
-        /// <summary>The nearest shelf/dock of the right kind with room for <paramref name="item"/> that the bot may use.</summary>
+        /// <summary>
+        /// The nearest shelf/dock of the right kind with room for <paramref name="item"/> that the bot may use, in the item's
+        /// own home place (a spent station tank never goes onto the sub's shelf, nor the reverse).
+        /// </summary>
         internal static Item NearestRefiller(Item item, bool battery, Character character, Vector2 from)
         {
             Item best = null;
             float bestDistance = float.MaxValue;
+            var origin = HomeScope.Origin(item);
             foreach (var refiller in Refillers(battery))
             {
                 var container = refiller.GetComponent<ItemContainer>();
                 if (container == null || !refiller.HasAccess(character) || !refiller.IsInteractable(character) || !container.Inventory.CanBePut(item)) { continue; }
+                if (!HomeScope.MayStore(origin, refiller)) { continue; }
                 if (!container.ShouldBeContained(item, out _)) { continue; }
                 float distance = Vector2.DistanceSquared(from, refiller.WorldPosition);
                 if (distance >= bestDistance) { continue; }
@@ -155,7 +164,8 @@ namespace CrewWorkPriorities
                 var container = refiller.GetComponent<ItemContainer>();
                 if (container?.Inventory == null || !refiller.HasAccess(character) || !refiller.IsInteractable(character)) { continue; }
                 if (!container.ShouldBeContained(spent, out _)) { continue; }
-                var full = container.Inventory.AllItems.FirstOrDefault(i => Storage.IsRefillable(i, out bool kind) && kind == battery && i.ConditionPercentage >= 99f && Movable(i, character, now));
+                var full = container.Inventory.AllItems.FirstOrDefault(i => Storage.IsRefillable(i, out bool kind) && kind == battery && i.ConditionPercentage >= 99f &&
+                    Movable(i, character, now) && HomeScope.MayStore(i, cabinet.Item));
                 if (full == null || !cabinet.Container.Inventory.CanBePut(full)) { continue; }
                 return new Move
                 {
@@ -213,9 +223,11 @@ namespace CrewWorkPriorities
         {
             Box best = null;
             float bestScore = minScore;
+            var origin = HomeScope.Origin(item);
             foreach (var box in boxes.Values)
             {
                 if (box.Zone != want || box.Mobile || box.Item.Removed || !box.Item.IsInteractable(character)) { continue; }
+                if (!HomeScope.MayStore(origin, box.Item)) { continue; }
                 float score = Score(box.Item, box.Container, item, character, want, withDistance: false);
                 if (score > bestScore)
                 {

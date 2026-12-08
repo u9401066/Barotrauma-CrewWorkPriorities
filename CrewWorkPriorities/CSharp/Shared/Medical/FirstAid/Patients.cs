@@ -15,8 +15,8 @@ namespace CrewWorkPriorities
         /// <summary>A human not run by the AI: the player (or a crewmate whose AI is switched off).</summary>
         internal static bool IsPlayerPatient(Character c) => c != null && c.IsHuman && !c.IsDead && !c.IsBot;
 
-        /// <summary>Cared for like the player (thresholds, nearest helper): players and escort-mission passengers.</summary>
-        internal static bool IsVipPatient(Character c) => IsPlayerPatient(c) || Passengers.IsPassenger(c);
+        /// <summary>Cared for like the player (thresholds, nearest helper): players, escort-mission passengers and dwellers under dwellers="care".</summary>
+        internal static bool IsVipPatient(Character c) => IsPlayerPatient(c) || Passengers.IsCared(c);
 
         /// <summary>Down, infected, fading or badly hurt; never while paused in a stasis bag (nothing can be done then).</summary>
         internal static bool IsUrgentPatient(Character c)

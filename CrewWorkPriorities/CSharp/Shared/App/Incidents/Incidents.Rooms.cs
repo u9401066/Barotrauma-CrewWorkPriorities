@@ -6,7 +6,7 @@ using System.Linq;
 
 namespace CrewWorkPriorities
 {
-    /// <summary>Rooms filling up or running out of air, and jobs nobody covers.</summary>
+    /// <summary>Rooms filling up or running out of air at home (our station's while it is home, tagged [站]), and jobs nobody covers.</summary>
     internal static partial class Incidents
     {
         private static bool Starved(Powered device) =>
@@ -14,12 +14,12 @@ namespace CrewWorkPriorities
 
         private static void UpdateHulls()
         {
-            var hulls = Hull.HullList.Where(h => !h.IsWetRoom && WorldState.IsCrewSub(h.Submarine)).ToList();
+            var hulls = Hull.HullList.Where(h => !h.IsWetRoom && HomeScope.IsHome(h.Submarine)).ToList();
             var pumps = new List<Pump>();
             var oxygen = new List<OxygenGenerator>();
             foreach (var item in Item.ItemList)
             {
-                if (item.Removed || !WorldState.IsCrewSub(item.Submarine)) { continue; }
+                if (item.Removed || !HomeScope.IsHome(item.Submarine)) { continue; }
                 if (item.GetComponent<Pump>() is Pump pump) { pumps.Add(pump); }
                 if (item.GetComponent<OxygenGenerator>() is OxygenGenerator generator) { oxygen.Add(generator); }
             }

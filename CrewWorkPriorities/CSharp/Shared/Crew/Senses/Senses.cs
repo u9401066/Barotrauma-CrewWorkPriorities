@@ -94,9 +94,9 @@ namespace CrewWorkPriorities
                 // Mods play sounds and flashes through harmless explosions: nothing hurt, nothing pushed, nothing to hear.
                 var attack = __instance.Attack;
                 if (__instance.force <= 0f && (attack == null || (attack.Afflictions.Count == 0 && attack.StructureDamage <= 0f && attack.ItemDamage <= 0f))) { return; }
-                // Out in the water it's the fight's business; aboard, nobody knows yet what it did.
+                // Out in the water it's the fight's business; at home (our station too while it is home), nobody knows yet what it did.
                 var hull = Hull.FindHull(worldPosition);
-                if (hull?.Submarine == null || !WorldState.IsCrewSub(hull.Submarine)) { return; }
+                if (hull?.Submarine == null || !HomeScope.IsHome(hull.Submarine)) { return; }
                 float range = Math.Max(__instance.Attack?.Range ?? 0f, 100f) * Settings.Blast;
                 MakeNoise(NoiseKind.Blast, worldPosition, hull.Submarine, Math.Min(range, 5000f), damageSource is Item source ? $"{source.Name} 爆炸" : "爆炸");
             }
@@ -109,7 +109,8 @@ namespace CrewWorkPriorities
             {
                 if (!Settings.Enabled || Settings.Knock <= 0f || !Config.IsAuthority || attack == null || attack.StructureDamage <= 0f) { return; }
                 var sub = __instance.Submarine;
-                if (sub == null || !WorldState.IsCrewSub(sub) || sub.Info?.IsOutpost == true) { return; }
+                // Our station's walls too while it is home (it would stay deaf otherwise); never another outpost's.
+                if (sub == null || !HomeScope.IsHome(sub)) { return; }
                 double now = Timing.TotalTime;
                 foreach (var n in noises)
                 {

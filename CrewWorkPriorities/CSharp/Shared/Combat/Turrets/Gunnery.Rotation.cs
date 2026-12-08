@@ -156,7 +156,7 @@ namespace CrewWorkPriorities
             var list = new List<(Character, Gun, WatchHand)>();
             foreach (var c in Character.CharacterList)
             {
-                if (c == exclude || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || !WorldState.IsInside(c, mainSub)) { continue; }
+                if (c == exclude || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || !WorldState.IsAboard(c, mainSub)) { continue; }
                 if (WorldState.IsCaregiver(c) != medics) { continue; }
                 if (c.AIController is not HumanAIController ai || Casualty.IsWounded(c) || Triage.OffDuty(c)) { continue; }
                 var manager = ai.ObjectiveManager;
@@ -183,7 +183,7 @@ namespace CrewWorkPriorities
         {
             var pick = Choose(Hands(mainSub, now, exclude, medics: false), anyBusy);
             if (pick.bot != null) { return pick; }
-            int others = Character.CharacterList.Count(c => c != exclude && Config.IsManagedBot(c) && WorldState.IsAvailable(c) && WorldState.IsInside(c, mainSub) && !WorldState.IsCaregiver(c));
+            int others = Character.CharacterList.Count(c => c != exclude && Config.IsManagedBot(c) && WorldState.IsAvailable(c) && WorldState.IsAboard(c, mainSub) && !WorldState.IsCaregiver(c));
             return MedicMayMan(others, SeriousPatient()) ? Choose(Hands(mainSub, now, exclude, medics: true), anyBusy) : (null, null);
         }
 

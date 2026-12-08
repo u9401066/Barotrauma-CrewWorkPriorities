@@ -82,7 +82,7 @@ namespace CrewWorkPriorities
             if (range <= 0f) { return null; }
             foreach (var c in Character.CharacterList)
             {
-                if (!c.Enabled || c.IsIncapacitated || !WorldState.IsHostile(c) || c.CurrentHull != null) { continue; }
+                if (!c.Enabled || c.IsIncapacitated || !HomeScope.HostileHere(c) || c.CurrentHull != null) { continue; }
                 float d = Vector2.Distance(c.WorldPosition, spot);
                 if (d >= range) { continue; }
                 if (by != null) { FieldsOfFire.RequestCover(c, by, "要到船外焊補"); }
@@ -124,7 +124,7 @@ namespace CrewWorkPriorities
             foreach (var c in Character.CharacterList)
             {
                 if (!Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || !WorldState.HasHands(c, both: true) || c.AIController is not HumanAIController ai) { continue; }
-                if (c.CurrentHull == null || !WorldState.IsCrewSub(c.Submarine) || Casualty.IsWounded(c)) { continue; }
+                if (c.CurrentHull == null || !HomeScope.IsAtHome(c) || Casualty.IsWounded(c)) { continue; }
                 if (OutsideRescue.IsRescuer(c) || BuddyAid.IsHelping(c) || SelfRescue.IsBreaching(c) || FireFighting.IsAssigned(c) || Gunnery.IsGunner(c)) { continue; }
                 var manager = ai.ObjectiveManager;
                 if (Escort.HasActiveOrders(manager)) { continue; }
@@ -133,6 +133,8 @@ namespace CrewWorkPriorities
                 float score = Vector2.Distance(c.WorldPosition, v.Gap.WorldPosition);
                 if (c == v.By) { score -= 1500f; }
                 if (HumanAIController.HasDivingSuit(c, 0f, false, false)) { score -= 800f; }
+                // In our station without a welder (2.20.6): vanilla would fetch the station's; a bot aboard goes first.
+                if (HomeScope.InStation(c) && LeakTool(c) == null) { score += 5000f; }
                 if (score < bestScore)
                 {
                     best = c;

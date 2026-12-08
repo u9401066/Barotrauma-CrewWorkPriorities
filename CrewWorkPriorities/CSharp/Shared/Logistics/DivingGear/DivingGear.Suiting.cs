@@ -18,10 +18,10 @@ namespace CrewWorkPriorities
         /// </summary>
         public static void FloodCheck(AIObjectiveManager manager, Character character, double now)
         {
-            if (!Loadout.OnOwnSub(character)) { return; }
+            if (!Loadout.AtHome(character)) { return; }
             var state = Get(character);
             CheckOwn(character, state, now);
-            if (!SuitsUp(DamageControl.SuitUp, now - state.OwnAt, OwnHold) || HumanAIController.HasDivingSuit(character)) { return; }
+            if (!SuitsUp(DamageControl.SuitUpAt(character), now - state.OwnAt, OwnHold) || HumanAIController.HasDivingSuit(character)) { return; }
             if (state.Dive == null || !manager.Objectives.Contains(state.Dive)) { Ensure(manager, character, state, now); }
         }
 
@@ -59,12 +59,15 @@ namespace CrewWorkPriorities
         internal static bool OwnFlood(Character character) =>
             character != null && states.TryGetValue(character, out var state) && Timing.TotalTime - state.OwnAt < OwnHold;
 
-        /// <summary>This bot should be in a diving suit: the crew-wide alarm, or its own room (<see cref="OwnFlood"/>).</summary>
-        internal static bool SuitUpFor(Character character) => DamageControl.SuitUp || OwnFlood(character);
+        /// <summary>
+        /// This bot should be in a diving suit: the crew-wide alarm, our station's call to the people in it (2.20.6,
+        /// <see cref="DamageControl.SuitUpAt"/>), or its own room (<see cref="OwnFlood"/>).
+        /// </summary>
+        internal static bool SuitUpFor(Character character) => DamageControl.SuitUpAt(character) || OwnFlood(character);
 
         /// <summary>Why this bot suits up, for the log and its line.</summary>
-        private static string SuitReasonFor(DiveState state) =>
-            DamageControl.SuitUp ? DamageControl.SuitReason : $"{Storage.HullName(state.OwnRoom)}{(state.OwnBreach ? "有破洞進水" : "一帶快淹滿")}";
+        private static string SuitReasonFor(DiveState state, Character character) =>
+            DamageControl.SuitUp ? DamageControl.SuitReason : DamageControl.SuitUpAt(character) ? "哨站有人的地方在進水" : $"{Storage.HullName(state.OwnRoom)}{(state.OwnBreach ? "有破洞進水" : "一帶快淹滿")}";
 
         /// <summary>
         /// Flooding: get into a diving suit before the water arrives, and swap the oxygen tank before it runs dry.
@@ -81,7 +84,7 @@ namespace CrewWorkPriorities
         {
             Ration(now);
             CheckOwn(character, state, now);
-            bool suitUp = SuitsUp(DamageControl.SuitUp, now - state.OwnAt, OwnHold);
+            bool suitUp = SuitsUp(DamageControl.SuitUpAt(character), now - state.OwnAt, OwnHold);
             bool yielded = rationed.Contains(character);
             if (state.Dive != null)
             {
@@ -119,8 +122,8 @@ namespace CrewWorkPriorities
             bool needsSuit = !state.SuitUnavailable && !yielded;
             if (!lowTank)
             {
-                // A spare tank only for the crew-wide alarm, not for one breached room.
-                if (HumanAIController.HasDivingSuit(character)) { return DamageControl.SuitUp && FetchSpareTank(manager, character, state, now); }
+                // A spare tank only for the crew-wide alarm, not for one breached room; and only aboard (the sub's tanks are fetched from the sub).
+                if (HumanAIController.HasDivingSuit(character)) { return DamageControl.SuitUp && Loadout.OnOwnSub(character) && FetchSpareTank(manager, character, state, now); }
                 // A suit the suit run has found in time is fetched at once, whatever the retry wait.
                 if ((!needsSuit && HumanAIController.HasDivingGear(character)) || (now < state.NextDive && SuitRun.Committed(character) == null)) { return false; }
             }
@@ -168,9 +171,10 @@ namespace CrewWorkPriorities
             state.DiveSuit = needsSuit;
             Managed.Add(manager, state.Dive, new ManagedInfo(GearKind.Dive, label, Managed.DivePriority, Cond.None));
             string why = needsSuit ? "" : yielded ? "（潛水衣不夠，先讓給別人）" : "（拿不到潛水衣）";
-            string reason = SuitReasonFor(state);
-            if (!DamageControl.SuitUp) { ownTrips++; }
-            DebugConsole.NewMessage($"[CWP] {character.Name}：{reason}，先去穿{label}{why}{(DamageControl.SuitUp ? "" : "（全船警報還沒響）")}", Color.LightBlue);
+            string reason = SuitReasonFor(state, character);
+            bool alarm = DamageControl.SuitUpAt(character);
+            if (!alarm) { ownTrips++; }
+            DebugConsole.NewMessage($"[CWP] {character.Name}：{reason}，先去穿{label}{why}{(alarm ? "" : "（全船警報還沒響）")}", Color.LightBlue);
             Speech.Say(character, Talk.Chatter, Topic.Diving, $"{reason}，我先去穿{label}{why}。", "cwpsuit", 60f);
             return true;
         }
@@ -193,12 +197,12 @@ namespace CrewWorkPriorities
                 return;
             }
             var needy = Character.CharacterList.Where(c => c.IsBot && c.NeedsAir && !c.IsImmuneToPressure && Config.IsManagedBot(c) &&
-                WorldState.IsAvailable(c) && Loadout.OnOwnSub(c) && !SuitUnavailable(c) && !HumanAIController.HasDivingSuit(c)).ToList();
+                WorldState.IsAvailable(c) && Loadout.AtHome(c) && !SuitUnavailable(c) && !HumanAIController.HasDivingSuit(c)).ToList();
             if (needy.Count == 0) { return; }
             // A suit a needy bot already picked up (or wears without a tank) still counts as one of the free ones.
             var needySet = needy.ToHashSet();
             var suits = Item.ItemList.Where(i => !i.Removed && i.Condition > 0f && i.HasTag(Tags.HeavyDivingGear) &&
-                WorldState.IsCrewSub(i.Submarine ?? i.GetRootInventoryOwner()?.Submarine) &&
+                HomeScope.IsHome(i.Submarine ?? i.GetRootInventoryOwner()?.Submarine) &&
                 (i.GetRootInventoryOwner() is not Character owner || needySet.Contains(owner))).ToList();
             if (needy.Count <= suits.Count)
             {

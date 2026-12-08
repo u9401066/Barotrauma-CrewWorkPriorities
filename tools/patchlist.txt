@@ -59,6 +59,8 @@ Door|SetState|Boolean,Boolean,Boolean,Boolean|Doorways|prefix=SetStatePrefix;pos
 Item|TryInteract|Character,Boolean,Boolean,Boolean|Doorways|prefix=InteractPrefix
 IndoorsSteeringManager|CheckDoorsInPath||Doorways|prefix=CheckDoorsPrefix;postfix=CheckDoorsPostfix
 HumanAIController|Update|Single|Doorways|postfix=BotUpdatePostfix
+Inventory|PutItem|Item,Int32,Character,Boolean,Boolean,Boolean|Ownership|prefix=PutPrefix
+HumanAIController|FindSuitableContainer|Character,Item,List`1,Int32&,Item&|Ownership|prefix=GuardPrefix
 HumanAIController|FindSuitableContainer|Character,Item,List`1,Int32&,Item&|Storage|prefix=FindContainerPrefix
 ItemInventory|TryPutItem|Item,Int32,Boolean,Boolean,Character,Boolean,Boolean,Boolean,Boolean,Boolean|Storage|postfix=PlayerPutPostfix
 ItemInventory|TryPutItem|Item,Character,IEnumerable`1,Boolean,Boolean,Boolean,Boolean,Boolean|Storage|postfix=PlayerPutPostfix

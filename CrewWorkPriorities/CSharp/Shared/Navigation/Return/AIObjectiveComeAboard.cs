@@ -4,7 +4,11 @@ using System.Collections.Generic;
 
 namespace CrewWorkPriorities
 {
-    /// <summary>Swims to the nearest room of our sub (a room with a door to the sea first) and is done once inside.</summary>
+    /// <summary>
+    /// Swims to the nearest room of our sub (a room with a door to the sea first) and is done once inside. Docked at our own
+    /// station (2.20.6) the station's rooms are home too: its way in may be taken (the sub's still first) and being inside
+    /// either is done; undocked, only the sub.
+    /// </summary>
     internal sealed class AIObjectiveComeAboard : AIObjective
     {
         private const double Timeout = 120.0;
@@ -30,16 +34,16 @@ namespace CrewWorkPriorities
         public override float GetPriority()
         {
             // A player order, an escort job, a rescue or a breach came up meanwhile: they decide.
-            if (!IsInside() && (Escort.HasActiveOrders(objectiveManager) || (Escort.Of(objectiveManager) is AIObjectiveEscort escort && !escort.OnStandby && !escort.Idle) ||
+            if (!AtHome() && (Escort.HasActiveOrders(objectiveManager) || (Escort.Of(objectiveManager) is AIObjectiveEscort escort && !escort.OnStandby && !escort.Idle) ||
                 OutsideRescue.IsRescuer(character) || SelfRescue.IsBreaching(character)))
             {
                 Abandon = true;
                 Priority = 0f;
                 return Priority;
             }
-            if (IsInside() || Timing.TotalTime - started > Timeout)
+            if (AtHome() || Timing.TotalTime - started > Timeout)
             {
-                if (IsInside()) { IsCompleted = true; }
+                if (AtHome()) { IsCompleted = true; }
                 else { Abandon = true; }
                 Priority = 0f;
                 return Priority;
@@ -48,13 +52,14 @@ namespace CrewWorkPriorities
             return Priority;
         }
 
-        private bool IsInside() => character.CurrentHull != null && WorldState.IsCrewSub(character.Submarine);
+        /// <summary>In a room of home: the crew sub, or our station while it is joined to it (<see cref="HomeScope.IsHome"/>).</summary>
+        private bool AtHome() => character.CurrentHull != null && HomeScope.IsHome(character.Submarine);
 
         public override bool CheckObjectiveState()
         {
-            if (IsInside())
+            if (AtHome())
             {
-                DebugConsole.NewMessage($"[CWP 回船] {character.Name} 回到船內（{character.CurrentHull.DisplayName.Value}）", Color.LightGreen);
+                DebugConsole.NewMessage($"[CWP 回船] {character.Name} 回到{(WorldState.IsCrewSub(character.Submarine) ? "船" : "哨站")}內（{character.CurrentHull.DisplayName.Value}）", Color.LightGreen);
                 return true;
             }
             return false;
@@ -88,16 +93,15 @@ namespace CrewWorkPriorities
                 });
         }
 
-        /// <summary>The nearest room of our sub with a door to the sea (the way in), else the nearest room; no fire.</summary>
+        /// <summary>The nearest room of home with a door to the sea (the way in), else the nearest room; no fire. A room of our station counts 30 m farther.</summary>
         private Hull Pick()
         {
             Hull best = null;
             float bestScore = float.MaxValue;
             foreach (var hull in Hull.HullList)
             {
-                if (hull.Removed || !WorldState.IsCrewSub(hull.Submarine) || bad.Contains(hull) || hull.FireSources.Count > 0) { continue; }
-                float score = Vector2.Distance(hull.WorldPosition, character.WorldPosition);
-                if (!Escort.IsExit(hull)) { score += 2000f; }
+                if (hull.Removed || !HomeScope.IsHome(hull.Submarine) || bad.Contains(hull) || hull.FireSources.Count > 0) { continue; }
+                float score = RoomScore(Vector2.Distance(hull.WorldPosition, character.WorldPosition), Escort.IsExit(hull), !WorldState.IsCrewSub(hull.Submarine));
                 if (score < bestScore)
                 {
                     best = hull;
@@ -106,6 +110,13 @@ namespace CrewWorkPriorities
             }
             return best;
         }
+
+        /// <summary>
+        /// How far a room is to swim to (lower first; checked by cwp:selftest): a way in 20 m nearer than any other room, and
+        /// one of our station's (joined to the sub) 30 m farther, so the sub is the one to come back to when both are as near.
+        /// </summary>
+        internal static float RoomScore(float distance, bool wayIn, bool station) =>
+            distance + (wayIn ? 0f : 2000f) + (station ? HomeScope.SamePlaceBonus : 0f);
 
         public override void Reset()
         {

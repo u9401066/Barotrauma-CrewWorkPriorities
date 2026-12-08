@@ -355,12 +355,13 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Someone to say a crew-wide line: a bot that can talk and is aboard, those matching <paramref name="prefer"/>
-        /// first, then those with a working radio, then the captain.
+        /// Someone to say a crew-wide line: a bot that can talk and may (<paramref name="eligible"/>, else on or docked to the
+        /// main sub; life-tier lines pass <see cref="HomeScope.Available"/>, so a bot left in our station speaks when the sub
+        /// is away), those matching <paramref name="prefer"/> first, then those with a working radio, then the captain.
         /// </summary>
-        internal static Character Anyone(Func<Character, bool> prefer = null) =>
+        internal static Character Anyone(Func<Character, bool> prefer = null, Func<Character, bool> eligible = null) =>
             Character.CharacterList
-                .Where(c => CanSpeak(c) && WorldState.IsAvailable(c))
+                .Where(c => CanSpeak(c) && (eligible ?? WorldState.IsAvailable)(c))
                 .OrderByDescending(c => prefer != null && prefer(c))
                 .ThenByDescending(c => ChatMessage.CanUseRadio(c, out _))
                 .ThenByDescending(c => c.Info?.Job?.Prefab?.Identifier == "captain")

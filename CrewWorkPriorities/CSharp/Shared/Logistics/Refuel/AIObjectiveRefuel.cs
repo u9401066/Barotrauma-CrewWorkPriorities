@@ -7,11 +7,11 @@ using System.Linq;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// One refuel of an outpost machine (HomePort): fetch the chosen spare, walk to the machine (fetching a mask first if
-    /// its room has no air, as vanilla's go-to does), swap it for what is in the fuel slot in one frame (the old one back in
-    /// if the new one doesn't go in), then take the old one to a tank shelf to be refilled, or put it away. Everything is
-    /// checked again right before the swap. The swap runs at the job's urgency, which HomePort raises while people's air
-    /// is at stake; taking the old one away is a chore.
+    /// One refuel of a machine at home (<see cref="Refuel"/>): fetch the chosen spare, walk to the machine (fetching a mask
+    /// first if its room has no air, as vanilla's go-to does), swap it for what is in the fuel slot in one frame (the old
+    /// one back in if the new one doesn't go in), then take the old one to a tank shelf of its own place to be refilled,
+    /// or put it away. Everything is checked again right before the swap. The swap runs at the job's urgency, which the
+    /// upkeep raises while people's air is at stake; taking the old one away is a chore.
     /// </summary>
     internal sealed class AIObjectiveRefuel : AIObjective
     {
@@ -37,11 +37,11 @@ namespace CrewWorkPriorities
         public readonly Item Machine;
         public readonly Item Spare;
         /// <summary>
-        /// The swap's priority now (HomePort raises it to life-critical and back, and records it with Managed, which the
+        /// The swap's priority now (the upkeep raises it to life-critical and back, and records it with Managed, which the
         /// priority rules rank it by; this one counts while CWP is switched off).
         /// </summary>
         public float Urgency;
-        /// <summary>Set by HomePort: the swap keeps people breathing.</summary>
+        /// <summary>Set by the upkeep: the swap keeps people breathing.</summary>
         public bool Critical;
         /// <summary>The new one is in (the old one may still be on its way to a shelf).</summary>
         public bool Swapped { get; private set; }
@@ -176,12 +176,13 @@ namespace CrewWorkPriorities
             }
             Swapped = true;
             Result = $"換上 {Spare.Name}（{Spare.ConditionPercentage:0}%）" + (old != null ? $"，拿出 {old.Name}（{(before < 0f ? "不該放這裡" : $"{old.ConditionPercentage:0}%")}）" : "，原本是空的");
-            DebugConsole.NewMessage($"[CWP 哨站] {character.Name}：{Machine.Name} {Result}", Color.LightGreen);
+            DebugConsole.NewMessage($"{Refuel.Tag(Machine.Submarine)} {character.Name}：{Machine.Name} {Result}", Color.LightGreen);
         }
 
         /// <summary>
-        /// The old one onto the nearest tank shelf with room (aboard our sub, where it is refilled), put there directly when in
-        /// reach. Nothing to refill it, or no room: put away the vanilla way (tidying takes a spent tank to a shelf later).
+        /// The old one onto the nearest tank shelf with room that its place may use (the ownership boundary: a station tank
+        /// never goes onto the sub's shelf), put there directly when in reach. Nothing to refill it, or no room: put away
+        /// the vanilla way, or kept for the carry-back to take home.
         /// </summary>
         private void Stow()
         {
@@ -220,7 +221,7 @@ namespace CrewWorkPriorities
             RemoveSubObjective(ref goTo);
             if (container.Inventory.TryPutItem(old, character))
             {
-                DebugConsole.NewMessage($"[CWP 哨站] {character.Name}：換下的 {old.Name}（{old.ConditionPercentage:0}%）放上 {shelf.Name} 充氣", Color.LightGreen);
+                DebugConsole.NewMessage($"{Refuel.Tag(Machine.Submarine)} {character.Name}：換下的 {old.Name}（{old.ConditionPercentage:0}%）放上 {shelf.Name} 充氣", Color.LightGreen);
             }
             Finish();
         }

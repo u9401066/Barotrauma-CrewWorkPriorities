@@ -78,7 +78,8 @@ namespace CrewWorkPriorities
                 bool inUse = Character.CharacterList.Any(c => c.SelectedItem == machine && !c.IsDead);
                 foreach (var item in output.AllItems)
                 {
-                    if (item.Removed || item.Condition <= 0f) { continue; }
+                    // In our station's fabricator only what the crew made there (2.20.6).
+                    if (item.Removed || item.Condition <= 0f || !Fabrication.Ours(item)) { continue; }
                     bool medicine = Remedy(item.Prefab);
                     bool ours = left != null && (left.Prefab == null ? medicine : item.Prefab == left.Prefab);
                     if (!ours && !medicine) { continue; }

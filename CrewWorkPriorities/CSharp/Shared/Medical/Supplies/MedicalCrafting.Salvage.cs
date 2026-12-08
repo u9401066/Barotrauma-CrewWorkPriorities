@@ -106,6 +106,8 @@ namespace CrewWorkPriorities
         private static string WhyKept(Item item, Character medic, double now, HashSet<Identifier> missionGoods)
         {
             if (givenUp.Contains(item) || barren.Contains(item.Prefab.Identifier)) { return "這一趟試過，拆不成"; }
+            // 2.20.6 ownership: the station's property is never deconstructed, wherever it lies.
+            if (!HomeScope.MaySalvage(HomeScope.Origin(item, quiet: true))) { return "是哨站的東西"; }
             double since = handled.TryGetValue(item, out double at) ? now - at : double.PositiveInfinity;
             bool mission = MissionItem(item.Illegitimate, item.IgnoreByAI(medic), missionGoods.Contains(item.Prefab.Identifier));
             // What the medic carries itself is what it fetched for a run that didn't start (the machine was taken meanwhile).

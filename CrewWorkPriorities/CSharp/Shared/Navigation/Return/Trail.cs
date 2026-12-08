@@ -130,7 +130,7 @@ namespace CrewWorkPriorities
         /// <summary>Nothing but water between the bot and the character (for the escort's follow).</summary>
         internal static bool InSight(Character bot, Character other) => Clear(bot, other.WorldPosition);
 
-        /// <summary>No level rock and no wreck, ruin or other sub than ours between the bot and the point (ours doesn't count: the way in is through it).</summary>
+        /// <summary>No level rock and no wreck, ruin or other sub than ours between the bot and the point (ours, and our station joined to it, don't count: the way in is through them).</summary>
         private static bool Clear(Character bot, Vector2 worldPosition)
         {
             // World coordinates: half through a hatch the bot already counts as aboard (no room yet), and its SimPosition
@@ -139,7 +139,7 @@ namespace CrewWorkPriorities
             if (Submarine.CheckVisibility(from, to, ignoreLevel: false, ignoreSubs: true, ignoreSensors: true) != null) { return false; }
             // Out of a wreck with our sub on the other side of it, "nothing in between" had the bot swim against the wreck.
             return bot.Submarine != null || Submarine.PickBody(from, to, collisionCategory: Physics.CollisionWall,
-                customPredicate: f => f.Body?.UserData is Submarine sub && !WorldState.IsCrewSub(sub)) == null;
+                customPredicate: f => f.Body?.UserData is Submarine sub && !HomeScope.IsHome(sub)) == null;
         }
 
         /// <summary>"船的左下方 45 公尺" (from our main sub).</summary>

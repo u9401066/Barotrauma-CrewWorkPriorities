@@ -172,7 +172,7 @@ namespace CrewWorkPriorities
             var crew = Crew();
             var stock = Count();
             // Someone the crew knows to be hurt (not one down alone where nobody saw) needs blood now and nothing aboard fits them.
-            var patient = crew.Where(c => WorldState.IsInside(c, Submarine.MainSub) && !Triage.Held(c) && !Exempt(c) && MedicalKnowledge.NeedsBlood(c) &&
+            var patient = crew.Where(c => HomeScope.IsAtHome(c) && !Triage.Held(c) && !Exempt(c) && MedicalKnowledge.NeedsBlood(c) &&
                 Awareness.Known(Awareness.Kind.Patient, c) && stock.For(BloodTypes.Known(c)) == 0).OrderBy(Triage.Rank).FirstOrDefault();
             if (WorldState.Boarded) { Wait(patient != null ? $"{patient.Name} 需要輸血，但正被登艦" : null); return; }
             if (now < nextStart) { return; }
@@ -323,7 +323,7 @@ namespace CrewWorkPriorities
         /// safely (<see cref="SafeDrawer"/>).
         /// </summary>
         private static bool Askable(Character c) =>
-            Patients.IsPlayerPatient(c) && WorldState.IsInside(c, Submarine.MainSub) && WhyNotBody(c) == null && SafeDrawer(c) != null;
+            Patients.IsPlayerPatient(c) && HomeScope.IsAtHome(c) && WhyNotBody(c) == null && SafeDrawer(c) != null;
 
         /// <summary>
         /// Who could draw this player's blood with a sure Neurotrauma check (medical 30 or more, the user's skill: below it
@@ -334,7 +334,7 @@ namespace CrewWorkPriorities
         {
             if (player.GetSkillLevel(MedicalSkill) >= DrawerSkill) { return player; }
             return Character.CharacterList.FirstOrDefault(c => c != player && Patients.IsPlayerPatient(c) && c.IsOnPlayerTeam && !c.IsIncapacitated &&
-                WorldState.IsInside(c, Submarine.MainSub) && c.GetSkillLevel(MedicalSkill) >= DrawerSkill);
+                HomeScope.IsAtHome(c) && c.GetSkillLevel(MedicalSkill) >= DrawerSkill);
         }
 
         /// <summary>

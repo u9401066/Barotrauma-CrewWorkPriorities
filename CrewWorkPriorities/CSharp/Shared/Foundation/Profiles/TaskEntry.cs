@@ -15,7 +15,9 @@ namespace CrewWorkPriorities
         Outpost = 16,
         NonOutpost = 32,
         Boarded = 64,
-        NotBoarded = 128
+        NotBoarded = 128,
+        /// <summary>Docked at our own station (2.20.6, <see cref="WorldState.AtHome"/>); outpost and nonoutpost keep their meaning.</summary>
+        Home = 256
     }
 
     /// <summary>&lt;Task&gt;: one kind of work on a profile's list (an order, its option, the device it's about).</summary>

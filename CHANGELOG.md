@@ -4,6 +4,53 @@ All notable changes. Versions before 2.6.0 targeted Barotrauma 1.13; from 2.6.0 
 plugin. The in-game documentation (`priorities.xml`, Traditional Chinese) has the full notes per version.
 [繁體中文](CHANGELOG.zh-TW.md)
 
+## [2.20.6] - 2026-12-08
+
+The user asked: "When the sub is docked at home, shouldn't everyone be one community handling the whole station and the
+sub, still in an order (the crew puts the sub first, the station starts short-handed so the crew helps), so that all our
+settings apply and there is no second set?" This release does that: 2.20.5's separate own-outpost life support is gone,
+replaced by one "home" scope.
+
+**Tested: no.** Build, binding check (both targets, all 104 patches), structure and lint (CHECK OK), and pure-rule
+selftests only; the rules were also run outside the game against the built DLL and passed. Docking at an own outpost has
+not been seen in the game: watch the console for "[CWP 哨站]", "[CWP 收納]" and "[CWP 損管] 哨站".
+
+### Added
+- **Home scope** (`<Home enabled stationhands="2" subwatch="2" linger="10" recalldwell="8" reserveoxygen reservefuel>`,
+  `Crew/HomeScope/`): while the sub is joined to the crew's own outpost, both are one home. Fire fighting, leaks, doors,
+  damage control, alarms, senses, medical care (first aid, rounds, standby, surgery, blood bank), supplies, repairs and
+  refuelling cover the station with the same settings. After undocking only life support (air, oxygen and fuel swaps,
+  taking people to air) looks after crew left in the station.
+- **Order:** people in danger come first wherever they are; ordinary work in the station waits until the sub has no open
+  work of the same kind. At most `stationhands` bots do ordinary station work (no cap when the sub is quiet) and
+  `subwatch` stay aboard; a fire, damage-control escalation or boarders on the sub release station work, last in first out.
+- **Ownership** (`Logistics/Ownership/`): every item remembers whether it is the sub's or the station's. Stowing, floor
+  sweeping and reshelving never cross the dock (the 2.20.3 bug can no longer happen), and things left on the wrong side
+  are carried back. Crossing is allowed only to save a life (a mask for someone suffocating, medicine for a waiting
+  patient) or for a critical shortage (no spare for an oxygen machine feeding an occupied room); the station keeps
+  `reserveoxygen` 3 tanks and `reservefuel` 2 fuels except for rescue. Vanilla load/refuel tasks no longer cross either.
+- **Refuel** (`<Refuel enabled station="true" sub="critical" …>`): 2.20.5's station oxygen and fuel upkeep is now a
+  general module for station and sub; sub machines by default only when an occupied room's air is failing. Old
+  `<HomePort>` settings are still read and mapped.
+- **Station dwellers** (H&H): not commanded by CWP, but they count as people (their room running out of air counts as
+  occupied) and get a mask or a drag to air when suffocating (`<Passengers dwellers="air">`, or care/report/none); a
+  dweller who sees a fire, a breach or someone down tells the nearest crew member.
+- **Departure recall:** with sub and station joined, a player at the helm for 8 s calls the crew aboard; station
+  property (a worn station suit too) is left in the station; a life-critical station job gets up to 60 s. Leaving the
+  helm for 15 s cancels it. A station fire is a notice, not a stop.
+- New profile condition `when="home"`.
+
+### Fixed
+- Turrets no longer fire at creatures inside the crew's own docked outpost; other docked outposts as before.
+
+### Known issues
+- Nothing tested in the game. Watch: the arrival report, the dispenser swapped before 35 %, no "[CWP 收納]" line moving
+  things across the dock, the recall at the helm and its release.
+- Fetching a specific item (weapon ammo, transfusion gear, fabricators) still needs the bot on the sub side (vanilla
+  searches only the side the bot is on); station deconstructors are not used.
+- Products left in a station fabricator during a recall stay there.
+- 2.20.5's known issues still apply.
+
 ## [2.20.5] - 2026-12-08
 
 Ten requests from the user, plus one urgent one: at their own Home & Harbor outpost nobody swapped the oxygen or refuelled

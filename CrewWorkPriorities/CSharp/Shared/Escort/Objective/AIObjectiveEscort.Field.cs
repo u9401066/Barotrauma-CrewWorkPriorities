@@ -82,7 +82,7 @@ namespace CrewWorkPriorities
             distance = DangerGap;
             foreach (var c in Character.CharacterList)
             {
-                if (!c.Enabled || c.IsIncapacitated || !WorldState.IsHostile(c)) { continue; }
+                if (!c.Enabled || c.IsIncapacitated || !HomeScope.HostileHere(c)) { continue; }
                 float d = Vector2.Distance(c.WorldPosition, position);
                 if (d >= distance) { continue; }
                 enemy = c;
@@ -145,7 +145,7 @@ namespace CrewWorkPriorities
         private void WatchStuck(double now)
         {
             var charge = Charge;
-            bool aboard = character.CurrentHull != null && WorldState.IsCrewSub(character.Submarine);
+            bool aboard = character.CurrentHull != null && HomeScope.IsHome(character.Submarine);
             if (!aboard || charge == null || !Escort.IsAway(charge) || job is not (Job.Follow or Job.Suit))
             {
                 stuckSince = double.NaN;

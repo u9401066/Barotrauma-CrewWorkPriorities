@@ -281,7 +281,7 @@ namespace CrewWorkPriorities
                 // As the step engine sees it: the treatment after the step has to be one this medic can get.
                 var first = o.Steps.FirstOrDefault(r => !IsSurgical(r) && Stocked(r.Item, medic, patient));
                 var unskilled = o.Open.FirstOrDefault(r => !IsSurgical(r) && Aboard(r.Item) && !Skilled(r, medic, health));
-                var missing = o.Open.Where(r => !IsSurgical(r) && r.Source != Source.Derived && !Aboard(r.Item)).OrderByDescending(r => r.Effect).Select(r => ItemName(r.Item)).Distinct().Take(2).ToList();
+                var missing = o.Open.Where(r => !IsSurgical(r) && r.Source != Source.Derived && !Aboard(r.Item)).OrderByDescending(r => r.Effect).Select(r => StationStock(r.Item) is int n && n > 0 ? $"{ItemName(r.Item)}（站裡有 {n}）" : ItemName(r.Item)).Distinct().Take(2).ToList();
                 var unreachable = o.Open.Where(r => !IsSurgical(r) && Aboard(r.Item) && !Stocked(r.Item, medic, patient)).Select(r => ItemName(r.Item)).Distinct().Take(2).ToList();
                 string need = Chronic(a) is string note ? note
                     : helping.Count == 0 ? BannedNote(c) ?? "不知道怎麼治"
@@ -299,7 +299,7 @@ namespace CrewWorkPriorities
             return parts.Count > 0 ? string.Join("、", parts) : null;
         }
 
-        /// <summary>One is aboard our sub or on one of us (bags too); a banned one never counts.</summary>
+        /// <summary>One is aboard our sub or on one of us (bags too); a banned one never counts (our station's stock is said apart: "站裡有").</summary>
         private static bool Aboard(Identifier item) =>
             !ItemBans.Banned(item) && Item.ItemList.Any(i => !i.Removed && i.Prefab.Identifier == item &&
                 (WorldState.IsCrewSub(i.Submarine) || (i.GetRootInventoryOwner() is Character owner && owner.IsOnPlayerTeam)));

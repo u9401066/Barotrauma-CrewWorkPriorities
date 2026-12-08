@@ -87,6 +87,18 @@ namespace CrewWorkPriorities
         /// <summary>Extinguishers with something in them: no point in sending more hands to a fire.</summary>
         internal static int Working() => Aboard().Count(i => i.ConditionPercentage > 5f);
 
+        /// <summary>
+        /// Every extinguisher of ours at home (2.20.6): the sub's, and our station's while it is joined (a fire at home is
+        /// fought with what is at hand there). For the fire team and the spray model only; the brackets, the spares and the
+        /// shortage report stay the sub's (<see cref="Aboard"/>: what sails).
+        /// </summary>
+        internal static IEnumerable<Item> AtHome() =>
+            Item.ItemList.Where(i => !i.Removed && i.HasTag(Tags.FireExtinguisher) && !i.Illegitimate &&
+                HomeScope.IsHome(i.Submarine ?? i.GetRootInventoryOwner()?.Submarine));
+
+        /// <summary><see cref="Working"/> at home: how many hands a fire at home can use.</summary>
+        internal static int WorkingAtHome() => AtHome().Count(i => i.ConditionPercentage > 5f);
+
         /// <summary>What the brackets are short of (null: every one has a good extinguisher, or there are none).</summary>
         internal static string Shortage()
         {
@@ -114,7 +126,7 @@ namespace CrewWorkPriorities
                 reportAt = now + ReportDelay;
             }
             Follow(now);
-            if (!WorldState.Holds(Cond.Peace) || DamageControl.Active || WorldState.Boarded || FireFighting.Active) { return; }
+            if (!WorldState.Holds(Cond.Peace) || DamageControl.Active || WorldState.Boarded || FireFighting.Burning) { return; }
             if (now >= reportAt && job == null)
             {
                 reportAt = double.PositiveInfinity;
@@ -134,7 +146,8 @@ namespace CrewWorkPriorities
                 float has = old?.ConditionPercentage ?? -1f;
                 // Sorted: the rest are fuller still.
                 if (has >= Settings.SwapBelow) { return; }
-                var spare = Aboard().Where(i => i != old && i.ConditionPercentage >= Settings.SwapBelow && i.ConditionPercentage >= has + MinGain && IsSpare(i, now))
+                var spare = Aboard().Where(i => i != old && i.ConditionPercentage >= Settings.SwapBelow && i.ConditionPercentage >= has + MinGain && IsSpare(i, now) &&
+                        HomeScope.MayStore(i, bracket))
                     .OrderByDescending(i => i.ConditionPercentage).ThenBy(i => Vector2.DistanceSquared(i.WorldPosition, bracket.WorldPosition)).FirstOrDefault();
                 // None for the emptiest one: none for the others either.
                 if (spare == null) { return; }

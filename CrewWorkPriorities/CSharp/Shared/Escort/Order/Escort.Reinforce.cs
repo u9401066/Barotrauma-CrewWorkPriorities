@@ -90,7 +90,7 @@ namespace CrewWorkPriorities
             {
                 var team = TeamOf(charge);
                 var group = team.Select(e => e.character).Append(charge).ToList();
-                var foes = Character.CharacterList.Where(c => c.Enabled && !c.IsIncapacitated && WorldState.IsHostile(c) &&
+                var foes = Character.CharacterList.Where(c => c.Enabled && !c.IsIncapacitated && HomeScope.HostileHere(c) &&
                     group.Any(g => Vector2.DistanceSquared(g.WorldPosition, c.WorldPosition) < PartyRange * PartyRange))
                     .OrderBy(c => Vector2.DistanceSquared(c.WorldPosition, charge.WorldPosition)).ToList();
                 int fighters = team.Count(e => e.Role == EscortRole.Guard && e.HasRounds && !Casualty.IsWounded(e.character)) + (charge.IsIncapacitated ? 0 : 1);
@@ -146,7 +146,7 @@ namespace CrewWorkPriorities
             float best = float.MaxValue;
             foreach (var hull in Hull.HullList)
             {
-                if (hull.Removed || !WorldState.IsCrewSub(hull.Submarine)) { continue; }
+                if (hull.Removed || !HomeScope.IsHome(hull.Submarine)) { continue; }
                 var rect = hull.WorldRect;
                 float x = MathHelper.Clamp(position.X, rect.X, rect.X + rect.Width);
                 float y = MathHelper.Clamp(position.Y, rect.Y - rect.Height, rect.Y);
@@ -158,12 +158,12 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The best hand to send: aboard, able, without orders or a job that can't wait, with a suit to be had; never the
         /// medic; by weapons skill, a gun already carried, and not taken off a turret or the helm unless nobody else can.
-        /// <see cref="Settings.KeepAboard"/> of the able crew stay aboard.
+        /// <see cref="Settings.KeepAboard"/> of the able crew stay aboard (aboard: at home, our station joined to the sub included).
         /// </summary>
         private static Character PickReinforcement(Character charge, Submarine mainSub, out string none)
         {
             none = "沒有閒著的人";
-            int aboard = Character.CharacterList.Count(c => c.IsHuman && c.IsOnPlayerTeam && WorldState.IsAvailable(c) && WorldState.IsInside(c, mainSub));
+            int aboard = Character.CharacterList.Count(c => c.IsHuman && c.IsOnPlayerTeam && WorldState.IsAvailable(c) && HomeScope.IsAtHome(c));
             bool spare = aboard - 1 >= Settings.KeepAboard;
             if (!spare) { none = $"船上只剩 {aboard} 人能行動（至少留 {Settings.KeepAboard} 人）"; }
             Character best = null;
@@ -174,7 +174,7 @@ namespace CrewWorkPriorities
                 if (c == charge || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c)) { continue; }
                 // From aboard (while the sub can spare one), or already out there near them without an order (2.20.4).
                 bool near = c.CurrentHull == null && c.Submarine == null && Vector2.DistanceSquared(c.WorldPosition, charge.WorldPosition) < NearOutside * NearOutside;
-                if (!near && !(spare && WorldState.IsInside(c, mainSub))) { continue; }
+                if (!near && !(spare && HomeScope.IsAtHome(c))) { continue; }
                 if (c.AIController is not HumanAIController ai || sorties.ContainsKey(c) || Of(c) != null || HasActiveOrders(ai.ObjectiveManager)) { continue; }
                 if (WorldState.IsCaregiver(c) || Casualty.IsWounded(c) || Triage.OffDuty(c)) { continue; }
                 if (FireFighting.IsAssigned(c) || OutsideRescue.IsRescuer(c) || BuddyAid.IsHelping(c) || SelfRescue.IsBreaching(c)) { continue; }

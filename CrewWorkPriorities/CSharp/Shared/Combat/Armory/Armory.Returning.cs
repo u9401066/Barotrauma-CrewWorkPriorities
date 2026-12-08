@@ -122,6 +122,12 @@ namespace CrewWorkPriorities
                     continue;
                 }
                 if (Managed.Active(manager, out _) != null) { continue; }
+                // The ownership boundary: the cabinet it came from is in its own place unless the record says otherwise.
+                if (!HomeScope.MayStore(weapon, origin.Item))
+                {
+                    issued.Remove(weapon);
+                    continue;
+                }
                 if (!origin.Inventory.CanBePut(weapon))
                 {
                     issued.Remove(weapon);

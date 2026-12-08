@@ -19,7 +19,7 @@ namespace CrewWorkPriorities
             if (__instance.IsOpen == __state) { return; }
             try
             {
-                if (!WorldState.IsCrewSub(__instance.Item.Submarine)) { return; }
+                if (!HomeScope.IsHome(__instance.Item.Submarine)) { return; }
                 Changes++;
                 waitSince.Remove(__instance);
                 var by = __instance.lastUser;
@@ -45,7 +45,7 @@ namespace CrewWorkPriorities
             {
                 if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority || ___character == null || !___character.IsBot || !___character.IsOnPlayerTeam) { return; }
                 var door = __state.NextNode?.ConnectedDoor ?? __state.CurrentNode?.ConnectedDoor;
-                if (door?.Item == null || door.IsOpen || door.HasIntegratedButtons || !WorldState.IsCrewSub(door.Item.Submarine)) { return; }
+                if (door?.Item == null || door.IsOpen || door.HasIntegratedButtons || !HomeScope.IsHome(door.Item.Submarine)) { return; }
                 if (Vector2.DistanceSquared(___character.WorldPosition, door.Item.WorldPosition) < NotThereYet * NotThereYet) { return; }
                 if (!__instance.CanAccessDoor(door)) { return; }
                 __state.Unreachable = false;
@@ -65,7 +65,7 @@ namespace CrewWorkPriorities
             {
                 if (!Settings.Enabled || !Settings.Courtesy || !Config.Enabled || !Config.IsAuthority || !user.IsOnPlayerTeam) { return true; }
                 var door = DoorOf(__instance);
-                if (door == null || door.IsBroken || !WorldState.IsCrewSub(door.Item.Submarine)) { return true; }
+                if (door == null || door.IsBroken || !HomeScope.IsHome(door.Item.Submarine)) { return true; }
                 string wrong = direct ? null : door.IsOpen ? WrongButton(door, __instance, user) : DontOpen(door, __instance, user);
                 string why = wrong ?? (door.IsOpen ? HoldOpen(door, user) : direct ? null : OutOfSensor(door, user));
                 if (Trace)
@@ -225,21 +225,26 @@ namespace CrewWorkPriorities
         /// <summary>
         /// What the bot is walking to is out in the water (a person, an item, another sub); for something on the outside
         /// of our own sub it needs a suit, and never for a door itself (reached from inside). Not walking anywhere: its
-        /// own business.
+        /// own business. Our own station joined to the sub is home (2.20.6): walked to through the docking hatch, never
+        /// through a sea door.
         /// </summary>
         private static bool GoingOut(Character user, Door door)
         {
             if (user.AIController is not HumanAIController ai || ai.ObjectiveManager.GetActiveObjective() is not AIObjectiveGoTo goTo || goTo.Target == null) { return true; }
             var target = goTo.Target;
-            if (target is Hull hull) { return hull.Submarine != user.Submarine; }
+            if (target is Hull hull) { return Elsewhere(hull.Submarine, user); }
             if (target is Item item)
             {
                 if (item.GetComponent<Door>() != null && item.Submarine == user.Submarine) { return false; }
-                return item.CurrentHull == null && (item.Submarine != user.Submarine || HumanAIController.HasDivingSuit(user));
+                return item.CurrentHull == null && (Elsewhere(item.Submarine, user) || HumanAIController.HasDivingSuit(user));
             }
-            if (target is Character other) { return other.CurrentHull == null || other.Submarine != user.Submarine; }
-            return target.Submarine != user.Submarine;
+            if (target is Character other) { return other.CurrentHull == null || Elsewhere(other.Submarine, user); }
+            return Elsewhere(target.Submarine, user);
         }
+
+        /// <summary>A sub other than the bot's, and not the other half of home joined to it (the sub and our station while docked).</summary>
+        private static bool Elsewhere(Submarine sub, Character user) =>
+            sub != user.Submarine && !(sub != null && user.Submarine != null && HomeScope.IsHome(sub) && HomeScope.IsHome(user.Submarine) && sub.IsConnectedTo(user.Submarine));
 
         /// <summary>Why <paramref name="closer"/> shouldn't close this door right now; null: go ahead.</summary>
         internal static string HoldOpen(Door door, Character closer, bool onPurpose = false)

@@ -7,17 +7,25 @@ namespace CrewWorkPriorities
     /// <summary>Where the one escorted is: aboard, at a way out, away.</summary>
     internal static partial class Escort
     {
-        /// <summary>In the water, or in a sub that isn't ours: a wreck, ruin, beacon, enemy or mission sub (a friendly outpost only with outposts="true").</summary>
+        /// <summary>
+        /// In the water, or in a sub that isn't ours: a wreck, ruin, beacon, enemy or mission sub (a friendly outpost only
+        /// with outposts="true"). Our own station is home, never away (2.20.6), whatever outposts says.
+        /// </summary>
         internal static bool IsAway(Character c)
         {
             if (c == null) { return false; }
             var hull = c.CurrentHull ?? c.AnimController?.CurrentHull;
             var sub = c.Submarine;
-            if (hull == null || sub == null) { return true; }
-            if (WorldState.IsCrewSub(sub)) { return false; }
-            if (WorldState.IsFriendlyOutpost(sub) && !Settings.Outposts) { return false; }
-            return true;
+            return Away(hull != null && sub != null, WorldState.IsCrewSub(sub), HomeScope.PlaceOf(sub) == HomePlace.Station,
+                WorldState.IsFriendlyOutpost(sub), Settings.Outposts);
         }
+
+        /// <summary>
+        /// <see cref="IsAway"/> on plain values (checked by cwp:selftest): out of every room is away; a crew sub and our own
+        /// station (docked or not) never; another friendly outpost only with outposts="true"; anything else is.
+        /// </summary>
+        internal static bool Away(bool inRoom, bool crewSub, bool ownStation, bool friendlyOutpost, bool outposts) =>
+            !inRoom || !(crewSub || ownStation || (friendlyOutpost && !outposts));
 
         /// <summary>
         /// A way out of the sub, whatever the design: a room named an airlock (inner and outer door), one with a door or

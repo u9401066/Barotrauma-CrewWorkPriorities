@@ -15,7 +15,7 @@ namespace CrewWorkPriorities
             var bots = new List<(Character bot, ArmEntry arm, AIObjectiveManager manager)>();
             foreach (var c in Character.CharacterList)
             {
-                if (!Config.IsManagedBot(c) || c.Inventory == null || !WorldState.IsAvailable(c) || !WorldState.IsCrewSub(c.Submarine)) { continue; }
+                if (!Config.IsManagedBot(c) || c.Inventory == null || !WorldState.IsAvailable(c) || !HomeScope.IsHome(c.Submarine)) { continue; }
                 var arm = Config.GetProfile(c)?.Arm;
                 var manager = ManagerOf(c);
                 if (arm == null || manager == null) { continue; }
@@ -129,6 +129,10 @@ namespace CrewWorkPriorities
             return WeaponValue(item, bot, info, rank, want, canFetch) is float value ? score - rank + value : null;
         }
 
+        /// <summary>
+        /// Ammo aboard is within this bot's reach: it stands on the crew sub. Not from our station (2.20.6): vanilla's search
+        /// for ammo only looks on the bot's side of the docking hatch, and the sub's ammo is the sub's.
+        /// </summary>
         private static bool CanFetch(Character bot) => bot.CurrentHull != null && WorldState.IsCrewSub(bot.Submarine);
 
         /// <summary>

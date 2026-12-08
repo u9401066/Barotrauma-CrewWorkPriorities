@@ -287,11 +287,12 @@ namespace CrewWorkPriorities
                 all.Add(line);
                 problems.Add(line);
             }
-            // Our own outpost (Home & Harbor): its spare oxygen sources and fuel, said when they won't last until the next visit.
-            if (HomePort.ReadinessLine(out bool homeShort) is string home)
+            // Our own station (Home & Harbor): its machines and spares (said when they won't last until the next visit), its
+            // open repairs (information only) and what it holds that the sub lacks (a suggestion). Never counted as aboard.
+            foreach (var (line, problem) in Refuel.ReadinessLines())
             {
-                all.Add(home);
-                if (homeShort) { problems.Add(home); }
+                all.Add(line);
+                if (problem) { problems.Add(line); }
             }
             if (DamageControl.Breaches > 0)
             {
@@ -299,6 +300,22 @@ namespace CrewWorkPriorities
                 problems.Add($"船殼破洞 {DamageControl.Breaches} 個");
             }
             return problems;
+        }
+
+        /// <summary>
+        /// How many of this kind the sub keeps for itself (2.20.6): the most any stock line it matches wants aboard (one per
+        /// crew member for oxygen tanks by default), 0 when none does. Another place's life-critical need takes only above it.
+        /// </summary>
+        internal static int SubKeeps(Item item)
+        {
+            if (item == null) { return 0; }
+            int crew = Character.CharacterList.Count(c => c.IsOnPlayerTeam && c.IsHuman && !c.IsDead);
+            int keep = 0;
+            foreach (var need in Settings.Needs)
+            {
+                if (need.Matches(item)) { keep = Math.Max(keep, need.Min < 0 ? crew : need.Min); }
+            }
+            return keep;
         }
 
         /// <summary>Ours aboard: on our subs or carried by the crew there, not mission cargo or outpost goods.</summary>

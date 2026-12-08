@@ -57,12 +57,15 @@ namespace CrewWorkPriorities
             return rooms;
         }
 
-        /// <summary>The doors between the compartment and the rest of the sub (duct blocks included).</summary>
+        /// <summary>
+        /// The doors between the compartment and the rest of home (duct blocks included): the sub's, and our station's while it
+        /// is joined, never the docking hatch between them then (<see cref="ShipFacts.HomeDoor"/>: shut, it strands people).
+        /// </summary>
         internal static IEnumerable<Door> Boundary(HashSet<Hull> compartment) =>
             compartment.SelectMany(h => h.ConnectedGaps)
                 .Where(g => g != null && g.IsRoomToRoom && g.ConnectedDoor != null && g.linkedTo.OfType<Hull>().Any(h => !compartment.Contains(h)))
                 .Select(g => g.ConnectedDoor)
-                .Where(d => d?.Item != null && !d.Item.Removed && WorldState.IsCrewSub(d.Item.Submarine))
+                .Where(ShipFacts.HomeDoor)
                 .Distinct();
 
         /// <summary>For the test harness: the doors that shut this room's compartment in (duct blocks left out).</summary>

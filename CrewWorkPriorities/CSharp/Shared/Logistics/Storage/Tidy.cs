@@ -160,7 +160,10 @@ namespace CrewWorkPriorities
             {
                 return false;
             }
-            var item = Junk(character, profile, carryList, ai, inv, full).FirstOrDefault(i => !(state.Ignored.TryGetValue(i, out double until) && now < until));
+            // The other home place's things wait for the carry-back (Ownership): no cabinet here may take them.
+            var here = HomeScope.PlaceOf(character.Submarine);
+            var item = Junk(character, profile, carryList, ai, inv, full).FirstOrDefault(i => !(state.Ignored.TryGetValue(i, out double until) && now < until) &&
+                HomeScope.MayStore(HomeScope.Origin(i, quiet: true), here));
             if (item == null)
             {
                 nothing = true;

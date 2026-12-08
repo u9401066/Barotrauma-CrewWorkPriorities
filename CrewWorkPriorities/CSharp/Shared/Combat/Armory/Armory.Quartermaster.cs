@@ -38,7 +38,7 @@ namespace CrewWorkPriorities
                 float best = float.MaxValue;
                 foreach (var c in Character.CharacterList)
                 {
-                    if (c == bot || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || c.CurrentHull == null || !WorldState.IsCrewSub(c.Submarine)) { continue; }
+                    if (c == bot || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || c.CurrentHull == null || !HomeScope.IsHome(c.Submarine)) { continue; }
                     if (IsLocked(weapon, c) || handovers.Values.Any(h => h.Keyholder == c) || pending.ContainsKey(c)) { continue; }
                     var m = ManagerOf(c);
                     if (m == null || Escort.HasActiveOrders(m) || m.CurrentObjective is AIObjectiveCombat) { continue; }

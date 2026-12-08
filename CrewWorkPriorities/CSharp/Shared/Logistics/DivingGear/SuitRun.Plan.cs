@@ -34,13 +34,13 @@ namespace CrewWorkPriorities
         private static string Where(Item item) => $"{item.Name}@{Storage.HullName(Place(item))}";
 
         /// <summary>
-        /// A managed bot on its own sub that needs air and isn't protected from the pressure here (a suit fit for this depth
+        /// A managed bot at home (its own sub, our station joined to it) that needs air and isn't protected from the pressure here (a suit fit for this depth
         /// on, or one vanilla still counts as protecting: review, a suit within 500 m of its limit made a bot hide). Bots the
         /// ration sent for a mask are planned too, but only for a room to wait in (<see cref="DivingGear.SuitYielded"/>).
         /// </summary>
         private static bool Needy(Character c) =>
             c.IsBot && !c.IsDead && c.NeedsAir && !c.IsImmuneToPressure && !c.IsProtectedFromPressure && Config.IsManagedBot(c) && WorldState.IsAvailable(c) &&
-            Loadout.OnOwnSub(c) && c.CurrentHull != null && !HumanAIController.HasDivingSuit(c, 0f, requireOxygenTank: false);
+            Loadout.AtHome(c) && c.CurrentHull != null && !HumanAIController.HasDivingSuit(c, 0f, requireOxygenTank: false);
 
         private static void Update()
         {
@@ -58,7 +58,7 @@ namespace CrewWorkPriorities
             foreach (var gone in plans.Keys.Where(c => !needy.Contains(c)).ToList()) { plans.Remove(gone); }
             if (needy.Count == 0) { return; }
             var needySet = new HashSet<Character>(needy);
-            var suits = Item.ItemList.Where(i => !i.Removed && i.Condition > 0f && i.HasTag(Tags.HeavyDivingGear) && Place(i) is Hull h && WorldState.IsCrewSub(h.Submarine) &&
+            var suits = Item.ItemList.Where(i => !i.Removed && i.Condition > 0f && i.HasTag(Tags.HeavyDivingGear) && Place(i) is Hull h && HomeScope.IsHome(h.Submarine) &&
                 (i.GetRootInventoryOwner() is not Character owner || needySet.Contains(owner))).ToList();
             var deep = suits.Where(i => needy.Any(c => AIObjectiveFindDivingGear.IsSuitablePressureProtection(i, Tags.HeavyDivingGear, c))).ToList();
             if (deep.Count > 0) { suits = deep; }
@@ -132,6 +132,8 @@ namespace CrewWorkPriorities
             if (owner is Character other && other != c) { why = $"在 {other.Name} 身上"; return float.PositiveInfinity; }
             if (p.Rejected.ContainsKey(suit)) { why = "剛才走不通或拿不到"; return float.PositiveInfinity; }
             if (!Takeable(c, suit, owner)) { why = "拿不到（上鎖、留給指定的人、原版不讓 bot 拿或沒有權限）"; return float.PositiveInfinity; }
+            // Our station's suits are for those in the station (2.20.6): a bot aboard keeps to the sub's.
+            if (owner != c && !HomeScope.MayWear(suit, c)) { why = "是哨站的，留給在站裡的人"; return float.PositiveInfinity; }
             hard = false;
             // One it carries already is always the one to put on.
             if (owner == c) { return PickupSeconds; }

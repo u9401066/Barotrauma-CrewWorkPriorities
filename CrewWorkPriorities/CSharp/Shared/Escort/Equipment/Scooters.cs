@@ -55,7 +55,7 @@ namespace CrewWorkPriorities
             if (bot.CurrentHull != null) { return "在艙內"; }
             foreach (var door in Door.DoorList)
             {
-                if (door?.Item != null && !door.Item.Removed && Doorways.IsWayOut(door) && WorldState.IsCrewSub(door.Item.Submarine) &&
+                if (door?.Item != null && !door.Item.Removed && Doorways.IsWayOut(door) && HomeScope.IsHome(door.Item.Submarine) &&
                     Vector2.DistanceSquared(door.Item.WorldPosition, bot.WorldPosition) < HatchRange * HatchRange) { return "在艙口旁邊"; }
             }
             return null;

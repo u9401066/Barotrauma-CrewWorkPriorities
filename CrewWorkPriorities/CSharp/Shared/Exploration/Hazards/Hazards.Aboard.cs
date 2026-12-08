@@ -120,7 +120,7 @@ namespace CrewWorkPriorities
                 sources.Clear();
                 foreach (var item in Item.ItemList)
                 {
-                    if (item.Removed || item.Condition <= 0f || KindOf(item) is not SourceKind kind || !WorldState.IsCrewSub(SubOf(item))) { continue; }
+                    if (item.Removed || item.Condition <= 0f || KindOf(item) is not SourceKind kind || !HomeScope.IsHome(SubOf(item))) { continue; }
                     sources.Add((item, kind));
                 }
                 knownSources.RemoveWhere(i => i.Removed || i.Condition <= 0f);
@@ -134,11 +134,11 @@ namespace CrewWorkPriorities
                 doses[c] = dose;
                 // In a row: one scan with Neurotrauma's health scanner gives 1.5 at once, a source goes on.
                 streaks[c] = rise >= RiseMin ? streaks.GetValueOrDefault(c) + 1 : 0;
-                if (rise >= RiseMin && WorldState.IsCrewSub(c.Submarine)) { rising.Add((c, rise)); }
+                if (rise >= RiseMin && HomeScope.IsHome(c.Submarine)) { rising.Add((c, rise)); }
             }
             foreach (var (item, kind) in sources)
             {
-                if (item.Removed || item.Condition <= 0f || SubOf(item) is not Submarine sub || !WorldState.IsCrewSub(sub)) { continue; }
+                if (item.Removed || item.Condition <= 0f || SubOf(item) is not Submarine sub || !HomeScope.IsHome(sub)) { continue; }
                 Vector2 at = item.WorldPosition;
                 float reach = kind.Radius + SourceMargin;
                 if (!knownSources.Contains(item))

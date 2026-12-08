@@ -266,7 +266,8 @@ namespace CrewWorkPriorities
             {
                 if (!c.IsBot || !WorldState.IsAvailable(c) || c.AIController is not HumanAIController ai) { continue; }
                 if (!Config.IsManagedBot(c) || Config.GetProfile(c) == null) { continue; }
-                if (c.CurrentHull == null || !WorldState.IsCrewSub(c.Submarine)) { continue; }
+                // At home (2.20.6): a bot in our joined station may come over for the sub's breach.
+                if (c.CurrentHull == null || !HomeScope.IsAtHome(c)) { continue; }
                 var manager = ai.ObjectiveManager;
                 var current = manager.CurrentObjective;
                 if (current != null && (current.Priority >= priority || current is AIObjectiveCloseDoor)) { continue; }
@@ -275,6 +276,8 @@ namespace CrewWorkPriorities
                 bool has = c.Inventory?.FindItem(FreshGrenade, true) != null;
                 if (!has)
                 {
+                    // The sub's stored grenades are for a bot aboard: from our station vanilla would look in the station (2.20.6).
+                    if (HomeScope.InStation(c)) { continue; }
                     stored ??= GrenadeStored();
                     if (stored == false) { continue; }
                 }

@@ -149,7 +149,7 @@ namespace CrewWorkPriorities
         {
             var item = Item.ItemList.FirstOrDefault(i =>
                 !i.Removed && IsCure(i.Prefab) && i.Condition > 0f && Fabrication.InFabricator(i) && i.ParentInventory?.Locked == false &&
-                WorldState.IsCrewSub(i.Submarine) && !bot.IsItemTakenBySomeoneElse(i));
+                Fabrication.Ours(i) && !bot.IsItemTakenBySomeoneElse(i));
             if (item == null) { return false; }
             Managed.Prune(manager, below: priority);
             var objective = new AIObjectiveGetItem(bot, item, manager, equip: false)

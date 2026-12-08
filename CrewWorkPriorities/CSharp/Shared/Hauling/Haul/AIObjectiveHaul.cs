@@ -19,7 +19,7 @@ namespace CrewWorkPriorities
         public override bool AllowOutsideSubmarine => true;
         public override bool AllowInAnySub => true;
         public override bool ConcurrentObjectives => true;
-        public override bool KeepDivingGearOn => character.CurrentHull == null || queue.Any(i => i.CurrentHull == null || !WorldState.IsCrewSub(i.Submarine));
+        public override bool KeepDivingGearOn => character.CurrentHull == null || queue.Any(i => i.CurrentHull == null || !HomeScope.IsHome(i.Submarine));
         public override bool KeepDivingGearOnAlsoWhenInactive => KeepDivingGearOn;
 
         private readonly List<Item> queue = new List<Item>();
@@ -66,8 +66,8 @@ namespace CrewWorkPriorities
             {
                 if (other == item || other.Prefab != item.Prefab || !(Haul.Loose(other) || (ore && Escort.IsAttachedMineral(other)))) { continue; }
                 if (Vector2.DistanceSquared(other.WorldPosition, item.WorldPosition) > Haul.SameKindRange * Haul.SameKindRange) { continue; }
-                // Already where it belongs.
-                if (other.Submarine != null && WorldState.IsCrewSub(other.Submarine) && other.ParentInventory != null) { continue; }
+                // Already where it belongs: stored aboard, or anything of our own station's (never hauled to the sub, 2.20.6).
+                if (other.Submarine != null && ((WorldState.IsCrewSub(other.Submarine) && other.ParentInventory != null) || HomeScope.PlaceOf(other.Submarine) == HomePlace.Station)) { continue; }
                 Queue(other);
             }
             int added = queue.Count - before;
@@ -107,7 +107,7 @@ namespace CrewWorkPriorities
 
         public override bool CheckObjectiveState() => finished && !Abandon;
 
-        private bool Aboard => character.CurrentHull != null && WorldState.IsCrewSub(character.Submarine);
+        private bool Aboard => character.CurrentHull != null && HomeScope.IsHome(character.Submarine);
 
         /// <summary>The order it's working on, out there: find safety shouldn't pull it home (see <see cref="Escort.KeepsOut"/>).</summary>
         internal bool InField => !finished && !Abandon && objectiveManager.CurrentOrder == this && !Aboard;

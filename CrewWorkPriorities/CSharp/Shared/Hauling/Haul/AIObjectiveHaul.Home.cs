@@ -12,13 +12,18 @@ namespace CrewWorkPriorities
     {
         private void Deliver(float deltaTime)
         {
-            if (!Aboard)
+            // Put away on the crew sub only: through our joined station it is home but not where the loot goes (stowed
+            // there it would become the station's, and the sub never draws on it).
+            if (!OnSub)
             {
                 Return();
                 return;
             }
             Stow();
         }
+
+        /// <summary>In a room of a crew sub (where the haul is put away).</summary>
+        private bool OnSub => character.CurrentHull != null && WorldState.IsCrewSub(character.Submarine);
 
         private const double StowRetry = 1.0;
         private const int MaxStowFailures = 3;
@@ -34,7 +39,7 @@ namespace CrewWorkPriorities
         private void Return()
         {
             // Out of a wreck first; out in the water, home (rock in the way: the route module steers).
-            if (character.CurrentHull != null && !WorldState.IsCrewSub(character.Submarine) &&
+            if (character.CurrentHull != null && !HomeScope.IsHome(character.Submarine) &&
                 !(character.Submarine != null && Submarine.MainSub != null && character.Submarine.IsConnectedTo(Submarine.MainSub)))
             {
                 ClearJobs(leave);
@@ -126,7 +131,7 @@ namespace CrewWorkPriorities
             // Cleaning up isn't allowed outside: half out of the hatch it's dropped at once, that says nothing about the
             // cabinet. Not down there either (the hatch opens and it's gone): tried again, then in a dry room further in.
             nextStow = Timing.TotalTime + StowRetry;
-            if (!Aboard) { return; }
+            if (!OnSub) { return; }
             stowFailures.TryGetValue(item, out int failures);
             stowFailures[item] = ++failures;
             if (failures < MaxStowFailures) { return; }
@@ -134,22 +139,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>A way into our main sub nearest to the bot (it swims through the gap; vanilla manages the last few metres).</summary>
-        private Hull HomeHull()
-        {
-            Hull best = null;
-            float bestDistance = float.MaxValue;
-            foreach (var hull in Hull.HullList)
-            {
-                if (hull.Removed || !WorldState.IsCrewSub(hull.Submarine)) { continue; }
-                float d = Vector2.DistanceSquared(hull.WorldPosition, character.WorldPosition) + (Escort.IsExit(hull) ? 0f : 4000f * 4000f);
-                if (d < bestDistance)
-                {
-                    best = hull;
-                    bestDistance = d;
-                }
-            }
-            return best;
-        }
+        private Hull HomeHull() => Haul.EntryHull(character.WorldPosition);
 
         /// <summary>A waypoint on the floor of the room, near its middle (not at a door or ladder); else the room.</summary>
         private static ISpatialEntity Spot(Hull room)

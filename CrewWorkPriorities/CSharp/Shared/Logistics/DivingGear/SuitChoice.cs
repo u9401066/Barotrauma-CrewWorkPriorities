@@ -86,7 +86,7 @@ namespace CrewWorkPriorities
                 keptAt = now;
                 keptForPlayers.Clear();
                 int players = Character.CharacterList.Count(c => !c.IsBot && c.IsHuman && c.IsOnPlayerTeam && !c.IsDead && c.Submarine != null &&
-                    WorldState.IsCrewSub(c.Submarine) && !HumanAIController.HasDivingSuit(c, 0f, requireOxygenTank: false, requireSuitablePressureProtection: false));
+                    HomeScope.IsHome(c.Submarine) && !HumanAIController.HasDivingSuit(c, 0f, requireOxygenTank: false, requireSuitablePressureProtection: false));
                 if (players > 0)
                 {
                     foreach (var suit in Item.ItemList.Where(i => !i.Removed && i.HasTag("deepdiving".ToIdentifier()) && WorldState.IsCrewSub(i.Submarine) &&

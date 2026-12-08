@@ -218,7 +218,7 @@ namespace CrewWorkPriorities
         internal static bool CoverAsked(double now)
         {
             if (requests.Count == 0) { return false; }
-            foreach (var gone in requests.Where(kv => kv.Key.Removed || !WorldState.IsHostile(kv.Key) || now - kv.Value.Last > Forget).Select(kv => kv.Key).ToList())
+            foreach (var gone in requests.Where(kv => kv.Key.Removed || !HomeScope.HostileHere(kv.Key) || now - kv.Value.Last > Forget).Select(kv => kv.Key).ToList())
             {
                 requests.Remove(gone);
             }

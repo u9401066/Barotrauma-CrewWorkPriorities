@@ -100,7 +100,7 @@ namespace CrewWorkPriorities
             NextTarget(r, now);
         }
 
-        /// <summary>The nearest of those left becomes the target (<see cref="Next"/>); with nobody left the round is over.</summary>
+        /// <summary>The nearest of those left becomes the target (<see cref="Next"/>), the sub's first; with nobody left the round is over.</summary>
         private static void NextTarget(Round r, double now)
         {
             var medic = r.Medic;
@@ -110,8 +110,10 @@ namespace CrewWorkPriorities
                 r.Due.Remove(gone);
                 if (gone != medic && !gone.Removed && !gone.IsDead) { r.Missed.Add((gone.Name, Triage.Held(gone) ? "在停滯袋裡" : "不在船上了")); }
             }
-            int next = Next(r.Due.Select(c => ((int)c.ID, c.WorldPosition.X - medic.WorldPosition.X, c.WorldPosition.Y - medic.WorldPosition.Y)).ToList());
-            r.Target = next < 0 ? null : r.Due[next];
+            // The sub's crew first; those in our station (while it is home) after them (2.20.6).
+            var pool = HomeScope.SubFirst(r.Due, c => HomeScope.PlaceOf(c.Submarine));
+            int next = Next(pool.Select(c => ((int)c.ID, c.WorldPosition.X - medic.WorldPosition.X, c.WorldPosition.Y - medic.WorldPosition.Y)).ToList());
+            r.Target = next < 0 ? null : pool[next];
             r.Spent = 0.0;
             r.Looked = 0f;
             if (r.Target == null) { Close(null); }

@@ -207,6 +207,24 @@ namespace CrewWorkPriorities
         internal static bool Ours(bool illegitimate, bool onCrewSub, bool carriedByLivingCrew) => !illegitimate && (onCrewSub || carriedByLivingCrew);
 
         /// <summary>
+        /// How many of <paramref name="id"/> our own station holds (2.20.6): its property lying or stored there, not stolen
+        /// goods, not on anyone. Kept apart from <see cref="Ours(Item)"/> (what sails with the sub), so the station's cabinet
+        /// never hides a shortage aboard; only "can it be had now, at home" asks it: the rescue gate's word on what lies across
+        /// the dock, and the medical report's "站裡有".
+        /// </summary>
+        internal static int StationStock(Identifier id)
+        {
+            if (HomeScope.Station == null) { return 0; }
+            int n = 0;
+            foreach (var i in Item.ItemList)
+            {
+                if (i.Prefab.Identifier != id || i.Removed || i.Illegitimate || i.GetRootInventoryOwner() is Character) { continue; }
+                if (HomeScope.PlaceOf(i.Submarine) == HomePlace.Station && HomeScope.Origin(i, quiet: true) == HomePlace.Station) { n++; }
+            }
+            return n;
+        }
+
+        /// <summary>
         /// What aboard can pause a patient (medical.xml &lt;Hold item="…"&gt;, e.g. Neurotrauma's stasis bag), as a hint
         /// for the report; empty when there's none.
         /// </summary>

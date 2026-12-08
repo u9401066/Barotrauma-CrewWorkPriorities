@@ -217,7 +217,7 @@ namespace CrewWorkPriorities
             distance = range;
             foreach (var c in Character.CharacterList)
             {
-                if (!c.Enabled || !WorldState.IsHostile(c)) { continue; }
+                if (!c.Enabled || !HomeScope.HostileHere(c)) { continue; }
                 float d = Vector2.Distance(c.WorldPosition, position);
                 if (d >= distance) { continue; }
                 enemy = c;
@@ -275,7 +275,7 @@ namespace CrewWorkPriorities
         /// <summary>Dry, breathable, no fire, no lethal pressure, no enemy: a patient can be treated here.</summary>
         internal static bool Livable(Hull hull) =>
             hull != null && !hull.Removed && hull.WaterPercentage < 40f && hull.OxygenPercentage >= 30f && hull.LethalPressure <= 0f &&
-            hull.FireSources.Count == 0 && !Character.CharacterList.Any(c => WorldState.IsHostile(c) && (c.CurrentHull ?? c.AnimController?.CurrentHull) == hull);
+            hull.FireSources.Count == 0 && !Character.CharacterList.Any(c => HomeScope.HostileHere(c) && (c.CurrentHull ?? c.AnimController?.CurrentHull) == hull);
 
         /// <summary>A proper room: livable and no airlock or wet room.</summary>
         internal static bool Settled(Hull hull) => Livable(hull) && !hull.IsWetRoom && !hull.IsAirlock && hull.WaterPercentage < 10f;

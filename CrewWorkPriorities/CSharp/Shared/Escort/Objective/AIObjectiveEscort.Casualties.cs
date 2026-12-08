@@ -101,7 +101,7 @@ namespace CrewWorkPriorities
             : dying && clearing > DyingClear ? "傷患撐不久" : clearing > ClearLimit ? $"清了 {ClearLimit:0} 秒還有敵人" : null;
 
         private static int Hostiles(Vector2 position, float range) =>
-            Character.CharacterList.Count(c => c.Enabled && !c.IsIncapacitated && WorldState.IsHostile(c) && Vector2.DistanceSquared(c.WorldPosition, position) < range * range);
+            Character.CharacterList.Count(c => c.Enabled && !c.IsIncapacitated && HomeScope.HostileHere(c) && Vector2.DistanceSquared(c.WorldPosition, position) < range * range);
 
         /// <summary>
         /// A crewmate down out there (not the charge) whom nobody could get up in time, or with nobody to treat them: the

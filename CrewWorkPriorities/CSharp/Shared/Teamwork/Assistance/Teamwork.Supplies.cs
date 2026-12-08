@@ -5,7 +5,11 @@ using System.Linq;
 
 namespace CrewWorkPriorities
 {
-    /// <summary>Things brought to whoever needs them: tools, tanks, medicine, ammunition; what lies in the way moved.</summary>
+    /// <summary>
+    /// Things brought to whoever needs them: tools, tanks, medicine, ammunition; what lies in the way moved. At home (2.20.6)
+    /// the one in need may be in our station while it is home; the spare is the sub's, and only for a flagged need with none
+    /// left aboard our station's (<see cref="StationSpare"/>).
+    /// </summary>
     internal static partial class Teamwork
     {
         /// <summary>
@@ -57,17 +61,17 @@ namespace CrewWorkPriorities
 
         private static void ScanMedic(Submarine mainSub, double now)
         {
-            var patients = Character.CharacterList.Where(p => (p.IsOnPlayerTeam || Passengers.IsPassenger(p)) && WorldState.IsInside(p, mainSub) && NeedsCare(p)).ToList();
+            var patients = Character.CharacterList.Where(p => (p.IsOnPlayerTeam || Passengers.IsPassenger(p)) && HomeScope.IsAtHome(p) && NeedsCare(p)).ToList();
             if (patients.Count == 0) { return; }
             foreach (var medic in Caregivers())
             {
-                if (!Config.IsManagedBot(medic) || !WorldState.IsInside(medic, mainSub) || medic.Inventory == null || IsHelper(medic)) { continue; }
+                if (!Config.IsManagedBot(medic) || !HomeScope.IsAtHome(medic) || medic.Inventory == null || IsHelper(medic)) { continue; }
                 // The medic hurt as well doesn't count itself; somebody else must need it.
                 if (!patients.Any(p => p != medic)) { continue; }
                 // A banned item (medical.xml <Ban>, 2.20.5) is no medicine: neither what the medic carries nor what is brought.
                 if (Carries(medic, i => ItemCatalog.Of(i)?.IsMedicine == true && i.Condition > 0f && !ItemBans.Banned(i.Prefab))) { continue; }
                 if (TrySupply(medic, $"medic:{medic.ID}", i => ItemCatalog.Of(i) is ItemFacts info && info.IsMedicine && i.Condition > 0f && Treating(info) && !ItemBans.Banned(i.Prefab),
-                    "醫療用品", "身上沒有藥了，傷患還在等", now, Kind.MedicSupply, MedicCooldown)) { return; }
+                    "醫療用品", "身上沒有藥了，傷患還在等", now, Kind.MedicSupply, MedicCooldown, need: DrawNeed.Rescue)) { return; }
             }
         }
 
@@ -83,14 +87,14 @@ namespace CrewWorkPriorities
         {
             foreach (var fighter in Character.CharacterList)
             {
-                if (!fighter.IsBot || !Config.IsManagedBot(fighter) || !WorldState.IsAvailable(fighter) || !WorldState.IsInside(fighter, mainSub)) { continue; }
+                if (!fighter.IsBot || !Config.IsManagedBot(fighter) || !WorldState.IsAvailable(fighter) || !HomeScope.IsAtHome(fighter)) { continue; }
                 if (fighter.AIController is not HumanAIController ai || ai.ObjectiveManager.CurrentObjective is not AIObjectiveCombat || IsHelper(fighter)) { continue; }
                 var weapon = fighter.HeldItems.FirstOrDefault(Weapons.IsWeapon);
                 var info = Weapons.Get(weapon);
                 if (weapon == null || info == null || info.Ammo.Length == 0) { continue; }
                 if (Armory.LoadedAmmo(weapon, info) > 0f || Armory.SpareAmmo(fighter, info) > 0f) { continue; }
                 if (TrySupply(fighter, $"ammo:{fighter.ID}", i => Weapons.IsUsableAmmoFor(i, info) && !Armory.InsideWeapon(i),
-                    $"{weapon.Name} 的彈藥", $"{weapon.Name}打空了", now, Kind.AmmoShare, AmmoCooldown)) { return; }
+                    $"{weapon.Name} 的彈藥", $"{weapon.Name}打空了", now, Kind.AmmoShare, AmmoCooldown, need: WorldState.Boarded ? DrawNeed.Critical : DrawNeed.Normal)) { return; }
             }
         }
 
@@ -100,19 +104,19 @@ namespace CrewWorkPriorities
         {
             foreach (var worker in Character.CharacterList)
             {
-                if (!worker.IsBot || !Config.IsManagedBot(worker) || !WorldState.IsAvailable(worker) || !WorldState.IsInside(worker, mainSub)) { continue; }
+                if (!worker.IsBot || !Config.IsManagedBot(worker) || !WorldState.IsAvailable(worker) || !HomeScope.IsAtHome(worker)) { continue; }
                 if (worker.AIController is not HumanAIController ai || worker.Inventory == null || IsHelper(worker)) { continue; }
                 var current = ai.ObjectiveManager.CurrentObjective;
                 if (current is AIObjectiveFixLeaks && WeldingFuelLow(worker, out float fuel))
                 {
                     if (TrySupply(worker, $"supply:fuel:{worker.ID}", i => ItemCatalog.Of(i)?.WeldingFuel == true && i.ConditionPercentage >= 50f,
-                        $"焊槍燃料（剩 {fuel:0}%）", "焊槍快沒燃料了", now)) { return; }
+                        $"焊槍燃料（剩 {fuel:0}%）", "焊槍快沒燃料了", now, need: DrawNeed.Critical, reserve: HomeScope.Settings.ReserveFuel)) { return; }
                 }
                 if (current != null && current is not AIObjectiveIdle && current is not AIObjectiveFindDivingGear && current is not AIObjectiveFindSafety &&
                     worker.AnimController.HeadInWater && DivingGear.WornDivingGear(worker, out float tank) != null && tank < LowTank && !Carries(worker, i => i.HasTag(Tags.OxygenSource) && i.ConditionPercentage >= 50f && !DivingGear.IsDivingGear(i.Container)))
                 {
                     if (TrySupply(worker, $"supply:tank:{worker.ID}", i => i.HasTag(Tags.OxygenSource) && i.ConditionPercentage >= 80f && !DivingGear.IsDivingGear(i.Container),
-                        $"氧氣瓶（剩 {tank:0}%）", "氧氣快沒了", now)) { return; }
+                        $"氧氣瓶（剩 {tank:0}%）", "氧氣快沒了", now, need: DrawNeed.Critical, reserve: HomeScope.Settings.ReserveOxygen)) { return; }
                 }
             }
         }
@@ -130,8 +134,24 @@ namespace CrewWorkPriorities
 
         private static bool Carries(Character c, Func<Item, bool> match) => c.Inventory.FindItem(i => match(i), recursive: true) != null;
 
+        /// <summary>
+        /// None aboard: our station's spare nearest to the worker, while the station is joined and only for a flagged need
+        /// (<see cref="HomeScope.MayDraw"/>: a rescue even from its reserve, a critical need above <paramref name="reserve"/>).
+        /// The helper fetches that very item, so it walks across the dock for it.
+        /// </summary>
+        private static Item StationSpare(Character worker, Func<Item, bool> match, DrawNeed need, int reserve)
+        {
+            if (need == DrawNeed.Normal || HomeScope.Station == null || !HomeScope.Joined) { return null; }
+            // Stored or loose only: never the tank burning in the station's dispenser, nor one in someone's mask.
+            var spares = Item.ItemList.Where(i => !i.Removed && !i.Illegitimate && i.Submarine == HomeScope.Station && i.CurrentHull != null &&
+                i.GetRootInventoryOwner() is not Character && Storage.HoldsSpares(i.Container) && match(i)).ToList();
+            int left = spares.Count(i => HomeScope.Origin(i, quiet: true) == HomePlace.Station);
+            return spares.Where(i => Loadout.IsRestockSource(i, worker, need, HomePlace.Sub, left, reserve, false))
+                .OrderBy(i => Distance(i.WorldPosition, worker.WorldPosition)).FirstOrDefault();
+        }
+
         private static bool TrySupply(Character worker, string key, Func<Item, bool> match, string what, string because, double now,
-            Kind kind = Kind.Supply, double hold = SupplyCooldown, float priority = float.NaN, bool assistantsFirst = false)
+            Kind kind = Kind.Supply, double hold = SupplyCooldown, float priority = float.NaN, bool assistantsFirst = false, DrawNeed need = DrawNeed.Normal, int reserve = 0)
         {
             float rank = float.IsNaN(priority) ? SupplyPriority : priority;
             if (Busy(key, now)) { return false; }
@@ -149,6 +169,7 @@ namespace CrewWorkPriorities
                     spare = item;
                 }
             }
+            spare ??= StationSpare(worker, match, need, reserve);
             if (spare == null) { return false; }
             // Assistants first (half the distance), for chores a medic shouldn't walk for (a scanner's battery).
             Func<Character, float> cost = assistantsFirst ? c => Distance(c.WorldPosition, spare.WorldPosition) * (Speech.IsJob(c, "assistant") ? 0.5f : 1f) : null;

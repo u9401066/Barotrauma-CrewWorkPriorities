@@ -8,16 +8,19 @@ namespace CrewWorkPriorities
     /// <summary>Which air gear someone needs, who has it, and handing it over.</summary>
     internal static partial class BuddyAid
     {
-        /// <summary>What the crewmate is missing to breathe; only the downed, and players (bots fetch their own); aboard or at our outpost.</summary>
+        /// <summary>
+        /// What the crewmate is missing to breathe; only the downed, and players (bots fetch their own); at home's life tier
+        /// (a passenger and a dweller the crew looks after, <see cref="Passengers.AirFor"/>, too).
+        /// </summary>
         public static Need NeedOf(Character c)
         {
-            if (c == null || c.Removed || c.IsDead || !c.NeedsAir || !(c.IsOnPlayerTeam || Passengers.IsPassenger(c)) || c.CurrentHull is not Hull hull) { return Need.None; }
-            // Our own outpost too (2.20.5: the captain suffocated in its corridor and nobody brought a mask).
-            if (!Ours(c.Submarine) || c.Inventory == null) { return Need.None; }
+            if (c == null || c.Removed || c.IsDead || !c.NeedsAir || !(c.IsOnPlayerTeam || Passengers.AirFor(c)) || c.CurrentHull is not Hull hull) { return Need.None; }
+            // Our own station too (2.20.5: the captain suffocated in its corridor and nobody brought a mask).
+            if (!HomeScope.IsLifeHome(c.Submarine) || c.Inventory == null) { return Need.None; }
             bool downed = c.IsIncapacitated;
             if (!downed && (c.IsBot || !Settings.Players)) { return Need.None; }
-            // A downed passenger gets air like a crewmate (their own AI can't fetch it).
-            if (downed && c.IsBot && !Config.IsManagedBot(c) && !Passengers.IsPassenger(c)) { return Need.None; }
+            // A downed passenger or dweller gets air like a crewmate (their own AI can't fetch it).
+            if (downed && c.IsBot && !Config.IsManagedBot(c) && !Passengers.AirFor(c)) { return Need.None; }
             bool noAir = c.AnimController.HeadInWater || hull.OxygenPercentage < LowAir;
             bool lethal = hull.LethalPressure > 0f;
             if (DivingGear.WornDivingGear(c, out float level) != null)
@@ -71,10 +74,25 @@ namespace CrewWorkPriorities
             return inv?.FindItem(i => Suitable(i, need) && !WornSlots.Any(s => inv.GetItemInLimbSlot(s) == i), recursive: true);
         }
 
-        /// <summary>Something the helper may fetch for the crewmate: lying aboard our own sub or at our own outpost, in nobody's hands.</summary>
-        internal static bool Fetchable(Item i, Character helper, Need need) =>
-            Suitable(i, need) && i.GetRootInventoryOwner() is not Character &&
-            (Loadout.IsRestockSource(i, helper) || (!i.Illegitimate && WorldState.IsOwnOutpost(i.Submarine)));
+        /// <summary>
+        /// Something the helper may fetch for the one in need (in <paramref name="consumer"/>, the place they are in): in
+        /// nobody's hands, not stolen goods nor banned, and by <see cref="HomeScope.RescueSource"/> (on the helper's side of
+        /// the dock, then the ownership boundary for a rescue, by where the item came from).
+        /// </summary>
+        internal static bool Fetchable(Item i, Character helper, Need need, HomePlace consumer, bool consumerHasUsable) =>
+            Suitable(i, need) && i.GetRootInventoryOwner() is not Character && !i.Illegitimate && !ItemBans.Banned(i.Prefab) &&
+            HomeScope.RescueSource(HomeScope.PlaceOf(i.Submarine), HomeScope.PlaceOf(helper.Submarine), HomeScope.Origin(i, quiet: true), consumer, consumerHasUsable);
+
+        /// <summary>
+        /// The search for gear to fetch for someone in <paramref name="consumer"/>: whether the helper can get one of that
+        /// place's own on its side is looked up once (the filter runs for every item vanilla's search looks at).
+        /// </summary>
+        internal static Func<Item, bool> FetchFilter(Character helper, Need need, HomePlace consumer)
+        {
+            // With "has usable" the draw rule passes only the consumer's own.
+            bool usable = Item.ItemList.Any(i => Fetchable(i, helper, need, consumer, true));
+            return i => Fetchable(i, helper, need, consumer, usable);
+        }
 
         /// <summary>
         /// Puts the gear on the downed, or into a conscious player's backpack (at their feet if it's full: a player's

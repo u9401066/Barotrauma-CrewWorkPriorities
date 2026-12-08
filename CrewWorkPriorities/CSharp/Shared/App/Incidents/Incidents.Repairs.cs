@@ -6,7 +6,7 @@ using System.Linq;
 
 namespace CrewWorkPriorities
 {
-    /// <summary>Devices that break and who could repair them.</summary>
+    /// <summary>Devices at home that break (our station's while it is home, tagged [站]) and who could repair them.</summary>
     internal static partial class Incidents
     {
         private static void UpdateDevices()
@@ -16,7 +16,7 @@ namespace CrewWorkPriorities
             var repaired = new List<string>();
             foreach (var item in Item.RepairableItems)
             {
-                if (item.Removed || !WorldState.IsCrewSub(item.Submarine)) { continue; }
+                if (item.Removed || !HomeScope.IsHome(item.Submarine)) { continue; }
                 string state = item.Condition <= 0f ? "損毀" : item.Repairables.Any(r => r.IsBelowRepairThreshold) ? "待修" : null;
                 deviceStates.TryGetValue(item.ID, out string old);
                 if (state == old) { continue; }
@@ -29,7 +29,7 @@ namespace CrewWorkPriorities
                 deviceStates[item.ID] = state;
                 // Partly repaired from 0%: still pending, nothing new to report.
                 if (state == "待修" && old == "損毀") { continue; }
-                (state == "損毀" ? broken : worn).Add($"{Short(item)}@{Place(item.CurrentHull)} {item.ConditionPercentage:0}%");
+                (state == "損毀" ? broken : worn).Add($"{Label(item)} {item.ConditionPercentage:0}%");
             }
             if (worn.Count > 0) { Log($"新增待修 {worn.Count} 件：{List(worn)}"); }
             if (broken.Count > 0) { Log($"損毀 {broken.Count} 件：{List(broken)}"); }
@@ -52,7 +52,7 @@ namespace CrewWorkPriorities
         private static void UpdateRepairs(List<Character> bots)
         {
             var pending = Item.RepairableItems
-                .Where(i => !i.Removed && WorldState.IsCrewSub(i.Submarine) && i.Repairables.Any(r => r.IsBelowRepairThreshold))
+                .Where(i => !i.Removed && HomeScope.IsHome(i.Submarine) && i.Repairables.Any(r => r.IsBelowRepairThreshold))
                 .OrderBy(i => i.Condition)
                 .ToList();
             if (pending.Count == 0)

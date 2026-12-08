@@ -257,7 +257,7 @@ namespace CrewWorkPriorities
             float priority = RunPriority;
             foreach (var c in Character.CharacterList)
             {
-                if (!Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || !WorldState.IsInside(c, mainSub)) { continue; }
+                if (!Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || !WorldState.IsAboard(c, mainSub)) { continue; }
                 if (c.AIController is not HumanAIController ai) { continue; }
                 var manager = ai.ObjectiveManager;
                 if (Escort.HasActiveOrders(manager) || Gunnery.IsGunner(c) || FireFighting.IsAssigned(c) || BuddyAid.IsHelping(c) || SelfRescue.IsBreaching(c) || OutsideRescue.IsRescuer(c)) { continue; }

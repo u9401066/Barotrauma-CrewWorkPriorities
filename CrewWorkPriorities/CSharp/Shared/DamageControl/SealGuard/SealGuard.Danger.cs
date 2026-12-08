@@ -35,7 +35,7 @@ namespace CrewWorkPriorities
             if (reach <= 0f) { return; }
             foreach (var c in Character.CharacterList)
             {
-                if (c.CurrentHull != null || !c.Enabled || !WorldState.IsHostile(c)) { continue; }
+                if (c.CurrentHull != null || !c.Enabled || !HomeScope.HostileHere(c)) { continue; }
                 float size = Math.Min(ConvertUnits.ToDisplayUnits(c.AnimController?.Collider?.GetMaxExtent() ?? 0f), 300f);
                 foreach (var room in rooms.Values)
                 {
@@ -82,7 +82,7 @@ namespace CrewWorkPriorities
 
         private static bool CanClear(Character c, Character enemy)
         {
-            if (!c.IsBot || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || !WorldState.IsCrewSub(c.Submarine) || Casualty.IsWounded(c) || Triage.OffDuty(c)) { return false; }
+            if (!c.IsBot || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || !HomeScope.IsAtHome(c) || Casualty.IsWounded(c) || Triage.OffDuty(c)) { return false; }
             // No player order (it outranks the fight anyway), and a fight its profile lists and has active now (the priority rules raise only that).
             if (c.AIController is not HumanAIController ai || ai.ObjectiveManager.CurrentOrder != null || Escort.HasActiveOrders(ai.ObjectiveManager) || !RescueFight.Armed(c)) { return false; }
             return ai.ObjectiveManager.GetObjective<AIObjectiveFightIntruders>() is AIObjectiveFightIntruders fight && Config.GetProfile(c)?.Find(fight, out _) is TaskEntry entry &&

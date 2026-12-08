@@ -30,9 +30,20 @@ namespace CrewWorkPriorities
             };
 
             WorldState.StaysHostile = Husks.StaysHostile;
+            // The sub can't spare hands for the station's ordinary work: damage control's crisis, intruders aboard, a fire
+            // aboard (the sub-only flags), or the departure recall.
+            HomeScope.SubNeedsHands = () => HomeScope.NeedsHands(DamageControl.Level, WorldState.Boarded, WorldState.Intruders.Count, FireFighting.Active, HomeScope.Recall);
+            // CWP's own jobs that count among the station's workers (the cap): the carry-back trip, a swap at a station machine.
+            HomeScope.CwpStationJob = c => (Ownership.OnTrip(c) && HomeScope.InStation(c)) || Refuel.OnStationJob(c);
+            // A known sub repair that can't be worked on now (waiting for the pumps, shut in for a fire) doesn't hold the station's.
+            HomeScope.RepairWorkable = i => !DamageControl.WaitsForPumps(i) && !FireSafety.ShutIn(i.CurrentHull);
             Awareness.CareThreshold = c => Patients.CareThreshold(null, null, c);
             // Neurotrauma's serious signs too: an organ failing at full vitality is a patient the crew should know about.
             Awareness.NeedsCare = c => MedicalKnowledge.NeedsCare(c) || Triage.Serious(c);
+            // Our station's dwellers (<Passengers dwellers>): a patient the crew knows about unless "none", and people for
+            // the air unless "none".
+            Awareness.CaredDweller = Passengers.Reported;
+            Awareness.CountDwellers = () => Passengers.Settings.Dwellers != DwellerCare.None;
             Speech.Replaced = Kills.Replaces;
         }
     }

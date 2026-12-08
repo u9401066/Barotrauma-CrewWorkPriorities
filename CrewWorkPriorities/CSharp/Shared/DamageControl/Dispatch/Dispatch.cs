@@ -186,7 +186,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The bot can be given a job: managed, able to work, aboard, no player order, not escorting, not badly hurt,
+        /// The bot can be given a job: managed, able to work, at home (aboard, or in our joined station), no player order, not escorting, not badly hurt,
         /// not on the fire team or a turret, not being taken out of a fire, not a medic getting blood for a patient, not unfit
         /// by Neurotrauma's signs (<see cref="Triage.OffDuty"/>: in play a bot with a pneumothorax was sent to weld); not a
         /// medic while someone is in urgent need (their care outranks a job); not one who fights boarders before repairs
@@ -198,7 +198,8 @@ namespace CrewWorkPriorities
         private static bool CanTake(Character c, bool urgentPatient, out Profile profile)
         {
             profile = null;
-            if (c == null || !c.IsBot || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || !WorldState.IsCrewSub(c.Submarine)) { return false; }
+            // At home (2.20.6): a bot in our joined station may be given the sub's job (the sub's work comes first).
+            if (c == null || !c.IsBot || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || !HomeScope.IsAtHome(c)) { return false; }
             if (c.AIController is not HumanAIController ai || Escort.HasActiveOrders(ai.ObjectiveManager)) { return false; }
             profile = Config.GetProfile(c);
             if (profile == null || Casualty.IsWounded(c) || Triage.OffDuty(c) || FireFighting.IsAssigned(c) || Gunnery.HoldsPost(c) || FireSafety.Escaping(c) || Meltdown.Evacuating(c) || BloodBank.FetchingFor(c)) { return false; }
@@ -222,9 +223,10 @@ namespace CrewWorkPriorities
                 hands.Add(new Hand
                 {
                     Who = c,
-                    // Not while every known breach is held back for it (given up on twice, WeldWatch): it can't target any.
+                    // Not while every known breach is held back for it (given up on twice, WeldWatch): it can't target any. The sub's
+                    // welders count only for a bot aboard: from our station vanilla would fetch the station's (2.20.6).
                     Welds = profile.Effective.Any(e => e.Order == FixLeaksId && WorldState.Holds(e.When)) &&
-                        (weldersAboard || c.Inventory?.FindItemByTag(WeldingTag, recursive: true) != null) && CanSealAny(known.Count, known.Count(g => TaskSpawner.LeakHeld(c, g))),
+                        ((weldersAboard && !HomeScope.InStation(c)) || c.Inventory?.FindItemByTag(WeldingTag, recursive: true) != null) && CanSealAny(known.Count, known.Count(g => TaskSpawner.LeakHeld(c, g))),
                     Seal = c.GetSkillLevel(Tags.MechanicalSkill) / 100f,
                     Pumps = profile.Effective.Any(e => e.Order == PumpWaterId && WorldState.Holds(e.When)),
                     Medic = WorldState.IsCaregiver(c),

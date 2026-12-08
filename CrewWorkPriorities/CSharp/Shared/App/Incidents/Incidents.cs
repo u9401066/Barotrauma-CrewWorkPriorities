@@ -100,11 +100,16 @@ namespace CrewWorkPriorities
             return $"{c.Name}[{job}{(c.IsPlayer ? ",玩家" : "")}]";
         }
 
-        private static string Place(Hull hull) => hull?.DisplayName.Value ?? "艙外";
+        /// <summary>The room's name ("[站]" in front for our station's), or outside.</summary>
+        private static string Place(Hull hull) => hull == null ? "艙外" : StationTag(hull.Submarine) + hull.DisplayName.Value;
 
         private static string Label(Item item) => $"{item.Name}#{item.ID}@{Place(item.CurrentHull)}";
 
-        private static string Short(Item item) => $"{item.Name}#{item.ID}";
+        /// <summary>An item as "name#id" ("[站]" in front for our station's).</summary>
+        private static string Short(Item item) => $"{StationTag(item.Submarine)}{item.Name}#{item.ID}";
+
+        /// <summary>"[站]" for a thing of our station, else nothing (a sub without a station logs as before).</summary>
+        private static string StationTag(Submarine sub) => HomeScope.PlaceOf(sub) == HomePlace.Station ? "[站]" : "";
 
         private static string Busy(AIObjectiveManager manager)
         {

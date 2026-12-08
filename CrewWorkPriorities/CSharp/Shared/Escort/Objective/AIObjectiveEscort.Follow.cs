@@ -42,7 +42,7 @@ namespace CrewWorkPriorities
                     RemoveSubObjective(ref follow);
                     followRetry = Timing.TotalTime + 5.0;
                     double now = Timing.TotalTime;
-                    if (!HumanAIController.HasDivingSuit(character) && character.CurrentHull != null && WorldState.IsCrewSub(character.Submarine))
+                    if (!HumanAIController.HasDivingSuit(character) && character.CurrentHull != null && HomeScope.IsHome(character.Submarine))
                     {
                         noSuitUntil = now + 60.0;
                         if (Note("nosuit", now))
@@ -114,7 +114,7 @@ namespace CrewWorkPriorities
         /// <summary>Aboard (suited, or not needing a suit) while the charge is away and too far for vanilla's gap seeking.</summary>
         private bool NeedsWayOut(Character charge)
         {
-            if (charge == null || character.CurrentHull == null || !WorldState.IsCrewSub(character.Submarine) || !Escort.IsAway(charge)) { return false; }
+            if (charge == null || character.CurrentHull == null || !HomeScope.IsHome(character.Submarine) || !Escort.IsAway(charge)) { return false; }
             // Docked to where the charge is: the docking hatch joins the paths.
             if (charge.Submarine != null && character.Submarine.IsConnectedTo(charge.Submarine)) { return false; }
             // Vanilla gave up on the way to them a moment ago ("沒法到那兒"): out through the exit even when they're close.

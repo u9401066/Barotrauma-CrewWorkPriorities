@@ -9,13 +9,13 @@ namespace CrewWorkPriorities
     /// <summary>What detectors and alarms give away.</summary>
     internal static partial class Awareness
     {
-        /// <summary>Smoke and water detectors whose output is wired to something (an alarm, a light…).</summary>
+        /// <summary>Smoke and water detectors at home (the sub, our station while it is home) whose output is wired to something (an alarm, a light…).</summary>
         private static void ScanDetectors()
         {
             detectors.Clear();
             foreach (var item in Item.ItemList)
             {
-                if (item.Removed || !WorldState.IsCrewSub(item.Submarine)) { continue; }
+                if (item.Removed || !HomeScope.IsHome(item.Submarine)) { continue; }
                 ItemComponent detector = item.GetComponent<SmokeDetector>();
                 detector ??= item.GetComponent<WaterDetector>();
                 if (detector == null || item.Connections == null) { continue; }
@@ -61,7 +61,8 @@ namespace CrewWorkPriorities
         {
             foreach (var c in crew)
             {
-                if (WorldState.IsCrewSub(c.Submarine)) { e.Knowers.Add(c); }
+                // Everyone at home hears it: the sub's alarm in the joined station, the station's aboard.
+                if (HomeScope.IsHome(c.Submarine)) { e.Knowers.Add(c); }
             }
             e.Broadcast = true;
             if (e.Alarmed) { return; }

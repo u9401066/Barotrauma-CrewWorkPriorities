@@ -104,11 +104,13 @@ namespace CrewWorkPriorities
         /// Vanilla's leak check (also used when scanning and reporting): a held-back leak isn't a target for that bot, nor
         /// one in the flames' reach (vanilla welds in the fire; FireSafety), nor a breach in a room the seal guard keeps
         /// it out of this second (a hostile there, the room's welders are complete, ballast that waits: <see cref="SealGuard"/>),
-        /// nor one judged out of the welders' reach or with a known hazard at its spot (<see cref="WeldReach.Denies"/>).
+        /// nor one judged out of the welders' reach or with a known hazard at its spot (<see cref="WeldReach.Denies"/>), nor
+        /// one in our station the station gate doesn't give it now (2.20.6, <see cref="Dispatch.MaySealAt"/>).
         /// </summary>
         public static void FixLeaksValidPostfix(Gap gap, Character character, ref bool __result)
         {
-            if (__result && Config.IsAuthority && (HeldFor(character, gap) || FireSafety.LeakInFire(gap, character) || SealGuard.Denies(character, gap) || WeldReach.Denies(character, gap))) { __result = false; }
+            if (__result && Config.IsAuthority && (HeldFor(character, gap) || FireSafety.LeakInFire(gap, character) || SealGuard.Denies(character, gap) || WeldReach.Denies(character, gap) ||
+                !Dispatch.MaySealAt(character, gap))) { __result = false; }
         }
     }
 }

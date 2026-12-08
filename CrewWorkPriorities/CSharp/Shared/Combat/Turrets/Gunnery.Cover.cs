@@ -32,7 +32,7 @@ namespace CrewWorkPriorities
             if (failed.TryGetValue(g.Item, out double until) && now < until) { return false; }
             var mainSub = Submarine.MainSub;
             if (mainSub == null) { return false; }
-            return Character.CharacterList.Any(c => !posts.ContainsKey(c) && Config.IsManagedBot(c) && WorldState.IsAvailable(c) && WorldState.IsInside(c, mainSub) &&
+            return Character.CharacterList.Any(c => !posts.ContainsKey(c) && Config.IsManagedBot(c) && WorldState.IsAvailable(c) && HomeScope.IsAtHome(c) &&
                 !FireFighting.IsAssigned(c) && ManagerOf(c) is AIObjectiveManager m && !Escort.HasActiveOrders(m));
         }
     }

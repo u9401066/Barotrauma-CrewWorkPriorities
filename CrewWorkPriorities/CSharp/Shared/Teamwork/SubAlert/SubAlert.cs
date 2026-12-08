@@ -11,7 +11,9 @@ namespace CrewWorkPriorities
     /// the crew's reports are scattered chat lines. Now a crewmate radios them a summary — boarders, breaches and
     /// flooding, fire, crew down, husk infections, no power — as soon as it starts or gets worse (and again every
     /// minute while it's serious, every two otherwise), with "come back" when it's serious. The escort out with them
-    /// says it if there is one, else whoever aboard has a working radio.
+    /// says it if there is one, else whoever aboard has a working radio. 2.20.6, docked at our own station: a player in the
+    /// station hears the sub's serious news ("船上有火，快回船"), a player on the sub hears the station's trouble where people
+    /// are (<see cref="DamageControl.StationLevelNow"/>, intruders or someone down there), and a player away hears both.
     /// </summary>
     internal static class SubAlert
     {
@@ -27,6 +29,8 @@ namespace CrewWorkPriorities
             public int Level;
             public double Time;
             public string Text;
+            /// <summary>What the news is about: the sub (true) or our station.</summary>
+            public bool Sub = true;
             /// <summary>Since when nothing has been wrong (NaN while something is).</summary>
             public double QuietSince = double.NaN;
         }
@@ -51,55 +55,123 @@ namespace CrewWorkPriorities
             nextUpdate = now + Interval;
             var mainSub = Submarine.MainSub;
             if (mainSub == null) { return; }
-            List<string> parts = null;
-            int level = -1;
+            List<string> parts = null, stationParts = null;
+            int level = -1, stationLevel = -1;
             foreach (var player in Character.CharacterList)
             {
                 if (player.IsBot || player.Removed || player.IsDead || !player.IsHuman || !player.IsOnPlayerTeam) { continue; }
-                if (!Escort.IsAway(player))
+                var watch = Watch(player);
+                said.TryGetValue(player, out var last);
+                if (watch == Place.None || (last != null && last.Sub != (watch != Place.OnSub)))
                 {
-                    if (said.TryGetValue(player, out var back) && back.Level >= 2)
+                    if (last != null && last.Level >= 2 && last.Sub)
                     {
                         DebugConsole.NewMessage($"[CWP 船況] {player.Name} 回到船上了", Color.LightGreen);
                     }
                     said.Remove(player);
-                    continue;
+                    if (watch == Place.None) { continue; }
+                    last = null;
                 }
                 if (level < 0)
                 {
                     WorldState.Refresh();
                     parts = Status(mainSub, out level);
+                    stationParts = StationStatus(out stationLevel);
                 }
-                said.TryGetValue(player, out var last);
-                if (level == 0)
+                bool aboutSub = watch != Place.OnSub;
+                int heard = Heard(watch == Place.Away, watch == Place.InStation, level, stationLevel);
+                var news = watch == Place.Away ? parts.Concat(stationParts.Select(p => $"哨站{p}")).ToList() : aboutSub ? parts : stationParts;
+                string where = aboutSub ? "船上" : "哨站";
+                if (heard == 0)
                 {
                     if (last == null) { continue; }
                     if (double.IsNaN(last.QuietSince)) { last.QuietSince = now; }
                     if (now - last.QuietSince < QuietFor) { continue; }
                     if (last.Level >= 1)
                     {
-                        SpeakTo(player, Talk.Report, $"{player.DisplayName}，船上的狀況穩定下來了。", "cwpawayok", 30f);
-                        DebugConsole.NewMessage($"[CWP 船況] → {player.Name}：船上的狀況穩定下來了", Color.LightGreen);
+                        SpeakTo(player, Talk.Report, $"{player.DisplayName}，{where}的狀況穩定下來了。", "cwpawayok", 30f);
+                        DebugConsole.NewMessage($"[CWP 船況] → {player.Name}：{where}的狀況穩定下來了", Color.LightGreen);
                     }
                     said.Remove(player);
                     continue;
                 }
-                if (last != null) { last.QuietSince = double.NaN; }
-                string text = string.Join("、", parts);
-                // Worse = a higher level than the last report (a dip and back within the quiet time doesn't count).
-                bool worse = last == null || level > last.Level;
-                double repeat = level >= 2 ? RepeatUrgent : RepeatWarn;
-                if (!worse && (now - last.Time < repeat || (text == last.Text && level < 2))) { continue; }
-                said[player] = new Said { Level = level, Time = now, Text = text };
-                var speaker = Speaker(player);
-                bool escort = speaker != null && Escort.Of(speaker)?.Charge == player;
-                string tail = level >= 2 ? (escort ? "我們快回船！" : "快回船！") : "";
-                string line = $"{player.DisplayName}，船上{text}！{tail}";
-                if (speaker != null) { Speak(speaker, Talk.Alert, line, "cwpawayalert", 0f); }
-                DebugConsole.NewMessage($"[CWP 船況] → {player.Name}（在外面）：{text}{(level >= 2 ? "｜叫回船" : "")}（{speaker?.Name ?? "沒有能通話的船員"}）",
-                    level >= 2 ? Color.Orange : Color.LightBlue);
+                Report(player, last, heard, news, aboutSub, watch, now);
             }
             foreach (var gone in said.Keys.Where(c => c.Removed || c.IsDead).ToList()) { said.Remove(gone); }
+        }
+
+        /// <summary>
+        /// How serious the news a player hears is (0: none; checked by cwp:selftest): away, the sub's and the station's;
+        /// in our joined station, only the sub's serious news (level 2: come back); on the sub at home, the station's (all
+        /// of it is about people there).
+        /// </summary>
+        internal static int Heard(bool away, bool inStation, int subLevel, int stationLevel) =>
+            away ? System.Math.Max(subLevel, stationLevel) : inStation ? (subLevel >= 2 ? subLevel : 0) : stationLevel;
+
+        /// <summary>Where a player is, for which news it hears.</summary>
+        private enum Place { None, Away, InStation, OnSub }
+
+        /// <summary>
+        /// Away (the water, a wreck, a ruin): the sub's news; docked at our station (joined), in the station: the sub's serious
+        /// news; on the sub: the station's serious news; otherwise none.
+        /// </summary>
+        private static Place Watch(Character player)
+        {
+            if (Escort.IsAway(player)) { return Place.Away; }
+            if (!HomeScope.Joined || HomeScope.Station == null) { return Place.None; }
+            if (HomeScope.InStation(player)) { return Place.InStation; }
+            return WorldState.IsAboard(player, Submarine.MainSub) ? Place.OnSub : Place.None;
+        }
+
+        /// <summary>Says the news if it got worse, or again after a while.</summary>
+        private static void Report(Character player, Said last, int level, List<string> parts, bool aboutSub, Place watch, double now)
+        {
+            if (last != null) { last.QuietSince = double.NaN; }
+            string text = string.Join("、", parts);
+            // Worse = a higher level than the last report (a dip and back within the quiet time doesn't count).
+            bool worse = last == null || level > last.Level;
+            double repeat = level >= 2 ? RepeatUrgent : RepeatWarn;
+            if (!worse && (now - last.Time < repeat || (text == last.Text && level < 2))) { return; }
+            said[player] = new Said { Level = level, Time = now, Text = text, Sub = aboutSub };
+            var speaker = Speaker(player);
+            bool escort = speaker != null && Escort.Of(speaker)?.Charge == player;
+            string tail = !aboutSub ? "那邊有人，過去幫忙！" : level >= 2 ? (escort ? "我們快回船！" : "快回船！") : "";
+            string line = $"{player.DisplayName}，{(aboutSub ? "船上" : "哨站")}{text}！{tail}";
+            if (speaker != null) { Speak(speaker, Talk.Alert, line, "cwpawayalert", 0f); }
+            string at = watch == Place.Away ? "在外面" : watch == Place.InStation ? "在哨站" : "在船上";
+            DebugConsole.NewMessage($"[CWP 船況] → {player.Name}（{at}）：{(aboutSub ? "" : "哨站")}{text}{(level >= 2 && aboutSub ? "｜叫回船" : "")}（{speaker?.Name ?? "沒有能通話的船員"}）",
+                level >= 2 ? Color.Orange : Color.LightBlue);
+        }
+
+        /// <summary>
+        /// Our station's trouble where people are (2.20.6; all level 2, empty rooms aren't news): water, breaches or fire in an
+        /// occupied room (<see cref="DamageControl.StationLevelNow"/>), intruders in the station, a crewmate down there.
+        /// </summary>
+        private static List<string> StationStatus(out int level)
+        {
+            level = 0;
+            var parts = new List<string>();
+            if (HomeScope.Station == null || !HomeScope.Joined) { return parts; }
+            if (DamageControl.StationLevelNow >= 2)
+            {
+                level = 2;
+                int breaches = DamageControl.StationBreaches.Count, flooded = DamageControl.StationFlooded;
+                if (breaches > 0 || flooded > 0) { parts.Add($"有人的地方進水（破洞 {breaches} 個、淹水 {flooded} 間）"); }
+                if (FireFighting.ActiveAt(HomePlace.Station)) { parts.Add("起火"); }
+            }
+            var intruders = WorldState.Intruders.Where(c => !c.Removed && !c.IsDead && HomeScope.InStation(c)).ToList();
+            if (intruders.Count > 0)
+            {
+                level = 2;
+                parts.Add($"有 {intruders.Count} 個敵人（{string.Join("、", intruders.Select(c => c.DisplayName).Distinct().Take(3))}）");
+            }
+            var down = Character.CharacterList.Where(c => c.IsHuman && c.IsOnPlayerTeam && !c.IsDead && !c.Removed && c.IsIncapacitated && HomeScope.InStation(c)).ToList();
+            if (down.Count > 0)
+            {
+                level = 2;
+                parts.Add($"{string.Join("、", down.Take(3).Select(c => c.Name))} 倒地");
+            }
+            return parts;
         }
 
         /// <summary>What is wrong aboard; level 2 = come back (boarders, crisis, crew down, no power), 1 = worth knowing.</summary>
@@ -107,27 +179,29 @@ namespace CrewWorkPriorities
         {
             level = 0;
             var parts = new List<string>();
-            var intruders = WorldState.Intruders.Where(c => !c.Removed && !c.IsDead).ToList();
+            // Intruders in our station are the station's news (StationStatus), not "boarded".
+            var known = WorldState.Intruders.Where(c => !c.Removed && !c.IsDead).ToList();
+            var intruders = known.Where(c => !HomeScope.InStation(c)).ToList();
             if (intruders.Count > 0)
             {
                 level = 2;
                 var names = intruders.GroupBy(c => c.DisplayName).Select(g => g.Count() > 1 ? $"{g.Key}×{g.Count()}" : g.Key);
                 parts.Add($"有 {intruders.Count} 個敵人登艦（{string.Join("、", names.Take(3))}）");
             }
-            else if (WorldState.Boarded)
+            else if (WorldState.Boarded && known.Count == 0)
             {
                 // Out of sight for a moment (they hop between rooms): still boarded.
                 level = 2;
                 parts.Add("有敵人登艦");
             }
-            var crew = Character.CharacterList.Where(c => c.IsHuman && c.IsOnPlayerTeam && !c.IsDead && !c.Removed && WorldState.IsInside(c, mainSub)).ToList();
+            var crew = Character.CharacterList.Where(c => c.IsHuman && c.IsOnPlayerTeam && !c.IsDead && !c.Removed && WorldState.IsAboard(c, mainSub)).ToList();
             var down = crew.Where(c => c.IsIncapacitated).ToList();
             if (down.Count > 0)
             {
                 level = 2;
                 parts.Add($"{string.Join("、", down.Take(3).Select(c => c.Name))} 倒地");
             }
-            var dead = Character.CharacterList.Count(c => c.IsHuman && c.IsOnPlayerTeam && c.IsDead && !c.Removed && WorldState.IsInside(c, mainSub));
+            var dead = Character.CharacterList.Count(c => c.IsHuman && c.IsOnPlayerTeam && c.IsDead && !c.Removed && WorldState.IsAboard(c, mainSub));
             if (DamageControl.Level >= 2)
             {
                 level = 2;

@@ -62,7 +62,7 @@ namespace CrewWorkPriorities
         {
             if (!Settings.Enabled || bot.CurrentHull != null) { return true; }
             // In the hatch already: the way in is vanilla's.
-            if (bot.Submarine != null && WorldState.IsCrewSub(bot.Submarine)) { return true; }
+            if (bot.Submarine != null && HomeScope.IsHome(bot.Submarine)) { return true; }
             if (!Destination(goTo.Target, out Vector2 destination))
             {
                 if (lastSkip.Count > 64) { lastSkip.Clear(); }
@@ -79,7 +79,7 @@ namespace CrewWorkPriorities
             return !handled;
         }
 
-        /// <summary>The goal is somewhere in a room of our sub (a hull, an item or a crewmate in one).</summary>
+        /// <summary>The goal is somewhere in a room of our sub, or of our station joined to it (a hull, an item or a crewmate in one).</summary>
         private static bool Destination(ISpatialEntity target, out Vector2 position)
         {
             position = Vector2.Zero;
@@ -90,7 +90,7 @@ namespace CrewWorkPriorities
                 Character c => c.CurrentHull,
                 _ => null
             };
-            if (hull == null || !WorldState.IsCrewSub(hull.Submarine)) { return false; }
+            if (hull == null || !HomeScope.IsHome(hull.Submarine)) { return false; }
             position = target.WorldPosition;
             return true;
         }

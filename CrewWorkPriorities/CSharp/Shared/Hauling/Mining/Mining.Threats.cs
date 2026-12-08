@@ -30,7 +30,7 @@ namespace CrewWorkPriorities
             string worstNote = null;
             foreach (var c in Character.CharacterList)
             {
-                if (!c.Enabled || c.IsIncapacitated || !WorldState.IsHostile(c) || c.CurrentHull != null) { continue; }
+                if (!c.Enabled || c.IsIncapacitated || !HomeScope.HostileHere(c) || c.CurrentHull != null) { continue; }
                 float d = distance(c.WorldPosition);
                 if (d >= range) { continue; }
                 if (IsWeak(c.MaxVitality, Settings.Weak, armed))

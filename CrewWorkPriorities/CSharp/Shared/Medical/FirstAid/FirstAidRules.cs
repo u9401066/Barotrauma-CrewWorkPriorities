@@ -58,6 +58,12 @@ namespace CrewWorkPriorities
                 if (patient == null || patient.IsDead) { return; }
                 // What medical.xml and Neurotrauma know, and what mustn't be used here (before the empty check: it can add).
                 MedicalKnowledge.Adjust(__instance, treatmentSuitability, limb, user);
+                // A dweller the crew only gets air to (dwellers="air"): no medicine of the crew's or the station's on them.
+                if (Passengers.AirOnly(patient))
+                {
+                    treatmentSuitability.Clear();
+                    return;
+                }
                 // A passenger: looked over and reported first, and the crew's last supplies kept while it isn't urgent.
                 Passengers.Ration(patient, user, treatmentSuitability);
                 // The crew's last doses: kept for whoever is in danger (Watch.Reserve.cs).
@@ -204,9 +210,17 @@ namespace CrewWorkPriorities
             try
             {
                 if (__result && Config.IsAuthority && character != null && Config.IsManagedBot(character) && !RescueGate.Allow(character, target)) { __result = false; }
+                // A patient in our station while it is home (2.20.6): the sub's own patients first for ordinary care, and the
+                // station's watch and cap (HomeScope's gate); someone down, out of breath or critical goes first anywhere.
+                if (__result && Config.IsAuthority && character != null && character != target && HomeScope.Station != null && target?.CurrentHull?.Submarine is Submarine where &&
+                    where == HomeScope.Station && !HomeScope.MayWorkAt(character, where, HomeWork.Rescue, LifeCritical(target))) { __result = false; }
             }
             catch (Exception e) { ModLog.Error("RescueGate.Allow", e); }
         }
+
+        /// <summary>First aid that can't wait, wherever the patient is: down, out of breath, critical, or fading within the minute.</summary>
+        internal static bool LifeCritical(Character patient) =>
+            patient.IsIncapacitated || patient.Oxygen < 0f || Triage.Critical(patient) || Triage.Urgent(patient);
 
         private static void RescueTargetRules(Character target, Character character, ref bool ignoredAsMinorWounds, bool onlyTreatAutomaticallyIfMedicOrOrdered, ref bool __result)
         {
@@ -219,10 +233,19 @@ namespace CrewWorkPriorities
                     ignoredAsMinorWounds = false;
                     return;
                 }
-                // A passenger is treated by one caretaker until it's urgent (Passengers.MayTreat), whichever rule lets it.
-                bool passenger = character != target && Passengers.IsPassenger(target);
+                // A passenger is treated by one caretaker until it's urgent (Passengers.MayTreat), whichever rule lets it
+                // (a dweller under dwellers="care" too).
+                bool passenger = character != target && Passengers.IsCared(target);
+                // A dweller the crew only gets air to (dwellers="air"): a rescue target only while down without air, so the
+                // drag to air (BuddyAid.ToAir) takes them where they can breathe.
+                if (!__result && character != target && Passengers.AirOnly(target) && Config.IsManagedBot(character) && character.AIController is HumanAIController airAI)
+                {
+                    ignoredAsMinorWounds = false;
+                    __result = BuddyAid.NeedsDragToAir(target) && !target.IsInstigator && AIObjectiveRescueAll.IsValidTargetForAI(target, airAI, onlyTreatAutomaticallyIfMedicOrOrdered);
+                    return;
+                }
                 // Escort-mission passengers are on another team: vanilla refuses them before looking at their wounds.
-                if (!__result && character != target && Passengers.IsPassenger(target) && Config.IsManagedBot(character) && character.AIController is HumanAIController passengerAI)
+                if (!__result && passenger && Config.IsManagedBot(character) && character.AIController is HumanAIController passengerAI)
                 {
                     if (Passengers.Treatable(target, character, passengerAI, onlyTreatAutomaticallyIfMedicOrOrdered, out bool minor))
                     {

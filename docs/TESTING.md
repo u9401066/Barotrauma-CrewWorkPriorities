@@ -356,11 +356,16 @@ These mistakes have led to wrong conclusions before:
   bleeding 12, stroke 6, burns above 50, and so on). Nothing of it ran in the game. `medrules` now expects the needle for
   a pneumothorax only from an asker with medical 20 (the row is strict since 2.20.5), and the self-test's plan for an
   internal bleeding of 20 is "operate" (the threshold went from 40 to 12).
-- **Own outpost life support** (2.20.5; `HomePortChecks` in `cwp:selftest`, no scenario of its own): the pure rules of
-  `HomePort` (what may go into a machine's fuel slot, when it is due, when it is life-critical, which spare and which bot,
-  too few spares before leaving) and of `BuddyAid`'s air rescue (airless, breathable, drag or mask or tell), 38 checks,
-  with or without the DLC. Nothing of it ran in the game: the test server has no Home & Harbor campaign. Look for
-  `[CWP 哨站]` and `[CWP 互助]` lines at your own outpost.
+- **Home's machine upkeep** (2.20.5's own outpost life support, folded into `Refuel` in 2.20.6; `RefuelChecks` in
+  `cwp:selftest`, 49 checks; no scenario of its own): the pure rules of `Refuel` (which machines by `<Refuel station
+  sub>`, what may go into a machine's fuel slot, when it is due, when it is life-critical, the order: the ethanol never
+  ahead of the air, which spare from which place through `HomeScope.MayDraw` and the reserves, which bot by
+  `HomeScope.BotScore` and who can get there, too few spares before leaving, the air warning's re-arm), the old
+  `<HomePort>` settings (each attribute to its new place, the new elements win, all nine read so none is "unknown") and
+  `BuddyAid`'s air rescue (airless, breathable, drag or mask or tell), with or without the DLC. Nothing of it ran in the
+  game: the test server has no Home & Harbor campaign. Look for `[CWP 哨站]` (station machines), `[CWP 換燃料]` (the
+  sub's, only when its air is at stake by default), `[CWP 設定] <HomePort> 已併入` with a 2.20.5 settings file, and
+  the station lines of the readiness list.
 - **watch [off]** (2.20.5, needs Neurotrauma; `WatchChecks` in `cwp:selftest`, 30 checks, 26 without Neurotrauma): a bot
   that isn't a medic gets lacerations 12 on both arms. For 40 s nobody may take it as a rescue target (itself included)
   and both cuts must be watched; then the left arm goes to 30 (over the limit of 25) and someone has to take it within
@@ -406,6 +411,113 @@ These mistakes have led to wrong conclusions before:
   on people. The pure rules were also run once outside the game against the built DLL (21 of 21, plus the two real
   extinguisher definitions: vanilla's has the effect, Enhanced Immersion's lacks it). Not run in the game: look for the
   `[CWP 相容]` lines after loading, the last part of `cwp_compat`, and the tooltip of Abyss waifu++'s Combat Engineer.
+- **The home scope** (2.20.6; `HomeScopeChecks` in `cwp:selftest`, 27 checks; no scenario of its own): when our own
+  station counts (the general tier only while joined to the sub, the life tier also with crew inside and for `linger` s
+  after the last one left: 9 s still, 11 s not; never an NPC outpost of another team, never a shuttle of our team), the
+  two tiers on plain values and `<Home enabled="false">` (the general tier is then the sub only, the life tier stays),
+  which place a sub is (sub, station, away, none), the order between places (life-critical 0 anywhere, the sub's
+  ordinary work 1, the station's 2), the station's cap and the sub watch (`stationhands`, `subwatch`, the watch only asked
+  of a bot leaving the sub, the recall), when the sub needs every hand, what may raise a crisis where (a station
+  room never raises the sub's), the item origin rule, and the turret fix (a hostile inside our docked station is no turret
+  target). All pure, with or without the DLC. Nothing of it ran in the game: docked at your own station look for
+  `[CWP 哨站] 和自家哨站 … 接上了` and the `家園範圍：` line of `cwp_status`.
+- **The ownership boundary** (2.20.6; `OwnershipChecks` in `cwp:selftest`, 20 checks; no scenario of its own): what may
+  be stored where by its origin (a station cabinet's item never into a sub locker, a sub tank carried in the station never
+  onto a station shelf, a sub item dropped on the station floor stays the sub's when picked up, a station floor item is
+  recorded as the station's, a spent sub tank never onto a station refiller, things from away into either place, a
+  container away is no business of home), taking across places (normal never; critical only when the consumer has
+  nothing usable and above the reserve: 31 of 3 yes, 3 of 3 no; rescue even at the reserve, and a 10 % tank that isn't
+  worth using doesn't count as usable), the record when someone takes a thing (hand to pocket doesn't relabel, a tank in a
+  carried mask takes the mask's record, nothing recorded and carried is the sub's, from someone's hands the sub's, just
+  spawned nothing), salvage (never the station's), the guard (refuses a bot whatever `<Storage>` says, never a player), and
+  Home & Harbor's machines by type name. All pure, with or without the DLC; the pure rules also ran once outside the game
+  against the built DLL (37 of 37). The lints R5-R7 in `lint_cwp.py` keep every chooser asking the boundary. Nothing of
+  it ran in the game: docked at your own station look for `[CWP 收納]` lines whose source and target places differ (there
+  should be none), `帶回原處`, and the `物歸原處：` line of `cwp_status`.
+- **Knowing and air at home** (2.20.6; `KnowingChecks` in `cwp:selftest`, 14 checks; no scenario of its own): when a
+  room's air fails for the people in it or next door (45 % under 50 with people in or next to it yes, nobody around no,
+  55 % and exactly 50 % no), the one hostility rule at home (`HostileHere`: the sub's rooms as vanilla says; in our
+  station a pet, penned stock or a creature it keeps that bit nobody is no intruder, a pen creature that bit someone in
+  the last 30 s, a vent pest and a hostile human are; a human kept in a pen isn't), where intruders go (the sub's board
+  the sub; the station's only while it is home, else they are the station's own; away nobody's), who speaks a warning
+  about a place (a bot at home there or in a place joined to it first; once undocked not one on the sub; never one in a
+  place that isn't home), and that station patients are under the crew's medical rules. All pure, with or without the DLC;
+  they also ran once outside the game against the built DLL (23 of 23). The lint R8 in `lint_cwp.py` keeps every
+  hostility check going through `HomeScope.HostileHere`. Nothing of it ran in the game: docked at your own station look
+  for station rooms in the awareness lines (`哨站…`), `[站]` rows in the incident trace, `居民 X 看到… → 告訴 Y`, no
+  boarding alert or `進入戰鬥` from pets or pen creatures, and the `家裡的空氣：` line of `cwp_status`.
+- **Damage control at home and the departure recall** (2.20.6; `HomeDamageChecks` in `cwp:selftest`, 22 checks; no
+  scenario of its own): the station gate (`HomeScope.StationGate`: ordinary station work waits while the sub has open work
+  of the same kind, the sub needs hands, a recall is on, the cap is reached or the sub watch would be broken; life-critical
+  work always, but during a recall only for a bot already in the station), who goes first for a job at home
+  (`HomeScope.BotScore`: carrying what is needed or standing on the sub first, the same place 30 m closer, a caregiver
+  last), a station room's trouble (more than half under water, a breach with water behind it, a fire; never its air) and
+  the station's level (rooms with people → life-critical, only empty ones → ordinary), that a station room never feeds
+  the sub's crisis, what a bot puts down before walking aboard (`MustLeaveBehind`: the station's things, a worn station
+  suit too unless it still needs it on), the recall's states (`Departure.RecallNext`: helm 7 s no, 9 s yes; not in the round's
+  first 5 minutes, nor within 60 s of the last one, nor undocked; held at 14 s without a player at the helm, released at
+  15 s; undocking ends it, docking again resets it), and who hears which news across the two places (`SubAlert.Heard`).
+  All pure, with or without the DLC; they also ran once outside the game against the built DLL (46 of 46). Nothing of it
+  ran in the game: docked at your own station, start a fire or a leak in the station with and without people there and
+  watch `[CWP 損管] 哨站：…`, `[CWP 哨站] X 先不做哨站的…` and who goes; sit at the sub's helm for 8 s and watch
+  `[CWP 哨站] … 要開船了`, the bots putting down station things and walking aboard, and `出航召回結束` 15 s after leaving
+  the helm; check the `哨站損管：…｜出航召回：…` line of `cwp_status`.
+- **People at home** (2.20.6; `PeopleChecks` in `cwp:selftest`, 21 checks; no scenario of its own): where someone without
+  air is taken (`HomeScope.RankBreathable`: the patient's own place 30 m closer, so a room 20 m away on this side beats one
+  15 m away across the hatch but not one 5 m away against 40 m; never a room under `breathe` or one a drag gave up on;
+  without a station only the distance counts), what a rescue may take (`HomeScope.RescueSource`: only what lies on the side
+  of the dock where it is fetched, since vanilla's search never looks past it, so the sub's medicine is out of reach for a
+  patient in the station; there the station's own when the crew has none of its own on that side, even from the reserve;
+  things from away belong where they lie; a dweller uses the station's), the sub first for work that goes one by one
+  (`HomeScope.SubFirst`: the medic's standby bed and the ward round's next visit; the station's only when the sub has
+  none), the station gate for first aid (an ordinary station patient waits while the sub has one; down, out of breath or
+  critical goes anyway), and how much care our station's dwellers get (`Passengers.Effective`: air by default, nothing
+  while the station doesn't count, care only while joined, else air; report, none, the order of the levels) with
+  `dwellers` read by a real settings reader (an unknown word is air with one warning). The knowing checks' station
+  patients row now expects them on. All pure, with or without the DLC. The lint R11 in `lint_cwp.py` keeps
+  `BuddyAid.Fetchable` and `RescueGate.MayTake` going through `HomeScope.RescueSource`, and R3 has no exceptions left.
+  Nothing of it ran in the game: docked at your own station, let a crew member get hurt and go down in the station and
+  watch who goes (`[CWP 哨站] X 先不做哨站的照顧傷患：…` while the sub has a patient), which side's medicine is used and
+  the `（站裡有 …）` notes; let a dweller go down in an airless room and watch the drag (`[CWP 互助]`) and
+  `[CWP 乘客] 居民 …`; check the `居民：` part of the `乘客照護` line and `船上有傷患` in the `家園範圍` line of `cwp_status`.
+- **Movement, combat and gear at home** (2.20.6; `MovementChecks` in `cwp:selftest`, 18 checks; no scenario of its own):
+  our own station is never away for the escort (`Escort.Away`: docked or not, with `outposts="true"` too; another friendly
+  outpost, the sub, the water and a wreck as before), which room a bot leaves by (`AIObjectiveLeaveSub.ExitAllowed`: from
+  home, the sub and the station joined to it, only a real way out of home, never a hole in a wall or another sub's exit; in
+  a wreck or a ruin any room of it, as before), the restock gate (`Loadout.RestockGate`: everything on the own sub; in the
+  joined station the station side and a walk aboard for what the sub has; nothing anywhere else), whose suits a bot may put
+  on (`HomeScope.MayWear`: the sub's and found ones anywhere at home, the station's only for a bot in the station), where a
+  bot in the water swims back to (`AIObjectiveComeAboard.RoomScore`: the sub's way in first when as near, the station's
+  when more than 30 m nearer, a way in before any room), whose gear takes whose fresh cell or tank (`Recharge.GearPlace`: the
+  station's gear the station's, everything else the crew's), the sub's fabricators before the station's
+  (`Fabrication.MachineRank`), and the new station work kind (`保養`). All pure, with or without the DLC. The lint R5 in
+  `lint_cwp.py` has no exceptions left (Fabrication asks `Loadout.IsRestockSource`). The pure rules also ran outside the
+  game against the built DLL (30 assertions, all passing). Nothing of it ran in the game: docked at your own station, give
+  an escort order and walk into the station (no `出門`), leave by the station's airlock (never a breach), let a bot in the
+  station lack its gear (`[CWP 哨站] X 在站裡，缺 …：先回船上拿`, and `從哨站回船補給 N 次` in the `物歸原處` line of
+  `cwp_status`), flood a station room with someone inside (station suits for the people there, the sub's suits stay for
+  the sub), let a bot swim back with the station's hatch nearer, and craft with every sub fabricator busy (the batch in the
+  station's, taken out after about 10 s, `[CWP 製造] … 取出`).
+- **Review fixes at home** (2.20.6; `HomeReviewChecks` in `cwp:selftest`, 19 checks; no scenario of its own): over the
+  station's cap the first to come keep their jobs and only the last puts it down (`StationGate` with the workers counted
+  ahead of an incumbent, `StartedBefore`), the sub watch only asked of a bot leaving the sub (`MayStaff`: one in the
+  station or already on a station job isn't stopped by it), which open sub repairs hold the station's (`SubWorkHolds`:
+  someone on it, or workable and left alone less than 120 s), who is a patient where (`PatientHere`: down or out of breath
+  in the station left behind counts on the life tier), which rooms count for the air (`Awareness.AirRoom`: no wet rooms,
+  no pens), the station's level dropping only after 10 s (`DamageControl.HeldLevel`), when the carry-back needs a bot the
+  sub can spare (`Ownership.CarryBackNeedsSpare`: not for a bot in the station walking a sub thing home or putting away
+  what it carries), what spares may be taken from (`Storage.SpareHolder`: never a machine they feed such as the station's
+  oxygen dispenser, nor someone's gear), the dwellers' things (`GuardRefuses` lets dwellers store their own; what a
+  dweller carries belongs where the dweller is), the reveal to vanilla's loading across the dock (`CrossesHome`), what of a
+  station fabricator's output is the crew's (`Fabrication.CrewMade`), where turrets never aim (`Gunnery.Sheltered`: our
+  subs and our own docked station only; another outpost as in 2.20.5), and the fire team by the side that can fetch an
+  extinguisher (`BotScore`). All pure, with or without the DLC; they also ran once outside the game against the built DLL
+  (62 assertions, all passing). Nothing of it ran in the game: put more bots on station work than `stationhands` allows
+  and see only the last one stop; let a player choke in a station without masks while the sub has them (a bot from the
+  sub's side brings one, no 2-minute wait); undock leaving a player in the station and let them collapse there (air help
+  still comes); a vent pest next to a player in the station (no `船上有敵人登艦`); a station fire with bots inside and
+  extinguishers there (they go first); a lent sub tank in the station's dispenser (left there); a spent station tank after a
+  swap (put away in a station cabinet).
 - **What ran outside the game** (2.20.0 part 2): the self-test's pure parts for the seal guard, the dispatch and the
   shooters' rule (`SealChecks`, `PlanChecks`), and the wash's planner and step machine on hand-made rows, were compiled
   with the mod's sources against the publicized game assemblies and run in a plain .NET process (65 checks, all passing).

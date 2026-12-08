@@ -139,16 +139,35 @@ namespace CrewWorkPriorities
         private static List<ItemPrefab> batteryPrefabs;
         private static readonly Dictionary<ItemPrefab, int> cellIndex = new Dictionary<ItemPrefab, int>();
 
-        /// <summary>A fresh one of the same kind that this gear takes: on our sub, not in someone else's hands or in other gear.</summary>
+        /// <summary>
+        /// A fresh one of the same kind that this gear takes: from the gear's own place (the sub's gear and what the bot
+        /// carries from our sub, our station's gear from the station's, 2.20.6; never across), not in someone else's hands
+        /// or in other gear.
+        /// </summary>
         internal static bool IsFreshFor(Item candidate, ItemContainer gear, bool battery, Character character)
         {
             if (candidate == null || candidate.Removed || candidate.ConditionPercentage < FreshCondition) { return false; }
             if (!Storage.IsRefillable(candidate, out bool kind) || kind != battery || !gear.CanBeContained(candidate)) { return false; }
-            if (!Loadout.IsRestockSource(candidate, character)) { return false; }
+            if (GearPlace(gear.Item) == HomePlace.Station
+                ? !Loadout.IsRestockSource(candidate, character, DrawNeed.Normal, HomePlace.Station, 0, 0, true)
+                : !Loadout.IsRestockSource(candidate, character)) { return false; }
             // Not one that is in use in other gear (a suit's tank, a lamp's cell): loose, on a shelf/dock, in a cabinet or a bag.
             var holder = candidate.Container;
             return holder == null || Storage.IsStorageLike(holder) || Storage.IsRefiller(holder, battery) || holder.HasTag("mobilecontainer".ToIdentifier());
         }
+
+        /// <summary>Whose gear it is (checked by cwp:selftest): our station's stays the station's, anything else is the crew's (the sub's).</summary>
+        internal static HomePlace GearPlace(HomePlace origin) => origin == HomePlace.Station ? HomePlace.Station : HomePlace.Sub;
+
+        /// <summary>Whose this gear is, by its origin (the sub's while there is no own station).</summary>
+        private static HomePlace GearPlace(Item gear) => HomeScope.Station == null || gear == null ? HomePlace.Sub : GearPlace(HomeScope.Origin(gear, quiet: true));
+
+        /// <summary>
+        /// The bot stands where it can find a fresh one for this gear (vanilla's search only looks on its side of the
+        /// docking hatch): on the sub for the crew's gear, in our station for the station's.
+        /// </summary>
+        private static bool OnSideOf(Item gear, Character character) =>
+            HomeScope.Station == null || GearPlace(gear) == (Loadout.OnOwnSub(character) ? HomePlace.Sub : HomeScope.PlaceOf(character.Submarine));
 
         /// <summary>
         /// From the restock pass, after tidying: one swap at <see cref="Settings.Priority"/> (above tidying, below every
@@ -164,7 +183,7 @@ namespace CrewWorkPriorities
             // A scanner's cell ranks below blood typing and the blood bank (HealthScanner), and only in peace.
             float scannerPriority = Math.Min(Settings.Priority, HealthScanner.Settings.Priority);
             if (Math.Min(priority, scannerPriority) <= above) { return false; }
-            if (!WorldState.IsAvailable(character) || !WorldState.HasHands(character, both: false) || character.CurrentHull == null || !Loadout.OnOwnSub(character)) { return false; }
+            if (!WorldState.IsAvailable(character) || !WorldState.HasHands(character, both: false) || character.CurrentHull == null || !Loadout.AtHome(character)) { return false; }
             if (character.Inventory is not CharacterInventory inv || DivingGear.OrderKeepsGear(manager)) { return false; }
             var current = manager.CurrentObjective;
             if (current != null && current is not AIObjectiveIdle && current.Priority >= priority) { return false; }
@@ -211,7 +230,7 @@ namespace CrewWorkPriorities
             foreach (var gear in character.Inventory.FindAllItems(i => i.OwnInventory != null && i.HasTag(MedicalTag) == medical, recursive: true))
             {
                 if (skip.TryGetValue(gear, out double until) && now < until) { continue; }
-                if (DivingGear.IsDivingGear(gear) && character.HasEquippedItem(gear)) { continue; }
+                if ((DivingGear.IsDivingGear(gear) && character.HasEquippedItem(gear)) || !OnSideOf(gear, character)) { continue; }
                 bool scanner = HealthScanner.IsScanner(gear);
                 if (scanner ? !(peace && scanners) : !others) { continue; }
                 var spent = SpentIn(gear, out bool battery);
@@ -221,7 +240,10 @@ namespace CrewWorkPriorities
             return (null, null, false);
         }
 
-        /// <summary>The nearest gear stored in a cabinet or locker of our sub that the bot may open.</summary>
+        /// <summary>
+        /// The nearest gear stored in a cabinet or locker at home that the bot may open: the sub's for a bot aboard, our
+        /// station's (joined, 2.20.6) for a bot in the station that the station gate lets work there.
+        /// </summary>
         private static (Item, Item, bool) FindStored(Character character, double now)
         {
             Item bestGear = null, bestSpent = null;
@@ -231,7 +253,8 @@ namespace CrewWorkPriorities
             {
                 if (gear.Removed || gear.OwnInventory == null || gear.Container == null || gear.Illegitimate) { continue; }
                 var root = gear.RootContainer;
-                if (root == null || !Storage.IsStorage(root) || !WorldState.IsCrewSub(root.Submarine)) { continue; }
+                if (root == null || !Storage.IsStorage(root) || !HomeScope.IsHome(root.Submarine) || !OnSideOf(gear, character)) { continue; }
+                if (HomeScope.WhyNotAt(character, root.Submarine, HomeWork.Upkeep, false, quiet: true) != null) { continue; }
                 if (skip.TryGetValue(gear, out double until) && now < until) { continue; }
                 if (!root.HasAccess(character) || !root.IsInteractable(character) || !gear.IsInteractable(character)) { continue; }
                 var spent = SpentIn(gear, out bool battery);

@@ -195,8 +195,28 @@ namespace CrewWorkPriorities
             MedStockChecks();
             // 2.20.5's Neurotrauma coverage (DevTest.NtCoverageChecks): thresholds, the new signs, medical.xml's rows and operations.
             NtCoverageChecks();
-            // 2.20.5's life support at our own outpost and the air rescue (DevTest.HomePortChecks): machines, urgency, who, where to.
-            HomePortChecks();
+            // Home's machine upkeep (2.20.5's outpost life support, folded in 2.20.6) and the air rescue (DevTest.RefuelChecks):
+            // which machines, urgency, the order, which spare from where, who, the old <HomePort> settings, where to.
+            RefuelChecks();
+            // 2.20.6's home scope (DevTest.HomeScopeChecks): when the station counts, places, the order, who may go, crises, origin, turrets.
+            HomeScopeChecks();
+            // 2.20.6's ownership boundary (DevTest.OwnershipChecks): storing by origin, taking across, the record, salvage, the guard.
+            OwnershipChecks();
+            // 2.20.6's knowing and air at home (DevTest.KnowingChecks): the air, the hostility rule, where intruders go, who speaks.
+            KnowingChecks();
+            // 2.20.6's damage control at home and the departure recall (DevTest.HomeDamageChecks): the station gate, who goes first,
+            // the station's trouble, what stays behind, the recall's states, who hears which news.
+            HomeDamageChecks();
+            // 2.20.6's people at home (DevTest.PeopleChecks): where to take someone without air, what a rescue may take across
+            // the dock, the sub first for rounds and standby, the station gate for first aid, the dwellers' care.
+            PeopleChecks();
+            // 2.20.6's movement, combat and gear at home (DevTest.MovementChecks): our station never away for the escort, which
+            // room to leave by, the restock gate, whose suits, the way back in from the water, whose fresh cells, fabricators.
+            MovementChecks();
+            // 2.20.6's review fixes at home (DevTest.HomeReviewChecks): the cap keeps the first, the watch only for those leaving
+            // the sub, stale sub repairs, patients on the life tier, air rooms, the level hold, the carry-back, spares, dwellers,
+            // the reveal across the dock, the crew's batches, the turrets, the fire team.
+            HomeReviewChecks();
             // 2.20.5's watchful waiting and the reserve of last doses (DevTest.WatchChecks): trends, the verdict, the fold.
             WatchChecks();
             // 2.20.5's treatments that do nothing and other mods' medical items (DevTest.EfficacyChecks): the verdict, the count, the rank.

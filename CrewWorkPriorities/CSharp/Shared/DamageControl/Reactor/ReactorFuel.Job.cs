@@ -63,7 +63,7 @@ namespace CrewWorkPriorities
             var hand = DamageControl.ReactorHand(item);
             foreach (var c in Character.CharacterList)
             {
-                if (!Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || !WorldState.IsInside(c, mainSub)) { continue; }
+                if (!Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || !WorldState.IsAboard(c, mainSub)) { continue; }
                 if (c.AIController is not HumanAIController ai || c.LockHands) { continue; }
                 var manager = ai.ObjectiveManager;
                 if (Escort.HasActiveOrders(manager) || Casualty.IsWounded(c) || FireFighting.IsAssigned(c) || BuddyAid.IsHelping(c) ||

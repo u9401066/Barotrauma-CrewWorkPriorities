@@ -158,7 +158,7 @@ namespace CrewWorkPriorities
             foreach (var husk in Character.CharacterList)
             {
                 if (husk.Removed || husk.IsDead || husk.IsOnPlayerTeam || !Husks.IsHusk(husk)) { continue; }
-                if (WorldState.IsInside(husk, mainSub)) { return true; }
+                if (HomeScope.IsAtHome(husk)) { return true; }
                 if (Vector2.DistanceSquared(husk.WorldPosition, mainSub.WorldPosition) < ThreatRange * ThreatRange) { return true; }
                 foreach (var c in Character.CharacterList)
                 {

@@ -199,7 +199,7 @@ namespace CrewWorkPriorities
         {
             foreach (var item in Item.ItemList)
             {
-                if (item.Removed || !IsPrecious(item) || homes.ContainsKey(item) || !WorldState.IsCrewSub(item.Submarine)) { continue; }
+                if (item.Removed || !IsPrecious(item) || homes.ContainsKey(item) || !HomeScope.IsHome(item.Submarine)) { continue; }
                 var container = item.Container;
                 if (container == null || IsPrecious(container) || item.GetRootInventoryOwner() is Character) { continue; }
                 if ((item.ParentInventory as ItemInventory)?.Container is ItemContainer itemContainer) { homes[item] = new Home { Container = itemContainer }; }
@@ -227,6 +227,12 @@ namespace CrewWorkPriorities
                 }
                 // Kept on purpose: the profile carries it.
                 if (Config.GetProfile(bot).Carry.Any(c => c.IsListed(item)) || Config.GetProfile(bot).Wear.Any(w => w.IsListed(item)))
+                {
+                    homes.Remove(item);
+                    continue;
+                }
+                // The ownership boundary (its home was recorded aboard, so this holds unless the item's record says otherwise).
+                if (!HomeScope.MayStore(item, home.Container.Item))
                 {
                     homes.Remove(item);
                     continue;

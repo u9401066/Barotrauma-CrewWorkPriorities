@@ -13,13 +13,16 @@ namespace CrewWorkPriorities
         {
             WorldState.Refresh(force: true);
             var sb = new StringBuilder();
-            sb.AppendLine($"[CWP] enabled={Config.Enabled}, authority={Config.IsAuthority}, 追蹤={Config.Trace}｜戰鬥={WorldState.InCombat} 登艦={WorldState.Boarded} 停靠={WorldState.Docked} 前哨站={WorldState.AtOutpost}");
+            sb.AppendLine($"[CWP] enabled={Config.Enabled}, authority={Config.IsAuthority}, 追蹤={Config.Trace}｜戰鬥={WorldState.InCombat} 登艦={WorldState.Boarded} 停靠={WorldState.Docked} 前哨站={WorldState.AtOutpost} 自家哨站={WorldState.AtHome}");
             sb.AppendLine(Modules.Summary());
             sb.AppendLine(Armory.Summary());
             sb.AppendLine(Gunnery.Summary());
             sb.AppendLine(FieldsOfFire.Summary());
             sb.AppendLine(ReactorFuel.Summary());
-            sb.AppendLine($"{HomePort.Summary()}｜{BuddyAid.AirSummary()}");
+            sb.AppendLine(HomeScope.Summary());
+            if (HomeScope.Station != null) { sb.AppendLine(Awareness.AirSummary()); }
+            if (HomeScope.Station != null) { sb.AppendLine($"{DamageControl.StationSummary()}｜{Departure.RecallSummary()}"); }
+            sb.AppendLine($"{Refuel.Summary()}｜{BuddyAid.AirSummary()}");
             sb.AppendLine(Doorways.Summary());
             sb.AppendLine(Perf.Summary());
             string stock = AmmoStock.Summary();
@@ -40,6 +43,7 @@ namespace CrewWorkPriorities
             sb.AppendLine(RescueGate.Summary());
             sb.AppendLine(Speech.Summary());
             sb.AppendLine(Storage.Summary());
+            if (HomeScope.Station != null) { sb.AppendLine($"{Ownership.Summary()}{Loadout.HomeSummary()}"); }
             sb.AppendLine($"{Pockets.Summary()}｜{Recharge.Summary()}｜{HealthScanner.Summary()}");
             sb.AppendLine($"{FloorSweep.Summary()}｜{Trail.Summary()}");
             sb.AppendLine(Travel.Summary());

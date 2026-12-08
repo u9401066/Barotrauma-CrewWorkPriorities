@@ -48,7 +48,7 @@ namespace CrewWorkPriorities
                 {
                     nextNarrow = now + NarrowInterval;
                     narrow.Clear();
-                    narrow.AddRange(Door.DoorList.Where(d => d?.Item != null && !d.Item.Removed && WorldState.IsCrewSub(d.Item.Submarine) && (IsWayOut(d) || IsInnerDoor(d))));
+                    narrow.AddRange(Door.DoorList.Where(d => d?.Item != null && !d.Item.Removed && HomeScope.IsHome(d.Item.Submarine) && (IsWayOut(d) || IsInnerDoor(d))));
                 }
                 foreach (var door in narrow)
                 {
@@ -139,13 +139,13 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Not on a docked sub or at an outpost (people walk in and out). A door to the sea: nobody who'd be shut out,
+        /// Not on a docked sub, at an outpost or docked at our own station (people walk in and out). A door to the sea: nobody who'd be shut out,
         /// whoever is right outside is let in first.
         /// </summary>
         private static bool ShouldCloseBehind(Door door, Character bot)
         {
             bool wayOut = IsWayOut(door);
-            if ((door.BotsShouldKeepOpen && !wayOut) || IsDocked(door) || (WorldState.Docked && WorldState.AtOutpost)) { return false; }
+            if ((door.BotsShouldKeepOpen && !wayOut) || IsDocked(door) || (WorldState.Docked && (WorldState.AtOutpost || WorldState.AtHome))) { return false; }
             if (!wayOut) { return true; }
             bool opens = OpensFromOutside(door);
             if (bot.CurrentHull == null && !opens) { return false; }

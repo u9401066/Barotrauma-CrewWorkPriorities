@@ -30,7 +30,7 @@ namespace CrewWorkPriorities
                     AllowGoingOutside = true,
                     SpeakIfFails = false,
                     // From just outside a small hatch room it's close enough to the centre: that isn't in yet.
-                    requiredCondition = () => character.CurrentHull != null && WorldState.IsCrewSub(character.Submarine)
+                    requiredCondition = () => character.CurrentHull != null && HomeScope.IsHome(character.Submarine)
                 },
                 onCompleted: () =>
                 {

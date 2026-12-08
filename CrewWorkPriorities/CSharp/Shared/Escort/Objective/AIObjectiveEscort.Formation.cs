@@ -194,7 +194,7 @@ namespace CrewWorkPriorities
             bool shared = team.Any(e => e != this && Fighting(e) == enemy);
             Escort.Log(character, $"護衛：{(shared ? "一起打" : "迎擊")} {enemy.DisplayName}（{where}{(attacking ? "，正在攻擊我們" : "")}）");
             if (shared) { return; }
-            int same = Character.CharacterList.Count(c => c.Enabled && WorldState.IsHostile(c) && !c.IsIncapacitated && c.SpeciesName == enemy.SpeciesName && WithinLeash(c));
+            int same = Character.CharacterList.Count(c => c.Enabled && HomeScope.HostileHere(c) && !c.IsIncapacitated && c.SpeciesName == enemy.SpeciesName && WithinLeash(c));
             string what = same > 1 ? $"{enemy.DisplayName} ×{same}" : enemy.DisplayName;
             bool split = team.Any(e => e != this && Fighting(e) is Character other && other.SpeciesName != enemy.SpeciesName);
             Speech.Say(character, Talk.Alert, Topic.Escort,

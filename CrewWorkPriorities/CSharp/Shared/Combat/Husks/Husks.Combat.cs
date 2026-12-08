@@ -16,7 +16,7 @@ namespace CrewWorkPriorities
                 var enemy = __instance.Enemy;
                 var bot = __instance.character;
                 if (!IsDown(enemy) || __instance.Mode is not (AIObjectiveCombat.CombatMode.Offensive or AIObjectiveCombat.CombatMode.Defensive)) { return; }
-                if (!Config.IsManagedBot(bot) || StaleDown(enemy) || Submarine.MainSub is not Submarine mainSub || !WorldState.IsInside(enemy, mainSub)) { return; }
+                if (!Config.IsManagedBot(bot) || StaleDown(enemy) || Submarine.MainSub == null || !HomeScope.IsAtHome(enemy)) { return; }
                 if (!HasGun(bot)) { return; }
                 __result = false;
             }
@@ -30,7 +30,7 @@ namespace CrewWorkPriorities
             {
                 if (__result || !Active || !Settings.Finish || target == null || character == null) { return; }
                 if (!IsDown(target) || target.InDetectable || target.IsHandcuffed || StaleDown(target)) { return; }
-                if (Submarine.MainSub is not Submarine mainSub || !WorldState.IsInside(target, mainSub) || !WorldState.IsCrewSub(character.Submarine)) { return; }
+                if (Submarine.MainSub == null || !HomeScope.IsAtHome(target) || !HomeScope.IsHome(character.Submarine)) { return; }
                 if (!Config.IsManagedBot(character) || HumanAIController.IsFriendly(character, target) || !HasGun(character)) { return; }
                 __result = true;
             }
@@ -75,7 +75,7 @@ namespace CrewWorkPriorities
                 if (!Active || !Settings.Announce) { return; }
                 var enemy = __instance.Enemy;
                 var bot = __instance.character;
-                if (!IsDown(enemy) || !Speaks(bot) || Submarine.MainSub is not Submarine mainSub || !WorldState.IsInside(enemy, mainSub)) { return; }
+                if (!IsDown(enemy) || !Speaks(bot) || Submarine.MainSub == null || !HomeScope.IsAtHome(enemy)) { return; }
                 double now = Timing.TotalTime;
                 bot.DisableLine("targetdown");
                 if (lastDownCall.TryGetValue(enemy, out double last) && now - last < DownRepeat)

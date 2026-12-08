@@ -67,7 +67,7 @@ namespace CrewWorkPriorities
         // Also while topping up the kit on the way out: no taking the suit off between the locker and the airlock.
         public override bool KeepDivingGearOn => IsOut || phase == Phase.Return || (phase == Phase.Prepare && !double.IsNaN(excursionStart));
         public override bool KeepDivingGearOnAlsoWhenInactive => KeepDivingGearOn;
-        public override bool IgnoreUnsafeHulls => IsOut && !WorldState.IsCrewSub(character.Submarine);
+        public override bool IgnoreUnsafeHulls => IsOut && !HomeScope.IsHome(character.Submarine);
 
         /// <summary>Who gave the order (resolved later if a campaign save restored the order before its giver spawned).</summary>
         public Character Charge { get; private set; }

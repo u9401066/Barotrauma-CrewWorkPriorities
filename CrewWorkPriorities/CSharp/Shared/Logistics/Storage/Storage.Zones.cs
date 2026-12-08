@@ -142,6 +142,21 @@ namespace CrewWorkPriorities
         /// <summary>Tagged as storage (cabinet, locker, crate, shelf), wherever it is (a crate inside a cabinet too).</summary>
         internal static bool IsStorageLike(Item item) => item != null && StorageTags.Any(item.HasTag);
 
+        private static readonly Identifier RefuelableTag = "refuelableitem".ToIdentifier();
+
+        /// <summary>
+        /// What a spare (a tank, a cell, fuel) may be taken out of, or lie in as a thing someone left (checked by
+        /// cwp:selftest): never a machine it feeds (refuelable, an oxygen dispenser), nothing tagged "don't take", and
+        /// otherwise storage, a refill shelf, or a fixed container; not a piece of someone's gear (a mask, a welder).
+        /// </summary>
+        internal static bool SpareHolder(bool refuelable, bool dontTake, bool storageLike, bool refiller, bool pickable) =>
+            !refuelable && !dontTake && (storageLike || refiller || !pickable);
+
+        /// <summary><see cref="SpareHolder"/> for this holder (null: lying loose, fine).</summary>
+        internal static bool HoldsSpares(Item holder) =>
+            holder == null || SpareHolder(holder.HasTag(RefuelableTag), holder.HasTag(Tags.DontTakeItems) || holder.HasTag(Tags.DontTakeItemsUnlessEmergency),
+                IsStorageLike(holder), IsRefiller(holder, false), holder.GetComponent<Pickable>() != null);
+
         private static readonly Identifier CrateTag = "crate".ToIdentifier();
 
         /// <summary>

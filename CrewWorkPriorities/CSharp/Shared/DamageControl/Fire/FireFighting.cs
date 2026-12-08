@@ -14,6 +14,8 @@ namespace CrewWorkPriorities
     /// fire-fighters (nearest, already at it or holding an extinguisher first) put it out ahead of routine work. It's a
     /// team: at least two, and no more than there are extinguishers with something in them. Once it's complete the rest
     /// of the crew stays at its work instead of running for an extinguisher too (unless the fire is in its own room).
+    /// 2.20.6: home's fires, our station's too while it is joined (a fire is life-critical work wherever it is at home, so
+    /// it is not held behind the sub's); <see cref="Active"/> keeps meaning a fire aboard the sub.
     /// </summary>
     internal static class FireFighting
     {
@@ -57,13 +59,19 @@ namespace CrewWorkPriorities
         private static readonly ConditionalWeakTable<AIObjective, object> tuned = new ConditionalWeakTable<AIObjective, object>();
         private static readonly object Marker = new object();
         private static double lastFireTime = double.NegativeInfinity;
-        private static bool wasBurning, teamComplete, healthyCandidate;
+        private static bool wasBurning, teamComplete, healthyCandidate, subFire, stationFire;
 
         /// <summary>Someone for the fire team who isn't badly hurt (the badly hurt then leave fires to them).</summary>
         public static bool HasHealthyCandidate => healthyCandidate;
 
-        /// <summary>Some room aboard is burning right now.</summary>
-        public static bool Active => burning.Count > 0;
+        /// <summary>Some room aboard the sub is burning right now (the sub's meaning: departure, the crisis, the away alert).</summary>
+        public static bool Active => subFire;
+
+        /// <summary>Some known fire at home, the sub's or our joined station's (what the fire team works on).</summary>
+        public static bool Burning => burning.Count > 0;
+
+        /// <summary>A known fire in that home place right now.</summary>
+        internal static bool ActiveAt(HomePlace place) => place == HomePlace.Sub ? subFire : place == HomePlace.Station && stationFire;
 
         /// <summary>Above every task and repair, below an overheating reactor, diving gear and rescuing the downed.</summary>
         public static float Priority => Math.Min(Config.TopPriority + 0.4f, AIObjectiveManager.LowestOrderPriority - 0.2f);
@@ -78,7 +86,7 @@ namespace CrewWorkPriorities
 
         /// <summary>The fire team is complete, and this bot isn't part of it nor in a burning room: back to its work.</summary>
         public static bool HoldsBack(Character character) =>
-            Settings.HoldBack && teamComplete && Active && !assigned.Contains(character) && !burning.Contains(character.CurrentHull);
+            Settings.HoldBack && teamComplete && Burning && !assigned.Contains(character) && !burning.Contains(character.CurrentHull);
 
         /// <summary>A fallback fire-fighting entry the bot runs anyway because it was picked for the fire.</summary>
         public static bool Wants(Character character, TaskEntry entry) => entry.Order == ExtinguishFires && assigned.Contains(character);
@@ -89,7 +97,7 @@ namespace CrewWorkPriorities
             assigned.Clear();
             teams.Clear();
             lastFireTime = double.NegativeInfinity;
-            wasBurning = teamComplete = healthyCandidate = false;
+            wasBurning = teamComplete = healthyCandidate = subFire = stationFire = false;
         }
 
         public static void Refresh()
@@ -98,10 +106,12 @@ namespace CrewWorkPriorities
             float width = 0f;
             foreach (var hull in Hull.HullList)
             {
-                if (hull.FireSources.Count == 0 || !WorldState.IsCrewSub(hull.Submarine) || !Awareness.Known(Awareness.Kind.Fire, hull)) { continue; }
+                if (hull.FireSources.Count == 0 || !HomeScope.IsHome(hull.Submarine) || !Awareness.Known(Awareness.Kind.Fire, hull)) { continue; }
                 burning.Add(hull);
                 width += hull.FireSources.Sum(fs => fs.Size.X);
             }
+            subFire = burning.Any(h => WorldState.IsCrewSub(h.Submarine));
+            stationFire = burning.Any(h => HomeScope.PlaceOf(h.Submarine) == HomePlace.Station);
             double now = Timing.TotalTime;
             if (burning.Count == 0)
             {
@@ -125,10 +135,13 @@ namespace CrewWorkPriorities
             assigned.RemoveWhere(c => !IsCandidate(c, out _));
             // Someone without an extinguisher only gets in the way (and burnt).
             int needed = Needed(width, pool);
-            int working = Extinguishers.Working();
+            int working = Extinguishers.WorkingAtHome();
             needed = FireSafety.On ? Math.Min(needed, working) : Math.Max(1, Math.Min(needed, working));
             teamComplete = assigned.Count >= needed;
             if (teamComplete) { return; }
+            // Where a working extinguisher can be fetched (vanilla searches the bot's own side of the dock).
+            var fetchable = new HashSet<HomePlace>(Extinguishers.AtHome()
+                .Where(i => i.ConditionPercentage > 5f && i.GetRootInventoryOwner() is not Character).Select(i => HomeScope.PlaceOf(i.Submarine)));
             var added = Character.CharacterList
                 .Where(c => !assigned.Contains(c))
                 .Select(c => (c, ok: IsCandidate(c, out bool primary), primary))
@@ -140,15 +153,16 @@ namespace CrewWorkPriorities
                 .ThenBy(p => Dispatch.HasDuty(p.c))
                 .ThenByDescending(p => p.primary)
                 .ThenByDescending(p => IsExtinguishing(p.c))
-                .ThenByDescending(p => p.c.Inventory?.FindItemByTag(Tags.FireExtinguisher, recursive: true) != null)
-                .ThenBy(p => Distance(p.c))
+                .ThenByDescending(p => Carries(p.c))
+                // At home: one that can fetch an extinguisher on its side of the dock first, the same place as the fire 30 m closer.
+                .ThenBy(p => HomeScope.BotScore(Distance(p.c), SamePlace(p.c), Carries(p.c), fetchable.Contains(HomeScope.PlaceOf(p.c.Submarine)), caregiver: false))
                 .Take(needed - assigned.Count)
                 .Select(p => p.c)
                 .ToList();
             if (added.Count == 0) { return; }
             assigned.UnionWith(added);
             teamComplete = assigned.Count >= needed;
-            string rooms = string.Join("、", burning.Select(h => h.DisplayName?.Value ?? h.ToString()));
+            string rooms = string.Join("、", burning.Select(h => (HomeScope.PlaceOf(h.Submarine) == HomePlace.Station ? "哨站" : "") + (h.DisplayName?.Value ?? h.ToString())));
             DebugConsole.NewMessage($"[CWP] 火警：{rooms}（火勢 {width:0}px）→ 滅火班 {assigned.Count}/{needed} 人（能用的滅火器 {working} 支）：{string.Join("、", assigned.Select(c => c.Name))}", Color.Orange);
             var others = assigned.Where(c => c != added[0]).Select(c => c.DisplayName).ToList();
             Speech.Say(added[0], Talk.Report, Topic.Damage, $"{rooms}失火，我{(others.Count > 0 ? $"和{string.Join("、", others)}" : "")}去滅火，其他人繼續工作！", "cwpfireteam", 20f, crew: true);
@@ -230,15 +244,25 @@ namespace CrewWorkPriorities
         private static bool Eligible(Character c, out bool primary)
         {
             primary = false;
-            if (!c.IsBot || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || !WorldState.IsCrewSub(c.Submarine)) { return false; }
+            if (!c.IsBot || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || !HomeScope.IsAtHome(c)) { return false; }
             // An extinguisher takes both hands (vanilla 1.15 won't let a one-handed bot fight a fire).
             if (!WorldState.HasHands(c, both: true) || BloodBank.FetchingFor(c)) { return false; }
             if (c.AIController is not HumanAIController ai || Escort.HasActiveOrders(ai.ObjectiveManager)) { return false; }
-            if (!burning.Any(h => Awareness.Knows(c, Awareness.Kind.Fire, h))) { return false; }
+            // A fire in the station is life-critical: during a departure recall only for a bot already in the station.
+            if (!burning.Any(h => Awareness.Knows(c, Awareness.Kind.Fire, h) && HomeScope.MayWorkAt(c, h.Submarine, HomeWork.Fire, lifeCritical: true))) { return false; }
             var entry = Config.GetProfile(c)?.Effective.FirstOrDefault(e => e.Order == ExtinguishFires);
             if (entry == null || !WorldState.Holds(entry.When)) { return false; }
             primary = TaskSpawner.IsActive(entry);
             return true;
+        }
+
+        private static bool Carries(Character c) => c.Inventory?.FindItemByTag(Tags.FireExtinguisher, recursive: true) != null;
+
+        /// <summary>The bot is in the same home place as the nearest burning room.</summary>
+        private static bool SamePlace(Character c)
+        {
+            var nearest = burning.OrderBy(h => Math.Abs(h.WorldPosition.X - c.WorldPosition.X) + Math.Abs(h.WorldPosition.Y - c.WorldPosition.Y) * 3f).FirstOrDefault();
+            return nearest != null && HomeScope.PlaceOf(nearest.Submarine) == HomeScope.PlaceOf(c.Submarine);
         }
 
         private static bool IsExtinguishing(Character c) =>
@@ -261,9 +285,9 @@ namespace CrewWorkPriorities
             {
                 var c = __instance?.Character;
                 // The cheap gates first: vanilla calls this every frame while a bot looks for an item.
-                if (c == null || !Config.IsAuthority || !FireSafety.On || !Active || !Config.IsManagedBot(c)) { return; }
+                if (c == null || !Config.IsAuthority || !FireSafety.On || !Burning || !Config.IsManagedBot(c)) { return; }
                 var held = c.HeldItems.Where(i => i != null && i.UnequipAutomatically && i.HasTag(Tags.FireExtinguisher) && i.Condition > 0f).ToList();
-                if (!KeepsExtinguisher(FireSafety.On, Config.IsManagedBot(c) && Loadout.OnOwnSub(c), held.Count > 0, Active && KnowsFire(c))) { return; }
+                if (!KeepsExtinguisher(FireSafety.On, Config.IsManagedBot(c) && (Loadout.OnOwnSub(c) || HomeScope.IsAtHome(c)), held.Count > 0, Burning && KnowsFire(c))) { return; }
                 foreach (var item in held) { item.UnequipAutomatically = false; }
                 __state = held;
             }

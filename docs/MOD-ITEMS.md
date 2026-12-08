@@ -326,10 +326,11 @@ wrong ids in `medical.xml` (`cwp_medical`); items aboard that irradiate from ins
   gives the `<Station state>` of `medical.xml` is a bed, whatever its name, with that effect's range, in the same room.
 - **Lockers:** section 6. **Exits:** doors and hatches to the sea, undocked docking ports, open shafts.
 - **Docked subs** of the same team that aren't outposts count as part of the crew's sub.
-- **Outposts** never count as the crew's sub. At the crew's own Home & Harbor outpost (`<HomePort>`), every machine
-  tagged `refuelableitem` whose fuel slot lets bots refill it (oxygen dispensers, generators, any mod's) is refilled
-  from the outpost's spares, then the sub's (only while the sub is docked there), with what its own containable rules
-  accept. NPC outposts are left alone.
+- **Outposts** never count as the crew's sub. At the crew's own Home & Harbor station (`<Home>`, `<Refuel>`; 2.20.5's
+  `<HomePort>` is still read), every machine tagged `refuelableitem` whose fuel slot lets bots refill it (oxygen
+  dispensers, generators, any mod's) is refilled from the station's own spares, with what its own containable rules
+  accept; the sub's spares only for a life-critical oxygen swap while docked, above the sub's readiness minimum. The
+  sub's own such machines only while its air is at stake (`<Refuel sub="critical">`). NPC outposts are left alone.
 
 ## Checklist for mod authors
 

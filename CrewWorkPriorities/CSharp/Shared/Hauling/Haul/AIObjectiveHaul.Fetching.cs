@@ -69,7 +69,7 @@ namespace CrewWorkPriorities
                 else if (Stalled(item, deltaTime)) { return; }
             }
             // Out to it: a suit first if it lies in the water or in another sub, then through a way out.
-            bool itemOut = item.CurrentHull == null || !WorldState.IsCrewSub(item.Submarine);
+            bool itemOut = item.CurrentHull == null || !HomeScope.IsHome(item.Submarine);
             if (itemOut && SuitUp()) { return; }
             if (character.CurrentHull != null && item.Submarine != character.Submarine &&
                 !(item.Submarine != null && character.Submarine != null && character.Submarine.IsConnectedTo(item.Submarine)) &&

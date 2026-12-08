@@ -192,7 +192,7 @@ namespace CrewWorkPriorities
         /// <summary>An unconscious husk aboard is still an intruder: no standing down until it is dead.</summary>
         internal static bool StaysHostile(Character c) =>
             Config.Enabled && Settings.Enabled && IsHusk(c) && !StaleDown(c) &&
-            Submarine.MainSub is Submarine mainSub && WorldState.IsInside(c, mainSub);
+            Submarine.MainSub != null && HomeScope.IsAtHome(c);
 
         /// <summary>Calyxanide aboard within a bot's reach (or carried).</summary>
         internal static bool CureAtHand => cureReachable > 0;
@@ -254,7 +254,7 @@ namespace CrewWorkPriorities
                 if (c.IsDead)
                 {
                     down.Remove(c);
-                    if (lastDownCall.Remove(c) && Settings.Announce && WorldState.IsInside(c, mainSub))
+                    if (lastDownCall.Remove(c) && Settings.Announce && HomeScope.IsAtHome(c))
                     {
                         Say(Witness(c) ?? Reporter(null), Talk.Report, $"{c.DisplayName}確認死亡，可以靠近了。", $"cwphuskdead{c.ID}", 60f);
                         DebugConsole.NewMessage($"[CWP] 畫皮：{c.DisplayName} 確認死亡（{Room(c)}）", Color.LightGreen);
@@ -263,7 +263,7 @@ namespace CrewWorkPriorities
                 }
                 // Husks anywhere in the level (wrecks, missions) are reason enough to keep a cure in stock.
                 lastThreat = now;
-                if (!WorldState.IsInside(c, mainSub)) { down.Remove(c); continue; }
+                if (!HomeScope.IsAtHome(c)) { down.Remove(c); continue; }
                 if (!briefed && WorldState.Intruders.Contains(c)) { Brief(c); }
                 if (!IsDown(c)) { down.Remove(c); continue; }
                 if (!down.TryGetValue(c, out var state)) { down[c] = state = new DownState { Since = now }; }

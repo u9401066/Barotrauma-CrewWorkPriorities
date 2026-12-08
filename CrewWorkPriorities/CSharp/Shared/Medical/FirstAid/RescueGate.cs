@@ -19,7 +19,12 @@ namespace CrewWorkPriorities
     /// "none aboard" while a bot carried the bottle around to stow it); and <see cref="Treatable"/> tells the casualty
     /// care and the medical report whether anyone could give the patient anything now. 2.20.5: a patient with only
     /// small wounds that are being watched (<see cref="Watch"/>) is logged as "先觀察", and once a watch turns to "treat"
-    /// the pause after giving up and the cached answer no longer hold the rescuer back.
+    /// the pause after giving up and the cached answer no longer hold the rescuer back. 2.20.6 (our own station is home):
+    /// what may be taken is looked up on the side of the dock where the treatment happens (vanilla walks to the patient
+    /// first, then searches only that side: the sub's stock is out of reach for a patient in the station), by the ownership
+    /// boundary for a rescue (<see cref="HomeScope.RescueSource"/>): the station's medicine for a crewmate there only while
+    /// none of the crew's own can be had on that side, so the gate never sends a rescuer to a patient whose medicine its
+    /// search can't find (the give-up loop).
     /// </summary>
     internal static class RescueGate
     {
@@ -73,7 +78,7 @@ namespace CrewWorkPriorities
             // Down or out of breath: CPR and dragging need no item; nor does Neurotrauma's respiratory or cardiac arrest at any
             // vitality (play 13:59: the man in respiratory arrest was "fine" at 73 %). A passenger nobody has looked over yet:
             // the medic goes to look.
-            if ((patient.IsIncapacitated && !Triage.Seizing(patient)) || patient.Oxygen < 0f || Triage.VitalsOf(patient).Arrest || (Passengers.IsPassenger(patient) && !Passengers.Charted(patient))) { return true; }
+            if ((patient.IsIncapacitated && !Triage.Seizing(patient)) || patient.Oxygen < 0f || Triage.VitalsOf(patient).Arrest || (Passengers.IsCared(patient) && !Passengers.Charted(patient))) { return true; }
             double now = Timing.TotalTime;
             var key = (rescuer, patient);
             // A watch that turned to "treat" since (Watch: rising, too big, not shrinking) doesn't wait for the pause or the cache.
@@ -84,7 +89,7 @@ namespace CrewWorkPriorities
             }
             if (!cache.TryGetValue(key, out var known) || now - known.At > CacheTime || Watch.EndedAfter(patient, known.At))
             {
-                known = (now, CanGive(rescuer, patient));
+                known = (now, CanGive(rescuer, patient, out string across));
                 if (cache.Count > 512) { cache.Clear(); }
                 cache[key] = known;
                 if (!known.Can)
@@ -92,7 +97,7 @@ namespace CrewWorkPriorities
                     skipped++;
                     // Only what heals by itself (Watch): watched, not "nothing usable" (with the trend and how long it takes).
                     if (Watch.WatchOnly(patient)) { Note(rescuer, patient, now, $"先觀察：{Watch.Text(patient)}"); }
-                    else { Note(rescuer, patient, now, "身上和船上拿得到的地方都沒有能用的東西", missing: true); }
+                    else { Note(rescuer, patient, now, $"身上和船上拿得到的地方都沒有能用的東西{across}", missing: true); }
                 }
             }
             return known.Can;
@@ -104,13 +109,35 @@ namespace CrewWorkPriorities
         /// and their rules, and a step that has to come first (the bandage for the cast, the painkiller for the wrench).
         /// A look-up (<see cref="MedicalKnowledge.Lookup"/>): vanilla's next item scores stay with the patient it asked about.
         /// </summary>
-        private static bool CanGive(Character rescuer, Character patient)
+        private static bool CanGive(Character rescuer, Character patient, out string across)
         {
+            across = "";
             var usable = new Dictionary<Identifier, float>();
             MedicalKnowledge.Lookup(patient.CharacterHealth, usable, rescuer, null);
-            if (usable.Any(p => p.Value > 0f && Reachable(p.Key, rescuer))) { return true; }
+            if (usable.Any(p => p.Value > 0f && Reachable(p.Key, rescuer, patient))) { return true; }
             Borrow(rescuer, patient, usable);
+            across = Across(rescuer, patient, usable);
             return false;
+        }
+
+        /// <summary>
+        /// With our station joined: what would help that lies on the other side of the dock, out of the treatment's reach
+        /// (the station's own, <see cref="MedicalKnowledge.StationStock"/>, for a patient on the sub; the crew's for one in
+        /// the station), for the log: someone has to bring it over or carry the patient.
+        /// </summary>
+        private static string Across(Character rescuer, Character patient, Dictionary<Identifier, float> usable)
+        {
+            if (HomeScope.Station == null || !HomeScope.Joined) { return ""; }
+            bool inStation = Where(rescuer, patient).Side == HomePlace.Station;
+            foreach (var (id, value) in usable.OrderByDescending(p => p.Value))
+            {
+                if (value <= 0f || ItemBans.Banned(id)) { continue; }
+                int n = inStation ? MedicalKnowledge.CountAboard(id) : MedicalKnowledge.StationStock(id);
+                if (n <= 0) { continue; }
+                string name = ItemPrefab.Prefabs.TryGet(id, out var prefab) ? prefab.Name.Value : id.Value;
+                return inStation ? $"（船上有 {name} {n}，病人在站裡拿不到：要帶過來）" : $"（站裡有 {name} {n}，病人在船上拿不到：要帶過來）";
+            }
+            return "";
         }
 
         /// <summary>
@@ -135,8 +162,9 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<Character, (double At, bool Can)> treatable = new Dictionary<Character, (double, bool)>();
 
         /// <summary>
-        /// Someone could give this patient something now: a caregiver aboard who can work, or the patient (a managed bot)
-        /// itself. At most <see cref="CacheTime"/> old. False: nothing aboard helps that anyone may take (the casualty care
+        /// Someone could give this patient something now: a caregiver at home who can work (aboard, or in our station while it
+        /// is home), or the patient (a managed bot) itself. At most <see cref="CacheTime"/> old. False: nothing aboard helps
+        /// that anyone may take (the casualty care
         /// then stops making the patient wait by the medic, and the medical report says what is missing).
         /// </summary>
         internal static bool Treatable(Character patient)
@@ -149,34 +177,53 @@ namespace CrewWorkPriorities
             foreach (var c in Character.CharacterList)
             {
                 if (c.Removed || c.IsDead || !c.IsOnPlayerTeam || c.IsIncapacitated || !c.IsBot) { continue; }
-                if (c != patient && !(WorldState.IsCaregiver(c) && WorldState.IsCrewSub(c.Submarine))) { continue; }
+                if (c != patient && !(WorldState.IsCaregiver(c) && HomeScope.IsHome(c.Submarine))) { continue; }
                 var usable = new Dictionary<Identifier, float>();
                 MedicalKnowledge.Lookup(patient.CharacterHealth, usable, c, null);
-                if (usable.Any(p => p.Value > 0f && Reachable(p.Key, c))) { can = true; break; }
+                if (usable.Any(p => p.Value > 0f && Reachable(p.Key, c, patient))) { can = true; break; }
             }
             treatable[patient] = (now, can);
             return can;
         }
 
         /// <summary>
-        /// The rescuer carries one, or may take one aboard (<see cref="MayTake"/>). The medical knowledge asks the same
-        /// before a first step: a bandage is only worth it when the cast after it can be had.
+        /// The rescuer carries one, or may take one where the treatment happens (<see cref="MayTake"/>; by the patient when
+        /// known, else where the rescuer is). The medical knowledge asks the same before a first step: a bandage is only
+        /// worth it when the cast after it can be had.
         /// </summary>
-        internal static bool Reachable(Identifier id, Character rescuer)
+        internal static bool Reachable(Identifier id, Character rescuer, Character patient = null)
         {
             if (rescuer == null) { return false; }
             if (rescuer.Inventory?.FindItem(i => i.Prefab.Identifier == id && i.Condition > 0f, recursive: true) != null) { return true; }
             RefreshAboard();
-            return aboard.TryGetValue(id, out var items) && items.Any(i => MayTake(i, rescuer));
+            if (!aboard.TryGetValue(id, out var items)) { return false; }
+            var (side, consumer) = Where(rescuer, patient);
+            // One of the consumer's own, or else (none of those: a rescue may draw) the other place's: either way one on that side.
+            return items.Any(i => MayTake(i, rescuer, side, consumer, false));
         }
 
-        /// <summary>How many usable ones the rescuer carries plus those it may take aboard (an operation's sutures).</summary>
+        /// <summary>How many usable ones the rescuer carries plus those it may take where it stands (an operation's sutures).</summary>
         internal static int ReachableCount(Identifier id, Character rescuer)
         {
             if (rescuer == null) { return 0; }
             int carried = rescuer.Inventory?.FindAllItems(i => i.Prefab.Identifier == id && i.Condition > 0f, recursive: true).Count ?? 0;
             RefreshAboard();
-            return carried + (aboard.TryGetValue(id, out var items) ? items.Count(i => i.GetRootInventoryOwner() != rescuer && MayTake(i, rescuer)) : 0);
+            if (!aboard.TryGetValue(id, out var items)) { return carried; }
+            var (side, consumer) = Where(rescuer, null);
+            bool own = items.Any(i => MayTake(i, rescuer, side, consumer, true));
+            return carried + items.Count(i => i.GetRootInventoryOwner() != rescuer && MayTake(i, rescuer, side, consumer, own));
+        }
+
+        /// <summary>
+        /// Where the treatment's search looks (the patient's side of the dock, else the rescuer's; away counts as the sub, as
+        /// it always did) and whose medicine it is: the station's own for one of its dwellers, the crew's (the sub's) for
+        /// everyone else.
+        /// </summary>
+        private static (HomePlace Side, HomePlace Consumer) Where(Character rescuer, Character patient)
+        {
+            var hull = patient?.CurrentHull ?? rescuer.CurrentHull;
+            var side = HomeScope.PlaceOf(hull?.Submarine ?? rescuer.Submarine);
+            return (side == HomePlace.Away ? HomePlace.Sub : side, patient != null && HomeScope.IsDweller(patient) ? HomePlace.Station : HomePlace.Sub);
         }
 
         /// <summary>Look through the sub again on the next question (the test harness adds items within the second).</summary>
@@ -197,14 +244,22 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Ours to take: on our sub, not in someone else's hands, not locked away, and not in a container vanilla's search
-        /// never takes from (<see cref="Fabrication.NotForTaking"/>: a dose left in a fabricator's or deconstructor's
-        /// output counted as within reach, first aid took the patient, found nothing and gave up, every minute).
+        /// Ours to take: on the side of the dock where the treatment happens (<paramref name="side"/>) and by the ownership
+        /// boundary for a rescue (<see cref="HomeScope.RescueSource"/>: the <paramref name="consumer"/>'s own, the other
+        /// place's only while <paramref name="consumerHasUsable"/> is false), not stolen goods nor banned, not in someone
+        /// else's hands, not locked away, and not in a container vanilla's search never takes from
+        /// (<see cref="Fabrication.NotForTaking"/>: a dose left in a fabricator's or deconstructor's output counted as within
+        /// reach, first aid took the patient, found nothing and gave up, every minute).
         /// </summary>
-        private static bool MayTake(Item item, Character rescuer) =>
-            !item.Removed && item.ParentInventory?.Locked != true && Loadout.IsRestockSource(item, rescuer) && !Armory.IsLocked(item, rescuer) &&
-            (item.GetRootInventoryOwner() == rescuer || !Fabrication.NotForTaking(item)) &&
-            WorldState.IsCrewSub(item.Submarine ?? item.GetRootInventoryOwner()?.Submarine);
+        private static bool MayTake(Item item, Character rescuer, HomePlace side, HomePlace consumer, bool consumerHasUsable)
+        {
+            if (item.Removed || item.Illegitimate || item.ParentInventory?.Locked == true || ItemBans.Banned(item.Prefab) || Armory.IsLocked(item, rescuer)) { return false; }
+            var root = item.GetRootInventoryOwner();
+            if (root is Character holder && holder != rescuer) { return false; }
+            if (root != rescuer && Fabrication.NotForTaking(item)) { return false; }
+            var lying = HomeScope.PlaceOf(item.Submarine ?? root?.Submarine);
+            return HomeScope.RescueSource(lying, side, HomeScope.Origin(item, quiet: true), consumer, consumerHasUsable);
+        }
 
         /// <summary>A managed bot gave up on a patient (nothing to give, couldn't get there…): leave them a while.</summary>
         public static void AbandonPostfix(AIObjectiveRescue __instance)

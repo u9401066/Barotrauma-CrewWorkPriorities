@@ -90,7 +90,7 @@ namespace CrewWorkPriorities
             PruneInPlace(now);
         }
 
-        /// <summary>Why this one is never moved (null: may be): players, anyone not human or dead, in stasis, a husk, not of the crew (unless an escort passenger who is down), outside the crew sub.</summary>
+        /// <summary>Why this one is never moved (null: may be): players, anyone not human or dead, in stasis, a husk, not of the crew (unless an escort passenger who is down), away from home (the crew sub, our station while it is home).</summary>
         internal static string Unmovable(Character p)
         {
             if (p == null || p.Removed || p.IsDead || !p.IsHuman) { return "不是活著的人"; }
@@ -98,7 +98,7 @@ namespace CrewWorkPriorities
             if (Triage.Held(p)) { return "在停滯袋裡"; }
             if (p.SpeciesName.Value.Contains("husk", StringComparison.OrdinalIgnoreCase)) { return "是殭屍"; }
             if (!p.IsOnPlayerTeam && !(Passengers.IsPassenger(p) && p.IsIncapacitated)) { return "不是船員"; }
-            return WorldState.IsInside(p, Submarine.MainSub) ? null : "不在船上";
+            return HomeScope.IsAtHome(p) ? null : "不在船上";
         }
 
         /// <summary>Never moved: see <see cref="Unmovable"/>.</summary>

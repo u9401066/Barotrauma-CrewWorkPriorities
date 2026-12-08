@@ -229,7 +229,7 @@ namespace CrewWorkPriorities
             foreach (var (box, empty) in loose)
             {
                 if (free < (empty ? 2 : 1)) { continue; }
-                var shelf = shelves.Where(s => s.Inventory.CanBePut(box) && !Cooling(s.Item))
+                var shelf = shelves.Where(s => s.Inventory.CanBePut(box) && !Cooling(s.Item) && HomeScope.MayStore(box, s.Item))
                     .OrderBy(s => Vector2.DistanceSquared(s.Item.WorldPosition, box.WorldPosition)).FirstOrDefault();
                 if (shelf == null) { continue; }
                 var bot = PickBot(mainSub, box);
@@ -245,10 +245,10 @@ namespace CrewWorkPriorities
             return false;
         }
 
-        /// <summary>Some ammo shelf of ours has room for this box (else the floor sweep puts it into a cabinet).</summary>
+        /// <summary>Some ammo shelf of ours has room for this box and may take it (not a station box: else the floor sweep puts it into a cabinet).</summary>
         internal static bool ShelfTakes(Item box) =>
             Item.ItemList.Any(i => !i.Removed && i.HasTag(AmmoShelfTag) && WorldState.IsCrewSub(i.Submarine) &&
-                i.GetComponent<ItemContainer>() is ItemContainer c && c.Inventory.CanBePut(box));
+                i.GetComponent<ItemContainer>() is ItemContainer c && c.Inventory.CanBePut(box) && HomeScope.MayStore(box, i));
 
         /// <summary>An empty supply crate lying around (no shelf takes it, it yields nothing): into the idle deconstructor.</summary>
         private static bool ScrapCrate(Submarine mainSub, double now)

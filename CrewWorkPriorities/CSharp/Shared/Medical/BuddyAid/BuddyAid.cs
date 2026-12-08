@@ -108,15 +108,28 @@ namespace CrewWorkPriorities
                 // Only what the crew knows about: a downed crewmate must have been noticed (a player is seen by whoever is near).
                 if (patient.IsIncapacitated && !Awareness.Known(Awareness.Kind.Patient, patient)) { continue; }
                 // A carrier wearing its own gear can go straight in; one without would put the carried one on itself.
-                var helper = PickHelper(patient, patient.WorldPosition, Priority,
-                    c => Carried(c, need) == null ? 0f : HumanAIController.HasDivingGear(c, 0f, true) ? -1000f : -150f);
-                if (helper?.AIController is not HumanAIController ai) { continue; }
-                if (Carried(helper, need) == null && !Item.ItemList.Any(i => Fetchable(i, helper, need)))
+                Func<Character, float> bonus = c => Carried(c, need) == null ? 0f : HumanAIController.HasDivingGear(c, 0f, true) ? -1000f : -150f;
+                // Only a helper that carries one or can fetch one on its side of the dock (vanilla's search doesn't look
+                // past it): the nearest bot in a station without masks mustn't leave a player choking while the sub has them.
+                var consumer = HomeScope.PlaceOf(patient.Submarine);
+                var sideHas = new Dictionary<HomePlace, bool>();
+                bool CanBring(Character c)
+                {
+                    if (Carried(c, need) != null) { return true; }
+                    var side = HomeScope.PlaceOf(c.Submarine);
+                    if (!sideHas.TryGetValue(side, out bool has)) { sideHas[side] = has = Item.ItemList.Any(FetchFilter(c, need, consumer)); }
+                    return has;
+                }
+                var helper = PickHelper(patient, patient.WorldPosition, Priority, bonus, CanBring);
+                if (helper == null && PickHelper(patient, patient.WorldPosition, Priority, bonus) is Character nearest)
                 {
                     airCooldown[patient] = now + NoneAboardCooldown;
-                    DebugConsole.NewMessage($"[CWP 互助] {patient.Name} 需要{NeedName(need)}，但船上沒有可用的（要有氧氣瓶）", Color.Orange);
+                    // With our station: on no helper's side of the dock.
+                    string where = HomeScope.Station == null ? "船上" : $"能去的人那邊（{string.Join("、", sideHas.Keys.Select(HomeScope.PlaceName))}）都";
+                    DebugConsole.NewMessage($"[CWP 互助] {patient.Name} 需要{NeedName(need)}，但{where}沒有可用的（要有氧氣瓶；最近的是 {nearest.Name}）", Color.Orange);
                     continue;
                 }
+                if (helper?.AIController is not HumanAIController ai) { continue; }
                 var objective = new AIObjectiveBuddyAir(helper, ai.ObjectiveManager, patient, need);
                 ai.ObjectiveManager.AddObjective(objective);
                 airJobs[patient] = new Job { Helper = helper, Objective = objective, LastCurrent = now };
@@ -136,7 +149,8 @@ namespace CrewWorkPriorities
                 }
                 if (doorCooldown.TryGetValue(stuck, out double until) && now < until) { continue; }
                 var side = FarSide(door, stuck);
-                if (side == null || !WorldState.IsCrewSub(side.Submarine))
+                // At home: the sub, and our station while it is home (2.20.6).
+                if (side == null || !HomeScope.IsHome(side.Submarine))
                 {
                     requests.Remove(stuck);
                     continue;
@@ -199,22 +213,23 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The nearest managed bot aboard or at our own outpost (<see cref="CanHelp"/>), where it can walk to the one in need
-        /// (its sub is theirs or docked to it), with nothing more urgent (or an order) on its hands.
+        /// The nearest managed bot at home's life tier (<see cref="CanHelp"/>, <see cref="HomeScope.IsLifeHome"/>), where it
+        /// can walk to the one in need (its sub is theirs or docked to it), with nothing more urgent (or an order) on its
+        /// hands, and that <paramref name="accept"/> allows. Life-critical: no sub-first order, the nearest wins.
         /// </summary>
-        private static Character PickHelper(Character target, Vector2 pos, float priority, Func<Character, float> bonus)
+        private static Character PickHelper(Character target, Vector2 pos, float priority, Func<Character, float> bonus, Func<Character, bool> accept = null)
         {
             Character best = null;
             float bestScore = float.MaxValue;
             foreach (var c in Character.CharacterList)
             {
                 if (c == target || !c.IsBot || !CanHelp(c) || !Config.IsManagedBot(c) || c.AIController is not HumanAIController ai) { continue; }
-                if (c.CurrentHull == null || !Ours(c.Submarine) || IsHelping(c) || OutsideRescue.IsRescuer(c)) { continue; }
+                if (c.CurrentHull == null || !HomeScope.IsLifeHome(c.Submarine) || IsHelping(c) || OutsideRescue.IsRescuer(c)) { continue; }
                 if (target.Submarine != null && !c.Submarine.IsConnectedTo(target.Submarine)) { continue; }
                 var current = ai.ObjectiveManager.CurrentObjective;
                 if (current != null && (current.Priority >= priority || ai.ObjectiveManager.IsOrder(current))) { continue; }
                 float score = Vector2.Distance(c.WorldPosition, pos);
-                if (score > MaxDistance) { continue; }
+                if (score > MaxDistance || (accept != null && !accept(c))) { continue; }
                 // Already suited up: can wade straight in. Battle stations go last.
                 if (HumanAIController.HasDivingGear(c, 0f, true)) { score -= 300f; }
                 if (Gunnery.HoldsPost(c)) { score += 500f; }

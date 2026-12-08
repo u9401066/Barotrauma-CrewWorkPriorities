@@ -101,11 +101,13 @@ namespace CrewWorkPriorities
             if (!Config.Enabled) { return; }
             // Fires the crew can't win are shut in, damage control or not (FireSafety).
             UpdateFireDoors(now);
-            if (!DamageControl.Active) { return; }
+            // Water: the sub's damage control, or our station's own (2.20.6; then only the station's doors).
+            if (!DamageControl.Active && !DamageControl.StationWet) { return; }
 
             foreach (var door in Door.DoorList)
             {
                 if (jobs.ContainsKey(door) || (cooldown.TryGetValue(door, out double until) && now < until)) { continue; }
+                if (!DamageControl.Active && HomeScope.PlaceOf(door.Item?.Submarine) != HomePlace.Station) { continue; }
                 if (!NeedsClosing(door, out var wet, out var dry) || PlayerInDoorway(door)) { continue; }
                 var bot = PickBot(door, wet);
                 if (bot?.AIController is not HumanAIController ai) { continue; }
@@ -117,11 +119,14 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>An open, working room-to-room door with a flooding room on one side and a drier one on the other.</summary>
+        /// <summary>
+        /// An open, working room-to-room door of home (the sub's, our joined station's, never the docking hatch between them:
+        /// <see cref="ShipFacts.HomeDoor"/>) with a flooding room on one side and a drier one on the other.
+        /// </summary>
         public static bool NeedsClosing(Door door, out Hull wet, out Hull dry)
         {
             wet = dry = null;
-            if (door?.Item == null || door.Item.Removed || !WorldState.IsCrewSub(door.Item.Submarine)) { return false; }
+            if (!ShipFacts.HomeDoor(door)) { return false; }
             if (!door.IsOpen || door.IsBroken || door.IsJammed || door.IsStuck || door.BotsShouldKeepOpen) { return false; }
             var gap = door.LinkedGap;
             if (gap == null || !gap.IsRoomToRoom) { return false; }
@@ -171,7 +176,9 @@ namespace CrewWorkPriorities
             {
                 if (!c.IsBot || !WorldState.IsAvailable(c) || c.AIController is not HumanAIController ai) { continue; }
                 if (!Config.IsManagedBot(c) || Config.GetProfile(c) == null) { continue; }
-                if (c.CurrentHull == null || !WorldState.IsCrewSub(c.Submarine)) { continue; }
+                if (c.CurrentHull == null || !HomeScope.IsAtHome(c)) { continue; }
+                // A station door (2.20.6): the station gate, life-critical when people are by the flooding room.
+                if (!HomeScope.MayWorkAt(c, door.Item.Submarine, HomeWork.Door, DamageControl.StationCritical(wet))) { continue; }
                 if (jobs.Values.Any(j => j.Bot == c)) { continue; }
                 var current = ai.ObjectiveManager.CurrentObjective;
                 if (current != null && current.Priority >= priority) { continue; }

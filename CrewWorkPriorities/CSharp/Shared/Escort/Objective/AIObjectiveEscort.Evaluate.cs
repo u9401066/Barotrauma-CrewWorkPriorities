@@ -26,7 +26,7 @@ namespace CrewWorkPriorities
                 _ => OrderPriority
             };
             // No suit to be had: back to work aboard for a minute instead of standing at the locker.
-            if (IsOut && now < noSuitUntil && character.CurrentHull != null && WorldState.IsCrewSub(character.Submarine)) { Priority = 0f; }
+            if (IsOut && now < noSuitUntil && character.CurrentHull != null && HomeScope.IsHome(character.Submarine)) { Priority = 0f; }
             return Priority;
         }
 
@@ -91,9 +91,10 @@ namespace CrewWorkPriorities
                 return;
             }
 
-            bool onCrewSub = character.CurrentHull != null && WorldState.IsCrewSub(character.Submarine);
+            // At home: the sub, or our station joined to it (2.20.6); the kit still comes from the sub only (onOwnSub).
+            bool onCrewSub = character.CurrentHull != null && HomeScope.IsHome(character.Submarine);
             bool onOwnSub = onCrewSub && Loadout.OnOwnSub(character);
-            if (charge.CurrentHull != null && WorldState.IsCrewSub(charge.Submarine)) { lastChargeHull = charge.CurrentHull; }
+            if (charge.CurrentHull != null && HomeScope.IsHome(charge.Submarine)) { lastChargeHull = charge.CurrentHull; }
             bool away = Escort.IsAway(charge);
             bool leaving = !away && Leaving(charge, now);
             if (away || leaving)
@@ -154,7 +155,7 @@ namespace CrewWorkPriorities
                     break;
                 case Phase.Return:
                     // The charge went in somewhere: follow them in (through the same airlock); else the nearest room.
-                    job = now >= followRetry && charge.CurrentHull != null && WorldState.IsCrewSub(charge.Submarine) ? Job.Follow
+                    job = now >= followRetry && charge.CurrentHull != null && HomeScope.IsHome(charge.Submarine) ? Job.Follow
                         : noHome && now < homeRetry ? Job.None : Job.Home;
                     break;
                 case Phase.Gather:

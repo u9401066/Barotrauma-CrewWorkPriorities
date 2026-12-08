@@ -6,11 +6,11 @@ namespace CrewWorkPriorities
     /// <summary>Getting a diving suit.</summary>
     internal sealed partial class AIObjectiveEscort
     {
-        /// <summary>Aboard our sub, about to go out, with no suit on (pressure-proof bots and ones already suited don't).</summary>
+        /// <summary>Aboard our sub (or in our station joined to it), about to go out, with no suit on (pressure-proof bots and ones already suited don't).</summary>
         private bool NeedsSuit(double now)
         {
             if (character.IsImmuneToPressure || !character.NeedsAir) { return false; }
-            if (character.CurrentHull == null || !WorldState.IsCrewSub(character.Submarine)) { return false; }
+            if (character.CurrentHull == null || !HomeScope.IsHome(character.Submarine)) { return false; }
             // Wearing one: a tank it lacks is the kit's (or vanilla's) to fetch.
             if (HumanAIController.HasDivingSuit(character, 0f, requireOxygenTank: false, requireSuitablePressureProtection: false)) { return false; }
             // Only for the water: not to follow the charge through a docking hatch into an outpost or another sub.
@@ -26,7 +26,8 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The suit to put on: the nearest one aboard nobody wears or has reserved, that this bot may open; one in a
         /// flooded room (the airlock the charge just left through), without air or not rated for this depth only if
-        /// nothing better is left.
+        /// nothing better is left. At home the station's suits too, but only for a bot in the station
+        /// (<see cref="HomeScope.MayWear(Item, Character)"/>), and the near side of the docking hatch first.
         /// </summary>
         private Item PickSuit()
         {
@@ -43,11 +44,13 @@ namespace CrewWorkPriorities
                     continue;
                 }
                 var root = item.RootContainer ?? item;
-                if (!WorldState.IsCrewSub(root.Submarine) || root.CurrentHull == null) { continue; }
+                if (!HomeScope.IsHome(root.Submarine) || root.CurrentHull == null || !HomeScope.MayWear(item, character)) { continue; }
                 if (Outfit.IsReserved(item, character) || Armory.IsLocked(item, character) || Precious.IsPrecious(item)) { continue; }
                 if (ai != null && ai.UnreachableHulls.Contains(root.CurrentHull)) { continue; }
                 float score = SuitChoice.Cost(character, item);
                 if (!AIObjectiveFindDivingGear.IsSuitablePressureProtection(item, Tags.HeavyDivingGear, character)) { score += 5000f; }
+                // Across the docking hatch counts 30 m farther: the one on this side first.
+                if (root.Submarine != character.Submarine) { score += HomeScope.SamePlaceBonus; }
                 if (score < bestScore)
                 {
                     best = item;

@@ -73,7 +73,7 @@ namespace CrewWorkPriorities
         public static bool TryGet(AIObjective objective, out ManagedInfo info) => table.TryGetValue(objective, out info);
 
         /// <summary>
-        /// A trip under way became more or less important (the outpost's air failing, HomePort): the work priority rules
+        /// A trip under way became more or less important (the air failing where a machine feeds it, Refuel): the work priority rules
         /// rank a managed objective by what is recorded here, not by what it says itself.
         /// </summary>
         public static void SetPriority(AIObjective objective, float priority)

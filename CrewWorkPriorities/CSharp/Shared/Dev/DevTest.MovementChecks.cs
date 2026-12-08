@@ -1,0 +1,57 @@
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// The self-test's part for 2.20.6's movement, combat and gear at home: our own station is never "away" for the escort,
+    /// which rooms a bot leaves by, the restock gate where the bot stands, whose suits a bot may put on, where a bot in the
+    /// water swims back to, whose gear gets whose fresh cell, and the sub's fabricators first. All pure, so they run without
+    /// the DLC and without a round.
+    /// </summary>
+    internal static partial class DevTest
+    {
+        private static void MovementChecks()
+        {
+            // Away for the escort: (in a room, crew sub, our own station, a friendly outpost, outposts="true").
+            Check("陪同：自家哨站不算出門，outposts=\"true\" 也一樣（接上或沒接上都是）",
+                !Escort.Away(true, false, true, true, true) && !Escort.Away(true, false, true, true, false));
+            Check("陪同：別人的友善前哨站照舊（outposts=\"true\" 才算出門）",
+                Escort.Away(true, false, false, true, true) && !Escort.Away(true, false, false, true, false));
+            Check("陪同：船上不算、水裡和沉船算出門（照舊）",
+                !Escort.Away(true, true, false, false, true) && Escort.Away(false, false, false, false, false) && Escort.Away(true, false, false, false, false));
+
+            // Which room to leave by: (from home, a real way out, the room is at home, the room is on the bot's sub).
+            Check("出艙：在家（船、接上的哨站）只走真正的出口，哨站的氣閘也可以",
+                AIObjectiveLeaveSub.ExitAllowed(true, true, true, false) && AIObjectiveLeaveSub.ExitAllowed(true, true, true, true));
+            Check("出艙：在家不從牆上的破洞出去，也不走別艘船的出口",
+                !AIObjectiveLeaveSub.ExitAllowed(true, false, true, true) && !AIObjectiveLeaveSub.ExitAllowed(true, true, false, false));
+            Check("出艙：沉船、遺跡裡照舊（那艘的任何房間、破洞也算）",
+                AIObjectiveLeaveSub.ExitAllowed(false, false, false, true) && !AIObjectiveLeaveSub.ExitAllowed(false, true, true, false));
+
+            // The restock gate: (on its own sub, in our station joined to the sub).
+            Check("補貨：在自己船上照舊全部做", Loadout.RestockGate(true, false) == Loadout.RestockAt.Here);
+            Check("補貨：在接上的自家哨站 → 站裡能做的做，缺船上的東西先回船拿", Loadout.RestockGate(false, true) == Loadout.RestockAt.Aboard);
+            Check("補貨：在別人的前哨站、沉船、水裡 → 不補（不拿別人的）", Loadout.RestockGate(false, false) == Loadout.RestockAt.None);
+
+            // Whose gear a bot may put on: (its origin, where the bot stands).
+            var sub = HomePlace.Sub;
+            var station = HomePlace.Station;
+            var away = HomePlace.Away;
+            Check("潛水衣：船上的（船員的）在家哪裡都能穿", HomeScope.MayWear(sub, sub) && HomeScope.MayWear(sub, station));
+            Check("潛水衣：哨站的只給在站裡的人穿；在船上的不去拿", HomeScope.MayWear(station, station) && !HomeScope.MayWear(station, sub));
+            Check("潛水衣：外面撿回來的照舊誰都能穿", HomeScope.MayWear(away, sub) && HomeScope.MayWear(away, station));
+
+            // Back from the water: (distance px, a way in, our station's room); lower first.
+            Check("回船：一樣近時回船上的入口，不回哨站的",
+                AIObjectiveComeAboard.RoomScore(1500f, true, false) < AIObjectiveComeAboard.RoomScore(1500f, true, true));
+            Check("回船：哨站的入口近很多（40 公尺）就從哨站進去",
+                AIObjectiveComeAboard.RoomScore(1000f, true, true) < AIObjectiveComeAboard.RoomScore(5000f, true, false));
+            Check("回船：入口先於一般房間（照舊）",
+                AIObjectiveComeAboard.RoomScore(1500f, true, false) < AIObjectiveComeAboard.RoomScore(1000f, false, false));
+
+            // Whose gear it is (a fresh cell or tank comes from that place only), and which fabricator first.
+            Check("換電池、氧氣瓶：哨站的裝備用哨站的，其他（船上、外面撿的）算船員的",
+                Recharge.GearPlace(station) == station && Recharge.GearPlace(sub) == sub && Recharge.GearPlace(away) == sub);
+            Check("製造機：船上的先，哨站的（接上時）才輪到", Fabrication.MachineRank(sub) < Fabrication.MachineRank(station));
+            Check("哨站的工作種類有「保養」（換電池、取出製造好的東西也走哨站的規則）", HomeScope.WorkName(HomeWork.Upkeep).StartsWith("保養"));
+        }
+    }
+}

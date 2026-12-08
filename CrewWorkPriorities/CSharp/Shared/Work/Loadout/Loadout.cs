@@ -26,6 +26,7 @@ namespace CrewWorkPriorities
             medicalCache.Clear();
             stocks.Clear();
             supplies.Clear();
+            ResetHome();
         }
 
         private static readonly Identifier MedicJob = "medicaldoctor".ToIdentifier();
@@ -99,9 +100,16 @@ namespace CrewWorkPriorities
             WearCarried(character, profile, state, now);
 
             Perf.End(PSettle, settleStarted);
-            // Only restock aboard our own sub so bots never loot outposts or wrecks.
-            if (!OnOwnSub(character)) { return; }
+            // Only restock aboard our own sub so bots never loot outposts or wrecks; in our station joined to the sub (2.20.6)
+            // the station side of it, and a walk aboard for the rest (Loadout.Home.cs).
+            var at = GateFor(character);
+            if (at == RestockAt.None) { return; }
             if (Timed(PDive, () => DivingGear.Ensure(manager, character, now) || DivingGear.TryStowSuit(manager, character, now))) { return; }
+            if (at == RestockAt.Aboard)
+            {
+                Timed(PBack, () => StationSide(manager, character, profile, state, now));
+                return;
+            }
             long pickStarted = Perf.Begin();
             var carryList = CarryFor(character, profile);
             var current = Managed.Active(manager, out var currentInfo);
@@ -238,6 +246,7 @@ namespace CrewWorkPriorities
             if (Timed(PSmall, () => Recharge.TryStart(manager, character, above, now) || HealthScanner.TryStart(manager, character, above, now))) { return; }
             if (Timed(PSweep, () => FloorSweep.TryStart(manager, character, above, now))) { return; }
             if (Timed(PShelve, () => Storage.TryReshelve(manager, character, above, now))) { return; }
+            if (Timed(PBack, () => Ownership.TryCarryBack(manager, character, above, now))) { return; }
             if (best == null) { return; }
 
             AIObjective objective;
@@ -299,7 +308,7 @@ namespace CrewWorkPriorities
         // Where the restock pass spends its time (cwp_perf; parts of 工作排程與補貨).
         private static readonly Perf.Slot PSettle = Perf.Part("補貨：結算、穿上身上的"), PDive = Perf.Part("補貨：潛水裝"), PPick = Perf.Part("補貨：挑下一件"),
             POutfit = Perf.Part("補貨：服裝"), PTidy = Perf.Part("補貨：口袋雜物"), PArm = Perf.Part("補貨：配槍"), PSmall = Perf.Part("補貨：充電、掃描器"),
-            PSweep = Perf.Part("補貨：地板"), PShelve = Perf.Part("補貨：櫃子歸位");
+            PSweep = Perf.Part("補貨：地板"), PShelve = Perf.Part("補貨：櫃子歸位"), PBack = Perf.Part("補貨：帶回原處");
 
         private static bool Timed(Perf.Slot slot, Func<bool> act)
         {
@@ -312,23 +321,38 @@ namespace CrewWorkPriorities
             character.Submarine is Submarine sub && sub.TeamID == character.TeamID && !sub.Info.IsOutpost;
 
         /// <summary>
+        /// Stands at home for its own upkeep (2.20.6): on its own sub, or in our station while it is joined to the sub
+        /// (<see cref="HomeScope.IsAtHome"/>). What it fetches from the sub's stock still needs it aboard (<see cref="RestockGate"/>).
+        /// </summary>
+        internal static bool AtHome(Character character) => OnOwnSub(character) || HomeScope.IsAtHome(character);
+
+        /// <summary>
         /// Loose items or items in containers on our own non-outpost sub; never from someone else's hands, and never a
         /// banned item (medical.xml &lt;Ban&gt;, 2.20.5): every fetch for gear, ammunition, medicine or an ingredient asks here.
+        /// The normal need, the sub's own only (a flagged need asks the overload in Loadout.Sources.cs).
         /// </summary>
         internal static bool IsRestockSource(Item item, Character character) => !ItemBans.Banned(item.Prefab) && OursToTake(item, character);
 
         /// <summary>
-        /// <see cref="IsRestockSource"/> whatever the ban list says: the medic may still take a banned item to the
-        /// deconstructor (MedicalCrafting's salvage).
+        /// <see cref="IsRestockSource(Item, Character)"/>, or with <paramref name="evenBanned"/> whatever the ban list says: the
+        /// medic may still take a banned item to the deconstructor (Fabrication's salvage).
         /// </summary>
-        internal static bool OursToTake(Item item, Character character)
+        internal static bool IsRestockSource(Item item, Character character, bool evenBanned) =>
+            (evenBanned || !ItemBans.Banned(item.Prefab)) && OursToTake(item, character);
+
+        /// <summary>
+        /// What every restock source shares, the ban list aside: not illegitimate, not in someone else's hands, on our own
+        /// non-outpost sub, and not the station's property left aboard (2.20.6 ownership). Only Loadout asks it (a lint keeps it so).
+        /// </summary>
+        private static bool OursToTake(Item item, Character character)
         {
             // Cargo-mission items and outpost goods: vanilla bots of the crew never take them (stealing; delivery fails).
             if (item.Illegitimate) { return false; }
             var root = item.GetRootInventoryOwner();
             if (root is Character holder && holder != character) { return false; }
             var sub = item.Submarine ?? root?.Submarine;
-            return sub != null && sub.TeamID == character.TeamID && !sub.Info.IsOutpost;
+            return sub != null && sub.TeamID == character.TeamID && !sub.Info.IsOutpost &&
+                (HomeScope.Station == null || HomeScope.Origin(item, quiet: true) != HomePlace.Station);
         }
 
         /// <summary>

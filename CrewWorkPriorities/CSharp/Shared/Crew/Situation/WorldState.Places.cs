@@ -42,7 +42,8 @@ namespace CrewWorkPriorities
         /// <summary>
         /// An outpost on the crew's own team: Home &amp; Harbor's player outpost (OutpostBuilder sets its TeamID to Team1, like
         /// the main sub's). Never an NPC outpost (FriendlyNPC) and never a crew sub, so <see cref="IsCrewSub"/> keeps leaving
-        /// it out; only the features that look after the outpost itself (HomePort, air for the suffocating) ask this.
+        /// it out. 2.20.6: the home scope (<see cref="HomeScope"/>) asks this; the rest goes through HomeScope (a lint
+        /// keeps it so, with dated exceptions for 2.20.5's callers).
         /// </summary>
         internal static bool IsOwnOutpost(Submarine sub)
         {
@@ -54,9 +55,13 @@ namespace CrewWorkPriorities
         internal static bool IsSite(Submarine sub) =>
             sub != null && !IsCrewSub(sub) && !IsFriendlyOutpost(sub);
 
-        // Character.CurrentHull is only refreshed while the character is enabled; the server disables
-        // AI characters far from every client, so fall back to the ragdoll's hull.
-        internal static bool IsInside(Character c, Submarine mainSub) =>
+        /// <summary>
+        /// In a room of the main sub or of a crew sub docked to it: aboard the ship, never in our own station (2.20.6 renamed
+        /// it from IsInside; "at home", the station included while it is joined, is <see cref="HomeScope.IsAtHome"/>).
+        /// Character.CurrentHull is only refreshed while the character is enabled; the server disables AI characters far
+        /// from every client, so it falls back to the ragdoll's hull.
+        /// </summary>
+        internal static bool IsAboard(Character c, Submarine mainSub) =>
             (c.CurrentHull ?? c.AnimController?.CurrentHull) != null && (c.Submarine == mainSub || IsCrewSub(c.Submarine));
     }
 }

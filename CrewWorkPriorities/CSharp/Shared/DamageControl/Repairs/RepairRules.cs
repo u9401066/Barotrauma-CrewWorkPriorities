@@ -39,7 +39,8 @@ namespace CrewWorkPriorities
                 var manager = __instance.objectiveManager;
                 if (manager == null || !Config.IsManagedBot(character) || Config.GetProfile(character) == null) { return; }
                 if (manager.IsOrder(__instance) || __instance.Targets.Count == 0) { return; }
-                __result = __instance.Targets.Sum(t => AIObjectiveRepairItems.GetTargetPriority(t, character, AIObjectiveRepairItems.RequiredSuccessFactor));
+                // Our station's devices only through the station gate (2.20.6: the sub first, the cap, the sub watch).
+                __result = __instance.Targets.Where(t => Dispatch.MayRepairAt(character, t)).Sum(t => AIObjectiveRepairItems.GetTargetPriority(t, character, AIObjectiveRepairItems.RequiredSuccessFactor));
             }
             catch (Exception e) { ModLog.Error("RepairItems.GetTargetPriority", e); }
         }
@@ -80,7 +81,8 @@ namespace CrewWorkPriorities
         /// leaks still open they break again right away and the electrician never gets to the leaks. Orders still go.
         /// A device the bot set aside (triage) waits until no critical device is out any more. During damage control the
         /// reactor is only for the bot given the power job (<see cref="Dispatch"/>). Nothing in a compartment being shut in
-        /// for its fire (<see cref="FireSafety.ShutIn"/>): the bots were just taken out of it.
+        /// for its fire (<see cref="FireSafety.ShutIn"/>): the bots were just taken out of it. A device in our station only
+        /// through the station gate (2.20.6, <see cref="Dispatch.MayRepairAt"/>).
         /// </summary>
         public static void RepairTargetPostfix(AIObjectiveRepairItems __instance, Item item, ref bool __result)
         {
@@ -90,7 +92,7 @@ namespace CrewWorkPriorities
                 var manager = __instance.objectiveManager;
                 if (manager == null || !Config.IsManagedBot(__instance.character) || manager.IsOrder(__instance)) { return; }
                 if (DamageControl.WaitsForPumps(item) || DamageControl.IsDeferred(item, __instance.character) || Dispatch.KeepsOffReactor(__instance.character, item) ||
-                    FireSafety.ShutIn(item.CurrentHull)) { __result = false; }
+                    FireSafety.ShutIn(item.CurrentHull) || !Dispatch.MayRepairAt(__instance.character, item)) { __result = false; }
             }
             catch (Exception e) { ModLog.Error("RepairItems.IsValidTarget", e); }
         }
@@ -146,6 +148,13 @@ namespace CrewWorkPriorities
             try
             {
                 if (!Config.Enabled || !Config.IsAuthority || __result <= 0f || __instance.Abandon) { return; }
+                // A station repair or weld in hand the station gate no longer allows (2.20.6: the sub needs hands, a
+                // recall): released at once, as vanilla preempts.
+                if (Dispatch.StationDenied(__instance))
+                {
+                    PriorityRules.Set(__instance, ref __result, 0f);
+                    return;
+                }
                 // Not this bot's room this second (SealGuard): at once, before vanilla's next look at its targets.
                 if (__instance is AIObjectiveFixLeak fix && SealGuard.Denies(__instance.character, fix.Leak))
                 {

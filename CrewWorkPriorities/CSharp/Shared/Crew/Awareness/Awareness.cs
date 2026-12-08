@@ -126,6 +126,9 @@ namespace CrewWorkPriorities
             mutedLines = 0;
             clues.Clear();
             fireKnownAt = double.NegativeInfinity;
+            dwellers.Clear();
+            dwellerReports = 0;
+            ResetAir();
         }
 
         /// <summary>Some crew member knows about it.</summary>
@@ -169,6 +172,7 @@ namespace CrewWorkPriorities
             Senses.Update(now);
             Alarms(now);
             foreach (var c in crew) { Perceive(c, now); }
+            Witness();
             Share();
             UpdateClues(now);
             if (alarms.Count > 0)
@@ -200,7 +204,7 @@ namespace CrewWorkPriorities
                 }
                 if (all > 0) { parts.Add($"{KindNames[(int)kind]} {known}/{all}"); }
             }
-            string muted = mutedLines > 0 ? $"；聊天略過 {mutedLines} 行重複/過密回報" : "";
+            string muted = (mutedLines > 0 ? $"；聊天略過 {mutedLines} 行重複/過密回報" : "") + DwellerSummary();
             return $"感知（已知/實際）：{(parts.Count > 0 ? string.Join("、", parts) : "無事件")}{muted}｜{ClueSummary()}";
         }
     }

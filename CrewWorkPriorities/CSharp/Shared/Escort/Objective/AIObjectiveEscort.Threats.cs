@@ -31,7 +31,7 @@ namespace CrewWorkPriorities
             var mates = site ? Escort.MatesOf(charge) : null;
             foreach (var c in Character.CharacterList)
             {
-                if (!c.Enabled || !WorldState.IsHostile(c)) { continue; }
+                if (!c.Enabled || !HomeScope.HostileHere(c)) { continue; }
                 // Vanilla drops a fight from inside a sub against something out in the water: don't start one.
                 if (character.Submarine != null && c.Submarine == null) { continue; }
                 float toCharge = Vector2.Distance(c.WorldPosition, charge.WorldPosition);

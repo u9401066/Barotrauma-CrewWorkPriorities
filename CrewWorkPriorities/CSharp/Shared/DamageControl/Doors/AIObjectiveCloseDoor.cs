@@ -66,7 +66,7 @@ namespace CrewWorkPriorities
                 IsCompleted = true;
                 Priority = 0f;
             }
-            else if (!Config.Enabled || !(stillNeeded?.Invoke() ?? (DamageControl.Active && DoorControl.NeedsClosing(Door, out _, out _))))
+            else if (!Config.Enabled || !(stillNeeded?.Invoke() ?? ((DamageControl.Active || DamageControl.StationWet) && DoorControl.NeedsClosing(Door, out _, out _))))
             {
                 Priority = 0f;
                 Abandon = true;

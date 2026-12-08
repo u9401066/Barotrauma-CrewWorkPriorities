@@ -87,26 +87,32 @@ namespace CrewWorkPriorities
         /// couple of minutes, still none spare right now, and some managed bot still lacks it. A bot that took its body
         /// armour off for a diving suit used to leave "no body armour aboard" on the list for the rest of the round.
         /// </summary>
-        internal static List<string> MissingSupplies()
+        internal static List<string> MissingSupplies() => MissingSupplyKinds().Select(k => k.Label).Distinct().ToList();
+
+        /// <summary>
+        /// <see cref="MissingSupplies"/> with what counts as one of each (the kind, wherever it lies): the station's
+        /// readiness line says which of them our own station holds (2.20.6).
+        /// </summary>
+        internal static List<(string Label, Func<Item, bool> Matches)> MissingSupplyKinds()
         {
             double now = Timing.TotalTime;
-            var result = new List<string>();
+            var result = new List<(string, Func<Item, bool>)>();
             foreach (var pair in supplies)
             {
                 var (entry, fill) = pair.Key;
                 if (pair.Value.Any || pair.Value.Until <= 0 || now > pair.Value.Until + MissingStaleAfter) { continue; }
                 if (Item.ItemList.Any(i => Spare(entry, fill, i)) || !StillWanted(entry, fill)) { continue; }
-                result.Add(fill ? Speech.Names(entry.Fill) : entry.Label);
+                result.Add((fill ? Speech.Names(entry.Fill) : entry.Label, i => SpareKind(entry, fill, i)));
             }
-            return result.Distinct().ToList();
+            return result;
         }
 
-        /// <summary>Some managed bot aboard still lacks this loadout entry (worn, carried or loaded into its tool).</summary>
+        /// <summary>Some managed bot at home (aboard, or in our station joined to the sub) still lacks this loadout entry (worn, carried or loaded into its tool).</summary>
         private static bool StillWanted(GearEntry entry, bool fill)
         {
             foreach (var c in Character.CharacterList)
             {
-                if (!c.IsBot || c.IsDead || !Config.IsManagedBot(c) || !OnOwnSub(c) || c.Inventory == null) { continue; }
+                if (!c.IsBot || c.IsDead || !Config.IsManagedBot(c) || !AtHome(c) || c.Inventory == null) { continue; }
                 var profile = Config.GetProfile(c);
                 if (profile == null || !WorldState.Holds(entry.When)) { continue; }
                 if (fill)
@@ -156,16 +162,23 @@ namespace CrewWorkPriorities
             return supply.Any;
         }
 
+        /// <summary>A spare for the entry aboard: one of its kind (<see cref="SpareKind"/>), outside anyone's hands, on a crew sub.</summary>
         private static bool Spare(GearEntry entry, bool fill, Item item)
+        {
+            if (!SpareKind(entry, fill, item)) { return false; }
+            var root = item.GetRootInventoryOwner();
+            return root is not Character && WorldState.IsCrewSub(item.Submarine ?? root?.Submarine);
+        }
+
+        /// <summary>The item would do for the entry, wherever it is: the right kind, usable, not illegitimate.</summary>
+        private static bool SpareKind(GearEntry entry, bool fill, Item item)
         {
             // A refill has to be one the fill objective accepts (ConditionLevel).
             if (fill ? !entry.IsFill(item) || item.ConditionPercentage < Math.Max(entry.FillMin + 1f, 50f) : !entry.Matches(item) || item.Condition <= 0f) { return false; }
             if (!fill && entry is WearEntry wear && !wear.FitsSlot(item)) { return false; }
             // A precious tool counts only when listed by its identifier.
             if (!fill && Precious.IsPrecious(item) && !entry.Items.Contains(item.Prefab.Identifier)) { return false; }
-            if (item.Illegitimate) { return false; }
-            var root = item.GetRootInventoryOwner();
-            return root is not Character && WorldState.IsCrewSub(item.Submarine ?? root?.Submarine);
+            return !item.Illegitimate;
         }
     }
 }
