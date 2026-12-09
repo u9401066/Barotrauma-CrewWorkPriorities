@@ -24,27 +24,68 @@ namespace CrewWorkPriorities
         /// <summary>The last [CWP 人手] line's set of keys (said when it changes).</summary>
         private static string notedSet = "";
 
-        /// <summary>Step 7: agendas and forecast for a small crew, then the journal and radio lines.</summary>
+        /// <summary>
+        /// Step 7: agendas and forecast for a small crew, then the journal and radio lines. A larger crew (2.21.1 4e,
+        /// &lt;HandoverFixes backlogall&gt;) gets the report too, from the feed without the sequencer; off: nothing (2.21.0).
+        /// Open, read-only offers (S1) are counted as unstaffed while nobody holds their target.
+        /// </summary>
         private static void Backlog(double now)
         {
             var bots = Roster.Bots;
             LastAgenda.Clear();
             LastBacklog.Clear();
-            if (bots.Count == 0 || bots.Count > Settings.SmallCrew || allOffers.Count == 0)
+            bool planned = bots.Count > 0 && bots.Count <= Settings.SmallCrew && allOffers.Count > 0;
+            bool wide = bots.Count > Settings.SmallCrew && Fixes.BacklogAll.On;
+            if (planned)
             {
-                if (allOffers.Count == 0) { Report(now, bots.Count); }
-                return;
+                leaseRows.Clear();
+                foreach (var l in Leases.Table) { leaseRows.Add(l.ToRow()); }
+                LastAgenda.AddRange(Sequencer.Plan(allOffers, Roster.Rows, lastBids, leaseRows, Travel, Work));
+                LastBacklog.AddRange(Sequencer.Forecast(allOffers, LastAgenda, leaseRows, Roster.Rows));
             }
-            leaseRows.Clear();
-            foreach (var l in Leases.Table) { leaseRows.Add(l.ToRow()); }
-            LastAgenda.AddRange(Sequencer.Plan(allOffers, Roster.Rows, lastBids, leaseRows, Travel, Work));
-            LastBacklog.AddRange(Sequencer.Forecast(allOffers, LastAgenda, leaseRows, Roster.Rows));
+            else if (wide) { Unplanned(); }
+            else if (allOffers.Count > 0) { return; }
             // The publisher's reason for what can't be done now (the sequencer sees only the offers).
             foreach (var e in WorkFeed.Live())
             {
-                if (e.State == FeedState.Blocked) { LastBacklog.Add(new BacklogRow(e.Offer.Key, BacklogStatus.Blocked, 0f, 0, e.Why)); }
+                if (e.State == FeedState.Blocked && (planned || wide)) { LastBacklog.Add(new BacklogRow(e.Offer.Key, BacklogStatus.Blocked, 0f, 0, e.Why)); }
             }
+            OpenOffers();
             Report(now, bots.Count);
+        }
+
+        /// <summary>
+        /// 4e: a crew larger than &lt;Board smallcrew&gt; has no forecast; the unstaffed rows come from the feed: live, unblocked
+        /// offers that are critical, a floor (5a) or on a clock, held by nobody and not one member's own need.
+        /// </summary>
+        private static void Unplanned()
+        {
+            foreach (var e in WorkFeed.Live())
+            {
+                var o = e.Offer;
+                if (e.State == FeedState.Blocked || o.Advisory || o.PinnedTo != 0) { continue; }
+                if (!(o.Critical || o.Floor || o.HasClock) || Leases.Holder(o.Key) != null) { continue; }
+                LastBacklog.Add(new BacklogRow(o.Key, BacklogStatus.Unstaffed, 0f, 0, "沒有人拿"));
+            }
+        }
+
+        /// <summary>
+        /// S1: an open, read-only offer (an unassigned damage-control threat) is unstaffed while no lease of its kind holds the
+        /// same target (any slot): the dispatch decides, the backlog only says nobody is on it.
+        /// </summary>
+        private static void OpenOffers()
+        {
+            foreach (var e in WorkFeed.Live())
+            {
+                var o = e.Offer;
+                if (!o.Advisory || e.State == FeedState.Blocked) { continue; }
+                bool held = false;
+                foreach (var l in Leases.Table)
+                {
+                    if (l.Kind == o.Key.Kind && l.Key.Target == o.Key.Target) { held = true; break; }
+                }
+                if (!held) { LastBacklog.Add(new BacklogRow(o.Key, BacklogStatus.Unstaffed, 0f, 0, "沒派人（只供檢視）")); }
+            }
         }
 
         /// <summary>Walking seconds between two rooms by entity id for the sequencer (0 when either is no fixed room).</summary>
@@ -103,16 +144,23 @@ namespace CrewWorkPriorities
             // The radio line is behaviour: in shadow mode the board only writes the journal (2.20.7 says nothing on the radio).
             if (!Settings.Backlog || Mode != BoardMode.On || criticalSet == saidCritical || now - saidAt < Settings.BacklogGap) { return; }
             var first = critical[0];
-            var speaker = Nearest(first);
-            if (speaker == null) { return; }
-            saidCritical = criticalSet;
-            saidAt = now;
             // Said in the speech language: the tasks by kind and whom (the offers' labels are the journal's Chinese).
             string others = Listed(critical.Skip(1).Select(Spoken));
             string waited = Listed(waitingBy.OrderBy(w => w.Key).Select(w =>
                 Lines.Get("board.waiting", "[what] [n] 件", ("what", Lines.Get("board.class." + ClassId(w.Key), Journal.ClassWords(w.Key))), ("n", w.Value.ToString()))));
             string waitWords = others.Length > 0 ? others : waited.Length > 0 ? waited : Lines.Get("board.others", "其他的");
+            // 2.21.1 (2a'): the line is said by someone it is true of; off: the nearest bot that can speak, as in 2.21.0.
+            if (Fixes.BacklogSpeaker.On)
+            {
+                SayTruly(now, critical, unstaffed.Any(o => o.Key.Equals(first.Key)), criticalSet, waitWords);
+                return;
+            }
+            var speaker = Nearest(first);
+            if (speaker == null) { return; }
+            saidCritical = criticalSet;
+            saidAt = now;
             string text = Lines.Get("board.backlog", "人手不足！[left]我先放著，[first]我先去。", ("left", waitWords), ("first", Spoken(first)));
+            Journal.Note(Journal.Hands, $"無線電：{speaker.Name}（2.21.0：最近能說話的人）");
             float gap = Settings.BacklogGap;
             Defer(speaker, () => Speech.Say(speaker, Talk.Help, Topic.Board, text, "cwpbacklog", gap, crew: true));
         }
@@ -174,6 +222,7 @@ namespace CrewWorkPriorities
             saidCritical = "";
             saidAt = double.NegativeInfinity;
             notedSet = "";
+            ResetVoice();
         }
     }
 }

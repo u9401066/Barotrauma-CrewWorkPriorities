@@ -1,0 +1,124 @@
+// 2.21.1 (2a', Q2 lease core): who says the backlog's radio line, and what is true for them to say.
+using Barotrauma;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// The backlog's radio line said by someone it is true of (&lt;HandoverFixes backlogspeaker&gt;): a late task by the bot the
+    /// schedule has for it ("我要晚 N 秒"), an unstaffed one by the nearest free bot aboard the main sub without an order ("沒人
+    /// 走得開，誰能去？"); "[left]我先放著" only when new critical work appeared, at most every &lt;HandoverFixes leftgap&gt;.
+    /// </summary>
+    internal static partial class WorkBoard
+    {
+        /// <summary>The critical keys of the last line said (a key not among them is new).</summary>
+        private static readonly HashSet<WorkKey> saidKeys = new HashSet<WorkKey>();
+        /// <summary>When "[left]我先放著" was last said.</summary>
+        private static double leftAt = double.NegativeInfinity;
+
+        /// <summary>
+        /// Says the line for the first critical task: late (in the forecast with a scheduled bot) by that bot, else by a free bot
+        /// near it; the journal names the speaker and how it was chosen. Nobody fit to say it: one journal line, no speech.
+        /// </summary>
+        private static void SayTruly(double now, List<WorkOffer> critical, bool firstUnstaffed, string criticalSet, string waitWords)
+        {
+            var first = critical[0];
+            Character speaker = null;
+            string main = null, how = null, by = null;
+            if (!firstUnstaffed && LateRow(first.Key) is BacklogRow row && Member(row.By) is Character scheduled && Voices(scheduled, needFree: false))
+            {
+                speaker = scheduled;
+                main = Lines.Get("board.late", "[first]我要晚 [n] 秒才到得了，誰比較近？", ("first", Spoken(first)), ("n", $"{row.LateBy:0}"));
+                how = $"排程裡的人（晚 {row.LateBy:0} 秒）";
+                by = "排程裡的人";
+            }
+            if (speaker == null)
+            {
+                speaker = NearestVoice(first, needFree: true, out float s);
+                how = speaker != null ? $"最近的有空的人（走 {s:0} 秒）" : null;
+                by = "有空的人";
+                if (speaker == null)
+                {
+                    speaker = NearestVoice(first, needFree: false, out s);
+                    how = speaker != null ? $"沒有有空的人，最近的沒被命令、在主船上的人（走 {s:0} 秒）" : null;
+                    by = "沒被命令的人";
+                }
+                main = Lines.Get("board.nobody", "[first]沒人走得開，誰能去？", ("first", Spoken(first)));
+            }
+            saidCritical = criticalSet;
+            saidAt = now;
+            if (speaker == null)
+            {
+                Journal.Note(Journal.Hands, $"人手不足那句沒人說：能說話的 bot 都被命令、不在主船上或說不了話（{first.Label}）");
+                Audit.Count(Audit.Mechanism.Backlog, "沒人能說");
+                return;
+            }
+            bool fresh = critical.Any(o => !saidKeys.Contains(o.Key));
+            bool left = fresh && now - leftAt >= Fixes.LeftGap.Value;
+            saidKeys.Clear();
+            foreach (var o in critical) { saidKeys.Add(o.Key); }
+            string text = main;
+            if (left)
+            {
+                leftAt = now;
+                text = Lines.Get("board.left", "人手不足！[left]我先放著。[rest]", ("left", waitWords), ("rest", main));
+            }
+            Journal.Note(Journal.Hands, $"無線電：{speaker.Name} 說「{text}」｜說話的人：{how}{(left ? "｜含「先放著」（新的危急工作）" : "")}");
+            Audit.Count(Audit.Mechanism.Backlog, "說話的人：" + by);
+            float gap = Settings.BacklogGap;
+            var who = speaker;
+            Defer(who, () => Speech.Say(who, Talk.Help, Topic.Board, text, "cwpbacklog", gap, crew: true));
+        }
+
+        /// <summary>The forecast's Late row of a task (null: none).</summary>
+        private static BacklogRow? LateRow(WorkKey key)
+        {
+            foreach (var row in LastBacklog)
+            {
+                if (row.Status == BacklogStatus.Late && row.Key.Equals(key) && row.By != 0) { return row; }
+            }
+            return null;
+        }
+
+        /// <summary>A crew member by entity id (null: gone or not a character).</summary>
+        private static Character Member(int id) => id > 0 && id <= ushort.MaxValue ? Entity.FindEntityByID((ushort)id) as Character : null;
+
+        /// <summary>
+        /// A bot the line may come from: a managed bot that can speak, under no order, aboard the main sub; with
+        /// <paramref name="needFree"/> also free for a life (Roster.WhyNot) and holding no Life or Ship lease.
+        /// </summary>
+        private static bool Voices(Character bot, bool needFree)
+        {
+            if (bot == null || !Config.IsManagedBot(bot) || !Speech.CanSpeak(bot)) { return false; }
+            var manager = (bot.AIController as HumanAIController)?.ObjectiveManager;
+            if (manager == null || Roster.Ordered(manager) || !WorldState.IsAboard(bot, Submarine.MainSub)) { return false; }
+            if (!needFree) { return true; }
+            var need = new FreeNeed(WorkKind.None, WorkClass.Life, float.NaN, null, FreeFlags.Aboard | FreeFlags.MainSub, FreeClaims.Escape);
+            if (Roster.WhyNot(bot, need) != null) { return false; }
+            return !(Leases.Of(bot) is BoardLease held && held.Class <= WorkClass.Ship);
+        }
+
+        /// <summary>The bot nearest the task's room that <see cref="Voices"/> allows (null: none), with its walk.</summary>
+        private static Character NearestVoice(in WorkOffer offer, bool needFree, out float seconds)
+        {
+            var site = Leases.HullOf(offer.SiteHull);
+            Character best = null;
+            seconds = float.PositiveInfinity;
+            foreach (var bot in Roster.Bots)
+            {
+                if (!Voices(bot, needFree)) { continue; }
+                float s = site == null ? 0f : HullChart.Seconds(bot, site);
+                if (best == null || s < seconds) { best = bot; seconds = s; }
+            }
+            return best;
+        }
+
+        /// <summary>Forgets who said what (round start).</summary>
+        private static void ResetVoice()
+        {
+            saidKeys.Clear();
+            leftAt = double.NegativeInfinity;
+        }
+    }
+}

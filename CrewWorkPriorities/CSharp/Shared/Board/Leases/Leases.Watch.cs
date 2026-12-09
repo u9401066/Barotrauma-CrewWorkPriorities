@@ -1,0 +1,234 @@
+// 2.21.1 (Q2 lease core): why a lease ends (4c), the absence budget (4d), the arrival watchdog and its ratio (4f, WP9 live),
+// and what the objective's vanilla events say (WP9). The sweep (Leases.Sweep.cs) calls these once a second.
+using Barotrauma;
+using System.Collections.Generic;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>The lease core's 2.21.1 outcome sensing: end causes, the absence budget, the arrival watchdog, the objective's own end.</summary>
+    internal static partial class Leases
+    {
+        /// <summary>The watchdog looks at no lease closer than this walk (seconds): a hose or a welder works from the next room.</summary>
+        public const float ArriveNear = 5f;
+        /// <summary>No nearer for this long (seconds) while past the arrival limit: stuck.</summary>
+        public const float StillFor = 10f;
+        /// <summary>A walk this much shorter (seconds) than the best so far is progress (the chart's noise is below it).</summary>
+        public const float Progress = 0.5f;
+        /// <summary>The arrival ratio is sampled only when the first walk was at least this long (seconds; a lease granted in its room says nothing).</summary>
+        public const float RatioMinEta = 1f;
+        /// <summary>Seconds a vanilla Completed or Abandoned waits before the lease ends (its owner may bind a new objective first).</summary>
+        public const double EventGrace = 2.0;
+
+        /// <summary>A bot that handed a task over as stuck isn't given it again for this long (seconds) while someone else can take it.</summary>
+        public const double StalledFor = 30.0;
+
+        /// <summary>Leases travelling to a site this sweep (the watchdog's "看了幾件").</summary>
+        private static int travelling;
+        /// <summary>When each bot last handed each task over as stuck (the watchdog or the absence budget, switch on).</summary>
+        private static readonly Dictionary<(int Bot, WorkKey Key), double> stalled = new Dictionary<(int, WorkKey), double>();
+
+        /// <summary>The bot handed this task over as stuck within <see cref="StalledFor"/> seconds ("換人吧": someone else first).</summary>
+        internal static bool StalledRecently(Character bot, WorkKey key) =>
+            bot != null && stalled.Count > 0 && stalled.TryGetValue((bot.ID, key), out double at) && Timing.TotalTime - at < StalledFor;
+
+        /// <summary>Records a stuck hand-over (and forgets old ones).</summary>
+        private static void Stalled(BoardLease lease)
+        {
+            if (lease.Bot == null) { return; }
+            double now = Timing.TotalTime;
+            if (stalled.Count > 64)
+            {
+                var old = new List<(int, WorkKey)>();
+                foreach (var pair in stalled) { if (now - pair.Value >= StalledFor) { old.Add(pair.Key); } }
+                foreach (var k in old) { stalled.Remove(k); }
+            }
+            stalled[(lease.Bot.ID, lease.Key)] = now;
+        }
+
+        /// <summary>Forgets the stuck hand-overs (round start).</summary>
+        private static void ForgetStalled() => stalled.Clear();
+
+        /// <summary>
+        /// Sets the lease's <see cref="BoardLease.EndCause"/> before its end callbacks are queued (4c) and counts it for the round
+        /// report under the mechanism that ended it; with &lt;HandoverFixes endcause="false"&gt; it stays Unknown (2.21.0).
+        /// </summary>
+        private static void SetCause(BoardLease lease, EndCause cause, string by)
+        {
+            if (!Fixes.LeaseCauses.On) { return; }
+            lease.EndCause = cause;
+            if (cause != EndCause.Unknown) { Audit.Count(by ?? Audit.Mechanism.Owner, "結束原因：" + EndCauses.Words(cause)); }
+        }
+
+        /// <summary>The cause an end implies when nobody named one: done, handed over, unfit, an order, more urgent work; an expiry is classified by its caller.</summary>
+        private static EndCause CauseOf(LeaseEnd end) => end switch
+        {
+            LeaseEnd.Done => EndCause.Done,
+            LeaseEnd.Released or LeaseEnd.Relieved or LeaseEnd.Player or LeaseEnd.Fallback or LeaseEnd.Reset => EndCause.Handed,
+            LeaseEnd.Unfit => EndCause.Unfit,
+            LeaseEnd.Ordered => EndCause.Ordered,
+            LeaseEnd.Preempted => EndCause.Outranked,
+            _ => EndCause.Unknown,
+        };
+
+        /// <summary>A park for a cause outside the work, expiring: the reflex, the order, the more urgent lease, the owner's own park.</summary>
+        private static EndCause ParkedCause(ParkCause cause) => cause switch
+        {
+            ParkCause.Reflex => EndCause.Reflex,
+            ParkCause.Ordered => EndCause.Ordered,
+            ParkCause.Preempted => EndCause.Outranked,
+            ParkCause.Owner => EndCause.Handed,
+            _ => EndCause.Unknown,
+        };
+
+        /// <summary>
+        /// An absent park expiring: never selected since the grant → NoShow; left for an objective vanilla ranked higher that no
+        /// lease holds → Outranked; otherwise (left for nothing better, or for leased work) → Stalled.
+        /// </summary>
+        private static EndCause AbsentCause(BoardLease lease, AIObjectiveManager manager)
+        {
+            if (double.IsNaN(lease.SelectedAt)) { return EndCause.NoShow; }
+            // What took it away: the Deselected event's record when it came after the last selection, else what the holder does now.
+            var instead = !double.IsNaN(lease.DeselectedAt) && lease.DeselectedAt >= lease.SelectedAt && lease.DeselectedFor != null
+                ? lease.DeselectedFor : manager?.CurrentObjective;
+            if (instead == null || instead is AIObjectiveIdle || Roster.IdleLike(instead)) { return EndCause.Stalled; }
+            var own = lease.Objective;
+            if (own != null && (instead == own || Executor.InCurrent(lease.Bot, own))) { return EndCause.Stalled; }
+            foreach (var other in Executor.LeasesOf(instead))
+            {
+                if (other.Live) { return EndCause.Stalled; }
+            }
+            // Ranked higher by vanilla: its priority above what the 2.20.7 rules last gave the lease's objective (unknown: chosen, so higher).
+            bool higher = float.IsNaN(lease.LastRuled) || (lease.LastRuled > 0f && instead.Priority > lease.LastRuled);
+            return higher ? EndCause.Outranked : EndCause.Stalled;
+        }
+
+        /// <summary>
+        /// WP9: the objective ended by itself (vanilla's Completed or Abandoned, &lt;HandoverFixes selected&gt;): the lease ends now
+        /// (Done or Failed) instead of after its park and expiry. Only for a lease whose presence is its objective; an owner's or a
+        /// kind's own presence test still decides for the others (they rebind or let it lapse).
+        /// </summary>
+        private static bool ObjectiveEnded(BoardLease lease, KindSpec spec, AIObjectiveManager manager, double now)
+        {
+            var watch = lease.Watch;
+            if (watch == null || watch.Objective != lease.Objective || lease.Presence != null || spec.Present != null) { return false; }
+            bool abandoned = !double.IsNaN(watch.AbandonedAt) && now - watch.AbandonedAt >= EventGrace;
+            bool completed = !double.IsNaN(watch.CompletedAt) && now - watch.CompletedAt >= EventGrace;
+            if (!abandoned && !completed) { return false; }
+            // Vanilla reset it meanwhile (an objective can be revived): it is under way again.
+            if (Executor.Alive(manager, lease.Objective)) { return false; }
+            End(lease, LeaseEnd.Expired, abandoned ? "原版放棄了這件工作" : "原版做完了這件工作", silent: false,
+                abandoned ? EndCause.Failed : EndCause.Done, Audit.Mechanism.Vanilla, Journal.VerbEnded);
+            return true;
+        }
+
+        /// <summary>4d: an absent park begins a spell of absence (from the last presence seen) and counts the park.</summary>
+        private static void AbsenceBegins(BoardLease lease)
+        {
+            lease.AbsentFrom = double.IsNaN(lease.LastBeat) ? lease.ParkedAt : lease.LastBeat;
+            lease.AbsentParks++;
+        }
+
+        /// <summary>4d: the holder came back: the spell is kept (not forgotten as in 2.21.0's reset of the heartbeat) and counted.</summary>
+        private static void AbsenceEnds(BoardLease lease, double now)
+        {
+            if (double.IsNaN(lease.AbsentFrom)) { return; }
+            (lease.Absences ??= new List<(double, double)>(4)).Add((lease.AbsentFrom, now));
+            lease.AbsentFrom = double.NaN;
+            lease.Resumes++;
+        }
+
+        /// <summary>Seconds the holder was absent within the budget window (closed spells and the open one); old spells are dropped.</summary>
+        private static double AbsentSeconds(BoardLease lease, double now, float window)
+        {
+            double sum = LeaseRules.AbsentWithin(lease.AbsentFrom, now, now, window);
+            var spells = lease.Absences;
+            if (spells == null) { return sum; }
+            spells.RemoveAll(s => s.To < now - window);
+            foreach (var s in spells) { sum += LeaseRules.AbsentWithin(s.From, s.To, now, window); }
+            return sum;
+        }
+
+        /// <summary>
+        /// 4d: a holder that keeps coming and going (absent now, back at least once, absent more than &lt;HandoverFixes
+        /// budgetseconds&gt; within budgetwindow) hands the lease over as Stalled. Off: one shadow count per lease.
+        /// </summary>
+        private static bool Overdrawn(BoardLease lease, double now)
+        {
+            if (lease.Resumes == 0 || double.IsNaN(lease.AbsentFrom)) { return false; }
+            double absent = AbsentSeconds(lease, now, Fixes.BudgetWindow.Value);
+            if (!LeaseRules.Overdrawn(absent, lease.Resumes, Fixes.BudgetSeconds.Value)) { return false; }
+            string why = $"一直斷斷續續（暫停 {lease.AbsentParks} 次，{Fixes.BudgetWindow.Value:0} 秒內缺席 {absent:0} 秒）";
+            if (!Fixes.Budget.On)
+            {
+                if (!lease.BudgetNoted)
+                {
+                    lease.BudgetNoted = true;
+                    Audit.Count(Audit.Mechanism.Budget, "斷斷續續（影子）");
+                    Journal.Verbose(Journal.Handover, $"{lease.Label}：{lease.Bot?.Name} {why}（影子，缺席預算關）");
+                }
+                return false;
+            }
+            Audit.Count(Audit.Mechanism.Budget, "斷斷續續→交出");
+            Stalled(lease);
+            End(lease, LeaseEnd.Expired, why, silent: false, EndCause.Stalled, Audit.Mechanism.Budget, Journal.VerbHanded);
+            return true;
+        }
+
+        /// <summary>The lease sets out for its site now (the grant, a resume, the site moving): the watchdog's clock and ETA start over.</summary>
+        private static void SetOut(BoardLease lease, int site, float walk, double now)
+        {
+            lease.WatchSite = site;
+            lease.TravelSince = now;
+            lease.TravelEta = walk;
+            lease.WalkBest = walk;
+            lease.WalkBestAt = now;
+        }
+
+        /// <summary>
+        /// 4f (WP9 live): an exclusive lease travelling past &lt;HandoverFixes watchfactor&gt; × its ETA + watchslack and no nearer
+        /// for 10 s is stalled: with &lt;HandoverFixes watchdog&gt; it is handed over and the holder says so; off, one shadow line.
+        /// Help (a runner fetches before it heads to the site) and tethers, reserves and the bot's own needs are not watched.
+        /// </summary>
+        private static void Watchdog(BoardLease lease, Character bot, double now)
+        {
+            if (!Watches(lease)) { return; }
+            var site = HullOf(lease.Offer.SiteHull);
+            if (site == null) { lease.WatchSite = 0; return; }
+            float walk = HullChart.Seconds(bot, site);
+            if (lease.WatchSite != site.ID) { SetOut(lease, site.ID, walk, now); return; }
+            travelling++;
+            if (float.IsNaN(lease.WalkBest) || walk < lease.WalkBest - Progress) { lease.WalkBest = walk; lease.WalkBestAt = now; }
+            float limit = LeaseRules.ArrivalLimit(lease.TravelEta, Fixes.WatchFactor.Value, Fixes.WatchSlack.Value);
+            double travelled = now - lease.TravelSince, still = now - lease.WalkBestAt;
+            if (!LeaseRules.Stuck(travelled, limit, still, walk, ArriveNear, StillFor)) { return; }
+            string seen = $"前往 {travelled:0} 秒（預估 {lease.TravelEta:0} 秒、上限 {limit:0} 秒），{still:0} 秒沒有更近（還有 {walk:0.#} 秒的路）";
+            if (!Fixes.Watchdog.On)
+            {
+                if (lease.StallNoted) { return; }
+                lease.StallNoted = true;
+                string shadow = $"卡住（影子）：{lease.Label}：{bot.Name} {seen}";
+                Journal.Note(Journal.Handover, shadow);
+                Audit.Count(Audit.Mechanism.Watchdog, "卡住（影子）");
+                Audit.Note(Audit.Category.Shadow, Audit.Mechanism.Watchdog, $"stall:{lease.Key}:{lease.Epoch}", shadow);
+                return;
+            }
+            Audit.Count(Audit.Mechanism.Watchdog, "卡住→交出");
+            Stalled(lease);
+            End(lease, LeaseEnd.Expired, $"卡住：{seen}", silent: false, EndCause.Stalled, Audit.Mechanism.Watchdog, Journal.VerbHanded);
+            string text = Lines.Get("board.stalled", "我過不去那邊，換人吧。");
+            WorkBoard.Defer(bot, () => Speech.Say(bot, Talk.Help, Topic.Board, text, "cwpstalled", 60f));
+        }
+
+        /// <summary>The arrival watchdog watches this lease: an exclusive one, not Help (the smoke check asks the same).</summary>
+        internal static bool Watches(BoardLease lease) => lease != null && lease.Hold == LeaseHold.Exclusive && lease.Kind != WorkKind.Help;
+
+        /// <summary>4f (P4): the lease reached its site: the arrival ratio (actual ÷ first ETA) is sampled once, whatever the switches.</summary>
+        private static void Arrival(BoardLease lease, double now)
+        {
+            if (lease.Arrived) { return; }
+            lease.Arrived = true;
+            if (float.IsNaN(lease.Eta0) || float.IsInfinity(lease.Eta0) || lease.Eta0 < RatioMinEta) { return; }
+            Audit.Sample(Audit.Mechanism.Watchdog, "到達÷預估", (now - lease.GrantedAt) / lease.Eta0);
+        }
+    }
+}

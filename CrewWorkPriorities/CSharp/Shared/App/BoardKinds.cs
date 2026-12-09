@@ -26,10 +26,24 @@ namespace CrewWorkPriorities
             Executor.Define(DivingGear.StowSuitSpec());
             Executor.Define(ReactorFuel.WardenSpec());
             Executor.Define(Minds.CoverSpec());
+            Executor.Define(ClaimSpec(WorkKind.FireTeam));
+            Executor.Define(ClaimSpec(WorkKind.DamageDuty));
             // The minds' appraisal of a boss fight (Board can't name Combat).
             Minds.Boss = () => Gunnery.Boss;
             BoardConsole.Check = DevTest.LiveCheck;
             BoardConsole.Legacy = Legacy;
         }
+
+        /// <summary>
+        /// 2.21.1 (4a): a 2.20 claim (the fire teams, the damage-control duties) is specified like Treat: its vanilla loop
+        /// (extinguish fires, fix leaks) also does other work, so a parked claim caps nothing and comes back only by its owner's
+        /// presence test. Only while &lt;HandoverFixes claimspecs&gt; is on; off: the default spec (2.21.0). DoorJob keeps the default.
+        /// </summary>
+        private static KindSpec ClaimSpec(WorkKind kind) => new KindSpec(kind)
+        {
+            SharedObjective = true,
+            ParkCap = false,
+            When = () => Fixes.ClaimSpecs.On,
+        };
     }
 }

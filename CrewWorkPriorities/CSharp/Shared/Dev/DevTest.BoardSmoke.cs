@@ -71,6 +71,28 @@ namespace CrewWorkPriorities
                 if (holder != null && (PlayerWatch.IsHuman(holder) || holder.IsPlayer)) { players.Add($"{holder.Name} 的 {Journal.Describe(pair.Key)}（綁在 {pair.Value.Label}）"); }
             }
             Check("工作板：玩家沒有租約，也沒有綁在玩家租約上的工作目標", players.Count == 0, string.Join("；", players.Distinct().Take(6)));
+            BoardWatchdogCheck(leases, now);
+        }
+
+        /// <summary>
+        /// 2.21.1 (4f): with the arrival watchdog on, no live lease is still travelling stuck (past its limit, no nearer for 10 s
+        /// and two sweeps more, not within reach of its site): the watchdog would have handed it over. Read from the live leases.
+        /// </summary>
+        private static void BoardWatchdogCheck(List<BoardLease> leases, double now)
+        {
+            if (!Fixes.Watchdog.On) { return; }
+            var stuck = new List<string>();
+            foreach (var l in leases)
+            {
+                if (!l.Live || !Leases.Watches(l) || l.State != LeaseState.Travelling || l.WatchSite == 0 || double.IsNaN(l.TravelSince) || double.IsNaN(l.WalkBestAt)) { continue; }
+                float limit = LeaseRules.ArrivalLimit(l.TravelEta, Fixes.WatchFactor.Value, Fixes.WatchSlack.Value);
+                double travelled = now - l.TravelSince, still = now - l.WalkBestAt - 2.0;
+                if (LeaseRules.Stuck(travelled, limit, still, l.WalkBest, Leases.ArriveNear, Leases.StillFor))
+                {
+                    stuck.Add($"{l.Bot?.Name ?? "?"} 的 {l.Label}：前往 {travelled:0} 秒（上限 {limit:0} 秒），{still + 2.0:0} 秒沒有更近");
+                }
+            }
+            Check("工作板：到達看門狗開著時，沒有卡住還沒交出的租約", stuck.Count == 0, string.Join("；", stuck.Take(6)));
         }
 
         /// <summary>
