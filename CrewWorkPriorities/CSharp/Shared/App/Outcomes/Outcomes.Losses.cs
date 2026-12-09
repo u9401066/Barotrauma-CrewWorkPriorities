@@ -16,6 +16,8 @@ namespace CrewWorkPriorities
     {
         /// <summary>A room counts as flooded above this percentage of water.</summary>
         private const float FloodedPercent = 50f;
+        /// <summary>Seconds a reactor with a load stays out of fuel before it is a loss (the time to put a new rod in).</summary>
+        private const double FuelOutAfter = 15.0;
 
         /// <summary>Crew members seen alive (a death is the change to dead).</summary>
         private static readonly HashSet<Character> alive = new HashSet<Character>();
@@ -23,8 +25,10 @@ namespace CrewWorkPriorities
         private static readonly HashSet<Character> down = new HashSet<Character>();
         /// <summary>Rooms seen over <see cref="FloodedPercent"/>.</summary>
         private static readonly HashSet<Hull> flooded = new HashSet<Hull>();
-        /// <summary>Reactors seen with fuel this round, and the ones seen burned out.</summary>
-        private static readonly HashSet<Item> fueled = new HashSet<Item>(), burnedOut = new HashSet<Item>();
+        /// <summary>Reactors seen with fuel this round.</summary>
+        private static readonly HashSet<Item> fueled = new HashSet<Item>();
+        /// <summary>Since when each reactor that had fuel has been out of it with a load (game seconds).</summary>
+        private static readonly Dictionary<Item, double> fuelOutSince = new Dictionary<Item, double>();
         /// <summary>Deaths this round (name and mechanism) and how many times someone went down.</summary>
         private static readonly List<(string Name, string Mechanism)> deaths = new List<(string, string)>();
         /// <summary>Times a crew member went down this round.</summary>
@@ -51,7 +55,7 @@ namespace CrewWorkPriorities
                 Audit.Note(Audit.Category.Casualty, PlayerWatch.IsHuman(c) ? Audit.Mechanism.Player : MechanismOf(c), $"倒下:{c.ID}", $"{c.Name} 倒下：{Describe(c)}");
             }
             looked += WatchRooms();
-            looked += WatchFuel();
+            looked += WatchFuel(now);
             Audit.Watched(Monitor, "傷亡監看", looked);
         }
 
@@ -100,8 +104,12 @@ namespace CrewWorkPriorities
             return looked;
         }
 
-        /// <summary>A reactor that had fuel this round, now at 0 with a load: 【失手】 with who was idle; returns the reactors looked at.</summary>
-        private static int WatchFuel()
+        /// <summary>
+        /// A reactor that had fuel this round, out of fuel with a load for <see cref="FuelOutAfter"/> s (a rod swapped at 0 by
+        /// whoever is at the controls isn't a loss): 【失手】 with who was idle; returns the reactors looked at. The fuel is
+        /// read from the rods too: vanilla's AvailableFuel is zeroed at the end of each reactor update and can read 0 between frames.
+        /// </summary>
+        private static int WatchFuel(double now)
         {
             int looked = 0;
             foreach (Reactor r in ShipFacts.Reactors)
@@ -109,16 +117,21 @@ namespace CrewWorkPriorities
                 var item = r?.Item;
                 if (item == null || item.Removed || item.Submarine != Submarine.MainSub) { continue; }
                 looked++;
-                if (r.AvailableFuel > 0f) { fueled.Add(item); burnedOut.Remove(item); continue; }
-                if (!fueled.Contains(item) || item.Condition <= 0f || r.CorrectTurbineOutput <= 0f || !burnedOut.Add(item)) { continue; }
+                float fuel = r.AvailableFuel;
+                if (item.GetComponent<ItemContainer>() is ItemContainer container) { fuel = System.Math.Max(fuel, ReactorFuel.Total(container)); }
+                if (fuel > 0f) { fueled.Add(item); fuelOutSince.Remove(item); continue; }
+                if (!fueled.Contains(item) || item.Condition <= 0f || r.CorrectTurbineOutput <= 0f) { fuelOutSince.Remove(item); continue; }
+                if (!fuelOutSince.TryGetValue(item, out double since)) { fuelOutSince[item] = since = now; }
+                if (now - since < FuelOutAfter) { continue; }
                 bool warden = Leases.Holder(new WorkKey(WorkKind.Fuel, item.ID, 0)) != null || ReactorFuel.Fixes;
+                // Once per reactor and round (the key): a second burn-out the same round is the same failure.
                 Audit.Note(Audit.Category.Lost, warden ? Audit.Mechanism.Warden : Audit.Mechanism.Vanilla, $"燃料:{item.ID}",
-                    $"{item.Name} 燃料燒完（負載 {r.CorrectTurbineOutput:0}%）；當時閒著：{IdleWords()}");
+                    $"{item.Name} 燃料燒完 {now - since:0} 秒（負載 {r.CorrectTurbineOutput:0}%）；當時閒著：{IdleWords()}");
             }
             return looked;
         }
 
-        /// <summary>Deaths this round in words for the round report ("Brady（救治）、…"; "沒有").</summary>
+        /// <summary>Deaths this round in words for the round report ("Bot1（救治）、…"; "沒有").</summary>
         private static string DeathWords() =>
             deaths.Count == 0 ? "沒有" : string.Join("、", deaths.Take(6).Select(d => $"{d.Name}（{d.Mechanism}）")) + (deaths.Count > 6 ? $" 等 {deaths.Count} 人" : "");
 
@@ -129,7 +142,7 @@ namespace CrewWorkPriorities
             down.Clear();
             flooded.Clear();
             fueled.Clear();
-            burnedOut.Clear();
+            fuelOutSince.Clear();
             deaths.Clear();
             downs = 0;
         }

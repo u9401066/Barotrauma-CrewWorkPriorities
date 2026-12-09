@@ -19,7 +19,7 @@ namespace CrewWorkPriorities
         /// <summary>A live check is running (no devtest.flag needed): only failures are printed.</summary>
         private static bool liveRun;
 
-        /// <summary>The live check's own perf slot.</summary>
+        /// <summary>The live check's own perf slot (a diagnostic one: kept out of the features' longest call, so it is never perf_max).</summary>
         private static Perf.Slot livePerf;
 
         /// <summary>A smoke check may change the round (orders, modes, temporary leases): only under the dev harness's selftest.</summary>
@@ -37,7 +37,7 @@ namespace CrewWorkPriorities
         /// <summary>cwp_board check: every 2.21 package's smoke check on this round, read-only; returns the summary line.</summary>
         internal static string LiveCheck()
         {
-            LastLive = (false, 0, 0, 0);
+            // Not run (not the server, no round): the last run's counts stay (the round report's [CWP RESULT] uses them).
             if (!Config.IsAuthority) { return "[CWP 自檢] 只在伺服器（或單人遊戲）上跑"; }
             var sub = Submarine.MainSub;
             if (sub == null) { return "[CWP 自檢] 沒有進行中的回合"; }
@@ -63,7 +63,7 @@ namespace CrewWorkPriorities
             finally
             {
                 liveRun = false;
-                Perf.End(livePerf ??= Perf.Of("自檢"), started);
+                Perf.End(livePerf ??= Perf.Diagnostic("自檢"), started);
             }
             LastLive = (true, pass, none.Count, fail);
             string line = $"[CWP 自檢] 2.21 檢查：通過 {pass}、沒對象 {none.Count}{(none.Count > 0 ? $"（{string.Join("、", none)}）" : "")}、" +

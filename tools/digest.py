@@ -4,8 +4,8 @@ What it reads (only lines CWP writes, plus vanilla's round markers):
   - rounds: split at "[CWP 回合] 開始" (2.21.1+); in older logs at vanilla's "Round started." line; else one round.
   - perf: every "[CWP 效能]" line, and "單次最長 X 毫秒（「slot」" in it or in the round report's perf line: the
     longest single call per slot.
-  - problems: red or problem lines ([CWP 稽核], [CWP 例外], a failed live check, a broken invariant, a strike, a module
-    error, "出錯"), counted and the most frequent quoted.
+  - problems: red or problem lines ([CWP 稽核] except its lines="all" counters, [CWP 例外], a failed live check also in the
+    round report, a broken invariant, a strike, a module error, "出錯"), counted and the most frequent quoted.
   - exceptions by call site: "[CWP 例外] where（第 n 次）" (2.21.1+), "[CWP] 模組「X」…出錯" and 2.20.7's "[CWP] where: msg".
   - counts: journal lines (交班 leases, 人手 backlog, 名冊, 心智), [CWP 稽核] lines, and from the trace ([CWP 追蹤]) the
     A->B->A flips within 10 s with idle (idle<->X).
@@ -147,8 +147,11 @@ def digest(lines):
                 site = e.group(1)
         if site is not None:
             current.exceptions[site] = current.exceptions.get(site, 0) + 1
-        failed_check = '[CWP 自檢]' in text and '失敗' in text and '失敗 0' not in text
-        if site is not None or failed_check or any(k in text for k in PROBLEM_KEYS):
+        # The live check's line, also as the round report's "[CWP 回合] 自檢：…" line.
+        failed_check = ('[CWP 自檢]' in text or '[CWP 回合] 自檢' in text) and '失敗' in text and '失敗 0' not in text
+        # lines="all" prints every counter as "[CWP 稽核] 計數 …": a count, not a problem.
+        counter = text.startswith('[CWP 稽核] 計數')
+        if site is not None or failed_check or (not counter and any(k in text for k in PROBLEM_KEYS)):
             key = re.sub(r'\d+(\.\d+)?', '#', text)[:90]
             current.problems[key] = current.problems.get(key, 0) + 1
         t = TRACE.search(text)

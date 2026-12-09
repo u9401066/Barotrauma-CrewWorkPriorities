@@ -118,7 +118,7 @@ namespace CrewWorkPriorities
             return null;
         }
 
-        /// <summary>The idle bots' names ("Brady、Arie"; "沒有"), at most four.</summary>
+        /// <summary>The idle bots' names ("Bot1、Bot2"; "沒有"), at most four.</summary>
         private static string IdleWords() =>
             idle.Count == 0 ? "沒有" : string.Join("、", idle.Take(4).Select(c => c.Name)) + (idle.Count > 4 ? $" 等 {idle.Count} 人" : "");
 

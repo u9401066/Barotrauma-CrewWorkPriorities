@@ -39,7 +39,7 @@ namespace CrewWorkPriorities
             double share = ticks * msPerTick / (seconds * 1000.0) * 100.0;
             if (share < HighShare && slow < 5) { return null; }
             var most = top.OrderByDescending(s => s.Ticks - s.WindowTicks0).First();
-            var worst = top.OrderByDescending(s => s.WindowMax).First();
+            var worst = top.Where(s => !s.Diagnostic).OrderByDescending(s => s.WindowMax).First();
             string part = worst.WindowPart != null ? $"，最慢的子項「{worst.WindowPart.Name}」 {worst.WindowPartTicks * msPerTick:0.0} 毫秒" : "";
             return $"[CWP 效能] 最近 {seconds:0} 秒：CWP 用掉伺服器 {share:0.0}% 的時間（最多的是「{most.Name}」）；單次最長 {worst.WindowMax * msPerTick:0.0} 毫秒（「{worst.Name}」{part}），" +
                 $"超過 {SlowMs:0} 毫秒的有 {slow} 次。cwp_perf 看各功能";
@@ -61,7 +61,7 @@ namespace CrewWorkPriorities
         /// <summary>The round's longest single call (after the warm-up): its milliseconds and its slot's ASCII id; 0 and "none" when nothing was timed.</summary>
         internal static void RoundMax(out double ms, out string ascii)
         {
-            var worst = slots.Values.Where(s => !s.Detail && s.Calls > 0).OrderByDescending(s => s.MaxTicks).FirstOrDefault();
+            var worst = slots.Values.Where(s => !s.Detail && !s.Diagnostic && s.Calls > 0).OrderByDescending(s => s.MaxTicks).FirstOrDefault();
             ms = worst == null ? 0.0 : worst.MaxTicks * msPerTick;
             ascii = worst == null ? "none" : Ascii(worst.Name);
         }
@@ -74,7 +74,7 @@ namespace CrewWorkPriorities
         {
             if (!warm) { return "效能：回合太短，還在暖機（沒有量）"; }
             double now = Timing.TotalTime;
-            var worst = slots.Values.Where(s => !s.Detail && s.Calls > 0).OrderByDescending(s => s.MaxTicks).FirstOrDefault();
+            var worst = slots.Values.Where(s => !s.Detail && !s.Diagnostic && s.Calls > 0).OrderByDescending(s => s.MaxTicks).FirstOrDefault();
             var sb = new StringBuilder("效能：");
             if (worst == null) { sb.Append("沒有計時的呼叫"); }
             else

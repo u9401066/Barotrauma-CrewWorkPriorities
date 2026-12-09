@@ -30,6 +30,11 @@ namespace CrewWorkPriorities
             public long Ticks, MaxTicks, Calls, Slow;
             /// <summary>A part of another slot: listed by cwp_perf, not added to the totals.</summary>
             public bool Detail;
+            /// <summary>
+            /// A diagnostic run (the live check), not a feature: listed by cwp_perf, but never a hitch, never the longest call,
+            /// and its time is taken out of the call it runs inside (it would otherwise be every round's perf_max).
+            /// </summary>
+            public bool Diagnostic;
             /// <summary>Game seconds of the longest call.</summary>
             public double MaxAt;
             /// <summary>The slowest part inside the longest call (null: none timed), and its time.</summary>
@@ -82,6 +87,9 @@ namespace CrewWorkPriorities
         /// <summary>The warm-up is over.</summary>
         private static bool warm;
 
+        /// <summary>The ring's marker for diagnostic time a call took out and its enclosing calls leave out too (never listed).</summary>
+        private static readonly Slot diagnosticMark = new Slot("（診斷）") { Diagnostic = true };
+
         /// <summary>The priority patch's time.</summary>
         internal static readonly Slot Priorities = Of("優先度計算（補丁）");
         /// <summary>The trace's time.</summary>
@@ -94,6 +102,14 @@ namespace CrewWorkPriorities
         {
             var slot = Of(name);
             slot.Detail = true;
+            return slot;
+        }
+
+        /// <summary>A diagnostic run's slot (the live check): timed on its own and kept out of the features' figures.</summary>
+        internal static Slot Diagnostic(string name)
+        {
+            var slot = Of(name);
+            slot.Diagnostic = true;
             return slot;
         }
 
@@ -134,32 +150,42 @@ namespace CrewWorkPriorities
         /// <summary>
         /// A call of <paramref name="slot"/> that started at <paramref name="started"/> ends. A part waits for its enclosing
         /// call; a top-level call takes the parts (and nested top-level calls) that ended inside it and remembers the slowest
-        /// with its longest calls, then waits itself as a part of whatever call encloses it.
+        /// with its longest calls, then waits itself as a part of whatever call encloses it. A diagnostic run's time (the live
+        /// check) is taken out of every call enclosing it.
         /// </summary>
         internal static void End(Slot slot, long started)
         {
             long end = Stopwatch.GetTimestamp();
             long took = end - started;
-            slot.Ticks += took;
-            slot.Calls++;
-            if (took * msPerTick >= SlowMs) { slot.Slow++; }
             if (slot.Detail)
             {
+                slot.Ticks += took;
+                slot.Calls++;
+                if (took * msPerTick >= SlowMs) { slot.Slow++; }
                 if (took > slot.MaxTicks) { slot.MaxTicks = took; slot.MaxAt = Timing.TotalTime; }
                 Push(slot, took, end);
                 return;
             }
             Slot part = null;
-            long partTicks = 0;
+            long partTicks = 0, diagnostic = 0;
             while (ringCount > 0)
             {
                 int i = (ringHead - 1 + PendingCap) % PendingCap;
                 if (ringEnd[i] < started) { break; }
-                if (ringTook[i] > partTicks) { part = ringSlot[i]; partTicks = ringTook[i]; }
+                // A diagnostic run inside this call isn't this feature's time (the live check run from the board's tick).
+                if (ringSlot[i] != null && ringSlot[i].Diagnostic) { diagnostic += ringTook[i]; }
+                else if (ringTook[i] > partTicks) { part = ringSlot[i]; partTicks = ringTook[i]; }
                 ringSlot[i] = null;
                 ringHead = i;
                 ringCount--;
             }
+            took = Math.Max(0L, took - diagnostic);
+            partTicks = Math.Min(partTicks, took);
+            slot.Ticks += took;
+            slot.Calls++;
+            if (!slot.Diagnostic && took * msPerTick >= SlowMs) { slot.Slow++; }
+            // The diagnostic time goes on up: the calls enclosing this one leave it out too.
+            if (diagnostic > 0) { Push(diagnosticMark, diagnostic, end); }
             if (took > slot.MaxTicks)
             {
                 slot.MaxTicks = took;
@@ -219,7 +245,7 @@ namespace CrewWorkPriorities
         {
             double now = Timing.TotalTime;
             if (!warm) { return "效能：剛開局，還在暖機"; }
-            var worst = slots.Values.OrderByDescending(s => s.MaxTicks).First();
+            var worst = slots.Values.Where(s => !s.Diagnostic).OrderByDescending(s => s.MaxTicks).First();
             return $"效能：平均每秒 {Share(now) * 10.0:0.0} 毫秒（伺服器時間的 {Share(now):0.00}%），單次最長 {worst.MaxTicks * msPerTick:0.0} 毫秒（{worst.Name}）；cwp_perf 看各功能";
         }
 

@@ -30,6 +30,8 @@ namespace CrewWorkPriorities
         private static readonly HashSet<string> seenClocks = new HashSet<string>();
         /// <summary>Targets the feed covered this second (a threat on one of them is not looked at again).</summary>
         private static readonly HashSet<int> feedTargets = new HashSet<int>();
+        /// <summary>The rooms of the threat being looked at (scratch, reused: no allocation per threat and second).</summary>
+        private static readonly HashSet<int> threatRooms = new HashSet<int>();
         /// <summary>Threats already looked at this second (one per kind and target).</summary>
         private static readonly HashSet<(DamageControl.ThreatKind, int)> threatsSeen = new HashSet<(DamageControl.ThreatKind, int)>();
 
@@ -48,6 +50,8 @@ namespace CrewWorkPriorities
                 if (o.Key.Target != 0) { feedTargets.Add(o.Key.Target); }
                 var site = Leases.HullOf(o.SiteHull);
                 float left = o.Clock - (float)(now - e.LastHeard);
+                // A dispatch duty beyond the dispatch's horizon has no clock for damage control (the same rule as the threats below).
+                if (o.Key.Kind == WorkKind.DamageDuty && left > Dispatch.Settings.Horizon) { continue; }
                 string label = string.IsNullOrEmpty(o.Label) ? WorkKinds.Label(o.Key.Kind) : o.Label;
                 Consider($"feed:{o.Key}", CarriesOffer(o, site), now, o.Class, left, site, label, SourceWords(o));
             }
@@ -72,6 +76,7 @@ namespace CrewWorkPriorities
             seenClocks.Clear();
             feedTargets.Clear();
             threatsSeen.Clear();
+            threatRooms.Clear();
         }
 
         /// <summary>One candidate: carried, or how long without a holder, and the alarm when (a) or (b) holds.</summary>
@@ -131,7 +136,8 @@ namespace CrewWorkPriorities
         private static bool CarriesThreat(DamageControl.Threat t)
         {
             int target = t.Item?.ID ?? t.Hull?.ID ?? 0;
-            var rooms = new HashSet<int>();
+            var rooms = threatRooms;
+            rooms.Clear();
             if (t.Hull != null) { rooms.Add(t.Hull.ID); }
             if (t.Item?.CurrentHull != null) { rooms.Add(t.Item.CurrentHull.ID); }
             if (t.Gaps != null) { foreach (var g in t.Gaps) { foreach (var h in g.linkedTo.OfType<Hull>()) { rooms.Add(h.ID); } } }
