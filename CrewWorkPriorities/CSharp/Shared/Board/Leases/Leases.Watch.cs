@@ -87,15 +87,20 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// An absent park expiring: never selected since the grant → NoShow; the mod's own 2.20.7 rules put its objective at 0
-        /// or below → Ruled (not the holder's fault); a shared vanilla loop (Treat's RescueAll, the fire and leak loops) busy
+        /// or below while vanilla gave it more → Ruled (not the holder's fault); vanilla itself at 0 (the loop has nothing it
+        /// can do: its target abandoned and ignored, a walk that failed) → Stalled; a shared vanilla loop (Treat's RescueAll, the fire and leak loops) busy
         /// with another target it ranked higher → Outranked; left for an objective vanilla ranked higher that no lease holds →
         /// Outranked; otherwise (left for nothing better, or for leased work) → Stalled.
         /// </summary>
         private static EndCause AbsentCause(BoardLease lease, AIObjectiveManager manager)
         {
             if (double.IsNaN(lease.SelectedAt)) { return EndCause.NoShow; }
-            // The 2.20.7 rules gave it 0 or less (AheadAgain lets it expire for that): the mod's rule, not a stuck holder.
-            if (!float.IsNaN(lease.LastRuled) && lease.LastRuled <= 0f) { return EndCause.Ruled; }
+            // The 2.20.7 rules gave it 0 or less (AheadAgain lets it expire for that): the mod's rule, not a stuck holder, but
+            // only when vanilla gave it more; vanilla's own 0 is a loop with nothing left it can reach (a patient it gave up on).
+            if (!float.IsNaN(lease.LastRuled) && lease.LastRuled <= 0f)
+            {
+                return !float.IsNaN(lease.LastVanilla) && lease.LastVanilla <= 0f ? EndCause.Stalled : EndCause.Ruled;
+            }
             // What took it away: the Deselected event's record when it came after the last selection, else what the holder does now.
             var instead = !double.IsNaN(lease.DeselectedAt) && lease.DeselectedAt >= lease.SelectedAt && lease.DeselectedFor != null
                 ? lease.DeselectedFor : manager?.CurrentObjective;
@@ -173,9 +178,11 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// 4d: a holder that keeps coming and going (absent now, back at least once, absent more than &lt;HandoverFixes
-        /// budgetseconds&gt; within budgetwindow) hands the lease over, with the cause of this absence (<see cref="AbsentCause"/>:
-        /// only a stall or a no-show is recorded as stuck). An order or a reflex during the absence closes its spell: that time
-        /// isn't the holder's absence, and the park then expires by its class as in 2.21.0. Off: one shadow count per lease.
+        /// budgetseconds&gt; within budgetwindow) and stuck by the cause of this absence (<see cref="AbsentCause"/>: a stall or a
+        /// no-show) hands the lease over and isn't given it again for <see cref="StalledFor"/> while another can take it. An
+        /// absence that isn't the holder's fault (an order, a reflex, more urgent work, the mod's rule) closes its spell
+        /// without counting it and keeps the lease: the park then expires by its class as in 2.21.0 (handing it over would
+        /// only grant the same bot the same task the next second). Off: one shadow count per lease.
         /// </summary>
         private static bool Overdrawn(BoardLease lease, AIObjectiveManager manager, bool ordered, bool reflex, double now)
         {
@@ -201,9 +208,16 @@ namespace CrewWorkPriorities
                 return false;
             }
             var cause = AbsentCause(lease, manager);
-            bool stuck = cause is EndCause.Stalled or EndCause.NoShow;
-            Audit.Count(Audit.Mechanism.Budget, stuck ? "斷斷續續→交出" : "斷斷續續→交出（不算他的錯）");
-            if (stuck) { Stalled(lease); }
+            if (cause is not (EndCause.Stalled or EndCause.NoShow))
+            {
+                // Not his fault: this spell isn't counted against him and he keeps the task (its park expires by class).
+                lease.AbsentFrom = double.NaN;
+                Audit.Count(Audit.Mechanism.Budget, $"斷斷續續（不算他的錯，不交出：{EndCauses.Words(cause)}）");
+                Journal.Verbose(Journal.Handover, $"{lease.Label}：{lease.Bot?.Name} {why}，原因是{EndCauses.Words(cause)} → 不算他的錯，不交出（缺席預算）");
+                return false;
+            }
+            Audit.Count(Audit.Mechanism.Budget, "斷斷續續→交出");
+            Stalled(lease);
             End(lease, LeaseEnd.Expired, why, silent: false, cause, Audit.Mechanism.Budget, Journal.VerbHanded);
             return true;
         }
@@ -222,8 +236,9 @@ namespace CrewWorkPriorities
         /// 4f (WP9 live): an exclusive lease travelling past &lt;HandoverFixes watchfactor&gt; × its ETA + watchslack and no nearer
         /// for 10 s is stalled: with &lt;HandoverFixes watchdog&gt; it is handed over and the holder says so; off, one shadow line.
         /// Help (a runner fetches before it heads to the site) and tethers, reserves and the bot's own needs are not watched.
-        /// A holder that isn't walking to the site for a reason of the work (<see cref="Detour"/>: fetching a suit or a tool,
-        /// its own need, a shared loop at work in another room) sets out again when it is back on the way. A stuck holder
+        /// A holder that isn't walking to the site for a reason of the work (<see cref="Detour"/>: fetching a suit or a tool for
+        /// it, its own need, a shared loop at work on another target, other work vanilla ranked higher) sets out again when
+        /// it is back on the way; a shared loop on the lease's own target is measured as usual. A stuck holder
         /// nobody else could replace keeps the task (one shadow line): "換人吧" would be untrue and the same bot would get it back.
         /// </summary>
         private static void Watchdog(BoardLease lease, Character bot, AIObjectiveManager manager, double now)
@@ -282,37 +297,6 @@ namespace CrewWorkPriorities
             End(lease, LeaseEnd.Expired, $"卡住：{seen}", silent: false, EndCause.Stalled, Audit.Mechanism.Watchdog, Journal.VerbHanded);
             string text = Lines.Get("board.stalled", "我過不去那邊，換人吧。");
             WorkBoard.Defer(bot, () => Speech.Say(bot, Talk.Help, Topic.Board, text, "cwpstalled", 60f));
-        }
-
-        /// <summary>The arrival watchdog watches this lease: an exclusive one, not Help (the smoke check asks the same).</summary>
-        internal static bool Watches(BoardLease lease) => lease != null && lease.Hold == LeaseHold.Exclusive && lease.Kind != WorkKind.Help;
-
-        /// <summary>
-        /// A lease whose objective is a vanilla loop that picks its own targets (Treat's RescueAll, the fire team's and the
-        /// duties' fire and leak loops), whatever &lt;HandoverFixes claimspecs&gt; says about its spec: the holder can be at
-        /// work on the same kind of task away from the lease's site or target.
-        /// </summary>
-        internal static bool SharedWork(BoardLease lease) =>
-            lease != null && (Executor.Spec(lease.Kind).SharedObjective || lease.Kind is WorkKind.Treat or WorkKind.FireTeam or WorkKind.DamageDuty);
-
-        /// <summary>
-        /// Why the holder isn't walking to the site for now, by its work (null: it is, or should be): "同一個迴圈在別處做"
-        /// (a shared loop current: another breach of the pool, another fire), "先拿裝備" (vanilla fetching a suit or an item
-        /// on the way: a welder, an extinguisher, the suit), "自己的事" (a live pinned lease: suiting up, its own care).
-        /// </summary>
-        internal static string Detour(BoardLease lease, Character bot, AIObjectiveManager manager)
-        {
-            if (SharedWork(lease) && lease.Objective != null && Executor.InCurrent(bot, lease.Objective)) { return "同一個迴圈在別處做"; }
-            var current = manager?.CurrentObjective;
-            if (current != null && current.GetSubObjectivesRecursive(true).Any(o => o is AIObjectiveFindDivingGear || o is AIObjectiveGetItem)) { return "先拿裝備"; }
-            if (byBot.TryGetValue(bot, out var list))
-            {
-                foreach (var l in list)
-                {
-                    if (l.Hold == LeaseHold.Pinned && l.Live && l.State != LeaseState.Parked) { return "自己的事"; }
-                }
-            }
-            return null;
         }
 
         /// <summary>

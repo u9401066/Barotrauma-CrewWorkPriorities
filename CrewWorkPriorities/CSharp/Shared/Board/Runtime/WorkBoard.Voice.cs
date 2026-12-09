@@ -113,18 +113,23 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The bot nearest the task's room that <see cref="Voices"/> allows, with its walk (null: none). With
-        /// <paramref name="notAble"/> (a row nobody checked for who can do it) also one that couldn't take the task itself (the
-        /// task's own need, FreeNeed.For, refuses it): else "沒人走得開" would be untrue from its mouth.
+        /// <paramref name="notAble"/> (a row nobody checked for who can do it) also one that couldn't take the task itself: it
+        /// holds work at least as important as the task (it truly can't get away), or the task's own need (FreeNeed.For)
+        /// refuses it; else "沒人走得開" would be untrue from its mouth. FreeNeed.For has no leased claim, so a bot on a Life
+        /// or Ship lease passes it and must not be left out for that (the second pass is those bots).
         /// </summary>
         private static Character NearestVoice(in WorkOffer offer, bool needFree, bool notAble, out float seconds)
         {
             var site = Leases.HullOf(offer.SiteHull);
             var own = FreeNeed.For(offer);
+            var cls = offer.Class;
             Character best = null;
             seconds = float.PositiveInfinity;
             foreach (var bot in Roster.Bots)
             {
-                if (!Voices(bot, needFree) || (notAble && Roster.WhyNot(bot, own) == null)) { continue; }
+                if (!Voices(bot, needFree)) { continue; }
+                bool tied = Leases.Of(bot) is BoardLease held && held.Class <= cls;
+                if (notAble && !tied && Roster.WhyNot(bot, own) == null) { continue; }
                 float s = site == null ? 0f : HullChart.Seconds(bot, site);
                 if (best == null || s < seconds) { best = bot; seconds = s; }
             }

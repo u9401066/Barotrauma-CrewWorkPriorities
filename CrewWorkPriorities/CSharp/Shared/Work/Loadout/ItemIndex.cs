@@ -51,16 +51,26 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The items a scan for <paramref name="key"/> has to look at: those of every prefab <paramref name="prefabMay"/>
-        /// passes, and every item with a tag of its own. A superset: the caller still tests each item as before.
+        /// passes, and every other item with a tag of its own. A superset, each item once (a count such as the stock's
+        /// "Free" counts every candidate, so a tagged item of a passing prefab must not come twice): the caller still tests
+        /// each item as before.
         /// </summary>
         internal static List<Item> Candidates(object key, bool fill, Func<ItemPrefab, bool> prefabMay)
         {
             Build(Timing.TotalTime);
             if (candidates.TryGetValue((key, fill), out var list)) { return list; }
-            list = new List<Item>(extraTagged);
+            list = new List<Item>();
+            var passed = new HashSet<ItemPrefab>();
             foreach (var pair in byPrefab)
             {
-                if (prefabMay(pair.Key)) { list.AddRange(pair.Value); }
+                if (!prefabMay(pair.Key)) { continue; }
+                passed.Add(pair.Key);
+                list.AddRange(pair.Value);
+            }
+            // The tagged items whose prefab didn't pass (the ones of a passing prefab are in its list already).
+            foreach (var item in extraTagged)
+            {
+                if (!passed.Contains(item.Prefab)) { list.Add(item); }
             }
             candidates[(key, fill)] = list;
             return list;

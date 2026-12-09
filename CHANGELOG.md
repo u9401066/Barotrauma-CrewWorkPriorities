@@ -38,17 +38,21 @@ structure, lint, XML, the digest self-test) and a review. Nothing was run in the
   abandoned ends at once (`selected`); the backlog is reported on crews above `smallcrew` too (`backlogall`) and said by a
   free, unordered bot aboard, a late task by the bot scheduled for it, "我先放著" only for new critical work (`backlogspeaker`,
   `leftgap`); a parked fire-team or damage-duty claim no longer holds the whole vanilla loop at 20 (`claimspecs`). The
-  watchdog doesn't count fetching a suit or tool, the bot's own needs, or a shared vanilla loop (fire team, damage duty,
-  treatment) at work in another room as stuck, and keeps a stuck holder nobody could replace (one shadow line); the absence
-  budget doesn't count time under an order or a reflex and ends with the absence's real cause; a medic called to another,
-  more urgent patient by vanilla's rescue loop, or a lease the mod's own rules put at 0 ("規則不讓做"), isn't penalised; a
-  bot that could take an unchecked task itself (an open offer, a large crew's row) isn't the one to say "沒人走得開". The
+  watchdog doesn't count fetching a suit or tool for the work, a current suit-up or own care, a shared vanilla loop (fire
+  team, damage duty, treatment) at work on another target, or other work vanilla ranked higher as stuck (a loop walking to
+  the lease's own target is measured), and keeps a stuck holder nobody could replace (one shadow line); the absence budget
+  hands over only an absence that is the holder's own (stuck, no-show): time under an order, a reflex, more urgent work or
+  the rules isn't counted and the lease is kept; a medic called to another, more urgent patient by vanilla's rescue loop,
+  or a lease the mod's own rules put at 0 ("規則不讓做"), isn't penalised, but vanilla's own 0 (a patient it gave up on) is
+  stuck; a bot that could take an unchecked task itself (an open offer, a large crew's row) isn't the one to say
+  "沒人走得開", while one on work at least as important can. The
   draft's `nansite` switch is gone: on that path a task without a room was never beyond the leash.
 - **Damage control** (`<DamageFixes>`): repairs and doors carry their real clock instead of a fake 60 s and stay
   undeclinable and, like the fake clock did, not held back by a bot's minimum tenure (`realclocks`); a fire's clock is a proxy from its size and growth and the distance to an open gap, an
-  exploding item, a critical device or a person, at most `fireclockmax` s, with a `[CWP 火災]` line (`fireclock`); the fire
-  team and the dispatch count only members whose claim was granted and replace a refused one; a member refused only for
-  the damage duty it holds stays on the team a moment while the dispatch lets the duty go (`teamleased`); threats and
+  exploding item, a critical device or a person it threatens (not one fighting it), at most `fireclockmax` s, with a
+  `[CWP 火災]` line (`fireclock`); the fire team and the dispatch count only members whose claim was granted and replace a
+  refused one; a member refused for a damage duty the fire outweighs stays on the team, counted, a moment while the
+  dispatch lets the duty go, and one whose duty is worth more stays on it (`teamleased`); threats and
   fires nobody was sent to are on the board as read-only open offers, so the backlog and the clock watch see them; the
   dispatch and the fire team still decide (`openoffers`).
 - **What the crew knows** (`<KnowingFixes>`): someone who comes to, puts the headset back on or comes back in range
@@ -66,8 +70,9 @@ structure, lint, XML, the digest self-test) and a review. Nothing was run in the
   after 3 s (`bedrange`). Read-only: two caregivers on one patient for over 5 s is a 【重複】 line.
 - **Minds and lines** (`<MindFixes>`): the shaken, exhausted and stress thresholds scale with the strength (a 3-bot crew
   almost never refuses; 6+ bots at the default strength as 2.21.0) (`statescale`); a cover request takes the class and
-  clock of the work it protects, and only an armed, unshaken bot counts as cover; it never takes a bot off another
-  patient or clocked ship work, nor a warden off the reactor (`coverclass`); a refusal no longer
+  clock of the work it protects, and only an armed, unshaken bot counts as cover; it takes only a bot on nothing more
+  important than Support and not on standby (never off a patient, ship work, a gun, the helm or the watch), nor a warden
+  off the reactor (`coverclass`); a refusal no longer
   guesses "[who] 可以去" (`noguess`); no space between CJK text and a filled-in Chinese name or room (`cjkspace`). Without a
   switch: "怪" is now "敵人" (monster → enemy), and `<Speech mute>` also takes the Chinese topic names. A round-end line
   shows what personality cost (refusals by reason, how long until someone took the work), also in `cwp_board minds`.
@@ -75,7 +80,8 @@ structure, lint, XML, the digest self-test) and a review. Nothing was run in the
   of a fixed 90 s, checked again after a new breach, and goes at once when the suit's room or the way there is running out
   of time (`suitlead`); a parked gun lease isn't "at a post" for picking hands, while the gunner's rescue cap stays so the
   park can resume (`gunpost`); a
-  sonar contact tells where to look for `trackseconds` s while firing still needs one seen within 15 s (`track`), and a
+  sonar contact tells where to look for `trackseconds` s while firing, the alarm, a second gunner and the battle-value watch
+  still need one seen within 15 s (`track`), and a
   creature vanilla hides from the sonar isn't "seen on the sonar" (`sonarhide`); 2.21.0's recall rules for empties now
   have a switch, the undocking line included (`recall`); three content caches (battery cells, ammunition spawns, fuel-rod
   recycling) are rebuilt every round (`contentcache`); the restock's whole-item scans use an index by prefab and spread

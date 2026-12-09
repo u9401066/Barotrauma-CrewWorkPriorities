@@ -71,8 +71,10 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// S1: an open, read-only offer (an unassigned damage-control threat) is unstaffed while no lease of its kind holds the
-        /// same target (any slot): the dispatch decides, the backlog only says nobody is on it.
+        /// S1: an open, read-only offer (an unassigned damage-control threat) is unstaffed while nobody does its work: the
+        /// clock watch's rule (OpenWork: a lease of the same work, a bot vanilla has on it, an ordered bot welding it, a
+        /// player seen on it), so "沒人做" and its radio line never contradict the clock watch. The dispatch decides; the
+        /// backlog only says nobody is on it.
         /// </summary>
         private static void OpenOffers()
         {
@@ -80,12 +82,7 @@ namespace CrewWorkPriorities
             {
                 var o = e.Offer;
                 if (!o.Advisory || e.State == FeedState.Blocked) { continue; }
-                bool held = false;
-                foreach (var l in Leases.Table)
-                {
-                    if (l.Kind == o.Key.Kind && l.Key.Target == o.Key.Target) { held = true; break; }
-                }
-                if (!held) { LastBacklog.Add(new BacklogRow(o.Key, BacklogStatus.Unstaffed, 0f, 0, "沒派人（只供檢視）")); }
+                if (OpenWork.Carrier(o) == null) { LastBacklog.Add(new BacklogRow(o.Key, BacklogStatus.Unstaffed, 0f, 0, "沒派人（只供檢視）")); }
             }
         }
 

@@ -76,7 +76,7 @@ namespace CrewWorkPriorities
         public readonly bool Floor;
         /// <summary>
         /// 2.21.1 (S1): an open, read-only offer: on the feed so the backlog and the clock watch see it (a damage-control threat
-        /// nobody was sent to, key Sub <see cref="WorkKey.OpenSlot"/>), but nobody is granted it; its owner's 2.20 code decides.
+        /// nobody was sent to, key Sub <see cref="WorkKey.OpenSub"/>), but nobody is granted it; its owner's 2.20 code decides.
         /// </summary>
         public readonly bool Advisory;
 

@@ -66,6 +66,11 @@ namespace CrewWorkPriorities
         internal double OwnerBeat;
         /// <summary>The 2.20.7 rules' value of its objective the last time the executor saw it unparked (resuming compares with it).</summary>
         internal float LastRuled = float.NaN;
+        /// <summary>
+        /// Vanilla's own value of its objective at that same look (before the 2.20.7 rules): a ruled 0 over a vanilla 0 is the
+        /// loop with nothing it can do (its target abandoned or ignored), not the mod's rule (review fixes 2; NaN: not seen).
+        /// </summary>
+        internal float LastVanilla = float.NaN;
 
         /// <summary>
         /// Why it ended (2.21.1, 4c): set by the lease core before the end callbacks run (OnEnd, Ended); Unknown until the lease
@@ -109,6 +114,8 @@ namespace CrewWorkPriorities
         internal bool StallNoted;
         /// <summary>Why the watchdog last found it off the way for its work ("先拿裝備"; null: on its way), counted once per change.</summary>
         internal string DetourWhy;
+        /// <summary>The watchdog counted its shared loop at work on this lease's own target (measured as usual; once per lease).</summary>
+        internal bool OwnAimNoted;
         /// <summary>The absence budget's shadow count was made for it (once per lease).</summary>
         internal bool BudgetNoted;
 

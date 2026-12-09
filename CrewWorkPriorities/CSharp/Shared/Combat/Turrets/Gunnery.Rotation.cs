@@ -136,9 +136,10 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// A fight, a boss, or a known hostile (2.20.7: any known contact, the lead threat; plan="false": one in a turret's
-        /// arc scoring MinFacing): the watch is for real now.
+        /// arc scoring MinFacing): the watch is for real now. 2.21.1 (6b): the lead seen within the contact memory
+        /// (FreshLead); a tracked one out of sight only turns the watch toward it.
         /// </summary>
-        private static bool Alarm => WorldState.InCombat || BossActive || (Settings.Plan ? lead != null : guns.Any(g => g.Facing >= MinFacing));
+        private static bool Alarm => WorldState.InCombat || BossActive || (Settings.Plan ? FreshLead : guns.Any(g => g.Facing >= MinFacing));
 
         private static bool Quiet => !Alarm && DamageControl.Level < 2 && !WorldState.Boarded;
 

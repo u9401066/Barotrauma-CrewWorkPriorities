@@ -51,7 +51,7 @@ namespace CrewWorkPriorities
             // Cover asked for someone working outside: the turrets that can reach that hostile, even a lone crawler.
             wanted.AddRange(guns.Where(g => Manable(g) && !wanted.Contains(g) && FieldsOfFire.Asked(g)));
             // 2.20.7: also the turrets that can aim at the lead threat, at any distance (manned before it comes in).
-            if (Settings.Plan && lead != null) { wanted.AddRange(guns.Where(g => Manable(g) && !wanted.Contains(g) && CoversLead(g, 0f))); }
+            if (Settings.Plan && FreshLead) { wanted.AddRange(guns.Where(g => Manable(g) && !wanted.Contains(g) && CoversLead(g, 0f))); }
             // Hostiles out of every turret's arc for a moment: keep the posts as they are.
             int target = wanted.Count == 0 ? posts.Count : Math.Min(Math.Min(wanted.Count, Math.Max(1, crew.Count - reserve)), Settings.CombatGunners);
             // A boss circles in and out of the arcs: the posts stay (a crisis still takes hands for the repairs).

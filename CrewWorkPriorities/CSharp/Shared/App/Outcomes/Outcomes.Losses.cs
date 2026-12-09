@@ -33,11 +33,18 @@ namespace CrewWorkPriorities
         private static readonly List<(string Name, string Mechanism)> deaths = new List<(string, string)>();
         /// <summary>Times a crew member went down this round.</summary>
         private static int downs;
+        /// <summary>
+        /// The next look is the round's first: rooms already flooded and crew already down (saved that way in a campaign) are
+        /// its baseline, not losses of this round, as a reactor counts only once seen with fuel.
+        /// </summary>
+        private static bool baseline = true;
 
-        /// <summary>Deaths and downs, flooded rooms, reactors out of fuel.</summary>
+        /// <summary>Deaths and downs, flooded rooms, reactors out of fuel; the round's first look only takes the baseline.</summary>
         private static void WatchLosses(double now)
         {
             int looked = 0;
+            bool first = baseline;
+            baseline = false;
             foreach (var c in crew)
             {
                 looked++;
@@ -51,12 +58,14 @@ namespace CrewWorkPriorities
                 bool isDown = c.IsUnconscious || c.IsIncapacitated;
                 if (!isDown) { down.Remove(c); continue; }
                 if (!down.Add(c)) { continue; }
+                if (first) { Audit.Count(Monitor, "開局已倒下（不算本回合）"); continue; }
                 downs++;
                 Audit.Note(Audit.Category.Casualty, PlayerWatch.IsHuman(c) ? Audit.Mechanism.Player : MechanismOf(c), $"倒下:{c.ID}", $"{c.Name} 倒下：{Describe(c)}");
             }
-            looked += WatchRooms();
+            looked += WatchRooms(first);
             looked += WatchFuel(now);
-            Audit.Watched(Monitor, "傷亡監看", looked);
+            // The input before any filter: the humans alive on the main sub (whatever their team), the rooms and reactors.
+            Audit.Watched(Monitor, "傷亡監看", looked, rawHumans + (looked - crew.Count));
         }
 
         /// <summary>
@@ -86,8 +95,11 @@ namespace CrewWorkPriorities
             return Config.IsManagedBot(c) ? MechanismOf(c) : Audit.Mechanism.Vanilla;
         }
 
-        /// <summary>Dry rooms of the main sub newly over half full: 【失手】 with who was idle; returns the rooms looked at.</summary>
-        private static int WatchRooms()
+        /// <summary>
+        /// Dry rooms of the main sub newly over half full: 【失手】 with who was idle; returns the rooms looked at. On the round's
+        /// first look (<paramref name="first"/>) a room already over half full is only remembered.
+        /// </summary>
+        private static int WatchRooms(bool first)
         {
             var main = Submarine.MainSub;
             if (main == null) { return 0; }
@@ -98,6 +110,7 @@ namespace CrewWorkPriorities
                 looked++;
                 if (h.WaterPercentage <= FloodedPercent) { continue; }
                 if (!flooded.Add(h)) { continue; }
+                if (first) { Audit.Count(Monitor, "開局已淹水（不算本回合）"); continue; }
                 string mechanism = Dispatch.On ? Audit.Mechanism.Dispatch : Audit.Mechanism.Vanilla;
                 Audit.Note(Audit.Category.Lost, mechanism, $"淹水:{h.ID}", $"{PlayerWatch.RoomName(h)} 淹過一半（{h.WaterPercentage:0}%）；當時閒著：{IdleWords()}");
             }
@@ -145,6 +158,7 @@ namespace CrewWorkPriorities
             fuelOutSince.Clear();
             deaths.Clear();
             downs = 0;
+            baseline = true;
         }
     }
 }

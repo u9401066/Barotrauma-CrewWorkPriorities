@@ -45,15 +45,18 @@ namespace CrewWorkPriorities
             public bool Designated;
             public string Text = "";
 
-            public Duty Duty => Kind switch
-            {
-                DamageControl.ThreatKind.Pool or DamageControl.ThreatKind.Buoyancy or DamageControl.ThreatKind.Crush => Duty.Seal,
-                DamageControl.ThreatKind.Power or DamageControl.ThreatKind.Meltdown => Duty.Power,
-                DamageControl.ThreatKind.Pumps => Duty.Pumps,
-                DamageControl.ThreatKind.Air => Duty.Air,
-                _ => Duty.Device
-            };
+            public Duty Duty => DutyFor(Kind);
         }
+
+        /// <summary>The duty a threat's job is (its leases' and open offer's work family, WorkKey.Family).</summary>
+        internal static Duty DutyFor(DamageControl.ThreatKind kind) => kind switch
+        {
+            DamageControl.ThreatKind.Pool or DamageControl.ThreatKind.Buoyancy or DamageControl.ThreatKind.Crush => Duty.Seal,
+            DamageControl.ThreatKind.Power or DamageControl.ThreatKind.Meltdown => Duty.Power,
+            DamageControl.ThreatKind.Pumps => Duty.Pumps,
+            DamageControl.ThreatKind.Air => Duty.Air,
+            _ => Duty.Device
+        };
 
         /// <summary>One bot that can be given a job.</summary>
         internal sealed class Hand

@@ -140,8 +140,8 @@ namespace CrewWorkPriorities
                 var manager = (bot.AIController as HumanAIController)?.ObjectiveManager;
                 var site = job.Item?.CurrentHull ?? job.Hull;
                 int target = job.Item?.ID ?? job.Hull?.ID ?? 0;
-                int first = (int)job.Duty * 16;
-                var key = new WorkKey(WorkKind.DamageDuty, target, book.Slot(bot, target, first, 16));
+                int first = (int)job.Duty * WorkKey.FamilySlots;
+                var key = new WorkKey(WorkKind.DamageDuty, target, book.Slot(bot, target, first, WorkKey.FamilySlots));
                 bool real = Fixes.RealClocks.On;
                 var offer = new WorkOffer(key, $"損管：{Name(job)}", "Dispatch", LeaseRules.ClassValue(WorkClass.Ship),
                     clock: DutyClock(job.Clock, real), siteHull: site?.ID ?? 0,

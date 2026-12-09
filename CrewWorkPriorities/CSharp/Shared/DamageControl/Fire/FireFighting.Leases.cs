@@ -37,7 +37,7 @@ namespace CrewWorkPriorities
         /// duty in the same second (a fire-team member isn't one of its hands), so the claim is asked again before they count as refused.
         /// </summary>
         private static readonly Dictionary<Character, double> yielding = new Dictionary<Character, double>();
-        /// <summary>Seconds a member refused for its duty stays on the team (uncounted) while the dispatch lets the duty go.</summary>
+        /// <summary>Seconds a member refused for its duty stays on the team (counted) while the dispatch lets the duty go.</summary>
         private const double YieldGrace = 2.5;
 
         /// <summary>The fire team's leases (the smoke check compares them with the team).</summary>
@@ -89,18 +89,44 @@ namespace CrewWorkPriorities
                 offers[bot] = offer;
                 var need = new FreeNeed(WorkKind.FireTeam, WorkClass.Ship, float.NaN, hull, TeamNeed.Flags, TeamNeed.Claims);
                 var verdict = book.Hold(bot, offer, need, "滅火隊（照 2.20.7 的挑選）", ExtinguishLoop(bot), () => Present(bot));
-                // Refused for the damage-control duty it holds: the dispatch gives that duty up this second; asked again next.
                 if (verdict != AdmitVerdict.Refuse) { yielding.Remove(bot); }
-                else if (Leases.CurrentOf(bot)?.Kind == WorkKind.DamageDuty && !yielding.ContainsKey(bot) && CountsLeases)
+                else if (CountsLeases && !yielding.ContainsKey(bot) && Leases.CurrentOf(bot) is BoardLease duty && duty.Kind == WorkKind.DamageDuty)
                 {
-                    yielding[bot] = Timing.TotalTime;
-                    Audit.Count(Audit.Mechanism.FireTeam, "被拒等損管放手");
-                    Journal.Verbose(Journal.Handover, $"滅火隊：{bot.Name} 還拿著損管任務（{book.RefusedWhy(bot) ?? "被拒"}）→ 損管會讓出來，先留在隊上（不算人手），下一秒再拿");
+                    RefusedForDuty(bot, offer, duty);
                 }
             }
             foreach (var gone in yielding.Keys.Where(b => !assigned.Contains(b)).ToList()) { yielding.Remove(gone); }
             foreach (var bot in offers.Keys.Where(b => !assigned.Contains(b)).ToList()) { offers.Remove(bot); }
         }
+
+        /// <summary>
+        /// A member refused for the damage-control duty it holds. The fire worth at least the duty without its stick (the
+        /// refusal was the stick or the tenure: a repair without a clock, a far fire on a short clock): it waits on the team,
+        /// counted, while the dispatch gives the duty up (a fire-team member isn't one of its hands), and asks again. The duty
+        /// worth more on its own (a breach on a shorter real clock): the board's refusal stands, and it leaves the team now,
+        /// before the dispatch, later this same second, would drop the duty for a member; another is recruited.
+        /// </summary>
+        private static void RefusedForDuty(Character bot, in WorkOffer fire, BoardLease duty)
+        {
+            string why = book.RefusedWhy(bot) ?? "被拒";
+            string clocks = $"火 {ClockWords(fire.Clock)}，{duty.Label} {ClockWords(duty.Offer.Clock)}";
+            if (LeaseRules.WorthOf(fire, ClearingHouse.Horizon) >= duty.Worth)
+            {
+                yielding[bot] = Timing.TotalTime;
+                Audit.Count(Audit.Mechanism.FireTeam, "被拒等損管放手");
+                Journal.Verbose(Journal.Handover, $"滅火隊：{bot.Name} 還拿著損管任務（{why}；{clocks}）→ 火不比它輕，損管會讓出來，先留在隊上，下一秒再拿");
+                return;
+            }
+            assigned.Remove(bot);
+            lost[bot] = Timing.TotalTime;
+            offers.Remove(bot);
+            teamComplete = false;
+            Audit.Count(Audit.Mechanism.FireTeam, "被拒換人（損管更急）");
+            Journal.Note(Journal.Handover, $"滅火隊：{bot.Name} 留在 {duty.Label}（{why}；{clocks}）→ 損管比較急，不入隊，另找人補上");
+        }
+
+        /// <summary>A clock in words ("40 秒"; "沒有時鐘").</summary>
+        private static string ClockWords(float clock) => float.IsNaN(clock) || float.IsInfinity(clock) ? "沒有時鐘" : $"{clock:0} 秒";
 
         /// <summary>The room a member's lease is about: the one it already has while it burns, else the nearest burning room it knows of.</summary>
         private static Hull TeamHull(Character bot)
@@ -191,9 +217,10 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 2.21.1 (4b): the members that count toward the team. With <see cref="CountsLeases"/>, a member whose claim was
         /// refused (it stays on work worth more) leaves the team, isn't picked again for <see cref="LostFor"/>, and another
-        /// is recruited; only members holding their lease count. One refused for the damage-control duty it held stays on the
-        /// team uncounted for <see cref="YieldGrace"/> (the dispatch lets the duty go for a fire-team member), and is asked again;
-        /// refused once more, it leaves. Off: every member, as in 2.21.0 (a refused one counted).
+        /// is recruited; only members holding their lease count. One refused for a damage-control duty the fire outweighs
+        /// stays on the team for <see cref="YieldGrace"/> (the dispatch lets the duty go for a fire-team member) and counts
+        /// meanwhile (no one is recruited in its place), and is asked again; refused once more, it leaves. Off: every member,
+        /// as in 2.21.0 (a refused one counted).
         /// </summary>
         private static int CountedMembers()
         {
@@ -211,7 +238,7 @@ namespace CrewWorkPriorities
                 Audit.Count(Audit.Mechanism.FireTeam, "被拒換人");
                 Journal.Note(Journal.Handover, $"滅火隊：{bot.Name} 沒拿到租約（{why}）→ 不算人手，另找人補上");
             }
-            return assigned.Count(b => book.Of(b) != null);
+            return assigned.Count(b => book.Of(b) != null || (yielding.TryGetValue(b, out double at) && now - at < YieldGrace));
         }
     }
 }

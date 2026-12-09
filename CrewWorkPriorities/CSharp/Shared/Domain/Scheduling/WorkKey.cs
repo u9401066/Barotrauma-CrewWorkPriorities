@@ -94,6 +94,21 @@ namespace CrewWorkPriorities
 
         /// <summary>2.21.1: the sub-key of an open, read-only offer (<see cref="WorkOffer.Advisory"/>: a damage-control threat nobody was sent to).</summary>
         public const int OpenSlot = 255;
+        /// <summary>Slots per family of a damage-control duty's leases (the dispatch's duty d uses d × 16 … d × 16 + 15).</summary>
+        public const int FamilySlots = 16;
+
+        /// <summary>The sub-key of an open offer of a work family (a damage-control duty; 0 for a fire): <see cref="OpenSlot"/> + family.</summary>
+        public static int OpenSub(int family) => OpenSlot + Math.Max(0, family);
+
+        /// <summary>The work family a sub-key names: an open offer's (sub − <see cref="OpenSlot"/>), else a duty slot's (sub ÷ <see cref="FamilySlots"/>).</summary>
+        public static int Family(int sub) => sub >= OpenSlot ? sub - OpenSlot : Math.Max(0, sub) / FamilySlots;
+
+        /// <summary>
+        /// A lease on <paramref name="held"/> does the work of <paramref name="open"/>: same kind and target, and for a
+        /// damage-control duty the same duty (<see cref="Family"/>: a pump duty in the room doesn't seal its breach).
+        /// </summary>
+        public static bool SameWork(WorkKey held, WorkKey open) =>
+            held.Kind == open.Kind && held.Target == open.Target && (held.Kind != WorkKind.DamageDuty || Family(held.Sub) == Family(open.Sub));
 
         /// <summary>Builds a key; publishers derive it from stable ids, never from list positions.</summary>
         public WorkKey(WorkKind kind, int target, int sub = 0)

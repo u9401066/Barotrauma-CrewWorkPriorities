@@ -6,7 +6,7 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// 2.21.1 (S1, &lt;DamageFixes openoffers&gt;): the damage-control threats nobody was sent to are on the work board's feed as
-    /// open, read-only offers (WorkOffer.Advisory, key Sub WorkKey.OpenSlot): a breach the dispatch found no hand for, a fire
+    /// open, read-only offers (WorkOffer.Advisory, key Sub WorkKey.OpenSub(duty)): a breach the dispatch found no hand for, a fire
     /// no team member holds. Nobody is granted them; the dispatch and the fire team still decide. The backlog and the
     /// clock watch see them, and the dispatch's plan line lists the jobs left without a hand. Off: 2.21.0 (only claimed
     /// work is on the feed).
@@ -99,7 +99,10 @@ namespace CrewWorkPriorities
             openBuilt[offer.Key] = offer;
         }
 
-        /// <summary>A threat's open offer: "破洞@壓載艙B" (sealing), "抽水@…", "製氧@…", "電力@…", "修理@…", with the threat's clock.</summary>
+        /// <summary>
+        /// A threat's open offer: "破洞@壓載艙B" (sealing), "抽水@…", "製氧@…", "電力@…", "修理@…", with the threat's clock. Its
+        /// sub-key names the duty (WorkKey.OpenSub): a pool and an idle pump in one room are two offers, not one.
+        /// </summary>
         private static WorkOffer OpenOffer(DamageControl.Threat t, Job job)
         {
             var hull = t.Hull ?? t.Item?.CurrentHull ?? t.Gaps?.Select(g => g.linkedTo.OfType<Hull>().FirstOrDefault()).FirstOrDefault(h => h != null);
@@ -113,7 +116,7 @@ namespace CrewWorkPriorities
                 Duty.Power => t.Kind == DamageControl.ThreatKind.Meltdown ? "反應爐過熱" : "電力",
                 _ => "修理",
             };
-            return new WorkOffer(new WorkKey(WorkKind.DamageDuty, target, WorkKey.OpenSlot), $"{what}@{where}", "Dispatch",
+            return new WorkOffer(new WorkKey(WorkKind.DamageDuty, target, WorkKey.OpenSub((int)job.Duty)), $"{what}@{where}", "Dispatch",
                 LeaseRules.ClassValue(WorkClass.Ship), clock: float.IsNaN(t.Clock) ? float.PositiveInfinity : t.Clock, siteHull: hull?.ID ?? 0,
                 cls: WorkClass.Ship, needs: job.Duty == Duty.Seal ? WorkNeeds.BothHands | WorkNeeds.Welder : WorkNeeds.None, ttl: 3f, floor: true, advisory: true);
         }
@@ -129,7 +132,7 @@ namespace CrewWorkPriorities
         /// is the fire team's ("FireFighting"), which decides who goes, so the clock watch names 滅火隊 as the mechanism.
         /// </summary>
         private static WorkOffer FireOffer(Hull hull) =>
-            new WorkOffer(new WorkKey(WorkKind.FireTeam, hull.ID, WorkKey.OpenSlot), $"火@{(HomeScope.PlaceOf(hull.Submarine) == HomePlace.Station ? "哨站" : "")}{Awareness.RoomName(hull)}",
+            new WorkOffer(new WorkKey(WorkKind.FireTeam, hull.ID, WorkKey.OpenSub(0)), $"火@{(HomeScope.PlaceOf(hull.Submarine) == HomePlace.Station ? "哨站" : "")}{Awareness.RoomName(hull)}",
                 "FireFighting", LeaseRules.ClassValue(WorkClass.Ship), clock: FireFighting.ClockFor(hull), siteHull: hull.ID, cls: WorkClass.Ship,
                 needs: WorkNeeds.BothHands, ttl: 3f, floor: true, advisory: true);
 

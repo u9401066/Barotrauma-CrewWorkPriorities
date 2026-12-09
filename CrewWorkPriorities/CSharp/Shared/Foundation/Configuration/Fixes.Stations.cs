@@ -14,7 +14,7 @@ namespace CrewWorkPriorities
         public static readonly Switch ContentCache = Add("StationFixes", "contentcache", true, "內容快取每回合重建");
         /// <summary>perf (P2): the restock pass's whole-item scans are cached or spread over seconds (the 47–165 ms hitches).</summary>
         public static readonly Switch RestockPerf = Add("StationFixes", "perf", true, "補貨不卡頓");
-        /// <summary>track (6b): a sonar contact keeps telling where to look for trackseconds; firing still needs a contact seen within 15 s.</summary>
+        /// <summary>track (6b): a sonar contact keeps telling where to look for trackseconds; firing, the alarm, a second gunner and the battle watch still need a contact seen within 15 s.</summary>
         public static readonly Switch Track = Add("StationFixes", "track", true, "聲納接觸記久一點");
         /// <summary>trackseconds: how long a contact tells where to look.</summary>
         public static readonly Number TrackSeconds = AddNumber("StationFixes", "trackseconds", 60f, 15f, 300f);

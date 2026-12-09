@@ -282,7 +282,7 @@ Used by: App/Outcomes, Board/Journal, Board/Leases, Board/Minds, Board/Roster, B
 
 Uses: Board/Leases, Board/Roster, Board/Runtime, Domain/Scheduling, Foundation/Configuration, Foundation/Diagnostics
 
-Used by: App, Board/Leases, Board/Minds, Board/Runtime, Combat/Turrets, DamageControl/Doors, DamageControl/Reactor, Dev, Escort/Order, Logistics/DivingGear, Logistics/Refuel, Medical/FirstAid, Navigation/Helm, Teamwork/Assistance, Work/Priorities, Work/RosterSweep
+Used by: App, App/Outcomes, Board/Feed, Board/Leases, Board/Minds, Board/Runtime, Combat/Turrets, DamageControl/Doors, DamageControl/Fire, DamageControl/Reactor, Dev, Escort/Order, Logistics/DivingGear, Logistics/Refuel, Medical/FirstAid, Navigation/Helm, Teamwork/Assistance, Work/Priorities, Work/RosterSweep
 
 ### Board/Feed
 
@@ -291,12 +291,13 @@ Used by: App, Board/Leases, Board/Minds, Board/Runtime, Combat/Turrets, DamageCo
 | `FeedEntry` | The feed's record of one task: its latest offer and when it was first and last heard. |  |
 | `FeedEvent` | What changed on the feed (delivered to subscribers in their fixed order: board, minds, journal, probes). |  |
 | `FeedState` | Where a task stands on the board. |  |
+| `OpenWork` | An offer (above all an open, read-only one: a damage-control threat or a fire nobody was sent to) is carried by whoever does its work: a lease of the same work (`WorkKey.SameWork`: kind and target, and the duty of a damage-control duty: a pump duty or a fire fighter in the room doesn't seal its breach), a bot whose current work aims at it (vanilla: the burning room for a fire, its item, its patient, a breach of its room for a weld), or a player seen on it (welding there, at its device, holding an extinguisher in the burning room). |  |
 | `WorkFeed` | The crew work board's intake (DESIGN C): features publish the work they found, keyed and idempotent (the same offer twice is one task), and republish it every scan; a task not heard for its TTL expires. In-process, single-threaded (the game thread, from the 1 Hz board tick and the features' own updates), no persistence. |  |
 | `WorkOutcome` | How a publisher resolves its task. |  |
 
-Uses: Board/Journal, Board/Leases, Board/Runtime, Domain/Scheduling, Foundation/Diagnostics
+Uses: Board/Execution, Board/Journal, Board/Leases, Board/Roster, Board/Runtime, Domain/Scheduling, Foundation/Diagnostics
 
-Used by: App/Outcomes, Board/Journal, Board/Leases, Board/Minds, Board/Roster, Board/Runtime, Combat/Turrets, DamageControl/Dispatch, DamageControl/Reactor, Dev, Medical/BuddyAid, Medical/Casualty, Medical/FirstAid, Navigation/Helm, Teamwork/Assistance
+Used by: App/Outcomes, Board/Journal, Board/Leases, Board/Minds, Board/Roster, Board/Runtime, Combat/Turrets, DamageControl/Dispatch, DamageControl/Fire, DamageControl/Reactor, Dev, Medical/BuddyAid, Medical/Casualty, Medical/FirstAid, Navigation/Helm, Teamwork/Assistance
 
 ### Board/Journal
 
@@ -314,7 +315,7 @@ Used by: App, App/Outcomes, App/Reports, Board/Chart, Board/Feed, Board/Leases, 
 | Class | What it does | Registers |
 |---|---|---|
 | `BoardLease` | One live lease: a bot's claim on a task that keeps proving itself by presence (its objective alive, or its owner's own presence test) and expires when it doesn't. Players never hold one. |  |
-| `Leases` (4 files) | The lease table (DESIGN F): who holds which task, granted either by the clearing house (board-solved kinds) or on an owner's request (owner-solved kinds: the gunnery planner, the caregiver order), arbitrated against what the bot already holds; heartbeats, park and resume, expiry, tethers, and a journal line for every change. |  |
+| `Leases` (5 files) | The lease table (DESIGN F): who holds which task, granted either by the clearing house (board-solved kinds) or on an owner's request (owner-solved kinds: the gunnery planner, the caregiver order), arbitrated against what the bot already holds; heartbeats, park and resume, expiry, tethers, and a journal line for every change. |  |
 
 Uses: Board/Chart, Board/Execution, Board/Feed, Board/Journal, Board/Minds, Board/Roster, Board/Runtime, Crew/Situation, Crew/Speech, Domain/Mind, Domain/Scheduling, Foundation/Configuration, Foundation/Diagnostics
 
@@ -345,7 +346,7 @@ Used by: App, App/Outcomes, Board/Journal, Board/Leases, Board/Roster, Board/Run
 
 Uses: Board/Chart, Board/Feed, Board/Journal, Board/Leases, Board/Minds, Board/Runtime, Crew/HomeScope, Crew/Situation, Domain/Scheduling, Foundation/Configuration, Foundation/Diagnostics, Foundation/Items
 
-Used by: App, App/Outcomes, Board/Execution, Board/Journal, Board/Leases, Board/Minds, Board/Runtime, Combat/AmmoStock, Combat/Armory, Combat/Husks, Combat/Turrets, DamageControl/Dispatch, DamageControl/Doors, DamageControl/Fire, DamageControl/Foam, DamageControl/Reactor, DamageControl/Repairs, Dev, Duties/Investigation, Escort/Order, Logistics/DivingGear, Logistics/Empties, Logistics/Ownership, Logistics/Recharge, Logistics/Refuel, Logistics/Storage, Logistics/Upkeep, Medical/BuddyAid, Medical/Casualty, Medical/Efficacy, Medical/FirstAid, Medical/Knowledge, Medical/Neurotrauma, Medical/OutsideRescue, Medical/Rounds, Medical/Supplies, Medical/Surgery, Navigation/Doorways, Navigation/Helm, Teamwork/Assistance, Teamwork/Lending, Work/Fabrication, Work/RosterSweep, Work/Scheduling
+Used by: App, App/Outcomes, Board/Execution, Board/Feed, Board/Journal, Board/Leases, Board/Minds, Board/Runtime, Combat/AmmoStock, Combat/Armory, Combat/Husks, Combat/Turrets, DamageControl/Dispatch, DamageControl/Doors, DamageControl/Fire, DamageControl/Foam, DamageControl/Reactor, DamageControl/Repairs, Dev, Duties/Investigation, Escort/Order, Logistics/DivingGear, Logistics/Empties, Logistics/Ownership, Logistics/Recharge, Logistics/Refuel, Logistics/Storage, Logistics/Upkeep, Medical/BuddyAid, Medical/Casualty, Medical/Efficacy, Medical/FirstAid, Medical/Knowledge, Medical/Neurotrauma, Medical/OutsideRescue, Medical/Rounds, Medical/Supplies, Medical/Surgery, Navigation/Doorways, Navigation/Helm, Teamwork/Assistance, Teamwork/Lending, Work/Fabrication, Work/RosterSweep, Work/Scheduling
 
 ### Board/Runtime
 
@@ -772,7 +773,7 @@ Used by: Combat/Boarding, DamageControl/Assessment, DamageControl/Fire, DamageCo
 | `FireFighting` (3 files) | Fire alarm. Vanilla bots only fight fires they have seen themselves, at whatever rank the task has, so repairs, the reactor or their own burns win and they walk past extinguishers while the fire spreads. Every burning room the crew knows about (`Awareness`) is passed on to the managed crew who know it, and enough fire-fighters (nearest, already at it or holding an extinguisher first) put it out ahead of routine work. It's a team: at least two, and no more than there are extinguishers with something in them. Once it's complete the rest of the crew stays at its work instead of running for an extinguisher too (unless the fire is in its own room). 2.20.6: home's fires, our station's too while it is joined (a fire is life-critical work wherever it is at home, so it is not held behind the sub's); `Active` keeps meaning a fire aboard the sub. | 滅火, reset, `<FireTeam>`, 2 patches |
 | `FireSafety` (11 files) | 火場安全 (fire safety). Vanilla bots fighting a fire leave fire out of every room's safety, stand inside the flames' reach to spray (the distance is measured to the fire's left edge) and never weigh their own burns, so a growing fire burns them down where they stand; finding safety doesn't get them out either. Managed bots spray from outside the flames' reach, go only to fires they can win and stand clear of, are taken out by CWP itself (`AIObjectiveLeaveFire`) when they stay in the flames too long or wouldn't hold out on the way out, stay out a while after, leave the downed in the flames to the fire team, and shut the doors on a fire they can't win. An overheating reactor whose controls are in the flames is touched and left to its automatic control, or run with the hand staying at it while that still stops a meltdown in time and the hand holds out (`Meltdown`). | 火場安全, tick, reset, `<FireSafety>`, 6 patches |
 
-Uses: Board/Journal, Board/Leases, Board/Roster, Board/Runtime, Crew/Awareness, Crew/HomeScope, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Doors, DamageControl/Reactor, Domain/Fire, Domain/Scheduling, Escort/Objective, Escort/Order, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Foundation/Profiles, Hauling/Haul, Logistics/DivingGear, Logistics/Equipment, Logistics/Storage, Medical/BuddyAid, Medical/Casualty, Medical/FirstAid, Medical/OutsideRescue, Medical/Supplies, Medical/Triage, Navigation/Doorways, Navigation/Stuck, Work/Loadout, Work/RosterSweep, Work/Scheduling
+Uses: Board/Execution, Board/Feed, Board/Journal, Board/Leases, Board/Roster, Board/Runtime, Crew/Awareness, Crew/HomeScope, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Doors, DamageControl/Reactor, Domain/Fire, Domain/Scheduling, Escort/Objective, Escort/Order, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Foundation/Profiles, Hauling/Haul, Logistics/DivingGear, Logistics/Equipment, Logistics/Storage, Medical/BuddyAid, Medical/Casualty, Medical/FirstAid, Medical/OutsideRescue, Medical/Supplies, Medical/Triage, Navigation/Doorways, Navigation/Stuck, Work/Loadout, Work/RosterSweep, Work/Scheduling
 
 Used by: App, App/Reports, Combat/AmmoStock, Combat/Turrets, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Doors, DamageControl/Reactor, DamageControl/Repairs, Dev, Escort/Order, Exploration/Hazards, Logistics/Departure, Logistics/DivingGear, Logistics/Empties, Logistics/Refuel, Logistics/Storage, Logistics/Upkeep, Medical/Casualty, Medical/FirstAid, Medical/OutsideRescue, Medical/Rounds, Medical/Supplies, Navigation/Doorways, Teamwork/SubAlert, Work/Priorities, Work/Scheduling
 
@@ -1196,7 +1197,7 @@ Used by: App
 |---|---|---|
 | `Outcomes` (6 files) | 結果監看 (2.21.1, P1): the round's opening line (version, sub, bots and players, every switch) and its closing report ("[CWP 回合]" lines and the ASCII "[CWP RESULT] v=… lc_fail=… lost=… exc=… perf_max=…"), the clock-without-a-holder monitor (1e) and the outcome audit (1f: losses, casualties, orders not followed, duplicated work). Read-only: it never changes what a bot does; every line names the mechanism that acted (`Audit.Mechanism`). | 結果監看, reset |
 
-Uses: Board/Chart, Board/Feed, Board/Journal, Board/Leases, Board/Minds, Board/Roster, Board/Runtime, Crew/Situation, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Reactor, Dev, Domain/Scheduling, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules
+Uses: Board/Chart, Board/Execution, Board/Feed, Board/Journal, Board/Leases, Board/Minds, Board/Roster, Board/Runtime, Crew/Situation, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Reactor, Dev, Domain/Scheduling, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules
 
 Used by: App
 

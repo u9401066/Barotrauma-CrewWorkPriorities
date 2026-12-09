@@ -125,12 +125,13 @@ namespace CrewWorkPriorities
             if (lease.State == LeaseState.Parked)
             {
                 // 2.21.1 (4d, B5): the rules' value is still recorded while parked (only recorded), so resuming compares with the latest.
-                if (Fixes.Budget.On) { lease.LastRuled = ruled; }
+                if (Fixes.Budget.On) { lease.LastRuled = ruled; lease.LastVanilla = vanilla; }
                 if (!Capped(lease) || ruled <= ParkedCap) { return false; }
                 priority = ParkedCap;
                 return true;
             }
             lease.LastRuled = ruled;
+            lease.LastVanilla = vanilla;
             if (ruled <= 0f || spec.Band == null) { return false; }
             float band = spec.Band(lease, objective, ruled);
             if (float.IsNaN(band)) { return false; }
@@ -203,6 +204,29 @@ namespace CrewWorkPriorities
         {
             var current = (bot?.AIController as HumanAIController)?.ObjectiveManager?.CurrentObjective;
             return objective != null && current != null && (current == objective || Contains(current, objective));
+        }
+
+        /// <summary>
+        /// What an objective's work aims at now, down its current sub-objectives: a repair's item, a leak, a fire's room, an
+        /// operated item, a patient; null: nothing known (idle, or a step that names no target). The arrival watchdog asks it
+        /// of a shared loop (on this lease's target or another?) and the outcome monitors of each bot's current objective.
+        /// </summary>
+        internal static Entity AimOf(AIObjective objective)
+        {
+            for (int depth = 0; objective != null && depth < 8; depth++)
+            {
+                switch (objective)
+                {
+                    case AIObjectiveIdle: return null;
+                    case AIObjectiveRepairItem repair: return repair.Item;
+                    case AIObjectiveFixLeak fix: return fix.Leak;
+                    case AIObjectiveExtinguishFire fire: return fire.targetHull;
+                    case AIObjectiveOperateItem operate when operate.Component?.Item is Item item: return item;
+                    case AIObjectiveRescue rescue when rescue.Target != null && rescue.Target != rescue.character: return rescue.Target;
+                }
+                objective = objective.CurrentSubObjective;
+            }
+            return null;
         }
 
         /// <summary>Drops one lease's binding (its end, or the owner retargeting it).</summary>

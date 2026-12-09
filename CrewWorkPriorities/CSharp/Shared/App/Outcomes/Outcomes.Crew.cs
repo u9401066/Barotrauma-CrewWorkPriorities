@@ -1,4 +1,4 @@
-// 2.21.1 (Q1): the crew as the monitors read it once a second, the deliberately simple "idle" test (no Roster), what a bot's
+// 2.21.1 (Q1): the crew as the monitors read it once a second, the deliberately simple "idle" test (orders apart), what a bot's
 // current work aims at, a crew member in words for loss lines, and which mechanism a lease belongs to.
 using Barotrauma;
 using System.Collections.Generic;
@@ -26,14 +26,21 @@ namespace CrewWorkPriorities
         private static readonly List<Character> crew = new List<Character>();
         /// <summary>Managed bots alive this second.</summary>
         private static readonly List<Character> bots = new List<Character>();
-        /// <summary>The idle bots this second (<see cref="IsIdle"/>).</summary>
+        /// <summary>The idle bots this second (<see cref="IsIdle"/>): the ones the clock watch's nearest-idle walk may name.</summary>
         private static readonly List<Character> idle = new List<Character>();
+        /// <summary>Bots idle under a player's order this second (a standing order with nothing to do): shown apart, never "free".</summary>
+        private static readonly List<Character> idleOrdered = new List<Character>();
         /// <summary>Players of the crew this second.</summary>
         private static readonly List<Character> players = new List<Character>();
         /// <summary>What each aboard bot's current work aims at (a breach, an item, a patient, a room) this second.</summary>
         private static readonly Dictionary<Entity, Character> aims = new Dictionary<Entity, Character>();
         /// <summary>Each crew member's last state while alive.</summary>
         private static readonly Dictionary<Character, Snapshot> snapshots = new Dictionary<Character, Snapshot>();
+        /// <summary>
+        /// The monitors' inputs before any filter (the miswiring flag "看了 0 件（輸入 N 件）"): AI-driven humans alive on the
+        /// main sub itself, players alive, and humans alive on the main sub, whatever their team or management.
+        /// </summary>
+        private static int rawBots, rawPlayers, rawHumans;
 
         /// <summary>Reads the crew: the lists above, the aims and the snapshots.</summary>
         private static void ReadCrew(double now)
@@ -41,18 +48,31 @@ namespace CrewWorkPriorities
             crew.Clear();
             bots.Clear();
             idle.Clear();
+            idleOrdered.Clear();
             players.Clear();
             aims.Clear();
+            rawBots = rawPlayers = rawHumans = 0;
+            var main = Submarine.MainSub;
             foreach (var c in Character.CharacterList)
             {
-                if (c == null || c.Removed || !c.IsHuman || !c.IsOnPlayerTeam) { continue; }
+                if (c == null || c.Removed || !c.IsHuman) { continue; }
+                if (!c.IsDead)
+                {
+                    if (PlayerWatch.IsHuman(c)) { rawPlayers++; }
+                    if (c.Submarine != null && c.Submarine == main)
+                    {
+                        rawHumans++;
+                        if (c.IsBot && c.AIController is HumanAIController) { rawBots++; }
+                    }
+                }
+                if (!c.IsOnPlayerTeam) { continue; }
                 crew.Add(c);
                 if (c.IsDead) { continue; }
                 if (PlayerWatch.IsHuman(c)) { players.Add(c); }
                 if (!Config.IsManagedBot(c)) { continue; }
                 bots.Add(c);
-                if (IsIdle(c)) { idle.Add(c); }
-                if (Aboard(c) && AimOf(Manager(c)) is Entity aim && !aims.ContainsKey(aim)) { aims[aim] = c; }
+                if (IsIdle(c)) { (Roster.Ordered(Manager(c)) ? idleOrdered : idle).Add(c); }
+                if (Aboard(c) && Executor.AimOf(Manager(c)?.CurrentObjective) is Entity aim && !aims.ContainsKey(aim)) { aims[aim] = c; }
             }
             foreach (var c in crew)
             {
@@ -71,9 +91,11 @@ namespace CrewWorkPriorities
             crew.Clear();
             bots.Clear();
             idle.Clear();
+            idleOrdered.Clear();
             players.Clear();
             aims.Clear();
             snapshots.Clear();
+            rawBots = rawPlayers = rawHumans = 0;
         }
 
         /// <summary>The bot's objective manager (null: not a human AI).</summary>
@@ -87,9 +109,10 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Idle, deliberately simple and without the roster: a conscious managed bot aboard whose current objective is none or
-        /// vanilla's idle. An order doesn't make it busy by itself: a standing loop order with nothing to do (priority 0) leaves
-        /// vanilla's idle current, and an order being carried out is the current objective itself.
+        /// Idle, deliberately simple and without the roster's other claims: a conscious managed bot aboard whose current
+        /// objective is none or vanilla's idle. A standing loop order with nothing to do (priority 0) leaves vanilla's idle
+        /// current; such a bot is idle but not free (the roster, the dispatch and the fire team never take an ordered bot),
+        /// so ReadCrew lists it apart (<see cref="idleOrdered"/>) and the clock watch never names it as the nearest idle bot.
         /// </summary>
         private static bool IsIdle(Character c)
         {
@@ -99,29 +122,16 @@ namespace CrewWorkPriorities
             return m.CurrentObjective == null || m.CurrentObjective is AIObjectiveIdle;
         }
 
-        /// <summary>What the bot's current work aims at: a repair's item, a leak, a fire's room, an operated item, a patient; null: nothing.</summary>
-        private static Entity AimOf(AIObjectiveManager manager)
+        /// <summary>
+        /// The idle bots' names ("Bot1、Bot2"; "沒有"), at most four, then the ones idle under a player's order apart
+        /// ("Bot3（有命令）"): idle but not free for any mechanism.
+        /// </summary>
+        private static string IdleWords()
         {
-            var objective = manager?.CurrentObjective;
-            for (int depth = 0; objective != null && depth < 8; depth++)
-            {
-                switch (objective)
-                {
-                    case AIObjectiveIdle: return null;
-                    case AIObjectiveRepairItem repair: return repair.Item;
-                    case AIObjectiveFixLeak fix: return fix.Leak;
-                    case AIObjectiveExtinguishFire fire: return fire.targetHull;
-                    case AIObjectiveOperateItem operate when operate.Component?.Item is Item item: return item;
-                    case AIObjectiveRescue rescue when rescue.Target != null && rescue.Target != rescue.character: return rescue.Target;
-                }
-                objective = objective.CurrentSubObjective;
-            }
-            return null;
+            string free = idle.Count == 0 ? "沒有" : string.Join("、", idle.Take(4).Select(c => c.Name)) + (idle.Count > 4 ? $" 等 {idle.Count} 人" : "");
+            if (idleOrdered.Count == 0) { return free; }
+            return free + "；" + string.Join("、", idleOrdered.Take(3).Select(c => $"{c.Name}（有命令）")) + (idleOrdered.Count > 3 ? $" 等 {idleOrdered.Count} 人" : "");
         }
-
-        /// <summary>The idle bots' names ("Bot1、Bot2"; "沒有"), at most four.</summary>
-        private static string IdleWords() =>
-            idle.Count == 0 ? "沒有" : string.Join("、", idle.Take(4).Select(c => c.Name)) + (idle.Count > 4 ? $" 等 {idle.Count} 人" : "");
 
         /// <summary>What a crew member is doing, in the journal's words ("修理配電箱", "閒著"; a player: what PlayerWatch sees).</summary>
         private static string DoingWords(Character c)

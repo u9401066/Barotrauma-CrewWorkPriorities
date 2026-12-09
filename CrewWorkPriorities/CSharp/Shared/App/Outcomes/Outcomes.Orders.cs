@@ -52,7 +52,8 @@ namespace CrewWorkPriorities
                     $"{bot.Name} 收到命令「{Journal.Describe(order)}」{now - o.Since:0} 秒後還在做「{doing}」（命令 p={order.Priority:0.#}，目前 p={current?.Priority ?? 0f:0.#}）");
             }
             foreach (var gone in orders.Keys.Where(b => !bots.Contains(b)).ToList()) { orders.Remove(gone); }
-            Audit.Watched(Monitor, "命令監看", looked);
+            // The input before any filter (AI-driven humans alive on the main sub): no managed bot read with bots aboard is miswiring.
+            Audit.Watched(Monitor, "命令監看", looked, rawBots);
         }
 
         /// <summary>The duplicate monitor: each player welding a breach or tending a patient, against the bots' current aims.</summary>
@@ -76,7 +77,8 @@ namespace CrewWorkPriorities
                 Audit.Note(Audit.Category.Duplicate, MechanismOf(bot), $"重複:{bot.ID}:{target.ID}", $"{bot.Name} 和玩家 {p.Name} 同時在{what}（{now - since:0} 秒）");
             }
             foreach (var key in shared.Keys.Where(k => !sharedNow.Contains(k)).ToList()) { shared.Remove(key); }
-            Audit.Watched(Monitor, "重複監看", players.Count + aims.Count);
+            // One case per player (its weld or patient against the bots' aims); the input: every player alive, before the team filter.
+            Audit.Watched(Monitor, "重複監看", players.Count, rawPlayers);
         }
 
         /// <summary>Forgets the orders and the shared targets.</summary>

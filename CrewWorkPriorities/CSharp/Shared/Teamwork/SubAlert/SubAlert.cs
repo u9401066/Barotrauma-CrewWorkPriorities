@@ -230,8 +230,9 @@ namespace CrewWorkPriorities
             {
                 level = System.Math.Max(level, 1);
                 parts.Add($"破洞 {DamageControl.Breaches} 個{(DamageControl.FloodedRooms > 0 ? $"、淹水 {DamageControl.FloodedRooms} 間" : "")}");
-                AddFacts(facts, Awareness.Kind.Breach, DamageControl.KnownBreaches);
             }
+            // The breaches are told at every level (a crisis says only "危急" aloud, but whoever hears it learns them too).
+            if (DamageControl.Breaches > 0) { AddFacts(facts, Awareness.Kind.Breach, DamageControl.KnownBreaches); }
             if (FireFighting.Active)
             {
                 level = System.Math.Max(level, 1);

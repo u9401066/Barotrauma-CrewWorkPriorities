@@ -6,7 +6,7 @@ namespace CrewWorkPriorities
     {
         /// <summary>catchup (6a): a crewmate who comes to (or puts the headset back on, or comes in range) learns what was broadcast meanwhile.</summary>
         public static readonly Switch Catchup = Add("KnowingFixes", "catchup", true, "醒來補聽無線電");
-        /// <summary>alerttell (option A): the sub alert said on the radio counts as telling: the speaker and every crewmate who receives it learn the news (the player still hears the truth).</summary>
+        /// <summary>alerttell (option A): the sub alert said on the radio counts as telling: the speaker and every crewmate who receives it learn the news, the breaches also in a crisis (the player still hears the truth).</summary>
         public static readonly Switch AlertTell = Add("KnowingFixes", "alerttell", true, "船況通報算告知");
         /// <summary>parasite (6d'): the sub alert names the infected only above the parasite's ShowIconToOthersThreshold (no longer from 5 %).</summary>
         public static readonly Switch Parasite = Add("KnowingFixes", "parasite", true, "寄生蟲照原版門檻");

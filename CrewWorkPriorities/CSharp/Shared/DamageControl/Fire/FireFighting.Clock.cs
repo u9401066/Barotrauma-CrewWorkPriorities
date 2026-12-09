@@ -76,7 +76,8 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The room's proxy clock: per flame, the seconds its edges need to reach each open doorway it overlaps in height,
         /// each item that explodes or critical device that burns (vanilla's item range √width × 10 beyond the edge), each
-        /// person but the fire team's members on their feet (the flames' damage range); the earliest, within [10 s, fireclockmax].
+        /// person the fire threatens (the flames' damage range; not the fire team's members on their feet, nor anyone
+        /// fighting it: <see cref="Fighting"/>); the earliest, within [10 s, fireclockmax].
         /// </summary>
         private static float ProxyClock(Hull hull, out string what)
         {
@@ -117,8 +118,10 @@ namespace CrewWorkPriorities
                 }
                 foreach (var c in Character.CharacterList)
                 {
-                    // The team stands by the flames on purpose: not what the fire threatens (the downed of the team still are).
-                    if (c.Removed || c.IsDead || !c.IsHuman || c.CurrentHull != hull || (assigned.Contains(c) && !c.IsIncapacitated)) { continue; }
+                    // The team stands by the flames on purpose: not what the fire threatens (the downed of the team still are);
+                    // nor is anyone fighting it, on the team or not: a player or a bot with an extinguisher in hand, or a bot
+                    // vanilla has on this room's fire (a fire being fought isn't a reason to pull more hands).
+                    if (c.Removed || c.IsDead || !c.IsHuman || c.CurrentHull != hull || (assigned.Contains(c) && !c.IsIncapacitated) || Fighting(c, hull)) { continue; }
                     float x = c.WorldPosition.X;
                     Consider(FireClock.Apart(left, right, x, x) - fs.DamageRange, FireReach.Person, c.Name);
                 }
@@ -126,6 +129,18 @@ namespace CrewWorkPriorities
             float clock = FireClock.Clamp(best, Fixes.FireClockMax.Value);
             what = reach == FireReach.Nothing || best > clock ? $"{FireClock.Verb(FireReach.Nothing)}，取上限" : $"{FireClock.Verb(reach)} {name}";
             return clock;
+        }
+
+        /// <summary>
+        /// The person is fighting this room's fire, not threatened by it: on its feet with an extinguisher in hand (a player
+        /// or any bot), or a bot whose current work vanilla aims at this room's fire.
+        /// </summary>
+        private static bool Fighting(Character c, Hull hull)
+        {
+            if (c.IsIncapacitated) { return false; }
+            if (OpenWork.Extinguishing(c)) { return true; }
+            var current = (c.AIController as HumanAIController)?.ObjectiveManager?.CurrentObjective;
+            return current != null && Executor.AimOf(current) == hull;
         }
 
         /// <summary>The items in the burning rooms that matter to the clock: ones that explode in a fire, critical devices that burn (not in a fireproof container, not carried).</summary>

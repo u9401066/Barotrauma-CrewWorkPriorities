@@ -9,12 +9,14 @@ namespace CrewWorkPriorities
     /// <summary>
     /// 時鐘沒人扛 (I1): every running loss clock should have someone on it while someone is free. Candidates are the live
     /// feed's Critical or Floor offers with a finite clock (Q3's open read-only offers included) and damage control's threats
-    /// with a clock within the dispatch's horizon (one per target by the open offers' rule, unless the feed already has that
-    /// target), never a Blocked entry nor a cover request (it protects work watched on its own entry). One is carried
-    /// by a lease on its key, or on the same kind and target (an open offer: any damage-control lease on its target or room),
-    /// by a dispatch duty on it, by a bot whose current work aims at it (vanilla), or by a player seen on it. Without a holder
-    /// it alarms at the earlier of (a) ParkAfter + ExpireAfter of its class + 5 s, (b) after 3 s, the clock left shorter
-    /// than the nearest idle bot's walk + 15 s. One red line per key per round, naming the offer's source as the mechanism.
+    /// with a clock within the dispatch's horizon (one per target by the open offers' rule, unless the feed already has a
+    /// damage-control duty of the same duty on that target), never a Blocked entry nor a cover request (it protects work
+    /// watched on its own entry). One is carried by whoever does its work (OpenWork: a lease of the same work, a bot whose
+    /// current work aims at it, a player seen on it; never a lease of other work in the same room), and a threat also by a
+    /// dispatch duty of its duty. Without a holder it alarms at the earlier of (a) ParkAfter + ExpireAfter of its class
+    /// + 5 s, (b) after 3 s, the clock left shorter than the nearest idle bot's walk + 15 s (a bot idle under a player's
+    /// order is no candidate: no mechanism may take it). One red line per key per round, naming the offer's source as the
+    /// mechanism, and for a threat the dispatch while it runs, else vanilla ("損管未啟動").
     /// </summary>
     internal static partial class Outcomes
     {
@@ -29,8 +31,8 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<string, double> unheldSince = new Dictionary<string, double>();
         /// <summary>The candidates seen this second (the others are forgotten).</summary>
         private static readonly HashSet<string> seenClocks = new HashSet<string>();
-        /// <summary>Targets the feed covered this second (a threat on one of them is not looked at again).</summary>
-        private static readonly HashSet<int> feedTargets = new HashSet<int>();
+        /// <summary>Damage-control duties the feed covered this second (target, duty): a threat of that duty there is not looked at again.</summary>
+        private static readonly HashSet<(int Target, int Duty)> feedDuties = new HashSet<(int, int)>();
         /// <summary>The rooms of the threat being looked at (scratch, reused: no allocation per threat and second).</summary>
         private static readonly HashSet<int> threatRooms = new HashSet<int>();
         /// <summary>Threats already looked at this second (one per kind and target).</summary>
@@ -41,7 +43,7 @@ namespace CrewWorkPriorities
         {
             int looked = 0;
             seenClocks.Clear();
-            feedTargets.Clear();
+            feedDuties.Clear();
             threatsSeen.Clear();
             foreach (var e in WorkFeed.Live())
             {
@@ -51,26 +53,33 @@ namespace CrewWorkPriorities
                 // A cover request carries the clock of the work it protects (coverclass) but loses nothing of its own: that
                 // work's clock is watched on its own entry (by whoever holds it), so the request is never a candidate.
                 if (o.Key.Kind == WorkKind.Cover) { continue; }
-                if (o.Key.Target != 0) { feedTargets.Add(o.Key.Target); }
+                if (o.Key.Kind == WorkKind.DamageDuty && o.Key.Target != 0) { feedDuties.Add((o.Key.Target, WorkKey.Family(o.Key.Sub))); }
                 var site = Leases.HullOf(o.SiteHull);
                 float left = o.Clock - (float)(now - e.LastHeard);
                 // A dispatch duty beyond the dispatch's horizon has no clock for damage control (the same rule as the threats below).
                 if (o.Key.Kind == WorkKind.DamageDuty && left > Dispatch.Settings.Horizon) { continue; }
                 string label = string.IsNullOrEmpty(o.Label) ? WorkKinds.Label(o.Key.Kind) : o.Label;
-                Consider($"feed:{o.Key}", CarriesOffer(o, site), now, o.Class, left, site, label, SourceWords(o));
+                Consider($"feed:{o.Key}", CarriesOffer(o), now, o.Class, left, site, label, SourceWords(o));
             }
+            // Threats exist in peacetime too (one breach): the dispatch acts on them only while it runs, else vanilla's own AI.
+            bool dispatching = Dispatch.On;
+            string threatMechanism = dispatching ? Audit.Mechanism.Dispatch : Audit.Mechanism.Vanilla;
             foreach (var t in DamageControl.Threats)
             {
                 looked++;
                 // Beyond the dispatch's horizon damage control itself counts a threat as having no clock.
                 if (float.IsInfinity(t.Clock) || float.IsNaN(t.Clock) || t.Clock > Dispatch.Settings.Horizon) { continue; }
-                // The open offer's own target rule (item, room, else the main sub): a buoyancy threat on the feed isn't seen twice.
+                // The open offer's own target rule (item, room, else the main sub) and duty: a threat whose open offer or
+                // duty is on the feed isn't seen twice; another duty on the same room is (a pool and an idle pump).
                 int target = Dispatch.OpenTarget(t);
-                if ((target != 0 && feedTargets.Contains(target)) || !threatsSeen.Add((t.Kind, target))) { continue; }
+                int duty = (int)Dispatch.DutyFor(t.Kind);
+                if ((target != 0 && feedDuties.Contains((target, duty))) || !threatsSeen.Add((t.Kind, target))) { continue; }
                 var site = t.Item?.CurrentHull ?? t.Hull ?? t.Gaps?.SelectMany(g => g.linkedTo.OfType<Hull>()).FirstOrDefault();
-                Consider($"threat:{t.Kind}:{target}", CarriesThreat(t), now, WorkClass.Ship, t.Clock, site, ThreatWords(t), Audit.Mechanism.Dispatch);
+                string label = dispatching ? ThreatWords(t) : $"{ThreatWords(t)}（損管未啟動）";
+                Consider($"threat:{t.Kind}:{target}", CarriesThreat(t), now, WorkClass.Ship, t.Clock, site, label, threatMechanism);
             }
             foreach (var key in unheldSince.Keys.Where(k => !seenClocks.Contains(k)).ToList()) { unheldSince.Remove(key); }
+            // Its count is its own source (every live feed entry and threat, before any filter): 0 is a calm round.
             Audit.Watched(Monitor, "時鐘監看", looked);
         }
 
@@ -79,7 +88,7 @@ namespace CrewWorkPriorities
         {
             unheldSince.Clear();
             seenClocks.Clear();
-            feedTargets.Clear();
+            feedDuties.Clear();
             threatsSeen.Clear();
             threatRooms.Clear();
         }
@@ -111,31 +120,30 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// A feed offer is carried: a lease on its key or the same kind and target; an open offer: any damage-control lease on
-        /// its target or room; a bot whose current work aims at its target (vanilla); a player seen on it.
+        /// A feed offer is carried by whoever does its work (OpenWork, the backlog's rule too): a lease on its key or of the
+        /// same work (an open offer's duty included: a fire fighter or a pump duty in the room doesn't carry an unsealed
+        /// breach), a bot whose current work aims at it (vanilla), a player seen on it.
         /// </summary>
-        private static bool CarriesOffer(in WorkOffer o, Hull site)
+        private static bool CarriesOffer(in WorkOffer o)
         {
             if (Leases.Holder(o.Key) != null) { return true; }
             foreach (var l in Leases.Table)
             {
-                if (l.Kind == o.Key.Kind && l.Key.Target == o.Key.Target) { return true; }
-                if (o.Advisory && IsDamageKind(l.Kind) && (l.Key.Target == o.Key.Target || (o.SiteHull != 0 && l.Offer.SiteHull == o.SiteHull))) { return true; }
+                if (OpenWork.LeaseDoes(l, o)) { return true; }
             }
             foreach (var aim in aims.Keys)
             {
-                if (aim.ID == o.Key.Target) { return true; }
-                if (site != null && aim is Gap gap && gap.linkedTo.Contains(site) && IsDamageKind(o.Key.Kind)) { return true; }
+                if (OpenWork.AimDoes(aim, o)) { return true; }
             }
             foreach (var p in players)
             {
-                if (PlayerWatch.DoingTarget(p) is int target && target != 0 && (target == o.Key.Target || (site != null && target == site.ID))) { return true; }
+                if (OpenWork.PlayerDoes(p, o)) { return true; }
             }
             return false;
         }
 
         /// <summary>
-        /// A damage-control threat is carried: a damage-control lease on its target or room; a dispatch duty on it (with the
+        /// A damage-control threat is carried: a duty lease of its duty on its target or room; a dispatch duty on it (with the
         /// claims off there is no lease); a bot whose current work aims at its item or one of its breaches; a player seen on it.
         /// </summary>
         private static bool CarriesThreat(DamageControl.Threat t)
@@ -146,9 +154,13 @@ namespace CrewWorkPriorities
             if (t.Hull != null) { rooms.Add(t.Hull.ID); }
             if (t.Item?.CurrentHull != null) { rooms.Add(t.Item.CurrentHull.ID); }
             if (t.Gaps != null) { foreach (var g in t.Gaps) { foreach (var h in g.linkedTo.OfType<Hull>()) { rooms.Add(h.ID); } } }
+            int family = (int)Dispatch.DutyFor(t.Kind);
             foreach (var l in Leases.Table)
             {
-                if (IsDamageKind(l.Kind) && ((target != 0 && l.Key.Target == target) || rooms.Contains(l.Offer.SiteHull))) { return true; }
+                // A duty lease of the threat's own duty (on its target, or a seal in one of its rooms); a fire fighter or
+                // another duty in the same room is other work.
+                if (!l.Live || l.Kind != WorkKind.DamageDuty || WorkKey.Family(l.Key.Sub) != family) { continue; }
+                if ((target != 0 && l.Key.Target == target) || rooms.Contains(l.Offer.SiteHull)) { return true; }
             }
             foreach (var bot in bots)
             {
@@ -167,9 +179,6 @@ namespace CrewWorkPriorities
             }
             return false;
         }
-
-        /// <summary>The 2.20 damage-control kinds (a fire team, a dispatch duty, a door job).</summary>
-        private static bool IsDamageKind(WorkKind kind) => kind is WorkKind.DamageDuty or WorkKind.FireTeam or WorkKind.DoorJob;
 
         /// <summary>A threat in words ("破洞", "電力 配電箱"…).</summary>
         private static string ThreatWords(DamageControl.Threat t) => t.Kind switch

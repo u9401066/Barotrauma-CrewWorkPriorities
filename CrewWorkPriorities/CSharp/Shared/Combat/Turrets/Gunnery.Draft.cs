@@ -80,7 +80,7 @@ namespace CrewWorkPriorities
         private static WorkOffer OfferFor(Gun g, int sub = 0, float? value = null)
         {
             if (sub == 0 && value == null && g?.Item != null && gunOffers.TryGetValue(g.Item, out var known)) { return known; }
-            bool clocked = (WorldState.InCombat || Timing.TotalTime < alertUntil) && lead != null;
+            bool clocked = (WorldState.InCombat || Timing.TotalTime < alertUntil) && FreshLead;
             return new WorkOffer(GunKey(g, sub), g?.Name ?? "砲塔", "砲塔值班", Math.Max(1f, value ?? FacingValue),
                 clock: clocked ? Math.Max(1f, leadArrival) : float.PositiveInfinity, siteHull: SiteOf(g)?.ID ?? 0, cls: WorkClass.Station,
                 continuity: Continuity.Continuous, ttl: OfferTtl);

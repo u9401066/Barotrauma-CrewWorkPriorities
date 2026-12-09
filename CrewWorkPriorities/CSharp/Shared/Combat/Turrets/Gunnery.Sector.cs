@@ -114,7 +114,7 @@ namespace CrewWorkPriorities
         private static bool Reinforce(Submarine mainSub, OrderPrefab prefab, double now)
         {
             KeepMate(mainSub, prefab, now);
-            if (lead == null || WorldState.InCombat || incoming != null || mate != null || watch == null) { return false; }
+            if (!FreshLead || WorldState.InCombat || incoming != null || mate != null || watch == null) { return false; }
             var (bot, _) = BestGunner(mainSub, now, watcher);
             if (bot == null) { return false; }
             float mine = watcher.GetSkillLevel(WeaponsSkill), best = bot.GetSkillLevel(WeaponsSkill);

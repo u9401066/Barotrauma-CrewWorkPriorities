@@ -31,12 +31,21 @@ namespace CrewWorkPriorities
         /// <summary>Where the crew knows the lead threat is this update (its position, or where it was last seen, 6b).</summary>
         private static Vector2 leadPos;
         private static bool leadBig;
-        /// <summary>When a lead threat was last known.</summary>
+        /// <summary>When a lead threat was last seen fresh (within the contact memory; a tracked one out of sight doesn't count).</summary>
         private static double lastLead = double.NegativeInfinity;
+        /// <summary>
+        /// The lead threat was seen within the contact memory (15 s; always with awareness off). A tracked lead out of sight
+        /// (6b) only says where to look: it raises no alarm, pulls no second gunner and keeps no watch at battle value.
+        /// </summary>
+        private static bool leadFresh;
+
+        /// <summary>A lead threat seen fresh this update (<see cref="leadFresh"/>): what alarms, drafts and the battle watch go by.</summary>
+        private static bool FreshLead => lead != null && leadFresh;
 
         private static void ResetLead()
         {
             lead = null;
+            leadFresh = false;
             leadVelocity = Vector2.Zero;
             leadArrival = 0f;
             leadPos = Vector2.Zero;
@@ -56,6 +65,7 @@ namespace CrewWorkPriorities
         {
             var previous = lead;
             lead = null;
+            leadFresh = false;
             leadVelocity = Vector2.Zero;
             leadArrival = 0f;
             leadPos = Vector2.Zero;
@@ -98,7 +108,8 @@ namespace CrewWorkPriorities
             }
             if (lead == null) { return; }
             leadBig = IsBoss(lead);
-            lastLead = now;
+            leadFresh = !aware || Known(lead, now);
+            if (leadFresh) { lastLead = now; }
             NoteStaleLead(mainSub, now);
         }
 
