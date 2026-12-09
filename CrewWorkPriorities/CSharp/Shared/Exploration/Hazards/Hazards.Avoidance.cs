@@ -111,7 +111,7 @@ namespace CrewWorkPriorities
             if (ahead.Aboard)
             {
                 // Our own sub: through it only with a reason that has a clock; other work gives this trip up.
-                if (Justified(bot, out string why))
+                if (Justified(bot, out string why, ahead))
                 {
                     wait.PassUntil = now + PassTime;
                     DebugConsole.NewMessage($"[CWP 危害] {bot.Name} 穿過 {ahead.Reason} 的範圍：{why}", Color.Orange);

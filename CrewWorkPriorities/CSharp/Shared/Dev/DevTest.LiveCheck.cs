@@ -43,6 +43,7 @@ namespace CrewWorkPriorities
                 FuelWardenSmoke();
                 ReachSmoke(sub);
                 EmptiesLiveSmoke();
+                MedicineSmoke(); // 2.21.1 醫療 hotfix: every harmful affliction's treatments, on this round's content (DevTest.MedicineSmoke)
             }
             catch (System.Exception e) { fail++; Log($"失敗：自檢中斷（{e.GetType().Name}：{e.Message}）", Color.Red); }
             finally { liveRun = false; }

@@ -36,7 +36,7 @@ namespace CrewWorkPriorities
             public readonly Dictionary<string, int> Misses = new Dictionary<string, int>();
             /// <summary>What the surgeon is getting now and since when (null: nothing); the walk to the patient was logged.</summary>
             public Identifier? FetchId;
-            public double FetchSince = double.NaN;
+            public double FetchSince = double.NaN, FetchStarted = double.NaN; // FetchStarted (2.21.1): the first fetch of a run, kept when the item changes
             public int FetchHave;
             public bool WalkSaid;
             public int Doses;
@@ -355,7 +355,7 @@ namespace CrewWorkPriorities
             op.Pending = null;
             op.NotPresentSince = double.NaN;
             op.LastActed = double.NaN;
-            (op.FetchId, op.FetchSince, op.FetchHave, op.WalkSaid) = (null, double.NaN, 0, false);
+            (op.FetchId, op.FetchSince, op.FetchStarted, op.FetchHave, op.WalkSaid) = (null, double.NaN, double.NaN, 0, false);
             op.Objective = new AIObjectiveOperate(closer, manager, op);
             manager.AddObjective(op.Objective);
             opClosedUp++;

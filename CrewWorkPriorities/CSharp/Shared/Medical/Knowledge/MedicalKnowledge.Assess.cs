@@ -79,7 +79,7 @@ namespace CrewWorkPriorities
                 foreach (var (id, value) in usable)
                 {
                     // Learnt this round not to help with it (Efficacy), though it may still be offered there for something else.
-                    if (value <= 0f || Efficacy.Useless(id, a.Identifier)) { continue; }
+                    if (value <= 0f || NoUse(id, a.Identifier, medic, patient)) { continue; }
                     var (against, step) = Against(a, id, health, limb, medic);
                     if (value * against <= best || !Stocked(id, medic, patient)) { continue; }
                     (item, best) = (id, value * against);
@@ -103,14 +103,15 @@ namespace CrewWorkPriorities
                     // The best of what is missing first (2.20.1: the list order named a beer for a gunshot wound).
                     // And only medicine (2.20.2: "船上沒有Beer" was still radioed for a player dying of gunshots: a mod's beer eases pain),
                     // never one only derived from its effects (2.20.5: a guess is used when aboard, not asked for or made).
-                    var missingIds = o.Open.Where(r => !IsSurgical(r) && r.Source != Source.Derived && !Aboard(r.Item) && IsMedicine(r.Item)).OrderByDescending(r => r.Effect).Select(r => r.Item).Distinct().Take(2).ToList();
+                    // 2.21.1: not what isn't to be used (MedicalKnowledge.Obtain.cs), and the easiest to get first.
+                    var missingIds = MissingOrder(o.Open.Where(r => !IsSurgical(r) && r.Source != Source.Derived && !Aboard(r.Item) && IsMedicine(r.Item)), a, medic, patient).Select(r => r.Item).Distinct().Take(2).ToList();
                     var missing = missingIds.Select(ShortName).ToList();
                     var unreachable = o.Open.Where(r => !IsSurgical(r) && Aboard(r.Item) && !Stocked(r.Item, medic, patient)).Select(r => ShortName(r.Item)).Distinct().Take(2).ToList();
                     // The crew's last ones, kept for whoever is in danger (Watch.Reserve.cs).
                     var kept = o.Open.FirstOrDefault(r => !IsSurgical(r) && Stocked(r.Item, medic, patient) && Watch.Keeps(patient, medic, limb, r.Item));
                     if (Chronic(a) == null && helping.Count > 0 && first == null && unskilled == null) { finding.Missing = missingIds; }
                     finding.Problem = Chronic(a) is string note ? note
-                        : helping.Count == 0 ? BannedNote(c) ?? "船上沒有治法"
+                        : helping.Count == 0 ? BannedNote(c) ?? UnknownNote(c)
                         : first != null ? (CouldUse(first, medic) ? FirstNeed(first, health, a, medic, brief: true) : SkillNeed(first, health, a, medic, brief: true))
                         : unskilled != null ? SkillNeed(unskilled, health, a, medic, brief: true)
                         : missing.Count > 0 ? $"缺{string.Join("、", missing)}"

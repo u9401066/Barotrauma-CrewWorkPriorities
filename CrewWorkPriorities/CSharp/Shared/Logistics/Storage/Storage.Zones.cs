@@ -35,7 +35,8 @@ namespace CrewWorkPriorities
             // A repair tool that also treats something stays a tool (Neurotrauma sets dislocations with the wrench), and
             // so does a weapon (Neurotrauma's diving knife cuts a tourniquet: 2.17 moved it into full medical cabinets).
             bool tool = facts != null && facts.ToolTags.Count > 0;
-            bool medicalItem = category.HasFlag(MapEntityCategory.Medical) || prefab.Tags.Contains("medical".ToIdentifier());
+            // 2.21.1: what hurts whoever is near it (an Ignis Latex Canister, tagged medical) isn't put with the medicine.
+            bool medicalItem = facts?.Emits != true && (category.HasFlag(MapEntityCategory.Medical) || prefab.Tags.Contains("medical".ToIdentifier()));
             bool armed = weapon || category.HasFlag(MapEntityCategory.Weapon);
             if (medicalItem || (facts?.IsMedicine == true && !tool && !armed)) { return Zone.Medical; }
             if ((facts != null && (facts.Diving || facts.Oxygen)) || category.HasFlag(MapEntityCategory.Diving)) { return Zone.Airlock; }

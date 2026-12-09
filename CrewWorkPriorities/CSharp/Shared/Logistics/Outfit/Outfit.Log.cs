@@ -1,0 +1,86 @@
+using Barotrauma;
+using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// 2.21.1: Outfit's console lines, tagged [CWP 換裝]: a swap and what it brings ("X：A → B（多 N 格／防護 +p／速度 -s%／
+    /// 醫療 +10；評分 a→b）"), a failure (then that item waits ten minutes), an item never considered and why (once per kind
+    /// and reason a round), an item left for a crewmate (once in ten minutes per item).
+    /// </summary>
+    internal static partial class Outfit
+    {
+        /// <summary>Kinds of items already logged as never considered, with the reason.</summary>
+        private static readonly HashSet<(Identifier, string)> unfitLogged = new HashSet<(Identifier, string)>();
+
+        /// <summary>A new round: everything may be logged again.</summary>
+        private static void ResetLog()
+        {
+            unfitLogged.Clear();
+            leftLogged.Clear();
+        }
+
+        /// <summary>Logs the outcome of a finished swap; a failed item is skipped for a while, a changed slot holds.</summary>
+        internal static void Settle(AIObjectiveManager manager, Character character, double now)
+        {
+            if (!states.TryGetValue(character, out var state) || state.Objective == null || manager.Objectives.Contains(state.Objective)) { return; }
+            var objective = state.Objective;
+            var yieldTo = state.YieldTo;
+            state.Objective = null;
+            state.YieldTo = null;
+            var target = objective.Target;
+            if (character.Inventory?.GetItemInLimbSlot(objective.Slot) == target)
+            {
+                state.Changed[objective.Slot] = now;
+                var old = objective.Old;
+                string rest = "";
+                if (old != null && !old.Removed)
+                {
+                    HandOver(old, yieldTo);
+                    rest = old.GetRootInventoryOwner() == character ? $"，{old.Name} 先收進背包" : $"，{old.Name} 放回櫃子";
+                    if (yieldTo != null) { rest += $"，讓給 {yieldTo.Name}"; }
+                }
+                DebugConsole.NewMessage($"[CWP 換裝] {character.Name}：{old?.Name ?? "（空）"} → {target.Name}（{SlotName(objective.Slot)}：{state.Detail}；評分 {state.From:0.#}→{state.To:0.#}）{rest}", Color.LightGreen);
+                Speech.Say(character, Talk.Chatter, Topic.Outfit, $"換上{target.Name}了，比原本的好用。", "cwpoutfit", 120f);
+                return;
+            }
+            if (objective.Failure == null) { return; }
+            state.Ignored[target] = now + IgnoreTime;
+            DebugConsole.NewMessage($"[CWP 換裝] {character.Name} 沒換成 {target.Name}（{objective.Failure}）→ 10 分鐘內不再試這件", Color.Orange);
+        }
+
+        /// <summary>Logs, once per kind and reason a round, that a better-scoring item is never put on.</summary>
+        private static void NoteUnfit(Character character, Item item, string why)
+        {
+            if (!unfitLogged.Add((item.Prefab.Identifier, why))) { return; }
+            if (unfitLogged.Count > 512) { unfitLogged.Clear(); }
+            DebugConsole.NewMessage($"[CWP 換裝] 不考慮 {item.Name}（{character.Name} 評分較高但{why}）", Color.LightBlue);
+        }
+
+        /// <summary>What the new item brings over the old one, in words: slots, protection, speed, the main skill, the rest.</summary>
+        private static string Describe(Character character, Item old, Item item)
+        {
+            var role = RoleOf(character);
+            var a = old == null ? new WearInfo() : Info(old);
+            var b = Info(item);
+            float SlotsOf(WearInfo i) => i.General + i.MedicalSlots * (role.Medic ? 1f : SpecialShare) + i.AmmoSlots * (role.Guard ? 2f / 3f : SpecialShare);
+            float SkillOf(WearInfo i) => i.Skills.Where(s => s.skill == role.Primary).Sum(s => s.value);
+            var parts = new List<string>();
+            int slots = (int)MathF.Round(SlotsOf(b) - SlotsOf(a));
+            if (slots != 0) { parts.Add(slots > 0 ? $"多 {slots} 格" : $"少 {-slots} 格"); }
+            if (b.MedicalSlots > 0f && role.Medic) { parts.Add($"醫療格 {b.MedicalSlots:0}"); }
+            float protection = b.Protection - a.Protection;
+            if (MathF.Abs(protection) >= 1f) { parts.Add($"防護 {protection:+0;-0}"); }
+            float walk = (b.Walk - a.Walk) * 100f;
+            if (MathF.Abs(walk) >= 1f) { parts.Add($"速度 {walk:+0;-0}%"); }
+            float skill = SkillOf(b) - SkillOf(a);
+            if (MathF.Abs(skill) >= 1f) { parts.Add($"{role.Primary} {skill:+0;-0}"); }
+            float rest = b.Extra - a.Extra + (b.Ranged - a.Ranged) * 10f + (b.Melee - a.Melee) * 5f + (b.Repair - a.Repair) * 10f + (b.Care - a.Care) * 10f;
+            if (MathF.Abs(rest) >= 1f) { parts.Add($"其他效果 {rest:+0;-0}"); }
+            return parts.Count == 0 ? "品質較好" : string.Join("／", parts);
+        }
+    }
+}

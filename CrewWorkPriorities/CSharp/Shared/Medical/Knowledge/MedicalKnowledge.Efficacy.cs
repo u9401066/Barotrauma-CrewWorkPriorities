@@ -137,13 +137,6 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Everything there the item would treat was learnt not to help (the same fold as for what is watched): not
-        /// offered there now. A step towards something else is added after this (AddSteps).
-        /// </summary>
-        private static bool OnlyForUseless(Identifier item, List<Affliction> on) =>
-            Efficacy.AnyUseless && Watch.EveryTargetWatched(on.Where(a => Counted(a) && Treats(item, a)).Select(a => Efficacy.Useless(item, a.Identifier)));
-
-        /// <summary>
         /// Another mod's item (<see cref="Efficacy.Origin.Foreign"/>) ranks below the proven ones, and an item used by its
         /// derived effects (<see cref="Efficacy.Origin.Derived"/>, 2.20.5) below every other: for each affliction there
         /// that it and a higher-ranked item, which this user can get (<see cref="Stocked"/>), both count against, its

@@ -52,6 +52,7 @@ namespace CrewWorkPriorities
             blockedRooms.Clear();
             dragSaid.Clear();
             airCarries.Clear();
+            ResetDragOut();
             drags = 0;
         }
 
@@ -141,6 +142,8 @@ namespace CrewWorkPriorities
                 var patient = __instance.Target;
                 if (rescuer == null || patient == null || patient == rescuer || patient.IsDead || !patient.IsIncapacitated || __instance.SubObjectives.Any()) { return; }
                 if (!Config.IsManagedBot(rescuer) || rescuer.Submarine == null || patient.CurrentHull is not Hull room || !HomeScope.IsLifeHome(room.Submarine)) { return; }
+                // 2.21.1: down in the reach of something aboard that harms them (an Ignis Latex Canister): out of it first.
+                if (DragOut(__instance, rescuer, patient, Timing.TotalTime)) { return; }
                 if (!Airless(room.OxygenPercentage, patient.AnimController.HeadInWater) || HasAir(patient))
                 {
                     if (airCarries.ContainsKey(patient)) { EndCarryToAir(patient, "到了有空氣的地方"); }

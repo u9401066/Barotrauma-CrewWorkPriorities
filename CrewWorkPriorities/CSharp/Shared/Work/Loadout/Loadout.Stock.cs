@@ -125,7 +125,7 @@ namespace CrewWorkPriorities
                 {
                     if (!profile.Wear.Contains(wear)) { continue; }
                     var worn = WornItem(c, wear);
-                    if (worn == null || !wear.Matches(worn)) { return true; }
+                    if (!WearDone(c, wear, worn)) { return true; }
                     continue;
                 }
                 if (entry is CarryEntry carry && CarryFor(c, profile).Contains(carry) && CountCarried(c, carry) < carry.Count) { return true; }

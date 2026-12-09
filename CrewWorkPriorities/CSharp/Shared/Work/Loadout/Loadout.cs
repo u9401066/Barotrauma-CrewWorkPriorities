@@ -145,7 +145,7 @@ namespace CrewWorkPriorities
             {
                 if (!WorldState.Holds(entry.When) || HealthScanner.HoldsWear(character, entry)) { continue; }
                 var worn = WornItem(character, entry);
-                if (worn != null && entry.Matches(worn)) { continue; }
+                if (WearDone(character, entry, worn)) { continue; }
                 if (worn != null)
                 {
                     // Never strip diving gear; only swap other things when allowed and they fit in the backpack.
@@ -367,7 +367,7 @@ namespace CrewWorkPriorities
             {
                 if (!claimed.Add(entry.Slot)) { continue; }
                 var worn = WornItem(character, entry);
-                if (worn != null && (entry.Matches(worn) || DivingGear.IsDivingGear(worn) || !(entry.Replace || Outfit.Swappable(worn, character)))) { continue; }
+                if (worn != null && (WearDone(character, entry, worn) || DivingGear.IsDivingGear(worn) || !(entry.Replace || Outfit.Swappable(worn, character)))) { continue; }
                 if (state.EquipRetry.TryGetValue(entry, out double next) && now < next) { continue; }
                 var item = character.Inventory.FindAllItems(i => entry.Matches(i) && entry.FitsSlot(i) && i.Condition > 0, recursive: true)
                     .OrderByDescending(i => ScoreItem(entry, i))

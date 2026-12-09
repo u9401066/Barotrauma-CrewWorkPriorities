@@ -55,6 +55,7 @@ namespace CrewWorkPriorities
             if (now == builtFrom && coded != null) { return; }
             builtFrom = now;
             results.Clear();
+            reaches.Clear();
             coded = new HashSet<Identifier>(nt.Select(id => id.ToIdentifier()));
             humanKeys = HumanKeys();
         }

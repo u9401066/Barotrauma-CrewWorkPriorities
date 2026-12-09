@@ -17,9 +17,13 @@ namespace CrewWorkPriorities
     /// and tidying puts it there later). Spent tanks and cells lying loose in cabinets go to the shelves through zoned
     /// storage's reshelving; this is the gear holding them.
     /// A powered item carried with its battery slot empty gets a charged cell too (2.20.0: nothing used to notice an empty
-    /// slot, the swap needed an old cell to take out). A caregiver's health scanner (<see cref="HealthScanner"/>) waits for an
-    /// idle crewmate to bring the cell (Teamwork) for <see cref="HealthScanner.Settings.Wait"/> seconds and is swapped on the
-    /// spot, below blood typing and the blood bank (<see cref="HealthScanner.Settings.Priority"/>), and only in peace.
+    /// slot, the swap needed an old cell to take out). A caregiver's health scanner (<see cref="HealthScanner"/>) is swapped
+    /// by the medic itself unless a crewmate is already bringing the cell (Teamwork, for at most
+    /// <see cref="HealthScanner.Settings.Wait"/> seconds), below blood typing and the blood bank
+    /// (<see cref="HealthScanner.Settings.Priority"/>), and only in peace. 2.21.1: the spare scanners at home come before
+    /// the crew-wide scan (<see cref="HealthScanner.NextSpare"/>: an empty slot too, on the floor too), a scanner's cell is
+    /// swapped below <see cref="HealthScanner.Settings.Below"/>, an empty slot takes the fullest cell there is when none is
+    /// charged (<see cref="ScannerMin"/>), and no cell at all is said (<see cref="HealthScanner.NoCell"/>), not skipped silently.
     /// </summary>
     internal static class Recharge
     {
@@ -89,9 +93,11 @@ namespace CrewWorkPriorities
             if (gear == null || gear.Removed || gear.GetComponent<Pickable>() == null || gear.HasTag("mobilecontainer".ToIdentifier())) { return null; }
             var container = gear.GetComponent<ItemContainer>();
             if (container?.Inventory == null || Storage.IsStorage(gear)) { return null; }
+            // A scanner's cell has its own threshold (2.21.1, <Scanner below>): a player scans a cell down in minutes.
+            float below = HealthScanner.IsScanner(gear) ? HealthScanner.Settings.Below : Settings.Below;
             foreach (var item in container.Inventory.AllItems)
             {
-                if (!Storage.IsRefillable(item, out battery) || item.ConditionPercentage >= Settings.Below) { continue; }
+                if (!Storage.IsRefillable(item, out battery) || item.ConditionPercentage >= below) { continue; }
                 if (Storage.IsRefiller(gear, battery) || Storage.IsRefiller(gear.RootContainer, battery)) { return null; }
                 // 1.15's diving suit locker tops up the suit's tank itself (a Vent fed by the oxygen generator, powered),
                 // also on older subs whose saved locker lacks the refiller tag; 2.20.7: only one that really does (a locker
@@ -148,11 +154,12 @@ namespace CrewWorkPriorities
         /// <summary>
         /// A fresh one of the same kind that this gear takes: from the gear's own place (the sub's gear and what the bot
         /// carries from our sub, our station's gear from the station's, 2.20.6; never across), not in someone else's hands
-        /// or in other gear.
+        /// or in other gear. Fresh from <paramref name="min"/> % (<see cref="FreshCondition"/>; less for a scanner's empty
+        /// slot when nothing is charged, <see cref="ScannerMin"/>).
         /// </summary>
-        internal static bool IsFreshFor(Item candidate, ItemContainer gear, bool battery, Character character)
+        internal static bool IsFreshFor(Item candidate, ItemContainer gear, bool battery, Character character, float min = FreshCondition)
         {
-            if (candidate == null || candidate.Removed || candidate.ConditionPercentage < FreshCondition) { return false; }
+            if (candidate == null || candidate.Removed || candidate.ConditionPercentage < min) { return false; }
             if (!Storage.IsRefillable(candidate, out bool kind) || kind != battery || !gear.CanBeContained(candidate)) { return false; }
             if (GearPlace(gear.Item) == HomePlace.Station
                 ? !Loadout.IsRestockSource(candidate, character, DrawNeed.Normal, HomePlace.Station, 0, 0, true)
@@ -161,6 +168,36 @@ namespace CrewWorkPriorities
             // Any shelf or dock of its kind, working or not: a full cell in a dock with no power (a blackout) is still full.
             var holder = candidate.Container;
             return holder == null || Storage.IsStorageLike(holder) || Storage.IsRefillerKind(holder, battery) || holder.HasTag("mobilecontainer".ToIdentifier());
+        }
+
+        /// <summary>
+        /// What counts as fresh for a scanner's cell (2.21.1): <see cref="FreshCondition"/> while there is such a cell; else,
+        /// for an empty slot, the fullest down to &lt;Recharge below&gt; (a half cell scans; an empty slot doesn't), for a
+        /// low cell one 20 points fuller and at least &lt;Scanner below&gt;. NaN: none aboard at all.
+        /// </summary>
+        internal static float ScannerMin(ItemContainer cells, Item spent, Character character)
+        {
+            if (cells == null) { return float.NaN; }
+            if (Item.ItemList.Any(i => IsFreshFor(i, cells, true, character))) { return FreshCondition; }
+            float floor = spent == null ? Settings.Below : Math.Max(HealthScanner.Settings.Below, spent.ConditionPercentage + 20f);
+            return floor < FreshCondition && Item.ItemList.Any(i => i != spent && IsFreshFor(i, cells, true, character, floor)) ? floor : float.NaN;
+        }
+
+        /// <summary>A swap is under way on this gear (2.21.1: the scanner upkeep leaves it alone then).</summary>
+        internal static bool Working(Item gear) => gear != null && job?.Gear == gear;
+
+        /// <summary>This gear failed lately and waits (<see cref="SkipTime"/>).</summary>
+        internal static bool Skipped(Item gear, double now) => gear != null && skip.TryGetValue(gear, out double until) && now < until;
+
+        /// <summary>
+        /// The bot may swap in this gear lying at <paramref name="root"/> (its cabinet, crate, or itself on the floor): its
+        /// side of the dock, the home gate for upkeep there, access and reach.
+        /// </summary>
+        internal static bool MayServe(Character character, Item gear, Item root)
+        {
+            if (root == null || !HomeScope.IsHome(root.Submarine) || !OnSideOf(gear, character)) { return false; }
+            if (HomeScope.WhyNotAt(character, root.Submarine, HomeWork.Upkeep, false, quiet: true) != null) { return false; }
+            return root.HasAccess(character) && root.IsInteractable(character) && gear.IsInteractable(character);
         }
 
         /// <summary>Whose gear it is (checked by cwp:selftest): our station's stays the station's, anything else is the crew's (the sub's).</summary>
@@ -199,6 +236,8 @@ namespace CrewWorkPriorities
             // Its own gear doesn't wait for the crew-wide scan (medical gear first); anyone else's stored gear does.
             var (gear, spent, battery) = FindOwn(character, now, medical: true, peace, priority > above, scannerPriority > above);
             if (gear == null && peace) { (gear, spent, battery) = FindOwn(character, now, medical: false, peace, priority > above, scannerPriority > above); }
+            // 2.21.1: the spare scanners (cabinets, crates, the floor) before the crew-wide scan, at the scanner's rank.
+            if (gear == null && peace && scannerPriority > above) { (gear, spent) = HealthScanner.NextSpare(character, now); battery = gear != null; }
             if (gear != null && HealthScanner.IsScanner(gear)) { priority = scannerPriority; }
             if (gear == null)
             {
@@ -208,26 +247,35 @@ namespace CrewWorkPriorities
             }
             if (gear == null) { return false; }
             var container = spent == null ? CellContainer(gear) ?? gear.GetComponent<ItemContainer>() : gear.GetComponent<ItemContainer>();
-            // Fetching a fresh one takes a free backpack slot (the swap itself trades places, no second one).
-            bool carriesFresh = inv.FindItem(i => i != spent && IsFreshFor(i, container, battery, character), recursive: true) != null;
-            // A caregiver's scanner: an idle crewmate brings the cell first (Teamwork), the medic only swaps it in.
-            if (!carriesFresh && HealthScanner.IsScanner(gear) && HealthScanner.WaitsForBattery(character, gear))
+            bool scanner = HealthScanner.IsScanner(gear);
+            float min = scanner ? ScannerMin(container, spent, character) : FreshCondition;
+            // No cell for a scanner aboard: said (once in ten minutes), not skipped silently (2.21.1).
+            if (float.IsNaN(min))
             {
-                Teamwork.RequestBattery(character, gear, i => IsFreshFor(i, container, true, character), scannerPriority);
+                HealthScanner.NoCell(gear, character, now);
+                skip[gear] = now + SkipTime / 4;
                 return false;
             }
+            // Fetching a fresh one takes a free backpack slot (the swap itself trades places, no second one).
+            bool carriesFresh = inv.FindItem(i => i != spent && IsFreshFor(i, container, battery, character, min), recursive: true) != null;
+            // A caregiver's scanner with a crewmate already bringing the cell (Teamwork): the medic swaps it in when it comes.
+            if (!carriesFresh && scanner && HealthScanner.WaitsForBattery(character, gear)) { return false; }
             if (!carriesFresh && !Enumerable.Range(0, inv.Capacity).Any(i => inv.SlotTypes[i] == InvSlotType.Any && inv.GetItemAt(i) == null)) { return false; }
-            if (!carriesFresh && !Item.ItemList.Any(i => IsFreshFor(i, container, battery, character))) { skip[gear] = now + SkipTime / 4; return false; }
-            var objective = new AIObjectiveSwapCharge(character, manager, gear, spent, battery, priority);
+            if (!carriesFresh && !Item.ItemList.Any(i => IsFreshFor(i, container, battery, character, min))) { skip[gear] = now + SkipTime / 4; return false; }
+            var objective = new AIObjectiveSwapCharge(character, manager, gear, spent, battery, priority, min);
             var started = new Job { Bot = character, Objective = objective, Gear = gear, Started = now };
             job = started;
             RosterSweep.Claim(character, ErrandSource.Recharge, character.ID, $"{(battery ? "換電池" : "換氧氣瓶")}@{gear.Name}", "Recharge", WorkClass.Upkeep, null, objective,
                 held: () => job == started, lapse: () => started.Lapsed = true);
             Managed.Add(manager, objective, new ManagedInfo(GearKind.Fill, $"{(battery ? "換電池" : "換氧氣瓶")}({gear.Name})", priority, peace ? Cond.Peace : Cond.None));
             string where = gear.GetRootInventoryOwner() == character ? "身上的" : $"{(gear.RootContainer ?? gear).Name} 裡的";
-            DebugConsole.NewMessage(spent == null
-                ? $"[CWP 充電] {character.Name}：{where}{gear.Name} 沒有電池 → 裝一個充飽的{(carriesFresh ? "（身上就有）" : "")}"
-                : $"[CWP 充電] {character.Name}：{where}{gear.Name} 的 {spent.Name} 剩 {spent.ConditionPercentage:0}% → 換一個{(battery ? "充飽的電池" : "滿的氧氣瓶")}，舊的拿去{(battery ? "充電" : "充氣")}{(carriesFresh ? "（身上就有）" : "")}", Color.LightBlue);
+            if (scanner) { HealthScanner.NoteSwap(character, gear, spent, carriesFresh); }
+            else
+            {
+                DebugConsole.NewMessage(spent == null
+                    ? $"[CWP 充電] {character.Name}：{where}{gear.Name} 沒有電池 → 裝一個充飽的{(carriesFresh ? "（身上就有）" : "")}"
+                    : $"[CWP 充電] {character.Name}：{where}{gear.Name} 的 {spent.Name} 剩 {spent.ConditionPercentage:0}% → 換一個{(battery ? "充飽的電池" : "滿的氧氣瓶")}，舊的拿去{(battery ? "充電" : "充氣")}{(carriesFresh ? "（身上就有）" : "")}", Color.LightBlue);
+            }
             Speech.Say(character, Talk.Chatter, Topic.Tidy, $"{gear.Name}的{(battery ? "電池" : "氧氣")}快沒了，我換一個。", "cwprecharge", 300f);
             return true;
         }
@@ -265,10 +313,7 @@ namespace CrewWorkPriorities
             {
                 if (gear.Removed || gear.OwnInventory == null || gear.Container == null || gear.Illegitimate) { continue; }
                 var root = gear.RootContainer;
-                if (root == null || !Storage.IsStorage(root) || !HomeScope.IsHome(root.Submarine) || !OnSideOf(gear, character)) { continue; }
-                if (HomeScope.WhyNotAt(character, root.Submarine, HomeWork.Upkeep, false, quiet: true) != null) { continue; }
-                if (skip.TryGetValue(gear, out double until) && now < until) { continue; }
-                if (!root.HasAccess(character) || !root.IsInteractable(character) || !gear.IsInteractable(character)) { continue; }
+                if (root == null || !Storage.IsStorage(root) || Skipped(gear, now) || !MayServe(character, gear, root)) { continue; }
                 var spent = SpentIn(gear, out bool battery);
                 if (spent == null) { continue; }
                 float distance = Vector2.DistanceSquared(character.WorldPosition, root.WorldPosition);
@@ -312,7 +357,7 @@ namespace CrewWorkPriorities
                 }
                 return;
             }
-            // Called away (a fight, a crisis) isn't a failure: tried again soon.
+            // Called away (a fight, a crisis) or the gear taken by someone (2.21.1) isn't a failure: tried again soon.
             if (current.Objective.Failure == null)
             {
                 skip[current.Gear] = now + 60.0;

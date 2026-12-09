@@ -19,7 +19,7 @@ namespace CrewWorkPriorities
     internal static class NtContract
     {
         /// <summary>The Neurotrauma CS version medical.xml and the vital signs were last checked against.</summary>
-        internal const string Tested = "2.0.18";
+        internal const string Tested = "2.1.0"; // 2.21.1: medical.xml and the vital signs checked against Neurotrauma CS 2.1.0
         private static readonly string[] Packages = { "Neurotrauma CS", "Neurotrauma" };
         private static readonly string[] SettingsRead = { "NT_disableBotAlgorithms", "NT_OpenCloseTamponade", "NT_HardmodeAorticRupture" };
         private static bool said;

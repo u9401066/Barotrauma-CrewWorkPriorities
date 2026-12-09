@@ -908,22 +908,37 @@
     enabled="false" 全部關閉；players/doors="false" 分別關閉。
 
   自動換裝（<Outfit>，只限我方 bot，只在平時）：每 30 秒看一次船上（櫃子、地上，不含別人身上、前哨站、
-  上鎖或要 ID 卡的櫃子、製造機/分解機裡）有沒有明顯比身上更好的頭盔/外衣/內衣，有就去換上。
+  上鎖或要 ID 卡的櫃子、製造機/分解機裡）有沒有明顯比身上更好的頭盔/外衣/內衣/包包，有就去換上。
     評分 = 防護（依物品的減傷：槍傷、咬傷、割傷 1，鈍傷 0.8，爆炸 0.6，燒傷、出血 0.5…，乘上蓋住身體的比例，
-           例如頭 25%、軀幹 37%；只擋某個方向的護甲按角度打折）＋ 移動速度加成 ＋ 技能加成 ＋ 品質 × 0.5。
-    職業加成：衣物加的技能是這個人職業主技能的（醫師的醫療、機械師的機械…）全額計分，其他技能只算 1/4，
-      所以醫師不會為了一點防護脫掉加醫療技能的衣服，但會換一件加醫療的；一般制服（防護約 1-3 分）不會被換來換去。
-    新的分數要比身上的高 margin（預設 3）才換。只換只佔一個欄位的一般衣帽；潛水裝、裝了東西的容器（工具腰帶）、
-      燈、HUD（健康掃描器、護目鏡）、玩家交給他的、珍貴工具、別人 <Wear> 要的不動。
-      profile 的 <Wear> 有管、船上也有貨的欄位交給 <Wear>（例如醫師的健康掃描器、砲手的防彈頭盔）。
-    換下來的放回新的原本的位置（櫃子），放不下就收進背包（之後由「收納」放回）。同一件換不成 10 分鐘內不再試；
-      兩個人不會去搶同一件。優先度 priority（預設 30），低於所有補貨（24-35 中排在它前面的先做）。
-    包包欄位（所有 bot）：這遊戲沒有負重，所以包包欄位空著或有更大的包包時就去背（原版背包、工具腰帶、彈藥帶、模組的背包都算，
-      依「能放的格數」判斷，不寫死物品 ID）：一般格（能放小/中型物品）每格 4 分，只能放彈藥或藥品的格子算 1/3；
-      會拖慢速度的扣分（原版背包移動與推進 -30%，扣 24 分，所以有同樣大、不減速的會優先）；要多 6 分（約兩格）以上才換。
-      身上的包包有東西時，換新的會先把東西移到新包包（放不下的放背包格），全部放得下才換。
-      背在背上的武器（重機槍、榴彈發射器等）、陣亡隊友的行李袋不算包包。profile 有 <Wear slot="bag"> 的照 profile。
-    主控台：「A 換穿較好的 X（頭部 評分 1.2→18.5），Y 放回櫃子」「A 沒換成 X（走不到）→ 10 分鐘內不再試這件」。
+           例如頭 25%、軀幹 37%；只擋某個方向的護甲按角度打折；保安官 ×1.5）
+         ＋ 格子（2.21.1：包包和衣服、背心的口袋都算，一格一格看能放什麼：能放一般小物品的每格 slotvalue 分（預設 4）；
+           只能放藥的格子醫官算滿、別人算 1/3；只能放彈藥的保安官算 2/3、別人算 1/3；只能放氧氣瓶、燃料、電池的不算）
+         ＋ 速度（室內走路 ×40、游泳和推進 ×10；醫官 ×1.5、保安官 ×0.75；包含穿著時一直有效的減速效果）
+         ＋ 技能（職業主技能全額，其他技能加的算 1/4、扣的算 1/2）
+         ＋ 工作效果（射擊/砲塔攻速：保安官 ×20、別人 ×5；修理速度：機械師、工程師 ×20；醫療效果：醫官 ×20；
+           穿著時會回血或止血 +6、增益狀態 +2、擋視線 -3、抗水流 ×5）＋ 品質 × 0.5。
+    絕對不穿（2.21.1）：穿著時會得到有害狀態的（精神錯亂、內傷、輻射、NT 的輪椅和屍袋…，要先裝燃料才會發作的不算）、
+      會鎖住雙手的、幾乎走不動的、主技能被扣 10 以上的、室內減速超過 maxslow 的衣物（預設 0.2；醫官只能 0.1，
+      所以醫官不穿重型防彈背心；保安官可到 0.3）。被擋掉、但分數其實比較高的，主控台記一次原因。
+    新的分數要比身上的高 margin（預設 3）而且高出身上分數的 10% 才換（包包至少 6 分，約兩格）；
+      同一欄位換過之後 hold 秒（預設 600）內不再換（空的欄位除外），避免換來換去。
+    只換只佔一個欄位的一般衣帽；潛水裝、燈、HUD（健康掃描器、護目鏡）、玩家交給他的、珍貴工具、別人 <Wear> 要的不動；
+      玩家剛拿過或放下的東西 playerwait 秒（預設 300）內不碰。
+    口袋有東西（2.21.1）：換下有口袋的衣服或包包時，先把裡面的東西搬到新的、身上其他袋子、背包格，全部放得下才換，
+      放不下就全部放回原處、回報原因，那件 10 分鐘不再試。注射器、隱藏格裡有東西的不換。
+    分配（2.21.1）：一件東西對另一個在船上的隊友明顯更有用（他的增益比自己多 2×margin 以上）就留給他；
+      yield="true"（預設）時，身上的東西對隊友好得多、自己又有別的可以換時，自己先換別的，把原本那件放回櫃子並保留給隊友 3 分鐘
+      （例如助手把醫療背包讓給醫官）。
+    profile 的 <Wear>：有管、船上也有貨的欄位交給 <Wear>（例如醫師的健康掃描器、工程師的護目鏡）。
+      overprofile="true"（2.21.1，預設）時，<Wear upgrade="true"> 而且清單裡是防具的（保安官的防彈頭盔、防彈衣），
+      清單只是下限：防護不低於清單中船上最好的那件、總分又更高的模組裝備也可以換上（例如 DSW 重型防彈背心），
+      <Wear> 也把它當成已經穿好，不會再換回清單的那件。
+    換下來的放回新的原本的位置（櫃子），放不下就收進背包（之後由「收納」放回）。兩個人不會去搶同一件。
+      優先度 priority（預設 30），低於所有補貨（24-35 中排在它前面的先做）。
+    背在背上的武器（重機槍、榴彈發射器等）、陣亡隊友的行李袋不算包包。profile 有 <Wear slot="bag"> 的照 profile。
+    主控台：「[CWP 換裝] A：X → Y（外衣：多 4 格／防護 +12／速度 -5%；評分 10→31），X 放回櫃子」
+      「[CWP 換裝] A 沒換成 Y（走不到）→ 10 分鐘內不再試這件」「[CWP 換裝] 不考慮 Z（A 評分較高但太慢…）」
+      「[CWP 換裝] A 把 Y 留給 B（對 B 更有用）」。
     enabled="false" 關閉（profile 的 <Wear replace="false"> 也不再換掉一般衣帽）。
 
   收納（<Tidy>，只限我方 bot，只在平時）：工作被打斷（戰鬥、損管、換更急的事）時撿起來的東西會留在背包。
@@ -1798,6 +1813,28 @@
 
   測試：cwp:selftest 在回合中多跑九個煙霧測試（收納、砲位、醫療、陪同、保養、空罐、攜帶、燃料棒、搶救），用這一局真的內容、船和船員，
     失敗時寫出物品、裝置或人名。都還沒在遊戲裡跑過。
+
+  ======== 2.21.1 醫療 hotfix ========
+
+  使用者（12-09，船長、多人主機）：「Ignis Latex Burn 完全治不好，整船都快死了！先確認新板 NT 的每個病症都有正確的治療、NPC 都正確施用治療！」
+  以前：Enhanced Armaments 的 Ignis Latex 燒傷（scp_firelatexburn）是 type="burn"，medical.xml 只寫了 affliction="burn" 的行，CWP 不知道
+    Neurotrauma 的藥膏、Plastiseal 也會降它（NT 的程式用原版 ReduceAfflictionOnLimb("burn")，原版同時比對 ID 和類型）；
+    UNSC Hemostatic Foam 宣告能治燒傷，但效果全部只作用在使用的人身上，醫官一直說缺它；罐子（scp_firelatex）放在醫療箱裡，
+    2.21.0 只認得輻射、有條件的效果整個跳過，所以沒人發現污染來源，bot 還把醫療箱收進貨艙、一直去那裡拿藥被燒。
+  現在：
+    · medical.xml 的 <Treat type="…">：一行套用到同一類型的所有病症（藥膏、Plastiseal、抗生素膠 × 所有 type burn 的病症，from 2 起就治）。
+    · 宣告驗證（<Medical verify>）：物品自己的效果不降的宣告不用；只作用在使用者身上的（Foam）只用在自己身上。缺藥名單照
+      「船上做得出來 → 有配方 → 買得到 → 都沒有」排，不再說缺 Foam。medical.xml 的 <Ignore> 多一層意思：bot 不會只為了它用藥。
+    · 船上的傷人來源（<Hazards emitters>）：不只輻射；放在擋得住的容器（Containment Toolbox）裡不算，穿 CBRN 裝的人不算；
+      找到時無線電說要放進哪裡；bot 不搬、不收它和裝著它的東西，急救也不從那裡拿藥；倒在範圍裡的人先拖出來再治療。
+    · Neurotrauma CS 2.1.0 的全部病症核對：三種毒 10 起給解毒劑、器官損傷用 deusizine、液態氧化石、支架、縫線要醫療 30、補液避開酸鹼中毒、
+      酸鹼中毒與三種毒加入生命徵象、成癮與標記類 <Ignore>、EK／Barotraumatic／Improved Husks／Artifacts and Ruins 的病症都有決定。
+    · 其他：「留給醫師」只在醫師有東西可給時；倒地但不用 CPR、什麼都沒得給的病人等 <RescueGate wait> 秒再去；心跳停止時正在扣生命的病症
+      也算救命；病因還在時不把有效的藥學成無效；手術拿器械整段有時限；事件日誌先說 CWP 自己的理由（不再一律「不符原版急救條件」）。
+  新設定：<Medical verify="true">、<Hazards emitters="true">；medical.xml 的 <Treat type except>。
+  舊做法：verify="false"、emitters="false"；想停用某一行 type 就刪掉，或寫同一個物品、同一個病症的 from="999"。
+  測試方式：cwp_board check（每回合開始約 60 秒也會自動跑）多一組「醫藥」檢查（S1–S4），失敗的會寫出物品、病症和套件；
+    全部清單寫到 medcheck.txt（和 cwp_meditems 的 meditems.txt 同一個資料夾）。cwp_medical 有「依類型套用」「宣告不實」兩段。這一版還沒在遊戲裡跑過。
 
   ======== 2.21.0 ========
 
@@ -2863,8 +2900,12 @@
          （危急的人和玩家：離得比急救員近或 150 像素內的醫官）、代理醫官、已經在處理的急救員、最近的急救員（同距離 ID 小的先），最後才是在忙的醫官；
          工作板開著時這個順序決定誰拿「救治」，一個病人一個人拿，主控台「[CWP 交班] 救治 Carlton：Jina 拿到｜有空的醫官」。
          caregivers="skill"（選用）：改成有空的醫官和急救員裡醫療技能最高的先去；危急又沒有這些人有空時才找其他人（醫療知識仍限制低技能的人能給什麼）；
-         沒有醫官、最高的醫療技能不到 40 時說一次「[CWP 人手] 沒有醫官：Jina（醫療 29）只能做基本急救，重傷請玩家處理」。 -->
-  <Medical enabled="true" safeblood="true" leftovers="true" kit="2" craft="true" steps="true" chains="true" salvage="true" salvagemax="300" salvagewait="300" learn="true" foreignweight="0.6" settle="8" derive="true" derivedweight="0.5" caregivers="profile" />
+         沒有醫官、最高的醫療技能不到 40 時說一次「[CWP 人手] 沒有醫官：Jina（醫療 29）只能做基本急救，重傷請玩家處理」。
+       2.21.1 醫療 hotfix：verify="true"：物品自己宣告能治、但它自己的效果不降那個病症的（例如 DSW 急救包對縫合後的傷口），bot 不用；
+         效果只作用在使用的人自己身上的（例如 UNSC Hemostatic Foam），只用在自己身上，不拿去治別人、也不說缺它。
+         Neurotrauma 程式處理的物品照宣告用；medical.xml 寫了同一個物品、同一個病症的 <Treat> 時以那一行為準。cwp_medical 的「宣告不實」列出全部。
+         false：照 2.21.0（只停用這一局學到沒效的）。 -->
+  <Medical enabled="true" safeblood="true" leftovers="true" kit="2" craft="true" steps="true" chains="true" salvage="true" salvagemax="300" salvagewait="300" learn="true" foreignweight="0.6" settle="8" derive="true" derivedweight="0.5" caregivers="profile" verify="true" />
   <!-- 海上血庫（只有裝了 Neurotrauma 時有作用；沒裝時什麼都不做，原版不變）。Neurotrauma 底下船上做不出任何血袋，
        唯一能一直補血的方法是用空血袋（emptybloodpack）抽船員的血。cwp_status、cwp_medical、cwp_ready 都有「血庫」一行。
        捐血者保護（不管 enabled，玩家自己抽的也算）：抽血後 cooldown 秒內（預設 600），只要失血 ≤ 35、沒有出血、
@@ -3033,8 +3074,12 @@
   <!-- awake（2.20.7，預設 true）：還站著但快沒氣（氧氣 80 以下、沒有空氣、身上沒有面罩）的乘客、居民，船員知道後直接幫他戴上面罩（他們自己的 AI 不會去拿）；
        上一局哨站居民一直喊「我不能呼吸」，要等倒下才有人管。false：照舊等倒下才送 -->
   <BuddyAid enabled="true" players="true" doors="true" toair="true" breathe="60" far="30" awake="true" />
-  <!-- 自動換裝：平時換上船上明顯更好的頭盔/外衣/內衣（防護、速度、職業主技能加成；分數高 margin 以上才換） -->
-  <Outfit enabled="true" priority="30" margin="3" />
+  <!-- 自動換裝：平時換上船上明顯更好的頭盔/外衣/內衣/包包（防護、口袋格數、速度、職業主技能、工作效果；分數高 margin 以上才換）
+       2.21.1：slotvalue 一般格每格的分數（包包和衣服口袋一樣）；overprofile="true" 時 <Wear upgrade="true"> 的防具清單只是下限；
+       yield="true" 時把對隊友好得多的東西讓出來（例如醫療背包讓給醫官）；hold 換過的欄位幾秒內不再換；
+       playerwait 玩家剛拿過或放下的東西幾秒內不碰；maxslow 衣物室內減速上限（醫官一半、保安官 1.5 倍），超過就不穿。
+       有害的（穿上會生病、鎖手）、扣主技能 10 以上的一律不穿。全部預設開啟 -->
+  <Outfit enabled="true" priority="30" margin="3" slotvalue="4" overprofile="true" yield="true" hold="600" playerwait="300" maxslow="0.2" />
   <!-- 收納：平時把背包裡用不到的雜物放回櫃子（2.20.7：自己走去 <Storage> 指定的櫃子；被打斷不算失敗，整處沒櫃子時那一種東西 10 分鐘不再試）；
        背包滿到補貨放不下時，以補貨的優先度（上限 fullpriority）先收 -->
   <Tidy enabled="true" priority="20" fullpriority="45" />
@@ -3063,8 +3108,16 @@
   <Empties enabled="true" recycle="auto" scrap="safe" bin="" interval="600" priority="16" cross="true" batch="4" backevery="15" origintags="true" />
   <!-- 健康掃描器（2.20.0）：醫官留一台有電的掃描器；priority 所有掃描器的工作（拿、換電池），要比驗血型、抽血（22）低；
        helmet="true"：要戴頭盔時（戰鬥、入侵、出艙）船上有頭盔就戴頭盔，頭戴式掃描器收進背包；
-       wait：掃描器沒電時先等幾秒，讓有空的人（助手優先）把充飽的電池送來，醫官只在原地換上 -->
-  <Scanner enabled="true" priority="21" helmet="true" wait="90" />
+       wait：已經有人在送電池時，醫官最多等幾秒（2.21.1：沒人在送就自己換；醫官在忙時改請有空的人（助手優先）送來、到了原地裝上）；
+         備用的掃描器也先讓別人（助手優先）裝，過了 wait 秒醫官才自己去。
+       （2.21.1）spares="true"：家裡所有沒人帶著的掃描器（櫃子、箱子、醫療箱、地上）都保持有電：電池格空著或低於 below 就由有空的人去裝/換一顆充飽的，
+         醫療區的先做；舊的拿去充電座。船上沒有充飽的電池時，空著的電池格先裝最滿的（至少 <Recharge below>%），真的沒有就說一聲
+         「[CWP 掃描器] 船上沒有充飽的電池…」（10 分鐘一次，附最滿的電池和充電座狀況）。false = 2.21.0 的做法（只管櫃子裡有舊電池的）。
+         below：掃描器的電池低於幾 % 就換（預設 80，最高 85：充飽的電池是 90% 起算，設更高會一直把有電的換掉；其他裝備照 <Recharge below>）。
+         醫官在忙或玩家要電池時，請人送電池只在平時（沒戰鬥、沒在損管）；身上已經有的電池隨時原地裝上（送來的 80~89% 電池也會裝）。
+         players="true"：玩家身上的掃描器沒電池或剩不到 30% 時，請有空的人送一顆充飽的過去，到了直接裝進掃描器（換下的留在玩家背包；同一台 5 分鐘最多請一次）。
+         記錄看「[CWP 掃描器]」，cwp_status 的「健康掃描器：…備用 有電 n/m」 -->
+  <Scanner enabled="true" priority="21" helmet="true" wait="90" spares="true" below="80" players="true" />
   <!-- 地板巡查：平時有空的 bot 把地上放了 settle 秒以上的東西（原版清理不收的模組物品、行李袋裡的東西）收進櫃子
        （2.20.7：自己走去 <Storage> 指定的櫃子，不再交給原版；沒有櫃子放得下的那一種東西整批等，不是一件一件試） -->
   <FloorSweep enabled="true" priority="35" settle="20" />
@@ -3091,8 +3144,13 @@
   <Sites leave="true" trail="true" unsnag="true" watch="true" siteidle="9" holdsteer="true" outsidedoors="true" />
   <!-- 環境危害：各種可分開關；memory 記住多久（秒）；depthmargin 離潛水衣上限留多少公尺 -->
   <!-- aboard（2.20.1）：自己船上會放輻射的物品（放在櫃子、背包裡也算）有人被照到後，所有 bot 不靠近、不往那裡收東西，並在無線電上說來源；
-       dose：輻射病到這個值的 bot 連滅火、救人、危急損管也不進去（玩家命令和逃生照常） -->
-  <Hazards enabled="true" fire="true" pressure="true" traps="true" turrets="true" learn="true" memory="60" depthmargin="50" aboard="true" dose="50" />
+       dose：輻射病到這個值的 bot 連滅火、救人、危急損管也不進去（玩家命令和逃生照常）
+       emitters（2.21.1 醫療 hotfix）："true"：船上的來源不只輻射：物品「一直對附近的人」給的任何會扣生命的病症（或會再引發扣生命的病症，例如
+         Enhanced Armaments 的 Ignis Latex Canister：污染 → 燒傷），只要條件是「不在某種容器裡」也算（放進擋得住的容器，例如 Containment Toolbox，
+         就不算來源，拿出來又算）；穿了擋得住的裝備（例如 CBRN 裝的 cbrnsuit 狀態）的人不受限。找到時說「請放進 X，或丟出船外、拆解」；
+         bot 不搬、不收它和裝著它的東西，急救不從那裡拿藥；只有病人本身倒在範圍裡要拖出來才算進去的理由，拖出來以後才急救。
+         "false"：照 2.21.0（只認輻射，有條件的效果跳過）。 -->
+  <Hazards enabled="true" fire="true" pressure="true" traps="true" turrets="true" learn="true" memory="60" depthmargin="50" aboard="true" dose="50" emitters="true" />
   <!-- 補給與撤退：margin 回程時間乘幾倍；reserve 到船時要剩幾秒氧氣；notice 幾秒前提醒；leave 不夠的 NPC 自己先回船；ammo 沒子彈會說 -->
   <Supplies enabled="true" margin="1.5" reserve="90" notice="90" leave="true" ammo="true" />
   <!-- 探索工作：minvalue 單件多少錢以上才拿；skill 修理成功率低於這個不修（0~1） -->
@@ -3290,7 +3348,7 @@
     <!-- 健康掃描器（2.20.0，見 <Scanner>）：優先度 21，排在驗血型、抽血（22）之後；頭戴式的要戴頭盔時（戰鬥、入侵、出艙）不戴，收在背包也算有 -->
     <Wear slot="head" items="healthscanner" replace="true" priority="21" when="peace" notmod="Neurotrauma CS,Neurotrauma" />
     <!-- Neurotrauma 把健康掃描器改成手持（要電池，對人用＝全身掃描）：帶在身上（背包格，不佔手）、裝電池（fill）；
-         有電才算有掃描器（乘客評估、開刀前檢查時才看得到器官損傷等掃描器才顯示的傷）。電池空了先等有空的人送來（<Scanner wait>） -->
+         有電才算有掃描器（乘客評估、開刀前檢查時才看得到器官損傷等掃描器才顯示的傷）。電池空了醫官有空就自己換、在忙時請有空的人送來（<Scanner wait>，2.21.1） -->
     <Carry items="healthscanner" count="1" fill="mobilebattery" fillmin="1" priority="21" when="peace" mod="Neurotrauma CS,Neurotrauma" />
     <!-- 醫師最後配槍，且急救優先於領槍 -->
     <Arm rank="9" ammo="1" priority="48" />
@@ -3307,7 +3365,8 @@
     <Arm rank="1" ammo="2" />
     <!-- 頭盔越前面越好，船上有更好的會自己去換；船上沒有就不去找 -->
     <Wear slot="head" items="ballistichelmet3,ballistichelmet2,ballistichelmet1" upgrade="true" priority="40" />
-    <Wear slot="outerclothes" items="bodyarmor" priority="40" />
+    <!-- 2.21.1：upgrade="true"＋<Outfit overprofile>：防彈衣只是下限，船上有防護不輸它、總分更高的（例如 DSW 重型防彈背心、EA 戰術背心）會自己換上 -->
+    <Wear slot="outerclothes" items="bodyarmor" upgrade="true" priority="40" />
     <Carry items="stunbaton" count="1" fill="mobilebattery" priority="42" />
     <Carry items="handlocker" count="1" priority="30" when="peace" />
   </Profile>

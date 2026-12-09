@@ -31,7 +31,8 @@ both files carry full notes in Traditional Chinese. The console commands named h
 1. **`medical.xml`.** One `<Pack mod="…">` block per mod, read only while a package of that name is enabled. It holds
    what a mod does in code and no item states (Neurotrauma's casts, drainage, surgery), corrections to what items
    claim, and the other rows described below. The shipped file has packs for Vanilla, Neurotrauma CS, Deep sea
-   Warfare, Artifacts and Ruins Enhanced, NT Medical Records, NTCS Mission Expansion and NTCS Gene Adaptation.
+   Warfare, Artifacts and Ruins Enhanced, NT Medical Records, NTCS Mission Expansion and NTCS Gene Adaptation; 2.21.1
+   added Enhanced Armaments, EK Mods - Definitive Edition, Improved Husks and Barotraumatic.
 2. **Neurotrauma itself**, while it is enabled: what its suture and drainage close, its blood packs and the wrenches
    it sets dislocations with, read from its plugin at run time. Items of Neurotrauma's package, of add-ons registered
    with it, and items it runs code for count as Neurotrauma's own.
@@ -92,6 +93,19 @@ Recipes are the fabricators' own. A missing ingredient is made first (one level 
 something a `<Salvage item tag keep>` row lists (or a banned item). Never salvaged, listed or not: weapons, ammunition,
 tools, diving gear, tanks, batteries, anything worn, powered or holding things, medicine (unless banned), mission items, store goods,
 precious tools, anything someone carries, and anything above `salvagemax`.
+
+**By type, and checked against the item's effects** (2.21.1). Vanilla's `ReduceAffliction` (and Neurotrauma's code,
+which calls vanilla's `ReduceAfflictionOnLimb`) matches an affliction's identifier *or* its type, so an item that lowers
+`burn` also lowers every affliction of type `burn` (Enhanced Armaments' Ignis Latex Burns, EK's frostbite). A row
+`<Treat item="ointment" type="burn" from="2" forbids="burn:50" …/>` is put on every affliction of that type except the
+one named `burn` itself, those in `except="…"`, `<Ignore>`d ones, symptoms and any affliction that already has a row for
+that item; `cwp_medical` lists where each went. With `<Medical verify="true">` an item's declaration is checked against
+its own effects as vanilla applies them: one they don't back is not used, and one whose effects only reach the user
+(a `target="Character"` effect: the UNSC Hemostatic Foam) is used on oneself only; neither is ever named as missing.
+Items Neurotrauma runs code for count as backed. `cwp_medical` lists them under "宣告不實". `<Ignore>` also means a bot
+never uses an item only for that affliction. An item that by itself hurts whoever is near it (an Always effect on
+nearby characters: the Ignis Latex Canister) is never stored as medicine, and with `<Hazards emitters>` it is found as a
+source aboard: nobody stows it, moves it or fetches medicine next to it.
 
 **Adding or correcting it yourself.** Put the rows in a pack named after the mod, as it appears in the mod list:
 
@@ -360,7 +374,8 @@ To have bots use your item:
 4. `cwp_medreport`: the crew's health now, other mods' items and what was learnt ("沒效，這一局停用").
 5. `cwp_status`, `cwp_ready`, `cwp_storage`, `cwp_compat`; `cwp_trace` logs every change of job and why.
 
-Common reasons: the item is banned or `<Avoid>`ed; it lies at an outpost, in a locked cabinet, or in someone's hands;
+Common reasons: the item is banned or `<Avoid>`ed; its own effects don't lower what it declares, or only reach the user
+(2.21.1, see "宣告不實" in `cwp_medical`); it lies next to a source of harm aboard; it lies at an outpost, in a locked cabinet, or in someone's hands;
 its combat value is below 30; there is no ammo for it; it is a precious tool; it is the last dose and the patient isn't
 in danger; the wound is being watched; it did nothing twice this round; the bot lacks the skill; the `<Pack mod>` name
 doesn't match the mod list.

@@ -1,4 +1,4 @@
-using Barotrauma;
+﻿using Barotrauma;
 using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
@@ -31,7 +31,7 @@ namespace CrewWorkPriorities
     /// first-aid retry takes a patient off the ignore list only when this gate would let the rescuer go now
     /// (<see cref="Retry"/>, "[CWP 急救] X 再去處理 Y").
     /// </summary>
-    internal static class RescueGate
+    internal static partial class RescueGate
     {
         internal static Module Register() => new Module("急救不空轉")
         {
@@ -78,7 +78,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>From the first-aid target check, once it said yes: whether this managed bot really goes.</summary>
-        internal static bool Allow(Character rescuer, Character patient) => Verdict(rescuer, patient, quiet: false);
+        internal static bool Allow(Character rescuer, Character patient) => Verdict(rescuer, patient, quiet: Quiet);
 
         /// <summary>
         /// The same verdict without its side effects (no log line, no loan asked for, nothing cached): 2.21.0's caregiver
@@ -99,7 +99,7 @@ namespace CrewWorkPriorities
             // Down or out of breath: CPR and dragging need no item; nor does Neurotrauma's respiratory or cardiac arrest at any
             // vitality (play 13:59: the man in respiratory arrest was "fine" at 73 %). A passenger nobody has looked over yet:
             // the medic goes to look.
-            if (Patients.NeedsNoItem(patient) || (Passengers.TreatedNow(patient) && !Passengers.Charted(patient))) { return true; }
+            if ((Patients.NeedsNoItem(patient) && !DownAndWaiting(rescuer, patient)) || (Passengers.TreatedNow(patient) && !Passengers.Charted(patient))) { return true; }
             double now = Timing.TotalTime;
             var key = (rescuer, patient);
             // A watch that turned to "treat" since (Watch: rising, too big, not shrinking) doesn't wait for the pause or the cache.
@@ -175,34 +175,6 @@ namespace CrewWorkPriorities
             return usable.Any(p => p.Value > 0f && Reachable(p.Key, rescuer, patient));
         }
 
-        /// <summary>
-        /// 2.21.0 g2: the nearest item of <paramref name="ids"/> the rescuer may take where the treatment happens, not in
-        /// anyone's hands (null: none): where the CPR runner or the rescuer itself would fetch the life-saver from.
-        /// </summary>
-        internal static Item NearestTakeable(IReadOnlyCollection<Identifier> ids, Character rescuer, Character patient)
-        {
-            if (rescuer == null || ids == null || ids.Count == 0) { return null; }
-            RefreshAboard();
-            var (side, consumer) = Where(rescuer, patient);
-            Item best = null;
-            float bestDistance = float.MaxValue;
-            foreach (var id in ids)
-            {
-                if (!aboard.TryGetValue(id, out var items)) { continue; }
-                bool own = items.Any(i => i.GetRootInventoryOwner() is not Character && MayTake(i, rescuer, side, consumer, true));
-                foreach (var item in items)
-                {
-                    if (item.GetRootInventoryOwner() is Character || !MayTake(item, rescuer, side, consumer, own)) { continue; }
-                    float d = Microsoft.Xna.Framework.Vector2.DistanceSquared(item.WorldPosition, (patient ?? rescuer).WorldPosition);
-                    if (d < bestDistance)
-                    {
-                        bestDistance = d;
-                        best = item;
-                    }
-                }
-            }
-            return best;
-        }
         /// <summary>
         /// With our station joined: what would help that lies on the other side of the dock, out of the treatment's reach
         /// (the station's own, <see cref="MedicalKnowledge.StationStock"/>, for a patient on the sub; the crew's for one in
@@ -284,8 +256,13 @@ namespace CrewWorkPriorities
             if (!aboard.TryGetValue(id, out var items)) { return false; }
             var (side, consumer) = Where(rescuer, patient);
             // One of the consumer's own, or else (none of those: a rescue may draw) the other place's: either way one on that side.
-            return items.Any(i => MayTake(i, rescuer, side, consumer, false));
+            if (items.Any(i => MayTake(i, rescuer, side, consumer, false))) { return true; }
+            // Next to a source of harm is a last resort: only for a life-critical patient and only when no safe one exists.
+            return LastResort(patient) && items.Any(i => MayTake(i, rescuer, side, consumer, false, risky: true));
         }
+
+        /// <summary>A patient whose life is at stake now may be treated with medicine kept next to a source of harm (review 12-09).</summary>
+        private static bool LastResort(Character patient) => patient != null && !patient.IsDead && FirstAidRules.LifeCritical(patient);
 
         /// <summary>How many usable ones the rescuer carries plus those it may take where it stands (an operation's sutures).</summary>
         internal static int ReachableCount(Identifier id, Character rescuer)
@@ -336,12 +313,12 @@ namespace CrewWorkPriorities
         /// (<see cref="Fabrication.NotForTaking"/>: a dose left in a fabricator's or deconstructor's output counted as within
         /// reach, first aid took the patient, found nothing and gave up, every minute).
         /// </summary>
-        private static bool MayTake(Item item, Character rescuer, HomePlace side, HomePlace consumer, bool consumerHasUsable)
+        private static bool MayTake(Item item, Character rescuer, HomePlace side, HomePlace consumer, bool consumerHasUsable, bool risky = false)
         {
             if (item.Removed || item.Illegitimate || item.ParentInventory?.Locked == true || ItemBans.Banned(item.Prefab) || Armory.IsLocked(item, rescuer)) { return false; }
             var root = item.GetRootInventoryOwner();
             if (root is Character holder && holder != rescuer) { return false; }
-            if (root != rescuer && Fabrication.NotForTaking(item)) { return false; }
+            if (root != rescuer && (Fabrication.NotForTaking(item) || (!risky && Hazards.Unsafe(item)))) { return false; }
             var lying = HomeScope.PlaceOf(item.Submarine ?? root?.Submarine);
             return HomeScope.RescueSource(lying, side, HomeScope.Origin(item, quiet: true), consumer, consumerHasUsable);
         }
@@ -354,13 +331,13 @@ namespace CrewWorkPriorities
                 if (!Settings.Enabled || !Config.IsAuthority || Settings.Wait <= 0f) { return; }
                 var rescuer = __instance.character;
                 var patient = __instance.Target;
-                if (rescuer == null || patient == null || patient.IsDead || !Config.IsManagedBot(rescuer) || patient.IsIncapacitated) { return; }
+                if (rescuer == null || patient == null || patient.IsDead || !Config.IsManagedBot(rescuer) || (patient.IsIncapacitated && (!DownNeedsItems(patient) || Usable(rescuer, patient)))) { return; }
                 // Left because the patient is in the flames (FireSafety): back as soon as the fire around them is out.
                 if (FireSafety.On && FireSafety.Exposed(patient)) { return; }
                 double now = Timing.TotalTime;
                 waitUntil[(rescuer, patient)] = now + Settings.Wait;
                 waits++;
-                Note(rescuer, patient, now, $"放棄了，{Settings.Wait:0} 秒內不再去");
+                Note(rescuer, patient, now, patient.IsIncapacitated ? DownNote(rescuer, patient) : $"放棄了，{Settings.Wait:0} 秒內不再去");
             }
             catch (Exception e) { ModLog.Error("RescueGate.Abandon", e); }
         }

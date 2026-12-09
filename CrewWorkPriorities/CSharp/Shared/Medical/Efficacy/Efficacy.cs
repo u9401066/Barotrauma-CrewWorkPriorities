@@ -94,6 +94,7 @@ namespace CrewWorkPriorities
             worked = failed = unknown = 0;
             TestOff = false;
             ResetOrigins();
+            ResetFeeders();
         }
 
         /// <summary>
@@ -124,6 +125,7 @@ namespace CrewWorkPriorities
             var id = item.Prefab.Identifier;
             var a = MedicalKnowledge.IntendedFor(health, id, limb, user);
             if (a == null) { return; }
+            Record(user, patient, id, a, limb);
             double now = Timing.TotalTime;
             int index = a.Prefab.LimbSpecific ? health.GetAfflictionLimb(a)?.HealthIndex ?? limb?.HealthIndex ?? -1 : -1;
             var key = (patient, a.Identifier, index);
@@ -243,7 +245,7 @@ namespace CrewWorkPriorities
                 float level = Level(health, d.Affliction, d.Index);
                 // A new hit meanwhile: the result says nothing about the item. Only a rise above where it stood before the
                 // doses counts: Neurotrauma putting back what the item took off is the item's result, not a hit.
-                if (NewHit(WithRepeats(d.Before, d.Repeated), d.Last, level)) { d.Hit = true; }
+                if (NewHit(WithRepeats(d.Before, d.Repeated), d.Last, level) || StillFed(d, health, level)) { d.Hit = true; }
                 d.Last = level;
                 if (!d.Seen && d.Markers.Any(m => Level(health, m.Id, m.Index) >= m.Before + MarkerRise)) { d.Seen = true; }
                 if (now < d.Until) { continue; }

@@ -244,6 +244,8 @@ namespace CrewWorkPriorities
             if (skip.TryGetValue(item, out double until) && now < until) { return false; }
             if (placedByPlayer.ContainsKey(item) || item.HasTag(PlacedTag)) { return false; }
             if (Precious.HasHome(item) || Armory.IsIssued(item)) { return false; }
+            // 2.21.1: a source of harm aboard (12-09: a medkit holding two Ignis Latex Canisters went to the cargo hold), or out of one.
+            if (Hazards.CarriesSource(item) || Hazards.CarriesSource(item.Container)) { return false; }
             // Turret ammo has its own shelves and its own keeper (AmmoStock).
             if (ItemCatalog.Of(item)?.TurretAmmo == true) { return false; }
             return true;

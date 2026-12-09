@@ -1,3 +1,12 @@
+2.21.1 (medical hotfix, scanners, gear)
+- Ignis Latex Burns (Enhanced Armaments) and every other burn-type affliction are treated with Neurotrauma's ointment, Plastiseal and antibiotic glue (medical.xml <Treat type>).
+- Items whose own effects don't do what they declare are not used; the UNSC Hemostatic Foam (only treats its user) is no longer used on others or asked for.
+- Sources of harm aboard, not only radiation: an Ignis Latex Canister outside a Containment Toolbox is found and reported, nobody stows it or fetches medicine next to it, and a patient down beside it is dragged out first.
+- Every Neurotrauma CS 2.1.0 affliction checked: antidotes, organ damage, fluids, vital signs, markers that need nothing.
+- Health scanners stay charged: every scanner at home nobody carries gets a charged cell, a busy medic gets one brought and put in on the spot, players' scanners too (<Scanner spares below players>).
+- Outfit: bots wear the bags, pockets, vests and armour that are clearly better (more slots, protection, useful bonuses), move the contents when they swap, and leave players' and other bots' gear alone (<Outfit>).
+- New medicine check in cwp_board check. Old behaviour: <Medical verify="false">, <Hazards emitters="false">. Not tested in the game yet.
+
 2.21.0
 - The crew work board: features publish their work, and each task goes to one bot as a lease that is watched; a bot that stops doing it is replaced after a few seconds, and every hand-over is logged. New command: cwp_board (who, why, log, check).
 - Players count as hands but are never assigned: bots leave your seat alone, and damage control sends one less to the breach you weld.

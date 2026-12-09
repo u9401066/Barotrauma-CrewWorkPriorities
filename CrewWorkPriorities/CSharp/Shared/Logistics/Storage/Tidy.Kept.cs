@@ -85,7 +85,7 @@ namespace CrewWorkPriorities
             foreach (var entry in profile.Wear)
             {
                 var worn = inv.GetItemInLimbSlot(entry.Slot);
-                if (worn == null || !entry.Matches(worn)) { Quota(i => entry.Matches(i) && entry.FitsSlot(i), 1, $"穿戴：{entry.Label}", i => Loadout.ScoreItem(entry, i)); }
+                if (!Loadout.WearDone(character, entry, worn)) { Quota(i => entry.Matches(i) && entry.FitsSlot(i), 1, $"穿戴：{entry.Label}", i => Loadout.ScoreItem(entry, i)); }
             }
             // One spare fill besides what is loaded in the tools.
             foreach (var entry in profile.Carry.Cast<GearEntry>().Concat(profile.Wear).Where(e => e.Fill.Length > 0))

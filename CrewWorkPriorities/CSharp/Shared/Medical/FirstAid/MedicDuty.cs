@@ -16,9 +16,11 @@ namespace CrewWorkPriorities
         /// A medic (or the acting medic) who could take care of <paramref name="patient"/>: available, not tied up by a
         /// player order, not treating someone else and not busy fetching gear, fighting or fleeing. For the player and
         /// urgent patients the medic must also be no farther than <paramref name="helper"/>, so the nearest one goes.
+        /// 2.21.1: and the medic has something to give there (<see cref="RescueGate.Allows"/>; 12-09 20:49:43: the medic had
+        /// nothing and the other seven left the patient to it).
         /// </summary>
         public static bool HasFreeMedicFor(Character patient, Character helper = null) =>
-            WorldState.caregivers.Any(m => m != patient && m != helper && FreeFor(m, patient) && MedicFirst(m, patient, helper));
+            WorldState.caregivers.Any(m => m != patient && m != helper && FreeFor(m, patient) && MedicFirst(m, patient, helper) && RescueGate.Allows(m, patient));
 
         /// <summary>
         /// This caregiver could take care of <paramref name="patient"/> now (<see cref="HasFreeMedicFor"/> without the

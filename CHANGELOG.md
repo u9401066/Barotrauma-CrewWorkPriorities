@@ -4,6 +4,75 @@ All notable changes. Versions before 2.6.0 targeted Barotrauma 1.13; from 2.6.0 
 plugin. The in-game documentation (`priorities.xml`, Traditional Chinese) has the full notes per version.
 [繁體中文](CHANGELOG.zh-TW.md)
 
+## [2.21.1] - 2026-12-09
+
+Medical hotfix. In tonight's game (Neurotrauma CS 2.1.0, Enhanced Armaments, about 78 mods) **Ignis Latex Burns could not
+be cured and the whole crew nearly died.** What was wrong: the burn (`scp_firelatexburn`) has type `burn`, and
+`medical.xml` only had rows for the affliction *named* `burn`, so CWP never knew that Neurotrauma's ointment and
+Plastiseal lower it (Neurotrauma's code calls vanilla's `ReduceAfflictionOnLimb("burn")`, which matches the type too);
+the UNSC Hemostatic Foam declares burns but every effect of it lands on its user, so the medic kept asking for it; and
+two Ignis Latex Canisters in a medkit kept contaminating everyone within 2 m, but 2.21.0 only knew radiation sources,
+so nobody found them, the medkit was stowed in the cargo hold and the medic kept going there for medicine.
+
+**Tested: no.** check-all passes (four builds, binding check, 112 patches unchanged, structure, lint). Nothing was run
+in the game or on a server. `cwp_board check` now has a medicine part that fails on exactly tonight's bug.
+
+### Fixed / changed
+- **`<Treat type="…" except="…">`** in `medical.xml`: one row for every affliction of a type that has no row of its own
+  for the item. Neurotrauma's ointment, Plastiseal and antibiotic glue now treat every `burn`-type affliction
+  (Ignis Latex Burns, EK frostbite…) from strength 2, with Neurotrauma's own limits (nothing while the limb's plain burn
+  is above 50; Plastiseal not on an opened limb). `cwp_medical` lists what each type row was put on.
+- **Declarations are checked against the item's own effects** (`<Medical verify="true">`): a declaration its effects
+  don't back is not used, one whose effects only reach the user (the Foam, Halo beer) is used on oneself only; never
+  asked for as missing. The missing list leaves out avoided and banned items and names first what the medic can make.
+- **Sources of harm aboard, not only radiation** (`<Hazards emitters="true">`): an item that always gives nearby people
+  something that costs vitality (or leads to it: contamination → latex burn) is found once someone's affliction rises
+  near it; a container tagged to stop it (the Containment Toolbox) stops it, a CBRN suit keeps it off. The radio says
+  where to put it. Bots no longer stow, move or fetch medicine from it or what holds it, and a patient down in its reach
+  is dragged out before being treated. Items that hurt whoever is near are never stored as medicine.
+- **Every Neurotrauma CS 2.1.0 affliction checked**: antidotes from 10 for the three poisons Neurotrauma hides,
+  deusizine for organ damage, liquid oxygenite, the stent after an aortic balloon, suture on wounds only from medical 30,
+  fluids that don't worsen acidosis/alkalosis, alkalosis, acidosis and the three poisons as vital signs, and explicit
+  decisions (`<Ignore>`/`<Chronic>`) for markers, addictions and the afflictions of EK, Barotraumatic, Improved Husks
+  and Artifacts and Ruins Enhanced. `<Ignore>` now also means bots don't use an item only for it.
+- **Applying**: "left to the medic" only when the medic has something to give; a downed patient who needs no CPR and has
+  nothing usable waits `<RescueGate wait>` seconds instead of being visited again and again; with no vitality left,
+  what is taking it counts as life-saving; the efficacy learner doesn't judge a drug while the cause is still feeding
+  the affliction; a surgeon's whole run of fetches has a time limit; the incident log names CWP's own reasons first
+  (no more "不符原版急救條件" for them) and has no side effects; the vanilla treatment threshold check uses vanilla's
+  adjusted strength.
+- New medicine check in `cwp_board check` and `cwp:selftest` (S1–S4; full list in `medcheck.txt`).
+- Old behaviour: `<Medical verify="false">`, `<Hazards emitters="false">`; delete a type row or add `from="999"` for one pair.
+### Health scanners
+- **Health scanners kept charged** (`<Scanner spares below players>`): the scanners the sub came with lay in the medbay
+  without a cell all evening and the players took exactly those. Every scanner at home that nobody carries (cabinet,
+  crate, medic crate, floor) now gets a charged cell when its slot is empty or its cell is below `below` (80 %), the
+  medbay's first, by anyone free (a medic only after `wait` seconds; assistants first); the spent cell goes to a dock.
+  The medic swaps its own when free instead of waiting for a crewmate nobody had asked; while it is busy (rounds,
+  treatment) a free crewmate brings the cell and it is put in on the spot. With `players="true"` a player's scanner (no cell, or below 30 %) gets
+  one brought and put in too. A medic picking a scanner takes a charged one first. No charged cell aboard: an empty slot
+  takes the fullest cell there is, and if there is none it is said once in ten minutes (`[CWP 掃描器] 船上沒有充飽的電池…`,
+  with the fullest cell and the docks) instead of a silent 5-minute skip. `spares="false"`: the spares as in 2.21.0 (only a stored one with a low cell).
+
+### Gear
+- **Outfit: bots now wear the bags, pockets and armour that are clearly better** (`<Outfit>`, new `slotvalue overprofile
+  yield hold playerwait maxslow`). Before, only a bag's slots counted (a uniform's or vest's pockets counted 0, and a
+  pocket with something in it kept that piece on for good), medicine-only slots counted as ordinary ones for everyone, the
+  first bot to look took an item and kept it (an assistant wore the medical backpack the medic needed), the guard's
+  profile pinned the plain body armour (DSW's heavy armour vest and EA's rigs were never worn), and a player's freshly
+  made backpack was taken within seconds. Now every worn item's slots are counted one by one (ordinary in full,
+  medicine-only in full for the medic, ammo-only two thirds for the guard, a third otherwise; tank/ore-only slots 0);
+  protection counts half again for the guard; speed counts more for the medic and less for the guard (an always-on speed
+  multiplier included); attack, repair and treatment stats count by job; healing while worn and buffs earn points.
+  Never worn: an item giving a harmful affliction while worn (psychosis, internal damage, radiation, NT's wheelchair and
+  body bag), locking the hands, a loss of 10 or more of the main skill, clothing slowing more than `maxslow` (0.2; the
+  medic 0.1, the guard 0.3). A swap moves what was in the old pockets (any slot) into the new item, the other bags or the
+  backpack, or is refused with everything put back. An item worth clearly more to a crewmate is left for them, and with
+  `yield` a worn one is handed over (the bot puts on its next best choice and the item is kept for the crewmate 3 min).
+  With `overprofile` a `<Wear upgrade="true">` listing armour is a floor (the guard's `bodyarmor` now has `upgrade`), and
+  the profile counts the better item as worn. A changed slot holds for `hold` s; the gain must beat the margin and a
+  tenth of the current score; what a player took or put down is left alone for `playerwait` s. Log:
+  `[CWP 換裝] X：A → B（外衣：多 N 格／防護 +p／速度 -s%；評分 a→b）`, plus why a better-scoring item is never worn.
 ## [2.21.0] - 2026-12-09
 
 The crew work board. Until now every feature picked its own bot with its own "is this bot free?" test (about 110 of

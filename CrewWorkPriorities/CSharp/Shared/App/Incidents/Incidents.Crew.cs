@@ -69,7 +69,13 @@ namespace CrewWorkPriorities
             var rescue = manager.CurrentOrder as AIObjectiveRescueAll ?? manager.GetObjective<AIObjectiveRescueAll>();
             if (rescue == null) { return ("norescue", $"沒有急救工作（在做 {Busy(manager)}）"); }
             if (rescue.Targets.Contains(patient)) { return ("listed", $"已列入但在做 {Busy(manager)}，急救 p={rescue.Priority:0}"); }
-            if (!AIObjectiveRescueAll.IsValidTarget(patient, bot, out bool minor))
+            // 2.21.1: CWP's own reasons first, each asked without side effects (12-09: 90 of these were "不符原版急救條件").
+            if (CwpBlocker(patient, bot) is (string, string) own) { return own; }
+            bool valid, minor;
+            RescueGate.Quiet = true;
+            try { valid = AIObjectiveRescueAll.IsValidTarget(patient, bot, out minor); }
+            finally { RescueGate.Quiet = false; }
+            if (!valid)
             {
                 if (minor) { return ("minor", "判定傷勢輕微"); }
                 if (patient.CurrentHull == null && bot.Submarine != null) { return ("outside", OutsideRescue.Status(patient) ?? "傷患在船外（原版船內的人不出艙救人，只有同在船外的隊友會救）"); }
@@ -112,6 +118,22 @@ namespace CrewWorkPriorities
             }
             if (!rescue.ReportedTargets.Contains(patient)) { return ("unaware", "不知道有傷患（沒看到也沒人回報）"); }
             return ("known", "已得知，但暫未排入（剛處理完或暫時略過）");
+        }
+
+        /// <summary>
+        /// Why CWP keeps this bot from the patient, as its first-aid target check would (null: nothing of CWP's): the rescue
+        /// gate, a stasis or hold, our station's gate, the reactor warden's leash, the work board's Treat lease.
+        /// </summary>
+        private static (string Code, string Text)? CwpBlocker(Character patient, Character bot)
+        {
+            bool life = FirstAidRules.LifeCritical(patient);
+            if (Config.IsManagedBot(bot) && !RescueGate.Allows(bot, patient)) { return ("gate", $"身上和船上拿得到的地方都沒有能用的東西：{MedicalKnowledge.Brief(patient, bot) ?? "?"}"); }
+            if (bot != patient && Triage.Held(patient)) { return ("held", "停滯或刻意保留"); }
+            if (bot != patient && HomeScope.Station != null && patient.CurrentHull?.Submarine is Submarine where && where == HomeScope.Station &&
+                !HomeScope.MayWorkAt(bot, where, HomeWork.Rescue, life)) { return ("station", "哨站的病人，不在這個 bot 的範圍"); }
+            if (bot != patient && Roster.TetherBlocks(bot, patient.CurrentHull, life)) { return ("tether", "崗位不能離開"); }
+            if (bot != patient && !Patients.TreatAllows(bot, patient)) { return ("board", "工作板派給別人治療"); }
+            return null;
         }
     }
 }
