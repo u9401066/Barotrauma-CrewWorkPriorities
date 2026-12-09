@@ -32,6 +32,8 @@ namespace CrewWorkPriorities
                 // 2.21.0: the work board's decisions last, so they read this second's damage-control jobs, fire teams and seal
                 // guard. Only decisions: Refresh can run inside vanilla's target loops; the board applies them in Heartbeat.
                 WorkBoard.Compute();
+                // 2.21.1: the outcome monitors (read-only), after every decision of this second.
+                Outcomes.Tick();
             };
 
             WorldState.StaysHostile = Husks.StaysHostile;

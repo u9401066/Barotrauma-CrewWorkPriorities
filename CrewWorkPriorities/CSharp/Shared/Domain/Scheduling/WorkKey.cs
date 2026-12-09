@@ -92,6 +92,9 @@ namespace CrewWorkPriorities
         /// <summary>A small sub-key (a slot family, the old kind of a relief, 0 usually).</summary>
         public readonly int Sub;
 
+        /// <summary>2.21.1: the sub-key of an open, read-only offer (<see cref="WorkOffer.Advisory"/>: a damage-control threat nobody was sent to).</summary>
+        public const int OpenSlot = 255;
+
         /// <summary>Builds a key; publishers derive it from stable ids, never from list positions.</summary>
         public WorkKey(WorkKind kind, int target, int sub = 0)
         {

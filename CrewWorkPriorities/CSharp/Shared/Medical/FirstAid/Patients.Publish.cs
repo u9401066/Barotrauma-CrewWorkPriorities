@@ -121,7 +121,13 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void WatchNear(double now)
         {
-            foreach (var gone in nearWatch.Keys.Where(c => c.Removed || c.IsDead).ToList()) { nearWatch.Remove(gone); }
+            foreach (var gone in nearWatch.Keys.Where(c => c.Removed || c.IsDead).ToList())
+            {
+                // 2.21.1 (1g): an urgent patient lost while watched leaves its evidence before it is forgotten (Q4 writes the
+                // words in Patients.Lost.cs, Q1 records them).
+                if (gone.IsDead && nearWatch.TryGetValue(gone, out var last)) { Audit.Lost(gone, Audit.Mechanism.Treat, LostEvidence(gone, last.FreeSince, last.TreatedAt, last.Free)); }
+                nearWatch.Remove(gone);
+            }
             foreach (var p in Character.CharacterList)
             {
                 if (p.Removed || p.IsDead || !p.IsHuman || KindOf(p) == PatientKind.None || CareOf(p) < CareLevel.Full || !IsUrgent(p) || p.CurrentHull == null)

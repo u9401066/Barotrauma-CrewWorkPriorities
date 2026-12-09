@@ -40,6 +40,14 @@ namespace CrewWorkPriorities
                 Modules.ResetAll();
                 // Lua mods have patched by now: which of them (and of the C# mods) touch CWP's methods.
                 CompatReport.RoundStarted();
+                // 2.21.1: the round's opening line (version, sub, crew, every switch).
+                Outcomes.RoundStarted();
+                return null;
+            });
+            // 2.21.1: the round's closing report ([CWP 回合], [CWP RESULT]).
+            LuaCsSetup.Instance.Hook.Add("roundEnd", "cwp.roundEnd", (object[] args) =>
+            {
+                Outcomes.RoundEnded();
                 return null;
             });
         }

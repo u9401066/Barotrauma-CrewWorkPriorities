@@ -69,11 +69,21 @@ namespace CrewWorkPriorities
         public readonly string Source;
         /// <summary>What it is, in Traditional Chinese, for the console and the journal ("砲塔（下右）", "救治 Carlton Carey").</summary>
         public readonly string Label;
+        /// <summary>
+        /// 2.21.1 (5a): the publisher marks the task as never declined by a mind although it has no running clock (a repair or a
+        /// door job without the fake 60 s clock); <see cref="NoDecline"/> includes it, <see cref="Critical"/> doesn't.
+        /// </summary>
+        public readonly bool Floor;
+        /// <summary>
+        /// 2.21.1 (S1): an open, read-only offer: on the feed so the backlog and the clock watch see it (a damage-control threat
+        /// nobody was sent to, key Sub <see cref="WorkKey.OpenSlot"/>), but nobody is granted it; its owner's 2.20 code decides.
+        /// </summary>
+        public readonly bool Advisory;
 
         /// <summary>Builds an offer; the class defaults to the kind's (<see cref="WorkKinds.DefaultClass"/>) when not given.</summary>
         public WorkOffer(WorkKey key, string label, string source, float value, float clock = float.PositiveInfinity, int siteHull = 0,
             WorkClass? cls = null, WorkNeeds needs = WorkNeeds.None, Continuity continuity = Continuity.Discrete, int pinnedTo = 0,
-            int maxHands = 1, float ttl = 3f, bool hard = false)
+            int maxHands = 1, float ttl = 3f, bool hard = false, bool floor = false, bool advisory = false)
         {
             Key = key;
             Class = cls ?? WorkKinds.DefaultClass(key.Kind);
@@ -88,6 +98,8 @@ namespace CrewWorkPriorities
             Ttl = Math.Max(1f, ttl);
             Source = source ?? "";
             Label = label ?? "";
+            Floor = floor;
+            Advisory = advisory;
         }
 
         /// <summary>A clock is running (finite and not past).</summary>
@@ -96,10 +108,10 @@ namespace CrewWorkPriorities
         /// <summary>Life work, or Ship work with a running clock: never left because of personal declines (the floor, I15).</summary>
         public bool Critical => Class == WorkClass.Life || (Class == WorkClass.Ship && HasClock);
 
-        /// <summary>No mind may decline it: <see cref="Critical"/>, or a player is the beneficiary (Reluctant at most).</summary>
-        public bool NoDecline => Critical || (Needs & WorkNeeds.ForPlayer) != 0;
+        /// <summary>No mind may decline it: <see cref="Critical"/>, marked <see cref="Floor"/> by its publisher, or a player is the beneficiary (Reluctant at most).</summary>
+        public bool NoDecline => Critical || Floor || (Needs & WorkNeeds.ForPlayer) != 0;
 
         /// <summary>The same offer with another clock (publishers refresh clocks every scan).</summary>
-        public WorkOffer WithClock(float clock) => new WorkOffer(Key, Label, Source, Value, clock, SiteHull, Class, Needs, Continuity, PinnedTo, MaxHands, Ttl, Hard);
+        public WorkOffer WithClock(float clock) => new WorkOffer(Key, Label, Source, Value, clock, SiteHull, Class, Needs, Continuity, PinnedTo, MaxHands, Ttl, Hard, Floor, Advisory);
     }
 }

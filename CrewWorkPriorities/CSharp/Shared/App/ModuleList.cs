@@ -13,6 +13,11 @@ namespace CrewWorkPriorities
         {
             // 2.21.0: the end of a cwp_board legacy round, first: the settings it replaced are back before the others reset.
             BoardKinds.Register(),
+            // 2.21.1: the behaviour fixes' switches (<HandoverFixes> … <StationFixes>; cwp_board legacy turns them off for the
+            // round), and the read-only audit (<Audit>) with the round's outcome monitors and report.
+            Fixes.Register(),
+            Audit.Register(),
+            Outcomes.Register(),
             // 2.20.6: where home is (the sub, and our own station while joined), before every feature that asks it.
             HomeScope.Register(),
             // 2.21.0: the crew work board (feed, roster, leases, chart, journal; its tick runs last in WorldState.Refreshed)

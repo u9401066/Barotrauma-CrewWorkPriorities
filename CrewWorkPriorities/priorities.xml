@@ -2678,6 +2678,49 @@
        strikes：同一種連續出錯幾次就改回 2.20.7；log：changes/all/off。mode="off" = 工作板和名冊判斷都回到 2.20.7；cwp_board legacy = 本回合全部回到 2.20.7 -->
   <Board mode="on" kinds="treat,carry,seekcare,selfcare,gun,watch,helm,standby,suit,fuel" shadow="" claims="true" players="true" backlog="true" backloggap="30" smallcrew="6" strikes="3" log="changes" />
 
+  <!-- 稽核（2.21.1）：只讀，不改任何 bot 的行為。回合開始印一行（版本、船、bot／玩家人數、所有開關）；回合中有異常才印【失手】【傷亡】【命令】【重複】【例外】【時鐘沒人扛】【不一致】【影子】，
+       每一行都寫出是哪個機制做的決定（例如「機制：損管派工」）；回合結束印 6–8 行 [CWP 回合] 和一行 [CWP RESULT]（可以直接貼給開發者）。
+       lines：problems（只印異常和回合報告）／all（連計數也即時印）／off（只記錄，cwp_status 看得到）；enabled="false" 完全不記。 -->
+  <Audit enabled="true" lines="problems" />
+
+  <!-- 交班修正（2.21.1）：每一項 true 是修正、false 回到 2.21.0；cwp_board legacy 本回合全部關閉（2.20.7）。
+       endcause：租約結束時記下原因（沒出發、卡住、反射動作、玩家命令、被更急的事叫走…），只有真的沒到或卡住才罰（救治退避、差事逾時、滅火隊換人）；
+       budget：暫停又恢復不再把缺席歸零，budgetwindow 秒內缺席超過 budgetseconds 秒就交出（斷斷續續的人會被換掉，並說一句）；
+       worthagain：持有中的工作每次重新發布都重算價值（病人越來越危急時不會被較不急的事搶走）；
+       watchdog：到達看門狗，前往中超過 watchfactor × 預估步行秒數 + watchslack 秒、而且越走越沒變近，就算卡住、換人（false＝只量不換，紀錄寫「影子」）；
+       selected：用原版「選中／取消選中」的事件更新在場（只更新在場，不改行為）；backlogall：超過 smallcrew 個 bot 也回報人手不足；
+       backlogspeaker：「人手不足」由有空、沒被命令、在主船上的人說，會晚到的由排程裡那個人說「我要晚 N 秒」，「我先放著」只在出現新的危急工作時說、至少隔 leftgap 秒；
+       claimspecs：滅火隊／損管暫停時不再把整個原版迴圈壓到 20；nansite：沒有房間的工作不算超出顧爐人的拴繩。 -->
+  <HandoverFixes endcause="true" budget="true" budgetwindow="60" budgetseconds="20" worthagain="true" watchdog="true" watchfactor="3" watchslack="10" selected="true" backlogall="true" backlogspeaker="true" leftgap="60" claimspecs="true" nansite="true" />
+
+  <!-- 損管修正（2.21.1）：realclocks：修理和關門用真的時鐘（沒有就是沒有），不再用假的 60 秒，但照樣不能被性格拒絕；
+       fireclock：火用明寫的代理時鐘（依火的大小和成長估，最長 fireclockmax 秒），仍算船的急事、搶得到人；
+       teamleased：滅火隊和損管只算真的拿到租約的人，被拒絕的會補人；openoffers：沒派到人的破洞、火也掛上待辦（只讓人手不足和「時鐘沒人扛」看得到，派誰仍由損管決定）。 -->
+  <DamageFixes realclocks="true" fireclock="true" fireclockmax="120" teamleased="true" openoffers="true" />
+
+  <!-- 資訊修正（2.21.1）：catchup：昏迷醒來、重新戴上耳機、回到無線電範圍的人，會補聽到這段時間無線電講過的事；
+       alerttell：船況通報（你在船外或哨站時）說出口就算告知，說話的 bot 和收得到無線電的船員都會知道，你聽到的內容不變；
+       parasite：船況通報照原版的門檻（ShowIconToOthersThreshold）才說誰感染，不再 5% 就說；
+       stale：60 秒沒人看的房間先沿用最後看到的水位和空氣 stalehold 秒，之後算「不知道」（不再當成乾的）。 -->
+  <KnowingFixes catchup="true" alerttell="true" parasite="true" stale="true" stalehold="300" />
+
+  <!-- 醫療修正（2.21.1）：treatbackoff：逃火、被命令叫走的人不會被記「拿了沒去」20 秒；errandlapse：做醫療用品被叫去急救不算逾時（照 2.20.7 的 180 秒）；
+       surgeryroster／lendroster／huskroster：手術、借東西、給畫皮解藥都先問名冊（顧爐的人只有救命才會被叫走，並說「先去開刀，反應爐交給 X」）；
+       bedrange：病人在病床上短暫飄出範圍時，手術不會 3 秒就中止。 -->
+  <CareFixes treatbackoff="true" errandlapse="true" surgeryroster="true" lendroster="true" huskroster="true" bedrange="true" />
+
+  <!-- 心智修正（2.21.1）：statescale：嚇壞、累壞、壓力造成的危險拒絕，門檻也跟著強度縮放（3 人船幾乎不會拒絕）；
+       coverclass：求掩護繼承被保護那件工作的類別和時鐘（為救人求掩護＝人命，不准拒絕）；noguess：拒絕時不再猜一個「[who] 可以去」；
+       cjkspace：台詞填入中文名字、房間時拿掉多餘的空格（「阿蒂可以去」）。「一群廢物，我去啦。」這句不改。 -->
+  <MindFixes statescale="true" coverclass="true" noguess="true" cjkspace="true" />
+
+  <!-- 崗位與後勤修正（2.21.1）：suitlead：坐在砲位的人照自己走去拿潛水衣的路程提前穿（不再固定 90 秒），新破洞後重算；
+       gunpost：被暫停的砲位不算「在崗位」；recall：出航召回時空罐的規則（不跨過去充、順手帶船上的瓶子；false 與 legacy＝2.20.7）；
+       contentcache：拆解／回收的內容快取每回合重建；perf：補貨掃全船物品改成快取或分批（修 47–165 ms 的卡頓）；
+       track：聲納接觸用來「該往哪看」保留 trackseconds 秒（開火仍要 15 秒內看到）；sonarhide：原版聲納上不顯示的生物不算「聲納發現」；
+       stowfire：還在燒的時候不把滅火器收起來。 -->
+  <StationFixes suitlead="true" gunpost="true" recall="true" contentcache="true" perf="true" track="true" trackseconds="60" sonarhide="true" stowfire="true" />
+
   <!-- 危急等級：據點（損管調度開著時：所有還沒滿的乾艙）幾秒內會淹滿、每個能焊的人要對付幾個破洞 -->
   <Crisis floodeta="60" breachesperhand="3" />
   <!-- 損管調度：依「多久會失去」（秒）排先後、分派人手；反應爐最多 reactorhands 人；enabled="false" 回到 2.17.1 的據點順序 -->

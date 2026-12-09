@@ -47,6 +47,8 @@ namespace CrewWorkPriorities
         Gone,
         /// <summary>Can't be done (the reason says why).</summary>
         Impossible,
+        /// <summary>2.21.1 (1g): the loss happened (the patient died, the room flooded) while the task was open; the audit has its evidence.</summary>
+        Lost,
     }
 
     /// <summary>The feed's record of one task: its latest offer and when it was first and last heard.</summary>
@@ -325,6 +327,7 @@ namespace CrewWorkPriorities
         {
             WorkOutcome.Done => "做完了",
             WorkOutcome.Gone => "不需要了",
+            WorkOutcome.Lost => "沒保住",
             _ => "做不到",
         };
     }
