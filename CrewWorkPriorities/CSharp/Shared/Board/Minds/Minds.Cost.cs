@@ -19,19 +19,11 @@ namespace CrewWorkPriorities
         private static int draftedCount, volunteerCount, reluctantCount, takenCount, endedUntaken;
         private static double takenSeconds;
         private static (double Seconds, string Label) slowestTaken;
-        /// <summary>The round-end line, registered with the audit once, when the minds are first used (a static setup: Audit.Report's contract).</summary>
-        private static readonly bool costRegistered = RegisterCost();
-
-        /// <summary>Registers the round-end line (from the static setup above: once per load; a failure there must never break the type's setup).</summary>
-        private static bool RegisterCost()
-        {
-            try { Audit.Report(Audit.Mechanism.Mind, RoundCost); }
-            catch (System.Exception e) { ModLog.Error("Minds.RegisterCost", e); }
-            return true;
-        }
-
-        /// <summary>The round-end line: null (nothing to say) when the minds did nothing this round and were off (strength 0, legacy round).</summary>
-        private static string RoundCost() =>
+        /// <summary>
+        /// The round-end line (registered with the audit by Outcomes.Register, with the other report lines): null (nothing to
+        /// say) when the minds did nothing this round and were off (strength 0, legacy round).
+        /// </summary>
+        internal static string RoundCost() =>
             declineCount.Count == 0 && draftedCount + volunteerCount + reluctantCount == 0 && (Strength <= 0f || LegacyRound) ? null : CostLine();
 
         /// <summary>Round start: the counts start over.</summary>

@@ -115,10 +115,13 @@ namespace CrewWorkPriorities
                 cls: WorkClass.Ship, needs: job.Duty == Duty.Seal ? WorkNeeds.BothHands | WorkNeeds.Welder : WorkNeeds.None, ttl: 3f, floor: true, advisory: true);
         }
 
-        /// <summary>A fire no team member holds: "火@引擎室", with the fire's clock (the proxy clock, or 60 s with fireclock off).</summary>
+        /// <summary>
+        /// A fire no team member holds: "火@引擎室", with the fire's clock (the proxy clock, or 60 s with fireclock off). Its source
+        /// is the fire team's ("FireFighting"), which decides who goes, so the clock watch names 滅火隊 as the mechanism.
+        /// </summary>
         private static WorkOffer FireOffer(Hull hull) =>
             new WorkOffer(new WorkKey(WorkKind.FireTeam, hull.ID, WorkKey.OpenSlot), $"火@{(HomeScope.PlaceOf(hull.Submarine) == HomePlace.Station ? "哨站" : "")}{Awareness.RoomName(hull)}",
-                "Dispatch", LeaseRules.ClassValue(WorkClass.Ship), clock: FireFighting.ClockFor(hull), siteHull: hull.ID, cls: WorkClass.Ship,
+                "FireFighting", LeaseRules.ClassValue(WorkClass.Ship), clock: FireFighting.ClockFor(hull), siteHull: hull.ID, cls: WorkClass.Ship,
                 needs: WorkNeeds.BothHands, ttl: 3f, floor: true, advisory: true);
 
         /// <summary>

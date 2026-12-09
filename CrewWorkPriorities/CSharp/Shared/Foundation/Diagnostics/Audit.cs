@@ -33,6 +33,8 @@ namespace CrewWorkPriorities
             public const string Shadow = "影子";
             /// <summary>Two parts of CWP disagree (the roster against the 2.20.7 test, a speaker against the schedule).</summary>
             public const string Mismatch = "不一致";
+            /// <summary>A surgery aborted (C-09): the reason and how far the patient was from the bed.</summary>
+            public const string Abort = "手術中止";
         }
 
         /// <summary>The mechanisms that act, named in every audit line ("機制：…"). A package may pass its own words instead.</summary>

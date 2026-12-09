@@ -160,6 +160,21 @@ WorldState.Refresh（每秒一次）→ Refreshed：DamageControl、SealGuard、
 - **不存檔**，只有哨站氧氣瓶的原處標籤（`cwporigin_station`／`cwporigin_sub`）。心智、租約、工作板每回合都從空的開始；
   `Info.PersonalityTrait` 只讀不寫。
 
+## 稽核和 2.21.1 修正
+
+- **各套件回報，一個地方印**：各套件呼叫 `Foundation/Diagnostics` 的只讀 `Audit`（`Note` 印異常、`Count`／`Sample`／`Watched` 依機制計數、
+  `Lost` 記死亡和證據、`Report` 登記回合結束的一行，安裝時登記一次）。`ModLog` 依位置計算錯誤。`App/Outcomes` 在工作板的一拍之後每秒跑監看
+  （時鐘沒人扛、失手、傷亡、命令、重複），回合開始印一行、結束印 `[CWP 回合]`／`[CWP RESULT]`。`Outcomes.Register` 接上 Foundation 不能知道的事：
+  `Audit.Describe`（船員的租約、命令、目標）和名冊、心智代價的報告行。每一行都寫出動手的機制（`Audit.Mechanism`）；稽核不改任何行為。
+- **每項修正一個開關**：開關在 `Foundation/Configuration/Fixes*.cs`，每個區域一個設定元素；程式問 `Fixes.X.On`，在 `cwp_board legacy` 的回合
+  一律是 false（`Fixes.LegacyRound`，由 `BoardKinds.Legacy` 設定），所以 legacy 就是 2.20.7，不用每項各存一個欄位。開局行列出每個開關
+  （`Fixes.Describe`）；自檢的「2.21.1 修正」組在某個開關沒寫進安裝的 `priorities.xml` 時失敗。
+- **租約結束帶原因**：`Leases.End` 在排結束回呼之前設好 `BoardLease.EndCause`（暫停的 `Cause` 保留），所以擁有者（滅火隊、損管、關門、救治、差事）
+  只罰 `EndCauses.Penalised` 的原因（沒出發、卡住、做不下去）。在場除了擁有者的判斷，還有原版目標的事件（`ObjectiveWatch`，只寫欄位）、
+  到達看門狗和缺席預算；因為卡住而交出的人，30 秒內有別人能做就不會再拿到同一件事。
+- **開放工作只供檢視**：`WorkOffer.Advisory`（key 的 slot 是 `WorkKey.OpenSlot`）把沒派到人的損管威脅和火掛上待辦，給人手不足和時鐘監看看；
+  指派會跳過，`Leases.Ask`／`Award` 會拒絕（「只供檢視」）。`WorkOffer.Floor` 讓沒有時鐘的修理、關門照樣不能被拒絕。
+
 ## 下層呼叫上層
 
 下層有時需要某個功能的資訊。這時下層會宣告一個有安全預設值的委派，由 `App/Wiring.cs` 接上。主要的是這些（全部在 `Wiring.cs`）：

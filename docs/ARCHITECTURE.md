@@ -191,6 +191,29 @@ one owner on that question.
 - **Nothing is saved** except the station tanks' origin tags (`cwporigin_station` / `cwporigin_sub`). Minds, leases and
   the board start empty every round; `Info.PersonalityTrait` is read, never written.
 
+## The audit and the 2.21.1 fixes
+
+- **Every package reports, one place prints.** Packages call the read-only `Audit` API in `Foundation/Diagnostics`
+  (`Note` for an anomaly line, `Count` / `Sample` / `Watched` per mechanism, `Lost` for a death with evidence, `Report`
+  for a round-end line, registered once at install). `ModLog` counts errors per site. `App/Outcomes` runs the monitors
+  once a second after the board's tick (the clock watch, losses, casualties, orders, duplicated work) and prints the
+  round-start line and the `[CWP 回合]` / `[CWP RESULT]` report at the end. `Outcomes.Register` connects what the
+  Foundation can't know: `Audit.Describe` (leases, order, objective of a crew member) and the report lines of the
+  roster's verdicts and the minds' cost. Every line names the mechanism that acted (`Audit.Mechanism`); nothing in the
+  audit changes behaviour.
+- **One switch per fix.** `Foundation/Configuration/Fixes*.cs` hold the switches, one settings element per area; code
+  asks `Fixes.X.On`, which is false in a `cwp_board legacy` round (`Fixes.LegacyRound`, set by `BoardKinds.Legacy`), so
+  legacy is 2.20.7 without a field per fix. The round-start line lists every switch (`Fixes.Describe`), and the live
+  check's "2.21.1 修正" group fails when one isn't written in the installed `priorities.xml`.
+- **A lease ends with its cause.** `Leases.End` sets `BoardLease.EndCause` before the end callbacks are queued (a park's
+  `Cause` is kept), so owners (fire team, dispatch, doors, Treat, errands) penalise only `EndCauses.Penalised` causes
+  (no-show, stalled, failed). Presence is the owner's test plus vanilla's objective events (`ObjectiveWatch`, which only
+  writes fields), the arrival watchdog and the absence budget; a holder handed over for being stuck isn't given the same
+  work for 30 s while someone else can do it.
+- **Open offers are read-only.** `WorkOffer.Advisory` (key slot `WorkKey.OpenSlot`) puts damage-control threats and
+  fires nobody was sent to on the feed for the backlog and the clock watch; the clearing skips them and `Leases.Ask` /
+  `Award` refuse them ("只供檢視"). `WorkOffer.Floor` keeps a clockless repair or door job undeclinable.
+
 ## Calls from a lower to an upper layer
 
 Sometimes a lower layer needs something from a feature. It then declares a delegate with a safe default, and

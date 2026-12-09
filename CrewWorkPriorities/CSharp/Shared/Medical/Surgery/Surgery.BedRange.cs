@@ -21,7 +21,7 @@ namespace CrewWorkPriorities
         /// <summary>The surgeon stops stepping within this distance (px) of the bed's centre: the drag brings the patient the rest.</summary>
         private const float PullStop = 20f;
         /// <summary>The audit's word for an aborted operation (the 【…】 of the line).</summary>
-        private const string AbortCategory = "手術中止";
+        private const string AbortCategory = Audit.Category.Abort;
 
         /// <summary>Operations whose surgeon is pulling the patient back into a bed's range, that bed and who took hold (it lets go, whoever has the operation by then).</summary>
         private static readonly Dictionary<Op, (Station Bed, Character Holder)> bedPulls = new Dictionary<Op, (Station, Character)>();

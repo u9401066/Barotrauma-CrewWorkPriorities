@@ -10,7 +10,7 @@ namespace CrewWorkPriorities
         public static readonly Switch GunPost = Add("StationFixes", "gunpost", true, "暫停的砲位不算崗位");
         /// <summary>recall (7e/E-01): the 2.21.0 recall's empties rules (no crossing over to refill, taking the sub's along, the console line). Off and in a legacy round: 2.20.7.</summary>
         public static readonly Switch Recall = Add("StationFixes", "recall", true, "召回時的空罐規則");
-        /// <summary>contentcache (E-06): the safe-scrap and recycling caches are built again every round (a mod change without a restart is seen).</summary>
+        /// <summary>contentcache (E-06): the content caches kept for the whole run (the battery cells, the ammunition's spawned items, the fuel rods' recycling) are built again every round (a mod change without a restart is seen).</summary>
         public static readonly Switch ContentCache = Add("StationFixes", "contentcache", true, "內容快取每回合重建");
         /// <summary>perf (P2): the restock pass's whole-item scans are cached or spread over seconds (the 47–165 ms hitches).</summary>
         public static readonly Switch RestockPerf = Add("StationFixes", "perf", true, "補貨不卡頓");

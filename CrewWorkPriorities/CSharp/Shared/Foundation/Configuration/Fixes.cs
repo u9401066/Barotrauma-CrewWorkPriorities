@@ -85,6 +85,9 @@ namespace CrewWorkPriorities
         /// <summary>Every switch.</summary>
         public static IReadOnlyList<Switch> All => (IReadOnlyList<Switch>)switches ?? System.Array.Empty<Switch>();
 
+        /// <summary>Every number (a fix's parameter).</summary>
+        public static IReadOnlyList<Number> Numbers => (IReadOnlyList<Number>)numbers ?? System.Array.Empty<Number>();
+
         /// <summary>The module: the six elements, read by <see cref="Config.Load"/> (literal tags: inspect's module index reads them).</summary>
         internal static Module Register() => new Module("2.21.1 修正")
         {

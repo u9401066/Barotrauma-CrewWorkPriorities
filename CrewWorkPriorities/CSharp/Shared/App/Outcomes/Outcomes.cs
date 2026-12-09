@@ -26,12 +26,14 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The module: its round reset. Also connects what the audit (Foundation) can't know by itself: how to describe a crew
-        /// member (leases, orders, objective) for a loss line, and the roster's verdict line in the round report.
+        /// member (leases, orders, objective) for a loss line, and the round report's lines of the roster's verdicts and the
+        /// minds' cost (3e; registered here at install rather than from a static setup that may run late or never).
         /// </summary>
         internal static Module Register()
         {
             Audit.Describe = Describe;
             Audit.Report(Audit.Mechanism.Roster, Roster.VerdictReport);
+            Audit.Report(Audit.Mechanism.Mind, Minds.RoundCost);
             return new Module("結果監看")
             {
                 Reset = Reset,

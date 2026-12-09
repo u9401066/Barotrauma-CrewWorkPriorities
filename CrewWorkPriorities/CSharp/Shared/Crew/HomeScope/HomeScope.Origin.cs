@@ -185,7 +185,8 @@ namespace CrewWorkPriorities
             if (!wasJoinedBefore) { return; }
             undockedThisRound = true;
             PersistOrigins();
-            ReportLent(undocked: true);
+            // 2.21.1 (E-01, <StationFixes recall>): the undocking's console line is the 2.21.0 recall's; off and in a legacy round, 2.20.7.
+            if (Fixes.Recall.On) { ReportLent(undocked: true); }
         }
 
         /// <summary>The item's own record, if it has one (not its container's).</summary>
