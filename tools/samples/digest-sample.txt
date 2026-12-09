@@ -1,0 +1,290 @@
+[12/09/2026 00:26:54] [12/09/2026 00:26:54]
+  Round started.
+[12/09/2026 00:26:54] [CWP 相容] Neurotrauma 2.0.18：CWP 讀它的介面、設定和用到的病症／物品 ID 共 46 項都對得上（CWP 核對到 2.0.18）
+[12/09/2026 00:26:54] [CWP 彈藥庫存] 脈衝鐳射 裝填 2.5/3｜備用 3.4 箱（目標 3，其中 2 箱沒滿）；連射炮 裝填 0.5/1｜備用 1.2 箱（目標 1）｜空箱 3
+[12/09/2026 00:26:54] [CWP 相容] 其他模組的醫療物品 24 種（沒有經過 Neurotrauma 核對，先照它們自己的宣告使用，沒效會自動停用）：Dementonite Heavy Wrench[btcdementoniteheavywrench]（dislocation）、Enriched Fentanyl[enrichedfentanyl]（damage）、Enriched Morphine[enrichedmorphine]（damage）、攝魂扳手[wrenchdementonite]（dislocation）、攝魂潛水刀[divingknifedementonite]（bandageddirty）、"Medical" Laser Rifle[ek_vladlaserrifleweapon]（bleeding）、Analgesic Reagent[scp_diamorphine]（burn、huskinfection、damage）、Combat First Aid Kit[scp_armykit]（bleeding）、Combat Surgical Kit[scp_surgicalkit]（bleeding）、Condensed Deusizine Autoinjector[scp_condenseddeusizine]（poison、radiationsickness）、Condensed Stabilozine Autoinjector[scp_condensedstabilozine]（poison、radiationsickness）、First Aid Kit[scp_smallcivkit]（burn、bleeding）、Neutralizing Bandage[sgt_sterilebandage]（burn、bleeding、infection）、Probiotic Preso Latex Syringe[scp_replicatinglatexrefined]（burn）、Beer[halo_beer]（poison、huskinfection、internaldamage、opiatewithdrawal、organdamage、blunttrauma）、UNSC Hemostatic Foam [hemostaticfoam]（burn、bleeding）、兇器[divingknife_murdermystery]（bandageddirty）、升天解藥[sufforinantidote]（sufforinpoisoning）、氰化物解藥[cyanideantidote]（cyanidepoisoning）、爆彈石榴精華[pomegrenadeextract]（burn、damage）、療素[stabilozine]（poison）、硬化潛水刀[divingknifehardened]（bandageddirty）、窒死毒劑解毒劑[morbusineantidote]（morbusinepoisoning）、醫用酒精[ethanol]（infection）
+[12/09/2026 00:26:54] [CWP 相容] 自動判讀其他模組的醫療物品 7 種（作者沒寫治療宣告，依物品自己的效果推得；沒效會自動停用）：感染克星[antialieninfection]（??? 100、異星感染 100）、獻祭克星[antisacrifice]（??? 100、祭品 100）、緘默克星[antimute]（??? 100、緘默影響 100）、Enriched Anabolic Steroids[enrichedanabolicsteroids]（化學戒斷 97.5、缺氧 32.5）、Hammerhead Juice[MCFE_TEmplarCitricWater]（眩暈 10、已感染傷口 10、IncrementalStun 10、Slow 10、damage 5）、Templar Mineral Water[MCFE_TEmplarWater]（燒傷 10、酸性燒傷 10、噁心 10、酒精中毒 10、damage 5）、合成代謝類固醇[steroids]（化學戒斷 90、缺氧 12）
+[12/09/2026 00:26:54] [CWP 追蹤] Bot7[assistant]：idle p=1｜其次：無
+[12/09/2026 00:26:54] [CWP 事件] 船況：破洞 0｜淹水過半：無｜缺氧：無｜著火：無｜缺電（開著但沒電）：泵浦 0/8、製氧機 0/1
+[12/09/2026 00:26:54] [CWP 追蹤] Bot1[mechanic]：idle p=1｜其次：無
+[12/09/2026 00:26:54] [CWP 追蹤] Bot10[securityofficer]：idle p=1｜其次：無
+[12/09/2026 00:26:54] [CWP 追蹤] Bot4[engineer]：idle p=1｜其次：無
+[12/09/2026 00:26:54] [CWP 追蹤] Bot6[assistant]：idle p=1｜其次：無
+[12/09/2026 00:26:55] [CWP 追蹤] Bot5[assistant]：idle p=1｜其次：無
+[12/09/2026 00:26:55] [CWP 追蹤] Bot9[mechanic]：idle p=1｜其次：無
+[12/09/2026 00:26:55] [CWP 追蹤] Bot3[medicaldoctor]：idle p=1｜其次：無
+[12/09/2026 00:26:55] [CWP 追蹤] Bot11[assistant]：idle p=1｜其次：無
+[12/09/2026 00:26:55] [CWP 追蹤] Bot7[assistant]：cleanupitems p=41｜其次：idle=1
+[12/09/2026 00:26:56] [CWP 追蹤] Bot5[assistant]：cleanupitems p=41｜其次：idle=1
+[12/09/2026 00:27:00] [CWP 追蹤] Bot4[engineer]：chargebatteries(charge) p=47｜其次：idle=1
+[12/09/2026 00:27:00] [CWP 追蹤] Bot6[assistant]：cleanupitems p=41｜其次：idle=1
+[12/09/2026 00:27:00] [CWP 追蹤] Bot11[assistant]：cleanupitems p=41｜其次：idle=1
+[12/09/2026 00:27:08] [CWP 追蹤] Bot4[engineer]：idle p=1｜其次：無
+[12/09/2026 00:27:10] [CWP 哨站] 抵達自家哨站 Milda：酒精發電機 醫用酒精 33%（約 5.6 分鐘）、氧氣分配器 Reinforced Oxygen Tank 42%（約 6.3 分鐘）、氧氣分配器 Oxygen Cell Mk-II 89%（約 23.8 分鐘）、氧氣分配器 Oxygen Cell Mk-II 47%（約 12.5 分鐘）、氧氣分配器 Oxygen Cell Mk-II 91%（約 24.3 分鐘）｜哨站備用：Oxygen Cell Mk-I 54 個、醫用酒精 7 個｜房間氧氣最低 船員艙 98%（1 人）
+[12/09/2026 00:27:12] [CWP 追蹤] Bot7[assistant]：idle p=1｜其次：無
+[12/09/2026 00:27:12] [CWP 追蹤] Bot5[assistant]：idle p=1｜其次：無
+[12/09/2026 00:27:13] [CWP 追蹤] Bot11[assistant]：idle p=1｜其次：無
+[12/09/2026 00:27:15] [CWP 地板] 地上待收 91 件：三聯脈衝鐳射物資箱@工程艙、Crate Transport Mule@下層對接艙口、輻射毒劑@儲物艙、戰鬥潛水服@上層對接艙口、Military Mk-I Hardsuit@槍炮庫、Coalition Combat Shotgun@儲物艙…
+[12/09/2026 00:27:16] [CWP 追蹤] Bot6[assistant]：idle p=1｜其次：無
+[12/09/2026 00:27:20] [CWP 整備] 出港前整備清單（第 1 次）：醫療用品一個都沒有：Automated External Defibrillator（製造機可做（塑膠×1、FPGA電路×1、雷素塊×1））｜燃料：爐內 1 根剩 30%，備用能用 33 根（2419%），以上一趟的耗用約 247 分鐘；用完的 39 根佔空間，可以拆解回收
+[12/09/2026 00:27:20] [CWP 對話] Bot9（回報・整備）：出港前整備：醫療用品一個都沒有：Automated External Defibrillator（製造機可做（塑膠×1、FPGA電路×1、雷素塊×1））。燃料：爐內 1 根剩 30%，備用能用 33 根（2419%），以上一趟的耗用約 247 分鐘；用完的 39 根佔空間，可以拆解回收。
+[12/09/2026 00:27:37] [CWP 艙門] Bot10 先不關 水準對接艙口的手動艙口#1050：自己還在艙口裡
+[12/09/2026 00:27:38] [CWP 艙門] Bot10 先不開 上層對接艙口的手動艙口#1051：感應門，再靠近一點就會開
+[12/09/2026 00:27:41] [CWP 追蹤] Bot10[securityofficer]：收納(霰彈槍彈藥) p=20｜其次：idle=1
+[12/09/2026 00:27:41] [CWP 收納] 分區：醫療區 3、工程區 14、主控室 1、出入口 28、軍械 7、貨艙 1、未分區 0 個櫃子（cwp_storage 看每個櫃子）
+[12/09/2026 00:27:42] [CWP 追蹤] Bot10[securityofficer]：idle p=1｜其次：無
+[12/09/2026 00:27:46] [CWP] Bot10 收不好 霰彈槍彈藥（找不到能放的櫃子）→ 10 分鐘內不再試
+[12/09/2026 00:27:55] [CWP 潛水裝] Bot12：拿 潛水服（潛水服@對接艙，直線約 11 公尺，氧氣 84%）
+[12/09/2026 00:28:10] [CWP 哨站] 氧氣分配器（對接艙） 剩 35%（約 314 秒） → Bot9 去換上 Oxygen Cell Mk-II（100%，哨站的）
+[12/09/2026 00:28:10] [CWP 對話] Bot9（閒聊・損管）：哨站的氧氣分配器快沒了，我去換氧氣瓶。
+[12/09/2026 00:28:11] [CWP 追蹤] Bot9[mechanic]：補充(哨站補燃料→氧氣分配器) p=30｜其次：idle=1
+[12/09/2026 00:28:15] [CWP 哨站] Bot9：氧氣分配器 換上 Oxygen Cell Mk-II（100%），拿出 Reinforced Oxygen Tank（34%）
+[12/09/2026 00:28:15] [CWP 追蹤] Bot9[mechanic]：idle p=1｜其次：無
+[12/09/2026 00:28:16] [CWP 哨站] 氧氣分配器（對接艙）：Bot9 換上 Oxygen Cell Mk-II（100%），拿出 Reinforced Oxygen Tank（34%）（花了 5 秒）
+[12/09/2026 00:28:34] [CWP 哨站] 酒精發電機（中央水準通道） 剩 25%（約 250 秒） → Bot4 去換上 醫用酒精（100%，哨站的）
+[12/09/2026 00:28:35] [CWP 追蹤] Bot4[engineer]：補充(哨站補燃料→酒精發電機) p=30｜其次：idle=1
+[12/09/2026 00:28:35] [CWP 哨站] Bot4：酒精發電機 換上 醫用酒精（100%），拿出 醫用酒精（25%）
+[12/09/2026 00:28:35] [CWP 哨站] 酒精發電機（中央水準通道）：Bot4 換上 醫用酒精（100%），拿出 醫用酒精（25%）（花了 1 秒）
+[12/09/2026 00:28:36] [CWP 追蹤] Bot4[engineer]：cleanup item p=29.5｜其次：idle=1
+[12/09/2026 00:28:37] [CWP 追蹤] Bot4[engineer]：idle p=1｜其次：無
+[12/09/2026 00:28:40] [CWP 對話] Bot4（閒聊・損管）（等了 6 秒）：哨站的酒精發電機快沒了，我去換醫用酒精。
+[12/09/2026 00:29:19] [CWP 地板] 地上待收 0 件｜91 件之前收不進櫃子，稍後再試（其中 91 件是船上沒有櫃子放得下：三聯脈衝鐳射物資箱、Crate Transport Mule、輻射毒劑，櫃子滿了要賣掉、拆解或加櫃子）
+[12/09/2026 00:29:26] [CWP 潛水裝] Bot12：拿 潛水服（潛水服@對接艙，直線約 10 公尺，氧氣 81%）
+[12/09/2026 00:30:16] [CWP 艙門] Bot10 先不關 水準對接艙口的手動艙口#1050：自己還在艙口裡
+[12/09/2026 00:30:17] [CWP 艙門] Bot10 先不開 上層對接艙口的手動艙口#1051：感應門，再靠近一點就會開
+[12/09/2026 00:30:18] [CWP 哨站] 氧氣分配器（行政辦公室） 剩 35%（約 559 秒） → Bot9 去換上 Oxygen Cell Mk-II（100%，哨站的）
+[12/09/2026 00:30:18] [CWP 對話] Bot9（閒聊・損管）：哨站的氧氣分配器快沒了，我去換氧氣瓶。
+[12/09/2026 00:30:18] [CWP 追蹤] Bot9[mechanic]：補充(哨站補燃料→氧氣分配器) p=30｜其次：idle=1
+[12/09/2026 00:30:25] [CWP 燃料] 核反應爐（反應堆機房） 鈾燃料棒 剩 10%（約 92 秒燒完） → Bot10 去換上 鈾燃料棒（100%）：一根換一根，燃料量 80 → 80（燃料量 80、目前負載需要 72）
+[12/09/2026 00:30:25] [CWP 對話] Bot10（回報・損管）：核反應爐的燃料棒快燒完了，我去換一根。
+[12/09/2026 00:30:25] [CWP 追蹤] Bot10[securityofficer]：補燃料(換燃料棒→核反應爐) p=59.4｜其次：idle=1
+[12/09/2026 00:30:28] [CWP 哨站] Bot9：氧氣分配器 換上 Oxygen Cell Mk-II（100%），拿出 Oxygen Cell Mk-II（34%）
+[12/09/2026 00:30:29] [CWP 追蹤] Bot9[mechanic]：cleanup item p=29.5｜其次：idle=1
+[12/09/2026 00:30:29] [CWP 哨站] 氧氣分配器（行政辦公室）：Bot9 換上 Oxygen Cell Mk-II（100%），拿出 Oxygen Cell Mk-II（34%）（花了 11 秒）
+[12/09/2026 00:30:30] [CWP 追蹤] Bot9[mechanic]：idle p=1｜其次：無
+[12/09/2026 00:30:33] [CWP 追蹤] Bot10[securityofficer]：cleanup item p=29.5｜其次：idle=1
+[12/09/2026 00:30:34] [CWP 燃料] 核反應爐（反應堆機房）：Bot10 換上 鈾燃料棒（100%），拿出 鈾燃料棒（9%）：燃料量 80 → 80，換的時候溫度 29（花了 9 秒，溫度 29）
+[12/09/2026 00:30:34] [CWP 追蹤] Bot10[securityofficer]：idle p=1｜其次：無
+[12/09/2026 00:30:37] [CWP 追蹤] Bot10[securityofficer]：收納(鈾燃料棒) p=20｜其次：idle=1
+[12/09/2026 00:30:38] [CWP 追蹤] Bot10[securityofficer]：idle p=1｜其次：無
+[12/09/2026 00:30:42] [CWP] Bot10 收不好 鈾燃料棒（找不到能放的櫃子）→ 10 分鐘內不再試
+[12/09/2026 00:30:46] [CWP 艙門] Bot10 不按 上層對接艙口的手動艙口#1051 的 控制杆#1041，改按 水準對接艙口的手動艙口#1050 的 控制杆#1040
+[12/09/2026 00:31:14] [CWP 效能] CWP 用掉伺服器 1.1% 的時間（最多的是「工作排程與補貨」）；單次最長 164.8 毫秒（「工作排程與補貨」），超過 8 毫秒的有 6 次。cwp_perf 看各功能
+[12/09/2026 00:31:23] [CWP 地板] 地上待收 0 件｜91 件之前收不進櫃子，稍後再試（其中 91 件是船上沒有櫃子放得下：三聯脈衝鐳射物資箱、Crate Transport Mule、輻射毒劑，櫃子滿了要賣掉、拆解或加櫃子）
+[12/09/2026 00:31:49] [CWP 艙門] Bot10 先不關 水準對接艙口的手動艙口#1050：自己還在艙口裡
+[12/09/2026 00:31:50] [CWP 艙門] Bot10 先不開 上層對接艙口的手動艙口#1051：感應門，再靠近一點就會開
+[12/09/2026 00:32:20] [CWP 艙門] Bot10 先不開 上層對接艙口的手動艙口#1051：感應門，再靠近一點就會開
+[12/09/2026 00:32:23] [CWP 艙門] Bot10 不按 上層對接艙口的手動艙口#1051 的 控制杆#1041，改按 水準對接艙口的手動艙口#1050 的 控制杆#1040
+[12/09/2026 00:32:56] [CWP 艙門] Bot10 先不關 水準對接艙口的手動艙口#1050：自己還在艙口裡
+[12/09/2026 00:32:57] [CWP 艙門] Bot10 先不開 上層對接艙口的手動艙口#1051：感應門，再靠近一點就會開
+[12/09/2026 00:33:27] [CWP 地板] 地上待收 0 件｜91 件之前收不進櫃子，稍後再試（其中 91 件是船上沒有櫃子放得下：三聯脈衝鐳射物資箱、Crate Transport Mule、輻射毒劑，櫃子滿了要賣掉、拆解或加櫃子）
+[12/09/2026 00:33:47] [CWP 哨站] 新的機器：氧氣分配器（船員艙）（供氧）
+[12/09/2026 00:33:47] [CWP 哨站] 氧氣分配器（船員艙） 空了 → Bot1 去換上 Oxygen Cell Mk-I（100%，哨站的）｜維生，優先
+[12/09/2026 00:33:47] [CWP 對話] Bot1（警告・損管）：哨站的氧氣分配器快沒了，我去換氧氣瓶。
+[12/09/2026 00:33:47] [CWP 哨站] 船員艙 氧氣 39%（1 人在最差的那間）：哨站船員艙氧氣只剩 39%，氧氣分配器空了，我去換氧氣瓶！
+[12/09/2026 00:33:47] [CWP 對話] Bot1（警告・損管）：哨站船員艙氧氣只剩 39%，氧氣分配器空了，我去換氧氣瓶！
+[12/09/2026 00:33:48] [CWP 追蹤] Bot1[mechanic]：補充(哨站補燃料→氧氣分配器) p=59.4｜其次：idle=1
+[12/09/2026 00:33:49] [CWP 地板] Bot10 去收地上（上層對接艙口）的 硫酸礦碎片 → 大型鋼櫃 @ 工程艙
+[12/09/2026 00:33:49] [CWP 對話] Bot10（閒聊・收納）：地上有硫酸礦碎片，我收起來。
+[12/09/2026 00:33:49] [CWP 追蹤] Bot10[securityofficer]：收納(收硫酸礦碎片) p=35｜其次：idle=1
+[12/09/2026 00:34:00] [CWP 收納] Bot10 要收 步槍瞄準鏡 → 大型鋼櫃 @ 工程艙（工程區）
+[12/09/2026 00:34:00] [CWP 地板] Bot10 把地上（上層對接艙口）的 硫酸礦碎片 收進 大型鋼櫃 @ 工程艙
+[12/09/2026 00:34:00] [CWP 追蹤] Bot10[securityofficer]：idle p=1｜其次：無
+[12/09/2026 00:34:01] [CWP 哨站] Bot1：氧氣分配器 換上 Oxygen Cell Mk-I（100%），原本是空的
+[12/09/2026 00:34:01] [CWP 追蹤] Bot1[mechanic]：idle p=1｜其次：無
+[12/09/2026 00:34:02] [CWP 哨站] 氧氣分配器（船員艙）：Bot1 換上 Oxygen Cell Mk-I（100%），原本是空的（花了 14 秒）
+[12/09/2026 00:34:04] [CWP 地板] Bot10 去收地上（制氧艙）的 硫酸礦碎片 → 大型鋼櫃 @ 工程艙
+[12/09/2026 00:34:04] [CWP 追蹤] Bot10[securityofficer]：收納(收硫酸礦碎片) p=35｜其次：idle=1
+[12/09/2026 00:34:08] [CWP 追蹤] Bot3[medicaldoctor]：find safety p=100｜其次：idle=1
+[12/09/2026 00:34:09] [CWP 潛水裝] Bot3：拿 Heavy-duty breathing masks（Heavy-duty breathing masks@行政辦公室，直線約 23 公尺，氧氣 0%）
+[12/09/2026 00:34:10] [CWP 追蹤] Bot3[medicaldoctor]：idle p=1｜其次：無
+[12/09/2026 00:34:15] [CWP 地板] Bot10 把地上（制氧艙）的 硫酸礦碎片 收進 大型鋼櫃 @ 工程艙
+[12/09/2026 00:34:16] [CWP 追蹤] Bot10[securityofficer]：idle p=1｜其次：無
+[12/09/2026 00:34:20] [CWP 地板] Bot10 去收地上（制氧艙）的 硫酸礦碎片 → 大型鋼櫃 @ 工程艙
+[12/09/2026 00:34:20] [CWP 追蹤] Bot10[securityofficer]：收納(收硫酸礦碎片) p=35｜其次：idle=1
+[12/09/2026 00:34:26] [CWP 地板] Bot10 把地上（制氧艙）的 硫酸礦碎片 收進 大型鋼櫃 @ 工程艙
+[12/09/2026 00:34:27] [CWP 追蹤] Bot10[securityofficer]：idle p=1｜其次：無
+[12/09/2026 00:34:49] [CWP 艙門] Bot10 先不開 上層對接艙口的手動艙口#1051：感應門，再靠近一點就會開
+[12/09/2026 00:34:53] [CWP 艙門] Bot10 不按 上層對接艙口的手動艙口#1051 的 控制杆#1041，改按 水準對接艙口的手動艙口#1050 的 控制杆#1040
+[12/09/2026 00:34:58] [CWP 哨站] 船員艙 氧氣 39%（2 人在最差的那間）：哨站船員艙氧氣只剩 39%，氧氣分配器剩 961 秒，供氧跟不上，大家先回船上或戴面罩！
+[12/09/2026 00:34:58] [CWP 對話] Bot9（警告・損管）：哨站船員艙氧氣只剩 39%，氧氣分配器剩 961 秒，供氧跟不上，大家先回船上或戴面罩！
+[12/09/2026 00:35:05] [CWP 追蹤] Bot3[medicaldoctor]：find safety p=100｜其次：idle=1
+[12/09/2026 00:35:05] [CWP 追蹤] Bot4[engineer]：find safety p=100｜其次：idle=1
+[12/09/2026 00:35:06] [CWP 潛水裝] Bot3：拿 Heavy-duty breathing masks（Heavy-duty breathing masks@行政辦公室，直線約 17 公尺，氧氣 0%）
+[12/09/2026 00:35:06] [CWP 追蹤] Bot4[engineer]：idle p=1｜其次：無
+[12/09/2026 00:35:08] [CWP 追蹤] Bot3[medicaldoctor]：idle p=1｜其次：無
+[12/09/2026 00:35:31] [CWP 地板] 地上待收 0 件｜85 件之前收不進櫃子，稍後再試（其中 85 件是船上沒有櫃子放得下：三聯脈衝鐳射物資箱、Crate Transport Mule、輻射毒劑，櫃子滿了要賣掉、拆解或加櫃子）
+[12/09/2026 00:35:59] [CWP 追蹤] Bot5[assistant]：cleanupitems p=41｜其次：idle=1
+[12/09/2026 00:36:00] [CWP 追蹤] Bot11[assistant]：cleanupitems p=41｜其次：idle=1
+[12/09/2026 00:36:01] [CWP 追蹤] Bot7[assistant]：cleanupitems p=41｜其次：idle=1
+[12/09/2026 00:36:07] [CWP 追蹤] Bot11[assistant]：idle p=1｜其次：無
+[12/09/2026 00:36:07] [CWP 追蹤] Bot5[assistant]：idle p=1｜其次：無
+[12/09/2026 00:36:13] [CWP 追蹤] Bot5[assistant]：cleanupitems p=41｜其次：idle=1
+[12/09/2026 00:36:13] [CWP 追蹤] Bot11[assistant]：cleanupitems p=41｜其次：idle=1
+[12/09/2026 00:36:17] [CWP 追蹤] Bot11[assistant]：idle p=1｜其次：無
+[12/09/2026 00:36:18] [CWP 追蹤] Bot5[assistant]：idle p=1｜其次：無
+[12/09/2026 00:36:18] [CWP 追蹤] Bot7[assistant]：idle p=1｜其次：無
+[12/09/2026 00:36:49] [CWP 追蹤] Bot7[assistant]：cleanupitems p=41｜其次：idle=1
+[12/09/2026 00:36:50] [CWP 追蹤] Bot5[assistant]：cleanupitems p=41｜其次：idle=1
+[12/09/2026 00:36:50] [CWP 追蹤] Bot11[assistant]：cleanupitems p=41｜其次：idle=1
+[12/09/2026 00:36:54] [CWP 追蹤] Bot11[assistant]：idle p=1｜其次：無
+[12/09/2026 00:36:54] [CWP 追蹤] Bot7[assistant]：idle p=1｜其次：無
+[12/09/2026 00:36:55] [CWP 追蹤] Bot5[assistant]：idle p=1｜其次：無
+[12/09/2026 00:37:05] [CWP 追蹤] Bot7[assistant]：cleanupitems p=41｜其次：idle=1
+[12/09/2026 00:37:05] [CWP 追蹤] Bot5[assistant]：cleanupitems p=41｜其次：idle=1
+[12/09/2026 00:37:06] [CWP 追蹤] Bot11[assistant]：cleanupitems p=41｜其次：idle=1
+[12/09/2026 00:37:14] [CWP 追蹤] Bot11[assistant]：idle p=1｜其次：無
+[12/09/2026 00:37:17] [CWP 追蹤] Bot7[assistant]：idle p=1｜其次：無
+[12/09/2026 00:37:18] [CWP 追蹤] Bot5[assistant]：idle p=1｜其次：無
+[12/09/2026 00:37:21] [CWP 追蹤] Bot5[assistant]：cleanupitems p=41｜其次：idle=1
+[12/09/2026 00:37:21] [CWP 追蹤] Bot11[assistant]：cleanupitems p=41｜其次：idle=1
+[12/09/2026 00:37:21] [CWP 追蹤] Bot7[assistant]：cleanupitems p=41｜其次：idle=1
+[12/09/2026 00:37:29] [CWP 追蹤] Bot11[assistant]：idle p=1｜其次：無
+[12/09/2026 00:37:31] [CWP 追蹤] Bot11[assistant]：cleanupitems p=41｜其次：idle=1
+[12/09/2026 00:37:35] [CWP 地板] 地上待收 85 件：三聯脈衝鐳射物資箱@工程艙、Crate Transport Mule@下層對接艙口、輻射毒劑@儲物艙、戰鬥潛水服@上層對接艙口、Military Mk-I Hardsuit@槍炮庫、Coalition Combat Shotgun@儲物艙…（其中 85 件是船上沒有櫃子放得下：三聯脈衝鐳射物資箱、Crate Transport Mule、輻射毒劑，櫃子滿了要賣掉、拆解或加櫃子）
+[12/09/2026 00:37:35] [CWP 追蹤] Bot5[assistant]：idle p=1｜其次：無
+[12/09/2026 00:37:36] [CWP 追蹤] Bot7[assistant]：idle p=1｜其次：無
+[12/09/2026 00:37:42] [CWP 追蹤] Bot11[assistant]：idle p=1｜其次：無
+[12/09/2026 00:38:07] [CWP 艙門] Bot10 先不關 水準對接艙口的手動艙口#1050：自己還在艙口裡
+[12/09/2026 00:38:07] [CWP 追蹤] Bot10[securityofficer]：收納(霰彈槍彈藥) p=20｜其次：idle=1
+[12/09/2026 00:38:07] [CWP 艙門] Bot10 先不開 上層對接艙口的手動艙口#1051：感應門，再靠近一點就會開
+[12/09/2026 00:38:08] [CWP 追蹤] Bot10[securityofficer]：idle p=1｜其次：無
+[12/09/2026 00:38:12] [CWP] Bot10 收不好 霰彈槍彈藥（找不到能放的櫃子）→ 10 分鐘內不再試
+[12/09/2026 00:41:15] [CWP 效能] CWP 用掉伺服器 1.1% 的時間（最多的是「工作排程與補貨」）；單次最長 164.8 毫秒（「工作排程與補貨」），超過 8 毫秒的有 29 次。cwp_perf 看各功能
+[12/09/2026 00:47:44] [CWP 哨站] 新的機器：酒精發電機（中央水準通道）（燃料）
+[12/09/2026 00:47:46] [CWP 哨站] 氧氣分配器（行政辦公室） 剩 35%（約 560 秒） → Bot4 去換上 氧氣罐（100%，哨站的）
+[12/09/2026 00:47:46] [CWP 對話] Bot4（閒聊・損管）：哨站的氧氣分配器快沒了，我去換氧氣瓶。
+[12/09/2026 00:47:47] [CWP 追蹤] Bot4[engineer]：補充(哨站補燃料→氧氣分配器) p=30｜其次：idle=1
+[12/09/2026 00:47:49] [CWP 追蹤] Bot11[assistant]：cleanupitems p=41｜其次：idle=1
+[12/09/2026 00:47:52] [CWP 追蹤] Bot11[assistant]：idle p=1｜其次：無
+[12/09/2026 00:47:54] [CWP 地板] 地上待收 1 件：戰鬥潛水服@上層對接艙口｜41 件之前收不進櫃子，稍後再試（其中 42 件是船上沒有櫃子放得下：Crate Transport Mule、戰鬥潛水服、Military Mk-I Hardsuit，櫃子滿了要賣掉、拆解或加櫃子）
+[12/09/2026 00:47:57] [CWP 哨站] Bot4：氧氣分配器 換上 氧氣罐（100%），拿出 Oxygen Cell Mk-II（34%）
+[12/09/2026 00:47:57] [CWP 哨站] 氧氣分配器（行政辦公室）：Bot4 換上 氧氣罐（100%），拿出 Oxygen Cell Mk-II（34%）（花了 10 秒）
+[12/09/2026 00:47:57] [CWP 追蹤] Bot4[engineer]：cleanup item p=29.5｜其次：idle=1
+[12/09/2026 00:47:58] [CWP 追蹤] Bot4[engineer]：idle p=1｜其次：無
+[12/09/2026 00:47:58] [CWP 追蹤] Bot11[assistant]：cleanupitems p=41｜其次：idle=1
+[12/09/2026 00:48:01] [CWP 追蹤] Bot11[assistant]：idle p=1｜其次：無
+[12/09/2026 00:48:05] [CWP 艙門] Bot10 先不關 水準對接艙口的手動艙口#1050：自己還在艙口裡
+[12/09/2026 00:48:06] [CWP 艙門] Bot10 先不開 上層對接艙口的手動艙口#1051：感應門，再靠近一點就會開
+[12/09/2026 00:48:13] [CWP 追蹤] Bot4[engineer]：chargebatteries(charge) p=47｜其次：idle=1
+[12/09/2026 00:48:18] [CWP 追蹤] Bot4[engineer]：idle p=1｜其次：無
+[12/09/2026 00:48:42] [CWP 艙門] Bot10 先不開 上層對接艙口的手動艙口#1051：感應門，再靠近一點就會開
+[12/09/2026 00:48:44] [CWP 潛水裝] Bot12：拿 潛水服（潛水服@對接艙，直線約 10 公尺，氧氣 30%）
+[12/09/2026 00:48:45] [CWP 艙門] Bot10 不按 上層對接艙口的手動艙口#1051 的 控制杆#1041，改按 水準對接艙口的手動艙口#1050 的 控制杆#1040
+[12/09/2026 00:49:00] [CWP 追蹤] Bot11[assistant]：cleanupitems p=41｜其次：idle=1
+[12/09/2026 00:49:01] [CWP 收納] Bot11 要收 M739 Drum Magazine（屬於軍械） → 儲存倉 @ 下層對接艙口（出入口，它專用的櫃子都滿了或打不開，先放一般櫃子）
+[12/09/2026 00:49:16] [CWP 追蹤] Bot11[assistant]：idle p=1｜其次：無
+[12/09/2026 00:49:21] [CWP 追蹤] Bot11[assistant]：cleanupitems p=41｜其次：idle=1
+[12/09/2026 00:49:27] [CWP 追蹤] Bot11[assistant]：idle p=1｜其次：無
+[12/09/2026 00:51:15] [CWP 效能] CWP 用掉伺服器 1.1% 的時間（最多的是「工作排程與補貨」）；單次最長 164.8 毫秒（「工作排程與補貨」），超過 8 毫秒的有 53 次。cwp_perf 看各功能
+[12/09/2026 00:53:28] [12/09/2026 00:53:28]
+  Ending the round...
+[12/09/2026 00:53:30] [12/09/2026 00:53:30]
+  Round ended.
+[12/09/2026 00:53:33] [12/09/2026 00:53:33]
+  Starting a new round...
+[12/09/2026 00:53:43] [12/09/2026 00:53:43]
+  Round started.
+[12/09/2026 00:53:43] [CWP 相容] Neurotrauma 2.0.18：CWP 讀它的介面、設定和用到的病症／物品 ID 共 46 項都對得上（CWP 核對到 2.0.18）
+[12/09/2026 00:53:43] [CWP 彈藥庫存] 脈衝鐳射 裝填 2.5/3｜備用 3.4 箱（目標 3，其中 2 箱沒滿）；連射炮 裝填 0.5/1｜備用 1.2 箱（目標 1）｜空箱 3
+[12/09/2026 00:53:43] [CWP 燃料] 核反應爐（反應堆機房） 鈾燃料棒 剩 1%，其餘燃料棒（180）就夠 → 不補，讓它燒完（燃料量 260、目前負載需要 72）
+[12/09/2026 00:53:43] [CWP 相容] 其他模組的醫療物品 24 種（沒有經過 Neurotrauma 核對，先照它們自己的宣告使用，沒效會自動停用）：Dementonite Heavy Wrench[btcdementoniteheavywrench]（dislocation）、Enriched Fentanyl[enrichedfentanyl]（damage）、Enriched Morphine[enrichedmorphine]（damage）、攝魂扳手[wrenchdementonite]（dislocation）、攝魂潛水刀[divingknifedementonite]（bandageddirty）、"Medical" Laser Rifle[ek_vladlaserrifleweapon]（bleeding）、Analgesic Reagent[scp_diamorphine]（burn、huskinfection、damage）、Combat First Aid Kit[scp_armykit]（bleeding）、Combat Surgical Kit[scp_surgicalkit]（bleeding）、Condensed Deusizine Autoinjector[scp_condenseddeusizine]（poison、radiationsickness）、Condensed Stabilozine Autoinjector[scp_condensedstabilozine]（poison、radiationsickness）、First Aid Kit[scp_smallcivkit]（burn、bleeding）、Neutralizing Bandage[sgt_sterilebandage]（burn、bleeding、infection）、Probiotic Preso Latex Syringe[scp_replicatinglatexrefined]（burn）、Beer[halo_beer]（poison、huskinfection、internaldamage、opiatewithdrawal、organdamage、blunttrauma）、UNSC Hemostatic Foam [hemostaticfoam]（burn、bleeding）、兇器[divingknife_murdermystery]（bandageddirty）、升天解藥[sufforinantidote]（sufforinpoisoning）、氰化物解藥[cyanideantidote]（cyanidepoisoning）、爆彈石榴精華[pomegrenadeextract]（burn、damage）、療素[stabilozine]（poison）、硬化潛水刀[divingknifehardened]（bandageddirty）、窒死毒劑解毒劑[morbusineantidote]（morbusinepoisoning）、醫用酒精[ethanol]（infection）
+[12/09/2026 00:53:43] [CWP 相容] 自動判讀其他模組的醫療物品 7 種（作者沒寫治療宣告，依物品自己的效果推得；沒效會自動停用）：感染克星[antialieninfection]（??? 100、異星感染 100）、獻祭克星[antisacrifice]（??? 100、祭品 100）、緘默克星[antimute]（??? 100、緘默影響 100）、Enriched Anabolic Steroids[enrichedanabolicsteroids]（化學戒斷 97.5、缺氧 32.5）、Hammerhead Juice[MCFE_TEmplarCitricWater]（眩暈 10、已感染傷口 10、IncrementalStun 10、Slow 10、damage 5）、Templar Mineral Water[MCFE_TEmplarWater]（燒傷 10、酸性燒傷 10、噁心 10、酒精中毒 10、damage 5）、合成代謝類固醇[steroids]（化學戒斷 90、缺氧 12）
+[12/09/2026 00:53:43] [CWP 追蹤] Bot10[securityofficer]：idle p=1｜其次：無
+[12/09/2026 00:53:43] [CWP 事件] 船況：破洞 0｜淹水過半：無｜缺氧：無｜著火：無｜缺電（開著但沒電）：泵浦 0/8、製氧機 0/1
+[12/09/2026 00:53:43] [CWP 追蹤] Bot4[engineer]：idle p=1｜其次：無
+[12/09/2026 00:53:43] [CWP 追蹤] Bot5[assistant]：idle p=1｜其次：無
+[12/09/2026 00:53:44] [CWP 追蹤] Bot9[mechanic]：idle p=1｜其次：無
+[12/09/2026 00:53:44] [CWP 追蹤] Bot11[assistant]：idle p=1｜其次：無
+[12/09/2026 00:53:44] [CWP 追蹤] Bot7[assistant]：idle p=1｜其次：無
+[12/09/2026 00:53:44] [CWP 追蹤] Bot2[assistant]：idle p=1｜其次：無
+[12/09/2026 00:53:44] [CWP 追蹤] Bot3[medicaldoctor]：idle p=1｜其次：無
+[12/09/2026 00:53:44] [CWP 追蹤] Bot4[engineer]：chargebatteries(charge) p=47｜其次：idle=1
+[12/09/2026 00:53:45] [CWP 追蹤] Bot11[assistant]：cleanupitems p=41｜其次：idle=1
+[12/09/2026 00:53:45] [CWP 追蹤] Bot2[assistant]：cleanupitems p=41｜其次：idle=1
+[12/09/2026 00:53:47] [CWP 哨站] 酒精發電機（中央水準通道） 剩 25% → Bot10 去換上 醫用酒精（100%，哨站的）
+[12/09/2026 00:53:47] [CWP 對話] Bot10（閒聊・損管）：哨站的酒精發電機快沒了，我去換醫用酒精。
+[12/09/2026 00:53:47] [CWP 追蹤] Bot10[securityofficer]：補充(哨站補燃料→酒精發電機) p=30｜其次：idle=1
+[12/09/2026 00:53:49] [CWP 追蹤] Bot5[assistant]：cleanupitems p=41｜其次：idle=1
+[12/09/2026 00:53:49] [CWP 追蹤] Bot7[assistant]：cleanupitems p=41｜其次：idle=1
+[12/09/2026 00:53:52] [CWP 燃料] 核反應爐（反應堆機房） 燃料量 160 → 80：自動控制把分裂率 29 調成 57（發熱不變，溫度 49）
+[12/09/2026 00:53:55] [CWP 追蹤] Bot4[engineer]：idle p=1｜其次：無
+[12/09/2026 00:53:58] [CWP 哨站] Bot10：酒精發電機 換上 醫用酒精（100%），拿出 醫用酒精（24%）
+[12/09/2026 00:53:59] [CWP 哨站] 酒精發電機（中央水準通道）：Bot10 換上 醫用酒精（100%），拿出 醫用酒精（24%）（花了 11 秒）
+[12/09/2026 00:53:59] [CWP 哨站] 抵達自家哨站 Milda：酒精發電機 醫用酒精 100%（約 16.7 分鐘）、氧氣分配器 Oxygen Cell Mk-I 59%（約 11.7 分鐘）、氧氣分配器 氧氣罐 77%（約 10.3 分鐘）、氧氣分配器 氧氣罐 56%（約 7.4 分鐘）、氧氣分配器 氧氣罐 80%（約 10.7 分鐘）、酒精發電機 醫用酒精 63%（約 10.5 分鐘）、氧氣分配器 Reinforced Oxygen Tank 57%（約 8.6 分鐘）｜哨站備用：Oxygen Cell Mk-I 47 個、醫用酒精 3 個｜房間氧氣最低 船員艙 97%（1 人）
+[12/09/2026 00:53:59] [CWP 追蹤] Bot10[securityofficer]：cleanup item p=29.5｜其次：idle=1
+[12/09/2026 00:54:00] [CWP 追蹤] Bot10[securityofficer]：idle p=1｜其次：無
+[12/09/2026 00:54:04] [CWP 地板] 地上待收 43 件：三聯脈衝鐳射物資箱@工程艙、Crate Transport Mule@下層對接艙口、戰鬥潛水服@上層對接艙口、Military Mk-I Hardsuit@槍炮庫、Aftermarket Service Revolver@工程艙、VK78 Commando@儲物艙…
+[12/09/2026 00:54:09] [CWP 整備] 出港前整備清單（第 1 次）：醫療用品一個都沒有：Automated External Defibrillator（製造機可做（塑膠×1、FPGA電路×1、雷素塊×1））｜燃料：爐內 3 根剩 70%，備用能用 31 根（2306%），以上一趟的耗用約 120 分鐘；用完的 40 根佔空間，可以拆解回收
+[12/09/2026 00:54:09] [CWP 對話] Bot3（回報・整備）：出港前整備：醫療用品一個都沒有：Automated External Defibrillator（製造機可做（塑膠×1、FPGA電路×1、雷素塊×1））。燃料：爐內 3 根剩 70%，備用能用 31 根（2306%），以上一趟的耗用約 120 分鐘；用完的 40 根佔空間，可以拆解回收。
+[12/09/2026 00:54:09] [CWP 艙門] Bot11 先不關 水準對接艙口的手動艙口#1050：Bot7 在門口
+[12/09/2026 00:54:09] [CWP 收納] 分區：醫療區 3、工程區 14、主控室 1、出入口 28、軍械 7、貨艙 1、未分區 0 個櫃子（cwp_storage 看每個櫃子）
+[12/09/2026 00:54:10] [CWP 艙門] Bot11 先不開 上層對接艙口的手動艙口#1051：感應門，再靠近一點就會開
+[12/09/2026 00:54:14] [CWP] 船上沒有可用的 tourniquet（沒人拿著的）→ 先不去找，船上有了會自動拿
+[12/09/2026 00:54:17] [CWP 對話] Bot3（閒聊・工作）（等了 3 秒）：船上找不到能用的Tourniquet，有機會的話補一些上船。
+[12/09/2026 00:54:21] [CWP 追蹤] Bot11[assistant]：idle p=1｜其次：無
+[12/09/2026 00:54:23] [CWP 事件] 反應爐 核反應爐#494@反應堆機房：沒燃料（耐久 84% 燃料 0 分裂 6 渦輪 43 溫度 10 自動）｜Bot4 排程 p=0（在做 idle p=1）
+[12/09/2026 00:54:25] [CWP 追蹤] Bot10[securityofficer]：收納(醫用酒精) p=20｜其次：idle=1
+[12/09/2026 00:54:26] [CWP 追蹤] Bot10[securityofficer]：idle p=1｜其次：無
+[12/09/2026 00:54:26] [CWP 追蹤] Bot5[assistant]：補給(antibleeding2,antibleeding1) p=25｜其次：idle=1
+[12/09/2026 00:54:26] [CWP 追蹤] Bot2[assistant]：補給(weldingtool) p=38｜其次：idle=1
+[12/09/2026 00:54:27] [CWP 追蹤] Bot5[assistant]：idle p=1｜其次：無
+[12/09/2026 00:54:27] [CWP 追蹤] Bot2[assistant]：idle p=1｜其次：無
+[12/09/2026 00:54:29] [CWP 收納] Bot7 要收 40mm震撼榴彈（屬於軍械） → 中型鋼櫃 @ 工程艙（工程區）
+[12/09/2026 00:54:30] [CWP] Bot10 收不好 醫用酒精（找不到能放的櫃子）→ 10 分鐘內不再試
+[12/09/2026 00:54:30] [CWP 追蹤] Bot5[assistant]：收納(氧氣罐) p=20｜其次：idle=1
+[12/09/2026 00:54:30] [CWP 收納] Bot5 要收 氧氣罐（屬於出入口） → 中型鋼櫃 @ 工程艙（工程區）
+[12/09/2026 00:54:30] [CWP 追蹤] Bot11[assistant]：收納(鈾燃料棒) p=20｜其次：idle=1
+[12/09/2026 00:54:30] [CWP 追蹤] Bot2[assistant]：穿戴(換穿海軍水兵帽) p=30｜其次：idle=1
+[12/09/2026 00:54:31] [CWP 追蹤] Bot5[assistant]：idle p=1｜其次：無
+[12/09/2026 00:54:31] [CWP 追蹤] Bot11[assistant]：idle p=1｜其次：無
+[12/09/2026 00:54:35] [CWP] Bot5 收好身上的雜物 氧氣罐 → 放進 中型鋼櫃（背包空位 7）
+[12/09/2026 00:54:35] [CWP 常備] Bot5 身上沒有武器 → 去拿 M20 PDW（大型鋼櫃 @ 工程艙，彈藥約 0.5 份）
+[12/09/2026 00:54:35] [CWP 追蹤] Bot5[assistant]：領武器(常備武器M20 PDW) p=24｜其次：idle=1
+[12/09/2026 00:54:35] [CWP] Bot11 收不好 鈾燃料棒（找不到能放的櫃子）→ 10 分鐘內不再試
+[12/09/2026 00:54:37] [CWP 追蹤] Bot2[assistant]：idle p=1｜其次：無
+[12/09/2026 00:54:38] [CWP 追蹤] Bot5[assistant]：idle p=1｜其次：無
+[12/09/2026 00:54:38] [CWP 收納] Bot7 要收 M395DMR Magazine（屬於軍械） → 大型鋼櫃 @ 工程艙（工程區）
+[12/09/2026 00:54:39] [CWP 追蹤] Bot7[assistant]：idle p=1｜其次：無
+[12/09/2026 00:54:40] [CWP 追蹤] Bot5[assistant]：收納(鈾燃料棒) p=20｜其次：idle=1
+[12/09/2026 00:54:41] [CWP 追蹤] Bot11[assistant]：cleanupitems p=41｜其次：收納(40mm震撼榴彈)=20, idle=1
+[12/09/2026 00:54:41] [CWP] Bot2 換穿較好的 海軍水兵帽（頭部 評分 0→5.8）
+[12/09/2026 00:54:41] [CWP 追蹤] Bot2[assistant]：補給(antibleeding2,antibleeding1) p=25｜其次：idle=1
+[12/09/2026 00:54:41] [CWP 追蹤] Bot5[assistant]：idle p=1｜其次：無
+[12/09/2026 00:54:41] [CWP 追蹤] Bot7[assistant]：收納(異星電池) p=20｜其次：idle=1
+[12/09/2026 00:54:42] [CWP 追蹤] Bot7[assistant]：idle p=1｜其次：無
+[12/09/2026 00:54:43] [CWP 艙門] Bot10 先不關 水準對接艙口的手動艙口#1050：自己還在艙口裡
+[12/09/2026 00:54:45] [CWP 艙門] Bot10 先不開 上層對接艙口的手動艙口#1051：感應門，再靠近一點就會開
+[12/09/2026 00:54:45] [CWP] Bot5 收不好 鈾燃料棒（找不到能放的櫃子）→ 10 分鐘內不再試
+[12/09/2026 00:54:45] [CWP 常備] Bot5 帶上 M20 PDW（彈藥約 0.5 份）
+[12/09/2026 00:54:46] [CWP] Bot7 收不好 異星電池（找不到能放的櫃子）→ 10 分鐘內不再試
+[12/09/2026 00:54:47] [CWP 追蹤] Bot2[assistant]：idle p=1｜其次：無
+[12/09/2026 00:54:48] [CWP 追蹤] Bot11[assistant]：收納(40mm震撼榴彈) p=20｜其次：idle=1
+[12/09/2026 00:54:49] [CWP 追蹤] Bot11[assistant]：idle p=1｜其次：無
+[12/09/2026 00:54:51] [CWP] Bot11 收不好 40mm震撼榴彈（找不到能放的櫃子）→ 10 分鐘內不再試
+[12/09/2026 00:54:51] [CWP 追蹤] Bot11[assistant]：收納(Pipe Rifle Round) p=20｜其次：idle=1
+[12/09/2026 00:54:51] [CWP 常備] Bot2 身上沒有武器 → 去拿 M319 Grenade Launcher（制氧艙，彈藥約 3 份）
+[12/09/2026 00:54:51] [CWP 追蹤] Bot2[assistant]：領武器(常備武器M319 Grenade Launcher) p=24｜其次：idle=1
+[12/09/2026 00:54:52] [CWP 追蹤] Bot7[assistant]：收納(鈾燃料棒) p=20｜其次：idle=1
+[12/09/2026 00:54:52] [CWP 追蹤] Bot11[assistant]：idle p=1｜其次：無
+[12/09/2026 00:54:56] [CWP 追蹤] Bot5[assistant]：cleanupitems p=41｜其次：idle=1
+[12/09/2026 00:54:56] [CWP] Bot11 收不好 Pipe Rifle Round（找不到能放的櫃子）→ 10 分鐘內不再試
+[12/09/2026 00:54:58] [CWP 追蹤] Bot7[assistant]：cleanupitems p=41｜其次：idle=1
+[12/09/2026 00:55:01] [CWP 追蹤] Bot2[assistant]：穿戴(換穿Military coat) p=30｜其次：idle=1
+[12/09/2026 00:55:02] [CWP] Bot7 收不好 鈾燃料棒（找不到能放的櫃子）→ 10 分鐘內不再試
+[12/09/2026 00:55:03] [CWP 效能] CWP 用掉伺服器 1.3% 的時間（最多的是「工作排程與補貨」）；單次最長 89.3 毫秒（「工作排程與補貨」），超過 8 毫秒的有 5 次。cwp_perf 看各功能
+[12/09/2026 00:55:04] [CWP 追蹤] Bot5[assistant]：idle p=1｜其次：無
+[12/09/2026 00:55:06] [CWP 追蹤] Bot11[assistant]：cleanupitems p=41｜其次：idle=1
+[12/09/2026 00:55:07] [CWP 追蹤] Bot7[assistant]：idle p=1｜其次：無
+[12/09/2026 00:55:08] [CWP 追蹤] Bot2[assistant]：idle p=1｜其次：無
+[12/09/2026 00:55:12] [CWP] Bot2 換穿較好的 Military coat（內衣 評分 6.3→11），助手服 放回櫃子
+[12/09/2026 00:55:12] [CWP 常備] Bot2 帶上 M319 Grenade Launcher（彈藥約 3 份）
+[12/09/2026 00:55:12] [CWP 常備] Bot2 的 M319 Grenade Launcher 備彈 0/1 份 → 去拿彈藥
+[12/09/2026 00:55:12] [CWP 追蹤] Bot2[assistant]：補彈藥(常備彈藥grenade) p=24｜其次：idle=1
+[12/09/2026 00:55:12] [CWP 追蹤] Bot7[assistant]：收納(霰彈槍彈藥) p=20｜其次：idle=1
+[12/09/2026 00:55:13] [CWP 追蹤] Bot7[assistant]：idle p=1｜其次：無
+[12/09/2026 00:55:14] [CWP 追蹤] Bot11[assistant]：idle p=1｜其次：無
+[12/09/2026 00:55:16] [CWP 收納] 歸位：Bot10 把 繃帶（屬於醫療區）從 中型鋼櫃 @ 工程艙（工程區）搬到 醫藥存放箱 @ 醫療艙（醫療區，房間：醫療艙）
+[12/09/2026 00:55:16] [CWP 追蹤] Bot10[securityofficer]：收納(歸位繃帶) p=12｜其次：idle=1
+[12/09/2026 00:55:17] [CWP] Bot7 收不好 霰彈槍彈藥（找不到能放的櫃子）→ 10 分鐘內不再試
+[12/09/2026 00:55:17] [CWP 對話] Bot10（閒聊・收納）（等了 1 秒）：繃帶放錯地方了，我拿回醫療區。

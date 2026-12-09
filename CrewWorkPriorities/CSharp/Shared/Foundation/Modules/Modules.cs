@@ -56,15 +56,15 @@ namespace CrewWorkPriorities
             Perf.Update();
         }
 
+        /// <summary>
+        /// A module's hook threw: counted on the module (cwp_status) and, 2.21.1 (1b), in ModLog's table of call sites
+        /// ("模組「…」更新"), which prints the first three and every 100th with the top of the stack and notes it in the audit.
+        /// </summary>
         private static void Fail(Module module, string stage, Exception e)
         {
             module.Errors++;
             module.LastError = e.Message;
-            // The first few in full, then every 100th: a bug in one feature mustn't flood the console.
-            if (module.Errors <= 3 || module.Errors % 100 == 0)
-            {
-                DebugConsole.NewMessage($"[CWP] 模組「{module.Name}」{stage}出錯（第 {module.Errors} 次，其他功能照常）：{e.Message}\n{e.StackTrace}", Color.Red);
-            }
+            ModLog.Report($"模組「{module.Name}」{stage}", e, null);
         }
 
         /// <summary>For cwp_status: modules with errors or patches missing in this game version.</summary>

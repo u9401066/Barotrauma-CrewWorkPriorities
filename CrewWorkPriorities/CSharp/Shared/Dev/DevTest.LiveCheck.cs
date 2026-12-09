@@ -1,8 +1,11 @@
 // target: CrewWorkPriorities/CSharp/Shared/Dev/DevTest.LiveCheck.cs
-// contract 2.21.0 (base commit, revision 2). Owner: the integrator (WP0). Real: runs the 2.21 smoke checks of every package
-// in the user's own round (cwp_board check, and once about 60 s into each round), without devtest.flag.
+// contract 2.21.0 (base commit, revision 2). Owner: the integrator (WP0); 2.21.1 (Q1, 1a): one try per group, a group
+// with neither a pass nor a fail counts as "沒對象", an exception or a board strike in a group is one failure naming it,
+// its own perf slot, and the counts kept for the round report's [CWP RESULT].
 using Barotrauma;
 using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
 
 namespace CrewWorkPriorities
 {
@@ -16,40 +19,88 @@ namespace CrewWorkPriorities
         /// <summary>A live check is running (no devtest.flag needed): only failures are printed.</summary>
         private static bool liveRun;
 
+        /// <summary>The live check's own perf slot.</summary>
+        private static Perf.Slot livePerf;
+
         /// <summary>A smoke check may change the round (orders, modes, temporary leases): only under the dev harness's selftest.</summary>
         internal static bool Invasive => Config.Testing && !liveRun;
 
         /// <summary>A list a check prints for reading (the safe scrap list): in the selftest and a typed cwp_board check, not in the automatic one.</summary>
         private static bool Listing => !liveRun || !BoardConsole.Automatic;
 
+        /// <summary>The last live check's counts: passes, groups without anything to check, failures; Ran false: it didn't run (no round, not the server).</summary>
+        internal static (bool Ran, int Pass, int None, int Fail) LastLive { get; private set; }
+
+        /// <summary>Round start (Outcomes' reset): the last round's counts are not this round's.</summary>
+        internal static void ForgetLive() => LastLive = (false, 0, 0, 0);
+
         /// <summary>cwp_board check: every 2.21 package's smoke check on this round, read-only; returns the summary line.</summary>
         internal static string LiveCheck()
         {
+            LastLive = (false, 0, 0, 0);
             if (!Config.IsAuthority) { return "[CWP 自檢] 只在伺服器（或單人遊戲）上跑"; }
             var sub = Submarine.MainSub;
             if (sub == null) { return "[CWP 自檢] 沒有進行中的回合"; }
             int savedPass = pass, savedFail = fail;
             pass = fail = 0;
             liveRun = true;
+            long started = Perf.Begin();
+            var none = new List<string>();
+            var failed = new List<string>();
             try
             {
-                DomainSmoke();
-                BoardSmoke();
-                RosterSmoke();
-                SweepSmoke();
-                CareSmoke();
-                StationsSmoke(sub);
-                MindsSmoke();
-                FuelWardenSmoke();
-                ReachSmoke(sub);
-                EmptiesLiveSmoke();
+                Group("領域規則", DomainSmoke, none, failed);
+                Group("工作板", BoardSmoke, none, failed);
+                Group("名冊", RosterSmoke, none, failed);
+                Group("空閒判斷", SweepSmoke, none, failed);
+                Group("救治", CareSmoke, none, failed);
+                Group("崗位", () => StationsSmoke(sub), none, failed);
+                Group("心智", MindsSmoke, none, failed);
+                Group("顧爐", FuelWardenSmoke, none, failed);
+                Group("遠射", () => ReachSmoke(sub), none, failed);
+                Group("安全拆解", EmptiesLiveSmoke, none, failed);
             }
-            catch (System.Exception e) { fail++; Log($"失敗：自檢中斷（{e.GetType().Name}：{e.Message}）", Color.Red); }
-            finally { liveRun = false; }
-            string line = $"[CWP 自檢] 2.21 檢查：通過 {pass}、失敗 {fail}{(fail > 0 ? "（失敗的項目見上面的紅字）" : "")}";
+            finally
+            {
+                liveRun = false;
+                Perf.End(livePerf ??= Perf.Of("自檢"), started);
+            }
+            LastLive = (true, pass, none.Count, fail);
+            string line = $"[CWP 自檢] 2.21 檢查：通過 {pass}、沒對象 {none.Count}{(none.Count > 0 ? $"（{string.Join("、", none)}）" : "")}、" +
+                $"失敗 {fail}{(failed.Count > 0 ? $"（{string.Join("、", failed)}；失敗的項目見上面的紅字）" : "")}";
             pass = savedPass;
             fail = savedFail;
             return line;
+        }
+
+        /// <summary>
+        /// One group of the live check in its own try: its passes and failures are measured around it; neither is "沒對象";
+        /// an exception, a board strike or an error caught anywhere (ModLog) during it is one more failure naming the group.
+        /// </summary>
+        private static void Group(string name, Action run, List<string> none, List<string> failed)
+        {
+            int p0 = pass, f0 = fail, s0 = Strikes();
+            long e0 = ModLog.Ever;
+            string broke = null;
+            try { run(); }
+            catch (Exception e) { broke = $"{e.GetType().Name}：{e.Message}"; }
+            if (broke == null && Strikes() > s0) { broke = "工作板記了一次出錯（strike）"; }
+            if (broke == null && ModLog.Ever > e0) { broke = $"執行中有 {ModLog.Ever - e0} 個錯誤被接住（見上面的 [CWP 例外]）"; }
+            if (broke != null)
+            {
+                fail++;
+                Log($"失敗：自檢群組「{name}」中斷（{broke}）", Color.Red);
+            }
+            if (fail > f0) { failed.Add(name); }
+            else if (pass == p0) { none.Add(name); }
+        }
+
+        /// <summary>The board's strikes now, summed over every kind (a group that raises it broke something).</summary>
+        private static int Strikes()
+        {
+            int n = 0;
+            foreach (var kind in WorkBoard.AllKinds) { n += WorkBoard.StrikesOf(kind); }
+            return n;
         }
     }
 }

@@ -18,6 +18,21 @@ How they're used is described in [CONTRIBUTING](../CONTRIBUTING.md) (daily work)
 | `bindcheck.ps1 -Dll <built dll>` | Checks that every game type and member the build uses exists in the installed game. Otherwise there'd be a `MissingMethodException` in play. |
 | `checkpatch.ps1 patchlist.txt <game dll> <built dll>` | Checks that every patched method exists with the listed argument types, and that the patches use the parameter names Harmony injects. |
 | `lint_cwp.py <CSharp/Shared>` | Looks for mistakes that once made it into a release. |
+| `digest.py --selftest <log> <expected.json>` | Checks the log digest (below) against a sample: every number in the JSON must come out the same. `check-all.ps1` runs it on both samples in `samples/`. |
+
+## Reading a play log: digest.py
+
+`python -I tools/digest.py <log> [<log> ...]` reads console or server logs (`ConsoleLogs`, the dedicated server's
+`DebugConsoleLog_Server_*.txt`) and prints at most 80 lines: per round its time span, the `[CWP 效能]` lines and the
+longest single call per feature, the problem lines (audit, exceptions, failed live checks, broken invariants, strikes)
+with the most frequent one, the exceptions per call site, the journal counts (leases, backlog, roster, minds, audit), the
+trace's A→B→A flips with idle within 10 s, and the `[CWP RESULT]` line. Rounds are split at `[CWP 回合] 開始` (2.21.1),
+in older logs at vanilla's `Round started.`. Standard library only; no JSON output.
+
+| Sample | What it is |
+| --- | --- |
+| `samples/digest-sample.txt` | 290 lines cut from a real 2.20.7 play log (two rounds, the 164.8 ms hitch), **de-identified**: every player name is `Player1…`, every bot or NPC name `Bot1…`. The repository is public: a new sample must be de-identified the same way before it is committed. |
+| `samples/digest-format.txt` | Synthetic lines in the exact formats 2.21.1 prints (`[CWP 回合]`, `[CWP 例外]`, `[CWP 稽核]`, `[CWP RESULT]`), so a change to one of them that the digest no longer reads fails `check-all`. |
 
 ## inspect.ps1
 

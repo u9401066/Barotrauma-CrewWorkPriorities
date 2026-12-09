@@ -1,0 +1,11 @@
+{
+  "rounds": 2,
+  "perf_lines": 4,
+  "per_round_perf_lines": [3, 1],
+  "perf_max_ms": 164.8,
+  "perf_max_slot": "工作排程與補貨",
+  "idle_flips": {"收納": 8, "cleanupitems": 4},
+  "exceptions": 0,
+  "problems": 0,
+  "results": 0
+}

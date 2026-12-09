@@ -20,6 +20,7 @@ round (the journal, the live leases, the objectives the bots hold). A check that
 | `inspect.ps1 check` | Patches that don't match `patchlist.txt`, name the wrong class, or belong to a feature missing from `ModuleList`. Also calls to a higher layer, classes spread over several folders, wrong file names, files that are too long, missing or doubled summaries, and an outdated module index. |
 | `lint_cwp.py` | Mistakes that once made it into a release |
 | XML | Files that can't be read |
+| `digest.py --selftest` (2.21.1) | The log digest no longer reproducing the known numbers of its samples (a de-identified cut of a real 2.20.7 log, and the 2.21.1 line formats) |
 
 After a game update, first run `publicize.ps1`. While working, `inspect.ps1 check` is quicker (one build).
 
@@ -37,8 +38,13 @@ mods. It needs no `devtest.flag`, only reads (nothing in the round is changed), 
 naming the bot, task, item, turret or room) and one summary line:
 
 ```text
-[CWP 自檢] 2.21 檢查：通過 84、失敗 0
+[CWP 自檢] 2.21 檢查：通過 84、沒對象 1（遠射）、失敗 0
 ```
+
+Since 2.21.1 each part below runs in its own try: a part with neither a pass nor a failure is listed as "沒對象"
+(nothing to check in this round, e.g. far fire without a hostile), and an exception, a board strike or an error caught
+anywhere while a part runs is one failure naming the part. The check has its own perf slot (`自檢`) and runs again at
+the round's end for the round report.
 
 It also runs **by itself once per round, about 60 s after the start**, so the first session with a new version already
 says whether something is wrong. Under the dev harness, `cwp:selftest` runs the same checks plus the parts that change
@@ -61,6 +67,44 @@ those never run in `cwp_board check`.
 **If a check fails:** the red line names what failed. `cwp_board log` shows the journal, `cwp_board why <name>` a
 bot's leases and refusals, `cwp_board dump` writes the board as JSON. `cwp_board off <kind>` (or `legacy` for
 everything) gets 2.20.7 back for the round. Please attach the console log when you report it.
+
+## The round report and the audit (2.21.1)
+
+Every round now opens with one line and closes with a short report, so a pasted log says which version ran, with which
+switches, and what went wrong:
+
+```text
+[CWP 回合] 開始：CWP 2.21.1｜船 …｜bot 6、玩家 1｜工作板 開（…）｜心智 強度 0.50｜2.21.1 修正：交班 結束原因 開、…
+…
+[CWP 回合] 結束：…｜長 42 分 10 秒
+[CWP 回合] 自檢：2.21 檢查：通過 84、沒對象 1（遠射）、失敗 0
+[CWP 回合] 傷亡：死亡 1（Bot3（救治））｜倒下 2 次｜記錄的損失 1
+[CWP 回合] 例外：沒有
+[CWP 回合] 稽核：時鐘沒人扛 1、傷亡 3｜監看：時鐘監看 看了 2400 件、命令監看 看了 2500 件、…
+[CWP 回合] 報告：名冊 Dispatch.CanTake：不一致 2、無法解釋 0｜…
+[CWP 回合] 計數：交班：到達÷預估 中位 1.30 最大 2.90（14 筆）｜…
+[CWP 回合] 效能：單次最長 47.1 毫秒（「工作排程與補貨」，最慢的子項「補貨：挑下一件」 40.2 毫秒，開局後第 612 秒）｜…
+[CWP RESULT] v=2.21.1 lc_fail=0 lc_none=1 lost=1 exc=0 perf_max=47.1@schedule audit=4
+```
+
+The last line is pure ASCII, so it survives any console encoding. During the round the audit (`<Audit>`) prints red or
+orange `[CWP 稽核]【…】` lines, each once per round and each naming the mechanism that acted (`（機制：…）`):
+
+| Line | When |
+| --- | --- |
+| 【時鐘沒人扛】 | A running loss clock (a Critical or Floor task on the board, or a damage-control threat within the dispatch's horizon) has nobody on it: no lease on it or its target, no dispatch duty, no bot whose work aims at it, no player seen on it, for longer than the class's park and expire time + 5 s, or (after 3 s) its time left is shorter than the nearest idle bot's walk + 15 s |
+| 【失手】 | A crew member died, a reactor with a load ran out of fuel, or a dry room went over half full: who was idle then (idle = a conscious bot aboard, no order, nothing or vanilla's idle as its objective) |
+| 【傷亡】 | A death (with the first-aid owner's evidence when it had the patient) or someone going down: cause, room, suit, what they were doing, leases, orders |
+| 【命令】 | 10 s after a player's order the bot's current objective still isn't it |
+| 【重複】 | A bot and a player on the same breach or patient for more than 5 s |
+| 【例外】 | The first exception of each call site (`[CWP 例外]` prints the first three of a site with the top of the stack, then every 100th) |
+
+Every monitor also counts what it looked at; one that looked at nothing for a whole round is reported as
+"看了 0 件（資料可能接錯）". The first time a line fires, compare it with the trace and tune the threshold; don't remove the
+monitor. `<Audit lines="all">` also prints the counters as they change, `lines="off"` only the round report
+(`cwp_status` shows the audit's round either way), `enabled="false"` turns it all off.
+
+To read a long log, run `python -I tools/digest.py <log>` (see `tools/README.md`): at most 80 lines, per round.
 
 **The server gate was waived.** The 2.21.0 plan had a 10 h server baseline before release; by the user's testing rule
 (no long test-server suites, no tests that restate logic) it was replaced by these checks in the user's own rounds.

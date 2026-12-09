@@ -141,10 +141,23 @@ namespace CrewWorkPriorities
                 if (list.Count == 0) { continue; }
                 if (!firstArea) { sb.Append("｜"); }
                 firstArea = false;
-                sb.Append(section.Replace("Fixes", "")).Append(' ');
-                sb.Append(string.Join("、", list.Select(s => $"{s.Words}{(s.Value ? "" : " 關")}")));
+                sb.Append(AreaWords(section)).Append(' ');
+                sb.Append(string.Join("、", list.Select(s => $"{s.Words} {(s.Value ? "開" : "關")}")));
             }
+            if (firstArea) { sb.Append("沒有開關"); }
             return sb.ToString();
         }
+
+        /// <summary>An area's element in the round-start line's words ("HandoverFixes" → 交班).</summary>
+        private static string AreaWords(string section) => section switch
+        {
+            "HandoverFixes" => "交班",
+            "DamageFixes" => "損管",
+            "KnowingFixes" => "知情",
+            "CareFixes" => "救治",
+            "MindFixes" => "心智",
+            "StationFixes" => "崗位",
+            _ => section,
+        };
     }
 }

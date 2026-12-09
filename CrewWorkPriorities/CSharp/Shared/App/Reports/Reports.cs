@@ -27,6 +27,8 @@ namespace CrewWorkPriorities
             sb.AppendLine(Empties.Summary());
             sb.AppendLine(Doorways.Summary());
             sb.AppendLine(Perf.Summary());
+            // 2.21.1: the audit's round so far (also with <Audit lines="off">, which only stops its console lines).
+            sb.AppendLine(Audit.Summary());
             sb.AppendLine($"工作板：{WorkBoard.ModeLine()}");
             string stock = AmmoStock.Summary();
             if (stock.Length > 0) { sb.AppendLine(stock); }

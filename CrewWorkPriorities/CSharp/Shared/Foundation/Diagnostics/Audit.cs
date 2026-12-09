@@ -1,6 +1,7 @@
-// contract 2.21.1 (base commit). Owner after fan-out: Q1 audit & observability. Every package calls this API; Q1 fills the
-// bodies (the round report, the rate limits, <Audit lines>). Until then every call is a no-op, so the base changes nothing.
+// contract 2.21.1 (base commit), filled by Q1 audit & observability: the bodies below, the records and the round report's
+// lines in Audit.Record.cs. Every package calls this API; its signatures are frozen.
 using Barotrauma;
+using Microsoft.Xna.Framework;
 using System;
 
 namespace CrewWorkPriorities
@@ -111,33 +112,114 @@ namespace CrewWorkPriorities
         /// An anomaly: one line "[CWP 稽核]【<paramref name="category"/>】<paramref name="text"/>（機制：<paramref name="mechanism"/>）",
         /// at most once per <paramref name="key"/> per round, counted for the round report. Cheap when the audit is off.
         /// </summary>
-        public static void Note(string category, string mechanism, string key, string text) { }
+        public static void Note(string category, string mechanism, string key, string text)
+        {
+            if (!Settings.Enabled || string.IsNullOrEmpty(text)) { return; }
+            long started = Perf.Begin();
+            try
+            {
+                string k = $"{category}|{key ?? text}";
+                if (noted.Contains(k)) { return; }
+                // A bounded round: past NotedCap distinct lines a caller is keying by something that never repeats.
+                if (noted.Count >= NotedCap) { overflow++; return; }
+                noted.Add(k);
+                categories.TryGetValue(category ?? "", out int n);
+                categories[category ?? ""] = n + 1;
+                string line = $"[CWP 稽核]【{category}】{text}（機制：{(string.IsNullOrEmpty(mechanism) ? Mechanism.Vanilla : mechanism)}）";
+                Keep(line);
+                if (Settings.Lines != "off") { Print(line, category == Category.Exception || category == Category.Clock ? Color.Red : Color.Orange); }
+            }
+            catch (Exception e) { Failed(e); }
+            finally { Perf.End(Slot, started); }
+        }
 
         /// <summary>Adds <paramref name="n"/> to a round counter of a mechanism ("拒絕：危險", "讓路（影子）"); printed in the round report.</summary>
-        public static void Count(string mechanism, string counter, int n = 1) { }
+        public static void Count(string mechanism, string counter, int n = 1)
+        {
+            if (!Settings.Enabled || n == 0) { return; }
+            long started = Perf.Begin();
+            try
+            {
+                var key = (mechanism ?? "", counter ?? "");
+                counts.TryGetValue(key, out long total);
+                counts[key] = total += n;
+                if (Settings.Lines == "all") { PrintCount(key, n, total); }
+            }
+            catch (Exception e) { Failed(e); }
+            finally { Perf.End(Slot, started); }
+        }
 
         /// <summary>One sample of a measured value (the arrival ratio, a delay in seconds); the round report prints its median and its maximum.</summary>
-        public static void Sample(string mechanism, string series, double value) { }
+        public static void Sample(string mechanism, string series, double value)
+        {
+            if (!Settings.Enabled || double.IsNaN(value) || double.IsInfinity(value)) { return; }
+            long started = Perf.Begin();
+            try
+            {
+                var key = (mechanism ?? "", series ?? "");
+                if (!samples.TryGetValue(key, out var s)) { samples[key] = s = new Series(); }
+                s.Add(value);
+            }
+            catch (Exception e) { Failed(e); }
+            finally { Perf.End(Slot, started); }
+        }
 
         /// <summary>
         /// A monitor looked at <paramref name="n"/> cases this second ("看了幾件"): a monitor whose count stays 0 for a round is
         /// reading the wrong data, and the round report says so.
         /// </summary>
-        public static void Watched(string mechanism, string monitor, int n = 1) { }
+        public static void Watched(string mechanism, string monitor, int n = 1)
+        {
+            if (!Settings.Enabled) { return; }
+            try
+            {
+                var key = (mechanism ?? "", monitor ?? "");
+                watched.TryGetValue(key, out long total);
+                watched[key] = total + Math.Max(0, n);
+            }
+            catch (Exception e) { Failed(e); }
+        }
 
         /// <summary>
         /// A patient was lost (1g): the evidence (who was near, free, treating, the lease and the clock) is written before the
         /// owner forgets it, and the round's loss count goes up.
         /// </summary>
-        public static void Lost(Character who, string mechanism, string evidence) { }
+        public static void Lost(Character who, string mechanism, string evidence)
+        {
+            if (!Settings.Enabled || who == null) { return; }
+            long started = Perf.Begin();
+            try { Record(who, mechanism, evidence); }
+            catch (Exception e) { Failed(e); }
+            finally { Perf.End(Slot, started); }
+        }
 
         /// <summary>
         /// Registers a line of the round's closing report (the personality cost, the arrival ratio, the slowest perf part),
         /// asked once at the round's end; null or empty: nothing to say. Call once, from a module's Register or static setup.
         /// </summary>
-        public static void Report(string mechanism, Func<string> line) { }
+        public static void Report(string mechanism, Func<string> line)
+        {
+            if (line == null) { return; }
+            foreach (var p in providers)
+            {
+                if (p.Line == line) { return; }
+            }
+            providers.Add((mechanism ?? "", line));
+        }
 
-        /// <summary>Round start: forgets the round's records (Q1).</summary>
-        private static void Reset() { }
+        /// <summary>Round start: forgets the round's records (never the report providers) and the round's error table.</summary>
+        private static void Reset()
+        {
+            noted.Clear();
+            categories.Clear();
+            recent.Clear();
+            counts.Clear();
+            countPrinted.Clear();
+            samples.Clear();
+            watched.Clear();
+            lost.Clear();
+            ownErrors = overflow = 0;
+            ModLog.ResetRound();
+        }
     }
 }

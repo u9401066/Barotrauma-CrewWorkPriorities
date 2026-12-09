@@ -1,0 +1,10 @@
+{
+  "rounds": 2,
+  "perf_lines": 1,
+  "per_round_perf_lines": [1, 0],
+  "perf_max_ms": 52.3,
+  "perf_max_slot": "工作板",
+  "exceptions": 2,
+  "problems": 5,
+  "results": 2
+}
