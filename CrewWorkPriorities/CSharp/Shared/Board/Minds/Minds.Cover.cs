@@ -32,6 +32,8 @@ namespace CrewWorkPriorities
             public Hull Room;
             /// <summary>The asker's task is for a player (the cover then can't be declined either).</summary>
             public bool ForPlayer;
+            /// <summary>2.21.1 (WP8): the work the cover protects (its class, clock and floor are the cover's; null: Support as in 2.21.0).</summary>
+            public WorkOffer? Protects;
             /// <summary>When it was asked (game seconds).</summary>
             public double Since;
         }
@@ -53,9 +55,10 @@ namespace CrewWorkPriorities
             OnEnd = EndCover,
         };
 
-        /// <summary>Aboard, not hurt, not escaping, not on something more important.</summary>
+        /// <summary>Aboard, not hurt, not escaping, not on something more important (2.21.1 WP8: than the protected work's class).</summary>
         private static FreeNeed CoverNeed(WorkOffer offer) =>
-            new FreeNeed(WorkKind.Cover, WorkClass.Support, float.NaN, HullById(offer.SiteHull), FreeFlags.Aboard, FreeClaims.Unfit | FreeClaims.Escape | FreeClaims.Leased);
+            new FreeNeed(WorkKind.Cover, Fixes.CoverClass.On ? offer.Class : WorkClass.Support, float.NaN, HullById(offer.SiteHull), FreeFlags.Aboard,
+                FreeClaims.Unfit | FreeClaims.Escape | FreeClaims.Leased);
 
         /// <summary>The walk to the asker for an armed bot that isn't the asker; +infinity otherwise.</summary>
         private static float CoverCost(Character bot, WorkOffer offer)
@@ -66,10 +69,43 @@ namespace CrewWorkPriorities
             return to == null ? float.PositiveInfinity : HullChart.Seconds(bot, to);
         }
 
-        /// <summary>The Cover offer for a request (republished every second while it stands); for a player's task it says so.</summary>
-        private static WorkOffer CoverOffer(Character asker, WorkKey key, Hull room, bool forPlayer) =>
-            new WorkOffer(key, $"掩護 {asker.Name}（{Awareness.RoomName(room)}）", "心智", 40f, siteHull: room.ID, cls: WorkClass.Support,
-                needs: WorkNeeds.Armed | (forPlayer ? WorkNeeds.ForPlayer : WorkNeeds.None), ttl: 5f);
+        /// <summary>
+        /// The Cover offer for a request (republished every second while it stands); for a player's task it says so. 2.21.1
+        /// (WP8, &lt;MindFixes coverclass&gt;): it takes the class, the clock and the floor of the work it protects
+        /// (<paramref name="protects"/>: a rescue is Life, so its cover is never declined; an errand's stays Support);
+        /// off or unknown: Support, as in 2.21.0.
+        /// </summary>
+        private static WorkOffer CoverOffer(Character asker, WorkKey key, Hull room, bool forPlayer, WorkOffer? protects)
+        {
+            var needs = WorkNeeds.Armed | (forPlayer ? WorkNeeds.ForPlayer : WorkNeeds.None);
+            string label = $"掩護 {asker.Name}（{Awareness.RoomName(room)}）";
+            if (!Fixes.CoverClass.On || protects is not WorkOffer work || work.Class >= WorkClass.Support)
+            {
+                return new WorkOffer(key, label, "心智", 40f, siteHull: room.ID, cls: WorkClass.Support, needs: needs, ttl: 5f);
+            }
+            return new WorkOffer(key, label, "心智", LeaseRules.ClassValue(work.Class), work.Clock, room.ID, work.Class, needs, ttl: 5f, floor: work.Floor);
+        }
+
+        /// <summary>The work the asker's cover protects now: its lease's offer on that task (the latest clock), else the task as asked.</summary>
+        private static WorkOffer? Protected(Character asker, WorkKey task, WorkOffer? asked)
+        {
+            var lease = Leases.Holder(task);
+            return lease != null && lease.Bot == asker ? lease.Offer : asked;
+        }
+
+        /// <summary>
+        /// Can cover now (2.21.1 WP8, the switch on: and isn't shaken, so the ask isn't refused as soon as it's made): an
+        /// armed managed bot other than the asker that the roster finds free for the cover.
+        /// </summary>
+        private static bool CanCover(Character c, Character asker, in FreeNeed need) =>
+            c != asker && Config.IsManagedBot(c) && Armed(c, drawn: false) && Roster.WhyNot(c, need) == null && !(Fixes.CoverClass.On && Shaken(c));
+
+        /// <summary>The bot's mind is shaken now (stress at its shaken line; scaled with &lt;MindFixes statescale&gt;); never while the minds are off.</summary>
+        internal static bool Shaken(Character bot)
+        {
+            float s = Strength;
+            return s > 0f && !Bypass && minds.TryGetValue(bot, out var mind) && mind.State.Stress >= MindRules.ShakenLine(s, Fixes.StateScale.On);
+        }
 
         /// <summary>
         /// Asks for a cover into the task's room, the one publisher of Cover tasks (a mind's own fear, and the caregivers'
@@ -86,7 +122,8 @@ namespace CrewWorkPriorities
             if (room == null) { return false; }
             var key = new WorkKey(WorkKind.Cover, asker.ID, room.ID);
             bool forPlayer = (task.Needs & WorkNeeds.ForPlayer) != 0;
-            var offer = CoverOffer(asker, key, room, forPlayer);
+            var protects = Protected(asker, task.Key, task);
+            var offer = CoverOffer(asker, key, room, forPlayer, protects);
             bool standing = covers.TryGetValue(asker.ID, out var old) && old.Key.Equals(key);
             if (!standing)
             {
@@ -94,11 +131,11 @@ namespace CrewWorkPriorities
                 bool any = false;
                 foreach (var c in Character.CharacterList)
                 {
-                    if (c != asker && Config.IsManagedBot(c) && Armed(c, drawn: false) && Roster.WhyNot(c, need) == null) { any = true; break; }
+                    if (CanCover(c, asker, need)) { any = true; break; }
                 }
                 if (!any) { return false; }
             }
-            covers[asker.ID] = new CoverAsk { Asker = asker, Key = key, Task = task.Key, Room = room, ForPlayer = forPlayer, Since = standing ? old.Since : now };
+            covers[asker.ID] = new CoverAsk { Asker = asker, Key = key, Task = task.Key, Room = room, ForPlayer = forPlayer, Protects = protects, Since = standing ? old.Since : now };
             WorkFeed.Publish(offer);
             return true;
         }
@@ -131,7 +168,7 @@ namespace CrewWorkPriorities
                     : null;
                 if (why == null)
                 {
-                    WorkFeed.Publish(CoverOffer(asker, ask.Key, ask.Room, ask.ForPlayer));
+                    WorkFeed.Publish(CoverOffer(asker, ask.Key, ask.Room, ask.ForPlayer, Protected(asker, ask.Task, ask.Protects)));
                     continue;
                 }
                 coversDone.Add(pair.Key);

@@ -20,6 +20,7 @@ namespace CrewWorkPriorities
             MindsTraits(bots);
             MindsDeclines();
             MindsLines(bots);
+            MindsSmallCrew();
             MindsPatch();
             if (!Invasive) { return; }
             MindsStrengths(bots);
@@ -110,7 +111,8 @@ namespace CrewWorkPriorities
                                     ? new[] { ("name", bot?.Name ?? "Brady"), ("room", Awareness.RoomName(bot?.CurrentHull)) }
                                     : new[] { ("name", bot?.Name ?? "Brady"), ("who", other?.Name ?? "Lindy"), ("room", Awareness.RoomName(bot?.CurrentHull)) };
                                 string text = Lines.GetIn(language, key, "", vars);
-                                if (text.Length == 0 || text.Contains('[') || text.Contains(']') || text.Length > MindRules.MaxLine)
+                                // 2.21.1 (2e, <MindFixes cjkspace>): no space left between two CJK characters around a filled-in name or room.
+                                if (text.Length == 0 || text.Contains('[') || text.Contains(']') || text.Length > MindRules.MaxLine || (Fixes.CjkSpace.On && CjkSpaced(text)))
                                 {
                                     broken.Add($"{key}：「{text}」");
                                     break;
@@ -124,6 +126,42 @@ namespace CrewWorkPriorities
                 Check($"心智台詞（{language}）：用這一船的名字和房間填好，沒有剩下 [ ]、不超過 {MindRules.MaxLine} 字", broken.Count == 0, string.Join("；", broken.Take(4)));
             }
             if (!liveRun && !Lines.Shipped.Contains(Lines.Language)) { Log($"心智：說話語言 {Lines.Language} 沒有 CWP 的台詞，新台詞用英文，命令回話用原版的", Color.Orange); }
+        }
+
+        /// <summary>A space between two CJK characters (what Lines.Fill takes out around a filled-in CJK name with cjkspace on).</summary>
+        private static bool CjkSpaced(string text)
+        {
+            for (int i = 1; i + 1 < text.Length; i++)
+            {
+                if (text[i] == ' ' && Lines.IsCjk(text[i - 1]) && Lines.IsCjk(text[i + 1])) { return true; }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// 2.21.1 (3a, edge): the promise of priorities.xml that a three-bot crew almost never refuses. At the configured
+        /// strength on three bots, a neutral mind at the worst stress, with a known hostile at the site of a live task that
+        /// may be declined, gives no "danger" reason (with &lt;MindFixes statescale&gt; on; off it is only reported).
+        /// </summary>
+        private static void MindsSmallCrew()
+        {
+            var offer = WorkFeed.Live().Select(e => e.Offer).FirstOrDefault(o => !o.NoDecline && o.PinnedTo == 0 && o.Class != WorkClass.Chore);
+            if (offer.Key.Kind == WorkKind.None)
+            {
+                if (!liveRun) { Log("  心智（三人船）：現在沒有能拒絕的工作，略過"); }
+                return;
+            }
+            float s = MindRules.Effective(Minds.Settings.Strength, 3);
+            var state = new MindState { Stress = 100f };
+            var ctx = new MindContext(true, false, false, 0f, 0f, true, 0, offer.Key.GetHashCode(), false, Timing.TotalTime, Fixes.StateScale.On);
+            var v = MindRules.ConsiderWith(offer, TraitVector.Neutral, state, s, 1, Timing.TotalTime, ctx);
+            bool danger = v.Declines && v.Reason == DeclineReason.Danger;
+            if (!Fixes.StateScale.On)
+            {
+                if (!liveRun) { Log($"  心智（三人船，statescale 關）：中性的 bot 壓力 100 {(danger ? "會" : "不會")}因為危險拒絕「{offer.Label}」（強度 {s:0.##}）"); }
+                return;
+            }
+            Check($"心智（三人船，強度 {s:0.##}）：中性的 bot 壓力 100 也不會因為危險拒絕「{offer.Label}」", !danger, $"{v.Act}／{v.Reason}");
         }
 
         /// <summary>The order acknowledgement's patch is on AIObjectiveManager.SetOrder (a game update could have dropped it).</summary>

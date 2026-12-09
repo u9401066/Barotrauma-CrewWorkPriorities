@@ -50,7 +50,7 @@ namespace CrewWorkPriorities
                     ? new MindVerdict(MindAct.AskCover, reason, "mind.askcover")
                     : new MindVerdict(MindAct.Reluctant, reason, "mind.reluctant");
             }
-            if (helps && ctx.Danger && Scale(v.Risk, s) * Aversion(state) >= CoverLine)
+            if (helps && ctx.Danger && Scale(v.Risk, s) * Aversion(state, s, ctx.StateScale) >= CoverLine)
             {
                 return new MindVerdict(MindAct.AskCover, DeclineReason.Danger, "mind.askcover");
             }
@@ -74,16 +74,28 @@ namespace CrewWorkPriorities
             reason == DeclineReason.Danger || reason == DeclineReason.Exhausted || reason == DeclineReason.Shaken ||
             reason == DeclineReason.Distrust || reason == DeclineReason.NotMyTrade;
 
-        /// <summary>The first reason this bot has against the task now (None: none).</summary>
+        /// <summary>The first reason this bot has against the task now (None: none); the state's lines scaled with <paramref name="s"/> when <see cref="MindContext.StateScale"/>.</summary>
         private static DeclineReason ReasonFor(in WorkOffer offer, in TraitVector v, MindState state, float s, in MindContext ctx)
         {
-            if (ctx.Danger && Scale(v.Risk, s) * Aversion(state) >= DangerLine) { return DeclineReason.Danger; }
-            if (state.Stress >= ShakenAt) { return DeclineReason.Shaken; }
-            if (state.Fatigue >= ExhaustedAt) { return DeclineReason.Exhausted; }
+            if (ctx.Danger && Scale(v.Risk, s) * Aversion(state, s, ctx.StateScale) >= DangerLine) { return DeclineReason.Danger; }
+            if (state.Stress >= ShakenLine(s, ctx.StateScale)) { return DeclineReason.Shaken; }
+            if (state.Fatigue >= ExhaustedLine(s, ctx.StateScale)) { return DeclineReason.Exhausted; }
             if (ctx.Distrust) { return DeclineReason.Distrust; }
             if (ctx.OffTrade) { return DeclineReason.NotMyTrade; }
             return DeclineReason.None;
         }
+
+        /// <summary>
+        /// 2.21.1 (3a): how much the state's thresholds act at strength <paramref name="s"/> (the effective one, setting ×
+        /// Few(n)): k = min(1, s / 0.5), so 1 from the default strength on six or more bots (nothing changes) and 0.4 on three.
+        /// </summary>
+        public static float StateK(float s) => Math.Max(0f, Math.Min(1f, s / 0.5f));
+
+        /// <summary>The stress at which a bot is shaken: 100 − 15k when scaled (<see cref="StateK"/>), else <see cref="ShakenAt"/>.</summary>
+        public static float ShakenLine(float s, bool scaled) => scaled ? 100f - 15f * StateK(s) : ShakenAt;
+
+        /// <summary>The fatigue at which a bot is exhausted: 100 − 20k when scaled, else <see cref="ExhaustedAt"/>.</summary>
+        public static float ExhaustedLine(float s, bool scaled) => scaled ? 100f - 20f * StateK(s) : ExhaustedAt;
 
         /// <summary>The reason's word in the line catalog ("danger", "nottrade"…).</summary>
         public static string Word(DeclineReason reason) => reason switch

@@ -53,17 +53,51 @@ namespace CrewWorkPriorities
         public static string GetIn(string language, string id, string zhTw, params (string Key, string Value)[] vars) =>
             Fill(string.IsNullOrEmpty(id) ? zhTw ?? "" : Lookup(id, language) ?? zhTw ?? "", vars);
 
-        /// <summary>Replaces each "[key]" in <paramref name="text"/> with its value.</summary>
+        /// <summary>
+        /// Replaces each "[key]" in <paramref name="text"/> with its value. 2.21.1 (2e, &lt;MindFixes cjkspace&gt;): the space
+        /// the line has between a CJK character and the placeholder goes when the value starts (or ends) with a CJK character
+        /// too ("交給 [who]。" with 阿蒂 → "交給阿蒂。"); a Latin name keeps it ("交給 Brady。").
+        /// </summary>
         public static string Fill(string text, (string Key, string Value)[] vars)
         {
             if (string.IsNullOrEmpty(text) || vars == null || vars.Length == 0) { return text ?? ""; }
+            bool tight = Fixes.CjkSpace.On;
             var sb = new StringBuilder(text);
             foreach (var (key, value) in vars)
             {
-                if (!string.IsNullOrEmpty(key)) { sb.Replace("[" + key + "]", value ?? ""); }
+                if (string.IsNullOrEmpty(key)) { continue; }
+                if (tight) { FillTight(sb, "[" + key + "]", value ?? ""); }
+                else { sb.Replace("[" + key + "]", value ?? ""); }
             }
             return sb.ToString();
         }
+
+        /// <summary>Puts <paramref name="value"/> for every <paramref name="token"/>, dropping a space between it and a CJK neighbour when its own edge is CJK.</summary>
+        private static void FillTight(StringBuilder sb, string token, string value)
+        {
+            string s = sb.ToString();
+            int at = s.IndexOf(token, StringComparison.Ordinal);
+            if (at < 0) { return; }
+            bool head = value.Length > 0 && IsCjk(value[0]), tail = value.Length > 0 && IsCjk(value[value.Length - 1]);
+            var outText = new StringBuilder(s.Length + value.Length);
+            int from = 0;
+            while (at >= 0)
+            {
+                int cut = at;
+                if (head && cut - 2 >= from && s[cut - 1] == ' ' && IsCjk(s[cut - 2])) { cut--; }
+                outText.Append(s, from, cut - from).Append(value);
+                from = at + token.Length;
+                if (tail && from + 1 < s.Length && s[from] == ' ' && IsCjk(s[from + 1])) { from++; }
+                at = s.IndexOf(token, from, StringComparison.Ordinal);
+            }
+            outText.Append(s, from, s.Length - from);
+            sb.Clear().Append(outText);
+        }
+
+        /// <summary>A CJK character: ideographs, kana, CJK and fullwidth punctuation (what is written without spaces).</summary>
+        internal static bool IsCjk(char c) =>
+            (c >= '\u3000' && c <= '\u30FF') || (c >= '\u3400' && c <= '\u4DBF') || (c >= '\u4E00' && c <= '\u9FFF') ||
+            (c >= '\uF900' && c <= '\uFAFF') || (c >= '\uFF00' && c <= '\uFFEF');
 
         /// <summary>The line exists in the speech language's Texts (smoke checks list the missing ones).</summary>
         public static bool Has(string id) => !string.IsNullOrEmpty(id) && Lookup(id, Language) != null;
