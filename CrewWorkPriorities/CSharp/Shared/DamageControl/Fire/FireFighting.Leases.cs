@@ -27,7 +27,7 @@ namespace CrewWorkPriorities
             FreeFlags.MainSub | FreeFlags.Aboard | FreeFlags.BothHands, FreeClaims.Leased);
 
         /// <summary>The members' leases.</summary>
-        private static readonly ClaimBook book = new ClaimBook(WorkKind.FireTeam, Dropped);
+        private static readonly ClaimBook book = new ClaimBook(WorkKind.FireTeam, Dropped) { DropsRefused = () => CountsLeases };
         /// <summary>The last offer per member (republished between flames, while the team is held).</summary>
         private static readonly Dictionary<Character, WorkOffer> offers = new Dictionary<Character, WorkOffer>();
         /// <summary>Members the board took off the team, and when.</summary>

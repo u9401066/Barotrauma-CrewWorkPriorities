@@ -31,7 +31,7 @@ namespace CrewWorkPriorities
             FreeFlags.MainSub | FreeFlags.Aboard, null, WorkClass.Ship, WorkKind.DamageDuty);
 
         /// <summary>The duties' leases.</summary>
-        private static readonly ClaimBook book = new ClaimBook(WorkKind.DamageDuty, Dropped);
+        private static readonly ClaimBook book = new ClaimBook(WorkKind.DamageDuty, Dropped) { DropsRefused = () => Fixes.TeamLeased.On };
         /// <summary>4b: bots whose duty's claim was refused, and until when they aren't given one again.</summary>
         private static readonly Dictionary<Character, double> claimRefused = new Dictionary<Character, double>();
         /// <summary>The players last counted welding per room (for the line on change).</summary>
@@ -150,6 +150,7 @@ namespace CrewWorkPriorities
                 var verdict = book.Hold(bot, offer, need, $"損管調度：{Name(job)}", DutyObjective(manager, bot), () => Present(bot, job));
                 if (verdict == AdmitVerdict.Refuse && Fixes.TeamLeased.On) { ClaimDenied(bot, job); }
             }
+            if (claimRefused.Count == 0) { return; }
             foreach (var gone in claimRefused.Where(p => Timing.TotalTime >= p.Value).Select(p => p.Key).ToList()) { claimRefused.Remove(gone); }
         }
 

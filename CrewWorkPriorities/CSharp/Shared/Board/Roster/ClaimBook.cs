@@ -43,6 +43,12 @@ namespace CrewWorkPriorities
         /// <summary>The kind of the claims.</summary>
         public WorkKind Kind => kind;
 
+        /// <summary>
+        /// 2.21.1 (4b, teamleased): true while the owner drops a bot whose request was refused (and journals that itself);
+        /// the book's "照 2.20.7 仍算在…" line is then left out, as it would be wrong. Null: the owner keeps the bot (2.21.0).
+        /// </summary>
+        public Func<bool> DropsRefused { get; set; }
+
         /// <summary>How many bots hold a lease through this owner.</summary>
         public int Count => held.Count;
 
@@ -94,7 +100,7 @@ namespace CrewWorkPriorities
             if (verdict == AdmitVerdict.Refuse || lease == null)
             {
                 refused[bot] = string.IsNullOrEmpty(why) ? "被拒" : why;
-                NoteRefused(bot, offer, why);
+                if (DropsRefused?.Invoke() != true) { NoteRefused(bot, offer, why); }
                 return AdmitVerdict.Refuse;
             }
             refused.Remove(bot);

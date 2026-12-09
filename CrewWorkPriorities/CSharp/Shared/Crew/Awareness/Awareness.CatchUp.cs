@@ -67,7 +67,7 @@ namespace CrewWorkPriorities
                     if (e.Knowers.Contains(c)) { continue; }
                     hears ??= new Dictionary<Character, List<Character>>();
                     if (!hears.TryGetValue(c, out var senders)) { hears[c] = senders = Senders(c); }
-                    if (!senders.Any(e.Knowers.Contains)) { continue; }
+                    if (!AnyKnows(senders, e.Knowers)) { continue; }
                     e.Knowers.Add(c);
                     learned ??= new Dictionary<Character, List<string>>();
                     if (!learned.TryGetValue(c, out var list)) { learned[c] = list = new List<string>(); }
@@ -86,6 +86,16 @@ namespace CrewWorkPriorities
                 else { caughtNoted[c] = now; }
                 DebugConsole.NewMessage($"[CWP 感知] {c.Name} {(woke ? "醒來，從無線電得知" : "回到無線電上，補聽到")} {Counted(pair.Value)}", Color.LightBlue);
             }
+        }
+
+        /// <summary>One of the senders knows it (a plain loop: this runs for every crewmate and event each second).</summary>
+        private static bool AnyKnows(List<Character> senders, HashSet<Character> knowers)
+        {
+            foreach (var s in senders)
+            {
+                if (knowers.Contains(s)) { return true; }
+            }
+            return false;
         }
 
         /// <summary>The crewmates on the radio net whose radio this one's headset receives now.</summary>

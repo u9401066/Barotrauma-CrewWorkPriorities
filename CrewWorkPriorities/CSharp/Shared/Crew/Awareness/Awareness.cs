@@ -141,10 +141,11 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Some crew member knows about it. 2.21.1 (6a, &lt;KnowingFixes catchup&gt;): a conscious one, or it was broadcast (it is
-        /// on the radio net or an alarm rang); a knower lying unconscious who never passed it on no longer counts.
+        /// on the radio net or an alarm rang); a knower lying unconscious who never passed it on no longer counts. Never with
+        /// no knower left (they all died: as in 2.21.0).
         /// </summary>
         public static bool Known(Kind kind, Entity target) =>
-            !Enabled || (target != null && events.TryGetValue((kind, target), out var e) && (Fixes.Catchup.On ? e.Broadcast || AnyAwake(e.Knowers) : e.Knowers.Count > 0));
+            !Enabled || (target != null && events.TryGetValue((kind, target), out var e) && e.Knowers.Count > 0 && (!Fixes.Catchup.On || e.Broadcast || AnyAwake(e.Knowers)));
 
         public static bool Knows(Character c, Kind kind, Entity target) =>
             !Enabled || (target != null && events.TryGetValue((kind, target), out var e) && e.Knowers.Contains(c));

@@ -48,7 +48,8 @@ namespace CrewWorkPriorities
         /// After the duties' leases: while the dispatch runs, each threat whose job has no hand now (no duty on it, hands
         /// needed: a job the seal guard defers or players weld needs none; the reactor's quota not taken), and each known fire
         /// no team member holds (damage control or not), is published as an open offer for 3 s with its clock;
-        /// the ones published last second and not now are resolved (covered, or gone). "未派的威脅" is watched every second.
+        /// the ones published last second and not now are resolved (covered, or gone). "未派的威脅" is watched every second
+        /// (the cases looked at) and sampled (the ones left open) while there is something to look at.
         /// </summary>
         private static void PublishOpen()
         {
@@ -73,7 +74,11 @@ namespace CrewWorkPriorities
                     WorkFeed.Publish(offer);
                     openNow.Add(offer.Key);
                 }
-                Audit.Watched(Audit.Mechanism.Dispatch, "未派的威脅", openNow.Count);
+                // Watched counts what was looked at (threats and burning rooms), not what was left open: a round where every
+                // threat got a hand isn't "0 looked at"; how many were left open goes to the round's median and max.
+                int looked = count + FireFighting.BurningRooms.Count;
+                Audit.Watched(Audit.Mechanism.Dispatch, "未派的威脅", looked);
+                if (looked > 0) { Audit.Sample(Audit.Mechanism.Dispatch, "未派的威脅", openNow.Count); }
             }
             foreach (var key in openKeys)
             {
