@@ -358,6 +358,8 @@ namespace CrewWorkPriorities
             op.Finished = true;
             op.Result = result;
             op.Pending = null;
+            // 2.21.1 (C-09): a surgeon pulling the patient back to the bed lets go (its objective no longer runs PullStep).
+            EndPull(op);
             // Not again right away (a stop before the first cut would otherwise start over every 2 s).
             if (result != "完成" || op.Progress.Aborting != null || op.Progress.Failed.Count > 0) { opCooldowns[op.Patient] = Timing.TotalTime + Settings.Cooldown; }
         }

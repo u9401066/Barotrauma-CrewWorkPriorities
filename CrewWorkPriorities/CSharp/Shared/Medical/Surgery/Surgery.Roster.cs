@@ -124,7 +124,8 @@ namespace CrewWorkPriorities
         private static Character ReadySpeaker(Character patient)
         {
             bool Able(Character c) => Config.IsManagedBot(c) && WorldState.IsCaregiver(c) && !c.IsIncapacitated;
-            if (!Fixes.SurgeryRoster.On) { return Character.CharacterList.FirstOrDefault(Able); }
+            // The board not active: no roster to ask, 2.21.0's speaker (cwp_board off speaks as before).
+            if (!Fixes.SurgeryRoster.On || !WorkBoard.Active) { return Character.CharacterList.FirstOrDefault(Able); }
             var need = SurgeryNeed(patient);
             return Character.CharacterList.FirstOrDefault(c => Able(c) && c != patient && RosterWhyNot(c, need, ReadySite, WorldState.IsAvailable(c) && WorldState.HasHands(c, both: true)) == null)
                 ?? Character.CharacterList.FirstOrDefault(Able);

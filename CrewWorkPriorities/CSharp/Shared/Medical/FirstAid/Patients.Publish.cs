@@ -100,10 +100,11 @@ namespace CrewWorkPriorities
                 foreach (int id in careGone)
                 {
                     var p = careOffers[id].Patient;
+                    // 2.21.1 (1g): a death is a loss (recorded once, also outside the near watch), not "gone"; its evidence
+                    // still reads the task's last clock, so before the task is forgotten.
+                    var outcome = LostNow(p) ? WorkOutcome.Lost : p == null || p.Removed || p.IsDead ? WorkOutcome.Gone : WorkOutcome.Done;
                     careOffers.Remove(id);
-                    bool gone = p == null || p.Removed || p.IsDead;
-                    // 2.21.1 (1g): a death is a loss (recorded once, also outside the near watch), not "gone".
-                    var outcome = LostNow(p) ? WorkOutcome.Lost : gone ? WorkOutcome.Gone : WorkOutcome.Done;
+                    bool gone = outcome != WorkOutcome.Done;
                     WorkFeed.Resolve(new WorkKey(WorkKind.Treat, id), outcome, outcome == WorkOutcome.Lost ? "死了" : gone ? "不在了" : "處理好了");
                 }
             }

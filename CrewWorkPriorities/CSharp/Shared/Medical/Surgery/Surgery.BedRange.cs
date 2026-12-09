@@ -23,8 +23,8 @@ namespace CrewWorkPriorities
         /// <summary>The audit's word for an aborted operation (the 【…】 of the line).</summary>
         private const string AbortCategory = "手術中止";
 
-        /// <summary>Operations whose surgeon is pulling the patient back into a bed's range, and that bed.</summary>
-        private static readonly Dictionary<Op, Station> bedPulls = new Dictionary<Op, Station>();
+        /// <summary>Operations whose surgeon is pulling the patient back into a bed's range, that bed and who took hold (it lets go, whoever has the operation by then).</summary>
+        private static readonly Dictionary<Op, (Station Bed, Character Holder)> bedPulls = new Dictionary<Op, (Station, Character)>();
 
         /// <summary>The bed the patient lies at (their transfer's, else the nearest in their room; null: none).</summary>
         private static Station BedOf(Character p)
@@ -75,13 +75,14 @@ namespace CrewWorkPriorities
             var m = op.Hands;
             var bed = BedOf(p);
             if (bed == null || m == null || !p.IsIncapacitated || Kept(p, bed) || m.IsClimbing || !Near(m, p) || (p.SelectedBy != null && p.SelectedBy != m)) { return; }
-            if (!bedPulls.ContainsKey(op))
+            if (!bedPulls.TryGetValue(op, out var was) || was.Holder != m)
             {
-                if (bedPulls.Count > 16) { bedPulls.Clear(); }
+                if (was.Holder != null) { EndPull(op); }
+                if (bedPulls.Count > 16) { foreach (var stale in bedPulls.Keys.ToList()) { EndPull(stale); } }
                 Audit.Count(Audit.Mechanism.Surgery, "手術中拉回病床範圍");
                 DebugConsole.NewMessage($"[CWP 手術] {m.Name} 抓住 {p.Name} 拉回病床範圍（{BedDistance(p)}；寬限 {BedGrace:0} 秒）", Color.LightBlue);
             }
-            bedPulls[op] = bed;
+            bedPulls[op] = (bed, m);
             if (m.SelectedCharacter != p) { m.SelectCharacter(p); }
         }
 
@@ -93,9 +94,10 @@ namespace CrewWorkPriorities
         internal static bool PullStep(Op op, Character m, out Vector2 direction)
         {
             direction = Vector2.Zero;
-            if (op == null || !bedPulls.TryGetValue(op, out var bed)) { return false; }
+            if (op == null || !bedPulls.TryGetValue(op, out var pull)) { return false; }
             var p = op.Patient;
-            if (!Fixes.BedRange.On || op.Finished || m != op.Hands || p.Removed || p.IsDead || !stations.Contains(bed) || Kept(p, bed))
+            var bed = pull.Bed;
+            if (!Fixes.BedRange.On || op.Finished || m != op.Hands || m != pull.Holder || p.Removed || p.IsDead || !stations.Contains(bed) || Kept(p, bed))
             {
                 EndPull(op);
                 return false;
@@ -106,11 +108,12 @@ namespace CrewWorkPriorities
             return true;
         }
 
-        /// <summary>A pull is over: the surgeon lets go of the patient it took hold of.</summary>
+        /// <summary>A pull is over (also when the operation finishes): the one who took hold of the patient lets go.</summary>
         private static void EndPull(Op op)
         {
-            if (!bedPulls.Remove(op)) { return; }
-            if (op.Hands is Character m && m.SelectedCharacter == op.Patient) { m.DeselectCharacter(); }
+            if (op == null || !bedPulls.TryGetValue(op, out var pull)) { return; }
+            bedPulls.Remove(op);
+            if (pull.Holder is Character m && !m.Removed && m.SelectedCharacter == op.Patient) { m.DeselectCharacter(); }
         }
 
         /// <summary>An operation aborted: the reason and the patient's distance from the bed go to the audit (once per operation).</summary>
