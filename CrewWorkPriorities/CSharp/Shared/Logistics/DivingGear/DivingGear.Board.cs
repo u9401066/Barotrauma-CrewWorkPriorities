@@ -20,6 +20,33 @@ namespace CrewWorkPriorities
         /// than this: the walk to a locker and the suit with a margin (a suit run that turns urgent goes at 96 regardless).
         /// </summary>
         internal const float SuitLead = 90f;
+        /// <summary>2.21.1 (G-03): on top of the bot's own route to its planned suit, for putting it on and for the estimate's error.</summary>
+        private const float SuitMargin = 20f;
+        /// <summary>2.21.1 (G-03): the lead is never shorter than this (a suit in the next room still needs the gunner to get up).</summary>
+        private const float MinSuitLead = 30f;
+        /// <summary>The mechanism the suit lead's audit lines name.</summary>
+        private const string SuitMechanism = "潛水裝";
+
+        /// <summary>
+        /// How long before its room turns dangerous a seated gunner goes for its suit. 2.21.1 (G-03, &lt;StationFixes suitlead&gt;):
+        /// its own route seconds to the suit the suit run planned for it (<see cref="SuitRun.RouteSeconds"/>) plus
+        /// <see cref="SuitMargin"/>, at least <see cref="MinSuitLead"/>; recomputed at every check, so a new breach (a shorter
+        /// room clock) or a changed plan is weighed again at once. No plan yet, or the fix off: the fixed <see cref="SuitLead"/>.
+        /// </summary>
+        internal static float LeadOf(Character c, out float route)
+        {
+            route = float.NaN;
+            if (!Fixes.SuitLead.On) { return SuitLead; }
+            route = SuitRun.RouteSeconds(c);
+            return float.IsNaN(route) ? SuitLead : Math.Max(MinSuitLead, route + SuitMargin);
+        }
+
+        /// <summary>The lead of a seated gunner's suit (<see cref="LeadOf(Character, out float)"/>), for the smoke check.</summary>
+        internal static float LeadOf(Character c) => LeadOf(c, out _);
+
+        /// <summary>The lead in words for the console: "提前 48 秒＝路程 28 秒＋20 秒" or "提前 90 秒（固定）".</summary>
+        private static string LeadWords(float lead, float route) =>
+            float.IsNaN(route) ? $"提前 {lead:0} 秒（固定{(Fixes.SuitLead.On ? "，還沒有路程估計" : "")}）" : $"提前 {lead:0} 秒＝路程 {route:0} 秒＋{SuitMargin:0} 秒";
 
         private static bool SuitOn => WorkBoard.IsOn(WorkKind.SuitUp);
         private static bool StowOn => WorkBoard.IsOn(WorkKind.StowSuit);
@@ -61,7 +88,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The suit trip under way (SuitUp on): on the board, its lease asked for (pinned: always granted) and bound to the
-        /// trip; parked while the wearer sits at a turret for us and its room has no flood clock within <see cref="SuitLead"/>
+        /// trip; parked while the wearer sits at a turret for us and its room has no flood clock within its suit lead (<see cref="LeadOf(Character, out float)"/>)
         /// (said once), resumed as soon as one comes, the post parks or the suit run turns urgent.
         /// </summary>
         private static void SuitTrip(Character c, DiveState state, double now)
@@ -78,19 +105,27 @@ namespace CrewWorkPriorities
                 var lease = state.SuitLease;
                 if (lease == null) { return; }
                 state.SuitCheckedAt = now;
-                bool defer = Seated(c) && clock >= SuitLead && !SuitRun.Urgent(c);
+                bool seated = Seated(c);
+                float lead = LeadOf(c, out float route);
+                bool defer = seated && clock >= lead && !SuitRun.Urgent(c);
                 bool parked = lease.State == LeaseState.Parked;
+                if (seated) { state.SuitLeadUsed = lead; }
                 if (defer && !parked)
                 {
                     Leases.Park(lease, "守著砲位，房間沒有進水");
                     if (state.SuitDeferSaid) { return; }
                     state.SuitDeferSaid = true;
                     string where = Storage.HullName(c.CurrentHull);
-                    DebugConsole.NewMessage($"[CWP 潛水裝] {c.Name}：先守著砲位，{where}沒有進水的時鐘，等要淹到了再去穿（工作板）", Color.LightBlue);
+                    string clockText = float.IsPositiveInfinity(clock) ? "沒有進水的時鐘" : $"{clock:0} 秒後才危險";
+                    DebugConsole.NewMessage($"[CWP 潛水裝] {c.Name}：先守著砲位，{where}{clockText}（{LeadWords(lead, route)}），等要淹到了再去穿（工作板）", Color.LightBlue);
                     Speech.Say(c, Talk.Chatter, Topic.Diving, Lines.Get("stations.suit.deferred", "我先守著砲位，房間真的要進水再去穿潛水衣。"), "cwpsuitdefer", 120f);
                 }
                 // Only its own deferral: a park by the sweep (an order, a reflex) is the sweep's to lift.
-                else if (!defer && parked && lease.Cause == Leases.ParkCause.Owner) { Leases.Resume(lease); }
+                else if (!defer && parked && lease.Cause == Leases.ParkCause.Owner)
+                {
+                    Leases.Resume(lease);
+                    if (seated && clock < lead && !state.SuitLeadSaid) { SayLeadEnded(c, state, clock, lead, route); }
+                }
             }, null);
         }
 
@@ -127,6 +162,19 @@ namespace CrewWorkPriorities
             return deferred;
         }
 
+        /// <summary>
+        /// A seated gunner's room clock fell under its suit lead and it leaves the turret for its suit: one line per trip with
+        /// the route seconds the lead came from; the room's seconds left go to the round report, and whether the fixed 90 s
+        /// would have kept it at the turret (G-03's effect).
+        /// </summary>
+        private static void SayLeadEnded(Character c, DiveState state, float clock, float lead, float route)
+        {
+            state.SuitLeadSaid = true;
+            DebugConsole.NewMessage($"[CWP 潛水裝] {c.Name}：{Storage.HullName(c.CurrentHull)} {clock:0} 秒後危險，短於{LeadWords(lead, route)} → 離開砲位去穿（機制：{SuitMechanism} suitlead）", Color.Orange);
+            Audit.Sample(SuitMechanism, "砲手去穿時房間剩秒", clock);
+            if (Fixes.SuitLead.On && !float.IsNaN(route)) { Audit.Count(SuitMechanism, clock >= SuitLead ? "比固定 90 秒早去" : "固定 90 秒也會去"); }
+        }
+
         /// <summary>A pinned need: the wearer's own (never refused for its claims; the board only orders it).</summary>
         private static FreeNeed Own(WorkKind kind) => new FreeNeed(kind, WorkKinds.DefaultClass(kind), float.NaN, null, FreeFlags.AllowOrdered, FreeClaims.None);
 
@@ -134,6 +182,8 @@ namespace CrewWorkPriorities
         private static void EndSuitLease(DiveState state, LeaseEnd end)
         {
             state.SuitDeferSaid = false;
+            state.SuitLeadSaid = false;
+            state.SuitLeadUsed = float.NaN;
             Gunnery.Drop(ref state.SuitLease, end, end == LeaseEnd.Done ? "穿好了" : "不去穿了");
         }
 

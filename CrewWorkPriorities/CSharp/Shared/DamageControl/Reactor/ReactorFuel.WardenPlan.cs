@@ -172,6 +172,7 @@ namespace CrewWorkPriorities
             else if (v.Danger != null) { v.Blocked = v.Danger; }
             else if (NextRod(watch, now) == null) { v.Blocked = watch.Reactor.AutoTemp ? "船上沒有能換上的燃料棒" : "手動控制時只換熱量相同的，船上沒有"; }
             else { v.Needs = true; }
+            ShadowYield(watch, held ? w.Lease.Bot : null, v.Needs || held, now);
             // No warden wanted any more and none left: the stretch is over, its fallback may be said again next time.
             if (v.Idle != null && w == null && !v.Published) { v.FallbackSaid = null; }
         }

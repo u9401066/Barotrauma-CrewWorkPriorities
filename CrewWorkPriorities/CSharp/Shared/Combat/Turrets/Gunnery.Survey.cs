@@ -63,20 +63,24 @@ namespace CrewWorkPriorities
             if (aware) { Spot(mainSub, now); }
             foreach (var enemy in Character.CharacterList)
             {
-                if (!Outside(enemy) || (aware && !Known(enemy, now))) { continue; }
+                // 2.21.1 (6b): a contact out of sight for longer than ContactMemory but within the track horizon still tells
+                // where to look (facing, a turret's lead) by where it was last seen; it adds no threat (nothing to fire at).
+                if (!Outside(enemy) || (aware && !Tracked(enemy, now))) { continue; }
+                bool stale = aware && !Known(enemy, now);
                 // Awareness off: the watch still only turns to hostiles within sonar range.
                 bool far = !aware && Vector2.Distance(enemy.WorldPosition, mainSub.WorldPosition) > Sonar.DefaultSonarRange;
                 float weight = Weight(enemy);
                 bool big = IsBoss(enemy);
+                Vector2 shift = stale ? PosOf(enemy, now) - enemy.WorldPosition : Vector2.Zero;
                 foreach (var g in guns)
                 {
                     // A boss is as long as the sub: its nearest part the turret can aim at counts, not its centre.
-                    if (!AimPoint(g, enemy, big, out Vector2 aim)) { continue; }
+                    if (!AimPoint(g, enemy, big, shift, out Vector2 aim)) { continue; }
                     float reach = Math.Max(g.Turret.AIRange, 1000f) * ThreatReach;
                     float dist = Vector2.Distance(aim, g.Item.WorldPosition);
                     // Closer counts more: x1.5 point blank, x0.5 at the edge of the range, fading beyond it.
                     float score = weight * (dist <= reach ? 1.5f - dist / reach : 0.5f * reach / dist);
-                    if (dist <= reach) { g.Threat += score; }
+                    if (dist <= reach && !stale) { g.Threat += score; }
                     if (far) { continue; }
                     g.Facing += score;
                     if (score > g.LeadScore)
@@ -144,10 +148,13 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool TurretTarget(bool joined, bool human, bool inHull) => !joined && (human || !inHull);
 
-        /// <summary>Where the turret would aim at <paramref name="enemy"/>: its centre, or for a boss its nearest limb in the arc.</summary>
-        private static bool AimPoint(Gun g, Character enemy, bool big, out Vector2 aim)
+        /// <summary>
+        /// Where the turret would aim at <paramref name="enemy"/>: its centre, or for a boss its nearest limb in the arc; every
+        /// point moved by <paramref name="shift"/> (zero, or from where it is to where the crew last saw it, 6b).
+        /// </summary>
+        private static bool AimPoint(Gun g, Character enemy, bool big, Vector2 shift, out Vector2 aim)
         {
-            aim = enemy.WorldPosition;
+            aim = enemy.WorldPosition + shift;
             if (!big || enemy.AnimController?.Limbs == null)
             {
                 return g.Turret.IsWithinAimingRadius(aim);
@@ -157,7 +164,7 @@ namespace CrewWorkPriorities
             foreach (var limb in enemy.AnimController.Limbs)
             {
                 if (limb == null || limb.IsSevered || limb.Removed) { continue; }
-                var p = limb.WorldPosition;
+                var p = limb.WorldPosition + shift;
                 if (!g.Turret.IsWithinAimingRadius(p)) { continue; }
                 float d = Vector2.DistanceSquared(p, g.Item.WorldPosition);
                 if (d < best)

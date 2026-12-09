@@ -46,7 +46,8 @@ namespace CrewWorkPriorities
                 if (carried.Count < count) { return null; }
                 baseline = carried.Select(i => ScoreItem(entry, i, character)).OrderByDescending(s => s).ElementAt(count - 1);
             }
-            return Item.ItemList
+            long started = Perf.Begin();
+            var best = Scan(entry, fill: false)
                 .Where(i => entry.Matches(i) && i.Condition > 0 && (wear == null || wear.FitsSlot(i)) && !(ignored.TryGetValue(i, out double until) && now < until))
                 // A precious tool only when listed by its identifier (a tag match would bypass Precious.CheckItem).
                 .Where(i => !Precious.IsPrecious(i) || entry.Items.Contains(i.Prefab.Identifier))
@@ -57,6 +58,8 @@ namespace CrewWorkPriorities
                 .ThenBy(p => Vector2.DistanceSquared(p.item.WorldPosition, character.WorldPosition))
                 .Select(p => p.item)
                 .FirstOrDefault();
+            Perf.End(PUpgrade, started);
+            return best;
         }
 
         /// <summary>Puts the replaced (worst) item back where the new one came from; keeps it if that fails.</summary>

@@ -11,14 +11,19 @@ namespace CrewWorkPriorities
     /// <summary>Creates/maintains the autonomous objectives described by a bot's profile.</summary>
     internal static partial class TaskSpawner
     {
-        internal static Module Register() => new Module("工作排程與補貨")
+        internal static Module Register()
         {
-            Tick = (m, c) => EnsureTasks(m, c, force: false),
-            Reset = Reset,
-            // A leak a bot couldn't reach twice is left alone for a while (vanilla forgets its ignore list on every reselect).
-            Patches = p => p.Patch(typeof(AIObjectiveFixLeaks), nameof(AIObjectiveFixLeaks.IsValidTarget), typeof(TaskSpawner),
-                postfix: nameof(FixLeaksValidPostfix), args: new[] { typeof(Gap), typeof(Character), typeof(bool), typeof(bool) })
-        };
+            // 2.21.1 (P2): the restock scans' longest calls in the round's closing report.
+            Audit.Report(Audit.Mechanism.Loadout, Loadout.PerfReport);
+            return new Module("工作排程與補貨")
+            {
+                Tick = (m, c) => EnsureTasks(m, c, force: false),
+                Reset = Reset,
+                // A leak a bot couldn't reach twice is left alone for a while (vanilla forgets its ignore list on every reselect).
+                Patches = p => p.Patch(typeof(AIObjectiveFixLeaks), nameof(AIObjectiveFixLeaks.IsValidTarget), typeof(TaskSpawner),
+                    postfix: nameof(FixLeaksValidPostfix), args: new[] { typeof(Gap), typeof(Character), typeof(bool), typeof(bool) })
+            };
+        }
 
         private const double ScanInterval = 5.0;
         private const double RetryInterval = 30.0;

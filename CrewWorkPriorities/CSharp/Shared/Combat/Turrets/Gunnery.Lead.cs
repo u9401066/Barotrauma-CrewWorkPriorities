@@ -28,6 +28,8 @@ namespace CrewWorkPriorities
         /// <summary>Its velocity relative to the sub (px/s) and seconds until it reaches the hull.</summary>
         private static Vector2 leadVelocity;
         private static float leadArrival;
+        /// <summary>Where the crew knows the lead threat is this update (its position, or where it was last seen, 6b).</summary>
+        private static Vector2 leadPos;
         private static bool leadBig;
         /// <summary>When a lead threat was last known.</summary>
         private static double lastLead = double.NegativeInfinity;
@@ -37,6 +39,7 @@ namespace CrewWorkPriorities
             lead = null;
             leadVelocity = Vector2.Zero;
             leadArrival = 0f;
+            leadPos = Vector2.Zero;
             leadBig = false;
             lastLead = double.NegativeInfinity;
         }
@@ -55,6 +58,7 @@ namespace CrewWorkPriorities
             lead = null;
             leadVelocity = Vector2.Zero;
             leadArrival = 0f;
+            leadPos = Vector2.Zero;
             leadBig = false;
             if (guns.Count == 0) { return; }
             bool aware = Awareness.Enabled;
@@ -62,20 +66,26 @@ namespace CrewWorkPriorities
             float best = 0f, kept = 0f, keptArrival = 0f;
             Vector2 keptVelocity = Vector2.Zero;
             bool stillKnown = false;
+            Vector2 keptPos = Vector2.Zero;
             foreach (var enemy in Character.CharacterList)
             {
                 if (!Outside(enemy)) { continue; }
-                if (aware ? !Known(enemy, now) : Vector2.Distance(enemy.WorldPosition, mainSub.WorldPosition) > Sonar.DefaultSonarRange) { continue; }
-                Vector2 velocity = ConvertUnits.ToDisplayUnits(enemy.AnimController?.Collider?.LinearVelocity ?? Vector2.Zero) - subVelocity;
+                // 2.21.1 (6b): a contact within the track horizon leads where to look, from where it was last seen and with
+                // no known velocity once it is out of sight (Tracked is Known with the track fix off).
+                if (aware ? !Tracked(enemy, now) : Vector2.Distance(enemy.WorldPosition, mainSub.WorldPosition) > Sonar.DefaultSonarRange) { continue; }
+                bool stale = aware && !Known(enemy, now);
+                Vector2 pos = stale ? PosOf(enemy, now) : enemy.WorldPosition;
+                Vector2 velocity = stale ? Vector2.Zero : ConvertUnits.ToDisplayUnits(enemy.AnimController?.Collider?.LinearVelocity ?? Vector2.Zero) - subVelocity;
                 if (!MathUtils.IsValid(velocity)) { velocity = Vector2.Zero; }
-                float arrival = Arrival(Gap(enemy.WorldPosition, mainSub), enemy.WorldPosition - mainSub.WorldPosition, velocity);
+                float arrival = Arrival(Gap(pos, mainSub), pos - mainSub.WorldPosition, velocity);
                 float score = Weight(enemy) / Math.Max(arrival, 1f);
-                if (enemy == previous) { (stillKnown, kept, keptVelocity, keptArrival) = (true, score, velocity, arrival); }
+                if (enemy == previous) { (stillKnown, kept, keptVelocity, keptArrival, keptPos) = (true, score, velocity, arrival, pos); }
                 if (score <= best) { continue; }
                 best = score;
                 lead = enemy;
                 leadVelocity = velocity;
                 leadArrival = arrival;
+                leadPos = pos;
             }
             // Hysteresis: the last lead stays unless another clearly outranks it or is about to reach the hull. Two
             // similar threats on opposite sides swapped the lead every update and turned the watch round in the corridor.
@@ -84,10 +94,12 @@ namespace CrewWorkPriorities
                 lead = previous;
                 leadVelocity = keptVelocity;
                 leadArrival = keptArrival;
+                leadPos = keptPos;
             }
             if (lead == null) { return; }
             leadBig = IsBoss(lead);
             lastLead = now;
+            NoteStaleLead(mainSub, now);
         }
 
         /// <summary>
@@ -126,8 +138,8 @@ namespace CrewWorkPriorities
         private static bool CoversLead(Gun g, float seconds)
         {
             if (lead == null || g?.Turret == null || g.Item.Removed) { return false; }
-            if (!leadBig) { return CoversFor(g, lead.WorldPosition, leadVelocity, seconds, leadArrival); }
-            return CoversAt(g, lead, leadBig, Predict(Vector2.Zero, leadVelocity, seconds, leadArrival));
+            if (!leadBig) { return CoversFor(g, leadPos, leadVelocity, seconds, leadArrival); }
+            return CoversAt(g, lead, leadBig, leadPos - lead.WorldPosition + Predict(Vector2.Zero, leadVelocity, seconds, leadArrival));
         }
 
         /// <summary>

@@ -116,6 +116,13 @@ namespace CrewWorkPriorities
 
         internal static Hull RefugeOf(Character c) => c != null && plans.TryGetValue(c, out var p) ? p.Refuge : null;
 
+        /// <summary>
+        /// Seconds until the bot would have its planned suit on, by the run's own estimate (its route at its speed, the pickup,
+        /// a suit without air): what a seated gunner's suit lead is built from (2.21.1, G-03). NaN: no suit planned.
+        /// </summary>
+        internal static float RouteSeconds(Character c) =>
+            c != null && plans.TryGetValue(c, out var p) && p.Suit != null && !float.IsInfinity(p.Seconds) && !float.IsNaN(p.Seconds) ? p.Seconds : float.NaN;
+
         /// <summary>The suit run decides for this bot (a suit, or a room to wait in): DivingGear doesn't give up on suits for it.</summary>
         internal static bool Owns(Character c) => On && c != null && plans.TryGetValue(c, out var p) && p.Active;
 
