@@ -1,3 +1,5 @@
+using Barotrauma;
+
 namespace CrewWorkPriorities
 {
     /// <summary>
@@ -39,6 +41,12 @@ namespace CrewWorkPriorities
 
             // Station patients: under the crew's medical rules since the people step (2.20.6).
             Check("哨站的病人：進 CWP 的醫療規則（接上時和船上的一樣，一般照護船先）", HomeScope.StationPatients);
+
+            // 2.21.1 (6d', parasite), on the loaded content: the sub alert's threshold for naming the infected is the parasite's
+            // own icon threshold, well past the dormant stage nobody can see (2.21.0: 5 %).
+            bool husk = AfflictionPrefab.Prefabs.TryGet("huskinfection".ToIdentifier(), out var parasite);
+            Check("船況通報（實際內容）：畫皮寄生蟲到原版的圖示門檻才說（≥ 50%，不是 5%）",
+                husk && parasite.ShowIconToOthersThreshold >= 50f, husk ? $"ShowIconToOthersThreshold {parasite.ShowIconToOthersThreshold:0}" : "huskinfection 沒載入");
         }
     }
 }

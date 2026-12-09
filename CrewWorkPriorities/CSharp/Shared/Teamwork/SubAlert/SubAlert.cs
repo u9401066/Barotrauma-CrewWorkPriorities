@@ -15,7 +15,7 @@ namespace CrewWorkPriorities
     /// station hears the sub's serious news ("船上有火，快回船"), a player on the sub hears the station's trouble where people
     /// are (<see cref="DamageControl.StationLevelNow"/>, intruders or someone down there), and a player away hears both.
     /// </summary>
-    internal static class SubAlert
+    internal static partial class SubAlert
     {
         internal static Module Register() => new Module("船況通報") { Tick = (m, c) => Update(), Reset = Reset };
 
@@ -45,6 +45,7 @@ namespace CrewWorkPriorities
         {
             said.Clear();
             nextUpdate = 0.0;
+            ResetTold();
         }
 
         public static void Update()
@@ -56,6 +57,8 @@ namespace CrewWorkPriorities
             var mainSub = Submarine.MainSub;
             if (mainSub == null) { return; }
             List<string> parts = null, stationParts = null;
+            var subFacts = new List<Fact>();
+            var stationFacts = new List<Fact>();
             int level = -1, stationLevel = -1;
             foreach (var player in Character.CharacterList)
             {
@@ -75,8 +78,8 @@ namespace CrewWorkPriorities
                 if (level < 0)
                 {
                     WorldState.Refresh();
-                    parts = Status(mainSub, out level);
-                    stationParts = StationStatus(out stationLevel);
+                    parts = Status(mainSub, out level, subFacts);
+                    stationParts = StationStatus(out stationLevel, stationFacts);
                 }
                 bool aboutSub = watch != Place.OnSub;
                 int heard = Heard(watch == Place.Away, watch == Place.InStation, level, stationLevel);
@@ -95,7 +98,8 @@ namespace CrewWorkPriorities
                     said.Remove(player);
                     continue;
                 }
-                Report(player, last, heard, news, aboutSub, watch, now);
+                var facts = watch == Place.Away ? subFacts.Concat(stationFacts).ToList() : aboutSub ? subFacts : stationFacts;
+                Report(player, last, heard, news, facts, aboutSub, watch, now);
             }
             foreach (var gone in said.Keys.Where(c => c.Removed || c.IsDead).ToList()) { said.Remove(gone); }
         }
@@ -124,7 +128,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Says the news if it got worse, or again after a while.</summary>
-        private static void Report(Character player, Said last, int level, List<string> parts, bool aboutSub, Place watch, double now)
+        private static void Report(Character player, Said last, int level, List<string> parts, List<Fact> facts, bool aboutSub, Place watch, double now)
         {
             if (last != null) { last.QuietSince = double.NaN; }
             string text = string.Join("、", parts);
@@ -137,7 +141,7 @@ namespace CrewWorkPriorities
             bool escort = speaker != null && Escort.Of(speaker)?.Charge == player;
             string tail = !aboutSub ? "那邊有人，過去幫忙！" : level >= 2 ? (escort ? "我們快回船！" : "快回船！") : "";
             string line = $"{player.DisplayName}，{(aboutSub ? "船上" : "哨站")}{text}！{tail}";
-            if (speaker != null) { Speak(speaker, Talk.Alert, line, "cwpawayalert", 0f); }
+            if (speaker != null && Speak(speaker, Talk.Alert, line, "cwpawayalert", 0f)) { Told(speaker, facts, now); }
             string at = watch == Place.Away ? "在外面" : watch == Place.InStation ? "在哨站" : "在船上";
             DebugConsole.NewMessage($"[CWP 船況] → {player.Name}（{at}）：{(aboutSub ? "" : "哨站")}{text}{(level >= 2 && aboutSub ? "｜叫回船" : "")}（{speaker?.Name ?? "沒有能通話的船員"}）",
                 level >= 2 ? Color.Orange : Color.LightBlue);
@@ -147,7 +151,7 @@ namespace CrewWorkPriorities
         /// Our station's trouble where people are (2.20.6; all level 2, empty rooms aren't news): water, breaches or fire in an
         /// occupied room (<see cref="DamageControl.StationLevelNow"/>), intruders in the station, a crewmate down there.
         /// </summary>
-        private static List<string> StationStatus(out int level)
+        private static List<string> StationStatus(out int level, List<Fact> facts)
         {
             level = 0;
             var parts = new List<string>();
@@ -157,25 +161,35 @@ namespace CrewWorkPriorities
                 level = 2;
                 int breaches = DamageControl.StationBreaches.Count, flooded = DamageControl.StationFlooded;
                 if (breaches > 0 || flooded > 0) { parts.Add($"有人的地方進水（破洞 {breaches} 個、淹水 {flooded} 間）"); }
-                if (FireFighting.ActiveAt(HomePlace.Station)) { parts.Add("起火"); }
+                if (breaches > 0) { AddFacts(facts, Awareness.Kind.Breach, DamageControl.StationBreaches); }
+                if (FireFighting.ActiveAt(HomePlace.Station))
+                {
+                    parts.Add("起火");
+                    AddFacts(facts, Awareness.Kind.Fire, FireFighting.BurningRooms.Where(h => HomeScope.PlaceOf(h.Submarine) == HomePlace.Station));
+                }
             }
             var intruders = WorldState.Intruders.Where(c => !c.Removed && !c.IsDead && HomeScope.InStation(c)).ToList();
             if (intruders.Count > 0)
             {
                 level = 2;
                 parts.Add($"有 {intruders.Count} 個敵人（{string.Join("、", intruders.Select(c => c.DisplayName).Distinct().Take(3))}）");
+                AddFacts(facts, Awareness.Kind.Intruder, intruders);
             }
             var down = Character.CharacterList.Where(c => c.IsHuman && c.IsOnPlayerTeam && !c.IsDead && !c.Removed && c.IsIncapacitated && HomeScope.InStation(c)).ToList();
             if (down.Count > 0)
             {
                 level = 2;
                 parts.Add($"{string.Join("、", down.Take(3).Select(c => c.Name))} 倒地");
+                AddFacts(facts, Awareness.Kind.Patient, down.Take(3));
             }
             return parts;
         }
 
-        /// <summary>What is wrong aboard; level 2 = come back (boarders, crisis, crew down, no power), 1 = worth knowing.</summary>
-        private static List<string> Status(Submarine mainSub, out int level)
+        /// <summary>
+        /// What is wrong aboard; level 2 = come back (boarders, crisis, crew down, no power), 1 = worth knowing. 2.21.1: the
+        /// facts said (boarders, the named downed, the breaches, the burning rooms) go into <paramref name="facts"/> for alerttell.
+        /// </summary>
+        private static List<string> Status(Submarine mainSub, out int level, List<Fact> facts)
         {
             level = 0;
             var parts = new List<string>();
@@ -187,6 +201,7 @@ namespace CrewWorkPriorities
                 level = 2;
                 var names = intruders.GroupBy(c => c.DisplayName).Select(g => g.Count() > 1 ? $"{g.Key}×{g.Count()}" : g.Key);
                 parts.Add($"有 {intruders.Count} 個敵人登艦（{string.Join("、", names.Take(3))}）");
+                AddFacts(facts, Awareness.Kind.Intruder, intruders);
             }
             else if (WorldState.Boarded && known.Count == 0)
             {
@@ -200,6 +215,7 @@ namespace CrewWorkPriorities
             {
                 level = 2;
                 parts.Add($"{string.Join("、", down.Take(3).Select(c => c.Name))} 倒地");
+                AddFacts(facts, Awareness.Kind.Patient, down.Take(3));
             }
             var dead = Character.CharacterList.Count(c => c.IsHuman && c.IsOnPlayerTeam && c.IsDead && !c.Removed && WorldState.IsAboard(c, mainSub));
             if (DamageControl.Level >= 2)
@@ -211,18 +227,20 @@ namespace CrewWorkPriorities
             {
                 level = System.Math.Max(level, 1);
                 parts.Add($"破洞 {DamageControl.Breaches} 個{(DamageControl.FloodedRooms > 0 ? $"、淹水 {DamageControl.FloodedRooms} 間" : "")}");
+                AddFacts(facts, Awareness.Kind.Breach, DamageControl.KnownBreaches);
             }
             if (FireFighting.Active)
             {
                 level = System.Math.Max(level, 1);
                 parts.Add("起火");
+                AddFacts(facts, Awareness.Kind.Fire, FireFighting.BurningRooms.Where(h => WorldState.IsCrewSub(h.Submarine)));
             }
             if (DamageControl.ReactorUrgent)
             {
                 level = 2;
                 parts.Add("沒有動力");
             }
-            var infected = crew.Where(c => Husks.Strength(c, out _) >= InfectedShown).ToList();
+            var infected = crew.Where(c => Husks.Strength(c, out var prefab) >= Shown(prefab)).ToList();
             if (infected.Count > 0)
             {
                 level = System.Math.Max(level, infected.Any(c => Husks.Strength(c, out _) >= 50f) ? 2 : 1);
@@ -243,7 +261,8 @@ namespace CrewWorkPriorities
                 .FirstOrDefault();
         }
 
-        private static void Speak(Character speaker, Talk kind, string text, string id, float cooldown) =>
+        /// <summary>Says it on the radio; true if it was said (or queued).</summary>
+        private static bool Speak(Character speaker, Talk kind, string text, string id, float cooldown) =>
             Speech.Say(speaker, kind, Topic.SubAlert, text, id, cooldown);
 
         private static void SpeakTo(Character player, Talk kind, string text, string id, float cooldown)

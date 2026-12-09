@@ -39,6 +39,14 @@ namespace CrewWorkPriorities
             public AIObjectiveCloseDoor Objective;
             /// <summary>2.21.0: the board ended the job's lease (no presence, unfit…): dropped at the next pass like a job no longer alive.</summary>
             public bool LeaseEnded;
+            /// <summary>2.21.1 (4c): the lease ended for a cause that doesn't blame the bot (an order, a reflex, more urgent work): the door is given out again at once.</summary>
+            public bool Excused;
+            /// <summary>2.21.1 (5a): the room the door keeps something from (the flooding room, or the burning compartment's room).</summary>
+            public Hull Room;
+            /// <summary>The other side (the drier room) of a flood door; null for a fire door.</summary>
+            public Hull Dry;
+            /// <summary>A fire door (the room is shut in), not a flood door.</summary>
+            public bool Fire;
         }
 
         private static readonly Dictionary<Door, Job> jobs = new Dictionary<Door, Job>();
@@ -95,7 +103,7 @@ namespace CrewWorkPriorities
                 }
                 // Only a real failure keeps the door from being tried again for a minute (live run 128: a fire flipping back
                 // and forth between lost and winnable put its doors on the failure cooldown).
-                cooldown[door] = now + (job.Objective.Failure != null ? FailCooldown : DroppedCooldown);
+                cooldown[door] = now + (job.Objective.Failure != null ? FailCooldown : job.Excused ? 0.0 : DroppedCooldown);
                 job.Objective.Abandon = true;
                 jobs.Remove(door);
             }
@@ -123,7 +131,7 @@ namespace CrewWorkPriorities
                 if (bot?.AIController is not HumanAIController ai) { continue; }
                 var objective = new AIObjectiveCloseDoor(bot, door, dry, ai.ObjectiveManager);
                 ai.ObjectiveManager.AddObjective(objective);
-                jobs[door] = new Job { Bot = bot, Objective = objective };
+                jobs[door] = new Job { Bot = bot, Objective = objective, Room = wet, Dry = dry };
                 DebugConsole.NewMessage($"[CWP] 關門隔艙：{Name(wet)}（水 {Awareness.Water(wet):0}%）| {Name(dry)}（水 {Awareness.Water(dry):0}%）→ {bot.Name}", Color.LightBlue);
                 Speech.Say(bot, Talk.Report, Topic.Damage, $"{Name(wet)}在淹水，我去把門關上隔水。", "cwpdoor", 30f, fresh: true);
             }

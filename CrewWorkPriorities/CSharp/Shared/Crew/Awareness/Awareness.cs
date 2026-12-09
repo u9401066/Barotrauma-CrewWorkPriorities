@@ -61,11 +61,16 @@ namespace CrewWorkPriorities
             public bool Alive;
             /// <summary>Went out over the radio (or an alarm): no need to report it again.</summary>
             public bool Broadcast;
+            /// <summary>2.21.1 (6a): went out over the radio (not only an alarm): a crewmate who comes to, or back in range, catches up on it.</summary>
+            public bool Radioed;
             public bool Alarmed;
             public readonly HashSet<Character> Knowers = new HashSet<Character>();
         }
 
-        /// <summary>A room's water/oxygen level nobody has looked at for this long counts as normal again.</summary>
+        /// <summary>
+        /// A room's water/oxygen level nobody has looked at for this long counts as normal again; 2.21.1 (WP10, &lt;KnowingFixes
+        /// stale&gt;): kept for stalehold seconds more, then unknown (not dry: <see cref="Unknown"/>).
+        /// </summary>
         private const double ObservationTtl = 60.0;
         private const double DetectorRescan = 15.0;
         private const float OutsideSight = 1500f;
@@ -130,11 +135,16 @@ namespace CrewWorkPriorities
             dwellerReports = 0;
             asked.Clear();
             ResetAir();
+            ResetKnowing();
+            ResetStale();
         }
 
-        /// <summary>Some crew member knows about it.</summary>
+        /// <summary>
+        /// Some crew member knows about it. 2.21.1 (6a, &lt;KnowingFixes catchup&gt;): a conscious one, or it was broadcast (it is
+        /// on the radio net or an alarm rang); a knower lying unconscious who never passed it on no longer counts.
+        /// </summary>
         public static bool Known(Kind kind, Entity target) =>
-            !Enabled || (target != null && events.TryGetValue((kind, target), out var e) && e.Knowers.Count > 0);
+            !Enabled || (target != null && events.TryGetValue((kind, target), out var e) && (Fixes.Catchup.On ? e.Broadcast || AnyAwake(e.Knowers) : e.Knowers.Count > 0));
 
         public static bool Knows(Character c, Kind kind, Entity target) =>
             !Enabled || (target != null && events.TryGetValue((kind, target), out var e) && e.Knowers.Contains(c));
@@ -150,8 +160,18 @@ namespace CrewWorkPriorities
         internal static double WaterSeenAt(Hull hull) =>
             !Enabled ? Timing.TotalTime : hull != null && observed.TryGetValue(hull, out var o) ? o.Time : double.NegativeInfinity;
 
+        /// <summary>The room was seen recently enough for its last values to stand (60 s; with stale on, 60 s plus stalehold).</summary>
         private static bool Observation(Hull hull, out (float Water, float Oxygen, double Time) o) =>
-            observed.TryGetValue(hull, out o) && Timing.TotalTime - o.Time < ObservationTtl;
+            observed.TryGetValue(hull, out o) && Timing.TotalTime - o.Time < Kept;
+
+        /// <summary>How long a room's last seen values stand (seconds): 60, and the hold with &lt;KnowingFixes stale&gt;.</summary>
+        private static double Kept => Fixes.Stale.On ? ObservationTtl + Fixes.StaleHold.Value : ObservationTtl;
+
+        /// <summary>
+        /// 2.21.1 (WP10): nobody has seen the room within 60 s plus the hold (or ever): its water and air are unknown, not
+        /// dry (damage control's base ring doesn't start from it). Always false with stale off or awareness off (2.21.0).
+        /// </summary>
+        internal static bool Unknown(Hull hull) => Enabled && Fixes.Stale.On && hull != null && !Observation(hull, out _);
 
         public static void Refresh()
         {
@@ -175,6 +195,8 @@ namespace CrewWorkPriorities
             foreach (var c in crew) { Perceive(c, now); }
             Witness();
             Share();
+            CatchUp(now);
+            NoteStale(now);
             UpdateClues(now);
             if (alarms.Count > 0)
             {

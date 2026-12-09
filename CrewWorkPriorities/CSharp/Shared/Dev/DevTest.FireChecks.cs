@@ -1,5 +1,6 @@
 using Barotrauma;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace CrewWorkPriorities
 {
@@ -65,9 +66,30 @@ namespace CrewWorkPriorities
                 FireSafety.CrossOk(12f, 1.2f, 6f) && !FireSafety.CrossOk(7f, 1.2f, 6f) && FireSafety.CrossOk(float.PositiveInfinity, 3f, 6f));
             Check("情境 burn：熔毀延遲改回 30 秒時熔毀計時最多留一半（80 → 15、10 → 10）",
                 Near(RestoredTimer(80f, 30f), 15f, 0.01f) && Near(RestoredTimer(10f, 30f), 10f, 0.01f) && RestoredTimer(-1f, 30f) == 0f);
+            FireContentChecks();
             Check("滅火器：有火、受管理、拿著能用的 → 不收；關掉、不受管理、沒拿、沒有已知的火 → 照原版",
                 FireFighting.KeepsExtinguisher(true, true, true, true) && !FireFighting.KeepsExtinguisher(false, true, true, true) && !FireFighting.KeepsExtinguisher(true, false, true, true) &&
                 !FireFighting.KeepsExtinguisher(true, true, false, true) && !FireFighting.KeepsExtinguisher(true, true, true, false));
+        }
+
+        /// <summary>
+        /// 2.21.1, the fire's clock, on the loaded content (a smoke check, not the rule again): the items the proxy clock
+        /// counts as exploding in a fire are the ones whose data says so (welding fuel and oxygen tanks: OnFire then an
+        /// explosion), and a plain tool isn't one; a missing prefab (a mod replaced it) says so instead of passing.
+        /// </summary>
+        private static void FireContentChecks()
+        {
+            string Facts(string id)
+            {
+                if (!ItemPrefab.Prefabs.TryGet(id.ToIdentifier(), out var p)) { return $"{id}:沒載入"; }
+                var f = FireFighting.FireFacts(p);
+                return $"{id}:{(f.Burns ? "燒" : "-")}{(f.Explodes ? "爆" : "-")}";
+            }
+            bool Explodes(string id) => ItemPrefab.Prefabs.TryGet(id.ToIdentifier(), out var p) && FireFighting.FireFacts(p).Explodes;
+            bool Known(string id) => ItemPrefab.Prefabs.TryGet(id.ToIdentifier(), out _);
+            Check("火的代理時鐘（實際內容）：焊接燃料罐、氧氣瓶會在火裡爆；扳手不會",
+                Explodes("weldingfueltank") && Explodes("oxygentank") && Known("wrench") && !Explodes("wrench"),
+                string.Join("、", new[] { "weldingfueltank", "oxygentank", "wrench" }.Select(Facts)));
         }
     }
 }

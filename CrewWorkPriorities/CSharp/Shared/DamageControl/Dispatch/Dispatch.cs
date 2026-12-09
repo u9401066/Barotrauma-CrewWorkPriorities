@@ -97,11 +97,12 @@ namespace CrewWorkPriorities
         /// <summary>The bot has a job other than this device: a skill take-over doesn't pull it away.</summary>
         internal static bool Busy(Character c, Item item) => HasDuty(c) && DutyItem(c) != item;
 
-        /// <summary>Once a second, after the fire teams (Wiring): the threats, who does what, the log, and (2.21.0, claims on) the duties' leases.</summary>
+        /// <summary>Once a second, after the fire teams (Wiring): the threats, who does what, the log, (2.21.0, claims on) the duties' leases, and (2.21.1) the open offers.</summary>
         public static void Refresh()
         {
             RefreshDuties();
             SyncLeases();
+            PublishOpen();
         }
 
         /// <summary>The 2.20.7 dispatch: the threats, who does what, and the log.</summary>
@@ -128,6 +129,7 @@ namespace CrewWorkPriorities
                 Item = t.Item, Hull = t.Hull, Gain = t.Gain, Text = t.Text, Gaps = t.Gaps,
                 Designated = t.Item != null && DamageControl.ReactorHand(t.Item) is Character hand && crew.Any(h => h.Who == hand && !(urgentPatient && h.Medic))
             }).ToList();
+            KeepJobs(jobs, occupied);
             var sorted = Sort(jobs, Settings.Horizon);
             HullFirst = sorted.FirstOrDefault(j => j.Duty is Duty.Seal or Duty.Power)?.Duty == Duty.Seal;
             // Written with the dispatch off too: the old order can be compared with what the clocks say.
@@ -230,7 +232,7 @@ namespace CrewWorkPriorities
             foreach (var c in Character.CharacterList)
             {
                 // The medics while someone is in urgent need are left out by Plan itself (the self-test checks it there).
-                if (!CanTake(c, false, out var profile)) { continue; }
+                if (!CanTake(c, false, out var profile) || ClaimRefused(c)) { continue; }
                 hands.Add(new Hand
                 {
                     Who = c,
@@ -368,6 +370,7 @@ namespace CrewWorkPriorities
             {
                 parts.Add(occupied > 0 ? $"反應爐→已有人（{occupied}）" : $"反應爐→無（{power.Text}，排在後面）");
             }
+            parts.AddRange(Unassigned(sorted, plan));
             return parts.Count == 0 ? "沒有可分派的人" : string.Join("｜", parts);
         }
 

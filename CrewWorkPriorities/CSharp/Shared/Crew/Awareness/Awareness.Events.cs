@@ -128,7 +128,9 @@ namespace CrewWorkPriorities
             radioOut.Clear();
             foreach (var c in Character.CharacterList)
             {
-                if (c.Removed || c.IsDead || c.IsUnconscious || !c.IsHuman || !c.IsOnPlayerTeam) { continue; }
+                if (c.Removed || c.IsDead || !c.IsHuman || !c.IsOnPlayerTeam) { continue; }
+                // 2.21.1 (6a): who was out, so the catch-up can say "醒來" once it is awake again.
+                if (c.IsUnconscious) { Slept(c); continue; }
                 crew.Add(c);
                 if (c.SpeechImpediment < 100f && ChatMessage.CanUseRadio(c, out var radio)) { radioOut[c] = radio; }
             }
