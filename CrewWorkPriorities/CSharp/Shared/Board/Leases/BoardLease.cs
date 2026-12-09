@@ -1,6 +1,7 @@
 // 2.21.1 base: BoardLease moved out of Leases.cs (room for the lease core's 2.21.1 fields). Owner after fan-out: Q2 lease core.
 using Barotrauma;
 using System;
+using System.Collections.Generic;
 
 namespace CrewWorkPriorities
 {
@@ -73,6 +74,42 @@ namespace CrewWorkPriorities
         public EndCause EndCause;
         /// <summary>The walk (seconds, the hull chart's) from where the holder was to the site when it was granted (4f; NaN: no site or not measured).</summary>
         public float Eta0 = float.NaN;
+
+        /// <summary>Game seconds its objective was last seen selected since the grant (WP9: vanilla's Selected event or the sweep's look; NaN: never, a no-show).</summary>
+        internal double SelectedAt = double.NaN;
+        /// <summary>Game seconds its objective was last deselected (vanilla's Deselected event; NaN: not since the grant).</summary>
+        internal double DeselectedAt = double.NaN;
+        /// <summary>What the holder's vanilla AI had current when the objective was deselected (null: unknown).</summary>
+        internal AIObjective DeselectedFor;
+        /// <summary>The vanilla events the lease listens to on its objective (WP9; null: not subscribed, &lt;HandoverFixes selected="false"&gt;).</summary>
+        internal ObjectiveWatch Watch;
+        /// <summary>Game seconds its current absence spell began (4d: presence last seen before an absent park; NaN: present).</summary>
+        internal double AbsentFrom = double.NaN;
+        /// <summary>Its closed absence spells still inside the budget window (4d; null until the first resume).</summary>
+        internal List<(double From, double To)> Absences;
+        /// <summary>How often it was parked for absence (4d's "暫停 N 次").</summary>
+        internal int AbsentParks;
+        /// <summary>How often it came back from an absent park (4d: the budget applies from the first).</summary>
+        internal int Resumes;
+        /// <summary>The site the watchdog measures against (4f; the offer's room when last looked at; 0: none yet).</summary>
+        internal int WatchSite;
+        /// <summary>Game seconds it set out for <see cref="WatchSite"/> (the grant, a resume, or the site moving; NaN: not measured).</summary>
+        internal double TravelSince = double.NaN;
+        /// <summary>The walk (seconds) it had when it set out (the watchdog's ETA; NaN: unknown).</summary>
+        internal float TravelEta = float.NaN;
+        /// <summary>The shortest walk to the site seen since it set out.</summary>
+        internal float WalkBest = float.NaN;
+        /// <summary>Game seconds that shortest walk was seen (no nearer since then: no progress).</summary>
+        internal double WalkBestAt = double.NaN;
+        /// <summary>It reached its site once (the arrival ratio is sampled once per lease).</summary>
+        internal bool Arrived;
+        /// <summary>The first trip was interrupted (a park, or the site moved) before it arrived: its arrival ratio would measure the pause, not the walk.</summary>
+        internal bool TripBroken;
+        /// <summary>The watchdog's shadow line was written for it (once per lease).</summary>
+        internal bool StallNoted;
+        /// <summary>The absence budget's shadow count was made for it (once per lease).</summary>
+        internal bool BudgetNoted;
+
         /// <summary>The kind.</summary>
         public WorkKind Kind => Key.Kind;
 

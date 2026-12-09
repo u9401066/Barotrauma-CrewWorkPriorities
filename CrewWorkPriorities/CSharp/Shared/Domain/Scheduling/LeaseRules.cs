@@ -233,7 +233,16 @@ namespace CrewWorkPriorities
         /// (GrantAndPark; <see cref="HeldWorth"/>: the stick never crosses a class) or it is refused ("正在做更要緊的（X）").
         /// </summary>
         public static AdmitResult Admit(in WorkOffer offer, bool hasCurrent, in LeaseRow current, double now, float horizon,
-            bool hasTether, in LeaseRow tether, float siteSeconds, int alternatives, float tetherLeash)
+            bool hasTether, in LeaseRow tether, float siteSeconds, int alternatives, float tetherLeash) =>
+            Admit(offer, hasCurrent, current, now, horizon, hasTether, tether, siteSeconds, alternatives, tetherLeash, nanNear: false);
+
+        /// <summary>
+        /// <see cref="Admit(in WorkOffer, bool, in LeaseRow, double, float, bool, in LeaseRow, float, int, float)"/> with
+        /// 2.21.1's B-03: <paramref name="nanNear"/> (&lt;HandoverFixes nansite&gt;) makes an unknown walk (<paramref name="siteSeconds"/>
+        /// NaN: a task without a room, or no way the chart knows) not "beyond the leash" in rule 3; false: NaN is beyond (2.21.0).
+        /// </summary>
+        public static AdmitResult Admit(in WorkOffer offer, bool hasCurrent, in LeaseRow current, double now, float horizon,
+            bool hasTether, in LeaseRow tether, float siteSeconds, int alternatives, float tetherLeash, bool nanNear)
         {
             LeaseHold hold = WorkKinds.HoldOf(offer.Key.Kind);
             bool hasC = hasCurrent && (current.Hold == LeaseHold.Exclusive || current.Hold == LeaseHold.Reserve);
@@ -255,7 +264,7 @@ namespace CrewWorkPriorities
             // 3. A tethered bot stays within its leash; only a life nobody else can save drops the tether.
             if (hasTether)
             {
-                bool far = (offer.Needs & WorkNeeds.Far) != 0 || !(siteSeconds <= tether.Leash);
+                bool far = (offer.Needs & WorkNeeds.Far) != 0 || (!(siteSeconds <= tether.Leash) && !(nanNear && float.IsNaN(siteSeconds)));
                 if (far)
                 {
                     if (offer.Class == WorkClass.Life && alternatives <= 0)
@@ -302,6 +311,39 @@ namespace CrewWorkPriorities
         /// <summary>No presence for longer than the class allows (or <paramref name="parkAfter"/> when the kind sets its own): park it.</summary>
         public static bool ShouldPark(in LeaseRow lease, double now, float parkAfter = float.NaN) =>
             lease.State != LeaseState.Parked && now - lease.LastBeat > (float.IsNaN(parkAfter) ? ParkAfter(lease.Class) : parkAfter);
+
+        /// <summary>
+        /// 2.21.1 (4d): the seconds of an absence spell [<paramref name="from"/>, <paramref name="to"/>] that fall in the window
+        /// of the last <paramref name="window"/> seconds before <paramref name="now"/> (0 when it ended before the window).
+        /// </summary>
+        public static double AbsentWithin(double from, double to, double now, float window)
+        {
+            if (double.IsNaN(from) || double.IsNaN(to)) { return 0.0; }
+            double start = Math.Max(from, now - Math.Max(0f, window));
+            double end = Math.Min(to, now);
+            return end > start ? end - start : 0.0;
+        }
+
+        /// <summary>
+        /// 2.21.1 (4d): a holder that came back at least once (<paramref name="resumes"/> ≥ 1) and was still absent more than
+        /// <paramref name="budget"/> seconds in the window has overdrawn its absence budget: the lease is handed over (Stalled).
+        /// One long absence without a resume is the class's park and expiry, as in 2.21.0.
+        /// </summary>
+        public static bool Overdrawn(double absentSeconds, int resumes, float budget) => resumes >= 1 && absentSeconds > budget;
+
+        /// <summary>
+        /// 2.21.1 (4f): the arrival watchdog's limit for a lease travelling to its site: <paramref name="factor"/> times the walk
+        /// it had when it set out plus <paramref name="slack"/> seconds (+infinity: no walk known).
+        /// </summary>
+        public static float ArrivalLimit(float eta, float factor, float slack) =>
+            float.IsNaN(eta) || float.IsInfinity(eta) ? float.PositiveInfinity : Math.Max(1f, factor) * Math.Max(0f, eta) + Math.Max(0f, slack);
+
+        /// <summary>
+        /// 2.21.1 (4f): travelling past the limit and no nearer for <paramref name="still"/> seconds (the chart's walk didn't
+        /// shrink), while still more than <paramref name="near"/> seconds away (a fire hose or a welder works from the next room).
+        /// </summary>
+        public static bool Stuck(double travelled, float limit, double still, float walkNow, float near, float stillFor) =>
+            travelled > limit && still >= stillFor && !(walkNow <= near);
 
         /// <summary>Parked (or never present) for longer than the class allows: it expires and the slot reopens.</summary>
         public static bool ShouldExpire(in LeaseRow lease, double now, float parkAfter = float.NaN, float expireAfter = float.NaN) =>

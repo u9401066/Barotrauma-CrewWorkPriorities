@@ -167,9 +167,9 @@ namespace CrewWorkPriorities
             return new PlanGrant(member, offer.Key, x.ColumnSlot[c], bid, drafted, runnerUp, reason);
         }
 
-        /// <summary>Why nobody may decline an offer, in words.</summary>
+        /// <summary>Why nobody may decline an offer, in words (2.21.1: a publisher's floor without a clock, 5a, is damage-control work).</summary>
         private static string NoDeclineWhy(in WorkOffer offer) =>
-            offer.Class == WorkClass.Life ? "人命" : (offer.Needs & WorkNeeds.ForPlayer) != 0 ? "幫玩家" : "有時限";
+            offer.Class == WorkClass.Life ? "人命" : (offer.Needs & WorkNeeds.ForPlayer) != 0 ? "幫玩家" : offer.Critical ? "有時限" : offer.Floor ? "損管工作，不能推" : "有時限";
 
         /// <summary>The journal's notes of one solve (Traditional Chinese; member ids, the board names them).</summary>
         private static void Notes(ClearingMatrix x, ClearingPlan plan, bool[] granted, List<(int Row, int Offer)> held)

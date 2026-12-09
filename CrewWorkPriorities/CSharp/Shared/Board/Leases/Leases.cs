@@ -169,6 +169,8 @@ namespace CrewWorkPriorities
             Forget();
             foreach (var lease in ending)
             {
+                // The board's reset, not a mechanism acting on one lease: the cause only, no audit count.
+                if (Fixes.LeaseCauses.On) { lease.EndCause = EndCause.Handed; }
                 var spec = Executor.Spec(lease.Kind);
                 try { spec.OnEnd?.Invoke(lease, LeaseEnd.Reset, "重置"); }
                 catch (Exception e) { ModLog.Error($"工作板重置（{WorkKinds.Label(lease.Kind)}）", e); }
@@ -176,6 +178,7 @@ namespace CrewWorkPriorities
                 catch (Exception e) { ModLog.Error($"工作板重置（{WorkKinds.Label(lease.Kind)}）", e); }
             }
             epochs.Clear();
+            ForgetStalled();
         }
 
         /// <summary>
@@ -257,15 +260,21 @@ namespace CrewWorkPriorities
             if (lease.Hold == LeaseHold.Tether) { TetherCount--; }
         }
 
-        /// <summary>Ends a lease: out of the tables, unbound, the journal line (unless silent), its callbacks queued.</summary>
-        private static void End(BoardLease lease, LeaseEnd end, string why, bool silent)
+        /// <summary>
+        /// Ends a lease: its cause set first (2.21.1 4c: <paramref name="cause"/>, or the one <paramref name="end"/> implies), out of
+        /// the tables, unbound, the journal line (unless silent; <paramref name="verb"/> instead of the end's own), its callbacks
+        /// queued. <paramref name="by"/> names the mechanism for the audit's count.
+        /// </summary>
+        private static void End(BoardLease lease, LeaseEnd end, string why, bool silent, EndCause cause = EndCause.Unknown,
+            string by = null, string verb = null)
         {
             if (lease == null || !lease.Live) { return; }
+            SetCause(lease, cause != EndCause.Unknown ? cause : CauseOf(end), by ?? Audit.Mechanism.Owner);
             Remove(lease);
             // Unbound from the executor, but the queued OnEnd and Ended still see the objective it ran (Help stops its run,
             // Cover removes its go-to).
             Executor.Detach(lease);
-            if (!silent) { Journal.Lease(lease, end == LeaseEnd.Expired ? Journal.VerbExpired : Journal.VerbEnded, why); }
+            if (!silent) { Journal.Lease(lease, verb ?? (end == LeaseEnd.Expired ? Journal.VerbExpired : Journal.VerbEnded), why); }
             var spec = Executor.Spec(lease.Kind);
             var bot = lease.Bot;
             if (spec.OnEnd != null) { WorkBoard.Queue(bot, lease.Kind, () => spec.OnEnd(lease, end, why)); }
@@ -281,6 +290,8 @@ namespace CrewWorkPriorities
             lease.State = LeaseState.Parked;
             lease.ParkedAt = now;
             lease.Cause = cause;
+            if (cause == ParkCause.Absent) { AbsenceBegins(lease); }
+            if (!lease.Arrived) { lease.TripBroken = true; }
             lease.ParkWhy = why ?? "";
             lease.ParkedBy = by;
             Journal.Lease(lease, Journal.VerbParked, why);
@@ -294,6 +305,9 @@ namespace CrewWorkPriorities
         {
             if (!lease.Live) { return; }
             string was = lease.ParkWhy;
+            if (lease.Cause == ParkCause.Absent) { AbsenceEnds(lease, now); }
+            // The watchdog measures the walk from here (a resumed holder sets out again).
+            lease.WatchSite = 0;
             lease.State = LeaseState.Travelling;
             lease.ParkedAt = double.NaN;
             lease.Cause = ParkCause.None;

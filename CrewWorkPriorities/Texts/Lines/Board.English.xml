@@ -31,4 +31,9 @@
   <cwpline.board.class.support>support</cwpline.board.class.support>
   <cwpline.board.class.upkeep>upkeep</cwpline.board.class.upkeep>
   <cwpline.board.class.chore>chore</cwpline.board.class.chore>
+  <!-- 2.21.1 (2a'): the backlog line said by someone it is true of; (4f) a holder the arrival watchdog relieves. -->
+  <cwpline.board.nobody>Nobody can get away for [first]. Who can go?</cwpline.board.nobody>
+  <cwpline.board.late>I'll be [n] seconds late for [first]. Who's closer?</cwpline.board.late>
+  <cwpline.board.left>Short-handed! [left] will have to wait. [rest]</cwpline.board.left>
+  <cwpline.board.stalled>I can't get through over there. Someone else take it.</cwpline.board.stalled>
 </infotexts>

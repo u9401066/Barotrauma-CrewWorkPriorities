@@ -31,4 +31,9 @@
   <cwpline.board.class.support>支援</cwpline.board.class.support>
   <cwpline.board.class.upkeep>维护</cwpline.board.class.upkeep>
   <cwpline.board.class.chore>杂务</cwpline.board.class.chore>
+  <!-- 2.21.1 (2a'): the backlog line said by someone it is true of; (4f) a holder the arrival watchdog relieves. -->
+  <cwpline.board.nobody>[first]没人走得开，谁能去？</cwpline.board.nobody>
+  <cwpline.board.late>[first]我要晚 [n] 秒才到得了，谁比较近？</cwpline.board.late>
+  <cwpline.board.left>人手不足！[left]我先放着。[rest]</cwpline.board.left>
+  <cwpline.board.stalled>我过不去那边，换人吧。</cwpline.board.stalled>
 </infotexts>

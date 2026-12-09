@@ -8,6 +8,10 @@ namespace CrewWorkPriorities
     {
         /// <summary>A player is never assigned (the refusal's words).</summary>
         internal const string PlayerRefusal = "玩家只觀察，不指派";
+        /// <summary>An open, read-only offer is never granted (2.21.1 S1: the refusal's words).</summary>
+        internal const string AdvisoryRefusal = "只供檢視";
+        /// <summary>A bot that just handed the task over as stuck isn't given it again while someone else can take it (the refusal's words).</summary>
+        internal const string StalledRefusal = "剛才卡住過不去，換人";
 
         /// <summary>
         /// Request and Draft: player and kind checks, the heartbeat for a key the bot already holds, the mind's verdict (not
@@ -22,6 +26,8 @@ namespace CrewWorkPriorities
             if (!Config.IsManagedBot(bot)) { why = "不是受管理的 bot"; return AdmitVerdict.Refuse; }
             var kind = offer.Key.Kind;
             if (offer.Key.IsEmpty || !WorkBoard.IsOn(kind)) { why = "工作板沒開"; return AdmitVerdict.Refuse; }
+            // 2.21.1 (S1): an open, read-only offer is on the feed to be seen, never granted.
+            if (offer.Advisory) { why = AdvisoryRefusal; return AdmitVerdict.Refuse; }
             double now = Timing.TotalTime;
             if (byKey.TryGetValue(offer.Key, out var held) && held.Bot == bot)
             {
@@ -32,6 +38,8 @@ namespace CrewWorkPriorities
             }
             // A site's life-floor pass found nobody else by its own whole test: no alternative, whatever the common part counts.
             int alternatives = (need.Flags & FreeFlags.LifeFloor) != 0 && offer.Class == WorkClass.Life ? 0 : Roster.Alternatives(need, bot, offer.Key);
+            // 2.21.1 (4f, 4d): a bot that just handed this task over as stuck said "換人吧": someone else, while someone else can.
+            if (!draft && alternatives > 0 && StalledRecently(bot, offer.Key)) { why = StalledRefusal; return AdmitVerdict.Refuse; }
             var verdict = MindVerdict.Neutral;
             if (!draft)
             {
@@ -71,11 +79,13 @@ namespace CrewWorkPriorities
         internal static BoardLease Award(Character bot, in WorkOffer offer, in FreeNeed need, string reason, bool drafted, MindVerdict verdict, out string why)
         {
             if (bot == null || PlayerWatch.IsHuman(bot) || bot.IsPlayer || !Config.IsManagedBot(bot)) { why = PlayerRefusal; return null; }
+            if (offer.Advisory) { why = AdvisoryRefusal; return null; }
             double now = Timing.TotalTime;
             if (byKey.TryGetValue(offer.Key, out var held) && held.Bot == bot)
             {
                 held.Offer = offer;
                 Reclass(held, offer);
+                Reworth(held, offer);
                 why = held.Reason;
                 return held;
             }
@@ -110,12 +120,22 @@ namespace CrewWorkPriorities
             held.Worth = LeaseRules.Worth(offer.Class, offer.Value, offer.Clock, ClearingHouse.Horizon);
         }
 
+        /// <summary>
+        /// 2.21.1 (5b, &lt;HandoverFixes worthagain&gt;): asked again, the held lease's worth follows the offer's clock and value now
+        /// (the stick, HeldWorth, is unchanged); off: the worth stays the grant's unless the class changes (2.21.0).
+        /// </summary>
+        private static void Reworth(BoardLease held, in WorkOffer offer)
+        {
+            if (Fixes.WorthAgain.On) { held.Worth = LeaseRules.Worth(offer.Class, offer.Value, offer.Clock, ClearingHouse.Horizon); }
+        }
+
         /// <summary>The owner asked again for a key the bot holds: the latest offer, need, objective and probes; a beat only without any probe.</summary>
         private static void Again(BoardLease held, in WorkOffer offer, in FreeNeed need, AIObjective objective, Func<bool> presence,
             Action<BoardLease, LeaseEnd, string> ended, double now)
         {
             held.Offer = offer;
             Reclass(held, offer);
+            Reworth(held, offer);
             held.Need = need;
             held.OwnerBeat = now;
             if (presence != null) { held.Presence = presence; }
@@ -155,7 +175,7 @@ namespace CrewWorkPriorities
             }
             else if (tether?.TetherHull != null && site != null) { siteSeconds = HullChart.Seconds(site, tether.TetherHull); }
             return LeaseRules.Admit(offer, current != null, current != null ? current.ToRow() : default, now, ClearingHouse.Horizon,
-                tether != null, tether != null ? tether.ToRow() : default, siteSeconds, alternatives, leash);
+                tether != null, tether != null ? tether.ToRow() : default, siteSeconds, alternatives, leash, nanNear: Fixes.NanSite.On);
         }
 
         /// <summary>
@@ -188,6 +208,12 @@ namespace CrewWorkPriorities
             {
                 lease.TetherHull = HullOf(offer.SiteHull);
                 lease.TetherWhy = $"在{lease.Label}";
+            }
+            // 4f: the walk it has now, the arrival ratio's denominator and the watchdog's first ETA.
+            if (HullOf(offer.SiteHull) is Hull siteHull)
+            {
+                lease.Eta0 = HullChart.Seconds(bot, siteHull);
+                SetOut(lease, siteHull.ID, lease.Eta0, now);
             }
             BoardLease parked = null;
             if (admit.Verdict == AdmitVerdict.GrantAndPark)

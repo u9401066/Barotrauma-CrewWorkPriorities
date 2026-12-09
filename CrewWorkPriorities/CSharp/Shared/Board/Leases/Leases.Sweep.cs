@@ -19,6 +19,7 @@ namespace CrewWorkPriorities
         {
             scratch.Clear();
             scratch.AddRange(all);
+            travelling = 0;
             foreach (var lease in scratch)
             {
                 if (!lease.Live) { continue; }
@@ -26,6 +27,8 @@ namespace CrewWorkPriorities
                 catch (Exception e) { WorkBoard.Strike(lease.Kind, e); }
             }
             scratch.Clear();
+            // The watchdog's "看了幾件": a count that stays 0 all round means it reads the wrong leases.
+            if (travelling > 0) { Audit.Watched(Audit.Mechanism.Watchdog, "前往中的租約", travelling); }
         }
 
         /// <summary>One lease's second: gone, unfit, parked (its cause's way back or expiry), ordered, reflex, presence.</summary>
@@ -35,25 +38,29 @@ namespace CrewWorkPriorities
             var manager = (bot?.AIController as HumanAIController)?.ObjectiveManager;
             if (bot == null || bot.Removed || bot.IsDead || !Config.IsManagedBot(bot) || manager == null)
             {
-                End(lease, LeaseEnd.Reset, "持有者不在了", silent: true);
+                End(lease, LeaseEnd.Reset, "持有者不在了", silent: true, EndCause.Unfit, Audit.Mechanism.Sweep);
                 return;
             }
             bool unfit = lease.Hold != LeaseHold.Pinned && lease.Class != WorkClass.Life && Roster.Unfit(bot);
             if (unfit)
             {
-                End(lease, LeaseEnd.Unfit, "受傷或不適合值勤", silent: false);
+                End(lease, LeaseEnd.Unfit, "受傷或不適合值勤", silent: false, EndCause.Unfit, Audit.Mechanism.Sweep);
                 return;
             }
             // Out cold, paralysed or without hands: no work at all, of any class (Casualty drops the wounded state once a bot
             // is down, so Unfit alone would let a downed warden hold the reactor and keep 2.20.7 out). Its own needs stay.
             if (lease.Hold != LeaseHold.Pinned && !WorldState.IsAble(bot))
             {
-                End(lease, LeaseEnd.Unfit, "倒下了", silent: false);
+                End(lease, LeaseEnd.Unfit, "倒下了", silent: false, EndCause.Unfit, Audit.Mechanism.Sweep);
                 return;
             }
             bool ordered = Roster.Ordered(manager);
             bool reflex = Roster.InReflex(bot);
             var spec = Executor.Spec(lease.Kind);
+            // 2.21.1 (WP9): vanilla's events on the objective (armed again), whether it is selected now, and what ended it by itself.
+            Executor.Rearm(lease);
+            if (lease.Objective != null && Executor.InCurrent(bot, lease.Objective)) { lease.SelectedAt = now; }
+            if (ObjectiveEnded(lease, spec, manager, now) || Overdrawn(lease, now)) { return; }
             if (lease.State == LeaseState.Parked)
             {
                 SweepParked(lease, spec, manager, ordered, reflex, now);
@@ -72,12 +79,19 @@ namespace CrewWorkPriorities
             if (Present(lease, spec, manager, parked: false))
             {
                 lease.LastBeat = now;
-                if (lease.State == LeaseState.Travelling && lease.Offer.SiteHull > 0 && bot.CurrentHull?.ID == lease.Offer.SiteHull) { lease.State = LeaseState.Working; }
+                // A lease without an objective is "selected" while its owner's presence test passes.
+                if (lease.Objective == null) { lease.SelectedAt = now; }
+                if (lease.State == LeaseState.Travelling && lease.Offer.SiteHull > 0 && bot.CurrentHull?.ID == lease.Offer.SiteHull)
+                {
+                    lease.State = LeaseState.Working;
+                    Arrival(lease, now);
+                }
             }
             else if (LeaseRules.ShouldPark(lease.ToRow(), now, spec.ParkAfter))
             {
                 ParkNow(lease, ParkCause.Absent, $"沒在做（在做 {Doing(manager)}）", null, now);
             }
+            if (lease.Live && lease.State == LeaseState.Travelling) { Watchdog(lease, bot, now); }
         }
 
         /// <summary>A parked lease's second: its cause's way back (and the holder still free for it), or its expiry.</summary>
@@ -91,10 +105,10 @@ namespace CrewWorkPriorities
                 case ParkCause.Absent:
                     // The bot did something else of its own: back when the lease's objective is ahead again, else gone after ExpireAfter.
                     if (!ordered && !reflex && AheadAgain(lease, spec, manager) && Free(lease)) { ResumeNow(lease, now); }
-                    else if (parkedFor > expireAfter) { Expire(lease, manager); }
+                    else if (parkedFor > expireAfter) { Expire(lease, manager, AbsentCause(lease, manager)); }
                     return;
                 case ParkCause.Reflex:
-                    if (parkedFor > (lease.Class == WorkClass.Life ? ReflexLifeHold : ReflexHold)) { Expire(lease, manager); return; }
+                    if (parkedFor > (lease.Class == WorkClass.Life ? ReflexLifeHold : ReflexHold)) { Expire(lease, manager, EndCause.Reflex); return; }
                     if (!reflex && !ordered && Free(lease)) { ResumeNow(lease, now); return; }
                     break;
                 case ParkCause.Ordered:
@@ -106,11 +120,12 @@ namespace CrewWorkPriorities
             }
             // Parked for a cause outside the work: present while its objective is alive (a parked objective can't be current).
             if (Present(lease, spec, manager, parked: true)) { lease.LastBeat = now; }
-            if (LeaseRules.ShouldExpire(lease.ToRow(), now, spec.ParkAfter, spec.ExpireAfter) || parkedFor > LongestPark) { Expire(lease, manager); }
+            if (LeaseRules.ShouldExpire(lease.ToRow(), now, spec.ParkAfter, spec.ExpireAfter) || parkedFor > LongestPark) { Expire(lease, manager, ParkedCause(lease.Cause)); }
         }
 
-        /// <summary>The lease expires: its slot reopens now, the journal names what the holder is doing instead.</summary>
-        private static void Expire(BoardLease lease, AIObjectiveManager manager) => End(lease, LeaseEnd.Expired, Doing(manager), silent: false);
+        /// <summary>The lease expires with its cause (4c): its slot reopens now, the journal names what the holder is doing instead.</summary>
+        private static void Expire(BoardLease lease, AIObjectiveManager manager, EndCause cause) =>
+            End(lease, LeaseEnd.Expired, Doing(manager), silent: false, cause, Audit.Mechanism.Sweep);
 
         /// <summary>
         /// A presence-parked lease's objective would win again: the holder is idle, at the lease's objective, or busy with

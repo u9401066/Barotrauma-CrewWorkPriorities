@@ -50,7 +50,8 @@ namespace CrewWorkPriorities
         /// <summary>The kind's spec (a default one when nothing was defined).</summary>
         public static KindSpec Spec(WorkKind kind)
         {
-            if (specs.TryGetValue(kind, out var s)) { return s; }
+            // A spec with its own switch (2.21.1 4a: the claims') holds only while the switch is on; off: the default spec.
+            if (specs.TryGetValue(kind, out var s) && (s.When == null || s.When())) { return s; }
             if (!defaults.TryGetValue(kind, out s)) { defaults[kind] = s = new KindSpec(kind); }
             return s;
         }
@@ -123,6 +124,8 @@ namespace CrewWorkPriorities
             var spec = Spec(kind);
             if (lease.State == LeaseState.Parked)
             {
+                // 2.21.1 (4d, B5): the rules' value is still recorded while parked (only recorded), so resuming compares with the latest.
+                if (Fixes.Budget.On) { lease.LastRuled = ruled; }
                 if (!Capped(lease) || ruled <= ParkedCap) { return false; }
                 priority = ParkedCap;
                 return true;
@@ -166,11 +169,50 @@ namespace CrewWorkPriorities
             if (!bound.TryGetValue(objective, out var leases)) { bound[objective] = leases = new List<BoardLease>(1); }
             leases.Add(lease);
             history[objective] = lease;
+            Listen(lease);
+        }
+
+        /// <summary>
+        /// 2.21.1 (WP9): the lease listens to its objective's vanilla events (&lt;HandoverFixes selected&gt;; off: nothing, the
+        /// 2.21.0 polling), and an objective already current counts as selected now.
+        /// </summary>
+        private static void Listen(BoardLease lease)
+        {
+            var objective = lease.Objective;
+            if (InCurrent(lease.Bot, objective)) { lease.SelectedAt = Timing.TotalTime; }
+            if (!Fixes.Selected.On) { return; }
+            lease.Watch = new ObjectiveWatch(lease, objective);
+            lease.Watch.Rearm();
+        }
+
+        /// <summary>The sweep's second for the vanilla events: arms what vanilla dropped after raising it, or detaches when the switch went off.</summary>
+        internal static void Rearm(BoardLease lease)
+        {
+            var watch = lease?.Watch;
+            if (watch == null)
+            {
+                if (lease != null && lease.Live && lease.Objective != null && Fixes.Selected.On && bound.ContainsKey(lease.Objective)) { Listen(lease); }
+                return;
+            }
+            if (!Fixes.Selected.On || watch.Objective != lease.Objective) { watch.Disarm(); lease.Watch = null; return; }
+            watch.Rearm();
+        }
+
+        /// <summary>The objective is the holder's current objective or below it (selected now; a read of vanilla's state).</summary>
+        internal static bool InCurrent(Character bot, AIObjective objective)
+        {
+            var current = (bot?.AIController as HumanAIController)?.ObjectiveManager?.CurrentObjective;
+            return objective != null && current != null && (current == objective || Contains(current, objective));
         }
 
         /// <summary>Drops one lease's binding (its end, or the owner retargeting it).</summary>
         public static void Unbind(BoardLease lease)
         {
+            if (lease?.Watch != null)
+            {
+                lease.Watch.Disarm();
+                lease.Watch = null;
+            }
             var objective = lease?.Objective;
             if (objective == null) { return; }
             if (bound.TryGetValue(objective, out var leases))

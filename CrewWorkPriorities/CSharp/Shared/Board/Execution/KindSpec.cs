@@ -70,6 +70,12 @@ namespace CrewWorkPriorities
         /// <summary>A relief was granted to the second bot for this lease (make before break; the owner flips when it arrives).</summary>
         public Action<BoardLease, Character> OnRelief;
 
+        /// <summary>
+        /// 2.21.1: the spec holds only while this says so, read at use time (the claims' spec, &lt;HandoverFixes claimspecs&gt;);
+        /// otherwise <see cref="Executor.Spec"/> answers the kind's default spec. Null: always.
+        /// </summary>
+        public Func<bool> When;
+
         /// <summary>A spec with every default.</summary>
         public KindSpec(WorkKind kind) { Kind = kind; }
     }

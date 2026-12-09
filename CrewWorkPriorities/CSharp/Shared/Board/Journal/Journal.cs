@@ -45,6 +45,8 @@ namespace CrewWorkPriorities
         public const string VerbEnded = "結束";
         /// <summary><see cref="Lease"/>'s verb: expired without presence.</summary>
         public const string VerbExpired = "租約逾時";
+        /// <summary><see cref="Lease"/>'s verb: handed over by the lease core (2.21.1: the watchdog, the absence budget).</summary>
+        public const string VerbHanded = "交出";
 
         /// <summary>
         /// What a bot is doing, in words, for the journal and cwp_board who (vanilla's objectives by name; App may connect
@@ -95,20 +97,26 @@ namespace CrewWorkPriorities
             Raw(line, bad ? Color.Red : Color.LightGreen);
         }
 
-        /// <summary>A lease's change ("砲位（下右）：Brady 拿到｜…"), with the bot, the verb and why.</summary>
+        /// <summary>
+        /// A lease's change ("砲位（下右）：Brady 拿到｜…"), with the bot, the verb and why; an end, an expiry or a hand-over
+        /// also carries its cause in words (2.21.1 4c, "｜原因：沒出發"), which cwp_board why shows with the bot's last event.
+        /// </summary>
         public static void Lease(BoardLease lease, string verb, string why)
         {
             if (lease == null) { return; }
             string name = lease.Bot?.Name ?? "?";
             why ??= "";
+            bool ending = verb == VerbExpired || verb == VerbEnded || verb == VerbHanded;
+            string cause = ending && lease.EndCause != EndCause.Unknown ? $"｜原因：{EndCauses.Words(lease.EndCause)}" : "";
             string text = verb switch
             {
-                VerbExpired => $"租約逾時：{name} 的 {lease.Label}（在做 {(why.Length > 0 ? why : "別的")}）→ 開放",
-                VerbEnded => $"{lease.Label}：{name} 結束{(why.Length > 0 ? "：" + why : "")}",
+                VerbExpired => $"租約逾時：{name} 的 {lease.Label}（在做 {(why.Length > 0 ? why : "別的")}）→ 開放{cause}",
+                VerbEnded => $"{lease.Label}：{name} 結束{(why.Length > 0 ? "：" + why : "")}{cause}",
+                VerbHanded => $"{lease.Label}：{name} {why} → 交出{cause}",
                 _ => $"{lease.Label}：{name} {verb}{(why.Length > 0 ? "｜" + why : "")}",
             };
             Note(Handover, text);
-            Remember(lease.Bot, verb == VerbGranted ? $"拿到 {lease.Label}" : $"{lease.Label} {verb}", why);
+            Remember(lease.Bot, verb == VerbGranted ? $"拿到 {lease.Label}" : $"{lease.Label} {verb}", (why + cause).TrimStart('｜'));
         }
 
         /// <summary>The last <paramref name="count"/> lines, oldest first.</summary>
