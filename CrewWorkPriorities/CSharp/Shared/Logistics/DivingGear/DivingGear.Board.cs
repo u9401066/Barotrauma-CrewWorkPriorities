@@ -109,7 +109,6 @@ namespace CrewWorkPriorities
                 float lead = LeadOf(c, out float route);
                 bool defer = seated && clock >= lead && !SuitRun.Urgent(c);
                 bool parked = lease.State == LeaseState.Parked;
-                if (seated) { state.SuitLeadUsed = lead; }
                 if (defer && !parked)
                 {
                     Leases.Park(lease, "守著砲位，房間沒有進水");
@@ -183,7 +182,6 @@ namespace CrewWorkPriorities
         {
             state.SuitDeferSaid = false;
             state.SuitLeadSaid = false;
-            state.SuitLeadUsed = float.NaN;
             Gunnery.Drop(ref state.SuitLease, end, end == LeaseEnd.Done ? "穿好了" : "不去穿了");
         }
 

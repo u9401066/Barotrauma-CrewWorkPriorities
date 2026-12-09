@@ -79,7 +79,7 @@ namespace CrewWorkPriorities
                 return;
             }
             if (fireHeld.TryGetValue(character, out var had) && had != null && !had.Removed && had.Condition > 0f &&
-                had.GetRootInventoryOwner() != character && had.ParentInventory?.Owner is Item box)
+                had.GetRootInventoryOwner() is not Character && had.ParentInventory?.Owner is Item box)
             {
                 string mechanism = tidiedExtinguishers.Contains(had) ? TidyMechanism : Audit.Mechanism.Vanilla;
                 Audit.Note(Audit.Category.Mismatch, mechanism, $"stowfire{had.ID}",

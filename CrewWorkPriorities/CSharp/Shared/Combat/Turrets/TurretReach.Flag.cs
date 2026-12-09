@@ -87,8 +87,8 @@ namespace CrewWorkPriorities
             var hostile = VanillaPick(turret, gunner, rr.Reach);
             // 2.21.1 (6b): a lead may now be a contact only tracked by where it was last seen; firing still needs one the crew
             // saw within the contact memory (Gunnery.Knows, 15 s). With the track fix off every lead is such a contact anyway.
-            bool sighted = Fixes.Track.On ? Gunnery.Knows(hostile) : known.Contains(hostile) || Gunnery.Knows(hostile);
-            if (hostile == null || !sighted || hostile.CurrentHull != null) { return null; }
+            if (hostile == null || hostile.CurrentHull != null) { return null; }
+            if (!(Fixes.Track.On ? Gunnery.Knows(hostile) : known.Contains(hostile) || Gunnery.Knows(hostile))) { return null; }
             float d = Vector2.Distance(g.Item.WorldPosition, hostile.WorldPosition);
             if (d <= baseRange || d > rr.Reach || !turret.IsWithinAimingRadius(hostile.WorldPosition)) { return null; }
             if (!Closing(hostile, mainSub)) { return null; }

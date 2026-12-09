@@ -171,7 +171,7 @@ namespace CrewWorkPriorities
             bool aware = Awareness.Enabled;
             // 2.21.1 (6b): where they are is what the crew last saw (Tracked, PosOf); with the track fix off, Tracked is Known.
             var known = Character.CharacterList.Where(e => Outside(e) &&
-                (aware ? Tracked(e, now) :Vector2.Distance(e.WorldPosition, mainSub.WorldPosition) <= Sonar.DefaultSonarRange)).ToList();
+                (aware ? Tracked(e, now) : Vector2.Distance(e.WorldPosition, mainSub.WorldPosition) <= Sonar.DefaultSonarRange)).ToList();
             if (known.Count == 0) { return; }
             string head;
             List<IGrouping<int, Character>> sides;
