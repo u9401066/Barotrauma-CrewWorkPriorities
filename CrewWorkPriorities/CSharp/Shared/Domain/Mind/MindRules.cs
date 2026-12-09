@@ -48,7 +48,7 @@ namespace CrewWorkPriorities
             if (s <= 0f || state == null || float.IsNaN(neutral) || float.IsInfinity(neutral)) { return 0f; }
             if (clockRunning && (cls == WorkClass.Life || cls == WorkClass.Ship)) { return 0f; }
             if (kind == WorkKind.Treat && cls == WorkClass.Life) { return 0f; }
-            float r = Reluctance(kind, v, state, ctx);
+            float r = Reluctance(kind, v, state, s, ctx);
             if (r == 0f) { return 0f; }
             if (v.Whim > 0f) { r += v.Whim * Noise(ctx.Seed, ctx.KeyHash, ctx.Now); }
             float magnitude = Math.Abs(neutral);
@@ -61,10 +61,11 @@ namespace CrewWorkPriorities
         /// How unwilling a bot is at full strength, as a share of the neutral value (negative: keen). Kinds without a
         /// personal term (pinned own needs, 2.20 claims) give 0.
         /// </summary>
-        private static float Reluctance(WorkKind kind, in TraitVector v, MindState state, in MindContext ctx)
+        private static float Reluctance(WorkKind kind, in TraitVector v, MindState state, float s, in MindContext ctx)
         {
             float morale = MoraleFactor(state);
-            float danger = ctx.Danger ? v.Risk * Aversion(state) - 1f : 0f;
+            float aversion = Aversion(state, s, ctx.StateScale);
+            float danger = ctx.Danger ? v.Risk * aversion - 1f : 0f;
             float tired = Math.Max(0f, state.Fatigue - 50f) / 50f / Math.Max(0.5f, v.Stamina);
             float confidence = ConfidenceOf(state, kind) - 1f;
             switch (kind)
@@ -83,7 +84,7 @@ namespace CrewWorkPriorities
                     return -0.5f * (Helpful(v, state, ctx.Trust) - 1f) + 0.5f * danger;
                 case WorkKind.Cover:
                     // A cover always goes where a hostile is.
-                    return 0.5f * (v.Risk * Aversion(state) - 1f) - 0.3f * (Helpful(v, state, ctx.Trust) - 1f);
+                    return 0.5f * (v.Risk * aversion - 1f) - 0.3f * (Helpful(v, state, ctx.Trust) - 1f);
                 case WorkKind.Treat:
                     return -0.25f * (v.Diligence - 1f) - 0.25f * (v.Social * morale - 1f) + 0.5f * danger;
                 default:
@@ -134,6 +135,14 @@ namespace CrewWorkPriorities
 
         /// <summary>Stress above 50 raises risk aversion, at most ×1.5 (DESIGN P.3).</summary>
         public static float Aversion(MindState state) => state == null ? 1f : 1f + 0.5f * Math.Max(0f, Math.Min(100f, state.Stress) - 50f) / 50f;
+
+        /// <summary>
+        /// 2.21.1 (3a): the aversion at strength <paramref name="s"/>: 1 + k · 0.5 · (stress − 50) / 50 when
+        /// <paramref name="scaled"/> (k = <see cref="StateK"/>: a neutral bot on three bots never reaches the danger line),
+        /// else <see cref="Aversion(MindState)"/>.
+        /// </summary>
+        public static float Aversion(MindState state, float s, bool scaled) =>
+            !scaled || state == null ? Aversion(state) : 1f + StateK(s) * 0.5f * Math.Max(0f, Math.Min(100f, state.Stress) - 50f) / 50f;
 
         /// <summary>Morale scales initiative and helpfulness 0.8..1.2 (1 at the resting 60).</summary>
         public static float MoraleFactor(MindState state) => state == null ? 1f : Math.Max(0.8f, Math.Min(1.2f, 1f + 0.2f * (state.Morale - 60f) / 40f));

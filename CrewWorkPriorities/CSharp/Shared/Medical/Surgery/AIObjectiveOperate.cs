@@ -143,6 +143,8 @@ namespace CrewWorkPriorities
             walkingSince = double.NaN;
             // Stand by the patient while working (vanilla's idle steering would walk off).
             (character.AIController as HumanAIController)?.SteeringManager?.Reset();
+            // 2.21.1 (C-09): pulling a patient who drifted out of the bed's range back to it (Surgery.BedRange.cs).
+            if (Surgery.PullStep(Op, character, out var pull)) { SteeringManager.SteeringManual(deltaTime, pull); }
             if (now < nextThink) { return; }
             nextThink = now + 0.25;
             if (Surgery.Think(Op, now)) { IsCompleted = true; }

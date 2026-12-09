@@ -203,7 +203,7 @@ namespace CrewWorkPriorities
             var offer = new WorkOffer(key, label, module, LeaseRules.ClassValue(cls), siteHull: site?.ID ?? 0, cls: cls, pinnedTo: bot.ID, ttl: 1e6f);
             var need = FreeNeed.Legacy(float.NaN, FreeClaims.None, FreeFlags.AllowOrdered, site, cls, WorkKind.Errand);
             var verdict = Leases.Request(bot, offer, need, $"{module} 派的", objective, () => Present(entry), out var lease, out string why,
-                (l, end, w) => Ended(entry, end));
+                (l, end, w) => Ended(entry, l, end));
             if (verdict == AdmitVerdict.Refuse)
             {
                 if (e.Refused == null) { Journal.Note(Journal.Board, $"差事（{label}）：{bot.Name} 沒拿到租約（{why}）→ 照 2.20.7 繼續"); }
@@ -241,8 +241,10 @@ namespace CrewWorkPriorities
         /// The lease ended: an expiry while the latch still holds and the bot isn't at the job is the owner's timeout, now.
         /// An expiry while the bot is at it after all (parked for something the owner counts as its own: an escort sortie
         /// is an order to the roster) keeps the job without a lease, said as a refusal; anything else only forgets it.
+        /// 2.21.1 (T, &lt;CareFixes errandlapse&gt;): only when the holder is to blame (<see cref="Penalised"/>); called away by
+        /// a reflex, an order or more urgent work, the lease is only let go and the owner's own timeout runs on (2.20.7).
         /// </summary>
-        private static void Ended(Errand e, LeaseEnd end)
+        private static void Ended(Errand e, BoardLease lease, LeaseEnd end)
         {
             bool mine = errands.TryGetValue(e.Key, out var current) && current == e;
             e.Lease = null;
@@ -253,8 +255,38 @@ namespace CrewWorkPriorities
             }
             if (mine) { errands.Remove(e.Key); }
             if (end != LeaseEnd.Expired || e.Releasing || !SafeHeld(e)) { return; }
+            if (Fixes.ErrandLapse.On && !Penalised(lease, out string cause))
+            {
+                Audit.Count(Audit.Mechanism.Errand, $"不算逾時：{cause}");
+                Journal.Note(Journal.Board, $"差事（{e.Label}）：{e.Bot?.Name ?? "?"} 被叫走（{cause}），租約放掉，{e.Module} 自己的逾時照舊");
+                return;
+            }
             try { e.Lapse?.Invoke(); }
             catch (Exception ex) { ModLog.Error("RosterSweep.Lapse", ex); }
+        }
+
+        /// <summary>
+        /// 2.21.1 (T): the holder is to blame for its lease's end (a back-off or the owner's timeout applies). The lease core's
+        /// cause when it has one (<see cref="EndCauses.Penalised"/>); while it is Unknown (the lease core not classifying),
+        /// the park cause it expired from: a reflex, a player order or more urgent work never is. <paramref name="cause"/>:
+        /// the cause in words, for the journal and the audit.
+        /// </summary>
+        internal static bool Penalised(BoardLease lease, out string cause)
+        {
+            cause = "沒到";
+            if (lease == null) { return true; }
+            if (lease.EndCause != EndCause.Unknown)
+            {
+                cause = EndCauses.Words(lease.EndCause);
+                return EndCauses.Penalised(lease.EndCause);
+            }
+            switch (lease.Cause)
+            {
+                case Leases.ParkCause.Reflex: cause = EndCauses.Words(EndCause.Reflex); return false;
+                case Leases.ParkCause.Ordered: cause = EndCauses.Words(EndCause.Ordered); return false;
+                case Leases.ParkCause.Preempted: cause = "被叫去做更急的"; return false;
+                default: return true;
+            }
         }
 
         /// <summary>The bot is at the job right now (the owner's test, else the objective is its current one).</summary>

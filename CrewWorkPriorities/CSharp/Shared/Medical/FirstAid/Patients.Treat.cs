@@ -61,7 +61,8 @@ namespace CrewWorkPriorities
             if (Triage.OffDuty(bot)) { return "身體不適合值勤"; }
             if (RescueAllOf(ai) == null) { return "沒有急救的工作"; }
             if (!Awareness.Knows(bot, Awareness.Kind.Patient, p)) { return "不知道有人受傷"; }
-            if (backOff.TryGetValue((bot.ID, p.ID), out double until) && Timing.TotalTime < until) { return "剛才拿了沒去"; }
+            // 2.21.1 (T, <CareFixes treatbackoff>): the back-off never holds the life floor's round back.
+            if (!(floor && Fixes.TreatBackoff.On) && backOff.TryGetValue((bot.ID, p.ID), out double until) && Timing.TotalTime < until) { return "剛才拿了沒去"; }
             if (!RescueGate.Allows(bot, p)) { return "身上和拿得到的地方沒有能用的"; }
             if (HomeScope.Station != null && p.CurrentHull?.Submarine is Submarine where && where == HomeScope.Station &&
                 !HomeScope.MayWorkAt(bot, where, HomeWork.Rescue, FirstAidRules.LifeCritical(p)))
@@ -124,8 +125,9 @@ namespace CrewWorkPriorities
                 var care = new CarePatient(p.ID, offer.Class == WorkClass.Life, IsVipPatient(p) || IsUrgent(p), Outsider(p));
                 var order = CareOrder(care, rows, CaregiversBySkill);
                 // The life floor: nobody passes the whole test (the roster's "someone else could" counted the patient, the hurt
-                // or the unaware): a tethered bot refused only by its tether may go, and Admit drops its tether.
-                if (order.Count == 0 && care.Life && Leases.TetherCount > 0)
+                // or the unaware): a tethered bot refused only by its tether may go, and Admit drops its tether. 2.21.1 (T): also
+                // when back-offs are out (with treatbackoff on, the floor's pass doesn't hold a back-off against anyone).
+                if (order.Count == 0 && care.Life && (Leases.TetherCount > 0 || (Fixes.TreatBackoff.On && backOff.Count > 0)))
                 {
                     rows = CareRows(p, offer, byId, floor: true);
                     order = CareOrder(care, rows, CaregiversBySkill);
@@ -207,10 +209,20 @@ namespace CrewWorkPriorities
             return verdict != AdmitVerdict.Refuse;
         }
 
-        /// <summary>The owner's end callback: a lease that ran out without the bot showing up passes it over for <see cref="BackOff"/> seconds.</summary>
+        /// <summary>
+        /// The owner's end callback: a lease that ran out without the bot showing up passes it over for <see cref="BackOff"/>
+        /// seconds. 2.21.1 (T, &lt;CareFixes treatbackoff&gt;): only when it really didn't come (RosterSweep.Penalised): a
+        /// reflex (fleeing a fire), a player order or more urgent work isn't held against it.
+        /// </summary>
         private static void Ended(BoardLease lease, LeaseEnd end, string why)
         {
             if (end != LeaseEnd.Expired || lease?.Bot == null) { return; }
+            if (Fixes.TreatBackoff.On && !RosterSweep.Penalised(lease, out string cause))
+            {
+                Audit.Count(Audit.Mechanism.Treat, $"不退避：{cause}");
+                return;
+            }
+            Audit.Count(Audit.Mechanism.Treat, "退避 20 秒");
             if (backOff.Count > 128) { foreach (var k in backOff.Where(b => Timing.TotalTime >= b.Value).Select(b => b.Key).ToList()) { backOff.Remove(k); } }
             backOff[(lease.Bot.ID, lease.Key.Target)] = Timing.TotalTime + BackOff;
         }

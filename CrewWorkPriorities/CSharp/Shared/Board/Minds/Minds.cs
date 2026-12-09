@@ -161,6 +161,7 @@ namespace CrewWorkPriorities
             strengthAt = double.NegativeInfinity;
             strengthLine = null;
             acks = 0;
+            ResetCost();
             TraitSource.Reset();
             traitVersion++;
         }

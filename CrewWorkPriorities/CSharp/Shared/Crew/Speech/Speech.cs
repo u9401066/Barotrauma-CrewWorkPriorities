@@ -145,6 +145,8 @@ namespace CrewWorkPriorities
             {
                 string name = token.Trim();
                 if (IsWord(name) && Enum.TryParse(name, ignoreCase: true, out Topic topic)) { muted.Add(topic); }
+                // 2.21.1 (2e): the Chinese topic names the docs use (mute="擊殺") are accepted too.
+                else if (Array.IndexOf(TopicNames, name) is int at && at >= 0) { muted.Add((Topic)at); }
                 else { r.Warn($"Speech：未知的 mute 主題 \"{name}\"（可用 {string.Join(", ", Enum.GetNames(typeof(Topic)).Select(n => n.ToLowerInvariant()))}）"); }
             }
             Muted = muted;

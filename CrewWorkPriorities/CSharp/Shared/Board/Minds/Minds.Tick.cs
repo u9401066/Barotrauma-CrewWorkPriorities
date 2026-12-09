@@ -72,6 +72,7 @@ namespace CrewWorkPriorities
             TickPending(now);
             TickCovers(now);
             WatchFloors(now);
+            TickCost(now);
         }
 
         /// <summary>The minds were turned off mid-round: the acts waiting for a grant are dropped and the cover requests resolved.</summary>

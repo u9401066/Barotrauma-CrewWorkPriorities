@@ -28,10 +28,17 @@ namespace CrewWorkPriorities
         public readonly bool Points;
         /// <summary>Game seconds now (the whim's 10-second bucket).</summary>
         public readonly double Now;
+        /// <summary>
+        /// 2.21.1 (3a, &lt;MindFixes statescale&gt;, passed in by the application): the shaken and exhausted thresholds and the
+        /// stress aversion scale with the strength (<see cref="MindRules.StateK"/>); false: the 2.21.0 absolute ones.
+        /// </summary>
+        public readonly bool StateScale;
 
         /// <summary>Builds a context.</summary>
-        public MindContext(bool danger, bool distrust, bool offTrade, float trust, float openSeconds, bool refuse, int seed, int keyHash, bool points, double now)
+        public MindContext(bool danger, bool distrust, bool offTrade, float trust, float openSeconds, bool refuse, int seed, int keyHash, bool points, double now,
+            bool stateScale = false)
         {
+            StateScale = stateScale;
             Danger = danger;
             Distrust = distrust;
             OffTrade = offTrade;

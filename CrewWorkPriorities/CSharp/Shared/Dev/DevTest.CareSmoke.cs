@@ -25,7 +25,25 @@ namespace CrewWorkPriorities
             ReserveCareSmoke();
             var unattended = Patients.Unattended(Timing.TotalTime, 5.0);
             Sweep("救治：危急的病人同一間有空著的人超過 5 秒，一定有人在處理", unattended, Patients.Watched, "個危急的病人");
+            // 2.21.1 (R-03): the round's record of one patient with two caregivers for over 5 s (expected none).
+            Sweep("救治：同一個病人沒有兩個照顧者超過 5 秒（R-03）", Patients.TwoCaregivers(), Patients.CaregiversWatched, "件救治租約");
+            CareLines();
             CprRunnerSmoke();
+        }
+
+        /// <summary>2.21.1 (7a): the warden's hand-over lines exist in every language shipped, filled without a bracket left.</summary>
+        private static void CareLines()
+        {
+            var missing = new List<string>();
+            foreach (string language in Lines.Shipped)
+            {
+                foreach (string id in new[] { "care.surgery.handoff", "care.surgery.handoff.none" })
+                {
+                    string text = Lines.GetIn(language, id, "", ("who", "Brady"));
+                    if (!Lines.HasIn(id, language) || text.Contains('[')) { missing.Add($"{language}：{id}"); }
+                }
+            }
+            Check("救治台詞：顧爐交出去去開刀的兩句在三種語言都有", missing.Count == 0, string.Join("、", missing));
         }
 
         /// <summary>

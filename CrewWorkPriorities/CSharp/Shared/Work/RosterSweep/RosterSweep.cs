@@ -53,6 +53,9 @@ namespace CrewWorkPriorities
             ("Tidy.TryStart", "收身上的東西"), ("BuddyAid.PickHelper", "幫隊友"), ("BloodTypes.Testing", "驗血型"),
             ("BloodBank.PickDrawer", "抽血"), ("HealthScanner.TryStart", "拿掃描器"), ("MedicalCrafting.DutyOf", "做醫療用品"),
             ("Fabrication.TryClear", "清製造機"),
+            // 2.21.1 (7a, 7b: <CareFixes surgeryroster lendroster huskroster>).
+            ("Surgery.PickSurgeon", "開刀"), ("Surgery.PickCloser", "縫合"), ("Surgery.Examine", "檢查病人"), ("Surgery.BedReady", "通報可以開刀"),
+            ("Lending.FindLender", "借東西"), ("HuskMeds.Giver", "打抗生素"),
         };
 
         private static readonly Dictionary<(string Site, ushort Bot), Verdict> verdicts = new Dictionary<(string, ushort), Verdict>();

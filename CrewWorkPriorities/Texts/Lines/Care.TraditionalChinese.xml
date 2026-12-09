@@ -6,4 +6,7 @@
   <cwpline.care.runner.ok>好，我去拿[item]。</cwpline.care.runner.ok>
   <cwpline.care.runner.call>[p][state]，誰能從[where]拿[item]過來？我先 CPR。</cwpline.care.runner.call>
   <cwpline.care.runner.self>沒人能幫忙拿[item]，我自己去，CPR 先停一下。</cwpline.care.runner.self>
+  <!-- 2.21.1（7a，<CareFixes surgeryroster>）：顧爐的人因為沒有別人能開刀而去開刀。[who] 接手顧爐的人。 -->
+  <cwpline.care.surgery.handoff>先去開刀，反應爐交給[who]。</cwpline.care.surgery.handoff>
+  <cwpline.care.surgery.handoff.none>先去開刀，反應爐先交出去。</cwpline.care.surgery.handoff.none>
 </infotexts>

@@ -34,6 +34,11 @@ namespace CrewWorkPriorities
             "mind.decline.shaken" => "我還在發抖……讓 [who] 去好嗎？",
             "mind.decline.distrust" => "那邊有人拿著槍亂來，我不過去。",
             "mind.decline.nottrade" => "這不是我的本行，[who] 比我在行。",
+            // 2.21.1 (2b', <MindFixes noguess>): the same refusals without a guessed name.
+            "mind.decline.danger.alone" => "那裡有敵人，我不去。",
+            "mind.decline.exhausted.alone" => "我累壞了，這次不去。",
+            "mind.decline.shaken.alone" => "我還在發抖……這次不去。",
+            "mind.decline.nottrade.alone" => "這不是我的本行。",
             "mind.reluctant" => "……好吧，我去。",
             "mind.drafted" => "沒人去的話，我去。",
             "mind.volunteer" => "沒人去？我去。",
@@ -53,7 +58,15 @@ namespace CrewWorkPriorities
             "mind.decline.danger", "mind.decline.exhausted", "mind.decline.shaken", "mind.decline.distrust", "mind.decline.nottrade",
             "mind.reluctant", "mind.drafted", "mind.volunteer", "mind.askcover", "mind.askcover.none", "mind.askhelp",
             "mind.proposerelief", "mind.ack.yes", "mind.ack.feared",
+            "mind.decline.danger.alone", "mind.decline.exhausted.alone", "mind.decline.shaken.alone", "mind.decline.nottrade.alone",
         };
+
+        /// <summary>
+        /// 2.21.1 (2b', &lt;MindFixes noguess&gt;): a refusal whose line names who could go instead is said without the name
+        /// (the ".alone" line): the one named was a guess, often not the one who took it. Said at once all the same.
+        /// </summary>
+        private static string Unguessed(string id) =>
+            Fixes.NoGuess.On && id is "mind.decline.danger" or "mind.decline.exhausted" or "mind.decline.shaken" or "mind.decline.nottrade" ? id + ".alone" : id;
 
         /// <summary>The act in the journal's words.</summary>
         private static string ActWord(MindAct act) => act switch
@@ -93,7 +106,9 @@ namespace CrewWorkPriorities
             if (voiced.TryGetValue(once, out double until) && now < until) { return; }
             if (voiced.Count > 256) { Prune(now); }
             voiced[once] = now + HoldFor(verdict.Act);
+            CountAct(verdict, offer, now);
             string id = verdict.Line.Length > 0 && verdict.Act != MindAct.Drafted ? verdict.Line : DefaultLine(verdict.Act);
+            if (verdict.Act == MindAct.Decline) { id = Unguessed(id); }
             string tail = "";
             if (verdict.Act == MindAct.AskCover)
             {
@@ -104,7 +119,8 @@ namespace CrewWorkPriorities
                 else if (id == "mind.askcover.none") { id = "mind.askcover"; }
             }
             var site = HullById(offer.SiteHull) ?? bot.CurrentHull;
-            string text = LineFor(mind, id, offer.Key.GetHashCode(), ("name", bot.Name), ("who", Alternative(bot, offer.Key)), ("room", Awareness.RoomName(site)));
+            string who = id.EndsWith(".alone", StringComparison.Ordinal) ? "" : Alternative(bot, offer.Key);
+            string text = LineFor(mind, id, offer.Key.GetHashCode(), ("name", bot.Name), ("who", who), ("room", Awareness.RoomName(site)));
             bool rule = verdict.Act == MindAct.Drafted || verdict.Reason == DeclineReason.Rule || verdict.Reason == DeclineReason.Unfit;
             bool quiet = verdict.Act == MindAct.Decline && declineSaid.TryGetValue(bot.ID, out double said) && now - said < DeclineLineGap;
             if (Settings.Lines && !LegacyRound && text.Length > 0 && !quiet)
@@ -123,7 +139,8 @@ namespace CrewWorkPriorities
             switch (verdict.Act)
             {
                 case MindAct.Decline:
-                    return $"{MindRules.Words(verdict.Reason)}，{Alternative(bot, offer.Key)} 可以去";
+                    // 2.21.1 (2b'): no guessed name in the journal either; how many others could is what the decline needed.
+                    return Fixes.NoGuess.On ? $"{MindRules.Words(verdict.Reason)}，留給別人" : $"{MindRules.Words(verdict.Reason)}，{Alternative(bot, offer.Key)} 可以去";
                 case MindAct.Reluctant:
                     string floor = offer.Critical ? "人命或船等不了" : (offer.Needs & WorkNeeds.ForPlayer) != 0 ? "是玩家的事" : "沒有別人";
                     return $"{MindRules.Words(verdict.Reason)}，但{floor}";

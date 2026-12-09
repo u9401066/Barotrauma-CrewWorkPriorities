@@ -44,7 +44,7 @@ namespace CrewWorkPriorities
                 if (!playerNoted.TryGetValue(who, out double noted) || now - noted > PlayerNote)
                 {
                     playerNoted[who] = now;
-                    var speaker = Dispensers(who, now).FirstOrDefault();
+                    var speaker = Dispensers(who, now, need.Treat, giving: false).FirstOrDefault();
                     if (speaker != null && Husks.Settings.Announce)
                     {
                         Speech.Say(speaker, Talk.Alert, Topic.Antibiotics, need.Treat
@@ -56,7 +56,7 @@ namespace CrewWorkPriorities
             }
             // Players and the downed: one crewmate brings a dose and injects it (not into a melee).
             if (RearAid.EnemyNear(who)) { return false; }
-            foreach (var dispenser in Dispensers(who, now))
+            foreach (var dispenser in Dispensers(who, now, need.Treat))
             {
                 var dose = Carried(dispenser);
                 if (dose == null || dispenser.AIController is not HumanAIController ai) { continue; }
@@ -68,21 +68,27 @@ namespace CrewWorkPriorities
                 return true;
             }
             // Nobody carries one: one crewmate (caregivers first) fetches one for them.
-            var runner = Dispensers(who, now).FirstOrDefault(d => !fetching.ContainsKey(d));
+            var runner = Dispensers(who, now, need.Treat).FirstOrDefault(d => !fetching.ContainsKey(d));
             return runner != null && Fetch(runner, who, need, now, $"抗生素（給 {who.Name}）");
         }
 
         /// <summary>
         /// Who can bring a dose: not already bringing one, not just failed this patient; caregivers first, then other
-        /// bots; carrying one first; nearest first; on the same sub (or both outside, close).
+        /// bots; carrying one first; nearest first; on the same sub (or both outside, close). 2.21.1 (7b, &lt;CareFixes
+        /// huskroster&gt;): free through the roster ("HuskMeds.Giver": a warden isn't sent beyond its leash while someone
+        /// else could go; treating an infection is Life work). <paramref name="giving"/> false: only who says the reminder.
         /// </summary>
-        private static IEnumerable<Character> Dispensers(Character patient, double now) =>
-            Character.CharacterList
+        private static IEnumerable<Character> Dispensers(Character patient, double now, bool treat, bool giving = true)
+        {
+            var need = FreeNeed.Legacy(float.NaN, FreeClaims.None, FreeFlags.AllowOrdered, patient.CurrentHull, treat ? WorkClass.Life : WorkClass.Support);
+            return Character.CharacterList
                 .Where(c => c != patient && c.IsBot && Config.IsManagedBot(c) && !c.IsIncapacitated && !c.BothHandsDisabled && SameSide(c, patient) &&
-                    !jobs.Values.Any(j => j.Dispenser == c) && !(failed.TryGetValue((c, patient), out double until) && now < until))
+                    !jobs.Values.Any(j => j.Dispenser == c) && !(failed.TryGetValue((c, patient), out double until) && now < until) &&
+                    (!giving || !Fixes.HuskRoster.On || RosterSweep.Free(c, need, "HuskMeds.Giver", WorldState.IsAble(c))))
                 .OrderBy(c => WorldState.IsCaregiver(c) ? 0 : 1)
                 .ThenBy(c => Carried(c) != null ? 0 : 1)
                 .ThenBy(c => Vector2.DistanceSquared(c.WorldPosition, patient.WorldPosition));
+        }
 
         private static bool SameSide(Character a, Character b)
         {
