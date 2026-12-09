@@ -208,6 +208,12 @@ namespace CrewWorkPriorities
         /// called away by something more urgent), so the other features don't hold it at a seat it already left.
         /// </summary>
         public static bool HoldsPost(Character character) => character != null && posts.TryGetValue(character, out var post) && !SeatParked(post.Lease);
+        /// <summary>
+        /// Has a battle post, parked or not: for the cap that keeps a gunner's rescue below its post (PriorityRules), so a park
+        /// can still resume (dropping the cap at the park let the rescue outrank the post and the park always expire). Picking
+        /// a hand (the dispatch, the helpers) uses <see cref="HoldsPost"/>.
+        /// </summary>
+        public static bool HoldsPostAny(Character character) => character != null && posts.ContainsKey(character);
         /// <summary>On the watch, at a battle station or seated at a turret by its profile (a parked seat lease isn't, as for <see cref="HoldsPost"/>).</summary>
         public static bool IsGunner(Character character) => character != null &&
             ((character == watcher && !SeatParked(watchLease)) || (character == incoming && !SeatParked(incomingLease)) || (character == mate && !SeatParked(mateLease)) ||

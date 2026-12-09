@@ -141,7 +141,10 @@ namespace CrewWorkPriorities
             bool escort = speaker != null && Escort.Of(speaker)?.Charge == player;
             string tail = !aboutSub ? "那邊有人，過去幫忙！" : level >= 2 ? (escort ? "我們快回船！" : "快回船！") : "";
             string line = $"{player.DisplayName}，{(aboutSub ? "船上" : "哨站")}{text}！{tail}";
-            if (speaker != null && Speak(speaker, Talk.Alert, line, "cwpawayalert", 0f)) { Told(speaker, facts, now); }
+            // alerttell: the news goes out on the speaker's radio whether or not its chat line shows (<Speech mute="船況">, talk
+            // off or a gap only hide the words from the player): the crew learns the same as with the line said.
+            bool spoken = speaker != null && Speak(speaker, Talk.Alert, line, "cwpawayalert", 0f);
+            if (speaker != null && (spoken || Speech.CanSpeak(speaker))) { Told(speaker, facts, now, muted: !spoken); }
             string at = watch == Place.Away ? "在外面" : watch == Place.InStation ? "在哨站" : "在船上";
             DebugConsole.NewMessage($"[CWP 船況] → {player.Name}（{at}）：{(aboutSub ? "" : "哨站")}{text}{(level >= 2 && aboutSub ? "｜叫回船" : "")}（{speaker?.Name ?? "沒有能通話的船員"}）",
                 level >= 2 ? Color.Orange : Color.LightBlue);

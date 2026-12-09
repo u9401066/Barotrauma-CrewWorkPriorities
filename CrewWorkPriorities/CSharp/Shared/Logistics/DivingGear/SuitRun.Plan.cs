@@ -213,6 +213,7 @@ namespace CrewWorkPriorities
             p.Seconds = seconds;
             p.Px = px;
             p.Lethal = lethal;
+            p.RouteLethal = Soonest(way, hull).Lethal;
             Outfit.Reserve(suit, c, UpdateInterval * 3);
             // On its way (a diving gear search is what it does) without getting nearer by the path it walks: that suit is out a while.
             float left = PathLeft(c) ?? px;

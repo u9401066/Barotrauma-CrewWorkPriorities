@@ -11,20 +11,25 @@ namespace CrewWorkPriorities
         private static readonly HashSet<int> lostSaid = new HashSet<int>();
 
         /// <summary>
-        /// The words of a lost patient's evidence, from the near-watch record (<paramref name="freeSince"/>: since when a free
-        /// crewmate stood in their room, NaN never; <paramref name="treatedAt"/>: when anyone last treated them, NaN unknown;
+        /// The words of a lost patient's evidence, from the near-watch record when there is one (<paramref name="watched"/>;
+        /// <paramref name="freeSince"/>: since when a free crewmate stood in their room, NaN none seen; <paramref name="treatedAt"/>:
+        /// when anyone last treated them, NaN nobody since <paramref name="firstSeen"/>, when the watch first saw them urgent;
         /// <paramref name="free"/>: who that free crewmate was), the Treat lease (holder, state, how long) and the last
         /// published clock: "Brady 在同一間有空 12 秒；8 秒前最後有人處理；救治租約：Jina（暫停：反射動作（逃生），拿了 30 秒）；時鐘 4 秒".
+        /// Without a near-watch record (never urgent, not the crew's full care) it says so instead of "nobody free".
         /// </summary>
-        internal static string LostEvidence(Character patient, double freeSince, double treatedAt, string free)
+        internal static string LostEvidence(Character patient, bool watched, double freeSince, double treatedAt, double firstSeen, string free)
         {
             if (patient == null) { return ""; }
             double now = Timing.TotalTime;
-            var parts = new List<string>
+            var parts = new List<string>();
+            if (!watched) { parts.Add("沒有近距監看的紀錄（不知道旁邊有沒有空著的人、有沒有人處理過）"); }
+            else
             {
-                double.IsNaN(freeSince) ? "同一間沒有空著的人" : $"{free ?? "?"} 在同一間有空 {now - freeSince:0} 秒",
-                double.IsNaN(treatedAt) ? "不知道有沒有人處理過" : $"{now - treatedAt:0} 秒前最後有人處理",
-            };
+                parts.Add(double.IsNaN(freeSince) ? "同一間沒有空著的人" : $"{free ?? "?"} 在同一間有空 {now - freeSince:0} 秒");
+                parts.Add(!double.IsNaN(treatedAt) ? $"{now - treatedAt:0} 秒前最後有人處理"
+                    : double.IsNaN(firstSeen) ? "不知道有沒有人處理過" : $"被看到危急 {now - firstSeen:0} 秒，從沒有人處理");
+            }
             var lease = Leases.Holder(TreatKey(patient));
             parts.Add(lease?.Bot == null ? "沒有人拿救治租約"
                 : $"救治租約：{lease.Bot.Name}（{LeaseWords(lease)}，拿了 {now - lease.GrantedAt:0} 秒）");
@@ -49,7 +54,7 @@ namespace CrewWorkPriorities
         private static bool LostNow(Character p)
         {
             if (p == null || !p.IsDead) { return false; }
-            if (lostSaid.Add(p.ID)) { Audit.Lost(p, Audit.Mechanism.Treat, LostEvidence(p, double.NaN, double.NaN, null)); }
+            if (lostSaid.Add(p.ID)) { Audit.Lost(p, Audit.Mechanism.Treat, LostEvidence(p, false, double.NaN, double.NaN, double.NaN, null)); }
             return true;
         }
     }

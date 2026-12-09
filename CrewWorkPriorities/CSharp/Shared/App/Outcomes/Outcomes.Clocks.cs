@@ -9,7 +9,8 @@ namespace CrewWorkPriorities
     /// <summary>
     /// 時鐘沒人扛 (I1): every running loss clock should have someone on it while someone is free. Candidates are the live
     /// feed's Critical or Floor offers with a finite clock (Q3's open read-only offers included) and damage control's threats
-    /// with a clock within the dispatch's horizon (one per target, unless the feed already has that target), never a Blocked entry. One is carried
+    /// with a clock within the dispatch's horizon (one per target by the open offers' rule, unless the feed already has that
+    /// target), never a Blocked entry nor a cover request (it protects work watched on its own entry). One is carried
     /// by a lease on its key, or on the same kind and target (an open offer: any damage-control lease on its target or room),
     /// by a dispatch duty on it, by a bot whose current work aims at it (vanilla), or by a player seen on it. Without a holder
     /// it alarms at the earlier of (a) ParkAfter + ExpireAfter of its class + 5 s, (b) after 3 s, the clock left shorter
@@ -47,6 +48,9 @@ namespace CrewWorkPriorities
                 looked++;
                 var o = e.Offer;
                 if (e.State == FeedState.Blocked || !(o.Critical || o.Floor) || !o.HasClock) { continue; }
+                // A cover request carries the clock of the work it protects (coverclass) but loses nothing of its own: that
+                // work's clock is watched on its own entry (by whoever holds it), so the request is never a candidate.
+                if (o.Key.Kind == WorkKind.Cover) { continue; }
                 if (o.Key.Target != 0) { feedTargets.Add(o.Key.Target); }
                 var site = Leases.HullOf(o.SiteHull);
                 float left = o.Clock - (float)(now - e.LastHeard);
@@ -60,7 +64,8 @@ namespace CrewWorkPriorities
                 looked++;
                 // Beyond the dispatch's horizon damage control itself counts a threat as having no clock.
                 if (float.IsInfinity(t.Clock) || float.IsNaN(t.Clock) || t.Clock > Dispatch.Settings.Horizon) { continue; }
-                int target = t.Item?.ID ?? t.Hull?.ID ?? 0;
+                // The open offer's own target rule (item, room, else the main sub): a buoyancy threat on the feed isn't seen twice.
+                int target = Dispatch.OpenTarget(t);
                 if ((target != 0 && feedTargets.Contains(target)) || !threatsSeen.Add((t.Kind, target))) { continue; }
                 var site = t.Item?.CurrentHull ?? t.Hull ?? t.Gaps?.SelectMany(g => g.linkedTo.OfType<Hull>()).FirstOrDefault();
                 Consider($"threat:{t.Kind}:{target}", CarriesThreat(t), now, WorkClass.Ship, t.Clock, site, ThreatWords(t), Audit.Mechanism.Dispatch);
@@ -135,7 +140,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static bool CarriesThreat(DamageControl.Threat t)
         {
-            int target = t.Item?.ID ?? t.Hull?.ID ?? 0;
+            int target = Dispatch.OpenTarget(t);
             var rooms = threatRooms;
             rooms.Clear();
             if (t.Hull != null) { rooms.Add(t.Hull.ID); }

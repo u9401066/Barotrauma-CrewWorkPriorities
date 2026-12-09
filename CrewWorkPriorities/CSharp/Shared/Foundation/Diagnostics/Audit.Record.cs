@@ -76,8 +76,8 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<(string, string), double> countPrinted = new Dictionary<(string, string), double>();
         /// <summary>Round samples per (mechanism, series).</summary>
         private static readonly Dictionary<(string Mech, string Name), Series> samples = new Dictionary<(string, string), Series>();
-        /// <summary>Cases each monitor looked at this round.</summary>
-        private static readonly Dictionary<(string Mech, string Name), long> watched = new Dictionary<(string, string), long>();
+        /// <summary>Cases each monitor looked at this round, and the inputs its source had.</summary>
+        private static readonly Dictionary<(string Mech, string Name), (long Looked, long Inputs)> watched = new Dictionary<(string, string), (long, long)>();
         /// <summary>The round's losses by character id.</summary>
         private static readonly Dictionary<int, LostRecord> lost = new Dictionary<int, LostRecord>();
         /// <summary>The closing report's providers (kept across rounds).</summary>
@@ -173,16 +173,25 @@ namespace CrewWorkPriorities
                 (overflow > 0 ? $"（超過 {NotedCap} 行，沒記的 {overflow} 行）" : "");
         }
 
-        /// <summary>Every monitor's count ("時鐘監看 看了 3600 件"), the ones at 0 flagged as probably reading the wrong data.</summary>
+        /// <summary>
+        /// Every monitor's count ("時鐘監看 看了 3600 件"): one that had inputs and looked at none is flagged as probably reading
+        /// the wrong data; one that had nothing to look at all round says so ("本回合沒有對象", a calm round).
+        /// </summary>
         internal static string WatchLine()
         {
             if (watched.Count == 0) { return "沒有監看回報"; }
             var parts = watched.OrderBy(p => p.Key.Mech).ThenBy(p => p.Key.Name)
-                .Select(p => p.Value > 0 ? $"{p.Key.Name} 看了 {p.Value} 件" : $"{p.Key.Name} 看了 0 件（資料可能接錯）");
+                .Select(p => p.Value.Looked > 0 ? $"{p.Key.Name} 看了 {p.Value.Looked} 件"
+                    : p.Value.Inputs > 0 ? $"{p.Key.Name} 看了 0 件（輸入 {p.Value.Inputs} 件，資料可能接錯）"
+                    : $"{p.Key.Name} 本回合沒有對象");
             return string.Join("、", parts);
         }
 
-        /// <summary>Each report provider's line, prefixed with its mechanism ("名冊：…"); a provider that throws says so.</summary>
+        /// <summary>
+        /// Each report provider's line, prefixed with its mechanism ("名冊：…"); a provider that throws says so. A line that
+        /// starts with its own console tag ("[CWP 心智] …") loses it: inside the round report it would read as a second line
+        /// of that journal (and the digest would count it as one).
+        /// </summary>
         internal static List<string> ProviderLines()
         {
             var lines = new List<string>();
@@ -191,6 +200,8 @@ namespace CrewWorkPriorities
                 string text;
                 try { text = line(); }
                 catch (Exception e) { text = $"出錯（{e.GetType().Name}：{e.Message}）"; }
+                if (string.IsNullOrEmpty(text)) { continue; }
+                if (text.StartsWith("[CWP ") && text.IndexOf(']') is int close && close > 0) { text = text.Substring(close + 1).TrimStart(); }
                 if (!string.IsNullOrEmpty(text)) { lines.Add(text.StartsWith(mech) ? text : $"{mech}：{text}"); }
             }
             return lines;

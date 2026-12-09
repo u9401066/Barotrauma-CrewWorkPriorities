@@ -32,6 +32,13 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<Character, WorkOffer> offers = new Dictionary<Character, WorkOffer>();
         /// <summary>Members the board took off the team, and when.</summary>
         private static readonly Dictionary<Character, double> lost = new Dictionary<Character, double>();
+        /// <summary>
+        /// Members whose claim was refused for a damage-control duty they still held, and when first: the dispatch drops that
+        /// duty in the same second (a fire-team member isn't one of its hands), so the claim is asked again before they count as refused.
+        /// </summary>
+        private static readonly Dictionary<Character, double> yielding = new Dictionary<Character, double>();
+        /// <summary>Seconds a member refused for its duty stays on the team (uncounted) while the dispatch lets the duty go.</summary>
+        private const double YieldGrace = 2.5;
 
         /// <summary>The fire team's leases (the smoke check compares them with the team).</summary>
         internal static ClaimBook TeamClaims => book;
@@ -42,6 +49,7 @@ namespace CrewWorkPriorities
             book.Clear();
             offers.Clear();
             lost.Clear();
+            yielding.Clear();
         }
 
         /// <summary>The board took this bot off the team a moment ago (claims on): it isn't added back yet.</summary>
@@ -80,8 +88,17 @@ namespace CrewWorkPriorities
                 else if (!offers.TryGetValue(bot, out offer)) { continue; }
                 offers[bot] = offer;
                 var need = new FreeNeed(WorkKind.FireTeam, WorkClass.Ship, float.NaN, hull, TeamNeed.Flags, TeamNeed.Claims);
-                book.Hold(bot, offer, need, "滅火隊（照 2.20.7 的挑選）", ExtinguishLoop(bot), () => Present(bot));
+                var verdict = book.Hold(bot, offer, need, "滅火隊（照 2.20.7 的挑選）", ExtinguishLoop(bot), () => Present(bot));
+                // Refused for the damage-control duty it holds: the dispatch gives that duty up this second; asked again next.
+                if (verdict != AdmitVerdict.Refuse) { yielding.Remove(bot); }
+                else if (Leases.CurrentOf(bot)?.Kind == WorkKind.DamageDuty && !yielding.ContainsKey(bot) && CountsLeases)
+                {
+                    yielding[bot] = Timing.TotalTime;
+                    Audit.Count(Audit.Mechanism.FireTeam, "被拒等損管放手");
+                    Journal.Verbose(Journal.Handover, $"滅火隊：{bot.Name} 還拿著損管任務（{book.RefusedWhy(bot) ?? "被拒"}）→ 損管會讓出來，先留在隊上（不算人手），下一秒再拿");
+                }
             }
+            foreach (var gone in yielding.Keys.Where(b => !assigned.Contains(b)).ToList()) { yielding.Remove(gone); }
             foreach (var bot in offers.Keys.Where(b => !assigned.Contains(b)).ToList()) { offers.Remove(bot); }
         }
 
@@ -174,7 +191,9 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 2.21.1 (4b): the members that count toward the team. With <see cref="CountsLeases"/>, a member whose claim was
         /// refused (it stays on work worth more) leaves the team, isn't picked again for <see cref="LostFor"/>, and another
-        /// is recruited; only members holding their lease count. Off: every member, as in 2.21.0 (a refused one counted).
+        /// is recruited; only members holding their lease count. One refused for the damage-control duty it held stays on the
+        /// team uncounted for <see cref="YieldGrace"/> (the dispatch lets the duty go for a fire-team member), and is asked again;
+        /// refused once more, it leaves. Off: every member, as in 2.21.0 (a refused one counted).
         /// </summary>
         private static int CountedMembers()
         {
@@ -184,6 +203,8 @@ namespace CrewWorkPriorities
             {
                 string why = book.RefusedWhy(bot);
                 if (why == null) { continue; }
+                if (yielding.TryGetValue(bot, out double since) && now - since < YieldGrace) { continue; }
+                yielding.Remove(bot);
                 assigned.Remove(bot);
                 lost[bot] = now;
                 offers.Remove(bot);

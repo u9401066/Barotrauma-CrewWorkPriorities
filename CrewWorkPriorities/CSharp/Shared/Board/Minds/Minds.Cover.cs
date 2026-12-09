@@ -60,10 +60,10 @@ namespace CrewWorkPriorities
             new FreeNeed(WorkKind.Cover, Fixes.CoverClass.On ? offer.Class : WorkClass.Support, float.NaN, HullById(offer.SiteHull), FreeFlags.Aboard,
                 FreeClaims.Unfit | FreeClaims.Escape | FreeClaims.Leased);
 
-        /// <summary>The walk to the asker for an armed bot that isn't the asker; +infinity otherwise.</summary>
+        /// <summary>The walk to the asker for an armed bot that isn't the asker and isn't on critical work; +infinity otherwise.</summary>
         private static float CoverCost(Character bot, WorkOffer offer)
         {
-            if (bot == null || bot.ID == offer.Key.Target || !Armed(bot, drawn: false)) { return float.PositiveInfinity; }
+            if (bot == null || bot.ID == offer.Key.Target || !Armed(bot, drawn: false) || OnCriticalWork(bot)) { return float.PositiveInfinity; }
             var asker = offer.Key.Target > 0 && offer.Key.Target <= ushort.MaxValue ? Entity.FindEntityByID((ushort)offer.Key.Target) as Character : null;
             var to = asker?.CurrentHull ?? HullById(offer.SiteHull);
             return to == null ? float.PositiveInfinity : HullChart.Seconds(bot, to);
@@ -98,7 +98,16 @@ namespace CrewWorkPriorities
         /// armed managed bot other than the asker that the roster finds free for the cover.
         /// </summary>
         private static bool CanCover(Character c, Character asker, in FreeNeed need) =>
-            c != asker && Config.IsManagedBot(c) && Armed(c, drawn: false) && Roster.WhyNot(c, need) == null && !(Fixes.CoverClass.On && Shaken(c));
+            c != asker && Config.IsManagedBot(c) && Armed(c, drawn: false) && Roster.WhyNot(c, need) == null && !(Fixes.CoverClass.On && Shaken(c)) && !OnCriticalWork(c);
+
+        /// <summary>
+        /// 2.21.1 (WP8, &lt;MindFixes coverclass&gt;): the bot holds work a cover must not take it from: a Life lease (another
+        /// patient) or Ship work on a running clock (a fire, a breach). The cover keeps the protected work's class only so no
+        /// mind declines it; by its worth a Life cover would otherwise park those. Off: the cover is Support and the roster's
+        /// Leased claim already refuses them.
+        /// </summary>
+        private static bool OnCriticalWork(Character bot) =>
+            Fixes.CoverClass.On && Leases.Of(bot) is BoardLease held && held.Kind != WorkKind.Cover && (held.Class == WorkClass.Life || (held.Class == WorkClass.Ship && held.Offer.HasClock));
 
         /// <summary>The bot's mind is shaken now (stress at its shaken line; scaled with &lt;MindFixes statescale&gt;); never while the minds are off.</summary>
         internal static bool Shaken(Character bot)

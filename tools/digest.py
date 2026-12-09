@@ -6,8 +6,10 @@ What it reads (only lines CWP writes, plus vanilla's round markers):
     longest single call per slot.
   - problems: red or problem lines ([CWP 稽核] except its lines="all" counters, [CWP 例外], a failed live check also in the
     round report, a broken invariant, a strike, a module error, "出錯"), counted and the most frequent quoted.
-  - exceptions by call site: "[CWP 例外] where（第 n 次）" (2.21.1+), "[CWP] 模組「X」…出錯" and 2.20.7's "[CWP] where: msg".
-  - counts: journal lines (交班 leases, 人手 backlog, 名冊, 心智), [CWP 稽核] lines, and from the trace ([CWP 追蹤]) the
+  - exceptions by call site: "[CWP 例外] where（第 n 次）" (2.21.1+: CWP prints only the 1st-3rd and every 100th, so a
+    site counts its largest n, and a round's "[CWP RESULT] exc=" is the total when there is one), "[CWP] 模組「X」…出錯"
+    and 2.20.7's "[CWP] where: msg" (one per line). The audit's "【例外】" copy of a first exception isn't a second problem.
+  - counts: journal lines (交班 leases, 人手 backlog, 名冊, 心智: lines that start with the tag), [CWP 稽核] lines, and from the trace ([CWP 追蹤]) the
     A->B->A flips within 10 s with idle (idle<->X).
   - "[CWP RESULT]" as it stands.
 
@@ -24,7 +26,8 @@ MAX_LINES = 80
 TS = re.compile(r'^﻿?\[(\d\d)/(\d\d)/(\d{4}) (\d\d):(\d\d):(\d\d)\] ?(.*)$')
 PERF_MAX = re.compile(r'單次最長 ([\d.]+) 毫秒（「([^」]+)」')
 TRACE = re.compile(r'\[CWP 追蹤\] (.+?)\[(\w+)\]：(.+?) p=[\d.\-]+')
-EXC_NEW = re.compile(r'\[CWP 例外\] (.+?)（第 \d+ 次')
+EXC_NEW = re.compile(r'\[CWP 例外\] (.+?)（第 (\d+) 次')
+RESULT_EXC = re.compile(r' exc=(\d+)')
 EXC_MODULE = re.compile(r'\[CWP\] (模組「[^」]+」\S*?)出錯')
 EXC_OLD = re.compile(r'\[CWP\] ([^：:]{1,80}?): ')
 START = '[CWP 回合] 開始'
@@ -51,7 +54,12 @@ class Round:
         self.journal = {k: 0 for k in JOURNAL}
         self.trace = {}
         self.result = ''
+        self.result_exc = None
         self.lines = 0
+
+    def exception_total(self):
+        """The round's exceptions: the RESULT line's exc= when there is one, else the sum over the call sites."""
+        return self.result_exc if self.result_exc is not None else sum(self.exceptions.values())
 
     def flips(self):
         """A->B->A within FLIP_WINDOW s per bot, counted for pairs with idle: {X: n} for idle<->X."""
@@ -132,26 +140,36 @@ def digest(lines):
                 current.perf_max[slot] = max(current.perf_max.get(slot, 0.0), ms)
         if text.startswith('[CWP RESULT]'):
             current.result = text
+            r = RESULT_EXC.search(text)
+            if r:
+                current.result_exc = int(r.group(1))
         for key, tag in JOURNAL.items():
-            if tag in text:
+            # Only a line of that journal (a round report quoting a provider's tagged line isn't one).
+            if text.startswith(tag):
                 current.journal[key] += 1
         site = None
-        for pattern in (EXC_NEW, EXC_MODULE):
-            e = pattern.search(text)
+        e = EXC_NEW.search(text)
+        if e:
+            # "第 n 次": the site's count is its largest n (only the 1st-3rd and every 100th are printed).
+            site = e.group(1)
+            current.exceptions[site] = max(current.exceptions.get(site, 0), int(e.group(2)))
+        else:
+            e = EXC_MODULE.search(text)
             if e:
                 site = e.group(1)
-                break
-        if site is None and text.startswith('[CWP] '):
-            e = EXC_OLD.match(text)
-            if e and '：' not in e.group(1):
-                site = e.group(1)
-        if site is not None:
-            current.exceptions[site] = current.exceptions.get(site, 0) + 1
+            elif text.startswith('[CWP] '):
+                e = EXC_OLD.match(text)
+                if e and '：' not in e.group(1):
+                    site = e.group(1)
+            if site is not None:
+                current.exceptions[site] = current.exceptions.get(site, 0) + 1
         # The live check's line, also as the round report's "[CWP 回合] 自檢：…" line.
         failed_check = ('[CWP 自檢]' in text or '[CWP 回合] 自檢' in text) and '失敗' in text and '失敗 0' not in text
         # lines="all" prints every counter as "[CWP 稽核] 計數 …": a count, not a problem.
         counter = text.startswith('[CWP 稽核] 計數')
-        if site is not None or failed_check or (not counter and any(k in text for k in PROBLEM_KEYS)):
+        # The audit's 【例外】 line repeats a first exception already counted by its [CWP 例外] line.
+        echo = text.startswith('[CWP 稽核]【例外】')
+        if site is not None or failed_check or (not counter and not echo and any(k in text for k in PROBLEM_KEYS)):
             key = re.sub(r'\d+(\.\d+)?', '#', text)[:90]
             current.problems[key] = current.problems.get(key, 0) + 1
         t = TRACE.search(text)
@@ -165,7 +183,7 @@ def numbers(rounds):
     out = {
         'rounds': sum(1 for r in rounds if r.index > 0),
         'perf_lines': sum(r.perf_lines for r in rounds),
-        'exceptions': sum(sum(r.exceptions.values()) for r in rounds),
+        'exceptions': sum(r.exception_total() for r in rounds),
         'problems': sum(sum(r.problems.values()) for r in rounds),
         'results': sum(1 for r in rounds if r.result),
     }
@@ -178,6 +196,7 @@ def numbers(rounds):
             flips[k] = flips.get(k, 0) + n
     out['idle_flips'] = flips
     out['per_round_perf_lines'] = [r.perf_lines for r in rounds if r.index > 0]
+    out['journal'] = {k: sum(r.journal[k] for r in rounds) for k in JOURNAL}
     return out
 
 

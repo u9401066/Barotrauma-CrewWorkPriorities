@@ -203,6 +203,13 @@ namespace CrewWorkPriorities
         public static bool Emergency(in WorkOffer offer) => offer.Critical;
 
         /// <summary>
+        /// The minimum tenure doesn't keep a bot from this offer: an emergency, or a publisher's floor (2.21.1, 5a: a repair or
+        /// a door without a clock, undeclinable but no emergency, as the fake 60 s clock let it before). Only the tenure: its
+        /// worth and the churn cap are an emergency's alone. Floor offers exist only with &lt;DamageFixes realclocks&gt; on.
+        /// </summary>
+        public static bool SkipsTenure(in WorkOffer offer) => offer.Critical || offer.Floor;
+
+        /// <summary>
         /// A bot kept back on standby (a reserve) is taken off it for Life and Ship work, for work a player waits on
         /// (WorkNeeds.ForPlayer: the helm held while a player is outside) and for care (Treat, Carry, Help, any class: in
         /// 2.20.7 the damage reserve was only a number and a medic standing by its patients still answered a new one): the
@@ -226,23 +233,15 @@ namespace CrewWorkPriorities
         /// same or a more important class there ("正在做更急的"; for a tether offer <paramref name="siteSeconds"/> is the walk
         /// between the current lease's site and the offer's, compared with <paramref name="tetherLeash"/>, the tether kind's configured leash (NaN: <see cref="DefaultLeash"/>); siteSeconds NaN: unknown = beyond);
         /// 3 a tethered bot refuses far work and work beyond the leash (<paramref name="siteSeconds"/>: the walk from the
-        /// task's site to the tethered room) in the tether's words, except Life work no untethered bot can take
-        /// (<paramref name="alternatives"/> 0), which drops the tether; 4 a reserve (standby) needs a free bot, and a reserve
+        /// task's site to the tethered room; NaN: unknown = beyond) in the tether's words, except Life work no untethered bot can
+        /// take (<paramref name="alternatives"/> 0), which drops the tether (never a cover request: a guard for someone else's
+        /// work saves no life by itself); 4 a reserve (standby) needs a free bot, and a reserve
         /// yields only to Life, Ship, care and work for a player (<see cref="BreaksReserve"/>; "留著待命"); 5 no current lease: granted; 6 outside an emergency a lease inside its
-        /// minimum tenure is kept ("剛接手"), else the task must be worth more than the current one with its stick
+        /// minimum tenure is kept ("剛接手"; <see cref="SkipsTenure"/>), else the task must be worth more than the current one with its stick
         /// (GrantAndPark; <see cref="HeldWorth"/>: the stick never crosses a class) or it is refused ("正在做更要緊的（X）").
         /// </summary>
         public static AdmitResult Admit(in WorkOffer offer, bool hasCurrent, in LeaseRow current, double now, float horizon,
-            bool hasTether, in LeaseRow tether, float siteSeconds, int alternatives, float tetherLeash) =>
-            Admit(offer, hasCurrent, current, now, horizon, hasTether, tether, siteSeconds, alternatives, tetherLeash, nanNear: false);
-
-        /// <summary>
-        /// <see cref="Admit(in WorkOffer, bool, in LeaseRow, double, float, bool, in LeaseRow, float, int, float)"/> with
-        /// 2.21.1's B-03: <paramref name="nanNear"/> (&lt;HandoverFixes nansite&gt;) makes an unknown walk (<paramref name="siteSeconds"/>
-        /// NaN: a task without a room, or no way the chart knows) not "beyond the leash" in rule 3; false: NaN is beyond (2.21.0).
-        /// </summary>
-        public static AdmitResult Admit(in WorkOffer offer, bool hasCurrent, in LeaseRow current, double now, float horizon,
-            bool hasTether, in LeaseRow tether, float siteSeconds, int alternatives, float tetherLeash, bool nanNear)
+            bool hasTether, in LeaseRow tether, float siteSeconds, int alternatives, float tetherLeash)
         {
             LeaseHold hold = WorkKinds.HoldOf(offer.Key.Kind);
             bool hasC = hasCurrent && (current.Hold == LeaseHold.Exclusive || current.Hold == LeaseHold.Reserve);
@@ -264,10 +263,10 @@ namespace CrewWorkPriorities
             // 3. A tethered bot stays within its leash; only a life nobody else can save drops the tether.
             if (hasTether)
             {
-                bool far = (offer.Needs & WorkNeeds.Far) != 0 || (!(siteSeconds <= tether.Leash) && !(nanNear && float.IsNaN(siteSeconds)));
+                bool far = (offer.Needs & WorkNeeds.Far) != 0 || !(siteSeconds <= tether.Leash);
                 if (far)
                 {
-                    if (offer.Class == WorkClass.Life && alternatives <= 0)
+                    if (offer.Class == WorkClass.Life && alternatives <= 0 && offer.Key.Kind != WorkKind.Cover)
                     {
                         return new AdmitResult(AdmitVerdict.GrantAndDropTether, $"沒有別人能去，先去救人（{WorkKinds.Label(tether.Key.Kind)}交出去）", tether.Key);
                     }
@@ -284,7 +283,7 @@ namespace CrewWorkPriorities
             // 5. Nothing held.
             if (!hasC) { return new AdmitResult(AdmitVerdict.Grant, "有空"); }
             // 6. Tenure, then worth against the current lease with its stick.
-            if (!Emergency(offer) && now - current.GrantedAt < MinTenure(current.Class)) { return new AdmitResult(AdmitVerdict.Refuse, "剛接手"); }
+            if (!SkipsTenure(offer) && now - current.GrantedAt < MinTenure(current.Class)) { return new AdmitResult(AdmitVerdict.Refuse, "剛接手"); }
             if (WorthOf(offer, horizon) > HeldWorth(current))
             {
                 return new AdmitResult(AdmitVerdict.GrantAndPark, $"{WorkKinds.Label(offer.Key.Kind)}比較要緊，{currentLabel}暫停", current.Key);

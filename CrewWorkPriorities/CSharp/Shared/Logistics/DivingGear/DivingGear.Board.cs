@@ -44,6 +44,19 @@ namespace CrewWorkPriorities
         /// <summary>The lead of a seated gunner's suit (<see cref="LeadOf(Character, out float)"/>), for the smoke check.</summary>
         internal static float LeadOf(Character c) => LeadOf(c, out _);
 
+        /// <summary>
+        /// 2.21.1 (G-03, suitlead on): the seconds to spare on the way to the planned suit (<see cref="SuitRun.SlackSeconds"/>,
+        /// <paramref name="which"/> the room whose clock it is); NaN with the fix off or no suit planned.
+        /// </summary>
+        internal static float SlackOf(Character c, out string which)
+        {
+            which = null;
+            return Fixes.SuitLead.On ? SuitRun.SlackSeconds(c, out which) : float.NaN;
+        }
+
+        /// <summary>For the smoke check: the suit's room or the way to it leaves less than the margin (a deferral must end).</summary>
+        internal static bool SlackShort(Character c) => SlackOf(c, out _) is float s && !float.IsNaN(s) && s < SuitMargin;
+
         /// <summary>The lead in words for the console: "提前 48 秒＝路程 28 秒＋20 秒" or "提前 90 秒（固定）".</summary>
         private static string LeadWords(float lead, float route) =>
             float.IsNaN(route) ? $"提前 {lead:0} 秒（固定{(Fixes.SuitLead.On ? "，還沒有路程估計" : "")}）" : $"提前 {lead:0} 秒＝路程 {route:0} 秒＋{SuitMargin:0} 秒";
@@ -107,7 +120,11 @@ namespace CrewWorkPriorities
                 state.SuitCheckedAt = now;
                 bool seated = Seated(c);
                 float lead = LeadOf(c, out float route);
-                bool defer = seated && clock >= lead && !SuitRun.Urgent(c);
+                // 2.21.1 (G-03): the gunner's own room isn't the only clock: the suit's room or a room on the way turning deadly
+                // first would cost it the suit, so it also waits only while the run has its margin to spare (suitlead on).
+                float slack = SlackOf(c, out string slackRoom);
+                bool slackShort = !float.IsNaN(slack) && slack < SuitMargin;
+                bool defer = seated && clock >= lead && !slackShort && !SuitRun.Urgent(c);
                 bool parked = lease.State == LeaseState.Parked;
                 if (defer && !parked)
                 {
@@ -123,7 +140,11 @@ namespace CrewWorkPriorities
                 else if (!defer && parked && lease.Cause == Leases.ParkCause.Owner)
                 {
                     Leases.Resume(lease);
-                    if (seated && clock < lead && !state.SuitLeadSaid) { SayLeadEnded(c, state, clock, lead, route); }
+                    if (seated && (clock < lead || slackShort) && !state.SuitLeadSaid)
+                    {
+                        string ended = clock < lead ? "自己房間" : $"{slackRoom}（只剩 {Math.Max(0f, slack):0} 秒餘裕，要 {SuitMargin:0} 秒）";
+                        SayLeadEnded(c, state, clock, lead, route, ended);
+                    }
                 }
             }, null);
         }
@@ -162,14 +183,17 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// A seated gunner's room clock fell under its suit lead and it leaves the turret for its suit: one line per trip with
-        /// the route seconds the lead came from; the room's seconds left go to the round report, and whether the fixed 90 s
-        /// would have kept it at the turret (G-03's effect).
+        /// A seated gunner's room clock fell under its suit lead, or the suit's room or the way to it is running out of time
+        /// (<paramref name="ended"/>: which clock ended the deferral), and it leaves the turret for its suit: one line per trip
+        /// with the route seconds the lead came from; the room's seconds left go to the round report, and whether the fixed
+        /// 90 s would have kept it at the turret (G-03's effect).
         /// </summary>
-        private static void SayLeadEnded(Character c, DiveState state, float clock, float lead, float route)
+        private static void SayLeadEnded(Character c, DiveState state, float clock, float lead, float route, string ended)
         {
             state.SuitLeadSaid = true;
-            DebugConsole.NewMessage($"[CWP 潛水裝] {c.Name}：{Storage.HullName(c.CurrentHull)} {clock:0} 秒後危險，短於{LeadWords(lead, route)} → 離開砲位去穿（機制：{SuitMechanism} suitlead）", Color.Orange);
+            string room = float.IsPositiveInfinity(clock) ? "沒有進水時鐘" : $"{clock:0} 秒後危險";
+            DebugConsole.NewMessage($"[CWP 潛水裝] {c.Name}：{Storage.HullName(c.CurrentHull)} {room}，{LeadWords(lead, route)}；結束暫緩的是{ended} → 離開砲位去穿（機制：{SuitMechanism} suitlead）", Color.Orange);
+            if (ended != "自己房間") { Audit.Count(SuitMechanism, "潛水衣那邊的時鐘先到"); }
             Audit.Sample(SuitMechanism, "砲手去穿時房間剩秒", clock);
             if (Fixes.SuitLead.On && !float.IsNaN(route)) { Audit.Count(SuitMechanism, clock >= SuitLead ? "比固定 90 秒早去" : "固定 90 秒也會去"); }
         }

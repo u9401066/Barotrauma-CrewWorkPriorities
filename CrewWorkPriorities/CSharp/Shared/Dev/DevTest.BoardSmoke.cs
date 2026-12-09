@@ -77,6 +77,7 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 2.21.1 (4f): with the arrival watchdog on, no live lease is still travelling stuck (past its limit, no nearer for 10 s
         /// and two sweeps more, not within reach of its site): the watchdog would have handed it over. Read from the live leases.
+        /// One the watchdog kept because nobody else could take it (its shadow line written: StallNoted) is no failure.
         /// </summary>
         private static void BoardWatchdogCheck(List<BoardLease> leases, double now)
         {
@@ -84,7 +85,7 @@ namespace CrewWorkPriorities
             var stuck = new List<string>();
             foreach (var l in leases)
             {
-                if (!l.Live || !Leases.Watches(l) || l.State != LeaseState.Travelling || l.WatchSite == 0 || double.IsNaN(l.TravelSince) || double.IsNaN(l.WalkBestAt)) { continue; }
+                if (!l.Live || !Leases.Watches(l) || l.State != LeaseState.Travelling || l.WatchSite == 0 || double.IsNaN(l.TravelSince) || double.IsNaN(l.WalkBestAt) || l.StallNoted) { continue; }
                 float limit = LeaseRules.ArrivalLimit(l.TravelEta, Fixes.WatchFactor.Value, Fixes.WatchSlack.Value);
                 double travelled = now - l.TravelSince, still = now - l.WalkBestAt - 2.0;
                 // The walk now is at least WalkBest − Progress (anything shorter would have been progress): the watchdog's test surely holds.

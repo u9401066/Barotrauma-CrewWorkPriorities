@@ -286,7 +286,8 @@ namespace CrewWorkPriorities
                 // to give them meanwhile and nobody else worse off: the blood first, else the medic stood by them for 150 s.
                 if (BloodBank.HoldsFirstAid(character, patients)) { priority = Math.Min(priority, BloodBank.EmergencyPriority - 0.5f); }
                 // Gunners at battle stations leave first aid to the crew kept back for it.
-                if (Gunnery.HoldsPost(character) && Gunnery.Reserve > 0 && !seriousCare) { priority = Math.Min(priority, Gunnery.Settings.CombatPriority - 0.1f); }
+                // A parked post still caps it (2.21.1 review: the cap gone at the park let the rescue outrank the post for good).
+                if (Gunnery.HoldsPostAny(character) && Gunnery.Reserve > 0 && !seriousCare) { priority = Math.Min(priority, Gunnery.Settings.CombatPriority - 0.1f); }
             }
             else if (__instance is AIObjectiveFightIntruders defend)
             {

@@ -151,7 +151,7 @@ namespace CrewWorkPriorities
         /// A call of <paramref name="slot"/> that started at <paramref name="started"/> ends. A part waits for its enclosing
         /// call; a top-level call takes the parts (and nested top-level calls) that ended inside it and remembers the slowest
         /// with its longest calls, then waits itself as a part of whatever call encloses it. A diagnostic run's time (the live
-        /// check) is taken out of every call enclosing it.
+        /// check) is taken out of every call enclosing it, parts included (the live check run from inside "工作板：套用").
         /// </summary>
         internal static void End(Slot slot, long started)
         {
@@ -159,11 +159,15 @@ namespace CrewWorkPriorities
             long took = end - started;
             if (slot.Detail)
             {
+                // A diagnostic run that ended inside this part isn't its time either: taken out here, and its mark passed on up.
+                long inner = TakeDiagnostic(started);
+                took = Math.Max(0L, took - inner);
                 slot.Ticks += took;
                 slot.Calls++;
                 if (took * msPerTick >= SlowMs) { slot.Slow++; }
                 if (took > slot.MaxTicks) { slot.MaxTicks = took; slot.MaxAt = Timing.TotalTime; }
                 Push(slot, took, end);
+                if (inner > 0) { Push(diagnosticMark, inner, end); }
                 return;
             }
             Slot part = null;
@@ -201,6 +205,24 @@ namespace CrewWorkPriorities
             }
             // A feature's call inside another's (the board's tick inside a feature's refresh) is that one's sub-part.
             Push(slot, took, end);
+        }
+
+        /// <summary>
+        /// The diagnostic time that ended since <paramref name="started"/> (a part's own look at the ring): those entries are
+        /// emptied (no slot, no time) and their sum returned; the other entries stay for the enclosing call.
+        /// </summary>
+        private static long TakeDiagnostic(long started)
+        {
+            long sum = 0;
+            for (int n = 0, i = (ringHead - 1 + PendingCap) % PendingCap; n < ringCount; n++, i = (i - 1 + PendingCap) % PendingCap)
+            {
+                if (ringEnd[i] < started) { break; }
+                if (ringSlot[i] == null || !ringSlot[i].Diagnostic) { continue; }
+                sum += ringTook[i];
+                ringSlot[i] = null;
+                ringTook[i] = 0;
+            }
+            return sum;
         }
 
         /// <summary>Puts an ended call on the ring for its enclosing call (overwrites the oldest when full).</summary>

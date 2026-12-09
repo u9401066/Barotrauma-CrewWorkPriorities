@@ -20,8 +20,8 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<int, (Character Patient, WorkOffer Offer)> careOffers = new Dictionary<int, (Character, WorkOffer)>();
         private static readonly List<int> careGone = new List<int>();
 
-        /// <summary>Per urgent patient: since when a free crewmate stood in the same room (NaN: none), when someone last treated them, who.</summary>
-        private static readonly Dictionary<Character, (double FreeSince, double TreatedAt, string Free)> nearWatch = new Dictionary<Character, (double, double, string)>();
+        /// <summary>Per urgent patient: since when a free crewmate stood in the same room (NaN: none), when someone last treated them (NaN: nobody yet), who, and when first seen urgent.</summary>
+        private static readonly Dictionary<Character, (double FreeSince, double TreatedAt, string Free, double FirstSeen)> nearWatch = new Dictionary<Character, (double, double, string, double)>();
 
         /// <summary>Forgets the board's medical state (round start, from Resuscitation.Reset).</summary>
         internal static void ResetBoard()
@@ -130,7 +130,7 @@ namespace CrewWorkPriorities
             {
                 // 2.21.1 (1g): an urgent patient lost while watched leaves its evidence before it is forgotten (Q4 writes the
                 // words in Patients.Lost.cs, Q1 records them).
-                if (gone.IsDead && nearWatch.TryGetValue(gone, out var last) && lostSaid.Add(gone.ID)) { Audit.Lost(gone, Audit.Mechanism.Treat, LostEvidence(gone, last.FreeSince, last.TreatedAt, last.Free)); }
+                if (gone.IsDead && nearWatch.TryGetValue(gone, out var last) && lostSaid.Add(gone.ID)) { Audit.Lost(gone, Audit.Mechanism.Treat, LostEvidence(gone, true, last.FreeSince, last.TreatedAt, last.FirstSeen, last.Free)); }
                 nearWatch.Remove(gone);
             }
             foreach (var p in Character.CharacterList)
@@ -140,8 +140,8 @@ namespace CrewWorkPriorities
                     nearWatch.Remove(p);
                     continue;
                 }
-                // First seen urgent: the clock of "nobody treats them" starts now.
-                if (!nearWatch.TryGetValue(p, out var w)) { w = (double.NaN, now, null); }
+                // First seen urgent: the clock of "nobody treats them" starts now (FirstSeen); TreatedAt only once someone does.
+                if (!nearWatch.TryGetValue(p, out var w)) { w = (double.NaN, double.NaN, null, now); }
                 if (BeingTreated(p)) { w.TreatedAt = now; }
                 var free = FreeNear(p);
                 if (free == null) { w.FreeSince = double.NaN; w.Free = null; }
@@ -187,8 +187,10 @@ namespace CrewWorkPriorities
             var list = new List<string>();
             foreach (var (p, w) in nearWatch)
             {
-                if (double.IsNaN(w.FreeSince) || now - w.FreeSince <= seconds || now - w.TreatedAt <= seconds) { continue; }
-                list.Add($"{p.Name}（{UrgencyOf(p) ?? "危急"}，{Storage.HullName(p.CurrentHull)}）：{w.Free} 在同一間有空 {now - w.FreeSince:0} 秒，{now - w.TreatedAt:0} 秒沒人處理");
+                // Untreated since first seen when nobody ever treated them.
+                double untreated = now - (double.IsNaN(w.TreatedAt) ? w.FirstSeen : w.TreatedAt);
+                if (double.IsNaN(w.FreeSince) || now - w.FreeSince <= seconds || untreated <= seconds) { continue; }
+                list.Add($"{p.Name}（{UrgencyOf(p) ?? "危急"}，{Storage.HullName(p.CurrentHull)}）：{w.Free} 在同一間有空 {now - w.FreeSince:0} 秒，{untreated:0} 秒沒人處理");
             }
             return list;
         }

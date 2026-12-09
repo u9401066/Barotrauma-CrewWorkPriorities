@@ -46,10 +46,11 @@ namespace CrewWorkPriorities
                 return;
             }
             twoNow.Clear();
-            int n = 0;
+            int n = 0, leases = 0;
             foreach (var lease in Leases.All())
             {
                 if (lease == null || lease.Kind != WorkKind.Treat || lease.State == LeaseState.Parked || lease.Bot is not Character holder) { continue; }
+                leases++;
                 var p = PatientOf(lease);
                 if (p == null || p.Removed || p.IsDead) { continue; }
                 n++;
@@ -67,7 +68,8 @@ namespace CrewWorkPriorities
             }
             foreach (var key in twoSeen.Keys.Where(k => !twoNow.Contains(k)).ToList()) { twoSeen.Remove(key); }
             CaregiversWatched = n;
-            Audit.Watched(Audit.Mechanism.Treat, "照顧者監看", n);
+            // The input is the unparked Treat leases: none all round is a calm round; leases without a patient found is miswiring.
+            Audit.Watched(Audit.Mechanism.Treat, "照顧者監看", n, leases);
         }
 
         /// <summary>Who else a path sends to this patient besides the lease's holder, and the path's words.</summary>

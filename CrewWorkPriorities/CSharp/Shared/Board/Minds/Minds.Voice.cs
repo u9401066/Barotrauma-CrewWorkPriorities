@@ -142,7 +142,10 @@ namespace CrewWorkPriorities
                     // 2.21.1 (2b'): no guessed name in the journal either; how many others could is what the decline needed.
                     return Fixes.NoGuess.On ? $"{MindRules.Words(verdict.Reason)}，留給別人" : $"{MindRules.Words(verdict.Reason)}，{Alternative(bot, offer.Key)} 可以去";
                 case MindAct.Reluctant:
-                    string floor = offer.Critical ? "人命或船等不了" : (offer.Needs & WorkNeeds.ForPlayer) != 0 ? "是玩家的事" : "沒有別人";
+                    // The floor that actually made it undeclinable (Leases.Floor's order of reasons; "沒有別人" only when none
+                    // of the offer's own reasons holds, which leaves the missing alternative).
+                    string floor = offer.Critical ? "人命或船等不了" : (offer.Needs & WorkNeeds.ForPlayer) != 0 ? "是玩家的事"
+                        : offer.Floor ? "損管工作，不能推" : offer.Class == WorkClass.Chore ? "雜事不能推" : "沒有別人";
                     return $"{MindRules.Words(verdict.Reason)}，但{floor}";
                 case MindAct.Drafted:
                     return "沒人肯去";

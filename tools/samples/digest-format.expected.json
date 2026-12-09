@@ -4,7 +4,8 @@
   "per_round_perf_lines": [1, 0],
   "perf_max_ms": 52.3,
   "perf_max_slot": "工作板",
-  "exceptions": 2,
-  "problems": 6,
-  "results": 2
+  "exceptions": 101,
+  "problems": 7,
+  "results": 2,
+  "journal": {"心智": 1}
 }

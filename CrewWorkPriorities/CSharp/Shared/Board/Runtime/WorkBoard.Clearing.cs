@@ -85,7 +85,7 @@ namespace CrewWorkPriorities
         /// The bids of the bots that pass the offer's free test; <paramref name="consider"/>: with the mind's term and verdict
         /// (board-solved). Life work nobody bids on while a tether is out is bid on again with the life floor (a tethered bot
         /// refused only by its tether bids: the free test's "someone else could" counts bots the cost then rules out, such as
-        /// the rescuer and the patient; Award's Admit drops the tether of a winner).
+        /// the rescuer and the patient; Award's Admit drops the tether of a winner). Never for a cover request.
         /// </summary>
         private static void Bid(in WorkOffer offer, KindSpec spec, IReadOnlyList<Character> bots, bool consider)
         {
@@ -93,7 +93,8 @@ namespace CrewWorkPriorities
             try { need = spec.NeedOf?.Invoke(offer) ?? FreeNeed.For(offer); }
             catch (Exception e) { Strike(offer.Key.Kind, e); return; }
             int made = BidWith(offer, spec, bots, consider, need);
-            if (consider && made == 0 && offer.Class == WorkClass.Life && Leases.TetherCount > 0) { BidWith(offer, spec, bots, consider, need.With(FreeFlags.LifeFloor)); }
+            // A cover request (Life with coverclass) saves no life by itself: the one asking goes anyway, so no life floor.
+            if (consider && made == 0 && offer.Class == WorkClass.Life && offer.Key.Kind != WorkKind.Cover && Leases.TetherCount > 0) { BidWith(offer, spec, bots, consider, need.With(FreeFlags.LifeFloor)); }
         }
 
         /// <summary>One bidding pass with this need; the number of finite bids (-1: a strike stopped it).</summary>

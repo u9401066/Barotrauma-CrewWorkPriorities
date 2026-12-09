@@ -706,7 +706,7 @@ Used by: App, App/Reports, DamageControl/Dispatch, DamageControl/Fire, Dev, Logi
 
 Uses: Board/Leases, Board/Roster, Board/Runtime, Crew/HomeScope, Crew/Situation, Crew/Speech, DamageControl/Assessment, Domain/Scheduling, Escort/Objective, Foundation/Compatibility, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Logistics/Storage, Medical/Casualty, Medical/FirstAid, Medical/Knowledge, Medical/Neurotrauma, Medical/OutsideRescue, Medical/Triage, Teamwork/Assistance, Work/RosterSweep, Work/Scheduling
 
-Used by: App, App/Reports, Dev, Medical/Briefing, Medical/Casualty, Medical/FirstAid, Medical/Knowledge, Medical/OutsideRescue, Medical/Rounds, Teamwork/Assistance
+Used by: App, App/Reports, DamageControl/Reactor, Dev, Medical/Briefing, Medical/Casualty, Medical/FirstAid, Medical/Knowledge, Medical/OutsideRescue, Medical/Rounds, Teamwork/Assistance
 
 ### Medical/Triage
 
@@ -804,7 +804,7 @@ Used by: App, App/Reports, DamageControl/Assessment, DamageControl/Repairs, Dev
 | `WardenProbe` | A live warden as the smoke check sees it. |  |
 | `WardenRecord` | One line of the warden record. |  |
 
-Uses: Board/Chart, Board/Execution, Board/Feed, Board/Journal, Board/Leases, Board/Roster, Board/Runtime, Combat/Armory, Combat/Turrets, Crew/Awareness, Crew/HomeScope, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Fire, Domain/Fuel, Domain/Scheduling, Escort/Order, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Foundation/Profiles, Logistics/Empties, Logistics/Equipment, Logistics/Storage, Medical/BuddyAid, Medical/Casualty, Medical/OutsideRescue, Navigation/Stuck, Work/RosterSweep, Work/Scheduling
+Uses: Board/Chart, Board/Execution, Board/Feed, Board/Journal, Board/Leases, Board/Roster, Board/Runtime, Combat/Armory, Combat/Turrets, Crew/Awareness, Crew/HomeScope, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Fire, Domain/Fuel, Domain/Scheduling, Escort/Order, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Foundation/Profiles, Logistics/Empties, Logistics/Equipment, Logistics/Storage, Medical/BuddyAid, Medical/Casualty, Medical/OutsideRescue, Medical/Surgery, Navigation/Stuck, Work/RosterSweep, Work/Scheduling
 
 Used by: App, App/Outcomes, App/Reports, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Fire, Dev, Exploration/Hazards, Exploration/SiteWork, Logistics/Departure, Logistics/DivingGear, Logistics/Empties, Logistics/Refuel, Logistics/Upkeep, Navigation/Doorways, Work/Priorities
 

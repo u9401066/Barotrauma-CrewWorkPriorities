@@ -30,6 +30,8 @@ namespace CrewWorkPriorities
         Unfit,
         /// <summary>Its owner released it, handed it to a relief, or a player took it.</summary>
         Handed,
+        /// <summary>The mod's own 2.20.7 rules put its objective at 0 or below (an unusable turret, a medic kept from the guns): not the holder's fault.</summary>
+        Ruled,
     }
 
     /// <summary>The rules on <see cref="EndCause"/> the owners share.</summary>
@@ -37,7 +39,7 @@ namespace CrewWorkPriorities
     {
         /// <summary>
         /// The holder is to blame: a back-off or the owner's own timeout applies (Unknown, NoShow, Stalled, Failed). A reflex,
-        /// an order, more urgent work, unfitness, a hand-over or done work never is.
+        /// an order, more urgent work, the mod's own rules, unfitness, a hand-over or done work never is.
         /// </summary>
         public static bool Penalised(EndCause cause) => cause is EndCause.Unknown or EndCause.NoShow or EndCause.Stalled or EndCause.Failed;
 
@@ -53,6 +55,7 @@ namespace CrewWorkPriorities
             EndCause.Ordered => "玩家命令",
             EndCause.Unfit => "倒下或不適合",
             EndCause.Handed => "交出去了",
+            EndCause.Ruled => "規則不讓做",
             _ => "原因未分類",
         };
     }

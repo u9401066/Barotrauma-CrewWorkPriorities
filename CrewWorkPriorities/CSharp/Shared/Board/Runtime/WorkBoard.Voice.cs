@@ -37,12 +37,16 @@ namespace CrewWorkPriorities
             }
             if (speaker == null)
             {
-                speaker = NearestVoice(first, needFree: true, out float s);
+                // "Nobody can get away, who can go?" is untrue from a bot that could take the task itself: an open offer or a
+                // large crew's unplanned row was never checked for who can do it (the small crew's sequencer did), so there
+                // such a bot doesn't say it.
+                bool unvetted = first.Advisory || Roster.Bots.Count > Settings.SmallCrew;
+                speaker = NearestVoice(first, needFree: true, unvetted, out float s);
                 how = speaker != null ? $"最近的有空的人（走 {s:0} 秒）" : null;
                 by = "有空的人";
                 if (speaker == null)
                 {
-                    speaker = NearestVoice(first, needFree: false, out s);
+                    speaker = NearestVoice(first, needFree: false, unvetted, out s);
                     how = speaker != null ? $"沒有有空的人，最近的沒被命令、在主船上的人（走 {s:0} 秒）" : null;
                     by = "沒被命令的人";
                 }
@@ -54,7 +58,7 @@ namespace CrewWorkPriorities
                 if (silentSet != criticalSet)
                 {
                     silentSet = criticalSet;
-                    Journal.Note(Journal.Hands, $"人手不足那句沒人說：能說話的 bot 都被命令、不在主船上或說不了話（{first.Label}）");
+                    Journal.Note(Journal.Hands, $"人手不足那句沒人說：能說話的 bot 都被命令、不在主船上、說不了話，或自己就能去（{first.Label}）");
                     Audit.Count(Audit.Mechanism.Backlog, "沒人能說");
                 }
                 return;
@@ -107,15 +111,20 @@ namespace CrewWorkPriorities
             return !(Leases.Of(bot) is BoardLease held && held.Class <= WorkClass.Ship);
         }
 
-        /// <summary>The bot nearest the task's room that <see cref="Voices"/> allows (null: none), with its walk.</summary>
-        private static Character NearestVoice(in WorkOffer offer, bool needFree, out float seconds)
+        /// <summary>
+        /// The bot nearest the task's room that <see cref="Voices"/> allows, with its walk (null: none). With
+        /// <paramref name="notAble"/> (a row nobody checked for who can do it) also one that couldn't take the task itself (the
+        /// task's own need, FreeNeed.For, refuses it): else "沒人走得開" would be untrue from its mouth.
+        /// </summary>
+        private static Character NearestVoice(in WorkOffer offer, bool needFree, bool notAble, out float seconds)
         {
             var site = Leases.HullOf(offer.SiteHull);
+            var own = FreeNeed.For(offer);
             Character best = null;
             seconds = float.PositiveInfinity;
             foreach (var bot in Roster.Bots)
             {
-                if (!Voices(bot, needFree)) { continue; }
+                if (!Voices(bot, needFree) || (notAble && Roster.WhyNot(bot, own) == null)) { continue; }
                 float s = site == null ? 0f : HullChart.Seconds(bot, site);
                 if (best == null || s < seconds) { best = bot; seconds = s; }
             }

@@ -107,6 +107,8 @@ namespace CrewWorkPriorities
         internal bool TripBroken;
         /// <summary>The watchdog's shadow line was written for it (once per lease).</summary>
         internal bool StallNoted;
+        /// <summary>Why the watchdog last found it off the way for its work ("先拿裝備"; null: on its way), counted once per change.</summary>
+        internal string DetourWhy;
         /// <summary>The absence budget's shadow count was made for it (once per lease).</summary>
         internal bool BudgetNoted;
 

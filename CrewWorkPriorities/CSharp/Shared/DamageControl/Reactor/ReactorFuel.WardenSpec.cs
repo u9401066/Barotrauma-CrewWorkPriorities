@@ -49,6 +49,9 @@ namespace CrewWorkPriorities
             var watch = WatchOfKey(offer.Key);
             var hull = watch?.Item.CurrentHull;
             if (hull == null || Stuck(bot) || !MayWard(watch, bot)) { return float.PositiveInfinity; }
+            // 2.21.1 (<CareFixes surgeryroster>): a surgeon at work holds no lease, but its hands are busy for minutes: never the
+            // warden then (the life floor just took the tether from it; bidding it back would bounce the reactor's warden).
+            if (CrewWorkPriorities.Fixes.SurgeryRoster.On && Surgery.Operates(bot)) { return float.PositiveInfinity; }
             var v = watch.View;
             float toReactor = HullChart.Seconds(bot, hull);
             if (float.IsInfinity(toReactor)) { return float.PositiveInfinity; }

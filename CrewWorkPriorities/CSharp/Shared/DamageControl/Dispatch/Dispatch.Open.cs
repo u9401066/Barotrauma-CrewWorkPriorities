@@ -49,7 +49,8 @@ namespace CrewWorkPriorities
         /// needed: a job the seal guard defers or players weld needs none; the reactor's quota not taken), and each known fire
         /// no team member holds (damage control or not), is published as an open offer for 3 s with its clock;
         /// the ones published last second and not now are resolved (covered, or gone). "未派的威脅" is watched every second
-        /// (the cases looked at) and sampled (the ones left open) while there is something to look at.
+        /// (the cases looked at, against the threats and fires there were) and sampled (the ones left open) while there is
+        /// something to look at.
         /// </summary>
         private static void PublishOpen()
         {
@@ -77,7 +78,9 @@ namespace CrewWorkPriorities
                 // Watched counts what was looked at (threats and burning rooms), not what was left open: a round where every
                 // threat got a hand isn't "0 looked at"; how many were left open goes to the round's median and max.
                 int looked = count + FireFighting.BurningRooms.Count;
-                Audit.Watched(Audit.Mechanism.Dispatch, "未派的威脅", looked);
+                // The input is every threat and burning room: a calm round has none ("本回合沒有對象"); threats whose jobs
+                // didn't line up (count 0) are flagged as miswired.
+                Audit.Watched(Audit.Mechanism.Dispatch, "未派的威脅", looked, (On ? threats.Count : 0) + FireFighting.BurningRooms.Count);
                 if (looked > 0) { Audit.Sample(Audit.Mechanism.Dispatch, "未派的威脅", openNow.Count); }
             }
             foreach (var key in openKeys)
@@ -100,7 +103,7 @@ namespace CrewWorkPriorities
         private static WorkOffer OpenOffer(DamageControl.Threat t, Job job)
         {
             var hull = t.Hull ?? t.Item?.CurrentHull ?? t.Gaps?.Select(g => g.linkedTo.OfType<Hull>().FirstOrDefault()).FirstOrDefault(h => h != null);
-            int target = t.Item?.ID ?? t.Hull?.ID ?? Submarine.MainSub?.ID ?? 0;
+            int target = OpenTarget(t);
             string where = t.Item != null ? t.Item.Name : Awareness.RoomName(hull);
             string what = job.Duty switch
             {
@@ -114,6 +117,12 @@ namespace CrewWorkPriorities
                 LeaseRules.ClassValue(WorkClass.Ship), clock: float.IsNaN(t.Clock) ? float.PositiveInfinity : t.Clock, siteHull: hull?.ID ?? 0,
                 cls: WorkClass.Ship, needs: job.Duty == Duty.Seal ? WorkNeeds.BothHands | WorkNeeds.Welder : WorkNeeds.None, ttl: 3f, floor: true, advisory: true);
         }
+
+        /// <summary>
+        /// The target of a threat's open offer: its item, else its room, else the main sub (a buoyancy threat has only gaps).
+        /// The clock watch uses the same rule, so it sees one candidate per threat.
+        /// </summary>
+        internal static int OpenTarget(DamageControl.Threat t) => t.Item?.ID ?? t.Hull?.ID ?? Submarine.MainSub?.ID ?? 0;
 
         /// <summary>
         /// A fire no team member holds: "火@引擎室", with the fire's clock (the proxy clock, or 60 s with fireclock off). Its source

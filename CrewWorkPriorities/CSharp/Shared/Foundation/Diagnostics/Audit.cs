@@ -167,17 +167,20 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// A monitor looked at <paramref name="n"/> cases this second ("看了幾件"): a monitor whose count stays 0 for a round is
-        /// reading the wrong data, and the round report says so.
+        /// A monitor looked at <paramref name="n"/> cases this second ("看了幾件") out of <paramref name="inputs"/> its source had
+        /// (negative: the same as n, a monitor whose cases are its source). The round report tells "nothing to look at this
+        /// round" (no input all round: a calm round) from "looked at none of N" (input there, nothing looked at: probably the
+        /// wrong data), so a calm round no longer reads as miswired.
         /// </summary>
-        public static void Watched(string mechanism, string monitor, int n = 1)
+        public static void Watched(string mechanism, string monitor, int n = 1, int inputs = -1)
         {
             if (!Settings.Enabled) { return; }
             try
             {
                 var key = (mechanism ?? "", monitor ?? "");
-                watched.TryGetValue(key, out long total);
-                watched[key] = total + Math.Max(0, n);
+                watched.TryGetValue(key, out var total);
+                int looked = Math.Max(0, n);
+                watched[key] = (total.Looked + looked, total.Inputs + (inputs < 0 ? looked : inputs));
             }
             catch (Exception e) { Failed(e); }
         }

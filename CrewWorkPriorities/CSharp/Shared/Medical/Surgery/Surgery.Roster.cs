@@ -22,9 +22,16 @@ namespace CrewWorkPriorities
         /// <summary>A tether handed over for an operation: its task's key, its label and when (the line is said once someone holds it, or after <see cref="HandoffWait"/>).</summary>
         private static readonly Dictionary<Character, (WorkKey Key, string Label, double At)> handoffs = new Dictionary<Character, (WorkKey, string, double)>();
 
-        /// <summary>Surgery's need: Life work in the patient's room, on the main sub, both hands (orders, wounds and tools stay the site's own gates).</summary>
-        private static FreeNeed SurgeryNeed(Character p) =>
-            FreeNeed.Legacy(float.NaN, FreeClaims.None, FreeFlags.MainSub | FreeFlags.BothHands | FreeFlags.AllowOrdered, p?.CurrentHull, WorkClass.Life);
+        /// <summary>
+        /// Surgery's need: work in the patient's room, on the main sub, both hands (orders, wounds and tools stay the site's own
+        /// gates). Life when <paramref name="life"/> (an urgent operation, a patient with a death clock, one left open), else
+        /// Support: an operation that can wait never reaches the life floor, so it never takes the reactor's warden.
+        /// </summary>
+        private static FreeNeed SurgeryNeed(Character p, bool life) =>
+            FreeNeed.Legacy(float.NaN, FreeClaims.None, FreeFlags.MainSub | FreeFlags.BothHands | FreeFlags.AllowOrdered, p?.CurrentHull, life ? WorkClass.Life : WorkClass.Support);
+
+        /// <summary>The patient has a death clock (Triage: finite seconds to death).</summary>
+        private static bool Dying(Character p) => p != null && !double.IsInfinity(Triage.Of(p).Death) && !double.IsNaN(Triage.Of(p).Death);
 
         /// <summary>
         /// Why this bot isn't free for a surgery site (null: it is): a tether outside the life floor's pass, else the roster
@@ -60,7 +67,7 @@ namespace CrewWorkPriorities
             else
             {
                 BoardLease tether = null;
-                chosen = RosterSweep.PickWithFloor(SurgeryNeed(p), SurgeonSite, need =>
+                chosen = RosterSweep.PickWithFloor(SurgeryNeed(p, plan.Urgent || Dying(p)), SurgeonSite, need =>
                 {
                     foreach (var m in candidates)
                     {
@@ -93,7 +100,7 @@ namespace CrewWorkPriorities
                 return candidates.FirstOrDefault(c => WorldState.IsAvailable(c) && WorldState.HasHands(c, both: true) && Gate(c));
             }
             BoardLease tether = null;
-            var closer = RosterSweep.PickWithFloor(SurgeryNeed(p), CloserSite, need =>
+            var closer = RosterSweep.PickWithFloor(SurgeryNeed(p, life: true), CloserSite, need =>
             {
                 foreach (var c in candidates)
                 {
@@ -126,7 +133,7 @@ namespace CrewWorkPriorities
             bool Able(Character c) => Config.IsManagedBot(c) && WorldState.IsCaregiver(c) && !c.IsIncapacitated;
             // The board not active: no roster to ask, 2.21.0's speaker (cwp_board off speaks as before).
             if (!Fixes.SurgeryRoster.On || !WorkBoard.Active) { return Character.CharacterList.FirstOrDefault(Able); }
-            var need = SurgeryNeed(patient);
+            var need = SurgeryNeed(patient, Dying(patient));
             return Character.CharacterList.FirstOrDefault(c => Able(c) && c != patient && RosterWhyNot(c, need, ReadySite, WorldState.IsAvailable(c) && WorldState.HasHands(c, both: true)) == null)
                 ?? Character.CharacterList.FirstOrDefault(Able);
         }
@@ -144,7 +151,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Once a second: a warden that went to operate says who took its tether's task ("先去開刀，反應爐交給[who]。"), or after
-        /// <see cref="HandoffWait"/> s that it was handed over ("先去開刀，反應爐先交出去。").
+        /// <see cref="HandoffWait"/> s that it was handed over ("先去開刀，反應爐先交出去。"); one that got the task straight back
+        /// says nothing (one console line names the warden's bid).
         /// </summary>
         private static void SayHandoffs(double now)
         {
@@ -153,9 +161,16 @@ namespace CrewWorkPriorities
             {
                 var next = Leases.Holder(h.Key)?.Bot;
                 bool named = next != null && next != bot;
-                if (!named && now - h.At < HandoffWait) { continue; }
+                if (!named && next != bot && now - h.At < HandoffWait) { continue; }
                 handoffs.Remove(bot);
                 if (bot.Removed || bot.IsDead) { continue; }
+                if (next == bot)
+                {
+                    // The warden's bid gave the tether straight back (it was nearest the reactor): nothing was handed over, nothing to say.
+                    Audit.Count(Audit.Mechanism.Surgery, "交出栓繩又接回");
+                    DebugConsole.NewMessage($"[CWP 手術] {bot.Name} 交出{h.Label}後又接回來了（機制：燃料留守的出價），不說交接", Color.LightBlue);
+                    continue;
+                }
                 string text = named ? Lines.Get("care.surgery.handoff", "先去開刀，反應爐交給[who]。", ("who", next.DisplayName))
                     : Lines.Get("care.surgery.handoff.none", "先去開刀，反應爐先交出去。");
                 Speech.Say(bot, Talk.Report, Topic.Medic, text, $"cwpophandoff{bot.ID}", 60f);

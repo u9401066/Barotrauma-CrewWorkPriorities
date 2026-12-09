@@ -25,7 +25,11 @@ namespace CrewWorkPriorities
         /// <summary>The pairs seen this second (scratch).</summary>
         private static readonly HashSet<(Character, Character, Entity)> sharedNow = new HashSet<(Character, Character, Entity)>();
 
-        /// <summary>The order monitor: a new order starts its clock; 10 s later the bot's current objective is compared once.</summary>
+        /// <summary>
+        /// The order monitor: a new order starts its clock; 10 s later the bot's current objective is compared once. An order at
+        /// priority 0 or less (a standing repair, leak, fire, rescue or pump order with no target) is not counted: its clock
+        /// starts over until it has a target, so only an order with p &gt; 0 taken over by something ranked higher is noted.
+        /// </summary>
         private static void WatchOrders(double now)
         {
             int looked = 0;
@@ -36,6 +40,9 @@ namespace CrewWorkPriorities
                 var order = m?.CurrentOrder;
                 if (order == null || bot.IsIncapacitated || bot.IsUnconscious) { orders.Remove(bot); continue; }
                 if (!orders.TryGetValue(bot, out var o) || o.Order != order) { orders[bot] = (order, now, false); continue; }
+                // A standing loop order with nothing to do (vanilla's AIObjectiveLoop gives itself 0 without a target) can't be
+                // chosen and isn't disobeyed: its 10 s start over once it has a target (p > 0).
+                if (order.Priority <= 0f) { orders[bot] = (order, now, false); continue; }
                 if (o.Checked || now - o.Since < OrderGrace) { continue; }
                 orders[bot] = (order, o.Since, true);
                 var current = m.CurrentObjective;

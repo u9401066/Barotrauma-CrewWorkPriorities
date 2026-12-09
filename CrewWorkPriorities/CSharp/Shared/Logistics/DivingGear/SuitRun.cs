@@ -74,6 +74,8 @@ namespace CrewWorkPriorities
             public Hull Refuge;
             public AIObjectiveAirPocket Pocket;
             public float Seconds, Px, Lethal;
+            /// <summary>The soonest a room on the way to the suit (its own included) turns deadly, at the last commit (+infinity: none).</summary>
+            public float RouteLethal = float.PositiveInfinity;
             public int Switches, Strikes;
             /// <summary>Seconds to the suit at the last check, and when it last got nearer.</summary>
             public float Best = float.PositiveInfinity;
@@ -122,6 +124,21 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static float RouteSeconds(Character c) =>
             c != null && plans.TryGetValue(c, out var p) && p.Suit != null && !float.IsInfinity(p.Seconds) && !float.IsNaN(p.Seconds) ? p.Seconds : float.NaN;
+
+        /// <summary>
+        /// 2.21.1 (G-03): the seconds to spare on the way to the planned suit: the sooner of the suit's room and the rooms on the
+        /// way turning deadly, less the seconds to have it on (NaN: no suit planned). <paramref name="which"/> names the clock
+        /// ("潛水衣所在的房間", "沿路的房間"). A seated gunner may wait at its turret only while this is at least its margin.
+        /// </summary>
+        internal static float SlackSeconds(Character c, out string which)
+        {
+            which = null;
+            if (c == null || !plans.TryGetValue(c, out var p) || p.Suit == null || float.IsNaN(p.Seconds) || float.IsInfinity(p.Seconds)) { return float.NaN; }
+            bool route = p.RouteLethal < p.Lethal;
+            which = route ? "沿路的房間" : "潛水衣所在的房間";
+            float soonest = route ? p.RouteLethal : p.Lethal;
+            return float.IsNaN(soonest) ? float.PositiveInfinity : soonest - p.Seconds;
+        }
 
         /// <summary>The suit run decides for this bot (a suit, or a room to wait in): DivingGear doesn't give up on suits for it.</summary>
         internal static bool Owns(Character c) => On && c != null && plans.TryGetValue(c, out var p) && p.Active;

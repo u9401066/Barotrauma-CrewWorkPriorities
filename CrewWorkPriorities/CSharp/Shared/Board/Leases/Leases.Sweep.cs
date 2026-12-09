@@ -60,7 +60,7 @@ namespace CrewWorkPriorities
             // 2.21.1 (WP9): vanilla's events on the objective (armed again), whether it is selected now, and what ended it by itself.
             Executor.Rearm(lease);
             if (lease.Objective != null && Executor.InCurrent(bot, lease.Objective)) { lease.SelectedAt = now; }
-            if (ObjectiveEnded(lease, spec, manager, now) || Overdrawn(lease, now)) { return; }
+            if (ObjectiveEnded(lease, spec, manager, now) || Overdrawn(lease, manager, ordered, reflex, now)) { return; }
             if (lease.State == LeaseState.Parked)
             {
                 SweepParked(lease, spec, manager, ordered, reflex, now);
@@ -91,7 +91,7 @@ namespace CrewWorkPriorities
             {
                 ParkNow(lease, ParkCause.Absent, $"沒在做（在做 {Doing(manager)}）", null, now);
             }
-            if (lease.Live && lease.State == LeaseState.Travelling) { Watchdog(lease, bot, now); }
+            if (lease.Live && lease.State == LeaseState.Travelling) { Watchdog(lease, bot, manager, now); }
         }
 
         /// <summary>A parked lease's second: its cause's way back (and the holder still free for it), or its expiry.</summary>

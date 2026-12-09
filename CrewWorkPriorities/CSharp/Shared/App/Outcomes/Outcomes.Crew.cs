@@ -87,14 +87,15 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Idle, deliberately simple and without the roster: a conscious managed bot aboard, without an order, whose current
-        /// objective is none or vanilla's idle.
+        /// Idle, deliberately simple and without the roster: a conscious managed bot aboard whose current objective is none or
+        /// vanilla's idle. An order doesn't make it busy by itself: a standing loop order with nothing to do (priority 0) leaves
+        /// vanilla's idle current, and an order being carried out is the current objective itself.
         /// </summary>
         private static bool IsIdle(Character c)
         {
             if (!Config.IsManagedBot(c) || c.IsIncapacitated || c.IsUnconscious || !Aboard(c)) { return false; }
             var m = Manager(c);
-            if (m == null || m.CurrentOrder != null || m.CurrentOrders.Count > 0) { return false; }
+            if (m == null) { return false; }
             return m.CurrentObjective == null || m.CurrentObjective is AIObjectiveIdle;
         }
 

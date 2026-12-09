@@ -150,7 +150,9 @@ namespace CrewWorkPriorities
         /// Admission (LeaseRules.Admit) against the bot's live unparked exclusive or reserve lease and its tether. A tether
         /// asked by a bot that has one already is refused here (one per bot, parked or not). For a new tether the site
         /// seconds are from the current lease's site to the tether's room (is the current work within reach of it); else
-        /// from the offer's site to the tether's room.
+        /// from the offer's site to the tether's room. A task without a room (or a bot without a tether) leaves them at 0, and
+        /// the hull chart never returns NaN (unknown rooms fall back to straight-line distance, unreachable is +∞), so
+        /// 2.21.0's B-03 ("NaN is beyond the leash") doesn't arise on this path (the 2.21.1 draft's nansite switch is gone).
         /// </summary>
         private static AdmitResult Admit(Character bot, in WorkOffer offer, double now, int alternatives)
         {
@@ -175,7 +177,7 @@ namespace CrewWorkPriorities
             }
             else if (tether?.TetherHull != null && site != null) { siteSeconds = HullChart.Seconds(site, tether.TetherHull); }
             return LeaseRules.Admit(offer, current != null, current != null ? current.ToRow() : default, now, ClearingHouse.Horizon,
-                tether != null, tether != null ? tether.ToRow() : default, siteSeconds, alternatives, leash, nanNear: Fixes.NanSite.On);
+                tether != null, tether != null ? tether.ToRow() : default, siteSeconds, alternatives, leash);
         }
 
         /// <summary>

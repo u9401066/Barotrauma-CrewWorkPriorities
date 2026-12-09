@@ -78,6 +78,14 @@ namespace CrewWorkPriorities
 
         internal static Op OpOf(Character p) => p != null && ops.TryGetValue(p, out var op) ? op : null;
 
+        /// <summary>The bot's hands are on an operation now (its surgeon, before it is finished): it holds no lease for it.</summary>
+        internal static bool Operates(Character c)
+        {
+            if (c == null || ops.Count == 0) { return false; }
+            foreach (var op in ops.Values) { if (op.Hands == c && !op.Finished) { return true; } }
+            return false;
+        }
+
         /// <summary>Logged per patient only when the reason changes.</summary>
         internal static void OpNote(Character p, string why)
         {
