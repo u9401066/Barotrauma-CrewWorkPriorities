@@ -1,6 +1,9 @@
-// contract 2.21.1 (base commit). Owner after fan-out: Q1 audit & observability. The base only connects the three calls (the
-// round start and end hooks in CrewWorkPrioritiesPlugin, the 1 Hz tick after WorkBoard.Compute in Wiring); Q1 fills them
-// in this folder (Outcomes.Round.cs, Outcomes.Clocks.cs, Outcomes.Losses.cs …).
+// contract 2.21.1 (base commit), filled by Q1: the three calls are connected by the base (the round start and end hooks in
+// CrewWorkPrioritiesPlugin, the 1 Hz tick after WorkBoard.Compute in Wiring); the monitors are in this folder
+// (Outcomes.Round.cs, Outcomes.Crew.cs, Outcomes.Clocks.cs, Outcomes.Losses.cs, Outcomes.Orders.cs).
+using Barotrauma;
+using System;
+
 namespace CrewWorkPriorities
 {
     /// <summary>
@@ -11,22 +14,69 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Outcomes
     {
-        /// <summary>The module: its round reset (Q1).</summary>
-        internal static Module Register() => new Module("結果監看")
+        /// <summary>The monitors run at most this often (seconds; a forced WorldState refresh doesn't run them twice).</summary>
+        private const double TickGap = 0.9;
+        /// <summary>The mechanism name of the monitors' own "看了幾件" counts.</summary>
+        private const string Monitor = "結果監看";
+
+        /// <summary>Game seconds of the last tick.</summary>
+        private static double lastTick = double.NegativeInfinity;
+        /// <summary>The monitors' perf part (they run inside WorldState's refresh, itself inside a feature's time).</summary>
+        private static Perf.Slot perf;
+
+        /// <summary>
+        /// The module: its round reset. Also connects what the audit (Foundation) can't know by itself: how to describe a crew
+        /// member (leases, orders, objective) for a loss line, and the roster's verdict line in the round report.
+        /// </summary>
+        internal static Module Register()
         {
-            Reset = Reset,
-        };
+            Audit.Describe = Describe;
+            Audit.Report(Audit.Mechanism.Roster, Roster.VerdictReport);
+            return new Module("結果監看")
+            {
+                Reset = Reset,
+            };
+        }
 
-        /// <summary>Once a second, after the work board's tick (Wiring: WorldState.Refreshed): the monitors (1e, 1f). Base: nothing.</summary>
-        public static void Tick() { }
+        /// <summary>
+        /// Once a second, after the work board's tick (Wiring: WorldState.Refreshed): the crew's state, the clock watch (1e),
+        /// the losses and casualties, the orders and the duplicated work (1f), each in its own try (an audit never breaks a tick).
+        /// </summary>
+        public static void Tick()
+        {
+            if (!Audit.On || !Config.IsAuthority || Submarine.MainSub == null) { return; }
+            double now = Timing.TotalTime;
+            if (now - lastTick < TickGap) { return; }
+            lastTick = now;
+            if (!startSaid) { SayStart(force: false); }
+            long started = Perf.Begin();
+            try
+            {
+                Guard("名單", () => ReadCrew(now));
+                Guard("時鐘", () => WatchClocks(now));
+                Guard("傷亡", () => WatchLosses(now));
+                Guard("命令", () => WatchOrders(now));
+                Guard("重複", () => WatchDuplicates(now));
+            }
+            finally { Perf.End(perf ??= Perf.Part("結果監看"), started); }
+        }
 
-        /// <summary>The round started (after every module's reset): the opening line. Base: nothing.</summary>
-        public static void RoundStarted() { }
+        /// <summary>Runs one monitor; an exception is ModLog's ("結果監看：…"), the others still run.</summary>
+        private static void Guard(string what, Action run)
+        {
+            try { run(); }
+            catch (Exception e) { ModLog.Error($"結果監看：{what}", e); }
+        }
 
-        /// <summary>The round ended (LuaCs "roundEnd", before the game clears the round): the closing report. Base: nothing.</summary>
-        public static void RoundEnded() { }
-
-        /// <summary>Round start: forgets the monitors' memory (Q1).</summary>
-        private static void Reset() { }
+        /// <summary>Round start: forgets the monitors' memory.</summary>
+        private static void Reset()
+        {
+            lastTick = double.NegativeInfinity;
+            DevTest.ForgetLive();
+            ResetCrew();
+            ResetClocks();
+            ResetLosses();
+            ResetOrders();
+        }
     }
 }

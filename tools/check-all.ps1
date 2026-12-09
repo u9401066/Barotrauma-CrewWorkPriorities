@@ -7,6 +7,7 @@
 #     names and lengths, summaries) holds, and docs/MODULES.md is up to date
 #  5. lint_cwp.py: static rules for bugs that shipped once
 #  6. every XML file parses
+#  7. digest.py --selftest: the log digest reproduces the known numbers of the committed, de-identified samples
 # Run publicize.ps1 once per game update first: the builds against the installed game use its copy in tools\work\pub,
 # and fail here when that copy is from another game version. Exit code 1 if anything failed.
 . "$PSScriptRoot\env.ps1"
@@ -45,4 +46,10 @@ foreach ($f in Get-ChildItem $ModSource -Recurse -Filter *.xml) {
 }
 "XML files=$(@(Get-ChildItem $ModSource -Recurse -Filter *.xml).Count) bad=$xmlBad"
 if ($xmlBad -gt 0) { $failed++ }
+# 2.21.1: the log digest against its samples (a real 2.20.7 cut, de-identified, and the 2.21.1 line formats).
+foreach ($sample in 'digest-sample', 'digest-format') {
+    $digest = & python -I (Join-Path $PSScriptRoot 'digest.py') --selftest (Join-Path $PSScriptRoot "samples\$sample.txt") (Join-Path $PSScriptRoot "samples\$sample.expected.json") | Select-Object -Last 1
+    "$digest ($sample)"
+    if ($LASTEXITCODE -ne 0 -or $digest -notmatch 'fail=0') { $failed++ }
+}
 if ($failed -gt 0) { "CHECK FAILED ($failed)"; exit 1 } else { "CHECK OK" }

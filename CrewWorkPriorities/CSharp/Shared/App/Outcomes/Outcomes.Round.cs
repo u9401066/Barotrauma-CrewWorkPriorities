@@ -1,0 +1,133 @@
+// 2.21.1 (Q1, 1c): the round's opening line and its closing report.
+using Barotrauma;
+using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// "[CWP 回合] 開始：CWP 2.21.1｜船 …｜bot N、玩家 M｜工作板 …｜心智 強度 …｜2.21.1 修正：…" when the round starts, and at its end
+    /// the "[CWP 回合]" report (duration, live check, losses, exceptions, audit, the providers' lines, the tallies, perf) with
+    /// the pure-ASCII "[CWP RESULT] v=… lc_fail=… lc_none=… lost=… exc=… perf_max=…@… audit=…" as its last line.
+    /// </summary>
+    internal static partial class Outcomes
+    {
+        /// <summary>The package's name in filelist.xml.</summary>
+        private const string PackageName = "Crew Work Priorities";
+
+        /// <summary>The opening line was printed this round.</summary>
+        private static bool startSaid = true;
+        /// <summary>The closing report was printed this round.</summary>
+        private static bool endSaid = true;
+        /// <summary>Game seconds the round started.</summary>
+        private static double startedAt;
+
+        /// <summary>The round started (after every module's reset): the opening line (deferred to the first tick while nobody is spawned yet).</summary>
+        public static void RoundStarted()
+        {
+            startSaid = endSaid = false;
+            startedAt = Timing.TotalTime;
+            if (!Audit.On || !Config.IsAuthority) { startSaid = endSaid = true; return; }
+            SayStart(force: false);
+        }
+
+        /// <summary>Prints the opening line; without <paramref name="force"/> it waits while no bot or player exists yet.</summary>
+        private static void SayStart(bool force)
+        {
+            if (startSaid) { return; }
+            try
+            {
+                int botCount = Character.CharacterList.Count(Config.IsManagedBot);
+                int playerCount = Character.CharacterList.Count(c => PlayerWatch.IsHuman(c) && c.IsOnPlayerTeam);
+                if (!force && botCount + playerCount == 0 && Timing.TotalTime - startedAt < 30.0) { return; }
+                startSaid = true;
+                string sub = Submarine.MainSub?.Info?.Name ?? "沒有";
+                string minds = Minds.Strength.ToString("0.00", CultureInfo.InvariantCulture);
+                Print($"[CWP 回合] 開始：CWP {Version()}｜船 {sub}｜bot {botCount}、玩家 {playerCount}｜工作板 {WorkBoard.ModeLine()}｜心智 強度 {minds}｜{Fixes.Describe()}");
+            }
+            catch (Exception e) { startSaid = true; ModLog.Error("結果監看：回合開始", e); }
+        }
+
+        /// <summary>
+        /// The round ended (LuaCs "roundEnd", before the game clears the round): the live check once more (guarded for an end
+        /// without a sub), then the report lines and the [CWP RESULT] line, once per round. Each part in its own try.
+        /// </summary>
+        public static void RoundEnded()
+        {
+            if (endSaid || !Audit.On || !Config.IsAuthority) { return; }
+            endSaid = true;
+            SayStart(force: true);
+            var lines = new List<string>();
+            string live = Part("自檢", () => Submarine.MainSub == null ? "自檢：沒有潛艇，沒有跑" : "自檢：" + StripTag(BoardConsole.CheckAutomatically()));
+            double seconds = Timing.TotalTime - startedAt;
+            string legacy = Fixes.LegacyRound ? "｜本回合 cwp_board legacy（2.21.1 修正全關）" : "";
+            lines.Add(Part("結束", () => $"結束：CWP {Version()}｜船 {Submarine.MainSub?.Info?.Name ?? "沒有"}｜長 {(int)(seconds / 60)} 分 {(int)(seconds % 60)} 秒｜bot {bots.Count}、玩家 {players.Count}{legacy}"));
+            lines.Add(live);
+            lines.Add(Part("傷亡", () => $"傷亡：死亡 {deaths.Count}（{DeathWords()}）｜倒下 {downs} 次｜記錄的損失 {Audit.LostCount}"));
+            lines.Add(Part("例外", ExceptionLine));
+            lines.Add(Part("稽核", () => $"稽核：{Audit.CategoryLine()}｜監看：{Audit.WatchLine()}{(Audit.OwnErrors > 0 ? $"｜稽核本身出錯 {Audit.OwnErrors} 次" : "")}"));
+            lines.Add(Part("報告", () => { var p = Audit.ProviderLines(); return p.Count == 0 ? "" : "報告：" + string.Join("｜", p); }));
+            lines.Add(Part("計數", () => { string t = Audit.TallyLine(); return t.Length == 0 ? "" : "計數：" + t; }));
+            lines.Add(Part("效能", Perf.RoundLine));
+            foreach (var line in lines.Where(l => !string.IsNullOrEmpty(l))) { Print($"[CWP 回合] {line}"); }
+            Print(Part("RESULT", ResultLine));
+        }
+
+        /// <summary>One part of the report; an exception becomes the part's line and ModLog's count.</summary>
+        private static string Part(string what, Func<string> make)
+        {
+            try { return make() ?? ""; }
+            catch (Exception e)
+            {
+                ModLog.Error($"結果監看：回合報告 {what}", e);
+                return $"{what}：出錯（{e.GetType().Name}）";
+            }
+        }
+
+        /// <summary>The exceptions line: the total, the number of sites and the three busiest ("Dispatch ×12").</summary>
+        private static string ExceptionLine()
+        {
+            if (ModLog.Total == 0) { return "例外：沒有"; }
+            return $"例外：共 {ModLog.Total} 次、{ModLog.Sites} 處｜最多：{string.Join("、", ModLog.Top(3).Select(t => $"{t.Site} ×{t.Count}"))}";
+        }
+
+        /// <summary>The pure-ASCII last line: survives any console encoding, so a pasted log always shows the round's numbers.</summary>
+        private static string ResultLine()
+        {
+            var live = DevTest.LastLive;
+            Perf.RoundMax(out double ms, out string slot);
+            return string.Format(CultureInfo.InvariantCulture, "[CWP RESULT] v={0} lc_fail={1} lc_none={2} lost={3} exc={4} perf_max={5:0.0}@{6} audit={7}{8}",
+                Ascii(Version()), live.Ran ? live.Fail : -1, live.Ran ? live.None : -1, Audit.LostCount, ModLog.Total, ms, slot, Audit.Notes,
+                Fixes.LegacyRound ? " legacy=1" : "");
+        }
+
+        /// <summary>CWP's version from the enabled package ("?": not found).</summary>
+        private static string Version() =>
+            ContentPackageManager.EnabledPackages.All.FirstOrDefault(p => p.Name == PackageName)?.ModVersion ?? "?";
+
+        /// <summary>Only the printable ASCII characters of a text ("?" when none are left).</summary>
+        private static string Ascii(string text)
+        {
+            var kept = new string((text ?? "").Where(ch => ch > ' ' && ch < 127).ToArray());
+            return kept.Length == 0 ? "?" : kept;
+        }
+
+        /// <summary>A line without its leading "[CWP …] " tag.</summary>
+        private static string StripTag(string line)
+        {
+            if (string.IsNullOrEmpty(line) || !line.StartsWith("[")) { return line ?? ""; }
+            int end = line.IndexOf("] ", StringComparison.Ordinal);
+            return end < 0 ? line : line.Substring(end + 2);
+        }
+
+        /// <summary>One report line to the console (light green; the server log keeps it).</summary>
+        private static void Print(string line)
+        {
+            if (string.IsNullOrEmpty(line)) { return; }
+            DebugConsole.NewMessage(line, Color.LightGreen);
+        }
+    }
+}

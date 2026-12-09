@@ -12,20 +12,43 @@ namespace CrewWorkPriorities
     /// 效能 (how much server time CWP takes). Every feature's per-bot hook and the busiest shared patches are timed
     /// (two clock reads each, a few dozen nanoseconds); cwp_perf shows milliseconds per second and the longest single
     /// call per feature since the round started. One frame is 16.7 ms: a long average makes the server slower, a long
-    /// single call shows as a hitch. Too much of either is written to the console once in a while.
+    /// single call shows as a hitch. Too much of either is written to the console once in a while, measured since the
+    /// last such line (2.21.1, 1h), naming the slowest part inside the longest call; the round report prints the round's
+    /// longest call with its part and game time.
     /// </summary>
-    internal static class Perf
+    internal static partial class Perf
     {
+        /// <summary>The module: its round reset.</summary>
         internal static Module Register() => new Module("效能") { Reset = Reset };
 
+        /// <summary>One timed feature (or a part of one).</summary>
         internal sealed class Slot
         {
+            /// <summary>Its name (cwp_perf, the console lines).</summary>
             public readonly string Name;
+            /// <summary>Totals since the warm-up: time, the longest call, calls, calls over <see cref="SlowMs"/>.</summary>
             public long Ticks, MaxTicks, Calls, Slow;
             /// <summary>A part of another slot: listed by cwp_perf, not added to the totals.</summary>
             public bool Detail;
+            /// <summary>
+            /// A diagnostic run (the live check), not a feature: listed by cwp_perf, but never a hitch, never the longest call,
+            /// and its time is taken out of the call it runs inside (it would otherwise be every round's perf_max).
+            /// </summary>
+            public bool Diagnostic;
+            /// <summary>Game seconds of the longest call.</summary>
             public double MaxAt;
+            /// <summary>The slowest part inside the longest call (null: none timed), and its time.</summary>
+            public Slot MaxPart;
+            /// <summary>The time of <see cref="MaxPart"/> in that call.</summary>
+            public long MaxPartTicks;
+            /// <summary>The totals at the last console line (the window's start).</summary>
+            public long WindowTicks0, WindowSlow0;
+            /// <summary>The longest call since the last console line, and its slowest part.</summary>
+            public long WindowMax, WindowPartTicks;
+            /// <summary>The slowest part inside <see cref="WindowMax"/>.</summary>
+            public Slot WindowPart;
 
+            /// <summary>Builds an empty slot.</summary>
             public Slot(string name) { Name = name; }
         }
 
@@ -33,18 +56,45 @@ namespace CrewWorkPriorities
         private const double SlowMs = 8.0;
         /// <summary>Average share of the server's time that gets reported.</summary>
         private const double HighShare = 5.0;
+        /// <summary>Seconds after a console line before the next one.</summary>
         private const double ReportInterval = 600.0;
         /// <summary>The first seconds of a round (first scans, JIT) aren't typical.</summary>
         private const double WarmUp = 20.0;
+        /// <summary>Parts that ended and wait for their enclosing call's end (bounded).</summary>
+        private const int PendingCap = 64;
 
+        /// <summary>Every slot by name.</summary>
         private static readonly Dictionary<string, Slot> slots = new Dictionary<string, Slot>();
+        /// <summary>Milliseconds per stopwatch tick.</summary>
         private static readonly double msPerTick = 1000.0 / Stopwatch.Frequency;
+        /// <summary>
+        /// Calls that ended and wait for the call enclosing them (a ring, oldest overwritten): the slot, its time and its end
+        /// timestamp. Pushed in the order they end, so the ones inside a call are the newest run with ends after its start.
+        /// </summary>
+        private static readonly Slot[] ringSlot = new Slot[PendingCap];
+        /// <summary>The ring's call times.</summary>
+        private static readonly long[] ringTook = new long[PendingCap], ringEnd = new long[PendingCap];
+        /// <summary>The ring's next write position and how many entries it holds.</summary>
+        private static int ringHead, ringCount;
+        /// <summary>Game seconds the measuring started (after the warm-up); NaN before the first update.</summary>
         private static double since = double.NaN;
+        /// <summary>Game seconds the current window started (the last console line, or the warm-up's end).</summary>
+        private static double windowSince;
+        /// <summary>Game seconds of the round's start (the reset).</summary>
+        private static double roundAt;
+        /// <summary>Game seconds of the next check for a console line.</summary>
         private static double nextReport;
+        /// <summary>The warm-up is over.</summary>
         private static bool warm;
 
+        /// <summary>The ring's marker for diagnostic time a call took out and its enclosing calls leave out too (never listed).</summary>
+        private static readonly Slot diagnosticMark = new Slot("（診斷）") { Diagnostic = true };
+
+        /// <summary>The priority patch's time.</summary>
         internal static readonly Slot Priorities = Of("優先度計算（補丁）");
+        /// <summary>The trace's time.</summary>
         internal static readonly Slot Trace = Of("工作追蹤紀錄");
+        /// <summary>The incident log's time.</summary>
         internal static readonly Slot IncidentLog = Of("事件紀錄");
 
         /// <summary>A part of a feature's time (inside one of the other slots).</summary>
@@ -55,45 +105,115 @@ namespace CrewWorkPriorities
             return slot;
         }
 
+        /// <summary>A diagnostic run's slot (the live check): timed on its own and kept out of the features' figures.</summary>
+        internal static Slot Diagnostic(string name)
+        {
+            var slot = Of(name);
+            slot.Diagnostic = true;
+            return slot;
+        }
+
+        /// <summary>The slot of this name (made on first use).</summary>
         internal static Slot Of(string name)
         {
             if (!slots.TryGetValue(name, out var slot)) { slots[name] = slot = new Slot(name); }
             return slot;
         }
 
+        /// <summary>Round start: everything again from zero, after a new warm-up.</summary>
         public static void Reset()
         {
             since = double.NaN;
             warm = false;
             nextReport = 0;
+            roundAt = Timing.TotalTime;
             Clear();
         }
 
+        /// <summary>Zeroes every slot and the window.</summary>
         private static void Clear()
         {
             foreach (var slot in slots.Values)
             {
                 slot.Ticks = slot.MaxTicks = slot.Calls = slot.Slow = 0;
                 slot.MaxAt = 0;
+                slot.MaxPart = slot.WindowPart = null;
+                slot.MaxPartTicks = slot.WindowTicks0 = slot.WindowSlow0 = slot.WindowMax = slot.WindowPartTicks = 0;
             }
+            Array.Clear(ringSlot, 0, PendingCap);
+            ringHead = ringCount = 0;
         }
 
+        /// <summary>A call starts: the timestamp to give to <see cref="End"/>.</summary>
         internal static long Begin() => Stopwatch.GetTimestamp();
 
+        /// <summary>
+        /// A call of <paramref name="slot"/> that started at <paramref name="started"/> ends. A part waits for its enclosing
+        /// call; a top-level call takes the parts (and nested top-level calls) that ended inside it and remembers the slowest
+        /// with its longest calls, then waits itself as a part of whatever call encloses it. A diagnostic run's time (the live
+        /// check) is taken out of every call enclosing it.
+        /// </summary>
         internal static void End(Slot slot, long started)
         {
-            long took = Stopwatch.GetTimestamp() - started;
+            long end = Stopwatch.GetTimestamp();
+            long took = end - started;
+            if (slot.Detail)
+            {
+                slot.Ticks += took;
+                slot.Calls++;
+                if (took * msPerTick >= SlowMs) { slot.Slow++; }
+                if (took > slot.MaxTicks) { slot.MaxTicks = took; slot.MaxAt = Timing.TotalTime; }
+                Push(slot, took, end);
+                return;
+            }
+            Slot part = null;
+            long partTicks = 0, diagnostic = 0;
+            while (ringCount > 0)
+            {
+                int i = (ringHead - 1 + PendingCap) % PendingCap;
+                if (ringEnd[i] < started) { break; }
+                // A diagnostic run inside this call isn't this feature's time (the live check run from the board's tick).
+                if (ringSlot[i] != null && ringSlot[i].Diagnostic) { diagnostic += ringTook[i]; }
+                else if (ringTook[i] > partTicks) { part = ringSlot[i]; partTicks = ringTook[i]; }
+                ringSlot[i] = null;
+                ringHead = i;
+                ringCount--;
+            }
+            took = Math.Max(0L, took - diagnostic);
+            partTicks = Math.Min(partTicks, took);
             slot.Ticks += took;
             slot.Calls++;
+            if (!slot.Diagnostic && took * msPerTick >= SlowMs) { slot.Slow++; }
+            // The diagnostic time goes on up: the calls enclosing this one leave it out too.
+            if (diagnostic > 0) { Push(diagnosticMark, diagnostic, end); }
             if (took > slot.MaxTicks)
             {
                 slot.MaxTicks = took;
                 slot.MaxAt = Timing.TotalTime;
+                slot.MaxPart = part;
+                slot.MaxPartTicks = partTicks;
             }
-            if (took * msPerTick >= SlowMs) { slot.Slow++; }
+            if (took > slot.WindowMax)
+            {
+                slot.WindowMax = took;
+                slot.WindowPart = part;
+                slot.WindowPartTicks = partTicks;
+            }
+            // A feature's call inside another's (the board's tick inside a feature's refresh) is that one's sub-part.
+            Push(slot, took, end);
         }
 
-        /// <summary>Once per bot and second: starts the clock after the warm-up and reports what's too much.</summary>
+        /// <summary>Puts an ended call on the ring for its enclosing call (overwrites the oldest when full).</summary>
+        private static void Push(Slot slot, long took, long end)
+        {
+            ringSlot[ringHead] = slot;
+            ringTook[ringHead] = took;
+            ringEnd[ringHead] = end;
+            ringHead = (ringHead + 1) % PendingCap;
+            if (ringCount < PendingCap) { ringCount++; }
+        }
+
+        /// <summary>Once per bot and second: starts the clock after the warm-up and reports what's too much since the last line.</summary>
         public static void Update()
         {
             double now = Timing.TotalTime;
@@ -102,32 +222,30 @@ namespace CrewWorkPriorities
             {
                 if (now - since < WarmUp) { return; }
                 warm = true;
-                since = now;
+                since = windowSince = now;
                 nextReport = now + 60.0;
                 Clear();
                 return;
             }
             if (now < nextReport) { return; }
             nextReport = now + 60.0;
-            double share = Share(now);
-            long slow = slots.Values.Where(s => !s.Detail).Sum(s => s.Slow);
-            if (share < HighShare && slow < 5) { return; }
+            string line = WindowLine(now);
+            if (line == null) { return; }
             nextReport = now + ReportInterval;
-            var top = slots.Values.Where(s => !s.Detail).OrderByDescending(s => s.Ticks).First();
-            var worst = slots.Values.Where(s => !s.Detail).OrderByDescending(s => s.MaxTicks).First();
-            DebugConsole.NewMessage($"[CWP 效能] CWP 用掉伺服器 {share:0.0}% 的時間（最多的是「{top.Name}」）；單次最長 {worst.MaxTicks * msPerTick:0.0} 毫秒（「{worst.Name}」），" +
-                $"超過 {SlowMs:0} 毫秒的有 {slow} 次。cwp_perf 看各功能", Color.Orange);
+            DebugConsole.NewMessage(line, Color.Orange);
+            StartWindow(now);
         }
 
-        /// <summary>Percent of real time spent (100 = one whole core).</summary>
+        /// <summary>Percent of real time spent since <see cref="since"/> (100 = one whole core).</summary>
         private static double Share(double now) =>
             double.IsNaN(since) || now - since < 1.0 ? 0.0 : slots.Values.Where(s => !s.Detail).Sum(s => s.Ticks) * msPerTick / ((now - since) * 1000.0) * 100.0;
 
+        /// <summary>cwp_status's line.</summary>
         public static string Summary()
         {
             double now = Timing.TotalTime;
             if (!warm) { return "效能：剛開局，還在暖機"; }
-            var worst = slots.Values.OrderByDescending(s => s.MaxTicks).First();
+            var worst = slots.Values.Where(s => !s.Diagnostic).OrderByDescending(s => s.MaxTicks).First();
             return $"效能：平均每秒 {Share(now) * 10.0:0.0} 毫秒（伺服器時間的 {Share(now):0.00}%），單次最長 {worst.MaxTicks * msPerTick:0.0} 毫秒（{worst.Name}）；cwp_perf 看各功能";
         }
 
@@ -143,7 +261,8 @@ namespace CrewWorkPriorities
             foreach (var slot in slots.Values.Where(s => s.Calls > 0).OrderByDescending(s => s.Ticks))
             {
                 double total = slot.Ticks * msPerTick;
-                sb.Append($"\n  {(slot.Detail ? "　└ " : "")}{slot.Name}｜{total / seconds:0.000}｜{slot.Calls}｜{total * 1000.0 / slot.Calls:0.0}｜{slot.MaxTicks * msPerTick:0.00}（開始後 {Math.Max(slot.MaxAt - since, 0):0} 秒）｜{slot.Slow}");
+                string part = slot.MaxPart != null ? $"，其中「{slot.MaxPart.Name}」{slot.MaxPartTicks * msPerTick:0.00}" : "";
+                sb.Append($"\n  {(slot.Detail ? "　└ " : "")}{slot.Name}｜{total / seconds:0.000}｜{slot.Calls}｜{total * 1000.0 / slot.Calls:0.0}｜{slot.MaxTicks * msPerTick:0.00}（開始後 {Math.Max(slot.MaxAt - since, 0):0} 秒{part}）｜{slot.Slow}");
             }
             return sb.ToString();
         }

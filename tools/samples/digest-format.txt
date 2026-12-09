@@ -1,0 +1,20 @@
+[12/10/2026 19:59:58] (synthetic: the 2.21.1 line formats exactly as CWP prints them, to check the digest's parsing; no real names)
+[12/10/2026 20:00:00] [CWP 回合] 開始：CWP 2.21.1｜船 TestSub｜bot 4、玩家 1｜工作板 開（救治、抬人）｜心智 強度 0.50｜2.21.1 修正：交班 結束原因 開、缺席預算 開｜損管 修理／關門用真時鐘 開
+[12/10/2026 20:01:00] [CWP 自檢] 2.21 檢查：通過 80、沒對象 2（顧爐、遠射）、失敗 0
+[12/10/2026 20:03:00] [CWP 交班] 砲位（下右）：Bot1 拿到｜出價最高
+[12/10/2026 20:04:00] [CWP 稽核]【時鐘沒人扛】破洞 2 處@機艙（剩 40 秒；閒著：Bot2；最近的閒人 Bot2 走過去要 30 秒）（機制：損管派工）
+[12/10/2026 20:05:00] [CWP 例外] 結果監看：時鐘（第 1 次）：NullReferenceException Object reference not set to an instance of an object.
+    at CrewWorkPriorities.Outcomes.WatchClocks(Double now)
+[12/10/2026 20:05:00] [CWP 稽核]【例外】結果監看：時鐘：NullReferenceException Object reference not set to an instance of an object.（機制：結果監看：時鐘）
+[12/10/2026 20:06:00] [CWP 例外] 模組「補貨」更新（第 1 次）：InvalidOperationException Collection was modified.
+[12/10/2026 20:07:00] [CWP 效能] 最近 600 秒：CWP 用掉伺服器 1.2% 的時間（最多的是「工作排程與補貨」）；單次最長 47.1 毫秒（「工作排程與補貨」，最慢的子項「補貨：挑下一件」 40.2 毫秒），超過 8 毫秒的有 20 次。cwp_perf 看各功能
+[12/10/2026 20:30:00] [CWP 回合] 結束：CWP 2.21.1｜船 TestSub｜長 30 分 0 秒｜bot 4、玩家 1
+[12/10/2026 20:30:00] [CWP 回合] 自檢：2.21 檢查：通過 81、沒對象 1（遠射）、失敗 0
+[12/10/2026 20:30:00] [CWP 回合] 效能：單次最長 52.3 毫秒（「工作板」，最慢的子項「工作板：求解」 30.1 毫秒，開局後第 900 秒）｜平均每秒 1.20 毫秒（0.12%）｜超過 8 毫秒 3 次
+[12/10/2026 20:30:00] [CWP RESULT] v=2.21.1 lc_fail=0 lc_none=1 lost=0 exc=2 perf_max=52.3@board audit=2
+[12/10/2026 20:31:00] [CWP 回合] 開始：CWP 2.21.1｜船 TestSub｜bot 4、玩家 1｜工作板 開（救治、抬人）｜心智 強度 0.50｜2.21.1 修正：本回合 legacy，全關
+[12/10/2026 20:40:00] [CWP 自檢] 2.21 檢查：通過 70、沒對象 0、失敗 1（名冊；失敗的項目見上面的紅字）
+[12/10/2026 20:40:30] [CWP 稽核] 計數 交班：拒絕 +1（本回合 3）
+[12/10/2026 20:40:40] [CWP 稽核] 計數 顧爐：換棒 +1（本回合 2）
+[12/10/2026 20:41:00] [CWP 回合] 自檢：2.21 檢查：通過 70、沒對象 0、失敗 1（名冊；失敗的項目見上面的紅字）
+[12/10/2026 20:41:00] [CWP RESULT] v=2.21.1 lc_fail=1 lc_none=0 lost=0 exc=0 perf_max=0.0@none audit=0 legacy=1
