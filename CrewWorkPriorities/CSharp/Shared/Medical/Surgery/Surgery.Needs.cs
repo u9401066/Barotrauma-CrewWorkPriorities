@@ -80,7 +80,7 @@ namespace CrewWorkPriorities
         {
             foreach (var m in Character.CharacterList)
             {
-                if (!Config.IsManagedBot(m) || !WorldState.IsCaregiver(m) || !WorldState.IsAvailable(m) || !MedicalKnowledge.HasScanner(m)) { continue; }
+                if (!Config.IsManagedBot(m) || !WorldState.IsCaregiver(m) || !MedicalKnowledge.HasScanner(m) || !ExamFree(m)) { continue; }
                 foreach (var p in Character.CharacterList)
                 {
                     if (InExamReach(m, p)) { examined[p] = now; }

@@ -68,12 +68,11 @@ namespace CrewWorkPriorities
             bool exposed = exposedStates != null && op.Progress.Opened.Any(l => exposedStates.Any(s => v.Get(s, l) > 0.1f));
             if (!exposed || v.Safe)
             {
-                op.UnsafeSince = double.NaN;
+                BackInBed(op);
                 return null;
             }
-            if (op.InPlace) { return "病人醒來了（撐開的部位沒有保護）"; }
-            if (double.IsNaN(op.UnsafeSince)) { op.UnsafeSince = now; }
-            return now - op.UnsafeSince > UnsafeFor ? "病人離開了病床範圍（撐開的部位沒有保護）" : null;
+            // By a bed: the grace and the pull back of <CareFixes bedrange> (Surgery.BedRange.cs).
+            return op.InPlace ? "病人醒來了（撐開的部位沒有保護）" : OutOfBed(op, now);
         }
 
         /// <summary>Carries a usable one (condition above 0).</summary>
@@ -295,6 +294,7 @@ namespace CrewWorkPriorities
             op.Progress.Aborting = why;
             op.Pending = null;
             opAborted++;
+            AuditAbort(op, why);
             DebugConsole.NewMessage($"[CWP 手術] {op.Hands?.Name ?? "?"} 中止替 {op.Patient.Name} 開刀：{why} → 先把打開的部位縫起來（{string.Join("、", op.Progress.Opened.Where(l => !op.Progress.Closed.Contains(l)).Select(LimbName))}）", Color.Orange);
             if (op.Hands != null) { Speech.Say(op.Hands, Talk.Report, Topic.Medic, $"{op.Patient.DisplayName}的手術先停下來（{why}），我先把傷口縫起來。", $"cwpopabort{op.Patient.ID}", 60f, fresh: true); }
         }

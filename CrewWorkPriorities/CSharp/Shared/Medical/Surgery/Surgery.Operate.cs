@@ -67,6 +67,8 @@ namespace CrewWorkPriorities
             opCooldowns.Clear();
             opNotes.Clear();
             toldNoOp.Clear();
+            handoffs.Clear();
+            bedPulls.Clear();
             opStarted = opDone = opAborted = opClosedUp = 0;
             nextOperate = 0;
         }
@@ -99,6 +101,7 @@ namespace CrewWorkPriorities
         private static void Operations(double now, bool start)
         {
             foreach (var op in ops.Values.ToList()) { Watch(op, now); }
+            SayHandoffs(now);
             if (!start || !Settings.Operate || MedicalKnowledge.SurgeryRules == null || now < nextOperate) { return; }
             nextOperate = now + 2.0;
             foreach (var p in Character.CharacterList.ToList())
@@ -175,20 +178,8 @@ namespace CrewWorkPriorities
             }
             double death = Triage.Of(p).Death;
             if (death < 45.0 && !plan.Urgent) { return Refuse(p, $"傷勢預測約 {death:0} 秒，先急救", now, 10.0); }
-            Character chosen = null;
-            OpPlan chosenPlan = null;
-            string best = null;
-            foreach (var m in Character.CharacterList.Where(c => c != p && Config.IsManagedBot(c) && WorldState.IsCaregiver(c) && WorldState.IsAvailable(c))
-                .OrderBy(c => Vector2.DistanceSquared(c.WorldPosition, p.WorldPosition)))
-            {
-                string no = SurgeonGate(m, p, plan, rules, out var restricted);
-                if (no == null)
-                {
-                    (chosen, chosenPlan) = (m, restricted);
-                    break;
-                }
-                best ??= $"{m.Name}：{no}";
-            }
+            // 2.21.1 (7a): the nearest caregiver that passes every gate, through the roster with <CareFixes surgeryroster> (Surgery.Roster.cs).
+            var chosen = PickSurgeon(p, plan, rules, now, out var chosenPlan, out string best);
             if (chosen == null)
             {
                 TellNoOperation(p, plan, best ?? "沒有能開刀的醫官");
@@ -333,10 +324,7 @@ namespace CrewWorkPriorities
             var rules = MedicalKnowledge.SurgeryRules;
             var p = op.Patient;
             if (rules == null || (p.SelectedBy is Character holder && !holder.IsBot)) { return; }
-            var closer = Character.CharacterList.Where(c => c != p && Config.IsManagedBot(c) && WorldState.IsAvailable(c) && !Casualty.IsWounded(c) && WorldState.HasHands(c, both: true) &&
-                    c.AIController is HumanAIController ai && ai.ObjectiveManager.CurrentOrder == null && !ops.Values.Any(o => o.Hands == c && !o.Finished) &&
-                    NtBridge.SurgerySkill(c) >= Math.Max(rules.CloseSkill, Settings.SkillOpen) && RescueGate.ReachableCount(rules.Close, c) > 0)
-                .OrderBy(c => WorldState.IsCaregiver(c) ? 0 : 1).ThenBy(c => Vector2.DistanceSquared(c.WorldPosition, p.WorldPosition)).FirstOrDefault();
+            var closer = PickCloser(p, rules, now);
             if (closer == null)
             {
                 if (now - op.HelpSaid < 60.0) { return; }

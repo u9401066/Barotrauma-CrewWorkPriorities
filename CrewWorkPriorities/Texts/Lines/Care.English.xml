@@ -6,4 +6,7 @@
   <cwpline.care.runner.ok>On it, getting [item].</cwpline.care.runner.ok>
   <cwpline.care.runner.call>[p] is in arrest! Can someone bring [item] from [where]? I'm doing CPR.</cwpline.care.runner.call>
   <cwpline.care.runner.self>Nobody can bring [item], I'm going for it myself. CPR stops for a moment.</cwpline.care.runner.self>
+  <!-- 2.21.1 (7a, <CareFixes surgeryroster>): the reactor warden goes to operate because nobody else can. [who] who takes the reactor over. -->
+  <cwpline.care.surgery.handoff>Off to operate. [who] has the reactor.</cwpline.care.surgery.handoff>
+  <cwpline.care.surgery.handoff.none>Off to operate. I'm handing the reactor over.</cwpline.care.surgery.handoff.none>
 </infotexts>

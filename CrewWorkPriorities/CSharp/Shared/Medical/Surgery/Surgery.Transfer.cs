@@ -201,7 +201,7 @@ namespace CrewWorkPriorities
             float px = Vector2.Distance(job.Patient.WorldPosition, Centre(job.Station));
             string took = double.IsNaN(job.DragStarted) ? $"花了 {now - job.Started:0} 秒" : $"拖了 {now - job.DragStarted:0} 秒（從開始 {now - job.Started:0} 秒）";
             DebugConsole.NewMessage($"[CWP 病床] {job.Patient.Name} 到了病床旁（距床 {px:0} px，{took}／預計 {job.Eta:0} 秒，掉手 {job.LostGrips} 次{how}）", Color.LightGreen);
-            if (job.Need?.Surgical == true && job.Patient.IsIncapacitated && Character.CharacterList.FirstOrDefault(c => Config.IsManagedBot(c) && WorldState.IsCaregiver(c) && !c.IsIncapacitated) is Character medic)
+            if (job.Need?.Surgical == true && job.Patient.IsIncapacitated && ReadySpeaker(job.Patient) is Character medic)
             {
                 // 2.20.7: "ready for surgery" only when someone of ours will operate; otherwise why not (play 12-08: said, then nothing).
                 string cause = job.Need.Cause?.Prefab.Name.Value ?? "傷";

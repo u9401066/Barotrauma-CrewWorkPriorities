@@ -31,6 +31,7 @@ namespace CrewWorkPriorities
             nearWatch.Clear();
             orderWatch.Clear();
             ResetTreat();
+            ResetDuplicates();
         }
 
         /// <summary>
@@ -75,6 +76,7 @@ namespace CrewWorkPriorities
             try
             {
                 WatchNear(now);
+                WatchCaregivers(now);
                 if (OrderWatched) { WatchOrder(now); } else { orderWatch.Clear(); }
             }
             catch (Exception e) { ModLog.Error("Patients.Watch", e); }
@@ -100,7 +102,9 @@ namespace CrewWorkPriorities
                     var p = careOffers[id].Patient;
                     careOffers.Remove(id);
                     bool gone = p == null || p.Removed || p.IsDead;
-                    WorkFeed.Resolve(new WorkKey(WorkKind.Treat, id), gone ? WorkOutcome.Gone : WorkOutcome.Done, gone ? "不在了" : "處理好了");
+                    // 2.21.1 (1g): a death is a loss (recorded once, also outside the near watch), not "gone".
+                    var outcome = LostNow(p) ? WorkOutcome.Lost : gone ? WorkOutcome.Gone : WorkOutcome.Done;
+                    WorkFeed.Resolve(new WorkKey(WorkKind.Treat, id), outcome, outcome == WorkOutcome.Lost ? "死了" : gone ? "不在了" : "處理好了");
                 }
             }
             catch (Exception e) { WorkBoard.Strike(WorkKind.Treat, e); }
@@ -125,7 +129,7 @@ namespace CrewWorkPriorities
             {
                 // 2.21.1 (1g): an urgent patient lost while watched leaves its evidence before it is forgotten (Q4 writes the
                 // words in Patients.Lost.cs, Q1 records them).
-                if (gone.IsDead && nearWatch.TryGetValue(gone, out var last)) { Audit.Lost(gone, Audit.Mechanism.Treat, LostEvidence(gone, last.FreeSince, last.TreatedAt, last.Free)); }
+                if (gone.IsDead && nearWatch.TryGetValue(gone, out var last) && lostSaid.Add(gone.ID)) { Audit.Lost(gone, Audit.Mechanism.Treat, LostEvidence(gone, last.FreeSince, last.TreatedAt, last.Free)); }
                 nearWatch.Remove(gone);
             }
             foreach (var p in Character.CharacterList)
