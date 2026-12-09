@@ -169,7 +169,8 @@ namespace CrewWorkPriorities
             Forget();
             foreach (var lease in ending)
             {
-                SetCause(lease, EndCause.Handed, Audit.Mechanism.Sweep);
+                // The board's reset, not a mechanism acting on one lease: the cause only, no audit count.
+                if (Fixes.LeaseCauses.On) { lease.EndCause = EndCause.Handed; }
                 var spec = Executor.Spec(lease.Kind);
                 try { spec.OnEnd?.Invoke(lease, LeaseEnd.Reset, "重置"); }
                 catch (Exception e) { ModLog.Error($"工作板重置（{WorkKinds.Label(lease.Kind)}）", e); }
@@ -290,6 +291,7 @@ namespace CrewWorkPriorities
             lease.ParkedAt = now;
             lease.Cause = cause;
             if (cause == ParkCause.Absent) { AbsenceBegins(lease); }
+            if (!lease.Arrived) { lease.TripBroken = true; }
             lease.ParkWhy = why ?? "";
             lease.ParkedBy = by;
             Journal.Lease(lease, Journal.VerbParked, why);

@@ -27,6 +27,9 @@ namespace CrewWorkPriorities
         /// <summary>When each bot last handed each task over as stuck (the watchdog or the absence budget, switch on).</summary>
         private static readonly Dictionary<(int Bot, WorkKey Key), double> stalled = new Dictionary<(int, WorkKey), double>();
 
+        /// <summary>Some stuck hand-over is on record (the clearing's cheap guard before it filters its candidates).</summary>
+        internal static bool AnyStalled => stalled.Count > 0;
+
         /// <summary>The bot handed this task over as stuck within <see cref="StalledFor"/> seconds ("換人吧": someone else first).</summary>
         internal static bool StalledRecently(Character bot, WorkKey key) =>
             bot != null && stalled.Count > 0 && stalled.TryGetValue((bot.ID, key), out double at) && Timing.TotalTime - at < StalledFor;
@@ -114,8 +117,13 @@ namespace CrewWorkPriorities
             bool abandoned = !double.IsNaN(watch.AbandonedAt) && now - watch.AbandonedAt >= EventGrace;
             bool completed = !double.IsNaN(watch.CompletedAt) && now - watch.CompletedAt >= EventGrace;
             if (!abandoned && !completed) { return false; }
-            // Vanilla reset it meanwhile (an objective can be revived): it is under way again.
-            if (Executor.Alive(manager, lease.Objective)) { return false; }
+            // Vanilla reset it meanwhile (an objective can be revived): it is under way again; listen afresh (the sweep re-arms).
+            if (Executor.Alive(manager, lease.Objective))
+            {
+                watch.CompletedAt = double.NaN;
+                watch.AbandonedAt = double.NaN;
+                return false;
+            }
             End(lease, LeaseEnd.Expired, abandoned ? "原版放棄了這件工作" : "原版做完了這件工作", silent: false,
                 abandoned ? EndCause.Failed : EndCause.Done, Audit.Mechanism.Vanilla, Journal.VerbEnded);
             return true;
@@ -143,8 +151,12 @@ namespace CrewWorkPriorities
             double sum = LeaseRules.AbsentWithin(lease.AbsentFrom, now, now, window);
             var spells = lease.Absences;
             if (spells == null) { return sum; }
-            spells.RemoveAll(s => s.To < now - window);
-            foreach (var s in spells) { sum += LeaseRules.AbsentWithin(s.From, s.To, now, window); }
+            // Old spells dropped in place (no closure: this runs every second for an absent holder).
+            for (int i = spells.Count - 1; i >= 0; i--)
+            {
+                if (spells[i].To < now - window) { spells.RemoveAt(i); }
+                else { sum += LeaseRules.AbsentWithin(spells[i].From, spells[i].To, now, window); }
+            }
             return sum;
         }
 
@@ -195,12 +207,20 @@ namespace CrewWorkPriorities
             var site = HullOf(lease.Offer.SiteHull);
             if (site == null) { lease.WatchSite = 0; return; }
             float walk = HullChart.Seconds(bot, site);
-            if (lease.WatchSite != site.ID) { SetOut(lease, site.ID, walk, now); return; }
+            if (lease.WatchSite != site.ID)
+            {
+                // The site moved under a lease already measured (not the first look after the grant or a resume).
+                if (lease.WatchSite != 0) { lease.TripBroken = true; }
+                SetOut(lease, site.ID, walk, now);
+                return;
+            }
             travelling++;
             if (float.IsNaN(lease.WalkBest) || walk < lease.WalkBest - Progress) { lease.WalkBest = walk; lease.WalkBestAt = now; }
             float limit = LeaseRules.ArrivalLimit(lease.TravelEta, Fixes.WatchFactor.Value, Fixes.WatchSlack.Value);
             double travelled = now - lease.TravelSince, still = now - lease.WalkBestAt;
             if (!LeaseRules.Stuck(travelled, limit, still, walk, ArriveNear, StillFor)) { return; }
+            // Off and already written: nothing more for this lease (no line built every second).
+            if (!Fixes.Watchdog.On && lease.StallNoted) { return; }
             string seen = $"前往 {travelled:0} 秒（預估 {lease.TravelEta:0} 秒、上限 {limit:0} 秒），{still:0} 秒沒有更近（還有 {walk:0.#} 秒的路）";
             if (!Fixes.Watchdog.On)
             {
@@ -227,7 +247,8 @@ namespace CrewWorkPriorities
         {
             if (lease.Arrived) { return; }
             lease.Arrived = true;
-            if (float.IsNaN(lease.Eta0) || float.IsInfinity(lease.Eta0) || lease.Eta0 < RatioMinEta) { return; }
+            // A trip broken by a park or a moving site measures the pause, not the walk: not sampled.
+            if (lease.TripBroken || float.IsNaN(lease.Eta0) || float.IsInfinity(lease.Eta0) || lease.Eta0 < RatioMinEta) { return; }
             Audit.Sample(Audit.Mechanism.Watchdog, "到達÷預估", (now - lease.GrantedAt) / lease.Eta0);
         }
     }

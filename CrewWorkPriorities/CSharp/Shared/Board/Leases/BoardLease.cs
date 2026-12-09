@@ -103,6 +103,8 @@ namespace CrewWorkPriorities
         internal double WalkBestAt = double.NaN;
         /// <summary>It reached its site once (the arrival ratio is sampled once per lease).</summary>
         internal bool Arrived;
+        /// <summary>The first trip was interrupted (a park, or the site moved) before it arrived: its arrival ratio would measure the pause, not the walk.</summary>
+        internal bool TripBroken;
         /// <summary>The watchdog's shadow line was written for it (once per lease).</summary>
         internal bool StallNoted;
         /// <summary>The absence budget's shadow count was made for it (once per lease).</summary>

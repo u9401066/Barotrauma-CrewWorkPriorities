@@ -50,7 +50,8 @@ namespace CrewWorkPriorities
             {
                 if (e.State == FeedState.Blocked && (planned || wide)) { LastBacklog.Add(new BacklogRow(e.Offer.Key, BacklogStatus.Blocked, 0f, 0, e.Why)); }
             }
-            OpenOffers();
+            // Only for a crew the backlog reports on (a small one, or any with backlogall): a large crew with it off stays 2.21.0's.
+            if (bots.Count > 0 && (bots.Count <= Settings.SmallCrew || wide)) { OpenOffers(); }
             Report(now, bots.Count);
         }
 

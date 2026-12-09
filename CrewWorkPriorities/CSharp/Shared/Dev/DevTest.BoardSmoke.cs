@@ -87,7 +87,8 @@ namespace CrewWorkPriorities
                 if (!l.Live || !Leases.Watches(l) || l.State != LeaseState.Travelling || l.WatchSite == 0 || double.IsNaN(l.TravelSince) || double.IsNaN(l.WalkBestAt)) { continue; }
                 float limit = LeaseRules.ArrivalLimit(l.TravelEta, Fixes.WatchFactor.Value, Fixes.WatchSlack.Value);
                 double travelled = now - l.TravelSince, still = now - l.WalkBestAt - 2.0;
-                if (LeaseRules.Stuck(travelled, limit, still, l.WalkBest, Leases.ArriveNear, Leases.StillFor))
+                // The walk now is at least WalkBest − Progress (anything shorter would have been progress): the watchdog's test surely holds.
+                if (LeaseRules.Stuck(travelled, limit, still, l.WalkBest - Leases.Progress, Leases.ArriveNear, Leases.StillFor))
                 {
                     stuck.Add($"{l.Bot?.Name ?? "?"} 的 {l.Label}：前往 {travelled:0} 秒（上限 {limit:0} 秒），{still + 2.0:0} 秒沒有更近");
                 }

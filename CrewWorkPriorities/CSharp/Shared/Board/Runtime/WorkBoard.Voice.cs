@@ -16,6 +16,8 @@ namespace CrewWorkPriorities
         private static readonly HashSet<WorkKey> saidKeys = new HashSet<WorkKey>();
         /// <summary>When "[left]我先放著" was last said.</summary>
         private static double leftAt = double.NegativeInfinity;
+        /// <summary>The critical set nobody could say (its journal line written once).</summary>
+        private static string silentSet = "";
 
         /// <summary>
         /// Says the line for the first critical task: late (in the forecast with a scheduled bot) by that bot, else by a free bot
@@ -46,14 +48,20 @@ namespace CrewWorkPriorities
                 }
                 main = Lines.Get("board.nobody", "[first]沒人走得開，誰能去？", ("first", Spoken(first)));
             }
-            saidCritical = criticalSet;
-            saidAt = now;
             if (speaker == null)
             {
-                Journal.Note(Journal.Hands, $"人手不足那句沒人說：能說話的 bot 都被命令、不在主船上或說不了話（{first.Label}）");
-                Audit.Count(Audit.Mechanism.Backlog, "沒人能說");
+                // Not marked said (as 2.21.0 without a speaker): tried again next second, so a bot free later still says it; the line once per set.
+                if (silentSet != criticalSet)
+                {
+                    silentSet = criticalSet;
+                    Journal.Note(Journal.Hands, $"人手不足那句沒人說：能說話的 bot 都被命令、不在主船上或說不了話（{first.Label}）");
+                    Audit.Count(Audit.Mechanism.Backlog, "沒人能說");
+                }
                 return;
             }
+            saidCritical = criticalSet;
+            saidAt = now;
+            silentSet = "";
             bool fresh = critical.Any(o => !saidKeys.Contains(o.Key));
             bool left = fresh && now - leftAt >= Fixes.LeftGap.Value;
             saidKeys.Clear();
@@ -119,6 +127,7 @@ namespace CrewWorkPriorities
         {
             saidKeys.Clear();
             leftAt = double.NegativeInfinity;
+            silentSet = "";
         }
     }
 }

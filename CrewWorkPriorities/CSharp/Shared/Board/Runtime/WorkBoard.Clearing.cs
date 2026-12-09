@@ -108,7 +108,7 @@ namespace CrewWorkPriorities
                 catch (Exception e) { Strike(key.Kind, e); return -1; }
             }
             // 2.21.1 (4f, 4d): a bot just handed this task over as stuck ("換人吧") isn't bid again while someone else can.
-            if (candidates.Count > 1 && candidates.Exists(b => !Leases.StalledRecently(b, key))) { candidates.RemoveAll(b => Leases.StalledRecently(b, key)); }
+            if (Leases.AnyStalled && candidates.Count > 1 && candidates.Exists(b => !Leases.StalledRecently(b, key))) { candidates.RemoveAll(b => Leases.StalledRecently(b, key)); }
             rowsNow.Clear();
             int made = 0;
             foreach (var bot in candidates)
