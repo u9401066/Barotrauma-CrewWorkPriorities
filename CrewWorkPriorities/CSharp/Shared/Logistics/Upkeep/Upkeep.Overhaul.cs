@@ -31,6 +31,8 @@ namespace CrewWorkPriorities
             public Item Item;
             public float From, Last;
             public double Started, LastProgress;
+            /// <summary>2.21: its Errand lease expired (the bot hasn't been at it for the class's limit): put down like a stalled one.</summary>
+            public bool Lapsed;
         }
 
         private static readonly Dictionary<Character, Job> overhauls = new Dictionary<Character, Job>();
@@ -79,9 +81,17 @@ namespace CrewWorkPriorities
             if (c?.AIController is not HumanAIController ai) { return "不是 bot"; }
             var manager = ai.ObjectiveManager;
             skill = item.Repairables.Average(r => r.DegreeOfSuccess(c));
-            bool ordered = manager.CurrentOrder != null || manager.ForcedOrder != null || Escort.HasActiveOrders(manager);
-            bool busy = Casualty.IsWounded(c) || FireFighting.IsAssigned(c) || BuddyAid.IsHelping(c) || ReactorFuel.IsRefueling(c) || overhauls.ContainsKey(c);
-            float current = busy ? float.MaxValue : manager.CurrentObjective is AIObjectiveIdle ? 0f : manager.CurrentObjective?.Priority ?? 0f;
+            // 2.21: the common part (managed, able, orders, fire team, helping, refuelling, busy above the overhaul) through the
+            // roster; a device in our station is far work for a tethered bot. The rest of the old test below, unchanged.
+            var o = manager.CurrentObjective;
+            bool legacy = Config.IsManagedBot(c) && c.IsBot && WorldState.IsAble(c) && !Escort.HasActiveOrders(manager) && !FireFighting.IsAssigned(c) &&
+                !BuddyAid.IsHelping(c) && !ReactorFuel.IsRefueling(c) && !(o != null && o is not AIObjectiveIdle && o.Priority >= Settings.OverhaulPriority);
+            bool inStation = item.Submarine == HomeScope.Station;
+            var need = FreeNeed.Legacy(Settings.OverhaulPriority, FreeClaims.FireTeam | FreeClaims.Buddy | FreeClaims.Refueling,
+                inStation ? FreeFlags.Far : FreeFlags.None, inStation ? null : item.CurrentHull);
+            if (!RosterSweep.Free(c, need, "Upkeep.PickOverhauler", legacy)) { return "有命令、在忙或走不開"; }
+            bool ordered = manager.CurrentOrder != null || manager.ForcedOrder != null;
+            float current = Casualty.IsWounded(c) || overhauls.ContainsKey(c) ? float.MaxValue : float.NegativeInfinity;
             if (Managed.Active(manager, out var info) != null) { current = System.Math.Max(current, Managed.PriorityFor(info)); }
             bool repairJob = RepairJobs(manager, item).Any();
             bool reachable = c.Submarine != null && item.Submarine != null && (c.Submarine == item.Submarine || c.Submarine.IsConnectedTo(item.Submarine));
@@ -89,8 +99,7 @@ namespace CrewWorkPriorities
             string gate = !reachable ? "走不到那艘" : !AIObjectiveRepairItems.ViableForRepair(item, c, ai, false, true) ? "原版不讓這個人修（不能操作、房間有火或敵人）"
                 : item.Submarine == HomeScope.Station
                 ? HomeScope.WhyNotAt(c, item.Submarine, HomeWork.Repair, false, quiet: true) is string why ? $"哨站：{why}" : null : null;
-            return OverhaulBotWhyNot(Config.IsManagedBot(c) && c.IsBot, WorldState.IsAble(c) && HomeScope.Available(c), HomeScope.IsAtHome(c), ordered, current,
-                Settings.OverhaulPriority, skill, repairJob, gate);
+            return OverhaulBotWhyNot(true, HomeScope.Available(c), HomeScope.IsAtHome(c), ordered, current, Settings.OverhaulPriority, skill, repairJob, gate);
         }
 
         /// <summary>The bot's own (not ordered) repair jobs that take this device (vanilla's mechanical/electrical split).</summary>
@@ -169,6 +178,11 @@ namespace CrewWorkPriorities
                 return;
             }
             Log($"{bot.Name} 去整修 {Label(item)} {item.ConditionPercentage:0}%（停靠中不會損耗，補到 100%）", Color.LightBlue);
+            var job = overhauls[bot];
+            // 2.21: an Errand lease, present while the bot's repair job is at this device.
+            RosterSweep.Claim(bot, ErrandSource.Overhaul, item.ID, $"整修@{item.Name}", "Upkeep", WorkClass.Upkeep, item.CurrentHull, null,
+                held: () => overhauls.TryGetValue(bot, out var j) && j == job, lapse: () => job.Lapsed = true,
+                working: () => manager.CurrentObjective is AIObjectiveRepairItems loop && loop.CurrentSubObjective is AIObjectiveRepairItem r && r.Item == item);
         }
 
         /// <summary>An overhaul under way: done at full, or given up (the bot is gone, ordered, stalled, too long, the gate).</summary>
@@ -201,6 +215,7 @@ namespace CrewWorkPriorities
             if (bot.Removed || bot.IsDead || !WorldState.IsAble(bot)) { why = "無法行動"; }
             else if (manager == null || manager.CurrentOrder != null || manager.ForcedOrder != null) { why = "接到命令"; }
             else if (now - job.LastProgress > OverhaulStall) { why = $"{OverhaulStall:0} 秒沒有進展（在做：{Managed.Describe(manager.CurrentObjective)}）"; }
+            else if (job.Lapsed) { why = $"一直在做別的，租約逾時（在做：{Managed.Describe(manager.CurrentObjective)}）"; }
             else if (now - job.Started > OverhaulLimit)
             {
                 why = $"超過 {OverhaulLimit:0} 秒";

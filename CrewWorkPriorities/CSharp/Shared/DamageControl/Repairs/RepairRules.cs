@@ -98,7 +98,8 @@ namespace CrewWorkPriorities
                 var manager = __instance.objectiveManager;
                 if (manager == null || !Config.IsManagedBot(__instance.character) || manager.IsOrder(__instance)) { return; }
                 if (DamageControl.WaitsForPumps(item) || DamageControl.IsDeferred(item, __instance.character) || Dispatch.KeepsOffReactor(__instance.character, item) ||
-                    FireSafety.ShutIn(item.CurrentHull) || !Dispatch.MayRepairAt(__instance.character, item)) { __result = false; }
+                    FireSafety.ShutIn(item.CurrentHull) || !Dispatch.MayRepairAt(__instance.character, item) ||
+                    Roster.TetherBlocks(__instance.character, item.CurrentHull)) { __result = false; }
             }
             catch (Exception e) { ModLog.Error("RepairItems.IsValidTarget", e); }
         }

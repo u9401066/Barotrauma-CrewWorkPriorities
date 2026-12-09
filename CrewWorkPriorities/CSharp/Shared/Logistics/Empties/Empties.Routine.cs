@@ -78,16 +78,10 @@ namespace CrewWorkPriorities
                 if (item != null && !item.Removed && seen.Add(item) && !Skipped(item, now)) { list.Add((item, from)); }
             }
             // Refilled at the other place, or stuck there on a shelf that stopped.
-            foreach (var pair in HomeScope.RecordList())
-            {
-                var item = pair.Key;
-                if (item.Removed || item.Container == null || !Storage.IsRefillable(item, out bool battery) || !Storage.IsRefillerKind(item.Container, battery)) { continue; }
-                if (!HomeScope.IsHome(item.Container.Submarine) || !Away(item, item.Container)) { continue; }
-                if (RefilledAway(item) || !Storage.RefillerWorks(item.Container)) { Add(item, Source.Away); }
-            }
+            foreach (var item in DueBack()) { Add(item, Source.Away); }
             foreach (var c in Character.CharacterList)
             {
-                if (c.Removed || c.IsDead || !c.IsBot || !Config.IsManagedBot(c) || !HomeScope.IsAtHome(c) || c.Inventory is not CharacterInventory) { continue; }
+                if (!PocketsListed(c)) { continue; }
                 foreach (var item in PocketEmpties(c)) { Add(item, Source.Pocket); }
             }
             foreach (var item in Item.ItemList)
@@ -120,6 +114,23 @@ namespace CrewWorkPriorities
                 }
             }
             return list;
+        }
+
+        /// <summary>
+        /// The tanks and cells of one home place on the other's shelf or dock that are due back: full, or on a shelf that
+        /// stopped (the routine's first list, and 2.21.0 g5's back trips between rounds).
+        /// </summary>
+        internal static List<Item> DueBack()
+        {
+            var due = new List<Item>();
+            foreach (var pair in HomeScope.RecordList())
+            {
+                var item = pair.Key;
+                if (item.Removed || item.Container == null || !Storage.IsRefillable(item, out bool battery) || !Storage.IsRefillerKind(item.Container, battery)) { continue; }
+                if (!HomeScope.IsHome(item.Container.Submarine) || !Away(item, item.Container)) { continue; }
+                if (RefilledAway(item) || !Storage.RefillerWorks(item.Container)) { due.Add(item); }
+            }
+            return due;
         }
 
         /// <summary>
@@ -194,6 +205,7 @@ namespace CrewWorkPriorities
                 if (bot == null) { return "沒有空著的人"; }
             }
             plan = PlanFor(item, bot, from, kind);
+            NoteNoScrap(item, kind, plan);
             if (plan.Exit == Exit.Storage)
             {
                 pass.Count(Exit.Storage, 1);

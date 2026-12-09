@@ -76,6 +76,8 @@ namespace CrewWorkPriorities
             public double Spent;
             public float Looked;
             public double Started, LastWorked;
+            /// <summary>2.21: its Errand lease expired (the caregiver hasn't been at it for the class's limit): closed like an overdue round.</summary>
+            public bool Lapsed;
         }
 
         private static Round round;
@@ -147,6 +149,7 @@ namespace CrewWorkPriorities
                 DebugConsole.NewMessage($"[CWP 巡房] {round.Medic?.Name} 不能繼續，{medic.Name} 接著巡（還有 {round.Due.Count} 人）", Color.LightBlue);
                 round.Medic = medic;
                 round.Target = null;
+                Claim(round, medic);
             }
             var manager = ai.ObjectiveManager;
             busy = Busy(WorldState.InCombat, WorldState.Boarded, DamageControl.Active, FireFighting.Active, Unfit(medic), Ordered(manager), FirstAidPatients(manager),
@@ -169,10 +172,18 @@ namespace CrewWorkPriorities
                 round.Spent += elapsed;
                 if (GivesUp(round.Spent, Settings.Examine)) { Miss(round.Target, "一直沒追上", now); }
             }
-            if (round != null && Overdue(now - round.LastWorked, now - round.Started))
+            if (round != null && (Overdue(now - round.LastWorked, now - round.Started) || round.Lapsed))
             {
                 Close(busy ?? (working ? "巡太久了" : $"醫官在忙別的：{Managed.Describe(manager.CurrentObjective)}"));
             }
+        }
+
+        /// <summary>2.21: the round as the caregiver's Errand lease, present while its round objective is what it does.</summary>
+        private static void Claim(Round r, Character medic)
+        {
+            var m = (medic.AIController as HumanAIController)?.ObjectiveManager;
+            RosterSweep.Claim(medic, ErrandSource.WardRound, medic.ID, "巡房", "Rounds", WorkClass.Upkeep, null, null,
+                held: () => round == r && r.Medic == medic, lapse: () => r.Lapsed = true, working: () => m?.CurrentObjective is AIObjectiveRounds);
         }
 
         private static void TryStart(Character medic, AIObjectiveManager manager, double now)
@@ -187,8 +198,11 @@ namespace CrewWorkPriorities
             }
             var current = manager.CurrentObjective;
             // Something more important than a round is its job right now (a repair, restocking medicine). Not its standby:
-            // when that no longer holds the round back (StandbyHolds), it steps aside for it.
-            if (current != null && current is not AIObjectiveIdle && current is not AIObjectiveStandBy && current.Priority >= Priority) { return; }
+            // when that no longer holds the round back (StandbyHolds), it steps aside for it. 2.21: through the roster (the
+            // orders, the caregiver's fitness and its place are Busy's, above); a round walks to everyone: far for a tethered bot.
+            bool legacy = !(current != null && current is not AIObjectiveIdle && current is not AIObjectiveStandBy && current.Priority >= Priority);
+            var need = FreeNeed.Legacy(Priority, FreeClaims.None, FreeFlags.Far | FreeFlags.MainSub | FreeFlags.IdleLikeIsFree | FreeFlags.AllowOrdered);
+            if (!RosterSweep.Free(medic, need, "Rounds.TryStart", legacy)) { return; }
             bool midChore = current is AIObjectiveLoadItems || current is AIObjectiveCleanupItems || current is AIObjectiveCleanupItem;
             if (!midChore) { choreSince = double.NaN; }
             else if (double.IsNaN(choreSince)) { choreSince = now; }
@@ -203,7 +217,9 @@ namespace CrewWorkPriorities
             DebugConsole.NewMessage($"[CWP 巡房] {medic.Name} 開始巡房：要看 {due.Count} 人（{string.Join("、", due.Take(8).Select(c => c.Name))}{(due.Count > 8 ? "…" : "")}）" +
                 (scans ? "，帶著能用的健康掃描器" : "，沒有能用的健康掃描器，只看外表看得出來的"), Color.LightBlue);
             NextTarget(round, now);
-            if (round != null) { manager.AddObjective(new AIObjectiveRounds(medic, manager)); }
+            if (round == null) { return; }
+            manager.AddObjective(new AIObjectiveRounds(medic, manager));
+            Claim(round, medic);
         }
 
         /// <summary>

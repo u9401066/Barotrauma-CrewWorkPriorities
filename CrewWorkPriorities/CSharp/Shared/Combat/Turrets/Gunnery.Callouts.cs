@@ -15,6 +15,18 @@ namespace CrewWorkPriorities
             contacts.TryGetValue(enemy, out var contact) && now - contact.Seen <= ContactMemory;
 
         /// <summary>
+        /// The crew knows this hostile now, by the same test the lead and the survey use (a contact seen within the memory;
+        /// with Awareness off, within sonar range of the main sub): far fire flags any known hostile, not only a lead.
+        /// </summary>
+        internal static bool Knows(Character enemy)
+        {
+            if (enemy == null) { return false; }
+            if (Awareness.Enabled) { return Known(enemy, Timing.TotalTime); }
+            var mainSub = Submarine.MainSub;
+            return mainSub != null && Vector2.Distance(enemy.WorldPosition, mainSub.WorldPosition) <= Sonar.DefaultSonarRange;
+        }
+
+        /// <summary>
         /// What the crew sees outside: at a powered sonar or nav terminal everything in its range (passive mode: what
         /// is loud enough to show), at a turret's periscope the turret's reach, outside what is in sight, inside what is
         /// loud and close. New sonar contacts are called out.

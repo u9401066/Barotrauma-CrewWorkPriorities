@@ -38,10 +38,12 @@ namespace CrewWorkPriorities
             if (!Settings.Enabled || !Settings.Reshelve || !Config.Enabled || Settings.ReshelvePriority <= above) { return false; }
             if (moves.Count >= MaxMoves || now < nextScan || moves.Any(m => m.Bot == character)) { return false; }
             if (!WorldState.Holds(Cond.Peace) || DamageControl.Active || WorldState.Boarded) { return false; }
-            if (!WorldState.IsAvailable(character) || character.CurrentHull == null || !HomeScope.IsHome(character.Submarine)) { return false; }
-            if (character.Inventory is not CharacterInventory inv || !HasFreeSlot(inv) || DivingGear.OrderKeepsGear(manager)) { return false; }
             var current = manager.CurrentObjective;
-            if (current != null && current is not AIObjectiveIdle && current.Priority >= Settings.ReshelvePriority) { return false; }
+            // 2.21: the common part through the roster.
+            bool legacy = WorldState.IsAvailable(character) && !(current != null && current is not AIObjectiveIdle && current.Priority >= Settings.ReshelvePriority);
+            if (!RosterSweep.Free(character, FreeNeed.Legacy(Settings.ReshelvePriority, FreeClaims.None, FreeFlags.MainSub | FreeFlags.AllowOrdered), "Storage.TryReshelve", legacy)) { return false; }
+            if (character.CurrentHull == null || !HomeScope.IsHome(character.Submarine)) { return false; }
+            if (character.Inventory is not CharacterInventory inv || !HasFreeSlot(inv) || DivingGear.OrderKeepsGear(manager)) { return false; }
             nextScan = now + (current == null || current is AIObjectiveIdle ? Settings.IdleScan : ScanInterval);
             EnsureMap(now);
             var job = FindMisplaced(character, now);
@@ -58,6 +60,9 @@ namespace CrewWorkPriorities
             job.Started = now;
             moves.Add(job);
             Managed.Add(manager, objective, new ManagedInfo(GearKind.Stow, job.Gather ? $"集中{job.Item.Name}" : $"歸位{job.Item.Name}", Settings.ReshelvePriority, Cond.Peace));
+            // 2.21: an Errand lease. Its expiry is the move's own timeout, now (Storage.Update takes it off with "一直在做…").
+            RosterSweep.Claim(character, ErrandSource.StorageMove, job.Item.ID, $"{(job.Gather ? "集中" : "歸位")}@{job.Item.Name}", "Storage", WorkClass.Upkeep, job.To.Item.CurrentHull,
+                objective, held: () => moves.Contains(job), lapse: () => job.Started = double.NegativeInfinity);
             if (job.Rotate)
             {
                 DebugConsole.NewMessage($"[CWP 收納] 騰位：{character.Name} 把充好的 {job.Item.Name} 從 {job.From.Item.Name} 拿到 {Where(job.To)}（{job.Toward}），空出位置給沒電/沒氣的", Color.LightBlue);

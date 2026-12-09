@@ -23,23 +23,37 @@ namespace CrewWorkPriorities
             var rods = LiveRods(container).ToList();
             var weakest = rods.OrderBy(i => i.ConditionPercentage).FirstOrDefault();
             Measure(watch, weakest, rods.Count, now);
+            NoteContents(watch, now);
             if (jobs.TryGetValue(watch.Item, out var job))
             {
+                // 2.21.0: a rod job (2.20.7's swap, a chore) and a warden never hold one reactor at once.
+                if (watch.View.Published || WardenAt(watch.Item) != null) { StandDown(watch, $"{job.Bot.Name} 正在{job.Objective.What}（照 2.20.7）"); }
                 Follow(watch, job, now);
                 return;
             }
             // A spare reactor nobody fuelled or switched on isn't ours to run; a broken one is a repair job first.
-            if ((!reactor.PowerOn && rods.Count == 0) || watch.Item.Condition <= 0f) { return; }
-            if (now < watch.CooldownUntil || PlayerAt(watch.Item)) { return; }
+            if ((!reactor.PowerOn && rods.Count == 0) || watch.Item.Condition <= 0f)
+            {
+                if (watch.View.Published || WardenAt(watch.Item) != null) { StandDown(watch, "反應爐關著或壞了"); }
+                return;
+            }
+            // 2.21.0: the reactor warden (the board's Fuel kind); while it holds the reactor 2.20.7's swap stays out. Too hot
+            // with a rod to spare comes first: the warden stands down so Relieve takes the surplus out (else a long leftover
+            // stretch would keep the overheating reactor from its relief).
+            FuelPlan made = null;
+            if ((watch.View.Published || WardenAt(watch.Item) != null) && RelieveDue(watch, rods, now)) { StandDown(watch, "過熱，先拿掉多的燃料棒（照 2.20.7）"); }
+            else if (WardenStep(mainSub, watch, now, out made)) { return; }
+            if (now < watch.CooldownUntil || PlayerHere(watch.Item)) { return; }
             if (Relieve(mainSub, watch, rods, now)) { return; }
 
-            var plan = MakePlan(watch);
-            float eta = weakest != null && plan.Rate > 0f ? weakest.ConditionPercentage / plan.Rate : float.PositiveInfinity;
+            var plan = made ?? MakePlan(watch);
+            // 2.20.7's measured percent; with the warden's fixes vanilla's burn in condition points (RodBurn).
+            float eta = weakest != null ? plan.Burn.SecondsOf(weakest) : float.PositiveInfinity;
             string left = weakest == null ? "沒有燃料了"
                 : $"{weakest.Name} 剩 {weakest.ConditionPercentage:0}%" + (float.IsInfinity(eta) ? "" : $"（約 {Math.Max(eta, 0f):0} 秒燒完）");
             string level = $"燃料量 {plan.Total:0}、目前負載需要 {plan.Needed:0}";
             // The other rods carry the load: the weakest burns to 0 where it is (2.20.7: burn down; another would only overheat it).
-            bool enough = weakest != null && (Settings.BurnDown ? !plan.Due && !Lasts(weakest.ConditionPercentage, plan.Rate) : plan.Due && plan.Rest >= plan.Needed);
+            bool enough = weakest != null && (Settings.BurnDown ? !plan.Due && !Lasts(weakest, plan.Burn) : plan.Due && plan.Rest >= plan.Needed);
             if (enough)
             {
                 Once(watch, "enough", $"[CWP 燃料] {Label(watch.Item)} {left}，其餘燃料棒（{plan.Rest:0}）就夠 → 不補，讓它燒到 0（{level}）", Color.LightGray);
@@ -67,6 +81,16 @@ namespace CrewWorkPriorities
                     var speaker = Speech.Anyone(c => Speech.IsJob(c, "engineer"));
                     if (speaker != null) { Speech.Say(speaker, Talk.Help, Topic.Damage, $"{watch.Item.Name}快沒燃料了，船上沒有備用燃料棒！", $"cwpnofuel{watch.Item.ID}", 300f, crew: true); }
                 }
+                else if (bot == null && Fixes && !float.IsInfinity(eta))
+                {
+                    // 2.21.0 (ladder step 4): nobody at all can go: said on the radio with the seconds left.
+                    var speaker = Speech.Anyone(c => Speech.IsJob(c, "engineer")) ?? Speech.Anyone(c => true);
+                    if (speaker != null)
+                    {
+                        Speech.Say(speaker, Talk.Help, Topic.Damage, Lines.Get("fuel.nobody", "反應爐燃料棒約 [n] 秒後燒完，沒人能去換！", ("n", $"{Math.Max(0f, eta):0}")),
+                            $"cwpfuelnobody{watch.Item.ID}", 60f, crew: true);
+                    }
+                }
                 watch.CooldownUntil = now + 5.0;
                 return;
             }
@@ -90,10 +114,10 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Too hot for more than a moment on automatic control, with more rods than the load needs (someone put one in next
-        /// to the others): the rod that can be spared best comes out before the room catches fire.
+        /// 2.20.7's Relieve test (kept in one place): on automatic control, too hot for <see cref="HotTime"/> s with a rod the
+        /// load can spare; keeps the hot timer.
         /// </summary>
-        private static bool Relieve(Submarine mainSub, Watch watch, List<Item> rods, double now)
+        private static bool RelieveDue(Watch watch, List<Item> rods, double now)
         {
             if (!Settings.Relieve || !watch.Reactor.AutoTemp || rods.Count < 2 || !ShipFacts.IsOverheating(watch.Reactor))
             {
@@ -101,7 +125,16 @@ namespace CrewWorkPriorities
                 return false;
             }
             if (double.IsNaN(watch.HotSince)) { watch.HotSince = now; }
-            if (now - watch.HotSince < HotTime) { return false; }
+            return now - watch.HotSince >= HotTime && Surplus(watch.Container, NeededFuel(watch.Reactor.CorrectTurbineOutput + LoadMargin)).Count > 0;
+        }
+
+        /// <summary>
+        /// Too hot for more than a moment on automatic control, with more rods than the load needs (someone put one in next
+        /// to the others): the rod that can be spared best comes out before the room catches fire.
+        /// </summary>
+        private static bool Relieve(Submarine mainSub, Watch watch, List<Item> rods, double now)
+        {
+            if (!RelieveDue(watch, rods, now)) { return false; }
             float total = rods.Sum(i => Heat(watch.Container, i));
             float needed = NeededFuel(watch.Reactor.CorrectTurbineOutput + LoadMargin);
             var extra = Surplus(watch.Container, needed).FirstOrDefault();
@@ -123,7 +156,7 @@ namespace CrewWorkPriorities
         internal static List<Item> Surplus(ItemContainer container, float needed)
         {
             var rods = LiveRods(container).ToList();
-            float rate = watches.TryGetValue(container.Item, out var watch) ? RateFor(watch, Math.Max(rods.Count, 1)) : 0f;
+            var burn = watches.TryGetValue(container.Item, out var watch) ? BurnOf(watch, Math.Max(rods.Count, 1)) : new RodBurn(0f, 0f, false);
             var surplus = new List<Item>();
             while (rods.Count > 1)
             {
@@ -133,7 +166,7 @@ namespace CrewWorkPriorities
                 Item extra = null;
                 if (Settings.BurnDown)
                 {
-                    extra = fits.Where(i => LastingHeat(container, rods.Where(r => r != i), rate) >= needed)
+                    extra = fits.Where(i => LastingHeat(container, rods.Where(r => r != i), burn) >= needed)
                         .OrderBy(i => total - Heat(container, i)).ThenByDescending(i => i.ConditionPercentage).FirstOrDefault();
                 }
                 extra ??= fits.OrderBy(i => total - Heat(container, i)).ThenBy(i => i.ConditionPercentage).First();
@@ -154,11 +187,15 @@ namespace CrewWorkPriorities
                 watch.Rod = rod;
                 watch.SampleAt = now;
                 watch.SampleLevel = rod?.ConditionPercentage ?? 0f;
+                SamplePrediction(watch, restart: true);
                 return;
             }
+            // 2.21.0 smoke S1: vanilla's formula over the same seconds (read-only, nothing decides on it).
+            SamplePrediction(watch, restart: false);
             double dt = now - watch.SampleAt;
             if (dt < SampleTime) { return; }
             float rate = (float)((watch.SampleLevel - rod.ConditionPercentage) / dt);
+            SampleDone(watch, rod, rate);
             if (rate >= 0f && rate <= MaxRate)
             {
                 // Kept per rod at the count it was measured with (two rods burn half as fast each): RateFor rescales it.
@@ -170,7 +207,8 @@ namespace CrewWorkPriorities
             watch.SampleLevel = rod.ConditionPercentage;
         }
 
-        private static bool PlayerAt(Item reactor) =>
+        /// <summary>2.20.7's test for a player at the reactor's controls (the roster's PlayerWatch.AtItem replaces it with the warden's fixes; kept for the roster smoke's comparison).</summary>
+        internal static bool PlayerAt(Item reactor) =>
             Character.CharacterList.Any(c => c.IsPlayer && !c.IsDead && c.SelectedItem == reactor);
 
         private static void Once(Watch watch, string key, string text, Color color)

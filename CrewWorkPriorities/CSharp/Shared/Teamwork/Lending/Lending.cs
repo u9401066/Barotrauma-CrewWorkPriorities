@@ -81,17 +81,19 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Asks for something <paramref name="match"/> fits (called again until it's there or nobody has one).
-        /// <paramref name="surplus"/>: only what the lender has more of than it should carry.
+        /// <paramref name="surplus"/>: only what the lender has more of than it should carry. <paramref name="life"/> (2.21.0 g2,
+        /// with &lt;Resuscitation runner&gt;): a life-saver for a rescuer at CPR, asked in a fight too and brought at the life-saver's
+        /// priority by a crewmate doing anything below it.
         /// </summary>
-        internal static Reply Request(Character borrower, string key, string label, Func<Item, bool> match, double now, bool players = true, bool surplus = false)
+        internal static Reply Request(Character borrower, string key, string label, Func<Item, bool> match, double now, bool players = true, bool surplus = false, bool life = false)
         {
             if (!Settings.Enabled || borrower?.Inventory == null) { return Reply.None; }
             var id = (borrower, key);
             if (loans.TryGetValue(id, out var loan) && (!Over(loan, borrower, now) || Settle(id, loan, now))) { return Reply.Coming; }
-            if (!(refused.TryGetValue(id, out double until) && now < until) && !WorldState.InCombat && !WorldState.Boarded &&
-                FindLender(borrower, match, surplus, out var item) is Character lender && lender.AIController is HumanAIController ai)
+            if (!(refused.TryGetValue(id, out double until) && now < until) && (life || (!WorldState.InCombat && !WorldState.Boarded)) &&
+                FindLender(borrower, match, surplus, out var item, life ? Teamwork.LifeSaverPriority : Busy) is Character lender && lender.AIController is HumanAIController ai)
             {
-                var objective = new AIObjectiveHandOver(lender, ai.ObjectiveManager, item, borrower, Teamwork.SupplyPriority);
+                var objective = new AIObjectiveHandOver(lender, ai.ObjectiveManager, item, borrower, life ? Teamwork.LifeSaverPriority : Teamwork.SupplyPriority);
                 ai.ObjectiveManager.AddObjective(objective);
                 if (ai.ObjectiveManager.Objectives.Contains(objective))
                 {
@@ -171,8 +173,18 @@ namespace CrewWorkPriorities
             return true;
         }
 
-        /// <summary>The nearest crewmate with one it isn't using, and nothing more important to do.</summary>
-        private static Character FindLender(Character borrower, Func<Item, bool> match, bool surplus, out Item item)
+        /// <summary>
+        /// 2.21.0 g2: the nearest crewmate carrying a life-saver it isn't using, doing nothing at <see cref="Teamwork.LifeSaverPriority"/>
+        /// or above (the CPR runner who has one in its pocket: no walk to the cabinet).
+        /// </summary>
+        internal static Character LifeSaverLender(Character borrower, Func<Item, bool> match, out Item item)
+        {
+            item = null;
+            return Settings.Enabled && borrower?.Inventory != null ? FindLender(borrower, match, false, out item, Teamwork.LifeSaverPriority) : null;
+        }
+
+        /// <summary>The nearest crewmate with one it isn't using, and nothing at <paramref name="busy"/> or above to do.</summary>
+        private static Character FindLender(Character borrower, Func<Item, bool> match, bool surplus, out Item item, float busy = Busy)
         {
             item = null;
             Character best = null;
@@ -184,7 +196,7 @@ namespace CrewWorkPriorities
                 if (c.AIController is not HumanAIController ai || Escort.HasActiveOrders(ai.ObjectiveManager) || Casualty.IsWounded(c)) { continue; }
                 if (loans.Values.Any(l => l.Lender == c) || Haul.Of(c) != null || SiteWork.Of(c) != null) { continue; }
                 // Busy with something that matters (it may well need the tool for it).
-                if (ai.ObjectiveManager.CurrentObjective is AIObjective current && current is not AIObjectiveIdle && current.Priority >= Busy) { continue; }
+                if (ai.ObjectiveManager.CurrentObjective is AIObjective current && current is not AIObjectiveIdle && current.Priority >= busy) { continue; }
                 float d = Vector2.DistanceSquared(c.WorldPosition, borrower.WorldPosition);
                 if (d >= bestDistance) { continue; }
                 var theirs = c.Inventory.FindAllItems(i => match(i) && !i.Illegitimate && !InUse(c, i) && (!surplus || IsSurplus(c, i)), recursive: true).FirstOrDefault();

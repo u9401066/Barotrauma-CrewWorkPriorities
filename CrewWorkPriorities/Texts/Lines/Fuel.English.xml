@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.21.0 bot lines (WP8 fuel: the reactor warden). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="English" nowhitespace="false">
+  <cwpline.fuel.grant>I'll mind the reactor's last rod, the next one's ready.</cwpline.fuel.grant>
+  <cwpline.fuel.far>I'm minding the reactor, can't go far.</cwpline.fuel.far>
+  <cwpline.fuel.recall>Rod's nearly out, heading back to swap it.</cwpline.fuel.recall>
+  <cwpline.fuel.called>I've been called away. The reactor's rod runs out in about [n] seconds, can someone mind it?</cwpline.fuel.called>
+  <cwpline.fuel.early>I have to go, so I'm swapping the rod early and putting the rest back.</cwpline.fuel.early>
+  <cwpline.fuel.danger>Not safe now, putting in a full rod; the leftover can burn later.</cwpline.fuel.danger>
+  <cwpline.fuel.relief>[name], the reactor's yours, the next rod is [where].</cwpline.fuel.relief>
+  <cwpline.fuel.nobody>The reactor's rod runs out in about [n] seconds and nobody can swap it!</cwpline.fuel.nobody>
+  <cwpline.fuel.player>[player], the rod has [n] seconds left, I've got the next one.</cwpline.fuel.player>
+  <cwpline.fuel.where.cabinet>in the cabinet</cwpline.fuel.where.cabinet>
+  <cwpline.fuel.where.reactor>by the reactor</cwpline.fuel.where.reactor>
+</infotexts>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.21.0 bot lines (WP8 fuel: the reactor warden). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Traditional Chinese" nowhitespace="true">
+  <cwpline.fuel.grant>最後這根燃料棒我來顧，下一根我準備好了。</cwpline.fuel.grant>
+  <cwpline.fuel.far>我在顧反應爐，走不開。</cwpline.fuel.far>
+  <cwpline.fuel.recall>燃料棒快燒完了，我回去換。</cwpline.fuel.recall>
+  <cwpline.fuel.called>我被叫走了，反應爐燃料棒大約 [n] 秒後燒完，誰去顧一下？</cwpline.fuel.called>
+  <cwpline.fuel.early>要走了，燃料棒我先提早換掉，剩的放回去。</cwpline.fuel.early>
+  <cwpline.fuel.danger>現在不安全，燃料棒先換滿的，剩的之後再燒。</cwpline.fuel.danger>
+  <cwpline.fuel.relief>[name]，反應爐交給你，下一根在[where]。</cwpline.fuel.relief>
+  <cwpline.fuel.nobody>反應爐燃料棒約 [n] 秒後燒完，沒人能去換！</cwpline.fuel.nobody>
+  <cwpline.fuel.player>[player]，燃料棒剩 [n] 秒，下一根在我這。</cwpline.fuel.player>
+  <cwpline.fuel.where.cabinet>櫃子裡</cwpline.fuel.where.cabinet>
+  <cwpline.fuel.where.reactor>反應爐旁邊</cwpline.fuel.where.reactor>
+</infotexts>

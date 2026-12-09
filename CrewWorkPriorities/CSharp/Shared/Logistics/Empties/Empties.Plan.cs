@@ -28,6 +28,10 @@ namespace CrewWorkPriorities
             public Batch Batch;
             public Deconstructor Machine;
             public string Why;
+            /// <summary>2.21.0 g5: no crossing because the sub is about to leave (the line says so).</summary>
+            public bool Leaving;
+            /// <summary>2.21.0 g4: a scrap verdict that found no machine to take it now, and why ("拆了也拿不到東西").</summary>
+            public string NoScrap;
         }
 
         private static Plan Stay(string why) => new Plan { Exit = Exit.None, Why = why };
@@ -49,7 +53,8 @@ namespace CrewWorkPriorities
         {
             if (item == null || bot == null || kind == EmptyKind.Keep) { return Stay("不是空罐"); }
             var place = PlaceFor(item, bot);
-            string why = null;
+            string why = null, noScrap = null;
+            bool leaving = false;
             switch (kind)
             {
                 case EmptyKind.Refill:
@@ -73,6 +78,7 @@ namespace CrewWorkPriorities
                     {
                         var shelf = CrossShelf(item, battery, bot, place, out why);
                         if (shelf != null) { return new Plan { Exit = Exit.Cross, To = shelf, Why = $"{HomeScope.PlaceName(place)}沒有會充的架子" }; }
+                        leaving = why == LeavingWhy;
                     }
                     break;
                 }
@@ -86,23 +92,30 @@ namespace CrewWorkPriorities
                 {
                     var machine = ScrapMachine(item, bot, out why);
                     if (machine != null) { return new Plan { Exit = Exit.Scrap, Machine = machine, To = machine.InputContainer, Why = "拆解機" }; }
+                    noScrap = why;
                     break;
                 }
             }
+            Plan With(Plan p)
+            {
+                p.Leaving = leaving;
+                p.NoScrap = noScrap;
+                return p;
+            }
             // A tank or cell in a cabinet waits there for a shelf (carried into the bin it would only wait there).
-            if (from == Source.Cabinet && kind == EmptyKind.Refill) { return Stay($"{why}，原地等"); }
+            if (from == Source.Cabinet && kind == EmptyKind.Refill) { return With(Stay($"{why}，原地等")); }
             // Waiting: the bin of its place (a spent thing doesn't fill the cabinets of its kind). Storage's gathering and
             // reshelving leave the bin's empties alone (Empties.InBin, Storage.GatherTarget), so it stays there.
             var bin = BinTakes(item, bot, place, out string binWhy);
-            if (bin != null) { return new Plan { Exit = Exit.Bin, To = bin, Why = why }; }
+            if (bin != null) { return With(new Plan { Exit = Exit.Bin, To = bin, Why = why }); }
             if (from == Source.Pocket || from == Source.Floor)
             {
                 // Never left in a pocket: its own cabinet, as tidying would.
                 var home = Storage.HomeFor(item, bot);
-                if (home != null && home.Item != item.Container) { return new Plan { Exit = Exit.Home, To = home, Why = $"{why ?? binWhy}；{Storage.HomeReason(item)}" }; }
-                return Stay($"{why ?? binWhy}；{Storage.HomeReason(item)}");
+                if (home != null && home.Item != item.Container) { return With(new Plan { Exit = Exit.Home, To = home, Why = $"{why ?? binWhy}；{Storage.HomeReason(item)}" }); }
+                return With(Stay($"{why ?? binWhy}；{Storage.HomeReason(item)}"));
             }
-            return Stay(string.Join("；", new[] { why, binWhy }.Where(s => !string.IsNullOrEmpty(s))));
+            return With(Stay(string.Join("；", new[] { why, binWhy }.Where(s => !string.IsNullOrEmpty(s)))));
         }
 
         /// <summary>When a working shelf or dock was last seen at each place (oxygen, battery).</summary>
@@ -128,12 +141,14 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The other home place's working shelf or dock nearest the item that takes it now, while its own place has none
         /// (&lt;Empties cross&gt;, <see cref="HomeScope.MayRefillAt(Item, Item, bool)"/>), that the bot may open and go to.
+        /// 2.21.0 g5: none while the sub is about to leave (<see cref="HomeScope.LeavingSoon"/>): it would sail away.
         /// </summary>
         private static ItemContainer CrossShelf(Item item, bool battery, Character bot, HomePlace own, out string why)
         {
             why = $"{HomeScope.PlaceName(own)}沒有會{(battery ? "充電" : "充氣")}的架子";
             if (!Settings.Cross) { why += "（cross=\"false\"，不到另一處充）"; return null; }
             if (HomeScope.Station == null || !HomeScope.IsHome(HomeScope.Station)) { return null; }
+            if (HomeScope.LeavingSoon) { why = LeavingWhy; return null; }
             ItemContainer best = null;
             float bestDistance = float.MaxValue;
             foreach (var shelf in Storage.Refillers(battery))
@@ -170,18 +185,37 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// An idle deconstructor of the sub that takes the scrap now (on, powered, nothing in its input) and the bot may
-        /// use; never the station's property (<see cref="HomeScope.MaySalvage(HomePlace)"/>).
+        /// use; never the station's property (<see cref="HomeScope.MaySalvage(HomePlace)"/>). Under scrap="safe" also one that
+        /// makes something of this item at its condition (<see cref="MachineYields"/>) and that nobody has selected.
         /// </summary>
         private static Deconstructor ScrapMachine(Item item, Character bot, out string why)
         {
             why = null;
-            if (!HomeScope.MaySalvage(HomeScope.Origin(item, quiet: true))) { why = "是哨站的，不拆"; return null; }
-            var machine = Fabrication.Machines().Decons
+            if (!HomeScope.MaySalvage(HomeScope.SalvageOrigin(item))) { why = StationScrapWhy; return null; }
+            IEnumerable<Deconstructor> machines = Fabrication.Machines().Decons;
+            // 2.21.0 g4 (S3): only a machine that makes something of it at its condition, nobody standing at it; a refusal at the machine waits.
+            bool safe = Settings.Scrap == "safe";
+            if (safe)
+            {
+                if (scrapHeld.TryGetValue(item, out var held) && Timing.TotalTime < held.Until) { why = held.Why; return null; }
+                var yielding = machines.Where(d => MachineYields(item, d.Item)).ToList();
+                if (yielding.Count == 0 && machines.Any()) { why = "拆了也拿不到東西"; return null; }
+                machines = yielding;
+            }
+            var machine = machines
                 .Where(d => !d.IsActive && d.HasPower && d.InputContainer?.Inventory.IsEmpty() == true && d.InputContainer.Inventory.CanBePut(item) &&
-                    d.Item.IsInteractable(bot) && !Armory.IsLocked(d.Item, bot) && !Storage.Unreachable(bot, d.Item))
+                    d.Item.IsInteractable(bot) && !Armory.IsLocked(d.Item, bot) && !Storage.Unreachable(bot, d.Item) && (!safe || UsingMachine(d.Item, bot) == null))
                 .OrderBy(d => Vector2.DistanceSquared(d.Item.WorldPosition, item.WorldPosition)).FirstOrDefault();
-            if (machine == null) { why = "拆解機在忙、沒電或沒有"; }
+            if (machine == null) { why = safe && machines.Any(d => UsingMachine(d.Item, bot) != null) ? "有人在用拆解機" : NoMachineWhy; }
             return machine;
         }
+
+        /// <summary>No deconstructor takes it now (2.20.7's wait, not a safe-rule refusal).</summary>
+        private const string NoMachineWhy = "拆解機在忙、沒電或沒有";
+        /// <summary>The station's property is never scrapped (2.20.7).</summary>
+        private const string StationScrapWhy = "是哨站的，不拆";
+
+        /// <summary>The reason a tank or cell stays on its own side while the departure recall is on.</summary>
+        private const string LeavingWhy = "要開船了，不拿到另一處充";
     }
 }

@@ -45,7 +45,6 @@ namespace CrewWorkPriorities
             public static float SalvageMax = 300f;
             /// <summary>What a player carried is left alone this many seconds after it left their hands.</summary>
             public static float SalvageWait = 300f;
-
             public static void Load(SectionReader r)
             {
                 Use = r.Bool("enabled", true);
@@ -60,6 +59,7 @@ namespace CrewWorkPriorities
                 SalvageWait = r.Float("salvagewait", 300f, 0f, 3600f);
                 LoadLearning(r);
                 LoadDerivation(r);
+                Patients.CaregiversBySkill = r.Choice("caregivers", "profile", "profile", "skill") == "skill"; // 2.21.0: who treats whom on the work board
             }
         }
 

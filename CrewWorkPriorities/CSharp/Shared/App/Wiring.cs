@@ -16,6 +16,8 @@ namespace CrewWorkPriorities
             {
                 TaskSpawner.Reset();
                 MedicalKnowledge.Reset();
+                // cwp_board legacy stays in force for the round although the reload read the file's values.
+                BoardKinds.SettingsReloaded();
             };
 
             // Once a second, from the new situation; the seal guard goes by damage control's clocks (who may seal which
@@ -27,6 +29,9 @@ namespace CrewWorkPriorities
                 SealGuard.Refresh();
                 FireFighting.Refresh();
                 Dispatch.Refresh();
+                // 2.21.0: the work board's decisions last, so they read this second's damage-control jobs, fire teams and seal
+                // guard. Only decisions: Refresh can run inside vanilla's target loops; the board applies them in Heartbeat.
+                WorkBoard.Compute();
             };
 
             WorldState.StaysHostile = Husks.StaysHostile;
@@ -46,6 +51,14 @@ namespace CrewWorkPriorities
             Awareness.CaredPatient = c => Patients.KindOf(c) == PatientKind.Dweller ? Passengers.Reported(c) : Passengers.Settings.Dispatch && Patients.KnownOutsider(c);
             Awareness.CountDwellers = () => Passengers.Settings.Dwellers != DwellerCare.None;
             Speech.Replaced = Kills.Replaces;
+            // 2.21.0: what the roster needs from the features (orders, fitness, reflexes, the 2.20 claims), every kind's
+            // executor spec, and the tether (the reactor warden takes no ordinary station work).
+            RosterClaims.Connect();
+            BoardKinds.Connect();
+            HomeScope.Tethered = Roster.TetherReason;
+            // The journal names CWP's own trips by what they are ("拿 繃帶 給 Carlton"), vanilla's objectives as before.
+            var vanillaWords = Journal.Describe;
+            Journal.Describe = o => o != null && Managed.TryGet(o, out var trip) ? trip.Describe() : vanillaWords(o);
         }
     }
 }

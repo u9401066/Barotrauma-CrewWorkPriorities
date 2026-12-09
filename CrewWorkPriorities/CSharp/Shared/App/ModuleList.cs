@@ -11,8 +11,14 @@ namespace CrewWorkPriorities
     {
         public static IReadOnlyList<Module> Create() => new List<Module>
         {
+            // 2.21.0: the end of a cwp_board legacy round, first: the settings it replaced are back before the others reset.
+            BoardKinds.Register(),
             // 2.20.6: where home is (the sub, and our own station while joined), before every feature that asks it.
             HomeScope.Register(),
+            // 2.21.0: the crew work board (feed, roster, leases, chart, journal; its tick runs last in WorldState.Refreshed)
+            // and the NPCs' minds. No per-bot hook: listed here for their round reset, their settings and the minds' patch.
+            WorkBoard.Register(),
+            Minds.Register(),
 
             // The work: what a bot should be doing, its own wounds, how important each job is.
             TaskSpawner.Register(),
@@ -48,6 +54,8 @@ namespace CrewWorkPriorities
             Gunnery.Register(),
             // What the turrets cover outside (asked before a hostile out there keeps someone aboard).
             FieldsOfFire.Register(),
+            // 2.21.0 (g1): far fire, a seated CWP gunner firing at a known closing hostile beyond vanilla's 35 m.
+            TurretReach.Register(),
             TurretAmmo.Register(),
             AmmoStock.Register(),
             Husks.Register(),

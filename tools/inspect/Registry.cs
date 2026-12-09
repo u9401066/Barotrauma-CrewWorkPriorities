@@ -132,7 +132,7 @@ namespace CwpInspect
             string args = !named.TryGetValue("args", out var list) ? "*" : list.ToString() == "Type.EmptyTypes" ? "" :
                 string.Join(",", list.DescendantNodes().OfType<TypeOfExpressionSyntax>().Select(t => Clr(t.Type) + (t.Parent is MemberAccessExpressionSyntax { Name: { Identifier: { Text: "MakeByRefType" } } } ? "&" : "")));
             var hooks = new List<string>();
-            foreach (var kind in new[] { "prefix", "postfix", "transpiler" })
+            foreach (var kind in new[] { "prefix", "postfix", "transpiler", "finalizer" })
             {
                 if (!named.TryGetValue(kind, out var hook)) { continue; }
                 hooks.Add($"{kind}={Text(hook)}");

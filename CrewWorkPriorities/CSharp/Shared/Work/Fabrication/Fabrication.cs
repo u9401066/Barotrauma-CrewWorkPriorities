@@ -238,7 +238,7 @@ namespace CrewWorkPriorities
         {
             if (item.Removed || item.ParentInventory?.Locked == true || (!salvage && ItemBans.Banned(item.Prefab))) { return false; }
             // The station's property is never an ingredient nor deconstructed (2.20.6 ownership), even carried aboard.
-            if (!HomeScope.MaySalvage(HomeScope.Origin(item, quiet: true))) { return false; }
+            if (!HomeScope.MaySalvage(HomeScope.SalvageOrigin(item))) { return false; }
             if (item.GetRootInventoryOwner() == bot) { return true; }
             if (!InFabricator(item) && !Salvaged(item) && (!Loadout.IsRestockSource(item, bot, evenBanned: salvage) || Armory.IsLocked(item, bot) || NoTake(item))) { return false; }
             // Stored or lying aboard; in our station only what the crew made in its fabricator (2.20.6).
@@ -348,10 +348,13 @@ namespace CrewWorkPriorities
 
         private static bool TryClear(Fabricator fab, Item item, double now)
         {
+            // 2.21: the common part (available, busy at the clearing's rank or above) through the roster, the machine's room as the site.
+            var need = FreeNeed.Legacy(ClearPriority, FreeClaims.None, FreeFlags.MainSub | FreeFlags.AllowOrdered, fab.Item.CurrentHull);
             var bot = Character.CharacterList
-                .Where(c => c.IsBot && Config.IsManagedBot(c) && WorldState.IsAvailable(c) && Loadout.AtHome(c) && c.CurrentHull != null &&
-                    HomeScope.WhyNotAt(c, fab.Item.Submarine, HomeWork.Upkeep, false, quiet: true) == null &&
-                    c.AIController is HumanAIController ai && (ai.ObjectiveManager.CurrentObjective is not AIObjective o || o is AIObjectiveIdle || o.Priority < ClearPriority) &&
+                .Where(c => c.IsBot && Config.IsManagedBot(c) && c.AIController is HumanAIController ai &&
+                    RosterSweep.Free(c, need, "Fabrication.TryClear", WorldState.IsAvailable(c) &&
+                        (ai.ObjectiveManager.CurrentObjective is not AIObjective o || o is AIObjectiveIdle || o.Priority < ClearPriority)) &&
+                    Loadout.AtHome(c) && c.CurrentHull != null && HomeScope.WhyNotAt(c, fab.Item.Submarine, HomeWork.Upkeep, false, quiet: true) == null &&
                     c.Inventory is CharacterInventory inv && inv.CanBePut(item) && fab.Item.IsInteractable(c))
                 .OrderBy(c => Vector2.DistanceSquared(c.WorldPosition, fab.Item.WorldPosition)).FirstOrDefault();
             if (bot?.AIController is not HumanAIController bai) { return false; }
@@ -359,7 +362,11 @@ namespace CrewWorkPriorities
             var objective = new AIObjectiveGetItem(bot, item, manager, equip: false) { MustBeSpecificItem = true, AllowStealing = false, SpeakIfFails = false };
             Managed.Add(manager, objective, new ManagedInfo(GearKind.Craft, $"取出{item.Name}", ClearPriority, Cond.Peace));
             if (!manager.Objectives.Contains(objective)) { return false; }
-            clearing = new Clearing { Bot = bot, Objective = objective, Item = item, Started = now };
+            var started = new Clearing { Bot = bot, Objective = objective, Item = item, Started = now };
+            clearing = started;
+            // 2.21: an Errand lease; its expiry is the clearing's own timeout, now.
+            RosterSweep.Claim(bot, ErrandSource.Clearing, fab.Item.ID, $"清製造機@{fab.Item.Name}", "Fabrication", WorkClass.Upkeep, fab.Item.CurrentHull, objective,
+                held: () => clearing == started, lapse: () => started.Started = double.NegativeInfinity);
             DebugConsole.NewMessage($"[CWP 製造] {bot.Name}：{fab.Item.Name} 的輸出格放著 {item.Name} {now - seenInOutput[item]:0} 秒沒人拿，擋住要做的東西 → 取出來收好", Color.LightBlue);
             return true;
         }

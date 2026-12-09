@@ -31,6 +31,7 @@ namespace CwpInspect
             public readonly Dictionary<string, string> About = new Dictionary<string, string>();
             public readonly Dictionary<string, string> Allowed = new Dictionary<string, string>();
             public readonly Dictionary<string, string> Long = new Dictionary<string, string>();
+            public readonly Dictionary<string, string> Pure = new Dictionary<string, string>();
             public readonly HashSet<string> Used = new HashSet<string>();
             public int Lines = int.MaxValue;
 
@@ -53,6 +54,7 @@ namespace CwpInspect
                         case "allow": Allowed[$"{words[1]} {words[2]}"] = note; break;
                         case "long": Long[words[1]] = note; break;
                         case "lines": Lines = int.Parse(words[1]); break;
+                        case "pure": Pure[words[1]] = note; break;
                         default: throw new InvalidDataException("structure.txt: " + line);
                     }
                 }
@@ -72,6 +74,7 @@ namespace CwpInspect
             var errors = compilation.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error).ToList();
             if (errors.Count > 0) { problems.Add($"doesn't compile ({errors.Count}): {errors[0]}"); }
 
+            var impure = new SortedSet<string>(StringComparer.Ordinal);
             var types = new SortedDictionary<string, OwnType>(StringComparer.Ordinal);
             var uses = new SortedDictionary<string, SortedSet<string>>(StringComparer.Ordinal);
             foreach (var tree in trees.Where(t => !t.FilePath.EndsWith("_luacs_globalusings.cs")))
@@ -97,10 +100,14 @@ namespace CwpInspect
                     // The whole class is described where it's called like the class, the other files each say what their part does.
                     if (type.Summary.Length == 0 || (parts[0] == name && parts.Length == 1)) { type.Summary = summary; }
                     var model = compilation.GetSemanticModel(tree);
+                    string area = Area(Path.GetDirectoryName(path).Replace('\\', '/'));
+                    bool pure = rules.Pure.ContainsKey(area);
                     foreach (var node in d.DescendantNodes().OfType<SimpleNameSyntax>())
                     {
                         var info = model.GetSymbolInfo(node);
                         var symbol = info.Symbol ?? info.CandidateSymbols.FirstOrDefault();
+                        // A pure area (structure.txt "pure"), checked before the filter below drops what isn't CWP's own.
+                        if (pure && Impure(symbol, compilation) is string what) { impure.Add($"{area}: {name} uses {what}"); }
                         var top = symbol is INamedTypeSymbol own ? own : symbol?.ContainingType;
                         while (top?.ContainingType != null) { top = top.ContainingType; }
                         if (top == null || !SymbolEqualityComparer.Default.Equals(top.ContainingAssembly, compilation.Assembly) || top.Name == name || top.IsAnonymousType) { continue; }
@@ -117,6 +124,7 @@ namespace CwpInspect
                 }
             }
 
+            problems.AddRange(impure);
             foreach (var type in types.Values)
             {
                 var folders = type.Files.Select(f => Path.GetDirectoryName(f).Replace('\\', '/')).Distinct().ToList();
@@ -156,6 +164,32 @@ namespace CwpInspect
         }
 
         private static string Area(string folder) => folder.Split('/')[0];
+
+        /// <summary>
+        /// What a pure area (structure.txt "pure") may not use, or null: a symbol of an assembly that is neither this
+        /// compilation nor the base class library (System*, mscorlib, netstandard): a game type; and from the BCL the clock
+        /// and chance (System.Random, DateTime.Now/UtcNow/Today, DateTimeOffset.Now/UtcNow, Environment.TickCount(64),
+        /// System.Diagnostics.Stopwatch): pure rules take the time and seeds as parameters.
+        /// </summary>
+        private static string Impure(ISymbol symbol, Compilation compilation)
+        {
+            if (symbol == null || symbol is INamespaceSymbol || symbol is ITypeParameterSymbol || symbol is ILocalSymbol || symbol is IParameterSymbol
+                || symbol is IRangeVariableSymbol || symbol is ILabelSymbol || symbol is IDiscardSymbol) { return null; }
+            var type = symbol as INamedTypeSymbol ?? symbol.ContainingType;
+            while (type?.ContainingType != null) { type = type.ContainingType; }
+            var assembly = type?.ContainingAssembly ?? symbol.ContainingAssembly;
+            string full = type?.OriginalDefinition.ToDisplayString() ?? "";
+            if (full == "System.Random" || full == "System.Diagnostics.Stopwatch") { return $"{full} (no chance or clock in pure rules: pass seeds and times in)"; }
+            if ((full == "System.DateTime" || full == "System.DateTimeOffset") && (symbol.Name == "Now" || symbol.Name == "UtcNow" || symbol.Name == "Today"))
+            {
+                return $"{full}.{symbol.Name} (no clock in pure rules: take now as a parameter)";
+            }
+            if (full == "System.Environment" && symbol.Name.StartsWith("TickCount")) { return $"{full}.{symbol.Name} (no clock in pure rules: take now as a parameter)"; }
+            if (assembly == null || SymbolEqualityComparer.Default.Equals(assembly, compilation.Assembly)) { return null; }
+            string name = assembly.Name ?? "";
+            if (name.StartsWith("System") || name == "mscorlib" || name == "netstandard") { return null; }
+            return $"{(full.Length > 0 ? full : symbol.ToDisplayString())} (a game type, from {name})";
+        }
 
         private static string NameOf(MemberDeclarationSyntax m) => m switch
         {
@@ -224,6 +258,7 @@ namespace CwpInspect
             {
                 sb.Append($"\n## {area}\n");
                 if (rules.About.TryGetValue(area, out var about)) { sb.Append($"\n{about}\n"); }
+                if (rules.Pure.TryGetValue(area, out var pureNote)) { sb.Append($"\nPure (checked by inspect): {pureNote}.\n"); }
                 foreach (var folder in folders.Where(f => Area(f.Key) == area).OrderBy(f => f.Key, StringComparer.Ordinal))
                 {
                     if (folder.Key != area) { sb.Append($"\n### {folder.Key}\n"); }

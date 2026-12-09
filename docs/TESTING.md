@@ -1,7 +1,12 @@
 # Testing
 
 CWP has no unit tests: nearly everything depends on the running game. Instead, there are offline checks for mistakes
-the compiler can't find, and scenarios on a dedicated server for the behaviour itself. [繁體中文](TESTING.zh-TW.md)
+the compiler can't find, checks that run in a real round on its real crew and content (`cwp_board check`, since
+2.21.0), and scenarios on a dedicated server for the behaviour itself. [繁體中文](TESTING.zh-TW.md)
+
+**The rule (since 2.21.0):** no tests that restate the code's own logic. A check either compares two independent paths
+(the board's answer against 2.20.7's, a formula against what the game measured) or reads what really happened in the
+round (the journal, the live leases, the objectives the bots hold). A check that can't fail is removed, not kept.
 
 ## Offline checks
 
@@ -21,6 +26,46 @@ After a game update, first run `publicize.ps1`. While working, `inspect.ps1 chec
 Each check exists because the compiler can't find that kind of mistake. When checking `inspect.ps1 check`, five mistakes
 were added on purpose: a call upwards, a patch naming the wrong class, a feature missing from the list, a file named
 after the wrong class, and a class in two folders. The build reported 0 errors. The check found all five.
+
+Since 2.21.0 `inspect.ps1 check` also keeps `Domain` pure (no game type, no clock or chance, the time as a parameter),
+and `lint_cwp.py` R13 forbids mutable static state there.
+
+## In your own round: `cwp_board check` (2.21.0)
+
+`cwp_board check` runs the checks of every 2.21.0 part against the round you are playing: your crew, your sub, your
+mods. It needs no `devtest.flag`, only reads (nothing in the round is changed), and prints only the failures (red, each
+naming the bot, task, item, turret or room) and one summary line:
+
+```text
+[CWP 自檢] 2.21 檢查：通過 84、失敗 0
+```
+
+It also runs **by itself once per round, about 60 s after the start**, so the first session with a new version already
+says whether something is wrong. Under the dev harness, `cwp:selftest` runs the same checks plus the parts that change
+the round (a real order, a mode round trip off and on, a fault injected into a lease, a temporary flag on a turret);
+those never run in `cwp_board check`.
+
+| Part | What is checked (each can fail) |
+| --- | --- |
+| Domain (`DomainSmoke`) | The board invariants on the live snapshot; the clearing solved twice gives the same grants; **minds strength 0 equals neutral** on the live bids (and, at strength 0, the grants made this second equal a neutral replay); no player in the matrix; on ≤ 6 rows the assignment equals an exhaustive search; every lease's task forecast as staffed; the hull chart against an independent breadth-first search and never faster than a straight line |
+| Board (`BoardSmoke`) | Every lease's holder is alive, managed and on the roster; no bot with two exclusive leases or two tethers; no lease on a player; each bound objective's current priority is what the executor gives (< 60, ≤ 20 parked) and an urgent suit run is never lowered; no CWP objective left without its lease; no objective list changed inside a tick; the board's time within budget; every read-only `cwp_board` sub-command answers |
+| Roster (`RosterSmoke`) | Rows are the managed bots and the players, no duplicates, players never assignable; `PlayerWatch` sees every player the old checks (helm, periscopes, reactor) see; every fire-team member and duty holder has its lease and the other way round; a tethered bot is never refused a life by its tether alone while nobody else can take it; every "與舊判斷不一致" line of the round is explained |
+| Free tests (`SweepSmoke`) | Every site that asked this round is a converted one; the recorded old and new verdicts differ only where a tether, a lease or a player explains it; no far site called a warden free since its grant (except the life floor); every errand lease has its latch |
+| Care (`CareSmoke`) | Every arrest-treating item at oxygen −50 beats CPR on the list and in vanilla's comparison; one caregiver per patient; a holder treats only its patient (or a life in the nets); every life task has a holder, a player or a logged reason; **an urgent patient with a free bot in the same room for > 5 s is being treated**; with the board off and minds 0, the caregiver order agrees with what the crew does; the CPR runner never fetches a non-life-saver for a patient who needs CPR |
+| Stations (`StationsSmoke`) | No bot holds two of gun, watch and helm; none on a player; a seat a player sits at has no bot lease after the grace; a post or helm lease not present for 15 s is paused; the planner's seats at minds 0 equal 2.20.7's except where a lease or tether explains it; drafts at minds 0 bit-equal with and without the mind's term; no watch hand-over in combat or a crisis; damage reserve never posted |
+| Minds (`MindsSmoke`) | Every trait in the table is a loaded vanilla trait; every bot's trait resolves and `Info.PersonalityTrait` is never changed; every refusal this round was allowed (no floor, an alternative, a reason from the list, no player distrusted) and journalled; no task refused by every able bot for > 10 s; every line exists in all three languages, fills with this crew's names and fits a chat line; the `SetOrder` patches are really installed |
+| Reactor warden (`FuelWardenSmoke`) | Vanilla's burn formula against the burn measured on the rods (15 %); the safe clock is kept by the game (a critical rod that burns out untouched before it fails); live wardens are ours, aboard, within the leash or walking back, with a loadable next rod; swaps above 2 % compared with the measured seconds left; every swap-only reactor inside the horizon has a warden, an open offer or a logged reason; no warden in danger; never a rod job beside a warden; no recall cycle within 60 s |
+| Far fire (`ReachSmoke`) | Per turret: base range, loaded round, derived reach; a round that bursts within 1 s is never extended, no reach above 100 m, hitscan turrets extended; every turret's `AIRange` is back at its base outside the call (no leak this round); no far shot at anything but the flagged hostile |
+| Safe scrap and station tanks (`EmptiesLiveSmoke`) | The list of what `safe` scraps in your content (`拆解名單：…`, printed when typed); each has an output at 0 % on a loaded deconstructor, no recipe takes it at 0 %, no container tops it up (all read through vanilla's own parsing, not the rule's); vanilla's extinguisher is on the list unless your content gives it another way out; after undocking every thing on the wrong side has its tag; with a station every tag became a record; a lent item due back for > 30 s with a free bot has a back trip |
+
+**If a check fails:** the red line names what failed. `cwp_board log` shows the journal, `cwp_board why <name>` a
+bot's leases and refusals, `cwp_board dump` writes the board as JSON. `cwp_board off <kind>` (or `legacy` for
+everything) gets 2.20.7 back for the round. Please attach the console log when you report it.
+
+**The server gate was waived.** The 2.21.0 plan had a 10 h server baseline before release; by the user's testing rule
+(no long test-server suites, no tests that restate logic) it was replaced by these checks in the user's own rounds.
+2.21.0 goes out after check-all and a review of every package; **nothing of it has run in the game or on a server
+yet**, and none of the checks above has run in a round.
 
 ## Checking a refactoring
 

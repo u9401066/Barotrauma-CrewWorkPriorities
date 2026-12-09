@@ -163,7 +163,7 @@ namespace CrewWorkPriorities
                 failed[gun.Item] = now + FailCooldown;
                 return;
             }
-            manager.Objectives.RemoveAll(o => o != created && o is AIObjectiveOperateItem op && op.Component is Barotrauma.Items.Components.Turret);
+            DropTurretTasks(bot, manager, created);
             mate = bot;
             mateWatch = created;
             mateMoveAt = now + Walk(bot, gun);
@@ -222,6 +222,7 @@ namespace CrewWorkPriorities
         private static void ReleaseMate(string reason)
         {
             if (mate == null) { return; }
+            Drop(ref mateLease, LeaseEnd.Released, reason ?? "第二砲手下來");
             var gun = GunOf(mateWatch);
             if (mateWatch != null && !WorldState.InCombat) { ManagerOf(mate)?.Objectives.Remove(mateWatch); }
             if (gun != null && gun.Gunner == mate)
@@ -260,6 +261,9 @@ namespace CrewWorkPriorities
             Keep(mate, mateWatch, GunOf(mateWatch));
             if (watcher == null && incoming == null && mate == null) { return; }
             ResetHandover();
+            // 2.21.0: the second gunner's seat lease (Gun sub 1) goes now, as ReturnToWatch drops a post's: left live, it would
+            // be the "current" lease that refuses the post's own Gun lease ("剛接手") and pulls the seated gunner off its turret.
+            Drop(ref mateLease, LeaseEnd.Released, "轉為戰鬥崗位");
             mate = null;
             mateWatch = null;
             watcher = null;
@@ -278,6 +282,8 @@ namespace CrewWorkPriorities
             if (ManagerOf(bot) is not AIObjectiveManager m || !m.Objectives.Contains(post.Objective) || post.Objective.Abandon) { return; }
             posts.Remove(bot);
             postObjectives.Remove(post.Objective);
+            // 2.21.0: the seat's Gun lease goes, its Watch lease is asked for after the update (SyncLeases), bound to the same task.
+            Drop(ref post.Lease, LeaseEnd.Released, "崗位轉回值班");
             watcher = bot;
             watch = post.Objective;
             stint = stoodStint;

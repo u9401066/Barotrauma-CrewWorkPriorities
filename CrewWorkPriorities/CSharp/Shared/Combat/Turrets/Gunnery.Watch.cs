@@ -14,6 +14,7 @@ namespace CrewWorkPriorities
             string off = WorldState.Docked ? "停靠中" : WorldState.AtOutpost ? "在前哨站" : guns.Count == 0 ? "船上沒有可操作的砲塔" : null;
             if (off != null || WorldState.UndockedFor < UndockDelay)
             {
+                PublishWatch(false);
                 Release(off ?? "剛離港");
                 return;
             }
@@ -21,9 +22,12 @@ namespace CrewWorkPriorities
             var ordered = OrderedGunner();
             if (ordered != null)
             {
+                PublishWatch(false);
                 Release($"{ordered.Name} 奉命操砲");
                 return;
             }
+            // 2.21.0: the watch on the work board (computed and logged; with the Watch kind on its watcher holds the lease).
+            PublishWatch(true);
             if (watcher != null && !WorldState.IsAvailable(watcher)) { Release($"{watcher.Name} 無法行動"); }
             if (watcher != null && !Config.IsManagedBot(watcher)) { Release($"{watcher.Name} 不再由本模組管理"); }
             if (watcher != null && WorldState.IsCaregiver(watcher) && SeriousPatient()) { Release($"{watcher.Name} 是醫官，有傷患要看"); }
@@ -45,8 +49,22 @@ namespace CrewWorkPriorities
                 Note("[CWP] 砲塔值班：目前沒有可以站崗的 bot（都有玩家指令、無法行動或沒有可用砲塔）", Color.Orange);
                 return;
             }
-            if (Assign(bot, gun, prefab, now))
+            // 2.21.0 with the Watch kind on: the lease is asked for first, so a bot the board refuses never gets the task (nor
+            // says it goes) only to be taken off it again; it isn't picked for a while and the next update picks another.
+            BoardLease asked = null;
+            if (WatchOn)
             {
+                asked = AskWatch(mainSub, bot, gun, null, now, out string why);
+                if (asked == null && why != null) { return; }
+            }
+            if (!Assign(bot, gun, prefab, now)) { Drop(ref asked, LeaseEnd.Released, "到不了砲塔"); }
+            else
+            {
+                if (asked != null)
+                {
+                    watchLease = asked;
+                    BindTo(asked, watch);
+                }
                 string toward = Settings.Plan && lead != null ? $"（{(CoversLead(gun, Walk(bot, gun)) ? "打得到" : "打不到")} {LeadText(mainSub)}）"
                     : gun.Facing >= MinFacing ? $"（{Toward(gun, mainSub)}）" : "";
                 Log($"[CWP] 砲塔值班：{bot.Name}（武器 {bot.GetSkillLevel(WeaponsSkill):0}）→ {gun.Name}{toward}", Color.LightBlue);
@@ -86,26 +104,13 @@ namespace CrewWorkPriorities
                 awaySince = now;
                 return;
             }
+            // 2.21.0: with the watch on the work board its lease's park (20 s away while someone could stand in) hands it
+            // over (WatchParked, Gunnery.Board.cs); this away clock only runs without a lease (2.20.7).
+            if (WatchOn && Live(watchLease)) { return; }
             if (now - awaySince < HandoverDelay) { return; }
             // A stand-in (代班) by the roster; with a contact out there the best free gunner (else the contact rule
             // would replace a weak stand-in at the next update).
-            var (bot, _) = Alarm ? BestGunner(mainSub, now, watcher) : (null, null);
-            if (bot == null) { (bot, _) = PickHand(mainSub, now, watcher, anyBusy: false); }
-            string what = Managed.Describe(current);
-            if (bot == null)
-            {
-                Note($"[CWP] 砲塔值班暫停：{watcher.Name} 在處理 {what}，沒有空閒的人接手", Color.Orange);
-                return;
-            }
-            var old = watcher;
-            // The shift cut short counts as a whole one (ChargedShift): the bot called away most isn't first again.
-            stood[old] = (stood.TryGetValue(old, out double had) ? had : 0.0) + ChargedShift(stint, ShiftLength) - stint;
-            var next = HandOver(bot, prefab, now, keepSeat: false);
-            if (next != null)
-            {
-                Log($"[CWP] 值班交接：代班，{old.Name} 去處理 {what} → {bot.Name}（武器 {bot.GetSkillLevel(WeaponsSkill):0}，本回合值班 {Minutes(bot)} 分）接手 {next.Name}", Color.LightBlue);
-                Speech.Say(bot, Talk.Chatter, Topic.Gunnery, $"{old.DisplayName}去忙了，{next.Name}我來顧。", "cwpwatchswap", 120f);
-            }
+            StandIn(mainSub, prefab, now, keepSeat: false, Managed.Describe(current));
         }
 
         /// <summary>

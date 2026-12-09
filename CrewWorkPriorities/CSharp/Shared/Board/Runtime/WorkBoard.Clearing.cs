@@ -1,0 +1,242 @@
+using Barotrauma;
+using System;
+using System.Collections.Generic;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// Step 6 of the tick: the bids of the free bots for the live offers of board-solved kinds (neutral worth minus the walk,
+    /// the mind's personal term, its verdict), the clearing house's plan, and the grants (leases now, callbacks and lines
+    /// queued); shadow kinds only log what they would grant. On a small crew the other offers get neutral advisory bids
+    /// for the sequencer.
+    /// </summary>
+    internal static partial class WorkBoard
+    {
+        /// <summary>A decline is voiced once per bot and task in this many seconds.</summary>
+        public const double DeclineVoiceGap = 120.0;
+
+        /// <summary>The live offers of board-solved kinds that are on or in shadow (this tick).</summary>
+        private static readonly List<WorkOffer> boardOffers = new List<WorkOffer>();
+        /// <summary>Every live unblocked offer (the sequencer's input).</summary>
+        private static readonly List<WorkOffer> allOffers = new List<WorkOffer>();
+        /// <summary>The bids handed to the clearing house (board-solved only).</summary>
+        private static readonly List<BidRow> boardBids = new List<BidRow>();
+        /// <summary>The live leases as rows (this tick).</summary>
+        private static readonly List<LeaseRow> leaseRows = new List<LeaseRow>();
+        /// <summary>The bots that pass an offer's free test (reused).</summary>
+        private static readonly List<Character> candidates = new List<Character>();
+        /// <summary>The finite bidders of one offer with their neutral bid and personal term (reused).</summary>
+        private static readonly List<(Character Bot, float Neutral, float Personal)> rowsNow = new List<(Character, float, float)>();
+        /// <summary>Each bidder's verdict on each task (this tick), voiced when it wins.</summary>
+        private static readonly Dictionary<(int, WorkKey), MindVerdict> verdicts = new Dictionary<(int, WorkKey), MindVerdict>();
+        /// <summary>
+        /// The bidders of an unheld task the board decides that were asked only dry (a bidder above them took it), with the
+        /// alternatives they were asked with (this tick): one the plan picks anyway is asked for real at its grant.
+        /// </summary>
+        private static readonly Dictionary<(int, WorkKey), int> askedDry = new Dictionary<(int, WorkKey), int>();
+        /// <summary>Each bidder's seconds to each task (this tick), for the lines.</summary>
+        private static readonly Dictionary<(int, WorkKey), float> secondsTo = new Dictionary<(int, WorkKey), float>();
+        /// <summary>When each bot last voiced its decline of each task.</summary>
+        private static readonly Dictionary<(int, WorkKey), double> declineSaid = new Dictionary<(int, WorkKey), double>();
+        /// <summary>Who the shadow line last named for each key.</summary>
+        private static readonly Dictionary<WorkKey, int> shadowSaid = new Dictionary<WorkKey, int>();
+        /// <summary>Since when every feasible bidder has declined each key (the clearing house's floor clock, kept between solves).</summary>
+        private static readonly Dictionary<WorkKey, double> declinedSince = new Dictionary<WorkKey, double>();
+
+        /// <summary>Step 6: bids, the plan, the grants.</summary>
+        private static void Clear(double now)
+        {
+            lastBids.Clear();
+            boardBids.Clear();
+            boardOffers.Clear();
+            allOffers.Clear();
+            verdicts.Clear();
+            askedDry.Clear();
+            secondsTo.Clear();
+            LastGrants.Clear();
+            var bots = Roster.Bots;
+            bool small = bots.Count > 0 && bots.Count <= Settings.SmallCrew;
+            foreach (var entry in WorkFeed.Live())
+            {
+                if (entry.State == FeedState.Blocked) { continue; }
+                var offer = entry.Offer;
+                var kind = offer.Key.Kind;
+                var spec = Executor.Spec(kind);
+                allOffers.Add(offer);
+                bool board = spec.Solver == KindSolver.Board && (IsOn(kind) || IsShadow(kind));
+                if (board) { boardOffers.Add(offer); }
+                if (board || small) { Bid(offer, spec, bots, consider: board); }
+            }
+            if (boardOffers.Count == 0) { return; }
+            leaseRows.Clear();
+            foreach (var l in Leases.Table) { leaseRows.Add(l.ToRow()); }
+            var plan = ClearingHouse.Solve(boardOffers, Roster.Rows, boardBids, leaseRows, now, declinedSince);
+            foreach (var note in plan.Notes) { Journal.Verbose(Journal.Board, note); }
+            foreach (var g in plan.Grants)
+            {
+                LastGrants[g.Key] = g;
+                try { Grant(g, bots); }
+                catch (Exception e) { Strike(g.Key.Kind, e); }
+            }
+        }
+
+        /// <summary>
+        /// The bids of the bots that pass the offer's free test; <paramref name="consider"/>: with the mind's term and verdict
+        /// (board-solved). Life work nobody bids on while a tether is out is bid on again with the life floor (a tethered bot
+        /// refused only by its tether bids: the free test's "someone else could" counts bots the cost then rules out, such as
+        /// the rescuer and the patient; Award's Admit drops the tether of a winner).
+        /// </summary>
+        private static void Bid(in WorkOffer offer, KindSpec spec, IReadOnlyList<Character> bots, bool consider)
+        {
+            FreeNeed need;
+            try { need = spec.NeedOf?.Invoke(offer) ?? FreeNeed.For(offer); }
+            catch (Exception e) { Strike(offer.Key.Kind, e); return; }
+            int made = BidWith(offer, spec, bots, consider, need);
+            if (consider && made == 0 && offer.Class == WorkClass.Life && Leases.TetherCount > 0) { BidWith(offer, spec, bots, consider, need.With(FreeFlags.LifeFloor)); }
+        }
+
+        /// <summary>One bidding pass with this need; the number of finite bids (-1: a strike stopped it).</summary>
+        private static int BidWith(in WorkOffer offer, KindSpec spec, IReadOnlyList<Character> bots, bool consider, in FreeNeed need)
+        {
+            var key = offer.Key;
+            candidates.Clear();
+            foreach (var bot in bots)
+            {
+                if (offer.PinnedTo != 0 && bot.ID != offer.PinnedTo) { continue; }
+                try { if (Roster.WhyNot(bot, need) == null) { candidates.Add(bot); } }
+                catch (Exception e) { Strike(key.Kind, e); return -1; }
+            }
+            rowsNow.Clear();
+            int made = 0;
+            foreach (var bot in candidates)
+            {
+                float seconds;
+                try { seconds = spec.Cost != null ? spec.Cost(bot, offer) : SiteSeconds(bot, offer); }
+                catch (Exception e) { Strike(key.Kind, e); continue; }
+                float neutral = ClearingHouse.NeutralBid(offer, seconds);
+                if (float.IsNaN(neutral) || float.IsInfinity(neutral)) { continue; }
+                secondsTo[(bot.ID, key)] = seconds;
+                made++;
+                if (!consider)
+                {
+                    lastBids.Add(new BidRow(bot.ID, key, neutral));
+                    continue;
+                }
+                float personal = Minds.Term(bot, offer, neutral);
+                if (float.IsNaN(personal) || float.IsInfinity(personal)) { personal = 0f; }
+                rowsNow.Add((bot, neutral, personal));
+            }
+            if (!consider) { return made; }
+            // Who is asked (the mind's answer recorded, journalled and said): nobody while another bot holds the task (it is
+            // done; being a bidder isn't being asked), else down the bidders by their bid until one doesn't decline, as an
+            // owner asks down its list. The others are asked dry: the verdict shapes the bid, nothing is kept or said (one
+            // the plan picks all the same is asked for real at its grant: its cover request, decline or act is its own).
+            bool held = Leases.Holder(key)?.Bot != null;
+            rowsNow.Sort((a, b) => { int c = (b.Neutral + b.Personal).CompareTo(a.Neutral + a.Personal); return c != 0 ? c : a.Bot.ID.CompareTo(b.Bot.ID); });
+            bool deciding = !held && IsOn(key.Kind);
+            bool asking = deciding;
+            foreach (var (bot, neutral, personal) in rowsNow)
+            {
+                int alternatives = 0;
+                foreach (var other in candidates)
+                {
+                    if (other != bot && !Minds.Declined(other, key)) { alternatives++; }
+                }
+                // A shadow kind asks the mind without recording or saying anything (2.20.7 decides and must hear nothing).
+                bool wasDry = Minds.DryRun;
+                MindVerdict verdict;
+                Minds.DryRun = wasDry || !asking;
+                try { verdict = Minds.Consider(bot, offer, alternatives); }
+                finally { Minds.DryRun = wasDry; }
+                verdicts[(bot.ID, key)] = verdict;
+                string reason = verdict.Declines ? Leases.ReasonWords(verdict.Reason) : verdict.Act == MindAct.Volunteer ? "自願" : "";
+                var bid = new BidRow(bot.ID, key, neutral, personal, 0, verdict.Declines, verdict.Act == MindAct.Volunteer, reason);
+                lastBids.Add(bid);
+                boardBids.Add(bid);
+                if (!asking)
+                {
+                    if (deciding) { askedDry[(bot.ID, key)] = alternatives; }
+                    continue;
+                }
+                // Only a kind the board decides speaks (a shadow kind's decline would also ask for cover: 2.20.7 must hear nothing).
+                if (verdict.Declines && !Leases.Floor(offer, alternatives)) { VoiceDecline(bot, offer, verdict); }
+                if (!verdict.Declines) { asking = false; }
+            }
+            return made;
+        }
+
+        /// <summary>A bid's walk: the chart's seconds to the offer's room (0: no fixed room, e.g. the bot's own need).</summary>
+        private static float SiteSeconds(Character bot, in WorkOffer offer)
+        {
+            var hull = Leases.HullOf(offer.SiteHull);
+            return hull == null ? 0f : HullChart.Seconds(bot, hull);
+        }
+
+        /// <summary>
+        /// A decline is recorded for who/why once per bot and task in <see cref="DeclineVoiceGap"/>. The line itself was said
+        /// by Minds.Consider when the decline began (once per hold), the one place a decline speaks.
+        /// </summary>
+        private static void VoiceDecline(Character bot, in WorkOffer offer, MindVerdict verdict)
+        {
+            double now = Timing.TotalTime;
+            var k = (bot.ID, offer.Key);
+            if (declineSaid.TryGetValue(k, out double at) && now - at < DeclineVoiceGap) { return; }
+            declineSaid[k] = now;
+            Journal.Declined(bot, offer.Label, Leases.ReasonWords(verdict.Reason));
+        }
+
+        /// <summary>One grant of the plan: a lease for a kind that is on, a shadow line for one in shadow.</summary>
+        private static void Grant(PlanGrant g, IReadOnlyList<Character> bots)
+        {
+            if (!WorkFeed.TryGet(g.Key, out var entry) || !entry.IsLive) { return; }
+            var offer = entry.Offer;
+            var kind = g.Key.Kind;
+            Character bot = null;
+            foreach (var b in bots)
+            {
+                if (b.ID == g.MemberId) { bot = b; break; }
+            }
+            if (bot == null) { return; }
+            secondsTo.TryGetValue((bot.ID, g.Key), out float seconds);
+            if (!IsOn(kind))
+            {
+                if (!shadowSaid.TryGetValue(g.Key, out int said) || said != bot.ID)
+                {
+                    shadowSaid[g.Key] = bot.ID;
+                    Journal.Note(Journal.Board, $"影子：會給 {bot.Name} {offer.Label}（{seconds:0} 秒到{(g.Drafted ? "，規則指派" : "")}）");
+                }
+                return;
+            }
+            var spec = Executor.Spec(kind);
+            var need = spec.NeedOf?.Invoke(offer) ?? FreeNeed.For(offer);
+            verdicts.TryGetValue((bot.ID, g.Key), out var verdict);
+            // Asked only dry while bidding (a bidder above it took the task, the plan gave it this one): asked for real now,
+            // before the lease, so its decline is recorded and said and an AskCover or act waits for the grant as anyone's.
+            if (askedDry.TryGetValue((bot.ID, g.Key), out int alternatives))
+            {
+                var real = Minds.Consider(bot, offer, alternatives);
+                if (real.Declines && !Leases.Floor(offer, alternatives)) { VoiceDecline(bot, offer, real); }
+                if (!g.Drafted) { verdict = real; }
+            }
+            string reason = $"{(string.IsNullOrEmpty(g.Reason) ? "出價最高" : g.Reason)}（{seconds:0} 秒到）{(g.RunnerUp != 0 ? $"｜次佳：{Journal.NameOf(g.RunnerUp)}" : "")}";
+            var lease = Leases.Award(bot, offer, need, reason, g.Drafted, verdict, out string why);
+            if (lease == null) { Journal.Verbose(Journal.Board, $"沒給 {bot.Name} {offer.Label}：{why}"); }
+        }
+
+        /// <summary>Forgets the clearing's round memory.</summary>
+        private static void ResetClearing()
+        {
+            boardOffers.Clear();
+            allOffers.Clear();
+            boardBids.Clear();
+            leaseRows.Clear();
+            candidates.Clear();
+            verdicts.Clear();
+            askedDry.Clear();
+            secondsTo.Clear();
+            declineSaid.Clear();
+            shadowSaid.Clear();
+            declinedSince.Clear();
+        }
+    }
+}

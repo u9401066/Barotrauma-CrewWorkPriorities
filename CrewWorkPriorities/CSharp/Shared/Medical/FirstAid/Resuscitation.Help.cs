@@ -1,0 +1,129 @@
+using Barotrauma;
+using System;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// The Help kind's callbacks (2.21.0 g2 on the work board): who may run (anyone fit, at home and not busy but the rescuer and the
+    /// patient), what a runner costs (its walk to the life-saver and on to the rescuer, or straight to the rescuer with one
+    /// in its pocket), and what a grant does (Teamwork.RequestLifeSaver for that runner, bound to the lease); a lease that
+    /// ends before the delivery stops the run. Patients.HelpSpec hands them to the executor.
+    /// </summary>
+    internal static partial class Resuscitation
+    {
+        /// <summary>The runner's free test: at home, fit (Life class: the roster's unfit claim is asked too), not escaping.</summary>
+        internal static FreeNeed HelpNeed(WorkOffer offer)
+        {
+            var site = offer.SiteHull > 0 ? Entity.FindEntityByID((ushort)offer.SiteHull) as Hull : null;
+            return new FreeNeed(WorkKind.Help, WorkClass.Life, float.NaN, site, FreeFlags.Aboard, FreeClaims.Escape | FreeClaims.Unfit);
+        }
+
+        /// <summary>A runner's seconds to bring the life-saver (+infinity: the rescuer, the patient, hurt, busy, or no way to it).</summary>
+        internal static float HelpCost(Character bot, WorkOffer offer)
+        {
+            var f = FetchOf(offer.Key.Target);
+            if (f == null || bot == null || bot == f.Rescuer || bot == f.Patient || Casualty.IsWounded(bot) || Triage.OffDuty(bot)) { return float.PositiveInfinity; }
+            if (Busy(bot, offer.Key)) { return float.PositiveInfinity; }
+            if (bot.Inventory?.FindItem(Teamwork.LifeSaverMatch(f.Ids), recursive: true) != null) { return HullChart.Seconds(bot, f.Rescuer.CurrentHull) + 2f; }
+            return Teamwork.RunSeconds(bot, f.Item, f.Rescuer);
+        }
+
+        /// <summary>
+        /// Busy for a run, as the direct path's Teamwork.PickHelper sees it: treating someone (its first aid is under way),
+        /// holding a Treat or Carry lease, or doing something it ranks at the hand-over's priority or above (a fight, an
+        /// escape, another rescue). Its own run doesn't count.
+        /// </summary>
+        private static bool Busy(Character bot, WorkKey key)
+        {
+            if (bot.AIController is not HumanAIController ai) { return true; }
+            if (Leases.Holder(key)?.Bot == bot) { return false; }
+            if (MedicDuty.RescueTarget(ai) != null || Leases.Holds(bot, WorkKind.Treat) || Leases.Holds(bot, WorkKind.Carry)) { return true; }
+            var current = ai.ObjectiveManager.CurrentObjective;
+            return current != null && current is not AIObjectiveIdle && !Roster.IdleLike(current) && current.Priority >= Teamwork.LifeSaverPriority;
+        }
+
+        /// <summary>Granted: the run starts for the lease's bot and is bound to the lease; it couldn't: the lease goes and the runner is asked for directly.</summary>
+        internal static void HelpGranted(BoardLease lease)
+        {
+            var f = FetchOf(lease.Key.Target);
+            if (f == null)
+            {
+                Leases.Release(lease, LeaseEnd.Released, "不用了");
+                return;
+            }
+            if (RunnerOf(f.Patient) is Character other && other != lease.Bot)
+            {
+                // A run asked for directly meanwhile serves: the lease isn't needed.
+                if (f.Direct)
+                {
+                    Leases.Release(lease, LeaseEnd.Released, $"{other.Name} 已經在送");
+                    return;
+                }
+                // A board run whose lease was handed to this bot (the old runner was relieved): it stops, this one runs.
+                Teamwork.CancelLifeSaver(f.Patient, $"交給 {lease.Bot?.Name}", other);
+            }
+            var run = Teamwork.RequestLifeSaver(lease.Bot, f.Rescuer, f.Patient, f.Ids);
+            if (run == null)
+            {
+                f.Direct = f.Requested = true;
+                ResolveHelp(f, $"{lease.Bot?.Name} 拿不到");
+                return;
+            }
+            Executor.Bind(lease, run);
+            // An earlier holder's end may have set the plan to calling meanwhile: a runner is on its way again.
+            f.Plan = CprFetch.Runner;
+            SentRunner(f, lease.Bot);
+        }
+
+        /// <summary>
+        /// Ended before the delivery (not resolved by the rescuer): the run stops, the rescuer's next decision plans again.
+        /// A reset (the board or Help switched off, three strikes, the task gone) stops nothing: with Help off the run is
+        /// the direct path's from now on (left to finish, 2.20.7's way, as RunnerTick hands it over); with the board still
+        /// on, RunnerTick's "lease gone" rule decides.
+        /// </summary>
+        internal static void HelpEnded(BoardLease lease, LeaseEnd end, string why)
+        {
+            if (end == LeaseEnd.Done || lease?.Key.Target is not int id || Entity.FindEntityByID((ushort)id) is not Character patient) { return; }
+            if (end == LeaseEnd.Reset || !WorkBoard.IsOn(WorkKind.Help))
+            {
+                if (!WorkBoard.IsOn(WorkKind.Help) && FetchOf(id) is Fetch handed && !handed.Direct)
+                {
+                    handed.Direct = true;
+                    ResolveHelp(handed, why);
+                }
+                return;
+            }
+            // The lease still names the run it was bound to (Leases.End detaches it without forgetting it): only that run stops.
+            if (lease.Objective is AIObjective run && run.character == lease.Bot && !run.IsCompleted && !run.Abandon) { Teamwork.CancelLifeSaver(patient, why, lease.Bot); }
+            if (FetchOf(id) is Fetch f && f.Runner == lease.Bot) { f.Runner = null; f.Plan = CprFetch.CallAndCpr; }
+        }
+
+        /// <summary>The runner's hand-over stays at least at the downed's priority (unless the runner is badly hurt itself).</summary>
+        internal static float HelpBand(BoardLease lease, AIObjective objective, float ruled) =>
+            Casualty.IsWounded(lease.Bot) ? ruled : Math.Max(ruled, Teamwork.LifeSaverPriority);
+
+        /// <summary>
+        /// Present: its hand-over is what the runner does now (the first seconds after the grant count too: the Apply that
+        /// starts it, the sort that puts it first). One that sits in the list behind other work isn't a run: the lease parks
+        /// and expires, the run stops and the rescuer plans again.
+        /// </summary>
+        internal static bool HelpPresent(BoardLease lease)
+        {
+            if (lease?.Bot?.AIController is not HumanAIController ai) { return false; }
+            bool starting = Timing.TotalTime - lease.GrantedAt < BoardGrace;
+            if (lease.Objective == null) { return starting; }
+            if (!Executor.Alive(ai.ObjectiveManager, lease.Objective)) { return false; }
+            return starting || RosterSweep.Doing(lease.Bot, lease.Objective);
+        }
+
+        /// <summary>The record of the patient with this entity id (null: none).</summary>
+        private static Fetch FetchOf(int patientId)
+        {
+            foreach (var f in fetches.Values)
+            {
+                if (f.Patient.ID == patientId) { return f; }
+            }
+            return null;
+        }
+    }
+}

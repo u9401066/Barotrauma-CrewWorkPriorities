@@ -167,6 +167,10 @@ namespace CrewWorkPriorities
                 var job = new Job { Rescuer = rescuer, Patient = patient, Objective = objective, LastCurrent = now };
                 jobs[patient] = job;
                 rescuers[rescuer] = job;
+                // 2.21: an Errand lease, present while the rescue runs by its own test (current, or pulled away < 15 s).
+                RosterSweep.Claim(rescuer, ErrandSource.OutsideRescue, patient.ID, $"出艙救援@{patient.Name}", "OutsideRescue", WorkClass.Life, null, objective,
+                    held: () => jobs.TryGetValue(patient, out var j) && j == job, lapse: () => job.LastCurrent = double.NegativeInfinity,
+                    working: () => Running(job, Timing.TotalTime));
                 Speech.Say(rescuer, Talk.Report, Topic.Rescue, $"我出去把 {patient.DisplayName} 帶回來！", $"cwpoutsiderescue{patient.ID}", 60f);
                 float meters = Vector2.Distance(rescuer.WorldPosition, patient.WorldPosition) / 100f;
                 DebugConsole.NewMessage($"[CWP 出艙救援] {rescuer.Name} → 出艙救 {patient.Name}（{meters:0} 公尺）", Color.LightGreen);
@@ -226,16 +230,29 @@ namespace CrewWorkPriorities
             return enemy != null;
         }
 
+        /// <summary>
+        /// The rescuer for a crewmate down outside (null: nobody). 2.21: the common part through the roster (far work, life
+        /// class); a warden goes only when nobody else passes this whole test (the life floor's second pass).
+        /// </summary>
         private static Character PickRescuer(Character patient)
+        {
+            var need = FreeNeed.Legacy(float.NaN, FreeClaims.Rescuer | FreeClaims.Buddy | FreeClaims.Breach | FreeClaims.FireTeam,
+                FreeFlags.Far | FreeFlags.MainSub, null, WorkClass.Life);
+            return RosterSweep.PickWithFloor(need, "OutsideRescue.PickRescuer", n => PickRescuer(patient, n));
+        }
+
+        /// <summary>One pass of the rescuer's pick with this need.</summary>
+        private static Character PickRescuer(Character patient, FreeNeed need)
         {
             Character best = null;
             float bestScore = float.MaxValue;
             foreach (var c in Character.CharacterList)
             {
-                if (c == patient || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || c.AIController is not HumanAIController ai) { continue; }
-                if (IsRescuer(c) || BuddyAid.IsHelping(c) || SelfRescue.IsBreaching(c) || FireFighting.IsAssigned(c)) { continue; }
+                if (c == patient || !Config.IsManagedBot(c) || c.AIController is not HumanAIController ai) { continue; }
                 var manager = ai.ObjectiveManager;
-                if (Escort.HasActiveOrders(manager)) { continue; }
+                bool legacy = WorldState.IsAvailable(c) && !IsRescuer(c) && !BuddyAid.IsHelping(c) && !SelfRescue.IsBreaching(c) && !FireFighting.IsAssigned(c) &&
+                    !Escort.HasActiveOrders(manager);
+                if (!RosterSweep.Free(c, need, "OutsideRescue.PickRescuer", legacy)) { continue; }
                 var current = manager.CurrentObjective;
                 bool outside = c.Submarine == null && c.CurrentHull == null;
                 // Out there already and only on its way home (find safety, coming aboard): it takes the patient along

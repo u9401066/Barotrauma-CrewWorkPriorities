@@ -111,6 +111,8 @@ namespace CrewWorkPriorities
             public Character Bot;
             public AIObjectiveCloseDoor Objective;
             public bool Urgent;
+            /// <summary>2.21: its Errand lease expired (the bot hasn't been at it for the class's limit): given up like an interrupted one.</summary>
+            public bool Lapsed;
         }
 
         private static readonly Dictionary<Door, double> unusedSince = new Dictionary<Door, double>();

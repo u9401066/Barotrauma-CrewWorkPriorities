@@ -91,8 +91,10 @@ namespace CrewWorkPriorities
                 {
                     var takers = plans.Where(p => p.Item.GetComponent<ItemContainer>().CanBeContained(rod)).ToList();
                     // Counted as fuel while recycling would take it: some reactor must load it, as an extra it burns up or as a
-                    // refuel worth the trip (one that barely outlasts the lead is never chosen while a better rod is there).
-                    if (why == null && rod.ConditionPercentage <= recycleLine && takers.Count > 0 && !takers.Any(p => ReactorFuel.BurnsUpIn(p.Item) || ReactorFuel.UsefulIn(p.Plan, rod)))
+                    // refuel worth the trip (one that barely outlasts the lead is never chosen while a better rod is there), or
+                    // (2.21.0) a warden feeds that swap-only reactor and the rod outlasts the staging round trip.
+                    if (why == null && rod.ConditionPercentage <= recycleLine && takers.Count > 0 &&
+                        !takers.Any(p => ReactorFuel.BurnsUpIn(p.Item) || ReactorFuel.UsefulIn(p.Plan, rod) || ReactorFuel.WardenFeedsRod(p.Item, rod)))
                     {
                         stranded.Add($"{rod.Name}#{rod.ID} {rod.ConditionPercentage:0.#}%（{where}）算能燒，但 {string.Join("、", takers.Select(p => p.Item.Name).Distinct())} " +
                             $"只會一換一、它又撐不到 {ReactorFuel.UsefulSeconds:0} 秒：回收收得下卻被留著，會一直堆著");

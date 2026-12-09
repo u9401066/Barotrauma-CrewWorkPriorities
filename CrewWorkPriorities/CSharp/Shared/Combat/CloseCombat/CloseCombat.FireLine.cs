@@ -148,6 +148,10 @@ namespace CrewWorkPriorities
         ///   nothing) unless <see cref="Gunnery.Settings.ShootRocks"/>; an ice spire in the sub's way (vanilla aims at it when
         ///   there's no target, or it does damage) is still cleared;
         /// - a creature vanilla never targets (turret priority 0, a harmless fish) that isn't the target, swimming in front.
+        /// 2.21.0 (g1): in a call whose AI range <see cref="TurretReach"/> raised, beyond the base range only the flagged
+        /// hostile is shot at, with the barrel within atan(max(its collider radius, 1.5 m) / distance) of the aim point,
+        /// nothing but a creature first on the line, and no crew member in the cone of the round's full travel (that cone
+        /// replaces the margin around the line to the target); everything else in such a call is held.
         /// </summary>
         public static void TurretCanShootPostfix(Turret __instance, FarseerPhysics.Dynamics.Body targetBody, ref bool __result)
         {
@@ -157,10 +161,16 @@ namespace CrewWorkPriorities
                 var user = __instance.IsBeingActivelyUsed ? __instance.User : null;
                 if (!__result || !Config.Enabled || !Config.IsAuthority || user == null || !Config.IsManagedBot(user)) { return; }
                 var target = __instance.currentTarget;
+                bool far = TurretReach.Raised(__instance);
+                if (far && !TurretReach.FarShotClear(__instance, user, target, targetBody))
+                {
+                    __result = false;
+                    return;
+                }
                 if (target == null || targetBody == null) { return; }
                 // One of ours out in the water next to the line or to where the round lands (2.20.2: a pulse laser
                 // covering an escort burned the guard beside its target; vanilla only looks at the first thing on the line).
-                if (Settings.TurretMargin > 0f && target is ISpatialEntity aim0 && CrewNearShot(user, __instance.Item.WorldPosition, aim0.WorldPosition, Settings.TurretMargin) is Character near)
+                if (!far && Settings.TurretMargin > 0f && target is ISpatialEntity aim0 && CrewNearShot(user, __instance.Item.WorldPosition, aim0.WorldPosition, Settings.TurretMargin) is Character near)
                 {
                     __result = false;
                     Count("砲塔停火：自己人太近");

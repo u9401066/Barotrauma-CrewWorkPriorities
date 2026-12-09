@@ -15,7 +15,10 @@ namespace CrewWorkPriorities
             var bots = new List<(Character bot, ArmEntry arm, AIObjectiveManager manager)>();
             foreach (var c in Character.CharacterList)
             {
-                if (!Config.IsManagedBot(c) || c.Inventory == null || !WorldState.IsAvailable(c) || !HomeScope.IsHome(c.Submarine)) { continue; }
+                if (!Config.IsManagedBot(c) || c.Inventory == null) { continue; }
+                // 2.21: the common part through the roster (orders are told apart below, with their own shortfall line).
+                if (!RosterSweep.Free(c, FreeNeed.Legacy(float.NaN, FreeClaims.None, FreeFlags.MainSub | FreeFlags.AllowOrdered, null, WorkClass.Support), "Armory.Distribute",
+                    WorldState.IsAvailable(c)) || !HomeScope.IsHome(c.Submarine)) { continue; }
                 var arm = Config.GetProfile(c)?.Arm;
                 var manager = ManagerOf(c);
                 if (arm == null || manager == null) { continue; }

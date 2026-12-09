@@ -17,6 +17,8 @@ namespace CrewWorkPriorities
             {
                 if (!Config.IsAuthority) { return; }
                 Config.PollForChanges();
+                // 2.21.0: the work board's queued grants, parks and ends for this bot, at this safe point (before its modules).
+                WorkBoard.Apply(__instance, ___character);
                 // Every feature's per-bot hook, in order, each isolated from the others' errors (see Modules).
                 Modules.Tick(__instance, ___character);
             }

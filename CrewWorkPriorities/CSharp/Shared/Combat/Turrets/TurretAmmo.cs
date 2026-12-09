@@ -14,7 +14,7 @@ namespace CrewWorkPriorities
     /// low (an empty slot filled, a spent box swapped) while the gunner keeps shooting; a dry gunner waits a little for
     /// that runner, then reloads itself. A turret that is empty with no ammo left aboard gets nobody posted to it.
     /// </summary>
-    internal static class TurretAmmo
+    internal static partial class TurretAmmo
     {
         internal static Module Register() => new Module("砲塔送彈")
         {
@@ -41,6 +41,8 @@ namespace CrewWorkPriorities
             public Character Bot;
             public AIObjectiveContainItem Objective;
             public string Gun;
+            /// <summary>2.21: its Errand lease expired (the runner hasn't been at it for the class's limit): dropped like a failed run.</summary>
+            public bool Lapsed;
         }
 
         private sealed class State
@@ -185,7 +187,7 @@ namespace CrewWorkPriorities
                 var manager = ManagerOf(run.Bot);
                 bool active = manager != null && manager.Objectives.Contains(run.Objective) && !run.Objective.Abandon;
                 bool able = WorldState.IsAvailable(run.Bot) && manager != null && !Escort.HasActiveOrders(manager);
-                if (active && able) { continue; }
+                if (active && able && !run.Lapsed) { continue; }
                 runs.Remove(turret);
                 if (run.Objective.IsCompleted)
                 {
@@ -198,6 +200,7 @@ namespace CrewWorkPriorities
                     : Escort.HasActiveOrders(manager) ? "收到玩家指令"
                     : !WorldState.InCombat ? "戰鬥結束"
                     : run.Objective.Abandon ? "找不到彈藥或到不了"
+                    : run.Lapsed ? "一直在做別的，租約逾時"
                     : "改做更急的事";
                 Log($"[CWP] 彈藥：{run.Bot.Name} 沒送到 {run.Gun}（{why}）{(WorldState.InCombat ? "，砲手打完自己裝" : "")}", Color.Orange);
             }
@@ -240,44 +243,14 @@ namespace CrewWorkPriorities
             };
             Managed.Add(manager, objective, new ManagedInfo(GearKind.Load, gun.Name, RunPriority, Cond.Combat));
             if (!manager.Objectives.Contains(objective)) { return; }
-            runs[gun.Item] = new Run { Bot = bot, Objective = objective, Gun = gun.Name };
+            var run = new Run { Bot = bot, Objective = objective, Gun = gun.Name };
+            runs[gun.Item] = run;
+            var turret = gun.Item;
+            RosterSweep.Claim(bot, ErrandSource.TurretAmmo, turret.ID, $"送彈@{gun.Name}", "TurretAmmo", WorkClass.Support, loader.Item.CurrentHull, objective,
+                held: () => runs.TryGetValue(turret, out var r) && r == run, lapse: () => run.Lapsed = true);
             string who = gun.Gunner?.Name ?? "砲手";
             Log($"[CWP] 彈藥：{bot.Name} 送彈藥到 {gun.Name}（剩 {s.Share * 100f:0}%，船上備彈 {s.Spare}，{who} 繼續射擊）", Color.LightBlue);
             Speech.Say(bot, Talk.Report, Topic.Ammo, $"我去幫{gun.Item.Name}補彈藥！", "cwpammo", 15f, fresh: true);
-        }
-
-        /// <summary>
-        /// A free hand: not a gunner, no orders, not fighting fire, helping a crewmate, cutting itself free or on
-        /// anything ranked above the run. Ranked by loading in its profile, distance, not the medic, not a repair specialist.
-        /// </summary>
-        private static Character PickRunner(Submarine mainSub, ItemContainer loader)
-        {
-            Character best = null;
-            float bestScore = float.MinValue;
-            float priority = RunPriority;
-            foreach (var c in Character.CharacterList)
-            {
-                if (!Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || !WorldState.IsAboard(c, mainSub)) { continue; }
-                if (c.AIController is not HumanAIController ai) { continue; }
-                var manager = ai.ObjectiveManager;
-                if (Escort.HasActiveOrders(manager) || Gunnery.IsGunner(c) || FireFighting.IsAssigned(c) || BuddyAid.IsHelping(c) || SelfRescue.IsBreaching(c) || OutsideRescue.IsRescuer(c)) { continue; }
-                if (!loader.Item.IsInteractable(c)) { continue; }
-                var current = manager.CurrentObjective;
-                if (current is AIObjectiveCombat || (current != null && current.Priority >= priority)) { continue; }
-                // Survival gear, medicine and anything ranked above the run stay.
-                if (Managed.Active(manager, out var busy) != null && (busy.Kind == GearKind.Dive || busy.Medical || Managed.PriorityFor(busy) >= priority)) { continue; }
-                var profile = Config.GetProfile(c);
-                float score = (profile != null && profile.Tasks.Any(t => t.Order == LoadItems) ? 15f : 0f)
-                    - Math.Min(Distance(c, loader.Item) / 100f, 25f)
-                    - (WorldState.IsCaregiver(c) ? 20f : 0f)
-                    - 0.25f * Math.Max(c.GetSkillLevel(MechanicalSkill), c.GetSkillLevel(ElectricalSkill));
-                if (score > bestScore)
-                {
-                    bestScore = score;
-                    best = c;
-                }
-            }
-            return best;
         }
 
         /// <summary>

@@ -60,11 +60,13 @@ namespace CrewWorkPriorities
                     {
                         Managed.Drop(manager, state.Stow, ManagedEnd.Removed, "要繼續穿著或櫃子滿了");
                         state.Stow = null;
+                        EndStowLease(state, LeaseEnd.Released);
                         StowFailed(state, now);
                         reason = "取消（危險或櫃子滿了）";
                         return false;
                     }
-                    reason = "收納中";
+                    // 2.21.0: the stow trip's lease kept, deferred for a gun post or a helm with a player outside.
+                    reason = StowTrip(character, state, now) ? "收納中（先守崗位）" : "收納中";
                     return true;
                 }
                 if (suit != null && character.HasEquippedItem(suit)) { StowFailed(state, now); }
@@ -74,6 +76,7 @@ namespace CrewWorkPriorities
                     DebugConsole.NewMessage($"[CWP] {character.Name}：潛水裝收好了", Color.LightGreen);
                 }
                 state.Stow = null;
+                EndStowLease(state, suit != null && character.HasEquippedItem(suit) ? LeaseEnd.Released : LeaseEnd.Done);
             }
             if (suit == null) { reason = "沒穿"; return false; }
             if (suit.HasTag(Tags.DivingGearWearableIndoors) || !suit.IsInteractable(character)) { reason = "室內可穿"; return false; }
@@ -88,7 +91,8 @@ namespace CrewWorkPriorities
                 reason = "需要潛水裝（進水/濕房間/缺氧/工作要穿）";
                 return false;
             }
-            if (now - state.LastNeeded < KeepTime) { reason = $"剛用過（{KeepTime - (now - state.LastNeeded):0} 秒後）"; return false; }
+            double keep = StowDelay(character);
+            if (now - state.LastNeeded < keep) { reason = $"剛用過（{keep - (now - state.LastNeeded):0} 秒後）"; return false; }
             // Mid-fight a breach can come any moment: off once it is over.
             if (WorldState.InCombat || WorldState.Boarded) { reason = "戰鬥中（隨時可能進水）先穿著"; return false; }
             if (OrderKeepsGear(manager)) { reason = "有出艙/陪同/跟隨/等待命令"; return false; }
@@ -138,6 +142,7 @@ namespace CrewWorkPriorities
             state.Stow = move;
             state.StowContainer = container;
             Managed.Add(manager, move, new ManagedInfo(GearKind.Stow, $"收{suit.Name}", StowPriority, Cond.None));
+            StowTrip(character, state, now);
             DebugConsole.NewMessage($"[CWP] {character.Name}：已經用不到 {suit.Name}（沒有出艙命令、沒進水），收回 {locker.Name} @ {locker.CurrentHull?.DisplayName?.Value}", Color.LightBlue);
             Speech.Say(character, Talk.Chatter, Topic.Diving, $"用不到潛水衣了，我先收回{locker.Name}。", "cwpstowsuit", 120f);
             reason = "開始收納";

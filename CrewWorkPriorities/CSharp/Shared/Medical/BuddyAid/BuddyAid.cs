@@ -127,8 +127,9 @@ namespace CrewWorkPriorities
                     if (!sideHas.TryGetValue(side, out bool has)) { sideHas[side] = has = Item.ItemList.Any(FetchFilter(c, need, consumer)); }
                     return has;
                 }
-                var helper = PickHelper(patient, patient.WorldPosition, Priority, bonus, CanBring);
-                if (helper == null && PickHelper(patient, patient.WorldPosition, Priority, bonus) is Character nearest)
+                // Air is a clock on a life: Life class, and the life floor lets a warden go when nobody else can.
+                var helper = PickHelper(patient, patient.WorldPosition, Priority, bonus, CanBring, WorkClass.Life, floor: true);
+                if (helper == null && PickHelper(patient, patient.WorldPosition, Priority, bonus, cls: WorkClass.Life) is Character nearest)
                 {
                     airCooldown[patient] = now + NoneAboardCooldown;
                     // With our station: on no helper's side of the dock.
@@ -140,6 +141,7 @@ namespace CrewWorkPriorities
                 var objective = new AIObjectiveBuddyAir(helper, ai.ObjectiveManager, patient, need);
                 ai.ObjectiveManager.AddObjective(objective);
                 airJobs[patient] = new Job { Helper = helper, Objective = objective, LastCurrent = now };
+                Claim(airJobs, patient, $"送{NeedName(need)}@{patient.Name}");
                 string state = patient.IsIncapacitated ? "倒地沒有空氣" : "沒有潛水裝快沒氣了";
                 DebugConsole.NewMessage($"[CWP 互助] {patient.Name} {state} → {helper.Name} 帶{NeedName(need)}過去", Color.LightBlue);
             }
@@ -176,6 +178,7 @@ namespace CrewWorkPriorities
                 var objective = new AIObjectiveOpenDoor(helper, ai.ObjectiveManager, door, stuck, side, priority);
                 ai.ObjectiveManager.AddObjective(objective);
                 doorJobs[stuck] = new Job { Helper = helper, Objective = objective, LastCurrent = now };
+                Claim(doorJobs, stuck, $"幫開門@{stuck.Name}");
                 Speech.Say(helper, Talk.Report, Topic.Buddy, $"{stuck.Name}，等一下，我去另一邊幫你開{door.Item.Name}！", "cwpbuddydoor", 60f);
                 DebugConsole.NewMessage($"[CWP 互助] {stuck.Name} 卡在 {SelfRescue.Name(door)} → {helper.Name} 去另一側（{side.DisplayName.Value}）按開關", Color.LightBlue);
             }
@@ -196,6 +199,18 @@ namespace CrewWorkPriorities
                 return true;
             }
             return !(current != null && ai.ObjectiveManager.IsOrder(current)) && now - job.LastCurrent < PreemptLimit;
+        }
+
+        /// <summary>
+        /// 2.21: the job just set for <paramref name="key"/> as the helper's Errand lease (one job per helper: its id is the
+        /// key), present by the job's own test (at it, or pulled away less than <see cref="PreemptLimit"/>).
+        /// </summary>
+        private static void Claim(Dictionary<Character, Job> table, Character key, string label)
+        {
+            var job = table[key];
+            RosterSweep.Claim(job.Helper, ErrandSource.BuddyAid, job.Helper.ID, label, "BuddyAid", WorkClass.Support, key.CurrentHull, job.Objective,
+                held: () => table.TryGetValue(key, out var j) && j == job, lapse: () => job.LastCurrent = double.NegativeInfinity,
+                working: () => Running(job, Timing.TotalTime));
         }
 
         private static void PruneAir(double now)
@@ -223,18 +238,32 @@ namespace CrewWorkPriorities
         /// The nearest managed bot at home's life tier (<see cref="CanHelp"/>, <see cref="HomeScope.IsLifeHome"/>), where it
         /// can walk to the one in need (its sub is theirs or docked to it), with nothing more urgent (or an order) on its
         /// hands, and that <paramref name="accept"/> allows. Life-critical: no sub-first order, the nearest wins.
+        /// <paramref name="cls"/>: the work's class for the roster (Life: air); <paramref name="floor"/>: with the life floor's
+        /// second pass (a tethered bot goes when nobody else passes this whole test, and hands its tether back).
         /// </summary>
-        private static Character PickHelper(Character target, Vector2 pos, float priority, Func<Character, float> bonus, Func<Character, bool> accept = null)
+        private static Character PickHelper(Character target, Vector2 pos, float priority, Func<Character, float> bonus, Func<Character, bool> accept = null,
+            WorkClass cls = WorkClass.Support, bool floor = false)
+        {
+            var need = FreeNeed.Legacy(priority, FreeClaims.Buddy | FreeClaims.Rescuer, FreeFlags.AllowOrdered, Hull.FindHull(pos, null, useWorldCoordinates: true), cls);
+            return floor ? RosterSweep.PickWithFloor(need, "BuddyAid.PickHelper", n => PickHelper(target, pos, priority, bonus, accept, n))
+                : PickHelper(target, pos, priority, bonus, accept, need);
+        }
+
+        /// <summary>One pass of <see cref="PickHelper(Character, Vector2, float, Func{Character, float}, Func{Character, bool}, WorkClass, bool)"/> with this need.</summary>
+        private static Character PickHelper(Character target, Vector2 pos, float priority, Func<Character, float> bonus, Func<Character, bool> accept, FreeNeed need)
         {
             Character best = null;
             float bestScore = float.MaxValue;
             foreach (var c in Character.CharacterList)
             {
-                if (c == target || !c.IsBot || !CanHelp(c) || !Config.IsManagedBot(c) || c.AIController is not HumanAIController ai) { continue; }
-                if (c.CurrentHull == null || !HomeScope.IsLifeHome(c.Submarine) || IsHelping(c) || OutsideRescue.IsRescuer(c)) { continue; }
-                if (target.Submarine != null && !c.Submarine.IsConnectedTo(target.Submarine)) { continue; }
+                if (c == target || !c.IsBot || !Config.IsManagedBot(c) || c.AIController is not HumanAIController ai) { continue; }
                 var current = ai.ObjectiveManager.CurrentObjective;
-                if (current != null && (current.Priority >= priority || ai.ObjectiveManager.IsOrder(current))) { continue; }
+                // 2.21: the common part through the roster (orders: the current one is asked below), the room in need as the site.
+                bool legacy = WorldState.IsAble(c) && !IsHelping(c) && !OutsideRescue.IsRescuer(c) && !(current != null && current.Priority >= priority);
+                if (!RosterSweep.Free(c, need, "BuddyAid.PickHelper", legacy) || !CanHelp(c)) { continue; }
+                if (c.CurrentHull == null || !HomeScope.IsLifeHome(c.Submarine)) { continue; }
+                if (target.Submarine != null && !c.Submarine.IsConnectedTo(target.Submarine)) { continue; }
+                if (current != null && ai.ObjectiveManager.IsOrder(current)) { continue; }
                 float score = Vector2.Distance(c.WorldPosition, pos);
                 if (score > MaxDistance || (accept != null && !accept(c))) { continue; }
                 // Already suited up: can wade straight in. Battle stations go last.

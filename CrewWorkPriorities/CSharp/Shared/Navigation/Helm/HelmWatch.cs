@@ -17,7 +17,7 @@ namespace CrewWorkPriorities
     /// hurt or unfit by Neurotrauma's signs is sent, and one who becomes so is relieved (2.20.0: in play a crewman whose
     /// organs were failing held the helm for 12 minutes).
     /// </summary>
-    internal static class HelmWatch
+    internal static partial class HelmWatch
     {
         internal static Module Register() => new Module("駕駛值班")
         {
@@ -73,6 +73,7 @@ namespace CrewWorkPriorities
             nextUpdate = failedUntil = 0;
             holdSet = false;
             lastNote = null;
+            ResetBoard();
         }
 
         public static bool IsWatch(AIObjective objective) => objective != null && objective == watch;
@@ -81,7 +82,21 @@ namespace CrewWorkPriorities
         private static bool IsHumanPlayer(Character c) => c != null && c.IsPlayer && c.IsHuman && !c.IsDead && !c.Removed;
 
         /// <summary>A player is steering right now: the watch steps back at once (priority 0) instead of a second later.</summary>
-        public static bool PlayerAtHelm() => helm != null && Character.CharacterList.Any(c => IsHumanPlayer(c) && AtHelm(c));
+        public static bool PlayerAtHelm() => PlayerAt() != null;
+
+        /// <summary>For the roster's smoke check (2.21.0): the 2.20.7 reading, without PlayerWatch, whatever the Helm kind's mode.</summary>
+        internal static bool PlayerAtHelmLegacy() => helm != null && Character.CharacterList.Any(c => IsHumanPlayer(c) && AtHelm(c));
+
+        /// <summary>
+        /// The player steering the main sub (null: none): at our helm, a terminal linked to it or another nav terminal; 2.21.0
+        /// with the Helm kind on, our helm through PlayerWatch (one definition, a grace after the player walks away).
+        /// </summary>
+        private static Character PlayerAt()
+        {
+            if (helm == null) { return null; }
+            if (On && PlayerWatch.AtItem(helm.Item) is Character p) { return p; }
+            return Character.CharacterList.FirstOrDefault(c => IsHumanPlayer(c) && AtHelm(c));
+        }
 
         public static void Update()
         {
@@ -91,6 +106,7 @@ namespace CrewWorkPriorities
             nextUpdate = now + UpdateInterval;
             if (!Settings.Enabled)
             {
+                Unpublish();
                 Release("已關閉", null);
                 return;
             }
@@ -98,15 +114,18 @@ namespace CrewWorkPriorities
             helm = mainSub == null ? null : FindHelm(mainSub);
             if (helm == null || WorldState.Docked || Level.Loaded == null)
             {
+                Unpublish();
                 Release(helm == null ? "船上沒有能用的駕駛台" : "停靠中", null);
                 holdSet = false;
                 return;
             }
-            var player = Character.CharacterList.FirstOrDefault(c => IsHumanPlayer(c) && AtHelm(c));
+            var player = PlayerAt();
+            TrackPlayer(player, now);
             if (player != null)
             {
                 lastPlayerAt = now;
                 holdSet = false;
+                Unpublish();
                 Release($"{player.Name} 接手駕駛", helmsman != null ? $"{player.DisplayName}來開了，我回去工作。" : null);
                 return;
             }
@@ -115,10 +134,12 @@ namespace CrewWorkPriorities
                 ai.ObjectiveManager.CurrentOrders.Any(o => o?.Objective is AIObjectiveOperateItem op && op.Component is Steering));
             if (ordered != null)
             {
+                Unpublish();
                 Release($"{ordered.Name} 奉命駕駛", null);
                 return;
             }
             var outside = Settings.Outside ? Character.CharacterList.FirstOrDefault(c => IsHumanPlayer(c) && c.IsOnPlayerTeam && !WorldState.Unplaced(c) && !WorldState.IsAboard(c, mainSub)) : null;
+            PlayerOutside = outside != null;
             bool manual = !helm.AutoPilot;
             bool moving = mainSub.Velocity.Length() > Settings.Speed;
             bool leftMoving = manual && moving && now - lastPlayerAt >= Settings.Delay;
@@ -127,30 +148,38 @@ namespace CrewWorkPriorities
             if (holdSet && !held) { holdSet = false; }
             if (outside == null && !leftMoving && !held)
             {
+                Unpublish();
                 Release("不用再原地待命", null);
                 return;
             }
             Hold(mainSub, outside, now);
+            // A crisis needs every hand (the autopilot holds on its own); don't send someone just to call them back.
+            bool crisis = DamageControl.Level >= 2 && !WorldState.InCombat;
+            string why = outside != null ? $"{outside.Name} 在船外" : "玩家離開駕駛台、船還在動";
+            // 2.21.0: the helm on the work board while it needs a hand (with the Helm kind on the board picks who goes).
+            if (Settings.Crew && !crisis) { Publish(outside, why, now); }
+            else { Unpublish(); }
             if (helmsman != null)
             {
                 Maintain(now);
                 return;
             }
-            // A crisis needs every hand (the autopilot holds on its own); don't send someone just to call them back.
-            if (!Settings.Crew || now < failedUntil || (DamageControl.Level >= 2 && !WorldState.InCombat)) { return; }
-            string why = outside != null ? $"{outside.Name} 在船外" : "玩家離開駕駛台、船還在動";
+            if (!Settings.Crew || now < failedUntil || crisis) { return; }
+            // 2.21.0 with the Helm kind on: the board grants the helm (Granted); 2.20.7's pick only when it hasn't for a while.
+            if (On && !FallbackDue(now)) { return; }
             var bot = PickHelmsman(mainSub);
             if (bot == null)
             {
                 Note($"[CWP 掌舵] {why}：自動駕駛原地待命，沒有空閒的 bot 能去駕駛台");
                 return;
             }
-            if (!Assign(bot))
+            if (!Man(bot))
             {
                 failedUntil = now + FailCooldown;
                 Note($"[CWP 掌舵] {bot.Name} 去不了駕駛台（{helm.Item.Name}），1 分鐘後再試；自動駕駛仍原地待命");
                 return;
             }
+            if (On) { Adopt(bot, now); }
             DebugConsole.NewMessage($"[CWP 掌舵] {why} → {bot.Name}（駕駛 {bot.GetSkillLevel(Tags.HelmSkill):0}）去 {helm.Item.Name} 原地待命", Color.LightBlue);
             Speech.Say(bot, Talk.Report, Topic.Helm, outside != null ? "有人在船外，我去駕駛台把船穩住。" : "駕駛台沒人，我去把船停穩。", "cwphelm", 120f);
         }
@@ -230,7 +259,11 @@ namespace CrewWorkPriorities
             return best;
         }
 
-        private static bool Assign(Character bot)
+        /// <summary>
+        /// Puts the bot at the helm on "maintain position" (its steer task, our hold point kept); the one way a helmsman is
+        /// made: 2.20.7's pick, and the board's grant (2.21.0). False: the task couldn't be made.
+        /// </summary>
+        private static bool Man(Character bot)
         {
             if (!OrderPrefab.Prefabs.TryGet(SteerOrder, out OrderPrefab prefab) || bot.AIController is not HumanAIController ai) { return false; }
             var manager = ai.ObjectiveManager;
@@ -252,6 +285,7 @@ namespace CrewWorkPriorities
 
         private static void Release(string reason, string line)
         {
+            DropLease(reason ?? "離開駕駛台");
             if (helmsman == null)
             {
                 watch = null;

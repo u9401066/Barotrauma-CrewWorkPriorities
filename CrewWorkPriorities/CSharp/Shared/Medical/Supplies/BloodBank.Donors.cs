@@ -149,6 +149,13 @@ namespace CrewWorkPriorities
                     continue;
                 }
                 if (m.AIController is not HumanAIController ai) { continue; }
+                // 2.21: through the roster (what WhyNotDrawer asked of the common part passed; a tether may still say no).
+                var need = FreeNeed.Legacy(float.NaN, FreeClaims.None, FreeFlags.MainSub | FreeFlags.BothHands | FreeFlags.AllowOrdered, donor?.CurrentHull, WorkClass.Support);
+                if (!RosterSweep.Free(m, need, "BloodBank.PickDrawer", true))
+                {
+                    why ??= $"{m.Name} {Roster.WhyNot(m, need) ?? "走不開"}";
+                    continue;
+                }
                 var current = ai.ObjectiveManager.CurrentObjective;
                 bool rescuing = current is AIObjectiveRescueAll;
                 if (current != null && current is not AIObjectiveIdle && current.Priority >= priority && !(emergency && rescuing))

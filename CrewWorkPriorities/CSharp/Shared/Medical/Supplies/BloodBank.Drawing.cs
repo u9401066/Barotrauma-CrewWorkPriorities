@@ -313,6 +313,7 @@ namespace CrewWorkPriorities
             var objective = new AIObjectiveBloodTest(medic, ai.ObjectiveManager, target, priority);
             ai.ObjectiveManager.AddObjective(objective);
             job = new Job { Medic = medic, Donor = target, Patient = patient, Test = objective, Started = now, What = $"驗 {target.Name} 的血型" };
+            Claim(job);
             lastWhy = null;
             DebugConsole.NewMessage($"[CWP 血庫] {why} → {medic.Name} 先驗血型", Color.LightBlue);
             return true;
@@ -354,12 +355,20 @@ namespace CrewWorkPriorities
             Speech.Say(medic, Talk.Help, Topic.Medic, $"{player.DisplayName}，{forWhat}缺{BloodTypes.Display(type)}的血。{how}", $"cwpbloodask{player.ID}", Settings.Cooldown);
         }
 
+        /// <summary>2.21: the job just set as the medic's Errand lease; its expiry is the job's own timeout, now (BloodBank.Follow).</summary>
+        private static void Claim(Job j)
+        {
+            RosterSweep.Claim(j.Medic, ErrandSource.BloodBank, j.Donor.ID, $"血庫@{j.What}", "BloodBank", WorkClass.Support, j.Donor.CurrentHull, (AIObjective)j.Draw ?? j.Test,
+                held: () => job == j, lapse: () => j.Started = double.NegativeInfinity);
+        }
+
         private static void Start(Character medic, Character donor, string type, Character patient, bool passenger, float priority, double now, string why, string line)
         {
             if (medic.AIController is not HumanAIController ai) { return; }
             var objective = new AIObjectiveDrawBlood(medic, ai.ObjectiveManager, donor, type, priority);
             ai.ObjectiveManager.AddObjective(objective);
             job = new Job { Medic = medic, Donor = donor, Patient = patient, Draw = objective, Started = now, Passenger = passenger, What = $"抽 {donor.Name} 的血" };
+            Claim(job);
             nextStart = now + StartInterval;
             lastWhy = null;
             DebugConsole.NewMessage($"[CWP 血庫] {medic.Name}（醫療 {medic.GetSkillLevel(MedicalSkill):0}）去抽 {donor.Name}（{BloodTypes.Display(type)}）的血：{why}", Color.LightBlue);

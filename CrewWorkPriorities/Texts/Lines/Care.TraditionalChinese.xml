@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.21.0 bot lines (WP5 medical: Treat, Carry, SeekCare, the g2 runner). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Traditional Chinese" nowhitespace="true">
+  <!-- g2：CPR 跑腿。[p] 病人、[state] 心跳停止／呼吸停止、[runner] 去拿的人、[item] 救命品、[where] 房間和櫃子。 -->
+  <cwpline.care.runner.ask>[p][state]，我在 CPR 走不開，[runner]幫我拿[item]過來！</cwpline.care.runner.ask>
+  <cwpline.care.runner.ok>好，我去拿[item]。</cwpline.care.runner.ok>
+  <cwpline.care.runner.call>[p][state]，誰能從[where]拿[item]過來？我先 CPR。</cwpline.care.runner.call>
+  <cwpline.care.runner.self>沒人能幫忙拿[item]，我自己去，CPR 先停一下。</cwpline.care.runner.self>
+</infotexts>

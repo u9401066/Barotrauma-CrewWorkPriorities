@@ -71,7 +71,7 @@ namespace CrewWorkPriorities
             var found = RecycleOf(spent.Prefab);
             if (found == null) { why = "沒有回收配方"; return null; }
             var (recipe, req) = found.Value;
-            if (!HomeScope.MaySalvage(HomeScope.Origin(spent, quiet: true))) { why = "是哨站的東西（不拿來回收）"; return null; }
+            if (!HomeScope.MaySalvage(HomeScope.SalvageOrigin(spent))) { why = "是哨站的東西（不拿來回收）"; return null; }
             double now = Timing.TotalTime;
             if (noBatch.TryGetValue(spent.Prefab, out var last) && now < last.Until) { why = last.Why; return null; }
             var fabs = Fabrication.Fabricators();

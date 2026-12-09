@@ -26,6 +26,8 @@ namespace CrewWorkPriorities
             if (rod == null || rod.Removed || !rod.HasTag(FuelTag)) { return "不是燃料棒"; }
             float left = rod.ConditionPercentage;
             if (rod.Container?.GetComponent<Reactor>() != null) { return rod.Condition > 0f ? null : "在反應爐裡燒完了（0%）"; }
+            // 2.21.0: a warden's staged next rod is fuel whatever it is (recycling and the chores leave it alone).
+            if (IsStaged(rod)) { return null; }
             // 2.20.6's rule (or the feature off): what the recycle recipe doesn't take still counts as fuel.
             if (!Settings.Enabled || !Settings.Leftovers) { return left > SpentAt(rod.Prefab) ? null : $"剩 {left:0.#}%，在回收線 {SpentAt(rod.Prefab):0}% 以下"; }
             if (left <= Settings.MinLeft) { return $"剩 {left:0.#}%（{Settings.MinLeft:0.#}% 以下算燒完）"; }
@@ -41,13 +43,18 @@ namespace CrewWorkPriorities
             {
                 if (watch.Item.Removed || !watch.Container.CanBeContained(rod)) { continue; }
                 if (CouldBurnUp(watch)) { return null; }
+                // 2.21.0: a warden feeds this swap-only reactor, so a leftover that lasts the staging round trip is loaded too.
+                if (WardenFeeds(watch, rod)) { return null; }
                 // Where it can only replace a rod, the refuel prefers one worth the trip (Best). One that isn't is spent only if
                 // recycling takes it (at or below the recycle line): above it, it stays aboard anyway and is the refuel's last
                 // resort, so it is fuel (12-09 re-check: counted spent, it fell out of the spares and raised false low-fuel
                 // warnings; with a long lead even a new rod failed the trip test).
-                float rate = RateFor(watch, Math.Max(LiveRods(watch.Container).Count(), 1));
-                if (Useful(left, rate) || left > spentAt) { return null; }
-                why = $"剩 {left:0.#}% 撐不到 {UsefulSeconds:0} 秒（每秒 {rate:0.###}%）又在回收線 {spentAt:0}% 以下，{watch.Item.Name} 又不能多放一根來燒完";
+                var burn = BurnOf(watch, Math.Max(LiveRods(watch.Container).Count(), 1));
+                float rate = burn.Rate;
+                if (Useful(rod, burn) || left > spentAt) { return null; }
+                why = burn.Points > 0f
+                    ? $"剩 {left:0.#}% 撐不到 {UsefulSeconds:0} 秒（每秒 {burn.Points:0.###} 點）又在回收線 {spentAt:0}% 以下，{watch.Item.Name} 又不能多放一根來燒完"
+                    : $"剩 {left:0.#}% 撐不到 {UsefulSeconds:0} 秒（每秒 {rate:0.###}%）又在回收線 {spentAt:0}% 以下，{watch.Item.Name} 又不能多放一根來燒完";
             }
             return why;
         }
@@ -96,6 +103,12 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool Useful(float percent, float rate) => rate > 0f ? percent / rate > UsefulSeconds : Lasts(percent, rate);
 
+        /// <summary><see cref="Lasts(float, float)"/> for one rod at a burn (2.21.0 fixes: in condition points, so thorium and quality rods count right).</summary>
+        private static bool Lasts(Item rod, in RodBurn burn) => burn.Outlasts(rod, Settings.Lead);
+
+        /// <summary><see cref="Useful(float, float)"/> for one rod at a burn.</summary>
+        private static bool Useful(Item rod, in RodBurn burn) => burn.Outlasts(rod, UsefulSeconds);
+
         /// <summary>
         /// One rod's burn (% a second) in this reactor with <paramref name="rods"/> live rods: the measured burn scaled by how
         /// many shared it (automatic control keeps the heat, so each of two rods burns half as fast); with none measured, the
@@ -107,9 +120,9 @@ namespace CrewWorkPriorities
             return voyageRate > 0f ? voyageRate : 0f;
         }
 
-        /// <summary>The fuel of the rods among <paramref name="rods"/> that last &lt;ReactorFuel lead&gt; seconds at <paramref name="rate"/>.</summary>
-        private static float LastingHeat(ItemContainer container, IEnumerable<Item> rods, float rate) =>
-            rods.Where(r => r.Condition > 0f && Lasts(r.ConditionPercentage, rate)).Sum(r => Heat(container, r));
+        /// <summary>The fuel of the rods among <paramref name="rods"/> that last &lt;ReactorFuel lead&gt; seconds at <paramref name="burn"/>.</summary>
+        private static float LastingHeat(ItemContainer container, IEnumerable<Item> rods, RodBurn burn) =>
+            rods.Where(r => r.Condition > 0f && Lasts(r, burn)).Sum(r => Heat(container, r));
 
         /// <summary>A free slot now: an empty one, or one a burnt-out rod holds (it comes out on the same visit).</summary>
         internal static bool Room(ItemContainer container) =>

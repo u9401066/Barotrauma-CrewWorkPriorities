@@ -1,0 +1,311 @@
+using Barotrauma;
+using System;
+using System.Collections.Generic;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>Which feature's one-bot job an Errand lease is (WorkKey.Sub, IMPL WP4; 27 empties and 28 reactor rods are other packages').</summary>
+    internal enum ErrandSource
+    {
+        /// <summary>None.</summary>
+        None = 0,
+        /// <summary>A turret ammo run (TurretAmmo).</summary>
+        TurretAmmo = 1,
+        /// <summary>The ammo keeper's job (AmmoStock).</summary>
+        AmmoKeeper = 2,
+        /// <summary>Making the husk cure (Husks).</summary>
+        HuskCure = 3,
+        /// <summary>A blood bank job (BloodBank).</summary>
+        BloodBank = 4,
+        /// <summary>A job for medicine (MedicalCrafting).</summary>
+        Crafting = 5,
+        /// <summary>Testing someone's blood type (BloodTypes).</summary>
+        BloodTyping = 6,
+        /// <summary>Clearing a blocked fabricator output (Fabrication).</summary>
+        Clearing = 7,
+        /// <summary>A storage move: reshelving, a refill, gathering (Storage).</summary>
+        StorageMove = 8,
+        /// <summary>Swapping a cell or a tank in gear (Recharge).</summary>
+        Recharge = 9,
+        /// <summary>Bringing an extinguisher to its bracket (Extinguishers).</summary>
+        Extinguisher = 10,
+        /// <summary>Throwing a foam grenade (FoamGrenades).</summary>
+        Foam = 11,
+        /// <summary>The carry-back between the sub and our station (Ownership).</summary>
+        CarryBack = 12,
+        /// <summary>The station's restock carry (Upkeep).</summary>
+        Restock = 13,
+        /// <summary>The upkeep round (Upkeep).</summary>
+        UpkeepRound = 14,
+        /// <summary>An overhaul while docked (Upkeep).</summary>
+        Overhaul = 15,
+        /// <summary>Refuelling a machine (Refuel).</summary>
+        Refuel = 16,
+        /// <summary>Welding a breach from outside (WeldReach).</summary>
+        OutsideWeld = 17,
+        /// <summary>A reinforcement sent out to a party (Escort).</summary>
+        Sortie = 18,
+        /// <summary>A teamwork job: taking over, supplies, a stretcher (Teamwork).</summary>
+        Teamwork = 19,
+        /// <summary>Fetching a sidearm or its ammo, or bringing one over (Sidearm).</summary>
+        Sidearm = 20,
+        /// <summary>Handing out a weapon from a locked cabinet in a boarding (Armory).</summary>
+        Quartermaster = 21,
+        /// <summary>Going to look at a clue (Investigation).</summary>
+        Investigation = 22,
+        /// <summary>Closing a door left open (Doorways).</summary>
+        DoorPatrol = 23,
+        /// <summary>A rescue outside (OutsideRescue).</summary>
+        OutsideRescue = 24,
+        /// <summary>Bringing air or opening a door for a crewmate (BuddyAid).</summary>
+        BuddyAid = 25,
+        /// <summary>The medic's ward round (Rounds).</summary>
+        WardRound = 26,
+    }
+
+    /// <summary>The features' one-bot jobs (2.20 latches) as pinned Errand leases (only while &lt;Board claims&gt; is on).</summary>
+    internal static partial class RosterSweep
+    {
+        /// <summary>One registered job: the lease and the owner's view of its latch.</summary>
+        private sealed class Errand
+        {
+            public WorkKey Key;
+            public Character Bot;
+            public string Label, Module;
+            public AIObjective Objective;
+            public Func<bool> Held, Working;
+            public Action Lapse;
+            public BoardLease Lease;
+            public string Refused;
+            public double Since;
+            /// <summary>The latch was cleared by its owner: the lease's release (Done) is queued.</summary>
+            public bool Releasing;
+            /// <summary>Game seconds the presence probe first saw the latch cleared (NaN: not yet).</summary>
+            public double ClearedAt = double.NaN;
+        }
+
+        /// <summary>What the smoke check sees of a registered job.</summary>
+        internal readonly struct ErrandRow
+        {
+            /// <summary>The key.</summary>
+            public readonly WorkKey Key;
+            /// <summary>Who does it.</summary>
+            public readonly Character Bot;
+            /// <summary>What it is ("送彈@砲塔下右").</summary>
+            public readonly string Label;
+            /// <summary>Its lease (null: refused or not granted).</summary>
+            public readonly BoardLease Lease;
+            /// <summary>Why the board refused the lease (null: it didn't).</summary>
+            public readonly string Refused;
+            /// <summary>The owner's latch still points at this job.</summary>
+            public readonly bool Held;
+            /// <summary>Game seconds it was registered.</summary>
+            public readonly double Since;
+            /// <summary>Game seconds the board's probe first saw the latch cleared (NaN: not yet).</summary>
+            public readonly double Cleared;
+
+            /// <summary>Builds a row.</summary>
+            public ErrandRow(WorkKey key, Character bot, string label, BoardLease lease, string refused, bool held, double since, double cleared)
+            {
+                Cleared = cleared;
+                Key = key;
+                Bot = bot;
+                Label = label;
+                Lease = lease;
+                Refused = refused;
+                Held = held;
+                Since = since;
+            }
+        }
+
+        private static readonly Dictionary<WorkKey, Errand> errands = new Dictionary<WorkKey, Errand>();
+        /// <summary>Game seconds of the next look for cleared latches (<see cref="ReleaseCleared"/>).</summary>
+        private static double nextScan;
+
+        /// <summary>
+        /// Once a second (from the sites' free tests): a job whose owner cleared its latch lets its lease go, and one without
+        /// a lease is forgotten. The presence probe alone isn't enough: a parked lease with an objective is only asked whether
+        /// that objective is alive (an order, a reflex), so a latch cleared meanwhile would keep its lease until the park ran out.
+        /// </summary>
+        private static void ReleaseCleared()
+        {
+            double now = Timing.TotalTime;
+            if (errands.Count == 0 || now < nextScan) { return; }
+            nextScan = now + 1.0;
+            try
+            {
+                List<WorkKey> forget = null;
+                foreach (var e in errands.Values)
+                {
+                    if (e.Releasing || now - e.Since < 1.0 || SafeHeld(e)) { continue; }
+                    if (e.Lease == null) { (forget ??= new List<WorkKey>()).Add(e.Key); }
+                    else { MarkCleared(e, now); }
+                }
+                if (forget != null) { foreach (var key in forget) { errands.Remove(key); } }
+            }
+            catch (Exception ex) { ModLog.Error("RosterSweep.ReleaseCleared", ex); }
+        }
+
+        /// <summary>The owner cleared the latch: its lease is released (Done) at the next safe point, not from inside the board's sweep.</summary>
+        private static void MarkCleared(Errand e, double now)
+        {
+            e.Releasing = true;
+            e.ClearedAt = now;
+            WorkBoard.Defer(null, () => { if (e.Releasing) { Done(e, "差事結束"); } });
+        }
+
+        /// <summary>The jobs registered this round that are still known (the smoke check).</summary>
+        internal static List<ErrandRow> Errands()
+        {
+            Fresh();
+            var rows = new List<ErrandRow>(errands.Count);
+            foreach (var e in errands.Values) { rows.Add(new ErrandRow(e.Key, e.Bot, e.Label, e.Lease, e.Refused, SafeHeld(e), e.Since, e.ClearedAt)); }
+            return rows;
+        }
+
+        /// <summary>
+        /// A feature set its latch: <paramref name="bot"/> does this job. Registered as a pinned Errand lease while the board
+        /// decides errands (&lt;Board claims&gt;), inside WorkBoard.Guard; the owner keeps picking and keeps its latch and its own
+        /// timeout as in 2.20.7 whatever the board answers. Presence: <paramref name="held"/> (the latch is still this job)
+        /// and <paramref name="working"/> (default: the job's objective is what the bot does now). With no presence for its
+        /// class's limit the lease expires and <paramref name="lapse"/> runs: what the owner's own timeout does, now. A latch
+        /// the owner cleared releases its lease (Done) at the next safe point.
+        /// </summary>
+        public static void Claim(Character bot, ErrandSource source, int target, string label, string module, WorkClass cls, Hull site,
+            AIObjective objective, Func<bool> held, Action lapse, Func<bool> working = null)
+        {
+            if (bot == null || held == null || !WorkBoard.IsOn(WorkKind.Errand)) { return; }
+            WorkBoard.Guard(WorkKind.Errand, () => Register(bot, new WorkKey(WorkKind.Errand, target, (int)source), label, module, cls, site, objective, held, lapse, working), null);
+        }
+
+        private static void Register(Character bot, WorkKey key, string label, string module, WorkClass cls, Hull site, AIObjective objective,
+            Func<bool> held, Action lapse, Func<bool> working)
+        {
+            Fresh();
+            if (errands.Count > 64) { Prune(); }
+            // The same bot asked again for the same key: a heartbeat of the lease it has (its callbacks are this entry's).
+            if (!errands.TryGetValue(key, out var e) || e.Bot != bot || e.Lease == null)
+            {
+                if (e != null) { Done(e, "換人"); }
+                e = new Errand { Key = key, Bot = bot };
+                errands[key] = e;
+            }
+            e.Label = label;
+            e.Module = module;
+            e.Objective = objective;
+            e.Held = held;
+            e.Working = working;
+            e.Lapse = lapse;
+            e.Releasing = false;
+            e.ClearedAt = double.NaN;
+            e.Since = Timing.TotalTime;
+            var entry = e;
+            var offer = new WorkOffer(key, label, module, LeaseRules.ClassValue(cls), siteHull: site?.ID ?? 0, cls: cls, pinnedTo: bot.ID, ttl: 1e6f);
+            var need = FreeNeed.Legacy(float.NaN, FreeClaims.None, FreeFlags.AllowOrdered, site, cls, WorkKind.Errand);
+            var verdict = Leases.Request(bot, offer, need, $"{module} 派的", objective, () => Present(entry), out var lease, out string why,
+                (l, end, w) => Ended(entry, end));
+            if (verdict == AdmitVerdict.Refuse)
+            {
+                if (e.Refused == null) { Journal.Note(Journal.Board, $"差事（{label}）：{bot.Name} 沒拿到租約（{why}）→ 照 2.20.7 繼續"); }
+                e.Refused = string.IsNullOrEmpty(why) ? "被拒絕" : why;
+                e.Lease = null;
+                return;
+            }
+            e.Refused = null;
+            e.Lease = lease;
+        }
+
+        /// <summary>The lease's presence: the latch is still this job and the bot is at it. A cleared latch queues the release.</summary>
+        private static bool Present(Errand e)
+        {
+            try
+            {
+                if (!e.Held())
+                {
+                    // A second's grace: an owner may register the job just before it sets its latch (MedicalCrafting.Assign).
+                    if (Timing.TotalTime - e.Since < 1.0) { return true; }
+                    if (!e.Releasing) { MarkCleared(e, Timing.TotalTime); }
+                    return false;
+                }
+                return e.Working?.Invoke() ?? Doing(e.Bot, e.Objective);
+            }
+            catch (Exception ex)
+            {
+                // Fail open: an owner's test that throws keeps its job (its own timeout still ends it).
+                ModLog.Error("RosterSweep.Present", ex);
+                return true;
+            }
+        }
+
+        /// <summary>
+        /// The lease ended: an expiry while the latch still holds and the bot isn't at the job is the owner's timeout, now.
+        /// An expiry while the bot is at it after all (parked for something the owner counts as its own: an escort sortie
+        /// is an order to the roster) keeps the job without a lease, said as a refusal; anything else only forgets it.
+        /// </summary>
+        private static void Ended(Errand e, LeaseEnd end)
+        {
+            bool mine = errands.TryGetValue(e.Key, out var current) && current == e;
+            e.Lease = null;
+            if (end == LeaseEnd.Expired && !e.Releasing && SafeHeld(e) && StillAt(e))
+            {
+                e.Refused = "租約到期時還在做：照 2.20.7 繼續";
+                return;
+            }
+            if (mine) { errands.Remove(e.Key); }
+            if (end != LeaseEnd.Expired || e.Releasing || !SafeHeld(e)) { return; }
+            try { e.Lapse?.Invoke(); }
+            catch (Exception ex) { ModLog.Error("RosterSweep.Lapse", ex); }
+        }
+
+        /// <summary>The bot is at the job right now (the owner's test, else the objective is its current one).</summary>
+        private static bool StillAt(Errand e)
+        {
+            try { return e.Working?.Invoke() ?? Doing(e.Bot, e.Objective); }
+            catch (Exception) { return false; }
+        }
+
+        /// <summary>The job is over (the owner cleared its latch, or another bot took the key): its lease is let go.</summary>
+        private static void Done(Errand e, string why)
+        {
+            e.Releasing = true;
+            if (errands.TryGetValue(e.Key, out var current) && current == e) { errands.Remove(e.Key); }
+            if (e.Lease != null && Leases.Holder(e.Key) == e.Lease) { Leases.Release(e.Lease, LeaseEnd.Done, why); }
+        }
+
+        /// <summary>Forgets jobs whose latch is gone and that have no lease to release (refused ones).</summary>
+        private static void Prune()
+        {
+            var gone = new List<WorkKey>();
+            foreach (var e in errands.Values)
+            {
+                if (e.Lease == null && !SafeHeld(e)) { gone.Add(e.Key); }
+            }
+            foreach (var key in gone) { errands.Remove(key); }
+        }
+
+        private static bool SafeHeld(Errand e)
+        {
+            try { return e.Held(); }
+            catch (Exception) { return false; }
+        }
+
+        /// <summary>The objective is the bot's current one, or under it: the bot is at this job right now.</summary>
+        internal static bool Doing(Character bot, AIObjective objective)
+        {
+            var manager = (bot?.AIController as HumanAIController)?.ObjectiveManager;
+            if (objective == null || !Executor.Alive(manager, objective)) { return false; }
+            var current = manager.CurrentObjective;
+            return current == objective || Within(current, objective, 0);
+        }
+
+        private static bool Within(AIObjective parent, AIObjective objective, int depth)
+        {
+            if (parent == null || depth > 6) { return false; }
+            foreach (var sub in parent.SubObjectives)
+            {
+                if (sub == objective || Within(sub, objective, depth + 1)) { return true; }
+            }
+            return false;
+        }
+    }
+}

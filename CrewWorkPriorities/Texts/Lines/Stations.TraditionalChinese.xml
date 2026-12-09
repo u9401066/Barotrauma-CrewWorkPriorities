@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.21.0 bot lines (WP6 stations: gun, watch, helm, standby, suits). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Traditional Chinese" nowhitespace="true">
+  <cwpline.stations.watch.parked>我被叫走了，[gun]的值班先空著。</cwpline.stations.watch.parked>
+  <cwpline.stations.suit.deferred>我先守著砲位，房間真的要進水再去穿潛水衣。</cwpline.stations.suit.deferred>
+</infotexts>

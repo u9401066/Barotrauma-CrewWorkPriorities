@@ -17,6 +17,9 @@
 - **LuaCs 會自動加入** `Barotrauma`、`Barotrauma.LuaCs`、`Barotrauma.LuaCs.Compatibility` 和 `System.Reflection` 的
   `global using`，並把 `GameMain.LuaCs` 換成 `LuaCsSetup.Instance`。`build.ps1` 也會這樣做。
 - **Lua 模組在回合開始時才安裝補丁**，之前還看不出它們改了哪些方法。
+- **讀遊戲語言以外的文字**可以用 `TextManager.TextPacks[語言]`（public），但讀一個還沒載入的文字包的 `TextPack.Texts` 會當場載入它，
+  每個檔案在主控台印一行。走過另一種語言的每個文字包，就會把原版那一種語言的文字檔全部載入。`Lines`（2.21.0）只看 CWP 自己的文字包，
+  並依語言和 id 快取。
 
 ## 工作目標與指令
 
@@ -65,6 +68,19 @@
 - **整理東西時被打斷，手上的東西會掉在地上**：`AIObjectiveCleanupItem` 在氣閘裡也一樣。
 - **`AIObjectiveContainItem` 會拿走身上任何符合條件的物品**，包括正穿著的潛水衣裡的氧氣瓶。請先拿到正確的物品再移動。
 - **助推器**：要去超過 5 公尺的地方時，前往工作會拿出助推器；戰鬥則會一直重新拿出武器。兩者在同一個畫面更新裡執行時，bot 就會不停切換。
+- **回答命令的那句話沒有 id**（`AIObjectiveManager.SetOrder(Order, bool speak)` 的最後）：建立了工作目標、`speak` 是 true、bot 在玩家隊伍時，
+  它說 `TextManager.Get(IsAllowed ? "DialogAffirmative" : "DialogNegative")`，沒有識別碼，隨機挑一句（不看性格）。所以靠 id 運作的
+  `Speech.Replaced` 抓不到它；要在 `SetOrder` 上用 prefix（`speak = false`）和 postfix。bot 艦長下的命令還會多一句有 id 的
+  `ReceiveOrder.<命令>`。
+- **性格特質會存檔**：`CharacterInfo.PersonalityTrait` 在角色建立時抽一次（`NPCPersonalityTrait.GetRandom`，用名字和頭部標籤，
+  依 `commonness` 加權），存成 `personality="<id>"` 再讀回來；不認得的 id 會變成 null。它的 setter 是 public，寫了就改到存檔：CWP 只讀
+  （本回合覆寫放在 CWP 自己這邊）。原版有八種（專業、放鬆、粗魯、強硬；諧星、大舌頭、膽小、瘋狂的出現率只有一半）；`DisplayName` 有翻譯
+  （laid-back 的繁中是「放鬆」）。大舌頭只能用標了 `brokenenglish` 的對話。
+- **原版迴圈碰得到的程式裡不要改工作目標清單**：`WorldState.Refresh` 會在 `AIObjectiveRescueAll.IsValidTargetForAI` 裡被呼叫
+  （也就是 `AIObjectiveLoop.UpdateTargets` 裡面），`SortObjectives` 也會再走一次它的所有 prefix。在那裡新增或移除工作目標，原版的索引迴圈會跳過
+  或重複，或在 CWP 攔不到的地方丟出「collection was modified」。工作板在 `Compute` 決定、在 `SortObjectives` 的 prefix 套用；
+  要馬上重排就設 `HumanAIController.SortTimer = 0`。
+- **`AIObjective.OnDeselected`** 在目前的工作目標換掉時（反射、命令、更高的優先度）由 `AIObjectiveManager` 呼叫；燃料留守用它在走開前先換棒。
 
 ## 位置、移動與門
 
@@ -114,6 +130,15 @@
   所以從來不算深水炸彈；CWP 的射界改用一個錐形範圍。
 - **砲塔的射程是 `AIRange`**：預設 3500 px（35 公尺），深水炸彈管 2000。bot 在這個距離內才開火；
   聲納看得到的遠得多（約 100 公尺），所以聲納上的光點通常遠在射程外。
+- **`AIRange` 不存檔也不同步**（`IsPropertySaveable.No`，沒有 `[Editable]`）：改了只在記憶體裡。其他讀它的地方（戰鬥崗位、
+  `WorldState.Threats` 的 `AIRange × 1.1`、威脅掃描）看到的是當下的值，所以遠距開火只在一次 `CrewAIOperate` 呼叫裡拉長，
+  在 postfix 和 finalizer 改回來。
+- **`Turret.CrewAIOperate` 會在同一次呼叫裡丟掉遠的目標**：它的角色迴圈挑 100 公尺內的目標，但只在 `AIRange × OffsetOnSelectedMultiplier`
+  內瞄準；超過時（l.1720-1724）設 `aiFindTargetTimer = 0.2` 並呼叫 `ResetTarget()` 才返回，所以下一次 prefix 看到的 `currentTarget` 是 null。
+  物品迴圈用同一個距離，牆和冰刺那一段用 `AIRange + 1000`，開火的射線也只到這個距離。所以拉長射程也會讓牆和目標物跟著變遠：
+  遠距扳機只打被標記的那隻敵人，其他一律不開。
+- **砲彈的速度是砲塔的發射衝量加上砲彈的 `launchimpulse`**（公尺／秒）；存在時間是會移除它（或把狀態設到 −100 以下）的延遲效果中最短的。
+  閃焰砲約 0.25 秒就爆開。砲塔的彈藥箱開火時才生出砲彈，所以第一發之前砲彈的資料從遊戲內容讀。
 
 ## 工具、潛水衣與醫療
 
@@ -207,6 +232,12 @@
   有幾個在船員身上或船上，已移除的物品不算（`HasBeenCollected`）；原版沒有任何任務設 `CompleteOnCollection`。
   這些礦石沒有任何標記（不是 `Illegitimate`，也沒有 `ignorebyai` 標籤），和貨運任務的貨不一樣：拆掉一個當材料，任務就失敗。
   任務要的種類在 `resourceAmounts`。
+- **拆解機拆不出東西也照吃**：只要那台機器的清單上有任何產物，`Deconstructor.Update` 就把輸入的物品拿掉（`list.Any() || !DeconstructItems.Any()`），
+  但只有物品的狀態比例落在產物的 `MinCondition..MaxCondition` 內才真的做出東西。`DeconstructItem.MinCondition` 預設 −0.1（都可以），
+  配方材料的 `RequiredItem.MinCondition` 預設 1（要滿的）。`SetActive` 只拒絕空的輸入，不檢查有沒有電。原版的滅火器
+  （由 `OnUse targettype="This" Condition="-2"` 用掉、沒有配方收它、沒有東西能充它）拆得出鋁：`<Empties scrap="safe">` 在原版只會拆這一種。
+- **物品標籤會存檔**（`Item.Tags`，`IsPropertySaveable.Yes`；`AddTag`／`RemoveTag` 作用在那一件上），原版會忽略不認得的標籤。
+  CWP 的 `cwphome:`、`cwpemptybin`、`cwpplayerplaced` 和 `cwporigin_*` 都放在這裡。
 
 ## 火、水和反應爐
 
@@ -317,6 +348,17 @@
   在隔壁房間離牆 20 px 處起一團新火。關上的門擋得住；火焰範圍照樣從開著的門燒過去。
 - **`DialogFindExtinguisher` 會延遲 2 秒才說**：bot 開始去拿滅火器時（`AIObjectiveExtinguishFire`），所以紀錄裡的
   「得找個滅火器！」比開始拿晚 2 秒，不是開始噴的時候。
+- **每根在燒的燃料棒消耗一樣多**（`ReactorBase`）：每根有 `reactorfuel` 標籤、狀態大於 0 的棒子，每秒少 `FissionRate / 100 × GetFuelConsumption()`
+  點耐久，不管有幾根、磨損多少；停靠友方前哨站時（`Level.IsLoadedOutpost`、我方、接著）不消耗。`GetFuelConsumption()` 是
+  `FuelConsumptionRate` 再依天賦的 `ReactorFuelConsumption` 調整。燃料棒的點數：鈾 100、fulgurium 150、釷 200，品質每一級 +10%；
+  還沒燒完時的發熱：鈾 80、釷 100、fulgurium 150。所以剩幾秒要用耐久點數算，不能用百分比（2.20.7 把釷棒和有品質的棒子算少了）。
+- **分裂率能升多快**：自動控制時往平衡值 `min(100, 發熱, 50 (負載 + 50) / 發熱)` 移動，每秒最多 5（`Reactor.UpdateAutoTemp`）；
+  手動或訊號控制時，任何人都能一下子調到 `min(100, 發熱)`，所以那時的安全時鐘照最壞情況算。好幾根中有一根燒完時，平衡會把分裂率拉高，
+  剩下的燒得更快。
+- **最後一根在燒的棒子到 0**：發熱立刻變 0，沒有電池撐著的話約 5 秒內停電；只有一個畫面是 0 沒有關係。
+- **原版的反應爐操作員**（反應爐上的 `AIObjectiveOperateItem`）要到快 0 才補燃料（`NeedMoreFuel(0.5, ~0)`），多的棒子會丟掉
+  （`TooMuchFuel` → `DropFuel`），所以對反應爐下的常駐命令會讓它在去拿棒的整段時間沒電。技能夠的 AI 操作員坐在那裡時會關掉自動控制；
+  那個 bot 走開後 `ReactorBase.Update` 會再打開。
 
 ## 伺服器
 

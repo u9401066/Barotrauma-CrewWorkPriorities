@@ -63,6 +63,12 @@ namespace CrewWorkPriorities
         /// <summary>Sends <paramref name="bot"/> on a rod job at this reactor and logs <paramref name="text"/>.</summary>
         private static void Start(Watch watch, Character bot, RodJob kind, Item spare, Item worn, Item beside, double now, string text)
         {
+            // 2.21.0: never a rod job beside a warden on one reactor (the warden swaps; ladder step 3 waits for its lease to end).
+            if (WardenAt(watch.Item) != null)
+            {
+                Once(watch, "warden", $"[CWP 燃料] {Label(watch.Item)}：{WardenAt(watch.Item).Lease.Bot?.Name} 在留守，不另外派人{text}", Color.LightGray);
+                return;
+            }
             var manager = ManagerOf(bot);
             // One errand at a time: a lower one (restocking) waits.
             var current = Managed.Active(manager, out _);
@@ -76,8 +82,10 @@ namespace CrewWorkPriorities
             bool chore = kind == RodJob.BurnUp || kind == RodJob.Clear;
             Managed.Add(manager, objective, new ManagedInfo(GearKind.Fuel, $"{objective.What}{watch.Item.Name}", chore ? BurnUpPriority : Priority, chore ? Cond.Peace : Cond.None));
             if (!manager.Objectives.Contains(objective)) { return; }
-            jobs[watch.Item] = new Job { Bot = bot, Objective = objective, Started = now };
+            var job = new Job { Bot = bot, Objective = objective, Started = now };
+            jobs[watch.Item] = job;
             watch.Note = null;
+            if (kind == RodJob.Swap || kind == RodJob.Beside) { RegisterErrand(watch, job); }
             Log($"[CWP 燃料] {Label(watch.Item)} {text}", Color.LightBlue);
         }
 
@@ -88,6 +96,7 @@ namespace CrewWorkPriorities
             if (objective.Done)
             {
                 jobs.Remove(watch.Item);
+                EndErrand(job, "燃料棒換好了");
                 Managed.Drop(manager, objective, ManagedEnd.Completed, "燃料棒換好了");
                 watch.HotSince = double.NaN;
                 switch (objective.Job)
@@ -102,6 +111,8 @@ namespace CrewWorkPriorities
                 if (Settings.PutAway) { QueueStow(job.Bot, objective.TakenOut, now); }
                 return;
             }
+            // 2.21.0: the Errand lease's heartbeat (asking again for the key it holds), while it hasn't expired.
+            if (job.LeaseWhy == null && (objective.Job == RodJob.Swap || objective.Job == RodJob.Beside)) { RegisterErrand(watch, job); }
             // Waiting at the reactor for the recycle line: said once per swap.
             if (objective.Holding != null && !job.HoldSaid)
             {
@@ -116,10 +127,12 @@ namespace CrewWorkPriorities
                 : objective.Failure != null ? objective.Failure
                 : gone ? "改做更急的事"
                 : objective.Abandon ? "做不到"
-                : PlayerAt(watch.Item) ? "玩家在操作反應爐"
+                : PlayerHere(watch.Item) ? "玩家在操作反應爐"
+                : job.LeaseWhy != null ? $"租約逾時（{job.LeaseWhy}）"
                 : late ? $"超過 {limit:0} 秒" : null;
             if (why == null) { return; }
             jobs.Remove(watch.Item);
+            EndErrand(job, why);
             // Already off the list (something more urgent): its ending was recorded there, not guessed here.
             if (!gone) { Managed.Drop(manager, objective, late ? ManagedEnd.TimedOut : ManagedEnd.Removed, $"燃料棒沒換成：{why}"); }
             failedSwaps++;

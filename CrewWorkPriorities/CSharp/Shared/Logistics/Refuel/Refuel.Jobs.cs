@@ -162,18 +162,22 @@ namespace CrewWorkPriorities
             float bestScore = float.MaxValue;
             var item = machine.Item;
             var sub = machine.Sub;
+            bool far = machine.Place == HomePlace.Station;
+            var need = FreeNeed.Legacy(priority, FreeClaims.FireTeam | FreeClaims.Buddy | FreeClaims.Breach | FreeClaims.Rescuer | FreeClaims.Refueling,
+                far ? FreeFlags.Far : FreeFlags.None, far ? null : item.CurrentHull, critical ? WorkClass.Ship : WorkClass.Upkeep);
             foreach (var c in Character.CharacterList)
             {
-                if (!Config.IsManagedBot(c) || !WorldState.IsAble(c) || c.CurrentHull == null || c.LockHands) { continue; }
-                if (!MayGo(HomeScope.Available(c), c.Submarine == sub, c.Submarine != null && sub != null && c.Submarine.IsConnectedTo(sub))) { continue; }
-                if (c.AIController is not HumanAIController ai) { continue; }
+                if (!Config.IsManagedBot(c) || c.AIController is not HumanAIController ai) { continue; }
                 var manager = ai.ObjectiveManager;
-                if (Escort.HasActiveOrders(manager) || Casualty.IsWounded(c) || FireFighting.IsAssigned(c) || BuddyAid.IsHelping(c) ||
-                    SelfRescue.IsBreaching(c) || OutsideRescue.IsRescuer(c) || ReactorFuel.IsRefueling(c)) { continue; }
+                var current = manager.CurrentObjective;
+                // 2.21: the common part through the roster (a machine of our station: far work for a tethered bot).
+                bool legacy = WorldState.IsAble(c) && !Escort.HasActiveOrders(manager) && !FireFighting.IsAssigned(c) && !BuddyAid.IsHelping(c) &&
+                    !SelfRescue.IsBreaching(c) && !OutsideRescue.IsRescuer(c) && !ReactorFuel.IsRefueling(c) && !(current != null && current.Priority >= priority);
+                if (!RosterSweep.Free(c, need, "Refuel.PickBot", legacy)) { continue; }
+                if (c.CurrentHull == null || c.LockHands || Casualty.IsWounded(c)) { continue; }
+                if (!MayGo(HomeScope.Available(c), c.Submarine == sub, c.Submarine != null && sub != null && c.Submarine.IsConnectedTo(sub))) { continue; }
                 if (JobOf(c) is Job held && !Preempts(critical, held.Objective.Critical)) { continue; }
                 if (!item.IsInteractable(c) || !item.HasAccess(c)) { continue; }
-                var current = manager.CurrentObjective;
-                if (current != null && current.Priority >= priority) { continue; }
                 if (Managed.Active(manager, out var busy) != null && (busy.Kind == GearKind.Dive || Managed.PriorityFor(busy) >= priority)) { continue; }
                 if (HomeScope.WhyNotAt(c, sub, HomeWork.Refuel, critical || lifeGate, quiet: true) is string why)
                 {
@@ -213,7 +217,13 @@ namespace CrewWorkPriorities
             // Not "fuel": the sub's damage control defers reactor rods for everyone but its power hand, never someone's air.
             Managed.Add(manager, objective, new ManagedInfo(GearKind.Fill, $"{PlaceWord(machine.Place)}{(topUp ? "補滿" : "補燃料")}→{machine.Item.Name}", objective.Urgency, Cond.None));
             if (!manager.Objectives.Contains(objective)) { return; }
-            jobs[machine.Item] = new Job { Bot = bot, Objective = objective, Started = now, LastCurrent = now };
+            var job = new Job { Bot = bot, Objective = objective, Started = now, LastCurrent = now };
+            jobs[machine.Item] = job;
+            // 2.21: an Errand lease, present by the swap's own test (at it, or pulled away less than its preempt limit).
+            RosterSweep.Claim(bot, ErrandSource.Refuel, machine.Item.ID, $"{(topUp ? "補滿" : "補燃料")}@{machine.Item.Name}", "Refuel", critical ? WorkClass.Ship : WorkClass.Upkeep,
+                machine.Item.CurrentHull, objective, held: () => jobs.TryGetValue(machine.Item, out var j) && j == job, lapse: () => job.LastCurrent = double.NegativeInfinity,
+                working: () => Executor.Alive(ManagerOf(bot), objective) && (ManagerOf(bot)?.CurrentObjective == objective ||
+                    Timing.TotalTime - job.LastCurrent <= (objective.Critical ? CriticalPreempt : PreemptLimit)));
             machine.Note = null;
             Log(machine.Place, $"{Label(machine.Item)} {text}", critical ? Color.Orange : Color.LightBlue);
             string what = machine.Oxygen ? "氧氣瓶" : spare.Name;

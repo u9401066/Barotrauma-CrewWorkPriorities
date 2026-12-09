@@ -51,6 +51,7 @@ namespace CrewWorkPriorities
             dragTries.Clear();
             blockedRooms.Clear();
             dragSaid.Clear();
+            airCarries.Clear();
             drags = 0;
         }
 
@@ -140,11 +141,19 @@ namespace CrewWorkPriorities
                 var patient = __instance.Target;
                 if (rescuer == null || patient == null || patient == rescuer || patient.IsDead || !patient.IsIncapacitated || __instance.SubObjectives.Any()) { return; }
                 if (!Config.IsManagedBot(rescuer) || rescuer.Submarine == null || patient.CurrentHull is not Hull room || !HomeScope.IsLifeHome(room.Submarine)) { return; }
-                if (!Airless(room.OxygenPercentage, patient.AnimController.HeadInWater) || HasAir(patient)) { return; }
+                if (!Airless(room.OxygenPercentage, patient.AnimController.HeadInWater) || HasAir(patient))
+                {
+                    if (airCarries.ContainsKey(patient)) { EndCarryToAir(patient, "到了有空氣的地方"); }
+                    return;
+                }
                 double now = Timing.TotalTime;
                 var current = __instance.safeHull;
                 assigned.TryGetValue(__instance, out var mine);
-                if (mine != null && current == mine && Breathable(mine)) { return; }
+                if (mine != null && current == mine && Breathable(mine))
+                {
+                    CarryToAir(__instance, rescuer, patient, mine, now);
+                    return;
+                }
                 // Vanilla's own room is never a real choice: its search finds none, and after a failed drag it sets the
                 // rescuer's own room (a reset, when the rescue was put aside, clears it: no failure).
                 if (mine != null && current != null && current != mine)
@@ -164,6 +173,7 @@ namespace CrewWorkPriorities
                 __instance.safeHull = target;
                 if (assigned.Count > 64) { assigned.Clear(); }
                 assigned[__instance] = target;
+                CarryToAir(__instance, rescuer, patient, target, now);
                 if (dragSaid.TryGetValue(patient, out double said) && now - said < 30.0) { return; }
                 dragSaid[patient] = now;
                 drags++;
@@ -174,6 +184,40 @@ namespace CrewWorkPriorities
             catch (Exception e) { ModLog.Error("BuddyAid.ToAir", e); }
         }
 
+        /// <summary>2.21.0: each drag to air as a Carry task on the work board (patient → its rescuer, last published).</summary>
+        private static readonly Dictionary<Character, (Character Rescuer, double At)> airCarries = new Dictionary<Character, (Character, double)>();
+
+        /// <summary>
+        /// 2.21.0: the drag to air is a Carry task (Life: no air) while the board computes, at most once a second; with Carry
+        /// on the rescuer asks for its lease unless it holds the patient's Treat lease (the drag is part of that rescue).
+        /// The drag goes on whatever the board answers: it is the rescue's own (vanilla's drag), and the patient can't wait.
+        /// </summary>
+        private static void CarryToAir(AIObjectiveRescue rescue, Character rescuer, Character patient, Hull target, double now)
+        {
+            if (!WorkBoard.Active) { return; }
+            if (airCarries.TryGetValue(patient, out var last) && last.Rescuer == rescuer && now - last.At < 1.0) { return; }
+            if (airCarries.Count > 32) { foreach (var gone in airCarries.Keys.Where(c => c.Removed || c.IsDead).ToList()) { airCarries.Remove(gone); } }
+            airCarries[patient] = (rescuer, now);
+            var outlook = Triage.Of(patient);
+            var needs = WorkNeeds.BothHands | (Patients.KindOf(patient) == PatientKind.Player ? WorkNeeds.ForPlayer : WorkNeeds.None);
+            var offer = new WorkOffer(new WorkKey(WorkKind.Carry, patient.ID), $"抬人 {patient.Name} → {Storage.HullName(target)}（沒有空氣）", "互助", 400f,
+                double.IsInfinity(outlook.Death) ? float.PositiveInfinity : (float)Math.Max(1.0, outlook.Death), patient.CurrentHull?.ID ?? 0, WorkClass.Life, needs, Continuity.Discrete, ttl: 3f);
+            try { WorkFeed.Publish(offer); }
+            catch (Exception e) { WorkBoard.Strike(WorkKind.Carry, e); }
+            WorkBoard.Guard(WorkKind.Carry, () =>
+            {
+                if (Patients.LeasedTo(rescuer, patient)) { return; }
+                Leases.Request(rescuer, offer, FreeNeed.For(offer), "先拖到有空氣的地方", rescue, () => !rescue.Abandon && !rescue.IsCompleted, out _, out _);
+            }, null);
+        }
+
+        /// <summary>The patient has air again (or the rescue is over): the Carry task is resolved.</summary>
+        private static void EndCarryToAir(Character patient, string why)
+        {
+            airCarries.Remove(patient);
+            try { WorkFeed.Resolve(new WorkKey(WorkKind.Carry, patient.ID), WorkOutcome.Done, why); }
+            catch (Exception e) { WorkBoard.Strike(WorkKind.Carry, e); }
+        }
         /// <summary>cwp_status: how often a downed crewmate was dragged to air first.</summary>
         internal static string AirSummary() => !Settings.ToAir ? "先送到有空氣處：關閉" : $"先送到有空氣處：{drags} 次";
 

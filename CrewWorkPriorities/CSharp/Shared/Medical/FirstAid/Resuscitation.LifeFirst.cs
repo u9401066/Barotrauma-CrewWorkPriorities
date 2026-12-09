@@ -1,4 +1,5 @@
 using Barotrauma;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -75,6 +76,12 @@ namespace CrewWorkPriorities
             var savers = new HashSet<Identifier>();
             foreach (var id in LifeAfflictions(patient)) { savers.UnionWith(SaversFor(id)); }
             var life = list.Where(p => p.Value > 0f && savers.Contains(p.Key)).Select(p => p.Key).ToList();
+            // 2.21.0 g2 (<Resuscitation runner>): out of breath, vanilla does CPR instead of anything scoring below
+            // −oxygen × 100, so a life-saver the runner brought could stay in the pocket: each one beats CPR (BeatsCpr).
+            if (Settings.Runner && patient.Oxygen < 0f)
+            {
+                foreach (var id in life) { list[id] = BeatsCpr(list[id], patient.Oxygen, BestSuitability(id, patient)); }
+            }
             if (life.Count == 0 || !life.Any(id => Obtainable(id, user, patient))) { return; }
             int dropped = 0;
             foreach (var id in list.Keys.ToList())
@@ -84,6 +91,31 @@ namespace CrewWorkPriorities
                 dropped++;
             }
             if (dropped > 0) { NoteLifeFirst(patient, user, life); }
+        }
+
+        /// <summary>
+        /// The best suitability <paramref name="item"/> has for one of the patient's life afflictions, as vanilla's rescuer
+        /// multiplies the list's value by it before comparing with CPR (<see cref="SuitabilityFor"/>).
+        /// </summary>
+        internal static float BestSuitability(Identifier item, Character patient)
+        {
+            float best = 0f;
+            ItemPrefab.Prefabs.TryGet(item, out var prefab);
+            foreach (var aff in LifeAfflictions(patient)) { best = Math.Max(best, SuitabilityFor(item, prefab, aff, patient?.CharacterHealth)); }
+            return best;
+        }
+
+        /// <summary>
+        /// The item's suitability for one affliction as AfflictionPrefab.GetTreatmentSuitability counts it with CWP's postfix
+        /// (MedicalKnowledge.SuitabilityPostfix): its own declaration (by the affliction's id or type, the larger) whenever it
+        /// has one, even where medical.xml or Neurotrauma's table says more; else CWP's entry, only one whose conditions hold
+        /// on <paramref name="health"/> (null: the best of them).
+        /// </summary>
+        internal static float SuitabilityFor(Identifier item, ItemPrefab prefab, Identifier affliction, CharacterHealth health = null)
+        {
+            if (prefab == null || !AfflictionPrefab.Prefabs.TryGet(affliction, out var aff)) { return 0f; }
+            float declared = Math.Max(prefab.GetTreatmentSuitability(aff.Identifier), prefab.GetTreatmentSuitability(aff.AfflictionType));
+            return declared > 0f ? declared : MedicalKnowledge.OwnEffect(aff, item, health, null);
         }
 
         /// <summary>The rescuer carries one, the downed patient does, or the rescuer may take one aboard (<see cref="RescueGate.Reachable"/>).</summary>
@@ -99,8 +131,12 @@ namespace CrewWorkPriorities
 
         private static readonly Dictionary<Character, double> lifeNoted = new Dictionary<Character, double>();
 
+        /// <summary>Above 0 while the board's probes look up what a bot could give (RescueGate.Allows): its list is cut alike, but nothing is said.</summary>
+        internal static int Probing;
+
         private static void NoteLifeFirst(Character patient, Character user, List<Identifier> life)
         {
+            if (Probing > 0) { return; }
             double now = Timing.TotalTime;
             if (lifeNoted.TryGetValue(patient, out double last) && now - last < 30.0) { return; }
             if (lifeNoted.Count > 64) { lifeNoted.Clear(); }

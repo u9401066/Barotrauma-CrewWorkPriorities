@@ -31,15 +31,25 @@ namespace CrewWorkPriorities
             public string What;
             public double Started;
             public HashSet<Item> Before;
+            /// <summary>2.21.0: the trip as an Errand lease on the board (with &lt;Board claims&gt;), null otherwise.</summary>
+            public BoardLease Lease;
+            /// <summary>The Errand lease ended for the bot not doing it (expired, unfit): the trip is taken off at the next settle.</summary>
+            public string LeaseOver;
         }
 
         private static readonly Dictionary<Character, Trip> trips = new Dictionary<Character, Trip>();
         private static Trip routineTrip;
+        /// <summary>2.21.0 g4 (S7): a scrap start refused at the machine, and why (read by <see cref="Judge"/>).</summary>
+        private static readonly Dictionary<Item, string> scrapRefused = new Dictionary<Item, string>();
+        /// <summary>2.21.0 g4: an item whose scrap was refused at the machine isn't sent there again for a while, and why.</summary>
+        private static readonly Dictionary<Item, (double Until, string Why)> scrapHeld = new Dictionary<Item, (double, string)>();
 
         private static void ResetTrips()
         {
             trips.Clear();
             routineTrip = null;
+            scrapRefused.Clear();
+            scrapHeld.Clear();
         }
 
         /// <summary>
@@ -55,7 +65,7 @@ namespace CrewWorkPriorities
             bool station = HomeScope.Station != null && (near?.Submarine == HomeScope.Station || target?.Submarine == HomeScope.Station);
             foreach (var c in Character.CharacterList)
             {
-                if (!Free(c, near)) { continue; }
+                if (!Free(c, near, far: station)) { continue; }
                 if (station && HomeScope.WhyNotAt(c, HomeScope.Station, HomeWork.Upkeep, false, quiet: true) != null) { continue; }
                 var profile = Config.GetProfile(c);
                 float score = (profile != null && profile.Tasks.Any(t => t.Order == CleanupItems) ? 10f : 0f)
@@ -68,21 +78,6 @@ namespace CrewWorkPriorities
                 }
             }
             return best;
-        }
-
-        /// <summary>The bot may take an empties trip now (see <see cref="PickBot"/>); <paramref name="item"/>: it can carry that too.</summary>
-        private static bool Free(Character c, Item item)
-        {
-            if (c == null || c.Removed || c.IsDead || !c.IsBot || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || c.CurrentHull == null || !HomeScope.IsAtHome(c)) { return false; }
-            if (c.AIController is not HumanAIController ai || c.Inventory is not CharacterInventory inv || c.LockHands || !WorldState.HasHands(c, both: false)) { return false; }
-            if (trips.ContainsKey(c)) { return false; }
-            var manager = ai.ObjectiveManager;
-            if (Escort.HasActiveOrders(manager) || DivingGear.OrderKeepsGear(manager) || Managed.Active(manager, out _) != null) { return false; }
-            if (Gunnery.IsGunner(c) || FireFighting.IsAssigned(c) || BuddyAid.IsHelping(c) || SelfRescue.IsBreaching(c) || OutsideRescue.IsRescuer(c)) { return false; }
-            var current = manager.CurrentObjective;
-            if (current != null && current is not AIObjectiveIdle && current.Priority >= Settings.Priority) { return false; }
-            if (item == null || item.GetRootInventoryOwner() == c) { return true; }
-            return inv.IsAnySlotAvailable(item) || c.HeldItems.All(h => h == null || (h.AllowedSlots.Contains(InvSlotType.Any) && inv.IsAnySlotAvailable(h)));
         }
 
         /// <summary>Starts the trip a plan names for this bot, with its log line. False if the plan has nothing to start.</summary>
@@ -112,16 +107,19 @@ namespace CrewWorkPriorities
                 case Exit.Scrap:
                 {
                     var machine = plan.Machine;
+                    // 2.21.0 g4 (S7): under scrap="safe" the start is checked at the machine (StartScrap); "spent" starts as 2.20.7.
+                    bool safe = Settings.Scrap == "safe";
                     objective = new AIObjectiveStockMove(bot, manager, item, machine.InputContainer)
                     {
-                        Then = () =>
+                        Then = safe ? () => StartScrap(machine, item, bot) : () =>
                         {
                             machine.SetActive(true, bot, createNetworkEvent: true);
                             return machine.IsActive;
                         }
                     };
                     what = $"拆{item.Name}";
-                    line = $"[CWP 回收] {bot.Name} 把用完的 {Label(item)}（{fromText}）拿去 {machine.Item.Name} 拆掉（沒有回收配方）";
+                    line = safe ? $"[CWP 回收] {bot.Name} 把用完的 {Label(item)} 拿去 {machine.Item.Name} 拆掉（不能充、沒有回收配方；拆得出：{MachineOutputs(item, machine.Item)}｜{fromText}）"
+                        : $"[CWP 回收] {bot.Name} 把用完的 {Label(item)}（{fromText}）拿去 {machine.Item.Name} 拆掉（沒有回收配方）";
                     break;
                 }
                 case Exit.Refill:
@@ -143,6 +141,11 @@ namespace CrewWorkPriorities
                         Exit.Bin => ($"空罐箱{item.Name}", $"[CWP 回收] {bot.Name} 把 {Label(item)}（{fromText}）放進空罐箱 {to}（{BinReason(item, plan)}）"),
                         _ => ($"收{item.Name}", $"[CWP 回收] {bot.Name} 把 {Label(item)}（{fromText}）收進 {to}（{plan.Why}）")
                     };
+                    // 2.21.0 g5: kept on its own side because the sub is about to leave.
+                    if (plan.Leaving && plan.Exit is Exit.Bin or Exit.Home)
+                    {
+                        line = $"[CWP 回收] {LeavingWhy}：{item.Name} 放回{HomeScope.PlaceName(HomeScope.PlaceOf(plan.To.Item.Submarine))}的{(plan.Exit == Exit.Bin ? "空罐箱" : plan.To.Item.Name)}（{bot.Name}，{fromText} → {to}）";
+                    }
                     break;
                 }
                 default:
@@ -153,6 +156,12 @@ namespace CrewWorkPriorities
             var trip = new Trip { Bot = bot, Manager = manager, Objective = objective, Item = item, Target = plan.To?.Item ?? plan.Batch?.Fab.Item, Plan = plan, Batch = plan.Batch, From = from, Routine = routine, What = what, Started = now, Before = before };
             trips[bot] = trip;
             if (routine) { routineTrip = trip; }
+            if (plan.Exit == Exit.Cross)
+            {
+                // Its place goes with it in a saved tag, in case the round ends before it is back (the undock tags the rest).
+                HomeScope.TagOrigin(item, HomeScope.Origin(item, quiet: true));
+            }
+            RegisterErrand(trip);
             DebugConsole.NewMessage(line, Color.LightBlue);
             if (plan.Exit is Exit.Recycle) { Speech.Say(bot, Talk.Chatter, Topic.Tidy, $"把用完的{item.Name}拿去{plan.Batch.Fab.Item.Name}回收。", "cwpempties", 300f); }
             else if (plan.Exit is Exit.Cross or Exit.Back) { Speech.Say(bot, Talk.Chatter, Topic.Tidy, plan.Exit == Exit.Cross ? $"{item.Name}拿去另一邊充。" : $"充好的{item.Name}拿回去。", "cwpempties", 300f); }
@@ -182,11 +191,14 @@ namespace CrewWorkPriorities
                 bool alive = !trip.Bot.Removed && !trip.Bot.IsDead && trip.Bot.IsBot;
                 if (alive && trip.Manager.Objectives.Contains(o) && !o.IsCompleted && !o.Abandon)
                 {
-                    if (now - trip.Started < TripTimeout) { continue; }
-                    Managed.Drop(trip.Manager, o, trip.Manager.CurrentObjective == o ? ManagedEnd.TimedOut : ManagedEnd.Preempted, "空罐回收做太久");
+                    // 2.21.0: its Errand lease ended because the bot stopped doing it: taken off now, not after the timeout.
+                    if (trip.LeaseOver != null) { Managed.Drop(trip.Manager, o, ManagedEnd.Preempted, $"空罐回收的差事租約結束（{trip.LeaseOver}）"); }
+                    else if (now - trip.Started < TripTimeout) { continue; }
+                    else { Managed.Drop(trip.Manager, o, trip.Manager.CurrentObjective == o ? ManagedEnd.TimedOut : ManagedEnd.Preempted, "空罐回收做太久"); }
                 }
                 trips.Remove(trip.Bot);
                 if (routineTrip == trip) { routineTrip = null; }
+                ReleaseErrand(trip);
                 Judge(trip, now);
             }
         }
@@ -195,6 +207,11 @@ namespace CrewWorkPriorities
         private static void Judge(Trip trip, double now)
         {
             var item = trip.Item;
+            if (trip.Plan.Exit == Exit.Scrap && scrapRefused.Remove(item, out string refused))
+            {
+                ScrapRefused(trip, refused, now);
+                return;
+            }
             var ending = Managed.EndOf(trip.Objective, trip.Manager);
             bool interrupted = ending?.Interrupted == true || !Peace();
             if (trip.Plan.Exit == Exit.Recycle)

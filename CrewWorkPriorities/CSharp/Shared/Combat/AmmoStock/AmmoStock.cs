@@ -75,6 +75,8 @@ namespace CrewWorkPriorities
             public Item Item;
             public double Since;
             public Action Done;
+            /// <summary>2.21: its Errand lease expired (the bot hasn't been at it for the class's limit): settled as interrupted.</summary>
+            public bool Lapsed;
         }
 
         private sealed class Running

@@ -8,19 +8,22 @@
 
 - CWP 是 C# 外掛。LuaCs 會在遊戲啟動時編譯 `CrewWorkPriorities/CSharp/Shared` 底下所有 `.cs`，玩家不需要另外建置。
 - 只在模擬 bot 的那一端運作：伺服器或單人遊戲（`Config.IsAuthority`）。
-- 用 [Harmony](https://harmony.pardeike.net/) 補丁改變 bot 的行為（2.15.0 有 65 個補丁、59 個原版方法），
+- 用 [Harmony](https://harmony.pardeike.net/) 補丁改變 bot 的行為（2.21.0 有 112 個補丁、86 個原版方法），
   並讓 bot 執行原版的工作目標（其中一些是自己的子類別）。不覆寫任何遊戲內容。
 - 每項功能都會**自己登錄**：補丁、定期呼叫的函式、回合之間要清掉的資料，以及設定。功能之間彼此隔離，一個出錯不會影響其他功能。
-- 原始碼分成**四層**。每個資料夾只能用同一層和下層的程式，不能用上層的。`tools/check-all.ps1` 會自動檢查。
+- 2.21.0 起，**誰做什麼**由**工作板**決定：功能把要做的事公告出來，每件事用一個有人盯著的租約交給一個 bot（見[工作板](#工作板2210)）。
+- 原始碼分成**六層**。每個資料夾只能用同一層和下層的程式，不能用上層的。`tools/check-all.ps1` 會自動檢查。
 
 ## 分層
 
 | 層 | 資料夾 | 內容 |
 | --- | --- | --- |
-| 4. 組裝 | `App`、`Dev` | `App` 把所有東西組合起來：外掛進入點、功能清單與順序、下層呼叫上層的接線、報告與事件紀錄。`Dev` 是測試通道。 |
-| 3. 功能 | `Work`、`Teamwork`、`Combat`、`Medical`、`DamageControl`、`Logistics`、`Escort`、`Hauling`、`Exploration`、`Navigation` | bot 會做的事。功能之間可以互相使用。 |
-| 2. 船員共用 | `Crew` | 各功能共用的資訊：狀況（`WorldState`、`ShipFacts`）、誰知道什麼（`Awareness`）、船員怎麼說話（`Speech`）。 |
-| 1. 基礎 | `Foundation` | 所有程式的基礎：模組引擎、設定與 profile、物品用途、相容性和效能量測。這一層不知道有哪些功能。 |
+| 6. 組裝 | `App`、`Dev` | `App` 把所有東西組合起來：外掛進入點、功能清單與順序、下層呼叫上層的接線（包括工作板接到各功能的 `BoardKinds`、`RosterClaims`）、報告與事件紀錄。`Dev` 是測試通道和回合中的檢查（`cwp_board check`）。 |
+| 5. 功能 | `Work`、`Teamwork`、`Combat`、`Medical`、`DamageControl`、`Logistics`、`Escort`、`Hauling`、`Exploration`、`Navigation`、`Duties` | bot 會做的事。功能之間可以互相使用。它們把工作公告到工作板，向工作板要租約。 |
+| 4. 工作板（2.21.0） | `Board` | 工作板：待辦（`WorkFeed`）、名冊（`Roster`、`PlayerWatch`：誰有空、看得到哪些玩家在做事）、租約（`Leases`）、把租約套到優先度上的執行器（`Executor`）、船艙圖（`HullChart`）、每秒的計算（`WorkBoard`）、心智（`Minds`、`TraitSource`）、紀錄和 `cwp_board`（`Journal`、`BoardConsole`）。這一層從不直接叫功能的名字。 |
+| 3. 船員共用 | `Crew` | 各功能共用的資訊：狀況（`WorldState`、`ShipFacts`）、誰知道什麼（`Awareness`）、船員怎麼說話（`Speech`，以及 2.21 多語台詞用的 `Lines`）。 |
+| 2. 基礎 | `Foundation` | 所有程式的基礎：模組引擎、設定與 profile、物品用途、相容性和效能量測。這一層不知道有哪些功能。 |
+| 1. 純規則（2.21.0） | `Domain` | 不碰遊戲、只處理一般數值的規則：工作的鍵和公告、租約的准入、指派（`ClearingHouse`、匈牙利演算法）、人少時的排序、工作板的不變量、船艙圖的距離、心智的規則和特質表、反應爐的燃料時鐘。**會檢查是不是純的：** 不用遊戲型別、不讀時鐘也不用亂數（時間當參數傳入）、沒有可變的靜態狀態（`inspect structure`、lint R13）。 |
 
 每個領域底下的子資料夾就是一個**子模組**，例如 `Combat/Turrets`、`Medical/Triage`。
 
@@ -54,16 +57,32 @@ Lua 模組到這時才會裝好補丁，所以報告放在這裡。
 原版 AIObjectiveManager.SortObjectives       原版重新排序某個 bot 的工作時（每秒一次）
  ├─ Heartbeat（prefix）
  │   ├─ Config.PollForChanges                priorities.xml 存檔了？重新載入
+ │   ├─ WorkBoard.Apply                      工作板替「這個」bot 排好的決定：建立、綁定、移除工作目標
  │   └─ Modules.Tick                         照 ModuleList 的順序呼叫每個功能，個別攔截錯誤
  │        TaskSpawner → SelfAid → PriorityRules → Armory → Gunnery → Husks → Escort → …
+ │        各功能「公告」工作（WorkFeed.Publish），負責的功能「要求」租約（Leases.Request，包在 WorkBoard.Guard 裡）
  └─ 原版依優先度排序
-      └─ PriorityRules（AIObjective.CalculatePriority 的 postfix）、RepairRules、FirstAidRules……
+      └─ PriorityRules（AIObjective.CalculatePriority 的 postfix）：Rank（所有規則）→ Executor.Adjust（租約）
+         RepairRules、FirstAidRules……
+
+WorldState.Refresh（每秒一次）→ Refreshed：DamageControl、SealGuard、FireFighting、Dispatch，最後 WorkBoard.Compute：
+ 1 Roster.Refresh        名冊：CWP 管的 bot（能不能工作、位置、技能、性格）和玩家（PlayerWatch 看到他在做什麼）
+ 2 HullChart.Refresh     房間和通道（門、火、水、停靠有變才重建）
+ 3 WorkFeed.Sweep        過期的待辦
+ 4 Leases.Sweep          在場：心跳、暫停、逾時；被命令、反射 → 暫停；不能工作 → 釋出
+ 5 Minds.Tick            依 bot 知道的事更新壓力、疲勞、士氣
+ 6 指派                  工作板決定的種類：出價（路程、價值、時鐘、性格項）→ ClearingHouse.Solve → 給租約
+ 7 排序                  6 個 bot 以下：每個 bot 接下來三件事；會遲到、沒人做 → [CWP 人手]、無線電
+ 8 不變量                BoardInvariants.Check，同一句每回合只寫一次
+ 9 回合中檢查            每回合約 60 秒時：cwp_board check
 ```
 
 - **順序很重要**：排在前面的功能先決定這個 bot 要做什麼，所以順序只由 `ModuleList.cs` 決定。兩個補丁改到同一個方法時，
   通常會明確寫出 `priority`。例外是 `AIObjectiveGoTo.Act`：`Travel` 必須排在 `Scooters` 前面，清單裡有註明。
 - **每個 bot 都會呼叫一次這些函式。** 大多數其實是一次處理全船，約每秒一次（`Update()` 有自己的計時器）；參數有 bot 的才只處理那個 bot。
-- **狀況**（`WorldState`）每秒更新一次，由第一個需要它的功能觸發。更新完會執行 `Refreshed`：先更新損管，再更新補洞安全（誰可以去補哪一間的破洞），然後是滅火班，最後是損管調度。
+- **狀況**（`WorldState`）每秒更新一次，由第一個需要它的功能觸發。更新完會執行 `Refreshed`：先更新損管，再更新補洞安全（誰可以去補哪一間的破洞），然後是滅火班、損管調度，最後是工作板的計算。
+- **先決定，再套用**：原版的迴圈裡也會呼叫 `WorldState.Refresh`（目標過濾要問狀況），所以 `WorkBoard.Compute` 只做決定、排進佇列；
+  工作目標在 `WorkBoard.Apply` 建立、綁定、移除，也就是那個 bot 下一次排序一開始、沒有任何迴圈在走訪它們的時候。
 
 ## 核心概念
 
@@ -107,6 +126,40 @@ Lua 模組到這時才會裝好補丁，所以報告放在這裡。
 
 **效能**：`Perf` 會量測每個功能和最忙的補丁，用 `cwp_perf` 查看每秒花費的時間和最長的一次。
 
+## 工作板（2.21.0）
+
+2.21.0 以前，每個功能用自己的「這個 bot 有沒有空」挑人（約 110 處），所以不同功能會搶同一個 bot、沒有任何地方記錄誰在忙什麼，
+大部分功能也看不到玩家。工作板讓這個問題只有一個主人。
+
+- **工作是公告的，不是指派的**：有工作的功能把它公告到待辦（`WorkFeed.Publish`：一個 `WorkKey`（種類、目標、位置），重複公告不會重複；
+  類別（人命、船、崗位、支援、保養、雜務）、價值、時鐘、地點、存活時間）。它不會叫某個 bot 去做。
+- **誰做是一份租約**：工作板決定的種類（Help、Helm、Standby、Fuel、Cover）由指派決定（`ClearingHouse.Solve`：出價 = 價值和對時鐘的延誤，
+  減去船艙圖上的路程，加上性格項；一次匈牙利指派；底線）。負責的功能自己決定的種類（Treat、Carry、Gun、Watch、SeekCare、SuitUp、StowSuit，
+  以及 2.20 的認領：滅火隊、損管任務、關門、差事）照 2.20.7 自己挑人，再呼叫 `Leases.Request(bot, offer, need, …)`；`LeaseRules.Admit`
+  依 bot 現在的租約決定（給、給並暫停舊的、拒絕）。租約只在持有者在場時算數；不在場就暫停，再久就逾時、工作重新開放。命令和反射讓它暫停，
+  結束後接著做。
+- **只有一個「有沒有空」**：`Roster.Free(bot, need, site, legacyFree)`／`Roster.WhyNot` 回答所有改過的判斷點（約 110 個舊判斷，`Work/RosterSweep`）；
+  工作板關著時直接回傳呼叫的地方帶來的舊判斷，所以關掉就完全是 2.20.7。`Roster.Verdicts` 記下每個判斷點新舊的結果；不是栓繩、租約或玩家造成的差異，
+  會寫 `[CWP 名冊] 與舊判斷不一致`，檢查也會失敗。
+- **玩家被看到，從不被指派**：`PlayerWatch` 看得到玩家在某個物品前（駕駛台、砲塔、反應爐）、在治療、在焊；名冊把他算成人手，損管少派一人，
+  玩家坐的位子不給 bot。玩家身上永遠不會有租約（工作板的不變量）。
+- **執行器保留 2.20.7 的規則**：`Executor.Adjust` 在 `PriorityRules.Rank` 之後執行、從它的結果開始，不動命令、緊急狀況（90 以上）和規則給
+  60 以上或 0 以下的值，最高 59.9，暫停中的租約的工作目標壓到 20 以下。被栓住的 bot（燃料留守）沒有租約、又在栓繩外的工作目標降到 14 以下。
+- **心智**：`Minds.Term` 是加在出價或成本上、有上限的個人項（強度 0 時是 0，人命或船的時鐘在跑時也是 0）；`Minds.Consider` 可以用固定清單裡的
+  原因拒絕。**底線**在給租約的地方檢查（Request、Draft、Solve），不在心智裡：時鐘、受益者是玩家、雜務、沒有別人能做都不能拒絕；
+  全船都拒絕的事 10 秒內指派一人。
+- **決定要有紀錄**：每次拿到、暫停、繼續、結束、拒絕、指派和人手變化都經過 `Journal`（`[CWP 交班]`、`[CWP 心智]`、`[CWP 人手]`……），
+  `cwp_board why <名字>` 說明 bot 為什麼拿著它拿的東西。
+- **NPC 從不默默被叫去做事**：拒絕、被指派、自願、留守的人離開或退回 2.20.7，都會說出來（經過 `Speech`／`Lines` 的無線電台詞，至少寫進紀錄），
+  命令一定回話。
+- **關掉就是 2.20.7**：每條工作板路徑都在 `WorkBoard.IsOn(kind)`（或自己的設定）後面，2.20.7 的路徑保留；負責的功能把工作板的程式包在
+  `WorkBoard.Guard(kind, board, legacy)` 裡，出錯時同一拍改跑舊程式並記一次（連續三次 → 那一種本回合改影子）。2.21 的每個新行為開關都是
+  `BoardKinds.Legacy` 可以在本回合設定的欄位（`cwp_board legacy`）。
+- **不呼叫 `SortObjectives`**：要讓 bot 馬上重排，設 `HumanAIController.SortTimer = 0`。規格的回呼（`KindSpec.OnGrant/OnPark/OnResume/OnEnd`）
+  排進佇列，在 `WorkBoard.Apply` 執行。
+- **不存檔**，只有哨站氧氣瓶的原處標籤（`cwporigin_station`／`cwporigin_sub`）。心智、租約、工作板每回合都從空的開始；
+  `Info.PersonalityTrait` 只讀不寫。
+
 ## 下層呼叫上層
 
 下層有時需要某個功能的資訊。這時下層會宣告一個有安全預設值的委派，由 `App/Wiring.cs` 接上。主要的是這些（全部在 `Wiring.cs`）：
@@ -120,6 +173,10 @@ Lua 模組到這時才會裝好補丁，所以報告放在這裡。
 | `Awareness.CaredPatient` | `Patients.KindOf`、`Passengers.Reported` | 哪些乘客、居民算船員知道的病人（2.20.7） |
 | `HomeScope.CwpStationJob` | `Ownership`、`Refuel`、`Upkeep`、`Empties` 的 `OnTrip`／`OnStationJob` | CWP 自己進哨站的差事也算在 `stationhands` 裡 |
 | `Speech.Replaced` | `Kills.Replaces` | 用我們的擊殺台詞取代原版的 |
+| `WorldState.Refreshed`（最後） | `WorkBoard.Compute` | 工作板在最新狀況上計算，排在損管調度後面（2.21.0） |
+| `Board` 的委派（每種工作的 `KindSpec`、`BoardConsole.Check`／`Legacy`、`Minds.Boss`、`Journal.Describe`） | `App/BoardKinds.cs`、`BoardKinds.Legacy.cs` | 工作板從不直接叫功能：每種工作的規格（需求、成本、在場、拿到／暫停／結束）、回合中檢查、legacy 回合、給心智看的 BOSS、紀錄裡 CWP 行程的名稱 |
+| `Roster` 的認領和回絕（`RosterClaims.Connect`、`Roster.TetherRefused`） | `App/RosterClaims.cs` | 各功能的認領（滅火隊、損管任務、陪同、反射）給名冊的空閒判斷用；留守的人說「我在顧反應爐，走不開。」（`ReactorFuel.SayFar`） |
+| `HomeScope.Tethered` | `Roster.TetherReason` | 被栓住的 bot（燃料留守）不接一般的哨站工作 |
 
 只有在共用的部分不適合往下層移時，才新增這種接線。通常「事實」放在 `Crew`，「決定」留在做決定的功能裡。
 `ShipFacts` 就是這樣從 `DamageControl` 拆出來的，`MedicDuty` 則是從 `WorldState` 拆出來的。
@@ -164,6 +221,20 @@ Lua 模組到這時才會裝好補丁，所以報告放在這裡。
 | 沉船、遺跡、信標站 | `Exploration` |
 | 門、卡住、回船路線 | `Navigation`；從沉船、遺跡回船：`Navigation/Return/Stranded.cs`；從水裡跟進遺跡：`Exploration/Travel/Travel.Outside.cs` |
 | CWP 安排的一趟怎麼結束的 | `Work/Scheduling/Managed.Endings.cs`（`EndOf`、`Drop`） |
+| 工作板：模式、每秒的計算、指派、人手不足那一行 | `Board/Runtime`（`WorkBoard.Compute.cs`、`.Clearing.cs`、`.Backlog.cs`、`.Apply.cs`、`.Settings.cs`）；純規則：`Domain/Scheduling`（`ClearingHouse*`、`ClearingMatrix*`、`LeaseRules`、`Sequencer*`、`BoardInvariants`） |
+| 租約（在場、暫停、逾時、栓繩）和租約怎麼改優先度 | `Board/Leases`；`Board/Execution`（`Executor`、`Executor.Tether.cs`、`KindSpec`）；每種工作的規格：`App/BoardKinds.cs` |
+| 誰有空（唯一的判斷）、看得到的玩家、2.20 的認領變成租約 | `Board/Roster`（`Roster.Free.cs`、`Roster.Verdicts.cs`、`PlayerWatch*.cs`、`ClaimBook.cs`）；改過的判斷點：`Work/RosterSweep`；認領：`DamageControl/*/*.Leases.cs` |
+| 工作板上的走路時間 | `Board/Chart/HullChart.cs`、`Domain/Chart/HullGraph*.cs` |
+| 紀錄和 `cwp_board` | `Board/Journal`（`Journal*.cs`、`BoardConsole*.cs`）；`cwp_board legacy`：`App/BoardKinds.Legacy.cs`；`cwp_board check`：`Dev/DevTest.LiveCheck.cs` 和它呼叫的 `DevTest.*Smoke.cs` |
+| 性格：特質、拒絕、自願、掩護、回答命令 | `Board/Minds`（`SetOrder` 在 `Minds.Orders.cs`）、`Domain/Mind`（`TraitTable`、`MindRules*`）；台詞：`Texts/Lines/Minds.*.xml` |
+| 新增一句三種語言的 bot 台詞 | `Crew/Speech/Lines.cs`（`Lines.Get`）、`Texts/Lines/<套件>.<語言>.xml`（列在 `filelist.xml`） |
+| 救治、抬人、求醫上板；依技能選照顧者 | `Medical/FirstAid/Patients.Board.cs`、`Patients.Caregivers.cs` |
+| CPR 跑腿 | `Medical/FirstAid/Resuscitation.Fetch.cs`（決定）、`Teamwork/Assistance/Teamwork.LifeSaver.cs`（工作板關掉時的跑腿） |
+| 砲位、值班、駕駛、待命、潛水衣的租約 | `Combat/Turrets/Gunnery.Board.cs`、`Gunnery.Leases.cs`；`Navigation/Helm/HelmWatch.Board.cs`；`Logistics/DivingGear/DivingGear.Board.cs` |
+| 燃料留守（燃料棒燒到 0） | `DamageControl/Reactor/ReactorFuel.Warden*.cs`（規格、計畫、準備下一根、每秒、放棄、紀錄）、`AIObjectiveFuelWatch.cs`；計算：`Domain/Fuel/FuelClock.cs` |
+| 遠距開火 | `Combat/Turrets/TurretReach*.cs`（射程、標記、扳機、設定） |
+| 安全拆解 | `Logistics/Empties/Empties.Safe.cs` |
+| 哨站的氧氣瓶回家 | `Logistics/Empties/Empties.Back.cs`（帶回）、`Logistics/Departure/Departure.Home.cs`（召回時順路帶上船）、`Crew/HomeScope/HomeScope.Origin.cs`（存檔的標籤） |
 | bot 知道什麼 | `Crew/Awareness` |
 | bot 說什麼 | `Crew/Speech`，以及說那句話的功能 |
 | 某個設定 | 該功能的 `Settings` 類別，以及 `priorities.xml` 裡的說明 |

@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.21.0 bot lines (WP7 minds: lines in character, order acknowledgements). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="English" nowhitespace="false">
+  <!-- mind.<act>[.<reason>].<group>.<n>: groups professional, laid-back, rude, tough, joker, fearful, crazy (vanilla's traits) and neutral (brokenenglish, unknown); [who] another bot who could go, [room] the room. -->
+  <cwpline.mind.word.someone>someone else</cwpline.mind.word.someone>
+  <cwpline.mind.decline.danger.professional.1>Hostiles in there. I won't go in without cover; [who] can take it.</cwpline.mind.decline.danger.professional.1>
+  <cwpline.mind.decline.danger.professional.2>Walking in uncovered is suicide. Give this one to [who].</cwpline.mind.decline.danger.professional.2>
+  <cwpline.mind.decline.danger.laid-back.1>There's something nasty in there. Let [who] handle this one.</cwpline.mind.decline.danger.laid-back.1>
+  <cwpline.mind.decline.danger.laid-back.2>Nah, not with that thing in there. [who] can go.</cwpline.mind.decline.danger.laid-back.2>
+  <cwpline.mind.decline.danger.rude.1>There's a monster in there and you want ME? Send [who].</cwpline.mind.decline.danger.rude.1>
+  <cwpline.mind.decline.danger.rude.2>I'm not dying for this. Ask [who].</cwpline.mind.decline.danger.rude.2>
+  <cwpline.mind.decline.danger.tough.1>Not scared, but going in now is a bad trade. [who] first.</cwpline.mind.decline.danger.tough.1>
+  <cwpline.mind.decline.danger.tough.2>Too many of them in there. [who] can hold it for now.</cwpline.mind.decline.danger.tough.2>
+  <cwpline.mind.decline.danger.joker.1>Monsters? Oh no, my tummy hurts. [who], please.</cwpline.mind.decline.danger.joker.1>
+  <cwpline.mind.decline.danger.joker.2>I'll skip this party. [who], have fun!</cwpline.mind.decline.danger.joker.2>
+  <cwpline.mind.decline.danger.fearful.1>N-no, there's a monster in there... can [who] go?</cwpline.mind.decline.danger.fearful.1>
+  <cwpline.mind.decline.danger.fearful.2>I can't go in there! Please send [who].</cwpline.mind.decline.danger.fearful.2>
+  <cwpline.mind.decline.danger.crazy.1>A monster? Ha, not in the mood today. [who], go play.</cwpline.mind.decline.danger.crazy.1>
+  <cwpline.mind.decline.danger.crazy.2>That one's boring. Let [who] poke it.</cwpline.mind.decline.danger.crazy.2>
+  <cwpline.mind.decline.danger.neutral.1>There are hostiles there. I'm not going; [who] can.</cwpline.mind.decline.danger.neutral.1>
+  <cwpline.mind.decline.danger.neutral.2>Hostiles inside. Better if [who] goes.</cwpline.mind.decline.danger.neutral.2>
+  <cwpline.mind.decline.exhausted.professional.1>I've been at it too long; I'll make mistakes. [who], take over.</cwpline.mind.decline.exhausted.professional.1>
+  <cwpline.mind.decline.exhausted.professional.2>I need a breather. [who], please handle this.</cwpline.mind.decline.exhausted.professional.2>
+  <cwpline.mind.decline.exhausted.laid-back.1>So tired... let [who] do it.</cwpline.mind.decline.exhausted.laid-back.1>
+  <cwpline.mind.decline.exhausted.laid-back.2>Taking a break. [who] should be free.</cwpline.mind.decline.exhausted.laid-back.2>
+  <cwpline.mind.decline.exhausted.rude.1>I'm dead on my feet. Bug [who] instead.</cwpline.mind.decline.exhausted.rude.1>
+  <cwpline.mind.decline.exhausted.rude.2>I've done enough. Get [who].</cwpline.mind.decline.exhausted.rude.2>
+  <cwpline.mind.decline.exhausted.tough.1>I can still stand, but [who] will be quicker.</cwpline.mind.decline.exhausted.tough.1>
+  <cwpline.mind.decline.exhausted.tough.2>Legs are going. [who], you're up.</cwpline.mind.decline.exhausted.tough.2>
+  <cwpline.mind.decline.exhausted.joker.1>Battery's flat. Please try [who], the rechargeable model.</cwpline.mind.decline.exhausted.joker.1>
+  <cwpline.mind.decline.exhausted.joker.2>Too tired to even joke. [who], please.</cwpline.mind.decline.exhausted.joker.2>
+  <cwpline.mind.decline.exhausted.fearful.1>My hands are shaking, I'm so tired... can [who] go?</cwpline.mind.decline.exhausted.fearful.1>
+  <cwpline.mind.decline.exhausted.fearful.2>I can't keep going. Let [who] do it, please?</cwpline.mind.decline.exhausted.fearful.2>
+  <cwpline.mind.decline.exhausted.crazy.1>My brain is smoking. Let [who] have the adventure.</cwpline.mind.decline.exhausted.crazy.1>
+  <cwpline.mind.decline.exhausted.crazy.2>Sleep attack! [who], go for me.</cwpline.mind.decline.exhausted.crazy.2>
+  <cwpline.mind.decline.exhausted.neutral.1>I'm exhausted. Let [who] go.</cwpline.mind.decline.exhausted.neutral.1>
+  <cwpline.mind.decline.exhausted.neutral.2>I need rest. [who] can do it.</cwpline.mind.decline.exhausted.neutral.2>
+  <cwpline.mind.decline.shaken.professional.1>I'm not fit for this right now. [who], please handle it.</cwpline.mind.decline.shaken.professional.1>
+  <cwpline.mind.decline.shaken.professional.2>Give me a minute to steady myself. [who] first.</cwpline.mind.decline.shaken.professional.2>
+  <cwpline.mind.decline.shaken.laid-back.1>That last one rattled me. [who], you go.</cwpline.mind.decline.shaken.laid-back.1>
+  <cwpline.mind.decline.shaken.laid-back.2>I need to calm down first. [who], help out?</cwpline.mind.decline.shaken.laid-back.2>
+  <cwpline.mind.decline.shaken.rude.1>Leave me alone right now. Get [who].</cwpline.mind.decline.shaken.rude.1>
+  <cwpline.mind.decline.shaken.rude.2>Not in the mood. Send [who].</cwpline.mind.decline.shaken.rude.2>
+  <cwpline.mind.decline.shaken.tough.1>I'm fine... just not now. [who], go.</cwpline.mind.decline.shaken.tough.1>
+  <cwpline.mind.decline.shaken.tough.2>Let me catch my breath. [who], you're up.</cwpline.mind.decline.shaken.tough.2>
+  <cwpline.mind.decline.shaken.joker.1>I can't even think of a joke right now. [who], go.</cwpline.mind.decline.shaken.joker.1>
+  <cwpline.mind.decline.shaken.joker.2>I dropped my nerve somewhere. [who], pick it up for me.</cwpline.mind.decline.shaken.joker.2>
+  <cwpline.mind.decline.shaken.fearful.1>I-I'm still shaking... please let [who] go.</cwpline.mind.decline.shaken.fearful.1>
+  <cwpline.mind.decline.shaken.fearful.2>I can't, I'm too scared. Can [who] do it?</cwpline.mind.decline.shaken.fearful.2>
+  <cwpline.mind.decline.shaken.crazy.1>Hehe... no. Not now. [who], go.</cwpline.mind.decline.shaken.crazy.1>
+  <cwpline.mind.decline.shaken.crazy.2>The voices say stay put. [who], off you go.</cwpline.mind.decline.shaken.crazy.2>
+  <cwpline.mind.decline.shaken.neutral.1>I'm still shaking... can [who] go instead?</cwpline.mind.decline.shaken.neutral.1>
+  <cwpline.mind.decline.shaken.neutral.2>I'm shaken. Better if [who] goes.</cwpline.mind.decline.shaken.neutral.2>
+  <cwpline.mind.decline.distrust.professional.1>Someone's waving a gun around there. I don't work like that.</cwpline.mind.decline.distrust.professional.1>
+  <cwpline.mind.decline.distrust.professional.2>Someone over there is careless with a gun. Not going yet.</cwpline.mind.decline.distrust.professional.2>
+  <cwpline.mind.decline.distrust.laid-back.1>Someone's got a gun out over there. I'll pass.</cwpline.mind.decline.distrust.laid-back.1>
+  <cwpline.mind.decline.distrust.laid-back.2>That one shot me last time. Not going.</cwpline.mind.decline.distrust.laid-back.2>
+  <cwpline.mind.decline.distrust.rude.1>That trigger-happy idiot is in there. No way.</cwpline.mind.decline.distrust.rude.1>
+  <cwpline.mind.decline.distrust.rude.2>Tell that gunner to put it away first.</cwpline.mind.decline.distrust.rude.2>
+  <cwpline.mind.decline.distrust.tough.1>I don't fear monsters, but I won't turn my back on that shooter.</cwpline.mind.decline.distrust.tough.1>
+  <cwpline.mind.decline.distrust.tough.2>Someone's shooting wild in there. I'll go when they leave.</cwpline.mind.decline.distrust.tough.2>
+  <cwpline.mind.decline.distrust.joker.1>There's a sharpshooter in there... the friendly-fire kind. No thanks.</cwpline.mind.decline.distrust.joker.1>
+  <cwpline.mind.decline.distrust.joker.2>I'd rather not be target practice twice.</cwpline.mind.decline.distrust.joker.2>
+  <cwpline.mind.decline.distrust.fearful.1>H-he has a gun... he shot me before. I don't want to go.</cwpline.mind.decline.distrust.fearful.1>
+  <cwpline.mind.decline.distrust.fearful.2>That person shoots at anything. I'm scared...</cwpline.mind.decline.distrust.fearful.2>
+  <cwpline.mind.decline.distrust.crazy.1>That gunner's scarier than the monsters, ha! No.</cwpline.mind.decline.distrust.crazy.1>
+  <cwpline.mind.decline.distrust.crazy.2>Me and that gun have history. Not going.</cwpline.mind.decline.distrust.crazy.2>
+  <cwpline.mind.decline.distrust.neutral.1>Someone's waving a gun around there. I'm not going.</cwpline.mind.decline.distrust.neutral.1>
+  <cwpline.mind.decline.distrust.neutral.2>Someone there hit me last time. I'm not going.</cwpline.mind.decline.distrust.neutral.2>
+  <cwpline.mind.decline.nottrade.professional.1>Not my field. [who] will do it better.</cwpline.mind.decline.nottrade.professional.1>
+  <cwpline.mind.decline.nottrade.professional.2>Leave it to someone who knows it: [who].</cwpline.mind.decline.nottrade.professional.2>
+  <cwpline.mind.decline.nottrade.laid-back.1>I'm not great at this. [who] is better.</cwpline.mind.decline.nottrade.laid-back.1>
+  <cwpline.mind.decline.nottrade.laid-back.2>Let someone who knows do it. [who]?</cwpline.mind.decline.nottrade.laid-back.2>
+  <cwpline.mind.decline.nottrade.rude.1>That's not my job. Get [who].</cwpline.mind.decline.nottrade.rude.1>
+  <cwpline.mind.decline.nottrade.rude.2>Not my problem. [who] knows how.</cwpline.mind.decline.nottrade.rude.2>
+  <cwpline.mind.decline.nottrade.tough.1>I could, but [who] will do it better.</cwpline.mind.decline.nottrade.tough.1>
+  <cwpline.mind.decline.nottrade.tough.2>[who] is better at this than me.</cwpline.mind.decline.nottrade.tough.2>
+  <cwpline.mind.decline.nottrade.joker.1>If I do this something will explode. [who] is safer.</cwpline.mind.decline.nottrade.joker.1>
+  <cwpline.mind.decline.nottrade.joker.2>Let the expert [who] do it. I'll clap.</cwpline.mind.decline.nottrade.joker.2>
+  <cwpline.mind.decline.nottrade.fearful.1>I might break it... [who] knows better.</cwpline.mind.decline.nottrade.fearful.1>
+  <cwpline.mind.decline.nottrade.fearful.2>I'm not good at this. Could [who] do it?</cwpline.mind.decline.nottrade.fearful.2>
+  <cwpline.mind.decline.nottrade.crazy.1>If I do it, it'll be... creative. Better [who].</cwpline.mind.decline.nottrade.crazy.1>
+  <cwpline.mind.decline.nottrade.crazy.2>[who] knows this. I'll go mess up something else.</cwpline.mind.decline.nottrade.crazy.2>
+  <cwpline.mind.decline.nottrade.neutral.1>Not my trade. [who] is better at it.</cwpline.mind.decline.nottrade.neutral.1>
+  <cwpline.mind.decline.nottrade.neutral.2>Let [who] do it, they know it better.</cwpline.mind.decline.nottrade.neutral.2>
+  <cwpline.mind.reluctant.professional.1>Not ideal, but I'll handle it.</cwpline.mind.reluctant.professional.1>
+  <cwpline.mind.reluctant.professional.2>Understood. On my way.</cwpline.mind.reluctant.professional.2>
+  <cwpline.mind.reluctant.laid-back.1>Sigh. Fine, I'll go.</cwpline.mind.reluctant.laid-back.1>
+  <cwpline.mind.reluctant.laid-back.2>Okay, okay, I'm going.</cwpline.mind.reluctant.laid-back.2>
+  <cwpline.mind.reluctant.rude.1>Me again? ...Fine.</cwpline.mind.reluctant.rude.1>
+  <cwpline.mind.reluctant.rude.2>Tch. Fine.</cwpline.mind.reluctant.rude.2>
+  <cwpline.mind.reluctant.tough.1>Right. I'm on it.</cwpline.mind.reluctant.tough.1>
+  <cwpline.mind.reluctant.tough.2>No choice then. Going.</cwpline.mind.reluctant.tough.2>
+  <cwpline.mind.reluctant.joker.1>Fine, someone has to be the hero.</cwpline.mind.reluctant.joker.1>
+  <cwpline.mind.reluctant.joker.2>I'll go, but I want a raise.</cwpline.mind.reluctant.joker.2>
+  <cwpline.mind.reluctant.fearful.1>...O-okay, I'll go.</cwpline.mind.reluctant.fearful.1>
+  <cwpline.mind.reluctant.fearful.2>Does it have to be me... fine, I'll go.</cwpline.mind.reluctant.fearful.2>
+  <cwpline.mind.reluctant.crazy.1>Sure, nothing better to do.</cwpline.mind.reluctant.crazy.1>
+  <cwpline.mind.reluctant.crazy.2>Ha, who's afraid? I'm going!</cwpline.mind.reluctant.crazy.2>
+  <cwpline.mind.reluctant.neutral.1>...Fine, I'll go.</cwpline.mind.reluctant.neutral.1>
+  <cwpline.mind.reluctant.neutral.2>All right, I'll do it.</cwpline.mind.reluctant.neutral.2>
+  <cwpline.mind.drafted.professional.1>Nobody's on it. I'll handle it.</cwpline.mind.drafted.professional.1>
+  <cwpline.mind.drafted.professional.2>Nobody else can. It's mine.</cwpline.mind.drafted.professional.2>
+  <cwpline.mind.drafted.laid-back.1>Nobody's going? Then I will.</cwpline.mind.drafted.laid-back.1>
+  <cwpline.mind.drafted.laid-back.2>Guess it's me, then.</cwpline.mind.drafted.laid-back.2>
+  <cwpline.mind.drafted.rude.1>None of you? Fine, I'll go. Remember this.</cwpline.mind.drafted.rude.1>
+  <cwpline.mind.drafted.rude.2>Useless, all of you. I'm going.</cwpline.mind.drafted.rude.2>
+  <cwpline.mind.drafted.tough.1>Nobody? Then me.</cwpline.mind.drafted.tough.1>
+  <cwpline.mind.drafted.tough.2>Leave it to me.</cwpline.mind.drafted.tough.2>
+  <cwpline.mind.drafted.joker.1>I drew the short straw? Fine.</cwpline.mind.drafted.joker.1>
+  <cwpline.mind.drafted.joker.2>Looks like I'm today's lucky winner.</cwpline.mind.drafted.joker.2>
+  <cwpline.mind.drafted.fearful.1>I-if nobody goes... I'll go.</cwpline.mind.drafted.fearful.1>
+  <cwpline.mind.drafted.fearful.2>Just me left? ...Okay, I'll go.</cwpline.mind.drafted.fearful.2>
+  <cwpline.mind.drafted.crazy.1>Finally my turn!</cwpline.mind.drafted.crazy.1>
+  <cwpline.mind.drafted.crazy.2>Nobody wants it? Great, mine!</cwpline.mind.drafted.crazy.2>
+  <cwpline.mind.drafted.neutral.1>If nobody goes, I will.</cwpline.mind.drafted.neutral.1>
+  <cwpline.mind.drafted.neutral.2>Nobody else can. I'll go.</cwpline.mind.drafted.neutral.2>
+  <cwpline.mind.volunteer.professional.1>Nobody's on this yet. I'll take it.</cwpline.mind.volunteer.professional.1>
+  <cwpline.mind.volunteer.professional.2>I'm free. Leave it to me.</cwpline.mind.volunteer.professional.2>
+  <cwpline.mind.volunteer.laid-back.1>Nobody going? I'll do it then.</cwpline.mind.volunteer.laid-back.1>
+  <cwpline.mind.volunteer.laid-back.2>Nothing else to do, I'll go.</cwpline.mind.volunteer.laid-back.2>
+  <cwpline.mind.volunteer.rude.1>Nobody moving? I'll do it.</cwpline.mind.volunteer.rude.1>
+  <cwpline.mind.volunteer.rude.2>I'd wait all day for you lot. I'll do it.</cwpline.mind.volunteer.rude.2>
+  <cwpline.mind.volunteer.tough.1>I'll go.</cwpline.mind.volunteer.tough.1>
+  <cwpline.mind.volunteer.tough.2>This one's mine.</cwpline.mind.volunteer.tough.2>
+  <cwpline.mind.volunteer.joker.1>No takers? Time for me to look cool.</cwpline.mind.volunteer.joker.1>
+  <cwpline.mind.volunteer.joker.2>I volunteer! Take my picture.</cwpline.mind.volunteer.joker.2>
+  <cwpline.mind.volunteer.fearful.1>If nobody goes... I can.</cwpline.mind.volunteer.fearful.1>
+  <cwpline.mind.volunteer.fearful.2>I-I'll help.</cwpline.mind.volunteer.fearful.2>
+  <cwpline.mind.volunteer.crazy.1>Me! Sounds like fun!</cwpline.mind.volunteer.crazy.1>
+  <cwpline.mind.volunteer.crazy.2>I'll go, I'll go!</cwpline.mind.volunteer.crazy.2>
+  <cwpline.mind.volunteer.neutral.1>Nobody going? I'll go.</cwpline.mind.volunteer.neutral.1>
+  <cwpline.mind.volunteer.neutral.2>I'll take care of it.</cwpline.mind.volunteer.neutral.2>
+  <cwpline.mind.askcover.professional.1>Hostiles in [room]. I need someone to cover me.</cwpline.mind.askcover.professional.1>
+  <cwpline.mind.askcover.professional.2>Going into [room]. Requesting cover.</cwpline.mind.askcover.professional.2>
+  <cwpline.mind.askcover.laid-back.1>Something's in [room]. Anyone want to come along?</cwpline.mind.askcover.laid-back.1>
+  <cwpline.mind.askcover.laid-back.2>Can someone come to [room] with me?</cwpline.mind.askcover.laid-back.2>
+  <cwpline.mind.askcover.rude.1>Monsters in [room]. Someone with a gun, cover me!</cwpline.mind.askcover.rude.1>
+  <cwpline.mind.askcover.rude.2>Whoever's armed, follow me into [room].</cwpline.mind.askcover.rude.2>
+  <cwpline.mind.askcover.tough.1>Going into [room]. Anyone watching my back?</cwpline.mind.askcover.tough.1>
+  <cwpline.mind.askcover.tough.2>Hostiles in [room]. Someone come along.</cwpline.mind.askcover.tough.2>
+  <cwpline.mind.askcover.joker.1>Who wants to meet the monsters in [room] with me?</cwpline.mind.askcover.joker.1>
+  <cwpline.mind.askcover.joker.2>Monsters in [room]. I need a bodyguard.</cwpline.mind.askcover.joker.2>
+  <cwpline.mind.askcover.fearful.1>There's a monster in [room]... c-can someone come with me?</cwpline.mind.askcover.fearful.1>
+  <cwpline.mind.askcover.fearful.2>I can't go into [room] alone! Someone cover me, please!</cwpline.mind.askcover.fearful.2>
+  <cwpline.mind.askcover.crazy.1>Party in [room]! Who's bringing a gun?</cwpline.mind.askcover.crazy.1>
+  <cwpline.mind.askcover.crazy.2>Heading to [room]. Bring a shooter along.</cwpline.mind.askcover.crazy.2>
+  <cwpline.mind.askcover.neutral.1>Hostiles in [room]. Who can cover me?</cwpline.mind.askcover.neutral.1>
+  <cwpline.mind.askcover.neutral.2>Going into [room]. I need cover.</cwpline.mind.askcover.neutral.2>
+  <cwpline.mind.askcover.none.professional.1>No cover available. Going in carefully.</cwpline.mind.askcover.none.professional.1>
+  <cwpline.mind.askcover.none.professional.2>No cover. Going anyway.</cwpline.mind.askcover.none.professional.2>
+  <cwpline.mind.askcover.none.laid-back.1>Nobody can come... fine, I'll go alone.</cwpline.mind.askcover.none.laid-back.1>
+  <cwpline.mind.askcover.none.laid-back.2>Going by myself then.</cwpline.mind.askcover.none.laid-back.2>
+  <cwpline.mind.askcover.none.rude.1>Nobody? Forget it, I'll go myself.</cwpline.mind.askcover.none.rude.1>
+  <cwpline.mind.askcover.none.rude.2>Can't count on you lot anyway.</cwpline.mind.askcover.none.rude.2>
+  <cwpline.mind.askcover.none.tough.1>Nobody? I'm enough.</cwpline.mind.askcover.none.tough.1>
+  <cwpline.mind.askcover.none.tough.2>Going in alone.</cwpline.mind.askcover.none.tough.2>
+  <cwpline.mind.askcover.none.joker.1>No company? One-man show it is.</cwpline.mind.askcover.none.joker.1>
+  <cwpline.mind.askcover.none.joker.2>Fine, solo performance.</cwpline.mind.askcover.none.joker.2>
+  <cwpline.mind.askcover.none.fearful.1>Nobody can come with me... I-I'll go alone.</cwpline.mind.askcover.none.fearful.1>
+  <cwpline.mind.askcover.none.fearful.2>Just me alone? ...Okay.</cwpline.mind.askcover.none.fearful.2>
+  <cwpline.mind.askcover.none.crazy.1>Alone is more fun!</cwpline.mind.askcover.none.crazy.1>
+  <cwpline.mind.askcover.none.crazy.2>Nobody? Then the monsters are all mine.</cwpline.mind.askcover.none.crazy.2>
+  <cwpline.mind.askcover.none.neutral.1>Nobody can come with me... I'll go alone.</cwpline.mind.askcover.none.neutral.1>
+  <cwpline.mind.askcover.none.neutral.2>No cover. I'll go myself.</cwpline.mind.askcover.none.neutral.2>
+  <cwpline.mind.askhelp.professional.1>I can't leave this post. I need a hand.</cwpline.mind.askhelp.professional.1>
+  <cwpline.mind.askhelp.professional.2>I have to stay here. Who can assist?</cwpline.mind.askhelp.professional.2>
+  <cwpline.mind.askhelp.laid-back.1>I can't get away. Anyone help out?</cwpline.mind.askhelp.laid-back.1>
+  <cwpline.mind.askhelp.laid-back.2>Can someone give me a hand?</cwpline.mind.askhelp.laid-back.2>
+  <cwpline.mind.askhelp.rude.1>I'm stuck here. Somebody help, now!</cwpline.mind.askhelp.rude.1>
+  <cwpline.mind.askhelp.rude.2>Don't just stand there, help!</cwpline.mind.askhelp.rude.2>
+  <cwpline.mind.askhelp.tough.1>I'm holding this. I need one more pair of hands.</cwpline.mind.askhelp.tough.1>
+  <cwpline.mind.askhelp.tough.2>Someone get over here, I can't leave.</cwpline.mind.askhelp.tough.2>
+  <cwpline.mind.askhelp.joker.1>I can't be in two places. Who wants to be my clone?</cwpline.mind.askhelp.joker.1>
+  <cwpline.mind.askhelp.joker.2>Help wanted. Salary negotiable.</cwpline.mind.askhelp.joker.2>
+  <cwpline.mind.askhelp.fearful.1>I can't leave... can someone help me?</cwpline.mind.askhelp.fearful.1>
+  <cwpline.mind.askhelp.fearful.2>Please, someone help!</cwpline.mind.askhelp.fearful.2>
+  <cwpline.mind.askhelp.crazy.1>I'm glued to this spot! Who's coming?</cwpline.mind.askhelp.crazy.1>
+  <cwpline.mind.askhelp.crazy.2>Help me and I'll share my mystery can!</cwpline.mind.askhelp.crazy.2>
+  <cwpline.mind.askhelp.neutral.1>I can't leave. Can someone help?</cwpline.mind.askhelp.neutral.1>
+  <cwpline.mind.askhelp.neutral.2>I need a hand here.</cwpline.mind.askhelp.neutral.2>
+  <cwpline.mind.proposerelief.professional.1>I've been on this a long time. Please send a relief.</cwpline.mind.proposerelief.professional.1>
+  <cwpline.mind.proposerelief.professional.2>I need a relief. I'll hand over properly.</cwpline.mind.proposerelief.professional.2>
+  <cwpline.mind.proposerelief.laid-back.1>Been at it forever. Anyone want to swap?</cwpline.mind.proposerelief.laid-back.1>
+  <cwpline.mind.proposerelief.laid-back.2>Shift change yet?</cwpline.mind.proposerelief.laid-back.2>
+  <cwpline.mind.proposerelief.rude.1>I've done enough. Somebody take over!</cwpline.mind.proposerelief.rude.1>
+  <cwpline.mind.proposerelief.rude.2>Someone take this, I'm done.</cwpline.mind.proposerelief.rude.2>
+  <cwpline.mind.proposerelief.tough.1>I can hold, but it's time to rotate.</cwpline.mind.proposerelief.tough.1>
+  <cwpline.mind.proposerelief.tough.2>Get someone to take over; I need to restock.</cwpline.mind.proposerelief.tough.2>
+  <cwpline.mind.proposerelief.joker.1>My schedule says I'm off duty.</cwpline.mind.proposerelief.joker.1>
+  <cwpline.mind.proposerelief.joker.2>Swap me out, I need an imaginary coffee.</cwpline.mind.proposerelief.joker.2>
+  <cwpline.mind.proposerelief.fearful.1>I can't hold on much longer... can someone take over?</cwpline.mind.proposerelief.fearful.1>
+  <cwpline.mind.proposerelief.fearful.2>Could somebody relieve me, please?</cwpline.mind.proposerelief.fearful.2>
+  <cwpline.mind.proposerelief.crazy.1>Bored now! Someone else's turn!</cwpline.mind.proposerelief.crazy.1>
+  <cwpline.mind.proposerelief.crazy.2>Who wants a go? Your turn!</cwpline.mind.proposerelief.crazy.2>
+  <cwpline.mind.proposerelief.neutral.1>I've been at it long enough. Who takes over?</cwpline.mind.proposerelief.neutral.1>
+  <cwpline.mind.proposerelief.neutral.2>I need someone to relieve me.</cwpline.mind.proposerelief.neutral.2>
+  <cwpline.mind.ack.yes.professional.1>Aye.</cwpline.mind.ack.yes.professional.1>
+  <cwpline.mind.ack.yes.professional.2>Understood, on it.</cwpline.mind.ack.yes.professional.2>
+  <cwpline.mind.ack.yes.laid-back.1>Sure thing.</cwpline.mind.ack.yes.laid-back.1>
+  <cwpline.mind.ack.yes.laid-back.2>No problem.</cwpline.mind.ack.yes.laid-back.2>
+  <cwpline.mind.ack.yes.rude.1>...Fine.</cwpline.mind.ack.yes.rude.1>
+  <cwpline.mind.ack.yes.rude.2>Yeah, yeah.</cwpline.mind.ack.yes.rude.2>
+  <cwpline.mind.ack.yes.tough.1>Leave it to me.</cwpline.mind.ack.yes.tough.1>
+  <cwpline.mind.ack.yes.tough.2>Got it.</cwpline.mind.ack.yes.tough.2>
+  <cwpline.mind.ack.yes.joker.1>Happy to oblige!</cwpline.mind.ack.yes.joker.1>
+  <cwpline.mind.ack.yes.joker.2>On my way, Captain!</cwpline.mind.ack.yes.joker.2>
+  <cwpline.mind.ack.yes.fearful.1>O-okay.</cwpline.mind.ack.yes.fearful.1>
+  <cwpline.mind.ack.yes.fearful.2>I-I'll go.</cwpline.mind.ack.yes.fearful.2>
+  <cwpline.mind.ack.yes.crazy.1>Yes!</cwpline.mind.ack.yes.crazy.1>
+  <cwpline.mind.ack.yes.crazy.2>Ha! Been waiting for that!</cwpline.mind.ack.yes.crazy.2>
+  <cwpline.mind.ack.yes.neutral.1>Got it.</cwpline.mind.ack.yes.neutral.1>
+  <cwpline.mind.ack.yes.neutral.2>Understood.</cwpline.mind.ack.yes.neutral.2>
+  <cwpline.mind.ack.feared.professional.1>Hostiles in [room]... understood, I'll be careful.</cwpline.mind.ack.feared.professional.1>
+  <cwpline.mind.ack.feared.professional.2>Understood. I'll check [room] before going in.</cwpline.mind.ack.feared.professional.2>
+  <cwpline.mind.ack.feared.laid-back.1>There's something in [room]... okay.</cwpline.mind.ack.feared.laid-back.1>
+  <cwpline.mind.ack.feared.laid-back.2>Ugh, [room]. Fine.</cwpline.mind.ack.feared.laid-back.2>
+  <cwpline.mind.ack.feared.rude.1>Monsters in [room] and you send me? ...Fine.</cwpline.mind.ack.feared.rude.1>
+  <cwpline.mind.ack.feared.rude.2>Tch. [room]. Fine.</cwpline.mind.ack.feared.rude.2>
+  <cwpline.mind.ack.feared.tough.1>Hostiles in [room]? Good.</cwpline.mind.ack.feared.tough.1>
+  <cwpline.mind.ack.feared.tough.2>Going to [room]. Let them come.</cwpline.mind.ack.feared.tough.2>
+  <cwpline.mind.ack.feared.joker.1>[room]? There are monsters there... sure, I'll be the bait.</cwpline.mind.ack.feared.joker.1>
+  <cwpline.mind.ack.feared.joker.2>[room], huh... someone write my will.</cwpline.mind.ack.feared.joker.2>
+  <cwpline.mind.ack.feared.fearful.1>Do I have to go to [room]... yes.</cwpline.mind.ack.feared.fearful.1>
+  <cwpline.mind.ack.feared.fearful.2>There's a monster in [room]... o-okay, I'm going.</cwpline.mind.ack.feared.fearful.2>
+  <cwpline.mind.ack.feared.crazy.1>Monsters in [room]? Awesome!</cwpline.mind.ack.feared.crazy.1>
+  <cwpline.mind.ack.feared.crazy.2>[room]! Here I come!</cwpline.mind.ack.feared.crazy.2>
+  <cwpline.mind.ack.feared.neutral.1>Do I have to?... Yes.</cwpline.mind.ack.feared.neutral.1>
+  <cwpline.mind.ack.feared.neutral.2>Hostiles in [room]... okay, I'm going.</cwpline.mind.ack.feared.neutral.2>
+</infotexts>

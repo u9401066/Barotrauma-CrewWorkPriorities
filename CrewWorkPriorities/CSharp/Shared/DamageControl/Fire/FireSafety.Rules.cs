@@ -88,6 +88,12 @@ namespace CrewWorkPriorities
             {
                 if (!Config.IsManagedBot(character) || character.AIController is not HumanAIController ai) { return; }
                 if (ai.ObjectiveManager.HasOrder<AIObjectiveExtinguishFires>()) { return; }
+                // 2.21.0: the reactor warden doesn't walk beyond its leash for a fire (Board/Roster).
+                if (Config.IsAuthority && Roster.TetherBlocks(character, hull))
+                {
+                    __result = false;
+                    return;
+                }
                 if (Config.IsAuthority && !HomeScope.MayWorkAt(character, hull.Submarine, HomeWork.Fire, lifeCritical: true))
                 {
                     __result = false;

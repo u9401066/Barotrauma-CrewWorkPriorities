@@ -1,0 +1,270 @@
+// contract 2.21.0 (base commit), filled by WP2 core-runtime: the rooms and portals of the main sub and what is docked to it
+// as a HullGraph, rebuilt only when its topology version changes (at most every 2 s), with the straight-line room model
+// as the fallback whenever the graph has no answer (off the sub, an unknown room).
+using Barotrauma;
+using Barotrauma.Items.Components;
+using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// The hull chart of the main sub and what is docked to it (DESIGN D.3): walking seconds between rooms from the pure
+    /// <see cref="HullGraph"/>, rebuilt only when its topology changes (checked once a second by the board's tick). The
+    /// one travel estimate every 2.21 feature uses instead of its own (Gunnery.Distance, Dispatch's, MedicDuty's).
+    /// </summary>
+    internal static class HullChart
+    {
+        /// <summary>Seconds added for a plain traveller whose start or end room has a known hostile in it (a query cost, not topology).</summary>
+        public const float HostileSeconds = 10f;
+        /// <summary>A door-less opening narrower than this (pixels) can't be walked through (a hole in a wall).</summary>
+        public const float NarrowGap = 50f;
+        /// <summary>Seconds between two rebuilds at least.</summary>
+        public const double RebuildGap = 2.0;
+
+        /// <summary>The graph in use.</summary>
+        private static HullGraph graph = HullGraph.Empty;
+        /// <summary>The rooms the graph knows (entity ids).</summary>
+        private static readonly HashSet<int> known = new HashSet<int>();
+        /// <summary>The subs in the chart (the main sub and what is docked to it), refreshed every check.</summary>
+        private static readonly List<Submarine> subs = new List<Submarine>();
+        /// <summary>The topology signature the graph was built from.</summary>
+        private static int builtSignature;
+        /// <summary>When it was last built.</summary>
+        private static double lastBuild = double.NegativeInfinity;
+        /// <summary>Rebuilds this round.</summary>
+        private static int version;
+        /// <summary>The round-start line was said.</summary>
+        private static bool announced;
+
+        /// <summary>The chart failed this round: every query uses the straight-line model (said once, no retry every second).</summary>
+        private static bool broken;
+
+        /// <summary>
+        /// Checks the topology and rebuilds when it changed (the board's tick, whatever the board's mode). An exception
+        /// leaves the straight-line model for the round with one red line: it never counts against the board (the chart runs
+        /// with the board off too) and never repeats every second.
+        /// </summary>
+        public static void Refresh()
+        {
+            if (broken) { return; }
+            try { RefreshNow(); }
+            catch (Exception e)
+            {
+                ModLog.Error("海圖", e);
+                Reset();
+                broken = true;
+                Journal.Problem($"海圖出錯，本回合改用直線距離：{e.GetType().Name} {e.Message}");
+            }
+        }
+
+        /// <summary>The check and rebuild itself.</summary>
+        private static void RefreshNow()
+        {
+            var main = Submarine.MainSub;
+            if (main == null)
+            {
+                if (graph != HullGraph.Empty) { Reset(); }
+                return;
+            }
+            subs.Clear();
+            foreach (var s in main.GetConnectedSubs()) { subs.Add(s); }
+            if (!subs.Contains(main)) { subs.Add(main); }
+            int signature = Signature();
+            if (graph != HullGraph.Empty && signature == builtSignature) { return; }
+            double now = Timing.TotalTime;
+            if (graph != HullGraph.Empty && now - lastBuild < RebuildGap) { return; }
+            Build(main, signature, now);
+        }
+
+        /// <summary>The chart's version (changes on every rebuild).</summary>
+        public static int Version => graph.Version;
+
+        /// <summary>The current graph (the empty one before the first build or without a sub).</summary>
+        public static HullGraph Graph => graph;
+
+        /// <summary>Walking seconds for <paramref name="who"/> from where it stands to <paramref name="to"/>'s centre (+infinity: no way for it).</summary>
+        public static float Seconds(Character who, Hull to)
+        {
+            if (who == null || to == null) { return float.PositiveInfinity; }
+            var from = who.CurrentHull;
+            bool suited = who.IsProtectedFromPressure;
+            float s = Query(from, who.WorldPosition, to, to.WorldPosition, suited);
+            return suited ? s : s + HostileCost(from, to);
+        }
+
+        /// <summary>Walking seconds between two rooms' centres for a plain traveller.</summary>
+        public static float Seconds(Hull from, Hull to)
+        {
+            if (from == null || to == null) { return float.PositiveInfinity; }
+            if (from == to) { return 0f; }
+            return Query(from, from.WorldPosition, to, to.WorldPosition, suited: false) + HostileCost(from, to);
+        }
+
+        /// <summary>Walking seconds between two world points (through the rooms they are in when the chart knows both, else straight).</summary>
+        public static float Seconds(Vector2 from, Vector2 to, bool suited)
+        {
+            Hull a = null, b = null;
+            if (known.Count > 0)
+            {
+                a = Hull.FindHull(from, null, useWorldCoordinates: true);
+                b = Hull.FindHull(to, a, useWorldCoordinates: true);
+            }
+            return Query(a, from, b, to, suited);
+        }
+
+        /// <summary>Forgets the graph (round start; the next round tries the chart again).</summary>
+        public static void Reset()
+        {
+            broken = false;
+            graph = HullGraph.Empty;
+            known.Clear();
+            subs.Clear();
+            builtSignature = 0;
+            lastBuild = double.NegativeInfinity;
+            version = 0;
+            announced = false;
+        }
+
+        /// <summary>The graph's answer when it knows both rooms (positions relative to the main sub, which moves as one), else straight.</summary>
+        private static float Query(Hull fromHull, Vector2 from, Hull toHull, Vector2 to, bool suited)
+        {
+            var main = Submarine.MainSub;
+            if (main != null && fromHull != null && toHull != null && known.Contains(fromHull.ID) && known.Contains(toHull.ID))
+            {
+                var o = main.WorldPosition;
+                return graph.Seconds(fromHull.ID, from.X - o.X, from.Y - o.Y, toHull.ID, to.X - o.X, to.Y - o.Y, suited);
+            }
+            return HullGraph.Inside(to.X - from.X, to.Y - from.Y) / HullGraph.DefaultSpeed;
+        }
+
+        /// <summary>A known hostile in the start or end room costs a plain traveller <see cref="HostileSeconds"/> (once).</summary>
+        private static float HostileCost(Hull from, Hull to)
+        {
+            var hostiles = WorldState.Intruders;
+            for (int i = 0; i < hostiles.Count; i++)
+            {
+                var h = hostiles[i]?.CurrentHull;
+                if (h != null && (h == from || h == to)) { return HostileSeconds; }
+            }
+            return 0f;
+        }
+
+        /// <summary>The room is part of the chart (the main sub or something docked to it).</summary>
+        private static bool InChart(Hull h) => h != null && !h.Removed && h.Submarine != null && subs.Contains(h.Submarine);
+
+        /// <summary>Burning (known to the crew) or about to crush: removed for the plain traveller.</summary>
+        private static bool DeadlyPlain(Hull h) => h.LethalPressure > 0f || Burning(h);
+
+        /// <summary>A fire the crew knows about.</summary>
+        private static bool Burning(Hull h) => h.FireSources != null && h.FireSources.Count > 0 && Awareness.Known(Awareness.Kind.Fire, h);
+
+        /// <summary>A gap between two rooms of the chart (null: not a portal).</summary>
+        private static bool Portal(Gap g, out Hull a, out Hull b)
+        {
+            a = b = null;
+            if (g == null || g.Removed || !g.IsRoomToRoom) { return false; }
+            a = g.linkedTo[0] as Hull;
+            b = g.linkedTo[1] as Hull;
+            return InChart(a) && InChart(b);
+        }
+
+        /// <summary>A portal can be walked through: its door isn't stuck, jammed or impassable; a door-less opening is wide enough.</summary>
+        private static bool Passable(Gap g)
+        {
+            var door = g.ConnectedDoor;
+            if (door != null) { return !door.IsStuck && !door.IsJammed && !door.Impassable; }
+            return g.Size >= NarrowGap;
+        }
+
+        /// <summary>The topology as one number: rooms (deadly for each traveller, over 60 % water), portals (passable), docking.</summary>
+        private static int Signature()
+        {
+            unchecked
+            {
+                int h = 17;
+                foreach (var hull in Hull.HullList)
+                {
+                    if (!InChart(hull)) { continue; }
+                    int flags = (DeadlyPlain(hull) ? 1 : 0) | (Burning(hull) ? 2 : 0) | (hull.WaterPercentage > 60f ? 4 : 0);
+                    h = h * 31 + hull.ID * 8 + flags;
+                }
+                foreach (var gap in Gap.GapList)
+                {
+                    if (!Portal(gap, out _, out _)) { continue; }
+                    h = h * 31 + gap.ID * 2 + (Passable(gap) ? 1 : 0);
+                }
+                return h;
+            }
+        }
+
+        /// <summary>Builds the rooms and portals, hands them to <see cref="HullGraph.Build"/>, says the round-start line once.</summary>
+        private static void Build(Submarine main, int signature, double now)
+        {
+            var o = main.WorldPosition;
+            var rooms = new List<RoomRow>();
+            var portals = new List<PortalRow>();
+            known.Clear();
+            foreach (var hull in Hull.HullList)
+            {
+                if (!InChart(hull)) { continue; }
+                var p = hull.WorldPosition;
+                bool burning = Burning(hull);
+                rooms.Add(new RoomRow(hull.ID, p.X - o.X, p.Y - o.Y, MathHelper.Clamp(hull.WaterPercentage / 100f, 0f, 1f), DeadlyPlain(hull), burning));
+                known.Add(hull.ID);
+            }
+            foreach (var gap in Gap.GapList)
+            {
+                if (!Portal(gap, out var a, out var b)) { continue; }
+                var p = gap.WorldPosition;
+                portals.Add(new PortalRow(a.ID, b.ID, p.X - o.X, p.Y - o.Y, gap.ConnectedDoor != null, Passable(gap)));
+            }
+            builtSignature = signature;
+            lastBuild = now;
+            version++;
+            graph = HullGraph.Build(rooms.ToArray(), portals.ToArray(), version);
+            if (!announced)
+            {
+                announced = true;
+                Journal.Note(Journal.Board, Announcement(main, rooms.Count, portals.Count));
+            }
+            else { Journal.Verbose(Journal.Board, $"海圖重建（第 {version} 次）：房間 {rooms.Count}、通道 {portals.Count}"); }
+        }
+
+        /// <summary>"海圖：房間 31、通道 48，船內每間都走得到" or the rooms a plain traveller can't reach from the main sub's best-connected room.</summary>
+        private static string Announcement(Submarine main, int roomCount, int portalCount)
+        {
+            int from = 0, most = -1;
+            var degree = new Dictionary<int, int>();
+            foreach (var p in graph.Portals)
+            {
+                degree[p.A] = degree.TryGetValue(p.A, out int n) ? n + 1 : 1;
+                degree[p.B] = degree.TryGetValue(p.B, out n) ? n + 1 : 1;
+            }
+            foreach (var hull in Hull.HullList)
+            {
+                if (hull.Submarine != main || !known.Contains(hull.ID)) { continue; }
+                int d = degree.TryGetValue(hull.ID, out int n) ? n : 0;
+                if (d > most) { most = d; from = hull.ID; }
+            }
+            var lost = from == 0 ? new List<int>() : graph.Unreachable(from);
+            if (lost.Count == 0) { return $"海圖：房間 {roomCount}、通道 {portalCount}，船內每間都走得到"; }
+            var names = new List<string>();
+            foreach (int id in lost)
+            {
+                if (names.Count >= 5) { break; }
+                names.Add(Leases.HullOf(id) is Hull h ? RoomName(h) : $"#{id}");
+            }
+            return $"海圖：房間 {roomCount}、通道 {portalCount}；走不到的 {lost.Count} 間：{string.Join("、", names)}{(lost.Count > names.Count ? "…" : "")}";
+        }
+
+        /// <summary>A room's name as the game shows it.</summary>
+        internal static string RoomName(Hull h)
+        {
+            if (h == null) { return "船外"; }
+            string name = h.DisplayName?.Value;
+            return string.IsNullOrEmpty(name) ? h.RoomName ?? $"#{h.ID}" : name;
+        }
+    }
+}

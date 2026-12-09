@@ -34,6 +34,8 @@ namespace CrewWorkPriorities
             public double Spent;
             public float Looked;
             public double Started, LastWorked;
+            /// <summary>2.21: its Errand lease expired (the walker hasn't been at it for the class's limit): closed like a stalled round.</summary>
+            public bool Lapsed;
             public int SubRooms, StationRooms, Worn, Leaks, Empties;
             public readonly List<string> Broken = new List<string>();
             public readonly List<string> LowMachines = new List<string>();
@@ -124,7 +126,7 @@ namespace CrewWorkPriorities
                     if (walk.Spent > RoomLimit && walk.Target != null) { RoundUnreachable(c, walk.Target); }
                 }
             }
-            if (walk != null && (now - walk.LastWorked > RoundStall || now - walk.Started > RoundMax))
+            if (walk != null && (now - walk.LastWorked > RoundStall || now - walk.Started > RoundMax || walk.Lapsed))
             {
                 CloseRound(roundBusy ?? $"{c.Name} 一直在做別的：{Managed.Describe(manager.CurrentObjective)}");
             }
@@ -159,18 +161,25 @@ namespace CrewWorkPriorities
             var manager = ((HumanAIController)walker.AIController).ObjectiveManager;
             Log($"{walker.Name} 開始保養巡檢（第 {rounds} 輪）：船上 {subRooms} 間{(rooms.Count > subRooms ? $"、哨站 {rooms.Count - subRooms} 間" : "")}{stationNote}", Color.LightBlue);
             NextRoom(walk);
-            if (walk != null) { manager.AddObjective(new AIObjectiveUpkeepRound(walker, manager)); }
+            if (walk == null) { return; }
+            manager.AddObjective(new AIObjectiveUpkeepRound(walker, manager));
+            var w = walk;
+            RosterSweep.Claim(walker, ErrandSource.UpkeepRound, walker.ID, "保養巡檢", "Upkeep", WorkClass.Upkeep, null, null,
+                held: () => walk == w, lapse: () => w.Lapsed = true, working: () => manager.CurrentObjective is AIObjectiveUpkeepRound);
         }
 
         /// <summary>A bot that may walk a round now (<see cref="RoundJob"/>, free, at home, no order, not the medic).</summary>
         private static bool MayWalk(Character c)
         {
-            if (!c.IsBot || c.IsDead || c.Removed || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || !HomeScope.IsAtHome(c)) { return false; }
-            if (!RoundJob(c.Info?.Job?.Prefab?.Identifier.Value) || WorldState.IsCaregiver(c) || c.AIController is not HumanAIController ai) { return false; }
+            if (!c.IsBot || c.IsDead || c.Removed || !Config.IsManagedBot(c) || c.AIController is not HumanAIController ai) { return false; }
+            if (!RoundJob(c.Info?.Job?.Prefab?.Identifier.Value)) { return false; }
             var manager = ai.ObjectiveManager;
-            if (manager.CurrentOrder != null || manager.ForcedOrder != null || Escort.HasActiveOrders(manager) || overhauls.ContainsKey(c)) { return false; }
             var current = manager.CurrentObjective;
-            if (current != null && current is not AIObjectiveIdle && current.Priority >= Settings.RoundPriority) { return false; }
+            // 2.21: the common part through the roster. A round walks every room of home: far work for a tethered bot.
+            bool legacy = WorldState.IsAvailable(c) && !WorldState.IsCaregiver(c) && !Escort.HasActiveOrders(manager) &&
+                !(current != null && current is not AIObjectiveIdle && current.Priority >= Settings.RoundPriority);
+            if (!RosterSweep.Free(c, FreeNeed.Legacy(Settings.RoundPriority, FreeClaims.Caregiver, FreeFlags.Far | FreeFlags.MainSub), "Upkeep.MayWalk", legacy)) { return false; }
+            if (!HomeScope.IsAtHome(c) || manager.CurrentOrder != null || manager.ForcedOrder != null || overhauls.ContainsKey(c)) { return false; }
             return Managed.Active(manager, out var info) == null || Managed.PriorityFor(info) < Settings.RoundPriority;
         }
 

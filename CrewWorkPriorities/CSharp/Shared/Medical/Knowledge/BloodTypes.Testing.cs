@@ -57,9 +57,12 @@ namespace CrewWorkPriorities
             if (!Item.ItemList.Any(i => !i.Removed && i.Prefab.Identifier == Analyser && WorldState.IsCrewSub(i.Submarine ?? i.GetRootInventoryOwner()?.Submarine))) { return; }
             // The medic stands aboard: it fetches the analyser and a cartridge by name, and vanilla looks only on its side of
             // the dock (our station's are the station's). Whom it tests may be in our station while it is home, the sub's first.
-            var medic = Character.CharacterList.FirstOrDefault(c => c.IsBot && c.IsMedic && Config.IsManagedBot(c) && WorldState.IsAvailable(c) && Loadout.OnOwnSub(c) &&
-                !Casualty.IsWounded(c) && !MedicalKnowledge.NeedsCare(c) && c.AIController is HumanAIController ai &&
-                (ai.ObjectiveManager.CurrentObjective is not AIObjective current || current is AIObjectiveIdle || current.Priority < TestPriority));
+            // 2.21: the common part (available, busy at the test's rank or above) through the roster.
+            var need = FreeNeed.Legacy(TestPriority, FreeClaims.None, FreeFlags.MainSub | FreeFlags.AllowOrdered, null, WorkClass.Support);
+            var medic = Character.CharacterList.FirstOrDefault(c => c.IsBot && c.IsMedic && Config.IsManagedBot(c) && c.AIController is HumanAIController ai &&
+                RosterSweep.Free(c, need, "BloodTypes.Testing", WorldState.IsAvailable(c) &&
+                    (ai.ObjectiveManager.CurrentObjective is not AIObjective current || current is AIObjectiveIdle || current.Priority < TestPriority)) &&
+                Loadout.OnOwnSub(c) && !Casualty.IsWounded(c) && !MedicalKnowledge.NeedsCare(c));
             if (medic?.AIController is not HumanAIController medicAi) { return; }
             var target = Character.CharacterList
                 .Where(c => c.IsHuman && Patients.IsCrew(c) && !c.IsDead && !c.IsUnconscious && c.CurrentHull != null && HomeScope.IsHome(c.Submarine) &&
@@ -69,6 +72,9 @@ namespace CrewWorkPriorities
             var objective = new AIObjectiveBloodTest(medic, medicAi.ObjectiveManager, target, TestPriority);
             medicAi.ObjectiveManager.AddObjective(objective);
             test = (medic, objective, now);
+            // 2.21: an Errand lease; its expiry is the test's own timeout, now.
+            RosterSweep.Claim(medic, ErrandSource.BloodTyping, target.ID, $"驗血型@{target.Name}", "BloodTypes", WorkClass.Support, target.CurrentHull, objective,
+                held: () => test.Objective == objective, lapse: () => test.Started = double.NegativeInfinity);
             DebugConsole.NewMessage($"[CWP 醫療] {medic.Name} 去幫 {target.Name} 驗血型", Color.LightBlue);
             Speech.Say(medic, Talk.Chatter, Topic.Medic, target == medic ? "我先驗一下自己的血型。" : $"{target.DisplayName}，我幫你驗一下血型，輸血時用得到。", "cwpbloodtest", 60f);
         }

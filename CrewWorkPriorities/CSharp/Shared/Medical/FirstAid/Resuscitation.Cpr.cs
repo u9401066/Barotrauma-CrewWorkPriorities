@@ -51,7 +51,8 @@ namespace CrewWorkPriorities
         /// Prefix of AIObjectiveRescue.GiveTreatment: vanilla's timer before it runs (above 0: it only counts down this time).
         /// When it decides and has nothing to give or that it may fetch (<see cref="Gives"/>) for a patient who needs CPR while
         /// its own oxygen is fine, vanilla would fetch in vain or give up on them ("can't treat") and leave: CPR instead, and
-        /// vanilla waits for the next half second.
+        /// vanilla waits for the next half second. 2.21.0 g2 first: a rescuer with nothing at hand that beats CPR doesn't
+        /// leave for a life-saver while a runner can bring it (Resuscitation.Runner.cs), whatever vanilla's oxygen says.
         /// </summary>
         public static bool GiveTreatmentPrefix(AIObjectiveRescue __instance, out float __state)
         {
@@ -59,6 +60,21 @@ namespace CrewWorkPriorities
             try
             {
                 if (!Settings.Cpr || __state > 0f || !Config.Enabled || !Config.IsAuthority || !Ours(__instance, out var rescuer, out var patient)) { return true; }
+                // 2.21.0 g2 (<Resuscitation runner>, Resuscitation.Runner.cs): the one at the patient stays at CPR while a
+                // crewmate brings the life-saver, or calls for it; it goes itself only when that is quick or nobody comes.
+                switch (DecideFetch(rescuer, patient, Timing.TotalTime))
+                {
+                    case CprFetch.AtHand:
+                    case CprFetch.SelfFetch:
+                        return true;
+                    case CprFetch.Runner:
+                    case CprFetch.CallAndCpr:
+                    case CprFetch.CprOnly:
+                        __instance.SteeringManager?.Reset();
+                        __instance.treatmentTimer = 0.5f;
+                        StartCpr(__instance, rescuer, patient, "等人送救命品來");
+                        return false;
+                }
                 if (patient.Oxygen < 0f || !CprHere(rescuer, patient) || Gives(rescuer, patient)) { return true; }
                 __instance.SteeringManager?.Reset();
                 __instance.treatmentTimer = 0.5f;
@@ -80,6 +96,8 @@ namespace CrewWorkPriorities
         {
             try
             {
+                // 2.21.0 g2: a fetch it just started, noted for the smoke check (DevTest.CareSmoke).
+                if (Settings.Runner && __state <= 0f && Config.IsAuthority && __instance?.getItemObjective != null) { NoteFetch(__instance); }
                 if (!Settings.Cpr || __state > 0f || !Config.Enabled || !Config.IsAuthority || __instance.Abandon || !Ours(__instance, out var rescuer, out var patient)) { return; }
                 // Off to fetch something (Surgery.Transfer lets go first then): no CPR from where it walks.
                 if (__instance.getItemObjective != null || !CprHere(rescuer, patient)) { return; }

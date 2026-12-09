@@ -141,6 +141,8 @@ namespace CrewWorkPriorities
         private static void Cheer(Character killer, Streak streak)
         {
             bool own = killer.IsBot;
+            // 2.21.0 minds: a bot's own kill (one per streak) lifts its morale.
+            if (own) { Minds.Feel(killer, MindEvent.Kill); }
             if (!own && !Settings.Players) { return; }
             var speaker = own ? killer : Witness(killer);
             if (speaker == null || speaker.Removed || speaker.IsDead || speaker.IsIncapacitated) { return; }

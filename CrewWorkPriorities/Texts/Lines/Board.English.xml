@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.21.0 bot lines (WP2 core-runtime: the backlog line and the board's own radio lines). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="English" nowhitespace="false">
+  <cwpline.board.backlog>Short-handed! [left] will have to wait, I'm taking [first] first.</cwpline.board.backlog>
+  <!-- The backlog line's words in the speech language (2.21.0 review): a task by its kind and whom, the classes left waiting. -->
+  <cwpline.board.task.who>[task] ([who])</cwpline.board.task.who>
+  <cwpline.board.list>[a], [b]</cwpline.board.list>
+  <cwpline.board.others>the rest</cwpline.board.others>
+  <cwpline.board.waiting>[n] [what] jobs</cwpline.board.waiting>
+  <cwpline.board.kind.treat>first aid</cwpline.board.kind.treat>
+  <cwpline.board.kind.carry>the stretcher</cwpline.board.kind.carry>
+  <cwpline.board.kind.seekcare>seeking care</cwpline.board.kind.seekcare>
+  <cwpline.board.kind.selfcare>self-treatment</cwpline.board.kind.selfcare>
+  <cwpline.board.kind.gun>a gun post</cwpline.board.kind.gun>
+  <cwpline.board.kind.watch>the turret watch</cwpline.board.kind.watch>
+  <cwpline.board.kind.helm>the helm</cwpline.board.kind.helm>
+  <cwpline.board.kind.standby>standby</cwpline.board.kind.standby>
+  <cwpline.board.kind.suitup>suiting up</cwpline.board.kind.suitup>
+  <cwpline.board.kind.stowsuit>stowing the suit</cwpline.board.kind.stowsuit>
+  <cwpline.board.kind.fuel>the reactor fuel watch</cwpline.board.kind.fuel>
+  <cwpline.board.kind.help>fetching the life-saver</cwpline.board.kind.help>
+  <cwpline.board.kind.cover>cover</cwpline.board.kind.cover>
+  <cwpline.board.kind.relief>the relief</cwpline.board.kind.relief>
+  <cwpline.board.kind.fireteam>the fire team</cwpline.board.kind.fireteam>
+  <cwpline.board.kind.duty>damage control</cwpline.board.kind.duty>
+  <cwpline.board.kind.door>closing a door</cwpline.board.kind.door>
+  <cwpline.board.kind.errand>an errand</cwpline.board.kind.errand>
+  <cwpline.board.class.life>life-saving</cwpline.board.class.life>
+  <cwpline.board.class.ship>ship</cwpline.board.class.ship>
+  <cwpline.board.class.station>station</cwpline.board.class.station>
+  <cwpline.board.class.support>support</cwpline.board.class.support>
+  <cwpline.board.class.upkeep>upkeep</cwpline.board.class.upkeep>
+  <cwpline.board.class.chore>chore</cwpline.board.class.chore>
+</infotexts>

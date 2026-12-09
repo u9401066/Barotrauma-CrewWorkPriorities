@@ -120,6 +120,8 @@ namespace CrewWorkPriorities
             public Character Bot;
             public AIObjectiveManager Manager;
             public AIObjectiveFabricate Objective;
+            /// <summary>2.21: its Errand lease expired (the crafter hasn't been at it for the class's limit): settled like an interrupted one.</summary>
+            public bool Lapsed;
         }
 
         private sealed class Running

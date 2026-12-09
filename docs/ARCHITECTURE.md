@@ -9,22 +9,26 @@ use it is in the generated [module index](MODULES.md); how to change things is i
 - CWP is a C# plugin. LuaCs compiles every `.cs` under `CrewWorkPriorities/CSharp/Shared` when the game starts; there is
   no build step for players.
 - It only acts where the bots are simulated: on the server, or in single player (`Config.IsAuthority`).
-- It changes bot behaviour through [Harmony](https://harmony.pardeike.net/) patches on vanilla methods (65 patches on 59
-  methods in 2.15.0) and by giving bots vanilla objectives, some of them its own subclasses. It doesn't override any
+- It changes bot behaviour through [Harmony](https://harmony.pardeike.net/) patches on vanilla methods (112 patches on 86
+  methods in 2.21.0) and by giving bots vanilla objectives, some of them its own subclasses. It doesn't override any
   game content.
 - Everything is a **feature** that registers itself: its patches, its hook, what it forgets between rounds and its
   settings. Features are isolated: one failing doesn't stop the others.
-- The source has **four layers**. A folder uses its own layer and the ones below it, never the ones above.
+- Since 2.21.0, **who does what** is decided on the **work board**: features publish their work, and each task is
+  granted to one bot as a watched lease (see [The work board](#the-work-board-2210)).
+- The source has **six layers**. A folder uses its own layer and the ones below it, never the ones above.
   `tools/check-all.ps1` checks this.
 
 ## Layers
 
 | Layer | Folders | What's in it |
 | --- | --- | --- |
-| 4. App | `App`, `Dev` | `App` puts everything together: the plugin, the list of features and their order, the calls from lower to upper layers, reports and the incident log. `Dev` is the test harness. |
-| 3. Features | `Work`, `Teamwork`, `Combat`, `Medical`, `DamageControl`, `Logistics`, `Escort`, `Hauling`, `Exploration`, `Navigation` | What the bots do. Features may use each other. |
-| 2. Crew | `Crew` | What the features share: the situation (`WorldState`, `ShipFacts`), who knows what (`Awareness`), and how the crew talks (`Speech`). |
-| 1. Foundation | `Foundation` | What everything stands on: the module engine, settings and profiles, what items are good for, compatibility, measuring. It knows no feature. |
+| 6. App | `App`, `Dev` | `App` puts everything together: the plugin, the list of features and their order, the calls from lower to upper layers (including the board's connections to the features: `BoardKinds`, `RosterClaims`), reports and the incident log. `Dev` is the test harness and the live checks (`cwp_board check`). |
+| 5. Features | `Work`, `Teamwork`, `Combat`, `Medical`, `DamageControl`, `Logistics`, `Escort`, `Hauling`, `Exploration`, `Navigation`, `Duties` | What the bots do. Features may use each other. They publish work on the board and ask it for leases. |
+| 4. Board (2.21.0) | `Board` | The work board: the feed of open tasks (`WorkFeed`), the roster (`Roster`, `PlayerWatch`: who is free, players seen at work), the leases (`Leases`), the executor that applies a lease to a priority (`Executor`), the hull chart (`HullChart`), the tick (`WorkBoard`), the minds (`Minds`, `TraitSource`), the journal and `cwp_board` (`Journal`, `BoardConsole`). It never names a feature. |
+| 3. Crew | `Crew` | What the features share: the situation (`WorldState`, `ShipFacts`), who knows what (`Awareness`), and how the crew talks (`Speech`, and `Lines` for the localized 2.21 lines). |
+| 2. Foundation | `Foundation` | What everything stands on: the module engine, settings and profiles, what items are good for, compatibility, measuring. It knows no feature. |
+| 1. Domain (2.21.0) | `Domain` | Pure rules on plain values, without the game: work keys and offers, admission of a lease, the clearing (`ClearingHouse`, Hungarian assignment), the small-crew sequencer, the board invariants, the hull graph's distances, the minds' rules and trait table, the reactor's fuel clock. **Checked pure:** no game type, no clock or chance (the time is a parameter), no mutable static state (`inspect structure`, lint R13). |
 
 Inside an area, each subfolder is one **submodule**, for example `Combat/Turrets` or `Medical/Triage`.
 
@@ -62,10 +66,24 @@ the same methods. It waits until then because Lua mods only install their patche
 vanilla: AIObjectiveManager.SortObjectives   whenever vanilla re-ranks one bot's objectives (once a second)
  ├─ Heartbeat (prefix)
  │   ├─ Config.PollForChanges                priorities.xml was saved? Load it again
+ │   ├─ WorkBoard.Apply                      the board's queued decisions for THIS bot: create, bind, remove objectives
  │   └─ Modules.Tick                         each feature's hook in ModuleList's order, errors caught one by one
  │        TaskSpawner → SelfAid → PriorityRules → Armory → Gunnery → Husks → Escort → …
+ │        features PUBLISH work (WorkFeed.Publish) and owners REQUEST leases (Leases.Request, inside WorkBoard.Guard)
  └─ vanilla sorts by priority
-      └─ PriorityRules (postfix on AIObjective.CalculatePriority), RepairRules, FirstAidRules, …
+      └─ PriorityRules (postfix on AIObjective.CalculatePriority): Rank (every rule) → Executor.Adjust (the lease)
+         RepairRules, FirstAidRules, …
+
+WorldState.Refresh (once a second) → Refreshed: DamageControl, SealGuard, FireFighting, Dispatch, then WorkBoard.Compute:
+ 1 Roster.Refresh        rows: managed bots (fitness, place, skills, trait) and players (what PlayerWatch sees them do)
+ 2 HullChart.Refresh     the rooms and portals (rebuilt only when doors, fire, water or docking change)
+ 3 WorkFeed.Sweep        open tasks past their time to live
+ 4 Leases.Sweep          presence: beat, pause, expire; ordered / reflex → pause; unfit → release
+ 5 Minds.Tick            stress, fatigue, morale from what the bot knows
+ 6 clearing              board-solved kinds: bids (walk, value, clock, the mind's term) → ClearingHouse.Solve → grants
+ 7 sequencer             crews of ≤ 6 bots: each bot's next three tasks; late or unstaffed work → [CWP 人手], radio line
+ 8 invariants            BoardInvariants.Check, a problem line once per text per round
+ 9 live check            once a round, about 60 s in: cwp_board check
 ```
 
 - **The order matters.** What comes first gets the bot first, so `ModuleList.cs` is the only place that decides it.
@@ -74,7 +92,11 @@ vanilla: AIObjectiveManager.SortObjectives   whenever vanilla re-ranks one bot's
 - **Hooks are called for every bot.** Most of them still do their work for the whole crew at once, every second or so
   (`Update()` with its own timer). Those that take the bot as a parameter work on that bot.
 - **The situation** (`WorldState`) is refreshed once a second, on the first request. When that's done, `Refreshed` runs damage
-  control, then the seal guard (who may seal which breached room), then the fire teams, then the damage-control dispatch.
+  control, then the seal guard (who may seal which breached room), then the fire teams, then the damage-control dispatch,
+  and last the work board's tick.
+- **Decide, then apply.** `WorldState.Refresh` is also reached from inside vanilla's loops (a target filter asks for the
+  situation), so `WorkBoard.Compute` only decides and queues; the objectives are created, bound and removed in
+  `WorkBoard.Apply`, at the start of that bot's next sort, where nothing iterates over them.
 
 ## Main ideas
 
@@ -126,6 +148,49 @@ reported too. Saving the file reloads it within a few seconds, and `Config.Loade
 **Performance.** `Perf` times every hook and the busiest patches. `cwp_perf` shows the cost per second and the longest
 single run.
 
+## The work board (2.21.0)
+
+Before 2.21.0 every feature chose its own bot with its own "is this bot free?" test (about 110 of them), so features
+took the same bot, nothing recorded who was busy with what, and players were invisible to most of them. The board puts
+one owner on that question.
+
+- **Work is published, not assigned.** A feature that has work publishes an offer on the feed (`WorkFeed.Publish`: a
+  `WorkKey` (kind, target, slot) that is idempotent, a class (Life, Ship, Station, Support, Upkeep, Chore), a value, a
+  clock, a site, a time to live). It doesn't tell a bot to do it.
+- **Who does it is a lease.** Board-solved kinds (Help, Helm, Standby, Fuel, Cover) are granted by the clearing
+  (`ClearingHouse.Solve`: bids = value and delay against the clock, minus the walk from the hull chart, plus the mind's
+  term; one Hungarian assignment; floors). Owner-solved kinds (Treat, Carry, Gun, Watch, SeekCare, SuitUp, StowSuit and
+  the 2.20 claims: fire team, damage duty, door job, errands) keep their 2.20.7 solver, then call
+  `Leases.Request(bot, offer, need, …)`; `LeaseRules.Admit` decides against the bot's current lease (grant, grant and
+  pause the old one, refuse). A lease counts only while its holder is present; absent, it is paused, then expires and
+  the work reopens. Orders and reflexes pause it; it resumes when they are over.
+- **One free test.** `Roster.Free(bot, need, site, legacyFree)` / `Roster.WhyNot` answer "is this bot free for this?"
+  for every converted site (the ~110 old tests, `Work/RosterSweep`); while the board is off they return the old
+  expression the caller passes, so off is exactly 2.20.7. `Roster.Verdicts` records old against new per site; a
+  difference not explained by a tether, a lease or a player is a `[CWP 名冊] 與舊判斷不一致` line and a failed check.
+- **Players are observed, never assigned.** `PlayerWatch` sees a player at an item (helm, turret, reactor), treating, or
+  welding; the roster counts them as hands, the dispatch sends one less, a seat a player sits at isn't given to a bot.
+  No lease is ever on a player (a board invariant).
+- **The executor keeps 2.20.7's rules.** `Executor.Adjust` runs after `PriorityRules.Rank`, starts from its value, never
+  touches an order, an emergency (≥ 90) or anything ruled ≥ 60 or ≤ 0, clamps to 59.9, and parks a paused lease's
+  objective at ≤ 20. A tethered bot's (the reactor warden's) unleased objective beyond its leash drops to ≤ 14.
+- **Minds.** `Minds.Term` is a bounded personal term on a bid or cost (0 at strength 0, never on a running life or
+  ship clock); `Minds.Consider` may refuse with a reason from a closed list. **Floors** are enforced where grants happen
+  (Request, Draft, Solve), never inside the mind: a clock, a player as the one who gains, a chore, or nobody else able
+  can't be refused, and a task every bot refused is drafted within 10 s.
+- **Decisions take records.** Every grant, pause, resume, end, refusal, draft and backlog change goes through `Journal`
+  (`[CWP 交班]`, `[CWP 心智]`, `[CWP 人手]`…), and `cwp_board why <name>` says why a bot holds what it holds.
+- **An NPC is never made to do something silently.** A refusal, a draft, a volunteer, a warden leaving or falling back
+  to 2.20.7 is said (radio line through `Speech`/`Lines`, or at least the journal), and an order is always answered.
+- **Off means 2.20.7.** Every board path is behind `WorkBoard.IsOn(kind)` (or its own setting) with the 2.20.7 path kept;
+  owners run their board code inside `WorkBoard.Guard(kind, board, legacy)`, which runs the legacy code in the same tick
+  when the board code throws, and counts a strike (three in a row → that kind in shadow for the round). Every 2.21
+  behaviour switch is a field `BoardKinds.Legacy` can set for the round (`cwp_board legacy`).
+- **No `SortObjectives` call.** To re-rank a bot now, set `HumanAIController.SortTimer = 0`. Spec callbacks
+  (`KindSpec.OnGrant/OnPark/OnResume/OnEnd`) are queued and run in `WorkBoard.Apply`.
+- **Nothing is saved** except the station tanks' origin tags (`cwporigin_station` / `cwporigin_sub`). Minds, leases and
+  the board start empty every round; `Info.PersonalityTrait` is read, never written.
+
 ## Calls from a lower to an upper layer
 
 Sometimes a lower layer needs something from a feature. It then declares a delegate with a safe default, and
@@ -140,6 +205,10 @@ Sometimes a lower layer needs something from a feature. It then declares a deleg
 | `Awareness.CaredPatient` | `Patients.KindOf`, `Passengers.Reported` | Which passengers and dwellers the crew knows of as patients (2.20.7) |
 | `HomeScope.CwpStationJob` | `OnTrip`/`OnStationJob` of `Ownership`, `Refuel`, `Upkeep`, `Empties` | CWP's own trips into our station count against `stationhands` |
 | `Speech.Replaced` | `Kills.Replaces` | Our kill line replaces vanilla's |
+| `WorldState.Refreshed` (last) | `WorkBoard.Compute` | The board's tick runs on the fresh situation, after the dispatch (2.21.0) |
+| `Board`'s delegates (`KindSpec` per kind, `BoardConsole.Check`/`Legacy`, `Minds.Boss`, `Journal.Describe`) | `App/BoardKinds.cs`, `BoardKinds.Legacy.cs` | The board never names a feature: each kind's spec (need, cost, presence, grant/park/end), the live checks, the legacy round, the boss for the minds, the names of CWP trips in the journal |
+| `Roster` claims and refusals (`RosterClaims.Connect`, `Roster.TetherRefused`) | `App/RosterClaims.cs` | What the features claim (fire team, duties, escort, reflexes) for the roster's free test; the warden's "我在顧反應爐，走不開。" (`ReactorFuel.SayFar`) |
+| `HomeScope.Tethered` | `Roster.TetherReason` | A tethered bot (the warden) refuses ordinary station work |
 
 Add one only if moving the shared part down doesn't make sense. A fact usually belongs in `Crew`, and a decision in the
 feature that makes it. That's how `ShipFacts` was split off from `DamageControl`, and `MedicDuty` from `WorldState`.
@@ -188,6 +257,20 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
 | wrecks, ruins, beacon stations | `Exploration` |
 | doors, getting stuck, the way back to the sub | `Navigation`; coming aboard from a wreck or ruin: `Navigation/Return/Stranded.cs`; following into a site from the water: `Exploration/Travel/Travel.Outside.cs` |
 | how a managed trip ended | `Work/Scheduling/Managed.Endings.cs` (`EndOf`, `Drop`) |
+| the work board: modes, the tick, the clearing, the backlog line | `Board/Runtime` (`WorkBoard.Compute.cs`, `.Clearing.cs`, `.Backlog.cs`, `.Apply.cs`, `.Settings.cs`); the pure rules: `Domain/Scheduling` (`ClearingHouse*`, `ClearingMatrix*`, `LeaseRules`, `Sequencer*`, `BoardInvariants`) |
+| leases (presence, pause, expiry, tether) and how a lease changes a priority | `Board/Leases`; `Board/Execution` (`Executor`, `Executor.Tether.cs`, `KindSpec`); each kind's spec: `App/BoardKinds.cs` |
+| who is free (the one test), players seen at work, the 2.20 claims as leases | `Board/Roster` (`Roster.Free.cs`, `Roster.Verdicts.cs`, `PlayerWatch*.cs`, `ClaimBook.cs`); the converted sites: `Work/RosterSweep`; the claims: `DamageControl/*/*.Leases.cs` |
+| walking times on the board | `Board/Chart/HullChart.cs`, `Domain/Chart/HullGraph*.cs` |
+| the journal and `cwp_board` | `Board/Journal` (`Journal*.cs`, `BoardConsole*.cs`); `cwp_board legacy`: `App/BoardKinds.Legacy.cs`; `cwp_board check`: `Dev/DevTest.LiveCheck.cs` and the `DevTest.*Smoke.cs` it calls |
+| personalities: traits, refusals, volunteers, cover, the order answer | `Board/Minds` (`Minds.Orders.cs` for `SetOrder`), `Domain/Mind` (`TraitTable`, `MindRules*`); the lines: `Texts/Lines/Minds.*.xml` |
+| a new bot line in three languages | `Crew/Speech/Lines.cs` (`Lines.Get`), `Texts/Lines/<Pkg>.<Language>.xml` (listed in `filelist.xml`) |
+| treat, carry, seek care on the board; caregivers by skill | `Medical/FirstAid/Patients.Board.cs`, `Patients.Caregivers.cs` |
+| the CPR runner | `Medical/FirstAid/Resuscitation.Fetch.cs` (the plan), `Teamwork/Assistance/Teamwork.LifeSaver.cs` (the run with the board off) |
+| turret, watch, helm, standby and suit leases | `Combat/Turrets/Gunnery.Board.cs`, `Gunnery.Leases.cs`; `Navigation/Helm/HelmWatch.Board.cs`; `Logistics/DivingGear/DivingGear.Board.cs` |
+| the reactor warden (rods to 0) | `DamageControl/Reactor/ReactorFuel.Warden*.cs` (spec, plan, staging, tick, giving up, log), `AIObjectiveFuelWatch.cs`; the arithmetic: `Domain/Fuel/FuelClock.cs` |
+| far fire | `Combat/Turrets/TurretReach*.cs` (reach, flag, trigger, settings) |
+| safe scrap | `Logistics/Empties/Empties.Safe.cs` |
+| station tanks going home | `Logistics/Empties/Empties.Back.cs` (back trips), `Logistics/Departure/Departure.Home.cs` (taking the sub's tanks along), `Crew/HomeScope/HomeScope.Origin.cs` (the saved tags) |
 | what bots know | `Crew/Awareness` |
 | what bots say | `Crew/Speech`, and the feature that says it |
 | a setting | the feature's `Settings` class, and its notes in `priorities.xml` |

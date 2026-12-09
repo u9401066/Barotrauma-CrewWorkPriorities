@@ -22,6 +22,8 @@ namespace CrewWorkPriorities
         private static AIObjectiveOutsideWeld outside;
         private static Verdict outsideFor;
         private static double outsideNext;
+        /// <summary>2.21: the trip's Errand lease expired (the welder hasn't been at it for the class's limit): reviewed as given up.</summary>
+        private static bool outsideLapsed;
         private static int trips, sealedOutside;
 
         /// <summary>Just above the bot's first task and the foam grenade, below rescues, suiting up and orders.</summary>
@@ -32,6 +34,7 @@ namespace CrewWorkPriorities
             outside = null;
             outsideFor = null;
             outsideNext = 0.0;
+            outsideLapsed = false;
             trips = sealedOutside = 0;
         }
 
@@ -107,6 +110,10 @@ namespace CrewWorkPriorities
             outsideFor = v;
             manager.AddObjective(outside);
             trips++;
+            outsideLapsed = false;
+            var trip = outside;
+            RosterSweep.Claim(bot, ErrandSource.OutsideWeld, bot.ID, $"船外焊補@{Storage.HullName(v.Room)}", "WeldReach", WorkClass.Ship, v.Room, trip,
+                held: () => outside == trip, lapse: () => outsideLapsed = true);
             string room = Storage.HullName(v.Room);
             DebugConsole.NewMessage($"[CWP 船外焊補] {bot.Name} → {room} 的破洞（離地板 {v.GapUp:0}px，從裡面搆不到）：穿潛水衣從船外焊", Color.Orange);
             Speech.Say(bot, Talk.Report, Topic.Damage, $"{room}的破洞從裡面搆不到，我穿潛水衣從船外焊。", $"cwpoutsideweld{v.Room.ID}", 120f, crew: true);
@@ -123,12 +130,17 @@ namespace CrewWorkPriorities
             float bestScore = float.MaxValue;
             foreach (var c in Character.CharacterList)
             {
-                if (!Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || !WorldState.HasHands(c, both: true) || c.AIController is not HumanAIController ai) { continue; }
-                if (c.CurrentHull == null || !HomeScope.IsAtHome(c) || Casualty.IsWounded(c)) { continue; }
-                if (OutsideRescue.IsRescuer(c) || BuddyAid.IsHelping(c) || SelfRescue.IsBreaching(c) || FireFighting.IsAssigned(c) || Gunnery.IsGunner(c)) { continue; }
+                if (!Config.IsManagedBot(c) || c.AIController is not HumanAIController ai) { continue; }
                 var manager = ai.ObjectiveManager;
-                if (Escort.HasActiveOrders(manager)) { continue; }
                 var current = manager.CurrentObjective;
+                // 2.21: the common part through the roster (far work: a tethered bot stays aboard).
+                bool legacy = WorldState.IsAvailable(c) && WorldState.HasHands(c, both: true) && !OutsideRescue.IsRescuer(c) && !BuddyAid.IsHelping(c) &&
+                    !SelfRescue.IsBreaching(c) && !FireFighting.IsAssigned(c) && !Gunnery.IsGunner(c) && !Escort.HasActiveOrders(manager) &&
+                    !(current != null && current is not AIObjectiveIdle && current.Priority >= OutsidePriority);
+                var need = FreeNeed.Legacy(OutsidePriority, FreeClaims.Rescuer | FreeClaims.Buddy | FreeClaims.Breach | FreeClaims.FireTeam | FreeClaims.Gunner,
+                    FreeFlags.Far | FreeFlags.MainSub | FreeFlags.BothHands, v.Room, WorkClass.Ship);
+                if (!RosterSweep.Free(c, need, "WeldReach.PickOutside", legacy)) { continue; }
+                if (c.CurrentHull == null || !HomeScope.IsAtHome(c) || Casualty.IsWounded(c)) { continue; }
                 if (current != null && (current is AIObjectiveCombat || current.Priority >= OutsidePriority || manager.IsOrder(current))) { continue; }
                 float score = Vector2.Distance(c.WorldPosition, v.Gap.WorldPosition);
                 if (c == v.By) { score -= 1500f; }
@@ -153,7 +165,11 @@ namespace CrewWorkPriorities
             if (outside == null) { return; }
             var bot = outside.Welder;
             bool gone = bot == null || bot.Removed || bot.IsDead || bot.AIController is not HumanAIController ai || !ai.ObjectiveManager.Objectives.Contains(outside);
-            if (!gone && !outside.Finished && !outside.Abandon) { return; }
+            if (!gone && !outside.Finished && !outside.Abandon && !outsideLapsed) { return; }
+            // 2.21: a lapsed trip is taken off the welder like one it gave up (the objective leaves at vanilla's next update).
+            bool lapsed = outsideLapsed && !gone && !outside.Finished && !outside.Abandon;
+            if (lapsed) { outside.Abandon = true; }
+            outsideLapsed = false;
             if (outside.Succeeded) { sealedOutside++; }
             else
             {
@@ -161,7 +177,7 @@ namespace CrewWorkPriorities
                 if (outsideFor != null)
                 {
                     outsideFor.OutsideTried = true;
-                    outsideFor.OutsideWhy = outside.FailReason ?? (gone ? "去的人不在了" : "沒焊成");
+                    outsideFor.OutsideWhy = outside.FailReason ?? (gone ? "去的人不在了" : lapsed ? "一直在做別的（租約逾時）" : "沒焊成");
                 }
             }
             outside = null;

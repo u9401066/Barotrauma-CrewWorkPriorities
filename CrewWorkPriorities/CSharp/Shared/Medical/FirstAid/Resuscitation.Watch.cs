@@ -76,6 +76,8 @@ namespace CrewWorkPriorities
             if (CprWithin(p, 1.5) || GivenWithin(p, 2.5, life: arrest) || Surgery.Operating(p)) { return true; }
             // Only the breathing stopped, and a bed's ventilation keeps the oxygen up: that is the treatment.
             if (arrest && !CardiacArrest(p) && p.Oxygen >= Surgery.AirwayBelow) { return true; }
+            // 2.21.0 g2: a crewmate is bringing the life-saver to the one at CPR (Teamwork.LifeSaver).
+            if (Teamwork.LifeSaverComing(p)) { return true; }
             HashSet<Identifier> savers = null;
             foreach (var r in rescues)
             {

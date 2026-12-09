@@ -55,6 +55,8 @@ namespace CrewWorkPriorities
             public readonly Dictionary<GearEntry, Loadout.UpgradeState> Upgrades = new Dictionary<GearEntry, Loadout.UpgradeState>();
             /// <summary>Wear entries whose item is carried but couldn't be put on -> time to try again.</summary>
             public readonly Dictionary<WearEntry, double> EquipRetry = new Dictionary<WearEntry, double>();
+            /// <summary>The idle as it was before a tether pinned it to the tethered room (null: not pinned), and that room.</summary>
+            public (AIObjectiveIdle.BehaviorType Behavior, Hull Hull, Hull Pinned)? TetherIdle;
         }
 
         private static readonly Dictionary<Character, BotState> states = new Dictionary<Character, BotState>();
@@ -113,7 +115,7 @@ namespace CrewWorkPriorities
             }
 
             WorldState.Refresh();
-            ApplyIdle(manager, character, profile);
+            ApplyIdle(manager, character, profile, state);
             // Critical devices given up on are retried during damage control; leaks also after it while one into a dry room is still open.
             bool due = now >= state.NextIgnoreRetry;
             bool retryDevices = DamageControl.Active && due, retryLeaks = (DamageControl.Active || DamageControl.SealTail) && due;
@@ -241,10 +243,33 @@ namespace CrewWorkPriorities
             return pool.FirstOrDefault(item => !claimed.Contains(item)) ?? pool.FirstOrDefault(item => item.GetComponent<Reactor>() != null);
         }
 
-        private static void ApplyIdle(AIObjectiveManager manager, Character character, Profile profile)
+        /// <summary>
+        /// The idle by the profile (idleroom, idle); 2.21.0: a tethered bot (the reactor warden) idles in the tethered room
+        /// whatever the profile says, and once the tether is gone its idle is what it was before (vanilla keeps an idle's
+        /// room across objective rebuilds, so a former warden would otherwise stand in the reactor room all round).
+        /// </summary>
+        private static void ApplyIdle(AIObjectiveManager manager, Character character, Profile profile, BotState state)
         {
             var idle = manager.GetObjective<AIObjectiveIdle>();
             if (idle == null) { return; }
+            if (Roster.TetherHull(character) is Hull tethered)
+            {
+                if (state.TetherIdle == null) { state.TetherIdle = (idle.Behavior, idle.TargetHull, tethered); }
+                else if (state.TetherIdle.Value.Pinned != tethered) { state.TetherIdle = (state.TetherIdle.Value.Behavior, state.TetherIdle.Value.Hull, tethered); }
+                idle.Behavior = AIObjectiveIdle.BehaviorType.StayInHull;
+                idle.TargetHull = tethered;
+                return;
+            }
+            if (state.TetherIdle is { } saved)
+            {
+                state.TetherIdle = null;
+                // Only what the tether set: a room the profile or a player chose since stays.
+                if (idle.TargetHull == saved.Pinned)
+                {
+                    idle.Behavior = saved.Behavior;
+                    idle.TargetHull = saved.Hull;
+                }
+            }
             if (!string.IsNullOrEmpty(profile.IdleRoom))
             {
                 if (idle.TargetHull == null || !HullMatches(idle.TargetHull, profile.IdleRoom))

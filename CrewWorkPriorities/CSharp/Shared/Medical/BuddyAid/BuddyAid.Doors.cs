@@ -71,6 +71,7 @@ namespace CrewWorkPriorities
             var breach = new AIObjectiveBreach(helper, ai.ObjectiveManager, cutter, door) { Helping = stuck, HelpPriority = priority, Urgent = urgent };
             ai.ObjectiveManager.AddObjective(breach);
             doorJobs[stuck] = new Job { Helper = helper, Objective = breach, LastCurrent = Timing.TotalTime };
+            Claim(doorJobs, stuck, $"切門@{stuck.Name}");
             Speech.Say(helper, Talk.Report, Topic.Buddy, $"{door.Item.Name}按了沒反應，我用{cutter.Item.Name}切開它，之後要修！", "cwpbuddycut", 60f);
             DebugConsole.NewMessage($"[CWP 互助] {SelfRescue.Name(door)} 按開關沒反應 → {helper.Name} 用 {cutter.Item.Name} 幫 {stuck.Name} 切開", Color.LightBlue);
             return true;

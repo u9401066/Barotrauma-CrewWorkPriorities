@@ -73,9 +73,17 @@ namespace CrewWorkPriorities
             }
             if (!incoming.IsAnySelectedItem(incomingGun.Controller.Item)) { return true; }
             var (bot, gun, old) = (incoming, incomingGun, watcher);
+            double took = now - incomingSince;
+            // 2.21.0: the next watcher's lease ends here (seated), before the watch's own is asked for it after the update;
+            // two live Watch leases on one bot could get the new one refused and the finished hand-over undone.
+            Drop(ref incomingLease, LeaseEnd.Released, "接班完成");
             ResetHandover();
             Release(null);
-            if (Assign(bot, gun, prefab, now)) { Log($"[CWP] 值班交接完成：{bot.Name} 在 {gun.Name} 坐好了，{old?.Name} 下來休息", Color.LightBlue); }
+            if (Assign(bot, gun, prefab, now))
+            {
+                Log($"[CWP] 值班交接完成：{bot.Name} 在 {gun.Name} 坐好了，{old?.Name} 下來休息", Color.LightBlue);
+                if (WatchOn) { Journal.Note(Journal.Handover, $"值班：{old?.Name} → {bot.Name}（交接 {took:0} 秒，沒有空窗）"); }
+            }
             return true;
         }
 
@@ -86,6 +94,7 @@ namespace CrewWorkPriorities
         private static void CancelIncoming(string reason)
         {
             if (incoming == null) { return; }
+            Drop(ref incomingLease, LeaseEnd.Released, reason ?? "交接取消");
             bool seated = incomingGun != null && incoming.IsAnySelectedItem(incomingGun.Controller.Item);
             if (!(WorldState.InCombat && seated))
             {

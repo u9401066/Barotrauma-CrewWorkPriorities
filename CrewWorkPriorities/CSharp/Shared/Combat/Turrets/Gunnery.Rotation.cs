@@ -157,6 +157,7 @@ namespace CrewWorkPriorities
         private static List<(Character Bot, Gun Gun, WatchHand Hand)> Hands(Submarine mainSub, double now, Character exclude, bool medics)
         {
             var list = new List<(Character, Gun, WatchHand)>();
+            bool board = WatchOn;
             foreach (var c in Character.CharacterList)
             {
                 if (c == exclude || c == mate || c == incoming || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || !WorldState.IsAboard(c, mainSub)) { continue; }
@@ -168,10 +169,14 @@ namespace CrewWorkPriorities
                 // The watch's own turret counts as free: on a sub with one usable turret the next one takes over that one.
                 var gun = PickGun(c, now, exclude: null) ?? (GunOf(watch) is Gun mine && !mine.Busy && Usable(mine, c, now) ? mine : null);
                 if (gun == null) { continue; }
+                // 2.21.0: a bot that wouldn't take the watch a moment ago isn't asked again until its next scan.
+                if (board && watchRefused.TryGetValue(c, out double refusedUntil) && now < refusedUntil) { continue; }
                 if (!stood.ContainsKey(c)) { stood[c] = 0.0; }
                 var current = manager.CurrentObjective;
-                bool busy = (current != null && current is not AIObjectiveIdle && current.Priority >= Settings.WatchPriority) || posts.ContainsKey(c) ||
+                bool claimed = (current != null && current is not AIObjectiveIdle && current.Priority >= Settings.WatchPriority) ||
                     FireFighting.IsAssigned(c) || BuddyAid.IsHelping(c) || SelfRescue.IsBreaching(c) || OutsideRescue.IsRescuer(c);
+                // 2.21.0 with the Watch kind on: the roster's free test too (Life/Ship leases, a tether, a reflex), with 2.20.7's as its old verdict.
+                bool busy = posts.ContainsKey(c) || (board ? !Roster.Free(c, WatchNeed, "Gunnery.Hands", !claimed) || claimed : claimed);
                 double off = offAt.TryGetValue(c, out double t) ? now - t : double.PositiveInfinity;
                 list.Add((c, gun, new WatchHand(profile.Watch ?? 1f, stood[c], off, Distance(c, gun.Controller.Item), busy)));
             }
@@ -243,7 +248,9 @@ namespace CrewWorkPriorities
         private static void Rotate(Submarine mainSub, OrderPrefab prefab, double now)
         {
             double quietFor = Quiet ? now - lastAlarm : 0.0;
-            if (!ShiftDue(stint, Settings.Shift, quietFor, now - lastChangeTry)) { return; }
+            // 2.21.0 with the Watch kind on: the shift as the watcher's mind takes it (strength 0: the setting exactly).
+            float shift = WatchOn && Settings.Shift > 0f ? Minds.Shift(watcher, MindDial.WatchShift, Settings.Shift) : Settings.Shift;
+            if (!ShiftDue(stint, shift, quietFor, now - lastChangeTry)) { return; }
             lastChangeTry = now;
             var (bot, _) = PickHand(mainSub, now, watcher, anyBusy: false);
             double served = stint;

@@ -1,3 +1,15 @@
+2.21.0
+- The crew work board: features publish their work, and each task goes to one bot as a lease that is watched; a bot that stops doing it is replaced after a few seconds, and every hand-over is logged. New command: cwp_board (who, why, log, check).
+- Players count as hands but are never assigned: bots leave your seat alone, and damage control sends one less to the breach you weld.
+- Bots have their vanilla personality: it shapes who volunteers, who refuses and how they answer your orders. A life, a player or a chore can never be refused, and your orders are always obeyed and answered.
+- A reactor warden burns every fuel rod to 0 on reactors that can only swap one for one: it stays near, comes back in time and swaps at about 1 s left.
+- Gunners fire at hostiles closing in beyond 35 m, up to the round's reach, only at that one target and never with crew in the line.
+- CPR runner: a lone rescuer keeps up CPR while a crewmate brings the adrenaline.
+- Safe scrap is on: only items that are really used up and give something back go to the deconstructor (in vanilla, the empty extinguisher).
+- Station oxygen tanks refilled on the sub go home, also on the next visit.
+- Optional: caregivers chosen by medical skill (<Medical caregivers="skill">).
+- cwp_board legacy puts the whole round back to 2.20.7; every part also has its own switch. Not tested in the game yet; please report from play.
+
 2.20.7
 - Escorts dismissed or idle in a wreck or ruin come home; they follow you in from the water, open the site's doors from outside, and no longer get stuck on items no cabinet takes.
 - Passengers, mission survivors and your station's residents are patients like the crew: the medic hears of them, treats the urgent ones first and keeps nothing back from them.

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.21.0 bot lines (WP6 stations: gun, watch, helm, standby, suits). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="English" nowhitespace="false">
+  <cwpline.stations.watch.parked>I've been called away, so nobody's watching from [gun] for now.</cwpline.stations.watch.parked>
+  <cwpline.stations.suit.deferred>I'll stay on the gun and get my suit once my room is really flooding.</cwpline.stations.suit.deferred>
+</infotexts>

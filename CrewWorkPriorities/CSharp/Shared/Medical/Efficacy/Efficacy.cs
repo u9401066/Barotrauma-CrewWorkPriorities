@@ -104,6 +104,8 @@ namespace CrewWorkPriorities
         {
             try
             {
+                // 2.21.0: a player's treatment is noted for the roster (a player treating a patient holds the board's Treat).
+                PlayerWatch.NoteTreatment(user, character);
                 if (!On || __instance == null || user == null || character?.CharacterHealth == null || character.IsDead || !Config.IsManagedBot(user)) { return; }
                 if (user != character && !Rescuing(user, character)) { return; }
                 Given(user, character, __instance, targetLimb);

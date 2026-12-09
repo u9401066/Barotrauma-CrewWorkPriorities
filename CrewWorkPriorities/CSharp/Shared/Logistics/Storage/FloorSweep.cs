@@ -188,11 +188,13 @@ namespace CrewWorkPriorities
             if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority || Settings.Priority <= above || due.Count == 0) { return false; }
             if (jobs.Count >= MaxJobs || jobs.Any(j => j.Bot == character)) { return false; }
             if (!WorldState.Holds(Cond.Peace) || DamageControl.Active || WorldState.Boarded) { return false; }
-            if (!WorldState.IsAvailable(character) || character.CurrentHull == null || !WorldState.IsCrewSub(character.Submarine)) { return false; }
-            if (character.LockHands || character.IsIncapacitated || character.Inventory is not CharacterInventory inv || DivingGear.OrderKeepsGear(manager)) { return false; }
-            if (Escort.HasActiveOrders(manager)) { return false; }
             var current = manager.CurrentObjective;
-            if (current != null && current is not AIObjectiveIdle && current.Priority >= Settings.Priority) { return false; }
+            // 2.21: the common part through the roster.
+            bool legacy = WorldState.IsAvailable(character) && !character.IsIncapacitated && !Escort.HasActiveOrders(manager) &&
+                !(current != null && current is not AIObjectiveIdle && current.Priority >= Settings.Priority);
+            if (!RosterSweep.Free(character, FreeNeed.Legacy(Settings.Priority, FreeClaims.None, FreeFlags.MainSub), "FloorSweep.TryStart", legacy)) { return false; }
+            if (character.CurrentHull == null || !WorldState.IsCrewSub(character.Submarine)) { return false; }
+            if (character.LockHands || character.Inventory is not CharacterInventory inv || DivingGear.OrderKeepsGear(manager)) { return false; }
 
             Item pick = null;
             Item target = null;
@@ -267,11 +269,12 @@ namespace CrewWorkPriorities
         /// the bots set off for the same Barracuda Skin every minute or two for an hour. Whatever &lt;FloorSweep&gt; says, the
         /// ownership boundary: nothing of the other home place (vanilla would store it where it lies) and no pen's food.
         /// </summary>
-        public static void CleanupTargetPostfix(Item item, ref bool __result)
+        public static void CleanupTargetPostfix(Item item, Character character, ref bool __result)
         {
             try
             {
                 if (__result && Config.Enabled && !HomeScope.MayTidy(item)) { __result = false; }
+                if (__result && Config.Enabled && Config.IsAuthority && Roster.TetherBlocks(character, item.CurrentHull)) { __result = false; }
                 if (__result && Settings.Enabled && Config.Enabled && Skipping(item)) { __result = false; }
             }
             catch (Exception e) { ModLog.Error("FloorSweep.CleanupTarget", e); }

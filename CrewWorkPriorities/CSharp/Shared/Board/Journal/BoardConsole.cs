@@ -1,0 +1,147 @@
+// contract 2.21.0 (base commit, revision 2), filled by WP2 core-runtime (the minds sub-commands are delegated to
+// Minds.Command; "check" and "legacy" to delegates the integrator connects in App/BoardKinds.cs). The dump: BoardConsole.Dump.cs.
+using Barotrauma;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// cwp_board: the board as text. No argument: the open tasks, the leases, the backlog line. "who": one line per crew
+    /// member. "why &lt;name&gt;": that bot's reasons. "log [n]": the journal. "on|off|shadow [kind]": the switches at run time.
+    /// "legacy": every 2.21.0 behaviour switch back to 2.20.7 for this round. "check": the read-only live checks of 2.21 on
+    /// this round (also run once about 60 s into each round). "minds …" and "trait …": handed to the minds (Minds.Command).
+    /// "dump": the snapshot as JSON next to the console logs.
+    /// </summary>
+    internal static partial class BoardConsole
+    {
+        /// <summary>
+        /// The read-only live checks (Dev/DevTest.LiveCheck: each package's smoke checks without their invasive parts, which
+        /// need devtest.flag); returns the summary line "[CWP 自檢] 通過 N、失敗 M（…）". Connected in App/BoardKinds.cs.
+        /// </summary>
+        public static Func<string> Check = () => "[CWP 自檢] 這個版本還沒有工作板的自檢";
+
+        /// <summary>The check running now is the automatic one about 60 s into the round (not typed): it lists nothing, only failures and the summary.</summary>
+        public static bool Automatic { get; private set; }
+
+        /// <summary>The automatic run of <see cref="Check"/> (WorkBoard's tick, once a round).</summary>
+        public static string CheckAutomatically()
+        {
+            Automatic = true;
+            try { return Check(); }
+            finally { Automatic = false; }
+        }
+
+        /// <summary>
+        /// Round-only: the board off, minds strength 0 and orders="vanilla", far fire off, the CPR runner off, the reactor
+        /// warden off, scrap="off", caregivers="profile", origin tags off; returns the line saying what was switched.
+        /// Connected in App/BoardKinds.cs (it names the features' settings, which Board may not).
+        /// </summary>
+        public static Func<string> Legacy = () => "[CWP 工作板] 這個版本還沒有工作板";
+
+        /// <summary>The console's tag.</summary>
+        private const string Tag = "[CWP 工作板] ";
+
+        /// <summary>Runs one cwp_board command and returns the text to print.</summary>
+        public static string Command(string args)
+        {
+            try { return Run((args ?? "").Trim()); }
+            catch (Exception e) { return $"{Tag}指令出錯：{e.GetType().Name} {e.Message}"; }
+        }
+
+        /// <summary>Dispatches one command.</summary>
+        private static string Run(string args)
+        {
+            if (!Config.IsAuthority) { return $"{Tag}工作板只在伺服器（或單人遊戲）上跑"; }
+            var words = args.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            string verb = words.Length > 0 ? words[0].ToLowerInvariant() : "";
+            string rest = words.Length > 1 ? string.Join(" ", words.Skip(1)) : "";
+            switch (verb)
+            {
+                case "": return Overview();
+                case "who": return $"{Tag}船員：\n{Journal.Who()}";
+                case "why": return Why(rest);
+                case "log": return Log(rest);
+                case "on": return Switch(BoardMode.On, rest);
+                case "off": return Switch(BoardMode.Off, rest);
+                case "shadow": return Switch(BoardMode.Shadow, rest);
+                case "legacy": return Legacy();
+                case "check": return Check();
+                case "minds":
+                case "trait": return Minds.Command(args);
+                case "dump": return Dump();
+                default:
+                    return $"{Tag}不認得「{verb}」：cwp_board [who | why <名字> | log [n] | on|off|shadow [種類] | legacy | check | minds <0..1> | trait <名字> <特質> | dump]";
+            }
+        }
+
+        /// <summary>Mode, kinds, the open tasks, the leases, the backlog.</summary>
+        private static string Overview()
+        {
+            var sb = new StringBuilder();
+            double now = Timing.TotalTime;
+            sb.Append(Tag).Append("模式：").Append(WorkBoard.ModeLine());
+            sb.Append($"\n  待辦 {WorkFeed.Count} 件、租約 {Leases.Count} 個、排隊中的動作 {WorkBoard.Queued} 個、海圖第 {HullChart.Version} 版");
+            foreach (var e in WorkFeed.Live().OrderBy(e => e.Offer.Class).ThenBy(e => e.Offer.Clock))
+            {
+                var o = e.Offer;
+                var holder = Leases.Holder(o.Key);
+                string clock = o.HasClock ? $"，剩 {o.Clock:0} 秒" : "";
+                string status = holder != null ? $"{holder.Bot?.Name}{(holder.State == LeaseState.Parked ? $"（暫停：{holder.ParkWhy}）" : "")}"
+                    : e.State == FeedState.Blocked ? $"做不了：{e.Why}" : "沒人";
+                sb.Append($"\n  {WorkKinds.Label(o.Key.Kind)}｜{o.Label}｜{Journal.ClassWords(o.Class)}{clock}，{now - e.FirstSeen:0} 秒前｜{status}");
+            }
+            foreach (var l in Leases.Table)
+            {
+                if (WorkFeed.TryGet(l.Key, out var e) && e.IsLive) { continue; }
+                sb.Append($"\n  （沒公告的租約）{l.Label}｜{l.Bot?.Name}｜{(l.State == LeaseState.Parked ? "暫停：" + l.ParkWhy : l.State.ToString())}");
+            }
+            var backlog = WorkBoard.LastBacklog;
+            if (backlog.Count > 0)
+            {
+                int unstaffed = backlog.Count(r => r.Status == BacklogStatus.Unstaffed), late = backlog.Count(r => r.Status == BacklogStatus.Late);
+                sb.Append($"\n  人手：沒人做 {unstaffed} 件、會來不及 {late} 件、做不了 {backlog.Count(r => r.Status == BacklogStatus.Blocked)} 件");
+            }
+            if (WorkBoard.Reentries > 0 || WorkBoard.Mutations > 0) { sb.Append($"\n  重入 {WorkBoard.Reentries} 次、決策時改到工作清單 {WorkBoard.Mutations} 次"); }
+            return sb.ToString();
+        }
+
+        /// <summary>cwp_board why &lt;name&gt;.</summary>
+        private static string Why(string name)
+        {
+            if (name.Length == 0) { return $"{Tag}用法：cwp_board why <名字>"; }
+            var c = Find(name);
+            return c == null ? $"{Tag}找不到「{name}」" : Tag + Journal.Why(c);
+        }
+
+        /// <summary>cwp_board log [n].</summary>
+        private static string Log(string n)
+        {
+            int count = int.TryParse(n, out int k) ? Math.Max(1, Math.Min(k, Journal.Keep)) : 30;
+            var lines = Journal.Recent(count);
+            return lines.Count == 0 ? $"{Tag}紀錄是空的" : $"{Tag}最近 {lines.Count} 行：\n" + string.Join("\n", lines);
+        }
+
+        /// <summary>cwp_board on|off|shadow [kind].</summary>
+        private static string Switch(BoardMode mode, string kindWord)
+        {
+            if (kindWord.Length == 0) { return WorkBoard.SetMode(mode); }
+            var kinds = new List<WorkKind>();
+            if (!WorkKinds.TryParse(kindWord, kinds)) { return $"{Tag}不認得的種類「{kindWord}」（treat, carry, seekcare, selfcare, gun, watch, helm, standby, suit, fuel, help, cover, fireteam, duty, door, errand）"; }
+            string line = "";
+            foreach (var k in kinds) { line = WorkBoard.SetMode(mode, k); }
+            return line;
+        }
+
+        /// <summary>A crew member by name (exact, then prefix, then contained; ignoring case).</summary>
+        private static Character Find(string name)
+        {
+            var crew = Character.CharacterList.Where(c => c != null && !c.Removed && c.IsHuman && c.IsOnPlayerTeam).ToList();
+            return crew.FirstOrDefault(c => string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase))
+                ?? crew.FirstOrDefault(c => c.Name != null && c.Name.StartsWith(name, StringComparison.OrdinalIgnoreCase))
+                ?? crew.FirstOrDefault(c => c.Name != null && c.Name.IndexOf(name, StringComparison.OrdinalIgnoreCase) >= 0);
+        }
+    }
+}

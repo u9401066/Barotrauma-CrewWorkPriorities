@@ -39,12 +39,26 @@ namespace CrewWorkPriorities
         private const double FreshAge = 1.0;
         private static readonly Dictionary<Item, double> refusalLogged = new Dictionary<Item, double>();
         private static int refused;
+        /// <summary>2.21.0 g4 (S5): what a player took or put somewhere this round (the safe scrap never takes it).</summary>
+        private static readonly HashSet<Item> playerTouched = new HashSet<Item>();
 
         public static void Reset()
         {
             refusalLogged.Clear();
             refused = 0;
+            playerTouched.Clear();
             ResetCarryBack();
+        }
+
+        /// <summary>A player took or put this item somewhere this round (into an inventory, a container, a hand), or carries it now.</summary>
+        internal static bool PlayerTouched(Item item) =>
+            item != null && (playerTouched.Contains(item) || (item.GetRootInventoryOwner() is Character c && c.IsPlayer));
+
+        /// <summary>Notes a player's move (with or without an own station); the set is kept small by dropping removed items.</summary>
+        private static void NoteTouched(Item item)
+        {
+            if (playerTouched.Count > 2048) { playerTouched.RemoveWhere(i => i.Removed); }
+            playerTouched.Add(item);
         }
 
         /// <summary>
@@ -53,16 +67,24 @@ namespace CrewWorkPriorities
         /// bot (or by nobody in particular): the item keeps its record or gets the place it came from. Stored by a bot into
         /// a container of its own place (or from away): the record goes, that place now says it. Moved by a player: the
         /// record goes too (players decide what belongs where). Authority only; nothing while there's no own station. First of
-        /// all (with or without a station) the carry ledger writes down what comes onto a managed bot (<see cref="CarryLedger.Put"/>).
+        /// all (with or without a station) the carry ledger writes down what comes onto a managed bot (<see cref="CarryLedger.Put"/>),
+        /// and (2.21.0) a player's move is noted for the round (<see cref="PlayerTouched"/>: never scrapped) and drops the
+        /// thing's saved origin tag.
         /// </summary>
         public static void PutPrefix(Inventory __instance, Item item, int i, Character user)
         {
             CarryLedger.Put(__instance, item, i, user);
             try
             {
-                if (!Config.Enabled || !Config.IsAuthority || item == null || item.Removed || HomeScope.Station == null || __instance == null) { return; }
+                if (!Config.Enabled || !Config.IsAuthority || item == null || item.Removed || __instance == null) { return; }
                 var owner = __instance.Owner;
-                if (user != null && user.IsPlayer)
+                // 2.21.0 g4 (S5): a player's move, or a thing put on a player, is never scrapped this round; a player's move
+                // also drops a saved origin tag (players decide where things belong), with or without an own station.
+                bool byPlayer = user != null && user.IsPlayer;
+                if (byPlayer || (owner as Character ?? (owner as Item)?.GetRootInventoryOwner() as Character)?.IsPlayer == true) { NoteTouched(item); }
+                if (byPlayer) { HomeScope.ClearOriginTags(item); }
+                if (HomeScope.Station == null) { return; }
+                if (byPlayer)
                 {
                     HomeScope.Forget(item);
                     return;

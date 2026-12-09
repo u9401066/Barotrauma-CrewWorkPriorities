@@ -1,0 +1,104 @@
+// 2.21.0 integration (WP0): cwp_board legacy, every 2.21.0 switch back to its 2.20.7 value for the round (IMPL section 7's
+// last column), and putting the settings back at the next round.
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// cwp_board legacy: the board off, the minds neutral, the CPR runner, caregivers by skill, the reactor warden, far fire,
+    /// safe scrap, the station tanks' back trips and origin tags, and the players counted by the dispatch, all as in 2.20.7
+    /// for this round. Switches with their own round flag (the board's mode, Minds.LegacyRound, ReactorFuel.Legacy) are
+    /// cleared by their modules' round reset; the plain settings fields are kept here and put back at the next round, and
+    /// set again after a settings reload during the round (the reload reads the file's values into them).
+    /// </summary>
+    internal static partial class BoardKinds
+    {
+        /// <summary>The settings values the legacy round replaced (the file's, restored at the next round).</summary>
+        private struct Saved
+        {
+            /// <summary>&lt;Resuscitation runner&gt;.</summary>
+            public bool Runner;
+            /// <summary>&lt;Medical caregivers="skill"&gt;.</summary>
+            public bool CaregiversBySkill;
+            /// <summary>&lt;FarFire enabled&gt;.</summary>
+            public bool FarFire;
+            /// <summary>&lt;Empties scrap&gt;.</summary>
+            public string Scrap;
+            /// <summary>&lt;Empties origintags&gt;.</summary>
+            public bool OriginTags;
+            /// <summary>&lt;Empties backevery&gt;.</summary>
+            public float BackEvery;
+            /// <summary>&lt;Board players&gt; as PlayerWatch reads it.</summary>
+            public bool Players;
+        }
+
+        /// <summary>cwp_board legacy is in force this round.</summary>
+        private static bool legacyRound;
+        /// <summary>What the settings said before the legacy round (valid while <see cref="legacyRound"/>).</summary>
+        private static Saved saved;
+
+        /// <summary>The module: at the round start the legacy round ends and the settings it replaced come back.</summary>
+        internal static Module Register() => new Module("2.20.7 回合")
+        {
+            Reset = EndLegacy
+        };
+
+        /// <summary>cwp_board legacy: every 2.21.0 switch to its 2.20.7 value for the round; returns the line to print.</summary>
+        private static string Legacy()
+        {
+            WorkBoard.SetMode(BoardMode.Off);
+            Minds.LegacyRound = true;
+            ReactorFuel.Legacy = true;
+            if (!legacyRound) { saved = Capture(); }
+            legacyRound = true;
+            ApplyLegacy();
+            return "[CWP 工作板] 本回合全部回到 2.20.7：工作板關閉（含 2.20 指派登記和名冊）、心智中性（不拒絕、原版回答命令）、" +
+                "CPR 跑腿關、照顧者照 2.20.7 順序、燃料留守關、遠距開火關、安全拆解關（scrap=off）、哨站氣瓶不定時帶回、" +
+                "不寫來源標籤、損管不算玩家（下一回合照 priorities.xml）";
+        }
+
+        /// <summary>From Config.Loaded: a reload during the legacy round read the file's values; keep them for later and stay 2.20.7.</summary>
+        internal static void SettingsReloaded()
+        {
+            if (!legacyRound) { return; }
+            saved = Capture();
+            ApplyLegacy();
+        }
+
+        /// <summary>The settings fields as they are now.</summary>
+        private static Saved Capture() => new Saved
+        {
+            Runner = Resuscitation.Settings.Runner,
+            CaregiversBySkill = Patients.CaregiversBySkill,
+            FarFire = TurretReach.Settings.Enabled,
+            Scrap = Empties.Settings.Scrap,
+            OriginTags = HomeScope.Settings.OriginTags,
+            BackEvery = Empties.Settings.BackEvery,
+            Players = PlayerWatch.CountsInDamageControl,
+        };
+
+        /// <summary>The 2.20.7 value of every settings field the legacy round switches.</summary>
+        private static void ApplyLegacy()
+        {
+            Resuscitation.Settings.Runner = false;
+            Patients.CaregiversBySkill = false;
+            TurretReach.Settings.Enabled = false;
+            Empties.Settings.Scrap = "off";
+            HomeScope.Settings.OriginTags = false;
+            Empties.Settings.BackEvery = 0f;
+            PlayerWatch.CountsInDamageControl = false;
+        }
+
+        /// <summary>Round start (and unload): the settings the legacy round replaced come back.</summary>
+        private static void EndLegacy()
+        {
+            if (!legacyRound) { return; }
+            legacyRound = false;
+            Resuscitation.Settings.Runner = saved.Runner;
+            Patients.CaregiversBySkill = saved.CaregiversBySkill;
+            TurretReach.Settings.Enabled = saved.FarFire;
+            Empties.Settings.Scrap = saved.Scrap;
+            HomeScope.Settings.OriginTags = saved.OriginTags;
+            Empties.Settings.BackEvery = saved.BackEvery;
+            PlayerWatch.CountsInDamageControl = saved.Players;
+        }
+    }
+}

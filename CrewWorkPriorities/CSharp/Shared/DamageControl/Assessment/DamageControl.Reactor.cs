@@ -166,6 +166,17 @@ namespace CrewWorkPriorities
                     }
                     continue;
                 }
+                // 2.21.0: the reactor warden is the hand only when nobody else can be (at the controls it would flip AutoTemp
+                // and the reactor's mode; it has to stay free to swap the rod).
+                if (ReactorFuel.IsWarden(c))
+                {
+                    if (score > spareScore)
+                    {
+                        spare = c;
+                        spareScore = score;
+                    }
+                    continue;
+                }
                 if (c == previous) { held = c; }
                 if (score > bestScore)
                 {

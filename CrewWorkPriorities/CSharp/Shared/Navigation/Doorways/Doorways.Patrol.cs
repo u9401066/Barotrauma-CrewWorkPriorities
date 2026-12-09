@@ -142,6 +142,8 @@ namespace CrewWorkPriorities
             if (!ai.ObjectiveManager.Objectives.Contains(objective)) { return; }
             job.Objective = objective;
             jobs[door] = job;
+            RosterSweep.Claim(bot, ErrandSource.DoorPatrol, door.Item.ID, $"關門@{Label(door)}", "Doorways", WorkClass.Upkeep, Inside(door), objective,
+                held: () => jobs.TryGetValue(door, out var j) && j == job, lapse: () => job.Lapsed = true);
             string why = urgent ? "（外面有敵人或海水會灌進來）" : "";
             DebugConsole.NewMessage($"[CWP 艙門] {Label(door)} 開著 {open:0} 秒沒人用{why} → {bot.Name} 去關", urgent ? Color.Orange : Color.LightBlue);
             Speech.Say(bot, urgent ? Talk.Report : Talk.Chatter, Topic.Doors, $"{Storage.HullName(Inside(door))}的{door.Item.Name}沒關，我去關上。", $"cwphatch{door.Item.ID}", 60f);
@@ -168,7 +170,7 @@ namespace CrewWorkPriorities
                 }
                 bool alive = !job.Objective.Abandon && job.Bot.IsBot && WorldState.IsAvailable(job.Bot) &&
                     job.Bot.AIController is HumanAIController ai && ai.ObjectiveManager.Objectives.Contains(job.Objective);
-                if (alive) { continue; }
+                if (alive && !job.Lapsed) { continue; }
                 bool needed = ShouldClose(door, out _);
                 job.Objective.Abandon = true;
                 jobs.Remove(door);
@@ -176,7 +178,7 @@ namespace CrewWorkPriorities
                 if (!needed) { continue; }
                 failed++;
                 cooldown[door] = now + FailCooldown;
-                DebugConsole.NewMessage($"[CWP 艙門] {job.Bot.Name} 沒關成 {Label(door)}（{job.Objective.Failure ?? "被別的事打斷"}）→ {FailCooldown:0} 秒後再看", Color.Orange);
+                DebugConsole.NewMessage($"[CWP 艙門] {job.Bot.Name} 沒關成 {Label(door)}（{job.Objective.Failure ?? (job.Lapsed ? "一直在做別的，租約逾時" : "被別的事打斷")}）→ {FailCooldown:0} 秒後再看", Color.Orange);
             }
         }
 
@@ -185,14 +187,18 @@ namespace CrewWorkPriorities
         {
             Character best = null;
             float bestScore = PatrolRange;
+            var need = FreeNeed.Legacy(priority, FreeClaims.FireTeam | FreeClaims.Post | FreeClaims.Rescuer | FreeClaims.Breach | FreeClaims.Refueling,
+                FreeFlags.MainSub, Inside(door) ?? door.Item.CurrentHull);
             foreach (var c in Character.CharacterList)
             {
-                if (!Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || c.CurrentHull == null || !HomeScope.IsHome(c.Submarine) || c.LockHands) { continue; }
-                if (c.AIController is not HumanAIController ai || jobs.Values.Any(j => j.Bot == c)) { continue; }
-                if (Escort.HasActiveOrders(ai.ObjectiveManager) || Casualty.IsWounded(c) || FireFighting.IsAssigned(c) || Gunnery.HoldsPost(c) ||
-                    OutsideRescue.IsRescuer(c) || SelfRescue.IsBreaching(c) || ReactorFuel.IsRefueling(c)) { continue; }
+                if (!Config.IsManagedBot(c) || c.AIController is not HumanAIController ai) { continue; }
                 var current = ai.ObjectiveManager.CurrentObjective;
-                if (current != null && current.Priority >= priority) { continue; }
+                // 2.21: the common part through the roster, the door's room as the site.
+                bool legacy = WorldState.IsAvailable(c) && !Escort.HasActiveOrders(ai.ObjectiveManager) && !FireFighting.IsAssigned(c) && !Gunnery.HoldsPost(c) &&
+                    !OutsideRescue.IsRescuer(c) && !SelfRescue.IsBreaching(c) && !ReactorFuel.IsRefueling(c) && !(current != null && current.Priority >= priority);
+                if (!RosterSweep.Free(c, need, "Doorways.PickBot", legacy)) { continue; }
+                if (c.CurrentHull == null || !HomeScope.IsHome(c.Submarine) || c.LockHands || Casualty.IsWounded(c)) { continue; }
+                if (jobs.Values.Any(j => j.Bot == c)) { continue; }
                 Vector2 d = door.Item.WorldPosition - c.WorldPosition;
                 float score = Math.Abs(d.X) + Math.Abs(d.Y) * 2f;
                 if (score >= bestScore) { continue; }

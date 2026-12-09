@@ -24,7 +24,7 @@ namespace CrewWorkPriorities
                 return false;
             }
             // Leftover turret tasks (from the last fight) would compete with the watch.
-            manager.Objectives.RemoveAll(o => o != created && o is AIObjectiveOperateItem op && op.Component is Turret);
+            DropTurretTasks(bot, manager, created);
             watcher = bot;
             watch = created;
             awaySince = double.NaN;
@@ -43,6 +43,7 @@ namespace CrewWorkPriorities
         private static void Release(string reason)
         {
             CancelIncoming(null);
+            Drop(ref watchLease, LeaseEnd.Released, reason ?? "值班結束");
             if (watcher == null)
             {
                 watch = null;

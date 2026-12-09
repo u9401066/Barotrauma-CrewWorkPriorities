@@ -121,6 +121,7 @@ namespace CrewWorkPriorities
             if (!Settings.Standby || !Config.IsManagedBot(medic) || !WorldState.IsCaregiver(medic) || medic.AIController is not HumanAIController ai || !HomeScope.IsHome(medic.Submarine))
             {
                 standby.Clear();
+                Gunnery.CareStandbyOver(null);
                 return;
             }
             var others = patients.Where(e => e.Patient != medic).ToList();
@@ -130,18 +131,32 @@ namespace CrewWorkPriorities
             if (!StandsBy(serious.Count, Casualty.IsWounded(medic), ai.ObjectiveManager.HasOrders()))
             {
                 // Held a little longer: what can be given flips for a moment (a dose wearing off, an item changing hands).
-                if (serious.Count > 0 || !standby.ContainsKey(medic) || now > standbyHold) { standby.Remove(medic); }
+                if (serious.Count > 0 || !standby.ContainsKey(medic) || now > standbyHold)
+                {
+                    standby.Remove(medic);
+                    Gunnery.CareStandbyOver(medic);
+                }
+                // 2.21.0: still standing by while held: its offer stays on the board (its 4 s TTL is shorter than the hold).
+                else { Gunnery.CareStandby(medic, standby[medic].Place, ai.ObjectiveManager); }
                 return;
             }
-            standbyHold = now + StandbyHold;
+            // 2.21.0 with the Standby kind on: how long it is held is the caregiver's own (its mind; strength 0: 15 s exactly).
+            standbyHold = now + (WorkBoard.IsOn(WorkKind.Standby) ? Minds.Shift(medic, MindDial.StandbyKeep, (float)StandbyHold) : StandbyHold);
             // The sub's medbay is the medic's post: a bed in our station (while it is home) only when the sub has none.
             ISpatialEntity place = HomeScope.SubFirst(Surgery.Stations.Where(s => s.Item != null && !s.Item.Removed && HomeScope.IsHome(s.Item.Submarine)), s => HomeScope.PlaceOf(s.Item.Submarine))
                 .OrderBy(s => Vector2.DistanceSquared(s.Item.WorldPosition, medic.WorldPosition)).FirstOrDefault()?.Item;
             place ??= HomeScope.SubFirst(serious.Where(e => HomeScope.IsHome(e.Patient.Submarine)), e => HomeScope.PlaceOf(e.Patient.Submarine)).Select(e => e.Patient).FirstOrDefault();
-            if (place == null) { standby.Remove(medic); return; }
+            if (place == null)
+            {
+                standby.Remove(medic);
+                Gunnery.CareStandbyOver(medic);
+                return;
+            }
             bool started = !standby.TryGetValue(medic, out var was);
             standby[medic] = (place, started ? now : was.Since);
             if (!ai.ObjectiveManager.Objectives.Any(o => o is AIObjectiveStandBy)) { ai.ObjectiveManager.AddObjective(new AIObjectiveStandBy(medic, ai.ObjectiveManager)); }
+            // 2.21.0: the standby on the work board (Standby kind, care): pinned to this caregiver, bound to its standby objective.
+            Gunnery.CareStandby(medic, place, ai.ObjectiveManager);
             if (!started) { return; }
             standbys++;
             string where = place is Item bed ? $"{Storage.HullName(bed.CurrentHull)}的{bed.Name}旁" : $"{(place as Character)?.DisplayName}旁邊";

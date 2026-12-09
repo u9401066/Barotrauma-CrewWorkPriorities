@@ -23,7 +23,16 @@ namespace CrewWorkPriorities
             public static int ReserveOxygen = 3;
             /// <summary>Spare fuel bottles the station keeps for itself.</summary>
             public static int ReserveFuel = 2;
+            /// <summary>
+            /// 2.21.0 g5, &lt;Empties origintags&gt; (read by the empties' settings; the tags are their records across rounds): at
+            /// the undock, and when a tank crosses the dock to be refilled, a thing of one home place lying in the other gets the
+            /// saved tag cwporigin_station / cwporigin_sub, turned back into its record when the station is found again, so the
+            /// carry-back and the empties bring it home on the next visit. False: no tag is written (2.20.7, the round-only
+            /// legacy value; the only data of 2.21.0 that goes into the save).
+            /// </summary>
+            public static bool OriginTags = true;
 
+            /// <summary>Reads &lt;Home&gt; (OriginTags is &lt;Empties&gt;'s and stays as it is).</summary>
             public static void Load(SectionReader r)
             {
                 Enabled = r.Bool("enabled", true);

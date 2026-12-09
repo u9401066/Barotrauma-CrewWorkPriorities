@@ -70,6 +70,8 @@ namespace CrewWorkPriorities
             public Character Keyholder;
             public float UnitsAtStart;
             public double Started;
+            /// <summary>2.21: its Errand lease expired (whoever does it hasn't been at it for the class's limit): called off, nobody's fault.</summary>
+            public bool Lapsed;
         }
 
         private static readonly Dictionary<Character, Job> jobs = new Dictionary<Character, Job>();
@@ -133,11 +135,13 @@ namespace CrewWorkPriorities
             var arm = ArmOf(character);
             if (arm == null) { return false; }
             if (!WorldState.Holds(Cond.Peace) || DamageControl.Active || WorldState.Boarded) { return false; }
-            if (!WorldState.IsAvailable(character) || character.CurrentHull == null || !Loadout.OnOwnSub(character)) { return false; }
-            if (character.LockHands || character.IsIncapacitated || character.Inventory is not CharacterInventory inv) { return false; }
-            if (Escort.HasActiveOrders(manager)) { return false; }
             var current = manager.CurrentObjective;
-            if (current != null && current is not AIObjectiveIdle && current.Priority >= Settings.Priority) { return false; }
+            // 2.21: the common part through the roster.
+            bool legacy = WorldState.IsAvailable(character) && !character.IsIncapacitated && !Escort.HasActiveOrders(manager) &&
+                !(current != null && current is not AIObjectiveIdle && current.Priority >= Settings.Priority);
+            if (!RosterSweep.Free(character, FreeNeed.Legacy(Settings.Priority, FreeClaims.None, FreeFlags.MainSub, null, WorkClass.Support), "Sidearm.TryStart", legacy)) { return false; }
+            if (character.CurrentHull == null || !Loadout.OnOwnSub(character)) { return false; }
+            if (character.LockHands || character.Inventory is not CharacterInventory inv) { return false; }
             var held = Held(character, arm);
             return held != null ? TopUp(manager, character, held, now) : Fetch(manager, character, arm, inv, now);
         }
@@ -184,6 +188,7 @@ namespace CrewWorkPriorities
             };
             jobs[bot] = new Job { Objective = objective, Gun = best, Started = now };
             Managed.Add(manager, objective, new ManagedInfo(GearKind.Arm, $"常備武器{best.Name}", Settings.Priority, Cond.Peace));
+            Claim(bot, bot, $"拿常備武器@{best.Name}");
             var root = best.RootContainer ?? best;
             string where = root != best ? $"{root.Name} @ {Storage.HullName(root.CurrentHull)}" : Storage.HullName(best.CurrentHull);
             DebugConsole.NewMessage($"[CWP 常備] {bot.Name} 身上沒有武器 → 去拿 {best.Name}（{where}，{AmmoText(best, bot)}）", Color.LightBlue);
@@ -213,6 +218,7 @@ namespace CrewWorkPriorities
             var objective = new AIObjectiveHandOver(keyholder, ai.ObjectiveManager, weapon, bot, Settings.Priority);
             ai.ObjectiveManager.AddObjective(objective);
             jobs[bot] = new Job { Objective = objective, Gun = weapon, Keyholder = keyholder, Started = now };
+            Claim(bot, keyholder, $"幫{bot.Name}拿武器@{weapon.Name}");
             var root = weapon.RootContainer ?? weapon;
             DebugConsole.NewMessage($"[CWP 常備] {bot.Name} 打不開放武器的櫃子 → {keyholder.Name} 有權限，從 {root.Name} @ {Storage.HullName(root.CurrentHull)} 拿 {weapon.Name} 給他（{AmmoText(weapon, bot)}）", Color.LightBlue);
             Speech.Say(keyholder, Talk.Chatter, Topic.Armory, $"{bot.Name}，你身上沒武器，我去{root.Name}拿把{weapon.Name}給你。", $"cwpsidearmgive{bot.ID}", 300f);
@@ -224,13 +230,16 @@ namespace CrewWorkPriorities
         {
             Character best = null;
             float bestDistance = float.MaxValue;
+            var need = FreeNeed.Legacy(Settings.Priority, FreeClaims.None, FreeFlags.MainSub, weapon.CurrentHull, WorkClass.Support);
             foreach (var c in Character.CharacterList)
             {
-                if (c == recipient || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || c.CurrentHull == null || !Loadout.AtHome(c)) { continue; }
-                if (jobs.ContainsKey(c) || jobs.Values.Any(j => j.Keyholder == c) || Armory.IsLocked(weapon, c)) { continue; }
-                if (c.AIController is not HumanAIController ai || Escort.HasActiveOrders(ai.ObjectiveManager)) { continue; }
+                if (c == recipient || !Config.IsManagedBot(c) || c.AIController is not HumanAIController ai) { continue; }
                 var current = ai.ObjectiveManager.CurrentObjective;
-                if (current != null && current is not AIObjectiveIdle && current.Priority >= Settings.Priority) { continue; }
+                // 2.21: the common part through the roster, the weapon's room as the site.
+                bool legacy = WorldState.IsAvailable(c) && !Escort.HasActiveOrders(ai.ObjectiveManager) &&
+                    !(current != null && current is not AIObjectiveIdle && current.Priority >= Settings.Priority);
+                if (!RosterSweep.Free(c, need, "Sidearm.Keyholder", legacy) || c.CurrentHull == null || !Loadout.AtHome(c)) { continue; }
+                if (jobs.ContainsKey(c) || jobs.Values.Any(j => j.Keyholder == c) || Armory.IsLocked(weapon, c)) { continue; }
                 float d = Vector2.DistanceSquared(c.WorldPosition, weapon.WorldPosition);
                 if (d < bestDistance)
                 {
@@ -282,6 +291,7 @@ namespace CrewWorkPriorities
             };
             jobs[bot] = new Job { Objective = objective, Info = info, UnitsAtStart = units, Started = now };
             Managed.Add(manager, objective, new ManagedInfo(GearKind.Ammo, $"常備彈藥{string.Join("/", info.Ammo)}", Settings.Priority, Cond.Peace));
+            Claim(bot, bot, $"拿常備彈藥@{weapon.Name}");
             DebugConsole.NewMessage($"[CWP 常備] {bot.Name} 的 {weapon.Name} 備彈 {units:0.#}/{Settings.Ammo} 份 → 去拿彈藥", Color.LightBlue);
             return true;
         }
@@ -306,9 +316,11 @@ namespace CrewWorkPriorities
             // A hand-over runs in the keyholder's list.
             if (job.Keyholder != null) { manager = (job.Keyholder.AIController as HumanAIController)?.ObjectiveManager ?? manager; }
             bool running = manager.Objectives.Contains(job.Objective) && !job.Objective.Abandon && !(job.Objective is AIObjectiveHandOver { Done: true });
-            if (running && now - job.Started < JobTimeout) { return; }
-            bool timedOut = running;
-            if (running) { Managed.Drop(manager, job.Objective, ManagedEnd.TimedOut, $"常備武器 {JobTimeout:0} 秒還沒拿到"); }
+            if (running && now - job.Started < JobTimeout && !job.Lapsed) { return; }
+            // 2.21: a lapsed lease (at something else all the while) calls it off like an interruption, not the weapon's fault.
+            bool lapsed = running && job.Lapsed && now - job.Started < JobTimeout;
+            bool timedOut = running && !lapsed;
+            if (running) { Managed.Drop(manager, job.Objective, lapsed ? ManagedEnd.Preempted : ManagedEnd.TimedOut, lapsed ? "常備武器：一直在做別的，租約逾時" : $"常備武器 {JobTimeout:0} 秒還沒拿到"); }
             jobs.Remove(bot);
             if (job.Gun != null)
             {
@@ -327,6 +339,14 @@ namespace CrewWorkPriorities
             float units = Armory.SpareAmmo(bot, job.Info);
             if (units <= job.UnitsAtStart) { ammoRetry[bot] = now + AmmoRetry; }
             else { DebugConsole.NewMessage($"[CWP 常備] {bot.Name} 備彈補到 {units:0.#} 份", Color.LightGreen); }
+        }
+
+        /// <summary>2.21: the job just set for <paramref name="bot"/> as an Errand lease of whoever does it (a hand-over: the keyholder).</summary>
+        private static void Claim(Character bot, Character doer, string label)
+        {
+            var job = jobs[bot];
+            RosterSweep.Claim(doer, ErrandSource.Sidearm, bot.ID, label, "Sidearm", WorkClass.Support, null, job.Objective,
+                held: () => jobs.TryGetValue(bot, out var j) && j == job, lapse: () => job.Lapsed = true);
         }
 
         private static string AmmoText(Item weapon, Character bot)

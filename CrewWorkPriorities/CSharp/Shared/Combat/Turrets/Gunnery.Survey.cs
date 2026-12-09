@@ -86,11 +86,23 @@ namespace CrewWorkPriorities
                     }
                 }
             }
+            // 2.21.0 with the Gun kind on: a player at a turret through PlayerWatch (one definition, a grace after they leave).
+            // How long a player has sat there is kept with the Watch kind on too: the watch comes off a player's turret.
+            bool board = GunOn;
+            bool track = board || WatchOn;
+            foreach (var g in guns)
+            {
+                var player = track ? PlayerAtGun(g) : null;
+                if (player != null && board) { g.Busy = true; }
+                if (player == null) { playerSince.Remove(g.Item); }
+                else if (!playerSince.ContainsKey(g.Item)) { playerSince[g.Item] = now; }
+            }
             foreach (var c in Character.CharacterList)
             {
                 if (c.Removed || c.IsDead || !c.IsOnPlayerTeam) { continue; }
                 if (!c.IsBot)
                 {
+                    if (board && PlayerWatch.IsHuman(c)) { continue; }
                     foreach (var g in guns.Where(g => c.IsAnySelectedItem(g.Controller.Item))) { g.Busy = true; }
                     continue;
                 }

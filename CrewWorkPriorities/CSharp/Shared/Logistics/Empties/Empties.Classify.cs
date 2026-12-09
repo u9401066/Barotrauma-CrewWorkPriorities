@@ -92,9 +92,12 @@ namespace CrewWorkPriorities
         /// (the smoke check runs it over every loaded prefab). Ammo boxes are the ammo keeper's, empty blood packs the blood
         /// bank's; a tank or cell below <see cref="Storage.RefillBelow"/> is topped up; a prefab with a recycle recipe goes to
         /// the fabricator once at or below the recipe's line; a thing at 0 % with deconstruct output and no recycle recipe is
-        /// scrap (only with &lt;Empties scrap="spent"&gt;).
+        /// scrap by &lt;Empties scrap&gt; ("safe": only by the safe rules, <see cref="SafeScrap"/>; "spent": all of them, 2.20.7).
         /// </summary>
-        internal static EmptyKind Verdict(ItemPrefab prefab, float percent, out string why)
+        internal static EmptyKind Verdict(ItemPrefab prefab, float percent, out string why) => Verdict(prefab, percent, out why, Settings.Scrap);
+
+        /// <summary><see cref="Verdict(ItemPrefab, float, out string)"/> under a given &lt;Empties scrap&gt; mode (the smoke check lists "safe").</summary>
+        internal static EmptyKind Verdict(ItemPrefab prefab, float percent, out string why, string scrap)
         {
             if (prefab == null) { why = "沒有物品"; return EmptyKind.Keep; }
             if (prefab.Tags.Contains(AmmoBoxTag)) { why = "彈藥箱歸彈藥庫存管"; return EmptyKind.Keep; }
@@ -115,7 +118,8 @@ namespace CrewWorkPriorities
             }
             if (percent <= 0f && prefab.DeconstructItems.Length > 0)
             {
-                if (Settings.Scrap == "spent") { why = "用完了、沒有回收配方，拆掉"; return EmptyKind.Scrap; }
+                if (scrap == "spent") { why = "用完了、沒有回收配方，拆掉"; return EmptyKind.Scrap; }
+                if (scrap == "safe") { return SafeScrap(prefab, out why) ? EmptyKind.Scrap : EmptyKind.Keep; }
                 why = "用完了（scrap=\"off\"，不拆）";
                 return EmptyKind.Keep;
             }
@@ -146,6 +150,12 @@ namespace CrewWorkPriorities
             if (kind == EmptyKind.Scrap && !Scrappable(item))
             {
                 why = "用完了，但不是能隨手拆的東西";
+                return EmptyKind.Keep;
+            }
+            // 2.21.0 g4 (S4, S5): the item itself under the safe rules: no quality, not attached, never a player's.
+            if (kind == EmptyKind.Scrap && Settings.Scrap == "safe" && SafeItemWhy(item) is string notSafe)
+            {
+                why = notSafe;
                 return EmptyKind.Keep;
             }
             return kind;

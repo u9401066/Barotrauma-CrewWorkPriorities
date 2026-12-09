@@ -17,16 +17,26 @@ namespace CrewWorkPriorities
         /// player order, not treating someone else and not busy fetching gear, fighting or fleeing. For the player and
         /// urgent patients the medic must also be no farther than <paramref name="helper"/>, so the nearest one goes.
         /// </summary>
-        public static bool HasFreeMedicFor(Character patient, Character helper = null) => WorldState.caregivers.Any(m =>
+        public static bool HasFreeMedicFor(Character patient, Character helper = null) =>
+            WorldState.caregivers.Any(m => m != patient && m != helper && FreeFor(m, patient) && MedicFirst(m, patient, helper));
+
+        /// <summary>
+        /// This caregiver could take care of <paramref name="patient"/> now (<see cref="HasFreeMedicFor"/> without the
+        /// distance rule): available, no player order but first aid (or an escort on standby), not treating someone else,
+        /// not busy fetching gear, fighting or fleeing. 2.21.0's caregiver order (Patients.CareOrder) asks it per caregiver.
+        /// </summary>
+        public static bool FreeFor(Character m, Character patient)
         {
-            if (m == patient || m == helper || !WorldState.IsAvailable(m) || m.AIController is not HumanAIController ai) { return false; }
+            if (!WorldState.IsAvailable(m) || m.AIController is not HumanAIController ai) { return false; }
             var order = ai.ObjectiveManager.CurrentOrder;
             if (order != null && order is not AIObjectiveRescueAll && !(order is AIObjectiveEscort { OnStandby: true })) { return false; }
             var treating = RescueTarget(ai);
             if (treating != null && treating != patient) { return false; }
-            if (treating == null && Occupied(ai)) { return false; }
-            return MedicFirst(m, patient, helper);
-        });
+            return treating != null || !Occupied(ai);
+        }
+
+        /// <summary>Vanilla's rescue distance between two characters in pixels (climbing counts double), for the caregiver order.</summary>
+        public static float RescueDistance(Character a, Character b) => Distance(a, b);
 
         /// <summary>The medic rather than the helper: not urgent, or the medic is as close (or already at the patient).</summary>
         public static bool MedicFirst(Character medic, Character patient, Character helper)

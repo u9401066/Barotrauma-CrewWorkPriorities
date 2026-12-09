@@ -1,0 +1,189 @@
+using Barotrauma;
+using Barotrauma.Items.Components;
+using System;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>The 1 Hz sweep: presence (park, expire), the holder's avail (ordered, reflex, unfit, gone) and resuming.</summary>
+    internal static partial class Leases
+    {
+        /// <summary>A reflex parks a lease at most this long before it expires (Life: <see cref="ReflexLifeHold"/>).</summary>
+        public const float ReflexHold = 15f;
+        /// <summary>A reflex parks a Life lease at most this long.</summary>
+        public const float ReflexLifeHold = 3f;
+        /// <summary>No lease stays parked longer than this, whatever the cause.</summary>
+        public const float LongestPark = 600f;
+
+        /// <summary>The 1 Hz sweep: presence (park, expire), the holder's avail (ordered, reflex, unfit, gone).</summary>
+        public static void Sweep(double now)
+        {
+            scratch.Clear();
+            scratch.AddRange(all);
+            foreach (var lease in scratch)
+            {
+                if (!lease.Live) { continue; }
+                try { SweepOne(lease, now); }
+                catch (Exception e) { WorkBoard.Strike(lease.Kind, e); }
+            }
+            scratch.Clear();
+        }
+
+        /// <summary>One lease's second: gone, unfit, parked (its cause's way back or expiry), ordered, reflex, presence.</summary>
+        private static void SweepOne(BoardLease lease, double now)
+        {
+            var bot = lease.Bot;
+            var manager = (bot?.AIController as HumanAIController)?.ObjectiveManager;
+            if (bot == null || bot.Removed || bot.IsDead || !Config.IsManagedBot(bot) || manager == null)
+            {
+                End(lease, LeaseEnd.Reset, "持有者不在了", silent: true);
+                return;
+            }
+            bool unfit = lease.Hold != LeaseHold.Pinned && lease.Class != WorkClass.Life && Roster.Unfit(bot);
+            if (unfit)
+            {
+                End(lease, LeaseEnd.Unfit, "受傷或不適合值勤", silent: false);
+                return;
+            }
+            // Out cold, paralysed or without hands: no work at all, of any class (Casualty drops the wounded state once a bot
+            // is down, so Unfit alone would let a downed warden hold the reactor and keep 2.20.7 out). Its own needs stay.
+            if (lease.Hold != LeaseHold.Pinned && !WorldState.IsAble(bot))
+            {
+                End(lease, LeaseEnd.Unfit, "倒下了", silent: false);
+                return;
+            }
+            bool ordered = Roster.Ordered(manager);
+            bool reflex = Roster.InReflex(bot);
+            var spec = Executor.Spec(lease.Kind);
+            if (lease.State == LeaseState.Parked)
+            {
+                SweepParked(lease, spec, manager, ordered, reflex, now);
+                return;
+            }
+            if (ordered)
+            {
+                ParkNow(lease, ParkCause.Ordered, "玩家命令", null, now);
+                return;
+            }
+            if (reflex)
+            {
+                ParkNow(lease, ParkCause.Reflex, "反射動作（逃生）", null, now);
+                return;
+            }
+            if (Present(lease, spec, manager, parked: false))
+            {
+                lease.LastBeat = now;
+                if (lease.State == LeaseState.Travelling && lease.Offer.SiteHull > 0 && bot.CurrentHull?.ID == lease.Offer.SiteHull) { lease.State = LeaseState.Working; }
+            }
+            else if (LeaseRules.ShouldPark(lease.ToRow(), now, spec.ParkAfter))
+            {
+                ParkNow(lease, ParkCause.Absent, $"沒在做（在做 {Doing(manager)}）", null, now);
+            }
+        }
+
+        /// <summary>A parked lease's second: its cause's way back (and the holder still free for it), or its expiry.</summary>
+        private static void SweepParked(BoardLease lease, KindSpec spec, AIObjectiveManager manager, bool ordered, bool reflex, double now)
+        {
+            float expireAfter = float.IsNaN(spec.ExpireAfter) ? LeaseRules.ExpireAfter(lease.Class) : spec.ExpireAfter;
+            double parkedFor = now - lease.ParkedAt;
+            if (double.IsNaN(parkedFor)) { parkedFor = 0; }
+            switch (lease.Cause)
+            {
+                case ParkCause.Absent:
+                    // The bot did something else of its own: back when the lease's objective is ahead again, else gone after ExpireAfter.
+                    if (!ordered && !reflex && AheadAgain(lease, spec, manager) && Free(lease)) { ResumeNow(lease, now); }
+                    else if (parkedFor > expireAfter) { Expire(lease, manager); }
+                    return;
+                case ParkCause.Reflex:
+                    if (parkedFor > (lease.Class == WorkClass.Life ? ReflexLifeHold : ReflexHold)) { Expire(lease, manager); return; }
+                    if (!reflex && !ordered && Free(lease)) { ResumeNow(lease, now); return; }
+                    break;
+                case ParkCause.Ordered:
+                    if (!ordered && !reflex && Free(lease)) { ResumeNow(lease, now); return; }
+                    break;
+                case ParkCause.Preempted:
+                    if ((lease.ParkedBy == null || !lease.ParkedBy.Live) && !ordered && !reflex && Free(lease)) { ResumeNow(lease, now); return; }
+                    break;
+            }
+            // Parked for a cause outside the work: present while its objective is alive (a parked objective can't be current).
+            if (Present(lease, spec, manager, parked: true)) { lease.LastBeat = now; }
+            if (LeaseRules.ShouldExpire(lease.ToRow(), now, spec.ParkAfter, spec.ExpireAfter) || parkedFor > LongestPark) { Expire(lease, manager); }
+        }
+
+        /// <summary>The lease expires: its slot reopens now, the journal names what the holder is doing instead.</summary>
+        private static void Expire(BoardLease lease, AIObjectiveManager manager) => End(lease, LeaseEnd.Expired, Doing(manager), silent: false);
+
+        /// <summary>
+        /// A presence-parked lease's objective would win again: the holder is idle, at the lease's objective, or busy with
+        /// something below what the 2.20.7 rules gave the lease's objective before it parked. A lease without an objective,
+        /// or whose objective also does other work (<see cref="KindSpec.SharedObjective"/>: Treat's RescueAll is current
+        /// while the bot treats anyone), asks its presence test.
+        /// </summary>
+        private static bool AheadAgain(BoardLease lease, KindSpec spec, AIObjectiveManager manager)
+        {
+            if (lease.Objective == null) { return Present(lease, spec, manager, parked: false); }
+            if (!Executor.Alive(manager, lease.Objective)) { return false; }
+            if (spec.SharedObjective) { return Present(lease, spec, manager, parked: false); }
+            var current = manager.CurrentObjective;
+            if (current == lease.Objective) { return true; }
+            // The 2.20.7 rules gave it 0 or less (an unusable turret, a medic kept from the guns): it can't win even against
+            // idling, so resuming would only park it again a few seconds later, forever; it expires instead.
+            if (!float.IsNaN(lease.LastRuled) && lease.LastRuled <= 0f) { return false; }
+            if (current == null || current is AIObjectiveIdle || Roster.IdleLike(current)) { return true; }
+            return !float.IsNaN(lease.LastRuled) && current.Priority < lease.LastRuled;
+        }
+
+        /// <summary>The holder is still free for the lease's need and holds no other unparked exclusive lease.</summary>
+        private static bool Free(BoardLease lease)
+        {
+            if ((lease.Hold == LeaseHold.Exclusive || lease.Hold == LeaseHold.Reserve) && CurrentOf(lease.Bot, lease) != null) { return false; }
+            if (lease.Hold == LeaseHold.Tether && TetherOf(lease.Bot) != null) { return false; }
+            try { return Roster.WhyNot(lease.Bot, lease.Need) == null; }
+            catch (Exception e) { WorkBoard.Strike(lease.Kind, e); return false; }
+        }
+
+        /// <summary>
+        /// Presence: the kind's test, else the owner's, else the objective alive; a reserve without an objective is present
+        /// while its holder is aboard and not at a turret. While parked only "the objective is alive". An exception counts
+        /// as absent and as a strike for the kind.
+        /// </summary>
+        private static bool Present(BoardLease lease, KindSpec spec, AIObjectiveManager manager, bool parked)
+        {
+            try
+            {
+                if (parked && lease.Objective != null) { return Executor.Alive(manager, lease.Objective); }
+                if (spec.Present != null) { return spec.Present(lease); }
+                if (lease.Presence != null) { return lease.Presence(); }
+                if (lease.Objective != null) { return Executor.Alive(manager, lease.Objective); }
+                if (lease.Hold == LeaseHold.Reserve) { return WorldState.IsAboard(lease.Bot, Submarine.MainSub) && !AtTurret(lease.Bot); }
+                return false;
+            }
+            catch (Exception e)
+            {
+                WorkBoard.Strike(lease.Kind, e);
+                return false;
+            }
+        }
+
+        /// <summary>The bot is at a turret's controls (the turret itself or a controller linked to one).</summary>
+        internal static bool AtTurret(Character bot)
+        {
+            var item = bot.SelectedItem ?? bot.SelectedSecondaryItem;
+            if (item == null) { return false; }
+            if (item.GetComponent<Turret>() != null) { return true; }
+            if (item.GetComponent<Controller>() == null) { return false; }
+            foreach (var linked in item.linkedTo)
+            {
+                if (linked is Item other && other.GetComponent<Turret>() != null) { return true; }
+            }
+            return false;
+        }
+
+        /// <summary>What the holder is doing now, for the journal ("修理配電箱", "閒著").</summary>
+        internal static string Doing(AIObjectiveManager manager)
+        {
+            var current = manager?.CurrentObjective;
+            if (current == null || current is AIObjectiveIdle) { return "閒著"; }
+            return Journal.Describe(current);
+        }
+    }
+}

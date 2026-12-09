@@ -21,6 +21,8 @@ namespace CrewWorkPriorities
         Contact, Gunnery, Ammo, AmmoStock, FireLine, FriendlyFire, Armory, Husk, Antibiotics, Escort, SubAlert,
         SelfRescue, Buddy, Rescue, Medic, Damage, Foam, Diving, Outfit, Tidy, SelfAid, Return, Work,
         Passenger, Teamwork, Readiness, Helm, Doors, Kill, Clue,
+        // 2.21.0: the backlog line ("人手不足！…") and the minds' lines in character.
+        Board, Mind,
     }
 
     /// <summary>How much the bots say (&lt;Speech level&gt;): nothing, only what matters, also reports, or everything.</summary>

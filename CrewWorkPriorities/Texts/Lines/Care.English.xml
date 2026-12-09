@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.21.0 bot lines (WP5 medical: Treat, Carry, SeekCare, the g2 runner). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="English" nowhitespace="false">
+  <!-- g2, the CPR runner: [p] the patient, [state] the arrest (not used in English), [runner] who runs, [item] the life-saver, [where] the room and cabinet. -->
+  <cwpline.care.runner.ask>[p] is in arrest and I can't leave the CPR. [runner], bring me [item]!</cwpline.care.runner.ask>
+  <cwpline.care.runner.ok>On it, getting [item].</cwpline.care.runner.ok>
+  <cwpline.care.runner.call>[p] is in arrest! Can someone bring [item] from [where]? I'm doing CPR.</cwpline.care.runner.call>
+  <cwpline.care.runner.self>Nobody can bring [item], I'm going for it myself. CPR stops for a moment.</cwpline.care.runner.self>
+</infotexts>

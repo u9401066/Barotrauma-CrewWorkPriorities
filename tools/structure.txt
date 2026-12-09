@@ -2,14 +2,18 @@
 # Why it's like this: docs/ARCHITECTURE.md.
 
 # Layers, from the bottom. A folder may use its own layer and the ones below it, never the ones above.
+layer Domain
 layer Foundation
 layer Crew
+layer Board
 layer Work Teamwork Combat Medical DamageControl Logistics Escort Hauling Exploration Navigation Duties
 layer App Dev
 
 # What each area is for (goes into the module index).
+about Domain | 2.21: the rules on plain values, without the game: the work board's tasks, leases, clearing and sequencing, the hull chart's distances, the crew's minds, the reactor's fuel clock. Names no game type, keeps no state between calls, takes the time as a parameter.
 about Foundation | What everything stands on: the module engine, the settings and profiles, what items are good for, compatibility and measuring. Knows no feature.
 about Crew | What the features share: the situation, what each crew member senses and knows, and how they talk.
+about Board | 2.21: the crew work board: what work exists (published by the features), who is free (the roster: bots, and the players seen working), who does what (leases, granted by the clearing house or on a feature's request), the NPCs' minds, the journal and cwp_board.
 about Work | Which job a bot does next, by its profile, what it carries and wears for it, and how things are made at the fabricators.
 about Teamwork | Bots helping each other: lending tools and weapons, carrying, joint work, reports about the sub.
 about Combat | Weapons, turrets and their ammunition, fighting at close range and against boarders, husks, kills.
@@ -23,6 +27,10 @@ about Navigation | Getting through doors and hatches, getting unstuck, swimming,
 about Duties | What the crew does without being told when nothing is urgent: going to look at what was heard or smelled.
 about App | Puts it all together: the plugin, the module list and its order, the calls between layers, and the reports.
 about Dev | The test harness (off unless `devtest.flag` is there): scenarios, commands and the self-test.
+
+# Areas whose code must stay pure (checked by inspect structure: no type outside this mod and the .NET base library, no
+# clock or chance; lint_cwp.py R13: no mutable static state): pure <area> | note
+pure Domain | rules on plain values: no game type, no clock, no mutable static collection
 
 # Longest file. Exceptions: long <file> | why
 lines 400

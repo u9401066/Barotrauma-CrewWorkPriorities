@@ -1,0 +1,277 @@
+using Barotrauma;
+using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// The CPR runner in the round (2.21.0 g2, &lt;Resuscitation runner&gt;): at the moment a managed rescuer of a patient
+    /// who needs CPR would fetch something (GiveTreatmentPrefix, nothing that beats CPR at hand), <see cref="FetchPlan"/>
+    /// decides. A runner: the rescuer keeps doing CPR and a crewmate brings the life-saver (with the work board's Treat on,
+    /// a Help task the board gives to the best runner; else, or when the board doesn't take it within a few seconds,
+    /// Teamwork.RequestLifeSaver picks one directly). A call: CPR and one radio line saying what and where, until someone
+    /// can run or &lt;callwait&gt; is over. Its own fetch: logged with the reason (the smoke check holds every fetch while the
+    /// heart is stopped to a logged one). Nothing life-saving to be had: CPR only, never a walk for a bandage.
+    /// </summary>
+    internal static partial class Resuscitation
+    {
+        /// <summary>One patient's life-saver: who waits at CPR for what, from where, and who brings it.</summary>
+        private sealed class Fetch
+        {
+            public Character Rescuer, Patient, Runner;
+            public Identifier[] Ids = Array.Empty<Identifier>();
+            public Item Item;
+            public CprFetch Plan;
+            public double Since = double.NaN, Decided, Published = double.NaN;
+            public float OwnTrip = float.PositiveInfinity, RunnerTrip = float.PositiveInfinity;
+            /// <summary>Asked for directly (board off, or the board didn't take it): Teamwork.RequestLifeSaver on the next tick.</summary>
+            public bool Direct, Requested, Called, Told;
+        }
+
+        /// <summary>Seconds the board has to give a Help task before the runner is asked for directly.</summary>
+        private const double BoardGrace = 3.0;
+        /// <summary>A rescuer that hasn't decided for this long left the patient: the record goes.</summary>
+        private const double DecideStale = 5.0;
+
+        private static readonly Dictionary<Character, Fetch> fetches = new Dictionary<Character, Fetch>();
+        /// <summary>When each rescuer last went for a life-saver itself for a patient (the smoke check: every such fetch is logged).</summary>
+        private static readonly Dictionary<(Character, Character), double> selfFetched = new Dictionary<(Character, Character), double>();
+        private static int runnersSent, selfFetches, callsMade;
+        /// <summary>Each fetch a rescue started (its get-item), and whether its patient needed CPR then (the smoke check reads it).</summary>
+        private static readonly Dictionary<AIObjective, bool> fetchStarts = new Dictionary<AIObjective, bool>();
+
+        private static void ResetRunner()
+        {
+            fetches.Clear();
+            selfFetched.Clear();
+            fetchStarts.Clear();
+            runnersSent = selfFetches = callsMade = 0;
+        }
+
+        /// <summary>The Help task's key for a patient.</summary>
+        internal static WorkKey HelpKey(Character patient) => new WorkKey(WorkKind.Help, patient?.ID ?? 0);
+
+        /// <summary>This rescuer went for a life-saver itself for this patient within the last <paramref name="seconds"/> (logged).</summary>
+        internal static bool SelfFetchLogged(Character rescuer, Character patient, double seconds) =>
+            selfFetched.TryGetValue((rescuer, patient), out double at) && Timing.TotalTime - at <= seconds;
+
+        /// <summary>
+        /// The runner rule at a decision of the rescue (null: not its case, 2.20.7 decides): what to do about a life-saver
+        /// this rescuer doesn't carry, for a patient who needs CPR now. <see cref="CprFetch.AtHand"/> and
+        /// <see cref="CprFetch.SelfFetch"/> let vanilla decide (give, or fetch); the others mean CPR now.
+        /// </summary>
+        private static CprFetch? DecideFetch(Character rescuer, Character patient, double now)
+        {
+            if (!Settings.Runner || !NeedsCpr(patient) || !CprHere(rescuer, patient)) { return null; }
+            float cpr = patient.Oxygen < 0f ? -patient.Oxygen * 100f : 0f;
+            var list = new Dictionary<Identifier, float>();
+            MedicalKnowledge.Lookup(patient.CharacterHealth, list, rescuer, null, 10f);
+            var useful = list.Where(p => p.Value > 0f && p.Value > cpr).Select(p => p.Key).ToList();
+            fetches.TryGetValue(patient, out var f);
+            if (useful.Any(id => AtHand(id, rescuer, patient)))
+            {
+                if (f != null) { EndFetch(f, "拿到了"); }
+                return CprFetch.AtHand;
+            }
+            // Its fetch just failed (RescueAbandonPostfix): only what is at hand, CPR meanwhile.
+            if (FetchFailed(rescuer, patient)) { return CprFetch.CprOnly; }
+            var savers = new HashSet<Identifier>();
+            foreach (var aff in LifeAfflictions(patient)) { savers.UnionWith(SaversFor(aff)); }
+            var ids = useful.Where(savers.Contains).ToArray();
+            var item = RescueGate.NearestTakeable(ids, rescuer, patient);
+            bool carried = ids.Length > 0 && Lending.LifeSaverLender(rescuer, Teamwork.LifeSaverMatch(ids), out _) is Character;
+            if (item == null && !carried)
+            {
+                if (f != null) { EndFetch(f, "沒有拿得到的救命品"); }
+                return CprFetch.CprOnly;
+            }
+            if (f != null && f.Rescuer != rescuer) { EndFetch(f, $"換 {rescuer.Name} 救"); f = null; }
+            if (f == null) { fetches[patient] = f = new Fetch { Rescuer = rescuer, Patient = patient }; }
+            f.Ids = ids;
+            f.Item = item;
+            f.Decided = now;
+            f.OwnTrip = item == null ? float.PositiveInfinity : HullChart.Seconds(rescuer, item.CurrentHull) + HullChart.Seconds(item.CurrentHull, patient.CurrentHull) + 2f;
+            bool known = RunnerKnown(f, now);
+            float runnerTrip = f.RunnerTrip;
+            if (!known) { Teamwork.RunnerFor(rescuer, patient, ids, item, out runnerTrip); }
+            float held = double.IsNaN(f.Since) ? 0f : (float)(now - f.Since);
+            var plan = FetchPlan(f.OwnTrip, runnerTrip, known, Alone(rescuer, patient), held, Settings.FetchWithin, Settings.CallWait);
+            Act(f, plan, runnerTrip, now);
+            return plan;
+        }
+
+        /// <summary>A runner is on its way, or being asked for right now (the board's grace, a direct request not yet made).</summary>
+        private static bool RunnerKnown(Fetch f, double now)
+        {
+            if (f.Plan != CprFetch.Runner) { return false; }
+            if (Teamwork.LifeSaverComing(f.Patient)) { return true; }
+            if (f.Requested) { return true; }
+            if (!f.Direct && !double.IsNaN(f.Published) && (now - f.Published < BoardGrace || Leases.Holder(HelpKey(f.Patient)) != null)) { return true; }
+            return false;
+        }
+
+        /// <summary>Nobody else at home could answer a call: no crewmate able to move besides the rescuer and the patient (players count).</summary>
+        private static bool Alone(Character rescuer, Character patient) =>
+            !Character.CharacterList.Any(c => c != rescuer && c != patient && Patients.IsCrew(c) && !c.IsDead && !c.Removed && !c.IsIncapacitated && HomeScope.IsAtHome(c));
+
+        /// <summary>Carries out the plan's bookkeeping, log and radio lines.</summary>
+        private static void Act(Fetch f, CprFetch plan, float runnerTrip, double now)
+        {
+            var was = f.Plan;
+            f.Plan = plan;
+            string name = f.Item?.Name ?? (f.Ids.Length > 0 ? ItemName(f.Ids[0]) : "救命品");
+            switch (plan)
+            {
+                case CprFetch.Runner:
+                    if (was == CprFetch.Runner && (f.Requested || !double.IsNaN(f.Published) || Teamwork.LifeSaverComing(f.Patient))) { return; }
+                    if (double.IsNaN(f.Since)) { f.Since = now; }
+                    f.RunnerTrip = runnerTrip;
+                    f.Runner = null;
+                    if (WorkBoard.IsOn(WorkKind.Help) && !f.Direct) { PublishHelp(f, now); }
+                    else { f.Direct = f.Requested = true; }
+                    return;
+                case CprFetch.CallAndCpr:
+                    if (double.IsNaN(f.Since)) { f.Since = now; }
+                    if (f.Called) { return; }
+                    f.Called = true;
+                    callsMade++;
+                    string where = f.Item != null ? Place(f.Item) : "隊友身上";
+                    DebugConsole.NewMessage($"[CWP 急救] {f.Rescuer.Name}：{name} 在 {where}，請人送來，先 CPR（自己去來回約 {f.OwnTrip:0} 秒，最多等 {Settings.CallWait:0} 秒）", Color.LightBlue);
+                    Speech.Say(f.Rescuer, Talk.Help, Topic.Medic, Lines.Get("care.runner.call", "[p][state]，誰能從[where]拿[item]過來？我先 CPR。",
+                        ("p", f.Patient.DisplayName), ("state", ArrestOf(f.Patient) ?? "倒地"), ("where", where), ("item", name)), $"cwprunnercall{f.Patient.ID}", 60f, crew: true);
+                    return;
+                case CprFetch.SelfFetch:
+                    selfFetched[(f.Rescuer, f.Patient)] = now;
+                    if (selfFetched.Count > 64) { foreach (var k in selfFetched.Where(p => now - p.Value > 120.0).Select(p => p.Key).ToList()) { selfFetched.Remove(k); } }
+                    if (!f.Told)
+                    {
+                        f.Told = true;
+                        selfFetches++;
+                        string why = Alone(f.Rescuer, f.Patient) ? "，船上沒有別人" : f.Called ? $"，叫了 {Settings.CallWait:0} 秒沒人來" : f.OwnTrip <= Settings.FetchWithin ? "，很近" : "";
+                        DebugConsole.NewMessage($"[CWP 急救] {f.Rescuer.Name}：沒人能幫忙拿 {name}，自己去拿（來回約 {f.OwnTrip:0} 秒{why}）", Color.Orange);
+                        Speech.Say(f.Rescuer, Talk.Help, Topic.Medic, Lines.Get("care.runner.self", "沒人能幫忙拿[item]，我自己去，CPR 先停一下。", ("item", name)),
+                            $"cwprunnerself{f.Patient.ID}", 60f);
+                    }
+                    ResolveHelp(f, "自己去拿");
+                    return;
+            }
+        }
+
+        /// <summary>Publishes (or keeps up) the patient's Help task for the board.</summary>
+        private static void PublishHelp(Fetch f, double now)
+        {
+            if (double.IsNaN(f.Published)) { f.Published = now; }
+            try { WorkFeed.Publish(HelpOffer(f)); }
+            catch (Exception e) { WorkBoard.Strike(WorkKind.Help, e); }
+        }
+
+        /// <summary>The Help task: Life, the patient's clock, where the life-saver lies, for anyone but the rescuer.</summary>
+        private static WorkOffer HelpOffer(Fetch f)
+        {
+            var o = Triage.Of(f.Patient);
+            float clock = double.IsInfinity(o.Death) ? float.PositiveInfinity : (float)o.Death;
+            var site = f.Item?.CurrentHull ?? f.Rescuer.CurrentHull;
+            var needs = Patients.KindOf(f.Patient) == PatientKind.Player ? WorkNeeds.ForPlayer : WorkNeeds.None;
+            string name = f.Item?.Name ?? (f.Ids.Length > 0 ? ItemName(f.Ids[0]) : "救命品");
+            return new WorkOffer(HelpKey(f.Patient), $"幫忙拿 {name} 給 {f.Rescuer.Name}（{f.Patient.Name} CPR 中）", "急救規則", 400f, clock,
+                site?.ID ?? 0, WorkClass.Life, needs, Continuity.Discrete, ttl: 3f);
+        }
+
+        /// <summary>The Help task is over (resolved on the board; a run still going is left to finish only when it was asked for directly).</summary>
+        private static void ResolveHelp(Fetch f, string why)
+        {
+            if (double.IsNaN(f.Published)) { return; }
+            f.Published = double.NaN;
+            try { WorkFeed.Resolve(HelpKey(f.Patient), WorkOutcome.Gone, why); }
+            catch (Exception e) { WorkBoard.Strike(WorkKind.Help, e); }
+        }
+
+        /// <summary>Forgets a patient's record: the Help task resolved, a board run stopped.</summary>
+        private static void EndFetch(Fetch f, string why)
+        {
+            fetches.Remove(f.Patient);
+            ResolveHelp(f, why);
+            if (why != "拿到了") { Teamwork.CancelLifeSaver(f.Patient, why); }
+        }
+
+        /// <summary>
+        /// Once a second (Resuscitation.Update): drops the records of patients no longer in need or left by their rescuer,
+        /// keeps the Help tasks up, asks for the runner directly where the board is off or didn't take it in time, and stops a
+        /// board run whose Help lease is gone (a run never outlives its lease).
+        /// </summary>
+        private static void RunnerTick(double now)
+        {
+            if (fetches.Count == 0) { return; }
+            foreach (var f in fetches.Values.ToList())
+            {
+                if (f.Patient.Removed || f.Patient.IsDead || !NeedsCpr(f.Patient) || f.Rescuer.Removed || f.Rescuer.IsDead || now - f.Decided > DecideStale)
+                {
+                    EndFetch(f, f.Patient.IsDead ? "過世了" : !NeedsCpr(f.Patient) ? "不用 CPR 了" : "救的人離開了");
+                    continue;
+                }
+                if (f.Plan != CprFetch.Runner) { continue; }
+                bool coming = Teamwork.LifeSaverComing(f.Patient);
+                if (!f.Direct && !double.IsNaN(f.Published))
+                {
+                    if (!WorkBoard.IsOn(WorkKind.Help)) { f.Direct = true; ResolveHelp(f, "工作板關了"); }
+                    else
+                    {
+                        PublishHelp(f, now);
+                        var lease = Leases.Holder(HelpKey(f.Patient));
+                        if (coming && (lease == null || lease.Bot != RunnerOf(f.Patient))) { Teamwork.CancelLifeSaver(f.Patient, "幫忙拿的租約沒了"); coming = false; }
+                        if (lease == null && !coming && now - f.Published >= BoardGrace)
+                        {
+                            f.Direct = f.Requested = true;
+                            ResolveHelp(f, "工作板沒派人");
+                            Journal.Note(Journal.Handover, $"幫忙拿救命品（{f.Patient.Name}）：工作板 {BoardGrace:0} 秒內沒派人 → 直接找人（照 2.20.7 的協作）");
+                        }
+                    }
+                }
+                if (f.Requested && !coming)
+                {
+                    f.Requested = false;
+                    var run = Teamwork.RequestLifeSaver(null, f.Rescuer, f.Patient, f.Ids);
+                    if (run != null) { SentRunner(f, run.character); }
+                    else { f.Plan = CprFetch.CallAndCpr; }
+                }
+            }
+        }
+
+        /// <summary>Who is running the patient's life-saver now (null: nobody).</summary>
+        private static Character RunnerOf(Character patient) => Teamwork.LifeSaverRuns().FirstOrDefault(r => r.Patient == patient).Runner;
+
+        /// <summary>A runner was sent: the log line and the two radio lines.</summary>
+        private static void SentRunner(Fetch f, Character runner)
+        {
+            f.Runner = runner;
+            runnersSent++;
+            string name = Teamwork.LifeSaverRuns().FirstOrDefault(r => r.Patient == f.Patient).Item?.Name ?? f.Item?.Name ?? "救命品";
+            float trip = Teamwork.RunSeconds(runner, f.Item, f.Rescuer);
+            DebugConsole.NewMessage($"[CWP 急救] {f.Rescuer.Name} 留在 {f.Patient.Name} 旁邊 CPR，{runner.Name} 去拿 {name}（約 {(float.IsInfinity(trip) ? f.RunnerTrip : trip):0} 秒，自己去要 {f.OwnTrip:0} 秒）", Color.LightGreen);
+            Speech.Say(f.Rescuer, Talk.Help, Topic.Medic, Lines.Get("care.runner.ask", "[p][state]，我在 CPR 走不開，[runner]幫我拿[item]過來！",
+                ("p", f.Patient.DisplayName), ("state", ArrestOf(f.Patient) ?? "倒地"), ("runner", runner.DisplayName), ("item", name)), $"cwprunner{f.Patient.ID}", 30f, fresh: true);
+            Speech.Say(runner, Talk.Report, Topic.Medic, Lines.Get("care.runner.ok", "好，我去拿[item]。", ("item", name)), $"cwprunnerok{runner.ID}", 30f, delay: 1.5f, fresh: true);
+        }
+
+        /// <summary>"醫療艙的藥櫃": the room and the container an item lies in.</summary>
+        private static string Place(Item item) => $"{Storage.HullName(item.CurrentHull)}{(item.RootContainer is Item box ? $"的{box.Name}" : "")}";
+
+        /// <summary>From GiveTreatmentPostfix: a fetch this rescue just started is noted with whether its patient needed CPR at that moment.</summary>
+        private static void NoteFetch(AIObjectiveRescue rescue)
+        {
+            var get = rescue?.getItemObjective;
+            if (get == null || fetchStarts.ContainsKey(get)) { return; }
+            if (fetchStarts.Count > 64) { foreach (var done in fetchStarts.Keys.Where(o => o.IsCompleted || o.Abandon).ToList()) { fetchStarts.Remove(done); } }
+            fetchStarts[get] = NeedsCpr(rescue.Target);
+        }
+
+        /// <summary>This fetch was started while its patient needed CPR (false: before the arrest, or not seen).</summary>
+        internal static bool FetchStartedInArrest(AIObjective get) => get != null && fetchStarts.TryGetValue(get, out bool arrest) && arrest;
+
+        /// <summary>For cwp_status: the runner's counts this round.</summary>
+        internal static string RunnerSummary() =>
+            !Settings.Runner ? "CPR 跑腿：關閉" : $"CPR 跑腿：請人送 {runnersSent} 次、呼叫 {callsMade} 次、自己去拿 {selfFetches} 次";
+    }
+}

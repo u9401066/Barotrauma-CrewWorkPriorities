@@ -79,6 +79,8 @@ namespace CrewWorkPriorities
                 var bot = __instance.character;
                 if (bot == null || !Config.IsManagedBot(bot)) { return; }
                 if (!AIObjectiveRescueAll.IsValidTarget(target, bot, out _, __instance.OnlyTreatAutomaticallyIfMedicOrOrdered)) { return; }
+                // 2.21.0: not beyond the reactor warden's leash, except for a life with a clock (Board/Roster).
+                if (Roster.TetherBlocks(bot, target.CurrentHull, FirstAidRules.LifeCritical(target))) { return; }
                 __result = true;
                 restored.Add(target);
                 if (!announced)

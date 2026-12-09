@@ -119,6 +119,9 @@ namespace CrewWorkPriorities
             var entry = FindLive(objective);
             var ending = new ManagedEnding { End = end, By = by, At = Timing.TotalTime, Trip = info.Describe(), Priority = info.Priority, Started = entry?.Started ?? Timing.TotalTime };
             endings.Add(objective, ending);
+            // 2.21.0 minds: the bot's own trip done or failed (being called away is neither).
+            if (end == ManagedEnd.Completed) { Minds.Feel(entry?.Bot, MindEvent.TaskDone); }
+            else if (end is ManagedEnd.Abandoned or ManagedEnd.TimedOut) { Minds.Feel(entry?.Bot, MindEvent.TaskFailed); }
             if (Config.Trace && entry?.Bot != null)
             {
                 if (unseen.Count >= UnseenMax) { unseen.RemoveAt(0); }

@@ -1,0 +1,193 @@
+// target: CrewWorkPriorities/CSharp/Shared/Board/Roster/PlayerWatch.cs
+// contract 2.21.0 (base commit). Owner after fan-out: WP3 roster.
+// IsHuman, AtItem and Treating keep the contract's meaning; the holds (what each player is doing, with the grace after
+// they walk away) are read once a second in PlayerWatch.Observe.cs.
+using Barotrauma;
+using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// What each player is doing, read from what vanilla exposes (the selected item, the selected character, the held
+    /// item and its trigger, where they are), in one place instead of ~25 scattered checks (DESIGN Q.5). A player is never
+    /// assigned, ordered or guessed at: only what they are doing now counts, and a hold ends a few seconds after they
+    /// walk away (5 s at a station, 3 s on a patient).
+    /// </summary>
+    internal static partial class PlayerWatch
+    {
+        /// <summary>Seconds a station stays held after the player walks away.</summary>
+        public const float StationGrace = 5f;
+        /// <summary>Seconds a patient stays held after the player lets go.</summary>
+        public const float PatientGrace = 3f;
+        /// <summary>Seconds a weld or a repair stays held after the player stops (the trigger let go for a moment).</summary>
+        private const float WorkGrace = 3f;
+        /// <summary>A player treats someone only within this many pixels (about 2 m).</summary>
+        private const float TreatReach = 200f;
+        /// <summary>A treatment counts this many seconds after it was applied.</summary>
+        private const float TreatWindow = 3f;
+
+        /// <summary>
+        /// The players' observed damage-control work counts (Dispatch: a player welding a breach is one welder fewer to send, a
+        /// player at the reactor fills its quota). Follows &lt;Board players&gt; (set by WorkBoard.Settings.Load); false:
+        /// 2.20.7. Only read while the board is active. Round-only switch for cwp_board legacy.
+        /// </summary>
+        public static bool CountsInDamageControl = true;
+
+        /// <summary>Some treatment by a player was reported this round (<see cref="NoteTreatment"/> is connected and ran).</summary>
+        public static bool TreatmentHooked { get; private set; }
+
+        /// <summary>The last treatment each player applied: to whom and when (game seconds).</summary>
+        private static readonly Dictionary<Character, (Character Patient, double At)> treated = new Dictionary<Character, (Character, double)>();
+
+        /// <summary>A human player's living character (the one definition: IsPlayer, human, alive, not removed).</summary>
+        public static bool IsHuman(Character c) => c != null && c.IsPlayer && c.IsHuman && !c.IsDead && !c.Removed;
+
+        /// <summary>What the player is doing now (with the grace).</summary>
+        public static PlayerDoing Doing(Character player)
+        {
+            EnsureFresh();
+            return player != null && holds.TryGetValue(player, out var hold) ? hold.Doing : PlayerDoing.Nothing;
+        }
+
+        /// <summary>Entity id of what the player is doing it at (helm, turret, reactor, patient, the room of a weld, the device); 0: nothing.</summary>
+        public static int DoingTarget(Character player)
+        {
+            EnsureFresh();
+            if (player == null || !holds.TryGetValue(player, out var hold)) { return 0; }
+            return hold.Doing == PlayerDoing.Welding ? hold.Hull?.ID ?? 0 : hold.Target?.ID ?? 0;
+        }
+
+        /// <summary>
+        /// The player at this item's controls (the item itself, or a controller linked or wired to it, selected as primary or
+        /// secondary item), or who was there within <see cref="StationGrace"/> and hasn't sat down at something else; null: none.
+        /// </summary>
+        public static Character AtItem(Item item) => AtItemNow(item) ?? HeldAt(item);
+
+        /// <summary>The player at this item's controls right now, no grace (the smoke check compares it with the old checks).</summary>
+        internal static Character AtItemNow(Item item)
+        {
+            if (item == null) { return null; }
+            foreach (var c in Character.CharacterList)
+            {
+                if (!IsHuman(c)) { continue; }
+                if (Works(c.SelectedItem, item) || Works(c.SelectedSecondaryItem, item)) { return c; }
+            }
+            return null;
+        }
+
+        /// <summary>The selected item works <paramref name="item"/>: it is the item, linked to it, or the controller wired to its turret.</summary>
+        private static bool Works(Item selected, Item item) =>
+            selected != null && (selected == item || item.linkedTo.Contains(selected) || TurretOf(selected) == item);
+
+        /// <summary>The player who held this station within its grace and has nothing else selected now (walked away, may turn back).</summary>
+        private static Character HeldAt(Item item)
+        {
+            if (item == null) { return null; }
+            EnsureFresh();
+            foreach (var hold in holds.Values)
+            {
+                if (hold.Doing is not (PlayerDoing.Helm or PlayerDoing.Turret or PlayerDoing.Reactor or PlayerDoing.Fabricator)) { continue; }
+                if (hold.Target != item && hold.Station != item) { continue; }
+                var p = hold.Player;
+                if (IsHuman(p) && p.SelectedItem == null && p.SelectedSecondaryItem == null) { return p; }
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// The player treating this patient: doing CPR on it now, or having applied a treatment to it within the last 3 s
+        /// while within about 2 m (<see cref="NoteTreatment"/>). Holding or dragging alone is not treating (<see cref="Holding"/>).
+        /// </summary>
+        public static Character Treating(Character patient)
+        {
+            if (patient == null) { return null; }
+            double now = Timing.TotalTime;
+            foreach (var c in Character.CharacterList)
+            {
+                if (!IsHuman(c)) { continue; }
+                if (c.SelectedCharacter == patient && c.AnimController?.Anim == AnimController.Animation.CPR) { return c; }
+                if (treated.TryGetValue(c, out var t) && t.Patient == patient && now - t.At <= TreatWindow && Near(c, patient)) { return c; }
+            }
+            return null;
+        }
+
+        /// <summary>The player holding, dragging or looking after this patient (selected now, or within <see cref="PatientGrace"/>); null: none.</summary>
+        public static Character Holding(Character patient)
+        {
+            if (patient == null) { return null; }
+            foreach (var c in Character.CharacterList)
+            {
+                if (IsHuman(c) && c.SelectedCharacter == patient) { return c; }
+            }
+            EnsureFresh();
+            foreach (var hold in holds.Values)
+            {
+                if (hold.Doing == PlayerDoing.Patient && hold.Target == patient && IsHuman(hold.Player)) { return hold.Player; }
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// A treatment applied by <paramref name="user"/> to <paramref name="patient"/> (to be called from CWP's Item.ApplyTreatment
+        /// prefix, Efficacy.TreatmentPrefix, before its managed-bot gate): bots are ignored.
+        /// </summary>
+        public static void NoteTreatment(Character user, Character patient)
+        {
+            if (!IsHuman(user) || patient == null || patient == user) { return; }
+            treated[user] = (patient, Timing.TotalTime);
+            TreatmentHooked = true;
+        }
+
+        /// <summary>Within about 2 m of each other.</summary>
+        private static bool Near(Character a, Character b) => Vector2.DistanceSquared(a.WorldPosition, b.WorldPosition) <= TreatReach * TreatReach;
+
+        /// <summary>Players welding a breach in this room now (each counts as one pair of hands there).</summary>
+        public static int WeldingIn(Hull hull)
+        {
+            if (hull == null) { return 0; }
+            EnsureFresh();
+            int n = 0;
+            foreach (var hold in holds.Values)
+            {
+                if (hold.Doing == PlayerDoing.Welding && (hold.Hull == hull || (hold.Gap != null && hold.Gap.linkedTo.Contains(hull)))) { n++; }
+            }
+            return n;
+        }
+
+        /// <summary>The breach the player is welding (null: none): the dispatch counts players per sealing job by its breaches.</summary>
+        public static Gap WeldingGap(Character player)
+        {
+            EnsureFresh();
+            return player != null && holds.TryGetValue(player, out var hold) && hold.Doing == PlayerDoing.Welding ? hold.Gap : null;
+        }
+
+        /// <summary>The player repairing this device (vanilla's current fixer, or within the short grace after they stopped), null: none.</summary>
+        public static Character Repairing(Item item)
+        {
+            if (item == null) { return null; }
+            foreach (var r in item.Repairables)
+            {
+                if (IsHuman(r.CurrentFixer)) { return r.CurrentFixer; }
+            }
+            EnsureFresh();
+            foreach (var hold in holds.Values)
+            {
+                if (hold.Doing == PlayerDoing.Repairing && hold.Target == item && IsHuman(hold.Player)) { return hold.Player; }
+            }
+            return null;
+        }
+
+        /// <summary>Forgets the holds, the treatments and the turret map (round start).</summary>
+        public static void Reset()
+        {
+            holds.Clear();
+            treated.Clear();
+            turrets.Clear();
+            notes.Clear();
+            TreatmentHooked = false;
+            refreshedAt = double.NegativeInfinity;
+        }
+    }
+}

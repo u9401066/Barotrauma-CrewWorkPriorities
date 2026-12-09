@@ -37,6 +37,8 @@ namespace CrewWorkPriorities
         {
             public Character Bot;
             public AIObjectiveCloseDoor Objective;
+            /// <summary>2.21.0: the board ended the job's lease (no presence, unfit…): dropped at the next pass like a job no longer alive.</summary>
+            public bool LeaseEnded;
         }
 
         private static readonly Dictionary<Door, Job> jobs = new Dictionary<Door, Job>();
@@ -56,10 +58,18 @@ namespace CrewWorkPriorities
             shut.Clear();
             Unreached = 0;
             ResetFire();
+            ResetLeases();
         }
 
-        /// <summary>Called once per second from <see cref="DamageControl.Refresh"/>.</summary>
+        /// <summary>Called once per second from <see cref="DamageControl.Refresh"/>: the door jobs, then (2.21.0, claims on) their leases.</summary>
         public static void Update()
+        {
+            UpdateJobs();
+            SyncLeases();
+        }
+
+        /// <summary>The 2.20.7 door jobs: the ones done or no longer alive dropped, doors to shut given out.</summary>
+        private static void UpdateJobs()
         {
             if (!Config.IsAuthority) { return; }
             double now = Timing.TotalTime;
@@ -75,7 +85,7 @@ namespace CrewWorkPriorities
                     continue;
                 }
                 // IsBot: the player may take control of the bot (its AI stops, the job would block the door forever).
-                bool alive = !job.Objective.Abandon && job.Bot.IsBot && WorldState.IsAvailable(job.Bot) &&
+                bool alive = !job.LeaseEnded && !job.Objective.Abandon && job.Bot.IsBot && WorldState.IsAvailable(job.Bot) &&
                     job.Bot.AIController is HumanAIController ai && ai.ObjectiveManager.Objectives.Contains(job.Objective);
                 if (alive) { continue; }
                 if (job.Objective.Failure is string why)

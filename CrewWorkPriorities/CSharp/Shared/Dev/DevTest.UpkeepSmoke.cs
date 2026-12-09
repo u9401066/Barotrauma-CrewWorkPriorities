@@ -180,8 +180,9 @@ namespace CrewWorkPriorities
                     $"、每秒 {rate:0.000}%｜剩棒加進去燒：{(leftover == null ? "船上沒有剩棒" : burn ?? "可以")}");
                 foreach (var rod in ReactorFuel.LiveRods(container))
                 {
-                    // The worst case the rule allows: the line, or earlier when the rod would run out within the safety margin first.
-                    float pulled = Math.Max(ReactorFuel.PullAt(rod.Prefab), rate * ReactorFuel.HoldSafety);
+                    // The worst case the rule allows: the line, or earlier when the rod would run out within the safety margin first;
+                    // 2.21.0: with a warden feeding the reactor, the last-rod swap point at the burn now.
+                    float pulled = ReactorFuel.WorstPull(reactorItem, rod);
                     float recycle = ReactorFuel.RecycleMax(rod.Prefab);
                     if (!float.IsNaN(recycle) && ReactorFuel.Settings.Wait && pulled > recycle + 0.01f) { tooFull.Add($"{UpkeepLabel(reactorItem)} 的 {rod.Name}：最多 {pulled:0.#}% 拿出，回收要 {recycle:0}% 以下"); }
                 }

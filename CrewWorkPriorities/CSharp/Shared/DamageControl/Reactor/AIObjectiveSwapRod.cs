@@ -179,16 +179,9 @@ namespace CrewWorkPriorities
                 Finish(before, temperature, $"拿出多的燃料棒 {string.Join("、", surplus.Select(r => $"{r.Name}（{r.ConditionPercentage:0}%）"))}{cleared}");
                 return;
             }
-            if (Worn != null && !TakeOut(Worn))
+            if (Put(character, container, Spare, Worn, TakenOut) is string failed)
             {
-                Fail($"{Worn.Name} 拿不出來");
-                return;
-            }
-            if (!inventory.TryPutItem(Spare, character))
-            {
-                // Never leave the reactor without the rod it had.
-                if (Worn != null && inventory.TryPutItem(Worn, character)) { TakenOut.Remove(Worn); }
-                Fail($"{Spare.Name} 放不進去");
+                Fail(failed);
                 return;
             }
             string what = Job switch
@@ -214,12 +207,45 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Into a pocket, else onto the floor (put away afterwards either way).</summary>
-        private bool TakeOut(Item rod)
+        private bool TakeOut(Item rod) => TakeOut(character, container, rod, TakenOut);
+
+        /// <summary>Takes a rod out of the reactor into <paramref name="character"/>'s pocket, else onto the floor; true when it is out.</summary>
+        private static bool TakeOut(Character character, ItemContainer container, Item rod, List<Item> takenOut)
         {
             if (!character.Inventory.TryPutItem(rod, character, CharacterInventory.AnySlot)) { rod.Drop(character); }
             bool isOut = !container.Inventory.Contains(rod);
-            if (isOut && !TakenOut.Contains(rod)) { TakenOut.Add(rod); }
+            if (isOut && !takenOut.Contains(rod)) { takenOut.Add(rod); }
             return isOut;
+        }
+
+        /// <summary>
+        /// The swap's one frame: <paramref name="worn"/> out (if any), <paramref name="spare"/> in; if the spare doesn't go in,
+        /// the worn rod goes back (never leave the reactor without the rod it had). Null when done, else why not.
+        /// </summary>
+        private static string Put(Character character, ItemContainer container, Item spare, Item worn, List<Item> takenOut)
+        {
+            var inventory = container.Inventory;
+            if (worn != null && !TakeOut(character, container, worn, takenOut)) { return $"{worn.Name} 拿不出來"; }
+            if (!inventory.TryPutItem(spare, character))
+            {
+                if (worn != null && inventory.TryPutItem(worn, character)) { takenOut.Remove(worn); }
+                return $"{spare.Name} 放不進去";
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// The one-frame swap at the reactor for the warden (2.21.0, <see cref="AIObjectiveFuelWatch"/>), the same as a rod job's:
+        /// burnt-out rods (other than <paramref name="worn"/>) out first, then <paramref name="worn"/> out and
+        /// <paramref name="spare"/> in. Null when done, else why not; <paramref name="cleared"/>: burnt-out rods taken out.
+        /// </summary>
+        internal static string Exchange(Character character, ItemContainer container, Item spare, Item worn, List<Item> takenOut, out int cleared)
+        {
+            var spent = ReactorFuel.Rods(container).Where(i => i.Condition <= 0f && i != worn).ToList();
+            foreach (var rod in spent) { TakeOut(character, container, rod, takenOut); }
+            cleared = spent.Count;
+            if (spare == null || spare.Removed) { return "沒有下一根燃料棒"; }
+            return Put(character, container, spare, worn, takenOut);
         }
 
         public override void Reset()

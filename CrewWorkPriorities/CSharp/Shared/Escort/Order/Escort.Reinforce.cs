@@ -23,6 +23,8 @@ namespace CrewWorkPriorities
             public Character Charge;
             public AIObjectiveEscort Objective;
             public double Since;
+            /// <summary>2.21: its Errand lease expired (the bot hasn't been at it for the class's limit): ended like a lost sortie.</summary>
+            public bool Lapsed;
         }
 
         private static readonly Dictionary<Character, Sortie> sorties = new Dictionary<Character, Sortie>();
@@ -77,6 +79,7 @@ namespace CrewWorkPriorities
                 bool needed = lastNeed.TryGetValue(s.Charge, out double at) && now - at < NeedMemory;
                 string end = s.Bot.Removed || s.Bot.IsDead ? "增援的人不在了"
                     : manager == null || !manager.Objectives.Contains(s.Objective) ? "有別的指令"
+                    : s.Lapsed ? "一直在做別的（租約逾時）"
                     : s.Charge.Removed || s.Charge.IsDead ? $"{s.Charge.Name} 已經不在了"
                     : !IsAway(s.Charge) && s.Objective.OnStandby && !needed && now - s.Since > 10.0 ? $"{s.Charge.Name} 回到船上了" : null;
                 if (end == null) { continue; }
@@ -114,7 +117,14 @@ namespace CrewWorkPriorities
                 }
                 var objective = new AIObjectiveEscort(bot, ai.ObjectiveManager, charge, GuardOption, 1f) { Auto = true };
                 ai.ObjectiveManager.AddObjective(objective);
-                sorties[bot] = new Sortie { Bot = bot, Charge = charge, Objective = objective, Since = now };
+                var sortie = new Sortie { Bot = bot, Charge = charge, Objective = objective, Since = now };
+                sorties[bot] = sortie;
+                // Present while the escort is alive in its list: a guard fights through vanilla's own combat objective (added
+                // beside the escort, not under it), so "the escort is current" would end a sortie in the middle of the fight.
+                var escortOf = ai.ObjectiveManager;
+                RosterSweep.Claim(bot, ErrandSource.Sortie, bot.ID, $"增援@{charge.Name}", "Escort", WorkClass.Station, null, objective,
+                    held: () => sorties.TryGetValue(bot, out var s) && s == sortie, lapse: () => sortie.Lapsed = true,
+                    working: () => Executor.Alive(escortOf, objective));
                 float meters = Vector2.Distance(bot.WorldPosition, charge.WorldPosition) / 100f;
                 DebugConsole.NewMessage($"[CWP 增援] {charge.Name} {why} → 派 {bot.Name} 帶武器出艙（{meters:0} 公尺，武器 {bot.GetSkillLevel(Tags.WeaponsSkill):0}）", Color.Orange);
                 if (caller != null && caller.IsBot)
@@ -171,13 +181,17 @@ namespace CrewWorkPriorities
             bool noSuit = false;
             foreach (var c in Character.CharacterList)
             {
-                if (c == charge || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c)) { continue; }
+                if (c == charge || !Config.IsManagedBot(c) || c.AIController is not HumanAIController ai) { continue; }
+                // 2.21: the common part through the roster (far work: a tethered bot, the reactor warden, stays aboard).
+                bool legacy = WorldState.IsAvailable(c) && !HasActiveOrders(ai.ObjectiveManager) && !WorldState.IsCaregiver(c) && !Casualty.IsWounded(c) &&
+                    !Triage.OffDuty(c) && !FireFighting.IsAssigned(c) && !OutsideRescue.IsRescuer(c) && !BuddyAid.IsHelping(c) && !SelfRescue.IsBreaching(c);
+                var need = FreeNeed.Legacy(float.NaN, FreeClaims.Unfit | FreeClaims.Caregiver | FreeClaims.FireTeam | FreeClaims.Rescuer | FreeClaims.Buddy |
+                    FreeClaims.Breach, FreeFlags.Far | FreeFlags.MainSub, null, WorkClass.Station);
+                if (!RosterSweep.Free(c, need, "Escort.PickReinforcement", legacy)) { continue; }
                 // From aboard (while the sub can spare one), or already out there near them without an order (2.20.4).
                 bool near = c.CurrentHull == null && c.Submarine == null && Vector2.DistanceSquared(c.WorldPosition, charge.WorldPosition) < NearOutside * NearOutside;
                 if (!near && !(spare && HomeScope.IsAtHome(c))) { continue; }
-                if (c.AIController is not HumanAIController ai || sorties.ContainsKey(c) || Of(c) != null || HasActiveOrders(ai.ObjectiveManager)) { continue; }
-                if (WorldState.IsCaregiver(c) || Casualty.IsWounded(c) || Triage.OffDuty(c)) { continue; }
-                if (FireFighting.IsAssigned(c) || OutsideRescue.IsRescuer(c) || BuddyAid.IsHelping(c) || SelfRescue.IsBreaching(c)) { continue; }
+                if (sorties.ContainsKey(c) || Of(c) != null) { continue; }
                 bool suited = HumanAIController.HasDivingSuit(c, OutsideRescue.MinTank, true, true);
                 if (!suited && !OutsideRescue.SuitObtainable(c))
                 {

@@ -15,6 +15,7 @@ local COMMANDS = {
     { name = "medical", help = "醫療知識：每種病症知道哪些治療方法、資料從哪來、哪些還不知道怎麼治（寫到 medical.txt）" },
     { name = "medreport", help = "醫療回報：現在每個船員的傷病、醫官打算怎麼處置或缺什麼藥（也會在無線電上報一次）" },
     { name = "carry", args = true, help = "攜帶帳本：每個 bot 身上每件東西是誰要的（擁有者、原因、拿了多久），沒人要的會被收回；可加名字只看那個人，例如 cwp_carry Brady" },
+    { name = "board", args = true, help = "工作板：待辦、租約、人手不足；cwp_board who（每個人在做什麼、性格）、why <名字>、log、on|off|shadow [種類]、legacy（本回合全部回到 2.20.7）、check（2.21 自檢，只讀）、minds <0..1>、trait <名字> <特質>" },
     { name = "meditems", args = true, help = "醫療物品：每個模組的每種醫療物品 CWP 怎麼用（medical.xml、Neurotrauma、宣告、自動判讀、不用和原因）；可加關鍵字過濾，例如 cwp_meditems Enhanced" },
 }
 

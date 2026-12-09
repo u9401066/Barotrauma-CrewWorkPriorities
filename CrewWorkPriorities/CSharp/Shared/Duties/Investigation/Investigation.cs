@@ -46,6 +46,8 @@ namespace CrewWorkPriorities
             public Character Bot;
             public AIObjectiveInvestigate Objective;
             public double Started;
+            /// <summary>2.21: its Errand lease expired (the bot hasn't been at it for the class's limit): given up like a late look.</summary>
+            public bool Lapsed;
         }
 
         private const double UpdateInterval = 1.0;
@@ -88,8 +90,11 @@ namespace CrewWorkPriorities
             if (bot?.AIController is not HumanAIController ai) { return; }
             var objective = new AIObjectiveInvestigate(bot, ai.ObjectiveManager, clue, priority);
             ai.ObjectiveManager.AddObjective(objective);
-            jobs[clue] = new Job { Bot = bot, Objective = objective, Started = now };
+            var job = new Job { Bot = bot, Objective = objective, Started = now };
+            jobs[clue] = job;
             clue.Investigator = bot;
+            RosterSweep.Claim(bot, ErrandSource.Investigation, bot.ID, $"查看@{Awareness.RoomName(clue.Hull)}", "Investigation", WorkClass.Upkeep, clue.Hull, objective,
+                held: () => jobs.TryGetValue(clue, out var j) && j == job, lapse: () => job.Lapsed = true);
             sent++;
             string room = Awareness.RoomName(clue.Hull);
             DebugConsole.NewMessage($"[CWP 查看] {bot.Name} 去 {room} 看{Awareness.ClueName(clue.Kind)}（{clue.Knowers.Count} 人知道；其實是 {clue.Cause}）", Color.LightBlue);
@@ -106,12 +111,15 @@ namespace CrewWorkPriorities
             foreach (var c in clue.Knowers)
             {
                 if (gaveUp?.Contains(c) == true) { continue; }
-                if (!c.IsBot || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || !Loadout.OnOwnSub(c) || c.CurrentHull == null) { continue; }
-                if (c.AIController is not HumanAIController ai || Escort.HasActiveOrders(ai.ObjectiveManager)) { continue; }
-                if (Casualty.IsWounded(c) || BuddyAid.IsHelping(c) || SelfRescue.IsBreaching(c) || OutsideRescue.IsRescuer(c)) { continue; }
+                if (!c.IsBot || !Config.IsManagedBot(c) || c.AIController is not HumanAIController ai) { continue; }
+                // 2.21: the common part through the roster, the clue's room as the site.
+                bool legacy = WorldState.IsAvailable(c) && !Escort.HasActiveOrders(ai.ObjectiveManager) && !BuddyAid.IsHelping(c) && !SelfRescue.IsBreaching(c) &&
+                    !OutsideRescue.IsRescuer(c) && !(ai.ObjectiveManager.CurrentObjective is AIObjective current && current is not AIObjectiveIdle && current.Priority >= priority);
+                var need = FreeNeed.Legacy(priority, FreeClaims.Buddy | FreeClaims.Breach | FreeClaims.Rescuer, FreeFlags.MainSub, clue.Hull);
+                if (!RosterSweep.Free(c, need, "Investigation.PickBot", legacy)) { continue; }
+                if (!Loadout.OnOwnSub(c) || c.CurrentHull == null || Casualty.IsWounded(c)) { continue; }
                 // Hurt itself (Neurotrauma's wounds don't show in vitality), or the medic: not for a noise.
                 if (MedicalKnowledge.NeedsCare(c) || (c.IsMedic && clue.Kind != Awareness.ClueKind.Smoke)) { continue; }
-                if (ai.ObjectiveManager.CurrentObjective is AIObjective current && current is not AIObjectiveIdle && current.Priority >= priority) { continue; }
                 if (!Senses.SameSub(c.Submarine, clue.Sub)) { continue; }
                 float d = Vector2.Distance(c.WorldPosition, at);
                 if (d >= bestDistance) { continue; }
@@ -130,7 +138,7 @@ namespace CrewWorkPriorities
                 var job = pair.Value;
                 var manager = (job.Bot.AIController as HumanAIController)?.ObjectiveManager;
                 bool running = manager != null && !job.Objective.IsCompleted && !job.Objective.Abandon && manager.Objectives.Contains(job.Objective);
-                bool late = now - job.Started > Settings.Timeout;
+                bool late = now - job.Started > Settings.Timeout || job.Lapsed;
                 if (running && !late && !clue.Resolved && !job.Bot.IsDead) { continue; }
                 if (running) { job.Objective.Abandon = true; }
                 jobs.Remove(clue);
@@ -156,7 +164,7 @@ namespace CrewWorkPriorities
                     clue.Investigator = null;
                     if (!tried.TryGetValue(clue, out var gaveUp)) { tried[clue] = gaveUp = new HashSet<Character>(); }
                     gaveUp.Add(job.Bot);
-                    DebugConsole.NewMessage($"[CWP 查看] {job.Bot.Name} 沒看成 {Awareness.RoomName(clue.Hull)}（{(late ? "太久" : outcome ?? "被叫去做別的")}）", Color.Orange);
+                    DebugConsole.NewMessage($"[CWP 查看] {job.Bot.Name} 沒看成 {Awareness.RoomName(clue.Hull)}（{(job.Lapsed && now - job.Started <= Settings.Timeout ? "一直在做別的，租約逾時" : late ? "太久" : outcome ?? "被叫去做別的")}）", Color.Orange);
                 }
             }
         }

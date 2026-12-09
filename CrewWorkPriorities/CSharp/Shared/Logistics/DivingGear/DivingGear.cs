@@ -68,6 +68,11 @@ namespace CrewWorkPriorities
             public string StowReason;
             public double NextStow;
             public int StowFailures;
+            /// <summary>2.21.0: the suit trip's and the stow trip's leases (pinned to the wearer), and whether their deferral was said.</summary>
+            public BoardLease SuitLease, StowLease;
+            public bool SuitDeferSaid, StowDeferSaid;
+            /// <summary>2.21.0: when the suit trip's deferral was last weighed (the smoke check's grace for a change not yet acted on).</summary>
+            public double SuitCheckedAt = double.NegativeInfinity;
         }
 
         /// <summary>
@@ -185,7 +190,7 @@ namespace CrewWorkPriorities
                     state.LastNeeded = now;
                     state.StowNoted = false;
                 }
-                if (now - state.LastNeeded < KeepTime) { return false; }
+                if (now - state.LastNeeded < SuitHold(character)) { return false; }
                 if (__instance.ObjectiveManager.GetCurrentPriority() < AIObjectiveManager.RunPriority) { return true; }
                 if (!state.StowNoted)
                 {

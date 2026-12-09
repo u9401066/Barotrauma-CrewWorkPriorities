@@ -15,8 +15,9 @@ CWP stops loading the console shows `Package Error: Crew Work Priorities: Compil
 
 ## How CWP stays compatible
 
-- **No content overrides.** CWP adds four orders (*Escort me outside*, *Haul it aboard*, *Go mining*, *Exploration work*) and their texts. It never
-  overrides items, afflictions, jobs or characters, so it cannot conflict with content mods at the XML level.
+- **No content overrides.** CWP adds four orders (*Escort me outside*, *Haul it aboard*, *Go mining*, *Exploration work*) and their texts,
+  and since 2.21.0 its own bot lines in `Texts/Lines/` (only `cwpline.*` tags). It never overrides items, afflictions,
+  jobs or characters, so it cannot conflict with content mods at the XML level.
 - **Modded content recognised by function, not by name.** Weapons by their components and ammo requirements (read the
   way vanilla reads them, `tags=` included), medicine by its treatment data, diving gear and tanks by tags, cabinets by
   what they hold and where they are, exits by doors and openings. `cwp_catalog` writes how every item was classified;
@@ -30,6 +31,24 @@ CWP stops loading the console shows `Package Error: Crew Work Priorities: Compil
 - **Every feature can be switched off** (`enabled="false"` in its section) if it clashes with another mod.
 - **Compatibility report.** At the first round start: `[CWP 相容] CWP 改了 86 個原版方法；…` lists other mods (C# and
   Lua) that patch the same methods; `cwp_compat` shows it any time.
+- **What a save keeps.** Item tags only: `cwphome:` (a kind's main cabinet), `cwpemptybin`, `cwpplayerplaced` and, since
+  2.21.0, `cwporigin_station` / `cwporigin_sub` (station tanks still on the wrong side at undocking; `<Empties
+  origintags="false">` writes none). Vanilla ignores unknown tags. The personality trait is read, never written; minds,
+  leases and the work board start empty every round.
+
+### Patches added or changed in 2.21.0
+
+The patch count is now 112 on the same 86 methods: both new patches go on methods CWP already patched.
+
+| Method | CWP class | What it does | Next to |
+| --- | --- | --- | --- |
+| `AIObjectiveManager.SetOrder` prefix/postfix | `Minds` | The order answer in character: vanilla's line is suppressed only when the CWP line can be said now; the order and its objective are untouched, and exactly one answer is given | `Escort`'s prefix/postfix on the same method (dismissal) |
+| `Turret.CrewAIOperate` prefix/postfix/finalizer, at `Last` | `TurretReach` | Far fire: for one call on a flagged turret, `AIRange` is raised to the round's reach and set back in the postfix and the finalizer (also when vanilla throws); the base value is captured before each raise, so another mod's change of `AIRange` isn't overwritten | `TurretAmmo`'s prefix (`First`) and `Gunnery`'s sweep (`Middle`) |
+| `AIObjective.CalculatePriority` postfix (existing) | `PriorityRules` | Now ends with `Executor.Adjust`: the work board's lease adjusts the ruled value, never an order, never ≥ 60 | – |
+| `IsValidTarget` postfixes of `AIObjectiveFixLeaks`, `AIObjectiveRepairItems`, `AIObjectiveExtinguishFires`, `AIObjectiveCleanupItems` (now also reads `character`), and both `AIObjectiveRescueAll` postfixes (existing) | `TaskSpawner`, `RepairRules`, `FireSafety`, `FloorSweep`, `FirstAidRules`, `NeurotraumaCare` | A reactor warden's vanilla loops never pick a target beyond its leash (a patient with a life clock excepted) | – |
+
+A mod that also raises `AIRange` inside `CrewAIOperate`, or that answers orders itself, is the one to watch; the
+compatibility report names it.
 
 ## Tested with
 
@@ -102,11 +121,15 @@ What can differ from sub to sub:
   throw it out.
 - **Other bot AI mods** (that rewrite objective priorities, following or combat) may fight over the same decisions. The
   compatibility report names them; disable one side's overlapping feature.
-- Bot chat lines and console logs are in Traditional Chinese (English lines in progress).
+- Bot lines added since 2.21.0 are in English, Traditional and Simplified Chinese and follow the game's language; for any
+  other game language they fall back to English. Older bot lines and console logs are in Traditional Chinese.
+- The 2.21.0 work board, personalities, reactor warden, far fire and CPR runner have not been run in the game yet.
+  `cwp_board legacy` turns all of it back to 2.20.7 for the round if it clashes with another mod.
 - Exploring (2.14.0) has been tested with one wreck, one beacon station and one ruin, on a server with no players connected.
   Hostile outposts, Thalamus, automatic turrets and real players haven't been tested. See the changelog for details.
 - Turrets: CWP seats the watch and the gunners at a turret that can aim at the threat, but vanilla still picks the
-  target and bots only fire within a turret's AI range (35 m), whatever the sonar shows.
+  target. Since 2.21.0 a CWP gunner also fires beyond the AI range (35 m) at one known hostile closing in, up to the
+  round's reach (`<FarFire>`); everything else still stops at 35 m, whatever the sonar shows.
 - Wrecks: only items lying loose can be ordered to be hauled (items in cabinets can't be clicked in the world).
 
 ## Reporting a problem

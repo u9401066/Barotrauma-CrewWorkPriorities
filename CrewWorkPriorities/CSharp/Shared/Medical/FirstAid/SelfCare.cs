@@ -19,7 +19,7 @@ namespace CrewWorkPriorities
     /// still uses what it carries once it is critical, and a casualty (<see cref="Casualty"/>) still steps back to the
     /// medic: those aren't held back.
     /// </summary>
-    internal static class SelfCare
+    internal static partial class SelfCare
     {
         internal static Module Register() => new Module("傷勢讓路") { Reset = Reset };
 
@@ -39,6 +39,7 @@ namespace CrewWorkPriorities
             waiting.Clear();
             forSuit = forDuty = 0;
             TestOff = false;
+            advised.Clear();
         }
 
         /// <summary>
@@ -54,7 +55,11 @@ namespace CrewWorkPriorities
         /// Checked by cwp:selftest.
         /// </summary>
         internal static bool DutyFirst(bool urgent, bool wounded, float vitality, float selfCare, float bleeding, float duty, float ceiling) =>
-            duty > ceiling && !urgent && !wounded && vitality >= System.Math.Max(DutyVitality, selfCare) && bleeding < Triage.HeavyBleeding;
+            DutyFirst(urgent, wounded, vitality, selfCare, bleeding, duty, ceiling, DutyVitality);
+
+        /// <summary>The same with the bot's own line for well enough (2.21.0: its mind may shift <see cref="DutyVitality"/>, <see cref="DutyAt"/>).</summary>
+        internal static bool DutyFirst(bool urgent, bool wounded, float vitality, float selfCare, float bleeding, float duty, float ceiling, float dutyVitality) =>
+            duty > ceiling && !urgent && !wounded && vitality >= System.Math.Max(dutyVitality, selfCare) && bleeding < Triage.HeavyBleeding;
 
         /// <summary>
         /// The highest priority the bot's first aid on itself may have right now (null: as ranked), just below what it
@@ -76,7 +81,7 @@ namespace CrewWorkPriorities
             {
                 bool fire = FireFighting.Burning && FireFighting.IsAssigned(c);
                 float below = fire ? FireFighting.Priority - 0.1f : Dispatch.DutyPriority - 0.1f;
-                if (DutyFirst(urgent, Casualty.IsWounded(c), AIObjectiveRescueAll.GetVitalityFactor(c), selfCare ?? 0f, c.Bleeding, JobRank(manager, c, fire), below) && (ceiling == null || below < ceiling))
+                if (DutyFirst(urgent, Casualty.IsWounded(c), AIObjectiveRescueAll.GetVitalityFactor(c), selfCare ?? 0f, c.Bleeding, JobRank(manager, c, fire), below, DutyAt(c)) && (ceiling == null || below < ceiling))
                 {
                     why = fire ? "fire" : "duty";
                     ceiling = below;
@@ -128,6 +133,8 @@ namespace CrewWorkPriorities
         {
             if (c == null) { return ceiling; }
             bool holds = why != null && ceiling is float top && ranked > top;
+            // 2.21.0: the waiting own care is an advisory SelfCare task on the work board (SelfCare.Board.cs).
+            Advise(c, holds ? why : null, ranked, ceiling);
             waiting.TryGetValue(c, out string was);
             string now = holds ? why : null;
             if (now == was) { return ceiling; }

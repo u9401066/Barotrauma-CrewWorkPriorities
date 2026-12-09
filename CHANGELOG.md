@@ -4,6 +4,154 @@ All notable changes. Versions before 2.6.0 targeted Barotrauma 1.13; from 2.6.0 
 plugin. The in-game documentation (`priorities.xml`, Traditional Chinese) has the full notes per version.
 [繁體中文](CHANGELOG.zh-TW.md)
 
+## [2.21.0] - 2026-12-09
+
+The crew work board. Until now every feature picked its own bot with its own "is this bot free?" test (about 110 of
+them), so two features could take the same bot, nobody could see who was busy with what, and a player at the helm or a
+turret was invisible to most of them. Now features **publish** their work on one board, and the board (or the feature
+that owns the work) **grants** it as a lease that is watched: a bot that stops doing its task loses it after a few
+seconds, and every grant, pause, hand-over and refusal is written in the journal. On top of that: the bots' own
+personalities, a reactor warden that burns every rod to 0, turrets that fire at what closes in beyond 35 m, a CPR
+runner, scrapping that is safe enough to be on by default, and station tanks that find their way home.
+
+**Tested: no.** Every package passed check-all (four builds, binding check, structure, lint; now 112 patches on 86
+methods) and a review. Nothing was run in the game or on a server, and the board path has never executed in a round.
+The 10 h server baseline of the plan was waived; instead `cwp_board check` runs the read-only checks of every part in
+your own round (automatically once, about 60 s in). Every change has an old-behaviour switch, and **`cwp_board legacy`
+puts all of 2.21.0 back to 2.20.7 for the round.**
+
+### Added / changed
+- **The work board** (new `<Board mode kinds shadow claims backlog backloggap smallcrew strikes log>`, `cwp_board`):
+  the board holds the open tasks (who needs what, how urgent, by when), the roster (who is free, and why not) and the
+  leases (who does what). A lease counts only while its holder is at it or on the way: absent for 3 s (a life), 5 s (a
+  post), 10 s (support) or 30 s (chores) it is paused, then ended and reopened (`[CWP 交班] 租約逾時：…（在做 X）→ 開放`).
+  A player's order or an escape reflex pauses a lease, which resumes afterwards; work taken over by something more urgent
+  comes back when that is done. The board adjusts priorities after every 2.20.7 rule and never above 60, so player
+  orders and emergencies still win. On crews of up to six bots it plans each bot's next three tasks, and when work that
+  matters for a life or the ship has nobody or will be late, the nearest bot says so on the radio ("人手不足！…我先放著，
+  …我先去。", once per set of tasks, at most every 30 s). A kind that throws three times in a row goes back to 2.20.7
+  (shadow) for the round, with a red line.
+- **Players count as hands, never as workers** (`<Board players>`): the roster sees you at the helm, a turret, the
+  reactor, treating someone or welding a breach. Bots don't take the seat you sit at (5 s grace after you leave), damage
+  control sends one bot less to the room you weld, and the reactor's hand limit counts you. Nothing is ever assigned to a
+  player.
+- **Care on the board** (kinds `treat`, `carry`, `seekcare`, `selfcare`): one caregiver per patient, kept while they
+  are at it. A player treating a patient who isn't urgent keeps the bots away, but a patient who is urgent or in arrest
+  is treated whoever holds them, and anyone in the same room may help save a life without a lease. **Caregivers by
+  skill** is an option (`<Medical caregivers="skill">`: the best medical skill among the free bots with first aid goes
+  first; for a life with nobody like that free, the others, said in the log); the default stays 2.20.7's order
+  (`profile`).
+- **Stations on the board** (kinds `gun`, `watch`, `helm`, `standby`, `suit`): 2.20.7's turret planner, watch rotation
+  and their combat rules still decide. The board adds that a bot saving a life or on emergency repairs isn't pulled to a
+  gun; a gunner called away is paused after 5 s and gives the seat up 10 s later; the helm goes to a free bot (captain
+  first, medic last) while you are outside or left the sub moving; damage control keeps its reserve hands (best repair
+  skill); and a seated gunner with no flood clock in its room puts the suit on later.
+- **Personalities** (new `<Minds strength refuse orders lines>` with `<Trait>`, `<Character>`; `<Speech language>`):
+  each bot's vanilla personality trait (professional, laid-back, rude, tough, joker, broken English, fearful, crazy; read,
+  never written) shapes how it bids, refuses, volunteers, asks for cover and answers your orders; every trait has a gain
+  and a cost. **Floors:** a running life or ship clock, a player as the one who gains, a chore, or nobody else able can
+  never be refused, and when every bot refuses one is drafted within 10 s ("…好吧，我去", logged as a rule). The strength
+  shrinks on small crews (×0.4 on three bots, so the default 0.5 becomes 0.2: refusals are rare, and personality shows
+  mostly in the lines, who seeks care or suits up first, and who volunteers). Your orders are always obeyed at once and
+  always answered: only the reply is in character, and vanilla's answer is used when the CWP line can't be said.
+- **Reactor warden: rods burn to 0** (`<ReactorFuel warden horizon leash margin swapat lastswapat stage stagewalk
+  chain>`, kind `fuel`): on a reactor that can only swap one for one (full slots, manual or signal control, someone at
+  the controls; main sub only, one reactor at a time), for the last 180 s of a rod or for a leftover, one bot becomes the
+  warden. The next rod waits in its cabinet near the reactor or in its pocket; the warden stays within 45 s of the reactor
+  (escorts, station chores and far errands are refused: "我在顧反應爐，走不開。"; vanilla's own far repairs, leaks, fires
+  and cleaning aren't picked either; idle, it waits in the reactor room), heads back in time by vanilla's real fuel use,
+  and swaps at about 1 s left (5 s on the last burning rod): the pulled rod has about 0.1-1 % left instead of 5-9 %.
+  Leftovers are loaded one after another until all are burnt. In combat, while boarded, in a boss fight, in a
+  damage-control crisis, or with fire or water in the reactor room or on the way, there is no warden and 2.20.7's early
+  swap is used, said on the radio and in `[CWP 燃料]`. Called away by your order or to save a life, the warden hands
+  over or swaps early first. Also fixed (with the warden on): seconds left counted in condition points (thorium and
+  quality rods were under-rated), the burn rate read each second, a fuel swap no longer put off during a flood when the
+  rod is about to run dry, and no rods taken out of a worn suit (Enhanced Immersion).
+- **Far fire** (new `<FarFire enabled arrival drag railgun>`): vanilla's gunner AI targets hostiles within 100 m but only
+  aims and fires within 35 m, and drops the farther target in the same call, so a monster charging from 40-100 m was
+  watched, not shot. Now, every 2 s, each turret with a CWP gunner (not one you ordered there) may flag one hostile the
+  crew knows that is in its arc, closing in (at the hull within 25 s) and within the loaded round's reach. For that one
+  call the turret's AI range is raised to the reach and set back right after (also when vanilla throws), so battle
+  stations and every other reader still see 35 m. The far trigger is stricter: only the flagged hostile, the barrel
+  steady on it, nothing in the way, never a wall or an ice spire, and nobody of the crew (divers, escorts, players) in the
+  cone of the round's whole flight. Reach comes from the content: pulse laser 100 m, coilgun and railgun 100 m, chaingun
+  about 72 m; flak and depth charges are never extended. Bosses only in a boss fight, not below half ammo with no spares,
+  the railgun only at threat 2 or more. One line per fight: `[CWP 射界] 遠距開火 N 次（最遠 X 公尺）、遠距停火（瞄準未穩）M 次`.
+- **CPR runner** (`<Resuscitation runner fetchwithin callwait>`): a lone rescuer no longer stops CPR to fetch adrenaline
+  from a cabinet. A free crewmate brings it (straight from someone who carries one, in a fight too). When a runner would
+  be much slower or nobody can go, the rescuer fetches it itself if it is near (15 s); otherwise it keeps up CPR, calls on
+  the radio, and only goes itself after 20 s with no answer. CPR isn't stopped for a bandage, and a life-saver handed
+  over beats CPR's score when oxygen is below 0.
+- **Safe scrap, on by default** (`<Empties scrap="safe|spent|off">`, default `safe`): a used-up item goes to the
+  deconstructor only if seven rules, read from the loaded content, all hold: used up by its own function; no other way
+  out (no refill, no recycle recipe, no recipe taking it at 0 %, no container that tops it up); this deconstructor really
+  gives something for it now (vanilla eats it even when nothing comes out); nothing special (alien, medical, weapon,
+  quality, precious, player-placed, worn, not empty); never a player's (on a player, or touched by one this round); ours,
+  at home, in peace; and checked again at the machine (only this item in the input, nobody using it, not running), else
+  taken back and said why. In vanilla that is in practice the empty extinguisher (aluminium back). `cwp_board check`
+  prints the list for your mods.
+- **Station tanks come home** (`<Empties backevery origintags>`): during the departure recall nothing is taken to the
+  other side to be filled; things lent to the other side and filled are taken back within 15 s; bots in the station on
+  the recall pick up the sub's tanks and cells on their way aboard; things still on the wrong side at undocking get a
+  saved tag (`cwporigin_station` / `cwporigin_sub`) and go home on the next visit. The tag is the only thing 2.21.0
+  writes into a save. This fixes the 2.20.7 known issue (station tanks filled on the sub stayed there).
+- **The 2.20 claims become leases** (`<Board claims>`): fire teams, damage-control duties, door jobs and the errands
+  (escort sorties, station chores, empties, rod trips…) are still chosen by their owners but registered on the board, so
+  posts and watches pause for them, an absent holder is replaced, and the journal says so.
+- **New bot lines in three languages:** every 2.21 line (board, care, stations, minds, fuel, gaps) is in English,
+  Traditional and Simplified Chinese and follows the game's language (`<Speech language="auto">`); the older lines stay
+  Traditional Chinese.
+- New patches: `AIObjectiveManager.SetOrder` prefix/postfix (minds: the order answer) and `Turret.CrewAIOperate`
+  prefix/postfix/finalizer (far fire), both on methods CWP already patched: 112 patches on 86 methods. The
+  `AIObjective.CalculatePriority` postfix now ends with the board's executor, and the target filters of leaks, repairs,
+  fires, cleanup and rescue keep a warden's vanilla loops inside its leash.
+
+### Switches (old behaviour)
+- Everything at once, for the round: **`cwp_board legacy`** (board off, minds neutral with vanilla's order answer, no
+  CPR runner, caregivers in 2.20.7's order, no warden, no far fire, `scrap="off"`, no back trips or origin tags, damage
+  control ignores players). The next round reads `priorities.xml` again.
+- `<Board mode="off">` (or `cwp_board off`): the board and all ~110 free tests back to 2.20.7; `mode="shadow"` (or
+  `cwp_board shadow`): computed and logged ("影子：會給 X …"), 2.20.7 decides. One kind: remove it from `kinds`, list it in
+  `shadow`, or `cwp_board off <kind>`. `claims="false"`: the 2.20 claims aren't registered. `players="false"`: damage
+  control ignores players.
+- `<Minds strength="0" orders="vanilla">` (strength 0 is exactly neutral), `<Speech language="Traditional Chinese">`.
+- `<Medical caregivers="profile">` (the default), `<Resuscitation runner="false">`, `<ReactorFuel warden="false">` (or
+  `cwp_board off fuel`), `<FarFire enabled="false">`, `<Empties scrap="off" origintags="false" backevery="0">`.
+
+### Console
+`cwp_board` (open tasks, leases, the backlog line), `cwp_board who` (each member: job, trait, stress, doing now, next,
+refusals), `why <name>`, `log [n]`, `check` (the read-only 2.21 checks; prints only failures and `[CWP 自檢] 2.21 檢查：通過
+N、失敗 M`), `on|off|shadow [kind]` and `legacy` (this round only), `minds <0..1>`, `trait <name> <trait|clear>` (round-only
+override; the save is never touched), `dump` (the board as JSON in `ModConfigs/CrewWorkPriorities`). `cwp_status` has a
+board line per bot. New log tags: `[CWP 工作板]`, `[CWP 交班]`, `[CWP 人手]`, `[CWP 名冊]`, `[CWP 心智]`, `[CWP 性格]`,
+`[CWP 自檢]`.
+
+### Known issues
+- Nothing tested in the game or on a server; the board path, the warden, far fire and the CPR runner have never run in a
+  round. Look at the `[CWP 自檢]` line about 60 s into your first round, and use `cwp_board legacy` if something is wrong.
+- Board: a hand-over before the break (relief) exists only for the watch and the warden; the hand-over line has no
+  overlap seconds. The small-crew agenda is advice only (`cwp_board who`, the backlog line). Walking times use a fixed
+  speed, and a known hostile adds time only in the start and end rooms. Sealing, pumps, repairs, power and the other
+  damage-control work are still decided by their 2.20 owners (only registered as leases); fire containment and coming
+  aboard from a site keep their own free tests (they are reflexes).
+- Care: the CPR runner needs only one free hand (2.20.7's rule); a refused carry lease never stops a drag to air; the
+  "player is treating" test is coarse (a treatment in the last 3 s within about 2 m).
+- Stations: putting the suit on later uses a fixed 90 s lead, not the suit route's own time; a second gunner is
+  released about 15 s after leaving (was 20); the helm's choice ignores helm skill.
+- Minds: lease outcomes don't feed a bot's confidence; relief is only proposed by the watch and the warden; a refusal
+  doesn't ask cover for whoever goes instead; no thanks or chatter lines yet.
+- Warden: in danger the early swap only loads the rod in hand if it outlasts the critical one (otherwise the lease is
+  released and 2.20.7's swap fetches the fullest); an overheat surplus isn't moved while a warden holds the reactor; the
+  relief is named by the warden's own cost, but the board may give it to another bot; the far refusals have no summary
+  line; no trait-coloured fuel lines yet.
+- Far fire: the hit rate, the 0.6 drag guess and how often the steady-aim rule holds fire are unverified; the per-fight
+  line comes 20 s after the last far shot.
+- Station tanks: not crossing during the recall, taking the sub's tanks along and the console line have no switch; a
+  crossing already under way when the recall starts still finishes (the tag brings the item back next visit); the tags
+  with Home & Harbor's station are untested. In a round away from home a tag only keeps a station thing from being
+  scrapped, recycled or used as an ingredient; fuel, storage and restock use it as the sub's (as 2.20.7 did).
+- The older bot lines are still in Traditional Chinese only.
+
 ## [2.20.7] - 2026-12-09
 
 From the user's last play session: escorts got stuck; medical care was too slow for passengers and for the people of
@@ -113,7 +261,8 @@ airfirst="false" asideclear="false" scooterhold="0" scooteron="500" scooteroff="
   with reasons); spare magazines beyond `<Sidearm ammo>` are now given back; mod clothes no bag takes are still dropped
   by vanilla; that the gift tag survives a campaign save is unverified.
 - Empties: scrapping is off by default (`scrap="spent"`), so 0 % items without a recipe go to the bin; station tanks
-  refilled on the sub stay there if the sub leaves first (taken back on the next visit); empty tanks in cabinets wait
+  refilled on the sub stay there if the sub leaves first, and were **not** taken back on the next visit (the record
+  lasted only the round; fixed in 2.21.0 by saved origin tags); empty tanks in cabinets wait
   there while no shelf anywhere has room; deconstructor output isn't collected.
 - Storage: when no cabinet takes an item, vanilla's unequip drops it on the floor instead (watch for piles when storage
   is really full); loot from away goes to the sub first while docked at home.

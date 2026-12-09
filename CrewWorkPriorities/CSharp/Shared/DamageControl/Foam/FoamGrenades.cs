@@ -58,6 +58,8 @@ namespace CrewWorkPriorities
         {
             public Character Bot;
             public AIObjectiveFoamGrenade Objective;
+            /// <summary>2.21: its Errand lease expired (the bot hasn't been at it for the class's limit): given up like a failed one.</summary>
+            public bool Lapsed;
         }
 
         private static Job job;
@@ -128,7 +130,7 @@ namespace CrewWorkPriorities
                     // IsBot: the player may take control of the bot (its AI stops, the job would block every grenade).
                     bool alive = !objective.Abandon && job.Bot.IsBot && WorldState.IsAvailable(job.Bot) &&
                         job.Bot.AIController is HumanAIController ai && ai.ObjectiveManager.Objectives.Contains(objective);
-                    if (alive)
+                    if (alive && !job.Lapsed)
                     {
                         objective.Worthwhile = objective.Single ? requested == objective.Target && ShipFacts.IsLeak(objective.Target) : Count(objective.Center, breaches) >= Math.Max(2, Settings.MinBreaches - 1);
                         return;
@@ -183,7 +185,10 @@ namespace CrewWorkPriorities
             var manager = ((HumanAIController)bot.AIController).ObjectiveManager;
             var job2 = new AIObjectiveFoamGrenade(bot, target, manager) { Single = single };
             manager.AddObjective(job2);
-            job = new Job { Bot = bot, Objective = job2 };
+            var started = new Job { Bot = bot, Objective = job2 };
+            job = started;
+            RosterSweep.Claim(bot, ErrandSource.Foam, bot.ID, $"泡沫手榴彈@{Name(target)}", "FoamGrenades", WorkClass.Ship, target.linkedTo.OfType<Hull>().FirstOrDefault(), job2,
+                held: () => job == started, lapse: () => started.Lapsed = true);
             if (single)
             {
                 DebugConsole.NewMessage($"[CWP] 泡沫手榴彈：{bot.Name}{(carrying ? "" : "（先去拿）")} → {Name(target)} 搆不到的破洞（焊槍和水位都到不了）", Color.Orange);
@@ -262,15 +267,18 @@ namespace CrewWorkPriorities
             float bestScore = float.MaxValue;
             bool? stored = null;
             float priority = Priority;
+            var need = FreeNeed.Legacy(priority, FreeClaims.None, FreeFlags.MainSub | FreeFlags.AllowOrdered, target.linkedTo.OfType<Hull>().FirstOrDefault(), WorkClass.Ship);
             foreach (var c in Character.CharacterList)
             {
-                if (!c.IsBot || !WorldState.IsAvailable(c) || c.AIController is not HumanAIController ai) { continue; }
-                if (!Config.IsManagedBot(c) || Config.GetProfile(c) == null) { continue; }
-                // At home (2.20.6): a bot in our joined station may come over for the sub's breach.
-                if (c.CurrentHull == null || !HomeScope.IsAtHome(c)) { continue; }
+                if (!c.IsBot || c.AIController is not HumanAIController ai || !Config.IsManagedBot(c)) { continue; }
                 var manager = ai.ObjectiveManager;
                 var current = manager.CurrentObjective;
-                if (current != null && (current.Priority >= priority || current is AIObjectiveCloseDoor)) { continue; }
+                // 2.21: the common part through the roster, the breach's room as the site.
+                if (!RosterSweep.Free(c, need, "FoamGrenades.PickBot", WorldState.IsAvailable(c) && !(current != null && current.Priority >= priority))) { continue; }
+                if (Config.GetProfile(c) == null) { continue; }
+                // At home (2.20.6): a bot in our joined station may come over for the sub's breach.
+                if (c.CurrentHull == null || !HomeScope.IsAtHome(c)) { continue; }
+                if (current is AIObjectiveCloseDoor) { continue; }
                 float distance = Vector2.Distance(c.WorldPosition, target.WorldPosition);
                 if (distance > MaxDistance) { continue; }
                 bool has = c.Inventory?.FindItem(FreshGrenade, true) != null;

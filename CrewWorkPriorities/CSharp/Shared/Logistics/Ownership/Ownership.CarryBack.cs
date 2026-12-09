@@ -32,6 +32,8 @@ namespace CrewWorkPriorities
             public HomePlace To;
             public AIObjective Objective;
             public double Started;
+            /// <summary>2.21: its Errand lease expired (the bot hasn't been at it for the class's limit): settled like a timed-out trip.</summary>
+            public bool Lapsed;
         }
 
         private static Trip trip;
@@ -66,8 +68,8 @@ namespace CrewWorkPriorities
             var t = trip;
             var manager = (t.Bot?.AIController as HumanAIController)?.ObjectiveManager;
             bool running = manager != null && manager.Objectives.Contains(t.Objective) && !t.Objective.Abandon && t.Bot.IsBot && WorldState.IsAvailable(t.Bot);
-            if (running && now - t.Started < TripTimeout) { return; }
-            if (running) { Managed.Drop(manager, t.Objective, ManagedEnd.TimedOut, $"帶回原處超過 {TripTimeout:0} 秒"); }
+            if (running && now - t.Started < TripTimeout && !t.Lapsed) { return; }
+            if (running) { Managed.Drop(manager, t.Objective, ManagedEnd.TimedOut, t.Lapsed && now - t.Started < TripTimeout ? "帶回原處：一直在做別的，租約逾時" : $"帶回原處超過 {TripTimeout:0} 秒"); }
             trip = null;
             if (t.Item.Removed) { return; }
             if (t.Item.GetRootInventoryOwner() is not Character && HomeScope.PlaceOf(t.Item.Submarine) == t.To)
@@ -93,10 +95,13 @@ namespace CrewWorkPriorities
             var station = HomeScope.Station;
             if (station == null || !HomeScope.IsHome(station)) { return false; }
             if (!WorldState.Holds(Cond.Peace) || DamageControl.Active || WorldState.Boarded) { return false; }
-            if (!WorldState.IsAvailable(character) || character.CurrentHull == null || character.LockHands || character.IsIncapacitated) { return false; }
-            if (character.Inventory is not CharacterInventory || DivingGear.OrderKeepsGear(manager) || Escort.HasActiveOrders(manager)) { return false; }
             var current = manager.CurrentObjective;
-            if (current != null && current is not AIObjectiveIdle && current.Priority >= priority) { return false; }
+            // 2.21: the common part through the roster. The carry-back crosses the dock: far work for a tethered bot.
+            bool legacy = WorldState.IsAvailable(character) && !character.IsIncapacitated && !Escort.HasActiveOrders(manager) &&
+                !(current != null && current is not AIObjectiveIdle && current.Priority >= priority);
+            if (!RosterSweep.Free(character, FreeNeed.Legacy(priority, FreeClaims.None, FreeFlags.Far | FreeFlags.MainSub), "Ownership.TryCarryBack", legacy)) { return false; }
+            if (character.CurrentHull == null || character.LockHands) { return false; }
+            if (character.Inventory is not CharacterInventory || DivingGear.OrderKeepsGear(manager)) { return false; }
             nextScan = now + ScanInterval;
             // A trip into the station takes a hand off the sub: only by a bot the sub can spare.
             bool inStation = HomeScope.InStation(character);
@@ -120,8 +125,11 @@ namespace CrewWorkPriorities
                 DropIfFails = false,
                 Equip = false
             };
-            trip = new Trip { Bot = character, Item = item, To = to, Objective = objective, Started = now };
+            var t = new Trip { Bot = character, Item = item, To = to, Objective = objective, Started = now };
+            trip = t;
             Managed.Add(manager, objective, new ManagedInfo(GearKind.Stow, $"帶回{item.Name}", priority, Cond.Peace));
+            RosterSweep.Claim(character, ErrandSource.CarryBack, item.ID, $"帶回{HomeScope.PlaceName(to)}@{item.Name}", "Ownership", WorkClass.Upkeep, target.CurrentHull, objective,
+                held: () => trip == t, lapse: () => { t.Lapsed = true; nextSettle = 0; });
             string from = item.GetRootInventoryOwner() == character ? "身上" : $"{Storage.HullName(item.CurrentHull)}（{HomeScope.PlaceName(HomeScope.PlaceOf(item.Submarine))}）";
             DebugConsole.NewMessage($"[CWP 收納] 帶回原處：{character.Name} 把{HomeScope.PlaceName(to)}的 {item.Name} 從{from}帶回 {target.Name} @ {Storage.HullName(target.CurrentHull)}", Color.LightBlue);
             Speech.Say(character, Talk.Chatter, Topic.Tidy, $"{item.Name}是{HomeScope.PlaceName(to)}的，我拿回去。", "cwpcarryback", 300f);

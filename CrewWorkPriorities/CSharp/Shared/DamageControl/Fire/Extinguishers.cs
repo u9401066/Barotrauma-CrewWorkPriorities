@@ -55,6 +55,8 @@ namespace CrewWorkPriorities
             public AIObjectiveMoveItem Objective;
             public Item Spare, Bracket, From;
             public double Started;
+            /// <summary>2.21: its Errand lease expired (the bot hasn't been at it for the class's limit): given up like a timed-out one.</summary>
+            public bool Lapsed;
         }
 
         private static Job job;
@@ -163,8 +165,11 @@ namespace CrewWorkPriorities
                     RemoveExistingPredicate = i => i == old,
                     StoreRemovedItems = true
                 };
-                job = new Job { Bot = bot, Objective = objective, Spare = spare, Bracket = bracket, From = spare.Container, Started = now };
+                var started = new Job { Bot = bot, Objective = objective, Spare = spare, Bracket = bracket, From = spare.Container, Started = now };
+                job = started;
                 Managed.Add(manager, objective, new ManagedInfo(GearKind.Stow, $"滅火器 {spare.Name}", Settings.Priority, Cond.Peace));
+                RosterSweep.Claim(bot, ErrandSource.Extinguisher, bracket.ID, $"補滅火器@{Storage.HullName(bracket.CurrentHull)}", "Extinguishers", WorkClass.Ship,
+                    bracket.CurrentHull, objective, held: () => job == started, lapse: () => started.Lapsed = true);
                 string what = old == null ? "補上空架子" : $"換掉剩 {has:0}% 的";
                 DebugConsole.NewMessage($"[CWP 滅火器] {bot.Name} 把 {spare.Name}（{spare.ConditionPercentage:0}%，在 {spare.Container?.Name ?? Storage.HullName(spare.CurrentHull)}）" +
                     $"拿到 {Storage.HullName(bracket.CurrentHull)} 的架子，{what}", Color.LightBlue);
@@ -184,13 +189,17 @@ namespace CrewWorkPriorities
         {
             Character best = null;
             float bestDistance = float.MaxValue;
+            var need = FreeNeed.Legacy(Settings.Priority, FreeClaims.Buddy | FreeClaims.Breach | FreeClaims.Rescuer, FreeFlags.MainSub | FreeFlags.BothHands,
+                bracket.CurrentHull, WorkClass.Ship);
             foreach (var c in Character.CharacterList)
             {
-                if (!c.IsBot || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || !Loadout.OnOwnSub(c) || c.CurrentHull == null) { continue; }
-                if (!WorldState.HasHands(c, both: true) || c.AIController is not HumanAIController ai || Escort.HasActiveOrders(ai.ObjectiveManager)) { continue; }
-                if (Casualty.IsWounded(c) || BuddyAid.IsHelping(c) || SelfRescue.IsBreaching(c) || OutsideRescue.IsRescuer(c)) { continue; }
-                // Only someone with nothing better to do, and with its hands free.
-                if (ai.ObjectiveManager.CurrentObjective is AIObjective current && current is not AIObjectiveIdle && current.Priority >= Settings.Priority) { continue; }
+                if (!c.IsBot || !Config.IsManagedBot(c) || c.AIController is not HumanAIController ai) { continue; }
+                // 2.21: the common part through the roster; only someone with nothing better to do, and with its hands free.
+                bool legacy = WorldState.IsAvailable(c) && WorldState.HasHands(c, both: true) && !Escort.HasActiveOrders(ai.ObjectiveManager) && !BuddyAid.IsHelping(c) &&
+                    !SelfRescue.IsBreaching(c) && !OutsideRescue.IsRescuer(c) &&
+                    !(ai.ObjectiveManager.CurrentObjective is AIObjective current && current is not AIObjectiveIdle && current.Priority >= Settings.Priority);
+                if (!RosterSweep.Free(c, need, "Extinguishers.PickBot", legacy)) { continue; }
+                if (!Loadout.OnOwnSub(c) || c.CurrentHull == null || Casualty.IsWounded(c)) { continue; }
                 if (c.HeldItems.Any(Haul.HandsOnly) || !Loadout.IsRestockSource(spare, c) || !spare.IsInteractable(c) || !bracket.IsInteractable(c)) { continue; }
                 if (spare.Container != null && !spare.Container.HasAccess(c)) { continue; }
                 float d = Vector2.Distance(c.WorldPosition, spare.WorldPosition);
@@ -213,13 +222,13 @@ namespace CrewWorkPriorities
             }
             var manager = (job.Bot.AIController as HumanAIController)?.ObjectiveManager;
             bool running = manager != null && !job.Objective.Abandon && !job.Objective.IsCompleted && manager.Objectives.Contains(job.Objective);
-            if (running && now - job.Started < Timeout && !job.Spare.Removed && !job.Bracket.Removed) { return; }
+            if (running && now - job.Started < Timeout && !job.Spare.Removed && !job.Bracket.Removed && !job.Lapsed) { return; }
             if (running) { job.Objective.Abandon = true; }
             failed++;
             bool taken = job.Spare.Removed || (job.Spare.GetRootInventoryOwner() != job.Bot && (job.Spare.Container != job.From || job.Spare.GetRootInventoryOwner() is Character));
             double wait = taken ? TakenCooldown : FailCooldown;
             skip[job.Bracket] = skip[job.Spare] = now + wait;
-            DebugConsole.NewMessage($"[CWP 滅火器] {job.Bot.Name} 沒放成（{Storage.HullName(job.Bracket.CurrentHull)}{(taken ? "，那支被別人拿走了" : "")}）→ {wait:0} 秒後再看", Color.Orange);
+            DebugConsole.NewMessage($"[CWP 滅火器] {job.Bot.Name} 沒放成（{Storage.HullName(job.Bracket.CurrentHull)}{(taken ? "，那支被別人拿走了" : job.Lapsed ? "，一直在做別的，租約逾時" : "")}）→ {wait:0} 秒後再看", Color.Orange);
             job = null;
         }
 

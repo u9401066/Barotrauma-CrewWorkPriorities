@@ -35,7 +35,8 @@ namespace CrewWorkPriorities
 
         public override void Act(float deltaTime)
         {
-            var next = Casualty.Caregiver(character);
+            // 2.21.0: the holder of its Treat lease when the work board's Treat is on (Casualty.Partner), else the nearest caregiver.
+            var next = Casualty.Partner(character);
             if (next == null)
             {
                 RemoveSubObjective(ref goTo);

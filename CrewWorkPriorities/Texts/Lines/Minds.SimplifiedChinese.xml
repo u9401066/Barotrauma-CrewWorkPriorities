@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.21.0 bot lines (WP7 minds: lines in character, order acknowledgements). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Simplified Chinese" nowhitespace="true">
+  <!-- mind.<act>[.<reason>].<group>.<n>: groups professional, laid-back, rude, tough, joker, fearful, crazy (vanilla's traits) and neutral (brokenenglish, unknown); [who] another bot who could go, [room] the room. -->
+  <cwpline.mind.word.someone>别人</cwpline.mind.word.someone>
+  <cwpline.mind.decline.danger.professional.1>那里有敌人，我不贸然进去。[who] 可以接手。</cwpline.mind.decline.danger.professional.1>
+  <cwpline.mind.decline.danger.professional.2>没掩护就进去是送命，这件交给 [who]。</cwpline.mind.decline.danger.professional.2>
+  <cwpline.mind.decline.danger.laid-back.1>有怪在那边耶，这次让 [who] 去吧。</cwpline.mind.decline.danger.laid-back.1>
+  <cwpline.mind.decline.danger.laid-back.2>那里不太妙，我先不去了，[who] 去好了。</cwpline.mind.decline.danger.laid-back.2>
+  <cwpline.mind.decline.danger.rude.1>有怪还叫我去？叫 [who] 去。</cwpline.mind.decline.danger.rude.1>
+  <cwpline.mind.decline.danger.rude.2>我才不去送死，找 [who]。</cwpline.mind.decline.danger.rude.2>
+  <cwpline.mind.decline.danger.tough.1>我不怕，但现在进去不划算，[who] 先去。</cwpline.mind.decline.danger.tough.1>
+  <cwpline.mind.decline.danger.tough.2>那里敌人太多，等等再说，[who] 可以先顶。</cwpline.mind.decline.danger.tough.2>
+  <cwpline.mind.decline.danger.joker.1>里面有怪？我突然觉得肚子痛，[who] 拜托了。</cwpline.mind.decline.danger.joker.1>
+  <cwpline.mind.decline.danger.joker.2>这种派对我不参加，[who] 你去玩。</cwpline.mind.decline.danger.joker.2>
+  <cwpline.mind.decline.danger.fearful.1>不、不行，那里有怪……[who] 可以去吗？</cwpline.mind.decline.danger.fearful.1>
+  <cwpline.mind.decline.danger.fearful.2>我不敢进去，里面有怪！拜托让 [who] 去。</cwpline.mind.decline.danger.fearful.2>
+  <cwpline.mind.decline.danger.crazy.1>怪？哈，今天不想陪它玩，[who] 去吧。</cwpline.mind.decline.danger.crazy.1>
+  <cwpline.mind.decline.danger.crazy.2>那只怪不够有趣，让 [who] 去逗它。</cwpline.mind.decline.danger.crazy.2>
+  <cwpline.mind.decline.danger.neutral.1>那里有敌人，我不去，[who] 可以去。</cwpline.mind.decline.danger.neutral.1>
+  <cwpline.mind.decline.danger.neutral.2>里面有敌人，换 [who] 去比较好。</cwpline.mind.decline.danger.neutral.2>
+  <cwpline.mind.decline.exhausted.professional.1>我已经撑太久，判断会出错，请 [who] 接手。</cwpline.mind.decline.exhausted.professional.1>
+  <cwpline.mind.decline.exhausted.professional.2>我需要喘口气，这件请 [who] 处理。</cwpline.mind.decline.exhausted.professional.2>
+  <cwpline.mind.decline.exhausted.laid-back.1>好累喔，让 [who] 去吧。</cwpline.mind.decline.exhausted.laid-back.1>
+  <cwpline.mind.decline.exhausted.laid-back.2>我先休息一下，[who] 应该有空。</cwpline.mind.decline.exhausted.laid-back.2>
+  <cwpline.mind.decline.exhausted.rude.1>累死了，别再叫我，找 [who]。</cwpline.mind.decline.exhausted.rude.1>
+  <cwpline.mind.decline.exhausted.rude.2>我做够多了，叫 [who] 去。</cwpline.mind.decline.exhausted.rude.2>
+  <cwpline.mind.decline.exhausted.tough.1>我还站得住，但这件让 [who] 来比较快。</cwpline.mind.decline.exhausted.tough.1>
+  <cwpline.mind.decline.exhausted.tough.2>脚有点软了，[who] 先上。</cwpline.mind.decline.exhausted.tough.2>
+  <cwpline.mind.decline.exhausted.joker.1>我的电池没电了，请找 [who] 充电版。</cwpline.mind.decline.exhausted.joker.1>
+  <cwpline.mind.decline.exhausted.joker.2>我累到笑不出来了，[who] 拜托。</cwpline.mind.decline.exhausted.joker.2>
+  <cwpline.mind.decline.exhausted.fearful.1>我累得手在抖……[who] 可以去吗？</cwpline.mind.decline.exhausted.fearful.1>
+  <cwpline.mind.decline.exhausted.fearful.2>我撑不住了，让 [who] 去好不好？</cwpline.mind.decline.exhausted.fearful.2>
+  <cwpline.mind.decline.exhausted.crazy.1>我的脑袋在冒烟，让 [who] 去冒险。</cwpline.mind.decline.exhausted.crazy.1>
+  <cwpline.mind.decline.exhausted.crazy.2>睡意攻击！[who] 替我去。</cwpline.mind.decline.exhausted.crazy.2>
+  <cwpline.mind.decline.exhausted.neutral.1>我累坏了，让 [who] 去吧。</cwpline.mind.decline.exhausted.neutral.1>
+  <cwpline.mind.decline.exhausted.neutral.2>我需要休息，[who] 可以去。</cwpline.mind.decline.exhausted.neutral.2>
+  <cwpline.mind.decline.shaken.professional.1>我现在状态不好，这件请 [who] 处理。</cwpline.mind.decline.shaken.professional.1>
+  <cwpline.mind.decline.shaken.professional.2>给我一分钟冷静，先让 [who] 去。</cwpline.mind.decline.shaken.professional.2>
+  <cwpline.mind.decline.shaken.laid-back.1>刚刚那下有点吓到我了，[who] 去吧。</cwpline.mind.decline.shaken.laid-back.1>
+  <cwpline.mind.decline.shaken.laid-back.2>我得先缓一缓，[who] 帮个忙。</cwpline.mind.decline.shaken.laid-back.2>
+  <cwpline.mind.decline.shaken.rude.1>别烦我，我现在不想动，找 [who]。</cwpline.mind.decline.shaken.rude.1>
+  <cwpline.mind.decline.shaken.rude.2>我心情很差，叫 [who] 去。</cwpline.mind.decline.shaken.rude.2>
+  <cwpline.mind.decline.shaken.tough.1>我没事……只是现在不行，[who] 去。</cwpline.mind.decline.shaken.tough.1>
+  <cwpline.mind.decline.shaken.tough.2>让我喘口气，[who] 先上。</cwpline.mind.decline.shaken.tough.2>
+  <cwpline.mind.decline.shaken.joker.1>我现在连笑话都讲不出来，[who] 去吧。</cwpline.mind.decline.shaken.joker.1>
+  <cwpline.mind.decline.shaken.joker.2>我的胆子掉在地上了，[who] 帮我捡。</cwpline.mind.decline.shaken.joker.2>
+  <cwpline.mind.decline.shaken.fearful.1>我、我还在发抖……拜托让 [who] 去。</cwpline.mind.decline.shaken.fearful.1>
+  <cwpline.mind.decline.shaken.fearful.2>我不行了，我好怕，[who] 可以吗？</cwpline.mind.decline.shaken.fearful.2>
+  <cwpline.mind.decline.shaken.crazy.1>嘻嘻……不，我现在不行，[who] 去。</cwpline.mind.decline.shaken.crazy.1>
+  <cwpline.mind.decline.shaken.crazy.2>我脑中的声音叫我待着，[who] 去吧。</cwpline.mind.decline.shaken.crazy.2>
+  <cwpline.mind.decline.shaken.neutral.1>我还在发抖……让 [who] 去好吗？</cwpline.mind.decline.shaken.neutral.1>
+  <cwpline.mind.decline.shaken.neutral.2>我被吓坏了，[who] 去比较好。</cwpline.mind.decline.shaken.neutral.2>
+  <cwpline.mind.decline.distrust.professional.1>那边有人拿枪乱挥，我不在那种地方做事。</cwpline.mind.decline.distrust.professional.1>
+  <cwpline.mind.decline.distrust.professional.2>那里有人用枪不小心，我先不过去。</cwpline.mind.decline.distrust.professional.2>
+  <cwpline.mind.decline.distrust.laid-back.1>那边有人拿枪，我还是别过去好了。</cwpline.mind.decline.distrust.laid-back.1>
+  <cwpline.mind.decline.distrust.laid-back.2>那个拿枪的上次打到我，我不去。</cwpline.mind.decline.distrust.laid-back.2>
+  <cwpline.mind.decline.distrust.rude.1>那个乱开枪的家伙在那，我才不去。</cwpline.mind.decline.distrust.rude.1>
+  <cwpline.mind.decline.distrust.rude.2>叫那个拿枪的先把枪收好再说。</cwpline.mind.decline.distrust.rude.2>
+  <cwpline.mind.decline.distrust.tough.1>我不怕怪，但我不背对那个拿枪的人。</cwpline.mind.decline.distrust.tough.1>
+  <cwpline.mind.decline.distrust.tough.2>那边有人乱开枪，等他离开我再去。</cwpline.mind.decline.distrust.tough.2>
+  <cwpline.mind.decline.distrust.joker.1>那边有神枪手……专打自己人的那种，不了。</cwpline.mind.decline.distrust.joker.1>
+  <cwpline.mind.decline.distrust.joker.2>我不想再当一次靶子，谢谢。</cwpline.mind.decline.distrust.joker.2>
+  <cwpline.mind.decline.distrust.fearful.1>他、他拿着枪……上次就打到我了，我不要过去。</cwpline.mind.decline.distrust.fearful.1>
+  <cwpline.mind.decline.distrust.fearful.2>那个人会乱开枪，我好怕……</cwpline.mind.decline.distrust.fearful.2>
+  <cwpline.mind.decline.distrust.crazy.1>那个拿枪的比怪还危险，哈！不去。</cwpline.mind.decline.distrust.crazy.1>
+  <cwpline.mind.decline.distrust.crazy.2>我和那把枪有过节，不去。</cwpline.mind.decline.distrust.crazy.2>
+  <cwpline.mind.decline.distrust.neutral.1>那边有人拿着枪乱来，我不过去。</cwpline.mind.decline.distrust.neutral.1>
+  <cwpline.mind.decline.distrust.neutral.2>那里有人上次误伤我，我不去。</cwpline.mind.decline.distrust.neutral.2>
+  <cwpline.mind.decline.nottrade.professional.1>这不是我的专业，[who] 做得比我好。</cwpline.mind.decline.nottrade.professional.1>
+  <cwpline.mind.decline.nottrade.professional.2>交给更内行的 [who] 吧。</cwpline.mind.decline.nottrade.professional.2>
+  <cwpline.mind.decline.nottrade.laid-back.1>这我不太会，[who] 比较在行。</cwpline.mind.decline.nottrade.laid-back.1>
+  <cwpline.mind.decline.nottrade.laid-back.2>让会的人来吧，[who] 去。</cwpline.mind.decline.nottrade.laid-back.2>
+  <cwpline.mind.decline.nottrade.rude.1>我又不是干这个的，找 [who]。</cwpline.mind.decline.nottrade.rude.1>
+  <cwpline.mind.decline.nottrade.rude.2>这不关我的事，[who] 才会。</cwpline.mind.decline.nottrade.rude.2>
+  <cwpline.mind.decline.nottrade.tough.1>我能做，但 [who] 做得更好。</cwpline.mind.decline.nottrade.tough.1>
+  <cwpline.mind.decline.nottrade.tough.2>这种事 [who] 比我拿手。</cwpline.mind.decline.nottrade.tough.2>
+  <cwpline.mind.decline.nottrade.joker.1>我做这个大概会出大事，[who] 比较安全。</cwpline.mind.decline.nottrade.joker.1>
+  <cwpline.mind.decline.nottrade.joker.2>让专家 [who] 来，我负责鼓掌。</cwpline.mind.decline.nottrade.joker.2>
+  <cwpline.mind.decline.nottrade.fearful.1>我怕我会弄坏……[who] 比较会。</cwpline.mind.decline.nottrade.fearful.1>
+  <cwpline.mind.decline.nottrade.fearful.2>我不太会这个，让 [who] 来好吗？</cwpline.mind.decline.nottrade.fearful.2>
+  <cwpline.mind.decline.nottrade.crazy.1>我做的话会很有创意……还是 [who] 来吧。</cwpline.mind.decline.nottrade.crazy.1>
+  <cwpline.mind.decline.nottrade.crazy.2>[who] 比较懂，我去捣乱别的。</cwpline.mind.decline.nottrade.crazy.2>
+  <cwpline.mind.decline.nottrade.neutral.1>这不是我的本行，[who] 比我在行。</cwpline.mind.decline.nottrade.neutral.1>
+  <cwpline.mind.decline.nottrade.neutral.2>让 [who] 来吧，他比较熟。</cwpline.mind.decline.nottrade.neutral.2>
+  <cwpline.mind.reluctant.professional.1>不理想，但我会处理。</cwpline.mind.reluctant.professional.1>
+  <cwpline.mind.reluctant.professional.2>明白，我去。</cwpline.mind.reluctant.professional.2>
+  <cwpline.mind.reluctant.laid-back.1>唉，好吧，我去。</cwpline.mind.reluctant.laid-back.1>
+  <cwpline.mind.reluctant.laid-back.2>好啦好啦，我去就是了。</cwpline.mind.reluctant.laid-back.2>
+  <cwpline.mind.reluctant.rude.1>又是我？……行，我去。</cwpline.mind.reluctant.rude.1>
+  <cwpline.mind.reluctant.rude.2>啧，好啦。</cwpline.mind.reluctant.rude.2>
+  <cwpline.mind.reluctant.tough.1>行，我上。</cwpline.mind.reluctant.tough.1>
+  <cwpline.mind.reluctant.tough.2>没得选，我去。</cwpline.mind.reluctant.tough.2>
+  <cwpline.mind.reluctant.joker.1>好吧，总得有人当英雄。</cwpline.mind.reluctant.joker.1>
+  <cwpline.mind.reluctant.joker.2>我去，但记得给我加薪。</cwpline.mind.reluctant.joker.2>
+  <cwpline.mind.reluctant.fearful.1>……好、好吧，我去。</cwpline.mind.reluctant.fearful.1>
+  <cwpline.mind.reluctant.fearful.2>一定要我吗……我去就是了。</cwpline.mind.reluctant.fearful.2>
+  <cwpline.mind.reluctant.crazy.1>好啊，反正也没别的事。</cwpline.mind.reluctant.crazy.1>
+  <cwpline.mind.reluctant.crazy.2>哈，谁怕谁，我去！</cwpline.mind.reluctant.crazy.2>
+  <cwpline.mind.reluctant.neutral.1>……好吧，我去。</cwpline.mind.reluctant.neutral.1>
+  <cwpline.mind.reluctant.neutral.2>好吧，我来。</cwpline.mind.reluctant.neutral.2>
+  <cwpline.mind.drafted.professional.1>没人接，我来处理。</cwpline.mind.drafted.professional.1>
+  <cwpline.mind.drafted.professional.2>没人能去，由我负责。</cwpline.mind.drafted.professional.2>
+  <cwpline.mind.drafted.laid-back.1>没人去？那我去吧。</cwpline.mind.drafted.laid-back.1>
+  <cwpline.mind.drafted.laid-back.2>好吧，看来只能我了。</cwpline.mind.drafted.laid-back.2>
+  <cwpline.mind.drafted.rude.1>全都不去？好，我去，记住了。</cwpline.mind.drafted.rude.1>
+  <cwpline.mind.drafted.rude.2>一群废物，我去啦。</cwpline.mind.drafted.rude.2>
+  <cwpline.mind.drafted.tough.1>没人去，那就我。</cwpline.mind.drafted.tough.1>
+  <cwpline.mind.drafted.tough.2>交给我。</cwpline.mind.drafted.tough.2>
+  <cwpline.mind.drafted.joker.1>抽签抽到我了？好吧。</cwpline.mind.drafted.joker.1>
+  <cwpline.mind.drafted.joker.2>看来我是今天的幸运儿。</cwpline.mind.drafted.joker.2>
+  <cwpline.mind.drafted.fearful.1>没、没人去的话……我去。</cwpline.mind.drafted.fearful.1>
+  <cwpline.mind.drafted.fearful.2>只剩我了吗……好，我去。</cwpline.mind.drafted.fearful.2>
+  <cwpline.mind.drafted.crazy.1>终于轮到我啦！</cwpline.mind.drafted.crazy.1>
+  <cwpline.mind.drafted.crazy.2>没人要？太好了，归我！</cwpline.mind.drafted.crazy.2>
+  <cwpline.mind.drafted.neutral.1>没人去的话，我去。</cwpline.mind.drafted.neutral.1>
+  <cwpline.mind.drafted.neutral.2>没人能去，我去。</cwpline.mind.drafted.neutral.2>
+  <cwpline.mind.volunteer.professional.1>这件还没人处理，我来。</cwpline.mind.volunteer.professional.1>
+  <cwpline.mind.volunteer.professional.2>我有空，这件交给我。</cwpline.mind.volunteer.professional.2>
+  <cwpline.mind.volunteer.laid-back.1>没人去？那我去好了。</cwpline.mind.volunteer.laid-back.1>
+  <cwpline.mind.volunteer.laid-back.2>闲着也是闲着，我去。</cwpline.mind.volunteer.laid-back.2>
+  <cwpline.mind.volunteer.rude.1>都没人动？我去。</cwpline.mind.volunteer.rude.1>
+  <cwpline.mind.volunteer.rude.2>等你们等到天亮，我自己来。</cwpline.mind.volunteer.rude.2>
+  <cwpline.mind.volunteer.tough.1>我去。</cwpline.mind.volunteer.tough.1>
+  <cwpline.mind.volunteer.tough.2>这件我包了。</cwpline.mind.volunteer.tough.2>
+  <cwpline.mind.volunteer.joker.1>没人要？那我来耍帅一下。</cwpline.mind.volunteer.joker.1>
+  <cwpline.mind.volunteer.joker.2>我自愿！拍照记得拍我。</cwpline.mind.volunteer.joker.2>
+  <cwpline.mind.volunteer.fearful.1>没人去的话……我可以去。</cwpline.mind.volunteer.fearful.1>
+  <cwpline.mind.volunteer.fearful.2>我、我来帮忙好了。</cwpline.mind.volunteer.fearful.2>
+  <cwpline.mind.volunteer.crazy.1>这个我来，听起来很好玩！</cwpline.mind.volunteer.crazy.1>
+  <cwpline.mind.volunteer.crazy.2>我去我去！</cwpline.mind.volunteer.crazy.2>
+  <cwpline.mind.volunteer.neutral.1>没人去？我去。</cwpline.mind.volunteer.neutral.1>
+  <cwpline.mind.volunteer.neutral.2>我来处理这件。</cwpline.mind.volunteer.neutral.2>
+  <cwpline.mind.askcover.professional.1>[room] 有敌人，需要一个人掩护我。</cwpline.mind.askcover.professional.1>
+  <cwpline.mind.askcover.professional.2>我要进 [room]，请派人掩护。</cwpline.mind.askcover.professional.2>
+  <cwpline.mind.askcover.laid-back.1>[room] 有怪，谁陪我走一趟？</cwpline.mind.askcover.laid-back.1>
+  <cwpline.mind.askcover.laid-back.2>有人可以跟我去 [room] 吗？</cwpline.mind.askcover.laid-back.2>
+  <cwpline.mind.askcover.rude.1>[room] 有怪，谁拿枪的过来掩护！</cwpline.mind.askcover.rude.1>
+  <cwpline.mind.askcover.rude.2>有枪的跟上，我要进 [room]。</cwpline.mind.askcover.rude.2>
+  <cwpline.mind.askcover.tough.1>我要进 [room]，有人顾我背后吗？</cwpline.mind.askcover.tough.1>
+  <cwpline.mind.askcover.tough.2>[room] 有敌人，来个人跟着。</cwpline.mind.askcover.tough.2>
+  <cwpline.mind.askcover.joker.1>谁要陪我去 [room] 见见怪物？</cwpline.mind.askcover.joker.1>
+  <cwpline.mind.askcover.joker.2>[room] 有怪，我需要一个保镖。</cwpline.mind.askcover.joker.2>
+  <cwpline.mind.askcover.fearful.1>[room] 有怪……谁、谁可以陪我去？</cwpline.mind.askcover.fearful.1>
+  <cwpline.mind.askcover.fearful.2>我不敢一个人进 [room]，拜托谁来掩护我！</cwpline.mind.askcover.fearful.2>
+  <cwpline.mind.askcover.crazy.1>[room] 有派对！谁带枪一起来？</cwpline.mind.askcover.crazy.1>
+  <cwpline.mind.askcover.crazy.2>我要去 [room]，顺便带个会开枪的。</cwpline.mind.askcover.crazy.2>
+  <cwpline.mind.askcover.neutral.1>[room] 有敌人，谁来掩护我？</cwpline.mind.askcover.neutral.1>
+  <cwpline.mind.askcover.neutral.2>我要进 [room]，需要人掩护。</cwpline.mind.askcover.neutral.2>
+  <cwpline.mind.askcover.none.professional.1>没人能掩护，我自己小心进去。</cwpline.mind.askcover.none.professional.1>
+  <cwpline.mind.askcover.none.professional.2>没有掩护，我照样去。</cwpline.mind.askcover.none.professional.2>
+  <cwpline.mind.askcover.none.laid-back.1>没人陪啊……好吧，我自己去。</cwpline.mind.askcover.none.laid-back.1>
+  <cwpline.mind.askcover.none.laid-back.2>那我自己去啰。</cwpline.mind.askcover.none.laid-back.2>
+  <cwpline.mind.askcover.none.rude.1>没人来？算了，我自己去。</cwpline.mind.askcover.none.rude.1>
+  <cwpline.mind.askcover.none.rude.2>靠你们不如靠自己。</cwpline.mind.askcover.none.rude.2>
+  <cwpline.mind.askcover.none.tough.1>没人？我一个人就够了。</cwpline.mind.askcover.none.tough.1>
+  <cwpline.mind.askcover.none.tough.2>我自己上。</cwpline.mind.askcover.none.tough.2>
+  <cwpline.mind.askcover.none.joker.1>没人陪？单人表演开始。</cwpline.mind.askcover.none.joker.1>
+  <cwpline.mind.askcover.none.joker.2>好吧，独自登场。</cwpline.mind.askcover.none.joker.2>
+  <cwpline.mind.askcover.none.fearful.1>没人能陪我……我、我自己去。</cwpline.mind.askcover.none.fearful.1>
+  <cwpline.mind.askcover.none.fearful.2>只能我一个人去了吗……好。</cwpline.mind.askcover.none.fearful.2>
+  <cwpline.mind.askcover.none.crazy.1>一个人更好玩！</cwpline.mind.askcover.none.crazy.1>
+  <cwpline.mind.askcover.none.crazy.2>没人？那怪物全归我。</cwpline.mind.askcover.none.crazy.2>
+  <cwpline.mind.askcover.none.neutral.1>没人能陪我……我自己去。</cwpline.mind.askcover.none.neutral.1>
+  <cwpline.mind.askcover.none.neutral.2>没人能掩护，我自己去。</cwpline.mind.askcover.none.neutral.2>
+  <cwpline.mind.askhelp.professional.1>我这里走不开，需要一个人帮忙。</cwpline.mind.askhelp.professional.1>
+  <cwpline.mind.askhelp.professional.2>我得守在这里，谁能支援？</cwpline.mind.askhelp.professional.2>
+  <cwpline.mind.askhelp.laid-back.1>我走不开耶，谁帮个忙？</cwpline.mind.askhelp.laid-back.1>
+  <cwpline.mind.askhelp.laid-back.2>有人能帮我一下吗？</cwpline.mind.askhelp.laid-back.2>
+  <cwpline.mind.askhelp.rude.1>我走不开，谁来帮忙，快点！</cwpline.mind.askhelp.rude.1>
+  <cwpline.mind.askhelp.rude.2>别只看着，过来帮忙！</cwpline.mind.askhelp.rude.2>
+  <cwpline.mind.askhelp.tough.1>我顾着这边，需要一个人手。</cwpline.mind.askhelp.tough.1>
+  <cwpline.mind.askhelp.tough.2>来个人，我走不开。</cwpline.mind.askhelp.tough.2>
+  <cwpline.mind.askhelp.joker.1>我现在分身乏术，谁当我的分身？</cwpline.mind.askhelp.joker.1>
+  <cwpline.mind.askhelp.joker.2>征求助手一名，待遇面议。</cwpline.mind.askhelp.joker.2>
+  <cwpline.mind.askhelp.fearful.1>我走不开……谁可以帮帮我？</cwpline.mind.askhelp.fearful.1>
+  <cwpline.mind.askhelp.fearful.2>拜托有人来帮忙！</cwpline.mind.askhelp.fearful.2>
+  <cwpline.mind.askhelp.crazy.1>我被黏在这里了！谁来？</cwpline.mind.askhelp.crazy.1>
+  <cwpline.mind.askhelp.crazy.2>谁来帮我，我请吃不明罐头！</cwpline.mind.askhelp.crazy.2>
+  <cwpline.mind.askhelp.neutral.1>我走不开，谁能帮个忙？</cwpline.mind.askhelp.neutral.1>
+  <cwpline.mind.askhelp.neutral.2>我需要人帮忙。</cwpline.mind.askhelp.neutral.2>
+  <cwpline.mind.proposerelief.professional.1>我已经值很久了，请安排人接班。</cwpline.mind.proposerelief.professional.1>
+  <cwpline.mind.proposerelief.professional.2>需要人接手，我交接清楚再走。</cwpline.mind.proposerelief.professional.2>
+  <cwpline.mind.proposerelief.laid-back.1>我做好久了，谁来换我一下？</cwpline.mind.proposerelief.laid-back.1>
+  <cwpline.mind.proposerelief.laid-back.2>换班时间到了吧？</cwpline.mind.proposerelief.laid-back.2>
+  <cwpline.mind.proposerelief.rude.1>我做够久了，换人！</cwpline.mind.proposerelief.rude.1>
+  <cwpline.mind.proposerelief.rude.2>谁来接，我不干了。</cwpline.mind.proposerelief.rude.2>
+  <cwpline.mind.proposerelief.tough.1>我还能撑，但该换人了。</cwpline.mind.proposerelief.tough.1>
+  <cwpline.mind.proposerelief.tough.2>找个人来接，我去补给。</cwpline.mind.proposerelief.tough.2>
+  <cwpline.mind.proposerelief.joker.1>我的班表上写着下班。</cwpline.mind.proposerelief.joker.1>
+  <cwpline.mind.proposerelief.joker.2>换人吧，我要去喝杯不存在的咖啡。</cwpline.mind.proposerelief.joker.2>
+  <cwpline.mind.proposerelief.fearful.1>我撑不太住了……谁可以换我？</cwpline.mind.proposerelief.fearful.1>
+  <cwpline.mind.proposerelief.fearful.2>拜托有人接手好吗？</cwpline.mind.proposerelief.fearful.2>
+  <cwpline.mind.proposerelief.crazy.1>我做腻了，换个人玩！</cwpline.mind.proposerelief.crazy.1>
+  <cwpline.mind.proposerelief.crazy.2>谁想来试试？轮到你了！</cwpline.mind.proposerelief.crazy.2>
+  <cwpline.mind.proposerelief.neutral.1>我做够久了，谁来接手？</cwpline.mind.proposerelief.neutral.1>
+  <cwpline.mind.proposerelief.neutral.2>需要人接班。</cwpline.mind.proposerelief.neutral.2>
+  <cwpline.mind.ack.yes.professional.1>遵命。</cwpline.mind.ack.yes.professional.1>
+  <cwpline.mind.ack.yes.professional.2>收到，立刻处理。</cwpline.mind.ack.yes.professional.2>
+  <cwpline.mind.ack.yes.laid-back.1>好喔。</cwpline.mind.ack.yes.laid-back.1>
+  <cwpline.mind.ack.yes.laid-back.2>没问题～</cwpline.mind.ack.yes.laid-back.2>
+  <cwpline.mind.ack.yes.rude.1>……好啦。</cwpline.mind.ack.yes.rude.1>
+  <cwpline.mind.ack.yes.rude.2>知道了，知道了。</cwpline.mind.ack.yes.rude.2>
+  <cwpline.mind.ack.yes.tough.1>交给我。</cwpline.mind.ack.yes.tough.1>
+  <cwpline.mind.ack.yes.tough.2>收到。</cwpline.mind.ack.yes.tough.2>
+  <cwpline.mind.ack.yes.joker.1>乐意效劳！</cwpline.mind.ack.yes.joker.1>
+  <cwpline.mind.ack.yes.joker.2>马上到，船长大人！</cwpline.mind.ack.yes.joker.2>
+  <cwpline.mind.ack.yes.fearful.1>好、好的。</cwpline.mind.ack.yes.fearful.1>
+  <cwpline.mind.ack.yes.fearful.2>我、我会去的。</cwpline.mind.ack.yes.fearful.2>
+  <cwpline.mind.ack.yes.crazy.1>好耶！</cwpline.mind.ack.yes.crazy.1>
+  <cwpline.mind.ack.yes.crazy.2>哈！就等这句！</cwpline.mind.ack.yes.crazy.2>
+  <cwpline.mind.ack.yes.neutral.1>收到。</cwpline.mind.ack.yes.neutral.1>
+  <cwpline.mind.ack.yes.neutral.2>知道了。</cwpline.mind.ack.yes.neutral.2>
+  <cwpline.mind.ack.feared.professional.1>[room] 有敌人……明白，我会小心。</cwpline.mind.ack.feared.professional.1>
+  <cwpline.mind.ack.feared.professional.2>了解，进 [room] 前我会先确认。</cwpline.mind.ack.feared.professional.2>
+  <cwpline.mind.ack.feared.laid-back.1>[room] 有怪耶……好吧。</cwpline.mind.ack.feared.laid-back.1>
+  <cwpline.mind.ack.feared.laid-back.2>唉，[room]，好啦。</cwpline.mind.ack.feared.laid-back.2>
+  <cwpline.mind.ack.feared.rude.1>[room] 有怪还叫我去？……好啦。</cwpline.mind.ack.feared.rude.1>
+  <cwpline.mind.ack.feared.rude.2>啧，[room]，行。</cwpline.mind.ack.feared.rude.2>
+  <cwpline.mind.ack.feared.tough.1>[room] 有敌人？正好。</cwpline.mind.ack.feared.tough.1>
+  <cwpline.mind.ack.feared.tough.2>我去 [room]，让它们来。</cwpline.mind.ack.feared.tough.2>
+  <cwpline.mind.ack.feared.joker.1>[room]？那里有怪耶……好，我去当诱饵。</cwpline.mind.ack.feared.joker.1>
+  <cwpline.mind.ack.feared.joker.2>去 [room] 喔……记得帮我写遗书。</cwpline.mind.ack.feared.joker.2>
+  <cwpline.mind.ack.feared.fearful.1>一定要我去 [room] 吗……是。</cwpline.mind.ack.feared.fearful.1>
+  <cwpline.mind.ack.feared.fearful.2>[room] 有怪……好、好吧，我去。</cwpline.mind.ack.feared.fearful.2>
+  <cwpline.mind.ack.feared.crazy.1>[room] 有怪？太棒了！</cwpline.mind.ack.feared.crazy.1>
+  <cwpline.mind.ack.feared.crazy.2>[room]！我来了！</cwpline.mind.ack.feared.crazy.2>
+  <cwpline.mind.ack.feared.neutral.1>一定要我去吗……是。</cwpline.mind.ack.feared.neutral.1>
+  <cwpline.mind.ack.feared.neutral.2>[room] 有敌人……好，我去。</cwpline.mind.ack.feared.neutral.2>
+</infotexts>

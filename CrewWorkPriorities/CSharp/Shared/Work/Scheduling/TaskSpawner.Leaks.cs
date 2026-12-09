@@ -110,7 +110,7 @@ namespace CrewWorkPriorities
         public static void FixLeaksValidPostfix(Gap gap, Character character, ref bool __result)
         {
             if (__result && Config.IsAuthority && (HeldFor(character, gap) || FireSafety.LeakInFire(gap, character) || SealGuard.Denies(character, gap) || WeldReach.Denies(character, gap) ||
-                !Dispatch.MaySealAt(character, gap))) { __result = false; }
+                !Dispatch.MaySealAt(character, gap) || Roster.TetherBlocks(character, gap.FlowTargetHull ?? gap.linkedTo.OfType<Hull>().FirstOrDefault()))) { __result = false; }
         }
     }
 }

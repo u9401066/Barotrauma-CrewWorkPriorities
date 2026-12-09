@@ -89,6 +89,8 @@ namespace CrewWorkPriorities
         private static void Check(string name, bool ok, string detail = "")
         {
             if (ok) { pass++; } else { fail++; }
+            // 2.21.0: cwp_board check (DevTest.LiveCheck) prints only the failures.
+            if (ok && liveRun) { return; }
             Log($"{(ok ? "通過" : "失敗")}：{name}{(detail.Length > 0 ? $"（{detail}）" : "")}", ok ? Color.LightGreen : Color.Red);
         }
 
@@ -178,6 +180,8 @@ namespace CrewWorkPriorities
                 CoverRoundChecks();
                 // 2.20.7's turret planner on this sub and crew (DevTest.GunnerySmoke): arcs, arrival, sector, plan, duty.
                 GunnerySmoke(sub);
+                StationsSmoke(sub); // 2.21.0: the station kinds on the board (DevTest.StationsSmoke).
+                ReachSmoke(sub); // 2.21.0 g1: far fire on this sub's turrets and rounds (DevTest.ReachSmoke).
             }
             // medical.xml and the entries the medical rules depend on (DevTest.MedRules).
             MedicalSelfTest();
@@ -241,6 +245,14 @@ namespace CrewWorkPriorities
             CarrySmoke(); // 2.20.7's carry ledger on the bots of this round and what they carry (DevTest.CarrySmoke): claims, the lock, the bags.
             RodsSmoke(); // 2.20.7: every fuel rod and reactor present (DevTest.RodsSmoke): leftovers first, burn down, nothing burnable spent.
             RescueSmoke(); // 2.20.7: resuscitation, surgery for passengers, the mission's people (DevTest.RescueSmoke).
+            // 2.21.0: the crew work board, each package's own checks on this round's real crew, sub and content.
+            DomainSmoke(); // the pure rules on the live snapshot (DevTest.DomainSmoke)
+            BoardSmoke(); // feed, leases, executor bands, journal, switches (DevTest.BoardSmoke)
+            RosterSmoke(); // rows, players never assigned, claims as leases, PlayerWatch (DevTest.RosterSmoke)
+            SweepSmoke(); // every site asking Roster.Free (DevTest.SweepSmoke)
+            CareSmoke(); // the medical kinds and g2 (DevTest.CareSmoke)
+            MindsSmoke(); // traits, strength 0, floors, lines (DevTest.MindsSmoke)
+            FuelWardenSmoke(); // the reactor warden and g3 (DevTest.FuelWardenSmoke)
             Log($"自我測試：通過 {pass}、失敗 {fail}", fail == 0 ? Color.LightGreen : Color.Red);
         }
     }

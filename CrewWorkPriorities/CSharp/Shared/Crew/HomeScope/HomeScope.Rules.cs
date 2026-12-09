@@ -144,6 +144,12 @@ namespace CrewWorkPriorities
         internal static bool MaySalvage(HomePlace origin) => origin != HomePlace.Station;
 
         /// <summary>
+        /// A thing of one home place lies in the other (2.21.0 g5: it gets its saved origin tag at the undock, and the
+        /// departure says so); what came from away, or lies away, is nobody's to bring back.
+        /// </summary>
+        internal static bool Lent(HomePlace record, HomePlace lying) => record != HomePlace.Away && lying != HomePlace.Away && record != lying;
+
+        /// <summary>
         /// The record an item keeps when someone takes it (null: none). Its own record sticks; else the record of what it
         /// sits in (a tank out of a station mask); a move within the taker's own inventory, or a thing that was only
         /// just made, gets none; from a crew member's hands (<paramref name="fromCarrier"/>) it is the sub's (they carried

@@ -17,7 +17,7 @@ Barotrauma uploads through its own menu with the Steam account the game runs und
    attribute into the repository's `filelist.xml` and commit it, so later updates go to the same item.
    (`tools/sync-from-game.ps1` also works if the repository has no newer changes.)
 5. Test the upload: on a save without the local copy (or rename `LocalMods/CrewWorkPriorities` temporarily), subscribe,
-   enable LuaCs + the workshop copy, start a round, look for `[CWP] 已載入設定 … 51/51 段模組設定` and `[CWP 相容]`.
+   enable LuaCs + the workshop copy, start a round, look for `[CWP] 已載入設定 … 75/76 段模組設定` and `[CWP 相容]`.
 
 ## Screenshots worth adding (F12 in Steam)
 

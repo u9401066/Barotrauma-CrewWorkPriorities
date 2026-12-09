@@ -78,7 +78,22 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>From the first-aid target check, once it said yes: whether this managed bot really goes.</summary>
-        internal static bool Allow(Character rescuer, Character patient)
+        internal static bool Allow(Character rescuer, Character patient) => Verdict(rescuer, patient, quiet: false);
+
+        /// <summary>
+        /// The same verdict without its side effects (no log line, no loan asked for, nothing cached): 2.21.0's caregiver
+        /// order asks it for every crew member and patient once a second (Patients.Board).
+        /// </summary>
+        internal static bool Allows(Character rescuer, Character patient) => Verdict(rescuer, patient, quiet: true);
+
+        /// <summary>2.21.0: a Treat lease was granted to <paramref name="rescuer"/>: the pause after it gave up on <paramref name="patient"/> ends now (the board's back-off replaces it).</summary>
+        internal static void ClearWait(Character rescuer, Character patient)
+        {
+            waitUntil.Remove((rescuer, patient));
+            cache.Remove((rescuer, patient));
+        }
+
+        private static bool Verdict(Character rescuer, Character patient, bool quiet)
         {
             if (!Settings.Enabled || rescuer == null || patient == null || patient.IsDead) { return true; }
             // Down or out of breath: CPR and dragging need no item; nor does Neurotrauma's respiratory or cardiac arrest at any
@@ -95,6 +110,7 @@ namespace CrewWorkPriorities
             }
             if (!cache.TryGetValue(key, out var known) || now - known.At > CacheTime || Watch.EndedAfter(patient, known.At))
             {
+                if (quiet) { return Usable(rescuer, patient); }
                 known = (now, CanGive(rescuer, patient, out string across));
                 if (cache.Count > 512) { cache.Clear(); }
                 cache[key] = known;
@@ -148,6 +164,45 @@ namespace CrewWorkPriorities
             return false;
         }
 
+        /// <summary>Something that would help now is carried or may be taken aboard (<see cref="CanGive"/> without asking for a loan).</summary>
+        private static bool Usable(Character rescuer, Character patient)
+        {
+            var usable = new Dictionary<Identifier, float>();
+            // A probe for every bot and patient: the life-savers' "goes for them first" line is the real rescuer's, not this.
+            Resuscitation.Probing++;
+            try { MedicalKnowledge.Lookup(patient.CharacterHealth, usable, rescuer, null); }
+            finally { Resuscitation.Probing--; }
+            return usable.Any(p => p.Value > 0f && Reachable(p.Key, rescuer, patient));
+        }
+
+        /// <summary>
+        /// 2.21.0 g2: the nearest item of <paramref name="ids"/> the rescuer may take where the treatment happens, not in
+        /// anyone's hands (null: none): where the CPR runner or the rescuer itself would fetch the life-saver from.
+        /// </summary>
+        internal static Item NearestTakeable(IReadOnlyCollection<Identifier> ids, Character rescuer, Character patient)
+        {
+            if (rescuer == null || ids == null || ids.Count == 0) { return null; }
+            RefreshAboard();
+            var (side, consumer) = Where(rescuer, patient);
+            Item best = null;
+            float bestDistance = float.MaxValue;
+            foreach (var id in ids)
+            {
+                if (!aboard.TryGetValue(id, out var items)) { continue; }
+                bool own = items.Any(i => i.GetRootInventoryOwner() is not Character && MayTake(i, rescuer, side, consumer, true));
+                foreach (var item in items)
+                {
+                    if (item.GetRootInventoryOwner() is Character || !MayTake(item, rescuer, side, consumer, own)) { continue; }
+                    float d = Microsoft.Xna.Framework.Vector2.DistanceSquared(item.WorldPosition, (patient ?? rescuer).WorldPosition);
+                    if (d < bestDistance)
+                    {
+                        bestDistance = d;
+                        best = item;
+                    }
+                }
+            }
+            return best;
+        }
         /// <summary>
         /// With our station joined: what would help that lies on the other side of the dock, out of the treatment's reach
         /// (the station's own, <see cref="MedicalKnowledge.StationStock"/>, for a patient on the sub; the crew's for one in
@@ -182,7 +237,9 @@ namespace CrewWorkPriorities
                 if (value <= 0f || !aboard.TryGetValue(id, out var items)) { continue; }
                 if (!items.Any(i => i.GetRootInventoryOwner() is Character holder && holder != rescuer && holder != patient && Patients.IsCrew(holder) && !holder.IsDead)) { continue; }
                 string name = ItemPrefab.Prefabs.TryGet(id, out var prefab) ? prefab.Name.Value : id.Value;
-                Lending.Request(rescuer, $"med{id}", name, i => i.Prefab.Identifier == id && i.Condition > 0f, Timing.TotalTime);
+                // 2.21.0 g2: a life-saver is asked for in a fight too (Lending's life flag), with the CPR runner on.
+                bool life = Resuscitation.Settings.Runner && Resuscitation.IsLifeSaver(id, patient);
+                Lending.Request(rescuer, $"med{id}", name, i => i.Prefab.Identifier == id && i.Condition > 0f, Timing.TotalTime, life: life);
                 return;
             }
         }

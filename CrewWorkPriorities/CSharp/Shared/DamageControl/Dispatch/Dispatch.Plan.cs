@@ -107,12 +107,12 @@ namespace CrewWorkPriorities
         /// <summary>
         /// Can take the job at all: welds for the leaks (and has one of the job's rooms from the seal guard), runs pumps, is
         /// the reactor's picked hand, can repair the device (skill above 0); and isn't kept off it (unarmed, a hostile in
-        /// the device's room).
+        /// the device's room; 2.21.0: beyond a tethered bot's leash, which is the only bar a sealing or pumping job can have).
         /// </summary>
         private static bool Qualifies(Hand hand, Job job) => job.Duty switch
         {
-            Duty.Seal => hand.Welds && (hand.Allotted?.Invoke(job) ?? true),
-            Duty.Pumps => hand.Pumps,
+            Duty.Seal => hand.Welds && (hand.Allotted?.Invoke(job) ?? true) && !(hand.Barred?.Invoke(job) ?? false),
+            Duty.Pumps => hand.Pumps && !(hand.Barred?.Invoke(job) ?? false),
             Duty.Power => (job.Designated ? hand.Designated : (hand.Skill?.Invoke(job) ?? 0.5f) > 0f) && !(hand.Barred?.Invoke(job) ?? false),
             _ => (hand.Skill?.Invoke(job) ?? 0.5f) > 0f && !(hand.Barred?.Invoke(job) ?? false)
         };

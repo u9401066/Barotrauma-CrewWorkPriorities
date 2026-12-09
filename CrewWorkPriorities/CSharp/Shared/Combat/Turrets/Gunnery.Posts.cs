@@ -60,7 +60,15 @@ namespace CrewWorkPriorities
             if (posts.Count <= target) { excessSince = double.NaN; }
             else if (double.IsNaN(excessSince)) { excessSince = now; }
             bool release = DamageControl.Level >= 2 || (!double.IsNaN(excessSince) && now - excessSince >= ReleaseDelay);
-            if (Settings.Plan) { PlanPosts(mainSub, prefab, now, crew, hot, wanted, target, release); }
+            // 2.21.0: one Gun offer per wanted turret and the damage-control reserve on the work board (computed, logged; the
+            // planner below stays the solver). With the Gun kind on it drafts through the roster and asks for leases.
+            PublishGuns(hot, wanted, now);
+            PublishReserve(reserve);
+            if (Settings.Plan)
+            {
+                WorkBoard.Guard(WorkKind.Gun, () => PlanPosts(mainSub, prefab, now, crew, hot, wanted, target, release, board: true),
+                    () => PlanPosts(mainSub, prefab, now, crew, hot, wanted, target, release, board: false));
+            }
             else { GreedyPosts(mainSub, prefab, now, crew, hot, wanted, target, release); }
             Reserve = Math.Max(0, crew.Count - posts.Count);
         }
@@ -113,7 +121,7 @@ namespace CrewWorkPriorities
                 failed[gun.Item] = now + FailCooldown;
                 return false;
             }
-            manager.Objectives.RemoveAll(o => o != created && o != watch && o is AIObjectiveOperateItem op && op.Component is Turret);
+            DropTurretTasks(bot, manager, created, watch);
             posts[bot] = new Post { Gun = gun, Objective = created };
             postObjectives.Add(created);
             Drafted(bot, now);
@@ -223,10 +231,18 @@ namespace CrewWorkPriorities
         private static bool OpenGun(Gun g, double now) => !g.Item.Removed && g.Item.Condition > 0f && !Taken(g, null) && !TurretAmmo.IsDry(g.Item) &&
             !(failed.TryGetValue(g.Item, out double until) && now < until);
 
-        /// <summary>A player, or a bot that is ordered or not managed, at the turret's controls.</summary>
-        private static bool Taken(Gun gun, Character except) => Character.CharacterList.Any(c =>
-            c != except && !c.IsDead && c.IsAnySelectedItem(gun.Controller.Item) &&
-            (!c.IsBot || !Config.IsManagedBot(c) || (ManagerOf(c) is AIObjectiveManager m && m.IsOrder(m.CurrentObjective))));
+        /// <summary>
+        /// A player, or a bot that is ordered or not managed, at the turret's controls. 2.21.0 with the Gun kind on: the
+        /// players through PlayerWatch (one definition, with its grace after they walk away).
+        /// </summary>
+        private static bool Taken(Gun gun, Character except)
+        {
+            bool board = GunOn;
+            if (board && PlayerAtGun(gun) is Character player && player != except) { return true; }
+            return Character.CharacterList.Any(c =>
+                c != except && !c.IsDead && c.IsAnySelectedItem(gun.Controller.Item) && !(board && PlayerWatch.IsHuman(c)) &&
+                (!c.IsBot || !Config.IsManagedBot(c) || (ManagerOf(c) is AIObjectiveManager m && m.IsOrder(m.CurrentObjective))));
+        }
 
         /// <summary>
         /// The turret task fell through. Out of ammo it was vanilla giving up after a failed reload (not the way there);
@@ -244,6 +260,7 @@ namespace CrewWorkPriorities
             if (!posts.TryGetValue(bot, out var post)) { return; }
             posts.Remove(bot);
             postObjectives.Remove(post.Objective);
+            Drop(ref post.Lease, LeaseEnd.Released, reason ?? "崗位解除");
             // In combat the turret task stays only at the profile's own gunnery priority; otherwise it goes.
             var entry = Config.GetProfile(bot)?.Find(post.Objective, out _);
             bool keep = WorldState.InCombat && entry != null && TaskSpawner.IsActive(entry);
@@ -254,6 +271,8 @@ namespace CrewWorkPriorities
         private static void ReleasePosts(string reason)
         {
             if (Settings.Plan) { ReturnToWatch(); }
+            ResolveGuns();
+            PublishReserve(0);
             if (posts.Count == 0) { return; }
             foreach (var bot in posts.Keys.ToList()) { ReleasePost(bot, null); }
             Reserve = 0;

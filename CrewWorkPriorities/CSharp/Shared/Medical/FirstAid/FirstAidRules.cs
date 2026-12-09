@@ -146,14 +146,16 @@ namespace CrewWorkPriorities
                 bool serious = Triage.Serious(target);
                 // The room counts as unsafe only for flames next door that reach into it, not where the patient is (FireSafety).
                 bool reachOnly = !ordered && FireSafety.SafeButForReach(humanAI, target);
+                // 2.21.0: the Treat lease's holder (work board on) goes whatever the profile and the pile-on rule say (Patients.Treat).
+                bool leased = Patients.LeasedTo(character, target);
                 if (!character.IsMedic && !ordered)
                 {
-                    if (Config.GetProfile(character)?.FirstAid != true) { return; }
+                    if (!leased && Config.GetProfile(character)?.FirstAid != true) { return; }
                     WorldState.Refresh();
                     // The acting medic treats like a medic; other helpers leave patients to it. Not halfway to a treatment bed
                     // (Surgery): the patient would be dropped where they are (run 133: across the medbay hatch); the medic
                     // takes over by the bed.
-                    if (character != WorldState.ActingMedic && !Surgery.Dragging(character, target) &&
+                    if (!leased && character != WorldState.ActingMedic && !Surgery.Dragging(character, target) &&
                         (MedicDuty.HasFreeMedicFor(target, character) ||
                         // Don't pile on: one helper per patient (stable tie-break by ID so two helpers don't both back off).
                         Character.CharacterList.Any(c => c != character && c != target && c.AIController is HumanAIController other &&
@@ -229,6 +231,10 @@ namespace CrewWorkPriorities
                 // station's watch and cap (HomeScope's gate); someone down, out of breath or critical goes first anywhere.
                 if (__result && Config.IsAuthority && character != null && character != target && HomeScope.Station != null && target?.CurrentHull?.Submarine is Submarine where &&
                     where == HomeScope.Station && !HomeScope.MayWorkAt(character, where, HomeWork.Rescue, LifeCritical(target))) { __result = false; }
+                // 2.21.0: the reactor warden stays within its leash, except for a life with a clock (Board/Roster).
+                if (__result && Config.IsAuthority && character != null && character != target && Roster.TetherBlocks(character, target?.CurrentHull, LifeCritical(target))) { __result = false; }
+                // 2.21.0: with the work board's Treat on, only the leased patient, itself, a life nobody holds or one in its room (Patients.Treat).
+                if (__result && Config.IsAuthority && character != null && character != target && !Patients.TreatAllows(character, target)) { __result = false; }
             }
             catch (Exception e) { ModLog.Error("RescueGate.Allow", e); }
         }

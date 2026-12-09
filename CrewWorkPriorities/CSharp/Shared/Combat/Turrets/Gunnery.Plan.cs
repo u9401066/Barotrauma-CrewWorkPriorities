@@ -26,14 +26,24 @@ namespace CrewWorkPriorities
         private static List<Character> planBots = new List<Character>();
         private static List<PlanGun> planGunViews = new List<PlanGun>();
         private static List<PlanHand> planHands = new List<PlanHand>();
-        private static int planSeats;
+        private static int planSeats, planHolders;
         private static int[] planResult = Array.Empty<int>();
 
         /// <summary>For the smoke check: the last battle-station plan as it was made (turrets, bots, views, seats, result).</summary>
         internal static (IReadOnlyList<Gun> Guns, IReadOnlyList<Character> Bots, IReadOnlyList<PlanGun> GunViews, IReadOnlyList<PlanHand> Hands, int Seats, int[] Result) LastPlan =>
             (planGuns, planBots, planGunViews, planHands, planSeats, planResult);
 
-        private static void PlanPosts(Submarine mainSub, OrderPrefab prefab, double now, List<Character> crew, List<Gun> hot, List<Gun> wanted, int target, bool release)
+        /// <summary>For the smoke check (2.21.0): how many of the last plan's bots held a post already (they come first).</summary>
+        internal static int LastPlanHolders => planHolders;
+
+        /// <summary>
+        /// The plan of this update and its differences applied. <paramref name="board"/> (2.21.0, the Gun kind on): who may be
+        /// drafted is asked of the roster too (Life/Ship leases, tethers, reflexes) and a damage-control standby is never
+        /// drafted; drafting a bot also costs what its current lease is worth (Support 10 s, Upkeep 4, Chore 1) and its mind's
+        /// term; a turret beyond a tethered bot's leash is out of its reach; a parked post pins nothing; every new seat asks
+        /// for its lease first (refused: the next hand at the next update; every hand declined: the least unwilling is drafted).
+        /// </summary>
+        private static void PlanPosts(Submarine mainSub, OrderPrefab prefab, double now, List<Character> crew, List<Gun> hot, List<Gun> wanted, int target, bool release, bool board)
         {
             var cand = new List<Gun>();
             foreach (var g in wanted.Concat(posts.Values.Select(p => p.Gun)))
@@ -56,17 +66,31 @@ namespace CrewWorkPriorities
             {
                 if (bots.Count >= MaxPlanHands) { break; }
                 bots.Add(bot);
-                hands.Add(new PlanHand(bot.GetSkillLevel(WeaponsSkill), cand.IndexOf(post.Gun), Held(bot, post.Gun, Warm(post.Gun, now), now), 0f, Walks(bot, cand, now)));
+                // 2.21.0: a post the board parked (its gunner called away) pins nothing and costs a draft like anyone's.
+                bool parked = board && Parked(post.Lease);
+                hands.Add(new PlanHand(bot.GetSkillLevel(WeaponsSkill), cand.IndexOf(post.Gun), !parked && Held(bot, post.Gun, Warm(post.Gun, now), now),
+                    parked ? DraftBase + LeaseSeconds(Leases.Of(bot)) : 0f, Walks(bot, cand, now, board)));
             }
             int holders = bots.Count;
             // The medic only on a crew with no other hands and nobody needing a medic (as for the greedy posts).
             bool medics = MedicMayMan(crew.Count(c => !WorldState.IsCaregiver(c)), SeriousPatient());
-            var free = crew.Where(c => !posts.ContainsKey(c) && (medics || !WorldState.IsCaregiver(c)) && Draftable(c))
-                .Select(c => (Bot: c, Draft: DraftCost(c), Walk: Walks(c, cand, now)))
-                .Where(x => x.Walk.Any(w => !float.IsPositiveInfinity(w)))
+            // 2.21.0: the damage reserve's holders count only while the others fill the seats. The reserve is 2.20.7's number
+            // (already out of the target), not a person: short of hands, its holder is drafted and the reserve passes on.
+            bool Eligible(Character c) => !posts.ContainsKey(c) && (medics || !WorldState.IsCaregiver(c));
+            bool reserveOk = board && holders + crew.Count(c => Eligible(c) && BoardFree(c, "Gunnery.Plan")) < target;
+            var all = crew.Where(c => Eligible(c) && (board ? BoardFree(c, "Gunnery.Plan", reserveOk) : Draftable(c)))
+                .Select(c =>
+                {
+                    var walk = Walks(c, cand, now, board);
+                    float draft = board ? BoardDraft(c, cand, walk, minds: true) : DraftCost(c);
+                    return (Bot: c, Draft: draft, Base: walk, Walk: board ? Masked(c, cand, walk, now) : walk);
+                })
+                .Where(x => !float.IsPositiveInfinity(x.Draft) && x.Base.Any(w => !float.IsPositiveInfinity(w)))
+                .ToList();
+            var free = all.Where(x => x.Walk.Any(w => !float.IsPositiveInfinity(w)))
                 .OrderBy(x => x.Draft + x.Walk.Min())
                 .Take(Math.Max(0, MaxPlanHands - holders));
-            foreach (var (c, draft, walk) in free)
+            foreach (var (c, draft, _, walk) in free)
             {
                 bots.Add(c);
                 int at = cand.FindIndex(g => g.Gunner == c || c.IsAnySelectedItem(g.Controller.Item));
@@ -75,12 +99,14 @@ namespace CrewWorkPriorities
             int seats = release ? target : Math.Max(target, posts.Count);
             var plan = AssignSeats(views, hands, seats, Settings.SwitchCost);
             (planGuns, planBots, planGunViews, planHands, planSeats, planResult) = (cand, bots, views, hands, seats, plan);
+            planHolders = holders;
             int had = posts.Count, kept = 0;
             for (int i = 0; i < holders; i++)
             {
                 if (plan[i] >= 0) { kept++; continue; }
                 int at = hands[i].Target;
                 ReleasePost(bots[i], DamageControl.Level >= 2 ? "危急損管，人手轉去搶修" : at < 0 || !views[at].Open ? "砲塔不能用了"
+                    : board && posts.TryGetValue(bots[i], out var gone) && Parked(gone.Lease) ? $"被叫去做別的（{Managed.Describe(ManagerOf(bots[i])?.CurrentObjective)}）"
                     : seats < had ? (DamageControl.Active ? "要損管，人手轉去修" : "砲塔威脅降低") : "換人：別的砲手更近或更強");
             }
             for (int i = 0; i < holders; i++)
@@ -97,12 +123,15 @@ namespace CrewWorkPriorities
                 if (plan[i] < 0) { continue; }
                 var bot = bots[i];
                 var gun = cand[plan[i]];
-                if (!AddPost(bot, gun, prefab, now)) { continue; }
                 string seat = hands[i].Target == plan[i] ? "已經在那座" : $"走約 {hands[i].Walk[plan[i]]:0} 秒";
+                if (board) { DropReserve(bot, "人手不夠，先上砲"); }
+                if (!Seat(bot, gun, prefab, now, board, $"{SeatWhy(gun, hot)}，{seat}", draft: false)) { continue; }
                 Log($"[CWP] 戰鬥崗位：{bot.Name}（武器 {bot.GetSkillLevel(WeaponsSkill):0}）→ {gun.Name}（{SeatWhy(gun, hot)}，{seat}）" +
                     $"｜可用 {crew.Count} 人，要上砲 {seats} 座（有敵蹤的砲塔 {wanted.Count}、已在崗位 {kept}），留 {Math.Max(0, crew.Count - seats)} 人{ReserveWhy()}", Color.Orange);
                 SayPost(bot, gun, mainSub);
             }
+            // 2.21.0: a wanted turret every feasible hand declined gets the least unwilling one (the draft floor).
+            if (board && posts.Count < seats) { DraftFloor(mainSub, prefab, now, cand, views, all.Select(x => (x.Bot, x.Draft, x.Base)).ToList(), hot); }
             // The plan never gives a turret two posts; should it happen anyway, say so (in the log of a play session).
             var doubled = posts.GroupBy(p => p.Value.Gun).FirstOrDefault(g => g.Count() > 1);
             if (doubled != null) { Note($"[CWP 射界] 規劃錯誤：{doubled.Key.Name} 有 {doubled.Count()} 個崗位（{string.Join("、", doubled.Select(p => p.Key.Name))}）", Color.Red); }
@@ -120,11 +149,19 @@ namespace CrewWorkPriorities
         /// <summary>A post's turret that was worth keeping (hot, or wanted with no hot turret unmanned) less than ColdTime ago (hostiles circle in and out of the arcs).</summary>
         private static bool Warm(Gun g, double now) => posts.Values.Any(p => p.Gun == g && (double.IsNaN(p.ColdSince) || now - p.ColdSince < ColdTime));
 
-        /// <summary>Walking seconds from the bot to each turret; infinity where it can't use it.</summary>
-        private static float[] Walks(Character bot, List<Gun> cand, double now)
+        /// <summary>
+        /// Walking seconds from the bot to each turret; infinity where it can't use it, and (2.21.0, <paramref name="board"/>)
+        /// where the turret is beyond a tethered bot's leash (the reactor warden is never posted far from the reactor).
+        /// </summary>
+        private static float[] Walks(Character bot, List<Gun> cand, double now, bool board = false)
         {
             var walk = new float[cand.Count];
-            for (int i = 0; i < cand.Count; i++) { walk[i] = Usable(cand[i], bot, now) ? Walk(bot, cand[i]) : float.PositiveInfinity; }
+            for (int i = 0; i < cand.Count; i++)
+            {
+                walk[i] = !Usable(cand[i], bot, now) ? float.PositiveInfinity
+                    : board && Roster.TetherWhyNot(bot, GunNeed(SiteOf(cand[i]))) != null ? float.PositiveInfinity
+                    : Walk(bot, cand[i]);
+            }
             return walk;
         }
 
@@ -147,10 +184,23 @@ namespace CrewWorkPriorities
         /// For the smoke check: the plan's view of these bots for these turrets as the live plan builds it (skill, the turret
         /// each one's task points at now, walking seconds, what drafting it costs; not held).
         /// </summary>
-        internal static List<PlanHand> HandsFor(IReadOnlyList<Character> bots, List<Gun> cand, double now) =>
-            bots.Select(c => new PlanHand(c.GetSkillLevel(WeaponsSkill),
-                posts.TryGetValue(c, out var p) ? cand.IndexOf(p.Gun) : cand.FindIndex(g => g.Gunner == c || c.IsAnySelectedItem(g.Controller.Item)),
-                false, posts.ContainsKey(c) ? 0f : DraftCost(c), Walks(c, cand, now))).ToList();
+        internal static List<PlanHand> HandsFor(IReadOnlyList<Character> bots, List<Gun> cand, double now) => HandsFor(bots, cand, now, GunOn, minds: true);
+
+        /// <summary>
+        /// The same, choosing the costs (2.21.0): <paramref name="board"/> the board's (lease seconds, tether), else 2.20.7's;
+        /// <paramref name="minds"/> with the minds' term in the draft (the smoke check compares both at strength 0).
+        /// </summary>
+        internal static List<PlanHand> HandsFor(IReadOnlyList<Character> bots, List<Gun> cand, double now, bool board, bool minds) =>
+            bots.Select(c =>
+            {
+                var walk = Walks(c, cand, now, board);
+                float draft = posts.ContainsKey(c) ? 0f : board ? BoardDraft(c, cand, walk, minds) : DraftCost(c);
+                // A bot on Life or Ship work can't be drafted at all: no turret is within its reach.
+                if (float.IsPositiveInfinity(draft)) { (draft, walk) = (0f, walk.Select(_ => float.PositiveInfinity).ToArray()); }
+                return new PlanHand(c.GetSkillLevel(WeaponsSkill),
+                    posts.TryGetValue(c, out var p) ? cand.IndexOf(p.Gun) : cand.FindIndex(g => g.Gunner == c || c.IsAnySelectedItem(g.Controller.Item)),
+                    false, draft, walk);
+            }).ToList();
 
         /// <summary>For the smoke check: walking seconds from the bot to the turret as the plan counts them.</summary>
         internal static float WalkSeconds(Character bot, Gun g) => Walk(bot, g);

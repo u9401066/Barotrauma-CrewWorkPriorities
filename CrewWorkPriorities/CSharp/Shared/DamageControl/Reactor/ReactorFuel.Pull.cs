@@ -75,6 +75,12 @@ namespace CrewWorkPriorities
         private static string HoldReason(Watch watch, Item worn)
         {
             if (!Settings.Wait || worn == null || worn.Removed || worn.Condition <= 0f || !watch.Container.Inventory.Contains(worn)) { return null; }
+            // 2.21.0: with a warden on this reactor the swap waits for the swap point at the burn now, in condition points.
+            if (Fixes && WardenAt(watch.Item) != null)
+            {
+                float burn = FuelClock.BurnNow(Exempt(watch.Item) ? 0f : watch.Reactor.FissionRate, Consumption(watch.Reactor));
+                return FuelClock.SwapNow(worn.Condition, burn, Settings.LastSwapAt) ? null : $"在旁邊等 {worn.Name} 燒到剩約 {Settings.LastSwapAt:0} 秒再換（剩 {worn.ConditionPercentage:0.#}%）";
+            }
             // Not burning, or no burn measured (docked where rods don't burn, a reactor just switched on): nothing to wait for.
             if (watch.Rate <= 0f) { return null; }
             float condition = worn.ConditionPercentage;

@@ -31,6 +31,12 @@ namespace CrewWorkPriorities
             public static bool Mission = true;
             /// <summary>A medic saving an urgent patient isn't sent to a gun (unless under attack with nobody else to man one).</summary>
             public static bool HoldGuns = true;
+            /// <summary>2.21.0 g2: a lone rescuer stays at CPR while a crewmate brings the life-saver (and a delivered one beats CPR's score); false: 2.20.7 (the rescuer walks for it).</summary>
+            public static bool Runner = true;
+            /// <summary>Seconds of its own walk to the life-saver and back under which the rescuer goes itself when nobody can run.</summary>
+            public static float FetchWithin = 15f;
+            /// <summary>Seconds the rescuer waits at CPR for an answer to its call before it goes itself.</summary>
+            public static float CallWait = 20f;
 
             public static void Load(SectionReader r)
             {
@@ -39,6 +45,9 @@ namespace CrewWorkPriorities
                 Watch = r.Float("watch", 10f, 0f, 120f);
                 Mission = r.Bool("mission", true);
                 HoldGuns = r.Bool("holdguns", true);
+                Runner = r.Bool("runner", true);
+                FetchWithin = r.Float("fetchwithin", 15f, 0f, 60f);
+                CallWait = r.Float("callwait", 20f, 0f, 60f);
             }
         }
 
@@ -60,6 +69,8 @@ namespace CrewWorkPriorities
             ResetCare();
             ResetWatch();
             ResetMission();
+            ResetRunner();
+            Patients.ResetBoard();
             MedicDuty.Reset();
         }
 
@@ -73,6 +84,9 @@ namespace CrewWorkPriorities
             SampleCare(now);
             if (Settings.Watch > 0f) { WatchPatients(now); }
             if (Settings.Mission) { MissionBrief(now); }
+            // 2.21.0: the medical kinds on the work board (Patients.Board) and the CPR runner's requests (Resuscitation.Runner).
+            Patients.PublishCare(now);
+            RunnerTick(now);
         }
 
         /// <summary>In cardiac arrest (Neurotrauma), not paused in a stasis bag (which adds an arrest every update).</summary>
@@ -108,7 +122,7 @@ namespace CrewWorkPriorities
 
         /// <summary>For cwp_status.</summary>
         internal static string Summary() =>
-            $"搶救：CPR {(Settings.Cpr ? "開" : "關")}、救命品優先 {(Settings.LifeFirst ? "開" : "關")}｜本回合替人 CPR {cprStarted} 次、說明為何沒救 {watchSaid} 次{MissionSummary()}";
+            $"搶救：CPR {(Settings.Cpr ? "開" : "關")}、救命品優先 {(Settings.LifeFirst ? "開" : "關")}｜本回合替人 CPR {cprStarted} 次、說明為何沒救 {watchSaid} 次{MissionSummary()}｜{RunnerSummary()}";
 
         private static string ItemName(Identifier id) => ItemPrefab.Prefabs.TryGet(id, out var p) ? p.Name.Value : id.Value;
     }

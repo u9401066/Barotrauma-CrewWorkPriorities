@@ -16,8 +16,11 @@ namespace CrewWorkPriorities
         {
             var manager = ManagerOf(bot);
             Managed.Add(manager, objective, new ManagedInfo(GearKind.Stock, what.Length > 24 ? what.Substring(0, 24) : what, Settings.Priority, Cond.Peace));
-            job = new Job { Bot = bot, Manager = manager, Objective = objective, What = what, Item = item, Since = now, Done = done };
+            var started = new Job { Bot = bot, Manager = manager, Objective = objective, What = what, Item = item, Since = now, Done = done };
+            job = started;
             failReason = fail;
+            RosterSweep.Claim(bot, ErrandSource.AmmoKeeper, bot.ID, $"彈藥庫存@{(what.Length > 16 ? what.Substring(0, 16) : what)}", "AmmoStock", WorkClass.Support,
+                item?.CurrentHull, objective, held: () => job == started, lapse: () => started.Lapsed = true);
             Log($"[CWP 彈藥庫存] {bot.Name}：{what}", Color.LightBlue);
             if (say != null && manager?.Objectives.Contains(objective) == true) { Speech.Say(bot, talk, Topic.AmmoStock, say, $"cwpstock{talk}", 60f); }
         }
@@ -30,7 +33,7 @@ namespace CrewWorkPriorities
             var o = job.Objective;
             bool alive = !job.Bot.Removed && !job.Bot.IsDead;
             bool present = job.Manager.Objectives.Contains(o);
-            if (alive && present && !o.IsCompleted && !o.Abandon && now - job.Since < JobLimit) { return; }
+            if (alive && present && !o.IsCompleted && !o.Abandon && now - job.Since < JobLimit && !job.Lapsed) { return; }
             if (present && !o.IsCompleted) { job.Manager.Objectives.Remove(o); }
             if (o.IsCompleted)
             {
@@ -40,7 +43,7 @@ namespace CrewWorkPriorities
             else
             {
                 string why = (o as AIObjectiveStockMove)?.Failure ?? (o as AIObjectiveMergeAmmo)?.Failure ?? failReason?.Invoke();
-                bool interrupted = why == null && (!WorldState.Holds(Cond.Peace) || DamageControl.Active || !alive || !present);
+                bool interrupted = why == null && (!WorldState.Holds(Cond.Peace) || DamageControl.Active || !alive || !present || (job.Lapsed && now - job.Since < JobLimit));
                 // Cool down what the trip failed on (the box, the loader or shelf it couldn't reach); a skipped merge, nothing.
                 var key = o switch
                 {
@@ -80,19 +83,18 @@ namespace CrewWorkPriorities
         {
             Character best = null;
             float bestScore = float.MinValue;
+            var need = FreeNeed.Legacy(Settings.Priority, FreeClaims.Gunner | FreeClaims.FireTeam | FreeClaims.Buddy | FreeClaims.Breach | FreeClaims.Rescuer | FreeClaims.Trip,
+                FreeFlags.MainSub, near?.CurrentHull, WorkClass.Support);
             foreach (var c in Character.CharacterList)
             {
-                if (!Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || !WorldState.IsAboard(c, mainSub)) { continue; }
-                if (c.AIController is not HumanAIController ai) { continue; }
+                if (!Config.IsManagedBot(c) || c.AIController is not HumanAIController ai) { continue; }
                 var manager = ai.ObjectiveManager;
-                if (Escort.HasActiveOrders(manager) || Gunnery.IsGunner(c) || FireFighting.IsAssigned(c) || BuddyAid.IsHelping(c) ||
-                    SelfRescue.IsBreaching(c) || OutsideRescue.IsRescuer(c))
-                {
-                    continue;
-                }
-                if (Managed.Active(manager, out _) != null) { continue; }
                 var current = manager.CurrentObjective;
-                if (current != null && current is not AIObjectiveIdle && current.Priority >= Settings.Priority) { continue; }
+                // 2.21: the common part through the roster.
+                bool legacy = WorldState.IsAvailable(c) && !Escort.HasActiveOrders(manager) && !Gunnery.IsGunner(c) && !FireFighting.IsAssigned(c) && !BuddyAid.IsHelping(c) &&
+                    !SelfRescue.IsBreaching(c) && !OutsideRescue.IsRescuer(c) && Managed.Active(manager, out _) == null &&
+                    !(current != null && current is not AIObjectiveIdle && current.Priority >= Settings.Priority);
+                if (!RosterSweep.Free(c, need, "AmmoStock.PickBot", legacy) || !WorldState.IsAboard(c, mainSub)) { continue; }
                 var profile = Config.GetProfile(c);
                 float score = (profile != null && profile.Tasks.Any(t => t.Order == LoadItems || t.Order == CleanupItems) ? 15f : 0f)
                     - (near == null ? 0f : Math.Min(Distance(c, near) / 100f, 25f))

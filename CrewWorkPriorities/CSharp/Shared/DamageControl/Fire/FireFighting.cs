@@ -17,7 +17,7 @@ namespace CrewWorkPriorities
     /// 2.20.6: home's fires, our station's too while it is joined (a fire is life-critical work wherever it is at home, so
     /// it is not held behind the sub's); <see cref="Active"/> keeps meaning a fire aboard the sub.
     /// </summary>
-    internal static class FireFighting
+    internal static partial class FireFighting
     {
         internal static Module Register() => new Module("滅火")
         {
@@ -98,9 +98,18 @@ namespace CrewWorkPriorities
             teams.Clear();
             lastFireTime = double.NegativeInfinity;
             wasBurning = teamComplete = healthyCandidate = subFire = stationFire = false;
+            ResetLeases();
         }
 
+        /// <summary>Once a second (Wiring): the burning rooms, the team, and (2.21.0, claims on) the team's leases.</summary>
         public static void Refresh()
+        {
+            RefreshTeam();
+            SyncLeases();
+        }
+
+        /// <summary>The 2.20.7 fire team: who knows which fire, how many it needs, who is added.</summary>
+        private static void RefreshTeam()
         {
             burning.Clear();
             float width = 0f;
@@ -143,7 +152,7 @@ namespace CrewWorkPriorities
             var fetchable = new HashSet<HomePlace>(Extinguishers.AtHome()
                 .Where(i => i.ConditionPercentage > 5f && i.GetRootInventoryOwner() is not Character).Select(i => HomeScope.PlaceOf(i.Submarine)));
             var added = Character.CharacterList
-                .Where(c => !assigned.Contains(c))
+                .Where(c => !assigned.Contains(c) && !LostLease(c))
                 .Select(c => (c, ok: IsCandidate(c, out bool primary), primary))
                 .Where(p => p.ok)
                 // The bot running an overheating reactor stays on it (that's what keeps relighting the fire).
@@ -244,12 +253,17 @@ namespace CrewWorkPriorities
         private static bool Eligible(Character c, out bool primary)
         {
             primary = false;
-            if (!c.IsBot || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || !HomeScope.IsAtHome(c)) { return false; }
-            // An extinguisher takes both hands (vanilla 1.15 won't let a one-handed bot fight a fire).
-            if (!WorldState.HasHands(c, both: true) || BloodBank.FetchingFor(c)) { return false; }
-            if (c.AIController is not HumanAIController ai || Escort.HasActiveOrders(ai.ObjectiveManager)) { return false; }
-            // A fire in the station is life-critical: during a departure recall only for a bot already in the station.
-            if (!burning.Any(h => Awareness.Knows(c, Awareness.Kind.Fire, h) && HomeScope.MayWorkAt(c, h.Submarine, HomeWork.Fire, lifeCritical: true))) { return false; }
+            if (!c.IsBot || !Config.IsManagedBot(c)) { return false; }
+            // 2.21.0: the common part through the roster (its old expression decides while the board is off); an extinguisher
+            // takes both hands (vanilla 1.15 won't let a one-handed bot fight a fire).
+            bool legacyFree = WorldState.IsAvailable(c) && HomeScope.IsAtHome(c) && WorldState.HasHands(c, both: true) &&
+                c.AIController is HumanAIController hai && !Escort.HasActiveOrders(hai.ObjectiveManager);
+            if (!Roster.Free(c, TeamNeed, "FireFighting.Eligible", legacyFree)) { return false; }
+            if (BloodBank.FetchingFor(c) || c.AIController is not HumanAIController) { return false; }
+            // A fire in the station is life-critical: during a departure recall only for a bot already in the station. 2.21.0: not
+            // a fire beyond a tethered bot's leash (the reactor warden; vanilla's own fire targets are kept within it too).
+            if (!burning.Any(h => Awareness.Knows(c, Awareness.Kind.Fire, h) && HomeScope.MayWorkAt(c, h.Submarine, HomeWork.Fire, lifeCritical: true) &&
+                !Roster.TetherBlocks(c, h))) { return false; }
             var entry = Config.GetProfile(c)?.Effective.FirstOrDefault(e => e.Order == ExtinguishFires);
             if (entry == null || !WorldState.Holds(entry.When)) { return false; }
             primary = TaskSpawner.IsActive(entry);

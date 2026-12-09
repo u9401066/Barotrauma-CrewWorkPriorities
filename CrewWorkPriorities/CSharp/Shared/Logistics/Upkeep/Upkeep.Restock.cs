@@ -30,6 +30,8 @@ namespace CrewWorkPriorities
             public AIObjective Objective;
             public bool Oxygen;
             public double Started;
+            /// <summary>2.21: its Errand lease expired (the bot hasn't been at it for the class's limit): given up like a timed-out carry.</summary>
+            public bool Lapsed;
         }
 
         /// <summary>A kind being filled up: from how many, how many moved so far, what it is.</summary>
@@ -158,7 +160,10 @@ namespace CrewWorkPriorities
                 var move = new AIObjectiveMoveItem(bot, item, manager, null, container) { DropIfFails = false, Equip = false };
                 Managed.Add(manager, move, new ManagedInfo(GearKind.Stock, $"補貨到哨站→{item.Name}", Settings.RestockPriority, Cond.None));
                 if (!manager.Objectives.Contains(move)) { return false; }
-                trip = new Trip { Bot = bot, Item = item, Cabinet = cabinet, Objective = move, Oxygen = line.Oxygen, Started = now };
+                var t = new Trip { Bot = bot, Item = item, Cabinet = cabinet, Objective = move, Oxygen = line.Oxygen, Started = now };
+                trip = t;
+                RosterSweep.Claim(bot, ErrandSource.Restock, item.ID, $"補貨到哨站@{item.Name}", "Upkeep", WorkClass.Upkeep, cabinet.CurrentHull, move,
+                    held: () => trip == t, lapse: () => t.Lapsed = true);
                 Log($"{bot.Name} 從船上搬 {item.Name}（{item.ConditionPercentage:0}%）到哨站的 {cabinet.Name}（哨站 {line.Have}/{line.Reserve}，船上 {line.SubSpares.Count} 個、留 {series[line.Oxygen].Keep}）", Color.LightBlue);
                 Speech.Say(bot, Talk.Chatter, Topic.Readiness, $"哨站的{item.Name}不夠了，我從船上搬過去。", "cwprestock", 300f, crew: true);
                 return true;
@@ -221,13 +226,16 @@ namespace CrewWorkPriorities
             var mainSub = Submarine.MainSub;
             foreach (var c in Character.CharacterList)
             {
-                if (!c.IsBot || c.IsDead || c.Removed || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || !WorldState.IsAboard(c, mainSub)) { continue; }
-                if (c.AIController is not HumanAIController ai || c.LockHands || WorldState.IsCaregiver(c)) { continue; }
+                if (!c.IsBot || c.IsDead || c.Removed || !Config.IsManagedBot(c) || c.AIController is not HumanAIController ai) { continue; }
                 var manager = ai.ObjectiveManager;
-                if (manager.CurrentOrder != null || manager.ForcedOrder != null || Escort.HasActiveOrders(manager) || overhauls.ContainsKey(c) || RoundHolds(c)) { continue; }
                 var current = manager.CurrentObjective;
-                if (current != null && current is not AIObjectiveIdle && current.Priority >= Settings.RestockPriority) { continue; }
-                if (Managed.Active(manager, out _) != null) { continue; }
+                // 2.21: the common part through the roster. The carry goes into our station: far work for a tethered bot.
+                bool legacy = WorldState.IsAvailable(c) && !WorldState.IsCaregiver(c) && !Escort.HasActiveOrders(manager) && Managed.Active(manager, out _) == null &&
+                    !(current != null && current is not AIObjectiveIdle && current.Priority >= Settings.RestockPriority);
+                var need = FreeNeed.Legacy(Settings.RestockPriority, FreeClaims.Caregiver | FreeClaims.Trip, FreeFlags.Far | FreeFlags.MainSub);
+                if (!RosterSweep.Free(c, need, "Upkeep.PickCarrier", legacy)) { continue; }
+                if (!WorldState.IsAboard(c, mainSub) || c.LockHands) { continue; }
+                if (manager.CurrentOrder != null || manager.ForcedOrder != null || overhauls.ContainsKey(c) || RoundHolds(c)) { continue; }
                 if (!item.IsInteractable(c) || Armory.IsLocked(item, c) || (item.Container != null && !item.Container.HasAccess(c))) { continue; }
                 if (HomeScope.WhyNotAt(c, HomeScope.Station, HomeWork.Upkeep, false, quiet: true) != null) { continue; }
                 float d = Vector2.Distance(c.WorldPosition, item.WorldPosition);
@@ -264,7 +272,7 @@ namespace CrewWorkPriorities
             }
             bool running = manager != null && manager.Objectives.Contains(t.Objective) && !t.Objective.Abandon && !t.Objective.IsCompleted &&
                 !t.Bot.IsDead && WorldState.IsAble(t.Bot) && !HomeScope.Recall && Busy() == null;
-            if (running && now - t.Started < TripLimit) { return; }
+            if (running && now - t.Started < TripLimit && !t.Lapsed) { return; }
             trip = null;
             if (manager != null && manager.Objectives.Contains(t.Objective)) { manager.Objectives.Remove(t.Objective); }
             restockSkip[item] = now + RestockSkip;
@@ -272,7 +280,7 @@ namespace CrewWorkPriorities
             // Not arrived: it is the sub's again (on the bot it goes back by the usual put-away or the carry-back).
             HomeScope.Record(item, HomePlace.Sub);
             if (item.GetRootInventoryOwner() == t.Bot && t.Bot.AIController is HumanAIController ai && HomeScope.PlaceOf(t.Bot.Submarine) == HomePlace.Sub) { ai.StoreItem(item); }
-            Log($"{t.Bot?.Name} 搬 {item.Name} 到哨站沒完成（{(running ? $"超過 {TripLimit:0} 秒" : "被打斷或做不到")}）→ {RestockSkip / 60:0} 分鐘內不再搬這個", Color.LightGray);
+            Log($"{t.Bot?.Name} 搬 {item.Name} 到哨站沒完成（{(running ? (t.Lapsed && now - t.Started < TripLimit ? "一直在做別的，租約逾時" : $"超過 {TripLimit:0} 秒") : "被打斷或做不到")}）→ {RestockSkip / 60:0} 分鐘內不再搬這個", Color.LightGray);
         }
 
         /// <summary>A kind's filling-up is over: one line with how many were carried over (the readiness list's shortage gone).</summary>

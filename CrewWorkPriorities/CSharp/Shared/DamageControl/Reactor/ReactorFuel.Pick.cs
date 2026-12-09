@@ -17,6 +17,12 @@ namespace CrewWorkPriorities
         public float Total, Needed;
         /// <summary>One rod's burn (% a second) at the current number of rods; 0: unknown.</summary>
         public float Rate;
+        /// <summary>The burn the rod tests use (2.20.7's <see cref="Rate"/>, or with the 2.21.0 fixes condition points).</summary>
+        public RodBurn Burn;
+        /// <summary>2.21.0: the rod is chosen for a warden, who stays: a leftover only has to last <see cref="StageSeconds"/> (the chain).</summary>
+        public bool Warden;
+        /// <summary>The staging round trip a leftover must outlast with a warden (two walks from the rods' home plus the margin).</summary>
+        public float StageSeconds;
         /// <summary>The fuel that stays and lasts the lead time: the rods but the worn one (or all of them when adding).</summary>
         public float Rest;
         /// <summary>The weakest runs out within the lead time and the rods that last no longer carry the load (2.20.6: low, or about to run out).</summary>
@@ -70,12 +76,26 @@ namespace CrewWorkPriorities
             if (i.GetRootInventoryOwner() is Character holder)
             {
                 if (bot != null ? holder != bot : !Config.IsManagedBot(holder)) { return false; }
+                // 2.21.0 (D4): a rod inside gear the bot wears powers it (Enhanced Immersion's suits take reactorfuel).
+                if (Fixes && InWornGear(i, holder)) { return false; }
             }
             else if (!AtHome(i.Submarine)) { return false; }
             return i.ConditionPercentage > Settings.MinLeft;
         }
 
         private static bool AnySpare() => Item.ItemList.Any(i => Loadable(i, null));
+
+        /// <summary>The rod sits in something <paramref name="holder"/> wears (head, inner or outer clothes), at any depth.</summary>
+        private static bool InWornGear(Item rod, Character holder)
+        {
+            if (holder.Inventory == null) { return false; }
+            for (var c = rod.Container; c != null; c = c.Container)
+            {
+                if (holder.Inventory.IsInLimbSlot(c, InvSlotType.OuterClothes) || holder.Inventory.IsInLimbSlot(c, InvSlotType.InnerClothes) ||
+                    holder.Inventory.IsInLimbSlot(c, InvSlotType.Head)) { return true; }
+            }
+            return false;
+        }
 
         /// <summary>The sub's rods with fuel left, as leftovers (below "fresh") and new ones (for the status line).</summary>
         private static (int Left, int Fresh) CountPool()
@@ -97,16 +117,17 @@ namespace CrewWorkPriorities
             plan.Weakest = plan.Live.OrderBy(i => i.ConditionPercentage).FirstOrDefault();
             plan.Total = plan.Live.Sum(i => Heat(container, i));
             plan.Rate = RateFor(watch, Math.Max(plan.Live.Count, 1));
+            plan.Burn = BurnOf(watch, Math.Max(plan.Live.Count, 1));
             if (Settings.BurnDown)
             {
                 // The weakest is running out and what lasts doesn't carry the load (an empty reactor too). Rods that all last
                 // but fall short of a peak are no refuel (2.20.6 didn't add for that either).
                 plan.Due = plan.Weakest == null ||
-                    (!Lasts(plan.Weakest.ConditionPercentage, plan.Rate) && LastingHeat(container, plan.Live, plan.Rate) < plan.Needed);
+                    (!Lasts(plan.Weakest, plan.Burn) && LastingHeat(container, plan.Live, plan.Burn) < plan.Needed);
                 plan.AddWhyNot = plan.Weakest == null ? "反應爐是空的" : AddWhyNot(watch);
                 plan.Add = plan.AddWhyNot == null;
                 plan.Worn = plan.Add ? null : plan.Weakest;
-                plan.Rest = LastingHeat(container, plan.Live.Where(r => r != plan.Worn), plan.Rate);
+                plan.Rest = LastingHeat(container, plan.Live.Where(r => r != plan.Worn), plan.Burn);
             }
             else
             {
@@ -134,6 +155,8 @@ namespace CrewWorkPriorities
             {
                 if (!Loadable(item, bot) || !container.CanBeContained(item)) { continue; }
                 if (badSpares.TryGetValue(item, out double until) && Timing.TotalTime < until) { continue; }
+                // 2.21.0: a rod a warden keeps for a reactor is that reactor's warden's (it may choose it again).
+                if (StagedFor(item) is Item reactorOf && !(plan.Warden && reactorOf == watch.Item)) { continue; }
                 if (bot != null && (!item.IsInteractable(bot) || Armory.IsLocked(item, bot))) { continue; }
                 if (!watch.Reactor.AutoTemp && wornHeat > 0f && Math.Abs(Heat(container, item) - wornHeat) > wornHeat * LikeForLike) { continue; }
                 (Settings.Leftovers && RodPlace(item) == HomePlace.Station ? station : own).Add(item);
@@ -170,11 +193,14 @@ namespace CrewWorkPriorities
             var at = bot?.WorldPosition ?? watch.Item.WorldPosition;
             if (!Settings.Leftovers) { return list.OrderBy(i => OldScore(watch, plan, i)).First(); }
             bool heatFirst = !Settings.Balance || !watch.Reactor.AutoTemp;
-            var covering = list.Where(i => Lasts(i.ConditionPercentage, plan.Rate) && plan.Rest + Heat(container, i) >= plan.Needed).ToList();
+            // 2.21.0: a warden stays by the reactor, so a leftover only has to outlast the staging round trip (the chain).
+            bool chain = plan.Warden && Settings.Chain;
+            var covering = list.Where(i => (chain && i.ConditionPercentage < Settings.Fresh ? plan.Burn.Outlasts(i, plan.StageSeconds) : Lasts(i, plan.Burn)) &&
+                plan.Rest + Heat(container, i) >= plan.Needed).ToList();
             if (covering.Count > 0)
             {
                 plan.Covers = true;
-                var useful = covering.Where(i => Useful(i.ConditionPercentage, plan.Rate)).ToList();
+                var useful = covering.Where(i => chain && i.ConditionPercentage < Settings.Fresh || Useful(i, plan.Burn)).ToList();
                 plan.Useful = useful.Count > 0;
                 plan.Fullest = !plan.Useful || WorldState.InCombat || DamageControl.Active;
                 return (plan.Useful ? useful : covering)
@@ -182,7 +208,7 @@ namespace CrewWorkPriorities
                     .ThenBy(i => plan.Fullest ? -i.ConditionPercentage : i.ConditionPercentage).ThenBy(i => Vector2.DistanceSquared(i.WorldPosition, at)).First();
             }
             // Nothing holds the load that long: the most fuel, to hold out as long as possible.
-            return list.OrderByDescending(i => Lasts(i.ConditionPercentage, plan.Rate) ? 1 : 0).ThenByDescending(i => Heat(container, i))
+            return list.OrderByDescending(i => Lasts(i, plan.Burn) ? 1 : 0).ThenByDescending(i => Heat(container, i))
                 .ThenByDescending(i => i.ConditionPercentage).ThenBy(i => Vector2.DistanceSquared(i.WorldPosition, at)).First();
         }
 
@@ -231,10 +257,10 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>For the smoke check: whether a rod would last the lead time at this plan's burn.</summary>
-        internal static bool LastsIn(FuelPlan plan, Item rod) => rod != null && Lasts(rod.ConditionPercentage, plan.Rate);
+        internal static bool LastsIn(FuelPlan plan, Item rod) => rod != null && Lasts(rod, plan.Burn);
 
         /// <summary>For the smoke check: whether a rod is worth a refuel trip at this plan's burn.</summary>
-        internal static bool UsefulIn(FuelPlan plan, Item rod) => rod != null && Useful(rod.ConditionPercentage, plan.Rate);
+        internal static bool UsefulIn(FuelPlan plan, Item rod) => rod != null && Useful(rod, plan.Burn);
 
         /// <summary>For the smoke check: the fuel this rod adds in this reactor.</summary>
         internal static float HeatIn(Item reactorItem, Item rod) =>

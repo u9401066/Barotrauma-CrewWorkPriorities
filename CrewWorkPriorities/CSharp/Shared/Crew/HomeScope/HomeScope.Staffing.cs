@@ -172,6 +172,9 @@ namespace CrewWorkPriorities
             return null;
         }
 
+        /// <summary>2.21.0: why a bot is held near something and takes no ordinary station work (null: it isn't). Connected in Wiring (Roster.TetherReason).</summary>
+        internal static Func<Character, string> Tethered = c => null;
+
         /// <summary>The bot may take this target where it is: always off the station; in our station while it is home, by <see cref="WhyNotAt"/>.</summary>
         internal static bool MayWorkAt(Character bot, Submarine where, HomeWork kind, bool lifeCritical) => WhyNotAt(bot, where, kind, lifeCritical) == null;
 
@@ -184,6 +187,12 @@ namespace CrewWorkPriorities
         internal static string WhyNotAt(Character bot, Submarine where, HomeWork kind, bool lifeCritical, bool quiet = false)
         {
             if (!Config.Enabled || bot == null || where == null || Station == null || where != Station || !IsHome(where) || !bot.IsBot || !Config.IsManagedBot(bot)) { return null; }
+            // 2.21.0: a bot minding something (the reactor warden's tether, Board/Roster) takes no ordinary station work.
+            if (!lifeCritical && Tethered(bot) is string tether)
+            {
+                if (!quiet) { NoteRefusal(bot, kind, tether); }
+                return tether;
+            }
             // A bot already on a station target keeps it while it is among the first to the cap, and isn't sent off by the watch.
             bool incumbent = stationWorkers.Contains(bot);
             string why = StationGate(lifeCritical, SubHasOpen(kind), incumbent ? WorkersAhead(bot) : stationWorkers.Count, StationCap(SubHasOrdinaryWork, Settings.StationHands),

@@ -97,7 +97,12 @@ namespace CrewWorkPriorities
                     // that never got its turn (busier work all along) stops blocking other restocking after a while.
                     bool dropSpare = spare && (TankRunningOut(character, state, now, out _, out _) ||
                         (now >= state.NextSpare && manager.CurrentObjective != state.Dive));
-                    if (suitUp && !dropSpare && !yieldSuit) { return true; }
+                    if (suitUp && !dropSpare && !yieldSuit)
+                    {
+                        // 2.21.0: the suit trip's lease kept, deferred for a seated gunner whose room has no flood clock.
+                        SuitTrip(character, state, now);
+                        return true;
+                    }
                     manager.Objectives.Remove(state.Dive);
                 }
                 // The suit run decides for this bot: a trip given up on (the suit taken, the way failed, no suit in time) is
@@ -110,6 +115,7 @@ namespace CrewWorkPriorities
                     if (WornDivingGear(character, out float left) != null && left < TankFullCondition) { state.NextTank = now + DiveRetryInterval; }
                 }
                 state.Dive = null;
+                EndSuitLease(state, HumanAIController.HasDivingSuit(character) ? LeaseEnd.Done : LeaseEnd.Released);
             }
             if (!suitUp)
             {
@@ -170,6 +176,7 @@ namespace CrewWorkPriorities
             state.Dive = new AIObjectiveFindDivingGear(character, needsSuit, manager, priorityModifier: 1f);
             state.DiveSuit = needsSuit;
             Managed.Add(manager, state.Dive, new ManagedInfo(GearKind.Dive, label, Managed.DivePriority, Cond.None));
+            SuitTrip(character, state, now);
             string why = needsSuit ? "" : yielded ? "（潛水衣不夠，先讓給別人）" : "（拿不到潛水衣）";
             string reason = SuitReasonFor(state, character);
             bool alarm = DamageControl.SuitUpAt(character);

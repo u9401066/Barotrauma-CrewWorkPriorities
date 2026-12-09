@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.21.0 bot lines (WP2 core-runtime: the backlog line and the board's own radio lines). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Traditional Chinese" nowhitespace="true">
+  <cwpline.board.backlog>人手不足！[left]我先放著，[first]我先去。</cwpline.board.backlog>
+  <!-- The backlog line's words in the speech language (2.21.0 review): a task by its kind and whom, the classes left waiting. -->
+  <cwpline.board.task.who>[task] [who]</cwpline.board.task.who>
+  <cwpline.board.list>[a]、[b]</cwpline.board.list>
+  <cwpline.board.others>其他的</cwpline.board.others>
+  <cwpline.board.waiting>[what] [n] 件</cwpline.board.waiting>
+  <cwpline.board.kind.treat>救治</cwpline.board.kind.treat>
+  <cwpline.board.kind.carry>抬人</cwpline.board.kind.carry>
+  <cwpline.board.kind.seekcare>求醫</cwpline.board.kind.seekcare>
+  <cwpline.board.kind.selfcare>自己治療</cwpline.board.kind.selfcare>
+  <cwpline.board.kind.gun>砲位</cwpline.board.kind.gun>
+  <cwpline.board.kind.watch>值班</cwpline.board.kind.watch>
+  <cwpline.board.kind.helm>駕駛</cwpline.board.kind.helm>
+  <cwpline.board.kind.standby>待命</cwpline.board.kind.standby>
+  <cwpline.board.kind.suitup>穿潛水衣</cwpline.board.kind.suitup>
+  <cwpline.board.kind.stowsuit>收潛水衣</cwpline.board.kind.stowsuit>
+  <cwpline.board.kind.fuel>燃料留守</cwpline.board.kind.fuel>
+  <cwpline.board.kind.help>幫忙拿東西</cwpline.board.kind.help>
+  <cwpline.board.kind.cover>掩護</cwpline.board.kind.cover>
+  <cwpline.board.kind.relief>交班</cwpline.board.kind.relief>
+  <cwpline.board.kind.fireteam>滅火隊</cwpline.board.kind.fireteam>
+  <cwpline.board.kind.duty>損管任務</cwpline.board.kind.duty>
+  <cwpline.board.kind.door>關門</cwpline.board.kind.door>
+  <cwpline.board.kind.errand>差事</cwpline.board.kind.errand>
+  <cwpline.board.class.life>人命</cwpline.board.class.life>
+  <cwpline.board.class.ship>船</cwpline.board.class.ship>
+  <cwpline.board.class.station>崗位</cwpline.board.class.station>
+  <cwpline.board.class.support>支援</cwpline.board.class.support>
+  <cwpline.board.class.upkeep>維護</cwpline.board.class.upkeep>
+  <cwpline.board.class.chore>雜務</cwpline.board.class.chore>
+</infotexts>

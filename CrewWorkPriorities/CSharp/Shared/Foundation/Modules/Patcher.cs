@@ -24,9 +24,11 @@ namespace CrewWorkPriorities
         /// <paramref name="priority"/>: Harmony's order among several patches on one method (higher runs first),
         /// so the order doesn't depend on which module registers first. <paramref name="method"/> ".ctor" (written as
         /// that literal, so the patch list can read it) is the constructor with <paramref name="args"/>.
+        /// <paramref name="finalizer"/> (2.21.0): runs after the original and every postfix, also when the original threw
+        /// (a finalizer returning nothing lets the exception go on), with the same priority.
         /// </summary>
         public void Patch(Type type, string method, Type host, string prefix = null, string postfix = null, Type[] args = null,
-            string transpiler = null, int priority = HarmonyLib.Priority.Normal)
+            string transpiler = null, int priority = HarmonyLib.Priority.Normal, string finalizer = null)
         {
             MethodBase target = method == ".ctor" ? AccessTools.Constructor(type, args) : AccessTools.Method(type, method, args);
             if (target == null)
@@ -36,7 +38,8 @@ namespace CrewWorkPriorities
                 return;
             }
             HarmonyMethod Make(string name) => name == null ? null : new HarmonyMethod(host, name) { priority = priority };
-            harmony.Patch(target, prefix: Make(prefix), postfix: Make(postfix), transpiler: Make(transpiler));
+            // ilmanipulator named too: with only the four, the compiler picks Harmony's obsolete overload.
+            harmony.Patch(target, prefix: Make(prefix), postfix: Make(postfix), transpiler: Make(transpiler), finalizer: Make(finalizer), ilmanipulator: null);
             CompatReport.Record(target, Current?.Name);
         }
     }

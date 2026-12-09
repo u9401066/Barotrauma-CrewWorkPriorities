@@ -112,6 +112,8 @@ namespace CrewWorkPriorities
                     FriendlyHits++;
                     friendly.Add((attacker, victim, now));
                     if (friendly.Count > 200) { friendly.RemoveAt(0); }
+                    // 2.21.0 minds: the victim's stress, and its trust in a shooting bot (a player: stress only).
+                    Minds.Feel(victim, MindEvent.FriendlyHit, attacker);
                 }
                 if (now - tally.LastLogged < Settings.Every) { return; }
                 int count = tally.Hits;

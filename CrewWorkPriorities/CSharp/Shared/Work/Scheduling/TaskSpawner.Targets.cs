@@ -79,8 +79,8 @@ namespace CrewWorkPriorities
                     // Hurt enough: down, below the care threshold, or (Neurotrauma) something a known treatment covers or a
                     // serious sign at full vitality, as the crew's awareness counts a patient.
                     // A player's call for first aid about them counts too (2.20.7, Awareness.Asked).
-                    if (!c.IsIncapacitated && AIObjectiveRescueAll.GetVitalityFactor(c) >= Patients.CareThreshold(objective.objectiveManager, character, c) &&
-                        !MedicalKnowledge.NeedsCare(c) && !Triage.Serious(c) && !Awareness.Asked(c)) { continue; }
+                    // (2.21.0: the one rule, Patients.Hurt, which the work board's Treat publisher asks too.)
+                    if (!Patients.Hurt(c, character, objective.objectiveManager)) { continue; }
                     // Vanilla treats a patient out in the water only from out there too.
                     bool reachable = character.Submarine == null
                         ? c.Submarine == null && c.CurrentHull == null
@@ -172,7 +172,8 @@ namespace CrewWorkPriorities
 
         private static string SkillName(Identifier skill) => skill == Mechanical ? "機械" : skill == Electrical ? "電子" : skill.Value;
 
-        private static HashSet<T> IgnoreList<T>(AIObjectiveLoop<T> loop)
+        /// <summary>The loop's own list of targets it gave up on (vanilla never retries them); also cleared for a Treat lease (Patients.Board).</summary>
+        internal static HashSet<T> IgnoreList<T>(AIObjectiveLoop<T> loop)
         {
             var type = loop.GetType();
             if (!ignoreFields.TryGetValue(type, out var field))

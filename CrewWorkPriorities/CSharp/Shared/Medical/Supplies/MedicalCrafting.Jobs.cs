@@ -38,7 +38,14 @@ namespace CrewWorkPriorities
         {
             if (c.AIController is not HumanAIController ai) { return null; }
             var current = ai.ObjectiveManager.CurrentObjective;
-            if (current == null || current is AIObjectiveIdle || current.Priority < Priority) { return Duty.Free; }
+            // 2.21: free (the busy-by-rank idiom) through the roster; the callers asked the rest (an available medic at home).
+            bool free = current == null || current is AIObjectiveIdle || current.Priority < Priority;
+            if (RosterSweep.Free(c, FreeNeed.Legacy(Priority, FreeClaims.None, FreeFlags.MainSub | FreeFlags.AllowOrdered, null, WorkClass.Support), "MedicalCrafting.DutyOf", free))
+            {
+                return Duty.Free;
+            }
+            // Busy by rank, or (board on) refused by the roster while idle: then not free for medicine either.
+            if (free) { return null; }
             return current is AIObjectiveStandBy ? Duty.Standby : current is AIObjectiveRounds ? Duty.Round : (Duty?)null;
         }
 
@@ -51,7 +58,11 @@ namespace CrewWorkPriorities
         private static bool Assign(AIObjectiveManager manager, AIObjective objective, string label)
         {
             Managed.Add(manager, objective, new ManagedInfo(GearKind.Craft, label, Priority, Cond.Peace) { Errand = true });
-            return manager.Objectives.Contains(objective);
+            if (!manager.Objectives.Contains(objective)) { return false; }
+            // 2.21: an Errand lease (the caller sets the job right after); its expiry is the job's own timeout, now.
+            RosterSweep.Claim(manager.character, ErrandSource.Crafting, manager.character.ID, $"醫療用品@{label}", "MedicalCrafting", WorkClass.Support, null, objective,
+                held: () => job?.Objective == objective, lapse: () => { if (job?.Objective == objective) { job.Started = double.NegativeInfinity; } });
+            return true;
         }
 
         /// <summary>

@@ -151,12 +151,12 @@ namespace CrewWorkPriorities
                 .OrderBy(i => Distance(i.WorldPosition, worker.WorldPosition)).FirstOrDefault();
         }
 
-        private static bool TrySupply(Character worker, string key, Func<Item, bool> match, string what, string because, double now,
-            Kind kind = Kind.Supply, double hold = SupplyCooldown, float priority = float.NaN, bool assistantsFirst = false, DrawNeed need = DrawNeed.Normal, int reserve = 0)
+        /// <summary>
+        /// The spare nearest to <paramref name="worker"/> that nobody holds (not mission cargo); none aboard: our station's,
+        /// only for a flagged need (<see cref="StationSpare"/>). Also the CPR runner's life-saver (Teamwork.LifeSaver).
+        /// </summary>
+        private static Item NearestSpare(Character worker, Func<Item, bool> match, DrawNeed need, int reserve)
         {
-            float rank = float.IsNaN(priority) ? SupplyPriority : priority;
-            if (Busy(key, now)) { return false; }
-            // The spare nearest to the worker that nobody holds (not mission cargo).
             Item spare = null;
             float best = float.MaxValue;
             foreach (var item in Item.ItemList)
@@ -170,7 +170,15 @@ namespace CrewWorkPriorities
                     spare = item;
                 }
             }
-            spare ??= StationSpare(worker, match, need, reserve);
+            return spare ?? StationSpare(worker, match, need, reserve);
+        }
+
+        private static bool TrySupply(Character worker, string key, Func<Item, bool> match, string what, string because, double now,
+            Kind kind = Kind.Supply, double hold = SupplyCooldown, float priority = float.NaN, bool assistantsFirst = false, DrawNeed need = DrawNeed.Normal, int reserve = 0)
+        {
+            float rank = float.IsNaN(priority) ? SupplyPriority : priority;
+            if (Busy(key, now)) { return false; }
+            var spare = NearestSpare(worker, match, need, reserve);
             if (spare == null) { return false; }
             // Assistants first (half the distance), for chores a medic shouldn't walk for (a scanner's battery).
             Func<Character, float> cost = assistantsFirst ? c => Distance(c.WorldPosition, spare.WorldPosition) * (Speech.IsJob(c, "assistant") ? 0.5f : 1f) : null;

@@ -36,7 +36,13 @@ namespace CrewWorkPriorities
         /// <summary>A bot that couldn't get aboard is left alone this long (s) before it is sent again.</summary>
         private const double FailedWait = 30.0;
         private static readonly Dictionary<Character, double> failedUntil = new Dictionary<Character, double>();
-        private static int recalls, leftBehind;
+        private static int recalls, leftBehind, takenAlong;
+        /// <summary>2.21.0 g5: a sub tank or cell lent to a station shelf is picked up on the way aboard within this distance (px) of the walk.</summary>
+        private const float AlongReach = 1000f;
+        /// <summary>The sub's things already picked up (or tried) in this recall.</summary>
+        private static readonly HashSet<Item> alongTried = new HashSet<Item>();
+        /// <summary>The recall jobs that pick something up (their item is never dropped when the job takes too long).</summary>
+        private static readonly HashSet<AIObjective> pickups = new HashSet<AIObjective>();
 
         /// <summary>The recall is on: station work stops and the bots in the station come aboard.</summary>
         internal static bool Recalling => recall == RecallState.Recalled;
@@ -76,7 +82,9 @@ namespace CrewWorkPriorities
             leftTried.Clear();
             staying.Clear();
             failedUntil.Clear();
-            recalls = leftBehind = 0;
+            alongTried.Clear();
+            pickups.Clear();
+            recalls = leftBehind = takenAlong = 0;
             HomeScope.Recall = false;
         }
 
@@ -127,6 +135,8 @@ namespace CrewWorkPriorities
             leftTried.Clear();
             staying.Clear();
             failedUntil.Clear();
+            alongTried.Clear();
+            pickups.Clear();
             var inStation = Character.CharacterList.Where(c => c.IsHuman && c.IsOnPlayerTeam && !c.IsDead && !c.Removed && HomeScope.InStation(c)).ToList();
             DebugConsole.NewMessage($"[CWP 哨站] {player?.Name} 在導航台待了 {HomeScope.Settings.RecallDwell:0} 秒 → 要開船了：哨站的一般工作停下，" +
                 $"在哨站的人回船（{(inStation.Count > 0 ? Names(inStation) : "沒有人")}；救命的工作最多再做 {CriticalGrace:0} 秒）", Color.Orange);
@@ -134,6 +144,8 @@ namespace CrewWorkPriorities
             {
                 Speech.Say(Speech.Anyone(c => Speech.IsJob(c, "captain")), Talk.Report, Topic.Readiness, "要開船了，在哨站的人回船！", "cwprecall", 60f, crew: true);
             }
+            // 2.21.0 g5: what of one place still lies in the other (a station tank on the sub's shelf, a sub cell in the station).
+            HomeScope.ReportLent(undocked: false);
         }
 
         private static void EndRecall(double now, string why)
@@ -156,6 +168,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void SendAboard(double now)
         {
+            List<Item> lent = null;
             foreach (var c in Character.CharacterList)
             {
                 if (!c.IsBot || c.IsDead || c.Removed || !Config.IsManagedBot(c) || c.AIController is not HumanAIController ai || !HomeScope.InStation(c)) { continue; }
@@ -164,15 +177,17 @@ namespace CrewWorkPriorities
                 if (recallJobs.TryGetValue(c, out var job))
                 {
                     bool running = manager.Objectives.Contains(job.Job) && !job.Job.IsCompleted && !job.Job.Abandon;
-                    // Putting it away takes too long (busier work, no way to the cabinet): down where the bot is.
+                    // Putting it away takes too long (busier work, no way to the cabinet): down where the bot is. A pickup that
+                    // takes too long is just given up (what the bot already holds goes aboard with it).
                     if (running && job.Item != null && now - job.At >= PutAwayLimit)
                     {
                         job.Job.Abandon = true;
-                        if (job.Item.GetRootInventoryOwner() == c) { job.Item.Drop(c); }
+                        if (!pickups.Contains(job.Job) && job.Item.GetRootInventoryOwner() == c) { job.Item.Drop(c); }
                         running = false;
                     }
                     if (running) { continue; }
                     recallJobs.Remove(c);
+                    pickups.Remove(job.Job);
                     if (job.Job is AIObjectiveGoAboard failed && failed.Failure != null)
                     {
                         failedUntil[c] = now + FailedWait;
@@ -193,6 +208,7 @@ namespace CrewWorkPriorities
                 if (LeaveBehind(c, manager, now)) { continue; }
                 var room = Haul.EntryHull(c.WorldPosition, h => !h.IsWetRoom && h.WaterPercentage < 30f) ?? Haul.EntryHull(c.WorldPosition);
                 if (room == null) { continue; }
+                if (TryTakeAlong(c, manager, room, now, ref lent)) { continue; }
                 var go = new AIObjectiveGoAboard(c, manager, room);
                 manager.AddObjective(go);
                 recallJobs[c] = (go, null, now);
@@ -229,6 +245,59 @@ namespace CrewWorkPriorities
             return false;
         }
 
+        /// <summary>
+        /// 2.21.0 g5: a bot in the station on its way aboard first picks up one of the sub's tanks or cells lent to a station
+        /// shelf within <see cref="AlongReach"/> of its walk (full or not: left behind it would be the station's next round),
+        /// while the recall's first <see cref="CriticalGrace"/> seconds last, each pickup at most <see cref="PutAwayLimit"/>
+        /// seconds. False: nothing to take along (the walk aboard starts).
+        /// </summary>
+        private static bool TakeAlong(Character c, AIObjectiveManager manager, Hull room, double now, ref List<Item> lent)
+        {
+            if (now - recallAt >= CriticalGrace || c.LockHands || c.Inventory is not CharacterInventory inv) { return false; }
+            lent ??= HomeScope.RecordList().Where(p => p.Value == HomePlace.Sub && !p.Key.Removed && HomeScope.PlaceOf(p.Key.Submarine) == HomePlace.Station &&
+                p.Key.GetRootInventoryOwner() is not Character && HomeScope.OuterRecord(p.Key) == null && Storage.IsRefillable(p.Key, out bool battery) &&
+                p.Key.Container != null && Storage.IsRefillerKind(p.Key.Container, battery)).Select(p => p.Key).ToList();
+            Item best = null;
+            float bestDistance = AlongReach;
+            foreach (var item in lent)
+            {
+                if (alongTried.Contains(item) || item.Removed || item.GetRootInventoryOwner() is Character) { continue; }
+                float d = DistanceToWalk(item.WorldPosition, c.WorldPosition, room.WorldPosition);
+                if (d >= bestDistance || !inv.IsAnySlotAvailable(item) || !item.IsInteractable(c) || Storage.Unreachable(c, item.Container)) { continue; }
+                best = item;
+                bestDistance = d;
+            }
+            if (best == null) { return false; }
+            alongTried.Add(best);
+            var get = new AIObjectiveGetItem(c, best, manager, equip: false) { MustBeSpecificItem = true, AllowStealing = false, SpeakIfFails = false };
+            Managed.Add(manager, get, new ManagedInfo(GearKind.Stow, $"帶上船{best.Name}", RecallPriority(c), Cond.None));
+            recallJobs[c] = (get, best, now);
+            pickups.Add(get);
+            takenAlong++;
+            DebugConsole.NewMessage($"[CWP 回收] {c.Name} 回船前順路帶走船上的 {best.Name}（{best.ConditionPercentage:0}%，在哨站的 {best.Container?.Name} @ {Storage.HullName(best.CurrentHull)}；留下就變哨站的了）", Color.LightBlue);
+            return true;
+        }
+
+        /// <summary><see cref="TakeAlong"/> guarded: a failure in the 2.21.0 pickup costs its log line, never the walk aboard (2.20.7's path).</summary>
+        private static bool TryTakeAlong(Character c, AIObjectiveManager manager, Hull room, double now, ref List<Item> lent)
+        {
+            try { return TakeAlong(c, manager, room, now, ref lent); }
+            catch (Exception e)
+            {
+                ModLog.Error("Departure.TakeAlong", e);
+                lent = new List<Item>();
+                return false;
+            }
+        }
+
+        /// <summary>How far a point is from the straight walk between two points (px).</summary>
+        private static float DistanceToWalk(Vector2 p, Vector2 from, Vector2 to)
+        {
+            var line = to - from;
+            float t = line.LengthSquared() < 1f ? 0f : MathHelper.Clamp(Vector2.Dot(p - from, line) / line.LengthSquared(), 0f, 1f);
+            return Vector2.Distance(p, from + line * t);
+        }
+
         /// <summary>The bot's current work is life-critical in the station (what it is, in words), or null.</summary>
         private static string LifeJob(Character c, AIObjectiveManager manager)
         {
@@ -255,6 +324,6 @@ namespace CrewWorkPriorities
         internal static string RecallSummary() =>
             HomeScope.Station == null ? "" :
             $"出航召回：{(Recalling ? $"進行中（{Timing.TotalTime - recallAt:0} 秒，回船中 {recallJobs.Count} 人、做完救命工作再上船 {staying.Count} 人）" : recall == RecallState.Undocked ? "已離港" : "沒有")}" +
-            $"｜召回 {recalls} 次、留下哨站的東西 {leftBehind} 件";
+            $"｜召回 {recalls} 次、留下哨站的東西 {leftBehind} 件、順路帶回船上的東西 {takenAlong} 件";
     }
 }

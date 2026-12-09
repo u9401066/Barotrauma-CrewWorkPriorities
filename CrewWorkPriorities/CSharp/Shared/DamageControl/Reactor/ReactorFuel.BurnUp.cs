@@ -65,18 +65,20 @@ namespace CrewWorkPriorities
             watches.TryGetValue(reactorItem, out var watch);
             var rods = LiveRods(container).ToList();
             float needed = watch != null ? Needed(watch) : NeededNow(reactor);
-            float rate = watch != null ? RateFor(watch, Math.Max(rods.Count, 1)) : 0f;
+            var burn = watch != null ? BurnOf(watch, Math.Max(rods.Count, 1)) : new RodBurn(0f, 0f, false);
             // The rods carry the load for the lead time (2.20.7, burndown), or just now (2.20.6).
-            float carry = Settings.BurnDown ? LastingHeat(container, rods, rate) : rods.Sum(i => Heat(container, i));
+            float carry = Settings.BurnDown ? LastingHeat(container, rods, burn) : rods.Sum(i => Heat(container, i));
+            // Burning: 2.20.7's measured rate, or (2.21.0 fixes) vanilla's own condition read now.
+            bool burning = watch != null && (Fixes ? Burning(watch) : watch.Rate > 0f);
             bool extra = Settings.Leftovers && Surplus(container, needed).Count > 0;
             bool relieved = relievedAt.TryGetValue(reactorItem, out double at) && Timing.TotalTime - at < AfterRelieve;
             bool free = rod != null && container.CanBeContained(rod) && (Settings.Leftovers ? Room(container) : container.Inventory.CanBePut(rod));
             bool operated = OperatedByBot(reactorItem);
             if (BurnUpWanted(Settings.BurnUp, reactor.AutoTemp, Settings.Balance, reactor.CurrentlyControlledBySignals || operated, rods.Count > 0 && carry >= needed, extra, free,
-                watch != null && watch.Rate > 0f, reactor.Temperature > CoolAbove, relieved)) { return null; }
+                burning, reactor.Temperature > CoolAbove, relieved)) { return null; }
             return !Settings.BurnUp ? "burnup 關閉" : !reactor.AutoTemp ? "手動控制（只一換一）" : !Settings.Balance ? "balance 關閉" : reactor.CurrentlyControlledBySignals ? "訊號控制中"
                 : operated ? "有人在操作反應爐（原版會把多的拿掉）"
-                : rods.Count == 0 || carry < needed ? $"燃料量 {carry:0} 撐不住負載 {needed:0}" : extra ? "已經多放了一根在燒" : !free ? "沒有空槽" : watch == null || watch.Rate <= 0f ? "燃料棒沒在燒"
+                : rods.Count == 0 || carry < needed ? $"燃料量 {carry:0} 撐不住負載 {needed:0}" : extra ? "已經多放了一根在燒" : !free ? "沒有空槽" : !burning ? "燃料棒沒在燒"
                 : reactor.Temperature > CoolAbove ? $"溫度 {reactor.Temperature:0} 偏高" : "剛拿掉過多的燃料棒";
         }
 
@@ -86,7 +88,9 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void TryChores(Submarine mainSub, Watch watch, double now)
         {
-            if ((!Settings.BurnUp && !Settings.PutAway) || WorldState.InCombat || DamageControl.Active || PlayerAt(watch.Item)) { return; }
+            if ((!Settings.BurnUp && !Settings.PutAway) || WorldState.InCombat || DamageControl.Active || PlayerHere(watch.Item)) { return; }
+            // 2.21.0: a reactor a warden holds gets no rod job (the warden swaps; the burnt-out rod comes out with its swap).
+            if (WardenHolds(watch.Item)) { return; }
             if (nextBurnUp.TryGetValue(watch.Item, out double next) && now < next) { return; }
             nextBurnUp[watch.Item] = now + BurnUpEvery;
             if (Settings.BurnUp && TryBurnUp(mainSub, watch, now)) { return; }
@@ -96,7 +100,7 @@ namespace CrewWorkPriorities
         private static bool TryBurnUp(Submarine mainSub, Watch watch, double now)
         {
             var leftovers = Item.ItemList.Where(i => IsLeftover(i) && watch.Container.CanBeContained(i) && (!Settings.Leftovers || RodPlace(i) == HomePlace.Sub) &&
-                    !(burnTried.TryGetValue(i, out double until) && now < until))
+                    !(burnTried.TryGetValue(i, out double until) && now < until) && !IsStaged(i))
                 .OrderBy(i => Settings.Leftovers ? i.ConditionPercentage : 0f).ThenBy(i => Vector2.DistanceSquared(i.WorldPosition, watch.Item.WorldPosition)).ToList();
             if (leftovers.Count == 0 || BurnUpWhyNot(watch.Item, leftovers[0]) != null) { return false; }
             foreach (var rod in leftovers.Take(4))

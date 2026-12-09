@@ -27,6 +27,7 @@ namespace CrewWorkPriorities
             sb.AppendLine(Empties.Summary());
             sb.AppendLine(Doorways.Summary());
             sb.AppendLine(Perf.Summary());
+            sb.AppendLine($"工作板：{WorkBoard.ModeLine()}");
             string stock = AmmoStock.Summary();
             if (stock.Length > 0) { sb.AppendLine(stock); }
             string level = DamageControl.Level switch { 2 => $"危急（{DamageControl.CrisisReason}）", 1 => "損管中", _ => "平時" };
@@ -102,12 +103,21 @@ namespace CrewWorkPriorities
                 if (Escort.Of(manager) is AIObjectiveEscort escort) { sb.AppendLine($"    陪同出艙：{escort.Status}"); }
                 var top = manager.Objectives.OrderByDescending(o => o.Priority).Take(8).Select(o => $"{Managed.Describe(o)}={o.Priority:0.#}");
                 sb.AppendLine($"    排程：{string.Join(", ", top)}");
+                // 2.21.0: the work board's word on this bot (its lease and reason, declines, what comes next).
+                if (WorkBoard.Active) { sb.AppendLine($"    工作板：{BoardWhy(character)}"); }
             }
             if (count == 0) { sb.AppendLine("（目前沒有己方 bot）"); }
             if (Config.Warnings.Any()) { sb.AppendLine($"設定警告 {Config.Warnings.Count} 個，詳見 cwp_catalog"); }
             string conflicts = ConflictSummary();
             if (!string.IsNullOrEmpty(conflicts)) { sb.AppendLine(conflicts); }
             return sb.ToString().TrimEnd();
+        }
+
+        /// <summary>Journal.Why for cwp_status; a failure there costs only this line.</summary>
+        private static string BoardWhy(Character bot)
+        {
+            try { return Journal.Why(bot); }
+            catch (System.Exception e) { ModLog.Error("Reports.BoardWhy", e); return "（讀不到）"; }
         }
     }
 }

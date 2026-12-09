@@ -72,6 +72,7 @@ namespace CrewWorkPriorities
             HullFirst = false;
             lastThreatLog = double.NegativeInfinity;
             plans = changes = releases = 0;
+            ResetLeases();
         }
 
         internal static Duty DutyOf(Character c, out Item item)
@@ -96,8 +97,15 @@ namespace CrewWorkPriorities
         /// <summary>The bot has a job other than this device: a skill take-over doesn't pull it away.</summary>
         internal static bool Busy(Character c, Item item) => HasDuty(c) && DutyItem(c) != item;
 
-        /// <summary>Once a second, after the fire teams (Wiring): the threats, who does what, and the log.</summary>
+        /// <summary>Once a second, after the fire teams (Wiring): the threats, who does what, the log, and (2.21.0, claims on) the duties' leases.</summary>
         public static void Refresh()
+        {
+            RefreshDuties();
+            SyncLeases();
+        }
+
+        /// <summary>The 2.20.7 dispatch: the threats, who does what, and the log.</summary>
+        private static void RefreshDuties()
         {
             heldOver.Clear();
             if (!Config.Enabled || !Config.IsAuthority || !DamageControl.Active)
@@ -116,7 +124,7 @@ namespace CrewWorkPriorities
             // hostile, ballast that waits: SealGuard), not one per breach.
             var jobs = DamageControl.Threats.Select(t => new Job
             {
-                Kind = t.Kind, Clock = t.Clock, Hands = t.Kind == DamageControl.ThreatKind.Pumps ? Settings.PumpHands : t.Gaps != null ? SealGuard.Hands(t.Gaps, t.Hands) : t.Hands,
+                Kind = t.Kind, Clock = t.Clock, Hands = HandsFor(t),
                 Item = t.Item, Hull = t.Hull, Gain = t.Gain, Text = t.Text, Gaps = t.Gaps,
                 Designated = t.Item != null && DamageControl.ReactorHand(t.Item) is Character hand && crew.Any(h => h.Who == hand && !(urgentPatient && h.Medic))
             }).ToList();
@@ -198,11 +206,14 @@ namespace CrewWorkPriorities
         private static bool CanTake(Character c, bool urgentPatient, out Profile profile)
         {
             profile = null;
-            // At home (2.20.6): a bot in our joined station may be given the sub's job (the sub's work comes first).
-            if (c == null || !c.IsBot || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || !HomeScope.IsAtHome(c)) { return false; }
-            if (c.AIController is not HumanAIController ai || Escort.HasActiveOrders(ai.ObjectiveManager)) { return false; }
+            if (c == null || !c.IsBot || !Config.IsManagedBot(c)) { return false; }
+            // At home (2.20.6): a bot in our joined station may be given the sub's job (the sub's work comes first). 2.21.0: the
+            // common part through the roster (its old expression decides while the board is off), the rest stays here.
+            bool legacyFree = WorldState.IsAvailable(c) && HomeScope.IsAtHome(c) && c.AIController is HumanAIController ai && !Escort.HasActiveOrders(ai.ObjectiveManager) &&
+                !Casualty.IsWounded(c) && !Triage.OffDuty(c) && !FireFighting.IsAssigned(c) && !Gunnery.HoldsPost(c);
+            if (!Roster.Free(c, DutyNeed, "Dispatch.CanTake", legacyFree)) { return false; }
             profile = Config.GetProfile(c);
-            if (profile == null || Casualty.IsWounded(c) || Triage.OffDuty(c) || FireFighting.IsAssigned(c) || Gunnery.HoldsPost(c) || FireSafety.Escaping(c) || Meltdown.Evacuating(c) || BloodBank.FetchingFor(c)) { return false; }
+            if (profile == null || FireSafety.Escaping(c) || Meltdown.Evacuating(c) || BloodBank.FetchingFor(c)) { return false; }
             if (WorldState.Boarded && FightsFirst(profile)) { return false; }
             return !(urgentPatient && WorldState.IsCaregiver(c));
         }
@@ -232,7 +243,8 @@ namespace CrewWorkPriorities
                     Medic = WorldState.IsCaregiver(c),
                     Designated = reactors.Any(i => DamageControl.ReactorHand(i) == c),
                     Allotted = job => SealGuard.AllottedTo(c, job.Gaps),
-                    Barred = job => SealGuard.Bars(c, job.Item, job.Clock),
+                    // 2.21.0: nothing beyond a tethered bot's leash (the reactor warden), the reactor's own room aside.
+                    Barred = job => SealGuard.Bars(c, job.Item, job.Clock) || Roster.TetherBlocks(c, job.Item?.CurrentHull ?? job.Hull),
                     // A device or oxygen job it never acted on isn't given back for a while (Release).
                     Skill = job => job.Duty is Duty.Device or Duty.Air && job.Item != null && refused.ContainsKey((c, job.Item)) ? 0f : Skill(c, job),
                     Distance = job => (job.Item?.WorldPosition ?? job.Hull?.WorldPosition) is Vector2 p ? Math.Abs(p.X - c.WorldPosition.X) + 3f * Math.Abs(p.Y - c.WorldPosition.Y) : 0f
@@ -249,7 +261,7 @@ namespace CrewWorkPriorities
                 var manager = (c.AIController as HumanAIController)?.ObjectiveManager;
                 // An ordered repairer whose order is on the reactor counts while it steps away (live run 128, breachorder
                 // order: it went for a suit, the hand was sent meanwhile, and both were on the reactor when it came back).
-                if (OccupiesReactor(false, c.IsPlayer && reactors.Contains(c.SelectedItem),
+                if (OccupiesReactor(false, PlayerAtReactor(c, reactors),
                     c.IsBot && manager != null && manager.CurrentOrders.Any(o => o.Objective is AIObjectiveOperateItem op && reactors.Contains(op.Component?.Item)),
                     c.IsBot && manager?.CurrentOrder is AIObjectiveRepairItems order && order.CurrentSubObjective is AIObjectiveRepairItem target && reactors.Contains(target.Item),
                     DamageControl.Need((manager?.CurrentOrder as AIObjectiveRepairItems)?.CurrentSubObjective is AIObjectiveRepairItem t ? t.Item : null) != DamageControl.ReactorNeed.None))

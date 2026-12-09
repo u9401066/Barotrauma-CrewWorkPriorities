@@ -13,7 +13,7 @@ namespace CrewWorkPriorities
     /// failed put-aways, spent rods 27 → 41, pockets full for over an hour, 93 of the station's 151 tanks empty). Here every
     /// spent thing has one exit (<see cref="Stow"/>): a working shelf or dock of its place, the other place's when its own
     /// has none (the dock crossed for refilling only, brought back full), a recycle batch at the fabricator with the
-    /// vanilla recipe, the deconstructor (&lt;Empties scrap="spent"&gt;), or the place's empties bin; and in peace, once after
+    /// vanilla recipe, the deconstructor (&lt;Empties scrap&gt;: 2.21.0 "safe" by default, Empties.Safe.cs), or the place's empties bin; and in peace, once after
     /// docking and every &lt;Empties interval&gt;, one bot at a time collects them from pockets, floors and cabinets.
     /// </summary>
     internal static partial class Empties
@@ -49,6 +49,8 @@ namespace CrewWorkPriorities
             ResetPass();
             ResetBins();
             ResetRecycle();
+            ResetBack();
+            ResetSafe();
             refillerSeen.Clear();
         }
 
@@ -71,6 +73,7 @@ namespace CrewWorkPriorities
                 if (kind == EmptyKind.Keep || !Peace() || !WorldState.IsAvailable(bot) || bot.CurrentHull == null || !HomeScope.IsAtHome(bot)) { return false; }
                 if (bot.AIController is not HumanAIController) { return false; }
                 var plan = PlanFor(item, bot, Source.Pocket, kind);
+                NoteNoScrap(item, kind, plan);
                 if (plan.Exit == Exit.None)
                 {
                     Note(item, $"[CWP 回收] {bot.Name} 身上的 {Label(item)} 沒有去處（{plan.Why}）", Color.Orange);
@@ -179,6 +182,8 @@ namespace CrewWorkPriorities
                 nextStep = now + StepInterval;
                 if (routineTrip != null) { return; }
                 if (CollectMade(now)) { return; }
+                // 2.21.0 g5: between rounds, a tank or cell lent to the other place's shelf goes back once it is full.
+                if (pass == null && BackOne(now)) { return; }
                 if (pass == null)
                 {
                     if (now < nextRun) { return; }
@@ -194,7 +199,7 @@ namespace CrewWorkPriorities
         {
             if (!Settings.Enabled) { return "空罐回收：關閉"; }
             string bins = string.Join("、", chosenBins.Where(p => p.Value != null && !p.Value.Removed).Select(p => $"{HomeScope.PlaceName(p.Key)} {p.Value.Name}#{p.Value.ID}"));
-            return $"空罐回收：交給回收 {stowed} 次、送去充 {refilled}、跨處充氣 {crossed}、充好帶回 {broughtBack}、合成機回收 {recycledItems} 件、拆 {scrapped}、放進空罐箱 {binned}、沒完成 {failures}" +
+            return $"空罐回收：交給回收 {stowed} 次、送去充 {refilled}、跨處充氣 {crossed}、充好帶回 {broughtBack}、合成機回收 {recycledItems} 件、拆 {scrapped}（scrap={Settings.Scrap}）、放進空罐箱 {binned}、沒完成 {failures}" +
                 $"｜空罐箱：{(bins.Length > 0 ? bins : "還沒選")}" +
                 (pass != null ? $"｜日常進行中（第 {passes} 輪，剩 {pass.Queue.Count} 件）" : $"｜下一輪約 {Math.Max(0, nextRun - Timing.TotalTime) / 60:0} 分鐘後") +
                 (trips.Count > 0 ? $"｜進行中：{string.Join("、", trips.Values.Select(t => $"{t.Bot.Name} {t.What}"))}" : "");

@@ -82,6 +82,22 @@ namespace CrewWorkPriorities
             public double HotSince = double.NaN;
             public double CooldownUntil;
             public string Note;
+            /// <summary>2.21.0: what the warden's plan made of this reactor this second (<see cref="Assess"/>).</summary>
+            public readonly WardenView View = new WardenView();
+            /// <summary>2.21.0: the reactor takes the next rod only one for one (debounced: a change counts after <see cref="ModeHold"/> s).</summary>
+            public bool SwapOnly;
+            public bool SwapOnlyRaw;
+            public double SwapOnlySince = double.NaN;
+            /// <summary>2.21.0 smoke S1: the predicted burn (points a second, vanilla's formula) summed over the running sample, and the fission range in it.</summary>
+            public float PredictedSum;
+            public int PredictedCount;
+            public float FissionLow = float.MaxValue, FissionHigh = float.MinValue;
+            /// <summary>The last completed sample: measured and predicted points a second, and whether the load was steady.</summary>
+            public float MeasuredPoints, PredictedPoints;
+            public bool SteadySample;
+            /// <summary>2.21.0: the rods in it last second (a player handling the inventory changes them) and when they last changed not by the warden.</summary>
+            public int Contents;
+            public double ContentsChangedAt = double.NegativeInfinity;
         }
 
         private sealed class Job
@@ -91,6 +107,9 @@ namespace CrewWorkPriorities
             public double Started;
             /// <summary>The wait for the recycle line was logged (once per swap).</summary>
             public bool HoldSaid;
+            /// <summary>2.21.0: its Errand lease on the work board (claims on), and why that lease expired (the job then ends as on its timeout).</summary>
+            public BoardLease Lease;
+            public string LeaseWhy;
         }
 
         private static readonly Dictionary<Item, Watch> watches = new Dictionary<Item, Watch>();
@@ -119,6 +138,7 @@ namespace CrewWorkPriorities
             balanceNote = 0;
             ResetBurnUp();
             ResetStow();
+            ResetWarden();
         }
 
         /// <summary>The bot is on its way with a fuel rod (or to take one out).</summary>
@@ -141,6 +161,8 @@ namespace CrewWorkPriorities
             {
                 if (watch.Item.Removed || !WorldState.IsCrewSub(watch.Item.Submarine))
                 {
+                    EndWardenOf(watch.Item, "反應爐不在船上了");
+                    if (jobs.TryGetValue(watch.Item, out var gone)) { EndErrand(gone, "反應爐不在船上了"); }
                     watches.Remove(watch.Item);
                     jobs.Remove(watch.Item);
                     continue;
@@ -189,7 +211,7 @@ namespace CrewWorkPriorities
                 ? $"｜換棒 {swapped} 次、加一根讓舊的燒完 {besides} 次、拿掉多的 {relieved} 次、燒完剩棒 {burnedUp} 次、清掉燒完的 {cleared} 次、沒換成 {failedSwaps} 次、調整分裂率 {balanced} 次" : "";
             var (left, fresh) = CountPool();
             string spares = Settings.Leftovers ? $"備用 {left + fresh} 根（{left} 根剩的待用完、新的 {fresh} 根）" : $"備用 {Item.ItemList.Count(IsSpare)} 根";
-            return parts.Count == 0 ? "燃料管理：沒有在用的反應爐" : $"燃料管理：{string.Join("；", parts)}｜{spares}{totals}{StowSummary()}";
+            return parts.Count == 0 ? "燃料管理：沒有在用的反應爐" : $"燃料管理：{string.Join("；", parts)}｜{spares}{totals}{StowSummary()}{WardenSummary()}";
         }
     }
 }

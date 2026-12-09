@@ -79,6 +79,9 @@ namespace CrewWorkPriorities
             public AIObjectiveOperateItem Objective;
             public double ZeroSince = double.NaN;
             public double ColdSince = double.NaN;
+            /// <summary>2.21.0: the post's lease on the work board (null: none, the Gun kind off), and since when it was seen ended without its OnEnd (NaN: not).</summary>
+            public BoardLease Lease;
+            public double LeaseLostAt = double.NaN;
         }
 
         private static readonly Dictionary<Character, Post> posts = new Dictionary<Character, Post>();
@@ -187,6 +190,7 @@ namespace CrewWorkPriorities
             ResetHandover();
             ResetLead();
             ResetPlan();
+            ResetBoard();
             TurretAmmo.Reset();
             AmmoStock.Reset();
         }
@@ -262,6 +266,8 @@ namespace CrewWorkPriorities
                 if (Settings.CombatGunners > 0 && stations) { UpdatePosts(mainSub, prefab, now); }
                 else { ReleasePosts(Settings.CombatGunners <= 0 ? "已關閉" : alerted ? "敵人離開射程" : "戰鬥結束或不用再掩護"); }
             }
+            // 2.21.0: the seats just decided hold their leases on the work board (Gun / Watch kinds on; nothing otherwise).
+            SyncLeases(mainSub, now);
             BattleCallouts(mainSub, stations, now);
             if (!WorldState.InCombat && now >= alertUntil) { alerted = false; }
             // The planner owns the posts; the old pairwise swap only runs without it (or with the posts off).

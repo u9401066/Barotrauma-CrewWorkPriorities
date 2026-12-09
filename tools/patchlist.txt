@@ -1,3 +1,4 @@
+AIObjectiveManager|SetOrder|Order,Boolean|Minds|prefix=SetOrderPrefix;postfix=SetOrderPostfix
 AIObjectiveFixLeaks|IsValidTarget|Gap,Character,Boolean,Boolean|TaskSpawner|postfix=FixLeaksValidPostfix
 HumanAIController|CalculateHullSafety|Hull,Character,IEnumerable`1|FireSafety|postfix=HullSafetyPostfix
 AIObjectiveExtinguishFires|IsValidTarget|Hull,Character|FireSafety|postfix=FireTargetPostfix
@@ -45,6 +46,7 @@ AIObjectiveRescue|GiveTreatment|Single|Surgery|postfix=GiveTreatmentPostfix
 AIObjectiveRescue|GetPriority|*|Surgery|postfix=RescuePriorityPostfix
 AIObjectiveCombat|GetWeaponPriority|*|Armory|postfix=WeaponAmmoPostfix
 Turret|CrewAIOperate|*|Gunnery|prefix=SweepPrefix;postfix=SweepPostfix
+Turret|CrewAIOperate|*|TurretReach|prefix=CrewAIOperatePrefix;postfix=CrewAIOperatePostfix;finalizer=CrewAIOperateFinalizer
 Turret|CrewAIOperate|*|TurretAmmo|prefix=CrewAIOperatePrefix
 AIObjectiveCombat|get_TargetEliminated|*|Husks|postfix=TargetEliminatedPostfix
 AIObjectiveCombat|GetWeaponPriority|*|Husks|postfix=WeaponPriorityPostfix

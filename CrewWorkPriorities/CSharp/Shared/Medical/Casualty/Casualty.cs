@@ -26,7 +26,7 @@ namespace CrewWorkPriorities
     /// to light duty (its own jobs; the helm, the turrets, the dispatch and going outside still leave it out through
     /// <see cref="Triage.OffDuty"/>), and it steps back again as soon as something for it can be had (<see cref="RescueGate.Treatable"/>).
     /// </summary>
-    internal static class Casualty
+    internal static partial class Casualty
     {
         internal static Module Register() => new Module("傷兵後送") { Tick = Update, Reset = Reset };
 
@@ -62,6 +62,7 @@ namespace CrewWorkPriorities
         {
             states.Clear();
             lightDuty.Clear();
+            ResetBoard();
         }
 
         /// <summary>Off duty by its signs, but nothing aboard treats them: on light duty (for the reports).</summary>
@@ -119,7 +120,7 @@ namespace CrewWorkPriorities
             {
                 // Hypoxia alone is for diving gear and fresh air, not for the medic.
                 bool fading = Triage.Urgent(c) && c.Oxygen > 50f;
-                if (!Unfit(vitality, c.Bleeding, fading, signs))
+                if (!Unfit(vitality, c.Bleeding, fading, signs, WoundedAt(c)))
                 {
                     lightDuty.Remove(c);
                     return;
@@ -132,7 +133,7 @@ namespace CrewWorkPriorities
                 }
                 state = new State { Since = Timing.TotalTime };
                 states[c] = state;
-                var medic = Caregiver(c);
+                var medic = Partner(c);
                 bool quiet = signs.OffDuty && vitality >= WoundedVitality && c.Bleeding <= Triage.SevereBleeding && !fading;
                 state.BySigns = quiet;
                 string how = quiet
@@ -163,17 +164,22 @@ namespace CrewWorkPriorities
                 if (state.Seek != null) { manager.Objectives.Remove(state.Seek); state.Seek = null; }
                 return;
             }
-            if (Caregiver(c) == null) { return; }
+            if (Partner(c) == null) { return; }
             if (state.Seek == null || !manager.Objectives.Contains(state.Seek))
             {
                 state.Seek = new AIObjectiveSeekCare(c, manager);
                 manager.AddObjective(state.Seek);
             }
+            // 2.21.0: on the work board as the bot's own SeekCare task (Casualty.Board.cs).
+            SeekOnBoard(c, state.Seek);
         }
 
         /// <summary>Taken off duty (pure): badly hurt, bleeding hard, passing out soon, or unfit by Neurotrauma's signs.</summary>
-        internal static bool Unfit(float vitality, float bleeding, bool fading, Triage.Vitals signs) =>
-            vitality < WoundedVitality || bleeding > Triage.SevereBleeding || fading || signs.OffDuty;
+        internal static bool Unfit(float vitality, float bleeding, bool fading, Triage.Vitals signs) => Unfit(vitality, bleeding, fading, signs, WoundedVitality);
+
+        /// <summary>The same with the bot's own vitality line (2.21.0: its mind may shift <see cref="WoundedVitality"/>, <see cref="WoundedAt"/>).</summary>
+        internal static bool Unfit(float vitality, float bleeding, bool fading, Triage.Vitals signs, float woundedBelow) =>
+            vitality < woundedBelow || bleeding > Triage.SevereBleeding || fading || signs.OffDuty;
 
         /// <summary>Back to work (pure): vitality back, bleeding stopped, nothing urgent, no sign that keeps it off duty.</summary>
         internal static bool Recovered(float vitality, float bleeding, bool urgent, Triage.Vitals signs) =>
@@ -183,6 +189,7 @@ namespace CrewWorkPriorities
         {
             if (!states.TryGetValue(c, out var state)) { return; }
             states.Remove(c);
+            EndSeek(c, why);
             if (state.Seek != null && manager != null) { manager.Objectives.Remove(state.Seek); }
             if (why != null) { DebugConsole.NewMessage($"[CWP 傷兵] {c.Name}：{why}", Color.LightGreen); }
         }

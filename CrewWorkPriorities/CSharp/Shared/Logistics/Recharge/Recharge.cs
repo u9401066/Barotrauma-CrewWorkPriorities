@@ -62,6 +62,8 @@ namespace CrewWorkPriorities
             public AIObjectiveSwapCharge Objective;
             public Item Gear;
             public double Started;
+            /// <summary>2.21: its Errand lease expired (the bot hasn't been at it for the class's limit): taken off like a called-away one.</summary>
+            public bool Lapsed;
         }
 
         private static Job job;
@@ -188,10 +190,12 @@ namespace CrewWorkPriorities
             // A scanner's cell ranks below blood typing and the blood bank (HealthScanner), and only in peace.
             float scannerPriority = Math.Min(Settings.Priority, HealthScanner.Settings.Priority);
             if (Math.Min(priority, scannerPriority) <= above) { return false; }
-            if (!WorldState.IsAvailable(character) || !WorldState.HasHands(character, both: false) || character.CurrentHull == null || !Loadout.AtHome(character)) { return false; }
-            if (character.Inventory is not CharacterInventory inv || DivingGear.OrderKeepsGear(manager)) { return false; }
             var current = manager.CurrentObjective;
-            if (current != null && current is not AIObjectiveIdle && current.Priority >= priority) { return false; }
+            // 2.21: the common part through the roster.
+            bool legacy = WorldState.IsAvailable(character) && !(current != null && current is not AIObjectiveIdle && current.Priority >= priority);
+            if (!RosterSweep.Free(character, FreeNeed.Legacy(priority, FreeClaims.None, FreeFlags.MainSub | FreeFlags.AllowOrdered), "Recharge.TryStart", legacy)) { return false; }
+            if (!WorldState.HasHands(character, both: false) || character.CurrentHull == null || !Loadout.AtHome(character)) { return false; }
+            if (character.Inventory is not CharacterInventory inv || DivingGear.OrderKeepsGear(manager)) { return false; }
             // Its own gear doesn't wait for the crew-wide scan (medical gear first); anyone else's stored gear does.
             var (gear, spent, battery) = FindOwn(character, now, medical: true, peace, priority > above, scannerPriority > above);
             if (gear == null && peace) { (gear, spent, battery) = FindOwn(character, now, medical: false, peace, priority > above, scannerPriority > above); }
@@ -215,7 +219,10 @@ namespace CrewWorkPriorities
             if (!carriesFresh && !Enumerable.Range(0, inv.Capacity).Any(i => inv.SlotTypes[i] == InvSlotType.Any && inv.GetItemAt(i) == null)) { return false; }
             if (!carriesFresh && !Item.ItemList.Any(i => IsFreshFor(i, container, battery, character))) { skip[gear] = now + SkipTime / 4; return false; }
             var objective = new AIObjectiveSwapCharge(character, manager, gear, spent, battery, priority);
-            job = new Job { Bot = character, Objective = objective, Gear = gear, Started = now };
+            var started = new Job { Bot = character, Objective = objective, Gear = gear, Started = now };
+            job = started;
+            RosterSweep.Claim(character, ErrandSource.Recharge, character.ID, $"{(battery ? "換電池" : "換氧氣瓶")}@{gear.Name}", "Recharge", WorkClass.Upkeep, null, objective,
+                held: () => job == started, lapse: () => started.Lapsed = true);
             Managed.Add(manager, objective, new ManagedInfo(GearKind.Fill, $"{(battery ? "換電池" : "換氧氣瓶")}({gear.Name})", priority, peace ? Cond.Peace : Cond.None));
             string where = gear.GetRootInventoryOwner() == character ? "身上的" : $"{(gear.RootContainer ?? gear).Name} 裡的";
             DebugConsole.NewMessage(spent == null
@@ -285,9 +292,13 @@ namespace CrewWorkPriorities
             // 2.20.7: swapped and still walking to the shelf with the spent one is no stuck job (it was taken off at 180 s and
             // the spent one stayed in the pocket).
             double limit = current.Objective.Swapped && !current.Objective.IsCompleted ? JobTimeout + ReturnTimeout : JobTimeout;
-            if (running && now - current.Started < limit) { return; }
+            if (running && now - current.Started < limit && !current.Lapsed) { return; }
             // Always out of the bot's list: one knocked out (or taken over) would otherwise resume it later, untracked.
-            if (manager != null && manager.Objectives.Contains(current.Objective)) { Managed.Drop(manager, current.Objective, running ? ManagedEnd.TimedOut : ManagedEnd.Removed, "換電池換氧氣做太久或被叫走"); }
+            if (manager != null && manager.Objectives.Contains(current.Objective))
+            {
+                bool lapsed = running && current.Lapsed && now - current.Started < limit;
+                Managed.Drop(manager, current.Objective, lapsed ? ManagedEnd.Preempted : running ? ManagedEnd.TimedOut : ManagedEnd.Removed, lapsed ? "換電池換氧氣：一直在做別的，租約逾時" : "換電池換氧氣做太久或被叫走");
+            }
             job = null;
             if (current.Objective.Swapped)
             {

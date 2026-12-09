@@ -167,13 +167,12 @@ namespace CrewWorkPriorities
                 if (now < state.NextScan) { return false; }
                 state.NextScan = now + ScanInterval;
             }
-            // Never in the middle of carrying things around (loading ammo, cleaning up) or of more important work.
+            // Never in the middle of carrying things around (loading ammo, cleaning up) or of more important work. 2.21: the
+            // common part (hands, able, busy above the trip) through the roster.
             var current = manager.CurrentObjective;
-            if (current != null && current is not AIObjectiveIdle &&
-                (current.Priority >= priority || current is AIObjectiveLoadItems || current is AIObjectiveCleanupItems || current is AIObjectiveCleanupItem))
-            {
-                return false;
-            }
+            bool legacy = WorldState.HasHands(character, both: true) && !character.IsIncapacitated && !(current != null && current is not AIObjectiveIdle && current.Priority >= priority);
+            if (!RosterSweep.Free(character, FreeNeed.Legacy(priority, FreeClaims.None, FreeFlags.BothHands | FreeFlags.AllowOrdered), "Tidy.TryStart", legacy)) { return false; }
+            if (current is AIObjectiveLoadItems || current is AIObjectiveCleanupItems || current is AIObjectiveCleanupItem) { return false; }
             // The other home place's things wait for the carry-back (Ownership): no cabinet here may take them.
             var here = HomeScope.PlaceOf(character.Submarine);
             foreach (var item in Junk(character, profile, carryList, ai, inv, full, now))

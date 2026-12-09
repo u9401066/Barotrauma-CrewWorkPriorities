@@ -40,6 +40,11 @@ Rules (each one is a bug that shipped once, or a boundary a design keeps):
       checks by hand and missed half; passengers were never in the dispatch, so the medic learned of a hurt one only by
       seeing her (play 12-08: three non-crew died). The crew's team for what isn't about patients (holders, donors) is
       Patients.IsCrew.
+  R13 (2.21.0) Domain/ is pure (structure.txt "pure Domain"; inspect checks the types it uses): no static field that is
+      not const or `static readonly` of an immutable or read-only type (a `static readonly` Dictionary, List, HashSet,
+      Queue or Stack, or any static field without readonly, is state shared between calls and rounds), and no `Timing.`
+      or `Rand.` (the game's clock and dice: the time and seeds are parameters). Domain rules must give the same answer
+      for the same input (the board's determinism, I9, and the smoke checks that replay them).
 Exceptions match by file name. Usage: python lint_cwp.py <CSharp/Shared dir>   (exit 1 on findings)
 """
 import os
@@ -162,6 +167,36 @@ def code_only(text):
     return '\n'.join(line.split('//', 1)[0] for line in text.splitlines())
 
 
+# R13: Domain/ keeps no mutable static state and doesn't read the game's clock or dice.
+R13_STATIC = re.compile(r'\bstatic\b')
+R13_NOT_FIELD = re.compile(r'\b(class|struct|enum|interface|record|delegate|void|operator|implicit|explicit|event|using|const)\b')
+R13_MUTABLE = re.compile(r'\b(Dictionary|List|HashSet|Queue|Stack|SortedDictionary|SortedSet|SortedList|LinkedList|ConcurrentDictionary)\s*<')
+R13_CALL = re.compile(r'\b(Timing|Rand)\.')
+R13_STRING = re.compile(r'"(?:[^"\\]|\\.)*"')
+
+
+def r13(name, text):
+    """R13 findings of one Domain file (comments and string literals left out)."""
+    out = []
+    for n, line in enumerate(text.splitlines(), 1):
+        code = R13_STRING.sub('""', line.split('//', 1)[0])
+        if R13_CALL.search(code):
+            out.append(f"R13 {name}:{n}: the game's clock or dice in Domain (take the time or the seed as a parameter): {line.strip()}")
+        if not R13_STATIC.search(code) or R13_NOT_FIELD.search(code):
+            continue
+        end = re.search(r'=>|=|;|\{', code)
+        if not end or end.group(0) in ('=>', '{'):
+            continue  # a property or a body, not a field
+        head = code[:end.start()]
+        if '(' in head:
+            continue  # a method or a constructor
+        if not re.search(r'\breadonly\b', head):
+            out.append(f'R13 {name}:{n}: a static field without readonly in Domain (const or static readonly only): {line.strip()}')
+        elif R13_MUTABLE.search(head):
+            out.append(f'R13 {name}:{n}: a static readonly mutable collection in Domain (declare an IReadOnly* type, or pass it in): {line.strip()}')
+    return out
+
+
 findings = []
 files = sorted((os.path.join(d, n), n) for d, _, ns in os.walk(src) for n in ns if n.endswith('.cs'))
 seen_files = set()
@@ -178,6 +213,8 @@ for path, name in files:
             if rx.search(code):
                 findings.append(f'{rule} {name}:{n}: {line.strip()}')
     parts = os.path.normpath(path).split(os.sep)
+    if 'Domain' in parts:
+        findings.extend(r13(name, text))
     if 'Medical' in parts and not name.startswith('Patients.'):
         for n, line in enumerate(text.splitlines(), 1):
             if R12.search(line.split('//', 1)[0]):

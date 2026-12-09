@@ -36,6 +36,7 @@ namespace CrewWorkPriorities
             "敵蹤", "砲位", "送彈", "彈藥庫存", "射線", "友傷", "配槍", "畫皮", "抗生素", "陪同", "船況",
             "自救", "互助", "救援", "救護", "損管", "泡沫", "潛水裝", "換裝", "收納", "自我照護", "回船", "工作",
             "乘客", "協作", "整備", "掌舵", "水密門", "擊殺", "線索",
+            "人手", "性格",
         };
         private static readonly string[] LevelNames = { "關閉", "安靜（只有警告、求援）", "一般（警告、求援、回報）", "多話（含閒聊）" };
 
@@ -120,6 +121,7 @@ namespace CrewWorkPriorities
             mutedRepeat = mutedBusy = mutedLevel = mutedTopic = mutedStale = mutedVanilla = mutedQuiet = 0;
             crewLineSaid.Clear();
             quietSaid.Clear();
+            Lines.Forget();
         }
 
         /// <summary>&lt;Speech&gt; in priorities.xml.</summary>
@@ -166,6 +168,15 @@ namespace CrewWorkPriorities
                 quiet.Add((parts[0].ToIdentifier(), MathHelper.Clamp(hold, 1f, 3600f)));
             }
             QuietLines = quiet.ToArray();
+            // 2.21.0: the language of the new lines (Lines.Get); auto = the game's. The 2.20 lines stay Traditional Chinese.
+            Lines.Setting = r.Choice("language", "auto", "auto", "english", "traditional chinese", "simplified chinese") switch
+            {
+                "english" => "English",
+                "traditional chinese" => "Traditional Chinese",
+                "simplified chinese" => "Simplified Chinese",
+                _ => "auto",
+            };
+            Lines.Forget();
         }
 
         /// <summary>Names only (Enum.TryParse also takes numbers and comma lists).</summary>
@@ -233,6 +244,32 @@ namespace CrewWorkPriorities
             if (at - now < 0.05) { Send(line, now); }
             else { queue.Add(line); }
             return true;
+        }
+
+        /// <summary>
+        /// 2.21.0: a player's order can be acknowledged by CWP right now: speech on (not level off) and the bot able to speak.
+        /// The acknowledgement ignores the level's kinds, the topic mutes (mute="mind" mutes flavour, never this) and the queue.
+        /// </summary>
+        internal static bool CanAckNow(Character bot) => Config.IsAuthority && Enabled && Level != SpeechLevel.Off && CanSpeak(bot);
+
+        /// <summary>
+        /// 2.21.0: says an order acknowledgement at once, as vanilla does (no id, the radio if the bot has one, 1 s delay);
+        /// false when it can't be said now (the caller then lets vanilla's own line out).
+        /// </summary>
+        internal static bool Ack(Character bot, string text)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(text) || !CanAckNow(bot)) { return false; }
+                sending = true;
+                try { bot.Speak(text, null, 1f, Identifier.Empty, 0f); }
+                finally { sending = false; }
+                said[(int)Talk.Report]++;
+                topicSaid[(int)Topic.Mind]++;
+                if (LogLines) { DebugConsole.NewMessage($"[CWP 對話] {bot.Name}（回覆命令・{TopicNames[(int)Topic.Mind]}）：{text}", Color.LightGray); }
+                return true;
+            }
+            catch (Exception e) { ModLog.Error("Speech.Ack", e); return false; }
         }
 
         /// <summary>Says the queued lines whose time has come (from every bot's objective sort, a few times a second).</summary>

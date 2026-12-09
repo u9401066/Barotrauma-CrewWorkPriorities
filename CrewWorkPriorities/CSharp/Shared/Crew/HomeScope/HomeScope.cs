@@ -66,6 +66,13 @@ namespace CrewWorkPriorities
         /// <summary>A departure recall is on: station work stops, the crew goes aboard. Set by the departure's recall (Logistics).</summary>
         internal static bool Recall { get; set; }
 
+        /// <summary>
+        /// 2.21.0 g5: the sub is about to leave, so nothing new crosses the dock to be refilled (a tank taken across now would
+        /// sail away): the departure recall itself (<see cref="Recall"/>, a player at the sub's helm for &lt;Home recalldwell&gt;
+        /// seconds while joined; a glance at the nav terminal doesn't count).
+        /// </summary>
+        internal static bool LeavingSoon => Recall;
+
         public static void Reset()
         {
             Station = null;
@@ -73,7 +80,7 @@ namespace CrewWorkPriorities
             crewSeen = double.NegativeInfinity;
             nextFind = nextPrune = 0;
             origins.Clear();
-            unrecordedSaid = false;
+            unrecordedSaid = undockedThisRound = lentSaid = false;
             ResetHarbor();
             ResetHostiles();
             ResetStaffing();
@@ -120,6 +127,8 @@ namespace CrewWorkPriorities
                 nextFind = now + FindInterval;
                 var start = Level.Loaded?.StartOutpost;
                 Station = WorldState.IsOwnOutpost(start) ? start : Submarine.Loaded.FirstOrDefault(WorldState.IsOwnOutpost);
+                // 2.21.0 g5: the saved origin tags become records now, before the ownership boundary's stamp (it waits for a station).
+                if (Station != null) { Safely("RestoreOrigins", RestoreOrigins); }
             }
             var station = Station;
             bool connected = station != null && mainSub != null && station.IsConnectedTo(mainSub);
@@ -136,6 +145,7 @@ namespace CrewWorkPriorities
                     ? $"[CWP 哨站] 和自家哨站 {StationName(station)} 接上了：船和哨站算同一個家{(Settings.Enabled ? "" : "（<Home enabled=\"false\">：一般工作只照顧船，哨站只有維生）")}"
                     : $"[CWP 哨站] 離開自家哨站 {StationName(station)}：一般工作回到只照顧船{(CrewInStation ? "，留在哨站的人只顧維生" : "")}", Color.LightBlue);
             }
+            if (station != null) { bool joined = Joined, was = wasJoined; Safely("TrackDeparture", () => TrackDeparture(joined, was)); }
             wasJoined = Joined;
             TrackAttacks(now);
             if (now >= nextPrune)
@@ -143,6 +153,16 @@ namespace CrewWorkPriorities
                 nextPrune = now + PruneInterval;
                 PruneOrigins();
             }
+        }
+
+        /// <summary>
+        /// Runs a 2.21.0 g5 step inside the once-a-second refresh (called from many modules' updates, not guarded there): a
+        /// failure costs its log line, never the rest of the refresh (or the same exception every second).
+        /// </summary>
+        private static void Safely(string what, System.Action step)
+        {
+            try { step(); }
+            catch (System.Exception e) { ModLog.Error($"HomeScope.{what}", e); }
         }
 
         /// <summary>The station's name as the map shows it.</summary>

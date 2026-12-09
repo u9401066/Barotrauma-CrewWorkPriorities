@@ -14,7 +14,8 @@ LuaCs 在遊戲啟動時用它自帶的遊戲參考編譯 CWP。遊戲或 LuaCs 
 
 ## CWP 怎麼保持相容
 
-- **不覆寫任何內容。** CWP 只新增四個指令（陪同出艙、搬回船上、採礦、探索工作）和文字，不覆寫物品、狀態、職業、角色，跟內容類模組不會有 XML 衝突。
+- **不覆寫任何內容。** CWP 只新增四個指令（陪同出艙、搬回船上、採礦、探索工作）和文字，2.21.0 起還有 `Texts/Lines/` 裡自己的 bot 台詞
+  （只有 `cwpline.*` 標籤），不覆寫物品、狀態、職業、角色，跟內容類模組不會有 XML 衝突。
 - **依功能辨識模組內容，不靠名稱。** 武器看元件和彈藥需求（照原版的讀法，`tags=` 也讀）、藥品看治療資料、潛水裝和氧氣瓶看標籤、
   櫃子看裝什麼和放在哪、出口看門和開口。`cwp_catalog` 會輸出每個物品被歸成什麼；辨識錯的武器用 `priorities.xml` 的 `<Weapon>` 修正。
   每個部分的細節和哪些不是自動的：[其他模組的物品](MOD-ITEMS.zh-TW.md)。
@@ -23,6 +24,21 @@ LuaCs 在遊戲啟動時用它自帶的遊戲參考編譯 CWP。遊戲或 LuaCs 
 - **只在伺服器端執行。** 全部在模擬 bot 的那一端（伺服器或單人遊戲）；只在用戶端的模組（畫面、HUD、效能外掛）碰不到它。
 - **每個功能都能關**（該段 `enabled="false"`），跟別的模組打架時可以只關那一部分。
 - **相容性報告。** 第一回合開始時 `[CWP 相容] CWP 改了 86 個原版方法；…` 列出改到同一個方法的其他模組（C# 和 Lua），`cwp_compat` 隨時可看。
+- **存檔裡留下什麼。** 只有物品標籤：`cwphome:`（每類的主櫃）、`cwpemptybin`、`cwpplayerplaced`，以及 2.21.0 起的 `cwporigin_station`／`cwporigin_sub`
+  （離港時還放錯邊的哨站氧氣瓶；`<Empties origintags="false">` 就不寫）。原版會忽略不認得的標籤。性格特質只讀不寫；心智、租約、工作板每回合都從空的開始。
+
+### 2.21.0 新增或改變的補丁
+
+補丁數變成 112 個，方法仍是 86 個：兩個新補丁都加在 CWP 原本就有補丁的方法上。
+
+| 方法 | CWP 類別 | 做什麼 | 同一個方法上還有 |
+| --- | --- | --- | --- |
+| `AIObjectiveManager.SetOrder` prefix／postfix | `Minds` | 帶性格的命令回話：只有 CWP 的台詞現在說得出來時才壓掉原版那句；命令和它的工作目標不動，一定只回一句 | `Escort` 的 prefix／postfix（解除陪同） |
+| `Turret.CrewAIOperate` prefix／postfix／finalizer，排在 `Last` | `TurretReach` | 遠距開火：被標記的砲塔只在那一次呼叫把 `AIRange` 拉長到砲彈射程，postfix 和 finalizer 都會改回（原版出錯也一樣）；每次拉長前先記下原本的值，所以別的模組改過的 `AIRange` 不會被蓋掉 | `TurretAmmo` 的 prefix（`First`）、`Gunnery` 的掃描（`Middle`） |
+| `AIObjective.CalculatePriority` postfix（原有） | `PriorityRules` | 最後交給 `Executor.Adjust`：工作板的租約調整規則算出的值，不碰命令，不會到 60 以上 | – |
+| `AIObjectiveFixLeaks`、`AIObjectiveRepairItems`、`AIObjectiveExtinguishFires`、`AIObjectiveCleanupItems`（現在也讀 `character`）的 `IsValidTarget` postfix，以及 `AIObjectiveRescueAll` 的兩個 postfix（原有） | `TaskSpawner`、`RepairRules`、`FireSafety`、`FloorSweep`、`FirstAidRules`、`NeurotraumaCare` | 燃料留守的人，原版的迴圈不會挑栓繩範圍外的目標（有生命時鐘的病人例外） | – |
+
+要注意的是同樣在 `CrewAIOperate` 裡改 `AIRange`、或自己回答命令的模組；相容性報告會列出它。
 
 ## 測試過的環境
 
@@ -78,10 +94,12 @@ CWP 每回合開始時讀取潛艇的實際配置，不靠固定名稱，原版�
 - **放在容器裡照樣放輻射的物品**（EK Mods 的 Incendium Fuel Rod：1.25 公尺內每秒 +2，一直都有）：裝了 Neurotrauma 時這種輻射不會自己退。
   CWP 會在有人被照到後找出船上這種物品、說在哪裡、讓 bot 不靠近（`<Hazards aboard>`），但只有你能處理掉它：拆解或丟出船外。
 - **其他改 bot AI 的模組**（改工作優先度、跟隨、戰鬥的）可能搶同一個決定；相容性報告會列出它們，關掉其中一邊重疊的功能。
-- bot 的對話和主控台紀錄目前是繁體中文（英文對話製作中）。
+- 2.21.0 起新增的 bot 台詞有英文、繁中、簡中，跟著遊戲語言；遊戲是其他語言時用英文。舊的 bot 台詞和主控台紀錄是繁體中文。
+- 2.21.0 的工作板、性格、燃料留守、遠距開火、CPR 跑腿都還沒在遊戲裡跑過。和別的模組衝突時，`cwp_board legacy` 讓本回合全部回到 2.20.7。
 - 探索（2.14.0）只在沒有玩家連線的伺服器上測過一座沉船、一座信標站和一座遺跡；敵對站點、Thalamus、自動砲塔和真實玩家都還沒測，
   細節見更新紀錄。
-- 砲塔：CWP 讓值班和砲手坐在打得到威脅的砲塔，但目標還是原版自己選，bot 也只在砲塔的 AI 射程（35 公尺）內開火，不管聲納看到多遠。
+- 砲塔：CWP 讓值班和砲手坐在打得到威脅的砲塔，但目標還是原版自己選。2.21.0 起，CWP 的砲手對一隻已知、正在靠近的敵人也會在 AI 射程
+  （35 公尺）外開火，最遠到砲彈射程（`<FarFire>`）；其他情況仍然只到 35 公尺，不管聲納看到多遠。
 - 殘骸裡只有放在地上的東西能下「搬回船上」（櫃子裡的東西無法在場景中點選）。
 
 ## 回報問題

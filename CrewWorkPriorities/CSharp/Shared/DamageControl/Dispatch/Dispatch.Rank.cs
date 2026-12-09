@@ -84,8 +84,11 @@ namespace CrewWorkPriorities
             return CanTake(c) ? Math.Min(normal, Config.MinPriority) : normal;
         }
 
-        /// <summary>Fuel rods during damage control: only the bot with the power job.</summary>
-        internal static bool DefersFuel(Character c) => On && DutyOf(c) != Duty.Power;
+        /// <summary>
+        /// Fuel rods during damage control: only the bot with the power job; 2.21.0 (D3, with the reactor warden's fixes): not
+        /// deferred either for the warden or for a trip whose reactor would run out before the bot gets there.
+        /// </summary>
+        internal static bool DefersFuel(Character c) => On && DutyOf(c) != Duty.Power && !ReactorFuel.FuelUrgent(c);
 
         /// <summary>The reactor isn't a repair target during damage control for anyone without the power job.</summary>
         internal static bool KeepsOffReactor(Character c, Item item) => On && DamageControl.IsReactor(item) && DutyOf(c) != Duty.Power;

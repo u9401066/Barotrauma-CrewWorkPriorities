@@ -23,6 +23,10 @@ To read a class yourself: `ilspycmd -t Barotrauma.AIObjectiveGoTo DedicatedServe
 - **LuaCs adds** `global using` lines for `Barotrauma`, `Barotrauma.LuaCs`, `Barotrauma.LuaCs.Compatibility` and
   `System.Reflection`, and replaces `GameMain.LuaCs` with `LuaCsSetup.Instance`. `build.ps1` does the same.
 - **Lua mods install their patches when the round starts.** Before that, you can't see which methods they change.
+- **Texts in a language other than the game's** are reachable through `TextManager.TextPacks[language]` (public), but
+  reading `TextPack.Texts` of a pack that isn't loaded loads it on the spot, with a console line per file. Going through
+  every pack of another language loads all of vanilla's text files for it. `Lines` (2.21.0) only looks at CWP's own packs
+  and caches per language and id.
 
 ## Objectives and orders
 
@@ -94,6 +98,24 @@ To read a class yourself: `ilspycmd -t Barotrauma.AIObjectiveGoTo DedicatedServe
   the right item first, then move it.
 - **Scooters:** on the way to anything more than 5 m away, go-to takes out the scooter, while combat keeps drawing the weapon
   again. Both run in the same frame, and the bot keeps switching.
+- **The answer to an order has no id** (`AIObjectiveManager.SetOrder(Order, bool speak)`, at the end): when an objective
+  was made, `speak` is true and the bot is on the player team, it says `TextManager.Get(IsAllowed ? "DialogAffirmative" :
+  "DialogNegative")` with no identifier, picked at random (not by personality). So `Speech.Replaced`, which works on
+  ids, can't catch it; the seam is a prefix (`speak = false`) and a postfix on `SetOrder`. A bot captain's orders add a
+  second answer with the id `ReceiveOrder.<order>`.
+- **Personality traits are saved.** `CharacterInfo.PersonalityTrait` is drawn once when the character is created
+  (`NPCPersonalityTrait.GetRandom` on the name and head tags, weighted by `commonness`), saved as `personality="<id>"`
+  and loaded back; an unknown id leaves it null. Its setter is public, so writing it changes the save: CWP only reads
+  it (a round-only override lives in CWP). Eight traits in vanilla (professional, laid-back, rude, tough; joker, broken
+  English, fearful, crazy at half the commonness); `DisplayName` is localized (zh-TW 放鬆 for laid-back). Broken English
+  may only use conversations tagged `brokenenglish`.
+- **Never change objective lists from code a vanilla loop can reach.** `WorldState.Refresh` is called from inside
+  `AIObjectiveRescueAll.IsValidTargetForAI` (that is, inside `AIObjectiveLoop.UpdateTargets`), and `SortObjectives`
+  re-enters every prefix on it. Adding or removing objectives there skips or doubles entries in vanilla's index loops or
+  throws "collection was modified" outside any CWP catch. The board decides in `Compute` and applies in the
+  `SortObjectives` prefix; to re-rank now, set `HumanAIController.SortTimer = 0`.
+- **`AIObjective.OnDeselected`** runs when the current objective changes (a reflex, an order, a higher priority), from
+  `AIObjectiveManager`; the warden uses it to swap a rod before it walks away.
 
 ## Position, movement and doors
 
@@ -159,6 +181,18 @@ To read a class yourself: `ilspycmd -t Barotrauma.AIObjectiveGoTo DedicatedServe
   charges; CWP's fields of fire use a cone instead.
 - **Turret reach is `AIRange`:** 3500 px (35 m) by default, 2000 for the depth charge tube. That's where bots fire;
   the sonar sees much farther (about 100 m), so a contact on the sonar is usually far out of reach.
+- **`AIRange` is neither saved nor synced** (`IsPropertySaveable.No`, not `[Editable]`): a change lives in memory only.
+  Every other reader (battle stations, `WorldState.Threats` at `AIRange × 1.1`, the threat survey) sees whatever it is
+  at that moment, so far fire raises it only inside one `CrewAIOperate` call and sets it back in a postfix and a
+  finalizer.
+- **`Turret.CrewAIOperate` drops a far target in the same call.** Its character loop picks targets within 100 m, but
+  aims only within `AIRange × OffsetOnSelectedMultiplier`; beyond that (l.1720-1724) it sets `aiFindTargetTimer = 0.2`
+  and calls `ResetTarget()` before returning, so the next prefix sees `currentTarget` null. The item loop uses the same
+  range, the wall and ice-spire branch `AIRange + 1000`, and the firing ray reaches only that range too. A raised range
+  therefore extends walls and target items as well: the far trigger holds everything that isn't the flagged hostile.
+- **A round's speed is the turret's launch impulse plus the round's `launchimpulse`** (in m/s); its life is the
+  shortest delayed status effect that removes it (or sets condition ≤ −100). Flak bursts within about 0.25 s. A turret's
+  ammo box only spawns the projectile when it fires, so before the first shot the round is read from the content.
 
 ## Tools, suits and medicine
 
@@ -284,6 +318,14 @@ To read a class yourself: `ilspycmd -t Barotrauma.AIObjectiveGoTo DedicatedServe
   item doesn't count (`HasBeenCollected`); no vanilla mission sets `CompleteOnCollection`. The ore has no mark (not
   `Illegitimate`, no `ignorebyai` tag), unlike a cargo mission's goods: deconstructing one for its materials fails the
   mission. `resourceAmounts` has the kinds asked for.
+- **The deconstructor eats an item even when nothing comes out.** `Deconstructor.Update` removes the input when any
+  output is listed for that machine (`list.Any() || !DeconstructItems.Any()`), but a product is only made when the
+  item's condition share is within the output's `MinCondition..MaxCondition`. `DeconstructItem.MinCondition` defaults to
+  −0.1 (anything), `RequiredItem.MinCondition` of a recipe ingredient to 1 (full). `SetActive` only refuses an empty
+  input; it doesn't check power. The vanilla extinguisher (used up by `OnUse targettype="This" Condition="-2"`, no recipe
+  takes it, nothing refills it) gives aluminium: the one item `<Empties scrap="safe">` scraps in vanilla.
+- **Item tags are saved** (`Item.Tags`, `IsPropertySaveable.Yes`; `AddTag`/`RemoveTag` act on the instance), and vanilla
+  ignores tags it doesn't know. CWP keeps `cwphome:`, `cwpemptybin`, `cwpplayerplaced` and `cwporigin_*` there.
 
 ## Fire, water and the reactor
 
@@ -429,6 +471,22 @@ Checked against 1.15.34.1 for the emergency repair core (2.18.0).
   per such gap, a new flame 20 px into the next room. A shut door stops it; its reach still burns through an open one.
 - **`DialogFindExtinguisher` is said with a 2 s delay** when the bot starts fetching an extinguisher
   (`AIObjectiveExtinguishFire`), so "得找個滅火器！" in the log comes 2 s after the fetch began, not when it sprays.
+- **Every burning rod loses the same amount** (`ReactorBase`): each rod tagged `reactorfuel` with condition above 0
+  loses `FissionRate / 100 × GetFuelConsumption()` condition points a second, however many rods there are and however
+  worn; none while docked to a friendly outpost (`Level.IsLoadedOutpost`, our team, connected). `GetFuelConsumption()`
+  is `FuelConsumptionRate` changed by the `ReactorFuelConsumption` talent stat. A rod's points: uranium 100, fulgurium
+  150, thorium 200, +10 % per quality level; its heat while above 0: uranium 80, thorium 100, fulgurium 150. So seconds
+  left must be counted in condition points, not percent (2.20.7 under-rated thorium and quality rods).
+- **How fast fission can rise:** on automatic control it moves toward the balance `min(100, heat, 50 (load + 50) / heat)`
+  by at most 5 a second (`Reactor.UpdateAutoTemp`); on manual or signal control anyone can set it up to
+  `min(100, heat)` at once, so the safe clock there assumes the worst. When one of several rods dies, the balance raises
+  fission for the others, which then burn faster.
+- **The last burning rod at 0** means heat 0 at once and a blackout within about 5 s unless batteries carry the load; one
+  frame at 0 is harmless.
+- **Vanilla's reactor operator** (`AIObjectiveOperateItem` on the reactor) refuels only at about 0 (`NeedMoreFuel(0.5,
+  ~0)`) and drops extra rods (`TooMuchFuel` → `DropFuel`), so a standing order on the reactor leaves it dark for its whole
+  fetch. A skilled AI operator turns automatic control off while it sits there; `ReactorBase.Update` turns it back on
+  when that bot walks away.
 
 ## Server
 

@@ -49,6 +49,8 @@ namespace CrewWorkPriorities
             public AIObjective Objective;
             public double Started;
             public string What;
+            /// <summary>2.21: its Errand lease expired (the helper hasn't been at it for the class's limit): settled like a timed-out job.</summary>
+            public bool Lapsed;
         }
 
         private const double UpdateInterval = 2.0;
@@ -125,7 +127,7 @@ namespace CrewWorkPriorities
                 var manager = (job.Helper?.AIController as HumanAIController)?.ObjectiveManager;
                 bool running = manager != null && job.Helper.IsBot && WorldState.IsAvailable(job.Helper) &&
                     manager.Objectives.Contains(job.Objective) && !job.Objective.Abandon && !job.Objective.IsCompleted;
-                if (running && now - job.Started < JobTimeout) { continue; }
+                if (running && now - job.Started < JobTimeout && !job.Lapsed) { continue; }
                 if (job.Kind == Kind.Stretcher && job.Helper?.SelectedCharacter == job.Client) { job.Helper.DeselectCharacter(); }
                 if (running) { job.Objective.Abandon = true; manager.Objectives.Remove(job.Objective); }
                 jobs.Remove(job);
@@ -149,7 +151,11 @@ namespace CrewWorkPriorities
             var manager = ((HumanAIController)helper.AIController).ObjectiveManager;
             manager.AddObjective(objective);
             if (!manager.Objectives.Contains(objective)) { return; }
-            jobs.Add(new Job { Kind = kind, Key = key, Helper = helper, Client = client, Target = target, Objective = objective, Started = now, What = what });
+            var job = new Job { Kind = kind, Key = key, Helper = helper, Client = client, Target = target, Objective = objective, Started = now, What = what };
+            jobs.Add(job);
+            // 2.21: an Errand lease (one job per helper: the helper's id is the key).
+            RosterSweep.Claim(helper, ErrandSource.Teamwork, helper.ID, $"{KindNames[(int)kind]}@{client?.Name ?? what}", "Teamwork", WorkClass.Support,
+                target?.CurrentHull ?? client?.CurrentHull, objective, held: () => jobs.Contains(job), lapse: () => job.Lapsed = true);
             cooldown[key] = now + hold;
             if (cooldown.Count > 512) { foreach (var k in cooldown.Where(p => p.Value < now).Select(p => p.Key).ToList()) { cooldown.Remove(k); } }
         }
@@ -158,22 +164,35 @@ namespace CrewWorkPriorities
         /// The best free managed bot for a job at <paramref name="near"/>: available at home (aboard, or in our station while
         /// it is home: the crew helps across the dock), not tied to a player order,
         /// an escort job or a turret post, not already helping, and doing nothing it ranks at <paramref name="priority"/> or
-        /// higher; then lowest <paramref name="cost"/> (distance by default, climbing counts double).
+        /// higher; then lowest <paramref name="cost"/> (distance by default, climbing counts double). <paramref name="cls"/>:
+        /// the work's class for the roster; Life work (the life-saver, a stretcher out of a deadly room) gets the life
+        /// floor's second pass: a tethered bot goes when nobody else passes this whole test (and hands its tether back,
+        /// unless only <paramref name="looking"/>).
         /// </summary>
-        private static Character PickHelper(Vector2 near, float priority, Func<Character, bool> accept, Func<Character, float> cost = null, Character except = null)
+        private static Character PickHelper(Vector2 near, float priority, Func<Character, bool> accept, Func<Character, float> cost = null, Character except = null,
+            WorkClass cls = WorkClass.Support, bool looking = false)
+        {
+            // 2.21: the common part through the roster, the job's room as the site (beyond a tethered bot's leash: not it).
+            var need = FreeNeed.Legacy(priority, FreeClaims.Unfit | FreeClaims.Helper | FreeClaims.Post | FreeClaims.Rescuer, FreeFlags.MainSub,
+                Hull.FindHull(near, null, useWorldCoordinates: true), cls);
+            return RosterSweep.PickWithFloor(need, "Teamwork.PickHelper", n => PickHelper(near, priority, accept, cost, except, n), looking);
+        }
+
+        /// <summary>One pass of the helper's pick with this need.</summary>
+        private static Character PickHelper(Vector2 near, float priority, Func<Character, bool> accept, Func<Character, float> cost, Character except, FreeNeed need)
         {
             Character best = null;
             float bestCost = float.MaxValue;
             foreach (var c in Character.CharacterList)
             {
-                if (c == except || !c.IsBot || !Config.IsManagedBot(c) || !WorldState.IsAvailable(c) || c.CurrentHull == null || !HomeScope.IsAtHome(c)) { continue; }
-                if (c.AIController is not HumanAIController ai || IsHelper(c) || Gunnery.HoldsPost(c) || OutsideRescue.IsRescuer(c) || !WorldState.HasHands(c, both: false)) { continue; }
-                // Badly hurt or unfit by Neurotrauma's signs (2.20.0): getting care, not carrying for others.
-                if (Casualty.IsWounded(c) || Triage.OffDuty(c)) { continue; }
+                if (c == except || !c.IsBot || !Config.IsManagedBot(c) || c.AIController is not HumanAIController ai) { continue; }
                 var manager = ai.ObjectiveManager;
-                if (manager.CurrentOrder != null || Escort.HasActiveOrders(manager)) { continue; }
                 var current = manager.CurrentObjective;
-                if (current != null && current is not AIObjectiveIdle && current.Priority >= priority) { continue; }
+                // Badly hurt or unfit by Neurotrauma's signs (2.20.0): getting care, not carrying for others.
+                bool legacy = WorldState.IsAvailable(c) && !IsHelper(c) && !Gunnery.HoldsPost(c) && !OutsideRescue.IsRescuer(c) && !Casualty.IsWounded(c) &&
+                    !Triage.OffDuty(c) && !Escort.HasActiveOrders(manager) && !(current != null && current is not AIObjectiveIdle && current.Priority >= priority);
+                if (!RosterSweep.Free(c, need, "Teamwork.PickHelper", legacy)) { continue; }
+                if (c.CurrentHull == null || !HomeScope.IsAtHome(c) || !WorldState.HasHands(c, both: false) || manager.CurrentOrder != null) { continue; }
                 if (accept != null && !accept(c)) { continue; }
                 float d = Distance(c.WorldPosition, near);
                 if (d > Settings.Range) { continue; }

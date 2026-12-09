@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.21.0 bot lines (WP10 logistics: g4 scrap and g5 station tanks). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Traditional Chinese" nowhitespace="true">
+  <cwpline.gaps.lent>還有 [count] 件東西放在另一邊（[items]），已經記下來，下次回家帶回。</cwpline.gaps.lent>
+</infotexts>

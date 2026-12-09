@@ -42,14 +42,16 @@ namespace CrewWorkPriorities
         private static Character Crafter()
         {
             Character best = null;
+            // 2.21: through the roster (the medics on the list are available; the acting medic is asked here).
+            var need = FreeNeed.Legacy(float.NaN, FreeClaims.None, FreeFlags.MainSub | FreeFlags.AllowOrdered, null, WorkClass.Support);
             foreach (var c in WorldState.AvailableMedics)
             {
-                if (!Config.IsManagedBot(c)) { continue; }
+                if (!Config.IsManagedBot(c) || !RosterSweep.Free(c, need, "Husks.Crafter", true)) { continue; }
                 if (best == null || c.GetSkillLevel(Tags.MedicalSkill) > best.GetSkillLevel(Tags.MedicalSkill)) { best = c; }
             }
             if (best != null) { return best; }
             var acting = WorldState.ActingMedic;
-            return Config.IsManagedBot(acting) && WorldState.IsAvailable(acting) ? acting : null;
+            return Config.IsManagedBot(acting) && RosterSweep.Free(acting, need, "Husks.Crafter", WorldState.IsAvailable(acting)) ? acting : null;
         }
 
         private static void Craft(double now)
@@ -87,7 +89,10 @@ namespace CrewWorkPriorities
             string target = step.Recipe.TargetItem.Name.Value;
             var objective = new AIObjectiveFabricate(crafter, manager, step.Fab, step.Recipe, step.Items);
             Managed.Add(manager, objective, new ManagedInfo(GearKind.Craft, target, priority, Cond.None) { Medical = true });
-            job = new Job { Bot = crafter, Manager = manager, Objective = objective };
+            var started = new Job { Bot = crafter, Manager = manager, Objective = objective };
+            job = started;
+            RosterSweep.Claim(crafter, ErrandSource.HuskCure, crafter.ID, $"合成@{target}", "Husks", WorkClass.Support, step.Fab.Item.CurrentHull, objective,
+                held: () => job == started, lapse: () => started.Lapsed = true);
             string reason = needsCure.Count > 0 ? $"{needsCure.Count} 人感染" : $"備用庫存 {cureAboard}/{Settings.Stock}";
             DebugConsole.NewMessage(
                 $"[CWP] {crafter.Name}：去{step.Fab.Item.Name}合成 {target}（{reason}，材料：{string.Join("、", step.Items.Select(i => i.Name))}，優先 {priority:0.#}）",
@@ -99,7 +104,9 @@ namespace CrewWorkPriorities
             if (job == null) { return; }
             var o = job.Objective;
             bool alive = !job.Bot.Removed && !job.Bot.IsDead;
-            if (alive && !o.Started && !o.Abandon && job.Manager.Objectives.Contains(o)) { return; }
+            if (alive && !o.Started && !o.Abandon && job.Manager.Objectives.Contains(o) && !job.Lapsed) { return; }
+            // 2.21: a lapsed lease takes the job off the crafter (as an interruption; it is planned again after the short wait).
+            if (job.Lapsed && !o.Started) { Managed.Drop(job.Manager, o, ManagedEnd.Preempted, "合成解藥：一直在做別的，租約逾時"); }
             if (o.Started)
             {
                 running = new Running { Fab = o.Fabricator, Recipe = o.Recipe, Bot = job.Bot, Since = now };
@@ -114,7 +121,7 @@ namespace CrewWorkPriorities
             else
             {
                 nextCraft = now + (o.Failure == null ? ShortRetry : CraftRetry);
-                DebugConsole.NewMessage($"[CWP] {job.Bot.Name}：合成 {o.Recipe.TargetItem.Name.Value} 沒完成（{o.Failure ?? "被更重要的事打斷"}）", Color.Orange);
+                DebugConsole.NewMessage($"[CWP] {job.Bot.Name}：合成 {o.Recipe.TargetItem.Name.Value} 沒完成（{o.Failure ?? (job.Lapsed ? "一直在做別的，租約逾時" : "被更重要的事打斷")}）", Color.Orange);
             }
             job = null;
         }
