@@ -98,6 +98,7 @@ namespace CrewWorkPriorities
             given.Clear();
             noPlace.Clear();
             toEmpties.Clear();
+            ResetFire();
             CarryLedger.Reset();
         }
 
@@ -226,6 +227,7 @@ namespace CrewWorkPriorities
             state.Item = item;
             state.Target = target;
             state.Started = now;
+            NoteTripItem(item);
             Managed.Add(manager, objective, new ManagedInfo(GearKind.Stow, item.Name, priority, Cond.Peace));
         }
 

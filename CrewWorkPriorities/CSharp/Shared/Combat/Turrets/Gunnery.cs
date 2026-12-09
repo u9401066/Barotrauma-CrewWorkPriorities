@@ -111,6 +111,8 @@ namespace CrewWorkPriorities
         private sealed class Contact
         {
             public double Seen;
+            /// <summary>Where it was when last seen (2.21.1, 6b: a contact older than ContactMemory is looked for there).</summary>
+            public Vector2 Pos;
             /// <summary>When and how it was first spotted (for the fight's summary line).</summary>
             public double First;
             public string FirstHow;
@@ -182,6 +184,7 @@ namespace CrewWorkPriorities
             bossUntil = double.NegativeInfinity;
             boss = null;
             bossesCalled.Clear();
+            ResetTrack();
             excessSince = double.NaN;
             posts.Clear();
             postObjectives.Clear();
@@ -200,9 +203,17 @@ namespace CrewWorkPriorities
         /// <summary>The watcher's own turret task only, not the second gunner's or the next watcher's (other work may take the watcher itself, never those two).</summary>
         public static bool IsMainWatch(AIObjective objective) => objective != null && objective == watch;
         public static bool IsPost(AIObjective objective) => postObjectives.Count > 0 && objective != null && postObjectives.Contains(objective);
-        public static bool HoldsPost(Character character) => posts.ContainsKey(character);
-        /// <summary>On the watch, at a battle station or seated at a turret by its profile.</summary>
-        public static bool IsGunner(Character character) => character != null && (character == watcher || character == incoming || character == mate || posts.ContainsKey(character) || guns.Any(g => g.Gunner == character));
+        /// <summary>
+        /// Holds a battle post. 2.21.1 (7d, &lt;StationFixes gunpost&gt;): not while the post's lease is parked (its holder was
+        /// called away by something more urgent), so the other features don't hold it at a seat it already left.
+        /// </summary>
+        public static bool HoldsPost(Character character) => character != null && posts.TryGetValue(character, out var post) && !SeatParked(post.Lease);
+        /// <summary>On the watch, at a battle station or seated at a turret by its profile (a parked seat lease isn't, as for <see cref="HoldsPost"/>).</summary>
+        public static bool IsGunner(Character character) => character != null &&
+            ((character == watcher && !SeatParked(watchLease)) || (character == incoming && !SeatParked(incomingLease)) || (character == mate && !SeatParked(mateLease)) ||
+             HoldsPost(character) || guns.Any(g => g.Gunner == character));
+        /// <summary>The seat's lease is parked and the gunpost fix is in force (off: a parked seat still counts, 2.21.0).</summary>
+        private static bool SeatParked(BoardLease lease) => lease != null && Fixes.GunPost.On && Parked(lease);
 
         /// <summary>The watch's own priority; in combat whatever ranks higher, the watch or the profile's gunnery.</summary>
         public static float Priority(Character character, AIObjective objective)

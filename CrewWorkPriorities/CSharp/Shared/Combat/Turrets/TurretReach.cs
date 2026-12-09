@@ -89,6 +89,8 @@ namespace CrewWorkPriorities
             flags.Clear();
             reachCache.Clear();
             ResetCounters();
+            // 2.21.1 (E-06, <StationFixes contentcache>): what an ammo prefab spawns is read again from the loaded content each round.
+            if (Fixes.ContentCache.On) { spawnedRound.Clear(); }
         }
 
         /// <summary>

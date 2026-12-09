@@ -73,6 +73,8 @@ namespace CrewWorkPriorities
             public bool SuitDeferSaid, StowDeferSaid;
             /// <summary>2.21.0: when the suit trip's deferral was last weighed (the smoke check's grace for a change not yet acted on).</summary>
             public double SuitCheckedAt = double.NegativeInfinity;
+            /// <summary>2.21.1 (G-03): the lead ending this trip's deferral was said (once per trip).</summary>
+            public bool SuitLeadSaid;
         }
 
         /// <summary>

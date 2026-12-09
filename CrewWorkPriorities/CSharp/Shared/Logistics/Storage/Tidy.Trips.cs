@@ -14,6 +14,9 @@ namespace CrewWorkPriorities
         /// <summary>Judges the bot's finished trip (from the restock pass) and logs it with the real reason.</summary>
         internal static void Settle(AIObjectiveManager manager, Character character, double now)
         {
+            // 2.21.1 (D-03): an extinguisher on its way to a cabinet during a fire, and the fire team's extinguisher monitor.
+            try { WatchFire(manager, character, now); }
+            catch (System.Exception e) { ModLog.Error("Tidy.WatchFire", e); }
             if (!states.TryGetValue(character, out var state) || state.Objective == null) { return; }
             var objective = state.Objective;
             if (manager.Objectives.Contains(objective))

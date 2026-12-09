@@ -15,6 +15,18 @@ namespace CrewWorkPriorities
             var sub = Submarine.MainSub;
             bool joined = HomeScope.Station != null && HomeScope.IsHome(HomeScope.Station);
             if (sub == mapSub && joined == mapJoined && now < mapUntil) { return; }
+            // 2.21.1 (P2): the rebuild is a part of its own in cwp_perf (two passes over every item).
+            long started = Perf.Begin();
+            try { BuildMap(sub, joined, now); }
+            finally { Perf.End(PMap, started); }
+        }
+
+        /// <summary>The map rebuild's share of whatever slot asked for it (cwp_perf).</summary>
+        private static readonly Perf.Slot PMap = Perf.Part("收納：櫃子地圖重建");
+
+        /// <summary>Rebuilds the map: the rooms' and devices' zones, the doors to the sea, every cabinet placed in a zone.</summary>
+        private static void BuildMap(Submarine sub, bool joined, double now)
+        {
             mapSub = sub;
             mapJoined = joined;
             mapUntil = now + MapInterval;

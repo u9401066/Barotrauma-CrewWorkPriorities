@@ -139,6 +139,8 @@ namespace CrewWorkPriorities
             ResetBurnUp();
             ResetStow();
             ResetWarden();
+            ResetContent();
+            ResetShadow();
         }
 
         /// <summary>The bot is on its way with a fuel rod (or to take one out).</summary>

@@ -41,15 +41,17 @@ namespace CrewWorkPriorities
 
         private static void CountStock(CarryEntry entry, Stock stock, double now)
         {
-            stock.Until = now + StockInterval;
+            long started = Perf.Begin();
+            stock.Until = now + StockInterval + Spread(entry);
             stock.Free = 0;
-            foreach (var item in Item.ItemList)
+            foreach (var item in Scan(entry, fill: false))
             {
                 if (!entry.Matches(item) || item.Illegitimate) { continue; }
                 var root = item.GetRootInventoryOwner();
                 if (root is Character || !WorldState.IsCrewSub(item.Submarine ?? root?.Submarine)) { continue; }
                 stock.Free++;
             }
+            Perf.End(PStock, started);
             stock.Lacking = 0;
             foreach (var c in Character.CharacterList)
             {
@@ -101,7 +103,7 @@ namespace CrewWorkPriorities
             {
                 var (entry, fill) = pair.Key;
                 if (pair.Value.Any || pair.Value.Until <= 0 || now > pair.Value.Until + MissingStaleAfter) { continue; }
-                if (Item.ItemList.Any(i => Spare(entry, fill, i)) || !StillWanted(entry, fill)) { continue; }
+                if (Scan(entry, fill).Any(i => Spare(entry, fill, i)) || !StillWanted(entry, fill)) { continue; }
                 result.Add((fill ? Speech.Names(entry.Fill) : entry.Label, i => SpareKind(entry, fill, i)));
             }
             return result;
@@ -147,8 +149,10 @@ namespace CrewWorkPriorities
             }
             if (now >= supply.Until)
             {
-                supply.Until = now + SupplyInterval;
-                supply.Any = Item.ItemList.Any(i => Spare(entry, fill, i));
+                long started = Perf.Begin();
+                supply.Until = now + SupplyInterval + Spread(entry);
+                supply.Any = Scan(entry, fill).Any(i => Spare(entry, fill, i));
+                Perf.End(PAboard, started);
             }
             if (!supply.Any && now >= supply.Noted + AbsentNoteInterval)
             {

@@ -35,9 +35,42 @@ namespace CrewWorkPriorities
             Check($"待命（損管）：拿待命的人沒有被派上砲（{leases.Count(l => l.Kind == WorkKind.Standby && l.Key.Sub == 1)} 人待命）", posted.Count == 0, string.Join("；", posted));
             var suits = DivingGear.DeferredSuits();
             // A change not acted on yet (the bot's next tick resumes it) is no failure; one left parked past SuitRecheck is.
-            var wrongSuits = suits.Where(s => (!s.Seated || s.Clock < DivingGear.SuitLead) && s.Since > SuitRecheck)
-                .Select(s => $"{s.Bot.Name}（{(s.Seated ? "" : "沒在砲位，")}{(float.IsPositiveInfinity(s.Clock) ? "房間沒有進水時鐘" : $"房間 {s.Clock:0} 秒後危險")}，{s.Since:0} 秒沒重新判斷）").ToList();
+            // 2.21.1 (G-03): each bot's own lead (its route to its suit plus a margin; 90 s with suitlead off or no plan).
+            var wrongSuits = suits.Where(s => (!s.Seated || s.Clock < DivingGear.LeadOf(s.Bot)) && s.Since > SuitRecheck)
+                .Select(s => $"{s.Bot.Name}（{(s.Seated ? "" : "沒在砲位，")}{(float.IsPositiveInfinity(s.Clock) ? "房間沒有進水時鐘" : $"房間 {s.Clock:0} 秒後危險，提前量 {DivingGear.LeadOf(s.Bot):0} 秒")}，{s.Since:0} 秒沒重新判斷）").ToList();
             Check($"穿潛水衣：先不穿的只有坐在砲位、房間沒有進水時鐘的人（{suits.Count} 人暫緩）", wrongSuits.Count == 0, string.Join("；", wrongSuits));
+            RestockIndexSmoke();
+        }
+
+        /// <summary>
+        /// 2.21.1 (P2): on this round's real items and every managed bot's loadout, the restock index's candidates hold every
+        /// item the whole item list matches (worn, carried and fill entries), and how much smaller the walk is (the offline
+        /// evidence for &lt;StationFixes perf&gt;). Read-only: it only rebuilds the shared cache.
+        /// </summary>
+        private static void RestockIndexSmoke()
+        {
+            ItemIndex.Fresh();
+            var entries = new HashSet<(GearEntry Entry, bool Fill)>();
+            foreach (var c in Character.CharacterList.Where(c => c.IsBot && !c.IsDead && Config.IsManagedBot(c)))
+            {
+                if (Config.GetProfile(c) is not Profile profile) { continue; }
+                foreach (var e in Loadout.CarryFor(c, profile).Cast<GearEntry>().Concat(profile.Wear))
+                {
+                    entries.Add((e, false));
+                    if (e.Fill.Length > 0) { entries.Add((e, true)); }
+                }
+            }
+            var missed = new List<string>();
+            long walked = 0;
+            foreach (var (entry, fill) in entries)
+            {
+                var pool = new HashSet<Item>(ItemIndex.For(entry, fill));
+                walked += pool.Count;
+                int lost = Item.ItemList.Count(i => (fill ? entry.IsFill(i) : entry.Matches(i)) && !pool.Contains(i));
+                if (lost > 0) { missed.Add($"{(fill ? $"{entry.Key} 的填充" : entry.Key)} 少 {lost} 件"); }
+            }
+            string size = entries.Count == 0 ? "沒有配裝項目" : $"每項平均看 {walked / (double)entries.Count:0} 件，整個清單 {ItemIndex.Count} 件";
+            Check($"補貨索引：{entries.Count} 個配裝項目的候選包含所有符合的物品（{size}；perf {(Fixes.RestockPerf.On ? "開" : "關")}）", missed.Count == 0, string.Join("；", missed.Take(4)));
         }
 
         /// <summary>No bot holds two of Gun / Watch / Helm at once (a parked one beside the lease that parked it is allowed).</summary>

@@ -70,6 +70,8 @@ namespace CrewWorkPriorities
         private static double nextScan;
         private static readonly Dictionary<Item, double> skip = new Dictionary<Item, double>();
         private static int swapped, failed;
+        /// <summary>2.21.1 (P2): the stored-gear search's and the fresh-cell search's parts of whatever slot runs them (cwp_perf).</summary>
+        private static readonly Perf.Slot PStored = Perf.Part("補貨：找要換電池的裝備（掃描）"), PFresh = Perf.Part("補貨：找充飽的電池（掃描）");
 
         public static void Reset()
         {
@@ -77,6 +79,8 @@ namespace CrewWorkPriorities
             nextScan = 0;
             skip.Clear();
             swapped = failed = 0;
+            // 2.21.1 (E-06, <StationFixes contentcache>): which cell a prefab takes is read again from the loaded content each round.
+            if (Fixes.ContentCache.On) { cellIndex.Clear(); }
         }
 
         /// <summary>
@@ -204,7 +208,9 @@ namespace CrewWorkPriorities
             {
                 if (!peace || now < nextScan) { return false; }
                 nextScan = now + ScanInterval;
+                long scanned = Perf.Begin();
                 (gear, spent, battery) = FindStored(character, now);
+                Perf.End(PStored, scanned);
             }
             if (gear == null) { return false; }
             var container = spent == null ? CellContainer(gear) ?? gear.GetComponent<ItemContainer>() : gear.GetComponent<ItemContainer>();
@@ -217,7 +223,12 @@ namespace CrewWorkPriorities
                 return false;
             }
             if (!carriesFresh && !Enumerable.Range(0, inv.Capacity).Any(i => inv.SlotTypes[i] == InvSlotType.Any && inv.GetItemAt(i) == null)) { return false; }
-            if (!carriesFresh && !Item.ItemList.Any(i => IsFreshFor(i, container, battery, character))) { skip[gear] = now + SkipTime / 4; return false; }
+            long looked = Perf.Begin();
+            // With <StationFixes perf>: only the items whose prefab the gear can hold (the shared index; the test per item is the same).
+            bool none = !carriesFresh && !(Fixes.RestockPerf.On && container != null ? ItemIndex.Candidates(container, battery, p => container.CanBeContained(p)) : (IEnumerable<Item>)Item.ItemList)
+                .Any(i => IsFreshFor(i, container, battery, character));
+            Perf.End(PFresh, looked);
+            if (none) { skip[gear] = now + SkipTime / 4; return false; }
             var objective = new AIObjectiveSwapCharge(character, manager, gear, spent, battery, priority);
             var started = new Job { Bot = character, Objective = objective, Gear = gear, Started = now };
             job = started;

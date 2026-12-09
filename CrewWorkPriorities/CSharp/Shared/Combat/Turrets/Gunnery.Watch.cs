@@ -189,7 +189,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static Gun Ahead(Character bot, Gun gun, Submarine mainSub, double now)
         {
-            if (!Settings.WatchAhead || !Moving(mainSub) || lead != null || contacts.Values.Any(c => now - c.Seen <= ContactMemory)) { return null; }
+            if (!Settings.WatchAhead || !Moving(mainSub) || lead != null || contacts.Values.Any(c => now - c.Seen <= TrackHorizon)) { return null; }
             if (now - headingMoveAt < HeadingHold) { return null; }
             var v = mainSub.Velocity;
             if (CoversHeading(gun, v)) { return null; }

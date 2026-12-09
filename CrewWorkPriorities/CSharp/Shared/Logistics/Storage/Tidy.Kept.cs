@@ -102,6 +102,8 @@ namespace CrewWorkPriorities
                     Quota(i => i.Prefab.Identifier == id && !Toolkit.Replaced(i, kept.Keys), Math.Max(1, jobItem.Amount), "職業物品");
                 }
             }
+            // 2.21.1 (D-03, <StationFixes stowfire>): one working extinguisher while the bot still fights a fire (Tidy.Fire.cs).
+            KeepForFire(character, all, kept);
             // The medic's assorted medicine, unless the room is needed for a restock.
             if (!full && (job?.Prefab.Identifier == MedicJob || character == WorldState.ActingMedic))
             {

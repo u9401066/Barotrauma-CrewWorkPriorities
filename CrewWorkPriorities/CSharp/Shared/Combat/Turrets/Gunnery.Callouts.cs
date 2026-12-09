@@ -15,8 +15,9 @@ namespace CrewWorkPriorities
             contacts.TryGetValue(enemy, out var contact) && now - contact.Seen <= ContactMemory;
 
         /// <summary>
-        /// The crew knows this hostile now, by the same test the lead and the survey use (a contact seen within the memory;
-        /// with Awareness off, within sonar range of the main sub): far fire flags any known hostile, not only a lead.
+        /// The crew knows this hostile now, by the test firing uses (a contact seen within the contact memory, 15 s; with
+        /// Awareness off, within sonar range of the main sub): far fire flags any known hostile, not only a lead. Where to
+        /// look may follow an older contact (2.21.1, 6b: Gunnery.Track.cs).
         /// </summary>
         internal static bool Knows(Character enemy)
         {
@@ -57,6 +58,7 @@ namespace CrewWorkPriorities
                 bool fresh = !contacts.TryGetValue(enemy, out var contact);
                 if (fresh) { contacts[enemy] = contact = new Contact { First = now, FirstHow = how }; }
                 contact.Seen = now;
+                contact.Pos = enemy.WorldPosition;
                 contact.By = by;
                 contact.How = how;
                 if (fresh && (how == "聲納" || how == FarScopeHow))
@@ -65,7 +67,7 @@ namespace CrewWorkPriorities
                     contact.CallVia = how;
                 }
             }
-            foreach (var gone in contacts.Where(kv => kv.Key.Removed || kv.Key.IsDead || now - kv.Value.Seen > ContactForget).Select(kv => kv.Key).ToList())
+            foreach (var gone in contacts.Where(kv => kv.Key.Removed || kv.Key.IsDead || now - kv.Value.Seen > ForgetAfter).Select(kv => kv.Key).ToList())
             {
                 contacts.Remove(gone);
                 reported.Remove(gone);
@@ -78,7 +80,9 @@ namespace CrewWorkPriorities
         {
             Vector2 pos = enemy.WorldPosition;
             float sound = enemy.AiTarget?.SoundRange ?? 0f;
-            foreach (var (who, sonar) in sonars)
+            // 2.21.1 (6c, <StationFixes sonarhide>): what vanilla never draws on the sonar (CharacterParams.HideInSonar) isn't seen on it.
+            bool hidden = sonars.Count > 0 && SonarHidden(enemy);
+            foreach (var (who, sonar) in hidden ? NoSonars : sonars)
             {
                 float d = Vector2.Distance(pos, sonar.Item.WorldPosition);
                 if (d <= sonar.Range && (sonar.CurrentMode != Sonar.Mode.Passive || d <= sound)) { return (who, "聲納"); }
@@ -135,10 +139,12 @@ namespace CrewWorkPriorities
         private static string Where(Character enemy, Submarine mainSub) =>
             $"{Bearings[Side(enemy, mainSub)]}方 {Meters(enemy, mainSub):0} 公尺";
 
-        private static int Side(Character enemy, Submarine mainSub) => BearingIndex(enemy.WorldPosition - mainSub.WorldPosition);
+        /// <summary>The side the hostile is on, as the crew knows it (its last seen position once it is out of sight, 6b).</summary>
+        private static int Side(Character enemy, Submarine mainSub) => BearingIndex(PosOf(enemy, Timing.TotalTime) - mainSub.WorldPosition);
 
+        /// <summary>Its distance from the sub in metres, as the crew knows it (<see cref="PosOf"/>).</summary>
         private static float Meters(Character enemy, Submarine mainSub) =>
-            Vector2.Distance(enemy.WorldPosition, mainSub.WorldPosition) * Physics.DisplayToRealWorldRatio;
+            Vector2.Distance(PosOf(enemy, Timing.TotalTime), mainSub.WorldPosition) * Physics.DisplayToRealWorldRatio;
 
         /// <summary>
         /// Battle stations on the radio: when they start, where the known hostiles are, side by side ("戰鬥崗位！左下方
@@ -163,8 +169,9 @@ namespace CrewWorkPriorities
             if (!Settings.Callouts || now < nextBattleCall) { return; }
             reported.RemoveWhere(e => e.Removed || e.IsDead);
             bool aware = Awareness.Enabled;
+            // 2.21.1 (6b): where they are is what the crew last saw (Tracked, PosOf); with the track fix off, Tracked is Known.
             var known = Character.CharacterList.Where(e => Outside(e) &&
-                (aware ? Known(e, now) : Vector2.Distance(e.WorldPosition, mainSub.WorldPosition) <= Sonar.DefaultSonarRange)).ToList();
+                (aware ? Tracked(e, now) : Vector2.Distance(e.WorldPosition, mainSub.WorldPosition) <= Sonar.DefaultSonarRange)).ToList();
             if (known.Count == 0) { return; }
             string head;
             List<IGrouping<int, Character>> sides;
