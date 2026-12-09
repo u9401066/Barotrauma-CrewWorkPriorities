@@ -11,7 +11,10 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class DoorControl
     {
-        /// <summary>A door against a flood or a fire is ship damage under way: the claim's offer carries a clock, so no mind declines it.</summary>
+        /// <summary>
+        /// A door against a flood or a fire is ship damage under way: the claim's offer carries a clock, so no mind declines it.
+        /// 2.21.1 (5a): only with &lt;DamageFixes realclocks="false"&gt;; otherwise <see cref="JobClock"/> and WorkOffer.Floor.
+        /// </summary>
         private const float ClaimClock = 60f;
 
         /// <summary>The door jobs' leases.</summary>
@@ -51,19 +54,39 @@ namespace CrewWorkPriorities
                 var objective = job.Objective;
                 var manager = (bot.AIController as HumanAIController)?.ObjectiveManager;
                 var hull = door.Item.CurrentHull;
+                bool real = Fixes.RealClocks.On;
                 var offer = new WorkOffer(new WorkKey(WorkKind.DoorJob, door.Item.ID), $"關門@{Doorways.Label(door)}", "DoorControl",
-                    LeaseRules.ClassValue(WorkClass.Ship), clock: ClaimClock, siteHull: hull?.ID ?? 0, ttl: 3f);
+                    LeaseRules.ClassValue(WorkClass.Ship), clock: real ? JobClock(job) : ClaimClock, siteHull: hull?.ID ?? 0, ttl: 3f, floor: real);
                 var need = new FreeNeed(WorkKind.DoorJob, WorkClass.Ship, float.NaN, hull, FreeFlags.Aboard, FreeClaims.Leased);
                 book.Hold(bot, offer, need, "關門（照 2.20.7 的挑選）", objective, () => Executor.Alive(manager, objective));
             }
         }
 
-        /// <summary>The board ended a door job's lease: the job is dropped at the next pass (as one no longer alive).</summary>
+        /// <summary>
+        /// 5a (realclocks): the clock of what the door keeps back: a fire door's room's fire clock (the proxy clock, or 60 s with
+        /// fireclock off); a flood door's flooding room's and drier room's pool clocks, the sooner (infinite when neither fills).
+        /// </summary>
+        private static float JobClock(Job job)
+        {
+            if (job.Fire) { return FireFighting.ClockFor(job.Room); }
+            float clock = System.Math.Min(DamageControl.PoolSeconds(job.Room), DamageControl.PoolSeconds(job.Dry));
+            return float.IsNaN(clock) ? float.PositiveInfinity : clock;
+        }
+
+        /// <summary>
+        /// The board ended a door job's lease: the job is dropped at the next pass (as one no longer alive). 2.21.1 (4c): the
+        /// door waits the usual 5 s before it is given out again only when the cause blames the bot (<see cref="EndCauses.Penalised"/>,
+        /// Unknown as in 2.21.0); otherwise it is given out again at once.
+        /// </summary>
         private static void Dropped(Character bot, LeaseEnd end, string why)
         {
+            bool excused = !EndCauses.Penalised(book.LastCause(bot));
             foreach (var job in jobs.Values)
             {
-                if (job.Bot == bot) { job.LeaseEnded = true; }
+                if (job.Bot != bot) { continue; }
+                job.LeaseEnded = true;
+                job.Excused = excused;
+                if (excused) { Audit.Count(Audit.Mechanism.DoorJob, "放下不記等待"); }
             }
         }
     }

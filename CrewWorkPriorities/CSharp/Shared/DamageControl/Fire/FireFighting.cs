@@ -99,12 +99,14 @@ namespace CrewWorkPriorities
             lastFireTime = double.NegativeInfinity;
             wasBurning = teamComplete = healthyCandidate = subFire = stationFire = false;
             ResetLeases();
+            ResetClocks();
         }
 
-        /// <summary>Once a second (Wiring): the burning rooms, the team, and (2.21.0, claims on) the team's leases.</summary>
+        /// <summary>Once a second (Wiring): the burning rooms, the team, (2.21.1) the fires' clocks, and (2.21.0, claims on) the team's leases.</summary>
         public static void Refresh()
         {
             RefreshTeam();
+            UpdateClocks();
             SyncLeases();
         }
 
@@ -142,11 +144,13 @@ namespace CrewWorkPriorities
             // Fire safety: which fires can be won, by how many who could fight each safely.
             FireSafety.UpdateRooms(burning, h => pool.Count(c => FireSafety.Fightable(c, h, out _)));
             assigned.RemoveWhere(c => !IsCandidate(c, out _));
+            // 2.21.1 (4b, teamleased): a member whose claim was refused leaves the team; only members holding a lease count.
+            int counted = CountedMembers();
             // Someone without an extinguisher only gets in the way (and burnt).
             int needed = Needed(width, pool);
             int working = Extinguishers.WorkingAtHome();
             needed = FireSafety.On ? Math.Min(needed, working) : Math.Max(1, Math.Min(needed, working));
-            teamComplete = assigned.Count >= needed;
+            teamComplete = counted >= needed;
             if (teamComplete) { return; }
             // Where a working extinguisher can be fetched (vanilla searches the bot's own side of the dock).
             var fetchable = new HashSet<HomePlace>(Extinguishers.AtHome()
@@ -165,14 +169,15 @@ namespace CrewWorkPriorities
                 .ThenByDescending(p => Carries(p.c))
                 // At home: one that can fetch an extinguisher on its side of the dock first, the same place as the fire 30 m closer.
                 .ThenBy(p => HomeScope.BotScore(Distance(p.c), SamePlace(p.c), Carries(p.c), fetchable.Contains(HomeScope.PlaceOf(p.c.Submarine)), caregiver: false))
-                .Take(needed - assigned.Count)
+                .Take(needed - counted)
                 .Select(p => p.c)
                 .ToList();
             if (added.Count == 0) { return; }
             assigned.UnionWith(added);
-            teamComplete = assigned.Count >= needed;
+            counted += added.Count;
+            teamComplete = counted >= needed;
             string rooms = string.Join("、", burning.Select(h => (HomeScope.PlaceOf(h.Submarine) == HomePlace.Station ? "哨站" : "") + (h.DisplayName?.Value ?? h.ToString())));
-            DebugConsole.NewMessage($"[CWP] 火警：{rooms}（火勢 {width:0}px）→ 滅火班 {assigned.Count}/{needed} 人（能用的滅火器 {working} 支）：{string.Join("、", assigned.Select(c => c.Name))}", Color.Orange);
+            DebugConsole.NewMessage($"[CWP] 火警：{rooms}（火勢 {width:0}px）→ 滅火班 {counted}/{needed} 人（能用的滅火器 {working} 支）：{string.Join("、", assigned.Select(c => c.Name))}", Color.Orange);
             var others = assigned.Where(c => c != added[0]).Select(c => c.DisplayName).ToList();
             Speech.Say(added[0], Talk.Report, Topic.Damage, $"{rooms}失火，我{(others.Count > 0 ? $"和{string.Join("、", others)}" : "")}去滅火，其他人繼續工作！", "cwpfireteam", 20f, crew: true);
         }

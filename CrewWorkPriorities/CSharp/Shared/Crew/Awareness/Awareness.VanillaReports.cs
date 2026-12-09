@@ -56,7 +56,7 @@ namespace CrewWorkPriorities
                 // Single player reports run through both AddOrder and ReportProblem: log it once.
                 bool fresh = e.Knowers.Add(reporter);
                 int told = Tell(reporter, e, radio, heard);
-                if (radio != null) { e.Broadcast = true; }
+                if (radio != null) { e.Broadcast = e.Radioed = true; }
                 if (fresh || told > 0) { news.Add(Describe(e)); }
                 if ((fresh || told > 0) && kind == Kind.Patient && !reporter.IsBot && Settings.PlayerCalls && e.Target is Character patient && !patient.IsOnPlayerTeam) { ToMedic(reporter, patient, e); }
             }

@@ -17,7 +17,11 @@ namespace CrewWorkPriorities
         {
             if (hulls.Count == 0) { return true; }
             var members = new HashSet<Hull>(hulls);
-            var seeds = hulls.Where(h => Awareness.Water(h) < DryWater && Awareness.Oxygen(h) >= LowOxygen && !Awareness.Known(Awareness.Kind.Fire, h)).ToList();
+            bool Livable(Hull h) => Awareness.Water(h) < DryWater && Awareness.Oxygen(h) >= LowOxygen && !Awareness.Known(Awareness.Kind.Fire, h);
+            // 2.21.1 (WP10, stale): not from a room nobody has seen lately (unknown is not dry), unless no room seen lately is
+            // livable: then as 2.21.0 (an unseen room counts), so damage control never declares the sub flooded for it.
+            var seeds = hulls.Where(h => Livable(h) && !Awareness.Unknown(h)).ToList();
+            if (seeds.Count == 0) { seeds = hulls.Where(Livable).ToList(); }
             bool dry = seeds.Count > 0;
             if (!dry)
             {

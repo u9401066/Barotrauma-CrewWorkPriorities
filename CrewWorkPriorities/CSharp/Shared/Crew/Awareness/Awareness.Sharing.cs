@@ -46,6 +46,7 @@ namespace CrewWorkPriorities
                 }
                 if (reporter == null) { continue; }
                 e.Broadcast = true;
+                e.Radioed = true;
                 var entry = Entry(told, reporter);
                 entry.Radio = true;
                 Tell(reporter, e, radio, entry.Heard);

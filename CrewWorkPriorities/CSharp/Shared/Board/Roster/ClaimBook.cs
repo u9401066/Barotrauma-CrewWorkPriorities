@@ -26,6 +26,8 @@ namespace CrewWorkPriorities
         private readonly Dictionary<Character, double> endedAt = new Dictionary<Character, double>();
         /// <summary>Bots whose last request was refused (the owner kept its 2.20.7 choice), with the reason.</summary>
         private readonly Dictionary<Character, string> refused = new Dictionary<Character, string>();
+        /// <summary>2.21.1 (4c): why each bot's last lease through this owner ended (Unknown until the lease core classifies it).</summary>
+        private readonly Dictionary<Character, EndCause> causes = new Dictionary<Character, EndCause>();
         /// <summary>Last refusal line per (bot, task).</summary>
         private readonly Dictionary<(Character, WorkKey), double> noted = new Dictionary<(Character, WorkKey), double>();
         /// <summary>Scratch list for releasing while the book changes.</summary>
@@ -41,6 +43,12 @@ namespace CrewWorkPriorities
         /// <summary>The kind of the claims.</summary>
         public WorkKind Kind => kind;
 
+        /// <summary>
+        /// 2.21.1 (4b, teamleased): true while the owner drops a bot whose request was refused (and journals that itself);
+        /// the book's "照 2.20.7 仍算在…" line is then left out, as it would be wrong. Null: the owner keeps the bot (2.21.0).
+        /// </summary>
+        public Func<bool> DropsRefused { get; set; }
+
         /// <summary>How many bots hold a lease through this owner.</summary>
         public int Count => held.Count;
 
@@ -52,6 +60,12 @@ namespace CrewWorkPriorities
 
         /// <summary>The bot's last request was refused (the owner kept it on its 2.20.7 claim): the reason, null: not refused.</summary>
         public string RefusedWhy(Character bot) => bot != null && refused.TryGetValue(bot, out string why) ? why : null;
+
+        /// <summary>
+        /// 2.21.1 (4c): why the bot's last lease through this owner ended (BoardLease.EndCause as the board set it before the
+        /// end callbacks; Unknown when none ended or nothing classified it). The owner's drop reads it before it penalises.
+        /// </summary>
+        public EndCause LastCause(Character bot) => bot != null && causes.TryGetValue(bot, out var cause) ? cause : EndCause.Unknown;
 
         /// <summary>The bot's lease through this owner ended within <paramref name="seconds"/>.</summary>
         public bool EndedWithin(Character bot, double seconds) => bot != null && endedAt.TryGetValue(bot, out double at) && Timing.TotalTime - at <= seconds;
@@ -70,6 +84,7 @@ namespace CrewWorkPriorities
             {
                 if (!Live(mine))
                 {
+                    causes[bot] = mine.EndCause;
                     Forget(bot);
                     dropped?.Invoke(bot, LeaseEnd.Expired, "租約已結束");
                     return AdmitVerdict.Refuse;
@@ -85,7 +100,7 @@ namespace CrewWorkPriorities
             if (verdict == AdmitVerdict.Refuse || lease == null)
             {
                 refused[bot] = string.IsNullOrEmpty(why) ? "被拒" : why;
-                NoteRefused(bot, offer, why);
+                if (DropsRefused?.Invoke() != true) { NoteRefused(bot, offer, why); }
                 return AdmitVerdict.Refuse;
             }
             refused.Remove(bot);
@@ -150,6 +165,7 @@ namespace CrewWorkPriorities
             held.Clear();
             endedAt.Clear();
             refused.Clear();
+            causes.Clear();
             noted.Clear();
         }
 
@@ -158,6 +174,7 @@ namespace CrewWorkPriorities
         {
             var bot = lease?.Bot;
             if (bot == null || !held.TryGetValue(bot, out var mine) || mine != lease) { return; }
+            causes[bot] = lease.EndCause;
             Forget(bot);
             if (end != LeaseEnd.Reset) { dropped?.Invoke(bot, end, why); }
         }

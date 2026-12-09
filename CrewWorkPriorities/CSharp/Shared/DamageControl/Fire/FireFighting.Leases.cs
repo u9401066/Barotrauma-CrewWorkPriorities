@@ -14,7 +14,10 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class FireFighting
     {
-        /// <summary>A fire aboard is ship damage with a running clock: the claim's offer carries one, so no mind declines it (the 2.20.7 team decides).</summary>
+        /// <summary>
+        /// A fire aboard is ship damage with a running clock: the claim's offer carries one, so no mind declines it (the 2.20.7
+        /// team decides). 2.21.1: only with &lt;DamageFixes fireclock="false"&gt;; otherwise the proxy clock (<see cref="ClockFor"/>).
+        /// </summary>
         private const float ClaimClock = 60f;
         /// <summary>A member whose lease the board ended isn't put back on the team for this long (another takes the slot).</summary>
         private const double LostFor = 15.0;
@@ -24,7 +27,7 @@ namespace CrewWorkPriorities
             FreeFlags.MainSub | FreeFlags.Aboard | FreeFlags.BothHands, FreeClaims.Leased);
 
         /// <summary>The members' leases.</summary>
-        private static readonly ClaimBook book = new ClaimBook(WorkKind.FireTeam, Dropped);
+        private static readonly ClaimBook book = new ClaimBook(WorkKind.FireTeam, Dropped) { DropsRefused = () => CountsLeases };
         /// <summary>The last offer per member (republished between flames, while the team is held).</summary>
         private static readonly Dictionary<Character, WorkOffer> offers = new Dictionary<Character, WorkOffer>();
         /// <summary>Members the board took off the team, and when.</summary>
@@ -106,7 +109,7 @@ namespace CrewWorkPriorities
         {
             var key = new WorkKey(WorkKind.FireTeam, hull.ID, book.Slot(bot, hull.ID));
             string room = (HomeScope.PlaceOf(hull.Submarine) == HomePlace.Station ? "哨站" : "") + (hull.DisplayName?.Value ?? hull.ToString());
-            return new WorkOffer(key, $"滅火隊@{room}", "FireFighting", LeaseRules.ClassValue(WorkClass.Ship), clock: ClaimClock, siteHull: hull.ID,
+            return new WorkOffer(key, $"滅火隊@{room}", "FireFighting", LeaseRules.ClassValue(WorkClass.Ship), clock: ClockFor(hull), siteHull: hull.ID,
                 needs: WorkNeeds.BothHands, ttl: 3f);
         }
 
@@ -121,14 +124,73 @@ namespace CrewWorkPriorities
             return fires == null || fires.Abandon || fires.IsCompleted ? null : fires;
         }
 
-        /// <summary>The board ended a member's lease (no presence, unfit…): it leaves the team, and another is picked at the next refresh.</summary>
+        /// <summary>
+        /// The board ended a member's lease (no presence, unfit…): it leaves the team, and another is picked at the next
+        /// refresh. 2.21.1 (4c): it is kept off the team for <see cref="LostFor"/> only when the lease's cause blames it
+        /// (<see cref="EndCauses.Penalised"/>: Unknown, as in 2.21.0, or it didn't come, got stuck, gave up); a reflex, an
+        /// order or more urgent work doesn't.
+        /// </summary>
         private static void Dropped(Character bot, LeaseEnd end, string why)
         {
             if (!assigned.Remove(bot)) { return; }
-            lost[bot] = Timing.TotalTime;
+            var cause = book.LastCause(bot);
+            bool penalised = EndCauses.Penalised(cause);
+            if (penalised) { lost[bot] = Timing.TotalTime; }
+            else { Audit.Count(Audit.Mechanism.FireTeam, "離隊不記退避"); }
             offers.Remove(bot);
             teamComplete = false;
-            if (Config.IsAuthority) { Journal.Note(Journal.Handover, $"滅火隊：{bot.Name} 離隊（{(string.IsNullOrEmpty(why) ? end.ToString() : why)}）→ 另找人補上"); }
+            if (!Config.IsAuthority) { return; }
+            string words = cause == EndCause.Unknown ? "" : $"，{EndCauses.Words(cause)}";
+            Journal.Note(Journal.Handover, $"滅火隊：{bot.Name} 離隊（{(string.IsNullOrEmpty(why) ? end.ToString() : why)}{words}）→ 另找人補上{(penalised ? "" : "（不算他的錯，可以馬上回隊）")}");
+        }
+
+        /// <summary>
+        /// 2.21.1 (S1): the known burning rooms at home nobody on the team covers (the dispatch publishes them as open offers):
+        /// not being contained (shut in on purpose), and no member's lease on the room (board deciding the fire team), or no
+        /// member at all (board not deciding it).
+        /// </summary>
+        internal static IEnumerable<Hull> UncoveredFires()
+        {
+            foreach (var hull in burning)
+            {
+                if (!FireSafety.Containing(hull) && !Covered(hull)) { yield return hull; }
+            }
+        }
+
+        /// <summary>Someone on the team is on this room's fire (its lease's target), or, without the board deciding the team, the team has anyone.</summary>
+        private static bool Covered(Hull hull)
+        {
+            if (!WorkBoard.IsOn(WorkKind.FireTeam)) { return assigned.Count > 0; }
+            foreach (var bot in book.Holders)
+            {
+                if (book.Of(bot)?.Key.Target == hull.ID) { return true; }
+            }
+            return false;
+        }
+
+        /// <summary>The team counts only members holding a lease (4b): &lt;DamageFixes teamleased&gt; on and the board deciding the fire team.</summary>
+        private static bool CountsLeases => Fixes.TeamLeased.On && WorkBoard.IsOn(WorkKind.FireTeam);
+
+        /// <summary>
+        /// 2.21.1 (4b): the members that count toward the team. With <see cref="CountsLeases"/>, a member whose claim was
+        /// refused (it stays on work worth more) leaves the team, isn't picked again for <see cref="LostFor"/>, and another
+        /// is recruited; only members holding their lease count. Off: every member, as in 2.21.0 (a refused one counted).
+        /// </summary>
+        private static int CountedMembers()
+        {
+            if (!CountsLeases) { return assigned.Count; }
+            double now = Timing.TotalTime;
+            foreach (var bot in assigned.ToList())
+            {
+                string why = book.RefusedWhy(bot);
+                if (why == null) { continue; }
+                assigned.Remove(bot);
+                lost[bot] = now;
+                offers.Remove(bot);
+                Audit.Count(Audit.Mechanism.FireTeam, "被拒換人");
+                Journal.Note(Journal.Handover, $"滅火隊：{bot.Name} 沒拿到租約（{why}）→ 不算人手，另找人補上");
+            }
+            return assigned.Count(b => book.Of(b) != null);
         }
     }
 }
