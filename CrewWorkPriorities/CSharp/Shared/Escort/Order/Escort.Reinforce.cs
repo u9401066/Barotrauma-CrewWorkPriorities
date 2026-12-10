@@ -144,7 +144,7 @@ namespace CrewWorkPriorities
             foreach (var s in sorties.Values) { if (!list.Contains(s.Charge)) { list.Add(s.Charge); } }
             foreach (var c in Character.CharacterList)
             {
-                if (c.Removed || c.IsDead || !c.IsHuman || !c.IsOnPlayerTeam || !c.IsIncapacitated || list.Contains(c)) { continue; }
+                if (c.Removed || c.IsDead || !c.IsHuman || !c.OnOurTeam() || !c.IsIncapacitated || list.Contains(c)) { continue; }
                 if (c.Submarine == null && (c.CurrentHull ?? c.AnimController?.CurrentHull) == null && !WorldState.Unplaced(c)) { list.Add(c); }
             }
             list.RemoveAll(c => c.Removed || c.IsDead || !IsAway(c) || DistanceToCrewSub(c.WorldPosition) > Settings.ReinforceRange);
@@ -173,7 +173,7 @@ namespace CrewWorkPriorities
         private static Character PickReinforcement(Character charge, Submarine mainSub, out string none)
         {
             none = "沒有閒著的人";
-            int aboard = Character.CharacterList.Count(c => c.IsHuman && c.IsOnPlayerTeam && WorldState.IsAvailable(c) && HomeScope.IsAtHome(c));
+            int aboard = Character.CharacterList.Count(c => c.IsHuman && c.OnOurTeam() && WorldState.IsAvailable(c) && HomeScope.IsAtHome(c));
             bool spare = aboard - 1 >= Settings.KeepAboard;
             if (!spare) { none = $"船上只剩 {aboard} 人能行動（至少留 {Settings.KeepAboard} 人）"; }
             Character best = null;

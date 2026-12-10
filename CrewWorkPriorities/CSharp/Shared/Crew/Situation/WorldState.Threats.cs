@@ -22,7 +22,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool IsHostile(Character c) =>
             c != null && !c.Removed && !c.IsDead && (!c.IsUnconscious || StaysHostile(c)) && !c.IsPet && !c.LockHands &&
-            !c.IsOnPlayerTeam && c.TeamID != CharacterTeamType.FriendlyNPC;
+            !c.OnOurTeam() && c.TeamID != CharacterTeamType.FriendlyNPC;
 
         /// <summary>
         /// Hostile (<see cref="HomeScope.HostileHere(Character)"/>) aboard, or within <see cref="Config.CombatRange"/> of the
@@ -80,7 +80,7 @@ namespace CrewWorkPriorities
             float range = OutsideSightRange * OutsideSightRange;
             foreach (var crew in Character.CharacterList)
             {
-                if (crew.Removed || crew.IsDead || crew.IsUnconscious || !crew.IsOnPlayerTeam || IsAboard(crew, mainSub) || HomeScope.InStation(crew)) { continue; }
+                if (crew.Removed || crew.IsDead || crew.IsUnconscious || !crew.OnOurTeam() || IsAboard(crew, mainSub) || HomeScope.InStation(crew)) { continue; }
                 foreach (var enemy in Character.CharacterList)
                 {
                     if (!HomeScope.HostileHere(enemy) || Vector2.DistanceSquared(enemy.WorldPosition, crew.WorldPosition) > range) { continue; }

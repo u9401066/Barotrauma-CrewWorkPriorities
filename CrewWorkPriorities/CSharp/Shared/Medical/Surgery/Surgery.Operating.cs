@@ -43,7 +43,8 @@ namespace CrewWorkPriorities
             var p = op.Patient;
             double now = Timing.TotalTime;
             bool cut = op.Progress.Opened.Count > 0;
-            if (!p.IsBot) { return "病人改由玩家操控"; }
+            // 2.21.2: a player may be operated on while at the bed or down (OperablePlayer); walking away ends it (closed up first).
+            if (!p.IsBot && !OperablePlayer(p)) { return "玩家離開了病床"; }
             if (!Settings.Operate || !Active) { return "開刀功能關閉"; }
             var hull = p.CurrentHull;
             if (hull == null || !Teamwork.Safe(hull) || hull.WaterPercentage >= 10f) { return $"房間不安全（{(hull == null ? "不在船艙裡" : Danger(hull))}）"; }

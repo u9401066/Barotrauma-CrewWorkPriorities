@@ -59,6 +59,8 @@ namespace CrewWorkPriorities
         /// <summary>Friendly hits this round: shooter, victim, when.</summary>
         private static readonly List<(Character Shooter, Character Victim, double At)> friendly = new List<(Character, Character, double)>();
         private static int logged;
+        /// <summary>The last one who hurt each crewmate, with what and when (2.21.2: a death report names the shooter).</summary>
+        private static readonly Dictionary<Character, (string Who, string Weapon, bool Friendly, double At)> lastBy = new Dictionary<Character, (string, string, bool, double)>();
 
         /// <summary>Friendly hits this round (the close combat's rules and the test harness read it).</summary>
         internal static int FriendlyHits { get; private set; }
@@ -68,6 +70,7 @@ namespace CrewWorkPriorities
             current = null;
             tallies.Clear();
             friendly.Clear();
+            lastBy.Clear();
             logged = 0;
             FriendlyHits = 0;
         }
@@ -82,7 +85,7 @@ namespace CrewWorkPriorities
             {
                 if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority) { return; }
                 var victim = __instance;
-                if (victim == null || victim.Removed || !victim.IsHuman || !victim.IsOnPlayerTeam) { return; }
+                if (victim == null || victim.Removed || !victim.IsHuman || !victim.OnOurTeam()) { return; }
                 var source = current?.SourceItem;
                 if (attacker == null && source == null)
                 {
@@ -107,6 +110,11 @@ namespace CrewWorkPriorities
                 tally.Hits++;
                 tally.Damage += __result.Damage;
                 bool friendlyFire = attacker != null && attacker != victim && attacker.IsHuman && attacker.TeamID == victim.TeamID;
+                if (attacker != null && attacker != victim)
+                {
+                    if (lastBy.Count > 128) { lastBy.Clear(); }
+                    lastBy[victim] = (attacker.Name, weapon, friendlyFire, now);
+                }
                 if (friendlyFire)
                 {
                     FriendlyHits++;
@@ -153,6 +161,16 @@ namespace CrewWorkPriorities
             string room = shooter.CurrentHull != null && shooter.CurrentHull == victim.CurrentHull ? $"同一間 {Storage.HullName(victim.CurrentHull)}" : $"{Storage.HullName(shooter.CurrentHull)} → {Storage.HullName(victim.CurrentHull)}";
             int recent = FriendlyHitsBy(shooter, 60.0);
             return $"{shooter.Name} {doing}，{victim.Name} 離射手 {meters:0.#} 公尺、{room}{(recent > 1 ? $"；這個射手 60 秒內誤傷 {recent} 次" : "")}";
+        }
+
+        /// <summary>
+        /// Who last hurt this crewmate within <paramref name="seconds"/> (null: nobody known): "被 X 誤傷（武器）" or
+        /// "被 X 打中（武器）". 12-10: a crewmate died of a gunshot and nobody could tell whose.
+        /// </summary>
+        internal static string WhoHit(Character victim, double seconds)
+        {
+            if (victim == null || !lastBy.TryGetValue(victim, out var hit) || Timing.TotalTime - hit.At > seconds) { return null; }
+            return $"被 {hit.Who} {(hit.Friendly ? "誤傷" : "打中")}（{hit.Weapon}）";
         }
 
         /// <summary>How many crewmates the shooter hit in the last <paramref name="seconds"/> (for the friendly-fire rules).</summary>

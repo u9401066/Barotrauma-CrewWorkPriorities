@@ -226,7 +226,7 @@ namespace CrewWorkPriorities
                 top = cur;
             }
             record ??= tagged;
-            bool carried = top.ParentInventory?.Owner is Character carrier && carrier.IsOnPlayerTeam;
+            bool carried = top.ParentInventory?.Owner is Character carrier && carrier.OnOurTeam();
             if (record == null && carried && !quiet && !unrecordedSaid && Station != null && Config.IsAuthority)
             {
                 unrecordedSaid = true;

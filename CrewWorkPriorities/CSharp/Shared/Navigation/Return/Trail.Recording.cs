@@ -17,7 +17,7 @@ namespace CrewWorkPriorities
             nextRecord = now + RecordInterval;
             foreach (var c in Character.CharacterList)
             {
-                if (c.Removed || c.IsDead || !c.IsOnPlayerTeam || !c.IsHuman) { continue; }
+                if (c.Removed || c.IsDead || !c.OnOurTeam() || !c.IsHuman) { continue; }
                 bool aboard = c.CurrentHull != null && HomeScope.IsHome(c.Submarine);
                 routes.TryGetValue(c, out var route);
                 if (aboard)

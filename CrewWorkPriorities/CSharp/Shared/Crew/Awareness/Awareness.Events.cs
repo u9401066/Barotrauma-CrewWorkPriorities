@@ -58,9 +58,9 @@ namespace CrewWorkPriorities
             foreach (var c in Character.CharacterList)
             {
                 if (c.Removed || c.IsDead) { continue; }
-                bool cared = c.IsHuman && !c.IsOnPlayerTeam && CaredPatient(c);
+                bool cared = c.IsHuman && !c.OnOurTeam() && CaredPatient(c);
                 bool dweller = cared && HomeScope.IsDweller(c);
-                if (c.IsHuman && (c.IsOnPlayerTeam || cared))
+                if (c.IsHuman && (c.OnOurTeam() || cared))
                 {
                     // Out in the water counts too: a headset reaches the crew (not for those who aren't crew: no headset of ours).
                     bool outside = !cared && c.Submarine == null && c.CurrentHull == null;
@@ -128,7 +128,7 @@ namespace CrewWorkPriorities
             radioOut.Clear();
             foreach (var c in Character.CharacterList)
             {
-                if (c.Removed || c.IsDead || c.IsUnconscious || !c.IsHuman || !c.IsOnPlayerTeam) { continue; }
+                if (c.Removed || c.IsDead || c.IsUnconscious || !c.IsHuman || !c.OnOurTeam()) { continue; }
                 crew.Add(c);
                 if (c.SpeechImpediment < 100f && ChatMessage.CanUseRadio(c, out var radio)) { radioOut[c] = radio; }
             }

@@ -86,7 +86,7 @@ namespace CrewWorkPriorities
             refreshedAt = now;
             foreach (var c in Character.CharacterList)
             {
-                if (!IsHuman(c) || !c.IsOnPlayerTeam) { continue; }
+                if (!IsHuman(c) || !c.OnOurTeam()) { continue; }
                 var seen = Observe(c);
                 holds.TryGetValue(c, out var hold);
                 if (seen.Doing != PlayerDoing.Nothing)
@@ -111,7 +111,7 @@ namespace CrewWorkPriorities
             }
             foreach (var pair in holds)
             {
-                if (!IsHuman(pair.Key) || !pair.Key.IsOnPlayerTeam) { ended.Add(pair.Key); }
+                if (!IsHuman(pair.Key) || !pair.Key.OnOurTeam()) { ended.Add(pair.Key); }
             }
             foreach (var c in ended)
             {

@@ -11,7 +11,7 @@ namespace CrewWorkPriorities
         {
             foreach (var c in Character.CharacterList)
             {
-                if (c.Removed || !c.IsHuman || !c.IsOnPlayerTeam || WorldState.Unplaced(c)) { continue; }
+                if (c.Removed || !c.IsHuman || !c.OnOurTeam() || WorldState.Unplaced(c)) { continue; }
                 string key = $"c{c.ID}";
                 if (c.IsDead)
                 {

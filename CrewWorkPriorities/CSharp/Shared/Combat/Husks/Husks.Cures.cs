@@ -20,7 +20,7 @@ namespace CrewWorkPriorities
                 if (!cure && !HuskMeds.IsAntibiotic(item)) { continue; }
                 var root = item.GetRootInventoryOwner();
                 var holder = root as Character;
-                if (holder != null ? holder.IsDead || !holder.IsOnPlayerTeam : !WorldState.IsCrewSub(item.Submarine ?? root?.Submarine)) { continue; }
+                if (holder != null ? holder.IsDead || !holder.OnOurTeam() : !WorldState.IsCrewSub(item.Submarine ?? root?.Submarine)) { continue; }
                 if (!cure) { antibiotics++; continue; }
                 cureAboard++;
                 // Vanilla never takes from a fabricator ("don't take" tag); a finished one is collected first.
@@ -281,7 +281,7 @@ namespace CrewWorkPriorities
             foreach (var c in Character.CharacterList)
             {
                 if (c.Removed || c.Inventory == null) { continue; }
-                bool player = c.IsOnPlayerTeam && !c.IsBot && !c.IsDead;
+                bool player = c.OnOurTeam() && !c.IsBot && !c.IsDead;
                 bool corpse = c.IsDead && IsHusk(c);
                 if (!player && !corpse) { continue; }
                 if (c.Inventory.FindAllItems(i => req.MatchesItem(i), recursive: true).Count == 0) { continue; }

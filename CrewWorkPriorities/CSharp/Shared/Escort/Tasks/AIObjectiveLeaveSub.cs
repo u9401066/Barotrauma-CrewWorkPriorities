@@ -117,7 +117,7 @@ namespace CrewWorkPriorities
             }
             RemoveSubObjective(ref goTo);
             // Not on anyone coming out right now.
-            if (Character.CharacterList.Any(c => c != character && !c.IsDead && c.IsOnPlayerTeam && Vector2.DistanceSquared(c.WorldPosition, outer.Item.WorldPosition) < 200f * 200f))
+            if (Character.CharacterList.Any(c => c != character && !c.IsDead && c.OnOurTeam() && Vector2.DistanceSquared(c.WorldPosition, outer.Item.WorldPosition) < 200f * 200f))
             {
                 SteeringManager.Reset();
                 return true;

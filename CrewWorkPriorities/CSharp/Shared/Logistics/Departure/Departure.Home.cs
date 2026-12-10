@@ -89,7 +89,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>A player of the crew holding a crew sub's helm.</summary>
-        private static Character PlayerAtHelm() => Character.CharacterList.FirstOrDefault(c => c.IsPlayer && c.IsHuman && !c.IsDead && !c.Removed && c.IsOnPlayerTeam &&
+        private static Character PlayerAtHelm() => Character.CharacterList.FirstOrDefault(c => c.IsPlayer && c.IsHuman && !c.IsDead && !c.Removed && c.OnOurTeam() &&
             c.SelectedItem?.GetComponent<Steering>() != null && WorldState.IsCrewSub(c.SelectedItem.Submarine));
 
         /// <summary>Once a second from <see cref="Update"/>, whatever &lt;Departure&gt; says (it is &lt;Home&gt;'s): the state, then the bots.</summary>
@@ -137,7 +137,7 @@ namespace CrewWorkPriorities
             failedUntil.Clear();
             alongTried.Clear();
             pickups.Clear();
-            var inStation = Character.CharacterList.Where(c => c.IsHuman && c.IsOnPlayerTeam && !c.IsDead && !c.Removed && HomeScope.InStation(c)).ToList();
+            var inStation = Character.CharacterList.Where(c => c.IsHuman && c.OnOurTeam() && !c.IsDead && !c.Removed && HomeScope.InStation(c)).ToList();
             DebugConsole.NewMessage($"[CWP 哨站] {player?.Name} 在導航台待了 {HomeScope.Settings.RecallDwell:0} 秒 → 要開船了：哨站的一般工作停下，" +
                 $"在哨站的人回船（{(inStation.Count > 0 ? Names(inStation) : "沒有人")}；救命的工作最多再做 {CriticalGrace:0} 秒）", Color.Orange);
             if (inStation.Count > 0)
@@ -156,7 +156,7 @@ namespace CrewWorkPriorities
                 if (pair.Value.Job is AIObjectiveGoAboard && !pair.Value.Job.IsCompleted) { pair.Value.Job.Abandon = true; }
             }
             recallJobs.Clear();
-            var left = Character.CharacterList.Where(c => c.IsHuman && c.IsOnPlayerTeam && !c.IsDead && !c.Removed && HomeScope.InStation(c)).ToList();
+            var left = Character.CharacterList.Where(c => c.IsHuman && c.OnOurTeam() && !c.IsDead && !c.Removed && HomeScope.InStation(c)).ToList();
             DebugConsole.NewMessage($"[CWP 哨站] 出航召回結束：{why}{(left.Count > 0 ? $"｜還在哨站：{Names(left)}" : "")}" +
                 (why.StartsWith("離港", StringComparison.Ordinal) ? (left.Count > 0 ? "（只顧維生）" : "") : "｜哨站的工作照常"), Color.LightGreen);
             staying.Clear();

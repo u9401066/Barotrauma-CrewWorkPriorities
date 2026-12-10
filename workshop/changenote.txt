@@ -1,3 +1,10 @@
+2.21.2 (hotfix)
+- Enemy crews of Team2 (Home & Harbor attack subs: loan sharks, coalition, separatists) are no longer taken for our crew: no sidearms, first aid or speech for them, and they count as a threat for the watch and the turrets.
+- A crewmate killed by a weapon: the medical report names who hit them last and with what.
+- Players are operated on at a bed or operating table at home, or when down (<Surgery players>).
+- Operating tables made ready in peace: gas tank, filter, a surgical kit in the room (<Surgery prep>).
+- Built against game 1.15.38.1. Not tested in the game yet.
+
 2.21.1 (medical hotfix, scanners, gear)
 - Ignis Latex Burns (Enhanced Armaments) and every other burn-type affliction are treated with Neurotrauma's ointment, Plastiseal and antibiotic glue (medical.xml <Treat type>).
 - Items whose own effects don't do what they declare are not used; the UNSC Hemostatic Foam (only treats its user) is no longer used on others or asked for.

@@ -126,7 +126,7 @@ namespace CrewWorkPriorities
             var brokenDoors = Doorways.BrokenWaysOut();
             if (brokenDoors.Count > 0) { stop.Add($"通海的門壞了（{string.Join("、", brokenDoors.Take(4).Select(Doorways.Label))}）"); }
 
-            var crew = Character.CharacterList.Where(c => c.IsOnPlayerTeam && c.IsHuman && !c.IsDead && !c.Removed && !WorldState.Unplaced(c)).ToList();
+            var crew = Character.CharacterList.Where(c => c.OnOurTeam() && c.IsHuman && !c.IsDead && !c.Removed && !WorldState.Unplaced(c)).ToList();
             var away = crew.Where(c => !WorldState.IsAboard(c, mainSub)).ToList();
             if (away.Count > 0)
             {

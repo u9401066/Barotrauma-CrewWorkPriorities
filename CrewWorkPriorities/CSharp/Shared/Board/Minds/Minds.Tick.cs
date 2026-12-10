@@ -43,7 +43,7 @@ namespace CrewWorkPriorities
             {
                 if (c == null || c.Removed) { continue; }
                 if (Config.IsManagedBot(c)) { tickBots.Add(c); }
-                if (c.IsHuman && c.IsOnPlayerTeam && (c.IsDead || c.IsIncapacitated))
+                if (c.IsHuman && c.OnOurTeam() && (c.IsDead || c.IsIncapacitated))
                 {
                     tickDown.Add(c);
                     downIds.Add(c.ID);
@@ -137,7 +137,7 @@ namespace CrewWorkPriorities
         {
             foreach (var c in Character.CharacterList)
             {
-                if (c != bot && c.IsHuman && c.IsOnPlayerTeam && !c.IsDead && c.CurrentHull == hull) { return false; }
+                if (c != bot && c.IsHuman && c.OnOurTeam() && !c.IsDead && c.CurrentHull == hull) { return false; }
             }
             return true;
         }

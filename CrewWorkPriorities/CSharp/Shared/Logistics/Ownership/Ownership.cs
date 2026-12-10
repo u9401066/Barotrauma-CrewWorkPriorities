@@ -122,7 +122,7 @@ namespace CrewWorkPriorities
             bool fresh = item.ParentInventory == null && Timing.TotalTime - item.SpawnTime < FreshAge;
             var lying = HomeScope.PlaceOf((before as Item)?.Submarine ?? item.Submarine);
             // From someone's hands: the crew's carried things are the sub's; a dweller's belong where the dweller is.
-            var record = HomeScope.TakenRecord(own, HomeScope.OuterRecord(item), before == taker, before is Character carrier && carrier.IsOnPlayerTeam, fresh, lying);
+            var record = HomeScope.TakenRecord(own, HomeScope.OuterRecord(item), before == taker, before is Character carrier && carrier.OnOurTeam(), fresh, lying);
             if (record is HomePlace place && own != place) { HomeScope.Record(item, place); }
         }
 
@@ -157,7 +157,7 @@ namespace CrewWorkPriorities
             if (!Config.Enabled || !Config.IsAuthority || HomeScope.Station == null || character == null || item == null) { return false; }
             var origin = HomeScope.Origin(item);
             var place = HomeScope.PlaceOf(item.Submarine ?? character.Submarine);
-            if (!HomeScope.GuardRefuses(character.IsPlayer, character.IsOnPlayerTeam, origin, place)) { return false; }
+            if (!HomeScope.GuardRefuses(character.IsPlayer, character.OnOurTeam(), origin, place)) { return false; }
             // Vanilla may drop it now (nowhere to store it): the record keeps where it goes back to.
             if (!HomeScope.Recorded(item, out _) && HomeScope.OuterRecord(item) == null) { HomeScope.Record(item, origin); }
             double now = Timing.TotalTime;

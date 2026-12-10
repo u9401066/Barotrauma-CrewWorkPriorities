@@ -161,7 +161,7 @@ namespace CrewWorkPriorities
             return names.Count == 0 ? null : string.Join("、", names);
         }
 
-        private static bool OnTeam(Character c) => c != null && !c.Removed && !c.IsDead && c.IsHuman && c.IsOnPlayerTeam && c.Inventory != null;
+        private static bool OnTeam(Character c) => c != null && !c.Removed && !c.IsDead && c.IsHuman && c.OnOurTeam() && c.Inventory != null;
 
         private static bool Over(Loan loan, Character borrower, double now)
         {

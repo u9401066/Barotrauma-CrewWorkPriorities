@@ -37,7 +37,7 @@ namespace CrewWorkPriorities
 
         private static void Reported(Character reporter, Order order, Hull hull)
         {
-            if (!Enabled || reporter == null || order == null || reporter.IsDead || !reporter.IsOnPlayerTeam) { return; }
+            if (!Enabled || reporter == null || order == null || reporter.IsDead || !reporter.OnOurTeam()) { return; }
             int index = Array.IndexOf(ReportOrders, order.Identifier);
             if (index < 0 || ReportOrders[index].IsEmpty) { return; }
             var kind = (Kind)index;
@@ -58,7 +58,7 @@ namespace CrewWorkPriorities
                 int told = Tell(reporter, e, radio, heard);
                 if (radio != null) { e.Broadcast = true; }
                 if (fresh || told > 0) { news.Add(Describe(e)); }
-                if ((fresh || told > 0) && kind == Kind.Patient && !reporter.IsBot && Settings.PlayerCalls && e.Target is Character patient && !patient.IsOnPlayerTeam) { ToMedic(reporter, patient, e); }
+                if ((fresh || told > 0) && kind == Kind.Patient && !reporter.IsBot && Settings.PlayerCalls && e.Target is Character patient && !patient.OnOurTeam()) { ToMedic(reporter, patient, e); }
             }
             if (news.Count == 0 || !Config.IsAuthority) { return; }
             DebugConsole.NewMessage($"[CWP] 感知：{reporter.Name} 回報 {Counted(news)} → {(radio != null ? "無線電" : "喊話")}（{heard.Count} 人得知）", Color.LightBlue);
@@ -81,7 +81,7 @@ namespace CrewWorkPriorities
             double now = Timing.TotalTime;
             foreach (var c in Character.CharacterList)
             {
-                if (c.Removed || c.IsDead || !c.IsHuman || c.IsOnPlayerTeam || c.CurrentHull == null || !hulls.Contains(c.CurrentHull) || !CaredPatient(c)) { continue; }
+                if (c.Removed || c.IsDead || !c.IsHuman || c.OnOurTeam() || c.CurrentHull == null || !hulls.Contains(c.CurrentHull) || !CaredPatient(c)) { continue; }
                 if (asked.Count > 32) { foreach (var gone in asked.Keys.Where(x => x.Removed || x.IsDead || now >= asked[x]).ToList()) { asked.Remove(gone); } }
                 asked[c] = now + AskHold;
                 if (!events.ContainsKey((Kind.Patient, c))) { Touch(Kind.Patient, c, c.CurrentHull, c.WorldPosition, 0f); }

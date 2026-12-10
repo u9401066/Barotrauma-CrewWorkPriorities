@@ -143,7 +143,7 @@ namespace CrewWorkPriorities
             {
                 foreach (var c in Character.CharacterList)
                 {
-                    if (!c.IsIncapacitated || c.IsDead || c.CurrentHull == null || !c.IsOnPlayerTeam) { continue; }
+                    if (!c.IsIncapacitated || c.IsDead || c.CurrentHull == null || !c.OnOurTeam()) { continue; }
                     if (!Burns(f, c)) { continue; }
                     patient = c;
                     return f;

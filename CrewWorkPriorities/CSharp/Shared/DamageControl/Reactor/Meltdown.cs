@@ -189,7 +189,7 @@ namespace CrewWorkPriorities
                 run.Plan = plan;
             }
             // The players near it only get the warning.
-            if (!run.Warned && Character.CharacterList.Any(c => !c.IsDead && !c.IsBot && c.IsOnPlayerTeam && Threatened(c, item, run)))
+            if (!run.Warned && Character.CharacterList.Any(c => !c.IsDead && !c.IsBot && c.OnOurTeam() && Threatened(c, item, run)))
             {
                 Warn(item, run, Speech.Anyone());
             }

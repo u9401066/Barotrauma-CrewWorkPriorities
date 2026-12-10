@@ -190,7 +190,7 @@ namespace CrewWorkPriorities
             double now = Timing.TotalTime;
             if (now - urgentAt < 0.5) { return urgentNow; }
             urgentAt = now;
-            return urgentNow = Character.CharacterList.Any(c => c.IsHuman && !c.IsDead && c.IsOnPlayerTeam && Patients.IsUrgentPatient(c));
+            return urgentNow = Character.CharacterList.Any(c => c.IsHuman && !c.IsDead && c.OnOurTeam() && Patients.IsUrgentPatient(c));
         }
 
         /// <summary>

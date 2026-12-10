@@ -184,7 +184,7 @@ namespace CrewWorkPriorities
 
         /// <summary>A bot that can say something right now: awake, not paralysed or knocked down, not mute.</summary>
         internal static bool CanSpeak(Character c) =>
-            c != null && !c.Removed && !c.IsDead && c.IsBot && c.IsOnPlayerTeam && !c.IsIncapacitated && c.SpeechImpediment < 100f;
+            c != null && !c.Removed && !c.IsDead && c.IsBot && c.OnOurTeam() && !c.IsIncapacitated && c.SpeechImpediment < 100f;
 
         /// <summary>
         /// Says <paramref name="text"/> if the level, the mute list, the cooldown and the gaps allow it; true if it was said

@@ -48,6 +48,8 @@ namespace CrewWorkPriorities
             HealthScanner.Register(),
             // Treatment beds: before Teamwork's stretcher and Casualty below, which look at its jobs.
             Surgery.Register(),
+            // 2.21.2: the operating tables made ready in peace (gas, filter, a kit in the room).
+            TablePrep.Register(),
 
             // Weapons, turrets and husks.
             Armory.Register(),

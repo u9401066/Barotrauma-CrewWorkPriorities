@@ -237,7 +237,7 @@ namespace CrewWorkPriorities
         {
             foreach (var c in Character.CharacterList)
             {
-                if (c.Removed || c.IsDead || !c.IsBot || !c.IsOnPlayerTeam || c.Inventory == null) { continue; }
+                if (c.Removed || c.IsDead || !c.IsBot || !c.OnOurTeam() || c.Inventory == null) { continue; }
                 foreach (var item in c.Inventory.AllItems)
                 {
                     if (!item.Removed && !HomeScope.Recorded(item, out _) && HomeScope.OuterRecord(item) == null) { HomeScope.Record(item, HomePlace.Sub); }

@@ -105,6 +105,14 @@ namespace CrewWorkPriorities
             return HomeScope.IsAtHome(p) ? null : "不在船上";
         }
 
+        /// <summary>
+        /// 2.21.2 (&lt;Surgery players&gt;): a player of the crew at home who lies on or stands by a bed or operating table,
+        /// or is down: operated on where they are (never moved). 12-10: the captain's abdominal infection reached 100 and
+        /// sepsis 98 by the medbay's table, and the rule "players: only a radio hint" kept every surgeon away.
+        /// </summary>
+        internal static bool OperablePlayer(Character p) =>
+            Settings.Players && Patients.IsPlayerPatient(p) && Patients.IsCrew(p) && HomeScope.IsAtHome(p) && !Triage.Held(p) && (InZone(p) || p.IsIncapacitated);
+
         /// <summary>Never moved: see <see cref="Unmovable"/>.</summary>
         internal static bool MayMove(Character p) => Unmovable(p) == null;
 

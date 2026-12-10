@@ -66,7 +66,7 @@ namespace CrewWorkPriorities
                     rows.Add(BotRow(c, manager));
                     if (WorldState.IsAble(c) && !Unfit(c) && !(manager != null && Ordered(manager))) { hands++; }
                 }
-                else if (PlayerWatch.IsHuman(c) && c.IsOnPlayerTeam)
+                else if (PlayerWatch.IsHuman(c) && c.OnOurTeam())
                 {
                     players.Add(c);
                     rows.Add(PlayerRow(c));

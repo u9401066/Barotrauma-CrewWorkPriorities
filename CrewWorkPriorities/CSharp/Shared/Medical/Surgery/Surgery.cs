@@ -76,6 +76,10 @@ namespace CrewWorkPriorities
             public static bool Outsiders = true;
             /// <summary>2.20.7: someone in arrest (or out of breath) is never dragged for surgery, and only those a bot will operate on are (false: 2.20.6's drag).</summary>
             public static bool ArrestFirst = true;
+            /// <summary>2.21.2: a player at a bed or operating table at home, or down there, is operated on (false: players never, as before).</summary>
+            public static bool Players = true;
+            /// <summary>2.21.2: in peace the operating tables get a gas tank and a filter, and a surgical kit is kept in their room (false: as before).</summary>
+            public static bool Prep = true;
 
             public static void Load(SectionReader r)
             {
@@ -109,6 +113,8 @@ namespace CrewWorkPriorities
                 MaxAttempts = r.Int("maxattempts", 2, 1, 4);
                 Outsiders = r.Bool("outsiders", true);
                 ArrestFirst = r.Bool("arrestfirst", true);
+                Players = r.Bool("players", true);
+                Prep = r.Bool("prep", true);
             }
         }
 

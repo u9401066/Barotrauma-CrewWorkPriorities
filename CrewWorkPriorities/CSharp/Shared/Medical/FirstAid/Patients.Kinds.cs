@@ -27,7 +27,7 @@ namespace CrewWorkPriorities
         internal static PatientKind KindOf(Character c)
         {
             if (c == null || c.Removed || c.IsDead || !c.IsHuman) { return PatientKind.None; }
-            if (c.IsOnPlayerTeam) { return c.IsBot ? PatientKind.Crew : PatientKind.Player; }
+            if (c.OnOurTeam()) { return c.IsBot ? PatientKind.Crew : PatientKind.Player; }
             if (Passengers.IsPassenger(c)) { return PatientKind.Passenger; }
             return HomeScope.IsDweller(c) ? PatientKind.Dweller : PatientKind.None;
         }
@@ -60,13 +60,13 @@ namespace CrewWorkPriorities
         /// On the crew's team (a bot, a player): for what isn't about who is a patient (who holds an item, who may treat,
         /// whose blood is typed, the crew's report).
         /// </summary>
-        internal static bool IsCrew(Character c) => c != null && c.IsOnPlayerTeam;
+        internal static bool IsCrew(Character c) => c != null && c.OnOurTeam();
 
         /// <summary>The same team (vanilla's own rule for first aid and forgiving friendly fire).</summary>
         internal static bool SameTeam(Character a, Character b) => a != null && b != null && a.TeamID == b.TeamID;
 
         /// <summary>A human of the friendly NPC team, not ours: what an escort passenger and a dweller both are.</summary>
-        internal static bool FriendlyNpcHuman(Character c) => c != null && c.IsHuman && !c.IsOnPlayerTeam && c.TeamID == CharacterTeamType.FriendlyNPC;
+        internal static bool FriendlyNpcHuman(Character c) => c != null && c.IsHuman && !c.OnOurTeam() && c.TeamID == CharacterTeamType.FriendlyNPC;
 
         /// <summary>A passenger or a dweller: a patient who is not crew (rationed, looked over first, never a pair of hands).</summary>
         internal static bool Outsider(Character c) => KindOf(c) is PatientKind.Passenger or PatientKind.Dweller;

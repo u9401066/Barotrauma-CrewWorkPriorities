@@ -48,7 +48,7 @@ namespace CrewWorkPriorities
                 c.OnAttacked += (attacker, result) =>
                 {
                     if (e.Done || result.Damage <= 0f) { return; }
-                    if (attacker != null && attacker.IsHuman && attacker.IsOnPlayerTeam) { byFriend[c] += result.Damage; }
+                    if (attacker != null && attacker.IsHuman && attacker.OnOurTeam()) { byFriend[c] += result.Damage; }
                     else if (attacker != null && enemies.Contains(attacker)) { byEnemy[c] += result.Damage; }
                     else { byOther[c] += result.Damage; }
                 };

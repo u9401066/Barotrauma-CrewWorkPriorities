@@ -4,6 +4,33 @@ All notable changes. Versions before 2.6.0 targeted Barotrauma 1.13; from 2.6.0 
 plugin. The in-game documentation (`priorities.xml`, Traditional Chinese) has the full notes per version.
 [繁體中文](CHANGELOG.zh-TW.md)
 
+## [2.21.2] - 2026-12-10
+
+Hotfix from the 2026-12-10 game (the Home & Harbor "deeply in debt" loan sharks' attack sub, game 1.15.38.1).
+
+**Tested: no.** check-all passes against game 1.15.38.1 (four builds, binding check, 112 patches, structure, lint).
+Nothing was run in the game.
+
+### Fixed
+- **Enemy crews of Team2 were taken for our crew.** Vanilla's `IsOnPlayerTeam` is true for Team1 and Team2 (the two
+  player teams of a PvP round); Home & Harbor's attack subs (loan sharks, coalition and separatist attacks on our outpost)
+  spawn their crew as Team2. CWP managed them like crew (sidearms, speech, first aid first, "retreat to our medic"),
+  gave our medic their care while the captain's abdominal infection reached 100, and never counted them as a threat,
+  so the watch and the turrets stayed quiet until they boarded. "Ours" is now the main sub's team in every check
+  (`OurTeam.OnOurTeam`, 103 places); with a second player sub (PvP) both player teams stay ours, as before.
+- **Who shot whom.** A crewmate killed by a weapon: the medical report names the last one who hit them and with what
+  ("被 Jina Mendez 誤傷（衝鋒槍）"). On 12-10 a crewmate died of gunshots fired at a boarder from 1.6 m and the death
+  report did not say whose.
+- **Surgery for players** (`<Surgery players>`): a player at home lying on or standing by a bed or operating table, or
+  down, is operated on where they are, with the same gates as the crew; walking away ends it (closed up first). The
+  radio hint now says "躺上去，我來開刀". Before, players only got a radio hint, whatever the need.
+- **Operating tables made ready** (`<Surgery prep>`, Neurotrauma): in peace a caregiver or an assistant puts an
+  analgesic gas tank and a dialyzer or tox filter into each operating table at home, and keeps a surgical kit in a
+  cabinet of the table's room; what can't be had is said once in ten minutes (`[CWP 手術台]`).
+
+### Old behaviour
+`<Surgery players="false" prep="false">`. The team rule has no switch (it only stops treating enemies as crew).
+
 ## [2.21.1] - 2026-12-09
 
 Medical hotfix. In tonight's game (Neurotrauma CS 2.1.0, Enhanced Armaments, about 78 mods) **Ignis Latex Burns could not

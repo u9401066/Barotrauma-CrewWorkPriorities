@@ -137,7 +137,7 @@ namespace CrewWorkPriorities
             if (NotOperable(p) is string notOperable) { return notOperable; }
             // 2.20.7: CPR and the life-savers first in a cardiac arrest (DangerOf stops it at once) or a respiratory one nothing ventilates.
             if (Settings.ArrestFirst && Resuscitation.UncoveredArrest(p) is string arrest) { return $"{arrest}，先急救"; }
-            if (!MayMove(p)) { return "停滯袋、船外或不是船員"; }
+            if (!MayMove(p) && !OperablePlayer(p)) { return Patients.IsPlayerPatient(p) ? "是玩家（要躺上或站到病床、手術台旁，或已經倒下）" : "停滯袋、船外或不是船員"; }
             if (p.SelectedBy is Character holder && !holder.IsBot) { return $"{holder.Name} 正在處理"; }
             if (JobOf(p) is Job moving && moving.Stage == Stage.Moving) { return "正在送去病床"; }
             if (SurgeryStatesOn(p) && !ops.ContainsKey(p)) { return "身上已有開著的切口（不是 bot 開的），不碰"; }

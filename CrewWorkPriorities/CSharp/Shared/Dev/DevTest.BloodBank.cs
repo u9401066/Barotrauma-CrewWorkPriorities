@@ -235,7 +235,7 @@ namespace CrewWorkPriorities
                 string why = BloodBank.WhyNotDrawer(u);
                 Check($"醫官醫療 {ok:0}：技能夠了", why == null || !why.Contains("醫療"), why ?? "可以抽");
             }
-            var player = Character.CharacterList.FirstOrDefault(c => Patients.IsPlayerPatient(c) && c.IsOnPlayerTeam);
+            var player = Character.CharacterList.FirstOrDefault(c => Patients.IsPlayerPatient(c) && c.OnOurTeam());
             if (player != null) { Check("玩家：絕不自動抽", BloodBank.WhyNotCrew(player)?.Contains("玩家") == true, BloodBank.WhyNotCrew(player) ?? "可以捐"); }
             else { Log("略過玩家：伺服器上沒有玩家", Color.Orange); }
         }

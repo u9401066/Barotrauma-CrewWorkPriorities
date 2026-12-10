@@ -3019,7 +3019,13 @@
   <Surgery enabled="true" ventilate="true" shock="true" surgery="downed" walk="true" lie="true" stretcher="true"
            fullphysics="true" tellplayers="true" reach="0.75" keep="0.9" margin="20" wait="180" recall="600" cooldown="60" surgeryeta="60"
            operate="true" inplace="unconscious" skillopen="30" skilldeep="45" procedures="all" kit="true" closeup="true" closeupdelay="6" shockabort="25" maxattempts="2"
-           outsiders="true" arrestfirst="true" />
+           outsiders="true" arrestfirst="true" players="true" prep="true" />
+  <!-- 2.21.2：players（預設 true）：玩家在家裡躺上或站到病床、手術台旁兩公尺內，或已經倒下時，醫官也替玩家開刀（就地，不搬動玩家），
+         關卡和船員一樣（技能、器械、止痛或昏迷、戰鬥中不開…）；玩家走開就中止並先縫合。12-10 船長腹腔感染到 100、敗血症 98 都沒人開刀，
+         因為以前的規則是「玩家不開刀，只用無線電提醒」。false：照舊只提醒。
+       prep（預設 true，要 Neurotrauma）：平時由醫官或助手把家裡每張手術台（operatingtable）準備好：第一格放有氣的麻醉氣瓶（analgesictank，
+         躺上去自動止痛）、第二格放透析器或解毒濾芯（dialyzer、toxfilter），並在手術台那間的櫃子放一個手術包（medical.xml <SurgeryRules kit>）。
+         一次一件、只在平時；船上沒有的東西每 10 分鐘說一次。主控台「[CWP 手術台] …」。false：照舊不準備。 -->
   <!-- 上面 <Surgery> 的 2.20.7 新設定：
        outsiders（預設 true）：倒地的乘客、居民（dwellers="care"；任務的倖存者也是乘客）也開刀，關卡和船員一樣（技能、器械、縫線、止痛、病床、戰鬥…）；
          上一局倖存者的內出血只有開刀止得住，CWP 卻從不替非船員開刀，也不說原因。還是開不了時，醫官用無線電說一次
