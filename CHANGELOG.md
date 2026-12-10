@@ -25,8 +25,13 @@ Nothing was run in the game.
   down, is operated on where they are, with the same gates as the crew; walking away ends it (closed up first). The
   radio hint now says "躺上去，我來開刀". Before, players only got a radio hint, whatever the need.
 - **Operating tables made ready** (`<Surgery prep>`, Neurotrauma): in peace a caregiver or an assistant puts an
-  analgesic gas tank and a dialyzer or tox filter into each operating table at home, and keeps a surgical kit in a
-  cabinet of the table's room; what can't be had is said once in ten minutes (`[CWP 手術台]`).
+  analgesic gas tank and a dialyzer or tox filter into each operating table at home, and keeps the instruments in a
+  cabinet of the table's room: the surgical kit (scalpel, hemostat, retractors, drill, tweezers) and one of every other
+  surgical item `<SurgeryRules lock>` names (drainage, needle, shears, antiseptic, implants, stents...), sutures ×4;
+  storage leaves them there. What can't be had is said once in ten minutes (`[CWP 手術台]`).
+- **No firing past a crewmate wrapped up with the target.** A crewmate within 1.6 m of the target, or within 3 m in
+  front of the muzzle (about 37° either side), now stops a gun from firing at all, cone or not, and the shooter moves
+  instead. On 12-10 a guard emptied an SMG into a boarder 1.6 m away while an assistant fought it hand to hand: 15 hits.
 
 ### Old behaviour
 `<Surgery players="false" prep="false">`. The team rule has no switch (it only stops treating enemies as crew).

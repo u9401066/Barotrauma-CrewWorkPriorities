@@ -248,6 +248,8 @@ namespace CrewWorkPriorities
             if (Hazards.CarriesSource(item) || Hazards.CarriesSource(item.Container)) { return false; }
             // Turret ammo has its own shelves and its own keeper (AmmoStock).
             if (ItemCatalog.Of(item)?.TurretAmmo == true) { return false; }
+            // 2.21.2: the instruments kept by an operating table (TablePrep) stay there.
+            if (TablePrep.Staged(item)) { return false; }
             return true;
         }
 

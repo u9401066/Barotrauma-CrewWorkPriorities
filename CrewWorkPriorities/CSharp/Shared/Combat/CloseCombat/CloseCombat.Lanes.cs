@@ -23,6 +23,23 @@ namespace CrewWorkPriorities
             }
         }
 
+        /// <summary>
+        /// A crewmate a gun may not fire past at all (2.21.2): within <see cref="TangledWith"/> of the target (fighting it
+        /// hand to hand: spread and the target's moves put them in the line), or within <see cref="Settings.CloseRange"/>
+        /// in front of the muzzle (about 37° either side). The shooter holds and moves instead.
+        /// </summary>
+        private static bool TooClose(Character c, Character enemy, Vector2 muzzle, Vector2 heading)
+        {
+            if (Vector2.DistanceSquared(c.WorldPosition, enemy.WorldPosition) < TangledWith * TangledWith) { return true; }
+            // Close in front: within about 37° either side of the barrel (an SMG's real spread, unskilled, sways that far up close).
+            var d = c.WorldPosition - muzzle;
+            float len = d.Length();
+            return len < Settings.CloseRange && len > 1f && Vector2.Dot(d / len, heading) > 0.8f;
+        }
+
+        /// <summary>A crewmate this close to the target (px) is taken as fighting it hand to hand.</summary>
+        private const float TangledWith = 160f;
+
         /// <summary>Every limb where it is right now (standing, crouched, climbing, lying down) with its size.</summary>
         private static IEnumerable<(Vector2 Pos, float Radius)> Parts(Character c)
         {
@@ -121,17 +138,26 @@ namespace CrewWorkPriorities
             var inLane = new List<(Character C, bool Lower)>();
             // In a crowded room: crewmates on the move get a wider berth, less risk is accepted, no rounds through anyone.
             bool crowd = Crowded(bot, enemy);
+            bool tangled = false;
             foreach (var c in Friends(bot, enemy, muzzle, length + MaxLimbRadius))
             {
                 // friendlyfire="false" rounds fly through teammates.
                 if (projectile != null && !projectile.FriendlyFire && c.IsFriendly(bot)) { continue; }
+                // 2.21.2: wrapped up with the target, or close in front of the muzzle: never fired past, cone or not (12-10: a
+                // guard emptied an SMG into a boarder 1.6 m away while an assistant fought it hand to hand; 15 hits, dead).
+                if (component is RangedWeapon && TooClose(c, enemy, muzzle, heading))
+                {
+                    inLane.Add((c, false));
+                    tangled = true;
+                    continue;
+                }
                 if (!InCone(c, muzzle, heading, spread, length, out bool lower, Drift(bot, c, crowd)) || !CanReach(bot, c, weapon, muzzle)) { continue; }
                 inLane.Add((c, lower));
             }
             if (inLane.Count == 0) { return null; }
             float accepted = AcceptedRisk(crowd, Settings.FriendlyRisk, Settings.CrowdRisk);
-            // A player, the one escorted, someone down, anyone next to the muzzle: no chance at all is taken (2.20.2).
-            if (accepted > 0f && inLane.Any(f => NoRisk(bot, f.C, muzzle))) { accepted = 0f; }
+            // A player, the one escorted, someone down, anyone next to the muzzle or the target: no chance at all is taken (2.20.2).
+            if (tangled || (accepted > 0f && inLane.Any(f => NoRisk(bot, f.C, muzzle)))) { accepted = 0f; }
             if (component is RangedWeapon gun && accepted > 0f &&
                 Risk(bot, enemy, inLane.Select(f => f.C), muzzle, heading, gun, projectile, length, crowd) <= RiskPerShot(gun, accepted))
             {

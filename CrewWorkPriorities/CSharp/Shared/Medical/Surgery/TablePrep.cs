@@ -12,8 +12,9 @@ namespace CrewWorkPriorities
     /// gas tank (an analgesic tank numbs whoever lies on it), a filter (a dialyzer or a tox filter runs dialysis) and an
     /// organ crate; CWP never filled them, and the surgical kit stayed in a cabinet across the sub, fetched only after
     /// the patient was down (12-10: "the tools are aboard but nobody gets the table ready"). Now a caregiver, or an
-    /// assistant, puts a charged tank and a filter into each table at home that lacks one, and keeps one surgical kit
-    /// in a cabinet of the table's room. One job at a time, at a chore's priority, only in peace; what can't be had is
+    /// assistant, puts a charged tank and a filter into each table at home that lacks one, and keeps the instruments in
+    /// a cabinet of the table's room: one surgical kit (its tools) and one of every other surgical item medical.xml
+    /// locks for operations (<c>&lt;SurgeryRules lock&gt;</c>: drainage, needle, shears, antiseptic, implants, stents...), sutures ×4. One job at a time, at a chore's priority, only in peace; what can't be had is
     /// said once in ten minutes. &lt;Surgery prep="false"&gt;: as before.
     /// </summary>
     internal static class TablePrep
@@ -52,6 +53,8 @@ namespace CrewWorkPriorities
         {
             job = null;
             next = 0.0;
+            tableRooms.Clear();
+            tableRoomsAt = double.NegativeInfinity;
             cooldown.Clear();
             said.Clear();
         }
@@ -84,22 +87,67 @@ namespace CrewWorkPriorities
                 if (item == null) { Say(table, $"{table.Name}（{Storage.HullName(table.CurrentHull)}）缺 {string.Join("／", tags.Select(t => t.Value))}，船上沒有可用的", now); continue; }
                 if (Start(table, item, box, $"放 {item.Name} 上 {table.Name}", now)) { return true; }
             }
-            return KitNearby(table, now);
+            var rules = MedicalKnowledge.SurgeryRules;
+            if (rules == null || table.CurrentHull == null) { return false; }
+            // The kit (its tools: scalpel, hemostat, retractors, drill, tweezers), then every other surgical item of
+            // <SurgeryRules lock> that isn't one of the kit's tools: sutures, drainage, needle, shears, antiseptic, implants, stents...
+            if (!rules.Kit.IsEmpty && InRoom(table, rules.Kit, 1, now)) { return true; }
+            foreach (var id in rules.Lock.Where(id => !rules.KitTools.Contains(id) && id != rules.Kit).OrderBy(id => id == rules.Close ? 0 : 1).ThenBy(id => id.Value))
+            {
+                if (InRoom(table, id, id == rules.Close ? Sutures : 1, now)) { return true; }
+            }
+            return false;
         }
 
-        /// <summary>The surgical kit (medical.xml &lt;SurgeryRules kit&gt;) kept in a cabinet of the table's room.</summary>
-        private static bool KitNearby(Item table, double now)
+        /// <summary>
+        /// Kept by an operating table (storage leaves it there): in a room with a table at home, in a cabinet, and the
+        /// table's gas or filter, the surgical kit or one of the surgical items of &lt;SurgeryRules lock&gt;.
+        /// </summary>
+        internal static bool Staged(Item item)
         {
-            var kitId = MedicalKnowledge.SurgeryRules?.Kit ?? Identifier.Empty;
+            if (!Surgery.Settings.Prep || item?.CurrentHull == null || item.GetRootInventoryOwner() is Character) { return false; }
+            var rules = MedicalKnowledge.SurgeryRules;
+            var id = item.Prefab.Identifier;
+            bool surgical = rules != null && (id == rules.Kit || rules.Lock.Contains(id)) || SlotTags.Any(tags => tags.Any(item.HasTag));
+            return surgical && TableRooms().Contains(item.CurrentHull);
+        }
+
+        private static readonly HashSet<Hull> tableRooms = new HashSet<Hull>();
+        private static double tableRoomsAt = double.NegativeInfinity;
+
+        /// <summary>The rooms with an operating table at home, kept 10 seconds.</summary>
+        private static HashSet<Hull> TableRooms()
+        {
+            double now = Timing.TotalTime;
+            if (now - tableRoomsAt < Interval && now >= tableRoomsAt) { return tableRooms; }
+            tableRoomsAt = now;
+            tableRooms.Clear();
+            foreach (var i in Item.ItemList)
+            {
+                if (!i.Removed && i.CurrentHull != null && i.HasTag(TableTag) && AtHome(i.Submarine)) { tableRooms.Add(i.CurrentHull); }
+            }
+            return tableRooms;
+        }
+
+        /// <summary>Sutures kept by a table (one closes a limb; an operation opens up to three).</summary>
+        private const int Sutures = 4;
+
+        /// <summary>
+        /// At least <paramref name="want"/> of this item in the table's room, not carried; else the nearest one from
+        /// elsewhere at home goes into a cabinet there. True when a job started. Nothing aboard: quiet (it's a list).
+        /// </summary>
+        private static bool InRoom(Item table, Identifier id, int want, double now)
+        {
             var hull = table.CurrentHull;
-            if (kitId.IsEmpty || hull == null) { return false; }
-            if (Item.ItemList.Any(i => !i.Removed && i.Prefab.Identifier == kitId && i.CurrentHull == hull && i.GetRootInventoryOwner() is not Character)) { return false; }
-            var kit = Find(table, i => i.Prefab.Identifier == kitId && i.CurrentHull != hull);
-            if (kit == null) { return false; }
-            var shelf = Item.ItemList.Where(i => !i.Removed && i.CurrentHull == hull && Storage.IsStorageLike(i) && i.GetRootInventoryOwner() is not Character)
-                .Select(i => i.GetComponent<ItemContainer>()).FirstOrDefault(c => c?.Inventory != null && c.Inventory.CanBePut(kit));
-            if (shelf == null) { Say(table, $"{Storage.HullName(hull)} 沒有放得下 {kit.Name} 的櫃子", now); return false; }
-            return Start(table, kit, shelf, $"把 {kit.Name} 放到 {Storage.HullName(hull)} 的 {shelf.Item.Name}", now);
+            if (!ItemPrefab.Prefabs.ContainsKey(id)) { return false; }
+            int have = Item.ItemList.Count(i => !i.Removed && i.Prefab.Identifier == id && i.CurrentHull == hull && i.Condition > 0f && i.GetRootInventoryOwner() is not Character);
+            if (have >= want) { return false; }
+            var item = Find(table, i => i.Prefab.Identifier == id && i.Condition > 0f && i.CurrentHull != hull);
+            if (item == null) { return false; }
+            var shelf = Item.ItemList.Where(i => !i.Removed && i.CurrentHull == hull && Storage.IsStorageLike(i) && i.GetRootInventoryOwner() is not Character && !i.HasTag(TableTag))
+                .Select(i => i.GetComponent<ItemContainer>()).FirstOrDefault(c => c?.Inventory != null && c.Inventory.CanBePut(item));
+            if (shelf == null) { Say(table, $"{Storage.HullName(hull)} 沒有放得下 {item.Name} 的櫃子", now); return false; }
+            return Start(table, item, shelf, $"把 {item.Name} 放到 {Storage.HullName(hull)} 的 {shelf.Item.Name}（手術台旁 {have}/{want}）", now);
         }
 
         /// <summary>The nearest such item at home, not carried, not in another table, not cooling down after a failed try.</summary>
