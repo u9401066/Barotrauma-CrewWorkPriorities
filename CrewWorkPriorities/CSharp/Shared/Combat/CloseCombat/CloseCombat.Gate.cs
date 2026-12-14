@@ -73,6 +73,7 @@ namespace CrewWorkPriorities
                 {
                     if (!HoldBurst(character, __instance, ref __result)) { return false; }
                     Count("按鍵擊發");
+                    if (combat?.Enemy != null) { Fired(character, combat.Enemy, Timing.TotalTime, __instance.FindProjectile()?.FriendlyFire == false); }
                     return true;
                 }
                 Count("按鍵擊發被擋");

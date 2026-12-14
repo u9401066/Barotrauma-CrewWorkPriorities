@@ -97,6 +97,10 @@ Ragdoll|UpdateRagdoll|*|Swimming|prefix=RagdollPrefix;postfix=RagdollPostfix
 IndoorsSteeringManager|GetNodePenalty|*|SelfRescue|postfix=NodePenaltyPostfix
 CharacterInventory|TryPutItem|Item,Int32,Boolean,Boolean,Character,Boolean,Boolean,Boolean,Boolean,Boolean|Tidy|postfix=GivenPostfix
 AIController|TakeItem|*|CarryLedger|prefix=TakeItemPrefix
+AIObjectiveCombat|Attack|Single|CloseCombat|postfix=AttackPostfix
+AIObjectiveCombat|Act|Single|CloseCombat|prefix=ActPrefix
+AIObjectiveCombat|Engage|Single|CloseCombat|prefix=EngagePrefix;postfix=EngagePostfix
+AIObjectiveCombat|GetPriority||CloseCombat|postfix=CombatPriorityPostfix
 AIObjectiveCombat|UseWeapon|*|CloseCombat|prefix=UseWeaponPrefix;postfix=UseWeaponPostfix
 RangedWeapon|Use|Single,Character|CloseCombat|prefix=RangedUsePrefix
 AIObjectiveCombat|GetWeaponPriority|*|CloseCombat|postfix=WeaponPriorityPostfix

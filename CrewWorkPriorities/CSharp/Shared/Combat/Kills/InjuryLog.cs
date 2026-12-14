@@ -59,8 +59,18 @@ namespace CrewWorkPriorities
         /// <summary>Friendly hits this round: shooter, victim, when.</summary>
         private static readonly List<(Character Shooter, Character Victim, double At)> friendly = new List<(Character, Character, double)>();
         private static int logged;
-        /// <summary>The last one who hurt each crewmate, with what and when (2.21.2: a death report names the shooter).</summary>
-        private static readonly Dictionary<Character, (string Who, string Weapon, bool Friendly, double At)> lastBy = new Dictionary<Character, (string, string, bool, double)>();
+        /// <summary>The last one who hurt each crewmate, with what and when (2.21.2: a death report names the shooter; 2.21.3: the attacker itself too).</summary>
+        private static readonly Dictionary<Character, (Character By, string Who, string Weapon, bool Friendly, double At)> lastBy = new Dictionary<Character, (Character, string, string, bool, double)>();
+        /// <summary>When each crewmate was last hurt by someone not of the crew (2.21.3: "hit by a non-friend in the last 10 s").</summary>
+        private static readonly Dictionary<Character, double> hostileHit = new Dictionary<Character, double>();
+        /// <summary>Hits by the crew on someone not of the crew this round, the newest last (2.21.3: the close combat's outcome monitors and the tangle scenario).</summary>
+        private static readonly List<(Character By, Character Victim, double At, bool Melee)> crewHits = new List<(Character, Character, double, bool)>();
+
+        /// <summary>
+        /// 2.21.3: a crewmate hurt a crewmate: (shooter, victim, weapon), called in the hit's own frame (the positions are the
+        /// hit's). The close combat's outcome monitor (M-A1, the twin of the "纏鬥中擊發" counter) listens.
+        /// </summary>
+        internal static Action<Character, Character, string> FriendlyHit;
 
         /// <summary>Friendly hits this round (the close combat's rules and the test harness read it).</summary>
         internal static int FriendlyHits { get; private set; }
@@ -71,6 +81,8 @@ namespace CrewWorkPriorities
             tallies.Clear();
             friendly.Clear();
             lastBy.Clear();
+            hostileHit.Clear();
+            crewHits.Clear();
             logged = 0;
             FriendlyHits = 0;
         }
@@ -85,8 +97,15 @@ namespace CrewWorkPriorities
             {
                 if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority) { return; }
                 var victim = __instance;
-                if (victim == null || victim.Removed || !victim.IsHuman || !victim.OnOurTeam()) { return; }
+                if (victim == null || victim.Removed) { return; }
                 var source = current?.SourceItem;
+                // 2.21.3: the crew's hits on an enemy (who hit what, melee or not), nothing logged.
+                if (!victim.OnOurTeam())
+                {
+                    if (attacker != null && attacker != victim && attacker.IsHuman && attacker.OnOurTeam() && __result.Damage > 0f) { CrewHit(attacker, victim, source); }
+                    return;
+                }
+                if (!victim.IsHuman) { return; }
                 if (attacker == null && source == null)
                 {
                     // Nobody and nothing behind it, out in the water: the level itself (spikes, vents...). The spot is learnt (2.20.4).
@@ -113,7 +132,12 @@ namespace CrewWorkPriorities
                 if (attacker != null && attacker != victim)
                 {
                     if (lastBy.Count > 128) { lastBy.Clear(); }
-                    lastBy[victim] = (attacker.Name, weapon, friendlyFire, now);
+                    lastBy[victim] = (attacker, attacker.Name, weapon, friendlyFire, now);
+                    if (!attacker.OnOurTeam())
+                    {
+                        if (hostileHit.Count > 128) { hostileHit.Clear(); }
+                        hostileHit[victim] = now;
+                    }
                 }
                 if (friendlyFire)
                 {
@@ -122,6 +146,9 @@ namespace CrewWorkPriorities
                     if (friendly.Count > 200) { friendly.RemoveAt(0); }
                     // 2.21.0 minds: the victim's stress, and its trust in a shooting bot (a player: stress only).
                     Minds.Feel(victim, MindEvent.FriendlyHit, attacker);
+                    // 2.21.3: the close combat's monitor, in the hit's own frame (its own try: a listener never breaks the log).
+                    try { FriendlyHit?.Invoke(attacker, victim, weapon); }
+                    catch (Exception e) { ModLog.Error("InjuryLog.FriendlyHit", e); }
                 }
                 if (now - tally.LastLogged < Settings.Every) { return; }
                 int count = tally.Hits;
@@ -171,6 +198,53 @@ namespace CrewWorkPriorities
         {
             if (victim == null || !lastBy.TryGetValue(victim, out var hit) || Timing.TotalTime - hit.At > seconds) { return null; }
             return $"被 {hit.Who} {(hit.Friendly ? "誤傷" : "打中")}（{hit.Weapon}）";
+        }
+
+        /// <summary>
+        /// Who last hurt this crewmate and when (2.21.3; false: nobody known this round). The stand-aside latch reads it: a
+        /// bot hit by the enemy it stood aside from defends itself.
+        /// </summary>
+        internal static bool LastHitBy(Character victim, out Character attacker, out double at)
+        {
+            attacker = null;
+            at = double.NegativeInfinity;
+            if (victim == null || !lastBy.TryGetValue(victim, out var hit)) { return false; }
+            attacker = hit.By;
+            at = hit.At;
+            return true;
+        }
+
+        /// <summary>When this crewmate was last hurt by someone not of the crew (negative infinity: not this round).</summary>
+        internal static double LastHostileHit(Character c) =>
+            c != null && hostileHit.TryGetValue(c, out double at) ? at : double.NegativeInfinity;
+
+        /// <summary>Hits by <paramref name="by"/> (null: anyone of the crew) on <paramref name="enemy"/> in the last <paramref name="seconds"/>, melee only if asked.</summary>
+        internal static int HitsOn(Character enemy, Character by, double seconds, bool meleeOnly)
+        {
+            double now = Timing.TotalTime;
+            int n = 0;
+            for (int i = crewHits.Count - 1; i >= 0; i--)
+            {
+                var h = crewHits[i];
+                if (now - h.At > seconds) { break; }
+                if (h.Victim == enemy && (by == null || h.By == by) && (!meleeOnly || h.Melee)) { n++; }
+            }
+            return n;
+        }
+
+        /// <summary>The crew's hits on enemies since <paramref name="since"/> (the outcome monitors read them once a second).</summary>
+        internal static IEnumerable<(Character By, Character Victim, double At, bool Melee)> CrewHitsSince(double since)
+        {
+            for (int i = crewHits.Count - 1; i >= 0 && crewHits[i].At > since; i--) { yield return crewHits[i]; }
+        }
+
+        /// <summary>One hit by the crew on an enemy: melee when the weapon (or what the attacker holds) is a melee weapon.</summary>
+        private static void CrewHit(Character attacker, Character victim, Item source)
+        {
+            var weapon = source ?? attacker.HeldItems.FirstOrDefault(Weapons.IsWeapon);
+            bool melee = weapon?.GetComponent<MeleeWeapon>() != null || (weapon == null && source == null);
+            crewHits.Add((attacker, victim, Timing.TotalTime, melee));
+            if (crewHits.Count > 400) { crewHits.RemoveRange(0, 100); }
         }
 
         /// <summary>How many crewmates the shooter hit in the last <paramref name="seconds"/> (for the friendly-fire rules).</summary>

@@ -108,6 +108,22 @@ namespace CrewWorkPriorities
             return null;
         }
 
+        /// <summary>
+        /// A shooter's slot on <paramref name="enemy"/> is free for <paramref name="bot"/> (it holds one, or fewer than
+        /// <see cref="Settings.RoomShooters"/> others do); read only (RETARGET's choice), the table isn't changed.
+        /// </summary>
+        internal static bool ShooterSlotFree(Character enemy, Character bot, double now)
+        {
+            if (Settings.RoomShooters <= 0 || !shooters.TryGetValue(enemy, out var holders)) { return true; }
+            int others = 0;
+            foreach (var kv in holders)
+            {
+                if (kv.Key == bot && now - kv.Value <= ShooterHold) { return true; }
+                if (kv.Key != bot && !kv.Key.Removed && !kv.Key.IsDead && now - kv.Value <= ShooterHold) { others++; }
+            }
+            return others < Settings.RoomShooters;
+        }
+
         /// <summary>The console line for a shot held by the shooters' rule (every <see cref="LogRepeat"/> seconds per bot).</summary>
         private static void HoldShooter(Character bot, Character enemy, string why, double now)
         {
