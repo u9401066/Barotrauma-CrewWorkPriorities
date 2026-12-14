@@ -77,7 +77,7 @@ namespace CrewWorkPriorities
         /// of death it's unconscious, and that doesn't count as hostile.)
         /// </summary>
         public static void KillPrefix(Character __instance, out bool __state) =>
-            __state = __instance != null && !__instance.IsDead && !__instance.IsPet && !__instance.IsOnPlayerTeam && __instance.TeamID != CharacterTeamType.FriendlyNPC;
+            __state = __instance != null && !__instance.IsDead && !__instance.IsPet && !__instance.OnOurTeam() && __instance.TeamID != CharacterTeamType.FriendlyNPC;
 
         public static void KillPostfix(Character __instance, bool __state)
         {
@@ -91,7 +91,7 @@ namespace CrewWorkPriorities
             var cause = victim.CauseOfDeath;
             // Bled out: whoever wounded it last. Crushed or drowned: nobody's.
             var killer = cause?.Killer ?? (cause?.Type == CauseOfDeathType.Affliction ? victim.LastAttacker : null);
-            if (killer == null || killer.Removed || !killer.IsHuman || !killer.IsOnPlayerTeam) { return; }
+            if (killer == null || killer.Removed || !killer.IsHuman || !killer.OnOurTeam()) { return; }
             var turret = Weapon(cause, killer, out string with);
             Vector2 from = turret?.Item.WorldPosition ?? killer.WorldPosition;
             float distance = Vector2.Distance(from, victim.WorldPosition) * Physics.DisplayToRealWorldRatio;

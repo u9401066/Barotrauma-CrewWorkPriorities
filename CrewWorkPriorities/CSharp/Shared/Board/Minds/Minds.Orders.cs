@@ -43,7 +43,7 @@ namespace CrewWorkPriorities
             try
             {
                 // dec:AIObjectiveManager.cs:417 — vanilla speaks only here.
-                if (__result == null || bot == null || !bot.IsOnPlayerTeam || !__instance.HasOrders()) { return; }
+                if (__result == null || bot == null || !bot.OnOurTeam() || !__instance.HasOrders()) { return; }
                 allowed = __result.IsAllowed;
             }
             catch (Exception e) { ModLog.Error("Minds.SetOrder", e); return; }

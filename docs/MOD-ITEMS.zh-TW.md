@@ -27,7 +27,8 @@ CWP 沒有物品名單。遊戲載入完成後，它會讀每個啟用中套件�
 1. **`medical.xml`。** 每個模組一段 `<Pack mod="…">`，只在同名套件啟用時才讀。裡面寫的是模組在程式裡處理、
    物品上看不出來的治療（Neurotrauma 的石膏、引流、開刀），對物品宣告的修正，以及下面提到的其他條目。
    出貨的檔案有 Vanilla、Neurotrauma CS、Deep sea Warfare、Artifacts and Ruins Enhanced、NT Medical Records、
-   NTCS Mission Expansion、NTCS Gene Adaptation 這幾段。
+   NTCS Mission Expansion、NTCS Gene Adaptation 這幾段；2.21.1 加上 Enhanced Armaments、EK Mods - Definitive Edition、
+   Improved Husks、Barotraumatic。
 2. **Neurotrauma 本身**（有啟用時）：遊戲進行中從它的外掛讀出縫合和引流能處理什麼、它的血袋、
    能復位脫臼的扳手。Neurotrauma 套件的物品、向它登記的附加模組的物品、它用程式處理的物品，都算 Neurotrauma 自己的。
 3. **物品自己的宣告**（`SuitableTreatment`，寫病症 ID 或類型）：原版 bot 用的就是這份資料。
@@ -75,6 +76,15 @@ CWP 沒有物品名單。遊戲載入完成後，它會讀每個啟用中套件�
 缺的材料會先做出來（只往下一層），或把 `<Salvage item tag keep>` 列的東西（或禁用的物品）拿去分解。
 不管有沒有列，這些一律不拆：武器、彈藥、工具、潛水裝、氣瓶、電池、穿戴的、要用電的、能裝東西的、藥品（禁用的除外）、
 任務物品、商店的貨、珍貴工具、任何人帶在身上的，以及底價超過 `salvagemax` 的。
+
+**依類型，以及照物品自己的效果驗證**（2.21.1）。原版的 `ReduceAffliction`（以及 Neurotrauma 程式呼叫的原版 `ReduceAfflictionOnLimb`）
+同時比對病症的 ID 和類型，所以降 `burn` 的物品也會降所有類型是 `burn` 的病症（Enhanced Armaments 的 Ignis Latex 燒傷、EK 的凍傷）。
+`<Treat item="ointment" type="burn" from="2" forbids="burn:50" …/>` 會套到那個類型的每個病症，但不包括 ID 就是 `burn` 的那個、
+`except="…"` 裡的、被 `<Ignore>` 的、症狀，以及那個物品已經有自己一行的病症；`cwp_medical` 列出每一行套到哪裡。
+`<Medical verify="true">` 時，物品的宣告照它自己（原版施用方式下）的效果驗證：效果不降的宣告不用；效果只作用在使用者身上的
+（`target="Character"` 的效果，例如 UNSC Hemostatic Foam）只用在自己身上；兩種都不會被說成缺藥。Neurotrauma 程式處理的物品算有根據。
+`cwp_medical` 的「宣告不實」列出全部。`<Ignore>` 也表示 bot 不會只為了那個病症用藥。會自己傷到旁人的物品（對附近的人一直有效果的，
+例如 Ignis Latex Canister）不會被當成藥品收納；`<Hazards emitters>` 開著時它會被當成船上的來源：沒人收它、搬它，也不在它旁邊拿藥。
 
 **自己補上或修正。** 把條目寫在以模組命名的那一段裡，名稱照模組清單上顯示的：
 
@@ -303,6 +313,7 @@ CWP 沒有物品名單。遊戲載入完成後，它會讀每個啟用中套件�
 4. `cwp_medreport`：船員現在的傷病、其他模組的物品和學到的結果（「沒效，這一局停用」）。
 5. `cwp_status`、`cwp_ready`、`cwp_storage`、`cwp_compat`；`cwp_trace` 會記錄每次換工作和原因。
 
-常見原因：物品被禁用或寫在 `<Avoid>`；放在前哨站、上鎖的櫃子或別人手上；戰鬥值低於 30；沒有它的彈藥；
+常見原因：物品被禁用或寫在 `<Avoid>`；它自己的效果不降宣告的病症，或只作用在使用者身上（2.21.1，見 `cwp_medical` 的「宣告不實」）；
+它放在船上的傷人來源旁邊；放在前哨站、上鎖的櫃子或別人手上；戰鬥值低於 30；沒有它的彈藥；
 它是珍貴工具；它是最後一份、病人又不危急；傷正在觀察；這一局已經兩次沒效；bot 技能不夠；
 `<Pack mod>` 的名稱和模組清單上的不一樣。

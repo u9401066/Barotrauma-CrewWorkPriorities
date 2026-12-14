@@ -32,7 +32,7 @@ namespace CrewWorkPriorities
             if (HuskAfflictions().Count == 0) { return; }
             foreach (var c in Character.CharacterList)
             {
-                if (c.Removed || !c.IsHuman || !c.IsOnPlayerTeam) { continue; }
+                if (c.Removed || !c.IsHuman || !c.OnOurTeam()) { continue; }
                 infected.TryGetValue(c, out var s);
                 if (c.IsDead)
                 {

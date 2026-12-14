@@ -17,13 +17,17 @@ namespace CrewWorkPriorities
     /// - never in the way of blood typing and blood-bank draws: the scanner sits in a bag slot, never the hands, and every
     ///   chore for it ranks <see cref="Settings.Priority"/> (21), below both (22);
     /// - no battery busywork: bots read afflictions directly and never use the scanner, so a cell lasts; an empty or low
-    ///   one is brought by an idle crewmate first (Teamwork, assistants preferred) and swapped on the spot (Recharge, an
-    ///   empty slot too), and only after <see cref="Settings.Wait"/> seconds does the medic fetch one itself.
+    ///   one is swapped by the medic itself when free (Recharge, an empty slot too), brought by an idle crewmate while the
+    ///   medic is busy (Teamwork, assistants preferred) and put in on the spot (2.21.1: before, the medic waited
+    ///   <see cref="Settings.Wait"/> seconds for a crewmate nobody had asked while it was busy).
+    /// 2.21.1 (HealthScanner.Upkeep.cs): every scanner of the crew is kept charged, not only the medic's: the spares in the
+    /// cabinets, crates and on the floor (the play of 12-09: two in the medbay had no cell all evening, the players took them)
+    /// and, with players="true", a player's.
     /// The plan (<see cref="Decide"/>) is pure and self-tested; <see cref="TryStart"/> carries it out from the restock pass.
     /// </summary>
     internal static partial class HealthScanner
     {
-        internal static Module Register() => new Module("健康掃描器") { Reset = Reset, Sections = new[] { new SettingsSection("Scanner", Settings.Load) } };
+        internal static Module Register() => new Module("健康掃描器") { Tick = (m, c) => Upkeep(), Reset = Reset, Sections = new[] { new SettingsSection("Scanner", Settings.Load) } };
 
         /// <summary>&lt;Scanner&gt;: which scanner a caregiver keeps, and its battery.</summary>
         internal static class Settings
@@ -33,8 +37,17 @@ namespace CrewWorkPriorities
             public static float Priority = 21f;
             /// <summary>While a helmet is needed (combat, boarders, a dive) a helmet aboard goes on and the scanner into the bag.</summary>
             public static bool Helmet = true;
-            /// <summary>Seconds a caregiver waits for a crewmate to bring a charged battery before fetching one itself.</summary>
+            /// <summary>
+            /// Seconds a caregiver waits for a crewmate already bringing a charged battery before fetching one itself; also
+            /// how long a spare is left to the others (assistants first) before a medic goes for it.
+            /// </summary>
             public static float Wait = 90f;
+            /// <summary>2.21.1: the spares at home (cabinets, crates, the floor) are kept charged too.</summary>
+            public static bool Spares = true;
+            /// <summary>2.21.1: a scanner's cell below this (%) is swapped (other gear: &lt;Recharge below&gt;); 1..85, under a charged cell's 90.</summary>
+            public static float Below = 80f;
+            /// <summary>2.21.1: a player's scanner without a cell, or nearly empty (HealthScanner.Upkeep.cs PlayerBelow), gets one brought and put in.</summary>
+            public static bool Players = true;
 
             public static void Load(SectionReader r)
             {
@@ -42,6 +55,10 @@ namespace CrewWorkPriorities
                 Priority = r.Priority("priority", 21f);
                 Helmet = r.Bool("helmet", true);
                 Wait = r.Float("wait", 90f, 0f, 600f);
+                Spares = r.Bool("spares", true);
+                // At most 85: a charged cell counts from 90 % (Recharge.FreshCondition); higher swapped charged cells for ever.
+                Below = r.Float("below", 80f, 1f, Recharge.FreshCondition - 5f);
+                Players = r.Bool("players", true);
             }
         }
 
@@ -52,7 +69,7 @@ namespace CrewWorkPriorities
         private const float HelmetMin = 3f;
 
         private static readonly Dictionary<Character, double> nextScan = new Dictionary<Character, double>();
-        /// <summary>When each scanner was first seen without a charged battery (cleared once it has one).</summary>
+        /// <summary>When each scanner was first seen needing a cell (2.21.1: the spares and carried ones, HealthScanner.Upkeep.cs; cleared once it has one).</summary>
         private static readonly Dictionary<Item, double> flat = new Dictionary<Item, double>();
         private static readonly Dictionary<ItemPrefab, bool> prefabScanner = new Dictionary<ItemPrefab, bool>();
         /// <summary>The last item each caregiver went for, and when (the same one isn't tried again within FailWait).</summary>
@@ -67,6 +84,7 @@ namespace CrewWorkPriorities
             ForceHelmet = null;
             prefabScanner.Clear();
             fetched = helmets = 0;
+            ResetUpkeep();
         }
 
         // ---------------------------------------------------------------- what an item is
@@ -125,24 +143,17 @@ namespace CrewWorkPriorities
         internal static bool? ForceHelmet;
 
         /// <summary>
-        /// A caregiver's scanner without a charged battery, first seen at most <see cref="Settings.Wait"/> seconds ago: an idle
-        /// crewmate is to bring the battery (Teamwork), so the medic doesn't fetch it itself yet (Recharge, Loadout's fill).
+        /// A caregiver's scanner that needs a cell while a crewmate is already bringing one (Teamwork), for at most
+        /// <see cref="Settings.Wait"/> seconds of that walk: the medic doesn't fetch a second one itself (Recharge, Loadout's
+        /// fill). 2.21.1: nobody on the way, the medic swaps it itself (before, it always waited, also for a crewmate nobody
+        /// had asked).
         /// </summary>
         internal static bool WaitsForBattery(Character c, Item scanner)
         {
             if (!Settings.Enabled || !IsScanner(scanner) || !WorldState.IsCaregiver(c)) { return false; }
-            double now = Timing.TotalTime;
-            if (Battery(scanner) is Item cell && cell.ConditionPercentage >= Recharge.Settings.Below)
-            {
-                flat.Remove(scanner);
-                return false;
-            }
-            if (!flat.TryGetValue(scanner, out double since))
-            {
-                if (flat.Count > 64) { flat.Clear(); }
-                flat[scanner] = since = now;
-            }
-            return now - since < Settings.Wait;
+            if (!NeedsCell(scanner, out _)) { return false; }
+            double underway = Teamwork.BatteryUnderway(scanner);
+            return underway >= 0.0 && underway < Settings.Wait;
         }
 
         /// <summary>
@@ -190,7 +201,7 @@ namespace CrewWorkPriorities
         };
 
         public static string Summary() => !Settings.Enabled ? "健康掃描器：關閉" :
-            $"健康掃描器：拿了 {fetched} 次、換頭盔 {helmets} 次｜醫官：" + string.Join("、", Character.CharacterList
+            $"健康掃描器：拿了 {fetched} 次、換頭盔 {helmets} 次、原地裝電池 {installed} 次｜{SparesLine()}｜醫官：" + string.Join("、", Character.CharacterList
                 .Where(c => !c.IsDead && WorldState.IsCaregiver(c) && Patients.IsCrew(c))
                 .Select(c => Carried(c) is Item s ? $"{c.Name} {s.Name}{(NeedsBattery(s) ? $"（電池 {(Battery(s)?.ConditionPercentage ?? 0f):0}%）" : "")}" : $"{c.Name} 沒有"));
     }

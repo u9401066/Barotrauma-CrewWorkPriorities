@@ -24,6 +24,8 @@ namespace CrewWorkPriorities
         private static void LoadTable()
         {
             watchRows.Clear();
+            typeRows.Clear();
+            typeExpanded.Clear();
             reusable.Clear();
             reusableRows.Clear();
             if (!File.Exists(TablePath))
@@ -75,6 +77,7 @@ namespace CrewWorkPriorities
                     }
                 }
             }
+            ExpandTypes();
         }
 
         /// <summary>
@@ -114,41 +117,53 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// &lt;Treat item="…" affliction="…" limb skill strict medic eased easedskill requires forbids given givenanywhere ifany temporary
-        /// then note effect from upto orwith mincondition kit reusable /&gt;
+        /// &lt;Treat item="…" affliction="…" type="…" except="…" limb skill strict medic eased easedskill requires forbids given
+        /// givenanywhere ifany temporary then note effect from upto orwith mincondition kit reusable /&gt;. A type="…" row
+        /// (2.21.1) is kept until every pack and &lt;Ignore&gt; is read (<see cref="ExpandTypes"/>).
         /// </summary>
         private static void Treat(XElement e)
         {
             var items = Ids(e, "item");
             var afflictions = Ids(e, "affliction");
-            if (items.Length == 0 || afflictions.Length == 0)
+            bool byType = Ids(e, "type").Length > 0;
+            if (items.Length == 0 || (afflictions.Length == 0 && !byType))
             {
-                tableWarnings.Add($"medical.xml：<Treat> 要有 item 和 affliction（{e}）");
+                tableWarnings.Add($"medical.xml：<Treat> 要有 item 和 affliction 或 type（{e}）");
                 return;
             }
+            var known = new List<Identifier>();
+            foreach (var item in items)
+            {
+                if (ItemPrefab.Prefabs.ContainsKey(item)) { known.Add(item); }
+                else { tableWarnings.Add($"medical.xml：沒有物品 {item}（{(string)e.Attribute("affliction") ?? (string)e.Attribute("type")}）"); }
+            }
+            ReusableRow(e, known);
+            if (byType) { typeRows.Add(e); }
+            var targets = new List<Condition>();
+            foreach (var id in afflictions)
+            {
+                if (conditions.TryGetValue(id, out var c)) { targets.Add(c); }
+                else { tableWarnings.Add($"medical.xml：沒有病症 {id}（模組版本不同？）"); }
+            }
+            TreatRow(e, known, targets, Identifier.Empty);
+        }
+
+        /// <summary>One &lt;Treat&gt; row's entries for these items and afflictions (<paramref name="byType"/>: expanded from that type).</summary>
+        private static void TreatRow(XElement e, IEnumerable<Identifier> items, IEnumerable<Condition> targets, Identifier byType)
+        {
             float effect = float.TryParse((string)e.Attribute("effect"), out float f) ? f : 50f;
             bool kit = KitAttribute(e, out int kitNeed);
             float worn = Number(e, "mincondition", 0f);
-            ReusableRow(e, items.Where(i => ItemPrefab.Prefabs.ContainsKey(i)));
-            foreach (var id in afflictions)
+            foreach (var c in targets)
             {
-                if (!conditions.TryGetValue(id, out var c))
-                {
-                    tableWarnings.Add($"medical.xml：沒有病症 {id}（模組版本不同？）");
-                    continue;
-                }
                 foreach (var item in items)
                 {
-                    if (!ItemPrefab.Prefabs.ContainsKey(item))
-                    {
-                        tableWarnings.Add($"medical.xml：沒有物品 {item}（{id}）");
-                        continue;
-                    }
                     Add(c, new Remedy
                     {
                         Item = item,
                         Effect = effect,
                         Source = Source.Table,
+                        ByType = byType,
                         Limb = (string)e.Attribute("limb") ?? "",
                         Requires = (string)e.Attribute("requires") ?? "",
                         Forbids = (string)e.Attribute("forbids") ?? "",

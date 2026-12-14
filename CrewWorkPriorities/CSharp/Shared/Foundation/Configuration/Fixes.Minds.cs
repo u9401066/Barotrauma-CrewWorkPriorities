@@ -1,7 +1,7 @@
 // contract 2.21.1 (base commit). Owner after fan-out: Q4 minds. <MindFixes> in priorities.xml (written by the base).
 namespace CrewWorkPriorities
 {
-    /// <summary>&lt;MindFixes&gt;: the 2.21.1 fixes of the minds and the lines (scaled thresholds, cover's class, no guessed name, CJK spaces).</summary>
+    /// <summary>&lt;MindFixes&gt;: the 2.21.3 fixes of the minds and the lines (scaled thresholds, cover's class, no guessed name, CJK spaces).</summary>
     internal static partial class Fixes
     {
         /// <summary>statescale (3a): the shaken and exhausted thresholds and the stress aversion scale with the minds' strength (a 3-bot crew almost never refuses).</summary>

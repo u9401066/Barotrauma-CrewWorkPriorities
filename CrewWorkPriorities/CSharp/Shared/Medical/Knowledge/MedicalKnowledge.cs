@@ -36,7 +36,7 @@ namespace CrewWorkPriorities
         private static readonly string[] SourceNames = { "物品宣告", "medical.xml", "Neurotrauma", "觀察學到", "自動判讀" };
 
         /// <summary>One way to treat an affliction: an item, under what conditions.</summary>
-        internal sealed class Remedy
+        internal sealed partial class Remedy
         {
             public Identifier Item;
             /// <summary>How well it works (vanilla's suitability scale; negative: it makes it worse).</summary>
@@ -205,6 +205,7 @@ namespace CrewWorkPriorities
                 LoadTable();
                 if (NtBridge.Present) { AddNeurotrauma(); }
                 AddDerived(); // what declares nothing and has no row: by its own effects
+                VerifyDeclared(); // 2.21.1: what the items' own effects don't back
                 // Last: only the states the entries above ask for are looked for in the items.
                 ScanProducers();
                 IndexSteps();
@@ -393,7 +394,5 @@ namespace CrewWorkPriorities
             LimbType.Waist => LimbType.Torso,
             _ => limb,
         };
-
-        private static string SourceName(Source s) => SourceNames[(int)s];
     }
 }

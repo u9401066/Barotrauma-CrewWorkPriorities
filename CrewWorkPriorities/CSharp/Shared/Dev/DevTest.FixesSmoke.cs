@@ -1,4 +1,4 @@
-// 2.21.1 integration: the live check's group for the 2.21.1 fixes, on the loaded content and the installed settings file
+// 2.21.1 integration: the live check's group for the 2.21.3 fixes, on the loaded content and the installed settings file
 // (smoke and edge checks, not the rules again).
 using Barotrauma;
 using System;
@@ -16,7 +16,7 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class DevTest
     {
-        /// <summary>The live check's group "2.21.1 修正" (cwp:selftest runs the two content checks in FireChecks and KnowingChecks).</summary>
+        /// <summary>The live check's group "2.21.3 修正" (cwp:selftest runs the two content checks in FireChecks and KnowingChecks).</summary>
         private static void FixesSmoke()
         {
             FireContentChecks();
@@ -43,7 +43,7 @@ namespace CrewWorkPriorities
             catch (Exception e) { why = $"{e.GetType().Name}：{e.Message}"; }
             if (root == null)
             {
-                Check("2.21.1 修正（設定檔）：讀得到 priorities.xml", false, why ?? "根節點是空的");
+                Check("2.21.3 修正（設定檔）：讀得到 priorities.xml", false, why ?? "根節點是空的");
                 return;
             }
             var missing = new List<string>();
@@ -59,7 +59,7 @@ namespace CrewWorkPriorities
             string detail = missing.Count > 0
                 ? $"沒寫：{string.Join("、", missing.Take(8))}{(missing.Count > 8 ? $" 等 {missing.Count} 個" : "")}"
                 : $"開關 {Fixes.All.Count}、數字 {Fixes.Numbers.Count}；關掉的：{(off.Count == 0 ? "沒有" : string.Join("、", off))}";
-            Check("2.21.1 修正（設定檔）：每個開關和數字都寫在 priorities.xml 的元素上（可以從檔案關掉）", missing.Count == 0, detail);
+            Check("2.21.3 修正（設定檔）：每個開關和數字都寫在 priorities.xml 的元素上（可以從檔案關掉）", missing.Count == 0, detail);
         }
 
         /// <summary>The element <paramref name="section"/> (anywhere in the file) has the attribute <paramref name="attr"/> (case ignored, as the reader does).</summary>
@@ -68,7 +68,7 @@ namespace CrewWorkPriorities
                 e.Attributes().Any(a => string.Equals(a.Name.LocalName, attr, StringComparison.OrdinalIgnoreCase)));
 
         /// <summary>
-        /// Edge: in a cwp_board legacy round the parts with their own round flag agree with the 2.21.1 fixes' flag (the board
+        /// Edge: in a cwp_board legacy round the parts with their own round flag agree with the 2.21.3 fixes' flag (the board
         /// off, the minds neutral, the warden off, every fix off), so the round really is 2.20.7. Nothing to check otherwise.
         /// </summary>
         private static void FixesLegacyCheck()
@@ -76,7 +76,7 @@ namespace CrewWorkPriorities
             if (!Fixes.LegacyRound) { return; }
             var on = Fixes.All.Where(s => s.On).Select(s => s.Attr).ToList();
             bool ok = WorkBoard.Mode == BoardMode.Off && Minds.LegacyRound && ReactorFuel.Legacy && on.Count == 0;
-            Check("cwp_board legacy：工作板關、心智中性、燃料留守關、2.21.1 修正全關（一起）", ok,
+            Check("cwp_board legacy：工作板關、心智中性、燃料留守關、2.21.3 修正全關（一起）", ok,
                 $"工作板 {WorkBoard.Mode}、心智 legacy {Minds.LegacyRound}、燃料留守 legacy {ReactorFuel.Legacy}、還開著的修正 {(on.Count == 0 ? "沒有" : string.Join("、", on))}");
         }
     }

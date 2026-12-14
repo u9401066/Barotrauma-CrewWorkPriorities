@@ -23,7 +23,7 @@ namespace CrewWorkPriorities
                 remembered.Clear();
                 return;
             }
-            var crew = Character.CharacterList.Where(c => !c.Removed && !c.IsDead && c.IsHuman && c.IsOnPlayerTeam).ToList();
+            var crew = Character.CharacterList.Where(c => !c.Removed && !c.IsDead && c.IsHuman && c.OnOurTeam()).ToList();
             var sites = new HashSet<Submarine>(crew.Select(c => c.Submarine).Where(WorldState.IsSite));
             remembered.RemoveAll(h => now > h.Until);
             if (Settings.Learn) { Learn(crew, now); }

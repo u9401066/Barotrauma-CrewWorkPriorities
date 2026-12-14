@@ -135,7 +135,7 @@ namespace CrewWorkPriorities
             bool ownTeam = station != null && mainSub != null && station.TeamID == mainSub.TeamID;
             bool outpost = station?.Info?.IsOutpost == true;
             CrewInStation = station != null && Character.CharacterList.Any(c =>
-                c.IsHuman && c.IsOnPlayerTeam && !c.IsDead && !c.Removed && Hull(c)?.Submarine == station);
+                c.IsHuman && c.OnOurTeam() && !c.IsDead && !c.Removed && Hull(c)?.Submarine == station);
             if (CrewInStation) { crewSeen = now; }
             Joined = Counts(false, ownTeam, outpost, connected, CrewInStation, now - crewSeen, Settings.Linger);
             StationLife = Counts(true, ownTeam, outpost, connected, CrewInStation, now - crewSeen, Settings.Linger);

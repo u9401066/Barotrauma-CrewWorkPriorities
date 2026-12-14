@@ -9,7 +9,7 @@ using System.Linq;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// "[CWP 回合] 開始：CWP 2.21.1｜船 …｜bot N、玩家 M｜工作板 …｜心智 強度 …｜2.21.1 修正：…" when the round starts, and at its end
+    /// "[CWP 回合] 開始：CWP 2.21.3｜船 …｜bot N、玩家 M｜工作板 …｜心智 強度 …｜2.21.3 修正：…" when the round starts, and at its end
     /// the "[CWP 回合]" report (duration, live check, losses, exceptions, audit, the providers' lines, the tallies, perf) with
     /// the pure-ASCII "[CWP RESULT] v=… lc_fail=… lc_none=… lost=… exc=… perf_max=…@… audit=…" as its last line.
     /// </summary>
@@ -41,7 +41,7 @@ namespace CrewWorkPriorities
             try
             {
                 int botCount = Character.CharacterList.Count(Config.IsManagedBot);
-                int playerCount = Character.CharacterList.Count(c => PlayerWatch.IsHuman(c) && c.IsOnPlayerTeam);
+                int playerCount = Character.CharacterList.Count(c => PlayerWatch.IsHuman(c) && c.OnOurTeam());
                 if (!force && botCount + playerCount == 0 && Timing.TotalTime - startedAt < 30.0) { return; }
                 startSaid = true;
                 string sub = Submarine.MainSub?.Info?.Name ?? "沒有";
@@ -63,7 +63,7 @@ namespace CrewWorkPriorities
             var lines = new List<string>();
             string live = Part("自檢", () => Submarine.MainSub == null ? "自檢：沒有潛艇，沒有跑" : "自檢：" + StripTag(BoardConsole.CheckAutomatically()));
             double seconds = Timing.TotalTime - startedAt;
-            string legacy = Fixes.LegacyRound ? "｜本回合 cwp_board legacy（2.21.1 修正全關）" : "";
+            string legacy = Fixes.LegacyRound ? "｜本回合 cwp_board legacy（2.21.3 修正全關）" : "";
             lines.Add(Part("結束", () => $"結束：CWP {Version()}｜船 {Submarine.MainSub?.Info?.Name ?? "沒有"}｜長 {(int)(seconds / 60)} 分 {(int)(seconds % 60)} 秒｜bot {bots.Count}、玩家 {players.Count}{legacy}"));
             lines.Add(live);
             lines.Add(Part("傷亡", () => $"傷亡：死亡 {deaths.Count}（{DeathWords()}）｜倒下 {downs} 次｜記錄的損失 {Audit.LostCount}"));

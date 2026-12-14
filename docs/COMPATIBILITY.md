@@ -50,9 +50,9 @@ The patch count is now 112 on the same 86 methods: both new patches go on method
 A mod that also raises `AIRange` inside `CrewAIOperate`, or that answers orders itself, is the one to watch; the
 compatibility report names it.
 
-### 2.21.1: no patch changed
+### 2.21.3: no patch changed
 
-2.21.1 adds, removes and moves no patch: still 112 patches on 86 methods (`tools/patchlist.txt`). Its one new contact
+2.21.3 adds, removes and moves no patch: still 112 patches on 86 methods (`tools/patchlist.txt`). Its one new contact
 with vanilla isn't a patch: while a bot holds a lease, CWP listens to that objective's own `Selected`, `Deselected`,
 `Completed` and `Abandoned` events (`<HandoverFixes selected>`; vanilla drops a handler after raising it, so CWP arms
 them again once a second, outside vanilla's loops). The handlers only write fields. A mod that raises or clears these
@@ -132,9 +132,9 @@ What can differ from sub to sub:
   compatibility report names them; disable one side's overlapping feature.
 - Bot lines added since 2.21.0 are in English, Traditional and Simplified Chinese and follow the game's language; for any
   other game language they fall back to English. Older bot lines and console logs are in Traditional Chinese.
-- The 2.21.0 work board, personalities, reactor warden, far fire and CPR runner, and the 2.21.1 fixes, have not been
+- The 2.21.0 work board, personalities, reactor warden, far fire and CPR runner, and the 2.21.3 fixes, have not been
   run in the game yet. `cwp_board legacy` turns all of it back to 2.20.7 for the round if it clashes with another mod.
-- The 2.21.1 fire clock recognises an item that explodes in a fire by its content (an `OnFire` status effect with an
+- The 2.21.3 fire clock recognises an item that explodes in a fire by its content (an `OnFire` status effect with an
   `Explosion`), so a modded explosive counts if it is built the vanilla way; `cwp_board check` lists welding fuel and the
   oxygen tank as a sanity check.
 - Exploring (2.14.0) has been tested with one wreck, one beacon station and one ruin, on a server with no players connected.
@@ -147,5 +147,5 @@ What can differ from sub to sub:
 ## Reporting a problem
 
 Please attach the console log (`Barotrauma/ConsoleLogs/DebugConsoleLog_*.txt` of the session; with your own server,
-the `Server` one), the output of `cwp_compat`, and your mod list. Since 2.21.1 a round's `[CWP 回合]` lines
+the `Server` one), the output of `cwp_compat`, and your mod list. Since 2.21.3 a round's `[CWP 回合]` lines
 (one at the start, the report at the end), its `[CWP RESULT]` line and its `[CWP 稽核]` lines are usually enough to start with.

@@ -252,7 +252,7 @@ namespace CrewWorkPriorities
         {
             foreach (var c in Character.CharacterList)
             {
-                if (c.Removed || c.IsOnPlayerTeam || !IsHusk(c)) { continue; }
+                if (c.Removed || c.OnOurTeam() || !IsHusk(c)) { continue; }
                 if (c.IsDead)
                 {
                     down.Remove(c);

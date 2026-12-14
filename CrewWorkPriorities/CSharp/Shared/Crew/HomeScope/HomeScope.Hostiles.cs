@@ -121,7 +121,7 @@ namespace CrewWorkPriorities
             }
             foreach (var victim in Character.CharacterList)
             {
-                if (victim.Removed || victim.IsDead || !victim.IsHuman || (!victim.IsOnPlayerTeam && !IsDweller(victim))) { continue; }
+                if (victim.Removed || victim.IsDead || !victim.IsHuman || (!victim.OnOurTeam() && !IsDweller(victim))) { continue; }
                 foreach (var attacker in victim.LastAttackers)
                 {
                     if (attacker?.Character is Character who && who != victim && attacker.Damage > 0f) { attackedAt[who] = now; }

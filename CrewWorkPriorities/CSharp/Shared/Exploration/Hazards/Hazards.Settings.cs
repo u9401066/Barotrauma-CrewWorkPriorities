@@ -22,6 +22,12 @@ namespace CrewWorkPriorities
             public static bool Aboard = true;
             /// <summary>A bot with this much radiation sickness goes into a known source's reach for nothing but an order or its own escape.</summary>
             public static float Dose = 50f;
+            /// <summary>
+            /// 2.21.1: aboard, not only radiation: whatever an item gives everyone near it that costs vitality (or leads to
+            /// something that does: Ignis Latex), with the container that stops it and the suit that keeps it off; nothing
+            /// is stowed, moved or taken from a source, and a patient down in its reach is dragged out first. Off: as 2.21.0.
+            /// </summary>
+            public static bool Emitters = true;
 
             public static void Load(SectionReader r)
             {
@@ -35,6 +41,7 @@ namespace CrewWorkPriorities
                 DepthMargin = r.Float("depthmargin", 50f, 0f, 500f);
                 Aboard = r.Bool("aboard", true);
                 Dose = r.Float("dose", 50f, 0f, 200f);
+                Emitters = r.Bool("emitters", true);
             }
         }
     }

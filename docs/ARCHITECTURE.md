@@ -191,7 +191,7 @@ one owner on that question.
 - **Nothing is saved** except the station tanks' origin tags (`cwporigin_station` / `cwporigin_sub`). Minds, leases and
   the board start empty every round; `Info.PersonalityTrait` is read, never written.
 
-## The audit and the 2.21.1 fixes
+## The audit and the 2.21.3 fixes
 
 - **Every package reports, one place prints.** Packages call the read-only `Audit` API in `Foundation/Diagnostics`
   (`Note` for an anomaly line, `Count` / `Sample` / `Watched` per mechanism, `Lost` for a death with evidence, `Report`
@@ -204,7 +204,7 @@ one owner on that question.
 - **One switch per fix.** `Foundation/Configuration/Fixes*.cs` hold the switches, one settings element per area; code
   asks `Fixes.X.On`, which is false in a `cwp_board legacy` round (`Fixes.LegacyRound`, set by `BoardKinds.Legacy`), so
   legacy is 2.20.7 without a field per fix. The round-start line lists every switch (`Fixes.Describe`), and the live
-  check's "2.21.1 修正" group fails when one isn't written in the installed `priorities.xml`.
+  check's "2.21.3 修正" group fails when one isn't written in the installed `priorities.xml`.
 - **A lease ends with its cause.** `Leases.End` sets `BoardLease.EndCause` before the end callbacks are queued (a park's
   `Cause` is kept), so owners (fire team, dispatch, doors, Treat, errands) penalise only `EndCauses.Penalised` causes
   (no-show, stalled, failed). Presence is the owner's test plus vanilla's objective events (`ObjectiveWatch`, which only

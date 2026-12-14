@@ -1,4 +1,4 @@
-using Barotrauma;
+﻿using Barotrauma;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -48,12 +48,22 @@ namespace CrewWorkPriorities
                 var id = s.Id.ToIdentifier();
                 if (!ids.Contains(id) && MedicalKnowledge.Strongest(p, id) >= s.Acute) { ids.Add(id); }
             }
+            // 2.21.1: with no vitality left, what is taking it (5 or more: Ignis Latex burns) and has a known treatment saves the life too.
+            // Only when no arrest or acute sign is the life threat (review 12-09: else wound salves went before CPR).
+            if (p.Vitality <= 0f && ids.Count == 0)
+            {
+                foreach (var a in p.CharacterHealth.GetAllAfflictions())
+                {
+                    if (!ids.Contains(a.Identifier) && a.GetVitalityDecrease(p.CharacterHealth) >= 5f && MedicalKnowledge.RemediesFor(a.Identifier).Any()) { ids.Add(a.Identifier); }
+                }
+            }
             return ids;
         }
 
         /// <summary>The items known to treat this affliction (its own declaration and medical.xml), not by surgery and not ruled out (from="999").</summary>
         internal static IEnumerable<Identifier> SaversFor(Identifier affliction) =>
-            MedicalKnowledge.RemediesFor(affliction).Where(r => r.From < 999f && string.IsNullOrEmpty(r.Requires) && !r.Skill.StartsWith("surgery", System.StringComparison.OrdinalIgnoreCase))
+            MedicalKnowledge.RemediesFor(affliction).Where(r => r.From < 999f && string.IsNullOrEmpty(r.Requires) && !r.Skill.StartsWith("surgery", System.StringComparison.OrdinalIgnoreCase) &&
+                    MedicalKnowledge.Unbacked(r.Item, affliction) == null) // 2.21.1: not a declaration the item's effects don't back
                 .Select(r => r.Item).Distinct();
 
         /// <summary>The item saves this patient's life now (treats one of <see cref="LifeAfflictions"/>).</summary>

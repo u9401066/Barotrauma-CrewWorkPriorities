@@ -271,7 +271,7 @@ namespace CrewWorkPriorities
         /// item and affliction replaces the declaration (with its conditions), so this is only asked without one.
         /// </summary>
         private static bool Declares(Condition c, Identifier item, Affliction a, CharacterHealth health) =>
-            a.Prefab.TreatmentThreshold <= a.Prefab.MaxStrength && a.Strength >= a.Prefab.TreatmentThreshold &&
+            a.Prefab.TreatmentThreshold <= a.Prefab.MaxStrength && a.Strength + health.GetTotalAdjustedAfflictionStrength(a, 0.3f, includeSameAffliction: false) >= a.Prefab.TreatmentThreshold &&
             c.Remedies.Any(r => r.Item == item && r.Source == Source.Declared && r.Effect > 0f) && !NeedlessHere(c.Remedies, health, a);
 
         /// <summary>
@@ -297,7 +297,7 @@ namespace CrewWorkPriorities
         /// Nor what was learnt this round not to help with it (Efficacy): the reports never ask for it.
         /// </summary>
         private static List<Remedy> Helping(Condition c) =>
-            c.Remedies.Where(r => r.Effect > 0f && !Efficacy.Useless(r.Item, c.Prefab.Identifier) &&
+            c.Remedies.Where(r => r.Effect > 0f && !NoUse(r.Item, c.Prefab.Identifier, null, null) &&
                 !(r.Source == Source.Declared && c.Remedies.Any(o => o.Source != Source.Declared && o.Item == r.Item))).ToList();
 
         /// <summary>For the reports: the entries for one affliction, sorted by how they stand where it is.</summary>

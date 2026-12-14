@@ -43,7 +43,8 @@ namespace CrewWorkPriorities
             var p = op.Patient;
             double now = Timing.TotalTime;
             bool cut = op.Progress.Opened.Count > 0;
-            if (!p.IsBot) { return "病人改由玩家操控"; }
+            // 2.21.2: a player may be operated on while at the bed or down (OperablePlayer); walking away ends it (closed up first).
+            if (!p.IsBot && !OperablePlayer(p)) { return "玩家離開了病床"; }
             if (!Settings.Operate || !Active) { return "開刀功能關閉"; }
             var hull = p.CurrentHull;
             if (hull == null || !Teamwork.Safe(hull) || hull.WaterPercentage >= 10f) { return $"房間不安全（{(hull == null ? "不在船艙裡" : Danger(hull))}）"; }
@@ -365,28 +366,6 @@ namespace CrewWorkPriorities
 
         /// <summary>The surgeon can't get to the patient.</summary>
         internal static void CantReach(Op op, string why) => Stopped(op, why ?? "走不到病人身邊");
-
-        /// <summary>
-        /// What the surgeon goes to get changed (null: nothing): logged with what it carries, and the fetch's time limit
-        /// counts from here (kept in the Op: vanilla resets the objective).
-        /// </summary>
-        internal static void Fetching(Op op, Character m, Identifier? id, double now)
-        {
-            int have = id is Identifier carried ? Carried(m, carried) : 0;
-            if (id == op.FetchId)
-            {
-                // One more of the same (a second suture) is a new fetch: its time counts from the last one brought.
-                if (have > op.FetchHave) { (op.FetchHave, op.FetchSince) = (have, now); }
-                return;
-            }
-            (op.FetchId, op.FetchSince, op.FetchHave) = (id, now, have);
-            if (id is not Identifier item) { return; }
-            DebugConsole.NewMessage($"[CWP 手術] {m.Name} {(op.Progress.Opened.Count > 0 ? "縫合前" : "開刀前")}去拿 {ItemName(item)}（身上 {Carried(m, item)} 個" +
-                $"{(Settings.Kit && MedicalKnowledge.SurgeryRules?.KitTools.Contains(item) == true ? $"，手術包 {Carried(m, MedicalKnowledge.SurgeryRules.Kit)} 個" : "")}）", Color.LightBlue);
-        }
-
-        /// <summary>The fetch of this item has run longer than <paramref name="limit"/> seconds.</summary>
-        internal static bool FetchOverdue(Op op, Identifier id, double now, double limit) => op.FetchId == id && now - op.FetchSince > limit;
 
         /// <summary>The surgeon walks over to the patient (said once per operation).</summary>
         internal static void Walking(Op op, Character m)

@@ -45,7 +45,11 @@ Rules (each one is a bug that shipped once, or a boundary a design keeps):
       Queue or Stack, or any static field without readonly, is state shared between calls and rounds), and no `Timing.`
       or `Rand.` (the game's clock and dice: the time and seeds are parameters). Domain rules must give the same answer
       for the same input (the board's determinism, I9, and the smoke checks that replay them).
-Exceptions match by file name. Usage: python lint_cwp.py <CSharp/Shared dir>   (exit 1 on findings)
+  R14 (2.21.3) Vanilla's Character.IsOnPlayerTeam is read only by Foundation/Configuration/OurTeam.cs: it is true for
+      Team1 and Team2, and Home & Harbor's attack subs spawn their crew as Team2, so CWP armed, treated and ignored as a
+      threat the loan sharks who boarded us (12-10, 2.21.2: 103 places moved to OurTeam.OnOurTeam). Everyone else calls
+      .OnOurTeam(). This exception matches by path (Foundation/Configuration/OurTeam.cs), not by file name.
+Exceptions match by file name (R14: by path). Usage: python lint_cwp.py <CSharp/Shared dir>   (exit 1 on findings)
 """
 import os
 import re
@@ -163,6 +167,10 @@ def block_after(text, marker):
     return text[start:]
 
 
+R14 = re.compile(r'\bIsOnPlayerTeam\b')
+R14_HOME = ('Foundation', 'Configuration', 'OurTeam.cs')
+
+
 def code_only(text):
     return '\n'.join(line.split('//', 1)[0] for line in text.splitlines())
 
@@ -213,6 +221,10 @@ for path, name in files:
             if rx.search(code):
                 findings.append(f'{rule} {name}:{n}: {line.strip()}')
     parts = os.path.normpath(path).split(os.sep)
+    if tuple(parts[-3:]) != R14_HOME:
+        for n, line in enumerate(text.splitlines(), 1):
+            if R14.search(line.split('//', 1)[0]):
+                findings.append(f'R14 {name}:{n}: vanilla IsOnPlayerTeam outside OurTeam.cs (Team2 enemies count; call .OnOurTeam()): {line.strip()}')
     if 'Domain' in parts:
         findings.extend(r13(name, text))
     if 'Medical' in parts and not name.startswith('Patients.'):

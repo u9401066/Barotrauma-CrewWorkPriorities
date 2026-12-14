@@ -43,7 +43,7 @@ namespace CrewWorkPriorities
             if (__state == null || !__state.Unreachable || __instance.CurrentPath != __state) { return; }
             try
             {
-                if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority || ___character == null || !___character.IsBot || !___character.IsOnPlayerTeam) { return; }
+                if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority || ___character == null || !___character.IsBot || !___character.OnOurTeam()) { return; }
                 var door = __state.NextNode?.ConnectedDoor ?? __state.CurrentNode?.ConnectedDoor;
                 if (door?.Item == null || door.IsOpen || door.HasIntegratedButtons || !HomeScope.IsHome(door.Item.Submarine)) { return; }
                 if (Vector2.DistanceSquared(___character.WorldPosition, door.Item.WorldPosition) < NotThereYet * NotThereYet) { return; }
@@ -63,7 +63,7 @@ namespace CrewWorkPriorities
             if (!forceSelectKey || user == null || !user.IsBot) { return true; }
             try
             {
-                if (!Settings.Enabled || !Settings.Courtesy || !Config.Enabled || !Config.IsAuthority || !user.IsOnPlayerTeam) { return true; }
+                if (!Settings.Enabled || !Settings.Courtesy || !Config.Enabled || !Config.IsAuthority || !user.OnOurTeam()) { return true; }
                 var door = DoorOf(__instance);
                 if (door == null || door.IsBroken || !HomeScope.IsHome(door.Item.Submarine)) { return true; }
                 string wrong = direct ? null : door.IsOpen ? WrongButton(door, __instance, user) : DontOpen(door, __instance, user);
@@ -296,7 +296,7 @@ namespace CrewWorkPriorities
         private static bool Narrow(Door door) => door.IsHorizontal || IsWayOut(door) || IsInnerDoor(door);
 
         private static bool Counts(Character c) =>
-            c != null && !c.Removed && !c.IsDead && c.IsHuman && (c.IsOnPlayerTeam || Passengers.IsPassenger(c));
+            c != null && !c.Removed && !c.IsDead && c.IsHuman && (c.OnOurTeam() || Passengers.IsPassenger(c));
 
         /// <summary>Any part of the body in the opening (a closing hatch pushes whoever is in it back).</summary>
         private static bool InDoorway(Door door, Character c)

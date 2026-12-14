@@ -62,7 +62,7 @@ namespace CrewWorkPriorities
             int level = -1, stationLevel = -1;
             foreach (var player in Character.CharacterList)
             {
-                if (player.IsBot || player.Removed || player.IsDead || !player.IsHuman || !player.IsOnPlayerTeam) { continue; }
+                if (player.IsBot || player.Removed || player.IsDead || !player.IsHuman || !player.OnOurTeam()) { continue; }
                 var watch = Watch(player);
                 said.TryGetValue(player, out var last);
                 if (watch == Place.None || (last != null && last.Sub != (watch != Place.OnSub)))
@@ -178,7 +178,7 @@ namespace CrewWorkPriorities
                 parts.Add($"有 {intruders.Count} 個敵人（{string.Join("、", intruders.Select(c => c.DisplayName).Distinct().Take(3))}）");
                 AddFacts(facts, Awareness.Kind.Intruder, intruders);
             }
-            var down = Character.CharacterList.Where(c => c.IsHuman && c.IsOnPlayerTeam && !c.IsDead && !c.Removed && c.IsIncapacitated && HomeScope.InStation(c)).ToList();
+            var down = Character.CharacterList.Where(c => c.IsHuman && c.OnOurTeam() && !c.IsDead && !c.Removed && c.IsIncapacitated && HomeScope.InStation(c)).ToList();
             if (down.Count > 0)
             {
                 level = 2;
@@ -212,7 +212,7 @@ namespace CrewWorkPriorities
                 level = 2;
                 parts.Add("有敵人登艦");
             }
-            var crew = Character.CharacterList.Where(c => c.IsHuman && c.IsOnPlayerTeam && !c.IsDead && !c.Removed && WorldState.IsAboard(c, mainSub)).ToList();
+            var crew = Character.CharacterList.Where(c => c.IsHuman && c.OnOurTeam() && !c.IsDead && !c.Removed && WorldState.IsAboard(c, mainSub)).ToList();
             var down = crew.Where(c => c.IsIncapacitated).ToList();
             if (down.Count > 0)
             {
@@ -220,7 +220,7 @@ namespace CrewWorkPriorities
                 parts.Add($"{string.Join("、", down.Take(3).Select(c => c.Name))} 倒地");
                 AddFacts(facts, Awareness.Kind.Patient, down.Take(3));
             }
-            var dead = Character.CharacterList.Count(c => c.IsHuman && c.IsOnPlayerTeam && c.IsDead && !c.Removed && WorldState.IsAboard(c, mainSub));
+            var dead = Character.CharacterList.Count(c => c.IsHuman && c.OnOurTeam() && c.IsDead && !c.Removed && WorldState.IsAboard(c, mainSub));
             if (DamageControl.Level >= 2)
             {
                 level = 2;
@@ -260,7 +260,7 @@ namespace CrewWorkPriorities
             var escort = Escort.TeamOf(player).Select(e => e.character).FirstOrDefault(c => !c.IsIncapacitated);
             if (escort != null) { return escort; }
             return Character.CharacterList
-                .Where(c => c.IsBot && c.IsOnPlayerTeam && !c.IsDead && !c.IsIncapacitated && !c.Removed && ChatMessage.CanUseRadio(c, out _))
+                .Where(c => c.IsBot && c.OnOurTeam() && !c.IsDead && !c.IsIncapacitated && !c.Removed && ChatMessage.CanUseRadio(c, out _))
                 .OrderByDescending(c => c.Info?.Job?.Prefab?.Identifier == "captain" ? 1 : 0)
                 .FirstOrDefault();
         }

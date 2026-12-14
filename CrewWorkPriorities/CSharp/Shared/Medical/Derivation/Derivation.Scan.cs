@@ -83,11 +83,12 @@ namespace CrewWorkPriorities
             var targets = new HashSet<string>((Attr(element, "target") ?? Attr(element, "targettype") ?? "")
                 .Split(new[] { ',', ' ' }, StringSplitOptions.RemoveEmptyEntries).Select(t => t.Trim().ToLowerInvariant()));
             bool useTarget = targets.Contains("usetarget"), limb = targets.Contains("limb"), nearby = targets.Contains("nearbycharacters");
-            bool character = targets.Contains("character") || targets.Contains("alllimbs");
+            // 2.21.1: vanilla turns only Character onto the user; AllLimbs stays on the patient's limbs (it was read as the user's).
+            bool character = targets.Contains("character"), allLimbs = targets.Contains("alllimbs");
             var effect = new Effect
             {
                 When = when.Value,
-                Patient = useTarget || limb || nearby,
+                Patient = useTarget || limb || nearby || allLimbs,
                 LimbOnly = limb && !useTarget && !nearby,
                 User = character && !useTarget,
                 Duration = Number(element, "duration", 0f),

@@ -339,7 +339,7 @@ namespace CrewWorkPriorities
                 if (it.Removed || it.Condition <= 0f || it.Illegitimate || !it.HasIdentifierOrTags(ids)) { continue; }
                 if (it.Container is Item parent && (loaders.Contains(parent) || parent.HasTag(AmmoSource) || parent.HasTag(DepthChargeSource))) { continue; }
                 var root = it.GetRootInventoryOwner();
-                if (root is Character holder && (!holder.IsBot || holder.IsDead || !holder.IsOnPlayerTeam)) { continue; }
+                if (root is Character holder && (!holder.IsBot || holder.IsDead || !holder.OnOurTeam())) { continue; }
                 if (!WorldState.IsCrewSub(it.Submarine ?? root?.Submarine)) { continue; }
                 n.any++;
                 if (it.ConditionPercentage >= Gunnery.Settings.LowAmmo) { n.fresh++; }

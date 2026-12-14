@@ -219,7 +219,7 @@ namespace CrewWorkPriorities
             var problems = new List<string>();
             all = new List<string>();
             var mainSub = Submarine.MainSub;
-            int crew = Character.CharacterList.Count(c => c.IsOnPlayerTeam && c.IsHuman && !c.IsDead);
+            int crew = Character.CharacterList.Count(c => c.OnOurTeam() && c.IsHuman && !c.IsDead);
 
             // Fuel: the reactors and the usable spares together, and how long that lasts (always said, see Report).
             var fuel = ReactorFuel.FuelOutlook();
@@ -312,7 +312,7 @@ namespace CrewWorkPriorities
         internal static int SubKeeps(Item item)
         {
             if (item == null) { return 0; }
-            int crew = Character.CharacterList.Count(c => c.IsOnPlayerTeam && c.IsHuman && !c.IsDead);
+            int crew = Character.CharacterList.Count(c => c.OnOurTeam() && c.IsHuman && !c.IsDead);
             int keep = 0;
             foreach (var need in Settings.Needs)
             {
@@ -326,7 +326,7 @@ namespace CrewWorkPriorities
         {
             if (item.Removed || item.Illegitimate || item.Condition <= 0f) { return false; }
             var owner = item.GetRootInventoryOwner();
-            if (owner is Character c) { return c.IsOnPlayerTeam && !c.IsDead && WorldState.IsCrewSub(c.Submarine); }
+            if (owner is Character c) { return c.OnOurTeam() && !c.IsDead && WorldState.IsCrewSub(c.Submarine); }
             return WorldState.IsCrewSub(item.Submarine);
         }
 

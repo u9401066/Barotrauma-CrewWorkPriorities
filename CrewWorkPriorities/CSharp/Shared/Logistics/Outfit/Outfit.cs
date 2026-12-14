@@ -8,114 +8,139 @@ using System.Linq;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// In peace a bot swaps what it wears on the head / outer / inner slot for a clearly better item aboard, and
-    /// wears the roomiest bag it can find (backpack, toolbelt, modded bags: there is no weight limit, only some bags
-    /// slow you down). Score = protection (damage modifiers weighted by body coverage and common threats) + movement
-    /// stats + skill bonuses (the job's main skill in full, other skills at a quarter) + quality; bags also count
-    /// their slots (general-purpose slots in full, ammo/medicine-only slots at a third).
-    /// Slots the profile's &lt;Wear&gt; manages, diving gear, gadgets, weapons slung on the back and things a player
-    /// handed over are left alone. A bag in use is swapped for a bigger one with its contents moved over.
+    /// In peace a bot swaps what it wears on the head / outer / inner slot and its bag for a clearly better item aboard
+    /// (there is no weight limit, only some things slow you down). Score = protection (damage modifiers weighted by body
+    /// coverage and common threats) + slots (every worn item's pockets, slot by slot: ordinary ones in full, medicine- or
+    /// ammo-only ones in full for the medic or the guard and at a third for the others) + movement + skill bonuses (the
+    /// job's main skill in full) + what it does while worn (attack speed, repairs, healing) + quality. 2.21.1: cursed things
+    /// (a harmful affliction while worn, locked hands), armour too slow for the job and a big loss of the main skill are
+    /// never put on; a swap moves what was in the old pockets over; a crewmate who gains clearly more gets the item (or the
+    /// worn one is handed over); the profile's &lt;Wear upgrade="true"&gt; is a floor, not a pin; what a player just touched
+    /// is left alone; a slot just changed waits before the next change. Slots the profile's &lt;Wear&gt; holds otherwise,
+    /// diving gear, gadgets, weapons slung on the back and things a player handed over are left alone.
     /// </summary>
     internal static partial class Outfit
     {
         internal static Module Register() => new Module("自動換裝") { Reset = Reset, Sections = new[] { new SettingsSection("Outfit", Settings.Load) } };
 
-        /// <summary>&lt;Outfit&gt;: in peace, bots swap a worn head/outer/inner item for a clearly better one aboard.</summary>
+        /// <summary>&lt;Outfit&gt;: in peace, bots swap a worn head/outer/inner item or bag for a clearly better one aboard.</summary>
         internal static class Settings
         {
+            /// <summary>Swapping at all (false: nothing here, and the profile's &lt;Wear replace="false"&gt; keeps ordinary clothes on).</summary>
             public static bool Enabled = true;
+            /// <summary>Priority of a swap trip.</summary>
             public static float Priority = 30f;
+            /// <summary>Least gain worth a trip.</summary>
             public static float Margin = 3f;
+            /// <summary>2.21.1: points per ordinary slot (bag or pocket).</summary>
+            public static float SlotValue = 4f;
+            /// <summary>2.21.1: a &lt;Wear upgrade="true"&gt; with protective items is a floor for better armour, not a pin.</summary>
+            public static bool OverProfile = true;
+            /// <summary>2.21.1: a worn item that is worth clearly more to a crewmate is handed over.</summary>
+            public static bool Yield = true;
+            /// <summary>2.21.1: seconds a changed slot stays as it is.</summary>
+            public static float Hold = 600f;
+            /// <summary>2.21.1: seconds what a player took or put down is left alone.</summary>
+            public static float PlayerWait = 300f;
+            /// <summary>2.21.1: most indoor slowdown of clothing (the medic half of it, the guard one and a half times).</summary>
+            public static float MaxSlow = 0.2f;
 
+            /// <summary>Reads &lt;Outfit&gt;.</summary>
             public static void Load(SectionReader r)
             {
                 Enabled = r.Bool("enabled", true);
                 Priority = r.Priority("priority", 30f);
                 Margin = r.Float("margin", 3f, 0f, 100f);
+                SlotValue = r.Float("slotvalue", 4f, 0f, 20f);
+                OverProfile = r.Bool("overprofile", true);
+                Yield = r.Bool("yield", true);
+                Hold = r.Float("hold", 600f, 0f, 3600f);
+                PlayerWait = r.Float("playerwait", 300f, 0f, 3600f);
+                MaxSlow = r.Float("maxslow", 0.2f, 0f, 1f);
             }
         }
 
         private const double ScanInterval = 30.0;
         private const double IgnoreTime = 600.0;
+        /// <summary>How long a handed-over item waits for the crewmate it was left for.</summary>
+        private const double YieldReserve = 180.0;
 
         private static readonly InvSlotType[] Slots = { InvSlotType.Head, InvSlotType.OuterClothes, InvSlotType.InnerClothes, InvSlotType.Bag };
-        /// <summary>Points per general-purpose bag slot (a 12-slot backpack = 48; its -30 % speed costs 24).</summary>
-        private const float BagSlotValue = 4f;
-        /// <summary>A bag only for some things (ammo, medicine) counts this share of its slots.</summary>
-        private const float SpecialSlotShare = 1f / 3f;
         /// <summary>A bag swap is worth the trip from two more slots on.</summary>
         private const float BagMargin = 6f;
         private static readonly Identifier DespawnContainer = "despawncontainer".ToIdentifier();
 
-        // How much of the body each limb stands for (sums to 1).
-        private static float LimbWeight(LimbType limb) => limb switch
-        {
-            LimbType.Head => 0.25f,
-            LimbType.Torso => 0.37f,
-            LimbType.Waist => 0.05f,
-            LimbType.LeftHand or LimbType.RightHand => 0.02f,
-            LimbType.LeftForearm or LimbType.RightForearm => 0.025f,
-            LimbType.LeftArm or LimbType.RightArm => 0.03f,
-            LimbType.LeftThigh or LimbType.RightThigh => 0.04f,
-            LimbType.LeftLeg or LimbType.RightLeg => 0.03f,
-            LimbType.LeftFoot or LimbType.RightFoot => 0.02f,
-            _ => 0f
-        };
-
-        // Common threats aboard and how much each matters.
-        private static readonly (string id, float weight)[] ThreatWeights =
-        {
-            ("gunshotwound", 1f), ("bitewounds", 1f), ("lacerations", 1f), ("blunttrauma", 0.8f), ("explosiondamage", 0.6f),
-            ("burn", 0.5f), ("bleeding", 0.5f), ("concussion", 0.3f), ("stun", 0.3f), ("huskinfection", 0.3f),
-            ("radiationsickness", 0.2f), ("acidburn", 0.2f)
-        };
-        private static readonly float ThreatTotal = ThreatWeights.Sum(t => t.weight);
-        private static readonly HashSet<string> SpeedStats = new HashSet<string> { "WalkingSpeed", "RunningSpeed", "SwimmingSpeed", "MovementSpeed", "PropulsionSpeed" };
-
+        /// <summary>What one prefab is worth when worn (measured once per round).</summary>
         private sealed class WearInfo
         {
+            /// <summary>The slot it is swapped in (None: not Outfit's).</summary>
             public InvSlotType Slot = InvSlotType.None;
+            /// <summary>Damage protection, 0-100 (coverage x threats).</summary>
             public float Protection;
-            public float Stats;
-            /// <summary>Bags: slots, general ones in full.</summary>
-            public float Capacity;
+            /// <summary>Slots in its pockets or bag: ordinary ones, medicine-only and ammo-only ones, and the rest (ore, tanks: worth nothing here).</summary>
+            public float General, MedicalSlots, AmmoSlots, OtherSlots;
+            /// <summary>Indoor speed change (walking, movement, an always-on speed multiplier), a fraction.</summary>
+            public float Walk;
+            /// <summary>Swimming and propulsion speed change, a fraction.</summary>
+            public float Swim;
+            /// <summary>Stat bonuses by use: firearms and turrets, melee, repairs, treatment.</summary>
+            public float Ranged, Melee, Repair, Care;
+            /// <summary>Points for the rest: flow resistance, health, healing while worn, a buff, a blocked view.</summary>
+            public float Extra;
+            /// <summary>Skill bonuses.</summary>
             public (Identifier skill, float value)[] Skills = Array.Empty<(Identifier, float)>();
+            /// <summary>Why nobody wears it (a harmful affliction, locked hands), or null.</summary>
+            public string Blocked;
         }
 
+        /// <summary>One bot's swap: the trip under way, what it was for, and when each slot last changed.</summary>
         private sealed class State
         {
             public double NextScan;
             public AIObjectiveChangeClothes Objective;
             public float From;
             public float To;
+            /// <summary>The difference in words, for the log line.</summary>
+            public string Detail;
+            /// <summary>The crewmate the worn item is handed over to (null: an ordinary swap).</summary>
+            public Character YieldTo;
             public readonly Dictionary<Item, double> Ignored = new Dictionary<Item, double>();
+            public readonly Dictionary<InvSlotType, double> Changed = new Dictionary<InvSlotType, double>();
         }
 
         private static readonly Dictionary<Identifier, WearInfo> infos = new Dictionary<Identifier, WearInfo>();
         private static readonly Dictionary<Character, State> states = new Dictionary<Character, State>();
         private static (Identifier id, Identifier type, float weight)[] threats;
 
+        /// <summary>A new round: nothing measured, no trips, no reservations.</summary>
         public static void Reset()
         {
             infos.Clear();
             states.Clear();
             reserved.Clear();
             threats = null;
+            ResetProbes();
+            ResetLog();
+            ResetProfile();
         }
 
-        /// <summary>A worn item Outfit understands and may take off (also lets a profile's &lt;Wear&gt; replace it).</summary>
+        /// <summary>A worn item Outfit understands and may take off empty (lets a profile's &lt;Wear&gt; replace it; a bag in use moves its contents).</summary>
         internal static bool Swappable(Item worn, Character character) =>
             Settings.Enabled && worn != null && !DivingGear.IsDivingGear(worn) &&
-            // A bag in use moves its contents to the new one; other things with something inside stay on.
             (worn.OwnInventory == null || worn.OwnInventory.IsEmpty() || Info(worn).Slot == InvSlotType.Bag) &&
             Info(worn).Slot != InvSlotType.None && !Tidy.IsGiven(worn, character);
 
-        private static readonly Identifier SmallItem = "smallitem".ToIdentifier();
-        private static readonly Identifier MediumItem = "mediumitem".ToIdentifier();
+        /// <summary>2.21.1: Outfit's own swaps: a worn item whose pockets it can empty (ordinary pockets of any slot) may come off.</summary>
+        private static bool CanTakeOff(Item worn, Character character) =>
+            Settings.Enabled && worn != null && !DivingGear.IsDivingGear(worn) && Info(worn).Slot != InvSlotType.None && !Tidy.IsGiven(worn, character) &&
+            !worn.GetComponents<ItemContainer>().Any(c => c.Inventory != null && !c.Inventory.IsEmpty() && !Open(c));
 
-        private static readonly Identifier Medical = "medical".ToIdentifier();
+        /// <summary>A container a player could open and fill by hand (not an injector or a hidden slot).</summary>
+        private static bool Open(ItemContainer c) => c.Inventory != null && !c.AutoInject && c.DrawInventory && c.AllowAccess;
+
         private static readonly Identifier OreTag = "ore".ToIdentifier();
 
+        /// <summary>This bot's swap state (made on first use).</summary>
         private static State Get(Character character)
         {
             if (!states.TryGetValue(character, out var state))
@@ -126,27 +151,7 @@ namespace CrewWorkPriorities
             return state;
         }
 
-        /// <summary>Logs the outcome of a finished swap; a failed item is skipped for a while.</summary>
-        internal static void Settle(AIObjectiveManager manager, Character character, double now)
-        {
-            if (!states.TryGetValue(character, out var state) || state.Objective == null || manager.Objectives.Contains(state.Objective)) { return; }
-            var objective = state.Objective;
-            state.Objective = null;
-            var target = objective.Target;
-            if (character.Inventory?.GetItemInLimbSlot(objective.Slot) == target)
-            {
-                var old = objective.Old;
-                string rest = old == null || old.Removed ? "" : old.GetRootInventoryOwner() == character ? $"，{old.Name} 先收進背包" : $"，{old.Name} 放回櫃子";
-                DebugConsole.NewMessage($"[CWP] {character.Name} 換穿較好的 {target.Name}（{SlotName(objective.Slot)} 評分 {state.From:0.#}→{state.To:0.#}）{rest}", Color.LightGreen);
-                Speech.Say(character, Talk.Chatter, Topic.Outfit, $"換上{target.Name}了，比原本的好用。", "cwpoutfit", 120f);
-                return;
-            }
-            if (objective.Failure == null) { return; }
-            state.Ignored[target] = now + IgnoreTime;
-            DebugConsole.NewMessage($"[CWP] {character.Name} 沒換成 {target.Name}（{objective.Failure}）→ 10 分鐘內不再試這件", Color.Orange);
-        }
-
-        /// <summary>Starts a trip to put on the best clearly better item, if any (peace only, one at a time).</summary>
+        /// <summary>Starts a trip to put on the best clearly better item, if any, or to hand a worn one over (peace only, one at a time).</summary>
         internal static bool TryStart(AIObjectiveManager manager, Character character, Profile profile, float above, double now)
         {
             if (!Settings.Enabled || Settings.Priority <= above || !WorldState.Holds(Cond.Peace) || DamageControl.Active) { return false; }
@@ -156,11 +161,13 @@ namespace CrewWorkPriorities
             state.NextScan = now + ScanInterval;
 
             var open = new Dictionary<InvSlotType, float>();
+            var floors = new Dictionary<InvSlotType, float>();
             foreach (var slot in Slots)
             {
                 var worn = inv.GetItemInLimbSlot(slot);
-                if (LeftAlone(character, profile, slot, worn, now)) { continue; }
-                open[slot] = worn == null ? 0f : Score(character, worn, Info(worn));
+                if (LeftAlone(character, profile, slot, worn, now, out float floor) || (worn != null && Holding(state, slot, now))) { continue; }
+                open[slot] = worn == null ? 0f : Current(character, worn);
+                floors[slot] = floor;
             }
             if (open.Count == 0) { return false; }
 
@@ -169,22 +176,57 @@ namespace CrewWorkPriorities
             {
                 if (item.Removed) { continue; }
                 var info = Info(item);
-                if (info.Slot == InvSlotType.None || !open.TryGetValue(info.Slot, out float current)) { continue; }
+                if (info.Slot == InvSlotType.None || !open.TryGetValue(info.Slot, out float current) || info.Protection < floors[info.Slot] - 0.01f) { continue; }
                 if (!Candidate(character, item, state, now)) { continue; }
                 float score = Score(character, item, info);
-                float margin = info.Slot == InvSlotType.Bag ? Math.Max(Settings.Margin, BagMargin) : Settings.Margin;
-                if (score - current > margin) { options.Add((item, info.Slot, score, score - current)); }
+                if (score - current <= Threshold(info.Slot, current)) { continue; }
+                if (Unfit(character, info) is string why)
+                {
+                    NoteUnfit(character, item, why);
+                    continue;
+                }
+                options.Add((item, info.Slot, score, score - current));
             }
             foreach (var option in options.OrderByDescending(o => o.gain).ThenBy(o => Vector2.DistanceSquared(o.item.WorldPosition, character.WorldPosition)))
             {
                 if (Claimed(option.item, character) || WantedByOther(option.item, character)) { continue; }
-                state.From = open[option.slot];
-                state.To = option.score;
-                state.Objective = new AIObjectiveChangeClothes(character, manager, option.item, option.slot);
-                Managed.Add(manager, state.Objective, new ManagedInfo(GearKind.Wear, $"換穿{option.item.Name}", Settings.Priority, Cond.Peace));
+                if (BetterFor(option.item, character, option.gain, now) is Character other)
+                {
+                    NoteLeft(character, option.item, other, now);
+                    continue;
+                }
+                Begin(manager, character, state, option.item, option.slot, open[option.slot], option.score, null);
                 return true;
             }
-            return false;
+            return TryYield(manager, character, inv, open, floors, state, now);
+        }
+
+        /// <summary>Starts the trip to put <paramref name="target"/> on (handing the worn one to <paramref name="yieldTo"/>, if given).</summary>
+        private static void Begin(AIObjectiveManager manager, Character character, State state, Item target, InvSlotType slot, float from, float to, Character yieldTo)
+        {
+            var worn = character.Inventory?.GetItemInLimbSlot(slot);
+            state.From = from;
+            state.To = to;
+            state.Detail = Describe(character, worn, target);
+            state.YieldTo = yieldTo;
+            state.Objective = new AIObjectiveChangeClothes(character, manager, target, slot);
+            Managed.Add(manager, state.Objective, new ManagedInfo(GearKind.Wear, $"換穿{target.Name}", Settings.Priority, Cond.Peace));
+        }
+
+        /// <summary>The least gain worth a trip: the margin (a bag's a little more), and a tenth of what is worn now.</summary>
+        private static float Threshold(InvSlotType slot, float current) =>
+            Math.Max(slot == InvSlotType.Bag ? Math.Max(Settings.Margin, BagMargin) : Settings.Margin, 0.1f * current);
+
+        /// <summary>The slot changed a moment ago (<see cref="Settings.Hold"/>): it stays as it is for now.</summary>
+        private static bool Holding(State state, InvSlotType slot, double now) =>
+            state.Changed.TryGetValue(slot, out double at) && now - at < Settings.Hold;
+
+        /// <summary>What the worn item is worth to the bot; something it shouldn't wear (too slow for the job) counts as nothing.</summary>
+        private static float Current(Character character, Item worn)
+        {
+            var info = Info(worn);
+            float score = Score(character, worn, info);
+            return Unfit(character, info) == null ? score : Math.Min(score, 0f);
         }
 
         /// <summary>
@@ -199,14 +241,15 @@ namespace CrewWorkPriorities
             if (worn != null && (load == null || worn.OwnInventory == null || !worn.OwnInventory.IsEmpty() || !Swappable(worn, character))) { return null; }
             var state = Get(character);
             Item best = null;
-            float bestScore = BagMargin + (worn == null ? 0f : (Room(worn, load) + MoreRoom) * BagSlotValue);
+            float bestScore = BagMargin + (worn == null ? 0f : (Room(worn, load) + MoreRoom) * Settings.SlotValue);
             float bestDistance = float.MaxValue;
             foreach (var item in Item.ItemList)
             {
                 if (item.Removed) { continue; }
                 var info = Info(item);
                 if (info.Slot != InvSlotType.Bag || !Candidate(character, item, state, now) || Claimed(item, character) || WantedByOther(item, character)) { continue; }
-                float score = load == null ? Score(character, item, info) : Room(item, load) * BagSlotValue + item.Quality * 0.5f;
+                if (Unfit(character, info) != null) { continue; }
+                float score = load == null ? Score(character, item, info) : Room(item, load) * Settings.SlotValue + item.Quality * 0.5f;
                 float distance = Vector2.DistanceSquared(item.WorldPosition, character.WorldPosition);
                 if (score < bestScore - 0.5f || (score <= bestScore + 0.5f && distance >= bestDistance)) { continue; }
                 best = item;
@@ -219,29 +262,24 @@ namespace CrewWorkPriorities
         /// <summary>At least this many more places to swap an empty bag for another.</summary>
         private const int MoreRoom = 3;
 
-        /// <summary>Left to the profile (its &lt;Wear&gt; holds for the slot and has something aboard) or not ours to take off.</summary>
-        private static bool LeftAlone(Character character, Profile profile, InvSlotType slot, Item worn, double now)
-        {
-            if (worn != null)
-            {
-                if (!Swappable(worn, character) || Info(worn).Slot != slot) { return true; }
-                if (profile.Wear.Any(e => e.Matches(worn))) { return true; }
-            }
-            return profile.Wear.Any(e => e.Slot == slot && WorldState.Holds(e.When) && Loadout.Aboard(e, false, now));
-        }
-
+        /// <summary>
+        /// An item the bot may go and put on: usable, not out of a machine or a locked cabinet, empty, not in someone else's
+        /// hands, not precious, not failed lately, and (2.21.1) not something a player took or put down a moment ago.
+        /// </summary>
         private static bool Candidate(Character character, Item item, State state, double now)
         {
             if (item.Condition <= 0f || item.IgnoreByAI(character) || Item.DeconstructItems.Contains(item) || item.HasTag(DespawnContainer)) { return false; }
             if (state.Ignored.TryGetValue(item, out double until) && now < until) { return false; }
-            if (item.OwnInventory != null && !item.OwnInventory.IsEmpty()) { return false; }
+            if (HasContents(item)) { return false; }
             if (character.HasEquippedItem(item) || Precious.IsPrecious(item) || !Loadout.IsRestockSource(item, character)) { return false; }
+            if (Ownership.PlayerTouchedWithin(item, Settings.PlayerWait)) { return false; }
             // Not out of a fabricator/deconstructor or a cabinet the bot can't open.
             if (item.Container is Item box && (box.GetComponent<Fabricator>() != null || box.GetComponent<Deconstructor>() != null)) { return false; }
             if (item.ParentInventory is ItemInventory cabinet && !cabinet.Container.HasRequiredItems(character, addMessage: false)) { return false; }
             return true;
         }
 
+        /// <summary>Someone else is on the way to put it on, or it is reserved for someone else.</summary>
         private static bool Claimed(Item item, Character character) =>
             states.Any(p => p.Key != character && p.Value.Objective?.Target == item) ||
             (reserved.TryGetValue(item, out var r) && r.By != character && !r.By.Removed && !r.By.IsDead && Timing.TotalTime < r.Until);
@@ -264,93 +302,7 @@ namespace CrewWorkPriorities
             reserved[item] = (by, Timing.TotalTime + seconds);
         }
 
-        /// <summary>A crewmate's loadout lists the item for a slot where they wear something else.</summary>
-        private static bool WantedByOther(Item item, Character character)
-        {
-            foreach (var other in Character.CharacterList)
-            {
-                if (other == character || other.IsDead || other.TeamID != character.TeamID || !Config.IsManagedBot(other)) { continue; }
-                if (Config.GetProfile(other) is not Profile profile) { continue; }
-                foreach (var entry in profile.Wear)
-                {
-                    if (!entry.Matches(item) || !entry.FitsSlot(item)) { continue; }
-                    var worn = other.Inventory?.GetItemInLimbSlot(entry.Slot);
-                    if (worn == null || !entry.Matches(worn)) { return true; }
-                }
-            }
-            return false;
-        }
-
-        /// <summary>Wears the target in the slot; the old item goes where the new one was (else the backpack). Null on success.</summary>
-        internal static string PutOn(Character character, Item target, InvSlotType slot, out Item old)
-        {
-            var inv = character.Inventory;
-            old = inv?.GetItemInLimbSlot(slot);
-            if (inv == null || character.AIController is not HumanAIController ai) { return "無法操作"; }
-            if (old == target) { return null; }
-            var slots = new List<InvSlotType> { slot };
-            if (target.GetRootInventoryOwner() == character)
-            {
-                // Already carried: swap places like a player dragging it onto the slot.
-                return ai.TakeItem(target, inv, equip: true, wear: true, dropOtherIfCannotMove: false, allowSwapping: true, storeUnequipped: false) &&
-                    inv.GetItemInLimbSlot(slot) == target ? null : "穿不上";
-            }
-            var box = target.ParentInventory as ItemInventory;
-            // Swapping bags: what's in the old one goes into the new one (or the backpack slots) before it comes off;
-            // if the swap then fails, it all goes back into the old bag.
-            List<Item> moved = null;
-            if (slot == InvSlotType.Bag && old?.OwnInventory != null && !old.OwnInventory.IsEmpty() && !MoveContents(character, old, target, out moved))
-            {
-                return "舊包包裡的東西放不下";
-            }
-            if (old != null && !(box != null && box.TryPutItem(old, character)) && !inv.TryPutItem(old, character, CharacterInventory.AnySlot) &&
-                !(CarryLedger.FreeSlot(character, target, old) && (old.ParentInventory != inv || inv.TryPutItem(old, character, CharacterInventory.AnySlot))))
-            {
-                Restore(character, old, moved);
-                return "舊的沒地方放";
-            }
-            if (inv.TryPutItem(target, character, slots) && inv.GetItemInLimbSlot(slot) == target)
-            {
-                // Room freed where the new one was: the old one goes there instead of staying in the backpack.
-                if (old != null && box != null && old.ParentInventory == inv) { box.TryPutItem(old, character); }
-                return null;
-            }
-            if (old != null && !old.Removed) { inv.TryPutItem(old, character, slots); }
-            Restore(character, old, moved);
-            return "穿不上";
-        }
-
-        /// <summary>
-        /// Moves everything from the old bag into the new one (what it takes), the rest into free backpack slots.
-        /// If something doesn't fit, everything moved goes back and false is returned.
-        /// </summary>
-        private static bool MoveContents(Character character, Item from, Item to, out List<Item> moved)
-        {
-            var inv = character.Inventory;
-            moved = new List<Item>();
-            foreach (var item in from.OwnInventory.AllItemsMod.ToList())
-            {
-                if ((to.OwnInventory != null && to.OwnInventory.TryPutItem(item, character)) || inv.TryPutItem(item, character, CharacterInventory.AnySlot))
-                {
-                    moved.Add(item);
-                }
-            }
-            if (from.OwnInventory.IsEmpty()) { return true; }
-            Restore(character, from, moved);
-            moved = null;
-            return false;
-        }
-
-        /// <summary>Puts what was moved out of the old bag back into it.</summary>
-        private static void Restore(Character character, Item old, List<Item> moved)
-        {
-            if (old?.OwnInventory == null || moved == null) { return; }
-            foreach (var item in moved)
-            {
-                if (!item.Removed && item.ParentInventory != old.OwnInventory) { old.OwnInventory.TryPutItem(item, character); }
-            }
-        }
-
+        /// <summary>The slot in words.</summary>
         private static string SlotName(InvSlotType slot) => slot switch
         {
             InvSlotType.Head => "頭部",

@@ -280,7 +280,7 @@ namespace CrewWorkPriorities
             !character.Removed &&
             !character.IsDead &&
             character.IsBot &&
-            character.IsOnPlayerTeam &&
+            character.OnOurTeam() &&
             character.AIController is HumanAIController;
 
         /// <summary>Returns the profile for a bot, or null when the bot keeps vanilla behaviour.</summary>
@@ -291,7 +291,7 @@ namespace CrewWorkPriorities
             var job = character.Info.Job?.Prefab?.Identifier ?? Identifier.Empty;
             if (!job.IsEmpty && JobProfiles.TryGetValue(job, out var byJob)) { return byJob; }
             // Unmapped jobs (captain, modded jobs) on our crew still work instead of idling.
-            return character.IsOnPlayerTeam ? DefaultProfile : null;
+            return character.OnOurTeam() ? DefaultProfile : null;
         }
 
         public static float PriorityFor(Profile profile, TaskEntry entry)

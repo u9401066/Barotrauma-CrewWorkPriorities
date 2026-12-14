@@ -8,7 +8,7 @@ using System.Text;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// The switches of the 2.21.1 behaviour fixes: one settings element per area (&lt;HandoverFixes&gt;, &lt;DamageFixes&gt;,
+    /// The switches of the 2.21.3 behaviour fixes: one settings element per area (&lt;HandoverFixes&gt;, &lt;DamageFixes&gt;,
     /// &lt;KnowingFixes&gt;, &lt;CareFixes&gt;, &lt;MindFixes&gt;, &lt;StationFixes&gt;), each attribute a switch whose safe default is
     /// the fix on and whose "false" is 2.21.0. cwp_board legacy turns every one off for the round (<see cref="LegacyRound"/>),
     /// together with the board, which with the rest of cwp_board legacy is 2.20.7. The round-start line lists them all.
@@ -89,7 +89,7 @@ namespace CrewWorkPriorities
         public static IReadOnlyList<Number> Numbers => (IReadOnlyList<Number>)numbers ?? System.Array.Empty<Number>();
 
         /// <summary>The module: the six elements, read by <see cref="Config.Load"/> (literal tags: inspect's module index reads them).</summary>
-        internal static Module Register() => new Module("2.21.1 修正")
+        internal static Module Register() => new Module("2.21.3 修正")
         {
             Sections = new[]
             {
@@ -135,8 +135,8 @@ namespace CrewWorkPriorities
         /// </summary>
         public static string Describe()
         {
-            if (LegacyRound) { return "2.21.1 修正：本回合 legacy，全關"; }
-            var sb = new StringBuilder("2.21.1 修正：");
+            if (LegacyRound) { return "2.21.3 修正：本回合 legacy，全關"; }
+            var sb = new StringBuilder("2.21.3 修正：");
             bool firstArea = true;
             foreach (string section in Sections)
             {

@@ -65,7 +65,7 @@ namespace CrewWorkPriorities
             }
             foreach (var c in Character.CharacterList)
             {
-                if (PlayerWatch.IsHuman(c) && c.IsOnPlayerTeam && !ids.Contains(c.ID)) { missing.Add($"{c.Name}（玩家）"); }
+                if (PlayerWatch.IsHuman(c) && c.OnOurTeam() && !ids.Contains(c.ID)) { missing.Add($"{c.Name}（玩家）"); }
             }
             Check("名冊：船員和玩家都在名冊上", missing.Count == 0, string.Join("、", missing.Take(6)));
         }
@@ -80,7 +80,7 @@ namespace CrewWorkPriorities
         {
             var missed = new List<string>();
             var extra = new List<string>();
-            var humans = Character.CharacterList.Where(c => PlayerWatch.IsHuman(c) && c.IsOnPlayerTeam).ToList();
+            var humans = Character.CharacterList.Where(c => PlayerWatch.IsHuman(c) && c.OnOurTeam()).ToList();
             bool helmOld = HelmWatch.PlayerAtHelm();
             // A player repairing the nav terminal has it selected too (HelmWatch counts it): PlayerWatch calls that Repairing.
             var atHelm = humans.Where(c => PlayerWatch.DoingNow(c) is var d && (d == PlayerDoing.Helm ||
@@ -91,7 +91,7 @@ namespace CrewWorkPriorities
             {
                 if (gun?.Item == null || gun.Item.Removed || gun.Controller?.Item == null) { continue; }
                 var periscope = gun.Controller.Item;
-                var old = Character.CharacterList.FirstOrDefault(c => !c.Removed && !c.IsDead && c.IsOnPlayerTeam && !c.IsBot && c.IsAnySelectedItem(periscope));
+                var old = Character.CharacterList.FirstOrDefault(c => !c.Removed && !c.IsDead && c.OnOurTeam() && !c.IsBot && c.IsAnySelectedItem(periscope));
                 var now = PlayerWatch.AtItemNow(gun.Item) ?? PlayerWatch.AtItemNow(periscope);
                 if (old != null && PlayerWatch.IsHuman(old) && now != old) { missed.Add($"{gun.Name}（{old.Name}）"); }
                 if (now != null && old == null) { extra.Add($"{gun.Name}：{now.Name}"); }
@@ -110,7 +110,7 @@ namespace CrewWorkPriorities
             if (extra.Count > 0 && !liveRun) { Log($"名冊：PlayerWatch 比舊檢查多看到（連動或副選的裝置、接線的潛望鏡）：{string.Join("；", extra)}", Color.Orange); }
             if (rosterBotPlayerListed) { return; }
             rosterBotPlayerListed = true;
-            var differ = Character.CharacterList.Where(c => !c.Removed && !c.IsDead && c.IsHuman && c.IsOnPlayerTeam && !c.IsBot && !c.IsPlayer).Select(c => c.Name).ToList();
+            var differ = Character.CharacterList.Where(c => !c.Removed && !c.IsDead && c.IsHuman && c.OnOurTeam() && !c.IsBot && !c.IsPlayer).Select(c => c.Name).ToList();
             if (differ.Count > 0 && !liveRun) { Log($"名冊：!IsBot 但不是玩家（舊檢查會當成玩家，PlayerWatch 不會）：{string.Join("、", differ)}", Color.Orange); }
         }
 

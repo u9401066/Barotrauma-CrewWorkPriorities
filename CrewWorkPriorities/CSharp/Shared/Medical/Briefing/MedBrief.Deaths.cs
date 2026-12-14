@@ -41,7 +41,8 @@ namespace CrewWorkPriorities
                 if (!gone.IsDead) { continue; }
                 lastDeath = now;
                 string cause = gone.CauseOfDeath?.Affliction?.Name.Value;
-                string text = $"醫療回報：{gone.DisplayName} 死亡{(string.IsNullOrEmpty(cause) ? "" : $"（{cause}）")}。最後的狀況：{had}";
+                string shot = InjuryLog.WhoHit(gone, 120.0);
+                string text = $"醫療回報：{gone.DisplayName} 死亡{(string.IsNullOrEmpty(cause) ? "" : $"（{cause}）")}{(shot != null ? $"，{shot}" : "")}。最後的狀況：{had}";
                 if (text.Length > LineLimit) { text = text.Substring(0, LineLimit - 1) + "…"; }
                 DebugConsole.NewMessage($"[CWP 醫療回報] {medic.Name}：{text}", Color.OrangeRed);
                 Speech.Say(medic, Talk.Alert, Topic.Medic, text, $"cwpmeddeath{gone.ID}", 5f, crew: true);

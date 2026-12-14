@@ -48,7 +48,7 @@ namespace CrewWorkPriorities
             if (hull == null) { return null; }
             return Character.CharacterList.FirstOrDefault(c =>
                 c != bot && !c.Removed && !c.IsDead && c.IsHuman && c.CurrentHull == hull &&
-                ((c.IsOnPlayerTeam && Defenceless(c) && Awareness.Knows(bot, Awareness.Kind.Patient, c)) ||
+                ((c.OnOurTeam() && Defenceless(c) && Awareness.Knows(bot, Awareness.Kind.Patient, c)) ||
                  (Passengers.Settings.Guard && Passengers.IsPassenger(c))));
         }
 

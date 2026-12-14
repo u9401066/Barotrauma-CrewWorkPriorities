@@ -8,7 +8,7 @@ namespace CrewWorkPriorities
     internal static partial class Husks
     {
         private static bool Speaks(Character c) =>
-            c != null && !c.Removed && !c.IsDead && !c.IsIncapacitated && c.IsBot && c.IsOnPlayerTeam && c.CanSpeak;
+            c != null && !c.Removed && !c.IsDead && !c.IsIncapacitated && c.IsBot && c.OnOurTeam() && c.CanSpeak;
 
         private static void Say(Character speaker, Talk kind, string text, string id, float cooldown, float delay = 0f)
         {

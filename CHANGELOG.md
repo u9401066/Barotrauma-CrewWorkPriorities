@@ -4,12 +4,15 @@ All notable changes. Versions before 2.6.0 targeted Barotrauma 1.13; from 2.6.0 
 plugin. The in-game documentation (`priorities.xml`, Traditional Chinese) has the full notes per version.
 [繁體中文](CHANGELOG.zh-TW.md)
 
-## [2.21.1] - 2026-12-09
+## [2.21.3] - Unreleased
+
+Comes after the 2.21.1 (medical, scanners, gear) and 2.21.2 (Team2 enemies, surgery for players, operating tables)
+hotfixes below and keeps them.
 
 Fixes for what 2.21.0's work board got wrong, a fire clock and real clocks for repairs and doors, and a round record that
 says which mechanism decided and how the round ended. No new feature. Every behaviour fix has its own switch (true = the
 fix, false = 2.21.0), all on by default, and **`cwp_board legacy` still puts the whole round back to 2.20.7**, the
-2.21.1 fixes included. The line "一群廢物，我去啦。" is unchanged.
+2.21.3 fixes included. The line "一群廢物，我去啦。" is unchanged.
 
 **Tested: no.** Five packages and an integration, each through check-all (four builds, binding check, 112 patches,
 structure, lint, XML, the digest self-test), then two review rounds on the whole (30 and 23 findings, all fixed or
@@ -47,8 +50,8 @@ answered). Nothing was run in the game or on a server.
 At the end of every round CWP prints, in light green:
 
 ```text
-[CWP 回合] 開始：CWP 2.21.1｜船 …｜bot 4、玩家 1｜工作板 …｜心智 強度 0.20｜2.21.1 修正：交班 結束原因 開、…
-[CWP 回合] 結束：CWP 2.21.1｜船 …｜長 42 分 10 秒｜bot 4、玩家 1
+[CWP 回合] 開始：CWP 2.21.3｜船 …｜bot 4、玩家 1｜工作板 …｜心智 強度 0.20｜2.21.3 修正：交班 結束原因 開、…
+[CWP 回合] 結束：CWP 2.21.3｜船 …｜長 42 分 10 秒｜bot 4、玩家 1
 [CWP 回合] 自檢：2.21 檢查：通過 84、沒對象 1（遠射）、失敗 0
 [CWP 回合] 傷亡：死亡 0（沒有）｜倒下 1 次｜記錄的損失 0
 [CWP 回合] 例外：沒有
@@ -56,7 +59,7 @@ At the end of every round CWP prints, in light green:
 [CWP 回合] 報告：…
 [CWP 回合] 計數：交班：到達÷預估 中位 1.30 最大 2.90（14 筆）｜…
 [CWP 回合] 效能：單次最長 12.3 毫秒（…）｜…
-[CWP RESULT] v=2.21.1 lc_fail=0 lc_none=1 lost=0 exc=0 perf_max=12.3@schedule audit=0
+[CWP RESULT] v=2.21.3 lc_fail=0 lc_none=1 lost=0 exc=0 perf_max=12.3@schedule audit=0
 ```
 
 The first line comes when the round starts, the rest when it ends. Paste the `[CWP 回合] 開始` line, the block from
@@ -68,7 +71,7 @@ listed as "看了 0 件（輸入 N 件，資料可能接錯）" had input but lo
 
 ### Added / changed
 - **Audit and round report** (new `<Audit enabled lines>`, read-only): a round-start line (version, sub, bots and
-  players, the board's mode, the minds' strength, every 2.21.1 switch); during the round, only anomalies, as
+  players, the board's mode, the minds' strength, every 2.21.3 switch); during the round, only anomalies, as
   `[CWP 稽核]【category】…（機制：…）` once per thing per round: 【失手】 (a death, a reactor out of fuel, a room more than half
   flooded, with who was idle), 【傷亡】 (where, cause, suit, task, lease and order; a lost patient adds the care evidence),
   【命令】 (an order still not followed after 10 s), 【重複】 (a bot and a player on the same breach or patient for over 5 s),
@@ -141,8 +144,8 @@ listed as "看了 0 件（輸入 N 件，資料可能接錯）" had input but lo
   (`stowfire`). The warden still burns every rod to 0; yielding to a Level-1 breach is only counted (shadow).
 
 ### Switches (old behaviour)
-- Everything at once, for the round: **`cwp_board legacy`** (now also every 2.21.1 fix off; the round-start line says
-  "2.21.1 修正：本回合 legacy，全關" and `[CWP RESULT]` ends with `legacy=1`). The next round reads `priorities.xml` again.
+- Everything at once, for the round: **`cwp_board legacy`** (now also every 2.21.3 fix off; the round-start line says
+  "2.21.3 修正：本回合 legacy，全關" and `[CWP RESULT]` ends with `legacy=1`). The next round reads `priorities.xml` again.
 - Per fix, an attribute set to `false` gives 2.21.0's behaviour (the numbers are the defaults):
   - `<HandoverFixes endcause budget budgetwindow="60" budgetseconds="20" worthagain watchdog watchfactor="3"
     watchslack="10" selected backlogall backlogspeaker leftgap="60" claimspecs />` (`watchdog="false"`: measured and
@@ -159,7 +162,7 @@ listed as "看了 0 件（輸入 N 件，資料可能接錯）" had input but lo
   and the new formats of `[CWP 例外]`, `[CWP 效能]` and the live check's summary.
 
 ### Console and patches
-`cwp_board check` has a "2.21.1 修正" group (the fire clock's content, the parasite threshold, every switch written in
+`cwp_board check` has a "2.21.3 修正" group (the fire clock's content, the parasite threshold, every switch written in
 `priorities.xml`, a legacy round all off together), and its summary counts parts with nothing to check ("沒對象").
 `cwp_board why <name>` and the `[CWP 交班]` lines end with "｜原因：…"; `cwp_board minds` shows what personality cost this
 round; `cwp_status` has an audit line. New log tags: `[CWP 稽核]`, `[CWP 回合]`, `[CWP RESULT]`, `[CWP 例外]`,
@@ -173,7 +176,7 @@ events (`<HandoverFixes selected>`); the handlers only write fields. Nothing new
 - Nothing tested in the game. The watchdog's constants (3 × ETA + 10 s, 5 s "near enough", 10 s "not closer"), the
   fire's proxy clock, the open offers' count and how often the radio catch-up fires need a real round; look at the round
   report (`到達÷預估` in the counts line, `[CWP 火災]`, `[CWP 感知]`).
-- Still not in 2.21.1: the reactor warden yielding to a Level-1 breach is only counted (`[CWP 燃料] 影子：Level 1 破洞時會
+- Still not in 2.21.3: the reactor warden yielding to a Level-1 breach is only counted (`[CWP 燃料] 影子：Level 1 破洞時會
   讓路…`); the warden still burns every rod to 0. Damage control is still decided by the dispatch and the fire teams: the
   open offers on the board are read-only. No new personality behaviour.
 - The sub alert's fires, breaches and boarders are ones a crewmate already knows; a fire nobody has seen is in neither the
@@ -187,6 +190,116 @@ events (`<HandoverFixes selected>`); the handlers only write fields. Nothing new
   was checked only by the member existing (vanilla's `Sonar` wasn't in the decompiled set).
 - The stricter roster check will print a few more "無法解釋" lines in the first rounds; that is expected.
 
+### Merged with the 2.21.1 and 2.21.2 hotfixes
+- Everything the big branch added that asked vanilla's `IsOnPlayerTeam` now asks `OnOurTeam()` like the rest of CWP
+  (the round report's crew and player counts, the radio catch-up's crew list), so Team2 enemies are not counted as crew.
+  New lint rule R14: `IsOnPlayerTeam` outside `Foundation/Configuration/OurTeam.cs` fails `check-all`.
+- `<CareFixes bedrange>` never pulls a player back to the bed: a player operated on under `<Surgery players>` is only
+  given the grace, then the operation stops (players are never moved).
+- The live check runs the 2.21.1 medicine check as its own group ("醫藥"), and the restock's fresh-cell search uses the
+  scanner's lower bar (`ScannerMin`) through the shared item index.
+
+## [2.21.2] - 2026-12-10
+
+Hotfix from the 2026-12-10 game (the Home & Harbor "deeply in debt" loan sharks' attack sub, game 1.15.38.1).
+
+**Tested: no.** check-all passes against game 1.15.38.1 (four builds, binding check, 112 patches, structure, lint).
+Nothing was run in the game.
+
+### Fixed
+- **Enemy crews of Team2 were taken for our crew.** Vanilla's `IsOnPlayerTeam` is true for Team1 and Team2 (the two
+  player teams of a PvP round); Home & Harbor's attack subs (loan sharks, coalition and separatist attacks on our outpost)
+  spawn their crew as Team2. CWP managed them like crew (sidearms, speech, first aid first, "retreat to our medic"),
+  gave our medic their care while the captain's abdominal infection reached 100, and never counted them as a threat,
+  so the watch and the turrets stayed quiet until they boarded. "Ours" is now the main sub's team in every check
+  (`OurTeam.OnOurTeam`, 103 places); with a second player sub (PvP) both player teams stay ours, as before.
+- **Who shot whom.** A crewmate killed by a weapon: the medical report names the last one who hit them and with what
+  ("被 Jina Mendez 誤傷（衝鋒槍）"). On 12-10 a crewmate died of gunshots fired at a boarder from 1.6 m and the death
+  report did not say whose.
+- **Surgery for players** (`<Surgery players>`): a player at home lying on or standing by a bed or operating table, or
+  down, is operated on where they are, with the same gates as the crew; walking away ends it (closed up first). The
+  radio hint now says "躺上去，我來開刀". Before, players only got a radio hint, whatever the need.
+- **Operating tables made ready** (`<Surgery prep>`, Neurotrauma): in peace a caregiver or an assistant puts an
+  analgesic gas tank and a dialyzer or tox filter into each operating table at home, and keeps the instruments in a
+  cabinet of the table's room: the surgical kit (scalpel, hemostat, retractors, drill, tweezers) and one of every other
+  surgical item `<SurgeryRules lock>` names (drainage, needle, shears, antiseptic, implants, stents...), sutures ×4;
+  storage leaves them there. What can't be had is said once in ten minutes (`[CWP 手術台]`).
+- **No firing past a crewmate wrapped up with the target.** A crewmate within 1.6 m of the target, or within 3 m in
+  front of the muzzle (about 37° either side), now stops a gun from firing at all, cone or not, and the shooter moves
+  instead. On 12-10 a guard emptied an SMG into a boarder 1.6 m away while an assistant fought it hand to hand: 15 hits.
+
+### Old behaviour
+`<Surgery players="false" prep="false">`. The team rule has no switch (it only stops treating enemies as crew).
+
+## [2.21.1] - 2026-12-09
+
+Medical hotfix. In tonight's game (Neurotrauma CS 2.1.0, Enhanced Armaments, about 78 mods) **Ignis Latex Burns could not
+be cured and the whole crew nearly died.** What was wrong: the burn (`scp_firelatexburn`) has type `burn`, and
+`medical.xml` only had rows for the affliction *named* `burn`, so CWP never knew that Neurotrauma's ointment and
+Plastiseal lower it (Neurotrauma's code calls vanilla's `ReduceAfflictionOnLimb("burn")`, which matches the type too);
+the UNSC Hemostatic Foam declares burns but every effect of it lands on its user, so the medic kept asking for it; and
+two Ignis Latex Canisters in a medkit kept contaminating everyone within 2 m, but 2.21.0 only knew radiation sources,
+so nobody found them, the medkit was stowed in the cargo hold and the medic kept going there for medicine.
+
+**Tested: no.** check-all passes (four builds, binding check, 112 patches unchanged, structure, lint). Nothing was run
+in the game or on a server. `cwp_board check` now has a medicine part that fails on exactly tonight's bug.
+
+### Fixed / changed
+- **`<Treat type="…" except="…">`** in `medical.xml`: one row for every affliction of a type that has no row of its own
+  for the item. Neurotrauma's ointment, Plastiseal and antibiotic glue now treat every `burn`-type affliction
+  (Ignis Latex Burns, EK frostbite…) from strength 2, with Neurotrauma's own limits (nothing while the limb's plain burn
+  is above 50; Plastiseal not on an opened limb). `cwp_medical` lists what each type row was put on.
+- **Declarations are checked against the item's own effects** (`<Medical verify="true">`): a declaration its effects
+  don't back is not used, one whose effects only reach the user (the Foam, Halo beer) is used on oneself only; never
+  asked for as missing. The missing list leaves out avoided and banned items and names first what the medic can make.
+- **Sources of harm aboard, not only radiation** (`<Hazards emitters="true">`): an item that always gives nearby people
+  something that costs vitality (or leads to it: contamination → latex burn) is found once someone's affliction rises
+  near it; a container tagged to stop it (the Containment Toolbox) stops it, a CBRN suit keeps it off. The radio says
+  where to put it. Bots no longer stow, move or fetch medicine from it or what holds it, and a patient down in its reach
+  is dragged out before being treated. Items that hurt whoever is near are never stored as medicine.
+- **Every Neurotrauma CS 2.1.0 affliction checked**: antidotes from 10 for the three poisons Neurotrauma hides,
+  deusizine for organ damage, liquid oxygenite, the stent after an aortic balloon, suture on wounds only from medical 30,
+  fluids that don't worsen acidosis/alkalosis, alkalosis, acidosis and the three poisons as vital signs, and explicit
+  decisions (`<Ignore>`/`<Chronic>`) for markers, addictions and the afflictions of EK, Barotraumatic, Improved Husks
+  and Artifacts and Ruins Enhanced. `<Ignore>` now also means bots don't use an item only for it.
+- **Applying**: "left to the medic" only when the medic has something to give; a downed patient who needs no CPR and has
+  nothing usable waits `<RescueGate wait>` seconds instead of being visited again and again; with no vitality left,
+  what is taking it counts as life-saving; the efficacy learner doesn't judge a drug while the cause is still feeding
+  the affliction; a surgeon's whole run of fetches has a time limit; the incident log names CWP's own reasons first
+  (no more "不符原版急救條件" for them) and has no side effects; the vanilla treatment threshold check uses vanilla's
+  adjusted strength.
+- New medicine check in `cwp_board check` and `cwp:selftest` (S1–S4; full list in `medcheck.txt`).
+- Old behaviour: `<Medical verify="false">`, `<Hazards emitters="false">`; delete a type row or add `from="999"` for one pair.
+### Health scanners
+- **Health scanners kept charged** (`<Scanner spares below players>`): the scanners the sub came with lay in the medbay
+  without a cell all evening and the players took exactly those. Every scanner at home that nobody carries (cabinet,
+  crate, medic crate, floor) now gets a charged cell when its slot is empty or its cell is below `below` (80 %), the
+  medbay's first, by anyone free (a medic only after `wait` seconds; assistants first); the spent cell goes to a dock.
+  The medic swaps its own when free instead of waiting for a crewmate nobody had asked; while it is busy (rounds,
+  treatment) a free crewmate brings the cell and it is put in on the spot. With `players="true"` a player's scanner (no cell, or below 30 %) gets
+  one brought and put in too. A medic picking a scanner takes a charged one first. No charged cell aboard: an empty slot
+  takes the fullest cell there is, and if there is none it is said once in ten minutes (`[CWP 掃描器] 船上沒有充飽的電池…`,
+  with the fullest cell and the docks) instead of a silent 5-minute skip. `spares="false"`: the spares as in 2.21.0 (only a stored one with a low cell).
+
+### Gear
+- **Outfit: bots now wear the bags, pockets and armour that are clearly better** (`<Outfit>`, new `slotvalue overprofile
+  yield hold playerwait maxslow`). Before, only a bag's slots counted (a uniform's or vest's pockets counted 0, and a
+  pocket with something in it kept that piece on for good), medicine-only slots counted as ordinary ones for everyone, the
+  first bot to look took an item and kept it (an assistant wore the medical backpack the medic needed), the guard's
+  profile pinned the plain body armour (DSW's heavy armour vest and EA's rigs were never worn), and a player's freshly
+  made backpack was taken within seconds. Now every worn item's slots are counted one by one (ordinary in full,
+  medicine-only in full for the medic, ammo-only two thirds for the guard, a third otherwise; tank/ore-only slots 0);
+  protection counts half again for the guard; speed counts more for the medic and less for the guard (an always-on speed
+  multiplier included); attack, repair and treatment stats count by job; healing while worn and buffs earn points.
+  Never worn: an item giving a harmful affliction while worn (psychosis, internal damage, radiation, NT's wheelchair and
+  body bag), locking the hands, a loss of 10 or more of the main skill, clothing slowing more than `maxslow` (0.2; the
+  medic 0.1, the guard 0.3). A swap moves what was in the old pockets (any slot) into the new item, the other bags or the
+  backpack, or is refused with everything put back. An item worth clearly more to a crewmate is left for them, and with
+  `yield` a worn one is handed over (the bot puts on its next best choice and the item is kept for the crewmate 3 min).
+  With `overprofile` a `<Wear upgrade="true">` listing armour is a floor (the guard's `bodyarmor` now has `upgrade`), and
+  the profile counts the better item as worn. A changed slot holds for `hold` s; the gain must beat the margin and a
+  tenth of the current score; what a player took or put down is left alone for `playerwait` s. Log:
+  `[CWP 換裝] X：A → B（外衣：多 N 格／防護 +p／速度 -s%；評分 a→b）`, plus why a better-scoring item is never worn.
 ## [2.21.0] - 2026-12-09
 
 The crew work board. Until now every feature picked its own bot with its own "is this bot free?" test (about 110 of

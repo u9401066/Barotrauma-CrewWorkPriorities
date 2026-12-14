@@ -69,7 +69,7 @@ namespace CrewWorkPriorities
             double now = Timing.TotalTime;
             foreach (var c in Character.CharacterList)
             {
-                if (c == null || c.Removed || c.IsDead || !c.IsOnPlayerTeam || !c.IsHuman) { continue; }
+                if (c == null || c.Removed || c.IsDead || !c.OnOurTeam() || !c.IsHuman) { continue; }
                 if (PlayerWatch.IsHuman(c))
                 {
                     if (sb.Length > 0) { sb.Append('\n'); }

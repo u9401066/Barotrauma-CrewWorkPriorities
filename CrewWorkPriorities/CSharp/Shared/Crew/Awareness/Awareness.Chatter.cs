@@ -18,7 +18,7 @@ namespace CrewWorkPriorities
             {
                 if (messageType != ChatMessageType.Order || string.IsNullOrEmpty(message) || !Config.IsAuthority) { return true; }
                 if (Settings.ChatInterval <= 0f && Settings.ChatPerBot <= 0f) { return true; }
-                if (!(__instance.IsBot || saying) || !__instance.IsOnPlayerTeam) { return true; }
+                if (!(__instance.IsBot || saying) || !__instance.OnOurTeam()) { return true; }
                 return AllowLine(__instance, message);
             }
             catch (Exception e) { ModLog.Error("Awareness.Speak", e); return true; }

@@ -19,7 +19,7 @@ There are no unit tests. Use the checks above, the read-only checks in a real ro
 ([`cwp_board check`](docs/TESTING.md#in-your-own-round-cwp_board-check-2210)) and the
 [scenarios on a test server](docs/TESTING.md#live-tests). Never write a test that restates the code's own logic: a check
 compares two independent paths or reads what really happened in the round, and a check that can't fail is removed.
-Since 2.21.1 a round also reports its outcome (`[CWP 回合]`, `[CWP RESULT]`, `[CWP 稽核]`;
+Since 2.21.3 a round also reports its outcome (`[CWP 回合]`, `[CWP RESULT]`, `[CWP 稽核]`;
 [how to read them](docs/TESTING.md#the-round-report-and-the-audit-2211)); `tools/digest.py <log>` summarises a pasted log.
 
 ## Rules
@@ -29,6 +29,8 @@ Since 2.21.1 a round also reports its outcome (`[CWP 回合]`, `[CWP RESULT]`, `
   exceptions to `tools/structure.txt` just to make the check pass.
 - **`Domain` is pure:** plain values only, no game type, no clock or chance (the time is a parameter), no mutable static
   state. `inspect structure` and lint R13 check it.
+- **Our team is `OnOurTeam()`:** vanilla's `IsOnPlayerTeam` is also true for Team2, the crew of Home & Harbor's attack
+  subs. Only `Foundation/Configuration/OurTeam.cs` reads it; lint R14 fails anywhere else (2.21.2/2.21.3).
 - **Work is published, not assigned.** A feature publishes its work on the board (`WorkFeed.Publish`) and gets a bot
   through a lease (the clearing, or its own solver followed by `Leases.Request`). Ask `Roster.Free`/`Roster.WhyNot`
   whether a bot is free, passing the old expression as `legacyFree`; never write a new private "is this bot free" test.
@@ -41,7 +43,7 @@ Since 2.21.1 a round also reports its outcome (`[CWP 回合]`, `[CWP RESULT]`, `
   work nobody else can do; floors are enforced where grants happen, not inside the mind.
 - **Off means the previous version.** Every new behaviour sits behind `WorkBoard.IsOn(kind)` or its own setting, with the
   old path kept; board code in an owner runs inside `WorkBoard.Guard(kind, board, legacy)`. Every new switch is a field
-  that `App/BoardKinds.Legacy.cs` sets for `cwp_board legacy`. A fix to existing behaviour (since 2.21.1) is a switch in
+  that `App/BoardKinds.Legacy.cs` sets for `cwp_board legacy`. A fix to existing behaviour (since 2.21.3) is a switch in
   `Foundation/Configuration/Fixes.<Area>.cs` (`Fixes.X.On`, false in a legacy round by itself), written with its zh-TW
   note on its element in `priorities.xml` (the live check fails otherwise) and listed in the round-start line.
 - **Monitors only read and always name the mechanism.** Report anomalies, counts and samples through `Audit`

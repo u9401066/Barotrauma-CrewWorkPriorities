@@ -51,7 +51,7 @@ namespace CrewWorkPriorities
                 if (item.Removed || item.Illegitimate || !IsBox(item)) { continue; }
                 var root = item.GetRootInventoryOwner();
                 // In a player's or a stranger's hands: not ours to count or move.
-                if (root is Character holder && (!holder.IsBot || holder.IsDead || !holder.IsOnPlayerTeam)) { continue; }
+                if (root is Character holder && (!holder.IsBot || holder.IsDead || !holder.OnOurTeam())) { continue; }
                 if (!WorldState.IsCrewSub(item.Submarine ?? root?.Submarine)) { continue; }
                 bool loaded = InLoader(item);
                 if (item.Condition <= 0f)

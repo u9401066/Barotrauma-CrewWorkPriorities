@@ -86,7 +86,7 @@ namespace CrewWorkPriorities
         {
             outer = null;
             if (room == null || !WorldState.IsSite(room.Submarine) || !Linked(room, bot, out outer, out _) || !outer.IsOpen) { return null; }
-            if (!Character.CharacterList.Any(c => c != bot && !c.IsDead && c.IsHuman && c.IsOnPlayerTeam && c.Submarine == room.Submarine && c.CurrentHull != null)) { return null; }
+            if (!Character.CharacterList.Any(c => c != bot && !c.IsDead && c.IsHuman && c.OnOurTeam() && c.Submarine == room.Submarine && c.CurrentHull != null)) { return null; }
             var door = outer;
             return outer.Item.GetConnectedComponents<Controller>(recursive: true, connectionFilter: c => c.Name is "toggle" or "set_state")
                 .Where(b => b.HasAccess(bot) && b.Item.IsInteractable(bot) && Hull.FindHull(b.Item.WorldPosition, null, useWorldCoordinates: true) == null &&
@@ -133,7 +133,7 @@ namespace CrewWorkPriorities
             }
             state.Since = now;
             // The others first, and nobody in the doorway.
-            if (Character.CharacterList.Any(c => c != bot && !c.Removed && !c.IsDead && c.IsOnPlayerTeam && c.CurrentHull != room && c.CurrentHull == null &&
+            if (Character.CharacterList.Any(c => c != bot && !c.Removed && !c.IsDead && c.OnOurTeam() && c.CurrentHull != room && c.CurrentHull == null &&
                 Vector2.DistanceSquared(c.WorldPosition, outer.Item.WorldPosition) < AirlockClear * AirlockClear)) { return false; }
             var button = DoorControl.FindButton(outer, bot, room);
             if (button == null) { return false; }

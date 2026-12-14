@@ -138,7 +138,7 @@ namespace CrewWorkPriorities
         /// <summary>A crew member by name (exact, then prefix, then contained; ignoring case).</summary>
         private static Character Find(string name)
         {
-            var crew = Character.CharacterList.Where(c => c != null && !c.Removed && c.IsHuman && c.IsOnPlayerTeam).ToList();
+            var crew = Character.CharacterList.Where(c => c != null && !c.Removed && c.IsHuman && c.OnOurTeam()).ToList();
             return crew.FirstOrDefault(c => string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase))
                 ?? crew.FirstOrDefault(c => c.Name != null && c.Name.StartsWith(name, StringComparison.OrdinalIgnoreCase))
                 ?? crew.FirstOrDefault(c => c.Name != null && c.Name.IndexOf(name, StringComparison.OrdinalIgnoreCase) >= 0);

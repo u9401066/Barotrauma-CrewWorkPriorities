@@ -22,6 +22,8 @@ namespace CrewWorkPriorities
         private readonly Item spent;
         private readonly bool battery;
         private readonly float priority;
+        /// <summary>What counts as fresh (%): <see cref="Recharge.FreshCondition"/>, less for a scanner's empty slot with nothing charged (2.21.1).</summary>
+        private readonly float min;
         private AIObjectiveGetItem fetch;
         private AIObjectiveGoTo goTo;
         private Item shelf;
@@ -35,7 +37,8 @@ namespace CrewWorkPriorities
         /// <summary>The spent one was put on a shelf, or offered to the empties (said in the log either way).</summary>
         public bool Returned { get; private set; }
 
-        public AIObjectiveSwapCharge(Character character, AIObjectiveManager objectiveManager, Item gear, Item spent, bool battery, float priority)
+        public AIObjectiveSwapCharge(Character character, AIObjectiveManager objectiveManager, Item gear, Item spent, bool battery, float priority,
+            float min = Recharge.FreshCondition)
             : base(character, objectiveManager, 1f)
         {
             AbandonWhenCannotCompleteSubObjectives = false;
@@ -43,6 +46,7 @@ namespace CrewWorkPriorities
             this.spent = spent;
             this.battery = battery;
             this.priority = priority;
+            this.min = min;
         }
 
         public override float GetPriority()
@@ -62,6 +66,17 @@ namespace CrewWorkPriorities
 
         private void Done() => finished = true;
 
+        /// <summary>
+        /// Someone took the gear before the swap (2.21.1: a player or a medic picking up a spare scanner): no failure, like
+        /// being called away (Recharge retries in a minute), so the gear isn't kept from its new carrier's own swap for 20 minutes.
+        /// </summary>
+        private void Leave(Character holder)
+        {
+            finished = true;
+            Abandon = true;
+            DebugConsole.NewMessage($"[CWP 充電] {character.Name}：{gear.Name} 被 {holder.Name} 拿走了 → 不換了（之後照拿的人的來）", Color.LightBlue);
+        }
+
         private ItemContainer GearContainer => spent == null ? Recharge.CellContainer(gear) ?? gear.GetComponent<ItemContainer>() : gear.GetComponent<ItemContainer>();
 
         public override void Act(float deltaTime)
@@ -76,10 +91,10 @@ namespace CrewWorkPriorities
             // Someone else swapped it, took the gear, or the spent one is gone already; an empty slot someone filled.
             if (spent == null ? HealthScanner.Battery(gear) != null : spent.Removed || spent.Container != gear) { Done(); return; }
             var owner = gear.GetRootInventoryOwner();
-            if (owner is Character holder && holder != character) { Fail("被別人拿走了"); return; }
+            if (owner is Character holder && holder != character) { Leave(holder); return; }
 
             var container = GearContainer;
-            var fresh = character.Inventory.FindItem(i => i != spent && Recharge.IsFreshFor(i, container, battery, character), recursive: true);
+            var fresh = character.Inventory.FindItem(i => i != spent && Recharge.IsFreshFor(i, container, battery, character, min), recursive: true);
             if (fresh == null)
             {
                 if (fetch != null) { return; }
@@ -92,7 +107,7 @@ namespace CrewWorkPriorities
                         AllowStealing = false,
                         SpeakIfFails = false,
                         AllowToFindDivingGear = false,
-                        ItemFilter = i => Recharge.IsFreshFor(i, container, battery, character),
+                        ItemFilter = i => Recharge.IsFreshFor(i, container, battery, character, min),
                         // From a shelf/dock first: that frees the spot the spent one goes to.
                         GetItemPriority = i => Storage.IsRefiller(i.Container, battery) ? 2f : 1f
                     },

@@ -1,4 +1,4 @@
-using Barotrauma;
+﻿using Barotrauma;
 using Barotrauma.Items.Components;
 using Microsoft.Xna.Framework;
 using System;
@@ -22,14 +22,6 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Hazards
     {
-        /// <summary>What an item prefab does to everyone near it, always (null in the cache: nothing).</summary>
-        private sealed class SourceKind
-        {
-            public float Radius, PerSecond;
-            public Identifier Affliction;
-            public string What;
-        }
-
         private const float SourceMargin = 50f;
         private const float RiseMin = 0.5f;
         /// <summary>Not through it for work that can wait: after this long at its edge the trip is given up.</summary>
@@ -40,10 +32,11 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<ItemPrefab, SourceKind> sourceKinds = new Dictionary<ItemPrefab, SourceKind>();
         private static readonly List<(Item Item, SourceKind Kind)> sources = new List<(Item, SourceKind)>();
         private static readonly HashSet<Item> knownSources = new HashSet<Item>();
-        private static readonly Dictionary<Character, float> doses = new Dictionary<Character, float>();
+        /// <summary>Each crewmate's strength of each watched affliction a second ago (2.21.1: per affliction, not only radiation).</summary>
+        private static readonly Dictionary<(Character, Identifier), float> doses = new Dictionary<(Character, Identifier), float>();
         private static readonly Dictionary<string, string> aboardSaid = new Dictionary<string, string>();
-        /// <summary>Seconds in a row each crewmate's radiation has been rising; a place is learned from the third on.</summary>
-        private static readonly Dictionary<Character, int> streaks = new Dictionary<Character, int>();
+        /// <summary>Seconds in a row each crewmate's affliction has been rising; a place is learned (radiation only) from the third on.</summary>
+        private static readonly Dictionary<(Character, Identifier), int> streaks = new Dictionary<(Character, Identifier), int>();
         private const int LearnedStreak = 3;
         private static readonly Identifier Radiation = "radiationsickness".ToIdentifier();
         private static double nextSourceList;
@@ -67,6 +60,7 @@ namespace CrewWorkPriorities
             sourceKinds.Clear();
             sources.Clear();
             knownSources.Clear();
+            sourceItems.Clear();
             doses.Clear();
             streaks.Clear();
             aboardSaid.Clear();
@@ -76,32 +70,6 @@ namespace CrewWorkPriorities
 
         /// <summary>Radiation sickness on them now.</summary>
         internal static float Dose(Character c) => c?.CharacterHealth?.GetAfflictionStrengthByIdentifier(Radiation, allowLimbAfflictions: false) ?? 0f;
-
-        /// <summary>
-        /// The prefab's own effect on everyone near it wherever it is: an Always effect on nearby characters, without
-        /// conditions, that gives radiation sickness (per second: an interval's dose spread over it).
-        /// </summary>
-        private static SourceKind KindOf(Item item)
-        {
-            if (testSources.Count > 0 && testSources.TryGetValue(item, out var test)) { return test; }
-            if (sourceKinds.TryGetValue(item.Prefab, out var kind)) { return kind; }
-            foreach (var component in item.Components)
-            {
-                if (component.statusEffectLists == null || !component.statusEffectLists.TryGetValue(ActionType.Always, out var effects)) { continue; }
-                foreach (var e in effects)
-                {
-                    if (!e.HasTargetType(StatusEffect.TargetType.NearbyCharacters) || e.Range <= 0f || e.HasConditions) { continue; }
-                    var harm = e.Afflictions.FirstOrDefault(a => a?.Prefab != null && a.Strength > 0f && a.Identifier == Radiation);
-                    if (harm == null) { continue; }
-                    float rate = SourceRate(harm.Strength, e.Interval, e.disableDeltaTime);
-                    if (kind == null || rate > kind.PerSecond)
-                    {
-                        kind = new SourceKind { Radius = Math.Min(e.Range, MaxRadius), PerSecond = rate, Affliction = harm.Identifier, What = harm.Prefab.Name.Value };
-                    }
-                }
-            }
-            return sourceKinds[item.Prefab] = kind;
-        }
 
         /// <summary>Per second (pure): a dose every interval, or the strength each second.</summary>
         internal static float SourceRate(float strength, float interval, bool wholeDose) =>
@@ -118,50 +86,62 @@ namespace CrewWorkPriorities
             {
                 nextSourceList = now + ListInterval;
                 sources.Clear();
+                sourceItems.Clear();
                 foreach (var item in Item.ItemList)
                 {
-                    if (item.Removed || item.Condition <= 0f || KindOf(item) is not SourceKind kind || !HomeScope.IsHome(SubOf(item))) { continue; }
+                    // 2.21.1: one in a container that stops it (a Containment Toolbox) isn't a source while it stays there.
+                    if (item.Removed || item.Condition <= 0f || KindOf(item) is not SourceKind kind || !Emitting(item, kind) || !HomeScope.IsHome(SubOf(item))) { continue; }
                     sources.Add((item, kind));
+                    sourceItems.Add(item);
                 }
                 knownSources.RemoveWhere(i => i.Removed || i.Condition <= 0f);
             }
-            // Whose radiation went up over the last second, aboard.
-            var rising = new List<(Character Who, float Rise)>();
+            // Whose radiation (2.21.1: or what a known source gives, or the harm it leads to) went up over the last second, aboard.
+            var watched = new HashSet<Identifier> { Radiation };
+            foreach (var (_, k) in sources) { watched.Add(k.Affliction); if (!k.Harm.IsEmpty) { watched.Add(k.Harm); } }
+            // Only a harm (the latex burn), not what a source gives directly: from 1 a second (its marker may have been missed between samples).
+            var harmsOnly = new HashSet<Identifier>(sources.Select(p => p.Kind.Harm).Where(h => !h.IsEmpty).Except(sources.Select(p => p.Kind.Affliction)));
+            var rising = new List<(Character Who, Identifier What, float Rise)>();
             foreach (var c in crew)
             {
-                float dose = Dose(c);
-                float rise = doses.TryGetValue(c, out float before) ? dose - before : 0f;
-                doses[c] = dose;
-                // In a row: one scan with Neurotrauma's health scanner gives 1.5 at once, a source goes on.
-                streaks[c] = rise >= RiseMin ? streaks.GetValueOrDefault(c) + 1 : 0;
-                if (rise >= RiseMin && HomeScope.IsHome(c.Submarine)) { rising.Add((c, rise)); }
+                foreach (var id in watched)
+                {
+                    float dose = id == Radiation ? Dose(c) : Strength(c, id);
+                    float rise = doses.TryGetValue((c, id), out float before) ? dose - before : 0f;
+                    doses[(c, id)] = dose;
+                    // In a row: one scan with Neurotrauma's health scanner gives 1.5 at once, a source goes on.
+                    bool up = rise >= (harmsOnly.Contains(id) ? 1f : RiseMin);
+                    streaks[(c, id)] = up ? streaks.GetValueOrDefault((c, id)) + 1 : 0;
+                    if (up && HomeScope.IsHome(c.Submarine)) { rising.Add((c, id, rise)); }
+                }
             }
             foreach (var (item, kind) in sources)
             {
-                if (item.Removed || item.Condition <= 0f || SubOf(item) is not Submarine sub || !HomeScope.IsHome(sub)) { continue; }
+                if (item.Removed || item.Condition <= 0f || !Emitting(item, kind) || SubOf(item) is not Submarine sub || !HomeScope.IsHome(sub)) { continue; }
                 Vector2 at = item.WorldPosition;
                 float reach = kind.Radius + SourceMargin;
                 if (!knownSources.Contains(item))
                 {
-                    var hit = rising.FirstOrDefault(r => Vector2.DistanceSquared(r.Who.WorldPosition, at) < reach * reach);
+                    var hit = rising.FirstOrDefault(r => (r.What == kind.Affliction || r.What == kind.Harm) && Vector2.DistanceSquared(r.Who.WorldPosition, at) < reach * reach);
                     if (hit.Who == null) { continue; }
                     knownSources.Add(item);
                     sourcesFound++;
-                    DebugConsole.NewMessage($"[CWP 危害] 找到輻射來源：{Where(item)}的 {item.Name}（{hit.Who.Name} 在 {Vector2.Distance(hit.Who.WorldPosition, at) / 100f:0.#} 公尺內，{kind.What} +{hit.Rise:0.#}／秒；物品效果：{kind.Radius / 100f:0.##} 公尺內每秒 +{kind.PerSecond:0.#}）", Color.Orange);
+                    DebugConsole.NewMessage($"[CWP 危害] 找到{(kind.Affliction == Radiation ? "輻射" : "傷人的")}來源：{Where(item)}的 {item.Name}（{hit.Who.Name} 在 {Vector2.Distance(hit.Who.WorldPosition, at) / 100f:0.#} 公尺內，{AfflictionName(hit.What)} +{hit.Rise:0.#}／秒；物品效果：{kind.Radius / 100f:0.##} 公尺內每秒 {kind.What} +{kind.PerSecond:0.#}" +
+                        $"{(kind.ShieldTags.Length > 0 ? $"；放進 {(kind.Shields.Length > 0 ? kind.Shields : string.Join("、", kind.ShieldTags))} 就擋得住" : "")}）", Color.Orange);
                 }
-                var affliction = kind.Affliction;
+                var found = kind;
                 hazards.Add(new Hazard
                 {
                     Key = $"src{item.ID}", Reason = $"{item.Name}（{kind.What}）", Site = sub, Local = at - sub.Position, Radius = reach, Aboard = true, Source = item,
-                    For = c => !Shielded(c, affliction)
+                    For = c => !Shielded(c, found.Affliction) && !Guarded(c, found)
                 });
             }
             // A rise nothing known explains: something there does it (kept clear of for a while, as in a wreck).
             if (Settings.Learn)
             {
-                foreach (var (c, rise) in rising)
+                foreach (var (c, what, rise) in rising)
                 {
-                    if (rise < LearnedStep || streaks.GetValueOrDefault(c) < LearnedStreak || hazards.Any(h => h.Aboard && Vector2.DistanceSquared(h.World, c.WorldPosition) < (h.Radius + 100f) * (h.Radius + 100f))) { continue; }
+                    if (what != Radiation || rise < LearnedStep || streaks.GetValueOrDefault((c, Radiation)) < LearnedStreak || hazards.Any(h => h.Aboard && Vector2.DistanceSquared(h.World, c.WorldPosition) < (h.Radius + 100f) * (h.Radius + 100f))) { continue; }
                     // Neurotrauma's scanner gives the one scanned a point at a time; a hit from a weapon comes with an enemy.
                     if (c.CurrentHull == null || RearAid.EnemyNear(c)) { continue; }
                     var hazard = new Hazard
@@ -179,7 +159,7 @@ namespace CrewWorkPriorities
                 Announce(h, crew);
                 foreach (var c in crew) { Leave(c, h); }
             }
-            foreach (var gone in doses.Keys.Where(c => c.Removed || c.IsDead).ToList()) { doses.Remove(gone); streaks.Remove(gone); }
+            foreach (var gone in doses.Keys.Where(k => k.Item1.Removed || k.Item1.IsDead).ToList()) { doses.Remove(gone); streaks.Remove(gone); }
         }
 
         /// <summary>"工程艙 大型鋼櫃 裡" or "X 身上" for where a source is.</summary>
@@ -200,9 +180,10 @@ namespace CrewWorkPriorities
             if (bot == null) { return; }
             aboardSaid[h.Key] = where;
             found++;
-            string text = h.Source != null
-                ? $"注意！{where}的{h.Source.Name}一直在放輻射（{(h.Radius - SourceMargin) / 100f:0.##} 公尺內都照得到，隔著櫃子也一樣）：我們不靠近，請把它拆解或丟出船外！"
-                : $"注意！{where}有不明的輻射來源，先別靠近！";
+            string text = h.Source == null ? $"注意！{where}有不明的輻射來源，先別靠近！"
+                : !Settings.Emitters || KindOf(h.Source) is not SourceKind kind ? $"注意！{where}的{h.Source.Name}一直在放輻射（{(h.Radius - SourceMargin) / 100f:0.##} 公尺內都照得到，隔著櫃子也一樣）：我們不靠近，請把它拆解或丟出船外！"
+                : $"注意！{where}的{h.Source.Name}會讓 {(h.Radius - SourceMargin) / 100f:0.##} 公尺內的人得到{kind.What}（隔著櫃子、箱子也一樣）：" +
+                  (kind.ShieldTags.Length > 0 ? $"請放進 {(kind.Shields.Length > 0 ? kind.Shields : string.Join("、", kind.ShieldTags))}，或丟出船外、拆解！" : "請把它拆解或丟出船外！");
             DebugConsole.NewMessage($"[CWP 危害] {bot.Name} 通報：{text}", Color.Orange);
             Speech.Say(bot, Talk.Alert, Topic.Damage, text, $"cwpradsource{h.Key}", 120f, crew: true);
         }
@@ -211,7 +192,7 @@ namespace CrewWorkPriorities
         private static void Leave(Character c, Hazard h)
         {
             if (!Config.IsManagedBot(c) || c.IsIncapacitated || c.AIController is not HumanAIController ai || c.Submarine != h.Site) { return; }
-            if ((h.For != null && !h.For(c)) || !h.Covers(c.WorldPosition, c.CurrentHull) || Justified(c, out _)) { return; }
+            if ((h.For != null && !h.For(c)) || !h.Covers(c.WorldPosition, c.CurrentHull) || Justified(c, out _, h)) { return; }
             if (ai.ObjectiveManager.Objectives.Any(o => o is AIObjectiveLeaveHazard)) { return; }
             ai.ObjectiveManager.AddObjective(new AIObjectiveLeaveHazard(c, ai.ObjectiveManager));
             left++;
@@ -224,26 +205,31 @@ namespace CrewWorkPriorities
             if (!Settings.Enabled || !Settings.Aboard || hazards.Count == 0) { return false; }
             foreach (var h in hazards)
             {
-                if (h.Aboard && (h.For == null || h.For(bot)) && h.Site == bot.Submarine && h.Covers(bot.WorldPosition, bot.CurrentHull)) { return !Justified(bot, out _); }
+                if (h.Aboard && (h.For == null || h.For(bot)) && h.Site == bot.Submarine && h.Covers(bot.WorldPosition, bot.CurrentHull)) { return !Justified(bot, out _, h); }
             }
             return false;
         }
 
         /// <summary>
         /// A reason with a clock to go into (or stay in) an aboard hazard: a player's order, getting to safety, and for a
-        /// bot below <see cref="Settings.Dose"/>: a fire, a fight, someone down, damage control in a crisis.
+        /// bot below <see cref="Settings.Dose"/>: a fire, a fight, someone down, damage control in a crisis. 2.21.1 (with
+        /// &lt;Hazards emitters&gt; and the hazard known): the dose is what that source gives and its harm, and someone down
+        /// is a reason only when the patient is in its reach (to drag out), never to fetch medicine from there.
         /// </summary>
-        internal static bool Justified(Character bot, out string why)
+        internal static bool Justified(Character bot, out string why, Hazard h = null)
         {
             why = null;
             if (bot.AIController is not HumanAIController ai) { return false; }
             var manager = ai.ObjectiveManager;
             var current = manager.CurrentObjective;
-            bool rescue = current is AIObjectiveRescueAll && MedicDuty.RescueTarget(ai) is Character patient && patient != bot && (patient.IsIncapacitated || Triage.Urgent(patient));
+            bool rescue = current is AIObjectiveRescueAll && MedicDuty.RescueTarget(ai) is Character patient && patient != bot && (patient.IsIncapacitated || Triage.Urgent(patient)) &&
+                (!Settings.Emitters || h == null || h.Covers(patient.WorldPosition, patient.CurrentHull));
+            var kind = Settings.Emitters && h?.Source != null ? KindOf(h.Source) : null;
+            float dose = kind == null || kind.Affliction == Radiation ? Dose(bot) : Worst(bot, kind.Affliction) + Worst(bot, kind.Harm);
             why = Reason(current != null && manager.IsOrder(current), current is AIObjectiveFindSafety || FireSafety.Escaping(bot) || Meltdown.Evacuating(bot),
                 current is AIObjectiveExtinguishFires || current is AIObjectiveExtinguishFire, current is AIObjectiveCombat || current is AIObjectiveFightIntruders, rescue,
                 DamageControl.Level >= 2 && (current is AIObjectiveFixLeaks || current is AIObjectiveRepairItems || current is AIObjectivePumpWater || current is AIObjectiveOperateItem),
-                Dose(bot), Settings.Dose);
+                dose, Settings.Dose);
             return why != null;
         }
 
@@ -292,6 +278,6 @@ namespace CrewWorkPriorities
         }
 
         private static string AboardSummary() =>
-            !Settings.Aboard ? "｜船上：關閉" : $"｜船上的輻射來源 {sources.Count} 個（已知 {knownSources.Count}；找到 {sourcesFound} 次、放棄進去 {tripsDropped} 趟、叫出來 {left} 次；輻射病 {Settings.Dose:0} 以上不進去）";
+            !Settings.Aboard ? "｜船上：關閉" : $"｜船上的{(Settings.Emitters ? "傷人" : "輻射")}來源 {sources.Count} 個（已知 {knownSources.Count}；找到 {sourcesFound} 次、放棄進去 {tripsDropped} 趟、叫出來 {left} 次；輻射病 {Settings.Dose:0} 以上不進去）";
     }
 }

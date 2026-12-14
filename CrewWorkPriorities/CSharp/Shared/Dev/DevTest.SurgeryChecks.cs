@@ -187,7 +187,7 @@ namespace CrewWorkPriorities
             BedReasonChecks(p, t, stations);
             BedAirwayChecks(p, t, stations);
             Check($"{p.Name}：我方 bot 可以移動", Surgery.MayMove(p));
-            var npc = Character.CharacterList.FirstOrDefault(c => c.IsHuman && !c.IsDead && !c.IsOnPlayerTeam && !Passengers.IsPassenger(c));
+            var npc = Character.CharacterList.FirstOrDefault(c => c.IsHuman && !c.IsDead && !c.OnOurTeam() && !Passengers.IsPassenger(c));
             if (npc != null) { Check($"別隊的 {npc.Name}：不移動", !Surgery.MayMove(npc)); }
             else { Log("略過「別隊的人不移動」：這一局沒有別隊的人", Color.Orange); }
             Log("略過「玩家不移動」：測試伺服器上沒有玩家（規則是 Patients.IsPlayerPatient）", Color.Orange);

@@ -1,7 +1,7 @@
 // contract 2.21.1 (base commit). Owner after fan-out: Q4 medical. <CareFixes> in priorities.xml (written by the base).
 namespace CrewWorkPriorities
 {
-    /// <summary>&lt;CareFixes&gt;: the 2.21.1 fixes of care (penalties only for no-shows, surgery and lending through the roster, the bed's range).</summary>
+    /// <summary>&lt;CareFixes&gt;: the 2.21.3 fixes of care (penalties only for no-shows, surgery and lending through the roster, the bed's range).</summary>
     internal static partial class Fixes
     {
         /// <summary>treatbackoff (T): the 20 s "took it and didn't come" back-off only when the holder really didn't come (not a reflex, an order or a preemption).</summary>

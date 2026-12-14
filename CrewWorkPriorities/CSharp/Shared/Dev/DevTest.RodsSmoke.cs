@@ -31,7 +31,7 @@ namespace CrewWorkPriorities
             var reactors = Item.ItemList.Where(i => !i.Removed && !WorldState.IsDecor(i) && i.GetComponent<Reactor>() != null && i.GetComponent<ItemContainer>()?.Inventory != null &&
                 (WorldState.IsCrewSub(i.Submarine) || (HomeScope.Station != null && i.Submarine == HomeScope.Station))).ToList();
             var rods = Item.ItemList.Where(i => !i.Removed && i.HasTag(ReactorFuel.FuelTag) && (HomeScope.PlaceOf(i.Submarine) != HomePlace.Away ||
-                i.GetRootInventoryOwner() is Character c && c.IsOnPlayerTeam)).ToList();
+                i.GetRootInventoryOwner() is Character c && c.OnOurTeam())).ToList();
             Log($"燃料棒冒煙：反應爐 {reactors.Count} 座、燃料棒 {rods.Count} 根｜leftovers={ReactorFuel.Settings.Leftovers} burndown={ReactorFuel.Settings.BurnDown} " +
                 $"burnup={ReactorFuel.Settings.BurnUp} putaway={ReactorFuel.Settings.PutAway} balance={ReactorFuel.Settings.Balance} fresh={ReactorFuel.Settings.Fresh:0} " +
                 $"minleft={ReactorFuel.Settings.MinLeft:0.#} lead={ReactorFuel.Settings.Lead:0} low={ReactorFuel.Settings.Low:0}");

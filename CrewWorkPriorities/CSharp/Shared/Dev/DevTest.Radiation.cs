@@ -150,7 +150,7 @@ namespace CrewWorkPriorities
             Vector2 at = run.Source.WorldPosition;
             bool In(Character c) => !c.Removed && !c.IsDead && Vector2.DistanceSquared(c.WorldPosition, at) < TestRadius * TestRadius;
             // The harness is the source: everyone of ours in its reach gets the dose.
-            foreach (var c in Character.CharacterList.Where(c => c.IsHuman && c.IsOnPlayerTeam && In(c)).ToList()) { Hurt(c, "radiationsickness", 2f); }
+            foreach (var c in Character.CharacterList.Where(c => c.IsHuman && c.OnOurTeam() && In(c)).ToList()) { Hurt(c, "radiationsickness", 2f); }
             bool known = Hazards.TestKnown(run.Source);
             if (known && run.Found < 0) { run.Found = sec; }
             // Counted from five seconds after it was found (time to get out).

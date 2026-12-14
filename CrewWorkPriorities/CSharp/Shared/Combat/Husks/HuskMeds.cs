@@ -157,12 +157,12 @@ namespace CrewWorkPriorities
         {
             foreach (var husk in Character.CharacterList)
             {
-                if (husk.Removed || husk.IsDead || husk.IsOnPlayerTeam || !Husks.IsHusk(husk)) { continue; }
+                if (husk.Removed || husk.IsDead || husk.OnOurTeam() || !Husks.IsHusk(husk)) { continue; }
                 if (HomeScope.IsAtHome(husk)) { return true; }
                 if (Vector2.DistanceSquared(husk.WorldPosition, mainSub.WorldPosition) < ThreatRange * ThreatRange) { return true; }
                 foreach (var c in Character.CharacterList)
                 {
-                    if (!c.IsHuman || !c.IsOnPlayerTeam || c.IsDead) { continue; }
+                    if (!c.IsHuman || !c.OnOurTeam() || c.IsDead) { continue; }
                     if (Vector2.DistanceSquared(husk.WorldPosition, c.WorldPosition) < CrewThreatRange * CrewThreatRange) { return true; }
                 }
             }
@@ -178,7 +178,7 @@ namespace CrewWorkPriorities
             }
             foreach (var husk in Character.CharacterList)
             {
-                if (husk.Removed || husk.IsDead || husk.IsOnPlayerTeam || !Husks.IsHusk(husk) || Husks.IsDown(husk)) { continue; }
+                if (husk.Removed || husk.IsDead || husk.OnOurTeam() || !Husks.IsHusk(husk) || Husks.IsDown(husk)) { continue; }
                 if (Vector2.DistanceSquared(husk.WorldPosition, c.WorldPosition) < ContactRange * ContactRange) { return true; }
             }
             return false;
@@ -190,7 +190,7 @@ namespace CrewWorkPriorities
             var list = new List<Need>();
             foreach (var c in Character.CharacterList)
             {
-                if (c.Removed || c.IsDead || !c.IsHuman || !c.IsOnPlayerTeam || c.CharacterHealth == null) { continue; }
+                if (c.Removed || c.IsDead || !c.IsHuman || !c.OnOurTeam() || c.CharacterHealth == null) { continue; }
                 float infection = Husks.Strength(c, out var prefab);
                 float active = prefab?.ActiveThreshold ?? ActiveDefault;
                 float resistance = ResistanceOf(c);

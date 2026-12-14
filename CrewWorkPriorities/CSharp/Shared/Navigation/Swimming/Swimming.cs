@@ -154,7 +154,7 @@ namespace CrewWorkPriorities
             {
                 // Clients run the same rule for crew bots so their animation matches the server's.
                 var c = __instance.Character;
-                if (c == null || c.IsDead || c.IsPlayer || c.IsClimbing || !Config.Enabled || c.AIController is not HumanAIController || !c.IsOnPlayerTeam) { return; }
+                if (c == null || c.IsDead || c.IsPlayer || c.IsClimbing || !Config.Enabled || c.AIController is not HumanAIController || !c.OnOurTeam()) { return; }
                 var collider = __instance.Collider;
                 if (collider == null) { return; }
                 float surface = ConvertUnits.ToSimUnits(___currentHull.Surface);

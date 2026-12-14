@@ -42,7 +42,7 @@ namespace CrewWorkPriorities
             try
             {
                 if (sending || identifier.IsEmpty || string.IsNullOrEmpty(message) || !Config.IsAuthority) { return true; }
-                if (__instance == null || !__instance.IsBot || !__instance.IsOnPlayerTeam || __instance.SpeechImpediment >= 100f) { return true; }
+                if (__instance == null || !__instance.IsBot || !__instance.OnOurTeam() || __instance.SpeechImpediment >= 100f) { return true; }
                 string id = identifier.Value;
                 // Whoever made the kill says what it was and how far off.
                 if (Replaced(id))

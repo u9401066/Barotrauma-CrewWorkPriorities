@@ -97,7 +97,7 @@ namespace CrewWorkPriorities
             {
                 keptAt = now;
                 keptForPlayers.Clear();
-                int players = Character.CharacterList.Count(c => !c.IsBot && c.IsHuman && c.IsOnPlayerTeam && !c.IsDead && c.Submarine != null &&
+                int players = Character.CharacterList.Count(c => !c.IsBot && c.IsHuman && c.OnOurTeam() && !c.IsDead && c.Submarine != null &&
                     HomeScope.IsHome(c.Submarine) && !HumanAIController.HasDivingSuit(c, 0f, requireOxygenTank: false, requireSuitablePressureProtection: false));
                 if (players > 0)
                 {

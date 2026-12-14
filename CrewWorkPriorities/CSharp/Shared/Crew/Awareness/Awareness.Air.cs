@@ -58,7 +58,7 @@ namespace CrewWorkPriorities
             foreach (var c in Character.CharacterList)
             {
                 if (c.Removed || c.IsDead || !c.IsHuman || !c.NeedsAir) { continue; }
-                bool crewMember = c.IsOnPlayerTeam;
+                bool crewMember = c.OnOurTeam();
                 if (!crewMember && !HomeScope.IsDweller(c)) { continue; }
                 var hull = HomeScope.RoomOf(c);
                 if (hull == null || !HomeScope.IsLifeHome(hull.Submarine)) { continue; }

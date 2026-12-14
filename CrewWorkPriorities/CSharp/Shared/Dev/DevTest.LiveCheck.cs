@@ -59,7 +59,8 @@ namespace CrewWorkPriorities
                 Group("顧爐", FuelWardenSmoke, none, failed);
                 Group("遠射", () => ReachSmoke(sub), none, failed);
                 Group("安全拆解", EmptiesLiveSmoke, none, failed);
-                Group("2.21.1 修正", FixesSmoke, none, failed);
+                Group("2.21.3 修正", FixesSmoke, none, failed);
+                Group("醫藥", MedicineSmoke, none, failed); // 2.21.1 醫療 hotfix: every harmful affliction's treatments, on this round's content (DevTest.MedicineSmoke)
             }
             finally
             {

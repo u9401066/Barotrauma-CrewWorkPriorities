@@ -25,10 +25,15 @@ namespace CrewWorkPriorities
         /// <summary>Weapons this is ammo for.</summary>
         public readonly List<ItemPrefab> AmmoFor = new List<ItemPrefab>();
         public bool Diving, Oxygen, WeldingFuel, Battery, TurretAmmo, Recyclable, Container;
+        /// <summary>
+        /// 2.21.1: by itself it hurts whoever is near it (an Always, OnContained or OnNotContained effect on nearby characters
+        /// that gives a harm: Enhanced Armaments' Ignis Latex Canister, tagged medical). Never medicine, whatever its tags say.
+        /// </summary>
+        public bool Emits;
         /// <summary>Bags: slots, general-purpose ones in full.</summary>
         public float BagSlots;
 
-        public bool IsMedicine => Treats.Values.Any(v => v > 0f) || Grants.Count > 0 && Prefab.Tags.Contains(Medical);
+        public bool IsMedicine => !Emits && (Treats.Values.Any(v => v > 0f) || Grants.Count > 0 && Prefab.Tags.Contains(Medical));
         private static readonly Identifier Medical = "medical".ToIdentifier();
 
         /// <summary>How well it treats any of these afflictions (ids or types), the way vanilla sums id and type.</summary>

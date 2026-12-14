@@ -86,7 +86,7 @@ namespace CrewWorkPriorities
             wasDocked = docked;
             foreach (var c in Character.CharacterList)
             {
-                if (!c.IsHuman || !c.IsOnPlayerTeam || c.IsDead || c.Removed || c.CurrentHull is not Hull hull) { continue; }
+                if (!c.IsHuman || !c.OnOurTeam() || c.IsDead || c.Removed || c.CurrentHull is not Hull hull) { continue; }
                 if (HomeScope.IsHome(hull.Submarine)) { seenRooms.Add(hull); }
             }
         }

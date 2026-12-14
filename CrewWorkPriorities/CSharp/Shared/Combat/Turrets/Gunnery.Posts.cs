@@ -183,7 +183,7 @@ namespace CrewWorkPriorities
         /// <summary>Someone of ours is down, badly hurt, or unfit by Neurotrauma's signs (a passenger or dweller in our care: urgent): the medic's work.</summary>
         private static bool SeriousPatient() =>
             Character.CharacterList.Any(c => c.IsHuman && !c.Removed && !c.IsDead && Patients.CareOf(c) != CareLevel.None &&
-                (c.IsOnPlayerTeam ? c.IsIncapacitated || Casualty.IsWounded(c) || Triage.Serious(c) : Patients.IsUrgent(c)));
+                (c.OnOurTeam() ? c.IsIncapacitated || Casualty.IsWounded(c) || Triage.Serious(c) : Patients.IsUrgent(c)));
 
         /// <summary>A medic takes a turret only on a crew with no other hands at all, and never with a serious patient waiting. Checked by cwp:selftest.</summary>
         internal static bool MedicMayMan(int otherHands, bool seriousPatient) => otherHands == 0 && !seriousPatient;

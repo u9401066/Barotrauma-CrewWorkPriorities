@@ -90,8 +90,8 @@ namespace CrewWorkPriorities
             if (words.Count < 2) { return "[CWP 性格] 用法：cwp_board trait <名字> <特質|clear>（本回合有效，不改存檔）"; }
             string id = words[words.Count - 1];
             string name = string.Join(" ", words.Take(words.Count - 1));
-            var who = Character.CharacterList.FirstOrDefault(c => c.IsHuman && c.IsOnPlayerTeam && string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase))
-                ?? Character.CharacterList.FirstOrDefault(c => c.IsHuman && c.IsOnPlayerTeam && c.Name != null && c.Name.StartsWith(name, StringComparison.OrdinalIgnoreCase));
+            var who = Character.CharacterList.FirstOrDefault(c => c.IsHuman && c.OnOurTeam() && string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase))
+                ?? Character.CharacterList.FirstOrDefault(c => c.IsHuman && c.OnOurTeam() && c.Name != null && c.Name.StartsWith(name, StringComparison.OrdinalIgnoreCase));
             if (who == null) { return $"[CWP 性格] 找不到船員「{name}」"; }
             if (id.Equals("clear", StringComparison.OrdinalIgnoreCase))
             {

@@ -180,7 +180,7 @@ namespace CrewWorkPriorities
         /// </summary>
         public static bool IsAble(Character c) =>
             // 1.15: a hand can be lost alive; with none left (or cuffed) nothing can be done.
-            c != null && !c.Removed && !c.IsDead && c.IsOnPlayerTeam && !c.IsUnconscious && !c.IsIncapacitated && !c.BothHandsDisabled;
+            c != null && !c.Removed && !c.IsDead && c.OnOurTeam() && !c.IsUnconscious && !c.IsIncapacitated && !c.BothHandsDisabled;
 
         /// <summary>
         /// Vanilla 1.15's hand rule for objectives: ones needing both hands (first aid, leaks, fires, carrying) refuse a

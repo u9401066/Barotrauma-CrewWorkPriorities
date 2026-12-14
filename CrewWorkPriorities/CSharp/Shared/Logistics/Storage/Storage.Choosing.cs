@@ -183,7 +183,7 @@ namespace CrewWorkPriorities
         /// <summary>A line when vanilla's own search is left to find a container (once a minute per item; ours only).</summary>
         private static void HandBack(Character character, Item item, string why)
         {
-            if (character == null || item == null || !character.IsOnPlayerTeam || character.IsPlayer) { return; }
+            if (character == null || item == null || !character.OnOurTeam() || character.IsPlayer) { return; }
             double now = Timing.TotalTime;
             if (handedBack.TryGetValue(item, out double last) && now - last < DecisionLogHold) { return; }
             if (handedBack.Count > 512) { handedBack.Clear(); }

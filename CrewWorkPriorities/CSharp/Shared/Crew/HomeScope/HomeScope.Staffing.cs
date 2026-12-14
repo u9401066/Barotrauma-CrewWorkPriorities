@@ -107,7 +107,7 @@ namespace CrewWorkPriorities
             RefreshSubRepairs(targeted, now);
             subLeaks = Gap.GapList.Any(g => ShipFacts.IsLeak(g) && Awareness.Known(Awareness.Kind.Breach, g));
             // A known patient aboard (the crew's, down or below the care threshold): the station's ordinary patients wait.
-            subPatients = Character.CharacterList.Any(c => c.IsHuman && c.IsOnPlayerTeam && !c.IsDead && !c.Removed && WorldState.IsAboard(c, mainSub) &&
+            subPatients = Character.CharacterList.Any(c => c.IsHuman && c.OnOurTeam() && !c.IsDead && !c.Removed && WorldState.IsAboard(c, mainSub) &&
                 (c.IsIncapacitated || AIObjectiveRescueAll.GetVitalityFactor(c) < Awareness.CareThreshold(c)) && Awareness.Known(Awareness.Kind.Patient, c));
         }
 

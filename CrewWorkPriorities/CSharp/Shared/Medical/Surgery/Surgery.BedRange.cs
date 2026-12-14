@@ -67,14 +67,16 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Within the grace: a downed patient out of the bed's range, nobody else holding them, the surgeon next to them and
-        /// not on a ladder: it takes hold of them (and steps toward the bed: <see cref="PullStep"/>).
+        /// not on a ladder: it takes hold of them (and steps toward the bed: <see cref="PullStep"/>). Never one who may not be
+        /// moved (2.21.3 merge: a player operated on by 2.21.2's &lt;Surgery players&gt; is never moved, only operated on where
+        /// they are; out of range they get the grace and then the abort).
         /// </summary>
         private static void Pull(Op op)
         {
             var p = op.Patient;
             var m = op.Hands;
             var bed = BedOf(p);
-            if (bed == null || m == null || !p.IsIncapacitated || Kept(p, bed) || m.IsClimbing || !Near(m, p) || (p.SelectedBy != null && p.SelectedBy != m)) { return; }
+            if (bed == null || m == null || !p.IsIncapacitated || !MayMove(p) || Kept(p, bed) || m.IsClimbing || !Near(m, p) || (p.SelectedBy != null && p.SelectedBy != m)) { return; }
             if (!bedPulls.TryGetValue(op, out var was) || was.Holder != m)
             {
                 if (was.Holder != null) { EndPull(op); }

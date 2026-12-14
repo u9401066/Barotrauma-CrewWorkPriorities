@@ -16,7 +16,7 @@ namespace CrewWorkPriorities
             {
                 if (!IsAntibiotic(item) || item.Illegitimate) { continue; }
                 var root = item.GetRootInventoryOwner();
-                if (root is Character holder) { if (holder.IsBot && holder.IsOnPlayerTeam && !holder.IsDead) { count++; } continue; }
+                if (root is Character holder) { if (holder.IsBot && holder.OnOurTeam() && !holder.IsDead) { count++; } continue; }
                 if (WorldState.IsCrewSub(item.Submarine ?? root?.Submarine)) { count++; }
             }
             return count;

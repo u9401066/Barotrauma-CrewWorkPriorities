@@ -88,8 +88,8 @@ unknown elements and attributes.
 **Less talking** (`off`, `quiet`, `normal` or `chatty`). Change `level` in the existing `<Speech>` line.
 
 **Back to 2.20.7** if something new in 2.21 misbehaves: `cwp_board legacy` in the console puts all of it back for
-this round, the 2.21.1 fixes included. For good, use the switch of that part (the notes under `======== 2.21.0 ========`
-and `======== 2.21.1 ========` list them; a 2.21.1 fix is an attribute of `<HandoverFixes>`, `<DamageFixes>`,
+this round, the 2.21.3 fixes included. For good, use the switch of that part (the notes under `======== 2.21.0 ========`
+and `======== 2.21.3 ========` list them; a 2.21.3 fix is an attribute of `<HandoverFixes>`, `<DamageFixes>`,
 `<KnowingFixes>`, `<CareFixes>`, `<MindFixes>` or `<StationFixes>`, `false` = 2.21.0); for the work board itself:
 
 ```xml
@@ -115,7 +115,7 @@ of replacing them. For a job from a mod, add a `<Job>` line. If CWP gets a modde
 
 | Command | What it shows |
 | --- | --- |
-| `cwp_status` | What each bot is doing and will do next, what it's carrying, jobs nobody covers, whether every feature is working, and the audit of this round (2.21.1) |
+| `cwp_status` | What each bot is doing and will do next, what it's carrying, jobs nobody covers, whether every feature is working, and the audit of this round (2.21.3) |
 | `cwp_board` | The work board: open tasks, who holds what, what can't be covered. `who` (each member: trait, stress, now, next), `why <name>` (with why each lease ended), `log [n]`, `check` (the 2.21 checks in your round, read-only; also run once about 60 s into each round and again at its end), `on`/`off`/`shadow [kind]` and `legacy` (back to 2.20.7, this round only), `minds` (strength and what personality cost this round), `minds <0..1>`, `trait <name> <trait>`, `dump` |
 | `cwp_compat` | Which other mods (C# and Lua) change the same game methods |
 | `cwp_medical` | What CWP knows about every affliction (vanilla and mods): what treats it, where that knowledge comes from, and what it can't treat yet. The full list goes to `medical.txt`. Treatments that a mod keeps in its code (Neurotrauma's casts, surgery…) are added in `medical.xml`. |
@@ -177,10 +177,10 @@ Details: [ARCHITECTURE](docs/ARCHITECTURE.md).
 - **In play:** mostly in a hosted campaign with about 70 mods. Player reports have led to many of the fixes.
 - **In your own round (2.21.0):** `cwp_board check` runs the read-only checks of the work board, the personalities, the
   reactor warden, far fire and the rest on your crew, sub and mods, and prints only failures and one summary line. It
-  also runs once by itself about 60 s into each round. Since 2.21.1 every round also ends with a short report
+  also runs once by itself about 60 s into each round. Since 2.21.3 every round also ends with a short report
   (`[CWP 回合]` lines and one `[CWP RESULT]` line) and prints `[CWP 稽核]` lines when something goes wrong, each naming
   the mechanism that acted: paste those when you report a round ([how to read them](docs/TESTING.md#the-round-report-and-the-audit-2211)).
-  2.21.0 and 2.21.1 have **not** been run in the game or on a server yet.
+  2.21.0 and 2.21.3 have **not** been run in the game or on a server yet.
 - **Not tested:** hostile outposts, Thalamus and automatic turrets, and exploring with real players. For anything else, see
   [COMPATIBILITY](docs/COMPATIBILITY.md#not-tested--limits).
 

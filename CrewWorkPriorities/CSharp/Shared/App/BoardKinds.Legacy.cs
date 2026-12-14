@@ -54,7 +54,7 @@ namespace CrewWorkPriorities
             ApplyLegacy();
             return "[CWP 工作板] 本回合全部回到 2.20.7：工作板關閉（含 2.20 指派登記和名冊）、心智中性（不拒絕、原版回答命令）、" +
                 "CPR 跑腿關、照顧者照 2.20.7 順序、燃料留守關、遠距開火關、安全拆解關（scrap=off）、哨站氣瓶不定時帶回、" +
-                "不寫來源標籤、損管不算玩家、2.21.1 修正全關（下一回合照 priorities.xml）";
+                "不寫來源標籤、損管不算玩家、2.21.3 修正全關（下一回合照 priorities.xml）";
         }
 
         /// <summary>From Config.Loaded: a reload during the legacy round read the file's values; keep them for later and stay 2.20.7.</summary>

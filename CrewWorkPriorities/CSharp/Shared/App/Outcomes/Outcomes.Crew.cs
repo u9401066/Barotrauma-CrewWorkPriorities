@@ -65,7 +65,7 @@ namespace CrewWorkPriorities
                         if (c.IsBot && c.AIController is HumanAIController) { rawBots++; }
                     }
                 }
-                if (!c.IsOnPlayerTeam) { continue; }
+                if (!c.OnOurTeam()) { continue; }
                 crew.Add(c);
                 if (c.IsDead) { continue; }
                 if (PlayerWatch.IsHuman(c)) { players.Add(c); }

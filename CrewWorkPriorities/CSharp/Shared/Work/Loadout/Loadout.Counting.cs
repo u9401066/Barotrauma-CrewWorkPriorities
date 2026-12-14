@@ -35,12 +35,19 @@ namespace CrewWorkPriorities
         public static Item WornItem(Character character, WearEntry entry) =>
             character.Inventory?.GetItemInLimbSlot(entry.Slot);
 
+        /// <summary>
+        /// The bot wears what the entry asks for: a listed item, or (2.21.1) one Outfit put on in its place that protects at
+        /// least as well (<see cref="Outfit.Covers"/>: the guard's heavy vest for its body armour).
+        /// </summary>
+        internal static bool WearDone(Character character, WearEntry entry, Item worn) =>
+            worn != null && (entry.Matches(worn) || Outfit.Covers(entry, worn, character));
+
         /// <summary>已穿 worn / 缺 missing / 佔用 slot taken by something else / 潛水裝 left alone.</summary>
         public static string DescribeWear(Character character, WearEntry entry)
         {
             string slot = entry.Slot.ToString().ToLowerInvariant();
             var worn = WornItem(character, entry);
-            if (worn != null && entry.Matches(worn)) { return $"{slot}已穿"; }
+            if (WearDone(character, entry, worn)) { return $"{slot}已穿"; }
             if (!WorldState.Holds(entry.When)) { return $"{slot}(不適用)"; }
             if (worn == null) { return $"{slot}缺"; }
             return DivingGear.IsDivingGear(worn) ? $"{slot}(潛水裝)" : $"{slot}(佔用:{worn.Name})";
@@ -76,7 +83,7 @@ namespace CrewWorkPriorities
             if (entry is WearEntry wear)
             {
                 var worn = WornItem(character, wear);
-                return worn != null && wear.Matches(worn) ? 1f : 0f;
+                return WearDone(character, wear, worn) ? 1f : 0f;
             }
             return CountCarried(character, entry);
         }

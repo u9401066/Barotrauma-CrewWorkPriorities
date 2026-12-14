@@ -1,7 +1,7 @@
 // contract 2.21.1 (base commit). Owner after fan-out: Q2 lease core. <HandoverFixes> in priorities.xml (written by the base).
 namespace CrewWorkPriorities
 {
-    /// <summary>&lt;HandoverFixes&gt;: the 2.21.1 fixes of the leases (how they end, absence, worth, the arrival watchdog, the backlog).</summary>
+    /// <summary>&lt;HandoverFixes&gt;: the 2.21.3 fixes of the leases (how they end, absence, worth, the arrival watchdog, the backlog).</summary>
     internal static partial class Fixes
     {
         /// <summary>endcause (4c): a lease ends with its cause (BoardLease.EndCause); owners penalise only a holder who didn't come or got stuck (vanilla's own 0, a target given up, is stuck, not the rules). Off: Unknown, penalised as in 2.21.0.</summary>

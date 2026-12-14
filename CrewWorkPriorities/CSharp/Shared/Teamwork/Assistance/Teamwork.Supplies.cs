@@ -37,9 +37,10 @@ namespace CrewWorkPriorities
         private const double BatteryAskEvery = 5.0;
 
         /// <summary>
-        /// From <see cref="Recharge"/>: a caregiver's scanner (<see cref="HealthScanner"/>) needs a charged cell and it carries
-        /// none. An idle crewmate (assistants first, nobody busy with anything at <paramref name="priority"/> or more) brings
-        /// one, so the medic doesn't walk to the charging dock. True while one is on its way or just started.
+        /// From <see cref="HealthScanner"/> (2.21.1, before from Recharge): a scanner carried by a busy caregiver, or by a
+        /// player, needs a charged cell. An idle crewmate (assistants first, nobody busy with anything at
+        /// <paramref name="priority"/> or more) brings one, so the medic doesn't walk to the charging dock. True while one
+        /// is on its way or just started.
         /// </summary>
         internal static bool RequestBattery(Character client, Item gear, Func<Item, bool> fresh, float priority)
         {
@@ -52,6 +53,15 @@ namespace CrewWorkPriorities
             if (batteryAsked.Count > 64) { batteryAsked.Clear(); }
             batteryAsked[key] = now + BatteryAskEvery;
             return TrySupply(client, key, fresh, "充飽的電池", $"{gear.Name}沒電了", now, Kind.Supply, SupplyCooldown, priority, assistantsFirst: true);
+        }
+
+        /// <summary>Seconds since a crewmate set out with a cell for this gear (<see cref="RequestBattery"/>); negative: nobody is on the way.</summary>
+        internal static double BatteryUnderway(Item gear)
+        {
+            if (gear == null) { return -1.0; }
+            string key = $"battery:{gear.ID}";
+            var job = jobs.FirstOrDefault(j => j.Key == key);
+            return job == null ? -1.0 : Timing.TotalTime - job.Started;
         }
 
         // ---------------- 醫療補給 ----------------

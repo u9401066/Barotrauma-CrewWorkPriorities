@@ -150,7 +150,7 @@ namespace CrewWorkPriorities
             Vector2 push = Vector2.Zero;
             foreach (var other in Character.CharacterList)
             {
-                if (other == character || other.Removed || other.IsDead || !other.IsHuman || !other.IsOnPlayerTeam || other.CurrentHull != null) { continue; }
+                if (other == character || other.Removed || other.IsDead || !other.IsHuman || !other.OnOurTeam() || other.CurrentHull != null) { continue; }
                 Vector2 away = character.WorldPosition - other.WorldPosition;
                 float distance = away.Length();
                 if (distance >= range) { continue; }

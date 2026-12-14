@@ -91,6 +91,13 @@ namespace CrewWorkPriorities
                     Surgery.FetchFailed(Op, fetch.Id, $"去拿 {Surgery.ItemName(fetch.Id)} {FetchLimit:0} 秒還沒拿到");
                     return;
                 }
+                // 2.21.1: two items wanted in turn reset each other's clock; the whole run has a limit too.
+                if (Surgery.FetchStuck(Op, now, FetchLimit))
+                {
+                    RemoveSubObjective(ref getItem);
+                    Surgery.FetchFailed(Op, fetch.Id, $"器械拿不齊（{Surgery.FetchIds(Op)}）");
+                    return;
+                }
                 RemoveSubObjective(ref goTo);
                 walkingSince = double.NaN;
                 TryAddSubObjective(ref getItem,

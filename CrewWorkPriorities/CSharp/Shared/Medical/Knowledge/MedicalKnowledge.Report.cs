@@ -125,6 +125,7 @@ namespace CrewWorkPriorities
             foreach (var (id, steps, note) in procedures) { sb.AppendLine($"{id}：{steps}{(note.Length > 0 ? $"｜{note}" : "")}"); }
             WriteSteps(sb);
             WriteSalvage(sb);
+            WriteVerify(sb);
             if (tableWarnings.Count > 0)
             {
                 sb.AppendLine();
@@ -166,6 +167,7 @@ namespace CrewWorkPriorities
             var parts = new[]
             {
                 SourceName(r.Source),
+                r.ByType.IsEmpty ? null : $"依類型 {r.ByType}",
                 r.Limb.Length > 0 ? $"部位 {r.Limb}" : null,
                 r.Requires.Length > 0 ? $"要先有 {r.Requires}" : null,
                 r.Forbids.Length > 0 ? $"不能有 {r.Forbids}" : null,

@@ -194,6 +194,11 @@ namespace CrewWorkPriorities
             }
             f.Addictive = f.Grants.Keys.Any(IsAddiction) || f.Treats.Any(p => p.Value < 0f && IsAddiction(p.Key));
             f.Poisonous = f.Grants.Keys.Any(IsPoison);
+            // 2.21.1: hurts whoever is near it by itself (an Ignis Latex Canister): not medicine (ItemFacts.Emits).
+            f.Emits = root.Descendants().Where(e => Is(e, "StatusEffect") && (Attr(e, "type") ?? "").ToLowerInvariant() is "always" or "oncontained" or "onnotcontained" &&
+                    (Attr(e, "target") ?? "").IndexOf("nearbycharacters", StringComparison.OrdinalIgnoreCase) >= 0)
+                .SelectMany(e => e.Elements().Where(a => Is(a, "Affliction"))).Any(a => Float(a, "amount", Float(a, "strength", 0f)) > 0f &&
+                    AfflictionPrefab.Prefabs.TryGet((Attr(a, "identifier") ?? "").ToIdentifier(), out var harm) && !harm.IsBuff);
 
             f.Weapon = Weapons.Get(prefab);
             var melee = root.Elements().FirstOrDefault(e => Is(e, "MeleeWeapon"));

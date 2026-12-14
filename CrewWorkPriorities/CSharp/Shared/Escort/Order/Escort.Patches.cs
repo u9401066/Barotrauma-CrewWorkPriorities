@@ -58,7 +58,7 @@ namespace CrewWorkPriorities
                 if (__instance.Mode == AIObjectiveCombat.CombatMode.Retreat) { return true; }
                 var enemy = __instance.Enemy;
                 var bot = __instance.character;
-                if (enemy == null || enemy.IsPlayer || bot == null || !bot.IsOnPlayerTeam) { return true; }
+                if (enemy == null || enemy.IsPlayer || bot == null || !bot.OnOurTeam()) { return true; }
                 var escort = Of(bot);
                 // Aboard (gathering at the airlock) the crew fights intruders as usual.
                 // In the field; or still out in the water while the charge is going (or gone) back in: keep up with them.

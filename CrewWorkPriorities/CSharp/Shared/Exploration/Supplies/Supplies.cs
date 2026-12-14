@@ -114,7 +114,7 @@ namespace CrewWorkPriorities
             nextUpdate = now + Interval;
             foreach (var c in leaving.Keys.Where(c => c.Removed || c.IsDead || (c.CurrentHull != null && HomeScope.IsHome(c.Submarine)) || Escort.Of(c) == null).ToList()) { leaving.Remove(c); }
             if (!Settings.Enabled || !Config.Enabled) { leaving.Clear(); return; }
-            foreach (var c in Character.CharacterList.Where(c => !c.Removed && !c.IsDead && c.IsHuman && c.IsOnPlayerTeam)) { Measure(c, now); }
+            foreach (var c in Character.CharacterList.Where(c => !c.Removed && !c.IsDead && c.IsHuman && c.OnOurTeam())) { Measure(c, now); }
             foreach (var c in gauges.Keys.Where(c => c.Removed || c.IsDead).ToList()) { gauges.Remove(c); }
             if (called.Count > 128) { called.Clear(); }
             foreach (var charge in Escort.Charges())

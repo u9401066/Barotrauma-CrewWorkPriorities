@@ -59,6 +59,7 @@ namespace CrewWorkPriorities
                 SalvageWait = r.Float("salvagewait", 300f, 0f, 3600f);
                 LoadLearning(r);
                 LoadDerivation(r);
+                Verify = r.Bool("verify", true); // 2.21.1 醫療 hotfix
                 Patients.CaregiversBySkill = r.Choice("caregivers", "profile", "profile", "skill") == "skill"; // 2.21.0: who treats whom on the work board
             }
         }
@@ -108,7 +109,7 @@ namespace CrewWorkPriorities
                 // Learnt this round not to help with it (Efficacy): it counts for nothing against it for a managed rescuer.
                 if (__result > 0f)
                 {
-                    if (Efficacy.Useless(item.Prefab.Identifier, __instance.Identifier) && AskedAbout(item) != null) { __result = 0f; }
+                    if (AskedAbout(item) is CharacterHealth patient && NoUse(item.Prefab.Identifier, __instance.Identifier, asked.User, patient.Character)) { __result = 0f; }
                     return;
                 }
                 var health = AskedAbout(item);
@@ -183,7 +184,8 @@ namespace CrewWorkPriorities
                     : DoseRunning(item, health) ? "上一劑還在作用"
                     : Worn(item, user, patient) ? "物品耐久不夠，沒有作用"
                     : OnlyForWatched(item, on, watched) ? "先觀察"
-                    : OnlyForUseless(item, on) ? "沒有效果"
+                    : OnlyForUseless(item, on, user, patient) is string useless ? useless
+                    : OnlyForIgnored(item, on) ? "不需要治療"
                     : Blocked(item, health, on, limb, user);
                 if (why == null) { continue; }
                 suitability.Remove(item);
@@ -273,7 +275,7 @@ namespace CrewWorkPriorities
                 Lookup(health, usable, medic, health.GetAfflictionLimb(a));
                 // Something to give for it that this medic can get, or a step towards that (the bandage for the cast): not
                 // left over.
-                if (usable.Any(p => p.Value > 0f && !Efficacy.Useless(p.Key, a.Identifier) && (Treats(p.Key, a) || IsStep(p.Key, a, health, medic)) && Stocked(p.Key, medic, patient))) { continue; }
+                if (usable.Any(p => p.Value > 0f && !NoUse(p.Key, a.Identifier, medic, patient) && (Treats(p.Key, a) || IsStep(p.Key, a, health, medic)) && Stocked(p.Key, medic, patient))) { continue; }
                 var helping = Helping(c);
                 var o = Options(helping, health, a);
                 // Too little of it yet (blood loss below 30), or nothing to do about it there (a dirty bandage on a limb without a wound).
@@ -281,7 +283,7 @@ namespace CrewWorkPriorities
                 // As the step engine sees it: the treatment after the step has to be one this medic can get.
                 var first = o.Steps.FirstOrDefault(r => !IsSurgical(r) && Stocked(r.Item, medic, patient));
                 var unskilled = o.Open.FirstOrDefault(r => !IsSurgical(r) && Aboard(r.Item) && !Skilled(r, medic, health));
-                var missing = o.Open.Where(r => !IsSurgical(r) && r.Source != Source.Derived && !Aboard(r.Item)).OrderByDescending(r => r.Effect).Select(r => StationStock(r.Item) is int n && n > 0 ? $"{ItemName(r.Item)}（站裡有 {n}）" : ItemName(r.Item)).Distinct().Take(2).ToList();
+                var missing = MissingOrder(o.Open.Where(r => !IsSurgical(r) && r.Source != Source.Derived && !Aboard(r.Item)), a, medic, patient).Select(r => StationStock(r.Item) is int n && n > 0 ? $"{ItemName(r.Item)}（站裡有 {n}）" : ItemName(r.Item)).Distinct().Take(2).ToList();
                 var unreachable = o.Open.Where(r => !IsSurgical(r) && Aboard(r.Item) && !Stocked(r.Item, medic, patient)).Select(r => ItemName(r.Item)).Distinct().Take(2).ToList();
                 string need = Chronic(a) is string note ? note
                     : helping.Count == 0 ? BannedNote(c) ?? "不知道怎麼治"
@@ -299,17 +301,7 @@ namespace CrewWorkPriorities
             return parts.Count > 0 ? string.Join("、", parts) : null;
         }
 
-        /// <summary>One is aboard our sub or on one of us (bags too); a banned one never counts (our station's stock is said apart: "站裡有").</summary>
-        private static bool Aboard(Identifier item) =>
-            !ItemBans.Banned(item) && Item.ItemList.Any(i => !i.Removed && i.Prefab.Identifier == item &&
-                (WorldState.IsCrewSub(i.Submarine) || (i.GetRootInventoryOwner() is Character owner && Patients.IsCrew(owner))));
-
         private static string Name(Identifier affliction) => AfflictionPrefab.Prefabs.TryGet(affliction, out var p) ? p.Name.Value : affliction.Value;
-
-        /// <summary>The item works on this affliction: declared, or known to CWP.</summary>
-        private static bool Treats(Identifier item, Affliction a) =>
-            (ItemPrefab.Prefabs.TryGet(item, out var prefab) && Math.Max(prefab.GetTreatmentSuitability(a.Identifier), prefab.GetTreatmentSuitability(a.Prefab.AfflictionType)) > 0f) ||
-            (Of(a.Identifier)?.Remedies.Any(r => r.Item == item && r.Effect > 0f) ?? false);
 
         /// <summary>How long an answer of <see cref="NeedsCare(Character)"/> is kept (vanilla's rescuer asks every frame).</summary>
         private const double CareCacheTime = 0.5;
@@ -352,7 +344,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static bool NeedsCare(Affliction a, CharacterHealth health, Character rescuer = null)
         {
-            if (a.Prefab.IsBuff || Of(a.Identifier) is not Condition k || k.Symptom || a.Strength < Math.Min(10f, EarliestFrom(k))) { return false; }
+            if (a.Prefab.IsBuff || Ignored(a.Identifier) || Of(a.Identifier) is not Condition k || k.Symptom || a.Strength < Math.Min(10f, EarliestFrom(k))) { return false; }
             if (BloodBank.ExemptFrom(health.Character, a)) { return false; }
             // Being watched (Watch): it heals by itself, so it is no reason to go (unless the rescuer was ordered to).
             if (Watch.Watched(health.Character, a, rescuer)) { return false; }
@@ -363,7 +355,7 @@ namespace CrewWorkPriorities
             foreach (var r in k.Remedies)
             {
                 // Learnt this round not to help with it (Efficacy): no reason to go.
-                if (r.Effect <= 0f || Efficacy.Useless(r.Item, a.Identifier)) { continue; }
+                if (r.Effect <= 0f || NoUse(r.Item, a.Identifier, rescuer, health.Character)) { continue; }
                 if (r.Source == Source.Declared)
                 {
                     // A declaration is replaced by CWP's own entry for the same item, and counts for nothing where CWP's

@@ -138,7 +138,7 @@ namespace CrewWorkPriorities
                 Release($"{ordered.Name} 奉命駕駛", null);
                 return;
             }
-            var outside = Settings.Outside ? Character.CharacterList.FirstOrDefault(c => IsHumanPlayer(c) && c.IsOnPlayerTeam && !WorldState.Unplaced(c) && !WorldState.IsAboard(c, mainSub)) : null;
+            var outside = Settings.Outside ? Character.CharacterList.FirstOrDefault(c => IsHumanPlayer(c) && c.OnOurTeam() && !WorldState.Unplaced(c) && !WorldState.IsAboard(c, mainSub)) : null;
             PlayerOutside = outside != null;
             bool manual = !helm.AutoPilot;
             bool moving = mainSub.Velocity.Length() > Settings.Speed;

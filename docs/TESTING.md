@@ -20,7 +20,7 @@ round (the journal, the live leases, the objectives the bots hold). A check that
 | `inspect.ps1 check` | Patches that don't match `patchlist.txt`, name the wrong class, or belong to a feature missing from `ModuleList`. Also calls to a higher layer, classes spread over several folders, wrong file names, files that are too long, missing or doubled summaries, and an outdated module index. |
 | `lint_cwp.py` | Mistakes that once made it into a release |
 | XML | Files that can't be read |
-| `digest.py --selftest` (2.21.1) | The log digest no longer reproducing the known numbers of its samples (a de-identified cut of a real 2.20.7 log, and the 2.21.1 line formats) |
+| `digest.py --selftest` (2.21.3) | The log digest no longer reproducing the known numbers of its samples (a de-identified cut of a real 2.20.7 log, and the 2.21.3 line formats) |
 
 After a game update, first run `publicize.ps1`. While working, `inspect.ps1 check` is quicker (one build).
 
@@ -41,7 +41,7 @@ naming the bot, task, item, turret or room) and one summary line:
 [CWP 自檢] 2.21 檢查：通過 84、沒對象 1（遠射）、失敗 0
 ```
 
-Since 2.21.1 each part below runs in its own try: a part with neither a pass nor a failure is listed as "沒對象"
+Since 2.21.3 each part below runs in its own try: a part with neither a pass nor a failure is listed as "沒對象"
 (nothing to check in this round, e.g. far fire without a hostile), and an exception, a board strike or an error caught
 anywhere while a part runs is one failure naming the part. The check has its own perf slot (`自檢`) and runs again at
 the round's end for the round report.
@@ -63,19 +63,20 @@ those never run in `cwp_board check`.
 | Reactor warden (`FuelWardenSmoke`) | Vanilla's burn formula against the burn measured on the rods (15 %); the safe clock is kept by the game (a critical rod that burns out untouched before it fails); live wardens are ours, aboard, within the leash or walking back, with a loadable next rod; swaps above 2 % compared with the measured seconds left; every swap-only reactor inside the horizon has a warden, an open offer or a logged reason; no warden in danger; never a rod job beside a warden; no recall cycle within 60 s |
 | Far fire (`ReachSmoke`) | Per turret: base range, loaded round, derived reach; a round that bursts within 1 s is never extended, no reach above 100 m, hitscan turrets extended; every turret's `AIRange` is back at its base outside the call (no leak this round); no far shot at anything but the flagged hostile |
 | Safe scrap and station tanks (`EmptiesLiveSmoke`) | The list of what `safe` scraps in your content (`拆解名單：…`, printed when typed); each has an output at 0 % on a loaded deconstructor, no recipe takes it at 0 %, no container tops it up (all read through vanilla's own parsing, not the rule's); vanilla's extinguisher is on the list unless your content gives it another way out; after undocking every thing on the wrong side has its tag; with a station every tag became a record; a lent item due back for > 30 s with a free bot has a back trip |
-| 2.21.1 fixes (`FixesSmoke`) | The fire's proxy clock counts welding fuel and oxygen tanks as exploding and a wrench not (loaded prefabs); the sub alert names the husk parasite only at its own icon threshold (≥ 50 %); every 2.21.1 switch and number is written on its element of the installed `priorities.xml` (the switches that are off are named); in a `cwp_board legacy` round the board is off, the minds neutral, the warden off and every 2.21.1 fix off together |
+| 2.21.3 fixes (`FixesSmoke`) | The fire's proxy clock counts welding fuel and oxygen tanks as exploding and a wrench not (loaded prefabs); the sub alert names the husk parasite only at its own icon threshold (≥ 50 %); every 2.21.3 switch and number is written on its element of the installed `priorities.xml` (the switches that are off are named); in a `cwp_board legacy` round the board is off, the minds neutral, the warden off and every 2.21.3 fix off together |
+| Medicine (`MedicineSmoke`, 2.21.1) | Read from the game's own loaded status effects, not CWP's XML reading. S1: every harmful affliction (costs vitality, a vital sign, or a visible Neurotrauma one; not `<Ignore>`/`<Hold>`) has a treatment that works and that CWP uses, or a `<Chronic>`; S2: a declaration CWP uses really lowers it, one CWP put aside really doesn't, a type-expanded or derived row really lowers it, and a Neurotrauma-coded item with a row for K is listed for every harmful affliction of type K (**fails on 2.21.0: ointment × Ignis Latex Burns**); S3: each crewmate's missing list names only items that work there, not avoided or banned, not user-only for someone else; S4: the applications this round were for an affliction the item lowers, on its limb, not user-only on someone else. Information only: what can't be had aboard. Summary line `醫藥：病症 x 個、治療 y 組…`; full list in `medcheck.txt` |
 
 **If a check fails:** the red line names what failed. `cwp_board log` shows the journal, `cwp_board why <name>` a
 bot's leases and refusals, `cwp_board dump` writes the board as JSON. `cwp_board off <kind>` (or `legacy` for
 everything) gets 2.20.7 back for the round. Please attach the console log when you report it.
 
-## The round report and the audit (2.21.1)
+## The round report and the audit (2.21.3)
 
 Every round now opens with one line and closes with a short report, so a pasted log says which version ran, with which
 switches, and what went wrong:
 
 ```text
-[CWP 回合] 開始：CWP 2.21.1｜船 …｜bot 6、玩家 1｜工作板 開（…）｜心智 強度 0.50｜2.21.1 修正：交班 結束原因 開、…
+[CWP 回合] 開始：CWP 2.21.3｜船 …｜bot 6、玩家 1｜工作板 開（…）｜心智 強度 0.50｜2.21.3 修正：交班 結束原因 開、…
 …
 [CWP 回合] 結束：…｜長 42 分 10 秒
 [CWP 回合] 自檢：2.21 檢查：通過 84、沒對象 1（遠射）、失敗 0
@@ -85,7 +86,7 @@ switches, and what went wrong:
 [CWP 回合] 報告：名冊 Dispatch.CanTake：不一致 2、無法解釋 0｜…
 [CWP 回合] 計數：交班：到達÷預估 中位 1.30 最大 2.90（14 筆）｜…
 [CWP 回合] 效能：單次最長 47.1 毫秒（「工作排程與補貨」，最慢的子項「補貨：挑下一件」 40.2 毫秒，開局後第 612 秒）｜…
-[CWP RESULT] v=2.21.1 lc_fail=0 lc_none=1 lost=1 exc=0 perf_max=47.1@schedule audit=4
+[CWP RESULT] v=2.21.3 lc_fail=0 lc_none=1 lost=1 exc=0 perf_max=47.1@schedule audit=4
 ```
 
 The last line is pure ASCII, so it survives any console encoding. During the round the audit (`<Audit>`) prints red or
@@ -111,9 +112,9 @@ monitor. `<Audit lines="all">` also prints the counters as they change, `lines="
 
 To read a long log, run `python -I tools/digest.py <log>` (see `tools/README.md`): at most 80 lines, per round.
 
-### Lines to look for in the first 2.21.1 rounds
+### Lines to look for in the first 2.21.3 rounds
 
-Each 2.21.1 fix leaves a trace in the log, so a round shows whether it acted and which mechanism did:
+Each 2.21.3 fix leaves a trace in the log, so a round shows whether it acted and which mechanism did:
 
 | Fix (switch) | Look for |
 | --- | --- |
@@ -130,7 +131,7 @@ Each 2.21.1 fix leaves a trace in the log, so a round shows whether it acted and
 **The server gate was waived.** The 2.21.0 plan had a 10 h server baseline before release; by the user's testing rule
 (no long test-server suites, no tests that restate logic) it was replaced by these checks in the user's own rounds.
 2.21.0 goes out after check-all and a review of every package; **nothing of it has run in the game or on a server
-yet**, and none of the checks above has run in a round. 2.21.1 follows the same rule: five packages, an integration and
+yet**, and none of the checks above has run in a round. 2.21.3 follows the same rule: five packages, an integration and
 two review rounds, all through check-all; its round report and audit are the first real data on how the board behaves.
 
 ## Checking a refactoring

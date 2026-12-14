@@ -82,7 +82,7 @@
   要馬上重排就設 `HumanAIController.SortTimer = 0`。
 - **`AIObjective.OnDeselected`** 在目前的工作目標換掉時（反射、命令、更高的優先度）由 `AIObjectiveManager` 呼叫；燃料留守用它在走開前先換棒。
 - **目標的 `Selected`、`Deselected`、`Completed`、`Abandoned` 事件只觸發一次**（`AIObjective`）：原版觸發後馬上清掉訂閱，
-  所以要繼續聽就得重新訂閱（2.21.1 的租約每秒在原版迴圈之外重新掛上）。它們在 `GetCurrentObjective`、`SortSubObjectives` 和
+  所以要繼續聽就得重新訂閱（2.21.3 的租約每秒在原版迴圈之外重新掛上）。它們在 `GetCurrentObjective`、`SortSubObjectives` 和
   `IsCompleted`／`Abandon` 的 setter 裡觸發，所以處理函式不能改工作清單。`AIObjectiveManager` 先換好新的 `CurrentObjective` 才呼叫
   `OnDeselected`／`OnSelected`：在 `Deselected` 的處理函式裡，`CurrentObjective` 已經是取代它的那個。
 
@@ -134,7 +134,7 @@
   所以從來不算深水炸彈；CWP 的射界改用一個錐形範圍。
 - **砲塔的射程是 `AIRange`**：預設 3500 px（35 公尺），深水炸彈管 2000。bot 在這個距離內才開火；
   聲納看得到的遠得多（約 100 公尺），所以聲納上的光點通常遠在射程外。
-- **有些生物永遠不會出現在聲納上**（`CharacterParams.HideInSonar`）。2.21.1 不把牠們算成「聲納發現」（`<StationFixes sonarhide>`）；
+- **有些生物永遠不會出現在聲納上**（`CharacterParams.HideInSonar`）。2.21.3 不把牠們算成「聲納發現」（`<StationFixes sonarhide>`）；
   潛望鏡、目視、聽到照常。只確認了這個成員存在（reflection 和介面核對）：反編譯的檔案裡沒有原版的 `Sonar`。
 - **`AIRange` 不存檔也不同步**（`IsPropertySaveable.No`，沒有 `[Editable]`）：改了只在記憶體裡。其他讀它的地方（戰鬥崗位、
   `WorldState.Threats` 的 `AIRange × 1.1`、威脅掃描）看到的是當下的值，所以遠距開火只在一次 `CrewAIOperate` 呼叫裡拉長，
@@ -353,7 +353,7 @@
 - **火只會從火焰本體蓋到的、開著的開口蔓延**（`FireSource.TrySpreadToNearbyHulls`）：每 5 秒，每個這種開口 15%，
   在隔壁房間離牆 20 px 處起一團新火。關上的門擋得住；火焰範圍照樣從開著的門燒過去。
 - **火焰在氧氣充足時每秒每側長 10 px**（`FireSource.Update`），會燒到 √(寬度) × 10 px 內的物品（`DamageItems`），防火容器裡的不算。
-  2.21.1 火的時鐘就是到最近的開著的門縫、會爆的物品、會燒的關鍵裝置或人的距離，除以這個成長速度。
+  2.21.3 火的時鐘就是到最近的開著的門縫、會爆的物品、會燒的關鍵裝置或人的距離，除以這個成長速度。
 - **`DialogFindExtinguisher` 會延遲 2 秒才說**：bot 開始去拿滅火器時（`AIObjectiveExtinguishFire`），所以紀錄裡的
   「得找個滅火器！」比開始拿晚 2 秒，不是開始噴的時候。
 - **每根在燒的燃料棒消耗一樣多**（`ReactorBase`）：每根有 `reactorfuel` 標籤、狀態大於 0 的棒子，每秒少 `FissionRate / 100 × GetFuelConsumption()`

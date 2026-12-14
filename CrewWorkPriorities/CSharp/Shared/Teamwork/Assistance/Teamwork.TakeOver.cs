@@ -18,7 +18,7 @@ namespace CrewWorkPriorities
             {
                 foreach (var r in item.Repairables)
                 {
-                    if (r.CurrentFixer is not Character fixer || !fixer.IsBot || !fixer.IsOnPlayerTeam || r.CurrentFixerAction != Repairable.FixActions.Repair) { continue; }
+                    if (r.CurrentFixer is not Character fixer || !fixer.IsBot || !fixer.OnOurTeam() || r.CurrentFixerAction != Repairable.FixActions.Repair) { continue; }
                     float mine = r.DegreeOfSuccess(fixer);
                     if (mine >= GoodEnough) { continue; }
                     string key = $"takeover:{item.ID}";

@@ -168,6 +168,8 @@ namespace CrewWorkPriorities
             // Turret ammo has its keeper; a weapon or a treasure with a home goes back through their own modules.
             if (Armory.IsIssued(item) || Precious.HasHome(item)) { return false; }
             if (Unstuck.IsTrap(item.WorldPosition)) { return false; }
+            // 2.21.1: something that hurts whoever is near (an Ignis Latex Canister), or a bag holding one: not carried about.
+            if (Hazards.CarriesSource(item) || Hazards.CarriesSource(item.Container)) { return false; }
             // The other home place's (a station tank left aboard): the carry-back takes it home, not into our cabinets.
             if (!HomeScope.MayTidy(item)) { return false; }
             // Empties (spent tanks, cells, done rods) are the empties routine's: refill, recycle or the bin, not a cabinet first.
@@ -276,6 +278,7 @@ namespace CrewWorkPriorities
                 if (__result && Config.Enabled && !HomeScope.MayTidy(item)) { __result = false; }
                 if (__result && Config.Enabled && Config.IsAuthority && Roster.TetherBlocks(character, item.CurrentHull)) { __result = false; }
                 if (__result && Settings.Enabled && Config.Enabled && Skipping(item)) { __result = false; }
+                if (__result && Config.Enabled && Hazards.CarriesSource(item)) { __result = false; } // 2.21.1: an Ignis Latex Canister or what holds it
             }
             catch (Exception e) { ModLog.Error("FloorSweep.CleanupTarget", e); }
         }

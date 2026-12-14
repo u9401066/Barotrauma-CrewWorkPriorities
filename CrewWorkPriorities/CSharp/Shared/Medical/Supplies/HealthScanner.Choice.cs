@@ -62,8 +62,13 @@ namespace CrewWorkPriorities
             !i.Removed && i.GetRootInventoryOwner() is not Character && i.ParentInventory?.Locked != true && Loadout.IsRestockSource(i, c) &&
             WorldState.IsCrewSub(i.Submarine) && i.IsInteractable(c);
 
+        /// <summary>
+        /// The one to take: a charged one before an empty one (2.21.1: the medic took the nearest, often one with no cell, and
+        /// then waited for a cell; the empty one stays for the spares' upkeep), then a fuller cell, then the nearest.
+        /// </summary>
         private static Item Nearest(IEnumerable<Item> items, Character c) =>
-            items.OrderBy(i => Vector2.DistanceSquared(i.WorldPosition, c.WorldPosition)).FirstOrDefault();
+            items.OrderBy(i => Charged(i) ? 0 : 1).ThenBy(i => NeedsCell(i, out _) ? 1 : 0)
+                .ThenBy(i => Vector2.DistanceSquared(i.WorldPosition, c.WorldPosition)).FirstOrDefault();
 
         /// <summary>The best head protection aboard that is ours and free, better than what is on the head now (none: null).</summary>
         private static Item BestHelmet(Character c, Item head)

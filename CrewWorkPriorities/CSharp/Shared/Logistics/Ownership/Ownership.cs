@@ -2,6 +2,7 @@ using Barotrauma;
 using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace CrewWorkPriorities
 {
@@ -39,8 +40,8 @@ namespace CrewWorkPriorities
         private const double FreshAge = 1.0;
         private static readonly Dictionary<Item, double> refusalLogged = new Dictionary<Item, double>();
         private static int refused;
-        /// <summary>2.21.0 g4 (S5): what a player took or put somewhere this round (the safe scrap never takes it).</summary>
-        private static readonly HashSet<Item> playerTouched = new HashSet<Item>();
+        /// <summary>2.21.0 g4 (S5): what a player took or put somewhere this round (the safe scrap never takes it), and (2.21.1) when last.</summary>
+        private static readonly Dictionary<Item, double> playerTouched = new Dictionary<Item, double>();
 
         public static void Reset()
         {
@@ -52,13 +53,20 @@ namespace CrewWorkPriorities
 
         /// <summary>A player took or put this item somewhere this round (into an inventory, a container, a hand), or carries it now.</summary>
         internal static bool PlayerTouched(Item item) =>
-            item != null && (playerTouched.Contains(item) || (item.GetRootInventoryOwner() is Character c && c.IsPlayer));
+            item != null && (playerTouched.ContainsKey(item) || (item.GetRootInventoryOwner() is Character c && c.IsPlayer));
+
+        /// <summary>2.21.1: a player took or put this item somewhere within the last <paramref name="seconds"/>, or carries it now.</summary>
+        internal static bool PlayerTouchedWithin(Item item, double seconds) =>
+            item != null && ((playerTouched.TryGetValue(item, out double at) && Timing.TotalTime - at < seconds) || (item.GetRootInventoryOwner() is Character c && c.IsPlayer));
 
         /// <summary>Notes a player's move (with or without an own station); the set is kept small by dropping removed items.</summary>
         private static void NoteTouched(Item item)
         {
-            if (playerTouched.Count > 2048) { playerTouched.RemoveWhere(i => i.Removed); }
-            playerTouched.Add(item);
+            if (playerTouched.Count > 2048)
+            {
+                foreach (var gone in playerTouched.Keys.Where(i => i.Removed).ToList()) { playerTouched.Remove(gone); }
+            }
+            playerTouched[item] = Timing.TotalTime;
         }
 
         /// <summary>
@@ -114,7 +122,7 @@ namespace CrewWorkPriorities
             bool fresh = item.ParentInventory == null && Timing.TotalTime - item.SpawnTime < FreshAge;
             var lying = HomeScope.PlaceOf((before as Item)?.Submarine ?? item.Submarine);
             // From someone's hands: the crew's carried things are the sub's; a dweller's belong where the dweller is.
-            var record = HomeScope.TakenRecord(own, HomeScope.OuterRecord(item), before == taker, before is Character carrier && carrier.IsOnPlayerTeam, fresh, lying);
+            var record = HomeScope.TakenRecord(own, HomeScope.OuterRecord(item), before == taker, before is Character carrier && carrier.OnOurTeam(), fresh, lying);
             if (record is HomePlace place && own != place) { HomeScope.Record(item, place); }
         }
 
@@ -149,7 +157,7 @@ namespace CrewWorkPriorities
             if (!Config.Enabled || !Config.IsAuthority || HomeScope.Station == null || character == null || item == null) { return false; }
             var origin = HomeScope.Origin(item);
             var place = HomeScope.PlaceOf(item.Submarine ?? character.Submarine);
-            if (!HomeScope.GuardRefuses(character.IsPlayer, character.IsOnPlayerTeam, origin, place)) { return false; }
+            if (!HomeScope.GuardRefuses(character.IsPlayer, character.OnOurTeam(), origin, place)) { return false; }
             // Vanilla may drop it now (nowhere to store it): the record keeps where it goes back to.
             if (!HomeScope.Recorded(item, out _) && HomeScope.OuterRecord(item) == null) { HomeScope.Record(item, origin); }
             double now = Timing.TotalTime;

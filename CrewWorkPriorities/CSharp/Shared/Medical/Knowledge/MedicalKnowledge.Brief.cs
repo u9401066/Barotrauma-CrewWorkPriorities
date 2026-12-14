@@ -51,6 +51,8 @@ namespace CrewWorkPriorities
                 if (!sign && !f.Watched && !NeedsCare(a, patient.CharacterHealth) && Chronic(a) == null) { continue; }
                 if (Of(a.Identifier) is Condition c && c.Hidden && !sign && !scanned) { continue; }
                 string plan = !f.Item.IsEmpty ? (f.Then.IsEmpty ? $"用{ShortName(f.Item)}" : $"先用{ShortName(f.Item)}，再用{ShortName(f.Then)}") : f.Problem;
+                // 2.21.1: a known source aboard keeps giving it (an Ignis Latex Canister): treating alone can't keep up.
+                if (Hazards.FeedingSource(patient, a.Identifier) is string source) { plan += $"（{source}還在補，先移開）"; }
                 // Being watched isn't lacking anything (the medic doesn't stand by for it, nothing is made for it).
                 if (f.Item.IsEmpty && !f.Watched) { info.Lacking = true; }
                 foreach (var id in f.Missing) { if (!info.Missing.Contains(id)) { info.Missing.Add(id); } }

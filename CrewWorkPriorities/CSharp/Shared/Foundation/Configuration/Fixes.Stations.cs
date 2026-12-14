@@ -1,7 +1,7 @@
 // contract 2.21.1 (base commit). Owner after fan-out: Q5 stations, fuel, logistics, perf. <StationFixes> in priorities.xml.
 namespace CrewWorkPriorities
 {
-    /// <summary>&lt;StationFixes&gt;: the 2.21.1 fixes of the stations, the suits, the recall's empties and the restock's cost.</summary>
+    /// <summary>&lt;StationFixes&gt;: the 2.21.3 fixes of the stations, the suits, the recall's empties and the restock's cost.</summary>
     internal static partial class Fixes
     {
         /// <summary>suitlead (G-03): a seated gunner's suit is put on in time by the bot's own route time to the suit (instead of a fixed 90 s), checked again after a new breach.</summary>

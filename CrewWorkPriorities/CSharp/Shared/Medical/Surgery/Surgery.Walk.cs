@@ -74,7 +74,8 @@ namespace CrewWorkPriorities
                     .OrderBy(m => Vector2.DistanceSquared(m.WorldPosition, p.WorldPosition)).FirstOrDefault();
                 if (speaker == null) { continue; }
                 string reason = need.Surgical ? need.Why : $"{need.Why}";
-                if (Speech.Say(speaker, Talk.Help, Topic.Medic, $"{p.DisplayName}，你{reason}，到{Room(bed.Hull)}的病床旁邊（躺上去或站在床邊兩公尺內）比較安全。",
+                string ask = need.Surgical && Settings.Players ? "躺上去，我來開刀" : "躺上去或站在床邊兩公尺內，比較安全";
+                if (Speech.Say(speaker, Talk.Help, Topic.Medic, $"{p.DisplayName}，你{reason}，到{Room(bed.Hull)}的病床旁邊{ask}。",
                     $"cwpbed{p.ID}{need.Cause?.Identifier}", PlayerHint))
                 {
                     DebugConsole.NewMessage($"[CWP 病床] {p.Name} 不送病床：是玩家（已用無線電提醒：{reason}）", Color.LightBlue);
