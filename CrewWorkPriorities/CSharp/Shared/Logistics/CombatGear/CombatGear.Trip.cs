@@ -116,6 +116,7 @@ namespace CrewWorkPriorities
             if (!WorldState.IsAble(f) || f.IsIncapacitated) { return "倒下"; }
             if (Casualty.IsWounded(f)) { return "受傷"; }
             if (Engaged(f, out _)) { return "交戰中"; }
+            if (CombatRoles.OrderOutranks(f, Fixes.GearPriority.Value)) { return OrderedNow; }
             if (CombatBusy(f, Fixes.GearPriority.Value)) { return "被叫走"; }
             if (!Inside(f) || Escort.HasOrdersBesidesFight(ManagerOf(f)) || SuitRun.Owns(f)) { return "被叫走"; }
             // The planner's own diving rules, rechecked (a suit put on meanwhile is never swapped off; a room flooding).

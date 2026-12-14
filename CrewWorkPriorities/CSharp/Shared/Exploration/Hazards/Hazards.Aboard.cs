@@ -54,6 +54,20 @@ namespace CrewWorkPriorities
 
         internal static bool TestKnown(Item item) => knownSources.Contains(item);
 
+        /// <summary>
+        /// The sources aboard are read again (2.21.3 review fix 2): <c>cwp_board legacy</c> (or a settings reload) switched
+        /// <see cref="Settings.Emitters"/> mid-round, and each prefab's kind was cached by the old value (a latex canister
+        /// stayed a hazard in a legacy round and was announced as radiation). What the crew knew is learnt again.
+        /// </summary>
+        internal static void SourcesChanged()
+        {
+            sourceKinds.Clear();
+            sources.Clear();
+            sourceItems.Clear();
+            knownSources.Clear();
+            nextSourceList = 0.0;
+        }
+
         private static void ResetAboard()
         {
             testSources.Clear();

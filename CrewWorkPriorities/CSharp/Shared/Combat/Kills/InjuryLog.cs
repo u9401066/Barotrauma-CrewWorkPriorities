@@ -144,8 +144,8 @@ namespace CrewWorkPriorities
                         if (hostileHit.Count > 128) { hostileHit.Clear(); }
                         hostileHit[victim] = (attacker, now);
                         if (hitFrom.Count > 256) { hitFrom.Clear(); }
-                        // Melee: no projectile behind it (a melee weapon, a bite, a fist) (2.21.3 review: the stand-aside rule asks).
-                        hitFrom[(victim, attacker)] = (now, source?.GetComponent<Projectile>() == null && (source == null || source.GetComponent<RangedWeapon>() == null));
+                        // Melee (the stand-aside rule asks): see MeleeHit (review fix 2: a blast from afar was a melee hit).
+                        hitFrom[(victim, attacker)] = (now, MeleeHit(attacker, victim, source));
                     }
                 }
                 if (friendlyFire)
@@ -270,11 +270,26 @@ namespace CrewWorkPriorities
             for (int i = crewHits.Count - 1; i >= 0 && crewHits[i].At > since; i--) { yield return crewHits[i]; }
         }
 
-        /// <summary>One hit by the crew on an enemy: melee when the weapon (or what the attacker holds) is a melee weapon.</summary>
+        /// <summary>A hit this close (px) with no attack behind it (a weapon's status effect, a blast) counts as hand to hand.</summary>
+        private const float CloseHit = 160f;
+
+        /// <summary>
+        /// The hit was hand to hand (2.21.3 review fix 2): within an attack (ApplyAttack), a limb's own attack (a fist, a bite)
+        /// or a melee weapon's; without one (a blast, a status effect: vanilla's Explosion calls DamageLimb directly) only when
+        /// the attacker stood within 160 px. A grenade or an explosive round from across the room is no melee hit, so it no
+        /// longer lets a stood-aside non-fighter swing back (and re-routes its retreat instead).
+        /// </summary>
+        private static bool MeleeHit(Character attacker, Character victim, Item source)
+        {
+            if (current != null) { return source == null || (source.GetComponent<MeleeWeapon>() != null && source.GetComponent<Projectile>() == null); }
+            return attacker != null && Vector2.DistanceSquared(attacker.WorldPosition, victim.WorldPosition) < CloseHit * CloseHit;
+        }
+
+        /// <summary>One hit by the crew on an enemy: melee as <see cref="MeleeHit"/> says, and (no attack behind it) what the attacker holds isn't a gun.</summary>
         private static void CrewHit(Character attacker, Character victim, Item source)
         {
             var weapon = source ?? attacker.HeldItems.FirstOrDefault(Weapons.IsWeapon);
-            bool melee = weapon?.GetComponent<MeleeWeapon>() != null || (weapon == null && source == null);
+            bool melee = MeleeHit(attacker, victim, source) && (current != null || weapon?.GetComponent<RangedWeapon>() == null);
             crewHits.Add((attacker, victim, Timing.TotalTime, melee));
             if (crewHits.Count > 400) { crewHits.RemoveRange(0, 100); }
         }

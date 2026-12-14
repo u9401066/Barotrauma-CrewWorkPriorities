@@ -25,6 +25,25 @@ namespace CrewWorkPriorities
             GearRecordsCheck();
             GearFighters();
             GearCarry();
+            GearOrdered();
+        }
+
+        /// <summary>
+        /// S-GE 8 (review fix 2): a bot whose current order outranks the gear trip (a fight-intruders order with a target) is
+        /// refused by the planner with "命令迎戰中" (its trip would never run); one whose order has nothing to do yet isn't.
+        /// </summary>
+        private static void GearOrdered()
+        {
+            float gear = Fixes.GearPriority.Value;
+            double now = Timing.TotalTime;
+            foreach (var bot in ManagedBots().Where(b => (b.AIController as HumanAIController)?.ObjectiveManager?.CurrentOrder != null))
+            {
+                var order = ((HumanAIController)bot.AIController).ObjectiveManager.CurrentOrder;
+                CombatGear.Fighter(bot, gear, now, out string verdict);
+                bool outranks = CombatRoles.OrderOutranks(bot, gear);
+                bool ok = !outranks || verdict == CombatGear.OrderedNow || (verdict != null && !CombatRoles.ArmourCandidate(bot, out _)) || verdict?.StartsWith("交戰中") == true || verdict == "倒下" || verdict == "不在船上";
+                Check($"戰備換裝（命令）：{bot.Name} 的命令 {order.DebugTag} {order.Priority:0.#}{(outranks ? " 高於" : " 低於")}換裝 {gear:0.#}", ok, $"規劃：{verdict ?? "會換"}");
+            }
         }
 
         /// <summary>
@@ -210,7 +229,8 @@ namespace CrewWorkPriorities
             {
                 bool yes = CombatGear.ArmourCandidate(bot, out string why);
                 bool fixer = bot.Info?.Job?.PrimarySkill?.Identifier.Value is "mechanical" or "electrical";
-                if (WorldState.IsCaregiver(bot) || fixer)
+                // Review fix 2: an acting medic that is security still armours (the medic down, the guard stood in).
+                if (bot.IsMedic || fixer || (bot == WorldState.ActingMedic && !CombatRoles.IsSecurityJob(bot)))
                 {
                     Check($"戰備換裝（誰換）：{bot.Name} 醫官／技師不換", !yes, why);
                     continue;

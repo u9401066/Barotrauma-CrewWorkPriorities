@@ -16,6 +16,8 @@ namespace CrewWorkPriorities
             {
                 TaskSpawner.Reset();
                 MedicalKnowledge.Reset();
+                // The sources aboard are read again by the reloaded <Hazards emitters> (2.21.3 review fix 2).
+                Hazards.SourcesChanged();
                 // cwp_board legacy stays in force for the round although the reload read the file's values.
                 BoardKinds.SettingsReloaded();
             };

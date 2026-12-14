@@ -110,6 +110,8 @@ namespace CrewWorkPriorities
             Hazards.Settings.Emitters = false;
             MedicalKnowledge.Settings.Verify = false;
             CloseCombat.Settings.TooClose = false;
+            // Review fix 2: the sources aboard were classified with emitters on.
+            Hazards.SourcesChanged();
         }
 
         /// <summary>Round start (and unload): the settings the legacy round replaced come back.</summary>
@@ -134,6 +136,7 @@ namespace CrewWorkPriorities
             Hazards.Settings.Emitters = saved.Emitters;
             MedicalKnowledge.Settings.Verify = saved.Verify;
             CloseCombat.Settings.TooClose = saved.TooClose;
+            Hazards.SourcesChanged();
         }
     }
 }

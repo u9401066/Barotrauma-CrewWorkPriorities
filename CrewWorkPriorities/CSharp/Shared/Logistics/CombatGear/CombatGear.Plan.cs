@@ -20,6 +20,9 @@ namespace CrewWorkPriorities
         private static bool t1, t2, t3;
         /// <summary>Game seconds T2 and T3 last held, and any trigger.</summary>
         private static double lastT2 = double.NegativeInfinity, lastT3 = double.NegativeInfinity, lastAny = double.NegativeInfinity;
+        /// <summary>The fight goes on with nobody aboard (review fix 2): why (null: it doesn't), and when it last did.</summary>
+        private static string lingering;
+        private static double lastLinger = double.NegativeInfinity;
         /// <summary>T2's craft arrival and T3's lead arrival (s).</summary>
         private static float craftEta = float.PositiveInfinity, alarmArrival = float.PositiveInfinity;
         /// <summary>T2's craft (null: none closing).</summary>
@@ -37,11 +40,14 @@ namespace CrewWorkPriorities
         private const float WetRoom = 30f;
         /// <summary>A trip goes on this long after its trigger went off.</summary>
         private const double TriggerGrace = 20.0;
+        /// <summary>The refusal and abort reason of a bot whose current order outranks the trip (review fix 2).</summary>
+        internal const string OrderedNow = "命令迎戰中";
 
         private static void ResetPlan()
         {
             t1 = t2 = t3 = inFight = false;
-            lastT2 = lastT3 = lastAny = double.NegativeInfinity;
+            lastT2 = lastT3 = lastAny = lastLinger = double.NegativeInfinity;
+            lingering = null;
             craftEta = alarmArrival = float.PositiveInfinity;
             craft = null;
             mix = ThreatMix.Everyday;
@@ -56,8 +62,11 @@ namespace CrewWorkPriorities
         /// <summary>The fight's number (0: none yet this round).</summary>
         internal static int FightId => fightId;
 
-        /// <summary>Seconds since the last boarding, approach or alarm.</summary>
-        internal static double QuietFor(double now) => now - Math.Max(WorldState.LastBoardedTime, Math.Max(lastT2, lastT3));
+        /// <summary>Seconds since the last boarding, approach, alarm or (review fix 2) a fight going on without boarders.</summary>
+        internal static double QuietFor(double now) => now - Math.Max(Math.Max(WorldState.LastBoardedTime, lastLinger), Math.Max(lastT2, lastT3));
+
+        /// <summary>Why the fight isn't over though nobody is aboard (null: it is): the crew in combat, a hostile craft docked or near.</summary>
+        internal static string Lingering => lingering;
 
         /// <summary>The quiet the bot's change back waits for (Q; flapquiet after a flap; the test value when set).</summary>
         internal static float QuietNeeded(Character bot) =>
@@ -70,11 +79,24 @@ namespace CrewWorkPriorities
             t1 = WorldState.Boarded && WorldState.Intruders.Any(i => i != null && !i.IsDead && Inside(i));
             t2 = t3 = false;
             craft = null;
+            // Review fix 2: a hostile craft that holds off (a turret duel), or one docked to us, is still the fight.
+            var near = Gunnery.HostileCraftNear(Fixes.GearApproachWindow.Value * Gunnery.MinClosing, out bool docked);
+            lingering = WorldState.InCombat ? "還在交戰" : near == null ? null : docked ? "敵船靠上來了" : "敵船還在附近";
+            if (lingering != null) { lastLinger = now; }
             if (!t1 && Fixes.GearApproach.On && Gunnery.HostileCraft(out float eta) is Submarine closing && eta <= Fixes.GearApproachWindow.Value)
             {
                 t2 = true;
                 craft = closing;
                 craftEta = eta;
+                lastT2 = now;
+            }
+            // Docked or latched with known hostiles aboard: they board any moment (contact = the boarding lag), so the
+            // fetches go on instead of ending as "警報解除" at the moment of contact (review fix 2).
+            else if (!t1 && Fixes.GearApproach.On && docked)
+            {
+                t2 = true;
+                craft = near;
+                craftEta = 0f;
                 lastT2 = now;
             }
             if (Fixes.GearAlarm.On && Gunnery.MonsterLead(out float arrival))
@@ -102,7 +124,7 @@ namespace CrewWorkPriorities
 
         /// <summary>The trigger in words.</summary>
         private static string TriggerWords() =>
-            t1 ? $"登艦（入侵者 {WorldState.Intruders.Count}）" : t2 ? $"敵船接近（約 {craftEta:0} 秒到）" : t3 ? $"怪物警報（約 {alarmArrival:0} 秒到）" : "沒有";
+            t1 ? $"登艦（入侵者 {WorldState.Intruders.Count}）" : t2 ? (craftEta <= 0f ? "敵船靠上來了" : $"敵船接近（約 {craftEta:0} 秒到）") : t3 ? $"怪物警報（約 {alarmArrival:0} 秒到）" : "沒有";
 
         /// <summary>The purpose of a trip started now.</summary>
         private static string Purpose() => t1 ? "登艦" : t2 ? "敵船接近" : "怪物警報";
@@ -141,11 +163,14 @@ namespace CrewWorkPriorities
                 return ra != rb ? ra.CompareTo(rb) : b.GetSkillLevel(WeaponsSkill).CompareTo(a.GetSkillLevel(WeaponsSkill));
             });
             var taken = new HashSet<Item>(records.Values.Where(r => r.Armour != null).Select(r => r.Armour));
+            // Review fix 2: a guard held back for a moment keeps its best picks (non-security fighters leave them).
+            var guards = HeldForGuards(fighters, taken, priority, now);
             foreach (var f in fighters)
             {
                 // One trip at a time per bot (a fetch, or a change back's step or return still running).
                 if (records.Values.Any(r => r.Bot == f && (r.State is GearState.Claimed or GearState.Fetching || r.Trip != null || r.Return != null))) { continue; }
-                PlanFor(f, taken, priority, now);
+                PlanFor(f, Security(f) ? taken : new HashSet<Item>(taken.Concat(guards)), priority, now);
+                if (!Security(f)) { taken.UnionWith(records.Values.Where(r => r.Bot == f && r.Armour != null).Select(r => r.Armour)); }
             }
         }
 
@@ -163,6 +188,8 @@ namespace CrewWorkPriorities
             if (!Inside(c)) { why = "不在船上"; return false; }
             if (!t1 && !t2 && t3 && !Security(c)) { why = "怪物警報只有保安換"; return false; }
             if (Engaged(c, out var enemy)) { why = $"交戰中（{enemy?.DisplayName}）"; return false; }
+            // Review fix 2: a fight order with a target outranks the trip (it would never run, holding the armour reserved).
+            if (CombatRoles.OrderOutranks(c, priority)) { why = OrderedNow; return false; }
             if (CombatBusy(c, priority)) { why = "在做更急的事"; return false; }
             if (Escort.HasOrdersBesidesFight(manager)) { why = "有玩家命令"; return false; }
             if (Gunnery.HoldsPost(c)) { why = "在砲位"; return false; }
@@ -184,9 +211,8 @@ namespace CrewWorkPriorities
             {
                 if (swapped.Contains((f, slot, fightId)) || RecordOf(f, slot) != null) { continue; }
                 var worn = f.Inventory.GetItemInLimbSlot(slot);
-                if (worn != null && (DivingGear.IsDivingGear(worn) || HoldsItem(f, worn))) { continue; }
-                // 2.21.3 review: never a player's gift (Outfit leaves it too), nor armour the combat measure can't rate (a
-                // several-slot suit scores about 0 and would go for any vest, its other slots bared).
+                // Diving gear and a record's armour silently; 2.21.3 review: never a player's gift (Outfit leaves it too), nor
+                // armour the combat measure can't rate (a several-slot suit scores about 0 and would go for any vest).
                 if (KeepsWorn(f, slot, worn, now)) { continue; }
                 float current = Score(f, worn);
                 Item best = null;
@@ -224,15 +250,15 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The worn item stays whatever the pool has (logged and counted once per fight and slot): a player gave it to the bot
-        /// (<see cref="Tidy.IsGiven"/>, as Outfit's own swaps), or it is armour the combat measure can't rate
-        /// (<see cref="Outfit.UnratedArmour"/>: several slots at once).
+        /// The worn item stays whatever the pool has (<see cref="Outfit.KeptInFight"/>, the same rule firstpick keeps by):
+        /// diving gear or a record's armour; a player gave it to the bot (as Outfit's own swaps), or it is armour the combat
+        /// measure can't rate (several slots at once), these two logged and counted once per fight and slot.
         /// </summary>
         private static bool KeepsWorn(Character f, InvSlotType slot, Item worn, double now)
         {
-            if (worn == null) { return false; }
-            string why = Tidy.IsGiven(worn, f) ? "玩家給的" : Outfit.UnratedArmour(worn) ? "多部位護甲，比不出來" : null;
+            string why = Outfit.KeptInFight(f, worn);
             if (why == null) { return false; }
+            if (DivingGear.IsDivingGear(worn) || HoldsItem(f, worn)) { return true; }
             if (said.Add((f, $"keep:{slot}", fightId)))
             {
                 Count($"不換：{why}");

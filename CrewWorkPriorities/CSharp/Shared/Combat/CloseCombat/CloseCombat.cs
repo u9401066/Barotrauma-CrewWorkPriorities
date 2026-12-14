@@ -18,7 +18,7 @@ namespace CrewWorkPriorities
     /// gunners don't spend turret ammo on a destructible rock in front of the target (<see cref="Gunnery.Settings.ShootRocks"/>).
     /// 2.21.3 近身協同 (&lt;CombatFixes&gt;): when a crewmate is wrapped up with the target, held shooters assist hand to hand
     /// from the far side, keep their distance or back off, go round to another door, or take another intruder first;
-    /// non-fighters step aside from armed boarders (CloseCombat.Holds/Tangle/StandAside/Assist/Engage/Flank/Retarget/Rules.cs).
+    /// non-fighters step aside from armed boarders (CloseCombat.Holds/Tangle/StandAside/SelfDefence/Assist/Engage/Flank/Retarget/Rules.cs).
     /// </summary>
     internal static partial class CloseCombat
     {
@@ -191,7 +191,7 @@ namespace CrewWorkPriorities
                         if (assist) { AssistRefused(bot); }
                         return false;
                     }
-                    var friend = SwingBlocked(bot, enemy, melee);
+                    var friend = SwingBlocked(bot, enemy, melee, assist);
                     if (friend != null)
                     {
                         if (assist) { AssistRefused(bot); }

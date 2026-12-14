@@ -215,7 +215,9 @@ namespace CrewWorkPriorities
         /// <summary>
         /// HOLD_TANGLED's requests (instant, never in the way of moving): a non-fighter bot is asked aside from an armed
         /// boarder; a losing crewmate is called back (a bot: asked aside even if front line; a player: told). Not one in
-        /// self-defence, except a losing one that is only pursued (review fix 1: the call-back ends that self-defence).
+        /// self-defence, except a losing one that is only pursued (review fix 1: the call-back ends that self-defence). Not a
+        /// helper assisting against the enemy above the assist's own limit (review fix 2: one exchange's 20 % ended the assist
+        /// the helper had just started from the far side; under 35 % its own exit asks it aside).
         /// </summary>
         private static void Requests(Character s, Character e, IReadOnlyList<Character> tangle, double now)
         {
@@ -226,6 +228,9 @@ namespace CrewWorkPriorities
                 bool bot = Config.IsManagedBot(t);
                 bool self = bot && InSelfDefence(t, e);
                 if (self && SelfMeleeAllowed(t, e)) { continue; }
+                if (bot && IsAssist(t, e) && t.Vitality >= AssistQuit * Math.Max(1f, t.MaxVitality)) { continue; }
+                // Review fix 2: shooting back (or chased) with the enemy on it: a retreat clears no lane, the call-back would only stop its fire.
+                if (self && OnItsBack(e, t)) { continue; }
                 if (bot && !self && Fixes.StandAside.On && CombatRoles.IsNonFighter(t) && CombatRoles.ArmedHostile(e))
                 {
                     requested[(s, t)] = now;
@@ -337,6 +342,7 @@ namespace CrewWorkPriorities
         private static ShooterRec NewStance(Character s, Character e, double now)
         {
             var rec = new ShooterRec { Enemy = e, Stance = Stance.Hold, Since = now, LastHeld = now };
+            if (assistAgain.TryGetValue((s, e), out double again) && now < again) { rec.NoAssistUntil = again; }
             if (stances.Count > 64) { foreach (var gone in stances.Keys.Where(k => k.Removed || k.IsDead).ToList()) { stances.Remove(gone); } }
             stances[s] = rec;
             return rec;
@@ -367,6 +373,12 @@ namespace CrewWorkPriorities
             if (!stances.TryGetValue(s, out var rec)) { return; }
             if (rec.Stance == Stance.Flank) { EndFlank(rec); }
             if (rec.Stance == Stance.Assist && rec.Combat != null) { rec.Combat.checkWeaponsTimer = 0f; }
+            // Review fix 2: an assist's cool-down outlives the record (else the next hold could start the assist again at once).
+            if (rec.NoAssistUntil > now && rec.Enemy != null)
+            {
+                if (assistAgain.Count > 64) { assistAgain.Clear(); }
+                assistAgain[(s, rec.Enemy)] = rec.NoAssistUntil;
+            }
             stances.Remove(s);
         }
     }

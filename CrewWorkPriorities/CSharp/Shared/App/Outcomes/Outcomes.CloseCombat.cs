@@ -34,6 +34,10 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<Character, double> tooClose = new Dictionary<Character, double>();
         /// <summary>M-A3r: per tangle-held shooter, since when another intruder inside has nobody on it.</summary>
         private static readonly Dictionary<Character, double> idleOther = new Dictionary<Character, double>();
+        /// <summary>M-A5n (review fix 2): per latch, since when its bot is being hit by the enemy while nobody of ours fires at it.</summary>
+        private static readonly Dictionary<(Character, Character), double> unanswered = new Dictionary<(Character, Character), double>();
+        /// <summary>M-A5t (review fix 2): the intruders some bot's fight loop had among its reported targets last second.</summary>
+        private static readonly HashSet<Character> reportedLast = new HashSet<Character>();
 
         /// <summary>Round start: forgets the monitors' memory (not the injury log's hook).</summary>
         private static void ResetCloseCombat()
@@ -45,6 +49,8 @@ namespace CrewWorkPriorities
             unretreated.Clear();
             tooClose.Clear();
             idleOther.Clear();
+            unanswered.Clear();
+            reportedLast.Clear();
         }
 
         /// <summary>The injury log's friendly hit, in its own frame: the victim's distance to what the shooter fights now (M-A1's twin).</summary>
@@ -79,6 +85,31 @@ namespace CrewWorkPriorities
             WatchLatches(now, since);
             WatchAssists(now);
             WatchIdleIntruders(now);
+            WatchReported();
+        }
+
+        /// <summary>
+        /// M-A5t (review fix 2): an intruder alive inside that every bot's fight loop dropped from its reported targets at once
+        /// (vanilla's RemoveTargets when a loop's combat completes: a stand-aside latch's retreat ran out its cool-down).
+        /// </summary>
+        private static void WatchReported()
+        {
+            var current = new HashSet<Character>();
+            foreach (var c in Character.CharacterList)
+            {
+                if (!Config.IsManagedBot(c)) { continue; }
+                var loop = (c.AIController as HumanAIController)?.ObjectiveManager?.GetObjective<AIObjectiveFightIntruders>();
+                if (loop == null) { continue; }
+                foreach (var t in loop.ReportedTargets) { if (t != null) { current.Add(t); } }
+            }
+            Audit.Watched(CoordMechanism, "M-A5t 回報目標", reportedLast.Count);
+            foreach (var e in reportedLast)
+            {
+                if (current.Contains(e) || e.Removed || e.IsDead || e.IsIncapacitated || !CombatRoles.Inside(e) || !HomeScope.HostileHere(e)) { continue; }
+                Audit.Note("協同", CoordMechanism, $"A5t|{e.ID}", $"{e.DisplayName} 還活著在船內，卻從每個 bot 的迎戰目標裡消失（迴圈戰鬥結束時原版清掉）");
+            }
+            reportedLast.Clear();
+            reportedLast.UnionWith(current);
         }
 
         /// <summary>
@@ -194,9 +225,15 @@ namespace CrewWorkPriorities
             // Pairs: a held shooter with another held one, or (review fix 1) with one that fired at the same target lately
             // (the usual doorway: one firing, one held behind it).
             var heldNow = new Dictionary<Character, Character>();
+            // Review fix 2: a firing partner counts only for a cone hold (PileUp's own rule: a cap or tangle hold isn't sent round for it).
+            var coneHeld = new HashSet<Character>();
             foreach (var c in Character.CharacterList)
             {
-                if (Config.IsManagedBot(c) && CloseCombat.HeldRecently(c, now, 1.0, out var on, out _, out _)) { heldNow[c] = on; }
+                if (Config.IsManagedBot(c) && CloseCombat.HeldRecently(c, now, 1.0, out var on, out var kind, out _))
+                {
+                    heldNow[c] = on;
+                    if (kind == CloseCombat.HoldKind.Cone) { coneHeld.Add(c); }
+                }
             }
             var firing = recent.Where(r => !r.Shooter.Removed).GroupBy(r => r.Shooter).ToDictionary(g => g.Key, g => g.Last().Enemy);
             var seen = new HashSet<(Character, Character)>();
@@ -206,6 +243,7 @@ namespace CrewWorkPriorities
                 {
                     var eb = heldNow.TryGetValue(b, out var hb) ? hb : firing[b];
                     if (a == b || eb != ea || (heldNow.ContainsKey(b) && a.ID >= b.ID) || Vector2.DistanceSquared(a.WorldPosition, b.WorldPosition) > 120f * 120f) { continue; }
+                    if (!heldNow.ContainsKey(b) && !coneHeld.Contains(a)) { continue; }
                     seen.Add((a, b));
                     if (!piled.TryGetValue((a, b), out double from)) { piled[(a, b)] = from = now; }
                     if (now - from > 10.0 && Fixes.Flank.On)
@@ -225,7 +263,8 @@ namespace CrewWorkPriorities
         /// M-A5: a latched bot's acting combat on its enemy not retreating for over 1 s (IA11); hit hand to hand by that enemy
         /// while aside and still not defending itself 2 s later with nowhere to go (IA12); an Offensive combat on the enemy
         /// while the casualty rule has the bot in retreat, whoever wrote it (IA10, sampled: review fix 1, the old check read
-        /// back its own write); a latch that turned to self-defence within 3 s without being grabbed (the 12-10 row).
+        /// back its own write); a latch that turned to self-defence within 2 s without being grabbed or shooting back (the 12-10
+        /// row; review fix 2: the rule itself allows 2 s); M-A5n: how long a latched bot was hit while nobody of ours fired at the enemy.
         /// </summary>
         private static void WatchLatches(double now, double since)
         {
@@ -239,13 +278,14 @@ namespace CrewWorkPriorities
                 {
                     Audit.Note("協同", CoordMechanism, $"A5c|{n.ID}|{e.ID}", $"蓋掉傷兵撤退：{n.Name} 撤退中，對 {e.DisplayName} 卻是進攻");
                 }
-                if (self && selfWhy != "被抓住" && selfSince - from < 3.0 && now - selfSince < 1.5)
+                if (self && selfWhy != "被抓住" && selfWhy != CloseCombat.ShootBackWhy && selfSince - from < 2.0 && now - selfSince < 1.5)
                 {
                     Audit.Note("協同", CoordMechanism, $"A5f|{n.ID}|{e.ID}", $"退開 {selfSince - from:0.#} 秒就轉自衛：{n.Name} 對 {e.DisplayName}（{selfWhy}）");
                 }
                 // A bot that is down doesn't act on its objectives: nothing to retreat (review fix: no false 退開失效).
                 if (self) { continue; }
                 live.Add((n, e));
+                WatchUnanswered(n, e, now);
                 bool fighting = CombatRoles.CurrentCombats(n).Any(o => o.Enemy == e && o.Mode != AIObjectiveCombat.CombatMode.Retreat);
                 if (!fighting) { unretreated.Remove((n, e)); }
                 else
@@ -262,6 +302,33 @@ namespace CrewWorkPriorities
                 }
             }
             foreach (var gone in unretreated.Keys.Where(k => !live.Contains(k)).ToList()) { unretreated.Remove(gone); }
+            foreach (var gone in unanswered.Keys.Where(k => !live.Contains(k)).ToList())
+            {
+                Audit.Sample(CoordMechanism, "退開中挨打沒人開火（秒）", now - unanswered[gone]);
+                unanswered.Remove(gone);
+            }
+        }
+
+        /// <summary>
+        /// M-A5n (review fix 2, the 12-10 shape: the assistant knifed in the back while the guard was held by him): a latched
+        /// bot hit by its enemy in the last 2 s while no bot of ours fired at the enemy in that time; sampled when it ends,
+        /// noted past 4 s.
+        /// </summary>
+        private static void WatchUnanswered(Character n, Character e, double now)
+        {
+            bool hit = now - InjuryLog.LastHitFrom(n, e) <= 2.0;
+            bool fired = hit && CloseCombat.ShotsSince(now - 2.0).Any(s => s.Enemy == e);
+            if (!hit || fired)
+            {
+                if (unanswered.TryGetValue((n, e), out double from))
+                {
+                    Audit.Sample(CoordMechanism, "退開中挨打沒人開火（秒）", now - from);
+                    unanswered.Remove((n, e));
+                }
+                return;
+            }
+            if (!unanswered.TryGetValue((n, e), out double since)) { unanswered[(n, e)] = since = now; }
+            if (now - since > 4.0) { Audit.Note("協同", CoordMechanism, $"A5n|{n.ID}|{e.ID}", $"退開中挨打沒人開火：{n.Name} 被 {e.DisplayName} 打了 {now - since:0} 秒，沒有人對它開火"); }
         }
 
         /// <summary>M-A6: an assist of 6 s without a swing; a held shooter (no assist) closer than the standoff range − 50 px for 3 s with room behind.</summary>

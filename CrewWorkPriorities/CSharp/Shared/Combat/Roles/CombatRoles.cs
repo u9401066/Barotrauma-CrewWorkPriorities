@@ -87,7 +87,18 @@ namespace CrewWorkPriorities
             return who;
         }
 
-        /// <summary>The lowest &lt;Arm rank&gt; among the managed bots with an &lt;Arm&gt; that are neither caregivers nor fixers (int.MaxValue: none).</summary>
+        /// <summary>
+        /// Stays light (no front line, no armour): the medic by job, a fixer, or the bot standing in as the medic
+        /// (<paramref name="actingMedic"/>) unless its job is security (2.21.3 review fix 2: with the medic down or a player,
+        /// the guard, whose medical skill is the best after the medic's, became the acting medic and never armoured).
+        /// </summary>
+        internal static bool StaysLight(Character c, Character actingMedic) =>
+            c != null && (c.IsMedic || IsFixer(c) || (c == actingMedic && !IsSecurityJob(c)));
+
+        /// <summary><see cref="StaysLight(Character, Character)"/> with this second's acting medic.</summary>
+        internal static bool StaysLight(Character c) => StaysLight(c, WorldState.ActingMedic);
+
+        /// <summary>The lowest &lt;Arm rank&gt; among the managed bots with an &lt;Arm&gt; that don't stay light (int.MaxValue: none).</summary>
         internal static int LowestArmRank()
         {
             double now = Timing.TotalTime;
@@ -95,7 +106,7 @@ namespace CrewWorkPriorities
             int rank = int.MaxValue;
             foreach (var c in Character.CharacterList)
             {
-                if (!Config.IsManagedBot(c) || WorldState.IsCaregiver(c) || IsFixer(c)) { continue; }
+                if (!Config.IsManagedBot(c) || StaysLight(c)) { continue; }
                 if (Config.GetProfile(c)?.Arm is ArmEntry arm && arm.Rank < rank) { rank = arm.Rank; }
             }
             lowestRank = (now, rank);
@@ -104,7 +115,7 @@ namespace CrewWorkPriorities
 
         /// <summary>This bot has an &lt;Arm&gt; of the lowest rank (the fallback fighter when there is no security).</summary>
         private static bool FirstToArm(Character c) =>
-            Config.GetProfile(c)?.Arm is ArmEntry arm && !WorldState.IsCaregiver(c) && !IsFixer(c) && arm.Rank == LowestArmRank();
+            Config.GetProfile(c)?.Arm is ArmEntry arm && !StaysLight(c) && arm.Rank == LowestArmRank();
 
         /// <summary>
         /// Who may fight hand to hand (A): a managed, able bot inside, first match: a player's fightintruders order; a
@@ -133,7 +144,7 @@ namespace CrewWorkPriorities
             if (!Inside(c)) { why = "不在船內"; return false; }
             if (TestFighters.Contains(c)) { why = "測試指定"; return true; }
             if (OrderedToFight(c)) { why = "命令"; return true; }
-            if (WorldState.IsCaregiver(c) || IsFixer(c)) { why = "醫官／技師不上前線"; return false; }
+            if (StaysLight(c)) { why = "醫官／技師不上前線"; return false; }
             if (IsSecurityJob(c)) { why = "保安"; return true; }
             if (SecurityPresent() == null && FirstToArm(c)) { why = $"沒有保安，由{c.Info?.Job?.Name?.Value ?? "這個職務"}頂上"; return true; }
             why = "非戰鬥職務";
@@ -163,9 +174,20 @@ namespace CrewWorkPriorities
             return yes;
         }
 
-        /// <summary>The ranged weapon <paramref name="g"/> holds with rounds in it or on it (no fetching), or null.</summary>
-        internal static Item LoadedGun(Character g) =>
-            g.HeldItems.FirstOrDefault(w => w.GetComponent<RangedWeapon>() != null && Armory.Rounds(w, g, Weapons.Get(w), canFetch: false) > 0f);
+        /// <summary>
+        /// A gun vanilla fights with: a ranged weapon with a combat priority above 0 (2.21.3 review fix 2: a loaded syringe
+        /// gun counted, so a medic treating someone made every non-fighter stand aside; the same rule as <see cref="IsArm"/>).
+        /// </summary>
+        internal static bool IsGun(Item w) => (w?.GetComponent<RangedWeapon>()?.CombatPriority ?? 0f) > 0f;
+
+        /// <summary>A gun (<see cref="IsGun"/>) with rounds in it or on <paramref name="g"/> (no fetching).</summary>
+        private static bool Loaded(Item w, Character g) => IsGun(w) && Armory.Rounds(w, g, Weapons.Get(w), canFetch: false) > 0f;
+
+        /// <summary>The gun <paramref name="g"/> holds with rounds in it or on it (no fetching), or null.</summary>
+        internal static Item LoadedGun(Character g) => g.HeldItems.FirstOrDefault(w => Loaded(w, g));
+
+        /// <summary><paramref name="g"/> carries a loaded gun anywhere on it (in its hands or slots).</summary>
+        internal static bool CarriesLoadedGun(Character g) => g?.Inventory?.FindItem(w => Loaded(w, g), recursive: true) != null;
 
         /// <summary>
         /// <paramref name="g"/> is shooting at <paramref name="e"/>: alive, conscious, of our crew, inside, within 1200 px,

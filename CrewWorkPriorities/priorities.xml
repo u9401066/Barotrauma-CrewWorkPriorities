@@ -1833,7 +1833,7 @@
     · 其他：「留給醫師」只在醫師有東西可給時；倒地但不用 CPR、什麼都沒得給的病人等 <RescueGate wait> 秒再去；心跳停止時正在扣生命的病症
       也算救命；病因還在時不把有效的藥學成無效；手術拿器械整段有時限；事件日誌先說 CWP 自己的理由（不再一律「不符原版急救條件」）。
   新設定：<Medical verify="true">、<Hazards emitters="true">；medical.xml 的 <Treat type except>。
-  舊做法：verify="false"、emitters="false"；想停用某一行 type 就刪掉，或寫同一個物品、同一個病症的 from="999"。
+  舊做法：verify="false"、emitters="false"（cwp_board legacy 本回合也關掉這兩項）；想停用某一行 type 就刪掉，或寫同一個物品、同一個病症的 from="999"。
   測試方式：cwp_board check（每回合開始約 60 秒也會自動跑）多一組「醫藥」檢查（S1–S4），失敗的會寫出物品、病症和套件；
     全部清單寫到 medcheck.txt（和 cwp_meditems 的 meditems.txt 同一個資料夾）。cwp_medical 有「依類型套用」「宣告不實」兩段。這一版還沒在遊戲裡跑過。
 
@@ -2878,6 +2878,16 @@
          meleeassist：從站的位置揮下去會被纏鬥中的隊友擋、近戰名額已滿、電擊棒沒電，或弱武器原版不算近時不換近戰；連續 3 秒揮不出去或 meleestick 秒內一下都沒揮到就改回守距（「換近戰被擋」），10 秒內不再換；
          flank：去另一個門的路會經過敵人所在的房間就不去（「要穿過敵人」）；開火中的射手和停火的射手擠在同一個門口也算擠；
          retarget：被纏鬥擋住 3 秒也改打另一個沒人打、沒人纏著的入侵者（「轉目標：纏鬥中改打別隻」）；對被擋目標是上層戰鬥（被打、看到的）時不轉，只記「轉目標：上層戰鬥，不改」。
+       2.21.3 審查修正 2（同樣由上面的開關管）：
+         meleeassist：從另一側揮擊時，敵人身後跟它纏鬥的隊友不算擋到（揮下去先打到敵人；這一側的隊友照樣算）；被別的射手叫退時馬上結束（「被叫退」），
+           10 秒內不再換近戰；生命還在 35% 以上的幫手不會因為一次交手掉血就被別的射手叫退；
+         standaside：被近身打到或被追、身上有上膛的槍時，馬上開槍還擊（「近身開槍還擊」，仍然不近戰），不再退開挨刀；被打過以後追 1 秒就算被追著打；
+           被追著打或開槍還擊之後被逼到死角，或沒槍又被刀砍、退不掉，就可以近戰（「自衛升級」）；敵人還貼在身上時不被叫退；
+           退開結束時，迎戰迴圈裡的戰鬥改回原本的模式（以前會因冷卻結束，讓原版把敵人從每個 bot 的迎戰名單拿掉）；
+           爆炸（手榴彈、爆裂彈）只有在 1.6 公尺內才算近身被打；針筒槍這類原版不拿來打的槍不算「有槍」；
+         retarget：被纏鬥擋住要 8 秒（從開始停火或自己最後一次叫人退開算），纏著的隊友居下風、剛被叫退或正在退開、自己在換近戰或繞到另一側時不轉；
+           轉走後纏著的隊友居下風或被打就回頭（「轉目標結束：纏鬥的隊友有危險」）；
+         誰上前線：代理醫官是保安時照樣上前線（醫官倒下或由玩家當時，醫療技能最高的保安常常就是代理醫官）。
        每一行 [CWP 協同] 都寫出是哪條規則（機制：近身協同）。測試：cwp_board check 的「近身協同」組；cwp:scenario tangle（off：全關對照）。 -->
   <CombatFixes meleeassist="true" assistrange="400" meleestick="6" standaside="true" standasideall="false" callback="true" callbackhurt="0.5" standoff="true" standoffrange="350" backoff="true" flank="true" flanktime="12" retarget="true" holdsee="true" />
 
@@ -2903,6 +2913,14 @@
          combatslow、技能：速度和武器技能都算全身加總（三件疊加不能超過上限，武器技能全身 -10 以下不穿，每個戰鬥者都算）；評分每少 1 點武器技能扣 1.5 分；
          approach：不在接近（慢於每秒 20 像素）而且離船殼 10 公尺以上的敵船不算；
          brokenat：耐久低的回報不再說「下次挑別件」（耐久只在同分時比，不會自動修）。
+       2.21.3 審查修正 2（同樣由上面的開關管）：
+         combatgear：命令（例如迎戰入侵者）有目標時優先度 60–70，換裝永遠輪不到，所以不排（「命令迎戰中」）；迎戰迴圈因救人或守門升到 59.75 時也算在忙；
+           軍械庫關了或 bot 有玩家命令（軍械庫不發）時不等槍；保安先拿槍或在忙時，他的首選最多保留 30 秒，不給其他人（「留給保安」）；
+           代理醫官是保安時照樣換甲；靠上來的敵船（有已知敵人）也算接近，換裝不會在接觸時被「警報解除」取消；
+         restoreafter：還在交戰、或有已知敵人的船還在 approachwindow 秒的距離內或靠在船上時，不換回（「還在交戰」「敵船還在附近」「敵船靠上來了」）；
+           最後一步做完就算換回完成（不會卡在「換回中」）；等換回時只佔那一格，其他格的平時換裝照常；平時換裝關掉或脫不下來的護甲不交出去，延後再換回；
+         combatslow、技能：全身加總也算包包、耳機（原版每個穿著的格子都算，Enhanced Armaments 的背包會扣武器技能）；
+         firstpick：前線的人那一格不會換（玩家給的、多部位、潛水裝）時不替他保留；讓出裝備時也不拿留給前線的。
        每一行 [CWP 戰備]／[CWP 裝備] 都寫出機制（戰備換裝）。測試：cwp_board check 的「戰備換裝」「裝備評分」組；cwp:scenario tangle gear。 -->
   <GearFixes combatgear="true" approach="true" approachwindow="120" alarm="false" margin="8" maxtrip="40" gainmin="8" combatslow="0.45" priority="59.5" restoreafter="90" flapwindow="60" flapquiet="240" brokenat="5" rating="true" firstpick="true" />
 
@@ -3095,7 +3113,7 @@
        2.21.1 醫療 hotfix：verify="true"：物品自己宣告能治、但它自己的效果不降那個病症的（例如 DSW 急救包對縫合後的傷口），bot 不用；
          效果只作用在使用的人自己身上的（例如 UNSC Hemostatic Foam），只用在自己身上，不拿去治別人、也不說缺它。
          Neurotrauma 程式處理的物品照宣告用；medical.xml 寫了同一個物品、同一個病症的 <Treat> 時以那一行為準。cwp_medical 的「宣告不實」列出全部。
-         false：照 2.21.0（只停用這一局學到沒效的）。 -->
+         false：照 2.21.0（只停用這一局學到沒效的）；cwp_board legacy 本回合關閉。 -->
   <Medical enabled="true" safeblood="true" leftovers="true" kit="2" craft="true" steps="true" chains="true" salvage="true" salvagemax="300" salvagewait="300" learn="true" foreignweight="0.6" settle="8" derive="true" derivedweight="0.5" caregivers="profile" verify="true" />
   <!-- 海上血庫（只有裝了 Neurotrauma 時有作用；沒裝時什麼都不做，原版不變）。Neurotrauma 底下船上做不出任何血袋，
        唯一能一直補血的方法是用空血袋（emptybloodpack）抽船員的血。cwp_status、cwp_medical、cwp_ready 都有「血庫」一行。
@@ -3218,7 +3236,8 @@
          躺上去自動止痛）、第二格放透析器或解毒濾芯（dialyzer、toxfilter），並在手術台那間的櫃子備齊器械：一個手術包（medical.xml <SurgeryRules kit>，內含手術刀、止血鉗、撐開器、骨鑽、鑷子），
          加上 <SurgeryRules lock> 列的其他手術用品各一（引流管、針頭、創傷剪、消毒噴霧、骨釘、脊椎植入物、氣球、支架…），縫線 4 條；
          這些放在手術台那間的東西，整理收納不會再搬走。
-         一次一件、只在平時；船上沒有的東西每 10 分鐘說一次。主控台「[CWP 手術台] …」。false：照舊不準備。 -->
+         一次一件、只在平時；船上沒有的東西每 10 分鐘說一次。主控台「[CWP 手術台] …」。false：照舊不準備。
+       players、prep：cwp_board legacy 本回合關閉。 -->
   <!-- 上面 <Surgery> 的 2.20.7 新設定：
        outsiders（預設 true）：倒地的乘客、居民（dwellers="care"；任務的倖存者也是乘客）也開刀，關卡和船員一樣（技能、器械、縫線、止痛、病床、戰鬥…）；
          上一局倖存者的內出血只有開刀止得住，CWP 卻從不替非船員開刀，也不說原因。還是開不了時，醫官用無線電說一次
@@ -3277,7 +3296,7 @@
        2.21.1：slotvalue 一般格每格的分數（包包和衣服口袋一樣）；overprofile="true" 時 <Wear upgrade="true"> 的防具清單只是下限；
        yield="true" 時把對隊友好得多的東西讓出來（例如醫療背包讓給醫官）；hold 換過的欄位幾秒內不再換；
        playerwait 玩家剛拿過或放下的東西幾秒內不碰；maxslow 衣物室內減速上限（醫官一半、保安官 1.5 倍），超過就不穿。
-       有害的（穿上會生病、鎖手）、扣主技能 10 以上的一律不穿。全部預設開啟 -->
+       有害的（穿上會生病、鎖手）、扣主技能 10 以上的一律不穿。全部預設開啟；overprofile、yield：cwp_board legacy 本回合關閉 -->
   <Outfit enabled="true" priority="30" margin="3" slotvalue="4" overprofile="true" yield="true" hold="600" playerwait="300" maxslow="0.2" />
   <!-- 收納：平時把背包裡用不到的雜物放回櫃子（2.20.7：自己走去 <Storage> 指定的櫃子；被打斷不算失敗，整處沒櫃子時那一種東西 10 分鐘不再試）；
        背包滿到補貨放不下時，以補貨的優先度（上限 fullpriority）先收 -->
@@ -3315,7 +3334,7 @@
          below：掃描器的電池低於幾 % 就換（預設 80，最高 85：充飽的電池是 90% 起算，設更高會一直把有電的換掉；其他裝備照 <Recharge below>）。
          醫官在忙或玩家要電池時，請人送電池只在平時（沒戰鬥、沒在損管）；身上已經有的電池隨時原地裝上（送來的 80~89% 電池也會裝）。
          players="true"：玩家身上的掃描器沒電池或剩不到 30% 時，請有空的人送一顆充飽的過去，到了直接裝進掃描器（換下的留在玩家背包；同一台 5 分鐘最多請一次）。
-         記錄看「[CWP 掃描器]」，cwp_status 的「健康掃描器：…備用 有電 n/m」 -->
+         記錄看「[CWP 掃描器]」，cwp_status 的「健康掃描器：…備用 有電 n/m」；spares、players：cwp_board legacy 本回合關閉 -->
   <Scanner enabled="true" priority="21" helmet="true" wait="90" spares="true" below="80" players="true" />
   <!-- 地板巡查：平時有空的 bot 把地上放了 settle 秒以上的東西（原版清理不收的模組物品、行李袋裡的東西）收進櫃子
        （2.20.7：自己走去 <Storage> 指定的櫃子，不再交給原版；沒有櫃子放得下的那一種東西整批等，不是一件一件試） -->
@@ -3348,7 +3367,7 @@
          Enhanced Armaments 的 Ignis Latex Canister：污染 → 燒傷），只要條件是「不在某種容器裡」也算（放進擋得住的容器，例如 Containment Toolbox，
          就不算來源，拿出來又算）；穿了擋得住的裝備（例如 CBRN 裝的 cbrnsuit 狀態）的人不受限。找到時說「請放進 X，或丟出船外、拆解」；
          bot 不搬、不收它和裝著它的東西，急救不從那裡拿藥；只有病人本身倒在範圍裡要拖出來才算進去的理由，拖出來以後才急救。
-         "false"：照 2.21.0（只認輻射，有條件的效果跳過）。 -->
+         "false"：照 2.21.0（只認輻射，有條件的效果跳過）；cwp_board legacy 本回合關閉（已認出的來源重新認一次）。 -->
   <Hazards enabled="true" fire="true" pressure="true" traps="true" turrets="true" learn="true" memory="60" depthmargin="50" aboard="true" dose="50" emitters="true" />
   <!-- 補給與撤退：margin 回程時間乘幾倍；reserve 到船時要剩幾秒氧氣；notice 幾秒前提醒；leave 不夠的 NPC 自己先回船；ammo 沒子彈會說 -->
   <Supplies enabled="true" margin="1.5" reserve="90" notice="90" leave="true" ammo="true" />

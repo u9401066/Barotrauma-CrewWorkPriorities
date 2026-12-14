@@ -105,7 +105,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>A condition on a record that has held for 2 s (the feature rechecks once a second); false clears it.</summary>
-        private static bool GearHeld(CombatGear.GearRecord r, string what, bool now, double at)
+        private static bool GearHeld(CombatGear.GearRecord r, string what, bool now, double at, double grace = 2.0)
         {
             var key = (r.Bot, r.Slot, what);
             if (!now)
@@ -119,7 +119,7 @@ namespace CrewWorkPriorities
                 gearSince[key] = at;
                 return false;
             }
-            return at - since >= 2.0;
+            return at - since >= grace;
         }
     }
 }

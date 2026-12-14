@@ -59,36 +59,66 @@ namespace CrewWorkPriorities
         private static float Size(Character c) =>
             c.AnimController?.Collider == null ? 0f : Math.Min(ConvertUnits.ToDisplayUnits(c.AnimController.Collider.GetMaxExtent()), 300f);
 
-        /// <summary>The arc swept from the shoulder in front of the bot (up to the enemy), or wrapped up with the enemy on the bot's side.</summary>
-        private static Character SwingBlocked(Character bot, Character enemy, MeleeWeapon melee) =>
-            SwingBlockedFrom(bot, enemy, melee, bot.AnimController.AimSourceWorldPos, bot.AnimController.Dir);
+        /// <summary>
+        /// The arc swept from the shoulder in front of the bot, or wrapped up with the enemy on the bot's side. An assist's
+        /// (<paramref name="assist"/>, review fix 2) stops at the enemy: what is beyond it is behind its body.
+        /// </summary>
+        private static Character SwingBlocked(Character bot, Character enemy, MeleeWeapon melee, bool assist) =>
+            SwingBlockedFrom(bot, enemy, melee, bot.AnimController.AimSourceWorldPos, bot.AnimController.Dir, assist);
 
         /// <summary>
         /// 2.21.3 review: <see cref="SwingBlocked"/> as if the bot stood where it would swing from (<paramref name="shoulder"/>,
         /// facing <paramref name="facing"/>): an assist starts only when its swings could go (else every swing was refused).
         /// </summary>
-        private static Character SwingBlockedFrom(Character bot, Character enemy, MeleeWeapon melee, Vector2 shoulder, float facing)
+        private static Character SwingBlockedFrom(Character bot, Character enemy, MeleeWeapon melee, Vector2 shoulder, float facing, bool assist)
         {
-            Vector2 to = enemy.WorldPosition;
-            float side = Math.Sign(to.X - shoulder.X);
-            if (side == 0f) { side = facing; }
             float itemLength = melee.Item.body == null ? 30f : ConvertUnits.ToDisplayUnits(melee.Item.body.GetMaxExtent()) * 2f;
-            float reach = Math.Max(ArmReach + itemLength, melee.Range) + SwingMargin;
-            float tangle = TangleRange + Size(enemy);
-            float search = Math.Max(reach, Vector2.Distance(shoulder, to) + tangle) + MaxLimbRadius;
+            float reach = SwingReach(itemLength, melee.Range);
+            Vector2 to = enemy.WorldPosition;
+            float search = Math.Max(reach, Vector2.Distance(shoulder, to) + TangleRange + Size(enemy)) + MaxLimbRadius;
             foreach (var c in Friends(bot, enemy, shoulder, search))
             {
-                foreach (var (p, r) in Parts(c))
-                {
-                    Vector2 d = p - shoulder;
-                    bool ahead = d.X * facing > -(BehindTolerance + r) || d.X * side > -(BehindTolerance + r);
-                    if (ahead && d.Length() - r < reach) { return c; }
-                    Vector2 e = p - to;
-                    if (e.Length() - r < tangle && (e.X * side < 0f || Math.Abs(e.X) < 40f + r)) { return c; }
-                }
+                if (SwingHits(shoulder, facing, to, Size(enemy), reach, Parts(c), assist)) { return c; }
             }
             return null;
         }
+
+        /// <summary>How far a swing reaches from the shoulder (px): the arm and the item's length, or the weapon's range, and a margin.</summary>
+        internal static float SwingReach(float itemLength, float range) => Math.Max(ArmReach + itemLength, range) + SwingMargin;
+
+        /// <summary>
+        /// The swing's geometry on one crewmate's limbs (<paramref name="parts"/>): a limb ahead of the shoulder within
+        /// <paramref name="reach"/>, or wrapped up with the enemy (within its size + 90 px) on the swinger's side or right above
+        /// or below it. Review fix 2 (MELEE_ASSIST almost never started): for an <paramref name="assist"/>, a limb on the far
+        /// side of the enemy's centre and within its height is behind the enemy's body (the swing hits the enemy first), so a
+        /// crewmate fighting it hand to hand from the other side no longer blocks the helper. Also the live check's input (S-CC 7).
+        /// </summary>
+        internal static bool SwingHits(Vector2 shoulder, float facing, Vector2 to, float enemySize, float reach, IEnumerable<(Vector2 Pos, float Radius)> parts, bool assist)
+        {
+            float side = Math.Sign(to.X - shoulder.X);
+            if (side == 0f) { side = facing; }
+            float tangle = TangleRange + enemySize;
+            foreach (var (p, r) in parts)
+            {
+                Vector2 e = p - to;
+                if (assist && e.X * side >= -ShieldSlack && Math.Abs(e.Y) < enemySize + r) { continue; }
+                Vector2 d = p - shoulder;
+                bool ahead = d.X * facing > -(BehindTolerance + r) || d.X * side > -(BehindTolerance + r);
+                if (ahead && d.Length() - r < reach) { return true; }
+                if (e.Length() - r < tangle && (e.X * side < 0f || Math.Abs(e.X) < 40f + r)) { return true; }
+            }
+            return false;
+        }
+
+        /// <summary>An assist's limb up to this far (px) on its own side of the enemy's centre still counts as behind the enemy.</summary>
+        private const float ShieldSlack = 10f;
+
+        /// <summary>A crewmate's limbs (the live check's layout: placed relative to <paramref name="at"/>).</summary>
+        internal static List<(Vector2 Pos, float Radius)> PartsAt(Character c, Vector2 at) =>
+            Parts(c).Select(p => (p.Pos - c.WorldPosition + at, p.Radius)).ToList();
+
+        /// <summary>The character's size (px) for the swing's geometry (the live check).</summary>
+        internal static float SizeOf(Character c) => Size(c);
 
         /// <summary>
         /// A crewmate the shot can reach: the cone along the barrel as held at the moment of firing, widened by the

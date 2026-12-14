@@ -1,5 +1,6 @@
 using Barotrauma;
 using System;
+using System.Linq;
 
 namespace CrewWorkPriorities
 {
@@ -73,7 +74,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// 2.21.3 (feature B): why this fighter must not wear the item in a fight (null: it may): cursed; with it on, the whole
-        /// body (what the other combat slots wear now plus this item: vanilla adds every worn item's stats) slower indoors
+        /// body (every other worn wearable, bag included, plus this item: vanilla adds every worn item's stats) slower indoors
         /// than combatslow allows (security; a fallback fighter two thirds of it), or down by 10 or more in weapons (every
         /// fighter shoots: an assistant has no main skill) or in the job's main skill. 2.21.3 review: one item at a time let
         /// three pieces add up past both limits. The everyday limit (<see cref="Unfit"/>) doesn't apply: a fight is worth some speed.
@@ -88,22 +89,44 @@ namespace CrewWorkPriorities
             float limit = Fixes.GearCombatSlow.Value * (security ? 1f : 2f / 3f);
             var role = RoleOf(character);
             float walk = info.Walk, weapons = SkillSum(info, WeaponsSkill), primary = SkillSum(info, role.Primary);
+            // Review fix 2: every worn wearable but the one the item replaces (the bag and headset too: vanilla's
+            // OnWearablesChanged sums every slot but the hands; an Enhanced Armaments pack costs up to 15 weapons skill).
+            var inv = character.Inventory;
+            var replaced = inv?.GetItemInLimbSlot(info.Slot);
             var counted = new System.Collections.Generic.HashSet<Item> { item };
-            foreach (var slot in CombatSlots)
+            for (int i = 0; inv != null && i < inv.Capacity; i++)
             {
-                if (slot == info.Slot) { continue; }
-                var other = character.Inventory?.GetItemInLimbSlot(slot);
-                if (other == null || !counted.Add(other)) { continue; }
-                var o = CombatInfo(other);
-                walk += o.Walk;
-                weapons += SkillSum(o, WeaponsSkill);
-                primary += SkillSum(o, role.Primary);
+                var type = inv.SlotTypes[i];
+                if (type is InvSlotType.Any or InvSlotType.RightHand or InvSlotType.LeftHand) { continue; }
+                var other = inv.GetItemAt(i);
+                if (other == null || other == replaced || !counted.Add(other) || other.GetComponent<Barotrauma.Items.Components.Wearable>() is not Barotrauma.Items.Components.Wearable worn) { continue; }
+                walk += WalkOf(worn);
+                weapons += SkillOf(worn, WeaponsSkill);
+                primary += SkillOf(worn, role.Primary);
             }
             float slow = -walk;
             if (slow > limit + 0.001f) { return $"打鬥也太慢（全身室內 -{slow * 100f:0}%，{(security ? "保安" : "頂上的人")}最多 -{limit * 100f:0}%）"; }
             if (weapons <= SkillLossLimit) { return $"全身武器技能 {weapons:0}"; }
             if (!role.Primary.IsEmpty && role.Primary != WeaponsSkill && primary <= SkillLossLimit) { return $"全身主技能 {role.Primary} {primary:0}"; }
             return null;
+        }
+
+        /// <summary>A worn wearable's walking speed change (its WalkingSpeed and MovementSpeed stat values, as Outfit's measure adds them).</summary>
+        private static float WalkOf(Barotrauma.Items.Components.Wearable w)
+        {
+            float walk = 0f;
+            if (w.WearableStatValues == null) { return walk; }
+            foreach (var stat in w.WearableStatValues) { if (stat.Key is StatTypes.WalkingSpeed or StatTypes.MovementSpeed) { walk += stat.Value; } }
+            return walk;
+        }
+
+        /// <summary>A worn wearable's change to one skill (0: none).</summary>
+        private static float SkillOf(Barotrauma.Items.Components.Wearable w, Identifier skill)
+        {
+            float sum = 0f;
+            if (skill.IsEmpty || w.SkillModifiers == null) { return sum; }
+            foreach (var pair in w.SkillModifiers) { if (pair.Key == skill) { sum += pair.Value; } }
+            return sum;
         }
 
         /// <summary>The item's change to one skill (0: none).</summary>
@@ -114,6 +137,16 @@ namespace CrewWorkPriorities
             foreach (var (s, value) in info.Skills) { if (s == skill) { sum += value; } }
             return sum;
         }
+
+        /// <summary>
+        /// 2.21.3 review fix 2: the everyday swaps would take <paramref name="item"/> off the bot's <paramref name="slot"/> when a
+        /// better garment comes along: they are on, they measure it in that slot, and it can come off empty (not diving gear, not
+        /// a player's gift, no pockets of a kind they can't empty). The combat loadout hands its armour over only then (else
+        /// the armour stayed on for good: the everyday swaps off, or armour Outfit can't see or can't take off).
+        /// </summary>
+        internal static bool WouldReplace(Character bot, InvSlotType slot, Item item) =>
+            Settings.Enabled && bot != null && item != null && !item.Removed && !DivingGear.IsDivingGear(item) && Info(item).Slot == slot && !Tidy.IsGiven(item, bot) &&
+            !item.GetComponents<Barotrauma.Items.Components.ItemContainer>().Any(c => c.Inventory != null && !c.Inventory.IsEmpty() && !Open(c));
 
         /// <summary>
         /// 2.21.3 (OUTFIT_KEEPS): the everyday swaps would keep this armour on: fit for the bot in peace and worth at least the

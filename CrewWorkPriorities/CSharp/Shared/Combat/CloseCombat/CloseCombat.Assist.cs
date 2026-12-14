@@ -97,7 +97,7 @@ namespace CrewWorkPriorities
             float side = Math.Sign(s.WorldPosition.X - e.WorldPosition.X);
             if (side == 0f) { side = -s.AnimController.Dir; }
             var at = new Vector2(e.WorldPosition.X + side * weapon.Range * 0.8f, s.WorldPosition.Y);
-            return SwingBlockedFrom(s, e, weapon, s.AnimController.AimSourceWorldPos + (at - s.WorldPosition), -side);
+            return SwingBlockedFrom(s, e, weapon, s.AnimController.AimSourceWorldPos + (at - s.WorldPosition), -side, assist: true);
         }
 
         /// <summary>MELEE_ASSIST's entry: every condition, with the first that fails in <paramref name="why"/>.</summary>
@@ -145,6 +145,7 @@ namespace CrewWorkPriorities
         {
             if (s.Vitality < AssistQuit * Math.Max(1f, s.MaxVitality))
             {
+                rec.NoAssistUntil = now + 10.0;
                 EndStance(s, "受傷", now);
                 Ask(s, e, s, "幫忙時受傷", 5.0, now);
                 return;
@@ -185,6 +186,7 @@ namespace CrewWorkPriorities
             // target) gives the assist up, so it doesn't keep the one assist slot on the enemy.
             if (!CombatRoles.CurrentCombats(s).Any(o => o.Enemy == e && o.Mode != AIObjectiveCombat.CombatMode.Retreat))
             {
+                rec.NoAssistUntil = now + 10.0;
                 EndStance(s, "不打了", now);
                 return;
             }
@@ -225,6 +227,21 @@ namespace CrewWorkPriorities
             }
         }
 
+        /// <summary>
+        /// A helper stood aside from the enemy it assists against (a peer's call-back, review fix 2): the assist ends at once
+        /// with its own exit ("被叫退", counted), its slot freed, and no new assist on that enemy for 10 s.
+        /// </summary>
+        private static void EndAssistBy(Character s, Character e, string why, double now)
+        {
+            if (!stances.TryGetValue(s, out var rec) || rec.Stance != Stance.Assist || rec.Enemy != e) { return; }
+            rec.NoAssistUntil = now + 10.0;
+            Audit.Count(Coord, $"換近戰結束：{why}");
+            EndStance(s, why, now);
+        }
+
+        /// <summary>No new assist per (shooter, enemy) before this (review fix 2: kept past the state record, which EndStance drops).</summary>
+        private static readonly Dictionary<(Character, Character), double> assistAgain = new Dictionary<(Character, Character), double>();
+
         /// <summary>The last NO_MELEE count per (bot, enemy): one per 10 s (the refusal repeats every frame).</summary>
         private static readonly Dictionary<(Character, Character), double> noMeleeAt = new Dictionary<(Character, Character), double>();
 
@@ -233,6 +250,7 @@ namespace CrewWorkPriorities
         {
             noMeleeAt.Clear();
             assistKinds.Clear();
+            assistAgain.Clear();
         }
 
         /// <summary>NO_MELEE refused a swing: "[CWP 協同] N 不近身（E 有武器，G 在開槍）" (10 s per bot), counted with it.</summary>

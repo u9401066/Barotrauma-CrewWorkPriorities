@@ -8,7 +8,8 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// 戰備換裝 monitors on the records and the world (2.21.3): M-B1 a change back overdue (downed bots told apart), M-B2 a
-    /// fetch while engaged, busy, being armed or by a medic or fixer, M-B5 an intruder at a fetching bot (M-B2's twin), M-B4
+    /// fetch while engaged, busy, being armed or by a medic or fixer, and (review fix 2) one that isn't the bot's current
+    /// objective for 10 s, M-B5 an intruder at a fetching bot (M-B2's twin), M-B4
     /// one armour in two records and a record's armour on someone else, the twin of M-B3: a record's armour or everyday
     /// garment loose on the floor, and M-B9 an armour the same bot wears again within 30 minutes of changing back.
     /// </summary>
@@ -58,6 +59,12 @@ namespace CrewWorkPriorities
                 if (GearHeld(r, "role", !CombatGear.ArmourCandidate(bot, out string role), now))
                 {
                     Audit.Note(GearCategory, CombatGear.Mechanism, $"gear-role:{bot.ID}", $"醫官技師不換：{bot.Name} 去拿 {r.Armour?.Name}（{role}）");
+                }
+                // Review fix 2 (the twin of the order rule): a trip that something else outranks never runs; 10 s not current.
+                var current = (bot.AIController as HumanAIController)?.ObjectiveManager?.CurrentObjective;
+                if (GearHeld(r, "idle", r.Trip != null && current != r.Trip, now, grace: 10.0))
+                {
+                    Audit.Note(GearCategory, CombatGear.Mechanism, $"gear-idle:{bot.ID}:{(int)r.TripStart}", $"排了沒去：{bot.Name} 去拿 {r.Armour?.Name} 的路程 10 秒沒輪到（在做 {Managed.Describe(current)}）");
                 }
                 foreach (var i in WorldState.Intruders)
                 {

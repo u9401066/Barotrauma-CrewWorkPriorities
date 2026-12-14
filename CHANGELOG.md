@@ -197,8 +197,39 @@ listed as "看了 0 件（輸入 N 件，資料可能接錯）" had input but lo
   the injury log's melee hits; M-A5c: sampled), and new ones watch a stand-aside that turns to self-defence within 3 s
   and a tangle-held shooter while another intruder goes unfought.
 
+### Review fixes 2 (same switches)
+- **Stand aside** (`standaside`, `callback`): a stood-aside bot carrying a loaded gun shoots back at once when the boarder
+  hits it up close or chases it ("近身開槍還擊", still no melee; 12-10 again: the assistant was knifed in the back for
+  5 s while the guard was held by him and nobody fired); "chased" takes 1 s once the boarder has hit it; chased or
+  shooting back, then cornered or knifed with no gun and no way out, it may swing ("自衛升級"); it isn't called back
+  while the boarder is on it. When a latch ends, a fight loop's combat gets its first mode back (its cool-down had
+  ended it, and vanilla then dropped the boarder from every bot's targets). A blast (a grenade, an explosive round) is
+  a hit "up close" only within 1.6 m; a syringe gun is no gun.
+- **Melee assist** (`meleeassist`): a crewmate fighting the boarder from the other side no longer blocks the helper's
+  swing (it hits the boarder first), so the assist can start at all; a peer's call-back ends an assist at once
+  ("被叫退", 10 s before the next), and a helper above 35 % isn't called back for one exchange's loss.
+- **Retarget** (`retarget`): a tangle hold sends the shooter to another intruder only after 8 s (counted from its last
+  call-back), never while the crewmate wrapped up with the boarder is losing, was just called back or stands aside,
+  nor from an assist or a far-side flank; it comes back once that crewmate is losing or hit.
+- **Combat loadout** (`combatgear`, `approach`): a bot whose order has a target (60-70, e.g. fight intruders once one is
+  known) isn't sent for armour ("命令迎戰中": the trip never ran and held the armour reserved), nor waits for a weapon the
+  armory won't issue (armory off, a player's order); a guard held back by arming or a more urgent job keeps its best
+  pick for up to 30 s ("留給保安"); a guard standing in as the acting medic still armours and fights; a docked hostile
+  craft counts as an approach (fetches aren't dropped at contact). The change back waits while the crew is in combat or
+  a known hostile craft is near or docked ("還在交戰", "敵船還在附近"), finishes as soon as its last step is done, holds
+  only its own slot (the everyday swaps go on for the others), and hands armour over only when the everyday swaps would
+  take it off (not with them off). The speed and weapons-skill limits count the bag and headset too.
+- **Ratings** (`firstpick`): nothing is kept for a fighter's slot the planner never changes (a gift, a several-slot
+  suit, diving gear); the yield never takes a piece kept for a fighter.
+- **Elsewhere**: `cwp_board legacy` (and a settings reload) re-reads the radiation sources aboard (a latex canister was
+  called a radiation source in a legacy round); monitors: a stood-aside bot hit while nobody fires (M-A5n), a boarder
+  dropped from every bot's targets (M-A5t), a gear trip that isn't current for 10 s (M-B2), and two false alarms fixed
+  (M-A5f flagged the 2 s self-defence the rule allows; M-A4p paired a cap- or tangle-held shooter with a firing one).
+
 ### Switches (old behaviour)
-- Everything at once, for the round: **`cwp_board legacy`** (now also every 2.21.3 fix off; the round-start line says
+- Everything at once, for the round: **`cwp_board legacy`** (now also every 2.21.3 fix off, and the 2.21.1/2.21.2
+  hotfixes that have a switch: `<Surgery players prep>`, `<Scanner spares players>`, `<Outfit overprofile yield>`,
+  `<Hazards emitters>`, `<Medical verify>` and `<CloseCombat tooclose>`; the round-start line says
   "2.21.3 修正：本回合 legacy，全關" and `[CWP RESULT]` ends with `legacy=1`). The next round reads `priorities.xml` again.
 - Per fix, an attribute set to `false` gives 2.21.0's behaviour (the numbers are the defaults):
   - `<HandoverFixes endcause budget budgetwindow="60" budgetseconds="20" worthagain watchdog watchfactor="3"

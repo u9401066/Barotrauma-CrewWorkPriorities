@@ -60,14 +60,14 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Who changes into armour (B, and C's first pick): a managed bot; never a caregiver or fixer (even ordered); security
-        /// yes; a fightintruders order yes; with no security job in the living crew (players included, inside or not) the
-        /// lowest &lt;Arm rank&gt;; else no.
+        /// Who changes into armour (B, and C's first pick): a managed bot; never one that stays light (the medic, a fixer, or
+        /// a non-security acting medic: <see cref="StaysLight(Character)"/>), even ordered; security yes; a fightintruders
+        /// order yes; with no security job in the living crew (players included, inside or not) the lowest &lt;Arm rank&gt;; else no.
         /// </summary>
         internal static bool ArmourCandidate(Character c, out string why)
         {
             if (!Config.IsManagedBot(c)) { why = "不是我們管的 bot"; return false; }
-            if (WorldState.IsCaregiver(c) || IsFixer(c)) { why = "醫官／技師維持輕裝"; return false; }
+            if (StaysLight(c)) { why = "醫官／技師維持輕裝"; return false; }
             if (IsSecurityJob(c)) { why = "保安"; return true; }
             if (OrderedToFight(c)) { why = "命令"; return true; }
             bool securityInCrew = Character.CharacterList.Any(o => o != null && !o.Removed && !o.IsDead && o.IsHuman && o.OnOurTeam() && IsSecurityJob(o));
@@ -109,16 +109,31 @@ namespace CrewWorkPriorities
         /// Busy with something more urgent than a change of armour (B): a top-level combat above <paramref name="gearPriority"/>
         /// (self-defence, what vanilla reacts to), or a current objective at or above it that is not a change of clothes (the
         /// seal guard, the recall, a life saver, orders). A fight loop's own combats (91+ for any known intruder, however far)
-        /// don't count: closeness is <see cref="Engaged"/>'s (2.21.3 review: else no guard ever armoured once boarded).
+        /// don't count: closeness is <see cref="Engaged"/>'s (2.21.3 review: else no guard ever armoured once boarded); the
+        /// loop itself counts like anything else by its own priority (review fix 2: an ordered loop with targets, 60-70, or one
+        /// lifted to 59.75 for a rescue or the seal guard, always outranks the trip, which then never ran).
         /// </summary>
         internal static bool CombatBusy(Character bot, float gearPriority)
         {
             var manager = (bot?.AIController as HumanAIController)?.ObjectiveManager;
             if (manager == null) { return false; }
             if (manager.Objectives.Any(o => o is AIObjectiveCombat c && !c.Abandon && c.Priority > gearPriority)) { return true; }
+            if (OrderOutranks(bot, gearPriority)) { return true; }
             var current = manager.CurrentObjective;
-            if (current == null || current.Priority < gearPriority || current is AIObjectiveChangeClothes || current is AIObjectiveFightIntruders) { return false; }
+            if (current == null || current.Priority < gearPriority || current is AIObjectiveChangeClothes) { return false; }
             return !(Managed.TryGet(current, out var info) && info.Kind is GearKind.Wear or GearKind.Combat);
+        }
+
+        /// <summary>
+        /// The bot's current order outranks <paramref name="gearPriority"/> (review fix 2): vanilla gives an order its order
+        /// priority (60-70) as soon as it has something to do (a fight-intruders order once an intruder is known), so a gear
+        /// trip below it never becomes current. Before a boarding the order has no target and its priority is 0.
+        /// </summary>
+        internal static bool OrderOutranks(Character bot, float gearPriority)
+        {
+            var manager = (bot?.AIController as HumanAIController)?.ObjectiveManager;
+            var order = manager?.CurrentOrder;
+            return order != null && !order.Abandon && order.Priority >= gearPriority;
         }
     }
 }

@@ -77,12 +77,14 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Why the change back must wait (null: it may go now): quiet, no trigger, the bot able, at home, unordered, a safe room,
-        /// no diving gear on, no everyday trip of Outfit's under way.
+        /// Why the change back must wait (null: it may go now): the fight over (review fix 2: not in combat, no hostile craft
+        /// docked or near), quiet, no trigger, the bot able, at home, unordered, a safe room, no diving gear on, no everyday trip
+        /// of Outfit's under way.
         /// </summary>
         internal static string Gate(GearRecord r, double now)
         {
             var bot = r.Bot;
+            if (Lingering != null) { return Lingering; }
             float q = QuietNeeded(bot);
             double quiet = QuietFor(now);
             if (quiet < q) { return $"安靜 {Math.Max(0, quiet):0}/{q:0} 秒"; }
@@ -172,8 +174,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// RESTORING: the step under way (a trigger stops it), or its outcome (no progress and not called away: a fail; three
-        /// hand it over), then the next step once the gate allows; a trigger meanwhile keeps the record (WORN if the armour is
-        /// still on).
+        /// hand it over; nothing left to do: finished at once), then the next step once the gate allows; a trigger meanwhile
+        /// keeps the record (WORN if the armour is still on).
         /// </summary>
         private static void StepRestoring(GearRecord r, double now)
         {
@@ -210,6 +212,14 @@ namespace CrewWorkPriorities
                 }
             }
             bool on = r.Bot.Inventory?.GetItemInLimbSlot(r.Slot) == r.Armour;
+            // Review fix 2: a step that finished the change back ends it now, before the trigger and the gate (else it sat in
+            // RESTORING with nothing left to do, blocked the everyday swaps, raised a false overdue, and a fight in that gap
+            // ended it as "換回到一半又開戰" without the flap guard). The gate stands only before a new trip.
+            if (!on && Done(r))
+            {
+                Finish(r, now);
+                return;
+            }
             if (Triggered)
             {
                 r.DueAt = double.NaN;
@@ -231,6 +241,13 @@ namespace CrewWorkPriorities
             if (r.Waiting != null) { return; }
             if (double.IsNaN(r.DueAt)) { r.DueAt = now; }
             BeginRestore(r, now);
+        }
+
+        /// <summary>Nothing is left to change back: the armour is off and in a cabinet, and the slot isn't waiting for the everyday garment.</summary>
+        private static bool Done(GearRecord r)
+        {
+            var inSlot = r.Bot.Inventory?.GetItemInLimbSlot(r.Slot);
+            return inSlot != r.Armour && !(inSlot == null && EverydayAvailable(r)) && ArmourHome(r);
         }
 
         /// <summary>The step did what it was for.</summary>

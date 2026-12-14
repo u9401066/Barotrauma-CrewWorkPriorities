@@ -12,7 +12,8 @@ namespace CrewWorkPriorities
     /// hand-over (no cabinet, three failed steps) is put off instead and tried again (60 s, doubling to 10 min). The item is
     /// marked (tag cwpcombatgear) while a record has it; the round's reset drops the records but not the mark, and the next
     /// round's first second makes a worn, marked item a change back again (no everyday garment known: the slot is left empty
-    /// for Outfit). A mark on anything else (Outfit can see it, nobody wears it) is just taken off.
+    /// for Outfit). A mark on anything else (the everyday swaps would take it off, nobody wears it) is just taken off. Review
+    /// fix 2: "can't see" is <see cref="Outfit.WouldReplace"/>: also with the everyday swaps off, or armour that can't come off empty.
     /// </summary>
     internal static partial class CombatGear
     {
@@ -33,9 +34,12 @@ namespace CrewWorkPriorities
             if (armour != null && !armour.Removed && armour.HasTag(CarryTag)) { armour.RemoveTag(CarryTag); }
         }
 
-        /// <summary>The record's armour is on in its slot and the everyday swaps can't see it (handing it over would leave it on).</summary>
+        /// <summary>
+        /// The record's armour is on in its slot and the everyday swaps would never take it off (handing it over would leave
+        /// it on): they can't see it, they are off, or it can't come off empty (review fix 2: <see cref="Outfit.WouldReplace"/>).
+        /// </summary>
         private static bool Unseen(GearRecord r) =>
-            r.Armour != null && !r.Armour.Removed && r.Bot?.Inventory?.GetItemInLimbSlot(r.Slot) == r.Armour && Outfit.EverydaySlot(r.Armour) == InvSlotType.None;
+            r.Armour != null && !r.Armour.Removed && r.Bot?.Inventory?.GetItemInLimbSlot(r.Slot) == r.Armour && !Outfit.WouldReplace(r.Bot, r.Slot, r.Armour);
 
         /// <summary>A hand-over put off: the record waits (RESTORE_DUE) and tries again after the backoff, its fails forgotten; logged and counted.</summary>
         private static void Postpone(GearRecord r, string why, double now)
@@ -51,7 +55,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Once a second: a worn, marked item with no record on a managed bot (the last round's) becomes a record due for its
-        /// change back (WORN, origin and everyday garment unknown), when the everyday swaps can't see it; else the mark goes.
+        /// change back (WORN, origin and everyday garment unknown), when the everyday swaps wouldn't take it off; else the mark goes.
         /// </summary>
         private static void Adopt(double now)
         {
@@ -62,7 +66,7 @@ namespace CrewWorkPriorities
                 {
                     var worn = c.Inventory.GetItemInLimbSlot(slot);
                     if (worn == null || !worn.HasTag(CarryTag) || RecordOf(c, slot) != null || HoldsItem(c, worn)) { continue; }
-                    if (Outfit.EverydaySlot(worn) != InvSlotType.None)
+                    if (Outfit.WouldReplace(c, slot, worn))
                     {
                         Unmark(worn);
                         continue;

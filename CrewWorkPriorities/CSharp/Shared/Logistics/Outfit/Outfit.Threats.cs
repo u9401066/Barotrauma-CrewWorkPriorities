@@ -1,5 +1,5 @@
 // 2.21.3 C (SPEC v2 4.2, 4.5; package R3): combat ratings, the fight's mix and first pick to fighters. B (CombatGear) calls
-// CombatScore/CombatProtection/CombatRefusal/FightMix; Outfit.Candidate asks KeptForFighters (wired by R2).
+// CombatScore/CombatProtection/CombatRefusal/FightMix; TryStart's options and the yield's BestOther ask KeptForFighters.
 using Barotrauma;
 using Barotrauma.Items.Components;
 using Microsoft.Xna.Framework;
@@ -212,6 +212,10 @@ namespace CrewWorkPriorities
                 {
                     foreach (var slot in CombatSlots)
                     {
+                        // Review fix 2: a slot the planner never changes (a gift, a several-slot suit, diving gear, a record's
+                        // armour) keeps nothing for this fighter: else the best armour aboard sat unused all round.
+                        var worn = f.Inventory.GetItemInLimbSlot(slot);
+                        if (KeptInFight(f, worn) != null) { continue; }
                         Item best = null;
                         float bestScore = float.NegativeInfinity;
                         foreach (var item in pool)
@@ -221,12 +225,25 @@ namespace CrewWorkPriorities
                             float score = CombatScore(f, item, ThreatMix.Boarders);
                             if (score > bestScore) { best = item; bestScore = score; }
                         }
-                        var worn = f.Inventory.GetItemInLimbSlot(slot);
                         if (best != null && CombatProtection(best, ThreatMix.Boarders) > CombatProtection(worn, ThreatMix.Boarders) + 1f) { kept[best] = f; }
                     }
                 }
             }
             finally { keeping = false; }
+        }
+
+        /// <summary>
+        /// Why the combat planner keeps what <paramref name="f"/> wears in a slot whatever the pool has (null: it may change it;
+        /// review fix 2, one rule for CombatGear.PlanFor and firstpick's <see cref="RefreshKept"/>): diving gear, armour a
+        /// combat record has on, a player's gift (<see cref="Tidy.IsGiven"/>), or armour the combat measure can't rate (<see cref="UnratedArmour"/>).
+        /// </summary>
+        internal static string KeptInFight(Character f, Item worn)
+        {
+            if (worn == null || f == null) { return null; }
+            if (DivingGear.IsDivingGear(worn)) { return "潛水裝"; }
+            if (CombatGear.HoldsItem(f, worn)) { return "戰備紀錄中"; }
+            if (Tidy.IsGiven(worn, f)) { return "玩家給的"; }
+            return UnratedArmour(worn) ? "多部位護甲，比不出來" : null;
         }
 
         /// <summary>A guard for the ratings: a security officer or a bot whose main skill is weapons.</summary>

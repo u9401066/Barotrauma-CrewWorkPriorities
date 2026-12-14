@@ -78,6 +78,12 @@ namespace CrewWorkPriorities
 
         /// <summary>2.21.3: the armory is still arming the bot (a weapon pending for it or a handover under way): weapons come before armour (CombatGear IB7).</summary>
         internal static bool Arming(Character bot) => bot != null && (pending.ContainsKey(bot) || handovers.ContainsKey(bot));
+
+        /// <summary>2.21.3 review fix 2: the armory would issue to this bot (it is on, and the bot has no player order: Distribute skips those).</summary>
+        internal static bool WouldIssueTo(Character bot) => Settings.Enabled && !Escort.HasActiveOrders(ManagerOf(bot));
+
+        /// <summary>2.21.3 review fix 2: the weapon is already promised to a bot (pending or being handed over).</summary>
+        internal static bool Promised(Item weapon) => weapon != null && (pending.Values.Any(p => p.Weapon == weapon) || handovers.Values.Any(h => h.Weapon == weapon));
         private static readonly Dictionary<(Character, Item), double> failed = new Dictionary<(Character, Item), double>();
         private static readonly Dictionary<Character, AmmoState> ammo = new Dictionary<Character, AmmoState>();
         private static readonly Dictionary<Character, string> shortfalls = new Dictionary<Character, string>();

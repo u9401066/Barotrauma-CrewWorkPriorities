@@ -52,7 +52,8 @@ Rules (each one is a bug that shipped once, or a boundary a design keeps):
   R15 (2.21.3) AIObjectiveCombat.Mode is written only by CloseCombat.StandAside.cs (the stand-aside latch: Retreat; self-
       defence: Offensive, never for a bot in the casualty retreat) and Casualty.cs (the wounded retreat). A third writer
       could undo either: a wounded bot sent back into a fight, or a stood-aside non-fighter turned Offensive on an armed
-      boarder (12-10: the assistant charged a pirate and was shot by his own guard).
+      boarder (12-10: the assistant charged a pirate and was shot by his own guard). Restoring a fight loop's combat to its
+      initialMode when a latch ends (2.21.3 review fix 2) is such a write too and stays in the stand-aside file.
   R16 (2.21.3) Outfit.PutOn / Outfit.TakeOffInto (the swap that moves the pockets and checks nothing is lost) are called
       only by AIObjectiveChangeClothes.cs (the one clothes trip per bot) and CombatGear.Restore.cs (the combat loadout's
       change back): any other caller would bypass the trip, the reservation and the conservation check (IB1).
@@ -98,7 +99,7 @@ rules = [
     ('R5', re.compile(r'\bOursToTake\('), set(), ('Loadout.',), None),
     ('R8', re.compile(r'\bIsHostile\('), {'WorldState.Threats.cs'}, ('HomeScope.',), None),
     ('R9', re.compile(r'SettingsSection\(\s*"HomePort"'), {'Refuel.cs'}, (), None),
-    ('R15', re.compile(r'\.Mode\s*=(?!=)\s*(AIObjectiveCombat\.)?CombatMode\.'), {'CloseCombat.StandAside.cs', 'Casualty.cs'}, (), None),
+    ('R15', re.compile(r'\.Mode\s*=(?!=)\s*((AIObjectiveCombat\.)?CombatMode\.|\w+\.initialMode\b)'), {'CloseCombat.StandAside.cs', 'Casualty.cs'}, (), None),
     ('R16', re.compile(r'\bOutfit\.(PutOn|TakeOffInto)\('), {'AIObjectiveChangeClothes.cs', 'CombatGear.Restore.cs'}, (), None),
 ]
 

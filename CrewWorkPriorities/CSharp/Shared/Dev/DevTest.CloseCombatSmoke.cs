@@ -26,6 +26,7 @@ namespace CrewWorkPriorities
             Team2Check();
             FlankPostsCheck();
             CoordBindingCheck();
+            AssistSwingCheck();
         }
 
         /// <summary>S-CC 1: every loaded prefab with a MeleeWeapon is classified for an assist (usable, within 3 m only, or why not); none throws.</summary>
@@ -84,7 +85,7 @@ namespace CrewWorkPriorities
                 bool front = CombatRoles.FrontLine(c, out string fw);
                 bool armour = CombatRoles.ArmourCandidate(c, out string aw);
                 lines.Add($"{c.Name}（{c.Info?.Job?.Name?.Value ?? "?"}）：前線 {(front ? "是" : "否")}・{fw}；換甲 {(armour ? "是" : "否")}・{aw}");
-                bool light = WorldState.IsCaregiver(c) || CombatRoles.IsFixer(c);
+                bool light = CombatRoles.StaysLight(c);
                 if (light && front && !CombatRoles.OrderedToFight(c) && !CombatRoles.TestFighters.Contains(c)) { wrong.Add($"{c.Name} 是醫官／技師卻上前線"); }
                 if (light && armour) { wrong.Add($"{c.Name} 是醫官／技師卻換甲"); }
             }
@@ -95,6 +96,14 @@ namespace CrewWorkPriorities
                 $"沒有保安，由 <Arm rank={rank}> 頂上：{string.Join("、", bots.Where(b => CombatRoles.FrontLine(b, out string w) && w.StartsWith("沒有保安")).Select(b => b.Name).DefaultIfEmpty("（不在船內或倒下）"))}";
             Check("近身協同（船員）：醫官／技師不上前線（除非命令）也不換甲；保安或頂上的人說得出來", wrong.Count == 0,
                 wrong.Count > 0 ? string.Join("、", wrong) : fallback);
+            // Review fix 2: the acting medic stays light only when it isn't security (the guard stood in when the medic was down).
+            var acting = bots.Where(c => !c.IsMedic && !CombatRoles.IsFixer(c)).Select(c => (c, Light: CombatRoles.StaysLight(c, actingMedic: c), Guard: CombatRoles.IsSecurityJob(c))).ToList();
+            var wrongActing = acting.Where(a => a.Light == a.Guard).Select(a => $"{a.c.Name}（{(a.Guard ? "保安代理醫官卻輕裝" : "非保安代理醫官卻上前線")}）").ToList();
+            if (acting.Count > 0)
+            {
+                Check("近身協同（代理醫官）：保安當代理醫官仍上前線、照樣換甲；其他人當代理醫官就輕裝", wrongActing.Count == 0,
+                    wrongActing.Count > 0 ? string.Join("、", wrongActing) : string.Join("、", acting.Select(a => $"{a.c.Name} {(a.Light ? "輕裝" : "照樣上")}")));
+            }
             if (Listing) { foreach (var line in lines) { Log($"近身協同：{line}"); } }
         }
 
@@ -174,6 +183,35 @@ namespace CrewWorkPriorities
                 }
             }
             return false;
+        }
+
+        /// <summary>
+        /// S-CC 7 (review fix 2): the assist's swing on the tangle scenario's layout 2b with the loaded stun baton (its body and
+        /// range from the prefab) and a live human's limbs: the helper swinging from 80 % of the baton's range on one side
+        /// isn't blocked by a crewmate fighting the enemy 60 px on the other side, and is blocked by one 60 px on its own side.
+        /// </summary>
+        private static void AssistSwingCheck()
+        {
+            if (!ItemPrefab.Prefabs.TryGet("stunbaton".ToIdentifier(), out var baton)) { return; }
+            var body = Character.CharacterList.FirstOrDefault(c => c.IsHuman && !c.Removed && !c.IsDead && !c.IsIncapacitated && c.AnimController?.Limbs?.Length > 0 && !c.AnimController.InWater);
+            if (body == null) { return; }
+            var root = baton.ConfigElement?.Element;
+            var shape = root?.Elements().FirstOrDefault(e => e.Name.LocalName.Equals("Body", StringComparison.OrdinalIgnoreCase));
+            var weapon = root?.Elements().FirstOrDefault(e => e.Name.LocalName.Equals("MeleeWeapon", StringComparison.OrdinalIgnoreCase));
+            float Attr(System.Xml.Linq.XElement e, string name) =>
+                e?.Attributes().FirstOrDefault(a => a.Name.LocalName.Equals(name, StringComparison.OrdinalIgnoreCase)) is System.Xml.Linq.XAttribute a &&
+                float.TryParse(a.Value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float v) ? v : 0f;
+            float w = Attr(shape, "width"), h = Attr(shape, "height"), radius = Attr(shape, "radius");
+            float length = (w > 0f || h > 0f ? (float)Math.Sqrt(w * w + h * h) : 2f * radius + h) * baton.Scale;
+            float range = Attr(weapon, "range");
+            float reach = CloseCombat.SwingReach(length > 0f ? length : 30f, range);
+            float size = CloseCombat.SizeOf(body);
+            Vector2 shoulder = new Vector2(-0.8f * range, 0f) + (body.AnimController.AimSourceWorldPos - body.WorldPosition);
+            bool far = CloseCombat.SwingHits(shoulder, 1f, Vector2.Zero, size, reach, CloseCombat.PartsAt(body, new Vector2(60f, 0f)), assist: true);
+            bool near = CloseCombat.SwingHits(shoulder, 1f, Vector2.Zero, size, reach, CloseCombat.PartsAt(body, new Vector2(-60f, 0f)), assist: true);
+            bool plain = CloseCombat.SwingHits(shoulder, 1f, Vector2.Zero, size, reach, CloseCombat.PartsAt(body, new Vector2(60f, 0f)), assist: false);
+            Check("近身協同（換近戰揮擊）：電擊棒從另一側揮，敵人後面纏鬥的隊友不擋、揮擊這一側的會擋", !far && near,
+                $"揮距 {reach:0} px（棒長 {length:0}、range {range:0}；身形取 {body.Name}）；隊友在後面 {(far ? "擋" : "不擋")}、在這一側 {(near ? "擋" : "不擋")}；一般近戰（不是換手）{(plain ? "擋" : "不擋")}");
         }
 
         /// <summary>S-CC 6: the vanilla methods the coordination patches and the members it reaches through the publicized game exist.</summary>

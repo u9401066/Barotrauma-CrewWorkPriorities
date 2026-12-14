@@ -48,6 +48,40 @@ namespace CrewWorkPriorities
             return best;
         }
 
+        /// <summary>
+        /// 2.21.3 review fix 2: a hostile craft the crew knows of that is still around, closing or not (the change back waits
+        /// for it): docked or latched to us (<paramref name="docked"/>), or its hull within <paramref name="within"/> px of ours.
+        /// </summary>
+        internal static Submarine HostileCraftNear(float within, out bool docked)
+        {
+            docked = false;
+            var main = Submarine.MainSub;
+            if (main == null) { return null; }
+            double now = Timing.TotalTime;
+            Submarine near = null;
+            foreach (var sub in Submarine.Loaded)
+            {
+                if (sub == null || sub == main || sub.Removed || WorldState.IsCrewSub(sub) || HomeScope.IsHome(sub) || !CarriesKnownHostile(sub, main, now)) { continue; }
+                if (sub.IsConnectedTo(main))
+                {
+                    docked = true;
+                    return sub;
+                }
+                if (near == null && Gap(sub, main) <= within) { near = sub; }
+            }
+            return near;
+        }
+
+        /// <summary>The gap between two subs' bounding boxes (px; 0 when they overlap).</summary>
+        private static float Gap(Submarine craft, Submarine main)
+        {
+            var a = craft.Borders;
+            var b = main.Borders;
+            float al = craft.WorldPosition.X + a.X, at = craft.WorldPosition.Y + a.Y;
+            float bl = main.WorldPosition.X + b.X, bt = main.WorldPosition.Y + b.Y;
+            return ContactClock.BoxGap(al, al + a.Width, at - a.Height, at, bl, bl + b.Width, bt - b.Height, bt);
+        }
+
         /// <summary>A hostile human aboard the craft that the crew knows about (a tracked contact; awareness off: within sonar range).</summary>
         private static bool CarriesKnownHostile(Submarine sub, Submarine main, double now) => KnownHostilesAboard(sub, main, now).Any();
 
@@ -68,11 +102,7 @@ namespace CrewWorkPriorities
         /// <summary>Seconds until <paramref name="craft"/> reaches <paramref name="main"/>'s hull: box gap over the closing speed of the two subs.</summary>
         internal static float CraftArrival(Submarine craft, Submarine main)
         {
-            var a = craft.Borders;
-            var b = main.Borders;
-            float al = craft.WorldPosition.X + a.X, at = craft.WorldPosition.Y + a.Y;
-            float bl = main.WorldPosition.X + b.X, bt = main.WorldPosition.Y + b.Y;
-            float gap = ContactClock.BoxGap(al, al + a.Width, at - a.Height, at, bl, bl + b.Width, bt - b.Height, bt);
+            float gap = Gap(craft, main);
             Vector2 offset = craft.WorldPosition - main.WorldPosition;
             Vector2 relative = ConvertUnits.ToDisplayUnits(craft.Velocity) - ConvertUnits.ToDisplayUnits(main.Velocity);
             if (!MathUtils.IsValid(relative)) { relative = Vector2.Zero; }

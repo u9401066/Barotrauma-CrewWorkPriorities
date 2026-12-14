@@ -87,6 +87,8 @@ namespace CrewWorkPriorities
                 var info = Info(item);
                 if (info.Slot != slot || info.Protection < floor - 0.01f || !Candidate(character, item, state, now) || Unfit(character, info) != null) { continue; }
                 if (Claimed(item, character) || WantedByOther(item, character)) { continue; }
+                // 2.21.3 review fix 2: nor a fighter's first pick (firstpick, as the direct options: else the yield took it).
+                if (KeptForFighters(item, character)) { continue; }
                 float score = Score(character, item, info);
                 if (score <= bestScore) { continue; }
                 best = item;

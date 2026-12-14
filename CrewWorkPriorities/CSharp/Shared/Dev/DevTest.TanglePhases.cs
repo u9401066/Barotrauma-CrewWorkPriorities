@@ -161,6 +161,7 @@ namespace CrewWorkPriorities
                 s.SelfWhy = CloseCombat.Latches().FirstOrDefault(l => l.Bot == t && l.Enemy == x).SelfWhy;
             }
             var gShots = CloseCombat.ShotsSince(last).Where(z => z.Shooter == run.G).ToList();
+            if (t != null) { s.TShots += CloseCombat.ShotsSince(last).Count(z => z.Shooter == t && z.Enemy == x); }
             run.Rounds += gShots.Count;
             if (!double.IsNaN(s.TangleAt) && double.IsNaN(s.ClearAt) && tangle.Count == 0 && run.G.CanSeeTarget(x)) { s.ClearAt = now; }
             if (!double.IsNaN(s.ClearAt) && double.IsNaN(s.FirstRound) && gShots.Count > 0) { s.FirstRound = now; }
@@ -221,13 +222,14 @@ namespace CrewWorkPriorities
         /// <summary>
         /// Phase 1: A out of the tangle within 8 s, or (grabbed or with no way out only: review fix 1) defending itself within
         /// 2 s of a hit while aside; no swing while aside or in a self-defence that keeps NO_MELEE; the 12-10 row: a blow by
-        /// hand within 2 s of stepping aside doesn't send A back in; G fires within 5 s of a clear lane.
+        /// hand within 2 s of stepping aside doesn't send A back in; G fires within 5 s of a clear lane. Review fix 2: an A
+        /// carrying a loaded gun (the sidearm) may shoot back instead of leaving (its own rounds at X count).
         /// </summary>
         private static void JudgeStandAside(TangleRun run, TanglePhaseStats s)
         {
-            bool cornered = s.SelfWhy != null && s.SelfWhy != "被追著打";
-            bool left = Span(s.TangleAt, s.LeftAt) <= 8.0, self = cornered && Span(s.HitAside, s.SelfAt) <= 2.0;
-            TangleRule(run, s.Name, $"A 8 秒內離開纏鬥（{Span(s.TangleAt, s.LeftAt):0.#} 秒）或無路可退時被打後 2 秒內自衛（{Span(s.HitAside, s.SelfAt):0.#} 秒；{s.SelfWhy ?? "沒有自衛"}）", left || self, required: false);
+            bool cornered = s.SelfWhy != null && s.SelfWhy != "被追著打" && s.SelfWhy != CloseCombat.ShootBackWhy;
+            bool left = Span(s.TangleAt, s.LeftAt) <= 8.0, self = cornered && Span(s.HitAside, s.SelfAt) <= 2.0, shot = s.TShots > 0;
+            TangleRule(run, s.Name, $"A 8 秒內離開纏鬥（{Span(s.TangleAt, s.LeftAt):0.#} 秒）、無路可退時被打後 2 秒內自衛（{Span(s.HitAside, s.SelfAt):0.#} 秒；{s.SelfWhy ?? "沒有自衛"}）或有槍就開槍還擊（{s.TShots} 發）", left || self || shot, required: false);
             TangleRule(run, s.Name, $"退開後揮擊 0（{s.SwingsAside}）", s.SwingsAside == 0, required: false);
             if (s.QuickBlow) { TangleRule(run, s.Name, $"退開 2 秒內被近戰打到，沒有衝回去肉搏（自衛：{s.SelfWhy ?? "沒有"}；揮擊 {s.SwingsAside}）", s.SwingsAside == 0 || cornered, required: false); }
             if (double.IsNaN(s.ClearAt)) { Log($"情境 tangle {s.Name}：射線一直沒清（不判 G 的第一槍）"); }

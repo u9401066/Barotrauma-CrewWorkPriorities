@@ -140,6 +140,7 @@ namespace CrewWorkPriorities
             swapped.Clear();
             steps.Clear();
             ResetPlan();
+            ResetGuards();
             ResetLog();
             nextUpdate = 0;
             TestContact = TestQuiet = -1f;
@@ -163,16 +164,23 @@ namespace CrewWorkPriorities
         internal static bool HoldsItem(Character c, Item item) =>
             item != null && c != null && records.Values.Any(r => r.Bot == c && r.Armour == item);
 
-        /// <summary>A trip of this feature is planned or under way for the bot, or its change back is pending (the everyday swaps wait).</summary>
+        /// <summary>
+        /// A trip of this feature is planned or under way for the bot (the everyday swaps wait: one clothes trip per bot).
+        /// Review fix 2: a change back that only waits (due, put off, displaced, between steps) no longer holds every slot of
+        /// the bot, up to the whole round: only its own slot is held (<see cref="Holds"/>), and the change back waits for an
+        /// everyday trip to end (Gate).
+        /// </summary>
         internal static bool Busy(Character c) =>
-            c != null && records.Values.Any(r => r.Bot == c && r.State is GearState.Claimed or GearState.Fetching or GearState.RestoreDue or GearState.Restoring
-                or GearState.Returning or GearState.Displaced);
+            c != null && records.Values.Any(r => r.Bot == c && (r.State is GearState.Claimed or GearState.Fetching or GearState.Returning ||
+                (r.State == GearState.Restoring && r.Trip != null)));
 
-        /// <summary>One line for cwp_status: the records by state.</summary>
+        /// <summary>One line for cwp_status: the records by state (with why a change back waits or was put off).</summary>
         internal static string Summary()
         {
             if (records.Count == 0) { return $"戰備換裝：{(Fixes.GearCombat.On ? "待命" : "關閉")}，沒有換上的護甲"; }
-            return "戰備換裝：" + string.Join("、", records.Values.Select(r => $"{r.Bot.Name} {SlotWords(r.Slot)} {r.Armour?.Name}（{StateWords(r.State)}）"));
+            double now = Timing.TotalTime;
+            return "戰備換裝：" + string.Join("、", records.Values.Select(r => $"{r.Bot.Name} {SlotWords(r.Slot)} {r.Armour?.Name}（{StateWords(r.State)}" +
+                (now < r.RetryAt ? $"；延後：{r.RetryWhy}" : r.Waiting != null ? $"；等：{r.Waiting}" : "") + "）"));
         }
 
         /// <summary>
