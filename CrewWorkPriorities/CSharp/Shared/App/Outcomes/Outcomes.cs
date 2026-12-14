@@ -59,6 +59,8 @@ namespace CrewWorkPriorities
                 Guard("傷亡", () => WatchLosses(now));
                 Guard("命令", () => WatchOrders(now));
                 Guard("重複", () => WatchDuplicates(now));
+                Guard("近身協同", () => WatchCloseCombat(now));
+                Guard("戰備換裝", () => WatchGear(now));
             }
             finally { Perf.End(perf ??= Perf.Part("結果監看"), started); }
         }
@@ -79,6 +81,7 @@ namespace CrewWorkPriorities
             ResetClocks();
             ResetLosses();
             ResetOrders();
+            ResetCloseCombat();
         }
     }
 }

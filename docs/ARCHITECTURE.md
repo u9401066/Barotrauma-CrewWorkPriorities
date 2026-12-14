@@ -272,6 +272,9 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
 | what a bot does next, and how important each job is | `Work/Scheduling`, `Work/Priorities` |
 | what a bot carries and wears | `Work/Loadout`, `Logistics/Equipment`, `Logistics/Outfit` |
 | which weapon a bot chooses | `Combat/Armory`; recognising weapons: `Foundation/Items/Weapons.cs` |
+| fire coordination when crewmates fight hand to hand (2.21.3, `<CombatFixes>`) | `Combat/CloseCombat/CloseCombat.Tangle.cs` (decisions), `.StandAside.cs` (the latch, the only Mode writer besides Casualty: lint R15), `.Engage.cs`, `.Flank.cs`, `.Retarget.cs`, `.Rules.cs` (the reason table); roles: `Combat/Roles/CombatRoles*.cs` |
+| the combat loadout and its change back (2.21.3, `<GearFixes>`) | `Logistics/CombatGear` (`.Plan.cs` triggers and planner, `.Trip.cs`, `.Restore.cs`; `.Ports.cs` what it asks of the rest); the contact clock: `Domain/Gear/ContactClock.cs`; the hostile craft: `Combat/Turrets/Gunnery.Craft.cs`; the swap itself: `Logistics/Outfit/Outfit.Swap.cs` (lint R16) |
+| how armour rates for a fight (2.21.3, `<GearFixes rating firstpick>`) | `Logistics/Outfit/Outfit.Threats.cs`, `.Durability.cs`, `.Rating.cs` (one modifier table); the mixes: `Domain/Gear/ThreatMix.cs` |
 | who goes to the turrets, battle stations, boss fights | `Combat/Turrets`; who sits where: `Gunnery.Planner.cs` (the seat assignment, pure), `Gunnery.Lead.cs` (the lead enemy, "can aim"), `Gunnery.Sector.cs` (the watch's turret, the second gunner), `Gunnery.Plan.cs` (battle stations), `Gunnery.Fight.cs` (`Move`) |
 | what the turrets cover outside (fields of fire, weapon kinds), before a hostile keeps someone aboard | `Combat/Turrets/FieldsOfFire*.cs` |
 | who treats whom, and in which order | `Medical/FirstAid`, `Medical/Triage` |

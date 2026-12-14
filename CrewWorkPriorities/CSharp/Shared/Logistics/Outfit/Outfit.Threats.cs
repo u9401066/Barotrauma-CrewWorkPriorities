@@ -20,8 +20,8 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Outfit
     {
-        /// <summary>The mechanism every rating line and counter names (Audit.Mechanism.CombatGear once the P0 contract is merged).</summary>
-        private const string GearMechanism = "戰備換裝";
+        /// <summary>The mechanism every rating line and counter names.</summary>
+        private const string GearMechanism = Audit.Mechanism.CombatGear;
         /// <summary>The slots armour is worn in for a fight (C 4.2), in the planner's order.</summary>
         internal static readonly InvSlotType[] CombatSlots = { InvSlotType.OuterClothes, InvSlotType.Head, InvSlotType.InnerClothes };
         /// <summary>The fighters' picks are worked out again after this many seconds.</summary>
@@ -37,7 +37,6 @@ namespace CrewWorkPriorities
         private static readonly HashSet<(Character, Item)> keptNoted = new HashSet<(Character, Item)>();
         /// <summary>Fight ids whose mix was logged this round.</summary>
         private static readonly HashSet<string> fightsLogged = new HashSet<string>();
-        private static readonly Identifier FightIntrudersOrder = "fightintruders".ToIdentifier();
 
         /// <summary>A new round (see <see cref="RatingRound"/>): nothing measured or kept, every line may be logged again.</summary>
         private static void ResetThreats()
@@ -199,7 +198,7 @@ namespace CrewWorkPriorities
                         float bestScore = float.NegativeInfinity;
                         foreach (var item in pool)
                         {
-                            if (CombatSlot(item) != slot || kept.ContainsKey(item) || CombatRefusal(item, ThreatMix.Boarders, BrokenAtDefault) != null) { continue; }
+                            if (CombatSlot(item) != slot || kept.ContainsKey(item) || CombatRefusal(item, ThreatMix.Boarders, Fixes.GearBrokenAt.Value) != null) { continue; }
                             if (Unfit(f, CombatInfo(item)) != null || !Candidate(f, item, Get(f), now)) { continue; }
                             float score = CombatScore(f, item, ThreatMix.Boarders);
                             if (score > bestScore) { best = item; bestScore = score; }
@@ -218,36 +217,24 @@ namespace CrewWorkPriorities
         /// <summary>The bot's &lt;Arm rank&gt; (none: last).</summary>
         private static int ArmRank(Character c) => Config.GetProfile(c)?.Arm?.Rank ?? int.MaxValue;
 
-        /// <summary>Fighters worked out within the last second (who, yes or no, why).</summary>
-        private static readonly Dictionary<Character, (double At, bool Yes, string Why)> fighters = new Dictionary<Character, (double, bool, string)>();
-
         /// <summary>
-        /// Whether the bot is an armour candidate (SPEC 1 ArmourCandidate: a managed bot; never a caregiver or fixer; a guard;
-        /// an ordered fighter; with no guard among the living crew, the lowest &lt;Arm rank&gt;). Stand-in until R1's
-        /// CombatRoles.ArmourCandidate is merged: the integrator replaces this body with that call (same rule, same words).
+        /// Whether the bot is an armour candidate (SPEC 1 ArmourCandidate, the same rule as the combat loadout's): a managed
+        /// bot; never a caregiver or fixer; a guard; an ordered fighter; with no guard in the living crew, the lowest &lt;Arm rank&gt;.
         /// </summary>
         internal static bool Fighter(Character c, out string why)
         {
             why = "沒有人";
             if (c == null) { return false; }
+            // Cached 1 s: the peace scan asks once per loose item, and the rule scans the crew (R3 review: cache churn).
             double now = Timing.TotalTime;
-            if (fighters.TryGetValue(c, out var seen) && now - seen.At < 1.0) { why = seen.Why; return seen.Yes; }
-            bool yes = false;
-            if (!Config.IsManagedBot(c)) { why = "不是自動的 bot"; }
-            else if (WorldState.IsCaregiver(c) || RoleOf(c).Fixer) { why = "醫官／技師維持輕裝"; }
-            else if (Security(c)) { yes = true; why = "保安"; }
-            else if (c.AIController is HumanAIController ai && ai.ObjectiveManager.CurrentOrders.Any(o => o != null && o.Identifier == FightIntrudersOrder)) { yes = true; why = "命令：迎戰"; }
-            else if (!Character.CharacterList.Any(x => !x.Removed && !x.IsDead && x.OnOurTeam() && Security(x)))
-            {
-                int rank = ArmRank(c);
-                int lowest = Character.CharacterList.Where(x => Config.IsManagedBot(x) && !WorldState.IsCaregiver(x) && !RoleOf(x).Fixer).Select(ArmRank).DefaultIfEmpty(int.MaxValue).Min();
-                yes = rank != int.MaxValue && rank == lowest;
-                why = yes ? $"沒有保安，由{c.Info?.Job?.Name?.Value ?? "這位"}頂上" : "沒有保安，但順位輪不到";
-            }
-            else { why = "非戰鬥職務"; }
+            if (fighters.TryGetValue(c, out var seen) && now >= seen.At && now - seen.At < 1.0) { why = seen.Why; return seen.Yes; }
+            bool yes = CombatRoles.ArmourCandidate(c, out why);
             if (fighters.Count > 64) { fighters.Clear(); }
             fighters[c] = (now, yes, why);
             return yes;
         }
+
+        /// <summary>Armour candidates worked out within the last second (who, yes or no, why).</summary>
+        private static readonly Dictionary<Character, (double At, bool Yes, string Why)> fighters = new Dictionary<Character, (double, bool, string)>();
     }
 }

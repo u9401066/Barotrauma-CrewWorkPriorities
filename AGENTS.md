@@ -31,6 +31,9 @@ Since 2.21.3 a round also reports its outcome (`[CWP 回合]`, `[CWP RESULT]`, `
   state. `inspect structure` and lint R13 check it.
 - **Our team is `OnOurTeam()`:** vanilla's `IsOnPlayerTeam` is also true for Team2, the crew of Home & Harbor's attack
   subs. Only `Foundation/Configuration/OurTeam.cs` reads it; lint R14 fails anywhere else (2.21.2/2.21.3).
+- **One writer per contested state (2.21.3):** `AIObjectiveCombat.Mode` is written only by `CloseCombat.StandAside.cs` and
+  `Casualty.cs` (lint R15); `Outfit.PutOn`/`Outfit.TakeOffInto` are called only by `AIObjectiveChangeClothes.cs` and
+  `CombatGear.Restore.cs` (lint R16).
 - **Work is published, not assigned.** A feature publishes its work on the board (`WorkFeed.Publish`) and gets a bot
   through a lease (the clearing, or its own solver followed by `Leases.Request`). Ask `Roster.Free`/`Roster.WhyNot`
   whether a bot is free, passing the old expression as `legacyFree`; never write a new private "is this bot free" test.

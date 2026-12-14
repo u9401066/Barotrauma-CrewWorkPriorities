@@ -1966,7 +1966,7 @@
 
   ======== 2.21.3 ========
 
-  這一版不加新功能：修 2.21.0 工作板上線後的問題，並讓每一回合的紀錄說得清楚「哪個機制做了決定、結果如何」。
+  這一版修 2.21.0 工作板上線後的問題，並讓每一回合的紀錄說得清楚「哪個機制做了決定、結果如何」；另外加三項新功能：近身協同、戰備換裝、護甲評分（見下面最後幾段）。
     每一項修正都有自己的開關（下面各段的設定元素；true＝修正、false＝回到 2.21.0），全部預設開；cwp_board legacy 讓本回合連同
     這些修正全部回到 2.20.7（下一回合照這個檔案）。全部沒有在遊戲裡測試過。台詞「一群廢物，我去啦。」不改。
 
@@ -2043,6 +2043,21 @@
     · 補貨掃全船物品改用依種類的索引，並把同時到期的項目錯開（修 47–165 毫秒的卡頓）。（perf）
     · 還在滅火時不把滅火器收進櫃子。（stowfire）
     · 燃料留守照樣燒到 0；只記錄「Level 1 破洞時會讓路」的影子（[CWP 燃料] 影子：…），行為不變。
+
+  近身協同（新段 <CombatFixes>，12-10 那一局：警衛拿衝鋒槍對著跟助手纏鬥的入侵者打，助手被自己人打了 15 槍）：
+    · 被纏鬥擋住的射手不再全都站著：有近戰武器、在敵人另一側又夠近的換近戰上去幫忙（meleeassist）；其他的守在 standoffrange 外（standoff），
+      太近的往後退（backoff），擠在同一個門口的換一個門打、不從對面（flank），同一個敵人射手滿了改打另一個入侵者（retarget）。
+    · 非戰鬥職務（助手、醫官、技師…）在有人拿槍打時不跟有武器的入侵者近身，已經纏住的退開並說「我退開，你打！」，被抓住或被追著打照樣自衛（standaside）。
+    · 纏鬥中受傷或居下風的隊友，射手叫他退開，射線清了才開火（callback）。原版自己擋下的射擊也算停火（holdsee）。
+    · 2.21.2 的零容忍停火、射手上限照舊；全部 false 就是 2.21.2。紀錄 [CWP 協同]；異常【誤傷】【協同】【僵持】【交叉火線】【擠在門口】。
+  戰備換裝與護甲評分（新段 <GearFixes>）：
+    · 被登艦、或敵方人員的船 approachwindow 秒內會到時，保安（沒有保安時由順位最前的助手等頂上）算得出來得及才去穿附近最好的護甲和頭盔；
+      醫官、技師維持輕裝；已經在打、在砲位、有命令、穿著潛水裝、受傷的不去（combatgear、approach；怪物警報預設不換：alarm）。
+    · 安靜 restoreafter 秒（不早於武器歸還）、不在危險房間才換回平時的衣服，護甲放回它的櫃子，口袋的東西兩邊都搬；換回後很快又開戰就晚一點再換回（flapwindow、flapquiet）。
+    · 護甲照當下已知的敵人評分（登艦者看槍傷刀傷、屍殼看咬傷感染、怪物看咬傷撕裂），會隨耐久變的模組裝備照耐久打折，耐久低的換下時回報（rating）；
+      平時最好的戰甲留給前線的人（firstpick）。Enhanced Armaments 的背心只在戰備換裝時評分；平時換裝照 2.21.2。不會自動修護甲、不換防輻射裝備。
+    · 全部 false 就是 2.21.2（只有平時換裝）；關掉 combatgear 時已經穿上的照樣換回。紀錄 [CWP 戰備]、[CWP 裝備]；異常【戰備】。
+    · 測試：cwp_board check 多三組「近身協同」「戰備換裝」「裝備評分」；開發用 cwp:scenario tangle [off] [gear]。
 
   測試：cwp_board check 多一組「2.21.3 修正」（火的代理時鐘認得會爆的物品、寄生蟲門檻、每個開關都寫在這個檔案裡、legacy 回合一起關），
     總結行多「沒對象」；回合結束的 [CWP RESULT] 有 lc_fail、lost、exc、perf_max。開發用的 tools/digest.py 讀主控台紀錄，整理每一回合。
@@ -2846,6 +2861,35 @@
        track：聲納接觸用來「該往哪看」保留 trackseconds 秒（開火、戒備、叫第二砲手、值班升成戰鬥價值仍要 15 秒內看到）；sonarhide：原版聲納上不顯示的生物不算「聲納發現」；
        stowfire：還在燒的時候不把滅火器收起來。 -->
   <StationFixes suitlead="true" gunpost="true" recall="true" contentcache="true" perf="true" track="true" trackseconds="60" sonarhide="true" stowfire="true" />
+
+  <!-- 近身協同（2.21.3）：隊友跟敵人纏鬥時怎麼開火。每一項 true 是新規則、false 回到 2.21.2（纏鬥中零容忍停火，其他照原版）；cwp_board legacy 本回合全部關閉。
+       meleeassist：被隊友纏鬥擋住的射手，身上有近戰武器、在敵人另一側且夠近（assistrange px 內，100–800），就換近戰上去幫忙，至少 meleestick 秒（2–20）不換回；同一側的先繞到另一側；
+       standaside：非戰鬥職務（助手、醫官、技師…）在有人拿槍打的時候不跟有武器的敵人近身；已經纏在一起的退開並說「我退開，你打！」；被抓住、被追著打或無處可退時照樣自衛；
+       standasideall：true＝對所有敵人（不只有武器的人和屍殼）都退開（預設 false）；
+       callback：纏鬥中的隊友受傷（生命低於 callbackhurt，0.1–0.9）或居下風時，射手叫他退開，射線清了才開火；
+       standoff：被纏鬥擋住的射手不再往前擠，留在 standoffrange px（100–800）之外；backoff：已經離纏鬥太近的射手有空間就往後退到 standoffrange；
+       flank：擠在同一個門口的射手改從另一個門打，不從對面（避免交叉火線）、不站梯子，最多走 flanktime 秒（4–30）；
+       retarget：同一個敵人射手已滿時，改打另一個沒人打的入侵者（只調低順序，不放棄目標）；
+       holdsee：原版自己擋下的射擊（隊友在射線上）也算停火，讓上面的規則接手。
+       每一行 [CWP 協同] 都寫出是哪條規則（機制：近身協同）。測試：cwp_board check 的「近身協同」組；cwp:scenario tangle（off：全關對照）。 -->
+  <CombatFixes meleeassist="true" assistrange="400" meleestick="6" standaside="true" standasideall="false" callback="true" callbackhurt="0.5" standoff="true" standoffrange="350" backoff="true" flank="true" flanktime="12" retarget="true" holdsee="true" />
+
+  <!-- 戰備換裝與護甲評分（2.21.3）：每一項 true 是新規則、false 回到 2.21.2（只有平時換裝）；cwp_board legacy 本回合全部關閉。
+       combatgear：被登艦（或敵方人員的船接近）時，前線的人（保安；沒有保安時由助手等頂上）來得及才去換上附近最好的護甲／頭盔；醫官、技師維持輕裝；已經在打的不去換；
+         關掉：不再換上，已經換上的照樣換回；
+       approach：敵方人員的船 approachwindow 秒內（30–300）會到時就先換；
+       alarm：true＝怪物來襲的戰鬥警報也讓保安先換（多數怪物不會登艦，預設 false）；
+       margin、maxtrip：走過去穿好要比敵人到達早 margin 秒以上（0–30），路程不超過 maxtrip 秒（10–120）；路上會經過敵人所在的房間就不去；
+       gainmin、combatslow：至少好 gainmin 分（1–50）才換；保安最多接受室內 -combatslow 的速度（0–1，頂上的人三分之二）；
+       priority：換裝這趟的優先度（40–69；高於一般迎戰 59、砲位 59.2、補位 59.3，低於召回 59.7、救命 59.75、潛水裝和命令）；
+       restoreafter、flapwindow、flapquiet：登艦結束、安靜 restoreafter 秒（30–600，不早於武器歸還）而且不在危險房間才換回平時的衣服，護甲放回櫃子、口袋的東西兩邊都搬；
+         平時也合適的護甲就留著穿；換回後 flapwindow 秒內（0–300）又開戰，下次要安靜 flapquiet 秒（60–1200）才換回；穿著潛水裝或在水裡不換；
+       brokenat：耐久低於 brokenat%（0–50）的不穿；
+       rating：護甲評分照當下的敵人加權（登艦者：槍傷刀傷；屍殼：咬傷和感染；怪物：咬傷撕裂）；原版護甲的防護不隨耐久變，只在同分時挑耐久高的，模組裝備會變的照耐久打折；
+         Enhanced Armaments 的背心、戰術背心（也能拿在手上）只在戰備換裝時照穿的位置評分，平時換裝照 2.21.2 不挑；
+       firstpick：平時最好的戰甲留給前線的人。
+       每一行 [CWP 戰備]／[CWP 裝備] 都寫出機制（戰備換裝）。測試：cwp_board check 的「戰備換裝」「裝備評分」組；cwp:scenario tangle gear。 -->
+  <GearFixes combatgear="true" approach="true" approachwindow="120" alarm="false" margin="8" maxtrip="40" gainmin="8" combatslow="0.45" priority="59.5" restoreafter="90" flapwindow="60" flapquiet="240" brokenat="5" rating="true" firstpick="true" />
 
   <!-- 危急等級：據點（損管調度開著時：所有還沒滿的乾艙）幾秒內會淹滿、每個能焊的人要對付幾個破洞 -->
   <Crisis floodeta="60" breachesperhand="3" />

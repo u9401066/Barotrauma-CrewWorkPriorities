@@ -4,7 +4,7 @@ using System.Collections.Generic;
 
 namespace CrewWorkPriorities
 {
-    /// <summary>Which feature's one-bot job an Errand lease is (WorkKey.Sub, IMPL WP4; 27 empties and 28 reactor rods are other packages').</summary>
+    /// <summary>Which feature's one-bot job an Errand lease is (WorkKey.Sub, IMPL WP4; 27 empties and 28 reactor rods are other packages'; 29 the combat loadout).</summary>
     internal enum ErrandSource
     {
         /// <summary>None.</summary>
@@ -61,6 +61,8 @@ namespace CrewWorkPriorities
         BuddyAid = 25,
         /// <summary>The medic's ward round (Rounds).</summary>
         WardRound = 26,
+        /// <summary>A fighter's armour trip or its change back (CombatGear, 2.21.3; 27 and 28 are taken).</summary>
+        CombatGear = 29,
     }
 
     /// <summary>The features' one-bot jobs (2.20 latches) as pinned Errand leases (only while &lt;Board claims&gt; is on).</summary>

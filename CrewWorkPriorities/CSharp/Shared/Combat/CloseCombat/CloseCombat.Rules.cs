@@ -12,8 +12,8 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class CloseCombat
     {
-        /// <summary>The mechanism every coordination line and count names (Audit.Mechanism.CloseCoord after the P0 contracts).</summary>
-        internal const string Coord = "近身協同";
+        /// <summary>The mechanism every coordination line and count names.</summary>
+        internal const string Coord = Audit.Mechanism.CloseCoord;
 
         /// <summary>The coordination rules (A-S, A-N, A-H).</summary>
         internal enum Rule

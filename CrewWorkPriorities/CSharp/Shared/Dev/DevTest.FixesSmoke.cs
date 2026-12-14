@@ -60,6 +60,12 @@ namespace CrewWorkPriorities
                 ? $"沒寫：{string.Join("、", missing.Take(8))}{(missing.Count > 8 ? $" 等 {missing.Count} 個" : "")}"
                 : $"開關 {Fixes.All.Count}、數字 {Fixes.Numbers.Count}；關掉的：{(off.Count == 0 ? "沒有" : string.Join("、", off))}";
             Check("2.21.3 修正（設定檔）：每個開關和數字都寫在 priorities.xml 的元素上（可以從檔案關掉）", missing.Count == 0, detail);
+            // Edge (2.21.3 A/B/C): every element a switch or number lives on is read and listed on the round-start line
+            // (an element left out of Fixes.Sections keeps its defaults whatever the file says).
+            var unread = Fixes.All.Select(s => s.Section).Concat(Fixes.Numbers.Select(n => n.Section)).Distinct()
+                .Where(s => !Fixes.Sections.Contains(s)).ToList();
+            Check($"2.21.3 修正（設定檔）：每個開關的元素都有讀（{string.Join("、", Fixes.Sections)}）", unread.Count == 0,
+                unread.Count == 0 ? "" : $"沒讀：{string.Join("、", unread)}");
         }
 
         /// <summary>The element <paramref name="section"/> (anywhere in the file) has the attribute <paramref name="attr"/> (case ignored, as the reader does).</summary>

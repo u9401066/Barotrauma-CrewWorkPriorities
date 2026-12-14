@@ -82,6 +82,10 @@ namespace CrewWorkPriorities
             public const string Errand = "差事";
             /// <summary>A player seen at work (PlayerWatch).</summary>
             public const string Player = "玩家";
+            /// <summary>2.21.3: fire coordination when crewmates fight hand to hand (CloseCombat).</summary>
+            public const string CloseCoord = "近身協同";
+            /// <summary>2.21.3: the combat loadout and its restore (CombatGear) and the armour ratings for a fight (Outfit).</summary>
+            public const string CombatGear = "戰備換裝";
         }
 
         /// <summary>&lt;Audit&gt;: whether the audit runs and which lines it prints.</summary>

@@ -122,11 +122,16 @@ namespace CrewWorkPriorities
             foreach (var shooter in new[] { run.G, run.G2, run.G3 }.Where(c => c != null)) { Arm(shooter, gun, mag, dropMelee: shooter == run.G); }
             GiveMelee(run.A, "crowbar");
             if (run.F != null) { GiveMelee(run.F, "crowbar"); }
-            run.X = SpawnBoarder(run, run.Spot, "測試入侵者");
             Log($"情境 {label}：G={run.G.Name}（{run.G.Info?.Job?.Name?.Value}）、A={run.A.Name}（{run.A.Info?.Job?.Name?.Value}）、F={run.F?.Name ?? "沒有"}、" +
                 $"G2={run.G2?.Name ?? "沒有"}、G3={run.G3?.Name ?? "沒有"}；房間 {Storage.HullName(run.H)}（{run.H.Rect.Width / 100f:0.#} 公尺寬）｜{PhysicsReport()}");
-            After(2, "tangle boarder", () => KeepAttacking(run));
-            After(3, "tangle start", () => TangleGear(run, () => TanglePhases(run, 0)));
+            // The gear phase (R2) runs first with its own far intruder: the fight's boarder comes after it, or the contact
+            // clock would see a boarder in the guard's room and refuse every trip.
+            After(run.Gear ? 1 : 0, "tangle gear", () => TangleGear(run, () =>
+            {
+                run.X = SpawnBoarder(run, run.Spot, "測試入侵者");
+                After(2, "tangle boarder", () => KeepAttacking(run));
+                After(3, "tangle start", () => TanglePhases(run, 0));
+            }));
         }
 
         /// <summary>A walkway point of the room near its middle (not on a ladder), or null.</summary>
@@ -186,20 +191,15 @@ namespace CrewWorkPriorities
             After(2, "tangle boarder", () => KeepAttacking(run));
         }
 
-        /// <summary>The combat loadout's phase before phase 1 (R2's, when "gear" is given and it is there), then <paramref name="next"/>.</summary>
+        /// <summary>The combat loadout's phase before phase 1 (DevTest.TangleGear, when "gear" is given), then <paramref name="next"/>.</summary>
         private static void TangleGear(TangleRun run, Action next)
         {
-            bool taken = false;
-            if (run.Gear) { TanglePhaseGear(run.G, run.X, next, ref taken); }
-            if (run.Gear && !taken) { Log("情境 tangle：gear 階段未實作（戰備換裝的情境還沒接上）", Color.Orange); }
-            if (!taken) { next(); }
+            if (run.Gear) { TanglePhaseGear(run.G, GearTally(run), next); }
+            else { next(); }
         }
 
-        /// <summary>R2 (DevTest.TangleGear.cs): the loadout phase before phase 1; sets <paramref name="taken"/> and calls <paramref name="next"/> when done.</summary>
-        static partial void TanglePhaseGear(Character guard, Character boarder, Action next, ref bool taken);
-
-        /// <summary>R2 (DevTest.TangleGear.cs): the restore phase after phase 4; sets <paramref name="taken"/> and calls <paramref name="next"/> when done.</summary>
-        static partial void TanglePhaseRestore(Character guard, Character boarder, Action next, ref bool taken);
+        /// <summary>The gear phases' outcomes counted with the run's own rules ("gear" phase).</summary>
+        private static Action<string, bool, string> GearTally(TangleRun run) => (name, pass, detail) => TangleRule(run, "gear", $"{name}（{detail}）", pass);
 
         /// <summary>Gives a character a combat objective on <paramref name="target"/> (Offensive).</summary>
         private static void Attack(Character c, Character target)
@@ -214,25 +214,27 @@ namespace CrewWorkPriorities
             foreach (var o in ai.ObjectiveManager.Objectives.OfType<AIObjectiveCombat>().ToList()) { o.Abandon = true; }
         }
 
-        /// <summary>The end: the boarders go, the test fighters and the trace are cleared, the switches and F's health are put back.</summary>
+        /// <summary>
+        /// The end: the boarders go, the test fighters and the trace are cleared, the switches and F's health are put back;
+        /// with "gear" the change-back phase (DevTest.TangleGear) runs then, with the scenario's hostiles gone; then the result.
+        /// </summary>
         private static void TangleEnd(TangleRun run)
         {
+            run.Done = true;
+            foreach (var x in new[] { run.X, run.X2 }.Where(x => x != null && !x.Removed)) { Entity.Spawner.AddEntityToRemoveQueue(x); }
+            foreach (var kv in run.Saved) { kv.Key.Value = kv.Value; }
+            if (run.F != null && run.Touched.Count > 0) { Restore(run.Touched, run.F); }
+            CombatRoles.TestFighters.Clear();
+            CloseCombat.Trace = null;
             void Finish()
             {
-                run.Done = true;
-                foreach (var x in new[] { run.X, run.X2 }.Where(x => x != null && !x.Removed)) { Entity.Spawner.AddEntityToRemoveQueue(x); }
-                foreach (var kv in run.Saved) { kv.Key.Value = kv.Value; }
-                if (run.F != null && run.Touched.Count > 0) { Restore(run.Touched, run.F); }
-                CombatRoles.TestFighters.Clear();
-                CloseCombat.Trace = null;
                 string mode = run.Off ? "對照" : "新規則";
                 Log($"情境 tangle 結果（{mode}）：纏鬥 {run.TangleSec:0} 秒、停火 {run.HeldSec:0} 秒、僵持 {run.Deadlock:0} 秒、G 開 {run.Rounds} 槍、纏鬥中擊發 {run.IntoTangle}、" +
                     $"{string.Join("、", run.Lines)}｜通過 {run.Pass}、失敗 {run.Fail}{(run.Invalid > 0 ? $"、無效 {run.Invalid}" : "")}",
                     run.Fail == 0 ? Color.LightGreen : Color.Red);
             }
-            bool taken = false;
-            if (run.Gear) { TanglePhaseRestore(run.G, run.X, Finish, ref taken); }
-            if (!taken) { Finish(); }
+            if (run.Gear) { TanglePhaseRestore(run.G, GearTally(run), Finish); }
+            else { Finish(); }
         }
 
         /// <summary>One pass rule of a phase (the "off" control only counts rule 1; the rest are logged).</summary>

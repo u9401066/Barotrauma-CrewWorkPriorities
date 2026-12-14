@@ -321,7 +321,8 @@ namespace CrewWorkPriorities
             bool lost = r.Everyday != null && !EverydayAvailable(r);
             Outfit.MarkChanged(bot, r.Slot, now);
             restored[bot] = (now, false);
-            if (r.Armour != null && r.Armour.ConditionPercentage < 25f) { Note(r, $"{r.Armour.Name} 耐久 {r.Armour.ConditionPercentage:0}%，下次挑別件", now); }
+            // Feature C (IC3, D4): a worn-out armour is reported once per item and round; no repair errand.
+            Outfit.ReportWornOut(bot, r.Armour);
             if (lost)
             {
                 HandOver(r, "平時的衣服不見了", now);

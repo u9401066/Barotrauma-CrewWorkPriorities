@@ -8,7 +8,7 @@
 排在下面 2.21.1（醫療、掃描器、裝備）和 2.21.2（Team2 敵人、玩家開刀、手術台）兩個 hotfix 之後，兩者的內容都保留。
 
 修 2.21.0 工作板上線後的問題，火改用代理時鐘、修理和關門用真的時鐘，並讓每回合的紀錄說得清楚「哪個機制做了決定、回合怎麼結束」。
-沒有新功能。每一項修正都有自己的開關（true＝修正、false＝2.21.0），全部預設開；**`cwp_board legacy` 照樣讓整個回合回到 2.20.7**，
+另外三項新功能來自 12-10 那一局：隊友纏鬥時的開火協同、戰備換裝與換回、照敵人評分的護甲（開關 false＝2.21.2）。每一項修正都有自己的開關（true＝修正、false＝2.21.0），全部預設開；**`cwp_board legacy` 照樣讓整個回合回到 2.20.7**，
 2.21.3 的修正也一起關。台詞「一群廢物，我去啦。」不改。
 
 **實測：沒有。** 五個套件加整合，每一步都過了 check-all（四種編譯、介面核對、112 個補丁、結構、程式檢查、XML、digest 自驗），
@@ -96,6 +96,21 @@
   （`contentcache`）；補貨掃全船物品改用依種類的索引並錯開到期（47–165 毫秒的卡頓）（`perf`）；還在滅火時不收滅火器（`stowfire`）。
   燃料留守照樣燒到 0；Level 1 破洞時讓路只記影子次數。
 
+### 新功能：近身協同、戰備換裝、護甲評分
+- **隊友纏鬥時的開火協同**（新段 `<CombatFixes>`；12-10：警衛拿衝鋒槍對著跟助手扭打的入侵者掃射，自己人中 15 槍）。2.21.2 的零容忍停火和射手上限照舊。
+  被擋住的射手身上有近戰武器、在敵人另一側又夠近，就換近戰上去幫忙（`meleeassist`）；其他人守在 `standoffrange` 外（`standoff`）、太近的往後退（`backoff`）、
+  擠在同一個門口的換一個門打、不從對面（`flank`），同一個敵人射手已滿時改打別的入侵者（`retarget`）。非戰鬥職務在有人開槍時不跟有武器的入侵者近身，
+  退開並說「我退開，你打！」，被抓住、被追或無處可退照樣自衛（`standaside`；`standasideall` 對所有敵人，預設關）。纏鬥中受傷或居下風的隊友，射手叫他退開，
+  射線清了才開火（`callback`）。原版自己擋下的射擊也算停火（`holdsee`）。紀錄 `[CWP 協同]`；異常【誤傷】【協同】【僵持】【交叉火線】【擠在門口】。
+- **戰備換裝**（新段 `<GearFixes>`）：被登艦、或敵方人員的船 `approachwindow` 秒內會到時，前線的人（保安；沒有保安時 `<Arm rank>` 最前的 bot）
+  算得出來得及（走過去穿好要比最近的已知敵人能到早 `margin` 秒、路上不經過入侵者的房間）才去穿附近最好的護甲和頭盔；在打、受傷、在砲位、有命令、
+  穿潛水裝或房間進水的不去；先拿槍再穿。醫官、技師維持輕裝。安靜 `restoreafter` 秒（不早於武器歸還）、不在危險房間才換回：平時的衣服穿回、護甲放回它的櫃子、
+  口袋兩邊都搬（不留在地上；掉了會放回並回報）。換回後 `flapwindow` 秒內又開戰，下次要安靜 `flapquiet` 秒。怪物警報只有 `alarm="true"` 才讓保安換（預設關）。
+  紀錄 `[CWP 戰備]`；異常【戰備】。
+- **戰鬥用的護甲評分**（`<GearFixes rating firstpick>`）：防護照已知的敵人加權（登艦者：槍傷刀傷；屍殼：咬傷和感染；怪物：咬傷撕裂）；原版護甲的防護不隨耐久變，
+  所以耐久只在同分時決定，會隨耐久變的模組裝備照耐久打折；換下時耐久太低會回報（不派人修）。平時最好的戰甲留給前線的人。Enhanced Armaments 的背心（也能雙手拿著）
+  只在戰備換裝時照穿的位置評分，平時換裝照 2.21.2 不挑。不換防輻射或 Ignis Latex 的防護裝。紀錄 `[CWP 裝備]`。
+
 ### 開關（舊做法）
 - 一次全部、只限本回合：**`cwp_board legacy`**（現在也關掉每一項 2.21.3 修正；開局行寫「2.21.3 修正：本回合 legacy，全關」，
   `[CWP RESULT]` 結尾有 `legacy=1`）。下一回合照 `priorities.xml`。
@@ -107,19 +122,28 @@
   - `<CareFixes treatbackoff errandlapse surgeryroster lendroster huskroster bedrange />`
   - `<MindFixes statescale coverclass noguess cjkspace />`
   - `<StationFixes suitlead gunpost recall contentcache perf track trackseconds="60" sonarhide stowfire />`
+  - `<CombatFixes meleeassist assistrange="400" meleestick="6" standaside standasideall="false" callback
+    callbackhurt="0.5" standoff standoffrange="350" backoff flank flanktime="12" retarget holdsee />`（false＝2.21.2）
+  - `<GearFixes combatgear approach approachwindow="120" alarm="false" margin="8" maxtrip="40" gainmin="8"
+    combatslow="0.45" priority="59.5" restoreafter="90" flapwindow="60" flapquiet="240" brokenat="5" rating firstpick />`
+    （false＝2.21.2；`combatgear="false"` 不再換上，已經穿上的照樣換回）
 - 稽核（新段，只讀，不改任何 bot 的行為）：`<Audit enabled="true" lines="problems" />`。`lines="all"` 連計數也即時印，
   `lines="off"` 照記錄、只印回合的行（`cwp_status` 都看得到），`enabled="false"` 不記錄、也不印回合報告。
 - 沒有開關的：台詞「怪」改「敵人」、`<Speech mute>` 接受中文主題名稱、比較嚴格的名冊自檢，以及 `[CWP 例外]`、`[CWP 效能]`、自檢總結行的新格式。
 
 ### 主控台和補丁
-`cwp_board check` 多一組「2.21.3 修正」（火的代理時鐘看到的內容、寄生蟲門檻、每個開關都寫在 `priorities.xml`、legacy 回合一起關），
-總結行多算「沒對象」。`cwp_board why <名字>` 和 `[CWP 交班]` 的行尾寫「｜原因：…」；`cwp_board minds` 看這回合性格的代價；`cwp_status` 多一行稽核。
-新的紀錄標籤：`[CWP 稽核]`、`[CWP 回合]`、`[CWP RESULT]`、`[CWP 例外]`、`[CWP 火災]`、`[CWP 感知]`。
+`cwp_board check` 多一組「2.21.3 修正」（火的代理時鐘看到的內容、寄生蟲門檻、每個開關都寫在 `priorities.xml` 而且它的元素有讀、legacy 回合一起關），
+另有三組新的「近身協同」「戰備換裝」「裝備評分」；開發用的情境 `cwp:scenario tangle [off] [mortal] [gear]` 重演 12-10 那一場。新的 lint R15
+（`AIObjectiveCombat.Mode` 只由退開的鎖定和傷兵撤退改）、R16（換衣服只由換裝那一趟和戰備換回呼叫）。總結行多算「沒對象」。`cwp_board why <名字>` 和 `[CWP 交班]` 的行尾寫「｜原因：…」；`cwp_board minds` 看這回合性格的代價；`cwp_status` 多一行稽核。
+新的紀錄標籤：`[CWP 稽核]`、`[CWP 回合]`、`[CWP RESULT]`、`[CWP 例外]`、`[CWP 火災]`、`[CWP 感知]`、`[CWP 協同]`、`[CWP 戰備]`、`[CWP 裝備]`。
 
-**補丁沒有增加、移除或搬動**：仍是 86 個方法上的 112 個補丁（`tools/patchlist.txt`）。和原版唯一新的接觸是租約訂閱它那個目標自己的
+**補丁**：90 個方法上的 116 個補丁（`tools/patchlist.txt`）；新的 4 個是開火協同的，在 `AIObjectiveCombat` 的 `Attack`（postfix）、`Act`（prefix）、
+`Engage`（prefix 和 postfix）、`GetPriority`（postfix）。和原版唯一新的接觸是租約訂閱它那個目標自己的
 `Selected`、`Deselected`、`Completed`、`Abandoned` 事件（`<HandoverFixes selected>`），處理函式只寫欄位。存檔沒有寫進任何新東西。
 
 ### 已知問題
+- 開火協同、戰備換裝和護甲評分是三個平行套件做好再合併的，都沒有在遊戲裡跑過。實際上還不知道的：退開的 bot 怎麼撤、繞門和原版跟隨／後退會不會互搶、
+  換近戰的時機、T2（敵船上的人要先是追蹤中的接觸）、打很久之後換回時找不找得到平時的衣服。請在測試伺服器跑一次 `cwp:scenario tangle gear` 和 `tangle off`。
 - 沒在遊戲裡測過。看門狗的常數（3 × 預估 + 10 秒、5 秒內算到了、10 秒沒變近）、火的代理時鐘、開放工作的數量、補聽的頻率都要實際回合才知道；
   看回合報告（計數行的「到達÷預估」、`[CWP 火災]`、`[CWP 感知]`）。
 - 這版還沒有：燃料留守在 Level 1 破洞時讓路只記次數（`[CWP 燃料] 影子：Level 1 破洞時會讓路…`），照樣燒到 0；損管仍由損管派工和滅火隊決定，

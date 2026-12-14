@@ -4,6 +4,8 @@ using Barotrauma.Items.Components;
 using FarseerPhysics;
 using Microsoft.Xna.Framework;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace CrewWorkPriorities
 {
@@ -41,14 +43,20 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>A hostile human aboard the craft that the crew knows about (a tracked contact; awareness off: within sonar range).</summary>
-        private static bool CarriesKnownHostile(Submarine sub, Submarine main, double now)
+        private static bool CarriesKnownHostile(Submarine sub, Submarine main, double now) => KnownHostilesAboard(sub, main, now).Any();
+
+        /// <summary>
+        /// The hostile humans aboard <paramref name="sub"/> the crew knows about (feature C rates armour by them: only what is
+        /// known, IC2): a tracked contact, or with awareness off within sonar range of <paramref name="main"/>.
+        /// </summary>
+        internal static IEnumerable<Character> KnownHostilesAboard(Submarine sub, Submarine main, double now)
         {
+            if (sub == null || main == null) { yield break; }
             foreach (var c in Character.CharacterList)
             {
                 if (c == null || c.Removed || c.IsDead || !c.IsHuman || c.Submarine != sub || !HomeScope.HostileHere(c)) { continue; }
-                if (Awareness.Enabled ? Tracked(c, now) : Vector2.Distance(c.WorldPosition, main.WorldPosition) <= Sonar.DefaultSonarRange) { return true; }
+                if (Awareness.Enabled ? Tracked(c, now) : Vector2.Distance(c.WorldPosition, main.WorldPosition) <= Sonar.DefaultSonarRange) { yield return c; }
             }
-            return false;
         }
 
         /// <summary>Seconds until <paramref name="craft"/> reaches <paramref name="main"/>'s hull: box gap over the closing speed of the two subs.</summary>

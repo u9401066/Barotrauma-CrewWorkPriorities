@@ -24,4 +24,10 @@
   <Text file="%ModDir%/Texts/Lines/Gaps.English.xml" />
   <Text file="%ModDir%/Texts/Lines/Gaps.TraditionalChinese.xml" />
   <Text file="%ModDir%/Texts/Lines/Gaps.SimplifiedChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/Combat.English.xml" />
+  <Text file="%ModDir%/Texts/Lines/Combat.TraditionalChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/Combat.SimplifiedChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/Gear.English.xml" />
+  <Text file="%ModDir%/Texts/Lines/Gear.TraditionalChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/Gear.SimplifiedChinese.xml" />
 </contentpackage>

@@ -10,8 +10,9 @@ Comes after the 2.21.1 (medical, scanners, gear) and 2.21.2 (Team2 enemies, surg
 hotfixes below and keeps them.
 
 Fixes for what 2.21.0's work board got wrong, a fire clock and real clocks for repairs and doors, and a round record that
-says which mechanism decided and how the round ended. No new feature. Every behaviour fix has its own switch (true = the
-fix, false = 2.21.0), all on by default, and **`cwp_board legacy` still puts the whole round back to 2.20.7**, the
+says which mechanism decided and how the round ended. Three new features from the 12-10 game: fire coordination when
+crewmates fight hand to hand, the combat loadout and its change back, and armour rated by the fight's threats (switch
+false = 2.21.2). Every behaviour fix has its own switch (true = the fix, false = 2.21.0), all on by default, and **`cwp_board legacy` still puts the whole round back to 2.20.7**, the
 2.21.3 fixes included. The line "一群廢物，我去啦。" is unchanged.
 
 **Tested: no.** Five packages and an integration, each through check-all (four builds, binding check, 112 patches,
@@ -143,6 +144,33 @@ listed as "看了 0 件（輸入 N 件，資料可能接錯）" had input but lo
   their expiries (the 47–165 ms hitches) (`perf`); an extinguisher isn't stowed while its bot is still fighting the fire
   (`stowfire`). The warden still burns every rod to 0; yielding to a Level-1 breach is only counted (shadow).
 
+### New: fire coordination, combat loadout, armour ratings
+- **Fire coordination when crewmates fight hand to hand** (new `<CombatFixes>`; 12-10: the guard emptied an SMG into a
+  boarder the assistant was wrestling, 15 friendly hits). 2.21.2's zero-tolerance hold and the shooter cap stay. Now a
+  held shooter with a melee weapon, on the far side and close, helps hand to hand (`meleeassist`); the others keep
+  `standoffrange` away (`standoff`), back off when too close (`backoff`), go round to another doorway instead of piling
+  into one, never the opposite one (`flank`), or take another intruder when the target already has its shooters
+  (`retarget`). Non-combat roles don't wrestle an armed boarder while someone shoots at it: they step out and say
+  "我退開，你打！", and still defend themselves when grabbed, chased or cornered (`standaside`; `standasideall` for every
+  enemy, off by default). A shooter calls back a tangled crewmate who is hurt or losing, and fires once the lane is clear
+  (`callback`). A shot vanilla holds itself counts as a hold (`holdsee`). Log `[CWP 協同]`; anomalies 【誤傷】【協同】
+  【僵持】【交叉火線】【擠在門口】.
+- **Combat loadout** (new `<GearFixes>`): when boarded, or a hostile crew's craft will reach us within `approachwindow`
+  seconds, the fighters (security; with none, the bot first in `<Arm rank>`) put on the best armour and helmet nearby,
+  only when the walk and the swap end `margin` seconds before the nearest known hostile can reach them or the armour and
+  the way doesn't pass an intruder's room; never while engaged, wounded, at a turret, under an order, in a diving suit or
+  a wet room; weapons first. Medics and mechanics stay light. After `restoreafter` quiet seconds (never before the
+  armory's weapon return), out of danger, the bot changes back: the everyday garment on, the armour into its home
+  cabinet, pockets moved both ways (nothing left on the floor; a lost item is put back and reported). A fight within
+  `flapwindow` after a change back makes the next one wait `flapquiet`. A monster alarm armours security only with
+  `alarm="true"` (off by default). Log `[CWP 戰備]`; anomalies 【戰備】.
+- **Armour ratings for a fight** (`<GearFixes rating firstpick>`): protection weighed by the known hostiles (boarders:
+  gunshots and blades; husks: bites and the infection; monsters: bites and lacerations); vanilla armour doesn't lose
+  protection with condition, so condition breaks ties, and a mod item whose effect depends on condition is scaled by it;
+  worn-out armour is reported when it comes off (no repair errand). In peace the fighters' top picks are left to them.
+  Enhanced Armaments' vests (also holdable in both hands) are rated by their worn slot for the combat loadout only; the
+  everyday swaps still leave them alone, as in 2.21.2. No radiation or Ignis Latex gear swap. Log `[CWP 裝備]`.
+
 ### Switches (old behaviour)
 - Everything at once, for the round: **`cwp_board legacy`** (now also every 2.21.3 fix off; the round-start line says
   "2.21.3 修正：本回合 legacy，全關" and `[CWP RESULT]` ends with `legacy=1`). The next round reads `priorities.xml` again.
@@ -155,6 +183,11 @@ listed as "看了 0 件（輸入 N 件，資料可能接錯）" had input but lo
   - `<CareFixes treatbackoff errandlapse surgeryroster lendroster huskroster bedrange />`
   - `<MindFixes statescale coverclass noguess cjkspace />`
   - `<StationFixes suitlead gunpost recall contentcache perf track trackseconds="60" sonarhide stowfire />`
+  - `<CombatFixes meleeassist assistrange="400" meleestick="6" standaside standasideall="false" callback
+    callbackhurt="0.5" standoff standoffrange="350" backoff flank flanktime="12" retarget holdsee />` (false = 2.21.2)
+  - `<GearFixes combatgear approach approachwindow="120" alarm="false" margin="8" maxtrip="40" gainmin="8"
+    combatslow="0.45" priority="59.5" restoreafter="90" flapwindow="60" flapquiet="240" brokenat="5" rating firstpick />`
+    (false = 2.21.2; `combatgear="false"` stops new swaps, armour already on still changes back)
 - The audit (new, read-only, never changes what a bot does): `<Audit enabled="true" lines="problems" />`.
   `lines="all"` also prints every count as it changes, `lines="off"` records and prints only the round lines
   (`cwp_status` shows the audit either way), `enabled="false"` records nothing and prints no round report.
@@ -163,16 +196,24 @@ listed as "看了 0 件（輸入 N 件，資料可能接錯）" had input but lo
 
 ### Console and patches
 `cwp_board check` has a "2.21.3 修正" group (the fire clock's content, the parasite threshold, every switch written in
-`priorities.xml`, a legacy round all off together), and its summary counts parts with nothing to check ("沒對象").
+`priorities.xml` and its element read, a legacy round all off together) and three new groups "近身協同", "戰備換裝" and
+"裝備評分"; the dev scenario `cwp:scenario tangle [off] [mortal] [gear]` replays the 12-10 fight. Lint R15
+(`AIObjectiveCombat.Mode` written only by the stand-aside latch and the casualty retreat) and R16 (the clothes swap called
+only by the clothes trip and the combat change back). The summary counts parts with nothing to check ("沒對象").
 `cwp_board why <name>` and the `[CWP 交班]` lines end with "｜原因：…"; `cwp_board minds` shows what personality cost this
 round; `cwp_status` has an audit line. New log tags: `[CWP 稽核]`, `[CWP 回合]`, `[CWP RESULT]`, `[CWP 例外]`,
-`[CWP 火災]`, `[CWP 感知]`.
+`[CWP 火災]`, `[CWP 感知]`, `[CWP 協同]`, `[CWP 戰備]`, `[CWP 裝備]`.
 
-**No patch added, removed or moved:** still 112 patches on 86 methods (`tools/patchlist.txt`). The only new contact
+**Patches:** 116 on 90 methods (`tools/patchlist.txt`); the four new ones are fire coordination's, on
+`AIObjectiveCombat` `Attack` (postfix), `Act` (prefix), `Engage` (prefix and postfix) and `GetPriority` (postfix). The only new contact
 with vanilla is that a lease listens to its objective's own `Selected`, `Deselected`, `Completed` and `Abandoned`
 events (`<HandoverFixes selected>`); the handlers only write fields. Nothing new is written into a save.
 
 ### Known issues
+- Fire coordination, the combat loadout and the ratings were built in three parallel packages and merged; none of it has
+  run in the game. Untested in play: the stood-aside bot's retreat, the flank walk against vanilla's own follow and
+  back-off, the weapon switch to melee, T2 (a hostile craft's crew must be a tracked contact), whether the change back
+  finds the everyday garment after a long fight. Run `cwp:scenario tangle gear` and `tangle off` once on the test server.
 - Nothing tested in the game. The watchdog's constants (3 × ETA + 10 s, 5 s "near enough", 10 s "not closer"), the
   fire's proxy clock, the open offers' count and how often the radio catch-up fires need a real round; look at the round
   report (`到達÷預估` in the counts line, `[CWP 火災]`, `[CWP 感知]`).

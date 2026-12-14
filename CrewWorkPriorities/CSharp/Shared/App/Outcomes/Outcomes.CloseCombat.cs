@@ -53,10 +53,10 @@ namespace CrewWorkPriorities
             friendlyHits.Add((shooter, victim, enemy, d));
         }
 
-        /// <summary>The monitors M-A1..M-A6 (registered by the integrator in Outcomes.Tick: Guard("近身協同", ...)).</summary>
+        /// <summary>The monitors M-A1..M-A6 (Outcomes.Tick: Guard("近身協同", ...)).</summary>
         internal static void WatchCloseCombat(double now)
         {
-            // A new round: forget the last one's (also called from Reset once the integrator wires it).
+            // A new round: forget the last one's (Reset does it too).
             if (coordLevel != Level.Loaded)
             {
                 coordLevel = Level.Loaded;

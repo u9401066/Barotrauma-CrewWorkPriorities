@@ -79,7 +79,8 @@ namespace CrewWorkPriorities
         internal static string CombatUnfit(Character character, Item item)
         {
             if (character == null || item == null) { return "沒有"; }
-            var info = Info(item);
+            // Measured by the wearable's own slots (feature C): an Enhanced Armaments vest's speed and skills count too.
+            var info = CombatInfo(item);
             if (info.Blocked != null) { return info.Blocked; }
             bool security = CombatSecurity(character);
             float limit = Fixes.GearCombatSlow.Value * (security ? 1f : 2f / 3f);
@@ -91,28 +92,6 @@ namespace CrewWorkPriorities
                 if (skill == role.Primary && value <= SkillLossLimit) { return $"主技能 {skill} {value:0}"; }
             }
             return null;
-        }
-
-        /// <summary>2.21.3: the slot Outfit would swap the item in when it is armour (head, outer or inner clothes; None otherwise).</summary>
-        internal static InvSlotType CombatSlot(Item item)
-        {
-            if (item == null) { return InvSlotType.None; }
-            var slot = Info(item).Slot;
-            return slot is InvSlotType.Head or InvSlotType.OuterClothes or InvSlotType.InnerClothes ? slot : InvSlotType.None;
-        }
-
-        /// <summary>
-        /// 2.21.3: what the item is worth to this fighter until feature C's combat score is merged (CombatGear.Score): the
-        /// everyday protection (security's half again), wear as a tie-break (2 × the condition fraction), quality, and the
-        /// indoor slowdown (security minds it half). Slots and skills don't count in a fight.
-        /// </summary>
-        internal static float GearValue(Character character, Item item)
-        {
-            if (character == null || item == null) { return 0f; }
-            var info = Info(item);
-            bool security = CombatSecurity(character);
-            float slow = Math.Max(0f, -info.Walk);
-            return info.Protection * (security ? 1.5f : 1f) + 2f * item.ConditionPercentage / 100f + item.Quality * 0.5f - slow * 40f * (security ? 0.5f : 1f);
         }
 
         /// <summary>
@@ -130,6 +109,13 @@ namespace CrewWorkPriorities
                 return false;
             }
             var info = Info(armour);
+            // An armour only the combat measure sees (an Enhanced Armaments vest, also held in both hands): the everyday
+            // swaps never take it off, so handing it over would leave it on for good. The change back does it.
+            if (info.Slot == InvSlotType.None)
+            {
+                why = "平時換裝不管這件（只在戰備時算）";
+                return false;
+            }
             if (Unfit(character, info) is string unfit)
             {
                 why = unfit;

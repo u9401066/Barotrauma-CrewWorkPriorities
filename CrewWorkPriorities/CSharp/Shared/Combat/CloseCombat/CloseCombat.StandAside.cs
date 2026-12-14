@@ -99,8 +99,8 @@ namespace CrewWorkPriorities
         /// <summary>Latches may hold: &lt;CombatFixes standaside&gt; (proximity, asks) or &lt;CombatFixes callback&gt; (call-backs) is on.</summary>
         private static bool LatchesOn => Fixes.StandAside.On || Fixes.Callback.On;
 
-        /// <summary>The casualty rule has this bot in retreat (Casualty.Retreating after the P0 contracts; wounded covers it, conservatively).</summary>
-        private static bool CasualtyRetreating(Character c) => Casualty.IsWounded(c);
+        /// <summary>The casualty rule has this bot in retreat (IA10: self-defence never turns it to Offensive).</summary>
+        private static bool CasualtyRetreating(Character c) => Casualty.Retreating(c);
 
         /// <summary>
         /// ASK_ASIDE: a shooter asks <paramref name="n"/> to step aside from <paramref name="e"/> for at least

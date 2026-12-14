@@ -6,7 +6,7 @@ using System.Runtime.CompilerServices;
 namespace CrewWorkPriorities
 {
     /// <summary>What a trip made by CWP is for (shown as the bot's job in logs and reports).</summary>
-    internal enum GearKind { Carry, Wear, Fill, Arm, Ammo, Return, Dive, Load, Stow, Craft, Stock, Fuel, Clear }
+    internal enum GearKind { Carry, Wear, Fill, Arm, Ammo, Return, Dive, Load, Stow, Craft, Stock, Fuel, Clear, Combat }
 
     /// <summary>What CWP knows about an objective it created: what for, how important, and when it still applies.</summary>
     internal sealed class ManagedInfo
@@ -49,6 +49,7 @@ namespace CrewWorkPriorities
                 GearKind.Stock => "整理彈藥",
                 GearKind.Fuel => "補燃料",
                 GearKind.Clear => "搬開擋路",
+                GearKind.Combat => "戰備換裝",
                 _ => "歸還"
             };
             return $"{kind}({Label})";

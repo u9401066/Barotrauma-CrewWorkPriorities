@@ -116,7 +116,7 @@ namespace CrewWorkPriorities
             if (manager.GetActiveObjectives<AIObjectiveCombat>().Any(o => !o.Abandon && o.Priority > gearPriority)) { return true; }
             var current = manager.CurrentObjective;
             if (current == null || current.Priority < gearPriority || current is AIObjectiveChangeClothes) { return false; }
-            return !(Managed.TryGet(current, out var info) && info.Kind == GearKind.Wear);
+            return !(Managed.TryGet(current, out var info) && info.Kind is GearKind.Wear or GearKind.Combat);
         }
     }
 }

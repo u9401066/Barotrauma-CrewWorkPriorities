@@ -199,7 +199,7 @@ namespace CrewWorkPriorities
                 {
                     var worn = bot.Inventory?.GetItemInLimbSlot(slot);
                     float current = CombatGear.Score(bot, worn);
-                    var best = Item.ItemList.Where(i => !i.Removed && Outfit.CombatSlot(i) == slot && Outfit.CombatCandidate(bot, i, now, out _))
+                    var best = Item.ItemList.Where(i => !i.Removed && Outfit.CombatSlot(i) == slot && Outfit.CombatCandidate(bot, i, CombatGear.Mix, now, out _))
                         .Select(i => (Item: i, Gain: CombatGear.Score(bot, i) - current)).OrderByDescending(p => p.Gain).FirstOrDefault();
                     picks.Add(best.Item == null ? $"{CombatGear.SlotWords(slot)} 沒有" : $"{CombatGear.SlotWords(slot)} {best.Item.Name} +{best.Gain:0}（走 {CombatGear.Eta(bot, best.Item):0} 秒）");
                 }

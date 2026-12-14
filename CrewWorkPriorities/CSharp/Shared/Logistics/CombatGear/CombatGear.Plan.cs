@@ -22,6 +22,8 @@ namespace CrewWorkPriorities
         private static double lastT2 = double.NegativeInfinity, lastT3 = double.NegativeInfinity, lastAny = double.NegativeInfinity;
         /// <summary>T2's craft arrival and T3's lead arrival (s).</summary>
         private static float craftEta = float.PositiveInfinity, alarmArrival = float.PositiveInfinity;
+        /// <summary>T2's craft (null: none closing).</summary>
+        private static Submarine craft;
         /// <summary>The fight: its number (a trigger after a quiet spell starts the next) and whether one is on.</summary>
         private static int fightId;
         private static bool inFight;
@@ -41,6 +43,8 @@ namespace CrewWorkPriorities
             t1 = t2 = t3 = inFight = false;
             lastT2 = lastT3 = lastAny = double.NegativeInfinity;
             craftEta = alarmArrival = float.PositiveInfinity;
+            craft = null;
+            mix = ThreatMix.Everyday;
             fightId = 0;
             pool.Clear();
             poolAt = double.NegativeInfinity;
@@ -65,9 +69,11 @@ namespace CrewWorkPriorities
         {
             t1 = WorldState.Boarded && WorldState.Intruders.Any(i => i != null && !i.IsDead && Inside(i));
             t2 = t3 = false;
-            if (!t1 && Fixes.GearApproach.On && Gunnery.HostileCraft(out float eta) != null && eta <= Fixes.GearApproachWindow.Value)
+            craft = null;
+            if (!t1 && Fixes.GearApproach.On && Gunnery.HostileCraft(out float eta) is Submarine closing && eta <= Fixes.GearApproachWindow.Value)
             {
                 t2 = true;
+                craft = closing;
                 craftEta = eta;
                 lastT2 = now;
             }
@@ -126,6 +132,7 @@ namespace CrewWorkPriorities
                 if (Fighter(c, priority, now, out _)) { fighters.Add(c); }
             }
             if (fighters.Count == 0) { return; }
+            RateFight(craft, now);
             fighters.Sort((a, b) =>
             {
                 int s = Security(b).CompareTo(Security(a));
@@ -184,7 +191,7 @@ namespace CrewWorkPriorities
                 foreach (var item in Pool(slot, now))
                 {
                     if (taken.Contains(item) || (skipped.TryGetValue((f, item), out double until) && now < until)) { continue; }
-                    if (!Outfit.CombatCandidate(f, item, now, out _)) { continue; }
+                    if (!Outfit.CombatCandidate(f, item, mix, now, out _)) { continue; }
                     offered = true;
                     float gain = Score(f, item) - current;
                     if (gain < Fixes.GearGainMin.Value) { continue; }

@@ -49,6 +49,13 @@ Rules (each one is a bug that shipped once, or a boundary a design keeps):
       Team1 and Team2, and Home & Harbor's attack subs spawn their crew as Team2, so CWP armed, treated and ignored as a
       threat the loan sharks who boarded us (12-10, 2.21.2: 103 places moved to OurTeam.OnOurTeam). Everyone else calls
       .OnOurTeam(). This exception matches by path (Foundation/Configuration/OurTeam.cs), not by file name.
+  R15 (2.21.3) AIObjectiveCombat.Mode is written only by CloseCombat.StandAside.cs (the stand-aside latch: Retreat; self-
+      defence: Offensive, never for a bot in the casualty retreat) and Casualty.cs (the wounded retreat). A third writer
+      could undo either: a wounded bot sent back into a fight, or a stood-aside non-fighter turned Offensive on an armed
+      boarder (12-10: the assistant charged a pirate and was shot by his own guard).
+  R16 (2.21.3) Outfit.PutOn / Outfit.TakeOffInto (the swap that moves the pockets and checks nothing is lost) are called
+      only by AIObjectiveChangeClothes.cs (the one clothes trip per bot) and CombatGear.Restore.cs (the combat loadout's
+      change back): any other caller would bypass the trip, the reservation and the conservation check (IB1).
 Exceptions match by file name (R14: by path). Usage: python lint_cwp.py <CSharp/Shared dir>   (exit 1 on findings)
 """
 import os
@@ -91,6 +98,8 @@ rules = [
     ('R5', re.compile(r'\bOursToTake\('), set(), ('Loadout.',), None),
     ('R8', re.compile(r'\bIsHostile\('), {'WorldState.Threats.cs'}, ('HomeScope.',), None),
     ('R9', re.compile(r'SettingsSection\(\s*"HomePort"'), {'Refuel.cs'}, (), None),
+    ('R15', re.compile(r'\.Mode\s*=(?!=)\s*(AIObjectiveCombat\.)?CombatMode\.'), {'CloseCombat.StandAside.cs', 'Casualty.cs'}, (), None),
+    ('R16', re.compile(r'\bOutfit\.(PutOn|TakeOffInto)\('), {'AIObjectiveChangeClothes.cs', 'CombatGear.Restore.cs'}, (), None),
 ]
 
 # R10/R11: file name -> (method, the call it must make, the rule and what is wrong without it).

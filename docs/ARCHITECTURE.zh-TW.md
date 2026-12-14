@@ -222,6 +222,9 @@ WorldState.Refresh（每秒一次）→ Refreshed：DamageControl、SealGuard、
 | bot 接下來做什麼、每項工作有多重要 | `Work/Scheduling`、`Work/Priorities` |
 | bot 攜帶和穿戴的東西 | `Work/Loadout`、`Logistics/Equipment`、`Logistics/Outfit` |
 | bot 選哪把武器 | `Combat/Armory`；辨識武器：`Foundation/Items/Weapons.cs` |
+| 隊友跟敵人纏鬥時怎麼開火（2.21.3，`<CombatFixes>`） | `Combat/CloseCombat/CloseCombat.Tangle.cs`（決定）、`.StandAside.cs`（退開的鎖定；除了 Casualty 之外唯一改 Mode 的地方：lint R15）、`.Engage.cs`、`.Flank.cs`、`.Retarget.cs`、`.Rules.cs`（規則表）；角色：`Combat/Roles/CombatRoles*.cs` |
+| 戰備換裝和換回（2.21.3，`<GearFixes>`） | `Logistics/CombatGear`（`.Plan.cs` 觸發和規劃、`.Trip.cs`、`.Restore.cs`；`.Ports.cs` 對其他模組的呼叫）；接敵時鐘：`Domain/Gear/ContactClock.cs`；敵船：`Combat/Turrets/Gunnery.Craft.cs`；換衣服本身：`Logistics/Outfit/Outfit.Swap.cs`（lint R16） |
+| 護甲在戰鬥中的評分（2.21.3，`<GearFixes rating firstpick>`） | `Logistics/Outfit/Outfit.Threats.cs`、`.Durability.cs`、`.Rating.cs`（同一張防護表）；敵人組合：`Domain/Gear/ThreatMix.cs` |
 | 誰去砲塔、戰鬥崗位、BOSS 戰 | `Combat/Turrets`；誰坐哪座：`Gunnery.Planner.cs`（座位指派，純規則）、`Gunnery.Lead.cs`（領頭的敵人、「打得到」）、`Gunnery.Sector.cs`（值班的砲塔、第二砲手）、`Gunnery.Plan.cs`（戰鬥崗位）、`Gunnery.Fight.cs`（`Move`） |
 | 砲塔掩護得到船外哪裡（射界、武器種類），決定船外有敵人時要不要把人留在船上 | `Combat/Turrets/FieldsOfFire*.cs` |
 | 誰治療誰、先後順序 | `Medical/FirstAid`、`Medical/Triage` |

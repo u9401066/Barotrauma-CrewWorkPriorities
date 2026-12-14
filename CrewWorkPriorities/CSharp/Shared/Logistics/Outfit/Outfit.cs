@@ -181,6 +181,8 @@ namespace CrewWorkPriorities
                 var info = Info(item);
                 if (info.Slot == InvSlotType.None || !open.TryGetValue(info.Slot, out float current) || info.Protection < floors[info.Slot] - 0.01f) { continue; }
                 if (!Candidate(character, item, state, now)) { continue; }
+                // 2.21.3 C (firstpick): a fighter's top pick for a fight is left to that fighter.
+                if (KeptForFighters(item, character)) { continue; }
                 float score = Score(character, item, info);
                 if (score - current <= Threshold(info.Slot, current)) { continue; }
                 if (Unfit(character, info) is string why)
@@ -341,19 +343,17 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// 2.21.3: armour the bot may fetch for a fight (planner step 2): Outfit's own rules (usable, ours, in no one's hands,
-        /// not player-touched lately, an openable cabinet, not out of a machine, empty pockets), a single-slot head / outer /
-        /// inner item, not cursed, not diving gear, above brokenat, not reserved or wanted by a trip of someone else, and
-        /// fit for a fight (<see cref="CombatUnfit"/>). <paramref name="why"/>: why not (null: it may).
+        /// not player-touched lately, an openable cabinet, not out of a machine, empty pockets), not diving gear, none of
+        /// feature C's refusals against the fight's <paramref name="mix"/> (single-slot head / outer / inner armour, not
+        /// cursed, above brokenat, not worse than nothing against the main threat), not reserved or wanted by a trip of
+        /// someone else, and fit for a fight (<see cref="CombatUnfit"/>). <paramref name="why"/>: why not (null: it may).
         /// </summary>
-        internal static bool CombatCandidate(Character character, Item item, double now, out string why)
+        internal static bool CombatCandidate(Character character, Item item, ThreatMix mix, double now, out string why)
         {
             why = null;
             if (item == null || item.Removed) { why = "不見了"; return false; }
-            var info = Info(item);
-            if (CombatSlot(item) == InvSlotType.None) { why = "不是護甲"; return false; }
-            if (info.Blocked != null) { why = info.Blocked; return false; }
             if (DivingGear.IsDivingGear(item)) { why = "潛水裝"; return false; }
-            if (item.ConditionPercentage <= Fixes.GearBrokenAt.Value) { why = $"太破（{item.ConditionPercentage:0}%）"; return false; }
+            if (CombatRefusal(item, mix, Fixes.GearBrokenAt.Value) is string refused) { why = refused; return false; }
             if (item.GetRootInventoryOwner() is Character holder) { why = $"在 {holder.Name} 身上"; return false; }
             if (item.ParentInventory is ItemInventory cabinet && !cabinet.Container.HasRequiredItems(character, addMessage: false)) { why = "鎖住"; return false; }
             if (Ownership.PlayerTouchedWithin(item, Settings.PlayerWait)) { why = "玩家剛碰過"; return false; }

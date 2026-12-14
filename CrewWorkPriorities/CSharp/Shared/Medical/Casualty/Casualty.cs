@@ -78,6 +78,9 @@ namespace CrewWorkPriorities
         /// <summary>Badly hurt and being looked after by this module.</summary>
         internal static bool IsWounded(Character c) => c != null && states.ContainsKey(c);
 
+        /// <summary>2.21.3: the bot is in this module's retreat now (wounded and its fights already turned to Retreat): nothing may set it to Offensive.</summary>
+        internal static bool Retreating(Character c) => c != null && states.TryGetValue(c, out var s) && s.Retreated;
+
         /// <summary>Per bot, from the module tick.</summary>
         public static void Update(AIObjectiveManager manager, Character c)
         {

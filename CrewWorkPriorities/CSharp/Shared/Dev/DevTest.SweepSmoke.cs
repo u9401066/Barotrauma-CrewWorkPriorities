@@ -119,7 +119,7 @@ namespace CrewWorkPriorities
             {
                 if (lease.Bot == null || !Config.IsManagedBot(lease.Bot)) { players.Add($"差事租約 {lease.Key} 在 {lease.Bot?.Name ?? "?"} 身上"); }
                 // Only this package's sources (the empties' and the reactor rods' errands are other packages').
-                if (lease.Key.Sub >= (int)ErrandSource.TurretAmmo && lease.Key.Sub <= (int)ErrandSource.WardRound && !known.Contains(lease))
+                if (lease.Key.Sub >= (int)ErrandSource.TurretAmmo && (lease.Key.Sub <= (int)ErrandSource.WardRound || lease.Key.Sub == (int)ErrandSource.CombatGear) && !known.Contains(lease))
                 {
                     stale.Add($"{lease.Key}（{lease.Bot?.Name}）：有租約，但沒有對應還在的差事");
                 }

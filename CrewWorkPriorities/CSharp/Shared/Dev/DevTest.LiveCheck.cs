@@ -61,6 +61,9 @@ namespace CrewWorkPriorities
                 Group("安全拆解", EmptiesLiveSmoke, none, failed);
                 Group("2.21.3 修正", FixesSmoke, none, failed);
                 Group("醫藥", MedicineSmoke, none, failed); // 2.21.1 醫療 hotfix: every harmful affliction's treatments, on this round's content (DevTest.MedicineSmoke)
+                Group("近身協同", CloseCombatSmoke, none, failed); // 2.21.3 A: fire coordination in a tangle (DevTest.CloseCombatSmoke)
+                Group("戰備換裝", GearSmoke, none, failed); // 2.21.3 B: the combat loadout's bands, routes, homes and records (DevTest.GearSmoke)
+                Group("裝備評分", WearRatingSmoke, none, failed); // 2.21.3 C: armour ratings on this round's content (DevTest.WearRatingSmoke)
             }
             finally
             {

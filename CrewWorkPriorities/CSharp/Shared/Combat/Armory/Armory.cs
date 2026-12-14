@@ -75,6 +75,9 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<Item, Issue> issued = new Dictionary<Item, Issue>();
 
         internal static bool IsIssued(Item item) => issued.ContainsKey(item);
+
+        /// <summary>2.21.3: the armory is still arming the bot (a weapon pending for it or a handover under way): weapons come before armour (CombatGear IB7).</summary>
+        internal static bool Arming(Character bot) => bot != null && (pending.ContainsKey(bot) || handovers.ContainsKey(bot));
         private static readonly Dictionary<(Character, Item), double> failed = new Dictionary<(Character, Item), double>();
         private static readonly Dictionary<Character, AmmoState> ammo = new Dictionary<Character, AmmoState>();
         private static readonly Dictionary<Character, string> shortfalls = new Dictionary<Character, string>();
