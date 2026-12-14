@@ -187,7 +187,7 @@ namespace CrewWorkPriorities
             {
                 kept.Clear();
                 keptAt = now;
-                var fighting = Character.CharacterList.Where(c => c.Inventory != null && Fighter(c, out _))
+                var fighting = Character.CharacterList.Where(c => c.Inventory != null && Config.IsManagedBot(c) && Fighter(c, out _))
                     .OrderByDescending(Security).ThenBy(ArmRank).ThenByDescending(c => c.GetSkillLevel(WeaponsSkill)).ToList();
                 if (fighting.Count == 0) { return; }
                 var pool = Item.ItemList.Where(i => !i.Removed && CombatSlot(i) != InvSlotType.None && i.GetRootInventoryOwner() is not Character).ToList();

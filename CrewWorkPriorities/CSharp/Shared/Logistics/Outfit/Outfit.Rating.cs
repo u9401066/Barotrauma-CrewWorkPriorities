@@ -152,26 +152,41 @@ namespace CrewWorkPriorities
             table = new ArmourTable();
             var element = WearableElement(prefab);
             var limbs = new List<LimbType>();
+            string unreadable = null;
             if (element != null)
             {
-                table.Source = "定義";
-                foreach (var sub in element.Elements())
-                {
-                    string name = sub.Name.LocalName.ToLowerInvariant();
-                    if (name == "sprite" && Enum.TryParse(sub.GetAttributeString("limb", "Head"), true, out LimbType limb)) { limbs.Add(limb); }
-                    else if (name == "damagemodifier") { table.Modifiers.Add(new DamageModifier(sub, $"{prefab.Name.Value}, Wearable", false)); }
-                }
+                // Review (R3): a definition the reader can't take must not throw on every outfit scan (Measure runs it for
+                // live items): the live component, 2.21.2's own source, stands in; with none, an uncached empty table.
+                try { ReadDefinition(table, element, prefab, limbs); }
+                catch (Exception e) { unreadable = e.GetType().Name; table = new ArmourTable(); limbs.Clear(); }
             }
-            else if (instance != null)
+            if (element == null || unreadable != null)
             {
-                table.Source = "實例";
+                if (instance == null) { return table; }
+                table.Source = unreadable == null ? "實例" : $"實例（定義讀不出：{unreadable}）";
                 limbs.AddRange(instance.limbType ?? Array.Empty<LimbType>());
                 table.Modifiers.AddRange(instance.DamageModifiers ?? Enumerable.Empty<DamageModifier>());
             }
-            else { return table; }
             table.Coverage = limbs.Distinct().Sum(LimbWeight);
             foreach (var id in ThreatMix.AllIds) { table.Multiplier(id.ToIdentifier()); }
             return tables[prefab.Identifier] = table;
+        }
+
+        /// <summary>The table of a live item (its definition, else its own component: warms the cache for the S-WR sweep).</summary>
+        internal static ArmourTable ModifiersOf(Item item) => ModifiersOf(item?.Prefab, item?.GetComponent<Wearable>());
+
+        /// <summary>Reads a &lt;Wearable&gt; definition as vanilla's Wearable does: each sprite's limb (default Head) and each damage modifier.</summary>
+        private static void ReadDefinition(ArmourTable table, ContentXElement element, ItemPrefab prefab, List<LimbType> limbs)
+        {
+            table.Source = "定義";
+            foreach (var sub in element.Elements())
+            {
+                string name = sub.Name.LocalName.ToLowerInvariant();
+                // Vanilla's ctor stops at a sprite with no texture (it reads nothing after it): so does the table (IC6).
+                if (name == "sprite" && sub.GetAttribute("texture") == null) { return; }
+                if (name == "sprite" && Enum.TryParse(sub.GetAttributeString("limb", "Head"), true, out LimbType limb)) { limbs.Add(limb); }
+                else if (name == "damagemodifier") { table.Modifiers.Add(new DamageModifier(sub, $"{prefab.Name.Value}, Wearable", false)); }
+            }
         }
 
         /// <summary>The prefab's &lt;Wearable&gt; element (vanilla matches a component's element by its type name, case ignored), or null.</summary>

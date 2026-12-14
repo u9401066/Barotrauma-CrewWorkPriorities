@@ -55,6 +55,9 @@ namespace CrewWorkPriorities
                 live.TryGetValue(p.Identifier, out var item);
                 try
                 {
+                    // Review (R3): a live item's table first, so a prefab whose wearable the definition reader can't find
+                    // is rated by its component here as in play (the prefab-only calls below read the cached table).
+                    if (item != null) { Outfit.ModifiersOf(item); }
                     string kind = WearClass(p, item, out string why);
                     classes[kind] = classes.TryGetValue(kind, out int n) ? n + 1 : 1;
                     if (kind == "戰甲候選") { candidates++; }
@@ -71,11 +74,14 @@ namespace CrewWorkPriorities
                     if (item != null && Outfit.EverydaySlot(item) is InvSlotType.Head or InvSlotType.OuterClothes or InvSlotType.InnerClothes)
                     {
                         compared++;
-                        float before = LegacyProtection(item), after = Outfit.Protection(item), table = Outfit.ProtectionOf(Outfit.ModifiersOf(p), ThreatMix.Everyday);
+                        float before = LegacyProtection(item), after = Outfit.Protection(item), table = Outfit.ProtectionOf(Outfit.ModifiersOf(item), ThreatMix.Everyday);
                         worst = Math.Max(worst, Math.Max(Math.Abs(before - after), Math.Abs(table - after)));
-                        if (Math.Abs(before - after) > 1e-4f || Math.Abs(table - after) > 1e-4f) { identity.Add($"{ItemLabel(p)} 2.21.2 {before:0.####} → 現在 {after:0.####}（表 {table:0.####}，{Outfit.ModifiersOf(p).Source}）"); }
+                        if (Math.Abs(before - after) > 1e-4f || Math.Abs(table - after) > 1e-4f) { identity.Add($"{ItemLabel(p)} 2.21.2 {before:0.####} → 現在 {after:0.####}（表 {table:0.####}，{Outfit.ModifiersOf(item).Source}）"); }
                     }
-                    if (item != null && Outfit.CombatWear(item).Blocked is string blocked && Outfit.CombatRefusal(item, ThreatMix.Boarders, Outfit.BrokenAtDefault) == null)
+                    // Review (R3): the cursed reason from a second source too (the definition's effects through vanilla's
+                    // loader), so a live measure that misses it is caught rather than compared with itself.
+                    if (item != null && (Outfit.CombatWear(item).Blocked ?? Outfit.PrefabWear(p).Blocked) is string blocked &&
+                        Outfit.CombatRefusal(item, ThreatMix.Boarders, Outfit.BrokenAtDefault) == null)
                     {
                         cursed.Add($"{ItemLabel(p)}（{blocked}）卻可以當戰甲");
                     }
@@ -279,6 +285,9 @@ namespace CrewWorkPriorities
             var armour = live.Where(i => Outfit.CombatSlot(i) != InvSlotType.None).ToList();
             var wrong = armour.Where(i => Outfit.CombatProtection(i, ThreatMix.Boarders) != Outfit.CombatProtection(i, ThreatMix.Everyday) ||
                 Outfit.CombatProtection(i, ThreatMix.Monsters) != Outfit.CombatProtection(i, ThreatMix.Everyday) || Outfit.Condition(i) != 1f).Select(i => i.Name).ToList();
+            // Review (R3): and against the 2.21.2 formula on the live component (a second way), for what Outfit wears in peace.
+            wrong.AddRange(armour.Where(i => Outfit.EverydaySlot(i) != InvSlotType.None && Math.Abs(Outfit.CombatProtection(i, ThreatMix.Boarders) - LegacyProtection(i)) > 1e-4f)
+                .Select(i => $"{i.Name} 對登艦者 {Outfit.CombatProtection(i, ThreatMix.Boarders):0.####} ≠ 2.21.2 {LegacyProtection(i):0.####}"));
             if (Fixes.LegacyRound && Fixes.FirstPick.On) { wrong.Add("legacy 回合 firstpick 還開著"); }
             Sweep("裝備評分 rating 關：戰備評分照 2.21.2（日常加權、耐久不打折）", wrong, armour.Count, "件");
         }
