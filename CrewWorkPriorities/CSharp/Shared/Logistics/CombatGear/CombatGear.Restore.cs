@@ -92,8 +92,7 @@ namespace CrewWorkPriorities
             if (!WorldState.IsAble(bot) || bot.IsIncapacitated) { return "倒下"; }
             if (!Inside(bot)) { return "不在船上"; }
             if (Escort.HasOrdersBesidesFight(ManagerOf(bot))) { return "有玩家命令"; }
-            var hull = bot.CurrentHull;
-            if (hull.WaterPercentage >= WetRoom || hull.FireSources.Count > 0 || hull.LethalPressure > 0f || Hazards.KeepsOut(bot, bot.WorldPosition, hull)) { return "房間危險"; }
+            if (RoomDanger(bot, bot.CurrentHull, bot.WorldPosition) is string danger) { return $"房間危險（{danger}）"; }
             if (DivingGear.WornDivingGear(bot, out _) != null || DivingGear.IsDivingGear(bot.Inventory?.GetItemInLimbSlot(r.Slot))) { return "穿著潛水裝"; }
             if (Outfit.HasTrip(bot)) { return "平時換裝進行中"; }
             return null;
@@ -314,7 +313,10 @@ namespace CrewWorkPriorities
             r.Return = objective;
             r.Home = home;
             Managed.Add(manager, objective, new ManagedInfo(Kind, $"戰備：{armour.Name}→{home.Item.Name}", Armory.Settings.ReturnPriority, Cond.NotBoarded));
-            CarryLedger.Claim(bot, armour, "戰備換裝", "換下的護甲送回櫃子", () => records.TryGetValue((bot, r.Slot), out var live) && live == r && r.State == GearState.Returning);
+            Func<bool> held = () => records.TryGetValue((bot, r.Slot), out var live) && live == r && r.State == GearState.Returning && r.Return == objective;
+            CarryLedger.Claim(bot, armour, "戰備換裝", "換下的護甲送回櫃子", held);
+            // Scenario gaps (SPEC 3 Interplay "Board"): the return trip holds an errand lease like the fetch and the change back.
+            RosterSweep.Claim(bot, Source, armour.ID, $"戰備：{armour.Name}送回{home.Item.Name}", "戰備換裝", WorkClass.Upkeep, home.Item.CurrentHull, objective, held, lapse: () => { });
             Enter(r, GearState.Returning, now);
             Note(r, $"把 {armour.Name} 送回 {home.Item.Name}", now);
         }
@@ -384,11 +386,12 @@ namespace CrewWorkPriorities
             var inSlot = r.Bot.Inventory?.GetItemInLimbSlot(r.Slot);
             if (inSlot == r.Armour) { return false; }
             string where = Where(r.Armour, r.Bot);
-            r.Displaced = $"{where}；格子裡：{inSlot?.Name ?? "空"}";
+            string by = DisplacedBy(r, inSlot, now);
+            r.Displaced = $"{where}；格子裡：{inSlot?.Name ?? "空"}；{by}";
             Enter(r, GearState.Displaced, now);
             Count($"移位：{where}");
             counts.Displaced++;
-            Emit(GearEventKind.Displaced, r, null, DivingGear.IsDivingGear(inSlot) ? null : inSlot?.Name ?? "空");
+            Emit(GearEventKind.Displaced, r, null, DivingGear.IsDivingGear(inSlot) ? null : $"{inSlot?.Name ?? "空"}；{by}");
             Note(r, $"護甲離開格子（{r.Displaced}）", now);
             return true;
         }

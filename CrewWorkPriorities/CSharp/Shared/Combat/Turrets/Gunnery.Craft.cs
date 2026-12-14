@@ -72,6 +72,29 @@ namespace CrewWorkPriorities
             return near;
         }
 
+        /// <summary>
+        /// 2.21.3 scenario gaps (row 23, T2's premise, read-only for the monitors): a craft within <paramref name="within"/> px
+        /// of our hull (or docked) carrying alive hostile humans of which the crew knows none, so T2 can't see it; null: none.
+        /// <paramref name="aboard"/>: how many hostile humans are on it.
+        /// </summary>
+        internal static Submarine UnknownHostileCraft(float within, out int aboard)
+        {
+            aboard = 0;
+            var main = Submarine.MainSub;
+            if (main == null) { return null; }
+            double now = Timing.TotalTime;
+            foreach (var sub in Submarine.Loaded)
+            {
+                if (sub == null || sub == main || sub.Removed || WorldState.IsCrewSub(sub) || HomeScope.IsHome(sub)) { continue; }
+                if (!sub.IsConnectedTo(main) && Gap(sub, main) > within) { continue; }
+                int n = Character.CharacterList.Count(c => c != null && !c.Removed && !c.IsDead && c.IsHuman && c.Submarine == sub && HomeScope.HostileHere(c));
+                if (n == 0 || CarriesKnownHostile(sub, main, now)) { continue; }
+                aboard = n;
+                return sub;
+            }
+            return null;
+        }
+
         /// <summary>The gap between two subs' bounding boxes (px; 0 when they overlap).</summary>
         private static float Gap(Submarine craft, Submarine main)
         {

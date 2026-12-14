@@ -126,6 +126,7 @@ CHOOSERS = {
     'MedicalCrafting.Salvage.cs': ['WhyKept'],
     'Ownership.cs': ['PutPrefix', 'Refuses'],
     'Ownership.CarryBack.cs': ['ReturnContainer'],
+    'CombatGear.Restore.cs': ['HomeOf'],  # 2.21.3 scenario gaps (row 15): the armour's home after a combat swap
 }
 ASKS_OWNERSHIP = re.compile(r'\b(MayStore|MayTidy|MaySalvage|GuardRefuses)\(|\bOwnership\.Refuses\(')
 DECL = r'^\s*(?:(?:public|private|internal|protected|static|override|sealed|new)\s+)+[\w<>\[\],.?()]+\s+{}\s*\('

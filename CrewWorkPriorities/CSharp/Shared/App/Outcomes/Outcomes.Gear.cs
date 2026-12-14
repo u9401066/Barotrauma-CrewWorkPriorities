@@ -1,4 +1,4 @@
-// 2.21.3 (R2): the combat loadout's outcome monitors M-B1..M-B9, once a second and read-only (Outcomes.Tick calls WatchGear).
+// 2.21.3 (R2): the combat loadout's outcome monitors M-B1..M-B9 (and M-B10, scenario gaps), once a second and read-only (Outcomes.Tick calls WatchGear).
 using Barotrauma;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,7 +9,8 @@ namespace CrewWorkPriorities
     /// 戰備換裝 monitors (2.21.3, SPEC section 8): what the combat loadout's events say happened (a stray item, a swap from
     /// someone's inventory, diving gear involved, the armour taken off by something else, an armour worn again soon after it
     /// was taken off) and, independently, what the records and the world show (a change back overdue, a trip while engaged,
-    /// one armour twice, an intruder at a fetching bot, a record's garment loose on the floor). Every line names the
+    /// one armour twice, an intruder at a fetching bot, a record's garment loose on the floor, a hostile craft close by that
+    /// nobody tracks). Every line names the
     /// mechanism (戰備換裝); nothing here changes what a bot does.
     /// </summary>
     internal static partial class Outcomes
@@ -36,6 +37,7 @@ namespace CrewWorkPriorities
                 gearRound = CombatGear.Round;
                 gearOff.Clear();
                 gearSince.Clear();
+                gearBlind = default;
             }
             var events = CombatGear.TakeEvents();
             GearEvents(events, now);
@@ -45,6 +47,30 @@ namespace CrewWorkPriorities
             GearOwnersCheck(records, now);
             GearFloorCheck(records, now);
             GearReworn(now);
+            GearBlindCraft(now);
+        }
+
+        /// <summary>A hostile craft this close (px) whose crew nobody tracks has slipped past T2 (scenario gaps, row 23).</summary>
+        private const float GearBlindRange = 3000f;
+        /// <summary>The craft T2 can't see and since when (scenario gaps).</summary>
+        private static (Submarine Sub, double Since, bool Noted) gearBlind;
+
+        /// <summary>
+        /// Scenario gaps (row 23, T2's premise): a craft within 30 m of our hull (or docked) with hostile humans aboard, none of
+        /// them tracked by the crew, for 10 s: the approach trigger can't fire for it (no armour before the boarding). Counted
+        /// "敵船沒被追蹤到" and noted once per craft.
+        /// </summary>
+        private static void GearBlindCraft(double now)
+        {
+            if (!Fixes.GearCombat.On || !Fixes.GearApproach.On) { gearBlind = default; return; }
+            var sub = Gunnery.UnknownHostileCraft(GearBlindRange, out int aboard);
+            Audit.Watched(CombatGear.Mechanism, "M-B10 看不到的敵船", sub == null ? 0 : 1);
+            if (sub == null) { gearBlind = default; return; }
+            if (gearBlind.Sub != sub) { gearBlind = (sub, now, false); }
+            if (gearBlind.Noted || now - gearBlind.Since < 10.0) { return; }
+            gearBlind.Noted = true;
+            Audit.Count(CombatGear.Mechanism, "敵船沒被追蹤到");
+            Audit.Note(GearCategory, CombatGear.Mechanism, $"gear-blind:{sub.ID}", $"敵船沒被追蹤到：{sub.Info?.Name ?? "?"} 在 30 公尺內、船上 {aboard} 個敵人都不是已知目標（接近時不會先換裝）");
         }
 
         /// <summary>

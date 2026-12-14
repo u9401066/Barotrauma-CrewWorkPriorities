@@ -226,6 +226,19 @@ listed as "看了 0 件（輸入 N 件，資料可能接錯）" had input but lo
   dropped from every bot's targets (M-A5t), a gear trip that isn't current for 10 s (M-B2), and two false alarms fixed
   (M-A5f flagged the 2 s self-defence the rule allows; M-A4p paired a cap- or tangle-held shooter with a firing one).
 
+### Scenario gaps (same switches)
+
+Every row of the 2.21.3 scenario table was walked against the code and its monitor; what was missing:
+- **Fire coordination** (`retarget`): a retarget ends as soon as the shooter gets a player order ("轉目標結束：有命令");
+  monitor M-A4 also reports a retarget under an order; M-A3's stalemate line says when the tangled crewmate is grabbed.
+- **Combat loadout** (`combatgear`, `approach`): no fetch from a room that is flooded, burning, at lethal pressure or near a
+  hazard source, and a fetch stops when the armour's room turns so ("東西在危險房間"); the bot's own room is judged the same
+  way (it was water only). The return of the armour to its cabinet holds an errand lease like the fetch and the change back.
+  Monitors: a fetching bot standing in such a room (M-B2), a fetch replaced by another clothes trip (V17), who moved a
+  recorded armour out of its slot (M-B8: diving gear, a player, the holder, the everyday swaps, or unknown), and a hostile
+  craft within 30 m whose crew nobody tracks, so the approach trigger can't fire for it (M-B10, "敵船沒被追蹤到").
+- **Lint**: R6 also checks the combat loadout's armour home (`CombatGear.Restore.cs` `HomeOf`).
+
 ### Switches (old behaviour)
 - Everything at once, for the round: **`cwp_board legacy`** (now also every 2.21.3 fix off, and the 2.21.1/2.21.2
   hotfixes that have a switch: `<Surgery players prep>`, `<Scanner spares players>`, `<Outfit overprofile yield>`,

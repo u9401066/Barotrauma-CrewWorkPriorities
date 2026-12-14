@@ -510,7 +510,7 @@ Used by: App, App/Reports, DamageControl/SealGuard, Dev, Work/Priorities
 
 | Class | What it does | Registers |
 |---|---|---|
-| `CloseCombat` (19 files) | Friendly fire in close quarters. Vanilla swings melee weapons without looking and checks a single ray to the enemy's centre before shooting. Managed bots test the real swing arc and shot cone, taken from the shoulder and muzzle as currently held (standing, crouched, climbing or swimming), against the real shape of every limb of every crewmate, so a standing back rank still fires over a crouched front rank when the shot clears it. Explosive rounds are kept away from crewmates, and players are told to move or duck. Only `CloseCombat.Settings.MeleeSlots` fighters (bots or players) take an enemy in melee at a time, and only `CloseCombat.Settings.RoomShooters` bots fire at one hostile inside the sub (CloseCombat.Shooters.cs). Line of fire (`CloseCombat.Settings.FireLine`): out in the water a shot is only taken when it can land, and bot gunners don't spend turret ammo on a destructible rock in front of the target (`Gunnery.Settings.ShootRocks`). 2.21.3 近身協同 (\<CombatFixes>): when a crewmate is wrapped up with the target, held shooters assist hand to hand from the far side, keep their distance or back off, go round to another door, or take another intruder first; non-fighters step aside from armed boarders (CloseCombat.Holds/Tangle/StandAside/Assist/Engage/Flank/Retarget/Rules.cs). | 近身戰與射線, tick, reset, `<CloseCombat>`, 8 patches |
+| `CloseCombat` (19 files) | Friendly fire in close quarters. Vanilla swings melee weapons without looking and checks a single ray to the enemy's centre before shooting. Managed bots test the real swing arc and shot cone, taken from the shoulder and muzzle as currently held (standing, crouched, climbing or swimming), against the real shape of every limb of every crewmate, so a standing back rank still fires over a crouched front rank when the shot clears it. Explosive rounds are kept away from crewmates, and players are told to move or duck. Only `CloseCombat.Settings.MeleeSlots` fighters (bots or players) take an enemy in melee at a time, and only `CloseCombat.Settings.RoomShooters` bots fire at one hostile inside the sub (CloseCombat.Shooters.cs). Line of fire (`CloseCombat.Settings.FireLine`): out in the water a shot is only taken when it can land, and bot gunners don't spend turret ammo on a destructible rock in front of the target (`Gunnery.Settings.ShootRocks`). 2.21.3 近身協同 (\<CombatFixes>): when a crewmate is wrapped up with the target, held shooters assist hand to hand from the far side, keep their distance or back off, go round to another door, or take another intruder first; non-fighters step aside from armed boarders (CloseCombat.Holds/Tangle/StandAside/SelfDefence/Assist/Engage/Flank/Retarget/Rules.cs). | 近身戰與射線, tick, reset, `<CloseCombat>`, 8 patches |
 
 Uses: Board/Chart, Combat/Kills, Combat/Roles, Combat/Turrets, Crew/Situation, Crew/Speech, Domain/Gear, Escort/Objective, Escort/Order, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Logistics/Storage, Medical/Casualty, Medical/FirstAid
 
@@ -562,7 +562,7 @@ Used by: App/Outcomes, Combat/CloseCombat, Dev, Logistics/CombatGear, Logistics/
 
 Uses: Board/Execution, Board/Feed, Board/Journal, Board/Leases, Board/Minds, Board/Roster, Board/Runtime, Combat/AmmoStock, Combat/CloseCombat, Crew/Awareness, Crew/HomeScope, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Fire, Domain/Gear, Domain/Mind, Domain/Scheduling, Escort/Order, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Foundation/Profiles, Medical/Briefing, Medical/BuddyAid, Medical/Casualty, Medical/FirstAid, Medical/OutsideRescue, Medical/Triage, Navigation/Stuck, Work/RosterSweep, Work/Scheduling
 
-Used by: App, App/Reports, Combat/AmmoStock, Combat/Boarding, Combat/CloseCombat, Combat/Kills, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Reactor, DamageControl/Repairs, DamageControl/SealGuard, Dev, Escort/Objective, Escort/Order, Exploration/Hazards, Hauling/Mining, Logistics/CombatGear, Logistics/DivingGear, Logistics/Empties, Medical/Briefing, Medical/BuddyAid, Medical/FirstAid, Medical/OutsideRescue, Navigation/Doorways, Navigation/Helm, Teamwork/Assistance, Work/Priorities
+Used by: App, App/Outcomes, App/Reports, Combat/AmmoStock, Combat/Boarding, Combat/CloseCombat, Combat/Kills, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Reactor, DamageControl/Repairs, DamageControl/SealGuard, Dev, Escort/Objective, Escort/Order, Exploration/Hazards, Hauling/Mining, Logistics/CombatGear, Logistics/DivingGear, Logistics/Empties, Medical/Briefing, Medical/BuddyAid, Medical/FirstAid, Medical/OutsideRescue, Navigation/Doorways, Navigation/Helm, Teamwork/Assistance, Work/Priorities
 
 ## Medical
 
@@ -866,7 +866,7 @@ Where things belong and what to take: storage, tools, batteries and tanks, suits
 | `GearEventKind` | What a combat-loadout event was (for the outcome monitors, App/Outcomes/Outcomes.Gear*.cs). |  |
 | `GearState` | A combat swap's state (SPEC section 3, the per-bot machine). |  |
 
-Uses: Board/Chart, Combat/Armory, Combat/Husks, Combat/Roles, Combat/Turrets, Crew/HomeScope, Crew/Situation, Crew/Speech, DamageControl/Dispatch, DamageControl/Fire, Domain/Chart, Domain/Gear, Domain/Scheduling, Escort/Order, Exploration/Hazards, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Foundation/Profiles, Logistics/DivingGear, Logistics/Equipment, Logistics/Outfit, Logistics/Storage, Medical/Casualty, Work/RosterSweep, Work/Scheduling
+Uses: Board/Chart, Combat/Armory, Combat/Husks, Combat/Roles, Combat/Turrets, Crew/HomeScope, Crew/Situation, Crew/Speech, DamageControl/Dispatch, DamageControl/Fire, Domain/Chart, Domain/Gear, Domain/Scheduling, Escort/Order, Exploration/Hazards, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Foundation/Profiles, Logistics/DivingGear, Logistics/Equipment, Logistics/Outfit, Logistics/Ownership, Logistics/Storage, Medical/Casualty, Work/RosterSweep, Work/Scheduling
 
 Used by: App, App/Outcomes, Dev, Logistics/Outfit, Work/Loadout
 
@@ -940,7 +940,7 @@ Used by: App, App/Outcomes, Combat/Roles, Dev, Escort/Equipment, Escort/Objectiv
 
 Uses: Board/Roster, Combat/Armory, Crew/HomeScope, Crew/Situation, Crew/Speech, DamageControl/Assessment, Domain/Scheduling, Escort/Order, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Foundation/Profiles, Logistics/DivingGear, Logistics/Empties, Logistics/Equipment, Logistics/Storage, Navigation/Stuck, Work/RosterSweep, Work/Scheduling
 
-Used by: App, App/Outcomes, App/Reports, Dev, Logistics/DivingGear, Logistics/Empties, Logistics/Outfit, Logistics/Storage, Work/Loadout
+Used by: App, App/Outcomes, App/Reports, Dev, Logistics/CombatGear, Logistics/DivingGear, Logistics/Empties, Logistics/Outfit, Logistics/Storage, Work/Loadout
 
 ### Logistics/Recharge
 
@@ -1232,7 +1232,7 @@ Used by: App
 |---|---|---|
 | `Outcomes` (9 files) | 結果監看 (2.21.1, P1): the round's opening line (version, sub, bots and players, every switch) and its closing report ("[CWP 回合]" lines and the ASCII "[CWP RESULT] v=… lc_fail=… lost=… exc=… perf_max=…"), the clock-without-a-holder monitor (1e) and the outcome audit (1f: losses, casualties, orders not followed, duplicated work). Read-only: it never changes what a bot does; every line names the mechanism that acted (`Audit.Mechanism`). | 結果監看, reset |
 
-Uses: Board/Chart, Board/Execution, Board/Feed, Board/Journal, Board/Leases, Board/Minds, Board/Roster, Board/Runtime, Combat/CloseCombat, Combat/Kills, Combat/Roles, Crew/HomeScope, Crew/Situation, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Reactor, Dev, Domain/Scheduling, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Logistics/CombatGear, Logistics/DivingGear, Logistics/Outfit, Logistics/Ownership, Logistics/Storage, Medical/Casualty, Work/Scheduling
+Uses: Board/Chart, Board/Execution, Board/Feed, Board/Journal, Board/Leases, Board/Minds, Board/Roster, Board/Runtime, Combat/CloseCombat, Combat/Kills, Combat/Roles, Combat/Turrets, Crew/HomeScope, Crew/Situation, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Reactor, Dev, Domain/Scheduling, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Logistics/CombatGear, Logistics/DivingGear, Logistics/Outfit, Logistics/Ownership, Logistics/Storage, Medical/Casualty, Work/Scheduling
 
 Used by: App
 

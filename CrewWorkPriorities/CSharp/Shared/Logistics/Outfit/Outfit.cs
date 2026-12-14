@@ -348,6 +348,10 @@ namespace CrewWorkPriorities
             if (character != null && states.TryGetValue(character, out var state)) { state.Changed.Remove(slot); }
         }
 
+        /// <summary>2.21.3 (scenario gaps, M-B8 "by whom"): the slot changed within the last <paramref name="seconds"/> (Outfit's own swap or a marked change).</summary>
+        internal static bool ChangedWithin(Character character, InvSlotType slot, double now, double seconds) =>
+            character != null && states.TryGetValue(character, out var state) && state.Changed.TryGetValue(slot, out double at) && now - at < seconds;
+
         /// <summary>
         /// 2.21.3: armour the bot may fetch for a fight (planner step 2): Outfit's own rules (usable, ours, in no one's hands,
         /// not player-touched lately, an openable cabinet, not out of a machine, empty pockets), not diving gear, none of

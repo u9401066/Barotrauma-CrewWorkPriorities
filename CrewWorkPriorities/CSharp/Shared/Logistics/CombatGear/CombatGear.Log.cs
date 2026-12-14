@@ -126,11 +126,30 @@ namespace CrewWorkPriorities
             SayOnce(f, "gear.none", "沒有可用的護甲，就這樣打。", null);
         }
 
-        /// <summary>The best armour is refused by the contact clock or the route: logged once per 30 s per bot, counted once per fight.</summary>
+        /// <summary>
+        /// The best armour is refused by the contact clock, the route or (scenario gaps) its dangerous room: logged once per
+        /// 30 s per bot, counted once per fight ("來不及", or "不去：危險房間").
+        /// </summary>
         private static void LateFor(Character f, Item item, string why, double now)
         {
-            if (said.Add((f, "late", fightId))) { Count("來不及"); }
+            bool danger = why.StartsWith(DangerRoom);
+            if (said.Add((f, danger ? "danger" : "late", fightId))) { Count(danger ? "不去：危險房間" : "來不及"); }
             Note(f, $"不去拿 {item?.Name}（{why}）", now);
+        }
+
+        /// <summary>
+        /// Who most likely took the record's armour out of its slot (M-B8's "by whom", scenario gaps): diving gear, a player
+        /// who touched it in the last 5 s, the character holding it now, the everyday swaps (their slot change, or their trip),
+        /// else unknown (a profile's &lt;Wear&gt;, another mod or vanilla). In words, "誰：…".
+        /// </summary>
+        private static string DisplacedBy(GearRecord r, Item inSlot, double now)
+        {
+            var a = r.Armour;
+            string who = DivingGear.IsDivingGear(inSlot) ? "潛水裝" :
+                a != null && Ownership.PlayerTouchedWithin(a, 5.0) ? "玩家" :
+                a?.GetRootInventoryOwner() is Character c && c != r.Bot ? c.Name :
+                Outfit.ChangedWithin(r.Bot, r.Slot, now, 5.0) || Outfit.HasTrip(r.Bot) ? "平時換裝" : "不明（設定檔 <Wear>、其他模組或原版）";
+            return $"誰：{who}";
         }
 
         /// <summary>An event for the monitors (kept up to 256).</summary>

@@ -42,6 +42,8 @@ namespace CrewWorkPriorities
         private const double TriggerGrace = 20.0;
         /// <summary>The refusal and abort reason of a bot whose current order outranks the trip (review fix 2).</summary>
         internal const string OrderedNow = "命令迎戰中";
+        /// <summary>The refusal and abort reason of armour whose room is dangerous (scenario gaps, row 17).</summary>
+        private const string DangerRoom = "東西在危險房間";
 
         private static void ResetPlan()
         {
@@ -197,7 +199,8 @@ namespace CrewWorkPriorities
             if (Casualty.IsWounded(c)) { why = "受傷"; return false; }
             if (!WeaponFirst(c, now, out string arming)) { why = arming; return false; }
             if (SuitRun.Owns(c) || DivingGear.IsDivingGear(c.Inventory.GetItemInLimbSlot(InvSlotType.OuterClothes))) { why = "穿潛水裝中"; return false; }
-            if (c.CurrentHull.WaterPercentage >= WetRoom) { why = "房間進水"; return false; }
+            // Scenario gaps (row 17): not only water; a fire, lethal pressure or a hazard source in its own room too.
+            if (RoomDanger(c, c.CurrentHull, c.WorldPosition) is string here) { why = $"房間危險（{here}）"; return false; }
             return true;
         }
 
@@ -227,7 +230,9 @@ namespace CrewWorkPriorities
                     any = true;
                     float eta = Eta(f, item);
                     float contact = ContactFor(f, item);
-                    string no = ContactClock.WhyNot(eta, Fixes.GearMargin.Value, Fixes.GearMaxTrip.Value, contact, Avoids(f, item));
+                    // Scenario gaps (row 17): never into a flooded, burning, deadly or hazardous room for armour.
+                    string no = ItemDanger(f, item) is string d ? $"{DangerRoom}（{d}）" :
+                        ContactClock.WhyNot(eta, Fixes.GearMargin.Value, Fixes.GearMaxTrip.Value, contact, Avoids(f, item));
                     if (no != null)
                     {
                         if (late == null || gain > bestGain) { late = no; lateItem = item; }

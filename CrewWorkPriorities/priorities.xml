@@ -2888,6 +2888,9 @@
          retarget：被纏鬥擋住要 8 秒（從開始停火或自己最後一次叫人退開算），纏著的隊友居下風、剛被叫退或正在退開、自己在換近戰或繞到另一側時不轉；
            轉走後纏著的隊友居下風或被打就回頭（「轉目標結束：纏鬥的隊友有危險」）；
          誰上前線：代理醫官是保安時照樣上前線（醫官倒下或由玩家當時，醫療技能最高的保安常常就是代理醫官）。
+       2.21.3 情境補缺（同樣由上面的開關管）：
+         retarget：轉目標途中玩家下了命令就馬上結束（「轉目標結束：有命令」，命令決定打誰）；監看也會報「有命令還在轉目標」；
+         僵持 20 秒的監看會寫出纏著的隊友是不是被抓住。
        每一行 [CWP 協同] 都寫出是哪條規則（機制：近身協同）。測試：cwp_board check 的「近身協同」組；cwp:scenario tangle（off：全關對照）。 -->
   <CombatFixes meleeassist="true" assistrange="400" meleestick="6" standaside="true" standasideall="false" callback="true" callbackhurt="0.5" standoff="true" standoffrange="350" backoff="true" flank="true" flanktime="12" retarget="true" holdsee="true" />
 
@@ -2921,6 +2924,11 @@
            最後一步做完就算換回完成（不會卡在「換回中」）；等換回時只佔那一格，其他格的平時換裝照常；平時換裝關掉或脫不下來的護甲不交出去，延後再換回；
          combatslow、技能：全身加總也算包包、耳機（原版每個穿著的格子都算，Enhanced Armaments 的背包會扣武器技能）；
          firstpick：前線的人那一格不會換（玩家給的、多部位、潛水裝）時不替他保留；讓出裝備時也不拿留給前線的。
+       2.21.3 情境補缺（同樣由上面的開關管）：
+         combatgear：護甲所在的房間進水、著火、致命水壓或有危險源時不去拿，途中變危險就放棄（「東西在危險房間」）；自己的房間著火、水壓、危險源也不去（以前只看進水）；
+           換好的護甲被拿走時記下是誰（潛水裝、玩家、拿著它的人、平時換裝或不明）；換裝這趟被另一趟換衣服蓋掉時記成異常；
+           換回後把護甲送回櫃子的那一趟也在工作板上登記差事（以前只有去拿和換回有）；
+         approach：30 公尺內有載著敵人的船、船員卻一個都沒追蹤到時記一次「敵船沒被追蹤到」（這種船接近時不會先換裝）。
        每一行 [CWP 戰備]／[CWP 裝備] 都寫出機制（戰備換裝）。測試：cwp_board check 的「戰備換裝」「裝備評分」組；cwp:scenario tangle gear。 -->
   <GearFixes combatgear="true" approach="true" approachwindow="120" alarm="false" margin="8" maxtrip="40" gainmin="8" combatslow="0.45" priority="59.5" restoreafter="90" flapwindow="60" flapquiet="240" brokenat="5" rating="true" firstpick="true" />
 

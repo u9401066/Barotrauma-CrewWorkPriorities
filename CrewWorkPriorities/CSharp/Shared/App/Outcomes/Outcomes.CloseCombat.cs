@@ -196,11 +196,13 @@ namespace CrewWorkPriorities
                 if (now - s.Since < 20.0) { continue; }
                 var last = CloseCombat.LastRuleOf(shooter);
                 string acted = last == null ? "沒有" : CloseCombat.WordOf(last.Value.Rule);
-                Audit.Note("僵持", CoordMechanism, $"A3|{e.ID}", $"{e.DisplayName}：{mate.Name} 纏鬥、{shooter.Name} 停火 20 秒（最後動作：{acted}）");
+                // Scenario gaps (row 29): a grabbed crewmate is told apart (shooters skip the ask; assist or standoff should act).
+                string grabbed = EnemyAIController.IsLatchedTo(e, mate) ? "，被抓住" : "";
+                Audit.Note("僵持", CoordMechanism, $"A3|{e.ID}", $"{e.DisplayName}：{mate.Name} 纏鬥{grabbed}、{shooter.Name} 停火 20 秒（最後動作：{acted}）");
             }
         }
 
-        /// <summary>M-A4: two bots firing at one target within 2 s from bearings over 150° apart; two held shooters within 120 px for 10 s; a flank under an order.</summary>
+        /// <summary>M-A4: two bots firing at one target within 2 s from bearings over 150° apart; two held shooters within 120 px for 10 s; a flank or a retarget under an order.</summary>
         private static void WatchCrossFire(double now, double since)
         {
             var recent = CloseCombat.ShotsSince(now - 2.0).ToList();
@@ -256,6 +258,11 @@ namespace CrewWorkPriorities
             foreach (var st in CloseCombat.Stances().Where(st => st.Stance == CloseCombat.Stance.Flank && CloseCombat.Ordered(st.Shooter)))
             {
                 Audit.Note("協同", CoordMechanism, $"A4o|{st.Shooter.ID}", $"{st.Shooter.Name} 有命令還在繞路打 {st.Enemy.DisplayName}");
+            }
+            // Scenario gaps (row 21): a retarget under a player order (the order decides the target, V7).
+            foreach (var rt in CloseCombat.Retargets().Where(rt => CloseCombat.Ordered(rt.Shooter)))
+            {
+                Audit.Note("協同", CoordMechanism, $"A4r|{rt.Shooter.ID}", $"{rt.Shooter.Name} 有命令還在轉目標（{rt.Enemy?.DisplayName} → {rt.Other?.DisplayName}）");
             }
         }
 

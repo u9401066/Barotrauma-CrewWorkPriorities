@@ -16,6 +16,7 @@ namespace CrewWorkPriorities
     /// after 8 s (from the hold's start or the shooter's last request, whichever is later: the call-back's 5 s and the walk
     /// out of the lane), never while a crewmate wrapped up with the enemy is losing, was asked aside by this shooter within
     /// 10 s or stands aside, nor from an assist or a far-side flank; it ends once such a crewmate is losing or hit by the enemy.
+    /// Scenario gaps: it also ends as soon as the shooter gets a player order (counted "轉目標結束：有命令").
     /// </summary>
     internal static partial class CloseCombat
     {
@@ -49,6 +50,12 @@ namespace CrewWorkPriorities
             {
                 var (e, other, until, since, tangle) = kv.Value;
                 bool end = !Fixes.Retarget.On || now >= until || other.Removed || other.IsDead || e.Removed || e.IsDead || OnMe(kv.Key, e) || kv.Key.IsDead;
+                // Scenario gaps (row 21): a player order given meanwhile ends it at once (the order decides the target, V7).
+                if (!end && HasOrder(kv.Key))
+                {
+                    end = true;
+                    Audit.Count(Coord, "轉目標結束：有命令");
+                }
                 // Review fix 2: the crewmate left wrapped up with the held one is losing or was hit by it: back to it.
                 string back = end || !tangle ? null : MateInTrouble(kv.Key, e, since);
                 if (back != null)

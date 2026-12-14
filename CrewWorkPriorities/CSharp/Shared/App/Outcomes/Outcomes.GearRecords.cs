@@ -35,8 +35,9 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// M-B2: a fetch under way while the bot is engaged or busy with something more urgent, while the armory is arming it,
-        /// or by a bot that may not armour (2 s grace for the 1 Hz recheck). M-B5 (its twin, from the world): an intruder
-        /// within 300 px of a fetching bot, with the contact predicted against the time it took.
+        /// or by a bot that may not armour (2 s grace for the 1 Hz recheck), or (scenario gaps, row 17) standing in a flooded,
+        /// burning, deadly or hazardous room on its way. M-B5 (its twin, from the world): an intruder within 300 px of a
+        /// fetching bot, with the contact predicted against the time it took.
         /// </summary>
         private static void GearTripCheck(List<CombatGear.GearRecord> records, double now)
         {
@@ -65,6 +66,12 @@ namespace CrewWorkPriorities
                 if (GearHeld(r, "idle", r.Trip != null && current != r.Trip, now, grace: 10.0))
                 {
                     Audit.Note(GearCategory, CombatGear.Mechanism, $"gear-idle:{bot.ID}:{(int)r.TripStart}", $"排了沒去：{bot.Name} 去拿 {r.Armour?.Name} 的路程 10 秒沒輪到（在做 {Managed.Describe(current)}）");
+                }
+                // Scenario gaps (row 17): where the bot really is on its way, whatever the planner thought of the rooms.
+                string danger = CombatGear.RoomDanger(bot, bot.CurrentHull, bot.WorldPosition);
+                if (GearHeld(r, "danger", danger != null, now))
+                {
+                    Audit.Note(GearCategory, CombatGear.Mechanism, $"gear-danger:{bot.ID}:{(int)r.TripStart}", $"換裝途中在危險房間：{bot.Name} 去拿 {r.Armour?.Name}，人在 {Storage.HullName(bot.CurrentHull)}（{danger}）");
                 }
                 foreach (var i in WorldState.Intruders)
                 {

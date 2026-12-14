@@ -96,6 +96,12 @@ namespace CrewWorkPriorities
                 var trip = r.Trip;
                 string why = r.AbortWhy ?? trip?.Failure;
                 if (why == null && trip != null && manager != null) { why = Managed.EndOf(trip, manager)?.Describe(); }
+                // Scenario gaps (row 34, V17): another clothes trip took the bot's one slot (vanilla replaces it silently).
+                if (why == null && manager?.Objectives.OfType<AIObjectiveChangeClothes>().FirstOrDefault(o => o != trip) is AIObjectiveChangeClothes other)
+                {
+                    why = "被別的換裝蓋掉";
+                    Audit.Note("戰備", Mechanism, $"gear-replaced:{r.Bot.ID}:{(int)r.TripStart}", $"{r.Bot.Name} 去拿 {r.Armour?.Name} 的路程被另一趟換裝蓋掉（{(Outfit.HasTrip(r.Bot) ? "平時換裝" : "其他")}：{other.Target?.Name}）");
+                }
                 Abort(r, why ?? "不明", now);
                 return;
             }
@@ -121,14 +127,36 @@ namespace CrewWorkPriorities
             if (!Inside(f) || Escort.HasOrdersBesidesFight(ManagerOf(f)) || SuitRun.Owns(f)) { return "被叫走"; }
             // The planner's own diving rules, rechecked (a suit put on meanwhile is never swapped off; a room flooding).
             if (DivingGear.IsDivingGear(f.Inventory?.GetItemInLimbSlot(InvSlotType.OuterClothes)) || DivingGear.IsDivingGear(f.Inventory?.GetItemInLimbSlot(r.Slot))) { return "穿潛水裝中"; }
-            if (f.CurrentHull.WaterPercentage >= WetRoom) { return "房間進水"; }
+            if (RoomDanger(f, f.CurrentHull, f.WorldPosition) is string here) { return $"房間危險（{here}）"; }
             if (item == null || item.Removed || item.GetRootInventoryOwner() is Character holder && holder != f || Outfit.IsReserved(item, f)) { return "東西沒了"; }
+            // Scenario gaps (row 17): the armour's own room flooded, caught fire or turned deadly meanwhile.
+            if (ItemDanger(f, item) is string there) { return $"{DangerRoom}（{there}）"; }
             if (!Triggered && now - lastAny > TriggerGrace) { return "警報解除"; }
             if (now - r.TripStart > 2 * r.Eta + 10) { return "逾時"; }
             float remaining = Eta(f, item);
             float contact = ContactFor(f, item);
             if (!ContactClock.StillInTime(remaining, Fixes.GearMargin.Value, contact)) { return "來不及"; }
             return null;
+        }
+
+        /// <summary>
+        /// Why a room is no place to go for armour or to change back (null: it is safe): water at <see cref="WetRoom"/> % or
+        /// more, a fire, lethal pressure, or a hazard source that keeps the bot out (the change back's gate, the fetch).
+        /// </summary>
+        internal static string RoomDanger(Character bot, Hull hull, Microsoft.Xna.Framework.Vector2 at)
+        {
+            if (hull == null) { return "不在房間裡"; }
+            if (hull.WaterPercentage >= WetRoom) { return "進水"; }
+            if (hull.FireSources.Count > 0) { return "著火"; }
+            if (hull.LethalPressure > 0f) { return "水壓"; }
+            return Hazards.KeepsOut(bot, at, hull) ? "危險源" : null;
+        }
+
+        /// <summary>Why the armour's room (its cabinet's) is no place to fetch it from (null: safe; scenario gaps, row 17).</summary>
+        internal static string ItemDanger(Character bot, Item item)
+        {
+            var at = item.RootContainer ?? item;
+            return RoomDanger(bot, at.CurrentHull, at.WorldPosition);
         }
 
         /// <summary>A fetch stopped before the armour went on: IDLE (nothing changed), the item skipped 60 s for this bot.</summary>
