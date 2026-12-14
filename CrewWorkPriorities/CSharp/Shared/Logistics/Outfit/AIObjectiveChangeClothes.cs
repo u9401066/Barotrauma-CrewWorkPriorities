@@ -1,8 +1,27 @@
 using Barotrauma;
+using Barotrauma.Items.Components;
+using System;
 
 namespace CrewWorkPriorities
 {
-    /// <summary>Walks to the item (or the cabinet holding it) and changes into it.</summary>
+    /// <summary>What a clothes trip is for (2.21.3).</summary>
+    internal enum ClothesPurpose
+    {
+        /// <summary>Outfit's everyday swap.</summary>
+        Peace,
+        /// <summary>The combat loadout putting armour on before contact.</summary>
+        Combat,
+        /// <summary>The combat loadout changing back (the everyday garment on, or the armour off into its cabinet).</summary>
+        Restore,
+    }
+
+    /// <summary>
+    /// Walks to the item (or the cabinet holding it) and changes into it. 2.21.3: what it is for (<see cref="Purpose"/>), a
+    /// reason to stop checked every frame (<see cref="Abort"/>: the combat loadout's recheck), a call in the frame the change
+    /// succeeds (<see cref="Done"/>: the combat record is written then, IB4), and a take-off mode: walk to a cabinet, take the
+    /// worn item off into it, then put on one carried in the backpack (the change back's R-b). Still one per bot (vanilla's
+    /// AddObjective keeps one per type, V17).
+    /// </summary>
     internal sealed class AIObjectiveChangeClothes : AIObjective
     {
         private const int MaxApproaches = 3;
@@ -11,13 +30,28 @@ namespace CrewWorkPriorities
         // Act every frame while walking: change as soon as the cabinet is within reach.
         public override bool ConcurrentObjectives => true;
 
+        /// <summary>The item to put on (take-off mode: the worn item to take off).</summary>
         public readonly Item Target;
+        /// <summary>The slot changed.</summary>
         public readonly InvSlotType Slot;
+        /// <summary>Take-off mode: the cabinet the worn <see cref="Target"/> goes into (null: put <see cref="Target"/> on).</summary>
+        public readonly ItemContainer Into;
+        /// <summary>Take-off mode: then put this on from the backpack (null: leave the slot empty).</summary>
+        public readonly Item ThenWear;
+        /// <summary>What the trip is for (Outfit's swap by default).</summary>
+        public ClothesPurpose Purpose = ClothesPurpose.Peace;
+        /// <summary>A reason to stop now (null: go on), asked every frame.</summary>
+        public Func<string> Abort;
+        /// <summary>Called in the frame the change succeeded.</summary>
+        public Action<AIObjectiveChangeClothes> Done;
+        /// <summary>What came off (the garment worn before; take-off mode: the item taken off).</summary>
         public Item Old;
+        /// <summary>Why it failed, in words (null: it didn't).</summary>
         public string Failure;
         private AIObjectiveGoTo goTo;
         private int approaches;
 
+        /// <summary>Put <paramref name="target"/> on in <paramref name="slot"/>.</summary>
         public AIObjectiveChangeClothes(Character character, AIObjectiveManager objectiveManager, Item target, InvSlotType slot)
             : base(character, objectiveManager, 1f)
         {
@@ -26,6 +60,15 @@ namespace CrewWorkPriorities
             Slot = slot;
         }
 
+        /// <summary>Take-off mode: walk to <paramref name="into"/>'s cabinet, take the worn <paramref name="worn"/> off into it, then wear <paramref name="thenWear"/> (if carried).</summary>
+        public AIObjectiveChangeClothes(Character character, AIObjectiveManager objectiveManager, Item worn, InvSlotType slot, ItemContainer into, Item thenWear)
+            : this(character, objectiveManager, worn, slot)
+        {
+            Into = into;
+            ThenWear = thenWear;
+        }
+
+        /// <summary>The priority CWP's rules gave it (Managed).</summary>
         public override float GetPriority()
         {
             if (!IsAllowed)
@@ -36,11 +79,29 @@ namespace CrewWorkPriorities
             return Priority;
         }
 
-        public override bool CheckObjectiveState() => character.Inventory?.GetItemInLimbSlot(Slot) == Target;
+        /// <summary>Done: the target is on (take-off mode: it is off, and the carried one on if there was one).</summary>
+        public override bool CheckObjectiveState()
+        {
+            var worn = character.Inventory?.GetItemInLimbSlot(Slot);
+            return Into == null ? worn == Target : worn != Target && (ThenWear == null || IsCompleted || worn == ThenWear);
+        }
 
+        /// <summary>Stops if told to; walks there; changes at the cabinet.</summary>
         public override void Act(float deltaTime)
         {
-            if (Target.Removed || Target.Condition <= 0f || !Loadout.IsRestockSource(Target, character))
+            if (Abort?.Invoke() is string why)
+            {
+                Failure = why;
+                Abandon = true;
+                return;
+            }
+            if (Into != null)
+            {
+                ActTakeOff();
+                return;
+            }
+            // Changing back puts on what the bot wore, worn out or not; a swap goes for usable items only.
+            if (Target.Removed || (Purpose != ClothesPurpose.Restore && (Target.Condition <= 0f || !Loadout.IsRestockSource(Target, character))))
             {
                 Failure = "已經不在了";
                 Abandon = true;
@@ -51,10 +112,46 @@ namespace CrewWorkPriorities
             {
                 RemoveSubObjective(ref goTo);
                 Failure = Outfit.PutOn(character, Target, Slot, out Old);
-                if (Failure == null) { IsCompleted = true; }
+                if (Failure == null)
+                {
+                    IsCompleted = true;
+                    Done?.Invoke(this);
+                }
                 else { Abandon = true; }
                 return;
             }
+            Walk(reach);
+        }
+
+        /// <summary>Take-off mode: at the cabinet, the worn item goes in (then the carried one goes on).</summary>
+        private void ActTakeOff()
+        {
+            if (Into.Item == null || Into.Item.Removed || character.Inventory?.GetItemInLimbSlot(Slot) != Target)
+            {
+                Failure = Into.Item == null || Into.Item.Removed ? "櫃子不在了" : "身上已經沒穿";
+                Abandon = true;
+                return;
+            }
+            if (character.CanInteractWith(Into.Item, checkLinked: false))
+            {
+                RemoveSubObjective(ref goTo);
+                Failure = Outfit.TakeOffInto(character, Slot, Into.Inventory, out Old);
+                if (Failure != null)
+                {
+                    Abandon = true;
+                    return;
+                }
+                if (ThenWear != null && !ThenWear.Removed && ThenWear.GetRootInventoryOwner() == character) { Outfit.PutOn(character, ThenWear, Slot, out _); }
+                IsCompleted = true;
+                Done?.Invoke(this);
+                return;
+            }
+            Walk(Into.Item);
+        }
+
+        /// <summary>Walks to the item or cabinet (a few approaches at most).</summary>
+        private void Walk(Item reach)
+        {
             TryAddSubObjective(ref goTo,
                 () =>
                 {
@@ -77,6 +174,7 @@ namespace CrewWorkPriorities
             }
         }
 
+        /// <summary>Forgets the walk (vanilla's reset).</summary>
         public override void Reset()
         {
             base.Reset();

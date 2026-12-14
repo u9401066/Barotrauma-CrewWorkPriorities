@@ -30,6 +30,8 @@ namespace CrewWorkPriorities
         private static bool LeftAlone(Character character, Profile profile, InvSlotType slot, Item worn, double now, out float floor)
         {
             floor = 0f;
+            // 2.21.3: a slot with a combat record is the combat loadout's until it changes back or hands it over (IB10).
+            if (CombatGear.Holds(character, slot)) { return true; }
             if (worn != null && (!CanTakeOff(worn, character) || Info(worn).Slot != slot)) { return true; }
             foreach (var entry in profile.Wear)
             {
@@ -45,6 +47,11 @@ namespace CrewWorkPriorities
             }
             return false;
         }
+
+        /// <summary>2.21.3: the everyday swaps leave the bot's slot alone now (the live check's "held" answer).</summary>
+        internal static bool LeavesAlone(Character character, InvSlotType slot) =>
+            character != null && Config.GetProfile(character) is Profile profile &&
+            LeftAlone(character, profile, slot, character.Inventory?.GetItemInLimbSlot(slot), Timing.TotalTime, out _);
 
         /// <summary>The entry is a floor for Outfit rather than a pin (overprofile, upgrade="true", protective items listed).</summary>
         private static bool Yields(WearEntry entry) =>
@@ -74,7 +81,10 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool Covers(WearEntry entry, Item worn, Character character)
         {
-            if (worn == null || character == null || !Yields(entry)) { return false; }
+            if (worn == null || character == null) { return false; }
+            // 2.21.3: the armour a combat record has on counts as done for the profile (it doesn't put its own item back, IB10).
+            if (CombatGear.HeldItem(character, entry.Slot) == worn) { return true; }
+            if (!Yields(entry)) { return false; }
             var info = Info(worn);
             return info.Slot == entry.Slot && info.Protection >= Floor(entry) - 0.01f && Unfit(character, info) == null;
         }

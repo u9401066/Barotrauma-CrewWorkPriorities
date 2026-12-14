@@ -148,6 +148,8 @@ namespace CrewWorkPriorities
             BuddyAid.Register(),
             OutsideRescue.Register(),
             Outfit.Register(),
+            // 2.21.3 (P0 #19): the combat loadout, after Outfit and the armory (its trips and the everyday swaps share one clothes trip).
+            CombatGear.Register(),
             DamageControl.Register(),
             SealGuard.Register(),
             Dispatch.Register(),

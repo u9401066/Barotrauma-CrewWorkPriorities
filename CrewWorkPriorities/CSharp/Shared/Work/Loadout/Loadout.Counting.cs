@@ -37,10 +37,11 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The bot wears what the entry asks for: a listed item, or (2.21.1) one Outfit put on in its place that protects at
-        /// least as well (<see cref="Outfit.Covers"/>: the guard's heavy vest for its body armour).
+        /// least as well (<see cref="Outfit.Covers"/>: the guard's heavy vest for its body armour). 2.21.3: a slot the combat
+        /// loadout holds (a live record) is done whatever is in it, replace="true" entries too (SPEC C4, IB10).
         /// </summary>
         internal static bool WearDone(Character character, WearEntry entry, Item worn) =>
-            worn != null && (entry.Matches(worn) || Outfit.Covers(entry, worn, character));
+            (character != null && CombatGear.Holds(character, entry.Slot)) || (worn != null && (entry.Matches(worn) || Outfit.Covers(entry, worn, character)));
 
         /// <summary>已穿 worn / 缺 missing / 佔用 slot taken by something else / 潛水裝 left alone.</summary>
         public static string DescribeWear(Character character, WearEntry entry)

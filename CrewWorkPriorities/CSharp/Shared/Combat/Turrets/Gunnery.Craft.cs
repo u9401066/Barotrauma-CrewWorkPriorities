@@ -1,0 +1,85 @@
+// 2.21.3 (R2, combat loadout): the hostile craft closing on us (T2) and the battle alarm (T3), for CombatGear's planner.
+using Barotrauma;
+using Barotrauma.Items.Components;
+using FarseerPhysics;
+using Microsoft.Xna.Framework;
+using System;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// 2.21.3 (feature B): a hostile crew's craft closing on us, from that craft's own velocity (a human inside it walks with
+    /// its collider, so the lead threat's velocity is not the craft's, SPEC C7): another sub, not ours and not docked to us,
+    /// carrying a hostile human the crew knows of (a contact by the rules the watch uses), and its arrival at our hull from
+    /// the gap between the two bounding boxes over the closing speed (at least <see cref="MinClosing"/>). Also the battle
+    /// alarm with a monster lead and its arrival, for the alarm trigger.
+    /// </summary>
+    internal static partial class Gunnery
+    {
+        /// <summary>
+        /// The closest hostile craft closing on the main sub (null: none known), and <paramref name="eta"/>, seconds until it
+        /// reaches our hull. Only crafts the crew knows about: one of its hostile humans is a contact within the track horizon
+        /// (with awareness off: within sonar range).
+        /// </summary>
+        internal static Submarine HostileCraft(out float eta)
+        {
+            eta = float.PositiveInfinity;
+            var main = Submarine.MainSub;
+            if (main == null) { return null; }
+            double now = Timing.TotalTime;
+            Submarine best = null;
+            foreach (var sub in Submarine.Loaded)
+            {
+                if (sub == null || sub == main || sub.Removed || WorldState.IsCrewSub(sub) || sub.IsConnectedTo(main) || HomeScope.IsHome(sub)) { continue; }
+                if (!CarriesKnownHostile(sub, main, now)) { continue; }
+                float t = CraftArrival(sub, main);
+                if (t >= eta) { continue; }
+                eta = t;
+                best = sub;
+            }
+            return best;
+        }
+
+        /// <summary>A hostile human aboard the craft that the crew knows about (a tracked contact; awareness off: within sonar range).</summary>
+        private static bool CarriesKnownHostile(Submarine sub, Submarine main, double now)
+        {
+            foreach (var c in Character.CharacterList)
+            {
+                if (c == null || c.Removed || c.IsDead || !c.IsHuman || c.Submarine != sub || !HomeScope.HostileHere(c)) { continue; }
+                if (Awareness.Enabled ? Tracked(c, now) : Vector2.Distance(c.WorldPosition, main.WorldPosition) <= Sonar.DefaultSonarRange) { return true; }
+            }
+            return false;
+        }
+
+        /// <summary>Seconds until <paramref name="craft"/> reaches <paramref name="main"/>'s hull: box gap over the closing speed of the two subs.</summary>
+        internal static float CraftArrival(Submarine craft, Submarine main)
+        {
+            var a = craft.Borders;
+            var b = main.Borders;
+            float al = craft.WorldPosition.X + a.X, at = craft.WorldPosition.Y + a.Y;
+            float bl = main.WorldPosition.X + b.X, bt = main.WorldPosition.Y + b.Y;
+            float gap = ContactClock.BoxGap(al, al + a.Width, at - a.Height, at, bl, bl + b.Width, bt - b.Height, bt);
+            Vector2 offset = craft.WorldPosition - main.WorldPosition;
+            Vector2 relative = ConvertUnits.ToDisplayUnits(craft.Velocity) - ConvertUnits.ToDisplayUnits(main.Velocity);
+            if (!MathUtils.IsValid(relative)) { relative = Vector2.Zero; }
+            float dist = offset.Length();
+            float closing = dist > 1f ? -Vector2.Dot(relative, offset / dist) : 0f;
+            return ContactClock.CraftEta(gap, closing, MinClosing);
+        }
+
+        /// <summary>The battle alarm is on (a fight, a boss, or a fresh lead the watch turns to).</summary>
+        internal static bool AlarmOn => Alarm;
+
+        /// <summary>
+        /// The battle alarm is on with a creature (not a human) as the fresh lead threat; <paramref name="arrival"/>: seconds
+        /// until it reaches the hull (the watch's own estimate).
+        /// </summary>
+        internal static bool MonsterLead(out float arrival)
+        {
+            arrival = float.PositiveInfinity;
+            if (!Alarm || !FreshLead || lead == null || lead.IsHuman) { return false; }
+            arrival = Math.Max(0f, leadArrival);
+            return true;
+        }
+    }
+}

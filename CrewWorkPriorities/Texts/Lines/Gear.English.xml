@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.21.3 bot lines (feature B, the combat loadout: CombatGear). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [item] is the armour's name. -->
+<infotexts language="English" nowhitespace="false">
+  <cwpline.gear.suitup>They are still a while off. I'm putting on the [item] first.</cwpline.gear.suitup>
+  <cwpline.gear.abort>No time left, forget the armour.</cwpline.gear.abort>
+  <cwpline.gear.restore>Fight's over, putting the [item] back.</cwpline.gear.restore>
+  <cwpline.gear.none>No armour to be had, I'll fight as I am.</cwpline.gear.none>
+</infotexts>
