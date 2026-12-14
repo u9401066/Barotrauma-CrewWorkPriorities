@@ -63,6 +63,8 @@ namespace CrewWorkPriorities
             public double TangleSec, HeldSec, DeadNow, DeadMax;
             /// <summary>Trace counts at the start (rounds into a tangle, call-backs of a bot) and G's rounds in the phase.</summary>
             public int IntoTangle0, Calls0, GShots;
+            /// <summary>The trace's "退不了" (too close, no room behind) at the start (phase 1b's alternative to backing off).</summary>
+            public int NoRoom0;
             /// <summary>When X first hit its target; G first had a combat on X; the tangle began; the target left it (beyond 160 px, retreating).</summary>
             public double XHit = double.NaN, GOnX = double.NaN, TangleAt = double.NaN, LeftAt = double.NaN;
             /// <summary>When the target was hit while aside, and when it began defending itself.</summary>

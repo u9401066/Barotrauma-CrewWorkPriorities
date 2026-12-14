@@ -141,7 +141,8 @@ namespace CrewWorkPriorities
                 Audit.Count(Coord, "纏鬥中擊發");
             }
             if (shots.Count > 0 && now - shots[0].At > ShotMemory) { shots.RemoveAll(s => now - s.At > ShotMemory); }
-            if (shots.Count < 512) { shots.Add((shooter, enemy, now, shooter.WorldPosition, tangled)); }
+            // A harmless round keeps no tangled crewmate: M-A1 reads this field (review fix: no false 誤傷 lines for them).
+            if (shots.Count < 512) { shots.Add((shooter, enemy, now, shooter.WorldPosition, harmless ? null : tangled)); }
         }
 
         /// <summary>The shooter let a round go since <paramref name="since"/> (a flank whose lane cleared ends).</summary>

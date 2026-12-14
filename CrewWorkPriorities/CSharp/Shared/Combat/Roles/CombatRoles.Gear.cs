@@ -97,7 +97,8 @@ namespace CrewWorkPriorities
             }
             if (Timing.TotalTime - InjuryLog.LastHostileHit(bot) < HitRecently)
             {
-                InjuryLog.LastHitBy(bot, out enemy, out _);
+                // The hostile one (a friendly hit after it would name a crewmate: review fix).
+                InjuryLog.LastHostileHitBy(bot, out enemy, out _);
                 return true;
             }
             enemy = bot.CurrentHull == null ? null : WorldState.Intruders.FirstOrDefault(i => i != null && !i.IsDead && i.CurrentHull == bot.CurrentHull);

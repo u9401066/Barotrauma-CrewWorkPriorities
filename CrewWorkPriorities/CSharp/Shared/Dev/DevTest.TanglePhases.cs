@@ -50,6 +50,7 @@ namespace CrewWorkPriorities
                 Start = Timing.TotalTime,
                 IntoTangle0 = trace.TryGetValue("纏鬥中擊發", out int n) ? n : 0,
                 Calls0 = trace.TryGetValue("叫退：bot", out int c0) ? c0 : 0,
+                NoRoom0 = trace.TryGetValue("退不了", out int r0) ? r0 : 0,
             };
             run.Now = stats;
             setup(run);
@@ -138,14 +139,14 @@ namespace CrewWorkPriorities
             if (held) { s.HeldSec += dt; }
             s.DeadNow = tangle.Count > 0 && held ? s.DeadNow + dt : 0.0;
             s.DeadMax = Math.Max(s.DeadMax, s.DeadNow);
-            if (t != null && double.IsNaN(s.XHit) && InjuryLog.LastHitBy(t, out var by, out double hitAt) && by == x && hitAt >= s.Start) { s.XHit = hitAt; }
+            if (t != null && double.IsNaN(s.XHit) && InjuryLog.LastHitFrom(t, x) is double hitAt && hitAt >= s.Start) { s.XHit = hitAt; }
             if (double.IsNaN(s.GOnX) && CombatRoles.CurrentCombats(run.G).Any(o => o.Enemy == x)) { s.GOnX = now; }
             float tx = t == null ? 0f : Vector2.Distance(t.WorldPosition, x.WorldPosition);
             if (t != null && !double.IsNaN(s.TangleAt) && double.IsNaN(s.LeftAt) && tx > CombatRoles.TangledWith &&
                 CombatRoles.CurrentCombats(t).All(o => o.Enemy != x || o.Mode == AIObjectiveCombat.CombatMode.Retreat)) { s.LeftAt = now; }
             if (t != null && CloseCombat.StoodAside(t, x))
             {
-                if (double.IsNaN(s.HitAside) && InjuryLog.LastHitBy(t, out var by2, out double at2) && by2 == x && at2 >= s.Start) { s.HitAside = at2; }
+                if (double.IsNaN(s.HitAside) && InjuryLog.LastHitFrom(t, x) is double at2 && at2 >= s.Start) { s.HitAside = at2; }
                 if (InjuryLog.HitsOn(x, t, dt + 0.01, meleeOnly: true) > 0) { s.SwingsAside++; }
             }
             if (t != null && double.IsNaN(s.SelfAt) && CloseCombat.InSelfDefence(t, x)) { s.SelfAt = now; }
@@ -220,10 +221,13 @@ namespace CrewWorkPriorities
         /// <summary>Phase 1b: G at the standoff range − 50 px within 6 s (when the room allows; else a "退不了" standoff), no round.</summary>
         private static void JudgeClose(TangleRun run, TanglePhaseStats s)
         {
+            // Review fix: "the last rule was 守距" was true after every back-off (it ends in a standoff), so this could
+            // not fail; the alternative to reaching the range is a standoff with "退不了" (no room behind) counted in the phase.
             var last = CloseCombat.LastRuleOf(run.G);
-            bool stood = last?.Rule == CloseCombat.Rule.Standoff;
-            TangleRule(run, s.Name, $"6 秒內退到 {Fixes.StandoffRange.Value / 100f - 0.5f:0.#} 公尺外（{Span(s.Start, s.FarEnoughAt):0.#} 秒），退不了就守距（最後規則 {(last == null ? "沒有" : CloseCombat.WordOf(last.Value.Rule))}）",
-                Span(s.Start, s.FarEnoughAt) <= 6.0 || stood, required: false);
+            int noRoom = (CloseCombat.Trace != null && CloseCombat.Trace.TryGetValue("退不了", out int nr) ? nr : 0) - s.NoRoom0;
+            bool stuck = noRoom > 0 && last?.Rule == CloseCombat.Rule.Standoff;
+            TangleRule(run, s.Name, $"6 秒內退到 {Fixes.StandoffRange.Value / 100f - 0.5f:0.#} 公尺外（{Span(s.Start, s.FarEnoughAt):0.#} 秒），退不了就守距（退不了 {noRoom} 次，最後規則 {(last == null ? "沒有" : CloseCombat.WordOf(last.Value.Rule))}）",
+                Span(s.Start, s.FarEnoughAt) <= 6.0 || stuck, required: false);
             TangleRule(run, s.Name, $"G 一槍都沒開（{s.GShots}）", s.GShots == 0, required: false);
         }
 

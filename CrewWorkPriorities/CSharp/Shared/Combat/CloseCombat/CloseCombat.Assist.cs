@@ -124,6 +124,13 @@ namespace CrewWorkPriorities
                 EndStance(s, "只剩自己", now);
                 return;
             }
+            // Review fix: a helper that no longer fights this enemy (an order, the casualty rule's retreat, another
+            // target) gives the assist up, so it doesn't keep the one assist slot on the enemy.
+            if (!CombatRoles.CurrentCombats(s).Any(o => o.Enemy == e && o.Mode != AIObjectiveCombat.CombatMode.Retreat))
+            {
+                EndStance(s, "不打了", now);
+                return;
+            }
             if (!CombatRoles.FarSide(s, e))
             {
                 if (rec.FarLostSince == double.NegativeInfinity) { rec.FarLostSince = now; }
@@ -154,6 +161,8 @@ namespace CrewWorkPriorities
             if (!CombatRoles.IsNonFighter(bot) || !CombatRoles.ArmedHostile(enemy) || CombatRoles.EngagerBesides(enemy, bot) == null) { return; }
             Count("非戰鬥近身");
             Audit.Count(Coord, "非戰鬥近身");
+            // Older than a minute is gone (the monitor reads the last second): the list never fills up (review fix).
+            if (meleeLeaks.Count >= 64) { meleeLeaks.RemoveAll(l => now - l.At > 60.0); }
             if (meleeLeaks.Count < 64) { meleeLeaks.Add((bot, enemy, now)); }
         }
 

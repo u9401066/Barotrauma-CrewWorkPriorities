@@ -199,7 +199,9 @@ namespace CrewWorkPriorities
                     aside.Remove(kv.Key);
                     continue;
                 }
-                if (InjuryLog.LastHitBy(n, out var by, out double hitAt) && by == e && hitAt >= l.Since) { l.LastHitByEnemy = Math.Max(l.LastHitByEnemy, hitAt); }
+                // Per attacker: a crewmate's stray round right after the enemy's blow doesn't hide the blow (review fix).
+                double hitAt = InjuryLog.LastHitFrom(n, e);
+                if (hitAt >= l.Since) { l.LastHitByEnemy = Math.Max(l.LastHitByEnemy, hitAt); }
                 float d = Vector2.Distance(n.WorldPosition, e.WorldPosition);
                 if (l.Self)
                 {

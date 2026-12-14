@@ -61,8 +61,13 @@ namespace CrewWorkPriorities
         private static int logged;
         /// <summary>The last one who hurt each crewmate, with what and when (2.21.2: a death report names the shooter; 2.21.3: the attacker itself too).</summary>
         private static readonly Dictionary<Character, (Character By, string Who, string Weapon, bool Friendly, double At)> lastBy = new Dictionary<Character, (Character, string, string, bool, double)>();
-        /// <summary>When each crewmate was last hurt by someone not of the crew (2.21.3: "hit by a non-friend in the last 10 s").</summary>
-        private static readonly Dictionary<Character, double> hostileHit = new Dictionary<Character, double>();
+        /// <summary>Who last hurt each crewmate among those not of the crew, and when (2.21.3: "hit by a non-friend in the last 10 s").</summary>
+        private static readonly Dictionary<Character, (Character By, double At)> hostileHit = new Dictionary<Character, (Character, double)>();
+        /// <summary>
+        /// When each (crewmate, attacker not of the crew) pair last hit (2.21.3 review: a crewmate's stray round right after the
+        /// boarder's blow replaced the boarder in <see cref="lastBy"/>, so "hit by the enemy while standing aside" was missed).
+        /// </summary>
+        private static readonly Dictionary<(Character Victim, Character By), double> hitFrom = new Dictionary<(Character, Character), double>();
         /// <summary>Hits by the crew on someone not of the crew this round, the newest last (2.21.3: the close combat's outcome monitors and the tangle scenario).</summary>
         private static readonly List<(Character By, Character Victim, double At, bool Melee)> crewHits = new List<(Character, Character, double, bool)>();
 
@@ -82,6 +87,7 @@ namespace CrewWorkPriorities
             friendly.Clear();
             lastBy.Clear();
             hostileHit.Clear();
+            hitFrom.Clear();
             crewHits.Clear();
             logged = 0;
             FriendlyHits = 0;
@@ -136,7 +142,9 @@ namespace CrewWorkPriorities
                     if (!attacker.OnOurTeam())
                     {
                         if (hostileHit.Count > 128) { hostileHit.Clear(); }
-                        hostileHit[victim] = now;
+                        hostileHit[victim] = (attacker, now);
+                        if (hitFrom.Count > 256) { hitFrom.Clear(); }
+                        hitFrom[(victim, attacker)] = now;
                     }
                 }
                 if (friendlyFire)
@@ -216,7 +224,22 @@ namespace CrewWorkPriorities
 
         /// <summary>When this crewmate was last hurt by someone not of the crew (negative infinity: not this round).</summary>
         internal static double LastHostileHit(Character c) =>
-            c != null && hostileHit.TryGetValue(c, out double at) ? at : double.NegativeInfinity;
+            c != null && hostileHit.TryGetValue(c, out var hit) ? hit.At : double.NegativeInfinity;
+
+        /// <summary>Who not of the crew last hurt this crewmate and when (false: nobody this round); a friendly hit doesn't replace it.</summary>
+        internal static bool LastHostileHitBy(Character c, out Character attacker, out double at)
+        {
+            attacker = null;
+            at = double.NegativeInfinity;
+            if (c == null || !hostileHit.TryGetValue(c, out var hit)) { return false; }
+            attacker = hit.By;
+            at = hit.At;
+            return true;
+        }
+
+        /// <summary>When <paramref name="attacker"/> (not of the crew) last hurt <paramref name="victim"/> (negative infinity: not this round).</summary>
+        internal static double LastHitFrom(Character victim, Character attacker) =>
+            victim != null && attacker != null && hitFrom.TryGetValue((victim, attacker), out double at) ? at : double.NegativeInfinity;
 
         /// <summary>Hits by <paramref name="by"/> (null: anyone of the crew) on <paramref name="enemy"/> in the last <paramref name="seconds"/>, melee only if asked.</summary>
         internal static int HitsOn(Character enemy, Character by, double seconds, bool meleeOnly)

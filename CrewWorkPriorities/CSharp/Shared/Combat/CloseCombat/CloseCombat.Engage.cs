@@ -105,6 +105,7 @@ namespace CrewWorkPriorities
             }
             if (!RoomBehind(s, e))
             {
+                Count("退不了");
                 SetStance(s, rec, Stance.Standoff, "退不了", now);
                 return true;
             }

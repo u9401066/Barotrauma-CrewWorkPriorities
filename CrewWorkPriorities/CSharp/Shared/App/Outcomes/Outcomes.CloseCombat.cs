@@ -198,7 +198,8 @@ namespace CrewWorkPriorities
             var live = new HashSet<(Character, Character)>();
             foreach (var (n, e, from, self) in latches)
             {
-                if (self) { continue; }
+                // A bot that is down doesn't act on its objectives: nothing to retreat (review fix: no false 退開失效).
+                if (self || n.IsIncapacitated) { continue; }
                 live.Add((n, e));
                 bool fighting = CombatRoles.CurrentCombats(n).Any(o => o.Enemy == e && o.Mode != AIObjectiveCombat.CombatMode.Retreat);
                 if (!fighting) { unretreated.Remove((n, e)); }
@@ -207,7 +208,8 @@ namespace CrewWorkPriorities
                     if (!unretreated.TryGetValue((n, e), out double t)) { unretreated[(n, e)] = t = now; }
                     if (now - t > 1.0) { Audit.Note("協同", CoordMechanism, $"A5r|{n.ID}|{e.ID}", $"退開失效：{n.Name} 對 {e.DisplayName} 還在打（不是撤退）"); }
                 }
-                if (InjuryLog.LastHitBy(n, out var by, out double at) && by == e && at >= from && now - at > 2.0 && now - at < 4.0)
+                double at = InjuryLog.LastHitFrom(n, e);
+                if (at >= from && now - at > 2.0 && now - at < 4.0)
                 {
                     Audit.Note("協同", CoordMechanism, $"A5h|{n.ID}|{e.ID}", $"退開中被打：{n.Name} 被 {e.DisplayName} 打了 {now - at:0} 秒還沒自衛");
                 }

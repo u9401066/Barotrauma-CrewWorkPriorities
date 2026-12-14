@@ -47,7 +47,7 @@ namespace CrewWorkPriorities
                 var s = kv.Key;
                 if (retarget.ContainsKey(s) || CapHeldFor(s, now) < RetargetAfter || !Config.IsManagedBot(s)) { continue; }
                 var e = kv.Value.Enemy;
-                if (InjuryLog.LastHitBy(s, out var by, out double at) && by == e && now - at < 5.0) { continue; }
+                if (now - InjuryLog.LastHitFrom(s, e) < 5.0) { continue; }
                 if (HasOrder(s)) { continue; }
                 var loop = (s.AIController as HumanAIController)?.ObjectiveManager.GetObjective<AIObjectiveFightIntruders>();
                 if (loop == null) { continue; }

@@ -160,6 +160,8 @@ namespace CrewWorkPriorities
                     EndStance(s, "換目標", now);
                     rec = null;
                     e = target;
+                    // Review fix: the new target is checked like the old one (MayUse records holds on any target).
+                    if (e == null || e.Removed || e.IsDead || !CombatRoles.Inside(e)) { continue; }
                 }
                 var tangle = CombatRoles.Tangle(e, s);
                 foreach (var t in tangle) { CombatRoles.Sample(t, now); }
@@ -217,6 +219,7 @@ namespace CrewWorkPriorities
             foreach (var t in tangle)
             {
                 if (requested.TryGetValue((s, t), out double last) && now - last < RequestGap) { continue; }
+                if (requested.Count > 128) { requested.Clear(); }
                 bool bot = Config.IsManagedBot(t);
                 if (bot && InSelfDefence(t, e)) { continue; }
                 if (bot && Fixes.StandAside.On && CombatRoles.IsNonFighter(t) && CombatRoles.ArmedHostile(e))
@@ -226,7 +229,6 @@ namespace CrewWorkPriorities
                     continue;
                 }
                 if (!Fixes.Callback.On || !CombatRoles.Losing(t, out string why)) { continue; }
-                if (requested.Count > 128) { requested.Clear(); }
                 requested[(s, t)] = now;
                 if (bot)
                 {
@@ -262,12 +264,15 @@ namespace CrewWorkPriorities
                 NoPost(s, e, rec, none, now);
             }
             float d = Vector2.Distance(s.WorldPosition, e.WorldPosition);
-            if (Fixes.BackOff.On && d < Fixes.StandoffRange.Value - 50f && !OnMe(s, e) && RoomBehind(s, e))
+            bool tooClose = Fixes.BackOff.On && d < Fixes.StandoffRange.Value - 50f && !OnMe(s, e);
+            if (tooClose && RoomBehind(s, e))
             {
                 SetStance(s, rec, Stance.BackOff, $"離 {e.DisplayName} {d / 100f:0.#} 公尺", now);
                 return;
             }
-            SetStance(s, rec, Fixes.Standoff.On ? Stance.Standoff : Stance.Hold, null, now);
+            // Too close with no room behind: the standoff says so ("退不了", counted for the scenario's phase 1b).
+            if (tooClose && rec.Stance != Stance.Standoff) { Count("退不了"); }
+            SetStance(s, rec, Fixes.Standoff.On ? Stance.Standoff : Stance.Hold, tooClose ? "退不了" : null, now);
         }
 
         /// <summary>A shooter held by the cone or the cap: two held shooters together on one target for 2 s go round (a firing post).</summary>
