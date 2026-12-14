@@ -1,4 +1,5 @@
 using Barotrauma;
+using System;
 
 namespace CrewWorkPriorities
 {
@@ -66,5 +67,78 @@ namespace CrewWorkPriorities
 
         /// <summary>The role in words.</summary>
         private static string RoleName(Role role) => role.Medic ? "醫官" : role.Guard ? "保安官" : "這個職業";
+
+        /// <summary>2.21.3: security for the combat rules (the job, or weapons as the main skill).</summary>
+        private static bool CombatSecurity(Character character) => character != null && (character.IsSecurity || RoleOf(character).Guard);
+
+        /// <summary>
+        /// 2.21.3 (feature B): why this fighter must not wear the item in a fight (null: it may): cursed, a big loss of the
+        /// main skill, or slower indoors than combatslow allows (security; a fallback fighter two thirds of it). The everyday
+        /// limit (<see cref="Unfit"/>) doesn't apply: a fight is worth some speed.
+        /// </summary>
+        internal static string CombatUnfit(Character character, Item item)
+        {
+            if (character == null || item == null) { return "沒有"; }
+            var info = Info(item);
+            if (info.Blocked != null) { return info.Blocked; }
+            bool security = CombatSecurity(character);
+            float limit = Fixes.GearCombatSlow.Value * (security ? 1f : 2f / 3f);
+            float slow = -info.Walk;
+            if (slow > limit + 0.001f) { return $"打鬥也太慢（室內 -{slow * 100f:0}%，{(security ? "保安" : "頂上的人")}最多 -{limit * 100f:0}%）"; }
+            var role = RoleOf(character);
+            foreach (var (skill, value) in info.Skills)
+            {
+                if (skill == role.Primary && value <= SkillLossLimit) { return $"主技能 {skill} {value:0}"; }
+            }
+            return null;
+        }
+
+        /// <summary>2.21.3: the slot Outfit would swap the item in when it is armour (head, outer or inner clothes; None otherwise).</summary>
+        internal static InvSlotType CombatSlot(Item item)
+        {
+            if (item == null) { return InvSlotType.None; }
+            var slot = Info(item).Slot;
+            return slot is InvSlotType.Head or InvSlotType.OuterClothes or InvSlotType.InnerClothes ? slot : InvSlotType.None;
+        }
+
+        /// <summary>
+        /// 2.21.3: what the item is worth to this fighter until feature C's combat score is merged (CombatGear.Score): the
+        /// everyday protection (security's half again), wear as a tie-break (2 × the condition fraction), quality, and the
+        /// indoor slowdown (security minds it half). Slots and skills don't count in a fight.
+        /// </summary>
+        internal static float GearValue(Character character, Item item)
+        {
+            if (character == null || item == null) { return 0f; }
+            var info = Info(item);
+            bool security = CombatSecurity(character);
+            float slow = Math.Max(0f, -info.Walk);
+            return info.Protection * (security ? 1.5f : 1f) + 2f * item.ConditionPercentage / 100f + item.Quality * 0.5f - slow * 40f * (security ? 0.5f : 1f);
+        }
+
+        /// <summary>
+        /// 2.21.3 (OUTFIT_KEEPS): the everyday swaps would keep this armour on: fit for the bot in peace and worth at least the
+        /// everyday garment less the margin (or nothing was worn). <paramref name="why"/>: the two scores.
+        /// </summary>
+        internal static bool KeepsInPeace(Character character, Item armour, Item everyday, out string why)
+        {
+            why = null;
+            if (character == null || armour == null || armour.Removed) { return false; }
+            // No everyday swaps to hand it to: the change back does it (review).
+            if (!Settings.Enabled)
+            {
+                why = "平時換裝關閉";
+                return false;
+            }
+            var info = Info(armour);
+            if (Unfit(character, info) is string unfit)
+            {
+                why = unfit;
+                return false;
+            }
+            float a = Score(character, armour, info);
+            float e = everyday == null ? 0f : Score(character, everyday, Info(everyday));
+            why = everyday == null ? $"原本沒穿，評分 {a:0.#}" : $"評分 {a:0.#} ≥ {everyday.Name} {e:0.#} − {Settings.Margin:0.#}";
+            return everyday == null || a >= e - Settings.Margin;
+        }
     }
 }

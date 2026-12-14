@@ -9,13 +9,72 @@ namespace CrewWorkPriorities
     /// The swap itself, at the cabinet: what was in the old item's pockets goes over first (into the new one, the bot's other
     /// bags, then its backpack slots; 2.21.1: from any worn item, a uniform's or vest's pockets too, every container of it),
     /// the old item goes where the new one was (else into the backpack), the new one goes on. If anything doesn't fit, all
-    /// of it goes back the way it was.
+    /// of it goes back the way it was. 2.21.3: taking a worn item off into a cabinet (the combat loadout's change back) the
+    /// same way, and a snapshot around both: anything that was on the bot and ends up off it is put back and reported (IB1).
     /// </summary>
     internal static partial class Outfit
     {
+        /// <summary>2.21.3: what the last swap moved out of the old pockets (item, from, to), for the combat record.</summary>
+        internal static readonly List<(Item Item, ItemInventory From, ItemInventory To)> LastPockets = new List<(Item, ItemInventory, ItemInventory)>();
+
         /// <summary>Wears the target in the slot; the old item goes where the new one was (else the backpack). Null on success.</summary>
         internal static string PutOn(Character character, Item target, InvSlotType slot, out Item old)
         {
+            var before = Snapshot(character, target, character.Inventory?.GetItemInLimbSlot(slot));
+            string failure = PutOnNow(character, target, slot, out old);
+            Conserve(character, before);
+            return failure;
+        }
+
+        /// <summary>
+        /// 2.21.3: takes what the bot wears in the slot off into <paramref name="into"/> (its pockets emptied into the bot's other
+        /// bags and backpack first; never diving gear). Atomic: if the cabinet doesn't take it, the pockets go back. Null on success.
+        /// </summary>
+        internal static string TakeOffInto(Character character, InvSlotType slot, ItemInventory into, out Item off)
+        {
+            off = character?.Inventory?.GetItemInLimbSlot(slot);
+            if (off == null) { return "格子是空的"; }
+            if (into == null) { return "沒有櫃子"; }
+            if (DivingGear.IsDivingGear(off)) { return "潛水裝不脫"; }
+            var before = Snapshot(character, off, null);
+            LastPockets.Clear();
+            List<(Item, ItemInventory)> moved = null;
+            string failure = null;
+            if (HasContents(off) && !MoveContents(character, off, null, out moved)) { failure = "口袋裡的東西放不下"; }
+            else if (!into.TryPutItem(off, character))
+            {
+                Restore(character, moved);
+                failure = "櫃子放不下";
+            }
+            Conserve(character, before);
+            return failure;
+        }
+
+        /// <summary>What is on the bot now, the garments of the swap left out (their pockets in).</summary>
+        private static List<Item> Snapshot(Character character, Item a, Item b) =>
+            character?.Inventory?.FindAllItems(i => i != a && i != b, recursive: true) ?? new List<Item>();
+
+        /// <summary>
+        /// Everything of the snapshot that ended up off the bot (and wasn't used up) goes back into its backpack if it can;
+        /// each one is reported (CombatGear.NoteStray: the conservation counter, M-B3).
+        /// </summary>
+        private static void Conserve(Character character, List<Item> before)
+        {
+            if (before == null || before.Count == 0 || character?.Inventory == null) { return; }
+            foreach (var item in before)
+            {
+                if (item.Removed || item.GetRootInventoryOwner() == character) { continue; }
+                string where = item.ParentInventory == null ? "地上" : (item.ParentInventory as ItemInventory)?.Container?.Item?.Name ?? "別處";
+                // Put back only with the combat loadout on (off: reported, as 2.21.2 left it).
+                bool back = Fixes.GearCombat.On && character.Inventory.TryPutItem(item, character, CharacterInventory.AnySlot);
+                CombatGear.NoteStray(character, item, where, back);
+            }
+        }
+
+        /// <summary>The swap of <see cref="PutOn"/> (without the snapshot).</summary>
+        private static string PutOnNow(Character character, Item target, InvSlotType slot, out Item old)
+        {
+            LastPockets.Clear();
             var inv = character.Inventory;
             old = inv?.GetItemInLimbSlot(slot);
             if (inv == null || character.AIController is not HumanAIController ai) { return "無法操作"; }
@@ -65,7 +124,7 @@ namespace CrewWorkPriorities
         {
             var inv = character.Inventory;
             moved = new List<(Item, ItemInventory)>();
-            var into = to.GetComponents<ItemContainer>().Where(Open).Select(c => c.Inventory).ToList();
+            var into = to == null ? new List<ItemInventory>() : to.GetComponents<ItemContainer>().Where(Open).Select(c => c.Inventory).ToList();
             if (inv is CharacterInventory worn)
             {
                 into.AddRange(Pockets.Bags(character, worn).Where(b => b.Item != from && b.Item != to).Select(b => b.Inventory));
@@ -81,6 +140,7 @@ namespace CrewWorkPriorities
                     if (into.Any(i => i.TryPutItem(item, character)) || inv.TryPutItem(item, character, CharacterInventory.AnySlot))
                     {
                         moved.Add((item, container.Inventory));
+                        LastPockets.Add((item, container.Inventory, item.ParentInventory as ItemInventory));
                     }
                     else { all = false; }
                 }
@@ -94,6 +154,7 @@ namespace CrewWorkPriorities
         /// <summary>Puts what was moved out of the old item back where it was.</summary>
         private static void Restore(Character character, List<(Item, ItemInventory)> moved)
         {
+            LastPockets.Clear();
             if (moved == null) { return; }
             foreach (var (item, back) in moved)
             {

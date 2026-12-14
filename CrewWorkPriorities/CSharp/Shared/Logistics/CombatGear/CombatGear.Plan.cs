@@ -1,0 +1,299 @@
+using Barotrauma;
+using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// 2.21.3: the triggers and the planner (SPEC section 3). T1: boarded with a known intruder inside; T2 (approach): no
+    /// T1 and a hostile crew's craft closing within the window (Gunnery.HostileCraft); T3 (alarm, off by default): the
+    /// battle alarm with a monster lead, security only. While one holds, once a second: the fighters (who may armour, able,
+    /// at home, not fighting or busy, armed first, no order, no turret post, no damage-control duty, no suit, dry) in
+    /// rank order each get at most one trip: the best-gain armour per slot that is safe to fetch before contact (the
+    /// contact clock), one item per bot. The candidate list is cached for 3 s.
+    /// </summary>
+    internal static partial class CombatGear
+    {
+        /// <summary>The triggers this second.</summary>
+        private static bool t1, t2, t3;
+        /// <summary>Game seconds T2 and T3 last held, and any trigger.</summary>
+        private static double lastT2 = double.NegativeInfinity, lastT3 = double.NegativeInfinity, lastAny = double.NegativeInfinity;
+        /// <summary>T2's craft arrival and T3's lead arrival (s).</summary>
+        private static float craftEta = float.PositiveInfinity, alarmArrival = float.PositiveInfinity;
+        /// <summary>The fight: its number (a trigger after a quiet spell starts the next) and whether one is on.</summary>
+        private static int fightId;
+        private static bool inFight;
+        /// <summary>The candidate armour aboard by slot, and when it was listed.</summary>
+        private static readonly Dictionary<InvSlotType, List<Item>> pool = new Dictionary<InvSlotType, List<Item>>();
+        private static double poolAt = double.NegativeInfinity;
+        private const double PoolLife = 3.0;
+        /// <summary>The slots, outer first (the vest matters most, a helmet next).</summary>
+        internal static readonly InvSlotType[] GearSlots = { InvSlotType.OuterClothes, InvSlotType.Head, InvSlotType.InnerClothes };
+        /// <summary>A bot's own room this wet (percent) or more: no trip, no change back.</summary>
+        private const float WetRoom = 30f;
+        /// <summary>A trip goes on this long after its trigger went off.</summary>
+        private const double TriggerGrace = 20.0;
+
+        private static void ResetPlan()
+        {
+            t1 = t2 = t3 = inFight = false;
+            lastT2 = lastT3 = lastAny = double.NegativeInfinity;
+            craftEta = alarmArrival = float.PositiveInfinity;
+            fightId = 0;
+            pool.Clear();
+            poolAt = double.NegativeInfinity;
+        }
+
+        /// <summary>A trigger holds now (T1, T2 or T3).</summary>
+        internal static bool Triggered => t1 || t2 || t3;
+
+        /// <summary>The fight's number (0: none yet this round).</summary>
+        internal static int FightId => fightId;
+
+        /// <summary>Seconds since the last boarding, approach or alarm.</summary>
+        internal static double QuietFor(double now) => now - Math.Max(WorldState.LastBoardedTime, Math.Max(lastT2, lastT3));
+
+        /// <summary>The quiet the bot's change back waits for (Q; flapquiet after a flap; the test value when set).</summary>
+        internal static float QuietNeeded(Character bot) =>
+            ContactClock.Quiet(Fixes.GearRestoreAfter.Value, Armory.Settings.ReturnAfter, Fixes.GearFlapQuiet.Value,
+                bot != null && restored.TryGetValue(bot, out var r) && r.Flap, TestQuiet);
+
+        /// <summary>The triggers this second, and the fight they belong to.</summary>
+        private static void Triggers(double now)
+        {
+            t1 = WorldState.Boarded && WorldState.Intruders.Any(i => i != null && !i.IsDead && Inside(i));
+            t2 = t3 = false;
+            if (!t1 && Fixes.GearApproach.On && Gunnery.HostileCraft(out float eta) != null && eta <= Fixes.GearApproachWindow.Value)
+            {
+                t2 = true;
+                craftEta = eta;
+                lastT2 = now;
+            }
+            if (Fixes.GearAlarm.On && Gunnery.MonsterLead(out float arrival))
+            {
+                t3 = true;
+                alarmArrival = arrival;
+                lastT3 = now;
+            }
+            bool any = Triggered;
+            if (any && !inFight)
+            {
+                inFight = true;
+                // A new fight after a quiet spell (else the same one goes on: one swap per slot per fight). A trigger that
+                // flickers (an approach around the window's edge) is the same fight: no line, no flap check (review).
+                if (fightId == 0 || now - lastAny >= QuietNeeded(null))
+                {
+                    fightId++;
+                    FlapCheck(now);
+                    Log($"[CWP 戰備] 第 {fightId} 場：{TriggerWords()}（機制：{Mechanism}）");
+                }
+            }
+            if (any) { lastAny = now; }
+            else { inFight = false; }
+        }
+
+        /// <summary>The trigger in words.</summary>
+        private static string TriggerWords() =>
+            t1 ? $"登艦（入侵者 {WorldState.Intruders.Count}）" : t2 ? $"敵船接近（約 {craftEta:0} 秒到）" : t3 ? $"怪物警報（約 {alarmArrival:0} 秒到）" : "沒有";
+
+        /// <summary>The purpose of a trip started now.</summary>
+        private static string Purpose() => t1 ? "登艦" : t2 ? "敵船接近" : "怪物警報";
+
+        /// <summary>
+        /// A fight within the flap window after a bot changed back (IB6, D2): it may armour again (if in time), and its next
+        /// change back waits the flap quiet.
+        /// </summary>
+        private static void FlapCheck(double now)
+        {
+            foreach (var bot in restored.Keys.ToList())
+            {
+                var (at, _) = restored[bot];
+                if (now - at > Fixes.GearFlapWindow.Value) { continue; }
+                restored[bot] = (at, true);
+                Log($"[CWP 戰備] {bot.Name} 換回後 {now - at:0} 秒又開戰：可以再穿，下次換回要安靜 {Fixes.GearFlapQuiet.Value:0} 秒（機制：{Mechanism}）");
+            }
+        }
+
+        /// <summary>The planner's second (only with the combatgear switch on and a trigger).</summary>
+        private static void Plan(double now)
+        {
+            float priority = Fixes.GearPriority.Value;
+            var fighters = new List<Character>();
+            foreach (var c in Character.CharacterList)
+            {
+                if (Fighter(c, priority, now, out _)) { fighters.Add(c); }
+            }
+            if (fighters.Count == 0) { return; }
+            fighters.Sort((a, b) =>
+            {
+                int s = Security(b).CompareTo(Security(a));
+                if (s != 0) { return s; }
+                int ra = Config.GetProfile(a)?.Arm?.Rank ?? 99, rb = Config.GetProfile(b)?.Arm?.Rank ?? 99;
+                return ra != rb ? ra.CompareTo(rb) : b.GetSkillLevel(WeaponsSkill).CompareTo(a.GetSkillLevel(WeaponsSkill));
+            });
+            var taken = new HashSet<Item>(records.Values.Where(r => r.Armour != null).Select(r => r.Armour));
+            foreach (var f in fighters)
+            {
+                // One trip at a time per bot (a fetch, or a change back's step or return still running).
+                if (records.Values.Any(r => r.Bot == f && (r.State is GearState.Claimed or GearState.Fetching || r.Trip != null || r.Return != null))) { continue; }
+                PlanFor(f, taken, priority, now);
+            }
+        }
+
+        /// <summary>
+        /// A fighter this second (planner step 1): may armour, able, at home, not engaged or busy, no player order, no turret
+        /// post, no damage-control duty, armed first, no suit run or diving gear, a dry room; T3 only security.
+        /// <paramref name="why"/>: why not.
+        /// </summary>
+        internal static bool Fighter(Character c, float priority, double now, out string why)
+        {
+            why = null;
+            if (!ArmourCandidate(c, out why)) { return false; }
+            var manager = ManagerOf(c);
+            if (manager == null || !WorldState.IsAble(c) || c.IsIncapacitated || c.Inventory == null) { why = "倒下"; return false; }
+            if (!Inside(c)) { why = "不在船上"; return false; }
+            if (!t1 && !t2 && t3 && !Security(c)) { why = "怪物警報只有保安換"; return false; }
+            if (Engaged(c, out var enemy)) { why = $"交戰中（{enemy?.DisplayName}）"; return false; }
+            if (CombatBusy(c, priority)) { why = "在做更急的事"; return false; }
+            if (Escort.HasActiveOrders(manager)) { why = "有玩家命令"; return false; }
+            if (Gunnery.HoldsPost(c)) { why = "在砲位"; return false; }
+            if (Dispatch.HasDuty(c) || FireFighting.IsAssigned(c)) { why = "有損管工作"; return false; }
+            if (Casualty.IsWounded(c)) { why = "受傷"; return false; }
+            if (!WeaponFirst(c, now, out string arming)) { why = arming; return false; }
+            if (SuitRun.Owns(c) || DivingGear.IsDivingGear(c.Inventory.GetItemInLimbSlot(InvSlotType.OuterClothes))) { why = "穿潛水裝中"; return false; }
+            if (c.CurrentHull.WaterPercentage >= WetRoom) { why = "房間進水"; return false; }
+            return true;
+        }
+
+        /// <summary>One fighter's pick: per slot (outer, head, inner) the best-gain safe armour; the first found is fetched.</summary>
+        private static void PlanFor(Character f, HashSet<Item> taken, float priority, double now)
+        {
+            bool any = false, offered = false;
+            string late = null;
+            Item lateItem = null;
+            foreach (var slot in GearSlots)
+            {
+                if (swapped.Contains((f, slot, fightId)) || RecordOf(f, slot) != null) { continue; }
+                var worn = f.Inventory.GetItemInLimbSlot(slot);
+                if (worn != null && (DivingGear.IsDivingGear(worn) || HoldsItem(f, worn))) { continue; }
+                float current = Score(f, worn);
+                Item best = null;
+                float bestGain = 0f, bestEta = 0f, bestContact = 0f;
+                foreach (var item in Pool(slot, now))
+                {
+                    if (taken.Contains(item) || (skipped.TryGetValue((f, item), out double until) && now < until)) { continue; }
+                    if (!Outfit.CombatCandidate(f, item, now, out _)) { continue; }
+                    offered = true;
+                    float gain = Score(f, item) - current;
+                    if (gain < Fixes.GearGainMin.Value) { continue; }
+                    any = true;
+                    float eta = Eta(f, item);
+                    float contact = ContactFor(f, item);
+                    string no = ContactClock.WhyNot(eta, Fixes.GearMargin.Value, Fixes.GearMaxTrip.Value, contact, Avoids(f, item));
+                    if (no != null)
+                    {
+                        if (late == null || gain > bestGain) { late = no; lateItem = item; }
+                        continue;
+                    }
+                    if (best != null && (gain < bestGain - 0.5f || (gain <= bestGain + 0.5f && eta >= bestEta))) { continue; }
+                    best = item;
+                    bestGain = gain;
+                    bestEta = eta;
+                    bestContact = contact;
+                }
+                if (best == null) { continue; }
+                taken.Add(best);
+                Start(f, slot, best, bestGain, bestEta, bestContact, now);
+                return;
+            }
+            // Nothing usable at all (not merely nothing better than what it wears) and nothing put on this fight: said once.
+            if (!offered && !records.Values.Any(r => r.Bot == f)) { NoneFor(f, now); }
+            else if (any && late != null) { LateFor(f, lateItem, late, now); }
+        }
+
+        /// <summary>The armour aboard for a slot (cached 3 s): Outfit's single-slot items, not on anyone, not diving gear, at home.</summary>
+        private static List<Item> Pool(InvSlotType slot, double now)
+        {
+            if (now - poolAt >= PoolLife || now < poolAt)
+            {
+                poolAt = now;
+                pool.Clear();
+                foreach (var s in GearSlots) { pool[s] = new List<Item>(); }
+                foreach (var item in Item.ItemList)
+                {
+                    if (item.Removed || DivingGear.IsDivingGear(item)) { continue; }
+                    var s = Outfit.CombatSlot(item);
+                    if (s == InvSlotType.None || item.GetRootInventoryOwner() is Character) { continue; }
+                    var sub = item.Submarine ?? item.RootContainer?.Submarine;
+                    if (sub == null || !HomeScope.IsHome(sub)) { continue; }
+                    pool[s].Add(item);
+                }
+            }
+            return pool.TryGetValue(slot, out var list) ? list : new List<Item>();
+        }
+
+        /// <summary>Seconds for the bot to walk to the item and put it on.</summary>
+        internal static float Eta(Character f, Item item)
+        {
+            var at = (item.RootContainer ?? item).WorldPosition;
+            return HullChart.Seconds(f.WorldPosition, at, f.IsProtectedFromPressure) + ContactClock.SwapSeconds;
+        }
+
+        /// <summary>
+        /// Seconds until a hostile can reach the bot or the armour (the contact clock): T1 the nearest known intruder's walk to
+        /// either room, by its pace; T2 the craft's arrival plus the boarding lag; T3 the lead's arrival plus the lag.
+        /// </summary>
+        internal static float ContactFor(Character f, Item item)
+        {
+            if (TestContact >= 0f) { return TestContact; }
+            if (t1)
+            {
+                var at = item == null ? f.WorldPosition : (item.RootContainer ?? item).WorldPosition;
+                var atHull = item == null ? f.CurrentHull : (item.RootContainer ?? item).CurrentHull;
+                float best = float.PositiveInfinity;
+                foreach (var i in WorldState.Intruders)
+                {
+                    if (i == null || i.IsDead || i.Removed) { continue; }
+                    float pace = ContactClock.Pace(i.IsHuman, Husks.IsHusk(i));
+                    float t = Math.Min(Walk(i.WorldPosition, i.CurrentHull, f.WorldPosition, f.CurrentHull), Walk(i.WorldPosition, i.CurrentHull, at, atHull));
+                    best = Math.Min(best, t * pace);
+                }
+                return best;
+            }
+            if (t2) { return ContactClock.FromArrival(craftEta); }
+            if (t3) { return ContactClock.FromArrival(alarmArrival); }
+            return float.PositiveInfinity;
+        }
+
+        /// <summary>The way to the item keeps clear of every intruder's room (no intruder: yes).</summary>
+        internal static bool Avoids(Character f, Item item)
+        {
+            if (!t1) { return true; }
+            var at = (item.RootContainer ?? item).WorldPosition;
+            var atHull = (item.RootContainer ?? item).CurrentHull;
+            float dba = Walk(f.WorldPosition, f.CurrentHull, at, atHull);
+            foreach (var i in WorldState.Intruders)
+            {
+                if (i == null || i.IsDead || i.Removed) { continue; }
+                float dbi = Walk(f.WorldPosition, f.CurrentHull, i.WorldPosition, i.CurrentHull);
+                float dia = Walk(i.WorldPosition, i.CurrentHull, at, atHull);
+                if (!ContactClock.PathAvoids(dbi, dia, dba, ContactClock.RouteSlack)) { return false; }
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Walking seconds between two points by the hull chart's rooms (suited: a deadly room for the unsuited doesn't stop it,
+        /// the quickest a hostile could come; no hostile-room cost), straight when a room is unknown.
+        /// </summary>
+        internal static float Walk(Vector2 from, Hull fromHull, Vector2 to, Hull toHull)
+        {
+            var main = Submarine.MainSub;
+            if (main == null || fromHull == null || toHull == null) { return HullGraph.Inside(to.X - from.X, to.Y - from.Y) / HullGraph.DefaultSpeed; }
+            var o = main.WorldPosition;
+            return HullChart.Graph.Seconds(fromHull.ID, from.X - o.X, from.Y - o.Y, toHull.ID, to.X - o.X, to.Y - o.Y, suited: true);
+        }
+    }
+}

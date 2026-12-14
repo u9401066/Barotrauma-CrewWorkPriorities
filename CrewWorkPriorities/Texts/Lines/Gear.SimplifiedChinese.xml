@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.21.3 bot lines (feature B, the combat loadout: CombatGear). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [item] is the armour's name. -->
+<infotexts language="Simplified Chinese" nowhitespace="true">
+  <cwpline.gear.suitup>敌人还要一阵子才到，我先去穿[item]。</cwpline.gear.suitup>
+  <cwpline.gear.abort>来不及了，不穿了。</cwpline.gear.abort>
+  <cwpline.gear.restore>打完了，[item]放回去。</cwpline.gear.restore>
+  <cwpline.gear.none>没有可用的护甲，就这样打。</cwpline.gear.none>
+</infotexts>

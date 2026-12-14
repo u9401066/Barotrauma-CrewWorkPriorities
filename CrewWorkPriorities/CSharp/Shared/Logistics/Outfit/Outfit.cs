@@ -126,13 +126,14 @@ namespace CrewWorkPriorities
 
         /// <summary>A worn item Outfit understands and may take off empty (lets a profile's &lt;Wear&gt; replace it; a bag in use moves its contents).</summary>
         internal static bool Swappable(Item worn, Character character) =>
-            Settings.Enabled && worn != null && !DivingGear.IsDivingGear(worn) &&
+            Settings.Enabled && worn != null && !DivingGear.IsDivingGear(worn) && !CombatGear.HoldsItem(character, worn) &&
             (worn.OwnInventory == null || worn.OwnInventory.IsEmpty() || Info(worn).Slot == InvSlotType.Bag) &&
             Info(worn).Slot != InvSlotType.None && !Tidy.IsGiven(worn, character);
 
         /// <summary>2.21.1: Outfit's own swaps: a worn item whose pockets it can empty (ordinary pockets of any slot) may come off.</summary>
         private static bool CanTakeOff(Item worn, Character character) =>
             Settings.Enabled && worn != null && !DivingGear.IsDivingGear(worn) && Info(worn).Slot != InvSlotType.None && !Tidy.IsGiven(worn, character) &&
+            !CombatGear.HoldsItem(character, worn) &&
             !worn.GetComponents<ItemContainer>().Any(c => c.Inventory != null && !c.Inventory.IsEmpty() && !Open(c));
 
         /// <summary>A container a player could open and fill by hand (not an injector or a hidden slot).</summary>
@@ -156,6 +157,8 @@ namespace CrewWorkPriorities
         {
             if (!Settings.Enabled || Settings.Priority <= above || !WorldState.Holds(Cond.Peace) || DamageControl.Active) { return false; }
             if (character.LockHands || character.IsIncapacitated || character.Inventory is not CharacterInventory inv) { return false; }
+            // 2.21.3: a combat swap's trip or change back is pending (one clothes trip per bot: vanilla replaces it silently).
+            if (CombatGear.Busy(character)) { return false; }
             var state = Get(character);
             if (state.Objective != null || now < state.NextScan) { return false; }
             state.NextScan = now + ScanInterval;
@@ -300,6 +303,70 @@ namespace CrewWorkPriorities
             if (item == null || by == null) { return; }
             if (reserved.Count > 64) { reserved.Clear(); }
             reserved[item] = (by, Timing.TotalTime + seconds);
+        }
+
+        /// <summary>
+        /// 2.21.3: the combat loadout takes the bot's one clothes trip (V17): Outfit's own trip, if any, is taken off first
+        /// (recorded as pre-empted with <paramref name="why"/>, logged).
+        /// </summary>
+        internal static void CancelTrip(Character character, string why)
+        {
+            if (character == null || !states.TryGetValue(character, out var state) || state.Objective == null) { return; }
+            var objective = state.Objective;
+            state.Objective = null;
+            state.YieldTo = null;
+            if ((character.AIController as HumanAIController)?.ObjectiveManager is AIObjectiveManager manager && manager.Objectives.Contains(objective))
+            {
+                Managed.Drop(manager, objective, ManagedEnd.Preempted, why);
+                DebugConsole.NewMessage($"[CWP 換裝] {character.Name} 的換裝（{objective.Target?.Name}）先停下：{why}", Color.LightBlue);
+            }
+        }
+
+        /// <summary>2.21.3: Outfit's own swap trip is under way for the bot.</summary>
+        internal static bool HasTrip(Character character) =>
+            character != null && states.TryGetValue(character, out var state) && state.Objective != null &&
+            (character.AIController as HumanAIController)?.ObjectiveManager?.Objectives.Contains(state.Objective) == true;
+
+        /// <summary>2.21.3: the slot changed now (a combat swap changed back): it holds like after Outfit's own swap.</summary>
+        internal static void MarkChanged(Character character, InvSlotType slot, double now)
+        {
+            if (character != null) { Get(character).Changed[slot] = now; }
+        }
+
+        /// <summary>2.21.3: the slot is Outfit's to decide at its next scan (a combat swap handed over).</summary>
+        internal static void ClearChanged(Character character, InvSlotType slot)
+        {
+            if (character != null && states.TryGetValue(character, out var state)) { state.Changed.Remove(slot); }
+        }
+
+        /// <summary>
+        /// 2.21.3: armour the bot may fetch for a fight (planner step 2): Outfit's own rules (usable, ours, in no one's hands,
+        /// not player-touched lately, an openable cabinet, not out of a machine, empty pockets), a single-slot head / outer /
+        /// inner item, not cursed, not diving gear, above brokenat, not reserved or wanted by a trip of someone else, and
+        /// fit for a fight (<see cref="CombatUnfit"/>). <paramref name="why"/>: why not (null: it may).
+        /// </summary>
+        internal static bool CombatCandidate(Character character, Item item, double now, out string why)
+        {
+            why = null;
+            if (item == null || item.Removed) { why = "不見了"; return false; }
+            var info = Info(item);
+            if (CombatSlot(item) == InvSlotType.None) { why = "不是護甲"; return false; }
+            if (info.Blocked != null) { why = info.Blocked; return false; }
+            if (DivingGear.IsDivingGear(item)) { why = "潛水裝"; return false; }
+            if (item.ConditionPercentage <= Fixes.GearBrokenAt.Value) { why = $"太破（{item.ConditionPercentage:0}%）"; return false; }
+            if (item.GetRootInventoryOwner() is Character holder) { why = $"在 {holder.Name} 身上"; return false; }
+            if (item.ParentInventory is ItemInventory cabinet && !cabinet.Container.HasRequiredItems(character, addMessage: false)) { why = "鎖住"; return false; }
+            if (Ownership.PlayerTouchedWithin(item, Settings.PlayerWait)) { why = "玩家剛碰過"; return false; }
+            if (!Candidate(character, item, Get(character), now)) { why = "拿不到（不是我們的、機器裡或剛失敗）"; return false; }
+            if (Claimed(item, character)) { why = "別人要"; return false; }
+            if (CombatUnfit(character, item) is string unfit) { why = unfit; return false; }
+            return true;
+        }
+
+        /// <summary>2.21.3: lets go of a reservation <paramref name="by"/> holds (a combat record kept the everyday garment).</summary>
+        internal static void Unreserve(Item item, Character by)
+        {
+            if (item != null && reserved.TryGetValue(item, out var r) && r.By == by) { reserved.Remove(item); }
         }
 
         /// <summary>The slot in words.</summary>
