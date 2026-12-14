@@ -185,6 +185,21 @@ WorldState.Refresh（每秒一次）→ Refreshed：DamageControl、SealGuard、
   通報只帶船員已經知道的事（破洞、火、入侵者），倒地的人照實點名，所以不會讓船員變成全知。
 - **掩護跟著被保護的工作**：掩護的工作複製被保護工作的類別和時鐘（`coverclass`），所以為救人求的掩護是心智不能拒絕的人命；
   指派也不會把掩護的人從傷患、船務、砲位、駕駛、值班、待命或顧爐的反應爐拉走。
+- **開火協同是一張規則表、一個寫入者**：`CloseCombat.Rules.cs` 列出每條協同規則和它的字、說明、稽核計數，每一行 `[CWP 協同]` 和每個計數都寫出規則。
+  停火從兩條路都看得到：CWP 自己的 `UseWeapon` 關卡，和原版 `Attack` 裡的射線（用 postfix，因為原版在 `UseWeapon` 之前就 return）。
+  退開是每個（bot、敵人）一個鎖定，放在 `CloseCombat.StandAside.cs`，每次 `Act` 的 prefix 重新套上，因為原版的冷卻會在約 10 秒後結束外面設的 Retreat，
+  第二個登艦者也會取代那個目標；這個鎖定和傷兵撤退是唯二會寫 `AIObjectiveCombat.Mode` 的地方（lint R15），鎖定結束時迎戰迴圈裡的戰鬥改回原本的模式。
+  退開的 bot 什麼時候可以再打，由自衛（`.SelfDefence.cs`）決定。後退和繞門在 `Engage` 的 prefix 取代它；轉目標在最後註冊的 `GetPriority` postfix
+  把迎戰迴圈裡一個戰鬥的優先度減半，從不放棄它。誰上前線、誰維持輕裝在 `Combat/Roles/CombatRoles*.cs`，戰備換裝也用同一份。
+- **戰備換裝是每個 bot 每一格一筆紀錄**：`CombatGear` 替每個換上護甲的格子留一筆 `GearRecord`（Claimed → Fetching → Worn → RestoreDue → Restoring
+  → Returning，或 Displaced、HandedOver、Dropped）；紀錄還在時，平時換裝（`Outfit`、`Loadout` 的 `<Wear>` 經 `WearDone`）不動那一格（`CombatGear.Holds`）。
+  那一趟是 CWP 的 `AIObjectiveChangeClothes`，優先度 `priority` 59.5（高於沒命令的迎戰迴圈、砲位和掩護，低於召回、救命、潛水裝和命令），並拿一張差事租約；
+  換衣服本身是 `Outfit.PutOn`／`TakeOffInto`，只有那一趟和換回會呼叫（lint R16）。來不來得及由 `Domain/Gear/ContactClock.cs`（純規則）算：
+  走過去加換裝的時間，對最近的已知敵人什麼時候到；敵船接近時用那艘船自己的速度（`Gunnery.Craft.cs`）。回合結束還穿著的護甲帶物品標記 `cwpcombatgear`，
+  這是這個功能唯一寫進存檔的東西；下一回合接手並換回。
+- **只有一張防護表**：`Outfit.Rating.cs` 每種物品只讀一次它的傷害修正（`ModifiersOf`）；平時的分數（2.21.2 的公式，在實際物品上核對過相同）和依威脅組合的
+  戰鬥分數（`Domain/Gear/ThreatMix.cs`，從這場已知的敵人來）都用它。耐久對原版護甲只在同分時決定（原版不看耐久），會隨耐久變效果的模組物品照耐久打折
+  （`Outfit.Durability.cs`）。
 
 ## 下層呼叫上層
 

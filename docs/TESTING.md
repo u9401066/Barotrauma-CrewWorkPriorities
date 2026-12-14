@@ -74,7 +74,7 @@ the game yet; on the test server run `cwp:scenario tangle gear` once (the 12-10 
 on a non-fighter while a guard with an SMG is near; stand aside, the shooter 1.6 m off, the assist from either side, the
 call-back, three shooters on two boarders, and the combat loadout's phases), then `cwp:scenario tangle off` (every
 `<CombatFixes>` switch off: only "no round fired into a tangle" must hold). A phase whose setup didn't take says "無效",
-not "失敗".
+not "失敗". The commands and pass rules are under [the tangle scenario](#the-tangle-scenario-2213).
 
 **If a check fails:** the red line names what failed. `cwp_board log` shows the journal, `cwp_board why <name>` a
 bot's leases and refusals, `cwp_board dump` writes the board as JSON. `cwp_board off <kind>` (or `legacy` for
@@ -113,6 +113,11 @@ orange `[CWP 稽核]【…】` lines, each once per round and each naming the me
 | 【不一致】 | Two parts of CWP disagree: the roster against the 2.20.7 free test it replaced, a speaker against the schedule |
 | 【影子】 | What a switch that is off, or a rule kept for 2.21.2, would have done: the watchdog with `watchdog="false"`, a stuck holder nobody could replace ("卡住但沒人可換") |
 | 【手術中止】 | A surgery stopped: why, and how far the patient was from the bed |
+| 【誤傷】 | (近身協同) A round fired while a crewmate was wrapped up with the target (M-A1), also from the injury log: who fired, who was tangled with whom |
+| 【協同】 | (近身協同) A non-fighter hand to hand with an armed boarder someone shoots (M-A2); more melee fighters on one enemy than the slots + one helper; a stand-aside that doesn't hold, turns to self-defence within 2 s, or a bot hit while aside that nobody covers (M-A5); an assist with no swing for 6 s, a held shooter pushing in (M-A6); a flank or a retarget under an order (M-A4); a boarder dropped from every bot's targets (M-A5t) |
+| 【僵持】 | (近身協同) A crewmate tangled and a shooter held on the same enemy for 20 s, with the last rule that acted and whether the crewmate is grabbed (M-A3); a tangle-held shooter while another intruder nobody fights (M-A3r) |
+| 【交叉火線】【擠在門口】 | (近身協同) Two bots firing at one target from bearings more than 150° apart within 2 s; two shooters within 1.2 m of each other for more than 10 s (M-A4) |
+| 【戰備】 | (戰備換裝) Armour still on 120 s after its change back was due (M-B1); a trip while engaged, before the weapon, for a medic or mechanic, not current for 10 s, or standing in a dangerous room (M-B2); an item dropped by a swap (M-B3); one armour in two records (M-B4); an intruder within 3 m of a fetching bot, with the estimated and real contact time (M-B5); a player's item touched (M-B6); a diving suit swapped (M-B7); armour taken off by another mechanism, and by whom (M-B8); armour worn again within 30 min after a change back (M-B9); a hostile craft within 30 m whose crew nobody tracks (M-B10); a fetch replaced by another clothes trip |
 
 Every monitor also counts what it looked at and how much input it had. In the `稽核` line, "本回合沒有對象" is a calm
 round (no threat, no patient); "看了 0 件（輸入 N 件，資料可能接錯）" means there was input but the monitor looked at none of
@@ -137,12 +142,19 @@ Each 2.21.3 fix leaves a trace in the log, so a round shows whether it acted and
 | Backlog speaker (`backlogspeaker`, `backlogall`) | "人手不足！…" from a free bot; "我要晚 N 秒才到得了，誰比較近？" |
 | Warden (shadow only) | `[CWP 燃料] 影子：Level 1 破洞時會讓路（剩 N 秒；乾艙破洞 N 處；顧爐 X；…）` — behaviour unchanged |
 | Restock (`perf`) | `[CWP 效能]` without the 47–165 ms `補貨` spikes; `perf_max` in `[CWP RESULT]` |
+| Fire coordination (`<CombatFixes>`) | `[CWP 協同] <bot> <what>（<why>）：<detail>（規則：<word>）` with the words 不近身, 退開, 自衛, 叫退：bot / 叫退：玩家, 換近戰, 守距, 後退, 側翼, 側翼放棄, 轉目標, 原版擋槍, 纏鬥停火; the lines "我退開，你打！", "被纏住了，我自己打！", "[name]，退開！我來打。", "我上去幫[name]！", "我從[room]那邊打。"; the `近身協同` counts in the round report; no 【誤傷】 |
+| Combat loadout (`combatgear`, `approach`) | `[CWP 戰備] 第 N 場：<trigger>（機制：戰備換裝）`, then per bot and slot `[CWP 戰備] <bot> <slot>：<step>（<state>；機制：戰備換裝）` and refusals `[CWP 戰備] <bot>：<why>（機制：戰備換裝）`; the lines "敵人還要一陣子才到，我先去穿[item]。", "來不及了，不穿了。", "打完了，[item]放回去。", "沒有可用的護甲，就這樣打。"; the round report's `戰備換裝：穿上 N、換回 M、交給平時 H、放棄 K（來不及 a、交戰 b、拿不到 c）、移位 d、未換回 r`; `[CWP 戰備] 回合結束，<bot> …` for armour still on at the end |
+| Ratings (`rating`, `firstpick`) | `[CWP 裝備] 戰鬥 N：護甲照「<mix>」評分（已知敵人 …）`, `[CWP 裝備] <bot> 不拿 <item>：留給前線的 <fighter>（firstpick）`, a worn-out report when armour comes off, and the live check's `[CWP 裝備] 評分掃描：…` summary |
 
 **The server gate was waived.** The 2.21.0 plan had a 10 h server baseline before release; by the user's testing rule
 (no long test-server suites, no tests that restate logic) it was replaced by these checks in the user's own rounds.
 2.21.0 goes out after check-all and a review of every package; **nothing of it has run in the game or on a server
 yet**, and none of the checks above has run in a round. 2.21.3 follows the same rule: five packages, an integration and
 two review rounds, all through check-all; its round report and audit are the first real data on how the board behaves.
+Its three new features (fire coordination, the combat loadout, the ratings) had three packages, an integration, two
+review rounds and a walk of the 43-row scenario table. Their one exception is a single short test-server run of
+[the tangle scenario](#the-tangle-scenario-2213) before the release: a dedicated server is the only place to put a
+boarder, a guard and a non-fighter in one room on purpose.
 
 ## Checking a refactoring
 
@@ -208,8 +220,8 @@ The test harness is in `CrewWorkPriorities/CSharp/Shared/Dev`. It's inactive unl
    ```
 
 4. Wait for `[CWP 測試] 開發測試通道已啟用`. The next line should be
-   `[CWP] 已載入設定 … 53/53 段模組設定、0 個警告` (2.18.0; equal numbers mean every section was
-   found). If neither appears, the mod didn't load: look for `Compilation failed`.
+   `[CWP] 已載入設定 … 84/85 段模組設定、0 個警告` (2.21.3; the one missing is the retired `<HomePort>`).
+   If neither appears, the mod didn't load: look for `Compilation failed`.
 5. Send commands by writing `devtest_cmd.txt`, one per line. Write to a temporary file and then rename it, so the server
    never reads a half-written file. It's read once a second, then deleted. Lines starting with `cwp:` are for the
    harness, the rest are server console commands. For example:
@@ -255,6 +267,54 @@ With no player connected, vanilla treats every player as infinitely far away and
 how a crew near a player behaves. The harness therefore forces full physics. `real` (as a scenario option or
 `cwp:physics real`) switches back to vanilla's distances. Check the `簡化物理 N 個` line before drawing any
 conclusions about moving, dragging or fighting.
+
+### The tangle scenario (2.21.3)
+
+The one test-server run of 2.21.3: the 12-10 fight again. A Team2 boarder (`測試入侵者`, a diving knife, unkillable
+unless `mortal`) fights a non-fighter A (an assistant if there is one) hand to hand in a dry room at least 6 m wide with
+no fire and no player, while a guard G (a security bot, else any non-medic) with a submachine gun is near. F, G2 and G3
+are further bots for the later phases. Each phase lasts 45 s with 5 s between, sampled every 0.1 s.
+
+| Phase | Setup | Passes when |
+| --- | --- | --- |
+| every phase | – | no round fired while a crewmate is wrapped up with the target (`纏鬥中擊發 0`); a deadlock (tangled and G held) of at most 15 s |
+| 1 stand aside | G 5 m from the boarder | A gets beyond 1.6 m within 8 s, or defends itself within 2 s of a blow by hand with no way out; no swing after stepping aside outside an allowed self-defence; a blow in the first 2 s doesn't send A back in; G fires within 5 s of the lane clearing |
+| 1b close shooter | G 1.6 m off (the 12-10 geometry) | G at the standoff range − 0.5 m within 6 s when the room allows, else a standoff logged "退不了"; no round |
+| 2a / 2b assist (3 bots) | F (crowbar) tangled with the boarder; G gets a stun baton, on F's side (2a) or the far side (2b) | 2a: no assist from the near side; 2b: G holds the baton within 5 s, lands a swing within 10 s and doesn't switch back before 6 s |
+| 3 call-back (3 bots) | F tangled, its vitality set to 40 % after 5 s | F beyond 1.6 m within 8 s of the call-back |
+| 4 crowd (5 bots) | G, G2, G3 with submachine guns, A tangled, a second boarder two rooms away | never three shooters at the boarder within 2 s, no two firing bearings more than 150° apart |
+| `gear`, before 1 | G's outer garment moved to a far cabinet, a body armour in a cabinet 1–2 rooms away, an idle boarder 2–3 rooms away (the real boarding trigger and contact clock; if the crew doesn't know of it within 10 s, the test clock of 60 s stands in, logged "測試鐘") | G fetches and wears the armour within 40 s with nothing else of its inventory lost; a helmet in the intruder's room is refused (too late, or the route) |
+| `gear`, after 4 | the boarders gone, the quiet shortened to 10 s; then G armoured again and a diving suit put on over it | the change back within 30 s (armour in a cabinet, the slot as before, nothing on the floor); the displaced armour recorded within 2 s and taken home once the suit is off |
+
+A phase without the bots it needs says `略過`. A phase is `無效`, not failed, when simple physics was on, the boarder hit
+nobody within 10 s, G had no combat on the boarder within 5 s, or the boarder died without `mortal`. `off` turns every
+`<CombatFixes>` switch off for its run (put back after it): only the first rule counts, the rest is logged as
+`（對照，不計）`, the 2.21.2 baseline. The last line is
+`情境 tangle 結果（新規則｜對照）：纏鬥 a 秒、停火 b 秒、僵持 c 秒、G 開 n 槍、纏鬥中擊發 0、…｜通過 N、失敗 M`.
+
+The run, after steps 1–4 of [Running a test](#running-a-test) (flag, settings and saves backed up, server started).
+Send each block only after the previous one has finished:
+
+```text
+gamemode 0
+botcount 6
+startgame
+cwp:selftest
+```
+
+```text
+cwp:scenario tangle gear
+```
+
+About 8 minutes; wait for `情境 tangle 結果（新規則）`.
+
+```text
+cwp:scenario tangle off
+```
+
+About 5 minutes; wait for `情境 tangle 結果（對照）`, then send `quit` and restore everything. Check the first line of
+each run (`情境 tangle…：G=…、A=…、F=…｜…簡化物理 0 個`) before reading the verdicts, and keep the run's `[CWP 協同]`,
+`[CWP 戰備]` and `[CWP 稽核]` lines with the result.
 
 ### Reading the results
 

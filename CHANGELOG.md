@@ -16,9 +16,14 @@ false = 2.21.2). Every behaviour fix has its own switch (true = the fix, false =
 2.21.3 fixes and the 2.21.1/2.21.2 hotfixes that have a switch included (the few hotfixes without one stay on; the
 console line names them). The line "一群廢物，我去啦。" is unchanged.
 
-**Tested: no.** Five packages and an integration, each through check-all (four builds, binding check, 116 patches,
+**Tested: no.** The 2.21.x fixes: five packages and an integration, each through check-all (four builds, binding check,
 structure, lint, XML, the digest self-test), then two review rounds on the whole (30 and 23 findings, all fixed or
-answered). Nothing was run in the game or on a server.
+answered). Fire coordination, the combat loadout and the ratings: three packages built in parallel (the ratings twice,
+R3's build kept), each reviewed, an integration, two review rounds on the whole (31 and 25 findings, all fixed or
+answered), then every row of the 43-row scenario table walked against its code and monitor (eight gaps closed). check-all
+ends `CHECK OK` against game 1.15.38.1 (116 patches on 90 methods). **Nothing was run in the game or on a server yet.**
+One short test-server run will follow before the release: `cwp:scenario tangle gear` and `cwp:scenario tangle off` in
+the same round ([TESTING](docs/TESTING.md#the-tangle-scenario-2213)).
 
 ### What you notice first
 - **A bot that can't get there says so, and another one goes.** A holder that has walked three times its estimate
@@ -44,6 +49,14 @@ answered). Nothing was run in the game or on a server.
   when the suit's room or the way there is running out of time; the gunners keep facing where a sonar contact was for
   60 s; an extinguisher is no longer put away while its bot is still fighting the fire.
 - **Fewer hitches** from the restock's whole-sub scans (47–165 ms in the 2.20.7 log).
+- **Nobody shoots into a wrestling match, and the wrestler gets help.** While a crewmate is hand to hand with a boarder,
+  the shooters hold fire, keep their distance or go round to another door; a guard with a baton or a knife on the far
+  side joins in ("我上去幫[name]！"); a crewmate who is losing is called back ("[name]，退開！我來打。"); an assistant or a
+  medic steps out of an armed boarder's way ("我退開，你打！") and fights back only when grabbed or cornered.
+- **Guards armour up when there is time, and change back.** Boarded, or a hostile crew's craft closing: the guard (with
+  no guard, the bot first in `<Arm rank>`) puts on the best armour and helmet nearby if it gets there before the enemy
+  ("敵人還要一陣子才到，我先去穿[item]。"), and after 90 quiet seconds changes back and puts the armour in its cabinet
+  ("打完了，[item]放回去。"). Medics and mechanics stay light. Armour is rated against the hostiles of that fight.
 - **A round report in the console:** one light-green line when the round starts (version, sub, crew, every switch) and a
   short report when it ends; during the round a red or orange `[CWP 稽核]【…】` line only when something went wrong,
   naming the mechanism that acted.
@@ -286,7 +299,21 @@ tag `cwpcombatgear` on combat armour still worn at the round's end (its change b
 - Fire coordination, the combat loadout and the ratings were built in three parallel packages and merged; none of it has
   run in the game. Untested in play: the stood-aside bot's retreat, the flank walk against vanilla's own follow and
   back-off, the weapon switch to melee, T2 (a hostile craft's crew must be a tracked contact), whether the change back
-  finds the everyday garment after a long fight. Run `cwp:scenario tangle gear` and `tangle off` once on the test server.
+  finds the everyday garment after a long fight. A short test-server run of `cwp:scenario tangle gear` and `tangle off`
+  comes before the release; after that, the first real rounds: look for `[CWP 協同]`, `[CWP 戰備]`, `[CWP 裝備]`, the
+  【誤傷】【協同】【僵持】【交叉火線】【擠在門口】【戰備】 lines and the `近身協同` / `戰備換裝` counts in the round report.
+- Left open after the scenario walk: the armour fetch checks the armour's room and the bot's own, not water along the way
+  (monitor M-B2 reports a fetching bot standing in a wet room); a helmet and a vest in one cabinet are two trips, not one;
+  worn-out armour is reported when a change back finishes, not when the armour is handed to the everyday swaps; M-B10
+  ("敵船沒被追蹤到") only reports a hostile craft whose crew nobody tracks and doesn't make the approach trigger see it
+  (whether a sonar contact should count is a decision still open); a flank may overlap vanilla's back-off for up to
+  `flanktime`, a reached post may be picked again after 10 s, the approach trigger stays on while a hostile craft
+  lingers, and a bot whose armour return was interrupted fights with the armour in hand.
+- Not in 2.21.3 on purpose: no radiation or Ignis Latex gear swap (with the installed content it takes a sealed mask and
+  a hazmat uniform, or a three-slot suit; the ratings check only lists them), no repair errand for worn armour (vanilla
+  armour doesn't lose protection with condition), no armour for medics and mechanics even under a `fightintruders`
+  order (they may fight hand to hand under it), no armour before a monster arrives unless `alarm="true"`, no
+  several-slot suits, no armour taken from the downed, no armour carried in a backpack.
 - Nothing tested in the game. The watchdog's constants (3 × ETA + 10 s, 5 s "near enough", 10 s "not closer"), the
   fire's proxy clock, the open offers' count and how often the radio catch-up fires need a real round; look at the round
   report (`到達÷預估` in the counts line, `[CWP 火災]`, `[CWP 感知]`).

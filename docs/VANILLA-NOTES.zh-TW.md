@@ -114,7 +114,25 @@
 ## 戰鬥與武器
 
 - **彈藥需求**可能寫成 `items=` 或 `tags=`。只有 `type="Contained"` 的需求才是彈藥；手電筒或瞄準鏡的插槽不算。
-- **射線被擋住時，原版會讓 bot 再靠近一點**，所以好幾個 bot 會擠在一起。
+- **射線被擋住時，原版會讓 bot 再靠近一點**，所以好幾個 bot 會擠在一起。`Engage` 裡遠程射擊被自己人擋住時，跟隨距離從 1000 px 縮到
+  `BlockedDistance`（300–390 px），停火的射手就走到打鬥旁邊；2.21.3 的守距讓它停在 `standoffrange`。
+- **原版自己擋下的射擊到不了 `UseWeapon`**：`AIObjectiveCombat.Attack` 對敵人做射線測試（`PickBodies`），碰到自己人的肢體就設 `isAimBlocked`，
+  在 `UseWeapon` 之前 return；`Update` 每一幀清掉這個旗標。`UseWeapon` 的 prefix 看不到這種停火，2.21.3 用 `Attack` 的 postfix 記下（`holdsee`）。
+  `Act` 先操作武器（→ `Attack`）再移動（→ `Engage`），所以 `Engage` 的補丁看得到同一幀的旗標。
+- **從外面設的 Retreat 會自己結束**：`Mode` 的 setter 是 private；`Mode` 和 `initialMode` 不同時 `AllowCoolDown` 就成立（生來是 Defensive 的一律成立），
+  接著 `coolDownTimer`（10 秒）倒數完，目標就完成。迎戰迴圈裡的戰鬥這樣結束時，迴圈會把那個敵人從目標裡拿掉。另外 `AddCombatObjective`
+  在舊的不是 Offensive（或新的是）而且舊敵人離新目標 3 公尺以上時，會取代上層的戰鬥。所以「退開」必須是每個 bot 和敵人一個、每一幀重新套上的鎖定，
+  結束時把原本的模式還回去（2.21.3 的退開）。
+- **原版只在一種情況自己後退**：Offensive、有好的遠程武器、敵人在 3 公尺內、一側有空間（`BackOff`，反編譯會弄丟的區域函式，要看 IL）。其他時候停火的射手站著不動。
+- **戰鬥的跟隨是 private**：`ConcurrentObjectives` 是 true；跟隨是 private 的 `followTargetObjective`，由 private 的 `RemoveFollowTarget()` 移除，
+  `Engage(float)` 也是 private。有玩家的前往或待命命令時，戰鬥跟著命令走；Defensive 就是 Retreat。
+- **上層戰鬥依距離 91–100；迎戰入侵者的迴圈沒命令時最多 59**。每個目標一個 Offensive 的戰鬥子目標，最高的先做（`SortSubObjectives` 直接呼叫
+  `GetPriority`，所以 `GetPriority` 的 postfix 要同時設回傳值和 `Priority`）。只要有任何在職船員 `IsSecurity`（玩家也算），
+  `AIObjectiveFightIntruders.GetTargetPriority` 對不是保安的 bot 就是 0。`AIObjectiveLoop.CreateObjectives` 不設 `SourceObjective`：
+  迴圈的子目標要用「不在 manager 的目標裡、也不是命令的目標」來認。
+- **每秒重新選一次武器**（常數）。沒有能用的武器就撤退，在自己的船上進攻時改去找武器；最好的武器戰鬥優先值低於 30、敵人又在 3 公尺外時，
+  `TryArm` 會讓進攻中的 bot 去拿別的武器，所以弱的近戰武器只能在近距離幫忙。
+- **在我們船上的 Team2 人類不算友方**：`SpotEnemies`／`ReportProblems` 一看到就加戰鬥（沒有戰鬥在跑時，對每個看得到的入侵者加 Offensive 或 Defensive）。
 - **原版開槍前只檢查一條線**（`AIObjectiveCombat.Attack`）：槍管朝向敵人 45°（加上 bot 的不準度）以內後，從武器到敵人位置的一條線上有沒有自己人的肢體。
   同一隻敵人幾個 bot 開槍、在哪種房間，完全沒有限制。CWP 的近身混戰檢查真正的錐形，船內同一隻敵人只讓少數人開槍（`<CloseCombat roomshooters>`）。
 - **有戰鬥優先值的物品對 bot 都是武器，工具也是**：`GetWeaponPriority` 接受所有 `CombatPriority` 大於 0 的 `ItemComponent`，`RepairTool`
@@ -208,6 +226,13 @@
   它的 `<Condition Condition="gte 99"/>` 子元素不會被讀（原版只讀 `Conditional`）。耐久 0 時 `ItemComponent.ApplyStatusEffects`
   只套用 `OnBroken` 和允許壞掉時套用的效果；延遲效果照樣會跑。Neurotrauma 在這些裝置生成和回合開始時會把耐久設回 100。
   CWP 把「物品 XML 寫了壞了會把自己的耐久加回來」的物品，不管耐久多少都算船上有。
+- **穿著的護甲不看耐久**：`Limb.AddDamage` 取 `WearingItems` 的傷害修正，沒有耐久項，所以 1% 的背心和新的一樣擋；2.21.3 只在同分時看耐久
+  （以及狀態效果依耐久變的模組物品）。
+- **穿上東西可能把舊的丟到地上**：`AIController.TakeItem(wear, dropOtherIfCannotMove: true)` 把格子裡原本的東西移到 `Any` 格，沒有就 `Drop()`；
+  原版拿潛水裝就用它，所以沒有 `Any` 格的背心在穿上潛水衣時會掉到地上。
+- **同一種目標只留一個**：`AIObjectiveManager.AddObjective` 除非 `AllowMultipleInstances`，否則移除同類型的所有目標：第二個 `AIObjectiveChangeClothes`
+  會無聲地取代第一個。
+- **`GodMode` 擋住 `ApplyAffliction`**：`CharacterHealth.ApplyAffliction` 一開始就 return，所以情境要傷害無敵的 bot 時，那一次呼叫要先關掉無敵。
 - **無敵（`GodMode`）也不怕水壓**，所以這時 bot 不會去找潛水衣。
 - **病床看距離，不用躺上去**：`target="NearbyCharacters"` 的效果作用在離物品位置 `range` 內的所有人，是穿牆、穿天花板的圓，
   除非有 `onlysharedhull`（`StatusEffect.CheckDistance`）。Controller 的效果會併進 `Item.statusEffectLists`，

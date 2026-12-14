@@ -160,7 +160,34 @@ To read a class yourself: `ilspycmd -t Barotrauma.AIObjectiveGoTo DedicatedServe
 
 - **Ammo requirements** may be written with `items=` or `tags=`. Only the requirement with `type="Contained"` is for
   ammo. Slots for flashlights or scopes aren't.
-- **A blocked shot makes the bot move closer.** Several bots then end up in the same place.
+- **A blocked shot makes the bot move closer.** Several bots then end up in the same place. In `Engage` a ranged shot
+  blocked by a friend shrinks the follow distance from 1000 px to `BlockedDistance` (300–390 px), so a held shooter walks
+  up to the fight; 2.21.3's standoff keeps it at `standoffrange` instead.
+- **A shot held by vanilla never reaches `UseWeapon`.** `AIObjectiveCombat.Attack` ray-tests (`PickBodies`) to the enemy;
+  a friendly limb sets `isAimBlocked` and returns before `UseWeapon`, and `Update` clears the flag every frame. A
+  prefix on `UseWeapon` never sees these holds; 2.21.3 records them in a postfix on `Attack` (`holdsee`). `Act` runs the
+  weapon (→ `Attack`) before moving (→ `Engage`), so an `Engage` patch sees the same frame's flag.
+- **A Retreat set from outside ends by itself.** `Mode` has a private setter; `AllowCoolDown` is true as soon as `Mode`
+  differs from `initialMode` (and always for an objective born Defensive), then `coolDownTimer` (10 s) runs down and the
+  objective completes. A fight loop's combat that ends this way drops the enemy from the loop's targets. And
+  `AddCombatObjective` replaces the top-level combat when the old one isn't Offensive (or the new one is) and the old
+  enemy is 3 m or more from the new one. So a "step aside" must be a latch per bot and enemy, applied again each frame,
+  with the first mode given back when it ends (2.21.3's stand-aside).
+- **Vanilla backs off on its own only in one case:** Offensive, a good ranged weapon, the enemy within 3 m and room on
+  one side (`BackOff`, a local function the decompiler loses; read it in IL). Otherwise a held shooter stays put.
+- **The combat follow is private.** `ConcurrentObjectives` is true; the follow is the private `followTargetObjective`,
+  removed by the private `RemoveFollowTarget()`, and `Engage(float)` is private. With a player's go-to or wait order the
+  combat follows the order; Defensive means Retreat.
+- **Top-level combat ranks 91–100 by distance; an intruder fight loop is capped at 59 unless ordered.** One Offensive
+  combat sub-objective per target, the highest first (`SortSubObjectives`, which calls `GetPriority` directly, so a
+  `GetPriority` postfix sets both the result and `Priority`). `AIObjectiveFightIntruders.GetTargetPriority` is 0 for a
+  non-security bot whenever any active crew member `IsSecurity`, players included. `AIObjectiveLoop.CreateObjectives`
+  doesn't set `SourceObjective`: a loop's sub-objective is "not in the manager's objectives and not an order's".
+- **Weapons are chosen again every second** (a constant). With no usable weapon a bot retreats, or on the offensive in
+  its own sub goes to find one; `TryArm` sends an Offensive bot whose best weapon has a combat priority below 30 to fetch
+  another when the enemy is more than 3 m away, so a weak melee weapon helps only up close.
+- **A Team2 human in our sub isn't friendly.** `SpotEnemies` / `ReportProblems` add a combat on sight (Offensive or
+  Defensive for every visible intruder when no combat runs).
 - **Vanilla's own check before a shot is one ray** (`AIObjectiveCombat.Attack`): from the weapon to the enemy's position,
   against friendly limbs, once the barrel points within 45° (plus the bot's inaccuracy) of the enemy. Nothing limits how
   many bots fire at one enemy, in whatever room. CWP's close combat tests the real cone and lets only a few fire at one
@@ -284,6 +311,16 @@ To read a class yourself: `ilspycmd -t Barotrauma.AIObjectiveGoTo DedicatedServe
   `ItemComponent.ApplyStatusEffects` skips every effect but `OnBroken` and those allowed when broken; delayed effects still
   run. Neurotrauma sets these devices back to 100 when they spawn and when a round starts. CWP counts an item whose XML
   restores its own condition once broken as aboard whatever its condition.
+- **Worn armour ignores its condition.** `Limb.AddDamage` takes the damage modifiers of `WearingItems` with no condition
+  term, so a vest at 1 % protects like a new one; 2.21.3 uses condition only to break ties (and for a mod item whose
+  status effects depend on it).
+- **Putting on a worn item may drop the old one.** `AIController.TakeItem(wear, dropOtherIfCannotMove: true)` moves the
+  item in the slot to an `Any` slot if it has one, else `Drop()`s it; vanilla's diving-gear fetch uses it, so a vest
+  without an `Any` slot lands on the floor when a diving suit goes on.
+- **One objective per type.** `AIObjectiveManager.AddObjective` removes every objective of the same type unless
+  `AllowMultipleInstances`: a second `AIObjectiveChangeClothes` silently replaces the first.
+- **`GodMode` blocks `ApplyAffliction`:** `CharacterHealth.ApplyAffliction` returns at once, so a scenario hurts an
+  invulnerable bot with it off for that call.
 - **Invulnerable (`GodMode`) also means immune to pressure:** the bot then doesn't look for a suit.
 - **Beds work by range, not by lying on them.** An effect with `target="NearbyCharacters"` reaches everyone within its
   `range` of the item's position, as a circle through walls and ceilings, unless it has `onlysharedhull`

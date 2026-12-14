@@ -230,6 +230,29 @@ one owner on that question.
 - **Cover follows the work it protects.** A cover offer copies the protected work's class and clock (`coverclass`), so
   cover for a rescue is a life the minds can't refuse, while the clearing never takes a cover bot off a patient, ship
   work, a gun, the helm, the watch, standby or a warden's reactor.
+- **Fire coordination is one table and one writer.** `CloseCombat.Rules.cs` holds every coordination rule with its word,
+  text and audit counter, and every `[CWP 協同]` line and count names it. A held shot is seen on both paths: CWP's own
+  `UseWeapon` gate and vanilla's ray in `Attack` (a postfix, because vanilla returns before `UseWeapon`). Standing aside
+  is a latch per (bot, enemy) in `CloseCombat.StandAside.cs`, applied again in the `Act` prefix, because vanilla's
+  cool-down ends a Retreat set from outside after about 10 s and a second boarder replaces the objective; the latch and
+  the casualty retreat are the only writers of `AIObjectiveCombat.Mode` (lint R15), and when the latch ends a fight
+  loop's combat gets its first mode back. Self-defence (`.SelfDefence.cs`) decides when a stood-aside bot may fight
+  again. A back-off or a flank replaces `Engage` in its prefix; a retarget halves one fight-loop combat's priority in a
+  `GetPriority` postfix registered last, and never abandons it. Who is front line and who stays light is
+  `Combat/Roles/CombatRoles*.cs`, shared with the combat loadout.
+- **The combat loadout is a record per bot and slot.** `CombatGear` keeps a `GearRecord` (Claimed → Fetching → Worn →
+  RestoreDue → Restoring → Returning, or Displaced, HandedOver, Dropped) for every armoured slot; while it lives, the
+  everyday swaps (`Outfit`, `Loadout`'s `<Wear>` through `WearDone`) leave that slot alone (`CombatGear.Holds`). The trip
+  is a CWP `AIObjectiveChangeClothes` at `priority` 59.5 (above the unordered fight loop, the guns and cover; below the
+  recall, the life-saver, diving gear and orders) holding an errand lease; the swap itself is `Outfit.PutOn` /
+  `TakeOffInto`, called only by that trip and the change back (lint R16). Whether there is time is
+  `Domain/Gear/ContactClock.cs` (pure): the walk and the swap against the nearest known hostile's arrival, with the
+  hostile craft's own velocity for an approach (`Gunnery.Craft.cs`). Armour still worn at the round's end carries the
+  item tag `cwpcombatgear`, the only thing the feature writes into a save; the next round adopts it and changes back.
+- **One protection table.** `Outfit.Rating.cs` reads a wearable's damage modifiers once per prefab (`ModifiersOf`); the
+  everyday score (2.21.2's formula, checked equal on the live items) and the combat score per threat mix
+  (`Domain/Gear/ThreatMix.cs`, from the fight's known hostiles) both use it. Condition only breaks ties for vanilla armour
+  (vanilla ignores it) and scales a mod item whose effect depends on it (`Outfit.Durability.cs`).
 
 ## Calls from a lower to an upper layer
 

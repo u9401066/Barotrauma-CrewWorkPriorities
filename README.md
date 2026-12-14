@@ -69,7 +69,7 @@ Your own orders always come before automatic work.
   folder first** (keep a copy of `priorities.xml` if you've changed it). If old source files stay behind, the mod
   won't load.
 
-**Did it work?** When the game starts, the console shows `[CWP] 已載入設定 … 82/83 段模組設定、0 個警告` (the one left out is the retired `<HomePort>`). Once the first round
+**Did it work?** When the game starts, the console shows `[CWP] 已載入設定 … 84/85 段模組設定、0 個警告` (the one left out is the retired `<HomePort>`). Once the first round
 starts, `[CWP 相容]` lists any other mods that change the same methods. If both lines are missing, LuaCs isn't enabled
 or may not run C#. If it says `Compilation failed`, the game and LuaCs versions probably don't match.
 
@@ -90,7 +90,8 @@ unknown elements and attributes.
 **Back to 2.20.7** if something new in 2.21 misbehaves: `cwp_board legacy` in the console puts all of it back for
 this round, the 2.21.3 fixes and the 2.21.1/2.21.2 hotfixes that have a switch included. For good, use the switch of that part (the notes under `======== 2.21.0 ========`
 and `======== 2.21.3 ========` list them; a 2.21.3 fix is an attribute of `<HandoverFixes>`, `<DamageFixes>`,
-`<KnowingFixes>`, `<CareFixes>`, `<MindFixes>` or `<StationFixes>`, `false` = 2.21.0); for the work board itself:
+`<KnowingFixes>`, `<CareFixes>`, `<MindFixes>` or `<StationFixes>`, `false` = 2.21.0; the fire coordination and the
+combat loadout are attributes of `<CombatFixes>` and `<GearFixes>`, `false` = 2.21.2); for the work board itself:
 
 ```xml
 <Board mode="off" />

@@ -76,7 +76,8 @@ CWP does nothing). Specific checks:
 
 | Mod | Result |
 | --- | --- |
-| Enhanced Armaments | Ammo written as `tags=` read correctly since 2.8.0; weapons chosen by ammo supply. |
+| Enhanced Armaments | Ammo written as `tags=` read correctly since 2.8.0; weapons chosen by ammo supply. Its vests and rigs (also holdable in both hands, outer slot only, no `Any` slot) are rated by their worn slot for the 2.21.3 combat loadout only; the everyday swaps still leave them alone, so a vest put on for a fight is changed back by the combat loadout, also in the next round (item tag `cwpcombatgear`). Its `cbrnsuit` protection needs a sealed mask with a hazmat uniform or a three-slot suit, so 2.21.3 doesn't swap protective wear for radiation or Ignis Latex. Checked from its XML (workshop 2764968387), not in play. |
+| Home & Harbor (DLC) | The attack subs (the loan sharks of "deeply in debt", the coalition and separatist attacks) spawn their crew as Team2, which vanilla's `IsOnPlayerTeam` counts as a player team; since 2.21.2 CWP asks `OnOurTeam()` (the main sub's team), so they are enemies: armed hostiles for the fire coordination, threats for the watch and the turrets. The 2.21.3 combat loadout starts on such a craft's approach only once its crew is a tracked contact; a craft within 30 m with hostiles nobody tracks is reported (【戰備】 "敵船沒被追蹤到", monitor M-B10). Not yet seen in a round. |
 | Improved Husks | Overrides `huskinfection`; CWP's husk logic works by identifier and resistance, unaffected. |
 | Medkits Assorted | Its kits fit in pockets; CWP's pocket logic uses any container. |
 | PerformanceEnhancement | Client-only; no effect on the server where CWP runs. In single player don't enable its "skip off-screen character updates" options (bots off screen would act less often). |
@@ -141,6 +142,13 @@ What can differ from sub to sub:
 - The 2.21.0 work board, personalities, reactor warden, far fire and CPR runner, and the 2.21.3 fixes, have not been
   run in the game yet. `cwp_board legacy` turns all of it back to 2.20.7 for the round if it clashes with another mod (with the
   2.21.1/2.21.2 hotfixes that have a switch).
+- The 2.21.3 fire coordination patches `AIObjectiveCombat` (`Attack`, `Act`, `Engage`, `GetPriority`); a mod that
+  changes the combat AI, adds its own melee logic or gives non-combat jobs weapons may disagree with it. `<CombatFixes>`
+  attributes set to `false` give 2.21.2's behaviour.
+- The 2.21.3 combat loadout reads modded armour by its damage modifiers, speed and skill effects: a cursed item or one
+  slower than `combatslow` over the whole body is never picked, several-slot suits are left alone, and an item whose
+  effect depends on its condition is scaled by it. A locked armour cabinet is skipped. The `[CWP 裝備] 評分掃描` line of
+  `cwp_board check` lists how every wearable of your mods was classified.
 - The 2.21.3 fire clock recognises an item that explodes in a fire by its content (an `OnFire` status effect with an
   `Explosion`), so a modded explosive counts if it is built the vanilla way; `cwp_board check` lists welding fuel and the
   oxygen tank as a sanity check.

@@ -62,7 +62,7 @@
 - **手動安裝**：把 `CrewWorkPriorities` 複製到 `Barotrauma/LocalMods/`，再啟用。更新時請**先移除舊資料夾**
   （如果改過 `priorities.xml`，記得先備份）。如果留下舊的原始檔，模組會無法載入。
 
-**怎麼確認安裝成功？** 遊戲啟動時，主控台會顯示 `[CWP] 已載入設定 … 82/83 段模組設定、0 個警告`（少的那一段是已經停用的 `<HomePort>`）。第一回合開始後，
+**怎麼確認安裝成功？** 遊戲啟動時，主控台會顯示 `[CWP] 已載入設定 … 84/85 段模組設定、0 個警告`（少的那一段是已經停用的 `<HomePort>`）。第一回合開始後，
 `[CWP 相容]` 會列出改到相同方法的其他模組。如果兩行都沒有，表示 LuaCs 沒有啟用，或沒有允許執行 C#。
 如果出現 `Compilation failed`，通常是遊戲和 LuaCs 的版本不合。
 
@@ -81,7 +81,8 @@
 
 **回到 2.20.7**：2.21 新的部分不對勁時，在主控台打 `cwp_board legacy`，本回合全部回到 2.20.7，2.21.3 的修正和 2.21.1／2.21.2 有開關的 hotfix 也一起關。要一直關掉，
 就用那一部分自己的開關（`======== 2.21.0 ========` 和 `======== 2.21.3 ========` 底下的說明都有列；2.21.3 的修正是 `<HandoverFixes>`、
-`<DamageFixes>`、`<KnowingFixes>`、`<CareFixes>`、`<MindFixes>`、`<StationFixes>` 的屬性，`false`＝2.21.0）；工作板本身：
+`<DamageFixes>`、`<KnowingFixes>`、`<CareFixes>`、`<MindFixes>`、`<StationFixes>` 的屬性，`false`＝2.21.0；開火協同和戰備換裝是
+`<CombatFixes>`、`<GearFixes>` 的屬性，`false`＝2.21.2）；工作板本身：
 
 ```xml
 <Board mode="off" />

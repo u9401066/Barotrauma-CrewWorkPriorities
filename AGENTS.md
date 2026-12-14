@@ -30,7 +30,10 @@ Since 2.21.3 a round also reports its outcome (`[CWP 回合]`, `[CWP RESULT]`, `
 - **`Domain` is pure:** plain values only, no game type, no clock or chance (the time is a parameter), no mutable static
   state. `inspect structure` and lint R13 check it.
 - **Our team is `OnOurTeam()`:** vanilla's `IsOnPlayerTeam` is also true for Team2, the crew of Home & Harbor's attack
-  subs. Only `Foundation/Configuration/OurTeam.cs` reads it; lint R14 fails anywhere else (2.21.2/2.21.3).
+  subs. Only `Foundation/Configuration/OurTeam.cs` reads it; lint R14 fails anywhere else (2.21.2/2.21.3). Ask
+  `c.OnOurTeam()` for "crew", "friend" and "not a threat" alike, also in code merged from a branch older than 2.21.2
+  (the 2.21.3 merge found two such places); a Team2 human aboard is a hostile, and a dev scenario that needs an enemy
+  human spawns it on `CharacterTeamType.Team2`.
 - **One writer per contested state (2.21.3):** `AIObjectiveCombat.Mode` is written only by `CloseCombat.StandAside.cs` and
   `Casualty.cs` (lint R15); `Outfit.PutOn`/`Outfit.TakeOffInto` are called only by `AIObjectiveChangeClothes.cs` and
   `CombatGear.Restore.cs` (lint R16).
@@ -89,6 +92,8 @@ Since 2.21.3 a round also reports its outcome (`[CWP 回合]`, `[CWP RESULT]`, `
 - **On a server without players, bots use simple physics** unless the test harness turns that off. Always check its
   `簡化物理 N 個` line.
 - **One run proves little.** Compare with an `off` control in the same round, and repeat runs when comparing versions.
+  2.21.3's one test-server run is `cwp:scenario tangle gear` then `cwp:scenario tangle off`
+  ([commands and pass rules](docs/TESTING.md#the-tangle-scenario-2213)).
 - **Report honestly:** what you tested, how often, and what you didn't test.
 - **Scripts with backslashes:** don't write them through a shell heredoc. Escape sequences such as `\b` can end up as control
   characters. Write the file directly.
