@@ -213,6 +213,23 @@ one owner on that question.
 - **Open offers are read-only.** `WorkOffer.Advisory` (key slot `WorkKey.OpenSlot`) puts damage-control threats and
   fires nobody was sent to on the feed for the backlog and the clock watch; the clearing skips them and `Leases.Ask` /
   `Award` refuse them ("只供檢視"). `WorkOffer.Floor` keeps a clockless repair or door job undeclinable.
+- **Clocks are real or estimated, never invented.** With `realclocks` a repair or door job carries the owner's own clock
+  (∞ when nothing runs out) plus `WorkOffer.Floor`, which keeps it undeclinable and lets it skip a holder's minimum
+  tenure (`LeaseRules.SkipsTenure`) without making it Critical. A fire's clock is a proxy: `Domain/Fire/FireClock.cs`
+  (pure: the distance ÷ vanilla's flame growth per side, clamped to 10 s … `fireclockmax`) fed by
+  `FireFighting.Clock` with the nearest open gap, exploding item, burnable critical device or person not fighting the
+  fire; `FireFighting.ClockFor(room)` is the one value the fire team, the fire doors and the open offer use.
+- **Who carries a piece of work is one rule.** `Board/Feed/OpenWork.cs` says whether an offer is carried (a lease of the
+  same work, a bot whose vanilla objective aims at it, a player seen on it). The backlog and the clock watch both ask it,
+  so "人手不足" and 【時鐘沒人扛】 never disagree about the same offer.
+- **Knowledge still travels only by telling.** An awareness event that really went over the radio is marked `Radioed`;
+  `Awareness.CatchUp` gives it to a crewmate who comes to, puts the headset back on or comes back in range, through the
+  same `Receives` test as the broadcast (headset worn, vanilla's `CanReceive`). The sub alert (`SubAlert.Tell`) is a
+  broadcast too: its speaker and every receiver learn its facts. The alert only carries what a crewmate knows (breaches,
+  fires, boarders) and the downed from the truth, so it never makes the crew omniscient.
+- **Cover follows the work it protects.** A cover offer copies the protected work's class and clock (`coverclass`), so
+  cover for a rescue is a life the minds can't refuse, while the clearing never takes a cover bot off a patient, ship
+  work, a gun, the helm, the watch, standby or a warden's reactor.
 
 ## Calls from a lower to an upper layer
 

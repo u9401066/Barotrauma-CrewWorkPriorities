@@ -174,6 +174,17 @@ WorldState.Refresh（每秒一次）→ Refreshed：DamageControl、SealGuard、
   到達看門狗和缺席預算；因為卡住而交出的人，30 秒內有別人能做就不會再拿到同一件事。
 - **開放工作只供檢視**：`WorkOffer.Advisory`（key 的 slot 是 `WorkKey.OpenSlot`）把沒派到人的損管威脅和火掛上待辦，給人手不足和時鐘監看看；
   指派會跳過，`Leases.Ask`／`Award` 會拒絕（「只供檢視」）。`WorkOffer.Floor` 讓沒有時鐘的修理、關門照樣不能被拒絕。
+- **時鐘是真的或估的，不是編的**：`realclocks` 開時，修理和關門帶擁有者自己的時鐘（沒有東西會用完就是 ∞），加上 `WorkOffer.Floor`：
+  不能被拒絕，也可以略過「剛接手」的最短任期（`LeaseRules.SkipsTenure`），但不會因此變成 Critical。火的時鐘是代理值：`Domain/Fire/FireClock.cs`
+  （純函式：距離 ÷ 原版火焰每側的成長速度，限制在 10 秒到 `fireclockmax`），由 `FireFighting.Clock` 餵進最近的開著的門縫、
+  會爆的物品、會燒的關鍵裝置和沒在滅火的人；`FireFighting.ClockFor(房間)` 是滅火隊、防火門和開放工作共用的那一個值。
+- **誰在做一件工作只有一條規則**：`Board/Feed/OpenWork.cs` 判斷一件工作有沒有人扛（同一件工作的租約、原版目標對著它的 bot、看得到在做的玩家）。
+  人手不足和時鐘監看都問它，所以「人手不足」和【時鐘沒人扛】對同一件工作不會說法不同。
+- **消息仍然只靠「告知」傳**：真的經過無線電的感知事件標成 `Radioed`；`Awareness.CatchUp` 在船員醒來、重新戴上耳機或回到範圍時補給他，
+  判斷和廣播一樣用 `Receives`（戴著耳機、原版的 `CanReceive`）。船況通報（`SubAlert.Tell`）也算廣播：說話的人和收到的人都記下它的內容。
+  通報只帶船員已經知道的事（破洞、火、入侵者），倒地的人照實點名，所以不會讓船員變成全知。
+- **掩護跟著被保護的工作**：掩護的工作複製被保護工作的類別和時鐘（`coverclass`），所以為救人求的掩護是心智不能拒絕的人命；
+  指派也不會把掩護的人從傷患、船務、砲位、駕駛、值班、待命或顧爐的反應爐拉走。
 
 ## 下層呼叫上層
 

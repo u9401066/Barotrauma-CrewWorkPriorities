@@ -19,6 +19,8 @@ There are no unit tests. Use the checks above, the read-only checks in a real ro
 ([`cwp_board check`](docs/TESTING.md#in-your-own-round-cwp_board-check-2210)) and the
 [scenarios on a test server](docs/TESTING.md#live-tests). Never write a test that restates the code's own logic: a check
 compares two independent paths or reads what really happened in the round, and a check that can't fail is removed.
+Since 2.21.1 a round also reports its outcome (`[CWP 回合]`, `[CWP RESULT]`, `[CWP 稽核]`;
+[how to read them](docs/TESTING.md#the-round-report-and-the-audit-2211)); `tools/digest.py <log>` summarises a pasted log.
 
 ## Rules
 
@@ -39,7 +41,13 @@ compares two independent paths or reads what really happened in the round, and a
   work nobody else can do; floors are enforced where grants happen, not inside the mind.
 - **Off means the previous version.** Every new behaviour sits behind `WorkBoard.IsOn(kind)` or its own setting, with the
   old path kept; board code in an owner runs inside `WorkBoard.Guard(kind, board, legacy)`. Every new switch is a field
-  that `App/BoardKinds.Legacy.cs` sets for `cwp_board legacy`.
+  that `App/BoardKinds.Legacy.cs` sets for `cwp_board legacy`. A fix to existing behaviour (since 2.21.1) is a switch in
+  `Foundation/Configuration/Fixes.<Area>.cs` (`Fixes.X.On`, false in a legacy round by itself), written with its zh-TW
+  note on its element in `priorities.xml` (the live check fails otherwise) and listed in the round-start line.
+- **Monitors only read and always name the mechanism.** Report anomalies, counts and samples through `Audit`
+  (`Foundation/Diagnostics`), never through a private console line; every audit or monitor line names the mechanism that
+  acted (`Audit.Mechanism`), so a problem can be attributed, and a monitor reports what it looked at and its inputs
+  (`Audit.Watched`). When a monitor fires wrongly, fix its threshold or its input; don't remove it.
 - **No `SortObjectives()` call anywhere,** and never change an objective list from code `WorldState.Refresh` can reach.
   Queue the change for `WorkBoard.Apply` (a kind spec's callbacks), and set `HumanAIController.SortTimer = 0` to re-rank.
 - **Features** register themselves in `Register()` and are listed in `App/ModuleList.cs`. The order matters, so don't
@@ -62,6 +70,8 @@ compares two independent paths or reads what really happened in the round, and a
 - `install-to-game.ps1` replaces the mod the user plays with. Ask first, and make sure the game is closed.
 - **Live tests:** only with the game closed. Back up the settings and saves first, use sandbox mode, never load or
   continue a campaign, and restore everything afterwards. The steps are in [TESTING](docs/TESTING.md#live-tests).
+- **The repository is public.** A log cut committed as a sample (`tools/samples/`) is de-identified first: players
+  `Player1…`, bots and NPCs `Bot1…`; no paths with user names.
 - **Don't commit, push or publish** unless asked to. Only the user can upload to the Steam Workshop, from inside the
   game ([steps](workshop/README.md)).
 

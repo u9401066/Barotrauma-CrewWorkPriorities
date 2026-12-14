@@ -1,3 +1,13 @@
+2.21.1
+- A bot that can't get to its task says "我過不去那邊，換人吧。" and another one goes; fetching a suit or a tool, or being sent to something more urgent, doesn't count as stuck.
+- Small crews hardly refuse any more, and a refusal gives the bot's own reason instead of naming someone else.
+- Fires are ranked by how soon they reach an open door, something explosive, a critical device or a person; routine repairs and doors no longer act as if the ship had 60 s left.
+- Bots catch up on radio news after coming to or putting the headset back on, and the sub alert you hear outside also tells the bots who receive it.
+- Surgery no longer stops when the patient slides off the bed; the reactor warden leaves to operate only to save a life and says who has the reactor.
+- Gunners suit up by their own walk to the suit, keep facing a lost sonar contact for 60 s, and nobody stows an extinguisher mid-fire. Fewer restock hitches.
+- Every round ends with a short report in the console ([CWP 回合] lines and one [CWP RESULT] line); [CWP 稽核] lines name the mechanism when something went wrong. Please paste them when you report.
+- Every fix has its own switch; cwp_board legacy still puts the whole round back to 2.20.7. Not tested in the game yet; please report from play.
+
 2.21.0
 - The crew work board: features publish their work, and each task goes to one bot as a lease that is watched; a bot that stops doing it is replaced after a few seconds, and every hand-over is logged. New command: cwp_board (who, why, log, check).
 - Players count as hands but are never assigned: bots leave your seat alone, and damage control sends one less to the breach you weld.

@@ -94,23 +94,44 @@ orange `[CWP 稽核]【…】` lines, each once per round and each naming the me
 | Line | When |
 | --- | --- |
 | 【時鐘沒人扛】 | A running loss clock (a Critical or Floor task on the board, or a damage-control threat within the dispatch's horizon) has nobody on it: no lease on it or its target, no dispatch duty, no bot whose work aims at it, no player seen on it, for longer than the class's park and expire time + 5 s, or (after 3 s) its time left is shorter than the nearest idle bot's walk + 15 s |
-| 【失手】 | A crew member died, a reactor with a load ran out of fuel, or a dry room went over half full: who was idle then (idle = a conscious bot aboard, no order, nothing or vanilla's idle as its objective) |
+| 【失手】 | A crew member died, a reactor with a load ran out of fuel, or a dry room went over half full: who was idle then (idle = a conscious bot aboard with nothing or vanilla's idle as its objective; one idle under an order is listed apart, "Bot2（有命令）", and isn't the "nearest idle" of 【時鐘沒人扛】) |
 | 【傷亡】 | A death (with the first-aid owner's evidence when it had the patient) or someone going down: cause, room, suit, what they were doing, leases, orders |
 | 【命令】 | 10 s after a player's order the bot's current objective still isn't it |
 | 【重複】 | A bot and a player on the same breach or patient for more than 5 s |
 | 【例外】 | The first exception of each call site (`[CWP 例外]` prints the first three of a site with the top of the stack, then every 100th) |
+| 【不一致】 | Two parts of CWP disagree: the roster against the 2.20.7 free test it replaced, a speaker against the schedule |
+| 【影子】 | What a switch that is off, or a rule kept for 2.21.2, would have done: the watchdog with `watchdog="false"`, a stuck holder nobody could replace ("卡住但沒人可換") |
+| 【手術中止】 | A surgery stopped: why, and how far the patient was from the bed |
 
-Every monitor also counts what it looked at; one that looked at nothing for a whole round is reported as
-"看了 0 件（資料可能接錯）". The first time a line fires, compare it with the trace and tune the threshold; don't remove the
+Every monitor also counts what it looked at and how much input it had. In the `稽核` line, "本回合沒有對象" is a calm
+round (no threat, no patient); "看了 0 件（輸入 N 件，資料可能接錯）" means there was input but the monitor looked at none of
+it, which is a wiring fault to report. The first time a line fires, compare it with the trace and tune the threshold; don't remove the
 monitor. `<Audit lines="all">` also prints the counters as they change, `lines="off"` only the round report
 (`cwp_status` shows the audit's round either way), `enabled="false"` turns it all off.
 
 To read a long log, run `python -I tools/digest.py <log>` (see `tools/README.md`): at most 80 lines, per round.
 
+### Lines to look for in the first 2.21.1 rounds
+
+Each 2.21.1 fix leaves a trace in the log, so a round shows whether it acted and which mechanism did:
+
+| Fix (switch) | Look for |
+| --- | --- |
+| Arrival watchdog (`watchdog`) | `[CWP 交班] <task>：<bot> 卡住：前往 N 秒（預估 N 秒、上限 N 秒），N 秒沒有更近（…）→ 交出｜原因：卡住沒進展`, the radio line "我過不去那邊，換人吧。", or "卡住但沒人可換（照做，不交出）"; the counts line `到達÷預估 中位 … 最大 …` (how far off the ETA is) and `繞路不算卡住：…` |
+| End causes, absence budget (`endcause`, `budget`) | `[CWP 交班] …｜原因：沒出發／卡住沒進展／去做原版認為更急的／反射動作（逃生、自救）／玩家命令／規則不讓做…`; counts `結束原因：…`, `斷斷續續（不算他的錯，不交出：…）` |
+| Fire clock (`fireclock`) | `[CWP 火災] <room> 火寬 N px，代理時鐘 N 秒（<what it reaches>）` |
+| Fire team, open offers (`teamleased`, `openoffers`) | counts `被拒等損管放手`, `被拒換人（損管更急）`; 【時鐘沒人扛】 naming 損管派工 or "（損管未啟動）" |
+| Radio catch-up, sub alert (`catchup`, `alerttell`) | `[CWP 感知] <name> 醒來，從無線電得知 …` / `回到無線電上，補聽到 …`; `[CWP 感知] 船況通報：<speaker> 告知 N 人：…` (with "（通報靜音，仍經無線電告知）" when the chat line is muted) |
+| Surgery (`surgeryroster`, `bedrange`) | "先去開刀，反應爐交給 X。"; 【手術中止】 with the distance from the bed |
+| Backlog speaker (`backlogspeaker`, `backlogall`) | "人手不足！…" from a free bot; "我要晚 N 秒才到得了，誰比較近？" |
+| Warden (shadow only) | `[CWP 燃料] 影子：Level 1 破洞時會讓路（剩 N 秒；乾艙破洞 N 處；顧爐 X；…）` — behaviour unchanged |
+| Restock (`perf`) | `[CWP 效能]` without the 47–165 ms `補貨` spikes; `perf_max` in `[CWP RESULT]` |
+
 **The server gate was waived.** The 2.21.0 plan had a 10 h server baseline before release; by the user's testing rule
 (no long test-server suites, no tests that restate logic) it was replaced by these checks in the user's own rounds.
 2.21.0 goes out after check-all and a review of every package; **nothing of it has run in the game or on a server
-yet**, and none of the checks above has run in a round.
+yet**, and none of the checks above has run in a round. 2.21.1 follows the same rule: five packages, an integration and
+two review rounds, all through check-all; its round report and audit are the first real data on how the board behaves.
 
 ## Checking a refactoring
 

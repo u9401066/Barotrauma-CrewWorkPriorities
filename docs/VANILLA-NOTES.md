@@ -116,6 +116,12 @@ To read a class yourself: `ilspycmd -t Barotrauma.AIObjectiveGoTo DedicatedServe
   `SortObjectives` prefix; to re-rank now, set `HumanAIController.SortTimer = 0`.
 - **`AIObjective.OnDeselected`** runs when the current objective changes (a reflex, an order, a higher priority), from
   `AIObjectiveManager`; the warden uses it to swap a rod before it walks away.
+- **An objective's `Selected`, `Deselected`, `Completed` and `Abandoned` events fire once** (`AIObjective`): vanilla
+  clears the subscribers right after raising each one, so a listener has to subscribe again (2.21.1's leases do it once a
+  second, outside vanilla's loops). They are raised inside `GetCurrentObjective`, `SortSubObjectives` and the
+  `IsCompleted`/`Abandon` setters, so a handler must not change objective lists. `AIObjectiveManager` sets the new
+  `CurrentObjective` before it calls `OnDeselected`/`OnSelected`: in a `Deselected` handler, `CurrentObjective` is
+  already what replaced it.
 
 ## Position, movement and doors
 
@@ -181,6 +187,9 @@ To read a class yourself: `ilspycmd -t Barotrauma.AIObjectiveGoTo DedicatedServe
   charges; CWP's fields of fire use a cone instead.
 - **Turret reach is `AIRange`:** 3500 px (35 m) by default, 2000 for the depth charge tube. That's where bots fire;
   the sonar sees much farther (about 100 m), so a contact on the sonar is usually far out of reach.
+- **Some creatures never show on the sonar** (`CharacterParams.HideInSonar`). 2.21.1 doesn't count them as "seen on the
+  sonar" (`<StationFixes sonarhide>`); the periscope, sight and hearing still see them. Only the member was checked (by
+  reflection and the binding check): vanilla's `Sonar` wasn't in the decompiled set.
 - **`AIRange` is neither saved nor synced** (`IsPropertySaveable.No`, not `[Editable]`): a change lives in memory only.
   Every other reader (battle stations, `WorldState.Threats` at `AIRange × 1.1`, the threat survey) sees whatever it is
   at that moment, so far fire raises it only inside one `CrewAIOperate` call and sets it back in a postfix and a
@@ -469,6 +478,9 @@ Checked against 1.15.34.1 for the emergency repair core (2.18.0).
   of the way along where it points, up to what the ray hits, so flames behind the sprayer aren't touched.
 - **A fire spreads only through an open gap its body overlaps** (`FireSource.TrySpreadToNearbyHulls`): every 5 s, 15 %
   per such gap, a new flame 20 px into the next room. A shut door stops it; its reach still burns through an open one.
+- **A flame grows 10 px a second on each side** at full oxygen (`FireSource.Update`), and burns items within
+  √(its width) × 10 px (`DamageItems`), skipping items in a fireproof container. 2.21.1's fire clock is the distance to the
+  nearest open gap, exploding item, burnable critical device or person, divided by that growth.
 - **`DialogFindExtinguisher` is said with a 2 s delay** when the bot starts fetching an extinguisher
   (`AIObjectiveExtinguishFire`), so "得找個滅火器！" in the log comes 2 s after the fetch began, not when it sprays.
 - **Every burning rod loses the same amount** (`ReactorBase`): each rod tagged `reactorfuel` with condition above 0

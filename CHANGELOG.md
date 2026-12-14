@@ -4,15 +4,67 @@ All notable changes. Versions before 2.6.0 targeted Barotrauma 1.13; from 2.6.0 
 plugin. The in-game documentation (`priorities.xml`, Traditional Chinese) has the full notes per version.
 [繁體中文](CHANGELOG.zh-TW.md)
 
-## [2.21.1] - Unreleased
+## [2.21.1] - 2026-12-09
 
-Fixes for what 2.21.0's work board got wrong, and a round record that says which mechanism decided and how it ended. No
-new feature. Every behaviour fix has its own switch (true = the fix, false = 2.21.0), all on by default, and
-**`cwp_board legacy` still puts the whole round back to 2.20.7**, the 2.21.1 fixes included. The line "一群廢物，我去啦。"
-is unchanged.
+Fixes for what 2.21.0's work board got wrong, a fire clock and real clocks for repairs and doors, and a round record that
+says which mechanism decided and how the round ended. No new feature. Every behaviour fix has its own switch (true = the
+fix, false = 2.21.0), all on by default, and **`cwp_board legacy` still puts the whole round back to 2.20.7**, the
+2.21.1 fixes included. The line "一群廢物，我去啦。" is unchanged.
 
 **Tested: no.** Five packages and an integration, each through check-all (four builds, binding check, 112 patches,
-structure, lint, XML, the digest self-test) and a review. Nothing was run in the game or on a server.
+structure, lint, XML, the digest self-test), then two review rounds on the whole (30 and 23 findings, all fixed or
+answered). Nothing was run in the game or on a server.
+
+### What you notice first
+- **A bot that can't get there says so, and another one goes.** A holder that has walked three times its estimate
+  (+ 10 s) and hasn't got closer for 10 s says "我過不去那邊，換人吧。", the task goes to someone else, and it doesn't get
+  that task back for 30 s. Fetching a suit or a tool for the work, or being sent by vanilla to something more urgent,
+  doesn't count as stuck; a bot nobody could replace keeps the task (one shadow line).
+- **Small crews hardly refuse, and refusals don't name anyone.** With three bots the crew almost never refuses (the
+  shaken, exhausted and stress thresholds scale with the strength); a refusal gives the bot's own reason instead of
+  guessing "[who] 可以去"; "怪" is now "敵人".
+- **Fires by how fast they turn bad.** A fire close to an open gap, something that explodes, a critical device or a
+  person is urgent; a small fire in an empty room behind shut doors can wait (`[CWP 火災]` says how its clock was
+  estimated). A routine repair or door job no longer acts as if the ship had 60 s left: still never refused, but it no
+  longer pulls a bot off work with a real clock.
+- **The radio catches up.** A bot that comes to, puts its headset back on or comes back in range learns what was said on
+  the radio meanwhile. While you are outside or at a station, the sub alert you hear also tells every bot that receives
+  it; you hear the same as in 2.21.0.
+- **"人手不足" comes from someone it is true of:** a free bot aboard with no order, now also on crews of more than six;
+  "我要晚 N 秒才到得了，誰比較近？" from the bot that will be late; "我先放著" only when new critical work comes in.
+- **Care:** a patient sliding out of the bed's reach during surgery gets 6 s and is pulled back instead of the operation
+  stopping after 3 s; the reactor warden leaves to operate only to save a life and says "先去開刀，反應爐交給 X。"; a bot
+  that fled a fire or followed your order is no longer put on the 20 s "took it and didn't come" back-off.
+- **Stations:** a seated gunner puts the suit on by its own walk to the suit + 20 s instead of a fixed 90 s, and at once
+  when the suit's room or the way there is running out of time; the gunners keep facing where a sonar contact was for
+  60 s; an extinguisher is no longer put away while its bot is still fighting the fire.
+- **Fewer hitches** from the restock's whole-sub scans (47–165 ms in the 2.20.7 log).
+- **A round report in the console:** one light-green line when the round starts (version, sub, crew, every switch) and a
+  short report when it ends; during the round a red or orange `[CWP 稽核]【…】` line only when something went wrong,
+  naming the mechanism that acted.
+
+### After a round: what to paste
+At the end of every round CWP prints, in light green:
+
+```text
+[CWP 回合] 開始：CWP 2.21.1｜船 …｜bot 4、玩家 1｜工作板 …｜心智 強度 0.20｜2.21.1 修正：交班 結束原因 開、…
+[CWP 回合] 結束：CWP 2.21.1｜船 …｜長 42 分 10 秒｜bot 4、玩家 1
+[CWP 回合] 自檢：2.21 檢查：通過 84、沒對象 1（遠射）、失敗 0
+[CWP 回合] 傷亡：死亡 0（沒有）｜倒下 1 次｜記錄的損失 0
+[CWP 回合] 例外：沒有
+[CWP 回合] 稽核：沒有異常｜監看：時鐘監看 看了 2400 件、…
+[CWP 回合] 報告：…
+[CWP 回合] 計數：交班：到達÷預估 中位 1.30 最大 2.90（14 筆）｜…
+[CWP 回合] 效能：單次最長 12.3 毫秒（…）｜…
+[CWP RESULT] v=2.21.1 lc_fail=0 lc_none=1 lost=0 exc=0 perf_max=12.3@schedule audit=0
+```
+
+The first line comes when the round starts, the rest when it ends. Paste the `[CWP 回合] 開始` line, the block from
+`[CWP 回合] 結束` to `[CWP RESULT]`, and any `[CWP 稽核]` and `[CWP 例外]` lines of the round. For a long log, `python -I tools/digest.py <log>` prints the same per round in at most 80 lines. How to read the last line:
+`lc_fail` failed live checks (the red `[CWP 自檢]` lines name them; −1 = the check didn't run), `lc_none` parts with
+nothing to check this round, `lost` deaths and losses recorded, `exc` exceptions CWP caught, `perf_max` the longest single
+call in ms and its part, `audit` anomaly lines; ` legacy=1` at the end means the round ran `cwp_board legacy`. A monitor
+listed as "看了 0 件（輸入 N 件，資料可能接錯）" had input but looked at nothing: please report it.
 
 ### Added / changed
 - **Audit and round report** (new `<Audit enabled lines>`, read-only): a round-start line (version, sub, bots and
@@ -89,23 +141,51 @@ structure, lint, XML, the digest self-test) and a review. Nothing was run in the
   (`stowfire`). The warden still burns every rod to 0; yielding to a Level-1 breach is only counted (shadow).
 
 ### Switches (old behaviour)
-- Everything at once, for the round: **`cwp_board legacy`** (now also every 2.21.1 fix off).
-- Per fix: the attributes of `<HandoverFixes>`, `<DamageFixes>`, `<KnowingFixes>`, `<CareFixes>`, `<MindFixes>`,
-  `<StationFixes>` = false (2.21.0). The audit: `<Audit lines="off">` (records, prints only the round lines) or
-  `enabled="false"`.
+- Everything at once, for the round: **`cwp_board legacy`** (now also every 2.21.1 fix off; the round-start line says
+  "2.21.1 修正：本回合 legacy，全關" and `[CWP RESULT]` ends with `legacy=1`). The next round reads `priorities.xml` again.
+- Per fix, an attribute set to `false` gives 2.21.0's behaviour (the numbers are the defaults):
+  - `<HandoverFixes endcause budget budgetwindow="60" budgetseconds="20" worthagain watchdog watchfactor="3"
+    watchslack="10" selected backlogall backlogspeaker leftgap="60" claimspecs />` (`watchdog="false"`: measured and
+    written as a shadow line, never handed over)
+  - `<DamageFixes realclocks fireclock fireclockmax="120" teamleased openoffers />`
+  - `<KnowingFixes catchup alerttell parasite stale stalehold="300" />`
+  - `<CareFixes treatbackoff errandlapse surgeryroster lendroster huskroster bedrange />`
+  - `<MindFixes statescale coverclass noguess cjkspace />`
+  - `<StationFixes suitlead gunpost recall contentcache perf track trackseconds="60" sonarhide stowfire />`
+- The audit (new, read-only, never changes what a bot does): `<Audit enabled="true" lines="problems" />`.
+  `lines="all"` also prints every count as it changes, `lines="off"` records and prints only the round lines
+  (`cwp_status` shows the audit either way), `enabled="false"` records nothing and prints no round report.
+- Without a switch: "怪" → "敵人" in the lines, `<Speech mute>` taking the Chinese topic names, the stricter roster check,
+  and the new formats of `[CWP 例外]`, `[CWP 效能]` and the live check's summary.
 
-### Console
+### Console and patches
 `cwp_board check` has a "2.21.1 修正" group (the fire clock's content, the parasite threshold, every switch written in
-`priorities.xml`, a legacy round all off together). New log tags: `[CWP 稽核]`, `[CWP 回合]`, `[CWP RESULT]`, `[CWP 例外]`,
+`priorities.xml`, a legacy round all off together), and its summary counts parts with nothing to check ("沒對象").
+`cwp_board why <name>` and the `[CWP 交班]` lines end with "｜原因：…"; `cwp_board minds` shows what personality cost this
+round; `cwp_status` has an audit line. New log tags: `[CWP 稽核]`, `[CWP 回合]`, `[CWP RESULT]`, `[CWP 例外]`,
 `[CWP 火災]`, `[CWP 感知]`.
 
+**No patch added, removed or moved:** still 112 patches on 86 methods (`tools/patchlist.txt`). The only new contact
+with vanilla is that a lease listens to its objective's own `Selected`, `Deselected`, `Completed` and `Abandoned`
+events (`<HandoverFixes selected>`); the handlers only write fields. Nothing new is written into a save.
+
 ### Known issues
-- Nothing tested in the game. The watchdog's constants (3 × ETA + 10 s, 5 s "near enough"), the fire's proxy clock, the
-  open offers' count and the radio catch-up's frequency need a real round; look at the round report.
+- Nothing tested in the game. The watchdog's constants (3 × ETA + 10 s, 5 s "near enough", 10 s "not closer"), the
+  fire's proxy clock, the open offers' count and how often the radio catch-up fires need a real round; look at the round
+  report (`到達÷預估` in the counts line, `[CWP 火災]`, `[CWP 感知]`).
+- Still not in 2.21.1: the reactor warden yielding to a Level-1 breach is only counted (`[CWP 燃料] 影子：Level 1 破洞時會
+  讓路…`); the warden still burns every rod to 0. Damage control is still decided by the dispatch and the fire teams: the
+  open offers on the board are read-only. No new personality behaviour.
+- The sub alert's fires, breaches and boarders are ones a crewmate already knows; a fire nobody has seen is in neither the
+  alert nor anyone's knowledge, so nobody goes to it until someone sees it (only the downed are named from the truth).
 - With more than `smallcrew` bots an owner-solved offer counts as unstaffed for a moment before its owner asks.
 - Pulling a patient back onto the bed (SelectCharacter + manual steering) is untested; if vanilla lets go, only the 6 s
   grace remains.
 - The surgeon's hand-over line always says "反應爐" (the only tether today).
+- Read from vanilla, not seen in a round: the objective events fire once and are armed again every second; the husk
+  parasite's icon threshold comes from the content (the live check fails below 50 %); the sonar's `HideInSonar` rule
+  was checked only by the member existing (vanilla's `Sonar` wasn't in the decompiled set).
+- The stricter roster check will print a few more "無法解釋" lines in the first rounds; that is expected.
 
 ## [2.21.0] - 2026-12-09
 
