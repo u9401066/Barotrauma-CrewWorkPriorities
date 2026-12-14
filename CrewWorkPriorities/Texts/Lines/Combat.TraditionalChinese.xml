@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.21.3 bot lines (R1: fire coordination when crewmates fight hand to hand). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name] a crewmate, [room] a room. -->
+<infotexts language="Traditional Chinese" nowhitespace="true">
+  <cwpline.combat.standaside>我退開，你打！</cwpline.combat.standaside>
+  <cwpline.combat.callback>[name]，退開！我來打。</cwpline.combat.callback>
+  <cwpline.combat.callback.player>[name]，退後一點，讓我開槍！</cwpline.combat.callback.player>
+  <cwpline.combat.assist>我上去幫[name]！</cwpline.combat.assist>
+  <cwpline.combat.flank>我從[room]那邊打。</cwpline.combat.flank>
+  <cwpline.combat.selfdefence>被纏住了，我自己打！</cwpline.combat.selfdefence>
+</infotexts>
