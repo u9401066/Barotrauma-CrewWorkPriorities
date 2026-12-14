@@ -25,13 +25,9 @@ namespace CrewWorkPriorities
             _ => 0f
         };
 
-        /// <summary>Common threats aboard and how much each matters.</summary>
+        /// <summary>Common threats aboard and how much each matters (2.21.3: read from <see cref="ThreatMix.Everyday"/>, the same values in the same order).</summary>
         private static readonly (string id, float weight)[] ThreatWeights =
-        {
-            ("gunshotwound", 1f), ("bitewounds", 1f), ("lacerations", 1f), ("blunttrauma", 0.8f), ("explosiondamage", 0.6f),
-            ("burn", 0.5f), ("bleeding", 0.5f), ("concussion", 0.3f), ("stun", 0.3f), ("huskinfection", 0.3f),
-            ("radiationsickness", 0.2f), ("acidburn", 0.2f)
-        };
+            Enumerable.Range(0, ThreatMix.Everyday.Count).Select(i => (ThreatMix.Everyday.Id(i), ThreatMix.Everyday.Weight(i))).ToArray();
         private static readonly float ThreatTotal = ThreatWeights.Sum(t => t.weight);
 
         /// <summary>What the prefab is worth when worn (measured once per round).</summary>
@@ -46,7 +42,13 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Measures one item: its slot, protection, pockets, stats and what it does while worn.</summary>
-        private static WearInfo Measure(Item item)
+        private static WearInfo Measure(Item item) => Measure(item, item.AllowedSlots);
+
+        /// <summary>
+        /// Measures one item with the slots it may go in (<see cref="Measure(Item)"/>: every pickable's, as vanilla's
+        /// AllowedSlots; 2.21.3's combat measure: the wearable's own, see <c>CombatInfo</c>).
+        /// </summary>
+        private static WearInfo Measure(Item item, IEnumerable<InvSlotType> allowed)
         {
             var info = new WearInfo();
             var wearable = item.GetComponent<Wearable>();
@@ -65,7 +67,7 @@ namespace CrewWorkPriorities
                 return info;
             }
             // One plain slot only: suits covering several slots stay with whoever handles them.
-            var slots = item.AllowedSlots.Where(s => s != InvSlotType.Any).Distinct().ToList();
+            var slots = allowed.Where(s => s != InvSlotType.Any).Distinct().ToList();
             if (slots.Count != 1 || Array.IndexOf(Slots, slots[0]) < 0 || slots[0] == InvSlotType.Bag) { return info; }
             info.Slot = slots[0];
 
@@ -75,28 +77,167 @@ namespace CrewWorkPriorities
                 var type = AfflictionPrefab.Prefabs.ContainsKey(id) ? AfflictionPrefab.Prefabs[id].AfflictionType : id;
                 return (id, type, t.weight);
             }).ToArray();
-            float coverage = (wearable.limbType ?? Array.Empty<LimbType>()).Distinct().Sum(LimbWeight);
-            var modifiers = wearable.DamageModifiers?.ToList() ?? new List<DamageModifier>();
+            // 2.21.3 (C, critique 16): one table per prefab (ModifiersOf) for the everyday and the combat scores; same arithmetic.
+            var table = ModifiersOf(item.Prefab, wearable);
             float shield = 0f;
-            foreach (var (id, type, weight) in threats)
+            foreach (var (id, _, weight) in threats)
             {
-                float multiplier = 1f;
-                foreach (var modifier in modifiers)
-                {
-                    if (!modifier.MatchesAffliction(id, type)) { continue; }
-                    float sector = MathHelper.Clamp((modifier.ArmorSector.Y - modifier.ArmorSector.X) / 360f, 0f, 1f);
-                    float m = MathHelper.Clamp(modifier.DamageMultiplier * modifier.ProbabilityMultiplier, 0f, 3f);
-                    multiplier *= 1f - (1f - m) * sector;
-                }
-                shield += weight * (1f - multiplier);
+                shield += weight * (1f - table.Multiplier(id));
             }
-            info.Protection = 100f * coverage * shield / ThreatTotal;
+            info.Protection = 100f * table.Coverage * shield / ThreatTotal;
             // 2.21.1: pockets of clothes count like a bag's slots.
             MeasureSlots(info, item);
             AddStats(info, wearable);
             ReadEffects(info, item, wearable);
             return info;
         }
+
+        /// <summary>
+        /// 2.21.3 (C 4.2): a prefab's armour, measured once: how much of the body its sprites cover (<see cref="LimbWeight"/>,
+        /// each limb once) and, per affliction, the product of its matching damage modifiers, each weighted by its sector
+        /// (<c>1 − (1 − m) × sector</c>, <c>m = DamageMultiplier × ProbabilityMultiplier</c> within 0..3). Outfit's everyday
+        /// protection and every combat protection read this one table.
+        /// </summary>
+        internal sealed class ArmourTable
+        {
+            /// <summary>Share of the body covered (sums of <see cref="LimbWeight"/>, 0..1).</summary>
+            public float Coverage;
+            /// <summary>Where it was read: "定義" (the prefab's &lt;Wearable&gt;), "實例" (a live item's component), "" (nothing: no protection).</summary>
+            public string Source = "";
+            /// <summary>The damage modifiers, in the content's order.</summary>
+            public readonly List<DamageModifier> Modifiers = new List<DamageModifier>();
+            /// <summary>Multipliers worked out so far, per affliction identifier.</summary>
+            private readonly Dictionary<Identifier, float> multipliers = new Dictionary<Identifier, float>();
+
+            /// <summary>The coverage-free multiplier on this affliction (1: no protection, below 1: less damage, above 1: more).</summary>
+            public float Multiplier(Identifier id)
+            {
+                if (!multipliers.TryGetValue(id, out float m)) { multipliers[id] = m = MultiplierOf(Modifiers, id); }
+                return m;
+            }
+        }
+
+        /// <summary>The tables measured this round, per prefab.</summary>
+        private static readonly Dictionary<Identifier, ArmourTable> tables = new Dictionary<Identifier, ArmourTable>();
+        /// <summary>The round the rating caches belong to (<see cref="WorldState.RoundStart"/>).</summary>
+        private static double ratingRound = double.NaN;
+
+        /// <summary>
+        /// 2.21.3: the rating caches (tables, combat measures, prefab effects, the fighters' picks, logged notes) start over
+        /// each round without a Reset hook of their own: the content may have changed (a mod update without a restart).
+        /// </summary>
+        private static void RatingRound()
+        {
+            if (ratingRound == WorldState.RoundStart) { return; }
+            ratingRound = WorldState.RoundStart;
+            tables.Clear();
+            types.Clear();
+            ResetThreats();
+            ResetDurability();
+        }
+
+        /// <summary>The armour table of a prefab (cached per round): every affliction of <see cref="ThreatMix.AllIds"/> and any asked later.</summary>
+        internal static ArmourTable ModifiersOf(ItemPrefab prefab) => ModifiersOf(prefab, null);
+
+        /// <summary>
+        /// The table from the prefab's &lt;Wearable&gt; definition (its sprites' limbs and its damage modifiers, read as vanilla's
+        /// Wearable does); a definition the reader can't find (a mod's own component class) falls back to the live
+        /// <paramref name="instance"/>'s component. IC6 (S-WR) checks every live wearable: the table gives the 2.21.2 number.
+        /// </summary>
+        private static ArmourTable ModifiersOf(ItemPrefab prefab, Wearable instance)
+        {
+            RatingRound();
+            if (prefab == null) { return new ArmourTable(); }
+            if (tables.TryGetValue(prefab.Identifier, out var table)) { return table; }
+            table = new ArmourTable();
+            var element = WearableElement(prefab);
+            var limbs = new List<LimbType>();
+            string unreadable = null;
+            if (element != null)
+            {
+                // Review (R3): a definition the reader can't take must not throw on every outfit scan (Measure runs it for
+                // live items): the live component, 2.21.2's own source, stands in; with none, an uncached empty table.
+                try { ReadDefinition(table, element, prefab, limbs); }
+                catch (Exception e) { unreadable = e.GetType().Name; table = new ArmourTable(); limbs.Clear(); }
+            }
+            if (element == null || unreadable != null)
+            {
+                if (instance == null) { return table; }
+                table.Source = unreadable == null ? "實例" : $"實例（定義讀不出：{unreadable}）";
+                limbs.AddRange(instance.limbType ?? Array.Empty<LimbType>());
+                table.Modifiers.AddRange(instance.DamageModifiers ?? Enumerable.Empty<DamageModifier>());
+            }
+            table.Coverage = limbs.Distinct().Sum(LimbWeight);
+            foreach (var id in ThreatMix.AllIds) { table.Multiplier(id.ToIdentifier()); }
+            return tables[prefab.Identifier] = table;
+        }
+
+        /// <summary>The table of a live item (its definition, else its own component: warms the cache for the S-WR sweep).</summary>
+        internal static ArmourTable ModifiersOf(Item item) => ModifiersOf(item?.Prefab, item?.GetComponent<Wearable>());
+
+        /// <summary>Reads a &lt;Wearable&gt; definition as vanilla's Wearable does: each sprite's limb (default Head) and each damage modifier.</summary>
+        private static void ReadDefinition(ArmourTable table, ContentXElement element, ItemPrefab prefab, List<LimbType> limbs)
+        {
+            table.Source = "定義";
+            foreach (var sub in element.Elements())
+            {
+                string name = sub.Name.LocalName.ToLowerInvariant();
+                // Vanilla's ctor stops at a sprite with no texture (it reads nothing after it): so does the table (IC6).
+                if (name == "sprite" && sub.GetAttribute("texture") == null) { return; }
+                if (name == "sprite" && Enum.TryParse(sub.GetAttributeString("limb", "Head"), true, out LimbType limb)) { limbs.Add(limb); }
+                else if (name == "damagemodifier") { table.Modifiers.Add(new DamageModifier(sub, $"{prefab.Name.Value}, Wearable", false)); }
+            }
+        }
+
+        /// <summary>The prefab's &lt;Wearable&gt; element (vanilla matches a component's element by its type name, case ignored), or null.</summary>
+        internal static ContentXElement WearableElement(ItemPrefab prefab) =>
+            prefab?.ConfigElement?.Elements().FirstOrDefault(e => e.Name.LocalName.Equals("Wearable", StringComparison.OrdinalIgnoreCase));
+
+        /// <summary>Affliction types by identifier, as the everyday threats look them up (the affliction's type, else the identifier).</summary>
+        private static readonly Dictionary<Identifier, Identifier> types = new Dictionary<Identifier, Identifier>();
+
+        /// <summary>The product of the matching modifiers on one affliction, each weighted by its sector (2.21.1's arithmetic).</summary>
+        private static float MultiplierOf(List<DamageModifier> modifiers, Identifier id)
+        {
+            if (!types.TryGetValue(id, out var type))
+            {
+                types[id] = type = AfflictionPrefab.Prefabs.ContainsKey(id) ? AfflictionPrefab.Prefabs[id].AfflictionType : id;
+            }
+            float multiplier = 1f;
+            foreach (var modifier in modifiers)
+            {
+                if (!modifier.MatchesAffliction(id, type)) { continue; }
+                float sector = MathHelper.Clamp((modifier.ArmorSector.Y - modifier.ArmorSector.X) / 360f, 0f, 1f);
+                float m = MathHelper.Clamp(modifier.DamageMultiplier * modifier.ProbabilityMultiplier, 0f, 3f);
+                multiplier *= 1f - (1f - m) * sector;
+            }
+            return multiplier;
+        }
+
+        /// <summary>
+        /// Protection 0-100 against a mix from a table: <c>100 × coverage × Σ w (1 − m) / Σ w</c>, in the mix's order (the
+        /// everyday mix gives Outfit's number). Negative when the item makes the mix's threats worse; 0 for an empty mix.
+        /// </summary>
+        internal static float ProtectionOf(ArmourTable table, ThreatMix mix)
+        {
+            float total = mix.Total;
+            if (table == null || !(total > 0f)) { return 0f; }
+            float shield = 0f;
+            for (int i = 0; i < mix.Count; i++) { shield += mix.Weight(i) * (1f - table.Multiplier(mix.Id(i).ToIdentifier())); }
+            return 100f * table.Coverage * shield / total;
+        }
+
+        /// <summary>How much of the body a limb stands for (for the S-WR identity check's 2.21.2 formula).</summary>
+        internal static float LimbShare(LimbType limb) => LimbWeight(limb);
+
+        /// <summary>Outfit's everyday protection of an item (0-100; 0 for what Outfit doesn't handle).</summary>
+        internal static float Protection(Item item) => item == null ? 0f : Info(item).Protection;
+
+        /// <summary>The slot Outfit swaps the item in during peace (None: not Outfit's).</summary>
+        internal static InvSlotType EverydaySlot(Item item) => item == null ? InvSlotType.None : Info(item).Slot;
+
+        /// <summary>What the item is worth to this bot in peace (Outfit's score; the S-WR sweep's reference role).</summary>
+        internal static float EverydayScore(Character character, Item item) => character == null || item == null ? 0f : Score(character, item, Info(item));
 
         /// <summary>The wearable's stat values, sorted by what they are good for; skill bonuses as skills.</summary>
         private static void AddStats(WearInfo info, Wearable wearable)
