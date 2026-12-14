@@ -44,32 +44,71 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// S-GE 2: on the real chart, a room on the shortest way between two others is "on the route" (PathAvoids false with an
-        /// intruder there), and a room off it is not (true).
+        /// S-GE 2 (review: chosen by the sub's gaps, not by the walk sums the rule itself adds): for rooms m through which two
+        /// of its neighbours only meet (every way between them crosses m, one gap to each), an intruder standing between those
+        /// two gaps must be "on the route" by the real chart's walks (PathAvoids false). Fails when the chart's walks disagree
+        /// with the sub's doors (a room missing, an unknown or infinite walk), which would let a bot walk past an intruder.
         /// </summary>
         private static void GearRoute()
         {
             var main = Submarine.MainSub;
             var rooms = Hull.HullList.Where(h => h.Submarine == main && !h.Removed).ToList();
             if (rooms.Count < 4) { return; }
-            float W(Hull a, Hull b) => CombatGear.Walk(a.WorldPosition, a, b.WorldPosition, b);
-            foreach (var b in rooms)
+            int tried = 0;
+            var bad = new List<string>();
+            foreach (var m in rooms)
             {
-                foreach (var a in rooms)
+                // m's single gaps to each neighbour (a neighbour reached by two gaps is left out: the best pair isn't known here).
+                var single = m.ConnectedGaps.Where(g => g.linkedTo.Count == 2).Select(g => (Gap: g, Other: g.linkedTo.OfType<Hull>().FirstOrDefault(h => h != m)))
+                    .Where(p => p.Other != null && p.Other.Submarine == main).GroupBy(p => p.Other).Where(gr => gr.Count() == 1).Select(gr => gr.First()).ToList();
+                for (int i = 0; i < single.Count && tried < 12; i++)
                 {
-                    if (a == b) { continue; }
-                    float dba = W(b, a);
-                    if (float.IsPositiveInfinity(dba) || dba < 6f) { continue; }
-                    var on = rooms.FirstOrDefault(m => m != a && m != b && W(b, m) + W(m, a) <= dba + 0.5f);
-                    var off = rooms.FirstOrDefault(m => m != a && m != b && W(b, m) + W(m, a) > dba + ContactClock.RouteSlack + 5f);
-                    if (on == null || off == null) { continue; }
-                    bool blocked = !ContactClock.PathAvoids(W(b, on), W(on, a), dba, ContactClock.RouteSlack);
-                    bool clear = ContactClock.PathAvoids(W(b, off), W(off, a), dba, ContactClock.RouteSlack);
-                    Check("戰備換裝（路線）：路上的房間有敵人就不去、遠處的房間有敵人照去", blocked && clear,
-                        $"{Storage.HullName(b)} → {Storage.HullName(a)} {dba:0} 秒；路上 {Storage.HullName(on)}：{(blocked ? "不去" : "照去")}；遠處 {Storage.HullName(off)}：{(clear ? "照去" : "不去")}");
-                    return;
+                    for (int j = i + 1; j < single.Count && tried < 12; j++)
+                    {
+                        Hull b = single[i].Other, a = single[j].Other;
+                        if (GearReaches(b, a, m)) { continue; }
+                        float dba = CombatGear.Walk(b.WorldPosition, b, a.WorldPosition, a);
+                        if (float.IsPositiveInfinity(dba)) { continue; }
+                        tried++;
+                        // The way may enter m by another gap than b's own: an intruder between any two of m's gaps that the
+                        // rule finds on the way is enough; none at all is the failure.
+                        var gaps = m.ConnectedGaps.Where(g => g.linkedTo.Count == 2).Select(g => g.WorldPosition).ToList();
+                        bool onWay = false;
+                        float best = float.PositiveInfinity;
+                        for (int x = 0; x < gaps.Count && !onWay; x++)
+                        {
+                            for (int y = x + 1; y < gaps.Count && !onWay; y++)
+                            {
+                                var mid = (gaps[x] + gaps[y]) / 2f;
+                                float dbi = CombatGear.Walk(b.WorldPosition, b, mid, m), dia = CombatGear.Walk(mid, m, a.WorldPosition, a);
+                                onWay = !ContactClock.PathAvoids(dbi, dia, dba, ContactClock.RouteSlack);
+                                best = Math.Min(best, dbi + dia);
+                            }
+                        }
+                        if (!onWay) { bad.Add($"{Storage.HullName(b)}→{Storage.HullName(a)} 必經 {Storage.HullName(m)}：繞過去最少 {best:0.#} 秒 vs 直走 {dba:0.#} 秒"); }
+                    }
                 }
             }
+            if (tried == 0) { return; }
+            Check("戰備換裝（路線）：必經房間裡的敵人算在路上（不去拿）", bad.Count == 0, $"看了 {tried} 組；{(bad.Count == 0 ? "都算在路上" : string.Join("；", bad.Take(4)))}");
+        }
+
+        /// <summary>Room <paramref name="to"/> can be reached from <paramref name="from"/> by the sub's gaps without entering <paramref name="avoid"/>.</summary>
+        private static bool GearReaches(Hull from, Hull to, Hull avoid)
+        {
+            var seen = new HashSet<Hull> { from, avoid };
+            var frontier = new Queue<Hull>();
+            frontier.Enqueue(from);
+            while (frontier.Count > 0)
+            {
+                var h = frontier.Dequeue();
+                if (h == to) { return true; }
+                foreach (var other in h.ConnectedGaps.SelectMany(g => g.linkedTo.OfType<Hull>()))
+                {
+                    if (other.Submarine == from.Submarine && seen.Add(other)) { frontier.Enqueue(other); }
+                }
+            }
+            return false;
         }
 
         /// <summary>S-GE 3: every armour aboard has a home (Storage.HomeFor, else the cabinet it is in), locked ones listed.</summary>
@@ -108,7 +147,9 @@ namespace CrewWorkPriorities
                     var entry = profile?.Wear.FirstOrDefault(e => e.Slot == slot);
                     if (r == null)
                     {
-                        if (worn != null && CombatGear.HeldItem(bot, slot) != null) { Check($"戰備換裝（沒紀錄的格子）：{bot.Name} {CombatGear.SlotWords(slot)} 不算戰備的", false, worn.Name); }
+                        // Review: the item test (HoldsItem, what Swappable/CanTakeOff ask) must agree with the slot test: an
+                        // unrecorded slot's garment is no record's armour (else the everyday swaps would never change it).
+                        if (worn != null && CombatGear.HoldsItem(bot, worn)) { Check($"戰備換裝（沒紀錄的格子）：{bot.Name} {CombatGear.SlotWords(slot)} 不算戰備的", false, worn.Name); }
                         continue;
                     }
                     bool held = CombatGear.Holds(bot, slot) && Outfit.LeavesAlone(bot, slot);

@@ -118,6 +118,9 @@ namespace CrewWorkPriorities
             if (Engaged(f, out _)) { return "交戰中"; }
             if (CombatBusy(f, Fixes.GearPriority.Value)) { return "被叫走"; }
             if (!Inside(f) || Escort.HasActiveOrders(ManagerOf(f)) || SuitRun.Owns(f)) { return "被叫走"; }
+            // The planner's own diving rules, rechecked (a suit put on meanwhile is never swapped off; a room flooding).
+            if (DivingGear.IsDivingGear(f.Inventory?.GetItemInLimbSlot(InvSlotType.OuterClothes)) || DivingGear.IsDivingGear(f.Inventory?.GetItemInLimbSlot(r.Slot))) { return "穿潛水裝中"; }
+            if (f.CurrentHull.WaterPercentage >= WetRoom) { return "房間進水"; }
             if (item == null || item.Removed || item.GetRootInventoryOwner() is Character holder && holder != f || Outfit.IsReserved(item, f)) { return "東西沒了"; }
             if (!Triggered && now - lastAny > TriggerGrace) { return "警報解除"; }
             if (now - r.TripStart > 2 * r.Eta + 10) { return "逾時"; }
@@ -131,7 +134,8 @@ namespace CrewWorkPriorities
         private static void Abort(GearRecord r, string why, double now)
         {
             if (r.Armour != null) { skipped[(r.Bot, r.Armour)] = now + SkipTime; }
-            Count($"放棄：{why}");
+            // The counter keeps the reason's head only (an ending's details, priorities and names, would make a counter each).
+            Count($"放棄：{why.Split('（')[0]}");
             if (why == "來不及") { Count("來不及"); counts.Late++; }
             else if (why == "交戰中") { counts.Engaged++; }
             else { counts.Unreached++; }

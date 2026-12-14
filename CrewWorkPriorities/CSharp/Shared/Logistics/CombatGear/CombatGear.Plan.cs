@@ -80,11 +80,15 @@ namespace CrewWorkPriorities
             bool any = Triggered;
             if (any && !inFight)
             {
-                // A new fight after a quiet spell (else the same one goes on: one swap per slot per fight).
-                if (fightId == 0 || now - lastAny >= QuietNeeded(null)) { fightId++; }
                 inFight = true;
-                FlapCheck(now);
-                Log($"[CWP 戰備] 第 {fightId} 場：{TriggerWords()}（機制：{Mechanism}）");
+                // A new fight after a quiet spell (else the same one goes on: one swap per slot per fight). A trigger that
+                // flickers (an approach around the window's edge) is the same fight: no line, no flap check (review).
+                if (fightId == 0 || now - lastAny >= QuietNeeded(null))
+                {
+                    fightId++;
+                    FlapCheck(now);
+                    Log($"[CWP 戰備] 第 {fightId} 場：{TriggerWords()}（機制：{Mechanism}）");
+                }
             }
             if (any) { lastAny = now; }
             else { inFight = false; }

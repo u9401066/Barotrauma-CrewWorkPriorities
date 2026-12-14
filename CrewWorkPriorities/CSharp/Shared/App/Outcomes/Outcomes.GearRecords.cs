@@ -55,7 +55,7 @@ namespace CrewWorkPriorities
                 {
                     Audit.Note(GearCategory, CombatGear.Mechanism, $"gear-arming:{bot.ID}:{(int)r.TripStart}", $"先拿槍：{bot.Name} 還在領武器就去拿 {r.Armour?.Name}");
                 }
-                if (!CombatGear.ArmourCandidate(bot, out string role) && GearHeld(r, "role", true, now))
+                if (GearHeld(r, "role", !CombatGear.ArmourCandidate(bot, out string role), now))
                 {
                     Audit.Note(GearCategory, CombatGear.Mechanism, $"gear-role:{bot.ID}", $"醫官技師不換：{bot.Name} 去拿 {r.Armour?.Name}（{role}）");
                 }

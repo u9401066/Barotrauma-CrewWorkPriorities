@@ -26,7 +26,8 @@ namespace CrewWorkPriorities
         /// <summary>WORN / RESTORE_DUE: a trigger keeps it on; the gate makes it due; OUTFIT_KEEPS hands it over; a free trip slot starts the change back.</summary>
         private static void StepWorn(GearRecord r, double now)
         {
-            if (Triggered)
+            // Boarded counts as a fight here too (an intruder seen, not yet known inside): the quiet starts over (review).
+            if (Triggered || WorldState.Boarded)
             {
                 if (r.State == GearState.RestoreDue)
                 {
@@ -63,7 +64,12 @@ namespace CrewWorkPriorities
                 End(r, GearState.Dropped, now);
                 return;
             }
-            if (Triggered) { r.Waiting = "還在打"; return; }
+            if (Triggered || WorldState.Boarded)
+            {
+                r.DueAt = double.NaN;
+                r.Waiting = "還在打";
+                return;
+            }
             r.Waiting = Gate(r, now);
             if (r.Waiting != null) { return; }
             if (double.IsNaN(r.DueAt)) { r.DueAt = now; }
@@ -120,6 +126,7 @@ namespace CrewWorkPriorities
                     var thenWear = EverydayAvailable(r) && r.Everyday.GetRootInventoryOwner() == bot ? r.Everyday : null;
                     trip = new AIObjectiveChangeClothes(bot, manager, r.Armour, r.Slot, home, thenWear) { Purpose = ClothesPurpose.Restore };
                     step = RestoreStep.Rb;
+                    r.Home = home;
                     label = $"戰備：{r.Armour.Name}放回{home.Item.Name}";
                 }
                 else
@@ -175,6 +182,7 @@ namespace CrewWorkPriorities
                     r.DueAt = double.NaN;
                     Note(r, "換回途中又開戰：停下", now);
                 }
+                else if (WorldState.Boarded) { r.DueAt = double.NaN; }
                 return;
             }
             if (trip != null)
@@ -182,7 +190,9 @@ namespace CrewWorkPriorities
                 steps.TryGetValue(r, out var step);
                 var ending = manager != null ? Managed.EndOf(trip, manager) : null;
                 r.Trip = null;
-                if (!Progressed(r, step) && ending?.Interrupted != true)
+                // A fight or a diving suit stopping the step is no failure of the change back (review).
+                bool interrupted = ending?.Interrupted == true || trip.Failure is "又開戰" or AIObjectiveChangeClothes.DiveWorn;
+                if (!Progressed(r, step) && !interrupted)
                 {
                     r.Fails++;
                     Note(r, $"換回沒成（{trip.Failure ?? ending?.Describe() ?? "不明"}；第 {r.Fails} 次）", now);
@@ -211,6 +221,7 @@ namespace CrewWorkPriorities
                 End(r, GearState.Idle, now);
                 return;
             }
+            if (WorldState.Boarded) { r.DueAt = double.NaN; }
             r.Waiting = Gate(r, now);
             if (r.Waiting != null) { return; }
             if (double.IsNaN(r.DueAt)) { r.DueAt = now; }
@@ -254,7 +265,8 @@ namespace CrewWorkPriorities
             var a = r.Armour;
             if (a == null || a.Removed || a.GetRootInventoryOwner() is Character) { return false; }
             var box = (a.ParentInventory as ItemInventory)?.Container;
-            return box != null && (box == r.Origin || box == r.EverydayAt || box == Storage.HomeFor(a, r.Bot));
+            // r.Home: the cabinet R-b or the return chose (HomeFor may answer another one once the armour is in it).
+            return box != null && (box == r.Origin || box == r.EverydayAt || box == r.Home || box == Storage.HomeFor(a, r.Bot));
         }
 
         /// <summary>RETURNING: the armour is carried home from where it ended (the floor, the backpack); nowhere to go: left for tidying.</summary>
@@ -327,7 +339,7 @@ namespace CrewWorkPriorities
         private static void HandOver(GearRecord r, string why, double now)
         {
             Outfit.ClearChanged(r.Bot, r.Slot);
-            Count($"交給平時換裝：{why}");
+            Count($"交給平時換裝：{why.Split('：', '（')[0]}");
             counts.HandedOver++;
             Note(r, $"交給平時換裝（{why}）", now);
             End(r, GearState.HandedOver, now);

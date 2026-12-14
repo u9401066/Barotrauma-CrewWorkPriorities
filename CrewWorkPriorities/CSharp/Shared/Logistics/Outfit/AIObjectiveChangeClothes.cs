@@ -25,6 +25,8 @@ namespace CrewWorkPriorities
     internal sealed class AIObjectiveChangeClothes : AIObjective
     {
         private const int MaxApproaches = 3;
+        /// <summary>The failure of a combat or restore trip whose slot holds diving gear (it never swaps a suit off).</summary>
+        internal const string DiveWorn = "穿著潛水裝";
 
         public override Identifier Identifier { get; set; } = "cwp change clothes".ToIdentifier();
         // Act every frame while walking: change as soon as the cabinet is within reach.
@@ -98,6 +100,20 @@ namespace CrewWorkPriorities
             if (Into != null)
             {
                 ActTakeOff();
+                return;
+            }
+            // 2.21.3 (review): the combat loadout never swaps diving gear off (a suit put on during the walk, V16): it stops.
+            if (Purpose != ClothesPurpose.Peace && DivingGear.IsDivingGear(character.Inventory?.GetItemInLimbSlot(Slot)))
+            {
+                Failure = DiveWorn;
+                Abandon = true;
+                return;
+            }
+            // Nor takes anything out of someone else's hands (a player picked up the everyday garment meanwhile).
+            if (Purpose != ClothesPurpose.Peace && Target.GetRootInventoryOwner() is Character holder && holder != character)
+            {
+                Failure = "在別人身上";
+                Abandon = true;
                 return;
             }
             // Changing back puts on what the bot wore, worn out or not; a swap goes for usable items only.

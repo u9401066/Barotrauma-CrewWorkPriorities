@@ -123,6 +123,12 @@ namespace CrewWorkPriorities
         {
             why = null;
             if (character == null || armour == null || armour.Removed) { return false; }
+            // No everyday swaps to hand it to: the change back does it (review).
+            if (!Settings.Enabled)
+            {
+                why = "平時換裝關閉";
+                return false;
+            }
             var info = Info(armour);
             if (Unfit(character, info) is string unfit)
             {

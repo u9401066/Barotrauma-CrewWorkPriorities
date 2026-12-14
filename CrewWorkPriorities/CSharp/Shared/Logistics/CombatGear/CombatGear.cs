@@ -81,7 +81,7 @@ namespace CrewWorkPriorities
             public AIObjectiveChangeClothes Trip;
             /// <summary>The return trip, if any.</summary>
             public AIObjectiveContainItem Return;
-            /// <summary>Where the return trip goes.</summary>
+            /// <summary>Where the armour goes home: R-b's cabinet or the return trip's.</summary>
             public ItemContainer Home;
             /// <summary>The fetch: game seconds it started, the walk it was given (s) and the contact predicted (s).</summary>
             public double TripStart;
@@ -194,6 +194,12 @@ namespace CrewWorkPriorities
             if (r.Bot == null || r.Bot.Removed || r.Bot.IsDead)
             {
                 Drop(r, r.Bot != null && r.Bot.IsDead ? "陣亡未換回" : "人不在了", now);
+                return;
+            }
+            // A player took the character over (or it left the crew): its gear is theirs now, no trip is added to it (review).
+            if (r.Bot.IsPlayer || !r.Bot.OnOurTeam())
+            {
+                Drop(r, "玩家接手", now);
                 return;
             }
             switch (r.State)
