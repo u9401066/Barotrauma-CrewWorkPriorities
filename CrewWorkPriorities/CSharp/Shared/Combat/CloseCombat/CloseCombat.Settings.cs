@@ -39,6 +39,8 @@ namespace CrewWorkPriorities
             public static float CrowdRisk = 0.02f;
             /// <summary>A repair tool isn't a weapon while a crewmate shares the room.</summary>
             public static bool ToolsDown = true;
+            /// <summary>2.21.2: never fire past a crewmate wrapped up with the target or within 3 m in front of the muzzle (false: 2.21.1).</summary>
+            public static bool TooClose = true;
 
             public static void Load(SectionReader r)
             {
@@ -58,6 +60,7 @@ namespace CrewWorkPriorities
                 CrowdAt = r.Int("crowd", 3, 0, 10);
                 CrowdRisk = r.Float("crowdrisk", 0.02f, 0f, 1f);
                 ToolsDown = r.Bool("toolsdown", true);
+                TooClose = r.Bool("tooclose", true);
                 RearAid.Settings.Enabled = r.Bool("rearaid", true);
             }
         }

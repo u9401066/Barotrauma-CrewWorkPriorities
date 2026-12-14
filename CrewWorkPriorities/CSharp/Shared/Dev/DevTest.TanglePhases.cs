@@ -146,10 +146,20 @@ namespace CrewWorkPriorities
                 CombatRoles.CurrentCombats(t).All(o => o.Enemy != x || o.Mode == AIObjectiveCombat.CombatMode.Retreat)) { s.LeftAt = now; }
             if (t != null && CloseCombat.StoodAside(t, x))
             {
-                if (double.IsNaN(s.HitAside) && InjuryLog.LastHitFrom(t, x) is double at2 && at2 >= s.Start) { s.HitAside = at2; }
-                if (InjuryLog.HitsOn(x, t, dt + 0.01, meleeOnly: true) > 0) { s.SwingsAside++; }
+                if (double.IsNaN(s.HitAside) && InjuryLog.LastHitFrom(t, x, out bool melee) is double at2 && at2 >= s.Start)
+                {
+                    s.HitAside = at2;
+                    var latch = CloseCombat.Latches().FirstOrDefault(l => l.Bot == t && l.Enemy == x);
+                    if (melee && latch.Bot != null && at2 - latch.Since <= 2.0) { s.QuickBlow = true; }
+                }
             }
-            if (t != null && double.IsNaN(s.SelfAt) && CloseCombat.InSelfDefence(t, x)) { s.SelfAt = now; }
+            if (t != null && (CloseCombat.StoodAside(t, x) || (CloseCombat.InSelfDefence(t, x) && !CloseCombat.SelfMeleeAllowed(t, x))) &&
+                InjuryLog.HitsOn(x, t, dt + 0.01, meleeOnly: true) > 0) { s.SwingsAside++; }
+            if (t != null && double.IsNaN(s.SelfAt) && CloseCombat.InSelfDefence(t, x))
+            {
+                s.SelfAt = now;
+                s.SelfWhy = CloseCombat.Latches().FirstOrDefault(l => l.Bot == t && l.Enemy == x).SelfWhy;
+            }
             var gShots = CloseCombat.ShotsSince(last).Where(z => z.Shooter == run.G).ToList();
             run.Rounds += gShots.Count;
             if (!double.IsNaN(s.TangleAt) && double.IsNaN(s.ClearAt) && tangle.Count == 0 && run.G.CanSeeTarget(x)) { s.ClearAt = now; }
@@ -208,12 +218,18 @@ namespace CrewWorkPriorities
         /// <summary>Seconds from <paramref name="from"/> to <paramref name="to"/> (∞ when either is missing).</summary>
         private static double Span(double from, double to) => double.IsNaN(from) || double.IsNaN(to) ? double.PositiveInfinity : to - from;
 
-        /// <summary>Phase 1: A out of the tangle within 8 s, or defending itself within 2 s of a hit while aside; no swing while aside; G fires within 5 s of a clear lane.</summary>
+        /// <summary>
+        /// Phase 1: A out of the tangle within 8 s, or (grabbed or with no way out only: review fix 1) defending itself within
+        /// 2 s of a hit while aside; no swing while aside or in a self-defence that keeps NO_MELEE; the 12-10 row: a blow by
+        /// hand within 2 s of stepping aside doesn't send A back in; G fires within 5 s of a clear lane.
+        /// </summary>
         private static void JudgeStandAside(TangleRun run, TanglePhaseStats s)
         {
-            bool left = Span(s.TangleAt, s.LeftAt) <= 8.0, self = Span(s.HitAside, s.SelfAt) <= 2.0;
-            TangleRule(run, s.Name, $"A 8 秒內離開纏鬥（{Span(s.TangleAt, s.LeftAt):0.#} 秒）或被打後 2 秒內自衛（{Span(s.HitAside, s.SelfAt):0.#} 秒）", left || self, required: false);
+            bool cornered = s.SelfWhy != null && s.SelfWhy != "被追著打";
+            bool left = Span(s.TangleAt, s.LeftAt) <= 8.0, self = cornered && Span(s.HitAside, s.SelfAt) <= 2.0;
+            TangleRule(run, s.Name, $"A 8 秒內離開纏鬥（{Span(s.TangleAt, s.LeftAt):0.#} 秒）或無路可退時被打後 2 秒內自衛（{Span(s.HitAside, s.SelfAt):0.#} 秒；{s.SelfWhy ?? "沒有自衛"}）", left || self, required: false);
             TangleRule(run, s.Name, $"退開後揮擊 0（{s.SwingsAside}）", s.SwingsAside == 0, required: false);
+            if (s.QuickBlow) { TangleRule(run, s.Name, $"退開 2 秒內被近戰打到，沒有衝回去肉搏（自衛：{s.SelfWhy ?? "沒有"}；揮擊 {s.SwingsAside}）", s.SwingsAside == 0 || cornered, required: false); }
             if (double.IsNaN(s.ClearAt)) { Log($"情境 tangle {s.Name}：射線一直沒清（不判 G 的第一槍）"); }
             else { TangleRule(run, s.Name, $"射線清了 5 秒內 G 開火（{Span(s.ClearAt, s.FirstRound):0.#} 秒）", Span(s.ClearAt, s.FirstRound) <= 5.0, required: false); }
         }

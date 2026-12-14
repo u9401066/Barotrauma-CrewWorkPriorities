@@ -303,7 +303,14 @@ namespace CrewWorkPriorities
         internal static void Reserve(Item item, Character by, double seconds)
         {
             if (item == null || by == null) { return; }
-            if (reserved.Count > 64) { reserved.Clear(); }
+            if (reserved.Count > 64)
+            {
+                // 2.21.3 review: only what has run out or lost its holder goes (clearing it all dropped the combat loadout's
+                // hour-long hold on the everyday garment); still full, the one that ends soonest goes.
+                double now = Timing.TotalTime;
+                foreach (var gone in reserved.Where(kv => kv.Key.Removed || kv.Value.By.Removed || kv.Value.By.IsDead || now >= kv.Value.Until).Select(kv => kv.Key).ToList()) { reserved.Remove(gone); }
+                if (reserved.Count > 64) { reserved.Remove(reserved.OrderBy(kv => kv.Value.Until).First().Key); }
+            }
             reserved[item] = (by, Timing.TotalTime + seconds);
         }
 

@@ -10,7 +10,8 @@ namespace CrewWorkPriorities
     /// <summary>
     /// The combat loadout on this round's sub and content (2.21.3): its priority against every band near it, the route rule on
     /// the real hull chart, a home for every armour aboard (locked ones listed), the "held" answers of the everyday swaps and
-    /// the profile for a recorded slot, the live records' bookkeeping, and the fighters with their top picks.
+    /// the profile for a recorded slot, the live records' bookkeeping, the fighters with their verdicts and top picks, and
+    /// no combat armour left over from a round without its record.
     /// </summary>
     internal static partial class DevTest
     {
@@ -23,6 +24,27 @@ namespace CrewWorkPriorities
             GearHeld();
             GearRecordsCheck();
             GearFighters();
+            GearCarry();
+        }
+
+        /// <summary>
+        /// S-GE 7 (review fix 1): no marked combat armour on a bot without its record (the change back carries over the
+        /// round's end), and every worn several-slot armour the planner leaves alone, listed.
+        /// </summary>
+        private static void GearCarry()
+        {
+            int orphans = CombatGear.Orphans();
+            Check("戰備換裝（跨回合）：身上有戰備記號的護甲都有紀錄", orphans == 0, orphans == 0 ? "沒有遺留" : $"{orphans} 件沒有紀錄（下一秒應接著換回）");
+            var suits = new List<string>();
+            foreach (var bot in ManagedBots())
+            {
+                foreach (var slot in CombatGear.GearSlots)
+                {
+                    var worn = bot.Inventory?.GetItemInLimbSlot(slot);
+                    if (worn != null && Outfit.UnratedArmour(worn)) { suits.Add($"{bot.Name} {CombatGear.SlotWords(slot)} {worn.Name}"); }
+                }
+            }
+            Check("戰備換裝（多部位護甲）：身上的多部位護甲不換", true, suits.Count == 0 ? "沒有人穿" : string.Join("、", suits.Distinct().Take(8)));
         }
 
         /// <summary>S-GE 1: the gear trip's priority sits above the fight loop, the duties, the guns and cover, and below the recall, the life-saver, diving gear, the executor's ceiling and orders.</summary>
@@ -195,6 +217,10 @@ namespace CrewWorkPriorities
                 }
                 if (!yes || !Listing) { continue; }
                 var picks = new List<string>();
+                // Review fix 1: the planner's own verdict now (an order to fight is no refusal) and the weapon-first one.
+                CombatGear.Fighter(bot, Fixes.GearPriority.Value, now, out string verdict);
+                CombatGear.WeaponFirst(bot, now, out string arming);
+                picks.Add($"規劃：{verdict ?? "會換"}；先拿槍：{arming ?? "不用等"}");
                 foreach (var slot in CombatGear.GearSlots)
                 {
                     var worn = bot.Inventory?.GetItemInLimbSlot(slot);

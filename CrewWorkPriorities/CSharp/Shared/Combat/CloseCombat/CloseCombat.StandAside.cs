@@ -11,8 +11,10 @@ namespace CrewWorkPriorities
     /// that a prefix on AIObjectiveCombat.Act enforces on every combat of that bot on that enemy (top-level or a fight
     /// loop's, now or created later: V9, V10) by setting Mode to Retreat and holding the cool-down so the objective doesn't
     /// end mid-latch. The latch never writes Mode back: the retreat ends by itself within 2 s and vanilla makes a new combat
-    /// if one is needed. SELF_DEFENCE is the only exception to "no melee on an armed boarder": grabbed, hit while aside,
-    /// chased for 4 s or cornered, the bot fights back (Offensive, unless the casualty rule has it in retreat: IA10). This
+    /// if one is needed. SELF_DEFENCE: grabbed, hit hand to hand while aside with no way out, pursued for 4 s or cornered,
+    /// the bot fights back (Offensive, unless the casualty rule has it in retreat: IA10); only grabbed or with no way out
+    /// may it swing at an armed boarder someone else shoots (review fix 1: pursued, NO_MELEE stays). A non-fighter that can
+    /// shoot back (a loaded gun, not wrapped up) isn't latched by proximity: it backs away firing (vanilla). This
     /// file and Casualty.cs are the only writers of AIObjectiveCombat.Mode (lint R15).
     /// </summary>
     internal static partial class CloseCombat
@@ -32,8 +34,13 @@ namespace CrewWorkPriorities
             public double SelfSince = double.NegativeInfinity;
             /// <summary>Its condition false since (ends after 3 s); the enemy close since (pursuit); no retreat room since (cornered).</summary>
             public double CondFalseSince = double.NegativeInfinity, NearSince = double.NegativeInfinity, CorneredSince = double.NegativeInfinity;
-            /// <summary>The last hit by this enemy seen while latched.</summary>
+            /// <summary>The last hit by this enemy seen while latched, and whether it was melee.</summary>
             public double LastHitByEnemy = double.NegativeInfinity;
+            public bool LastHitMelee;
+            /// <summary>The hit a retreat was last sent round for (a shot from afar: another room, review fix).</summary>
+            public double RerouteFor = double.NegativeInfinity;
+            /// <summary>Why it defends itself ("被抓住", "退開中被打", "被追著打", "無處可退").</summary>
+            public string SelfWhy;
             /// <summary>The stand-aside line was said for this latch.</summary>
             public bool Said;
         }
@@ -59,40 +66,42 @@ namespace CrewWorkPriorities
 
         private static readonly Dictionary<(Character N, Character E), Latch> aside = new Dictionary<(Character, Character), Latch>();
         private static readonly Dictionary<(Character, Character), double> reLatch = new Dictionary<(Character, Character), double>();
-        /// <summary>Every Mode this file wrote: who, on whom, when, which, and whether the casualty rule had the bot then (M-A5).</summary>
-        private static readonly List<(Character Bot, Character Enemy, double At, AIObjectiveCombat.CombatMode Mode, bool Wounded)> modeWrites =
-            new List<(Character, Character, double, AIObjectiveCombat.CombatMode, bool)>();
 
         /// <summary>Forgets the latches (round start).</summary>
         private static void ResetAside()
         {
             aside.Clear();
             reLatch.Clear();
-            modeWrites.Clear();
         }
 
         /// <summary>The bot is in SELF_DEFENCE against <paramref name="enemy"/>.</summary>
         internal static bool InSelfDefence(Character bot, Character enemy) => aside.Count > 0 && aside.TryGetValue((bot, enemy), out var l) && l.Self;
 
+        /// <summary>
+        /// Self-defence lets the bot swing (2.21.3 review): grabbed, or no way to get away (hit hand to hand or cornered with no
+        /// retreat). Pursued only, it fights back with what it may (a gun) and NO_MELEE stays while someone else shoots.
+        /// </summary>
+        internal static bool SelfMeleeAllowed(Character bot, Character enemy) =>
+            EnemyAIController.IsLatchedTo(enemy, bot) || (aside.Count > 0 && aside.TryGetValue((bot, enemy), out var l) && l.Self && l.SelfWhy != Chased);
+
+        /// <summary>The self-defence reason that keeps NO_MELEE (and that a call-back may end).</summary>
+        private const string Chased = "被追著打";
+
         /// <summary>The bot stands aside from <paramref name="enemy"/> (latched, not defending itself).</summary>
         internal static bool StoodAside(Character bot, Character enemy) => aside.Count > 0 && aside.TryGetValue((bot, enemy), out var l) && !l.Self;
 
-        /// <summary>Every latch: bot, enemy, since, in self-defence (the monitors).</summary>
-        internal static IEnumerable<(Character Bot, Character Enemy, double Since, bool Self)> Latches() =>
-            aside.Select(kv => (kv.Key.N, kv.Key.E, kv.Value.Since, kv.Value.Self));
-
-        /// <summary>The Modes written since <paramref name="since"/> (M-A5).</summary>
-        internal static IEnumerable<(Character Bot, Character Enemy, double At, AIObjectiveCombat.CombatMode Mode, bool Wounded)> ModeWritesSince(double since) =>
-            modeWrites.Where(w => w.At > since);
+        /// <summary>Every latch: bot, enemy, since, in self-defence, since when and why (the monitors).</summary>
+        internal static IEnumerable<(Character Bot, Character Enemy, double Since, bool Self, double SelfSince, string SelfWhy)> Latches() =>
+            aside.Select(kv => (kv.Key.N, kv.Key.E, kv.Value.Since, kv.Value.Self, kv.Value.SelfSince, kv.Value.SelfWhy));
 
         /// <summary>
         /// NO_MELEE (IA2): a non-fighter inside, the enemy armed (or a husk), someone else shooting at it, not latched on the
-        /// bot and the bot not defending itself. &lt;CombatFixes standaside&gt;.
+        /// bot and the bot not defending itself hand to hand (<see cref="SelfMeleeAllowed"/>). &lt;CombatFixes standaside&gt;.
         /// </summary>
         internal static bool MeleeForbidden(Character n, Character e)
         {
             if (!Fixes.StandAside.On || e == null || !Config.IsManagedBot(n) || !CombatRoles.Inside(n)) { return false; }
-            if (EnemyAIController.IsLatchedTo(e, n) || InSelfDefence(n, e)) { return false; }
+            if (SelfMeleeAllowed(n, e)) { return false; }
             return CombatRoles.ArmedHostile(e) && CombatRoles.IsNonFighter(n) && CombatRoles.EngagerBesides(e, n) != null;
         }
 
@@ -104,13 +113,22 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// ASK_ASIDE: a shooter asks <paramref name="n"/> to step aside from <paramref name="e"/> for at least
-        /// <paramref name="minSeconds"/> (a front-line bot too: the call-back). A bot in self-defence or just out of it isn't asked.
+        /// <paramref name="minSeconds"/> (a front-line bot too: the call-back). A bot in self-defence or just out of it isn't
+        /// asked, unless <paramref name="overSelf"/> (the call-back of a losing one, review fix) and it is only pursued: it
+        /// steps aside again (counted "自衛被叫退").
         /// </summary>
-        private static void Ask(Character n, Character e, Character by, string why, double minSeconds, double now)
+        private static void Ask(Character n, Character e, Character by, string why, double minSeconds, double now, bool overSelf = false)
         {
             if (!Config.IsManagedBot(n) || !CombatRoles.Inside(n) || e == null) { return; }
             if (aside.TryGetValue((n, e), out var l))
             {
+                if (l.Self && overSelf && l.SelfWhy == Chased && !EnemyAIController.IsLatchedTo(e, n))
+                {
+                    aside[(n, e)] = new Latch { Since = now, MinUntil = now + minSeconds, Reason = why, Asked = true };
+                    Audit.Count(Coord, "自衛被叫退");
+                    Coordinate(Rule.StandAside, n, $"{e.DisplayName}，{why}（原本在自衛）", at: now);
+                    return;
+                }
                 if (l.Self) { return; }
                 l.Asked = true;
                 l.MinUntil = Math.Max(l.MinUntil, now + minSeconds);
@@ -143,7 +161,6 @@ namespace CrewWorkPriorities
                 if (__instance.Mode != AIObjectiveCombat.CombatMode.Retreat)
                 {
                     __instance.Mode = AIObjectiveCombat.CombatMode.Retreat;
-                    NoteMode(n, e, AIObjectiveCombat.CombatMode.Retreat);
                     if (!l.Said)
                     {
                         l.Said = true;
@@ -153,14 +170,6 @@ namespace CrewWorkPriorities
                 if (__instance.coolDownTimer < 2f) { __instance.coolDownTimer = 2f; }
             }
             catch (Exception ex) { ModLog.Error("CloseCombat.Act", ex); }
-        }
-
-        /// <summary>Keeps a Mode write for M-A5.</summary>
-        private static void NoteMode(Character n, Character e, AIObjectiveCombat.CombatMode mode)
-        {
-            double now = Timing.TotalTime;
-            if (modeWrites.Count > 256) { modeWrites.RemoveRange(0, 128); }
-            modeWrites.Add((n, e, now, mode, CasualtyRetreating(n)));
         }
 
         /// <summary>
@@ -186,7 +195,7 @@ namespace CrewWorkPriorities
                         if (aside.ContainsKey((n, e)) || !Config.IsManagedBot(n) || n.IsIncapacitated) { continue; }
                         if (Vector2.DistanceSquared(n.WorldPosition, e.WorldPosition) > AsideRange * AsideRange) { continue; }
                         if (reLatch.TryGetValue((n, e), out double after) && now < after) { continue; }
-                        if (MeleeForbidden(n, e)) { LatchOn(n, e, "近身", now, asked: false, now); }
+                        if (MeleeForbidden(n, e) && !GunReady(n, e)) { LatchOn(n, e, "近身", now, asked: false, now); }
                     }
                 }
             }
@@ -200,8 +209,12 @@ namespace CrewWorkPriorities
                     continue;
                 }
                 // Per attacker: a crewmate's stray round right after the enemy's blow doesn't hide the blow (review fix).
-                double hitAt = InjuryLog.LastHitFrom(n, e);
-                if (hitAt >= l.Since) { l.LastHitByEnemy = Math.Max(l.LastHitByEnemy, hitAt); }
+                double hitAt = InjuryLog.LastHitFrom(n, e, out bool melee);
+                if (hitAt >= l.Since && hitAt >= l.LastHitByEnemy)
+                {
+                    l.LastHitByEnemy = hitAt;
+                    l.LastHitMelee = melee;
+                }
                 float d = Vector2.Distance(n.WorldPosition, e.WorldPosition);
                 if (l.Self)
                 {
@@ -218,7 +231,7 @@ namespace CrewWorkPriorities
                     EnterSelfDefence(n, e, l, self, now);
                     continue;
                 }
-                bool wanted = now < l.MinUntil || (d <= AsideKeep && (l.Asked ? CombatRoles.EngagerBesides(e, n) != null : MeleeForbidden(n, e)));
+                bool wanted = now < l.MinUntil || (d <= AsideKeep && (l.Asked ? CombatRoles.EngagerBesides(e, n) != null : MeleeForbidden(n, e) && !GunReady(n, e)));
                 if (wanted)
                 {
                     l.CondFalseSince = double.NegativeInfinity;
@@ -229,15 +242,25 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>Why a stood-aside bot has to fight back now (null: it doesn't).</summary>
+        /// <summary>
+        /// Why a stood-aside bot has to fight back now (null: it doesn't). 2.21.3 review (12-10 again: the first blow after
+        /// turning away sent the assistant back in with a knife): hit while aside counts only hand to hand (or with the enemy
+        /// within 160 px) and with no way out (no retreat room 2 s into the latch, or one it can't reach); a shot from afar
+        /// sends the retreat round to another room instead. Pursued means the enemy is after this bot (its target), 4 s within 160 px.
+        /// </summary>
         private static string SelfDefenceWhy(Character n, Character e, Latch l, float d, double now)
         {
             if (EnemyAIController.IsLatchedTo(e, n)) { return "被抓住"; }
-            if (now - l.LastHitByEnemy <= 2.0) { return "退開中被打"; }
-            if (d < ChasedNear)
+            if (now - l.LastHitByEnemy <= 2.0)
+            {
+                bool close = l.LastHitMelee || d < ChasedNear;
+                if (close && now - l.Since >= 2.0 && !CanRetreat(n, e)) { return "退開中被打"; }
+                if (!close && l.RerouteFor < l.LastHitByEnemy) { Reroute(n, e, l); }
+            }
+            if (d < ChasedNear && Pursues(e, n))
             {
                 if (l.NearSince == double.NegativeInfinity) { l.NearSince = now; }
-                if (now - l.NearSince > ChasedFor) { return "被追著打"; }
+                if (now - l.NearSince > ChasedFor) { return Chased; }
             }
             else { l.NearSince = double.NegativeInfinity; }
             bool cornered = d <= CorneredNear && CombatRoles.CurrentCombats(n).Any(o => o.Enemy == e && o.Mode == AIObjectiveCombat.CombatMode.Retreat && o.retreatTarget == null);
@@ -250,9 +273,53 @@ namespace CrewWorkPriorities
             return now - l.CorneredSince >= 2.0 ? "無處可退" : null;
         }
 
+        /// <summary>A retreat of the bot from <paramref name="e"/> has a room to go to that it can reach (and isn't in it already).</summary>
+        private static bool CanRetreat(Character n, Character e) =>
+            CombatRoles.CurrentCombats(n).Any(o => o.Enemy == e && o.Mode == AIObjectiveCombat.CombatMode.Retreat && o.retreatTarget != null &&
+                o.retreatTarget != n.CurrentHull && (o.retreatObjective == null || o.retreatObjective.CanBeCompleted));
+
+        /// <summary>Shot from afar while aside: its retreats pick a room again now (vanilla avoids the rooms it sees), counted "退開中被遠距離打到".</summary>
+        private static void Reroute(Character n, Character e, Latch l)
+        {
+            l.RerouteFor = l.LastHitByEnemy;
+            Audit.Count(Coord, "退開中被遠距離打到：換房間");
+            foreach (var o in CombatRoles.CurrentCombats(n).Where(o => o.Enemy == e && o.Mode == AIObjectiveCombat.CombatMode.Retreat).ToList())
+            {
+                o.retreatTarget = null;
+                o.findHullTimer = 0f;
+            }
+        }
+
+        /// <summary>The enemy is after this bot: its combat (a human's) or its AI target (a creature's) is the bot; a player-controlled one by distance alone.</summary>
+        private static bool Pursues(Character e, Character n)
+        {
+            switch (e.AIController)
+            {
+                case HumanAIController h:
+                    return h.ObjectiveManager.GetActiveObjectives<AIObjectiveCombat>().Any(o => o.Enemy == n) || h.SelectedAiTarget?.Entity == n;
+                case EnemyAIController a:
+                    return a.SelectedAiTarget?.Entity == n;
+                default:
+                    return e.IsPlayer;
+            }
+        }
+
         /// <summary>
-        /// SELF_DEFENCE: NO_MELEE lifted for the pair, the bot's retreating combats on the enemy go Offensive unless the
-        /// casualty rule has it in retreat (IA10), a line, counted "自衛：why".
+        /// The bot can shoot back on its own (2.21.3 review: no proximity latch then; NO_MELEE still holds): beyond
+        /// <see cref="CombatRoles.TangledWith"/>, a ranged weapon with rounds on it, and its combat on the enemy hasn't picked a
+        /// melee weapon. Vanilla's own Defensive / BackOff then backs away firing.
+        /// </summary>
+        private static bool GunReady(Character n, Character e)
+        {
+            if (Vector2.DistanceSquared(n.WorldPosition, e.WorldPosition) <= CombatRoles.TangledWith * CombatRoles.TangledWith) { return false; }
+            if (CombatRoles.CurrentCombats(n).Any(o => o.Enemy == e && o.WeaponComponent is Barotrauma.Items.Components.MeleeWeapon)) { return false; }
+            return n.Inventory?.FindItem(i => i.GetComponent<Barotrauma.Items.Components.RangedWeapon>() != null &&
+                Armory.Rounds(i, n, Weapons.Get(i), canFetch: false) > 0f, recursive: true) != null;
+        }
+
+        /// <summary>
+        /// SELF_DEFENCE: the bot's retreating combats on the enemy go Offensive unless the casualty rule has it in retreat
+        /// (IA10), a line, counted "自衛：why"; NO_MELEE is lifted for the pair only as <see cref="SelfMeleeAllowed"/> says.
         /// </summary>
         private static void EnterSelfDefence(Character n, Character e, Latch l, string why, double now)
         {
@@ -260,12 +327,12 @@ namespace CrewWorkPriorities
             if (l.LastHitByEnemy > double.NegativeInfinity) { Audit.Sample(Coord, "退開中被打→自衛（秒）", now - l.LastHitByEnemy); }
             l.Self = true;
             l.SelfSince = now;
+            l.SelfWhy = why;
             if (!CasualtyRetreating(n))
             {
                 foreach (var combat in CombatRoles.CurrentCombats(n).Where(o => o.Enemy == e && o.Mode == AIObjectiveCombat.CombatMode.Retreat).ToList())
                 {
                     combat.Mode = AIObjectiveCombat.CombatMode.Offensive;
-                    NoteMode(n, e, AIObjectiveCombat.CombatMode.Offensive);
                 }
             }
             SayLine(n, Talk.Alert, "combat.selfdefence", "被纏住了，我自己打！", 20f);

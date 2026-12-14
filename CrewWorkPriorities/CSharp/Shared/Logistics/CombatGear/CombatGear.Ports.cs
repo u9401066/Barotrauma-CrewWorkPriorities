@@ -52,8 +52,10 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Weapon first (IB7): the bot isn't being armed and holds a weapon, or nothing aboard could arm it (no &lt;Arm&gt; in its
-        /// profile, or no loose weapon it may open).
+        /// Weapon first (IB7): the bot isn't being armed and holds a weapon, or nothing aboard could arm it. Before a boarding
+        /// (T2, T3) only a weapon trip under way waits: the armory hands weapons out only when boarded (2.21.3 review: an
+        /// unarmed fighter never armoured before contact). Boarded: a loose weapon the armory would give this bot (rated above
+        /// 0 by its &lt;Arm&gt;, ammo aboard, not locked to it) waits too, named in the refusal.
         /// </summary>
         internal static bool WeaponFirst(Character bot, double now, out string why)
         {
@@ -63,11 +65,14 @@ namespace CrewWorkPriorities
                 why = "先拿槍";
                 return false;
             }
+            if (!WorldState.Boarded) { return true; }
             var arm = Config.GetProfile(bot)?.Arm;
             if (arm == null || Armory.BestHeld(bot, arm, out _) != null) { return true; }
-            if (Armory.LooseWeapons(now).Any(w => Armory.IsLoose(w) && !Armory.IsLocked(w, bot)))
+            var weapon = Armory.LooseWeapons(now).FirstOrDefault(w => Armory.IsLoose(w) && !Armory.IsLocked(w, bot) &&
+                Armory.Rated(arm, w, bot, arm.Ammo, canFetch: true) is float rated && rated > 0f);
+            if (weapon != null)
             {
-                why = "還沒拿到槍";
+                why = $"還沒拿到槍（{weapon.Name}）";
                 return false;
             }
             return true;

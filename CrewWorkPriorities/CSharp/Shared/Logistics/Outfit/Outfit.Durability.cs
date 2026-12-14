@@ -85,9 +85,13 @@ namespace CrewWorkPriorities
             return how != null;
         }
 
-        /// <summary>"&lt;item&gt; 耐久 n%，下次挑別件" for armour below <see cref="WornOutPercent"/> (null: not worn out).</summary>
+        /// <summary>
+        /// "&lt;item&gt; 耐久 n%（≤ brokenat 才不挑；不會自動修）" for armour below <see cref="WornOutPercent"/> (null: not worn out).
+        /// 2.21.3 review: no promise of another pick: the condition only breaks ties, and nothing repairs it (D4).
+        /// </summary>
         internal static string WornOutText(Item armour) =>
-            armour == null || !(armour.MaxCondition > 0f) || armour.ConditionPercentage >= WornOutPercent ? null : $"{armour.Name} 耐久 {armour.ConditionPercentage:0}%，下次挑別件";
+            armour == null || !(armour.MaxCondition > 0f) || armour.ConditionPercentage >= WornOutPercent ? null :
+                $"{armour.Name} 耐久 {armour.ConditionPercentage:0}%（≤ {Fixes.GearBrokenAt.Value:0}% 才不挑；不會自動修，要手動修）";
 
         /// <summary>
         /// When a combat armour comes off (B's restore): a worn-out one is logged ([CWP 裝備]) and counted ("耐久低") once per

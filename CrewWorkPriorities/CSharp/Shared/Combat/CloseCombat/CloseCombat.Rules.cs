@@ -62,7 +62,7 @@ namespace CrewWorkPriorities
             (Rule.Flank, "側翼", "改從另一個門打"),
             (Rule.FlankAbandon, "側翼放棄", "放棄繞路"),
             (Rule.FlankNone, "側翼：沒有位置", "想繞路但沒有合適的位置"),
-            (Rule.Retarget, "轉目標", "射手已滿，先打另一個沒人打的入侵者"),
+            (Rule.Retarget, "轉目標", "射手已滿或被纏鬥擋住，先打另一個沒人打的入侵者"),
             (Rule.VanillaHold, "原版擋槍", "原版射線測試擋下這一槍（隊友在射線上）"),
             (Rule.TangleHold, "纏鬥停火", "隊友跟目標纏在一起，停火"),
         };
@@ -80,12 +80,13 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// A rule's audit counter: its word, with the reason where the spec keys it ("自衛：被打", "側翼放棄：逾時",
-        /// "側翼：沒有位置（太遠）").
+        /// "側翼：沒有位置（太遠）", "轉目標：纏鬥中改打別隻").
         /// </summary>
         internal static string CounterOf(Rule rule, string why) => string.IsNullOrEmpty(why) ? WordOf(rule) : rule switch
         {
             Rule.SelfDefence or Rule.FlankAbandon => $"{WordOf(rule)}：{why}",
             Rule.FlankNone => $"{WordOf(rule)}（{why}）",
+            Rule.Retarget => $"{WordOf(rule)}：{why}",
             _ => WordOf(rule),
         };
 

@@ -50,14 +50,20 @@ The patch count is now 112 on the same 86 methods: both new patches go on method
 A mod that also raises `AIRange` inside `CrewAIOperate`, or that answers orders itself, is the one to watch; the
 compatibility report names it.
 
-### 2.21.3: no patch changed
+### 2.21.3: four new patches on AIObjectiveCombat
 
-2.21.3 adds, removes and moves no patch: still 112 patches on 86 methods (`tools/patchlist.txt`). Its one new contact
+2.21.3 has 116 patches on 90 methods (`tools/patchlist.txt`; 2.21.2 had 112 on 86). The four new ones are the fire
+coordination's (`<CombatFixes>`), all on `AIObjectiveCombat`: `Attack` (postfix: records a shot vanilla's own ray held),
+`Act` (prefix: a stood-aside bot's combat on that enemy retreats; the only writer of `Mode` besides the casualty
+retreat), `Engage` (prefix: a back-off or a flank's walk replaces it; postfix: the standoff keeps the follow's distance) and `GetPriority` (postfix, registered last
+(`Patcher.Last`): a retargeted shooter's fight-loop combat gets half its priority). Another combat-AI mod that patches
+`AIObjectiveCombat` (its mode, its weapon choice, its movement or its priority) can meet these: if fights go wrong with
+such a mod, try `<CombatFixes>` attributes set to `false` (or `cwp_board legacy`) first. Its other new contact
 with vanilla isn't a patch: while a bot holds a lease, CWP listens to that objective's own `Selected`, `Deselected`,
 `Completed` and `Abandoned` events (`<HandoverFixes selected>`; vanilla drops a handler after raising it, so CWP arms
 them again once a second, outside vanilla's loops). The handlers only write fields. A mod that raises or clears these
-events on CWP's objectives would make a lease end early or late; `selected="false"` stops the listening. Nothing new is
-written into a save.
+events on CWP's objectives would make a lease end early or late; `selected="false"` stops the listening. The only new
+thing written into a save is the item tag `cwpcombatgear` on combat armour a bot still wears at the round's end.
 
 ## Tested with
 
@@ -133,7 +139,8 @@ What can differ from sub to sub:
 - Bot lines added since 2.21.0 are in English, Traditional and Simplified Chinese and follow the game's language; for any
   other game language they fall back to English. Older bot lines and console logs are in Traditional Chinese.
 - The 2.21.0 work board, personalities, reactor warden, far fire and CPR runner, and the 2.21.3 fixes, have not been
-  run in the game yet. `cwp_board legacy` turns all of it back to 2.20.7 for the round if it clashes with another mod.
+  run in the game yet. `cwp_board legacy` turns all of it back to 2.20.7 for the round if it clashes with another mod (with the
+  2.21.1/2.21.2 hotfixes that have a switch).
 - The 2.21.3 fire clock recognises an item that explodes in a fire by its content (an `OnFire` status effect with an
   `Explosion`), so a modded explosive counts if it is built the vanilla way; `cwp_board check` lists welding fuel and the
   oxygen tank as a sanity check.

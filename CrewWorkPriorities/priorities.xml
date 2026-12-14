@@ -2000,7 +2000,7 @@
       會晚到的由排程裡那個人說「我要晚 N 秒」；沒派人的火、破洞和大船沒排程的工作，自己就能去的人不會說「沒人走得開」。
       （worthagain、backlogall、backlogspeaker）
     · 滅火隊、損管暫停時不再把整個原版迴圈壓到 20。（claimspecs）
-      （2.21.3 測試版的 nansite 開關已拿掉：沒有房間的工作本來就算在拴繩內，海圖也不會給出「不知道」的路程，這個開關從來沒有作用。）
+      （2.21.1 測試版的 nansite 開關已拿掉：沒有房間的工作本來就算在拴繩內，海圖也不會給出「不知道」的路程，這個開關從來沒有作用。）
 
   損管（<DamageFixes>）：
     · 修理和關門不再用假的 60 秒時鐘（照樣不能被性格拒絕，也照樣可以叫剛接手別的工作的人，不受「剛接手」的最短任期擋）。（realclocks）
@@ -2833,7 +2833,7 @@
   <HandoverFixes endcause="true" budget="true" budgetwindow="60" budgetseconds="20" worthagain="true" watchdog="true" watchfactor="3" watchslack="10" selected="true" backlogall="true" backlogspeaker="true" leftgap="60" claimspecs="true" />
 
   <!-- 損管修正（2.21.3）：realclocks：修理和關門用真的時鐘（沒有就是沒有），不再用假的 60 秒，但照樣不能被性格拒絕、不受「剛接手」擋；
-       fireclock：火用明寫的代理時鐘（依火的大小和成長估，最長 fireclockmax 秒；拿著滅火器或正在滅這場火的人不算「燒到人」），仍算船的急事、搶得到人；
+       fireclock：火用明寫的代理時鐘（依火的大小和成長估，最長 fireclockmax 秒；拿著滅火器或正在滅這場火的人不算「燒到人」，只算自己人和友方 NPC，登艦的敵人不算），仍算船的急事、搶得到人；
        teamleased：滅火隊和損管只算真的拿到租約的人，被拒絕的會補人（拿著損管任務被拉進滅火隊的人，火不比那件損管輕時先等損管放手、等待中算人手；損管比較急時留在損管）；openoffers：沒派到人的破洞、火也掛上待辦（只讓人手不足和「時鐘沒人扛」看得到，派誰仍由損管決定）。 -->
   <DamageFixes realclocks="true" fireclock="true" fireclockmax="120" teamleased="true" openoffers="true" />
 
@@ -2871,6 +2871,13 @@
        flank：擠在同一個門口的射手改從另一個門打，不從對面（避免交叉火線）、不站梯子，最多走 flanktime 秒（4–30）；
        retarget：同一個敵人射手已滿時，改打另一個沒人打的入侵者（只調低順序，不放棄目標）；
        holdsee：原版自己擋下的射擊（隊友在射線上）也算停火，讓上面的規則接手。
+       2.21.3 審查修正 1（同樣由上面的開關管）：
+         standaside：退開中被打只有「近身被打、又無處可退」才自衛；被遠距離打到就繼續退、換一間看不到敵人的房間；被追著打要敵人真的在追他；
+           只被追著打的自衛仍然不近身（有人在開槍時），被抓住或無處可退才可以近戰；身上有上膛的槍、沒跟敵人纏在一起的非戰鬥職務不因為靠近就退開（邊退邊開槍，原版做法）；
+         callback：居下風而只是被追著打的隊友照樣叫退（蓋掉自衛）；
+         meleeassist：從站的位置揮下去會被纏鬥中的隊友擋、近戰名額已滿、電擊棒沒電，或弱武器原版不算近時不換近戰；連續 3 秒揮不出去或 meleestick 秒內一下都沒揮到就改回守距（「換近戰被擋」），10 秒內不再換；
+         flank：去另一個門的路會經過敵人所在的房間就不去（「要穿過敵人」）；開火中的射手和停火的射手擠在同一個門口也算擠；
+         retarget：被纏鬥擋住 3 秒也改打另一個沒人打、沒人纏著的入侵者（「轉目標：纏鬥中改打別隻」）；對被擋目標是上層戰鬥（被打、看到的）時不轉，只記「轉目標：上層戰鬥，不改」。
        每一行 [CWP 協同] 都寫出是哪條規則（機制：近身協同）。測試：cwp_board check 的「近身協同」組；cwp:scenario tangle（off：全關對照）。 -->
   <CombatFixes meleeassist="true" assistrange="400" meleestick="6" standaside="true" standasideall="false" callback="true" callbackhurt="0.5" standoff="true" standoffrange="350" backoff="true" flank="true" flanktime="12" retarget="true" holdsee="true" />
 
@@ -2888,6 +2895,14 @@
        rating：護甲評分照當下的敵人加權（登艦者：槍傷刀傷；屍殼：咬傷和感染；怪物：咬傷撕裂）；原版護甲的防護不隨耐久變，只在同分時挑耐久高的，模組裝備會變的照耐久打折；
          Enhanced Armaments 的背心、戰術背心（也能拿在手上）只在戰備換裝時照穿的位置評分，平時換裝照 2.21.2 不挑；
        firstpick：平時最好的戰甲留給前線的人。
+       2.21.3 審查修正 1（同樣由上面的開關管）：
+         combatgear：迎戰迴圈裡的戰鬥不再算「在做更急的事」（被登艦時保安也會去換）；fightintruders 命令不擋換裝也不擋換回；登艦前（approach、alarm）只等正在拿的槍，
+           登艦後才等軍械庫會發給他的槍（寫出是哪一把）；玩家給 bot 穿的、多部位的護甲（例如 Deep Sea Warfare 的整套制服）不換；
+           平時換裝不管的護甲（Enhanced Armaments 的背心）不交給平時換裝，延後 60 秒起（最多 10 分鐘）再換回，回合結束還穿著的下回合接著換回（物品標記 cwpcombatgear）；
+           送回櫃子途中又開戰不算換回（不說「打完了」）；櫃子滿了時，平時的衣服先拿出來再把護甲放進去；回合結束的紀錄分「還穿著」和「沒放回」；
+         combatslow、技能：速度和武器技能都算全身加總（三件疊加不能超過上限，武器技能全身 -10 以下不穿，每個戰鬥者都算）；評分每少 1 點武器技能扣 1.5 分；
+         approach：不在接近（慢於每秒 20 像素）而且離船殼 10 公尺以上的敵船不算；
+         brokenat：耐久低的回報不再說「下次挑別件」（耐久只在同分時比，不會自動修）。
        每一行 [CWP 戰備]／[CWP 裝備] 都寫出機制（戰備換裝）。測試：cwp_board check 的「戰備換裝」「裝備評分」組；cwp:scenario tangle gear。 -->
   <GearFixes combatgear="true" approach="true" approachwindow="120" alarm="false" margin="8" maxtrip="40" gainmin="8" combatslow="0.45" priority="59.5" restoreafter="90" flapwindow="60" flapquiet="240" brokenat="5" rating="true" firstpick="true" />
 
@@ -3455,8 +3470,9 @@
        2.20.2：gate 每一發子彈離槍前都再檢查一次射線（包含原版靠「扳機鍵按住」打出去的那些；被打暈後還按著的扳機不擊發）；
        玩家、陪同對象、倒地或重傷的人、槍口 closerange（像素，預設 300 = 3 公尺）內的人在射擊錐裡時一發都不開（playerrisk 預設 0；
        risk 只用在 3 公尺外、能自己閃的 bot 隊友，預設由 0.1 降為 0.05）；開闊水域的射擊錐算到子彈的實際射程（最多 60 公尺）；
-       turretmargin：bot 砲手在自己人（在船外的）離射線或落點這麼近時不開砲（像素，預設 250；0 = 原版，只看射線上第一個東西） -->
-  <CloseCombat enabled="true" warn="true" meleeslots="1" risk="0.05" playerrisk="0" closerange="300" gate="true" discipline="true" minhit="0.15" turretmargin="250" pierce="true" rearaid="true" fireline="outside" roomshooters="2" crowd="3" crowdrisk="0.02" toolsdown="true" />
+       turretmargin：bot 砲手在自己人（在船外的）離射線或落點這麼近時不開砲（像素，預設 250；0 = 原版，只看射線上第一個東西）
+       2.21.2：tooclose（預設 true）隊友跟目標纏在一起、或在槍口前 3 公尺內時一發都不開（不看射擊錐）；false = 2.21.1；cwp_board legacy 本回合關閉 -->
+  <CloseCombat enabled="true" warn="true" meleeslots="1" risk="0.05" playerrisk="0" closerange="300" gate="true" discipline="true" minhit="0.15" turretmargin="250" pierce="true" rearaid="true" fireline="outside" roomshooters="2" crowd="3" crowdrisk="0.02" toolsdown="true" tooclose="true" />
   <!-- 出艙救援：倒在船外的隊友由一名 bot 穿潛水衣出艙拖回船內；range = 離主艦多遠內才救，hostilegap = 傷患附近多遠內有敵人就先等 -->
   <!-- 自動危險迴避（2.20.4）：船外會傷人的地形和受過傷的位置，bot 自動繞開；margin 多留的距離、memory 受傷位置記幾秒、radius 受傷位置算多大（像素） -->
   <Dangers enabled="true" margin="150" memory="600" radius="150" />

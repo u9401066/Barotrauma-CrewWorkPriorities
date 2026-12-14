@@ -72,9 +72,11 @@ namespace CrewWorkPriorities
         private static bool CombatSecurity(Character character) => character != null && (character.IsSecurity || RoleOf(character).Guard);
 
         /// <summary>
-        /// 2.21.3 (feature B): why this fighter must not wear the item in a fight (null: it may): cursed, a big loss of the
-        /// main skill, or slower indoors than combatslow allows (security; a fallback fighter two thirds of it). The everyday
-        /// limit (<see cref="Unfit"/>) doesn't apply: a fight is worth some speed.
+        /// 2.21.3 (feature B): why this fighter must not wear the item in a fight (null: it may): cursed; with it on, the whole
+        /// body (what the other combat slots wear now plus this item: vanilla adds every worn item's stats) slower indoors
+        /// than combatslow allows (security; a fallback fighter two thirds of it), or down by 10 or more in weapons (every
+        /// fighter shoots: an assistant has no main skill) or in the job's main skill. 2.21.3 review: one item at a time let
+        /// three pieces add up past both limits. The everyday limit (<see cref="Unfit"/>) doesn't apply: a fight is worth some speed.
         /// </summary>
         internal static string CombatUnfit(Character character, Item item)
         {
@@ -84,14 +86,33 @@ namespace CrewWorkPriorities
             if (info.Blocked != null) { return info.Blocked; }
             bool security = CombatSecurity(character);
             float limit = Fixes.GearCombatSlow.Value * (security ? 1f : 2f / 3f);
-            float slow = -info.Walk;
-            if (slow > limit + 0.001f) { return $"打鬥也太慢（室內 -{slow * 100f:0}%，{(security ? "保安" : "頂上的人")}最多 -{limit * 100f:0}%）"; }
             var role = RoleOf(character);
-            foreach (var (skill, value) in info.Skills)
+            float walk = info.Walk, weapons = SkillSum(info, WeaponsSkill), primary = SkillSum(info, role.Primary);
+            var counted = new System.Collections.Generic.HashSet<Item> { item };
+            foreach (var slot in CombatSlots)
             {
-                if (skill == role.Primary && value <= SkillLossLimit) { return $"主技能 {skill} {value:0}"; }
+                if (slot == info.Slot) { continue; }
+                var other = character.Inventory?.GetItemInLimbSlot(slot);
+                if (other == null || !counted.Add(other)) { continue; }
+                var o = CombatInfo(other);
+                walk += o.Walk;
+                weapons += SkillSum(o, WeaponsSkill);
+                primary += SkillSum(o, role.Primary);
             }
+            float slow = -walk;
+            if (slow > limit + 0.001f) { return $"打鬥也太慢（全身室內 -{slow * 100f:0}%，{(security ? "保安" : "頂上的人")}最多 -{limit * 100f:0}%）"; }
+            if (weapons <= SkillLossLimit) { return $"全身武器技能 {weapons:0}"; }
+            if (!role.Primary.IsEmpty && role.Primary != WeaponsSkill && primary <= SkillLossLimit) { return $"全身主技能 {role.Primary} {primary:0}"; }
             return null;
+        }
+
+        /// <summary>The item's change to one skill (0: none).</summary>
+        private static float SkillSum(WearInfo info, Identifier skill)
+        {
+            float sum = 0f;
+            if (skill.IsEmpty) { return sum; }
+            foreach (var (s, value) in info.Skills) { if (s == skill) { sum += value; } }
+            return sum;
         }
 
         /// <summary>
@@ -114,6 +135,13 @@ namespace CrewWorkPriorities
             if (info.Slot == InvSlotType.None)
             {
                 why = "平時換裝不管這件（只在戰備時算）";
+                return false;
+            }
+            // 2.21.3 review: nor the everyday garment (a suit over several slots): its score would be about 0, the armour would
+            // win, and the everyday swaps would never put the garment back on.
+            if (everyday != null && !everyday.Removed && Info(everyday).Slot == InvSlotType.None)
+            {
+                why = $"{everyday.Name} 平時換裝不管（多部位）";
                 return false;
             }
             if (Unfit(character, info) is string unfit)

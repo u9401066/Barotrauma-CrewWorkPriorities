@@ -13,9 +13,10 @@ Fixes for what 2.21.0's work board got wrong, a fire clock and real clocks for r
 says which mechanism decided and how the round ended. Three new features from the 12-10 game: fire coordination when
 crewmates fight hand to hand, the combat loadout and its change back, and armour rated by the fight's threats (switch
 false = 2.21.2). Every behaviour fix has its own switch (true = the fix, false = 2.21.0), all on by default, and **`cwp_board legacy` still puts the whole round back to 2.20.7**, the
-2.21.3 fixes included. The line "一群廢物，我去啦。" is unchanged.
+2.21.3 fixes and the 2.21.1/2.21.2 hotfixes that have a switch included (the few hotfixes without one stay on; the
+console line names them). The line "一群廢物，我去啦。" is unchanged.
 
-**Tested: no.** Five packages and an integration, each through check-all (four builds, binding check, 112 patches,
+**Tested: no.** Five packages and an integration, each through check-all (four builds, binding check, 116 patches,
 structure, lint, XML, the digest self-test), then two review rounds on the whole (30 and 23 findings, all fixed or
 answered). Nothing was run in the game or on a server.
 
@@ -171,6 +172,31 @@ listed as "看了 0 件（輸入 N 件，資料可能接錯）" had input but lo
   Enhanced Armaments' vests (also holdable in both hands) are rated by their worn slot for the combat loadout only; the
   everyday swaps still leave them alone, as in 2.21.2. No radiation or Ignis Latex gear swap. Log `[CWP 裝備]`.
 
+### Review fixes 1 (same switches)
+- **Stand aside** (`standaside`, `callback`): a stood-aside bot defends itself only when hit hand to hand with nowhere to
+  go (12-10 again: the first blow after turning away sent the assistant back in with a knife); a shot from afar sends its
+  retreat to another room; "chased" means the enemy is after this bot. Only grabbed or cornered may it swing at an armed
+  boarder someone shoots; a losing crewmate who is only chased is still called back. A non-fighter holding a loaded gun,
+  not wrapped up, isn't made to step aside by distance alone: it backs away firing (vanilla).
+- **Melee assist** (`meleeassist`): starts only when a swing from where it would stand isn't blocked by the crewmate
+  in the fight, the melee slot is free, a stun baton is charged and (a weak weapon) vanilla calls the enemy close; ends
+  after 3 s of refused swings or no swing within `meleestick` ("換近戰被擋"), or as soon as a weak weapon's enemy isn't
+  close (vanilla would leave the fight to fetch another weapon).
+- **Flank** (`flank`): no post whose walk goes by the enemy's room ("要穿過敵人"); one shooter firing in a doorway and
+  one held behind it now counts as a pile-up. **Retarget** (`retarget`): a shooter held 3 s by a tangle also takes
+  another intruder nobody fights; none is claimed when its combat on the held one is top-level ("轉目標：上層戰鬥，不改").
+- **Combat loadout** (`combatgear`, `approach`): guards armour up when boarded (the fight loop's own combats no longer
+  count as "busy"); a `fightintruders` order blocks neither the swap nor the change back; before boarding it waits only
+  for a weapon being fetched; a player's gift and several-slot armour stay on; speed and weapons skill are limited over
+  the whole body (three pieces added past `combatslow`), and the score costs 1.5 per weapons point; armour the everyday
+  swaps can't see (Enhanced Armaments' vests) is never handed to them, is tried again later and carries its change back
+  over the round's end (item tag `cwpcombatgear`); a full cabinet takes the armour once the uniform is out; a new fight
+  during the return isn't a change back ("fight's over" no longer said); a craft not closing isn't T2.
+- **Elsewhere**: a boarder in a burning room no longer shortens the fire clock (`fireclock`); a shot is recorded once
+  per round that leaves (the monitors counted frames); two monitors that read back their own enforcer are replaced (M-A2:
+  the injury log's melee hits; M-A5c: sampled), and new ones watch a stand-aside that turns to self-defence within 3 s
+  and a tangle-held shooter while another intruder goes unfought.
+
 ### Switches (old behaviour)
 - Everything at once, for the round: **`cwp_board legacy`** (now also every 2.21.3 fix off; the round-start line says
   "2.21.3 修正：本回合 legacy，全關" and `[CWP RESULT]` ends with `legacy=1`). The next round reads `priorities.xml` again.
@@ -191,6 +217,8 @@ listed as "看了 0 件（輸入 N 件，資料可能接錯）" had input but lo
 - The audit (new, read-only, never changes what a bot does): `<Audit enabled="true" lines="problems" />`.
   `lines="all"` also prints every count as it changes, `lines="off"` records and prints only the round lines
   (`cwp_status` shows the audit either way), `enabled="false"` records nothing and prints no round report.
+- `<CloseCombat tooclose="true">` (new): 2.21.2's hold for a crewmate wrapped up with the target or close in front of the
+  muzzle (false = 2.21.1).
 - Without a switch: "怪" → "敵人" in the lines, `<Speech mute>` taking the Chinese topic names, the stricter roster check,
   and the new formats of `[CWP 例外]`, `[CWP 效能]` and the live check's summary.
 
@@ -207,7 +235,8 @@ round; `cwp_status` has an audit line. New log tags: `[CWP 稽核]`, `[CWP 回�
 **Patches:** 116 on 90 methods (`tools/patchlist.txt`); the four new ones are fire coordination's, on
 `AIObjectiveCombat` `Attack` (postfix), `Act` (prefix), `Engage` (prefix and postfix) and `GetPriority` (postfix). The only new contact
 with vanilla is that a lease listens to its objective's own `Selected`, `Deselected`, `Completed` and `Abandoned`
-events (`<HandoverFixes selected>`); the handlers only write fields. Nothing new is written into a save.
+events (`<HandoverFixes selected>`); the handlers only write fields. The only new thing written into a save is the item
+tag `cwpcombatgear` on combat armour still worn at the round's end (its change back goes on next round).
 
 ### Known issues
 - Fire coordination, the combat loadout and the ratings were built in three parallel packages and merged; none of it has

@@ -13,11 +13,17 @@ namespace CrewWorkPriorities
     /// 2.21.3 (feature B): a hostile crew's craft closing on us, from that craft's own velocity (a human inside it walks with
     /// its collider, so the lead threat's velocity is not the craft's, SPEC C7): another sub, not ours and not docked to us,
     /// carrying a hostile human the crew knows of (a contact by the rules the watch uses), and its arrival at our hull from
-    /// the gap between the two bounding boxes over the closing speed (at least <see cref="MinClosing"/>). Also the battle
+    /// the gap between the two bounding boxes over the closing speed (at least <see cref="MinClosing"/>; a craft closing slower
+    /// than <see cref="RealClosing"/> and farther than <see cref="NearCraft"/> isn't closing at all). Also the battle
     /// alarm with a monster lead and its arrival, for the alarm trigger.
     /// </summary>
     internal static partial class Gunnery
     {
+        /// <summary>A craft closing slower than this (px/s) isn't coming (2.21.3 review: a drifting attack sub kept T2 on for good).</summary>
+        private const float RealClosing = 20f;
+        /// <summary>A craft this close to our hull (px) counts whatever it does.</summary>
+        private const float NearCraft = 1000f;
+
         /// <summary>
         /// The closest hostile craft closing on the main sub (null: none known), and <paramref name="eta"/>, seconds until it
         /// reaches our hull. Only crafts the crew knows about: one of its hostile humans is a contact within the track horizon
@@ -72,7 +78,7 @@ namespace CrewWorkPriorities
             if (!MathUtils.IsValid(relative)) { relative = Vector2.Zero; }
             float dist = offset.Length();
             float closing = dist > 1f ? -Vector2.Dot(relative, offset / dist) : 0f;
-            return ContactClock.CraftEta(gap, closing, MinClosing);
+            return ContactClock.CraftEta(gap, closing, MinClosing, RealClosing, NearCraft);
         }
 
         /// <summary>The battle alarm is on (a fight, a boss, or a fresh lead the watch turns to).</summary>

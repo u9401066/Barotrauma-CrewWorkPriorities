@@ -60,10 +60,16 @@ namespace CrewWorkPriorities
             c.AnimController?.Collider == null ? 0f : Math.Min(ConvertUnits.ToDisplayUnits(c.AnimController.Collider.GetMaxExtent()), 300f);
 
         /// <summary>The arc swept from the shoulder in front of the bot (up to the enemy), or wrapped up with the enemy on the bot's side.</summary>
-        private static Character SwingBlocked(Character bot, Character enemy, MeleeWeapon melee)
+        private static Character SwingBlocked(Character bot, Character enemy, MeleeWeapon melee) =>
+            SwingBlockedFrom(bot, enemy, melee, bot.AnimController.AimSourceWorldPos, bot.AnimController.Dir);
+
+        /// <summary>
+        /// 2.21.3 review: <see cref="SwingBlocked"/> as if the bot stood where it would swing from (<paramref name="shoulder"/>,
+        /// facing <paramref name="facing"/>): an assist starts only when its swings could go (else every swing was refused).
+        /// </summary>
+        private static Character SwingBlockedFrom(Character bot, Character enemy, MeleeWeapon melee, Vector2 shoulder, float facing)
         {
-            Vector2 shoulder = bot.AnimController.AimSourceWorldPos, to = enemy.WorldPosition;
-            float facing = bot.AnimController.Dir;
+            Vector2 to = enemy.WorldPosition;
             float side = Math.Sign(to.X - shoulder.X);
             if (side == 0f) { side = facing; }
             float itemLength = melee.Item.body == null ? 30f : ConvertUnits.ToDisplayUnits(melee.Item.body.GetMaxExtent()) * 2f;
@@ -145,7 +151,7 @@ namespace CrewWorkPriorities
                 if (projectile != null && !projectile.FriendlyFire && c.IsFriendly(bot)) { continue; }
                 // 2.21.2: wrapped up with the target, or close in front of the muzzle: never fired past, cone or not (12-10: a
                 // guard emptied an SMG into a boarder 1.6 m away while an assistant fought it hand to hand; 15 hits, dead).
-                if (component is RangedWeapon && TooClose(c, enemy, muzzle, heading))
+                if (component is RangedWeapon && Settings.TooClose && TooClose(c, enemy, muzzle, heading))
                 {
                     inLane.Add((c, false));
                     tangled = true;

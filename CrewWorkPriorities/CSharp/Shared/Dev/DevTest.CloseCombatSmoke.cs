@@ -118,7 +118,8 @@ namespace CrewWorkPriorities
         /// <summary>
         /// S-CC 5: on the real sub, for every room with two or more open doors: an enemy at its centre, a shooter at its first
         /// gap. Firing posts: none in the room, none on a ladder, none over 150° from the shooter's bearing, none in a wet or
-        /// burning room. The reasons there is none are counted.
+        /// burning room. Firing and far-side posts (review fix 1): none whose room the shooter's side reaches only through the
+        /// enemy's room, by the sub's own doors (not the walk sums the rule uses). The reasons there is none are counted.
         /// </summary>
         private static void FlankPostsCheck()
         {
@@ -132,9 +133,16 @@ namespace CrewWorkPriorities
             foreach (var room in rooms)
             {
                 var gap0 = room.ConnectedGaps.First(g => g.IsRoomToRoom && g.Open >= 0.5f);
+                var side = gap0.linkedTo.OfType<Hull>().FirstOrDefault(h => h != room);
                 Vector2 enemy = room.WorldPosition, shooter = gap0.WorldPosition;
                 var found = CloseCombat.Posts(room, enemy, shooter, false, new[] { shooter }, Array.Empty<Vector2>(), false, Fixes.FlankTime.Value, null, out string why);
                 if (found.Count == 0) { none[why] = none.TryGetValue(why, out int n) ? n + 1 : 1; }
+                var far = CloseCombat.Posts(room, enemy, shooter, false, Array.Empty<Vector2>(), new[] { shooter }, true, Fixes.FlankTime.Value, null, out _);
+                foreach (var (post, at, _) in found.Concat(far))
+                {
+                    string name = Storage.HullName(room);
+                    if (side != null && at != side && !ReachableAvoiding(side, at, room)) { wrong.Add($"{name}：去 {Storage.HullName(at)} 要穿過敵人房間"); }
+                }
                 foreach (var (post, at, _) in found)
                 {
                     posts++;
@@ -145,9 +153,27 @@ namespace CrewWorkPriorities
                     if (at.WaterPercentage >= 50f || at.FireSources.Count > 0) { wrong.Add($"{name}：位置的房間有水或火"); }
                 }
             }
-            Check("近身協同（側翼位置）：不在敵人房間、不在梯子、不在射手對面、不在積水或著火的房間", wrong.Count == 0,
+            Check("近身協同（側翼位置）：不在敵人房間、不在梯子、不在射手對面、不在積水或著火的房間、不必穿過敵人房間", wrong.Count == 0,
                 wrong.Count > 0 ? string.Join("、", wrong.Take(6)) :
                 $"{rooms.Count} 間有兩個以上開著的門，找到 {posts} 個位置；沒有位置：{(none.Count == 0 ? "沒有" : string.Join("、", none.Select(kv => $"{kv.Key} {kv.Value}")))}");
+        }
+
+        /// <summary>The sub's doors lead from <paramref name="from"/> to <paramref name="to"/> without entering <paramref name="avoid"/> (open or closed doors alike).</summary>
+        private static bool ReachableAvoiding(Hull from, Hull to, Hull avoid)
+        {
+            var seen = new HashSet<Hull> { from, avoid };
+            var queue = new Queue<Hull>();
+            queue.Enqueue(from);
+            while (queue.Count > 0)
+            {
+                var h = queue.Dequeue();
+                if (h == to) { return true; }
+                foreach (var g in h.ConnectedGaps.Where(g => g != null && g.IsRoomToRoom))
+                {
+                    foreach (var next in g.linkedTo.OfType<Hull>()) { if (seen.Add(next)) { queue.Enqueue(next); } }
+                }
+            }
+            return false;
         }
 
         /// <summary>S-CC 6: the vanilla methods the coordination patches and the members it reaches through the publicized game exist.</summary>

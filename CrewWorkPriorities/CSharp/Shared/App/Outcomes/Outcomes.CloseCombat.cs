@@ -7,7 +7,7 @@ using System.Linq;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// 近身協同's outcome monitors (2.21.3, M-A1..M-A6), once a second: what the coordination's enforcers let through,
+    /// 近身協同's outcome monitors (2.21.3, M-A1..M-A6, M-A3r), once a second: what the coordination's enforcers let through,
     /// each counter with an outcome twin that doesn't go through the enforcer (the injury log's hits, the bearings of the
     /// rounds that left, the distances, the fight's own objectives). Read-only; every line names the mechanism (近身協同).
     /// </summary>
@@ -32,6 +32,8 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<(Character, Character), double> unretreated = new Dictionary<(Character, Character), double>();
         /// <summary>M-A6: per held shooter, since when it stands closer than the standoff range with room behind.</summary>
         private static readonly Dictionary<Character, double> tooClose = new Dictionary<Character, double>();
+        /// <summary>M-A3r: per tangle-held shooter, since when another intruder inside has nobody on it.</summary>
+        private static readonly Dictionary<Character, double> idleOther = new Dictionary<Character, double>();
 
         /// <summary>Round start: forgets the monitors' memory (not the injury log's hook).</summary>
         private static void ResetCloseCombat()
@@ -42,6 +44,7 @@ namespace CrewWorkPriorities
             piled.Clear();
             unretreated.Clear();
             tooClose.Clear();
+            idleOther.Clear();
         }
 
         /// <summary>The injury log's friendly hit, in its own frame: the victim's distance to what the shooter fights now (M-A1's twin).</summary>
@@ -75,6 +78,30 @@ namespace CrewWorkPriorities
             WatchCrossFire(now, since);
             WatchLatches(now, since);
             WatchAssists(now);
+            WatchIdleIntruders(now);
+        }
+
+        /// <summary>
+        /// M-A3r (review fix 1): a shooter held by a tangle while another intruder inside has nobody shooting at it and nobody
+        /// wrapped up with it, for over 10 s (RETARGET's tangle entry should have sent it there).
+        /// </summary>
+        private static void WatchIdleIntruders(double now)
+        {
+            var enemies = CombatRoles.FoughtEnemies();
+            var live = new HashSet<Character>();
+            foreach (var s in Character.CharacterList)
+            {
+                if (!Config.IsManagedBot(s) || !CloseCombat.HeldRecently(s, now, 1.0, out var e, out var kind, out _) || kind != CloseCombat.HoldKind.Tangled) { continue; }
+                var other = enemies.FirstOrDefault(o => o != e && CombatRoles.Engagers(o).Count == 0 && CombatRoles.Tangle(o, null).Count == 0);
+                if (other == null) { continue; }
+                live.Add(s);
+                if (!idleOther.TryGetValue(s, out double from)) { idleOther[s] = from = now; }
+                if (now - from > 10.0 && Fixes.Retarget.On)
+                {
+                    Audit.Note("僵持", CoordMechanism, $"A3r|{s.ID}|{other.ID}", $"{s.Name} 被 {e.DisplayName} 的纏鬥擋住，{other.DisplayName} 沒人打已 {now - from:0} 秒");
+                }
+            }
+            foreach (var gone in idleOther.Keys.Where(k => !live.Contains(k)).ToList()) { idleOther.Remove(gone); }
         }
 
         /// <summary>M-A1 (IA1): a round let go while a crewmate was wrapped up with its target; twin: a friendly hit whose victim was within 160 px of the shooter's enemy.</summary>
@@ -94,21 +121,20 @@ namespace CrewWorkPriorities
             friendlyHits.Clear();
         }
 
-        /// <summary>M-A2 (IA2): a non-fighter's swing at an armed boarder someone else shot at; twin: the injury log's melee hits by a non-fighter in that state.</summary>
+        /// <summary>
+        /// M-A2 (IA2): the injury log's melee hits by a non-fighter on an armed boarder someone else shoots at, unless it may
+        /// swing (grabbed, or self-defence with no way out). Review fix 1: the leak list from the swing itself asked what
+        /// NO_MELEE had just answered and could never fire; only this independent twin is kept.
+        /// </summary>
         private static void WatchNonFighterMelee(double since)
         {
-            var leaks = CloseCombat.MeleeLeaksSince(since).ToList();
             var hits = InjuryLog.CrewHitsSince(since).Where(h => h.Melee).ToList();
             Audit.Watched(CoordMechanism, "M-A2 近戰命中", hits.Count);
-            foreach (var l in leaks)
-            {
-                Audit.Note("協同", CoordMechanism, $"A2|{l.Bot.ID}|{l.Enemy.ID}", $"{l.Bot.Name} 跟有武器的 {l.Enemy.DisplayName} 近身（{CombatRoles.EngagerBesides(l.Enemy, l.Bot)?.Name ?? "有人"} 在開槍）");
-            }
             if (!Fixes.StandAside.On) { return; }
             foreach (var h in hits)
             {
                 if (!Config.IsManagedBot(h.By) || !CombatRoles.IsNonFighter(h.By) || !CombatRoles.ArmedHostile(h.Victim)) { continue; }
-                if (CloseCombat.InSelfDefence(h.By, h.Victim) || EnemyAIController.IsLatchedTo(h.Victim, h.By)) { continue; }
+                if (CloseCombat.SelfMeleeAllowed(h.By, h.Victim)) { continue; }
                 var g = CombatRoles.EngagerBesides(h.Victim, h.By);
                 if (g == null) { continue; }
                 Audit.Note("協同", CoordMechanism, $"A2h|{h.By.ID}|{h.Victim.ID}", $"{h.By.Name} 跟有武器的 {h.Victim.DisplayName} 近身（{g.Name} 在開槍；受傷紀錄）");
@@ -165,18 +191,26 @@ namespace CrewWorkPriorities
                     }
                 }
             }
-            var heldNow = Character.CharacterList.Where(c => Config.IsManagedBot(c) && CloseCombat.HeldRecently(c, now, 1.0, out _, out _, out _)).ToList();
-            var seen = new HashSet<(Character, Character)>();
-            foreach (var a in heldNow)
+            // Pairs: a held shooter with another held one, or (review fix 1) with one that fired at the same target lately
+            // (the usual doorway: one firing, one held behind it).
+            var heldNow = new Dictionary<Character, Character>();
+            foreach (var c in Character.CharacterList)
             {
-                foreach (var b in heldNow)
+                if (Config.IsManagedBot(c) && CloseCombat.HeldRecently(c, now, 1.0, out var on, out _, out _)) { heldNow[c] = on; }
+            }
+            var firing = recent.Where(r => !r.Shooter.Removed).GroupBy(r => r.Shooter).ToDictionary(g => g.Key, g => g.Last().Enemy);
+            var seen = new HashSet<(Character, Character)>();
+            foreach (var (a, ea) in heldNow)
+            {
+                foreach (var b in heldNow.Keys.Concat(firing.Keys).Distinct())
                 {
-                    if (a.ID >= b.ID || Vector2.DistanceSquared(a.WorldPosition, b.WorldPosition) > 120f * 120f) { continue; }
+                    var eb = heldNow.TryGetValue(b, out var hb) ? hb : firing[b];
+                    if (a == b || eb != ea || (heldNow.ContainsKey(b) && a.ID >= b.ID) || Vector2.DistanceSquared(a.WorldPosition, b.WorldPosition) > 120f * 120f) { continue; }
                     seen.Add((a, b));
                     if (!piled.TryGetValue((a, b), out double from)) { piled[(a, b)] = from = now; }
                     if (now - from > 10.0 && Fixes.Flank.On)
                     {
-                        Audit.Note("擠在門口", CoordMechanism, $"A4p|{a.ID}|{b.ID}", $"{a.Name} 和 {b.Name} 停火擠在一起超過 10 秒（{Storage.HullName(a.CurrentHull)}）");
+                        Audit.Note("擠在門口", CoordMechanism, $"A4p|{a.ID}|{b.ID}", $"{a.Name} 停火，跟{(heldNow.ContainsKey(b) ? "也停火的" : "在開槍的")} {b.Name} 擠在一起超過 10 秒（{Storage.HullName(a.CurrentHull)}）");
                     }
                 }
             }
@@ -188,18 +222,29 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// M-A5: a latched bot's acting combat on its enemy not retreating for over 1 s (IA11); hit by that enemy while aside
-        /// and not defending itself 2 s later (IA12); an Offensive written over the casualty rule's retreat (IA10).
+        /// M-A5: a latched bot's acting combat on its enemy not retreating for over 1 s (IA11); hit hand to hand by that enemy
+        /// while aside and still not defending itself 2 s later with nowhere to go (IA12); an Offensive combat on the enemy
+        /// while the casualty rule has the bot in retreat, whoever wrote it (IA10, sampled: review fix 1, the old check read
+        /// back its own write); a latch that turned to self-defence within 3 s without being grabbed (the 12-10 row).
         /// </summary>
         private static void WatchLatches(double now, double since)
         {
             var latches = CloseCombat.Latches().ToList();
             Audit.Watched(CoordMechanism, "M-A5 退開", latches.Count);
             var live = new HashSet<(Character, Character)>();
-            foreach (var (n, e, from, self) in latches)
+            foreach (var (n, e, from, self, selfSince, selfWhy) in latches)
             {
+                if (n.IsIncapacitated) { continue; }
+                if (Casualty.Retreating(n) && CombatRoles.CurrentCombats(n).Any(o => o.Enemy == e && o.Mode == AIObjectiveCombat.CombatMode.Offensive))
+                {
+                    Audit.Note("協同", CoordMechanism, $"A5c|{n.ID}|{e.ID}", $"蓋掉傷兵撤退：{n.Name} 撤退中，對 {e.DisplayName} 卻是進攻");
+                }
+                if (self && selfWhy != "被抓住" && selfSince - from < 3.0 && now - selfSince < 1.5)
+                {
+                    Audit.Note("協同", CoordMechanism, $"A5f|{n.ID}|{e.ID}", $"退開 {selfSince - from:0.#} 秒就轉自衛：{n.Name} 對 {e.DisplayName}（{selfWhy}）");
+                }
                 // A bot that is down doesn't act on its objectives: nothing to retreat (review fix: no false 退開失效).
-                if (self || n.IsIncapacitated) { continue; }
+                if (self) { continue; }
                 live.Add((n, e));
                 bool fighting = CombatRoles.CurrentCombats(n).Any(o => o.Enemy == e && o.Mode != AIObjectiveCombat.CombatMode.Retreat);
                 if (!fighting) { unretreated.Remove((n, e)); }
@@ -208,17 +253,15 @@ namespace CrewWorkPriorities
                     if (!unretreated.TryGetValue((n, e), out double t)) { unretreated[(n, e)] = t = now; }
                     if (now - t > 1.0) { Audit.Note("協同", CoordMechanism, $"A5r|{n.ID}|{e.ID}", $"退開失效：{n.Name} 對 {e.DisplayName} 還在打（不是撤退）"); }
                 }
-                double at = InjuryLog.LastHitFrom(n, e);
-                if (at >= from && now - at > 2.0 && now - at < 4.0)
+                // Review fix 1: only a blow by hand with nowhere to retreat calls for self-defence; a shot from afar doesn't.
+                double at = InjuryLog.LastHitFrom(n, e, out bool melee);
+                bool stuck = !CombatRoles.CurrentCombats(n).Any(o => o.Enemy == e && o.retreatTarget != null && o.retreatTarget != n.CurrentHull);
+                if (at >= from + 2.0 && melee && stuck && now - at > 2.0 && now - at < 4.0)
                 {
-                    Audit.Note("協同", CoordMechanism, $"A5h|{n.ID}|{e.ID}", $"退開中被打：{n.Name} 被 {e.DisplayName} 打了 {now - at:0} 秒還沒自衛");
+                    Audit.Note("協同", CoordMechanism, $"A5h|{n.ID}|{e.ID}", $"退開中被打：{n.Name} 被 {e.DisplayName} 近身打了 {now - at:0} 秒、無處可退，還沒自衛");
                 }
             }
             foreach (var gone in unretreated.Keys.Where(k => !live.Contains(k)).ToList()) { unretreated.Remove(gone); }
-            foreach (var w in CloseCombat.ModeWritesSince(since).Where(w => w.Mode == AIObjectiveCombat.CombatMode.Offensive && w.Wounded))
-            {
-                Audit.Note("協同", CoordMechanism, $"A5c|{w.Bot.ID}", $"蓋掉傷兵撤退：{w.Bot.Name} 被改成進攻 {w.Enemy.DisplayName}");
-            }
         }
 
         /// <summary>M-A6: an assist of 6 s without a swing; a held shooter (no assist) closer than the standoff range − 50 px for 3 s with room behind.</summary>

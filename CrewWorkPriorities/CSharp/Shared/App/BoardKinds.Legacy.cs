@@ -4,8 +4,8 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// cwp_board legacy: the board off, the minds neutral, the CPR runner, caregivers by skill, the reactor warden, far fire,
-    /// safe scrap, the station tanks' back trips and origin tags, and the players counted by the dispatch, all as in 2.20.7
-    /// for this round. Switches with their own round flag (the board's mode, Minds.LegacyRound, ReactorFuel.Legacy) are
+    /// safe scrap, the station tanks' back trips and origin tags, the players counted by the dispatch, and (review fix 1) the
+    /// 2.21.1/2.21.2 hotfixes that have a switch, all as in 2.20.7 for this round (hotfixes without one stay). Switches with their own round flag (the board's mode, Minds.LegacyRound, ReactorFuel.Legacy) are
     /// cleared by their modules' round reset; the plain settings fields are kept here and put back at the next round, and
     /// set again after a settings reload during the round (the reload reads the file's values into them).
     /// </summary>
@@ -28,6 +28,9 @@ namespace CrewWorkPriorities
             public float BackEvery;
             /// <summary>&lt;Board players&gt; as PlayerWatch reads it.</summary>
             public bool Players;
+            /// <summary>2.21.1/2.21.2 hotfixes (review fix 1): &lt;Surgery players prep&gt;, &lt;Scanner spares players&gt;,
+            /// &lt;Outfit overprofile yield&gt;, &lt;Hazards emitters&gt;, &lt;Medical verify&gt;, &lt;CloseCombat tooclose&gt;.</summary>
+            public bool SurgeryPlayers, TablePrep, ScannerSpares, ScannerPlayers, OverProfile, Yield, Emitters, Verify, TooClose;
         }
 
         /// <summary>cwp_board legacy is in force this round.</summary>
@@ -54,7 +57,9 @@ namespace CrewWorkPriorities
             ApplyLegacy();
             return "[CWP 工作板] 本回合全部回到 2.20.7：工作板關閉（含 2.20 指派登記和名冊）、心智中性（不拒絕、原版回答命令）、" +
                 "CPR 跑腿關、照顧者照 2.20.7 順序、燃料留守關、遠距開火關、安全拆解關（scrap=off）、哨站氣瓶不定時帶回、" +
-                "不寫來源標籤、損管不算玩家、2.21.3 修正全關（下一回合照 priorities.xml）";
+                "不寫來源標籤、損管不算玩家、2.21.1/2.21.2 有開關的 hotfix 關（玩家開刀、手術台準備、掃描器備用電池、讓裝備、" +
+                "防具清單只是下限、輻射源危險、醫療驗證、槍口前 3 公尺停火）、2.21.3 修正全關；沒有開關的 hotfix 照舊（例如換裝評分的口袋格分數）" +
+                "（下一回合照 priorities.xml）";
         }
 
         /// <summary>From Config.Loaded: a reload during the legacy round read the file's values; keep them for later and stay 2.20.7.</summary>
@@ -75,6 +80,15 @@ namespace CrewWorkPriorities
             OriginTags = HomeScope.Settings.OriginTags,
             BackEvery = Empties.Settings.BackEvery,
             Players = PlayerWatch.CountsInDamageControl,
+            SurgeryPlayers = Surgery.Settings.Players,
+            TablePrep = Surgery.Settings.Prep,
+            ScannerSpares = HealthScanner.Settings.Spares,
+            ScannerPlayers = HealthScanner.Settings.Players,
+            OverProfile = Outfit.Settings.OverProfile,
+            Yield = Outfit.Settings.Yield,
+            Emitters = Hazards.Settings.Emitters,
+            Verify = MedicalKnowledge.Settings.Verify,
+            TooClose = CloseCombat.Settings.TooClose,
         };
 
         /// <summary>The 2.20.7 value of every settings field the legacy round switches.</summary>
@@ -87,6 +101,15 @@ namespace CrewWorkPriorities
             HomeScope.Settings.OriginTags = false;
             Empties.Settings.BackEvery = 0f;
             PlayerWatch.CountsInDamageControl = false;
+            Surgery.Settings.Players = false;
+            Surgery.Settings.Prep = false;
+            HealthScanner.Settings.Spares = false;
+            HealthScanner.Settings.Players = false;
+            Outfit.Settings.OverProfile = false;
+            Outfit.Settings.Yield = false;
+            Hazards.Settings.Emitters = false;
+            MedicalKnowledge.Settings.Verify = false;
+            CloseCombat.Settings.TooClose = false;
         }
 
         /// <summary>Round start (and unload): the settings the legacy round replaced come back.</summary>
@@ -102,6 +125,15 @@ namespace CrewWorkPriorities
             HomeScope.Settings.OriginTags = saved.OriginTags;
             Empties.Settings.BackEvery = saved.BackEvery;
             PlayerWatch.CountsInDamageControl = saved.Players;
+            Surgery.Settings.Players = saved.SurgeryPlayers;
+            Surgery.Settings.Prep = saved.TablePrep;
+            HealthScanner.Settings.Spares = saved.ScannerSpares;
+            HealthScanner.Settings.Players = saved.ScannerPlayers;
+            Outfit.Settings.OverProfile = saved.OverProfile;
+            Outfit.Settings.Yield = saved.Yield;
+            Hazards.Settings.Emitters = saved.Emitters;
+            MedicalKnowledge.Settings.Verify = saved.Verify;
+            CloseCombat.Settings.TooClose = saved.TooClose;
         }
     }
 }

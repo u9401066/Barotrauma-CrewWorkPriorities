@@ -96,6 +96,7 @@ namespace CrewWorkPriorities
             }
             var box = target.ParentInventory as ItemInventory;
             if (old != null && !(box != null && box.TryPutItem(old, character)) && !inv.TryPutItem(old, character, CharacterInventory.AnySlot) &&
+                !(box != null && SwapThroughBox(character, inv, box, target, old)) &&
                 !(CarryLedger.FreeSlot(character, target, old) && (old.ParentInventory != inv || inv.TryPutItem(old, character, CharacterInventory.AnySlot))))
             {
                 Restore(character, moved);
@@ -110,6 +111,19 @@ namespace CrewWorkPriorities
             if (old != null && !old.Removed) { inv.TryPutItem(old, character, slots); }
             Restore(character, moved);
             return "穿不上";
+        }
+
+        /// <summary>
+        /// 2.21.3 review: a full cabinet and an old garment that fits no backpack slot (an Enhanced Armaments vest going back
+        /// where the everyday uniform waits): the new one leaves the cabinet first, into a free backpack slot, and the old one
+        /// takes its place. False (nothing moved): no free slot, or the cabinet still won't take it. With the combat loadout on.
+        /// </summary>
+        private static bool SwapThroughBox(Character character, CharacterInventory inv, ItemInventory box, Item target, Item old)
+        {
+            if (!Fixes.GearCombat.On || box.CanBePut(old) || !inv.TryPutItem(target, character, CharacterInventory.AnySlot)) { return false; }
+            if (box.TryPutItem(old, character)) { return true; }
+            box.TryPutItem(target, character);
+            return false;
         }
 
         /// <summary>Something is in one of the item's containers.</summary>

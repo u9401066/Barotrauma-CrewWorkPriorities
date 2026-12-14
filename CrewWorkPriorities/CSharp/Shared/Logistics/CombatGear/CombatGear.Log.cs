@@ -67,6 +67,8 @@ namespace CrewWorkPriorities
         private sealed class Counts
         {
             public int Worn, Restored, HandedOver, Aborted, Late, Engaged, Unreached, Displaced, Unrestored, Again, None;
+            /// <summary>Records at the round's end: the armour still on / off but not put back (review fix 1: both read "還穿著").</summary>
+            public int WornAtEnd, NotHomeAtEnd;
         }
 
         private static Counts counts = new Counts();
@@ -159,8 +161,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The round report's line (asked once at the round's end): first the records still open, one line each
-        /// ("回合結束，X 還穿著 Y（平時的衣服在 Z）", counted "回合結束未換回"), then the totals. Null when nothing happened.
+        /// The round report's line (asked once at the round's end): first the records still open, one line each ("回合結束，X
+        /// 還穿著 Y" only when it is in the slot, else "Y 在 where"; counted "回合結束還穿著" / "回合結束沒放回", both
+        /// "回合結束未換回"; armour the everyday swaps can't see is changed back next round), then the totals. Null when nothing happened.
         /// </summary>
         private static string RoundLine()
         {
@@ -168,14 +171,40 @@ namespace CrewWorkPriorities
             {
                 if (r.State is GearState.Claimed or GearState.Fetching) { continue; }
                 string everyday = r.Everyday == null ? "原本沒穿" : Where(r.Everyday, r.Bot);
-                Log($"[CWP 戰備] 回合結束，{r.Bot?.Name} 還穿著 {r.Armour?.Name}（平時的衣服在 {everyday}；{StateWords(r.State)}；機制：{Mechanism}）");
+                bool on = r.Armour != null && r.Bot?.Inventory?.GetItemInLimbSlot(r.Slot) == r.Armour;
+                string what = on ? $"還穿著 {r.Armour.Name}" : $"的 {r.Armour?.Name} 在 {Where(r.Armour, r.Bot)}（沒放回）";
+                string next = on && Unseen(r) ? "；平時換裝不管這件，下回合接著換回" : "";
+                Log($"[CWP 戰備] 回合結束，{r.Bot?.Name} {what}（平時的衣服在 {everyday}；{StateWords(r.State)}{next}；機制：{Mechanism}）");
+                Count(on ? "回合結束還穿著" : "回合結束沒放回");
                 Count("回合結束未換回");
                 counts.Unrestored++;
+                if (on) { counts.WornAtEnd++; } else { counts.NotHomeAtEnd++; }
             }
             var c = counts;
             if (c.Worn + c.Aborted + c.None + c.Displaced + c.Unrestored == 0) { return null; }
+            string end = c.WornAtEnd + c.NotHomeAtEnd > 0 ? $"（回合結束還穿著 {c.WornAtEnd}、沒放回 {c.NotHomeAtEnd}）" : "";
             return $"戰備換裝：穿上 {c.Worn}、換回 {c.Restored}、交給平時 {c.HandedOver}、放棄 {c.Aborted}（來不及 {c.Late}、交戰 {c.Engaged}、拿不到 {c.Unreached}）、" +
-                $"移位 {c.Displaced}、未換回 {c.Unrestored}{(c.Again > 0 ? $"、再穿 {c.Again}" : "")}{(c.None > 0 ? $"、沒有可用 {c.None}" : "")}";
+                $"移位 {c.Displaced}、未換回 {c.Unrestored}{end}{(c.Again > 0 ? $"、再穿 {c.Again}" : "")}{(c.None > 0 ? $"、沒有可用 {c.None}" : "")}";
         }
+
+        /// <summary>Where an item is, in words: removed, the floor, the bot's backpack, someone's inventory, a cabinet.</summary>
+        internal static string Where(Item item, Character bot)
+        {
+            if (item == null || item.Removed) { return "不見了"; }
+            var root = item.GetRootInventoryOwner();
+            if (root == bot) { return "背包"; }
+            if (root is Character c) { return $"{c.Name} 身上"; }
+            if (item.ParentInventory == null) { return $"地上 @{Storage.HullName(item.CurrentHull)}"; }
+            return $"{(item.ParentInventory as ItemInventory)?.Container?.Item?.Name ?? "容器"} @{Storage.HullName(item.CurrentHull ?? (root as Item)?.CurrentHull)}";
+        }
+
+        /// <summary>A step in words.</summary>
+        private static string StepWords(RestoreStep step) => step switch
+        {
+            RestoreStep.Ra => "R-a：到櫃子換回平時的衣服，護甲放進去",
+            RestoreStep.Rb => "R-b：護甲脫進它的櫃子",
+            RestoreStep.Rc => "R-c：平時的衣服穿回空的格子",
+            _ => "—"
+        };
     }
 }

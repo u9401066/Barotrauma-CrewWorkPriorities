@@ -276,6 +276,13 @@ room for (a full suit locker, say).
 
 **Limits.** A container without one of the storage tags is not storage. `cwp_storage` shows each cabinet's zone and why.
 
+**Armour in a fight (2.21.3).** The combat loadout rates single-slot head, outer and inner wear by its `<Wearable>`'s
+damage modifiers against the fight's hostiles (an item also held in both hands, like Enhanced Armaments' vests, by its
+worn slot); speed and the weapons skill count over the whole body. Worn armour over several slots at once (a full
+uniform such as Deep Sea Warfare's coalition enforcer uniform) is left on. Limit: vanilla pushes a modifier with
+`deflectprojectiles="true"` back towards 1 by the round's `penetration` (Limb.AddDamage); the rating doesn't, so a
+deflecting rig is rated above a plain vest against armour-piercing guns (penetration 1). A ranking may flip there.
+
 ## 7. Fabrication and deconstruction
 
 **What CWP looks at.** The recipes each fabricator of the crew's sub knows, as loaded from every package. A recipe is

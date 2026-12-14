@@ -79,8 +79,11 @@ namespace CrewWorkPriorities
             public double CallAt = double.NaN, FOutAt = double.NaN;
             /// <summary>Phase 1b: G's distance reached the standoff range − 50 px; a "退不了" standoff seen.</summary>
             public double FarEnoughAt = double.NaN;
-            /// <summary>Swings by the stood-aside target outside self-defence ("退開後揮擊").</summary>
+            /// <summary>Swings by the stood-aside target outside self-defence ("退開後揮擊"; review fix 1: and in a self-defence that keeps NO_MELEE).</summary>
             public int SwingsAside;
+            /// <summary>Review fix 1 (the 12-10 row): A hit by hand within 2 s of stepping aside; why its self-defence began.</summary>
+            public bool QuickBlow;
+            public string SelfWhy;
             /// <summary>Phase 4: three shooters at X within 2 s; a pair of bearings over 150°.</summary>
             public bool ThreeAtOnce, CrossFire;
             /// <summary>Why the phase isn't valid (empty: valid).</summary>

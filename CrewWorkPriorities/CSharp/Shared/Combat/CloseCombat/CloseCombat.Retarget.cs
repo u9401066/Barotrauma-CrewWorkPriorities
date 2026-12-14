@@ -6,11 +6,12 @@ using System.Linq;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// RETARGET (2.21.3): a shooter held by the shooter cap on one intruder for 3 s, whose fight loop also has a combat on
+    /// RETARGET (2.21.3): a shooter held by the shooter cap (or, review fix, by a tangle) on one intruder for 3 s, whose fight loop also has a combat on
     /// another intruder with a free shooter's slot within 15 s' walk, takes that one first: a postfix on
     /// AIObjectiveCombat.GetPriority (after every other) halves the held one's priority for 10 s (never to 0) and the loop's
-    /// sort makes the other current (V14). Only a fight loop's sub-objectives are lowered, never a top-level combat (91+,
-    /// self-defence and what it sees), never with a player order, never when the held one hit the shooter in the last 5 s.
+    /// sort makes the other current (V14); after a tangle hold, only another intruder nobody is wrapped up with. Only a fight
+    /// loop's sub-objectives are lowered, never a top-level combat (91+, self-defence and what it sees: then no retarget is
+    /// started, counted "轉目標：上層戰鬥，不改"), never with a player order, never when the held one hit the shooter in the last 5 s.
     /// </summary>
     internal static partial class CloseCombat
     {
@@ -24,7 +25,11 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<Character, (Character Enemy, Character Other, double Until)> retarget = new Dictionary<Character, (Character, Character, double)>();
 
         /// <summary>Forgets the retargets (round start).</summary>
-        private static void ResetRetarget() => retarget.Clear();
+        private static void ResetRetarget()
+        {
+            retarget.Clear();
+            noRetargetLog.Clear();
+        }
 
         /// <summary>Every retarget now: shooter, the held target, the one taken first, until (the monitors and the scenario).</summary>
         internal static IEnumerable<(Character Shooter, Character Enemy, Character Other, double Until)> Retargets() =>
@@ -42,18 +47,31 @@ namespace CrewWorkPriorities
                 }
             }
             if (!Fixes.Retarget.On) { return; }
-            foreach (var kv in held)
+            foreach (var kv in held.ToList())
             {
                 var s = kv.Key;
-                if (retarget.ContainsKey(s) || CapHeldFor(s, now) < RetargetAfter || !Config.IsManagedBot(s)) { continue; }
+                if (retarget.ContainsKey(s) || !Config.IsManagedBot(s)) { continue; }
+                // The cap's hold, or (2.21.3 review) a tangle's: a shooter that can't fire past a crewmate takes another one.
+                bool cap = CapHeldFor(s, now) >= RetargetAfter;
+                bool tangled = !cap && TangleHeldFor(s, now) >= RetargetAfter;
+                if (!cap && !tangled) { continue; }
                 var e = kv.Value.Enemy;
                 if (now - InjuryLog.LastHitFrom(s, e) < 5.0) { continue; }
                 if (HasOrder(s)) { continue; }
-                var loop = (s.AIController as HumanAIController)?.ObjectiveManager.GetObjective<AIObjectiveFightIntruders>();
+                var m = (s.AIController as HumanAIController)?.ObjectiveManager;
+                var loop = m?.GetObjective<AIObjectiveFightIntruders>();
                 if (loop == null) { continue; }
+                // Review fix: only a fight loop's combat can be lowered; a top-level one on the enemy (what hit it, what it
+                // saw) or an order's keeps the shooter there, so no retarget is claimed.
+                if (CombatRoles.CurrentCombats(s).Any(o => o.Enemy == e && (m.Objectives.Contains(o) || m.CurrentOrders.Any(x => x?.Objective == o))))
+                {
+                    NoRetarget(s, e, now);
+                    continue;
+                }
                 var other = loop.SubObjectives.OfType<AIObjectiveCombat>()
                     .Select(o => o.Enemy)
-                    .Where(o => o != null && o != e && !o.Removed && !o.IsDead && CombatRoles.Inside(o) && ShooterSlotFree(o, s, now))
+                    .Where(o => o != null && o != e && !o.Removed && !o.IsDead && CombatRoles.Inside(o) && ShooterSlotFree(o, s, now) &&
+                        (!tangled || CombatRoles.Tangle(o, s).Count == 0))
                     .Select(o => (Enemy: o, Walk: HullChart.Seconds(s, o.CurrentHull)))
                     .Where(o => o.Walk <= RetargetWalk)
                     .OrderBy(o => o.Walk)
@@ -61,8 +79,22 @@ namespace CrewWorkPriorities
                 if (other.Enemy == null) { continue; }
                 retarget[s] = (e, other.Enemy, now + RetargetFor);
                 if (s.AIController is HumanAIController ai) { ai.SortTimer = 0f; }
-                Coordinate(Rule.Retarget, s, $"{e.DisplayName} 已有 {Settings.RoomShooters} 個射手 → 先打 {other.Enemy.DisplayName}（走 {other.Walk:0} 秒）", at: now);
+                string held0 = cap ? $"已有 {Settings.RoomShooters} 個射手" : "跟隊友纏鬥";
+                Coordinate(Rule.Retarget, s, $"{e.DisplayName} {held0} → 先打 {other.Enemy.DisplayName}（走 {other.Walk:0} 秒）", cap ? null : "纏鬥中改打別隻", now);
             }
+        }
+
+        /// <summary>The last "top-level combat, no retarget" line per shooter.</summary>
+        private static readonly Dictionary<Character, double> noRetargetLog = new Dictionary<Character, double>();
+
+        /// <summary>A retarget skipped: the shooter's combat on the held target is top-level (counted, a line every 10 s).</summary>
+        private static void NoRetarget(Character s, Character e, double now)
+        {
+            Audit.Count(Coord, "轉目標：上層戰鬥，不改");
+            if (noRetargetLog.TryGetValue(s, out double last) && now - last < LogRepeat) { return; }
+            if (noRetargetLog.Count > 64) { noRetargetLog.Clear(); }
+            noRetargetLog[s] = now;
+            DebugConsole.NewMessage($"[CWP 協同] {s.Name} 不轉目標：對 {e.DisplayName} 是上層戰鬥（被打或看到的），降不了（規則：{WordOf(Rule.Retarget)}）", Microsoft.Xna.Framework.Color.Khaki);
         }
 
         /// <summary>

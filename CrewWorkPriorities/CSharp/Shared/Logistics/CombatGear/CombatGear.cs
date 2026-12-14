@@ -36,7 +36,8 @@ namespace CrewWorkPriorities
     /// or the monster alarm sounds (T3, off by default), the bots that will fight (security; with none, the lowest &lt;Arm
     /// rank&gt;; never a medic or a fixer) put on the best armour and helmet nearby, only when they get there before contact
     /// and aren't fighting yet. Every swap is a record (one per bot and slot) that ends only by changing back, being handed to
-    /// the everyday swaps, death or the round's end; after a quiet spell (never before the armory's weapon return) the bot
+    /// the everyday swaps, death or the round's end (armour the everyday swaps can't see is never handed to them and is
+    /// changed back next round, review fix 1); after a quiet spell (never before the armory's weapon return) the bot
     /// changes back and the armour goes home. One trip at a time per bot (a managed slot), an errand lease for each trip.
     /// </summary>
     internal static partial class CombatGear
@@ -100,6 +101,10 @@ namespace CrewWorkPriorities
             public string Displaced;
             /// <summary>Game seconds the armour went on.</summary>
             public double WornAt = double.NaN;
+            /// <summary>A change back put off (armour Outfit can't see, still on): not before this, why, and the wait (doubles up to 10 min).</summary>
+            public double RetryAt = double.NegativeInfinity;
+            public string RetryWhy;
+            public double Backoff;
         }
 
         /// <summary>The records by bot and slot.</summary>
@@ -123,7 +128,10 @@ namespace CrewWorkPriorities
         /// <summary>The round counter (the monitors forget their memory when it changes).</summary>
         internal static int Round { get; private set; }
 
-        /// <summary>A new round: what the last one left on is the everyday swaps' (records dropped).</summary>
+        /// <summary>
+        /// A new round: the records are dropped; armour the everyday swaps can't see that is still on carries its mark into
+        /// the new round, where <see cref="Adopt"/> makes it a change back again (review fix 1).
+        /// </summary>
         private static void Reset()
         {
             records.Clear();
@@ -179,6 +187,7 @@ namespace CrewWorkPriorities
             nextUpdate = now + UpdateInterval;
             WorldState.Refresh();
             Triggers(now);
+            Adopt(now);
             foreach (var r in records.Values.ToList())
             {
                 try { Step(r, now); }
@@ -240,6 +249,7 @@ namespace CrewWorkPriorities
         private static void End(GearRecord r, GearState state, double now)
         {
             DropTrip(r, ManagedEnd.Removed, StateWords(state));
+            Unmark(r.Armour);
             steps.Remove(r);
             Outfit.Unreserve(r.Everyday, r.Bot);
             Outfit.Unreserve(r.Armour, r.Bot);

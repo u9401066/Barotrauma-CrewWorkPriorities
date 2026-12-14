@@ -117,7 +117,7 @@ namespace CrewWorkPriorities
             if (Casualty.IsWounded(f)) { return "受傷"; }
             if (Engaged(f, out _)) { return "交戰中"; }
             if (CombatBusy(f, Fixes.GearPriority.Value)) { return "被叫走"; }
-            if (!Inside(f) || Escort.HasActiveOrders(ManagerOf(f)) || SuitRun.Owns(f)) { return "被叫走"; }
+            if (!Inside(f) || Escort.HasOrdersBesidesFight(ManagerOf(f)) || SuitRun.Owns(f)) { return "被叫走"; }
             // The planner's own diving rules, rechecked (a suit put on meanwhile is never swapped off; a room flooding).
             if (DivingGear.IsDivingGear(f.Inventory?.GetItemInLimbSlot(InvSlotType.OuterClothes)) || DivingGear.IsDivingGear(f.Inventory?.GetItemInLimbSlot(r.Slot))) { return "穿潛水裝中"; }
             if (f.CurrentHull.WaterPercentage >= WetRoom) { return "房間進水"; }
@@ -162,6 +162,7 @@ namespace CrewWorkPriorities
             // The everyday garment waits for this bot in the armour's cabinet (nobody else's swap takes it meanwhile).
             if (r.Everyday != null) { Outfit.Reserve(r.Everyday, f, 3600.0); }
             Outfit.Unreserve(r.Armour, f);
+            Mark(r.Armour);
             Enter(r, GearState.Worn, now);
             Count("穿上");
             counts.Worn++;

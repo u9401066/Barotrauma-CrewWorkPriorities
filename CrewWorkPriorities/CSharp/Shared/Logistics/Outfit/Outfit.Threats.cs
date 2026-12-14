@@ -68,6 +68,18 @@ namespace CrewWorkPriorities
         /// <summary>The slot the item is worn in for a fight (None: not single-slot head, outer or inner wear; a bag never).</summary>
         internal static InvSlotType CombatSlot(Item item) => item == null || item.Removed || !IsCombatSlot(CombatInfo(item).Slot) ? InvSlotType.None : CombatInfo(item).Slot;
 
+        /// <summary>
+        /// 2.21.3 review: worn armour the combat measure can't rate: not single-slot head, outer or inner wear (a suit over
+        /// several slots, e.g. Deep Sea Warfare's coalition enforcer uniform), not diving gear, with damage modifiers over some
+        /// of the body. The combat planner leaves the slots it fills alone (it would score about 0 and go for any vest).
+        /// </summary>
+        internal static bool UnratedArmour(Item item)
+        {
+            if (item == null || item.Removed || DivingGear.IsDivingGear(item) || IsCombatSlot(CombatInfo(item).Slot)) { return false; }
+            var table = ModifiersOf(item);
+            return table.Coverage > 0f && table.Modifiers.Count > 0;
+        }
+
         /// <summary>One of <see cref="CombatSlots"/>.</summary>
         private static bool IsCombatSlot(InvSlotType slot) => Array.IndexOf(CombatSlots, slot) >= 0;
 
@@ -90,16 +102,22 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// What the item is worth to <paramref name="fighter"/> in this fight (C 4.2): protection (a guard's × 1.5) ×
-        /// <see cref="Condition"/> + 2 × condition fraction + quality × 0.5 + indoor speed change × 40 (a guard's × 0.5).
-        /// Slots and skills don't count here (B's unfit rules still apply). Nothing worn: 0.
+        /// <see cref="Condition"/> + 2 × condition fraction + quality × 0.5 + indoor speed change × 40 (a guard's × 0.5) +
+        /// <see cref="WeaponsWeight"/> × its weapons skill change (2.21.3 review: a vest that costs 15 weapons skill no longer
+        /// wins on protection alone; every fighter shoots). Slots don't count here (B's unfit rules still apply). Nothing worn: 0.
         /// </summary>
         internal static float CombatScore(Character fighter, Item item, ThreatMix mix)
         {
             if (fighter == null || item == null) { return 0f; }
             bool guard = Security(fighter);
+            var info = CombatInfo(item);
             float protection = CombatProtection(item, mix) * (guard ? 1.5f : 1f) * Condition(item);
-            return protection + 2f * ConditionFraction(item) + item.Quality * 0.5f + CombatInfo(item).Walk * 40f * (guard ? 0.5f : 1f);
+            return protection + 2f * ConditionFraction(item) + item.Quality * 0.5f + info.Walk * 40f * (guard ? 0.5f : 1f) +
+                WeaponsWeight * SkillSum(info, WeaponsSkill);
         }
+
+        /// <summary>Points per point of weapons skill an item adds or takes in a fight.</summary>
+        private const float WeaponsWeight = 1.5f;
 
         /// <summary>
         /// Why the item is never a combat pick against <paramref name="mix"/> (null: it may be): not single-slot armour,

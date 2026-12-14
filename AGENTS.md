@@ -20,7 +20,7 @@ There are no unit tests. Use the checks above, the read-only checks in a real ro
 [scenarios on a test server](docs/TESTING.md#live-tests). Never write a test that restates the code's own logic: a check
 compares two independent paths or reads what really happened in the round, and a check that can't fail is removed.
 Since 2.21.3 a round also reports its outcome (`[CWP 回合]`, `[CWP RESULT]`, `[CWP 稽核]`;
-[how to read them](docs/TESTING.md#the-round-report-and-the-audit-2211)); `tools/digest.py <log>` summarises a pasted log.
+[how to read them](docs/TESTING.md#the-round-report-and-the-audit-2213)); `tools/digest.py <log>` summarises a pasted log.
 
 ## Rules
 

@@ -8,6 +8,9 @@ namespace CrewWorkPriorities
     /// <summary>Who escorts whom, who is out, whom the team treats.</summary>
     internal static partial class Escort
     {
+        /// <summary>The order identifiers <see cref="HasOrdersBesidesFight"/> lets through.</summary>
+        private static readonly Identifier FightOrder = "fightintruders".ToIdentifier(), DismissOrder = "dismissed".ToIdentifier();
+
         /// <summary>The bot's escort order, if it has one.</summary>
         internal static AIObjectiveEscort Of(Character bot) =>
             bot?.AIController is HumanAIController ai ? Of(ai.ObjectiveManager) ?? AutoOf(bot) : null;
@@ -32,7 +35,16 @@ namespace CrewWorkPriorities
         /// Orders that take the bot away from its normal work right now. An escort waiting aboard for its charge to go
         /// out keeps working like anyone else (battle stations, ammo runs, rescues).
         /// </summary>
-        internal static bool HasActiveOrders(AIObjectiveManager manager)
+        internal static bool HasActiveOrders(AIObjectiveManager manager) => HasActiveOrders(manager, fightOk: false);
+
+        /// <summary>
+        /// 2.21.3 review: <see cref="HasActiveOrders(AIObjectiveManager)"/> less a fight-intruders order (or a dismissal): the
+        /// combat loadout arms the bots told to fight and changes them back while that order stands (it stays until dismissed).
+        /// </summary>
+        internal static bool HasOrdersBesidesFight(AIObjectiveManager manager) => HasActiveOrders(manager, fightOk: true);
+
+        /// <summary>The orders that take the bot away; <paramref name="fightOk"/>: a fight-intruders order or a dismissal doesn't.</summary>
+        private static bool HasActiveOrders(AIObjectiveManager manager, bool fightOk)
         {
             if (manager == null) { return false; }
             if (manager.ForcedOrder != null) { return true; }
@@ -41,6 +53,7 @@ namespace CrewWorkPriorities
             foreach (var order in manager.CurrentOrders)
             {
                 if (order?.Objective is AIObjectiveEscort escort && escort.OnStandby) { continue; }
+                if (fightOk && (order?.Objective is AIObjectiveFightIntruders || order?.Identifier == FightOrder || order?.Identifier == DismissOrder)) { continue; }
                 return true;
             }
             return false;

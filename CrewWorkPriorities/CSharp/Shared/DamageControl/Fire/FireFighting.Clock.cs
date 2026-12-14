@@ -76,8 +76,8 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The room's proxy clock: per flame, the seconds its edges need to reach each open doorway it overlaps in height,
         /// each item that explodes or critical device that burns (vanilla's item range √width × 10 beyond the edge), each
-        /// person the fire threatens (the flames' damage range; not the fire team's members on their feet, nor anyone
-        /// fighting it: <see cref="Fighting"/>); the earliest, within [10 s, fireclockmax].
+        /// person of ours (our crew or a friendly NPC, never a boarder) the fire threatens (the flames' damage range; not the
+        /// fire team's members on their feet, nor anyone fighting it: <see cref="Fighting"/>); the earliest, within [10 s, fireclockmax].
         /// </summary>
         private static float ProxyClock(Hull hull, out string what)
         {
@@ -122,6 +122,8 @@ namespace CrewWorkPriorities
                     // nor is anyone fighting it, on the team or not: a player or a bot with an extinguisher in hand, or a bot
                     // vanilla has on this room's fire (a fire being fought isn't a reason to pull more hands).
                     if (c.Removed || c.IsDead || !c.IsHuman || c.CurrentHull != hull || (assigned.Contains(c) && !c.IsIncapacitated) || Fighting(c, hull)) { continue; }
+                    // 2.21.3 review: only someone worth protecting (our crew, a friendly NPC); a boarder in the flames is no reason to hurry.
+                    if (!c.OnOurTeam() && c.TeamID != CharacterTeamType.FriendlyNPC) { continue; }
                     float x = c.WorldPosition.X;
                     Consider(FireClock.Apart(left, right, x, x) - fs.DamageRange, FireReach.Person, c.Name);
                 }

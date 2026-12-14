@@ -13,8 +13,10 @@ namespace CrewWorkPriorities
     /// &lt;CombatFixes assistrange&gt; and on the far side of the enemy from everyone wrapped up with it, puts the gun away
     /// (its weapon priority × 0.1) and takes one more melee slot than <see cref="Settings.MeleeSlots"/> (only one assist per
     /// enemy, IA3). It keeps the melee weapon at least &lt;CombatFixes meleestick&gt; seconds (IA4) unless the enemy is gone or
-    /// it drops below 35 % (then it is asked aside itself). SwingBlocked still holds any swing that would cross a crewmate.
-    /// Also NO_MELEE's refusal line and the swing counts the monitors read.
+    /// it drops below 35 % (then it is asked aside itself). SwingBlocked still holds any swing that would cross a crewmate;
+    /// review fix 1: the assist starts only when a swing from where it would stand could go, the slot is free, and (a weak
+    /// weapon) vanilla calls the enemy close, and it ends when its swings keep being refused. Also NO_MELEE's refusal line
+    /// and the swing counts the monitors read.
     /// </summary>
     internal static partial class CloseCombat
     {
@@ -57,14 +59,46 @@ namespace CrewWorkPriorities
             return (true, priority < WeakMelee ? $"戰鬥值 {priority:0} 低於 {WeakMelee:0}：3 公尺內才換手（更遠原版會去找更好的武器）" : null);
         }
 
-        /// <summary>The best melee weapon the shooter carries for an assist (in its hands or slots), or null.</summary>
+        /// <summary>
+        /// The best melee weapon the shooter carries for an assist (in its hands or slots), or null. A stun baton with a flat
+        /// battery doesn't count (vanilla rates it by its bare damage then, below the gun: review fix).
+        /// </summary>
         private static Item AssistWeapon(Character s) =>
-            s.Inventory?.AllItems.Where(i => i.Condition > 0f && AssistUsable(i.Prefab, out _) && i.GetComponent<MeleeWeapon>() != null)
+            s.Inventory?.AllItems.Where(i => i.Condition > 0f && AssistUsable(i.Prefab, out _) && i.GetComponent<MeleeWeapon>() is MeleeWeapon m &&
+                    (!i.HasTag(Tags.StunnerItem) || AIObjectiveCombat.CanMeleeStunnerStun(m)))
                 .OrderByDescending(i => i.GetComponent<MeleeWeapon>().CombatPriority).FirstOrDefault();
 
         /// <summary>The assist's range for this weapon: &lt;CombatFixes assistrange&gt;, at most 300 px for a weak one.</summary>
         private static float AssistReach(Item melee) =>
-            (melee.GetComponent<MeleeWeapon>()?.CombatPriority ?? 0f) < WeakMelee ? Math.Min(Fixes.AssistRange.Value, 300f) : Fixes.AssistRange.Value;
+            Weak(melee) ? Math.Min(Fixes.AssistRange.Value, 300f) : Fixes.AssistRange.Value;
+
+        /// <summary>A weak melee weapon: below 30 combat priority vanilla goes to fetch a better weapon once the enemy isn't close.</summary>
+        private static bool Weak(Item melee) => (melee?.GetComponent<MeleeWeapon>()?.CombatPriority ?? 0f) < WeakMelee;
+
+        /// <summary>
+        /// Vanilla's own "enemy close" (AIObjectiveCombat.IsEnemyClose: another room more than 100 px up or down is never
+        /// close; a seen room by the horizontal distance; else straight): a weak weapon's assist holds only while it says yes
+        /// (review fix: beyond it vanilla's TryArm dropped the fight to fetch another weapon).
+        /// </summary>
+        private static bool VanillaClose(Character s, Character e, float margin)
+        {
+            var combat = CombatRoles.CurrentCombats(s).FirstOrDefault(o => o.Enemy == e);
+            return combat != null ? combat.IsEnemyClose(margin) : Vector2.DistanceSquared(s.WorldPosition, e.WorldPosition) < margin * margin;
+        }
+
+        /// <summary>
+        /// The swing from the far side would go (review fix): <see cref="SwingBlockedFrom"/> from where the helper would stand,
+        /// at 80 % of the weapon's range on its own side of the enemy. The crewmate that would block it, or null.
+        /// </summary>
+        private static Character AssistSwingBlocked(Character s, Character e, Item melee)
+        {
+            var weapon = melee.GetComponent<MeleeWeapon>();
+            if (weapon == null || s.AnimController == null) { return null; }
+            float side = Math.Sign(s.WorldPosition.X - e.WorldPosition.X);
+            if (side == 0f) { side = -s.AnimController.Dir; }
+            var at = new Vector2(e.WorldPosition.X + side * weapon.Range * 0.8f, s.WorldPosition.Y);
+            return SwingBlockedFrom(s, e, weapon, s.AnimController.AimSourceWorldPos + (at - s.WorldPosition), -side);
+        }
 
         /// <summary>MELEE_ASSIST's entry: every condition, with the first that fails in <paramref name="why"/>.</summary>
         private static bool AssistAllowed(Character s, Character e, IReadOnlyList<Character> tangle, out Item melee, out string why)
@@ -79,6 +113,10 @@ namespace CrewWorkPriorities
             if (s.Vitality < AssistFit * Math.Max(1f, s.MaxVitality)) { why = "自己受傷"; return false; }
             if (!CombatRoles.FarSide(s, e)) { why = "在同一側"; return false; }
             if (stances.Any(kv => kv.Key != s && kv.Value.Enemy == e && kv.Value.Stance == Stance.Assist)) { why = "已經有人幫忙"; return false; }
+            // Review fixes: the slot it would take, vanilla's closeness for a weak weapon, and a swing that could go at all.
+            if (SlotTaken(s, e, Timing.TotalTime, assist: true)) { why = "近戰名額滿"; return false; }
+            if (Weak(melee) && !VanillaClose(s, e, 300f)) { why = "弱武器，原版不算近"; return false; }
+            if (AssistSwingBlocked(s, e, melee) is Character mate) { why = $"揮擊會被 {mate.Name} 擋"; return false; }
             why = null;
             return true;
         }
@@ -90,7 +128,7 @@ namespace CrewWorkPriorities
             rec.Stance = Stance.Assist;
             rec.Since = now;
             rec.Swings = rec.Refused = 0;
-            rec.AwaySince = rec.FarLostSince = double.NegativeInfinity;
+            rec.AwaySince = rec.FarLostSince = rec.RefusedSince = double.NegativeInfinity;
             foreach (var combat in CombatRoles.CurrentCombats(s).Where(o => o.Enemy == e)) { combat.checkWeaponsTimer = 0f; }
             string mates = string.Join("、", tangle.Select(t => t.Name));
             SayLine(s, Talk.Report, "combat.assist", "我上去幫[name]！", 20f, ("name", tangle[0].Name));
@@ -98,8 +136,10 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The assist's exits: under 35 % at any time (asked aside); else only after the minimum time: the enemy too far for
-        /// 2 s, not on the far side for 3 s (STANDOFF), nobody left wrapped up with it (its gun again, the old rules).
+        /// The assist's exits: under 35 % at any time (asked aside); a weak weapon once vanilla no longer calls the enemy close;
+        /// swings refused for 3 s in a row or none at all within the minimum time (STANDOFF, "換近戰被擋"); else only after
+        /// the minimum time: the enemy too far for 2 s, not on the far side for 3 s (STANDOFF), nobody left wrapped up with it
+        /// (its gun again, the old rules). An exit other than the minimum time's keeps it from assisting again for 10 s.
         /// </summary>
         private static void AssistExits(Character s, Character e, ShooterRec rec, IReadOnlyList<Character> tangle, double now)
         {
@@ -107,6 +147,23 @@ namespace CrewWorkPriorities
             {
                 EndStance(s, "受傷", now);
                 Ask(s, e, s, "幫忙時受傷", 5.0, now);
+                return;
+            }
+            var weapon = AssistWeapon(s);
+            if (weapon != null && Weak(weapon) && !VanillaClose(s, e, 300f))
+            {
+                rec.NoAssistUntil = now + 10.0;
+                Audit.Count(Coord, "換近戰結束：弱武器太遠");
+                EndStance(s, "弱武器太遠", now);
+                return;
+            }
+            bool refused = rec.RefusedSince != double.NegativeInfinity && now - rec.RefusedSince >= 3.0;
+            if (refused || (rec.Swings == 0 && now - rec.Since >= Fixes.MeleeStick.Value))
+            {
+                rec.NoAssistUntil = now + 10.0;
+                if (rec.Combat != null) { rec.Combat.checkWeaponsTimer = 0f; }
+                Audit.Count(Coord, "換近戰被擋");
+                SetStance(s, rec, Fixes.Standoff.On ? Stance.Standoff : Stance.Hold, $"換近戰被擋（{(refused ? "連續 3 秒揮不出去" : "一下都沒揮到")}，被擋 {rec.Refused} 次）", now);
                 return;
             }
             if (now - rec.Since < Fixes.MeleeStick.Value) { return; }
@@ -147,23 +204,25 @@ namespace CrewWorkPriorities
         /// <summary>An assist's swing was refused (the slot or SwingBlocked): counted for M-A6.</summary>
         private static void AssistRefused(Character bot)
         {
-            if (stances.TryGetValue(bot, out var rec) && rec.Stance == Stance.Assist) { rec.Refused++; }
+            if (stances.TryGetValue(bot, out var rec) && rec.Stance == Stance.Assist)
+            {
+                rec.Refused++;
+                if (rec.RefusedSince == double.NegativeInfinity) { rec.RefusedSince = Timing.TotalTime; }
+            }
         }
 
         /// <summary>
-        /// A melee swing went: an assist's swing is counted (M-A6); a non-fighter's swing at an armed boarder while someone
-        /// else shoots it, not in self-defence and not latched on, is IA2's counter "非戰鬥近身" (never expected).
+        /// A melee swing went: an assist's swing is counted (M-A6) and its run of refusals ends. (2.21.3 review: IA2's leak
+        /// list that was here asked the same question NO_MELEE had just answered, so it could never fire; M-A2 reads the
+        /// injury log's melee hits instead.)
         /// </summary>
         private static void Swung(Character bot, Character enemy, bool assist, double now)
         {
-            if (assist && stances.TryGetValue(bot, out var rec)) { rec.Swings++; }
-            if (!Fixes.StandAside.On || InSelfDefence(bot, enemy) || EnemyAIController.IsLatchedTo(enemy, bot)) { return; }
-            if (!CombatRoles.IsNonFighter(bot) || !CombatRoles.ArmedHostile(enemy) || CombatRoles.EngagerBesides(enemy, bot) == null) { return; }
-            Count("非戰鬥近身");
-            Audit.Count(Coord, "非戰鬥近身");
-            // Older than a minute is gone (the monitor reads the last second): the list never fills up (review fix).
-            if (meleeLeaks.Count >= 64) { meleeLeaks.RemoveAll(l => now - l.At > 60.0); }
-            if (meleeLeaks.Count < 64) { meleeLeaks.Add((bot, enemy, now)); }
+            if (assist && stances.TryGetValue(bot, out var rec))
+            {
+                rec.Swings++;
+                rec.RefusedSince = double.NegativeInfinity;
+            }
         }
 
         /// <summary>The last NO_MELEE count per (bot, enemy): one per 10 s (the refusal repeats every frame).</summary>
@@ -172,16 +231,9 @@ namespace CrewWorkPriorities
         /// <summary>Forgets the assist's round records (round start).</summary>
         private static void ResetAssist()
         {
-            meleeLeaks.Clear();
             noMeleeAt.Clear();
             assistKinds.Clear();
         }
-
-        /// <summary>IA2's leaks this round (M-A2): a non-fighter's swing that went at an armed boarder someone else shot at.</summary>
-        private static readonly List<(Character Bot, Character Enemy, double At)> meleeLeaks = new List<(Character, Character, double)>();
-
-        /// <summary>IA2's leaks since <paramref name="since"/> (the outcome monitor).</summary>
-        internal static IEnumerable<(Character Bot, Character Enemy, double At)> MeleeLeaksSince(double since) => meleeLeaks.Where(l => l.At > since);
 
         /// <summary>NO_MELEE refused a swing: "[CWP 協同] N 不近身（E 有武器，G 在開槍）" (10 s per bot), counted with it.</summary>
         private static void NoMeleeHeld(Character bot, Character enemy, double now)

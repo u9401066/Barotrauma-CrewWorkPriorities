@@ -234,7 +234,8 @@ namespace CrewWorkPriorities
                         __instance.allowCrouching = false;
                         __instance.standUpTimer = Math.Max(__instance.standUpTimer, 1f);
                     }
-                    if (component is RangedWeapon fired) { Fired(bot, enemy, now, fired.FindProjectile()?.FriendlyFire == false); }
+                    // A permitted frame ends the hold; the round itself is recorded where it leaves (RangedUsePrefix, review fix).
+                    CloseCombat.held.Remove(bot);
                     return true;
                 }
                 if (!blocked.TryGetValue(bot, out var since) || now - since.Last > StandGrace) { since.Since = now; }

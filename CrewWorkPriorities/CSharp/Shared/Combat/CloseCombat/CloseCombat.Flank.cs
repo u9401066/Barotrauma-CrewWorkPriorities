@@ -9,7 +9,7 @@ namespace CrewWorkPriorities
     /// <summary>
     /// FLANK posts (2.21.3): for each open door or hatch between the enemy's room and the next one, the nearest walkway
     /// point of the next room (not on a ladder) within 2 m of the gap. Kept only in a dry, fire-free room without lethal
-    /// pressure, within &lt;CombatFixes flanktime&gt; seconds' walk, with nobody standing there. A firing post must be 30-150°
+    /// pressure, within &lt;CombatFixes flanktime&gt; seconds' walk not by way of the enemy's room (review fix 1), with nobody standing there. A firing post must be 30-150°
     /// from every other shooter's bearing on the enemy (never opposite: misses go on into the other shooter, IA5); a
     /// far-side post (for a melee assist, no shot from it) must be on the far side of the tangle. The nearest by walk wins.
     /// None: the shooter keeps its distance, counted "側翼：沒有位置（why）".
@@ -28,6 +28,8 @@ namespace CrewWorkPriorities
         private const float MinBearing = 30f;
         /// <summary>Firing bearings: at most this far from another shooter's (degrees; beyond is opposite: cross-fire).</summary>
         private const float MaxBearing = 150f;
+        /// <summary>A post whose walk by the enemy is at most this much longer (s) lies through the enemy's room (ContactClock.PathAvoids).</summary>
+        private const float FlankSlack = 1.5f;
 
         /// <summary>The go-to a flank adds to a combat objective (TryAddSubObjective needs a field to hold it, V13).</summary>
         private sealed class GoToHolder
@@ -50,7 +52,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Flank posts around <paramref name="enemyHull"/> for a shooter at <paramref name="from"/> (walk times from there): the
-        /// candidates in order of walk time, and why there is none (only opposite, only ladders, too far, dangerous, taken,
+        /// candidates in order of walk time, and why there is none (only opposite, only ladders, too far, through the enemy, dangerous, taken,
         /// not on the far side, no open gap). <paramref name="shooters"/>: other shooters' positions (firing posts);
         /// <paramref name="tangle"/>: who is wrapped up with the enemy (far-side posts). The live check calls it on the real sub.
         /// </summary>
@@ -74,6 +76,13 @@ namespace CrewWorkPriorities
                 if (room.WaterPercentage >= 50f || room.FireSources.Count > 0 || room.LethalPressure > 0f) { why.Add("危險"); continue; }
                 float seconds = HullChart.Seconds(from, post.WorldPosition, suited);
                 if (!(seconds <= maxSeconds)) { why.Add("太遠"); continue; }
+                // Review fix 1: not by way of the enemy's room (past the tangle with a held gun): going by the enemy costs at
+                // most FlankSlack more than the way there (the hull chart's walks; vanilla's path doesn't avoid enemies).
+                if (!ContactClock.PathAvoids(HullChart.Seconds(from, enemyAt, suited), HullChart.Seconds(enemyAt, post.WorldPosition, suited), seconds, FlankSlack))
+                {
+                    why.Add("要穿過敵人");
+                    continue;
+                }
                 if (Character.CharacterList.Any(c => c != self && !c.IsDead && c.IsHuman && c.OnOurTeam() &&
                     Vector2.DistanceSquared(c.WorldPosition, post.WorldPosition) < PostTaken * PostTaken)) { why.Add("有人站著"); continue; }
                 if (farSide)
@@ -91,7 +100,7 @@ namespace CrewWorkPriorities
             found.Sort((a, b) => a.Item3.CompareTo(b.Item3));
             if (why.Count > 0)
             {
-                string[] order = { "只有對面", "太遠", "危險", "只有梯子", "有人站著", "不在另一側", "同一邊", "剛放棄過", "沒有路點" };
+                string[] order = { "只有對面", "太遠", "要穿過敵人", "危險", "只有梯子", "有人站著", "不在另一側", "同一邊", "剛放棄過", "沒有路點" };
                 none = order.FirstOrDefault(why.Contains) ?? why[0];
             }
             return found;

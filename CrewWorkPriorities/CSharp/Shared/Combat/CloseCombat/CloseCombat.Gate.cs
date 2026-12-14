@@ -21,12 +21,15 @@ namespace CrewWorkPriorities
         /// <summary>The bot whose UseWeapon is running this frame: its Use was just checked.</summary>
         private static Character firing;
         private static double firingAt;
+        /// <summary>The target of the checked UseWeapon (the round's record).</summary>
+        private static Character firingEnemy;
         private static readonly Dictionary<Character, double> gateLog = new Dictionary<Character, double>();
 
         public static bool UseWeaponPrefix(AIObjectiveCombat __instance)
         {
             bool fire = MayUse(__instance);
             firing = fire ? __instance.character : null;
+            firingEnemy = fire ? __instance.Enemy : null;
             firingAt = Timing.TotalTime;
             return fire;
         }
@@ -49,7 +52,13 @@ namespace CrewWorkPriorities
                 bool checkedNow = firing == character && firingAt == Timing.TotalTime;
                 if (!managed || __instance.ReloadTimer > 0f) { return true; }
                 // A round is about to leave: the pause between bursts holds it, whichever way the trigger was pulled.
-                if (checkedNow) { return HoldBurst(character, __instance, ref __result); }
+                if (checkedNow)
+                {
+                    if (!HoldBurst(character, __instance, ref __result)) { return false; }
+                    // 2.21.3 review: one record per round that leaves, not per permitted frame (UseWeapon runs every frame).
+                    if (firingEnemy != null) { Fired(character, firingEnemy, Timing.TotalTime, __instance.FindProjectile()?.FriendlyFire == false); }
+                    return true;
+                }
                 var weapon = __instance.Item;
                 var combat = (character.AIController as HumanAIController)?.ObjectiveManager.GetActiveObjectives<AIObjectiveCombat>()
                     .FirstOrDefault(o => o.Weapon == weapon && o.Enemy != null && !o.Enemy.Removed && !o.Abandon);

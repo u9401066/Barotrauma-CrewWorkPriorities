@@ -60,7 +60,7 @@ Used by: DamageControl/Reactor
 | `ContactClock` | The combat loadout's contact clock (2.21.3, SPEC section 1), on plain seconds: how soon a hostile can reach a bot or the armour it would fetch, whether the way to the armour keeps clear of every intruder's room, and whether a trip fits before contact. The times come from the hull chart; the rules never read the game's clock. |  |
 | `ThreatMix` | 2.21.3: what a fight hurts with, as affliction identifiers and their weights. Four fixed mixes (Everyday = Outfit's peace weights, unchanged; Boarders = hostile humans: gunshots and blades; Husks: bites and the infection; Monsters: bites and lacerations) and `Blend`, the fight's own mix from the known hostiles, each weighted by its combat strength (`StrengthWeight`, IC2). A blend normalises each part first, so the mix is the share of the hostiles of each kind, not of the kinds' weight totals. Pure: the caller passes what it knows. |  |
 
-Used by: Combat/Turrets, Dev, Logistics/CombatGear, Logistics/Outfit
+Used by: Combat/CloseCombat, Combat/Turrets, Dev, Logistics/CombatGear, Logistics/Outfit
 
 ### Domain/Mind
 
@@ -173,7 +173,7 @@ Used by: App, App/Outcomes, App/Reports, Board/Chart, Board/Execution, Board/Fee
 
 Uses: Foundation/Configuration, Foundation/Diagnostics, Foundation/Profiles
 
-Used by: App, App/Reports, Board/Minds, Board/Roster, Combat/Armory, Combat/Boarding, Combat/Husks, Combat/Kills, Combat/Roles, DamageControl/SealGuard, Dev, Escort/Equipment, Escort/Objective, Escort/Order, Foundation/Configuration, Foundation/Profiles, Hauling/Mining, Logistics/Departure, Logistics/Empties, Logistics/Equipment, Logistics/Outfit, Logistics/Storage, Medical/Bans, Medical/BuddyAid, Medical/Derivation, Medical/Efficacy, Medical/FirstAid, Medical/Knowledge, Medical/Supplies, Teamwork/Assistance, Work/Fabrication, Work/Loadout
+Used by: App, App/Reports, Board/Minds, Board/Roster, Combat/Armory, Combat/Boarding, Combat/CloseCombat, Combat/Husks, Combat/Kills, Combat/Roles, DamageControl/SealGuard, Dev, Escort/Equipment, Escort/Objective, Escort/Order, Foundation/Configuration, Foundation/Profiles, Hauling/Mining, Logistics/Departure, Logistics/Empties, Logistics/Equipment, Logistics/Outfit, Logistics/Storage, Medical/Bans, Medical/BuddyAid, Medical/Derivation, Medical/Efficacy, Medical/FirstAid, Medical/Knowledge, Medical/Supplies, Teamwork/Assistance, Work/Fabrication, Work/Loadout
 
 ### Foundation/Modules
 
@@ -493,7 +493,7 @@ Used by: App, App/Reports, Combat/Turrets, Logistics/Departure, Logistics/Emptie
 
 Uses: Board/Roster, Combat/Husks, Crew/HomeScope, Crew/Situation, Crew/Speech, DamageControl/Assessment, Domain/Scheduling, Escort/Order, Escort/Tasks, Foundation/Configuration, Foundation/Diagnostics, Foundation/Items, Foundation/Modules, Foundation/Profiles, Logistics/Equipment, Logistics/Storage, Work/Loadout, Work/RosterSweep, Work/Scheduling
 
-Used by: App, App/Reports, Combat/AmmoStock, Combat/Husks, Combat/Roles, DamageControl/Reactor, Dev, Escort/Equipment, Escort/Objective, Exploration/SiteWork, Logistics/CombatGear, Logistics/DivingGear, Logistics/Empties, Logistics/Equipment, Logistics/Ownership, Logistics/Refuel, Logistics/Storage, Logistics/Upkeep, Medical/FirstAid, Teamwork/Assistance, Work/Fabrication, Work/Loadout
+Used by: App, App/Reports, Combat/AmmoStock, Combat/CloseCombat, Combat/Husks, Combat/Roles, DamageControl/Reactor, Dev, Escort/Equipment, Escort/Objective, Exploration/SiteWork, Logistics/CombatGear, Logistics/DivingGear, Logistics/Empties, Logistics/Equipment, Logistics/Ownership, Logistics/Refuel, Logistics/Storage, Logistics/Upkeep, Medical/FirstAid, Teamwork/Assistance, Work/Fabrication, Work/Loadout
 
 ### Combat/Boarding
 
@@ -512,7 +512,7 @@ Used by: App, App/Reports, DamageControl/SealGuard, Dev, Work/Priorities
 |---|---|---|
 | `CloseCombat` (18 files) | Friendly fire in close quarters. Vanilla swings melee weapons without looking and checks a single ray to the enemy's centre before shooting. Managed bots test the real swing arc and shot cone, taken from the shoulder and muzzle as currently held (standing, crouched, climbing or swimming), against the real shape of every limb of every crewmate, so a standing back rank still fires over a crouched front rank when the shot clears it. Explosive rounds are kept away from crewmates, and players are told to move or duck. Only `CloseCombat.Settings.MeleeSlots` fighters (bots or players) take an enemy in melee at a time, and only `CloseCombat.Settings.RoomShooters` bots fire at one hostile inside the sub (CloseCombat.Shooters.cs). Line of fire (`CloseCombat.Settings.FireLine`): out in the water a shot is only taken when it can land, and bot gunners don't spend turret ammo on a destructible rock in front of the target (`Gunnery.Settings.ShootRocks`). 2.21.3 近身協同 (\<CombatFixes>): when a crewmate is wrapped up with the target, held shooters assist hand to hand from the far side, keep their distance or back off, go round to another door, or take another intruder first; non-fighters step aside from armed boarders (CloseCombat.Holds/Tangle/StandAside/Assist/Engage/Flank/Retarget/Rules.cs). | 近身戰與射線, tick, reset, `<CloseCombat>`, 8 patches |
 
-Uses: Board/Chart, Combat/Kills, Combat/Roles, Combat/Turrets, Crew/Situation, Crew/Speech, Escort/Objective, Escort/Order, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Logistics/Storage, Medical/Casualty, Medical/FirstAid
+Uses: Board/Chart, Combat/Armory, Combat/Kills, Combat/Roles, Combat/Turrets, Crew/Situation, Crew/Speech, Domain/Gear, Escort/Objective, Escort/Order, Foundation/Configuration, Foundation/Diagnostics, Foundation/Items, Foundation/Modules, Logistics/Storage, Medical/Casualty, Medical/FirstAid
 
 Used by: App, App/Outcomes, Combat/Turrets, Dev, Escort/Objective
 
@@ -610,7 +610,7 @@ Used by: App, App/Reports, Combat/AmmoStock, Combat/Turrets, DamageControl/Asses
 
 Uses: Board/Feed, Board/Leases, Board/Minds, Board/Roster, Board/Runtime, Crew/HomeScope, Crew/Situation, Crew/Speech, DamageControl/Fire, Domain/Mind, Domain/Scheduling, Foundation/Configuration, Foundation/Modules, Logistics/Storage, Medical/FirstAid, Medical/Surgery, Medical/Triage, Work/Scheduling
 
-Used by: App, Combat/CloseCombat, Combat/Roles, Combat/Turrets, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Fire, DamageControl/Reactor, DamageControl/Repairs, DamageControl/SealGuard, Dev, Duties/Investigation, Escort/Objective, Escort/Order, Logistics/CombatGear, Logistics/DivingGear, Logistics/Refuel, Logistics/Upkeep, Medical/Briefing, Medical/FirstAid, Medical/Knowledge, Medical/Rounds, Medical/Supplies, Medical/Surgery, Navigation/Doorways, Navigation/Helm, Teamwork/Assistance, Teamwork/Lending, Work/Priorities
+Used by: App, App/Outcomes, Combat/CloseCombat, Combat/Roles, Combat/Turrets, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Fire, DamageControl/Reactor, DamageControl/Repairs, DamageControl/SealGuard, Dev, Duties/Investigation, Escort/Objective, Escort/Order, Logistics/CombatGear, Logistics/DivingGear, Logistics/Refuel, Logistics/Upkeep, Medical/Briefing, Medical/FirstAid, Medical/Knowledge, Medical/Rounds, Medical/Supplies, Medical/Surgery, Navigation/Doorways, Navigation/Helm, Teamwork/Assistance, Teamwork/Lending, Work/Priorities
 
 ### Medical/Derivation
 
@@ -861,7 +861,7 @@ Where things belong and what to take: storage, tools, batteries and tanks, suits
 
 | Class | What it does | Registers |
 |---|---|---|
-| `CombatGear` (6 files) | 2.21.3 (feature B, \<GearFixes>): the combat loadout. When we are boarded (T1), a hostile crew's craft is closing (T2) or the monster alarm sounds (T3, off by default), the bots that will fight (security; with none, the lowest \<Arm rank>; never a medic or a fixer) put on the best armour and helmet nearby, only when they get there before contact and aren't fighting yet. Every swap is a record (one per bot and slot) that ends only by changing back, being handed to the everyday swaps, death or the round's end; after a quiet spell (never before the armory's weapon return) the bot changes back and the armour goes home. One trip at a time per bot (a managed slot), an errand lease for each trip. | 戰備換裝, tick, reset |
+| `CombatGear` (7 files) | 2.21.3 (feature B, \<GearFixes>): the combat loadout. When we are boarded (T1), a hostile crew's craft is closing (T2) or the monster alarm sounds (T3, off by default), the bots that will fight (security; with none, the lowest \<Arm rank>; never a medic or a fixer) put on the best armour and helmet nearby, only when they get there before contact and aren't fighting yet. Every swap is a record (one per bot and slot) that ends only by changing back, being handed to the everyday swaps, death or the round's end (armour the everyday swaps can't see is never handed to them and is changed back next round, review fix 1); after a quiet spell (never before the armory's weapon return) the bot changes back and the armour goes home. One trip at a time per bot (a managed slot), an errand lease for each trip. | 戰備換裝, tick, reset |
 | `GearEvent` | One combat-loadout event (read-only for the monitors). |  |
 | `GearEventKind` | What a combat-loadout event was (for the outcome monitors, App/Outcomes/Outcomes.Gear*.cs). |  |
 | `GearState` | A combat swap's state (SPEC section 3, the per-bot machine). |  |
@@ -1232,7 +1232,7 @@ Used by: App
 |---|---|---|
 | `Outcomes` (9 files) | 結果監看 (2.21.1, P1): the round's opening line (version, sub, bots and players, every switch) and its closing report ("[CWP 回合]" lines and the ASCII "[CWP RESULT] v=… lc_fail=… lost=… exc=… perf_max=…"), the clock-without-a-holder monitor (1e) and the outcome audit (1f: losses, casualties, orders not followed, duplicated work). Read-only: it never changes what a bot does; every line names the mechanism that acted (`Audit.Mechanism`). | 結果監看, reset |
 
-Uses: Board/Chart, Board/Execution, Board/Feed, Board/Journal, Board/Leases, Board/Minds, Board/Roster, Board/Runtime, Combat/CloseCombat, Combat/Kills, Combat/Roles, Crew/Situation, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Reactor, Dev, Domain/Scheduling, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Logistics/CombatGear, Logistics/DivingGear, Logistics/Outfit, Logistics/Ownership, Logistics/Storage
+Uses: Board/Chart, Board/Execution, Board/Feed, Board/Journal, Board/Leases, Board/Minds, Board/Roster, Board/Runtime, Combat/CloseCombat, Combat/Kills, Combat/Roles, Crew/Situation, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Reactor, Dev, Domain/Scheduling, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Logistics/CombatGear, Logistics/DivingGear, Logistics/Outfit, Logistics/Ownership, Logistics/Storage, Medical/Casualty
 
 Used by: App
 

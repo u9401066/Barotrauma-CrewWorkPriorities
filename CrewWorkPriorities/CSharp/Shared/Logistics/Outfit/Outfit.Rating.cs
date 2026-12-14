@@ -196,7 +196,11 @@ namespace CrewWorkPriorities
         /// <summary>Affliction types by identifier, as the everyday threats look them up (the affliction's type, else the identifier).</summary>
         private static readonly Dictionary<Identifier, Identifier> types = new Dictionary<Identifier, Identifier>();
 
-        /// <summary>The product of the matching modifiers on one affliction, each weighted by its sector (2.21.1's arithmetic).</summary>
+        /// <summary>
+        /// The product of the matching modifiers on one affliction, each weighted by its sector (2.21.1's arithmetic). Known
+        /// limit (docs/MOD-ITEMS.md): vanilla lerps a deflectprojectiles modifier towards 1 by the round's penetration; this
+        /// reads every modifier as against penetration 0.
+        /// </summary>
         private static float MultiplierOf(List<DamageModifier> modifiers, Identifier id)
         {
             if (!types.TryGetValue(id, out var type))

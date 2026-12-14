@@ -106,16 +106,18 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Busy with something more urgent than a change of armour (B): a live combat above <paramref name="gearPriority"/>, or a
-        /// current objective at or above it that is not a change of clothes (the seal guard, the recall, a life saver, orders).
+        /// Busy with something more urgent than a change of armour (B): a top-level combat above <paramref name="gearPriority"/>
+        /// (self-defence, what vanilla reacts to), or a current objective at or above it that is not a change of clothes (the
+        /// seal guard, the recall, a life saver, orders). A fight loop's own combats (91+ for any known intruder, however far)
+        /// don't count: closeness is <see cref="Engaged"/>'s (2.21.3 review: else no guard ever armoured once boarded).
         /// </summary>
         internal static bool CombatBusy(Character bot, float gearPriority)
         {
             var manager = (bot?.AIController as HumanAIController)?.ObjectiveManager;
             if (manager == null) { return false; }
-            if (manager.GetActiveObjectives<AIObjectiveCombat>().Any(o => !o.Abandon && o.Priority > gearPriority)) { return true; }
+            if (manager.Objectives.Any(o => o is AIObjectiveCombat c && !c.Abandon && c.Priority > gearPriority)) { return true; }
             var current = manager.CurrentObjective;
-            if (current == null || current.Priority < gearPriority || current is AIObjectiveChangeClothes) { return false; }
+            if (current == null || current.Priority < gearPriority || current is AIObjectiveChangeClothes || current is AIObjectiveFightIntruders) { return false; }
             return !(Managed.TryGet(current, out var info) && info.Kind is GearKind.Wear or GearKind.Combat);
         }
     }

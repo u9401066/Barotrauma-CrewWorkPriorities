@@ -164,7 +164,7 @@ namespace CrewWorkPriorities
             if (!t1 && !t2 && t3 && !Security(c)) { why = "怪物警報只有保安換"; return false; }
             if (Engaged(c, out var enemy)) { why = $"交戰中（{enemy?.DisplayName}）"; return false; }
             if (CombatBusy(c, priority)) { why = "在做更急的事"; return false; }
-            if (Escort.HasActiveOrders(manager)) { why = "有玩家命令"; return false; }
+            if (Escort.HasOrdersBesidesFight(manager)) { why = "有玩家命令"; return false; }
             if (Gunnery.HoldsPost(c)) { why = "在砲位"; return false; }
             if (Dispatch.HasDuty(c) || FireFighting.IsAssigned(c)) { why = "有損管工作"; return false; }
             if (Casualty.IsWounded(c)) { why = "受傷"; return false; }
@@ -185,6 +185,9 @@ namespace CrewWorkPriorities
                 if (swapped.Contains((f, slot, fightId)) || RecordOf(f, slot) != null) { continue; }
                 var worn = f.Inventory.GetItemInLimbSlot(slot);
                 if (worn != null && (DivingGear.IsDivingGear(worn) || HoldsItem(f, worn))) { continue; }
+                // 2.21.3 review: never a player's gift (Outfit leaves it too), nor armour the combat measure can't rate (a
+                // several-slot suit scores about 0 and would go for any vest, its other slots bared).
+                if (KeepsWorn(f, slot, worn, now)) { continue; }
                 float current = Score(f, worn);
                 Item best = null;
                 float bestGain = 0f, bestEta = 0f, bestContact = 0f;
@@ -218,6 +221,24 @@ namespace CrewWorkPriorities
             // Nothing usable at all (not merely nothing better than what it wears) and nothing put on this fight: said once.
             if (!offered && !records.Values.Any(r => r.Bot == f)) { NoneFor(f, now); }
             else if (any && late != null) { LateFor(f, lateItem, late, now); }
+        }
+
+        /// <summary>
+        /// The worn item stays whatever the pool has (logged and counted once per fight and slot): a player gave it to the bot
+        /// (<see cref="Tidy.IsGiven"/>, as Outfit's own swaps), or it is armour the combat measure can't rate
+        /// (<see cref="Outfit.UnratedArmour"/>: several slots at once).
+        /// </summary>
+        private static bool KeepsWorn(Character f, InvSlotType slot, Item worn, double now)
+        {
+            if (worn == null) { return false; }
+            string why = Tidy.IsGiven(worn, f) ? "玩家給的" : Outfit.UnratedArmour(worn) ? "多部位護甲，比不出來" : null;
+            if (why == null) { return false; }
+            if (said.Add((f, $"keep:{slot}", fightId)))
+            {
+                Count($"不換：{why}");
+                Note(f, $"{SlotWords(slot)}的 {worn.Name} 不換（{why}）", now);
+            }
+            return true;
         }
 
         /// <summary>The armour aboard for a slot (cached 3 s): Outfit's single-slot items, not on anyone, not diving gear, at home.</summary>

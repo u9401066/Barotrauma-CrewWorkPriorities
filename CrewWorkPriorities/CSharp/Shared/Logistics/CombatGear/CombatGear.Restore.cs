@@ -12,8 +12,8 @@ namespace CrewWorkPriorities
     /// about as much as the everyday garment stays on (OUTFIT_KEEPS → the everyday swaps decide). Otherwise, one step a trip:
     /// R-a the everyday garment back on at its cabinet (the armour goes where it was); R-b the armour off into its home
     /// (Storage.HomeFor, else where it came from), then the everyday from the backpack; R-c the everyday back on into an
-    /// empty slot; RETURNING the armour carried home from wherever it ended. Three failed steps hand it over. Never reads the
-    /// combatgear switch (IB5).
+    /// empty slot; RETURNING the armour carried home from wherever it ended. Three failed steps hand it over (armour the
+    /// everyday swaps can't see: put off and tried again, CombatGear.Carry.cs). Never reads the combatgear switch (IB5).
     /// </summary>
     internal static partial class CombatGear
     {
@@ -89,7 +89,7 @@ namespace CrewWorkPriorities
             if (WorldState.Boarded || Triggered) { return "還有敵人"; }
             if (!WorldState.IsAble(bot) || bot.IsIncapacitated) { return "倒下"; }
             if (!Inside(bot)) { return "不在船上"; }
-            if (Escort.HasActiveOrders(ManagerOf(bot))) { return "有玩家命令"; }
+            if (Escort.HasOrdersBesidesFight(ManagerOf(bot))) { return "有玩家命令"; }
             var hull = bot.CurrentHull;
             if (hull.WaterPercentage >= WetRoom || hull.FireSources.Count > 0 || hull.LethalPressure > 0f || Hazards.KeepsOut(bot, bot.WorldPosition, hull)) { return "房間危險"; }
             if (DivingGear.WornDivingGear(bot, out _) != null || DivingGear.IsDivingGear(bot.Inventory?.GetItemInLimbSlot(r.Slot))) { return "穿著潛水裝"; }
@@ -103,6 +103,11 @@ namespace CrewWorkPriorities
             var bot = r.Bot;
             var manager = ManagerOf(bot);
             if (manager == null) { return; }
+            if (now < r.RetryAt)
+            {
+                r.Waiting = r.RetryWhy;
+                return;
+            }
             if (Managed.Active(manager, out var busy) != null)
             {
                 r.Waiting = $"等手上的差事（{busy.Describe()}）";
@@ -303,8 +308,10 @@ namespace CrewWorkPriorities
             var manager = ManagerOf(r.Bot);
             if (Triggered)
             {
-                Note(r, "又開戰：護甲先放身邊", now);
-                Finish(r, now, returned: false);
+                // Review fix 1: not a change back (no "fight's over" line as the next fight starts, no count, no flap stamp).
+                Count("送回途中又開戰");
+                Note(r, "又開戰：護甲先放身邊，紀錄結束（不算換回）", now);
+                End(r, GearState.Idle, now);
                 return;
             }
             if (r.Return != null && manager != null && manager.Objectives.Contains(r.Return)) { return; }
@@ -336,9 +343,17 @@ namespace CrewWorkPriorities
             End(r, GearState.Idle, now);
         }
 
-        /// <summary>HANDED_OVER: the everyday swaps decide from now on (the slot's changed time cleared).</summary>
+        /// <summary>
+        /// HANDED_OVER: the everyday swaps decide from now on (the slot's changed time cleared). Never for armour still on
+        /// that the everyday swaps can't see (review fix 1: it stayed on for good): the change back is put off instead.
+        /// </summary>
         private static void HandOver(GearRecord r, string why, double now)
         {
+            if (Unseen(r))
+            {
+                Postpone(r, why, now);
+                return;
+            }
             Outfit.ClearChanged(r.Bot, r.Slot);
             Count($"交給平時換裝：{why.Split('：', '（')[0]}");
             counts.HandedOver++;
@@ -360,25 +375,5 @@ namespace CrewWorkPriorities
             Note(r, $"護甲離開格子（{r.Displaced}）", now);
             return true;
         }
-
-        /// <summary>Where an item is, in words: removed, the floor, the bot's backpack, someone's inventory, a cabinet.</summary>
-        internal static string Where(Item item, Character bot)
-        {
-            if (item == null || item.Removed) { return "不見了"; }
-            var root = item.GetRootInventoryOwner();
-            if (root == bot) { return "背包"; }
-            if (root is Character c) { return $"{c.Name} 身上"; }
-            if (item.ParentInventory == null) { return $"地上 @{Storage.HullName(item.CurrentHull)}"; }
-            return $"{(item.ParentInventory as ItemInventory)?.Container?.Item?.Name ?? "容器"} @{Storage.HullName(item.CurrentHull ?? (root as Item)?.CurrentHull)}";
-        }
-
-        /// <summary>A step in words.</summary>
-        private static string StepWords(RestoreStep step) => step switch
-        {
-            RestoreStep.Ra => "R-a：到櫃子換回平時的衣服，護甲放進去",
-            RestoreStep.Rb => "R-b：護甲脫進它的櫃子",
-            RestoreStep.Rc => "R-c：平時的衣服穿回空的格子",
-            _ => "—"
-        };
     }
 }

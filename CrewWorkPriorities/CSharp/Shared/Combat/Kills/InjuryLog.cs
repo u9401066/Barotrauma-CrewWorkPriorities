@@ -67,7 +67,7 @@ namespace CrewWorkPriorities
         /// When each (crewmate, attacker not of the crew) pair last hit (2.21.3 review: a crewmate's stray round right after the
         /// boarder's blow replaced the boarder in <see cref="lastBy"/>, so "hit by the enemy while standing aside" was missed).
         /// </summary>
-        private static readonly Dictionary<(Character Victim, Character By), double> hitFrom = new Dictionary<(Character, Character), double>();
+        private static readonly Dictionary<(Character Victim, Character By), (double At, bool Melee)> hitFrom = new Dictionary<(Character, Character), (double, bool)>();
         /// <summary>Hits by the crew on someone not of the crew this round, the newest last (2.21.3: the close combat's outcome monitors and the tangle scenario).</summary>
         private static readonly List<(Character By, Character Victim, double At, bool Melee)> crewHits = new List<(Character, Character, double, bool)>();
 
@@ -144,7 +144,8 @@ namespace CrewWorkPriorities
                         if (hostileHit.Count > 128) { hostileHit.Clear(); }
                         hostileHit[victim] = (attacker, now);
                         if (hitFrom.Count > 256) { hitFrom.Clear(); }
-                        hitFrom[(victim, attacker)] = now;
+                        // Melee: no projectile behind it (a melee weapon, a bite, a fist) (2.21.3 review: the stand-aside rule asks).
+                        hitFrom[(victim, attacker)] = (now, source?.GetComponent<Projectile>() == null && (source == null || source.GetComponent<RangedWeapon>() == null));
                     }
                 }
                 if (friendlyFire)
@@ -238,8 +239,16 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>When <paramref name="attacker"/> (not of the crew) last hurt <paramref name="victim"/> (negative infinity: not this round).</summary>
-        internal static double LastHitFrom(Character victim, Character attacker) =>
-            victim != null && attacker != null && hitFrom.TryGetValue((victim, attacker), out double at) ? at : double.NegativeInfinity;
+        internal static double LastHitFrom(Character victim, Character attacker) => LastHitFrom(victim, attacker, out _);
+
+        /// <summary>As <see cref="LastHitFrom(Character, Character)"/>, and whether that hit was melee (no projectile: a blade, a blow, a bite).</summary>
+        internal static double LastHitFrom(Character victim, Character attacker, out bool melee)
+        {
+            melee = false;
+            if (victim == null || attacker == null || !hitFrom.TryGetValue((victim, attacker), out var hit)) { return double.NegativeInfinity; }
+            melee = hit.Melee;
+            return hit.At;
+        }
 
         /// <summary>Hits by <paramref name="by"/> (null: anyone of the crew) on <paramref name="enemy"/> in the last <paramref name="seconds"/>, melee only if asked.</summary>
         internal static int HitsOn(Character enemy, Character by, double seconds, bool meleeOnly)

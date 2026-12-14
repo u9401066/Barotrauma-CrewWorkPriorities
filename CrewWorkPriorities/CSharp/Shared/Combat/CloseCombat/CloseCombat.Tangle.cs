@@ -10,7 +10,7 @@ namespace CrewWorkPriorities
     /// A-S (2.21.3): the coordination's tick, once a second. A shooter held because a crewmate is wrapped up with its target
     /// (HOLD_TANGLED) first asks (a non-fighter to step aside, a losing crewmate to fall back), then moves, first match: a
     /// melee assist from the far side; round to the far side when it could assist; back off to the standoff range; keep
-    /// that range. A shooter held by the cone or the cap that piles up with another held shooter goes round to another
+    /// that range. A shooter held by the cone or the cap that piles up with another shooter (held or firing) goes round to another
     /// door (CloseCombat.Flank.cs). No rule here lets a shot go (IA8): each only withholds, moves or asks.
     /// </summary>
     internal static partial class CloseCombat
@@ -59,6 +59,8 @@ namespace CrewWorkPriorities
             public double AwaySince = double.NegativeInfinity, FarLostSince = double.NegativeInfinity;
             /// <summary>ASSIST: swings let go and swings refused (M-A6).</summary>
             public int Swings, Refused;
+            /// <summary>ASSIST: refused without a swing since (exits after 3 s); no new assist before this.</summary>
+            public double RefusedSince = double.NegativeInfinity, NoAssistUntil = double.NegativeInfinity;
             /// <summary>Pile-up with another held shooter since (FLANK after 2 s).</summary>
             public double PileSince = double.NegativeInfinity;
             /// <summary>No new flank before this (after reaching a post, or after "no post").</summary>
@@ -212,7 +214,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// HOLD_TANGLED's requests (instant, never in the way of moving): a non-fighter bot is asked aside from an armed
-        /// boarder; a losing crewmate is called back (a bot: asked aside even if front line; a player: told). Not one in self-defence.
+        /// boarder; a losing crewmate is called back (a bot: asked aside even if front line; a player: told). Not one in
+        /// self-defence, except a losing one that is only pursued (review fix 1: the call-back ends that self-defence).
         /// </summary>
         private static void Requests(Character s, Character e, IReadOnlyList<Character> tangle, double now)
         {
@@ -221,8 +224,9 @@ namespace CrewWorkPriorities
                 if (requested.TryGetValue((s, t), out double last) && now - last < RequestGap) { continue; }
                 if (requested.Count > 128) { requested.Clear(); }
                 bool bot = Config.IsManagedBot(t);
-                if (bot && InSelfDefence(t, e)) { continue; }
-                if (bot && Fixes.StandAside.On && CombatRoles.IsNonFighter(t) && CombatRoles.ArmedHostile(e))
+                bool self = bot && InSelfDefence(t, e);
+                if (self && SelfMeleeAllowed(t, e)) { continue; }
+                if (bot && !self && Fixes.StandAside.On && CombatRoles.IsNonFighter(t) && CombatRoles.ArmedHostile(e))
                 {
                     requested[(s, t)] = now;
                     Ask(t, e, s, $"{s.Name} 要開槍", 5.0, now);
@@ -232,7 +236,7 @@ namespace CrewWorkPriorities
                 requested[(s, t)] = now;
                 if (bot)
                 {
-                    Ask(t, e, s, $"居下風（{why}）", 5.0, now);
+                    Ask(t, e, s, $"居下風（{why}）", 5.0, now, overSelf: true);
                     SayLine(s, Talk.Alert, "combat.callback", "[name]，退開！我來打。", (float)RequestGap, ("name", t.Name));
                     Coordinate(Rule.CallBot, s, $"{t.Name}（{why}）跟 {e.DisplayName} 纏鬥", at: now);
                 }
@@ -248,7 +252,7 @@ namespace CrewWorkPriorities
         private static void DecideTangled(Character s, Character e, IReadOnlyList<Character> tangle, ShooterRec rec, double now)
         {
             rec ??= NewStance(s, e, now);
-            if (AssistAllowed(s, e, tangle, out var melee, out _))
+            if (now >= rec.NoAssistUntil && AssistAllowed(s, e, tangle, out var melee, out _))
             {
                 StartAssist(s, e, rec, tangle, melee, now);
                 return;
@@ -275,12 +279,12 @@ namespace CrewWorkPriorities
             SetStance(s, rec, Fixes.Standoff.On ? Stance.Standoff : Stance.Hold, tooClose ? "退不了" : null, now);
         }
 
-        /// <summary>A shooter held by the cone or the cap: two held shooters together on one target for 2 s go round (a firing post).</summary>
+        /// <summary>A shooter held by the cone or the cap, together with another shooter (held or firing) on one target for 2 s, goes round (a firing post).</summary>
         private static void PileUp(Character s, Character e, ShooterRec rec, double now)
         {
             rec ??= NewStance(s, e, now);
             if (rec.Stance != Stance.Hold && rec.Stance != Stance.Standoff) { return; }
-            if (!PiledWith(s, e, now))
+            if (!PiledWith(s, e, HeldRecently(s, now, CoordGap, out _, out var kind, out _) && kind == HoldKind.Cone, now))
             {
                 rec.PileSince = double.NegativeInfinity;
                 return;
@@ -292,13 +296,15 @@ namespace CrewWorkPriorities
             else { NoPost(s, e, rec, none, now); }
         }
 
-        /// <summary>Another shooter held on the same target within 120 px, or both within 80 px of one gap of either room.</summary>
-        private static bool PiledWith(Character s, Character e, double now)
+        /// <summary>
+        /// Another shooter on the same target within 120 px, or both within 80 px of one gap of either room: one held, or (a
+        /// shooter held by the cone) one firing (2.21.3 review: the usual pile-up is one firing in the doorway and one held behind it).
+        /// </summary>
+        private static bool PiledWith(Character s, Character e, bool cone, double now)
         {
-            foreach (var kv in held)
+            foreach (var o in OtherShooters(s, e, now))
             {
-                var o = kv.Key;
-                if (o == s || kv.Value.Enemy != e || now - kv.Value.Last >= CoordGap || o.Removed || o.IsDead) { continue; }
+                if (!cone && !(held.TryGetValue(o, out var h) && h.Enemy == e && now - h.Last < CoordGap)) { continue; }
                 if (Vector2.DistanceSquared(o.WorldPosition, s.WorldPosition) < PileRange * PileRange) { return true; }
                 foreach (var gap in Gaps(s.CurrentHull).Concat(Gaps(e.CurrentHull)))
                 {

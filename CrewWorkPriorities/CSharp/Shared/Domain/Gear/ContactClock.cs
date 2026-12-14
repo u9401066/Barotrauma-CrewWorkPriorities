@@ -75,6 +75,14 @@ namespace CrewWorkPriorities
             Math.Max(gap, 0f) / Math.Max(Math.Max(closing, minClosing), 1f);
 
         /// <summary>
+        /// 2.21.3 review: <see cref="CraftEta(float, float, float)"/> for a craft that really comes: one closing slower than
+        /// <paramref name="minReal"/> px/s (stationary, drifting or leaving) never arrives (infinite), unless it already lies
+        /// within <paramref name="nearGap"/> px of our hull.
+        /// </summary>
+        public static float CraftEta(float gap, float closing, float minClosing, float minReal, float nearGap) =>
+            closing < minReal && gap > nearGap ? float.PositiveInfinity : CraftEta(gap, closing, minClosing);
+
+        /// <summary>
         /// The gap (px) between two boxes given by their left, right, bottom and top edges (0 when they touch or overlap).
         /// </summary>
         public static float BoxGap(float l1, float r1, float b1, float t1, float l2, float r2, float b2, float t2)

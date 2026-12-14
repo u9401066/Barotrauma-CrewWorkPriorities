@@ -82,6 +82,10 @@ namespace CrewWorkPriorities
         private static double CapHeldFor(Character shooter, double now) =>
             held.TryGetValue(shooter, out var h) && h.Kind == HoldKind.Cap && now - h.Last < 1.0 ? now - h.CapSince : 0.0;
 
+        /// <summary>How long the shooter has been held by a tangle on its target (0: not now; RETARGET's second entry).</summary>
+        private static double TangleHeldFor(Character shooter, double now) =>
+            held.TryGetValue(shooter, out var h) && h.Kind == HoldKind.Tangled && now - h.Last < 1.0 ? now - h.Since : 0.0;
+
         /// <summary>Records a held frame; a new hold (another target or a gap) starts over and is counted once.</summary>
         private static void NoteHeld(Character shooter, Character enemy, HoldKind kind, double now, bool vanilla)
         {
@@ -124,7 +128,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// A round is let go at <paramref name="enemy"/> (MayUse or the gate let it pass): the hold ends, the shot is kept for
+        /// A round left for <paramref name="enemy"/> (RangedUsePrefix, once per round: the checked frame or the held key): the hold ends, the shot is kept for
         /// the bearings monitor, and a crewmate wrapped up with the target at that moment is IA1's counter "纏鬥中擊發" (never
         /// expected: Lanes' TooClose holds that shot). <paramref name="harmless"/>: friendlyfire="false" rounds (they fly
         /// through crewmates; not counted).
@@ -140,7 +144,9 @@ namespace CrewWorkPriorities
                 Count("纏鬥中擊發");
                 Audit.Count(Coord, "纏鬥中擊發");
             }
-            if (shots.Count > 0 && now - shots[0].At > ShotMemory) { shots.RemoveAll(s => now - s.At > ShotMemory); }
+            // Old ones go first, so a full list never drops the newest (review fix).
+            if (shots.Count > 0 && (now - shots[0].At > ShotMemory || shots.Count >= 512)) { shots.RemoveAll(s => now - s.At > ShotMemory); }
+            if (shots.Count >= 512) { shots.RemoveRange(0, 128); }
             // A harmless round keeps no tangled crewmate: M-A1 reads this field (review fix: no false 誤傷 lines for them).
             if (shots.Count < 512) { shots.Add((shooter, enemy, now, shooter.WorldPosition, harmless ? null : tangled)); }
         }
