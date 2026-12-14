@@ -12,11 +12,12 @@ namespace CrewWorkPriorities
     /// 2.21.3 (C) S-WR "裝備評分": the armour ratings on what is really loaded (cwp_board check, cwp:selftest; read-only).
     /// Every item prefab with a Wearable (vanilla and every enabled mod) is rated the way Outfit rates it: on an item of it
     /// when one is loaded, else from its definition. S-WR1 each has a class and a reason; S-WR2 the everyday score and the
-    /// combat protection per mix are finite and within [−300, 100]; S-WR3 (IC1) a cursed item, one worse against a mix's
-    /// main threat or with negative protection is refused as a combat pick by Outfit.CombatRefusal itself; S-WR4 (IC3)
-    /// condition: 1 unless the prefab depends on it, a broken one refused; S-WR5 (IC6) the everyday protection through the
-    /// one table equals 2.21.2's loop and the item's table equals its definition's; S-WR6 Enhanced Armaments' vests and
-    /// rigs (OuterClothes) are combat candidates or say why not. Information only: negative and condition-dependent items,
+    /// combat protection per mix are finite and within [−300, 100]; S-WR3 (IC1) the sweep's refusals agree with
+    /// Outfit.CombatRefusal and nothing on firstpick's kept list is cursed, worse or unprotective; S-WR4 (IC3) two items of
+    /// one prefab at different conditions score apart by the tie-break only (unless the prefab depends on condition) and
+    /// nothing kept is broken; S-WR5 (IC6) the everyday protection through the one table equals 2.21.2's loop and the
+    /// item's table equals its definition's; S-WR6 with wornslot on no Enhanced Armaments vest or rig worn on the outer
+    /// slot is left out of Outfit for its slots. Information only: negative and condition-dependent items,
     /// hazard-capable items (D3, read-only), who gets armour and what is kept for them, the mix per fight. The whole table
     /// goes to wearcheck.txt beside medcheck.txt; one [CWP 裝備] summary line a run.
     /// </summary>
@@ -52,8 +53,10 @@ namespace CrewWorkPriorities
             }
             Sweep("裝備評分 S-WR1 每件可穿的都有分類和理由", s1, rows.Count, "種");
             Sweep("裝備評分 S-WR2 分數都是有限值、戰鬥防護在 −300..100", RangeFailures(rows), rows.Count, "種");
-            Sweep("裝備評分 S-WR3 禁用、加重主要威脅、防護為負的不會被挑（IC1）", PickFailures(rows, firstItem), firstItem.Count, "種有實例");
-            Sweep("裝備評分 S-WR4 耐久：原版只當同分時的比較、太破的不挑（IC3）", ConditionFailures(firstItem, wornItems), wornItems.Count, "件");
+            var s3 = PickFailures(rows, firstItem, out int picks);
+            Sweep("裝備評分 S-WR3 禁用、加重主要威脅、防護為負的不會被挑（IC1）", s3, picks, "項（種×組合、留給前線的）");
+            var s4 = ConditionFailures(wornItems, out int pairs);
+            Sweep("裝備評分 S-WR4 耐久：原版只當同分時的比較、太破的不挑（IC3）", s4, pairs, "項（同種不同耐久、留給前線的）");
             var ic6 = rows.Where(r => !float.IsNaN(r.Legacy)).ToList();
             var s5 = ic6.Where(r => Math.Abs(r.Everyday - r.Legacy) > 1e-4f).Select(r => $"{ItemLabel(r.Prefab)}：平時防護 {r.Everyday:0.####}，2.21.2 算法 {r.Legacy:0.####}").ToList();
             s5.AddRange(rows.Where(r => r.TableMismatch != null).Select(r => $"{ItemLabel(r.Prefab)}：實例和定義的修正表不同（{r.TableMismatch}）"));
@@ -81,43 +84,73 @@ namespace CrewWorkPriorities
             return failures;
         }
 
+        /// <summary>The kinds' index a combat score rates by now (<see cref="Outfit.Rated"/>: every kind is the everyday mix with &lt;GearFixes rating&gt; off).</summary>
+        private static int RatedIndex(int kind) => Fixes.Rating.On ? kind : 0;
+
         /// <summary>
-        /// S-WR3 (IC1): for every loaded wearable kind and every mix, an item that is cursed, worse against the mix's main
-        /// threat or negative in protection is refused by Outfit.CombatRefusal (the rule the planner and firstpick use).
+        /// S-WR3 (IC1). (a) The sweep's refusal (<see cref="Outfit.Rate"/>, from the item's own fresh table) and the rule the
+        /// pickers use (Outfit.CombatRefusal, from the round's cached table) agree for every loaded kind and mix, so what
+        /// wearcheck.txt lists as refused is what the pickers refuse. (b) The real picker's outcome: nothing on firstpick's
+        /// kept list (<see cref="Outfit.Kept"/>) is cursed, worse against the boarders' main threat or without protection.
         /// </summary>
-        private static List<string> PickFailures(List<Outfit.WearRow> rows, Dictionary<Identifier, Item> firstItem)
+        private static List<string> PickFailures(List<Outfit.WearRow> rows, Dictionary<Identifier, Item> firstItem, out int checkedCount)
         {
             var failures = new List<string>();
+            checkedCount = 0;
+            var kinds = ThreatMix.Kinds;
             foreach (var r in rows.Where(r => firstItem.ContainsKey(r.Prefab.Identifier)))
             {
                 var item = firstItem[r.Prefab.Identifier];
-                var table = Outfit.ModifiersOf(r.Prefab);
-                foreach (var kind in ThreatMix.Kinds)
+                for (int i = 0; i < kinds.Count; i++)
                 {
-                    var mix = Outfit.Rated(kind);
-                    float protection = Outfit.CombatProtection(item, mix);
-                    bool worse = table != null && table.Of(mix.Main.ToIdentifier()) > 1.0001f;
-                    bool mustRefuse = r.Class == "禁用" || protection < 0f || worse;
-                    if (mustRefuse && Outfit.CombatRefusal(item, mix) == null) { failures.Add($"{ItemLabel(r.Prefab)}：對 {mix.Name} 應該不挑（防護 {protection:0.#}），CombatRefusal 卻放行"); }
+                    checkedCount++;
+                    string sweep = r.Refusal.Length > RatedIndex(i) ? r.Refusal[RatedIndex(i)] : null;
+                    string rule = Outfit.CombatRefusal(item, kinds[i]);
+                    if ((sweep == null) != (rule == null)) { failures.Add($"{ItemLabel(r.Prefab)}：對 {kinds[i].Name} 掃描說「{sweep ?? "可挑"}」，CombatRefusal 說「{rule ?? "可挑"}」"); }
+                }
+            }
+            var byId = rows.GroupBy(r => r.Prefab.Identifier).ToDictionary(g => g.Key, g => g.First());
+            foreach (var (item, fighter) in Outfit.Kept())
+            {
+                checkedCount++;
+                if (!byId.TryGetValue(item.Prefab.Identifier, out var r)) { failures.Add($"{ItemLabel(item.Prefab)}：留給 {fighter.Name}，掃描裡卻沒有這種"); continue; }
+                int b = RatedIndex(1);
+                if (r.Class == "禁用" || (r.Refusal.Length > b && r.Refusal[b] != null) || r.Combat.Length <= b || r.Combat[b] <= 0f)
+                {
+                    failures.Add($"{ItemLabel(item.Prefab)}：留給前線的 {fighter.Name}，卻是不該挑的（{r.Class}；{(r.Refusal.Length > b ? r.Refusal[b] : null) ?? "防護不是正的"}）");
                 }
             }
             return failures;
         }
 
         /// <summary>
-        /// S-WR4 (IC3): an item whose prefab doesn't depend on its condition counts its protection in full whatever its
-        /// condition (vanilla: Condition 1); every loaded wearable at or below brokenat is refused as a combat pick.
+        /// S-WR4 (IC3), outcomes on real items. (a) Two loaded items of one prefab and one quality at different conditions:
+        /// where the prefab's protection doesn't depend on condition their combat scores differ by the tie-break only (at
+        /// most 2 points) and the better-kept one is never lower; where it does, the better-kept one is never lower.
+        /// (b) Nothing on firstpick's kept list is at or below brokenat.
         /// </summary>
-        private static List<string> ConditionFailures(Dictionary<Identifier, Item> firstItem, List<Item> wornItems)
+        private static List<string> ConditionFailures(List<Item> wornItems, out int checkedCount)
         {
             var failures = new List<string>();
-            foreach (var item in firstItem.Values)
+            checkedCount = 0;
+            var mix = Outfit.Rated(ThreatMix.Boarders);
+            foreach (var group in wornItems.Where(i => Outfit.CombatRefusal(i, mix) == null).GroupBy(i => (i.Prefab.Identifier, i.Quality)))
             {
-                if (Outfit.ConditionDependent(item) == null && Outfit.Condition(item) != 1f) { failures.Add($"{ItemLabel(item.Prefab)}：耐久不影響防護，Condition 卻是 {Outfit.Condition(item):0.##}"); }
+                var items = group.OrderBy(Outfit.ConditionShare).ToList();
+                var (low, high) = (items.First(), items.Last());
+                if (Outfit.ConditionShare(high) - Outfit.ConditionShare(low) < 0.01f) { continue; }
+                checkedCount++;
+                float lowScore = Outfit.CombatScore(null, low, mix), highScore = Outfit.CombatScore(null, high, mix);
+                bool dependent = Outfit.ConditionDependent(high) != null;
+                if (highScore < lowScore - 0.001f || (!dependent && highScore - lowScore > 2.001f))
+                {
+                    failures.Add($"{ItemLabel(high.Prefab)}：耐久 {high.ConditionPercentage:0}% 得 {highScore:0.##}，{low.ConditionPercentage:0}% 得 {lowScore:0.##}（{(dependent ? "防護隨耐久變" : "原版：只差同分比較")}）");
+                }
             }
-            foreach (var item in wornItems.Where(i => Outfit.Broken(i)))
+            foreach (var (item, fighter) in Outfit.Kept())
             {
-                if (Outfit.CombatRefusal(item, ThreatMix.Boarders, Outfit.BrokenAtDefault) == null) { failures.Add($"{ItemLabel(item.Prefab)}：耐久 {item.ConditionPercentage:0}%，CombatRefusal 卻放行"); }
+                checkedCount++;
+                if (Outfit.Broken(item, Outfit.BrokenAtDefault)) { failures.Add($"{ItemLabel(item.Prefab)}：耐久 {item.ConditionPercentage:0}%，卻留給前線的 {fighter.Name}"); }
             }
             return failures;
         }
@@ -128,12 +161,16 @@ namespace CrewWorkPriorities
             (Outfit.WearableElement(r.Prefab)?.GetAttributeString("slots", "") ?? "").Split(',').Select(s => s.Trim()).Where(s => !s.Equals("Any", StringComparison.OrdinalIgnoreCase))
                 .SequenceEqual(new[] { "OuterClothes" }, StringComparer.OrdinalIgnoreCase);
 
-        /// <summary>S-WR6: each EA vest or rig is a combat candidate, or its row says why not; every one is listed.</summary>
+        /// <summary>S-WR6: with wornslot on, no EA vest or rig worn on the outer slot is "not Outfit's" except as a device; every one is listed with its class.</summary>
         private static List<string> ArmamentsFailures(List<Outfit.WearRow> rows)
         {
             var failures = new List<string>();
             var vests = rows.Where(IsArmamentsVest).ToList();
-            foreach (var r in vests.Where(r => r.Class != "戰備候選" && r.Why.Length == 0)) { failures.Add($"{ItemLabel(r.Prefab)}：{r.Class}，沒有說明原因"); }
+            // With wornslot on a vest worn on the outer slot is clothing of that slot: "not Outfit's" may only mean a device.
+            foreach (var r in vests.Where(r => Fixes.WornSlot.On && r.Class == "不歸換裝管" && !r.Why.StartsWith("裝置", StringComparison.Ordinal)))
+            {
+                failures.Add($"{ItemLabel(r.Prefab)}：穿在外衣位置卻不算衣服（{r.Why}）");
+            }
             if (vests.Count > 0 && Listing)
             {
                 Log("Enhanced Armaments 背心：" + string.Join("、", vests.Select(r => $"{r.Prefab.Name.Value}＝{r.Class}（{r.Why}；速度 {r.Walk * 100f:+0;-0}%）")), Color.LightBlue);
