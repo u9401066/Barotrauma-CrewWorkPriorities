@@ -3,6 +3,20 @@
 2.6.0 以前的版本對應 Barotrauma 1.13；2.6.0 起對應 Barotrauma 1.15 與 LuaCs 外掛版。各版完整說明寫在遊戲內的 `priorities.xml`。
 [English](CHANGELOG.md)
 
+## [2.21.2.1] - 2026-12-17
+
+遊戲 1.15.40.0（以及照它編譯模組的 LuaCs 1.0.125）的相容性 hotfix。沒有這版，CWP 2.21.2 在遊戲裡編譯失敗，整個模組不會載入（`Compilation failed`）。
+
+**測試：沒有。** check-all 對遊戲 1.15.40.0 通過（四種編譯、介面核對、112/112 個補丁、結構、lint），沒有在遊戲裡跑過。
+
+### 修正
+- 原版 `AIObjectiveRepairItems.ViableForRepair` 拿掉了 `allowInFriendlySubs` 參數（現在一律當 false）。三個呼叫改走新的
+  `Compat.ViableForRepair`，由 CWP 自己套用原本的船艦規則，所以在自家哨站的保養維修照常。lint R17 禁止直接呼叫。
+- 兩個補丁目標的參數變了，補丁會被跳過：`AIObjectiveFixLeaks.IsValidTarget`（少了 `allowInFriendlySubs`；修不到的破洞暫緩）
+  和 `Character.DamageLimb`（多了 `ignoreFriendlyFireRestrictions`；誤傷紀錄和死亡報告寫出是誰打的）。
+- 檢查了工作坊上等著更新的模組（Neurotrauma CS 2.1.1、EK、Deep sea Warfare、DynamicEuropa、More Content for Europa 等）：
+  CWP 用到的物品和病症代號都沒有被刪掉或改名；Neurotrauma CS 2.1.1 和 2.1.0h1 只差版本號。
+
 ## [2.21.2] - 2026-12-10
 
 12-10 那局的 hotfix（Home & Harbor「債台高築」的債主攻擊艇，遊戲版本 1.15.38.1）。

@@ -96,7 +96,7 @@ namespace CrewWorkPriorities
             bool repairJob = RepairJobs(manager, item).Any();
             bool reachable = c.Submarine != null && item.Submarine != null && (c.Submarine == item.Submarine || c.Submarine.IsConnectedTo(item.Submarine));
             // Vanilla's own checks for this bot (it can interact with it, no fire or enemy in the room, allowed in that sub).
-            string gate = !reachable ? "走不到那艘" : !AIObjectiveRepairItems.ViableForRepair(item, c, ai, false, true) ? "原版不讓這個人修（不能操作、房間有火或敵人）"
+            string gate = !reachable ? "走不到那艘" : !Compat.ViableForRepair(item, c, ai, false, true) ? "原版不讓這個人修（不能操作、房間有火或敵人）"
                 : item.Submarine == HomeScope.Station
                 ? HomeScope.WhyNotAt(c, item.Submarine, HomeWork.Repair, false, quiet: true) is string why ? $"哨站：{why}" : null : null;
             return OverhaulBotWhyNot(true, HomeScope.Available(c), HomeScope.IsAtHome(c), ordered, current, Settings.OverhaulPriority, skill, repairJob, gate);

@@ -72,7 +72,7 @@ namespace CrewWorkPriorities
                 if (probed >= 12) { continue; }
                 probed++;
                 bool inHand = loops.Any(l => l.Objectives.ContainsKey(item)) || bot.SelectedItem == item;
-                bool clear = Dispatch.MayRepairAt(bot, item, quiet: true) && AIObjectiveRepairItems.ViableForRepair(item, bot, (HumanAIController)bot.AIController, false, true) &&
+                bool clear = Dispatch.MayRepairAt(bot, item, quiet: true) && Compat.ViableForRepair(item, bot, (HumanAIController)bot.AIController, false, true) &&
                     !AIObjectiveRepairItems.IsItemRepairedByAnother(bot, item) && !DamageControl.WaitsForPumps(item) && !FireSafety.ShutIn(item.CurrentHull);
                 var (given, notGiven, _) = Upkeep.ProbeOverhaul(bot, item);
                 if (clear && !given) { refused.Add($"{UpkeepLabel(item)} {item.ConditionPercentage:0}%（給了 {bot.Name}，原版還是不收）"); }

@@ -17,7 +17,7 @@ namespace CrewWorkPriorities
             Reset = Reset,
             // A leak a bot couldn't reach twice is left alone for a while (vanilla forgets its ignore list on every reselect).
             Patches = p => p.Patch(typeof(AIObjectiveFixLeaks), nameof(AIObjectiveFixLeaks.IsValidTarget), typeof(TaskSpawner),
-                postfix: nameof(FixLeaksValidPostfix), args: new[] { typeof(Gap), typeof(Character), typeof(bool), typeof(bool) })
+                postfix: nameof(FixLeaksValidPostfix), args: new[] { typeof(Gap), typeof(Character), typeof(bool) })
         };
 
         private const double ScanInterval = 5.0;

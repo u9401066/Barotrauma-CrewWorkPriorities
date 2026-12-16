@@ -1,3 +1,8 @@
+2.21.2.1 (compatibility hotfix)
+- Works with game 1.15.40.0 and LuaCs 1.0.125: 2.21.2 no longer compiled there, so the whole mod was off.
+- Home upkeep on our own outpost and the who-hit-whom records keep working after the game's change.
+- Built against game 1.15.40.0. Not tested in the game yet.
+
 2.21.2 (hotfix)
 - Enemy crews of Team2 (Home & Harbor attack subs: loan sharks, coalition, separatists) are no longer taken for our crew: no sidearms, first aid or speech for them, and they count as a threat for the watch and the turrets.
 - A crewmate killed by a weapon: the medical report names who hit them last and with what.
