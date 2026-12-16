@@ -25,7 +25,7 @@ namespace CrewWorkPriorities
             if (item == null || character == null || !Upkeep.Overhauls(character, item)) { return false; }
             if (loop.objectiveManager == null || loop.objectiveManager.IsOrder(loop)) { return false; }
             if (character.AIController is not HumanAIController ai) { return false; }
-            if (!AIObjectiveRepairItems.ViableForRepair(item, character, ai, loop.AllowInAnySub, loop.AllowInFriendlySubs)) { return false; }
+            if (!Compat.ViableForRepair(item, character, ai, loop.AllowInAnySub, loop.AllowInFriendlySubs)) { return false; }
             if (!loop.RelevantSkill.IsEmpty && !item.Repairables.Any(r => r.RequiredSkills.Any(s => s.Identifier == loop.RelevantSkill))) { return false; }
             return !AIObjectiveRepairItems.IsItemRepairedByAnother(character, item);
         }

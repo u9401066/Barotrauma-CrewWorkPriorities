@@ -28,7 +28,7 @@ namespace CrewWorkPriorities
                     args: new[] { typeof(Character), typeof(Vector2), typeof(Attack), typeof(float), typeof(Vector2), typeof(bool), typeof(Limb), typeof(float) });
                 p.Patch(typeof(Character), nameof(Character.DamageLimb), typeof(InjuryLog), postfix: nameof(DamagePostfix),
                     args: new[] { typeof(Vector2), typeof(Limb), typeof(IEnumerable<Affliction>), typeof(float), typeof(bool), typeof(Vector2), typeof(Character),
-                        typeof(float), typeof(bool), typeof(float), typeof(bool), typeof(bool), typeof(bool) });
+                        typeof(float), typeof(bool), typeof(float), typeof(bool), typeof(bool), typeof(bool), typeof(bool) });
             }
         };
 

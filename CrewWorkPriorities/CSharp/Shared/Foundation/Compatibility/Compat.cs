@@ -69,6 +69,19 @@ namespace CrewWorkPriorities
             }
         }
 
+        /// <summary>
+        /// <c>AIObjectiveRepairItems.ViableForRepair</c> with the friendly-sub choice CWP used before 1.15.40. That build
+        /// dropped the <c>allowInFriendlySubs</c> parameter and always passes false, which would stop home upkeep on our
+        /// own outpost. The sub rule is applied here with both flags; vanilla then checks the rest (usable, fire, enemies)
+        /// with any sub allowed.
+        /// </summary>
+        public static bool ViableForRepair(Item item, Character character, HumanAIController ai, bool allowInAnySub, bool allowInFriendlySubs)
+        {
+            if (item == null || character == null || ai == null) { return false; }
+            if (item.Submarine != null && !AIObjective.IsAllowedInSubmarine(item.Submarine, character, allowInAnySub, allowInFriendlySubs)) { return false; }
+            return AIObjectiveRepairItems.ViableForRepair(item, character, ai, allowInAnySub: true);
+        }
+
         private static object Default(ParameterInfo p)
         {
             if (p.HasDefaultValue && p.DefaultValue != DBNull.Value) { return p.DefaultValue; }

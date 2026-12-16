@@ -6,6 +6,8 @@ Rules (each one is a bug that shipped once, or a boundary a design keeps):
       in 2.6 (zoned storage). Use `?.IsWeapon == true` / `?.WeaponLike == true`.
   R2  PathFinder.FindPath must go through Compat.FindPath: LuaCs compiles against its own (older) publicized game, the
       signature differs (startHull) -> 2.6.0 failed to compile in game / would throw MissingMethodException.
+  R17 (2.21.2.1) AIObjectiveRepairItems.ViableForRepair only through Compat.ViableForRepair: 1.15.40 dropped its
+      allowInFriendlySubs parameter (always false), which would stop home upkeep on our own outpost.
   R3  (2.20.6) WorldState.IsOwnOutpost is asked only by the home scope (Crew/HomeScope, HomeScope*.cs) and where it is
       defined (WorldState.Places.cs): everything else goes through HomeScope, so the station is one scope with one set of
       rules. (2.20.5's last callers, Bans, BuddyAid.Gear and BuddyAid.ToAir, moved to the home scope in the people step:
@@ -92,6 +94,7 @@ def dated(names, until):
 rules = [
     ('R1', re.compile(r'(\.Weapon\s*!=\s*null|Weapons\.Get\([^()]*\)\s*!=\s*null|\.Weapon\s*==\s*null)'), set(), (), None),
     ('R2', re.compile(r'(?<!Compat)\.FindPath\('), {'Compat.cs'}, (), None),
+    ('R17', re.compile(r'AIObjectiveRepairItems\.ViableForRepair\('), {'Compat.cs'}, (), None),
     ('R3', re.compile(r'\bIsOwnOutpost\b'),
      {'WorldState.Places.cs'},
      ('HomeScope.',), None),

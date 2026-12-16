@@ -340,6 +340,25 @@ tag `cwpcombatgear` on combat armour still worn at the round's end (its change b
 - The live check runs the 2.21.1 medicine check as its own group ("醫藥"), and the restock's fresh-cell search uses the
   scanner's lower bar (`ScannerMin`) through the shared item index.
 
+## [2.21.2.1] - 2026-12-17
+
+Compatibility hotfix for game 1.15.40.0 (and LuaCs 1.0.125, which compiles mods against it). Without it CWP 2.21.2
+doesn't compile in the game, so the whole mod is off (`Compilation failed`).
+
+**Tested: no.** check-all passes against game 1.15.40.0 (four builds, binding check, 112/112 patches, structure, lint).
+Nothing was run in the game.
+
+### Fixed
+- `AIObjectiveRepairItems.ViableForRepair` lost its `allowInFriendlySubs` parameter (vanilla now always passes false).
+  The three callers go through the new `Compat.ViableForRepair`, which applies CWP's old sub rule itself, so home
+  upkeep on our own outpost still works. Lint R17 keeps direct calls out.
+- Two patch targets changed signature, so the patches would have been skipped: `AIObjectiveFixLeaks.IsValidTarget`
+  (no more `allowInFriendlySubs`; the leak retry pause) and `Character.DamageLimb` (new
+  `ignoreFriendlyFireRestrictions`; who-hit-whom for friendly-fire and death reports).
+- Checked the mod updates waiting on the workshop (Neurotrauma CS 2.1.1, EK, Deep sea Warfare, DynamicEuropa, More
+  Content for Europa and others): no item or affliction id CWP uses was removed or renamed; Neurotrauma CS 2.1.1 is
+  2.1.0h1 with a new version number only.
+
 ## [2.21.2] - 2026-12-10
 
 Hotfix from the 2026-12-10 game (the Home & Harbor "deeply in debt" loan sharks' attack sub, game 1.15.38.1).
