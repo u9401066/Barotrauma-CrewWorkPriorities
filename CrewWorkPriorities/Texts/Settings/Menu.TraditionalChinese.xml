@@ -1,4 +1,58 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 2.22.3（C0；K1 填）：設定視窗本身的文字 cwpmenu.*；[name] 是佔位。 -->
+<!-- 2.22.3（K1）：設定視窗本身的文字 cwpmenu.*；[name] 是佔位。設定名稱、分頁、區段、選項的文字在 Labels.*（K4）。 -->
 <infotexts language="Traditional Chinese" nowhitespace="true">
+  <cwpmenu.button>CWP 設定</cwpmenu.button>
+  <cwpmenu.title>CWP [version] 設定</cwpmenu.title>
+  <cwpmenu.search>搜尋</cwpmenu.search>
+  <cwpmenu.readonly>只有房主可以修改；你看到的是伺服器目前的設定</cwpmenu.readonly>
+  <cwpmenu.noserver>伺服器沒有回應（可能沒裝 CWP 2.22.3 以上）</cwpmenu.noserver>
+  <cwpmenu.disabled>伺服器關閉了設定選單</cwpmenu.disabled>
+  <cwpmenu.noowner>這台專用伺服器沒有房主，視窗只能看；請用伺服器主控台的 cwp_config 或直接改檔案</cwpmenu.noowner>
+  <cwpmenu.loading>正在向伺服器讀取設定…</cwpmenu.loading>
+  <cwpmenu.bindfail>設定同步無法綁定：[why]</cwpmenu.bindfail>
+  <cwpmenu.versions>伺服器的 CWP 是 [server]，你的是 [mine]</cwpmenu.versions>
+  <cwpmenu.apply>套用（[n] 項）</cwpmenu.apply>
+  <cwpmenu.waiting>等待伺服器…</cwpmenu.waiting>
+  <cwpmenu.discard>放棄修改</cwpmenu.discard>
+  <cwpmenu.discardnote>未套用的修改在關閉時會丟掉</cwpmenu.discardnote>
+  <cwpmenu.resetall>全部重設</cwpmenu.resetall>
+  <cwpmenu.resetall.confirm>所有設定都回到出廠值（settings.xml 裡的職業、角色等清單不動）。確定嗎？</cwpmenu.resetall.confirm>
+  <cwpmenu.resetone>改回出廠值（按「套用」後生效）</cwpmenu.resetone>
+  <cwpmenu.retry>重試</cwpmenu.retry>
+  <cwpmenu.close>關閉</cwpmenu.close>
+  <cwpmenu.confirm.title>CWP 設定</cwpmenu.confirm.title>
+  <cwpmenu.preset>預設組合：[name]</cwpmenu.preset>
+  <cwpmenu.modified>（已修改）</cwpmenu.modified>
+  <cwpmenu.presets>預設組合</cwpmenu.presets>
+  <cwpmenu.preset.pick>預設組合…</cwpmenu.preset.pick>
+  <cwpmenu.preset.apply>套用預設組合</cwpmenu.preset.apply>
+  <cwpmenu.preset.none>（沒有）</cwpmenu.preset.none>
+  <cwpmenu.preset.vanilla>原版</cwpmenu.preset.vanilla>
+  <cwpmenu.preset.balanced>平衡</cwpmenu.preset.balanced>
+  <cwpmenu.preset.autonomy>全自動</cwpmenu.preset.autonomy>
+  <cwpmenu.preset.prev>上一份</cwpmenu.preset.prev>
+  <cwpmenu.preset.confirm>套用「[name]」會取代目前的設定，舊檔留在 settings.prev.xml。[what]</cwpmenu.preset.confirm>
+  <cwpmenu.vanilla.what>下一回合起 CWP 不掛任何修補；載入時的物品修正要重開遊戲才會消失。</cwpmenu.vanilla.what>
+  <cwpmenu.balanced.what>CWP 的出廠設定。</cwpmenu.balanced.what>
+  <cwpmenu.autonomy.what>平衡，再加上：清空敵船後去搬物資、聽到怪物警報會換裝。</cwpmenu.autonomy.what>
+  <cwpmenu.prev.what>換回上一份設定檔；目前的這份會變成上一份。</cwpmenu.prev.what>
+  <cwpmenu.nextround>下一回合生效</cwpmenu.nextround>
+  <cwpmenu.nextlaunch>重開遊戲生效</cwpmenu.nextlaunch>
+  <cwpmenu.stale>設定剛被別人改過，已重新載入，請再套用一次</cwpmenu.stale>
+  <cwpmenu.elements>這一類要在 settings.xml 編輯</cwpmenu.elements>
+  <cwpmenu.section.root>基本設定</cwpmenu.section.root>
+  <cwpmenu.advanced.note>這一頁是各項修正的開關；關掉一項就回到舊版 CWP 的做法。</cwpmenu.advanced.note>
+  <cwpmenu.empty>這一頁沒有設定。</cwpmenu.empty>
+  <cwpmenu.nomatch>沒有符合的設定。</cwpmenu.nomatch>
+  <cwpmenu.more>還有 [n] 項，請把搜尋字縮短範圍。</cwpmenu.more>
+  <cwpmenu.tip.range>範圍 [min]–[max]</cwpmenu.tip.range>
+  <cwpmenu.tip.shipped>出廠值 [v]</cwpmenu.tip.shipped>
+  <cwpmenu.overrides>和出廠值不同的設定：[n] 項（標成橘色）</cwpmenu.overrides>
+  <cwpmenu.lastwrite>最後一次套用</cwpmenu.lastwrite>
+  <cwpmenu.nowrite>這次還沒有套用過。</cwpmenu.nowrite>
+  <cwpmenu.done>已套用。</cwpmenu.done>
+  <cwpmenu.notdone>沒有寫入。</cwpmenu.notdone>
+  <cwpmenu.rejected>沒有套用：[list]</cwpmenu.rejected>
+  <cwpmenu.sendfail>送不出去：[why]</cwpmenu.sendfail>
+  <cwpmenu.noresult>伺服器沒有回覆這次套用（可能沒裝 CWP 2.22.3 以上）</cwpmenu.noresult>
 </infotexts>

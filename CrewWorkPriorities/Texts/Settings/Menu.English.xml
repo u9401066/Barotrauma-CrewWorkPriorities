@@ -1,4 +1,58 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 2.22.3 (C0; K1 fills): the settings window's own strings, cwpmenu.*; [name]-style placeholders. -->
+<!-- 2.22.3 (K1): the settings window's own strings, cwpmenu.*; [name]-style placeholders. Setting, tab, section and choice names live in Labels.* (K4). -->
 <infotexts language="English" nowhitespace="false">
+  <cwpmenu.button>CWP Settings</cwpmenu.button>
+  <cwpmenu.title>CWP [version] Settings</cwpmenu.title>
+  <cwpmenu.search>Search</cwpmenu.search>
+  <cwpmenu.readonly>Only the host can change these; you are seeing the server's current settings</cwpmenu.readonly>
+  <cwpmenu.noserver>The server did not answer (it may not run CWP 2.22.3 or later)</cwpmenu.noserver>
+  <cwpmenu.disabled>The server has the settings window turned off</cwpmenu.disabled>
+  <cwpmenu.noowner>This dedicated server has no owner, so the window is read-only; use cwp_config in the server console or edit the file</cwpmenu.noowner>
+  <cwpmenu.loading>Loading settings from the server…</cwpmenu.loading>
+  <cwpmenu.bindfail>Settings sync could not bind: [why]</cwpmenu.bindfail>
+  <cwpmenu.versions>The server runs CWP [server], you run [mine]</cwpmenu.versions>
+  <cwpmenu.apply>Apply ([n])</cwpmenu.apply>
+  <cwpmenu.waiting>Waiting for the server…</cwpmenu.waiting>
+  <cwpmenu.discard>Discard changes</cwpmenu.discard>
+  <cwpmenu.discardnote>Unapplied changes are discarded when you close this</cwpmenu.discardnote>
+  <cwpmenu.resetall>Reset all</cwpmenu.resetall>
+  <cwpmenu.resetall.confirm>Every setting goes back to its shipped value (the job, character and other lists in settings.xml stay). Are you sure?</cwpmenu.resetall.confirm>
+  <cwpmenu.resetone>Back to the shipped value (takes effect when you press Apply)</cwpmenu.resetone>
+  <cwpmenu.retry>Retry</cwpmenu.retry>
+  <cwpmenu.close>Close</cwpmenu.close>
+  <cwpmenu.confirm.title>CWP Settings</cwpmenu.confirm.title>
+  <cwpmenu.preset>Preset: [name]</cwpmenu.preset>
+  <cwpmenu.modified>(modified)</cwpmenu.modified>
+  <cwpmenu.presets>Presets</cwpmenu.presets>
+  <cwpmenu.preset.pick>Preset…</cwpmenu.preset.pick>
+  <cwpmenu.preset.apply>Apply preset</cwpmenu.preset.apply>
+  <cwpmenu.preset.none>(none)</cwpmenu.preset.none>
+  <cwpmenu.preset.vanilla>Vanilla</cwpmenu.preset.vanilla>
+  <cwpmenu.preset.balanced>Balanced</cwpmenu.preset.balanced>
+  <cwpmenu.preset.autonomy>Full autonomy</cwpmenu.preset.autonomy>
+  <cwpmenu.preset.prev>Previous</cwpmenu.preset.prev>
+  <cwpmenu.preset.confirm>Applying "[name]" replaces your current settings; the old file is kept as settings.prev.xml. [what]</cwpmenu.preset.confirm>
+  <cwpmenu.vanilla.what>From the next round CWP patches nothing; load-time item fixes stay until you restart the game.</cwpmenu.vanilla.what>
+  <cwpmenu.balanced.what>CWP's shipped settings.</cwpmenu.balanced.what>
+  <cwpmenu.autonomy.what>Balanced, plus: salvage supplies from cleared enemy ships, and change into combat gear on a monster alarm.</cwpmenu.autonomy.what>
+  <cwpmenu.prev.what>Swap back to the previous settings file; the current one becomes the previous one.</cwpmenu.prev.what>
+  <cwpmenu.nextround>Takes effect next round</cwpmenu.nextround>
+  <cwpmenu.nextlaunch>Takes effect after a restart</cwpmenu.nextlaunch>
+  <cwpmenu.stale>Settings were just changed by someone else and reloaded; apply again</cwpmenu.stale>
+  <cwpmenu.elements>Edit this kind in settings.xml</cwpmenu.elements>
+  <cwpmenu.section.root>Basics</cwpmenu.section.root>
+  <cwpmenu.advanced.note>These are the switches of the individual fixes; turning one off goes back to how older CWP did it.</cwpmenu.advanced.note>
+  <cwpmenu.empty>No settings on this tab.</cwpmenu.empty>
+  <cwpmenu.nomatch>No setting matches.</cwpmenu.nomatch>
+  <cwpmenu.more>[n] more; narrow the search.</cwpmenu.more>
+  <cwpmenu.tip.range>range [min]–[max]</cwpmenu.tip.range>
+  <cwpmenu.tip.shipped>shipped [v]</cwpmenu.tip.shipped>
+  <cwpmenu.overrides>Settings that differ from shipped: [n] (shown in orange)</cwpmenu.overrides>
+  <cwpmenu.lastwrite>Last apply</cwpmenu.lastwrite>
+  <cwpmenu.nowrite>Nothing applied yet.</cwpmenu.nowrite>
+  <cwpmenu.done>Applied.</cwpmenu.done>
+  <cwpmenu.notdone>Nothing was written.</cwpmenu.notdone>
+  <cwpmenu.rejected>Not applied: [list]</cwpmenu.rejected>
+  <cwpmenu.sendfail>Could not send: [why]</cwpmenu.sendfail>
+  <cwpmenu.noresult>The server did not answer this apply (it may not run CWP 2.22.3 or later)</cwpmenu.noresult>
 </infotexts>
