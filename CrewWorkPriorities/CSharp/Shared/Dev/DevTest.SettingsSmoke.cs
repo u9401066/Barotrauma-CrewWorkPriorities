@@ -30,6 +30,12 @@ namespace CrewWorkPriorities
             SettingsAccessSmoke();
             SettingsGateSmoke();
             SettingsWireSmoke(snapshot);
+#if CLIENT
+            // 2.22.3 merge: K1's pause-menu button on a client that is the authority (single player); null = the button went
+            // in (or the menu has not opened yet) and no window handler failed this session.
+            string menu = SettingsMenu.Problems();
+            Check("設定選單 暫停選單按鈕和視窗沒有出錯", menu == null, $"設定選單：{menu}");
+#endif
         }
 
         /// <summary>Item 1: per language, how many settings have a "cwp.setting.&lt;key&gt;" text in CWP's own settings packs (N/N in all three).</summary>

@@ -159,7 +159,8 @@ namespace CrewWorkPriorities
                     break;
                 case SettingType.Choice when row.Choices != null && row.Choices.Length > 0:
                     var drop = new GUIDropDown(rect, elementCount: Math.Min(row.Choices.Length, 8));
-                    foreach (var c in row.Choices) { drop.AddItem(Text("cwp.choice." + c, c), c); }
+                    // A space in a choice value is "_" in its tag (an XML tag can't hold a space; K4's Labels files, settings_labels.py).
+                    foreach (var c in row.Choices) { drop.AddItem(Text("cwp.choice." + c.Replace(' ', '_'), c), c); }
                     int at = Array.FindIndex(row.Choices, c => string.Equals(c, value, StringComparison.OrdinalIgnoreCase));
                     if (at >= 0) { drop.Select(at); }
                     else { drop.Text = value ?? ""; }

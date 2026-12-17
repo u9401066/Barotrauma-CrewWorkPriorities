@@ -79,8 +79,9 @@ namespace CrewWorkPriorities
             pages = null;
             if (!Bind()) { return; }
             var message = Start(SettingsWire.Get);
-            // Header "<format>|<schema version>|<mod version>" (§3.5); the body is empty, written so a reader of two strings is fine.
-            message.WriteString($"{SettingsWire.Format}|{Schema.Version}|{Config.ModVersion}");
+            // Header "<format>|<schema version>|<mod version>" (§3.5, SettingsWire.EncodeGet, read by Compat.Settings with
+            // TryDecodeGet); the body is empty, written so a reader of two strings is fine.
+            message.WriteString(SettingsWire.EncodeGet());
             message.WriteString("");
             Send(message);
             int ask = ++asked;
