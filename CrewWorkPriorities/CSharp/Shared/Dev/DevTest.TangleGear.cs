@@ -10,10 +10,13 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// The combat loadout in the tangle scenario (2.21.3). Before phase 1: G's outer garment goes to a far cabinet, a body
-    /// armour into a cabinet one or two rooms away, and an idle, unkillable Team2 human two or three rooms away is reported,
-    /// so the real boarding trigger and contact clock run: G is to fetch and wear it within 40 s with nothing else of its
-    /// inventory lost; then a helmet in the intruder's room is refused ("來不及" or the route). If the intruder isn't known
-    /// within 10 s the test contact clock (60 s) stands in, logged "測試鐘". After phase 4 (the scenario's hostiles gone): the
+    /// armour into a cabinet one or two rooms away, and an idle, unkillable Team2 human in the dry room farthest (by the
+    /// hull chart) from both G and the armour is reported, so the real boarding trigger and contact clock run: G is to fetch
+    /// and wear it within 40 s with nothing else of its inventory lost; then a helmet in the intruder's room is refused
+    /// ("來不及" or the route; always by the real clock). If the intruder isn't known within 10 s, or no room on this sub
+    /// leaves the trip its margin, the test contact clock (60 s) stands in, logged "測試鐘". The planner assumes any known
+    /// intruder walks (SPEC 1), so the first setup's intruder two or three rooms from G was refused in run 1 of 2.21.3 on the
+    /// Nautilus ("來不及（7+8 秒 ≥ 接敵 5 秒）"): the setup, not the planner, was wrong. After phase 4 (the hostiles gone): the
     /// quiet shrunk to 10 s, the change back within 30 s (armour in a cabinet, the slot as before, nothing on the floor);
     /// then G armours again and a diving suit is put on over it (vanilla drops the vest): DISPLACED within 2 s, and once
     /// the suit is off the armour goes home.
@@ -54,17 +57,25 @@ namespace CrewWorkPriorities
             if (outer != null && !DivingGear.IsDivingGear(outer) && GearFarCabinet(g, outer) is ItemContainer far && far.Inventory.TryPutItem(outer, g)) { run.WasOuter = outer; }
             run.Before = g.Inventory.FindAllItems(i => i != run.WasOuter, recursive: true);
             var armourPrefab = ArmourIds.Select(id => ItemPrefab.Prefabs.TryGet(id.ToIdentifier(), out ItemPrefab p) ? p : null).FirstOrDefault(p => p != null);
-            var cabinet = armourPrefab == null ? null : GearCabinets(rooms, 1, 2).FirstOrDefault(c => c.Inventory.CanProbablyBePut(armourPrefab));
-            var xRoom = rooms.Where(p => p.Hops is 2 or 3 && p.Room.WaterPercentage < 10f && p.Room.FireSources.Count == 0).Select(p => p.Room).FirstOrDefault();
-            if (cabinet == null || xRoom == null)
+            ItemContainer cabinet = null;
+            (Hull Room, float Contact, float Eta) spot = (null, 0f, 0f);
+            foreach (var c in armourPrefab == null ? Enumerable.Empty<ItemContainer>() : GearCabinets(rooms, 1, 2).Where(c => c.Inventory.CanProbablyBePut(armourPrefab)).Take(12))
             {
-                GearResult(run, "戰備換裝：略過", true, cabinet == null ? "1–2 間外沒有放得下護甲的櫃子" : "2–3 間外沒有乾的房間放入侵者");
+                var place = GearFarRoom(g, c.Item.WorldPosition, c.Item.CurrentHull);
+                if (place.Room != null && (spot.Room == null || place.Contact - place.Eta > spot.Contact - spot.Eta)) { cabinet = c; spot = place; }
+            }
+            if (cabinet == null || spot.Room == null)
+            {
+                GearResult(run, "戰備換裝：略過", true, armourPrefab == null ? "沒有護甲" : "1–2 間外沒有放得下護甲、又有乾的房間放得下入侵者的櫃子");
                 done?.Invoke();
                 return;
             }
+            var xRoom = spot.Room;
+            string clock = GearClock(spot);
             Entity.Spawner.AddItemToSpawnQueue(armourPrefab, cabinet.Inventory, onSpawned: i => run.Armour = i);
             run.X = GearSpawnIntruder(run, xRoom);
-            Log($"情境 tangle gear：{g.Name} 外衣 {(run.WasOuter == null ? "原本沒穿" : $"{run.WasOuter.Name} 移到遠處")}｜{armourPrefab.Name} 放進 {cabinet.Item.Name} @{Storage.HullName(cabinet.Item.CurrentHull)}｜入侵者在 {Storage.HullName(xRoom)}");
+            Log($"情境 tangle gear：{g.Name} 外衣 {(run.WasOuter == null ? "原本沒穿" : $"{run.WasOuter.Name} 移到遠處")}｜{armourPrefab.Name} 放進 {cabinet.Item.Name} @{Storage.HullName(cabinet.Item.CurrentHull)}｜入侵者在 {Storage.HullName(xRoom)}" +
+                $"（接敵約 {spot.Contact:0} 秒、走過去穿好約 {spot.Eta:0} 秒）{clock}");
             for (int t = 1; t <= 50; t++)
             {
                 int at = t;
@@ -101,6 +112,8 @@ namespace CrewWorkPriorities
                     GearFinish(run, done);
                     return;
                 }
+                // The late helmet is judged by the real clock (a test clock would send G next to the intruder).
+                if (WorldState.Intruders.Contains(run.X)) { CombatGear.TestContact = -1f; }
                 Entity.Spawner.AddItemToSpawnQueue(helmet, near.Inventory, onSpawned: i => run.Late = i);
                 After(15, "tangle gear late", () =>
                 {
@@ -113,7 +126,7 @@ namespace CrewWorkPriorities
             }
             if (run.Late == null && at == 50)
             {
-                GearResult(run, "戰備換裝：40 秒內穿上、身上的東西一件不少", false, $"50 秒還沒穿上（{(r == null ? "沒有紀錄" : CombatGear.StateWords(r.State))}；{CombatGear.Summary()}）");
+                GearResult(run, "戰備換裝：40 秒內穿上、身上的東西一件不少", false, $"50 秒還沒穿上（{(r == null ? "沒有紀錄" : CombatGear.StateWords(r.State))}；{CombatGear.Summary()}；{GearVerdict(run)}）");
                 GearFinish(run, done);
             }
         }
@@ -159,13 +172,17 @@ namespace CrewWorkPriorities
         private static void GearDisplace(GearRun run, Action done)
         {
             var g = run.G;
-            var room = GearRooms(g.CurrentHull).Where(p => p.Hops is 2 or 3).Select(p => p.Room).FirstOrDefault();
-            if (room == null || !ItemPrefab.Prefabs.TryGet("divingsuit".ToIdentifier(), out ItemPrefab suitPrefab))
+            var home = run.Armour?.RootContainer ?? run.Armour;
+            (Hull Room, float Contact, float Eta) far = (null, 0f, 0f);
+            if (home != null && !run.Armour.Removed) { far = GearFarRoom(g, home.WorldPosition, home.CurrentHull); }
+            if (far.Room == null || !ItemPrefab.Prefabs.TryGet("divingsuit".ToIdentifier(), out ItemPrefab suitPrefab))
             {
                 GearEnd(run, "略過移位：沒有房間或潛水衣", done);
                 return;
             }
-            run.X = GearSpawnIntruder(run, room);
+            run.X = GearSpawnIntruder(run, far.Room);
+            string clock = GearClock(far);
+            Log($"情境 tangle gear 移位：入侵者在 {Storage.HullName(far.Room)}（接敵約 {far.Contact:0} 秒、走過去穿好約 {far.Eta:0} 秒）{clock}");
             GearPoll(45, () => CombatGear.RecordOf(g, InvSlotType.OuterClothes) is CombatGear.GearRecord r && r.State == GearState.Worn, took =>
             {
                 GearRemoveIntruder(run);
@@ -243,6 +260,58 @@ namespace CrewWorkPriorities
             x.Params.DisableDistance = float.MaxValue;
             x.Enabled = true;
             return x;
+        }
+
+        /// <summary>Seconds of slack the setup wants beyond the margin: G arms first and walks while it does.</summary>
+        private const float GearSpare = 10f;
+
+        /// <summary>
+        /// The intruder's room for a trip from G to the armour at <paramref name="at"/>: of our sub's dry, fire-free rooms
+        /// (neither G's nor the armour's) whose way is known, the one whose shorter walk to G or to the armour (the contact
+        /// clock's legs, a human's pace) is longest, the route to the armour keeping clear of it; with that contact and the
+        /// trip's seconds (walk plus the swap). Room null: none.
+        /// </summary>
+        private static (Hull Room, float Contact, float Eta) GearFarRoom(Character g, Vector2 at, Hull atHull)
+        {
+            float eta = HullChart.Seconds(g.WorldPosition, at, g.IsProtectedFromPressure) + ContactClock.SwapSeconds;
+            float direct = CombatGear.Walk(g.WorldPosition, g.CurrentHull, at, atHull);
+            (Hull Room, float Contact, float Eta) best = (null, 0f, eta);
+            foreach (var h in Hull.HullList)
+            {
+                if (h.Submarine != g.Submarine || h == g.CurrentHull || h == atHull || h.WaterPercentage >= 10f || h.FireSources.Count > 0) { continue; }
+                float toG = CombatGear.Walk(h.WorldPosition, h, g.WorldPosition, g.CurrentHull), toA = CombatGear.Walk(h.WorldPosition, h, at, atHull);
+                float contact = Math.Min(toG, toA);
+                if (!float.IsFinite(contact) || !ContactClock.PathAvoids(toG, toA, direct, ContactClock.RouteSlack)) { continue; }
+                if (best.Room == null || contact > best.Contact) { best = (h, contact, eta); }
+            }
+            return best;
+        }
+
+        /// <summary>
+        /// The test clock (60 s) when even the farthest room leaves the trip less than its margin plus <see cref="GearSpare"/>
+        /// (a small sub); the words for the setup line either way.
+        /// </summary>
+        private static string GearClock((Hull Room, float Contact, float Eta) far)
+        {
+            float margin = Fixes.GearMargin.Value;
+            if (far.Contact - far.Eta >= margin + GearSpare) { return "（真的接敵鐘）"; }
+            CombatGear.TestContact = 60f;
+            return $"｜測試鐘：這艘船最遠的房間也只差 {far.Contact - far.Eta:0} 秒，不夠提前 {margin:0} 秒再留 {GearSpare:0} 秒拿槍 → 接敵改用 60 秒";
+        }
+
+        /// <summary>
+        /// The planner's own view of G and the run's armour now, for a failed trip: G a fighter or why not, and the armour's
+        /// walk, contact and refusal (the same calls the planner makes), so the red line says which gate held it.
+        /// </summary>
+        private static string GearVerdict(GearRun run)
+        {
+            var g = run.G;
+            if (g == null || g.Removed) { return "G 不在了"; }
+            string who = CombatGear.Fighter(g, Fixes.GearPriority.Value, Timing.TotalTime, out string why) ? "G 可以換" : $"G 不換：{why}";
+            if (run.Armour == null || run.Armour.Removed) { return $"{who}｜護甲沒生成"; }
+            float eta = CombatGear.Eta(g, run.Armour), contact = CombatGear.ContactFor(g, run.Armour);
+            string no = ContactClock.WhyNot(eta, Fixes.GearMargin.Value, Fixes.GearMaxTrip.Value, contact, CombatGear.Avoids(g, run.Armour));
+            return $"{who}｜{run.Armour.Name} 在 {CombatGear.Where(run.Armour, g)}：走 {eta:0} 秒、接敵 {contact:0} 秒{(CombatGear.TestContact >= 0 ? "（測試鐘）" : "")}、{no ?? "時鐘允許"}";
         }
 
         /// <summary>Takes the run's intruder away (and the species' disable distance back).</summary>
