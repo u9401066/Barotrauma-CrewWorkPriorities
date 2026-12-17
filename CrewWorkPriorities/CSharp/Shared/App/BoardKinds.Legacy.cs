@@ -3,7 +3,7 @@
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// cwp_board legacy: the board off, the minds neutral, the CPR runner, caregivers by skill, the reactor warden, far fire,
+    /// cwp_board legacy: the board off, the minds neutral, the CPR runner, caregivers by skill, the reactor warden,
     /// safe scrap, the station tanks' back trips and origin tags, the players counted by the dispatch, and (review fix 1) the
     /// 2.21.1/2.21.2 hotfixes that have a switch, all as in 2.20.7 for this round (hotfixes without one stay). Switches with their own round flag (the board's mode, Minds.LegacyRound, ReactorFuel.Legacy) are
     /// cleared by their modules' round reset; the plain settings fields are kept here and put back at the next round, and
@@ -18,8 +18,6 @@ namespace CrewWorkPriorities
             public bool Runner;
             /// <summary>&lt;Medical caregivers="skill"&gt;.</summary>
             public bool CaregiversBySkill;
-            /// <summary>&lt;FarFire enabled&gt;.</summary>
-            public bool FarFire;
             /// <summary>&lt;Empties scrap&gt;.</summary>
             public string Scrap;
             /// <summary>&lt;Empties origintags&gt;.</summary>
@@ -56,7 +54,7 @@ namespace CrewWorkPriorities
             legacyRound = true;
             ApplyLegacy();
             return "[CWP 工作板] 本回合全部回到 2.20.7：工作板關閉（含 2.20 指派登記和名冊）、心智中性（不拒絕、原版回答命令）、" +
-                "CPR 跑腿關、照顧者照 2.20.7 順序、燃料留守關、遠距開火關、安全拆解關（scrap=off）、哨站氣瓶不定時帶回、" +
+                "CPR 跑腿關、照顧者照 2.20.7 順序、燃料留守關、安全拆解關（scrap=off）、哨站氣瓶不定時帶回、" +
                 "不寫來源標籤、損管不算玩家、2.21.1/2.21.2 有開關的 hotfix 關（玩家開刀、手術台準備、掃描器備用電池、讓裝備、" +
                 "防具清單只是下限、輻射源危險、醫療驗證、槍口前 3 公尺停火）、2.21.3 修正全關；沒有開關的 hotfix 照舊（例如換裝評分的口袋格分數）；" +
                 // 2.22.2 (C0, ADDENDUM §14): the new sections are Fixes switches, off with Fixes.LegacyRound (except <SafetyFixes>
@@ -79,7 +77,6 @@ namespace CrewWorkPriorities
         {
             Runner = Resuscitation.Settings.Runner,
             CaregiversBySkill = Patients.CaregiversBySkill,
-            FarFire = TurretReach.Settings.Enabled,
             Scrap = Empties.Settings.Scrap,
             OriginTags = HomeScope.Settings.OriginTags,
             BackEvery = Empties.Settings.BackEvery,
@@ -100,7 +97,6 @@ namespace CrewWorkPriorities
         {
             Resuscitation.Settings.Runner = false;
             Patients.CaregiversBySkill = false;
-            TurretReach.Settings.Enabled = false;
             Empties.Settings.Scrap = "off";
             HomeScope.Settings.OriginTags = false;
             Empties.Settings.BackEvery = 0f;
@@ -126,7 +122,6 @@ namespace CrewWorkPriorities
             legacyRound = false;
             Resuscitation.Settings.Runner = saved.Runner;
             Patients.CaregiversBySkill = saved.CaregiversBySkill;
-            TurretReach.Settings.Enabled = saved.FarFire;
             Empties.Settings.Scrap = saved.Scrap;
             HomeScope.Settings.OriginTags = saved.OriginTags;
             Empties.Settings.BackEvery = saved.BackEvery;

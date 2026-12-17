@@ -191,8 +191,7 @@ namespace CrewWorkPriorities
         {
             if (!Config.Enabled || !Config.IsAuthority || Submarine.MainSub == null) { return; }
             double now = Timing.TotalTime;
-            if (now < nextUpdate) { return; }
-            nextUpdate = now + UpdateInterval;
+            if (!Cadence.Due(ref nextUpdate, now, UpdateInterval)) { return; }
             WorldState.Refresh();
             Triggers(now);
             Adopt(now);

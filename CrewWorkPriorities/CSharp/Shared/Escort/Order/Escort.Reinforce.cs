@@ -25,6 +25,11 @@ namespace CrewWorkPriorities
             public double Since;
             /// <summary>2.21: its Errand lease expired (the bot hasn't been at it for the class's limit): ended like a lost sortie.</summary>
             public bool Lapsed;
+            /// <summary>
+            /// 2.22.2 (§20): sent by a work-board lease (Boarding, Extract), not by the reinforcement rule: its lease ends it
+            /// (<see cref="EndBoardSortie"/>), and <see cref="UpdateReinforce"/> leaves it alone.
+            /// </summary>
+            public bool Board;
         }
 
         private static readonly Dictionary<Character, Sortie> sorties = new Dictionary<Character, Sortie>();
@@ -75,6 +80,8 @@ namespace CrewWorkPriorities
         {
             foreach (var s in sorties.Values.ToList())
             {
+                // 2.22.2: a boarding or extraction sortie lives and ends with its board lease.
+                if (s.Board) { continue; }
                 var manager = (s.Bot.AIController as HumanAIController)?.ObjectiveManager;
                 bool needed = lastNeed.TryGetValue(s.Charge, out double at) && now - at < NeedMemory;
                 string end = s.Bot.Removed || s.Bot.IsDead ? "增援的人不在了"
@@ -125,10 +132,8 @@ namespace CrewWorkPriorities
                     }
                     continue;
                 }
-                var objective = new AIObjectiveEscort(bot, ai.ObjectiveManager, charge, GuardOption, 1f) { Auto = true };
-                ai.ObjectiveManager.AddObjective(objective);
-                var sortie = new Sortie { Bot = bot, Charge = charge, Objective = objective, Since = now };
-                sorties[bot] = sortie;
+                var sortie = StartSortie(bot, ai.ObjectiveManager, charge, GuardOption, board: false, now);
+                var objective = sortie.Objective;
                 // Present while the escort is alive in its list: a guard fights through vanilla's own combat objective (added
                 // beside the escort, not under it), so "the escort is current" would end a sortie in the middle of the fight.
                 var escortOf = ai.ObjectiveManager;
@@ -148,14 +153,91 @@ namespace CrewWorkPriorities
             }
         }
 
+        /// <summary>
+        /// The crew's own escort objective for <paramref name="charge"/> (2.20.2's sending code, factored out in 2.22.2 for
+        /// the board's boarding and extraction): an auto escort with the option (guard: suit, gun, follow, fight, drag the
+        /// downed charge home; medic: treat in place or drag), added to the bot's list and remembered as a sortie.
+        /// </summary>
+        private static Sortie StartSortie(Character bot, AIObjectiveManager manager, Character charge, Identifier option, bool board, double now)
+        {
+            var objective = new AIObjectiveEscort(bot, manager, charge, option, 1f) { Auto = true };
+            manager.AddObjective(objective);
+            var sortie = new Sortie { Bot = bot, Charge = charge, Objective = objective, Since = now, Board = board };
+            sorties[bot] = sortie;
+            return sortie;
+        }
+
+        /// <summary>
+        /// 2.22.2 (§20.1, §20.2): a board lease sends <paramref name="bot"/> with <paramref name="charge"/> (Escort.Reinforce's
+        /// sending, factored out): the guard escort (<paramref name="medic"/> false: suit, gun, follow, fight, drag home if
+        /// the charge goes down) or the medic escort (treat in place or drag home). The lease binds the returned objective;
+        /// null: the bot has no objective manager. Replaces a sortie the bot already had.
+        /// </summary>
+        internal static AIObjectiveEscort SendGuard(Character bot, Character charge, bool medic, string reason)
+        {
+            if (bot?.AIController is not HumanAIController ai || charge == null) { return null; }
+            if (sorties.TryGetValue(bot, out var old)) { old.Objective.Abandon = true; }
+            var sortie = StartSortie(bot, ai.ObjectiveManager, charge, medic ? MedicOption : GuardOption, board: true, Timing.TotalTime);
+            Log(bot, $"{(medic ? "救護" : "護衛")} {charge.Name}（{reason}，工作板）", Color.Orange);
+            if (!medic) { FiringLanes.Announce(bot, charge); }
+            return sortie.Objective;
+        }
+
+        /// <summary>
+        /// 2.22.2: the board lease of a boarding or extraction sortie ended. At home (or never left): the escort objective is
+        /// taken off. Over there with the charge: it stays as the crew's own escort (a plain reinforcement sortie from now on),
+        /// so nobody is left alone on the enemy vessel or in the water, and ends as reinforcements do (back aboard).
+        /// </summary>
+        internal static void EndBoardSortie(Character bot, AIObjective objective, string why)
+        {
+            if (bot == null || !sorties.TryGetValue(bot, out var s) || !s.Board || s.Objective != objective) { return; }
+            bool away = !s.Bot.IsDead && !s.Bot.Removed && !HomeScope.IsAtHome(s.Bot) && s.Charge != null && !s.Charge.Removed && !s.Charge.IsDead;
+            if (away)
+            {
+                s.Board = false;
+                s.Since = Timing.TotalTime;
+                lastNeed[s.Charge] = s.Since;
+                Log(bot, $"工作板的租約結束（{why}），人已經在外面 → 繼續陪著 {s.Charge.Name}，回船後結束", Color.LightGreen);
+                return;
+            }
+            sorties.Remove(bot);
+            s.Objective.Abandon = true;
+            (bot.AIController as HumanAIController)?.ObjectiveManager?.Objectives.Remove(s.Objective);
+        }
+
+        /// <summary>2.22.2: every escort <paramref name="charge"/> has is a board sortie (no order, no reinforcement).</summary>
+        private static bool OnlyBoard(Character charge)
+        {
+            bool board = false;
+            foreach (var s in sorties.Values)
+            {
+                if (s.Charge != charge) { continue; }
+                if (!s.Board) { return false; }
+                board = true;
+            }
+            if (!board) { return false; }
+            foreach (var c in Character.CharacterList)
+            {
+                if (c.IsBot && c.AIController is HumanAIController ai && Of(ai.ObjectiveManager)?.Charge == charge) { return false; }
+            }
+            return true;
+        }
+
+        /// <summary>The board sortie of <paramref name="bot"/> (null: none), for the board kinds' presence and the live check.</summary>
+        internal static AIObjectiveEscort BoardSortieOf(Character bot) =>
+            bot != null && sorties.TryGetValue(bot, out var s) && s.Board && !s.Objective.Abandon ? s.Objective : null;
+
         /// <summary>Whoever is out there with escorts, and anyone of ours down in the water near the sub.</summary>
         private static List<Character> Parties()
         {
             var list = Charges();
-            foreach (var s in sorties.Values) { if (!list.Contains(s.Charge)) { list.Add(s.Charge); } }
+            // 2.22.2: a charge whose only escorts out are board sorties is the board's, as on the base (no party without them).
+            if (sorties.Count > 0) { list.RemoveAll(OnlyBoard); }
+            // 2.22.2: a board sortie's charge (a player on the enemy vessel) is the board's, not a party for the reinforcement rule.
+            foreach (var s in sorties.Values) { if (!s.Board && !list.Contains(s.Charge)) { list.Add(s.Charge); } }
             foreach (var c in Character.CharacterList)
             {
-                if (c.Removed || c.IsDead || !c.IsHuman || !c.OnOurTeam() || !c.IsIncapacitated || list.Contains(c)) { continue; }
+                if (c.Removed || c.IsDead || !c.IsHuman || !Sides.IsCrew(c) || !c.IsIncapacitated || list.Contains(c)) { continue; }
                 if (c.Submarine == null && (c.CurrentHull ?? c.AnimController?.CurrentHull) == null && !WorldState.Unplaced(c)) { list.Add(c); }
             }
             list.RemoveAll(c => c.Removed || c.IsDead || !IsAway(c) || DistanceToCrewSub(c.WorldPosition) > Settings.ReinforceRange);
@@ -184,7 +266,7 @@ namespace CrewWorkPriorities
         private static Character PickReinforcement(Character charge, Submarine mainSub, out string none)
         {
             none = "沒有閒著的人";
-            int aboard = Character.CharacterList.Count(c => c.IsHuman && c.OnOurTeam() && WorldState.IsAvailable(c) && HomeScope.IsAtHome(c));
+            int aboard = Character.CharacterList.Count(c => c.IsHuman && Sides.IsCrew(c) && WorldState.IsAvailable(c) && HomeScope.IsAtHome(c));
             bool spare = aboard - 1 >= Settings.KeepAboard;
             if (!spare) { none = $"船上只剩 {aboard} 人能行動（至少留 {Settings.KeepAboard} 人）"; }
             Character best = null;

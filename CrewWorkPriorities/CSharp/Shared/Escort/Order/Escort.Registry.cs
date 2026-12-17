@@ -80,7 +80,7 @@ namespace CrewWorkPriorities
             if (charge == null) { return mates; }
             foreach (var c in Character.CharacterList)
             {
-                if (c == charge || c.Removed || c.IsDead || !c.IsHuman || !c.OnOurTeam() || !IsAway(c)) { continue; }
+                if (c == charge || c.Removed || c.IsDead || !c.IsHuman || !Sides.IsCrew(c) || !IsAway(c)) { continue; }
                 if (Of(c)?.Charge == charge || Vector2.DistanceSquared(c.WorldPosition, charge.WorldPosition) < AIObjectiveEscort.TeamRange * AIObjectiveEscort.TeamRange) { mates.Add(c); }
             }
             return mates;

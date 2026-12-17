@@ -19,7 +19,7 @@ namespace CrewWorkPriorities
         {
             var controls = g?.Controller?.Item;
             if (controls == null || controls.Removed) { return null; }
-            return Character.CharacterList.FirstOrDefault(c => !c.Removed && !c.IsDead && !c.IsIncapacitated && c.OnOurTeam() && c.IsAnySelectedItem(controls));
+            return Character.CharacterList.FirstOrDefault(c => !c.Removed && !c.IsDead && !c.IsIncapacitated && Sides.IsCrew(c) && c.IsAnySelectedItem(controls));
         }
 
         /// <summary>

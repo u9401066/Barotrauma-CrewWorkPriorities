@@ -16,11 +16,9 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class TurretAmmo
     {
-        internal static Module Register() => new Module("砲塔送彈")
-        {
-            // A dry gunner waits for the runner; a loader given up on is retried while ammo is aboard.
-            Patches = p => p.Patch(typeof(Turret), nameof(Turret.CrewAIOperate), typeof(TurretAmmo), prefix: nameof(CrewAIOperatePrefix), priority: Patcher.First)
-        };
+        // A dry gunner waits for the runner; a loader given up on is retried while ammo is aboard. 2.22.2 M3: that runs
+        // first inside Gunnery.TurretPolicyPrefix (one prefix on Turret.CrewAIOperate), no patch of its own.
+        internal static Module Register() => new Module("砲塔送彈");
 
         /// <summary>A manned turret below this share of a full load (or with a spent loader) gets a runner.</summary>
         private const float LowShare = 0.5f;
@@ -256,8 +254,9 @@ namespace CrewWorkPriorities
         /// <summary>
         /// Prefix of <see cref="Turret.CrewAIOperate"/>: a dry gunner stays at the periscope while the runner is on its
         /// way (up to <see cref="RunnerWait"/>); otherwise a loader it gave up on is retried while ammo is aboard.
+        /// 2.22.2 M3: called first by <see cref="Gunnery.TurretPolicyPrefix"/> (its Harmony order was First).
         /// </summary>
-        public static bool CrewAIOperatePrefix(Turret __instance, Character character, AIObjectiveOperateItem objective, ref bool __result)
+        internal static bool CrewAIOperatePrefix(Turret __instance, Character character, AIObjectiveOperateItem objective, ref bool __result)
         {
             try
             {
@@ -266,7 +265,7 @@ namespace CrewWorkPriorities
                 if (!states.TryGetValue(turret, out var s) || !LiveEmpty(turret)) { return true; }
                 double now = Timing.TotalTime;
                 if (double.IsNaN(s.EmptySince)) { s.EmptySince = now; }
-                if (runs.TryGetValue(turret, out var run) && run.Bot != character && !objective.SubObjectives.Any() && now - s.EmptySince < RunnerWait)
+                if (runs.TryGetValue(turret, out var run) && run.Bot != character && objective.CurrentSubObjective == null && now - s.EmptySince < RunnerWait)
                 {
                     // Still the gunner (vanilla sets it first thing; skipped here): an automatic turret doesn't take over meanwhile.
                     __instance.User = character;
@@ -339,7 +338,7 @@ namespace CrewWorkPriorities
                 if (it.Removed || it.Condition <= 0f || it.Illegitimate || !it.HasIdentifierOrTags(ids)) { continue; }
                 if (it.Container is Item parent && (loaders.Contains(parent) || parent.HasTag(AmmoSource) || parent.HasTag(DepthChargeSource))) { continue; }
                 var root = it.GetRootInventoryOwner();
-                if (root is Character holder && (!holder.IsBot || holder.IsDead || !holder.OnOurTeam())) { continue; }
+                if (root is Character holder && (!holder.IsBot || holder.IsDead || !Sides.IsCrew(holder))) { continue; }
                 if (!WorldState.IsCrewSub(it.Submarine ?? root?.Submarine)) { continue; }
                 n.any++;
                 if (it.ConditionPercentage >= Gunnery.Settings.LowAmmo) { n.fresh++; }

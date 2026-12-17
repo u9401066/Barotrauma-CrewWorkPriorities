@@ -1,8 +1,8 @@
-// 2.21.3 R1: the live check's group 近身協同 (S-CC 1-6), on this round's loaded content, crew and sub: smoke and edge checks,
-// not the rules again.
+// 2.21.3 R1: the live check's group 近身協同 (S-CC 2-4, 6), on this round's loaded content and crew: smoke and edge checks,
+// not the rules again. 2.22.2 M1: S-CC 1, 5 and 7 (melee kinds for the assist, flank posts, the assist's swing) went with
+// the deleted moves.
 using Barotrauma;
 using Barotrauma.Items.Components;
-using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,52 +10,19 @@ using System.Linq;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// 近身協同 in this round (S-CC): every loaded melee weapon classified for an assist; the coordination's reason table
-    /// complete; the real crew's front line and armour candidates with their reasons; a loaded Team2 human never crew and
-    /// armed when it carries a weapon; flank posts on the real sub keep out of the enemy's room, off ladders, out of wet or
-    /// burning rooms and never opposite another shooter; the vanilla members the coordination patches and uses exist.
+    /// 近身協同 in this round (S-CC): the stand-aside reason table complete; the real crew's front line and armour candidates
+    /// with their reasons; a loaded Team2 human never crew and armed when it carries a weapon; the vanilla members the
+    /// stand-aside latch patches and uses exist.
     /// </summary>
     internal static partial class DevTest
     {
-        /// <summary>The live check's group "近身協同" (S-CC 1-6).</summary>
+        /// <summary>The live check's group "近身協同" (S-CC 2-4, 6).</summary>
         private static void CloseCombatSmoke()
         {
-            MeleeKindsCheck();
             CoordRulesCheck();
             CrewRolesCheck();
             Team2Check();
-            FlankPostsCheck();
             CoordBindingCheck();
-            AssistSwingCheck();
-        }
-
-        /// <summary>S-CC 1: every loaded prefab with a MeleeWeapon is classified for an assist (usable, within 3 m only, or why not); none throws.</summary>
-        private static void MeleeKindsCheck()
-        {
-            var melee = ItemPrefab.Prefabs.Where(p => p.ConfigElement?.Element?.Elements().Any(e => e.Name.LocalName.Equals("MeleeWeapon", StringComparison.OrdinalIgnoreCase)) == true).ToList();
-            if (melee.Count == 0) { return; }
-            int usable = 0, near = 0;
-            var why = new Dictionary<string, int>();
-            string broke = null;
-            foreach (var p in melee)
-            {
-                try
-                {
-                    bool ok = CloseCombat.AssistUsable(p, out string reason);
-                    if (ok && reason == null) { usable++; }
-                    else if (ok) { near++; }
-                    else { why[reason ?? "?"] = why.TryGetValue(reason ?? "?", out int n) ? n + 1 : 1; }
-                }
-                catch (Exception e) { broke ??= $"{p.Identifier}：{e.GetType().Name}"; }
-            }
-            string notes = string.Join("、", why.OrderByDescending(kv => kv.Value).Select(kv => $"{kv.Key} {kv.Value}"));
-            Check("近身協同（近戰武器）：每個載入的近戰武器都分得出能不能換手", broke == null,
-                broke ?? $"共 {melee.Count}：可以 {usable}、3 公尺內 {near}、不行 {melee.Count - usable - near}（{notes}）");
-            if (Listing)
-            {
-                var sample = melee.Where(p => CloseCombat.AssistUsable(p, out _)).Take(12).Select(p => p.Identifier.Value);
-                Log($"近身協同：可以換手的近戰武器（前 12 個）：{string.Join("、", sample)}");
-            }
         }
 
         /// <summary>S-CC 2: every rule of the reason table has a text, a word of its own and an audit counter.</summary>
@@ -86,7 +53,7 @@ namespace CrewWorkPriorities
                 bool armour = CombatRoles.ArmourCandidate(c, out string aw);
                 lines.Add($"{c.Name}（{c.Info?.Job?.Name?.Value ?? "?"}）：前線 {(front ? "是" : "否")}・{fw}；換甲 {(armour ? "是" : "否")}・{aw}");
                 bool light = CombatRoles.StaysLight(c);
-                if (light && front && !CombatRoles.OrderedToFight(c) && !CombatRoles.TestFighters.Contains(c)) { wrong.Add($"{c.Name} 是醫官／技師卻上前線"); }
+                if (light && front && !CombatRoles.OrderedToFight(c)) { wrong.Add($"{c.Name} 是醫官／技師卻上前線"); }
                 if (light && armour) { wrong.Add($"{c.Name} 是醫官／技師卻換甲"); }
             }
             var security = CombatRoles.SecurityPresent();
@@ -116,7 +83,7 @@ namespace CrewWorkPriorities
             var wrong = new List<string>();
             foreach (var c in team2)
             {
-                if (c.OnOurTeam()) { wrong.Add($"{c.Name} 被當成船員"); }
+                if (Sides.IsCrew(c)) { wrong.Add($"{c.Name} 被當成船員"); }
                 bool carries = c.Inventory?.FindItem(i => (i.GetComponent<MeleeWeapon>()?.CombatPriority ?? 0f) > 0f || (i.GetComponent<RangedWeapon>()?.CombatPriority ?? 0f) > 0f, recursive: true) != null;
                 if (carries && CombatRoles.Inside(c) && HomeScope.HostileHere(c) && !CombatRoles.ArmedHostile(c)) { wrong.Add($"{c.Name} 帶著武器卻不算有武器的敵人"); }
             }
@@ -124,125 +91,17 @@ namespace CrewWorkPriorities
                 wrong.Count > 0 ? string.Join("、", wrong) : $"{team2.Count} 人：{string.Join("、", team2.Take(5).Select(c => c.Name))}");
         }
 
-        /// <summary>
-        /// S-CC 5: on the real sub, for every room with two or more open doors: an enemy at its centre, a shooter at its first
-        /// gap. Firing posts: none in the room, none on a ladder, none over 150° from the shooter's bearing, none in a wet or
-        /// burning room. Firing and far-side posts (review fix 1): none whose room the shooter's side reaches only through the
-        /// enemy's room, by the sub's own doors (not the walk sums the rule uses). The reasons there is none are counted.
-        /// </summary>
-        private static void FlankPostsCheck()
-        {
-            var sub = Submarine.MainSub;
-            if (sub == null) { return; }
-            var rooms = Hull.HullList.Where(h => h.Submarine == sub && h.ConnectedGaps.Count(g => g.IsRoomToRoom && g.Open >= 0.5f) >= 2).ToList();
-            if (rooms.Count == 0) { return; }
-            int posts = 0;
-            var none = new Dictionary<string, int>();
-            var wrong = new List<string>();
-            foreach (var room in rooms)
-            {
-                var gap0 = room.ConnectedGaps.First(g => g.IsRoomToRoom && g.Open >= 0.5f);
-                var side = gap0.linkedTo.OfType<Hull>().FirstOrDefault(h => h != room);
-                if (side == null) { continue; }
-                // F1: the shooter stands in the next room (a gap's centre is often inside the enemy's room, where a walk
-                // "through the enemy's room" means nothing and the rule rightly lets it walk out).
-                Vector2 enemy = room.WorldPosition, shooter = StandingSpot(side, gap0.WorldPosition);
-                var found = CloseCombat.Posts(room, enemy, shooter, false, new[] { shooter }, Array.Empty<Vector2>(), false, Fixes.FlankTime.Value, null, out string why);
-                if (found.Count == 0) { none[why] = none.TryGetValue(why, out int n) ? n + 1 : 1; }
-                var far = CloseCombat.Posts(room, enemy, shooter, false, Array.Empty<Vector2>(), new[] { shooter }, true, Fixes.FlankTime.Value, null, out _);
-                foreach (var (post, at, _) in found.Concat(far))
-                {
-                    string name = Storage.HullName(room);
-                    if (at != side && !ReachableAvoiding(side, at, room)) { wrong.Add($"{name}：去 {Storage.HullName(at)} 要穿過敵人房間"); }
-                }
-                foreach (var (post, at, _) in found)
-                {
-                    posts++;
-                    string name = Storage.HullName(room);
-                    if (at == room || post.CurrentHull == room) { wrong.Add($"{name}：位置在敵人房間裡"); }
-                    if (post.Ladders != null) { wrong.Add($"{name}：位置在梯子上"); }
-                    if (CloseCombat.Bearing(post.WorldPosition - enemy, shooter - enemy) > 150f) { wrong.Add($"{name}：位置在射手對面"); }
-                    if (at.WaterPercentage >= 50f || at.FireSources.Count > 0) { wrong.Add($"{name}：位置的房間有水或火"); }
-                }
-            }
-            Check("近身協同（側翼位置）：不在敵人房間、不在梯子、不在射手對面、不在積水或著火的房間、不必穿過敵人房間", wrong.Count == 0,
-                wrong.Count > 0 ? string.Join("、", wrong.Take(6)) :
-                $"{rooms.Count} 間有兩個以上開著的門，找到 {posts} 個位置；沒有位置：{(none.Count == 0 ? "沒有" : string.Join("、", none.Select(kv => $"{kv.Key} {kv.Value}")))}");
-        }
-
-        /// <summary>Where a shooter in <paramref name="room"/> by a gap stands: the walkway point there nearest the gap (not on a ladder, within 2 m), else a point 10 px inside the room.</summary>
-        private static Vector2 StandingSpot(Hull room, Vector2 gap)
-        {
-            var spot = WayPoint.WayPointList.Where(w => w.SpawnType == SpawnType.Path && w.CurrentHull == room && w.Ladders == null &&
-                Vector2.DistanceSquared(w.WorldPosition, gap) <= 200f * 200f).OrderBy(w => Vector2.DistanceSquared(w.WorldPosition, gap)).FirstOrDefault();
-            if (spot != null) { return spot.WorldPosition; }
-            var r = room.WorldRect;
-            return new Vector2(MathHelper.Clamp(gap.X, r.X + 10f, r.Right - 10f), MathHelper.Clamp(gap.Y, r.Y - r.Height + 10f, r.Y - 10f));
-        }
-
-        /// <summary>The sub's doors lead from <paramref name="from"/> to <paramref name="to"/> without entering <paramref name="avoid"/> (open or closed doors alike).</summary>
-        private static bool ReachableAvoiding(Hull from, Hull to, Hull avoid)
-        {
-            var seen = new HashSet<Hull> { from, avoid };
-            var queue = new Queue<Hull>();
-            queue.Enqueue(from);
-            while (queue.Count > 0)
-            {
-                var h = queue.Dequeue();
-                if (h == to) { return true; }
-                foreach (var g in h.ConnectedGaps.Where(g => g != null && g.IsRoomToRoom))
-                {
-                    foreach (var next in g.linkedTo.OfType<Hull>()) { if (seen.Add(next)) { queue.Enqueue(next); } }
-                }
-            }
-            return false;
-        }
-
-        /// <summary>
-        /// S-CC 7 (review fix 2): the assist's swing on the tangle scenario's layout 2b with the loaded stun baton (its body and
-        /// range from the prefab) and a live human's limbs: the helper swinging from 80 % of the baton's range on one side
-        /// isn't blocked by a crewmate fighting the enemy 60 px on the other side, and is blocked by one 60 px on its own side.
-        /// </summary>
-        private static void AssistSwingCheck()
-        {
-            if (!ItemPrefab.Prefabs.TryGet("stunbaton".ToIdentifier(), out var baton)) { return; }
-            var body = Character.CharacterList.FirstOrDefault(c => c.IsHuman && !c.Removed && !c.IsDead && !c.IsIncapacitated && c.AnimController?.Limbs?.Length > 0 && !c.AnimController.InWater);
-            if (body == null) { return; }
-            var root = baton.ConfigElement?.Element;
-            var shape = root?.Elements().FirstOrDefault(e => e.Name.LocalName.Equals("Body", StringComparison.OrdinalIgnoreCase));
-            var weapon = root?.Elements().FirstOrDefault(e => e.Name.LocalName.Equals("MeleeWeapon", StringComparison.OrdinalIgnoreCase));
-            float Attr(System.Xml.Linq.XElement e, string name) =>
-                e?.Attributes().FirstOrDefault(a => a.Name.LocalName.Equals(name, StringComparison.OrdinalIgnoreCase)) is System.Xml.Linq.XAttribute a &&
-                float.TryParse(a.Value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float v) ? v : 0f;
-            float w = Attr(shape, "width"), h = Attr(shape, "height"), radius = Attr(shape, "radius");
-            float length = (w > 0f || h > 0f ? (float)Math.Sqrt(w * w + h * h) : 2f * radius + h) * baton.Scale;
-            float range = Attr(weapon, "range");
-            float reach = CloseCombat.SwingReach(length > 0f ? length : 30f, range);
-            float size = CloseCombat.SizeOf(body), half = CloseCombat.HalfHeightOf(body);
-            Vector2 shoulder = new Vector2(-0.8f * range, 0f) + (body.AnimController.AimSourceWorldPos - body.WorldPosition);
-            bool far = CloseCombat.SwingHits(shoulder, 1f, Vector2.Zero, size, half, reach, CloseCombat.PartsAt(body, new Vector2(60f, 0f)), assist: true);
-            bool near = CloseCombat.SwingHits(shoulder, 1f, Vector2.Zero, size, half, reach, CloseCombat.PartsAt(body, new Vector2(-60f, 0f)), assist: true);
-            bool plain = CloseCombat.SwingHits(shoulder, 1f, Vector2.Zero, size, half, reach, CloseCombat.PartsAt(body, new Vector2(60f, 0f)), assist: false);
-            Check("近身協同（換近戰揮擊）：電擊棒從另一側揮，敵人後面纏鬥的隊友不擋、揮擊這一側的會擋", !far && near,
-                $"揮距 {reach:0} px（棒長 {length:0}、range {range:0}；身形取 {body.Name}）；隊友在後面 {(far ? "擋" : "不擋")}、在這一側 {(near ? "擋" : "不擋")}；一般近戰（不是換手）{(plain ? "擋" : "不擋")}");
-        }
-
-        /// <summary>S-CC 6: the vanilla methods the coordination patches and the members it reaches through the publicized game exist.</summary>
+        /// <summary>S-CC 6: the vanilla method the stand-aside latch patches and the members it reaches through the publicized game exist.</summary>
         private static void CoordBindingCheck()
         {
             var t = typeof(AIObjectiveCombat);
             var missing = new List<string>();
-            foreach (var (name, args) in new[] { ("Attack", new[] { typeof(float) }), ("Act", new[] { typeof(float) }), ("Engage", new[] { typeof(float) }), ("GetPriority", Type.EmptyTypes), ("RemoveFollowTarget", Type.EmptyTypes) })
-            {
-                if (HarmonyLib.AccessTools.Method(t, name, args) == null) { missing.Add(name); }
-            }
-            foreach (var field in new[] { "isAimBlocked", "coolDownTimer", "retreatTarget", "followTargetObjective", "initialMode", "checkWeaponsTimer", "isMoving" })
+            if (HarmonyLib.AccessTools.Method(t, "Act", new[] { typeof(float) }) == null) { missing.Add("Act"); }
+            foreach (var field in new[] { "isAimBlocked", "coolDownTimer", "retreatTarget", "retreatObjective", "initialMode", "findHullTimer", "standUpTimer", "allowCrouching" })
             {
                 if (HarmonyLib.AccessTools.Field(t, field) == null) { missing.Add(field); }
             }
-            if (HarmonyLib.AccessTools.Method(typeof(AIObjective), "TryAddSubObjective") == null) { missing.Add("TryAddSubObjective"); }
-            if (HarmonyLib.AccessTools.Method(typeof(AIObjective), "RemoveSubObjective") == null) { missing.Add("RemoveSubObjective"); }
-            Check("近身協同（綁定）：Attack、Act、Engage、GetPriority 和用到的原版成員都在", missing.Count == 0,
+            Check("近身協同（綁定）：Act 和用到的原版成員都在", missing.Count == 0,
                 missing.Count == 0 ? "都在" : $"找不到：{string.Join("、", missing)}");
         }
     }

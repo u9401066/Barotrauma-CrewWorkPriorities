@@ -19,7 +19,8 @@ namespace CrewWorkPriorities
             Patches = p =>
             {
                 p.Patch(typeof(HumanAIController), nameof(HumanAIController.NeedsDivingGear), typeof(DivingGear), postfix: nameof(NeedsSuitPostfix));
-                p.Patch(typeof(HumanAIController), "UnequipUnnecessaryItems", typeof(DivingGear), prefix: nameof(UnequipPrefix));
+                // 2.22.2 M4: the one UnequipUnnecessaryItems patch ("UnequipGate"): the suit rule, then FireFighting's extinguisher hold.
+                p.Patch(typeof(HumanAIController), "UnequipUnnecessaryItems", typeof(DivingGear), prefix: nameof(UnequipPrefix), postfix: nameof(UnequipPostfix));
             }
         };
 
@@ -164,13 +165,29 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
+        /// 2.22.2 M4 (SPEC-2.22.2 §4 M4, "UnequipGate"): the one prefix of HumanAIController.UnequipUnnecessaryItems. DivingGear
+        /// and FireFighting patched it at the same priority, DivingGear first; HarmonyX ran both prefixes every time and both
+        /// postfixes even when the original was skipped. So here: the suit rule, then the extinguisher hold; the hold's restore
+        /// is the postfix, which runs whatever the suit rule answered.
+        /// </summary>
+        public static bool UnequipPrefix(HumanAIController __instance, out List<Item> __state)
+        {
+            bool runOriginal = SuitKeep(__instance);
+            FireFighting.KeepExtinguisherPrefix(__instance, out __state);
+            return runOriginal;
+        }
+
+        /// <summary>The extinguisher hold's restore (FireFighting), after the original or its skip.</summary>
+        public static void UnequipPostfix(List<Item> __state) => FireFighting.KeepExtinguisherPostfix(__state);
+
+        /// <summary>
         /// Vanilla takes diving gear off as soon as the bot's room is dry, so a bot going between wet rooms keeps taking
         /// it off and fetching it again; and when busy (any task at run priority, i.e. nearly all work) it drops the suit
         /// on the floor instead of putting it away. Managed bots at home (our own sub, our station joined to it) keep it on while flooding and for
         /// <see cref="KeepTime"/> after it was last needed; after that it comes off at the next quiet moment, when vanilla
         /// puts it in a locker. Vanilla still runs when the bot is short of air (it drops an empty suit to breathe).
         /// </summary>
-        public static bool UnequipPrefix(HumanAIController __instance)
+        private static bool SuitKeep(HumanAIController __instance)
         {
             try
             {

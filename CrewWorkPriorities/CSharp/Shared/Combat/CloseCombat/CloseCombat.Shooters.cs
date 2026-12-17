@@ -57,7 +57,7 @@ namespace CrewWorkPriorities
             foreach (var c in Character.CharacterList)
             {
                 if (c == bot || c == enemy || c.Removed || c.IsDead || !c.IsHuman || (c.CurrentHull != a && c.CurrentHull != b)) { continue; }
-                if (HumanAIController.IsFriendly(bot, c)) { count++; }
+                if (Sides.Friendly(bot, c)) { count++; }
             }
             if (crowdCache.Count > 64) { crowdCache.Clear(); }
             crowdCache[bot] = (now, a, b, count);

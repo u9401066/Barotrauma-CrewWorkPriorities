@@ -21,6 +21,8 @@ namespace CrewWorkPriorities
             {
                 if (!HomeScope.IsHome(__instance.Item.Submarine)) { return; }
                 Changes++;
+                // 2.22.2 (ADDENDUM §7.2): a door of home opened or closed (the path cache and the board's re-solve hear it).
+                if (Config.IsAuthority) { ShipEvents.Publish(ShipEventKind.DoorChanged, __instance.Item.ID, __instance.Item.CurrentHull?.ID ?? 0, __instance.IsOpen ? 1f : 0f); }
                 waitSince.Remove(__instance);
                 var by = __instance.lastUser;
                 if (__instance.IsOpen) { opened[__instance] = (by, by == null ? 0 : Side(__instance, by), Timing.TotalTime); }

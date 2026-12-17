@@ -125,9 +125,5 @@ namespace CrewWorkPriorities
             if (l.CorneredSince == double.NegativeInfinity) { l.CorneredSince = now; }
             return now - l.CorneredSince >= 2.0 ? "無處可退" : null;
         }
-
-        /// <summary>The enemy is on the bot: after it within <see cref="CombatRoles.TangledWith"/> (a call-back can't clear that lane, review fix 2).</summary>
-        private static bool OnItsBack(Character e, Character n) =>
-            Vector2.DistanceSquared(n.WorldPosition, e.WorldPosition) < CombatRoles.TangledWith * CombatRoles.TangledWith && Pursues(e, n);
     }
 }

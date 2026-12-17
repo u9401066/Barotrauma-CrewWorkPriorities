@@ -241,6 +241,18 @@ namespace CrewWorkPriorities
             !On || Clear(reactor.Item) || (overheat && Settings.Touch && Verdict(hand, reactor) != TouchVerdict.Wait);
 
         /// <summary>
+        /// 2.22.2 M4 (SPEC-2.22.2 §4 M4): the one postfix of AIObjective.get_IgnoreUnsafeHulls, an exemption table read in the
+        /// base's registration order (the reactor's hand, the suit run, the rear aid). Each part only ever sets true, so
+        /// the order changes nothing; each keeps its own try and switch.
+        /// </summary>
+        public static void ReactorIgnoreUnsafePostfix(AIObjective __instance, ref bool __result)
+        {
+            ReactorIgnoreUnsafe(__instance, ref __result);
+            SuitRun.IgnoreUnsafePostfix(__instance, ref __result);
+            RearAid.IgnoreUnsafeHullsPostfix(__instance, ref __result);
+        }
+
+        /// <summary>
         /// The reactor's hand goes into its room while that is unsafe only for its fire and the hand may go
         /// (<see cref="HandMayOverride"/>, the rule that gave it the job): to touch the controls in the flames, or to run
         /// them once clear while the room still burns elsewhere (vanilla's finding safety waits then: <see cref="RunsReactor"/>).
@@ -248,7 +260,7 @@ namespace CrewWorkPriorities
         /// review, live run 127: touches 0). Water, air, pressure and enemies still keep it out; its time in the flames
         /// stays bounded by <see cref="Allow"/> and the escape.
         /// </summary>
-        public static void ReactorIgnoreUnsafePostfix(AIObjective __instance, ref bool __result)
+        private static void ReactorIgnoreUnsafe(AIObjective __instance, ref bool __result)
         {
             if (__result || __instance is not AIObjectiveOperateItem op || op.Component is not Reactor reactor || !On) { return; }
             try

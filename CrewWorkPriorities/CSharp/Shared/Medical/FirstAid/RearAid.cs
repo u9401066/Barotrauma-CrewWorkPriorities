@@ -24,7 +24,7 @@ namespace CrewWorkPriorities
             {
                 // Medics still reach a wounded player while the enemies keep their distance.
                 p.Patch(typeof(AIObjectiveRescue), "GetPriority", typeof(RearAid), prefix: nameof(RescuePriorityPrefix));
-                p.Patch(typeof(AIObjective), "get_IgnoreUnsafeHulls", typeof(RearAid), postfix: nameof(IgnoreUnsafeHullsPostfix));
+                // 2.22.2 M4: the unsafe-room exemption runs inside FireSafety.ReactorIgnoreUnsafePostfix (one postfix on the getter).
             }
         };
 
@@ -161,7 +161,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Vanilla's way to the patient fails through a room an enemy makes unsafe.</summary>
-        public static void IgnoreUnsafeHullsPostfix(AIObjective __instance, ref bool __result)
+        internal static void IgnoreUnsafeHullsPostfix(AIObjective __instance, ref bool __result)
         {
             if (__result || __instance is not AIObjectiveRescueAll) { return; }
             try

@@ -24,7 +24,7 @@ namespace CrewWorkPriorities
             {
                 // Husks: finish the downed from range, no melee, warn before anyone walks up to one.
                 p.Patch(typeof(AIObjectiveCombat), "get_TargetEliminated", typeof(Husks), postfix: nameof(TargetEliminatedPostfix));
-                p.Patch(typeof(AIObjectiveCombat), "GetWeaponPriority", typeof(Husks), postfix: nameof(WeaponPriorityPostfix), priority: Patcher.First);
+                // 2.22.2 M3: the husk weapon rules run first inside CloseCombat.WeaponChoicePostfix (Husks.HuskWeapon).
                 p.Patch(typeof(AIObjectiveCombat), "OnCompleted", typeof(Husks), prefix: nameof(CombatCompletedPrefix));
                 p.Patch(typeof(AIObjectiveFightIntruders), nameof(AIObjectiveFightIntruders.IsValidTarget), typeof(Husks), postfix: nameof(FightIntrudersValidPostfix),
                     args: new[] { typeof(Character), typeof(Character), typeof(bool) });
@@ -222,8 +222,7 @@ namespace CrewWorkPriorities
         {
             if (!Active) { return; }
             double now = Timing.TotalTime;
-            if (now < nextUpdate) { return; }
-            nextUpdate = now + UpdateInterval;
+            if (!Cadence.Due(ref nextUpdate, now, UpdateInterval)) { return; }
             var mainSub = Submarine.MainSub;
             if (mainSub == null) { return; }
             WorldState.Refresh();

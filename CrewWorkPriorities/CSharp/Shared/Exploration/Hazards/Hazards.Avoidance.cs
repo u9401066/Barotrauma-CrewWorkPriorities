@@ -32,8 +32,11 @@ namespace CrewWorkPriorities
         /// <summary>What the stretch between two path nodes costs more (into a hazard; moving on inside one only a little).</summary>
         internal static float Cost(Character c, WayPoint from, WayPoint to)
         {
-            if (hazards.Count == 0 || to?.Submarine == null || c == null || !c.IsBot || !c.OnOurTeam()) { return 0f; }
-            if (!hazards.Any(h => h.Site == to.Submarine)) { return 0f; }
+            if (hazards.Count == 0 || to?.Submarine == null || c == null || !c.IsBot || !Sides.IsCrew(c)) { return 0f; }
+            // 2.22.2 M4: a loop, not a closure per path edge (this runs for every edge vanilla's A* weighs).
+            bool any = false;
+            foreach (var h in hazards) { if (h.Site == to.Submarine) { any = true; break; } }
+            if (!any) { return 0f; }
             var ahead = At(c, to.WorldPosition, to.CurrentHull);
             // A few metres' detour, not the long way round.
             if (ahead == null) { return Mildly(to.WorldPosition, to.CurrentHull) ? MildCost : 0f; }

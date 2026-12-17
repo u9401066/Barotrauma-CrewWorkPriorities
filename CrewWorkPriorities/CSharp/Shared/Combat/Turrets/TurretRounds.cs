@@ -12,10 +12,10 @@ namespace CrewWorkPriorities
     /// What a turret's loaded round can reach, read from the content (cached per turret and round prefab): a hitscan beam
     /// its HitScanMaxRange, a kinetic round its muzzle speed (turret + round launchimpulse, m/s) times its life (the
     /// shortest timed removal on it) times the water drag, less when the turret or the round spreads; never past vanilla's
-    /// 100 m consideration radius. A round that doesn't reach past the turret's own AI range (flak bursts after 0.25 s) is
-    /// never extended.
+    /// 100 m consideration radius. 2.22.2 (SPEC M2, ADDENDUM §13 C3): moved unchanged out of TurretReach.Rules.cs when far
+    /// fire was deleted; its readers are the firing lanes (the round's travel and spread) and the enemy-vessel signals.
     /// </summary>
-    internal static partial class TurretReach
+    internal static class TurretRounds
     {
         /// <summary>Vanilla's consideration radius in CrewAIOperate (100 m): no reach beyond it.</summary>
         internal const float MaxReach = 10000f;
@@ -33,6 +33,8 @@ namespace CrewWorkPriorities
         private const float MaxTravel = 50000f;
         /// <summary>Barotrauma: 100 px per metre.</summary>
         private const float PxPerMetre = 100f;
+        /// <summary>Share of a kinetic round's raw travel counted as its reach (the water drag; the deleted &lt;FarFire drag&gt;'s default).</summary>
+        private const float Drag = 0.6f;
 
         /// <summary>One round's reach from one turret.</summary>
         internal sealed class RoundReach
@@ -125,8 +127,8 @@ namespace CrewWorkPriorities
             bool timed = !float.IsNaN(r.Life);
             r.Travel = Math.Min(r.Speed * (timed ? r.Life : UntimedTravel), MaxTravel);
             float raw = r.Speed * (timed ? r.Life : UntimedFlight);
-            r.Reach = Math.Min(raw * Settings.Drag * (wide ? SpreadFactor : 1f), MaxReach);
-            r.How = $"初速 {r.Speed / PxPerMetre:0} 公尺/秒 × {(timed ? $"{r.Life:0.##} 秒" : $"約 {UntimedFlight:0.#} 秒（沒有定時消失）")} × 水阻 {Settings.Drag:0.##}" +
+            r.Reach = Math.Min(raw * Drag * (wide ? SpreadFactor : 1f), MaxReach);
+            r.How = $"初速 {r.Speed / PxPerMetre:0} 公尺/秒 × {(timed ? $"{r.Life:0.##} 秒" : $"約 {UntimedFlight:0.#} 秒（沒有定時消失）")} × 水阻 {Drag:0.##}" +
                 (wide ? $" × 散布 {spread:0.#}°" : "");
             // A harpoon's rope snaps past its length.
             var rope = round.ConfigElement?.Element?.Elements().FirstOrDefault(e => Named(e, "Rope"));
@@ -167,6 +169,14 @@ namespace CrewWorkPriorities
         /// <summary>The &lt;Projectile&gt; element of an item prefab (null: not a projectile).</summary>
         internal static XElement ProjectileElement(ItemPrefab prefab) =>
             prefab?.ConfigElement?.Element?.Elements().FirstOrDefault(e => Named(e, "Projectile"));
+
+        /// <summary>Round start (the firing lanes' reset): forgets the reaches; what an ammo prefab spawns too with &lt;StationFixes contentcache&gt;.</summary>
+        internal static void Reset()
+        {
+            reachCache.Clear();
+            // 2.21.1 (E-06, <StationFixes contentcache>): what an ammo prefab spawns is read again from the loaded content each round.
+            if (Fixes.ContentCache.On) { spawnedRound.Clear(); }
+        }
 
         /// <summary>The projectile an ammo box spawns when used (its &lt;SpawnItem&gt;), cached per box prefab.</summary>
         private static ItemPrefab Spawned(ItemPrefab ammo)

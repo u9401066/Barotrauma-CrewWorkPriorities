@@ -95,6 +95,9 @@ namespace CrewWorkPriorities
             return null;
         }
 
+        /// <summary>2.22.2 (§19.3): the gap between a craft's bounding box and our sub's (px; 0 when they overlap), for the incident's range.</summary>
+        internal static float CraftGap(Submarine craft, Submarine main) => Gap(craft, main);
+
         /// <summary>The gap between two subs' bounding boxes (px; 0 when they overlap).</summary>
         private static float Gap(Submarine craft, Submarine main)
         {

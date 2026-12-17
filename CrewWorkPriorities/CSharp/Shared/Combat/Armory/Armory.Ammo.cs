@@ -204,9 +204,10 @@ namespace CrewWorkPriorities
         /// Postfix of vanilla combat's weapon ranking: vanilla only halves an empty gun's priority, so a bot with no
         /// rounds left keeps pulling the trigger on it (or wanders off mid-fight looking for ammo that isn't there).
         /// An empty gun the bot can't reload from its pockets is worth nothing when no ammo is within reach (out in
-        /// the water nothing is): it fights with the next best weapon instead.
+        /// the water nothing is): it fights with the next best weapon instead. 2.22.2 M3: the last part of
+        /// <see cref="CloseCombat.WeaponChoicePostfix"/> (its Harmony order was Last).
         /// </summary>
-        public static void WeaponAmmoPostfix(AIObjectiveCombat __instance, ItemComponent weapon, ref float __result)
+        internal static void EmptyWeapon(AIObjectiveCombat __instance, ItemComponent weapon, ref float __result)
         {
             try
             {

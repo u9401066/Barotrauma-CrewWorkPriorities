@@ -20,8 +20,8 @@ namespace CrewWorkPriorities
             Reset = Reset,
             // The weapon rules go into the item catalog, which is rebuilt right after them.
             Sections = new[] { new SettingsSection("Armory", Settings.Load) { BeforeCatalog = true } },
-            // Ammo-aware weapon choice in a fight: an empty gun with nothing to reload it is worth nothing (after the husk rules).
-            Patches = p => p.Patch(typeof(AIObjectiveCombat), "GetWeaponPriority", typeof(Armory), postfix: nameof(WeaponAmmoPostfix), priority: Patcher.Last)
+            // Ammo-aware weapon choice in a fight (an empty gun with nothing to reload it is worth nothing) runs last inside
+            // CloseCombat.WeaponChoicePostfix since 2.22.2 M3 (Armory.EmptyWeapon).
         };
 
         private const double PlanInterval = 1.0;
@@ -122,8 +122,7 @@ namespace CrewWorkPriorities
         {
             if (!Config.Enabled || !Settings.Enabled || !Config.IsAuthority) { return; }
             double now = Timing.TotalTime;
-            if (now < nextPlan) { return; }
-            nextPlan = now + PlanInterval;
+            if (!Cadence.Due(ref nextPlan, now, PlanInterval)) { return; }
 
             WorldState.Refresh();
             Settle(now);

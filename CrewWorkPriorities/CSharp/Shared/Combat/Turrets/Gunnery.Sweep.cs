@@ -9,8 +9,21 @@ namespace CrewWorkPriorities
     /// <summary>A gunner with nothing to aim at looks around.</summary>
     internal static partial class Gunnery
     {
-        /// <summary>Prefix of <see cref="Turret.CrewAIOperate"/>: nudges the cursor so the postfix can tell whether vanilla aimed at anything.</summary>
-        public static void SweepPrefix(Character character, out Vector2 __state)
+        /// <summary>
+        /// 2.22.2 M3 (SPEC-2.22.2 §4 M3): the one prefix of <see cref="Turret.CrewAIOperate"/>. Before, TurretAmmo (priority
+        /// First) and Gunnery's sweep (Middle) each patched it. This HarmonyX runs every prefix even after one returned false
+        /// and ANDs the results (HarmonyManipulator.WritePrefixes, 0Harmony 2.16.0, Ref R6), so both bodies run here every
+        /// time in that order and the original runs only if TurretAmmo lets it.
+        /// </summary>
+        public static bool TurretPolicyPrefix(Turret __instance, Character character, AIObjectiveOperateItem objective, ref bool __result, out Vector2 __state)
+        {
+            bool runOriginal = TurretAmmo.CrewAIOperatePrefix(__instance, character, objective, ref __result);
+            SweepPrefix(character, out __state);
+            return runOriginal;
+        }
+
+        /// <summary>Second part of <see cref="TurretPolicyPrefix"/>: nudges the cursor so the postfix can tell whether vanilla aimed at anything.</summary>
+        private static void SweepPrefix(Character character, out Vector2 __state)
         {
             __state = Vector2.Zero;
             if (!Settings.Sweep || !Config.Enabled || !Config.IsAuthority || character == null || !Config.IsManagedBot(character)) { return; }
@@ -20,12 +33,14 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Postfix of <see cref="Turret.CrewAIOperate"/>: with nothing to aim at (no target, no ice spire in the way), the
-        /// bot sweeps the turret slowly back and forth across its arc like a lookout, instead of staring one way.
+        /// bot sweeps the turret slowly back and forth across its arc like a lookout, instead of staring one way. 2.22.2
+        /// (§20.4, &lt;IncidentFixes turretfirst&gt;): first, while an enemy vessel fires, the firing turret it can reach.
         /// </summary>
         public static void SweepPostfix(Turret __instance, Character character, Vector2 __state)
         {
             try
             {
+                if (TurretFirst.Aim(__instance, character)) { return; }
                 if (character == null || __state == Vector2.Zero || character.CursorPosition != __state) { return; }
                 // Only a bot actually at the periscope turns the turret.
                 if (__instance.currentTarget == null && character.SelectedItem?.GetComponent<Controller>() != null && Sweep(__instance, character)) { return; }

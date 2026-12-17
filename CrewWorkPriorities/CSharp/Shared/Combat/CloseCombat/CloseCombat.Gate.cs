@@ -27,6 +27,7 @@ namespace CrewWorkPriorities
 
         public static bool UseWeaponPrefix(AIObjectiveCombat __instance)
         {
+            firingFromMemo = false;
             bool fire = MayUse(__instance);
             firing = fire ? __instance.character : null;
             firingEnemy = fire ? __instance.Enemy : null;
@@ -55,13 +56,26 @@ namespace CrewWorkPriorities
                 if (checkedNow)
                 {
                     if (!HoldBurst(character, __instance, ref __result)) { return false; }
+                    // 2.22.2 M3: a round on a kept "clear" (CloseCombat.GateCache.cs) is tested again as it leaves.
+                    if (StaleClear(character, firingEnemy, __instance))
+                    {
+                        character.ClearInput(InputType.Shoot);
+                        __result = false;
+                        return false;
+                    }
                     // 2.21.3 review: one record per round that leaves, not per permitted frame (UseWeapon runs every frame).
                     if (firingEnemy != null) { Fired(character, firingEnemy, Timing.TotalTime, __instance.FindProjectile()?.FriendlyFire == false); }
                     return true;
                 }
                 var weapon = __instance.Item;
-                var combat = (character.AIController as HumanAIController)?.ObjectiveManager.GetActiveObjectives<AIObjectiveCombat>()
-                    .FirstOrDefault(o => o.Weapon == weapon && o.Enemy != null && !o.Enemy.Removed && !o.Abandon);
+                AIObjectiveCombat combat = null;
+                if (character.AIController is HumanAIController hai)
+                {
+                    foreach (var o in hai.ObjectiveManager.GetActiveObjectives<AIObjectiveCombat>())
+                    {
+                        if (o.Weapon == weapon && o.Enemy != null && !o.Enemy.Removed && !o.Abandon) { combat = o; break; }
+                    }
+                }
                 string why = null;
                 switch (GateRule(managed, checkedNow, false, combat != null))
                 {

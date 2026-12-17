@@ -11,14 +11,15 @@ namespace CrewWorkPriorities
         /// <summary>
         /// Report lines of the crew (vanilla and ours): crew-wide gap, per-bot gap, no identical line twice within
         /// <see cref="RepeatLine"/>. Fire, first aid and intruder reports skip the gaps. The report icon is kept.
+        /// 2.22.2 M4: called first by Speech.VanillaSpeakPrefix.
         /// </summary>
-        public static bool SpeakPrefix(Character __instance, string message, ChatMessageType? messageType)
+        internal static bool SpeakPrefix(Character __instance, string message, ChatMessageType? messageType)
         {
             try
             {
                 if (messageType != ChatMessageType.Order || string.IsNullOrEmpty(message) || !Config.IsAuthority) { return true; }
                 if (Settings.ChatInterval <= 0f && Settings.ChatPerBot <= 0f) { return true; }
-                if (!(__instance.IsBot || saying) || !__instance.OnOurTeam()) { return true; }
+                if (!(__instance.IsBot || saying) || !Sides.IsCrew(__instance)) { return true; }
                 return AllowLine(__instance, message);
             }
             catch (Exception e) { ModLog.Error("Awareness.Speak", e); return true; }

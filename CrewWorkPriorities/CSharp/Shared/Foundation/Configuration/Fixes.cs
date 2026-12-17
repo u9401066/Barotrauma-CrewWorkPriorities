@@ -107,7 +107,7 @@ namespace CrewWorkPriorities
                 new SettingsSection("CareFixes", r => Read(r, "CareFixes")),
                 new SettingsSection("MindFixes", r => Read(r, "MindFixes")),
                 new SettingsSection("StationFixes", r => Read(r, "StationFixes")),
-                new SettingsSection("CombatFixes", r => Read(r, "CombatFixes")),
+                new SettingsSection("CombatFixes", r => { Read(r, "CombatFixes"); r.Retire(RetiredCombat); }),
                 new SettingsSection("GearFixes", r => Read(r, "GearFixes")),
                 new SettingsSection("ShipFixes", r => Read(r, "ShipFixes")),
                 new SettingsSection("HomeFixes", r => Read(r, "HomeFixes")),

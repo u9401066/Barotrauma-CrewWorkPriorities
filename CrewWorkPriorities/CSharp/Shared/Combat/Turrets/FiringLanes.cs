@@ -30,7 +30,7 @@ namespace CrewWorkPriorities
                 // The one place every turret shot goes through on the server, a player's through the periscope's trigger
                 // signal and a bot's through its held Shoot key (Turret.ReceiveSignal "trigger_in" → TryLaunch).
                 p.Patch(typeof(Turret), "TryLaunch", typeof(FiringLanes), prefix: nameof(TryLaunchPrefix));
-                p.Patch(typeof(IndoorsSteeringManager), nameof(IndoorsSteeringManager.GetNodePenalty), typeof(FiringLanes), postfix: nameof(NodePenaltyPostfix));
+                // 2.22.2 M4: the lane cost runs second inside SuitRun.PathCostPostfix (one GetNodePenalty postfix).
             }
         };
 
@@ -90,6 +90,8 @@ namespace CrewWorkPriorities
         private static readonly List<Lane> lanes = new List<Lane>();
         private static readonly List<Turret> turrets = new List<Turret>();
         private static double lanesAt = double.NegativeInfinity;
+        /// <summary>2.22.2: which turrets had a lane at the last rebuild (a sum of their ids and the count), for LanesChanged.</summary>
+        private static long laneSet;
         private static double turretsAt = double.NegativeInfinity;
 
         /// <summary>A new round: no lanes, the turrets looked up again.</summary>
@@ -98,8 +100,11 @@ namespace CrewWorkPriorities
             lanes.Clear();
             turrets.Clear();
             lanesAt = turretsAt = double.NegativeInfinity;
+            laneSet = 0;
             ResetCrew();
             ResetGuard();
+            // 2.22.2 M2: the rounds' reach (TurretRounds.cs, moved out of the deleted far fire, which reset it before).
+            TurretRounds.Reset();
         }
 
         /// <summary>
@@ -136,7 +141,7 @@ namespace CrewWorkPriorities
 
         /// <summary>Someone of ours a round can hit: alive (down or not), human, not the gunner, out in the water.</summary>
         internal static bool AtRisk(Character c, Character gunner) =>
-            c != null && c != gunner && !c.Removed && !c.IsDead && c.IsHuman && c.OnOurTeam() && Exposed(c);
+            c != null && c != gunner && !c.Removed && !c.IsDead && c.IsHuman && Sides.IsCrew(c) && Exposed(c);
 
         /// <summary>The lanes now (worked out again after <see cref="Refresh"/> s); empty when the fix is off.</summary>
         internal static List<Lane> Active()
@@ -152,6 +157,14 @@ namespace CrewWorkPriorities
                 if (gun?.Item == null || gun.Item.Removed || !InUse(gun)) { continue; }
                 lanes.Add(Build(gun, gun.User, Math.Min(TravelOf(gun, out float half), Fixes.LaneRange.Value * PxPerMetre),
                     half + MathHelper.ToRadians(Math.Max(gun.MaxAngleOffset, 0f))));
+            }
+            // 2.22.2 (ADDENDUM §6, C8): a turret gained or lost its lane: the path cache drops its outside entries.
+            long set = lanes.Count;
+            for (int i = 0; i < lanes.Count; i++) { set += (long)lanes[i].Item.ID << 8; }
+            if (set != laneSet)
+            {
+                laneSet = set;
+                ShipEvents.Publish(ShipEventKind.LanesChanged, 0, 0, lanes.Count);
             }
             return lanes;
         }
@@ -191,7 +204,7 @@ namespace CrewWorkPriorities
         private static bool InUse(Turret gun)
         {
             var user = gun.User;
-            if (user == null || user.Removed || user.IsDead || !gun.IsBeingActivelyUsed || !user.OnOurTeam()) { return false; }
+            if (user == null || user.Removed || user.IsDead || !gun.IsBeingActivelyUsed || !Sides.IsCrew(user)) { return false; }
             double since = Timing.TotalTimeUnpaused - gun.LastFiredTime;
             if (since >= 0.0 && since < FireMemory) { return true; }
             if (gun.currentChargeTime > 0f) { return true; }
@@ -215,15 +228,15 @@ namespace CrewWorkPriorities
         private static Vector2 SafeDir(Vector2 d) => d.LengthSquared() < 1e-6f ? Vector2.UnitX : Vector2.Normalize(d);
 
         /// <summary>
-        /// How far the loaded round flies (px; a hitscan's range, a shell's speed × life, <see cref="TurretReach.ReachOf"/>)
+        /// How far the loaded round flies (px; a hitscan's range, a shell's speed × life, <see cref="TurretRounds.ReachOf"/>)
         /// and the half angle of its spread (radians); unknown: vanilla's hitscan maximum.
         /// </summary>
         internal static float TravelOf(Turret gun, out float halfAngle)
         {
             halfAngle = MathHelper.ToRadians(Math.Abs(gun.Spread) / 2f);
-            var round = TurretReach.RoundOf(gun);
+            var round = TurretRounds.RoundOf(gun);
             if (round == null) { return UnknownTravel; }
-            var reach = TurretReach.ReachOf(gun, round);
+            var reach = TurretRounds.ReachOf(gun, round);
             halfAngle = Math.Max(halfAngle, reach.HalfAngle);
             return reach.Travel > 0f ? reach.Travel : UnknownTravel;
         }
@@ -235,12 +248,12 @@ namespace CrewWorkPriorities
         /// ray: 0, Projectile.DoHitscan → DoRayCast) and its damaging blast (<see cref="CloseCombat.BlastRadiusOf"/>: the
         /// largest Explosion with an affliction; the pulse laser's bolt bursts 1.5 m with burns 100, Content/Items/Weapons/
         /// pulselaser.xml). A near miss still burns or blasts, so the splash counts more than the outline. The round is the
-        /// one actually loaded (<see cref="TurretReach.RoundOf"/>); unknown (nothing loaded or recognised): 1.5 m, as much
+        /// one actually loaded (<see cref="TurretRounds.RoundOf"/>); unknown (nothing loaded or recognised): 1.5 m, as much
         /// as the pulse laser's blast, a conservative default for a turret that may still fire.
         /// </summary>
         internal static float RoundExtra(Turret gun)
         {
-            var round = TurretReach.RoundOf(gun);
+            var round = TurretRounds.RoundOf(gun);
             if (round == null) { return UnknownExtra; }
             if (extraCache.TryGetValue(round, out float extra)) { return extra; }
             extra = ColliderHalfWidth(round) + CloseCombat.BlastRadiusOf(round);
@@ -298,9 +311,9 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// IndoorsSteeringManager.GetNodePenalty: a managed bot's path avoids outside nodes in a lane (as dear as vanilla's
-        /// lethal pressure, so any other way round is taken; with none, it still goes).
+        /// lethal pressure, so any other way round is taken; with none, it still goes). 2.22.2 M4: called by SuitRun.PathCostPostfix.
         /// </summary>
-        public static void NodePenaltyPostfix(IndoorsSteeringManager __instance, PathNode nextNode, ref float? __result)
+        internal static void NodePenaltyPostfix(IndoorsSteeringManager __instance, PathNode nextNode, ref float? __result)
         {
             if (!__result.HasValue || lanes.Count == 0 || !Fixes.MuzzleLanes.On) { return; }
             try

@@ -30,8 +30,8 @@ namespace CrewWorkPriorities
                     args: new[] { typeof(Hull), typeof(Character), typeof(IEnumerable<Hull>) });
                 p.Patch(typeof(AIObjectiveExtinguishFires), nameof(AIObjectiveExtinguishFires.IsValidTarget), typeof(FireSafety), postfix: nameof(FireTargetPostfix),
                     args: new[] { typeof(Hull), typeof(Character) });
-                // Before FireFighting's postfix on the same method (that one only tunes the extinguisher search).
-                p.Patch(typeof(AIObjectiveExtinguishFire), "Act", typeof(FireSafety), prefix: nameof(ExtinguishActPrefix), priority: Patcher.First);
+                // 2.22.2 M4: one patch on the method: the spray-spot prefix, and FireFighting's extinguisher choice as the postfix.
+                p.Patch(typeof(AIObjectiveExtinguishFire), "Act", typeof(FireSafety), prefix: nameof(ExtinguishActPrefix), postfix: nameof(ExtinguishActPostfix), priority: Patcher.First);
                 // After vanilla has set the next re-rank a second away: bots near a fire are re-ranked four times a second, and
                 // on the next frame when the watch says they have to leave (FireSafety.Watch).
                 p.Patch(typeof(HumanAIController), nameof(HumanAIController.Update), typeof(FireSafety), postfix: nameof(BotUpdatePostfix), args: new[] { typeof(float) });

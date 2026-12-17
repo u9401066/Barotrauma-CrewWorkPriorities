@@ -39,7 +39,8 @@ namespace CrewWorkPriorities
                     args: new[] { typeof(Character), typeof(bool), typeof(bool), typeof(bool) });
                 // An escort waiting aboard isn't "busy with an order" for vanilla either (unsafe rooms, helping crewmates).
                 p.Patch(typeof(AIObjectiveManager), nameof(AIObjectiveManager.HasOrders), typeof(Escort), postfix: nameof(HasOrdersPostfix), args: Type.EmptyTypes);
-                // Dismissed out there: home at once, not standing in the wreck until its air runs out.
+                // Dismissed out there: home at once, not standing in the wreck until its air runs out. 2.22.2 M4: the one SetOrder
+                // patch ("OrderHook", Escort.Patches.cs): this check, then Minds' in-character answer, then OrderChanged.
                 p.Patch(typeof(AIObjectiveManager), nameof(AIObjectiveManager.SetOrder), typeof(Escort), prefix: nameof(SetOrderPrefix), postfix: nameof(SetOrderPostfix),
                     args: new[] { typeof(Order), typeof(bool) });
             }
@@ -81,6 +82,13 @@ namespace CrewWorkPriorities
             treatedAt.Clear();
             resources.Clear();
             ResetReinforce();
+            // 2.22.2 (§20): the boarding and extraction publishers, and their board kinds, which run on this module's escort
+            // objective (defined here, before any solve of the round: BoardKinds.Connect is the integrator's; Executor.Define
+            // is keyed by kind, so defining them again each round changes nothing).
+            Boarding.Reset();
+            Extract.Reset();
+            Executor.Define(Boarding.Spec());
+            Executor.Define(Extract.Spec());
             nextUpdate = 0.0;
             nextResourceScan = 0.0;
             anyOut = false;

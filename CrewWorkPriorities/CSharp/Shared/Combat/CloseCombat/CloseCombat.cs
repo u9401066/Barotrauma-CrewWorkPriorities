@@ -16,32 +16,30 @@ namespace CrewWorkPriorities
     /// only <see cref="CloseCombat.Settings.RoomShooters"/> bots fire at one hostile inside the sub (CloseCombat.Shooters.cs).
     /// Line of fire (<see cref="CloseCombat.Settings.FireLine"/>): out in the water a shot is only taken when it can land, and bot
     /// gunners don't spend turret ammo on a destructible rock in front of the target (<see cref="Gunnery.Settings.ShootRocks"/>).
-    /// 2.21.3 近身協同 (&lt;CombatFixes&gt;): when a crewmate is wrapped up with the target, held shooters assist hand to hand
-    /// from the far side, keep their distance or back off, go round to another door, or take another intruder first;
-    /// non-fighters step aside from armed boarders (CloseCombat.Holds/Tangle/StandAside/SelfDefence/Assist/Engage/Flank/Retarget/Rules.cs).
+    /// 2.21.3 (&lt;CombatFixes standaside&gt;): non-fighters step aside from armed boarders (CloseCombat.StandAside/SelfDefence/Rules.cs).
+    /// 2.22.2 (SPEC-2.22.2 M1): the 2.21.3 moves of held shooters (assist, standoff, back-off, flank, retarget, the held-shot
+    /// record) are gone; a held shooter is left to vanilla's blocked-shot approach (AIObjectiveCombat BlockedDistance, BackOff).
     /// </summary>
     internal static partial class CloseCombat
     {
         internal static Module Register() => new Module("近身戰與射線")
         {
             Reset = Reset,
-            // 2.21.3: the coordination's tick (tangles, stand-aside latches, flank and assist exits), once a second.
-            Tick = CoordTick,
+            // 2.21.3: the stand-aside latches, once a second (2.22.2: the only part of the coordination's tick left).
+            Tick = AsideStep,
             // Also switches the rear aid (rearaid attribute).
             Sections = new[] { new SettingsSection("CloseCombat", Settings.Load) },
             Patches = p =>
             {
-                // 2.21.3 (近身協同): vanilla's own held shots seen (A-H), the stand-aside latch (A-N), standoff, back-off and
-                // flank (A-S), a capped shooter's other target first (RETARGET, after every other priority patch).
-                p.Patch(typeof(AIObjectiveCombat), "Attack", typeof(CloseCombat), postfix: nameof(AttackPostfix), args: new[] { typeof(float) });
+                // 2.21.3 (近身協同): the stand-aside latch (A-N). 2.22.2 M1: Attack (holdsee), Engage (standoff, back-off, flank)
+                // and GetPriority (retarget) are no longer patched.
                 p.Patch(typeof(AIObjectiveCombat), "Act", typeof(CloseCombat), prefix: nameof(ActPrefix), args: new[] { typeof(float) });
-                p.Patch(typeof(AIObjectiveCombat), "Engage", typeof(CloseCombat), prefix: nameof(EngagePrefix), postfix: nameof(EngagePostfix), args: new[] { typeof(float) });
-                p.Patch(typeof(AIObjectiveCombat), "GetPriority", typeof(CloseCombat), postfix: nameof(CombatPriorityPostfix), args: Type.EmptyTypes, priority: Patcher.Last);
                 // No swings or shots through crewmates, one melee bot per enemy, no shots that can't land.
                 p.Patch(typeof(AIObjectiveCombat), "UseWeapon", typeof(CloseCombat), prefix: nameof(UseWeaponPrefix), postfix: nameof(UseWeaponPostfix));
                 // Every round is checked as it is fired, the ones the held Shoot key fires too (CloseCombat.Gate.cs).
                 p.Patch(typeof(RangedWeapon), nameof(RangedWeapon.Use), typeof(CloseCombat), prefix: nameof(RangedUsePrefix), args: new[] { typeof(float), typeof(Character) });
-                p.Patch(typeof(AIObjectiveCombat), "GetWeaponPriority", typeof(CloseCombat), postfix: nameof(WeaponPriorityPostfix), priority: Patcher.Middle);
+                // 2.22.2 M3: the one weapon-choice postfix (husk rules, melee slots and blasts, empty guns; CloseCombat.WeaponChoice.cs).
+                p.Patch(typeof(AIObjectiveCombat), "GetWeaponPriority", typeof(CloseCombat), postfix: nameof(WeaponChoicePostfix), priority: Patcher.Middle);
                 // Bot gunners don't spend turret ammo on a destructible rock in front of the target.
                 p.Patch(typeof(Turret), "CanShoot", typeof(CloseCombat), postfix: nameof(TurretCanShootPostfix),
                     args: new[] { typeof(FarseerPhysics.Dynamics.Body), typeof(Identifier), typeof(bool), typeof(bool), typeof(bool) });
@@ -99,8 +97,9 @@ namespace CrewWorkPriorities
             ResetDiscipline();
             firing = null;
             ResetShooters();
-            ResetHolds();
-            ResetCoord();
+            ResetShots();
+            ResetAside();
+            ResetGate();
             CombatRoles.Reset();
         }
 
@@ -118,8 +117,8 @@ namespace CrewWorkPriorities
         private static bool Active => Config.Enabled && Settings.Enabled && Config.IsAuthority;
 
         /// <summary>Melee only while a melee slot on this enemy is free (self-defence when latched on is always allowed);
-        /// explosive rounds only while nobody of ours is inside the blast.</summary>
-        public static void WeaponPriorityPostfix(AIObjectiveCombat __instance, ItemComponent weapon, ref float __result)
+        /// explosive rounds only while nobody of ours is inside the blast (the middle part of <see cref="WeaponChoicePostfix"/>).</summary>
+        internal static void CrewWeapon(AIObjectiveCombat __instance, ItemComponent weapon, ref float __result)
         {
             try
             {
@@ -131,16 +130,11 @@ namespace CrewWorkPriorities
                 {
                     // 2.21.3 NO_MELEE: a non-fighter has no melee weapon against an armed boarder someone else shoots at (IA2).
                     if (MeleeForbidden(bot, enemy)) { __result = 0f; }
-                    else if (!EnemyAIController.IsLatchedTo(enemy, bot) && SlotTaken(bot, enemy, Timing.TotalTime, IsAssist(bot, enemy))) { __result = 0f; }
+                    else if (!EnemyAIController.IsLatchedTo(enemy, bot) && SlotTaken(bot, enemy, Timing.TotalTime)) { __result = 0f; }
                 }
                 else if (weapon is RangedWeapon ranged && InBlast(bot, enemy, BlastRadius(ranged)) != null)
                 {
                     __result = 0f;
-                }
-                // 2.21.3 MELEE_ASSIST: the gun is put away for the melee weapon while the assist lasts (IA4).
-                else if (weapon is RangedWeapon && IsAssist(bot, enemy))
-                {
-                    __result *= AssistGunFactor;
                 }
                 // A welder or cutter isn't a weapon with crewmates in the room: an unarmed repairer backs away (vanilla, with nothing to fight with).
                 else if (ToolDown(bot, enemy, weapon))
@@ -162,7 +156,6 @@ namespace CrewWorkPriorities
                 var weapon = __instance.Weapon;
                 if (enemy == null || weapon == null || !Config.IsManagedBot(bot)) { return true; }
                 double now = Timing.TotalTime;
-                mayUseAt[bot] = now;
                 var component = __instance.WeaponComponent;
                 // A round that can't reach the enemy is ammo thrown away (out in the open water by default).
                 if (component is RangedWeapon gun && Settings.FireLine != "off")
@@ -185,37 +178,25 @@ namespace CrewWorkPriorities
                         NoMeleeHeld(bot, enemy, now);
                         return false;
                     }
-                    bool assist = IsAssist(bot, enemy);
-                    if (!EnemyAIController.IsLatchedTo(enemy, bot) && SlotTaken(bot, enemy, now, assist))
-                    {
-                        if (assist) { AssistRefused(bot); }
-                        return false;
-                    }
-                    var friend = SwingBlocked(bot, enemy, melee, assist);
+                    if (!EnemyAIController.IsLatchedTo(enemy, bot) && SlotTaken(bot, enemy, now)) { return false; }
+                    var friend = SwingBlocked(bot, enemy, melee);
                     if (friend != null)
                     {
-                        if (assist) { AssistRefused(bot); }
                         Hold(bot, friend, enemy, "揮擊", "在揮擊範圍內", false, now);
                         return false;
                     }
-                    Claim(bot, enemy, now, assist);
-                    Swung(bot, enemy, assist, now);
+                    Claim(bot, enemy, now);
                     return true;
                 }
-                string reason = Crowded(bot, enemy) ? "在射線上（房間裡人多，從嚴）" : "在射線上";
-                var blocker = LaneBlocked(bot, enemy, weapon, component, 0f, out bool duck);
-                if (blocker == null && component is RangedWeapon ranged)
-                {
-                    blocker = InBlast(bot, enemy, BlastRadius(ranged));
-                    reason = "在爆炸範圍內";
-                }
+                // 2.22.2 M3: the lane and blast verdict is kept 0.1 s (CloseCombat.GateCache.cs); a round fired on a kept one is tested again.
+                var blocker = LaneVerdict(bot, enemy, weapon, component, now, out string reason, out bool duck, out bool cached);
+                firingFromMemo = cached;
                 // A clear shot, but enough others are firing at this one inside the sub (or this bot just hit a crewmate): hold.
                 string held = blocker == null && component is RangedWeapon ? ShooterHeld(bot, enemy, now) : null;
                 Count(held != null ? "射手已滿" : blocker == null ? "開火" : $"隊友{reason}");
                 if (held != null)
                 {
                     blocked.Remove(bot);
-                    NoteHeld(bot, enemy, HoldKind.Cap, now, vanilla: false);
                     HoldShooter(bot, enemy, held, now);
                     return false;
                 }
@@ -234,17 +215,15 @@ namespace CrewWorkPriorities
                         __instance.allowCrouching = false;
                         __instance.standUpTimer = Math.Max(__instance.standUpTimer, 1f);
                     }
-                    // A permitted frame ends the hold; the round itself is recorded where it leaves (RangedUsePrefix, review fix).
-                    CloseCombat.held.Remove(bot);
+                    // A permitted frame: the round itself is recorded where it leaves (RangedUsePrefix, CloseCombat.Gate.cs).
                     return true;
                 }
                 if (!blocked.TryGetValue(bot, out var since) || now - since.Last > StandGrace) { since.Since = now; }
                 blocked[bot] = (since.Since, now);
-                var kind = KindOf(bot, enemy);
-                NoteHeld(bot, enemy, kind, now, vanilla: false);
                 // Vanilla's blocked-shot handling, but stand up first: once up the shot may clear a crouched crewmate.
-                // 2.21.3 STANDOFF: not for a tangle (vanilla would walk the shooter in to 3 m of the fight, V1).
-                if (now - since.Since >= StandGrace && !(kind == HoldKind.Tangled && KeepsOff(bot, enemy))) { __instance.isAimBlocked = true; }
+                // 2.22.2 M1: a tangle too (2.21.3's standoff is gone; vanilla's follow shrinks to BlockedDistance, 300-390 px:
+                // AIObjectiveCombat.cs Engage @ v1.15.40.0, ds_all.cs 78726).
+                if (now - since.Since >= StandGrace) { __instance.isAimBlocked = true; }
                 __instance.allowCrouching = false;
                 __instance.standUpTimer = 5f;
                 Hold(bot, blocker, enemy, "開火", reason, duck, now);

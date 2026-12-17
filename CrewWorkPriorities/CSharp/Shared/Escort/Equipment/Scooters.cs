@@ -19,7 +19,7 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("助推器")
         {
             Reset = Reset,
-            Patches = p => p.Patch(typeof(AIObjectiveGoTo), nameof(AIObjectiveGoTo.Act), typeof(Scooters), prefix: nameof(GoToPrefix), args: new[] { typeof(float) })
+            // 2.22.2 M4: the scooter choice runs inside Travel.GoToActPrefix (the one AIObjectiveGoTo.Act prefix), after the site steering.
         };
 
         /// <summary>After a fight the next one often follows: the gun stays in hand this long.</summary>
@@ -99,8 +99,9 @@ namespace CrewWorkPriorities
         /// AIObjectiveGoTo.Act prefix: the go-to of a managed bot in the water asks <see cref="Decide"/> instead of vanilla's
         /// own check (its timer is kept above zero so it never looks itself). Vanilla also took one out on the way to the
         /// enemy it was shooting at: combat put the gun back the next frame, the go-to took it away again.
+        /// 2.22.2 M4: called by Travel.GoToActPrefix.
         /// </summary>
-        public static void GoToPrefix(AIObjectiveGoTo __instance, ref bool ___useScooter, ref float ___checkScooterTimer)
+        internal static void GoToPrefix(AIObjectiveGoTo __instance, ref bool ___useScooter, ref float ___checkScooterTimer)
         {
             try
             {
@@ -207,7 +208,7 @@ namespace CrewWorkPriorities
             var battery = bot.Inventory.AllItems.Where(i => i.HasTag(Tags.MobileBattery) && i.Condition > 1f).OrderByDescending(i => i.Condition).FirstOrDefault();
             if (battery == null) { return null; }
             foreach (var spent in scooter.ContainedItems.ToList()) { bot.Inventory.TryPutItem(spent, bot, CharacterInventory.AnySlot); }
-            return scooter.Combine(battery, bot) && Charged(scooter) ? scooter : null;
+            return ItemLedger.Combine(scooter, battery, bot, "推進器換電池") && Charged(scooter) ? scooter : null;
         }
 
         /// <summary>Into a slot or a bag. <paramref name="veto"/>: the reason it had to go at once (a hull, a hatch, a fight), null if the rule said so.</summary>

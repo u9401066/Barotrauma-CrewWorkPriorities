@@ -118,7 +118,7 @@ namespace CrewWorkPriorities
             if (!AtMachine(station)) { return; }
             if (Source.ParentInventory != input && !input.TryPutItem(Source, character)) { Fail($"{name} 放不進分解機"); return; }
             before.UnionWith(Products());
-            Machine.SetActive(true, character, createNetworkEvent: true);
+            ItemLedger.Deconstruct(Machine, character, "分解取料"); // 2.22.2 (ADDENDUM §11.3): through the item-removal ledger.
             if (!Machine.IsActive) { Fail("分解機沒有啟動"); return; }
             Started = true;
             startedAt = Timing.TotalTime;

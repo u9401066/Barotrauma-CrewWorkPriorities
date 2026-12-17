@@ -7,10 +7,10 @@ using System.Linq;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// 戰鬥角色 (2.21.3): who fights hand to hand and who changes into armour, which boarder is armed, who is engaging it,
-    /// who is wrapped up with it and who is losing. One implementation each, read by the close combat's coordination (A),
-    /// the combat loadout (B) and the armour ratings' first pick (C). Answers are cached for a second (a fight is read every
-    /// frame); nothing here changes what a bot does.
+    /// 戰鬥角色 (2.21.3): who fights hand to hand and who changes into armour, which boarder is armed and who is engaging
+    /// it. One implementation each, read by the stand-aside latch (A), the combat loadout (B) and the armour ratings' first
+    /// pick (C). Answers are cached for a second (a fight is read every frame); nothing here changes what a bot does.
+    /// 2.22.2 M1: the tangle lists, the far side and "losing" went with the 2.21.3 coordination they served.
     /// </summary>
     internal static partial class CombatRoles
     {
@@ -22,35 +22,26 @@ namespace CrewWorkPriorities
         private const double RoleCache = 1.0;
         /// <summary>How long an engager list or a player's sight is kept (s).</summary>
         private const double SightCache = 0.5;
-        /// <summary>How long a tangle list is kept (s).</summary>
-        private const double TangleCache = 0.25;
 
         private static readonly Identifier FightIntrudersId = "fightintruders".ToIdentifier();
         private static readonly Identifier WeaponsSkill = "weapons".ToIdentifier();
         private static readonly Identifier MechanicalSkill = "mechanical".ToIdentifier();
         private static readonly Identifier ElectricalSkill = "electrical".ToIdentifier();
 
-        /// <summary>Dev hook (the tangle scenario): these bots are front line whatever their job (cleared every round).</summary>
-        internal static readonly HashSet<Character> TestFighters = new HashSet<Character>();
-
         private static readonly Dictionary<Character, (double At, bool Yes, string Why)> frontLine = new Dictionary<Character, (double, bool, string)>();
         private static readonly Dictionary<Character, (double At, bool Yes)> armed = new Dictionary<Character, (double, bool)>();
         private static readonly Dictionary<Character, (double At, List<Character> Who)> engagers = new Dictionary<Character, (double, List<Character>)>();
         private static readonly Dictionary<(Character, Character), (double At, bool Sees)> sight = new Dictionary<(Character, Character), (double, bool)>();
-        private static readonly Dictionary<Character, (double At, List<Character> Who)> tangles = new Dictionary<Character, (double, List<Character>)>();
         private static (double At, Character Who) security = (double.NegativeInfinity, null);
         private static (double At, int Rank) lowestRank = (double.NegativeInfinity, int.MaxValue);
 
-        /// <summary>Round start (called by the close combat's reset): forgets every cache, the vitality rings and the test fighters.</summary>
+        /// <summary>Round start (called by the close combat's reset): forgets every cache.</summary>
         internal static void Reset()
         {
-            TestFighters.Clear();
             frontLine.Clear();
             armed.Clear();
             engagers.Clear();
             sight.Clear();
-            tangles.Clear();
-            rings.Clear();
             security = (double.NegativeInfinity, null);
             lowestRank = (double.NegativeInfinity, int.MaxValue);
         }
@@ -59,7 +50,7 @@ namespace CrewWorkPriorities
         internal static bool Inside(Character c) => c != null && c.CurrentHull != null && HomeScope.IsAtHome(c);
 
         /// <summary>A crewmate who can act: alive, conscious, of our crew, a human.</summary>
-        private static bool Able(Character c) => c != null && !c.Removed && !c.IsDead && !c.IsIncapacitated && c.IsHuman && c.OnOurTeam();
+        private static bool Able(Character c) => c != null && !c.Removed && !c.IsDead && !c.IsIncapacitated && c.IsHuman && Sides.IsCrew(c);
 
         /// <summary>Security by job: vanilla's security officers, or a job whose primary skill is weapons.</summary>
         internal static bool IsSecurityJob(Character c) => c != null && (c.IsSecurity || c.Info?.Job?.PrimarySkill?.Identifier == WeaponsSkill);
@@ -142,7 +133,6 @@ namespace CrewWorkPriorities
         {
             if (c.IsIncapacitated) { why = "倒下"; return false; }
             if (!Inside(c)) { why = "不在船內"; return false; }
-            if (TestFighters.Contains(c)) { why = "測試指定"; return true; }
             if (OrderedToFight(c)) { why = "命令"; return true; }
             if (StaysLight(c)) { why = "醫官／技師不上前線"; return false; }
             if (IsSecurityJob(c)) { why = "保安"; return true; }
@@ -261,38 +251,5 @@ namespace CrewWorkPriorities
 
         /// <summary>Someone other than <paramref name="not"/> is shooting at <paramref name="e"/> (null: nobody).</summary>
         internal static Character EngagerBesides(Character e, Character not) => Engagers(e).FirstOrDefault(g => g != not);
-
-        /// <summary>Conscious crewmates (bots or players) within <see cref="TangledWith"/> of <paramref name="e"/>, <paramref name="s"/> excluded.</summary>
-        internal static IReadOnlyList<Character> Tangle(Character e, Character s)
-        {
-            if (e == null) { return System.Array.Empty<Character>(); }
-            double now = Timing.TotalTime;
-            if (!tangles.TryGetValue(e, out var known) || now - known.At >= TangleCache)
-            {
-                var all = Character.CharacterList.Where(c => c != e && Able(c) &&
-                    Vector2.DistanceSquared(c.WorldPosition, e.WorldPosition) < TangledWith * TangledWith).ToList();
-                if (tangles.Count > 32) { tangles.Clear(); }
-                tangles[e] = known = (now, all);
-            }
-            return s == null || !known.Who.Contains(s) ? known.Who : known.Who.Where(c => c != s).ToList();
-        }
-
-        /// <summary>
-        /// <paramref name="at"/> is on the far side of <paramref name="e"/> from every crewmate wrapped up with it (or that
-        /// crewmate is more than 100 px above or below): a swing from there doesn't cross them (SwingBlocked's side test).
-        /// </summary>
-        internal static bool FarSide(Vector2 at, Character e, IReadOnlyList<Character> tangle)
-        {
-            foreach (var t in tangle)
-            {
-                if ((t.WorldPosition.X - e.WorldPosition.X) * (at.X - e.WorldPosition.X) < 0f) { continue; }
-                if (System.Math.Abs(t.WorldPosition.Y - e.WorldPosition.Y) > 100f) { continue; }
-                return false;
-            }
-            return true;
-        }
-
-        /// <summary><paramref name="s"/> is on the far side of <paramref name="e"/> from everyone else wrapped up with it.</summary>
-        internal static bool FarSide(Character s, Character e) => FarSide(s.WorldPosition, e, Tangle(e, s));
     }
 }

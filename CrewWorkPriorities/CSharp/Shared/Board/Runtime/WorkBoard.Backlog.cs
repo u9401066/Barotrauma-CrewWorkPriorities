@@ -209,7 +209,7 @@ namespace CrewWorkPriorities
             foreach (var p in Roster.Players)
             {
                 var doing = PlayerWatch.Doing(p);
-                if (doing != PlayerDoing.Nothing) { words.Add($"{p.Name} {Journal.PlayerWords(doing)}"); }
+                if (doing != PlayerDoing.Nothing) { words.Add($"{p.Name} {PlayerWatch.Words(p)}"); }
             }
             return words.Count == 0 ? "無" : string.Join("、", words);
         }

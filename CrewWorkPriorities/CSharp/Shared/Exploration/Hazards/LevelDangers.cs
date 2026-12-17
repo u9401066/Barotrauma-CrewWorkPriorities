@@ -21,7 +21,7 @@ namespace CrewWorkPriorities
         {
             Reset = Reset,
             Sections = new[] { new SettingsSection("Dangers", Settings.Load) },
-            Patches = p => p.Patch(typeof(HumanAIController), nameof(HumanAIController.Update), typeof(LevelDangers), postfix: nameof(SteerPostfix), args: new[] { typeof(float) })
+            // 2.22.2 M4: the steering runs inside FireSafety.BotUpdatePostfix (the one HumanAIController.Update postfix), second.
         };
 
         /// <summary>&lt;Dangers&gt;: steering round what hurts out in the water.</summary>
@@ -155,7 +155,8 @@ namespace CrewWorkPriorities
             }
         }
 
-        public static void SteerPostfix(HumanAIController __instance)
+        /// <summary>Out in the water, a bot steers round the dangers it knows (2.22.2 M4: called by FireSafety.BotUpdatePostfix).</summary>
+        internal static void SteerPostfix(HumanAIController __instance)
         {
             try
             {

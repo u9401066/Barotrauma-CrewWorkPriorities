@@ -22,9 +22,7 @@ namespace CrewWorkPriorities
             Reset = Reset,
             Sections = new[] { new SettingsSection("Minds", Settings.Load) },
             // A player's order is answered in character: vanilla's affirmative line is replaced only when ours can be said
-            // now (never dropped). Last, after Escort's patches on the same method (its dismissal check stays first).
-            Patches = p => p.Patch(typeof(AIObjectiveManager), nameof(AIObjectiveManager.SetOrder), typeof(Minds), prefix: nameof(SetOrderPrefix),
-                postfix: nameof(SetOrderPostfix), args: new[] { typeof(Order), typeof(bool) }, priority: Patcher.Last)
+            // now (never dropped). 2.22.2 M4: runs inside Escort's one SetOrder patch, after its dismissal check (Escort.Patches.cs).
         };
 
         /// <summary>The strength that acts now: &lt;Minds strength&gt; × Few(n) (0 when minds are off); cached once a second.</summary>

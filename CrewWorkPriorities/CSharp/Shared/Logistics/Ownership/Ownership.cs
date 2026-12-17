@@ -25,12 +25,11 @@ namespace CrewWorkPriorities
             Patches = p =>
             {
                 // Where an item came from: every put into an inventory (a character's or a container's) ends here.
-                p.Patch(typeof(Inventory), nameof(Inventory.PutItem), typeof(Ownership), prefix: nameof(PutPrefix),
+                // 2.22.2 M4: the postfix is the one put observer (a player's shelf, an item given to a bot, ShipEvents.ItemPut).
+                p.Patch(typeof(Inventory), nameof(Inventory.PutItem), typeof(Ownership), prefix: nameof(PutPrefix), postfix: nameof(PutPostfix),
                     args: new[] { typeof(Item), typeof(int), typeof(Character), typeof(bool), typeof(bool), typeof(bool) });
-                // Ahead of zoned storage's choice and vanilla's search: never into the other place's containers.
-                p.Patch(typeof(HumanAIController), nameof(HumanAIController.FindSuitableContainer), typeof(Ownership), prefix: nameof(GuardPrefix),
-                    args: new[] { typeof(Character), typeof(Item), typeof(List<Item>), typeof(int).MakeByRefType(), typeof(Item).MakeByRefType() },
-                    priority: Patcher.First);
+                // 2.22.2 M4: never into the other place's containers is asked first thing by Storage.FindContainerPrefix (the
+                // one FindSuitableContainer prefix, lint R7), also with <Storage enabled="false">; this module no longer patches it.
             }
         };
 
@@ -146,30 +145,8 @@ namespace CrewWorkPriorities
             bool fresh = item.ParentInventory == null && Timing.TotalTime - item.SpawnTime < FreshAge;
             var lying = HomeScope.PlaceOf((before as Item)?.Submarine ?? item.Submarine);
             // From someone's hands: the crew's carried things are the sub's; a dweller's belong where the dweller is.
-            var record = HomeScope.TakenRecord(own, HomeScope.OuterRecord(item), before == taker, before is Character carrier && carrier.OnOurTeam(), fresh, lying);
+            var record = HomeScope.TakenRecord(own, HomeScope.OuterRecord(item), before == taker, before is Character carrier && Sides.IsCrew(carrier), fresh, lying);
             if (record is HomePlace place && own != place) { HomeScope.Record(item, place); }
-        }
-
-        /// <summary>
-        /// Prefix of the static <see cref="HumanAIController.FindSuitableContainer(Character, Item, List{Item}, ref int, out Item)"/>,
-        /// ahead of zoned storage's: a bot about to put a thing of one home place where only the other's containers can be
-        /// found (vanilla searches where the item is, and a carried one is where the bot stands) is told "searched, nothing
-        /// here", never handed on: the item stays on the bot, or vanilla drops it, and its record still says where it goes.
-        /// </summary>
-        public static bool GuardPrefix(Character character, Item containableItem, ref Item suitableContainer, ref bool __result)
-        {
-            try
-            {
-                if (!Refuses(character, containableItem)) { return true; }
-                suitableContainer = null;
-                __result = true;
-                return false;
-            }
-            catch (Exception e)
-            {
-                ModLog.Error("Ownership.Guard", e);
-                return true;
-            }
         }
 
         /// <summary>
@@ -181,7 +158,7 @@ namespace CrewWorkPriorities
             if (!Config.Enabled || !Config.IsAuthority || HomeScope.Station == null || character == null || item == null) { return false; }
             var origin = HomeScope.Origin(item);
             var place = HomeScope.PlaceOf(item.Submarine ?? character.Submarine);
-            if (!HomeScope.GuardRefuses(character.IsPlayer, character.OnOurTeam(), origin, place)) { return false; }
+            if (!HomeScope.GuardRefuses(character.IsPlayer, Sides.IsCrew(character), origin, place)) { return false; }
             // Vanilla may drop it now (nowhere to store it): the record keeps where it goes back to.
             if (!HomeScope.Recorded(item, out _) && HomeScope.OuterRecord(item) == null) { HomeScope.Record(item, origin); }
             double now = Timing.TotalTime;

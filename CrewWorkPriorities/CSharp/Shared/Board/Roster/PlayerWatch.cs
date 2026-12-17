@@ -51,6 +51,21 @@ namespace CrewWorkPriorities
             return player != null && holds.TryGetValue(player, out var hold) ? hold.Doing : PlayerDoing.Nothing;
         }
 
+        /// <summary>
+        /// What the player is doing, in words (Journal.PlayerWords), with 2.22.2's place (ADDENDUM §19.2, C25): a player
+        /// "在船外" who is on an enemy vessel is "在敵船（Dugong_NPC 指揮室）", on another place its words (Sides.Words) with the
+        /// room. &lt;IncidentFixes enemyvessel&gt; off: as 2.22.1.
+        /// </summary>
+        public static string Words(Character player)
+        {
+            var doing = Doing(player);
+            if (doing != PlayerDoing.Outside || !Fixes.IncidentEnemyVessel.On) { return Journal.PlayerWords(doing); }
+            var place = Sides.PlaceOf(player);
+            var hull = player.CurrentHull ?? player.AnimController?.CurrentHull;
+            if (place is Place.Water or Place.Home or Place.Station || hull?.Submarine is not Submarine sub) { return Journal.PlayerWords(doing); }
+            return $"{Sides.Words(place)}（{sub.Info?.Name ?? $"#{sub.ID}"} {HullChart.RoomName(hull)}）";
+        }
+
         /// <summary>Entity id of what the player is doing it at (helm, turret, reactor, patient, the room of a weld, the device); 0: nothing.</summary>
         public static int DoingTarget(Character player)
         {

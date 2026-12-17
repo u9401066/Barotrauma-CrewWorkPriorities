@@ -97,7 +97,6 @@ namespace CrewWorkPriorities
             ("check", "", "有通海的艙口開著、有人受傷：出航檢查有沒有說", CheckScenario),
             ("boss", "[物種]", "船右邊有一隻 BOSS：從潛望鏡看到後有沒有進入 BOSS 戰", BossScenario),
             ("battle", "[物種] [數量]", "船的四周都有怪：有沒有去操作面向牠們的砲塔", BattleScenario),
-            ("tangle", "[off] [mortal] [gear]", "12-10 的纏鬥：入侵者跟非戰鬥職務近身、警衛拿衝鋒槍在旁邊；1 退開、1b 1.6 公尺的射手、2a/2b 換近戰（同側／另一側）、3 叫退、4 三個射手加第二個入侵者；off：近身協同全關對照；gear：戰備換裝的前後階段（先穿上護甲、最後換回）", Tangle),
 
             // A team in a site (DevTest.Expedition, .SiteTrouble, .SiteFights). What the round has: "cwp:site" before it starts.
             ("explore", SiteOptions + " [oneway|leave]", "帶三個人走到最裡面再回來：誰跟丟、卡住、受傷", Explore),

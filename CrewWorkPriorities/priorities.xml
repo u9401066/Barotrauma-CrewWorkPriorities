@@ -2950,38 +2950,19 @@
   <StationFixes suitlead="true" gunpost="true" recall="true" contentcache="true" perf="true" track="true" trackseconds="60" sonarhide="true" stowfire="true" />
 
   <!-- 近身協同（2.21.3）：隊友跟敵人纏鬥時怎麼開火。每一項 true 是新規則、false 回到 2.21.2（纏鬥中零容忍停火，其他照原版）；cwp_board legacy 本回合全部關閉。
-       meleeassist：被隊友纏鬥擋住的射手，身上有近戰武器、在敵人另一側且夠近（assistrange px 內，100–800），就換近戰上去幫忙，至少 meleestick 秒（2–20）不換回；同一側的先繞到另一側；
        standaside：非戰鬥職務（助手、醫官、技師…）在有人拿槍打的時候不跟有武器的敵人近身；已經纏在一起的退開並說「我退開，你打！」；被抓住、被追著打或無處可退時照樣自衛；
-       standasideall：true＝對所有敵人（不只有武器的人和屍殼）都退開（預設 false）；
-       callback：纏鬥中的隊友受傷（生命低於 callbackhurt，0.1–0.9）或居下風時，射手叫他退開，射線清了才開火；
-       standoff：被纏鬥擋住的射手不再往前擠，留在 standoffrange px（100–800）之外；backoff：已經離纏鬥太近的射手有空間就往後退到 standoffrange；
-       flank：擠在同一個門口的射手改從另一個門打，不從對面（避免交叉火線）、不站梯子，最多走 flanktime 秒（4–30）；
-       retarget：同一個敵人射手已滿時，改打另一個沒人打的入侵者（只調低順序，不放棄目標）；
-       holdsee：原版自己擋下的射擊（隊友在射線上）也算停火，讓上面的規則接手。
-       2.21.3 審查修正 1（同樣由上面的開關管）：
-         standaside：退開中被打只有「近身被打、又無處可退」才自衛；被遠距離打到就繼續退、換一間看不到敵人的房間；被追著打要敵人真的在追他；
-           只被追著打的自衛仍然不近身（有人在開槍時），被抓住或無處可退才可以近戰；身上有上膛的槍、沒跟敵人纏在一起的非戰鬥職務不因為靠近就退開（邊退邊開槍，原版做法）；
-         callback：居下風而只是被追著打的隊友照樣叫退（蓋掉自衛）；
-         meleeassist：從站的位置揮下去會被纏鬥中的隊友擋、近戰名額已滿、電擊棒沒電，或弱武器原版不算近時不換近戰；連續 3 秒揮不出去或 meleestick 秒內一下都沒揮到就改回守距（「換近戰被擋」），10 秒內不再換；
-         flank：去另一個門的路會經過敵人所在的房間就不去（「要穿過敵人」）；開火中的射手和停火的射手擠在同一個門口也算擠；
-         retarget：被纏鬥擋住 3 秒也改打另一個沒人打、沒人纏著的入侵者（「轉目標：纏鬥中改打別隻」）；對被擋目標是上層戰鬥（被打、看到的）時不轉，只記「轉目標：上層戰鬥，不改」。
-       2.21.3 審查修正 2（同樣由上面的開關管）：
-         meleeassist：從另一側揮擊時，敵人身後跟它纏鬥的隊友不算擋到（揮下去先打到敵人；這一側的隊友照樣算）；被別的射手叫退時馬上結束（「被叫退」），
-           10 秒內不再換近戰；生命還在 35% 以上的幫手不會因為一次交手掉血就被別的射手叫退；
-         standaside：被近身打到或被追、身上有上膛的槍時，馬上開槍還擊（「近身開槍還擊」，仍然不近戰），不再退開挨刀；被打過以後追 1 秒就算被追著打；
-           被追著打或開槍還擊之後被逼到死角，或沒槍又被刀砍、退不掉，就可以近戰（「自衛升級」）；敵人還貼在身上時不被叫退；
-           退開結束時，迎戰迴圈裡的戰鬥改回原本的模式（以前會因冷卻結束，讓原版把敵人從每個 bot 的迎戰名單拿掉）；
-           爆炸（手榴彈、爆裂彈）只有在 1.6 公尺內才算近身被打；針筒槍這類原版不拿來打的槍不算「有槍」；
-         retarget：被纏鬥擋住要 8 秒（從開始停火或自己最後一次叫人退開算），纏著的隊友居下風、剛被叫退或正在退開、自己在換近戰或繞到另一側時不轉；
-           轉走後纏著的隊友居下風或被打就回頭（「轉目標結束：纏鬥的隊友有危險」）；
-         誰上前線：代理醫官是保安時照樣上前線（醫官倒下或由玩家當時，醫療技能最高的保安常常就是代理醫官）。
-       2.21.3 情境補缺（同樣由上面的開關管）：
-         retarget：轉目標途中玩家下了命令就馬上結束（「轉目標結束：有命令」，命令決定打誰）；監看也會報「有命令還在轉目標」；
-         僵持 20 秒的監看會寫出纏著的隊友是不是被抓住。
-       2.21.3 測試伺服器之後（同樣由上面的開關管，還沒再跑）：
-         flank：不在敵人房間的射手，去位置的最短路要是非穿過敵人房間不可（避開它的路比較長），就不選那個位置（以前只量離敵人本身多近，大房間照樣穿過去）；
-         meleeassist：從另一側揮擊時，登艦者的身體從頭到腳都擋在前面，身後纏鬥的隊友頭或腳超出它的碰撞體也不算擋到。
-       每一行 [CWP 協同] 都寫出是哪條規則（機制：近身協同）。測試：cwp_board check 的「近身協同」組；cwp:scenario tangle（off：全關對照）。
+       standasideall：true＝對所有敵人（不只有武器的人和屍殼）都退開（預設 false）。
+       2.21.3 審查修正（同樣由 standaside 管）：退開中被打只有「近身被打、又無處可退」才自衛；被遠距離打到就繼續退、換一間看不到敵人的房間；被追著打要敵人真的在追他；
+         只被追著打的自衛仍然不近身（有人在開槍時），被抓住或無處可退才可以近戰；身上有上膛的槍、沒跟敵人纏在一起的非戰鬥職務不因為靠近就退開（邊退邊開槍，原版做法）；
+         被近身打到或被追、身上有上膛的槍時，馬上開槍還擊（「近身開槍還擊」，仍然不近戰）；被逼到死角、或沒槍又被刀砍、退不掉，就可以近戰（「自衛升級」）；
+         退開結束時，迎戰迴圈裡的戰鬥改回原本的模式；爆炸只有在 1.6 公尺內才算近身被打；針筒槍這類原版不拿來打的槍不算「有槍」；
+         誰上前線：代理醫官是保安時照樣上前線。
+       2.22.2（SPEC M1）：2.21.3 的射手協同已移除，被纏鬥擋住的射手交給原版（停火時跟隨距離縮到 3–3.9 公尺、太近而後面有空間就後退）。
+         下面這些鍵不再讀取，舊設定檔留著只會在載入時提示一次「已移除」：meleeassist、assistrange、meleestick、callback、callbackhurt、
+         standoff、standoffrange、backoff、flank、flanktime、retarget、holdsee。零容忍停火、射手上限、開火紀律照舊。
+         gatecache（2.22.2 M3）：bot 開火前的射線和爆炸判斷，對同一個敵人、同一把武器保留 0.1 秒，不再每一格重算；
+           照保留的「射線清」真的打出一發時會再查一次，打到自己人就丟掉；false＝每一格重算（2.22.1）。
+       每一行 [CWP 協同] 都寫出是哪條規則（機制：近身協同）。測試：cwp_board check 的「近身協同」組。
        2.22.0.1 hotfix（12-17 那一局：敵船任務的潛艇開電磁槍，船員在艙外補洞被打死，敵船的 7 個船員被當成自己人）：
          encounterteam：只有真正的 PvP 回合兩邊都算自己人；原版的敵船任務（潛艇對戰任務）也會把敵船放進第二艘主船的位置，
            以前 CWP 因此把敵船的 Team2 船員當成船員（發配槍、整理口袋、當病人治療、從不算威脅，砲塔和值班不打它）；false＝2.22.0；
@@ -3006,7 +2987,7 @@
          stayinside 的例外：船員自己派的增援以前寫成「玩家的命令」，現在寫「增援 X（船員自己派的…）」。
          stayholes：不出艙期間，在水裡補外牆破洞的人中心一離開那間房的範圍就先往房間中間游回去（原版焊槍在水裡會直直游向缺口、再沿缺口橫移，
            打穿的牆段沒有碰撞體，12-17 Liza 就是補左下的破洞時到了船外）。全部 false＝2.22.0.1。 -->
-  <CombatFixes meleeassist="true" assistrange="400" meleestick="6" standaside="true" standasideall="false" callback="true" callbackhurt="0.5" standoff="true" standoffrange="350" backoff="true" flank="true" flanktime="12" retarget="true" holdsee="true" encounterteam="true" stayinside="true" stayrange="80" stayhold="30" stayholes="true" muzzlelanes="true" lanerange="100" lanewidth="1" playerguard="true" turretlane="true" lanerescue="true" />
+  <CombatFixes standaside="true" standasideall="false" gatecache="true" encounterteam="true" stayinside="true" stayrange="80" stayhold="30" stayholes="true" muzzlelanes="true" lanerange="100" lanewidth="1" playerguard="true" turretlane="true" lanerescue="true" />
 
   <!-- 戰備換裝與護甲評分（2.21.3）：每一項 true 是新規則、false 回到 2.21.2（只有平時換裝）；cwp_board legacy 本回合全部關閉。
        combatgear：被登艦（或敵方人員的船接近）時，前線的人（保安；沒有保安時由助手等頂上）來得及才去換上附近最好的護甲／頭盔；醫官、技師維持輕裝；已經在打的不去換；
@@ -3549,12 +3530,6 @@
        hold 要求掩護後戰鬥崗位維持幾秒、large 多強算大型（軌道砲、深水炸彈只算掩護大型的）、sight 中間有岩壁不算；
        <Gun item="…" kind="…" reach="…" minrange="…" against="…" /> 覆寫個別砲塔或整個種類（說明見上方「射界」） -->
   <FieldsOfFire enabled="true" reach="1" grace="45" hold="40" large="300" sight="true" />
-  <!-- 遠距開火（2.21.0）：原版砲手只在 35 公尺內瞄準、開火，40-100 公尺的敵人衝過來也乾坐著。現在 CWP 的砲手（自己坐上去的，不是被命令的）
-       對一隻「船員知道、正在靠近（arrival 秒內到船殼）、在射界內、砲彈打得到」的敵人開火；只打那一隻（遠距不打牆、冰刺、目標物），
-       遠距扳機更嚴（砲口要對準），砲彈整段飛行路徑上有船員就不開；閃焰砲（0.25 秒就爆）不延伸；BOSS 只在 BOSS 戰時；彈藥不到一半又沒備彈不打；
-       軌道砲只打威脅 railgun 以上的或 BOSS。drag：動能彈的射程 = 初速 × 存在時間 × drag（水阻），最遠 100 公尺。不會因此觸發戰鬥崗位。
-       enabled="false" 恢復 2.20.7（cwp_board legacy 本回合也會關掉） -->
-  <FarFire enabled="true" arrival="25" drag="0.6" railgun="2" />
   <!-- 彈藥庫存（平時）：補滿裝填中的箱子、合併殘彈、空箱優先回收成新箱（make="auto"：沒空箱才用材料做新的）、
        每格裝填器留 reserve 箱備用、地上的空彈藥箱放上架、空貨箱拿去拆掉；不足時靠港用無線電提醒 -->
   <AmmoStock enabled="true" merge="true" topup="true" make="auto" reserve="1" scrapcrates="true" priority="30" />
