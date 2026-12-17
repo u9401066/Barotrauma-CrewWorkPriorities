@@ -20,7 +20,7 @@ namespace CrewWorkPriorities
             // The suit run when it is urgent (its own room about to crush it: SuitRun.Urgent, priority 96) is a reflex too.
             Roster.InReflex = c => FireSafety.Escaping(c) || Meltdown.Evacuating(c) || SelfRescue.IsBreaching(c) || SuitRun.Urgent(c);
             Roster.Claimed = Claimed;
-            // 2.22.1: docked at home, vanilla's cleanup spinning on refused items is idle too (HomeLoop.IdleLike; P1 fills it).
+            // 2.22.1: docked at home, vanilla's cleanup spinning on refused items is idle too (HomeLoop.IdleLike).
             Roster.IdleLike = o => o is AIObjectiveIdle || o is AIObjectiveStandBy || HomeLoop.IdleLike(o);
             // 2.21.0: the reactor warden says why it doesn't take far work (rate-limited inside).
             Roster.TetherRefused = ReactorFuel.SayFar;

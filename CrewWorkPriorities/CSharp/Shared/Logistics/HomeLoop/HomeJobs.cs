@@ -58,6 +58,11 @@ namespace CrewWorkPriorities
         internal static int Withdrawn;
         /// <summary>Jobs given up after <see cref="MaxFailures"/> this round (cwp_home).</summary>
         internal static int GivenUp;
+        /// <summary>Held jobs that ended Done this round, by their owner's mechanism words (the docked summary's "做完").</summary>
+        private static readonly Dictionary<string, int> doneBy = new Dictionary<string, int>();
+
+        /// <summary>Held jobs of this owner (Audit.Mechanism's words) that ended Done this round.</summary>
+        internal static int DoneBy(string owner) => owner != null && doneBy.TryGetValue(owner, out int n) ? n : 0;
 
         /// <summary>
         /// Offers a job (a second Publish with the same key replaces it). False when the loop takes none now (away,
@@ -229,6 +234,7 @@ namespace CrewWorkPriorities
             failures.Clear();
             scratch.Clear();
             held.Clear();
+            doneBy.Clear();
             Published = Finished = Withdrawn = GivenUp = 0;
         }
     }

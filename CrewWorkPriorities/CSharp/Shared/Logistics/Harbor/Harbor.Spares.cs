@@ -7,10 +7,10 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// 哨站備品 (stationstock, SPEC §8.1, design C9). An unloaded station is not simulated, so its spares are kept per
-    /// machine: StockRules' station rows (2 oxygen and 2 fuel per station machine of that kind) plus &lt;Home reserveoxygen
+    /// machine: the station rows in force (&lt;HomeStock&gt;'s, else StockRules': 2 oxygen and 2 fuel per station machine of that kind) plus &lt;Home reserveoxygen
     /// reservefuel&gt;, raised by this stay's measured use (the station machines' swaps since docking × 1.5). What is short
     /// becomes Spares jobs in loads (the same kind from the same cabinet, a bot's pockets at a time), from the sub's spares
-    /// above what the sub keeps (the restock's rule: HomeScope.MayDraw with DrawNeed.Restock), into the station's cabinet
+    /// above what the sub keeps (its readiness list, and at least its own stock target: the restock's rule, HomeScope.MayDraw with DrawNeed.Restock), into the station's cabinet
     /// the restock would use; the items become the station's in hand. Each machine kind's fuel is whatever its own slot
     /// takes (Refuel's lists): the ethanol generator's ethanol is station fuel like any other.
     /// </summary>
@@ -72,7 +72,10 @@ namespace CrewWorkPriorities
         internal static int SparesTarget(bool oxygen, int machines, int reserve, int usedThisStay)
         {
             var kind = oxygen ? StockKind.O2Tanks : StockKind.ReactorFuel;
-            int perMachine = StockRules.Defaults.Where(t => t.Side == HomeSide.Station && t.Kind == kind).Select(t => t.CountFor(0, 0, machines)).DefaultIfEmpty(2 * machines).Max();
+            // The station rows in force (<HomeStock>'s own <Target side="station">, else StockRules' defaults).
+            var rows = StockTargets.Settings.Targets.Where(t => t.Side == HomeSide.Station && t.Kind == kind && t.Variant.Length == 0).ToList();
+            if (rows.Count == 0) { rows = StockRules.Defaults.Where(t => t.Side == HomeSide.Station && t.Kind == kind).ToList(); }
+            int perMachine = rows.Select(t => t.CountFor(0, 0, machines)).DefaultIfEmpty(2 * machines).Max();
             return perMachine + Math.Max(0, reserve) + (int)Math.Ceiling(Math.Max(0, usedThisStay) * UseFactor);
         }
 
@@ -98,12 +101,32 @@ namespace CrewWorkPriorities
             }
         }
 
+        /// <summary>The sub's stock targets read for <see cref="SubStockWant"/> (scratch).</summary>
+        private static readonly List<StockGap> spareKeepGaps = new List<StockGap>();
+
+        /// <summary>
+        /// What the sub's stock targets want of this spare's kind (0: no target, or &lt;HomeFixes stock&gt; off): the sub keeps
+        /// at least that much, so a station spare carried over is never what StockTargets draws straight back.
+        /// </summary>
+        private static int SubStockWant(Item sample)
+        {
+            spareKeepGaps.Clear();
+            StockTargets.Gaps(HomeSide.Sub, spareKeepGaps);
+            int want = 0;
+            foreach (var g in spareKeepGaps)
+            {
+                if (StockTargets.PrefabMay(g.Target, sample.Prefab)) { want = Math.Max(want, g.Want); }
+            }
+            spareKeepGaps.Clear();
+            return want;
+        }
+
         /// <summary>The loads for one short kind (offered as jobs); returns why nothing more can come ("" when it can).</summary>
         private static string OfferSpares(Refuel.StockLine line, int target, int missing, double now)
         {
             var sample = line.SubSpares.FirstOrDefault();
             if (sample == null) { return "船上也沒有能用的"; }
-            int keep = Upkeep.SubKeepOf(sample);
+            int keep = Math.Max(Upkeep.SubKeepOf(sample), SubStockWant(sample));
             int spare = line.SubSpares.Count - keep - InFlight(HomeTask.Spares, line.Oxygen);
             if (spare <= 0 || !HomeScope.MayDraw(HomePlace.Sub, HomePlace.Station, DrawNeed.Restock, line.SubSpares.Count, keep, line.Have > 0))
             {

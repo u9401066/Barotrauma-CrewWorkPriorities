@@ -134,6 +134,7 @@ namespace CrewWorkPriorities
         {
             var job = held.TryGetValue(lease, out var j) ? j : Of(lease.Key);
             held.Remove(lease);
+            if (end == LeaseEnd.Done && job != null && job.Owner.Length > 0) { doneBy[job.Owner] = DoneBy(job.Owner) + 1; }
             var objective = lease.Objective;
             var manager = ManagerOf(lease.Bot);
             if (objective != null && !objective.IsCompleted && manager != null && Executor.Alive(manager, objective))

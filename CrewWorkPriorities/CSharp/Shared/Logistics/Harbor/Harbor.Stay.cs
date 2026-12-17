@@ -28,6 +28,8 @@ namespace CrewWorkPriorities
             public readonly int[] SwapMark = new int[2];
             /// <summary>Overhauls finished before this stay.</summary>
             public int OverhaulMark;
+            /// <summary>Home jobs done before this stay: the stock targets' (moves, draws, crafts) and the players' requests' loads.</summary>
+            public int StockMark, RequestMark;
             /// <summary>This stay's spares moved ([0] fuel, [1] oxygen), surplus moved, station items tidied.</summary>
             public readonly int[] Spares = new int[2];
             /// <summary>Surplus items moved to the station.</summary>
@@ -52,7 +54,11 @@ namespace CrewWorkPriorities
             bool joined = HomeScope.Joined && HomeScope.Station != null;
             if (joined && !stay.On)
             {
-                stay = new Stay { On = true, Since = now, OverhaulMark = Upkeep.Overhauled };
+                stay = new Stay
+                {
+                    On = true, Since = now, OverhaulMark = Upkeep.Overhauled,
+                    StockMark = HomeJobs.DoneBy(Audit.Mechanism.Stock), RequestMark = HomeJobs.DoneBy(Audit.Mechanism.Request),
+                };
                 stay.SwapMark[0] = Refuel.StationSwaps(false);
                 stay.SwapMark[1] = Refuel.StationSwaps(true);
                 surplusLeft.Clear();
@@ -107,7 +113,10 @@ namespace CrewWorkPriorities
             return string.Join("｜", parts);
         }
 
-        /// <summary>"修理 7、哨站氧氣瓶 +4、哨站燃料 +2、多的搬去哨站 12、哨站收納 3" (only what happened this stay).</summary>
+        /// <summary>
+        /// "修理 7、哨站氧氣瓶 +4、哨站燃料 +2、多的搬去哨站 12、哨站收納 3、補庫存 5 趟、送給玩家 2 趟" (only what happened this
+        /// stay; the last two are the home jobs that ended Done, HomeJobs.DoneBy).
+        /// </summary>
         private static string Done()
         {
             var words = new List<string>();
@@ -117,6 +126,10 @@ namespace CrewWorkPriorities
             if (stay.Spares[0] > 0) { words.Add($"哨站燃料 +{stay.Spares[0]}"); }
             if (stay.Surplus > 0) { words.Add($"多的搬去哨站 {stay.Surplus}"); }
             if (stay.Tidied > 0) { words.Add($"哨站收納 {stay.Tidied}"); }
+            int stocked = HomeJobs.DoneBy(Audit.Mechanism.Stock) - stay.StockMark;
+            if (stocked > 0) { words.Add($"補庫存 {stocked} 趟"); }
+            int delivered = HomeJobs.DoneBy(Audit.Mechanism.Request) - stay.RequestMark;
+            if (delivered > 0) { words.Add($"送給玩家 {delivered} 趟"); }
             return string.Join("、", words);
         }
 
@@ -140,7 +153,10 @@ namespace CrewWorkPriorities
         private static string Decide()
         {
             var words = new List<string>();
-            if (Empties.SpentRodsLeft > 0) { words.Add($"用完的燃料棒 {Empties.SpentRodsLeft}（放進拆解箱就會拆：cwp_storage decon）"); }
+            // The stock targets count the spent rods every 5 s (<HomeFixes stock>); else the empties pass's last count.
+            string rods = StockTargets.SpentRodsWords();
+            if (rods.Length > 0) { words.Add($"{rods}：cwp_storage decon"); }
+            else if (Empties.SpentRodsLeft > 0) { words.Add($"用完的燃料棒 {Empties.SpentRodsLeft}（放進拆解箱就會拆：cwp_storage decon）"); }
             if (Empties.WaitingInPlace > 0) { words.Add($"空罐 {Empties.WaitingInPlace} 個在等充氣/充電架（哨站沒有會充的架子）"); }
             return string.Join("、", words);
         }

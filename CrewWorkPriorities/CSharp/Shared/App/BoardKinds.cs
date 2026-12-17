@@ -28,7 +28,7 @@ namespace CrewWorkPriorities
             Executor.Define(Minds.CoverSpec());
             Executor.Define(ClaimSpec(WorkKind.FireTeam));
             Executor.Define(ClaimSpec(WorkKind.DamageDuty));
-            // 2.22.1 母港自主: the sub watch and the home jobs (P1 fills the callbacks; nothing is published before the packages).
+            // 2.22.1 母港自主: the sub watch and the home jobs (Deliver: the players' requests; Restock: the stock targets and the station).
             Executor.Define(SubWatch.KeepSpec());
             Executor.Define(HomeJobs.Spec(WorkKind.Deliver));
             Executor.Define(HomeJobs.Spec(WorkKind.Restock));

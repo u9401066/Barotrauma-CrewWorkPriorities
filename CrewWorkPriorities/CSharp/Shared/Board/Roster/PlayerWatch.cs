@@ -186,6 +186,7 @@ namespace CrewWorkPriorities
             treated.Clear();
             turrets.Clear();
             notes.Clear();
+            operated.Clear();
             TreatmentHooked = false;
             refreshedAt = double.NegativeInfinity;
         }

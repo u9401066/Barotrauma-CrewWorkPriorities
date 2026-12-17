@@ -19,8 +19,8 @@ namespace CrewWorkPriorities
             new ClockOwnerMonitor(),
             new ProgressMonitor(),
             new PlayerFirstMonitor(),
-            // 2.22.1 母港自主 (contract stubs, each filled by its package): I6 on the home targets (P3), I9 and I10 (P1),
-            // I11 and I12 (P2).
+            // 2.22.1 母港自主: I6 on the home targets (庫存有路), I9 and I10 (在家不閒, 留船值班),
+            // I11 and I12 (有求必應, 不拿玩家的東西).
             new HomeStockMonitor(),
             new HomeIdleMonitor(),
             new SubWatchMonitor(),
