@@ -9,8 +9,8 @@ namespace CrewWorkPriorities
     /// <summary>Rooms filling up or running out of air at home (our station's while it is home, tagged [站]), and jobs nobody covers.</summary>
     internal static partial class Incidents
     {
-        private static bool Starved(Powered device) =>
-            device.IsActive && device.CurrPowerConsumption > 0.1f && device.Voltage < device.MinVoltage;
+        /// <summary>On but under-volted: damage control's one test (2.22.3 K4 moved it there; the starved-load diagnosis uses it too).</summary>
+        private static bool Starved(Powered device) => DamageControl.IsStarved(device);
 
         private static void UpdateHulls()
         {
