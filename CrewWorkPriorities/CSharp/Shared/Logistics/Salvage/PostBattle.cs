@@ -15,11 +15,6 @@ namespace CrewWorkPriorities
     /// <summary>The post-battle checklist (ADDENDUM §23.1): its line, and what it raises while the battle is over.</summary>
     internal static class PostBattle
     {
-        /// <summary>
-        /// Rest points the ammo jobs gain after a battle (ADDENDUM §23.1 item 3: Weights.PostBattlePoints, +50). Weights has no
-        /// such field in C0; named here until K2 adds it (NOTES-K4).
-        /// </summary>
-        internal const float PostBattlePoints = 50f;
         /// <summary>Scratch: the live enemy-vessel incidents.</summary>
         private static readonly List<(int Key, IncidentState State)> incidents = new List<(int, IncidentState)>();
         /// <summary>Each incident's state last second.</summary>
@@ -44,7 +39,7 @@ namespace CrewWorkPriorities
             On && sub != null && IncidentBook.State(IncidentKind.EnemyVessel, sub.ID) == IncidentState.Closed;
 
         /// <summary>Item 3: the ammo jobs' extra Rest points now (0 outside the after-battle window).</summary>
-        internal static float Points() => After ? PostBattlePoints : 0f;
+        internal static float Points() => After ? Weights.Default.PostBattlePoints : 0f;
 
         /// <summary>Item 2 (<c>postbattlecare</c>): a patient's watched small wounds are a Support task now, not an Upkeep one.</summary>
         internal static bool RaisesCare(Character patient) => Fixes.PostBattleCare.On && patient != null && After;

@@ -5,7 +5,7 @@
 // Not from: a player's body or inventory (dead or alive), any crew member's; a dead enemy NPC's body may be searched.
 // What: items a player could pick up by hand, in the roles Weapon, Ammunition, Medical, Suit, Valuable (price at least
 // <IncidentFixes salvageminprice>); mission items, hidden or non-interactable items, illegitimate ones never.
-// Ref R18: Barotrauma v1.15.40.0 (0d8280eb) Item.cs (Illegitimate, NonInteractable, IsSalvageMissionItem, IgnoreByAI),
+// Ref R21: Barotrauma v1.15.40.0 (0d8280eb) Item.cs (Illegitimate, NonInteractable, IsSalvageMissionItem, IgnoreByAI),
 // Submarine.cs (only outpost items are marked SpawnedInNonPlayerOutpostOrSubmarine), ItemPrefab.DefaultPrice. API use only.
 using Barotrauma;
 using Barotrauma.Items.Components;
@@ -53,7 +53,7 @@ namespace CrewWorkPriorities
         private static void Scan(Submarine sub, List<Item> into)
         {
             into.Clear();
-            // Ref R18: Submarine.GetItems(false) is vanilla's filter of the item list by Submarine (contained items included).
+            // Ref R21: Submarine.GetItems(false) is vanilla's filter of the item list by Submarine (contained items included).
             foreach (var item in sub.GetItems(false))
             {
                 if (Eligible(item, sub) && RoleOf(item) != ItemRole.None) { into.Add(item); }

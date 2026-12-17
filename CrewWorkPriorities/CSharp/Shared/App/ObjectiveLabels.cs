@@ -2,7 +2,7 @@
 // features; Board/Execution/Labels.cs stamps (connected in BoardKinds.Connect). Every label is an order prefab: vanilla's
 // (Content/Orders.xml: rescue, inspectnoises, return, cleanupitems, loaditems, refuelitems, getitem, deconstructitems,
 // fixleaks, repairsystems, pumpwater) or CWP's hidden ones (CrewWorkPriorities/Orders.xml: cwpcarry, cwpdoor, cwpstandby,
-// cwpretreat). Ref R15 (proposed): the client draws AIObjective.GetSprite(identifier, option, target) from the order
+// cwpretreat). Ref R20: the client draws AIObjective.GetSprite(identifier, option, target) from the order
 // prefab's symbol (BarotraumaClient/ClientSource/Characters/AI/Objectives/AIObjective.cs:9-29, v1.15.40.0).
 using Barotrauma;
 

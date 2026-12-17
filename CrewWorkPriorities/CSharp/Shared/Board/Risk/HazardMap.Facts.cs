@@ -1,6 +1,6 @@
 // 2.22.2 (K2, SPEC-2.22.2-ADDENDUM §4.4). The facts the risk terms read, once per frame: each room's flames, water, air,
 // crushing pressure and known hostiles; each bot's protection, breath, vitality and arms; the crew's sole skill holders; the
-// absence term O and the stock term C. Ref R15 (API use; Barotrauma/BarotraumaShared/SharedSource @ v1.15.40.0):
+// absence term O and the stock term C. Ref R16 (API use; Barotrauma/BarotraumaShared/SharedSource @ v1.15.40.0):
 // Map/Hull.cs:277 LethalPressure, :378 WaterPercentage, :380 OxygenPercentage, :466 FireSources; Map/FireSource.cs:364
 // DamageCharacters; Characters/Health/CharacterHealth.cs:197 OxygenAmount, :479 GetResistance; Characters/Character.cs:6362
 // IsProtectedFromPressure, :2884 HasEquippedItem; Characters/AI/HumanAIController.cs:2020 HasDivingGear; Items/Components/

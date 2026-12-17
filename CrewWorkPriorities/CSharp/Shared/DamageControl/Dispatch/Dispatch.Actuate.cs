@@ -4,7 +4,7 @@
 //   Repair  new AIObjectiveRepairItem(bot, item, mgr, 1, isPriority: true)                  label repairsystems
 //   Pumps   new AIObjectiveOperateItem(pump, bot, mgr, "pumpout", requireEquip: false)    label pumpwater / pumpout
 //   Power at the controls (the reactor still works): no Act; the 2.22.1 path (Rank raises the loop) runs it.
-// Ref R16: Barotrauma v1.15.40.0 (0d8280eb) AIObjectiveFixLeak.cs (constructor, completes on Open <= 0 or Removed),
+// Ref R3: Barotrauma v1.15.40.0 (0d8280eb) AIObjectiveFixLeak.cs (constructor, completes on Open <= 0 or Removed),
 // AIObjectiveRepairItem.cs (isPriority → 59, completes at full condition, Abandon → StopRepairing),
 // AIObjectiveOperateItem.cs (GetPriority 0 for another sub's item; done once CrewAIOperate returns true) and Pump.cs
 // (CrewAIOperate "pumpout": IsActive, FlowPercentage −100). API use only.

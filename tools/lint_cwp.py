@@ -72,7 +72,8 @@ above its baseline in tools/ratchet.txt (the integrator lowers the baseline at e
                unclassified lines, to become Log.Problem/Key/Detail).
   R23 ratchet  Leases.Request( outside Board/ (a new feature doesn't pick a bot itself).
   R24 error    Weights' Override("name", value) only under tools/replay/ (never in the mod).
-  R25 ratchet  SetActive(true on a machine and .Combine( on items outside Foundation/Safety/ItemLedger.cs.
+  R25 ratchet  SetActive(true on a machine and .Combine( on items outside Foundation/Safety/ItemLedger.cs (the ledger's own
+               ItemLedger.Combine( call sites and the Domain's Risk.Combine( are not item combines).
   R26 ratchet  outside Integrations/, a string literal equal to a mod identifier (any adapter's package names, workshop
                ids and owns, read from CrewWorkPriorities/Integrations/*/integration.xml).
 Exceptions match by file name (R14: by path). Usage: python lint_cwp.py <CSharp/Shared dir>   (exit 1 on findings)
@@ -347,7 +348,7 @@ R22_CONSOLE = re.compile(r'\bDebugConsole\.NewMessage\(')
 R22_LINE = re.compile(r'\bLog\.Line\(')
 R23_REQUEST = re.compile(r'\bLeases\.Request\(')
 R24_OVERRIDE = re.compile(r'\.Override\(\s*"')
-R25_REMOVE = re.compile(r'\.SetActive\(\s*true\b|(?<!Path)(?<!HashCode)(?<!Delegate)(?<!Derivation)\.Combine\(')
+R25_REMOVE = re.compile(r'\.SetActive\(\s*true\b|(?<!Path)(?<!HashCode)(?<!Delegate)(?<!Derivation)(?<!Risk)(?<!ItemLedger)\.Combine\(')
 STRING_LITERAL = re.compile(r'"((?:[^"\\]|\\.)*)"')
 
 counts = {k: 0 for k in ('R14', 'R17', 'R18', 'R19', 'R20', 'R22', 'R23', 'R25', 'R26')}

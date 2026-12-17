@@ -3135,6 +3135,10 @@
        snapshot：每秒的計數從物品快照讀（按物品種類、藥品庫存），不再各自掃全船。cwp_board legacy 時（usersettings 除外）關掉。 -->
   <RuntimeFixes logtiers="true" logfile="true" speechcaps="true" usersettings="true" snapshot="true" botlines="4" shiplines="12" eventhold="30" />
 
+  <!-- 主控台細節區（2.22.2）：detail="board,damage" 打開這些區域的細節行（英文或中文名都可，all = 全部）；關著的細節不印在主控台，
+       但照樣寫進紀錄檔（<RuntimeFixes logfile>）。也可以用 cwp_log <區域> detail|key|off 在遊戲中切換。空白＝每一區都只印問題和重點。 -->
+  <Logging detail="" />
+
   <!-- 模組安全（2.22.2，cwp_board legacy 也照開：只保護存檔，不改船員做的事）：
        modlist：開局時記下啟用的模組；上次有開、這次沒開的用紅字說；
        unknownitems：第一次開局時，存檔裡屬於沒載入的模組的物品，按模組各算一行；

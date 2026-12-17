@@ -1,7 +1,7 @@
 // contract 2.22.2 C0 (SPEC-2.22.2.md M3; ADDENDUM §19.2, C5, C24, C25). Owner after fan-out: K3 (refines PlaceOf's Away into
 // Water / EnemyVessel / OtherVessel / Outpost / Wreck / Ruin and moves the friend-or-foe callers onto IsCrew). Frozen: the
 // signatures and the Place values (append only). IsCrew delegates to OurTeam and never re-derives the PvP rule.
-// Ref R16 (K3 proposal): SubmarineInfo.cs Type, SubmarineEncounterMission.cs Team, Content/Missions.xml teams; Ref R17:
+// Ref R18: SubmarineInfo.cs Type, SubmarineEncounterMission.cs Team, Content/Missions.xml teams; Ref R19:
 // HumanAIController.cs IsFriendly, Character.cs IsFriendly (API use).
 using Barotrauma;
 using Microsoft.Xna.Framework;

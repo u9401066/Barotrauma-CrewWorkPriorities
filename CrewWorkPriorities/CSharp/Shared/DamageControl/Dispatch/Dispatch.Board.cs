@@ -134,7 +134,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The neutral cost in seconds until the board's model reads the stakes (K2): the walk, the work (a seal by the bot's
+        /// The neutral cost in seconds (the bid with &lt;BoardFixes lives&gt; off; on, the board's cells read the stakes and Appraise): the walk, the work (a seal by the bot's
         /// weld skill), and the dispatch's old preferences as seconds (<see cref="PreferSeconds"/>: medics last at the leaks, the
         /// designated hand at the reactor, non-welders at the pumps, vanilla's skill threshold for devices).
         /// </summary>
@@ -164,7 +164,7 @@ namespace CrewWorkPriorities
                     if (WeldReach.Holds(gap)) { return "要從外面焊"; }
                     return TaskSpawner.LeakDenied(bot, gap) ?? (!gap.IsRoomToRoom && StayInside.Holds is string stay ? stay : null);
                 case Item item when item.GetComponent<Pump>() != null:
-                    // Ref R16: vanilla's AIObjectiveOperateItem.GetPriority is 0 for an item in another sub (non-order).
+                    // Ref R3: vanilla's AIObjectiveOperateItem.GetPriority is 0 for an item in another sub (non-order).
                     return item.Submarine != bot.Submarine ? "泵浦在另一艘船上" : null;
                 case Item item:
                     return d.Job.Duty == Duty.Power && item.Condition > 0f ? null : RepairRules.Denied(bot, item, quiet: true);
@@ -251,7 +251,7 @@ namespace CrewWorkPriorities
             var item = job.Item;
             if (item == null || item.Removed) { return; }
             bool operate = job.Duty == Duty.Power && item.Condition > 0f;
-            // §4.2 (APPROX): oxygen the people on an air clock; other devices DeviceLives per person aboard (K2 sets it).
+            // §4.2 (APPROX): oxygen the people on an air clock; other devices Weights.DeviceLives per person aboard.
             float lives = job.Duty == Duty.Air ? DamageControl.PeopleOnAirClock() : w.DeviceLives * aboard;
             var stake = new Stake(Layer.Ship, lives, w.LifeQ, operate ? w.DefaultWork : RepairSeconds(item));
             for (int hand = 0; hand < Math.Min(hands, WorkKey.FamilySlots); hand++)

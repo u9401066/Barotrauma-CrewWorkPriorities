@@ -98,7 +98,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The charted rooms' water bands and fires, and the breaches; publishes the crossings (not on a room's first scan).
-        /// Ref R15: Map/Hull.cs:378 WaterPercentage, :466 FireSources; Map/Gap.cs:15 GapList, :79 Open, :137 ConnectedDoor.
+        /// Ref R16: Map/Hull.cs:378 WaterPercentage, :466 FireSources; Map/Gap.cs:15 GapList, :79 Open, :137 ConnectedDoor.
         /// </summary>
         private static void ScanHulls()
         {

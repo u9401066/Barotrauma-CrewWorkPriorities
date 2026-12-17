@@ -15,12 +15,12 @@ namespace CrewWorkPriorities
     {
         /// <summary>
         /// The vanilla methods several CWP modules may still patch after M4 (SPEC-2.22.2 M4: the medical ones until 2.22.4;
-        /// ADDENDUM C9 Inventory.PutItem's skipping prefixes; AIObjective.CalculatePriority until K4 deletes the overhaul
-        /// postfix, M5). "Type.*" allows every method of the type.
+        /// ADDENDUM C9 Inventory.PutItem's skipping prefixes; AIObjective.CalculatePriority left the list at the 2.22.2 merge,
+        /// K4 having deleted the overhaul postfix, M5). "Type.*" allows every method of the type.
         /// </summary>
         private static readonly string[] MultiPatchAllowed =
         {
-            "AIObjectiveRescue.*", "AIObjectiveRescueAll.*", "Item.ApplyTreatment", "Inventory.PutItem", "AIObjective.CalculatePriority",
+            "AIObjectiveRescue.*", "AIObjectiveRescueAll.*", "Item.ApplyTreatment", "Inventory.PutItem",
         };
 
         /// <summary>The group "敵我、補丁與敵船".</summary>

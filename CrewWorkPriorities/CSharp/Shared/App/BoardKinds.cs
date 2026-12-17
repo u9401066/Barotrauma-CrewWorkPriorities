@@ -34,6 +34,9 @@ namespace CrewWorkPriorities
             Executor.Define(Dispatch.BoardSpec());
             // 2.22.2 (K4, ADDENDUM §3.4): the generic board job and its sources (the ammo pilot, the post-battle checklist, salvage).
             Executor.Define(BoardJobs.Spec());
+            // 2.22.2 (K3, ADDENDUM §20.1/§20.2): boarding cover and extraction from an enemy vessel (Life layer, the escort objective).
+            Executor.Define(Boarding.Spec());
+            Executor.Define(Extract.Spec());
             BoardJobs.Sources = Jobs;
             Actuator.Monitors = Monitors;
             Actuator.RoundReset = RoundReset;

@@ -142,7 +142,7 @@ namespace CrewWorkPriorities
         {
             Solver = KindSolver.Board,
             Appraise = Appraise,
-            // The board's bid until the shared model reads Appraise (K2): the appraisal's seconds, infinite when blocked.
+            // The bid with <BoardFixes lives> off (the base neutral bid); with it on the board's cells read Appraise (WorkBoard.Cells).
             Cost = (bot, offer) => Appraise(bot, offer) is var a && a.Feasible ? a.Seconds : float.PositiveInfinity,
             Act = Act,
             OnEnd = Ended,

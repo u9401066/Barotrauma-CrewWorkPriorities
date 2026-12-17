@@ -1,7 +1,7 @@
 // 2.22.2 K3 (SPEC-2.22.2-ADDENDUM §20.1, §4.4, §4.7): the Boarding kind's callbacks (board-solved), and the helpers the
 // Extract kind shares: the bot's kit (a ranged weapon with rounds, armour, a suit), the way over, the rescuer's own risk
 // under the Life cap, and the risk abort of a holder (cap × 1.25 for 2 s).
-// Ref R11, R12 (rules of engagement, danger first: the Life cap and the abort); Ref R17 (K3 proposal): HumanAIController.cs
+// Ref R11, R12 (rules of engagement, danger first: the Life cap and the abort); Ref R19: HumanAIController.cs
 // HasDivingSuit, Submarine.cs IsConnectedTo, Hull.cs ConnectedGaps (API use).
 using Barotrauma;
 using System;
@@ -261,7 +261,8 @@ namespace CrewWorkPriorities
                 }
                 if (!overSince.TryGetValue(lease.Id, out double since)) { overSince[lease.Id] = since = now; }
                 if (now - since < AbortAfter || Guarding(lease)) { continue; }
-                aborting.Add((lease, why ?? "自身風險太高"));
+                // Risk.WithinCap's why starts with Actuator.RiskWhy ("太危險："), so FailMemory gives it the danger cool-down.
+                aborting.Add((lease, why ?? Actuator.RiskWhy + "自身風險太高"));
             }
             foreach (var (lease, why) in aborting)
             {
@@ -269,8 +270,9 @@ namespace CrewWorkPriorities
                 var bot = lease.Bot;
                 string room = HullChart.RoomName(bot.CurrentHull);
                 FailMemory.Note(bot, lease.Key, EndCause.Revoked, now, why);
-                Leases.Release(lease, LeaseEnd.Released, $"太危險：{why}");
-                Speech.Say(bot, Talk.Alert, Topic.Escort, Lines.Get("vessel.abort", "[room]太危險了（[why]），我先退出來！", ("room", room), ("why", why)),
+                Leases.Release(lease, LeaseEnd.Released, why);
+                string said = why.StartsWith(Actuator.RiskWhy, StringComparison.Ordinal) ? why.Substring(Actuator.RiskWhy.Length) : why;
+                Speech.Say(bot, Talk.Alert, Topic.Escort, Lines.Get("vessel.abort", "[room]太危險了（[why]），我先退出來！", ("room", room), ("why", said)),
                     $"cwpabort{bot.ID}", $"abort:{lease.Key.Kind}:{lease.Key.Target}", lease.Offer.Stake, 30f);
             }
             aborting.Clear();

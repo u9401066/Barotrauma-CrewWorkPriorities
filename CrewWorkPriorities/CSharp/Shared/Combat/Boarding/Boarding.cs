@@ -22,17 +22,12 @@ namespace CrewWorkPriorities
         internal const float LifeValue = 400f;
         /// <summary>The offers' time to live (s): published again every second.</summary>
         private const float Ttl = 3f;
-        /// <summary>
-        /// APPROX (A13): the share of the threat each able hostile in the player's room or the next adds to q; the spec's
-        /// Weights.BoardThreat, kept here until K2 adds it to Weights (asked in NOTES-K3).
-        /// </summary>
-        private const float BoardThreat = 0.3f;
         /// <summary>APPROX (A13): q's floor (a player aboard a vessel with hostiles is never safe).</summary>
         private const float MinQ = 0.2f;
         /// <summary>APPROX (A13): q's ceiling (one hand more can't make the player certain to live).</summary>
         private const float MaxQ = 0.9f;
-        /// <summary>APPROX (A13): d, the seconds of cover at the site.</summary>
-        internal const float CoverSeconds = 30f;
+        /// <summary>APPROX (A13): d, the seconds of cover at the site (Weights.WorkBoarding through WorkOf).</summary>
+        internal static float CoverSeconds => Weights.Default.WorkOf(WorkKind.Boarding);
         /// <summary>APPROX (A13): the clock (s) of a player taking no damage.</summary>
         private const float QuietClock = 60f;
         /// <summary>The window (s) of the player's damage rate.</summary>
@@ -182,7 +177,8 @@ namespace CrewWorkPriorities
             cover.Near = HostilesNear(vessel, hull, player.WorldPosition);
             cover.Blocked = state == IncidentState.Working;
             cover.Tick = tick;
-            float q = Math.Clamp(cover.Near * BoardThreat, MinQ, MaxQ);
+            // APPROX (A13): each able hostile in the player's room or the next adds Weights.BoardThreat to q.
+            float q = Math.Clamp(cover.Near * Weights.Default.BoardThreat, MinQ, MaxQ);
             float clock = Clock(player, now);
             var stake = new Stake(Layer.Life, 1f, q, CoverSeconds);
             var needs = WorkNeeds.Far | WorkNeeds.Armed | WorkNeeds.ForPlayer;

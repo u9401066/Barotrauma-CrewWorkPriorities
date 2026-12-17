@@ -1,7 +1,6 @@
 using Barotrauma;
 using Barotrauma.Items.Components;
 using System;
-using static CrewWorkPriorities.ItemLedger;
 
 namespace CrewWorkPriorities
 {
@@ -102,8 +101,7 @@ namespace CrewWorkPriorities
                 RemoveSubObjective(ref goTo);
                 float before = Target.Condition;
                 // 2.22.2 (K4, ADDENDUM §11.3): through the item-removal ledger (vanilla's item combine; an emptied source is removed).
-                // Called by its static import: lint R25 counts the text ".Combine(" (ItemLedger's own call site would count).
-                if (!Combine(Target, Source, character, "彈藥：合併半箱"))
+                if (!ItemLedger.Combine(Target, Source, character, "彈藥：合併半箱"))
                 {
                     Fail("合不起來", Target);
                     return;

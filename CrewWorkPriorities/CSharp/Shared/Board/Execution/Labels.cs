@@ -1,6 +1,6 @@
 // 2.22.2 K4 (SPEC-2.22.2.md §2.7 "Labels"; contract C0). The table is App/ObjectiveLabels.cs (connected through For); the
 // signatures of Stamp and Original are frozen. Lint R21: an objective's Identifier is assigned only in this file.
-// Ref R15 (proposed): FakeFishGames/Barotrauma v1.15.40.0 (0d8280eb), BarotraumaClient/ClientSource/GameSession/CrewManager.cs
+// Ref R20: FakeFishGames/Barotrauma v1.15.40.0 (0d8280eb), BarotraumaClient/ClientSource/GameSession/CrewManager.cs
 // CreateObjectiveIcon/GetObjectiveIconTooltip (lines 1887-1914) and Characters/CharacterNetworking.cs (519-526): the client
 // draws a bot's crew-list icon from the current objective's Identifier and Option looked up as an order prefab (idea only).
 using Barotrauma;
@@ -13,7 +13,7 @@ namespace CrewWorkPriorities
     /// The crew-list labels (SPEC-2.22.2 §2.7): CWP's objectives and actuated work carry a vanilla order's identifier (or a
     /// hidden CWP order's) so the client's crew list shows an icon; no order is given. The server sends the current
     /// objective's Identifier and Option when it changes (AIObjectiveManager.GetCurrentObjective, ds 87397; Character
-    /// ServerWrite, ds 4509); the client looks the identifier up as an order prefab (CrewManager.CreateObjectiveIcon, Ref R15).
+    /// ServerWrite, ds 4509); the client looks the identifier up as an order prefab (CrewManager.CreateObjectiveIcon, Ref R20).
     /// Vanilla reads an objective's Identifier nowhere else (the autonomous objectives are matched by their job prefab's
     /// identifier, ds 87325); CWP's own readers skip a labelled objective first (Executor.CwpOwned).
     /// &lt;ActuatorFixes labels="false"&gt;: nothing is stamped (the identifiers stay the objectives' own, as in 2.22.1).

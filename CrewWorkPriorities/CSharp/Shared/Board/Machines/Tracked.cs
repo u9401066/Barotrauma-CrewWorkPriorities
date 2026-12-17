@@ -64,6 +64,9 @@ namespace CrewWorkPriorities
         /// <summary>The spec's name.</summary>
         public string Name => Spec.Name;
 
+        /// <summary>Its lines are key lines (printed whatever &lt;Board log&gt; says; 2.22.2: the incident book's), not board detail.</summary>
+        public bool KeyLines { get; init; }
+
         /// <summary>The spec's problem, found once when the tracker was built (null: it holds).</summary>
         public string Problem { get; }
 
@@ -85,20 +88,30 @@ namespace CrewWorkPriorities
         public void Begin(int key, string who, double now, string why = null)
         {
             runs[key] = new Entry { Run = Machine.Begin(Spec, now), Who = who ?? "" };
-            Journal.Note(tag, $"{Spec.Name} {who}：開始 {Spec.Words(Spec.Start)}{(string.IsNullOrEmpty(why) ? "" : $"（{why}）")}");
+            Journal.Note(tag, $"{Spec.Name} {who}：開始 {Spec.Words(Spec.Start)}{(string.IsNullOrEmpty(why) ? "" : $"（{why}）")}", KeyLines);
         }
 
         /// <summary>
         /// Steps the run of this key with an event (or none) at <paramref name="now"/>: a change of state is one journal line
         /// with the event or "逾時". Returns the state after the step and whether it changed (false, false: no run for the key).
         /// </summary>
-        public (S State, bool Changed, bool TimedOut) Step(int key, E? ev, double now, string why = null)
+        public (S State, bool Changed, bool TimedOut) Step(int key, E? ev, double now, string why = null) => Step(key, ev, now, why, null);
+
+        /// <summary>
+        /// As <see cref="Step(int, E?, double, string)"/>, the reason worked out from the state it changes into (2.22.2: the
+        /// incident book's source says why a vessel went from Working to Contained; asked only on a change).
+        /// </summary>
+        public (S State, bool Changed, bool TimedOut) Step(int key, E? ev, double now, Func<S, string> whyOf) => Step(key, ev, now, null, whyOf);
+
+        /// <summary>The step: a change of state is one journal line with the reason, the event or "逾時".</summary>
+        private (S State, bool Changed, bool TimedOut) Step(int key, E? ev, double now, string why, Func<S, string> whyOf)
         {
             if (!runs.TryGetValue(key, out var e)) { return (default, false, false); }
             var (next, timedOut) = Machine.Step(Spec, e.Run, ev, now);
             if (EqualityComparer<S>.Default.Equals(next, e.Run.State)) { return (next, false, false); }
+            if (!timedOut && whyOf != null) { why = whyOf(next); }
             string cause = timedOut ? "逾時" : string.IsNullOrEmpty(why) ? ev?.ToString() ?? "" : why;
-            Journal.Note(tag, $"{Spec.Name} {e.Who}：{Spec.Words(e.Run.State)} → {Spec.Words(next)}（{cause}）");
+            Journal.Note(tag, $"{Spec.Name} {e.Who}：{Spec.Words(e.Run.State)} → {Spec.Words(next)}（{cause}）", KeyLines);
             e.Run = new MachineRun<S>(next, now);
             runs[key] = e;
             return (next, true, timedOut);

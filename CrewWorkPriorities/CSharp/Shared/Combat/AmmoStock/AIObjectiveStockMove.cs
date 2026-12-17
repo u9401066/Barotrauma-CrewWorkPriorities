@@ -10,7 +10,7 @@ namespace CrewWorkPriorities
     /// <see cref="Then"/> runs once the item is in (starting the deconstructor).
     /// 2.22.2 (K4, SPEC M6): a vanilla AIObjectiveMoveItem by type (vanilla's item and container are the base's), so the crew
     /// list, CwpOwned and every "is it moving an item" test see what it is. Its own Act stays: vanilla's MoveItem Act
-    /// (Ref R17: AIObjectiveMoveItem.cs) never sets RemoveEmpty, MustBeSpecificItem or AllowStealing=false, and drops the
+    /// (Ref R3: AIObjectiveMoveItem.cs) never sets RemoveEmpty, MustBeSpecificItem or AllowStealing=false, and drops the
     /// item on a failed contain (DropIfFails), so reusing it would not be behaviour-equal (SPEC M6 "switch: none").
     /// </summary>
     internal sealed class AIObjectiveStockMove : AIObjectiveMoveItem

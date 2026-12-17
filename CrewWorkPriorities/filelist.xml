@@ -45,4 +45,16 @@
   <Text file="%ModDir%/Texts/Lines/Harbor.English.xml" />
   <Text file="%ModDir%/Texts/Lines/Harbor.TraditionalChinese.xml" />
   <Text file="%ModDir%/Texts/Lines/Harbor.SimplifiedChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/Ops.English.xml" />
+  <Text file="%ModDir%/Texts/Lines/Ops.TraditionalChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/Ops.SimplifiedChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/Economy.English.xml" />
+  <Text file="%ModDir%/Texts/Lines/Economy.TraditionalChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/Economy.SimplifiedChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/Vessel.English.xml" />
+  <Text file="%ModDir%/Texts/Lines/Vessel.TraditionalChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/Vessel.SimplifiedChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/Actuator.English.xml" />
+  <Text file="%ModDir%/Texts/Lines/Actuator.TraditionalChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/Actuator.SimplifiedChinese.xml" />
 </contentpackage>

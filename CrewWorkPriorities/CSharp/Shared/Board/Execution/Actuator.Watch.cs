@@ -155,8 +155,10 @@ namespace CrewWorkPriorities
             var lease = run.Lease;
             var parts = HazardMap.RiskOf(run.Bot, lease);
             float risk = Combine(parts);
-            // APPROX (A2): un-migrated kinds' stakes come from Stakes.Default; the crew aboard is the roster's bots.
-            float savable = Stakes.Resolve(lease.Offer, Roster.Bots.Count).Lives;
+            // APPROX (A2): un-migrated kinds' stakes come from Stakes.Default; the crew aboard is the roster's bots. The savable
+            // lives are S·q, as the grant's cap (WorkBoard.Cells), so the abort is the grant's cap × AbortMargin.
+            var stake = Stakes.Resolve(lease.Offer, Roster.Bots.Count);
+            float savable = stake.Lives * stake.Q;
             if (risk <= 0f || Risk.WithinCap(lease.Class, risk / AbortMargin, savable, Weights.Default, out _))
             {
                 run.RiskSince = double.NaN;
@@ -187,9 +189,12 @@ namespace CrewWorkPriorities
             foreach (var lease in Leases.Table)
             {
                 if (!lease.Live || lease.Class != WorkClass.Life || Of(lease) != null || riskNoted.Contains(lease.Id)) { continue; }
+                // Boarding and Extract holders have their own abort (Combat/Boarding: Boarding.Watch), which does pull them back.
+                if (lease.Kind == WorkKind.Boarding || lease.Kind == WorkKind.Extract) { continue; }
                 var parts = HazardMap.RiskOf(lease.Bot, lease);
                 float risk = Combine(parts);
-                if (risk <= 0f || Risk.WithinCap(lease.Class, risk / AbortMargin, Stakes.Resolve(lease.Offer, Roster.Bots.Count).Lives, Weights.Default, out _)) { continue; }
+                var stake = Stakes.Resolve(lease.Offer, Roster.Bots.Count);
+                if (risk <= 0f || Risk.WithinCap(lease.Class, risk / AbortMargin, stake.Lives * stake.Q, Weights.Default, out _)) { continue; }
                 riskNoted.Add(lease.Id);
                 Journal.Verbose(Journal.Board, $"風險：{lease.Bot?.Name} 的 {lease.Label} 風險 {risk:0.00}（{parts.Worst()}）超過上限（2.22.2 只記錄，不撤回）");
             }

@@ -29,7 +29,7 @@ namespace CrewWorkPriorities
         private const float DutyTtl = 3f;
         /// <summary>
         /// 2.22.2 (damageboard): seconds added to a cell the old pick would have ranked last (a medic at the leaks, a non-designated
-        /// hand at the reactor, a welder at the pumps, a device below vanilla's skill threshold); APPROX until K2's model reads the stakes.
+        /// hand at the reactor, a welder at the pumps, a device below vanilla's skill threshold); APPROX, used by Cost (the bid with &lt;BoardFixes lives&gt; off).
         /// </summary>
         private const float PreferSeconds = 60f;
 

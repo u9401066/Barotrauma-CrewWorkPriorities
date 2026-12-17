@@ -1,7 +1,7 @@
 // 2.22.2 K3 (SPEC-2.22.2-ADDENDUM §20.2, rules of engagement §4.4 R11/R12): the Extract kind's callbacks (board-solved).
 // A caregiver goes only into a room without an able hostile or under a Boarding holder's cover; otherwise an armed bot drags
 // the patient out. The action is the escort objective for the patient (medic: treat in place or drag; guard: drag out).
-// Ref R11, R12 (a caregiver only under cover; never a second casualty); Ref R17 (K3 proposal): AIObjectiveRescueAll.cs
+// Ref R11, R12 (a caregiver only under cover; never a second casualty); Ref R19: AIObjectiveRescueAll.cs
 // IsValidTarget, which refuses a patient in another team's sub (C23), so the extraction is its own kind (API use).
 using Barotrauma;
 using System.Collections.Generic;

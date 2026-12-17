@@ -49,8 +49,11 @@ namespace CrewWorkPriorities
         /// <summary>
         /// A source reports one incident's signals this tick: a run begins when it is present and none is live; the rules give
         /// the event; the machine steps (an event or its timeout). Ignored while &lt;IncidentFixes enemyvessel&gt; is off.
+        /// <paramref name="begins"/> is why a run begins and <paramref name="why"/> why it changed into a state (the source's
+        /// words, asked only on a change; null: the event's name), so a change is one key line "[CWP 事故] 敵船 X：A → B（why）".
         /// </summary>
-        public static void Observe(IncidentKind kind, int key, string who, in IncidentSignals signals, double now)
+        public static void Observe(IncidentKind kind, int key, string who, in IncidentSignals signals, double now,
+            Func<IncidentState, string> why = null, Func<string> begins = null)
         {
             if (!Enabled(kind)) { return; }
             var machine = MachineOf(kind);
@@ -59,13 +62,13 @@ namespace CrewWorkPriorities
                 if (!signals.Present) { return; }
                 run = new Run { Kind = kind, Key = key };
                 runs[(kind, key)] = run;
-                machine.Begin(key, who, now);
+                machine.Begin(key, who, now, begins?.Invoke());
                 ShipEvents.Publish(ShipEventKind.IncidentChanged, key);
             }
             run.SeenTick = tick;
             machine.TryGet(key, out var current);
             var ev = IncidentRules.Next(signals, current.State, ref run.Memory, now);
-            var (_, changed, _) = machine.Step(key, ev, now);
+            var (_, changed, _) = machine.Step(key, ev, now, why);
             if (changed) { ShipEvents.Publish(ShipEventKind.IncidentChanged, key); }
         }
 
@@ -129,7 +132,7 @@ namespace CrewWorkPriorities
 
         /// <summary>The tracked machine of a kind (built on first use; registering it with the I2 monitor happens then).</summary>
         private static Tracked<IncidentState, IncidentEvent> MachineOf(IncidentKind kind) =>
-            enemy ??= new Tracked<IncidentState, IncidentEvent>(IncidentMachine.EnemyVessel(Fixes.SalvageTime.Value), "事故");
+            enemy ??= new Tracked<IncidentState, IncidentEvent>(IncidentMachine.EnemyVessel(Fixes.SalvageTime.Value), "事故") { KeyLines = true };
 
         /// <summary>Round start (and the switch off): forgets every incident.</summary>
         private static void Reset()

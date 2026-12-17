@@ -58,7 +58,7 @@ namespace CrewWorkPriorities
         Restock,
         /// <summary>2.22.2 (C0; K4's BoardJobs): a feature's job solved by the board (Sub: the ErrandSource; the class comes from the offer).</summary>
         Job,
-        /// <summary>2.22.2 (C0; K3): one hand of the armed party that boards an enemy vessel where a player fights (Target: the enemy sub).</summary>
+        /// <summary>2.22.2 (C0; K3): one hand of the armed party that boards an enemy vessel where a player fights (Target: the player; Sub: the hand 1..boardhands, ADDENDUM §20.1).</summary>
         Boarding,
         /// <summary>2.22.2 (C0; K3): dragging a downed crew member or player out of an enemy vessel (Target: the downed character).</summary>
         Extract,

@@ -97,7 +97,7 @@ namespace CrewWorkPriorities
             if (f.Fire > 0f && !fireWork)
             {
                 // APPROX A4: vanilla's burn grows with the square root of the flames; linear here, scaled by protection and frailty.
-                // Ref R15: Barotrauma/BarotraumaShared/SharedSource/Map/FireSource.cs:364-381 @ v1.15.40.0 (DamageCharacters).
+                // Ref R16: Barotrauma/BarotraumaShared/SharedSource/Map/FireSource.cs:364-381 @ v1.15.40.0 (DamageCharacters).
                 sum.Fire(Risk.Dose(f.Fire * w.BurnPerSize * e * (1f - me.BurnProtection) * me.Frailty, me.MaxVitality));
             }
             int rad = RadiationAt(bot, hull);

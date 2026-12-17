@@ -3,6 +3,7 @@
 // Extract.Publish), their release while the vessel fires, and the firing turrets for the gunners (TurretFirst). The book
 // itself (IncidentBook, IncidentRules, IncidentMachine) is frozen (C0, integrator).
 using Barotrauma;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -110,9 +111,17 @@ namespace CrewWorkPriorities
             }
         }
 
+        /// <summary>The vessel being observed, for the book's reason callbacks (set only around one Observe call).</summary>
+        private static Vessel observing;
+        /// <summary>The book's begin reason (cached: no allocation per second).</summary>
+        private static readonly Func<string> BeginsNow = () => observing != null ? Begins(observing) : "";
+        /// <summary>The book's change reason (cached: no allocation per second).</summary>
+        private static readonly Func<IncidentState, string> WhyNow = to => observing != null ? Why(observing, to) : "";
+
         /// <summary>
         /// One vessel's signals to the book. A run begins only when it is present and a turret on it launched or the crew
-        /// knows of an able hostile aboard (§19.3 Detected); a change of state is journalled with its reason.
+        /// knows of an able hostile aboard (§19.3 Detected); the book journals the start and each change with this source's
+        /// reason (one key line "[CWP 事故] 敵船 X：A → B（why）").
         /// </summary>
         private static void Observe(Vessel v, double now, bool present)
         {
@@ -120,7 +129,9 @@ namespace CrewWorkPriorities
             bool begins = before != null || v.Launched || (v.Known && v.Hostiles.Count > 0);
             var signals = new IncidentSignals(present && begins, v.Assigned, v.Fight != null, v.TurretsAble, v.Hostiles.Count, v.CrewDown,
                 WorkBoard.DeadLetterOpen(), done.Contains(v.Key));
-            IncidentBook.Observe(Kind, v.Key, v.Name, signals, now);
+            observing = v;
+            try { IncidentBook.Observe(Kind, v.Key, v.Name, signals, now, WhyNow, BeginsNow); }
+            finally { observing = null; }
             var after = IncidentBook.State(Kind, v.Key);
             v.State = after;
             if (after == before) { return; }
@@ -129,8 +140,6 @@ namespace CrewWorkPriorities
                 Runs++;
                 v.BeganAt = now;
                 v.ContainedAt = v.ClearedAt = double.NaN;
-                Journal.Note(Tag, $"敵船 {v.Name}：{Words(after)}（{Begins(v)}）", always: true);
-                return;
             }
             if (after == IncidentState.Contained && double.IsNaN(v.ContainedAt))
             {
@@ -142,8 +151,6 @@ namespace CrewWorkPriorities
                 v.ClearedAt = now;
                 toCleared.Add(now - v.BeganAt);
             }
-            // Retired runs are gone from the book after its tick: "after" is null then; the book's own line says 結束.
-            if (after != null) { Journal.Note(Tag, $"敵船 {v.Name}：{Words(before)} → {Words(after)}（{Why(v, after.Value)}）", always: true); }
         }
 
         /// <summary>Why a run began ("砲塔開火：電磁槍 3 秒前" / "船上有 3 名敵人，船員知道").</summary>
@@ -220,7 +227,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The round line (§15.4) after its mechanism: "敵船 N（察覺→壓制 中位 X 秒、→肅清 Y 秒；登艦 a、拖出 b、救回 c）"; "" when
-        /// nothing happened. The report prefixes the mechanism ("事故：" once the integrator names it so; C0 named it 敵船事故).
+        /// nothing happened. The report prefixes the mechanism ("事故：敵船 N（…）").
         /// </summary>
         internal static string RoundLine()
         {
