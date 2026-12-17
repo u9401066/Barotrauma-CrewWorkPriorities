@@ -99,3 +99,34 @@ if CLIENT then
         end)
     end
 end
+
+-- 2.22.0: the sentinel. LuaCs runs this file even when CWP's C# part didn't load: a compile error after a game update
+-- (2.21.2.1: one removed parameter and the whole mod was gone) or C# scripting turned off. Then every cwp_ command only
+-- answers "C# 沒有回應" and the bots are vanilla without a word. At each round start, where the C# part would run (the
+-- server, or single player; not a multiplayer client), ask its cheapest hook (cwp.alive, the binding line). No answer
+-- means it isn't loaded: one red console line (LuaCs's Logger; plain print if that fails) and, on a server, a chat line to
+-- the host. When C# answers, nothing at all happens.
+do
+    local SENTINEL = "[CWP] C# 沒有載入（多半是遊戲更新後編譯失敗）：bot 現在是原版行為"
+
+    local function csAlive()
+        local ok, result = pcall(Hook.Call, "cwp.alive")
+        return ok and result ~= nil
+    end
+
+    local function tellHost()
+        if not SERVER or Game.Server == nil then return end
+        for _, client in pairs(Client.ClientList) do
+            if client.Connection == Game.Server.OwnerConnection then
+                Game.SendDirectChatMessage("CWP", SENTINEL, nil, ChatMessageType.Server, client)
+            end
+        end
+    end
+
+    Hook.Add("roundStart", "cwp.sentinel", function()
+        if CLIENT and Game.IsMultiplayer then return end
+        if csAlive() then return end
+        if not pcall(function() Logger.LogError(SENTINEL) end) then print(SENTINEL) end
+        pcall(tellHost)
+    end)
+end

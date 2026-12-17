@@ -1,7 +1,6 @@
-// contract 2.22.0 (base commit). Owner after fan-out: P3 invariants. Connected by the base: Outcomes.Tick runs
-// WatchInvariants, Outcomes.Reset calls ResetInvariants, Outcomes.Register registers InvariantReport.
-// TODO(P3): add I1 (the ledger's countdowns, Basis Known), I2 (MachineWatch.Overdue, the leases' progress) and I5
-// (Actuate's writes against PlayerTouch) to Monitors; print through Audit with its own category; keep the counts.
+// contract 2.22.0 (base commit), filled by P3 invariants. Connected by the base: Outcomes.Tick runs WatchInvariants,
+// Outcomes.Reset calls ResetInvariants, Outcomes.Register registers InvariantReport. The monitors are in this folder:
+// Outcomes.ClockOwner.cs (I1), Outcomes.Progress.cs (I2), Outcomes.PlayerFirst.cs (I5).
 using System.Collections.Generic;
 using System.Linq;
 
@@ -9,21 +8,31 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// The 2.22 invariant monitors' runner (design §3.4): once a second after the board's tick, each monitor in its own try;
-    /// every violation key is printed once per round (through the audit), and the round report gets one line with the count
-    /// per invariant ("不變式：I1 0、I2 0、I5 0").
+    /// every violation key is printed once per round through the audit (【不變式】, red, naming the mechanism), and the round
+    /// report gets one line with the count per invariant ("不變式：I1 0、I2 0、I5 0"), the [CWP RESULT] line their total.
     /// </summary>
     internal static partial class Outcomes
     {
-        /// <summary>The monitors, in the order they run (stub until P3: none).</summary>
-        private static readonly List<InvariantMonitor> Monitors = new List<InvariantMonitor>();
+        /// <summary>The monitors, in the order they run (built here: their constructors read nothing of another file).</summary>
+        private static readonly List<InvariantMonitor> Monitors = new List<InvariantMonitor>
+        {
+            new ClockOwnerMonitor(),
+            new ProgressMonitor(),
+            new PlayerFirstMonitor(),
+        };
         /// <summary>This second's violations (scratch, reused).</summary>
         private static readonly List<Violation> violations = new List<Violation>();
         /// <summary>The round's violation keys per invariant ("I1" → keys).</summary>
         private static readonly Dictionary<string, HashSet<string>> violated = new Dictionary<string, HashSet<string>>();
+        /// <summary>The round's totals per invariant: cases looked at, and the inputs their sources had (for the self check).</summary>
+        private static readonly Dictionary<string, (long Looked, long Inputs)> invariantTotals = new Dictionary<string, (long, long)>();
+        /// <summary>Seconds the monitors ran this round.</summary>
+        private static int invariantTicks;
 
-        /// <summary>Once a second: every monitor, each in its own try; new keys counted (printing: P3).</summary>
+        /// <summary>Once a second: every monitor, each in its own try; a new key is one red audit line and one count.</summary>
         private static void WatchInvariants(double now)
         {
+            invariantTicks++;
             foreach (var monitor in Monitors)
             {
                 violations.Clear();
@@ -34,11 +43,15 @@ namespace CrewWorkPriorities
                     ModLog.Error($"結果監看：不變式 {monitor.Id}", e);
                     continue;
                 }
-                Audit.Watched(Monitor, $"不變式 {monitor.Id}", looked);
+                int inputs = monitor.Inputs < 0 ? looked : monitor.Inputs;
+                Audit.Watched(Monitor, $"不變式 {monitor.Id}", looked, inputs);
+                invariantTotals.TryGetValue(monitor.Id, out var total);
+                invariantTotals[monitor.Id] = (total.Looked + looked, total.Inputs + inputs);
                 foreach (var v in violations)
                 {
                     if (!violated.TryGetValue(v.Id, out var keys)) { violated[v.Id] = keys = new HashSet<string>(); }
-                    keys.Add(v.Key);
+                    if (!keys.Add(v.Key)) { continue; }
+                    Audit.Note(Audit.Category.Invariant, string.IsNullOrEmpty(v.Mechanism) ? Audit.Mechanism.Domains : v.Mechanism, $"{v.Id}:{v.Key}", v.Line);
                 }
             }
         }
@@ -47,10 +60,31 @@ namespace CrewWorkPriorities
         private static string InvariantReport() =>
             Monitors.Count == 0 ? null : "不變式：" + string.Join("、", Monitors.Select(m => $"{m.Id} {(violated.TryGetValue(m.Id, out var k) ? k.Count : 0)}"));
 
+        /// <summary>The distinct violations of every invariant this round (the "inv=" of [CWP RESULT]).</summary>
+        private static int InvariantTotal() => violated.Values.Sum(k => k.Count);
+
+        /// <summary>
+        /// For the self check (DevTest.InvariantSmoke): each monitor's id, words and this round's cases looked at and inputs,
+        /// and how many seconds the runner ran.
+        /// </summary>
+        internal static List<(string Id, string Words, long Looked, long Inputs)> InvariantTotals(out int ticks)
+        {
+            ticks = invariantTicks;
+            var list = new List<(string, string, long, long)>();
+            foreach (var m in Monitors)
+            {
+                invariantTotals.TryGetValue(m.Id, out var t);
+                list.Add((m.Id, m.Words, t.Looked, t.Inputs));
+            }
+            return list;
+        }
+
         /// <summary>Round start: the monitors and the round's counts forget.</summary>
         private static void ResetInvariants()
         {
             violated.Clear();
+            invariantTotals.Clear();
+            invariantTicks = 0;
             foreach (var monitor in Monitors) { monitor.Reset(); }
         }
     }

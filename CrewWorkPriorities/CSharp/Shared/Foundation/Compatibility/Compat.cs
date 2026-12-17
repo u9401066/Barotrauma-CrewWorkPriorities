@@ -26,19 +26,7 @@ namespace CrewWorkPriorities
             Func<PathNode, bool> nodeFilter = null, Hull startHull = null)
         {
             if (finder == null) { return null; }
-            if (!findPathLooked)
-            {
-                findPathLooked = true;
-                findPath = typeof(PathFinder).GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
-                    .Where(m => m.Name == "FindPath")
-                    .FirstOrDefault(m =>
-                    {
-                        var p = m.GetParameters();
-                        return p.Length >= 2 && p[0].ParameterType == typeof(Vector2) && p[1].ParameterType == typeof(Vector2);
-                    });
-                findPathParams = findPath?.GetParameters();
-                if (findPath == null) { DebugConsole.NewMessage("[CWP] PathFinder.FindPath(Vector2, Vector2, ...) not found: path checks skipped", Color.Orange); }
-            }
+            if (!findPathLooked) { LookUpFindPath(); }
             if (findPath == null) { return null; }
             var args = new object[findPathParams.Length];
             for (int i = 0; i < findPathParams.Length; i++)
@@ -80,6 +68,42 @@ namespace CrewWorkPriorities
             if (item == null || character == null || ai == null) { return false; }
             if (item.Submarine != null && !AIObjective.IsAllowedInSubmarine(item.Submarine, character, allowInAnySub, allowInFriendlySubs)) { return false; }
             return AIObjectiveRepairItems.ViableForRepair(item, character, ai, allowInAnySub: true);
+        }
+
+        /// <summary>
+        /// 2.22.0: resolves every reflection lookup above once at load (the plugin's OnLoadCompleted) and records it for the
+        /// binding report (<see cref="Bindings"/>); the calls then use what was found, as they did when they looked it up
+        /// on first use. Records only: a lookup that fails switches off what it switched off before.
+        /// </summary>
+        internal static void Bind()
+        {
+            if (bound) { return; }
+            bound = true;
+            if (!findPathLooked) { LookUpFindPath(); }
+            Bindings.Record(FindPathName, BindingKind.Reflection, FindPathOwners, findPath != null,
+                findPath != null ? null : "（找不到，遊戲版本不同？）→ 停用：可達性的路徑檢查（FindPath 回傳空：出艙行程、收納、病床的路徑判斷跳過）");
+        }
+
+        /// <summary>The lookups were recorded (once per load).</summary>
+        private static bool bound;
+        /// <summary>The FindPath binding's name in the report.</summary>
+        private const string FindPathName = "PathFinder.FindPath(Vector2, Vector2, …)";
+        /// <summary>The features that call <see cref="FindPath"/> (the binding's owner).</summary>
+        private const string FindPathOwners = "地點移動、分區收納、病床與手術";
+
+        /// <summary>Finds <c>PathFinder.FindPath(Vector2 start, Vector2 end, ...)</c> on the running game, once (said when it is missing).</summary>
+        private static void LookUpFindPath()
+        {
+            findPathLooked = true;
+            findPath = typeof(PathFinder).GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
+                .Where(m => m.Name == "FindPath")
+                .FirstOrDefault(m =>
+                {
+                    var p = m.GetParameters();
+                    return p.Length >= 2 && p[0].ParameterType == typeof(Vector2) && p[1].ParameterType == typeof(Vector2);
+                });
+            findPathParams = findPath?.GetParameters();
+            if (findPath == null) { DebugConsole.NewMessage("[CWP] PathFinder.FindPath(Vector2, Vector2, ...) not found: path checks skipped", Color.Orange); }
         }
 
         private static object Default(ParameterInfo p)

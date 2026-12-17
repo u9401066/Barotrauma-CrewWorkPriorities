@@ -5,13 +5,14 @@ What it reads (only lines CWP writes, plus vanilla's round markers):
   - perf: every "[CWP 效能]" line, and "單次最長 X 毫秒（「slot」" in it or in the round report's perf line: the
     longest single call per slot.
   - problems: red or problem lines ([CWP 稽核] except its lines="all" counters, [CWP 例外], a failed live check also in the
-    round report, a broken invariant, a strike, a module error, "出錯"), counted and the most frequent quoted.
+    round report, a broken invariant, a strike, a module error, "出錯"; 2.22.0: a binding that failed at load
+    "[CWP 相容] 紅：…" and the Lua sentinel's "C# 沒有載入"), counted and the most frequent quoted.
   - exceptions by call site: "[CWP 例外] where（第 n 次）" (2.21.1+: CWP prints only the 1st-3rd and every 100th, so a
     site counts its largest n, and a round's "[CWP RESULT] exc=" is the total when there is one), "[CWP] 模組「X」…出錯"
     and 2.20.7's "[CWP] where: msg" (one per line). The audit's "【例外】" copy of a first exception isn't a second problem.
   - counts: journal lines (交班 leases, 人手 backlog, 名冊, 心智: lines that start with the tag), [CWP 稽核] lines, and from the trace ([CWP 追蹤]) the
     A->B->A flips within 10 s with idle (idle<->X).
-  - "[CWP RESULT]" as it stands.
+  - "[CWP RESULT]" as it stands; its "inv=" (2.22.0: the round's distinct invariant violations) is summed.
 
 Usage (Python 3, standard library only; run with python -I):
   python -I tools/digest.py LOG [LOG ...]
@@ -28,11 +29,12 @@ PERF_MAX = re.compile(r'單次最長 ([\d.]+) 毫秒（「([^」]+)」')
 TRACE = re.compile(r'\[CWP 追蹤\] (.+?)\[(\w+)\]：(.+?) p=[\d.\-]+')
 EXC_NEW = re.compile(r'\[CWP 例外\] (.+?)（第 (\d+) 次')
 RESULT_EXC = re.compile(r' exc=(\d+)')
+RESULT_INV = re.compile(r' inv=(\d+)')
 EXC_MODULE = re.compile(r'\[CWP\] (模組「[^」]+」\S*?)出錯')
 EXC_OLD = re.compile(r'\[CWP\] ([^：:]{1,80}?): ')
 START = '[CWP 回合] 開始'
 VERSION = re.compile(r'\[CWP 回合\] 開始：CWP (\S+?)｜|\[CWP RESULT\] v=(\S+)')
-PROBLEM_KEYS = ('[CWP 稽核]', '[CWP 例外]', '不變量', '出錯', '失敗：')
+PROBLEM_KEYS = ('[CWP 稽核]', '[CWP 例外]', '不變量', '出錯', '失敗：', '[CWP 相容] 紅：', 'C# 沒有載入')
 JOURNAL = {'交班': '[CWP 交班]', '人手': '[CWP 人手]', '名冊': '[CWP 名冊]', '心智': '[CWP 心智]', '稽核': '[CWP 稽核]'}
 FLIP_WINDOW = 10.0
 
@@ -55,6 +57,7 @@ class Round:
         self.trace = {}
         self.result = ''
         self.result_exc = None
+        self.result_inv = 0
         self.lines = 0
 
     def exception_total(self):
@@ -143,6 +146,9 @@ def digest(lines):
             r = RESULT_EXC.search(text)
             if r:
                 current.result_exc = int(r.group(1))
+            i = RESULT_INV.search(text)
+            if i:
+                current.result_inv = int(i.group(1))
         for key, tag in JOURNAL.items():
             # Only a line of that journal (a round report quoting a provider's tagged line isn't one).
             if text.startswith(tag):
@@ -186,6 +192,7 @@ def numbers(rounds):
         'exceptions': sum(r.exception_total() for r in rounds),
         'problems': sum(sum(r.problems.values()) for r in rounds),
         'results': sum(1 for r in rounds if r.result),
+        'invariants': sum(r.result_inv for r in rounds),
     }
     best = max(((r.top_perf(), r.index) for r in rounds), default=((0.0, ''), 0))
     out['perf_max_ms'] = best[0][0]
@@ -210,7 +217,7 @@ def render(rounds):
     out = []
     n = numbers(rounds)
     out.append(f'CWP digest：{n["rounds"]} 回合｜[CWP 效能] {n["perf_lines"]} 行｜單次最長 {n["perf_max_ms"]:.1f} 毫秒「{n["perf_max_slot"]}」｜'
-               f'問題行 {n["problems"]}｜例外 {n["exceptions"]}｜RESULT {n["results"]}')
+               f'問題行 {n["problems"]}｜例外 {n["exceptions"]}｜RESULT {n["results"]}｜不變式 {n["invariants"]}')
     for r in rounds:
         label = f'回合 {r.index}' if r.index > 0 else '開局前'
         when = f'{r.start:%m/%d %H:%M}–{r.end:%H:%M}（{minutes(r)}）' if r.start else '沒有時間戳'

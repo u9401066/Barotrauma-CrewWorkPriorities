@@ -1,8 +1,12 @@
-// contract 2.22.0 (base commit). Owner after fan-out: P3 compat. The API is frozen.
-// TODO(P3): Patcher.Patch records every Harmony target (bound or missing), Compat every reflection lookup, NtContract its
-// probe; the load-time line "[CWP 相容] 綁定 N/N" with one red line per failure (what failed, why, what is switched off),
-// also in cwp_status and the round-start line.
+// contract 2.22.0 (base commit), filled by P3 compat: Patcher.Patch records every Harmony target (bound or missing), Compat
+// its reflection lookup at load, NtContract its probe once a round. The load-time line "[CWP 相容] 綁定 N/N" and one red line
+// per failure (what failed, why, what is switched off); the count also in cwp_status and the round-start line. The API of the
+// base commit is kept; Forget, MarkSaid, SayFailures, Failed, Unsaid, Short and Summary are additive.
+using Barotrauma;
+using Microsoft.Xna.Framework;
+using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace CrewWorkPriorities
 {
@@ -49,15 +53,23 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static class Bindings
     {
+        /// <summary>The start of a patch's Detail when its target method doesn't exist (the self check counts these against Module.Failed).</summary>
+        internal const string MissingWords = "（找不到";
+
         /// <summary>Every recorded binding, in the order recorded.</summary>
         private static readonly List<Binding> all = new List<Binding>();
+        /// <summary>Per binding (same index): its failure line was printed (by <see cref="SayFailures"/> or by its owner, <see cref="MarkSaid"/>).</summary>
+        private static readonly List<bool> said = new List<bool>();
 
         /// <summary>Every recorded binding.</summary>
         public static IReadOnlyList<Binding> All => all;
 
         /// <summary>Records one binding (at load; a reflection lookup when it first runs).</summary>
-        public static void Record(string name, BindingKind kind, string owner, bool ok, string detail = null) =>
+        public static void Record(string name, BindingKind kind, string owner, bool ok, string detail = null)
+        {
             all.Add(new Binding(name, kind, owner, ok, detail));
+            said.Add(false);
+        }
 
         /// <summary>How many held.</summary>
         public static int Bound
@@ -73,7 +85,104 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>"[CWP 相容] 綁定 N/N" (stub until P3: the count only, no colour, no failure lines).</summary>
-        public static string Line() => $"[CWP 相容] 綁定 {Bound}/{all.Count}";
+        /// <summary>How many didn't hold.</summary>
+        public static int Failed => all.Count - Bound;
+
+        /// <summary>Failed bindings whose red line hasn't been printed (0 after the load line; the self check's first line).</summary>
+        public static int Unsaid
+        {
+            get
+            {
+                int n = 0;
+                for (int i = 0; i < all.Count; i++)
+                {
+                    if (!all[i].Ok && !said[i]) { n++; }
+                }
+                return n;
+            }
+        }
+
+        /// <summary>Forgets every binding of one kind (Neurotrauma's contract is probed again every round).</summary>
+        public static void Forget(BindingKind kind)
+        {
+            for (int i = all.Count - 1; i >= 0; i--)
+            {
+                if (all[i].Kind != kind) { continue; }
+                all.RemoveAt(i);
+                said.RemoveAt(i);
+            }
+        }
+
+        /// <summary>The failures of one kind were printed by their owner in its own words (NtContract's lines): not printed again.</summary>
+        public static void MarkSaid(BindingKind kind)
+        {
+            for (int i = 0; i < all.Count; i++)
+            {
+                if (all[i].Kind == kind && !all[i].Ok) { said[i] = true; }
+            }
+        }
+
+        /// <summary>
+        /// Prints one red line per failure not printed yet ("[CWP 相容] 紅：PathFinder.FindPath（找不到）→ 停用：…"); returns how
+        /// many it printed. Called once at load, after the count line.
+        /// </summary>
+        public static int SayFailures()
+        {
+            int n = 0;
+            for (int i = 0; i < all.Count; i++)
+            {
+                var b = all[i];
+                if (b.Ok || said[i]) { continue; }
+                said[i] = true;
+                n++;
+                try { DebugConsole.NewMessage($"[CWP 相容] 紅：{b.Name}{b.Detail ?? "（原因不明）"}", Color.Red); }
+                catch (Exception e) { ModLog.Error("Bindings.SayFailures", e); }
+            }
+            return n;
+        }
+
+        /// <summary>
+        /// "[CWP 相容] 綁定 117/117（補丁 116/116、反射 1/1）": all of them and per kind; with failures "，紅 2". Also the answer of
+        /// the hook cwp.alive the Lua sentinel asks at round start.
+        /// </summary>
+        public static string Line() => $"[CWP 相容] 綁定 {Bound}/{all.Count}（{Kinds()}）{(Failed > 0 ? $"，紅 {Failed}" : "")}";
+
+        /// <summary>The round-start line's part ("相容 綁定 117/117"; with failures "（紅 2）").</summary>
+        public static string Short() => $"相容 綁定 {Bound}/{all.Count}{(Failed > 0 ? $"（紅 {Failed}）" : "")}";
+
+        /// <summary>cwp_status: the count per kind and the first failures by name.</summary>
+        public static string Summary()
+        {
+            string line = $"相容：綁定 {Bound}/{all.Count}（{Kinds()}）";
+            var bad = all.Where(b => !b.Ok).ToList();
+            if (bad.Count == 0) { return line; }
+            return $"{line}｜紅 {bad.Count}：{string.Join("、", bad.Take(4).Select(b => $"{b.Name}（{b.Owner}）"))}{(bad.Count > 4 ? $" 等 {bad.Count} 個" : "")}";
+        }
+
+        /// <summary>The count per kind that has any ("補丁 116/116、反射 1/1、Neurotrauma 合約 18/18"; "沒有").</summary>
+        private static string Kinds()
+        {
+            var parts = new List<string>();
+            foreach (BindingKind kind in Enum.GetValues(typeof(BindingKind)))
+            {
+                int n = 0, ok = 0;
+                foreach (var b in all)
+                {
+                    if (b.Kind != kind) { continue; }
+                    n++;
+                    if (b.Ok) { ok++; }
+                }
+                if (n > 0) { parts.Add($"{KindWords(kind)} {ok}/{n}"); }
+            }
+            return parts.Count == 0 ? "沒有" : string.Join("、", parts);
+        }
+
+        /// <summary>A kind in words.</summary>
+        private static string KindWords(BindingKind kind) => kind switch
+        {
+            BindingKind.Patch => "補丁",
+            BindingKind.Reflection => "反射",
+            _ => "Neurotrauma 合約",
+        };
     }
 }

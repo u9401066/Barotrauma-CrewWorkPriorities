@@ -35,6 +35,9 @@ namespace CrewWorkPriorities
             // 2.22.0: the ship's capability matrix (DomainHost.Console.cs).
             LuaCsSetup.Instance.Hook.Add("cwp.matrix", "cwp.matrix", (object[] args) => DomainHost.Command());
             LuaCsSetup.Instance.Hook.Add("cwp.carry", "cwp.carry", (object[] args) => CarryLedger.Command(args != null && args.Length > 0 ? args[0]?.ToString() : null));
+            // 2.22.0: the Lua sentinel's question at round start (crewworkpriorities.lua): any answer means the C# part is
+            // loaded; nil (no such hook) means it failed to compile. The cheapest answer there is, and it changes nothing.
+            LuaCsSetup.Instance.Hook.Add("cwp.alive", "cwp.alive", (object[] args) => Bindings.Line());
             // Development harness: inert unless devtest.flag exists in the mod folder.
             DevTest.Init();
             LuaCsSetup.Instance.Hook.Add("roundStart", "cwp.roundStart", (object[] args) =>
@@ -60,6 +63,11 @@ namespace CrewWorkPriorities
             DebugConsole.NewMessage(Config.Load(), Color.LightGreen);
             DebugConsole.NewMessage($"[CWP] 物品目錄：掃描 {ItemCatalog.Count} 個物品（含模組），依功能分類；cwp_catalog 可輸出檢查", Color.LightGreen);
             DebugConsole.NewMessage("[CWP] 相容性報告會在第一回合開始時列出（Lua 模組那時才裝好補丁）；cwp_compat 隨時可看", Color.LightGreen);
+            // 2.22.0: every tie to code CWP doesn't compile against (patch targets, reflection), green when all held, then one
+            // red line per failure saying what is switched off (Bindings). Neurotrauma's contract is added once a round.
+            Compat.Bind();
+            DebugConsole.NewMessage(Bindings.Line(), Bindings.Failed == 0 ? Color.LightGreen : Color.Red);
+            Bindings.SayFailures();
         }
 
         public void PreInitPatching() { }

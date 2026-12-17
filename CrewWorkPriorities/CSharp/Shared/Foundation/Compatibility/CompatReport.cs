@@ -21,6 +21,9 @@ namespace CrewWorkPriorities
         private static readonly List<(MethodBase Method, string Module)> targets = new List<(MethodBase, string)>();
         private static bool reported;
 
+        /// <summary>2.22.0: the vanilla methods CWP patched, each with the first module that did (the binding self check reads Harmony's table for them).</summary>
+        internal static IReadOnlyList<(MethodBase Method, string Module)> Targets => targets;
+
         /// <summary>From <see cref="Patcher.Patch"/>: a vanilla method CWP patched.</summary>
         internal static void Record(MethodBase method, string module)
         {

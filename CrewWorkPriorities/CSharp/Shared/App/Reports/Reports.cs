@@ -14,7 +14,7 @@ namespace CrewWorkPriorities
             WorldState.Refresh(force: true);
             var sb = new StringBuilder();
             sb.AppendLine($"[CWP] enabled={Config.Enabled}, authority={Config.IsAuthority}, 追蹤={Config.Trace}｜戰鬥={WorldState.InCombat} 登艦={WorldState.Boarded} 停靠={WorldState.Docked} 前哨站={WorldState.AtOutpost} 自家哨站={WorldState.AtHome}");
-            sb.AppendLine(Modules.Summary());
+            sb.AppendLine($"{Modules.Summary()}｜{Bindings.Summary()}");
             sb.AppendLine(Armory.Summary());
             sb.AppendLine(Gunnery.Summary());
             sb.AppendLine(FieldsOfFire.Summary());
