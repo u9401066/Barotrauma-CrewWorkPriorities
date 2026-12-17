@@ -11,7 +11,7 @@ namespace CrewWorkPriorities
     /// <summary>
     /// "[CWP 回合] 開始：CWP 2.21.3｜船 …｜bot N、玩家 M｜工作板 …｜心智 強度 …｜2.21.3 修正：…" when the round starts, and at its end
     /// the "[CWP 回合]" report (duration, live check, losses, exceptions, audit, the providers' lines, the tallies, perf) with
-    /// the pure-ASCII "[CWP RESULT] v=… lc_fail=… lc_none=… lost=… exc=… perf_max=…@… audit=…" as its last line.
+    /// the pure-ASCII "[CWP RESULT] v=… lc_fail=… lc_none=… lost=… exc=… perf_max=…@… audit=… inv=…" as its last line.
     /// </summary>
     internal static partial class Outcomes
     {
@@ -46,7 +46,7 @@ namespace CrewWorkPriorities
                 startSaid = true;
                 string sub = Submarine.MainSub?.Info?.Name ?? "沒有";
                 string minds = Minds.Strength.ToString("0.00", CultureInfo.InvariantCulture);
-                Print($"[CWP 回合] 開始：CWP {Version()}｜船 {sub}｜bot {botCount}、玩家 {playerCount}｜工作板 {WorkBoard.ModeLine()}｜心智 強度 {minds}｜{Fixes.Describe()}");
+                Print($"[CWP 回合] 開始：CWP {Version()}｜船 {sub}｜bot {botCount}、玩家 {playerCount}｜工作板 {WorkBoard.ModeLine()}｜心智 強度 {minds}｜{Fixes.Describe()}｜{Bindings.Short()}");
             }
             catch (Exception e) { startSaid = true; ModLog.Error("結果監看：回合開始", e); }
         }
@@ -99,9 +99,10 @@ namespace CrewWorkPriorities
         {
             var live = DevTest.LastLive;
             Perf.RoundMax(out double ms, out string slot);
-            return string.Format(CultureInfo.InvariantCulture, "[CWP RESULT] v={0} lc_fail={1} lc_none={2} lost={3} exc={4} perf_max={5:0.0}@{6} audit={7}{8}",
+            // 2.22.0: inv= the round's distinct invariant violations (I1, I2, I5; Outcomes.Invariants.cs).
+            return string.Format(CultureInfo.InvariantCulture, "[CWP RESULT] v={0} lc_fail={1} lc_none={2} lost={3} exc={4} perf_max={5:0.0}@{6} audit={7} inv={8}{9}",
                 Ascii(Version()), live.Ran ? live.Fail : -1, live.Ran ? live.None : -1, Audit.LostCount, ModLog.Total, ms, slot, Audit.Notes,
-                Fixes.LegacyRound ? " legacy=1" : "");
+                InvariantTotal(), Fixes.LegacyRound ? " legacy=1" : "");
         }
 
         /// <summary>CWP's version from the enabled package ("?": not found).</summary>

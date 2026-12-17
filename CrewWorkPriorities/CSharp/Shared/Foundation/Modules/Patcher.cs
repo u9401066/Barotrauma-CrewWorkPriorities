@@ -2,6 +2,8 @@ using Barotrauma;
 using HarmonyLib;
 using Microsoft.Xna.Framework;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace CrewWorkPriorities
 {
@@ -31,16 +33,46 @@ namespace CrewWorkPriorities
             string transpiler = null, int priority = HarmonyLib.Priority.Normal, string finalizer = null)
         {
             MethodBase target = method == ".ctor" ? AccessTools.Constructor(type, args) : AccessTools.Method(type, method, args);
+            // 2.22.0: every target is recorded for the load-time binding report (Bindings), bound or not; records only.
+            string bindingName = BindingName(type, method, args);
             if (target == null)
             {
                 if (Current != null) { Current.Failed++; }
                 DebugConsole.NewMessage($"[CWP] 找不到 {type.Name}.{method}，{Current?.Name ?? "此"}功能的這部分停用（遊戲版本不同？）", Color.Orange);
+                Bindings.Record(bindingName, BindingKind.Patch, Current?.Name, false,
+                    $"{Bindings.MissingWords}，遊戲版本不同？）→ 停用：{Current?.Name ?? "此功能"}的 {Hooks(prefix, postfix, transpiler, finalizer)}");
                 return;
             }
             HarmonyMethod Make(string name) => name == null ? null : new HarmonyMethod(host, name) { priority = priority };
-            // ilmanipulator named too: with only the four, the compiler picks Harmony's obsolete overload.
-            harmony.Patch(target, prefix: Make(prefix), postfix: Make(postfix), transpiler: Make(transpiler), finalizer: Make(finalizer), ilmanipulator: null);
+            try
+            {
+                // ilmanipulator named too: with only the four, the compiler picks Harmony's obsolete overload.
+                harmony.Patch(target, prefix: Make(prefix), postfix: Make(postfix), transpiler: Make(transpiler), finalizer: Make(finalizer), ilmanipulator: null);
+            }
+            catch (Exception e)
+            {
+                // Recorded, then thrown on as before: Modules.PatchAll counts it on the module and skips the module's other patches.
+                Bindings.Record(bindingName, BindingKind.Patch, Current?.Name, false,
+                    $"（Harmony 裝不上：{e.GetType().Name}）→ 停用：{Current?.Name ?? "此功能"}的 {Hooks(prefix, postfix, transpiler, finalizer)}，以及它還沒裝的補丁");
+                throw;
+            }
+            Bindings.Record(bindingName, BindingKind.Patch, Current?.Name, true);
             CompatReport.Record(target, Current?.Name);
+        }
+
+        /// <summary>A patch target's name for the binding report ("Item.ApplyTreatment(Character, Character, Limb)" when the overload is named).</summary>
+        internal static string BindingName(Type type, string method, Type[] args) =>
+            $"{type?.Name}.{method}{(args == null ? "" : $"({string.Join(", ", args.Select(a => a?.Name))})")}";
+
+        /// <summary>The patch methods in words, for what a missing target switches off ("FixLeaksValidPostfix（後置）").</summary>
+        private static string Hooks(string prefix, string postfix, string transpiler, string finalizer)
+        {
+            var parts = new List<string>();
+            if (prefix != null) { parts.Add($"{prefix}（前置）"); }
+            if (postfix != null) { parts.Add($"{postfix}（後置）"); }
+            if (transpiler != null) { parts.Add($"{transpiler}（改寫）"); }
+            if (finalizer != null) { parts.Add($"{finalizer}（收尾）"); }
+            return parts.Count == 0 ? "補丁" : string.Join("、", parts);
         }
     }
 }

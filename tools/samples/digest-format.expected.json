@@ -5,7 +5,8 @@
   "perf_max_ms": 52.3,
   "perf_max_slot": "工作板",
   "exceptions": 101,
-  "problems": 7,
+  "problems": 10,
   "results": 2,
+  "invariants": 1,
   "journal": {"心智": 1}
 }

@@ -35,6 +35,8 @@ namespace CrewWorkPriorities
             public const string Mismatch = "不一致";
             /// <summary>A surgery aborted (C-09): the reason and how far the patient was from the bed.</summary>
             public const string Abort = "手術中止";
+            /// <summary>2.22.0: a broken ship invariant (I1 a clock nobody carries, I2 a machine stuck past its timeout, I5 a write over a player), red.</summary>
+            public const string Invariant = "不變式";
         }
 
         /// <summary>The mechanisms that act, named in every audit line ("機制：…"). A package may pass its own words instead.</summary>
@@ -86,6 +88,8 @@ namespace CrewWorkPriorities
             public const string CloseCoord = "近身協同";
             /// <summary>2.21.3: the combat loadout and its restore (CombatGear) and the armour ratings for a fight (Outfit).</summary>
             public const string CombatGear = "戰備換裝";
+            /// <summary>2.22.0: the ship's domains (DomainHost), when a ledger countdown names no domain of its own.</summary>
+            public const string Domains = "全船領域";
         }
 
         /// <summary>&lt;Audit&gt;: whether the audit runs and which lines it prints.</summary>
@@ -133,7 +137,7 @@ namespace CrewWorkPriorities
                 categories[category ?? ""] = n + 1;
                 string line = $"[CWP 稽核]【{category}】{text}（機制：{(string.IsNullOrEmpty(mechanism) ? Mechanism.Vanilla : mechanism)}）";
                 Keep(line);
-                if (Settings.Lines != "off") { Print(line, category == Category.Exception || category == Category.Clock ? Color.Red : Color.Orange); }
+                if (Settings.Lines != "off") { Print(line, category == Category.Exception || category == Category.Clock || category == Category.Invariant ? Color.Red : Color.Orange); }
             }
             catch (Exception e) { Failed(e); }
             finally { Perf.End(Slot, started); }

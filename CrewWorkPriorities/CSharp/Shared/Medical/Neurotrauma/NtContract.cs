@@ -23,8 +23,18 @@ namespace CrewWorkPriorities
         private static readonly string[] Packages = { "Neurotrauma CS", "Neurotrauma" };
         private static readonly string[] SettingsRead = { "NT_disableBotAlgorithms", "NT_OpenCloseTamponade", "NT_HardmodeAorticRupture" };
         private static bool said;
+        /// <summary>
+        /// 2.22.0: what the last <see cref="Problems"/> looked at, each with what is lost when it is gone (null: there), for the
+        /// binding report (<see cref="Bindings"/>, kind Contract); recorded once a round by <see cref="Once"/>. Records only.
+        /// </summary>
+        private static readonly List<(string Name, string Cost)> probed = new List<(string, string)>();
 
-        internal static void Reset() => said = false;
+        /// <summary>Round start: the contract is said again, and its bindings are probed again (the last round's are forgotten).</summary>
+        internal static void Reset()
+        {
+            said = false;
+            Bindings.Forget(BindingKind.Contract);
+        }
 
         /// <summary>The enabled package's version ("?": none of that name).</summary>
         internal static string PackageVersion() =>
@@ -35,21 +45,29 @@ namespace CrewWorkPriorities
         {
             var problems = new List<string>();
             checkedCount = 0;
+            probed.Clear();
             bool enabled = Config.AnyEnabled(string.Join(",", Packages));
             if (!NtBridge.Present)
             {
-                if (enabled) { problems.Add("套件啟用了，但找不到它的程式（Neurotrauma.dll 沒載入；LuaCs 的 C# 沒開？）→ 生命徵象、開刀、血庫都不動作，急救只照 medical.xml 與物品自己的宣告"); }
+                if (enabled)
+                {
+                    problems.Add("套件啟用了，但找不到它的程式（Neurotrauma.dll 沒載入；LuaCs 的 C# 沒開？）→ 生命徵象、開刀、血庫都不動作，急救只照 medical.xml 與物品自己的宣告");
+                    probed.Add(("Neurotrauma.dll", "生命徵象、開刀、血庫都不動作"));
+                }
                 return problems;
             }
             foreach (var (member, cost) in NtBridge.Probe())
             {
                 checkedCount++;
+                probed.Add((member, cost));
                 if (cost != null) { problems.Add($"找不到 {member} → {cost}"); }
             }
             foreach (var key in SettingsRead)
             {
                 checkedCount++;
-                if (NtBridge.Setting(key) == null) { problems.Add($"沒有設定 {key} → 當成關閉"); }
+                bool missing = NtBridge.Setting(key) == null;
+                probed.Add(($"設定 {key}", missing ? "當成關閉" : null));
+                if (missing) { problems.Add($"沒有設定 {key} → 當成關閉"); }
             }
             var signs = Missing(Triage.SignIds, id => AfflictionPrefab.Prefabs.ContainsKey(id.ToIdentifier()));
             checkedCount += Triage.SignIds.Count();
@@ -96,9 +114,23 @@ namespace CrewWorkPriorities
             said = true;
             try
             {
-                foreach (var line in Report(out bool bad)) { DebugConsole.NewMessage(line, bad ? Color.Red : line.Contains("比 CWP 核對過") ? Color.Orange : Color.LightGreen); }
+                var lines = Report(out bool bad);
+                RecordBindings();
+                foreach (var line in lines) { DebugConsole.NewMessage(line, bad ? Color.Red : line.Contains("比 CWP 核對過") ? Color.Orange : Color.LightGreen); }
+                // Each failure is one of the lines just printed ("找不到 … →", "沒有設定 … →"): not printed again by the report.
+                Bindings.MarkSaid(BindingKind.Contract);
             }
             catch (Exception e) { ModLog.Error("NtContract", e); }
+        }
+
+        /// <summary>2.22.0: this round's probe into the binding report (kind Contract), replacing the last round's. Records only.</summary>
+        private static void RecordBindings()
+        {
+            Bindings.Forget(BindingKind.Contract);
+            foreach (var (name, cost) in probed)
+            {
+                Bindings.Record(name, BindingKind.Contract, "Neurotrauma 急救", cost == null, cost == null ? null : $"（找不到）→ {cost}");
+            }
         }
     }
 }
