@@ -30,6 +30,8 @@ namespace CrewWorkPriorities
         private const float MaxBearing = 150f;
         /// <summary>A post whose walk by the enemy is at most this much longer (s) lies through the enemy's room (ContactClock.PathAvoids).</summary>
         private const float FlankSlack = 1.5f;
+        /// <summary>The walk round the enemy's room may be this much longer (s) than the shortest one and still be the one taken (the chart's rounding).</summary>
+        private const float RoomDetour = 0.25f;
 
         /// <summary>The go-to a flank adds to a combat objective (TryAddSubObjective needs a field to hold it, V13).</summary>
         private sealed class GoToHolder
@@ -63,6 +65,7 @@ namespace CrewWorkPriorities
             var why = new List<string>();
             none = "沒有開著的門";
             if (enemyHull == null) { return found; }
+            var fromHull = Hull.FindHull(from, null, useWorldCoordinates: true);
             foreach (var gap in enemyHull.ConnectedGaps)
             {
                 if (gap == null || !gap.IsRoomToRoom || gap.Open < 0.5f) { continue; }
@@ -79,6 +82,14 @@ namespace CrewWorkPriorities
                 // Review fix 1: not by way of the enemy's room (past the tangle with a held gun): going by the enemy costs at
                 // most FlankSlack more than the way there (the hull chart's walks; vanilla's path doesn't avoid enemies).
                 if (!ContactClock.PathAvoids(HullChart.Seconds(from, enemyAt, suited), HullChart.Seconds(enemyAt, post.WorldPosition, suited), seconds, FlankSlack))
+                {
+                    why.Add("要穿過敵人");
+                    continue;
+                }
+                // 2.21.3 F1 (S-CC 5 on K-01: three posts lay through the enemy's room): passing the enemy's position by more
+                // than the slack isn't enough; a shooter outside that room must not walk through it at all (its shortest
+                // way there keeps out of it). One already in it just walks out.
+                if (fromHull != null && fromHull != enemyHull && !(HullChart.SecondsAvoiding(from, post.WorldPosition, enemyHull, suited) <= seconds + RoomDetour))
                 {
                     why.Add("要穿過敵人");
                     continue;

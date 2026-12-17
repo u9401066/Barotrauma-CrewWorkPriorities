@@ -28,7 +28,7 @@ Pure (checked by inspect): rules on plain values: no game type, no clock, no mut
 
 | Class | What it does | Registers |
 |---|---|---|
-| `HullGraph` (2 files) | The hull chart on plain values: rooms and the portals between them, walking distances per traveller (plain, suited) between portals, computed lazily per source room the first time a walk from it is asked (one Dijkstra from each of its portals) and dropped with the graph when the topology changes (a door stuck or welded, a room turning deadly or safe, docking: the board builds a new graph with a new version). The cost model is SuitRun's since run 128: \|dx\| + 2.5 \|dy\| pixels, 1.5 times in a room over 60 % full, 150 px (a second) per door, divided by the walker's speed. Game thread only (the rows are filled on first use). |  |
+| `HullGraph` (3 files) | The hull chart on plain values: rooms and the portals between them, walking distances per traveller (plain, suited) between portals, computed lazily per source room the first time a walk from it is asked (one Dijkstra from each of its portals) and dropped with the graph when the topology changes (a door stuck or welded, a room turning deadly or safe, docking: the board builds a new graph with a new version). The cost model is SuitRun's since run 128: \|dx\| + 2.5 \|dy\| pixels, 1.5 times in a room over 60 % full, 150 px (a second) per door, divided by the walker's speed. Game thread only (the rows are filled on first use). |  |
 | `PortalRow` | A way between two rooms: a door, a hatch or an opening (world pixels). |  |
 | `RoomRow` | One room as the chart sees it (world pixels). |  |
 

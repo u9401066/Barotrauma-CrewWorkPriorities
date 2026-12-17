@@ -59,7 +59,11 @@ namespace CrewWorkPriorities
             public string Name;
             /// <summary>When it started.</summary>
             public double Start;
-            /// <summary>Seconds with someone wrapped up with X; with G held on a tangle; the current and worst deadlock.</summary>
+            /// <summary>
+            /// Seconds with someone wrapped up with X; with G held on a tangle (F1: wrapped up, G armed on X and seeing it, no
+            /// round of G's in the last second, whatever rule or vanilla held it, so the off control counts the same way); the
+            /// current and worst deadlock.
+            /// </summary>
             public double TangleSec, HeldSec, DeadNow, DeadMax;
             /// <summary>Trace counts at the start (rounds into a tangle, call-backs of a bot), G's rounds and (review fix 2) the target's own rounds at X in the phase.</summary>
             public int IntoTangle0, Calls0, GShots, TShots;
@@ -69,8 +73,14 @@ namespace CrewWorkPriorities
             public double XHit = double.NaN, GOnX = double.NaN, TangleAt = double.NaN, LeftAt = double.NaN;
             /// <summary>When the target was hit while aside, and when it began defending itself.</summary>
             public double HitAside = double.NaN, SelfAt = double.NaN;
-            /// <summary>When the lane cleared (nobody wrapped up, X in G's sight) and G's first round after that.</summary>
-            public double ClearAt = double.NaN, FirstRound = double.NaN;
+            /// <summary>
+            /// F1: when the lane first cleared (nobody wrapped up, G armed on X and seeing it, nobody near the line of fire, the
+            /// cap not full), the current clear stretch's start, the wait of G's first round in a clear stretch, and the longest
+            /// clear stretch G let pass without a round.
+            /// </summary>
+            public double ClearAt = double.NaN, ClearSince = double.NaN, FirstWait = double.NaN, WaitMax;
+            /// <summary>G fired in the current clear stretch.</summary>
+            public bool Answered;
             /// <summary>Phase 2: G holds the melee weapon; G's first melee hit; an assist started on the near side; the assist's start and end.</summary>
             public double MeleeAt = double.NaN, LandedAt = double.NaN, AssistAt = double.NaN, AssistEnd = double.NaN;
             /// <summary>Phase 2a: an assist from the near side.</summary>

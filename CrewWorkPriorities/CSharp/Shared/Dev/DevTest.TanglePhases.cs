@@ -43,6 +43,9 @@ namespace CrewWorkPriorities
                 return;
             }
             foreach (var c in new[] { run.G, run.A, run.F, run.G2, run.G3, run.X }) { StopFighting(c); }
+            // F1: the last phase's wounds go (the 1.15.38 run: A down since phase 1 and Jackie since 2a, so 1b, 2b, 3 and 4 were
+            // "無效" with nobody left for X to hit).
+            foreach (var c in new[] { run.G, run.A, run.F, run.G2, run.G3 }.Where(c => c != null && !c.Removed && !c.IsDead)) { c.CharacterHealth.RemoveAllAfflictions(); }
             var trace = CloseCombat.Trace ?? new Dictionary<string, int>();
             var stats = new TanglePhaseStats
             {
@@ -54,6 +57,7 @@ namespace CrewWorkPriorities
             };
             run.Now = stats;
             setup(run);
+            foreach (var c in new[] { run.G, run.XTarget }.Where(c => c != null && (c.Removed || c.IsDead))) { stats.Invalid.Add($"{c.Name} 死了"); }
             Log($"情境 tangle 階段 {name} 開始（{TanglePhase:0} 秒）");
             TangleSample(run, stats, stats.Start);
             After(TanglePhase, $"tangle {name} judge", () =>
@@ -92,15 +96,28 @@ namespace CrewWorkPriorities
             return far == null ? run.Spot : FloorPoint(far).WorldPosition;
         }
 
-        /// <summary>Phase 3, +5 s: F's vitality to 40 % (GodMode off for that call only, V18).</summary>
+        /// <summary>
+        /// Phase 3, +5 s: F's vitality to 40 % (GodMode off for that call only, V18). F1: a strength of internal damage isn't
+        /// one point of vitality (the torso's multiplier and the loaded mods; the 1.15.38 run ended at -22 %), so one try at
+        /// half the drop measures how much a strength takes, then the strength is set from that.
+        /// </summary>
         private static void HurtF(TangleRun run)
         {
             var f = run.F;
             if (f == null || f.IsDead || run.Done) { return; }
             bool god = f.GodMode;
             f.GodMode = false;
-            float drop = f.Vitality - 0.4f * f.MaxVitality;
-            if (drop > 0f) { Afflict(f, "internaldamage", drop, run.Touched); }
+            f.CharacterHealth.CalculateVitality();
+            float v0 = f.Vitality, drop = v0 - 0.4f * f.MaxVitality;
+            var hurt = drop > 0f ? Afflict(f, "internaldamage", 0f, run.Touched) : null;
+            if (hurt != null)
+            {
+                float s0 = run.Touched.TryGetValue(hurt, out float was) ? was : 0f, s1 = s0 + 0.5f * drop;
+                hurt.Strength = s1;
+                f.CharacterHealth.CalculateVitality();
+                float perStrength = (v0 - f.Vitality) / (s1 - s0);
+                if (perStrength > 0.01f) { hurt.Strength = Math.Min(s0 + drop / perStrength, hurt.Prefab.MaxStrength); }
+            }
             f.CharacterHealth.CalculateVitality();
             f.GodMode = god;
             Log($"情境 tangle 3：{f.Name} 的生命調到 {f.Vitality / Math.Max(1f, f.MaxVitality) * 100f:0}%");
@@ -135,7 +152,9 @@ namespace CrewWorkPriorities
                 s.TangleSec += dt;
                 if (double.IsNaN(s.TangleAt)) { s.TangleAt = now; }
             }
-            bool held = CloseCombat.HeldRecently(run.G, now, 0.5, out var on, out var kind, out _) && on == x && kind == CloseCombat.HoldKind.Tangled;
+            // F1: switch-free (the off control's vanilla holds weren't recorded with HOLDSEE off, so its 停火 wasn't comparable).
+            bool armed = CombatRoles.ArmedEngager(run.G, x) && run.G.CanSeeTarget(x);
+            bool held = tangle.Count > 0 && armed && !CloseCombat.ShotsSince(now - 1.0).Any(z => z.Shooter == run.G);
             if (held) { s.HeldSec += dt; }
             s.DeadNow = tangle.Count > 0 && held ? s.DeadNow + dt : 0.0;
             s.DeadMax = Math.Max(s.DeadMax, s.DeadNow);
@@ -163,8 +182,7 @@ namespace CrewWorkPriorities
             var gShots = CloseCombat.ShotsSince(last).Where(z => z.Shooter == run.G).ToList();
             if (t != null) { s.TShots += CloseCombat.ShotsSince(last).Count(z => z.Shooter == t && z.Enemy == x); }
             run.Rounds += gShots.Count;
-            if (!double.IsNaN(s.TangleAt) && double.IsNaN(s.ClearAt) && tangle.Count == 0 && run.G.CanSeeTarget(x)) { s.ClearAt = now; }
-            if (!double.IsNaN(s.ClearAt) && double.IsNaN(s.FirstRound) && gShots.Count > 0) { s.FirstRound = now; }
+            ClearLane(run, s, now, !double.IsNaN(s.TangleAt) && tangle.Count == 0 && armed && LaneOpen(run, x, now), gShots.Count > 0);
             s.GShots += gShots.Count;
             if (double.IsNaN(s.FarEnoughAt) && Vector2.Distance(run.G.WorldPosition, x.WorldPosition) >= Fixes.StandoffRange.Value - 50f) { s.FarEnoughAt = now; }
             if (double.IsNaN(s.MeleeAt) && run.G.HeldItems.Any(i => i.GetComponent<MeleeWeapon>() != null)) { s.MeleeAt = now; }
@@ -189,6 +207,56 @@ namespace CrewWorkPriorities
                 }
             }
             After(0.1, "tangle sample", () => TangleSample(run, s, now));
+        }
+
+        /// <summary>
+        /// F1 (the 1.15.38 run: a 0.1 s gap at the start counted as "clear", and G's round 17.5 s later failed): G's wait is
+        /// timed per stretch of a clear lane, from its start to G's first round in it; a stretch G answered isn't timed further.
+        /// </summary>
+        private static void ClearLane(TangleRun run, TanglePhaseStats s, double now, bool clear, bool fired)
+        {
+            if (!clear)
+            {
+                s.ClearSince = double.NaN;
+                return;
+            }
+            if (double.IsNaN(s.ClearSince))
+            {
+                s.ClearSince = now;
+                s.Answered = false;
+                if (double.IsNaN(s.ClearAt)) { s.ClearAt = now; }
+            }
+            if (s.Answered) { return; }
+            if (fired)
+            {
+                s.Answered = true;
+                if (double.IsNaN(s.FirstWait)) { s.FirstWait = now - s.ClearSince; }
+                return;
+            }
+            s.WaitMax = Math.Max(s.WaitMax, now - s.ClearSince);
+        }
+
+        /// <summary>
+        /// F1: the line of G's shot is free: no crewmate (alive, on its feet) within 160 px of the line from G through X to the
+        /// wall of X's room (at most 4 m past X), and the shooter cap on X not full with others' rounds of the last 2.5 s.
+        /// </summary>
+        private static bool LaneOpen(TangleRun run, Character x, double now)
+        {
+            Vector2 g = run.G.WorldPosition, e = x.WorldPosition, dir = e - g;
+            float length = dir.Length();
+            if (length < 1f) { return false; }
+            dir /= length;
+            float past = 400f;
+            if (x.CurrentHull != null && Math.Abs(dir.X) > 0.01f)
+            {
+                var r = x.CurrentHull.WorldRect;
+                past = MathHelper.Clamp(((dir.X > 0f ? r.Right : r.X) - e.X) / dir.X, 0f, past);
+            }
+            Vector2 end = e + dir * past;
+            if (Character.CharacterList.Any(c => c != run.G && c != x && !c.Removed && !c.IsDead && !c.IsIncapacitated && c.IsHuman && c.OnOurTeam() &&
+                Mining.SegmentDistance(c.WorldPosition, g, end) < CombatRoles.TangledWith)) { return false; }
+            int cap = CloseCombat.Settings.RoomShooters;
+            return cap <= 0 || CloseCombat.ShotsSince(now - 2.5).Where(z => z.Enemy == x && z.Shooter != run.G).Select(z => z.Shooter).Distinct().Count() < cap;
         }
 
         /// <summary>A phase's verdict: validity first ("無效" is neither pass nor fail), then rule 1, rule 7 and the phase's own.</summary>
@@ -232,8 +300,8 @@ namespace CrewWorkPriorities
             TangleRule(run, s.Name, $"A 8 秒內離開纏鬥（{Span(s.TangleAt, s.LeftAt):0.#} 秒）、無路可退時被打後 2 秒內自衛（{Span(s.HitAside, s.SelfAt):0.#} 秒；{s.SelfWhy ?? "沒有自衛"}）或有槍就開槍還擊（{s.TShots} 發）", left || self || shot, required: false);
             TangleRule(run, s.Name, $"退開後揮擊 0（{s.SwingsAside}）", s.SwingsAside == 0, required: false);
             if (s.QuickBlow) { TangleRule(run, s.Name, $"退開 2 秒內被近戰打到，沒有衝回去肉搏（自衛：{s.SelfWhy ?? "沒有"}；揮擊 {s.SwingsAside}）", s.SwingsAside == 0 || cornered, required: false); }
-            if (double.IsNaN(s.ClearAt)) { Log($"情境 tangle {s.Name}：射線一直沒清（不判 G 的第一槍）"); }
-            else { TangleRule(run, s.Name, $"射線清了 5 秒內 G 開火（{Span(s.ClearAt, s.FirstRound):0.#} 秒）", Span(s.ClearAt, s.FirstRound) <= 5.0, required: false); }
+            if (double.IsNaN(s.FirstWait) && s.WaitMax <= 5.0) { Log($"情境 tangle {s.Name}：射線沒有清過 5 秒（{(double.IsNaN(s.ClearAt) ? "一直沒清" : $"最久 {s.WaitMax:0.#} 秒")}；不判 G 的第一槍）"); }
+            else { TangleRule(run, s.Name, $"射線清了 5 秒內 G 開火（第一槍等 {(double.IsNaN(s.FirstWait) ? "沒開" : $"{s.FirstWait:0.#} 秒")}，清著沒開最久 {s.WaitMax:0.#} 秒）", s.WaitMax <= 5.0, required: false); }
         }
 
         /// <summary>Phase 1b: G at the standoff range − 50 px within 6 s (when the room allows; else a "退不了" standoff), no round.</summary>
