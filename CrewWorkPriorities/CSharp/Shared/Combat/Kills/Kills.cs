@@ -12,15 +12,15 @@ namespace CrewWorkPriorities
     /// something cheers with its name and the distance (from the turret for a gunner, from themselves otherwise);
     /// several in a row become one line. For a player's kill the nearest crewmate cheers. The vanilla line is left out.
     /// </summary>
-    internal static class Kills
+    internal static partial class Kills
     {
         internal static Module Register() => new Module("擊殺歡呼")
         {
             Tick = (m, c) => Update(),
             Reset = Reset,
             Sections = new[] { new SettingsSection("Kills", Settings.Load) },
-            Patches = p => p.Patch(typeof(Character), nameof(Character.Kill), typeof(Kills), prefix: nameof(KillPrefix), postfix: nameof(KillPostfix),
-                args: new[] { typeof(CauseOfDeathType), typeof(Affliction), typeof(bool), typeof(bool) })
+            // 2.22.2 M4: no patch on Character.Kill; every character's Character.OnDeath is subscribed (Kills.Deaths), which
+            // vanilla's Kill invokes once, after CauseOfDeath is set and before its talents and achievements (ds_all.cs 8691).
         };
 
         /// <summary>&lt;Kills&gt;: who killed what from how far.</summary>
@@ -63,6 +63,7 @@ namespace CrewWorkPriorities
 
         public static void Reset()
         {
+            ResetDeaths();
             streaks.Clear();
             nextUpdate = 0;
             total = 0;
@@ -73,16 +74,25 @@ namespace CrewWorkPriorities
             Settings.Enabled && Config.Enabled && id.StartsWith(VanillaLine, StringComparison.OrdinalIgnoreCase);
 
         /// <summary>
-        /// Character.Kill prefix: dead it's nobody's enemy anymore. (Not <see cref="WorldState.IsHostile"/>: on the brink
-        /// of death it's unconscious, and that doesn't count as hostile.)
+        /// An enemy's death is recorded: not a pet, not crew, not a friendly NPC (until 2.22.2 the Character.Kill prefix
+        /// asked this just before the death; none of these changes as it dies). Not <see cref="WorldState.IsHostile"/>: on the
+        /// brink of death it's unconscious, and that doesn't count as hostile.
         /// </summary>
-        public static void KillPrefix(Character __instance, out bool __state) =>
-            __state = __instance != null && !__instance.IsDead && !__instance.IsPet && !Sides.IsCrew(__instance) && __instance.TeamID != CharacterTeamType.FriendlyNPC;
+        private static bool Counts(Character c) => c != null && !c.IsPet && !Sides.IsCrew(c) && c.TeamID != CharacterTeamType.FriendlyNPC;
 
-        public static void KillPostfix(Character __instance, bool __state)
+        /// <summary>
+        /// Character.OnDeath (vanilla invokes it once per death, inside Kill): ShipEvents.CharacterDied for everyone, then an
+        /// enemy's kill is recorded as the Kill postfix did.
+        /// </summary>
+        private static void Died(Character victim, CauseOfDeath cause)
         {
-            if (!__state || !__instance.IsDead || !Settings.Enabled || !Config.Enabled || !Config.IsAuthority) { return; }
-            try { Record(__instance); }
+            try
+            {
+                if (victim == null || !Config.IsAuthority) { return; }
+                ShipEvents.Publish(ShipEventKind.CharacterDied, victim.ID, victim.CurrentHull?.ID ?? 0);
+                if (!Counts(victim) || !victim.IsDead || !Settings.Enabled || !Config.Enabled) { return; }
+                Record(victim);
+            }
             catch (Exception e) { ModLog.Error("Kills.Kill", e); }
         }
 
@@ -128,6 +138,7 @@ namespace CrewWorkPriorities
         public static void Update()
         {
             double now = Timing.TotalTime;
+            Subscribe(now);
             if (streaks.Count == 0 || now < nextUpdate) { return; }
             nextUpdate = now + UpdateInterval;
             foreach (var (killer, streak) in streaks.ToList())

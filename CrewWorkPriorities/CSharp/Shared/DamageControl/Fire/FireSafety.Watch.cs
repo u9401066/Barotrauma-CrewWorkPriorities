@@ -17,6 +17,21 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class FireSafety
     {
+        /// <summary>
+        /// 2.22.2 M4 (SPEC-2.22.2 §4 M4): the one postfix of HumanAIController.Update(float) ("BotFrame"). Three modules
+        /// patched it at the same priority; Harmony ran them in registration order (FireSafety, LevelDangers, Doorways:
+        /// inspect.ps1 registry order of the base), and so do these calls, each in its own try.
+        /// </summary>
+        public static void BotUpdatePostfix(HumanAIController __instance)
+        {
+            try { WatchBot(__instance); }
+            catch (Exception e) { ModLog.Error("FireSafety.BotUpdate", e); }
+            try { LevelDangers.SteerPostfix(__instance); }
+            catch (Exception e) { ModLog.Error("LevelDangers.Steer", e); }
+            try { Doorways.BotUpdatePostfix(__instance); }
+            catch (Exception e) { ModLog.Error("Doorways.BotUpdate", e); }
+        }
+
         /// <summary>A bot in a burning room is looked at this often (seconds) between re-ranks.</summary>
         internal const double WatchPeriod = 0.05;
         /// <summary>A bot not yet in the flames is taken out once their reach will get to it within this many seconds (a re-rank and turning round).</summary>
@@ -28,7 +43,7 @@ namespace CrewWorkPriorities
         /// gets there) or being taken out is re-ranked every <see cref="SortPeriod"/>, as vanilla's own combat does
         /// (AIObjectiveCombat sets SortTimer to 0).
         /// </summary>
-        public static void BotUpdatePostfix(HumanAIController __instance)
+        private static void WatchBot(HumanAIController __instance)
         {
             if (!On || (leaving.Count == 0 && Fires().Count == 0)) { return; }
             try

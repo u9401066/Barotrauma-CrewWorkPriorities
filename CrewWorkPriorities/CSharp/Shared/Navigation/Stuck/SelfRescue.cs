@@ -19,8 +19,7 @@ namespace CrewWorkPriorities
         {
             Reset = Reset,
             Sections = new[] { new SettingsSection("SelfRescue", Settings.Load) },
-            // Path edges a stuck bot can't get through are closed for that bot for a while.
-            Patches = p => p.Patch(typeof(IndoorsSteeringManager), "GetNodePenalty", typeof(SelfRescue), postfix: nameof(NodePenaltyPostfix))
+            // Path edges a stuck bot can't get through are closed for that bot for a while. 2.22.2 M4: inside SuitRun.PathCostPostfix (last).
         };
 
         public const float Priority = AIObjectiveManager.EmergencyObjectivePriority - 5f;
@@ -89,7 +88,8 @@ namespace CrewWorkPriorities
         internal static string Detour(Character character, HumanAIController ai) =>
             Config.Enabled && Settings.Enabled && BlockEdge(character, ai.PathSteering?.CurrentPath, out string edge) ? $"{edge} 對他封鎖 {Settings.BlockSeconds:0} 秒，改走別條路" : null;
 
-        public static void NodePenaltyPostfix(Character ___character, PathNode node, PathNode nextNode, ref float? __result)
+        /// <summary>A path edge closed for this bot (or a site it keeps out of) is no way; hazards cost more (2.22.2 M4: called by SuitRun.PathCostPostfix, last).</summary>
+        internal static void NodePenaltyPostfix(Character ___character, PathNode node, PathNode nextNode, ref float? __result)
         {
             if (!Config.Enabled || __result == null || ___character == null) { return; }
             var a = node?.Waypoint;

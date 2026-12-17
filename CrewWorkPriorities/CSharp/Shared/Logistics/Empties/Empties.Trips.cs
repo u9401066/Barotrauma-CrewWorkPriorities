@@ -113,7 +113,7 @@ namespace CrewWorkPriorities
                     {
                         Then = safe ? () => StartScrap(machine, item, bot) : () =>
                         {
-                            machine.SetActive(true, bot, createNetworkEvent: true);
+                            ItemLedger.Deconstruct(machine, bot, "空容器拆解"); // 2.22.2 (ADDENDUM §11.3): through the item-removal ledger.
                             return machine.IsActive;
                         }
                     };

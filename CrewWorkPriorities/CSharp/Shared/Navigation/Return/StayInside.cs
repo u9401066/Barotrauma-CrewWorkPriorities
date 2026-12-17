@@ -23,7 +23,7 @@ namespace CrewWorkPriorities
             Reset = Reset,
             Patches = p =>
             {
-                p.Patch(typeof(IndoorsSteeringManager), nameof(IndoorsSteeringManager.GetNodePenalty), typeof(StayInside), postfix: nameof(NodePenaltyPostfix));
+                // 2.22.2 M4: the outside-step refusal runs first inside SuitRun.PathCostPostfix (one GetNodePenalty postfix).
                 // 2.22.0.2 (stayholes): a held welder doesn't swim out through the breach it welds (StayInside.Breach.cs).
                 p.Patch(typeof(RepairTool), nameof(RepairTool.CrewAIOperate), typeof(StayInside), postfix: nameof(WeldPostfix));
             }
@@ -215,8 +215,9 @@ namespace CrewWorkPriorities
         /// <summary>
         /// IndoorsSteeringManager.GetNodePenalty: a held bot inside a room may not take a step onto a node outside the hull
         /// (no way there: the go-to finds an inside way or none). A bot already out is never held back this way.
+        /// 2.22.2 M4: called by SuitRun.PathCostPostfix (first).
         /// </summary>
-        public static void NodePenaltyPostfix(IndoorsSteeringManager __instance, PathNode nextNode, ref float? __result)
+        internal static void NodePenaltyPostfix(IndoorsSteeringManager __instance, PathNode nextNode, ref float? __result)
         {
             if (!__result.HasValue || held.Count == 0) { return; }
             try
@@ -226,7 +227,8 @@ namespace CrewWorkPriorities
                 var c = __instance.character;
                 if (c == null || c.CurrentHull == null || !held.Contains(c)) { return; }
                 __result = null;
-                if (refused.Count < 64) { refused.Add(c); }
+                // 2.22.2 (ADDENDUM §13 C2): nothing remembered while the path cache asks (PathCache.Querying).
+                if (!PathCache.Querying && refused.Count < 64) { refused.Add(c); }
             }
             catch (Exception e) { ModLog.Error("StayInside.NodePenalty", e); }
         }

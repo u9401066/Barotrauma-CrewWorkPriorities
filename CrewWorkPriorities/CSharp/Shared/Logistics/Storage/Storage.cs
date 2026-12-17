@@ -32,11 +32,7 @@ namespace CrewWorkPriorities
                 // Which container a managed bot puts things into.
                 p.Patch(typeof(HumanAIController), nameof(HumanAIController.FindSuitableContainer), typeof(Storage), prefix: nameof(FindContainerPrefix),
                     args: new[] { typeof(Character), typeof(Item), typeof(List<Item>), typeof(int).MakeByRefType(), typeof(Item).MakeByRefType() });
-                // What a player put into a container stays there.
-                p.Patch(typeof(ItemInventory), nameof(ItemInventory.TryPutItem), typeof(Storage), postfix: nameof(PlayerPutPostfix),
-                    args: new[] { typeof(Item), typeof(int), typeof(bool), typeof(bool), typeof(Character), typeof(bool), typeof(bool), typeof(bool), typeof(bool), typeof(bool) });
-                p.Patch(typeof(ItemInventory), nameof(ItemInventory.TryPutItem), typeof(Storage), postfix: nameof(PlayerPutPostfix),
-                    args: new[] { typeof(Item), typeof(Character), typeof(IEnumerable<InvSlotType>), typeof(bool), typeof(bool), typeof(bool), typeof(bool), typeof(bool) });
+                // What a player put into a container stays there: 2.22.2 M4, seen by Ownership's one put observer (Inventory.PutItem).
             }
         };
 

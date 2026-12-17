@@ -10,8 +10,8 @@ namespace CrewWorkPriorities
     /// <summary>Misplaced things moved back (refills, the shelf rotation, the old zone moves); what players put somewhere stays there.</summary>
     internal static partial class Storage
     {
-        /// <summary>Postfix of ItemInventory.TryPutItem (both overloads): a player put it there on purpose.</summary>
-        public static void PlayerPutPostfix(ItemInventory __instance, Item item, Character user, bool __result)
+        /// <summary>A player put it there on purpose (2.22.2 M4: called by Ownership.PutPostfix for a container's inventory).</summary>
+        internal static void PlayerPutPostfix(ItemInventory __instance, Item item, Character user, bool __result)
         {
             try
             {

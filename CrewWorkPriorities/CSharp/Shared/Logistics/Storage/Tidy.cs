@@ -28,9 +28,7 @@ namespace CrewWorkPriorities
             Sections = new[] { new SettingsSection("Tidy", Settings.Load), new SettingsSection("Carry", CarryLedger.Settings.Load) },
             Patches = p =>
             {
-                // Items a player drags into a bot's inventory are kept.
-                p.Patch(typeof(CharacterInventory), nameof(CharacterInventory.TryPutItem), typeof(Tidy), postfix: nameof(GivenPostfix),
-                    args: new[] { typeof(Item), typeof(int), typeof(bool), typeof(bool), typeof(Character), typeof(bool), typeof(bool), typeof(bool), typeof(bool), typeof(bool) });
+                // Items a player drags into a bot's inventory are kept: 2.22.2 M4, seen by Ownership's one put observer (Inventory.PutItem).
                 // An equip blocked by the hands or the slot frees it into a bag first (the carry ledger).
                 p.Patch(typeof(AIController), nameof(AIController.TakeItem), typeof(CarryLedger), prefix: nameof(CarryLedger.TakeItemPrefix));
             }
@@ -102,8 +100,8 @@ namespace CrewWorkPriorities
             CarryLedger.Reset();
         }
 
-        /// <summary>A player dragged an item into a bot's inventory: the bot keeps it.</summary>
-        public static void GivenPostfix(CharacterInventory __instance, Item item, Character user, bool __result)
+        /// <summary>A player dragged an item into a bot's inventory: the bot keeps it (2.22.2 M4: called by Ownership.PutPostfix).</summary>
+        internal static void GivenPostfix(CharacterInventory __instance, Item item, Character user, bool __result)
         {
             try
             {

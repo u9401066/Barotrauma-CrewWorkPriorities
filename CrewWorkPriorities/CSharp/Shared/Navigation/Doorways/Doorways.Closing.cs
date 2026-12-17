@@ -33,8 +33,8 @@ namespace CrewWorkPriorities
         private static double nextNarrow;
         private static int closedBehind;
 
-        /// <summary>HumanAIController.Update postfix: did the bot just go through one, and is it time to close it?</summary>
-        public static void BotUpdatePostfix(HumanAIController __instance)
+        /// <summary>HumanAIController.Update: did the bot just go through one, and is it time to close it? (2.22.2 M4: called by FireSafety.BotUpdatePostfix.)</summary>
+        internal static void BotUpdatePostfix(HumanAIController __instance)
         {
             var bot = __instance.Character;
             if (!Settings.CloseBehind || !Settings.Enabled || !Config.Enabled || !Config.IsAuthority || bot == null) { return; }

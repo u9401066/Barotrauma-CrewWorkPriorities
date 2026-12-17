@@ -21,7 +21,7 @@ namespace CrewWorkPriorities
         internal static Module Register() => new Module("船外卡點")
         {
             Reset = Reset,
-            Patches = p => p.Patch(typeof(IndoorsSteeringManager), nameof(IndoorsSteeringManager.GetNodePenalty), typeof(OutsideEdges), postfix: nameof(NodePenaltyPostfix))
+            // 2.22.2 M4: the remembered-edge cost runs third inside SuitRun.PathCostPostfix (one GetNodePenalty postfix).
         };
 
         /// <summary>An avoided edge costs this much more (more than any lane or vanilla's lethal pressure; with no other way it is still taken).</summary>
@@ -82,7 +82,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>IndoorsSteeringManager.GetNodePenalty: a remembered edge, in the direction a bot got stuck on it, costs <see cref="Penalty"/> more.</summary>
-        public static void NodePenaltyPostfix(IndoorsSteeringManager __instance, PathNode node, PathNode nextNode, ref float? __result)
+        internal static void NodePenaltyPostfix(IndoorsSteeringManager __instance, PathNode node, PathNode nextNode, ref float? __result)
         {
             if (edges.Count == 0 || !__result.HasValue) { return; }
             try

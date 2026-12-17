@@ -137,8 +137,39 @@ namespace CrewWorkPriorities
             catch (Exception e) { ModLog.Error("Escort.HasOrders", e); }
         }
 
+        /// <summary>What the order hook's prefix hands its postfix: the escort order before, and whether our line answers.</summary>
+        public struct OrderState
+        {
+            /// <summary>The escort order the bot had before (null: none).</summary>
+            public AIObjectiveEscort Escort;
+            /// <summary>Minds turned vanilla's line off: ours answers in the postfix.</summary>
+            public bool Ack;
+        }
+
+        /// <summary>
+        /// 2.22.2 M4 (SPEC-2.22.2 §4 M4, "OrderHook"): the one prefix of AIObjectiveManager.SetOrder(Order, bool)
+        /// (ds_all.cs 87511 @ v1.15.40.0). Escort (normal priority) and Minds (Last) patched it; Harmony ran Escort's prefix
+        /// first, then Minds' (its speak=false), and the postfixes in the same order. So does this.
+        /// </summary>
+        public static void SetOrderPrefix(AIObjectiveManager __instance, Character ___character, ref bool speak, out OrderState __state)
+        {
+            EscortBefore(__instance, out __state.Escort);
+            Minds.SetOrderPrefix(__instance, ___character, ref speak, out __state.Ack);
+        }
+
+        /// <summary>
+        /// The order hook's postfix: the dismissal check, then the in-character answer, then the event (OrderChanged, the bot's
+        /// id and room) that marks the board's orders dirty.
+        /// </summary>
+        public static void SetOrderPostfix(AIObjectiveManager __instance, Character ___character, Order order, AIObjective __result, OrderState __state)
+        {
+            EscortAfter(__instance, ___character, __state.Escort);
+            Minds.SetOrderPostfix(__instance, ___character, order, __result, __state.Ack);
+            if (___character != null && Config.IsAuthority) { ShipEvents.Publish(ShipEventKind.OrderChanged, ___character.ID, ___character.CurrentHull?.ID ?? 0); }
+        }
+
         /// <summary>Before the bot's orders change: the escort order it has now (to tell a dismissal afterwards).</summary>
-        public static void SetOrderPrefix(AIObjectiveManager __instance, out AIObjectiveEscort __state)
+        private static void EscortBefore(AIObjectiveManager __instance, out AIObjectiveEscort __state)
         {
             __state = null;
             try
@@ -154,7 +185,7 @@ namespace CrewWorkPriorities
         /// doesn't leave a wreck or ruin, so it stood there for minutes (2.20.5: 2 and 6 minutes, at 20 % air). Never from
         /// our own shuttle or drone out on a trip (<see cref="IsOwnVessel"/>): it would swim off mid-trip.
         /// </summary>
-        public static void SetOrderPostfix(AIObjectiveManager __instance, Character ___character, AIObjectiveEscort __state)
+        private static void EscortAfter(AIObjectiveManager __instance, Character ___character, AIObjectiveEscort __state)
         {
             try
             {

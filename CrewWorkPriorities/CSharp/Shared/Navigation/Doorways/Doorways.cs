@@ -54,7 +54,7 @@ namespace CrewWorkPriorities
                     args: new[] { typeof(Character), typeof(bool), typeof(bool), typeof(bool) });
                 p.Patch(typeof(IndoorsSteeringManager), "CheckDoorsInPath", typeof(Doorways),
                     prefix: nameof(CheckDoorsPrefix), postfix: nameof(CheckDoorsPostfix), args: Type.EmptyTypes);
-                p.Patch(typeof(HumanAIController), nameof(HumanAIController.Update), typeof(Doorways), postfix: nameof(BotUpdatePostfix), args: new[] { typeof(float) });
+                // 2.22.2 M4: closing behind runs inside FireSafety.BotUpdatePostfix (the one HumanAIController.Update postfix), third.
             }
         };
 

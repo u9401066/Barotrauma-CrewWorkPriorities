@@ -1,4 +1,5 @@
 using Barotrauma;
+using Barotrauma.Networking;
 using System;
 using System.Linq;
 
@@ -33,11 +34,23 @@ namespace CrewWorkPriorities
         internal static Func<string, bool> Replaced = id => false;
 
         /// <summary>
-        /// Character.Speak prefix: a vanilla line on the crew-wide list goes out once for everyone ("X's injuries are
-        /// minor" from every bot in turn otherwise); a quiet line once per prefix and hold for the whole crew; our own
-        /// lines and anything else pass.
+        /// 2.22.2 M4 (SPEC-2.22.2 §4 M4, "SpeechGate"): the one prefix of Character.Speak (ds_all.cs 7805 @ v1.15.40.0).
+        /// Awareness (normal priority) and this module (Last) patched it; HarmonyX ran Awareness's report gaps first and this
+        /// hold second, both every time (all prefixes run, the results ANDed), and so does this. The saying/sending flags
+        /// each part reads are untouched.
         /// </summary>
-        public static bool VanillaSpeakPrefix(Character __instance, string message, Identifier identifier)
+        public static bool VanillaSpeakPrefix(Character __instance, string message, ChatMessageType? messageType, Identifier identifier)
+        {
+            bool gaps = Awareness.SpeakPrefix(__instance, message, messageType);
+            bool hold = VanillaLineHold(__instance, message, identifier);
+            return gaps && hold;
+        }
+
+        /// <summary>
+        /// A vanilla line on the crew-wide list goes out once for everyone ("X's injuries are minor" from every bot in turn
+        /// otherwise); a quiet line once per prefix and hold for the whole crew; our own lines and anything else pass.
+        /// </summary>
+        private static bool VanillaLineHold(Character __instance, string message, Identifier identifier)
         {
             try
             {

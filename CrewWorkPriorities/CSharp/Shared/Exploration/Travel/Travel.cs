@@ -107,10 +107,22 @@ namespace CrewWorkPriorities
         public static string Summary() => $"沉船、遺跡裡的移動：先離開再去 {leaves} 次｜沿走過的路跟上 {trails} 次（開門 {doorsOpened}，其中從外面 {outsideOpened}）｜{LocalPath.Summary()}";
 
         /// <summary>
-        /// AIObjectiveGoTo.Act prefix: the go-to of a managed bot is CWP's to steer this frame (false) or vanilla's (true).
-        /// Whenever CWP steers it is noted, so vanilla's "can't get there" line stays quiet meanwhile (<see cref="Steering"/>).
+        /// 2.22.2 M4 (SPEC-2.22.2 §4 M4): the one prefix of AIObjectiveGoTo.Act(float). Travel and Scooters patched it at the
+        /// same priority, Travel registered first; HarmonyX ran both every frame (all prefixes run, the results ANDed) and so
+        /// does this: the site steering, then the scooter choice (which never skips the original).
         /// </summary>
-        public static bool GoToActPrefix(AIObjectiveGoTo __instance, float deltaTime)
+        public static bool GoToActPrefix(AIObjectiveGoTo __instance, float deltaTime, ref bool ___useScooter, ref float ___checkScooterTimer)
+        {
+            bool runOriginal = SiteSteer(__instance, deltaTime);
+            Scooters.GoToPrefix(__instance, ref ___useScooter, ref ___checkScooterTimer);
+            return runOriginal;
+        }
+
+        /// <summary>
+        /// The go-to of a managed bot is CWP's to steer this frame (false) or vanilla's (true). Whenever CWP steers it is
+        /// noted, so vanilla's "can't get there" line stays quiet meanwhile (<see cref="Steering"/>).
+        /// </summary>
+        private static bool SiteSteer(AIObjectiveGoTo __instance, float deltaTime)
         {
             try
             {

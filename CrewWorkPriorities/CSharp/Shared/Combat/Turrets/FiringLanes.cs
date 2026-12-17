@@ -30,7 +30,7 @@ namespace CrewWorkPriorities
                 // The one place every turret shot goes through on the server, a player's through the periscope's trigger
                 // signal and a bot's through its held Shoot key (Turret.ReceiveSignal "trigger_in" → TryLaunch).
                 p.Patch(typeof(Turret), "TryLaunch", typeof(FiringLanes), prefix: nameof(TryLaunchPrefix));
-                p.Patch(typeof(IndoorsSteeringManager), nameof(IndoorsSteeringManager.GetNodePenalty), typeof(FiringLanes), postfix: nameof(NodePenaltyPostfix));
+                // 2.22.2 M4: the lane cost runs second inside SuitRun.PathCostPostfix (one GetNodePenalty postfix).
             }
         };
 
@@ -300,9 +300,9 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// IndoorsSteeringManager.GetNodePenalty: a managed bot's path avoids outside nodes in a lane (as dear as vanilla's
-        /// lethal pressure, so any other way round is taken; with none, it still goes).
+        /// lethal pressure, so any other way round is taken; with none, it still goes). 2.22.2 M4: called by SuitRun.PathCostPostfix.
         /// </summary>
-        public static void NodePenaltyPostfix(IndoorsSteeringManager __instance, PathNode nextNode, ref float? __result)
+        internal static void NodePenaltyPostfix(IndoorsSteeringManager __instance, PathNode nextNode, ref float? __result)
         {
             if (!__result.HasValue || lanes.Count == 0 || !Fixes.MuzzleLanes.On) { return; }
             try

@@ -155,6 +155,12 @@ namespace CrewWorkPriorities
         private static float NearestEdge(FireSource f, float from) => MathHelper.Clamp(from, f.WorldPosition.X, f.WorldPosition.X + f.Size.X);
 
         /// <summary>
+        /// 2.22.2 M4 (SPEC-2.22.2 §4 M4): the postfix of the one AIObjectiveExtinguishFire.Act patch. FireFighting patched the
+        /// method with this postfix of its own; it only tunes the extinguisher search and runs as before, after the original.
+        /// </summary>
+        public static void ExtinguishActPostfix(AIObjectiveExtinguishFire __instance) => FireFighting.ExtinguishActPostfix(__instance);
+
+        /// <summary>
         /// Managed bots with an extinguisher in hand, on the fire's floor: walk to the spray spot (back out if inside the
         /// flames' reach) and spray the nearest edge from there. Vanilla's go-to towards the left edge is removed first:
         /// it runs alongside Act (ConcurrentObjectives) and would take the bot into the fire.

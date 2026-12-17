@@ -27,9 +27,9 @@ namespace CrewWorkPriorities
             Sections = new[] { new SettingsSection("SuitRun", Settings.Load) },
             Patches = p =>
             {
-                // FireSafety's and RearAid's postfixes on the same getter: each only ever sets true.
-                p.Patch(typeof(AIObjective), "get_IgnoreUnsafeHulls", typeof(SuitRun), postfix: nameof(IgnoreUnsafePostfix));
-                p.Patch(typeof(IndoorsSteeringManager), nameof(IndoorsSteeringManager.GetNodePenalty), typeof(SuitRun), postfix: nameof(NodePenaltyPostfix));
+                // 2.22.2 M4: the unsafe-room exemption runs inside FireSafety.ReactorIgnoreUnsafePostfix (one postfix on the getter);
+                // the one GetNodePenalty postfix is here (PathCostPostfix, SuitRun.PathCost.cs).
+                p.Patch(typeof(IndoorsSteeringManager), nameof(IndoorsSteeringManager.GetNodePenalty), typeof(SuitRun), postfix: nameof(PathCostPostfix));
             }
         };
 
@@ -234,7 +234,7 @@ namespace CrewWorkPriorities
         /// checked the way against the pressure itself, so it isn't stopped by that. Not with intruders aboard: the rule
         /// also keeps bots out of their rooms, which the run's way doesn't know of on vanilla's path.
         /// </summary>
-        public static void IgnoreUnsafePostfix(AIObjective __instance, ref bool __result)
+        internal static void IgnoreUnsafePostfix(AIObjective __instance, ref bool __result)
         {
             if (__result || plans.Count == 0 || __instance is not AIObjectiveFindDivingGear) { return; }
             try
@@ -246,9 +246,9 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// IndoorsSteeringManager.GetNodePenalty: a bot the run decides for goes round a crushing room when there is another
-        /// way (<see cref="PressurePenalty"/>; vanilla adds only 1000 for any full room).
+        /// way (<see cref="PressurePenalty"/>; vanilla adds only 1000 for any full room). 2.22.2 M4: called by <see cref="PathCostPostfix"/>.
         /// </summary>
-        public static void NodePenaltyPostfix(IndoorsSteeringManager __instance, PathNode nextNode, ref float? __result)
+        internal static void NodePenaltyPostfix(IndoorsSteeringManager __instance, PathNode nextNode, ref float? __result)
         {
             if (!__result.HasValue || plans.Count == 0 || !Settings.Avoid) { return; }
             try

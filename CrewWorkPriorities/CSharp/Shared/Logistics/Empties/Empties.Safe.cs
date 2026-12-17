@@ -143,7 +143,7 @@ namespace CrewWorkPriorities
             else if (!MachineYields(item, machine.Item)) { why = "拆了也拿不到東西"; }
             if (why == null)
             {
-                machine.SetActive(true, bot, createNetworkEvent: true);
+                ItemLedger.Deconstruct(machine, bot, "空容器拆解"); // 2.22.2 (ADDENDUM §11.3): through the item-removal ledger.
                 if (machine.IsActive) { return true; }
                 why = "拆解機啟動不了（沒電？）";
             }

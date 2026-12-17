@@ -19,7 +19,7 @@ namespace CrewWorkPriorities
         internal static int Acks => acks;
 
         /// <summary>Before the order is set: our line will answer it (vanilla's is turned off) when it can be said now.</summary>
-        public static void SetOrderPrefix(AIObjectiveManager __instance, Character ___character, ref bool speak, out bool __state)
+        internal static void SetOrderPrefix(AIObjectiveManager __instance, Character ___character, ref bool speak, out bool __state)
         {
             __state = false;
             try
@@ -35,7 +35,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>After the order is set: vanilla's condition for its line, then our line (or vanilla's when ours can't be said).</summary>
-        public static void SetOrderPostfix(AIObjectiveManager __instance, Character ___character, Order order, AIObjective __result, bool __state)
+        internal static void SetOrderPostfix(AIObjectiveManager __instance, Character ___character, Order order, AIObjective __result, bool __state)
         {
             if (!__state) { return; }
             var bot = ___character;

@@ -25,10 +25,8 @@ namespace CrewWorkPriorities
             Sections = new[] { new SettingsSection("FireTeam", Settings.Load) },
             Patches = p =>
             {
-                p.Patch(typeof(AIObjectiveExtinguishFire), "Act", typeof(FireFighting), postfix: nameof(ExtinguishActPostfix));
-                // Holding on to the extinguisher while a fire is known (DivingGear's prefix on the same method is about suits).
-                p.Patch(typeof(HumanAIController), nameof(HumanAIController.UnequipUnnecessaryItems), typeof(FireFighting),
-                    prefix: nameof(KeepExtinguisherPrefix), postfix: nameof(KeepExtinguisherPostfix));
+                // 2.22.2 M4: the extinguisher choice is the postfix of FireSafety's one AIObjectiveExtinguishFire.Act patch, and
+                // holding on to the extinguisher while a fire is known runs inside DivingGear's one UnequipUnnecessaryItems patch.
             }
         };
 
@@ -297,7 +295,7 @@ namespace CrewWorkPriorities
         /// team stood down at the verdict put theirs away while the engine room burned on. A managed bot on its own sub holding
         /// a working one keeps it while it knows of a fire (only the extinguisher is held back: vanilla still handles suits).
         /// </summary>
-        public static void KeepExtinguisherPrefix(HumanAIController __instance, out List<Item> __state)
+        internal static void KeepExtinguisherPrefix(HumanAIController __instance, out List<Item> __state)
         {
             __state = null;
             try
@@ -313,7 +311,8 @@ namespace CrewWorkPriorities
             catch (Exception e) { ModLog.Error("UnequipUnnecessaryItems (extinguisher)", e); }
         }
 
-        public static void KeepExtinguisherPostfix(List<Item> __state)
+        /// <summary>The held extinguishers may be stowed again (2.22.2 M4: called by DivingGear.UnequipPostfix, also when the original was skipped).</summary>
+        internal static void KeepExtinguisherPostfix(List<Item> __state)
         {
             if (__state == null) { return; }
             foreach (var item in __state) { item.UnequipAutomatically = true; }
@@ -326,7 +325,7 @@ namespace CrewWorkPriorities
         /// Vanilla grabs the extinguisher nearest the bot, even one the opposite way from the fire. Managed bots weigh
         /// the distance to the fire too, so they take the one on the way.
         /// </summary>
-        public static void ExtinguishActPostfix(AIObjectiveExtinguishFire __instance)
+        internal static void ExtinguishActPostfix(AIObjectiveExtinguishFire __instance)
         {
             try
             {

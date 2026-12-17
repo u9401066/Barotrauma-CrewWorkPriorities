@@ -27,7 +27,7 @@ namespace CrewWorkPriorities
                 // Vanilla reports (bot or player order) spread knowledge like a radio call.
                 p.Patch(typeof(HumanAIController), nameof(HumanAIController.ReportProblem), typeof(Awareness), postfix: nameof(ReportProblemPostfix));
                 p.Patch(typeof(CrewManager), nameof(CrewManager.AddOrder), typeof(Awareness), postfix: nameof(AddOrderPostfix));
-                p.Patch(typeof(Character), nameof(Character.Speak), typeof(Awareness), prefix: nameof(SpeakPrefix));
+                // 2.22.2 M4: the report gaps run first inside Speech.VanillaSpeakPrefix (the one Character.Speak prefix).
             }
         };
 
