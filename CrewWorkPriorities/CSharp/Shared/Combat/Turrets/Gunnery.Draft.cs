@@ -117,13 +117,18 @@ namespace CrewWorkPriorities
         /// <summary>
         /// May be drafted with the Gun kind on: 2.20.7's test (<see cref="Draftable"/>) and the roster's (a Life or Ship
         /// lease, a tether, a reflex, unfit), and not holding the damage-control standby (<paramref name="reserveOk"/>: unless
-        /// the planner is short of hands, see PlanPosts). The site name is the roster's record.
+        /// the planner is short of hands, see PlanPosts). The site name is the roster's record. 2.21.3: the roster is asked
+        /// only for a bot the whole old test lets go (the answer is false otherwise, as before) and compared with the part of
+        /// the old test its need asks too (<see cref="Common"/>), as Dispatch.CanTake does; the busy test (<see cref="Busy"/>,
+        /// no threshold in GunNeed by design) stays the site's extra. Passing the whole old test made every bot busy above the
+        /// combat priority (Hal Planck on a 59.5 armoury trip, 2.21.3 run) an unexplained "與舊判斷不一致" although the planner
+        /// never took it.
         /// </summary>
         private static bool BoardFree(Character c, string site, bool reserveOk = false)
         {
             bool legacy = Draftable(c);
             // Also asked outside the planner's Guard (CanMan, from cover): a failing board read counts a strike and gives 2.20.7's answer.
-            try { return Roster.Free(c, GunNeed(null), site, legacy) && legacy && (reserveOk || !HoldsReserve(c)) && !float.IsPositiveInfinity(LeaseSeconds(Leases.Of(c))); }
+            try { return legacy && Roster.Free(c, GunNeed(null), site, Common(c)) && (reserveOk || !HoldsReserve(c)) && !float.IsPositiveInfinity(LeaseSeconds(Leases.Of(c))); }
             catch (Exception e) { WorkBoard.Strike(WorkKind.Gun, e); return legacy; }
         }
 

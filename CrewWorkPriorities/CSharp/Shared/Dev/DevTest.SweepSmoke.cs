@@ -100,13 +100,27 @@ namespace CrewWorkPriorities
             var noLease = new List<string>();
             var stale = new List<string>();
             var players = new List<string>();
-            int refused = 0;
+            int refused = 0, ending = 0;
             foreach (var row in rows)
             {
                 string who = $"{row.Label}（{row.Bot?.Name ?? "?"}，{row.Key}）";
                 if (row.Bot == null || !Config.IsManagedBot(row.Bot)) { players.Add(who); }
                 if (row.Refused != null) { refused++; }
-                if (row.Held && row.Refused == null && (row.Lease == null || !live.Contains(row.Lease))) { noLease.Add($"{who}：還在做卻沒有租約"); }
+                // A lease that ended (expired, or released by the board going off) queues the owner's end callback for the
+                // holder's next sort (Leases.End → WorkBoard.Queue → RosterSweep.Ended, which forgets the job or marks it
+                // refused). Until it runs the job still points at the ended lease: that is the end in progress, not a job
+                // without a lease, for the same slack as a finished job's release below.
+                if (row.Held && row.Refused == null && row.Lease != null && !row.Lease.Live && now - row.Lease.EndedAt <= 10.0)
+                {
+                    ending++;
+                    continue;
+                }
+                if (row.Held && row.Refused == null && (row.Lease == null || !live.Contains(row.Lease)))
+                {
+                    noLease.Add(row.Lease != null && !row.Lease.Live
+                        ? $"{who}：租約 {now - row.Lease.EndedAt:0} 秒前就結束了，差事的收尾一直沒跑"
+                        : $"{who}：還在做卻沒有租約");
+                }
                 // The release of a finished job is queued to the next safe point: a few seconds of slack.
                 if (!row.Held && row.Lease != null && live.Contains(row.Lease) && now - (double.IsNaN(row.Cleared) ? row.Since : row.Cleared) > 10.0)
                 {
@@ -124,7 +138,7 @@ namespace CrewWorkPriorities
                     stale.Add($"{lease.Key}（{lease.Bot?.Name}）：有租約，但沒有對應還在的差事");
                 }
             }
-            Check($"差事租約：每件還在做的差事都有租約（{rows.Count} 件，{refused} 件被拒並照 2.20.7）", noLease.Count == 0, Few(noLease));
+            Check($"差事租約：每件還在做的差事都有租約（{rows.Count} 件，{refused} 件被拒並照 2.20.7，{ending} 件租約剛結束、收尾排隊中）", noLease.Count == 0, Few(noLease));
             Check($"差事租約：每個差事租約都對應一件還在做的差事（{live.Count} 個）", stale.Count == 0, Few(stale));
             Check("差事租約：沒有一件差事派給玩家", players.Count == 0, Few(players));
         }

@@ -22,12 +22,30 @@ namespace CrewWorkPriorities
             BoardFeedChecks(now);
             BoardConsoleChecks();
             Check("工作板：決策步驟從沒改到 bot 的工作清單", WorkBoard.Mutations == 0, $"{WorkBoard.Mutations} 拍改到了（重入 {WorkBoard.Reentries} 次）");
-            var slot = Perf.Of(WorkBoard.PerfTick);
-            double ms = slot.Calls == 0 ? 0 : slot.Ticks * 1000.0 / System.Diagnostics.Stopwatch.Frequency / slot.Calls;
-            bool slowOk = WorkBoard.SlowTicks <= Math.Max(2, WorkBoard.Ticks / 100);
-            Check("工作板：每拍平均 ≤ 0.5 毫秒，超過 2 毫秒的拍數 ≤ 1%", ms <= 0.5 && slowOk,
-                $"平均 {ms:0.000} 毫秒（{slot.Calls} 拍）、超過 2 毫秒 {WorkBoard.SlowTicks} 拍、上一拍 {WorkBoard.LastTickMs:0.00} 毫秒");
+            BoardPerfCheck();
             if (Invasive) { BoardInvasive(); }
+        }
+
+        /// <summary>
+        /// The tick's cost after Perf's warm-up, the average and the slow ticks over the same span (the round's first tick
+        /// builds the chart and runs every board path for the first time: 61 ms in the 2.21.3 run, while the 39 ticks after
+        /// the warm-up averaged 0.394 ms); the slowest tick names its slowest part. Not measured yet during the warm-up.
+        /// </summary>
+        private static void BoardPerfCheck()
+        {
+            if (!Perf.Warm)
+            {
+                if (!liveRun) { Log("  工作板效能：開局 20 秒內還在暖機（第一次建海圖、第一次跑），等暖機後的 cwp_board check 再量"); }
+                return;
+            }
+            var slot = Perf.Of(WorkBoard.PerfTick);
+            double perTick = 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+            double ms = slot.Calls == 0 ? 0 : slot.Ticks * perTick / slot.Calls;
+            bool slowOk = WorkBoard.SlowTicks <= Math.Max(2, slot.Calls / 100);
+            string worst = slot.MaxPart != null ? $"，最慢的子項「{slot.MaxPart.Name}」 {slot.MaxPartTicks * perTick:0.00} 毫秒" : "";
+            Check("工作板：每拍平均 ≤ 0.5 毫秒，超過 2 毫秒的拍數 ≤ 1%", ms <= 0.5 && slowOk,
+                $"暖機後平均 {ms:0.000} 毫秒（{slot.Calls} 拍）、超過 2 毫秒 {WorkBoard.SlowTicks} 拍、最慢一拍 {slot.MaxTicks * perTick:0.00} 毫秒" +
+                $"（開局後 {Math.Max(0.0, slot.MaxAt - WorldState.RoundStart):0} 秒{worst}）、上一拍 {WorkBoard.LastTickMs:0.00} 毫秒");
         }
 
         /// <summary>Every lease: a managed living holder on the roster, its objective alive or within its park window; one exclusive and one tether per bot; never a player.</summary>
