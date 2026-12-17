@@ -81,7 +81,8 @@ namespace CrewWorkPriorities
         {
             foreach (var pair in manager.DelayedObjectives.ToList())
             {
-                if (!OrderPrefab.Prefabs.ContainsKey(pair.Key.Identifier)) { continue; }
+                // 2.22.2 (K4, SPEC §2.7): a CWP objective carrying a crew-list label is no job objective of vanilla's.
+                if (Executor.CwpOwned(pair.Key) || !OrderPrefab.Prefabs.ContainsKey(pair.Key.Identifier)) { continue; }
                 CoroutineManager.StopCoroutines(pair.Value);
                 manager.DelayedObjectives.Remove(pair.Key);
             }
@@ -160,7 +161,8 @@ namespace CrewWorkPriorities
 
         private static AIObjective FindExisting(AIObjectiveManager manager, TaskEntry entry)
         {
-            var match = manager.Objectives.FirstOrDefault(entry.Matches);
+            // 2.22.2 (K4, SPEC §2.7): a CWP objective labelled with an order's identifier (an actuated pump: "pumpwater") isn't the profile's task.
+            var match = manager.Objectives.FirstOrDefault(o => entry.Matches(o) && !Executor.CwpOwned(o));
             if (match != null) { return match; }
             match = manager.DelayedObjectives.Keys.FirstOrDefault(entry.Matches);
             if (match != null) { return match; }

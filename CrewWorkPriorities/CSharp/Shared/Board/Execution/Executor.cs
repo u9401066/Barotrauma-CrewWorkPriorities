@@ -26,8 +26,8 @@ namespace CrewWorkPriorities
         /// <summary>At or above this the ruled value is left alone (vanilla's lowest order priority).</summary>
         public const float Untouchable = 60f;
 
-        /// <summary>The kinds' specs.</summary>
-        private static readonly Dictionary<WorkKind, KindSpec> specs = new Dictionary<WorkKind, KindSpec>();
+        /// <summary>The kinds' specs, the last defined first (2.22.2: a kind may have several, each with its own When).</summary>
+        private static readonly Dictionary<WorkKind, List<KindSpec>> specs = new Dictionary<WorkKind, List<KindSpec>>();
         /// <summary>Default specs of kinds nobody defined (made once, so <see cref="Spec"/> never allocates on the hot path).</summary>
         private static readonly Dictionary<WorkKind, KindSpec> defaults = new Dictionary<WorkKind, KindSpec>();
         /// <summary>Each bound objective's leases (one objective may carry several).</summary>
@@ -41,20 +41,63 @@ namespace CrewWorkPriorities
         /// <summary>The executor's time (inside the priorities slot).</summary>
         private static Perf.Slot perf;
 
-        /// <summary>Registers a kind's spec (App/BoardKinds.cs, once at start-up; a later call replaces it).</summary>
+        /// <summary>
+        /// Registers a kind's spec (App/BoardKinds.cs, once at start-up). A spec without When replaces the kind's other specs
+        /// without When; one with When is asked before the earlier ones (2.22.2: the damage board's and M5's DamageDuty specs
+        /// beside 2.21.1's claim spec). A spec with an Act runs its grant through the actuator first (SPEC-2.22.2 §2.7): its own
+        /// OnGrant runs only when the actuator doesn't start it (no Act now, or the kind fell back to the old path).
+        /// </summary>
         public static void Define(KindSpec spec)
         {
-            if (spec != null) { specs[spec.Kind] = spec; }
+            if (spec == null) { return; }
+            if (spec.Act != null)
+            {
+                var own = spec.OnGrant;
+                spec.OnGrant = lease =>
+                {
+                    if (!Actuator.Start(lease, (lease?.Bot?.AIController as HumanAIController)?.ObjectiveManager)) { own?.Invoke(lease); }
+                };
+                var ownEnd = spec.OnEnd;
+                spec.OnEnd = (lease, end, why) =>
+                {
+                    Actuator.Ended(lease, end, why);
+                    ownEnd?.Invoke(lease, end, why);
+                };
+            }
+            if (!specs.TryGetValue(spec.Kind, out var list)) { specs[spec.Kind] = list = new List<KindSpec>(1); }
+            if (spec.When == null) { list.RemoveAll(s => s.When == null); }
+            list.Insert(0, spec);
         }
 
-        /// <summary>The kind's spec (a default one when nothing was defined).</summary>
+        /// <summary>The kind's spec: the first defined one whose When holds (a default one when none does).</summary>
         public static KindSpec Spec(WorkKind kind)
         {
-            // A spec with its own switch (2.21.1 4a: the claims') holds only while the switch is on; off: the default spec.
-            if (specs.TryGetValue(kind, out var s) && (s.When == null || s.When())) { return s; }
-            if (!defaults.TryGetValue(kind, out s)) { defaults[kind] = s = new KindSpec(kind); }
-            return s;
+            // A spec with its own switch (2.21.1 4a: the claims') holds only while the switch is on; off: the next, else the default spec.
+            if (specs.TryGetValue(kind, out var list))
+            {
+                for (int i = 0; i < list.Count; i++)
+                {
+                    var s = list[i];
+                    if (s.When == null || s.When()) { return s; }
+                }
+            }
+            if (!defaults.TryGetValue(kind, out var d)) { defaults[kind] = d = new KindSpec(kind); }
+            return d;
         }
+
+        /// <summary>
+        /// 2.22.2 (SPEC §2.7): the objective is CWP's own: the actuator runs it, a CWP trip registers it (<see cref="Owned"/>,
+        /// App connects Managed), or its type is in this mod. PriorityRules.Rank and TaskSpawner skip it before they look for a
+        /// profile task by its identifier (a labelled CWP objective is never ranked or counted as one).
+        /// </summary>
+        public static bool CwpOwned(AIObjective objective) =>
+            objective != null && (Actuator.Owns(objective) || (Owned != null && Owned(objective)) || objective.GetType().Assembly == OwnAssembly);
+
+        /// <summary>A CWP trip's objective (App connects Managed.TryGet; Board can't name Work).</summary>
+        internal static Func<AIObjective, bool> Owned;
+
+        /// <summary>This mod's assembly (CwpOwned's type test).</summary>
+        private static readonly System.Reflection.Assembly OwnAssembly = typeof(Executor).Assembly;
 
         /// <summary>
         /// The board's adjustment of a managed bot's objective after the 2.20.7 rules: <paramref name="vanilla"/> is vanilla's

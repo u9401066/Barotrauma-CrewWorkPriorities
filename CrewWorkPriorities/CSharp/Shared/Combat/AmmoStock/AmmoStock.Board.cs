@@ -1,0 +1,154 @@
+// 2.22.2 (K4, ADDENDUM §3.4): the BoardJobs pilot's ammo half. With <BoardFixes jobs> on (and the Job kind on the board), a
+// turret loader whose box is spent (or whose slot is empty) is a board job, not the keeper's pick: one offer per loader,
+// each bot appraised with its nearest fitting full box (the bundle: walk to the box, then to the loader; the pickup is
+// chosen per bot and reserved only at grant, APPROX A9), and the grant runs AIObjectiveStockMove through the actuator.
+// Off: AmmoStock.Swap picks the bot and the box as on the base. The keeper's other work (top-ups, merges, making boxes,
+// shelving, scrapping) stays its own.
+using Barotrauma;
+using Barotrauma.Items.Components;
+using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>The ammo keeper's swaps as board jobs (ADDENDUM §3.4, the BoardJobs pilot).</summary>
+    internal static partial class AmmoStock
+    {
+        /// <summary>The report group of the pilot's jobs.</summary>
+        internal const string LoadGroup = "裝填";
+        /// <summary>The box each live swap lease went for (two bots never fetch the same one).</summary>
+        private static readonly Dictionary<BoardLease, Item> picked = new Dictionary<BoardLease, Item>();
+
+        /// <summary>The swaps go through the board now (the pilot's switch and the keeper's own top-up setting).</summary>
+        private static bool OnBoard => Settings.Enabled && Settings.TopUp && BoardJobs.On;
+
+        /// <summary>
+        /// Once a second (BoardJobs.Sources, App): every loader with a spent or empty slot and a full spare that fits is a job,
+        /// in the keeper's own peace gate (no battle, no boarders, no damage control). After a battle the checklist raises it
+        /// (<see cref="PostBattle.Points"/>).
+        /// </summary>
+        internal static void PublishJobs(double now)
+        {
+            if (!OnBoard || !WorldState.Holds(Cond.Peace) || WorldState.Boarded || DamageControl.Active) { return; }
+            float bonus = PostBattle.Points();
+            foreach (var kind in kinds)
+            {
+                foreach (var loader in kind.Loaders)
+                {
+                    if (loader.Item.Removed || loader.Item.Condition <= 0f || Cooling(loader.Item) || NeedySlot(loader) < 0 || Spare(kind, loader, null) == null) { continue; }
+                    var key = new WorkKey(WorkKind.Job, loader.Item.ID, (int)ErrandSource.AmmoKeeper);
+                    float value = LeaseRules.ClassValue(WorkClass.Support);
+                    var offer = new WorkOffer(key, $"彈藥：{kind.Name} 換箱", "AmmoStock", value, siteHull: loader.Item.CurrentHull?.ID ?? 0, cls: WorkClass.Support,
+                        needs: WorkNeeds.None, ttl: 3f, stake: bonus > 0f ? new Stake(Layer.Rest, 0f, 0f, Weights.Default.DefaultWork, points: value + bonus) : null);
+                    var k = kind;
+                    var l = loader;
+                    BoardJobs.Publish(new BoardJob
+                    {
+                        Offer = offer,
+                        Appraise = (bot, o) => AppraiseSwap(bot, k, l),
+                        Act = lease => ActSwap(lease, k, l),
+                        Wanted = () => OnBoard && !l.Item.Removed && NeedySlot(l) >= 0,
+                        Ended = (lease, end, why) => SwapEnded(lease, l, end, why),
+                        Group = LoadGroup,
+                    });
+                }
+            }
+        }
+
+        /// <summary>The post-battle checklist's "裝填 d": loaders with a spent or empty slot now.</summary>
+        internal static int NeedyLoaders()
+        {
+            int n = 0;
+            foreach (var kind in kinds)
+            {
+                foreach (var loader in kind.Loaders)
+                {
+                    if (!loader.Item.Removed && loader.Item.Condition > 0f && NeedySlot(loader) >= 0) { n++; }
+                }
+            }
+            return n;
+        }
+
+        /// <summary>The loader's first slot that is empty or below the gunners' low-ammo share (-1: none).</summary>
+        private static int NeedySlot(ItemContainer loader)
+        {
+            for (int i = 0; i < loader.Capacity; i++)
+            {
+                var current = loader.Inventory.GetItemAt(i);
+                if (current == null || current.ConditionPercentage < Gunnery.Settings.LowAmmo) { return i; }
+            }
+            return -1;
+        }
+
+        /// <summary>The full spare (as Swap takes it) nearest to <paramref name="bot"/> (any when null), not one another swap went for.</summary>
+        private static Item Spare(Kind kind, ItemContainer loader, Character bot)
+        {
+            int slot = NeedySlot(loader);
+            if (slot < 0) { return null; }
+            var current = loader.Inventory.GetItemAt(slot);
+            Item best = null;
+            float bestDistance = float.PositiveInfinity;
+            foreach (var box in kind.Stored)
+            {
+                if (box.ConditionPercentage < FreshShare || !Free(box, bot) || picked.ContainsValue(box)) { continue; }
+                if (!(current == null ? loader.CanBeContained(box, slot) : loader.CanBeContained(box))) { continue; }
+                float distance = bot == null ? 0f : Distance(bot, box);
+                if (distance >= bestDistance && best != null) { continue; }
+                best = box;
+                bestDistance = distance;
+            }
+            return best;
+        }
+
+        /// <summary>One bot's cell: its nearest spare (the pickup), the walk there and on to the loader (the chart; APPROX: room to room).</summary>
+        private static Appraisal AppraiseSwap(Character bot, Kind kind, ItemContainer loader)
+        {
+            if (!WorldState.IsAboard(bot, Submarine.MainSub)) { return Appraisal.Blocked("不在船上"); }
+            var box = Spare(kind, loader, bot);
+            if (box == null) { return Appraisal.Blocked("沒有可換的滿箱"); }
+            float toBox = box.CurrentHull is Hull boxHull ? HullChart.Seconds(bot, boxHull) : float.NaN;
+            float toLoader = box.CurrentHull is Hull from && loader.Item.CurrentHull is Hull to ? HullChart.Seconds(from, to) : float.NaN;
+            if (float.IsNaN(toBox) || float.IsNaN(toLoader) || float.IsInfinity(toBox + toLoader)) { return Appraisal.Blocked("走不到"); }
+            return new Appraisal(toBox + toLoader, false, 0f, default, 0f, 0f, pickup: box.ID);
+        }
+
+        /// <summary>The grant: the bot's spare, reserved now, carried into the loader by StockMove (the spent box taken out first, as Swap did).</summary>
+        private static Actuation ActSwap(BoardLease lease, Kind kind, ItemContainer loader)
+        {
+            var bot = lease.Bot;
+            var box = bot == null ? null : Spare(kind, loader, bot);
+            int slot = NeedySlot(loader);
+            if (box == null || slot < 0) { return null; }
+            lease.Pickup = box.ID;
+            picked[lease] = box;
+            var spent = loader.Inventory.GetItemAt(slot);
+            Log($"[CWP 彈藥庫存] {bot.Name}：{(spent == null ? $"把 {box.Name} 裝進{kind.Name}的空格" : $"把{kind.Name}裡剩 {spent.ConditionPercentage:0}% 的 {spent.Name} 換成 {box.ConditionPercentage:0}% 的")}（工作板）", Color.LightBlue);
+            return new Actuation
+            {
+                Label = LoadItems,
+                Make = (l, m) => new AIObjectiveStockMove(l.Bot, m, box, loader) { RemoveExisting = spent == null ? null : (Func<Item, bool>)(it => it == spent) },
+                Measure = l => box.IsOwnedBy(l.Bot) ? Percent - Distance(l.Bot, loader.Item) / Percent : -Distance(l.Bot, box) / Percent,
+                Done = l => loader.Inventory.Contains(box),
+                Abort = l => box.Removed ? $"{box.Name} 不見了" : box.GetRootInventoryOwner() is Character other && other != l.Bot ? $"{box.Name} 被別人拿走了" : null,
+            };
+        }
+
+        /// <summary>Measure scale of the swap (distance in hundreds of units; holding the box counts a full step ahead).</summary>
+        private const float Percent = 100f;
+
+        /// <summary>A swap's lease ended: the box is free again, and the keeper's log says how it went (a failure's cooldown is the failure memory's).</summary>
+        private static void SwapEnded(BoardLease lease, ItemContainer loader, LeaseEnd end, string why)
+        {
+            picked.TryGetValue(lease, out var box);
+            picked.Remove(lease);
+            if (box == null || lease.Bot == null) { return; }
+            bool done = loader.Inventory.Contains(box);
+            Log(done ? $"[CWP 彈藥庫存] {lease.Bot.Name}：{box.Name} 裝好了（工作板）" : $"[CWP 彈藥庫存] {lease.Bot.Name}：{box.Name} 沒裝成（{(string.IsNullOrEmpty(why) ? end.ToString() : why)}）",
+                done ? Color.LightGreen : Color.Orange);
+        }
+
+        /// <summary>Round start: forgets the reserved boxes.</summary>
+        private static void ResetBoard() => picked.Clear();
+    }
+}

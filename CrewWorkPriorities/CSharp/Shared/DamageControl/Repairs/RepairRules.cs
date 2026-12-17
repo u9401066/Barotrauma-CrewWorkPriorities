@@ -22,9 +22,7 @@ namespace CrewWorkPriorities
                 p.Patch(typeof(AIObjectiveRepairItem), "CheckObjectiveState", typeof(RepairRules), postfix: nameof(TriagePostfix));
                 // A repair ended before the device is whole (yielded, triage) keeps it reported for everyone.
                 p.Patch(typeof(AIObjectiveRepairItems), "OnObjectiveCompleted", typeof(RepairRules), prefix: nameof(RepairCompletedPrefix), args: new[] { typeof(AIObjective), typeof(Item) });
-                // 2.20.7's overhaul (RepairRules.Overhaul.cs): after the work priority rules, the repair job of a bot on an
-                // overhaul ranks in the overhaul's band while that is all it has.
-                p.Patch(typeof(AIObjective), nameof(AIObjective.CalculatePriority), typeof(RepairRules), postfix: nameof(OverhaulPriorityPostfix), priority: Patcher.Last);
+                // 2.22.2 (K4, SPEC M5): the overhaul's band postfix (patch 21) is gone: the overhaul runs through the actuator.
             }
         };
 
@@ -92,14 +90,12 @@ namespace CrewWorkPriorities
             try
             {
                 if (!Config.Enabled || !Config.IsAuthority) { return; }
-                // 2.20.7: the device this bot was given for an overhaul passes vanilla's "nearly full" check (and only that one).
-                if (!__result && OverhaulTarget(__instance, item)) { __result = true; }
+                // 2.22.2 (K4, SPEC M5): the overhaul no longer passes vanilla's "nearly full" check here (it runs through the actuator).
                 if (!__result) { return; }
                 var manager = __instance.objectiveManager;
                 if (manager == null || !Config.IsManagedBot(__instance.character) || manager.IsOrder(__instance)) { return; }
-                if (DamageControl.WaitsForPumps(item) || DamageControl.IsDeferred(item, __instance.character) || Dispatch.KeepsOffReactor(__instance.character, item) ||
-                    FireSafety.ShutIn(item.CurrentHull) || !Dispatch.MayRepairAt(__instance.character, item) ||
-                    Roster.TetherBlocks(__instance.character, item.CurrentHull)) { __result = false; }
+                if (DamageControl.IsDeferred(item, __instance.character) || Dispatch.KeepsOffReactor(__instance.character, item) || Denied(__instance.character, item, quiet: false) != null ||
+                    Actuator.Repairing(item, __instance.character)) { __result = false; }
             }
             catch (Exception e) { ModLog.Error("RepairItems.IsValidTarget", e); }
         }
@@ -155,6 +151,8 @@ namespace CrewWorkPriorities
             try
             {
                 if (!Config.Enabled || !Config.IsAuthority || __result <= 0f || __instance.Abandon) { return; }
+                // 2.22.2 (K4, SPEC M5): an actuated duty, the overhaul or a take-over ranks by its lease's band or its run's value.
+                if (Executor.CwpOwned(__instance)) { return; }
                 // A station repair or weld in hand the station gate no longer allows (2.20.6: the sub needs hands, a
                 // recall): released at once, as vanilla preempts.
                 if (Dispatch.StationDenied(__instance))
@@ -169,7 +167,8 @@ namespace CrewWorkPriorities
                     return;
                 }
                 bool active = DamageControl.Active;
-                if (!active && __instance is not AIObjectiveRepairItem) { return; }
+                // 2.22.2 (K4, SPEC M5): with the duties actuated the loops' own sub-objectives keep vanilla's order (the rings, A5/A6, off).
+                if (Dispatch.Actuated || (!active && __instance is not AIObjectiveRepairItem)) { return; }
                 var manager = __instance.objectiveManager;
                 var character = __instance.character;
                 if (manager == null || !Config.IsManagedBot(character)) { return; }
@@ -197,6 +196,27 @@ namespace CrewWorkPriorities
                 PriorityRules.Set(__instance, ref __result, InHand(__instance, character) ? Math.Max(__result, scaled) : scaled);
             }
             catch (Exception e) { ModLog.Error("DamageControl.GetPriority", e); }
+        }
+
+        /// <summary>
+        /// 2.22.2 (K4, SPEC M5): the repair filter above as one call (the actuated repair duty's abort, the damage board's cell):
+        /// true when the bot may repair <paramref name="item"/> now.
+        /// </summary>
+        internal static bool Allowed(Character bot, Item item) => Denied(bot, item, quiet: true) == null;
+
+        /// <summary>
+        /// Why the repair filter keeps the bot off the device now (null: it may): corroding under water until pumped out, in a
+        /// compartment shut in for its fire, the station gate, a tethered bot's leash. <paramref name="quiet"/>: the station
+        /// gate doesn't write its line.
+        /// </summary>
+        internal static string Denied(Character bot, Item item, bool quiet)
+        {
+            if (item == null || bot == null) { return "沒有裝置"; }
+            if (DamageControl.WaitsForPumps(item)) { return "泡在水裡，等抽乾"; }
+            if (FireSafety.ShutIn(item.CurrentHull)) { return "艙段因火封閉"; }
+            if (!Dispatch.MayRepairAt(bot, item, quiet)) { return "哨站不給修"; }
+            if (Roster.TetherBlocks(bot, item.CurrentHull)) { return "離崗位太遠"; }
+            return null;
         }
 
         private static bool InHand(AIObjective objective, Character character) =>

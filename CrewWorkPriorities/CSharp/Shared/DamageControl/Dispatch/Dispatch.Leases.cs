@@ -25,6 +25,13 @@ namespace CrewWorkPriorities
         private const double ClaimRefusedFor = 15.0;
         /// <summary>The same "player welding" line at most this often (seconds).</summary>
         private const double WeldNoteEvery = 30.0;
+        /// <summary>2.22.2 (damageboard): a duty offer's time to live; republished each second (as the claims' 3 s).</summary>
+        private const float DutyTtl = 3f;
+        /// <summary>
+        /// 2.22.2 (damageboard): seconds added to a cell the old pick would have ranked last (a medic at the leaks, a non-designated
+        /// hand at the reactor, a welder at the pumps, a device below vanilla's skill threshold); APPROX until K2's model reads the stakes.
+        /// </summary>
+        private const float PreferSeconds = 60f;
 
         /// <summary>The roster's part of who may be given a job (CanTake): able, at home, no order, fit, not on the fire team or a post, not on more important leased work.</summary>
         private static readonly FreeNeed DutyNeed = FreeNeed.Legacy(float.NaN, FreeClaims.Unfit | FreeClaims.FireTeam | FreeClaims.Post | FreeClaims.Leased,
@@ -120,6 +127,12 @@ namespace CrewWorkPriorities
         private static void SyncLeases()
         {
             if (!Config.IsAuthority) { return; }
+            // 2.22.2 (damageboard): the board grants the duties from Dispatch.Publish; the dispatch's own claims are let go.
+            if (BoardDecides)
+            {
+                if (book.Count > 0) { book.ReleaseAll(LeaseEnd.Reset, "損管任務交給工作板"); }
+                return;
+            }
             if (!WorkBoard.IsOn(WorkKind.DamageDuty) || !On)
             {
                 if (book.Count > 0) { book.ReleaseAll(On ? LeaseEnd.Reset : LeaseEnd.Done, On ? "損管任務不再登記租約" : "損管解除"); }

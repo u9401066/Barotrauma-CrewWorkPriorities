@@ -1,7 +1,8 @@
-// contract 2.22.2 C0 (SPEC-2.22.2-ADDENDUM §3.4). Owner after fan-out: K4 (the adapter and its pilot: the ammo keeper and the
-// recharge). Board layer: names no feature. The BoardJob shape is frozen after C0 (fields may be added at the end).
+// 2.22.2 K4 (SPEC-2.22.2-ADDENDUM §3.4; the BoardJob shape is C0's, frozen: fields may be added at the end). Board layer:
+// names no feature; the pilot's sources (the ammo keeper; the post-battle salvage) are connected by App/BoardKinds.cs.
 using Barotrauma;
 using System;
+using System.Collections.Generic;
 
 namespace CrewWorkPriorities
 {
@@ -21,15 +22,165 @@ namespace CrewWorkPriorities
         public Func<bool> Wanted;
         /// <summary>The lease ended.</summary>
         public Action<BoardLease, LeaseEnd, string> Ended;
+        /// <summary>2.22.2 (K4): the report's group of the job's source ("裝填", "拾回"…; empty: 工作).</summary>
+        public string Group = "";
     }
 
-    /// <summary>The generic job adapter (2.22.2 §3.4): features publish BoardJobs; the board solves them; the actuator runs them. C0 stubs.</summary>
+    /// <summary>
+    /// The generic job adapter (2.22.2 §3.4): features publish BoardJobs; the board solves them (kind Job, Solver Board); the
+    /// actuator runs them. A job is republished every second while it is <see cref="BoardJob.Wanted"/> (its sources run from
+    /// the actuator's watch, <see cref="Tick"/>) and withdrawn (resolved Gone) when it no longer is or isn't republished.
+    /// &lt;BoardFixes jobs="false"&gt; (or the kind off in &lt;Board kinds&gt;): nothing is published, the owners pick as in 2.22.1.
+    /// </summary>
     internal static class BoardJobs
     {
-        /// <summary>Publishes (or republishes) a job while it is wanted; false: not published. C0 stub: never (the owners pick as on the base).</summary>
-        public static bool Publish(BoardJob job) => false;
+        /// <summary>The jobs on the board by key.</summary>
+        private static readonly Dictionary<WorkKey, BoardJob> jobs = new Dictionary<WorkKey, BoardJob>();
+        /// <summary>The keys republished this second.</summary>
+        private static readonly HashSet<WorkKey> heard = new HashSet<WorkKey>();
+        /// <summary>The job each granted lease carries out (its Ended runs even after the job was withdrawn).</summary>
+        private static readonly Dictionary<BoardLease, BoardJob> leased = new Dictionary<BoardLease, BoardJob>();
+        /// <summary>Keys to withdraw (reused).</summary>
+        private static readonly List<WorkKey> gone = new List<WorkKey>();
+        /// <summary>The features' publishers, once a second (App connects them; Board can't name the features).</summary>
+        internal static Action<double> Sources;
+        /// <summary>Jobs published this round, and withdrawn.</summary>
+        internal static int Published { get; private set; }
+        /// <summary>Jobs withdrawn this round (no longer wanted).</summary>
+        internal static int Withdrawn { get; private set; }
 
-        /// <summary>The Job kind's spec (Board-solved, appraised and acted per job). C0 stub: the default spec.</summary>
-        public static KindSpec Spec() => new KindSpec(WorkKind.Job);
+        /// <summary>The adapter publishes now: &lt;BoardFixes jobs&gt; and the Job kind on the board (not in shadow).</summary>
+        internal static bool On => Fixes.Jobs.On && WorkBoard.IsOn(WorkKind.Job);
+
+        /// <summary>
+        /// Publishes (or republishes) a job while it is wanted; false: not published (the adapter off, a key that isn't a Job's,
+        /// or the job not wanted): the owner picks as on the base.
+        /// </summary>
+        public static bool Publish(BoardJob job)
+        {
+            if (job == null || !On || job.Offer.Key.Kind != WorkKind.Job || job.Act == null) { return false; }
+            if (job.Wanted != null && !job.Wanted()) { return false; }
+            var key = job.Offer.Key;
+            if (!jobs.ContainsKey(key)) { Published++; }
+            jobs[key] = job;
+            heard.Add(key);
+            WorkFeed.Publish(job.Offer);
+            return true;
+        }
+
+        /// <summary>The job on a key (null: none).</summary>
+        internal static BoardJob Of(WorkKey key) => jobs.TryGetValue(key, out var job) ? job : null;
+
+        /// <summary>The live jobs of one source (ErrandSource as int) now.</summary>
+        internal static int CountOf(int source)
+        {
+            int n = 0;
+            foreach (var key in jobs.Keys)
+            {
+                if (key.Sub == source) { n++; }
+            }
+            return n;
+        }
+
+        /// <summary>
+        /// Once a second (from the actuator's watch, after the board's tick): the sources publish; a job not republished or
+        /// no longer wanted is withdrawn (its lease ends Done through the feed). Off: every job is withdrawn.
+        /// </summary>
+        internal static void Tick(double now)
+        {
+            heard.Clear();
+            if (On)
+            {
+                try { Sources?.Invoke(now); }
+                catch (Exception e) { Log.Problem(LogArea.Board, $"[CWP 工作板] 工作來源出錯（{e.Message}）"); }
+            }
+            if (jobs.Count == 0) { return; }
+            gone.Clear();
+            foreach (var pair in jobs)
+            {
+                bool wanted = heard.Contains(pair.Key);
+                if (wanted && pair.Value.Wanted != null)
+                {
+                    try { wanted = pair.Value.Wanted(); }
+                    catch (Exception e)
+                    {
+                        Log.Problem(LogArea.Board, $"[CWP 工作板] {pair.Value.Offer.Label} 的 Wanted 出錯（{e.Message}）");
+                        wanted = false;
+                    }
+                }
+                if (!wanted) { gone.Add(pair.Key); }
+            }
+            foreach (var key in gone) { Withdraw(key, "不需要了"); }
+            gone.Clear();
+        }
+
+        /// <summary>Withdraws a job: resolved Gone on the feed (its lease ends), forgotten here.</summary>
+        internal static void Withdraw(WorkKey key, string why)
+        {
+            if (!jobs.Remove(key)) { return; }
+            Withdrawn++;
+            WorkFeed.Resolve(key, WorkOutcome.Gone, why);
+        }
+
+        /// <summary>
+        /// One bot's appraisal of a job: the job's own (a bundle: fetch then carry), else the chart's walk to the site. A bot
+        /// the failure memory keeps off the job is infeasible (so the solve gives it to another rather than failing the grant).
+        /// </summary>
+        internal static Appraisal Appraise(Character bot, WorkOffer offer)
+        {
+            if (FailMemory.Holds(bot, offer.Key, Timing.TotalTime) is string kept) { return Appraisal.Blocked(kept); }
+            var job = Of(offer.Key);
+            if (job == null) { return Appraisal.Blocked("工作已撤回"); }
+            if (job.Appraise != null) { return job.Appraise(bot, offer); }
+            var hull = Leases.HullOf(offer.SiteHull);
+            float seconds = hull == null ? 0f : HullChart.Seconds(bot, hull);
+            return float.IsInfinity(seconds) ? Appraisal.Blocked("走不到") : new Appraisal(seconds, false, 0f, default, 0f, 0f);
+        }
+
+        /// <summary>The Job kind's spec: Board-solved, appraised and acted per job (the actuator runs it; the job's Ended after).</summary>
+        public static KindSpec Spec() => new KindSpec(WorkKind.Job)
+        {
+            Solver = KindSolver.Board,
+            Appraise = Appraise,
+            // The board's bid until the shared model reads Appraise (K2): the appraisal's seconds, infinite when blocked.
+            Cost = (bot, offer) => Appraise(bot, offer) is var a && a.Feasible ? a.Seconds : float.PositiveInfinity,
+            Act = Act,
+            OnEnd = Ended,
+        };
+
+        /// <summary>A grant: the job's actuation (null: withdrawn meanwhile, or the job has none now: nothing runs).</summary>
+        private static Actuation Act(BoardLease lease)
+        {
+            var job = Of(lease.Key);
+            if (job?.Act == null) { return null; }
+            leased[lease] = job;
+            lease.Plan ??= job;
+            return job.Act(lease);
+        }
+
+        /// <summary>A job's lease ended (after the actuator stopped its run): the job's own Ended.</summary>
+        private static void Ended(BoardLease lease, LeaseEnd end, string why)
+        {
+            if (!leased.TryGetValue(lease, out var job)) { return; }
+            leased.Remove(lease);
+            job.Ended?.Invoke(lease, end, why);
+        }
+
+        /// <summary>The job a live lease carries out (null: none).</summary>
+        internal static BoardJob OfLease(BoardLease lease) => lease != null && leased.TryGetValue(lease, out var job) ? job : null;
+
+        /// <summary>The report's group of a job's lease (the job's own, else 工作).</summary>
+        internal static string GroupOf(BoardLease lease) => (OfLease(lease) ?? Of(lease.Key))?.Group is string g && g.Length > 0 ? g : WorkKinds.Label(WorkKind.Job);
+
+        /// <summary>Round start: forgets the jobs (the feed forgets its own entries).</summary>
+        public static void Reset()
+        {
+            jobs.Clear();
+            leased.Clear();
+            heard.Clear();
+            gone.Clear();
+            Published = 0;
+            Withdrawn = 0;
+        }
     }
 }

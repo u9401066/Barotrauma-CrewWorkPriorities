@@ -8,7 +8,7 @@ using System.Linq;
 namespace CrewWorkPriorities
 {
     /// <summary>How important each of a bot's objectives is: the profile's order, damage control, emergencies.</summary>
-    internal static class PriorityRules
+    internal static partial class PriorityRules
     {
         internal static Module Register() => new Module("核心優先度")
         {
@@ -69,6 +69,8 @@ namespace CrewWorkPriorities
             {
                 Set(__instance, ref __result, leased);
             }
+            // 2.22.2 (K4, SPEC M5): an un-leased actuator run (the overhaul, a skill take-over) ranks at its owner's fixed value.
+            else if (Actuator.FixedPriority(__instance, vanilla, out float run)) { Set(__instance, ref __result, run); }
             Perf.End(Perf.Priorities, started);
         }
 
@@ -204,6 +206,8 @@ namespace CrewWorkPriorities
                 if (original > Config.MinPriority) { Set(__instance, ref __result, Config.MinPriority); }
                 return;
             }
+            // 2.22.2 (K4, SPEC §2.7): CWP's own objective (actuated, a trip, a CWP type) is no profile task, even labelled with an order's identifier.
+            if (Executor.CwpOwned(__instance)) { CountSkip(__instance); return; }
             // FindSafety, Idle, Combat etc. keep vanilla behaviour.
             if (!OrderPrefab.Prefabs.ContainsKey(__instance.Identifier)) { return; }
             var profile = Config.GetProfile(character);
@@ -214,14 +218,14 @@ namespace CrewWorkPriorities
                 // (and, with fire safety, only out of the flames and well enough).
                 if (FireFighting.Burning && original > FireFighting.Priority && FireFighting.IsAssigned(character) && FireSafety.BurnsCanWait(character) &&
                     AIObjectiveRescueAll.GetVitalityFactor(character) >= Math.Max(Patients.CriticalVitality, profile.SelfCare ?? 0f) &&
-                    !rescue.Targets.Any(t => t != character && t.IsIncapacitated))
+                    !AnyOther(rescue.Targets, character, PatientTest.Down))
                 {
                     Set(__instance, ref __result, FireFighting.Priority - 0.1f);
                     return;
                 }
                 // Its own wounds that aren't urgent wait for the diving suit while its room floods, and during damage control
                 // for its duty and the fire team (SelfCare; live run 127). Not while someone else on the list is urgent.
-                if (original > 0f && !rescue.Targets.Any(t => t != character && Patients.IsUrgentPatient(t)) &&
+                if (original > 0f && !AnyOther(rescue.Targets, character, PatientTest.Urgent) &&
                     SelfCare.Ceiling(character, manager, profile.SelfCare, original) is float ceiling && original > ceiling)
                 {
                     Set(__instance, ref __result, ceiling);
@@ -263,22 +267,23 @@ namespace CrewWorkPriorities
             float priority = Config.PriorityFor(profile, entry);
             if (__instance is AIObjectiveRescueAll all)
             {
-                var patients = all.Targets.Where(t => t != character).ToList();
+                // 2.22.2 (K4, R19): no allocation per sort (a reused list; BloodBank only reads it).
+                var patients = Others(all.Targets, character);
                 // Treatment is instant, so a revived crewmate is another pair of hands: the downed go before any
                 // autonomous work (except fighting off boarders); other critical patients right after the first task.
                 // Someone paused in a stasis bag is down but can't be helped until it comes off; nor someone down in the
                 // flames: the fire team puts the fire around them out first (FireSafety).
-                if (!WorldState.Boarded && patients.Any(t => t.IsIncapacitated && !Triage.Held(t) && (!FireSafety.On || !FireSafety.Exposed(t))))
+                if (!WorldState.Boarded && AnyOther(all.Targets, character, PatientTest.DownReachable))
                 {
                     priority = Math.Max(priority, Math.Min(Config.TopPriority + 0.75f, AIObjectiveManager.LowestOrderPriority - 0.1f));
                 }
-                else if (patients.Any(Patients.IsUrgentPatient))
+                else if (AnyOther(all.Targets, character, PatientTest.Urgent))
                 {
                     priority = Math.Max(priority, Config.TopPriority - Config.Step / 2f);
                 }
                 // A caregiver with a serious patient (Neurotrauma's signs, at any vitality) or an urgent one: above battle
                 // stations, stowing, crafting and restocking, below the downed, orders and escaping (FirstAidRules).
-                bool seriousCare = WorldState.IsCaregiver(character) && patients.Any(t => !Triage.Held(t) && (Triage.Serious(t) || Patients.IsUrgentPatient(t)));
+                bool seriousCare = WorldState.IsCaregiver(character) && AnyOther(all.Targets, character, PatientTest.Serious);
                 if (seriousCare) { priority = Math.Max(priority, FirstAidRules.SeriousCarePriority); }
                 // Standing in for the medic: first aid comes right after the bot's first task.
                 else if (patients.Count > 0 && character == WorldState.ActingMedic)
@@ -329,7 +334,11 @@ namespace CrewWorkPriorities
         private const double OutsideRetreatLimit = 30.0;
         private static readonly Dictionary<Character, (double Since, double Last)> outsideRetreat = new Dictionary<Character, (double, double)>();
 
-        public static void Reset() => outsideRetreat.Clear();
+        public static void Reset()
+        {
+            outsideRetreat.Clear();
+            ResetPatients();
+        }
 
         /// <summary>
         /// Outside the sub vanilla fights a monster until one of them dies (its retreat only steers away from it, and

@@ -1,22 +1,129 @@
-// contract 2.22.2 C0 (SPEC-2.22.2.md §2.5). Owner after fan-out: K4. Wiring (integrator) connects Leases.Blocked to Blocked
-// when K4 merges; C0 leaves Leases.Blocked null (the base: nothing is blocked).
+// 2.22.2 K4 (SPEC-2.22.2.md §2.5 "Failure memory"; contract C0). Wiring connects Leases.Blocked to Blocked: the lease core
+// asks it in Ask (after StalledRecently), so the board's solve and an owner's Request both see it.
 using Barotrauma;
+using System;
+using System.Collections.Generic;
 
 namespace CrewWorkPriorities
 {
     /// <summary>
     /// The failure memory (SPEC-2.22.2 §2.5): the same bot is kept off the same task for a while after its lease ended for a
-    /// cause (Cooldowns). One table that replaces the features' own back-offs over 2.22.2–2.22.6. C0 stubs.
+    /// cause (<see cref="Cooldowns"/>). 2.22.2 notes only the actuated kinds' ends (Actuator.Ended); the features' own
+    /// back-offs move here over 2.22.3–2.22.6. Keyed by the bot and the task, not the task alone: another bot may take it.
     /// </summary>
     internal static class FailMemory
     {
-        /// <summary>Why <paramref name="bot"/> must not take <paramref name="key"/> at <paramref name="now"/> (null: it may). C0 stub: always may.</summary>
-        public static string Blocked(Character bot, WorkKey key, double now) => null;
+        /// <summary>One remembered end.</summary>
+        private readonly struct Entry
+        {
+            /// <summary>Game seconds until which the bot stays off the task.</summary>
+            public readonly double Until;
+            /// <summary>The cause.</summary>
+            public readonly EndCause Cause;
+            /// <summary>The risk abort (Revoked "太危險：…").</summary>
+            public readonly bool Danger;
 
-        /// <summary>Remembers that <paramref name="bot"/>'s lease on <paramref name="key"/> ended with <paramref name="cause"/>. C0 stub: forgets.</summary>
-        public static void Note(Character bot, WorkKey key, EndCause cause, double now, string why = null) { }
+            /// <summary>An entry.</summary>
+            public Entry(double until, EndCause cause, bool danger)
+            {
+                Until = until;
+                Cause = cause;
+                Danger = danger;
+            }
+        }
+
+        /// <summary>The remembered ends by (bot id, task).</summary>
+        private static readonly Dictionary<(ushort, WorkKey), Entry> entries = new Dictionary<(ushort, WorkKey), Entry>();
+        /// <summary>Entries past their time (reused by the purge).</summary>
+        private static readonly List<(ushort, WorkKey)> stale = new List<(ushort, WorkKey)>();
+        /// <summary>Times a bot was kept off a task (the round line's "記住失敗擋下 N").</summary>
+        internal static int Refusals { get; private set; }
+        /// <summary>Ends remembered this round.</summary>
+        internal static int Noted { get; private set; }
+        /// <summary>The purge runs at most this often (entries are few; seconds).</summary>
+        private const double PurgeEvery = 10.0;
+        /// <summary>Game seconds of the last purge.</summary>
+        private static double lastPurge;
+
+        /// <summary>
+        /// Why <paramref name="bot"/> must not take <paramref name="key"/> at <paramref name="now"/>: "&lt;cause&gt;（N 秒後再試）";
+        /// null: it may. A DamageDuty slot key is matched by its duty and target (the dispatch's slots move between bots).
+        /// </summary>
+        public static string Blocked(Character bot, WorkKey key, double now)
+        {
+            string why = Holds(bot, key, now);
+            if (why != null) { Refusals++; }
+            return why;
+        }
+
+        /// <summary>The same test without counting a refusal (the kinds' appraisals ask it for every bot every second).</summary>
+        internal static string Holds(Character bot, WorkKey key, double now)
+        {
+            if (bot == null || entries.Count == 0 || key.IsEmpty) { return null; }
+            if (!entries.TryGetValue((bot.ID, Norm(key)), out var e) || now >= e.Until) { return null; }
+            string words = e.Danger ? "太危險，剛撤出來" : EndCauses.Words(e.Cause);
+            return $"{words}（{Math.Ceiling(e.Until - now):0} 秒後再試）";
+        }
+
+        /// <summary>
+        /// Remembers that <paramref name="bot"/>'s lease on <paramref name="key"/> ended with <paramref name="cause"/> for
+        /// <see cref="Cooldowns.Of"/> seconds (the risk abort: <see cref="Cooldowns.TooDangerous"/>); a cause without a
+        /// cool-down (done, handed, outranked, ordered…) forgets an earlier one.
+        /// </summary>
+        public static void Note(Character bot, WorkKey key, EndCause cause, double now, string why = null)
+        {
+            if (bot == null || key.IsEmpty) { return; }
+            bool danger = cause == EndCause.Revoked && why != null && why.StartsWith(Actuator.RiskWhy, StringComparison.Ordinal);
+            float seconds = danger ? Cooldowns.TooDangerous : Cooldowns.Of(cause);
+            var k = (bot.ID, Norm(key));
+            if (seconds <= 0f)
+            {
+                entries.Remove(k);
+                return;
+            }
+            entries[k] = new Entry(now + seconds, cause, danger);
+            Noted++;
+            if (now - lastPurge >= PurgeEvery) { Purge(now); }
+        }
+
+        /// <summary>A DamageDuty key without its slot (the duty's family stays): the same leak or device for whichever slot.</summary>
+        private static WorkKey Norm(WorkKey key) =>
+            key.Kind == WorkKind.DamageDuty ? new WorkKey(key.Kind, key.Target, WorkKey.Family(key.Sub) * WorkKey.FamilySlots) : key;
+
+        /// <summary>Drops the entries past their time.</summary>
+        private static void Purge(double now)
+        {
+            lastPurge = now;
+            stale.Clear();
+            foreach (var pair in entries)
+            {
+                if (now >= pair.Value.Until) { stale.Add(pair.Key); }
+            }
+            foreach (var k in stale) { entries.Remove(k); }
+            stale.Clear();
+        }
+
+        /// <summary>Live entries (cwp_board, the smoke checks).</summary>
+        internal static int Count => entries.Count;
+
+        /// <summary>For the live check (SPEC P4): every remembered failure carries a cause with a cool-down (or the risk abort).</summary>
+        internal static bool AllCaused()
+        {
+            foreach (var e in entries.Values)
+            {
+                if (!e.Danger && Cooldowns.Of(e.Cause) <= 0f) { return false; }
+            }
+            return true;
+        }
 
         /// <summary>Round start: forgets everything.</summary>
-        public static void Reset() { }
+        public static void Reset()
+        {
+            entries.Clear();
+            stale.Clear();
+            Refusals = 0;
+            Noted = 0;
+            lastPurge = 0;
+        }
     }
 }

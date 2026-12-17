@@ -59,10 +59,11 @@ namespace CrewWorkPriorities
             openBuilt.Clear();
             if (Fixes.OpenOffers.On && WorkBoard.Active)
             {
-                // The threats while the dispatch runs (it is the one that decides them); the fires whenever they burn.
+                // The threats while the dispatch runs (it is the one that decides them; 2.22.2 damageboard: the board's own duty
+                // offers stand for them); the fires whenever they burn.
                 var covered = new HashSet<Job>(duties.Values.Select(a => a.Job));
                 var threats = DamageControl.Threats;
-                int count = On && threats.Count == openJobs.Count ? threats.Count : 0;
+                int count = On && !BoardDecides && threats.Count == openJobs.Count ? threats.Count : 0;
                 for (int i = 0; i < count; i++)
                 {
                     var job = openJobs[i];
@@ -80,7 +81,7 @@ namespace CrewWorkPriorities
                 int looked = count + FireFighting.BurningRooms.Count;
                 // The input is every threat and burning room: a calm round has none ("本回合沒有對象"); threats whose jobs
                 // didn't line up (count 0) are flagged as miswired.
-                Audit.Watched(Audit.Mechanism.Dispatch, "未派的威脅", looked, (On ? threats.Count : 0) + FireFighting.BurningRooms.Count);
+                Audit.Watched(Audit.Mechanism.Dispatch, "未派的威脅", looked, (On && !BoardDecides ? threats.Count : 0) + FireFighting.BurningRooms.Count);
                 if (looked > 0) { Audit.Sample(Audit.Mechanism.Dispatch, "未派的威脅", openNow.Count); }
             }
             foreach (var key in openKeys)

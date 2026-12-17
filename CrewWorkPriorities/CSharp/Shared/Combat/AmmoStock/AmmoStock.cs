@@ -119,6 +119,7 @@ namespace CrewWorkPriorities
             lastShortNote = double.NegativeInfinity;
             lastLedger = null;
             outpostNoted = false;
+            ResetBoard();
         }
 
         /// <summary>Every <see cref="Interval"/> s from <see cref="Gunnery.Update"/>, after the turrets were surveyed.</summary>
@@ -137,7 +138,8 @@ namespace CrewWorkPriorities
                 foreach (var item in cooldown.Where(p => now >= p.Value).Select(p => p.Key).ToList()) { cooldown.Remove(item); }
                 // One job at a time, the most useful first.
                 if (CollectMade(mainSub, now)) { return; }
-                if (Settings.TopUp && (TopUp(mainSub, now) || Swap(mainSub, now))) { return; }
+                // 2.22.2 (K4, ADDENDUM §3.4): with the board jobs on, the swaps are published (AmmoStock.Board) instead of picked here.
+                if (Settings.TopUp && (TopUp(mainSub, now) || (!BoardJobs.On && Swap(mainSub, now)))) { return; }
                 if (Settings.Merge && Merge(mainSub, now)) { return; }
                 if (Settings.Make != "off" && Make(mainSub, now)) { return; }
                 if (ShelveEmpty(mainSub, now)) { return; }

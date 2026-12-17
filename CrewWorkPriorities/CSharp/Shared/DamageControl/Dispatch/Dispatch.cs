@@ -74,6 +74,7 @@ namespace CrewWorkPriorities
             plans = changes = releases = 0;
             ResetLeases();
             ResetAirNeed();
+            ResetBoard();
         }
 
         internal static Duty DutyOf(Character c, out Item item)
@@ -98,11 +99,12 @@ namespace CrewWorkPriorities
         /// <summary>The bot has a job other than this device: a skill take-over doesn't pull it away.</summary>
         internal static bool Busy(Character c, Item item) => HasDuty(c) && DutyItem(c) != item;
 
-        /// <summary>Once a second, after the fire teams (Wiring): the threats, who does what, the log, (2.21.0, claims on) the duties' leases, and (2.21.1) the open offers.</summary>
+        /// <summary>Once a second, after the fire teams (Wiring): the threats, who does what, the log, (2.21.0, claims on) the duties' leases, (2.22.2, damageboard) the duty offers, and (2.21.1) the open offers.</summary>
         public static void Refresh()
         {
             RefreshDuties();
             SyncLeases();
+            Publish();
             PublishOpen();
         }
 
@@ -121,6 +123,7 @@ namespace CrewWorkPriorities
             }
             double now = Timing.TotalTime;
             var crew = Crew(out int occupied, out bool urgentPatient);
+            Remember(crew, urgentPatient);
             // The reactor's hand gets its job only if it can be given one; otherwise the job is open (else nobody could take it).
             // Sealing: as many as the seal guard gave the job's rooms this second (a few per room, none into a room with a
             // hostile, ballast that waits: SealGuard), not one per breach.
@@ -147,7 +150,7 @@ namespace CrewWorkPriorities
                 Stage = "";
                 return;
             }
-            Release(now);
+            if (!BoardDecides) { Release(now); }
             var keep = new Dictionary<object, Job>();
             foreach (var pair in duties)
             {
@@ -161,7 +164,7 @@ namespace CrewWorkPriorities
             }
             var plan = Plan(jobs, crew, occupied, Settings.ReactorHands, Settings.PumpHands, Settings.Horizon, urgentPatient, keep);
             plans++;
-            Apply(plan, now);
+            plan = Apply(plan, now);
             Stage = StageText(sorted, plan);
             // Written when who does what changes (not every time a clock ticks).
             string key = string.Join(",", plan.Select(p => $"{((Character)p.Key).ID}:{p.Value.Duty}:{p.Value.Item?.ID}").OrderBy(k => k)) + $"|{occupied}";
@@ -170,17 +173,6 @@ namespace CrewWorkPriorities
                 lastPlan = key;
                 changes++;
                 Log.Line($"[CWP 損管] 指派：{PlanText(sorted, plan, occupied)}｜階段：{Stage}", Color.LightBlue);
-            }
-        }
-
-        private static void Apply(Dictionary<object, Job> plan, double now)
-        {
-            foreach (var c in duties.Keys.Where(c => !plan.ContainsKey(c)).ToList()) { duties.Remove(c); }
-            foreach (var pair in plan)
-            {
-                var c = (Character)pair.Key;
-                if (duties.TryGetValue(c, out var a) && Same(a.Job, pair.Value)) { a.Job = pair.Value; continue; }
-                duties[c] = new Assignment { Job = pair.Value, Since = now };
             }
         }
 

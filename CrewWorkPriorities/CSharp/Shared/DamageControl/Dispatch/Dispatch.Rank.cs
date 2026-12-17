@@ -18,6 +18,8 @@ namespace CrewWorkPriorities
             if (CrisisDeferred.Contains(objective.Identifier)) { return Math.Min(priority, Config.MinPriority); }
             if (!Settings.Enabled) { return Legacy(objective, c, priority); }
             var duty = DutyOf(c, out var item);
+            // 2.22.2 (SPEC M5): the actuator runs the duty's own objective; the loops aren't raised for it meanwhile.
+            if (duty != Duty.None && Actuator.ObjectiveOf(c, WorkKind.DamageDuty) != null) { duty = Duty.None; }
             switch (objective)
             {
                 case AIObjectivePumpWater:
@@ -43,6 +45,8 @@ namespace CrewWorkPriorities
         {
             var duty = DutyOf(c, out var item);
             if (duty == Duty.None || manager == null) { return null; }
+            // 2.22.2 (SPEC M5): an actuated duty runs through its own objective.
+            if (Actuator.ObjectiveOf(c, WorkKind.DamageDuty) is AIObjective run) { return run; }
             foreach (var o in manager.Objectives)
             {
                 if (o.Abandon || o.IsCompleted) { continue; }

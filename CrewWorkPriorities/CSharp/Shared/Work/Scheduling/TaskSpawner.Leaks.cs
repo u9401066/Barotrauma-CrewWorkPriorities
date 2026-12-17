@@ -109,8 +109,26 @@ namespace CrewWorkPriorities
         /// </summary>
         public static void FixLeaksValidPostfix(Gap gap, Character character, ref bool __result)
         {
-            if (__result && Config.IsAuthority && (HeldFor(character, gap) || FireSafety.LeakInFire(gap, character) || SealGuard.Denies(character, gap) || WeldReach.Denies(character, gap) ||
-                !Dispatch.MaySealAt(character, gap) || Roster.TetherBlocks(character, gap.FlowTargetHull ?? gap.linkedTo.OfType<Hull>().FirstOrDefault()))) { __result = false; }
+            if (__result && Config.IsAuthority && LeakDenied(character, gap) != null) { __result = false; }
+        }
+
+        /// <summary>
+        /// 2.22.2 (K4, SPEC M5): the leak filter above as one call, for the actuated leak duty's abort and the damage board's
+        /// cell (the same statics, never copied): true when the bot may seal <paramref name="gap"/> now.
+        /// </summary>
+        internal static bool LeakAllowed(Character character, Gap gap) => LeakDenied(character, gap) == null;
+
+        /// <summary>Why the leak filter keeps the bot off the gap now (null: it may seal it), in the filter's order.</summary>
+        internal static string LeakDenied(Character character, Gap gap)
+        {
+            if (gap == null || character == null) { return "沒有破洞"; }
+            if (HeldFor(character, gap)) { return "兩次都到不了，先放著"; }
+            if (FireSafety.LeakInFire(gap, character)) { return "破洞在火裡"; }
+            if (SealGuard.Denies(character, gap)) { return "封焊分配沒給這間"; }
+            if (WeldReach.Denies(character, gap)) { return "焊不到或有危險"; }
+            if (!Dispatch.MaySealAt(character, gap)) { return "哨站不給焊"; }
+            if (Roster.TetherBlocks(character, gap.FlowTargetHull ?? gap.linkedTo.OfType<Hull>().FirstOrDefault())) { return "離崗位太遠"; }
+            return null;
         }
     }
 }

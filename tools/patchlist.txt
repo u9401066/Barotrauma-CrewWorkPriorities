@@ -18,7 +18,6 @@ AIObjectiveRepairItem|GetPriority|*|RepairRules|postfix=DamageControlPriorityPos
 AIObjectiveFixLeak|GetPriority|*|RepairRules|postfix=DamageControlPriorityPostfix
 AIObjectiveRepairItem|CheckObjectiveState|*|RepairRules|postfix=TriagePostfix
 AIObjectiveRepairItems|OnObjectiveCompleted|AIObjective,Item|RepairRules|prefix=RepairCompletedPrefix
-AIObjective|CalculatePriority|*|RepairRules|postfix=OverhaulPriorityPostfix
 RepairTool|CalculateReach|*|WeldReach|postfix=ReachPostfix
 AIObjectiveRescue|GiveTreatment|Single|Resuscitation|prefix=GiveTreatmentPrefix;postfix=GiveTreatmentPostfix
 AIObjectiveRescue|ApplyTreatment|*|Resuscitation|postfix=ApplyTreatmentPostfix

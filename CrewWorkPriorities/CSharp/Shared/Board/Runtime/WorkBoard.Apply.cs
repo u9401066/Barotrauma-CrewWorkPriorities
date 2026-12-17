@@ -55,6 +55,8 @@ namespace CrewWorkPriorities
         /// </summary>
         public static void Apply(AIObjectiveManager manager, Character bot)
         {
+            // 2.22.2 (K4, SPEC §2.7, <ActuatorFixes labels>): CWP's objectives carry a crew-list label before vanilla sorts and sends the current one.
+            CrewWorkPriorities.Labels.Stamp(manager);
             if (queue.Count == 0) { return; }
             long started = Perf.Begin();
             double now = Timing.TotalTime;

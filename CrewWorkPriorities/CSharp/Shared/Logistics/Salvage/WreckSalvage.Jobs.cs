@@ -1,0 +1,156 @@
+// 2.22.2 (K4, ADDENDUM §23.2): the salvage board jobs. Kind Job, Sub = ErrandSource.WreckSalvage (30), Rest layer; one job is
+// one item (APPROX: the spec's one-trip-takes-what-fits bundle is left for a later version, see NOTES-K4); at most
+// <salvagehands> of them held at once, for at most <salvagetime> seconds from the vessel's first salvage offer. The route is
+// the path cache's (K2; no finite route, no job) and the property risk cap applies (Risk.WithinCap, 0.01). The executor is
+// CWP's StockMove: vanilla's GetItem for the item, then vanilla's cleanup to where storage puts it. Relapse (the vessel no
+// longer Closed) withdraws every offer and stops the trips.
+using Barotrauma;
+using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
+using static CrewWorkPriorities.Risk;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>The salvage board jobs (ADDENDUM §23.2): publish, appraise, act, end.</summary>
+    internal static partial class WreckSalvage
+    {
+        private static readonly Identifier CleanupItemsId = "cleanupitems".ToIdentifier();
+        /// <summary>Rest points per unit of vanilla price (a 200-mk find is worth 2 points over the class's own value).</summary>
+        private const float PointsPerPrice = 0.01f;
+        /// <summary>Weight of medicine and ammunition while the crew is short of them (MedBrief.MissingNow, AmmoStock's shortage).</summary>
+        private const float ShortWeight = 2f;
+        /// <summary>When each vessel's salvage began (its first offer).</summary>
+        private static readonly Dictionary<int, double> started = new Dictionary<int, double>();
+        /// <summary>Vessels whose salvage time ran out (said once).</summary>
+        private static readonly HashSet<int> timedOut = new HashSet<int>();
+        /// <summary>The item each live salvage lease went for.</summary>
+        private static readonly Dictionary<BoardLease, Item> taking = new Dictionary<BoardLease, Item>();
+        /// <summary>Scratch: the live incidents.</summary>
+        private static readonly List<(int Key, IncidentState State)> incidents = new List<(int, IncidentState)>();
+        /// <summary>Scratch: a vessel's candidates.</summary>
+        private static readonly List<Item> found = new List<Item>();
+
+        /// <summary>Once a second (BoardJobs.Sources): each Closed enemy vessel's items as jobs, within the hands and the time.</summary>
+        internal static void Publish(double now)
+        {
+            if (!On) { return; }
+            incidents.Clear();
+            IncidentBook.Of(IncidentKind.EnemyVessel, incidents);
+            foreach (var (key, state) in incidents)
+            {
+                if (state != IncidentState.Closed || Entity.FindEntityByID((ushort)key) is not Submarine sub || !Salvageable(sub)) { continue; }
+                if (!started.TryGetValue(key, out double since)) { started[key] = since = now; }
+                if (now - since > Fixes.SalvageTime.Value)
+                {
+                    if (timedOut.Add(key)) { Log.Key(LogArea.Logistics, $"[CWP 拾回] 敵船 {sub.Info?.Name} 拾回時間到（{Fixes.SalvageTime.Value:0} 秒）：不再派人"); }
+                    continue;
+                }
+                Scan(sub, found);
+                if (found.Count == 0) { continue; }
+                if (since == now) { Log.Key(LogArea.Logistics, $"[CWP 拾回] 敵船 {sub.Info?.Name} 已肅清 → 拾回：{Tally(found)}（最多 {Fixes.SalvageHands.Value:0} 人）"); }
+                found.Sort((a, b) => Points(b).CompareTo(Points(a)));
+                int hands = (int)Fixes.SalvageHands.Value;
+                for (int i = 0; i < found.Count && i < hands; i++) { Offer(found[i], key); }
+            }
+        }
+
+        /// <summary>The item's Rest points over the class's value: price × weight (medicine and ammunition weigh more while short).</summary>
+        private static float Points(Item item)
+        {
+            var role = RoleOf(item);
+            bool short_ = (role == ItemRole.Medical && MedBrief.MissingNow.Count > 0) || (role == ItemRole.Ammunition && AmmoStock.ShortageText != null);
+            return Math.Max(Price(item), 1) * PointsPerPrice * (short_ ? ShortWeight : 1f);
+        }
+
+        /// <summary>One item's job.</summary>
+        private static void Offer(Item item, int vessel)
+        {
+            var key = new WorkKey(WorkKind.Job, item.ID, (int)ErrandSource.WreckSalvage);
+            float value = LeaseRules.ClassValue(WorkClass.Upkeep);
+            var stake = new Stake(Layer.Rest, 0f, 0f, Weights.Default.DefaultWork, points: value + Points(item));
+            var offer = new WorkOffer(key, $"拾回：{item.Name}", "WreckSalvage", value, siteHull: (item.GetRootInventoryOwner() as Character)?.CurrentHull?.ID ?? item.CurrentHull?.ID ?? 0,
+                cls: WorkClass.Upkeep, ttl: 3f, stake: stake);
+            BoardJobs.Publish(new BoardJob
+            {
+                Offer = offer,
+                Appraise = (bot, o) => Appraise(bot, item),
+                Act = lease => Act(lease, item, vessel),
+                Wanted = () => On && IncidentBook.State(IncidentKind.EnemyVessel, vessel) == IncidentState.Closed && !item.Removed,
+                Ended = (lease, end, why) => Ended(lease, item, vessel, end, why),
+                Group = Group,
+            });
+        }
+
+        /// <summary>
+        /// One bot's cell: from our sub, a finite route there and back (the path cache, running: K2; NaN → blocked), the item not
+        /// ignored by the bot, the route's risk within the property cap.
+        /// </summary>
+        private static Appraisal Appraise(Character bot, Item item)
+        {
+            if (!WorldState.IsCrewSub(bot.Submarine)) { return Appraisal.Blocked("不在我們船上"); }
+            if (item.IgnoreByAI(bot)) { return Appraisal.Blocked("原版不讓拿"); }
+            var hull = (item.GetRootInventoryOwner() as Character)?.CurrentHull ?? item.CurrentHull;
+            if (hull == null) { return Appraisal.Blocked("不在船艙裡"); }
+            float there = PathCache.Seconds(bot, hull.ID, true);
+            if (float.IsNaN(there) || float.IsInfinity(there)) { return Appraisal.Blocked("沒有確定的路線"); }
+            var parts = HazardMap.Route(bot, hull.ID, Weights.Default.DefaultWork);
+            float risk = Combine(parts);
+            if (!Risk.WithinCap(WorkClass.Upkeep, risk, 0f, Weights.Default, out string why)) { return Appraisal.Blocked(why ?? "太危險"); }
+            return new Appraisal(there * 2f, true, risk, parts, 0f, 0f, pickup: item.ID);
+        }
+
+        /// <summary>The grant: StockMove fetches the item and stows it where storage says (vanilla's GetItem and cleanup).</summary>
+        private static Actuation Act(BoardLease lease, Item item, int vessel)
+        {
+            if (lease.Bot == null || item.Removed) { return null; }
+            lease.Pickup = item.ID;
+            taking[lease] = item;
+            return new Actuation
+            {
+                Label = CleanupItemsId,
+                Make = (l, m) => new AIObjectiveStockMove(l.Bot, m, item, null),
+                Measure = l => item.IsOwnedBy(l.Bot) ? Percent : -Vector2.Distance(l.Bot.WorldPosition, item.WorldPosition) / Percent,
+                Done = l => !item.IsOwnedBy(l.Bot) && WorldState.IsCrewSub(item.Submarine),
+                Abort = l => IncidentBook.State(IncidentKind.EnemyVessel, vessel) != IncidentState.Closed ? "敵人又出現" : null,
+                StallAfter = Weights.Default.DefaultWork * 6f,
+            };
+        }
+
+        /// <summary>Measure scale (distance in hundreds of units).</summary>
+        private const float Percent = 100f;
+
+        /// <summary>A salvage lease ended: brought home (counted, the line), or cut short by the enemy (interrupted).</summary>
+        private static void Ended(BoardLease lease, Item item, int vessel, LeaseEnd end, string why)
+        {
+            taking.Remove(lease);
+            if (lease.Bot == null) { return; }
+            if (!item.Removed && WorldState.IsCrewSub(item.Submarine) && !item.IsOwnedBy(lease.Bot))
+            {
+                int i = Array.IndexOf(Roles, RoleOf(item));
+                if (i >= 0) { brought[i]++; }
+                var at = item.Container;
+                Log.Key(LogArea.Logistics, $"[CWP 拾回] {lease.Bot.Name} 帶回 {item.Name} → {(at != null ? $"{at.Name} @{at.CurrentHull?.DisplayName?.Value ?? "?"}" : "船上")}");
+                return;
+            }
+            if (IncidentBook.State(IncidentKind.EnemyVessel, vessel) != IncidentState.Closed)
+            {
+                interrupted++;
+                Log.Key(LogArea.Logistics, $"[CWP 拾回] {lease.Bot.Name} 中斷：敵人又出現，回船");
+            }
+        }
+
+        /// <summary>For the live check: every item a live salvage lease went for, with its vessel's state now.</summary>
+        internal static IEnumerable<KeyValuePair<BoardLease, Item>> Taking => taking;
+
+        /// <summary>Round start.</summary>
+        private static void ResetJobs()
+        {
+            started.Clear();
+            timedOut.Clear();
+            taking.Clear();
+            incidents.Clear();
+            found.Clear();
+        }
+    }
+}
