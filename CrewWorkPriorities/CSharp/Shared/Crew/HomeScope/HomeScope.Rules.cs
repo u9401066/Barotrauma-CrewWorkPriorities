@@ -50,6 +50,12 @@ namespace CrewWorkPriorities
         internal static int StationCap(bool subHasOrdinaryWork, int stationHands) => subHasOrdinaryWork ? stationHands : int.MaxValue;
 
         /// <summary>
+        /// 2.22.1 (&lt;HomeFixes watch&gt;): how many bots the gate keeps aboard for the sub: none more while a watch holds the
+        /// Keep lease aboard (<paramref name="watchHeld"/>: it is the one who stays), else &lt;Home subwatch&gt; as in 2.22.0.
+        /// </summary>
+        internal static int SubWatchFor(bool watchHeld, int subWatch) => watchHeld ? 0 : subWatch;
+
+        /// <summary>
         /// A bot may take a station job: life-critical ones unless a recall is on and the bot isn't in the station already;
         /// ordinary ones only while the sub doesn't need hands, no recall is on, fewer than <paramref name="cap"/> work there
         /// (CWP's jobs and vanilla's revealed targets), and at least <paramref name="subWatch"/> available managed bots stay

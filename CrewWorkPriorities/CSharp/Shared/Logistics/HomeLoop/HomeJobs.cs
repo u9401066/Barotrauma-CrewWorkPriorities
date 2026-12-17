@@ -1,5 +1,5 @@
-// contract 2.22.1 (base commit). Owner after fan-out: P1 home loop (fills the registry and the spec's callbacks; HomeJob's
-// fields and the public methods are frozen). P2 publishes Deliver jobs, P3 and P4 Restock jobs, only through Publish.
+// 2.22.1 P1 home loop: the registry of home jobs (SPEC §3.3). HomeJob's fields and the public methods are the contract's
+// (frozen); the board's callbacks are in HomeJobs.Spec.cs. P2 publishes Deliver jobs, P3 and P4 Restock jobs, only through Publish.
 using Barotrauma;
 using System;
 using System.Collections.Generic;
@@ -30,39 +30,206 @@ namespace CrewWorkPriorities
     /// <summary>
     /// The home jobs on the board (SPEC §3.3): one registry for every home kind, so the loop ranks requests, stocks and
     /// the station's upkeep on one scale. Publish re-offers each live job once a second (WorkFeed ttl) while the loop is
-    /// docked; the Deliver and Restock specs (BoardKinds) dispatch grant, presence and end to the job.
+    /// docked; the Deliver and Restock specs (BoardKinds) dispatch grant, presence and end to the job. A job is finished
+    /// here when its objective completes (the feed resolves it, the lease ends Done); an objective that gives up releases
+    /// the lease and the job is offered again, at most <see cref="MaxFailures"/> times. Start's objective is added to the
+    /// bot's list unless it is already alive there (vanilla keeps one objective per type unless it allows more: a
+    /// publisher that returns a vanilla type replaces the bot's own of that type).
     /// </summary>
-    internal static class HomeJobs
+    internal static partial class HomeJobs
     {
+        /// <summary>A job whose objective gave up this many times is withdrawn ("試了 3 次都沒做成").</summary>
+        private const int MaxFailures = 3;
+
+        /// <summary>The live jobs by key.</summary>
+        private static readonly Dictionary<WorkKey, HomeJob> jobs = new Dictionary<WorkKey, HomeJob>();
+        /// <summary>The same jobs in publish order (what <see cref="All"/> returns).</summary>
+        private static readonly List<HomeJob> list = new List<HomeJob>();
+        /// <summary>How often each key's objective gave up this round.</summary>
+        private static readonly Dictionary<WorkKey, int> failures = new Dictionary<WorkKey, int>();
+        /// <summary>The step's copy of the list (withdrawing while walking it).</summary>
+        private static readonly List<HomeJob> scratch = new List<HomeJob>();
+
+        /// <summary>Jobs published (new keys) this round (cwp_home).</summary>
+        internal static int Published;
+        /// <summary>Jobs whose objective completed this round (cwp_home).</summary>
+        internal static int Finished;
+        /// <summary>Jobs withdrawn this round (cwp_home).</summary>
+        internal static int Withdrawn;
+        /// <summary>Jobs given up after <see cref="MaxFailures"/> this round (cwp_home).</summary>
+        internal static int GivenUp;
+
         /// <summary>
         /// Offers a job (a second Publish with the same key replaces it). False when the loop takes none now (away,
-        /// busy, leaving, the switch off, legacy). Contract stub: takes nothing.
+        /// busy, leaving, the switch off, legacy): a Restock job only while docked, a Deliver job anywhere (a player's
+        /// request aboard too, SPEC §11), both only with &lt;HomeFixes loop&gt; on and their kind on the board.
         /// </summary>
-        public static bool Publish(HomeJob job) => false;
+        public static bool Publish(HomeJob job)
+        {
+            if (job == null || job.Offer.Key.IsEmpty) { return false; }
+            var key = job.Offer.Key;
+            if (key.Kind != WorkKind.Deliver && key.Kind != WorkKind.Restock) { return false; }
+            if (!Takes(key.Kind)) { return false; }
+            // Home offers carry no clock (§3.2): they never outrank clocked work in the clearing or the sequencer.
+            if (job.Offer.HasClock) { job.Offer = job.Offer.WithClock(float.PositiveInfinity); }
+            if (jobs.TryGetValue(key, out var old))
+            {
+                int i = list.IndexOf(old);
+                if (i >= 0) { list[i] = job; } else { list.Add(job); }
+            }
+            else
+            {
+                list.Add(job);
+                Published++;
+            }
+            jobs[key] = job;
+            WorkFeed.Publish(job.Offer);
+            return true;
+        }
 
-        /// <summary>Withdraws a job and ends its lease (Released, with why). Contract stub.</summary>
-        public static void Withdraw(WorkKey key, string why) { }
+        /// <summary>The loop takes a new job of this kind now.</summary>
+        internal static bool Takes(WorkKind kind) =>
+            Fixes.DockedLoop.On && WorkBoard.IsOn(kind) && (kind == WorkKind.Deliver || HomeLoop.Mode == HomeMode.Docked);
+
+        /// <summary>Withdraws a job and ends its lease (Released, with why).</summary>
+        public static void Withdraw(WorkKey key, string why)
+        {
+            bool had = Forget(key);
+            if (Leases.Holder(key) is BoardLease lease) { Leases.Release(lease, LeaseEnd.Released, why); }
+            WorkFeed.Resolve(key, WorkOutcome.Gone, why);
+            if (had) { Withdrawn++; }
+        }
 
         /// <summary>The job with this key (null: none).</summary>
-        public static HomeJob Of(WorkKey key) => null;
+        public static HomeJob Of(WorkKey key) => jobs.TryGetValue(key, out var job) ? job : null;
 
         /// <summary>The live jobs (open or held).</summary>
-        public static IReadOnlyList<HomeJob> All => Array.Empty<HomeJob>();
+        public static IReadOnlyList<HomeJob> All => list;
 
         /// <summary>The bot holds a station-side home job (counted by the station gate: HomeScope.CwpStationJob).</summary>
-        public static bool OnStationJob(Character bot) => false;
+        public static bool OnStationJob(Character bot)
+        {
+            if (bot == null || list.Count == 0) { return false; }
+            var lease = Leases.Of(bot);
+            return lease != null && (lease.Kind == WorkKind.Deliver || lease.Kind == WorkKind.Restock) && Of(lease.Key)?.Place == HomePlace.Station;
+        }
 
         /// <summary>The mechanism a Restock lease belongs to (its job's owner; the home port's when unknown).</summary>
         public static string MechanismOf(WorkKey key) => Of(key)?.Owner is string owner && owner.Length > 0 ? owner : Audit.Mechanism.HomePort;
 
-        /// <summary>
-        /// The board-solved spec of Deliver or Restock (registered in BoardKinds.Connect), in force while &lt;HomeFixes loop&gt;
-        /// is on. Contract: the callbacks are P1's to fill; with nothing published they never run.
-        /// </summary>
-        public static KindSpec Spec(WorkKind kind) => new KindSpec(kind)
+        /// <summary>Withdraws every job <paramref name="which"/> selects (the loop leaving or away), with why.</summary>
+        internal static void WithdrawWhere(Func<HomeJob, bool> which, string why)
         {
-            Solver = KindSolver.Board,
-            When = () => Fixes.DockedLoop.On,
+            var chosen = new List<HomeJob>();
+            foreach (var job in list) { if (which(job)) { chosen.Add(job); } }
+            foreach (var job in chosen) { Withdraw(job.Offer.Key, why); }
+        }
+
+        /// <summary>
+        /// The loop's second (HomeLoop.Step): each job asked whether it is still wanted (no: finished Done); away a Restock
+        /// job is withdrawn, leaving a station job; a held job's objective that completed finishes it, one that gave up
+        /// releases the lease (withdrawn after <see cref="MaxFailures"/>); the rest is offered again (an open job the loop
+        /// doesn't take now waits blocked with the mode's words, a held one keeps running).
+        /// </summary>
+        internal static void Step(HomeMode mode)
+        {
+            if (list.Count == 0) { return; }
+            scratch.Clear();
+            scratch.AddRange(list);
+            foreach (var job in scratch)
+            {
+                var key = job.Offer.Key;
+                if (!jobs.TryGetValue(key, out var live) || live != job) { continue; }
+                if (!StillWanted(job))
+                {
+                    Finish(key, WorkOutcome.Done, "不需要了");
+                    continue;
+                }
+                if (key.Kind == WorkKind.Restock && mode == HomeMode.Away) { Withdraw(key, "離港了"); continue; }
+                if (mode == HomeMode.Leaving && job.Place == HomePlace.Station) { Withdraw(key, "要出港了"); continue; }
+                var lease = Leases.Holder(key);
+                if (lease?.Objective is AIObjective o)
+                {
+                    if (o.IsCompleted)
+                    {
+                        Finished++;
+                        Finish(key, WorkOutcome.Done, "做完了");
+                        continue;
+                    }
+                    if (o.Abandon && !Executor.Alive(ManagerOf(lease.Bot), o) && GaveUp(job, lease)) { continue; }
+                }
+                WorkFeed.Publish(job.Offer);
+                WorkFeed.Block(key, lease != null || Takes(key.Kind) ? null : WaitWords(mode));
+            }
+            scratch.Clear();
+        }
+
+        /// <summary>The job's objective gave up: the lease released, the job withdrawn after <see cref="MaxFailures"/> (true: withdrawn).</summary>
+        private static bool GaveUp(HomeJob job, BoardLease lease)
+        {
+            var key = job.Offer.Key;
+            failures.TryGetValue(key, out int n);
+            failures[key] = ++n;
+            if (n >= MaxFailures)
+            {
+                GivenUp++;
+                Withdraw(key, $"試了 {n} 次都沒做成");
+                return true;
+            }
+            Leases.Release(lease, LeaseEnd.Released, "做不下去（原版放棄了），換人或再試");
+            return false;
+        }
+
+        /// <summary>The job's Wanted, a failure counting as not wanted (logged).</summary>
+        private static bool StillWanted(HomeJob job)
+        {
+            if (job.Wanted == null) { return true; }
+            try { return job.Wanted(); }
+            catch (Exception e)
+            {
+                ModLog.Error($"母港工作（{job.Offer.Label}）", e);
+                return false;
+            }
+        }
+
+        /// <summary>Takes the job off the registry and resolves its feed entry (a held lease ends Done with why).</summary>
+        private static void Finish(WorkKey key, WorkOutcome outcome, string why)
+        {
+            Forget(key);
+            WorkFeed.Resolve(key, outcome, why);
+        }
+
+        /// <summary>Takes the key off the registry (true: it was there).</summary>
+        private static bool Forget(WorkKey key)
+        {
+            if (!jobs.TryGetValue(key, out var job)) { return false; }
+            jobs.Remove(key);
+            list.Remove(job);
+            return true;
+        }
+
+        /// <summary>Why an open job waits in this mode (the feed's blocked words).</summary>
+        private static string WaitWords(HomeMode mode) => mode switch
+        {
+            HomeMode.Busy => "有狀況，先不接家裡的工作",
+            HomeMode.Leaving => "要出港了",
+            HomeMode.Settling => "剛靠港",
+            HomeMode.Away => "不在家",
+            _ => "工作板沒開",
         };
+
+        /// <summary>The bot's objective manager (null: not an AI human).</summary>
+        private static AIObjectiveManager ManagerOf(Character c) => (c?.AIController as HumanAIController)?.ObjectiveManager;
+
+        /// <summary>Round start: no jobs, no counts.</summary>
+        internal static void Reset()
+        {
+            jobs.Clear();
+            list.Clear();
+            failures.Clear();
+            scratch.Clear();
+            held.Clear();
+            Published = Finished = Withdrawn = GivenUp = 0;
+        }
     }
 }

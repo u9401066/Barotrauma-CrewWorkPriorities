@@ -2,4 +2,5 @@
 <!-- 2.22.1 bot lines (P1 home loop: the rest, the watch). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
 <infotexts language="English" nowhitespace="false">
   <cwpline.home.rest>Everything at home is done. We'll rest; call if you need us.</cwpline.home.rest>
+  <cwpline.home.watch>I'll stay aboard and keep watch. Call if you need me.</cwpline.home.watch>
 </infotexts>

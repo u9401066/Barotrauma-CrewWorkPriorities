@@ -2,4 +2,5 @@
 <!-- 2.22.1 bot lines (P1 home loop: the rest, the watch). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
 <infotexts language="Traditional Chinese" nowhitespace="true">
   <cwpline.home.rest>家裡的事都做完了，我們先休息，有事叫我。</cwpline.home.rest>
+  <cwpline.home.watch>我留在船上值班，有事叫我。</cwpline.home.watch>
 </infotexts>

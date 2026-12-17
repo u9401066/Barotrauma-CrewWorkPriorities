@@ -60,6 +60,9 @@ namespace CrewWorkPriorities
             long started = Perf.Begin();
             float vanilla = __result;
             Rank(__instance, ref __result);
+            // 2.22.1 (<HomeFixes loop>): at home, vanilla's cleanup doesn't pre-empt a bot's Deliver or Restock job (HomeLoop.CleanupCap; NaN: no cap).
+            float homeCap = HomeLoop.CleanupCap(__instance);
+            if (__result > homeCap) { Set(__instance, ref __result, homeCap); }
             // 2.21.0: the work board's leases adjust what the rules above gave (Board/Execution/Executor: never a value of 60 or
             // more, never one the rules set to 0, a parked lease's objective waits); it catches its own errors (fail-open).
             if (Executor.Adjust(__instance, __instance.character, __instance.objectiveManager, vanilla, __result, out float leased))
