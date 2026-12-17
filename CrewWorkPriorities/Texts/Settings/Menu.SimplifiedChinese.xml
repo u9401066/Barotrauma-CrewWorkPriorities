@@ -1,4 +1,58 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 2.22.3（C0；K1 填）：设置窗口本身的文字 cwpmenu.*；[name] 是占位。 -->
+<!-- 2.22.3（K1）：设置窗口本身的文字 cwpmenu.*；[name] 是占位。设置名称、分页、区段、选项的文字在 Labels.*（K4）。 -->
 <infotexts language="Simplified Chinese" nowhitespace="true">
+  <cwpmenu.button>CWP 设置</cwpmenu.button>
+  <cwpmenu.title>CWP [version] 设置</cwpmenu.title>
+  <cwpmenu.search>搜索</cwpmenu.search>
+  <cwpmenu.readonly>只有房主可以修改；你看到的是服务器当前的设置</cwpmenu.readonly>
+  <cwpmenu.noserver>服务器没有响应（可能没装 CWP 2.22.3 以上）</cwpmenu.noserver>
+  <cwpmenu.disabled>服务器关闭了设置菜单</cwpmenu.disabled>
+  <cwpmenu.noowner>这台专用服务器没有房主，窗口只能看；请用服务器控制台的 cwp_config 或直接改文件</cwpmenu.noowner>
+  <cwpmenu.loading>正在向服务器读取设置…</cwpmenu.loading>
+  <cwpmenu.bindfail>设置同步无法绑定：[why]</cwpmenu.bindfail>
+  <cwpmenu.versions>服务器的 CWP 是 [server]，你的是 [mine]</cwpmenu.versions>
+  <cwpmenu.apply>应用（[n] 项）</cwpmenu.apply>
+  <cwpmenu.waiting>等待服务器…</cwpmenu.waiting>
+  <cwpmenu.discard>放弃修改</cwpmenu.discard>
+  <cwpmenu.discardnote>未应用的修改在关闭时会丢掉</cwpmenu.discardnote>
+  <cwpmenu.resetall>全部重置</cwpmenu.resetall>
+  <cwpmenu.resetall.confirm>所有设置都回到出厂值（settings.xml 里的职业、角色等列表不动）。确定吗？</cwpmenu.resetall.confirm>
+  <cwpmenu.resetone>改回出厂值（按「应用」后生效）</cwpmenu.resetone>
+  <cwpmenu.retry>重试</cwpmenu.retry>
+  <cwpmenu.close>关闭</cwpmenu.close>
+  <cwpmenu.confirm.title>CWP 设置</cwpmenu.confirm.title>
+  <cwpmenu.preset>预设组合：[name]</cwpmenu.preset>
+  <cwpmenu.modified>（已修改）</cwpmenu.modified>
+  <cwpmenu.presets>预设组合</cwpmenu.presets>
+  <cwpmenu.preset.pick>预设组合…</cwpmenu.preset.pick>
+  <cwpmenu.preset.apply>应用预设组合</cwpmenu.preset.apply>
+  <cwpmenu.preset.none>（没有）</cwpmenu.preset.none>
+  <cwpmenu.preset.vanilla>原版</cwpmenu.preset.vanilla>
+  <cwpmenu.preset.balanced>平衡</cwpmenu.preset.balanced>
+  <cwpmenu.preset.autonomy>全自动</cwpmenu.preset.autonomy>
+  <cwpmenu.preset.prev>上一份</cwpmenu.preset.prev>
+  <cwpmenu.preset.confirm>应用「[name]」会取代当前的设置，旧文件保留在 settings.prev.xml。[what]</cwpmenu.preset.confirm>
+  <cwpmenu.vanilla.what>下一回合起 CWP 不挂任何补丁；载入时的物品修正要重开游戏才会消失。</cwpmenu.vanilla.what>
+  <cwpmenu.balanced.what>CWP 的出厂设置。</cwpmenu.balanced.what>
+  <cwpmenu.autonomy.what>平衡，再加上：清空敌船后去搬物资、听到怪物警报会换装。</cwpmenu.autonomy.what>
+  <cwpmenu.prev.what>换回上一份设置文件；当前的这份会变成上一份。</cwpmenu.prev.what>
+  <cwpmenu.nextround>下一回合生效</cwpmenu.nextround>
+  <cwpmenu.nextlaunch>重开游戏生效</cwpmenu.nextlaunch>
+  <cwpmenu.stale>设置刚被别人改过，已重新载入，请再应用一次</cwpmenu.stale>
+  <cwpmenu.elements>这一类要在 settings.xml 编辑</cwpmenu.elements>
+  <cwpmenu.section.root>基本设置</cwpmenu.section.root>
+  <cwpmenu.advanced.note>这一页是各项修正的开关；关掉一项就回到旧版 CWP 的做法。</cwpmenu.advanced.note>
+  <cwpmenu.empty>这一页没有设置。</cwpmenu.empty>
+  <cwpmenu.nomatch>没有符合的设置。</cwpmenu.nomatch>
+  <cwpmenu.more>还有 [n] 项，请把搜索词缩小范围。</cwpmenu.more>
+  <cwpmenu.tip.range>范围 [min]–[max]</cwpmenu.tip.range>
+  <cwpmenu.tip.shipped>出厂值 [v]</cwpmenu.tip.shipped>
+  <cwpmenu.overrides>和出厂值不同的设置：[n] 项（标成橙色）</cwpmenu.overrides>
+  <cwpmenu.lastwrite>最后一次应用</cwpmenu.lastwrite>
+  <cwpmenu.nowrite>这次还没有应用过。</cwpmenu.nowrite>
+  <cwpmenu.done>已应用。</cwpmenu.done>
+  <cwpmenu.notdone>没有写入。</cwpmenu.notdone>
+  <cwpmenu.rejected>没有应用：[list]</cwpmenu.rejected>
+  <cwpmenu.sendfail>发不出去：[why]</cwpmenu.sendfail>
+  <cwpmenu.noresult>服务器没有回复这次应用（可能没装 CWP 2.22.3 以上）</cwpmenu.noresult>
 </infotexts>
