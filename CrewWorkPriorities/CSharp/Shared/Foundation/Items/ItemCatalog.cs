@@ -38,6 +38,11 @@ namespace CrewWorkPriorities
         private const float StunWorth = 20f;
         /// <summary>Default melee reload (vanilla MeleeWeapon).</summary>
         private const float DefaultReload = 0.5f;
+        /// <summary>
+        /// A declared treatment suitability at or below this (either sign) is a token, not a treatment (Neurotrauma's AutoPulse
+        /// declares 0.0009 for both arrests; its code does nothing for a respiratory arrest), and isn't read.
+        /// </summary>
+        internal const float NegligibleSuitability = 0.001f;
 
         private static Dictionary<ItemPrefab, ItemFacts> facts = new Dictionary<ItemPrefab, ItemFacts>();
         private static HashSet<Identifier> toolTags = new HashSet<Identifier>();
@@ -164,7 +169,7 @@ namespace CrewWorkPriorities
             {
                 foreach (var pair in prefab.treatmentSuitability)
                 {
-                    if (Math.Abs(pair.Value) > 0.001f) { f.Treats[pair.Key] = pair.Value; }
+                    if (Math.Abs(pair.Value) > NegligibleSuitability) { f.Treats[pair.Key] = pair.Value; }
                 }
             }
             foreach (var tag in prefab.Tags)

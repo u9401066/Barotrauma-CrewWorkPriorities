@@ -159,6 +159,17 @@
   30 公尺內有載著敵人的船但船員一個都沒追蹤到，接近時不會先換裝（M-B10「敵船沒被追蹤到」）。
 - **檢查**：lint R6 也檢查戰備換裝把護甲放回哪裡（`CombatGear.Restore.cs` 的 `HomeOf`）。
 
+### 醫療：第一次測試的紅字
+對照反編譯的 Neurotrauma CS 2.1.1 和原版：四項是檢查或清單寫錯（2.21.2.1 也一樣），一項是真的錯：
+- **擔架送樓上的病床或醫療艙**（`dragpath`，錯誤）：還沒人接手的倒地傷患，拖運的路用傷患自己找，原版不讓不能動的人爬梯子往上，
+  病床在樓上時一律「走不到那裡（找不到路）」，擔架從來不送。現在用最近一個能爬梯子的船員找路。
+- **藥效標記不是病**：Neurotrauma 的 `afstreptokinase`、`afpressuredrug`、`afimmunosuppressant`（藥還在身上，每秒 −0.25，不扣生命，沒有東西能降）
+  在 medical.xml 列為 `<Ignore>`；醫藥自檢 S1 以前說它們沒有治法。
+- **壞疽**：medical.xml 的 `<Chronic from="1">`／`from="15"`（15 以下自己退，以上只能截肢，bot 不做）現在 S1 和 `cwp_medical` 都算數；以前只算沒有 from 的 `<Chronic>`。
+- **硫胺的檢查**：還在要 2.21.1 已經換成 deusizine 的器官損傷 `<Chronic>`；那幾列本身沒錯。
+- **AutoPulse**：它對呼吸停止的 0.0009 只是象徵性的宣告，CWP 本來就不讀（`ItemCatalog.NegligibleSuitability`）；它的程式只對心跳停止有用，救命品檢查不再要它。
+- **`<Salvage>`**：拿掉 `monstermeat`（原版食物）、`mantisroe`、`molochmilk`（Home & Harbor 的食物）；能從健康介面用的東西本來就不會拆。
+
 ### 開關（舊做法）
 - 一次全部、只限本回合：**`cwp_board legacy`**（現在也關掉每一項 2.21.3 修正，和 2.21.1／2.21.2 有開關的 hotfix：
   `<Surgery players prep>`、`<Scanner spares players>`、`<Outfit overprofile yield>`、`<Hazards emitters>`、`<Medical verify>`、
@@ -168,7 +179,7 @@
     watchslack="10" selected backlogall backlogspeaker leftgap="60" claimspecs />`（`watchdog="false"`：只量、記成影子，不交出）
   - `<DamageFixes realclocks fireclock fireclockmax="120" teamleased openoffers />`
   - `<KnowingFixes catchup alerttell parasite stale stalehold="300" />`
-  - `<CareFixes treatbackoff errandlapse surgeryroster lendroster huskroster bedrange />`
+  - `<CareFixes treatbackoff errandlapse surgeryroster lendroster huskroster bedrange dragpath />`
   - `<MindFixes statescale coverclass noguess cjkspace />`
   - `<StationFixes suitlead gunpost recall contentcache perf track trackseconds="60" sonarhide stowfire />`
   - `<CombatFixes meleeassist assistrange="400" meleestick="6" standaside standasideall="false" callback

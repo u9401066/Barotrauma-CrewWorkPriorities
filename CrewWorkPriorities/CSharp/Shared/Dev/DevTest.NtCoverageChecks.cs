@@ -106,10 +106,14 @@ namespace CrewWorkPriorities
                 clot != null && reaction != null && Ids(clot.Forbids).SequenceEqual(new[] { "stroke", "internalbleeding:5", "bleeding:20" }) && reaction.Forbids == "stroke" &&
                 Ids(clot.Given).Contains("afstreptokinase"), $"{RowText(clot)}｜{RowText(reaction)}");
             var kidney = Rows("kidneydamage", "thiamine");
+            // 2.21.3: organdamage no longer has to be a <Chronic>: 2.21.1 gave it deusizine (medical.xml) and removed the
+            // <Chronic> "沒有專用的藥" this check still asked for, so it failed with every row right.
+            var organ = Row("organdamage", "thiamine");
+            var bone = Row("bonedamage", "thiamine");
             Check("medical.xml：硫胺不治 organdamage，治骨質損傷；腎損傷分 50 以下和 51 以上兩條（50 到 51 不會好）",
-                Row("organdamage", "thiamine") == null && Row("bonedamage", "thiamine") != null && kidney.Count == 2 &&
-                kidney.Any(r => r.UpTo > 49f && r.UpTo < 50f && r.From == 0f) && kidney.Any(r => r.From > 51f && r.From < 52f && r.UpTo == 98f) &&
-                MedicalKnowledge.Chronic("organdamage".ToIdentifier()) != null, string.Join("｜", kidney.Select(RowText)));
+                organ == null && bone != null && kidney.Count == 2 &&
+                kidney.Any(r => r.UpTo > 49f && r.UpTo < 50f && r.From == 0f) && kidney.Any(r => r.From > 51f && r.From < 52f && r.UpTo == 98f),
+                $"organdamage {(organ == null ? "沒有" : "有")}、bonedamage {(bone == null ? "沒有" : "有")}｜{string.Join("｜", kidney.Select(RowText))}");
             var ice = Row("internalbleeding", "gelipack");
             Check("medical.xml：內出血 10 起軀幹冰敷（暫時；iced 還在不再冰；耐久 25 以下不用；不列入整備）",
                 ice != null && ice.From == 10f && ice.Limb == "torso" && ice.Temporary && ice.MinCondition == 25f && Ids(ice.Given).Contains("iced") && !ice.Kit, RowText(ice));

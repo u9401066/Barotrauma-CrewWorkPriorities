@@ -34,7 +34,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Every item prefab that declares a treatment for an arrest, fibrillation or hypoxemia (any enabled mod) is a
-        /// life-saver for it, unless medical.xml rules it out there (from="999") or it needs surgery first; the AED stand-in
+        /// life-saver for it, unless medical.xml rules it out there (from="999") or it needs surgery first (a token declaration
+        /// of <see cref="ItemCatalog.NegligibleSuitability"/> or less isn't a declaration); the AED stand-in
         /// and what to take along name real, unbanned items.
         /// </summary>
         private static void LifeSaverSmoke()
@@ -50,7 +51,10 @@ namespace CrewWorkPriorities
                 {
                     try
                     {
-                        if (p.GetTreatmentSuitability(id) <= 0f) { continue; }
+                        // 2.21.3: a token declaration isn't one (ItemCatalog reads none below NegligibleSuitability): the
+                        // AutoPulse's 0.0009 for a respiratory arrest. Its code (cpr_buff_auto) lowers cardiac arrest only,
+                        // oxygen loss by 3/s against the arrest's 15/s; the bag-valve mask is what treats it.
+                        if (p.GetTreatmentSuitability(id) <= ItemCatalog.NegligibleSuitability) { continue; }
                         declared++;
                         if (!savers.Contains(p.Identifier) && !ruledOut.Contains(p.Identifier)) { missing.Add($"{ItemLabel(p)}：宣告能治 {id}，心跳／呼吸停止時卻不算救命品（會被身上的繃帶擋住）"); }
                     }
