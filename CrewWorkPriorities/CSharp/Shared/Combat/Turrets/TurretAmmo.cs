@@ -265,7 +265,7 @@ namespace CrewWorkPriorities
                 if (!states.TryGetValue(turret, out var s) || !LiveEmpty(turret)) { return true; }
                 double now = Timing.TotalTime;
                 if (double.IsNaN(s.EmptySince)) { s.EmptySince = now; }
-                if (runs.TryGetValue(turret, out var run) && run.Bot != character && !objective.SubObjectives.Any() && now - s.EmptySince < RunnerWait)
+                if (runs.TryGetValue(turret, out var run) && run.Bot != character && objective.CurrentSubObjective == null && now - s.EmptySince < RunnerWait)
                 {
                     // Still the gunner (vanilla sets it first thing; skipped here): an automatic turret doesn't take over meanwhile.
                     __instance.User = character;

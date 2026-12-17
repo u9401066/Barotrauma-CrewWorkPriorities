@@ -68,8 +68,14 @@ namespace CrewWorkPriorities
                     return true;
                 }
                 var weapon = __instance.Item;
-                var combat = (character.AIController as HumanAIController)?.ObjectiveManager.GetActiveObjectives<AIObjectiveCombat>()
-                    .FirstOrDefault(o => o.Weapon == weapon && o.Enemy != null && !o.Enemy.Removed && !o.Abandon);
+                AIObjectiveCombat combat = null;
+                if (character.AIController is HumanAIController hai)
+                {
+                    foreach (var o in hai.ObjectiveManager.GetActiveObjectives<AIObjectiveCombat>())
+                    {
+                        if (o.Weapon == weapon && o.Enemy != null && !o.Enemy.Removed && !o.Abandon) { combat = o; break; }
+                    }
+                }
                 string why = null;
                 switch (GateRule(managed, checkedNow, false, combat != null))
                 {

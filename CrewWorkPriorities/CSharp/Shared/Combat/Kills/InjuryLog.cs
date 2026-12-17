@@ -97,6 +97,30 @@ namespace CrewWorkPriorities
 
         public static void AttackPostfix() => current = null;
 
+        /// <summary>The real hits of the attack being logged (reused; main thread only).</summary>
+        private static readonly List<Affliction> realHits = new List<Affliction>();
+
+        /// <summary>The afflictions of a hit that count (strength 1 or more, not a buff), into <see cref="realHits"/>.</summary>
+        private static List<Affliction> Real(IReadOnlyList<Affliction> all)
+        {
+            realHits.Clear();
+            if (all == null) { return realHits; }
+            for (int i = 0; i < all.Count; i++) { if (all[i].Strength >= 1f && !all[i].Prefab.IsBuff) { realHits.Add(all[i]); } }
+            return realHits;
+        }
+
+        /// <summary>The strongest affliction of a hit that counts (null: none).</summary>
+        private static Affliction Worst(IReadOnlyList<Affliction> all)
+        {
+            Affliction worst = null;
+            foreach (var a in Real(all)) { if (worst == null || a.Strength > worst.Strength) { worst = a; } }
+            return worst;
+        }
+
+        /// <summary>The four strongest hits in words, for the log line (only when a line is written).</summary>
+        private static string HitWords(List<Affliction> hits) =>
+            string.Join("、", hits.OrderByDescending(a => a.Strength).Take(4).Select(a => $"{a.Prefab.Name.Value} {a.Strength:0.#}"));
+
         public static void DamagePostfix(Character __instance, Limb hitLimb, Character attacker, AttackResult __result, bool __runOriginal)
         {
             // 2.22.2 (C0, §11.4): Observe: whether another mod skipped the original is counted (K1), the base runs as before.
@@ -122,13 +146,14 @@ namespace CrewWorkPriorities
                     // Nobody and nothing behind it, out in the water: the level itself (spikes, vents...). The spot is learnt (2.20.4).
                     if (victim.CurrentHull == null && victim.Submarine == null && __result.Damage >= 3f)
                     {
-                        string hurt = __result.Afflictions?.Where(a => a.Strength >= 1f && !a.Prefab.IsBuff).OrderByDescending(a => a.Strength).FirstOrDefault()?.Prefab.Name.Value;
+                        string hurt = Worst(__result.Afflictions)?.Prefab.Name.Value;
                         LevelDangers.Learn(victim, hurt == null ? "地形" : $"地形（{hurt}）");
                     }
                     return;
                 }
-                var hits = __result.Afflictions?.Where(a => a.Strength >= 1f && !a.Prefab.IsBuff).ToList();
-                if ((hits == null || hits.Count == 0) && __result.Damage < 1f) { return; }
+                // 2.22.2 (R19): the real hits into one reused list, no query per limb hit.
+                var hits = Real(__result.Afflictions);
+                if (hits.Count == 0 && __result.Damage < 1f) { return; }
                 string weapon = Weapon(source, attacker);
                 double now = Timing.TotalTime;
                 var key = (victim, attacker, weapon);
@@ -175,7 +200,7 @@ namespace CrewWorkPriorities
                 logged++;
                 string who = attacker == null ? "（沒有攻擊者）" : attacker == victim ? "自己" : attacker.Name;
                 string limb = hitLimb == null ? "?" : LimbName(MedicalKnowledge.MainLimb(hitLimb.type));
-                string what = hits == null || hits.Count == 0 ? $"傷害 {total:0.#}" : string.Join("、", hits.OrderByDescending(a => a.Strength).Take(4).Select(a => $"{a.Prefab.Name.Value} {a.Strength:0.#}"));
+                string what = hits.Count == 0 ? $"傷害 {total:0.#}" : HitWords(hits);
                 string again = count > 1 ? $"｜{Settings.Every:0} 秒內 {count} 次" : "";
                 Log.Line($"[CWP 受傷] {victim.Name} ← {who}（{(friendlyFire ? "誤傷！" : "")}{weapon}、{limb}、{what}）{again}" +
                     (friendlyFire ? $"｜誤傷提示：{Hint(attacker, victim)}" : ""), friendlyFire ? Color.OrangeRed : Color.Orange);
