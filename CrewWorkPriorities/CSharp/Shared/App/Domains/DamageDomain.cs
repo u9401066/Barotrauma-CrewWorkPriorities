@@ -2,8 +2,8 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// 損管 (breaches, flooding, fire, 2.22 design §2 row 2), a 2.22.0 adapter: it only reads. Detect copies the flood, buoyancy
-    /// and crush clocks into the ledger (P2's writers); the other cells state what 2.21.3 has. The Respond note is P1's own:
-    /// P4's ballast fix (A1) hands in its new wording, which the integrator puts here at merge.
+    /// and crush clocks into the ledger (P2's writers); the other cells state what 2.21.3 has, except Respond, which names
+    /// P4's ballast fix (A1) while &lt;ShipFixes ballastsinking&gt; is on.
     /// </summary>
     internal sealed class DamageDomain : ShipDomain
     {
@@ -18,13 +18,18 @@ namespace CrewWorkPriorities
         public override Stage Detect(DetectContext c) => Stage.Ran(DamageControl.LedgerFlood(c) + DamageControl.LedgerHull(c));
 
         /// <summary>
-        /// 應對: the dispatch, the seal guard and the fire teams decide; the board only sees their offers (WorkOffer.Advisory);
-        /// buoyancy-only breaches wait while the sub is already too heavy (SealGuard: atRisk from HullClock). Counts the
+        /// 應對: the dispatch, the seal guard and the fire teams decide; the board only sees their offers (WorkOffer.Advisory).
+        /// With &lt;ShipFixes ballastsinking&gt; (2.22.0 A1) a sinking, too-heavy sub no longer defers its ballast breaches
+        /// (SealGuard.Sinking); with it off, the 2.21.3 note (buoyancy-only breaches wait, atRisk from HullClock). Counts the
         /// damage-control duties, fire teams and door jobs held.
         /// </summary>
-        public override Stage Respond(RespondContext c) =>
-            Stage.Partial("損管派工、補洞安全、消防自己決定，工作板只看不派；船已過重下沉時，只影響浮力的壓載艙破洞照樣延後",
-                DomainCount.Held(WorkKind.DamageDuty, WorkKind.FireTeam, WorkKind.DoorJob));
+        public override Stage Respond(RespondContext c)
+        {
+            int held = DomainCount.Held(WorkKind.DamageDuty, WorkKind.FireTeam, WorkKind.DoorJob);
+            return Fixes.BallastSinking.On
+                ? Stage.Partial("照時鐘派人封洞、抽水、供電、修裝置；已過重下沉時壓載艙破洞照補（2.22.0）；撤離和關門保乾區 2.22.1", held)
+                : Stage.Partial("損管派工、補洞安全、消防自己決定，工作板只看不派；船已過重下沉時，只影響浮力的壓載艙破洞照樣延後", held);
+        }
 
         /// <summary>善後: doors shut for a flood are never opened again (DoorControl only closes; BattleDoors reopens its own); no hull walk or welding-fuel check after a crisis.</summary>
         public override Stage Recover(RecoverContext c) =>

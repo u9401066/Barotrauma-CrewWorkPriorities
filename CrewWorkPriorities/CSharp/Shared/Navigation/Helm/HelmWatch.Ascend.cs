@@ -42,6 +42,8 @@ namespace CrewWorkPriorities
         private static Vector2 ascendTarget;
         /// <summary>The episode's lines: the start, the hand-back, the helm without power or broken.</summary>
         private static bool startSaid, handBackSaid, cannotSaid;
+        /// <summary>The "can't ascend" reason last journaled this episode (I1 finds the declared reason in the journal).</summary>
+        private static string cannotJournaled;
         /// <summary>The last time a player was at our helm or touched it (CWP stays off the helm for PlayerTouch.Window after).</summary>
         private static double playerLastAt = double.NegativeInfinity;
         /// <summary>Why the ascend isn't running right now ("" while it is, or nothing calls for it), for cwp_status and the self check.</summary>
@@ -220,9 +222,13 @@ namespace CrewWorkPriorities
             var clock = ShipLedger.TrySoonest(StockKind.DepthMargin, knownOnly: true, out var known) ? known
                 : new Countdown(new StockId(StockKind.DepthMargin), crush, WorkClass.Ship, Basis.Estimated, $"全船 {DamageControl.Seconds(crush)}後到壓壞深度", hard: true);
             c.CannotCover(clock, $"{why}，沒辦法上浮");
+            // The journal line carries the declared reason (I1 looks for it there), so a new reason in the same episode is
+            // journaled again; the radio line stays once per episode.
+            if (cannotJournaled == why) { return; }
+            cannotJournaled = why;
+            Journal.Note("掌舵", $"{why}，沒辦法上浮（壓壞時鐘 {DamageControl.Seconds(crush)}）（機制：上浮）", always: true);
             if (cannotSaid) { return; }
             cannotSaid = true;
-            Journal.Note("掌舵", $"{why}，沒辦法上浮（壓壞時鐘 {DamageControl.Seconds(crush)}）（機制：上浮）", always: true);
             Radio(why == "駕駛台沒電" ? Lines.Get("ship.ascend.nopower", "船在下沉，可是駕駛台沒電，沒辦法把船往上開！")
                 : why == "駕駛台壞了" ? Lines.Get("ship.ascend.broken", "船在下沉，可是駕駛台壞了，沒辦法把船往上開！")
                 : Lines.Get("ship.ascend.nohelm", "船在下沉，可是船上沒有能用的駕駛台，沒辦法把船往上開！"), "cwpascendno");
@@ -237,7 +243,7 @@ namespace CrewWorkPriorities
                 return;
             }
             if (double.IsNaN(episodeQuietSince)) { episodeQuietSince = now; }
-            if (now - episodeQuietSince >= EpisodeGap) { startSaid = handBackSaid = cannotSaid = false; }
+            if (now - episodeQuietSince >= EpisodeGap) { startSaid = handBackSaid = cannotSaid = false; cannotJournaled = null; }
         }
 
         /// <summary>From HelmWatch.Update: an ascend whose stage hasn't run for <see cref="AscendStale"/> seconds ends (back to the hold).</summary>
@@ -255,6 +261,7 @@ namespace CrewWorkPriorities
             ascendHelm = null;
             ascendTarget = Vector2.Zero;
             startSaid = handBackSaid = cannotSaid = false;
+            cannotJournaled = null;
             ascendBlock = "";
             lastAscendWrite = (double.NegativeInfinity, true);
             wiredHelms.Clear();

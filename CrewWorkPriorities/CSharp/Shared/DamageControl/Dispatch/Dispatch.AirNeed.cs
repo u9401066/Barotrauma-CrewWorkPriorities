@@ -29,7 +29,7 @@ namespace CrewWorkPriorities
         /// <summary>Game seconds of the last need that starts damage control.</summary>
         private static double airStartAt = double.NegativeInfinity;
         /// <summary>Generators whose "nobody can" line was written this episode (cleared when no air countdown runs).</summary>
-        private static readonly HashSet<ushort> airCannotSaid = new HashSet<ushort>();
+        private static readonly HashSet<string> airCannotSaid = new HashSet<string>();
 
         /// <summary>The generator of the last raised need, what was asked, and when (for the self check).</summary>
         internal static (Item Generator, RemedyKind Kind, double At) AirNeedLast { get; private set; } = (null, RemedyKind.None, double.NegativeInfinity);
@@ -87,7 +87,7 @@ namespace CrewWorkPriorities
                         : DamageControl.WaitsForPumps(item) ? "壞了，可是泡在水裡要先抽水"
                         : "壞了，可是不算關鍵裝置";
                     c.CannotCover(air, $"{name} {why}");
-                    if (airCannotSaid.Add(item.ID))
+                    if (airCannotSaid.Add($"{item.ID}|{why}"))
                     {
                         Journal.Note("損管", $"空氣在倒數（{air.Label}），{name} {why}：沒派人（機制：空氣需求）", always: true);
                     }

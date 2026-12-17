@@ -16,7 +16,7 @@ namespace CrewWorkPriorities
         /// buoyancy and the batteries are its damage-control threats — has a holder within the nearest idle bot's walk to its
         /// room + 15 s (the clock watch's walk and "idle" rule; with nobody idle, or no room, the class's park + expire + 5 s):
         /// a live lease at its room, a bot whose current work aims at something in that room, a player there, a dispatch duty
-        /// of its kind, (depth) a player at the helm or a CWP write to the helm within 5 s, or a "nobody can" declaration
+        /// of its kind, (depth) a player at the helm, the ascend running or a CWP write to the helm within 5 s, or a "nobody can" declaration
         /// whose reason was journaled. One red line per countdown per round, naming the domain that wrote it.
         /// </summary>
         private sealed class ClockOwnerMonitor : InvariantMonitor
@@ -138,7 +138,7 @@ namespace CrewWorkPriorities
                     if (site != null && p.CurrentHull == site) { return true; }
                     if (kind == StockKind.DepthMargin && PlayerWatch.WeldingGap(p) != null) { return true; }
                 }
-                return kind == StockKind.DepthMargin && (HelmWatch.PlayerAtHelm() || HelmWritten(now));
+                return kind == StockKind.DepthMargin && (HelmWatch.PlayerAtHelm() || HelmWatch.Ascending || HelmWritten(now));
             }
 
             /// <summary>A dispatch duty that works on this kind: air on the air, sealing and pumping on the water.</summary>
