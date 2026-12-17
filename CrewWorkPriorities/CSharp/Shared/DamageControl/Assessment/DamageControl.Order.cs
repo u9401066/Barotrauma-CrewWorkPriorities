@@ -278,7 +278,7 @@ namespace CrewWorkPriorities
             return MathHelper.Clamp(Inflow(gap) / pool.Inflow, 0f, 1f);
         }
 
-        /// <summary>2.22.2 (K4, §4.2): the living humans in the pool of <paramref name="hull"/> (the people a room-only flood threatens).</summary>
+        /// <summary>2.22.2 (K4, §4.2): the living crew humans in the pool of <paramref name="hull"/> (the people a room-only flood threatens; boarders aren't lives to save).</summary>
         internal static int PeopleInPool(Hull hull)
         {
             if (hull == null) { return 0; }
@@ -286,13 +286,13 @@ namespace CrewWorkPriorities
             int n = 0;
             foreach (var c in Character.CharacterList)
             {
-                if (c.IsDead || !c.IsHuman || c.CurrentHull == null) { continue; }
+                if (c.IsDead || !c.IsHuman || c.CurrentHull == null || !Sides.IsCrew(c)) { continue; }
                 if (pool != null ? pool.Hulls.Contains(c.CurrentHull) : c.CurrentHull == hull) { n++; }
             }
             return n;
         }
 
-        /// <summary>2.22.2 (K4, §4.2): the living humans in rooms whose air runs out at a known time (the oxygen job's stake).</summary>
+        /// <summary>2.22.2 (K4, §4.2): the living crew humans in rooms whose air runs out at a known time (the oxygen job's stake).</summary>
         internal static int PeopleOnAirClock()
         {
             int n = 0;
@@ -301,7 +301,7 @@ namespace CrewWorkPriorities
                 if (float.IsInfinity(seconds)) { continue; }
                 foreach (var c in Character.CharacterList)
                 {
-                    if (c.CurrentHull == hull && !c.IsDead && c.IsHuman) { n++; }
+                    if (c.CurrentHull == hull && !c.IsDead && c.IsHuman && Sides.IsCrew(c)) { n++; }
                 }
             }
             return n;

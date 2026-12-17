@@ -97,7 +97,18 @@ namespace CrewWorkPriorities
                 if (lease == null) { Stop(run, EndCause.Unfit, "人不在了"); }
                 return;
             }
-            if (o.IsCompleted) { Finish(run, LeaseEnd.Done, EndCause.Done, "完成"); return; }
+            if (o.IsCompleted)
+            {
+                // 2.22.2 review fix: vanilla completes a repair that someone else is doing (a player at it, a better hand's loop:
+                // AIObjectiveRepairItems.IsItemRepairedByAnother, ds 89206): handed over, not done (the round line counted it).
+                if (o is AIObjectiveRepairItem repair && repair.Item != null && !repair.Item.Removed && !repair.Item.IsFullCondition)
+                {
+                    Finish(run, LeaseEnd.Released, EndCause.Handed, "別人在修");
+                    return;
+                }
+                Finish(run, LeaseEnd.Done, EndCause.Done, "完成");
+                return;
+            }
             if (o.Abandon)
             {
                 bool unreachable = (bot.AIController as HumanAIController)?.PathSteering?.CurrentPath?.Unreachable == true;
@@ -120,8 +131,8 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Working on site (APPROX: its objective is the bot's current one and isn't walking there) without Measure improving by
-        /// MinStep for StallAfter seconds.
+        /// Working on site (APPROX: its objective is the bot's current one, isn't walking there and isn't fetching its gear)
+        /// without Measure improving by MinStep for StallAfter seconds.
         /// </summary>
         private static bool Stalled(ActRun run, double now)
         {
@@ -134,7 +145,7 @@ namespace CrewWorkPriorities
                 run.Best = m;
                 run.BestAt = now;
             }
-            bool onSite = Executor.InCurrent(run.Bot, run.Objective) && run.Objective.CurrentSubObjective is not AIObjectiveGoTo;
+            bool onSite = Executor.InCurrent(run.Bot, run.Objective) && run.Objective.CurrentSubObjective is not AIObjectiveGoTo && !FetchingGear(run.Objective);
             if (!onSite)
             {
                 run.OnSiteAt = double.NaN;
@@ -142,6 +153,21 @@ namespace CrewWorkPriorities
             }
             if (double.IsNaN(run.OnSiteAt)) { run.OnSiteAt = now; }
             return now - Math.Max(run.BestAt, run.OnSiteAt) >= act.StallAfter;
+        }
+
+        /// <summary>
+        /// 2.22.2 review fix: vanilla fetching what the work needs inside the run's own objective ("先拿裝備", as Leases.Detour):
+        /// a tool or the welder (GetItem), a suit (FindDivingGear), the welder's fuel (FixLeak's ContainItem). Not a stall on
+        /// site. A carrying run (MoveItem: StockMove) is its own item's fetch and keeps its measure.
+        /// </summary>
+        private static bool FetchingGear(AIObjective o)
+        {
+            if (o is AIObjectiveMoveItem) { return false; }
+            foreach (var sub in o.GetSubObjectivesRecursive(false))
+            {
+                if (sub is AIObjectiveGetItem || sub is AIObjectiveFindDivingGear || (o is AIObjectiveFixLeak && sub is AIObjectiveContainItem)) { return true; }
+            }
+            return false;
         }
 
         /// <summary>
@@ -155,9 +181,10 @@ namespace CrewWorkPriorities
             var lease = run.Lease;
             var parts = HazardMap.RiskOf(run.Bot, lease);
             float risk = Combine(parts);
-            // APPROX (A2): un-migrated kinds' stakes come from Stakes.Default; the crew aboard is the roster's bots. The savable
-            // lives are S·q, as the grant's cap (WorkBoard.Cells), so the abort is the grant's cap × AbortMargin.
-            var stake = Stakes.Resolve(lease.Offer, Roster.Bots.Count);
+            // APPROX (A2): un-migrated kinds' stakes come from Stakes.Default with the grant's nAboard (HazardMap.Aboard, players
+            // counted; 2.22.2 review fix: the roster's bots alone gave a smaller cap than the grant's). The savable lives are
+            // S·q, as the grant's cap (WorkBoard.Cells), so the abort is the grant's cap × AbortMargin.
+            var stake = Stakes.Resolve(lease.Offer, HazardMap.Aboard());
             float savable = stake.Lives * stake.Q;
             if (risk <= 0f || Risk.WithinCap(lease.Class, risk / AbortMargin, savable, Weights.Default, out _))
             {
@@ -193,7 +220,7 @@ namespace CrewWorkPriorities
                 if (lease.Kind == WorkKind.Boarding || lease.Kind == WorkKind.Extract) { continue; }
                 var parts = HazardMap.RiskOf(lease.Bot, lease);
                 float risk = Combine(parts);
-                var stake = Stakes.Resolve(lease.Offer, Roster.Bots.Count);
+                var stake = Stakes.Resolve(lease.Offer, HazardMap.Aboard());
                 if (risk <= 0f || Risk.WithinCap(lease.Class, risk / AbortMargin, stake.Lives * stake.Q, Weights.Default, out _)) { continue; }
                 riskNoted.Add(lease.Id);
                 Journal.Verbose(Journal.Board, $"風險：{lease.Bot?.Name} 的 {lease.Label} 風險 {risk:0.00}（{parts.Worst()}）超過上限（2.22.2 只記錄，不撤回）");

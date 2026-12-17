@@ -39,6 +39,11 @@ namespace CrewWorkPriorities
         private static long solvedVersion = -1;
         /// <summary>The latest time the next solve runs (solvemax).</summary>
         private static double nextSolve;
+        /// <summary>
+        /// The earliest game time a floor draft or a holder's grace comes due (2.22.2 review fix: neither marks anything dirty,
+        /// so a quiet second waited for solvemax to draft a declined life or to end a lapsed grace).
+        /// </summary>
+        private static double timerDue = double.PositiveInfinity;
 
         /// <summary>Solves this round, ticks without one, and why each solve ran.</summary>
         internal static int Solves { get; private set; }
@@ -72,13 +77,14 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// §7.2 (a)-(d): a solve when the board, crew, orders, damage, fire or medical versions moved (a lease ended and an
-        /// offer changed mark the board), the earliest knee came, or solvemax seconds passed. Events off: always.
+        /// offer changed mark the board), the earliest knee, floor draft or grace end came, or solvemax seconds passed.
+        /// Events off: always.
         /// </summary>
         private static bool SolveDue(double now)
         {
             long v = Dirty.Version(DirtyArea.Board) + Dirty.Version(DirtyArea.Crew) + Dirty.Version(DirtyArea.Orders)
                 + Dirty.Version(DirtyArea.Damage) + Dirty.Version(DirtyArea.Fire) + Dirty.Version(DirtyArea.Medical);
-            bool moved = v != solvedVersion, kneed = now >= knee, timed = now >= nextSolve;
+            bool moved = v != solvedVersion, kneed = now >= knee || now >= timerDue, timed = now >= nextSolve;
             if (Fixes.Events.On && !moved && !kneed && !timed)
             {
                 SolvesSkipped++;
@@ -94,6 +100,28 @@ namespace CrewWorkPriorities
                 else { SolvesByTime++; }
             }
             return true;
+        }
+
+        /// <summary>
+        /// After a solve: when the next floor draft (every feasible bidder declined for FloorCritical / FloorOther seconds) or
+        /// grace end (a holder without an open cell for HolderGrace seconds) comes due; SolveDue treats it as a knee.
+        /// </summary>
+        private static void NoteTimers(double now)
+        {
+            timerDue = double.PositiveInfinity;
+            foreach (var offer in boardOffers)
+            {
+                if (declinedSince.TryGetValue(offer.Key, out double since) && (offer.NoDecline || offer.Class != WorkClass.Chore))
+                {
+                    double due = since + (offer.NoDecline ? ClearingMatrix.FloorCritical : ClearingMatrix.FloorOther);
+                    if (due > now) { timerDue = Math.Min(timerDue, due); }
+                }
+                if (graceKeys.Contains(offer.Key) && holderBlockedSince.TryGetValue(offer.Key, out double blocked))
+                {
+                    double end = blocked + Weights.Default.HolderGrace;
+                    if (end > now) { timerDue = Math.Min(timerDue, end); }
+                }
+            }
         }
 
         /// <summary>
@@ -176,6 +204,7 @@ namespace CrewWorkPriorities
             rosterHash = 0;
             solvedVersion = -1;
             nextSolve = 0;
+            timerDue = double.PositiveInfinity;
             Solves = SolvesSkipped = SolvesByEvent = SolvesByKnee = SolvesByTime = 0;
         }
     }

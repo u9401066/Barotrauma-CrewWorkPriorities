@@ -81,8 +81,10 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// P_t(τ): the chance the work succeeds when its effect starts in <paramref name="tau"/> seconds and takes
-        /// <paramref name="d"/>: 1 without a clock; PastClockChance once the clock is past (the target not lost); 1 while
-        /// τ + d ≤ (1 − m)·T, 0 from τ + d ≥ T, linear between (APPROX A1).
+        /// <paramref name="d"/>: 1 without a clock; 1 while τ + d ≤ (1 − m)·T, linear down to PastClockChance at τ + d = T,
+        /// PastClockChance from there and once the clock is past (the target not lost; APPROX A1). 2.22.2 review fix: P fell
+        /// to 0 at τ + d ≥ T and jumped back to PastClockChance at T ≤ 0, so a life nobody could reach in time dropped to the
+        /// Rest layer (property cap, no dead letter) until its clock ran out; now P is continuous and never rises with time.
         /// </summary>
         public static float Success(in WorkOffer offer, float tau, float d, Weights w)
         {
@@ -91,16 +93,25 @@ namespace CrewWorkPriorities
             if (clock <= 0f) { return w.PastClockChance; }
             float end = tau + d, full = (1f - w.ClockMargin) * clock;
             if (end <= full) { return 1f; }
-            if (end >= clock) { return 0f; }
-            return (clock - end) / (clock - full);
+            if (end >= clock) { return w.PastClockChance; }
+            return w.PastClockChance + (1f - w.PastClockChance) * (clock - end) / (clock - full);
         }
 
         /// <summary>
-        /// P_t(τ + H). Past the clock it is 0: the chance left now (PastClockChance) is lost by waiting (APPROX A1: §4.3's
-        /// "P ≡ PastClockChance" read as "now or never", so an overdue life keeps a gain and stays in its layer).
+        /// P_t(τ + H), "nobody goes now, the best goes later": 1 while τ + H + d ≤ (1 − m)·T, linear down to 0 at T, 0 from
+        /// there and past the clock: the chance left late (PastClockChance) is lost by waiting (APPROX A1: §4.3's "P ≡
+        /// PastClockChance" read as "now or never", so a late or overdue life keeps a gain and stays in its layer).
         /// </summary>
-        public static float Later(in WorkOffer offer, float tau, float d, float laterBy, Weights w) =>
-            offer.HasClock && offer.Clock <= 0f ? 0f : Success(offer, tau + laterBy, d, w);
+        public static float Later(in WorkOffer offer, float tau, float d, float laterBy, Weights w)
+        {
+            if (!offer.HasClock) { return 1f; }
+            float clock = offer.Clock;
+            if (clock <= 0f) { return 0f; }
+            float end = tau + laterBy + d, full = (1f - w.ClockMargin) * clock;
+            if (end <= full) { return 1f; }
+            if (end >= clock) { return 0f; }
+            return (clock - end) / (clock - full);
+        }
 
         /// <summary>
         /// Seconds from now until P(τ + H) starts to fall (the offer's "knee", §7.2 b): (1 − m)·(T − x) = τ + H + d. Negative:

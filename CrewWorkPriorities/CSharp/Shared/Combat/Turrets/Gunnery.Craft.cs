@@ -27,9 +27,10 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The closest hostile craft closing on the main sub (null: none known), and <paramref name="eta"/>, seconds until it
         /// reaches our hull. Only crafts the crew knows about: one of its hostile humans is a contact within the track horizon
-        /// (with awareness off: within sonar range).
+        /// (with awareness off: within sonar range). <paramref name="skip"/>: crafts left out (a cleared wreck, 2.22.2 review fix:
+        /// one picked and then dropped by the caller hid a second hostile craft behind it).
         /// </summary>
-        internal static Submarine HostileCraft(out float eta)
+        internal static Submarine HostileCraft(out float eta, Func<Submarine, bool> skip = null)
         {
             eta = float.PositiveInfinity;
             var main = Submarine.MainSub;
@@ -39,7 +40,7 @@ namespace CrewWorkPriorities
             foreach (var sub in Submarine.Loaded)
             {
                 if (sub == null || sub == main || sub.Removed || WorldState.IsCrewSub(sub) || sub.IsConnectedTo(main) || HomeScope.IsHome(sub)) { continue; }
-                if (!CarriesKnownHostile(sub, main, now)) { continue; }
+                if (!CarriesKnownHostile(sub, main, now) || (skip != null && skip(sub))) { continue; }
                 float t = CraftArrival(sub, main);
                 if (t >= eta) { continue; }
                 eta = t;
@@ -51,8 +52,9 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 2.21.3 review fix 2: a hostile craft the crew knows of that is still around, closing or not (the change back waits
         /// for it): docked or latched to us (<paramref name="docked"/>), or its hull within <paramref name="within"/> px of ours.
+        /// <paramref name="skip"/>: crafts left out (see <see cref="HostileCraft"/>).
         /// </summary>
-        internal static Submarine HostileCraftNear(float within, out bool docked)
+        internal static Submarine HostileCraftNear(float within, out bool docked, Func<Submarine, bool> skip = null)
         {
             docked = false;
             var main = Submarine.MainSub;
@@ -62,6 +64,7 @@ namespace CrewWorkPriorities
             foreach (var sub in Submarine.Loaded)
             {
                 if (sub == null || sub == main || sub.Removed || WorldState.IsCrewSub(sub) || HomeScope.IsHome(sub) || !CarriesKnownHostile(sub, main, now)) { continue; }
+                if (skip != null && skip(sub)) { continue; }
                 if (sub.IsConnectedTo(main))
                 {
                     docked = true;

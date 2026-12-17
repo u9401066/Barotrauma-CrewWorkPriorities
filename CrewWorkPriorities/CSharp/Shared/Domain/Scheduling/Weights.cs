@@ -121,8 +121,12 @@ namespace CrewWorkPriorities
         public readonly float WorkTreat = 30f;
         /// <summary>d of carrying someone to care, seconds (A2).</summary>
         public readonly float WorkCarry = 30f;
-        /// <summary>d of the CPR runner's errand, seconds (A2).</summary>
-        public readonly float WorkHelp = 20f;
+        /// <summary>
+        /// d of the CPR runner's errand, seconds (A2). 0: the runner's τ (Resuscitation.HelpCost) is already the whole run
+        /// to the rescuer with the life-saver, and the hand-over is immediate (2.22.2 review fix: 20 s on top counted the
+        /// delivery twice and made the run look too late).
+        /// </summary>
+        public readonly float WorkHelp = 0f;
         /// <summary>d of covering someone, seconds (A2).</summary>
         public readonly float WorkCover = 30f;
         /// <summary>d of a boarding party's or an extraction's work, seconds (A13; K3 states its own).</summary>

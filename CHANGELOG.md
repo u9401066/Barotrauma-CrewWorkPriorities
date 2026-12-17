@@ -162,6 +162,26 @@ the HarmonyX version check.
   one dead-letter line per boarding team; "人手都在更要緊的事" counts the bots already at work (`deadletter`).
 - A detected enemy sub whose turrets can't fire for 20 s counts as contained, so a player who boards alone gets cover;
   an unstaffed enemy sub is not calm (`enemyvessel`).
+- Deep review 1 (board and damage control):
+  - A life or ship job nobody can reach before its clock stays urgent and becomes a "來不及" dead letter, instead of
+    dropping to idle-time work until the clock ran out; the CPR runner's run no longer counts the delivery twice (`lives`).
+  - A breach that sinks the sub counts everyone aboard even when its room is empty; idle pumps count the sub while it
+    sinks; a reactor meltdown, power loss and a broken pump weigh more than an ordinary device; boarders no longer count
+    as lives to save; crew in a docked shuttle count aboard (`damageboard`, `lives`).
+  - A stunned or cuffed bot no longer makes the path cache mark every route of its class unreachable (`paths`).
+  - The board re-solves on time for a draft and for a holder's lapsed grace, and when a waiting task's chance starts to
+    fall; opening or closing an ordinary door no longer forces a re-solve (`events`).
+  - A bot pulled out as too dangerous isn't given the same task again within its cool-down; the risk abort counts
+    players aboard as the grant did (`risk`).
+  - Damage control: a device a player is repairing is left to them (no fake "done" every second); a device the triage
+    set aside isn't given back to the same bot; fetching the welder or a tool no longer ends a seal or repair as stalled;
+    a duty vanilla holds at priority 0 is handed on after the dispatch's hold (`damageboard`, `damage`).
+  - Salvage: at most `salvagehands` bots at once; the item is carried into a container on our sub chosen at the grant
+    (none: no trip, never dropped on the wreck); a bot with full pockets isn't sent; heavy suits only over a dry route
+    inside; the walk home counts as progress (`salvage`).
+  - Ammo: the keeper's top-ups and merges leave a board swap's reserved box and loader alone; a swap that lost its box
+    to another grant in the same solve is let go at once (`jobs`).
+  - Battle armour: a cleared wreck no longer hides a second hostile sub behind it (`checklist`).
 
 ### Known issues and approximations (marked APPROX)
 - Every number of the cost model is an estimate: the linear success ramp and margin, the default stakes, ship-loss
@@ -170,7 +190,10 @@ the HarmonyX version check.
   the room-graph estimate until a path is known.
 - While stay-inside is open, the board treats every outside leg as barred (boarding and extraction have their own rule);
   conservative, and with `stayhold` 30 s against `silentafter` 45 s it should rarely matter.
-- A salvage trip takes one item; ammo swaps are on the board, recharging still picks its own bot.
+- A salvage trip takes one item; ammo swaps are on the board, recharging still picks its own bot. Heavy diving suits
+  are salvaged only over a dry route inside (vanilla drops a wet walk while carrying one); across water: 2.22.7.
+- Door events: a door counts as "openable" by vanilla's access test without its button side, so a door with one button
+  only is treated as openable from both sides (its routes refresh every 120 s); the side-aware test: 2.22.3.
 - Neurotrauma capabilities are declared but nothing reads them yet.
 - The dispatch's 派工比對 still has its own line, not folded into the board's.
 - How the crew-list order icons (`labels`) look on a client is unverified.

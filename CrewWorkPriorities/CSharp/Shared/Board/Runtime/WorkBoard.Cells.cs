@@ -94,6 +94,13 @@ namespace CrewWorkPriorities
         private static bool TryAppraise(Character bot, in WorkOffer offer, KindSpec spec, in Stake stake, float seconds, out Appraisal a, bool strike = true)
         {
             a = default;
+            // 2.22.2 review fix (§4.7): the failure memory blocks the cell for every board kind (the grant's Award never asked
+            // it, so a boarding hand pulled out as too dangerous was given the same key at the next solve). Not its holder.
+            if (Leases.Holder(offer.Key)?.Bot != bot && FailMemory.Holds(bot, offer.Key, Timing.TotalTime) is string kept)
+            {
+                a = Appraisal.Blocked(kept);
+                return true;
+            }
             if (spec.Appraise != null)
             {
                 try { a = spec.Appraise(bot, offer); return true; }
@@ -209,10 +216,12 @@ namespace CrewWorkPriorities
                 rowsNow.Add((p.Bot, neutral, personal));
                 best = Math.Min(best, p.Appraisal.Seconds);
             }
-            // §7.2 b: the solve runs again when the best arrival's chance starts to fall.
-            if (layer != Layer.Rest && !float.IsInfinity(best))
+            // §7.2 b: the solve runs again when the best arrival's chance starts to fall. From the stake's layer (2.22.2 review
+            // fix): an offer still in its Life/Ship layer is already past its knee; the one demoted to Rest because waiting
+            // costs nothing yet is the one whose knee lies ahead.
+            if (stake.Layer != Layer.Rest && !float.IsInfinity(best))
             {
-                float k = Value.Knee(offer, best, stake.WorkSeconds, w.LaterBy(layer), w);
+                float k = Value.Knee(offer, best, stake.WorkSeconds, w.LaterBy(stake.Layer), w);
                 if (k > 0f && !float.IsInfinity(k)) { knee = Math.Min(knee, now + k); }
             }
         }

@@ -82,11 +82,13 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// A box the bots may take: not cooling down from a failed job, not in someone's hands, not locked away, not
-        /// marked for deconstruction, not in a fabricator (unless <paramref name="fromFabricator"/>).
+        /// marked for deconstruction, not in a fabricator (unless <paramref name="fromFabricator"/>), not reserved by a board swap
+        /// (2.22.2 review fix: the keeper's top-ups and merges took the box a swap's grant had reserved).
         /// </summary>
         private static bool Free(Item item, Character bot = null, bool fromFabricator = false)
         {
             if (item.Removed || Cooling(item) || (item.Container != null && Cooling(item.Container)) || Item.DeconstructItems.Contains(item)) { return false; }
+            if (picked.ContainsValue(item)) { return false; }
             if (!fromFabricator && Fabrication.InFabricator(item)) { return false; }
             var root = item.GetRootInventoryOwner();
             if (root is Character holder && holder != bot) { return false; }

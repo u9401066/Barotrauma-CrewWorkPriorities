@@ -95,11 +95,15 @@ namespace CrewWorkPriorities
         private static FreeNeed NeedOf(WorkOffer offer) =>
             new FreeNeed(WorkKind.DamageDuty, WorkClass.Ship, float.NaN, Leases.HullOf(offer.SiteHull), DutyNeed.Flags, DutyNeed.Claims);
 
-        /// <summary>Presence: the actuator's run (its watch ends it), else the duty's old objective in the bot's list (the reactor's controls).</summary>
+        /// <summary>
+        /// Presence: the actuator's run while the bot acts on it (2.22.2 review fix: current, or ranked at the duty's priority,
+        /// within the dispatch's hold, as the base's reassign guard; a run vanilla holds at 0 parks and expires), else the
+        /// duty's old objective in the bot's list (the reactor's controls).
+        /// </summary>
         private static bool PresentOnBoard(BoardLease lease)
         {
             if (lease?.Bot == null) { return false; }
-            if (Actuator.Of(lease) != null) { return true; }
+            if (Actuator.Of(lease) is Actuator.ActRun run) { return ActingOnRun(lease, run.Objective, Timing.TotalTime); }
             return duties.ContainsKey(lease.Bot) && DutyObjective((lease.Bot.AIController as HumanAIController)?.ObjectiveManager, lease.Bot) != null;
         }
 
@@ -170,7 +174,12 @@ namespace CrewWorkPriorities
                     // Ref R3: vanilla's AIObjectiveOperateItem.GetPriority is 0 for an item in another sub (non-order).
                     return item.Submarine != bot.Submarine ? "泵浦在另一艘船上" : null;
                 case Item item:
-                    return d.Job.Duty == Duty.Power && item.Condition > 0f ? null : RepairRules.Denied(bot, item, quiet: true);
+                    if (d.Job.Duty == Duty.Power && item.Condition > 0f) { return null; }
+                    // 2.22.2 review fixes: the triage set it aside for this bot (an outage first; the loop's own filter), or
+                    // someone else is repairing it (vanilla completes a second repairer's objective at once, ds 89206).
+                    if (DamageControl.IsDeferred(item, bot)) { return "先修斷電的裝置"; }
+                    if (AIObjectiveRepairItems.IsItemRepairedByAnother(bot, item)) { return "別人在修"; }
+                    return RepairRules.Denied(bot, item, quiet: true);
             }
             return null;
         }
@@ -193,7 +202,7 @@ namespace CrewWorkPriorities
                     switch (job.Duty)
                     {
                         case Duty.Seal: PublishSeal(job, aboard, w); break;
-                        case Duty.Pumps: pumps += PublishPumps(job, Settings.PumpHands - pumps, w); break;
+                        case Duty.Pumps: pumps += PublishPumps(job, Settings.PumpHands - pumps, aboard, w); break;
                         case Duty.Power: PublishItem(job, Math.Min(job.Hands, Settings.ReactorHands - openOccupied), aboard, w); break;
                         default: PublishItem(job, job.Hands, aboard, w); break;
                     }
@@ -225,27 +234,43 @@ namespace CrewWorkPriorities
                 var site = gap.linkedTo.OfType<Hull>().FirstOrDefault();
                 int onGap = (hands - (i % gaps.Count) + gaps.Count - 1) / gaps.Count;
                 // §4.2 (APPROX): a sink or crush clock threatens everyone aboard, a room-only flood the people in its rooms; this gap's share of the inflow, split over its hands.
-                float lives = (job.Kind == DamageControl.ThreatKind.Pool ? DamageControl.PeopleInPool(site) : aboard * w.ShipLossShareSink) * DamageControl.GapShare(gap) / Math.Max(1, onGap);
+                // 2.22.2 review fix: a pool whose clock is the hull's (it sinks the sub before it fills) is a sink clock too.
+                float lives = (job.Kind == DamageControl.ThreatKind.Pool && !HullBinds(job.Clock) ? DamageControl.PeopleInPool(site) : aboard * w.ShipLossShareSink) * DamageControl.GapShare(gap) / Math.Max(1, onGap);
                 float d = gap.Open * WeldSeconds;
                 var stake = new Stake(Layer.Ship, lives, w.LifeQ, d, uses: new StockUse(new StockId(StockKind.WeldFuel), d));
                 Offer(new WorkKey(WorkKind.DamageDuty, gap.ID, (int)Duty.Seal * WorkKey.FamilySlots + hand), job, gap, site, $"損管：封破洞@{Awareness.RoomName(site)}", stake, true);
             }
         }
 
-        /// <summary>The pump job: the idle pumps (as the pump threat counts them), one key each, within the pump hands left.</summary>
-        private static int PublishPumps(Job job, int left, Weights w)
+        /// <summary>
+        /// The pump job: the idle pumps (as the pump threat counts them), one key each, within the pump hands left. §4.2
+        /// (APPROX): nAboard × ShipLossShare × pumpShare, pumpShare 1 / idle pumps; ShipLossShare ShipLossShareSink while the
+        /// sub sinks or is crushed (the offer's clock then the hull's at most), else the people in the pump's pool / nAboard
+        /// (2.22.2 review fix: the pump room's people alone were 0 nearly always, and every pump duty fell to the Rest layer).
+        /// </summary>
+        private static int PublishPumps(Job job, int left, int aboard, Weights w)
         {
             DamageControl.IdlePumps(idlePumps);
             int n = Math.Min(Math.Min(job.Hands, left), idlePumps.Count);
+            float hull = DamageControl.HullClock;
+            bool sinking = !float.IsInfinity(hull) && !float.IsNaN(hull);
             for (int i = 0; i < n; i++)
             {
                 var pump = idlePumps[i];
                 var site = pump.Item.CurrentHull;
-                // §4.2 (APPROX): the people the flood threatens, shared by the idle pumps.
-                var stake = new Stake(Layer.Ship, (float)DamageControl.PeopleInPool(site) / idlePumps.Count, w.LifeQ, w.PumpStart);
-                Offer(new WorkKey(WorkKind.DamageDuty, pump.Item.ID, (int)Duty.Pumps * WorkKey.FamilySlots), job, pump.Item, site, $"損管：抽水@{Awareness.RoomName(site)}", stake, false);
+                float lives = (sinking ? aboard * w.ShipLossShareSink : DamageControl.PeopleInPool(site)) / idlePumps.Count;
+                var stake = new Stake(Layer.Ship, lives, w.LifeQ, w.PumpStart);
+                Offer(new WorkKey(WorkKind.DamageDuty, pump.Item.ID, (int)Duty.Pumps * WorkKey.FamilySlots), job, pump.Item, site, $"損管：抽水@{Awareness.RoomName(site)}", stake, false,
+                    sinking ? Math.Min(job.Clock, hull) : job.Clock);
             }
             return Math.Max(0, n);
+        }
+
+        /// <summary>A pool job's clock is the hull's (the sub sinks or is crushed before the pool fills): a sink clock (§4.2).</summary>
+        private static bool HullBinds(float clock)
+        {
+            float hull = DamageControl.HullClock;
+            return !float.IsInfinity(hull) && !float.IsNaN(hull) && clock >= hull;
         }
 
         /// <summary>A device, oxygen or power job: `hands` keys on the item (the reactor: what the reactor quota leaves after the occupied).</summary>
@@ -254,8 +279,9 @@ namespace CrewWorkPriorities
             var item = job.Item;
             if (item == null || item.Removed) { return; }
             bool operate = job.Duty == Duty.Power && item.Condition > 0f;
-            // §4.2 (APPROX): oxygen the people on an air clock; other devices Weights.DeviceLives per person aboard.
-            float lives = job.Duty == Duty.Air ? DamageControl.PeopleOnAirClock() : w.DeviceLives * aboard;
+            // §4.2 (APPROX): oxygen the people on an air clock; other devices Weights.DeviceLives[ThreatKind] per person aboard
+            // (2.22.2 review fix: the meltdown, power and pump weights were never read, a reactor about to melt was 0.05 a head).
+            float lives = job.Duty == Duty.Air ? DamageControl.PeopleOnAirClock() : DeviceLivesOf(job, item, w) * aboard;
             var stake = new Stake(Layer.Ship, lives, w.LifeQ, operate ? w.DefaultWork : RepairSeconds(item));
             for (int hand = 0; hand < Math.Min(hands, WorkKey.FamilySlots); hand++)
             {
@@ -263,11 +289,20 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>Publishes one duty offer (republished each second, TTL <see cref="DutyTtl"/>).</summary>
-        private static void Offer(WorkKey key, Job job, Entity target, Hull site, string label, Stake stake, bool seal)
+        /// <summary>A device job's lives per person aboard (§4.2 DeviceLives[ThreatKind]): meltdown, power, a broken pump, else the generic.</summary>
+        private static float DeviceLivesOf(Job job, Item item, Weights w) => job.Kind switch
+        {
+            DamageControl.ThreatKind.Meltdown => w.DeviceLivesMeltdown,
+            DamageControl.ThreatKind.Power => w.DeviceLivesPower,
+            DamageControl.ThreatKind.Pumps => w.DeviceLivesPumps,
+            _ => item.GetComponent<Pump>() != null ? w.DeviceLivesPumps : w.DeviceLives,
+        };
+
+        /// <summary>Publishes one duty offer (republished each second, TTL <see cref="DutyTtl"/>); <paramref name="clock"/>: the job's when NaN.</summary>
+        private static void Offer(WorkKey key, Job job, Entity target, Hull site, string label, Stake stake, bool seal, float clock = float.NaN)
         {
             bool real = Fixes.RealClocks.On;
-            var offer = new WorkOffer(key, label, "Dispatch", LeaseRules.ClassValue(WorkClass.Ship), clock: DutyClock(job.Clock, real), siteHull: site?.ID ?? 0,
+            var offer = new WorkOffer(key, label, "Dispatch", LeaseRules.ClassValue(WorkClass.Ship), clock: DutyClock(float.IsNaN(clock) ? job.Clock : clock, real), siteHull: site?.ID ?? 0,
                 cls: WorkClass.Ship, needs: seal ? WorkNeeds.BothHands | WorkNeeds.Welder : WorkNeeds.None, ttl: DutyTtl, floor: real, stake: stake);
             offered[key] = new BoardDuty { Job = job, Target = target, Site = site, Offer = offer };
             offeredNow.Add(key);
@@ -283,16 +318,8 @@ namespace CrewWorkPriorities
             return seconds;
         }
 
-        /// <summary>The living humans aboard our subs (nAboard of §4.2).</summary>
-        private static int Aboard()
-        {
-            int n = 0;
-            foreach (var c in Character.CharacterList)
-            {
-                if (!c.IsDead && c.IsHuman && Sides.IsCrew(c) && WorldState.IsCrewSub(c.Submarine)) { n++; }
-            }
-            return n;
-        }
+        /// <summary>The living crew humans aboard our subs (nAboard of §4.2): the board's one count (HazardMap.Aboard).</summary>
+        private static int Aboard() => HazardMap.Aboard();
 
         /// <summary>
         /// Board mode: the duties are the live DamageDuty leases (the board granted them), each mapped onto this second's job;
@@ -328,60 +355,6 @@ namespace CrewWorkPriorities
             return given;
         }
 
-        /// <summary>派工比對: the old pick against the board's grants, counted when either changes; a difference is a Detail line.</summary>
-        private static void Compare(Dictionary<object, Job> plan, Dictionary<object, Job> given)
-        {
-            string Text(Dictionary<object, Job> m) => string.Join("、", m.OrderBy(p => ((Character)p.Key).ID).Select(p => $"{((Character)p.Key).Name}→{Name(p.Value)}"));
-            string old = Text(plan), now = Text(given);
-            string key = old + "|" + now;
-            if (key == lastMatch) { return; }
-            lastMatch = key;
-            bool same = plan.Count == given.Count && plan.All(p => given.TryGetValue(p.Key, out var j) && Same(j, p.Value));
-            if (same) { matchSame++; } else { matchDiffer++; }
-            Audit.Count(Audit.Mechanism.Dispatch, same ? "派工比對：一致" : "派工比對：不一致");
-            if (!same) { Log.Detail(LogArea.Damage, () => $"[CWP 損管] 派工比對：舊派法 {(old.Length > 0 ? old : "無")}；工作板 {(now.Length > 0 ? now : "無")}"); }
-        }
-
-        /// <summary>For the round report and the live check: 派工比對 (old pick against the board) this round.</summary>
-        internal static (int Same, int Differ) Matches => (matchSame, matchDiffer);
-
-        /// <summary>
-        /// ADDENDUM §25 item 5: a hand of this second without a duty although a duty was open for it (board mode: an unheld offer
-        /// whose board cell is feasible and worth more than idling, or without a cell one it appraises feasible; else a job with
-        /// hands left that it qualifies for); null: nobody. Read at a flooding loss.
-        /// </summary>
-        internal static Character Unsent()
-        {
-            if (!On) { return null; }
-            foreach (var pair in handOf)
-            {
-                if (duties.ContainsKey(pair.Key) || (boardUrgent && pair.Value.Medic)) { continue; }
-                if (BoardDecides)
-                {
-                    foreach (var o in offered)
-                    {
-                        if (Leases.Holder(o.Key) != null) { continue; }
-                        // 2.22.2 review fix: the board's own cell when it has one (its risk cap, its value against idle), else the appraisal.
-                        if (WorkBoard.LastCells.TryGetValue((pair.Key.ID, o.Key), out var cell))
-                        {
-                            if (cell.Block == null && cell.Total > 0f) { return pair.Key; }
-                            continue;
-                        }
-                        if (Appraise(pair.Key, o.Value.Offer).Feasible) { return pair.Key; }
-                    }
-                    continue;
-                }
-                foreach (var job in openJobs)
-                {
-                    if (job.Hands > 0 && Qualifies(pair.Value, job) && !duties.Values.Any(a => Same(a.Job, job))) { return pair.Key; }
-                }
-            }
-            return null;
-        }
-
-        /// <summary>The published duty offers (the live check compares each DamageDuty lease with them).</summary>
-        internal static bool IsBoardOffer(WorkKey key) => offered.ContainsKey(key);
-
         /// <summary>Forgets the board's offers and counts (round start); withdraws nothing (the feed is reset with the round).</summary>
         private static void ResetBoard()
         {
@@ -392,6 +365,7 @@ namespace CrewWorkPriorities
             boardUrgent = false;
             lastMatch = "";
             matchSame = matchDiffer = 0;
+            actingAt.Clear();
             ResetActuate();
         }
     }

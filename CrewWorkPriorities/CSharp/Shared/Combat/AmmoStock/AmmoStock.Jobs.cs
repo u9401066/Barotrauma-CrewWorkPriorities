@@ -15,7 +15,7 @@ namespace CrewWorkPriorities
         {
             foreach (var kind in kinds.OrderBy(k => k.LoadedShare / Math.Max(k.Slots, 1)))
             {
-                foreach (var target in kind.Loaded.Where(b => Combinable(b) && b.ConditionPercentage <= 100f - TopUpGap && !Cooling(b) && !Cooling(b.Container)).OrderBy(b => b.ConditionPercentage))
+                foreach (var target in kind.Loaded.Where(b => Combinable(b) && b.ConditionPercentage <= 100f - TopUpGap && !Cooling(b) && !Cooling(b.Container) && !Swapping(b.Container)).OrderBy(b => b.ConditionPercentage))
                 {
                     var source = kind.Stored.Where(b => b.Prefab == target.Prefab && !b.IsFullCondition && Free(b)).OrderBy(b => b.ConditionPercentage).FirstOrDefault();
                     if (source == null) { continue; }

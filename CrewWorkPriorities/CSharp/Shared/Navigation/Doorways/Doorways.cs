@@ -124,6 +124,7 @@ namespace CrewWorkPriorities
         public static void Reset()
         {
             opened.Clear();
+            openable.Clear();
             Trace = false;
             waitSince.Clear();
             buttonDoors.Clear();

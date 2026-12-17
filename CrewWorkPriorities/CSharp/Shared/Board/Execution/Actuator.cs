@@ -65,6 +65,8 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<WorkKind, int> misses = new Dictionary<WorkKind, int>();
         /// <summary>Kinds whose Act is off for the round (fallen back to the old path).</summary>
         private static readonly HashSet<WorkKind> struck = new HashSet<WorkKind>();
+        /// <summary>Runs a new objective replaced (reused by Begin).</summary>
+        private static readonly List<ActRun> replaced = new List<ActRun>();
 
         /// <summary>
         /// Starts the lease's actuation when its kind has an Act and Act gives one (called from the kind's wrapped OnGrant at the
@@ -202,7 +204,9 @@ namespace CrewWorkPriorities
             Labels.Apply(objective, act.Label, act.Option);
             if (!manager.Objectives.Contains(objective)) { manager.AddObjective(objective); }
             if (!manager.Objectives.Contains(objective)) { return null; }
-            // Vanilla keeps one objective per type for most types (AIObjectiveManager.AddObjective, ds 87264): one this replaced has stopped.
+            // Vanilla keeps one objective per type for most types (AIObjectiveManager.AddObjective, ds 87264): one this replaced has
+            // stopped (its cleanup not run: it would let go of what the new one may be doing). 2.22.2 review fix: its lease ends
+            // too (it stayed live with no objective until its presence lapsed).
             foreach (var other in runs)
             {
                 if (!other.Stopped && other.Bot == bot && other.Objective != objective && other.Objective.GetType() == objective.GetType() &&
@@ -210,8 +214,14 @@ namespace CrewWorkPriorities
                 {
                     other.Stopped = true;
                     other.Cause = EndCause.Outranked;
+                    replaced.Add(other);
                 }
             }
+            foreach (var other in replaced)
+            {
+                if (other.Lease != null && other.Lease.Live) { End(other, LeaseEnd.Expired, EndCause.Outranked, "被同類的新目標換掉"); }
+            }
+            replaced.Clear();
             double now = Timing.TotalTime;
             var run = new ActRun
             {

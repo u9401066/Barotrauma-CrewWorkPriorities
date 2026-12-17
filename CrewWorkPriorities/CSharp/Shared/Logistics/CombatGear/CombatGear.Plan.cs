@@ -82,13 +82,13 @@ namespace CrewWorkPriorities
             t2 = t3 = false;
             craft = null;
             // Review fix 2: a hostile craft that holds off (a turret duel), or one docked to us, is still the fight.
-            var near = Gunnery.HostileCraftNear(Fixes.GearApproachWindow.Value * Gunnery.MinClosing, out bool docked);
             // 2.22.2 (K4, ADDENDUM §23.1 item 4): a vessel the incident book has Closed (no able hostile, no turret able to fire)
             // no longer keeps the battle armour on, near or docked (12-17 log 8057/10529: armour never put back beside the wreck).
-            if (near != null && PostBattle.Cleared(near)) { near = null; docked = false; }
+            // Review fix: left out of the search itself, so a second hostile craft behind the wreck is still seen.
+            var near = Gunnery.HostileCraftNear(Fixes.GearApproachWindow.Value * Gunnery.MinClosing, out bool docked, PostBattle.Cleared);
             lingering = WorldState.InCombat ? "還在交戰" : near == null ? null : docked ? "敵船靠上來了" : "敵船還在附近";
             if (lingering != null) { lastLinger = now; }
-            if (!t1 && Fixes.GearApproach.On && Gunnery.HostileCraft(out float eta) is Submarine closing && eta <= Fixes.GearApproachWindow.Value && !PostBattle.Cleared(closing))
+            if (!t1 && Fixes.GearApproach.On && Gunnery.HostileCraft(out float eta, PostBattle.Cleared) is Submarine closing && eta <= Fixes.GearApproachWindow.Value)
             {
                 t2 = true;
                 craft = closing;

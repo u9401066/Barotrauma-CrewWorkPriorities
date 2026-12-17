@@ -1,5 +1,6 @@
 using Barotrauma;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace CrewWorkPriorities
@@ -64,7 +65,32 @@ namespace CrewWorkPriorities
 
         /// <summary>The bot acts on its job: the objective it runs through is raised to the duty's priority (every duty boost is at least that).</summary>
         internal static bool Acting(Character c) =>
-            c?.AIController is HumanAIController ai && DutyObjective(ai.ObjectiveManager, c) is AIObjective o && o.Priority >= DutyPriority - 0.01f;
+            c?.AIController is HumanAIController ai && DutyObjective(ai.ObjectiveManager, c) is AIObjective o && Ranked(o);
+
+        /// <summary>The objective is ranked at the duty's priority.</summary>
+        private static bool Ranked(AIObjective o) => o.Priority >= DutyPriority - 0.01f;
+
+        /// <summary>When each board duty's run was last acted on (current or ranked at the duty's priority).</summary>
+        private static readonly Dictionary<BoardLease, double> actingAt = new Dictionary<BoardLease, double>();
+
+        /// <summary>
+        /// A board duty's run counts as present while the bot acts on it, or within max(5, Settings.Hold) seconds of the last
+        /// time it did (the base's Release guard on the board: an objective vanilla holds at 0 never ends by itself).
+        /// </summary>
+        private static bool ActingOnRun(BoardLease lease, AIObjective objective, double now)
+        {
+            if (actingAt.Count > 0)
+            {
+                foreach (var gone in actingAt.Keys.Where(l => !l.Live).ToList()) { actingAt.Remove(gone); }
+            }
+            if (objective != null && (Executor.InCurrent(lease.Bot, objective) || Ranked(objective)))
+            {
+                actingAt[lease] = now;
+                return true;
+            }
+            if (!actingAt.TryGetValue(lease, out double at)) { actingAt[lease] = at = now; }
+            return now - at < Math.Max(5f, Settings.Hold);
+        }
 
         /// <summary>
         /// After damage control (<see cref="DamageControl.SealTail"/>): while a known breach still lets water into a dry room,

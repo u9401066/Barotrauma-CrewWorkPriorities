@@ -22,7 +22,10 @@ namespace CrewWorkPriorities
                 if (!HomeScope.IsHome(__instance.Item.Submarine)) { return; }
                 Changes++;
                 // 2.22.2 (ADDENDUM §7.2): a door of home opened or closed (the path cache and the board's re-solve hear it).
-                if (Config.IsAuthority) { ShipEvents.Publish(ShipEventKind.DoorChanged, __instance.Item.ID, __instance.Item.CurrentHull?.ID ?? 0, __instance.IsOpen ? 1f : 0f); }
+                // Review fix: with <BoardFixes events> on, only a door the crew couldn't open again when closed (stuck, jammed,
+                // no access): an ordinary door costs vanilla's path no penalty open or closed, and every toggle re-solved the
+                // board and dropped the cached routes through its room (DoorSeconds absorbs it).
+                if (Config.IsAuthority && (!Fixes.Events.On || Restricts(__instance))) { ShipEvents.Publish(ShipEventKind.DoorChanged, __instance.Item.ID, __instance.Item.CurrentHull?.ID ?? 0, __instance.IsOpen ? 1f : 0f); }
                 waitSince.Remove(__instance);
                 var by = __instance.lastUser;
                 if (__instance.IsOpen) { opened[__instance] = (by, by == null ? 0 : Side(__instance, by), Timing.TotalTime); }
@@ -34,6 +37,34 @@ namespace CrewWorkPriorities
                 }
             }
             catch (Exception e) { ModLog.Error("Doorways.SetState", e); }
+        }
+
+        /// <summary>Whether each home door could be opened again by the crew when it was last seen closed.</summary>
+        private static readonly Dictionary<Door, bool> openable = new Dictionary<Door, bool>();
+
+        /// <summary>
+        /// A door whose state changes the crew's routes: stuck or jammed, or one a crew bot can't open when closed (vanilla's
+        /// IndoorsSteeringManager.CanAccessDoor, as the path's GetSingleNodePenalty asks; APPROX: without the button side). An
+        /// opened door is judged by its last closed state (unknown: restricts).
+        /// </summary>
+        private static bool Restricts(Door door)
+        {
+            if (door.IsStuck || door.IsJammed) { return true; }
+            if (door.IsOpen) { return !(openable.TryGetValue(door, out bool was) && was); }
+            bool can = CrewCanOpen(door);
+            openable[door] = can;
+            return !can;
+        }
+
+        /// <summary>A crew bot that can act (input, hands) can open this closed door.</summary>
+        private static bool CrewCanOpen(Door door)
+        {
+            foreach (var c in Character.CharacterList)
+            {
+                if (c == null || c.Removed || c.IsDead || !c.IsBot || !c.AllowInput || c.BothHandsDisabled || !Sides.IsCrew(c)) { continue; }
+                if ((c.AIController as HumanAIController)?.PathSteering is IndoorsSteeringManager s) { return s.CanAccessDoor(door); }
+            }
+            return false;
         }
 
         public static void CheckDoorsPrefix(IndoorsSteeringManager __instance, out SteeringPath __state) =>

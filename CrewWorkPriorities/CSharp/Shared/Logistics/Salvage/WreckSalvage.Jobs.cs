@@ -2,9 +2,11 @@
 // one item (APPROX: the spec's one-trip-takes-what-fits bundle is left for a later version, see NOTES-K4); at most
 // <salvagehands> of them held at once, for at most <salvagetime> seconds from the vessel's first salvage offer. The route is
 // the path cache's (K2; no finite route, no job) and the property risk cap applies (Risk.WithinCap, 0.01). The executor is
-// CWP's StockMove: vanilla's GetItem for the item, then vanilla's cleanup to where storage puts it. Relapse (the vessel no
+// CWP's StockMove: vanilla's GetItem for the item, then vanilla's ContainItem into where storage puts it on our subs (the
+// container resolved at the grant; none: no trip). Relapse (the vessel no
 // longer Closed) withdraws every offer and stops the trips.
 using Barotrauma;
+using Barotrauma.Items.Components;
 using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
@@ -26,6 +28,8 @@ namespace CrewWorkPriorities
         private static readonly HashSet<int> timedOut = new HashSet<int>();
         /// <summary>The item each live salvage lease went for.</summary>
         private static readonly Dictionary<BoardLease, Item> taking = new Dictionary<BoardLease, Item>();
+        /// <summary>The vessel each live salvage lease is on (salvagehands counts per vessel).</summary>
+        private static readonly Dictionary<BoardLease, int> vesselOf = new Dictionary<BoardLease, int>();
         /// <summary>Scratch: the live incidents.</summary>
         private static readonly List<(int Key, IncidentState State)> incidents = new List<(int, IncidentState)>();
         /// <summary>Scratch: a vessel's candidates.</summary>
@@ -50,9 +54,27 @@ namespace CrewWorkPriorities
                 if (found.Count == 0) { continue; }
                 if (since == now) { Log.Key(LogArea.Logistics, $"[CWP 拾回] 敵船 {sub.Info?.Name} 已肅清 → 拾回：{Tally(found)}（最多 {Fixes.SalvageHands.Value:0} 人）"); }
                 found.Sort((a, b) => Points(b).CompareTo(Points(a)));
-                int hands = (int)Fixes.SalvageHands.Value;
-                for (int i = 0; i < found.Count && i < hands; i++) { Offer(found[i], key); }
+                // 2.22.2 review fix: at most salvagehands bots at a time (§23.2): the trips under way count (their items stay on
+                // the board through BoardJobs' hold), only the hands left get new offers.
+                int free = (int)Fixes.SalvageHands.Value - Trips(key);
+                for (int i = 0; i < found.Count && free > 0; i++)
+                {
+                    if (taking.ContainsValue(found[i])) { continue; }
+                    Offer(found[i], key);
+                    free--;
+                }
             }
+        }
+
+        /// <summary>The live salvage trips on one vessel.</summary>
+        private static int Trips(int vessel)
+        {
+            int n = 0;
+            foreach (var pair in vesselOf)
+            {
+                if (pair.Value == vessel && pair.Key.Live) { n++; }
+            }
+            return n;
         }
 
         /// <summary>The item's Rest points over the class's value: price × weight (medicine and ammunition weigh more while short).</summary>
@@ -84,7 +106,10 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// One bot's cell: from our sub, a finite route there and back (the path cache, running: K2; NaN → blocked), the item not
-        /// ignored by the bot, the route's risk within the property cap.
+        /// ignored by the bot, the route's risk within the property cap. 2.22.2 review fixes: a place for it on our subs
+        /// (Storage.HomeFor; none: vanilla's cleanup would search the wreck and drop it there), room in the bot's pockets
+        /// (§23.2 CanBePut: a full inventory makes vanilla's GetItem equip it and drop the bot's own tool or suit), and a heavy
+        /// suit only over a dry route inside (vanilla abandons a walk that needs diving gear while carrying one).
         /// </summary>
         private static Appraisal Appraise(Character bot, Item item)
         {
@@ -96,6 +121,12 @@ namespace CrewWorkPriorities
             if (mine && item.IsOwnedBy(bot)) { return new Appraisal(0f, true, 0f, default, 0f, 0f, pickup: item.ID); }
             var hull = (item.GetRootInventoryOwner() as Character)?.CurrentHull ?? item.CurrentHull;
             if (hull == null) { return Appraisal.Blocked("不在船艙裡"); }
+            if (!mine)
+            {
+                if (HomeOf(item, bot) == null) { return Appraisal.Blocked("船上沒地方放"); }
+                if (bot.Inventory == null || !bot.Inventory.CanBePut(item, InvSlotType.Any)) { return Appraisal.Blocked("身上放不下"); }
+                if (item.HasTag(Tags.HeavyDivingGear) && WetWay(bot, hull)) { return Appraisal.Blocked("重潛水衣要走水路（原版會放棄）"); }
+            }
             float there = PathCache.Seconds(bot, hull.ID, true);
             if (mine && float.IsNaN(there)) { there = 0f; }
             if (float.IsNaN(there) || float.IsInfinity(there)) { return Appraisal.Blocked("沒有確定的路線"); }
@@ -115,17 +146,49 @@ namespace CrewWorkPriorities
             return false;
         }
 
-        /// <summary>The grant: StockMove fetches the item and stows it where storage says (vanilla's GetItem and cleanup).</summary>
+        /// <summary>
+        /// Where the item goes on our subs (Storage.HomeFor; null: nowhere there now). The trip is given this container, so
+        /// vanilla's cleanup never looks for one on the wreck.
+        /// </summary>
+        private static ItemContainer HomeOf(Item item, Character bot)
+        {
+            var home = Storage.HomeFor(item, bot);
+            return home != null && !home.Item.Removed && WorldState.IsCrewSub(home.Item.Submarine) && home.Inventory.CanBePut(item) ? home : null;
+        }
+
+        /// <summary>
+        /// The way to <paramref name="hull"/> needs diving gear by vanilla's NeedsDivingGearOnPath: an outside leg, or a room on
+        /// it (the target's included) that needs gear. Unknown route: assumed wet.
+        /// </summary>
+        private static bool WetWay(Character bot, Hull hull)
+        {
+            if (bot.AIController is not HumanAIController ai || ai.NeedsDivingGear(hull, out _)) { return true; }
+            var route = PathCache.Find(bot, hull.ID, true, out float leg, out _);
+            if (route == null) { return float.IsNaN(leg); }
+            if (route.Unreachable || route.Outside > 0f) { return true; }
+            foreach (int id in route.Hulls)
+            {
+                if (Leases.HullOf(id) is Hull h && ai.NeedsDivingGear(h, out _)) { return true; }
+            }
+            return false;
+        }
+
+        /// <summary>The grant: StockMove fetches the item and carries it into its home on our subs (vanilla's GetItem and ContainItem).</summary>
         private static Actuation Act(BoardLease lease, Item item, int vessel)
         {
             if (lease.Bot == null || item.Removed) { return null; }
+            var home = HomeOf(item, lease.Bot);
+            if (home == null) { return null; }
             lease.Pickup = item.ID;
             taking[lease] = item;
+            vesselOf[lease] = vessel;
             return new Actuation
             {
                 Label = CleanupItemsId,
-                Make = (l, m) => new AIObjectiveStockMove(l.Bot, m, item, null),
-                Measure = l => item.IsOwnedBy(l.Bot) ? Percent : -Vector2.Distance(l.Bot.WorldPosition, item.WorldPosition) / Percent,
+                Make = (l, m) => new AIObjectiveStockMove(l.Bot, m, item, home),
+                // 2.22.2 review fix: in hand, the progress is the way home (flat at "picked up", the return ended as stalled).
+                Measure = l => item.IsOwnedBy(l.Bot) ? Carried - Vector2.Distance(l.Bot.WorldPosition, home.Item.WorldPosition) / Percent
+                    : -Vector2.Distance(l.Bot.WorldPosition, item.WorldPosition) / Percent,
                 Done = l => !item.IsOwnedBy(l.Bot) && WorldState.IsCrewSub(item.Submarine),
                 Abort = l => IncidentBook.State(IncidentKind.EnemyVessel, vessel) != IncidentState.Closed ? "敵人又出現" : null,
                 StallAfter = Weights.Default.DefaultWork * 6f,
@@ -134,11 +197,14 @@ namespace CrewWorkPriorities
 
         /// <summary>Measure scale (distance in hundreds of units).</summary>
         private const float Percent = 100f;
+        /// <summary>Measure offset once the item is in hand (above any walk to it, so the pickup counts as progress).</summary>
+        private const float Carried = 100000f;
 
         /// <summary>A salvage lease ended: brought home (counted, the line), or cut short by the enemy (interrupted).</summary>
         private static void Ended(BoardLease lease, Item item, int vessel, LeaseEnd end, string why)
         {
             taking.Remove(lease);
+            vesselOf.Remove(lease);
             if (lease.Bot == null) { return; }
             if (!item.Removed && WorldState.IsCrewSub(item.Submarine) && !item.IsOwnedBy(lease.Bot))
             {
@@ -164,6 +230,7 @@ namespace CrewWorkPriorities
             started.Clear();
             timedOut.Clear();
             taking.Clear();
+            vesselOf.Clear();
             incidents.Clear();
             found.Clear();
         }

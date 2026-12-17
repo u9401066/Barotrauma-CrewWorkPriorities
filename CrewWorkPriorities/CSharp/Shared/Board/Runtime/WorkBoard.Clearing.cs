@@ -72,6 +72,7 @@ namespace CrewWorkPriorities
             }
             if (boardOffers.Count == 0)
             {
+                NoteTimers(now);
                 Solved(null, now);
                 return;
             }
@@ -92,6 +93,7 @@ namespace CrewWorkPriorities
                 try { Grant(g, bots); }
                 catch (Exception e) { Strike(g.Key.Kind, e); }
             }
+            NoteTimers(now);
             Solved(plan, now);
         }
 

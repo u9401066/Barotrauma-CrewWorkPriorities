@@ -215,7 +215,11 @@ namespace CrewWorkPriorities
             if (anchors.Count == 0) { anchors[0] = null; }
         }
 
-        /// <summary>The representative of a class (APPROX A6): the lowest-id managed bot aboard, up and of that class.</summary>
+        /// <summary>
+        /// The representative of a class (APPROX A6): the lowest-id managed bot aboard, up, able to climb and open doors
+        /// (vanilla's ladder step needs CanClimb, a closed door free hands: 2.22.2 review fix, a stunned or cuffed
+        /// representative stored every route of its class as unreachable for 10 s), and of that class.
+        /// </summary>
         private static Character Representative(byte cls)
         {
             Character best = null;
@@ -223,6 +227,7 @@ namespace CrewWorkPriorities
             foreach (var bot in Roster.Bots)
             {
                 if (bot == null || bot.Removed || bot.IsDead || bot.IsIncapacitated || bot.CurrentHull == null || !Config.IsManagedBot(bot)) { continue; }
+                if (!bot.CanClimb || bot.BothHandsDisabled || bot.LockHands) { continue; }
                 if (Traveller(bot, now).Class != cls) { continue; }
                 if (best == null || bot.ID < best.ID) { best = bot; }
             }

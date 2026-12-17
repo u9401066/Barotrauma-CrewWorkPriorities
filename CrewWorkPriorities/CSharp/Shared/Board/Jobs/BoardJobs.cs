@@ -164,14 +164,23 @@ namespace CrewWorkPriorities
             OnEnd = Ended,
         };
 
-        /// <summary>A grant: the job's actuation (null: withdrawn meanwhile, or the job has none now: nothing runs).</summary>
+        /// <summary>
+        /// A grant: the job's actuation. None (withdrawn meanwhile, or nothing to do now: the box it appraised went to another
+        /// grant of the same solve): the lease is let go at once, so the bot is free and re-appraised at the next solve
+        /// (2.22.2 review fix: it stayed held with no objective until its presence lapsed, the work shown as covered).
+        /// </summary>
         private static Actuation Act(BoardLease lease)
         {
             var job = Of(lease.Key);
-            if (job?.Act == null) { return null; }
-            leased[lease] = job;
-            lease.Plan ??= job;
-            return job.Act(lease);
+            Actuation act = null;
+            if (job?.Act != null)
+            {
+                leased[lease] = job;
+                lease.Plan ??= job;
+                act = job.Act(lease);
+            }
+            if (act == null && lease.Live) { Leases.Release(lease, LeaseEnd.Released, "沒得做了（被同一輪別的指派搶先，或工作撤回）"); }
+            return act;
         }
 
         /// <summary>A job's lease ended (after the actuator stopped its run): the job's own Ended.</summary>

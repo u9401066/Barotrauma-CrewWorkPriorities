@@ -52,7 +52,9 @@ namespace CrewWorkPriorities
                     return null;
                 default:
                     var item = job.Item;
-                    return item == null || item.Removed || !item.Repairables.Any() ? null : Repair(item);
+                    // 2.22.2 review fix: someone else repairing it (a player at it): vanilla would complete ours at once; the
+                    // old path (the loop, which leaves it to them) runs instead.
+                    return item == null || item.Removed || !item.Repairables.Any() || AIObjectiveRepairItems.IsItemRepairedByAnother(bot, item) ? null : Repair(item);
             }
         }
 

@@ -110,17 +110,18 @@ namespace CrewWorkPriorities
             Crew();
         }
 
-        /// <summary>The people aboard the main sub and the sole holders of the four skills (players count; §4.4 CapabilityLives).</summary>
+        /// <summary>The people aboard our subs (main and own docked) and the sole holders of the four skills (players count; §4.4 CapabilityLives).</summary>
         private static void Crew()
         {
             var w = Weights.Default;
             int med = 0, mech = 0, elec = 0, helm = 0, medN = 0, mechN = 0, elecN = 0, helmN = 0;
             aboard = 0;
-            var main = Submarine.MainSub;
             foreach (var c in Character.CharacterList)
             {
                 if (c == null || c.Removed || c.IsDead || !c.IsHuman || !Sides.IsCrew(c)) { continue; }
-                if (main != null && c.Submarine == main) { aboard++; }
+                // 2.22.2 review fix: §4.1's nAboard is the main sub and the docked ones (WorldState.IsCrewSub), one count
+                // for the default stakes and Dispatch's stated ones alike (the main sub alone was half of it with a shuttle).
+                if (WorldState.IsCrewSub(c.Submarine)) { aboard++; }
                 if (c.IsIncapacitated) { continue; }
                 Holder(c, Tags.MedicalSkill, w, ref med, ref medN);
                 Holder(c, Tags.MechanicalSkill, w, ref mech, ref mechN);
@@ -141,7 +142,7 @@ namespace CrewWorkPriorities
             id = c.ID;
         }
 
-        /// <summary>The people aboard the main sub (the stakes' nAboard; APPROX A3: the main sub only).</summary>
+        /// <summary>The crew humans alive aboard our subs (the one nAboard of every stake, §4.1; players count).</summary>
         internal static int Aboard()
         {
             Frame();

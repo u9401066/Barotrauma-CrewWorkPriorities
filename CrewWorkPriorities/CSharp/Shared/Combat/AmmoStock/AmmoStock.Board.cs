@@ -20,6 +20,17 @@ namespace CrewWorkPriorities
         /// <summary>The box each live swap lease went for (two bots never fetch the same one).</summary>
         private static readonly Dictionary<BoardLease, Item> picked = new Dictionary<BoardLease, Item>();
 
+        /// <summary>A live board swap is under way at this loader (the keeper's top-up leaves its boxes alone meanwhile).</summary>
+        private static bool Swapping(Item loader)
+        {
+            if (loader == null) { return false; }
+            foreach (var lease in picked.Keys)
+            {
+                if (lease.Live && lease.Key.Target == loader.ID) { return true; }
+            }
+            return false;
+        }
+
         /// <summary>The swaps go through the board now (the pilot's switch and the keeper's own top-up setting).</summary>
         private static bool OnBoard => Settings.Enabled && Settings.TopUp && BoardJobs.On;
 
