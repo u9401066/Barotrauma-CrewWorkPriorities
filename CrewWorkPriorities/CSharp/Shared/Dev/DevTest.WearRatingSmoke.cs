@@ -16,7 +16,8 @@ namespace CrewWorkPriorities
     /// listed); a live one's everyday score for a reference bot is finite; IC6: Outfit's everyday protection through the
     /// shared table equals the 2.21.2 formula on the live item's own component; cursed or worn-out armour is never a combat
     /// pick; condition-dependent prefabs and hazard-capable items (radiation ≤ 0.5, or a status tag an affliction's guard
-    /// tests) are listed (read-only, D3); Enhanced Armaments' outer-only armour is a combat candidate or says why not; the
+    /// tests) are listed (read-only, D3); Enhanced Armaments' outer-only armour is a combat candidate, blocked, or a pressure
+    /// suit by its own definition (DivingGear's; vanilla drops deep-diving gear indoors in a fight); the
     /// fighters (armour candidates) with reasons; a legacy round rates as 2.21.2. One [CWP 裝備] summary line per round.
     /// </summary>
     internal static partial class DevTest
@@ -90,7 +91,12 @@ namespace CrewWorkPriorities
                     if (EaOuterArmour(p))
                     {
                         ea.Add($"{p.Identifier}＝{kind}{(kind == "戰甲候選" ? "" : $"（{why}）")}");
-                        if (kind != "戰甲候選" && !kind.StartsWith("封鎖") && Outfit.CombatProtection(p, ThreatMix.Boarders) > 0f) { eaWrong.Add($"{p.Identifier}：{kind}（{why}）"); }
+                        // A pressure suit is DivingGear's, but only when its own definition says so (not by the tags the class read).
+                        bool suit = kind == "潛水裝" && PressureSuit(p);
+                        if (kind != "戰甲候選" && !kind.StartsWith("封鎖") && !suit && Outfit.CombatProtection(p, ThreatMix.Boarders) > 0f)
+                        {
+                            eaWrong.Add($"{p.Identifier}：{kind}（{why}{(kind == "潛水裝" ? "，定義裡卻沒有抗壓" : "")}）");
+                        }
                     }
                 }
                 catch (Exception e) { broke.Add($"{ItemLabel(p)}：{e.GetType().Name} {e.Message}"); }
@@ -99,7 +105,7 @@ namespace CrewWorkPriorities
             Sweep("裝備評分 S-WR 2 每種威脅組合的防護都是有限值、在 −300..100", range, prefabs.Count * ThreatMix.Fixed.Count, "組");
             Sweep($"裝備評分 S-WR 3 IC6 平時防護與 2.21.2 算法一致（最大差 {worst:0.######}）", identity, compared, "件在船上的");
             Sweep("裝備評分 S-WR 4 被封鎖（受詛咒）的不會當戰甲", cursed, live.Count, "件在船上的");
-            Sweep("裝備評分 S-WR 5 Enhanced Armaments 的外衣護甲是戰甲候選（或說得出原因）", eaWrong, ea.Count, "件");
+            Sweep("裝備評分 S-WR 5 Enhanced Armaments 的外衣護甲是戰甲候選（或被封鎖、或定義裡有抗壓的潛水裝）", eaWrong, ea.Count, "件");
             WornOutEdge();
             FightersEdge();
             LegacyRatingEdge(live.Values);
@@ -307,5 +313,16 @@ namespace CrewWorkPriorities
             (p.ContentPackage?.Name ?? "").IndexOf("Enhanced Armaments", StringComparison.OrdinalIgnoreCase) >= 0 &&
             Outfit.WearableElement(p) is ContentXElement w && w.GetAttributeString("slots", "Any").Trim().Equals("OuterClothes", StringComparison.OrdinalIgnoreCase) &&
             w.Elements().Any(e => e.Name.LocalName.Equals("damagemodifier", StringComparison.OrdinalIgnoreCase));
+
+        /// <summary>
+        /// The wearable's definition gives pressure protection (a StatusEffect with PressureProtection &gt; 0): a real diving
+        /// suit, read from the XML, not from the tags. Enhanced Armaments' suits (scp_interceptorsuit, scp_combathardsuit,
+        /// scp_renegadedivingsuit, its combatdivingsuit override) give 5750-6500 and no hull air without a tank; vanilla drops
+        /// "deepdiving" gear indoors at priority 50 and up (HumanAIController.UnequipUnnecessaryItems), so they aren't armour.
+        /// </summary>
+        private static bool PressureSuit(ItemPrefab p) =>
+            Outfit.WearableElement(p)?.Element?.Descendants().Any(e => e.Name.LocalName.Equals("StatusEffect", StringComparison.OrdinalIgnoreCase) &&
+                e.Attributes().Any(a => a.Name.LocalName.Equals("PressureProtection", StringComparison.OrdinalIgnoreCase) &&
+                    float.TryParse(a.Value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float v) && v > 0f)) == true;
     }
 }
