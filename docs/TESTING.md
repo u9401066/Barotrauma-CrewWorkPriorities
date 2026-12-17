@@ -181,6 +181,28 @@ the casualty machine, on this round's real state).
 it was meant to answer (does the server's helm write drive the ballast pumps, is it synced to clients) was read from
 the decompiled vanilla code ([VANILLA-NOTES](VANILLA-NOTES.md#fire-water-and-the-reactor)).
 
+### Lines to look for in the first 2.22.1 rounds
+
+2.22.1 has only been through the offline checks. Dock at your own Home & Harbor outpost, let it settle for 20 s, and
+work at a fabricator for a while; the home port prints one line per change and only failures from the checks:
+
+| Change (switch) | Look for |
+| --- | --- |
+| Home loop (`loop`) | `[CWP 母港] 不在家 → 剛靠港 → 停靠中（…）`; `有狀況` while there is a fire, a leak, a casualty or intruders, back to `停靠中` 5 s after. `cwp_home` lists the backlog and the open home jobs with their holders. |
+| Sub watch (`watch`) | `[CWP 母港] <bot> 留船值班（<room>）` and 「我留在船上值班，有事叫我。」 once; no red `I10`. |
+| Rest (`rest`) | `[CWP 母港] 家裡的事都做完了：有空的人回船上休息（…）` once per empty backlog, and the radio line 「家裡的事都做完了，我們先休息，有事叫我。」; no red `I9` while the crew idles beside home work. |
+| Requests (`requests`, `fabhelp`, `playerfirst`) | Type `!拿 鋼 5`: `[CWP 玩家要求] #N <you> 要 鋼 ×5`, a reply within 3 s, then 「…我去拿，馬上送到。」 and 「鋼 ×5 放進你背包了。」; `#N … → 送到了`. `!做 潛水衣`: the reply, `[CWP 庫存] <bot> 去 <fabricator> 做 …`, 「你要的潛水衣做好了」, then a delivery. Ordinary chat with 「；」 must get no reply. No red `I11`/`I12`. |
+| Stock and crafting (`stock`, `craft`) | `[CWP 庫存] <bot> 收好／從哨站拿 <item> → <cabinet> (<target> 不夠)`, `… 去 <fabricator> 做 …`; oxygen tanks are never crafted; nothing is taken out of a fabricator's or deconstructor's input. No red `I6`. |
+| Deconstruct bin (`deconbin`) | After `cwp_storage decon <id>`: `[CWP 庫存] <bot> 把拆解箱裡的 <item> 拿去 <deconstructor> 拆`, `… 拆好 …`; nothing that you didn't put there ever goes in. |
+| The outpost (`stationstock`, `surplus`, `stationtidy`, `departure`) | `[CWP 哨站] …` carries; `[CWP 收納]` once per item per stay; on the recall, station items put back before boarding; `cwp_ready` with 「家裡補不到：…」 and 「補給中：…」. |
+| Summary (`summary`) | `[CWP 母港] 停靠 N 分｜值班 …｜做完 …｜還缺 …｜要你決定 …｜要求 …｜待辦 …` at docking, at rest and in `cwp_home`. |
+| Matrix | `cwp_matrix 母港`: 應對 is ◐ (no plan for an attack on the outpost); a stage with a switch off says which. |
+
+`cwp_board check` has four new groups: 母港 (loop, watch, rest), 玩家要求 (the chat grammar on fixed lines, matching on
+this round's prefabs, the take gate), 庫存目標 (counts against a direct walk, the reserve, a craft plan on loaded recipes,
+the bin, "nothing crafted whose output doesn't count") and 哨站 (machines, surplus, the cleanup-spin filter, the five
+stages against the switches, the summary). Only failures print.
+
 ## Checking a refactoring
 
 When code only moves around, the compiled program must do the same thing. `inspect.ps1 compare` checks this method by

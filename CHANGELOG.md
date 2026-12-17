@@ -4,6 +4,134 @@ All notable changes. Versions before 2.6.0 targeted Barotrauma 1.13; from 2.6.0 
 plugin. The in-game documentation (`priorities.xml`, Traditional Chinese) has the full notes per version.
 [繁體中文](CHANGELOG.zh-TW.md)
 
+## [2.22.1] - 2026-12-17
+
+"Home port autonomy" (母港自主). While the sub is docked at your own Home & Harbor outpost no countdown is running,
+so it is the cheapest time the crew will ever have. Instead of standing around while you craft and research, the bots
+now spend it on what the next trip and your own work need: the sub's stock, the outpost's spares and storage, and
+bringing you materials when you ask in chat. Work is ranked by value on the work board like all 2.21+ work; when
+nothing is left they say so once and rest. **Players always win**: a bot never takes what you hold, what is in a
+container or machine you have open, or what you (or a machine you ran) put down or made in the last two minutes. This
+version comes before the pressure evacuation planned in the 2.22 design, which moves to 2.22.2.
+
+Every behaviour has its own switch in `<HomeFixes>` (true = new, false = 2.22.0), all on by default, and
+**`cwp_board legacy` still puts the whole round back to 2.20.7**.
+
+**Tested: static checks only. 2.22.1 has never run in the game or on a test server.** Four packages built in parallel,
+each through check-all, an integration, then one review round on the whole (17 findings, two of them duplicates: all
+fixed, see "Review fixes"). check-all: four builds against game 1.15.40.0 and LuaCs 1.0.125, binding check (252 types,
+1421 members, none missing), 119 patches all found, structure, lint, CWP100/CWP200 (14 domains, 100 stage notes), XML,
+the digest self-test.
+
+### What you notice at the home port
+- **One bot stays aboard as the watch** (reactor, fire, leaks) when you have 2 or more fit bots; the reactor warden counts
+  as the watch. It says once 「我留在船上值班，有事叫我。」. Everyone else may work in the outpost.
+- **The sub is restocked to targets**: diving suits = crew + 1, oxygen tanks = 2 per suit (half full or better), welding
+  fuel 2, extinguishers 2, spare fuel rods 2 per reactor, battery cells 1 per crew member (`<HomeStock>`). In order: loose
+  items aboard are shelved, the outpost's spares above its own reserve are carried over, then the rest is crafted at our
+  own fabricators (never a resident's workstation, never a fabricator you have open or used in the last 2 minutes), never
+  using materials a life-critical target (suits, extinguishers) needs. Oxygen tanks are not crafted: vanilla's recipe
+  makes an empty tank.
+- **The outpost is looked after**: its oxygen and fuel machines are kept at 2 spares each + `<Home reserveoxygen
+  reservefuel>` + 1.5 × what this stay used, a pocketful per trip; surplus from the sub (beyond the targets) is moved to
+  the outpost's storage; loose things on the outpost floor go back to its cabinets; vanilla's "clean up" that picks up
+  and drops the same item over and over no longer spins; what a resident is repairing is left to them.
+- **A deconstruct bin**: `cwp_storage decon <cabinet id>` marks a cabinet; what you put in it is taken to the nearest
+  idle deconstructor and the output is shelved. Nothing else is ever deconstructed, and bots never put anything into it.
+- **When the work is done they rest**: 30 s after the backlog empties a bot says 「家裡的事都做完了，我們先休息，有事叫我。」
+  once and the free bots rest in their idle room (or the largest dry room near the dock) until new work comes.
+- **Docked summary** (console, `cwp_home`, `!狀態`, one radio sentence per stay): `[CWP 母港] 停靠 N 分｜值班 …｜做完 …｜
+  還缺 …｜要你決定 …｜要求 …｜待辦 …`.
+- **Departure**: on the recall the outpost's work stops, a bot carrying the outpost's things puts them back there first,
+  and the readiness list adds 「家裡補不到：…」 and 「補給中：…」.
+
+### Asking the crew for things in chat
+Start the line with `!` or `！` (full-width works everywhere; Chinese verbs need no space; the count may be `5`, `x5`,
+`×5` or full-width). Item names may be the server language's name, the English name or the identifier; `<HomeRequests>`
+adds your own aliases. If it isn't clear which item you mean you get a private message listing the candidates.
+
+| Command | English | What happens |
+| --- | --- | --- |
+| `!拿 鋼 5` (`!拿鋼5`, `!要 鋼 5`, `!送 鋼`) | `!bring steel 5`, `!get steel x5`, `!fetch`, `!give` | A free bot brings 5 steel from the sub or the outpost (nearest first): into your inventory, else into the idle fabricator you have open, else at your feet. At most `requestmax` (20) at a time. |
+| `!做 潛水衣 2` | `!craft divingsuit 2`, `!make` | Crafted at our fabricator and brought to you when done. The reply says when it uses a life-critical material, that runs are capped at 5, or that every fabricator is busy. |
+| `!缺` (at a fabricator), `!缺 潛水衣` | `!need`, `!missing` | Brings what the recipe lacks, into the fabricator's input while it is idle. |
+| `!取消` | `!cancel` | Drops your open requests. |
+| `!狀態` (`!家裡`) | `!status`, `!home` | The docked summary and your open requests, privately. |
+| `!說明` (`!?`) | `!help` | The commands, privately. |
+
+Naming a bot: `!Brady 拿 鋼 5`, `!拿 鋼 5 @Brady`, or `Brady; 拿 鋼` / `Brady；拿 鋼` (without `!` only when the name
+before the semicolon is one of our bots, so ordinary chat like 「好；要先補氧氣」 is left alone). The host can also use
+`cwp_home bring 鋼 5`. With CWP's client Lua running, leaving a recipe selected at a fabricator for 6 s (`fabdwell`)
+brings its missing ingredients by itself; switching to another recipe or walking away withdraws it.
+
+### Switches (false = 2.22.0)
+`<HomeFixes loop watch rest requests fabhelp playerfirst fabseen stock craft deconbin surplus stationstock stationtidy
+summary departure>`, with the numbers `settle` (20 s), `busyabove` (30), `jobpriority` (24), `restafter` (30 s),
+`deliverpriority` (45), `playerhold` (120 s), `fabdwell` (6 s), `requestmax` (20), `surplusmargin` (1). New elements
+`<HomeRequests>` (aliases) and `<HomeStock>` (targets, `stationkeep`, `maxjobs`). The board kinds `keep`, `deliver` and
+`restock` are in `<Board kinds>`. All listed in the round-start line and turned off by `cwp_board legacy`.
+
+### New console commands
+- `cwp_home`: mode (不在家 / 剛靠港 / 停靠中 / 有狀況 / 準備出港), the watch, the backlog, the open home jobs and who holds
+  them, rest, the docked summary; `cwp_home bring <item> [n]` asks for the host's character.
+- `cwp_storage decon [<id> | off <id>]`: list, set or clear the deconstruct bin.
+
+### What to watch in F3
+- `[CWP 母港]` one line per mode change, the docked summary, the rest line; `[CWP 玩家要求] #N …` for every request and
+  how it ended; `[CWP 庫存]` when a target is met, being filled or can't be filled; `[CWP 哨站]` for the outpost's
+  carries; `[CWP 收納]` once per item per stay at home.
+- New invariant monitors (red `[CWP 稽核]【不變式】`): I6 庫存有路 (a sub target short for 60 s with nobody on it), I9 在家不閒
+  (a free bot idle while there is home work), I10 留船值班 (no watch aboard while docked), I11 有求必應 (a request not
+  answered within 3 s), I12 不拿玩家的東西 (a home job picked up something the take gate refuses).
+- `cwp_board check` has four new groups: 母港, 玩家要求, 庫存目標, 哨站. Only failures print.
+
+### For developers
+- New: `Logistics/HomeLoop` (`HomeLoop`, `HomeJobs`, `SubWatch`, `HomeBacklog`), `Logistics/Harbor` (station spares,
+  surplus, tidy, departure put-down, summary), `Teamwork/Requests` (`PlayerRequests`, `AIObjectiveDeliver`),
+  `Work/StockTargets` (`StockTargets`, `DeconBins`), `Crew/Ledger/TakeGate`, `Domain/Home` (chat grammar, item matching,
+  stock targets, the player-first rule, home values; pure). Home work is published only through `HomeJobs.Publish` onto
+  the board kinds Deliver and Restock. See [ARCHITECTURE](docs/ARCHITECTURE.md#home-port-autonomy-2221).
+- Patches 116 → 119: `Inventory.PutItem` prefix (I12, read-only), `AIObjectiveCleanupItems.ObjectiveConstructor` and
+  `AIObjective.OnAbandon` postfixes (the cleanup spin).
+
+### Review fixes (same switches)
+- Bots never choose the deconstruct bin as a place to store things (before, a tidied suit or tank could be deconstructed).
+- A fabricator's or deconstructor's input, and a running machine's output, is neither stock nor something to shelve: the
+  stock jobs no longer pull your ingredients or deconstruct queue out of a machine.
+- A full-width `；` in ordinary chat is no longer read as a command; without `!` only "OurBot；…" counts.
+- Your own request lifts the two-minute hold only on what *you* made or moved, never another player's fresh output.
+- What a bot delivered into an input or at your feet counts as yours (held for `playerhold`), so it isn't tidied away.
+- `!做` output is really brought to you; the planner's notes are said on success; with the board off the reply says it
+  will wait at the machine.
+- 2.22.0's one-at-a-time station restock stands down only while the board really takes Restock jobs (not under
+  `cwp_board off|shadow` or after strikes).
+- Oxygen tanks are no longer crafted toward the target (vanilla makes them empty, so the gap never closed and all the
+  aluminium was used); any target whose make comes out unusable is skipped and says so.
+- Automatic fabricator help is withdrawn when you change recipe or leave the fabricator.
+- A player's delivery is not held back by the outpost's hands cap, and a bot on a home chore may take it (60 s behind a
+  free bot), so 「大家都在忙更急的事」 is no longer said while the crew tidies.
+- I12 judges only pick-ups made by a running home job; vanilla's own fetches (a suit's oxygen, refuelling) are not
+  reported as player-first violations.
+- The overhaul backlog counts only devices some bot could take, so a device nobody is skilled for no longer keeps the
+  crew from resting.
+- A delivery gives up after 5 minutes of actually working on it (not counting time parked); one failed walk no longer
+  sends it back after a later walk succeeded; a load returned for any reason but you walking away says the real reason
+  and is tried once more.
+- The 母港 matrix row is Partial (with the switches that are off) instead of Ran when packages are off; 應對 is always
+  Partial (no plan for an attack on the outpost; research and residents' workstations untouched).
+- `cwp_home` 「做完」 counts finished outpost carries; I6 prints a target at most once per docking.
+
+### Known issues
+- Nothing here has run in the game. The thresholds (`settle` 20, `busyabove` 30, `jobpriority` 24, `deliverpriority` 45,
+  `playerhold` 120, `fabdwell` 6, `restafter` 30, the 60 s chore penalty for deliveries) are reasoned, not measured.
+- An attack on the outpost has no plan of its own; the outpost's research and the residents' workstations are not used.
+- Things a bot left at your feet are held for `playerhold` (120 s) only; after that the floor sweep may shelve them.
+- A `!做` order with several runs is brought as the outputs become free; outputs still in a running fabricator wait,
+  and a delivery that never finds its output is dropped after 10 minutes with a line.
+- Vanilla's own fetches (oxygen for a suit, the reactor's fuel, extinguishers) still don't ask the take gate, so they may
+  take an oxygen tank you just put away; I12 doesn't report those.
+- Pressure evacuation and loads starved of power for other reasons than the reactor move to 2.22.2.
+
 ## [2.22.0] - 2026-12-17
 
 The first step of the 2.22 whole-ship design ([design](docs/design/2.22-DESIGN.zh-TW.md), Traditional Chinese): "the

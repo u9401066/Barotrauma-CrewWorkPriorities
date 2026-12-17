@@ -124,7 +124,9 @@ namespace CrewWorkPriorities
                 orderClients.TryGetValue(player, out var client);
                 r = NewRequest(player, client, HomeTask.Deliver, null, Timing.TotalTime);
                 r.Order = item.Prefab;
+                // Answered and explained already: the "!做" reply said it is brought when done (I11's reply and reason).
                 r.RepliedAt = Timing.TotalTime;
+                r.Reasoned = true;
                 r.Parts.Add(new Part { Prefab = item.Prefab, Name = item.Prefab.Name.Value, Want = 0 });
             }
             r.Parts[0].Want++;

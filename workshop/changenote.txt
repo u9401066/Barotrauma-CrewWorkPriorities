@@ -1,3 +1,13 @@
+2.22.1
+- Home port autonomy: docked at your own Home & Harbor outpost, the bots no longer stand around while you craft. One stays aboard as the watch (reactor, fire, leaks); the others restock the sub to targets (suits, oxygen tanks, welding fuel, extinguishers, spare fuel rods, battery cells), keep the outpost's spares and storage, move surplus there, and rest once everything is done ("家裡的事都做完了，我們先休息，有事叫我。"). Switches: <HomeFixes loop watch rest stock stationstock surplus stationtidy summary departure>.
+- Ask in chat and a free bot brings it from the sub or the outpost: !拿 鋼 5 / !bring steel 5, !做 潛水衣 / !craft divingsuit (crafted and brought to you), !缺 / !need at a fabricator, !取消, !狀態, !說明. Name a bot with !Brady 拿 鋼 or Brady; 拿 鋼. Switches: <HomeFixes requests fabhelp>.
+- Missing items are crafted at our own fabricators, never a resident's workstation or one you are using, and never with materials the life-critical targets need (oxygen tanks are not crafted: vanilla makes them empty). Switch: <HomeFixes craft>.
+- A deconstruct bin you choose with cwp_storage decon <id>: what you put in it is deconstructed; nothing else ever is. Switch: <HomeFixes deconbin>.
+- Players first: bots never take what you hold, have open, or put down or made in the last 2 minutes, nor the residents' things. Switch: <HomeFixes playerfirst> (the 2 minutes: playerhold).
+- New console command cwp_home (state, watch, backlog, jobs, docked summary). New red [CWP 稽核]【不變式】 lines I6, I9, I10, I11, I12 when the home port misbehaves; please paste them when you report.
+- Every new behaviour has its own switch (false = 2.22.0); cwp_board legacy still puts the whole round back to 2.20.7.
+- Built against game 1.15.40.0 and LuaCs 1.0.125. Only checked offline: not run in the game or on a test server yet; please report from play.
+
 2.22.0
 - With nobody at the helm, a sub that is too heavy and sinking is taken up by the autopilot (its ballast is pumped out) when crush depth is less than 10 minutes away or half the dry rooms are flooded. Said once on the radio; touch the helm and you have it back at once. Switch: <ShipFixes ascend ascendat ascendflood>.
 - A sub already too heavy and sinking gets its ballast-tank breaches sealed instead of deferred. Switch: <ShipFixes ballastsinking>.

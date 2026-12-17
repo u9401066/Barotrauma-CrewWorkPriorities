@@ -236,6 +236,35 @@ WorldState.Refresh（每秒一次）→ Refreshed：DamageControl、SealGuard、
 - **優先度帶**（`Foundation/Priorities/Bands.cs`）：執行器在 59 和 60 之間的優先度集中在一張表（從 IL 取出，數值不變）；
   `inspect` 的 CWP100 規則在其他地方看到 59.x 的常值就失敗，`inspect bands` 從編譯結果印出這張表。
 
+## 母港自主（2.22.1）
+
+停靠在自家 Home & Harbor 哨站時沒有倒數在跑，bot 閒著的時間拿來補下一趟的庫存、幫玩家手上的工作。全部由 `<HomeFixes>` 的開關控制
+（false＝2.22.0）。
+
+- **`HomeLoop` 是每秒一次的心跳**（`Logistics/HomeLoop`）。狀態是不在家、剛靠港、停靠中、有狀況（火、漏水、傷患、入侵：之後 5 秒不接新的
+  家裡工作）、準備出港（出航召回）；每次改變寫一行 `[CWP 母港]`。`HomeBacklog` 收各功能自己回報的待辦（家裡的工作、玩家要求、補庫存、
+  拆解箱、哨站、整修、哨站補貨、離家補滿、空罐、收納）；清空 `restafter` 秒就休息（`HomeLoop.Rest.cs`：經 `TaskSpawner.ApplyIdle`
+  把 idleroom 釘住）。
+- **家裡的工作只經 `HomeJobs.Publish` 上工作板**，兩種：`Deliver`（玩家要求；不在家也跑）和 `Restock`（其他全部；只在停靠時）。
+  `HomeJobs.Spec` 是它們的 `KindSpec`：空閒判斷、成本（值班的人接哨站工作、雜事被哨站閘門擋、雜事時手上有 2.20.7 的家裡差事，都是 +∞；
+  送東西給玩家不看哨站人手上限，有差事的人只加 60 秒）、優先度（`jobpriority`、`deliverpriority`）、拿到、在場、結束。失敗 3 次撤掉。
+- **留船值班**是一張 `Keep` 栓繩租約（`SubWatch`）；船上顧反應爐的人也算。有人值班時不用 `<Home subwatch>`，`HomeScope.WatchHeld` 讓哨站閘門算進去。
+- **拿東西的把關**（`Crew/Ledger/TakeGate.cs`，純規則 `Domain/Home/PlayerFirstRule.cs`）：每個家裡會拿東西的地方都問它
+  （收納、地板巡查、哨站、加工、醫療加工、庫存目標、送東西）：不拿玩家手上或正打開的、居民的、拆解箱裡的（拆解箱自己的工作除外）、
+  玩家 `playerhold` 秒內動過或做好的。玩家自己的要求只放寬「他自己」動過或做好的（`Ownership.PlayerToucher`、`Fabrication.MadeFor`）。
+  I12 看家裡的工作本身拿了什麼。
+- **玩家要求**（`Teamwork/Requests`）：聊天（LuaCs `chatMessage`）→ `ChatGrammar`（純）→ `ItemMatch`（純）→ 要求簿 → 每一趟一件
+  Deliver 工作 → `AIObjectiveDeliver`（背包，不行就沒在跑的加工台輸入格，再不行放腳邊；放在背包以外的算玩家動過）。`!做` 交給
+  `StockTargets.TryCraftFor`，做好時 `Fabrication.Made` 開一件送過去的要求。玩家端可選的 Lua 傳 `cwp.fabsel`（選中的配方），伺服器再核對；
+  選的配方換了，自動送的就撤掉。
+- **庫存目標**（`Work/StockTargets`）：`<HomeStock>` 蓋在 `StockRules.Defaults` 上，每 5 秒從 `ItemIndex` 數一次；缺口照順序補：收好散落的、
+  從哨站拿它保留量以上的、再做（`CraftPlanner`、救命材料保留；配方做出來不算數的不做）。`DeconBins` 跑拆解箱的拆解工作；收納從不把拆解箱當成家。
+- **哨站**（`Logistics/Harbor`）：照機器和用量補備品、從船上搬多的（看 `StockTargets.Gaps`，船上留整備清單和目標量較大的那個）、收納、
+  收拾空轉的過濾（`FloorSweep.Harbor.cs`）、出港放回、停靠摘要。
+- **監視器**：I6 庫存有路、I9 在家不閒、I10 留船值班、I11 有求必應、I12 不拿玩家的東西（`App/Outcomes/Outcomes.HomeStock.cs`、
+  `Outcomes.HomeLoop.cs`、`Outcomes.Requests.cs`）。「母港」領域（`App/Domains/HomeDomain.cs`）只有那一格背後的套件全開時才是「有做」；
+  應對永遠是「部分」。
+
 ## 下層呼叫上層
 
 下層有時需要某個功能的資訊。這時下層會宣告一個有安全預設值的委派，由 `App/Wiring.cs` 接上。主要的是這些（全部在 `Wiring.cs`）：
@@ -255,6 +284,7 @@ WorldState.Refresh（每秒一次）→ Refreshed：DamageControl、SealGuard、
 | `Board` 的委派（每種工作的 `KindSpec`、`BoardConsole.Check`／`Legacy`、`Minds.Boss`、`Journal.Describe`） | `App/BoardKinds.cs`、`BoardKinds.Legacy.cs` | 工作板從不直接叫功能：每種工作的規格（需求、成本、在場、拿到／暫停／結束）、回合中檢查、legacy 回合、給心智看的 BOSS、紀錄裡 CWP 行程的名稱 |
 | `Roster` 的認領和回絕（`RosterClaims.Connect`、`Roster.TetherRefused`） | `App/RosterClaims.cs` | 各功能的認領（滅火隊、損管任務、陪同、反射）給名冊的空閒判斷用；留守的人說「我在顧反應爐，走不開。」（`ReactorFuel.SayFar`） |
 | `HomeScope.Tethered` | `Roster.TetherReason` | 被栓住的 bot（燃料留守）不接一般的哨站工作 |
+| `HomeScope.WatchHeld`、`TakeGate.PlayerMovedWithin`／`MovedBy`／`InDeconBin`（`PlayerMade`／`MadeFor` 由 `Fabrication` 設） | `SubWatch.Held`、`Ownership.PlayerTouchedWithin`／`PlayerToucher`、`DeconBins.Holds` | 哨站閘門算進留船值班；拿東西把關的事實由各功能提供（2.22.1） |
 
 只有在共用的部分不適合往下層移時，才新增這種接線。通常「事實」放在 `Crew`，「決定」留在做決定的功能裡。
 `ShipFacts` 就是這樣從 `DamageControl` 拆出來的，`MedicDuty` 則是從 `WorldState` 拆出來的。
@@ -326,6 +356,11 @@ WorldState.Refresh（每秒一次）→ Refreshed：DamageControl、SealGuard、
 | 不變式監視器 I1、I2、I5（2.22.0） | `App/Outcomes/Outcomes.Invariants.cs`、`Outcomes.ClockOwner.cs`、`Outcomes.Progress.cs`、`Outcomes.PlayerFirst.cs` |
 | 船下沉時上浮（2.22.0，`<ShipFixes ascend>`） | `Navigation/Helm/HelmWatch.Ascend.cs`、`HelmWatch.AscendHelm.cs` |
 | 下沉時壓載照補、空氣和水壓通報、空氣需求（2.22.0） | `DamageControl/SealGuard/SealGuard.Sinking.cs`；`Teamwork/SubAlert/SubAlert.Air.cs`；`DamageControl/Dispatch/Dispatch.AirNeed.cs` |
+| 母港心跳、家裡的工作、留船值班、休息、`cwp_home`（2.22.1） | `Logistics/HomeLoop` |
+| 聊天要東西、送東西、加工台缺料（2.22.1） | `Teamwork/Requests`；文法和比對：`Domain/Home/ChatRequest.cs`、`ItemMatch.cs` |
+| 拿東西的把關、不拿玩家的東西（2.22.1） | `Crew/Ledger/TakeGate.cs`、`Domain/Home/PlayerFirstRule.cs` |
+| 庫存目標、在家製作、拆解箱（2.22.1） | `Work/StockTargets`、`Domain/Home/StockTarget.cs`；玩家開的機器：`Work/Fabrication/Fabrication.Players.cs` |
+| 哨站備品、搬多的、收納、出港、停靠摘要（2.22.1） | `Logistics/Harbor`；收拾空轉：`Logistics/Storage/FloorSweep.Harbor.cs` |
 | 傷兵狀態機（2.22.0，`<CareFixes casualtymachine>`） | `Domain/Machines/CasualtyMachine.cs`（規格）、`Medical/Casualty/Casualty.Machine.cs` |
 | 可能隨遊戲版本變動的原版介面、載入時的綁定那一行 | `Foundation/Compatibility/Compat.cs`、`Bindings.cs` |
 

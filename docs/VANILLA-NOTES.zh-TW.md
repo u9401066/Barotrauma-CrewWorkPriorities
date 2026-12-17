@@ -408,6 +408,26 @@
 - **製氧機的出力照耐久的平方下降**（1.15.40.0）：`OxygenGenerator.Update` 把流量乘上 `(Condition / MaxCondition)²`；在原版的維修線（80%）時是 64%。
   只有在產氧時才會磨損（`CurrFlow > 0.1`）。
 
+## 母港、加工台和收拾（2.22.1）
+
+從反編譯的遊戲 1.15.40.0 和內容 XML 讀出來的。
+
+- **原版的氧氣瓶配方做出來是空瓶。** `Content/Items/Tools/tools.xml`：`oxygentank` 的加工台配方是 `displayname="OxygenTankEmpty" outcondition="0.0"`
+  （2 個鋁）。做氧氣瓶不會增加能用的（半瓶以上）氧氣瓶，要放上架子充氣。`batterycell`、`weldingfueltank`、`extinguisher`、`fuelrod`、
+  `divingsuit` 做出來是滿的。
+- **加工台運轉時會鎖住輸入格和輸出格。** `Fabricator.StartFabricating` 設 `inputContainer.Inventory.Locked` 和 `outputContainer.Inventory.Locked`，
+  `CancelFabricating` 解開。每個做出來的東西都經 `OnItemFabricated(item, user)` 通知，帶著開這次的人（`Fabricator.cs:682`）；
+  解構儀把開的人記在 `user`。
+- **`AIObjectiveGetItem` 指定某一件東西時不看容器的規則。** `DontTakeItems`／`DontTakeItemsUnlessEmergency` 和忽略容器的判斷在搜尋候選的迴圈裡，
+  只有用 `IdentifiersOrTags` 時才跑；直接給目標物品時，bot 會走過去從哪裡都拿。CWP 指定物品派人拿時要自己檢查容器（拿東西的把關會做）。
+- **原版解構儀有一個不能選的 `Controller`**（`fabricators.xml:257`，`canbeselectedbycharacters="false"`）。`Controller.Select` 只在可以選時設 `User`，
+  但 `GetConnectedComponents<Turret>(recursive: true)` 會順著電線找到探照燈（標籤 `searchlight` 的 `Turret`）。以前玩家在解構儀前被當成「在砲塔」。
+- **收拾空轉。** `AIObjectiveCleanupItems` 沒有命令時優先度 49.5。`AIObjectiveCleanupItem.Act` 在 `FindSuitableContainer` 找不到地方時放棄；
+  `AIObjectiveLoop.CreateObjectives` 把放棄的目標放進忽略清單，但這個清單定時清掉、`Reset`（`OnSelected` 會呼叫）也清掉，
+  所以迴圈一直挑同一件：拿起、放下、再來。
+- **居民也會修東西。** `AIObjective` 允許 `FriendlyNPC` 在 Team1 的哨站裡做事，所以哨站居民可能正對船員想整修的裝置做 `AIObjectiveRepairItem`。
+- **`RelatedItem.AllowBotRefills` 預設是 true**，所以乙醇發電機的 `refuelableitem` 格子 bot 會補（算哨站的燃料機器）。
+
 ## 伺服器
 
 - **沒有玩家存活，也沒有人能重生時，回合會在 120 秒後結束。** 沒有人連線的伺服器也一樣。測試通道會阻止這種情況。

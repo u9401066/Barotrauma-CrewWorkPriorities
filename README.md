@@ -38,6 +38,7 @@ rework of how NPC crewmates see, decide and act. The name stayed.
 | **Exploring** | Take several escorts into wrecks, ruins and beacon stations. They follow where vanilla has no path, avoid fire, gas, traps and deadly pressure, and watch everyone's air. They cut welded doors open if no drier room would flood, and treat or drag out anyone who goes down. |
 | **Teamwork** | Skilled bots take over difficult jobs. Others bring supplies (welding fuel, oxygen, medicine for the medic, ammo for an empty gun), carry the wounded to the medic, clear the way for someone who's stuck, and lend tools or weapons that aren't in any cabinet. Away from the sub, you're told when something goes wrong aboard, including how long the air lasts and which room is about to reach lethal pressure (2.22.0). |
 | **Logistics** | Every kind of item has one home cabinet, chosen by zone (medical, workshop, engineering, airlock, armory, cargo), and scattered stock is gathered there. Bots clear the floor, give back what nobody needs, use their pockets and bags, choose better outfits and faster tools, put on armour rated against the threat when boarded and change back afterwards (`<GearFixes>`), recharge tanks and batteries, and recycle empties and spent rods (only what is really used up goes to the deconstructor). Docked, they look after home: worn devices, a maintenance round, the station's spares, and the station's tanks are brought back even after you left. Before departure, they report what's missing, and the helm gives you a safety check. |
+| **Home port** | Docked at your own Home & Harbor outpost (2.22.1), the bots don't stand around while you craft: one stays aboard as the watch, the others restock the sub to targets (suits, oxygen, welding fuel, extinguishers, spare rods, cells), craft what's missing at our own fabricators without touching what you're using, keep the outpost's spares and storage, move surplus there, deconstruct what you put in a bin you choose, and rest once it's all done. Ask in chat and a free bot brings it: `!拿 鋼 5` / `!bring steel 5`, `!做 潛水衣` / `!craft divingsuit`, `!缺` / `!need` at a fabricator. They never take what you hold, have open, or just put down or made (`<HomeFixes>`). |
 | **Navigation** | Smoother swimming. Stuck bots free themselves by taking another route, cutting through a door or asking for help. They press the right button, don't shut hatches on anyone, and close ways out that were left open. Someone takes the helm while you're away, and with nobody at the helm a sinking sub is taken up by the autopilot until you take the helm back (`<ShipFixes ascend>`, 2.22.0). |
 
 You can turn off almost every feature in `priorities.xml` ([settings](#settings)).
@@ -52,6 +53,18 @@ Your own orders always come before automatic work.
 | **Go mining** | Command wheel → movement | Mines by itself, *near me* or *around the sub*, in as many trips as it takes. It comes home if a hostile no turret covers gets close, and asks the gunners for cover. |
 | **Exploration work** | Command wheel → movement | For bots already in a wreck, ruin or station: *search this room*, or *restore the beacon station*. You start the reactor, do the wiring and switch the sonar to active. |
 | **Haul it aboard** | Command menu on an item you can pick up | Carries it home, along with others of the same kind lying nearby, in as many trips as it takes. |
+
+### Asking in chat (2.22.1)
+
+Start a chat line with `!` (or `！`). Item names can be in the server's language, in English, or the identifier; a count
+may be `5`, `x5` or `×5`. Name a bot with `!Brady 拿 鋼 5`, `!bring steel 5 @Brady` or `Brady; 拿 鋼`.
+
+| Command | English | What it does |
+| --- | --- | --- |
+| `!拿 鋼 5` | `!bring steel 5` (`get`, `fetch`, `give`) | A free bot brings it from the sub or the outpost: into your inventory, else your idle fabricator's input, else at your feet |
+| `!做 潛水衣 2` | `!craft divingsuit 2` (`make`) | Crafted at our fabricator and brought to you |
+| `!缺` / `!缺 潛水衣` | `!need` (`missing`) | Brings what the recipe at your fabricator lacks |
+| `!取消`, `!狀態`, `!說明` | `!cancel`, `!status`, `!help` | Cancel your requests; the docked summary; the command list (private replies) |
 
 ## Requirements
 
@@ -124,7 +137,8 @@ of replacing them. For a job from a mod, add a `<Job>` line. If CWP gets a modde
 | `cwp_matrix` | The ship's capability matrix (2.22.0): 14 domains × prepare, detect, respond, recover, report, each cell covered, partly, vanilla only, missing or off; `cwp_matrix <domain or number>` prints a row's reasons |
 | `cwp_perf` | How much server time each feature takes |
 | `cwp_ready` | What's missing before departure: fuel, ammo, diving gear, medicine, repairs |
-| `cwp_storage` | Which zone each cabinet belongs to and why, and each kind's main cabinet; `cwp_storage home <kind> <id>` chooses another (`auto` to undo) |
+| `cwp_storage` | Which zone each cabinet belongs to and why, and each kind's main cabinet; `cwp_storage home <kind> <id>` chooses another (`auto` to undo); `cwp_storage decon [<id> \| off <id>]` lists, sets or clears the deconstruct bin (2.22.1) |
+| `cwp_home` | The home port (2.22.1): docked or not, who keeps watch, the backlog, the open home jobs and who holds them, the docked summary; `cwp_home bring <item> [n]` asks for something for the host's character |
 | `cwp_carry` | What each bot carries and who wants it (owner, reason, how long); what nobody wants is given back. `cwp_carry <name>` for one bot |
 | `cwp_catalog` | Writes `catalog.txt`: how every item was classified, modded ones included |
 | `cwp_trace` | Turns job tracking on or off: the console log shows every change of job, and why nobody handles a problem |
@@ -183,8 +197,9 @@ Details: [ARCHITECTURE](docs/ARCHITECTURE.md).
   (`[CWP 回合]` lines and one `[CWP RESULT]` line) and prints `[CWP 稽核]` lines when something goes wrong, each naming
   the mechanism that acted: paste those when you report a round ([how to read them](docs/TESTING.md#the-round-report-and-the-audit-2213)).
   2.22.0 adds the capability matrix and the invariant monitors (`[CWP 稽核]【不變式】`, `inv=` in `[CWP RESULT]`).
-  2.21.3 ran once on a test server; 2.21.0, 2.21.3 and 2.22.0 have **not** been run in a played round, and 2.22.0 only
-  through the offline checks.
+  2.22.1 adds the home port's monitors (I6, I9 to I12) and four check groups (母港, 玩家要求, 庫存目標, 哨站).
+  2.21.3 ran once on a test server; 2.21.0, 2.21.3, 2.22.0 and 2.22.1 have **not** been run in a played round, and
+  2.22.0 and 2.22.1 only through the offline checks.
 - **Not tested:** hostile outposts, Thalamus and automatic turrets, and exploring with real players. For anything else, see
   [COMPATIBILITY](docs/COMPATIBILITY.md#not-tested--limits).
 

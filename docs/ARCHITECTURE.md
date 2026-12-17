@@ -303,6 +303,45 @@ place; it moves no existing decision.
   (taken from the IL, values unchanged); `inspect` rule CWP100 fails a 59.x literal anywhere else, and `inspect bands`
   prints the table from a build.
 
+## Home port autonomy (2.22.1)
+
+While the sub is docked at our own Home & Harbor station nothing is counting down, so idle bot time is spent on stock
+for the next trip and on the players' work. Everything is switched in `<HomeFixes>` (false = 2.22.0).
+
+- **`HomeLoop` is the 1 Hz heart** (`Logistics/HomeLoop`). Its mode is Away, Settling, Docked, Busy (a fire, a leak, a
+  casualty, intruders: no new home work for 5 s after) or Leaving (the departure recall); each change is one
+  `[CWP 母港]` line. `HomeBacklog` collects counts from each owner (家裡的工作, 玩家要求, 補庫存, 拆解箱, 哨站, 整修, 哨站補貨,
+  離家補滿, 空罐, 收納); an empty backlog for `restafter` seconds is the rest (`HomeLoop.Rest.cs`: the idle room is
+  pinned through `TaskSpawner.ApplyIdle`).
+- **Home work is only published through `HomeJobs.Publish`**, onto two board kinds: `Deliver` (a player's request; runs
+  away too) and `Restock` (everything else; docked only). `HomeJobs.Spec` is their `KindSpec`: the free test, the cost
+  (+∞ for the sub watch at a station job, the station gate for a chore, a 2.20.7 home errand for a chore; a delivery
+  ignores the station's hands cap and only adds 60 s for a bot on an errand), the band (`jobpriority`,
+  `deliverpriority`), grant, presence and end. Three failures withdraw a job.
+- **The sub watch** is a `Keep` tether lease (`SubWatch`); the reactor warden aboard counts. While it is held
+  `<Home subwatch>` is not used, and `HomeScope.WatchHeld` makes the station gate count it.
+- **The take gate** (`Crew/Ledger/TakeGate.cs`, pure rule `Domain/Home/PlayerFirstRule.cs`) is asked by every home taker
+  (Storage, FloorSweep, Harbor, Fabrication, MedicalCrafting, StockTargets, the Deliver objective): never what a player
+  holds or has open, a resident's, the decon bin's (except its own job), or what a player moved or made within
+  `playerhold`. A player's own request lifts only the hold on what that same player moved or made
+  (`Ownership.PlayerToucher`, `Fabrication.MadeFor`). I12 watches pick-ups by a running home job.
+- **Player requests** (`Teamwork/Requests`): chat (LuaCs `chatMessage`) → `ChatGrammar` (pure) → `ItemMatch` (pure) →
+  the request book → one Deliver job per load → `AIObjectiveDeliver` (inventory, else the idle fabricator input, else the
+  feet; what it leaves outside the inventory counts as the player's move). A `!做` order goes to
+  `StockTargets.TryCraftFor`; `Fabrication.Made` opens its delivery when the output comes out. The optional client Lua
+  sends `cwp.fabsel` (the selected recipe), re-checked on the server; an automatic help is withdrawn when the selection
+  changes.
+- **Stock targets** (`Work/StockTargets`): `<HomeStock>` over `StockRules.Defaults`, counted every 5 s from `ItemIndex`;
+  gaps close by shelving loose items, drawing the station's spares above its reserve, then crafting
+  (`CraftPlanner`, the life-critical reserve; a make whose recipes come out unusable is not crafted). `DeconBins` runs
+  the bin's Decon jobs; Storage never offers the bin as a home.
+- **The station** (`Logistics/Harbor`): spares per machine and use, surplus from the sub (from `StockTargets.Gaps`, the
+  sub keeping the larger of its readiness keep and its target), tidying, the cleanup-spin filter
+  (`FloorSweep.Harbor.cs`), the departure put-down and the docked summary.
+- **Monitors**: I6 庫存有路, I9 在家不閒, I10 留船值班, I11 有求必應, I12 不拿玩家的東西 (`App/Outcomes/Outcomes.HomeStock.cs`,
+  `Outcomes.HomeLoop.cs`, `Outcomes.Requests.cs`). The 母港 domain (`App/Domains/HomeDomain.cs`) is Ran only when every
+  package behind a stage is on; 應對 is always Partial.
+
 ## Calls from a lower to an upper layer
 
 Sometimes a lower layer needs something from a feature. It then declares a delegate with a safe default, and
@@ -323,6 +362,7 @@ Sometimes a lower layer needs something from a feature. It then declares a deleg
 | `Board`'s delegates (`KindSpec` per kind, `BoardConsole.Check`/`Legacy`, `Minds.Boss`, `Journal.Describe`) | `App/BoardKinds.cs`, `BoardKinds.Legacy.cs` | The board never names a feature: each kind's spec (need, cost, presence, grant/park/end), the live checks, the legacy round, the boss for the minds, the names of CWP trips in the journal |
 | `Roster` claims and refusals (`RosterClaims.Connect`, `Roster.TetherRefused`) | `App/RosterClaims.cs` | What the features claim (fire team, duties, escort, reflexes) for the roster's free test; the warden's "我在顧反應爐，走不開。" (`ReactorFuel.SayFar`) |
 | `HomeScope.Tethered` | `Roster.TetherReason` | A tethered bot (the warden) refuses ordinary station work |
+| `HomeScope.WatchHeld`, `TakeGate.PlayerMovedWithin`/`MovedBy`/`InDeconBin` (`PlayerMade`/`MadeFor` set by `Fabrication`) | `SubWatch.Held`, `Ownership.PlayerTouchedWithin`/`PlayerToucher`, `DeconBins.Holds` | The station gate counts the sub watch; the take gate's facts come from the features (2.22.1) |
 
 Add one only if moving the shared part down doesn't make sense. A fact usually belongs in `Crew`, and a decision in the
 feature that makes it. That's how `ShipFacts` was split off from `DamageControl`, and `MedicDuty` from `WorldState`.
@@ -398,6 +438,11 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
 | the invariant monitors I1, I2, I5 (2.22.0) | `App/Outcomes/Outcomes.Invariants.cs`, `Outcomes.ClockOwner.cs`, `Outcomes.Progress.cs`, `Outcomes.PlayerFirst.cs` |
 | the ascend when the sub sinks (2.22.0, `<ShipFixes ascend>`) | `Navigation/Helm/HelmWatch.Ascend.cs`, `HelmWatch.AscendHelm.cs` |
 | ballast while sinking, air and pressure on the alert, the air need (2.22.0) | `DamageControl/SealGuard/SealGuard.Sinking.cs`; `Teamwork/SubAlert/SubAlert.Air.cs`; `DamageControl/Dispatch/Dispatch.AirNeed.cs` |
+| the home loop, home jobs, sub watch, rest, `cwp_home` (2.22.1) | `Logistics/HomeLoop` |
+| player requests in chat, deliveries, fabricator help (2.22.1) | `Teamwork/Requests`; the grammar and matching: `Domain/Home/ChatRequest.cs`, `ItemMatch.cs` |
+| the take gate, "never a player's things" (2.22.1) | `Crew/Ledger/TakeGate.cs`, `Domain/Home/PlayerFirstRule.cs` |
+| stock targets, home crafting, the deconstruct bin (2.22.1) | `Work/StockTargets`, `Domain/Home/StockTarget.cs`; players' runs: `Work/Fabrication/Fabrication.Players.cs` |
+| the station's spares, surplus, tidying, departure, docked summary (2.22.1) | `Logistics/Harbor`; the cleanup spin: `Logistics/Storage/FloorSweep.Harbor.cs` |
 | the casualty state machine (2.22.0, `<CareFixes casualtymachine>`) | `Domain/Machines/CasualtyMachine.cs` (the spec), `Medical/Casualty/Casualty.Machine.cs` |
 | a vanilla binding that may drift, the load-time binding line | `Foundation/Compatibility/Compat.cs`, `Bindings.cs` |
 

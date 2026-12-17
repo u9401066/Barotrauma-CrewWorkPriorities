@@ -558,6 +558,35 @@ Checked against 1.15.34.1 for the emergency repair core (2.18.0).
   the flow by `(Condition / MaxCondition)²`; at vanilla's repair threshold (80 %) it gives 64 %. It deteriorates only
   while it produces (`CurrFlow > 0.1`).
 
+## Home port, fabricators and cleanup (2.22.1)
+
+Read from the decompiled game 1.15.40.0 and its content XML.
+
+- **Vanilla's oxygen tank recipe makes an empty tank.** `Content/Items/Tools/tools.xml`: the fabricator recipe of
+  `oxygentank` has `displayname="OxygenTankEmpty" outcondition="0.0"` (2 aluminium). Crafting tanks never raises the
+  count of usable (half full) tanks; they have to be refilled on a shelf. `batterycell`, `weldingfueltank`,
+  `extinguisher`, `fuelrod` and `divingsuit` come out full.
+- **A fabricator locks its input and output while it runs.** `Fabricator.StartFabricating` sets
+  `inputContainer.Inventory.Locked` and `outputContainer.Inventory.Locked`, and `CancelFabricating` clears them. Every
+  output is announced through `OnItemFabricated(item, user)` with the run's user (`Fabricator.cs:682`); a deconstructor
+  keeps its starter in `user`.
+- **`AIObjectiveGetItem` for one specific item skips the container rules.** The `DontTakeItems` /
+  `DontTakeItemsUnlessEmergency` and ignored-container tests sit in the search over candidates, which only runs with
+  `IdentifiersOrTags`; with a target item given, a bot walks to it and takes it from wherever it is. Anything CWP sends
+  for a specific item must check the container itself (the take gate does).
+- **The vanilla deconstructor has a `Controller` that can't be selected** (`fabricators.xml:257`,
+  `canbeselectedbycharacters="false"`). `Controller.Select` sets `User` only when it can be selected, but
+  `GetConnectedComponents<Turret>(recursive: true)` follows the power wiring to the searchlight, a `Turret` tagged
+  `searchlight`. A player at a deconstructor once looked like a player "at a turret".
+- **The cleanup spin.** `AIObjectiveCleanupItems` runs unordered at priority 49.5. `AIObjectiveCleanupItem.Act` abandons
+  when `FindSuitableContainer` finds nothing; `AIObjectiveLoop.CreateObjectives` puts an abandoned target in its ignore
+  list, but that list is cleared on a timer and on `Reset` (which `OnSelected` calls), so the loop picks the same item
+  again and again: pick up, drop, repeat.
+- **Residents repair too.** `AIObjective` lets a `FriendlyNPC` work in a Team1 outpost, so a station resident may be on
+  an `AIObjectiveRepairItem` for a device the crew wants to overhaul.
+- **`RelatedItem.AllowBotRefills` is true by default**, so the ethanol generator's `refuelableitem` slot is one bots
+  refill (it counts as a station fuel machine).
+
 ## Server
 
 - **When no player is alive and nobody can respawn, the round ends after 120 seconds.** An empty server counts as well.
