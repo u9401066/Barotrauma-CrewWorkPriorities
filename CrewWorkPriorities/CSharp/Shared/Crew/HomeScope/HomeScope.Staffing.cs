@@ -38,8 +38,8 @@ namespace CrewWorkPriorities
         internal static Func<Character, bool> CwpStationJob = c => false;
 
         /// <summary>
-        /// 2.22.1 contract (P1 fills the rule that reads it): a sub watch holds the Keep lease aboard (SubWatch.Held), so the
-        /// gate need keep no further bot back for the sub. Set in App/Wiring.cs; read by nothing until P1.
+        /// 2.22.1: a sub watch holds the Keep lease aboard (SubWatch.Held), so the gate keeps no further bot back for the sub
+        /// (<see cref="SubWatchFor"/>: the sub count is 0 then, else &lt;Home subwatch&gt;). Set in App/Wiring.cs.
         /// </summary>
         internal static Func<bool> WatchHeld = () => false;
 
@@ -202,7 +202,7 @@ namespace CrewWorkPriorities
             // A bot already on a station target keeps it while it is among the first to the cap, and isn't sent off by the watch.
             bool incumbent = stationWorkers.Contains(bot);
             string why = StationGate(lifeCritical, SubHasOpen(kind), incumbent ? WorkersAhead(bot) : stationWorkers.Count, StationCap(SubHasOrdinaryWork, Settings.StationHands),
-                aboardHands, Settings.SubWatch, SubNeedsHands(), Recall, InStation(bot), incumbent);
+                aboardHands, SubWatchFor(WatchHeld(), Settings.SubWatch), SubNeedsHands(), Recall, InStation(bot), incumbent);
             if (why != null && !quiet) { NoteRefusal(bot, kind, why); }
             return why;
         }
@@ -265,7 +265,7 @@ namespace CrewWorkPriorities
 
         /// <summary>cwp_status: the counts behind the gate.</summary>
         private static string StaffingSummary() =>
-            $"｜哨站工作 {stationWorkers.Count} 人（上限 {(SubHasOrdinaryWork ? Settings.StationHands.ToString() : "不限")}）、船上 {aboardHands} 人（留守 {Settings.SubWatch}）" +
+            $"｜哨站工作 {stationWorkers.Count} 人（上限 {(SubHasOrdinaryWork ? Settings.StationHands.ToString() : "不限")}）、船上 {aboardHands} 人（留守 {(WatchHeld() ? "有人值班" : Settings.SubWatch.ToString())}）" +
             $"{(subRepairs ? "、船上有維修" : "")}{(subLeaks ? "、船上有破洞" : "")}{(subPatients ? "、船上有傷患" : "")}{(SubRefuelOpen ? "、船上要換燃料" : "")}{(Recall ? "、出航召回中" : "")}｜先不做 {refusals} 次";
     }
 }

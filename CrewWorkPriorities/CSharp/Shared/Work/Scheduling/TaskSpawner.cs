@@ -251,13 +251,14 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The idle by the profile (idleroom, idle); 2.21.0: a tethered bot (the reactor warden) idles in the tethered room
         /// whatever the profile says, and once the tether is gone its idle is what it was before (vanilla keeps an idle's
-        /// room across objective rebuilds, so a former warden would otherwise stand in the reactor room all round).
+        /// room across objective rebuilds, so a former warden would otherwise stand in the reactor room all round). 2.22.1
+        /// (&lt;HomeFixes rest&gt;): resting at home (HomeLoop.RestHull) pins it the same way, and gives it back the same way.
         /// </summary>
         private static void ApplyIdle(AIObjectiveManager manager, Character character, Profile profile, BotState state)
         {
             var idle = manager.GetObjective<AIObjectiveIdle>();
             if (idle == null) { return; }
-            if (Roster.TetherHull(character) is Hull tethered)
+            if ((Roster.TetherHull(character) ?? HomeLoop.RestHull(character)) is Hull tethered)
             {
                 if (state.TetherIdle == null) { state.TetherIdle = (idle.Behavior, idle.TargetHull, tethered); }
                 else if (state.TetherIdle.Value.Pinned != tethered) { state.TetherIdle = (state.TetherIdle.Value.Behavior, state.TetherIdle.Value.Hull, tethered); }

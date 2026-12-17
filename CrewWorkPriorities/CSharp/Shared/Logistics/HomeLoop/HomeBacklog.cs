@@ -1,6 +1,6 @@
-// contract 2.22.1 (base commit). Owner after fan-out: P1 home loop. The sources register once from their own Register() or
-// from App/Wiring.cs (P1 wires the 2.20.7 errand features: the overhaul, the upkeep round, the restock, the refuel top-up,
-// the empties, the storage moves); P3 and P4 register theirs. The registry is complete in the contract.
+// 2.22.1 P1 home loop. The sources register from their owners' Register() or Reset (P1: the home jobs, from HomeLoop.Reset;
+// P4: the 2.20.7 errand features' counters; P2: the open requests; P3: the closable gaps and the decon bin). The live check
+// reads Faults.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,6 +16,14 @@ namespace CrewWorkPriorities
     {
         /// <summary>The registered sources: a name for the console and how many jobs it has left now.</summary>
         private static readonly List<(string Name, Func<int> Count)> sources = new List<(string, Func<int>)>();
+        /// <summary>The sources that threw in the last <see cref="Counts"/> (the live check names them).</summary>
+        private static readonly List<string> faults = new List<string>();
+
+        /// <summary>The sources that threw in the last count (empty: every source answered).</summary>
+        internal static IReadOnlyList<string> Faults => faults;
+
+        /// <summary>How many sources are registered.</summary>
+        internal static int Sources => sources.Count;
 
         /// <summary>Registers a source (once, at start-up; the same name again replaces it).</summary>
         public static void Register(string name, Func<int> count)
@@ -29,6 +37,7 @@ namespace CrewWorkPriorities
         public static IReadOnlyList<(string Name, int Count)> Counts()
         {
             var list = new List<(string, int)>(sources.Count);
+            faults.Clear();
             foreach (var (name, count) in sources)
             {
                 int n;
@@ -36,6 +45,7 @@ namespace CrewWorkPriorities
                 catch (Exception e)
                 {
                     ModLog.Error($"母港待辦：{name}", e);
+                    faults.Add(name);
                     n = 0;
                 }
                 list.Add((name, n));
