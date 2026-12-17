@@ -142,12 +142,13 @@ namespace CrewWorkPriorities
         private static bool Quiet() => (WorldState.Holds(Cond.Peace) || AfterBattle()) && !DamageControl.Active && !FireFighting.Active && !WorldState.Boarded;
 
         /// <summary>
-        /// 2.22.2 §21.6 (&lt;CareFixes postbattlecare&gt;): the enemy vessel is held off or beaten (Contained or Recovered) and
-        /// nothing else is going on (IncidentBook.Calm: no other vessel in a fight, no Life or Ship dead letter), though the
+        /// 2.22.2 §21.6 (&lt;CareFixes postbattlecare&gt;): the enemy vessel is held off or beaten (Contained, Recovered, or
+        /// Closed: deep review 3, a won fight does not end the calm) and nothing else is going on (IncidentBook.Calm: no other vessel in a fight, no Life or Ship dead letter), though the
         /// enemy is still near enough for the combat flag: medicine is made again, what a patient needs now first.
         /// </summary>
         private static bool AfterBattle() =>
-            Fixes.PostBattleCare.On && IncidentBook.Any(IncidentKind.EnemyVessel, IncidentState.Contained, IncidentState.Recovered) && IncidentBook.Calm();
+            Fixes.PostBattleCare.On && IncidentBook.Any(IncidentKind.EnemyVessel, IncidentState.Contained, IncidentState.Recovered, IncidentState.Closed) &&
+            IncidentBook.Calm();
 
         public static void Update()
         {

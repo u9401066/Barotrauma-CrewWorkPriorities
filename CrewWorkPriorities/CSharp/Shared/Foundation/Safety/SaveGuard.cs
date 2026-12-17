@@ -66,11 +66,21 @@ namespace CrewWorkPriorities
                 string owners = string.Join("、", byOwner.OrderByDescending(p => p.Value).Select(p => $"{p.Key}：{p.Value} 件"));
                 // 2.22.2 review (consistency-11): the managers' message is language-neutral ("X ×3, ? ×2"), it fills the English line too.
                 string ownersNeutral = string.Join(", ", byOwner.OrderByDescending(p => p.Value).Select(p => $"{(p.Key == UnknownOwner ? "?" : p.Key)} ×{p.Value}"));
-                string where = backup == null ? "（備份關閉：<SafetyFixes backups=\"false\">）" : before ? $"（這個存檔之前已備份過：{backup}）" : $"已備份到 {backup}。";
+                // 2.22.2 deep review 3: the same set seen again means this save still holds them (an owned sub not loaded keeps
+                // them): enabling the mods again is enough; the earlier copy is only the fallback (it loses the rounds since).
+                if (before)
+                {
+                    Log.Problem(LogArea.Safety, $"[CWP 模組安全] 存檔裡還有 {Unknown} 件物品的模組沒載入（{owners}）；原版載入它們後，下次存檔就會刪掉（目前這艘潛艇的在這回合結束時）。" +
+                        $"這個存檔還留著它們：重新啟用模組再載入它就好。已經被刪掉的，在之前的備份裡：{backup}（蓋回存檔會失去那之後的回合）。");
+                    ModList.TellManagers(ModList.Text("safety.unknownitems.kept", "[CWP] 存檔裡還有 [count] 件物品的模組沒載入（[owners]）；原版載入它們後，下次存檔就會刪掉（目前這艘潛艇的在這回合結束時）。這個存檔還留著它們：重新啟用模組再載入它就好。已經被刪掉的，在之前的備份裡：[path]（蓋回存檔會失去那之後的回合）。",
+                        new[] { ("count", Unknown.ToString()), ("owners", ownersNeutral), ("path", backup) }));
+                    WarnSize();
+                    return;
+                }
+                string where = backup == null ? "（備份關閉：<SafetyFixes backups=\"false\">）" : $"已備份到 {backup}。";
                 string text = $"[CWP 模組安全] 存檔裡有 {Unknown} 件物品的模組沒載入（{owners}）；原版載入它們後，下次存檔就會刪掉（目前這艘潛艇的在這回合結束時）。{where}要救回：重新啟用模組，再把備份蓋回存檔後載入。";
                 Log.Problem(LogArea.Safety, text);
                 string place = backup == null ? ModList.Text("safety.backup.off", "（備份關閉）", Array.Empty<(string, string)>())
-                    : before ? ModList.Text("safety.backup.again", "（這個存檔之前已備份過：[path]）", new[] { ("path", backup) })
                     : ModList.Text("safety.backup.done", "已備份到 [path]。", new[] { ("path", backup) });
                 ModList.TellManagers(ModList.Text("safety.unknownitems", "[CWP] 存檔裡有 [count] 件物品的模組沒載入（[owners]）；原版載入它們後，下次存檔就會刪掉（目前這艘潛艇的在這回合結束時）。[where]要救回：重新啟用模組，再把備份蓋回存檔後載入。",
                     new[] { ("count", Unknown.ToString()), ("owners", ownersNeutral), ("where", place) }));

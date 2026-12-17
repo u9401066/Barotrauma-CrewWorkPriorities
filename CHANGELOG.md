@@ -225,8 +225,6 @@ the HarmonyX version check.
     (a welder switching breaches, a repair before waiting breaches, a second pump waiting) by name; the journal names a
     CWP objective by its own name, not its crew-list label. `tools/digest.py` reads the `cwp_*.log` files (`--latest`).
 - Deep review 2 (recheck):
-  - A cleared enemy sub whose hostile sits at a powered turret is a fight again, not "contained": nobody boards it
-    (`enemyvessel`).
   - Salvage: diving suits, turret ammo boxes and two-handed items are taken when the bot's hands or suit slot are free
     (or what it holds fits a pocket); an item nobody could take now no longer holds a salvage hand (`salvage`).
   - Our turrets hold fire for crew aboard the enemy sub only; a diver inside a wreck, ruin, beacon or outpost behind the
@@ -241,6 +239,21 @@ the HarmonyX version check.
   - Round report: "repair before waiting breaches" counts breaches with no hand at all, not open hand slots.
   - A boarding or extraction escort kept out after its lease ended is called home when its enemy sub fires again even
     when it is far out in the water.
+- Deep review 3:
+  - A cleared enemy sub whose hostile sits at a turret without firing counts as contained again, as in every other state
+    (it was treated as a fight with no end, so a downed crewmate aboard was not dragged out) (`enemyvessel`).
+  - An extraction escort dragging a downed crewmate home in the water is no longer called back (and the patient dropped)
+    when the enemy sub fires again.
+  - The ammo keeper's and the medicine maker's after-battle jobs keep running once the enemy sub is cleared (`checklist`,
+    `postbattlecare`).
+  - Our turrets also hold fire for crew inside a wreck, ruin or outpost room that is open to the sea (a breach, a broken
+    wall, an open hatch) (`turretlane`, `playerguard`).
+  - Mod safety: when the same missing items are seen again, the message says the save still holds them and enabling the
+    mods is enough; the earlier backup is only the fallback (copying it back loses the rounds since).
+  - Salvage now actually works: the trip may leave our sub (the bot swims over, takes the item, also from a dead enemy's
+    body, and swims back) and is not called home as stranded; an item every bot just failed on no longer holds a salvage
+    hand; a bot with two things in its hands takes a two-handed item only with two free pockets; the "can anyone take it"
+    check is cached (`salvage`).
 
 ### Known issues and approximations (marked APPROX)
 - Every number of the cost model is an estimate: the linear success ramp and margin, the default stakes, ship-loss

@@ -19,6 +19,13 @@ namespace CrewWorkPriorities
         public override bool AllowAutomaticItemUnequipping => false;
         /// <summary>As before M6 (vanilla's MoveItem asks for one free hand in IsAllowed; this objective never did).</summary>
         public override bool RequireOneHandAvailable => false;
+        /// <summary>
+        /// 2.22.2 deep review 3: a salvage trip (<see cref="Away"/>) leaves our subs, so vanilla's IsAllowed must not abandon it
+        /// in the water or aboard the enemy vessel (MoveItem allows neither); home trips keep vanilla's rule.
+        /// </summary>
+        public override bool AllowOutsideSubmarine => Away;
+        public override bool AllowInAnySub => Away;
+        public override bool KeepDivingGearOn => Away;
 
         public readonly Item Item;
         public readonly ItemContainer To;
@@ -26,10 +33,17 @@ namespace CrewWorkPriorities
         public Func<bool> Then;
         public string Failure;
         public Item FailedOn;
+        /// <summary>
+        /// 2.22.2 deep review 3 (WreckSalvage): the item is on another vessel. The walk there and the walk back are vanilla
+        /// GoTos allowed outside (vanilla's GetItem abandons in the water and ContainItem's walk never goes outside), and an
+        /// item on a dead non-crew body may be taken (vanilla's GetItem searches bodies).
+        /// </summary>
+        public bool Away;
         private AIObjectiveGetItem getItem;
         private AIObjectiveContainItem contain;
         private AIObjectiveCleanupItem stow;
         private AIObjectiveGoTo goTo;
+        private AIObjectiveGoTo reach;
 
         public AIObjectiveStockMove(Character character, AIObjectiveManager objectiveManager, Item item, ItemContainer to)
             : base(character, item, objectiveManager, null, to, 1f)
@@ -79,9 +93,24 @@ namespace CrewWorkPriorities
                 else { Fail($"{To.Item.Name} 啟動不了（沒電？）", To.Item); }
                 return;
             }
-            if (Item.GetRootInventoryOwner() is Character other && other != character) { Fail($"{Item.Name} 被別人拿走了", Item); return; }
+            if (Item.GetRootInventoryOwner() is Character other && other != character && !(Away && other.IsDead && !Sides.IsCrew(other)))
+            {
+                Fail($"{Item.Name} 被別人拿走了", Item);
+                return;
+            }
             if (!Item.IsOwnedBy(character))
             {
+                // Salvage: first over to the item's vessel (GetItem only walks inside the sub the bot is on).
+                var root = Item.GetRootInventoryOwner();
+                var there = (root as Character)?.Submarine ?? Item.Submarine;
+                if (Away && there != null && character.Submarine != there)
+                {
+                    TryAddSubObjective(ref reach,
+                        () => new AIObjectiveGoTo((ISpatialEntity)root ?? Item, character, objectiveManager, repeat: false, getDivingGearIfNeeded: true) { AllowGoingOutside = true, SpeakIfFails = false },
+                        onCompleted: () => RemoveSubObjective(ref reach),
+                        onAbandon: () => Fail($"走不到 {Item.Name}", Item));
+                    return;
+                }
                 TryAddSubObjective(ref getItem,
                     () => new AIObjectiveGetItem(character, Item, objectiveManager, equip: false)
                     {
@@ -91,6 +120,15 @@ namespace CrewWorkPriorities
                     },
                     onCompleted: () => RemoveSubObjective(ref getItem),
                     onAbandon: () => Fail($"拿不到 {Item.Name}", Item));
+                return;
+            }
+            if (To != null && Away && !WorldState.IsCrewSub(character.Submarine) && !character.CanInteractWith(To.Item, checkLinked: false))
+            {
+                // Salvage: back to our sub first (ContainItem's own walk never goes outside).
+                TryAddSubObjective(ref reach,
+                    () => new AIObjectiveGoTo(To.Item, character, objectiveManager, repeat: false, getDivingGearIfNeeded: true) { AllowGoingOutside = true, SpeakIfFails = false },
+                    onCompleted: () => RemoveSubObjective(ref reach),
+                    onAbandon: () => Fail($"走不到 {To.Item.Name}", To.Item));
                 return;
             }
             if (To != null)
@@ -125,6 +163,7 @@ namespace CrewWorkPriorities
             contain = null;
             stow = null;
             goTo = null;
+            reach = null;
         }
     }
 }

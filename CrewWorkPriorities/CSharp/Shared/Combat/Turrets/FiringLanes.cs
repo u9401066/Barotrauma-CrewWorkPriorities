@@ -16,7 +16,7 @@ namespace CrewWorkPriorities
     /// muzzle, widening by the round's spread and the barrel's aim tolerance. Crew are tested by their limbs' physics
     /// capsules (<see cref="CloseCombat.LimbsInCone"/>, the real radii): vanilla decides hits on the limb fixtures, not the
     /// sprite. Crew inside an intact room of ours are behind its wall (<see cref="Exposed"/>); crew aboard the enemy vessel are
-    /// always counted (<see cref="InReach"/>).
+    /// always counted, crew in a wreck, ruin or outpost room open to the sea too (<see cref="InReach"/>).
     /// The lanes are worked out at most every <see cref="Refresh"/> seconds and only for turrets in use. Parts: the shot
     /// guard at the launch (<c>.Guard.cs</c>), the crew in a lane and the rescues (<c>.Crew.cs</c>).
     /// </summary>
@@ -154,13 +154,29 @@ namespace CrewWorkPriorities
         /// its section stands, and sustained fire breaks it, so a crewmate on the enemy's side of the line is counted whatever
         /// room it is in. 2.22.2 deep review 2: only the enemy vessel (Sides.IsEnemyVessel); a diver inside a wreck, ruin,
         /// beacon or outpost behind the target stays behind intact walls (the old rule, <see cref="Exposed"/>), so the turrets
-        /// still fire at a monster in front of it.
+        /// still fire at a monster in front of it. 2.22.2 deep review 3: unless that room is open to the sea
+        /// (<see cref="OpenToSea"/>: vanilla wrecks are built holed), where a round passes the missing section.
         /// </summary>
         internal static bool InReach(Character c, Character gunner)
         {
             if (Exposed(c)) { return true; }
             var sub = c.Submarine;
-            return sub != null && sub != gunner?.Submarine && Sides.IsEnemyVessel(sub);
+            if (sub == null || sub == gunner?.Submarine) { return false; }
+            return Sides.IsEnemyVessel(sub) || (!WorldState.IsCrewSub(sub) && !HomeScope.IsHome(sub) && OpenToSea(c.CurrentHull));
+        }
+
+        /// <summary>
+        /// 2.22.2 deep review 3: a room with an open gap to the outside (Gap.IsRoomToRoom false, Open &gt; 0): a breach, a
+        /// broken wall section (vanilla opens a section's gap as it is damaged) or an open outer door.
+        /// </summary>
+        private static bool OpenToSea(Hull hull)
+        {
+            if (hull == null) { return false; }
+            foreach (var gap in hull.ConnectedGaps)
+            {
+                if (gap != null && !gap.Removed && !gap.IsRoomToRoom && gap.Open > 0f) { return true; }
+            }
+            return false;
         }
 
         /// <summary>The lanes now (worked out again after <see cref="Refresh"/> s); empty when the fix is off.</summary>

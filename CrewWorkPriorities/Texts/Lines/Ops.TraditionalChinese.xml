@@ -6,6 +6,7 @@
   <!-- [count] 件數、[owners]「模組：件數」、[where] 下面三種備份說明之一。 -->
   <cwpline.safety.unknownitems>[CWP] 存檔裡有 [count] 件物品的模組沒載入（[owners]）；原版載入它們後，下次存檔就會刪掉（目前這艘潛艇的在這回合結束時）。[where]要救回：重新啟用模組，再把備份蓋回存檔後載入。</cwpline.safety.unknownitems>
   <cwpline.safety.backup.done>已備份到 [path]。</cwpline.safety.backup.done>
-  <cwpline.safety.backup.again>（這個存檔之前已備份過：[path]）</cwpline.safety.backup.again>
+  <!-- 2.22.2 deep review 3: the same set as at the last backup: this save still holds them; [path] the earlier backup. -->
+  <cwpline.safety.unknownitems.kept>[CWP] 存檔裡還有 [count] 件物品的模組沒載入（[owners]）；原版載入它們後，下次存檔就會刪掉（目前這艘潛艇的在這回合結束時）。這個存檔還留著它們：重新啟用模組再載入它就好。已經被刪掉的，在之前的備份裡：[path]（蓋回存檔會失去那之後的回合）。</cwpline.safety.unknownitems.kept>
   <cwpline.safety.backup.off>（備份關閉）</cwpline.safety.backup.off>
 </infotexts>

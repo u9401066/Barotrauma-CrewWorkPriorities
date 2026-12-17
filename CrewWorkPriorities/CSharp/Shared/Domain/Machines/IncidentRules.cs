@@ -116,8 +116,9 @@ namespace CrewWorkPriorities
                 case IncidentState.Closed:
                     if (relapse) { return IncidentEvent.Relapse; }
                     // 2.22.2 review (combat-3): an able hostile seen again with no turret able to fire is contained, not a fight.
-                    // 2.22.2 deep review 2: a hostile seated at a powered turret (able, not yet fired) is a fight again.
-                    if (s.HostilesAble > 0) { return s.TurretsAble == 0 ? IncidentEvent.Reappear : IncidentEvent.Relapse; }
+                    // 2.22.2 deep review 3: a hostile seated at a powered turret that has not fired is contained too, as in every
+                    // earlier state (only Fighting relapses): Working would block extraction aboard with no end while he sits.
+                    if (s.HostilesAble > 0) { return IncidentEvent.Reappear; }
                     return s.Done ? IncidentEvent.Done : null;
             }
             return null;

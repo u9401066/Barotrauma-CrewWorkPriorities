@@ -3,7 +3,8 @@
 // <salvagehands> of them held at once, for at most <salvagetime> seconds from the vessel's first salvage offer. The route is
 // the path cache's (K2; no finite route, no job) and the property risk cap applies (Risk.WithinCap, 0.01). The executor is
 // CWP's StockMove: vanilla's GetItem for the item, then vanilla's ContainItem into where storage puts it on our subs (the
-// container resolved at the grant; none: no trip). Relapse (the vessel no
+// container resolved at the grant; none: no trip); 2.22.2 deep review 3: as an away trip (StockMove.Away: allowed outside and
+// on the enemy vessel, a GoTo there and back, an item on a dead enemy's body taken). Relapse (the vessel no
 // longer Closed) withdraws every offer and stops the trips.
 using Barotrauma;
 using Barotrauma.Items.Components;
@@ -34,6 +35,10 @@ namespace CrewWorkPriorities
         private static readonly List<(int Key, IncidentState State)> incidents = new List<(int, IncidentState)>();
         /// <summary>Scratch: a vessel's candidates.</summary>
         private static readonly List<Item> found = new List<Item>();
+        /// <summary>2.22.2 deep review 3: <see cref="AnyoneCanTake"/>'s answer per item until a time (it asks storage per bot).</summary>
+        private static readonly Dictionary<Item, (double Until, bool Can)> takeable = new Dictionary<Item, (double, bool)>();
+        /// <summary>Seconds an <see cref="AnyoneCanTake"/> answer is kept.</summary>
+        private const double TakeableFor = 5.0;
 
         /// <summary>Once a second (BoardJobs.Sources): each Closed enemy vessel's items as jobs, within the hands and the time.</summary>
         internal static void Publish(double now)
@@ -62,24 +67,40 @@ namespace CrewWorkPriorities
                     if (taking.ContainsValue(found[i])) { continue; }
                     // 2.22.2 deep review 2: an item no bot of ours could take now (no home, no room on anyone, a heavy suit on
                     // a wet way) is not offered, so it does not hold a hand's slot and the next item gets it.
-                    if (!AnyoneCanTake(found[i])) { continue; }
+                    if (!AnyoneCanTake(found[i], now)) { continue; }
                     Offer(found[i], key);
                     free--;
                 }
             }
         }
 
-        /// <summary>Some managed bot on our subs passes the item tests of <see cref="Appraise"/> (not ignored, a home, room, a dry way for a heavy suit).</summary>
-        private static bool AnyoneCanTake(Item item)
+        /// <summary>
+        /// Some managed bot on our subs passes the item tests of <see cref="Appraise"/> (not ignored, not kept off it by the
+        /// failure memory, room, a dry way for a heavy suit, a home). 2.22.2 deep review 3: a bot the failure memory keeps off
+        /// the item does not count (an item every bot just failed on no longer holds a hand's slot), the storage lookup comes
+        /// last, and the answer is kept <see cref="TakeableFor"/> s (it ran for every scanned item and bot each second).
+        /// </summary>
+        private static bool AnyoneCanTake(Item item, double now)
+        {
+            if (takeable.TryGetValue(item, out var kept) && now < kept.Until) { return kept.Can; }
+            if (takeable.Count > 1024) { takeable.Clear(); }
+            bool can = CanAnyoneTake(item, now);
+            takeable[item] = (now + TakeableFor, can);
+            return can;
+        }
+
+        private static bool CanAnyoneTake(Item item, double now)
         {
             var hull = (item.GetRootInventoryOwner() as Character)?.CurrentHull ?? item.CurrentHull;
             if (hull == null) { return false; }
             bool heavy = item.HasTag(Tags.HeavyDivingGear);
+            var key = new WorkKey(WorkKind.Job, item.ID, (int)ErrandSource.WreckSalvage);
             foreach (var bot in Roster.Bots)
             {
                 if (bot == null || bot.Removed || !WorldState.IsAble(bot) || !WorldState.IsCrewSub(bot.Submarine) || item.IgnoreByAI(bot)) { continue; }
-                if (HomeOf(item, bot) == null || !Fits(bot, item)) { continue; }
+                if (FailMemory.Holds(bot, key, now) != null || !Fits(bot, item)) { continue; }
                 if (heavy && WetWay(bot, hull)) { continue; }
+                if (HomeOf(item, bot) == null) { continue; }
                 return true;
             }
             return false;
@@ -160,7 +181,9 @@ namespace CrewWorkPriorities
         /// into a pocket, else equipped (worn when it is wearable, the cleanup/load exception does not apply to StockMove) into
         /// its non-pocket slots, where whatever is there moves to a pocket and anything that cannot is dropped
         /// (HumanAIController.TakeItem). So suits, turret ammo boxes and two-handed items fit when those slots are free or
-        /// what the bot holds there can go to a pocket; a worn suit or a tool with no pocket room still blocks.
+        /// what the bot holds there can go to a pocket; a worn suit or a tool with no pocket room still blocks. 2.22.2 deep review
+        /// 3: everything to be moved needs its own free pocket (a welder and a flashlight in the hands under a two-handed box
+        /// need two; both tested against the same free pocket, vanilla dropped the second).
         /// </summary>
         private static bool Fits(Character bot, Item item)
         {
@@ -170,6 +193,7 @@ namespace CrewWorkPriorities
             Pickable pickable = item.GetComponent<Wearable>() ?? item.GetComponent<Pickable>();
             if (pickable == null) { return false; }
             bool any = false;
+            var moving = new HashSet<Item>();
             foreach (InvSlotType allowed in pickable.AllowedSlots)
             {
                 if (allowed.HasFlag(InvSlotType.Any)) { continue; }
@@ -182,7 +206,17 @@ namespace CrewWorkPriorities
                     bool pocket = false;
                     foreach (var s in held.AllowedSlots) { if (s.HasFlag(InvSlotType.Any)) { pocket = true; break; } }
                     if (!pocket || !inv.CanBePut(held, InvSlotType.Any)) { return false; }
+                    moving.Add(held);
                 }
+            }
+            if (moving.Count > 1)
+            {
+                int free = 0;
+                for (int i = 0; i < inv.Capacity; i++)
+                {
+                    if (inv.SlotTypes[i] == InvSlotType.Any && inv.GetItemAt(i) == null) { free++; }
+                }
+                if (free < moving.Count) { return false; }
             }
             return any;
         }
@@ -236,7 +270,7 @@ namespace CrewWorkPriorities
             return new Actuation
             {
                 Label = CleanupItemsId,
-                Make = (l, m) => new AIObjectiveStockMove(l.Bot, m, item, home),
+                Make = (l, m) => new AIObjectiveStockMove(l.Bot, m, item, home) { Away = true },
                 // 2.22.2 review fix: in hand, the progress is the way home (flat at "picked up", the return ended as stalled).
                 Measure = l => item.IsOwnedBy(l.Bot) ? Carried - Vector2.Distance(l.Bot.WorldPosition, home.Item.WorldPosition) / Percent
                     : -Vector2.Distance(l.Bot.WorldPosition, item.WorldPosition) / Percent,
@@ -272,6 +306,16 @@ namespace CrewWorkPriorities
             }
         }
 
+        /// <summary>2.22.2 deep review 3: <paramref name="bot"/> is out on a live salvage trip (Stranded leaves it out there).</summary>
+        internal static bool OnTrip(Character bot)
+        {
+            foreach (var pair in taking)
+            {
+                if (pair.Key.Bot == bot && pair.Key.Live) { return true; }
+            }
+            return false;
+        }
+
         /// <summary>For the live check: every item a live salvage lease went for, with its vessel's state now.</summary>
         internal static IEnumerable<KeyValuePair<BoardLease, Item>> Taking => taking;
 
@@ -284,6 +328,7 @@ namespace CrewWorkPriorities
             vesselOf.Clear();
             incidents.Clear();
             found.Clear();
+            takeable.Clear();
         }
     }
 }

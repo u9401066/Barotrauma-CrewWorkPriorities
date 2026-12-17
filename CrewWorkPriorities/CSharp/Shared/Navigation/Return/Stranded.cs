@@ -81,11 +81,11 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool Abroad(Submarine sub) => sub != null && WorldState.IsSite(sub) && !HomeScope.IsHome(sub);
 
-        /// <summary>Out there or in a site for a reason: an escort with its charge, a rescue, a breach, an order (site work, hauling), coming aboard already.</summary>
+        /// <summary>Out there or in a site for a reason: an escort with its charge, a rescue, a breach, an order (site work, hauling), a salvage trip, coming aboard already.</summary>
         private static bool Busy(AIObjectiveManager manager, Character bot) =>
             (Escort.Of(manager) is AIObjectiveEscort escort && !escort.OnStandby && !escort.Idle) ||
             OutsideRescue.IsRescuer(bot) || SelfRescue.IsBreaching(bot) || Escort.HasActiveOrders(manager) ||
-            SiteWork.Of(bot) != null || Haul.Of(bot) != null || manager.Objectives.Any(o => o is AIObjectiveComeAboard);
+            SiteWork.Of(bot) != null || Haul.Of(bot) != null || WreckSalvage.OnTrip(bot) || manager.Objectives.Any(o => o is AIObjectiveComeAboard);
 
         /// <summary>
         /// Doing nothing: vanilla's idle (which never leaves a wreck or ruin), or find safety, which in a site only ever looks

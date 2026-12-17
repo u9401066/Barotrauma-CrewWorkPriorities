@@ -6,6 +6,7 @@
   <!-- [count] items, [owners] "mod: n" list, [where] one of the backup lines below. -->
   <cwpline.safety.unknownitems>[CWP] The save holds [count] items whose mods aren't loaded ([owners]); vanilla deletes them at the next save after it loads them (the current sub's at this round's end). [where] To get them back: enable the mods again, copy the backup over the save, then load it.</cwpline.safety.unknownitems>
   <cwpline.safety.backup.done>Backed up to [path].</cwpline.safety.backup.done>
-  <cwpline.safety.backup.again>(This save was backed up before: [path].)</cwpline.safety.backup.again>
+  <!-- 2.22.2 deep review 3: the same set as at the last backup: this save still holds them; [path] the earlier backup. -->
+  <cwpline.safety.unknownitems.kept>[CWP] The save still holds [count] items whose mods aren't loaded ([owners]); vanilla deletes them at the next save after it loads them (the current sub's at this round's end). This save still has them: enable the mods again and load it. Any already deleted are in the earlier backup: [path] (copying it over the save loses every round since).</cwpline.safety.unknownitems.kept>
   <cwpline.safety.backup.off>(Backups are off.)</cwpline.safety.backup.off>
 </infotexts>

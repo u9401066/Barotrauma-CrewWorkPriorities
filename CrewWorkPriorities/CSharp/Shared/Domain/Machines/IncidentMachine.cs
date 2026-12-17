@@ -54,7 +54,7 @@ namespace CrewWorkPriorities
         Vanished,
         /// <summary>2.22.2 review (combat-10): nobody of ours has been assigned to it for the assigned timeout.</summary>
         Lapse,
-        /// <summary>2.22.2 review (combat-3): an able hostile is seen again on a cleared vessel whose turrets cannot fire.</summary>
+        /// <summary>2.22.2 review (combat-3): an able hostile is seen again on a cleared vessel whose turrets are not firing.</summary>
         Reappear,
     }
 
@@ -64,7 +64,7 @@ namespace CrewWorkPriorities
     /// and Recovered are resting (their exits are signals: Assigned goes back to Detected on Lapse, nobody assigned for
     /// <see cref="AssignedTimeout"/>); Closed lasts the salvage time and then retires.
     /// 2.22.2 review fix: Detected and Unstaffed also go to Contained on Silence (no turret able to fire for SilentFor);
-    /// Closed goes to Contained on Reappear (an able hostile again, no turret able to fire).
+    /// Closed goes to Contained on Reappear (an able hostile again, no turret of it firing).
     /// </summary>
     internal static class IncidentMachine
     {
