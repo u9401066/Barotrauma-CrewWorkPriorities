@@ -34,7 +34,7 @@ namespace CrewWorkPriorities
             }
             if (obtainRanks.TryGetValue(item, out int known)) { return known; }
             int rank = !ItemPrefab.Prefabs.TryGet(item, out var prefab) ? 3
-                : MedicalCrafting.PlanText(item) != null ? 0
+                : MedicalCrafting.PlanText(item) is string plan && plan != MedicalCrafting.PlanPending ? 0
                 : prefab.FabricationRecipes.Count > 0 ? 1
                 : prefab.CanBeBought ? 2 : 3;
             return obtainRanks[item] = rank;
@@ -58,7 +58,7 @@ namespace CrewWorkPriorities
         {
             if (unknownSaid.Add(c.Prefab.Identifier))
             {
-                Log.Line($"[CWP 醫療] 沒有已知治法：{c.Prefab.Identifier}（{c.Mod}）— 可以在 medical.xml 寫 <Treat> 或 <Chronic>", Color.Orange);
+                Log.Problem(LogArea.Medical, $"[CWP 醫療] 沒有已知治法：{c.Prefab.Identifier}（{c.Mod}）— 可以在 medical.xml 寫 <Treat> 或 <Chronic>", Color.Orange);
             }
             return "CWP 不知道船上有什麼能治，我先處理別的；請告訴我們要用什麼";
         }

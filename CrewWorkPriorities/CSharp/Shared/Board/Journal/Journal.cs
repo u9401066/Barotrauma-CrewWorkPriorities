@@ -68,7 +68,9 @@ namespace CrewWorkPriorities
             string line = $"[CWP {tag}] {text}";
             Store(line);
             if (!always && WorkBoard.Settings.Log == "off") { return; }
-            Print(line, Color.LightSteelBlue);
+            // 2.22.2 (K1, §9.1): a board line is Board detail (shown while the area is open; <Board log="all"> opens it);
+            // an "always" line is a key line.
+            Print(line, Color.LightSteelBlue, always ? LogLevel.Key : LogLevel.Detail);
         }
 
         /// <summary>A line only printed with &lt;Board log="all"&gt; (shadow decisions, per-tick notes); always kept in the ring.</summary>
@@ -77,7 +79,9 @@ namespace CrewWorkPriorities
             if (string.IsNullOrEmpty(text)) { return; }
             string line = $"[CWP {tag}] {text}";
             Store(line);
-            if (WorkBoard.Settings.Log == "all") { Print(line, Color.LightGray); }
+            // 2.22.2 (K1, §9.1): with the levels on it is Board detail (printed while the area is open, which <Board log="all">
+            // and cwp_log board detail do); with logtiers off it prints only with <Board log="all">, as on the base.
+            if (Fixes.LogTiers.On || WorkBoard.Settings.Log == "all") { Print(line, Color.LightGray, LogLevel.Detail); }
         }
 
         /// <summary>A red line for a broken invariant or a strike (always printed, once per text per round).</summary>
@@ -86,7 +90,7 @@ namespace CrewWorkPriorities
             if (string.IsNullOrEmpty(text) || !problems.Add(text)) { return; }
             string line = $"[CWP {Board}] {text}";
             Store(line);
-            Raw(line, Color.Red);
+            Raw(line, Color.Red, LogLevel.Problem);
         }
 
         /// <summary>A line that carries its own tag (the live check's summary), printed and kept.</summary>
@@ -94,7 +98,7 @@ namespace CrewWorkPriorities
         {
             if (string.IsNullOrEmpty(line)) { return; }
             Store(line);
-            Raw(line, bad ? Color.Red : Color.LightGreen);
+            Raw(line, bad ? Color.Red : Color.LightGreen, bad ? LogLevel.Problem : LogLevel.Key);
         }
 
         /// <summary>
@@ -145,19 +149,19 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Prints a line unless the same line was printed within <see cref="RepeatGap"/>.</summary>
-        private static void Print(string line, Color color)
+        private static void Print(string line, Color color, LogLevel level)
         {
             double now = Timing.TotalTime;
             if (printed.TryGetValue(line, out double at) && now - at < RepeatGap) { return; }
             if (printed.Count > 512) { printed.Clear(); }
             printed[line] = now;
-            Raw(line, color);
+            Raw(line, color, level);
         }
 
-        /// <summary>Writes to the console, catching what the console throws.</summary>
-        private static void Raw(string line, Color color)
+        /// <summary>Writes to the console at its level and its tag's area (2.22.2 §9.1), catching what the console throws.</summary>
+        private static void Raw(string line, Color color, LogLevel level)
         {
-            try { Log.Line(line, color); }
+            try { Log.As(level, LogAreas.Of(line), line, color); }
             catch (Exception e) { ModLog.Error("Journal.Note", e); }
         }
 

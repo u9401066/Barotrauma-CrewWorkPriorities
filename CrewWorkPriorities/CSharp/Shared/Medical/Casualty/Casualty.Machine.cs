@@ -62,7 +62,7 @@ namespace CrewWorkPriorities
         {
             tracker = new Tracked<CasualtyState, CasualtyEvent>(CasualtyMachine.Build(settle));
             trackerSettle = settle;
-            if (tracker.Problem != null) { Log.Line($"[CWP 傷兵] 狀態機不成立：{tracker.Problem} → 不用狀態機，照 2.21.3", Color.Red); }
+            if (tracker.Problem != null) { Log.Problem(LogArea.Medical, $"[CWP 傷兵] 狀態機不成立：{tracker.Problem} → 不用狀態機，照 2.21.3", Color.Red); }
         }
 
         /// <summary>Round start: the runs and records are forgotten; the tracker is rebuilt when casualtysettle changed since it was built.</summary>

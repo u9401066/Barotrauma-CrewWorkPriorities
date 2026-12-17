@@ -21,13 +21,9 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class DevTest
     {
-        /// <summary>The game's own effects per item prefab, for one run.</summary>
-        private static readonly Dictionary<Identifier, List<StatusEffect>> medEffects = new Dictionary<Identifier, List<StatusEffect>>();
-
         private static void MedicineSmoke()
         {
             if (!MedicalKnowledge.Settings.Use || Submarine.MainSub == null) { Check("醫藥：略過（沒有回合或醫療知識關閉）", true); return; }
-            medEffects.Clear();
             var report = new List<string>();
             var conds = MedicalKnowledge.Conditions;
             var harmful = conds.Values.Where(c => !c.Prefab.IsBuff && !c.Symptom && !MedicalKnowledge.Ignored(c.Prefab.Identifier) && !MedicalKnowledge.HeldAffliction(c.Prefab.Identifier) &&
@@ -54,7 +50,7 @@ namespace CrewWorkPriorities
                     bool isCoded = Derivation.Coded(r.Item);
                     if (isCoded) { coded++; }
                     if (!r.ByType.IsEmpty) { byType++; }
-                    var (patient, _) = Lowers(prefab, c.Prefab);
+                    var (patient, _) = EffectScan.Lowers(prefab, c.Prefab);
                     string why = MedicalKnowledge.Unbacked(r.Item, c.Prefab.Identifier);
                     if (why != null) { unbacked++; }
                     if (r.Source == MedicalKnowledge.Source.Declared && !isCoded && why == null && !c.Remedies.Any(o => o.Source != MedicalKnowledge.Source.Declared && o.Item == r.Item) && !patient)
@@ -73,6 +69,12 @@ namespace CrewWorkPriorities
             Sweep("醫藥 S2 列出的治療都真的有效", s2, pairs, "組");
             Sweep("醫藥 S3 這一局病人的缺藥名單", MissingSmoke(), Character.CharacterList.Count(Patients.IsCrew), "人");
             Sweep("醫藥 S4 這一局實際的施用", AppliedSmoke(), Efficacy.AppliedLog.Count, "次");
+            // 2.22.2 §21.2: every "nothing usable" case counted this round carries one category.
+            if (Fixes.MissingWhy.On)
+            {
+                Check($"醫藥 每個缺藥判斷都有原因（{RescueGate.MissingCases} 件）", RescueGate.MissingCounted == RescueGate.MissingCases,
+                    $"分類加總 {RescueGate.MissingCounted}、件數 {RescueGate.MissingCases}");
+            }
             foreach (var line in SupplyInfo()) { Log(line, Color.Yellow); report.Add($"# {line}"); }
             Log($"醫藥：病症 {harmful.Count} 個、治療 {pairs} 組、Neurotrauma 程式 {coded} 組（依類型 {byType} 組）、宣告不實 {unbacked} 組（{(MedicalKnowledge.Settings.Verify ? "已停用" : "verify 關閉，照用")}）", Color.LightBlue);
             try { File.WriteAllLines(Path.Combine(Config.ModDir ?? "", "medcheck.txt"), s1.Concat(s2).Concat(report)); }
@@ -85,7 +87,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static bool Works(MedicalKnowledge.Remedy r, AfflictionPrefab p) =>
             Derivation.Coded(r.Item) || r.Temporary || r.Requires.Length > 0 || r.Given.Length > 0 ||
-            (ItemPrefab.Prefabs.TryGet(r.Item, out var prefab) && Lowers(prefab, p).Patient) || (r.Source == MedicalKnowledge.Source.Table && r.ByType.IsEmpty);
+            (ItemPrefab.Prefabs.TryGet(r.Item, out var prefab) && EffectScan.Lowers(prefab, p).Patient) || (r.Source == MedicalKnowledge.Source.Table && r.ByType.IsEmpty);
 
         /// <summary>Why a listed remedy doesn't count (for S1's text).</summary>
         private static string Why(MedicalKnowledge.Remedy r, AfflictionPrefab p) =>
@@ -123,7 +125,7 @@ namespace CrewWorkPriorities
                     foreach (var id in f.Missing)
                     {
                         if (!ItemPrefab.Prefabs.TryGet(id, out var prefab)) { continue; }
-                        var (lowers, user) = Lowers(prefab, f.Affliction.Prefab);
+                        var (lowers, user) = EffectScan.Lowers(prefab, f.Affliction.Prefab);
                         string bad = MedicalKnowledge.Avoided(id, null) != null ? "是 <Avoid> 的物品"
                             : ItemBans.Banned(id) ? "是禁用的物品"
                             : patient != medic && user && !lowers ? "它只作用在使用的人自己身上"
@@ -142,10 +144,12 @@ namespace CrewWorkPriorities
             foreach (var x in Efficacy.AppliedLog)
             {
                 if (x.Patient == null || !ItemPrefab.Prefabs.TryGet(x.Item, out var prefab) || !AfflictionPrefab.Prefabs.TryGet(x.Affliction, out var p)) { continue; }
-                var (lowers, user) = Lowers(prefab, p);
+                var (lowers, user) = EffectScan.Lowers(prefab, p);
                 bool known = Derivation.Coded(x.Item) || MedicalKnowledge.Of(x.Affliction)?.Remedies.Any(r => r.Item == x.Item && r.Source != MedicalKnowledge.Source.Declared) == true || MedicalKnowledge.IsMaker(x.Item);
                 string who = $"{x.User?.Name} 對 {x.Patient.Name} 用 {MedName(x.Item)}（{p.Name.Value}）";
-                if (!lowers && !known) { failures.Add($"醫藥：{who}：效果裡沒有降它"); }
+                // 2.22.2 §21.4: self-use of a target-Character remedy (the foam) lowers it on the user, who is the patient.
+                bool here = Fixes.EffectCheck.On ? EffectScan.LowersHere(prefab, p, x.User, x.Patient) : lowers;
+                if (!here && !known) { failures.Add($"醫藥：{who}：效果裡沒有降它"); }
                 if (p.LimbSpecific && x.GivenIndex >= 0 && x.AfflictionIndex >= 0 && x.GivenIndex != x.AfflictionIndex) { failures.Add($"醫藥：{who}：給在部位 {x.GivenIndex}，病症在部位 {x.AfflictionIndex}"); }
                 if (x.User != x.Patient && user && !lowers && !Derivation.Coded(x.Item)) { failures.Add($"醫藥：{who}：效果只作用在使用的人自己身上"); }
             }
@@ -166,53 +170,6 @@ namespace CrewWorkPriorities
                     yield return $"{a.Prefab.Name.Value}：船上沒有、做不出來 → {MedicalKnowledge.Obtain(items[0])}";
                 }
             }
-        }
-
-        /// <summary>
-        /// By the game's own loaded effects (use, success, failure, treatment): whether the item lowers the affliction (its id
-        /// or type, or a marker it adds whose effects do) on the patient, and whether only on its user.
-        /// </summary>
-        private static (bool Patient, bool User) Lowers(ItemPrefab prefab, AfflictionPrefab p)
-        {
-            bool onPatient = false, onUser = false;
-            foreach (var se in EffectsOf(prefab))
-            {
-                if (se.Type is not (ActionType.OnUse or ActionType.OnSuccess or ActionType.OnFailure or ActionType.OnTreatment)) { continue; }
-                bool patient = se.HasTargetType(StatusEffect.TargetType.UseTarget) || se.HasTargetType(StatusEffect.TargetType.Limb) ||
-                    se.HasTargetType(StatusEffect.TargetType.AllLimbs) || se.HasTargetType(StatusEffect.TargetType.NearbyCharacters);
-                bool user = !patient && se.HasTargetType(StatusEffect.TargetType.Character);
-                if (!patient && !user) { continue; }
-                bool hit = Hits(se, p) || (patient && se.Afflictions.Any(a => a?.Prefab != null && a.Strength > 0f && a.Prefab != p &&
-                    a.Prefab.Effects.SelectMany(e => e.StatusEffects).Concat(a.Prefab.PeriodicEffects.SelectMany(e => e.StatusEffects)).Any(x => Hits(x, p))));
-                if (!hit) { continue; }
-                if (patient) { onPatient = true; } else { onUser = true; }
-            }
-            return (onPatient, onUser);
-        }
-
-        /// <summary>The effect lowers the affliction: ReduceAffliction by its id or type, or the affliction itself below 0.</summary>
-        private static bool Hits(StatusEffect se, AfflictionPrefab p) =>
-            se.ReduceAffliction.Any(r => r.AfflictionIdentifier == p.Identifier || r.AfflictionIdentifier == p.AfflictionType) ||
-            se.Afflictions.Any(a => a != null && a.Strength < 0f && a.Prefab == p);
-
-        /// <summary>The item's status effects as the game loaded them: an instance's, else the prefab's definition through vanilla's loader.</summary>
-        private static List<StatusEffect> EffectsOf(ItemPrefab prefab)
-        {
-            if (medEffects.TryGetValue(prefab.Identifier, out var known)) { return known; }
-            var list = new List<StatusEffect>();
-            if (Item.ItemList.FirstOrDefault(i => !i.Removed && i.Prefab == prefab) is Item item)
-            {
-                foreach (var c in item.Components.Where(c => c.statusEffectLists != null)) { list.AddRange(c.statusEffectLists.Values.SelectMany(v => v)); }
-            }
-            else if (prefab.ConfigElement != null)
-            {
-                foreach (var se in prefab.ConfigElement.Elements().SelectMany(c => c.Elements()).Where(e => e.Name.LocalName.Equals("StatusEffect", StringComparison.OrdinalIgnoreCase)))
-                {
-                    try { list.Add(StatusEffect.Load(se, $"CWP medcheck {prefab.Identifier}")); }
-                    catch (Exception) { /* a definition vanilla can't load does nothing in play either */ }
-                }
-            }
-            return medEffects[prefab.Identifier] = list;
         }
 
         private static string MedName(Identifier id) => ItemPrefab.Prefabs.TryGet(id, out var p) ? $"{p.Name.Value}[{id}]" : id.Value;

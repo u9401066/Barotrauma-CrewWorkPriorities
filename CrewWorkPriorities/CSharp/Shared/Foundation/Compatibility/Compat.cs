@@ -52,7 +52,7 @@ namespace CrewWorkPriorities
             }
             catch (Exception e)
             {
-                Log.Line($"[CWP] FindPath failed: {(e.InnerException ?? e).Message}", Color.Orange);
+                Log.Problem(LogArea.Other, $"[CWP] FindPath failed: {(e.InnerException ?? e).Message}", Color.Orange);
                 return null;
             }
         }
@@ -103,7 +103,7 @@ namespace CrewWorkPriorities
                     return p.Length >= 2 && p[0].ParameterType == typeof(Vector2) && p[1].ParameterType == typeof(Vector2);
                 });
             findPathParams = findPath?.GetParameters();
-            if (findPath == null) { Log.Line("[CWP] PathFinder.FindPath(Vector2, Vector2, ...) not found: path checks skipped", Color.Orange); }
+            if (findPath == null) { Log.Problem(LogArea.Other, "[CWP] PathFinder.FindPath(Vector2, Vector2, ...) not found: path checks skipped", Color.Orange); }
         }
 
         private static object Default(ParameterInfo p)

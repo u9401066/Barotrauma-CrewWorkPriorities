@@ -82,7 +82,7 @@ namespace CrewWorkPriorities
                 if (was.Holder != null) { EndPull(op); }
                 if (bedPulls.Count > 16) { foreach (var stale in bedPulls.Keys.ToList()) { EndPull(stale); } }
                 Audit.Count(Audit.Mechanism.Surgery, "手術中拉回病床範圍");
-                Log.Line($"[CWP 手術] {m.Name} 抓住 {p.Name} 拉回病床範圍（{BedDistance(p)}；寬限 {BedGrace:0} 秒）", Color.LightBlue);
+                Log.Detail(LogArea.Medical, $"[CWP 手術] {m.Name} 抓住 {p.Name} 拉回病床範圍（{BedDistance(p)}；寬限 {BedGrace:0} 秒）", Color.LightBlue);
             }
             bedPulls[op] = (bed, m);
             if (m.SelectedCharacter != p) { m.SelectCharacter(p); }

@@ -1,16 +1,188 @@
-// contract 2.22.2 C0 (SPEC-2.22.2-ADDENDUM §11.1). Owner after fan-out: K1.
+// 2.22.2 (K1, SPEC-2.22.2-ADDENDUM §11.1): the enabled-mod snapshot. Once per server start (the first settings load):
+// ModConfigs/CrewWorkPriorities/mods/enabled.xml (name, Steam id, version, hash, load order) after moving the previous one
+// to enabled.prev.xml, and mods/prefab-owners.txt merged (item identifier → package, every non-vanilla package; entries of
+// packages now missing are kept, so they can still be named). A package enabled last time and missing now is a red line and
+// the same text as a server message to every client with ManageSettings when he connects (polled from the heartbeat: no
+// client.connected hook in this build's plugin) and once at the next round start. Switch <SafetyFixes modlist>.
+using Barotrauma;
+using Barotrauma.Networking;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Xml.Linq;
+
 namespace CrewWorkPriorities
 {
     /// <summary>
     /// The enabled-mod snapshot (2.22.2 §11.1): written at start next to the previous one, with the prefab owners; a package
-    /// enabled last time and missing now is said in red. C0 stub: nothing is written or said.
+    /// enabled last time and missing now is said in red, to the console and to the clients who manage the server.
     /// </summary>
     internal static class ModList
     {
-        /// <summary>At plugin start: writes the snapshot and compares it with the last one. C0 stub: nothing.</summary>
-        public static void Snapshot() { }
+        /// <summary>The snapshot was taken this session.</summary>
+        private static bool taken;
 
-        /// <summary>The packages enabled last time and missing now ("X（Steam 123）"); C0 stub: none.</summary>
-        public static string MissingLine() => "";
+        /// <summary>The packages enabled last time and missing now ("X（Steam 123）"), or "".</summary>
+        private static string missing = "";
+
+        /// <summary>Item identifier → owning package name (the merged prefab-owners.txt).</summary>
+        private static readonly Dictionary<string, string> owners = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>Clients told already (by session id), and the round start was told.</summary>
+        private static readonly HashSet<byte> told = new HashSet<byte>();
+        private static bool roundTold;
+
+        /// <summary>When the connected clients are looked at next (wall clock ms).</summary>
+        private static long nextPoll;
+
+        /// <summary>The folder of the snapshot.</summary>
+        internal static string Folder => Path.Combine(SaveUtil.DefaultSaveFolder, "ModConfigs", "CrewWorkPriorities", "mods");
+
+        /// <summary>The snapshot was written this session.</summary>
+        internal static bool Taken => taken;
+
+        /// <summary>At plugin start (the first settings load): writes the snapshot and compares it with the last one; once per session.</summary>
+        public static void Snapshot()
+        {
+            if (taken || !Fixes.SafetyModList.On) { return; }
+            taken = true;
+            try
+            {
+                Directory.CreateDirectory(Folder);
+                string now = Path.Combine(Folder, "enabled.xml"), prev = Path.Combine(Folder, "enabled.prev.xml");
+                var before = File.Exists(now) ? XDocument.Load(now).Root : null;
+                if (File.Exists(now)) { File.Copy(now, prev, overwrite: true); }
+                var packages = ContentPackageManager.EnabledPackages.All.ToList();
+                var root = new XElement("EnabledMods", new XAttribute("written", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")));
+                for (int i = 0; i < packages.Count; i++)
+                {
+                    var p = packages[i];
+                    root.Add(new XElement("Mod", new XAttribute("name", p.Name ?? ""), new XAttribute("steam", SteamId(p)),
+                        new XAttribute("version", p.ModVersion ?? ""), new XAttribute("hash", p.Hash?.StringRepresentation ?? ""), new XAttribute("order", i)));
+                }
+                new XDocument(root).Save(now);
+                missing = Missing(before, packages);
+                MergeOwners(packages);
+                if (missing.Length > 0) { Log.Problem(LogArea.Safety, MissingText()); }
+            }
+            catch (Exception e) { ModLog.Error("ModList.Snapshot", e); }
+        }
+
+        /// <summary>The packages in the last snapshot that are not enabled now ("X（Steam 123）、Y").</summary>
+        private static string Missing(XElement before, List<ContentPackage> packages)
+        {
+            if (before == null) { return ""; }
+            var names = new HashSet<string>(packages.Select(p => p.Name ?? ""), StringComparer.OrdinalIgnoreCase);
+            var ids = new HashSet<string>(packages.Select(SteamId).Where(s => s.Length > 0));
+            var gone = new List<string>();
+            foreach (var m in before.Elements("Mod"))
+            {
+                string name = (string)m.Attribute("name") ?? "", steam = (string)m.Attribute("steam") ?? "";
+                if (names.Contains(name) || (steam.Length > 0 && ids.Contains(steam))) { continue; }
+                gone.Add(steam.Length > 0 ? $"{name}（Steam {steam}）" : name);
+            }
+            return string.Join("、", gone);
+        }
+
+        /// <summary>prefab-owners.txt: the old entries kept, every non-vanilla package's item identifiers added or updated.</summary>
+        private static void MergeOwners(List<ContentPackage> packages)
+        {
+            string file = Path.Combine(Folder, "prefab-owners.txt");
+            owners.Clear();
+            if (File.Exists(file))
+            {
+                foreach (var line in File.ReadAllLines(file, Encoding.UTF8))
+                {
+                    int tab = line.IndexOf('\t');
+                    if (tab > 0) { owners[line.Substring(0, tab)] = line.Substring(tab + 1); }
+                }
+            }
+            var vanilla = ContentPackageManager.VanillaCorePackage;
+            foreach (var prefab in ItemPrefab.Prefabs)
+            {
+                var package = prefab.ContentPackage;
+                if (package == null || package == vanilla) { continue; }
+                owners[prefab.Identifier.Value] = package.Name;
+            }
+            var sb = new StringBuilder();
+            foreach (var pair in owners.OrderBy(p => p.Key, StringComparer.OrdinalIgnoreCase)) { sb.Append(pair.Key).Append('\t').Append(pair.Value).Append('\n'); }
+            File.WriteAllText(file, sb.ToString(), new UTF8Encoding(false));
+        }
+
+        /// <summary>The package that owns an item identifier, from prefab-owners.txt (null: unknown, or vanilla).</summary>
+        internal static string OwnerOf(string identifier)
+        {
+            if (owners.Count == 0 && File.Exists(Path.Combine(Folder, "prefab-owners.txt"))) { MergeOwners(ContentPackageManager.EnabledPackages.All.ToList()); }
+            return identifier != null && owners.TryGetValue(identifier, out var o) ? o : null;
+        }
+
+        /// <summary>The package's Steam workshop id ("" when none).</summary>
+        private static string SteamId(ContentPackage p) => p.UgcId.TryUnwrap(out var ugc) ? ugc.ToString() : "";
+
+        /// <summary>The packages enabled last time and missing now ("X（Steam 123）"); "" when none.</summary>
+        public static string MissingLine() => missing;
+
+        /// <summary>The red line and the server message.</summary>
+        private static string MissingText() => $"[CWP 模組安全] 上次啟用、這次沒有的模組：{missing}；存檔裡屬於它們的物品載入時會被原版刪除";
+
+        /// <summary>The same for a client, in the speech language (Texts/Lines/Ops.*.xml through <see cref="Text"/>).</summary>
+        private static string MissingMessage() =>
+            Text("safety.modsmissing", "[CWP] 上次啟用、這次沒有的模組：[mods]；存檔裡屬於它們的物品載入時會被原版刪除", new[] { ("mods", missing) });
+
+        /// <summary>
+        /// A player-visible text by its line id (cwpline.&lt;id&gt;), its zh-TW fallback and its [key] values. Set by the App
+        /// layer to the speech lines' lookup (Foundation can't name it); until then the fallback with the values filled in.
+        /// </summary>
+        internal static Func<string, string, (string Key, string Value)[], string> Text = (id, zhTw, vars) =>
+        {
+            string text = zhTw ?? "";
+            foreach (var (key, value) in vars ?? Array.Empty<(string, string)>()) { text = text.Replace($"[{key}]", value ?? ""); }
+            return text;
+        };
+
+        /// <summary>Round start: the missing packages are said once more (console and the managing clients).</summary>
+        internal static void RoundStarted()
+        {
+            if (missing.Length == 0 || roundTold || !Fixes.SafetyModList.On) { return; }
+            roundTold = true;
+            Log.Problem(LogArea.Safety, MissingText());
+            foreach (var client in Clients()) { Tell(client); }
+        }
+
+        /// <summary>From the heartbeat, every 5 s: a client who manages the server and connected since is told once.</summary>
+        internal static void Tick()
+        {
+            if (missing.Length == 0 || !Fixes.SafetyModList.On || Environment.TickCount64 < nextPoll) { return; }
+            nextPoll = Environment.TickCount64 + 5000;
+            foreach (var client in Clients()) { Tell(client); }
+        }
+
+        /// <summary>A mod-safety text as a server message to every connected client who may manage the server's settings (§11).</summary>
+        internal static void TellManagers(string text)
+        {
+            foreach (var client in Clients())
+            {
+                if (client != null && client.HasPermission(ClientPermissions.ManageSettings)) { Compat.DirectMessage(client, text); }
+            }
+        }
+
+        /// <summary>Sends the text to a client with ManageSettings, once per session id.</summary>
+        private static void Tell(Client client)
+        {
+            if (client == null || !client.HasPermission(ClientPermissions.ManageSettings) || !told.Add(client.SessionId)) { return; }
+            Compat.DirectMessage(client, MissingMessage());
+        }
+
+        /// <summary>The connected clients (the server build only; none elsewhere).</summary>
+        private static IEnumerable<Client> Clients()
+        {
+#if SERVER
+            return GameMain.Server?.ConnectedClients ?? (IEnumerable<Client>)Array.Empty<Client>();
+#else
+            return Array.Empty<Client>();
+#endif
+        }
     }
 }

@@ -46,6 +46,8 @@ namespace CrewWorkPriorities
         private const float FloodedPercent = 20f;
         private const float LowBattery = 40f;
         private const float Wounded = 60f;
+        /// <summary>How old the stepped checklist may be for the check (Readiness's own cache).</summary>
+        private const double ReadinessAge = 10.0;
 
         private static double nextUpdate, lastReport = double.NegativeInfinity;
         private static int reports;
@@ -83,6 +85,8 @@ namespace CrewWorkPriorities
             if (!port && now - WorldState.RoundStart > StartWindow) { return; }
             if (reports >= MaxReports || clean || now - lastReport < Settings.Repeat) { return; }
             if (PlayerAtHelm() == null) { return; }
+            // 2.22.2 (snapshot, §25): away from port the checklist is built a step per frame first; the check runs on a later beat.
+            if (ItemScan.Snapshot && !port && !Readiness.Fresh(ReadinessAge, out _)) { return; }
             Run(port, now);
         }
 
@@ -144,7 +148,8 @@ namespace CrewWorkPriorities
                 .Select(Storage.HullName).Distinct().ToList();
             if (flooded.Count > 0) { stop.Add($"淹水：{string.Join("、", flooded.Take(4))}"); }
 
-            foreach (var item in Item.ItemList.Where(i => !i.Removed && i.Submarine == mainSub && !WorldState.IsDecor(i)))
+            // 2.22.2 (snapshot): the reactors and batteries from the per-second buckets, in the same order, instead of every item.
+            foreach (var item in Items(ScanBucket.Reactor).Where(i => !i.Removed && i.Submarine == mainSub && !WorldState.IsDecor(i)))
             {
                 if (item.GetComponent<Reactor>() is not Reactor reactor) { continue; }
                 if (ShipFacts.IsOverheating(reactor)) { stop.Add($"{item.Name}過熱"); }
@@ -153,7 +158,7 @@ namespace CrewWorkPriorities
 
             var wounded = crew.Where(c => !c.IsIncapacitated && c.HealthPercentage < Wounded).ToList();
             if (wounded.Count > 0) { notice.Add($"受傷：{Names(wounded)}"); }
-            var batteries = Item.ItemList.Where(i => !i.Removed && WorldState.IsCrewSub(i.Submarine) && !WorldState.IsDecor(i) && !i.HasTag("supercapacitor".ToIdentifier()) && i.GetComponent<Pickable>() == null)
+            var batteries = Items(ScanBucket.PowerContainer).Where(i => !i.Removed && WorldState.IsCrewSub(i.Submarine) && !WorldState.IsDecor(i) && !i.HasTag("supercapacitor".ToIdentifier()) && i.GetComponent<Pickable>() == null)
                 .Select(i => i.GetComponent<PowerContainer>()).Where(p => p != null && p.GetCapacity() > 0f).ToList();
             if (batteries.Count > 0)
             {
@@ -168,6 +173,9 @@ namespace CrewWorkPriorities
             if (!port) { notice.AddRange(Readiness.Problems().Where(p => !p.StartsWith("船殼破洞") && !p.StartsWith(Readiness.FuelPrefix))); }
             return (stop, notice);
         }
+
+        /// <summary>The bucket's items with the snapshot on, else every item (the caller's test still decides).</summary>
+        private static IEnumerable<Item> Items(ScanBucket bucket) => ItemScan.Snapshot ? ItemScan.Of(bucket) : ItemScan.World;
 
         public static string Summary() =>
             !Settings.Enabled ? "出航檢查：關閉" : lastText == null ? "出航檢查：還沒檢查過" : $"出航檢查：已報 {reports} 次｜{lastText}";

@@ -174,7 +174,7 @@ namespace CrewWorkPriorities
             nextGrab = now + SlipPause;
             RemoveSubObjective(ref goTo);
             if (++job.Hangs >= MaxHangs) { Fail($"病人卡在艙口 {job.Hangs} 次", false); }
-            else { Log.Line($"[CWP 病床] {character.Name} 把 {Patient.Name} 卡在 {Storage.HullName(Patient.CurrentHull)}（高 {above:0} px），先放手，回去從上面或梯子上重抓（第 {job.Hangs} 次）", Color.Orange); }
+            else { Log.Problem(LogArea.Medical, $"[CWP 病床] {character.Name} 把 {Patient.Name} 卡在 {Storage.HullName(Patient.CurrentHull)}（高 {above:0} px），先放手，回去從上面或梯子上重抓（第 {job.Hangs} 次）", Color.Orange); }
             return true;
         }
 
@@ -201,7 +201,7 @@ namespace CrewWorkPriorities
             if (double.IsNaN(ladderSince))
             {
                 ladderSince = now;
-                Log.Line($"[CWP 病床] {character.Name} 在梯子上等 {Patient.Name} 跟上（差 {lag:0} px）", Color.LightBlue);
+                Log.Detail(LogArea.Medical, $"[CWP 病床] {character.Name} 在梯子上等 {Patient.Name} 跟上（差 {lag:0} px）", Color.LightBlue);
             }
             ladderWaiting = now - ladderSince < Surgery.LadderHoldMax;
             if (ladderWaiting) { (character.AIController as HumanAIController)?.SteeringManager?.Reset(); }

@@ -62,7 +62,7 @@ namespace CrewWorkPriorities
             }
             if (cutOff) { nextStart = Math.Min(nextStart, now + UpdateInterval); }
             failedCount++;
-            Log.Line($"[CWP 血庫] {j.Medic.Name} 沒抽 {j.Donor.Name} 的血：{j.Draw.Failure ?? called}", Color.Orange);
+            Log.Problem(LogArea.Medical, $"[CWP 血庫] {j.Medic.Name} 沒抽 {j.Donor.Name} 的血：{j.Draw.Failure ?? called}", Color.Orange);
             if (j.Draw.Unfit is string unfit && !j.Medic.IsDead)
             {
                 Speech.Say(j.Medic, Talk.Report, Topic.Medic, $"{j.Donor.DisplayName}{(SinceDrawn(j.Donor) is double ago && ago < Settings.Cooldown ? "剛捐過" : $"現在不適合捐血（{unfit}）")}，這次不抽。",
@@ -84,14 +84,14 @@ namespace CrewWorkPriorities
             nextUpdate = Math.Min(nextUpdate, now + 1.0);
             if (j.Donor.Removed || j.Donor.IsDead || j.Medic.Removed)
             {
-                Log.Line($"[CWP 血庫] {j.Medic.Name} 抽 {j.Donor.Name} 的血之後人不在了，沒辦法確認結果", Color.Orange);
+                Log.Problem(LogArea.Medical, $"[CWP 血庫] {j.Medic.Name} 抽 {j.Donor.Name} 的血之後人不在了，沒辦法確認結果", Color.Orange);
                 return;
             }
             if (!drained || pack == null)
             {
                 failedCount++;
                 disabled = $"{j.Medic.Name} 對 {j.Donor.Name} 用了空血袋，{(!drained ? $"失血只從 {d.Before.Blood:0} 到 {blood:0}（預計 +{d.Expected:0}）" : "沒有出現血袋")}（Neurotrauma 改版了？）";
-                Log.Line($"[CWP 血庫] 抽血的結果不對：{disabled} → 本回合停用血庫", Color.Red);
+                Log.Problem(LogArea.Medical, $"[CWP 血庫] 抽血的結果不對：{disabled} → 本回合停用血庫", Color.Red);
                 return;
             }
             drawnCount++;

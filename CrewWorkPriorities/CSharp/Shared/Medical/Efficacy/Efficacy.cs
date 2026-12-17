@@ -286,7 +286,7 @@ namespace CrewWorkPriorities
             pair.Useless = true;
             useless.Add((d.Item, d.Affliction));
             string a = AfflictionName(d.Affliction);
-            Log.Line($"[CWP 醫療] {ItemName(d.Item)} 對 {a} 沒有效果（用了 {pair.Failures} 次都沒降）→ 這一局不再用它治 {a}", Color.Orange);
+            Log.Problem(LogArea.Medical, $"[CWP 醫療] {ItemName(d.Item)} 對 {a} 沒有效果（用了 {pair.Failures} 次都沒降）→ 這一局不再用它治 {a}", Color.Orange);
         }
 
         private static string ItemName(Identifier id) => ItemPrefab.Prefabs.TryGet(id, out var p) ? p.Name.Value : id.Value;

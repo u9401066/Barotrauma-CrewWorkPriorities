@@ -18,6 +18,12 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static class CompatReport
     {
+        /// <summary>
+        /// 2.22.2 (§24.4): more for cwp_compat from a higher layer (the integrations' fixes and "未修" entries; set by
+        /// Integrations.Register, since Foundation can't name it).
+        /// </summary>
+        internal static Func<string> Extra;
+
         private static readonly List<(MethodBase Method, string Module)> targets = new List<(MethodBase, string)>();
         private static bool reported;
 
@@ -35,7 +41,7 @@ namespace CrewWorkPriorities
             if (reported) { return; }
             reported = true;
             try { Log.Line(Build(), Color.LightBlue); }
-            catch (Exception e) { Log.Line($"[CWP 相容] 檢查失敗：{e.Message}", Color.Orange); }
+            catch (Exception e) { Log.Problem(LogArea.Safety, $"[CWP 相容] 檢查失敗：{e.Message}", Color.Orange); }
         }
 
         private sealed class Other
@@ -188,7 +194,12 @@ namespace CrewWorkPriorities
         /// <summary>For cwp_compat: the patches, then other mods' definitions repaired this session (<see cref="ContentFixes"/>).</summary>
         public static string Command()
         {
-            try { return Build() + "\n" + ContentFixes.Summary(); }
+            try
+            {
+                string skips = Compat.SkipLine() is string line ? "\n" + line : "";
+                string extra = Extra?.Invoke() is string more && more.Length > 0 ? "\n" + more : "";
+                return Build() + "\n" + ContentFixes.Summary() + skips + extra;
+            }
             catch (Exception e) { return $"[CWP 相容] 檢查失敗：{e.Message}"; }
         }
     }

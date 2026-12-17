@@ -230,13 +230,13 @@ namespace CrewWorkPriorities
                     carrier = j.Bot;
                     carrierUntil = now + CarrierHold;
                 }
-                Log.Line($"[CWP 醫療] {j.Bot.Name} 拆了 {Name(j.Item)} → {run.Product.Name.Value}×{run.Made}（帶走 {run.Taken} 個，其餘留在分解機）→ 接著做 {Name(j.Target)}", Color.LightGreen);
+                Log.Detail(LogArea.Medical, $"[CWP 醫療] {j.Bot.Name} 拆了 {Name(j.Item)} → {run.Product.Name.Value}×{run.Made}（帶走 {run.Taken} 個，其餘留在分解機）→ 接著做 {Name(j.Target)}", Color.LightGreen);
                 return;
             }
             failed++;
             barren.Add(j.Item);
             skip[j.Target] = now + ShortRetry;
-            Log.Line($"[CWP 醫療] {j.Bot.Name} 拆了 {Name(j.Item)}，但沒看到 {run.Product.Name.Value}（被拿走了，或拆不出來）→ 這一趟不再拆這種，{Name(j.Target)} {ShortRetry:0} 秒後再試", Color.Orange);
+            Log.Problem(LogArea.Medical, $"[CWP 醫療] {j.Bot.Name} 拆了 {Name(j.Item)}，但沒看到 {run.Product.Name.Value}（被拿走了，或拆不出來）→ 這一趟不再拆這種，{Name(j.Target)} {ShortRetry:0} 秒後再試", Color.Orange);
         }
     }
 }

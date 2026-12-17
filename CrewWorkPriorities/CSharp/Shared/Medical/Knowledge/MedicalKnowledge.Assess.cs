@@ -155,7 +155,15 @@ namespace CrewWorkPriorities
         {
             if (ItemBans.Banned(item)) { return 0; }
             bool device = IsDevice(item);
-            return Item.ItemList.Count(i => !i.Removed && i.Prefab.Identifier == item && Counts(i.ConditionPercentage, device) && Ours(i));
+            return MedStock.Of(item).Count(i => !i.Removed && i.Prefab.Identifier == item && Counts(i.ConditionPercentage, device) && Ours(i));
+        }
+
+        /// <summary>For the self-check (snapshot = direct count): <see cref="CountAboard(Identifier)"/> by walking every item.</summary>
+        internal static int CountAboardDirect(Identifier item)
+        {
+            if (ItemBans.Banned(item)) { return 0; }
+            bool device = IsDevice(item);
+            return ItemScan.World.Count(i => !i.Removed && i.Prefab.Identifier == item && Counts(i.ConditionPercentage, device) && Ours(i));
         }
 
         /// <summary>
@@ -168,7 +176,7 @@ namespace CrewWorkPriorities
             var counts = new Dictionary<Identifier, int>();
             foreach (var id in items) { counts[id] = 0; }
             if (counts.Count == 0) { return counts; }
-            foreach (var i in Item.ItemList)
+            foreach (var i in Each(counts.Keys.ToList()))
             {
                 var id = i.Prefab.Identifier;
                 if (!counts.ContainsKey(id) || i.Removed || ItemBans.Banned(id) || !Counts(i.ConditionPercentage, IsDevice(id)) || !Ours(i)) { continue; }
@@ -188,12 +196,29 @@ namespace CrewWorkPriorities
         internal static Dictionary<Identifier, int> StockOf(ICollection<Identifier> items)
         {
             var stock = new Dictionary<Identifier, int>();
-            foreach (var i in Item.ItemList)
+            foreach (var i in Each(items))
             {
                 var id = i.Prefab.Identifier;
                 if (items.Contains(id) && InStock(i)) { stock[id] = stock.GetValueOrDefault(id) + 1; }
             }
             return stock;
+        }
+
+        /// <summary>
+        /// The items to look at for several prefabs: each one's from the snapshot (<see cref="MedStock.Of"/>), else the whole
+        /// list once (the caller still tests the prefab).
+        /// </summary>
+        private static IEnumerable<Item> Each(IEnumerable<Identifier> ids)
+        {
+            if (!ItemScan.Snapshot)
+            {
+                foreach (var i in ItemScan.World) { yield return i; }
+                yield break;
+            }
+            foreach (var id in ids.Distinct())
+            {
+                foreach (var i in ItemScan.ByPrefab(id)) { yield return i; }
+            }
         }
 
         /// <summary>
@@ -217,7 +242,7 @@ namespace CrewWorkPriorities
         {
             if (HomeScope.Station == null) { return 0; }
             int n = 0;
-            foreach (var i in Item.ItemList)
+            foreach (var i in MedStock.Of(id))
             {
                 if (i.Prefab.Identifier != id || i.Removed || i.Illegitimate || i.GetRootInventoryOwner() is Character) { continue; }
                 if (HomeScope.PlaceOf(i.Submarine) == HomePlace.Station && HomeScope.Origin(i, quiet: true) == HomePlace.Station) { n++; }

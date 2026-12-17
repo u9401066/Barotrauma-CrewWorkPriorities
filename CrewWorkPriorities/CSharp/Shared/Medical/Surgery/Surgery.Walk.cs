@@ -73,14 +73,36 @@ namespace CrewWorkPriorities
                 var speaker = Character.CharacterList.Where(m => Config.IsManagedBot(m) && WorldState.IsCaregiver(m) && WorldState.IsAvailable(m))
                     .OrderBy(m => Vector2.DistanceSquared(m.WorldPosition, p.WorldPosition)).FirstOrDefault();
                 if (speaker == null) { continue; }
+                // 2.22.2 (K1, §20.3, switch nobedcall): only where a bed is a sensible next step for him.
+                if (Fixes.NoBedCall.On && Untimely(p, now)) { Speech.CountUntimely(); continue; }
                 string reason = need.Surgical ? need.Why : $"{need.Why}";
                 string ask = need.Surgical && Settings.Players ? "躺上去，我來開刀" : "躺上去或站在床邊兩公尺內，比較安全";
                 if (Speech.Say(speaker, Talk.Help, Topic.Medic, $"{p.DisplayName}，你{reason}，到{Room(bed.Hull)}的病床旁邊{ask}。",
                     $"cwpbed{p.ID}{need.Cause?.Identifier}", PlayerHint))
                 {
-                    Log.Line($"[CWP 病床] {p.Name} 不送病床：是玩家（已用無線電提醒：{reason}）", Color.LightBlue);
+                    Log.Detail(LogArea.Medical, $"[CWP 病床] {p.Name} 不送病床：是玩家（已用無線電提醒：{reason}）", Color.LightBlue);
                 }
             }
+        }
+
+        /// <summary>How long after an attacker's hit an instruction to walk to a bed is out of place (2.22.2 §20.3).</summary>
+        private const double HitQuiet = 15.0;
+
+        /// <summary>
+        /// 2.22.2 (§20.3): telling the player to walk to a bed is out of place: he is neither aboard our sub nor in our station
+        /// (the 12-17 round: in the enemy's command room nine seconds before he went down), an able hostile is in his room, or
+        /// an attacker hurt him in the last 15 s.
+        /// </summary>
+        internal static bool Untimely(Character p, double now)
+        {
+            var place = Sides.PlaceOf(p);
+            if (place != Place.Home && place != Place.Station) { return true; }
+            if (now - InjuryLog.LastHostileHit(p) < HitQuiet) { return true; }
+            foreach (var c in Character.CharacterList)
+            {
+                if (c.CurrentHull == p.CurrentHull && !c.IsIncapacitated && HomeScope.HostileHere(c)) { return true; }
+            }
+            return false;
         }
     }
 }

@@ -2,6 +2,7 @@
 // made here, in Foundation/Compatibility, and nowhere else.
 using Barotrauma;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Xml.Linq;
 
@@ -47,6 +48,16 @@ namespace CrewWorkPriorities
             }
             catch (Exception e) { ModLog.Error("整合偵測", e); }
             return new Detection(false, names?.FirstOrDefault(), "", "");
+        }
+
+        /// <summary>The item prefabs an enabled package (by its name as detected) defines.</summary>
+        public static IEnumerable<ItemPrefab> ItemsOf(string packageName)
+        {
+            if (string.IsNullOrEmpty(packageName)) { yield break; }
+            foreach (var prefab in ItemPrefab.Prefabs)
+            {
+                if (prefab.ContentPackage?.Name == packageName) { yield return prefab; }
+            }
         }
 
         /// <summary>The steamappid attribute of a package's filelist (a DLC; "" when none or unreadable).</summary>

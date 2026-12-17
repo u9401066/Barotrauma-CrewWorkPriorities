@@ -108,10 +108,17 @@ namespace CrewWorkPriorities
             long started = Perf.Begin();
             builtAt = now;
             candidates.Clear();
+            // 2.22.2 (snapshot, SPEC §3.3 C3): a shim over the per-second item snapshot, which walks the list once for everyone.
+            if (ItemScan.Snapshot)
+            {
+                Count = ItemScan.CopyInto(byPrefab, extraTagged);
+                Perf.End(PBuild, started);
+                return;
+            }
             foreach (var list in byPrefab.Values) { list.Clear(); }
             extraTagged.Clear();
             int count = 0;
-            foreach (var item in Item.ItemList)
+            foreach (var item in ItemScan.World)
             {
                 if (item == null || item.Removed || item.Prefab == null) { continue; }
                 count++;

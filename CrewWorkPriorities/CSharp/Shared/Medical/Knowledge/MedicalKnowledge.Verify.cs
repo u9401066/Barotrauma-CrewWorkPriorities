@@ -109,7 +109,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>One of the marker's effects gives resistance for the affliction (by its id or type) above zero.</summary>
-        private static bool Resists(AfflictionPrefab marker, AfflictionPrefab p)
+        internal static bool Resists(AfflictionPrefab marker, AfflictionPrefab p)
         {
             foreach (var effect in marker.Effects)
             {
@@ -189,7 +189,7 @@ namespace CrewWorkPriorities
 
         /// <summary>One is aboard our sub or on one of us (bags too); a banned one never counts (our station's stock is said apart: "站裡有").</summary>
         private static bool Aboard(Identifier item) =>
-            !ItemBans.Banned(item) && Item.ItemList.Any(i => !i.Removed && i.Prefab.Identifier == item &&
+            !ItemBans.Banned(item) && MedStock.Of(item).Any(i => !i.Removed && i.Prefab.Identifier == item &&
                 (WorldState.IsCrewSub(i.Submarine) || (i.GetRootInventoryOwner() is Character owner && Patients.IsCrew(owner))));
 
         /// <summary>The item works on this affliction: declared, or known to CWP.</summary>

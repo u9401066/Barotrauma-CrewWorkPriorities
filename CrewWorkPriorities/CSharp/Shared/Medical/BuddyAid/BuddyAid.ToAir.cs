@@ -167,7 +167,7 @@ namespace CrewWorkPriorities
                     {
                         blockedRooms[key] = now + BlockedRoomTime;
                         airTargets.Remove(patient);
-                        Log.Line($"[CWP 互助] {rescuer.Name} 拖不到 {Storage.HullName(mine)}（{tries + 1} 次）→ 換一個有空氣的房間或送面罩", Color.Orange);
+                        Log.Problem(LogArea.Medical, $"[CWP 互助] {rescuer.Name} 拖不到 {Storage.HullName(mine)}（{tries + 1} 次）→ 換一個有空氣的房間或送面罩", Color.Orange);
                     }
                     assigned.Remove(__instance);
                 }
@@ -244,7 +244,7 @@ namespace CrewWorkPriorities
                 if (Speech.Say(speaker, Talk.Alert, Topic.Buddy, $"{c.DisplayName}，{Storage.HullName(room)}沒有空氣（{room.OxygenPercentage:0}%）！{where}，或戴上面罩！",
                     $"cwptellair{c.ID}", TellEvery, crew: true))
                 {
-                    Log.Line($"[CWP 互助] {c.Name} 在沒有空氣的 {Storage.HullName(room)}（氧氣 {room.OxygenPercentage:0}%，自己的氧氣 {c.Oxygen:0}）→ 用無線電叫他{where}", Color.Orange);
+                    Log.Problem(LogArea.Medical, $"[CWP 互助] {c.Name} 在沒有空氣的 {Storage.HullName(room)}（氧氣 {room.OxygenPercentage:0}%，自己的氧氣 {c.Oxygen:0}）→ 用無線電叫他{where}", Color.Orange);
                 }
             }
         }

@@ -383,7 +383,7 @@ namespace CrewWorkPriorities
                 else
                 {
                     state.EquipRetry[entry] = now + TaskSpawner.GearRetryInterval;
-                    Log.Line($"[CWP] {character.Name} 無法戴上 {item.Name}（{DescribeWear(character, entry)}），60 秒後重試", Color.Orange);
+                    Log.Problem(LogArea.Other, $"[CWP] {character.Name} 無法戴上 {item.Name}（{DescribeWear(character, entry)}），60 秒後重試", Color.Orange);
                 }
             }
         }

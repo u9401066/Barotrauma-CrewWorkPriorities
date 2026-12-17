@@ -168,7 +168,7 @@ namespace CrewWorkPriorities
                 {
                     // The warden's bid gave the tether straight back (it was nearest the reactor): nothing was handed over, nothing to say.
                     Audit.Count(Audit.Mechanism.Surgery, "交出栓繩又接回");
-                    Log.Line($"[CWP 手術] {bot.Name} 交出{h.Label}後又接回來了（機制：燃料留守的出價），不說交接", Color.LightBlue);
+                    Log.Detail(LogArea.Medical, $"[CWP 手術] {bot.Name} 交出{h.Label}後又接回來了（機制：燃料留守的出價），不說交接", Color.LightBlue);
                     continue;
                 }
                 string text = named ? Lines.Get("care.surgery.handoff", "先去開刀，反應爐交給[who]。", ("who", next.DisplayName))

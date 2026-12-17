@@ -128,6 +128,7 @@ namespace CrewWorkPriorities
             ResetSalvage();
             ResetCollect();
             planPass = null;
+            ResetPlans();
             nextUpdate = 0;
             made = failed = salvaged = collected = 0;
             lastShort = null;
@@ -138,13 +139,22 @@ namespace CrewWorkPriorities
         /// is put down when this ends (<see cref="Follow"/>); a fire below the damage-control threshold used to let a
         /// new step start.
         /// </summary>
-        private static bool Quiet() => WorldState.Holds(Cond.Peace) && !DamageControl.Active && !FireFighting.Active && !WorldState.Boarded;
+        private static bool Quiet() => (WorldState.Holds(Cond.Peace) || AfterBattle()) && !DamageControl.Active && !FireFighting.Active && !WorldState.Boarded;
+
+        /// <summary>
+        /// 2.22.2 §21.6 (&lt;CareFixes postbattlecare&gt;): the enemy vessel is held off or beaten (Contained or Recovered) and
+        /// nothing else is going on (IncidentBook.Calm: no other vessel in a fight, no Life or Ship dead letter), though the
+        /// enemy is still near enough for the combat flag: medicine is made again, what a patient needs now first.
+        /// </summary>
+        private static bool AfterBattle() =>
+            Fixes.PostBattleCare.On && IncidentBook.Any(IncidentKind.EnemyVessel, IncidentState.Contained, IncidentState.Recovered) && IncidentBook.Calm();
 
         public static void Update()
         {
             if (!MedicalKnowledge.Settings.Craft || !Config.Enabled || !Config.IsAuthority || Submarine.MainSub == null) { return; }
             double now = Timing.TotalTime;
             TrackCarried(now);
+            PlanStep(now);
             if (now < nextUpdate) { return; }
             nextUpdate = now + UpdateInterval;
             bool quiet = Quiet();
@@ -167,7 +177,7 @@ namespace CrewWorkPriorities
                 if (!MayStart(n, t.Need, MedicalKnowledge.IsReusable(t.Item)))
                 {
                     skip[t.Item] = double.PositiveInfinity;
-                    Log.Line($"[CWP 醫療] 這一趟已經做了 {n} 個 {t.Name}，船上只算到 {t.Have}/{t.Need}（裝置不會用掉，算不到的可能被帶下船或掉在船外）→ 這一趟不再做", Color.Orange);
+                    Log.Problem(LogArea.Medical, $"[CWP 醫療] 這一趟已經做了 {n} 個 {t.Name}，船上只算到 {t.Have}/{t.Need}（裝置不會用掉，算不到的可能被帶下船或掉在船外）→ 這一趟不再做", Color.Orange);
                     continue;
                 }
                 if (TryStart(t, pass ??= new Pass(medic, fabs, decons, targets, now), ai, duty, now)) { return; }
@@ -197,7 +207,9 @@ namespace CrewWorkPriorities
                 t.Have = stock.GetValueOrDefault(t.Item) + Fabrication.Making(fabs, t.Item);
                 t.Urgency = CraftPlanner.Urgency(t.Need, t.Have, t.Patient);
             }
-            return list.Where(t => t.Have < t.Need).OrderByDescending(t => t.Urgency).ThenBy(t => t.Name).ToList();
+            // After a battle (§21.6) what a patient needs now comes first, then the kit by urgency.
+            bool patientsFirst = AfterBattle();
+            return list.Where(t => t.Have < t.Need).OrderByDescending(t => patientsFirst && t.Patient).ThenByDescending(t => t.Urgency).ThenBy(t => t.Name).ToList();
         }
 
         /// <summary>
@@ -234,7 +246,7 @@ namespace CrewWorkPriorities
                 made--;
                 failed++;
                 skip[item] = now + ShortRetry;
-                Log.Line($"[CWP 醫療] {ItemPrefab.Prefabs[item].Name.Value} 沒做出來（製造被取消或材料被拿走），{ShortRetry:0} 秒後再試", Color.Orange);
+                Log.Problem(LogArea.Medical, $"[CWP 醫療] {ItemPrefab.Prefabs[item].Name.Value} 沒做出來（製造被取消或材料被拿走），{ShortRetry:0} 秒後再試", Color.Orange);
             }
         }
 
@@ -253,7 +265,7 @@ namespace CrewWorkPriorities
             string target = Name(b.Target);
             if (done)
             {
-                Log.Line($"[CWP 醫療] {item.Name.Value} 做好了（在{b.Fab.Item.Name}）→ 接著做 {target}", Color.LightGreen);
+                Log.Detail(LogArea.Medical, $"[CWP 醫療] {item.Name.Value} 做好了（在{b.Fab.Item.Name}）→ 接著做 {target}", Color.LightGreen);
                 return;
             }
             failed++;

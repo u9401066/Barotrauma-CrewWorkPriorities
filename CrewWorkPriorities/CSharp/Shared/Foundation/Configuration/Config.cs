@@ -102,7 +102,8 @@ namespace CrewWorkPriorities
                 foreach (var a in root.Attributes().Where(a => !RootAttributes.Contains(a.Name.LocalName)))
                 {
                     string meant = RootAttributes.FirstOrDefault(n => n.Equals(a.Name.LocalName, StringComparison.OrdinalIgnoreCase));
-                    warnings.Add($"<{root.Name.LocalName}> 不認得的屬性 {a.Name.LocalName}" + (meant != null ? $"（大小寫不對，要寫成 {meant}；這個設定不會生效）" : "（打錯字？這個設定不會生效）"));
+                    warnings.Add($"<{root.Name.LocalName}> 不認得的屬性 {a.Name.LocalName}" + (meant != null ? $"（大小寫不對，要寫成 {meant}；這個設定不會生效）" : "（打錯字？這個設定不會生效）") +
+                        UserMark("", a.Name.LocalName));
                 }
 
                 var manual = new HashSet<Identifier>(DefaultManualOnly);
@@ -123,7 +124,7 @@ namespace CrewWorkPriorities
                     string name = e.Name.LocalName;
                     if (CoreElements.Contains(name, StringComparer.OrdinalIgnoreCase) ||
                         sections.Any(x => x.Section.Tag.Equals(name, StringComparison.OrdinalIgnoreCase))) { continue; }
-                    warnings.Add($"設定檔有不認得的 <{name}>（打錯字？這段不會生效）");
+                    warnings.Add($"設定檔有不認得的 <{name}>（打錯字？這段不會生效）" + (UserSettings.TouchedElement(name) ? UserTag : ""));
                 }
 
                 var defs = new Dictionary<string, XElement>(StringComparer.OrdinalIgnoreCase);
@@ -203,7 +204,12 @@ namespace CrewWorkPriorities
                 lastWriteTime = File.GetLastWriteTimeUtc(path);
                 Version++;
                 Loaded?.Invoke();
-                foreach (var w in warnings) { Log.Line($"[CWP] {w}", Color.Orange); }
+                // 2.22.2 (K1, §11.1): the enabled-mod snapshot, once per server start (the first load has the switches read).
+                ModList.Snapshot();
+                foreach (var w in warnings) { Log.Problem(LogArea.Safety, $"[CWP] {w}", Color.Orange); }
+                // 2.22.2 (K1, §10): what the host's settings.xml changed and which of its entries nobody knows.
+                string userLine = UserSettings.LoadLine(warnings.Where(w => w.EndsWith(UserTag, StringComparison.Ordinal)).ToList());
+                if (userLine != null) { Log.Key(LogArea.Safety, userLine, Color.LightGreen); }
                 return $"[CWP] 已載入設定：{resolved.Count} 個 profile、{jobs.Count} 個職業、{chars.Count} 個角色、{(defaultProfile != null ? $"其他職業用 {defaultProfile.Id}、" : "")}{fallback.Count} 個補位工作、{sections.Count(x => Children(root, x.Section.Tag).Any())}/{sections.Count} 段模組設定、{warnings.Count} 個警告（enabled={Enabled}{(Trace ? "，工作追蹤開啟" : "")}）";
             }
             catch (Exception e)
@@ -227,10 +233,18 @@ namespace CrewWorkPriorities
             foreach (var name in reader.Unread())
             {
                 string meant = reader.CaseOf(name);
-                warnings.Add($"<{section.Tag}> 不認得的屬性 {name}" + (meant != null ? $"（大小寫不對，要寫成 {meant}；這個設定不會生效）" : "（打錯字？這個設定不會生效）"));
+                warnings.Add($"<{section.Tag}> 不認得的屬性 {name}" + (meant != null ? $"（大小寫不對，要寫成 {meant}；這個設定不會生效）" : "（打錯字？這個設定不會生效）") +
+                    UserMark(section.Tag, name));
             }
         }
 
+        /// <summary>2.22.2 (§10): the mark of a warning about an entry of the host's settings.xml.</summary>
+        internal const string UserTag = "（使用者設定）";
+
+        /// <summary>" （使用者設定）" when the host's settings.xml set this attribute, else "".</summary>
+        private static string UserMark(string tag, string attr) => UserSettings.FromUser(tag, attr) ? UserTag : "";
+
+        /// <summary>Every 5 s: reloads when priorities.xml or (2.22.2) the host's settings.xml changed.</summary>
         public static void PollForChanges()
         {
             if (Timing.TotalTime < nextPollTime) { return; }
@@ -238,14 +252,14 @@ namespace CrewWorkPriorities
             try
             {
                 string path = Path.Combine(ModDir, FileName);
-                if (File.Exists(path) && File.GetLastWriteTimeUtc(path) != lastWriteTime)
+                if (File.Exists(path) && (File.GetLastWriteTimeUtc(path) != lastWriteTime || UserSettings.Changed()))
                 {
                     Log.Line(Load(), Color.LightGreen);
                 }
             }
             catch (Exception e)
             {
-                Log.Line($"[CWP] 檢查設定檔失敗：{e.Message}", Color.Orange);
+                Log.Problem(LogArea.Other, $"[CWP] 檢查設定檔失敗：{e.Message}", Color.Orange);
             }
         }
 

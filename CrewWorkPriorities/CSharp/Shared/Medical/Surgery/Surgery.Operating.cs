@@ -206,7 +206,7 @@ namespace CrewWorkPriorities
                 else
                 {
                     op.Progress.Failed.Add(move.Op.Id);
-                    Log.Line($"[CWP 手術] {op.Hands.Name} 放棄替 {op.Patient.Name} {move.Op.Name}：{how}", Color.Orange);
+                    Log.Problem(LogArea.Medical, $"[CWP 手術] {op.Hands.Name} 放棄替 {op.Patient.Name} {move.Op.Name}：{how}", Color.Orange);
                 }
                 return false;
             }
@@ -250,7 +250,7 @@ namespace CrewWorkPriorities
             else
             {
                 op.Progress.Failed.Add(move.Op.Id);
-                Log.Line($"[CWP 手術] {op.Hands.Name} 放棄替 {op.Patient.Name} {move.Op.Name}：{Label(move)} {misses} 次沒有作用", Color.Orange);
+                Log.Problem(LogArea.Medical, $"[CWP 手術] {op.Hands.Name} 放棄替 {op.Patient.Name} {move.Op.Name}：{Label(move)} {misses} 次沒有作用", Color.Orange);
             }
         }
 
@@ -372,7 +372,7 @@ namespace CrewWorkPriorities
         {
             if (op.WalkSaid) { return; }
             op.WalkSaid = true;
-            Log.Line($"[CWP 手術] {m.Name} 走到 {op.Patient.Name} 身邊（{Vector2.Distance(m.WorldPosition, op.Patient.WorldPosition):0} px）", Color.LightBlue);
+            Log.Detail(LogArea.Medical, $"[CWP 手術] {m.Name} 走到 {op.Patient.Name} 身邊（{Vector2.Distance(m.WorldPosition, op.Patient.WorldPosition):0} px）", Color.LightBlue);
         }
     }
 }

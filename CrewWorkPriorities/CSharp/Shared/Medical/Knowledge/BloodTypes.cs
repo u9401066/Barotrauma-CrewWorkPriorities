@@ -108,7 +108,7 @@ namespace CrewWorkPriorities
             if (type == null || !NtBridge.Present || type == actual) { return type; }
             if (actual != null && stale.Add(c))
             {
-                Log.Line($"[CWP 醫療] {c.Name} 的血型紀錄（{Display(type)}）和現在的血不符（例如 Neurotrauma 復活後會重抽血型）→ 當成沒驗過：只輸 O-，之後再驗", Color.Orange);
+                Log.Problem(LogArea.Medical, $"[CWP 醫療] {c.Name} 的血型紀錄（{Display(type)}）和現在的血不符（例如 Neurotrauma 復活後會重抽血型）→ 當成沒驗過：只輸 O-，之後再驗", Color.Orange);
             }
             return null;
         }
@@ -196,7 +196,7 @@ namespace CrewWorkPriorities
         /// </summary>
         public static void TreatmentPostfix(Item __instance, Character user, Character character, float __state, bool __runOriginal)
         {
-            // 2.22.2 (C0, §11.4): Expected (Neurotrauma replaces vanilla's treatment): counted by K1, runs as before.
+            // 2.22.2 (K1, §11.4): Expected (the medical mod replaces vanilla's treatment): counted, runs as before.
             Compat.Seen("Item.ApplyTreatment", __runOriginal);
             try
             {

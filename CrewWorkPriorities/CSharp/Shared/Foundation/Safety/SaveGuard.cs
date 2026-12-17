@@ -1,13 +1,173 @@
-// contract 2.22.2 C0 (SPEC-2.22.2-ADDENDUM §11.2). Owner after fan-out: K1 (Ref R2 at the use site).
+// 2.22.2 (K1, SPEC-2.22.2-ADDENDUM §11.2): unknown items in the save, and a backup before vanilla drops them. Vanilla drops an
+// item whose prefab is not loaded (Item.Load returns null when ItemPrefab.Find finds nothing; Ref R2:
+// Barotrauma/BarotraumaShared/SharedSource/Items/Item.cs:4656 @ v1.15.40.0), and the loss reaches the disk at the next save.
+// At the first round start after a campaign load, the items of the loaded submarine XML (SubmarineInfo.SubmarineElement,
+// SubmarineInfo.cs:255: the loaded document until the round-end save rewrites it) and of the multiplayer character data
+// file (MultiPlayerCampaign.GetCharacterDataSavePath, MultiPlayerCampaign.cs:177, Ref R15) are checked with a quiet copy of
+// ItemPrefab.Find's rule (Ref R2, derived code, "modified": ItemPrefab.cs:1733 — the identifier, else the legacy identifier
+// from the name, then the aliases by name and by identifier, without the error line). Switches <SafetyFixes unknownitems
+// backups>. Never restores or deletes.
+// Known() contains code derived from Barotrauma by FakeFish / Undertow Games (ItemPrefab.Find), modified (Ref R5 terms).
+using Barotrauma;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Xml.Linq;
+
 namespace CrewWorkPriorities
 {
     /// <summary>
     /// Unknown items in the save and a backup before vanilla drops them (2.22.2 §11.2): at the first round start after a
-    /// campaign load, items whose prefab is not loaded are counted by owner and the save is copied once. C0 stub: nothing.
+    /// campaign load, items whose prefab is not loaded are counted by owner (prefab-owners.txt) and the save is copied once
+    /// per save and set of owners; a red line and a server message to the managing clients say how to get them back.
     /// </summary>
     internal static class SaveGuard
     {
-        /// <summary>The first round start after a load: scans and backs up. C0 stub: nothing.</summary>
-        public static void RoundStarted() { }
+        /// <summary>Over this many bytes in backups/ a line asks the host to clean up (1 GB).</summary>
+        private const long BackupLimit = 1L << 30;
+
+        /// <summary>The session the last scan was for (a new GameSession is a campaign load).</summary>
+        private static object scannedSession;
+
+        /// <summary>The last scan: unknown items by owner ("不明" when the owner isn't recorded).</summary>
+        private static readonly Dictionary<string, int> byOwner = new Dictionary<string, int>(StringComparer.Ordinal);
+
+        /// <summary>The last scan: unknown identifiers and how many of each.</summary>
+        private static readonly Dictionary<string, int> byId = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>The folder of the backups.</summary>
+        internal static string Folder => Path.Combine(SaveUtil.DefaultSaveFolder, "ModConfigs", "CrewWorkPriorities", "backups");
+
+        /// <summary>The last scan found this many unknown items.</summary>
+        internal static int Unknown => byOwner.Values.Sum();
+
+        /// <summary>The last scan ran (at least once this session).</summary>
+        internal static bool Scanned => scannedSession != null;
+
+        /// <summary>The first round start after a load: scans and backs up (once per loaded session).</summary>
+        public static void RoundStarted()
+        {
+            var session = GameMain.GameSession;
+            if (!Fixes.SafetyUnknownItems.On || session?.Campaign == null || ReferenceEquals(session, scannedSession)) { return; }
+            scannedSession = session;
+            try
+            {
+                Scan(session);
+                if (Unknown == 0) { return; }
+                string backup = Fixes.SafetyBackups.On ? Backup(session) : null;
+                string owners = string.Join("、", byOwner.OrderByDescending(p => p.Value).Select(p => $"{p.Key}：{p.Value} 件"));
+                string where = backup == null ? "（備份關閉：<SafetyFixes backups=\"false\">）" : backup.Length == 0 ? "（這組之前已備份過）" : $"已備份到 {backup}。";
+                string text = $"[CWP 模組安全] 存檔裡有 {Unknown} 件物品的模組沒載入（{owners}）；回合結束存檔時原版會刪掉它們。{where}要救回：重新啟用模組，再把備份蓋回存檔後載入。";
+                Log.Problem(LogArea.Safety, text);
+                string place = backup == null ? ModList.Text("safety.backup.off", "（備份關閉）", Array.Empty<(string, string)>())
+                    : backup.Length == 0 ? ModList.Text("safety.backup.again", "（這組之前已備份過）", Array.Empty<(string, string)>())
+                    : ModList.Text("safety.backup.done", "已備份到 [path]。", new[] { ("path", backup) });
+                ModList.TellManagers(ModList.Text("safety.unknownitems", "[CWP] 存檔裡有 [count] 件物品的模組沒載入（[owners]）；回合結束存檔時原版會刪掉它們。[where]要救回：重新啟用模組，再把備份蓋回存檔後載入。",
+                    new[] { ("count", Unknown.ToString()), ("owners", owners), ("where", place) }));
+                WarnSize();
+            }
+            catch (Exception e) { ModLog.Error("SaveGuard", e); }
+        }
+
+        /// <summary>Counts the unknown items of the main sub, the owned subs and the character data file.</summary>
+        private static void Scan(GameSession session)
+        {
+            byOwner.Clear();
+            byId.Clear();
+            var subs = new List<SubmarineInfo>();
+            if (session.SubmarineInfo != null) { subs.Add(session.SubmarineInfo); }
+            foreach (var s in session.OwnedSubmarines ?? new List<SubmarineInfo>())
+            {
+                if (s != null && !subs.Contains(s) && s.Name != session.SubmarineInfo?.Name) { subs.Add(s); }
+            }
+            foreach (var sub in subs) { Count(sub.SubmarineElement); }
+            string data = CharacterData(session);
+            if (data != null && File.Exists(data)) { Count(XDocument.Load(data).Root); }
+        }
+
+        /// <summary>Every &lt;Item&gt; under the element whose prefab vanilla would not find.</summary>
+        private static void Count(XElement root)
+        {
+            if (root == null) { return; }
+            foreach (var e in root.Descendants().Where(d => d.Name.LocalName.Equals("Item", StringComparison.OrdinalIgnoreCase)))
+            {
+                string name = (string)e.Attribute("name") ?? "", id = ((string)e.Attribute("identifier") ?? "").Trim();
+                if (name.Length == 0 && id.Length == 0) { continue; }
+                if (Known(name, id)) { continue; }
+                string key = id.Length > 0 ? id : name;
+                string owner = ModList.OwnerOf(key) ?? "不明";
+                byOwner[owner] = byOwner.TryGetValue(owner, out int n) ? n + 1 : 1;
+                byId[key] = byId.TryGetValue(key, out int m) ? m + 1 : 1;
+            }
+        }
+
+        /// <summary>
+        /// ItemPrefab.Find's rule without its error line (Ref R2: ItemPrefab.cs:1733 and :1187 @ v1.15.40.0, derived, modified): the
+        /// identifier (or "legacyitem_" + the name without spaces when there is none), else an alias equal to the lower-case
+        /// name, else an alias equal to the identifier.
+        /// </summary>
+        private static bool Known(string name, string id)
+        {
+            var identifier = id.Length > 0 ? id.ToIdentifier() : ("legacyitem_" + name.Replace(" ", "")).ToIdentifier();
+            if (ItemPrefab.Prefabs.ContainsKey(identifier)) { return true; }
+            string lower = name.ToLowerInvariant();
+            foreach (var p in ItemPrefab.Prefabs)
+            {
+                if (p.Aliases == null) { continue; }
+                if ((lower.Length > 0 && p.Aliases.Contains(lower)) || p.Aliases.Contains(identifier.Value)) { return true; }
+            }
+            return false;
+        }
+
+        /// <summary>The multiplayer character data file next to the save (null outside a multiplayer campaign).</summary>
+        private static string CharacterData(GameSession session)
+        {
+            if (session.Campaign is not MultiPlayerCampaign) { return null; }
+            string load = session.DataPath.LoadPath;
+            return string.IsNullOrEmpty(load) ? null : MultiPlayerCampaign.GetCharacterDataSavePath(load);
+        }
+
+        /// <summary>
+        /// Copies the save (and the character data file) to backups/ once per save and set of missing owners: the path written,
+        /// "" when that set was backed up before, null when there is no save file to copy.
+        /// </summary>
+        private static string Backup(GameSession session)
+        {
+            string save = session.DataPath.LoadPath;
+            if (string.IsNullOrEmpty(save) || !File.Exists(save)) { return null; }
+            Directory.CreateDirectory(Folder);
+            string stem = Path.GetFileNameWithoutExtension(save);
+            string key = stem + "|" + string.Join(",", byOwner.Keys.OrderBy(k => k, StringComparer.Ordinal));
+            string index = Path.Combine(Folder, "index.txt");
+            var done = File.Exists(index) ? File.ReadAllLines(index, Encoding.UTF8) : Array.Empty<string>();
+            if (done.Contains(key)) { return ""; }
+            string target = Path.Combine(Folder, $"{stem}_{DateTime.Now:yyyyMMdd_HHmmss}_{Unknown}items{Path.GetExtension(save)}");
+            File.Copy(save, target, overwrite: false);
+            string data = CharacterData(session);
+            if (data != null && File.Exists(data)) { File.Copy(data, Path.ChangeExtension(target, null) + "_CharacterData.xml", overwrite: false); }
+            File.AppendAllText(index, key + "\n", Encoding.UTF8);
+            return target;
+        }
+
+        /// <summary>A line when backups/ holds more than 1 GB (the host deletes old ones; CWP never does).</summary>
+        private static void WarnSize()
+        {
+            if (!Directory.Exists(Folder)) { return; }
+            long bytes = new DirectoryInfo(Folder).GetFiles().Sum(f => f.Length);
+            if (bytes > BackupLimit) { Log.Problem(LogArea.Safety, $"[CWP 模組安全] 備份資料夾已有 {bytes / (1024.0 * 1024 * 1024):0.0} GB：{Folder}（CWP 不會自己刪，請手動清掉舊的）", Microsoft.Xna.Framework.Color.Orange); }
+        }
+
+        /// <summary>cwp_items unknown: scans the current session now and lists the unknown items by identifier and owner.</summary>
+        internal static string Command()
+        {
+            var session = GameMain.GameSession;
+            if (session?.Campaign == null) { return "[CWP 模組安全] 不是戰役，沒有存檔可查"; }
+            Scan(session);
+            if (Unknown == 0) { return "[CWP 模組安全] 存檔裡的物品都有載入的模組"; }
+            var lines = byId.OrderByDescending(p => p.Value).Take(40).Select(p => $"  {p.Key} ×{p.Value}（{ModList.OwnerOf(p.Key) ?? "不明"}）");
+            return $"[CWP 模組安全] 存檔裡有 {Unknown} 件物品的模組沒載入：\n{string.Join("\n", lines)}";
+        }
     }
 }

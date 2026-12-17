@@ -95,6 +95,8 @@ namespace CrewWorkPriorities
             if (!ItemPrefab.Prefabs.TryGet(item, out var prefab)) { return ""; }
             if (MedicalCrafting.PlanText(item) is string plan)
             {
+                // 2.22.2 (snapshot): the plan is being worked out on the medic's beat; said as such, not as a plan.
+                if (plan == MedicalCrafting.PlanPending) { return plan; }
                 planned = true;
                 return $"{plan}（醫官有空就做）";
             }

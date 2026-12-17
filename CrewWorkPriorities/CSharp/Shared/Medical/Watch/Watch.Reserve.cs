@@ -92,7 +92,7 @@ namespace CrewWorkPriorities
         {
             keptTimes++;
             string name = ItemPrefab.Prefabs.TryGet(item, out var prefab) ? prefab.Name.Value : item.Value;
-            Log.Line($"[CWP 觀察] {name} 船上只剩 {aboard}，留給危急的人：{patient.Name} 的傷會自己好、不危急，先不用", Color.Yellow);
+            Log.Problem(LogArea.Medical, $"[CWP 觀察] {name} 船上只剩 {aboard}，留給危急的人：{patient.Name} 的傷會自己好、不危急，先不用", Color.Yellow);
             if (user == null || !Config.IsManagedBot(user) || !Speech.CanSpeak(user)) { return; }
             string who = user == patient ? "我" : patient.DisplayName;
             Speech.Say(user, Talk.Report, Topic.Medic, $"{name}只剩最後 {aboard} 個，先留給危急的人；{who}的傷不急，會自己好。", $"cwpreserve{item}", KeptSayEvery);

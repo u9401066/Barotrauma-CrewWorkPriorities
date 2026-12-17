@@ -179,7 +179,7 @@ namespace CrewWorkPriorities
             int slots = docks.Sum(d => d.GetComponent<ItemContainer>()?.Capacity ?? 0);
             string best = fullest == null ? "船上沒有別的電池" : $"最滿的是 {fullest.Name} {fullest.ConditionPercentage:0}% @ {Where(fullest)}";
             string dock = docks.Count == 0 ? "船上沒有能用的充電座（沒電或沒有）" : $"充電座 {docks.Count} 個、放著 {held}/{slots} 顆 → 等充電";
-            Log.Line($"[CWP 掃描器] 船上沒有充飽的電池可以裝進 {scanner.Name} @ {(scanner.GetRootInventoryOwner() is Character c ? c.Name : Where(scanner))}：{best}；{dock}（10 分鐘內不再說）", Color.Orange);
+            Log.Problem(LogArea.Medical, $"[CWP 掃描器] 船上沒有充飽的電池可以裝進 {scanner.Name} @ {(scanner.GetRootInventoryOwner() is Character c ? c.Name : Where(scanner))}：{best}；{dock}（10 分鐘內不再說）", Color.Orange);
         }
 
         /// <summary>
@@ -221,7 +221,7 @@ namespace CrewWorkPriorities
                 }
                 string state = spent == null ? "沒有電池" : $"剩 {spent.ConditionPercentage:0}%";
                 string why = !bot ? "（玩家）" : busy != null ? $"（醫官在忙：{busy}）" : $"（等了 {waiting:0} 秒沒人換）";
-                Log.Line($"[CWP 掃描器] {c.Name}{why} 的 {scanner.Name} {state} → 請有空的人（助手優先）送充飽的電池過去，到了原地裝上", Color.LightBlue);
+                Log.Detail(LogArea.Medical, $"[CWP 掃描器] {c.Name}{why} 的 {scanner.Name} {state} → 請有空的人（助手優先）送充飽的電池過去，到了原地裝上", Color.LightBlue);
             }
         }
 

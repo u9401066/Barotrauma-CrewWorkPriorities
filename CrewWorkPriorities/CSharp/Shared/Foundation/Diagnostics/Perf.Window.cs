@@ -66,16 +66,24 @@ namespace CrewWorkPriorities
             ascii = worst == null ? "none" : Ascii(worst.Name);
         }
 
+        /// <summary>Budget of one call of the world chain's slots (ms): SPEC §3.2's phase budget, reported, never enforced.</summary>
+        private const double WorldBudgetMs = 2.0;
+
+        /// <summary>The target share of server time (SPEC §3.6): under 1.5 %.</summary>
+        private const double TargetShare = 1.5;
+
         /// <summary>
-        /// The round report's perf line: the longest single call, its feature, its slowest part and the game time it happened
-        /// at, then the average; "還在暖機" for a round shorter than the warm-up.
+        /// The round report's perf line (2.22.2, SPEC §3.1 split): "效能：正式 平均每秒 X 毫秒（Y%）、自檢 Z 毫秒｜單次最長 A 毫秒
+        /// （「slot」，最慢的子項…，開局後第 t 秒）｜超過 8 毫秒 N 次｜每秒世界：情勢 最慢 B 毫秒、連鎖 最慢 C 毫秒（預算 2）、超預算 D 次｜
+        /// 目標 &lt;1.5%：達成/未達"; "還在暖機" for a round shorter than the warm-up. The slicer's phases and lazy count are 2.22.4.
         /// </summary>
         internal static string RoundLine()
         {
             if (!warm) { return "效能：回合太短，還在暖機（沒有量）"; }
             double now = Timing.TotalTime;
             var worst = slots.Values.Where(s => !s.Detail && !s.Diagnostic && s.Calls > 0).OrderByDescending(s => s.MaxTicks).FirstOrDefault();
-            var sb = new StringBuilder("效能：");
+            double share = Share(now);
+            var sb = new StringBuilder($"效能：正式 平均每秒 {share * 10.0:0.00} 毫秒（{share:0.00}%）、自檢 {DiagnosticShare(now) * 10.0:0.00} 毫秒｜");
             if (worst == null) { sb.Append("沒有計時的呼叫"); }
             else
             {
@@ -83,9 +91,39 @@ namespace CrewWorkPriorities
                 if (worst.MaxPart != null) { sb.Append($"，最慢的子項「{worst.MaxPart.Name}」 {worst.MaxPartTicks * msPerTick:0.0} 毫秒"); }
                 sb.Append($"，開局後第 {Math.Max(0.0, worst.MaxAt - roundAt):0} 秒）");
             }
-            long slow = slots.Values.Where(s => !s.Detail).Sum(s => s.Slow);
-            sb.Append($"｜平均每秒 {Share(now) * 10.0:0.00} 毫秒（{Share(now):0.00}%）｜超過 {SlowMs:0} 毫秒 {slow} 次");
+            sb.Append($"｜超過 {SlowMs:0} 毫秒 {SlowCalls()} 次");
+            var world = slots.Values.Where(s => s.Own).ToList();
+            if (world.Count > 0)
+            {
+                long over = world.Sum(s => s.OverBudget);
+                sb.Append($"｜每秒世界：{string.Join("、", world.Select(s => $"{WorldWord(s.Name)} 最慢 {s.MaxTicks * msPerTick:0.0} 毫秒"))}（預算 {WorldBudgetMs:0}）、超預算 {over} 次");
+            }
+            sb.Append($"｜目標 <{TargetShare:0.0}%：{(share < TargetShare ? "達成" : "未達")}");
             return sb.ToString();
+        }
+
+        /// <summary>"每秒世界：情勢" → "情勢".</summary>
+        private static string WorldWord(string name)
+        {
+            int colon = name.IndexOf('：');
+            return colon < 0 ? name : name.Substring(colon + 1);
+        }
+
+        /// <summary>The features' calls over 8 ms this round (diagnostic runs and parts left out).</summary>
+        private static long SlowCalls() => slots.Values.Where(s => !s.Detail && !s.Diagnostic).Sum(s => s.Slow);
+
+        /// <summary>
+        /// The ASCII fields the round's [CWP RESULT] line appends (2.22.2, SPEC §3.1): " perf_avg=1.23 perf_slow=3
+        /// phase_max=1.8 log_peak=240" (ms per second, calls over 8 ms, the world chain's slowest call in ms, the most printed
+        /// console lines in one minute). Empty before the warm-up ended (except log_peak).
+        /// </summary>
+        internal static string ResultFields()
+        {
+            string log = string.Format(CultureInfo.InvariantCulture, " log_peak={0}", LogConsole.PeakPerMinute);
+            if (!warm) { return log; }
+            double now = Timing.TotalTime;
+            double phase = slots.Values.Where(s => s.Own).Select(s => s.MaxTicks * msPerTick).DefaultIfEmpty(0.0).Max();
+            return string.Format(CultureInfo.InvariantCulture, " perf_avg={0:0.00} perf_slow={1} phase_max={2:0.0}{3}", Share(now) * 10.0, SlowCalls(), phase, log);
         }
 
         /// <summary>An ASCII id for a slot name ([CWP RESULT] must survive any console encoding).</summary>

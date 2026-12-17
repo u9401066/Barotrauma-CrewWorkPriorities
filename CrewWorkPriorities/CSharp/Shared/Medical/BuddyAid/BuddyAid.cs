@@ -140,7 +140,7 @@ namespace CrewWorkPriorities
                     airCooldown[patient] = now + NoneAboardCooldown;
                     // With our station: on no helper's side of the dock.
                     string where = HomeScope.Station == null ? "船上" : $"能去的人那邊（{string.Join("、", sideHas.Keys.Select(HomeScope.PlaceName))}）都";
-                    Log.Line($"[CWP 互助] {patient.Name} 需要{NeedName(need)}，但{where}沒有可用的（要有氧氣瓶；最近的是 {nearest.Name}）", Color.Orange);
+                    Log.Problem(LogArea.Medical, $"[CWP 互助] {patient.Name} 需要{NeedName(need)}，但{where}沒有可用的（要有氧氣瓶；最近的是 {nearest.Name}）", Color.Orange);
                     continue;
                 }
                 if (helper?.AIController is not HumanAIController ai) { continue; }
@@ -181,7 +181,7 @@ namespace CrewWorkPriorities
                 if (!SelfRescue.SafeToOpen(door, SelfRescue.OutOfAir(stuck)))
                 {
                     requests.Remove(stuck);
-                    Log.Line($"[CWP 互助] {stuck.Name} 卡在 {SelfRescue.Name(door)}，但打開會讓水灌進較乾的艙房 → 不幫開", Color.Orange);
+                    Log.Problem(LogArea.Medical, $"[CWP 互助] {stuck.Name} 卡在 {SelfRescue.Name(door)}，但打開會讓水灌進較乾的艙房 → 不幫開", Color.Orange);
                     continue;
                 }
                 float priority = DoorPriority(stuck);
@@ -193,7 +193,7 @@ namespace CrewWorkPriorities
                 doorJobs[stuck] = new Job { Helper = helper, Objective = objective, LastCurrent = now };
                 Claim(doorJobs, stuck, $"幫開門@{stuck.Name}");
                 Speech.Say(helper, Talk.Report, Topic.Buddy, $"{stuck.Name}，等一下，我去另一邊幫你開{door.Item.Name}！", "cwpbuddydoor", 60f);
-                Log.Line($"[CWP 互助] {stuck.Name} 卡在 {SelfRescue.Name(door)} → {helper.Name} 去另一側（{side.DisplayName.Value}）按開關", Color.LightBlue);
+                Log.Detail(LogArea.Medical, $"[CWP 互助] {stuck.Name} 卡在 {SelfRescue.Name(door)} → {helper.Name} 去另一側（{side.DisplayName.Value}）按開關", Color.LightBlue);
             }
         }
 
@@ -243,7 +243,7 @@ namespace CrewWorkPriorities
                 job.Objective.Abandon = true;
                 // Only a real failure waits; pulled away or a changed need picks again right away.
                 airCooldown[pair.Key] = now + (failed ? FailCooldown : ReassignDelay);
-                if (pulled) { Log.Line($"[CWP 互助] {job.Helper.Name} 被更急的事拉走或無法行動 → 換人幫 {pair.Key.Name}", Color.LightBlue); }
+                if (pulled) { Log.Detail(LogArea.Medical, $"[CWP 互助] {job.Helper.Name} 被更急的事拉走或無法行動 → 換人幫 {pair.Key.Name}", Color.LightBlue); }
             }
         }
 

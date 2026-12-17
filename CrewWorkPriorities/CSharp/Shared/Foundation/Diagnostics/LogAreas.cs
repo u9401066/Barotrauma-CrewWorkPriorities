@@ -1,5 +1,8 @@
-// contract 2.22.2 C0 (SPEC-2.22.2-ADDENDUM §9.1): the area list and the tag table's skeleton. Owner after fan-out: K1 (fills
-// the table with every existing [CWP <tag>], about 75, and the KeyTags; cwp_log and <Logging detail> name these areas).
+// 2.22.2 (K1, SPEC-2.22.2-ADDENDUM §9.1): the area list and the table from every [CWP <tag>] CWP prints to its area, plus
+// the key tags whose lines print by default. cwp_log and <Logging detail> name these areas (English or the Chinese word).
+using System;
+using System.Collections.Generic;
+
 namespace CrewWorkPriorities
 {
     /// <summary>Which part of CWP a console line belongs to (cwp_log &lt;area&gt; opens or closes its detail).</summary>
@@ -25,17 +28,108 @@ namespace CrewWorkPriorities
         Safety,
         /// <summary>Round reports, the audit, the self-check.</summary>
         Report,
-        /// <summary>Anything not mapped yet.</summary>
+        /// <summary>Anything not mapped.</summary>
         Other,
     }
 
-    /// <summary>The table from a line's [CWP &lt;tag&gt;] to its <see cref="LogArea"/> (C0: the skeleton; K1 fills it).</summary>
+    /// <summary>The table from a line's [CWP &lt;tag&gt;] to its <see cref="LogArea"/>, and the key tags (printed by default).</summary>
     internal static class LogAreas
     {
-        /// <summary>The area of a console line by its tag ("[CWP 損管] …" → Damage); C0 answers Other for every line.</summary>
-        public static LogArea Of(string line) => LogArea.Other;
+        /// <summary>Every tag CWP prints (grep "[CWP " at 2.22.2) and its area; a tag not listed is Other.</summary>
+        private static readonly Dictionary<string, LogArea> tags = Build();
 
-        /// <summary>The line's tag is one of the key tags (回合, RESULT, 自檢 summary, 相容 summary, 模組安全, 設定): C0 answers false.</summary>
-        public static bool IsKeyTag(string line) => false;
+        /// <summary>
+        /// Lines whose tag is here print by default (Key): the round's lines and RESULT, the self-check's summary, the
+        /// compatibility summaries, mod safety, settings and integrations (§9.1), and the periodic perf line.
+        /// </summary>
+        private static readonly HashSet<string> keyTags = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "回合", "RESULT", "自檢", "相容", "模組安全", "設定", "整合", "效能",
+        };
+
+        /// <summary>The words cwp_log and &lt;Logging detail&gt; accept for each area (English, then Chinese).</summary>
+        private static readonly (LogArea Area, string English, string Chinese)[] names =
+        {
+            (LogArea.Board, "board", "工作板"), (LogArea.Damage, "damage", "損管"), (LogArea.Medical, "medical", "醫療"),
+            (LogArea.Combat, "combat", "戰鬥"), (LogArea.Logistics, "logistics", "物資"), (LogArea.Home, "home", "母港"),
+            (LogArea.Movement, "movement", "移動"), (LogArea.Comms, "comms", "通訊"), (LogArea.Safety, "safety", "安全"),
+            (LogArea.Report, "report", "報告"), (LogArea.Other, "other", "其他"),
+        };
+
+        /// <summary>Every area with its two names, in order (for cwp_log's listing).</summary>
+        internal static IReadOnlyList<(LogArea Area, string English, string Chinese)> Names => names;
+
+        private static Dictionary<string, LogArea> Build()
+        {
+            var t = new Dictionary<string, LogArea>(StringComparer.Ordinal);
+            void Put(LogArea area, params string[] list) { foreach (var s in list) { t[s] = area; } }
+            Put(LogArea.Board, "工作板", "心智", "性格", "交班", "人手", "名冊", "狀態", "事故", "矩陣", "協作", "執行器", "工作");
+            Put(LogArea.Damage, "損管", "火場", "燃料", "熔毀", "船外焊補", "滅火器", "關門", "火災", "反應爐");
+            Put(LogArea.Medical, "醫療", "手術", "病床", "互助", "急救", "血庫", "出艙救援", "乘客", "防疫", "傷兵", "醫療回報",
+                "手術台", "掃描器", "巡房", "生命徵象", "觀察", "禁用", "後排救護", "用藥", "自我治療", "傷勢", "缺藥");
+            Put(LogArea.Combat, "射界", "常備", "協同", "友傷", "射線", "救援戰", "射擊", "受傷", "擊殺", "增援", "水密門", "敵船", "登艦", "拖出");
+            Put(LogArea.Logistics, "回收", "收納", "充電", "彈藥庫存", "裝備", "戰備", "潛水裝", "地板", "換裝", "攜帶", "借用", "庫存",
+                "裝置", "搬運", "口袋", "換燃料", "保養", "製造", "整備", "出航檢查", "物品", "打撈");
+            Put(LogArea.Home, "哨站", "母港", "玩家要求");
+            Put(LogArea.Movement, "艙門", "回船", "掌舵", "自救", "卡住", "陪同", "助推器", "探索", "查看", "危害", "危險迴避");
+            Put(LogArea.Comms, "對話", "感知", "線索", "船況", "通報", "台詞");
+            Put(LogArea.Safety, "相容", "整合", "模組安全", "設定", "例外");
+            Put(LogArea.Report, "回合", "RESULT", "自檢", "效能", "稽核", "追蹤", "測試", "事件", "紀錄");
+            return t;
+        }
+
+        /// <summary>The tag of a CWP line ("[CWP 損管] …" → "損管"); null when the line has none ("[CWP] …" included).</summary>
+        internal static string TagOf(string line)
+        {
+            if (string.IsNullOrEmpty(line)) { return null; }
+            int start = line.IndexOf("[CWP ", StringComparison.Ordinal);
+            if (start < 0 || start > 8) { return null; }
+            start += 5;
+            int end = line.IndexOf(']', start);
+            if (end <= start || end - start > 12) { return null; }
+            return line.Substring(start, end - start).Trim();
+        }
+
+        /// <summary>The area of a console line by its tag ("[CWP 損管] …" → Damage); Other when the tag is unknown.</summary>
+        public static LogArea Of(string line)
+        {
+            string tag = TagOf(line);
+            return tag != null && tags.TryGetValue(tag, out var area) ? area : LogArea.Other;
+        }
+
+        /// <summary>
+        /// The line's tag is a key tag, or it is a bare "[CWP] …" line (the plugin's own load and command lines): printed by
+        /// default.
+        /// </summary>
+        public static bool IsKeyTag(string line)
+        {
+            if (string.IsNullOrEmpty(line)) { return false; }
+            if (line.StartsWith("[CWP]", StringComparison.Ordinal)) { return true; }
+            string tag = TagOf(line);
+            return tag != null && keyTags.Contains(tag);
+        }
+
+        /// <summary>An area by its English or Chinese name, ignoring case; false for an unknown word.</summary>
+        internal static bool TryParse(string word, out LogArea area)
+        {
+            area = LogArea.Other;
+            if (string.IsNullOrWhiteSpace(word)) { return false; }
+            word = word.Trim();
+            foreach (var n in names)
+            {
+                if (string.Equals(n.English, word, StringComparison.OrdinalIgnoreCase) || n.Chinese == word) { area = n.Area; return true; }
+            }
+            return false;
+        }
+
+        /// <summary>The English name of an area (the word settings.xml and cwp_log write).</summary>
+        internal static string NameOf(LogArea area)
+        {
+            foreach (var n in names)
+            {
+                if (n.Area == area) { return n.English; }
+            }
+            return area.ToString().ToLowerInvariant();
+        }
     }
 }

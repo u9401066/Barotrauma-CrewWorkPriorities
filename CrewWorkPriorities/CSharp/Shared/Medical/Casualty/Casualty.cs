@@ -172,7 +172,7 @@ namespace CrewWorkPriorities
                 if (!state.Retreated)
                 {
                     state.Retreated = true;
-                    Log.Line($"[CWP 傷兵] {c.Name} 不再和 {combat.Enemy.DisplayName} 纏鬥 → 撤退", Color.Orange);
+                    Log.Problem(LogArea.Medical, $"[CWP 傷兵] {c.Name} 不再和 {combat.Enemy.DisplayName} 纏鬥 → 撤退", Color.Orange);
                 }
             }
 
@@ -209,7 +209,7 @@ namespace CrewWorkPriorities
             states.Remove(c);
             EndSeek(c, why);
             if (state.Seek != null && manager != null) { manager.Objectives.Remove(state.Seek); }
-            if (why != null) { Log.Line($"[CWP 傷兵] {c.Name}：{why}", Color.LightGreen); }
+            if (why != null) { Log.Detail(LogArea.Medical, $"[CWP 傷兵] {c.Name}：{why}", Color.LightGreen); }
         }
 
         /// <summary>

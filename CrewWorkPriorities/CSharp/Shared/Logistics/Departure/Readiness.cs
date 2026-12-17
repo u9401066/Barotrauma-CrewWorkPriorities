@@ -148,10 +148,12 @@ namespace CrewWorkPriorities
             reports = 0;
             lastText = null;
             cachedProblems = null;
+            ResetSteps();
         }
 
         public static void Update()
         {
+            Step();
             if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority) { return; }
             double now = Timing.TotalTime;
             if (now < nextUpdate) { return; }
@@ -165,8 +167,11 @@ namespace CrewWorkPriorities
             }
             if (now - WorldState.RoundStart < Settings.Delay || reports >= MaxReports) { return; }
             if (!Due(now, reports, lastReport, nextCheck)) { return; }
+            // 2.22.2 (snapshot): built one requirement per frame; reported on a later beat once it is done.
+            List<string> list = null;
+            if (ItemScan.Snapshot && !Fresh(UpdateInterval, out list)) { return; }
             // The fuel is always said (how long it lasts), but only a shortage makes the list differ from the last report.
-            var problems = Check(out _).Where(p => !p.StartsWith(FuelPrefix)).ToList();
+            var problems = (list ?? Check(out _)).Where(p => !p.StartsWith(FuelPrefix)).ToList();
             var fuel = ReactorFuel.FuelOutlook();
             bool lowFuel = ReactorFuel.IsLow(fuel);
             string text = problems.Count == 0 ? "都齊了" : string.Join("；", problems);
@@ -204,6 +209,8 @@ namespace CrewWorkPriorities
         /// <summary>What's short right now (the departure check away from an outpost); worked out at most every 10 s.</summary>
         internal static List<string> Problems()
         {
+            // 2.22.2 (snapshot): the stepped list (Readiness.Steps.cs), the last one while a new one is being built.
+            if (ItemScan.Snapshot) { return Fresh(ProblemsCache, out var fresh) ? fresh : cachedProblems?.ToList() ?? new List<string>(); }
             double now = Timing.TotalTime;
             if (cachedProblems == null || now - cachedAt > ProblemsCache || now < cachedAt)
             {
@@ -218,16 +225,27 @@ namespace CrewWorkPriorities
         {
             var problems = new List<string>();
             all = new List<string>();
-            var mainSub = Submarine.MainSub;
+            foreach (var _ in Build(problems, all)) { }
+            return problems;
+        }
+
+        /// <summary>
+        /// The list, one requirement per step (2.22.2 §25: the departure check's single call of 102 ms): <see cref="Check"/>
+        /// runs every step at once, the departure check one step per frame (Readiness.Steps.cs).
+        /// </summary>
+        private static IEnumerable<int> Build(List<string> problems, List<string> all)
+        {
             int crew = Character.CharacterList.Count(c => c.OnOurTeam() && c.IsHuman && !c.IsDead);
 
             // Fuel: the reactors and the usable spares together, and how long that lasts (always said, see Report).
             var fuel = ReactorFuel.FuelOutlook();
             all.Add(ReactorFuel.OutlookText(fuel));
             if (ReactorFuel.IsLow(fuel)) { problems.Add($"{ReactorFuel.OutlookText(fuel)}（太少）"); }
+            yield return 0;
 
             // The stock list.
-            var stock = Item.ItemList.Where(Countable).ToList();
+            var stock = ItemScan.World.Where(Countable).ToList();
+            yield return 0;
             foreach (var need in Settings.Needs)
             {
                 int want = need.Min < 0 ? crew : need.Min;
@@ -238,6 +256,7 @@ namespace CrewWorkPriorities
                 string kinds = string.Join("、", matching.GroupBy(i => i.Name).OrderByDescending(g => g.Count()).Take(4).Select(g => $"{g.Key} {g.Count()}"));
                 all.Add($"{need.Label} {have}/{want}{(kinds.Length > 0 ? $"（{kinds}）" : "")}");
                 if (have < want) { problems.Add($"{need.Label} {have}/{want}"); }
+                yield return 0;
             }
 
             // The medical kit for the installed medical mods (medical.xml), each with its own need (saline 4, the blood
@@ -257,6 +276,7 @@ namespace CrewWorkPriorities
                 string standInText = standIn is { } s ? $"（可用 {s.Name} {s.Aboard} 代替）" : "";
                 all.Add($"醫療：{k.Name} {have}/{want}{wornText}{standInText}（{k.For}）{(have < want ? $"｜{k.How}" : "")}");
                 if (standIn == null && MedicalKnowledge.KitMissing(have, worn.Count, want)) { kitShort.Add(have > 0 ? $"{k.Name}（都穿在 {wearers} 身上）" : $"{k.Name}（{k.How}）"); }
+                yield return 0;
             }
             if (kitShort.Count > 0) { problems.Add($"醫療用品一個都沒有：{string.Join("、", kitShort.Take(5))}{(kitShort.Count > 5 ? $" 等 {kitShort.Count} 種" : "")}"); }
             // The blood bank (Neurotrauma): how much blood for whom, and its real gaps.
@@ -265,6 +285,7 @@ namespace CrewWorkPriorities
                 all.Add(bank);
                 problems.AddRange(bankShort);
             }
+            yield return 0;
 
             // Turret ammo and what the loadouts couldn't find.
             if (AmmoStock.ShortageText is string ammo)
@@ -272,6 +293,7 @@ namespace CrewWorkPriorities
                 all.Add($"砲彈：{ammo}");
                 problems.Add($"砲彈：{ammo}");
             }
+            yield return 0;
             var missing = Loadout.MissingSupplies();
             if (missing.Count > 0)
             {
@@ -279,6 +301,7 @@ namespace CrewWorkPriorities
                 all.Add(line);
                 problems.Add(line);
             }
+            yield return 0;
 
             // Repairs left.
             var broken = Item.RepairableItems
@@ -290,6 +313,7 @@ namespace CrewWorkPriorities
                 all.Add(line);
                 problems.Add(line);
             }
+            yield return 0;
             // Our own station (Home & Harbor): its machines and spares (said when they won't last until the next visit), its
             // open repairs (information only) and what it holds that the sub lacks (a suggestion). Never counted as aboard.
             foreach (var (line, problem) in Refuel.ReadinessLines())
@@ -297,6 +321,7 @@ namespace CrewWorkPriorities
                 all.Add(line);
                 if (problem) { problems.Add(line); }
             }
+            yield return 0;
             // 2.22.1 (<HomeFixes departure>): docked at home, what home can't fill, and what the home loop is still filling.
             foreach (var (line, problem) in HomeLines())
             {
@@ -308,7 +333,6 @@ namespace CrewWorkPriorities
                 all.Add($"船殼破洞 {DamageControl.Breaches} 個");
                 problems.Add($"船殼破洞 {DamageControl.Breaches} 個");
             }
-            return problems;
         }
 
         /// <summary>

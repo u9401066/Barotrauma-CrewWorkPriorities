@@ -19,7 +19,12 @@ namespace CrewWorkPriorities
     internal static partial class Perf
     {
         /// <summary>The module: its round reset.</summary>
-        internal static Module Register() => new Module("效能") { Reset = Reset };
+        internal static Module Register() => new Module("效能")
+        {
+            Reset = Reset,
+            // 2.22.2 (K1, §9.1): the console's <Logging detail="…"> setting lives with the perf module (no module of its own).
+            Sections = new[] { LogConsole.Section },
+        };
 
         /// <summary>One timed feature (or a part of one).</summary>
         internal sealed class Slot
@@ -35,6 +40,18 @@ namespace CrewWorkPriorities
             /// and its time is taken out of the call it runs inside (it would otherwise be every round's perf_max).
             /// </summary>
             public bool Diagnostic;
+            /// <summary>
+            /// 2.22.2 (K1, SPEC §3.1 M1): a slot of its own that is not charged to the call it runs inside (the per-second world
+            /// chain inside whichever feature asked WorldState.Refresh first): it counts in the totals as a feature, and its time
+            /// is taken out of the enclosing call like a diagnostic run's.
+            /// </summary>
+            public bool Own;
+            /// <summary>2.22.2 (K1, SPEC §3.1 M2): a sampled slot (1 call in 16 measured, see Perf.Sample.cs) and its call counter.</summary>
+            public bool Sampled;
+            /// <summary>Calls seen by a sampled slot (measured or not).</summary>
+            public long Seen;
+            /// <summary>An own slot's calls over the world chain's 2 ms budget (reported in the round line).</summary>
+            public long OverBudget;
             /// <summary>Game seconds of the longest call.</summary>
             public double MaxAt;
             /// <summary>The slowest part inside the longest call (null: none timed), and its time.</summary>
@@ -93,7 +110,10 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool Warm => warm;
 
-        /// <summary>The ring's marker for diagnostic time a call took out and its enclosing calls leave out too (never listed).</summary>
+        /// <summary>
+        /// The ring's marker for time a call took out and its enclosing calls leave out too (never listed): a diagnostic run's,
+        /// and since 2.22.2 an own slot's (the world chain).
+        /// </summary>
         private static readonly Slot diagnosticMark = new Slot("（診斷）") { Diagnostic = true };
 
         /// <summary>The priority patch's time.</summary>
@@ -119,6 +139,14 @@ namespace CrewWorkPriorities
             return slot;
         }
 
+        /// <summary>An own slot (2.22.2, SPEC §3.1 M1): a feature of its own, not charged to the call it runs inside.</summary>
+        internal static Slot Own(string name)
+        {
+            var slot = Of(name);
+            slot.Own = true;
+            return slot;
+        }
+
         /// <summary>The slot of this name (made on first use).</summary>
         internal static Slot Of(string name)
         {
@@ -134,6 +162,8 @@ namespace CrewWorkPriorities
             nextReport = 0;
             roundAt = Timing.TotalTime;
             Clear();
+            // 2.22.2 (K1, §9.1): the console's round counters start with the round too.
+            LogConsole.ResetRound();
         }
 
         /// <summary>Zeroes every slot and the window.</summary>
@@ -141,7 +171,7 @@ namespace CrewWorkPriorities
         {
             foreach (var slot in slots.Values)
             {
-                slot.Ticks = slot.MaxTicks = slot.Calls = slot.Slow = 0;
+                slot.Ticks = slot.MaxTicks = slot.Calls = slot.Slow = slot.Seen = slot.OverBudget = 0;
                 slot.MaxAt = 0;
                 slot.MaxPart = slot.WindowPart = null;
                 slot.MaxPartTicks = slot.WindowTicks0 = slot.WindowSlow0 = slot.WindowMax = slot.WindowPartTicks = 0;
@@ -177,7 +207,7 @@ namespace CrewWorkPriorities
                 return;
             }
             Slot part = null;
-            long partTicks = 0, diagnostic = 0;
+            long partTicks = 0, diagnostic = 0, nested = 0;
             while (ringCount > 0)
             {
                 int i = (ringHead - 1 + PendingCap) % PendingCap;
@@ -185,15 +215,20 @@ namespace CrewWorkPriorities
                 // A diagnostic run inside this call isn't this feature's time (the live check run from the board's tick).
                 if (ringSlot[i] != null && ringSlot[i].Diagnostic) { diagnostic += ringTook[i]; }
                 else if (ringTook[i] > partTicks) { part = ringSlot[i]; partTicks = ringTook[i]; }
+                // An own slot doesn't count the features timed inside it (the board's tick in the world chain): they count themselves.
+                if (slot.Own && ringSlot[i] != null && !ringSlot[i].Diagnostic && !ringSlot[i].Detail) { nested += ringTook[i]; }
                 ringSlot[i] = null;
                 ringHead = i;
                 ringCount--;
             }
             took = Math.Max(0L, took - diagnostic);
-            partTicks = Math.Min(partTicks, took);
+            long whole = took;
+            took = Math.Max(0L, took - nested);
+            partTicks = Math.Min(partTicks, whole);
             slot.Ticks += took;
             slot.Calls++;
             if (!slot.Diagnostic && took * msPerTick >= SlowMs) { slot.Slow++; }
+            if (slot.Own && took * msPerTick > WorldBudgetMs) { slot.OverBudget++; }
             // The diagnostic time goes on up: the calls enclosing this one leave it out too.
             if (diagnostic > 0) { Push(diagnosticMark, diagnostic, end); }
             if (took > slot.MaxTicks)
@@ -209,6 +244,8 @@ namespace CrewWorkPriorities
                 slot.WindowPart = part;
                 slot.WindowPartTicks = partTicks;
             }
+            // An own slot (the world chain) is not its caller's time: taken out of the enclosing call like a diagnostic run.
+            if (slot.Own) { Push(diagnosticMark, whole, end); return; }
             // A feature's call inside another's (the board's tick inside a feature's refresh) is that one's sub-part.
             Push(slot, took, end);
         }
@@ -264,9 +301,16 @@ namespace CrewWorkPriorities
             StartWindow(now);
         }
 
-        /// <summary>Percent of real time spent since <see cref="since"/> (100 = one whole core).</summary>
+        /// <summary>
+        /// Percent of real time spent since <see cref="since"/> (100 = one whole core) by the features; 2.22.2 (SPEC §3.1 M3):
+        /// the diagnostic runs (the live check) are left out and reported on their own (<see cref="DiagnosticShare"/>).
+        /// </summary>
         private static double Share(double now) =>
-            double.IsNaN(since) || now - since < 1.0 ? 0.0 : slots.Values.Where(s => !s.Detail).Sum(s => s.Ticks) * msPerTick / ((now - since) * 1000.0) * 100.0;
+            double.IsNaN(since) || now - since < 1.0 ? 0.0 : slots.Values.Where(s => !s.Detail && !s.Diagnostic).Sum(s => s.Ticks) * msPerTick / ((now - since) * 1000.0) * 100.0;
+
+        /// <summary>The diagnostic runs' share of real time since <see cref="since"/> (the live check; not in <see cref="Share"/>).</summary>
+        private static double DiagnosticShare(double now) =>
+            double.IsNaN(since) || now - since < 1.0 ? 0.0 : slots.Values.Where(s => s.Diagnostic).Sum(s => s.Ticks) * msPerTick / ((now - since) * 1000.0) * 100.0;
 
         /// <summary>cwp_status's line.</summary>
         public static string Summary()
