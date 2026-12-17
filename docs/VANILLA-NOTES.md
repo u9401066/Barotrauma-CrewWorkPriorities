@@ -193,6 +193,20 @@ To read a class yourself: `ilspycmd -t Barotrauma.AIObjectiveGoTo DedicatedServe
   another when the enemy is more than 3 m away, so a weak melee weapon helps only up close.
 - **A Team2 human in our sub isn't friendly.** `SpotEnemies` / `ReportProblems` add a combat on sight (Offensive or
   Defensive for every visible intruder when no combat runs).
+- **`Submarine.MainSubs[1]` isn't only PvP** (1.15.40). `SubmarineEncounterMission` sets `Submarine.AnotherMainSub`
+  (= `MainSubs[1]`) to its enemy sub when the slot is free, so "a second main sub" also means an enemy-sub mission. PvP is
+  the game mode (`PvPMode`, internal; its preset `GameModePreset.PvP`). 2.22.0.1 (`<CombatFixes encounterteam>`).
+- **A wall section stops a projectile until it is destroyed** (1.15.40). `Structure.SectionBodyDisabled` is
+  `damage >= MaxHealth`; `UpdateSections` builds a collision body for every other section, so a leaking section (a gap
+  from 10 % damage, `SectionIsLeaking`, open up to 0.75) still blocks shots. A projectile that touches the sub's body
+  looks for a wall or item body at that point (`Projectile.ShouldIgnoreSubmarineCollision`) and flies on only where
+  there is none: through a fully destroyed section, or outside the hull. The coilgun bolt removes itself on impact.
+- **A suited bot's find safety may path outside.** `AIObjectiveFindSafety` gives its go-to `AllowGoingOutside` when the
+  bot is protected from pressure (or in an airlock); every other go-to keeps inside nodes only when it starts inside.
+  On 12-17 two welders took that way out and were shot by an enemy sub; 2.22.0.1 (`<CombatFixes stayinside>`) refuses
+  outside nodes while an armed hostile craft is near.
+- **Vanilla welds a hull breach from inside.** `AIObjectiveFixLeak`'s go-to ends on a waypoint in a room linked to the
+  gap and requires the bot to be in such a room; only CWP's `AIObjectiveOutsideWeld` goes out.
 - **Vanilla's own check before a shot is one ray** (`AIObjectiveCombat.Attack`): from the weapon to the enemy's position,
   against friendly limbs, once the barrel points within 45° (plus the bot's inaccuracy) of the enemy. Nothing limits how
   many bots fire at one enemy, in whatever room. CWP's close combat tests the real cone and lets only a few fire at one

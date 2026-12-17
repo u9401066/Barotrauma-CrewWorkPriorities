@@ -13,4 +13,6 @@
   <cwpline.ship.pressure.room.now>[room]已经是致命水压了，没穿潜水服的快出来！</cwpline.ship.pressure.room.now>
   <cwpline.ship.casualty.stranded>我过不去[medic]那边，谁来帮我一下！</cwpline.ship.casualty.stranded>
   <cwpline.ship.casualty.stranded.anyone>我过不去医疗舱那边，谁来帮我一下！</cwpline.ship.casualty.stranded.anyone>
+  <cwpline.ship.stayinside.back>敌船在开火，我先回船内！</cwpline.ship.stayinside.back>
+  <cwpline.ship.playersuit.fetch>[player]，你没有潜水服，我去拿一件给你！</cwpline.ship.playersuit.fetch>
 </infotexts>

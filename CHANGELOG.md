@@ -4,6 +4,47 @@ All notable changes. Versions before 2.6.0 targeted Barotrauma 1.13; from 2.6.0 
 plugin. The in-game documentation (`priorities.xml`, Traditional Chinese) has the full notes per version.
 [繁體中文](CHANGELOG.zh-TW.md)
 
+## [2.22.0.1] - 2026-12-17
+
+Hotfix from the 12-17 game (an enemy-submarine mission). Every change has its own switch (false = 2.22.0), all on by
+default, and `cwp_board legacy` still puts the whole round back to 2.20.7.
+
+**Tested: static checks only.** Nothing in 2.22.0.1 has run in the game or on a test server; it was reasoned from the
+12-17 server log and the decompiled vanilla code. check-all: four builds against game 1.15.40.0 and LuaCs 1.0.125, the
+binding check, 117 patches on 90 methods all found, structure, lint, XML, the digest self-test.
+
+### Fixed
+- **The enemy submarine's crew counted as ours.** CWP treated "a second main sub" as PvP and then counted both teams as
+  its crew. But an enemy-submarine mission also fills that slot (vanilla `SubmarineEncounterMission` sets
+  `Submarine.AnotherMainSub`), so on 12-17 CWP handed the enemy crew sidearms, sorted their pockets, gated their turret
+  fire, treated them as patients and never counted them or their sub as a threat (the round-start self check said so:
+  「近身協同（Team2）…被當成船員」). Now both teams count as ours only in a real PvP round. Switch:
+  `<CombatFixes encounterteam>`.
+- **Nobody goes outside while an armed enemy sub is near.** Two welders were shot dead outside the hull by the enemy
+  coilgun. Vanilla welds hull breaches from inside; they got out through vanilla's find safety, which lets a bot in a
+  diving suit take a path through the outside. Now, while a hostile craft with a working turret is within `stayrange`
+  (80 m), or our crew was shot from a hostile craft in the last `stayhold` (30) seconds, no bot path leaves the hull,
+  bots already outside are called back in (「敵船在開火，我先回船內！」), and CWP's outside welding waits. Exempt: a
+  player's escort order, an outside rescue of a downed crewmate, and a bot cutting its way back in. The console says when
+  the window opens and closes ([CWP 不出艙]). Switches: `<CombatFixes stayinside stayrange stayhold>`.
+- **Giving up good gear no longer leaves the giver much worse off.** On 12-17 a bot took off its Combat Engineer suit for
+  a crewmate and ended up in a cook's outfit (rating 19.8 → 2.8). Now a bot yields an item only if what it changes into
+  is about as good (it loses at most 25 % or two margins), or, when it isn't front line, if the other gains at least
+  twice what it loses. It also doesn't yield an item that would then be kept for a front-line fighter (who on 12-17
+  never took it), and others don't count an item kept for a fighter as theirs. The console says why
+  (「X 不把 … 讓給 Y：…（fairyield）」). Switch: `<GearFixes fairyield>`.
+- **A bot brings a diving suit to a player who has none.** On 12-17 the captain died of pressure without a suit; the
+  buddy-aid errand only started once the room was already lethal and found no suit with a tank. Now, when a conscious
+  player on our sub has no diving suit worn or carried and their room is lethal or will be within `playersuitahead`
+  (120) seconds, the nearest free bot fetches a suit, puts an oxygen tank in it if it has none, and gives it to the
+  player (into their inventory, else at their feet). One bot per player, through the usual buddy-aid errand; it never
+  takes a suit from anyone. Radio: 「[player]，你沒有潛水衣，我去拿一件給你！」. Switches:
+  `<ShipFixes playersuit playersuitahead>`.
+
+### Not changed, noted
+- An intact or damaged wall section stops projectiles until it is fully destroyed (see
+  [VANILLA-NOTES](docs/VANILLA-NOTES.md)); the welders were hit while outside.
+
 ## [2.22.0] - 2026-12-17
 
 The first step of the 2.22 whole-ship design ([design](docs/design/2.22-DESIGN.zh-TW.md), Traditional Chinese): "the

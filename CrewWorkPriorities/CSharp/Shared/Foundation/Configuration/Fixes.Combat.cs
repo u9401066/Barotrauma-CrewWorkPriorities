@@ -36,5 +36,21 @@ namespace CrewWorkPriorities
         public static readonly Switch Retarget = Add("CombatFixes", "retarget", true, "射手滿了改打別隻");
         /// <summary>holdsee: a shot vanilla itself holds (a crewmate on its ray) counts as a hold, so the rules above see it.</summary>
         public static readonly Switch HoldSee = Add("CombatFixes", "holdsee", true, "原版擋槍也算停火");
+        /// <summary>
+        /// encounterteam (2.22.0.1): both player teams count as ours only in a PvP round. Vanilla's enemy-sub missions put
+        /// their sub in Submarine.MainSubs[1] too (SubmarineEncounterMission sets AnotherMainSub), so off (2.22.0) their Team2
+        /// crew was taken for ours: armed, treated, never a threat.
+        /// </summary>
+        public static readonly Switch EncounterTeam = Add("CombatFixes", "encounterteam", true, "敵船任務的船員是敵人");
+        /// <summary>
+        /// stayinside (2.22.0.1): while an armed hostile craft is within stayrange or hit one of us lately, no bot at home
+        /// leaves the hull for work that isn't life-critical (its path finder may not step outside; outside welding waits),
+        /// and a bot already outside comes back in. Exempt: a player's order, an outside rescue, a bot cutting its way in.
+        /// </summary>
+        public static readonly Switch StayInside = Add("CombatFixes", "stayinside", true, "敵船開火不出艙");
+        /// <summary>stayrange: an armed hostile craft whose hull is this close to ours (m, 10-300) holds the crew inside.</summary>
+        public static readonly Number StayRange = AddNumber("CombatFixes", "stayrange", 80f, 10f, 300f);
+        /// <summary>stayhold: seconds the hold lasts after the last sign of the craft (in range, or a hit on one of us from it).</summary>
+        public static readonly Number StayHold = AddNumber("CombatFixes", "stayhold", 30f, 5f, 300f);
     }
 }

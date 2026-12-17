@@ -26,6 +26,8 @@ namespace CrewWorkPriorities
             if (downed && c.IsBot && !Config.IsManagedBot(c) && !Passengers.AirFor(c)) { return Need.None; }
             bool noAir = c.AnimController.HeadInWater || hull.OxygenPercentage < LowAir;
             bool lethal = hull.LethalPressure > 0f;
+            // 2.22.0.1 (<ShipFixes playersuit>): a player without a suit gets one before the room turns deadly.
+            if (!downed && EarlySuit(c, hull)) { return Need.Suit; }
             if (DivingGear.WornDivingGear(c, out float level) != null)
             {
                 // A player still breathing fine, or with a full spare, swaps the tank himself.
@@ -39,6 +41,35 @@ namespace CrewWorkPriorities
             return lethal ? Need.Suit : Need.Mask;
         }
 
+        /// <summary>
+        /// 2.22.0.1 (&lt;ShipFixes playersuit&gt;): a conscious player of ours at home, with no diving suit worn or carried (a
+        /// mask doesn't count), in a room that is deadly or turns deadly within playersuitahead seconds by the suit run's
+        /// clock (<see cref="SoonDeadly"/>). On 12-17 the captain died of pressure 2 s after buddy aid first looked (it
+        /// waited until he was out of breath in a deadly room) and found no suit with a tank left.
+        /// </summary>
+        internal static bool EarlySuit(Character c, Hull hull) =>
+            Fixes.PlayerSuit.On && c != null && !c.IsBot && !c.IsIncapacitated && c.OnOurTeam() && HomeScope.IsHome(c.Submarine) &&
+            !HumanAIController.HasDivingSuit(c, 0f, requireOxygenTank: false, requireSuitablePressureProtection: false) &&
+            c.Inventory?.FindItem(i => i.HasTag(Tags.HeavyDivingGear), recursive: true) == null && SoonDeadly(hull);
+
+        /// <summary>The room is deadly now, or the suit run's clock says it turns deadly within playersuitahead seconds (only while the crew suits up).</summary>
+        internal static bool SoonDeadly(Hull hull) =>
+            hull != null && (hull.LethalPressure > 0f || (DamageControl.SuitUp && SuitRun.On && SuitRun.Lethal(hull) <= Fixes.PlayerSuitAhead.Value));
+
+        /// <summary>How soon the room turns deadly, in words (the dispatch line).</summary>
+        internal static string DeadlyText(Hull hull) =>
+            hull == null ? "" : hull.LethalPressure > 0f ? "已經是致命水壓" : SuitRun.LethalText(SuitRun.Lethal(hull));
+
+        /// <summary>
+        /// 2.22.0.1 (playersuit): for a conscious player a suit without a tank may be fetched too, when no suit with one is to
+        /// be had: the helper puts a tank in before handing it over (<see cref="AIObjectiveBuddyAir"/>).
+        /// </summary>
+        internal static bool BodyOk(Character patient, Need need) =>
+            need == Need.Suit && Fixes.PlayerSuit.On && patient != null && !patient.IsBot && !patient.IsIncapacitated;
+
+        /// <summary>A suit that takes a tank, with or without one in it.</summary>
+        internal static bool SuitBody(Item i) => !i.Removed && i.Condition > 0f && i.HasTag(Tags.HeavyDivingGear) && i.OwnInventory != null;
+
         /// <summary>An awake bot the crew brings air to who isn't one of ours (a passenger, a dweller: their AI doesn't fetch a mask), with &lt;BuddyAid awake&gt;.</summary>
         internal static bool AwakeOutsider(Character c) =>
             Settings.Awake && c != null && c.IsBot && !c.IsIncapacitated && !Config.IsManagedBot(c) && Patients.Outsider(c) && Passengers.AirFor(c);
@@ -46,7 +77,8 @@ namespace CrewWorkPriorities
         private static bool CarriesGear(Character c) =>
             c.Inventory.FindItem(i => (i.HasTag(Tags.LightDivingGear) || i.HasTag(Tags.HeavyDivingGear)) && HasTank(i), recursive: true) != null;
 
-        private static bool HasTank(Item item) =>
+        /// <summary>The gear holds a tank with air left.</summary>
+        internal static bool HasTank(Item item) =>
             item.OwnInventory?.AllItems.Any(i => i.HasTag(Tags.OxygenSource) && i.ConditionPercentage > EmptyTank) == true;
 
         internal static Identifier TagOf(Need need) => need switch
@@ -74,31 +106,32 @@ namespace CrewWorkPriorities
 
         private static readonly InvSlotType[] WornSlots = { InvSlotType.Head, InvSlotType.OuterClothes, InvSlotType.InnerClothes };
 
-        /// <summary>A suitable item the helper carries but doesn't wear itself.</summary>
-        internal static Item Carried(Character c, Need need)
+        /// <summary>A suitable item the helper carries but doesn't wear itself (<paramref name="body"/>: a suit without a tank too).</summary>
+        internal static Item Carried(Character c, Need need, bool body = false)
         {
             var inv = c.Inventory;
-            return inv?.FindItem(i => Suitable(i, need) && !WornSlots.Any(s => inv.GetItemInLimbSlot(s) == i), recursive: true);
+            return inv?.FindItem(i => (Suitable(i, need) || (body && need == Need.Suit && SuitBody(i))) && !WornSlots.Any(s => inv.GetItemInLimbSlot(s) == i), recursive: true);
         }
 
         /// <summary>
         /// Something the helper may fetch for the one in need (in <paramref name="consumer"/>, the place they are in): in
         /// nobody's hands, not stolen goods nor banned, and by <see cref="HomeScope.RescueSource"/> (on the helper's side of
-        /// the dock, then the ownership boundary for a rescue, by where the item came from).
+        /// the dock, then the ownership boundary for a rescue, by where the item came from). <paramref name="body"/>: a suit
+        /// without a tank too (<see cref="BodyOk"/>).
         /// </summary>
-        internal static bool Fetchable(Item i, Character helper, Need need, HomePlace consumer, bool consumerHasUsable) =>
-            Suitable(i, need) && i.GetRootInventoryOwner() is not Character && !i.Illegitimate && !ItemBans.Banned(i.Prefab) &&
+        internal static bool Fetchable(Item i, Character helper, Need need, HomePlace consumer, bool consumerHasUsable, bool body = false) =>
+            (Suitable(i, need) || (body && need == Need.Suit && SuitBody(i))) && i.GetRootInventoryOwner() is not Character && !i.Illegitimate && !ItemBans.Banned(i.Prefab) &&
             HomeScope.RescueSource(HomeScope.PlaceOf(i.Submarine), HomeScope.PlaceOf(helper.Submarine), HomeScope.Origin(i, quiet: true), consumer, consumerHasUsable);
 
         /// <summary>
         /// The search for gear to fetch for someone in <paramref name="consumer"/>: whether the helper can get one of that
         /// place's own on its side is looked up once (the filter runs for every item vanilla's search looks at).
         /// </summary>
-        internal static Func<Item, bool> FetchFilter(Character helper, Need need, HomePlace consumer)
+        internal static Func<Item, bool> FetchFilter(Character helper, Need need, HomePlace consumer, bool body = false)
         {
             // With "has usable" the draw rule passes only the consumer's own.
-            bool usable = Item.ItemList.Any(i => Fetchable(i, helper, need, consumer, true));
-            return i => Fetchable(i, helper, need, consumer, usable);
+            bool usable = Item.ItemList.Any(i => Fetchable(i, helper, need, consumer, true, body));
+            return i => Fetchable(i, helper, need, consumer, usable, body);
         }
 
         /// <summary>

@@ -77,10 +77,12 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// A hostile out in the water within &lt;WeldReach clear&gt; of the spot that no turret covers (manned, or one the
-        /// battle stations would man now: cover is asked for). Null: none.
+        /// battle stations would man now: cover is asked for). Null: none. 2.22.0.1 (&lt;CombatFixes stayinside&gt;): an armed
+        /// hostile craft in range keeps everyone in (<see cref="StayInside.Holds"/>), covered or not.
         /// </summary>
         internal static string HostileNear(Vector2 spot, Character by)
         {
+            if (StayInside.Holds is string fire) { return fire; }
             float range = Settings.Clear * 100f;
             if (range <= 0f) { return null; }
             foreach (var c in Character.CharacterList)

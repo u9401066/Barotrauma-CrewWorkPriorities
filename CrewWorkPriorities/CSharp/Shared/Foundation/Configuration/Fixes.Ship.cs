@@ -17,5 +17,13 @@ namespace CrewWorkPriorities
         public static readonly Switch AirAlert = Add("ShipFixes", "airalert", true, "空氣和水壓上船況通報");
         /// <summary>airneed (A4): an oxygen generator without power or broken while an air clock runs is a Life need (taken by the dispatch's air duty).</summary>
         public static readonly Switch AirNeed = Add("ShipFixes", "airneed", true, "製氧機的空氣需求");
+        /// <summary>
+        /// playersuit (2.22.0.1): a conscious player of ours at home with no diving suit worn or carried, in a room that turns
+        /// deadly within playersuitahead seconds (or already is), gets one brought (with a tank) before running out of breath.
+        /// Off: only once out of breath in a deadly room (2.22.0's buddy aid).
+        /// </summary>
+        public static readonly Switch PlayerSuit = Add("ShipFixes", "playersuit", true, "幫玩家送潛水衣");
+        /// <summary>playersuitahead: seconds before the player's room turns deadly that the suit is sent for (30-600).</summary>
+        public static readonly Number PlayerSuitAhead = AddNumber("ShipFixes", "playersuitahead", 120f, 30f, 600f);
     }
 }

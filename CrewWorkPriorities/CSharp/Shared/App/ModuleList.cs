@@ -76,6 +76,7 @@ namespace CrewWorkPriorities
             AIObjectiveLeaveSub.Register(),
             SubAlert.Register(),
             Stranded.Register(),
+            StayInside.Register(),
             Trail.Register(),
 
             // Exploring. Travel before Scooters below: both hook AIObjectiveGoTo.Act, in this order.

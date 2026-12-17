@@ -137,6 +137,14 @@
 - **每秒重新選一次武器**（常數）。沒有能用的武器就撤退，在自己的船上進攻時改去找武器；最好的武器戰鬥優先值低於 30、敵人又在 3 公尺外時，
   `TryArm` 會讓進攻中的 bot 去拿別的武器，所以弱的近戰武器只能在近距離幫忙。
 - **在我們船上的 Team2 人類不算友方**：`SpotEnemies`／`ReportProblems` 一看到就加戰鬥（沒有戰鬥在跑時，對每個看得到的入侵者加 Offensive 或 Defensive）。
+- **`Submarine.MainSubs[1]` 不只是 PvP**（1.15.40）：`SubmarineEncounterMission` 在那一格空著時把敵船設成 `Submarine.AnotherMainSub`（＝`MainSubs[1]`），
+  所以「有第二艘主船」也可能是敵船任務。PvP 要看遊戲模式（`PvPMode` 是 internal；它的預設 `GameModePreset.PvP`）。2.22.0.1（`<CombatFixes encounterteam>`）。
+- **牆段沒打穿之前擋得住子彈**（1.15.40）：`Structure.SectionBodyDisabled` 是 `damage >= MaxHealth`；`UpdateSections` 為其他每一段建碰撞體，
+  所以漏水的牆段（損傷 10% 起就有破洞，`SectionIsLeaking`，最多開到 0.75）照樣擋子彈。子彈碰到船體時會在那一點找牆或物品的碰撞體
+  （`Projectile.ShouldIgnoreSubmarineCollision`），找不到才穿過去：整段打穿的地方，或在船殼外。電磁槍矢打到東西就消失。
+- **穿著潛水衣的 bot「找安全處」會走船外**：`AIObjectiveFindSafety` 在 bot 抗壓（或在氣閘裡）時讓它的 go-to `AllowGoingOutside`；
+  其他 go-to 從船內出發時只走船內的路點。12-17 兩個補洞的人就是這樣出去被敵船打死；2.22.0.1（`<CombatFixes stayinside>`）在有武裝的敵船靠近時不准走船外路點。
+- **原版從船內補船殼破洞**：`AIObjectiveFixLeak` 的 go-to 終點是跟破洞相連房間裡的路點，也要求 bot 在這種房間裡；只有 CWP 的 `AIObjectiveOutsideWeld` 會出艙。
 - **原版開槍前只檢查一條線**（`AIObjectiveCombat.Attack`）：槍管朝向敵人 45°（加上 bot 的不準度）以內後，從武器到敵人位置的一條線上有沒有自己人的肢體。
   同一隻敵人幾個 bot 開槍、在哪種房間，完全沒有限制。CWP 的近身混戰檢查真正的錐形，船內同一隻敵人只讓少數人開槍（`<CloseCombat roomshooters>`）。
 - **有戰鬥優先值的物品對 bot 都是武器，工具也是**：`GetWeaponPriority` 接受所有 `CombatPriority` 大於 0 的 `ItemComponent`，`RepairTool`

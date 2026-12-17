@@ -2941,8 +2941,16 @@
        2.21.3 測試伺服器之後（同樣由上面的開關管，還沒再跑）：
          flank：不在敵人房間的射手，去位置的最短路要是非穿過敵人房間不可（避開它的路比較長），就不選那個位置（以前只量離敵人本身多近，大房間照樣穿過去）；
          meleeassist：從另一側揮擊時，登艦者的身體從頭到腳都擋在前面，身後纏鬥的隊友頭或腳超出它的碰撞體也不算擋到。
-       每一行 [CWP 協同] 都寫出是哪條規則（機制：近身協同）。測試：cwp_board check 的「近身協同」組；cwp:scenario tangle（off：全關對照）。 -->
-  <CombatFixes meleeassist="true" assistrange="400" meleestick="6" standaside="true" standasideall="false" callback="true" callbackhurt="0.5" standoff="true" standoffrange="350" backoff="true" flank="true" flanktime="12" retarget="true" holdsee="true" />
+       每一行 [CWP 協同] 都寫出是哪條規則（機制：近身協同）。測試：cwp_board check 的「近身協同」組；cwp:scenario tangle（off：全關對照）。
+       2.22.0.1 hotfix（12-17 那一局：敵船任務的潛艇開電磁槍，船員在艙外補洞被打死，敵船的 7 個船員被當成自己人）：
+         encounterteam：只有真正的 PvP 回合兩邊都算自己人；原版的敵船任務（潛艇對戰任務）也會把敵船放進第二艘主船的位置，
+           以前 CWP 因此把敵船的 Team2 船員當成船員（發配槍、整理口袋、當病人治療、從不算威脅，砲塔和值班不打它）；false＝2.22.0；
+         stayinside：有砲塔的敵船（船員知道上面有敵人）在 stayrange 公尺內（10–300），或船員剛被另一艘船上的人打中時，
+           在船上的 bot 做不是救命的工作時不出艙（尋路不走船外的路點；原版「找安全處」穿著潛水衣時會從船外繞，12-17 兩個補洞的人就是這樣出去被打死的），
+           已經在船外的馬上回船內並說「敵船在開火，我先回船內！」；船外焊補也等到解除；例外（寫進 [CWP 不出艙]）：玩家的命令、出艙救倒下的人、從外面切開進來；
+           最後一個跡象之後 stayhold 秒（5–300）才解除，開始和解除各寫一行 [CWP 不出艙]。
+       （查證原版：牆段受損但還沒到 100% 時碰撞體還在，電磁槍矢打到就消失；只有整段打穿（損傷到上限）才有洞讓子彈飛進艙內。） -->
+  <CombatFixes meleeassist="true" assistrange="400" meleestick="6" standaside="true" standasideall="false" callback="true" callbackhurt="0.5" standoff="true" standoffrange="350" backoff="true" flank="true" flanktime="12" retarget="true" holdsee="true" encounterteam="true" stayinside="true" stayrange="80" stayhold="30" />
 
   <!-- 戰備換裝與護甲評分（2.21.3）：每一項 true 是新規則、false 回到 2.21.2（只有平時換裝）；cwp_board legacy 本回合全部關閉。
        combatgear：被登艦（或敵方人員的船接近）時，前線的人（保安；沒有保安時由助手等頂上）來得及才去換上附近最好的護甲／頭盔；醫官、技師維持輕裝；已經在打的不去換；
@@ -2979,8 +2987,12 @@
            換好的護甲被拿走時記下是誰（潛水裝、玩家、拿著它的人、平時換裝或不明）；換裝這趟被另一趟換衣服蓋掉時記成異常；
            換回後把護甲送回櫃子的那一趟也在工作板上登記差事（以前只有去拿和換回有）；
          approach：30 公尺內有載著敵人的船、船員卻一個都沒追蹤到時記一次「敵船沒被追蹤到」（這種船接近時不會先換裝）。
-       每一行 [CWP 戰備]／[CWP 裝備] 都寫出機制（戰備換裝）。測試：cwp_board check 的「戰備換裝」「裝備評分」組；cwp:scenario tangle gear。 -->
-  <GearFixes combatgear="true" approach="true" approachwindow="120" alarm="false" margin="8" maxtrip="40" gainmin="8" combatslow="0.45" priority="59.5" restoreafter="90" flapwindow="60" flapquiet="240" brokenat="5" rating="true" firstpick="true" />
+       每一行 [CWP 戰備]／[CWP 裝備] 都寫出機制（戰備換裝）。測試：cwp_board check 的「戰備換裝」「裝備評分」組；cwp:scenario tangle gear。
+       2.22.0.1 hotfix：fairyield：平時換裝把身上的東西讓給隊友時，自己換上的要差不多（最多少 2 倍 margin 分或原本的四分之一），
+         不然只有自己不是前線、而且隊友多得的分數至少是自己少掉的兩倍才讓；脫下來會留給前線的人（firstpick）、隊友根本拿不到的也不讓
+         （12-17：助手把 Combat Engineer（19.8 分）換成司務長服裝（2.8 分）讓給技師，技師因為 firstpick 拿不到，被收進軍械庫，助手後來穿著司務長服裝陣亡）；
+         放在地上留給隊友時也不留給拿不到的人。不讓時寫一行 [CWP 換裝] …不把 X 讓給 Y：原因（fairyield）。false＝2.22.0。 -->
+  <GearFixes combatgear="true" approach="true" approachwindow="120" alarm="false" margin="8" maxtrip="40" gainmin="8" combatslow="0.45" priority="59.5" restoreafter="90" flapwindow="60" flapquiet="240" brokenat="5" rating="true" firstpick="true" fairyield="true" />
 
   <!-- 船況修正（2.22.0）：ballastsinking：船已經過重、正在下沉時，壓載艙和氣閘的破洞算「浮力有危險」，照補、不延後（以前只看 300 秒內會不會失去浮力，
        已經過重時那個時鐘是到壓壞深度的時間，常常超過 300 秒，就被判成沒風險）；開始照補時寫一行「船已過重下沉：壓載艙破洞照補（壓壞時鐘 N 秒）」，
@@ -2994,8 +3006,12 @@
        「Y 已經是致命水壓」），每間每次寫一行 [CWP 通報]；有人在的房間剩不到 2 分鐘時上無線電（每間每次一句），其他只上船況通報和 F3；
        airneed：有船員知道的空氣時鐘在跑（損管 horizon 秒內，預設 600）、製氧機低於原版的維修線（80%）時，發一個救命級的需求並啟動損管
        （損管的空氣任務接手修；寫成「磨損（78%，出力約 61%）」或「壞了（0%）」）；製氧機因為反應爐沒供電而沒電時，
-       需求給反應爐（損管的電力任務接手）；其他原因寫一行「沒派人」（缺電原因 2.22.1 才分類）。全部 false＝2.21.3。 -->
-  <ShipFixes ballastsinking="true" ascend="true" ascendat="600" ascendflood="0.5" airalert="true" airneed="true" />
+       需求給反應爐（損管的電力任務接手）；其他原因寫一行「沒派人」（缺電原因 2.22.1 才分類）。全部 false＝2.21.3。
+       2.22.0.1 hotfix：playersuit：在船上、清醒、身上沒穿也沒帶潛水衣的玩家，所在的房間已經是致命水壓、或照潛水衣路線的時鐘 playersuitahead 秒內（30–600）會變成致命水壓時，
+         最近有空的 bot（同伴互助，跟其他差事一樣走名冊和租約，每個玩家一個人）去拿一件潛水衣（附氧氣瓶；沒有裝好氧氣瓶的就拿一件空的再拿一瓶裝進去）交給玩家：
+         放進玩家的背包，滿了就放在他腳邊，出發時用無線電說「[玩家]，你沒有潛水衣，我去拿一件給你！」；絕不從別人身上拿。
+         以前要等玩家已經在致命水壓的房間裡快沒氣了才送（12-17 船長淹死前 2 秒才找，那時已經沒有裝好氧氣瓶的潛水衣）。false＝2.22.0。 -->
+  <ShipFixes ballastsinking="true" ascend="true" ascendat="600" ascendflood="0.5" airalert="true" airneed="true" playersuit="true" playersuitahead="120" />
 
   <!-- 危急等級：據點（損管調度開著時：所有還沒滿的乾艙）幾秒內會淹滿、每個能焊的人要對付幾個破洞 -->
   <Crisis floodeta="60" breachesperhand="3" />

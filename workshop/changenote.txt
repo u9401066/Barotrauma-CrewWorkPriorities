@@ -1,3 +1,10 @@
+2.22.0.1
+- Fix: in an enemy-submarine mission the enemy crew counted as ours (CWP armed them, sorted their pockets, treated them as patients and never saw their sub as a threat). Both teams count as ours only in PvP now. Switch: <CombatFixes encounterteam>.
+- While a hostile sub with working turrets is within 80 m, or it shot our crew in the last 30 s, bots don't path outside the hull and those outside come back in ("敵船在開火，我先回船內！"). A player's escort order, outside rescue and cutting back in are exempt. Switch: <CombatFixes stayinside stayrange stayhold>.
+- A bot no longer gives its good suit to a crewmate if that leaves it much worse off (on 12-17: Combat Engineer → cook's outfit). Switch: <GearFixes fairyield>.
+- When a conscious player has no diving suit and their room is lethal or about to be (2 min), the nearest free bot brings one (with a tank) and hands it over ("[player]，你沒有潛水衣，我去拿一件給你！"). Switch: <ShipFixes playersuit playersuitahead>.
+- cwp_board legacy still puts the whole round back to 2.20.7. Only checked offline: not run in the game or on a test server; please report from play.
+
 2.22.0
 - With nobody at the helm, a sub that is too heavy and sinking is taken up by the autopilot (its ballast is pumped out) when crush depth is less than 10 minutes away or half the dry rooms are flooded. Said once on the radio; touch the helm and you have it back at once. Switch: <ShipFixes ascend ascendat ascendflood>.
 - A sub already too heavy and sinking gets its ballast-tank breaches sealed instead of deferred. Switch: <ShipFixes ballastsinking>.

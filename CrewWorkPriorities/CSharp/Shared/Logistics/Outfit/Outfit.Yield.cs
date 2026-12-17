@@ -9,7 +9,9 @@ namespace CrewWorkPriorities
     /// backpack the medic needed. Now an item that is worth clearly more to a crewmate (another managed bot at home, the
     /// slot open to it) is left for them, and (yield="true") a bot with nothing better to do hands a worn item over: it puts
     /// on its best other choice, the worn one goes where that came from and is kept for the crewmate a few minutes. Only
-    /// when the crewmate gains clearly more than the bot loses.
+    /// when the crewmate gains clearly more than the bot loses. 2.22.0.1 (&lt;GearFixes fairyield&gt;, <see cref="Unfair"/>):
+    /// on 12-17 an assistant gave its Combat Engineer suit (19.8) away for a cook's outfit (2.8) to a mechanic who then
+    /// couldn't take it (firstpick kept it for the guard), so it went to the armory and the assistant died in the outfit.
     /// </summary>
     internal static partial class Outfit
     {
@@ -20,6 +22,8 @@ namespace CrewWorkPriorities
             foreach (var other in Character.CharacterList)
             {
                 if (!Teammate(other, character)) { continue; }
+                // 2.22.0.1 (fairyield): not for a crewmate who may not take it (it is kept for a fighter).
+                if (Fixes.FairYield.On && KeptAgainst(item, other) != null) { continue; }
                 if (Gain(other, item, info, now) is float theirs && theirs >= gain + 2f * Settings.Margin) { return other; }
             }
             return null;
@@ -64,16 +68,94 @@ namespace CrewWorkPriorities
                 foreach (var other in Character.CharacterList)
                 {
                     if (!Teammate(other, character) || Gain(other, worn, info, now, handed: true) is not float gain || gain < best) { continue; }
+                    // 2.22.0.1 (fairyield): once off, it would be kept for a fighter; this crewmate couldn't take it.
+                    if (Fixes.FairYield.On && WouldKeep(worn, other) is Character fighter)
+                    {
+                        NoteUnfair(character, worn, other, $"脫下來會留給前線的 {fighter.Name}，{other.Name} 拿不到", now);
+                        continue;
+                    }
                     to = other;
                     best = gain;
                 }
                 if (to == null) { continue; }
                 var (alternative, score) = BestOther(character, slot, worn, floors[slot], state, now);
                 if (alternative == null || best - (open[slot] - score) < 2f * Settings.Margin) { continue; }
+                if (Fixes.FairYield.On && Unfair(character, open[slot], score, best, to) is string why)
+                {
+                    NoteUnfair(character, worn, to, $"{why}（換成 {alternative.Name}）", now);
+                    continue;
+                }
                 Begin(manager, character, state, alternative, slot, open[slot], score, to);
                 return true;
             }
             return false;
+        }
+
+        /// <summary>A loss of at most this share of the slot's score still counts as a comparable replacement (fairyield).</summary>
+        private const float FairShare = 0.25f;
+
+        /// <summary>
+        /// 2.22.0.1 (fairyield): why handing the worn item over would leave the bot much worse off (null: fair). Fair when the
+        /// replacement is comparable (it loses at most twice the margin or <see cref="FairShare"/> of <paramref name="from"/>);
+        /// otherwise only when the bot is no fighter and the crewmate gains at least twice what the bot loses.
+        /// </summary>
+        private static string Unfair(Character character, float from, float to, float gain, Character other)
+        {
+            float loss = from - to;
+            if (loss <= System.Math.Max(2f * Settings.Margin, FairShare * System.Math.Max(from, 0f))) { return null; }
+            if (Fighter(character, out _)) { return $"自己是前線，換下來少 {loss:0.0} 分"; }
+            return gain < 2f * loss ? $"{other.Name} 只多 {gain:0.0} 分，自己少 {loss:0.0} 分（{from:0.0}→{to:0.0}）" : null;
+        }
+
+        /// <summary>
+        /// 2.22.0.1 (fairyield): the fighter a loose item is kept for (firstpick), when that isn't <paramref name="other"/>,
+        /// who then may not take it; quiet (<see cref="KeptForFighters"/> logs and counts, this only asks).
+        /// </summary>
+        private static Character KeptAgainst(Item item, Character other)
+        {
+            if (!Fixes.FirstPick.On || item == null || other == null || keeping || Fighter(other, out _)) { return null; }
+            RatingRound();
+            double now = Timing.TotalTime;
+            if (now - keptAt >= KeptInterval) { RefreshKept(now); }
+            return kept.TryGetValue(item, out var fighter) && fighter != other && !fighter.Removed && !fighter.IsDead ? fighter : null;
+        }
+
+        /// <summary>
+        /// 2.22.0.1 (fairyield): the fighter a worn item would be kept for once taken off (firstpick's rule, <see cref="RefreshKept"/>,
+        /// for an item not in the pool yet): a fighter other than <paramref name="other"/> whose slot it fits, who wears clearly
+        /// less protection there and for whom it beats what is kept now. Null: <paramref name="other"/> could take it.
+        /// </summary>
+        private static Character WouldKeep(Item item, Character other)
+        {
+            if (!Fixes.FirstPick.On || item == null || other == null || keeping || Fighter(other, out _)) { return null; }
+            var slot = CombatSlot(item);
+            if (slot == InvSlotType.None || CombatRefusal(item, ThreatMix.Boarders, Fixes.GearBrokenAt.Value) != null) { return null; }
+            RatingRound();
+            double at = Timing.TotalTime;
+            if (at - keptAt >= KeptInterval) { RefreshKept(at); }
+            foreach (var f in Character.CharacterList)
+            {
+                if (f == other || f.Inventory == null || !Config.IsManagedBot(f) || !Fighter(f, out _)) { continue; }
+                var worn = f.Inventory.GetItemInLimbSlot(slot);
+                if (worn == item || KeptInFight(f, worn) != null || Unfit(f, CombatInfo(item)) != null) { continue; }
+                if (CombatProtection(item, ThreatMix.Boarders) <= CombatProtection(worn, ThreatMix.Boarders) + 1f) { continue; }
+                var current = kept.FirstOrDefault(kv => kv.Value == f && CombatSlot(kv.Key) == slot).Key;
+                if (current != null && CombatScore(f, current, ThreatMix.Boarders) >= CombatScore(f, item, ThreatMix.Boarders)) { continue; }
+                return f;
+            }
+            return null;
+        }
+
+        /// <summary>When each worn item was last noted as not handed over (once in ten minutes per item).</summary>
+        private static readonly Dictionary<Item, double> unfairLogged = new Dictionary<Item, double>();
+
+        /// <summary>Logs that the bot keeps the item instead of handing it to <paramref name="other"/>, and why (fairyield).</summary>
+        private static void NoteUnfair(Character character, Item item, Character other, string why, double now)
+        {
+            if (unfairLogged.TryGetValue(item, out double at) && now - at < IgnoreTime) { return; }
+            if (unfairLogged.Count > 256) { unfairLogged.Clear(); }
+            unfairLogged[item] = now;
+            DebugConsole.NewMessage($"[CWP 換裝] {character.Name} 不把 {item.Name} 讓給 {other.Name}：{why}（fairyield）", Microsoft.Xna.Framework.Color.LightBlue);
         }
 
         /// <summary>The bot's best choice for the slot besides what it wears (null if there's none it may take).</summary>
