@@ -46,6 +46,7 @@ namespace CrewWorkPriorities
             said.Clear();
             nextUpdate = 0.0;
             ResetTold();
+            ResetAir();
         }
 
         public static void Update()
@@ -250,6 +251,8 @@ namespace CrewWorkPriorities
                 level = System.Math.Max(level, infected.Any(c => Husks.Strength(c, out _) >= 50f) ? 2 : 1);
                 parts.Add($"{infected.Count} 人感染畫皮寄生蟲");
             }
+            // 2.22.0 <ShipFixes airalert>: the air and lethal-pressure countdowns the crew knows (SubAlert.Air).
+            if (Fixes.AirAlert.On) { AirParts(parts, ref level); }
             if (dead > 0) { parts.Add($"已經有 {dead} 人陣亡"); }
             return parts;
         }

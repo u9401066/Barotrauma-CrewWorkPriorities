@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.0 bot lines (P4: the ascend, air and pressure on the radio, the stranded casualty). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Traditional Chinese" nowhitespace="true">
+  <cwpline.ship.ascend.start>船在下沉，我把船往上開！</cwpline.ship.ascend.start>
+  <cwpline.ship.ascend.handback>[player]，船交給你開了；剛才船在下沉，我在往上開。</cwpline.ship.ascend.handback>
+  <cwpline.ship.ascend.handback.anyone>駕駛台交給你了；剛才船在下沉，我在往上開。</cwpline.ship.ascend.handback.anyone>
+  <cwpline.ship.ascend.nopower>船在下沉，可是駕駛台沒電，沒辦法把船往上開！</cwpline.ship.ascend.nopower>
+  <cwpline.ship.ascend.broken>船在下沉，可是駕駛台壞了，沒辦法把船往上開！</cwpline.ship.ascend.broken>
+  <cwpline.ship.ascend.nohelm>船在下沉，可是船上沒有能用的駕駛台，沒辦法把船往上開！</cwpline.ship.ascend.nohelm>
+  <cwpline.ship.air.room>[room]一帶的空氣大約 [n] 秒後就不夠了，大家注意！</cwpline.ship.air.room>
+  <cwpline.ship.pressure.room>[room]快淹滿了，大約 [n] 秒後水壓會致命，沒穿潛水衣的快出來！</cwpline.ship.pressure.room>
+  <cwpline.ship.casualty.stranded>我過不去[medic]那邊，誰來幫我一下！</cwpline.ship.casualty.stranded>
+  <cwpline.ship.casualty.stranded.anyone>我過不去醫療艙那邊，誰來幫我一下！</cwpline.ship.casualty.stranded.anyone>
+</infotexts>

@@ -35,6 +35,20 @@ namespace CrewWorkPriorities
         internal static bool BuoyancyAtRisk(float hullClock, float risk) => hullClock < risk;
 
         /// <summary>
+        /// 2.22.0 A1 (&lt;ShipFixes ballastsinking&gt;): also at risk when the sub is already too heavy and sinking
+        /// (<paramref name="sinkingHeavy"/>): then the hull clock is the crush clock, often far beyond the risk line (12-10:
+        /// 1712 s), and ballast breaches were deferred while the sub went down.
+        /// </summary>
+        internal static bool BuoyancyAtRisk(float hullClock, float risk, bool sinkingHeavy) => sinkingHeavy || hullClock < risk;
+
+        /// <summary>
+        /// Already too heavy (the buoyancy clock at 0) and sinking (the crush clock finite: DamageControl.UpdateClocks writes it
+        /// only for a sub too heavy whose vertical speed is below −0.05 in a loaded level).
+        /// </summary>
+        internal static bool SinkingHeavy(float buoyancyClock, float crushClock) =>
+            buoyancyClock <= 0f && !float.IsInfinity(crushClock) && !float.IsNaN(crushClock);
+
+        /// <summary>
         /// The breaches that count for starting damage control (at three): those into dry rooms, and those into ballast
         /// tanks and airlocks only while the buoyancy is at risk.
         /// </summary>

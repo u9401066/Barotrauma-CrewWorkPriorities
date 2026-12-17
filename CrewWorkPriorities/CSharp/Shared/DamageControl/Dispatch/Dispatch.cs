@@ -73,6 +73,7 @@ namespace CrewWorkPriorities
             lastThreatLog = double.NegativeInfinity;
             plans = changes = releases = 0;
             ResetLeases();
+            ResetAirNeed();
         }
 
         internal static Duty DutyOf(Character c, out Item item)

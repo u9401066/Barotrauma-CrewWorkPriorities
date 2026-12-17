@@ -63,6 +63,7 @@ namespace CrewWorkPriorities
             states.Clear();
             lightDuty.Clear();
             ResetBoard();
+            ResetMachine();
         }
 
         /// <summary>Off duty by its signs, but nothing aboard treats them: on light duty (for the reports).</summary>
@@ -92,6 +93,7 @@ namespace CrewWorkPriorities
                 if (!c.IsDead && Config.IsManagedBot(c) && states.ContainsKey(c) && Triage.Seizing(c)) { return; }
                 End(c, manager, null);
                 if (c.IsDead || !Config.IsManagedBot(c)) { lightDuty.Remove(c); }
+                MachineForget(c);
                 return;
             }
             float vitality = AIObjectiveRescueAll.GetVitalityFactor(c);
@@ -100,18 +102,25 @@ namespace CrewWorkPriorities
             var signs = Triage.VitalsOf(c);
             if (wounded)
             {
-                bool recovered = Recovered(vitality, c.Bleeding, Triage.Urgent(c), signs);
-                if (!recovered || !state.BySigns) { state.FitSince = double.NaN; }
-                else if (double.IsNaN(state.FitSince)) { state.FitSince = Timing.TotalTime; }
-                if (recovered && state.BySigns && Timing.TotalTime - state.FitSince < SignsSettle) { recovered = false; }
+                // 2.22.0 <CareFixes casualtymachine>: recovered needs the margin, and the settling (Casualty.Machine.cs) replaces the signs' settle.
+                bool machine = MachineOn;
+                bool recovered = machine ? RecoveredFor(c, vitality, signs) : Recovered(vitality, c.Bleeding, Triage.Urgent(c), signs);
+                if (!machine)
+                {
+                    if (!recovered || !state.BySigns) { state.FitSince = double.NaN; }
+                    else if (double.IsNaN(state.FitSince)) { state.FitSince = Timing.TotalTime; }
+                    if (recovered && state.BySigns && Timing.TotalTime - state.FitSince < SignsSettle) { recovered = false; }
+                }
                 if (!recovered && vitality >= WoundedVitality && c.Bleeding <= Triage.SevereBleeding && !Surgery.Walking(c) &&
                     LightDuty(state.BySigns, signs.Acute, Timing.TotalTime - state.Since, RescueGate.Treatable(c)))
                 {
+                    if (machine) { MachineLight(c); }
                     lightDuty.Add(c);
                     End(c, manager, $"船上現在沒有能治的（{signs.Text}）→ 先回去做輕的工作（不掌舵、不上砲塔、不派損管），有藥了再回來找醫官");
                     Speech.Say(c, Talk.Report, Topic.Medic, "醫官現在沒有藥能給我，我先回去做輕的工作，有藥了再叫我。", $"cwplightduty{c.ID}", 300f);
                     return;
                 }
+                if (machine) { recovered = MachineSettled(c, recovered, vitality, signs); }
                 if (recovered)
                 {
                     // What is left doesn't get worse by itself (an old organ damage, gangrene): back to work, the medic knows.
@@ -123,16 +132,21 @@ namespace CrewWorkPriorities
             {
                 // Hypoxia alone is for diving gear and fresh air, not for the medic.
                 bool fading = Triage.Urgent(c) && c.Oxygen > 50f;
+                bool machine = MachineOn;
+                // 2.22.0: light duty is looked at again after its timeout (the tick below decides afresh).
+                if (machine && lightDuty.Contains(c) && LightDutyReview(c)) { lightDuty.Remove(c); }
                 if (!Unfit(vitality, c.Bleeding, fading, signs, WoundedAt(c)))
                 {
-                    lightDuty.Remove(c);
+                    if (lightDuty.Remove(c) && machine) { MachineResolved(c); }
                     return;
                 }
                 // On light duty with the same signs: back to the medic only once something for them can be had, or it got worse.
+                var cause = CasualtyEvent.Wounded;
                 if (lightDuty.Contains(c))
                 {
                     if (vitality >= WoundedVitality && c.Bleeding <= Triage.SevereBleeding && !fading && !signs.Acute && !RescueGate.Treatable(c)) { return; }
                     lightDuty.Remove(c);
+                    if (machine && RescueGate.Treatable(c)) { cause = CasualtyEvent.MedicineArrived; }
                 }
                 state = new State { Since = Timing.TotalTime };
                 states[c] = state;
@@ -144,6 +158,7 @@ namespace CrewWorkPriorities
                     : $"重傷（生命 {vitality:0}%、出血 {c.Bleeding:0}{(Triage.Describe(c) is string left ? $"、{left}" : "")}{(signs.Serious ? $"、{signs.Text}" : "")}";
                 DebugConsole.NewMessage($"[CWP 傷兵] {c.Name} {how}，在 {Storage.HullName(c.CurrentHull)}）→ 先退下來" +
                     (medic != null ? $"找 {medic.Name} 治療，手上的工作先放著" : "，船上沒有能治療的人，靠自己身上的藥"), Color.Orange);
+                if (machine) { MachineStart(c, cause, vitality, $"{how}）"); }
                 Speech.Say(c, Talk.Help, Topic.Medic, quiet
                     ? (medic != null ? $"我身體很不對勁（{signs.Text}），先退下來找{medic.DisplayName}看！" : $"我身體很不對勁（{signs.Text}），先退下來！")
                     : medic != null ? $"我傷得很重，先退下來找{medic.DisplayName}包紮！" : "我傷得很重，先退下來！", $"cwpwounded{c.ID}", 60f, fresh: true);

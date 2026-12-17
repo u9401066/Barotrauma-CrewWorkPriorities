@@ -130,7 +130,9 @@ namespace CrewWorkPriorities
             if (room.Access == Access.Deferred && !inside && !outside)
             {
                 string why = WorldState.Boarded ? "船上有入侵者" : WorldState.InCombat ? "戰鬥中" : $"還有更急的（{DamageControl.Seconds(other)}）";
-                DebugConsole.NewMessage($"[CWP 損管] {head}：全船 {DamageControl.Seconds(DamageControl.HullClock)}後才失去浮力、{why} → 先不派人補", Color.LightBlue);
+                // 2.22.0 <ShipFixes ballastsinking>: the line names the clock it used (12-10 printed the crush clock as "loses its buoyancy").
+                string clock = Fixes.BallastSinking.On ? RiskWords() : $"全船 {DamageControl.Seconds(DamageControl.HullClock)}後才失去浮力";
+                DebugConsole.NewMessage($"[CWP 損管] {head}：{clock}、{why} → 先不派人補", Color.LightBlue);
                 return;
             }
             held++;
