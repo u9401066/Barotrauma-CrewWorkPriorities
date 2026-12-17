@@ -155,6 +155,11 @@ namespace CrewWorkPriorities
         public readonly float VitalityFloor = 0.2f;
         /// <summary>Water percent of a room from which the drowning term counts (§4.4: 95 %).</summary>
         public readonly float FullRoom = 95f;
+        /// <summary>
+        /// 2.22.3 (C0; K3, SPEC §3.9): expected lives per person in the dry part of the ship if a flooding compartment's boundary
+        /// door stays open (the pressure door job's Ship stake: FloodSpreadShare × people + DeviceLives) (APPROX A15).
+        /// </summary>
+        public readonly float FloodSpreadShare = 0.05f;
 
         /// <summary>d of a kind whose publisher states no stake (§4.2 "DefaultWork per kind"; <see cref="DefaultWork"/> otherwise).</summary>
         public float WorkOf(WorkKind kind) => kind switch

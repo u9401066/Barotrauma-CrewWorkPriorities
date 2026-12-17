@@ -16,8 +16,10 @@ namespace CwpInspect
                 case "patches": return Registry.Patches(args[1..]);
                 case "structure": return Structure.Run(args[1..]);
                 case "bands": return Bands.Run(args[1..]);
+                // 2.22.3 (C0; body K4): the static list of every setting key (Fixes, root attributes, SectionReader reads).
+                case "settings": return Settings.Run(args[1..]);
                 default:
-                    Console.WriteLine("commands: compare, registry, patches, structure, bands");
+                    Console.WriteLine("commands: compare, registry, patches, structure, bands, settings");
                     return 2;
             }
         }

@@ -3087,8 +3087,15 @@
          edgememory 秒內（60–1800）大家的路線都避開（跟致命水壓一樣貴，沒別的路才走），下一個入口、拖著傷患回船的路都改從別邊繞；
          每段寫一次 [CWP 卡住] …過不去 → …秒內大家船外的路線避開這一段，那個 bot 說「這邊過不去，我換條路回船！」。
          （12-17：K-01 左下船殼外的路點 #1261→#1262→#1263 離 25 度斜船殼只有 0.1–0.4 公尺、就在左下脈衝鐳射底下，Liza 去四個入口都走這段、卡了 3 分鐘，
-         拖她的人也卡在同一段。）false＝2.22.0.1。 -->
-  <ShipFixes ballastsinking="true" ascend="true" ascendat="600" ascendflood="0.5" airalert="true" airneed="true" playersuit="true" playersuitahead="120" outsideedge="true" edgememory="300" />
+         拖她的人也卡在同一段。）false＝2.22.0.1。
+       2.22.3（開發中，這一版先只有開關，行為下一步才接上）：
+         evacuate：沒穿潛水衣的 bot 在房間變成致命水壓「之前」就撤：離致命水壓的時間 < 走出去的時間 + evacmargin 秒（5–60，預設 15）就走，
+           算救命的工作（手上的工作先放下）；玩家下命令留著的人不動，只用無線電問一句。false＝2.22.2（剩不到 60 秒才跑）。
+         pressuredoors：一整區淹水的房間裡沒有沒穿潛水衣的人之後，船員把通往乾燥房間的門關上保乾；有人在裡面或正要出來就保持開著；
+           玩家在濕的那一邊、在門邊或剛碰過那扇門時絕不關，只喊；doorhorizon 秒內（30–600，預設 120）會變成致命水壓的房間才算淹水區。false＝2.22.2。
+         starvedwhy：重要設備開著卻沒電時，寫出一個原因（沒電源、電源停了、過載、斷線、繼電器開著、不明），只診斷、不處理；
+           brokenlink：耐久度在這個值（0–50，預設 0）以下的接線盒、繼電器、電池算壞掉。false＝不寫原因。 -->
+  <ShipFixes ballastsinking="true" ascend="true" ascendat="600" ascendflood="0.5" airalert="true" airneed="true" playersuit="true" playersuitahead="120" outsideedge="true" edgememory="300" evacuate="true" evacmargin="15" pressuredoors="true" doorhorizon="120" starvedwhy="true" brokenlink="0" />
 
   <!-- 母港（2.22.1，母港自主）：停靠在自己的哨站時，沒有倒數在跑，是最便宜的時間；閒著的 bot 把時間拿來補下一趟要用的東西、補哨站、
        收好東西、幫玩家拿材料。工作照價值排（救命的庫存先於船的、先於雜事），做完了說一次就休息，不再四處亂晃。玩家永遠優先。
@@ -3172,8 +3179,9 @@
        speechcaps：一件事一句話、一個人說；平時隊員對話不限量。戰鬥、被登艦、下沉、敵船事件（壓制、未肅清也算）或有人命／船的死信時才限量：閒聊全停，每個 bot 每分鐘最多 botlines 句、全船每分鐘最多 shiplines 句；人命、沉船和回話不受限；
          一件事第一個開口的人 eventhold 秒內擁有它（同一件事的其他話不說，只計數）；
        usersettings：ModConfigs/CrewWorkPriorities/settings.xml 蓋過模組附的 priorities.xml（cwp_config 看、改；cwp_board legacy 時照開）；
-       snapshot：每秒的計數從物品快照讀（按物品種類、藥品庫存），不再各自掃全船。cwp_board legacy 時（usersettings 除外）關掉。 -->
-  <RuntimeFixes logtiers="true" logfile="true" speechcaps="true" usersettings="true" snapshot="true" botlines="4" shiplines="12" eventhold="30" />
+       snapshot：每秒的計數從物品快照讀（按物品種類、藥品庫存），不再各自掃全船。cwp_board legacy 時（usersettings、settingsmenu 除外）關掉。
+       settingsmenu（2.22.3）：暫停選單裡的「CWP 設定」按鈕（只影響這一台電腦，讀你自己的 settings.xml，重開遊戲後生效；cwp_config 照樣能用）。 -->
+  <RuntimeFixes logtiers="true" logfile="true" speechcaps="true" usersettings="true" snapshot="true" botlines="4" shiplines="12" eventhold="30" settingsmenu="true" />
 
   <!-- 主控台細節區（2.22.2）：detail="board,damage" 打開這些區域的細節行（英文或中文名都可，all = 全部）；關著的細節不印在主控台，
        但照樣寫進紀錄檔（<RuntimeFixes logfile>）。也可以用 cwp_log <區域> detail|key|off 在遊戲中切換。空白＝每一區都只印問題和重點。 -->

@@ -4,11 +4,12 @@
 // import <edited priorities.xml> writes its differences from the shipped file into settings.xml (attributes, whole profiles
 // and child lists; never an older version's default or a retired key, and it says what it left; one-time help, never
 // automatic). The shipped priorities.xml is never written.
+// 2.22.3 C0 (SPEC-2.22.3 §4.5): set/reset/import write through SettingsService (baseRevision -1: the console; one revision
+// counter with the settings window), preset <name> is added, and the file helpers moved to UserSettingsFile. Owner after C0: K2.
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text;
 using System.Xml.Linq;
 
 namespace CrewWorkPriorities
@@ -49,6 +50,7 @@ namespace CrewWorkPriorities
                     case "reset": return words.Length >= 2 ? Reset(words[1]) : Usage();
                     case "schema": return WriteSchema();
                     case "import": return words.Length >= 2 ? Import(string.Join(" ", words.Skip(1)).Trim('"')) : Usage();
+                    case "preset": return words.Length >= 2 ? SettingsService.ApplyPreset(words[1].ToLowerInvariant(), -1, ConsoleName).Line : Usage();
                     default: return Usage();
                 }
             }
@@ -56,7 +58,10 @@ namespace CrewWorkPriorities
         }
 
         private static string Usage() =>
-            "[CWP 設定] 用法：cwp_config｜get <段>.<屬性>｜set <段>.<屬性> <值>｜reset <段>.<屬性>｜schema｜import <改過的 priorities.xml 路徑>（段可省略：根元素的屬性）";
+            "[CWP 設定] 用法：cwp_config｜get <段>.<屬性>｜set <段>.<屬性> <值>｜reset <段>.<屬性>｜schema｜import <改過的 priorities.xml 路徑>｜preset vanilla|balanced|autonomy|prev（段可省略：根元素的屬性）";
+
+        /// <summary>The console's name in the settings lines.</summary>
+        private const string ConsoleName = "主控台";
 
         /// <summary>Both paths, the switch and the entries the host's file changes.</summary>
         private static string Overview()
@@ -79,7 +84,7 @@ namespace CrewWorkPriorities
             var (section, attr) = Split(path);
             var shipped = XDocument.Load(ShippedPath).Root;
             string shippedValue = Value(shipped, section, attr);
-            string userValue = UserSettings.Used && File.Exists(UserSettings.FilePath) ? Value(LoadUser().Root, section, attr) : null;
+            string userValue = UserSettings.Used && File.Exists(UserSettings.FilePath) ? Value(UserSettingsFile.LoadUser(), section, attr) : null;
             var info = Schema.Find(section, attr);
             string from = userValue != null ? "使用者設定" : shippedValue != null ? "模組附的設定" : "預設值";
             string shown = userValue ?? shippedValue ?? info?.Default ?? "（沒有）";
@@ -100,11 +105,9 @@ namespace CrewWorkPriorities
             }
             string why = Schema.Validate(info, value, out string normal);
             if (why != null) { return $"[CWP 設定] {Name(info.Section, info.Attr)} 不能設成「{value}」：{why}；沒有寫入"; }
-            var doc = LoadUser();
-            var element = ElementOf(doc.Root, info.Section, create: true);
-            element.SetAttributeValue(info.Attr, normal);
-            Save(doc);
-            return $"[CWP 設定] 已寫入 {UserSettings.Shown}：{Name(info.Section, info.Attr)}=\"{normal}\"\n{Config.Load()}";
+            var verdict = SettingsService.Apply(new[] { new SettingEdit(info.Key, normal) }, -1, ConsoleName);
+            if (!verdict.Ok) { return verdict.Line; }
+            return $"[CWP 設定] 已寫入 {UserSettings.Shown}：{Name(info.Section, info.Attr)}=\"{normal}\"\n{verdict.Line}";
         }
 
         /// <summary>Removes one value from the host's file (the shipped value applies again), then reloads.</summary>
@@ -112,14 +115,12 @@ namespace CrewWorkPriorities
         {
             var (section, attr) = Split(path);
             if (!File.Exists(UserSettings.FilePath)) { return "[CWP 設定] 還沒有使用者設定檔，沒有東西要還原"; }
-            var doc = LoadUser();
-            var element = ElementOf(doc.Root, section, create: false);
+            var element = UserSettingsFile.ElementOf(UserSettingsFile.LoadUser(), section, create: false);
             var a = element?.Attributes().FirstOrDefault(x => x.Name.LocalName.Equals(attr, StringComparison.OrdinalIgnoreCase));
             if (a == null) { return $"[CWP 設定] 使用者設定裡沒有 {Name(section, attr)}"; }
-            a.Remove();
-            if (element != doc.Root && !element.HasAttributes && !element.HasElements) { element.Remove(); }
-            Save(doc);
-            return $"[CWP 設定] 已從 {UserSettings.Shown} 拿掉 {Name(section, attr)}（改回模組附的值）\n{Config.Load()}";
+            var verdict = SettingsService.Reset(new[] { string.IsNullOrEmpty(section) ? attr : section + "." + attr }, -1, ConsoleName);
+            if (!verdict.Ok) { return verdict.Line; }
+            return $"[CWP 設定] 已從 {UserSettings.Shown} 拿掉 {Name(section, attr)}（改回模組附的值）\n{verdict.Line}";
         }
 
         /// <summary>schema.json next to settings.xml.</summary>
@@ -127,7 +128,7 @@ namespace CrewWorkPriorities
         {
             Directory.CreateDirectory(UserSettings.Folder);
             string file = Path.Combine(UserSettings.Folder, "schema.json");
-            WriteAtomic(file, Schema.Json());
+            UserSettingsFile.WriteText(file, Schema.Json());
             return $"[CWP 設定] 已寫出 {file}（{Schema.All.Count} 項）";
         }
 
@@ -143,7 +144,7 @@ namespace CrewWorkPriorities
             var edited = XDocument.Load(path).Root;
             var shipped = XDocument.Load(ShippedPath).Root;
             if (edited == null || shipped == null) { return "[CWP 設定] 檔案是空的"; }
-            var doc = LoadUser();
+            var user = UserSettingsFile.LoadUser();
             var taken = new List<string>();
             var oldDefault = new List<string>();
             var retired = new List<string>();
@@ -166,7 +167,7 @@ namespace CrewWorkPriorities
             }
             foreach (var a in edited.Attributes().Where(a => !a.IsNamespaceDeclaration && a.Name.LocalName != "version"))
             {
-                if (shipped.Attribute(a.Name)?.Value != a.Value) { TakeAttr(doc.Root, "", a); }
+                if (shipped.Attribute(a.Name)?.Value != a.Value) { TakeAttr(user, "", a); }
             }
             foreach (var e in edited.Elements())
             {
@@ -174,7 +175,7 @@ namespace CrewWorkPriorities
                 if (wholes.Contains(tag, StringComparer.OrdinalIgnoreCase))
                 {
                     if (Config.Children(shipped, tag).Any(s => XNode.DeepEquals(s, e))) { continue; }
-                    doc.Root.Add(new XElement(e));
+                    user.Add(new XElement(e));
                     taken.Add($"<{tag}{Id(e)}>");
                     continue;
                 }
@@ -182,7 +183,7 @@ namespace CrewWorkPriorities
                 foreach (var a in e.Attributes().Where(a => !a.IsNamespaceDeclaration))
                 {
                     if (original?.Attribute(a.Name)?.Value == a.Value) { continue; }
-                    TakeAttr(ElementOf(doc.Root, tag, create: true), tag, a);
+                    TakeAttr(UserSettingsFile.ElementOf(user, tag, create: true), tag, a);
                 }
                 foreach (var a in original?.Attributes().Where(a => !a.IsNamespaceDeclaration) ?? Enumerable.Empty<XAttribute>())
                 {
@@ -194,7 +195,7 @@ namespace CrewWorkPriorities
                     var shippedGroup = original == null ? new List<XElement>() : Config.Children(original, group.Key).ToList();
                     var mine = group.ToList();
                     if (mine.Count == shippedGroup.Count && mine.Zip(shippedGroup, (x, y) => XNode.DeepEquals(x, y)).All(same => same)) { continue; }
-                    var target = ElementOf(doc.Root, tag, create: true);
+                    var target = UserSettingsFile.ElementOf(user, tag, create: true);
                     foreach (var old in Config.Children(target, group.Key).ToList()) { old.Remove(); }
                     foreach (var child in mine) { target.Add(new XElement(child)); }
                     taken.Add($"<{tag}><{group.Key}>×{mine.Count}");
@@ -207,9 +208,10 @@ namespace CrewWorkPriorities
             if (lacking.Count > 0) { notes.Add($"舊檔沒有、這版有的屬性（新版加的，或你刪掉的；刪掉的請用 cwp_config set 設回）：{string.Join("、", lacking.Take(12))}{(lacking.Count > 12 ? $"…等 {lacking.Count} 項" : "")}"); }
             string said = notes.Count > 0 ? "\n[CWP 設定] " + string.Join("\n[CWP 設定] ", notes) : "";
             if (taken.Count == 0) { return "[CWP 設定] 這個檔和模組附的設定一樣，沒有要匯入的" + said; }
-            Save(doc);
+            var verdict = SettingsService.Import(user, -1, ConsoleName);
+            if (!verdict.Ok) { return verdict.Line + said; }
             return $"[CWP 設定] 已匯入 {taken.Count} 項差異到 {UserSettings.Shown}：{string.Join("、", taken.Take(20))}{(taken.Count > 20 ? "…" : "")}" +
-                $"（之後改設定請改這個檔，模組更新不會蓋掉它）{said}\n{Config.Load()}";
+                $"（之後改設定請改這個檔，模組更新不會蓋掉它）{said}\n{verdict.Line}";
         }
 
         /// <summary>"section.attr" in lower case.</summary>
@@ -223,48 +225,6 @@ namespace CrewWorkPriorities
         {
             string id = (string)e.Attribute("id") ?? (string)e.Attribute("identifier") ?? (string)e.Attribute("name");
             return string.IsNullOrEmpty(id) ? "" : " " + id;
-        }
-
-        /// <summary>The host's file (comments and spacing kept), or a new &lt;CrewWorkPriorities version="2.22.2"&gt;.</summary>
-        private static XDocument LoadUser()
-        {
-            if (File.Exists(UserSettings.FilePath))
-            {
-                var doc = XDocument.Load(UserSettings.FilePath, LoadOptions.PreserveWhitespace);
-                if (doc.Root != null) { return doc; }
-            }
-            return new XDocument(new XElement("CrewWorkPriorities", new XAttribute("version", "2.22.2")));
-        }
-
-        /// <summary>The section's element in the host's file (the root for ""), created at the end when asked.</summary>
-        private static XElement ElementOf(XElement root, string section, bool create)
-        {
-            if (string.IsNullOrEmpty(section)) { return root; }
-            var e = Config.Children(root, section).LastOrDefault();
-            if (e == null && create)
-            {
-                e = new XElement(section);
-                root.Add(e);
-            }
-            return e;
-        }
-
-        /// <summary>Writes the host's file: a temp file next to it, then replaced in one step.</summary>
-        private static void Save(XDocument doc)
-        {
-            Directory.CreateDirectory(UserSettings.Folder);
-            var sb = new StringBuilder();
-            using (var w = new StringWriter(sb)) { doc.Save(w, SaveOptions.DisableFormatting); }
-            WriteAtomic(UserSettings.FilePath, sb.ToString().Replace("encoding=\"utf-16\"", "encoding=\"utf-8\""));
-        }
-
-        /// <summary>Writes a file through a temp file and a replace, so a crash never leaves half a file.</summary>
-        private static void WriteAtomic(string file, string text)
-        {
-            string temp = file + ".tmp";
-            File.WriteAllText(temp, text, new UTF8Encoding(false));
-            if (File.Exists(file)) { File.Replace(temp, file, null); }
-            else { File.Move(temp, file); }
         }
 
         /// <summary>An attribute's value in a root (null: not there).</summary>

@@ -38,6 +38,8 @@ namespace CrewWorkPriorities
             Executor.Define(Boarding.Spec());
             Executor.Define(Extract.Spec());
             BoardJobs.Sources = Jobs;
+            // 2.22.3 (C0; K3): the pressure doors' close jobs (Ship layer, ErrandSource.PressureDoor).
+            BoardJobs.Sources += PressureDoors.Offer;
             Actuator.Monitors = Monitors;
             Actuator.RoundReset = RoundReset;
             // 2.22.2 (K4, SPEC §2.7): what CWP's own objectives are, and the order each shows on the client's crew list.

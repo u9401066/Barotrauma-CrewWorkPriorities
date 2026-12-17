@@ -1,5 +1,5 @@
 ﻿param([string]$List, [string]$GameDll, [string]$ModDll)
-# Every Harmony target CWP patches (patchlist.txt: Type|Method|arg types or *|host class|prefix=..;postfix=..) must exist in
+# Every Harmony target CWP patches (patchlist.txt: [side] Type|Method|arg types or *|host class|prefix=..;postfix=..) must exist in
 # the game with those argument types, and the host must have the patch methods with the parameter names Harmony injects.
 . "$PSScriptRoot\env.ps1"
 [void][System.Reflection.Assembly]::LoadFrom("$Game\Mono.Cecil.dll")
@@ -25,7 +25,15 @@ function Find($tn, $mn, $argList) {
   }
   return @()
 }
-foreach ($line in Get-Content $List) {
+# 2.22.3 (C0): a line may start with "[client] " or "[server] " (a patch in one build only, inspect's Registry): it is checked
+# against that side's game only (skipped for the other), and the prefix is stripped before the 5-field split.
+$side = if ((Split-Path $GameDll -Leaf) -like 'DedicatedServer*') { 'server' } else { 'client' }
+foreach ($raw in Get-Content $List) {
+  $line = $raw
+  if ($line -match '^\[(client|server)\] (.*)$') {
+    if ($Matches[1] -ne $side) { continue }
+    $line = $Matches[2]
+  }
   $p = $line.Split('|'); $tn, $mn, $argList, $hostName, $pats = $p
   $ms = Find $tn $mn $argList
   if ($ms.Count -eq 0) { "FAIL target  $tn.$mn($argList)"; continue }

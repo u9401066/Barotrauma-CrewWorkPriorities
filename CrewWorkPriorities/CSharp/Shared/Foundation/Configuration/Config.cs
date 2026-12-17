@@ -65,8 +65,8 @@ namespace CrewWorkPriorities
             "escapehandcuffs", "steer", "dismissed", "deconstructthis", "ignorethis", "unignorethis", "cwpescort"
         }.Select(s => s.ToIdentifier()).ToArray();
 
-        /// <summary>Attributes of the root element.</summary>
-        private static readonly string[] RootAttributes = { "enabled", "disableunlisted", "toppriority", "step", "minpriority", "combatrange", "trace" };
+        /// <summary>Attributes of the root element (2.22.3: declared to the schema with their ranges; inspect settings lists them).</summary>
+        internal static readonly string[] RootAttributes = { "enabled", "disableunlisted", "toppriority", "step", "minpriority", "combatrange", "trace" };
 
         /// <summary>Elements read here (the rest belong to the modules' settings sections).</summary>
         private static readonly string[] CoreElements = { "profile", "job", "character", "default", "fallback", "manualonly", "weapon" };
@@ -79,6 +79,19 @@ namespace CrewWorkPriorities
                 return package?.Dir ?? Path.Combine("LocalMods", "CrewWorkPriorities");
             }
         }
+
+        /// <summary>
+        /// 2.22.3 C0 (§4.5): the shipped priorities.xml's root as the last successful load read it (never changed; the settings
+        /// window's "shipped" values). Null before the first load.
+        /// </summary>
+        internal static XElement Shipped { get; private set; }
+
+        /// <summary>2.22.3 C0 (§4.5): the root the last successful load used (the host's settings.xml merged over the shipped file).</summary>
+        internal static XElement Merged { get; private set; }
+
+        /// <summary>2.22.3: this package's version (filelist.xml modversion; "?" when the package isn't found).</summary>
+        internal static string ModVersion =>
+            ContentPackageManager.EnabledPackages.All.FirstOrDefault(p => p.Name == PackageName)?.ModVersion ?? "?";
 
         /// <summary>New settings are in place: whatever was planned by the old ones starts over. Set in App/Wiring.cs.</summary>
         internal static Action Loaded;
@@ -104,7 +117,8 @@ namespace CrewWorkPriorities
             {
                 if (!File.Exists(path)) { return $"[CWP] 找不到設定檔：{path}"; }
                 // 2.22.2 (C0, ADDENDUM §10): the host's settings.xml over the shipped file (K1; the C0 stub returns it unchanged).
-                var root = UserSettings.Merge(XDocument.Load(path).Root);
+                var shipped = XDocument.Load(path).Root;
+                var root = UserSettings.Merge(shipped);
                 if (root == null) { return $"[CWP] 設定檔是空的：{path}"; }
 
                 var warnings = new List<string>();
@@ -218,6 +232,8 @@ namespace CrewWorkPriorities
                 Fallback = fallback;
                 Warnings = warnings;
                 lastWriteTime = File.GetLastWriteTimeUtc(path);
+                Shipped = shipped;
+                Merged = root;
                 LastLoadOk = true;
                 Version++;
                 Loaded?.Invoke();
@@ -240,6 +256,8 @@ namespace CrewWorkPriorities
         {
             var elements = Children(root, section.Tag).ToList();
             if (elements.Count > 1 && !section.Merged) { warnings.Add($"<{section.Tag}> 出現 {elements.Count} 次，只用最後一個"); }
+            // 2.22.3: a section that names its window tab says so before its reads are classified.
+            if (section.Tab.HasValue) { SchemaLayout.Map(section.Tag, section.Tab.Value); }
             var reader = new SectionReader(section.Tag, elements.LastOrDefault(), root, warnings);
             try { section.Load(reader); }
             catch (Exception e)
@@ -261,10 +279,14 @@ namespace CrewWorkPriorities
         /// <summary>" （使用者設定）" when the host's settings.xml set this attribute, else "".</summary>
         private static string UserMark(string tag, string attr) => UserSettings.FromUser(tag, attr) ? UserTag : "";
 
-        /// <summary>Every 5 s: reloads when priorities.xml or (2.22.2) the host's settings.xml changed.</summary>
-        public static void PollForChanges()
+        /// <summary>
+        /// Every 5 s: reloads when priorities.xml or (2.22.2) the host's settings.xml changed. 2.22.3 C0 (§3.7, §4.5):
+        /// <paramref name="force"/> looks now (the master gate at the round start, when the heartbeat may be unpatched); a
+        /// reload of an edited file is a new settings revision (<see cref="SettingsService.NoteExternalReload"/>).
+        /// </summary>
+        public static void PollForChanges(bool force = false)
         {
-            if (Timing.TotalTime < nextPollTime) { return; }
+            if (!force && Timing.TotalTime < nextPollTime) { return; }
             nextPollTime = Timing.TotalTime + PollInterval;
             try
             {
@@ -273,7 +295,13 @@ namespace CrewWorkPriorities
                 {
                     var at = File.GetLastWriteTimeUtc(path);
                     string line = Load();
-                    if (LastLoadOk) { failedAt = null; Report(line); return; }
+                    if (LastLoadOk)
+                    {
+                        failedAt = null;
+                        Report(line);
+                        SettingsService.NoteExternalReload();
+                        return;
+                    }
                     // 2.22.2 deep review 2: a failed load is first tried again quietly at the next poll (the editor may still
                     // hold the file or be writing it), and only a second failure of the same file is said.
                     if (failedAt != at) { failedAt = at; return; }

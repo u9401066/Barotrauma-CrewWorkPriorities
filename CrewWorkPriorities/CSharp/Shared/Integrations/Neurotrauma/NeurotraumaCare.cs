@@ -28,7 +28,8 @@ namespace CrewWorkPriorities
             Reset = Reset,
             // The contract check (NtContract): said once a round, from the first bot tick.
             Tick = (m, c) => NtContract.Once(),
-            Sections = new[] { new SettingsSection("Neurotrauma", Settings.Load) },
+            // 2.22.3: its settings are in the window's 相容與安全 tab.
+            Sections = new[] { new SettingsSection("Neurotrauma", Settings.Load) { Tab = SettingTab.Compat } },
             Patches = p =>
             {
                 p.Patch(typeof(AIObjectiveRescueAll), nameof(AIObjectiveRescueAll.IsValidTarget), typeof(NeurotraumaCare), postfix: nameof(TargetPostfix),

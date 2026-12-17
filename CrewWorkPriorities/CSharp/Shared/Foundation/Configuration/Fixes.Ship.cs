@@ -32,5 +32,23 @@ namespace CrewWorkPriorities
         public static readonly Switch OutsideEdge = Add("ShipFixes", "outsideedge", true, "船外卡點換路");
         /// <summary>edgememory: seconds (60-1800) such an edge is avoided.</summary>
         public static readonly Number EdgeMemory = AddNumber("ShipFixes", "edgememory", 300f, 60f, 1800f);
+        /// <summary>
+        /// evacuate (2.22.3 C0, SPEC §3.8; K3): an unprotected bot leaves a room before the crew-known ETA to lethal pressure
+        /// (ETA &lt; walk-out + evacmargin), as a Life stake on the pinned SuitUp offer. Off: 2.22.2's suit run (danger under 60 s).
+        /// </summary>
+        public static readonly Switch Evacuate = Add("ShipFixes", "evacuate", true, "致命水壓前先撤離");
+        /// <summary>evacmargin: seconds (5-60) added to the walk-out time at which evacuation starts (APPROX A16).</summary>
+        public static readonly Number EvacMargin = AddNumber("ShipFixes", "evacmargin", 15f, 5f, 60f);
+        /// <summary>
+        /// pressuredoors (2.22.3 C0, SPEC §3.9; K3): a flooding compartment empty of unprotected people has its boundary doors
+        /// to dry rooms closed by board jobs (Ship layer); a player there or at the door: never closed, a bot only shouts (D3).
+        /// </summary>
+        public static readonly Switch PressureDoors = Add("ShipFixes", "pressuredoors", true, "淨空後關門保乾");
+        /// <summary>doorhorizon: seconds (30-600) within which a room must turn lethal to count as part of a compartment.</summary>
+        public static readonly Number DoorHorizon = AddNumber("ShipFixes", "doorhorizon", 120f, 30f, 600f);
+        /// <summary>starvedwhy (2.22.3 C0, SPEC §3.10; K4): one cause for every important load that is on but under-volted (diagnosis only).</summary>
+        public static readonly Switch StarvedWhy = Add("ShipFixes", "starvedwhy", true, "缺電原因診斷");
+        /// <summary>brokenlink: condition (0-50) at or below which a junction box, relay or battery counts as broken.</summary>
+        public static readonly Number BrokenLink = AddNumber("ShipFixes", "brokenlink", 0f, 0f, 50f);
     }
 }

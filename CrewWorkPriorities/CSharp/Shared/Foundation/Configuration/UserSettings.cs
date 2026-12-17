@@ -92,7 +92,8 @@ namespace CrewWorkPriorities
         private static XElement Combine(XElement shipped, XElement user)
         {
             var merged = new XElement(shipped);
-            foreach (var a in user.Attributes().Where(a => !a.IsNamespaceDeclaration && a.Name.LocalName != "version"))
+            // 2.22.3 C0 (§3.4): the root's preset (written by a preset's application) is not a setting, like version.
+            foreach (var a in user.Attributes().Where(a => !a.IsNamespaceDeclaration && a.Name.LocalName != "version" && a.Name.LocalName != "preset"))
             {
                 merged.SetAttributeValue(a.Name, a.Value);
                 Note("", a.Name.LocalName);

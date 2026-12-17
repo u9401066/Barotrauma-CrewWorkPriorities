@@ -15,6 +15,9 @@ namespace CwpInspect
     /// and does the module index match it? update: writes the
     /// index. compile.rsp is what build.ps1 gave the compiler (work\csc_luacs_DedicatedServer.rsp): run a build first.
     /// Which type uses which comes from the compiler, so a call through a variable counts as well.
+    /// 2.22.3 (C0): MODULES.md "-" checks a second build's source (the client's, work\csc_luacs_Barotrauma.rsp) without the
+    /// index and without the unused-exception list (an exception may be one side's only); a file whose code is all for the
+    /// other side (a whole-file #if CLIENT in the server's build) has no type to name.
     /// </summary>
     internal static class Structure
     {
@@ -92,7 +95,8 @@ namespace CwpInspect
                 }
                 var declared = tree.GetRoot().DescendantNodes(n => n is CompilationUnitSyntax || n is BaseNamespaceDeclarationSyntax)
                     .OfType<MemberDeclarationSyntax>().Where(m => m is BaseTypeDeclarationSyntax || m is DelegateDeclarationSyntax).ToList();
-                if (!declared.Any(d => NameOf(d) == parts[0])) { problems.Add($"{path}: no type {parts[0]} in it (files are called Type.cs or Type.Part.cs)"); }
+                bool otherSide = declared.Count == 0 && tree.GetRoot().DescendantTrivia().Any(t => t.IsKind(SyntaxKind.DisabledTextTrivia));
+                if (!otherSide && !declared.Any(d => NameOf(d) == parts[0])) { problems.Add($"{path}: no type {parts[0]} in it (files are called Type.cs or Type.Part.cs)"); }
                 if (parts.Length > 2) { problems.Add($"{path}: more than one part in the name"); }
                 foreach (var d in declared)
                 {
@@ -146,23 +150,24 @@ namespace CwpInspect
                     else { problems.Add($"{from} ({a}) uses {to} ({b}): a lower layer doesn't know the ones above it (App/Wiring.cs connects them)"); }
                 }
             }
-            foreach (var unused in rules.Allowed.Keys.Select(k => "allow " + k).Concat(rules.Long.Keys.Select(k => "long " + k)).Where(k => !rules.Used.Contains(k.Substring(k.IndexOf(' ') + 1))))
+            bool second = args[2] == "-";
+            foreach (var unused in rules.Allowed.Keys.Select(k => "allow " + k).Concat(rules.Long.Keys.Select(k => "long " + k)).Where(k => !second && !rules.Used.Contains(k.Substring(k.IndexOf(' ') + 1))))
             {
                 problems.Add($"structure.txt: \"{unused}\" isn't needed anymore");
             }
 
-            string index = Index(root, rules, types, uses);
-            if (args.Length > 3 && args[3] == "update")
+            string index = second ? null : Index(root, rules, types, uses);
+            if (index != null && args.Length > 3 && args[3] == "update")
             {
                 File.WriteAllText(args[2], index, new UTF8Encoding(false));
                 Console.WriteLine("INDEX written: " + args[2]);
             }
-            else if (!File.Exists(args[2]) || File.ReadAllText(args[2]).Replace("\r\n", "\n") != index)
+            else if (index != null && (!File.Exists(args[2]) || File.ReadAllText(args[2]).Replace("\r\n", "\n") != index))
             {
                 problems.Add($"{Path.GetFileName(args[2])} doesn't match the source: run inspect.ps1 update");
             }
             foreach (var p in problems) { Console.WriteLine("PROBLEM " + p); }
-            Console.WriteLine($"STRUCTURE files={trees.Count - 1} types={types.Count} uses={pairs} exceptions={rules.Allowed.Count + rules.Long.Count} problems={problems.Count}");
+            Console.WriteLine($"STRUCTURE{(second ? " (second build)" : "")} files={trees.Count - 1} types={types.Count} uses={pairs} exceptions={rules.Allowed.Count + rules.Long.Count} problems={problems.Count}");
             return problems.Count == 0 ? 0 : 1;
         }
 

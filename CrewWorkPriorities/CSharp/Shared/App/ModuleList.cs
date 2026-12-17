@@ -22,6 +22,10 @@ namespace CrewWorkPriorities
             HomeScope.Register(),
             // 2.22.2: the other mods' adapters (detected and their facts declared at the round start, one load line each).
             Integrations.Register(),
+#if CLIENT
+            // 2.22.3: the pause menu's "CWP 設定" button and window (client only; its patch stays when CWP is disabled).
+            SettingsMenu.Register(),
+#endif
             // 2.21.0: the crew work board (feed, roster, leases, chart, journal; its tick runs last in WorldState.Refreshed)
             // and the NPCs' minds. No per-bot hook: listed here for their round reset, their settings and the minds' patch.
             WorkBoard.Register(),
@@ -172,6 +176,8 @@ namespace CrewWorkPriorities
             // 2.21.3 (P0 #19): the combat loadout, after Outfit and the armory (its trips and the everyday swaps share one clothes trip).
             CombatGear.Register(),
             DamageControl.Register(),
+            // 2.22.3: keeping dry rooms dry (the flooding compartments' boundary doors; updated from DamageControl.Refresh).
+            PressureDoors.Register(),
             SealGuard.Register(),
             Dispatch.Register(),
             FoamGrenades.Register(),

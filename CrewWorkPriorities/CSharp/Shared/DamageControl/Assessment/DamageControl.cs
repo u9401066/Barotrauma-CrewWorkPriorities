@@ -189,6 +189,8 @@ namespace CrewWorkPriorities
             var breaches = Gap.GapList.Where(g => ShipFacts.IsBreach(g) && Awareness.Known(Awareness.Kind.Breach, g)).ToList();
             KnownBreaches = breaches;
             ScanPower();
+            // 2.22.3 (C0; K4): why each starved important load is starved (diagnosis only).
+            StarvedTick();
             Breaches = breaches.Count;
             FloodedRooms = hulls.Count(h => Awareness.Water(h) > FloodedWater);
             StaleRooms = hulls.Count(h => Awareness.Oxygen(h) < LowOxygen);
@@ -242,6 +244,8 @@ namespace CrewWorkPriorities
             UpdateCrisis(hulls, dryBase, now);
             // Our station's own assessment (2.20.6): after the sub's, never mixed into it; the doors read both.
             RefreshStation();
+            // 2.22.3 (C0; K3): the flooding compartments and their boundary doors, before the door rules read HoldsOpen.
+            PressureDoors.Update();
             DoorControl.Update();
             BuddyAid.Update();
             OutsideRescue.Update();

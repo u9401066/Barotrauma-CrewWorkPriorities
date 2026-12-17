@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<contentpackage name="Crew Work Priorities" modversion="2.22.2" corepackage="false" gameversion="1.15.33.2">
+<contentpackage name="Crew Work Priorities" modversion="2.22.3" corepackage="false" gameversion="1.15.33.2">
   <Other file="%ModDir%/priorities.xml" />
   <Other file="%ModDir%/Lua/Autorun/crewworkpriorities.lua" />
   <Orders file="%ModDir%/Orders.xml" />
@@ -57,4 +57,10 @@
   <Text file="%ModDir%/Texts/Lines/Actuator.English.xml" />
   <Text file="%ModDir%/Texts/Lines/Actuator.TraditionalChinese.xml" />
   <Text file="%ModDir%/Texts/Lines/Actuator.SimplifiedChinese.xml" />
+  <Text file="%ModDir%/Texts/Settings/Labels.English.xml" />
+  <Text file="%ModDir%/Texts/Settings/Labels.TraditionalChinese.xml" />
+  <Text file="%ModDir%/Texts/Settings/Labels.SimplifiedChinese.xml" />
+  <Text file="%ModDir%/Texts/Settings/Menu.English.xml" />
+  <Text file="%ModDir%/Texts/Settings/Menu.TraditionalChinese.xml" />
+  <Text file="%ModDir%/Texts/Settings/Menu.SimplifiedChinese.xml" />
 </contentpackage>

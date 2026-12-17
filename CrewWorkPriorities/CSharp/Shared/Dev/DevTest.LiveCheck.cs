@@ -49,32 +49,10 @@ namespace CrewWorkPriorities
             var failed = new List<string>();
             try
             {
-                Group("領域規則", DomainSmoke, none, failed);
-                Group("工作板", BoardSmoke, none, failed);
-                Group("名冊", RosterSmoke, none, failed);
-                Group("空閒判斷", SweepSmoke, none, failed);
-                Group("救治", CareSmoke, none, failed);
-                Group("崗位", () => StationsSmoke(sub), none, failed);
-                Group("心智", MindsSmoke, none, failed);
-                Group("顧爐", FuelWardenSmoke, none, failed);
-                Group("安全拆解", EmptiesLiveSmoke, none, failed);
-                Group("2.21.3 修正", FixesSmoke, none, failed);
-                Group("醫藥", MedicineSmoke, none, failed); // 2.21.1 醫療 hotfix: every harmful affliction's treatments, on this round's content (DevTest.MedicineSmoke)
-                Group("近身協同", CloseCombatSmoke, none, failed); // 2.21.3 A: fire coordination in a tangle (DevTest.CloseCombatSmoke)
-                Group("戰備換裝", GearSmoke, none, failed); // 2.21.3 B: the combat loadout's bands, routes, homes and records (DevTest.GearSmoke)
-                Group("裝備評分", WearRatingSmoke, none, failed); // 2.21.3 C: armour ratings on this round's content (DevTest.WearRatingSmoke)
-                Group("全船矩陣", MatrixSmoke, none, failed); // 2.22.0 P1: 14 domains × 5 stages all declared (DevTest.MatrixSmoke)
-                Group("帳本", LedgerSmoke, none, failed); // 2.22.0 P2: the ledger = the old clocks, the item scan (DevTest.LedgerSmoke)
-                Group("相容與不變式", InvariantSmoke, none, failed); // 2.22.0 P3: bindings, the Lua sentinel's hook, the monitors (DevTest.InvariantSmoke)
-                Group("船況修正", ShipSmoke, none, failed); // 2.22.0 P4: ballast, ascend, air, the casualty machine (DevTest.ShipSmoke)
-                Group("母港", HomePortSmoke, none, failed); // 2.22.1 P1: the home loop, the watch, the backlog, the rest (DevTest.HomePortSmoke)
-                Group("玩家要求", RequestSmoke, none, failed); // 2.22.1 P2: chat, item match, take gate, fabricator help (DevTest.RequestSmoke)
-                Group("庫存目標", StockSmoke, none, failed); // 2.22.1 P3: targets, crafting, the decon bin (DevTest.StockSmoke)
-                Group("哨站", HarborSmoke, none, failed); // 2.22.1 P4: spares, surplus, tidy, summary, the home domain (DevTest.HarborSmoke)
-                Group("紀錄、設定與相容", OpsSmoke, none, failed); // 2.22.2 K1: logging, settings, mod safety, integrations (DevTest.OpsSmoke)
-                Group("工作板經濟", EconomySmoke, none, failed); // 2.22.2 K2: layers, risk caps, paths, dead letters, the helm (DevTest.EconomySmoke)
-                Group("敵我、補丁與敵船", PatchSmoke, none, failed); // 2.22.2 K3: patch diet, Sides, the enemy vessel (DevTest.PatchSmoke)
-                Group("執行器與戰後", ActuatorSmoke, none, failed); // 2.22.2 K4: actuator, labels, jobs, checklist, salvage (DevTest.ActuatorSmoke)
+                // 2.22.3 C0 (§3.7): with CWP's patches off for the round (enabled="false") nothing else ran: only the settings
+                // menu's group (its master-gate check) is meaningful.
+                if (Modules.Gated) { Group("設定選單", SettingsSmoke, none, failed); }
+                else { RunGroups(sub, none, failed); }
             }
             finally
             {
@@ -87,6 +65,39 @@ namespace CrewWorkPriorities
             pass = savedPass;
             fail = savedFail;
             return line;
+        }
+
+        /// <summary>Every package's group, in order (2.22.3 C0: moved out of <see cref="LiveCheck"/> for the master gate's branch).</summary>
+        private static void RunGroups(Submarine sub, List<string> none, List<string> failed)
+        {
+            Group("工作板", BoardSmoke, none, failed);
+            Group("名冊", RosterSmoke, none, failed);
+            Group("空閒判斷", SweepSmoke, none, failed);
+            Group("救治", CareSmoke, none, failed);
+            Group("崗位", () => StationsSmoke(sub), none, failed);
+            Group("心智", MindsSmoke, none, failed);
+            Group("顧爐", FuelWardenSmoke, none, failed);
+            Group("安全拆解", EmptiesLiveSmoke, none, failed);
+            Group("2.21.3 修正", FixesSmoke, none, failed);
+            Group("醫藥", MedicineSmoke, none, failed); // 2.21.1 醫療 hotfix: every harmful affliction's treatments, on this round's content (DevTest.MedicineSmoke)
+            Group("近身協同", CloseCombatSmoke, none, failed); // 2.21.3 A: fire coordination in a tangle (DevTest.CloseCombatSmoke)
+            Group("戰備換裝", GearSmoke, none, failed); // 2.21.3 B: the combat loadout's bands, routes, homes and records (DevTest.GearSmoke)
+            Group("裝備評分", WearRatingSmoke, none, failed); // 2.21.3 C: armour ratings on this round's content (DevTest.WearRatingSmoke)
+            Group("全船矩陣", MatrixSmoke, none, failed); // 2.22.0 P1: 14 domains × 5 stages all declared (DevTest.MatrixSmoke)
+            Group("帳本", LedgerSmoke, none, failed); // 2.22.0 P2: the ledger = the old clocks, the item scan (DevTest.LedgerSmoke)
+            Group("相容與不變式", InvariantSmoke, none, failed); // 2.22.0 P3: bindings, the Lua sentinel's hook, the monitors (DevTest.InvariantSmoke)
+            Group("船況修正", ShipSmoke, none, failed); // 2.22.0 P4: ballast, ascend, air, the casualty machine (DevTest.ShipSmoke)
+            Group("母港", HomePortSmoke, none, failed); // 2.22.1 P1: the home loop, the watch, the backlog, the rest (DevTest.HomePortSmoke)
+            Group("玩家要求", RequestSmoke, none, failed); // 2.22.1 P2: chat, item match, take gate, fabricator help (DevTest.RequestSmoke)
+            Group("庫存目標", StockSmoke, none, failed); // 2.22.1 P3: targets, crafting, the decon bin (DevTest.StockSmoke)
+            Group("哨站", HarborSmoke, none, failed); // 2.22.1 P4: spares, surplus, tidy, summary, the home domain (DevTest.HarborSmoke)
+            Group("紀錄、設定與相容", OpsSmoke, none, failed); // 2.22.2 K1: logging, settings, mod safety, integrations (DevTest.OpsSmoke)
+            Group("工作板經濟", EconomySmoke, none, failed); // 2.22.2 K2: layers, risk caps, paths, dead letters, the helm (DevTest.EconomySmoke)
+            Group("敵我、補丁與敵船", PatchSmoke, none, failed); // 2.22.2 K3: patch diet, Sides, the enemy vessel (DevTest.PatchSmoke)
+            Group("執行器與戰後", ActuatorSmoke, none, failed); // 2.22.2 K4: actuator, labels, jobs, checklist, salvage (DevTest.ActuatorSmoke)
+            Group("設定選單", SettingsSmoke, none, failed); // 2.22.3 K2: labels, tabs, presets, round trip, access, master gate, wire (DevTest.SettingsSmoke)
+            Group("撤離", EvacSmoke, none, failed); // 2.22.3 K3: evacuation plans and routes, pressure door jobs, held-open doors (DevTest.EvacSmoke)
+            Group("電力", PowerSmoke, none, failed); // 2.22.3 K4: one cause per starved important load, consistent with the grid (DevTest.PowerSmoke)
         }
 
         /// <summary>

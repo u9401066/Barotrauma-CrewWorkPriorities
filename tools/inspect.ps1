@@ -1,7 +1,8 @@
 ﻿param([string]$Command = 'check', [switch]$NoBuild, [Parameter(ValueFromRemainingArguments = $true)][string[]]$Rest = @())
 # Checks of the source and the builds that need a compiler (the tool in tools\inspect, built when its source changed).
 #   .\inspect.ps1 check     the structure (structure.txt), the module index (docs\MODULES.md) and patchlist.txt against the
-#                           source; part of check-all.ps1. Builds first (-NoBuild: use the last server build).
+#                           source; part of check-all.ps1. Builds first (-NoBuild: use the last builds). 2.22.3: the client
+#                           build's structure too (without the index).
 #   .\inspect.ps1 update    writes docs\MODULES.md and patchlist.txt anew from the source; look at the diff
 #   .\inspect.ps1 registry [order]                       what the mod registers, read from the source (see inspect\Registry.cs)
 #   .\inspect.ps1 compare old.dll new.dll [renames.txt]  do two builds do the same? (see inspect\Compare.cs). Before a
@@ -27,13 +28,19 @@ if (-not (Test-Path $exe) -or (Get-Item $exe).LastWriteTime -lt $newest) {
 $source = Join-Path $ModSource 'CSharp\Shared'
 if ($Command -in 'check', 'update') {
     if (-not $NoBuild) {
-        $build = @(& "$PSScriptRoot\build.ps1")
-        if ($build[-1] -notmatch 'errors=0') { $build; exit 1 }
+        # 2.22.3: the client build too (its structure is checked below; client-only code is under #if CLIENT).
+        foreach ($target in 'DedicatedServer', 'Barotrauma') {
+            $build = @(& "$PSScriptRoot\build.ps1" -Target $target)
+            if ($build[-1] -notmatch 'errors=0') { $build; exit 1 }
+        }
     }
     [string[]]$update = if ($Command -eq 'update') { 'update' } else { @() }
     & dotnet $exe patches $source (Join-Path $PSScriptRoot 'patchlist.txt') @update
     $failed = $LASTEXITCODE
     & dotnet $exe structure (Join-Path $Work 'csc_luacs_DedicatedServer.rsp') (Join-Path $PSScriptRoot 'structure.txt') (Join-Path $Repo 'docs\MODULES.md') @update
+    if ($LASTEXITCODE -ne 0) { $failed = 1 }
+    # 2.22.3 (C0): the client's build has the same structure rules (layers, names, summaries); no index for it ("-").
+    & dotnet $exe structure (Join-Path $Work 'csc_luacs_Barotrauma.rsp') (Join-Path $PSScriptRoot 'structure.txt') '-'
     exit [int]($failed -ne 0 -or $LASTEXITCODE -ne 0)
 }
 if ($Command -eq 'registry' -and ($Rest.Count -eq 0 -or -not (Test-Path $Rest[0]))) { $Rest = @($source) + $Rest }

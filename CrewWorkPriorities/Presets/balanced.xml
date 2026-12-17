@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 平衡（2.22.3 預設組合）：CWP 的出廠設定（priorities.xml 本身的值）。套用時舊的 settings.xml 留成 settings.prev.xml；
+     settings.xml 裡的 Profile、Job、Character 等清單不會被洗掉。 -->
+<CrewWorkPriorities />

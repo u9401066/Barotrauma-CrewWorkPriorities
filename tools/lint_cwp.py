@@ -76,6 +76,11 @@ above its baseline in tools/ratchet.txt (the integrator lowers the baseline at e
                ItemLedger.Combine( call sites and the Domain's Risk.Combine( are not item combines).
   R26 ratchet  outside Integrations/, a string literal equal to a mod identifier (any adapter's package names, workshop
                ids and owns, read from CrewWorkPriorities/Integrations/*/integration.xml).
+2.22.3 (SPEC-2.22.3 §3.1, C0):
+  R28 ratchet  a client-only vanilla type outside an `#if CLIENT` region (GUI, GUI*, RectTransform, GameMain.Client,
+               GameClient, PlayerInput, SpriteBatch, ScalableFont; Anchor./Pivot. only as the enum's member access, since
+               CWP has its own Anchor members): the DedicatedServer build and a client without the window must never see
+               them. Lexical: #if CLIENT / #else / #elif / #endif nesting per file; baseline 0.
 Exceptions match by file name (R14: by path). Usage: python lint_cwp.py <CSharp/Shared dir>   (exit 1 on findings)
 The rules that need types (2.22.0: CWP100, no float literal in (59, 60) outside Foundation/Priorities/Bands.cs; CWP200,
 the ship domains' notes, creation and stage bodies) are not regexes here: they run on the compiler's semantic model in
@@ -350,8 +355,11 @@ R23_REQUEST = re.compile(r'\bLeases\.Request\(')
 R24_OVERRIDE = re.compile(r'\.Override\(\s*"')
 R25_REMOVE = re.compile(r'\.SetActive\(\s*true\b|(?<!Path)(?<!HashCode)(?<!Delegate)(?<!Derivation)(?<!Risk)(?<!ItemLedger)\.Combine\(')
 STRING_LITERAL = re.compile(r'"((?:[^"\\]|\\.)*)"')
+R28_CLIENT = re.compile(r'\bGUI\b|\bGUI[A-Z]\w*|\bRectTransform\b|(?<![\w.])(?:Anchor|Pivot)\.[A-Z]|\bGameMain\.Client\b|\bGameClient\b|\bPlayerInput\b|\bSpriteBatch\b|\bScalableFont\b')
+R28_IF = re.compile(r'^\s*#\s*(if|elif|else|endif)\b\s*(.*)$')
+r28_where = []
 
-counts = {k: 0 for k in ('R14', 'R17', 'R18', 'R19', 'R20', 'R22', 'R23', 'R25', 'R26')}
+counts = {k: 0 for k in ('R14', 'R17', 'R18', 'R19', 'R20', 'R22', 'R23', 'R25', 'R26', 'R28')}
 idents = mod_identifiers()
 hot = {}
 try:
@@ -369,9 +377,23 @@ for path, name in files:
         text = f.read()
     r = rel(path)
     lines = text.splitlines()
+    branches = []  # per open #if: is this branch the client's (#if CLIENT, true part)
     for n, line in enumerate(lines, 1):
         code = line.split('//', 1)[0]
         bare = strip_strings(line)
+        directive = R28_IF.match(code)
+        if directive:
+            kind, cond = directive.group(1), directive.group(2).strip()
+            if kind == 'if':
+                branches.append(cond == 'CLIENT')
+            elif kind in ('elif', 'else') and branches:
+                branches[-1] = False
+            elif kind == 'endif' and branches:
+                branches.pop()
+            continue
+        if not any(branches) and R28_CLIENT.search(bare):
+            counts['R28'] += 1
+            r28_where.append(f'R28 {name}:{n}: a client-only type outside #if CLIENT: {line.strip()}')
         if R14_RATCHET.search(bare) and not r.endswith(('Crew/Identity/Sides.cs', 'Foundation/Configuration/OurTeam.cs')):
             counts['R14'] += len(R14_RATCHET.findall(bare))
         if R17_ITEMLIST.search(bare) and not r.startswith('Crew/Ledger/'):
@@ -422,6 +444,8 @@ for rule in sorted(counts):
         findings.append(f'{rule} tools/ratchet.txt: no baseline for {rule} (count now {counts[rule]})')
     elif counts[rule] > base:
         findings.append(f'{rule} ratchet: {counts[rule]} > baseline {base} in tools/ratchet.txt (the count may only fall)')
+        if rule == 'R28':
+            findings.extend(r28_where[:20])
 print('RATCHET ' + ' '.join(f'{k}={counts[k]}/{baselines.get(k, "?")}' for k in sorted(counts)))
 
 for x in findings:

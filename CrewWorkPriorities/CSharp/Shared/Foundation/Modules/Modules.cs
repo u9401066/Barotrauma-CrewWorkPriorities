@@ -19,17 +19,29 @@ namespace CrewWorkPriorities
         /// <summary>Once, before anything else here.</summary>
         public static void Use(IReadOnlyList<Module> modules) => All = modules;
 
-        public static void PatchAll(Harmony harmony)
+        /// <summary>
+        /// 2.22.3 C0 (§3.7): the master gate removed CWP's patches for this round (enabled="false"); only the modules that
+        /// <see cref="Module.KeepWhenDisabled"/> are patched. Set by the plugin's round gate.
+        /// </summary>
+        public static bool Gated { get; set; }
+
+        /// <summary>
+        /// Installs the modules' patches (2.22.3: only those <paramref name="only"/> accepts; null: every one) and returns how
+        /// many patches went on. A module patched again counts its missing targets afresh.
+        /// </summary>
+        public static int PatchAll(Harmony harmony, Func<Module, bool> only = null)
         {
             var patcher = new Patcher(harmony);
             foreach (var module in All)
             {
-                if (module.Patches == null) { continue; }
+                if (module.Patches == null || (only != null && !only(module))) { continue; }
+                module.Failed = 0;
                 patcher.Current = module;
                 try { module.Patches(patcher); }
                 catch (Exception e) { Fail(module, "安裝", e); }
             }
             patcher.Current = null;
+            return patcher.Applied;
         }
 
         public static void ResetAll()

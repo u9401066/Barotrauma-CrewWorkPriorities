@@ -23,6 +23,11 @@ namespace CrewWorkPriorities
         /// <summary>How long its hook takes (cwp_perf).</summary>
         public Perf.Slot Time => perf ??= Perf.Of(Name);
         public int Failed;
+        /// <summary>
+        /// 2.22.3 C0 (§3.7): its patches stay when the master gate removes CWP's (enabled="false"): the settings menu's, so the
+        /// switch can be turned back on.
+        /// </summary>
+        public bool KeepWhenDisabled;
 
         public Module(string name) { Name = name; }
     }

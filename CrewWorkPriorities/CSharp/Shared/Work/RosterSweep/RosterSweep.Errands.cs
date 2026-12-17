@@ -67,6 +67,8 @@ namespace CrewWorkPriorities
         WreckSalvage = 30,
         /// <summary>2.22.2 (C0; K4): a post-battle checklist job (PostBattle).</summary>
         PostBattle = 31,
+        /// <summary>2.22.3 (C0; K3): closing a boundary door of an emptied flooding compartment (PressureDoors).</summary>
+        PressureDoor = 32,
     }
 
     /// <summary>The features' one-bot jobs (2.20 latches) as pinned Errand leases (only while &lt;Board claims&gt; is on).</summary>

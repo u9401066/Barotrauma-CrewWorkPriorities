@@ -14,6 +14,12 @@ namespace CrewWorkPriorities
     {
         private Harmony harmony;
 
+        /// <summary>
+        /// 2.22.3 C0 (§3.7): the master gate took CWP's patches off for the round (enabled="false"); the next round with
+        /// enabled="true" puts them back.
+        /// </summary>
+        private static bool unpatchedByGate;
+
         public void Initialize()
         {
             Wiring.Connect();
@@ -52,6 +58,10 @@ namespace CrewWorkPriorities
             DevTest.Init();
             LuaCsSetup.Instance.Hook.Add("roundStart", "cwp.roundStart", (object[] args) =>
             {
+                // 2.22.3 C0 (§3.7): enabled="false" takes every patch off for the round (the settings menu's stays), first.
+                RoundGate();
+                // 2.22.3 C0 (§3.5): the settings sync's receives, again every round (idempotent; Compat.Settings, K2).
+                Compat.BindSettings();
                 Modules.ResetAll();
                 // Lua mods have patched by now: which of them (and of the C# mods) touch CWP's methods.
                 CompatReport.RoundStarted();
@@ -92,17 +102,54 @@ namespace CrewWorkPriorities
             // 2.22.0: every tie to code CWP doesn't compile against (patch targets, reflection), green when all held, then one
             // red line per failure saying what is switched off (Bindings). Neurotrauma's contract is added once a round.
             Compat.Bind();
+            // 2.22.3 C0 (§3.5): the settings sync's receives on the server (Compat.Settings, K2).
+            Compat.BindSettings();
             Log.Line(Bindings.Line(), Bindings.Failed == 0 ? Color.LightGreen : Color.Red);
             Bindings.SayFailures();
         }
 
         public void PreInitPatching() { }
 
-        public void Dispose()
+        /// <summary>
+        /// 2.22.3 C0 (§3.7): the master gate, first at every round start on the authority. The settings are looked at now
+        /// (the heartbeat that polls them may be off); enabled="false" while patched: every CWP patch off, this assembly's
+        /// objectives off the bots, then only the modules that keep their patches when disabled (the settings menu) patched
+        /// again; enabled="true" after the gate took them off: every other module patched again. Lua hooks (consoles, round
+        /// start) stay either way. Not covered (said in the preset's confirm): load-time content fixes and Integrations bindings.
+        /// </summary>
+        private void RoundGate()
         {
-            harmony?.UnpatchSelf();
-            harmony = null;
-            // This assembly's own objectives would keep running old code after a reload.
+            try
+            {
+                if (!Config.IsAuthority || harmony == null) { return; }
+                Config.PollForChanges(force: true);
+                if (!Config.Enabled && !unpatchedByGate)
+                {
+                    harmony.UnpatchSelf();
+                    RemoveOurObjectives();
+                    unpatchedByGate = true;
+                    Modules.Gated = true;
+                    Modules.PatchAll(harmony, m => m.KeepWhenDisabled);
+                    Log.Key(LogArea.Safety, "[CWP 設定] CWP 已停用：本回合不掛任何修補（保留設定選單）", Color.Orange);
+                }
+                else if (Config.Enabled && unpatchedByGate)
+                {
+                    int n = Modules.PatchAll(harmony, m => !m.KeepWhenDisabled);
+                    unpatchedByGate = false;
+                    Modules.Gated = false;
+                    Log.Key(LogArea.Safety, $"[CWP 設定] CWP 已啟用：修補已重新掛上（{n} 個）", Color.LightGreen);
+                    Bindings.SayFailures();
+                }
+            }
+            catch (System.Exception e) { ModLog.Error("CrewWorkPrioritiesPlugin.RoundGate", e); }
+        }
+
+        /// <summary>
+        /// Takes this assembly's objectives off every bot (they would keep running code that is unpatched or unloaded), and
+        /// the orders it built (the escort; the player issues them again). Dispose and the master gate (2.22.3 C0, §3.7).
+        /// </summary>
+        private static void RemoveOurObjectives()
+        {
             var assembly = typeof(CrewWorkPrioritiesPlugin).Assembly;
             foreach (var c in Character.CharacterList)
             {
@@ -114,6 +161,14 @@ namespace CrewWorkPriorities
                     c.CurrentOrders?.RemoveAll(o => o?.Identifier == Escort.OrderId);
                 }
             }
+        }
+
+        public void Dispose()
+        {
+            harmony?.UnpatchSelf();
+            harmony = null;
+            // This assembly's own objectives would keep running old code after a reload.
+            RemoveOurObjectives();
             Modules.ResetAll();
             // 2.22.2 review (runtime-4): the last lines (a reload's, a shutdown's) are written before the assembly goes.
             try { LogFile.Flush(); }

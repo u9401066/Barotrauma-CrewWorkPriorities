@@ -2,6 +2,8 @@
 // their words, default and range); Observed = what SectionReader's typed reads saw at load (first read wins). Child-element
 // lists and profiles are not in the schema in 2.22.2. cwp_config validates against it and writes schema.json from it.
 // 2.22.2 review: also the root attributes, <Logging detail> and every free-text read (Text: Board kinds/shadow).
+// contract 2.22.3 C0 (SPEC-2.22.3 §4.1), frozen; owner after C0: K2. Each entry carries its window layout (Kind, Tab, Order,
+// Applies; SchemaLayout.Classify at creation), its key and label tag; Version hashes the schema (wire, full vs short rows).
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -36,6 +38,53 @@ namespace CrewWorkPriorities
         Observed,
     }
 
+    /// <summary>What kind of setting an entry is (2.22.3 §3.3): the settings window groups and explains them by it.</summary>
+    internal enum SettingKind
+    {
+        /// <summary>A feature on or off (module toggles, a few Fixes switches that add behaviour).</summary>
+        Feature = 0,
+        /// <summary>A Fixes switch whose false is the older CWP path.</summary>
+        Restore,
+        /// <summary>Operations: logging, safety, the settings file, diagnosis (changes nothing the crew does).</summary>
+        Ops,
+        /// <summary>A number, a word, a list or text.</summary>
+        Value,
+    }
+
+    /// <summary>The settings window's tab of an entry (2.22.3 §4.2).</summary>
+    internal enum SettingTab
+    {
+        /// <summary>總覽: the master switch and the presets.</summary>
+        Overview = 0,
+        /// <summary>工作板.</summary>
+        Board,
+        /// <summary>損管與維生.</summary>
+        Damage,
+        /// <summary>醫療.</summary>
+        Medical,
+        /// <summary>戰鬥.</summary>
+        Combat,
+        /// <summary>物流與母港.</summary>
+        Logistics,
+        /// <summary>通訊與紀錄.</summary>
+        Comms,
+        /// <summary>相容與安全.</summary>
+        Compat,
+        /// <summary>進階（舊路徑）: the Restore switches and unmapped sections.</summary>
+        Advanced,
+    }
+
+    /// <summary>When a changed value takes effect (2.22.3 §3.3).</summary>
+    internal enum SettingApplies
+    {
+        /// <summary>At once: Config.Load reads it again.</summary>
+        Now = 0,
+        /// <summary>From the next round.</summary>
+        NextRound,
+        /// <summary>After the game is restarted.</summary>
+        NextLaunch,
+    }
+
     /// <summary>One setting as the schema knows it (2.22.2 §10).</summary>
     internal sealed class SettingInfo
     {
@@ -59,6 +108,18 @@ namespace CrewWorkPriorities
         public string Group;
         /// <summary>Declared or observed.</summary>
         public SettingSource Source;
+        /// <summary>2.22.3: what kind of setting it is (SchemaLayout.Classify).</summary>
+        public SettingKind Kind;
+        /// <summary>2.22.3: the settings window's tab.</summary>
+        public SettingTab Tab;
+        /// <summary>2.22.3: the order in the window (declaration order, then read order; stable for a session).</summary>
+        public int Order;
+        /// <summary>2.22.3: when a change takes effect.</summary>
+        public SettingApplies Applies;
+        /// <summary>2.22.3: lower(section) + "." + lower(attr); root attributes: lower(attr) (section "").</summary>
+        public string Key;
+        /// <summary>2.22.3: the label's text tag, "cwp.setting." + Key ("cwp.setting.root." + attr for root attributes).</summary>
+        public string LabelKey;
     }
 
     /// <summary>
@@ -75,7 +136,7 @@ namespace CrewWorkPriorities
         {
             get
             {
-                var list = Declared().ToList();
+                var list = new List<SettingInfo>(Declared());
                 var seen = new HashSet<string>(list.Select(KeyOf), StringComparer.Ordinal);
                 list.AddRange(observed.Values.Where(o => !seen.Contains(KeyOf(o))).OrderBy(o => o.Section, StringComparer.Ordinal).ThenBy(o => o.Attr, StringComparer.Ordinal));
                 return list;
@@ -99,18 +160,73 @@ namespace CrewWorkPriorities
             if (string.IsNullOrEmpty(section) || string.IsNullOrEmpty(attr)) { return; }
             string key = Key(section, attr);
             if (observed.ContainsKey(key)) { return; }
-            observed[key] = new SettingInfo
+            // 2.22.3: the declared entries take their places in the order first (Fixes, then the reads in read order).
+            Declared();
+            var info = new SettingInfo
             {
                 Section = section, Attr = attr, Type = type, Default = defaultValue, Min = min, Max = max, Choices = choices,
                 Words = "", Group = section, Source = SettingSource.Observed,
             };
+            SchemaLayout.Classify(info);
+            observed[key] = info;
         }
+
+        /// <summary>
+        /// 2.22.3 (§4.1): the setting by its key ("shipfixes.evacmargin"; a root attribute: "enabled"), case ignored; null when
+        /// unknown.
+        /// </summary>
+        public static SettingInfo ByKey(string key)
+        {
+            if (string.IsNullOrEmpty(key)) { return null; }
+            string k = key.Trim().ToLowerInvariant();
+            foreach (var s in All)
+            {
+                if (s.Key == k) { return s; }
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// 2.22.3 (§4.1): the schema's version, 8 lower-case hex digits: FNV-1a 32 over every entry's
+        /// "key|type|default|min|max|choices" in Order, joined by '\n' (a client and the server with the same schema agree on it).
+        /// </summary>
+        public static string Version
+        {
+            get
+            {
+                var text = string.Join("\n", All.OrderBy(s => s.Order).Select(s => string.Join("|", s.Key, s.Type.ToString().ToLowerInvariant(), s.Default ?? "",
+                    Number(s.Min), Number(s.Max), s.Choices == null ? "" : string.Join(",", s.Choices))));
+                uint hash = 2166136261;
+                foreach (byte b in Encoding.UTF8.GetBytes(text))
+                {
+                    hash ^= b;
+                    hash *= 16777619;
+                }
+                return hash.ToString("x8", CultureInfo.InvariantCulture);
+            }
+        }
+
+        /// <summary>A bound as the version hashes it ("" for none).</summary>
+        private static string Number(float f) => float.IsNaN(f) ? "" : f.ToString(CultureInfo.InvariantCulture);
 
         /// <summary>Settings observed so far (cwp_config's listing).</summary>
         internal static int ObservedCount => observed.Count;
 
-        /// <summary>Every Fixes switch (Bool) and number (Float with its range), described from the registry.</summary>
-        private static IEnumerable<SettingInfo> Declared()
+        /// <summary>The declared entries, built once (2.22.3: one object per setting, so its layout and order stay put).</summary>
+        private static List<SettingInfo> declared;
+
+        /// <summary>Every Fixes switch (Bool) and number (Float with its range), described from the registry; built and classified once.</summary>
+        private static List<SettingInfo> Declared()
+        {
+            if (declared != null) { return declared; }
+            var list = new List<SettingInfo>(Describe());
+            foreach (var s in list) { SchemaLayout.Classify(s); }
+            declared = list;
+            return declared;
+        }
+
+        /// <summary>The declared entries as the registry describes them (Fixes switches, Fixes numbers, the extras).</summary>
+        private static IEnumerable<SettingInfo> Describe()
         {
             foreach (var s in Fixes.All)
             {
@@ -198,7 +314,7 @@ namespace CrewWorkPriorities
         /// <summary>The schema as JSON (cwp_config schema writes it to schema.json): one object per setting.</summary>
         internal static string Json()
         {
-            var sb = new StringBuilder("{\n  \"version\": \"2.22.2\",\n  \"settings\": [\n");
+            var sb = new StringBuilder($"{{\n  \"version\": {Quote(Version)},\n  \"settings\": [\n");
             var all = All;
             for (int i = 0; i < all.Count; i++)
             {
@@ -209,7 +325,10 @@ namespace CrewWorkPriorities
                 if (!float.IsNaN(s.Min)) { sb.Append($"\"min\": {s.Min.ToString(CultureInfo.InvariantCulture)}, "); }
                 if (!float.IsNaN(s.Max)) { sb.Append($"\"max\": {s.Max.ToString(CultureInfo.InvariantCulture)}, "); }
                 if (s.Choices != null) { sb.Append($"\"choices\": [{string.Join(", ", s.Choices.Select(Quote))}], "); }
-                sb.Append($"\"words\": {Quote(s.Words)}, \"group\": {Quote(s.Group)}, \"source\": {Quote(s.Source.ToString().ToLowerInvariant())}}}");
+                sb.Append($"\"words\": {Quote(s.Words)}, \"group\": {Quote(s.Group)}, \"source\": {Quote(s.Source.ToString().ToLowerInvariant())}, ");
+                // 2.22.3 (§4.1): the window's layout and the key.
+                sb.Append($"\"kind\": {Quote(s.Kind.ToString().ToLowerInvariant())}, \"tab\": {Quote(s.Tab.ToString().ToLowerInvariant())}, \"order\": {s.Order.ToString(CultureInfo.InvariantCulture)}, ");
+                sb.Append($"\"applies\": {Quote(s.Applies.ToString().ToLowerInvariant())}, \"key\": {Quote(s.Key)}}}");
                 sb.Append(i + 1 < all.Count ? ",\n" : "\n");
             }
             sb.Append("  ]\n}\n");

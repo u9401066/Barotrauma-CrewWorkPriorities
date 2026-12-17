@@ -20,7 +20,7 @@ namespace CrewWorkPriorities
         private static void OpsSmoke()
         {
             SnapshotSmoke();
-            SettingsSmoke();
+            UserSettingsSmoke();
             LogAreaSmoke();
             SpeechCapSmoke();
             IntegrationSmoke();
@@ -54,7 +54,7 @@ namespace CrewWorkPriorities
         /// The settings round trip on the shipped priorities.xml: one switch and one number set by a user file come out
         /// as set, the rest stays as shipped, and the schema knows every registered switch.
         /// </summary>
-        private static void SettingsSmoke()
+        private static void UserSettingsSmoke()
         {
             string path = Path.Combine(Config.ModDir ?? "", "priorities.xml");
             if (!File.Exists(path)) { Check("設定 來回（找不到 priorities.xml）", false, path); return; }

@@ -64,11 +64,27 @@ namespace CrewWorkPriorities
         /// <summary>Every recorded binding.</summary>
         public static IReadOnlyList<Binding> All => all;
 
-        /// <summary>Records one binding (at load; a reflection lookup when it first runs).</summary>
-        public static void Record(string name, BindingKind kind, string owner, bool ok, string detail = null)
+        /// <summary>Per binding (same index): its identity when the recorder gave one (2.22.3), else null.</summary>
+        private static readonly List<string> keys = new List<string>();
+
+        /// <summary>
+        /// Records one binding (at load; a reflection lookup when it first runs). 2.22.3 C0 (§3.7): with a
+        /// <paramref name="key"/> a record of the same key is replaced in place (the master gate's re-patch), not added again;
+        /// its red line counts as printed only if it was printed and still failed.
+        /// </summary>
+        public static void Record(string name, BindingKind kind, string owner, bool ok, string detail = null, string key = null)
         {
+            int at = key == null ? -1 : keys.IndexOf(key);
+            if (at >= 0)
+            {
+                bool wasSaid = said[at] && !all[at].Ok && !ok;
+                all[at] = new Binding(name, kind, owner, ok, detail);
+                said[at] = wasSaid;
+                return;
+            }
             all.Add(new Binding(name, kind, owner, ok, detail));
             said.Add(false);
+            keys.Add(key);
         }
 
         /// <summary>How many held.</summary>
@@ -110,6 +126,7 @@ namespace CrewWorkPriorities
                 if (all[i].Kind != kind) { continue; }
                 all.RemoveAt(i);
                 said.RemoveAt(i);
+                keys.RemoveAt(i);
             }
         }
 

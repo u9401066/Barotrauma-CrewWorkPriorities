@@ -19,6 +19,8 @@ namespace CrewWorkPriorities
 
         private readonly Harmony harmony;
         public Module Current;
+        /// <summary>2.22.3: how many patches this patcher put on (the master gate's line).</summary>
+        public int Applied { get; private set; }
 
         public Patcher(Harmony harmony) { this.harmony = harmony; }
 
@@ -40,7 +42,8 @@ namespace CrewWorkPriorities
                 if (Current != null) { Current.Failed++; }
                 Log.Line($"[CWP] 找不到 {type.Name}.{method}，{Current?.Name ?? "此"}功能的這部分停用（遊戲版本不同？）", Color.Orange);
                 Bindings.Record(bindingName, BindingKind.Patch, Current?.Name, false,
-                    $"{Bindings.MissingWords}，遊戲版本不同？）→ 停用：{Current?.Name ?? "此功能"}的 {Hooks(prefix, postfix, transpiler, finalizer)}");
+                    $"{Bindings.MissingWords}，遊戲版本不同？）→ 停用：{Current?.Name ?? "此功能"}的 {Hooks(prefix, postfix, transpiler, finalizer)}",
+                    RecordKey(bindingName, host, prefix, postfix, transpiler, finalizer));
                 return;
             }
             HarmonyMethod Make(string name) => name == null ? null : new HarmonyMethod(host, name) { priority = priority };
@@ -53,11 +56,31 @@ namespace CrewWorkPriorities
             {
                 // Recorded, then thrown on as before: Modules.PatchAll counts it on the module and skips the module's other patches.
                 Bindings.Record(bindingName, BindingKind.Patch, Current?.Name, false,
-                    $"（Harmony 裝不上：{e.GetType().Name}）→ 停用：{Current?.Name ?? "此功能"}的 {Hooks(prefix, postfix, transpiler, finalizer)}，以及它還沒裝的補丁");
+                    $"（Harmony 裝不上：{e.GetType().Name}）→ 停用：{Current?.Name ?? "此功能"}的 {Hooks(prefix, postfix, transpiler, finalizer)}，以及它還沒裝的補丁",
+                    RecordKey(bindingName, host, prefix, postfix, transpiler, finalizer));
                 throw;
             }
-            Bindings.Record(bindingName, BindingKind.Patch, Current?.Name, true);
+            Applied++;
+            Bindings.Record(bindingName, BindingKind.Patch, Current?.Name, true, null, RecordKey(bindingName, host, prefix, postfix, transpiler, finalizer));
             CompatReport.Record(target, Current?.Name);
+        }
+
+        /// <summary>
+        /// 2.22.3 C0 (§3.7): a patch's identity for the binding report (target with its arguments, host, hooks, kind), so the
+        /// master gate's re-patch replaces its record instead of adding a second one.
+        /// </summary>
+        private static string RecordKey(string bindingName, Type host, string prefix, string postfix, string transpiler, string finalizer) =>
+            $"{bindingName}|{host?.FullName}|{prefix}|{postfix}|{transpiler}|{finalizer}|{BindingKind.Patch}";
+
+        /// <summary>2.22.3 (§3.7, §8.3): how many vanilla methods carry a patch of CWP's own Harmony id now (the master gate's self-check).</summary>
+        internal static int OwnPatchedMethods()
+        {
+            int n = 0;
+            foreach (var method in Harmony.GetAllPatchedMethods())
+            {
+                if (Harmony.GetPatchInfo(method)?.Owners.Contains(HarmonyId) == true) { n++; }
+            }
+            return n;
         }
 
         /// <summary>A patch target's name for the binding report ("Item.ApplyTreatment(Character, Character, Limb)" when the overload is named).</summary>

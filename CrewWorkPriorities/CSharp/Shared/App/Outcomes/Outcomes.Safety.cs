@@ -16,6 +16,11 @@ namespace CrewWorkPriorities
             ("台詞", Speech.CapsRoundLine),
             ("物品移除", ItemLedger.RoundLine),
             ("缺藥原因", RescueGate.MissingRoundLine),
+            // 2.22.3 (C0): the settings' writes (K2), the evacuation and the pressure doors (K3), the starved loads (K4); null: no line.
+            ("設定", SettingsService.RoundLine),
+            ("撤離", SuitRun.EvacRoundLine),
+            ("關門保乾", PressureDoors.RoundLine),
+            ("缺電", DamageControl.StarvedRoundLine),
         };
 
         /// <summary>Round start (before the audit's own check): mod safety first, then the round's counts.</summary>

@@ -21,7 +21,7 @@ local COMMANDS = {
     { name = "home", args = true, help = "母港（2.22.1）：停靠時誰在值班、待辦、玩家的要求、庫存目標和哨站備品；cwp_home bring <物品> [數量] 叫人把東西送給主機的角色（單人遊戲也能用）" },
     -- 2.22.2
     { name = "log", args = true, help = "主控台紀錄（2.22.2）：cwp_log <區域|all> key|detail|off 打開或關閉某一區的細節；紀錄檔都寫在 ModConfigs/CrewWorkPriorities/logs" },
-    { name = "config", args = true, help = "使用者設定（2.22.2）：cwp_config 看兩個檔的位置和覆蓋幾項；get/set/reset <段>.<屬性> [值]、schema、import <改過的 priorities.xml>" },
+    { name = "config", args = true, help = "使用者設定（2.22.2）：cwp_config 看兩個檔的位置和覆蓋幾項；get/set/reset <段>.<屬性> [值]、schema、import <改過的 priorities.xml>、preset vanilla|balanced|autonomy|prev（2.22.3）" },
     { name = "items", args = true, help = "物品（2.22.2）：cwp_items removed [n] 列出 CWP 拆掉或合併掉的東西；cwp_items unknown 列出存檔裡模組沒載入的物品" },
     { name = "med", args = true, help = "醫藥庫存（2.22.2）：船上每種藥有多少、在哪裡、為什麼不能用" },
 }

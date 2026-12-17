@@ -18,6 +18,9 @@ namespace CwpInspect
     ///   patches &lt;src&gt; patchlist.txt [update]  patchlist.txt (for checkpatch.ps1) must match it; update: writes it
     /// Both fail when a patch names a host class and a method of another class: that compiles, but the patch isn't
     /// found in the game.
+    /// 2.22.3 (C0): the source is parsed twice, as the server (SERVER) and as the client (CLIENT) build it; a patch found in
+    /// only one parse is listed with its side, "[client] " or "[server] " (checkpatch.ps1 checks it against that side's game
+    /// only); a module found in one parse only is merged in at its place in the list.
     /// </summary>
     internal static class Registry
     {
@@ -69,15 +72,73 @@ namespace CwpInspect
 
         private static int Report()
         {
-            foreach (var p in problems) { Console.WriteLine("PROBLEM " + p); }
-            return problems.Count == 0 ? 0 : 1;
+            var distinct = problems.Distinct().ToList();
+            foreach (var p in distinct) { Console.WriteLine("PROBLEM " + p); }
+            return distinct.Count == 0 ? 0 : 1;
         }
 
-        /// <summary>Every module, in its order.</summary>
+        /// <summary>The side prefix of a patch line found only in the client's parse.</summary>
+        internal const string ClientOnly = "[client] ";
+        /// <summary>The side prefix of a patch line found only in the server's parse.</summary>
+        internal const string ServerOnly = "[server] ";
+
+        /// <summary>
+        /// Every module, in its order, from both parses (2.22.3): the server's list with the client-only modules merged in
+        /// after their predecessor; a patch in one parse only carries its side's prefix.
+        /// </summary>
         internal static List<Entry> Read(string src)
         {
+            var server = Read(src, "SERVER");
+            var client = Read(src, "CLIENT");
+            var result = new List<Entry>(server);
+            Entry previous = null;
+            foreach (var c in client)
+            {
+                var s = result.FirstOrDefault(e => e.Name == c.Name);
+                if (s == null)
+                {
+                    int at = previous == null ? 0 : result.IndexOf(previous) + 1;
+                    s = new Entry { Name = c.Name, Owner = c.Owner, Tick = c.Tick, Reset = c.Reset, Sections = c.Sections };
+                    s.Patches.AddRange(c.Patches.Select(p => (ClientOnly + p.Line, p.Priority)));
+                    result.Insert(at, s);
+                }
+                else
+                {
+                    if (s.Tick == "-") { s.Tick = c.Tick; }
+                    if (s.Reset == "-") { s.Reset = c.Reset; }
+                    foreach (var section in c.Sections.Where(x => !s.Sections.Contains(x))) { s.Sections.Add(section); }
+                    s.Patches = MergePatches(s.Patches, c.Patches);
+                }
+                previous = s;
+            }
+            // A module of the server's parse that the client's lacks keeps its place; its patches are server-only.
+            foreach (var s in result.Where(e => !client.Any(c => c.Name == e.Name)))
+            {
+                s.Patches = s.Patches.Select(p => p.Line.StartsWith(ClientOnly) ? p : (Line: ServerOnly + p.Line, Priority: p.Priority)).ToList();
+            }
+            return result;
+        }
+
+        /// <summary>One module's patches of both parses: in both, unmarked; in one, with that side's prefix (the server's order, the client's merged in).</summary>
+        private static List<(string Line, string Priority)> MergePatches(List<(string Line, string Priority)> server, List<(string Line, string Priority)> client)
+        {
+            var result = server.Select(p => client.Any(c => c.Line == p.Line) ? p : (Line: ServerOnly + p.Line, Priority: p.Priority)).ToList();
+            int at = 0;
+            foreach (var c in client)
+            {
+                int found = result.FindIndex(r => r.Line == c.Line);
+                if (found >= 0) { at = found + 1; continue; }
+                result.Insert(at++, (ClientOnly + c.Line, c.Priority));
+            }
+            return result;
+        }
+
+        /// <summary>Every module, in its order, as the build with <paramref name="symbol"/> (SERVER or CLIENT) sees the source.</summary>
+        private static List<Entry> Read(string src, string symbol)
+        {
+            var options = CSharpParseOptions.Default.WithPreprocessorSymbols(symbol);
             var roots = Directory.GetFiles(src, "*.cs", SearchOption.AllDirectories).OrderBy(p => p, StringComparer.Ordinal)
-                .Select(p => (Path: Path.GetRelativePath(src, p).Replace('\\', '/'), Root: CSharpSyntaxTree.ParseText(File.ReadAllText(p)).GetCompilationUnitRoot())).ToList();
+                .Select(p => (Path: Path.GetRelativePath(src, p).Replace('\\', '/'), Root: CSharpSyntaxTree.ParseText(File.ReadAllText(p), options).GetCompilationUnitRoot())).ToList();
             var created = roots.SelectMany(r => r.Root.DescendantNodes().OfType<ObjectCreationExpressionSyntax>()
                 .Where(o => o.Type.ToString() == "Module" && o.ArgumentList?.Arguments.Count == 1).Select(o => (r.Path, Node: o))).ToList();
             var list = roots.SelectMany(r => r.Root.DescendantNodes().OfType<ClassDeclarationSyntax>()).FirstOrDefault(c => c.Identifier.Text == "ModuleList");

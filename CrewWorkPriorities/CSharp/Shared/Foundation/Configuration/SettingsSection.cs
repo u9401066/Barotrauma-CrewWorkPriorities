@@ -17,6 +17,11 @@ namespace CrewWorkPriorities
         public bool BeforeCatalog;
         /// <summary>Every element with this name counts (merged), not just the last one.</summary>
         public bool Merged;
+        /// <summary>
+        /// 2.22.3: the settings window's tab, when the feature names it (an adapter's section; SchemaLayout's table holds the
+        /// rest). Null: the table's.
+        /// </summary>
+        public SettingTab? Tab;
 
         public SettingsSection(string tag, Action<SectionReader> load)
         {

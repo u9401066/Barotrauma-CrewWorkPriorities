@@ -64,7 +64,8 @@ namespace CrewWorkPriorities
             var t = new Dictionary<string, LogArea>(StringComparer.Ordinal);
             void Put(LogArea area, params string[] list) { foreach (var s in list) { t[s] = area; } }
             Put(LogArea.Board, "工作板", "心智", "性格", "交班", "人手", "名冊", "狀態", "事故", "矩陣", "協作", "執行器", "工作");
-            Put(LogArea.Damage, "損管", "火場", "燃料", "熔毀", "船外焊補", "滅火器", "關門", "火災", "反應爐");
+            // 2.22.3 (C0): 撤離 (evacuation and the pressure doors) and 電力 (the starved-load diagnosis).
+            Put(LogArea.Damage, "損管", "火場", "燃料", "熔毀", "船外焊補", "滅火器", "關門", "火災", "反應爐", "撤離", "電力");
             Put(LogArea.Medical, "醫療", "手術", "病床", "互助", "急救", "血庫", "出艙救援", "乘客", "防疫", "傷兵", "醫療回報",
                 "手術台", "掃描器", "巡房", "生命徵象", "觀察", "禁用", "後排救護", "用藥", "自我治療", "傷勢", "缺藥");
             Put(LogArea.Combat, "射界", "常備", "協同", "友傷", "射線", "救援戰", "射擊", "受傷", "擊殺", "增援", "水密門", "敵船", "登艦", "拖出");
@@ -73,7 +74,8 @@ namespace CrewWorkPriorities
             Put(LogArea.Home, "哨站", "母港", "玩家要求");
             Put(LogArea.Movement, "艙門", "回船", "掌舵", "自救", "卡住", "陪同", "助推器", "探索", "查看", "危害", "危險迴避");
             Put(LogArea.Comms, "對話", "感知", "線索", "船況", "通報", "台詞");
-            Put(LogArea.Safety, "相容", "整合", "模組安全", "設定", "例外");
+            // 2.22.3 (C0): 設定選單 (the settings window, client console) with 設定.
+            Put(LogArea.Safety, "相容", "整合", "模組安全", "設定", "設定選單", "例外");
             Put(LogArea.Report, "回合", "RESULT", "自檢", "效能", "稽核", "追蹤", "測試", "事件", "紀錄");
             return t;
         }
