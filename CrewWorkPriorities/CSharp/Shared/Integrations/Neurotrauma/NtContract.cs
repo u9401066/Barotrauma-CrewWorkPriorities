@@ -116,7 +116,7 @@ namespace CrewWorkPriorities
             {
                 var lines = Report(out bool bad);
                 RecordBindings();
-                foreach (var line in lines) { DebugConsole.NewMessage(line, bad ? Color.Red : line.Contains("比 CWP 核對過") ? Color.Orange : Color.LightGreen); }
+                foreach (var line in lines) { Log.Line(line, bad ? Color.Red : line.Contains("比 CWP 核對過") ? Color.Orange : Color.LightGreen); }
                 // Each failure is one of the lines just printed ("找不到 … →", "沒有設定 … →"): not printed again by the report.
                 Bindings.MarkSaid(BindingKind.Contract);
             }

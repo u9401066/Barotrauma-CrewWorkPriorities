@@ -134,7 +134,7 @@ namespace CrewWorkPriorities
                 abandons = 0;
                 lostUntil = now + LostFor;
                 RemoveSubObjective(ref goTo);
-                DebugConsole.NewMessage($"[CWP 火場] {character.Name} 去 {Storage.HullName(room)} 的路一直走不通 → 交給原版找安全處 {LostFor:0} 秒", Color.Orange);
+                Log.Line($"[CWP 火場] {character.Name} 去 {Storage.HullName(room)} 的路一直走不通 → 交給原版找安全處 {LostFor:0} 秒", Color.Orange);
             }
             if (now < lostUntil)
             {
@@ -153,7 +153,7 @@ namespace CrewWorkPriorities
             string route = Lost ? "沒有出路，交給原版找安全處" : room != null ? $"去 {Storage.HullName(room)}（走門或艙口）" : $"沿地板到 {Storage.HullName(Heading)}";
             if (route == lastRoute) { return; }
             lastRoute = route;
-            DebugConsole.NewMessage($"[CWP 火場] {character.Name} {(Evacuating ? "離開隔間" : "撤離")}：{route}", Color.LightBlue);
+            Log.Line($"[CWP 火場] {character.Name} {(Evacuating ? "離開隔間" : "撤離")}：{route}", Color.LightBlue);
         }
 
         /// <summary>Vanilla only completes the current objective: one held back (lost, or something more urgent ran) still ends once clear.</summary>
@@ -199,7 +199,7 @@ namespace CrewWorkPriorities
             holding = hold;
             if (hold) { FireSafety.HeldForLife(); }
             string name = order?.Objective?.Identifier.Value ?? "";
-            DebugConsole.NewMessage(hold
+            Log.Line(hold
                 ? $"[CWP 火場] {character.Name} 再進 {Storage.HullName(fled)} 撐不住（約 {down:0} 秒昏迷，進出要 {need:0.0} 秒）→ 留在安全處，命令 {name} 先等"
                 : $"[CWP 火場] {character.Name} 撐得住了或火滅了 → 回去執行命令 {name}", hold ? Color.Orange : Color.LightGreen);
         }
@@ -281,7 +281,7 @@ namespace CrewWorkPriorities
             }
             lastAct = now;
             if (goTo == null || now - stallSince < StallTime) { return; }
-            DebugConsole.NewMessage($"[CWP 火場] {character.Name} 去 {Storage.HullName(room)} 的路在火裡停住 {StallTime:0.00} 秒（原版走路 3 秒才放棄）→ 換一間", Color.Orange);
+            Log.Line($"[CWP 火場] {character.Name} 去 {Storage.HullName(room)} 的路在火裡停住 {StallTime:0.00} 秒（原版走路 3 秒才放棄）→ 換一間", Color.Orange);
             stallSince = now;
             GiveUp();
         }

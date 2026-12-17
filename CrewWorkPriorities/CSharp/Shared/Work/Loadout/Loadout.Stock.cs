@@ -66,7 +66,7 @@ namespace CrewWorkPriorities
             if (!stock.Short || wasShort || now < stock.Noted + ShortNoteInterval) { return; }
             stock.Noted = now;
             string left = stock.Free == 0 ? "船上已經沒有了（請補貨）" : $"船上只剩 {stock.Free} 件";
-            DebugConsole.NewMessage($"[CWP] 物資吃緊：{entry.Key} {left}，{stock.Lacking} 人還沒有 → 已有的人先不多拿", Color.Orange);
+            Log.Line($"[CWP] 物資吃緊：{entry.Key} {left}，{stock.Lacking} 人還沒有 → 已有的人先不多拿", Color.Orange);
         }
 
         private const double SupplyInterval = 15.0;
@@ -159,7 +159,7 @@ namespace CrewWorkPriorities
                 supply.Noted = now;
                 string what = fill ? string.Join("/", entry.Fill)
                     : entry is WearEntry w ? $"{w.Slot.ToString().ToLowerInvariant()}：{string.Join(",", entry.Items)}" : entry.Key;
-                DebugConsole.NewMessage($"[CWP] 船上沒有可用的 {what}（沒人拿著的）→ 先不去找，船上有了會自動拿", Color.Orange);
+                Log.Line($"[CWP] 船上沒有可用的 {what}（沒人拿著的）→ 先不去找，船上有了會自動拿", Color.Orange);
                 Speech.Say(Speech.Anyone(), Talk.Chatter, Topic.Work, $"船上找不到能用的{(fill ? Speech.Names(entry.Fill) : entry.Label)}，有機會的話補一些上船。",
                     $"cwpnosupply{entry.Key}{fill}", 1800f, crew: true);
             }

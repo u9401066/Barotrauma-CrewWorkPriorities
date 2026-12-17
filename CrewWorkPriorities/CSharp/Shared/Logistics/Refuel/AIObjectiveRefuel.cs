@@ -190,7 +190,7 @@ namespace CrewWorkPriorities
             }
             Swapped = true;
             Result = $"換上 {Spare.Name}（{Spare.ConditionPercentage:0}%）" + (old != null ? $"，拿出 {old.Name}（{(before < 0f ? "不該放這裡" : $"{old.ConditionPercentage:0}%")}）" : "，原本是空的");
-            DebugConsole.NewMessage($"{Refuel.Tag(Machine.Submarine)} {character.Name}：{Machine.Name} {Result}", Color.LightGreen);
+            Log.Line($"{Refuel.Tag(Machine.Submarine)} {character.Name}：{Machine.Name} {Result}", Color.LightGreen);
         }
 
         /// <summary>
@@ -237,7 +237,7 @@ namespace CrewWorkPriorities
             RemoveSubObjective(ref goTo);
             if (container.Inventory.TryPutItem(old, character))
             {
-                DebugConsole.NewMessage($"{Refuel.Tag(Machine.Submarine)} {character.Name}：換下的 {old.Name}（{old.ConditionPercentage:0}%）放上 {shelf.Name} 充氣", Color.LightGreen);
+                Log.Line($"{Refuel.Tag(Machine.Submarine)} {character.Name}：換下的 {old.Name}（{old.ConditionPercentage:0}%）放上 {shelf.Name} 充氣", Color.LightGreen);
                 Finish();
                 return;
             }
@@ -248,7 +248,7 @@ namespace CrewWorkPriorities
         private void HandOver(string why)
         {
             bool taken = Empties.Stow(character, old);
-            DebugConsole.NewMessage($"{Refuel.Tag(Machine.Submarine)} {character.Name}：換下的 {old.Name}（{old.ConditionPercentage:0}%）沒放上架子（{why}）→ " +
+            Log.Line($"{Refuel.Tag(Machine.Submarine)} {character.Name}：換下的 {old.Name}（{old.ConditionPercentage:0}%）沒放上架子（{why}）→ " +
                 (taken ? "交給回收" : "先帶在身上（之後收，或帶回原處）"), Color.LightBlue);
             Finish();
         }

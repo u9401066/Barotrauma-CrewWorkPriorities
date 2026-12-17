@@ -205,7 +205,7 @@ namespace CrewWorkPriorities
                 if (!Assign(manager, objective, $"拆{source.Name}")) { return "醫官現在接不了這件事"; }
                 job = new Job { Bot = medic, Objective = objective, Kind = JobKind.Salvage, Target = t.Item, Item = step.Item, Started = now, Patient = t.Patient };
                 int aboard = pass.All.GetValueOrDefault(step.Item);
-                DebugConsole.NewMessage($"[CWP 醫療] {medic.Name}：{t.Name} 不夠（船上 {t.Have}/{t.Need}{(t.Patient ? "，有傷患要用" : "")}）又缺 {product.Name.Value} → " +
+                Log.Line($"[CWP 醫療] {medic.Name}：{t.Name} 不夠（船上 {t.Have}/{t.Need}{(t.Patient ? "，有傷患要用" : "")}）又缺 {product.Name.Value} → " +
                     $"拿 {source.Name}（{(source.GetRootInventoryOwner() == medic ? "在自己身上" : source.Container != null ? $"在{source.Container.Name}" : "在地上")}，船上 {aboard} 個、至少留 {step.Source.Keep} 個）去 {machine.Item.Name} 拆｜{CraftPlanner.Describe(plan, Name)}", Color.LightBlue);
                 Speech.Say(medic, Talk.Chatter, Topic.Medic, $"{t.Name}缺{product.Name.Value}，我拿{source.Name}去拆。", "cwpmedcraft", 120f);
                 return null;
@@ -230,13 +230,13 @@ namespace CrewWorkPriorities
                     carrier = j.Bot;
                     carrierUntil = now + CarrierHold;
                 }
-                DebugConsole.NewMessage($"[CWP 醫療] {j.Bot.Name} 拆了 {Name(j.Item)} → {run.Product.Name.Value}×{run.Made}（帶走 {run.Taken} 個，其餘留在分解機）→ 接著做 {Name(j.Target)}", Color.LightGreen);
+                Log.Line($"[CWP 醫療] {j.Bot.Name} 拆了 {Name(j.Item)} → {run.Product.Name.Value}×{run.Made}（帶走 {run.Taken} 個，其餘留在分解機）→ 接著做 {Name(j.Target)}", Color.LightGreen);
                 return;
             }
             failed++;
             barren.Add(j.Item);
             skip[j.Target] = now + ShortRetry;
-            DebugConsole.NewMessage($"[CWP 醫療] {j.Bot.Name} 拆了 {Name(j.Item)}，但沒看到 {run.Product.Name.Value}（被拿走了，或拆不出來）→ 這一趟不再拆這種，{Name(j.Target)} {ShortRetry:0} 秒後再試", Color.Orange);
+            Log.Line($"[CWP 醫療] {j.Bot.Name} 拆了 {Name(j.Item)}，但沒看到 {run.Product.Name.Value}（被拿走了，或拆不出來）→ 這一趟不再拆這種，{Name(j.Target)} {ShortRetry:0} 秒後再試", Color.Orange);
         }
     }
 }

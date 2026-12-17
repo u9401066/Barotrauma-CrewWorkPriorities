@@ -179,7 +179,7 @@ namespace CrewWorkPriorities
         private static string PlaceWord(HomePlace place) => place == HomePlace.Station ? "哨站" : "船上";
 
         private static void Log(HomePlace place, string text, Color color) =>
-            DebugConsole.NewMessage($"{(place == HomePlace.Station ? "[CWP 哨站]" : "[CWP 換燃料]")} {text}", color);
+            CrewWorkPriorities.Log.Line($"{(place == HomePlace.Station ? "[CWP 哨站]" : "[CWP 換燃料]")} {text}", color);
 
         /// <summary>cwp_status: each machine's fuel and time left by place, the station's worst room, the swaps.</summary>
         public static string Summary()

@@ -91,7 +91,7 @@ namespace CrewWorkPriorities
                 if (!said.Add(key)) { return; }
                 repaired.Add(line);
             }
-            DebugConsole.NewMessage("[CWP 相容] " + line, Color.LightBlue);
+            Log.Line("[CWP 相容] " + line, Color.LightBlue);
         }
 
         /// <summary>A suspicious entry deliberately not repaired: listed by cwp_compat once, not said.</summary>

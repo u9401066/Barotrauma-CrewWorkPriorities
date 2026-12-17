@@ -205,7 +205,7 @@ namespace CrewWorkPriorities
             if (!lacks.TryGetValue(t.Item, out string said) || said != why)
             {
                 lacks[t.Item] = why;
-                DebugConsole.NewMessage($"[CWP 醫療] {t.Name} 不夠（船上 {t.Have}/{t.Need}{(t.Patient ? "，有傷患要用" : "")}），現在做不了：{why}", Color.Orange);
+                Log.Line($"[CWP 醫療] {t.Name} 不夠（船上 {t.Have}/{t.Need}{(t.Patient ? "，有傷患要用" : "")}），現在做不了：{why}", Color.Orange);
             }
             return false;
         }
@@ -258,12 +258,12 @@ namespace CrewWorkPriorities
                 string stock = $"船上 {t.Have}/{t.Need}{(t.Patient ? "，有傷患要用" : "")}";
                 if (final)
                 {
-                    DebugConsole.NewMessage($"[CWP 醫療] {medic.Name} 去 {fab.Item.Name} 做 {t.Name}（{stock}，用來治 {t.For}）", Color.LightBlue);
+                    Log.Line($"[CWP 醫療] {medic.Name} 去 {fab.Item.Name} 做 {t.Name}（{stock}，用來治 {t.For}）", Color.LightBlue);
                     Speech.Say(medic, Talk.Chatter, Topic.Medic, $"{t.Name}不夠，我去做一個。", "cwpmedcraft", 120f);
                 }
                 else
                 {
-                    DebugConsole.NewMessage($"[CWP 醫療] {medic.Name} 去 {fab.Item.Name} 做 {Name(step.Item)}：{t.Name} 不夠（{stock}）又缺這個材料 → {CraftPlanner.Describe(plan, Name)}", Color.LightBlue);
+                    Log.Line($"[CWP 醫療] {medic.Name} 去 {fab.Item.Name} 做 {Name(step.Item)}：{t.Name} 不夠（{stock}）又缺這個材料 → {CraftPlanner.Describe(plan, Name)}", Color.LightBlue);
                     Speech.Say(medic, Talk.Chatter, Topic.Medic, $"{t.Name}缺{Name(step.Item)}，我先做{Name(step.Item)}。", "cwpmedcraft", 120f);
                 }
                 return null;

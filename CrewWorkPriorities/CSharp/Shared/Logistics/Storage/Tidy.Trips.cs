@@ -36,11 +36,11 @@ namespace CrewWorkPriorities
                 if (item.ParentInventory == null && target != null)
                 {
                     // Vanilla's contain step drops what doesn't fit when it gets there (another bot filled the cabinet first).
-                    DebugConsole.NewMessage($"[CWP] {character.Name} 到了 {target.Name} 放不進 {item.Name}，先放在地上（地板巡查會收）", Color.Orange);
+                    Log.Line($"[CWP] {character.Name} 到了 {target.Name} 放不進 {item.Name}，先放在地上（地板巡查會收）", Color.Orange);
                     return;
                 }
                 string where = item.Container != null ? $"放進 {item.Container.Name} @ {Storage.HullName(item.Container.CurrentHull)}" : "放下";
-                DebugConsole.NewMessage($"[CWP] {character.Name} 收好身上的雜物 {item.Name} → {where}（背包空位 {FreeSlots(character.Inventory)}）", Color.LightGreen);
+                Log.Line($"[CWP] {character.Name} 收好身上的雜物 {item.Name} → {where}（背包空位 {FreeSlots(character.Inventory)}）", Color.LightGreen);
                 Speech.Say(character, Talk.Chatter, Topic.Tidy, item.Container != null ? $"把{item.Name}收進{item.Container.Name}。" : $"把用不到的{item.Name}放下。", "cwptidy", 120f);
                 return;
             }
@@ -52,7 +52,7 @@ namespace CrewWorkPriorities
                 {
                     state.InterruptNoted = now;
                     string why = ending?.Interrupted == true ? ending.Describe() : "不是平時了";
-                    DebugConsole.NewMessage($"[CWP] {character.Name} 收 {item.Name} 被打斷（{why}）→ 之後再收", Color.LightBlue);
+                    Log.Line($"[CWP] {character.Name} 收 {item.Name} 被打斷（{why}）→ 之後再收", Color.LightBlue);
                 }
                 return;
             }
@@ -60,7 +60,7 @@ namespace CrewWorkPriorities
             {
                 // 2.20.6's way (<Storage homes="false">): vanilla's own search found nothing.
                 state.Ignored[item] = now + FailCooldown;
-                DebugConsole.NewMessage($"[CWP] {character.Name} 收不好 {item.Name}（原版的整理找不到櫃子；{ending?.Describe() ?? "?"}）→ 10 分鐘內不再試", Color.Orange);
+                Log.Line($"[CWP] {character.Name} 收不好 {item.Name}（原版的整理找不到櫃子；{ending?.Describe() ?? "?"}）→ 10 分鐘內不再試", Color.Orange);
                 return;
             }
             string reason;
@@ -78,7 +78,7 @@ namespace CrewWorkPriorities
                 Storage.MarkUnreachable(character, target);
                 reason = $"到了 {target.Name} 卻放不進去（{ending?.Describe() ?? "?"}）→ 這個櫃子先不用，換下一個";
             }
-            DebugConsole.NewMessage($"[CWP] {character.Name} 收不好 {item.Name}（{reason}）", Color.Orange);
+            Log.Line($"[CWP] {character.Name} 收不好 {item.Name}（{reason}）", Color.Orange);
         }
     }
 }

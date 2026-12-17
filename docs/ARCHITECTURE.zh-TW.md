@@ -19,7 +19,7 @@
 | 層 | 資料夾 | 內容 |
 | --- | --- | --- |
 | 6. 組裝 | `App`、`Dev` | `App` 把所有東西組合起來：外掛進入點、功能清單與順序、下層呼叫上層的接線（包括工作板接到各功能的 `BoardKinds`、`RosterClaims`）、報告與事件紀錄。`Dev` 是測試通道和回合中的檢查（`cwp_board check`）。 |
-| 5. 功能 | `Work`、`Teamwork`、`Combat`、`Medical`、`DamageControl`、`Logistics`、`Escort`、`Hauling`、`Exploration`、`Navigation`、`Duties` | bot 會做的事。功能之間可以互相使用。它們把工作公告到工作板，向工作板要租約。 |
+| 5. 功能 | `Work`、`Teamwork`、`Combat`、`Medical`、`DamageControl`、`Logistics`、`Escort`、`Hauling`、`Exploration`、`Navigation`、`Duties`、`Integrations` | bot 會做的事。功能之間可以互相使用。它們把工作公告到工作板，向工作板要租約。`Integrations`（2.22.2）每個其他模組一個資料夾：`integration.xml`（怎麼偵測）、它的醫療資料包，有程式轉接的話也在這裡（Neurotrauma）。 |
 | 4. 工作板（2.21.0） | `Board` | 工作板：待辦（`WorkFeed`）、名冊（`Roster`、`PlayerWatch`：誰有空、看得到哪些玩家在做事）、租約（`Leases`）、把租約套到優先度上的執行器（`Executor`）、船艙圖（`HullChart`）、每秒的計算（`WorkBoard`）、心智（`Minds`、`TraitSource`）、紀錄和 `cwp_board`（`Journal`、`BoardConsole`）；2.22.0 起還有全船領域（`Board/Domains`：`ShipDomain`、`Stage`、`DomainHost`、`cwp_matrix`）和追蹤中的狀態機（`Board/Machines`）。這一層從不直接叫功能的名字。 |
 | 3. 船員共用 | `Crew` | 各功能共用的資訊：狀況（`WorldState`、`ShipFacts`）、誰知道什麼（`Awareness`）、船員怎麼說話（`Speech`，以及 2.21 多語台詞用的 `Lines`）；2.22.0 起還有全船帳本（`Crew/Ledger`：`ShipLedger`、`ItemScan`、`PlayerTouch`、`Actuate`）。 |
 | 2. 基礎 | `Foundation` | 所有程式的基礎：模組引擎、設定與 profile、物品用途、相容性和效能量測。這一層不知道有哪些功能。 |
@@ -316,7 +316,7 @@ WorldState.Refresh（每秒一次）→ Refreshed：DamageControl、SealGuard、
 | 醫官的健康掃描器和電池 | `Medical/Supplies/HealthScanner*.cs`、`Logistics/Recharge` |
 | 醫官對全船說什麼（確診、醫療回報、缺的藥）、沒藥可給時待命 | `Medical/Briefing`（`MedBrief`、`AIObjectiveStandBy`）；單一病人那一行：`Medical/Knowledge/MedicalKnowledge.Brief.cs` |
 | 自己船上的輻射來源（誰不進去、誰可以進去） | `Exploration/Hazards/Hazards.Aboard.cs`、`AIObjectiveLeaveHazard` |
-| CWP 對 Neurotrauma 的假設（每回合核對） | `Medical/Neurotrauma/NtContract.cs`、`NtBridge.Probe` |
+| CWP 對 Neurotrauma 的假設（每回合核對） | `Integrations/Neurotrauma/NtContract.cs`、`NtBridge.Probe`（2.22.2 從 `Medical/Neurotrauma` 搬來） |
 | 誰打傷誰（受傷紀錄、誤傷） | `Combat/Kills/InjuryLog.cs` |
 | 船內同一隻敵人幾個 bot 開槍、人多的房間的射線規則 | `Combat/CloseCombat/CloseCombat.Shooters.cs`（配合 `Lanes`、`Risk`） |
 | 病床、手術（Neurotrauma） | `Medical/Surgery`；資料：`medical.xml` 的 `<Station>`、`<Bed>`；誰送：`Surgery.Needs.cs`（`Decide`）、`Surgery.InPlace.cs`（先就地做什麼）；拖運：`AIObjectiveToBed`、`Surgery.Grip.cs`（照原版拖人的規則抓住病人、艙口、梯子）；開刀：`Surgery.Planner.cs`（做什麼）、`Surgery.Steps.cs`（步驟機）、`Surgery.Operate.cs`（誰做、門檻、接手縫合）、`Surgery.Operating.cs`（用物品、先裝好要裝的東西）、`AIObjectiveOperate`；資料：`<SurgeryRules>`、`<Open>`、`<Operation>`（`<Do loaded>`、`awake`） |

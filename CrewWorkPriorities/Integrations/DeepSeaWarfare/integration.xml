@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 整合（2.22.2）：Deep sea Warfare 的偵測資料；開關 <Integrations deepseawarfare>。 -->
+<Integration key="deepseawarfare" name="Deep sea Warfare" packages="Deep sea Warfare" workshop="3147664299" owns="" />

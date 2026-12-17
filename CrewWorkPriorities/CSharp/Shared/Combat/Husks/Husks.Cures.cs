@@ -79,7 +79,7 @@ namespace CrewWorkPriorities
                 {
                     lastMissing = now;
                     string text = $"沒辦法合成 {CureName}：" + PlanText(plan);
-                    DebugConsole.NewMessage($"[CWP] {crafter.Name}：{text}", Color.Orange);
+                    Log.Line($"[CWP] {crafter.Name}：{text}", Color.Orange);
                     if (needsCure.Count > 0 && Settings.Announce) { Say(crafter, Talk.Help, text, "cwpcuremissing", 60f); }
                 }
                 return;
@@ -94,7 +94,7 @@ namespace CrewWorkPriorities
             RosterSweep.Claim(crafter, ErrandSource.HuskCure, crafter.ID, $"合成@{target}", "Husks", WorkClass.Support, step.Fab.Item.CurrentHull, objective,
                 held: () => job == started, lapse: () => started.Lapsed = true);
             string reason = needsCure.Count > 0 ? $"{needsCure.Count} 人感染" : $"備用庫存 {cureAboard}/{Settings.Stock}";
-            DebugConsole.NewMessage(
+            Log.Line(
                 $"[CWP] {crafter.Name}：去{step.Fab.Item.Name}合成 {target}（{reason}，材料：{string.Join("、", step.Items.Select(i => i.Name))}，優先 {priority:0.#}）",
                 Color.LightGreen);
         }
@@ -112,7 +112,7 @@ namespace CrewWorkPriorities
                 running = new Running { Fab = o.Fabricator, Recipe = o.Recipe, Bot = job.Bot, Since = now };
                 string target = o.Recipe.TargetItem.Name.Value;
                 float seconds = o.Fabricator.GetRequiredTime(o.Recipe, job.Bot);
-                DebugConsole.NewMessage($"[CWP] {job.Bot.Name}：開始在{o.Fabricator.Item.Name}合成 {target}（約 {seconds:0} 秒）", Color.LightGreen);
+                Log.Line($"[CWP] {job.Bot.Name}：開始在{o.Fabricator.Item.Name}合成 {target}（約 {seconds:0} 秒）", Color.LightGreen);
                 if (Settings.Announce && IsCure(o.Recipe.TargetItem))
                 {
                     Say(job.Bot, Talk.Report, $"開始在{o.Fabricator.Item.Name}合成 {CureName}，大約 {seconds:0} 秒。", "cwpcurestart", 30f);
@@ -121,7 +121,7 @@ namespace CrewWorkPriorities
             else
             {
                 nextCraft = now + (o.Failure == null ? ShortRetry : CraftRetry);
-                DebugConsole.NewMessage($"[CWP] {job.Bot.Name}：合成 {o.Recipe.TargetItem.Name.Value} 沒完成（{o.Failure ?? (job.Lapsed ? "一直在做別的，租約逾時" : "被更重要的事打斷")}）", Color.Orange);
+                Log.Line($"[CWP] {job.Bot.Name}：合成 {o.Recipe.TargetItem.Name.Value} 沒完成（{o.Failure ?? (job.Lapsed ? "一直在做別的，租約逾時" : "被更重要的事打斷")}）", Color.Orange);
             }
             job = null;
         }
@@ -135,7 +135,7 @@ namespace CrewWorkPriorities
             bool made = !fab.Item.Removed && fab.OutputContainer?.Inventory.AllItems.Any(i => i.Prefab == target) == true;
             if (made)
             {
-                DebugConsole.NewMessage($"[CWP] {fab.Item.Name} 合成完成：{target.Name.Value}", Color.LightGreen);
+                Log.Line($"[CWP] {fab.Item.Name} 合成完成：{target.Name.Value}", Color.LightGreen);
                 if (Settings.Announce && IsCure(target))
                 {
                     var speaker = Speaks(running.Bot) ? running.Bot : Reporter(null);
@@ -144,7 +144,7 @@ namespace CrewWorkPriorities
             }
             else
             {
-                DebugConsole.NewMessage($"[CWP] {fab.Item.Name} 合成 {target.Name.Value} 中斷", Color.Orange);
+                Log.Line($"[CWP] {fab.Item.Name} 合成 {target.Name.Value} 中斷", Color.Orange);
                 nextCraft = now + ShortRetry;
             }
             running = null;
@@ -167,7 +167,7 @@ namespace CrewWorkPriorities
             };
             Managed.Add(manager, objective, new ManagedInfo(GearKind.Craft, $"取出{item.Name}", priority, Cond.None) { Medical = true });
             fetch = new Fetch { Bot = bot, Manager = manager, Objective = objective, Item = item };
-            DebugConsole.NewMessage($"[CWP] {bot.Name}：去{item.Container.Name}取出 {item.Name}", Color.LightGreen);
+            Log.Line($"[CWP] {bot.Name}：去{item.Container.Name}取出 {item.Name}", Color.LightGreen);
             return true;
         }
 
@@ -179,12 +179,12 @@ namespace CrewWorkPriorities
             if (alive && !o.IsCompleted && !o.Abandon && fetch.Manager.Objectives.Contains(o)) { return; }
             if (!fetch.Item.Removed && fetch.Item.GetRootInventoryOwner() == fetch.Bot)
             {
-                DebugConsole.NewMessage($"[CWP] {fetch.Bot.Name}：{fetch.Item.Name} 帶在身上了", Color.LightGreen);
+                Log.Line($"[CWP] {fetch.Bot.Name}：{fetch.Item.Name} 帶在身上了", Color.LightGreen);
             }
             else
             {
                 nextCraft = now + ShortRetry;
-                DebugConsole.NewMessage($"[CWP] {fetch.Bot.Name}：沒拿到 {fetch.Item.Name}", Color.Orange);
+                Log.Line($"[CWP] {fetch.Bot.Name}：沒拿到 {fetch.Item.Name}", Color.Orange);
             }
             fetch = null;
         }

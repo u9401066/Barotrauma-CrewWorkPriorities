@@ -149,7 +149,7 @@ namespace CrewWorkPriorities
 
         private static void StepLog(Op op, StepMove m, string what, OpView v, Color color)
         {
-            DebugConsole.NewMessage($"[CWP 手術] {op.Hands?.Name ?? "?"} → {op.Patient.Name}（{LimbName(m.Limb)}）：{Label(m)}{what}" +
+            Log.Line($"[CWP 手術] {op.Hands?.Name ?? "?"} → {op.Patient.Name}（{LimbName(m.Limb)}）：{Label(m)}{what}" +
                 $"（safesurgery {v.Get(SafeSurgery, LimbType.None):0}、止痛 {v.Get(Analgesia, LimbType.None):0}、昏迷 {v.Get(Unconsciousness, LimbType.None):0.0}；休克 {v.Get(Shock, LimbType.None):0}）", color);
         }
 
@@ -206,7 +206,7 @@ namespace CrewWorkPriorities
                 else
                 {
                     op.Progress.Failed.Add(move.Op.Id);
-                    DebugConsole.NewMessage($"[CWP 手術] {op.Hands.Name} 放棄替 {op.Patient.Name} {move.Op.Name}：{how}", Color.Orange);
+                    Log.Line($"[CWP 手術] {op.Hands.Name} 放棄替 {op.Patient.Name} {move.Op.Name}：{how}", Color.Orange);
                 }
                 return false;
             }
@@ -250,7 +250,7 @@ namespace CrewWorkPriorities
             else
             {
                 op.Progress.Failed.Add(move.Op.Id);
-                DebugConsole.NewMessage($"[CWP 手術] {op.Hands.Name} 放棄替 {op.Patient.Name} {move.Op.Name}：{Label(move)} {misses} 次沒有作用", Color.Orange);
+                Log.Line($"[CWP 手術] {op.Hands.Name} 放棄替 {op.Patient.Name} {move.Op.Name}：{Label(move)} {misses} 次沒有作用", Color.Orange);
             }
         }
 
@@ -284,7 +284,7 @@ namespace CrewWorkPriorities
             op.DoseAt = now;
             op.Doses++;
             op.NumbSeen = double.NaN;
-            DebugConsole.NewMessage($"[CWP 手術] {m.Name} 先給 {p.Name} 打 {ItemName(id.Value)}（止痛 {analgesia:0}、鴉片類中毒 {overdose:0}，一劑最多 +{rules.Painkillers[id.Value]:0}／上限 {rules.OverdoseLimit:0}）",
+            Log.Line($"[CWP 手術] {m.Name} 先給 {p.Name} 打 {ItemName(id.Value)}（止痛 {analgesia:0}、鴉片類中毒 {overdose:0}，一劑最多 +{rules.Painkillers[id.Value]:0}／上限 {rules.OverdoseLimit:0}）",
                 Color.LightBlue);
             return false;
         }
@@ -296,7 +296,7 @@ namespace CrewWorkPriorities
             op.Pending = null;
             opAborted++;
             AuditAbort(op, why);
-            DebugConsole.NewMessage($"[CWP 手術] {op.Hands?.Name ?? "?"} 中止替 {op.Patient.Name} 開刀：{why} → 先把打開的部位縫起來（{string.Join("、", op.Progress.Opened.Where(l => !op.Progress.Closed.Contains(l)).Select(LimbName))}）", Color.Orange);
+            Log.Line($"[CWP 手術] {op.Hands?.Name ?? "?"} 中止替 {op.Patient.Name} 開刀：{why} → 先把打開的部位縫起來（{string.Join("、", op.Progress.Opened.Where(l => !op.Progress.Closed.Contains(l)).Select(LimbName))}）", Color.Orange);
             if (op.Hands != null) { Speech.Say(op.Hands, Talk.Report, Topic.Medic, $"{op.Patient.DisplayName}的手術先停下來（{why}），我先把傷口縫起來。", $"cwpopabort{op.Patient.ID}", 60f, fresh: true); }
         }
 
@@ -305,8 +305,8 @@ namespace CrewWorkPriorities
         {
             bool open = OpenNow(op);
             if (op.Progress.Opened.Count == 0) { OpNote(op.Patient, why); }
-            else if (open) { DebugConsole.NewMessage($"[CWP 手術] {op.Hands?.Name ?? "?"} 停下替 {op.Patient.Name} 開刀：{why}，還有打開的部位 → 等人縫合", Color.Red); }
-            else { DebugConsole.NewMessage($"[CWP 手術] {op.Hands?.Name ?? "?"} 結束 {op.Patient.Name} 的手術：{why}（打開的部位都縫好了）", Color.LightBlue); }
+            else if (open) { Log.Line($"[CWP 手術] {op.Hands?.Name ?? "?"} 停下替 {op.Patient.Name} 開刀：{why}，還有打開的部位 → 等人縫合", Color.Red); }
+            else { Log.Line($"[CWP 手術] {op.Hands?.Name ?? "?"} 結束 {op.Patient.Name} 的手術：{why}（打開的部位都縫好了）", Color.LightBlue); }
             Finish(op, why);
         }
 
@@ -315,7 +315,7 @@ namespace CrewWorkPriorities
             var results = op.Plan.Limbs.SelectMany(l => l.Ops.Select(o => $"{o.Name}{(op.Progress.Failed.Contains(o.Id) ? " 放棄" : Present(o, v, l.Limb, o.Steps.Where(s => s.Cures.Length > 0).Select(s => s.Until).DefaultIfEmpty(1f).Min()) ? " ✗ 還在" : " ✓")}")).ToList();
             double now = Timing.TotalTime;
             if (op.Progress.Aborting == null) { opDone++; }
-            DebugConsole.NewMessage($"[CWP 手術] {op.Hands?.Name ?? "?"} 替 {op.Patient.Name} 開刀完成：{string.Join("、", results)}（從下刀 {(double.IsNaN(op.FirstCut) ? 0 : now - op.FirstCut):0} 秒，休克最高 {op.PeakShock:0}，止痛藥 {op.Doses} 劑）", Color.LightGreen);
+            Log.Line($"[CWP 手術] {op.Hands?.Name ?? "?"} 替 {op.Patient.Name} 開刀完成：{string.Join("、", results)}（從下刀 {(double.IsNaN(op.FirstCut) ? 0 : now - op.FirstCut):0} 秒，休克最高 {op.PeakShock:0}，止痛藥 {op.Doses} 劑）", Color.LightGreen);
             if (op.Hands != null) { Speech.Say(op.Hands, Talk.Report, Topic.Medic, $"{op.Patient.DisplayName}的手術做完了。", $"cwpopdone{op.Patient.ID}", 60f); }
             Finish(op, "完成");
         }
@@ -372,7 +372,7 @@ namespace CrewWorkPriorities
         {
             if (op.WalkSaid) { return; }
             op.WalkSaid = true;
-            DebugConsole.NewMessage($"[CWP 手術] {m.Name} 走到 {op.Patient.Name} 身邊（{Vector2.Distance(m.WorldPosition, op.Patient.WorldPosition):0} px）", Color.LightBlue);
+            Log.Line($"[CWP 手術] {m.Name} 走到 {op.Patient.Name} 身邊（{Vector2.Distance(m.WorldPosition, op.Patient.WorldPosition):0} px）", Color.LightBlue);
         }
     }
 }

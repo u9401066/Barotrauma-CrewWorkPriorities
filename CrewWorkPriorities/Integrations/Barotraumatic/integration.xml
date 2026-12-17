@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 整合（2.22.2）：Barotraumatic 的偵測資料（只有資料：它的醫療資料在 medical.xml）。 -->
+<Integration key="barotraumatic" name="Barotraumatic" packages="Barotraumatic" workshop="2518816103" owns="" />

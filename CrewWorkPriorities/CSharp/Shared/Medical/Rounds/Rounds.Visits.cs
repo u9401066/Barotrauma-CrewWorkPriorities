@@ -132,7 +132,7 @@ namespace CrewWorkPriorities
             if (r == null) { return; }
             var (console, radio) = Closing(r.Medic?.Name ?? "醫官", r.Seen, r.Missed, interrupted, r.Due.Count);
             lastClosing = console;
-            DebugConsole.NewMessage($"[CWP 巡房] {console}", radio != null ? Color.Orange : interrupted != null ? Color.LightBlue : Color.LightGreen);
+            Log.Line($"[CWP 巡房] {console}", radio != null ? Color.Orange : interrupted != null ? Color.LightBlue : Color.LightGreen);
             if (radio != null) { Speech.Say(r.Medic, Talk.Report, Topic.Medic, radio, "cwproundsdone", 30f, crew: true); }
         }
 

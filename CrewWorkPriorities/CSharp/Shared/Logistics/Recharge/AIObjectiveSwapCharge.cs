@@ -74,7 +74,7 @@ namespace CrewWorkPriorities
         {
             finished = true;
             Abandon = true;
-            DebugConsole.NewMessage($"[CWP 充電] {character.Name}：{gear.Name} 被 {holder.Name} 拿走了 → 不換了（之後照拿的人的來）", Color.LightBlue);
+            Log.Line($"[CWP 充電] {character.Name}：{gear.Name} 被 {holder.Name} 拿走了 → 不換了（之後照拿的人的來）", Color.LightBlue);
         }
 
         private ItemContainer GearContainer => spent == null ? Recharge.CellContainer(gear) ?? gear.GetComponent<ItemContainer>() : gear.GetComponent<ItemContainer>();
@@ -155,7 +155,7 @@ namespace CrewWorkPriorities
             {
                 if (!container.Inventory.TryPutItem(fresh, character)) { Fail("新的放不進去"); return; }
                 Swapped = true;
-                DebugConsole.NewMessage($"[CWP 充電] {character.Name}：{gear.Name} 裝上 {fresh.Name}（{fresh.ConditionPercentage:0}%），原本是空的", Color.LightGreen);
+                Log.Line($"[CWP 充電] {character.Name}：{gear.Name} 裝上 {fresh.Name}（{fresh.ConditionPercentage:0}%），原本是空的", Color.LightGreen);
                 return;
             }
             int slot = container.Inventory.FindIndex(spent);
@@ -177,7 +177,7 @@ namespace CrewWorkPriorities
             }
             Swapped = true;
             goToFailures = 0;
-            DebugConsole.NewMessage($"[CWP 充電] {character.Name}：{gear.Name} 換上 {fresh.Name}（{fresh.ConditionPercentage:0}%），換下的剩 {before:0}%", Color.LightGreen);
+            Log.Line($"[CWP 充電] {character.Name}：{gear.Name} 換上 {fresh.Name}（{fresh.ConditionPercentage:0}%），換下的剩 {before:0}%", Color.LightGreen);
         }
 
         /// <summary>
@@ -209,7 +209,7 @@ namespace CrewWorkPriorities
             if (container.Inventory.TryPutItem(spent, character))
             {
                 Returned = true;
-                DebugConsole.NewMessage($"[CWP 充電] {character.Name}：換下的 {spent.Name} 放上 {shelf.Name} {(battery ? "充電" : "充氣")}", Color.LightGreen);
+                Log.Line($"[CWP 充電] {character.Name}：換下的 {spent.Name} 放上 {shelf.Name} {(battery ? "充電" : "充氣")}", Color.LightGreen);
                 Done();
                 return;
             }
@@ -222,7 +222,7 @@ namespace CrewWorkPriorities
             RemoveSubObjective(ref goTo);
             bool taken = Empties.Stow(character, spent);
             Returned = true;
-            DebugConsole.NewMessage(taken
+            Log.Line(taken
                 ? $"[CWP 充電] 換下的 {spent.Name}（{spent.ConditionPercentage:0}%）沒地方充（{why}）→ 交給回收（{character.Name}）"
                 : $"[CWP 充電] 換下的 {spent.Name}（{spent.ConditionPercentage:0}%）沒地方充（{why}）→ {character.Name} 先帶在身上（之後收）", Color.LightBlue);
             Done();

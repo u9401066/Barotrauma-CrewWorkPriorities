@@ -164,7 +164,7 @@ namespace CrewWorkPriorities
                 int full = due.Count(noRoom.Contains);
                 if (waiting.Count > 0 || parked > 0)
                 {
-                    DebugConsole.NewMessage($"[CWP 地板] 地上待收 {waiting.Count} 件" +
+                    Log.Line($"[CWP 地板] 地上待收 {waiting.Count} 件" +
                         (waiting.Count > 0 ? $"：{string.Join("、", waiting.Take(6).Select(i => $"{i.Name}@{Storage.HullName(i.CurrentHull)}"))}{(waiting.Count > 6 ? "…" : "")}" : "") +
                         (parked > 0 ? $"｜{parked} 件之前收不進櫃子，稍後再試" : "") +
                         (full > 0 ? $"（其中 {full} 件是船上沒有櫃子放得下：{string.Join("、", due.Where(noRoom.Contains).Select(i => i.Name).Distinct().Take(3))}，櫃子滿了要賣掉、拆解或加櫃子）" : ""), Color.LightBlue);
@@ -235,7 +235,7 @@ namespace CrewWorkPriorities
                 {
                     // No cabinet for this kind at this place: the kind waits, not item by item.
                     noPlace[(item.Prefab, place)] = now + FailBackoff;
-                    DebugConsole.NewMessage($"[CWP 地板] 沒有地方收 {item.Name}（{Storage.HomeReason(item)}）→ {FailBackoff / 60:0} 分鐘內{HomeScope.PlaceName(place)}的這種東西先不收", Color.Orange);
+                    Log.Line($"[CWP 地板] 沒有地方收 {item.Name}（{Storage.HomeReason(item)}）→ {FailBackoff / 60:0} 分鐘內{HomeScope.PlaceName(place)}的這種東西先不收", Color.Orange);
                     continue;
                 }
                 if (container == null || container == item.Container)
@@ -263,7 +263,7 @@ namespace CrewWorkPriorities
             string from = bag != null ? $"{bag.Name}裡" : $"地上（{Storage.HullName(pick.CurrentHull)}）";
             jobs.Add(new Job { Bot = character, Item = pick, Bag = bag, Objective = objective, Target = target, Started = now, From = from });
             Managed.Add(manager, objective, new ManagedInfo(GearKind.Stow, $"收{pick.Name}", Settings.Priority, Cond.Peace));
-            DebugConsole.NewMessage($"[CWP 地板] {character.Name} 去收{from}的 {pick.Name} → {target.Name} @ {Storage.HullName(target.CurrentHull)}", Color.LightBlue);
+            Log.Line($"[CWP 地板] {character.Name} 去收{from}的 {pick.Name} → {target.Name} @ {Storage.HullName(target.CurrentHull)}", Color.LightBlue);
             Speech.Say(character, Talk.Chatter, Topic.Tidy, bag != null ? $"把{bag.Name}裡的{pick.Name}收好。" : $"地上有{pick.Name}，我收起來。", "cwpfloor", 300f);
             return true;
         }

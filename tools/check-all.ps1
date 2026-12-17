@@ -8,6 +8,9 @@
 #  5. lint_cwp.py: static rules for bugs that shipped once
 #  6. every XML file parses
 #  7. digest.py --selftest: the log digest reproduces the known numbers of the committed, de-identified samples
+#  8. (2.22.2) the replay runner compiles (tools\replay: the pure Domain alone), and the game's HarmonyX is the version on
+#     which CWP's postfixes taking `bool __runOriginal` were verified (2.16.0: HarmonyManipulator.WritePostfixes declares
+#     the variable for postfixes; Ref R6). Another HarmonyX: verify again, then update $HarmonyVerified below.
 # Run publicize.ps1 once per game update first: the builds against the installed game use its copy in tools\work\pub,
 # and fail here when that copy is from another game version. Exit code 1 if anything failed.
 . "$PSScriptRoot\env.ps1"
@@ -52,4 +55,11 @@ foreach ($sample in 'digest-sample', 'digest-format') {
     "$digest ($sample)"
     if ($LASTEXITCODE -ne 0 -or $digest -notmatch 'fail=0') { $failed++ }
 }
+# 2.22.2: the replay runner (compile only) and the HarmonyX version the __runOriginal postfixes rely on.
+$replayLog = & dotnet build (Join-Path $PSScriptRoot 'replay') -c Release -v q -nologo -o (Join-Path $Work 'replay') 2>&1
+if ($LASTEXITCODE -ne 0) { $replayLog | Select-Object -Last 5; 'REPLAY build failed'; $failed++ } else { 'REPLAY build ok' }
+$HarmonyVerified = '2.16.0+5939772c9fbef2554147c68f7ca81949b1ffade8'
+$harmony = (Get-Item (Join-Path $Game '0Harmony.dll')).VersionInfo.ProductVersion
+if ($harmony -ne $HarmonyVerified) { "HARMONY 0Harmony $harmony is not the verified $HarmonyVerified (postfixes take __runOriginal: verify HarmonyManipulator.WritePostfixes, then update check-all.ps1)"; $failed++ }
+else { "HARMONY 0Harmony $harmony verified (__runOriginal in postfixes)" }
 if ($failed -gt 0) { "CHECK FAILED ($failed)"; exit 1 } else { "CHECK OK" }

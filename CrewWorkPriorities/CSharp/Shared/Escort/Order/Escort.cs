@@ -197,6 +197,6 @@ namespace CrewWorkPriorities
         internal static string TankText(float level) => level <= 0.5f ? "空了（或沒裝氧氣瓶）" : $"只剩 {level:0}%";
 
         internal static void Log(Character bot, string text, Color? color = null) =>
-            DebugConsole.NewMessage($"[CWP 陪同] {bot.Name}：{text}", color ?? Color.LightGreen);
+            CrewWorkPriorities.Log.Line($"[CWP 陪同] {bot.Name}：{text}", color ?? Color.LightGreen);
     }
 }

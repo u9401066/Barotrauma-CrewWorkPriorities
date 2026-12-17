@@ -144,7 +144,7 @@ namespace CrewWorkPriorities
                     if (!waitNoted.TryGetValue(patient, out double noted) || now - noted > WaitNote)
                     {
                         waitNoted[patient] = now;
-                        DebugConsole.NewMessage($"[CWP 出艙救援] 等待：{patient.Name} 附近還有 {enemy.DisplayName}（{gap / 100f:0} 公尺{(bleeding ? "，傷患在失血，只等貼身的敵人" : "")}）", Color.Orange);
+                        Log.Line($"[CWP 出艙救援] 等待：{patient.Name} 附近還有 {enemy.DisplayName}（{gap / 100f:0} 公尺{(bleeding ? "，傷患在失血，只等貼身的敵人" : "")}）", Color.Orange);
                     }
                     continue;
                 }
@@ -156,7 +156,7 @@ namespace CrewWorkPriorities
                     if (!waitNoted.TryGetValue(patient, out double laneNoted) || now - laneNoted > WaitNote)
                     {
                         waitNoted[patient] = now;
-                        DebugConsole.NewMessage($"[CWP 出艙救援] {inLane}（lanerescue）", Color.Orange);
+                        Log.Line($"[CWP 出艙救援] {inLane}（lanerescue）", Color.Orange);
                     }
                     continue;
                 }
@@ -167,7 +167,7 @@ namespace CrewWorkPriorities
                     if (!noRescuerNoted.TryGetValue(patient, out double noted) || now - noted > WaitNote)
                     {
                         noRescuerNoted[patient] = now;
-                        DebugConsole.NewMessage($"[CWP 出艙救援] {patient.Name} 倒在船外，但沒有能出艙的人（缺潛水裝或都在忙）", Color.Orange);
+                        Log.Line($"[CWP 出艙救援] {patient.Name} 倒在船外，但沒有能出艙的人（缺潛水裝或都在忙）", Color.Orange);
                     }
                     continue;
                 }
@@ -185,7 +185,7 @@ namespace CrewWorkPriorities
                 Speech.Say(rescuer, Talk.Report, Topic.Rescue, $"我出去把 {patient.DisplayName} 帶回來！", $"cwpoutsiderescue{patient.ID}", 60f);
                 FiringLanes.Announce(rescuer, patient);
                 float meters = Vector2.Distance(rescuer.WorldPosition, patient.WorldPosition) / 100f;
-                DebugConsole.NewMessage($"[CWP 出艙救援] {rescuer.Name} → 出艙救 {patient.Name}（{meters:0} 公尺）", Color.LightGreen);
+                Log.Line($"[CWP 出艙救援] {rescuer.Name} → 出艙救 {patient.Name}（{meters:0} 公尺）", Color.LightGreen);
             }
         }
 
@@ -348,7 +348,7 @@ namespace CrewWorkPriorities
                 if (succeeded) { continue; }
                 // Only a real failure waits long; pulled away picks another rescuer right away.
                 cooldowns[pair.Key] = (failed ? objective.FailReason : "被更急的事拉走", now + (failed ? FailCooldown : ReassignDelay));
-                if (!failed) { DebugConsole.NewMessage($"[CWP 出艙救援] {job.Rescuer.Name} 被更急的事拉走或無法行動 → 換人救 {pair.Key.Name}", Color.LightBlue); }
+                if (!failed) { Log.Line($"[CWP 出艙救援] {job.Rescuer.Name} 被更急的事拉走或無法行動 → 換人救 {pair.Key.Name}", Color.LightBlue); }
             }
         }
     }

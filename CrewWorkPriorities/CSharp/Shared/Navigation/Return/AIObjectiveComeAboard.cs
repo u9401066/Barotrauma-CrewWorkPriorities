@@ -102,7 +102,7 @@ namespace CrewWorkPriorities
         {
             if (!Done()) { return false; }
             double inside = double.IsNaN(insideSince) ? 0.0 : Timing.TotalTime - insideSince;
-            DebugConsole.NewMessage($"[CWP 回船] {character.Name} 回到{(WorldState.IsCrewSub(character.Submarine) ? "船" : "哨站")}內（{character.CurrentHull.DisplayName.Value}" +
+            Log.Line($"[CWP 回船] {character.Name} 回到{(WorldState.IsCrewSub(character.Submarine) ? "船" : "哨站")}內（{character.CurrentHull.DisplayName.Value}" +
                 $"{(Settled(character.CurrentHull) ? "" : "，沒有可以待的房間，就停在這裡")}{(inside >= 1.0 ? $"，進來後再走了 {inside:0} 秒" : "")}）", Color.LightGreen);
             return true;
         }

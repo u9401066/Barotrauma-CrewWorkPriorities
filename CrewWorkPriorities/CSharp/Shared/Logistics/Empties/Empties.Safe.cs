@@ -163,7 +163,7 @@ namespace CrewWorkPriorities
             if (scrapHeld.Count > 256) { foreach (var gone in scrapHeld.Where(p => p.Key.Removed || p.Value.Until <= now).Select(p => p.Key).ToList()) { scrapHeld.Remove(gone); } }
             pass?.Leave($"沒拆：{why}");
             bool carried = !item.Removed && item.GetRootInventoryOwner() == trip.Bot;
-            DebugConsole.NewMessage($"[CWP 回收] {trip.Bot.Name} 沒拆 {Label(item)}：{why}（{(item.Removed ? "不見了" : carried ? "拿回身上" : "放在拆解機旁")}）", Color.Orange);
+            Log.Line($"[CWP 回收] {trip.Bot.Name} 沒拆 {Label(item)}：{why}（{(item.Removed ? "不見了" : carried ? "拿回身上" : "放在拆解機旁")}）", Color.Orange);
             if (carried) { Stow(trip.Bot, item); }
         }
 

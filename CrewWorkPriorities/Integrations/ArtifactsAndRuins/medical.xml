@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.2：從 CrewWorkPriorities/medical.xml 原封不動搬過來的模組段落（整合子模組，見 docs/ARCHITECTURE.md「Integrations」）。
+     medical.xml 在原來的位置用 <Include file="Integrations/ArtifactsAndRuins/medical.xml" /> 讀它，順序和以前一樣；格式和說明都在 medical.xml 最上面。 -->
+<Medical>
+  <!-- Artifacts and Ruins Enhanced 1.0.19（Workshop 3218219821；2.20.5 外來物品稽核）。都沒有治療宣告，bot 本來不會拿，這幾行是保險。
+       血清是做解藥的材料、掃描器和傳送裝置有自己的用途，所以不禁用（<Ban>）。 -->
+  <Pack mod="Artifacts and Ruins Enhanced">
+    <Avoid item="sacrificeserum,sacrificeserumunidentified,alieninfectionserum,alieninfectionserumunidentified,muteserum,muteserumunidentified"
+           why="樣本血清：注射會直接造成獻祭、異星感染（昏迷）或失聲（10 秒內 +100），只用來做解藥" />
+    <Avoid item="tunnelvisionserum,tunnelvisionserumunidentified,rigidjointsserum,rigidjointsserumunidentified"
+           why="基因缺陷血清：造成不會自己退的基因缺陷（+25 到 +100），不是治療" />
+    <Avoid item="artifactscanner,teleportdevice" why="不是治療：掃描器對人沒有作用；傳送裝置會把被使用的人傳回潛艇並造成傳送病" />
+    <!-- 2.21.1：三種神器病有解藥（物品沒宣告、治療門檻 1000，原版和 CWP 以前都不給）。解藥給「沒有那個病」的人時，5 秒後器官每秒 +10、20 秒（會死；
+         條件在使用的當下判斷），所以只在病症到了 from 才給、只有醫官給、醫療 64 以上（strict）。 -->
+    <Treat item="antialieninfection" affliction="artifactinfection,artifactinfectionunknown" from="60" skill="medical:64" strict="true" medic="true" effect="60" kit="false"
+           note="Analarin：一次 −100；90 以上每秒失血 +1.1；沒有這個病的人絕對不能打" />
+    <Treat item="antisacrifice" affliction="sacrifice,sacrificeunknown" from="60" skill="medical:64" strict="true" medic="true" effect="60" kit="false" note="Ansain；沒有這個病的人絕對不能打" />
+    <Treat item="antimute" affliction="mutinginfluence,mutinginfluenceunknown" from="18" skill="medical:64" strict="true" medic="true" effect="60" kit="false" note="Anarmu；18 以上會自己變重；沒有這個病的人絕對不能打" />
+    <Chronic affliction="mutation,teleportsickness" note="沒有藥；傳送病：別再傳送，會非常慢地自己退" />
+  </Pack>
+</Medical>

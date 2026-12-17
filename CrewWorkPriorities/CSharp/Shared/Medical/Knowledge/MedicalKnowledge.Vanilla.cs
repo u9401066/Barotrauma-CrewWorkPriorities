@@ -244,7 +244,7 @@ namespace CrewWorkPriorities
                 if (left == null) { return; }
                 leftoverSaid[patient] = now;
                 string who = patient == medic ? "我" : patient.DisplayName;
-                DebugConsole.NewMessage($"[CWP 醫療] {medic.Name} 處理完 {patient.Name}，還剩：{left}", Color.Orange);
+                Log.Line($"[CWP 醫療] {medic.Name} 處理完 {patient.Name}，還剩：{left}", Color.Orange);
                 Speech.Say(medic, Talk.Report, Topic.Medic, $"{who}身上我能處理的都處理了，還有{left}。", $"cwpleftover{patient.ID}", 180f);
             }
             catch (Exception e) { ModLog.Error("MedicalKnowledge.Leftovers", e); }

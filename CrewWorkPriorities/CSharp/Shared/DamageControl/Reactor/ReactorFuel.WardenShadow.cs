@@ -50,7 +50,7 @@ namespace CrewWorkPriorities
             shadowSaidAt = now;
             string who = warden != null ? $"顧爐 {warden.Name}" : "還沒有人顧爐";
             string fuel = left >= 0f ? $"剩 {left:0} 秒" : "剩餘秒數未知";
-            DebugConsole.NewMessage($"[CWP 燃料] 影子：Level 1 破洞時會讓路（{fuel}；乾艙破洞 {DamageControl.DryBreaches} 處；{who}；" +
+            CrewWorkPriorities.Log.Line($"[CWP 燃料] 影子：Level 1 破洞時會讓路（{fuel}；乾艙破洞 {DamageControl.DryBreaches} 處；{who}；" +
                 $"機制：{Audit.Mechanism.Warden}，2.21.2 的規則，現在照樣燒到 0）", Color.LightBlue);
         }
     }

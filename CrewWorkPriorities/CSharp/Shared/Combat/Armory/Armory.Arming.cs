@@ -81,7 +81,7 @@ namespace CrewWorkPriorities
             LockedWeapons = locked.Count(pool.Contains);
             foreach (var pair in shortfalls)
             {
-                if (reported.Add(pair.Key)) { DebugConsole.NewMessage($"[CWP] {pair.Key.Name}：{pair.Value}", Color.Orange); }
+                if (reported.Add(pair.Key)) { Log.Line($"[CWP] {pair.Key.Name}：{pair.Value}", Color.Orange); }
             }
             AnnounceLocked(locked.Where(pool.Contains).ToList());
         }
@@ -103,7 +103,7 @@ namespace CrewWorkPriorities
                 $"（{string.Join("、", lockedWeapons.Select(i => i.Name).Distinct().Take(4))}），但我們沒有權限打開，有權限的人（艦長、保安）請拿出來發！";
             var speaker = unarmed.FirstOrDefault(c => c.IsBot && !c.IsIncapacitated);
             if (speaker != null) { Speech.Say(speaker, Talk.Help, Topic.Armory, text, "cwplockedweapons", 120f); }
-            DebugConsole.NewMessage($"[CWP] 配槍：{text}", Color.Orange);
+            Log.Line($"[CWP] 配槍：{text}", Color.Orange);
         }
 
         private static float BaseScore(ArmEntry arm, Item item)
@@ -209,7 +209,7 @@ namespace CrewWorkPriorities
                 Keep = arm.Keep
             };
             string where = weapon.Container != null ? weapon.Container.Name : weapon.CurrentHull?.DisplayName?.Value ?? "地上";
-            DebugConsole.NewMessage($"[CWP] 配槍：{bot.Name}（順位{arm.Rank}）→ {weapon.Name} [{weapon.Prefab.Identifier}]，位於 {where}", Color.LightGreen);
+            Log.Line($"[CWP] 配槍：{bot.Name}（順位{arm.Rank}）→ {weapon.Name} [{weapon.Prefab.Identifier}]，位於 {where}", Color.LightGreen);
             Speech.Say(bot, Talk.Report, Topic.Armory, $"我去{where}拿{weapon.Name}！", "cwparm", 60f, fresh: true);
         }
     }

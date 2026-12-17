@@ -36,6 +36,11 @@ namespace CrewWorkPriorities
             Audit.Report(Audit.Mechanism.Mind, Minds.RoundCost);
             // 2.22.0: the invariant monitors' counts (Outcomes.Invariants.cs).
             Audit.Report(Monitor, InvariantReport);
+            // 2.22.2 (C0): one round-report provider per package (each returns "" until its package writes it).
+            Audit.Report("紀錄與相容", OpsReport);
+            Audit.Report("工作板經濟", EconomyReport);
+            Audit.Report("敵船事故", VesselReport);
+            Audit.Report("執行器", ActuatorReport);
             return new Module("結果監看")
             {
                 Reset = Reset,

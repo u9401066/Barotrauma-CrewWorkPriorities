@@ -99,7 +99,7 @@ namespace CrewWorkPriorities
                 {
                     holds++;
                     string place = Storage.HullName(ahead.Hull ?? Hull.FindHull(ahead.World, null, useWorldCoordinates: true));
-                    DebugConsole.NewMessage($"[CWP 危害] {bot.Name} 停在 {Storage.HullName(bot.CurrentHull)}：前面的 {place} {ahead.Reason}", Color.Orange);
+                    Log.Line($"[CWP 危害] {bot.Name} 停在 {Storage.HullName(bot.CurrentHull)}：前面的 {place} {ahead.Reason}", Color.Orange);
                     if (goTo.IsFollowOrder && goTo.Target is Character lead)
                     {
                         Speech.Say(bot, Talk.Alert, Topic.Escort, $"{lead.DisplayName}，{place}有{ahead.Reason}，我過不去，在這裡等你！", $"cwphazardhold{bot.ID}", 45f);
@@ -114,7 +114,7 @@ namespace CrewWorkPriorities
                 if (Justified(bot, out string why, ahead))
                 {
                     wait.PassUntil = now + PassTime;
-                    DebugConsole.NewMessage($"[CWP 危害] {bot.Name} 穿過 {ahead.Reason} 的範圍：{why}", Color.Orange);
+                    Log.Line($"[CWP 危害] {bot.Name} 穿過 {ahead.Reason} 的範圍：{why}", Color.Orange);
                     return false;
                 }
                 if (now - wait.Since > AboardWait)
@@ -130,7 +130,7 @@ namespace CrewWorkPriorities
             if (!ahead.Lethal && (desperate || (!goTo.IsFollowOrder && now - wait.Since > WaitLimit)))
             {
                 wait.PassUntil = now + PassTime;
-                DebugConsole.NewMessage($"[CWP 危害] {bot.Name} 沒有別的路{(desperate ? "、氧氣快沒了" : "")} → 穿過去（{ahead.Reason}）", Color.Orange);
+                Log.Line($"[CWP 危害] {bot.Name} 沒有別的路{(desperate ? "、氧氣快沒了" : "")} → 穿過去（{ahead.Reason}）", Color.Orange);
                 return false;
             }
             bot.AIController.SteeringManager.Reset();
@@ -153,7 +153,7 @@ namespace CrewWorkPriorities
             {
                 depthCalled[bot] = now;
                 holds++;
-                DebugConsole.NewMessage($"[CWP 危害] {bot.Name} 在深度 {Level.Loaded.GetRealWorldDepth(bot.WorldPosition.Y):0} 停下：潛水衣只撐到 {bot.PressureProtection:0}", Color.Orange);
+                Log.Line($"[CWP 危害] {bot.Name} 在深度 {Level.Loaded.GetRealWorldDepth(bot.WorldPosition.Y):0} 停下：潛水衣只撐到 {bot.PressureProtection:0}", Color.Orange);
                 Speech.Say(bot, Talk.Alert, Topic.Escort, $"再下去我的潛水衣會撐不住（最多 {bot.PressureProtection:0} 公尺），我在這裡等你。", $"cwpdepth{bot.ID}", 60f);
             }
             bot.AIController.SteeringManager.Reset();
@@ -209,7 +209,7 @@ namespace CrewWorkPriorities
         internal static void Escaping(Character bot, Hazard hazard, WayPoint to)
         {
             escapes++;
-            DebugConsole.NewMessage($"[CWP 危害] {bot.Name} 在 {hazard.Reason}裡 → 退到 {Storage.HullName(to.CurrentHull)}", Color.Orange);
+            Log.Line($"[CWP 危害] {bot.Name} 在 {hazard.Reason}裡 → 退到 {Storage.HullName(to.CurrentHull)}", Color.Orange);
             Speech.Say(bot, Talk.Alert, Topic.Escort, $"這裡{hazard.Reason}，我先退出去！", $"cwphazardout{bot.ID}", 30f, fresh: true);
         }
     }

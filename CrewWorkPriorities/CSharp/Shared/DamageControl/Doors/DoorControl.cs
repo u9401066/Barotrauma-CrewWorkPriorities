@@ -99,7 +99,7 @@ namespace CrewWorkPriorities
                 if (job.Objective.Failure is string why)
                 {
                     if (why.StartsWith("走不到", StringComparison.Ordinal)) { Unreached++; }
-                    DebugConsole.NewMessage($"[CWP] {job.Bot.Name} 沒關上 {Doorways.Label(door)}：{why}（{FailCooldown:0} 秒內不再派）", Color.Orange);
+                    Log.Line($"[CWP] {job.Bot.Name} 沒關上 {Doorways.Label(door)}：{why}（{FailCooldown:0} 秒內不再派）", Color.Orange);
                 }
                 // Only a real failure keeps the door from being tried again for a minute (live run 128: a fire flipping back
                 // and forth between lost and winnable put its doors on the failure cooldown).
@@ -132,7 +132,7 @@ namespace CrewWorkPriorities
                 var objective = new AIObjectiveCloseDoor(bot, door, dry, ai.ObjectiveManager);
                 ai.ObjectiveManager.AddObjective(objective);
                 jobs[door] = new Job { Bot = bot, Objective = objective, Room = wet, Dry = dry };
-                DebugConsole.NewMessage($"[CWP] 關門隔艙：{Name(wet)}（水 {Awareness.Water(wet):0}%）| {Name(dry)}（水 {Awareness.Water(dry):0}%）→ {bot.Name}", Color.LightBlue);
+                Log.Line($"[CWP] 關門隔艙：{Name(wet)}（水 {Awareness.Water(wet):0}%）| {Name(dry)}（水 {Awareness.Water(dry):0}%）→ {bot.Name}", Color.LightBlue);
                 Speech.Say(bot, Talk.Report, Topic.Damage, $"{Name(wet)}在淹水，我去把門關上隔水。", "cwpdoor", 30f, fresh: true);
             }
         }

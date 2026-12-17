@@ -118,7 +118,7 @@ namespace CrewWorkPriorities
                 if (Threat)
                 {
                     string prevent = Settings.Prevent == "all" ? "每人一劑預防" : Settings.Prevent == "off" ? "不做預防" : "和畫皮近身接觸的人先打預防";
-                    DebugConsole.NewMessage($"[CWP 防疫] 畫皮威脅：{prevent}；感染者在拿不到 Calyxanide 時用抗生素壓住（每劑約 33 器官損傷）｜船上 {stock} 劑", Color.Orange);
+                    Log.Line($"[CWP 防疫] 畫皮威脅：{prevent}；感染者在拿不到 Calyxanide 時用抗生素壓住（每劑約 33 器官損傷）｜船上 {stock} 劑", Color.Orange);
                 }
             }
             foreach (var need in needs.OrderByDescending(n => n.Treat).ThenByDescending(n => n.Order))
@@ -221,7 +221,7 @@ namespace CrewWorkPriorities
             if (!organNoted.TryGetValue(c, out double noted) || now - noted > 120.0)
             {
                 organNoted[c] = now;
-                DebugConsole.NewMessage($"[CWP 防疫] {c.Name} 器官損傷已有 {organ:0}（上限 {Settings.MaxOrganDamage:0}），先不打抗生素（先用止痛藥處理）", Color.Orange);
+                Log.Line($"[CWP 防疫] {c.Name} 器官損傷已有 {organ:0}（上限 {Settings.MaxOrganDamage:0}），先不打抗生素（先用止痛藥處理）", Color.Orange);
             }
             return false;
         }

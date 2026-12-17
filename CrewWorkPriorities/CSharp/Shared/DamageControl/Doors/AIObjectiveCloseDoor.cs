@@ -162,7 +162,7 @@ namespace CrewWorkPriorities
             if (!keptNoted)
             {
                 keptNoted = true;
-                DebugConsole.NewMessage($"[CWP 關門] {character.Name} 回來關 {Door.Item.Name}#{Door.Item.ID}：繼續找剛才選的潛水裝（不重新選）", Color.LightBlue);
+                Log.Line($"[CWP 關門] {character.Name} 回來關 {Door.Item.Name}#{Door.Item.ID}：繼續找剛才選的潛水裝（不重新選）", Color.LightBlue);
             }
         }
 

@@ -93,7 +93,7 @@ namespace CrewWorkPriorities
                 {
                     if (gateLog.Count > 64) { gateLog.Clear(); }
                     gateLog[character] = now;
-                    DebugConsole.NewMessage($"[CWP 友傷] {character.Name} 的 {weapon.Name} 沒有擊發：{why}", Color.Yellow);
+                    Log.Line($"[CWP 友傷] {character.Name} 的 {weapon.Name} 沒有擊發：{why}", Color.Yellow);
                 }
                 return false;
             }

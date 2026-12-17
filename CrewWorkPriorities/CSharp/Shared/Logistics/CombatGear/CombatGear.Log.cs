@@ -89,7 +89,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>A console line of this feature.</summary>
-        private static void Log(string text, Color? color = null) => DebugConsole.NewMessage(text, color ?? Color.LightSkyBlue);
+        private static void Log(string text, Color? color = null) => CrewWorkPriorities.Log.Line(text, color ?? Color.LightSkyBlue);
 
         /// <summary>A record's transition, named by bot, slot and armour, with the mechanism.</summary>
         private static void Note(GearRecord r, string text, double now) =>

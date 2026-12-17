@@ -294,7 +294,7 @@ namespace CrewWorkPriorities
             if (printed.TryGetValue((patient, why), out double at) && now - at < 30.0) { return; }
             if (printed.Count > 256) { printed.Clear(); }
             printed[(patient, why)] = now;
-            DebugConsole.NewMessage($"[CWP 病床] {patient.Name} 不送病床：{why}", Color.LightBlue);
+            Log.Line($"[CWP 病床] {patient.Name} 不送病床：{why}", Color.LightBlue);
         }
 
         private static string Room(Hull hull) => Storage.HullName(hull);

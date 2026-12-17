@@ -368,7 +368,7 @@ namespace CrewWorkPriorities
             if (finished) { return; }
             finished = true;
             Abandon = true;
-            DebugConsole.NewMessage($"[CWP 自救] {character.Name}：不切 {TargetName} 了（{reason}）", Color.LightBlue);
+            Log.Line($"[CWP 自救] {character.Name}：不切 {TargetName} 了（{reason}）", Color.LightBlue);
         }
 
         public override void Reset()

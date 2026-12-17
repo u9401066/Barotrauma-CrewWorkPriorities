@@ -235,7 +235,7 @@ namespace CrewWorkPriorities
             if (wasFlooding && !Flooding) { Speech.Forget("cwpflood"); }
             if (Flooding && !wasFlooding && Config.IsAuthority)
             {
-                DebugConsole.NewMessage($"[CWP] 進水（破洞 {Breaches}、淹水過半 {FloodedRooms}/{hulls.Count} 間）→ 全員先穿潛水衣，下水照常搶修", Color.Orange);
+                Log.Line($"[CWP] 進水（破洞 {Breaches}、淹水過半 {FloodedRooms}/{hulls.Count} 間）→ 全員先穿潛水衣，下水照常搶修", Color.Orange);
                 Speech.Say(Speech.Anyone(), Talk.Alert, Topic.Damage,
                     $"船艙進水了（破洞 {Breaches} 個、{FloodedRooms} 間淹水過半）！大家先穿潛水衣，下水照常搶修。", "cwpflood", 120f, crew: true);
             }
@@ -264,11 +264,11 @@ namespace CrewWorkPriorities
             if (tail && !SealTail)
             {
                 tailSince = now;
-                if (Config.IsAuthority) { DebugConsole.NewMessage($"[CWP 損管] 損管解除，但還有 {DryBreaches} 個已知破洞通往乾艙 → 封好前補洞照樣排在其他維修前（補洞 56、其他維修最多 55，最多 {TailLimit / 60:0} 分鐘）", Color.LightBlue); }
+                if (Config.IsAuthority) { Log.Line($"[CWP 損管] 損管解除，但還有 {DryBreaches} 個已知破洞通往乾艙 → 封好前補洞照樣排在其他維修前（補洞 56、其他維修最多 55，最多 {TailLimit / 60:0} 分鐘）", Color.LightBlue); }
             }
             else if (!tail && SealTail && !Active && Config.IsAuthority)
             {
-                DebugConsole.NewMessage(DryBreaches == 0 ? "[CWP 損管] 通往乾艙的破洞封好了 → 回到平時的順序"
+                Log.Line(DryBreaches == 0 ? "[CWP 損管] 通往乾艙的破洞封好了 → 回到平時的順序"
                     : !Config.Enabled || !Dispatch.Settings.Enabled ? $"[CWP 損管] CWP 或損管分派關掉了 → 損管解除後的補洞優先結束（還有 {DryBreaches} 個）"
                     : $"[CWP 損管] 損管解除後補洞優先已滿 {TailLimit / 60:0} 分鐘（還有 {DryBreaches} 個）→ 回到平時的順序", Color.LightGreen);
             }

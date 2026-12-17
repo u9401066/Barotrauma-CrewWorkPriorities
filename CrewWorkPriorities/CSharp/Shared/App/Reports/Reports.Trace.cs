@@ -58,7 +58,7 @@ namespace CrewWorkPriorities
                 .Take(3)
                 .Select(o => $"{Managed.Describe(o)}={o.Priority:0.#}")
                 .ToList();
-            DebugConsole.NewMessage(
+            Log.Line(
                 $"[CWP 追蹤] {character.Name}[{job}]：{Managed.Describe(current)}{target} p={current?.Priority ?? 0:0.#}｜其次：{(others.Any() ? string.Join(", ", others) : "無")}",
                 Microsoft.Xna.Framework.Color.LightGray);
         }
@@ -77,7 +77,7 @@ namespace CrewWorkPriorities
                 if (endingSaid.TryGetValue(key, out double last) && now - last < EndingHold) { continue; }
                 if (endingSaid.Count > 512) { endingSaid.Clear(); }
                 endingSaid[key] = now;
-                DebugConsole.NewMessage($"[CWP 追蹤] {character.Name}：{ending.Trip} p={ending.Priority:0.#} 結束：{ending.Describe()}（做了 {ending.At - ending.Started:0} 秒）",
+                Log.Line($"[CWP 追蹤] {character.Name}：{ending.Trip} p={ending.Priority:0.#} 結束：{ending.Describe()}（做了 {ending.At - ending.Started:0} 秒）",
                     Microsoft.Xna.Framework.Color.LightGray);
             }
         }

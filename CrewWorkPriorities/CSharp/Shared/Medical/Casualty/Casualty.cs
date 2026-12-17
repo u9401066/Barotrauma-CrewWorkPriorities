@@ -156,7 +156,7 @@ namespace CrewWorkPriorities
                 string how = quiet
                     ? $"傷勢嚴重（{signs.Text}；生命 {vitality:0}%，Neurotrauma 的傷不扣生命"
                     : $"重傷（生命 {vitality:0}%、出血 {c.Bleeding:0}{(Triage.Describe(c) is string left ? $"、{left}" : "")}{(signs.Serious ? $"、{signs.Text}" : "")}";
-                DebugConsole.NewMessage($"[CWP 傷兵] {c.Name} {how}，在 {Storage.HullName(c.CurrentHull)}）→ 先退下來" +
+                Log.Line($"[CWP 傷兵] {c.Name} {how}，在 {Storage.HullName(c.CurrentHull)}）→ 先退下來" +
                     (medic != null ? $"找 {medic.Name} 治療，手上的工作先放著" : "，船上沒有能治療的人，靠自己身上的藥"), Color.Orange);
                 if (machine) { MachineStart(c, cause, vitality, $"{how}）"); }
                 Speech.Say(c, Talk.Help, Topic.Medic, quiet
@@ -172,7 +172,7 @@ namespace CrewWorkPriorities
                 if (!state.Retreated)
                 {
                     state.Retreated = true;
-                    DebugConsole.NewMessage($"[CWP 傷兵] {c.Name} 不再和 {combat.Enemy.DisplayName} 纏鬥 → 撤退", Color.Orange);
+                    Log.Line($"[CWP 傷兵] {c.Name} 不再和 {combat.Enemy.DisplayName} 纏鬥 → 撤退", Color.Orange);
                 }
             }
 
@@ -209,7 +209,7 @@ namespace CrewWorkPriorities
             states.Remove(c);
             EndSeek(c, why);
             if (state.Seek != null && manager != null) { manager.Objectives.Remove(state.Seek); }
-            if (why != null) { DebugConsole.NewMessage($"[CWP 傷兵] {c.Name}：{why}", Color.LightGreen); }
+            if (why != null) { Log.Line($"[CWP 傷兵] {c.Name}：{why}", Color.LightGreen); }
         }
 
         /// <summary>

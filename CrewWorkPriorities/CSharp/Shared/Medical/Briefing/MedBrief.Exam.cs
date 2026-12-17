@@ -57,7 +57,7 @@ namespace CrewWorkPriorities
             if (!speak) { return true; }
             diagnoses++;
             string text = $"確診：{p.DisplayName} {e.Text}。";
-            DebugConsole.NewMessage($"[CWP 醫療] {medic.Name} 確診 {p.Name}：{e.Text}", Color.Orange);
+            Log.Line($"[CWP 醫療] {medic.Name} 確診 {p.Name}：{e.Text}", Color.Orange);
             Speech.Say(medic, Talk.Report, Topic.Medic, text.Length > LineLimit ? text.Substring(0, LineLimit - 1) + "…" : text, $"cwpdiag{p.ID}", 30f);
             return true;
         }

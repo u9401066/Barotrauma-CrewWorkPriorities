@@ -111,7 +111,7 @@ namespace CrewWorkPriorities
             if (foreign.Count == 0) { return; }
             const int Shown = 40;
             var names = foreign.Take(Shown).Select(f => $"{f.Prefab.Name.Value}[{f.Prefab.Identifier}]（{f.Claims}）");
-            DebugConsole.NewMessage($"[CWP 相容] 其他模組的醫療物品 {foreign.Count} 種（沒有經過 {Checker} 核對，先照它們自己的宣告使用，沒效會自動停用）：" +
+            Log.Line($"[CWP 相容] 其他模組的醫療物品 {foreign.Count} 種（沒有經過 {Checker} 核對，先照它們自己的宣告使用，沒效會自動停用）：" +
                 $"{string.Join("、", names)}{(foreign.Count > Shown ? $"…（全部：cwp_medreport）" : "")}", Color.LightBlue);
         }
 

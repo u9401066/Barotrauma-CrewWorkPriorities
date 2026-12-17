@@ -160,7 +160,7 @@ namespace CrewWorkPriorities
             if (!started) { return; }
             standbys++;
             string where = place is Item bed ? $"{Storage.HullName(bed.CurrentHull)}的{bed.Name}旁" : $"{(place as Character)?.DisplayName}旁邊";
-            DebugConsole.NewMessage($"[CWP 醫療] {medic.Name} 沒有能給的藥（{string.Join("、", serious.Take(3).Select(e => e.Patient.Name))}）→ 在{where}待命，有藥了就治", Color.LightBlue);
+            Log.Line($"[CWP 醫療] {medic.Name} 沒有能給的藥（{string.Join("、", serious.Take(3).Select(e => e.Patient.Name))}）→ 在{where}待命，有藥了就治", Color.LightBlue);
             Speech.Say(medic, Talk.Report, Topic.Medic, $"這些傷病我現在沒有藥能治，我在{where}待命，藥一到就處理。", "cwpmedstandby", 300f);
         }
 
@@ -308,7 +308,7 @@ namespace CrewWorkPriorities
         {
             reports++;
             var lines = Lines(patients.Select(e => (e.Patient.DisplayName, e.Text)).ToList());
-            DebugConsole.NewMessage($"[CWP 醫療回報] {medic.Name}：{string.Join(" ", lines)}", patients.Count == 0 ? Color.LightGreen : Color.Orange);
+            Log.Line($"[CWP 醫療回報] {medic.Name}：{string.Join(" ", lines)}", patients.Count == 0 ? Color.LightGreen : Color.Orange);
             for (int i = 0; i < lines.Count; i++)
             {
                 Speech.Say(medic, patients.Any(e => e.Down || e.Level == Triage.Gravity.Critical) ? Talk.Alert : Talk.Report, Topic.Medic, lines[i], $"cwpmedbrief{i}", 5f, delay: i * 2.5f, crew: true);
@@ -329,7 +329,7 @@ namespace CrewWorkPriorities
                 // 2.20.5: when the medic can make it from what is aboard, the plan is said, not where to buy it.
                 string how = MedicalKnowledge.Obtain(id, out bool planned);
                 string text = planned ? $"缺{name}（{string.Join("、", who.Take(4))}要用）：{how}。" : $"船上沒有{name}（{string.Join("、", who.Take(4))}要用，至少 {who.Count} 個）：{how}。";
-                DebugConsole.NewMessage($"[CWP 醫療回報] 缺藥：{text}", Color.Orange);
+                Log.Line($"[CWP 醫療回報] 缺藥：{text}", Color.Orange);
                 Speech.Say(medic, Talk.Alert, Topic.Medic, text.Length > LineLimit ? text.Substring(0, LineLimit - 1) + "…" : text, $"cwpmedmissing{id}", 300f, delay: delay, crew: true);
                 delay += 2.5f;
             }

@@ -45,7 +45,7 @@ namespace CrewWorkPriorities
                 Ever++;
                 if (n <= 3 || n % 100 == 0)
                 {
-                    DebugConsole.NewMessage($"{headline ?? $"[CWP 例外] {where}"}（第 {n} 次）：{e?.GetType().Name} {e?.Message}{Stack(e)}", n <= 3 ? Color.Orange : Color.Red);
+                    Log.Line($"{headline ?? $"[CWP 例外] {where}"}（第 {n} 次）：{e?.GetType().Name} {e?.Message}{Stack(e)}", n <= 3 ? Color.Orange : Color.Red);
                 }
                 if (n == 1) { Audit.Note(Audit.Category.Exception, where, where, $"{where}：{e?.GetType().Name} {e?.Message}"); }
             }

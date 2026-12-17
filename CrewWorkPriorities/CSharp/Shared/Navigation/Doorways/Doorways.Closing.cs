@@ -114,7 +114,7 @@ namespace CrewWorkPriorities
             else if (now - state.Since >= CaughtForce) { hatch.TrySetState(true, false, true); }
             else { return; }
             wedged++;
-            DebugConsole.NewMessage($"[CWP 艙門] {bot.Name} 被 {Label(hatch)} 夾住 → {(button != null ? $"按 {button.Name}#{button.ID} 打開" : "碰不到按鈕，直接打開")}脫身", Color.Orange);
+            Log.Line($"[CWP 艙門] {bot.Name} 被 {Label(hatch)} 夾住 → {(button != null ? $"按 {button.Name}#{button.ID} 打開" : "碰不到按鈕，直接打開")}脫身", Color.Orange);
         }
 
         private static void CloseBehind(Character bot, Passage passage, double now)
@@ -135,7 +135,7 @@ namespace CrewWorkPriorities
             if (!door.IsClosed && door.IsOpen) { return; }
             behind.Remove(bot);
             closedBehind++;
-            DebugConsole.NewMessage($"[CWP 艙門] {bot.Name} {(bot.CurrentHull == null ? "出去" : "進來")}後隨手關上 {Label(door)}", Color.LightGreen);
+            Log.Line($"[CWP 艙門] {bot.Name} {(bot.CurrentHull == null ? "出去" : "進來")}後隨手關上 {Label(door)}", Color.LightGreen);
         }
 
         /// <summary>

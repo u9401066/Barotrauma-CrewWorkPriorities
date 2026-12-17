@@ -170,7 +170,7 @@ namespace CrewWorkPriorities
                 run.ByStall = Prevents(left, best);
                 doomed++;
                 string why = run.ByStall ? "控制台操作後分裂率和溫度都降不下來" : $"就算有人在控制台手動，也要約 {best:0} 秒才降回範圍";
-                DebugConsole.NewMessage($"[CWP 熔毀] {item.Name}@{Storage.HullName(item.CurrentHull)} 約 {left:0} 秒後熔毀，救不回來（{why}）→ 爆炸範圍 {BlastRange(item.Prefab):0}px（加 {Settings.Margin:0}）內的人撤離", Color.Orange);
+                Log.Line($"[CWP 熔毀] {item.Name}@{Storage.HullName(item.CurrentHull)} 約 {left:0} 秒後熔毀，救不回來（{why}）→ 爆炸範圍 {BlastRange(item.Prefab):0}px（加 {Settings.Margin:0}）內的人撤離", Color.Orange);
             }
             if (run.Doomed)
             {
@@ -183,7 +183,7 @@ namespace CrewWorkPriorities
             if (plan != run.Plan)
             {
                 bool byPerson = saver != null && plan == saver.Name;
-                DebugConsole.NewMessage(plan.Length > 0
+                Log.Line(plan.Length > 0
                     ? PlanLine(item.Name, left, plan, byPerson, byPerson ? best : self, byPerson ? null : saver?.Name, saver != null && (saver.SelectedItem == item || Operating(saver, item)))
                     : $"[CWP 熔毀] {item.Name} 約 {left:0} 秒後熔毀，現在沒人能安全地救（接手人 {hand?.Name ?? "無"}{(hand != null && Evacuating(hand) ? "，正在撤離" : "")}）→ 範圍內的人照走出去要的時間撤離", Color.Orange);
                 run.Plan = plan;
@@ -220,7 +220,7 @@ namespace CrewWorkPriorities
             if (!run.Stall.Observe(runner, reactor.FissionRate, reactor.Temperature, now)) { return; }
             var stall = run.Stall;
             string who = runner is ValueTuple<Character, bool> bot ? $"{bot.Item1.Name}{(bot.Item2 ? "（自動控溫）" : "")}" : "自動控溫";
-            DebugConsole.NewMessage($"[CWP 熔毀] {item.Name}：{who} {stall.Span:0} 秒，分裂率 {stall.FromFission:0}→{reactor.FissionRate:0}、溫度 {stall.FromTemperature:0}→{reactor.Temperature:0}，" +
+            Log.Line($"[CWP 熔毀] {item.Name}：{who} {stall.Span:0} 秒，分裂率 {stall.FromFission:0}→{reactor.FissionRate:0}、溫度 {stall.FromTemperature:0}→{reactor.Temperature:0}，" +
                 (stall.Stalled ? "降不下來" : "又降下來了" + (run.Doomed && run.ByStall ? " → 重新評估能不能救" : "")), Color.Orange);
             if (!stall.Stalled && run.Doomed && run.ByStall)
             {
@@ -285,7 +285,7 @@ namespace CrewWorkPriorities
             if (trapped) { trappedStarts++; }
             run.Evacuated.Add(c.Name);
             float left = run.Left - (float)(Timing.TotalTime - run.At);
-            DebugConsole.NewMessage($"[CWP 熔毀] {c.Name} 在 {item.Name} 的爆炸範圍內（{Vector2.Distance(c.WorldPosition, item.WorldPosition):0}px，{Storage.HullName(c.CurrentHull)}），約 {left:0} 秒後熔毀 → 撤離{(trapped ? "（出口要穿過火，趁還過得去先走）" : "")}", Color.Orange);
+            Log.Line($"[CWP 熔毀] {c.Name} 在 {item.Name} 的爆炸範圍內（{Vector2.Distance(c.WorldPosition, item.WorldPosition):0}px，{Storage.HullName(c.CurrentHull)}），約 {left:0} 秒後熔毀 → 撤離{(trapped ? "（出口要穿過火，趁還過得去先走）" : "")}", Color.Orange);
             if (!run.Warned) { Warn(item, run, c); }
         }
 
@@ -304,7 +304,7 @@ namespace CrewWorkPriorities
             runs.Remove(item);
             if (run.Evacuated.Count > 0 || run.Doomed)
             {
-                DebugConsole.NewMessage($"[CWP 熔毀] {item.Name}：{why} → 撤離結束（撤離過：{(run.Evacuated.Count > 0 ? string.Join("、", run.Evacuated) : "沒有")}）", Color.LightGreen);
+                Log.Line($"[CWP 熔毀] {item.Name}：{why} → 撤離結束（撤離過：{(run.Evacuated.Count > 0 ? string.Join("、", run.Evacuated) : "沒有")}）", Color.LightGreen);
             }
         }
 

@@ -1,0 +1,32 @@
+# Hot paths (SPEC-2.22.2 §3.4): patch bodies run per frame per bot or ragdoll, per A* edge, or per objective per sort.
+# Lint R19 counts in each: lambdas (=> other than an expression body's own), .Where( .Any( .Select( .ToList( new List<.
+# The count over all of them is a ratchet (tools/ratchet.txt). One entry per line: <Class>.<Method> (the method is found in
+# Class.cs or Class.<Part>.cs). A package that merges or renames a listed method updates its line here (K3 for M4).
+CloseCombat.UseWeaponPrefix
+CloseCombat.UseWeaponPostfix
+CloseCombat.RangedUsePrefix
+CloseCombat.TurretCanShootPostfix
+Gunnery.SweepPrefix
+Gunnery.SweepPostfix
+TurretReach.CrewAIOperatePrefix
+TurretReach.CrewAIOperatePostfix
+TurretAmmo.CrewAIOperatePrefix
+FiringLanes.TryLaunchPrefix
+FiringLanes.NodePenaltyPostfix
+FireSafety.BotUpdatePostfix
+LevelDangers.SteerPostfix
+Doorways.BotUpdatePostfix
+StayInside.NodePenaltyPostfix
+OutsideEdges.NodePenaltyPostfix
+SuitRun.NodePenaltyPostfix
+SelfRescue.NodePenaltyPostfix
+Travel.GoToActPrefix
+Scooters.GoToPrefix
+DivingGear.UnequipPrefix
+FireFighting.KeepExtinguisherPrefix
+FireFighting.KeepExtinguisherPostfix
+Swimming.RagdollPrefix
+Swimming.RagdollPostfix
+InjuryLog.DamagePostfix
+PriorityRules.CalculatePriorityPostfix
+PriorityRules.Rank

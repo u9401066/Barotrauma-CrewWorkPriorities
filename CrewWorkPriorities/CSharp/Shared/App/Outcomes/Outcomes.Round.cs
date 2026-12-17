@@ -128,7 +128,7 @@ namespace CrewWorkPriorities
         private static void Print(string line)
         {
             if (string.IsNullOrEmpty(line)) { return; }
-            DebugConsole.NewMessage(line, Color.LightGreen);
+            Log.Line(line, Color.LightGreen);
         }
     }
 }

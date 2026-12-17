@@ -118,7 +118,7 @@ namespace CrewWorkPriorities
         /// <summary>Prints one line (never throws).</summary>
         private static void Print(string line, Color color)
         {
-            try { DebugConsole.NewMessage(line, color); }
+            try { Log.Line(line, color); }
             catch (Exception e) { Failed(e); }
         }
 

@@ -58,7 +58,11 @@ namespace CrewWorkPriorities
             return "[CWP 工作板] 本回合全部回到 2.20.7：工作板關閉（含 2.20 指派登記和名冊）、心智中性（不拒絕、原版回答命令）、" +
                 "CPR 跑腿關、照顧者照 2.20.7 順序、燃料留守關、遠距開火關、安全拆解關（scrap=off）、哨站氣瓶不定時帶回、" +
                 "不寫來源標籤、損管不算玩家、2.21.1/2.21.2 有開關的 hotfix 關（玩家開刀、手術台準備、掃描器備用電池、讓裝備、" +
-                "防具清單只是下限、輻射源危險、醫療驗證、槍口前 3 公尺停火）、2.21.3 修正全關；沒有開關的 hotfix 照舊（例如換裝評分的口袋格分數）" +
+                "防具清單只是下限、輻射源危險、醫療驗證、槍口前 3 公尺停火）、2.21.3 修正全關；沒有開關的 hotfix 照舊（例如換裝評分的口袋格分數）；" +
+                // 2.22.2 (C0, ADDENDUM §14): the new sections are Fixes switches, off with Fixes.LegacyRound (except <SafetyFixes>
+                // and usersettings, which protect the save and change nothing the crew does).
+                "2.22.2：工作板經濟（條命、分層、風險、路徑、事件、死信）關、損管回 Dispatch.Rank、搬運試點關、紀錄分級和台詞上限關、" +
+                "敵船事故和戰後清單關、模組轉接的新事實關（模組安全和使用者設定照開）" +
                 "（下一回合照 priorities.xml）";
         }
 

@@ -66,7 +66,7 @@ namespace CrewWorkPriorities
             if (toldNoted.TryGetValue(key, out double at) && now - at < ToldNoteEvery) { return; }
             if (toldNoted.Count > 64) { toldNoted.Clear(); }
             toldNoted[key] = now;
-            DebugConsole.NewMessage($"[CWP 感知] 船況通報{(muted ? "（通報靜音，仍經無線電告知）" : "")}：{speaker.Name} 告知 {heard} 人：{(told.Length > 0 ? told : "都已經知道")}", Color.LightBlue);
+            Log.Line($"[CWP 感知] 船況通報{(muted ? "（通報靜音，仍經無線電告知）" : "")}：{speaker.Name} 告知 {heard} 人：{(told.Length > 0 ? told : "都已經知道")}", Color.LightBlue);
         }
 
         /// <summary>From how strong an infection the alert names someone: the parasite's ShowIconToOthersThreshold (parasite on), else 5 % (2.21.0).</summary>

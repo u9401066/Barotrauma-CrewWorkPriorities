@@ -86,7 +86,7 @@ namespace CrewWorkPriorities
                 if (!announced)
                 {
                     announced = true;
-                    DebugConsole.NewMessage("[CWP] Neurotrauma 關掉了原版 bot 的急救；CWP 管理的 bot 照常急救（<Neurotrauma bots=\"false\"> 可關）", Color.LightBlue);
+                    Log.Line("[CWP] Neurotrauma 關掉了原版 bot 的急救；CWP 管理的 bot 照常急救（<Neurotrauma bots=\"false\"> 可關）", Color.LightBlue);
                 }
             }
             catch (Exception e) { ModLog.Error("Neurotrauma.Target", e); }

@@ -76,6 +76,18 @@ namespace CrewWorkPriorities
         /// </summary>
         public Func<bool> When;
 
+        /// <summary>
+        /// 2.22.2 (C0, ADDENDUM §4.6): one bot's appraisal of one offer of this kind (its arrival, risk, absence, stock, a bundle's
+        /// pickup). Null: the board's shared model (the Cost or the path cache to the site, the hazard map, the stake's stock).
+        /// Read by K2's solve; set by the kinds' owners (K4 Dispatch.Appraise and BoardJobs, K3 Boarding and Extract).
+        /// </summary>
+        public Func<Character, WorkOffer, Appraisal> Appraise;
+        /// <summary>
+        /// 2.22.2 (C0, SPEC §2.7): how a granted lease of this kind is executed by a vanilla objective first (the actuator, K4).
+        /// Null, or null returned: the kind's own <see cref="OnGrant"/> path, unchanged.
+        /// </summary>
+        public Func<BoardLease, Actuation> Act;
+
         /// <summary>A spec with every default.</summary>
         public KindSpec(WorkKind kind) { Kind = kind; }
     }

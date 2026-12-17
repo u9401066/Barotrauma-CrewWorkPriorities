@@ -108,7 +108,7 @@ namespace CrewWorkPriorities
             if (type == null || !NtBridge.Present || type == actual) { return type; }
             if (actual != null && stale.Add(c))
             {
-                DebugConsole.NewMessage($"[CWP 醫療] {c.Name} 的血型紀錄（{Display(type)}）和現在的血不符（例如 Neurotrauma 復活後會重抽血型）→ 當成沒驗過：只輸 O-，之後再驗", Color.Orange);
+                Log.Line($"[CWP 醫療] {c.Name} 的血型紀錄（{Display(type)}）和現在的血不符（例如 Neurotrauma 復活後會重抽血型）→ 當成沒驗過：只輸 O-，之後再驗", Color.Orange);
             }
             return null;
         }
@@ -194,8 +194,10 @@ namespace CrewWorkPriorities
         /// later: Neurotrauma queues it after 35 ms, so it is there well within half a second; or to the analyser when
         /// the ID card has one already). A patient with no type yet gets one then.
         /// </summary>
-        public static void TreatmentPostfix(Item __instance, Character user, Character character, float __state)
+        public static void TreatmentPostfix(Item __instance, Character user, Character character, float __state, bool __runOriginal)
         {
+            // 2.22.2 (C0, §11.4): Expected (Neurotrauma replaces vanilla's treatment): counted by K1, runs as before.
+            Compat.Seen("Item.ApplyTreatment", __runOriginal);
             try
             {
                 if (!Config.IsAuthority || !NtBridge.Present || __instance?.Prefab.Identifier != Analyser || character == null || user == null) { return; }
@@ -210,7 +212,7 @@ namespace CrewWorkPriorities
                     Save();
                 }
                 else { thisRound[character] = type; }
-                DebugConsole.NewMessage($"[CWP 醫療] {user?.Name ?? "?"} 驗了 {character.Name} 的血型：{Display(type)}（之後輸血照這個血型{(record ? "" : "，只記這一回合")}）", Color.LightGreen);
+                Log.Line($"[CWP 醫療] {user?.Name ?? "?"} 驗了 {character.Name} 的血型：{Display(type)}（之後輸血照這個血型{(record ? "" : "，只記這一回合")}）", Color.LightGreen);
             }
             catch (Exception e) { ModLog.Error("BloodTypes.Treatment", e); }
         }

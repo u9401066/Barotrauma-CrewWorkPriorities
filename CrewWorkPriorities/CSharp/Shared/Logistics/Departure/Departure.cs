@@ -102,7 +102,7 @@ namespace CrewWorkPriorities
             if (notice.Count > 0) { sb.Append($"{(sb.Length > 0 ? "。" : "")}注意：{string.Join("；", notice)}"); }
             lastText = sb.Length == 0 ? "都安全" : sb.ToString();
             string fuelInfo = ReactorFuel.IsLow(fuel) ? "" : $"{fuelLine}。";
-            DebugConsole.NewMessage($"[CWP 出航檢查] {(port ? "離港前" : "出發前")}（第 {reports} 次）：{lastText}{(fuelInfo.Length > 0 ? $"｜{fuelLine}" : "")}", stop.Count > 0 ? Color.Orange : Color.LightGreen);
+            Log.Line($"[CWP 出航檢查] {(port ? "離港前" : "出發前")}（第 {reports} 次）：{lastText}{(fuelInfo.Length > 0 ? $"｜{fuelLine}" : "")}", stop.Count > 0 ? Color.Orange : Color.LightGreen);
             Speech.Say(Speech.Anyone(c => Speech.IsJob(c, "captain")), Talk.Report, Topic.Readiness,
                 stop.Count > 0 ? $"出航前檢查，先不要開船！{lastText}。{fuelInfo}" : notice.Count > 0 ? $"出航前檢查：可以出發。{lastText}。{fuelInfo}" : $"出航前檢查：都安全，可以出發。{fuelInfo}",
                 $"cwpdeparture{reports}", 30f, crew: true);

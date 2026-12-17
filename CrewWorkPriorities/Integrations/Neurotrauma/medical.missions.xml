@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.2：從 CrewWorkPriorities/medical.xml 原封不動搬過來的模組段落（整合子模組，見 docs/ARCHITECTURE.md「Integrations」）。
+     medical.xml 在原來的位置用 <Include file="Integrations/Neurotrauma/medical.missions.xml" /> 讀它，順序和以前一樣；格式和說明都在 medical.xml 最上面。 -->
+<Medical>
+  <!-- NTCS Mission Expansion 0.3.0（Workshop 3835893756）。四種主病（ntme_heartfailure、ntme_brainbleed、ntme_chestinjury、ntme_septicshock）
+       無藥可治，只能送到；路上要處理的是它們引發的 Neurotrauma 病症。刻意不寫 <Treat>：主病的 treatmentthreshold 是 1000，
+       寫了醫官就會一直守著病人。 -->
+  <Pack mod="NTCS Mission Expansion">
+    <Avoid item="ntme_trialdrug_cardiac,ntme_trialdrug_neuro,ntme_trialdrug_regen"
+           why="臨床試驗藥：注射後會依航程發作心臟、神經或出血副作用，由玩家決定給誰" />
+    <Chronic affliction="ntme_heartfailure,ntme_brainbleed,ntme_chestinjury,ntme_septicshock" note="只能送到目的地" />
+    <Ignore affliction="ntme_trial_cardiac,ntme_trial_neuro,ntme_trial_regen" why="臨床試驗藥的狀態：副作用另外會以 Neurotrauma 的病症出現" />
+    <Ignore affliction="ntme_patient" why="任務病人的標記" />
+    <Procedure id="病患運送：心臟衰竭"
+               steps="心室顫動 → aed；心跳停止 → adrenaline → aed；心包填塞 → needle（之後會再來）；低血壓 → antibloodloss1＋ringerssolution；危急期 → stasisbag"
+               note="病人永遠昏迷，只要活著送到就算完成" />
+    <Procedure id="病患運送：腦出血"
+               steps="每次中風 → 頭部開刀撐開 → suture；neurotrauma → mannitol（一次一劑，藥效過了再給）；危急期 → stasisbag"
+               note="不要用 streptokinase（中風會惡化）；中風每隔幾分鐘 +4 累積，不開刀撐不過長航程" />
+    <Procedure id="病患運送：胸部重傷"
+               steps="needle（暫時）→ 軀幹開刀 → drainage → suture；內出血 → 開刀縫合"
+               note="氣胸會一直漏，針頭擋不住，要反覆引流" />
+    <Procedure id="病患運送：敗血性休克"
+               steps="antibiotics（藥效過了再給）；低血壓 → antibloodloss1＋ringerssolution；危急期 → stasisbag"
+               note="後期敗血症增加得比抗生素清得快" />
+    <Procedure id="停滯袋 stasisbag"
+               steps="穿在病人外衣欄 → 惡化變慢、不會發作 → 約 400 秒後袋子破掉，立刻換新的或急救"
+               note="停滯中 Neurotrauma 會一直加心跳停止與呼吸停止，這時不要電擊或打腎上腺素；脫袋後約 3 秒停滯結束，心跳與呼吸停止會留著" />
+    <Procedure id="遇難船救援：最重傷者"
+               steps="靠近前先備好 stasisbag 或 O- 血袋 → 靠近約 10 m 時他的內出血變 40（每秒失血 +1）→ 穩住 → 拖回潛艇 → 軀幹開刀 → suture"
+               note="陪同出艙的 bot 靠近也會觸發；倖存者血型沒驗過只能用 O-，驗過後 CWP 會用相容的" />
+    <Procedure id="臨床試驗"
+               steps="出港後由玩家注射給驗過血型、不是醫官的船員 → 依副作用處置 → 抵達後等受試者清醒再進港"
+               note="停滯中副作用不發作，試驗就完成不了；regen 藥會反覆失血與敗血症，受試者不能捐血；回合結束會還原這些病症" />
+  </Pack>
+</Medical>

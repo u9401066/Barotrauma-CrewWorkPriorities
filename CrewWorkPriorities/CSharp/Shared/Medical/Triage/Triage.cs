@@ -206,7 +206,7 @@ namespace CrewWorkPriorities
             if (caregiver == null) { return; }
             called[patient] = now;
             urgentCalls++;
-            DebugConsole.NewMessage($"[CWP 傷勢] {patient.Name}：{text}{(Of(patient).Trend ? "，依最近的生命變化推算" : "")}｜{caregiver.Name} 正在處理", Color.Orange);
+            Log.Line($"[CWP 傷勢] {patient.Name}：{text}{(Of(patient).Trend ? "，依最近的生命變化推算" : "")}｜{caregiver.Name} 正在處理", Color.Orange);
             Speech.Say(caregiver, Talk.Alert, Topic.Medic, $"{patient.DisplayName}撐不了多久，{text}，我先處理！", $"cwptriage{patient.ID}", 60f, fresh: true);
         }
 

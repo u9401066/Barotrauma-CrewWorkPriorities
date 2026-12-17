@@ -31,7 +31,7 @@ namespace CrewWorkPriorities
             foreach (var group in turned.GroupBy(p => p.Patient))
             {
                 var parts = group.Select(p => $"{p.Affliction.Prefab.Name.Value}{Where(p.Patient, p.Affliction)} {p.Affliction.Strength:0}（{TurnText(p.Track)}）");
-                DebugConsole.NewMessage($"[CWP 觀察] {group.Key.Name}：{string.Join("、", parts)} → 改為治療", Color.Orange);
+                Log.Line($"[CWP 觀察] {group.Key.Name}：{string.Join("、", parts)} → 改為治療", Color.Orange);
             }
             turned.Clear();
             foreach (var patient in watching.Keys)
@@ -50,7 +50,7 @@ namespace CrewWorkPriorities
             var mine = Watching(patient).ToList();
             if (mine.Count == 0) { return; }
             string list = string.Join("、", mine.Take(4).Select(p => $"{p.A.Prefab.Name.Value}{Where(patient, p.A)} {p.A.Strength:0}（{Trend(p.T, p.A)}）"));
-            DebugConsole.NewMessage($"[CWP 觀察] {patient.Name}：先觀察 {list}，不用藥；上升、超過上限、快到會惡化的程度或 {Settings.Recheck:0} 秒沒變小就治療", Color.LightBlue);
+            Log.Line($"[CWP 觀察] {patient.Name}：先觀察 {list}，不用藥；上升、超過上限、快到會惡化的程度或 {Settings.Recheck:0} 秒沒變小就治療", Color.LightBlue);
             if (!Patients.IsPlayerPatient(patient) || Speaker() is not Character medic) { return; }
             // The longest time to heal among those with a trend; a fresh wound has none yet.
             var known = mine.Where(p => p.T.Rate < 0f).Select(p => (double)SecondsTo(p.A.Strength, p.T.Rate, 0f)).DefaultIfEmpty(double.NaN).Max();

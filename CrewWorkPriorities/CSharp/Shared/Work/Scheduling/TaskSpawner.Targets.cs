@@ -49,7 +49,7 @@ namespace CrewWorkPriorities
                     if (help && repair.RelevantSkill == own && (!helpNoted.TryGetValue(character, out double noted) || Timing.TotalTime >= noted))
                     {
                         helpNoted[character] = Timing.TotalTime + HelpNoteInterval;
-                        DebugConsole.NewMessage($"[CWP] {character.Name}：沒有{SkillName(own)}裝置要修，先支援{SkillName(other)}維修", Color.LightBlue);
+                        Log.Line($"[CWP] {character.Name}：沒有{SkillName(own)}裝置要修，先支援{SkillName(other)}維修", Color.LightBlue);
                         Speech.Say(character, Talk.Chatter, Topic.Work, $"沒有{SkillName(own)}裝置要修，我去幫忙修{SkillName(other)}的。", "cwphelprepair", 300f);
                     }
                     repair.RelevantSkill = otherCovered && !help ? own : Identifier.Empty;

@@ -196,7 +196,7 @@ namespace CrewWorkPriorities
                     // Fallback entries are optional extras; clashing with the bot's own work is expected.
                     if (!entry.IsFallback && shadowWarnings.Add(key))
                     {
-                        DebugConsole.NewMessage($"[CWP] {profile.Id}：{entry} 與排序較前的 {profile.Effective[clashRank]} 是同一類工作，遊戲限制每個 bot 只能有一個，已略過", Color.Orange);
+                        Log.Line($"[CWP] {profile.Id}：{entry} 與排序較前的 {profile.Effective[clashRank]} 是同一類工作，遊戲限制每個 bot 只能有一個，已略過", Color.Orange);
                     }
                     return null;
                 }

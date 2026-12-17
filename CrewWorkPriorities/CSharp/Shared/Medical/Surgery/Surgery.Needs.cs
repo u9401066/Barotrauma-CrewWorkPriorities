@@ -370,7 +370,7 @@ namespace CrewWorkPriorities
                 var rescuer = rescue.character;
                 bool carrying = JobOf(patient) is Job job && job.Stage == Stage.Moving && job.Carrier == rescuer;
                 if (!carrying && Decide(patient, rescuer, Sees(patient, rescuer), out _) != Decision.Go) { return false; }
-                if (heldSaid.Add(patient)) { DebugConsole.NewMessage($"[CWP 病床] {patient.Name} 等 {rescuer.Name} 來拖去病床（救治先不算完成）", Color.LightBlue); }
+                if (heldSaid.Add(patient)) { Log.Line($"[CWP 病床] {patient.Name} 等 {rescuer.Name} 來拖去病床（救治先不算完成）", Color.LightBlue); }
                 return true;
             }
             catch (Exception e)

@@ -167,7 +167,7 @@ namespace CrewWorkPriorities
                 if (!MayStart(n, t.Need, MedicalKnowledge.IsReusable(t.Item)))
                 {
                     skip[t.Item] = double.PositiveInfinity;
-                    DebugConsole.NewMessage($"[CWP 醫療] 這一趟已經做了 {n} 個 {t.Name}，船上只算到 {t.Have}/{t.Need}（裝置不會用掉，算不到的可能被帶下船或掉在船外）→ 這一趟不再做", Color.Orange);
+                    Log.Line($"[CWP 醫療] 這一趟已經做了 {n} 個 {t.Name}，船上只算到 {t.Have}/{t.Need}（裝置不會用掉，算不到的可能被帶下船或掉在船外）→ 這一趟不再做", Color.Orange);
                     continue;
                 }
                 if (TryStart(t, pass ??= new Pass(medic, fabs, decons, targets, now), ai, duty, now)) { return; }
@@ -234,7 +234,7 @@ namespace CrewWorkPriorities
                 made--;
                 failed++;
                 skip[item] = now + ShortRetry;
-                DebugConsole.NewMessage($"[CWP 醫療] {ItemPrefab.Prefabs[item].Name.Value} 沒做出來（製造被取消或材料被拿走），{ShortRetry:0} 秒後再試", Color.Orange);
+                Log.Line($"[CWP 醫療] {ItemPrefab.Prefabs[item].Name.Value} 沒做出來（製造被取消或材料被拿走），{ShortRetry:0} 秒後再試", Color.Orange);
             }
         }
 
@@ -253,12 +253,12 @@ namespace CrewWorkPriorities
             string target = Name(b.Target);
             if (done)
             {
-                DebugConsole.NewMessage($"[CWP 醫療] {item.Name.Value} 做好了（在{b.Fab.Item.Name}）→ 接著做 {target}", Color.LightGreen);
+                Log.Line($"[CWP 醫療] {item.Name.Value} 做好了（在{b.Fab.Item.Name}）→ 接著做 {target}", Color.LightGreen);
                 return;
             }
             failed++;
             skip[b.Target] = now + ShortRetry;
-            DebugConsole.NewMessage($"[CWP 醫療] {item.Name.Value} 沒做出來（{(now >= b.Until ? "等太久" : "製造被取消或材料被拿走")}），{target} {ShortRetry:0} 秒後再試", Color.Orange);
+            Log.Line($"[CWP 醫療] {item.Name.Value} 沒做出來（{(now >= b.Until ? "等太久" : "製造被取消或材料被拿走")}），{target} {ShortRetry:0} 秒後再試", Color.Orange);
         }
 
         /// <summary>

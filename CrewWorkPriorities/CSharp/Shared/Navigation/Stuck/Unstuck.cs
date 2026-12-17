@@ -289,7 +289,7 @@ namespace CrewWorkPriorities
             return spot.Count;
         }
 
-        private static void Log(string text) => DebugConsole.NewMessage($"[CWP 卡住] {text}", Color.Orange);
+        private static void Log(string text) => CrewWorkPriorities.Log.Line($"[CWP 卡住] {text}", Color.Orange);
 
         private static string Describe(Character character, HumanAIController ai, AIObjectiveGoTo goTo, double seconds)
         {

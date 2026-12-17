@@ -93,7 +93,7 @@ namespace CrewWorkPriorities
                 if (now - t.CrewLog >= CrewRepeat)
                 {
                     t.CrewLog = now;
-                    DebugConsole.NewMessage($"[CWP 友傷] {user.Name} @ {t.Name}：{near.Name} 在遠距砲彈的整段射程內（{hostile.DisplayName} {d / PxPerMetre:0} 公尺）→ 不開砲", Color.Yellow);
+                    Log.Line($"[CWP 友傷] {user.Name} @ {t.Name}：{near.Name} 在遠距砲彈的整段射程內（{hostile.DisplayName} {d / PxPerMetre:0} 公尺）→ 不開砲", Color.Yellow);
                 }
                 return false;
             }
@@ -120,7 +120,7 @@ namespace CrewWorkPriorities
             t.UnsteadyAt = now;
             if (now - t.UnsteadyLog < UnsteadyRepeat) { return; }
             t.UnsteadyLog = now;
-            DebugConsole.NewMessage($"[CWP 射線] 遠距瞄準未穩，先不開砲（{t.Name} → {hostile.DisplayName} {d / PxPerMetre:0} 公尺）", Color.Yellow);
+            Log.Line($"[CWP 射線] 遠距瞄準未穩，先不開砲（{t.Name} → {hostile.DisplayName} {d / PxPerMetre:0} 公尺）", Color.Yellow);
         }
 
         private static void HoldOther(Touch t, string what, double now)
@@ -152,7 +152,7 @@ namespace CrewWorkPriorities
         {
             if (flags.Count > 0 || WorldState.InCombat) { lastActive = now; }
             if ((fightShots == 0 && fightUnsteady == 0) || now - lastActive < CalmAfter) { return; }
-            DebugConsole.NewMessage($"[CWP 射界] 遠距開火 {fightShots} 次（最遠 {fightFarthest / PxPerMetre:0} 公尺）、遠距停火（瞄準未穩）{fightUnsteady} 次", Color.LightBlue);
+            Log.Line($"[CWP 射界] 遠距開火 {fightShots} 次（最遠 {fightFarthest / PxPerMetre:0} 公尺）、遠距停火（瞄準未穩）{fightUnsteady} 次", Color.LightBlue);
             fightShots = fightUnsteady = 0;
             fightFarthest = 0f;
         }
@@ -174,7 +174,7 @@ namespace CrewWorkPriorities
             if (text == reachText || now - reachSaid < 60.0) { return; }
             reachText = text;
             reachSaid = now;
-            DebugConsole.NewMessage($"[CWP 射界] 砲塔射程：{text}", Color.LightBlue);
+            Log.Line($"[CWP 射界] 砲塔射程：{text}", Color.LightBlue);
         }
 
         /// <summary>
@@ -197,7 +197,7 @@ namespace CrewWorkPriorities
                 if (leaked) { t.Turret.AIRange = t.Base; }
                 if (leakReported.ContainsKey(pair.Key)) { continue; }
                 leakReported[pair.Key] = $"{t.Name}（停在 {t.RaisedTo / PxPerMetre:0} 公尺，原本 {t.Base / PxPerMetre:0}{(open ? "，呼叫沒有結束" : "")}）";
-                DebugConsole.NewMessage($"[CWP 射界] 砲塔射程沒有還原：{t.Name} 的 AI 射程停在 {t.RaisedTo / PxPerMetre:0} 公尺（原本 {t.Base / PxPerMetre:0} 公尺）{(open ? "，呼叫沒有結束" : "")}，已改回", Color.Red);
+                Log.Line($"[CWP 射界] 砲塔射程沒有還原：{t.Name} 的 AI 射程停在 {t.RaisedTo / PxPerMetre:0} 公尺（原本 {t.Base / PxPerMetre:0} 公尺）{(open ? "，呼叫沒有結束" : "")}，已改回", Color.Red);
             }
         }
 

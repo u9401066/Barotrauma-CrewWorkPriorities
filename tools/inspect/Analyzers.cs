@@ -14,6 +14,9 @@ namespace CwpInspect
     ///   CWP100: no float literal 59 &lt; x &lt; 60 outside Foundation/Priorities/Bands.cs (comments and strings are not tokens
     ///           of code, so they are left alone): the executor's band is named there (Bands.X), so a new value is seen in
     ///           review and the table stays complete.
+    ///   CWP102 (2.22.2, ADDENDUM §8): no float literal other than 0, 1 and 0.5 in the cost model's files (Value.cs,
+    ///           Risk.cs, Stake*.cs, ClearingHouse.Layers.cs, PathCache.cs, HazardMap.cs, Dispatch.Board.cs): every number
+    ///           of the model is a named weight in Domain/Scheduling/Weights.cs.
     ///   CWP200: the ship domains (Board/Domains): (a) the note of Stage.Partial/NotCovered/Vanilla/Off is a compile-time
     ///           constant (a literal or a const), so cwp_matrix prints what the code says; (b) every concrete ShipDomain
     ///           is created in DomainList.Create, so the host runs it and the matrix lists it; (c) no stage method of a
@@ -25,16 +28,19 @@ namespace CwpInspect
     {
         /// <summary>The one file the executor's band literals may be in.</summary>
         private const string BandsFile = "Foundation/Priorities/Bands.cs";
+        /// <summary>CWP102: the cost model's files, by name (Stake*.cs by prefix).</summary>
+        private static readonly HashSet<string> ModelFiles = new HashSet<string>(StringComparer.Ordinal)
+            { "Value.cs", "Risk.cs", "ClearingHouse.Layers.cs", "PathCache.cs", "HazardMap.cs", "Dispatch.Board.cs" };
         /// <summary>The Stage factories whose first string parameter is the note.</summary>
         private static readonly HashSet<string> NoteFactories = new HashSet<string>(StringComparer.Ordinal) { "Partial", "NotCovered", "Vanilla", "Off" };
         /// <summary>The five stage methods of a ShipDomain.</summary>
         private static readonly HashSet<string> StageMethods = new HashSet<string>(StringComparer.Ordinal) { "Prepare", "Detect", "Respond", "Recover", "Report" };
 
-        /// <summary>Runs CWP100 and CWP200 over the mod's own files; returns the problems and prints one summary line.</summary>
+        /// <summary>Runs CWP100, CWP102 and CWP200 over the mod's own files; returns the problems and prints one summary line.</summary>
         public static List<string> Check(Compilation compilation, IEnumerable<SyntaxTree> trees, string root)
         {
             var problems = new List<string>();
-            int literals = 0, notes = 0;
+            int literals = 0, notes = 0, model102 = 0;
             var domains = new Dictionary<INamedTypeSymbol, string>(SymbolEqualityComparer.Default);
             var created = new HashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default);
             bool createFound = false;
@@ -53,6 +59,19 @@ namespace CwpInspect
                     literals++;
                     if (path == BandsFile) { continue; }
                     problems.Add($"CWP100 {path}:{tree.GetLineSpan(token.Span).StartLinePosition.Line + 1}: the priority literal {token.Text} — name it in {BandsFile} and use Bands.X (run inspect.ps1 bands for the table)");
+                }
+
+                // CWP102 (2.22.2): the cost model's numbers are named weights.
+                string file = Path.GetFileName(path);
+                if (ModelFiles.Contains(file) || (file.StartsWith("Stake", StringComparison.Ordinal) && path.StartsWith("Domain/", StringComparison.Ordinal)))
+                {
+                    model102++;
+                    foreach (var token in rootNode.DescendantTokens().Where(t => t.IsKind(SyntaxKind.NumericLiteralToken)))
+                    {
+                        double? value = token.Value switch { float f => f, double d => d, decimal m => (double)m, _ => null };
+                        if (value is not double v || v == 0.0 || v == 1.0 || v == 0.5) { continue; }
+                        problems.Add($"CWP102 {path}:{tree.GetLineSpan(token.Span).StartLinePosition.Line + 1}: the number {token.Text} in the cost model — name it in Domain/Scheduling/Weights.cs");
+                    }
                 }
 
                 // CWP200 (a): the notes.
@@ -95,7 +114,7 @@ namespace CwpInspect
             {
                 problems.Add($"CWP200 {at}: the ship domain {type.Name} is not created in DomainList.Create{(createFound ? "" : " (no DomainList.Create found)")}: the host would never run it");
             }
-            Console.WriteLine($"RULES CWP100 band literals={literals} (only in {BandsFile}) CWP200 notes={notes} domains={domains.Count} created={created.Count(domains.ContainsKey)} problems={problems.Count}");
+            Console.WriteLine($"RULES CWP100 band literals={literals} (only in {BandsFile}) CWP102 model files={model102} CWP200 notes={notes} domains={domains.Count} created={created.Count(domains.ContainsKey)} problems={problems.Count}");
             return problems;
         }
 

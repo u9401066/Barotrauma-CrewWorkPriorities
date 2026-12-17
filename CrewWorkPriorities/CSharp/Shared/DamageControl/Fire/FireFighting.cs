@@ -127,7 +127,7 @@ namespace CrewWorkPriorities
             if (burning.Count == 0)
             {
                 teams.Clear();
-                if (wasBurning && Config.IsAuthority) { DebugConsole.NewMessage("[CWP] 火已撲滅", Color.LightGreen); }
+                if (wasBurning && Config.IsAuthority) { Log.Line("[CWP] 火已撲滅", Color.LightGreen); }
                 wasBurning = teamComplete = healthyCandidate = false;
                 FireSafety.UpdateRooms(burning, h => 0);
                 if (now - lastFireTime >= HoldTime) { assigned.Clear(); }
@@ -177,7 +177,7 @@ namespace CrewWorkPriorities
             counted += added.Count;
             teamComplete = counted >= needed;
             string rooms = string.Join("、", burning.Select(h => (HomeScope.PlaceOf(h.Submarine) == HomePlace.Station ? "哨站" : "") + (h.DisplayName?.Value ?? h.ToString())));
-            DebugConsole.NewMessage($"[CWP] 火警：{rooms}（火勢 {width:0}px）→ 滅火班 {counted}/{needed} 人（能用的滅火器 {working} 支）：{string.Join("、", assigned.Select(c => c.Name))}", Color.Orange);
+            Log.Line($"[CWP] 火警：{rooms}（火勢 {width:0}px）→ 滅火班 {counted}/{needed} 人（能用的滅火器 {working} 支）：{string.Join("、", assigned.Select(c => c.Name))}", Color.Orange);
             var others = assigned.Where(c => c != added[0]).Select(c => c.DisplayName).ToList();
             Speech.Say(added[0], Talk.Report, Topic.Damage, $"{rooms}失火，我{(others.Count > 0 ? $"和{string.Join("、", others)}" : "")}去滅火，其他人繼續工作！", "cwpfireteam", 20f, crew: true);
         }

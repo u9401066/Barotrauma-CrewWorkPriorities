@@ -162,7 +162,7 @@ namespace CrewWorkPriorities
                 HomeScope.TagOrigin(item, HomeScope.Origin(item, quiet: true));
             }
             RegisterErrand(trip);
-            DebugConsole.NewMessage(line, Color.LightBlue);
+            Log.Line(line, Color.LightBlue);
             if (plan.Exit is Exit.Recycle) { Speech.Say(bot, Talk.Chatter, Topic.Tidy, $"把用完的{item.Name}拿去{plan.Batch.Fab.Item.Name}回收。", "cwpempties", 300f); }
             else if (plan.Exit is Exit.Cross or Exit.Back) { Speech.Say(bot, Talk.Chatter, Topic.Tidy, plan.Exit == Exit.Cross ? $"{item.Name}拿去另一邊充。" : $"充好的{item.Name}拿回去。", "cwpempties", 300f); }
             return true;
@@ -224,7 +224,7 @@ namespace CrewWorkPriorities
                     recycledItems += n;
                     pass?.Count(Exit.Recycle, n);
                     Watch(trip.Batch.Fab, trip.Batch.Recipe, trip.Bot, fab.BatchesStarted, $"{item.Name} ×{n}", trip.Before, now);
-                    DebugConsole.NewMessage($"[CWP 回收] {trip.Bot.Name}：{trip.Batch.Fab.Item.Name} 開始回收 {item.Name}（{fab.BatchesStarted} 批，約 {trip.Batch.Fab.GetRequiredTime(trip.Batch.Recipe, trip.Bot) * fab.BatchesStarted:0} 秒）", Color.LightGreen);
+                    Log.Line($"[CWP 回收] {trip.Bot.Name}：{trip.Batch.Fab.Item.Name} 開始回收 {item.Name}（{fab.BatchesStarted} 批，約 {trip.Batch.Fab.GetRequiredTime(trip.Batch.Recipe, trip.Bot) * fab.BatchesStarted:0} 秒）", Color.LightGreen);
                     return;
                 }
                 Failed(trip, interrupted, fab?.Failure ?? ending?.Describe(), now);
@@ -243,7 +243,7 @@ namespace CrewWorkPriorities
                     case Exit.Bin: binned++; break;
                 }
                 pass?.Count(trip.Plan.Exit, 1);
-                if (trip.Plan.Exit == Exit.Back) { DebugConsole.NewMessage($"[CWP 回收] {Label(item)} 帶回{HomeScope.PlaceName(HomeScope.PlaceOf(item.Submarine))}了（{item.Container?.Name}）", Color.LightGreen); }
+                if (trip.Plan.Exit == Exit.Back) { Log.Line($"[CWP 回收] {Label(item)} 帶回{HomeScope.PlaceName(HomeScope.PlaceOf(item.Submarine))}了（{item.Container?.Name}）", Color.LightGreen); }
                 return;
             }
             Failed(trip, interrupted, (trip.Objective as AIObjectiveStockMove)?.Failure ?? ending?.Describe(), now);
@@ -268,7 +268,7 @@ namespace CrewWorkPriorities
             if (trip.Plan.Exit == Exit.Recycle) { noBatch[item.Prefab] = (now + SkipTime, $"上次回收沒做成（{why ?? "?"}），{SkipTime / 60:0} 分鐘內不再試"); }
             string where = item.Removed ? "不見了" : item.GetRootInventoryOwner() == trip.Bot ? "還在身上" : item.ParentInventory == null ? "在地上" : $"在 {item.Container?.Name}";
             pass?.Leave($"沒做成（{why ?? "?"}）");
-            DebugConsole.NewMessage($"[CWP 回收] {trip.Bot.Name} {trip.What} 沒做成（{why ?? "?"}；{item.Name} {where}）→ {SkipTime / 60:0} 分鐘內不再試", Color.Orange);
+            Log.Line($"[CWP 回收] {trip.Bot.Name} {trip.What} 沒做成（{why ?? "?"}；{item.Name} {where}）→ {SkipTime / 60:0} 分鐘內不再試", Color.Orange);
         }
     }
 }

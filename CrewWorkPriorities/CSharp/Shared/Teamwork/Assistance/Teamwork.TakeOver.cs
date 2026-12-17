@@ -35,7 +35,7 @@ namespace CrewWorkPriorities
                     float theirs = r.DegreeOfSuccess(helper);
                     Start(Kind.TakeOver, key, helper, fixer, item, objective, item.Name, TakeOverCooldown, now);
                     Dispatch.HandOver(fixer, helper, item);
-                    DebugConsole.NewMessage($"[CWP 協作] 技能接手：{fixer.Name} 在修 {item.Name}（成功率 {mine:P0}）→ {helper.Name}（{theirs:P0}）去接手", Color.LightBlue);
+                    Log.Line($"[CWP 協作] 技能接手：{fixer.Name} 在修 {item.Name}（成功率 {mine:P0}）→ {helper.Name}（{theirs:P0}）去接手", Color.LightBlue);
                     Speech.Say(helper, Talk.Report, Topic.Teamwork, $"{fixer.DisplayName}，{item.Name}我比較熟，我來修，你去忙別的。", $"cwptakeover{item.ID}", 120f, fresh: true);
                     return;
                 }

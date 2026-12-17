@@ -139,7 +139,7 @@ namespace CrewWorkPriorities
                 return;
             }
 #endif
-            DebugConsole.NewMessage($"[CWP {Tag}] → {player.Name}：{text}", Color.Orange);
+            Log.Line($"[CWP {Tag}] → {player.Name}：{text}", Color.Orange);
         }
     }
 }

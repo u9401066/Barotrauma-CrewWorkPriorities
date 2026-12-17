@@ -107,7 +107,7 @@ namespace CrewWorkPriorities
             }
             foreach (var done in rooms.Values.Where(r => r.Gaps.Count == 0).ToList())
             {
-                if (done.Notable) { DebugConsole.NewMessage($"[CWP 損管] {Storage.HullName(done.Hull)} 的已知破洞都封好了", Color.LightGreen); }
+                if (done.Notable) { Log.Line($"[CWP 損管] {Storage.HullName(done.Hull)} 的已知破洞都封好了", Color.LightGreen); }
                 rooms.Remove(done.Hull);
             }
             if (rooms.Count == 0)
@@ -242,7 +242,7 @@ namespace CrewWorkPriorities
                 if (!welders.Any(o => !allotted.ContainsKey(o) && MayWeld(pair.Value.Access, armed.Contains(o)) && Reaches(o, pair.Value))) { continue; }
                 refused[key] = now + RefuseSeconds;
                 released++;
-                DebugConsole.NewMessage($"[CWP 損管] {c.Name} {StaleSeconds:0} 秒都沒去補 {Storage.HullName(pair.Value.Hull)} 的破洞（在忙別的）→ 名額先讓給別人", Color.LightBlue);
+                Log.Line($"[CWP 損管] {c.Name} {StaleSeconds:0} 秒都沒去補 {Storage.HullName(pair.Value.Hull)} 的破洞（在忙別的）→ 名額先讓給別人", Color.LightBlue);
             }
         }
 

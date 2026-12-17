@@ -46,10 +46,17 @@ namespace CrewWorkPriorities
         /// <summary>The live runs, by key.</summary>
         private readonly Dictionary<int, Entry> runs = new Dictionary<int, Entry>();
 
-        /// <summary>Builds the tracker of <paramref name="spec"/>, validates it and registers it with <see cref="MachineWatch"/>.</summary>
-        public Tracked(MachineSpec<S, E> spec)
+        /// <summary>The journal tag of its lines ("狀態"; 2.22.2: the incident book's "事故").</summary>
+        private readonly string tag;
+
+        /// <summary>
+        /// Builds the tracker of <paramref name="spec"/>, validates it and registers it with <see cref="MachineWatch"/>; its
+        /// journal lines go under <paramref name="tag"/> (2.22.2 C0: a parameter, "狀態" as before).
+        /// </summary>
+        public Tracked(MachineSpec<S, E> spec, string tag = "狀態")
         {
             Spec = spec ?? throw new ArgumentNullException(nameof(spec));
+            this.tag = tag ?? "狀態";
             Problem = spec.Validate();
             MachineWatch.Register(this);
         }
@@ -78,7 +85,7 @@ namespace CrewWorkPriorities
         public void Begin(int key, string who, double now, string why = null)
         {
             runs[key] = new Entry { Run = Machine.Begin(Spec, now), Who = who ?? "" };
-            Journal.Note("狀態", $"{Spec.Name} {who}：開始 {Spec.Words(Spec.Start)}{(string.IsNullOrEmpty(why) ? "" : $"（{why}）")}");
+            Journal.Note(tag, $"{Spec.Name} {who}：開始 {Spec.Words(Spec.Start)}{(string.IsNullOrEmpty(why) ? "" : $"（{why}）")}");
         }
 
         /// <summary>
@@ -91,7 +98,7 @@ namespace CrewWorkPriorities
             var (next, timedOut) = Machine.Step(Spec, e.Run, ev, now);
             if (EqualityComparer<S>.Default.Equals(next, e.Run.State)) { return (next, false, false); }
             string cause = timedOut ? "逾時" : string.IsNullOrEmpty(why) ? ev?.ToString() ?? "" : why;
-            Journal.Note("狀態", $"{Spec.Name} {e.Who}：{Spec.Words(e.Run.State)} → {Spec.Words(next)}（{cause}）");
+            Journal.Note(tag, $"{Spec.Name} {e.Who}：{Spec.Words(e.Run.State)} → {Spec.Words(next)}（{cause}）");
             e.Run = new MachineRun<S>(next, now);
             runs[key] = e;
             return (next, true, timedOut);

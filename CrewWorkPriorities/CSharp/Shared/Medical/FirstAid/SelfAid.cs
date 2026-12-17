@@ -47,7 +47,7 @@ namespace CrewWorkPriorities
             if (!critical) { nextUse[character] = now + HypoxiaInterval; }
             string name = item.Name;
             item.ApplyTreatment(character, character, limb);
-            DebugConsole.NewMessage(critical ?
+            Log.Line(critical ?
                 $"[CWP] {character.Name}：危急自救，用身上的 {name}（生命 {character.HealthPercentage:0}%、出血 {character.Bleeding:0}，當時在 {current?.Identifier.Value ?? "閒置"}）" :
                 $"[CWP] {character.Name}：缺氧自救，用身上的 {name}（氧氣 {character.Oxygen:0}%，當時在 {current?.Identifier.Value ?? "閒置"}）",
                 Color.LightGreen);

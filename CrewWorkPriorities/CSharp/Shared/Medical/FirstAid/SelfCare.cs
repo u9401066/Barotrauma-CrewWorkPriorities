@@ -153,7 +153,7 @@ namespace CrewWorkPriorities
                 "duty" => $"自己的傷不急（{state}），有損管工作（{Dispatch.DutyName(c)}）→ 先做完，治療等一下（{ranked:0.0} → {ceiling:0.0}）",
                 _ => $"回頭處理自己的傷（{state}{(Triage.Urgent(c) ? "，變急了" : "")}）",
             };
-            DebugConsole.NewMessage($"[CWP 自我治療] {c.Name}：{text}", now == null ? Color.LightGreen : Color.LightBlue);
+            Log.Line($"[CWP 自我治療] {c.Name}：{text}", now == null ? Color.LightGreen : Color.LightBlue);
             return ceiling;
         }
 

@@ -112,7 +112,7 @@ namespace CrewWorkPriorities
             heldOver.Clear();
             if (!Config.Enabled || !Config.IsAuthority || !DamageControl.Active)
             {
-                if (lastPlan.Length > 0 && Config.IsAuthority) { DebugConsole.NewMessage("[CWP 損管] 指派：解除", Color.LightGreen); }
+                if (lastPlan.Length > 0 && Config.IsAuthority) { Log.Line("[CWP 損管] 指派：解除", Color.LightGreen); }
                 duties.Clear();
                 refused.Clear();
                 Stage = lastTop = lastPlan = "";
@@ -139,7 +139,7 @@ namespace CrewWorkPriorities
             {
                 lastTop = top;
                 lastThreatLog = now;
-                DebugConsole.NewMessage($"[CWP 損管] 威脅：{DamageControl.ThreatLine(DamageControl.Threats.OrderBy(t => sorted.FindIndex(j => j.Text == t.Text)))}", Color.LightBlue);
+                Log.Line($"[CWP 損管] 威脅：{DamageControl.ThreatLine(DamageControl.Threats.OrderBy(t => sorted.FindIndex(j => j.Text == t.Text)))}", Color.LightBlue);
             }
             if (!Settings.Enabled)
             {
@@ -169,7 +169,7 @@ namespace CrewWorkPriorities
             {
                 lastPlan = key;
                 changes++;
-                DebugConsole.NewMessage($"[CWP 損管] 指派：{PlanText(sorted, plan, occupied)}｜階段：{Stage}", Color.LightBlue);
+                Log.Line($"[CWP 損管] 指派：{PlanText(sorted, plan, occupied)}｜階段：{Stage}", Color.LightBlue);
             }
         }
 
@@ -332,7 +332,7 @@ namespace CrewWorkPriorities
                 if (!Stale(false, Math.Max(a.Since, a.LiveAt), now, Math.Max(5f, Settings.Hold)) || refused.ContainsKey((pair.Key, a.Job.Item))) { continue; }
                 refused[(pair.Key, a.Job.Item)] = now + RefuseSeconds;
                 releases++;
-                DebugConsole.NewMessage($"[CWP 損管] {pair.Key.Name} 沒在做 {Name(a.Job)}（{Math.Max(5f, Settings.Hold):0} 秒都沒排上）→ 改派別人，{RefuseSeconds:0} 秒內不再派給他", Color.Orange);
+                Log.Line($"[CWP 損管] {pair.Key.Name} 沒在做 {Name(a.Job)}（{Math.Max(5f, Settings.Hold):0} 秒都沒排上）→ 改派別人，{RefuseSeconds:0} 秒內不再派給他", Color.Orange);
             }
         }
 

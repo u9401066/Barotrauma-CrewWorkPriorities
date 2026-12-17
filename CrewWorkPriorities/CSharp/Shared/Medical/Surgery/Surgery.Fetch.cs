@@ -39,7 +39,7 @@ namespace CrewWorkPriorities
             if (fetchSaid.Count > 64) { fetchSaid.Clear(); }
             if (!fetchSaid.TryGetValue(op, out var said)) { fetchSaid[op] = said = new HashSet<Identifier>(); }
             if (!said.Add(item)) { return; }
-            DebugConsole.NewMessage($"[CWP 手術] {m.Name} {(op.Progress.Opened.Count > 0 ? "縫合前" : "開刀前")}去拿 {ItemName(item)}（身上 {Carried(m, item)} 個" +
+            Log.Line($"[CWP 手術] {m.Name} {(op.Progress.Opened.Count > 0 ? "縫合前" : "開刀前")}去拿 {ItemName(item)}（身上 {Carried(m, item)} 個" +
                 $"{(Settings.Kit && MedicalKnowledge.SurgeryRules?.KitTools.Contains(item) == true ? $"，手術包 {Carried(m, MedicalKnowledge.SurgeryRules.Kit)} 個" : "")}）", Color.LightBlue);
         }
 

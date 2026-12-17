@@ -102,7 +102,7 @@ namespace CrewWorkPriorities
             string text = WornOutText(armour);
             if (text == null || wornOutNoted.Count > 256 || !wornOutNoted.Add(armour)) { return; }
             Audit.Count(GearMechanism, "耐久低");
-            DebugConsole.NewMessage($"[CWP 裝備] {bot?.Name ?? "?"}：{text}（機制：{GearMechanism}）", Color.Orange);
+            Log.Line($"[CWP 裝備] {bot?.Name ?? "?"}：{text}（機制：{GearMechanism}）", Color.Orange);
         }
 
         /// <summary>

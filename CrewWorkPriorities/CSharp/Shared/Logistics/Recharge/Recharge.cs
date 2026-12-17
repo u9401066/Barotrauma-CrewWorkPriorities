@@ -283,7 +283,7 @@ namespace CrewWorkPriorities
             if (scanner) { HealthScanner.NoteSwap(character, gear, spent, carriesFresh); }
             else
             {
-                DebugConsole.NewMessage(spent == null
+                Log.Line(spent == null
                     ? $"[CWP 充電] {character.Name}：{where}{gear.Name} 沒有電池 → 裝一個充飽的{(carriesFresh ? "（身上就有）" : "")}"
                     : $"[CWP 充電] {character.Name}：{where}{gear.Name} 的 {spent.Name} 剩 {spent.ConditionPercentage:0}% → 換一個{(battery ? "充飽的電池" : "滿的氧氣瓶")}，舊的拿去{(battery ? "充電" : "充氣")}{(carriesFresh ? "（身上就有）" : "")}", Color.LightBlue);
             }
@@ -364,7 +364,7 @@ namespace CrewWorkPriorities
                 if (spent != null && !spent.Removed && spent.GetRootInventoryOwner() == current.Bot && !current.Objective.Returned)
                 {
                     bool taken = Empties.Stow(current.Bot, spent);
-                    DebugConsole.NewMessage($"[CWP 充電] {current.Bot.Name}：換下的 {spent.Name}（{spent.ConditionPercentage:0}%）還沒放上架子 → {(taken ? "交給回收" : "先帶在身上（之後收）")}", Color.LightBlue);
+                    Log.Line($"[CWP 充電] {current.Bot.Name}：換下的 {spent.Name}（{spent.ConditionPercentage:0}%）還沒放上架子 → {(taken ? "交給回收" : "先帶在身上（之後收）")}", Color.LightBlue);
                 }
                 return;
             }
@@ -376,7 +376,7 @@ namespace CrewWorkPriorities
             }
             failed++;
             skip[current.Gear] = now + SkipTime;
-            DebugConsole.NewMessage($"[CWP 充電] {current.Bot?.Name}：{current.Gear.Name} 沒換成（{current.Objective.Failure}）→ 20 分鐘內不再試", Color.Orange);
+            Log.Line($"[CWP 充電] {current.Bot?.Name}：{current.Gear.Name} 沒換成（{current.Objective.Failure}）→ 20 分鐘內不再試", Color.Orange);
         }
 
         public static string Summary() => !Settings.Enabled ? "隨手充電換氣：關閉" :

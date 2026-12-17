@@ -35,4 +35,9 @@
   <orderdialogself.cwpsite.search>I'll search this room.</orderdialogself.cwpsite.search>
   <orderdialogself.cwpsite.restore>I'll restore this beacon station.</orderdialogself.cwpsite.restore>
   <orderdialog.dismissed.cwpsite>[name], leave this place be for now.</orderdialog.dismissed.cwpsite>
+  <!-- 2.22.2: hidden orders, only labels in the crew list for CWP's own work (never given as orders) -->
+  <ordername.cwpcarry>Carrying a casualty</ordername.cwpcarry>
+  <ordername.cwpdoor>Seeing to a door</ordername.cwpdoor>
+  <ordername.cwpstandby>Standing by</ordername.cwpstandby>
+  <ordername.cwpretreat>Getting to safety</ordername.cwpretreat>
 </infotexts>

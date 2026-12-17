@@ -259,7 +259,7 @@ namespace CrewWorkPriorities
                     if (lastDownCall.Remove(c) && Settings.Announce && HomeScope.IsAtHome(c))
                     {
                         Say(Witness(c) ?? Reporter(null), Talk.Report, $"{c.DisplayName}確認死亡，可以靠近了。", $"cwphuskdead{c.ID}", 60f);
-                        DebugConsole.NewMessage($"[CWP] 畫皮：{c.DisplayName} 確認死亡（{Room(c)}）", Color.LightGreen);
+                        Log.Line($"[CWP] 畫皮：{c.DisplayName} 確認死亡（{Room(c)}）", Color.LightGreen);
                     }
                     continue;
                 }
@@ -287,7 +287,7 @@ namespace CrewWorkPriorities
                 ? $"醫務報告：船上有 {cureAboard} 支 {CureName}（寄生蟲解藥），被抓傷就來找我。"
                 : $"醫務報告：船上沒有 {CureName}！" + PlanText(MakePlan(Crafter() ?? medic));
             Say(medic, Talk.Report, stock, "cwphuskstock", 120f, medic == speaker ? 4f : 1f);
-            DebugConsole.NewMessage($"[CWP] 畫皮登艦（{husk.DisplayName}）：已廣播應對方式；{stock}", Color.Orange);
+            Log.Line($"[CWP] 畫皮登艦（{husk.DisplayName}）：已廣播應對方式；{stock}", Color.Orange);
         }
 
         private static void AnnounceDown(Character husk, Character speaker, double now, string id)
@@ -299,7 +299,7 @@ namespace CrewWorkPriorities
             string how = PlayingDead(husk) ? "在裝死" : "倒下了";
             string finish = HasGun(speaker) ? "我用槍補到它死。" : $"有槍的從遠處補槍，或打一針 {CureName}。";
             Say(speaker, Talk.Alert, $"{husk.DisplayName}{how}（{Room(husk)}），還沒死，會再爬起來！別靠近、別搜屍，{finish}", id, 30f);
-            DebugConsole.NewMessage($"[CWP] 畫皮：{husk.DisplayName} {how}（{Room(husk)}），{speaker.Name} 已警告勿靠近", Color.Orange);
+            Log.Line($"[CWP] 畫皮：{husk.DisplayName} {how}（{Room(husk)}），{speaker.Name} 已警告勿靠近", Color.Orange);
         }
     }
 }

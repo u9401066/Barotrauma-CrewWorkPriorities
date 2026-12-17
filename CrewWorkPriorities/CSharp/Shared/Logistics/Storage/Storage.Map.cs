@@ -71,7 +71,7 @@ namespace CrewWorkPriorities
             if (count != zoned && Config.IsAuthority)
             {
                 zoned = count;
-                DebugConsole.NewMessage($"[CWP 收納] 分區：{ZoneCounts()}（cwp_storage 看每個櫃子）", Color.LightBlue);
+                Log.Line($"[CWP 收納] 分區：{ZoneCounts()}（cwp_storage 看每個櫃子）", Color.LightBlue);
             }
         }
 

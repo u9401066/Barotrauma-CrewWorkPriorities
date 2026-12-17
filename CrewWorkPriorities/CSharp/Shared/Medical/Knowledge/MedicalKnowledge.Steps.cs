@@ -266,7 +266,7 @@ namespace CrewWorkPriorities
             if (stepNoted.TryGetValue(key, out double last) && now - last < StepNoteEvery) { return; }
             if (stepNoted.Count > 256) { stepNoted.Clear(); }
             stepNoted[key] = now;
-            DebugConsole.NewMessage($"[CWP 醫療] {patient.Name} 的 {s.For.Prefab.Name.Value}{(s.Limb != null ? $"（{MainLimb(s.Limb.type)}）" : "")}：{ItemName(s.Then.Item)} 要先有 {Name(s.State)}" +
+            Log.Line($"[CWP 醫療] {patient.Name} 的 {s.For.Prefab.Name.Value}{(s.Limb != null ? $"（{MainLimb(s.Limb.type)}）" : "")}：{ItemName(s.Then.Item)} 要先有 {Name(s.State)}" +
                 $" → 下一步先用 {ItemName(s.Item)}{(s.Depth > 1 ? $"（第 {s.Depth} 層）" : "")}", Color.LightBlue);
         }
 

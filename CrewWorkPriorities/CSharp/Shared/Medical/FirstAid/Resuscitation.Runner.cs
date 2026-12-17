@@ -138,7 +138,7 @@ namespace CrewWorkPriorities
                     f.Called = true;
                     callsMade++;
                     string where = f.Item != null ? Place(f.Item) : "隊友身上";
-                    DebugConsole.NewMessage($"[CWP 急救] {f.Rescuer.Name}：{name} 在 {where}，請人送來，先 CPR（自己去來回約 {f.OwnTrip:0} 秒，最多等 {Settings.CallWait:0} 秒）", Color.LightBlue);
+                    CrewWorkPriorities.Log.Line($"[CWP 急救] {f.Rescuer.Name}：{name} 在 {where}，請人送來，先 CPR（自己去來回約 {f.OwnTrip:0} 秒，最多等 {Settings.CallWait:0} 秒）", Color.LightBlue);
                     Speech.Say(f.Rescuer, Talk.Help, Topic.Medic, Lines.Get("care.runner.call", "[p][state]，誰能從[where]拿[item]過來？我先 CPR。",
                         ("p", f.Patient.DisplayName), ("state", ArrestOf(f.Patient) ?? "倒地"), ("where", where), ("item", name)), $"cwprunnercall{f.Patient.ID}", 60f, crew: true);
                     return;
@@ -150,7 +150,7 @@ namespace CrewWorkPriorities
                         f.Told = true;
                         selfFetches++;
                         string why = Alone(f.Rescuer, f.Patient) ? "，船上沒有別人" : f.Called ? $"，叫了 {Settings.CallWait:0} 秒沒人來" : f.OwnTrip <= Settings.FetchWithin ? "，很近" : "";
-                        DebugConsole.NewMessage($"[CWP 急救] {f.Rescuer.Name}：沒人能幫忙拿 {name}，自己去拿（來回約 {f.OwnTrip:0} 秒{why}）", Color.Orange);
+                        CrewWorkPriorities.Log.Line($"[CWP 急救] {f.Rescuer.Name}：沒人能幫忙拿 {name}，自己去拿（來回約 {f.OwnTrip:0} 秒{why}）", Color.Orange);
                         Speech.Say(f.Rescuer, Talk.Help, Topic.Medic, Lines.Get("care.runner.self", "沒人能幫忙拿[item]，我自己去，CPR 先停一下。", ("item", name)),
                             $"cwprunnerself{f.Patient.ID}", 60f);
                     }
@@ -249,7 +249,7 @@ namespace CrewWorkPriorities
             runnersSent++;
             string name = Teamwork.LifeSaverRuns().FirstOrDefault(r => r.Patient == f.Patient).Item?.Name ?? f.Item?.Name ?? "救命品";
             float trip = Teamwork.RunSeconds(runner, f.Item, f.Rescuer);
-            DebugConsole.NewMessage($"[CWP 急救] {f.Rescuer.Name} 留在 {f.Patient.Name} 旁邊 CPR，{runner.Name} 去拿 {name}（約 {(float.IsInfinity(trip) ? f.RunnerTrip : trip):0} 秒，自己去要 {f.OwnTrip:0} 秒）", Color.LightGreen);
+            CrewWorkPriorities.Log.Line($"[CWP 急救] {f.Rescuer.Name} 留在 {f.Patient.Name} 旁邊 CPR，{runner.Name} 去拿 {name}（約 {(float.IsInfinity(trip) ? f.RunnerTrip : trip):0} 秒，自己去要 {f.OwnTrip:0} 秒）", Color.LightGreen);
             Speech.Say(f.Rescuer, Talk.Help, Topic.Medic, Lines.Get("care.runner.ask", "[p][state]，我在 CPR 走不開，[runner]幫我拿[item]過來！",
                 ("p", f.Patient.DisplayName), ("state", ArrestOf(f.Patient) ?? "倒地"), ("runner", runner.DisplayName), ("item", name)), $"cwprunner{f.Patient.ID}", 30f, fresh: true);
             Speech.Say(runner, Talk.Report, Topic.Medic, Lines.Get("care.runner.ok", "好，我去拿[item]。", ("item", name)), $"cwprunnerok{runner.ID}", 30f, delay: 1.5f, fresh: true);

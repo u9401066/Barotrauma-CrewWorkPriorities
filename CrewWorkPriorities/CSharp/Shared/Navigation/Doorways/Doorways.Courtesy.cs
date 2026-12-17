@@ -28,7 +28,7 @@ namespace CrewWorkPriorities
                 if (Trace)
                 {
                     string who = by == null ? "?" : $"{by.Name}（{(__instance.IsHorizontal ? $"高 {by.WorldPosition.Y - __instance.Item.WorldPosition.Y:0}" : $"右 {by.WorldPosition.X - __instance.Item.WorldPosition.X:0}")}{(by.IsClimbing ? "、梯子上" : "")}{(by.InWater ? "、水中" : "")}）";
-                    DebugConsole.NewMessage($"[CWP 艙門] {(IsWayOut(__instance) ? "對外" : "")}{Label(__instance)} {(__instance.IsOpen ? "打開" : "關上")}：{who}", Color.Gray);
+                    Log.Line($"[CWP 艙門] {(IsWayOut(__instance) ? "對外" : "")}{Label(__instance)} {(__instance.IsOpen ? "打開" : "關上")}：{who}", Color.Gray);
                 }
             }
             catch (Exception e) { ModLog.Error("Doorways.SetState", e); }
@@ -71,7 +71,7 @@ namespace CrewWorkPriorities
                 if (Trace)
                 {
                     var p = Path(user);
-                    DebugConsole.NewMessage($"[CWP 艙門] {Timing.TotalTime:0.0} {user.Name} 按 {__instance.Name}#{__instance.ID}（{Label(door)} {(door.IsOpen ? "開著" : "關著")}{(direct ? "，CWP" : "")}）" +
+                    Log.Line($"[CWP 艙門] {Timing.TotalTime:0.0} {user.Name} 按 {__instance.Name}#{__instance.ID}（{Label(door)} {(door.IsOpen ? "開著" : "關著")}{(direct ? "，CWP" : "")}）" +
                         $"高 {user.WorldPosition.Y - door.Item.WorldPosition.Y:0}，{(p == null ? "沒有路線" : $"目前 #{p.CurrentNode.ID}，下一點 #{p.NextNode?.ID}")} → {why ?? "可以"}", Color.Gray);
                 }
                 if (why == null) { return true; }
@@ -83,7 +83,7 @@ namespace CrewWorkPriorities
                     if (Trace || !notes.TryGetValue(wanted, out double nextNote) || Timing.TotalTime >= nextNote)
                     {
                         notes[wanted] = Timing.TotalTime + 30.0;
-                        DebugConsole.NewMessage($"[CWP 艙門] {user.Name} 不按 {Label(door)} 的 {__instance.Name}#{__instance.ID}，改按 {Label(wanted)} 的 {right.Name}#{right.ID}", Color.LightGray);
+                        Log.Line($"[CWP 艙門] {user.Name} 不按 {Label(door)} 的 {__instance.Name}#{__instance.ID}，改按 {Label(wanted)} 的 {right.Name}#{right.ID}", Color.LightGray);
                     }
                     __result = Press(right, user);
                     return false;
@@ -92,7 +92,7 @@ namespace CrewWorkPriorities
                 if (!notes.TryGetValue(door, out double next) || Timing.TotalTime >= next || Trace)
                 {
                     notes[door] = Timing.TotalTime + 30.0;
-                    DebugConsole.NewMessage($"[CWP 艙門] {user.Name} 先不{(door.IsOpen ? "關" : "開")} {Label(door)}：{why}", Color.LightGray);
+                    Log.Line($"[CWP 艙門] {user.Name} 先不{(door.IsOpen ? "關" : "開")} {Label(door)}：{why}", Color.LightGray);
                 }
                 __result = false;
                 return false;

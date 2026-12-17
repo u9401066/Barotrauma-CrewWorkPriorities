@@ -112,7 +112,7 @@ namespace CrewWorkPriorities
             if (refusedAt.TryGetValue((c, hull), out double last) && now - last < 30.0) { return; }
             refusedAt[(c, hull)] = now;
             refusals++;
-            DebugConsole.NewMessage($"[CWP 火場] {c.Name} 不去 {Storage.HullName(hull)} 滅火：{why}", Color.LightBlue);
+            Log.Line($"[CWP 火場] {c.Name} 不去 {Storage.HullName(hull)} 滅火：{why}", Color.LightBlue);
         }
 
         /// <summary>

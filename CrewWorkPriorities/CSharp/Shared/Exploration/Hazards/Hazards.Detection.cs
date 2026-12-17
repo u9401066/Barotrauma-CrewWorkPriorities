@@ -183,7 +183,7 @@ namespace CrewWorkPriorities
                         Key = $"learned{c.CurrentHull?.ID}_{id}", Reason = $"不明的危險（{AfflictionPrefab.Prefabs[id].Name.Value}）", Site = c.Submarine,
                         Local = c.WorldPosition - c.Submarine.Position, Radius = LearnedRadius
                     });
-                    DebugConsole.NewMessage($"[CWP 危害] {c.Name} 在 {Storage.HullName(c.CurrentHull)} 受傷（{id} +{rise:0.#}，附近沒有敵人）→ 這裡 {LearnedRadius / 100f:0} 公尺內 {Settings.Memory:0} 秒不靠近", Color.Orange);
+                    Log.Line($"[CWP 危害] {c.Name} 在 {Storage.HullName(c.CurrentHull)} 受傷（{id} +{rise:0.#}，附近沒有敵人）→ 這裡 {LearnedRadius / 100f:0} 公尺內 {Settings.Memory:0} 秒不靠近", Color.Orange);
                 }
             }
         }
@@ -200,7 +200,7 @@ namespace CrewWorkPriorities
             if (!called.ContainsKey(hazard.Key)) { found++; }
             called[hazard.Key] = now;
             string place = Storage.HullName(hazard.Hull ?? Hull.FindHull(at, null, useWorldCoordinates: true));
-            DebugConsole.NewMessage($"[CWP 危害] {bot.Name} 發現 {place} {hazard.Reason}（{Vector2.Distance(bot.WorldPosition, at) / 100f:0} 公尺）", Color.Orange);
+            Log.Line($"[CWP 危害] {bot.Name} 發現 {place} {hazard.Reason}（{Vector2.Distance(bot.WorldPosition, at) / 100f:0} 公尺）", Color.Orange);
             Speech.Say(bot, Talk.Alert, Topic.Escort, hazard.Mild ? $"注意，{place}有{hazard.Reason}，別待太久。" : $"小心！{place}有{hazard.Reason}，別靠近！", $"cwphazard{hazard.Key}", 60f, crew: true, fresh: true);
         }
 

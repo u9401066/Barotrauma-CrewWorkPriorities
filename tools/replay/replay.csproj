@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 2.22.2 (ADDENDUM §8): the replay runner. Compiles the mod's pure Domain/ alone (no game assembly) with Runner.cs, so it
+       runs the same cost model and clearing house the game runs. Built (compile only) by tools\check-all.ps1, run by
+       tools\inspect.ps1 replay <file.jsonl> [-Weights <weights.xml>]. Owner after C0: K2 (Runner.cs). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net6.0</TargetFramework>
+    <RollForward>Major</RollForward>
+    <AssemblyName>cwp-replay</AssemblyName>
+    <RootNamespace>CrewWorkPriorities</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>10</LangVersion>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <NoWarn>CS1591;CS0649;CS0169;CS0414</NoWarn>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Runner.cs" />
+    <Compile Include="..\..\CrewWorkPriorities\CSharp\Shared\Domain\**\*.cs" />
+  </ItemGroup>
+</Project>

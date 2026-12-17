@@ -145,7 +145,7 @@ namespace CrewWorkPriorities
                 }
                 if (character.SelectedItem == item) { character.SelectedItem = null; }
                 __result = true;
-                DebugConsole.NewMessage($"[CWP] {character.Name}：{item.Name} 修到 {item.ConditionPercentage:0}% 已恢復運作 → 先去修 {next.Name}（損毀），全部恢復後再回來補滿", Color.LightBlue);
+                Log.Line($"[CWP] {character.Name}：{item.Name} 修到 {item.ConditionPercentage:0}% 已恢復運作 → 先去修 {next.Name}（損毀），全部恢復後再回來補滿", Color.LightBlue);
             }
             catch (Exception e) { ModLog.Error("RepairItem.CheckObjectiveState", e); }
         }

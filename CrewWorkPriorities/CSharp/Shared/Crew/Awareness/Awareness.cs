@@ -205,7 +205,7 @@ namespace CrewWorkPriorities
             if (alarms.Count > 0)
             {
                 string list = string.Join("；", alarms.GroupBy(a => a.Source).Select(g => $"{g.Key}：{Counted(g.Select(a => a.What).ToList())}"));
-                DebugConsole.NewMessage($"[CWP] 警報：{list} → 船上的人都知道了", Color.Orange);
+                Log.Line($"[CWP] 警報：{list} → 船上的人都知道了", Color.Orange);
             }
         }
 

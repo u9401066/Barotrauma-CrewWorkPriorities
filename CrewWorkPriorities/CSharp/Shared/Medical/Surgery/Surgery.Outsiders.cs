@@ -104,7 +104,7 @@ namespace CrewWorkPriorities
             string what = string.Join("、", plan.Ops.Select(o => o.Name).Distinct().Take(2));
             var speaker = Character.CharacterList.Where(c => Config.IsManagedBot(c) && WorldState.IsCaregiver(c) && Speech.CanSpeak(c))
                 .OrderBy(c => Vector2.DistanceSquared(c.WorldPosition, p.WorldPosition)).FirstOrDefault() ?? Speech.Anyone();
-            DebugConsole.NewMessage($"[CWP 手術] {Patients.KindName(Patients.KindOf(p))} {p.Name} 要開刀（{plan.Names}），但做不了：{why}" +
+            Log.Line($"[CWP 手術] {Patients.KindName(Patients.KindOf(p))} {p.Name} 要開刀（{plan.Names}），但做不了：{why}" +
                 $"{(bleeding ? " → 只能先輸血、補液撐著" : " → 先就地處理")}{(speaker != null ? $"｜{speaker.Name} 用無線電說" : "")}", Color.Orange);
             if (speaker == null) { return; }
             string text = $"{p.DisplayName}的{what}要開刀，但{why}，{(bleeding ? "只能先輸血撐著" : "只能先就地處理")}。";

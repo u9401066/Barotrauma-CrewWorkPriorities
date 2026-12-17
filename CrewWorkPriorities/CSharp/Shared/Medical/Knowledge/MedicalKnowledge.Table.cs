@@ -41,7 +41,8 @@ namespace CrewWorkPriorities
                 tableWarnings.Add($"medical.xml 讀不了：{e.Message}");
                 return;
             }
-            foreach (var pack in doc.Root?.Elements("Pack") ?? Enumerable.Empty<XElement>())
+            // 2.22.2 C0: the mods' packs live in Integrations/<Mod>/medical.xml, read in their old place through <Include>.
+            foreach (var pack in IntegrationData.MedicalPacks(doc.Root, tableWarnings))
             {
                 string mods = (string)pack.Attribute("mod") ?? "";
                 if (!Config.AnyEnabled(mods)) { continue; }

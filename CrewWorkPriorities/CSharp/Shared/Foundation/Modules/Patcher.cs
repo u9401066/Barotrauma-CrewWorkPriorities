@@ -38,7 +38,7 @@ namespace CrewWorkPriorities
             if (target == null)
             {
                 if (Current != null) { Current.Failed++; }
-                DebugConsole.NewMessage($"[CWP] 找不到 {type.Name}.{method}，{Current?.Name ?? "此"}功能的這部分停用（遊戲版本不同？）", Color.Orange);
+                Log.Line($"[CWP] 找不到 {type.Name}.{method}，{Current?.Name ?? "此"}功能的這部分停用（遊戲版本不同？）", Color.Orange);
                 Bindings.Record(bindingName, BindingKind.Patch, Current?.Name, false,
                     $"{Bindings.MissingWords}，遊戲版本不同？）→ 停用：{Current?.Name ?? "此功能"}的 {Hooks(prefix, postfix, transpiler, finalizer)}");
                 return;

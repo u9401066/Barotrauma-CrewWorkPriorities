@@ -96,6 +96,6 @@ namespace CrewWorkPriorities
         }
 
         internal static void Log(Character bot, string text, Color? color = null) =>
-            DebugConsole.NewMessage($"[CWP 搬運] {bot.Name}：{text}", color ?? Color.LightGreen);
+            CrewWorkPriorities.Log.Line($"[CWP 搬運] {bot.Name}：{text}", color ?? Color.LightGreen);
     }
 }

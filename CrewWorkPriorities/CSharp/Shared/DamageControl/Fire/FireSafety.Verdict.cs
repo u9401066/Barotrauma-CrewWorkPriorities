@@ -174,12 +174,12 @@ namespace CrewWorkPriorities
                         verdicts[hull] = (kind, room.Sprayers.Count(p => now - p.Value <= SprayGap), Math.Max(1, FireFighting.TeamFor(hull)), Math.Min(hands, stock.Count),
                             double.IsNaN(room.RoundAt) ? 0 : now - room.RoundAt);
                     }
-                    DebugConsole.NewMessage($"[CWP 火場] {Storage.HullName(hull)}：火 {width:0}px／{flames.Count} 團，{why} → 打不贏，隔間裡的人先出來、再關門隔絕", Color.Orange);
+                    Log.Line($"[CWP 火場] {Storage.HullName(hull)}：火 {width:0}px／{flames.Count} 團，{why} → 打不贏，隔間裡的人先出來、再關門隔絕", Color.Orange);
                 }
                 else if (!contain && containing.Remove(hull))
                 {
                     flips++;
-                    DebugConsole.NewMessage($"[CWP 火場] {Storage.HullName(hull)}：火 {width:0}px{(released != null ? $"（{released}）" : "")} → 打得贏了，滅火班從門口回去滅", Color.LightGreen);
+                    Log.Line($"[CWP 火場] {Storage.HullName(hull)}：火 {width:0}px{(released != null ? $"（{released}）" : "")} → 打得贏了，滅火班從門口回去滅", Color.LightGreen);
                 }
             }
             RebuildArea();
@@ -231,7 +231,7 @@ namespace CrewWorkPriorities
                 case Call.Escalate:
                     room.Extra++;
                     Restart(room, now);
-                    DebugConsole.NewMessage($"[CWP 火場] {name}：{sprayers} 人噴了 {seconds:0} 秒沒變小（{room.Rate:+0;-0}px/s）→ 加派到 {target + 1} 人（最多 {Math.Min(cap, target - room.Extra + 1 + MaxExtra)}）", Color.Orange);
+                    Log.Line($"[CWP 火場] {name}：{sprayers} 人噴了 {seconds:0} 秒沒變小（{room.Rate:+0;-0}px/s）→ 加派到 {target + 1} 人（最多 {Math.Min(cap, target - room.Extra + 1 + MaxExtra)}）", Color.Orange);
                     return;
                 case Call.Lose:
                     Lose(room, width, now, $"{sprayers} 人噴了 {seconds:0} 秒{(room.Extra > 0 ? $"（加派 {room.Extra} 人，{sprayers}/{target}）" : "")}，噴到的火沒有變小（{room.Rate:+0;-0}px/s）");

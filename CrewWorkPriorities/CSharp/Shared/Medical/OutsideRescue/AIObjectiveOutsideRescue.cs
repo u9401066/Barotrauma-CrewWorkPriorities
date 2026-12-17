@@ -168,7 +168,7 @@ namespace CrewWorkPriorities
             {
                 Vector2 apart = Patient.WorldPosition - character.WorldPosition;
                 var node = HumanAIController?.PathSteering?.CurrentPath?.CurrentNode;
-                DebugConsole.NewMessage($"[CWP 出艙救援] {character.Name} 抓不住 {Patient.Name}（第 {lostGrips + 1} 次，差 ({apart.X / 100f:0.0}, {apart.Y / 100f:0.0}) 公尺，" +
+                Log.Line($"[CWP 出艙救援] {character.Name} 抓不住 {Patient.Name}（第 {lostGrips + 1} 次，差 ({apart.X / 100f:0.0}, {apart.Y / 100f:0.0}) 公尺，" +
                     $"在 {Storage.HullName(character.CurrentHull)}，{(character.IsClimbing ? "爬梯子" : character.AnimController.InWater ? "游泳" : "走路")}{(LocalPath.Active(character) ? "、正在繞過邊緣" : "")}" +
                     $"{(node == null ? "" : $"，下一點 #{node.ID}{(node.Ladders != null ? "（梯子）" : "")}{(node.ConnectedDoor != null ? "（門）" : "")}")}）", Color.Gray);
             }
@@ -190,7 +190,7 @@ namespace CrewWorkPriorities
                 RemoveSubObjective(ref goTo);
                 character.SelectCharacter(Patient);
                 wasHolding = true;
-                if (destination == null) { DebugConsole.NewMessage($"[CWP 出艙救援] {character.Name} 抓住了 {Patient.Name}，往船內拖", Color.LightGreen); }
+                if (destination == null) { Log.Line($"[CWP 出艙救援] {character.Name} 抓住了 {Patient.Name}，往船內拖", Color.LightGreen); }
             }
             BringIn(now);
         }
@@ -243,7 +243,7 @@ namespace CrewWorkPriorities
                 }
                 arrived = false;
                 arrivedAt = 0.0;
-                DebugConsole.NewMessage($"[CWP 出艙救援] {character.Name} 帶 {Patient.Name} 去 {destination.DisplayName.Value}", Color.LightGreen);
+                Log.Line($"[CWP 出艙救援] {character.Name} 帶 {Patient.Name} 去 {destination.DisplayName.Value}", Color.LightGreen);
             }
             if (goTo != null && goTo.Target != destination) { RemoveSubObjective(ref goTo); }
             if (arrived)
@@ -324,11 +324,11 @@ namespace CrewWorkPriorities
             if (note == null && room != null)
             {
                 Speech.Say(character, Talk.Help, Topic.Rescue, $"{Patient.DisplayName} 已帶回船內（{room}），需要治療！", $"cwpoutsiderescuedone{Patient.ID}", 60f);
-                DebugConsole.NewMessage($"[CWP 出艙救援] {character.Name} 把 {Patient.Name} 帶回船內（{room}），交給急救", Color.LightGreen);
+                Log.Line($"[CWP 出艙救援] {character.Name} 把 {Patient.Name} 帶回船內（{room}），交給急救", Color.LightGreen);
             }
             else
             {
-                DebugConsole.NewMessage($"[CWP 出艙救援] {character.Name} 與 {Patient.Name}：{note ?? "完成"}", Color.LightGreen);
+                Log.Line($"[CWP 出艙救援] {character.Name} 與 {Patient.Name}：{note ?? "完成"}", Color.LightGreen);
             }
         }
 
@@ -340,7 +340,7 @@ namespace CrewWorkPriorities
             FailReason = reason;
             Abandon = true;
             Release();
-            DebugConsole.NewMessage($"[CWP 出艙救援] {character.Name} 放棄救 {Patient?.Name}：{reason}", Color.Orange);
+            Log.Line($"[CWP 出艙救援] {character.Name} 放棄救 {Patient?.Name}：{reason}", Color.Orange);
         }
 
         public override void Reset()

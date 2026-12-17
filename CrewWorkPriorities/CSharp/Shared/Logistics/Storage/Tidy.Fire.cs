@@ -70,7 +70,7 @@ namespace CrewWorkPriorities
                 Audit.Count(TidyMechanism, "還在滅火：滅火器不收（次）");
                 if (fireCallOffSaid.Add(character))
                 {
-                    DebugConsole.NewMessage($"[CWP 攜帶] {character.Name}：{FireWhy}，{state.Item.Name} 先不收（機制：{TidyMechanism} stowfire）", Color.LightBlue);
+                    Log.Line($"[CWP 攜帶] {character.Name}：{FireWhy}，{state.Item.Name} 先不收（機制：{TidyMechanism} stowfire）", Color.LightBlue);
                 }
             }
             if (!FireFighting.Burning)

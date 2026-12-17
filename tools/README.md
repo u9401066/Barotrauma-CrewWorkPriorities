@@ -19,6 +19,23 @@ How they're used is described in [CONTRIBUTING](../CONTRIBUTING.md) (daily work)
 | `checkpatch.ps1 patchlist.txt <game dll> <built dll>` | Checks that every patched method exists with the listed argument types, and that the patches use the parameter names Harmony injects. |
 | `lint_cwp.py <CSharp/Shared>` | Looks for mistakes that once made it into a release. |
 | `digest.py --selftest <log> <expected.json>` | Checks the log digest (below) against a sample: every number in the JSON must come out the same. `check-all.ps1` runs it on both samples in `samples/`. |
+| `REPLAY build` (in `check-all.ps1`, 2.22.2) | Compiles `replay/` (the replay runner, below) so a change to `Domain` that breaks it fails at once. |
+| `HARMONY` (in `check-all.ps1`, 2.22.2) | The game's `0Harmony.dll` must be the HarmonyX build on which CWP's postfixes taking `bool __runOriginal` were verified (2.16.0: `HarmonyManipulator.WritePostfixes` declares the variable for postfixes). After a game or LuaCs update that changes it: verify again, then update `$HarmonyVerified`. |
+
+## Lint ratchets (2.22.2)
+
+`lint_cwp.py` has error rules (any finding fails) and **ratchets**: counts of an old pattern that may only go down.
+`ratchet.txt` holds the baseline per rule (`R14 146`, …); a count above it fails, a count below it prints a hint to lower
+the line. Only the integrator edits `ratchet.txt` (at a merge, never upward). `hotpaths.txt` lists the methods that run
+every frame or every tick (`Class.Method`, one per line); R19/R20 count allocations and LINQ inside them. Every lint run
+prints `RATCHET R14=n/base …` before the `LINT` line. The rules are described at the top of `lint_cwp.py`.
+
+## Replay runner: replay/ (2.22.2)
+
+`inspect.ps1 replay <record_*.jsonl> [-Weights <weights.xml>]` builds `replay/` (it compiles the mod's own pure
+`CSharp/Shared/Domain` code next to `Runner.cs`, nothing else) and re-solves the board rounds recorded with
+`<BoardFixes record="true">`, printing `REPLAY solves=N differ=…`. It is for calibrating the weights offline; it is not a
+test suite. `-Weights` overrides `Weights` fields by name.
 
 ## Reading a play log: digest.py
 
@@ -42,6 +59,7 @@ Checks that need to understand the code. The tool itself is in `inspect/` and is
 | --- | --- |
 | `inspect.ps1 check` | Checks the source against `patchlist.txt`, `structure.txt` and `docs/MODULES.md`, and runs the semantic rules below. Part of `check-all.ps1`. Builds first; `-NoBuild` uses the last server build. |
 | `inspect.ps1 update` | Rewrites `patchlist.txt` and `docs/MODULES.md` from the source. Use it after intended changes, then look at the diff. |
+| `inspect.ps1 replay <record_*.jsonl> [-Weights <file>]` | Builds and runs the replay runner (above). |
 | `inspect.ps1 compare old.dll new.dll [renames.txt]` | Compares two builds method by method, to check a refactoring. |
 | `inspect.ps1 registry [order]` | Lists what each feature registers. `order` shows it in the order it runs instead. |
 | `inspect.ps1 bands <dll> [reference dir]` | The priority table read from a build's IL (2.22.0): every float constant in [40, 70) used as an objective priority, by value, with its name in `Foundation/Priorities/Bands.cs` and where it's used; the sums on the `toppriority` setting; the other floats in that range by count. Pass `tools\work\pub` as the reference dir so vanilla's parameter names resolve. A report: exit code 0. |
@@ -56,7 +74,10 @@ Checks that need to understand the code. The tool itself is in `inspect/` and is
     literal or a const (so `cwp_matrix` prints what the code says); every concrete `ShipDomain` is created in
     `DomainList.Create`; no stage method is only a `throw`.
   - They live in the inspect tool rather than in a csc analyzer DLL because the tool already builds the whole
-    compilation and runs in `check-all`; `lint_cwp.py` keeps the regex rules R1–R17.
+    compilation and runs in `check-all`; `lint_cwp.py` keeps the regex rules (R1–R26; see its header).
+  - **CWP102** (2.22.2): no numeric literal other than 0, 0.5 and 1 in the cost model files (`Value.cs`, `Risk.cs`,
+    `ClearingHouse.Layers.cs`, `PathCache.cs`, `HazardMap.cs`, `Dispatch.Board.cs`, `Domain/**/Stake*.cs`); every
+    number is named in `Domain/Scheduling/Weights.cs`, so the replay runner can override it.
 - `structure.txt` is edited by hand: the layers, the maximum file length, descriptions for the index, and exceptions with their
   reasons (currently none).
 - `patchlist.txt` is generated. Each line is

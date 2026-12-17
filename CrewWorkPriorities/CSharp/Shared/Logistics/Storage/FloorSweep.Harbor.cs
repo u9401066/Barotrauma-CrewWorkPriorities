@@ -103,7 +103,7 @@ namespace CrewWorkPriorities
                 spins[item] = (count, now);
                 if (count < 2 || spinOut.ContainsKey(item)) { return; }
                 spinOut[item] = now + SpinHold;
-                DebugConsole.NewMessage($"[CWP 哨站] 原版的收拾一直拿 {item.Name}（{HomeScope.PlaceName(HomeScope.PlaceOf(item.Submarine))} {Storage.HullName(item.CurrentHull)}）" +
+                Log.Line($"[CWP 哨站] 原版的收拾一直拿 {item.Name}（{HomeScope.PlaceName(HomeScope.PlaceOf(item.Submarine))} {Storage.HullName(item.CurrentHull)}）" +
                     $"又馬上放棄（{count} 次）：這次停靠不再收它", Color.LightGray);
             }
             catch (Exception e) { ModLog.Error("FloorSweep.CleanupAbandon", e); }

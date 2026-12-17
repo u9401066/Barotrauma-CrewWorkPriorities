@@ -130,7 +130,7 @@ namespace CrewWorkPriorities
             if (shooterLog.TryGetValue(bot, out double last) && now - last < LogRepeat) { return; }
             if (shooterLog.Count > 64) { shooterLog.Clear(); }
             shooterLog[bot] = now;
-            DebugConsole.NewMessage($"[CWP 友傷] {bot.Name} 暫停開火（{enemy.DisplayName}）：{why}", Color.Yellow);
+            Log.Line($"[CWP 友傷] {bot.Name} 暫停開火（{enemy.DisplayName}）：{why}", Color.Yellow);
         }
 
         /// <summary>

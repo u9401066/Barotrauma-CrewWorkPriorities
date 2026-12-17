@@ -106,7 +106,7 @@ namespace CrewWorkPriorities
             if (coordLog.Count > 256) { coordLog.Clear(); }
             coordLog[(bot, rule)] = now;
             string reason = string.IsNullOrEmpty(why) ? "" : $"（{why}）";
-            DebugConsole.NewMessage($"[CWP 協同] {bot.Name} {TextOf(rule)}{reason}{(string.IsNullOrEmpty(detail) ? "" : "：" + detail)}（規則：{WordOf(rule)}）", Color.Khaki);
+            Log.Line($"[CWP 協同] {bot.Name} {TextOf(rule)}{reason}{(string.IsNullOrEmpty(detail) ? "" : "：" + detail)}（規則：{WordOf(rule)}）", Color.Khaki);
         }
 
         /// <summary>The last coordination rule that acted for <paramref name="bot"/> and when (null: none this round).</summary>

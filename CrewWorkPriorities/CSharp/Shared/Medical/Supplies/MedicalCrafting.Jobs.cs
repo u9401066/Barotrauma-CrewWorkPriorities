@@ -95,7 +95,7 @@ namespace CrewWorkPriorities
                 if (!quiet && j.Failure == null && !j.Bot.IsDead)
                 {
                     Wait(j, now + ShortRetry);
-                    DebugConsole.NewMessage($"[CWP 醫療] {j.Bot.Name} 先放下「{what}」{purpose}：船上有狀況（戰鬥、損管、失火或登艦），平靜後 {ShortRetry:0} 秒再看", Color.LightBlue);
+                    Log.Line($"[CWP 醫療] {j.Bot.Name} 先放下「{what}」{purpose}：船上有狀況（戰鬥、損管、失火或登艦），平靜後 {ShortRetry:0} 秒再看", Color.LightBlue);
                     return;
                 }
                 failed++;
@@ -104,7 +104,7 @@ namespace CrewWorkPriorities
                 double wait = j.Failure == null || j.Busy ? ShortRetry : RetryAfter;
                 Wait(j, now + wait);
                 if (j.Salvage != null && j.Failure != null && !j.Busy) { GiveUpOn(j.Salvage, j.Bot); }
-                DebugConsole.NewMessage($"[CWP 醫療] {j.Bot.Name} 沒{what}{purpose}（{why}，{wait:0} 秒後再試）", Color.Orange);
+                Log.Line($"[CWP 醫療] {j.Bot.Name} 沒{what}{purpose}（{why}，{wait:0} 秒後再試）", Color.Orange);
                 return;
             }
             switch (j.Kind)
@@ -117,12 +117,12 @@ namespace CrewWorkPriorities
                     skip[j.Target] = now + Settle;
                     float batch = j.Batch.Fabricator.GetRequiredTime(j.Batch.Recipe, j.Bot);
                     Expect(j.Batch.Fabricator.Item, j.Batch.Recipe.TargetItem, j.Patient, now + batch * 1.5 + Settle);
-                    DebugConsole.NewMessage($"[CWP 醫療] {j.Bot.Name} 開始做 {Name(j.Item)}，約 {batch:0} 秒；做好後從製造機取出（留在裡面急救拿不到）", Color.LightGreen);
+                    Log.Line($"[CWP 醫療] {j.Bot.Name} 開始做 {Name(j.Item)}，約 {batch:0} 秒；做好後從製造機取出（留在裡面急救拿不到）", Color.LightGreen);
                     break;
                 case JobKind.Ingredient:
                     float seconds = j.Batch.Fabricator.GetRequiredTime(j.Batch.Recipe, j.Bot);
                     ingredient = new Batch { Fab = j.Batch.Fabricator, Recipe = j.Batch.Recipe, Before = j.Before, Target = j.Target, Until = now + seconds * 1.5 + 60.0 };
-                    DebugConsole.NewMessage($"[CWP 醫療] {j.Bot.Name} 開始做 {Name(j.Item)}{purpose}，約 {seconds:0} 秒", Color.LightGreen);
+                    Log.Line($"[CWP 醫療] {j.Bot.Name} 開始做 {Name(j.Item)}{purpose}，約 {seconds:0} 秒", Color.LightGreen);
                     break;
                 case JobKind.Collect:
                     Collected(j);

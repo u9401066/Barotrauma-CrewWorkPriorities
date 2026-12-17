@@ -101,7 +101,7 @@ namespace CrewWorkPriorities
                 if (on && started.Remove(medic))
                 {
                     paused[medic] = now + Pause;
-                    DebugConsole.NewMessage($"[CWP 後排救護] {medic.Name}：{threat.Name} 逼近 → 中止治療 {patient.Name}，{Pause:0} 秒內不再上前", Color.Orange);
+                    Log.Line($"[CWP 後排救護] {medic.Name}：{threat.Name} 逼近 → 中止治療 {patient.Name}，{Pause:0} 秒內不再上前", Color.Orange);
                     Speech.Say(medic, Talk.Alert, Topic.Medic, $"{threat.DisplayName}逼近，我先退開，等一下再上去救{patient.DisplayName}！", "cwprearaidback", 30f);
                 }
                 return false;
@@ -111,7 +111,7 @@ namespace CrewWorkPriorities
                 if (!started.TryGetValue(medic, out var last) || last.Patient != patient || now - last.Seen > StartForget)
                 {
                     string distance = nearest < float.MaxValue ? $"最近的敵人 {nearest / 100f:0.0} 公尺" : "敵人已被制伏";
-                    DebugConsole.NewMessage($"[CWP 後排救護] {medic.Name} 上前治療 {patient.Name}（{distance}）", Color.LightGreen);
+                    Log.Line($"[CWP 後排救護] {medic.Name} 上前治療 {patient.Name}（{distance}）", Color.LightGreen);
                     Speech.Say(medic, Talk.Report, Topic.Medic, $"掩護我，我上去治療{patient.DisplayName}！", $"cwprearaid{patient.ID}", 30f, fresh: true);
                 }
                 started[medic] = (patient, now);

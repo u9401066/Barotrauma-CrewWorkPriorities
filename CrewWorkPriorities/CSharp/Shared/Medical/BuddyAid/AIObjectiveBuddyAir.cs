@@ -181,7 +181,7 @@ namespace CrewWorkPriorities
                 Fail($"{tank.Name} 放不進 {suit.Name}");
                 return false;
             }
-            DebugConsole.NewMessage($"[CWP 互助] {character.Name} 把 {tank.Name} 裝進 {suit.Name}，要拿給 {Patient.Name}（playersuit）", Color.LightGreen);
+            Log.Line($"[CWP 互助] {character.Name} 把 {tank.Name} 裝進 {suit.Name}，要拿給 {Patient.Name}（playersuit）", Color.LightGreen);
             return true;
         }
 
@@ -204,7 +204,7 @@ namespace CrewWorkPriorities
                 Speech.Say(character, Talk.Help, Topic.Buddy, BuddyAid.AwakeOutsider(Patient) ? $"{Patient.Name}，別動，我幫你戴上{BuddyAid.NeedName(need)}。"
                     : $"{Patient.Name}，{BuddyAid.NeedName(need)}給你，快戴上！", "cwpbuddyair", 60f);
             }
-            DebugConsole.NewMessage($"[CWP 互助] {character.Name}：{text}", Color.LightGreen);
+            Log.Line($"[CWP 互助] {character.Name}：{text}", Color.LightGreen);
         }
 
         private void Fail(string reason)
@@ -213,7 +213,7 @@ namespace CrewWorkPriorities
             finished = true;
             Failed = true;
             Abandon = true;
-            DebugConsole.NewMessage($"[CWP 互助] {character.Name} 沒能幫 {Patient.Name}：{reason}", Color.Orange);
+            Log.Line($"[CWP 互助] {character.Name} 沒能幫 {Patient.Name}：{reason}", Color.Orange);
         }
 
         public override void Reset()

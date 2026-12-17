@@ -51,7 +51,7 @@ namespace CrewWorkPriorities
                     e.Knowers.Add(told);
                     finders.Add((told, e, DwellerHow));
                     dwellerReports++;
-                    DebugConsole.NewMessage($"[CWP] 感知：居民 {dweller.Name} 看到{Describe(e)} → 告訴 {told.Name}", Color.LightBlue);
+                    Log.Line($"[CWP] 感知：居民 {dweller.Name} 看到{Describe(e)} → 告訴 {told.Name}", Color.LightBlue);
                 }
             }
         }

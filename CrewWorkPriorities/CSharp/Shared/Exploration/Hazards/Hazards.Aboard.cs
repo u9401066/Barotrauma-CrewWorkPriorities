@@ -140,7 +140,7 @@ namespace CrewWorkPriorities
                     if (hit.Who == null) { continue; }
                     knownSources.Add(item);
                     sourcesFound++;
-                    DebugConsole.NewMessage($"[CWP 危害] 找到{(kind.Affliction == Radiation ? "輻射" : "傷人的")}來源：{Where(item)}的 {item.Name}（{hit.Who.Name} 在 {Vector2.Distance(hit.Who.WorldPosition, at) / 100f:0.#} 公尺內，{AfflictionName(hit.What)} +{hit.Rise:0.#}／秒；物品效果：{kind.Radius / 100f:0.##} 公尺內每秒 {kind.What} +{kind.PerSecond:0.#}" +
+                    Log.Line($"[CWP 危害] 找到{(kind.Affliction == Radiation ? "輻射" : "傷人的")}來源：{Where(item)}的 {item.Name}（{hit.Who.Name} 在 {Vector2.Distance(hit.Who.WorldPosition, at) / 100f:0.#} 公尺內，{AfflictionName(hit.What)} +{hit.Rise:0.#}／秒；物品效果：{kind.Radius / 100f:0.##} 公尺內每秒 {kind.What} +{kind.PerSecond:0.#}" +
                         $"{(kind.ShieldTags.Length > 0 ? $"；放進 {(kind.Shields.Length > 0 ? kind.Shields : string.Join("、", kind.ShieldTags))} 就擋得住" : "")}）", Color.Orange);
                 }
                 var found = kind;
@@ -165,7 +165,7 @@ namespace CrewWorkPriorities
                     };
                     Remember(hazard);
                     hazards.Add(hazard);
-                    DebugConsole.NewMessage($"[CWP 危害] {c.Name} 在 {Storage.HullName(c.CurrentHull)} 輻射病 +{rise:0.#}／秒，找不到來源 → 這裡 {LearnedRadius / 100f:0} 公尺內 {Settings.Memory:0} 秒不靠近", Color.Orange);
+                    Log.Line($"[CWP 危害] {c.Name} 在 {Storage.HullName(c.CurrentHull)} 輻射病 +{rise:0.#}／秒，找不到來源 → 這裡 {LearnedRadius / 100f:0} 公尺內 {Settings.Memory:0} 秒不靠近", Color.Orange);
                 }
             }
             foreach (var h in hazards.Where(h => h.Aboard).ToList())
@@ -198,7 +198,7 @@ namespace CrewWorkPriorities
                 : !Settings.Emitters || KindOf(h.Source) is not SourceKind kind ? $"注意！{where}的{h.Source.Name}一直在放輻射（{(h.Radius - SourceMargin) / 100f:0.##} 公尺內都照得到，隔著櫃子也一樣）：我們不靠近，請把它拆解或丟出船外！"
                 : $"注意！{where}的{h.Source.Name}會讓 {(h.Radius - SourceMargin) / 100f:0.##} 公尺內的人得到{kind.What}（隔著櫃子、箱子也一樣）：" +
                   (kind.ShieldTags.Length > 0 ? $"請放進 {(kind.Shields.Length > 0 ? kind.Shields : string.Join("、", kind.ShieldTags))}，或丟出船外、拆解！" : "請把它拆解或丟出船外！");
-            DebugConsole.NewMessage($"[CWP 危害] {bot.Name} 通報：{text}", Color.Orange);
+            Log.Line($"[CWP 危害] {bot.Name} 通報：{text}", Color.Orange);
             Speech.Say(bot, Talk.Alert, Topic.Damage, text, $"cwpradsource{h.Key}", 120f, crew: true);
         }
 
@@ -210,7 +210,7 @@ namespace CrewWorkPriorities
             if (ai.ObjectiveManager.Objectives.Any(o => o is AIObjectiveLeaveHazard)) { return; }
             ai.ObjectiveManager.AddObjective(new AIObjectiveLeaveHazard(c, ai.ObjectiveManager));
             left++;
-            DebugConsole.NewMessage($"[CWP 危害] {c.Name} 在 {h.Reason} 的範圍裡（{Storage.HullName(c.CurrentHull)}，輻射病 {Dose(c):0}）→ 先離開", Color.Orange);
+            Log.Line($"[CWP 危害] {c.Name} 在 {h.Reason} 的範圍裡（{Storage.HullName(c.CurrentHull)}，輻射病 {Dose(c):0}）→ 先離開", Color.Orange);
         }
 
         /// <summary>In an aboard hazard that is one for this bot, with nothing that justifies staying (the leave objective asks).</summary>
@@ -277,7 +277,7 @@ namespace CrewWorkPriorities
             if (called.TryGetValue(said, out double last) && now - last < CallInterval) { return; }
             called[said] = now;
             string job = bot.AIController is HumanAIController ai && ai.ObjectiveManager.CurrentObjective is AIObjective o ? Managed.Describe(o) : "工作";
-            DebugConsole.NewMessage($"[CWP 危害] {bot.Name} 不進 {ahead.Reason} 的範圍（{job} 不急{(Dose(bot) >= Settings.Dose ? $"、自己已經輻射病 {Dose(bot):0}" : "")}）→ 這趟不去", Color.Orange);
+            Log.Line($"[CWP 危害] {bot.Name} 不進 {ahead.Reason} 的範圍（{job} 不急{(Dose(bot) >= Settings.Dose ? $"、自己已經輻射病 {Dose(bot):0}" : "")}）→ 這趟不去", Color.Orange);
         }
 
         /// <summary>A container inside an aboard hazard that is one for this bot: nothing is stowed there (Storage asks).</summary>

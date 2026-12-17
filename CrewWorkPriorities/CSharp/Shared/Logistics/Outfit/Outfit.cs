@@ -327,7 +327,7 @@ namespace CrewWorkPriorities
             if ((character.AIController as HumanAIController)?.ObjectiveManager is AIObjectiveManager manager && manager.Objectives.Contains(objective))
             {
                 Managed.Drop(manager, objective, ManagedEnd.Preempted, why);
-                DebugConsole.NewMessage($"[CWP 換裝] {character.Name} 的換裝（{objective.Target?.Name}）先停下：{why}", Color.LightBlue);
+                Log.Line($"[CWP 換裝] {character.Name} 的換裝（{objective.Target?.Name}）先停下：{why}", Color.LightBlue);
             }
         }
 

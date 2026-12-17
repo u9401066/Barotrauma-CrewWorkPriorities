@@ -68,7 +68,7 @@ namespace CrewWorkPriorities
                 if (mapped.Any(m => m.Section == "Refuel")) { Settings.Load(new SectionReader("Refuel", Merged("Refuel", refuel, mapped), r.Root, quiet)); }
                 if (said) { return; }
                 said = true;
-                DebugConsole.NewMessage($"[CWP 設定] <HomePort> 已併入 <Home>/<Refuel>：{string.Join("、", mapped.Select(m => $"{m.Section} {m.Attribute}={m.Value}"))}" +
+                CrewWorkPriorities.Log.Line($"[CWP 設定] <HomePort> 已併入 <Home>/<Refuel>：{string.Join("、", mapped.Select(m => $"{m.Section} {m.Attribute}={m.Value}"))}" +
                     "（之後請改寫成新的設定，<HomePort> 可以刪掉）", Color.LightBlue);
             }
 

@@ -40,6 +40,8 @@ namespace CrewWorkPriorities
             int alternatives = (need.Flags & FreeFlags.LifeFloor) != 0 && offer.Class == WorkClass.Life ? 0 : Roster.Alternatives(need, bot, offer.Key);
             // 2.21.1 (4f, 4d): a bot that just handed this task over as stuck said "換人吧": someone else, while someone else can.
             if (!draft && alternatives > 0 && StalledRecently(bot, offer.Key)) { why = StalledRefusal; return AdmitVerdict.Refuse; }
+            // 2.22.2 (C0): the failure memory's block (null delegate on the base: nothing changes).
+            if (!draft && Blocked?.Invoke(bot, offer.Key, now) is string blocked) { why = blocked; return AdmitVerdict.Refuse; }
             var verdict = MindVerdict.Neutral;
             if (!draft)
             {
@@ -240,6 +242,7 @@ namespace CrewWorkPriorities
             }
             epochs.TryGetValue(offer.Key, out int epoch);
             lease.Epoch = epochs[offer.Key] = epoch + 1;
+            lease.Id = ++lastId;
             Add(lease);
             if (objective != null) { Executor.Bind(lease, objective); }
             string how = drafted ? "（規則：沒人肯，指派）" : parked != null ? $"（原本在 {parked.Label} → 暫停）" : "";

@@ -68,7 +68,7 @@ namespace CrewWorkPriorities
                 if (clockNoted.TryGetValue(hull, out double at) && now - at < ClockNoteEvery) { continue; }
                 clockNoted[hull] = now;
                 float width = hull.FireSources.Sum(f => f.Size.X);
-                DebugConsole.NewMessage($"[CWP 火災] {Awareness.RoomName(hull)} 火寬 {width:0} px，代理時鐘 {seconds:0} 秒（{what}）", Color.Orange);
+                Log.Line($"[CWP 火災] {Awareness.RoomName(hull)} 火寬 {width:0} px，代理時鐘 {seconds:0} 秒（{what}）", Color.Orange);
             }
             if (clockNoted.Count > 64) { foreach (var gone in clockNoted.Keys.Where(h => !burning.Contains(h)).ToList()) { clockNoted.Remove(gone); } }
         }

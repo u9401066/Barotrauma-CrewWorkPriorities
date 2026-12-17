@@ -112,7 +112,8 @@ namespace CrewWorkPriorities
                 string path = Path.Combine(Config.ModDir ?? "", "medical.xml");
                 if (File.Exists(path))
                 {
-                    foreach (var pack in XDocument.Load(path).Root?.Elements("Pack") ?? Enumerable.Empty<XElement>())
+                    // 2.22.2 C0: the mods' packs are included from Integrations/<Mod>/medical.xml in their old order.
+                    foreach (var pack in IntegrationData.MedicalPacks(XDocument.Load(path).Root, null))
                     {
                         string mods = (string)pack.Attribute("mod") ?? "";
                         if (!Config.AnyEnabled(mods)) { continue; }

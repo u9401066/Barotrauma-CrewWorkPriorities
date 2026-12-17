@@ -6,7 +6,7 @@ layer Domain
 layer Foundation
 layer Crew
 layer Board
-layer Work Teamwork Combat Medical DamageControl Logistics Escort Hauling Exploration Navigation Duties
+layer Work Teamwork Combat Medical DamageControl Logistics Escort Hauling Exploration Navigation Duties Integrations
 layer App Dev
 
 # What each area is for (goes into the module index).
@@ -25,6 +25,7 @@ about Hauling | Carrying things home from outside, mining and gathering.
 about Exploration | Wrecks, ruins and beacon stations: getting around, dangers, when to turn back, the work to do there.
 about Navigation | Getting through doors and hatches, getting unstuck, swimming, the helm, and finding the way back.
 about Duties | What the crew does without being told when nothing is urgent: going to look at what was heard or smelled.
+about Integrations | 2.22.2: one adapter per other mod (detection, the facts it declares through Foundation/Compatibility/Facts, its in-memory fixes, its data under CrewWorkPriorities/Integrations/<Mod>). Core and feature code don't name another mod (lint R26).
 about App | Puts it all together: the plugin, the module list and its order, the calls between layers, and the reports.
 about Dev | The test harness (off unless `devtest.flag` is there): scenarios, commands and the self-test.
 

@@ -20,12 +20,19 @@ namespace CrewWorkPriorities
             Outcomes.Register(),
             // 2.20.6: where home is (the sub, and our own station while joined), before every feature that asks it.
             HomeScope.Register(),
+            // 2.22.2: the other mods' adapters (detected and their facts declared at the round start, one load line each).
+            Integrations.Register(),
             // 2.21.0: the crew work board (feed, roster, leases, chart, journal; its tick runs last in WorldState.Refreshed)
             // and the NPCs' minds. No per-bot hook: listed here for their round reset, their settings and the minds' patch.
             WorkBoard.Register(),
             Minds.Register(),
             // 2.22.0: the ship's domains' host (the ledger, the item scan, the tracked machines): its round reset only.
             DomainHost.Register(),
+            // 2.22.2: the ship's event bus and dirty versions, the incident book (L1), the actuator and the failure memory:
+            // their round resets only (the book and the actuator tick in WorldState.Refreshed, App/Wiring.cs).
+            ShipEvents.Register(),
+            IncidentBook.Register(),
+            Actuator.Register(),
 
             // The work: what a bot should be doing, its own wounds, how important each job is.
             TaskSpawner.Register(),

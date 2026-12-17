@@ -55,4 +55,18 @@
          displaygiverintooltip="true">
     <Sprite name="Command_CwpHaul" texture="Content/UI/CommandUIAtlas.png" sourcerect="896,512,128,128"/>
   </Order>
+  <!-- 2.22.2 (SPEC §2.7, M7): hidden orders, never given: the crew list's label for CWP's own work (Board/Execution/Labels.cs, the
+       table App/ObjectiveLabels.cs). Icons borrowed from vanilla's request-first-aid, reactor, wait and return. -->
+  <Order identifier="cwpcarry" color="252,110,110,200" hidden="true">
+    <Sprite name="Command_CwpCarry" texture="Content/UI/MainIconsAtlas.png" sourcerect="128,512,128,128"/>
+  </Order>
+  <Order identifier="cwpdoor" hidden="true">
+    <Sprite name="Command_CwpDoor" texture="Content/UI/CommandUIAtlas.png" sourcerect="256,128,128,128"/>
+  </Order>
+  <Order identifier="cwpstandby" hidden="true">
+    <Sprite name="Command_CwpStandby" texture="Content/UI/CommandUIAtlas.png" sourcerect="128,128,128,128"/>
+  </Order>
+  <Order identifier="cwpretreat" hidden="true">
+    <Sprite name="Command_CwpRetreat" texture="Content/UI/CommandUIBackground.png" sourcerect="0,896,128,128"/>
+  </Order>
 </Orders>

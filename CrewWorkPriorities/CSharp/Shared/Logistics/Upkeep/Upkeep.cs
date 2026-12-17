@@ -106,7 +106,7 @@ namespace CrewWorkPriorities
             Settings.Enabled && Settings.Restock ? "保養會從船上多的搬過去" : "出港前從船上搬一些過去（<Upkeep restock> 關著）";
 
         /// <summary>A crew-wide line on the console.</summary>
-        private static void Log(string text, Color color) => DebugConsole.NewMessage($"[CWP 保養] {text}", color);
+        private static void Log(string text, Color color) => CrewWorkPriorities.Log.Line($"[CWP 保養] {text}", color);
 
         /// <summary>cwp_status: the overhaul, the round and the restock.</summary>
         public static string Summary()

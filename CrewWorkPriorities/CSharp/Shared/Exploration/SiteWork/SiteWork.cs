@@ -51,7 +51,7 @@ namespace CrewWorkPriorities
             (bot?.AIController as HumanAIController)?.ObjectiveManager.CurrentOrders.Select(o => o?.Objective).OfType<AIObjectiveSiteWork>().FirstOrDefault();
 
         internal static void Log(Character bot, string text, Color? color = null) =>
-            DebugConsole.NewMessage($"[CWP 探索] {bot.Name}：{text}", color ?? Color.LightGreen);
+            CrewWorkPriorities.Log.Line($"[CWP 探索] {bot.Name}：{text}", color ?? Color.LightGreen);
 
         // ---------------------------------------------------------------- what a beacon station still needs
 

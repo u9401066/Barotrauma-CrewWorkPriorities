@@ -66,22 +66,22 @@ namespace CrewWorkPriorities
                 objective, held: () => moves.Contains(job), lapse: () => job.Started = double.NegativeInfinity);
             if (job.Rotate)
             {
-                DebugConsole.NewMessage($"[CWP 收納] 騰位：{character.Name} 把充好的 {job.Item.Name} 從 {job.From.Item.Name} 拿到 {Where(job.To)}（{job.Toward}），空出位置給沒電/沒氣的", Color.LightBlue);
+                Log.Line($"[CWP 收納] 騰位：{character.Name} 把充好的 {job.Item.Name} 從 {job.From.Item.Name} 拿到 {Where(job.To)}（{job.Toward}），空出位置給沒電/沒氣的", Color.LightBlue);
                 return true;
             }
             if (job.Refill)
             {
-                DebugConsole.NewMessage($"[CWP 收納] {job.To.Why}：{character.Name} 把 {job.Item.Name}（剩 {job.Item.ConditionPercentage:0}%）從 {Where(job.From)} 拿到 {Where(job.To)}", Color.LightBlue);
+                Log.Line($"[CWP 收納] {job.To.Why}：{character.Name} 把 {job.Item.Name}（剩 {job.Item.ConditionPercentage:0}%）從 {Where(job.From)} 拿到 {Where(job.To)}", Color.LightBlue);
                 Speech.Say(character, Talk.Chatter, Topic.Tidy, $"{job.Item.Name}快沒了，拿去{job.To.Why}。", "cwprefill", 300f);
                 return true;
             }
             if (job.Gather)
             {
-                DebugConsole.NewMessage($"[CWP 收納] 集中 {job.Item.Name} ×{job.Count} → {job.Toward} {Where(job.To)}（{character.Name}，從 {Where(job.From)}）", Color.LightBlue);
+                Log.Line($"[CWP 收納] 集中 {job.Item.Name} ×{job.Count} → {job.Toward} {Where(job.To)}（{character.Name}，從 {Where(job.From)}）", Color.LightBlue);
                 Speech.Say(character, Talk.Chatter, Topic.Tidy, $"把{job.Item.Name}收到同一個櫃子。", "cwpgather", 300f);
                 return true;
             }
-            DebugConsole.NewMessage($"[CWP 收納] 歸位：{character.Name} 把 {job.Item.Name}（屬於{Name(job.Want)}）從 {Where(job.From)}（{Name(job.From.Zone)}）" +
+            Log.Line($"[CWP 收納] 歸位：{character.Name} 把 {job.Item.Name}（屬於{Name(job.Want)}）從 {Where(job.From)}（{Name(job.From.Zone)}）" +
                 $"搬到 {Where(job.To)}（{Name(job.To.Zone)}，{job.To.Why}）", Color.LightBlue);
             Speech.Say(character, Talk.Chatter, Topic.Tidy, $"{job.Item.Name}放錯地方了，我拿回{Name(job.Want)}。", "cwpreshelve", 300f);
             return true;

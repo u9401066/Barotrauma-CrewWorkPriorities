@@ -44,7 +44,7 @@ namespace CrewWorkPriorities
                 string shot = InjuryLog.WhoHit(gone, 120.0);
                 string text = $"醫療回報：{gone.DisplayName} 死亡{(string.IsNullOrEmpty(cause) ? "" : $"（{cause}）")}{(shot != null ? $"，{shot}" : "")}。最後的狀況：{had}";
                 if (text.Length > LineLimit) { text = text.Substring(0, LineLimit - 1) + "…"; }
-                DebugConsole.NewMessage($"[CWP 醫療回報] {medic.Name}：{text}", Color.OrangeRed);
+                Log.Line($"[CWP 醫療回報] {medic.Name}：{text}", Color.OrangeRed);
                 Speech.Say(medic, Talk.Alert, Topic.Medic, text, $"cwpmeddeath{gone.ID}", 5f, crew: true);
             }
             foreach (var e in patients) { lastText[e.Patient] = e.Text; }
@@ -65,7 +65,7 @@ namespace CrewWorkPriorities
                 string text = $"醫療回報：{kind}{gone.DisplayName} 死亡{(string.IsNullOrEmpty(cause) ? "" : $"（{cause}）")}。最後的狀況：{had}；最後一分鐘：{Resuscitation.CareText(gone, 60.0)}" +
                     $"{(mission != null ? $"；任務「{mission}」要救的人" : "")}";
                 if (text.Length > LineLimit) { text = text.Substring(0, LineLimit - 1) + "…"; }
-                DebugConsole.NewMessage($"[CWP 醫療回報] {medic.Name}：{text}", Color.OrangeRed);
+                Log.Line($"[CWP 醫療回報] {medic.Name}：{text}", Color.OrangeRed);
                 Speech.Say(medic, Talk.Alert, Topic.Medic, text, $"cwpmeddeath{gone.ID}", 5f, crew: true);
             }
             foreach (var c in Character.CharacterList)

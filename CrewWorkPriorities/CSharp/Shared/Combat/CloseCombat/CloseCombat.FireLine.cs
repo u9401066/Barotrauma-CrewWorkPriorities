@@ -112,7 +112,7 @@ namespace CrewWorkPriorities
             if (now - since.Since >= LineGrace) { combat.isAimBlocked = true; }
             if (lineLog.TryGetValue(bot, out double last) && now - last < LogRepeat) { return; }
             lineLog[bot] = now;
-            DebugConsole.NewMessage($"[CWP 射線] {bot.Name} 暫停開火（{enemy.DisplayName}）：{why}，打不到就不浪費彈藥", Color.Yellow);
+            Log.Line($"[CWP 射線] {bot.Name} 暫停開火（{enemy.DisplayName}）：{why}，打不到就不浪費彈藥", Color.Yellow);
             Speech.Say(bot, Talk.Report, Topic.FireLine, $"{why}，打不到{enemy.DisplayName}，先不開槍。", "cwpfireline", 60f, fresh: true);
         }
 
@@ -177,7 +177,7 @@ namespace CrewWorkPriorities
                     double at = Timing.TotalTime;
                     if (rockLog.TryGetValue(__instance.Item, out double said) && at - said < 30.0) { return; }
                     rockLog[__instance.Item] = at;
-                    DebugConsole.NewMessage($"[CWP 友傷] {user.Name} @ {__instance.Item.Name}：{near.Name} 離射線或落點不到 {Settings.TurretMargin / 100f:0.#} 公尺 → 不開砲", Color.Yellow);
+                    Log.Line($"[CWP 友傷] {user.Name} @ {__instance.Item.Name}：{near.Name} 離射線或落點不到 {Settings.TurretMargin / 100f:0.#} 公尺 → 不開砲", Color.Yellow);
                     return;
                 }
                 string why = null;
@@ -197,7 +197,7 @@ namespace CrewWorkPriorities
                 if (rockLog.TryGetValue(turret, out double last) && now - last < 30.0) { return; }
                 rockLog[turret] = now;
                 string aim = target is Character t ? t.DisplayName : target is Item i ? i.Name : "目標";
-                DebugConsole.NewMessage($"[CWP 射線] {user.Name} @ {turret.Name}：{why}，打不到 {aim} → 不開砲（省砲彈）", Color.Yellow);
+                Log.Line($"[CWP 射線] {user.Name} @ {turret.Name}：{why}，打不到 {aim} → 不開砲（省砲彈）", Color.Yellow);
                 Speech.Say(user, Talk.Report, Topic.FireLine, $"{turret.Name}打不到{aim}：{why}，先不開砲。", $"cwpturretline{turret.ID}", 60f, fresh: true);
             }
             catch (Exception e) { ModLog.Error("CloseCombat.TurretCanShoot", e); }

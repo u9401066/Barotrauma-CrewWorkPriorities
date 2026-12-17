@@ -157,7 +157,7 @@ namespace CrewWorkPriorities
         /// <summary>Writes to the console, catching what the console throws.</summary>
         private static void Raw(string line, Color color)
         {
-            try { DebugConsole.NewMessage(line, color); }
+            try { Log.Line(line, color); }
             catch (Exception e) { ModLog.Error("Journal.Note", e); }
         }
 

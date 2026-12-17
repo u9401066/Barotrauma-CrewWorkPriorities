@@ -72,6 +72,10 @@ namespace CrewWorkPriorities
                 Group("玩家要求", RequestSmoke, none, failed); // 2.22.1 P2: chat, item match, take gate, fabricator help (DevTest.RequestSmoke)
                 Group("庫存目標", StockSmoke, none, failed); // 2.22.1 P3: targets, crafting, the decon bin (DevTest.StockSmoke)
                 Group("哨站", HarborSmoke, none, failed); // 2.22.1 P4: spares, surplus, tidy, summary, the home domain (DevTest.HarborSmoke)
+                Group("紀錄、設定與相容", OpsSmoke, none, failed); // 2.22.2 K1: logging, settings, mod safety, integrations (DevTest.OpsSmoke)
+                Group("工作板經濟", EconomySmoke, none, failed); // 2.22.2 K2: layers, risk caps, paths, dead letters, the helm (DevTest.EconomySmoke)
+                Group("敵我、補丁與敵船", PatchSmoke, none, failed); // 2.22.2 K3: patch diet, Sides, the enemy vessel (DevTest.PatchSmoke)
+                Group("執行器與戰後", ActuatorSmoke, none, failed); // 2.22.2 K4: actuator, labels, jobs, checklist, salvage (DevTest.ActuatorSmoke)
             }
             finally
             {

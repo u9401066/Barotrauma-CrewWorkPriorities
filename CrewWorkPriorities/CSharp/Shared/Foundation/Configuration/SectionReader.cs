@@ -84,6 +84,19 @@ namespace CrewWorkPriorities
             foreach (var name in names) { read.Add(name); }
         }
 
+        /// <summary>
+        /// 2.22.2 (C0, ADDENDUM §10): attributes a version removed (M1/M2's combat keys): never read, never warned as a typo;
+        /// one note per load when the file still has one ("已移除，不再讀取").
+        /// </summary>
+        public void Retire(params string[] names)
+        {
+            foreach (var name in names)
+            {
+                if (!read.Add(name)) { continue; }
+                if (Element?.Attribute(name) != null) { Warnings.Add($"<{Tag} {name}> 已移除，不再讀取（可以從設定檔刪掉）"); }
+            }
+        }
+
         public void Warn(string text) => Warnings.Add(text);
 
         public void WarnUnknownItems(IEnumerable<Identifier> ids, string tag) => Config.WarnUnknownItems(ids, Tag, tag, Warnings);

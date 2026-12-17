@@ -56,6 +56,12 @@ namespace CrewWorkPriorities
         Deliver,
         /// <summary>2.22.1: a home-port job toward a stock or the station (Sub: the HomeTask: stock, craft, surplus, spares, tidy, ...).</summary>
         Restock,
+        /// <summary>2.22.2 (C0; K4's BoardJobs): a feature's job solved by the board (Sub: the ErrandSource; the class comes from the offer).</summary>
+        Job,
+        /// <summary>2.22.2 (C0; K3): one hand of the armed party that boards an enemy vessel where a player fights (Target: the enemy sub).</summary>
+        Boarding,
+        /// <summary>2.22.2 (C0; K3): dragging a downed crew member or player out of an enemy vessel (Target: the downed character).</summary>
+        Extract,
     }
 
     /// <summary>How important a task is; lower is more important. Urgency within a class comes from its clock, never from a rank.</summary>
@@ -150,6 +156,8 @@ namespace CrewWorkPriorities
             WorkKind.Standby, WorkKind.SuitUp, WorkKind.StowSuit, WorkKind.Fuel,
             // 2.22.1 母港自主: the sub watch and the home jobs (board-solved; nothing publishes them until the packages do).
             WorkKind.Keep, WorkKind.Deliver, WorkKind.Restock,
+            // 2.22.2 (C0): BoardJobs (K4), the boarding party and the extraction (K3); nothing publishes them until the packages do.
+            WorkKind.Job, WorkKind.Boarding, WorkKind.Extract,
         };
 
         /// <summary>The settings and console word of a kind ("treat", "gun", "fuel", ...).</summary>
@@ -189,13 +197,16 @@ namespace CrewWorkPriorities
             WorkKind.Keep => "留船值班",
             WorkKind.Deliver => "送給玩家",
             WorkKind.Restock => "母港工作",
+            WorkKind.Job => "工作",
+            WorkKind.Boarding => "登艦",
+            WorkKind.Extract => "拖出",
             _ => "無",
         };
 
         /// <summary>The class a kind has when its publisher doesn't say otherwise.</summary>
         public static WorkClass DefaultClass(WorkKind kind) => kind switch
         {
-            WorkKind.Treat or WorkKind.Help => WorkClass.Life,
+            WorkKind.Treat or WorkKind.Help or WorkKind.Boarding or WorkKind.Extract => WorkClass.Life,
             WorkKind.Fuel or WorkKind.FireTeam or WorkKind.DamageDuty or WorkKind.DoorJob => WorkClass.Ship,
             WorkKind.Gun or WorkKind.Watch or WorkKind.Helm or WorkKind.Standby or WorkKind.Relief or WorkKind.Keep => WorkClass.Station,
             WorkKind.Carry or WorkKind.SeekCare or WorkKind.SelfCare or WorkKind.Cover or WorkKind.SuitUp or WorkKind.Deliver => WorkClass.Support,

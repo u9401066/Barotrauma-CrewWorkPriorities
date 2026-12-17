@@ -180,7 +180,7 @@ namespace CrewWorkPriorities
             }
             if (replaced == 0)
             {
-                DebugConsole.NewMessage("[CWP] 找不到 FixLeak 的工具查找，珍貴工具限制只對取用生效（遊戲版本不同？）", Color.Orange);
+                Log.Line("[CWP] 找不到 FixLeak 的工具查找，珍貴工具限制只對取用生效（遊戲版本不同？）", Color.Orange);
             }
         }
 
@@ -237,7 +237,7 @@ namespace CrewWorkPriorities
                 {
                     if (home.Objective != null && item.GetRootInventoryOwner() is not Character && item.Container != null)
                     {
-                        DebugConsole.NewMessage($"[CWP] {home.Bot?.Name} 把 {item.Name} 放回 {item.Container.Name} @ {Storage.HullName(item.Container.CurrentHull)}", Color.LightGreen);
+                        Log.Line($"[CWP] {home.Bot?.Name} 把 {item.Name} 放回 {item.Container.Name} @ {Storage.HullName(item.Container.CurrentHull)}", Color.LightGreen);
                     }
                     homes.Remove(item);
                     continue;
@@ -257,7 +257,7 @@ namespace CrewWorkPriorities
                     if (++home.Attempts >= MaxReturnAttempts)
                     {
                         homes.Remove(item);
-                        DebugConsole.NewMessage($"[CWP] {bot.Name} 無法把 {item.Name} 放回櫃子，留在身上（之後收納再收）", Color.Orange);
+                        Log.Line($"[CWP] {bot.Name} 無法把 {item.Name} 放回櫃子，留在身上（之後收納再收）", Color.Orange);
                         continue;
                     }
                     home.NextTry = now + ReturnRetry;
@@ -271,7 +271,7 @@ namespace CrewWorkPriorities
                 if (target == null)
                 {
                     homes.Remove(item);
-                    DebugConsole.NewMessage($"[CWP] 沒有櫃子放得下 {item.Name}（{Storage.HomeReason(item)}），{bot.Name} 先留在身上（之後收納再收）", Color.Orange);
+                    Log.Line($"[CWP] 沒有櫃子放得下 {item.Name}（{Storage.HomeReason(item)}），{bot.Name} 先留在身上（之後收納再收）", Color.Orange);
                     continue;
                 }
                 var objective = new AIObjectiveContainItem(bot, item, target, manager)

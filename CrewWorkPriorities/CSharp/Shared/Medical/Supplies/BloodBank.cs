@@ -197,8 +197,10 @@ namespace CrewWorkPriorities
         /// After an empty pack went on someone: if their blood loss rose, blood was drawn (by a bot or a player, the
         /// donor a crewmate or anyone): the donor is protected from now on, and a tainted pack is said.
         /// </summary>
-        public static void DrawPostfix(Character user, Character character, Vector4 __state)
+        public static void DrawPostfix(Character user, Character character, Vector4 __state, bool __runOriginal)
         {
+            // 2.22.2 (C0, §11.4): Expected, as BloodTypes' postfix on the same method (counted once there; here only read).
+            _ = __runOriginal;
             try
             {
                 if (__state.X < 0f || character?.CharacterHealth == null) { return; }
@@ -212,7 +214,7 @@ namespace CrewWorkPriorities
                 if (!ours)
                 {
                     playerDraws++;
-                    DebugConsole.NewMessage($"[CWP 血庫] {user?.Name ?? "?"} 從 {character.Name} 抽了一袋血（失血 {__state.X:0} → {after:0}）→ 之後 {Settings.Cooldown:0} 秒內" +
+                    Log.Line($"[CWP 血庫] {user?.Name ?? "?"} 從 {character.Name} 抽了一袋血（失血 {__state.X:0} → {after:0}）→ 之後 {Settings.Cooldown:0} 秒內" +
                         $"不為抽掉的血輸血或補液（失血超過 {ExemptUpTo:0}、出血或心臟出狀況時照常治療）", Color.LightBlue);
                 }
                 if (__state.Y > 0f || __state.Z > 0f || __state.W > 0f) { Tainted(user, character, __state); }
@@ -234,7 +236,7 @@ namespace CrewWorkPriorities
             if (before.Z > 0f) { what.Add("酸中毒"); }
             if (before.W > 0f) { what.Add("鹼中毒"); }
             string text = string.Join("、", what);
-            DebugConsole.NewMessage($"[CWP 血庫] {user?.Name ?? "?"} 從 {donor.Name} 抽的血帶 {text} 標記（Neurotrauma：受血者會跟著敗血症或酸鹼失衡）→ 不算進血庫，別給人輸。" +
+            Log.Line($"[CWP 血庫] {user?.Name ?? "?"} 從 {donor.Name} 抽的血帶 {text} 標記（Neurotrauma：受血者會跟著敗血症或酸鹼失衡）→ 不算進血庫，別給人輸。" +
                 "已知限制：它會和同型乾淨的血袋疊在一起，bot 急救時分不出來、可能拿去輸，請自己拿出來另外放或丟掉", Color.Orange);
             var speaker = user != null && Config.IsManagedBot(user) ? user
                 : Character.CharacterList.FirstOrDefault(c => c.IsMedic && Config.IsManagedBot(c) && WorldState.IsAvailable(c));

@@ -197,7 +197,7 @@ namespace CrewWorkPriorities
                 if (!state.StowNoted)
                 {
                     state.StowNoted = true;
-                    DebugConsole.NewMessage($"[CWP] {character.Name}：不再需要潛水裝，手上工作告一段落再收進櫃子（原版忙時會直接丟在地上）", Color.LightBlue);
+                    Log.Line($"[CWP] {character.Name}：不再需要潛水裝，手上工作告一段落再收進櫃子（原版忙時會直接丟在地上）", Color.LightBlue);
                 }
                 return false;
             }

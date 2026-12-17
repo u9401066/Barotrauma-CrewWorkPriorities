@@ -50,7 +50,7 @@ namespace CrewWorkPriorities
                 if (enemy == null || enemy.TeamID != character.TeamID || combat.coolDownTimer <= FriendlyRetreatTime) { continue; }
                 if (enemy.AIController is HumanAIController enemyAI && enemyAI.IsMentallyUnstable) { continue; }
                 combat.coolDownTimer = FriendlyRetreatTime;
-                DebugConsole.NewMessage($"[CWP] {character.Name}：被 {enemy.Name} 誤傷，躲開 {FriendlyRetreatTime:0} 秒後回去工作（原版 10 秒）", Color.LightBlue);
+                Log.Line($"[CWP] {character.Name}：被 {enemy.Name} 誤傷，躲開 {FriendlyRetreatTime:0} 秒後回去工作（原版 10 秒）", Color.LightBlue);
             }
         }
 
@@ -352,13 +352,13 @@ namespace CrewWorkPriorities
             if (!outsideRetreat.TryGetValue(character, out var state) || now - state.Last > 10.0)
             {
                 state.Since = now;
-                DebugConsole.NewMessage($"[CWP] {character.Name}：在船外遭 {enemy.DisplayName} 攻擊 → 先回船內（不在水中纏鬥）", Color.LightBlue);
+                Log.Line($"[CWP] {character.Name}：在船外遭 {enemy.DisplayName} 攻擊 → 先回船內（不在水中纏鬥）", Color.LightBlue);
             }
             outsideRetreat[character] = (state.Since, now);
             bool retreat = now - state.Since < OutsideRetreatLimit;
             if (!retreat && state.Last - state.Since < OutsideRetreatLimit)
             {
-                DebugConsole.NewMessage($"[CWP] {character.Name}：{OutsideRetreatLimit:0} 秒還回不了船內 → 就地應戰", Color.Orange);
+                Log.Line($"[CWP] {character.Name}：{OutsideRetreatLimit:0} 秒還回不了船內 → 就地應戰", Color.Orange);
             }
             return retreat;
         }

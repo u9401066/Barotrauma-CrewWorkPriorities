@@ -183,7 +183,7 @@ namespace CrewWorkPriorities
                 return;
             }
             if (On) { Adopt(bot, now); }
-            DebugConsole.NewMessage($"[CWP 掌舵] {why} → {bot.Name}（駕駛 {bot.GetSkillLevel(Tags.HelmSkill):0}）去 {helm.Item.Name} 原地待命", Color.LightBlue);
+            Log.Line($"[CWP 掌舵] {why} → {bot.Name}（駕駛 {bot.GetSkillLevel(Tags.HelmSkill):0}）去 {helm.Item.Name} 原地待命", Color.LightBlue);
             Speech.Say(bot, Talk.Report, Topic.Helm, outside != null ? "有人在船外，我去駕駛台把船穩住。" : "駕駛台沒人，我去把船停穩。", "cwphelm", 120f);
         }
 
@@ -204,7 +204,7 @@ namespace CrewWorkPriorities
             helm.unsentChanges = true;
             holdSet = true;
             // The 2.20 hold's own line comes first: the hold answers the player leaving the helm (or going outside), and it is said.
-            DebugConsole.NewMessage($"[CWP 掌舵] 自動駕駛改為原地待命（{(navigating ? "原本在自動航行，有人在船外先停下" : "原本手動駕駛、沒人在駕駛台")}）", Color.LightBlue);
+            Log.Line($"[CWP 掌舵] 自動駕駛改為原地待命（{(navigating ? "原本在自動航行，有人在船外先停下" : "原本手動駕駛、沒人在駕駛台")}）", Color.LightBlue);
             // 2.22.0: a record of CWP's write for the I5 monitor (not gated: this is the 2.20 hold; said: the line above).
             Actuate.Wrote(helm.Item, "駕駛值班", "自動駕駛改為原地待命", true, now);
         }
@@ -307,7 +307,7 @@ namespace CrewWorkPriorities
             var manager = (helmsman.AIController as HumanAIController)?.ObjectiveManager;
             if (manager != null && watch != null) { manager.Objectives.Remove(watch); }
             if (line != null) { Speech.Say(helmsman, Talk.Chatter, Topic.Helm, line, "cwphelmoff", 60f); }
-            if (reason != null) { DebugConsole.NewMessage($"[CWP 掌舵] {helmsman.Name} 離開駕駛台：{reason}", Color.LightGreen); }
+            if (reason != null) { Log.Line($"[CWP 掌舵] {helmsman.Name} 離開駕駛台：{reason}", Color.LightGreen); }
             helmsman = null;
             watch = null;
             lastNote = null;
@@ -317,7 +317,7 @@ namespace CrewWorkPriorities
         {
             if (text == lastNote) { return; }
             lastNote = text;
-            DebugConsole.NewMessage(text, Color.Orange);
+            Log.Line(text, Color.Orange);
         }
 
         public static string Summary()

@@ -78,7 +78,7 @@ namespace CrewWorkPriorities
                 if (Speech.Say(speaker, Talk.Help, Topic.Medic, $"{p.DisplayName}，你{reason}，到{Room(bed.Hull)}的病床旁邊{ask}。",
                     $"cwpbed{p.ID}{need.Cause?.Identifier}", PlayerHint))
                 {
-                    DebugConsole.NewMessage($"[CWP 病床] {p.Name} 不送病床：是玩家（已用無線電提醒：{reason}）", Color.LightBlue);
+                    Log.Line($"[CWP 病床] {p.Name} 不送病床：是玩家（已用無線電提醒：{reason}）", Color.LightBlue);
                 }
             }
         }

@@ -85,7 +85,7 @@ namespace CrewWorkPriorities
                 if (end == null) { continue; }
                 sorties.Remove(s.Bot);
                 s.Objective.Abandon = true;
-                DebugConsole.NewMessage($"[CWP 增援] {s.Bot.Name} 結束增援：{end}", Color.LightGreen);
+                CrewWorkPriorities.Log.Line($"[CWP 增援] {s.Bot.Name} 結束增援：{end}", Color.LightGreen);
             }
             var mainSub = Submarine.MainSub;
             if (!Settings.Reinforce || Settings.Reinforcements <= 0 || mainSub == null) { return; }
@@ -111,7 +111,7 @@ namespace CrewWorkPriorities
                     if (!noneNoted.TryGetValue(charge, out double laneNoted) || now - laneNoted > 30.0)
                     {
                         noneNoted[charge] = now;
-                        DebugConsole.NewMessage($"[CWP 增援] {charge.Name} {why}，先不派人：{inLane}（lanerescue）", Color.Orange);
+                        CrewWorkPriorities.Log.Line($"[CWP 增援] {charge.Name} {why}，先不派人：{inLane}（lanerescue）", Color.Orange);
                     }
                     continue;
                 }
@@ -121,7 +121,7 @@ namespace CrewWorkPriorities
                     if (!noneNoted.TryGetValue(charge, out double noted) || now - noted > 30.0)
                     {
                         noneNoted[charge] = now;
-                        DebugConsole.NewMessage($"[CWP 增援] {charge.Name} {why}，但派不出人：{none}", Color.Orange);
+                        CrewWorkPriorities.Log.Line($"[CWP 增援] {charge.Name} {why}，但派不出人：{none}", Color.Orange);
                     }
                     continue;
                 }
@@ -136,7 +136,7 @@ namespace CrewWorkPriorities
                     held: () => sorties.TryGetValue(bot, out var s) && s == sortie, lapse: () => sortie.Lapsed = true,
                     working: () => Executor.Alive(escortOf, objective));
                 float meters = Vector2.Distance(bot.WorldPosition, charge.WorldPosition) / 100f;
-                DebugConsole.NewMessage($"[CWP 增援] {charge.Name} {why} → 派 {bot.Name} 帶武器出艙（{meters:0} 公尺，武器 {bot.GetSkillLevel(Tags.WeaponsSkill):0}）", Color.Orange);
+                CrewWorkPriorities.Log.Line($"[CWP 增援] {charge.Name} {why} → 派 {bot.Name} 帶武器出艙（{meters:0} 公尺，武器 {bot.GetSkillLevel(Tags.WeaponsSkill):0}）", Color.Orange);
                 if (caller != null && caller.IsBot)
                 {
                     Speech.Say(caller, Talk.Alert, Topic.Escort, charge.IsIncapacitated

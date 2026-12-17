@@ -55,7 +55,7 @@ namespace CrewWorkPriorities
             var by = door.lastUser;
             if (by != null && !by.IsBot) { return false; }
             string who = by == null ? "不知道是誰" : $"{by.Name}（在做 {(by.AIController as HumanAIController)?.ObjectiveManager.CurrentObjective?.Identifier.Value ?? "無"}）";
-            DebugConsole.NewMessage($"[CWP 火場] 關門隔火：{Doorways.Label(door)} 關上後又被打開（{who}）→ {DroppedCooldown:0} 秒後再關", Color.Orange);
+            Log.Line($"[CWP 火場] 關門隔火：{Doorways.Label(door)} 關上後又被打開（{who}）→ {DroppedCooldown:0} 秒後再關", Color.Orange);
             return true;
         }
 
@@ -137,7 +137,7 @@ namespace CrewWorkPriorities
                         stillNeeded: () => FireSafety.Containing(shutIn) && door.IsOpen, priority: () => Priority, button: button, fire: true);
                     ai.ObjectiveManager.AddObjective(objective);
                     jobs[door] = new Job { Bot = bot, Objective = objective, Room = hull, Fire = true };
-                    DebugConsole.NewMessage($"[CWP 火場] 關門隔火：{Name(hull)} 的火打不贏、火裡沒人 → {bot.Name} 去關 {Doorways.Label(door)}（按 {button.Name}）", Color.Orange);
+                    Log.Line($"[CWP 火場] 關門隔火：{Name(hull)} 的火打不贏、火裡沒人 → {bot.Name} 去關 {Doorways.Label(door)}（按 {button.Name}）", Color.Orange);
                     Speech.Say(bot, Talk.Report, Topic.Damage, $"{Name(hull)}的火太大了，我去把門關上，讓它缺氧。", "cwpfiredoor", 30f, fresh: true);
                 }
             }
@@ -216,7 +216,7 @@ namespace CrewWorkPriorities
             if (fireNotes.TryGetValue((key, kind), out double last) && now - last < NoteEvery) { return; }
             if (fireNotes.Count > 256) { fireNotes.Clear(); }
             fireNotes[(key, kind)] = now;
-            DebugConsole.NewMessage(text, Color.LightBlue);
+            Log.Line(text, Color.LightBlue);
         }
     }
 }

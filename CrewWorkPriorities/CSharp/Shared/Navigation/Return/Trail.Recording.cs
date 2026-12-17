@@ -31,7 +31,7 @@ namespace CrewWorkPriorities
                     if (guided.Remove(c))
                     {
                         arrivedTotal++;
-                        DebugConsole.NewMessage($"[CWP 回船] {c.Name} 照原路回到船上（{c.CurrentHull.DisplayName.Value}）", Color.LightGreen);
+                        Log.Line($"[CWP 回船] {c.Name} 照原路回到船上（{c.CurrentHull.DisplayName.Value}）", Color.LightGreen);
                         Speech.Say(c, Talk.Report, Topic.Return, "我回到船上了。", $"cwptrailhome{c.ID}", 30f);
                     }
                     continue;

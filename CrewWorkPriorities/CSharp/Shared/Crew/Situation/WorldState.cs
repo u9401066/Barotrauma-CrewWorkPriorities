@@ -112,11 +112,11 @@ namespace CrewWorkPriorities
                 if (combat != null && double.IsNaN(fightStart))
                 {
                     fightStart = Timing.TotalTime;
-                    DebugConsole.NewMessage($"[CWP] 進入戰鬥：{combat}", Color.Orange);
+                    Log.Line($"[CWP] 進入戰鬥：{combat}", Color.Orange);
                 }
                 else if (!double.IsNaN(fightStart) && Timing.TotalTime - lastCombatTime >= CombatQuietLog)
                 {
-                    DebugConsole.NewMessage($"[CWP] 戰鬥結束（歷時 {lastCombatTime - fightStart:0} 秒）", Color.LightGreen);
+                    Log.Line($"[CWP] 戰鬥結束（歷時 {lastCombatTime - fightStart:0} 秒）", Color.LightGreen);
                     fightStart = double.NaN;
                 }
             }
@@ -166,7 +166,7 @@ namespace CrewWorkPriorities
             if (ActingMedic != null) { caregivers.Add(ActingMedic); }
             if (ActingMedic != previous && ActingMedic != null)
             {
-                DebugConsole.NewMessage($"[CWP] 沒有可行動的醫師，由 {ActingMedic.Name}（醫療 {ActingMedic.GetSkillLevel(Tags.MedicalSkill):0}）代理醫師", Color.LightGreen);
+                Log.Line($"[CWP] 沒有可行動的醫師，由 {ActingMedic.Name}（醫療 {ActingMedic.GetSkillLevel(Tags.MedicalSkill):0}）代理醫師", Color.LightGreen);
             }
 
             Refreshed?.Invoke();

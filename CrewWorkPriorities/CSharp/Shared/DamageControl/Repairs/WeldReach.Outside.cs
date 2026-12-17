@@ -117,7 +117,7 @@ namespace CrewWorkPriorities
             RosterSweep.Claim(bot, ErrandSource.OutsideWeld, bot.ID, $"船外焊補@{Storage.HullName(v.Room)}", "WeldReach", WorkClass.Ship, v.Room, trip,
                 held: () => outside == trip, lapse: () => outsideLapsed = true);
             string room = Storage.HullName(v.Room);
-            DebugConsole.NewMessage($"[CWP 船外焊補] {bot.Name} → {room} 的破洞（離地板 {v.GapUp:0}px，從裡面搆不到）：穿潛水衣從船外焊", Color.Orange);
+            Log.Line($"[CWP 船外焊補] {bot.Name} → {room} 的破洞（離地板 {v.GapUp:0}px，從裡面搆不到）：穿潛水衣從船外焊", Color.Orange);
             Speech.Say(bot, Talk.Report, Topic.Damage, $"{room}的破洞從裡面搆不到，我穿潛水衣從船外焊。", $"cwpoutsideweld{v.Room.ID}", 120f, crew: true);
             return true;
         }

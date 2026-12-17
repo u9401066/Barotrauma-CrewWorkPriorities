@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 整合（2.22.2）：Neurotrauma 的偵測資料（套件名稱、工坊 ID）。轉接的程式在 CSharp/Shared/Integrations/Neurotrauma；開關 <Integrations neurotrauma>。 -->
+<Integration key="neurotrauma" name="Neurotrauma" packages="Neurotrauma CS,Neurotrauma" workshop="3744761298" owns="" />

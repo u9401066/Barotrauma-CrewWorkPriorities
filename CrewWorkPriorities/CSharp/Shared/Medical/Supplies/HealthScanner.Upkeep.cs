@@ -151,7 +151,7 @@ namespace CrewWorkPriorities
             string who = WorldState.IsCaregiver(bot) ? "（醫官）" : Speech.IsJob(bot, "assistant") ? "（助手）" : "";
             string what = scanner.GetRootInventoryOwner() == bot ? $"{bot.Name} 自己的 {scanner.Name}" : $"備用 {scanner.Name} @ {Where(scanner)}";
             string state = spent == null ? "沒有電池" : $"電池剩 {spent.ConditionPercentage:0}%";
-            DebugConsole.NewMessage($"[CWP 掃描器] {what} {state} → {bot.Name}{who} 去{(spent == null ? "裝一顆" : "換一顆")}充飽的{(spent != null ? "，舊的拿去充電" : "")}{(carriesFresh ? "（身上就有）" : "")}", Color.LightBlue);
+            Log.Line($"[CWP 掃描器] {what} {state} → {bot.Name}{who} 去{(spent == null ? "裝一顆" : "換一顆")}充飽的{(spent != null ? "，舊的拿去充電" : "")}{(carriesFresh ? "（身上就有）" : "")}", Color.LightBlue);
         }
 
         private static string Where(Item item)
@@ -179,7 +179,7 @@ namespace CrewWorkPriorities
             int slots = docks.Sum(d => d.GetComponent<ItemContainer>()?.Capacity ?? 0);
             string best = fullest == null ? "船上沒有別的電池" : $"最滿的是 {fullest.Name} {fullest.ConditionPercentage:0}% @ {Where(fullest)}";
             string dock = docks.Count == 0 ? "船上沒有能用的充電座（沒電或沒有）" : $"充電座 {docks.Count} 個、放著 {held}/{slots} 顆 → 等充電";
-            DebugConsole.NewMessage($"[CWP 掃描器] 船上沒有充飽的電池可以裝進 {scanner.Name} @ {(scanner.GetRootInventoryOwner() is Character c ? c.Name : Where(scanner))}：{best}；{dock}（10 分鐘內不再說）", Color.Orange);
+            Log.Line($"[CWP 掃描器] 船上沒有充飽的電池可以裝進 {scanner.Name} @ {(scanner.GetRootInventoryOwner() is Character c ? c.Name : Where(scanner))}：{best}；{dock}（10 分鐘內不再說）", Color.Orange);
         }
 
         /// <summary>
@@ -221,7 +221,7 @@ namespace CrewWorkPriorities
                 }
                 string state = spent == null ? "沒有電池" : $"剩 {spent.ConditionPercentage:0}%";
                 string why = !bot ? "（玩家）" : busy != null ? $"（醫官在忙：{busy}）" : $"（等了 {waiting:0} 秒沒人換）";
-                DebugConsole.NewMessage($"[CWP 掃描器] {c.Name}{why} 的 {scanner.Name} {state} → 請有空的人（助手優先）送充飽的電池過去，到了原地裝上", Color.LightBlue);
+                Log.Line($"[CWP 掃描器] {c.Name}{why} 的 {scanner.Name} {state} → 請有空的人（助手優先）送充飽的電池過去，到了原地裝上", Color.LightBlue);
             }
         }
 
@@ -293,7 +293,7 @@ namespace CrewWorkPriorities
             }
             installed++;
             flat.Remove(scanner);
-            DebugConsole.NewMessage($"[CWP 掃描器] {c.Name}{(bot ? "" : "（玩家）")} 的 {scanner.Name} 原地裝上 {fresh.Name}（{fresh.ConditionPercentage:0}%）" +
+            Log.Line($"[CWP 掃描器] {c.Name}{(bot ? "" : "（玩家）")} 的 {scanner.Name} 原地裝上 {fresh.Name}（{fresh.ConditionPercentage:0}%）" +
                 $"{(spent == null ? "，原本是空的" : $"，換下的剩 {before:0}%")}{(Teamwork.Delivered(fresh, c) ? "（別人送來的）" : "")}", Color.LightGreen);
             if (spent != null && bot && Busy(c) == null && spent.GetRootInventoryOwner() == c) { Empties.Stow(c, spent); }
             return true;

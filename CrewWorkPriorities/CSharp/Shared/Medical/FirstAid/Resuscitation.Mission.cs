@@ -68,7 +68,7 @@ namespace CrewWorkPriorities
             var missing = take.Where(t => t.Aboard == 0).Select(t => t.Name).ToList();
             string names = take.Count > 0 ? string.Join("、", take.Select(t => t.Name)) : "急救用品";
             var speaker = Speech.Anyone(WorldState.IsCaregiver, c => Config.IsManagedBot(c) && HomeScope.IsAtHome(c));
-            DebugConsole.NewMessage($"[CWP 急救] 任務「{Patients.Name(mission)}」要把人活著帶回來{(player != null ? $"，{player.Name} 出去了" : "")} → 帶 {names}；找到人先就地處理（CPR、止血、輸血）再拖回船" +
+            CrewWorkPriorities.Log.Line($"[CWP 急救] 任務「{Patients.Name(mission)}」要把人活著帶回來{(player != null ? $"，{player.Name} 出去了" : "")} → 帶 {names}；找到人先就地處理（CPR、止血、輸血）再拖回船" +
                 $"｜船上：{(have.Count > 0 ? string.Join("、", have) : "沒有認得的急救用品")}{(missing.Count > 0 ? $"｜缺：{string.Join("、", missing)}" : "")}" +
                 $"{(speaker != null ? $"｜{speaker.Name} 說" : "")}", missing.Count > 0 ? Color.Orange : Color.LightGreen);
             if (speaker == null) { return; }

@@ -120,7 +120,7 @@ namespace CrewWorkPriorities
             {
                 if (limited || room.Notable)
                 {
-                    DebugConsole.NewMessage($"[CWP 損管] {head}：補洞 {who}（這間最多 {room.Cap} 人{(room.Occupied > 0 ? $"，被下命令的 {room.Occupied} 人也算" : "")}）" +
+                    Log.Line($"[CWP 損管] {head}：補洞 {who}（這間最多 {room.Cap} 人{(room.Occupied > 0 ? $"，被下命令的 {room.Occupied} 人也算" : "")}）" +
                         $"{(waiting.Count > 0 ? $"｜排隊或先做別的：{string.Join("、", waiting.Take(5).Select(c => c.Name))}" : "")}", Color.LightBlue);
                     room.Notable = true;
                 }
@@ -132,7 +132,7 @@ namespace CrewWorkPriorities
                 string why = WorldState.Boarded ? "船上有入侵者" : WorldState.InCombat ? "戰鬥中" : $"還有更急的（{DamageControl.Seconds(other)}）";
                 // 2.22.0 <ShipFixes ballastsinking>: the line names the clock it used (12-10 printed the crush clock as "loses its buoyancy").
                 string clock = Fixes.BallastSinking.On ? RiskWords() : $"全船 {DamageControl.Seconds(DamageControl.HullClock)}後才失去浮力";
-                DebugConsole.NewMessage($"[CWP 損管] {head}：{clock}、{why} → 先不派人補", Color.LightBlue);
+                Log.Line($"[CWP 損管] {head}：{clock}、{why} → 先不派人補", Color.LightBlue);
                 return;
             }
             held++;
@@ -148,14 +148,14 @@ namespace CrewWorkPriorities
                 _ => $"只影響浮力，先不補{(cover.Length > 0 ? $"（{cover}）" : "")}"
             };
             if (pressed) { what = $"{(room.Overdue ? $"已經等了 {Settings.MaxWait:0} 秒" : $"{DamageControl.Seconds(room.Clock)}內會失去")}，但沒有帶武器的人能去補 → 沒帶武器的還是不派，用無線電求援｜{what}"; }
-            DebugConsole.NewMessage($"[CWP 損管] {head}：{where} {enemies} → {what}", room.Access == Access.LastResort ? Color.Red : Color.Orange);
+            Log.Line($"[CWP 損管] {head}：{where} {enemies} → {what}", room.Access == Access.LastResort ? Color.Red : Color.Orange);
             foreach (var w in waiting.Take(Math.Max(room.Cap, 2)))
             {
                 if (barredSaid.TryGetValue((w, room.Hull), out double said) && now - said < 20.0) { continue; }
                 if (barredSaid.Count > 256) { barredSaid.Clear(); }
                 barredSaid[(w, room.Hull)] = now;
                 turnedAway++;
-                DebugConsole.NewMessage($"[CWP 損管] {w.Name} 不派去 {name}：{where} {enemies}（{(armed.Contains(w) ? "有武器，但這間現在不派更多人" : "沒帶武器")}）→ {what}", Color.Orange);
+                Log.Line($"[CWP 損管] {w.Name} 不派去 {name}：{where} {enemies}（{(armed.Contains(w) ? "有武器，但這間現在不派更多人" : "沒帶武器")}）→ {what}", Color.Orange);
             }
         }
 

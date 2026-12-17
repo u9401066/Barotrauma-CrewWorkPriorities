@@ -197,6 +197,6 @@ namespace CrewWorkPriorities
             string.Join("、", items.GroupBy(i => i.Name).Select(g => g.Count() > 1 ? $"{g.Key} ×{g.Count()}" : g.Key));
 
         /// <summary>One "[CWP 哨站]" line (once per change, never per second).</summary>
-        private static void Log(string text, Color color) => DebugConsole.NewMessage($"[CWP 哨站] {text}", color);
+        private static void Log(string text, Color color) => CrewWorkPriorities.Log.Line($"[CWP 哨站] {text}", color);
     }
 }

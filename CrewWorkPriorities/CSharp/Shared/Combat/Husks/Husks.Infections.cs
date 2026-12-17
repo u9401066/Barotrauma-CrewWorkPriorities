@@ -69,7 +69,7 @@ namespace CrewWorkPriorities
                     if (s.Band >= 0)
                     {
                         if (Settings.Announce) { Say(Reporter(c), Talk.Report, $"{c.Name} 的寄生蟲已經清除了。", $"cwpinfectclear{c.ID}", 30f); }
-                        DebugConsole.NewMessage($"[CWP] 寄生蟲：{c.Name} 已清除", Color.LightGreen);
+                        Log.Line($"[CWP] 寄生蟲：{c.Name} 已清除", Color.LightGreen);
                     }
                     continue;
                 }
@@ -101,7 +101,7 @@ namespace CrewWorkPriorities
                 text += WorldState.IsCaregiver(reporter) ? " 先退出戰鬥、別再近戰，到我這裡治療。" : " 先退出戰鬥、別再近戰，快找醫生。";
             }
             string cure = CureLine(patient, reporter, s);
-            DebugConsole.NewMessage($"[CWP] 寄生蟲：{patient.Name} {s.Strength:0}%（每秒 +{Math.Max(0f, s.Rate):0.0}）→ {cure}", Color.Orange);
+            Log.Line($"[CWP] 寄生蟲：{patient.Name} {s.Strength:0}%（每秒 +{Math.Max(0f, s.Rate):0.0}）→ {cure}", Color.Orange);
             if (!Settings.Announce || reporter == null) { return; }
             Say(reporter, Talk.Alert, text, $"cwpinfect{patient.ID}", 10f);
             Say(reporter, Talk.Alert, cure, $"cwpinfectcure{patient.ID}", 10f, 2f);
@@ -131,7 +131,7 @@ namespace CrewWorkPriorities
             string text = s.Strength >= s.Transform
                 ? $"{c.Name} 死了，寄生蟲 {s.Strength:0}%，遺體會屍變成畫皮！大家離遠一點，用槍處理，別去搜屍。"
                 : $"{c.Name} 死了，體內有畫皮寄生蟲（{s.Strength:0}%），遺體可能屍變，先別靠近。";
-            DebugConsole.NewMessage($"[CWP] 寄生蟲：{text}", Color.OrangeRed);
+            Log.Line($"[CWP] 寄生蟲：{text}", Color.OrangeRed);
             if (Settings.Announce) { Say(Reporter(null), Talk.Alert, text, $"cwpinfectdead{c.ID}", 60f); }
         }
     }

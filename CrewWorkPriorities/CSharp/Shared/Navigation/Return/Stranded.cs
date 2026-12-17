@@ -64,7 +64,7 @@ namespace CrewWorkPriorities
             if (findSafety.currentSafeHull != null && !findSafety.cannotFindSafeHull && findSafety.SubObjectives.Any()) { return; }
             retry[bot] = now + Retry;
             manager.AddObjective(new AIObjectiveComeAboard(bot, manager));
-            DebugConsole.NewMessage($"[CWP 回船] {bot.Name} 在船外 {now - since:0} 秒、找不到「安全」的房間 → 直接回主艦（有水或有敵人的房間也比待在海裡好）", Color.LightBlue);
+            Log.Line($"[CWP 回船] {bot.Name} 在船外 {now - since:0} 秒、找不到「安全」的房間 → 直接回主艦（有水或有敵人的房間也比待在海裡好）", Color.LightBlue);
             Speech.Say(bot, Talk.Report, Topic.Return, "我在外面太久了，先回船上。", "cwpstranded", 120f);
         }
 
@@ -124,7 +124,7 @@ namespace CrewWorkPriorities
             if (manager == null || bot == null || bot.IsDead || manager.Objectives.Any(o => o is AIObjectiveComeAboard)) { return false; }
             retry[bot] = Timing.TotalTime + Retry;
             manager.AddObjective(new AIObjectiveComeAboard(bot, manager));
-            DebugConsole.NewMessage($"[CWP 回船] {bot.Name} {why} → 回主艦", Color.LightBlue);
+            Log.Line($"[CWP 回船] {bot.Name} {why} → 回主艦", Color.LightBlue);
             Speech.Say(bot, Talk.Report, Topic.Return, say, $"cwpsitehome{bot.ID}", 60f);
             return true;
         }

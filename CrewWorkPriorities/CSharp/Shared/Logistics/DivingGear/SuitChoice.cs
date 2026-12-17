@@ -173,7 +173,7 @@ namespace CrewWorkPriorities
                 : last.GetRootInventoryOwner() is Character owner && owner != bot ? $"｜上一個 {Where(last)} 被 {owner.Name} 拿走"
                 : find.getDivingGear?.ignoredItems.Contains(last) == true ? $"｜上一個 {Where(last)} 走不到（原版放棄：路上有不安全的房間或沒有路）"
                 : $"｜換掉上一個 {Where(last)}（{CostText(bot, last)}；這件 {CostText(bot, target)}）";
-            DebugConsole.NewMessage($"[CWP 潛水裝] {bot.Name}：拿 {target.Name}（{Where(target)}，直線約 {walk / 100f:0} 公尺，氧氣 {Air(target):0}%）{(nearer.Count == 0 ? "" : $"｜比較近但沒拿：{string.Join("；", nearer)}")}{dropped}", Color.LightBlue);
+            Log.Line($"[CWP 潛水裝] {bot.Name}：拿 {target.Name}（{Where(target)}，直線約 {walk / 100f:0} 公尺，氧氣 {Air(target):0}%）{(nearer.Count == 0 ? "" : $"｜比較近但沒拿：{string.Join("；", nearer)}")}{dropped}", Color.LightBlue);
         }
 
         private static string Where(Item item) => $"{item.Name}@{Storage.HullName((item.RootContainer ?? item).CurrentHull)}";

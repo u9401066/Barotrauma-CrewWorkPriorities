@@ -92,7 +92,7 @@ namespace CrewWorkPriorities
             if (p == null || (opNotes.TryGetValue(p, out var last) && last == why)) { return; }
             if (opNotes.Count > 128) { opNotes.Clear(); }
             opNotes[p] = why;
-            DebugConsole.NewMessage($"[CWP 手術] {p.Name} 不開刀：{why}", Color.LightBlue);
+            Log.Line($"[CWP 手術] {p.Name} 不開刀：{why}", Color.LightBlue);
         }
 
         /// <summary>The test harness: the last reason logged for not operating on this patient (null: none).</summary>
@@ -265,7 +265,7 @@ namespace CrewWorkPriorities
             ForgetNoOperation(p);
             var rules = MedicalKnowledge.SurgeryRules;
             bool kit = Settings.Kit && RescueGate.Reachable(rules.Kit, m);
-            DebugConsole.NewMessage($"[CWP 手術] {m.Name} 替 {p.Name} 開刀：{plan.Names}（醫療 {NtBridge.SurgerySkill(m):0}；{(kit ? "手術包" : "實體器械")}；" +
+            Log.Line($"[CWP 手術] {m.Name} 替 {p.Name} 開刀：{plan.Names}（醫療 {NtBridge.SurgerySkill(m):0}；{(kit ? "手術包" : "實體器械")}；" +
                 $"{ItemName(rules.Close)} {RescueGate.ReachableCount(rules.Close, m)} 條；{(inPlace ? $"就地（昏迷 {MedicalKnowledge.Strongest(p, Unconsciousness):0.0}）" : "在病床旁")}" +
                 $"{(plan.Skipped.Count > 0 ? $"；不做：{string.Join("、", plan.Skipped)}" : "")}）", Color.LightGreen);
             Speech.Say(m, Talk.Report, Topic.Medic, $"開始替{p.DisplayName}開刀：{string.Join("、", plan.Ops.Select(o => o.Name).Distinct())}。", $"cwpopstart{p.ID}", 120f, fresh: true);
@@ -301,7 +301,7 @@ namespace CrewWorkPriorities
                     : now - op.Started > 120.0 && (double.IsNaN(op.LastActed) || now - op.LastActed > 30.0) ? "醫官一直在忙別的" : null;
                 if (gone != null)
                 {
-                    DebugConsole.NewMessage($"[CWP 手術] {op.Surgeon?.Name ?? "?"} 沒有替 {p.Name} 開刀：{gone}（還沒下刀）", Color.Orange);
+                    Log.Line($"[CWP 手術] {op.Surgeon?.Name ?? "?"} 沒有替 {p.Name} 開刀：{gone}（還沒下刀）", Color.Orange);
                     Finish(op, gone);
                     opCooldowns[p] = now + 30.0;
                     return;
@@ -337,7 +337,7 @@ namespace CrewWorkPriorities
             {
                 if (now - op.HelpSaid < 60.0) { return; }
                 op.HelpSaid = now;
-                DebugConsole.NewMessage($"[CWP 手術] {p.Name} 開刀開到一半，沒有人能縫合（要醫療 {rules.CloseSkill:0} 和{ItemName(rules.Close)}）→ 用無線電求助", Color.Red);
+                Log.Line($"[CWP 手術] {p.Name} 開刀開到一半，沒有人能縫合（要醫療 {rules.CloseSkill:0} 和{ItemName(rules.Close)}）→ 用無線電求助", Color.Red);
                 var speaker = Character.CharacterList.Where(c => Config.IsManagedBot(c) && !c.IsIncapacitated && c != p).OrderBy(c => Vector2.DistanceSquared(c.WorldPosition, p.WorldPosition)).FirstOrDefault();
                 if (speaker != null) { Speech.Say(speaker, Talk.Help, Topic.Medic, $"{p.DisplayName}開刀開到一半沒人縫，需要有人帶{ItemName(rules.Close)}過去！", $"cwpophelp{p.ID}", 60f); }
                 return;
@@ -355,7 +355,7 @@ namespace CrewWorkPriorities
             op.Objective = new AIObjectiveOperate(closer, manager, op);
             manager.AddObjective(op.Objective);
             opClosedUp++;
-            DebugConsole.NewMessage($"[CWP 手術] {p.Name} 開刀開到一半（{why}）→ {closer.Name} 去縫合", Color.Orange);
+            Log.Line($"[CWP 手術] {p.Name} 開刀開到一半（{why}）→ {closer.Name} 去縫合", Color.Orange);
             Speech.Say(closer, Talk.Report, Topic.Medic, $"{p.DisplayName}開刀開到一半，我來縫合。", $"cwpopclose{p.ID}", 60f, fresh: true);
         }
 

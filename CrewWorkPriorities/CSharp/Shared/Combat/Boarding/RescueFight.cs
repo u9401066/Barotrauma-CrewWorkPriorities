@@ -30,7 +30,7 @@ namespace CrewWorkPriorities
                 if (noted.Add((bot, enemy)))
                 {
                     string room = RoomOf(enemy)?.DisplayName?.Value ?? "?";
-                    DebugConsole.NewMessage($"[CWP 救援戰] {bot.Name}：{enemy.DisplayName} 在 {patient.Name} 身邊（{room}）→ 先清除入侵者，再讓人進去救", Color.Orange);
+                    Log.Line($"[CWP 救援戰] {bot.Name}：{enemy.DisplayName} 在 {patient.Name} 身邊（{room}）→ 先清除入侵者，再讓人進去救", Color.Orange);
                     Speech.Say(bot, Talk.Alert, Topic.Rescue, $"{enemy.DisplayName}在{patient.DisplayName}旁邊（{room}），先把它清掉再進去救人！", $"cwprescuefight{enemy.ID}", 60f, crew: true);
                 }
                 return true;

@@ -36,9 +36,13 @@ namespace CrewWorkPriorities
                 // 2.22.0: the ship's domains: the ledger from this second's clocks, then the needs and the reports; before the
                 // board's tick, which may read them. Only decisions and records, like the rest of Refresh.
                 DomainHost.Tick();
+                // 2.22.2: the incident book (L1) from its sources' signals, after the domains and before the board reads it.
+                IncidentBook.Tick();
                 // 2.21.0: the work board's decisions last, so they read this second's damage-control jobs, fire teams and seal
                 // guard. Only decisions: Refresh can run inside vanilla's target loops; the board applies them in Heartbeat.
                 WorkBoard.Compute();
+                // 2.22.2: the actuator watches the leases it runs (done, unreachable, stalled, revoked, too dangerous).
+                Actuator.Watch(Barotrauma.Timing.TotalTime);
                 // 2.21.1: the outcome monitors (read-only), after every decision of this second.
                 Outcomes.Tick();
             };
@@ -58,6 +62,9 @@ namespace CrewWorkPriorities
             TakeGate.InDeconBin = DeconBins.Holds;
             // A known sub repair that can't be worked on now (waiting for the pumps, shut in for a fire) doesn't hold the station's.
             HomeScope.RepairWorkable = i => !DamageControl.WaitsForPumps(i) && !FireSafety.ShutIn(i.CurrentHull);
+            // 2.22.2: the failure memory keeps a bot off a task it just failed (K4); the enemy vessel's signals (K3).
+            Leases.Blocked = FailMemory.Blocked;
+            IncidentBook.Sources = EnemyVessel.Feed;
             Awareness.CareThreshold = c => Patients.CareThreshold(null, null, c);
             // Neurotrauma's serious signs too: an organ failing at full vitality is a patient the crew should know about.
             Awareness.NeedsCare = c => MedicalKnowledge.NeedsCare(c) || Triage.Serious(c);

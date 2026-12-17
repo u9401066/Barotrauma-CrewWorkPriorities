@@ -9,7 +9,8 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// The switches of the 2.21.3 behaviour fixes: one settings element per area (&lt;HandoverFixes&gt;, &lt;DamageFixes&gt;,
-    /// &lt;KnowingFixes&gt;, &lt;CareFixes&gt;, &lt;MindFixes&gt;, &lt;StationFixes&gt;, &lt;CombatFixes&gt;, &lt;GearFixes&gt;; 2.22.0: &lt;ShipFixes&gt;), each attribute a switch whose safe default is
+    /// &lt;KnowingFixes&gt;, &lt;CareFixes&gt;, &lt;MindFixes&gt;, &lt;StationFixes&gt;, &lt;CombatFixes&gt;, &lt;GearFixes&gt;; 2.22.0: &lt;ShipFixes&gt;; 2.22.1: &lt;HomeFixes&gt;;
+    /// 2.22.2: &lt;BoardFixes&gt;, &lt;ActuatorFixes&gt;, &lt;RuntimeFixes&gt;, &lt;SafetyFixes&gt;, &lt;IncidentFixes&gt;, &lt;Integrations&gt;), each attribute a switch whose safe default is
     /// the fix on and whose "false" is 2.21.0. cwp_board legacy turns every one off for the round (<see cref="LegacyRound"/>),
     /// together with the board, which with the rest of cwp_board legacy is 2.20.7. The round-start line lists them all.
     /// </summary>
@@ -28,6 +29,11 @@ namespace CrewWorkPriorities
             public readonly bool Default;
             /// <summary>The value read from priorities.xml.</summary>
             public bool Value;
+            /// <summary>
+            /// 2.22.2: a cwp_board legacy round leaves it as set (&lt;SafetyFixes&gt;: it protects the save and changes nothing
+            /// the crew does; usersettings: a legacy round turns behaviour off, not the host's own values).
+            /// </summary>
+            public bool KeepInLegacy;
 
             /// <summary>Builds a switch at its default.</summary>
             public Switch(string section, string attr, bool defaultValue, string words)
@@ -39,8 +45,8 @@ namespace CrewWorkPriorities
                 Words = words ?? "";
             }
 
-            /// <summary>The fix is in force: switched on in priorities.xml and not a cwp_board legacy round.</summary>
-            public bool On => Value && !LegacyRound;
+            /// <summary>The fix is in force: switched on in priorities.xml and not a cwp_board legacy round (unless <see cref="KeepInLegacy"/>).</summary>
+            public bool On => Value && (!LegacyRound || KeepInLegacy);
         }
 
         /// <summary>A number of an area's element (a fix's parameter; the fix's own switch decides whether it is used).</summary>
@@ -72,7 +78,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The settings elements of the fixes, one per area, in the order the round-start line lists them.</summary>
-        public static readonly string[] Sections = { "HandoverFixes", "DamageFixes", "KnowingFixes", "CareFixes", "MindFixes", "StationFixes", "CombatFixes", "GearFixes", "ShipFixes", "HomeFixes" };
+        public static readonly string[] Sections = { "HandoverFixes", "DamageFixes", "KnowingFixes", "CareFixes", "MindFixes", "StationFixes", "CombatFixes", "GearFixes", "ShipFixes", "HomeFixes",
+            // 2.22.2 (SPEC-2.22.2-ADDENDUM §14, C18): after HomeFixes.
+            "BoardFixes", "ActuatorFixes", "RuntimeFixes", "SafetyFixes", "IncidentFixes", "Integrations" };
 
         /// <summary>Every switch, in declaration order (filled by the parts' static fields; no initializer: see <see cref="Add"/>).</summary>
         private static List<Switch> switches;
@@ -103,6 +111,12 @@ namespace CrewWorkPriorities
                 new SettingsSection("GearFixes", r => Read(r, "GearFixes")),
                 new SettingsSection("ShipFixes", r => Read(r, "ShipFixes")),
                 new SettingsSection("HomeFixes", r => Read(r, "HomeFixes")),
+                new SettingsSection("BoardFixes", r => Read(r, "BoardFixes")),
+                new SettingsSection("ActuatorFixes", r => Read(r, "ActuatorFixes")),
+                new SettingsSection("RuntimeFixes", r => Read(r, "RuntimeFixes")),
+                new SettingsSection("SafetyFixes", r => Read(r, "SafetyFixes")),
+                new SettingsSection("IncidentFixes", r => Read(r, "IncidentFixes")),
+                new SettingsSection("Integrations", r => Read(r, "Integrations")),
             },
         };
 
@@ -114,6 +128,14 @@ namespace CrewWorkPriorities
         {
             var s = new Switch(section, attr, defaultValue, words);
             (switches ??= new List<Switch>()).Add(s);
+            return s;
+        }
+
+        /// <summary>Registers a switch that a cwp_board legacy round leaves as set (2.22.2: &lt;SafetyFixes&gt;, usersettings), like <see cref="Add"/>.</summary>
+        private static Switch AddKept(string section, string attr, bool defaultValue, string words)
+        {
+            var s = Add(section, attr, defaultValue, words);
+            s.KeepInLegacy = true;
             return s;
         }
 
@@ -139,7 +161,12 @@ namespace CrewWorkPriorities
         /// </summary>
         public static string Describe()
         {
-            if (LegacyRound) { return "2.21.3 修正：本回合 legacy，全關"; }
+            if (LegacyRound)
+            {
+                // 2.22.2: the switches a legacy round leaves as set (mod safety, the host's own settings file) are named.
+                var kept = All.Where(s => s.KeepInLegacy && s.Value).Select(s => s.Words).ToList();
+                return kept.Count == 0 ? "2.21.3 修正：本回合 legacy，全關" : $"2.21.3 修正：本回合 legacy，全關（照開：{string.Join("、", kept)}）";
+            }
             var sb = new StringBuilder("2.21.3 修正：");
             bool firstArea = true;
             foreach (string section in Sections)
@@ -168,6 +195,12 @@ namespace CrewWorkPriorities
             "GearFixes" => "戰備換裝",
             "ShipFixes" => "船況（2.22）",
             "HomeFixes" => "母港（2.22.1）",
+            "BoardFixes" => "工作板經濟（2.22.2）",
+            "ActuatorFixes" => "執行器（2.22.2）",
+            "RuntimeFixes" => "執行期（2.22.2）",
+            "SafetyFixes" => "模組安全（2.22.2）",
+            "IncidentFixes" => "事故（2.22.2）",
+            "Integrations" => "整合（2.22.2）",
             _ => section,
         };
     }

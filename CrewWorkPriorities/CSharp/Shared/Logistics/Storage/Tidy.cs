@@ -111,7 +111,7 @@ namespace CrewWorkPriorities
                 if (__instance.Owner is not Character owner || owner == user || !owner.IsBot) { return; }
                 Give(item, owner);
             }
-            catch (Exception e) { DebugConsole.NewMessage($"[CWP] Tidy.GivenPostfix 錯誤：{e.Message}", Color.Red); }
+            catch (Exception e) { Log.Line($"[CWP] Tidy.GivenPostfix 錯誤：{e.Message}", Color.Red); }
         }
 
         private static State Get(Character character)
@@ -186,7 +186,7 @@ namespace CrewWorkPriorities
                     if (toEmpties.Count > 512) { toEmpties.Clear(); }
                     toEmpties[item] = now + EmptiesHold;
                     CarryLedger.NoteReturn(character, item, now);
-                    DebugConsole.NewMessage($"[CWP 攜帶] {character.Name}：{item.Name} 是空的或用完的 → 交給空罐處理（充、回收或空罐箱）", Color.LightBlue);
+                    Log.Line($"[CWP 攜帶] {character.Name}：{item.Name} 是空的或用完的 → 交給空罐處理（充、回收或空罐箱）", Color.LightBlue);
                     return true;
                 }
                 if (!Storage.Settings.Homes)
@@ -202,7 +202,7 @@ namespace CrewWorkPriorities
                 {
                     // Nowhere at all at this place: the whole kind waits, with the real reason.
                     noPlace[(item.Prefab, here)] = now + FailCooldown;
-                    DebugConsole.NewMessage($"[CWP] {character.Name} 收不好 {item.Name}（{Storage.HomeReason(item)}）→ {FailCooldown / 60:0} 分鐘內{HomeScope.PlaceName(here)}的這種東西都不再試", Color.Orange);
+                    Log.Line($"[CWP] {character.Name} 收不好 {item.Name}（{Storage.HomeReason(item)}）→ {FailCooldown / 60:0} 分鐘內{HomeScope.PlaceName(here)}的這種東西都不再試", Color.Orange);
                     continue;
                 }
                 var move = new AIObjectiveMoveItem(character, item, manager, null, target)
@@ -237,7 +237,7 @@ namespace CrewWorkPriorities
             var state = Get(character);
             if (now < state.FullNoted + FullNoteInterval) { return; }
             state.FullNoted = now;
-            DebugConsole.NewMessage($"[CWP] {character.Name} 背包滿了，先不去拿 {entry.Key}（身上的東西都用得到）", Color.Orange);
+            Log.Line($"[CWP] {character.Name} 背包滿了，先不去拿 {entry.Key}（身上的東西都用得到）", Color.Orange);
             Speech.Say(character, Talk.Chatter, Topic.Tidy, $"背包滿了，{entry.Label}先不拿。", "cwpbagfull", 600f);
         }
     }

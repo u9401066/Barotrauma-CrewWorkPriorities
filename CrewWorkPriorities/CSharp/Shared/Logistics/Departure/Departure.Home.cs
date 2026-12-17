@@ -138,7 +138,7 @@ namespace CrewWorkPriorities
             alongTried.Clear();
             pickups.Clear();
             var inStation = Character.CharacterList.Where(c => c.IsHuman && c.OnOurTeam() && !c.IsDead && !c.Removed && HomeScope.InStation(c)).ToList();
-            DebugConsole.NewMessage($"[CWP 哨站] {player?.Name} 在導航台待了 {HomeScope.Settings.RecallDwell:0} 秒 → 要開船了：哨站的一般工作停下，" +
+            Log.Line($"[CWP 哨站] {player?.Name} 在導航台待了 {HomeScope.Settings.RecallDwell:0} 秒 → 要開船了：哨站的一般工作停下，" +
                 $"在哨站的人回船（{(inStation.Count > 0 ? Names(inStation) : "沒有人")}；救命的工作最多再做 {CriticalGrace:0} 秒）", Color.Orange);
             if (inStation.Count > 0)
             {
@@ -158,7 +158,7 @@ namespace CrewWorkPriorities
             }
             recallJobs.Clear();
             var left = Character.CharacterList.Where(c => c.IsHuman && c.OnOurTeam() && !c.IsDead && !c.Removed && HomeScope.InStation(c)).ToList();
-            DebugConsole.NewMessage($"[CWP 哨站] 出航召回結束：{why}{(left.Count > 0 ? $"｜還在哨站：{Names(left)}" : "")}" +
+            Log.Line($"[CWP 哨站] 出航召回結束：{why}{(left.Count > 0 ? $"｜還在哨站：{Names(left)}" : "")}" +
                 (why.StartsWith("離港", StringComparison.Ordinal) ? (left.Count > 0 ? "（只顧維生）" : "") : "｜哨站的工作照常"), Color.LightGreen);
             staying.Clear();
         }
@@ -192,7 +192,7 @@ namespace CrewWorkPriorities
                     if (job.Job is AIObjectiveGoAboard failed && failed.Failure != null)
                     {
                         failedUntil[c] = now + FailedWait;
-                        DebugConsole.NewMessage($"[CWP 哨站] {c.Name} 回船：{failed.Failure}（{FailedWait:0} 秒後再叫）", Color.Orange);
+                        Log.Line($"[CWP 哨站] {c.Name} 回船：{failed.Failure}（{FailedWait:0} 秒後再叫）", Color.Orange);
                         continue;
                     }
                 }
@@ -201,7 +201,7 @@ namespace CrewWorkPriorities
                 {
                     if (staying.Add(c))
                     {
-                        DebugConsole.NewMessage($"[CWP 哨站] {c.Name} 在站裡{what}，完成後上船", Color.LightBlue);
+                        Log.Line($"[CWP 哨站] {c.Name} 在站裡{what}，完成後上船", Color.LightBlue);
                         Speech.Say(c, Talk.Report, Topic.Readiness, $"我在站裡{what}，做完就上船。", $"cwprecallstay{c.ID}", 60f);
                     }
                     continue;
@@ -233,13 +233,13 @@ namespace CrewWorkPriorities
                     if (container == null)
                     {
                         item.Drop(c);
-                        DebugConsole.NewMessage($"[CWP 哨站] {c.Name} 把哨站的 {item.Name} 放在{Storage.HullName(c.CurrentHull)}再回船", Color.LightBlue);
+                        Log.Line($"[CWP 哨站] {c.Name} 把哨站的 {item.Name} 放在{Storage.HullName(c.CurrentHull)}再回船", Color.LightBlue);
                         return true;
                     }
                     var move = new AIObjectiveMoveItem(c, item, manager, null, container) { DropIfFails = true, Equip = false };
                     Managed.Add(manager, move, new ManagedInfo(GearKind.Stow, $"留下{item.Name}", RecallPriority(c), Cond.None));
                     recallJobs[c] = (move, item, now);
-                    DebugConsole.NewMessage($"[CWP 哨站] {c.Name} 先把哨站的 {item.Name} 收進 {container.Item.Name} 再回船", Color.LightBlue);
+                    Log.Line($"[CWP 哨站] {c.Name} 先把哨站的 {item.Name} 收進 {container.Item.Name} 再回船", Color.LightBlue);
                     return true;
                 }
             }
@@ -275,7 +275,7 @@ namespace CrewWorkPriorities
             recallJobs[c] = (get, best, now);
             pickups.Add(get);
             takenAlong++;
-            DebugConsole.NewMessage($"[CWP 回收] {c.Name} 回船前順路帶走船上的 {best.Name}（{best.ConditionPercentage:0}%，在哨站的 {best.Container?.Name} @ {Storage.HullName(best.CurrentHull)}；留下就變哨站的了）", Color.LightBlue);
+            Log.Line($"[CWP 回收] {c.Name} 回船前順路帶走船上的 {best.Name}（{best.ConditionPercentage:0}%，在哨站的 {best.Container?.Name} @ {Storage.HullName(best.CurrentHull)}；留下就變哨站的了）", Color.LightBlue);
             return true;
         }
 

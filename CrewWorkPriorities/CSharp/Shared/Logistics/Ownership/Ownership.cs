@@ -190,7 +190,7 @@ namespace CrewWorkPriorities
                 if (refusalLogged.Count > 256) { refusalLogged.Clear(); }
                 refusalLogged[item] = now;
                 refused++;
-                DebugConsole.NewMessage($"[CWP 收納] {character.Name} 不把 {item.Name} 收進{HomeScope.PlaceName(place)}的櫃子：它是{HomeScope.PlaceName(origin)}的（會帶回原處）", Color.LightBlue);
+                Log.Line($"[CWP 收納] {character.Name} 不把 {item.Name} 收進{HomeScope.PlaceName(place)}的櫃子：它是{HomeScope.PlaceName(origin)}的（會帶回原處）", Color.LightBlue);
             }
             return true;
         }

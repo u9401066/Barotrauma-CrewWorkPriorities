@@ -83,7 +83,7 @@ namespace CrewWorkPriorities
                     WasPlayerSetter.Invoke(reactor, new object[] { false });
                     string why = need == ReactorNeed.Overheat ? $"過熱（溫度 {reactor.Temperature:0}）" : "沒有供電";
                     string range = OptimalRange(reactor) is Vector2 optimal ? $"，保留 {reactor.LastUser?.Name ?? "上一位"} 的溫度範圍（最佳 {optimal.X:0}–{optimal.Y:0}）" : "";
-                    DebugConsole.NewMessage($"[CWP] {item.Name}{why}，玩家不在控制台 → 交給 {hand.Name} 接手（只清「玩家用過」{range}）", Color.Orange);
+                    Log.Line($"[CWP] {item.Name}{why}，玩家不在控制台 → 交給 {hand.Name} 接手（只清「玩家用過」{range}）", Color.Orange);
                     Speech.Say(hand, Talk.Report, Topic.Damage, $"{item.Name}{why}，我來接手！", $"cwpreactor{item.ID}", 60f, fresh: true);
                 }
             }

@@ -135,7 +135,7 @@ namespace CrewWorkPriorities
                 restored.Add(item);
             }
             if (restored.Count == 0 && home == 0) { return; }
-            DebugConsole.NewMessage($"[CWP 回收] 找到自家哨站 {StationName(Station)}：{restored.Count} 件照物品上的記號記回原處（{LentWords(restored)}），會帶回去" +
+            Log.Line($"[CWP 回收] 找到自家哨站 {StationName(Station)}：{restored.Count} 件照物品上的記號記回原處（{LentWords(restored)}），會帶回去" +
                 (home > 0 ? $"；{home} 件已經在原處，記號拿掉" : ""), Color.LightBlue);
         }
 
@@ -166,7 +166,7 @@ namespace CrewWorkPriorities
             if (lent.Count == 0) { return; }
             string note = !Settings.OriginTags ? "（origintags=\"false\"：沒有記在物品上，下次回家不會自動帶回）"
                 : undocked ? "（已記在物品上，下次回家帶回）" : "（離港時會記在物品上，下次回家帶回）";
-            DebugConsole.NewMessage($"[CWP 回收] {LentWords(lent)}{note}", Color.Orange);
+            Log.Line($"[CWP 回收] {LentWords(lent)}{note}", Color.Orange);
             if (!Settings.OriginTags || lentSaid) { return; }
             string names = string.Join("、", lent.GroupBy(i => i.Name).Select(g => g.Count() > 1 ? $"{g.Key}×{g.Count()}" : g.Key).Take(4));
             lentSaid = Speech.Say(Speech.Anyone(), Talk.Report, Topic.Readiness,
@@ -231,7 +231,7 @@ namespace CrewWorkPriorities
             if (record == null && carried && !quiet && !unrecordedSaid && Station != null && Config.IsAuthority)
             {
                 unrecordedSaid = true;
-                DebugConsole.NewMessage($"[CWP 收納] 原處：未記錄（{item.Name} 帶在 {(top.ParentInventory.Owner as Character)?.Name} 身上，當成船上的）", Color.Orange);
+                Log.Line($"[CWP 收納] 原處：未記錄（{item.Name} 帶在 {(top.ParentInventory.Owner as Character)?.Name} 身上，當成船上的）", Color.Orange);
             }
             return ResolveOrigin(record, carried, PlaceOf(top.Submarine));
         }

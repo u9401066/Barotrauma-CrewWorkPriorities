@@ -139,7 +139,7 @@ namespace CrewWorkPriorities
                     delivered[job.Target] = (job.Client, now);
                 }
                 string why = ok ? "完成" : !running && now - job.Started >= JobTimeout ? "超時" : manager == null || !WorldState.IsAvailable(job.Helper) ? "幫手無法行動" : "沒完成（被更急的事叫走或做不到）";
-                DebugConsole.NewMessage($"[CWP 協作] {KindNames[(int)job.Kind]}：{job.Helper?.Name} → {job.Client?.Name}（{job.What}）{why}", ok ? Color.LightGreen : Color.Orange);
+                Log.Line($"[CWP 協作] {KindNames[(int)job.Kind]}：{job.Helper?.Name} → {job.Client?.Name}（{job.What}）{why}", ok ? Color.LightGreen : Color.Orange);
             }
         }
 

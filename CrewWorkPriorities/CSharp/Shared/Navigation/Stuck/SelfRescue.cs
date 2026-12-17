@@ -126,8 +126,8 @@ namespace CrewWorkPriorities
                 cooldowns[character] = Timing.TotalTime + FailCooldown;
             }
             (character.AIController as HumanAIController)?.PathSteering?.ResetPath();
-            DebugConsole.NewMessage($"[CWP 自救] {character.Name}：{text}", success ? Color.LightGreen : Color.Orange);
-            if (!success) { DebugConsole.NewMessage($"[CWP 自救] {character.Name}：{CallForHelp(character, breach.Door)}", Color.Orange); }
+            Log.Line($"[CWP 自救] {character.Name}：{text}", success ? Color.LightGreen : Color.Orange);
+            if (!success) { Log.Line($"[CWP 自救] {character.Name}：{CallForHelp(character, breach.Door)}", Color.Orange); }
         }
     }
 }

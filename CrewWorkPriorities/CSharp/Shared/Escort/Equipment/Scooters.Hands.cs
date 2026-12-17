@@ -78,7 +78,7 @@ namespace CrewWorkPriorities
             quick++;
             if (now - hand.Said < 60.0) { return; }
             hand.Said = now;
-            DebugConsole.NewMessage($"[CWP 助推器] {bot.Name}：助推器不到 {QuickFlip:0} 秒就{(held ? "收起又拿出來" : "拿出又收起來")}（不該發生：有別的地方在搶著拿）", Color.Orange);
+            Log.Line($"[CWP 助推器] {bot.Name}：助推器不到 {QuickFlip:0} 秒就{(held ? "收起又拿出來" : "拿出又收起來")}（不該發生：有別的地方在搶著拿）", Color.Orange);
         }
 
         /// <summary>Changes recorded within the last <paramref name="window"/> seconds, oldest first (the smoke check reads them).</summary>

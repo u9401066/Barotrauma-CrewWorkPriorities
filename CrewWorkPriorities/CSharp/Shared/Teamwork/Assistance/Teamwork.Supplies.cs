@@ -28,7 +28,7 @@ namespace CrewWorkPriorities
             if (started == null) { return null; }
             cooldown[key] = now + ClearCooldown;
             clearRequests++;
-            DebugConsole.NewMessage($"[CWP 協作] 清路：{stuck.Name} 卡在 {Room(stuck)}，自己搬不動 {item.Name} → {helper.Name} 來搬開", Color.LightBlue);
+            Log.Line($"[CWP 協作] 清路：{stuck.Name} 卡在 {Room(stuck)}，自己搬不動 {item.Name} → {helper.Name} 來搬開", Color.LightBlue);
             Speech.Say(helper, Talk.Report, Topic.Teamwork, $"{stuck.DisplayName}，擋路的{item.Name}我來搬。", $"cwpclear{item.ID}", 60f, fresh: true);
             return $"自己搬不動 {item.Name}（手上有東西或放不下）→ 請 {helper.Name} 來搬開";
         }
@@ -197,7 +197,7 @@ namespace CrewWorkPriorities
             var manager = ((HumanAIController)helper.AIController).ObjectiveManager;
             var objective = new AIObjectiveHandOver(helper, manager, spare, worker, rank);
             Start(kind, key, helper, worker, spare, objective, what, hold, now);
-            DebugConsole.NewMessage($"[CWP 協作] {KindNames[(int)kind]}：{worker.Name} {because}（{Room(worker)}）→ {helper.Name} 拿 {spare.Name} 送過去", Color.LightBlue);
+            Log.Line($"[CWP 協作] {KindNames[(int)kind]}：{worker.Name} {because}（{Room(worker)}）→ {helper.Name} 拿 {spare.Name} 送過去", Color.LightBlue);
             Speech.Say(helper, Talk.Report, Topic.Teamwork, $"{worker.DisplayName}，{because}，我拿{spare.Name}過去給你，你繼續做。", $"cwpsupply{worker.ID}", 60f, fresh: true);
             return true;
         }

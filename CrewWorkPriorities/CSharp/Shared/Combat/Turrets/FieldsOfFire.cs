@@ -208,7 +208,7 @@ namespace CrewWorkPriorities
             {
                 Refresh(now);
                 Best(enemy.WorldPosition, Strength(enemy), out _, out string note);
-                DebugConsole.NewMessage($"[CWP 射界] {by?.Name ?? "?"}{reason}：請砲手掩護 {enemy.DisplayName}｜{note}", Color.LightBlue);
+                Log.Line($"[CWP 射界] {by?.Name ?? "?"}{reason}：請砲手掩護 {enemy.DisplayName}｜{note}", Color.LightBlue);
             }
             r.Last = now;
             r.By = by;

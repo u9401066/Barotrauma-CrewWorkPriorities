@@ -127,7 +127,7 @@ namespace CrewWorkPriorities
         private static (string Code, string Text)? CwpBlocker(Character patient, Character bot)
         {
             bool life = FirstAidRules.LifeCritical(patient);
-            if (Config.IsManagedBot(bot) && !RescueGate.Allows(bot, patient)) { return ("gate", $"身上和船上拿得到的地方都沒有能用的東西：{MedicalKnowledge.Brief(patient, bot) ?? "?"}"); }
+            if (Config.IsManagedBot(bot) && !RescueGate.Allows(bot, patient)) { return ("gate", RescueGate.Explain(bot, patient)); }
             if (bot != patient && Triage.Held(patient)) { return ("held", "停滯或刻意保留"); }
             if (bot != patient && HomeScope.Station != null && patient.CurrentHull?.Submarine is Submarine where && where == HomeScope.Station &&
                 !HomeScope.MayWorkAt(bot, where, HomeWork.Rescue, life)) { return ("station", "哨站的病人，不在這個 bot 的範圍"); }

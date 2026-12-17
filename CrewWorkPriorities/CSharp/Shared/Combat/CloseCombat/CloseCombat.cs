@@ -265,7 +265,7 @@ namespace CrewWorkPriorities
             {
                 lastLog[bot] = now;
                 string who = friend == bot ? "自己" : friend.Name;
-                DebugConsole.NewMessage($"[CWP 友傷] {bot.Name} 暫停{action}（{enemy.DisplayName}）：{who} {reason}", Color.Yellow);
+                Log.Line($"[CWP 友傷] {bot.Name} 暫停{action}（{enemy.DisplayName}）：{who} {reason}", Color.Yellow);
             }
             if (!Settings.Warn || friend == bot || friend.IsBot || !friend.IsHuman) { return; }
             if (bot.IsIncapacitated || !bot.CanSpeak) { return; }

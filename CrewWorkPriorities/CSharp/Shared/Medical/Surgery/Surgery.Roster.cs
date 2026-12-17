@@ -168,13 +168,13 @@ namespace CrewWorkPriorities
                 {
                     // The warden's bid gave the tether straight back (it was nearest the reactor): nothing was handed over, nothing to say.
                     Audit.Count(Audit.Mechanism.Surgery, "交出栓繩又接回");
-                    DebugConsole.NewMessage($"[CWP 手術] {bot.Name} 交出{h.Label}後又接回來了（機制：燃料留守的出價），不說交接", Color.LightBlue);
+                    Log.Line($"[CWP 手術] {bot.Name} 交出{h.Label}後又接回來了（機制：燃料留守的出價），不說交接", Color.LightBlue);
                     continue;
                 }
                 string text = named ? Lines.Get("care.surgery.handoff", "先去開刀，反應爐交給[who]。", ("who", next.DisplayName))
                     : Lines.Get("care.surgery.handoff.none", "先去開刀，反應爐先交出去。");
                 Speech.Say(bot, Talk.Report, Topic.Medic, text, $"cwpophandoff{bot.ID}", 60f);
-                DebugConsole.NewMessage($"[CWP 手術] {bot.Name} 去開刀，{h.Label}{(named ? $"交給 {next.Name}" : "交出去了（還沒有人接）")}（機制：名冊生命底線）", Color.LightBlue);
+                Log.Line($"[CWP 手術] {bot.Name} 去開刀，{h.Label}{(named ? $"交給 {next.Name}" : "交出去了（還沒有人接）")}（機制：名冊生命底線）", Color.LightBlue);
             }
         }
     }

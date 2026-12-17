@@ -71,6 +71,6 @@ namespace CrewWorkPriorities
             return $"彈藥庫存：{string.Join("；", kinds.Select(KindText))}｜空箱 {empties.Count}{working}{making}{missing}";
         }
 
-        private static void Log(string message, Color color) => DebugConsole.NewMessage(message, color);
+        private static void Log(string message, Color color) => CrewWorkPriorities.Log.Line(message, color);
     }
 }

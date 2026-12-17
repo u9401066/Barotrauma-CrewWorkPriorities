@@ -246,7 +246,7 @@ namespace CrewWorkPriorities
             Executor.Bind(lease, watch);
             fallbackSaid = false;
             // The grant's [CWP 交班] line (with the walk) is the board's own.
-            DebugConsole.NewMessage($"[CWP 掌舵] {offerWhy} → {bot.Name}（駕駛 {bot.GetSkillLevel(Tags.HelmSkill):0}）去 {helm.Item.Name} 原地待命（工作板）", Color.LightBlue);
+            Log.Line($"[CWP 掌舵] {offerWhy} → {bot.Name}（駕駛 {bot.GetSkillLevel(Tags.HelmSkill):0}）去 {helm.Item.Name} 原地待命（工作板）", Color.LightBlue);
             Speech.Say(bot, Talk.Report, Topic.Helm, PlayerOutside ? "有人在船外，我去駕駛台把船穩住。" : "駕駛台沒人，我去把船停穩。", "cwphelm", 120f);
         }
 

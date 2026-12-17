@@ -133,6 +133,8 @@ namespace CrewWorkPriorities
             return result;
         }
 
+        // Ref R9: derived code. This is the cp-algorithms "Hungarian algorithm" O(n^2 m) listing (potentials u/v, way, minv,
+        // used), transcribed to C# with p renamed match; CC BY-SA 4.0, attribution in docs/REFERENCES.md.
         /// <summary>
         /// The minimum-cost assignment of every row 1..n to a distinct column 1..m (n ≤ m, 1-based, row and column 0 unused):
         /// the shortest augmenting path form with potentials. Returns, per column, its row (0: none).

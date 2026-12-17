@@ -80,7 +80,7 @@ namespace CrewWorkPriorities
                     store.DailySpecials.RemoveAll(p => ItemBans.From(p, ItemBans.Caller.Store));
                 }
                 if (gone.Count == 0) { return; }
-                DebugConsole.NewMessage($"[CWP 禁用] {__instance.DisplayName.Value} 的商店下架禁用物品：{string.Join("、", gone.Distinct().Take(Shown))}" +
+                Log.Line($"[CWP 禁用] {__instance.DisplayName.Value} 的商店下架禁用物品：{string.Join("、", gone.Distinct().Take(Shown))}" +
                     $"{(gone.Count > Shown ? $" 等 {gone.Count} 項" : "")}", Color.LightBlue);
             }
             catch (Exception e) { ModLog.Error("Bans.UpdateStores", e); }
@@ -122,7 +122,7 @@ namespace CrewWorkPriorities
                   (kinds.Count > Shown ? $" 等 {kinds.Count} 種" : "");
             string left = skipped.Count == 0 ? "" : $"｜沒有放進櫃子：{string.Join("、", skipped.Take(Shown).Select(p => $"{Name(p.Key)}（{p.Value} 處）"))}";
             skipped.Clear();
-            DebugConsole.NewMessage($"[CWP 禁用] 禁用 {ItemBans.Active.Count} 種物品｜船上有 {aboard.Count} 個：{where}{left}" +
+            Log.Line($"[CWP 禁用] 禁用 {ItemBans.Active.Count} 種物品｜船上有 {aboard.Count} 個：{where}{left}" +
                 "｜已經有的不會刪除：bot 不用、不拿、不補、不做，醫官缺材料時可以拿去拆（cwp_medical 有清單）", Color.LightBlue);
         }
 

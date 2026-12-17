@@ -155,7 +155,7 @@ namespace CrewWorkPriorities
             if (noted.TryGetValue(item, out double at) && now - at < SkipTime) { return; }
             if (noted.Count > 256) { noted.Clear(); }
             noted[item] = now;
-            DebugConsole.NewMessage(text, color);
+            Log.Line(text, color);
         }
 
         private static bool Skipped(Item item, double now) => skip.TryGetValue(item, out double until) && now < until;

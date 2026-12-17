@@ -309,14 +309,14 @@ namespace CrewWorkPriorities
         private static float Distance(Character bot, Item target) =>
             Math.Abs(bot.WorldPosition.X - target.WorldPosition.X) + Math.Abs(bot.WorldPosition.Y - target.WorldPosition.Y) * 2f;
 
-        private static void Log(string message, Color color) => DebugConsole.NewMessage(message, color);
+        private static void Log(string message, Color color) => CrewWorkPriorities.Log.Line(message, color);
 
         /// <summary>Logs a recurring state once, until something changes.</summary>
         private static void Note(string message, Color color)
         {
             if (message == lastNote) { return; }
             lastNote = message;
-            DebugConsole.NewMessage(message, color);
+            CrewWorkPriorities.Log.Line(message, color);
         }
 
         public static string Summary()

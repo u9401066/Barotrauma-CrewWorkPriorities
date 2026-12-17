@@ -35,7 +35,7 @@ namespace CrewWorkPriorities
             Log("開發測試通道已啟用（devtest.flag 存在；正式遊玩請刪掉）");
         }
 
-        private static void Log(string text, Color? color = null) => DebugConsole.NewMessage($"[CWP 測試] {text}", color ?? Color.Cyan);
+        private static void Log(string text, Color? color = null) => CrewWorkPriorities.Log.Line($"[CWP 測試] {text}", color ?? Color.Cyan);
 
         /// <summary>
         /// Nobody connected counts as "every player infinitely far off": vanilla keeps all conscious bots in simple physics

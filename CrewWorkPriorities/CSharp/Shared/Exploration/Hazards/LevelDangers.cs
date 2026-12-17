@@ -125,7 +125,7 @@ namespace CrewWorkPriorities
             int count = spots.Count(s => double.IsInfinity(s.Until));
             if (count > 0)
             {
-                DebugConsole.NewMessage($"[CWP 危險迴避] 這張地圖有 {count} 處會傷人的地形（{string.Join("、", spots.Where(s => double.IsInfinity(s.Until)).GroupBy(s => s.Name).Select(g => $"{g.Key} ×{g.Count()}").Take(5))}），bot 在船外會繞開", Color.LightBlue);
+                Log.Line($"[CWP 危險迴避] 這張地圖有 {count} 處會傷人的地形（{string.Join("、", spots.Where(s => double.IsInfinity(s.Until)).GroupBy(s => s.Name).Select(g => $"{g.Key} ×{g.Count()}").Take(5))}），bot 在船外會繞開", Color.LightBlue);
             }
         }
 
@@ -147,7 +147,7 @@ namespace CrewWorkPriorities
             learnt++;
             var sub = Submarine.MainSub;
             string where = sub == null ? "" : $"（離船 {Vector2.Distance(at, sub.WorldPosition) / 100f:0} 公尺，{Gunnery.Bearing(at - sub.WorldPosition)}方）";
-            DebugConsole.NewMessage($"[CWP 危險迴避] {victim.Name} 在船外被{what}弄傷{where} → 記下這個位置，{Settings.Memory / 60f:0} 分鐘內大家繞開", Color.Orange);
+            Log.Line($"[CWP 危險迴避] {victim.Name} 在船外被{what}弄傷{where} → 記下這個位置，{Settings.Memory / 60f:0} 分鐘內大家繞開", Color.Orange);
             var speaker = victim.IsBot && Speech.CanSpeak(victim) ? victim : Speech.Anyone();
             if (speaker != null)
             {
@@ -193,7 +193,7 @@ namespace CrewWorkPriorities
                     if (touched.Count > 64) { touched.Clear(); }
                     touched[c] = now;
                     avoided++;
-                    if (inside != null) { DebugConsole.NewMessage($"[CWP 危險迴避] {c.Name} 碰到會傷人的地方（{inside.Name}）→ 往外游", Color.Orange); }
+                    if (inside != null) { Log.Line($"[CWP 危險迴避] {c.Name} 碰到會傷人的地方（{inside.Name}）→ 往外游", Color.Orange); }
                 }
             }
             catch (Exception e) { ModLog.Error("LevelDangers.Steer", e); }

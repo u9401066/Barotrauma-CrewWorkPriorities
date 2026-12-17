@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.2：從 CrewWorkPriorities/medical.xml 原封不動搬過來的模組段落（整合子模組，見 docs/ARCHITECTURE.md「Integrations」）。
+     medical.xml 在原來的位置用 <Include file="Integrations/EnhancedArmaments/medical.xml" /> 讀它，順序和以前一樣；格式和說明都在 medical.xml 最上面。 -->
+<Medical>
+  <!-- Enhanced Armaments（Workshop 2764968387；2.21.1 醫療 hotfix 稽核）。Ignis Latex 燒傷（scp_firelatexburn，type="burn"）由 Neurotrauma Pack 的
+       「type burn」三行處理，這個模組自己的急救包、Neutralizing Bandage、refined replicating latex 照它們自己的宣告用（依類型有效）。
+       污染（contamination）、化學雲暴露是「站在來源旁邊」的標記，每秒自己退 1–7：要處理的是來源，不是用藥（濃縮 deusizine 雖然宣告能治，
+       成功時反而每秒 +0.8 燒傷、35 秒）。來源：Ignis Latex Canister（scp_firelatex）不在 Containment Toolbox（scp_leadbox）或化學工作站裡時，
+       每 5 秒讓 2 公尺內的人被污染（醫療箱、毒物櫃擋不住）；穿 CBRN 裝（cbrnsuit 狀態）的人不會被燒。CWP 的 <Hazards emitters> 會找出來並通報。 -->
+  <Pack mod="Enhanced Armaments">
+    <Ignore affliction="scp_igniscontamination,scp_latexcontamination,scp_lineaviruscontagion,scp_wastingdiseasecontagion,scp_devilsbreathexposure,scp_presolatexexposure,scp_hexgasexposure,scp_protobulk"
+            why="污染、化學雲暴露的標記（每秒自己退 1–7）或重武器負重：要處理的是來源（罐子放進 Containment Toolbox）或穿 CBRN 裝，不是用藥" />
+    <Avoid item="scp_firelatex,scp_replicatinglatex,scp_firelatexhot,scp_presowaste"
+           why="會燒人或感染的化學武器材料（標了 medical、可以在健康介面用），不是藥" />
+    <Procedure id="Ignis Latex 燒傷（scp_firelatexburn）"
+               steps="先把 Ignis Latex Canister（scp_firelatex）放進 Containment Toolbox（scp_leadbox）或化學工作站，或丟出船外 → 病人離開罐子 2 公尺以上 → 每個燒到的部位用 ointment（−12）或 antibleeding2（−24）；醫療 55 以上可以用 antibleeding3（−15）；EA／DSW 的急救包也有效"
+               note="不會自己好，每點扣 1.5 生命，常常四肢平均分；那個部位的一般燒傷超過 50 時，藥膏、Plastiseal 對它沒有作用；Foam 只治使用的人自己" />
+  </Pack>
+</Medical>

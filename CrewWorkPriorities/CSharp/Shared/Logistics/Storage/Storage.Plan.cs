@@ -64,7 +64,7 @@ namespace CrewWorkPriorities
                 foreach (var extra in tagged.Skip(1))
                 {
                     extra.Item.RemoveTag(tag);
-                    DebugConsole.NewMessage($"[CWP 收納] 主櫃：{KindName(kind)}（{HomeScope.PlaceName(place)}）有兩個，留 {Where(tagged[0])}，{Where(extra)} 不再是主櫃", Color.Orange);
+                    Log.Line($"[CWP 收納] 主櫃：{KindName(kind)}（{HomeScope.PlaceName(place)}）有兩個，留 {Where(tagged[0])}，{Where(extra)} 不再是主櫃", Color.Orange);
                 }
             }
             else if (sample != null)
@@ -73,7 +73,7 @@ namespace CrewWorkPriorities
                 if (plan.Main != null)
                 {
                     plan.Main.Item.AddTag(tag);
-                    DebugConsole.NewMessage($"[CWP 收納] 主櫃：{KindName(kind)}（{HomeScope.PlaceName(place)}）→ {Where(plan.Main)}（{plan.Why}）", Color.LightBlue);
+                    Log.Line($"[CWP 收納] 主櫃：{KindName(kind)}（{HomeScope.PlaceName(place)}）→ {Where(plan.Main)}（{plan.Why}）", Color.LightBlue);
                 }
             }
             plans[(place, kind)] = plan;
@@ -187,7 +187,7 @@ namespace CrewWorkPriorities
             // 2.22.1: a player's main cabinet: the surplus never takes from it (Harbor), saved with the sub like the kind's tag.
             if (!item.HasTag(PlayerHomeTag)) { item.AddTag(PlayerHomeTag); }
             plans.Remove((chosen.Place, kind));
-            DebugConsole.NewMessage($"[CWP 收納] 主櫃：{KindName(kind)}（{HomeScope.PlaceName(chosen.Place)}）→ {Where(chosen)}（玩家指定）", Color.LightBlue);
+            Log.Line($"[CWP 收納] 主櫃：{KindName(kind)}（{HomeScope.PlaceName(chosen.Place)}）→ {Where(chosen)}（玩家指定）", Color.LightBlue);
             return $"[CWP] {KindName(kind)}（{HomeScope.PlaceName(chosen.Place)}）的主櫃改成 {Where(chosen)}";
         }
     }

@@ -366,6 +366,6 @@ namespace CrewWorkPriorities
         private static float Distance(Character bot, Item target) =>
             Math.Abs(bot.WorldPosition.X - target.WorldPosition.X) + Math.Abs(bot.WorldPosition.Y - target.WorldPosition.Y) * 2f;
 
-        private static void Log(string message, Color color) => DebugConsole.NewMessage(message, color);
+        private static void Log(string message, Color color) => CrewWorkPriorities.Log.Line(message, color);
     }
 }

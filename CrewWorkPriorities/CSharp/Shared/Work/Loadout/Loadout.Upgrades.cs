@@ -82,7 +82,7 @@ namespace CrewWorkPriorities
                     message += $"，{old.Name} 放回原處";
                 }
             }
-            DebugConsole.NewMessage(message, Color.LightGreen);
+            Log.Line(message, Color.LightGreen);
         }
 
         /// <summary>Puts the fetched wearable on and the old one back where the new one came from.</summary>
@@ -95,7 +95,7 @@ namespace CrewWorkPriorities
             {
                 us.Ignored[us.Target] = now + UpgradeIgnoreTime;
                 bool back = us.Source?.Owner != null && !us.Source.Owner.Removed && us.Source.TryPutItem(us.Target, character);
-                DebugConsole.NewMessage($"[CWP] {character.Name} 沒換 {us.Target.Name}（身上穿著 {old.Name}）{(back ? "，放回原處" : "")}", Color.Orange);
+                Log.Line($"[CWP] {character.Name} 沒換 {us.Target.Name}（身上穿著 {old.Name}）{(back ? "，放回原處" : "")}", Color.Orange);
                 return;
             }
             if (character.AIController is not HumanAIController ai ||
@@ -105,7 +105,7 @@ namespace CrewWorkPriorities
                 // Don't keep fetching the same one; put it back if possible.
                 us.Ignored[us.Target] = now + UpgradeIgnoreTime;
                 bool returned = us.Source?.Owner != null && !us.Source.Owner.Removed && us.Source.TryPutItem(us.Target, character);
-                DebugConsole.NewMessage($"[CWP] {character.Name} 換不上 {us.Target.Name}（{DescribeWear(character, wear)}）{(returned ? "，放回原處" : "")}", Color.Orange);
+                Log.Line($"[CWP] {character.Name} 換不上 {us.Target.Name}（{DescribeWear(character, wear)}）{(returned ? "，放回原處" : "")}", Color.Orange);
                 return;
             }
             string message = $"[CWP] {character.Name} 換穿較好的 {us.Target.Name}";
@@ -114,7 +114,7 @@ namespace CrewWorkPriorities
             {
                 message += $"，{old.Name} 放回原處";
             }
-            DebugConsole.NewMessage(message, Color.LightGreen);
+            Log.Line(message, Color.LightGreen);
         }
 
         /// <summary>Earlier entries in the list dominate; prefer="value" ranks by price and quality instead.</summary>

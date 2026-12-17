@@ -191,11 +191,11 @@ namespace CrewWorkPriorities
                 held: () => job == started, lapse: () => started.Lapsed = true);
             if (single)
             {
-                DebugConsole.NewMessage($"[CWP] 泡沫手榴彈：{bot.Name}{(carrying ? "" : "（先去拿）")} → {Name(target)} 搆不到的破洞（焊槍和水位都到不了）", Color.Orange);
+                Log.Line($"[CWP] 泡沫手榴彈：{bot.Name}{(carrying ? "" : "（先去拿）")} → {Name(target)} 搆不到的破洞（焊槍和水位都到不了）", Color.Orange);
                 Speech.Say(bot, Talk.Report, Topic.Foam, $"{Name(target)}的破洞太高焊不到，我去底下丟泡沫手榴彈！", "cwpfoam", 30f, fresh: true);
                 return;
             }
-            DebugConsole.NewMessage($"[CWP] 泡沫手榴彈：{bot.Name}{(carrying ? "" : "（先去拿）")} → {Name(target)} 附近破洞 {bestCount} 個", Color.Orange);
+            Log.Line($"[CWP] 泡沫手榴彈：{bot.Name}{(carrying ? "" : "（先去拿）")} → {Name(target)} 附近破洞 {bestCount} 個", Color.Orange);
             Speech.Say(bot, Talk.Report, Topic.Foam, $"{Name(target)}附近有 {bestCount} 個破洞，我去丟泡沫手榴彈！", "cwpfoam", 30f, fresh: true);
         }
 

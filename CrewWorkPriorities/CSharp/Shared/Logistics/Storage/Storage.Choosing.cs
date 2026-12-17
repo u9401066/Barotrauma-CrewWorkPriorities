@@ -191,7 +191,7 @@ namespace CrewWorkPriorities
             if (handedBack.Count > 512) { handedBack.Clear(); }
             handedBack[item] = now;
             if (SaidThisStay(item)) { return; }
-            DebugConsole.NewMessage($"[CWP 收納] 交回原版：{character.Name} 要收 {item.Name}，原版自己找櫃子（{why}）", Color.Orange);
+            Log.Line($"[CWP 收納] 交回原版：{character.Name} 要收 {item.Name}，原版自己找櫃子（{why}）", Color.Orange);
         }
 
         /// <summary>A line when a managed bot has nowhere to put something (once a minute per item).</summary>
@@ -201,7 +201,7 @@ namespace CrewWorkPriorities
             if (handedBack.Count > 512) { handedBack.Clear(); }
             handedBack[item] = now;
             if (SaidThisStay(item)) { return; }
-            DebugConsole.NewMessage($"[CWP 收納] {character.Name} 沒有地方收 {item.Name}（{HomeReason(item)}）：不交給原版亂塞", Color.Orange);
+            Log.Line($"[CWP 收納] {character.Name} 沒有地方收 {item.Name}（{HomeReason(item)}）：不交給原版亂塞", Color.Orange);
         }
 
         /// <summary>Where a managed bot would put the item away (<see cref="HomeFor"/>); null if nowhere or &lt;Storage enabled="false"&gt;.</summary>
@@ -228,7 +228,7 @@ namespace CrewWorkPriorities
             var box = BoxOf(container);
             string zone = box == null || box.Zone == Zone.None ? "未分區" : Name(box.Zone);
             string kind = $"（{KindName(KindOf(item.Prefab))}）";
-            DebugConsole.NewMessage($"[CWP 收納] {character.Name} 要收 {item.Name}{kind} → {container.Name} @ {HullName(container.CurrentHull)}（{zone}；{HomeReason(item)}）", Color.LightGreen);
+            Log.Line($"[CWP 收納] {character.Name} 要收 {item.Name}{kind} → {container.Name} @ {HullName(container.CurrentHull)}（{zone}；{HomeReason(item)}）", Color.LightGreen);
         }
     }
 }

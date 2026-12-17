@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.2：從 CrewWorkPriorities/medical.xml 原封不動搬過來的模組段落（整合子模組，見 docs/ARCHITECTURE.md「Integrations」）。
+     medical.xml 在原來的位置用 <Include file="Integrations/Barotraumatic/medical.xml" /> 讀它，順序和以前一樣；格式和說明都在 medical.xml 最上面。 -->
+<Medical>
+  <!-- Barotraumatic（Workshop 2518816103；2.21.1） -->
+  <Pack mod="Barotraumatic">
+    <Chronic affliction="tryposlugs,tryposluginfestation" note="沒有任何物品清得掉這種寄生蟲；50 以下每秒自己退 0.1" />
+    <Ignore affliction="jellystun,watcherscream,watcher_cephalopod2sgaze,mermaidscall" why="怪物造成的短暫效果，自己退（凝視類：拿掉耳機）；type damage／stun，不要拿藥" />
+  </Pack>
+</Medical>

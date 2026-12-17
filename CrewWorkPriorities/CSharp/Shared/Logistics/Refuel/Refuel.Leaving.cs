@@ -49,7 +49,7 @@ namespace CrewWorkPriorities
             var low = machines.Where(m => m.Place == HomePlace.Station && !m.Item.Removed && m.Container.Inventory != null && m.Item.Condition > 0f)
                 .Select(m => (Machine: m, Level: FuelLevel(m, out _))).Where(x => TopUpDue(x.Level, Leave(x.Machine))).ToList();
             string what = low.Count == 0 ? "都在離家標準以上" : string.Join("、", low.Select(x => $"{x.Machine.Item.Name} {x.Level:0}%"));
-            DebugConsole.NewMessage($"[CWP 保養] 要開船了：哨站 {HomeScope.StationName(HomeScope.Station)} 的維生機器{what}" +
+            CrewWorkPriorities.Log.Line($"[CWP 保養] 要開船了：哨站 {HomeScope.StationName(HomeScope.Station)} 的維生機器{what}" +
                 $"（離家標準：供氧 {Settings.LeaveOxygen:0}%、燃料 {Settings.LeaveFuel:0}%）{(low.Count > 0 ? "，還在站裡的人先補好再上船" : "")}",
                 low.Count > 0 ? Color.Orange : Color.LightGreen);
         }

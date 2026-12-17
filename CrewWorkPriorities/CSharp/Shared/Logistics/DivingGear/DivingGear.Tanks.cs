@@ -86,7 +86,7 @@ namespace CrewWorkPriorities
             state.Dive = fetch;
             state.DiveSuit = false;
             Managed.Add(manager, fetch, new ManagedInfo(GearKind.Dive, "備用氧氣瓶", Managed.MedicalUrgentPriority, Cond.None));
-            DebugConsole.NewMessage($"[CWP] {character.Name}：{DamageControl.SuitReason}，帶一個備用氧氣瓶（換瓶不用再跑一趟）", Color.LightBlue);
+            Log.Line($"[CWP] {character.Name}：{DamageControl.SuitReason}，帶一個備用氧氣瓶（換瓶不用再跑一趟）", Color.LightBlue);
             return true;
         }
     }

@@ -97,8 +97,10 @@ namespace CrewWorkPriorities
 
         public static void AttackPostfix() => current = null;
 
-        public static void DamagePostfix(Character __instance, Limb hitLimb, Character attacker, AttackResult __result)
+        public static void DamagePostfix(Character __instance, Limb hitLimb, Character attacker, AttackResult __result, bool __runOriginal)
         {
+            // 2.22.2 (C0, §11.4): Observe: whether another mod skipped the original is counted (K1), the base runs as before.
+            Compat.Seen("Character.DamageLimb", __runOriginal);
             try
             {
                 if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority) { return; }
@@ -170,7 +172,7 @@ namespace CrewWorkPriorities
                 string limb = hitLimb == null ? "?" : LimbName(MedicalKnowledge.MainLimb(hitLimb.type));
                 string what = hits == null || hits.Count == 0 ? $"傷害 {total:0.#}" : string.Join("、", hits.OrderByDescending(a => a.Strength).Take(4).Select(a => $"{a.Prefab.Name.Value} {a.Strength:0.#}"));
                 string again = count > 1 ? $"｜{Settings.Every:0} 秒內 {count} 次" : "";
-                DebugConsole.NewMessage($"[CWP 受傷] {victim.Name} ← {who}（{(friendlyFire ? "誤傷！" : "")}{weapon}、{limb}、{what}）{again}" +
+                Log.Line($"[CWP 受傷] {victim.Name} ← {who}（{(friendlyFire ? "誤傷！" : "")}{weapon}、{limb}、{what}）{again}" +
                     (friendlyFire ? $"｜誤傷提示：{Hint(attacker, victim)}" : ""), friendlyFire ? Color.OrangeRed : Color.Orange);
             }
             catch (Exception e) { ModLog.Error("InjuryLog.Damage", e); }

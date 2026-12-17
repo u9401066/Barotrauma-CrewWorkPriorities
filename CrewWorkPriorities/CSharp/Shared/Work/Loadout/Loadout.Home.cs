@@ -59,7 +59,7 @@ namespace CrewWorkPriorities
             };
             Managed.Add(manager, walk, new ManagedInfo(GearKind.Carry, $"上船拿{label}", priority, Cond.None) { Medical = medical });
             walksAboard++;
-            DebugConsole.NewMessage($"[CWP 哨站] {character.Name} 在站裡，缺 {label}：先回船上拿（船上的東西在船上拿）", Color.LightBlue);
+            Log.Line($"[CWP 哨站] {character.Name} 在站裡，缺 {label}：先回船上拿（船上的東西在船上拿）", Color.LightBlue);
             return true;
         }
 

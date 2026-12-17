@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.2：從 CrewWorkPriorities/medical.xml 原封不動搬過來的模組段落（整合子模組，見 docs/ARCHITECTURE.md「Integrations」）。
+     medical.xml 在原來的位置用 <Include file="Integrations/EKMods/medical.xml" /> 讀它，順序和以前一樣；格式和說明都在 medical.xml 最上面。 -->
+<Medical>
+  <!-- EK Mods - Definitive Edition（Workshop 3454053631；2.21.1）：凍傷 freeze（type burn，部位，最多 200，每秒只退 0.01）由 Neurotrauma Pack 的「type burn」行處理。
+       下面是內部用的門檻和效果標記（隱藏、自己退），type 是 burn／damage，原版會為它們挑燒傷藥、止痛藥。 -->
+  <Pack mod="EK Mods - Definitive Edition">
+    <Ignore affliction="ek_burn_threshold,ek_stun_threshold,ek_deafened,ek_blinded,ek_explosivedart" why="EK 的內部門檻與效果標記（隱藏、自己退；會爆的飛鏢不是醫療能處理的）" />
+  </Pack>
+</Medical>

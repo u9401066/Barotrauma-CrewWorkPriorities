@@ -72,7 +72,7 @@ namespace CrewWorkPriorities
             if (holding && Patient.CurrentHull == destination)
             {
                 character.DeselectCharacter();
-                DebugConsole.NewMessage($"[CWP 協作] 傷患後送：{character.Name} 把 {Patient.Name} 拖到 {destination.DisplayName?.Value} 了", Color.LightGreen);
+                Log.Line($"[CWP 協作] 傷患後送：{character.Name} 把 {Patient.Name} 拖到 {destination.DisplayName?.Value} 了", Color.LightGreen);
                 Finish(true);
                 return;
             }

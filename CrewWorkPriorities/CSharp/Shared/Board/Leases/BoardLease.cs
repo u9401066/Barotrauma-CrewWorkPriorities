@@ -43,6 +43,12 @@ namespace CrewWorkPriorities
         public string TetherWhy = "";
         /// <summary>Bumped on every grant of the same key (a re-grant is a new lease).</summary>
         public int Epoch;
+        /// <summary>2.22.2 (C0): the lease's number this round (monotonic from 1, set at grant; 0: not granted through the lease core).</summary>
+        public int Id;
+        /// <summary>2.22.2 (C0, §4.6): the pickup the winning cell's appraisal chose for a bundle (an item or container entity id; 0: none). Set by K2's grant.</summary>
+        public int Pickup;
+        /// <summary>2.22.2 (C0, §4.6): the plan behind a bundle (its kind's own object, e.g. a BoardJob; null: none). Set by K2's grant, read by the kind's Act.</summary>
+        public object Plan;
         /// <summary>The requesting owner's own end callback (a 2.20 latch clears itself when its lease expires), after the kind spec's OnEnd.</summary>
         public Action<BoardLease, LeaseEnd, string> Ended;
 

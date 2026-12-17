@@ -74,7 +74,7 @@ namespace CrewWorkPriorities
             {
                 refusedUntil = Timing.TotalTime + AvoidFor;
                 nextPlan = 0;
-                DebugConsole.NewMessage($"[CWP 熔毀] {character.Name} 穿過火去 {Storage.HullName(way.Room)} 撐不住、被帶回來 → {AvoidFor:0} 秒內不再穿過火", Color.Orange);
+                Log.Line($"[CWP 熔毀] {character.Name} 穿過火去 {Storage.HullName(way.Room)} 撐不住、被帶回來 → {AvoidFor:0} 秒內不再穿過火", Color.Orange);
             }
             Priority = Meltdown.Running(reactor) ? Meltdown.EscapePriority : 0f;
             return Priority;
@@ -161,7 +161,7 @@ namespace CrewWorkPriorities
             };
             if (route == lastRoute) { return; }
             lastRoute = route;
-            DebugConsole.NewMessage($"[CWP 熔毀] {character.Name} 撤離：{route}", Color.LightBlue);
+            Log.Line($"[CWP 熔毀] {character.Name} 撤離：{route}", Color.LightBlue);
         }
 
         private static string Show(float seconds) => float.IsInfinity(seconds) || seconds > 999f ? "∞" : seconds.ToString("0");

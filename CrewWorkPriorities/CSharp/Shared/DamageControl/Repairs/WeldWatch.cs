@@ -96,7 +96,7 @@ namespace CrewWorkPriorities
             bool wasHeld = WeldReach.Holds(gap);
             bool forAll = wasHeld || WeldReach.Stalled(c, fix, tool, d, ordered);
             bool held = !ordered && !forAll && TaskSpawner.LeakGivenUp(c, gap);
-            DebugConsole.NewMessage($"[CWP 損管] {c.Name}：{room} 的破洞焊了 {Stall:0} 秒沒進展（開口 {gap.Open:0.00}、距離 {d:0}px／光束可及 {limit:0}px、原版判定 {reach:0}px、離地板 {height:0}px、" +
+            Log.Line($"[CWP 損管] {c.Name}：{room} 的破洞焊了 {Stall:0} 秒沒進展（開口 {gap.Open:0.00}、距離 {d:0}px／光束可及 {limit:0}px、原版判定 {reach:0}px、離地板 {height:0}px、" +
                 $"{(gap.IsHorizontal ? "牆上" : "地板或天花板")}、正在 {Doing(c, fix)}、焊槍到破洞之間先碰到 {FirstBody(tool, gap)}）→ " +
                 (ordered ? "有命令，照做" : forAll ? $"搆不到 → 全船擱置（{WeldReach.Label(WeldReach.Of(gap)?.Method ?? WeldReach.Method.None)}）" : held ? "第二次了 → 3 分鐘內不再派他去" : "先放下"), Color.Orange);
             if (ordered) { return; }

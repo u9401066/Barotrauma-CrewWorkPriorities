@@ -6,8 +6,9 @@ Rules (each one is a bug that shipped once, or a boundary a design keeps):
       in 2.6 (zoned storage). Use `?.IsWeapon == true` / `?.WeaponLike == true`.
   R2  PathFinder.FindPath must go through Compat.FindPath: LuaCs compiles against its own (older) publicized game, the
       signature differs (startHull) -> 2.6.0 failed to compile in game / would throw MissingMethodException.
-  R17 (2.21.2.1) AIObjectiveRepairItems.ViableForRepair only through Compat.ViableForRepair: 1.15.40 dropped its
-      allowInFriendlySubs parameter (always false), which would stop home upkeep on our own outpost.
+  R2b (2.21.2.1; was R17 until 2.22.2, which gave R17 to the ItemList ratchet) AIObjectiveRepairItems.ViableForRepair
+      only through Compat.ViableForRepair: 1.15.40 dropped its allowInFriendlySubs parameter (always false), which would
+      stop home upkeep on our own outpost.
   R3  (2.20.6) WorldState.IsOwnOutpost is asked only by the home scope (Crew/HomeScope, HomeScope*.cs) and where it is
       defined (WorldState.Places.cs): everything else goes through HomeScope, so the station is one scope with one set of
       rules. (2.20.5's last callers, Bans, BuddyAid.Gear and BuddyAid.ToAir, moved to the home scope in the people step:
@@ -59,6 +60,21 @@ Rules (each one is a bug that shipped once, or a boundary a design keeps):
   R16 (2.21.3) Outfit.PutOn / Outfit.TakeOffInto (the swap that moves the pockets and checks nothing is lost) are called
       only by AIObjectiveChangeClothes.cs (the one clothes trip per bot) and CombatGear.Restore.cs (the combat loadout's
       change back): any other caller would bypass the trip, the reservation and the conservation check (IB1).
+2.22.2 (SPEC-2.22.2 §3, ADDENDUM §3.2, §8, §9.1, §11.3, §24.5). Ratchets: the count over the whole source may not rise
+above its baseline in tools/ratchet.txt (the integrator lowers the baseline at each merge; a package only lowers counts):
+  R14 ratchet  .OnOurTeam() and IsFriendly( outside Crew/Identity/Sides.cs and OurTeam.cs (friend or foe through Sides).
+  R17 ratchet  Item.ItemList outside Crew/Ledger (the per-second walk is ItemScan's).
+  R18 ratchet  WorldState.Refresh() called inside a patch method (…Prefix / …Postfix / …Finalizer).
+  R19 ratchet  in the hot paths of tools/hotpaths.txt: lambdas, .Where( .Any( .Select( .ToList( new List<.
+  R20 ratchet  a raw module timer ("if (now - last < gap) return;" / "if (now < next) return;"): use Cadence.Due.
+  R21 error    an objective's Identifier is assigned only in Board/Execution/Labels.cs.
+  R22 error    DebugConsole.NewMessage only in Foundation/Diagnostics/Log.cs; ratchet: Log.Line( calls (the sweep's
+               unclassified lines, to become Log.Problem/Key/Detail).
+  R23 ratchet  Leases.Request( outside Board/ (a new feature doesn't pick a bot itself).
+  R24 error    Weights' Override("name", value) only under tools/replay/ (never in the mod).
+  R25 ratchet  SetActive(true on a machine and .Combine( on items outside Foundation/Safety/ItemLedger.cs.
+  R26 ratchet  outside Integrations/, a string literal equal to a mod identifier (any adapter's package names, workshop
+               ids and owns, read from CrewWorkPriorities/Integrations/*/integration.xml).
 Exceptions match by file name (R14: by path). Usage: python lint_cwp.py <CSharp/Shared dir>   (exit 1 on findings)
 The rules that need types (2.22.0: CWP100, no float literal in (59, 60) outside Foundation/Priorities/Bands.cs; CWP200,
 the ship domains' notes, creation and stage bodies) are not regexes here: they run on the compiler's semantic model in
@@ -97,7 +113,7 @@ def dated(names, until):
 rules = [
     ('R1', re.compile(r'(\.Weapon\s*!=\s*null|Weapons\.Get\([^()]*\)\s*!=\s*null|\.Weapon\s*==\s*null)'), set(), (), None),
     ('R2', re.compile(r'(?<!Compat)\.FindPath\('), {'Compat.cs'}, (), None),
-    ('R17', re.compile(r'AIObjectiveRepairItems\.ViableForRepair\('), {'Compat.cs'}, (), None),
+    ('R2b', re.compile(r'AIObjectiveRepairItems\.ViableForRepair\('), {'Compat.cs'}, (), None),
     ('R3', re.compile(r'\bIsOwnOutpost\b'),
      {'WorldState.Places.cs'},
      ('HomeScope.',), None),
@@ -279,6 +295,134 @@ for path, name in files:
             findings.append('R7 Storage.Choosing.cs: FindContainerPrefix can hand back to vanilla before asking Ownership.Refuses')
 for name in sorted((set(CHOOSERS) | set(MUST_CALL) | {R12_BRANCH[0]}) - seen_files):
     findings.append(f'R6 {name}: file not found (renamed? update CHOOSERS in lint_cwp.py)')
+# ---- 2.22.2 (C0): the ratchets and the new error rules ----
+TOOLS = os.path.dirname(os.path.abspath(__file__))
+MOD = os.path.normpath(os.path.join(src, '..', '..'))
+
+
+def ratchet_baselines():
+    out = {}
+    try:
+        with open(os.path.join(TOOLS, 'ratchet.txt'), encoding='utf-8') as f:
+            for line in f:
+                line = line.split('#', 1)[0].split()
+                if len(line) >= 2:
+                    out[line[0]] = int(line[1])
+    except OSError:
+        pass
+    return out
+
+
+def rel(path):
+    return os.path.relpath(path, src).replace(os.sep, '/')
+
+
+def strip_strings(line):
+    return R13_STRING.sub('""', line.split('//', 1)[0])
+
+
+def mod_identifiers():
+    ids = set()
+    for d in sorted(os.listdir(os.path.join(MOD, 'Integrations'))) if os.path.isdir(os.path.join(MOD, 'Integrations')) else []:
+        p = os.path.join(MOD, 'Integrations', d, 'integration.xml')
+        if not os.path.isfile(p):
+            continue
+        with open(p, encoding='utf-8') as f:
+            text = f.read()
+        for attr in ('packages', 'workshop', 'owns'):
+            m = re.search(attr + r'="([^"]*)"', text)
+            if m:
+                ids.update(x.strip().replace('&amp;', '&') for x in m.group(1).split(',') if x.strip())
+    return ids
+
+
+R14_RATCHET = re.compile(r'\.OnOurTeam\(\)|\bIsFriendly\(')
+R17_ITEMLIST = re.compile(r'\bItem\.ItemList\b')
+R18_REFRESH = re.compile(r'\bWorldState\.Refresh\(\)')
+R18_PATCH = re.compile(r'^\s*(?:(?:public|private|internal|protected|static)\s+)+[\w<>\[\],.?]+\s+(\w+(?:Prefix|Postfix|Finalizer))\s*\(', re.M)
+R19_HOT = re.compile(r'=>|\.Where\(|\.Any\(|\.Select\(|\.ToList\(|new List<')
+R20_TIMER = re.compile(r'if\s*\(\s*(?:now|Timing\.TotalTime)\s*(?:-\s*[\w.]+\s*<|<)\s*[\w.]+\s*\)\s*(?:\{\s*)?return\b')
+R21_IDENT = re.compile(r'\.Identifier\s*=(?!=)')
+R22_CONSOLE = re.compile(r'\bDebugConsole\.NewMessage\(')
+R22_LINE = re.compile(r'\bLog\.Line\(')
+R23_REQUEST = re.compile(r'\bLeases\.Request\(')
+R24_OVERRIDE = re.compile(r'\.Override\(\s*"')
+R25_REMOVE = re.compile(r'\.SetActive\(\s*true\b|(?<!Path)(?<!HashCode)(?<!Delegate)(?<!Derivation)\.Combine\(')
+STRING_LITERAL = re.compile(r'"((?:[^"\\]|\\.)*)"')
+
+counts = {k: 0 for k in ('R14', 'R17', 'R18', 'R19', 'R20', 'R22', 'R23', 'R25', 'R26')}
+idents = mod_identifiers()
+hot = {}
+try:
+    with open(os.path.join(TOOLS, 'hotpaths.txt'), encoding='utf-8') as f:
+        for line in f:
+            line = line.split('#', 1)[0].strip()
+            if '.' in line:
+                cls, method = line.rsplit('.', 1)
+                hot.setdefault(cls, []).append(method)
+except OSError:
+    pass
+hot_found = set()
+for path, name in files:
+    with open(path, encoding='utf-8') as f:
+        text = f.read()
+    r = rel(path)
+    lines = text.splitlines()
+    for n, line in enumerate(lines, 1):
+        code = line.split('//', 1)[0]
+        bare = strip_strings(line)
+        if R14_RATCHET.search(bare) and not r.endswith(('Crew/Identity/Sides.cs', 'Foundation/Configuration/OurTeam.cs')):
+            counts['R14'] += len(R14_RATCHET.findall(bare))
+        if R17_ITEMLIST.search(bare) and not r.startswith('Crew/Ledger/'):
+            counts['R17'] += 1
+        if R20_TIMER.search(bare):
+            counts['R20'] += 1
+        if R21_IDENT.search(bare) and not r.endswith('Board/Execution/Labels.cs'):
+            findings.append(f'R21 {name}:{n}: an objective identifier assigned outside Labels.cs: {line.strip()}')
+        if R22_CONSOLE.search(bare) and not r.endswith('Foundation/Diagnostics/Log.cs'):
+            findings.append(f'R22 {name}:{n}: DebugConsole.NewMessage outside Log.cs (call Log.Problem/Key/Detail): {line.strip()}')
+        if R22_LINE.search(bare):
+            counts['R22'] += len(R22_LINE.findall(bare))
+        if R23_REQUEST.search(bare) and not r.startswith('Board/'):
+            counts['R23'] += 1
+        if R24_OVERRIDE.search(code) and name != 'Weights.cs':
+            findings.append(f'R24 {name}:{n}: Weights.Override in the mod (only tools/replay may override weights): {line.strip()}')
+        if R25_REMOVE.search(bare) and not r.endswith('Foundation/Safety/ItemLedger.cs'):
+            counts['R25'] += 1
+        if not r.startswith('Integrations/') and idents:
+            for lit in STRING_LITERAL.findall(code):
+                if lit in idents:
+                    counts['R26'] += 1
+    for m in R18_PATCH.finditer(text):
+        b = body(text, m.group(1))
+        if b:
+            counts['R18'] += len(R18_REFRESH.findall(code_only(b)))
+    cls = name.split('.')[0]
+    for method in hot.get(cls, []):
+        b = body(text, method)
+        if b is None:
+            continue
+        hot_found.add(f'{cls}.{method}')
+        b = code_only(b)
+        params_end = b.find(')')
+        arrow = b.find('=>', params_end)
+        brace = b.find('{', params_end)
+        n_hot = len(R19_HOT.findall(R13_STRING.sub('""', b)))
+        if arrow != -1 and (brace == -1 or arrow < brace):
+            n_hot -= 1  # the expression body's own arrow
+        counts['R19'] += max(0, n_hot)
+for entry in sorted(f'{c}.{m}' for c, ms in hot.items() for m in ms):
+    if entry not in hot_found:
+        findings.append(f'R19 tools/hotpaths.txt: {entry} not found (renamed or merged? update hotpaths.txt)')
+baselines = ratchet_baselines()
+for rule in sorted(counts):
+    base = baselines.get(rule)
+    if base is None:
+        findings.append(f'{rule} tools/ratchet.txt: no baseline for {rule} (count now {counts[rule]})')
+    elif counts[rule] > base:
+        findings.append(f'{rule} ratchet: {counts[rule]} > baseline {base} in tools/ratchet.txt (the count may only fall)')
+print('RATCHET ' + ' '.join(f'{k}={counts[k]}/{baselines.get(k, "?")}' for k in sorted(counts)))
+
 for x in findings:
     print(x)
 print(f'LINT files={len(files)} findings={len(findings)}')

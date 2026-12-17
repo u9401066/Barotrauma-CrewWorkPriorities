@@ -56,13 +56,13 @@ namespace CrewWorkPriorities
                 string type = BloodTypes.Known(j.Donor);
                 double retry = cutOff ? UpdateInterval : RetestAfter;
                 if (type == null) { untestable[j.Donor] = now + retry; }
-                DebugConsole.NewMessage(type != null ? $"[CWP 血庫] {j.Medic.Name} 驗出 {j.Donor.Name} 是 {BloodTypes.Display(type)}（這一回合記得）"
+                Log.Line(type != null ? $"[CWP 血庫] {j.Medic.Name} 驗出 {j.Donor.Name} 是 {BloodTypes.Display(type)}（這一回合記得）"
                     : $"[CWP 血庫] {j.Medic.Name} 沒驗成 {j.Donor.Name} 的血型（{j.Test.Failure ?? called}），{retry:0} 秒後再試", type != null ? Color.LightGreen : Color.Orange);
                 return;
             }
             if (cutOff) { nextStart = Math.Min(nextStart, now + UpdateInterval); }
             failedCount++;
-            DebugConsole.NewMessage($"[CWP 血庫] {j.Medic.Name} 沒抽 {j.Donor.Name} 的血：{j.Draw.Failure ?? called}", Color.Orange);
+            Log.Line($"[CWP 血庫] {j.Medic.Name} 沒抽 {j.Donor.Name} 的血：{j.Draw.Failure ?? called}", Color.Orange);
             if (j.Draw.Unfit is string unfit && !j.Medic.IsDead)
             {
                 Speech.Say(j.Medic, Talk.Report, Topic.Medic, $"{j.Donor.DisplayName}{(SinceDrawn(j.Donor) is double ago && ago < Settings.Cooldown ? "剛捐過" : $"現在不適合捐血（{unfit}）")}，這次不抽。",
@@ -84,14 +84,14 @@ namespace CrewWorkPriorities
             nextUpdate = Math.Min(nextUpdate, now + 1.0);
             if (j.Donor.Removed || j.Donor.IsDead || j.Medic.Removed)
             {
-                DebugConsole.NewMessage($"[CWP 血庫] {j.Medic.Name} 抽 {j.Donor.Name} 的血之後人不在了，沒辦法確認結果", Color.Orange);
+                Log.Line($"[CWP 血庫] {j.Medic.Name} 抽 {j.Donor.Name} 的血之後人不在了，沒辦法確認結果", Color.Orange);
                 return;
             }
             if (!drained || pack == null)
             {
                 failedCount++;
                 disabled = $"{j.Medic.Name} 對 {j.Donor.Name} 用了空血袋，{(!drained ? $"失血只從 {d.Before.Blood:0} 到 {blood:0}（預計 +{d.Expected:0}）" : "沒有出現血袋")}（Neurotrauma 改版了？）";
-                DebugConsole.NewMessage($"[CWP 血庫] 抽血的結果不對：{disabled} → 本回合停用血庫", Color.Red);
+                Log.Line($"[CWP 血庫] 抽血的結果不對：{disabled} → 本回合停用血庫", Color.Red);
                 return;
             }
             drawnCount++;
@@ -100,7 +100,7 @@ namespace CrewWorkPriorities
             draws.Add(now);
             string type = BloodTypes.PackType(pack.Prefab.Identifier);
             var stock = Count();
-            DebugConsole.NewMessage($"[CWP 血庫] {j.Medic.Name} 從 {j.Donor.Name}（{BloodTypes.Display(d.Type)}）抽了一袋：失血 {d.Before.Blood:0} → {blood:0}、" +
+            Log.Line($"[CWP 血庫] {j.Medic.Name} 從 {j.Donor.Name}（{BloodTypes.Display(d.Type)}）抽了一袋：失血 {d.Before.Blood:0} → {blood:0}、" +
                 $"血壓 {d.Before.Pressure:0} → {pressure:0}，得到 {pack.Name}（{(pack.GetRootInventoryOwner() == j.Medic ? "在醫官身上" : "在地上")}），花了 {now - j.Started:0} 秒" +
                 $"｜庫存 {stock.Total} 袋{(j.Patient != null ? $"｜要給 {j.Patient.Name}" : "")}" +
                 $"{(type != d.Type ? $"｜注意：血袋是 {BloodTypes.Display(type)}，和知道的血型不同" : "")}", Color.LightGreen);

@@ -91,7 +91,7 @@ namespace CrewWorkPriorities
             {
                 if (disciplineLog.Count > 64) { disciplineLog.Clear(); }
                 disciplineLog[bot] = now;
-                DebugConsole.NewMessage($"[CWP 射擊] {bot.Name} 先不開火（{enemy.DisplayName}，{distance / 100f:0} 公尺）：打得中的機會 {chance * 100f:0}%（散布 ±{MathHelper.ToDegrees(gun.GetSpread(bot)) / 2f:0}°、武器技能 {bot.GetSkillLevel(Tags.WeaponsSkill):0}），等牠近一點", Color.Yellow);
+                Log.Line($"[CWP 射擊] {bot.Name} 先不開火（{enemy.DisplayName}，{distance / 100f:0} 公尺）：打得中的機會 {chance * 100f:0}%（散布 ±{MathHelper.ToDegrees(gun.GetSpread(bot)) / 2f:0}°、武器技能 {bot.GetSkillLevel(Tags.WeaponsSkill):0}），等牠近一點", Color.Yellow);
             }
             return "命中率太低";
         }

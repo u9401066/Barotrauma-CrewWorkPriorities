@@ -192,7 +192,7 @@ namespace CrewWorkPriorities
 
         private static string Label(Item item) => $"{item.Name}（{item.CurrentHull?.DisplayName.Value ?? "?"}）";
 
-        private static void Log(string text, Color color) => DebugConsole.NewMessage(text, color);
+        private static void Log(string text, Color color) => CrewWorkPriorities.Log.Line(text, color);
 
         public static string Summary()
         {

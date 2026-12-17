@@ -281,6 +281,6 @@ namespace CrewWorkPriorities
             $"攜帶帳本（{(Settings.On ? "歸還沒人要的" : "影子：只記錄")}）：登記 {recorded} 件、宣告 {claimed} 次、歸還 {returned} 件{(Settings.Shadow ? $"、會歸還 {shadowed} 件" : "")}" +
             $"｜放手 {trimmed} 件｜騰出位子 {freed} 次";
 
-        private static void Log(string text, Color color) => DebugConsole.NewMessage($"[CWP 攜帶] {text}", color);
+        private static void Log(string text, Color color) => CrewWorkPriorities.Log.Line($"[CWP 攜帶] {text}", color);
     }
 }

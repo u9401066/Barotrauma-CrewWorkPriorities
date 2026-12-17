@@ -49,13 +49,13 @@ namespace CrewWorkPriorities
                     if (heldNoted.TryGetValue(hull, out double at) && at == o.Time) { continue; }
                     heldNoted[hull] = o.Time;
                     Audit.Count(Audit.Mechanism.Dispatch, "沿用舊水位的房間");
-                    DebugConsole.NewMessage($"[CWP 損管] {RoomName(hull)} 超過 {ObservationTtl:0} 秒沒人看，沿用最後水位 {o.Water:0}%{air}（最多再 {Fixes.StaleHold.Value:0} 秒）", Color.LightBlue);
+                    Log.Line($"[CWP 損管] {RoomName(hull)} 超過 {ObservationTtl:0} 秒沒人看，沿用最後水位 {o.Water:0}%{air}（最多再 {Fixes.StaleHold.Value:0} 秒）", Color.LightBlue);
                 }
                 else
                 {
                     if (unknownNoted.TryGetValue(hull, out double at) && at == o.Time) { continue; }
                     unknownNoted[hull] = o.Time;
-                    DebugConsole.NewMessage($"[CWP 損管] {RoomName(hull)} 超過 {kept:0} 秒沒人看，水位不知道（最後 {o.Water:0}%{air}；不當作乾的）", Color.LightBlue);
+                    Log.Line($"[CWP 損管] {RoomName(hull)} 超過 {kept:0} 秒沒人看，水位不知道（最後 {o.Water:0}%{air}；不當作乾的）", Color.LightBlue);
                 }
             }
         }

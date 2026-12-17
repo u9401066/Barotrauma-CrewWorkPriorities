@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.2：從 CrewWorkPriorities/medical.xml 原封不動搬過來的模組段落（整合子模組，見 docs/ARCHITECTURE.md「Integrations」）。
+     medical.xml 在原來的位置用 <Include file="Integrations/Neurotrauma/medical.genes.xml" /> 讀它，順序和以前一樣；格式和說明都在 medical.xml 最上面。 -->
+<Medical>
+  <!-- NT Gene Adaptation & NTCS 1.5.0（Workshop 3774500993，套件名稱是「NTCS Gene Adaptation」）：純 Lua，沒有新物品或病症，
+       只改原版基因在 Neurotrauma CS 下的效果。p = 基因純度（強度/100）。 -->
+  <Pack mod="NTCS Gene Adaptation,NT Gene Adaptation &amp; NTCS">
+    <Ignore affliction="increasedswimmingspeed,naturalmeleeweapon,naturalrangedweapon,damageresistance,decreasedoxygenconsumption,increasedwalkingspeed,increasedmeleedamage,healdamage,vigorondamage,hyperactivityondamage,increasedmeleedamageondamage,increasedmeleedamage_temporary,husktransformimmunity"
+            why="基因拼接器裡的基因（有益的效果）" />
+    <Chronic affliction="tunnelvision,rigidjoints,hypersensitivity,xenobiology,outsideinfluence,glassjaw,decrepify,musculardystrophy,inflamedlung"
+             note="污染的基因造成的：把那個基因從基因拼接器取下" />
+    <Procedure id="基因：錘頭鯊女王（healdamage）"
+               steps="骨折（四肢、肋骨、顱骨、頸椎）不再惡化，每分鐘癒合 6+39p；骨質損傷同速；器官損傷 0.25 倍、neurotrauma 0.2 倍、壞疽 0.35 倍（敗血症 &lt;5 時）；心跳停止或心室顫動時有很小機率自行解除"
+               note="不補失血；肋骨、顱骨、頸椎骨折可以等它好；不要同時打開 NT_DoExtraMatriarchHealing；摘過一顆腎的人會被治回正常" />
+    <Procedure id="基因：殼蟲（husktransformimmunity）"
+               steps="敗血症增加量 ×(1−0.7p)、腔內感染 ×(1−0.85p)、傷口感染 ×(1−0.9p)；免疫的淨下降退回 0.75p"
+               note="移植前用的 immunosuppressant 仍能把免疫壓到底，只是比較慢（純度 1 約 2 分鐘），要提早給" />
+    <Procedure id="基因：泥迅龍（naturalmeleeweapon）"
+               steps="創傷性休克每秒 −2p；neurotrauma 增加量 ×(1−0.25p)" />
+    <Procedure id="基因：老虎長尾鯊 100%（decreasedoxygenconsumption）"
+               steps="肺損傷不再增加；肺損傷到 100 或肺被摘除時不缺氧，但會一直昏迷 → 軀幹開刀撐開 → lungtransplant → suture"
+               note="不要對這種人摘肺；肺已摘除時不要取下基因（會缺氧）；換肺會多生成一副滿品質的肺" />
+    <Procedure id="基因：摩洛克（damageresistance）"
+               steps="在 Neurotrauma CS 下沒有額外效果，只剩原版 10–25% 傷害抗性"
+               note="GA 的骨折倍率名稱寫錯，脫臼倍率在受傷前就被清掉" />
+  </Pack>
+</Medical>

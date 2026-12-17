@@ -31,7 +31,7 @@ namespace CrewWorkPriorities
             var used = MedicalKnowledge.DerivedItems.Where(d => d.Used).OrderBy(d => d.Prefab.ContentPackage?.Name).ThenBy(d => d.Prefab.Name.Value).ToList();
             if (used.Count == 0) { return; }
             var names = used.Take(Shown).Select(d => $"{d.Prefab.Name.Value}[{d.Prefab.Identifier}]（{Treats(d.Treats, positive: true)}）");
-            DebugConsole.NewMessage($"[CWP 相容] 自動判讀其他模組的醫療物品 {used.Count} 種（作者沒寫治療宣告，依物品自己的效果推得；沒效會自動停用）：" +
+            Log.Line($"[CWP 相容] 自動判讀其他模組的醫療物品 {used.Count} 種（作者沒寫治療宣告，依物品自己的效果推得；沒效會自動停用）：" +
                 $"{string.Join("、", names)}{(used.Count > Shown ? $"…另外 {used.Count - Shown} 種（全部：cwp_meditems）" : "")}", Color.LightBlue);
         }
 

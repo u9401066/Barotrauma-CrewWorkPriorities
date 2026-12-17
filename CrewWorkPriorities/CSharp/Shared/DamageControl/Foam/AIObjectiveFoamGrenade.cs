@@ -113,7 +113,7 @@ namespace CrewWorkPriorities
                 grenade.Drop(character, true, true);
                 DropPosition = grenade.WorldPosition;
                 Armed = true;
-                DebugConsole.NewMessage($"[CWP] {character.Name} 在 {FoamGrenades.Name(Target)} 丟下泡沫手榴彈", Color.LightGreen);
+                Log.Line($"[CWP] {character.Name} 在 {FoamGrenades.Name(Target)} 丟下泡沫手榴彈", Color.LightGreen);
                 return;
             }
             TryAddSubObjective(ref goTo,

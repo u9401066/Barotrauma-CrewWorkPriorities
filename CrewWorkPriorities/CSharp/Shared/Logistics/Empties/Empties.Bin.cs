@@ -50,7 +50,7 @@ namespace CrewWorkPriorities
                 if (chosen != null)
                 {
                     if (!chosen.HasTag(BinTag)) { chosen.AddTag(BinTag); }
-                    DebugConsole.NewMessage($"[CWP 回收] 空罐箱（{HomeScope.PlaceName(place)}）：{chosen.Name}#{chosen.ID} @ {Storage.HullName(chosen.CurrentHull)}（{why}）", Color.LightBlue);
+                    Log.Line($"[CWP 回收] 空罐箱（{HomeScope.PlaceName(place)}）：{chosen.Name}#{chosen.ID} @ {Storage.HullName(chosen.CurrentHull)}（{why}）", Color.LightBlue);
                 }
             }
             chosenBins[place] = chosen;
@@ -75,7 +75,7 @@ namespace CrewWorkPriorities
                 if (!binSettingMissSaid)
                 {
                     binSettingMissSaid = true;
-                    DebugConsole.NewMessage($"[CWP 回收] {HomeScope.PlaceName(place)}找不到 bin=\"{wanted}\" 的櫃子（標籤、物品代號或名稱），改用自動選的空罐箱", Color.Orange);
+                    Log.Line($"[CWP 回收] {HomeScope.PlaceName(place)}找不到 bin=\"{wanted}\" 的櫃子（標籤、物品代號或名稱），改用自動選的空罐箱", Color.Orange);
                 }
             }
             var tagged = cabinets.Where(c => c.HasTag(BinTag) && General(c)).OrderBy(c => c.ID).FirstOrDefault();

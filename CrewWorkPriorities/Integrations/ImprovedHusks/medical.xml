@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.2：從 CrewWorkPriorities/medical.xml 原封不動搬過來的模組段落（整合子模組，見 docs/ARCHITECTURE.md「Integrations」）。
+     medical.xml 在原來的位置用 <Include file="Integrations/ImprovedHusks/medical.xml" /> 讀它，順序和以前一樣；格式和說明都在 medical.xml 最上面。 -->
+<Medical>
+  <!-- Improved Husks（Workshop 2085783214；2.21.1） -->
+  <Pack mod="Improved Husks">
+    <Chronic affliction="blacktoxin" note="沒有解藥：約 3 分鐘後完全不能動；75 以上會帶來皮蟲感染（用 calyxanide）" />
+    <Chronic affliction="huskheadhijacking1,huskmutation" note="沒有藥；頭被附身要有人幫忙推開" />
+  </Pack>
+</Medical>

@@ -46,7 +46,7 @@ namespace CrewWorkPriorities
             if (dragOutSaid.TryGetValue(patient, out double said) && now - said < 30.0) { return true; }
             if (dragOutSaid.Count > 64) { dragOutSaid.Clear(); }
             dragOutSaid[patient] = now;
-            DebugConsole.NewMessage($"[CWP 互助] {rescuer.Name}：{patient.Name} 倒在 {hazard.Reason} 的範圍裡（{Storage.HullName(patient.CurrentHull)}）→ 先拖到 {Storage.HullName(spot.CurrentHull)}，再急救", Color.LightBlue);
+            Log.Line($"[CWP 互助] {rescuer.Name}：{patient.Name} 倒在 {hazard.Reason} 的範圍裡（{Storage.HullName(patient.CurrentHull)}）→ 先拖到 {Storage.HullName(spot.CurrentHull)}，再急救", Color.LightBlue);
             Speech.Say(rescuer, Talk.Report, Topic.Buddy, $"{patient.DisplayName}倒在{hazard.Reason}旁邊，我先把他拖出來！", $"cwpdragout{patient.ID}", 30f, crew: true);
             return true;
         }

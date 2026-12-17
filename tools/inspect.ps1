@@ -6,7 +6,16 @@
 #   .\inspect.ps1 registry [order]                       what the mod registers, read from the source (see inspect\Registry.cs)
 #   .\inspect.ps1 compare old.dll new.dll [renames.txt]  do two builds do the same? (see inspect\Compare.cs). Before a
 #                           refactoring, keep the builds: copy tools\work\cwp_*.dll to another folder.
+#   .\inspect.ps1 replay <record_*.jsonl> [-Weights <weights.xml>]   2.22.2: replays recorded board solves with the mod's
+#                           own Domain code (tools\replay; <BoardFixes record>), for calibrating the weights only.
 . "$PSScriptRoot\env.ps1"
+if ($Command -eq 'replay') {
+    $replayOut = Join-Path $Work 'replay'
+    $log = & dotnet build (Join-Path $PSScriptRoot 'replay') -c Release -v q -nologo -o $replayOut 2>&1
+    if ($LASTEXITCODE -ne 0) { $log; 'REPLAY build failed'; exit 1 }
+    & dotnet (Join-Path $replayOut 'cwp-replay.dll') @Rest
+    exit $LASTEXITCODE
+}
 $project = Join-Path $PSScriptRoot 'inspect'
 $out = Join-Path $Work 'inspect'
 $exe = Join-Path $out 'cwp-inspect.dll'

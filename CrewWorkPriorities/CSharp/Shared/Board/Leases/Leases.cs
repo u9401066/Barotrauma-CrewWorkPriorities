@@ -39,6 +39,16 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<Character, List<BoardLease>> byBot = new Dictionary<Character, List<BoardLease>>();
         /// <summary>The last epoch of each key this round.</summary>
         private static readonly Dictionary<WorkKey, int> epochs = new Dictionary<WorkKey, int>();
+        /// <summary>2.22.2 (C0): the last lease number this round (<see cref="BoardLease.Id"/>).</summary>
+        private static int lastId;
+
+        /// <summary>
+        /// 2.22.2 (C0, SPEC §2.5): asked before an owner's request is admitted: a reason the bot must not take this key now
+        /// (K4's FailMemory: it failed it a moment ago), or null. Null delegate (the base): never blocked. Not asked for a
+        /// heartbeat of a lease the bot already holds, nor for a draft.
+        /// </summary>
+        public static Func<Character, WorkKey, double, string> Blocked;
+
         /// <summary>A copy of the table to iterate while leases end.</summary>
         private static readonly List<BoardLease> scratch = new List<BoardLease>();
 
@@ -178,6 +188,7 @@ namespace CrewWorkPriorities
                 catch (Exception e) { ModLog.Error($"工作板重置（{WorkKinds.Label(lease.Kind)}）", e); }
             }
             epochs.Clear();
+            lastId = 0;
             ForgetStalled();
         }
 

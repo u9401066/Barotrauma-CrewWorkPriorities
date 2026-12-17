@@ -63,6 +63,10 @@ namespace CrewWorkPriorities
         WardRound = 26,
         /// <summary>A fighter's armour trip or its change back (CombatGear, 2.21.3; 27 and 28 are taken).</summary>
         CombatGear = 29,
+        /// <summary>2.22.2 (C0; K4): bringing something back from a cleared enemy vessel (WreckSalvage).</summary>
+        WreckSalvage = 30,
+        /// <summary>2.22.2 (C0; K4): a post-battle checklist job (PostBattle).</summary>
+        PostBattle = 31,
     }
 
     /// <summary>The features' one-bot jobs (2.20 latches) as pinned Errand leases (only while &lt;Board claims&gt; is on).</summary>

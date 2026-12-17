@@ -79,7 +79,7 @@ namespace CrewWorkPriorities
                 if (!Track(d, now, dwellerNoted)) { continue; }
                 float vitality = AIObjectiveRescueAll.GetVitalityFactor(d);
                 string care = DwellerMode(d) switch { DwellerCare.Care => "會治療", DwellerCare.Air => TreatedNow(d) ? "只送空氣，但有生命危險：會救命" : "只送空氣", _ => "只回報" };
-                DebugConsole.NewMessage($"[CWP 乘客] 居民 {d.Name} {State(d, vitality)} @ {Storage.HullName(d.CurrentHull)}（{care}）",
+                Log.Line($"[CWP 乘客] 居民 {d.Name} {State(d, vitality)} @ {Storage.HullName(d.CurrentHull)}（{care}）",
                     d.IsIncapacitated ? Color.Orange : Color.Yellow);
             }
         }

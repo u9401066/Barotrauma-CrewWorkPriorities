@@ -101,7 +101,7 @@ namespace CrewWorkPriorities
                     issued.Remove(weapon);
                     if (record.Objective != null && weapon.Container != null)
                     {
-                        DebugConsole.NewMessage($"[CWP] {bot.Name} 已歸還 {weapon.Name} 到 {weapon.Container.Name} @ {Storage.HullName(weapon.Container.CurrentHull)}", Color.LightGreen);
+                        Log.Line($"[CWP] {bot.Name} 已歸還 {weapon.Name} 到 {weapon.Container.Name} @ {Storage.HullName(weapon.Container.CurrentHull)}", Color.LightGreen);
                         Speech.Say(bot, Talk.Chatter, Topic.Armory, $"{weapon.Name}放回{weapon.Container.Name}了。", "cwparmreturn", 120f);
                     }
                     continue;
@@ -115,7 +115,7 @@ namespace CrewWorkPriorities
                     if (++record.Attempts >= MaxReturnAttempts)
                     {
                         issued.Remove(weapon);
-                        DebugConsole.NewMessage($"[CWP] {bot.Name} 無法把 {weapon.Name} 放回 {record.Target?.Item?.Name ?? "櫃子"}，留在身上（之後收納再收）", Color.Orange);
+                        Log.Line($"[CWP] {bot.Name} 無法把 {weapon.Name} 放回 {record.Target?.Item?.Name ?? "櫃子"}，留在身上（之後收納再收）", Color.Orange);
                         continue;
                     }
                     record.NextTry = now + ReturnRetry;
@@ -125,7 +125,7 @@ namespace CrewWorkPriorities
                 if (Sidearm.Keeps(bot, weapon))
                 {
                     issued.Remove(weapon);
-                    DebugConsole.NewMessage($"[CWP] {bot.Name} 把配發的 {weapon.Name} 留著當常備武器（不放回 {record.Origin?.Item?.Name ?? "櫃子"}）", Color.LightGreen);
+                    Log.Line($"[CWP] {bot.Name} 把配發的 {weapon.Name} 留著當常備武器（不放回 {record.Origin?.Item?.Name ?? "櫃子"}）", Color.LightGreen);
                     continue;
                 }
                 if (Managed.Active(manager, out _) != null) { continue; }
@@ -137,7 +137,7 @@ namespace CrewWorkPriorities
                 if (target == null)
                 {
                     issued.Remove(weapon);
-                    DebugConsole.NewMessage($"[CWP] {bot.Name} 沒有櫃子放得下配發的 {weapon.Name}（{Storage.HomeReason(weapon)}）→ 先留在身上，之後收納再收", Color.Orange);
+                    Log.Line($"[CWP] {bot.Name} 沒有櫃子放得下配發的 {weapon.Name}（{Storage.HomeReason(weapon)}）→ 先留在身上，之後收納再收", Color.Orange);
                     continue;
                 }
                 var objective = new AIObjectiveContainItem(bot, weapon, target, manager)

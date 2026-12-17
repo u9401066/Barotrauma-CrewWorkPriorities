@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 整合（2.22.2）：Enhanced Immersion 的偵測資料；2.22.2 只偵測和回報（滅火器修正仍是通用的 ContentFix）；開關 <Integrations enhancedimmersion>。 -->
+<Integration key="enhancedimmersion" name="Enhanced Immersion" packages="Enhanced Immersion" workshop="2968896556" owns="" />

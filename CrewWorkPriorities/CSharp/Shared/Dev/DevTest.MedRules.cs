@@ -324,7 +324,7 @@ namespace CrewWorkPriorities
             Check("停滯袋裡：傷勢預測算穩定、不算危急", Triage.Held(p) && Triage.Of(p).Stable && !Triage.Critical(p) && !Patients.IsUrgentPatient(p),
                 $"停滯={Triage.Held(p)} 穩定={Triage.Of(p).Stable} 危急={Triage.Critical(p)} 急救優先={Patients.IsUrgentPatient(p)}");
             bool target = true, minor = false;
-            FirstAidRules.RescueTargetPostfix(p, u, ref minor, false, ref target);
+            FirstAidRules.RescueTargetPostfix(p, u, ref minor, false, ref target, __runOriginal: true);
             Check("停滯袋裡：CWP 管理的 bot 不把他當急救目標（不會過去一直做 CPR）", !target);
             // Neurotrauma keeps them unconscious in stasis; paralysis stands in for it here (it counts at once).
             var paralysis = AfflictionPrefab.Prefabs.FirstOrDefault(x => x.AfflictionType == AfflictionPrefab.ParalysisType && !x.LimbSpecific);
@@ -341,7 +341,7 @@ namespace CrewWorkPriorities
             offered = Ask(p, u, null);
             Check("出了停滯袋：心跳停止又要急救（腎上腺素）", !Triage.Held(p) && Offers(offered, "adrenaline"), Offered(offered));
             target = true;
-            FirstAidRules.RescueTargetPostfix(p, u, ref minor, false, ref target);
+            FirstAidRules.RescueTargetPostfix(p, u, ref minor, false, ref target, __runOriginal: true);
             Check("出了停滯袋：又是急救目標", target);
         }
     }

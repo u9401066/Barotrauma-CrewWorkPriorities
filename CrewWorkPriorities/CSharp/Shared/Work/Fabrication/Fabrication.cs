@@ -370,7 +370,7 @@ namespace CrewWorkPriorities
             // 2.21: an Errand lease; its expiry is the clearing's own timeout, now.
             RosterSweep.Claim(bot, ErrandSource.Clearing, fab.Item.ID, $"清製造機@{fab.Item.Name}", "Fabrication", WorkClass.Upkeep, fab.Item.CurrentHull, objective,
                 held: () => clearing == started, lapse: () => started.Started = double.NegativeInfinity);
-            DebugConsole.NewMessage($"[CWP 製造] {bot.Name}：{fab.Item.Name} 的輸出格放著 {item.Name} {now - seenInOutput[item]:0} 秒沒人拿，擋住要做的東西 → 取出來收好", Color.LightBlue);
+            Log.Line($"[CWP 製造] {bot.Name}：{fab.Item.Name} 的輸出格放著 {item.Name} {now - seenInOutput[item]:0} 秒沒人拿，擋住要做的東西 → 取出來收好", Color.LightBlue);
             return true;
         }
 
@@ -385,7 +385,7 @@ namespace CrewWorkPriorities
             bool got = !c.Item.Removed && c.Item.GetRootInventoryOwner() == c.Bot;
             if (got) { cleared++; }
             seenInOutput.Remove(c.Item);
-            DebugConsole.NewMessage($"[CWP 製造] {c.Bot.Name}：{(got ? $"取出 {c.Item.Name}，等一下收進櫃子" : $"沒取出 {c.Item.Name}")}", got ? Color.LightGreen : Color.Orange);
+            Log.Line($"[CWP 製造] {c.Bot.Name}：{(got ? $"取出 {c.Item.Name}，等一下收進櫃子" : $"沒取出 {c.Item.Name}")}", got ? Color.LightGreen : Color.Orange);
             clearing = null;
         }
 

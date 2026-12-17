@@ -96,7 +96,7 @@ namespace CrewWorkPriorities
                 // None aboard isn't kept for anyone (only no "I need X" for something that isn't there).
                 if (aboard > 0 && keptFor.Add((p, id)))
                 {
-                    DebugConsole.NewMessage($"[CWP 乘客] {p.Name} 還不危急：{ItemName(id)} 船上只剩 {aboard}，留給船員（生命 {AIObjectiveRescueAll.GetVitalityFactor(p):0}%）", Color.Yellow);
+                    Log.Line($"[CWP 乘客] {p.Name} 還不危急：{ItemName(id)} 船上只剩 {aboard}，留給船員（生命 {AIObjectiveRescueAll.GetVitalityFactor(p):0}%）", Color.Yellow);
                 }
             }
         }
@@ -130,7 +130,7 @@ namespace CrewWorkPriorities
         internal static bool ForMission(Character p)
         {
             if (!Settings.Mission || !Patients.MissionCritical(p)) { return false; }
-            if (missionNoted.Add(p)) { DebugConsole.NewMessage($"[CWP 乘客] {p.Name} 是任務「{Patients.MissionOf(p) ?? "?"}」要救的人：藥不留給船員", Color.LightGreen); }
+            if (missionNoted.Add(p)) { Log.Line($"[CWP 乘客] {p.Name} 是任務「{Patients.MissionOf(p) ?? "?"}」要救的人：藥不留給船員", Color.LightGreen); }
             return true;
         }
 
@@ -176,7 +176,7 @@ namespace CrewWorkPriorities
                 ? $"看過{who}{p.DisplayName}了（生命 {AIObjectiveRescueAll.GetVitalityFactor(p):0}%）：{problems}。{when}{plan}{MedicalKnowledge.HoldOption()}"
                 : $"{who}{p.DisplayName}有新狀況：{problems}。{when}";
             string urgency = urgent ? Patients.UrgencyOf(p) : null;
-            DebugConsole.NewMessage($"[CWP 乘客] {medic.Name} 評估 {p.Name}（{(urgent ? $"危急：{urgency ?? "?"}" : "不危急")}，生命 {AIObjectiveRescueAll.GetVitalityFactor(p):0}%）：" +
+            Log.Line($"[CWP 乘客] {medic.Name} 評估 {p.Name}（{(urgent ? $"危急：{urgency ?? "?"}" : "不危急")}，生命 {AIObjectiveRescueAll.GetVitalityFactor(p):0}%）：" +
                 $"{(found.Count == 0 ? "沒有要處理的" : string.Join("、", found.Select(Line)))}", Color.LightGreen);
             Speech.Say(medic, Talk.Report, Topic.Passenger, text, $"cwppassengerchart{p.ID}", 60f, crew: true);
         }

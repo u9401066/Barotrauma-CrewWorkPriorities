@@ -98,7 +98,7 @@ namespace CrewWorkPriorities
                 if (ai.ObjectiveManager.Objectives.Contains(objective))
                 {
                     loans[id] = new Loan { Lender = lender, Item = item, Objective = objective, Started = now };
-                    DebugConsole.NewMessage($"[CWP 借用] {borrower.Name} 缺{label}，櫃子裡沒有 → {lender.Name} 把身上的 {item.Name} 送過去", Color.LightBlue);
+                    Log.Line($"[CWP 借用] {borrower.Name} 缺{label}，櫃子裡沒有 → {lender.Name} 把身上的 {item.Name} 送過去", Color.LightBlue);
                     Speech.Say(borrower, Talk.Report, Topic.Teamwork, $"{lender.DisplayName}，船上沒有多的{label}，你的借我用一下。", $"cwpborrow{key}{borrower.ID}", 30f);
                     Speech.Say(lender, Talk.Report, Topic.Teamwork, $"好，{borrower.DisplayName}，我把{item.Name}拿過去給你。", $"cwplend{key}{lender.ID}", 30f, delay: 1.5f);
                     return Reply.Coming;
@@ -110,7 +110,7 @@ namespace CrewWorkPriorities
             if (!asked.TryGetValue(id, out double at) || now - at > AskAgain)
             {
                 asked[id] = at = now;
-                DebugConsole.NewMessage($"[CWP 借用] {borrower.Name} 缺{label}，只有 {holder.Name} 身上有（{theirs.Name}）→ 問一下，等 {Settings.Wait:0} 秒", Color.LightBlue);
+                Log.Line($"[CWP 借用] {borrower.Name} 缺{label}，只有 {holder.Name} 身上有（{theirs.Name}）→ 問一下，等 {Settings.Wait:0} 秒", Color.LightBlue);
                 Speech.Say(borrower, Talk.Report, Topic.Teamwork, $"{holder.DisplayName}，船上只剩你身上有{theirs.Name}，可以借我嗎？給我、放地上或放進櫃子都可以。", $"cwpask{key}{borrower.ID}", 30f);
             }
             return now - at < Settings.Wait ? Reply.Asked : Reply.None;
@@ -123,12 +123,12 @@ namespace CrewWorkPriorities
             if (!loan.Item.Removed && loan.Item.GetRootInventoryOwner() == id.Bot)
             {
                 lent++;
-                DebugConsole.NewMessage($"[CWP 借用] {id.Bot.Name} 拿到 {loan.Lender.Name} 借的 {loan.Item.Name}", Color.LightGreen);
+                Log.Line($"[CWP 借用] {id.Bot.Name} 拿到 {loan.Lender.Name} 借的 {loan.Item.Name}", Color.LightGreen);
                 return true;
             }
             failed++;
             refused[id] = now + RefusedTime;
-            DebugConsole.NewMessage($"[CWP 借用] {loan.Lender.Name} 沒送到 {loan.Item.Name} 給 {id.Bot.Name}", Color.Orange);
+            Log.Line($"[CWP 借用] {loan.Lender.Name} 沒送到 {loan.Item.Name} 給 {id.Bot.Name}", Color.Orange);
             return false;
         }
 

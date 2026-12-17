@@ -43,13 +43,13 @@ namespace CrewWorkPriorities
                     rest = old.GetRootInventoryOwner() == character ? $"，{old.Name} 先收進背包" : $"，{old.Name} 放回櫃子";
                     if (yieldTo != null) { rest += $"，讓給 {yieldTo.Name}"; }
                 }
-                DebugConsole.NewMessage($"[CWP 換裝] {character.Name}：{old?.Name ?? "（空）"} → {target.Name}（{SlotName(objective.Slot)}：{state.Detail}；評分 {state.From:0.#}→{state.To:0.#}）{rest}", Color.LightGreen);
+                Log.Line($"[CWP 換裝] {character.Name}：{old?.Name ?? "（空）"} → {target.Name}（{SlotName(objective.Slot)}：{state.Detail}；評分 {state.From:0.#}→{state.To:0.#}）{rest}", Color.LightGreen);
                 Speech.Say(character, Talk.Chatter, Topic.Outfit, $"換上{target.Name}了，比原本的好用。", "cwpoutfit", 120f);
                 return;
             }
             if (objective.Failure == null) { return; }
             state.Ignored[target] = now + IgnoreTime;
-            DebugConsole.NewMessage($"[CWP 換裝] {character.Name} 沒換成 {target.Name}（{objective.Failure}）→ 10 分鐘內不再試這件", Color.Orange);
+            Log.Line($"[CWP 換裝] {character.Name} 沒換成 {target.Name}（{objective.Failure}）→ 10 分鐘內不再試這件", Color.Orange);
         }
 
         /// <summary>Logs, once per kind and reason a round, that a better-scoring item is never put on.</summary>
@@ -57,7 +57,7 @@ namespace CrewWorkPriorities
         {
             if (!unfitLogged.Add((item.Prefab.Identifier, why))) { return; }
             if (unfitLogged.Count > 512) { unfitLogged.Clear(); }
-            DebugConsole.NewMessage($"[CWP 換裝] 不考慮 {item.Name}（{character.Name} 評分較高但{why}）", Color.LightBlue);
+            Log.Line($"[CWP 換裝] 不考慮 {item.Name}（{character.Name} 評分較高但{why}）", Color.LightBlue);
         }
 
         /// <summary>What the new item brings over the old one, in words: slots, protection, speed, the main skill, the rest.</summary>

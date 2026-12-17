@@ -113,7 +113,7 @@ namespace CrewWorkPriorities
             if (wearSweepRound != WorldState.RoundStart || Listing)
             {
                 wearSweepRound = WorldState.RoundStart;
-                DebugConsole.NewMessage($"[CWP 裝備] 評分掃描：穿戴物 {prefabs.Count} 種（{string.Join("、", classes.OrderByDescending(c => c.Value).Select(c => $"{c.Key} {c.Value}"))}）、" +
+                CrewWorkPriorities.Log.Line($"[CWP 裝備] 評分掃描：穿戴物 {prefabs.Count} 種（{string.Join("、", classes.OrderByDescending(c => c.Value).Select(c => $"{c.Key} {c.Value}"))}）、" +
                     $"負防護 {negative.Count}、耐久相關 {dependent.Count}、防危害 {hazard.Count}、EA 外衣護甲 {ea.Count}；rating {(Fixes.Rating.On ? "開" : "關")}、firstpick {(Fixes.FirstPick.On ? "開" : "關")}（機制：戰備換裝）", Color.LightBlue);
             }
             if (!Listing) { return; }

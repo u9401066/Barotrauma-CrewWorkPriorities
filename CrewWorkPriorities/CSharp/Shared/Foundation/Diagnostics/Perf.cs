@@ -260,7 +260,7 @@ namespace CrewWorkPriorities
             string line = WindowLine(now);
             if (line == null) { return; }
             nextReport = now + ReportInterval;
-            DebugConsole.NewMessage(line, Color.Orange);
+            Log.Line(line, Color.Orange);
             StartWindow(now);
         }
 

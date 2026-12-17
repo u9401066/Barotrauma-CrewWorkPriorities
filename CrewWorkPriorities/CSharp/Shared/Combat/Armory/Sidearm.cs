@@ -172,7 +172,7 @@ namespace CrewWorkPriorities
                 if (short_.Add(bot))
                 {
                     string why = pool > 0 ? "背包沒有空位" : locked > 0 ? $"剩下的 {locked} 把都在打不開的櫃子裡（保安/艦長 ID）" : "船上沒有空著的武器";
-                    DebugConsole.NewMessage($"[CWP 常備] {bot.Name} 沒有常備武器：{why}", Color.Orange);
+                    Log.Line($"[CWP 常備] {bot.Name} 沒有常備武器：{why}", Color.Orange);
                 }
                 return false;
             }
@@ -191,7 +191,7 @@ namespace CrewWorkPriorities
             Claim(bot, bot, $"拿常備武器@{best.Name}");
             var root = best.RootContainer ?? best;
             string where = root != best ? $"{root.Name} @ {Storage.HullName(root.CurrentHull)}" : Storage.HullName(best.CurrentHull);
-            DebugConsole.NewMessage($"[CWP 常備] {bot.Name} 身上沒有武器 → 去拿 {best.Name}（{where}，{AmmoText(best, bot)}）", Color.LightBlue);
+            Log.Line($"[CWP 常備] {bot.Name} 身上沒有武器 → 去拿 {best.Name}（{where}，{AmmoText(best, bot)}）", Color.LightBlue);
             Speech.Say(bot, Talk.Chatter, Topic.Armory, $"我去拿把{best.Name}帶在身上，以防萬一。", "cwpsidearm", 300f);
             return true;
         }
@@ -220,7 +220,7 @@ namespace CrewWorkPriorities
             jobs[bot] = new Job { Objective = objective, Gun = weapon, Keyholder = keyholder, Started = now };
             Claim(bot, keyholder, $"幫{bot.Name}拿武器@{weapon.Name}");
             var root = weapon.RootContainer ?? weapon;
-            DebugConsole.NewMessage($"[CWP 常備] {bot.Name} 打不開放武器的櫃子 → {keyholder.Name} 有權限，從 {root.Name} @ {Storage.HullName(root.CurrentHull)} 拿 {weapon.Name} 給他（{AmmoText(weapon, bot)}）", Color.LightBlue);
+            Log.Line($"[CWP 常備] {bot.Name} 打不開放武器的櫃子 → {keyholder.Name} 有權限，從 {root.Name} @ {Storage.HullName(root.CurrentHull)} 拿 {weapon.Name} 給他（{AmmoText(weapon, bot)}）", Color.LightBlue);
             Speech.Say(keyholder, Talk.Chatter, Topic.Armory, $"{bot.Name}，你身上沒武器，我去{root.Name}拿把{weapon.Name}給你。", $"cwpsidearmgive{bot.ID}", 300f);
             return true;
         }
@@ -273,7 +273,7 @@ namespace CrewWorkPriorities
             if (!Armory.IsLoaded(weapon, bot, info) && weapon.OwnInventory != null)
             {
                 var ammo = bot.Inventory.FindItem(i => Weapons.IsUsableAmmoFor(i, info) && !Armory.InsideWeapon(i) && weapon.OwnInventory.CanBePut(i), recursive: true);
-                if (ammo != null && weapon.OwnInventory.TryPutItem(ammo, bot)) { DebugConsole.NewMessage($"[CWP 常備] {bot.Name} 的 {weapon.Name} 裝上 {ammo.Name}", Color.LightGreen); }
+                if (ammo != null && weapon.OwnInventory.TryPutItem(ammo, bot)) { Log.Line($"[CWP 常備] {bot.Name} 的 {weapon.Name} 裝上 {ammo.Name}", Color.LightGreen); }
             }
             if (Settings.Ammo <= 0) { return false; }
             float units = Armory.SpareAmmo(bot, info);
@@ -292,7 +292,7 @@ namespace CrewWorkPriorities
             jobs[bot] = new Job { Objective = objective, Info = info, UnitsAtStart = units, Started = now };
             Managed.Add(manager, objective, new ManagedInfo(GearKind.Ammo, $"常備彈藥{string.Join("/", info.Ammo)}", Settings.Priority, Cond.Peace));
             Claim(bot, bot, $"拿常備彈藥@{weapon.Name}");
-            DebugConsole.NewMessage($"[CWP 常備] {bot.Name} 的 {weapon.Name} 備彈 {units:0.#}/{Settings.Ammo} 份 → 去拿彈藥", Color.LightBlue);
+            Log.Line($"[CWP 常備] {bot.Name} 的 {weapon.Name} 備彈 {units:0.#}/{Settings.Ammo} 份 → 去拿彈藥", Color.LightBlue);
             return true;
         }
 
@@ -327,18 +327,18 @@ namespace CrewWorkPriorities
                 if (job.Gun.GetRootInventoryOwner() == bot)
                 {
                     if (ArmOf(bot) is ArmEntry arm && LockOf(bot) != job.Gun && Usable(bot, arm, job.Gun) != null) { SetLock(bot, job.Gun, "剛去拿的"); }
-                    DebugConsole.NewMessage($"[CWP 常備] {bot.Name} 帶上 {job.Gun.Name}{(job.Keyholder != null ? $"（{job.Keyholder.Name} 拿給他）" : "")}（{AmmoText(job.Gun, bot)}）", Color.LightGreen);
+                    Log.Line($"[CWP 常備] {bot.Name} 帶上 {job.Gun.Name}{(job.Keyholder != null ? $"（{job.Keyholder.Name} 拿給他）" : "")}（{AmmoText(job.Gun, bot)}）", Color.LightGreen);
                     return;
                 }
                 // Interrupted by something more urgent (peace over, a crisis): not the weapon's fault.
                 if (!job.Objective.Abandon && !timedOut) { return; }
                 failed[(bot, job.Gun)] = now + RetryDelay;
-                DebugConsole.NewMessage($"[CWP 常備] {bot.Name} 沒拿到 {job.Gun.Name}（路線不通或被拿走）→ 先找別把", Color.Orange);
+                Log.Line($"[CWP 常備] {bot.Name} 沒拿到 {job.Gun.Name}（路線不通或被拿走）→ 先找別把", Color.Orange);
                 return;
             }
             float units = Armory.SpareAmmo(bot, job.Info);
             if (units <= job.UnitsAtStart) { ammoRetry[bot] = now + AmmoRetry; }
-            else { DebugConsole.NewMessage($"[CWP 常備] {bot.Name} 備彈補到 {units:0.#} 份", Color.LightGreen); }
+            else { Log.Line($"[CWP 常備] {bot.Name} 備彈補到 {units:0.#} 份", Color.LightGreen); }
         }
 
         /// <summary>2.21: the job just set for <paramref name="bot"/> as an Errand lease of whoever does it (a hand-over: the keyholder).</summary>
@@ -382,7 +382,7 @@ namespace CrewWorkPriorities
             double now = Timing.TotalTime;
             if (now < nextReport) { return; }
             nextReport = now + ReportInterval;
-            if (Character.CharacterList.Any(c => ArmOf(c) != null && HomeScope.IsHome(c.Submarine))) { DebugConsole.NewMessage($"[CWP 常備] {Summary()}", Color.LightBlue); }
+            if (Character.CharacterList.Any(c => ArmOf(c) != null && HomeScope.IsHome(c.Submarine))) { Log.Line($"[CWP 常備] {Summary()}", Color.LightBlue); }
         }
     }
 }

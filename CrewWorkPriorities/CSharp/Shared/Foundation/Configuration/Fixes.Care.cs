@@ -21,5 +21,17 @@ namespace CrewWorkPriorities
         /// finder that can climb, not the patient's own (vanilla refuses every ladder up to someone who can't interact).
         /// </summary>
         public static readonly Switch DragPath = Add("CareFixes", "dragpath", true, "擔架用能爬梯的人找路");
+
+        // 2.22.2 C0 (SPEC-2.22.2-ADDENDUM §20.3, §21, §14): new keys on <CareFixes>, read by K1 (frozen after C0).
+        /// <summary>selfloan (K1, §21.3): a bot treating itself asks a crewmate for a dose in their pockets, as a caregiver does (not while fighting).</summary>
+        public static readonly Switch SelfLoan = Add("CareFixes", "selfloan", true, "自己治療也借藥");
+        /// <summary>effectcheck (K1, §21.4): a declared remedy is chosen only if its effects really lower the affliction (on the patient, or on the user when that is the patient).</summary>
+        public static readonly Switch EffectCheck = Add("CareFixes", "effectcheck", true, "選藥先驗效果");
+        /// <summary>missingwhy (K1, §21.2): "nothing usable" says why per remedy (none aboard, kept for the critical, watched, in a pocket, locked, unsafe, ...).</summary>
+        public static readonly Switch MissingWhy = Add("CareFixes", "missingwhy", true, "缺藥說原因");
+        /// <summary>nobedcall (K1, §20.3): instructions to a player ("lie on the bed") only to a player at home or our station, with no hostile in the room and not just hit.</summary>
+        public static readonly Switch NoBedCall = Add("CareFixes", "nobedcall", true, "不合時宜的話不說");
+        /// <summary>postbattlecare (K1, §21.6): after a battle (the vessel steadied or cleared) everyone's watched small wounds are treated once.</summary>
+        public static readonly Switch PostBattleCare = Add("CareFixes", "postbattlecare", true, "戰後治小傷");
     }
 }

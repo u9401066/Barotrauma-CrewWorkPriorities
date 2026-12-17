@@ -200,7 +200,7 @@ namespace CrewWorkPriorities
                 else { line = $"{(p.Refuge != null ? "等到了，" : "")}拿 {Where(suit)}"; }
                 var (worst, soonest) = Soonest(way, hull);
                 string route = worst != null && worst != hull && !float.IsPositiveInfinity(soonest) ? $"；沿路最早致命：{Storage.HullName(worst)} {LethalText(soonest)}" : "";
-                DebugConsole.NewMessage($"[CWP 潛水裝] {c.Name}：{line}（走約 {(float.IsInfinity(px) ? 0f : px) / 100f:0} 公尺、約 {seconds:0} 秒拿到；那裡{LethalText(lethal)}{route}）" +
+                Log.Line($"[CWP 潛水裝] {c.Name}：{line}（走約 {(float.IsInfinity(px) ? 0f : px) / 100f:0} 公尺、約 {seconds:0} 秒拿到；那裡{LethalText(lethal)}{route}）" +
                     Passed(c, suit, suits, b, reasons, assigned, needy), Color.LightBlue);
                 p.Suit = suit;
                 p.Refuge = null;
@@ -254,7 +254,7 @@ namespace CrewWorkPriorities
             string why = p.Suit != null ? $"{Where(p.Suit)} {Dropped(c, p, p.Suit, suits, b, reasons, assigned, needy)}" : Nearest(c, suits, b, reasons, assigned, needy);
             if (!danger)
             {
-                if (p.Suit != null) { DebugConsole.NewMessage($"[CWP 潛水裝] {c.Name}：{why}，沒有別的潛水衣來得及；這裡{LethalText(lethalHere)} → 先不去拿", Color.Orange); }
+                if (p.Suit != null) { Log.Line($"[CWP 潛水裝] {c.Name}：{why}，沒有別的潛水衣來得及；這裡{LethalText(lethalHere)} → 先不去拿", Color.Orange); }
                 p.Suit = null;
                 p.Refuge = null;
                 p.Fallback = false;
@@ -278,7 +278,7 @@ namespace CrewWorkPriorities
             if (refuge == null)
             {
                 // Said once when it starts (it was only said when a room to wait in was lost).
-                if (!p.Fallback) { DebugConsole.NewMessage($"[CWP 潛水裝] {c.Name}：拿不到潛水衣（{why}），也沒有走得到又撐得住的房間 → 交給原版（哪件都可以拿）", Color.Orange); }
+                if (!p.Fallback) { Log.Line($"[CWP 潛水裝] {c.Name}：拿不到潛水衣（{why}），也沒有走得到又撐得住的房間 → 交給原版（哪件都可以拿）", Color.Orange); }
                 p.Fallback = true;
                 p.Refuge = null;
                 return;
@@ -288,7 +288,7 @@ namespace CrewWorkPriorities
             p.Refuge = refuge;
             refuges++;
             string go = refuge == here ? $"留在 {Storage.HullName(refuge)}" : $"先到 {Storage.HullName(refuge)}（約 {options[pick].Arrival:0} 秒）";
-            DebugConsole.NewMessage($"[CWP 潛水裝] {c.Name}：拿不到潛水衣（{why}）→ {go}躲水壓（那裡{LethalText(options[pick].Lethal)}；這裡{LethalText(lethalHere)}）", Color.Orange);
+            Log.Line($"[CWP 潛水裝] {c.Name}：拿不到潛水衣（{why}）→ {go}躲水壓（那裡{LethalText(options[pick].Lethal)}；這裡{LethalText(lethalHere)}）", Color.Orange);
         }
     }
 }

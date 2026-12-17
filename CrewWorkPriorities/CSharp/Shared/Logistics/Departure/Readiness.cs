@@ -180,7 +180,7 @@ namespace CrewWorkPriorities
             lastReport = now;
             lastText = text;
             string fuelLine = $"{ReactorFuel.OutlookText(fuel)}{(lowFuel ? $"（太少，要 {ReactorFuel.Settings.Reserve:0} 分鐘以上）" : "")}";
-            DebugConsole.NewMessage($"[CWP 整備] 出港前整備清單（第 {reports} 次）：{text}｜{fuelLine}", problems.Count == 0 && !lowFuel ? Color.LightGreen : Color.Orange);
+            Log.Line($"[CWP 整備] 出港前整備清單（第 {reports} 次）：{text}｜{fuelLine}", problems.Count == 0 && !lowFuel ? Color.LightGreen : Color.Orange);
             var speaker = Speech.Anyone(c => Speech.IsJob(c, "captain"));
             Speech.Say(speaker, Talk.Report, Topic.Readiness, problems.Count == 0 ? $"出港前整備：都齊了。{fuelLine}。" : $"出港前整備：{string.Join("；", problems)}。{fuelLine}。",
                 $"cwpready{reports}", 60f, crew: true);

@@ -220,8 +220,10 @@ namespace CrewWorkPriorities
         /// then had nothing to give and either stood by them or, out of breath, did CPR for the whole stasis, which with
         /// Neurotrauma only hurts (blunt trauma, broken ribs).
         /// </summary>
-        public static void RescueTargetPostfix(Character target, Character character, ref bool ignoredAsMinorWounds, bool onlyTreatAutomaticallyIfMedicOrOrdered, ref bool __result)
+        public static void RescueTargetPostfix(Character target, Character character, ref bool ignoredAsMinorWounds, bool onlyTreatAutomaticallyIfMedicOrOrdered, ref bool __result, bool __runOriginal)
         {
+            // 2.22.2 (C0, §11.4): Guard (K1 makes it narrow only when the original was skipped); C0 counts nothing and runs as before.
+            Compat.Seen("AIObjectiveRescueAll.IsValidTarget", __runOriginal);
             RescueTargetRules(target, character, ref ignoredAsMinorWounds, onlyTreatAutomaticallyIfMedicOrOrdered, ref __result);
             // Last: a managed bot only goes where it can give something (or do CPR), and not right after giving up there.
             try

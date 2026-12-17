@@ -69,12 +69,12 @@ namespace CrewWorkPriorities
                 Start(Kind.Stretcher, key, helper, patient, null, toBed, $"{Room(patient)} → {to} 的病床", StretcherCooldown, now);
                 if (!manager.Objectives.Contains(toBed)) { return null; }
                 Surgery.StartJob(patient, bed, helper, Surgery.How.Stretcher);
-                DebugConsole.NewMessage($"[CWP 協作] 傷患後送：{patient.Name} 倒在 {Room(patient)}（{why}）→ {helper.Name} 把人拖到 {to} 的病床旁", Color.LightBlue);
+                Log.Line($"[CWP 協作] 傷患後送：{patient.Name} 倒在 {Room(patient)}（{why}）→ {helper.Name} 把人拖到 {to} 的病床旁", Color.LightBlue);
                 return toBed;
             }
             var objective = new AIObjectiveStretcher(helper, manager, patient, destination, StretcherPriority);
             Start(Kind.Stretcher, key, helper, patient, null, objective, $"{Room(patient)} → {to}", StretcherCooldown, now);
-            DebugConsole.NewMessage($"[CWP 協作] 傷患後送：{patient.Name} 倒在 {Room(patient)}（{why}）→ {helper.Name} 把人拖到 {to}", Color.LightBlue);
+            Log.Line($"[CWP 協作] 傷患後送：{patient.Name} 倒在 {Room(patient)}（{why}）→ {helper.Name} 把人拖到 {to}", Color.LightBlue);
             Speech.Say(helper, Talk.Report, Topic.Teamwork, $"{patient.DisplayName}倒下了，我把人拖去{to}。", $"cwpstretcher{patient.ID}", 60f, fresh: true);
             return objective;
         }
@@ -240,7 +240,7 @@ namespace CrewWorkPriorities
             foreach (var job in jobs.Where(j => j.Key == key && j.Helper == lease.Bot && !j.Objective.IsCompleted))
             {
                 job.Objective.Abandon = true;
-                DebugConsole.NewMessage($"[CWP 協作] 傷患後送：{job.Helper.Name} 放下 {job.Client?.Name}（{why}）", Color.Orange);
+                Log.Line($"[CWP 協作] 傷患後送：{job.Helper.Name} 放下 {job.Client?.Name}（{why}）", Color.Orange);
             }
         }
     }

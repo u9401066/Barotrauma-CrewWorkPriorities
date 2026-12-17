@@ -244,7 +244,7 @@ namespace CrewWorkPriorities
             string left = shown.Count == 0 ? "" : $"｜沒動 {shown.Sum(x => x.Value)}：{string.Join("、", shown.OrderByDescending(x => x.Value).Take(4).Select(x => $"{x.Key} {x.Value}"))}";
             string extra = (Done(Exit.Cross) > 0 ? $"、跨處充 {Done(Exit.Cross)}" : "") + (Done(Exit.Back) > 0 ? $"、帶回 {Done(Exit.Back)}" : "") +
                 (Done(Exit.Home) > 0 ? $"、收回櫃子 {Done(Exit.Home)}" : "") + (Done(Exit.Storage) > 0 ? $"、交給收納送去充 {Done(Exit.Storage)}" : "");
-            DebugConsole.NewMessage($"[CWP 回收] 日常：口袋 {p.Pockets}、地上 {p.Floors}、櫃子 {p.Cabinets}{(p.Away > 0 ? $"、另一處架子上 {p.Away}" : "")} → " +
+            Log.Line($"[CWP 回收] 日常：口袋 {p.Pockets}、地上 {p.Floors}、櫃子 {p.Cabinets}{(p.Away > 0 ? $"、另一處架子上 {p.Away}" : "")} → " +
                 $"充氣 {Done(Exit.Refill) + Done(Exit.Cross)}、回收 {Done(Exit.Recycle)}、拆 {Done(Exit.Scrap)}、空罐箱 {Done(Exit.Bin)}{extra}" +
                 $"（第 {passes} 輪，{(now - p.Started) / 60:0.#} 分鐘）{left}", Color.LightBlue);
         }

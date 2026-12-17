@@ -125,7 +125,7 @@ namespace CrewWorkPriorities
             float vitality = AIObjectiveRescueAll.GetVitalityFactor(patient);
             string who = Patients.KindName(Patients.KindOf(patient));
             string urgency = Patients.UrgencyOf(patient);
-            DebugConsole.NewMessage($"[CWP 乘客] {medic.Name} 去治療{who} {patient.Name}（生命 {vitality:0}%{(urgency != null ? $"，危急：{urgency}" : "")}" +
+            Log.Line($"[CWP 乘客] {medic.Name} 去治療{who} {patient.Name}（生命 {vitality:0}%{(urgency != null ? $"，危急：{urgency}" : "")}" +
                 $"{(AirOnly(patient) ? "，只送空氣的居民：救命時才治療" : "")}）", Color.LightGreen);
             // Once looked over (report="care"), the report said it all.
             if (!charts.ContainsKey(patient)) { Speech.Say(medic, Talk.Report, Topic.Passenger, $"{who}{patient.DisplayName}受傷了，我去處理。", $"cwppassenger{patient.ID}", 120f, crew: true); }
@@ -157,7 +157,7 @@ namespace CrewWorkPriorities
             learnedCount++;
             learnedSeconds += now - since;
             string urgency = Patients.UrgencyOf(patient);
-            DebugConsole.NewMessage($"[CWP 乘客] 醫官 {medic.Name} 得知{Patients.KindName(Patients.KindOf(patient))} {patient.Name} 受傷（第一次受傷後 {now - since:0} 秒）" +
+            Log.Line($"[CWP 乘客] 醫官 {medic.Name} 得知{Patients.KindName(Patients.KindOf(patient))} {patient.Name} 受傷（第一次受傷後 {now - since:0} 秒）" +
                 $"{(urgency != null ? $"｜危急：{urgency}" : "")}", Color.LightGreen);
         }
 
@@ -180,7 +180,7 @@ namespace CrewWorkPriorities
                 if (!Track(p, now, lastNoted)) { continue; }
                 float vitality = AIObjectiveRescueAll.GetVitalityFactor(p);
                 bool medic = MedicDuty.HasFreeMedicFor(p);
-                DebugConsole.NewMessage($"[CWP 乘客] 乘客 {p.Name} {State(p, vitality)} @ {Storage.HullName(p.CurrentHull)}" +
+                Log.Line($"[CWP 乘客] 乘客 {p.Name} {State(p, vitality)} @ {Storage.HullName(p.CurrentHull)}" +
                     $"{(medic ? "" : "｜目前沒有空著的醫師/急救員")}", p.IsIncapacitated ? Color.Orange : Color.Yellow);
             }
             NoteDwellers(now);

@@ -133,7 +133,7 @@ namespace CrewWorkPriorities
                     state.SuitDeferSaid = true;
                     string where = Storage.HullName(c.CurrentHull);
                     string clockText = float.IsPositiveInfinity(clock) ? "沒有進水的時鐘" : $"{clock:0} 秒後才危險";
-                    DebugConsole.NewMessage($"[CWP 潛水裝] {c.Name}：先守著砲位，{where}{clockText}（{LeadWords(lead, route)}），等要淹到了再去穿（工作板）", Color.LightBlue);
+                    Log.Line($"[CWP 潛水裝] {c.Name}：先守著砲位，{where}{clockText}（{LeadWords(lead, route)}），等要淹到了再去穿（工作板）", Color.LightBlue);
                     Speech.Say(c, Talk.Chatter, Topic.Diving, Lines.Get("stations.suit.deferred", "我先守著砲位，房間真的要進水再去穿潛水衣。"), "cwpsuitdefer", 120f);
                 }
                 // Only its own deferral: a park by the sweep (an order, a reflex) is the sweep's to lift.
@@ -175,7 +175,7 @@ namespace CrewWorkPriorities
                     Leases.Park(lease, post ? "守著砲位" : "玩家在船外，守著駕駛台");
                     if (state.StowDeferSaid) { return; }
                     state.StowDeferSaid = true;
-                    DebugConsole.NewMessage($"[CWP 潛水裝] {c.Name}：潛水衣晚點收，{(post ? "先守著砲位" : "玩家在船外，先守著駕駛台")}（工作板）", Color.LightBlue);
+                    Log.Line($"[CWP 潛水裝] {c.Name}：潛水衣晚點收，{(post ? "先守著砲位" : "玩家在船外，先守著駕駛台")}（工作板）", Color.LightBlue);
                 }
                 else if (!deferred && parked && lease.Cause == Leases.ParkCause.Owner) { Leases.Resume(lease); }
             }, null);
@@ -192,7 +192,7 @@ namespace CrewWorkPriorities
         {
             state.SuitLeadSaid = true;
             string room = float.IsPositiveInfinity(clock) ? "沒有進水時鐘" : $"{clock:0} 秒後危險";
-            DebugConsole.NewMessage($"[CWP 潛水裝] {c.Name}：{Storage.HullName(c.CurrentHull)} {room}，{LeadWords(lead, route)}；結束暫緩的是{ended} → 離開砲位去穿（機制：{SuitMechanism} suitlead）", Color.Orange);
+            Log.Line($"[CWP 潛水裝] {c.Name}：{Storage.HullName(c.CurrentHull)} {room}，{LeadWords(lead, route)}；結束暫緩的是{ended} → 離開砲位去穿（機制：{SuitMechanism} suitlead）", Color.Orange);
             if (ended != "自己房間") { Audit.Count(SuitMechanism, "潛水衣那邊的時鐘先到"); }
             Audit.Sample(SuitMechanism, "砲手去穿時房間剩秒", clock);
             if (Fixes.SuitLead.On && !float.IsNaN(route)) { Audit.Count(SuitMechanism, clock >= SuitLead ? "比固定 90 秒早去" : "固定 90 秒也會去"); }

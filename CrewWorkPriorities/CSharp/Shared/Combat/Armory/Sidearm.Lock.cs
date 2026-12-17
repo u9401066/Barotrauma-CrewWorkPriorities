@@ -71,7 +71,7 @@ namespace CrewWorkPriorities
                 if (locked != null)
                 {
                     locks.Remove(bot);
-                    DebugConsole.NewMessage($"[CWP 常備] {bot.Name} 的常備武器 {locked.Weapon?.Name} {LostWhy(bot, locked.Weapon)}，身上也沒有別把能用", Color.Orange);
+                    Log.Line($"[CWP 常備] {bot.Name} 的常備武器 {locked.Weapon?.Name} {LostWhy(bot, locked.Weapon)}，身上也沒有別把能用", Color.Orange);
                 }
                 return null;
             }
@@ -92,7 +92,7 @@ namespace CrewWorkPriorities
             if (old != null) { switches++; }
             CarryLedger.Claim(bot, weapon, "常備武器", "鎖定的常備武器", () => LockOf(bot) == weapon && weapon.GetRootInventoryOwner() == bot);
             if (old != null) { CarryLedger.Release(bot, old, "常備武器"); }
-            DebugConsole.NewMessage(old == null
+            Log.Line(old == null
                 ? $"[CWP 常備] {bot.Name} 的常備武器：{weapon.Name}（{why}，{AmmoText(weapon, bot)}）"
                 : $"[CWP 常備] {bot.Name} 換常備武器：{old.Name} → {weapon.Name}（{why}）；{old.Name} 之後收回櫃子", Color.LightBlue);
         }

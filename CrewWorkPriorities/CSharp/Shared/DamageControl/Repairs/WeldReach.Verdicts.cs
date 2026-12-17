@@ -65,7 +65,7 @@ namespace CrewWorkPriorities
             if (method == Method.Swim) { return; }
             verdicts[gap] = v;
             Judged++;
-            DebugConsole.NewMessage($"[CWP 損管] {c.Name}：{Storage.HullName(room)} 的破洞{seen}（離地板 {gapUp:0}px、瞄準高度 {aim:0}px、距離 {d:0}px／光束可及 {limit:0}px、原版判定 {vanilla:0}px、" +
+            Log.Line($"[CWP 損管] {c.Name}：{Storage.HullName(room)} 的破洞{seen}（離地板 {gapUp:0}px、瞄準高度 {aim:0}px、距離 {d:0}px／光束可及 {limit:0}px、原版判定 {vanilla:0}px、" +
                 $"水深 {water:0}px、{(gap.IsHorizontal ? "牆上" : "地板或天花板")}）→ {(ordered ? "有命令，照做；" : "")}{Plan(v, method, wait, outsideWhy)}", Color.Orange);
             if (!ordered && fix != null) { fix.Abandon = true; }
             watches.Remove(c);
@@ -179,13 +179,13 @@ namespace CrewWorkPriorities
                 if (method == Method.Swim)
                 {
                     verdicts.Remove(gap);
-                    DebugConsole.NewMessage($"[CWP 損管] {Storage.HullName(v.Room)} 的破洞：水深 {WaterDepth(v.Room):0}px，夠游上去焊了（要 {v.WaterNeeded:0}px）→ 解除擱置", Color.LightGreen);
+                    Log.Line($"[CWP 損管] {Storage.HullName(v.Room)} 的破洞：水深 {WaterDepth(v.Room):0}px，夠游上去焊了（要 {v.WaterNeeded:0}px）→ 解除擱置", Color.LightGreen);
                     continue;
                 }
                 // No change of plan every second: water that will be there a little later than hoped is still waited for,
                 // and a new plan stands for a while (a hostile drifting in and out of range, a free hand).
                 if (method == v.Method || now - v.JobSince < MinPlanTime || (v.Method == Method.WaitWater && wait <= Settings.MaxWait * 2f)) { continue; }
-                DebugConsole.NewMessage($"[CWP 損管] {Storage.HullName(v.Room)} 的破洞（離地板 {v.GapUp:0}px）：{Plan(v, method, wait, outsideWhy)}", Color.Orange);
+                Log.Line($"[CWP 損管] {Storage.HullName(v.Room)} 的破洞（離地板 {v.GapUp:0}px）：{Plan(v, method, wait, outsideWhy)}", Color.Orange);
                 Start(v, method, wait, outsideWhy, now);
             }
         }
@@ -222,7 +222,7 @@ namespace CrewWorkPriorities
             if (!hazardNoted.TryGetValue(gap, out double last) || now - last > 60.0)
             {
                 hazardNoted[gap] = now;
-                DebugConsole.NewMessage($"[CWP 損管] {Storage.HullName(room)} 的破洞旁邊有{hazard.Reason} → 危害還在時不派人去補", Color.Orange);
+                Log.Line($"[CWP 損管] {Storage.HullName(room)} 的破洞旁邊有{hazard.Reason} → 危害還在時不派人去補", Color.Orange);
                 Speech.Say(c, Talk.Help, Topic.Damage, $"{Storage.HullName(room)}的破洞旁邊有{hazard.Reason}，等它過了再補。", $"cwpweldhazard{room.ID}", 180f, crew: true);
             }
             return hazard;

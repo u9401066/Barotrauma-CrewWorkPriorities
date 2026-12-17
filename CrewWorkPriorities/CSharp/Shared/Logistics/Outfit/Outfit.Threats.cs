@@ -167,7 +167,7 @@ namespace CrewWorkPriorities
             {
                 if (blend.IsEmpty) { Audit.Count(GearMechanism, "沒有已知敵人的戰鬥"); }
                 string why = !Fixes.Rating.On ? "；rating 關，照日常" : blend.IsEmpty ? "；沒有已知敵人，照日常" : "";
-                DebugConsole.NewMessage($"[CWP 裝備] 戰鬥 {fight}：護甲照「{used.Name}」評分（已知敵人 {humans + husks + others}：人 {humans}、屍殼 {husks}、其他 {others}{why}）（機制：{GearMechanism}）", Color.LightBlue);
+                Log.Line($"[CWP 裝備] 戰鬥 {fight}：護甲照「{used.Name}」評分（已知敵人 {humans + husks + others}：人 {humans}、屍殼 {husks}、其他 {others}{why}）（機制：{GearMechanism}）", Color.LightBlue);
             }
             return used;
         }
@@ -188,7 +188,7 @@ namespace CrewWorkPriorities
             if (keptNoted.Count < 512 && keptNoted.Add((character, item)))
             {
                 Audit.Count(GearMechanism, "留給前線");
-                DebugConsole.NewMessage($"[CWP 裝備] {character.Name} 不拿 {item.Name}：留給前線的 {fighter.Name}（firstpick）（機制：{GearMechanism}）", Color.LightBlue);
+                Log.Line($"[CWP 裝備] {character.Name} 不拿 {item.Name}：留給前線的 {fighter.Name}（firstpick）（機制：{GearMechanism}）", Color.LightBlue);
             }
             return true;
         }

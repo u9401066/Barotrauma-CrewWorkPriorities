@@ -317,7 +317,7 @@ namespace CrewWorkPriorities
             bool stays = !tooLong && !tooHot && Stays(c, s, manager, now, allowed - (float)(now - s.Since), out rest);
             if (!tooLong && !tooHot && !stays) { return; }
             StartEscape(c, s, manager, tOut, tooHot, tooHot ? "撐不住" : stays ? "已在範圍內" : "超時", null);
-            DebugConsole.NewMessage(stays
+            Log.Line(stays
                 ? $"[CWP 火場] {c.Name} 在火焰範圍內，照現在的走法 {rest:0.0} 秒後還在火裡（{Storage.HullName(c.CurrentHull)}，火 {s.FledWidth:0}px）→ 不等 {Settings.Exposure:0.#} 秒，先退出"
                 : $"[CWP 火場] {c.Name} 在火焰範圍內 {now - s.Since:0.0} 秒（{Storage.HullName(c.CurrentHull)}，火 {s.FledWidth:0}px，燒傷 {BurnRate(c):0.0}/s，" +
                 $"約 {Show(down)} 秒昏迷，出去要 {tOut:0.0} 秒）→ 退出{(tooHot ? "（撐不住）" : "")}", Color.Orange);
@@ -341,7 +341,7 @@ namespace CrewWorkPriorities
             manager.AddObjective(s.Escape);
             leaving.Add(c);
             escapes++;
-            if (why != null) { DebugConsole.NewMessage($"[CWP 火場] {c.Name} {why}", Color.Orange); }
+            if (why != null) { Log.Line($"[CWP 火場] {c.Name} {why}", Color.Orange); }
         }
 
         private static string Show(float seconds) => float.IsInfinity(seconds) || seconds > 999f ? "∞" : seconds.ToString("0");
@@ -366,7 +366,7 @@ namespace CrewWorkPriorities
             s.SelectedAt = double.NegativeInfinity;
             s.Released = now;
             touches++;
-            DebugConsole.NewMessage($"[CWP 火場] {c.Name} 碰過 {reactor.Item.Name} 的控制台（火焰範圍內）→ 放開，交給自動控溫，馬上退開", Color.LightBlue);
+            Log.Line($"[CWP 火場] {c.Name} 碰過 {reactor.Item.Name} 的控制台（火焰範圍內）→ 放開，交給自動控溫，馬上退開", Color.LightBlue);
         }
 
         /// <summary>For cwp_status.</summary>

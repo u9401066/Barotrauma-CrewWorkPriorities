@@ -321,10 +321,10 @@ namespace CrewWorkPriorities
             lastSaidAt[c] = (now, v.Level);
             if (level == null)
             {
-                if (before != null) { DebugConsole.NewMessage($"[CWP 生命徵象] {c.Name}：Neurotrauma 的徵象都退到嚴重以下", Microsoft.Xna.Framework.Color.LightGreen); }
+                if (before != null) { Log.Line($"[CWP 生命徵象] {c.Name}：Neurotrauma 的徵象都退到嚴重以下", Microsoft.Xna.Framework.Color.LightGreen); }
                 return;
             }
-            DebugConsole.NewMessage($"[CWP 生命徵象] {c.Name}：{level}（{v.Text}；生命 {AIObjectiveRescueAll.GetVitalityFactor(c):0}%）" +
+            Log.Line($"[CWP 生命徵象] {c.Name}：{level}（{v.Text}；生命 {AIObjectiveRescueAll.GetVitalityFactor(c):0}%）" +
                 $"{(!Patients.IsCrew(c) ? $"（{Patients.KindName(Patients.KindOf(c))}）→ 醫官要看" : v.OffDuty ? "→ 不派工作、退下來治療" : "→ 醫官要看，可以繼續工作")}{(v.Acute ? "，算急救" : "")}",
                 Microsoft.Xna.Framework.Color.Orange);
         }

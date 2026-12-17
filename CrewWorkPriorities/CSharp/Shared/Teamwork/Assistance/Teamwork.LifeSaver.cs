@@ -104,7 +104,7 @@ namespace CrewWorkPriorities
             Start(Kind.MedicSupply, key, helper, rescuer, item, objective, $"{item.Name}（救 {patient.Name}）", LifeSaverCooldown, now);
             if (!ai.ObjectiveManager.Objectives.Contains(objective)) { return null; }
             ai.SortTimer = 0f;
-            DebugConsole.NewMessage($"[CWP 協作] 醫療補給：{rescuer.Name} 在 {Room(rescuer)} 替 {patient.Name} CPR → {helper.Name} 把 {item.Name} 送過去", Color.LightBlue);
+            Log.Line($"[CWP 協作] 醫療補給：{rescuer.Name} 在 {Room(rescuer)} 替 {patient.Name} CPR → {helper.Name} 把 {item.Name} 送過去", Color.LightBlue);
             return objective;
         }
 
@@ -143,7 +143,7 @@ namespace CrewWorkPriorities
             {
                 if (j.Objective.IsCompleted || j.Objective.Abandon || (runner != null && j.Helper != runner)) { continue; }
                 j.Objective.Abandon = true;
-                DebugConsole.NewMessage($"[CWP 協作] 醫療補給：{j.Helper?.Name} 不用再送 {j.Target?.Name} 給 {j.Client?.Name}（{why}）", Color.LightBlue);
+                Log.Line($"[CWP 協作] 醫療補給：{j.Helper?.Name} 不用再送 {j.Target?.Name} 給 {j.Client?.Name}（{why}）", Color.LightBlue);
             }
         }
     }

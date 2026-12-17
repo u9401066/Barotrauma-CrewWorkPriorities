@@ -133,7 +133,7 @@ namespace CrewWorkPriorities
                         if (!lyingSaid)
                         {
                             lyingSaid = true;
-                            DebugConsole.NewMessage($"[CWP 病床] {character.Name} 躺上病床（laytable {lay:0}）", Color.LightGreen);
+                            Log.Line($"[CWP 病床] {character.Name} 躺上病床（laytable {lay:0}）", Color.LightGreen);
                         }
                         return;
                     }
@@ -180,7 +180,7 @@ namespace CrewWorkPriorities
         {
             if (standSaid == text) { return; }
             standSaid = text;
-            DebugConsole.NewMessage($"[CWP 病床] {character.Name} {text}", Color.LightBlue);
+            Log.Line($"[CWP 病床] {character.Name} {text}", Color.LightBlue);
         }
 
         private void GetOff()

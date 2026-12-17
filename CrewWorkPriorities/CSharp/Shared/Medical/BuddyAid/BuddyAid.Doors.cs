@@ -41,7 +41,7 @@ namespace CrewWorkPriorities
                 if (door.CanBeTraversed)
                 {
                     SelfRescue.Unblock(stuck);
-                    if (open != null) { DebugConsole.NewMessage($"[CWP 互助] {job.Helper.Name} 幫 {stuck.Name} 打開了 {SelfRescue.Name(door)}", Color.LightGreen); }
+                    if (open != null) { Log.Line($"[CWP 互助] {job.Helper.Name} 幫 {stuck.Name} 打開了 {SelfRescue.Name(door)}", Color.LightGreen); }
                     continue;
                 }
                 if (!ended)
@@ -49,14 +49,14 @@ namespace CrewWorkPriorities
                     // Pulled away (an order, something more urgent): another crewmate takes over.
                     requests[stuck] = (door, now);
                     doorCooldown[stuck] = now + ReassignDelay;
-                    DebugConsole.NewMessage($"[CWP 互助] {job.Helper.Name} 被更急的事拉走或無法行動 → 換人幫 {stuck.Name} 開 {SelfRescue.Name(door)}", Color.LightBlue);
+                    Log.Line($"[CWP 互助] {job.Helper.Name} 被更急的事拉走或無法行動 → 換人幫 {stuck.Name} 開 {SelfRescue.Name(door)}", Color.LightBlue);
                     continue;
                 }
                 doorCooldown[stuck] = now + FailCooldown;
                 if (open != null && open.Moot) { continue; }
                 // The button did nothing (interlock, broken wiring): cut it open from this side.
                 if (open != null && open.PressFailed && StartCut(job.Helper, stuck, door, open.HelpPriority)) { continue; }
-                if (open != null) { DebugConsole.NewMessage($"[CWP 互助] {job.Helper.Name} 沒能幫 {stuck.Name} 打開 {SelfRescue.Name(door)}{(open.PressFailed ? "（按開關沒反應，也沒辦法切開）" : "")}", Color.Orange); }
+                if (open != null) { Log.Line($"[CWP 互助] {job.Helper.Name} 沒能幫 {stuck.Name} 打開 {SelfRescue.Name(door)}{(open.PressFailed ? "（按開關沒反應，也沒辦法切開）" : "")}", Color.Orange); }
             }
         }
 
@@ -73,7 +73,7 @@ namespace CrewWorkPriorities
             doorJobs[stuck] = new Job { Helper = helper, Objective = breach, LastCurrent = Timing.TotalTime };
             Claim(doorJobs, stuck, $"切門@{stuck.Name}");
             Speech.Say(helper, Talk.Report, Topic.Buddy, $"{door.Item.Name}按了沒反應，我用{cutter.Item.Name}切開它，之後要修！", "cwpbuddycut", 60f);
-            DebugConsole.NewMessage($"[CWP 互助] {SelfRescue.Name(door)} 按開關沒反應 → {helper.Name} 用 {cutter.Item.Name} 幫 {stuck.Name} 切開", Color.LightBlue);
+            Log.Line($"[CWP 互助] {SelfRescue.Name(door)} 按開關沒反應 → {helper.Name} 用 {cutter.Item.Name} 幫 {stuck.Name} 切開", Color.LightBlue);
             return true;
         }
 
@@ -81,7 +81,7 @@ namespace CrewWorkPriorities
         {
             if (success) { SelfRescue.Unblock(stuck); }
             else { doorCooldown[stuck] = Timing.TotalTime + FailCooldown; }
-            DebugConsole.NewMessage($"[CWP 互助] {helper.Name} 幫 {stuck.Name}：{text}", success ? Color.LightGreen : Color.Orange);
+            Log.Line($"[CWP 互助] {helper.Name} 幫 {stuck.Name}：{text}", success ? Color.LightGreen : Color.Orange);
         }
 
         /// <summary>The room on the other side of the door from the stuck crewmate (outside: the room behind it).</summary>

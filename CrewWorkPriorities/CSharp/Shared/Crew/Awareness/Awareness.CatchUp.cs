@@ -84,7 +84,7 @@ namespace CrewWorkPriorities
                 if (woke) { slept.Remove(c); }
                 else if (caughtNoted.TryGetValue(c, out double last) && now - last < CatchUpNoteEvery) { continue; }
                 else { caughtNoted[c] = now; }
-                DebugConsole.NewMessage($"[CWP 感知] {c.Name} {(woke ? "醒來，從無線電得知" : "回到無線電上，補聽到")} {Counted(pair.Value)}", Color.LightBlue);
+                Log.Line($"[CWP 感知] {c.Name} {(woke ? "醒來，從無線電得知" : "回到無線電上，補聽到")} {Counted(pair.Value)}", Color.LightBlue);
             }
         }
 

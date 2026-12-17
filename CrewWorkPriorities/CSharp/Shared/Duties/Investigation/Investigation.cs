@@ -97,7 +97,7 @@ namespace CrewWorkPriorities
                 held: () => jobs.TryGetValue(clue, out var j) && j == job, lapse: () => job.Lapsed = true);
             sent++;
             string room = Awareness.RoomName(clue.Hull);
-            DebugConsole.NewMessage($"[CWP 查看] {bot.Name} 去 {room} 看{Awareness.ClueName(clue.Kind)}（{clue.Knowers.Count} 人知道；其實是 {clue.Cause}）", Color.LightBlue);
+            Log.Line($"[CWP 查看] {bot.Name} 去 {room} 看{Awareness.ClueName(clue.Kind)}（{clue.Knowers.Count} 人知道；其實是 {clue.Cause}）", Color.LightBlue);
             Speech.Say(bot, Talk.Report, Topic.Clue, $"我去{room}看看。", "cwpinvestigate", 20f, fresh: true);
         }
 
@@ -164,7 +164,7 @@ namespace CrewWorkPriorities
                     clue.Investigator = null;
                     if (!tried.TryGetValue(clue, out var gaveUp)) { tried[clue] = gaveUp = new HashSet<Character>(); }
                     gaveUp.Add(job.Bot);
-                    DebugConsole.NewMessage($"[CWP 查看] {job.Bot.Name} 沒看成 {Awareness.RoomName(clue.Hull)}（{(job.Lapsed && now - job.Started <= Settings.Timeout ? "一直在做別的，租約逾時" : late ? "太久" : outcome ?? "被叫去做別的")}）", Color.Orange);
+                    Log.Line($"[CWP 查看] {job.Bot.Name} 沒看成 {Awareness.RoomName(clue.Hull)}（{(job.Lapsed && now - job.Started <= Settings.Timeout ? "一直在做別的，租約逾時" : late ? "太久" : outcome ?? "被叫去做別的")}）", Color.Orange);
                 }
             }
         }

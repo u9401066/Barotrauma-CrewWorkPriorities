@@ -70,7 +70,7 @@ namespace CrewWorkPriorities
                 {
                     if (last != null && last.Level >= 2 && last.Sub)
                     {
-                        DebugConsole.NewMessage($"[CWP 船況] {player.Name} 回到船上了", Color.LightGreen);
+                        Log.Line($"[CWP 船況] {player.Name} 回到船上了", Color.LightGreen);
                     }
                     said.Remove(player);
                     if (watch == Place.None) { continue; }
@@ -94,7 +94,7 @@ namespace CrewWorkPriorities
                     if (last.Level >= 1)
                     {
                         SpeakTo(player, Talk.Report, $"{player.DisplayName}，{where}的狀況穩定下來了。", "cwpawayok", 30f);
-                        DebugConsole.NewMessage($"[CWP 船況] → {player.Name}：{where}的狀況穩定下來了", Color.LightGreen);
+                        Log.Line($"[CWP 船況] → {player.Name}：{where}的狀況穩定下來了", Color.LightGreen);
                     }
                     said.Remove(player);
                     continue;
@@ -147,7 +147,7 @@ namespace CrewWorkPriorities
             bool spoken = speaker != null && Speak(speaker, Talk.Alert, line, "cwpawayalert", 0f);
             if (speaker != null && (spoken || Speech.CanSpeak(speaker))) { Told(speaker, facts, now, muted: !spoken); }
             string at = watch == Place.Away ? "在外面" : watch == Place.InStation ? "在哨站" : "在船上";
-            DebugConsole.NewMessage($"[CWP 船況] → {player.Name}（{at}）：{(aboutSub ? "" : "哨站")}{text}{(level >= 2 && aboutSub ? "｜叫回船" : "")}（{speaker?.Name ?? "沒有能通話的船員"}）",
+            Log.Line($"[CWP 船況] → {player.Name}（{at}）：{(aboutSub ? "" : "哨站")}{text}{(level >= 2 && aboutSub ? "｜叫回船" : "")}（{speaker?.Name ?? "沒有能通話的船員"}）",
                 level >= 2 ? Color.Orange : Color.LightBlue);
         }
 

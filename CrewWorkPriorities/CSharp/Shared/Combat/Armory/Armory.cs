@@ -134,14 +134,14 @@ namespace CrewWorkPriorities
                 if (boarded)
                 {
                     string who = string.Join(", ", WorldState.Intruders.Take(5).Select(c => c.DisplayName));
-                    DebugConsole.NewMessage($"[CWP] 入侵警報：船內有 {WorldState.Intruders.Count} 個敵人（{who}），開始配發武器", Color.Orange);
+                    Log.Line($"[CWP] 入侵警報：船內有 {WorldState.Intruders.Count} 個敵人（{who}），開始配發武器", Color.Orange);
                 }
                 else
                 {
                     shortfalls.Clear();
                     reported.Clear();
                     lockedAnnounced = false;
-                    DebugConsole.NewMessage(Settings.ReturnAfter >= 0
+                    Log.Line(Settings.ReturnAfter >= 0
                         ? $"[CWP] 入侵解除，{Settings.ReturnAfter:0} 秒內沒有新敵人就歸還配發的武器（{issued.Count} 把）"
                         : "[CWP] 入侵解除", Color.LightGreen);
                 }
@@ -175,12 +175,12 @@ namespace CrewWorkPriorities
                 else if (p.Objective.Abandon)
                 {
                     failed[(bot, p.Weapon)] = now + FailCooldown;
-                    DebugConsole.NewMessage($"[CWP] {bot.Name} 沒拿到 {p.Weapon.Name}（路線不通或被上鎖？），改找其他武器", Color.Orange);
+                    Log.Line($"[CWP] {bot.Name} 沒拿到 {p.Weapon.Name}（路線不通或被上鎖？），改找其他武器", Color.Orange);
                 }
                 else
                 {
                     // Taken off the queue by something more urgent (suiting up for the flood): not the weapon's fault.
-                    DebugConsole.NewMessage($"[CWP] {bot.Name} 領 {p.Weapon.Name} 被更急的事打斷 → 稍後重新配發", Color.LightBlue);
+                    Log.Line($"[CWP] {bot.Name} 領 {p.Weapon.Name} 被更急的事打斷 → 稍後重新配發", Color.LightBlue);
                 }
             }
             foreach (var key in failed.Where(f => f.Value <= now).Select(f => f.Key).ToList()) { failed.Remove(key); }

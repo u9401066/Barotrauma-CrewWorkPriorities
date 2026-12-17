@@ -153,7 +153,7 @@ namespace CrewWorkPriorities
                 if (!Settings.Cpr || !Config.Enabled || !Config.IsAuthority || __instance?.getItemObjective == null || !Ours(__instance, out var rescuer, out var patient) || !NeedsCpr(patient)) { return; }
                 if (fetchFailed.Count > 64) { fetchFailed.Clear(); }
                 fetchFailed[(rescuer, patient)] = Timing.TotalTime;
-                DebugConsole.NewMessage($"[CWP 急救] {rescuer.Name} 替 {patient.Name} 拿東西沒拿到（{ArrestOf(patient) ?? "倒地"}）：{FetchFailedFor:0} 秒內只用身上的，其餘時間 CPR", Color.Orange);
+                CrewWorkPriorities.Log.Line($"[CWP 急救] {rescuer.Name} 替 {patient.Name} 拿東西沒拿到（{ArrestOf(patient) ?? "倒地"}）：{FetchFailedFor:0} 秒內只用身上的，其餘時間 CPR", Color.Orange);
             }
             catch (Exception e) { ModLog.Error("Resuscitation.RescueAbandon", e); }
         }
@@ -168,7 +168,7 @@ namespace CrewWorkPriorities
             if (cprNoted.Count > 64) { cprNoted.Clear(); }
             cprNoted[patient] = now;
             cprStarted++;
-            DebugConsole.NewMessage($"[CWP 急救] {rescuer.Name} 替 {patient.Name} 做 CPR（{ArrestOf(patient) ?? "倒地"}；原版氧氣 {patient.Oxygen:0}{(note != null ? $"，{note}" : "")}）", Color.LightGreen);
+            CrewWorkPriorities.Log.Line($"[CWP 急救] {rescuer.Name} 替 {patient.Name} 做 CPR（{ArrestOf(patient) ?? "倒地"}；原版氧氣 {patient.Oxygen:0}{(note != null ? $"，{note}" : "")}）", Color.LightGreen);
         }
 
         /// <summary>Postfix of AIObjectiveRescue.ApplyTreatment: what a managed rescuer gave whom (for the watch and the death report).</summary>

@@ -133,7 +133,7 @@ namespace CrewWorkPriorities
             {
                 reportAt = double.PositiveInfinity;
                 string shortage = Shortage();
-                DebugConsole.NewMessage($"[CWP 滅火器] 火滅後檢查：{shortage ?? "每個架子都有能用的滅火器"}", shortage == null ? Color.LightGreen : Color.Orange);
+                Log.Line($"[CWP 滅火器] 火滅後檢查：{shortage ?? "每個架子都有能用的滅火器"}", shortage == null ? Color.LightGreen : Color.Orange);
                 if (shortage != null) { Speech.Say(Speech.Anyone(), Talk.Report, Topic.Damage, $"{shortage}。", "cwpextinguishers", 600f, crew: true); }
             }
             if (job == null) { Start(now); }
@@ -171,7 +171,7 @@ namespace CrewWorkPriorities
                 RosterSweep.Claim(bot, ErrandSource.Extinguisher, bracket.ID, $"補滅火器@{Storage.HullName(bracket.CurrentHull)}", "Extinguishers", WorkClass.Ship,
                     bracket.CurrentHull, objective, held: () => job == started, lapse: () => started.Lapsed = true);
                 string what = old == null ? "補上空架子" : $"換掉剩 {has:0}% 的";
-                DebugConsole.NewMessage($"[CWP 滅火器] {bot.Name} 把 {spare.Name}（{spare.ConditionPercentage:0}%，在 {spare.Container?.Name ?? Storage.HullName(spare.CurrentHull)}）" +
+                Log.Line($"[CWP 滅火器] {bot.Name} 把 {spare.Name}（{spare.ConditionPercentage:0}%，在 {spare.Container?.Name ?? Storage.HullName(spare.CurrentHull)}）" +
                     $"拿到 {Storage.HullName(bracket.CurrentHull)} 的架子，{what}", Color.LightBlue);
                 Speech.Say(bot, Talk.Chatter, Topic.Tidy, old == null ? $"{Storage.HullName(bracket.CurrentHull)}的滅火器架是空的，我去補一支。" : $"{Storage.HullName(bracket.CurrentHull)}的滅火器快沒了，我換一支。", "cwpextinguisher", 300f);
                 return;
@@ -216,7 +216,7 @@ namespace CrewWorkPriorities
             if (!job.Spare.Removed && job.Spare.Container == job.Bracket)
             {
                 filled++;
-                DebugConsole.NewMessage($"[CWP 滅火器] {job.Bot.Name} 放好了（{Storage.HullName(job.Bracket.CurrentHull)}）", Color.LightGreen);
+                Log.Line($"[CWP 滅火器] {job.Bot.Name} 放好了（{Storage.HullName(job.Bracket.CurrentHull)}）", Color.LightGreen);
                 job = null;
                 return;
             }
@@ -228,7 +228,7 @@ namespace CrewWorkPriorities
             bool taken = job.Spare.Removed || (job.Spare.GetRootInventoryOwner() != job.Bot && (job.Spare.Container != job.From || job.Spare.GetRootInventoryOwner() is Character));
             double wait = taken ? TakenCooldown : FailCooldown;
             skip[job.Bracket] = skip[job.Spare] = now + wait;
-            DebugConsole.NewMessage($"[CWP 滅火器] {job.Bot.Name} 沒放成（{Storage.HullName(job.Bracket.CurrentHull)}{(taken ? "，那支被別人拿走了" : job.Lapsed ? "，一直在做別的，租約逾時" : "")}）→ {wait:0} 秒後再看", Color.Orange);
+            Log.Line($"[CWP 滅火器] {job.Bot.Name} 沒放成（{Storage.HullName(job.Bracket.CurrentHull)}{(taken ? "，那支被別人拿走了" : job.Lapsed ? "，一直在做別的，租約逾時" : "")}）→ {wait:0} 秒後再看", Color.Orange);
             job = null;
         }
 

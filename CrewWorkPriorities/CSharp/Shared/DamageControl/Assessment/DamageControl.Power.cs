@@ -179,7 +179,7 @@ namespace CrewWorkPriorities
             if (supplyPath.Count > 0 && !supplyPath.SetEquals(previous) && Config.IsAuthority &&
                 supplyPath.Where(i => Awareness.Known(Awareness.Kind.Device, i)).ToList() is { Count: > 0 } known)
             {
-                DebugConsole.NewMessage($"[CWP] 供電中斷：{string.Join("、", known.Select(i => i.Name))} 損毀，" +
+                Log.Line($"[CWP] 供電中斷：{string.Join("、", known.Select(i => i.Name))} 損毀，" +
                     $"{cutOff} 台泵浦/製氧機斷電 → 這些電箱優先修（其他損毀電箱排在後面）", Color.Orange);
                 Speech.Say(Speech.Anyone(c => Speech.IsJob(c, "engineer")), Talk.Alert, Topic.Damage,
                     $"{string.Join("、", known.Select(i => i.Name).Distinct())} 壞了，{cutOff} 台泵浦/製氧機沒電，先修這些電箱！", "cwppower", 60f, crew: true);

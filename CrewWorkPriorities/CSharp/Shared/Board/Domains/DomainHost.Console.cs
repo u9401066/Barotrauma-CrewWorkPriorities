@@ -125,7 +125,7 @@ namespace CrewWorkPriorities
                 {
                     var answer = last[i, s];
                     if (answer.State != StageState.Faulted) { continue; }
-                    DebugConsole.NewMessage($"{MatrixTag}故障：「{domains[i].Name}」的{Stage.Words((ShipStage)s)}：{answer.Note}", Color.Red);
+                    Log.Line($"{MatrixTag}故障：「{domains[i].Name}」的{Stage.Words((ShipStage)s)}：{answer.Note}", Color.Red);
                 }
             }
         }

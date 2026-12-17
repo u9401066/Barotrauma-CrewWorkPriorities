@@ -132,10 +132,10 @@ namespace CrewWorkPriorities
             }
             if (closed + pending.Count == 0)
             {
-                DebugConsole.NewMessage("[CWP 水密門] 進入戰鬥（敵人在船外）：船內的門都已經關著", Color.LightBlue);
+                Log.Line("[CWP 水密門] 進入戰鬥（敵人在船外）：船內的門都已經關著", Color.LightBlue);
                 return;
             }
-            DebugConsole.NewMessage($"[CWP 水密門] 進入戰鬥（敵人在船外）→ 關上 {closed} 扇艙間的門{(pending.Count > 0 ? $"，{pending.Count} 扇有人站在門口，等一下再關" : "")}", Color.Orange);
+            Log.Line($"[CWP 水密門] 進入戰鬥（敵人在船外）→ 關上 {closed} 扇艙間的門{(pending.Count > 0 ? $"，{pending.Count} 扇有人站在門口，等一下再關" : "")}", Color.Orange);
             Speech.Say(Speech.Anyone(c => Speech.IsJob(c, "captain") || Speech.IsJob(c, "securityofficer")), Talk.Alert, Topic.Doors,
                 "戰鬥警報！水密門關閉，過門記得隨手關。", "cwpbattledoors", 120f, crew: true);
         }
@@ -168,7 +168,7 @@ namespace CrewWorkPriorities
             }
             reopenedTotal += opened;
             shut.Clear();
-            DebugConsole.NewMessage($"[CWP 水密門] 戰鬥結束 → 打開 {opened} 扇{(kept.Count > 0 ? $"；{kept.Count} 扇有進水/火保持關閉（{string.Join("、", kept.Take(4))}）" : "")}", Color.LightGreen);
+            Log.Line($"[CWP 水密門] 戰鬥結束 → 打開 {opened} 扇{(kept.Count > 0 ? $"；{kept.Count} 扇有進水/火保持關閉（{string.Join("、", kept.Take(4))}）" : "")}", Color.LightGreen);
             if (opened > 0)
             {
                 Speech.Say(Speech.Anyone(c => Speech.IsJob(c, "captain") || Speech.IsJob(c, "securityofficer")), Talk.Report, Topic.Doors,

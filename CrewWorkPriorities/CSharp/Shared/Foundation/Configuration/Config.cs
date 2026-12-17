@@ -87,7 +87,8 @@ namespace CrewWorkPriorities
             try
             {
                 if (!File.Exists(path)) { return $"[CWP] 找不到設定檔：{path}"; }
-                var root = XDocument.Load(path).Root;
+                // 2.22.2 (C0, ADDENDUM §10): the host's settings.xml over the shipped file (K1; the C0 stub returns it unchanged).
+                var root = UserSettings.Merge(XDocument.Load(path).Root);
                 if (root == null) { return $"[CWP] 設定檔是空的：{path}"; }
 
                 var warnings = new List<string>();
@@ -202,7 +203,7 @@ namespace CrewWorkPriorities
                 lastWriteTime = File.GetLastWriteTimeUtc(path);
                 Version++;
                 Loaded?.Invoke();
-                foreach (var w in warnings) { DebugConsole.NewMessage($"[CWP] {w}", Color.Orange); }
+                foreach (var w in warnings) { Log.Line($"[CWP] {w}", Color.Orange); }
                 return $"[CWP] 已載入設定：{resolved.Count} 個 profile、{jobs.Count} 個職業、{chars.Count} 個角色、{(defaultProfile != null ? $"其他職業用 {defaultProfile.Id}、" : "")}{fallback.Count} 個補位工作、{sections.Count(x => Children(root, x.Section.Tag).Any())}/{sections.Count} 段模組設定、{warnings.Count} 個警告（enabled={Enabled}{(Trace ? "，工作追蹤開啟" : "")}）";
             }
             catch (Exception e)
@@ -239,12 +240,12 @@ namespace CrewWorkPriorities
                 string path = Path.Combine(ModDir, FileName);
                 if (File.Exists(path) && File.GetLastWriteTimeUtc(path) != lastWriteTime)
                 {
-                    DebugConsole.NewMessage(Load(), Color.LightGreen);
+                    Log.Line(Load(), Color.LightGreen);
                 }
             }
             catch (Exception e)
             {
-                DebugConsole.NewMessage($"[CWP] 檢查設定檔失敗：{e.Message}", Color.Orange);
+                Log.Line($"[CWP] 檢查設定檔失敗：{e.Message}", Color.Orange);
             }
         }
 

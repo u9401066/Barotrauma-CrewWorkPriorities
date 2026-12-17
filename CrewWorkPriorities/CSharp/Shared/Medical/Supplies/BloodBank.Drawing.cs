@@ -160,7 +160,7 @@ namespace CrewWorkPriorities
         {
             bool same = Words(why) == Words(lastWhy);
             lastWhy = why;
-            if (!same && why != null) { DebugConsole.NewMessage($"[CWP 血庫] 先不抽：{why}", Color.LightGray); }
+            if (!same && why != null) { Log.Line($"[CWP 血庫] 先不抽：{why}", Color.LightGray); }
         }
 
         /// <summary>The reason without its numbers.</summary>
@@ -274,7 +274,7 @@ namespace CrewWorkPriorities
                 var medic = PickDrawer(fit, priority, out string why, emergency: true);
                 if (medic == null || !Approachable(medic, fit)) { Wait($"{need}，想向乘客 {fit.Name} 借血，但{(medic == null ? why : Unsafe(fit))}"); return; }
                 string type = BloodTypes.Known(fit);
-                DebugConsole.NewMessage($"[CWP 血庫] 緊急徵用：{need}，船員沒人能捐 → 向乘客 {fit.Name}（{BloodTypes.Display(type)}）借一袋", Color.Orange);
+                Log.Line($"[CWP 血庫] 緊急徵用：{need}，船員沒人能捐 → 向乘客 {fit.Name}（{BloodTypes.Display(type)}）借一袋", Color.Orange);
                 Speech.Say(medic, Talk.Alert, Topic.Passenger, $"緊急徵用：{patient.DisplayName}急需輸血、船上沒有能用的血。乘客{fit.DisplayName}，跟你借一袋血，抽完會有點虛，不會有危險。",
                     $"cwpbloodemergency{fit.ID}", 600f);
                 Start(medic, fit, type, patient, passenger: true, priority, now, $"緊急徵用乘客：{need}", null);
@@ -315,7 +315,7 @@ namespace CrewWorkPriorities
             job = new Job { Medic = medic, Donor = target, Patient = patient, Test = objective, Started = now, What = $"驗 {target.Name} 的血型" };
             Claim(job);
             lastWhy = null;
-            DebugConsole.NewMessage($"[CWP 血庫] {why} → {medic.Name} 先驗血型", Color.LightBlue);
+            Log.Line($"[CWP 血庫] {why} → {medic.Name} 先驗血型", Color.LightBlue);
             return true;
         }
 
@@ -348,7 +348,7 @@ namespace CrewWorkPriorities
             var medic = Character.CharacterList.FirstOrDefault(c => c.IsMedic && Config.IsManagedBot(c) && WorldState.IsAvailable(c));
             if (medic == null || SafeDrawer(player) is not Character drawer) { return; }
             asked[player] = now;
-            DebugConsole.NewMessage($"[CWP 血庫] 問玩家 {player.Name}（{BloodTypes.Display(type)}）願不願意捐血：{forWhat}" +
+            Log.Line($"[CWP 血庫] 問玩家 {player.Name}（{BloodTypes.Display(type)}）願不願意捐血：{forWhat}" +
                 $"{(drawer == player ? "（自己抽）" : $"（{player.Name} 醫療不到 {DrawerSkill:0}，請 {drawer.Name} 幫他抽）")}（不會自動抽玩家的血）", Color.LightBlue);
             string how = drawer == player ? "願意的話自己用一個空血袋抽一袋，抽完交給我。"
                 : $"你的醫療不到 {DrawerSkill:0}，自己抽可能抽到 40，會有危險；願意的話請{drawer.DisplayName}用空血袋幫你抽一袋，抽完交給我。";
@@ -371,7 +371,7 @@ namespace CrewWorkPriorities
             Claim(job);
             nextStart = now + StartInterval;
             lastWhy = null;
-            DebugConsole.NewMessage($"[CWP 血庫] {medic.Name}（醫療 {medic.GetSkillLevel(MedicalSkill):0}）去抽 {donor.Name}（{BloodTypes.Display(type)}）的血：{why}", Color.LightBlue);
+            Log.Line($"[CWP 血庫] {medic.Name}（醫療 {medic.GetSkillLevel(MedicalSkill):0}）去抽 {donor.Name}（{BloodTypes.Display(type)}）的血：{why}", Color.LightBlue);
             if (line != null) { Speech.Say(medic, Talk.Report, Topic.Medic, line, $"cwpblooddraw{donor.ID}", 120f); }
         }
     }

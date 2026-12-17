@@ -145,7 +145,7 @@ namespace CrewWorkPriorities
             RosterSweep.Claim(bot, ErrandSource.DoorPatrol, door.Item.ID, $"關門@{Label(door)}", "Doorways", WorkClass.Upkeep, Inside(door), objective,
                 held: () => jobs.TryGetValue(door, out var j) && j == job, lapse: () => job.Lapsed = true);
             string why = urgent ? "（外面有敵人或海水會灌進來）" : "";
-            DebugConsole.NewMessage($"[CWP 艙門] {Label(door)} 開著 {open:0} 秒沒人用{why} → {bot.Name} 去關", urgent ? Color.Orange : Color.LightBlue);
+            Log.Line($"[CWP 艙門] {Label(door)} 開著 {open:0} 秒沒人用{why} → {bot.Name} 去關", urgent ? Color.Orange : Color.LightBlue);
             Speech.Say(bot, urgent ? Talk.Report : Talk.Chatter, Topic.Doors, $"{Storage.HullName(Inside(door))}的{door.Item.Name}沒關，我去關上。", $"cwphatch{door.Item.ID}", 60f);
         }
 
@@ -164,7 +164,7 @@ namespace CrewWorkPriorities
                     if (!door.Item.Removed)
                     {
                         closed++;
-                        DebugConsole.NewMessage($"[CWP 艙門] {job.Bot.Name} 關好了 {Label(door)}", Color.LightGreen);
+                        Log.Line($"[CWP 艙門] {job.Bot.Name} 關好了 {Label(door)}", Color.LightGreen);
                     }
                     continue;
                 }
@@ -178,7 +178,7 @@ namespace CrewWorkPriorities
                 if (!needed) { continue; }
                 failed++;
                 cooldown[door] = now + FailCooldown;
-                DebugConsole.NewMessage($"[CWP 艙門] {job.Bot.Name} 沒關成 {Label(door)}（{job.Objective.Failure ?? (job.Lapsed ? "一直在做別的，租約逾時" : "被別的事打斷")}）→ {FailCooldown:0} 秒後再看", Color.Orange);
+                Log.Line($"[CWP 艙門] {job.Bot.Name} 沒關成 {Label(door)}（{job.Objective.Failure ?? (job.Lapsed ? "一直在做別的，租約逾時" : "被別的事打斷")}）→ {FailCooldown:0} 秒後再看", Color.Orange);
             }
         }
 

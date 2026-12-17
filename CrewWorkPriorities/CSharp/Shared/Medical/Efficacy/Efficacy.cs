@@ -280,13 +280,13 @@ namespace CrewWorkPriorities
             pair.Failures++;
             pair.LastFailure = d.At;
             string trend = float.IsNaN(d.Rate) ? "之前的趨勢不知道" : $"之前每分鐘 {d.Rate * 60f:+0.#;-0.#;0}";
-            DebugConsole.NewMessage($"[CWP 醫療] {d.User?.Name} 用 {ItemName(d.Item)} 治 {d.Patient.Name} 的 {AfflictionName(d.Affliction)}：" +
+            Log.Line($"[CWP 醫療] {d.User?.Name} 用 {ItemName(d.Item)} 治 {d.Patient.Name} 的 {AfflictionName(d.Affliction)}：" +
                 $"{d.Before:0.#} → {after:0.#}（{now - d.At:0} 秒，{trend}{(d.Doses > 1 ? $"，給了 {d.Doses} 次" : "")}）沒有降，第 {pair.Failures} 次", Color.Orange);
             if (!Ineffective(pair.Failures, pair.Worked)) { return; }
             pair.Useless = true;
             useless.Add((d.Item, d.Affliction));
             string a = AfflictionName(d.Affliction);
-            DebugConsole.NewMessage($"[CWP 醫療] {ItemName(d.Item)} 對 {a} 沒有效果（用了 {pair.Failures} 次都沒降）→ 這一局不再用它治 {a}", Color.Orange);
+            Log.Line($"[CWP 醫療] {ItemName(d.Item)} 對 {a} 沒有效果（用了 {pair.Failures} 次都沒降）→ 這一局不再用它治 {a}", Color.Orange);
         }
 
         private static string ItemName(Identifier id) => ItemPrefab.Prefabs.TryGet(id, out var p) ? p.Name.Value : id.Value;

@@ -32,6 +32,10 @@ namespace CrewWorkPriorities
         Handed,
         /// <summary>The mod's own 2.20.7 rules put its objective at 0 or below (an unusable turret, a medic kept from the guns): not the holder's fault.</summary>
         Ruled,
+        /// <summary>2.22.2 (C0, set by K4's actuator): vanilla gave up because the holder's path is unreachable (a cooldown of 180 s, Cooldowns).</summary>
+        Unreachable,
+        /// <summary>2.22.2 (C0, set by K4's actuator): the owner took it back (seal guard, fire range) or the risk rose above its cap (§4.7): not the holder's fault.</summary>
+        Revoked,
     }
 
     /// <summary>The rules on <see cref="EndCause"/> the owners share.</summary>
@@ -41,7 +45,7 @@ namespace CrewWorkPriorities
         /// The holder is to blame: a back-off or the owner's own timeout applies (Unknown, NoShow, Stalled, Failed). A reflex,
         /// an order, more urgent work, the mod's own rules, unfitness, a hand-over or done work never is.
         /// </summary>
-        public static bool Penalised(EndCause cause) => cause is EndCause.Unknown or EndCause.NoShow or EndCause.Stalled or EndCause.Failed;
+        public static bool Penalised(EndCause cause) => cause is EndCause.Unknown or EndCause.NoShow or EndCause.Stalled or EndCause.Failed or EndCause.Unreachable;
 
         /// <summary>The cause in a few Traditional Chinese words, for the journal ("沒出發", "卡住", "被叫去做更急的").</summary>
         public static string Words(EndCause cause) => cause switch
@@ -56,6 +60,8 @@ namespace CrewWorkPriorities
             EndCause.Unfit => "倒下或不適合",
             EndCause.Handed => "交出去了",
             EndCause.Ruled => "規則不讓做",
+            EndCause.Unreachable => "走不到",
+            EndCause.Revoked => "收回（太危險或不該做了）",
             _ => "原因未分類",
         };
     }

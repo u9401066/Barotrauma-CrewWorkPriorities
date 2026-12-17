@@ -1,0 +1,34 @@
+// contract 2.22.2 C0 (SPEC-2.22.2-ADDENDUM §19-§23, §14). Frozen after C0 (integrator); K3 reads enemyvessel/boarding/extract/
+// turretfirst and the numbers range/silentafter/boardhands, K4 reads checklist/salvage and salvagehands/salvagetime/
+// salvageminprice. <IncidentFixes> in priorities.xml (written by C0 with its note). Off in a cwp_board legacy round.
+namespace CrewWorkPriorities
+{
+    /// <summary>&lt;IncidentFixes&gt; (2.22.2): the enemy-vessel incident and what follows it (boarding, extraction, the firing turret first, the checklist, salvage).</summary>
+    internal static partial class Fixes
+    {
+        /// <summary>enemyvessel (K3, §19): an enemy sub within range is an incident (察覺 → 已派 → 交戰中 → 壓制、未肅清 → 我方穩住 → 已肅清); off: none of the rows below act.</summary>
+        public static readonly Switch IncidentEnemyVessel = Add("IncidentFixes", "enemyvessel", true, "敵船事故");
+        /// <summary>boarding (K3, §20.1): a player aboard the enemy vessel with able hostiles gets an armed boarding party from the board.</summary>
+        public static readonly Switch IncidentBoarding = Add("IncidentFixes", "boarding", true, "登艦支援");
+        /// <summary>extract (K3, §20.2): a crew member or player down on the enemy vessel is dragged out (or treated in place under cover).</summary>
+        public static readonly Switch IncidentExtract = Add("IncidentFixes", "extract", true, "倒在敵船拖出來");
+        /// <summary>turretfirst (K3, §20.4): while the vessel fires, our gunners take its firing turret first.</summary>
+        public static readonly Switch IncidentTurretFirst = Add("IncidentFixes", "turretfirst", true, "先打敵船砲塔");
+        /// <summary>checklist (K4, §23.1): when the vessel is cleared, the post-battle checklist (seal and pump, treat everyone, reload, armour back).</summary>
+        public static readonly Switch IncidentChecklist = Add("IncidentFixes", "checklist", true, "戰後清單");
+        /// <summary>salvage (K4, §23.2, default off: the user's switch): weapons, ammunition, medicine, suits and valuables brought back from the cleared enemy vessel.</summary>
+        public static readonly Switch IncidentSalvage = Add("IncidentFixes", "salvage", false, "拾回敵船物資");
+        /// <summary>range (K3): metres from our sub within which an enemy vessel is an incident.</summary>
+        public static readonly Number IncidentRange = AddNumber("IncidentFixes", "range", 200f, 50f, 1000f);
+        /// <summary>silentafter (K3): seconds after its last launch a turret no longer counts as able to fire (when nobody operates it).</summary>
+        public static readonly Number SilentAfter = AddNumber("IncidentFixes", "silentafter", 45f, 10f, 300f);
+        /// <summary>boardhands (K3): bots in a boarding party.</summary>
+        public static readonly Number BoardHands = AddNumber("IncidentFixes", "boardhands", 2f, 1f, 4f);
+        /// <summary>salvagehands (K4): bots salvaging at the same time.</summary>
+        public static readonly Number SalvageHands = AddNumber("IncidentFixes", "salvagehands", 2f, 1f, 6f);
+        /// <summary>salvagetime (K4): seconds of salvage in all, after the vessel is cleared.</summary>
+        public static readonly Number SalvageTime = AddNumber("IncidentFixes", "salvagetime", 600f, 60f, 3600f);
+        /// <summary>salvageminprice (K4): the vanilla price from which an item of no other salvaged role counts as valuable.</summary>
+        public static readonly Number SalvageMinPrice = AddNumber("IncidentFixes", "salvageminprice", 200f, 0f, 100000f);
+    }
+}

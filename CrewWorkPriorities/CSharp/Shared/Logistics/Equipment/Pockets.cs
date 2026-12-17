@@ -256,7 +256,7 @@ namespace CrewWorkPriorities
             {
                 if (inv.SlotTypes[i] == InvSlotType.Any && inv.GetItemAt(i) == null) { free++; }
             }
-            DebugConsole.NewMessage($"[CWP 口袋] {character.Name} 把 {item.Name} 收進身上的 {bag.Name}（背包空位 {free}）", Color.LightBlue);
+            Log.Line($"[CWP 口袋] {character.Name} 把 {item.Name} 收進身上的 {bag.Name}（背包空位 {free}）", Color.LightBlue);
         }
 
         public static string Summary() => (!Settings.Enabled ? "口袋收納：關閉" : $"口袋收納：本回合收進袋子 {packed} 件") + $"｜{CarryLedger.Summary()}";

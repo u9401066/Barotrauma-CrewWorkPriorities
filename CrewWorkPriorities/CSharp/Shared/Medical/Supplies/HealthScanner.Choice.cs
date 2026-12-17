@@ -46,7 +46,7 @@ namespace CrewWorkPriorities
                     if (head != null && HeadWorn(head))
                     {
                         if (!HasRoom(inv) || !inv.TryPutItem(head, c, new List<InvSlotType> { InvSlotType.Any })) { nextScan[c] = now + FailWait; return false; }
-                        DebugConsole.NewMessage($"[CWP 掃描器] {c.Name}：要戴頭盔（{Why(c)}）→ {head.Name} 收進背包，照樣看得到", Color.LightBlue);
+                        Log.Line($"[CWP 掃描器] {c.Name}：要戴頭盔（{Why(c)}）→ {head.Name} 收進背包，照樣看得到", Color.LightBlue);
                     }
                     else if (!headFree) { return false; }
                     helmets++;
@@ -101,7 +101,7 @@ namespace CrewWorkPriorities
             Managed.Add(manager, objective, new ManagedInfo(wear ? GearKind.Wear : GearKind.Carry, $"{PlanName(plan)}({target.Name})", Settings.Priority, Cond.None));
             fetched++;
             string battery = NeedsBattery(target) ? $"，電池 {(Battery(target)?.ConditionPercentage ?? 0f):0}%" : "";
-            DebugConsole.NewMessage($"[CWP 掃描器] {c.Name}：{PlanName(plan)} → 去拿 {target.Name}（{(HelmetNeeded(c) ? $"要戴頭盔：{Why(c)}" : "不用戴頭盔")}{battery}；優先度 {Settings.Priority:0}，排在驗血型、抽血之後）", Color.LightBlue);
+            Log.Line($"[CWP 掃描器] {c.Name}：{PlanName(plan)} → 去拿 {target.Name}（{(HelmetNeeded(c) ? $"要戴頭盔：{Why(c)}" : "不用戴頭盔")}{battery}；優先度 {Settings.Priority:0}，排在驗血型、抽血之後）", Color.LightBlue);
             return true;
         }
     }

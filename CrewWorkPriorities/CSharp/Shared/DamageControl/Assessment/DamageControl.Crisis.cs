@@ -75,14 +75,14 @@ namespace CrewWorkPriorities
                 if (level == 2)
                 {
                     string allowed = Precious.Settings.Items.Length > 0 ? $"允許珍貴工具（{string.Join(",", Precious.Settings.Items)}）" : "未設定珍貴工具";
-                    DebugConsole.NewMessage($"[CWP] 危急：{CrisisReason} → {allowed}{(FoamGrenades.Settings.Enabled ? "、泡沫手榴彈" : "")}", Color.Red);
+                    Log.Line($"[CWP] 危急：{CrisisReason} → {allowed}{(FoamGrenades.Settings.Enabled ? "、泡沫手榴彈" : "")}", Color.Red);
                     Speech.Forget("cwpcrisisend");
                     string tools = Precious.Settings.Items.Length > 0 ? "珍貴工具可以拿出來用了" : "能用的都拿出來";
                     Speech.Say(Speech.Anyone(), Talk.Alert, Topic.Damage, $"情況危急：{CrisisReason}！全力搶修，{tools}。", "cwpcrisis", 120f, crew: true);
                 }
                 else if (Level == 2)
                 {
-                    DebugConsole.NewMessage($"[CWP] 危急解除 → 珍貴工具停用，{Precious.ReturnDelay:0} 秒後歸位", Color.LightGreen);
+                    Log.Line($"[CWP] 危急解除 → 珍貴工具停用，{Precious.ReturnDelay:0} 秒後歸位", Color.LightGreen);
                     Speech.Forget("cwpcrisis");
                     Speech.Say(Speech.Anyone(), Talk.Report, Topic.Damage, Precious.Settings.Items.Length > 0 ? "危急解除了，珍貴工具等一下收回原處。" : "危急解除了。",
                         "cwpcrisisend", 120f, crew: true);

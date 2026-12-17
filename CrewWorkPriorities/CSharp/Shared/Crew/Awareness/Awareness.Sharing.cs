@@ -57,7 +57,7 @@ namespace CrewWorkPriorities
             foreach (var pair in told)
             {
                 if (pair.Value.News.Count == 0) { continue; }
-                DebugConsole.NewMessage($"[CWP] 感知：{pair.Key.Name} {Counted(pair.Value.News)} → {(pair.Value.Radio ? "無線電" : "喊話")}通報（{pair.Value.Heard.Count} 人得知）", Color.LightBlue);
+                Log.Line($"[CWP] 感知：{pair.Key.Name} {Counted(pair.Value.News)} → {(pair.Value.Radio ? "無線電" : "喊話")}通報（{pair.Value.Heard.Count} 人得知）", Color.LightBlue);
             }
         }
 

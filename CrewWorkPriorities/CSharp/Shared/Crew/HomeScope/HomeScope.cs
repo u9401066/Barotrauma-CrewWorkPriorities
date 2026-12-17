@@ -141,7 +141,7 @@ namespace CrewWorkPriorities
             StationLife = Counts(true, ownTeam, outpost, connected, CrewInStation, now - crewSeen, Settings.Linger);
             if (Joined != wasJoined && Config.IsAuthority && station != null)
             {
-                DebugConsole.NewMessage(Joined
+                Log.Line(Joined
                     ? $"[CWP 哨站] 和自家哨站 {StationName(station)} 接上了：船和哨站算同一個家{(Settings.Enabled ? "" : "（<Home enabled=\"false\">：一般工作只照顧船，哨站只有維生）")}"
                     : $"[CWP 哨站] 離開自家哨站 {StationName(station)}：一般工作回到只照顧船{(CrewInStation ? "，留在哨站的人只顧維生" : "")}", Color.LightBlue);
             }

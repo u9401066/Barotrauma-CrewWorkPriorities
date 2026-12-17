@@ -82,7 +82,7 @@ namespace CrewWorkPriorities
             if (!gunNoted.TryGetValue(medic, out double noted) || now - noted > 60.0)
             {
                 gunNoted[medic] = now;
-                DebugConsole.NewMessage($"[CWP 急救] {medic.Name} 不去砲位：{why}{(WorldState.InCombat ? "；戰鬥中，但還有別人能開砲" : "")}", Color.LightBlue);
+                Log.Line($"[CWP 急救] {medic.Name} 不去砲位：{why}{(WorldState.InCombat ? "；戰鬥中，但還有別人能開砲" : "")}", Color.LightBlue);
             }
             return true;
         }

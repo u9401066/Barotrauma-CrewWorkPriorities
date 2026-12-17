@@ -70,7 +70,7 @@ namespace CrewWorkPriorities
                     held: () => handovers.TryGetValue(bot, out var h) && h == handover, lapse: () => handover.Lapsed = true);
                 pool.Remove(weapon);
                 string where = weapon.Container?.Name ?? weapon.CurrentHull?.DisplayName?.Value ?? "?";
-                DebugConsole.NewMessage($"[CWP] 代領：{keyholder.Name} 有權限，從 {where} 拿 {weapon.Name} 給 {bot.Name}", Color.LightGreen);
+                Log.Line($"[CWP] 代領：{keyholder.Name} 有權限，從 {where} 拿 {weapon.Name} 給 {bot.Name}", Color.LightGreen);
                 Speech.Say(keyholder, Talk.Report, Topic.Armory, $"{bot.Name}，你沒槍，我去 {where} 拿 {weapon.Name} 給你！", $"cwphandover{bot.ID}", 30f);
                 return true;
             }
@@ -91,12 +91,12 @@ namespace CrewWorkPriorities
                 if (!h.Weapon.Removed && h.Weapon.GetRootInventoryOwner() == pair.Key)
                 {
                     // Not returned by the recipient: it can't open the cabinet it came from.
-                    DebugConsole.NewMessage($"[CWP] 代領：{pair.Key.Name} 拿到 {h.Weapon.Name}（{h.Keyholder.Name} 交給他）", Color.LightGreen);
+                    Log.Line($"[CWP] 代領：{pair.Key.Name} 拿到 {h.Weapon.Name}（{h.Keyholder.Name} 交給他）", Color.LightGreen);
                 }
                 else
                 {
                     failed[(pair.Key, h.Weapon)] = now + FailCooldown;
-                    DebugConsole.NewMessage($"[CWP] 代領：{h.Keyholder.Name} 沒能把 {h.Weapon.Name} 交給 {pair.Key.Name}", Color.Orange);
+                    Log.Line($"[CWP] 代領：{h.Keyholder.Name} 沒能把 {h.Weapon.Name} 交給 {pair.Key.Name}", Color.Orange);
                 }
             }
         }

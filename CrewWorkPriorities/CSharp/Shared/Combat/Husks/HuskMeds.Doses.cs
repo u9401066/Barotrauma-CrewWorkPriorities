@@ -64,7 +64,7 @@ namespace CrewWorkPriorities
                 var objective = new AIObjectiveDose(dispenser, ai.ObjectiveManager, who, need.Treat, priority);
                 ai.ObjectiveManager.AddObjective(objective);
                 jobs[who] = new Job { Dispenser = dispenser, Objective = objective, Started = now };
-                DebugConsole.NewMessage($"[CWP 防疫] {dispenser.Name} → 去幫 {who.Name} 打抗生素（{(need.Treat ? $"已感染 {need.Infection:0}%" : "近身接觸畫皮，預防")}）", Color.LightGreen);
+                Log.Line($"[CWP 防疫] {dispenser.Name} → 去幫 {who.Name} 打抗生素（{(need.Treat ? $"已感染 {need.Infection:0}%" : "近身接觸畫皮，預防")}）", Color.LightGreen);
                 return true;
             }
             // Nobody carries one: one crewmate (caregivers first) fetches one for them.
@@ -120,7 +120,7 @@ namespace CrewWorkPriorities
             };
             Managed.Add(manager, objective, new ManagedInfo(GearKind.Carry, label, priority, Cond.None) { Medical = true });
             fetching[bot] = (objective, patient);
-            DebugConsole.NewMessage($"[CWP 防疫] {bot.Name}：去拿{label}", Color.LightBlue);
+            Log.Line($"[CWP 防疫] {bot.Name}：去拿{label}", Color.LightBlue);
             return true;
         }
 
@@ -130,7 +130,7 @@ namespace CrewWorkPriorities
             string name = dose.Name;
             dose.ApplyTreatment(user, patient, limb);
             string why = treat ? $"壓住寄生蟲（{infection:0}%）" : "近身接觸畫皮，預防";
-            DebugConsole.NewMessage(user == patient
+            Log.Line(user == patient
                 ? $"[CWP 防疫] {user.Name}：自己打了 {name}（{why}）"
                 : $"[CWP 防疫] {user.Name}：幫 {patient.Name} 打了 {name}（{why}）", Color.LightGreen);
             if (user != patient && Husks.Settings.Announce)

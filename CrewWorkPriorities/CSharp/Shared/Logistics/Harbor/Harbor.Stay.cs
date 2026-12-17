@@ -71,7 +71,7 @@ namespace CrewWorkPriorities
             if (!stay.On || stay.Printed || !Fixes.DockSummary.On || HomeLoop.Mode != HomeMode.Docked) { return; }
             stay.Printed = true;
             string line = SummaryLine(full: false);
-            if (line.Length > 0) { DebugConsole.NewMessage(line, Color.LightBlue); }
+            if (line.Length > 0) { CrewWorkPriorities.Log.Line(line, Color.LightBlue); }
             SayMissing();
         }
 

@@ -135,7 +135,7 @@ namespace CrewWorkPriorities
                 if (b.Ok || said[i]) { continue; }
                 said[i] = true;
                 n++;
-                try { DebugConsole.NewMessage($"[CWP 相容] 紅：{b.Name}{b.Detail ?? "（原因不明）"}", Color.Red); }
+                try { Log.Line($"[CWP 相容] 紅：{b.Name}{b.Detail ?? "（原因不明）"}", Color.Red); }
                 catch (Exception e) { ModLog.Error("Bindings.SayFailures", e); }
             }
             return n;

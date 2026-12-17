@@ -2883,10 +2883,11 @@
     -->
   </Armory>
 
-  <!-- 工作板（2.21.0）：全船的待辦、誰拿哪件事（租約；玩家只算人手不被指派）、人手不足的無線電（backlog，至少隔 backloggap 秒）；kinds 是負責的種類（suit = 穿／收潛水衣；2.22.1：keep 留船值班、deliver 送給玩家、restock 母港工作，開關在 <HomeFixes>），
+  <!-- 工作板（2.21.0）：全船的待辦、誰拿哪件事（租約；玩家只算人手不被指派）、人手不足的無線電（backlog，至少隔 backloggap 秒）；kinds 是負責的種類（suit = 穿／收潛水衣；2.22.1：keep 留船值班、deliver 送給玩家、restock 母港工作，開關在 <HomeFixes>；
+       2.22.2：job 工作板上的搬運工作（開關 <BoardFixes jobs>）、boarding 登艦支援、extract 從敵船拖出（開關 <IncidentFixes boarding extract>）），
        shadow 列的只算不做；claims：2.20 的滅火隊／損管／關門／差事登記成租約；players：玩家在焊破洞／顧反應爐時損管少派人；smallcrew 人以下排順序；
        strikes：同一種連續出錯幾次就改回 2.20.7；log：changes/all/off。mode="off" = 工作板和名冊判斷都回到 2.20.7；cwp_board legacy = 本回合全部回到 2.20.7 -->
-  <Board mode="on" kinds="treat,carry,seekcare,selfcare,gun,watch,helm,standby,suit,fuel,keep,deliver,restock" shadow="" claims="true" players="true" backlog="true" backloggap="30" smallcrew="6" strikes="3" log="changes" />
+  <Board mode="on" kinds="treat,carry,seekcare,selfcare,gun,watch,helm,standby,suit,fuel,keep,deliver,restock,job,boarding,extract" shadow="" claims="true" players="true" backlog="true" backloggap="30" smallcrew="6" strikes="3" log="changes" />
 
   <!-- 稽核（2.21.3）：只讀，不改任何 bot 的行為。回合開始印一行（版本、船、bot／玩家人數、所有開關）；回合中有異常才印【失手】【傷亡】【命令】【重複】【例外】【時鐘沒人扛】【不一致】【影子】，
        每一行都寫出是哪個機制做的決定（例如「機制：損管派工」）；回合結束印 6–8 行 [CWP 回合] 和一行 [CWP RESULT]（可以直接貼給開發者）。
@@ -2928,8 +2929,13 @@
        而且維持 casualtysettle 秒才回去工作（只看生命值的那條路以前一恢復就回去，會在一秒內退下又回來），回去時才說「傷勢穩定了」；
        觀察中又變差就回去治療；退下 60 秒還到不了醫官那邊、而且路真的走不通時才喊人幫忙一次（記成搬運需求，2.22.4 才有人接；
        路是通的只是醫官在忙或在走動，就繼續過去、不喊）；昏迷、動不了或被擊暈時狀態機先放下，醒來重新計時（不會醒來就喊「過不去」）；
-       輕工作（沒有藥能給）每 10 分鐘重新評估一次，有藥了就回去找醫官。每一步寫 [CWP 狀態] 傷兵 …。false＝2.21.3。 -->
-  <CareFixes treatbackoff="true" errandlapse="true" surgeryroster="true" lendroster="true" huskroster="true" bedrange="true" dragpath="true" casualtymachine="true" casualtysettle="20" casualtymargin="10" />
+       輕工作（沒有藥能給）每 10 分鐘重新評估一次，有藥了就回去找醫官。每一步寫 [CWP 狀態] 傷兵 …。false＝2.21.3。
+       （2.22.2）selfloan：自己治療時身上沒藥，也像幫別人治療一樣向身上有藥的同伴借（交戰中不借）；
+       effectcheck：宣告能治的藥，真的會降低那個傷勢才選（看藥用在病人身上或自己用時的效果）；
+       missingwhy：「沒有能用的東西」會逐項說原因（船上沒有、留給重傷的、正在看守、在某人口袋、鎖著、不安全…）；
+       nobedcall：叫玩家「躺上病床」之類的話，只在玩家在家或在我方站點、房間裡沒有敵人、而且不是剛受傷時才說；
+       postbattlecare：戰鬥結束（敵船穩住或肅清）後，大家被記著的小傷各處理一次。false＝2.22.1。 -->
+  <CareFixes treatbackoff="true" errandlapse="true" surgeryroster="true" lendroster="true" huskroster="true" bedrange="true" dragpath="true" casualtymachine="true" casualtysettle="20" casualtymargin="10" selfloan="true" effectcheck="true" missingwhy="true" nobedcall="true" postbattlecare="true" />
 
   <!-- 心智修正（2.21.3）：statescale：嚇壞、累壞、壓力造成的危險拒絕，門檻也跟著強度縮放（3 人船幾乎不會拒絕）；
        coverclass：求掩護繼承被保護那件工作的類別和時鐘（為救人求掩護＝人命，不准拒絕；但只找沒在做比「幫忙」更重要工作的人，不會把人從傷患、船務、砲位、駕駛、值班、待命或反應爐拉走）；noguess：拒絕時不再猜一個「[who] 可以去」；
@@ -3121,6 +3127,56 @@
          出港整備清單寫出「家裡補不到：…」和「補給中：…」。
        cwp_home 看現在的狀況；cwp_board check 的「母港」「玩家要求」「庫存目標」「哨站」四組是自檢。 -->
   <HomeFixes loop="true" watch="true" rest="true" requests="true" fabhelp="true" playerfirst="true" fabseen="true" stock="true" craft="true" deconbin="true" surplus="true" stationstock="true" stationtidy="true" summary="true" departure="true" settle="20" busyabove="30" jobpriority="24" restafter="30" deliverpriority="45" playerhold="120" fabdwell="6" requestmax="20" surplusmargin="1" />
+
+  <!-- 工作板經濟（2.22.2）：工作板改成用「條命」計價，分層求解，算進救援者自己的風險，走原版的真實路徑，有事才重算。
+       lives：每件工作的價值是「現在做比晚做多救回的期望條命」減掉自身風險、離開崗位、用掉的庫存和時間；每條命一樣重（玩家＝bot）；
+       layers：先排人命（Life），再排船（Ship），最後其他（Rest），每一層各自精確求解（匈牙利法）；
+       risk：救援者自己在路上和現場的風險：預期死亡率最多 20%，而且最多是救回條命的一半；財產和拾回最多 1%；風險變高時中止並換人；
+       paths：走路時間用原版的找路（每對房間記一次）；false＝用房間圖估的走路時間；pathsperframe 是每幀最多新找幾條路；
+       events：船上有事（門、破口、進水、火、對接…）才重算，最多 solvemax 秒一定重算一次；false＝每秒重算；
+       deadletter：有時限的人命或船的工作，沒人來得及趕到時用紅字點名並說原因；
+       damageboard：誰去封破口、修理、抽水由工作板決定（要 <ActuatorFixes damage> 也開著）；false＝照 2.22.1 由派工決定；
+       jobs：彈藥員和充電的搬運先上工作板試行；shadowappraise：各功能自己選的人，工作板也估一次價寫在派工比對（只看不改）；
+       helmhold：掌舵的人除非倒下、不適合、被命令或要逃命，否則不換手（有寬限）；玩家在別的船上不算潛水衣時限；
+       record（預設 false）：每次求解寫一行 JSON 到 ModConfigs/CrewWorkPriorities/board/，給重播工具用。
+       cwp_board legacy 時全部關掉。false＝2.22.1。 -->
+  <BoardFixes lives="true" layers="true" risk="true" paths="true" events="true" deadletter="true" damageboard="true" jobs="true" shadowappraise="true" helmhold="true" record="false" solvemax="5" pathsperframe="2" />
+
+  <!-- 執行器（2.22.2）：damage：派出去的封破口、修理、抽水交給原版自己的目標去做（執行器）；false＝2.22.1 的做法（damageboard 也跟著關）；
+       labels：CWP 的工作和交給原版做的工作，在船員列表顯示原版命令的圖示（不會真的下命令）。cwp_board legacy 時關掉。 -->
+  <ActuatorFixes damage="true" labels="true" />
+
+  <!-- 執行期（2.22.2）：logtiers：主控台只顯示問題和重點，各區的細節用 cwp_log 打開；false＝每行都印；
+       logfile：每一行 CWP 訊息（所有等級）都寫到 ModConfigs/CrewWorkPriorities/logs（留最後 10 個檔）；
+       speechcaps：一件事一句話、一個人說；每個 bot 每分鐘最多 botlines 句、全船每分鐘最多 shiplines 句；人命、沉船和回話不受限；
+         一件事第一個開口的人 eventhold 秒內擁有它（同一件事的其他話不說，只計數）；
+       usersettings：ModConfigs/CrewWorkPriorities/settings.xml 蓋過模組附的 priorities.xml（cwp_config 看、改；cwp_board legacy 時照開）；
+       snapshot：每秒的計數從物品快照讀（按物品種類、藥品庫存），不再各自掃全船。cwp_board legacy 時（usersettings 除外）關掉。 -->
+  <RuntimeFixes logtiers="true" logfile="true" speechcaps="true" usersettings="true" snapshot="true" botlines="4" shiplines="12" eventhold="30" />
+
+  <!-- 模組安全（2.22.2，cwp_board legacy 也照開：只保護存檔，不改船員做的事）：
+       modlist：開局時記下啟用的模組；上次有開、這次沒開的用紅字說；
+       unknownitems：第一次開局時，存檔裡屬於沒載入的模組的物品，按模組各算一行；
+       backups：有這種物品時先把存檔複製到 ModConfigs/CrewWorkPriorities/backups（CWP 從不還原、也不刪除）；
+       removals：CWP 拆解或合併掉的每件物品都記帳（cwp_items removed 看）；只記錄；
+       skippedoriginal：CWP 掛在共用方法上的後置補丁，看得出別的模組是否跳過了原版，照一張政策表處理。 -->
+  <SafetyFixes modlist="true" unknownitems="true" backups="true" removals="true" skippedoriginal="true" />
+
+  <!-- 事故（2.22.2）：敵船事故（察覺 → 已派 → 交戰中 → 壓制、未肅清 → 我方穩住 → 已肅清）。
+       enemyvessel：range 公尺內的敵船是一件事故；false＝下面幾項都不動作；砲塔最後一次發射後 silentafter 秒（沒人操作時）不再算能開火；
+       boarding：玩家在敵船上、而且船上還有能打的敵人時，工作板派 boardhands 個武裝的人登艦支援；
+       extract：倒在敵船上的船員或玩家被拖回來（有掩護時就地治療）；
+       turretfirst：敵船還在開火時，我方砲手先打它正在開火的砲塔；
+       checklist：敵船肅清後的戰後清單（封破口和抽水、每個人都治療、補彈藥、穿回護甲）；
+       salvage（預設 false，玩家自己決定）：肅清後 salvagehands 個人在 salvagetime 秒內，把敵船上的武器、彈藥、藥品、潛水衣和值錢的東西
+         （原版價格 salvageminprice 以上、沒有其他用途的）搬回來。cwp_board legacy 時關掉。 -->
+  <IncidentFixes enemyvessel="true" boarding="true" extract="true" turretfirst="true" checklist="true" salvage="false" range="200" silentafter="45" boardhands="2" salvagehands="2" salvagetime="600" salvageminprice="200" />
+
+  <!-- 整合（2.22.2）：每個其他模組一個轉接（Integrations/<模組>/），只在記憶體裡修補那個模組自己宣告的用途有明顯錯的地方，不改平衡，
+       每項修補都寫紀錄、都能關。開局時每個轉接寫一行 [CWP 整合]（有沒有偵測到那個模組）。
+       false：那個轉接 2.22.2 新加的事實和修補關掉；原本就有的行為照它原來的開關。
+       haloweapons：UNSC 止血泡沫不修補，bot 只用在自己身上。cwp_board legacy 時關掉（偵測和開局那一行照寫）。 -->
+  <Integrations neurotrauma="true" enhancedarmaments="true" haloweapons="true" deepseawarfare="true" homeandharbor="true" enhancedimmersion="true" globaldarkness="true" />
 
   <!-- 玩家要求的別名（2.22.1）：<Alias item="物品識別碼" words="鋼,鋼條,steel bar" /> 讓「!拿 鋼」找得到那個物品；用逗號、全形逗號或頓號分開。
        不寫也可以：本來就認得伺服器語言的名稱、英文名稱和識別碼（大小寫、全形半形、空格和「·・-_」都不計）。 -->

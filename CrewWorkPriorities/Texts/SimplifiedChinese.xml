@@ -35,4 +35,9 @@
   <orderdialogself.cwpsite.search>我来搜这个房间。</orderdialogself.cwpsite.search>
   <orderdialogself.cwpsite.restore>我来修这座信标站。</orderdialogself.cwpsite.restore>
   <orderdialog.dismissed.cwpsite>[name]，这里先不用管了。</orderdialog.dismissed.cwpsite>
+  <!-- 2.22.2：隐藏命令，只是 CWP 自己的工作在船员列表的标示（不会真的下命令） -->
+  <ordername.cwpcarry>搬运伤员</ordername.cwpcarry>
+  <ordername.cwpdoor>处理舱门</ordername.cwpdoor>
+  <ordername.cwpstandby>待命</ordername.cwpstandby>
+  <ordername.cwpretreat>退到安全处</ordername.cwpretreat>
 </infotexts>

@@ -58,7 +58,7 @@ namespace CrewWorkPriorities
         {
             if (unknownSaid.Add(c.Prefab.Identifier))
             {
-                DebugConsole.NewMessage($"[CWP 醫療] 沒有已知治法：{c.Prefab.Identifier}（{c.Mod}）— 可以在 medical.xml 寫 <Treat> 或 <Chronic>", Color.Orange);
+                Log.Line($"[CWP 醫療] 沒有已知治法：{c.Prefab.Identifier}（{c.Mod}）— 可以在 medical.xml 寫 <Treat> 或 <Chronic>", Color.Orange);
             }
             return "CWP 不知道船上有什麼能治，我先處理別的；請告訴我們要用什麼";
         }

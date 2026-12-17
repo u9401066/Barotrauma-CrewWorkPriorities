@@ -185,7 +185,7 @@ namespace CrewWorkPriorities
                         : $"{when}{hand.Name} 碰一下交給自動控溫（到那裡時火約 {width:0}px，撐得住約 {Show(life)} 秒，進出要 {trip:0.0} 秒）")
                     : when.Length > 0 ? $"{when}{hand.Name} 來不及或撐不住（在控制台約 {cool:0} 秒、撐得住約 {Show(life)} 秒）→ 不去"
                     : "等火滅了再操作";
-                DebugConsole.NewMessage($"[CWP 火場] 反應爐控制台在火焰範圍內（火 {ConsoleFire(reactor.Item):0}px）→ {what}", Color.Orange);
+                Log.Line($"[CWP 火場] 反應爐控制台在火焰範圍內（火 {ConsoleFire(reactor.Item):0}px）→ {what}", Color.Orange);
             }
             return result;
         }
@@ -220,7 +220,7 @@ namespace CrewWorkPriorities
                 if (fire && (!known.Fire || now - known.At > 15.0 || (known.Ok != ok && now - noted > 5.0)))
                 {
                     noted = now;
-                    DebugConsole.NewMessage($"[CWP 火場] 反應爐控制台在火焰範圍外，{hand.Name} 去的路上要穿過火約 {seconds:0.0} 秒、撐得住約 {Show(life)} 秒 → {(ok ? "穿過去操作" : "不去（等火小一點或換人）")}", Color.Orange);
+                    Log.Line($"[CWP 火場] 反應爐控制台在火焰範圍外，{hand.Name} 去的路上要穿過火約 {seconds:0.0} 秒、撐得住約 {Show(life)} 秒 → {(ok ? "穿過去操作" : "不去（等火小一點或換人）")}", Color.Orange);
                 }
                 if (crossings.Count > 64) { crossings.Clear(); }
                 crossings[hand] = known = (now, ok, seconds, fire, noted);

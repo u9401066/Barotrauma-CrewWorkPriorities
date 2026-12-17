@@ -268,7 +268,7 @@ namespace CrewWorkPriorities
                 finally { sending = false; }
                 said[(int)Talk.Report]++;
                 topicSaid[(int)Topic.Mind]++;
-                if (LogLines) { DebugConsole.NewMessage($"[CWP 對話] {bot.Name}（回覆命令・{TopicNames[(int)Topic.Mind]}）：{text}", Color.LightGray); }
+                if (LogLines) { Log.Line($"[CWP 對話] {bot.Name}（回覆命令・{TopicNames[(int)Topic.Mind]}）：{text}", Color.LightGray); }
                 return true;
             }
             catch (Exception e) { ModLog.Error("Speech.Ack", e); return false; }
@@ -309,7 +309,7 @@ namespace CrewWorkPriorities
             topicSaid[(int)line.Topic]++;
             if (!LogLines) { return; }
             string late = now - line.Asked >= 0.5 ? $"（等了 {now - line.Asked:0} 秒）" : "";
-            DebugConsole.NewMessage($"[CWP 對話] {line.Bot.Name}（{TalkNames[(int)line.Kind]}・{TopicNames[(int)line.Topic]}）{late}：{line.Text}", Color.LightGray);
+            Log.Line($"[CWP 對話] {line.Bot.Name}（{TalkNames[(int)line.Kind]}・{TopicNames[(int)line.Topic]}）{late}：{line.Text}", Color.LightGray);
         }
 
         /// <summary>A one-off line about a state that ended: it may be said again as soon as the state comes back.</summary>

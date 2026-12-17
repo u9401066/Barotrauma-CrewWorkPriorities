@@ -177,7 +177,7 @@ namespace CrewWorkPriorities
                         if (!stayNotes.TryGetValue(c, out double last) || now - last >= 30.0)
                         {
                             stayNotes[c] = now;
-                            DebugConsole.NewMessage($"[CWP 火場] {c.Name} 在 {Storage.HullName(hull)} 的隔間裡（{Storage.HullName(c.CurrentHull)}）、{(found ? "出去要穿過火" : "找不到隔間外的去處")} → 先留著", Color.LightBlue);
+                            Log.Line($"[CWP 火場] {c.Name} 在 {Storage.HullName(hull)} 的隔間裡（{Storage.HullName(c.CurrentHull)}）、{(found ? "出去要穿過火" : "找不到隔間外的去處")} → 先留著", Color.LightBlue);
                         }
                         continue;
                     }
@@ -187,7 +187,7 @@ namespace CrewWorkPriorities
                     names.Add(c.Name);
                     to ??= Storage.HullName(room ?? Hull.FindHull(new Vector2(x, c.WorldPosition.Y), c.CurrentHull));
                 }
-                if (names.Count > 0) { DebugConsole.NewMessage($"[CWP 火場] 圍堵 {Storage.HullName(hull)}：{string.Join("、", names)} 先離開隔間（去 {to}）", Color.Orange); }
+                if (names.Count > 0) { Log.Line($"[CWP 火場] 圍堵 {Storage.HullName(hull)}：{string.Join("、", names)} 先離開隔間（去 {to}）", Color.Orange); }
             }
         }
 

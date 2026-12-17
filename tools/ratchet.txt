@@ -1,0 +1,12 @@
+# Lint ratchets (tools/lint_cwp.py, 2.22.2): the count over CrewWorkPriorities/CSharp/Shared may not rise above the number
+# here. Integrator-owned (ADDENDUM §15.0): a package only lowers counts; the integrator lowers the baselines at each merge.
+# Baselines counted at C0 (dev-2.22, from f22a1b0 + C0). Format: <rule> <baseline>  # what is counted (target)
+R14 146   # .OnOurTeam() and IsFriendly( outside Sides.cs and OurTeam.cs (K3 lowers: the threat path and gates on Sides)
+R17 220   # Item.ItemList outside Crew/Ledger (K1 lowers with the snapshot)
+R18 1     # WorldState.Refresh() inside a patch method (no new ones)
+R19 35    # allocations and lambdas in the hot paths of tools/hotpaths.txt (K3, K4 lower)
+R20 135   # raw module timers (new code uses Cadence.Due)
+R22 549   # Log.Line( calls: the C0 sweep's unclassified lines (K1 lowers as lines become Problem/Key/Detail)
+R23 10    # Leases.Request( outside Board/ (K4 lowers by the Dispatch sites; target 0 by 2.22.9)
+R25 6     # SetActive(true / item .Combine( outside ItemLedger.cs (K3, K4 lower; target 0)
+R26 4     # mod identifiers as string literals outside Integrations/ (K1 lowers; target 0 by 2.22.9)

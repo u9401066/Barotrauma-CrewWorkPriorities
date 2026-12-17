@@ -183,7 +183,7 @@ namespace CrewWorkPriorities
                 {
                     w.Logged = true;
                     Extended++;
-                    DebugConsole.NewMessage($"[CWP 損管] {c.Name}：{Storage.HullName(RoomOf(gap, c))} 的破洞離瞄準點 {d:0}px，原版算搆不到（{vanilla:0}px），" +
+                    Log.Line($"[CWP 損管] {c.Name}：{Storage.HullName(RoomOf(gap, c))} 的破洞離瞄準點 {d:0}px，原版算搆不到（{vanilla:0}px），" +
                         $"焊槍光束其實到 {limit:0}px（{tool.Item.Name}）→ 站在底下對著焊", Color.LightGreen);
                 }
                 return;

@@ -148,14 +148,14 @@ namespace CrewWorkPriorities
                 // Hysteresis: what was just carried somewhere isn't carried on for a while.
                 skip[item] = now + GatherHold;
                 string what = job.Gather ? "集中完成" : job.Rotate ? "騰位完成" : "歸位完成";
-                DebugConsole.NewMessage($"[CWP 收納] {what}：{item.Name} → {Where(job.To)}（{Name(job.To.Zone)}）", Color.LightGreen);
+                Log.Line($"[CWP 收納] {what}：{item.Name} → {Where(job.To)}（{Name(job.To.Zone)}）", Color.LightGreen);
                 return;
             }
             var ending = Managed.EndOf(job.Objective, manager);
             if (ending != null && ending.Interrupted)
             {
                 skip[item] = now + InterruptHold;
-                DebugConsole.NewMessage($"[CWP 收納] {(job.Gather ? "集中" : "歸位")}被打斷：{job.Bot?.Name} / {item.Name}（{ending.Describe()}）→ 之後再搬", Color.LightBlue);
+                Log.Line($"[CWP 收納] {(job.Gather ? "集中" : "歸位")}被打斷：{job.Bot?.Name} / {item.Name}（{ending.Describe()}）→ 之後再搬", Color.LightBlue);
                 return;
             }
             failedMoves++;
@@ -179,7 +179,7 @@ namespace CrewWorkPriorities
             }
             if (!floor) { skip[item] = now + SkipTime; }
             string where = onBot ? "還在身上，之後收好" : item.Container != null ? $"在 {item.Container.Name}" : "放在地上";
-            DebugConsole.NewMessage($"[CWP 收納] {(job.Gather ? "集中" : "歸位")}沒完成：{job.Bot?.Name} / {item.Name}（{where}；{why}）→ {(floor ? "交給地板巡查收" : "20 分鐘內不再搬它")}", Color.Orange);
+            Log.Line($"[CWP 收納] {(job.Gather ? "集中" : "歸位")}沒完成：{job.Bot?.Name} / {item.Name}（{where}；{why}）→ {(floor ? "交給地板巡查收" : "20 分鐘內不再搬它")}", Color.Orange);
         }
     }
 }

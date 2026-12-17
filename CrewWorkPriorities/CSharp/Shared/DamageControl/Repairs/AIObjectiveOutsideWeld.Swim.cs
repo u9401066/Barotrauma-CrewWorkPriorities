@@ -38,7 +38,7 @@ namespace CrewWorkPriorities
                     float length = 0f;
                     Vector2 at = from;
                     foreach (var p in planned) { length += Vector2.Distance(at, p); at = p; }
-                    DebugConsole.NewMessage($"[CWP 船外焊補] {character.Name} 繞船殼游過去：{planned.Count} 段、{length / 100f:0.0} 公尺（直線 {Vector2.Distance(from, spot) / 100f:0.0} 公尺）", Color.LightGray);
+                    Log.Line($"[CWP 船外焊補] {character.Name} 繞船殼游過去：{planned.Count} 段、{length / 100f:0.0} 公尺（直線 {Vector2.Distance(from, spot) / 100f:0.0} 公尺）", Color.LightGray);
                 }
             }
             while (routeIndex < route.Count - 1 && Vector2.DistanceSquared(from, route[routeIndex] + origin) < 70f * 70f) { routeIndex++; }

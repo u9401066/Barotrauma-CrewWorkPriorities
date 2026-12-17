@@ -167,7 +167,7 @@ namespace CrewWorkPriorities
                     {
                         blockedRooms[key] = now + BlockedRoomTime;
                         airTargets.Remove(patient);
-                        DebugConsole.NewMessage($"[CWP 互助] {rescuer.Name} 拖不到 {Storage.HullName(mine)}（{tries + 1} 次）→ 換一個有空氣的房間或送面罩", Color.Orange);
+                        Log.Line($"[CWP 互助] {rescuer.Name} 拖不到 {Storage.HullName(mine)}（{tries + 1} 次）→ 換一個有空氣的房間或送面罩", Color.Orange);
                     }
                     assigned.Remove(__instance);
                 }
@@ -180,7 +180,7 @@ namespace CrewWorkPriorities
                 if (dragSaid.TryGetValue(patient, out double said) && now - said < 30.0) { return; }
                 dragSaid[patient] = now;
                 drags++;
-                DebugConsole.NewMessage($"[CWP 互助] {rescuer.Name}：{patient.Name} 倒在沒有空氣的 {Storage.HullName(room)}（氧氣 {room.OxygenPercentage:0}%）→ " +
+                Log.Line($"[CWP 互助] {rescuer.Name}：{patient.Name} 倒在沒有空氣的 {Storage.HullName(room)}（氧氣 {room.OxygenPercentage:0}%）→ " +
                     $"先拖到 {Storage.HullName(target)}（氧氣 {target.OxygenPercentage:0}%，約 {distance / 100f:0} 公尺），再急救", Color.LightBlue);
                 Speech.Say(rescuer, Talk.Report, Topic.Buddy, $"{patient.DisplayName}那裡沒有空氣，我先把他拖到{Storage.HullName(target)}！", $"cwptoair{patient.ID}", 30f, crew: true);
             }
@@ -244,7 +244,7 @@ namespace CrewWorkPriorities
                 if (Speech.Say(speaker, Talk.Alert, Topic.Buddy, $"{c.DisplayName}，{Storage.HullName(room)}沒有空氣（{room.OxygenPercentage:0}%）！{where}，或戴上面罩！",
                     $"cwptellair{c.ID}", TellEvery, crew: true))
                 {
-                    DebugConsole.NewMessage($"[CWP 互助] {c.Name} 在沒有空氣的 {Storage.HullName(room)}（氧氣 {room.OxygenPercentage:0}%，自己的氧氣 {c.Oxygen:0}）→ 用無線電叫他{where}", Color.Orange);
+                    Log.Line($"[CWP 互助] {c.Name} 在沒有空氣的 {Storage.HullName(room)}（氧氣 {room.OxygenPercentage:0}%，自己的氧氣 {c.Oxygen:0}）→ 用無線電叫他{where}", Color.Orange);
                 }
             }
         }

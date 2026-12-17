@@ -146,7 +146,7 @@ namespace CrewWorkPriorities
             }
             if (round != null && round.Medic != medic)
             {
-                DebugConsole.NewMessage($"[CWP 巡房] {round.Medic?.Name} 不能繼續，{medic.Name} 接著巡（還有 {round.Due.Count} 人）", Color.LightBlue);
+                Log.Line($"[CWP 巡房] {round.Medic?.Name} 不能繼續，{medic.Name} 接著巡（還有 {round.Due.Count} 人）", Color.LightBlue);
                 round.Medic = medic;
                 round.Target = null;
                 Claim(round, medic);
@@ -214,7 +214,7 @@ namespace CrewWorkPriorities
             round = new Round { Medic = medic, Started = now, LastWorked = now };
             round.Due.AddRange(due);
             bool scans = MedicalKnowledge.HasScanner(medic);
-            DebugConsole.NewMessage($"[CWP 巡房] {medic.Name} 開始巡房：要看 {due.Count} 人（{string.Join("、", due.Take(8).Select(c => c.Name))}{(due.Count > 8 ? "…" : "")}）" +
+            Log.Line($"[CWP 巡房] {medic.Name} 開始巡房：要看 {due.Count} 人（{string.Join("、", due.Take(8).Select(c => c.Name))}{(due.Count > 8 ? "…" : "")}）" +
                 (scans ? "，帶著能用的健康掃描器" : "，沒有能用的健康掃描器，只看外表看得出來的"), Color.LightBlue);
             NextTarget(round, now);
             if (round == null) { return; }

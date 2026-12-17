@@ -96,7 +96,7 @@ namespace CrewWorkPriorities
             Vector2 from = turret?.Item.WorldPosition ?? killer.WorldPosition;
             float distance = Vector2.Distance(from, victim.WorldPosition) * Physics.DisplayToRealWorldRatio;
             total++;
-            DebugConsole.NewMessage($"[CWP 擊殺] {killer.Name}{(with == null ? "" : $" 用 {with}")} 在 {distance:0} 公尺外打死 {victim.DisplayName}", Color.LightGreen);
+            Log.Line($"[CWP 擊殺] {killer.Name}{(with == null ? "" : $" 用 {with}")} 在 {distance:0} 公尺外打死 {victim.DisplayName}", Color.LightGreen);
             double now = Timing.TotalTime;
             if (!streaks.TryGetValue(killer, out var streak)) { streaks[killer] = streak = new Streak { First = now }; }
             streak.Kills.Add((victim.DisplayName, distance));

@@ -171,7 +171,7 @@ namespace CrewWorkPriorities
                 var fresh = r.Fab.Item.Removed || r.Fab.OutputContainer == null ? new List<Item>()
                     : r.Fab.OutputContainer.Inventory.AllItems.Where(o => o.Prefab == target && !r.Before.Contains(o)).ToList();
                 foreach (var o in fresh) { made[o] = now; }
-                DebugConsole.NewMessage(fresh.Count > 0
+                Log.Line(fresh.Count > 0
                     ? $"[CWP 回收] {r.Fab.Item.Name} 回收好了 {target.Name.Value} ×{fresh.Count}（{r.What}）→ 等一下收進櫃子"
                     : $"[CWP 回收] {r.Fab.Item.Name} 回收 {r.What} 中斷了（沒電、被取消或材料被拿走）", fresh.Count > 0 ? Color.LightGreen : Color.Orange);
             }

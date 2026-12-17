@@ -61,7 +61,7 @@ namespace CrewWorkPriorities
                 if ((fresh || told > 0) && kind == Kind.Patient && !reporter.IsBot && Settings.PlayerCalls && e.Target is Character patient && !patient.OnOurTeam()) { ToMedic(reporter, patient, e); }
             }
             if (news.Count == 0 || !Config.IsAuthority) { return; }
-            DebugConsole.NewMessage($"[CWP] 感知：{reporter.Name} 回報 {Counted(news)} → {(radio != null ? "無線電" : "喊話")}（{heard.Count} 人得知）", Color.LightBlue);
+            Log.Line($"[CWP] 感知：{reporter.Name} 回報 {Counted(news)} → {(radio != null ? "無線電" : "喊話")}（{heard.Count} 人得知）", Color.LightBlue);
         }
 
         /// <summary>A player asked for first aid for this outsider: a patient event while it lasts (<see cref="Asked"/>).</summary>
@@ -99,7 +99,7 @@ namespace CrewWorkPriorities
             if (medic != null) { e.Knowers.Add(medic); }
             if (!Config.IsAuthority) { return; }
             string who = HomeScope.IsDweller(patient) ? "居民" : "乘客";
-            DebugConsole.NewMessage($"[CWP] 感知：玩家 {reporter.Name} 回報 {who} {patient.Name} → {(medic != null ? $"醫官 {medic.Name} 得知" : "沒有能去的醫官")}", Color.LightBlue);
+            Log.Line($"[CWP] 感知：玩家 {reporter.Name} 回報 {who} {patient.Name} → {(medic != null ? $"醫官 {medic.Name} 得知" : "沒有能去的醫官")}", Color.LightBlue);
         }
 
         private static bool InHulls(Event e, HashSet<Hull> hulls)

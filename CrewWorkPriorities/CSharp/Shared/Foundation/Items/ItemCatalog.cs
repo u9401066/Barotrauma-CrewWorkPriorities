@@ -75,7 +75,7 @@ namespace CrewWorkPriorities
             foreach (var prefab in ItemPrefab.Prefabs)
             {
                 try { all[prefab] = Classify(prefab, tags); }
-                catch (Exception e) { DebugConsole.NewMessage($"[CWP] 物品目錄：{prefab.Identifier} 分類失敗：{e.Message}", Microsoft.Xna.Framework.Color.Orange); }
+                catch (Exception e) { Log.Line($"[CWP] 物品目錄：{prefab.Identifier} 分類失敗：{e.Message}", Microsoft.Xna.Framework.Color.Orange); }
             }
             // Ammo: the reverse of each weapon's ammo list.
             foreach (var weapon in all.Values.Where(f => f.Weapon?.WeaponLike == true && f.Weapon.Ammo.Length > 0))

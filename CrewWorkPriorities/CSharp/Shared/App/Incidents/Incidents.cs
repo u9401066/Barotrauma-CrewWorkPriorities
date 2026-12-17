@@ -68,7 +68,7 @@ namespace CrewWorkPriorities
             UpdateGaps();
         }
 
-        private static void Log(string text) => DebugConsole.NewMessage($"[CWP 事件] {text}", Color.Khaki);
+        private static void Log(string text) => CrewWorkPriorities.Log.Line($"[CWP 事件] {text}", Color.Khaki);
 
         /// <summary>
         /// Logs when the state changes; while a problem lasts, also when the coarse detail key changes

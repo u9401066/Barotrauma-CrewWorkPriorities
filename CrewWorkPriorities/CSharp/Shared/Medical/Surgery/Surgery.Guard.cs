@@ -107,7 +107,7 @@ namespace CrewWorkPriorities
                 {
                     h.DeselectCharacter();
                     released++;
-                    DebugConsole.NewMessage($"[CWP 病床] {h.Name} {why}", Color.Orange);
+                    Log.Line($"[CWP 病床] {h.Name} {why}", Color.Orange);
                     continue;
                 }
                 if (h.IsClimbing && job != null)
@@ -115,14 +115,14 @@ namespace CrewWorkPriorities
                     if (double.IsNaN(job.DropPendingSince))
                     {
                         job.DropPendingSince = now;
-                        DebugConsole.NewMessage($"[CWP 病床] {h.Name} {why}（等爬完梯子）", Color.Orange);
+                        Log.Line($"[CWP 病床] {h.Name} {why}（等爬完梯子）", Color.Orange);
                     }
                     if (now - job.DropPendingSince < LadderWait) { continue; }
                 }
                 h.DeselectCharacter();
                 dropped++;
                 // An operated patient may have no job (operated where they lay).
-                if (job == null || double.IsNaN(job.DropPendingSince)) { DebugConsole.NewMessage($"[CWP 病床] {h.Name} {why}", Color.Orange); }
+                if (job == null || double.IsNaN(job.DropPendingSince)) { Log.Line($"[CWP 病床] {h.Name} {why}", Color.Orange); }
                 if (job != null) { job.DropPendingSince = double.NaN; }
                 if (carrier) { Unclaim(job, now); }
             }
@@ -223,13 +223,13 @@ namespace CrewWorkPriorities
             float state = MedicalKnowledge.Strongest(p, row.State);
             if (state > 0f || !Kept(p, job.Station))
             {
-                DebugConsole.NewMessage($"[CWP 病床] {p.Name}：{row.State} {state:0}、人工通氣 {(row.Ventilation.IsEmpty ? 0f : MedicalKnowledge.Strongest(p, row.Ventilation)):0}、氧氣 {p.Oxygen:0}", Color.LightGreen);
+                Log.Line($"[CWP 病床] {p.Name}：{row.State} {state:0}、人工通氣 {(row.Ventilation.IsEmpty ? 0f : MedicalKnowledge.Strongest(p, row.Ventilation)):0}、氧氣 {p.Oxygen:0}", Color.LightGreen);
                 return;
             }
             job.Station.SuspectUntil = now + 600.0;
             if (suspectSaid.Add(job.Station.Item))
             {
-                DebugConsole.NewMessage($"[CWP 病床] {job.Station.Item.Name}（{Room(job.Station.Hull)}）沒有給 {row.State}（設定、電源或模組不同？）→ 10 分鐘內不用", Color.Orange);
+                Log.Line($"[CWP 病床] {job.Station.Item.Name}（{Room(job.Station.Hull)}）沒有給 {row.State}（設定、電源或模組不同？）→ 10 分鐘內不用", Color.Orange);
             }
             EndJob(job, "病床沒有作用");
         }
@@ -271,7 +271,7 @@ namespace CrewWorkPriorities
             {
                 // Pushed, floated or dragged off: back to the bed with whoever claims it.
                 float px = Vector2.Distance(p.WorldPosition, Centre(job.Station));
-                DebugConsole.NewMessage($"[CWP 病床] {p.Name} 離開了病床範圍（{px:0} px），再拖回去", Color.Orange);
+                Log.Line($"[CWP 病床] {p.Name} 離開了病床範圍（{px:0} px），再拖回去", Color.Orange);
                 job.Stage = Stage.Moving;
                 job.Started = now;
                 job.Eta = Eta(p, job.Station);

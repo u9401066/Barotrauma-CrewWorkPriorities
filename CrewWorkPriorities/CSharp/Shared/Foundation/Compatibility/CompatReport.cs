@@ -34,8 +34,8 @@ namespace CrewWorkPriorities
         {
             if (reported) { return; }
             reported = true;
-            try { DebugConsole.NewMessage(Build(), Color.LightBlue); }
-            catch (Exception e) { DebugConsole.NewMessage($"[CWP 相容] 檢查失敗：{e.Message}", Color.Orange); }
+            try { Log.Line(Build(), Color.LightBlue); }
+            catch (Exception e) { Log.Line($"[CWP 相容] 檢查失敗：{e.Message}", Color.Orange); }
         }
 
         private sealed class Other

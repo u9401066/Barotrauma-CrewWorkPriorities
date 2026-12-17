@@ -75,13 +75,13 @@ namespace CrewWorkPriorities
             if (t.Item.GetRootInventoryOwner() is not Character && HomeScope.PlaceOf(t.Item.Submarine) == t.To)
             {
                 returned++;
-                DebugConsole.NewMessage($"[CWP 收納] 帶回原處完成：{t.Item.Name} → {t.Item.Container?.Name ?? "地上"} @ {Storage.HullName(t.Item.CurrentHull)}（{HomeScope.PlaceName(t.To)}）", Color.LightGreen);
+                Log.Line($"[CWP 收納] 帶回原處完成：{t.Item.Name} → {t.Item.Container?.Name ?? "地上"} @ {Storage.HullName(t.Item.CurrentHull)}（{HomeScope.PlaceName(t.To)}）", Color.LightGreen);
                 return;
             }
             failedTrips++;
             skip[t.Item] = now + SkipTime;
             string where = t.Item.GetRootInventoryOwner() == t.Bot ? "還在身上" : t.Item.ParentInventory == null ? "在地上" : $"在 {t.Item.Container?.Name}";
-            DebugConsole.NewMessage($"[CWP 收納] 帶回原處沒完成：{t.Bot?.Name} / {t.Item.Name}（{where}）→ {SkipTime / 60:0} 分鐘後再試", Color.Orange);
+            Log.Line($"[CWP 收納] 帶回原處沒完成：{t.Bot?.Name} / {t.Item.Name}（{where}）→ {SkipTime / 60:0} 分鐘後再試", Color.Orange);
         }
 
         /// <summary>
@@ -116,7 +116,7 @@ namespace CrewWorkPriorities
             if (target?.GetComponent<ItemContainer>() is not ItemContainer container)
             {
                 skip[item] = now + SkipTime;
-                DebugConsole.NewMessage($"[CWP 收納] {item.Name} 是{HomeScope.PlaceName(to)}的，但{HomeScope.PlaceName(to)}沒有櫃子放得下 → {SkipTime / 60:0} 分鐘後再看", Color.Orange);
+                Log.Line($"[CWP 收納] {item.Name} 是{HomeScope.PlaceName(to)}的，但{HomeScope.PlaceName(to)}沒有櫃子放得下 → {SkipTime / 60:0} 分鐘後再看", Color.Orange);
                 return false;
             }
             var objective = new AIObjectiveMoveItem(character, item, manager, null, container)
@@ -131,7 +131,7 @@ namespace CrewWorkPriorities
             RosterSweep.Claim(character, ErrandSource.CarryBack, item.ID, $"帶回{HomeScope.PlaceName(to)}@{item.Name}", "Ownership", WorkClass.Upkeep, target.CurrentHull, objective,
                 held: () => trip == t, lapse: () => { t.Lapsed = true; nextSettle = 0; });
             string from = item.GetRootInventoryOwner() == character ? "身上" : $"{Storage.HullName(item.CurrentHull)}（{HomeScope.PlaceName(HomeScope.PlaceOf(item.Submarine))}）";
-            DebugConsole.NewMessage($"[CWP 收納] 帶回原處：{character.Name} 把{HomeScope.PlaceName(to)}的 {item.Name} 從{from}帶回 {target.Name} @ {Storage.HullName(target.CurrentHull)}", Color.LightBlue);
+            Log.Line($"[CWP 收納] 帶回原處：{character.Name} 把{HomeScope.PlaceName(to)}的 {item.Name} 從{from}帶回 {target.Name} @ {Storage.HullName(target.CurrentHull)}", Color.LightBlue);
             Speech.Say(character, Talk.Chatter, Topic.Tidy, $"{item.Name}是{HomeScope.PlaceName(to)}的，我拿回去。", "cwpcarryback", 300f);
             return true;
         }

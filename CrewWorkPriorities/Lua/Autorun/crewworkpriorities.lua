@@ -15,10 +15,15 @@ local COMMANDS = {
     { name = "medical", help = "醫療知識：每種病症知道哪些治療方法、資料從哪來、哪些還不知道怎麼治（寫到 medical.txt）" },
     { name = "medreport", help = "醫療回報：現在每個船員的傷病、醫官打算怎麼處置或缺什麼藥（也會在無線電上報一次）" },
     { name = "carry", args = true, help = "攜帶帳本：每個 bot 身上每件東西是誰要的（擁有者、原因、拿了多久），沒人要的會被收回；可加名字只看那個人，例如 cwp_carry Brady" },
-    { name = "board", args = true, help = "工作板：待辦、租約、人手不足；cwp_board who（每個人在做什麼、性格）、why <名字>、log、on|off|shadow [種類]、legacy（本回合全部回到 2.20.7）、check（2.21 自檢，只讀）、minds <0..1>、trait <名字> <特質>" },
+    { name = "board", args = true, help = "工作板：待辦、租約、人手不足；cwp_board who（每個人在做什麼、性格）、why <名字>、log、on|off|shadow [種類]、legacy（本回合全部回到 2.20.7）、check（2.21 自檢，只讀）、minds <0..1>、trait <名字> <特質>、record on|off（2.22.2：每次求解寫一行給重播工具）" },
     { name = "meditems", args = true, help = "醫療物品：每個模組的每種醫療物品 CWP 怎麼用（medical.xml、Neurotrauma、宣告、自動判讀、不用和原因）；可加關鍵字過濾，例如 cwp_meditems Enhanced" },
     { name = "matrix", args = true, help = "全船能力矩陣（2.22）：每個領域的準備、察覺、應對、善後、回報，這一回合每一格的狀態；cwp_matrix <領域或編號> 看那一列每一格的原因，cwp_matrix 全部 看全部" },
     { name = "home", args = true, help = "母港（2.22.1）：停靠時誰在值班、待辦、玩家的要求、庫存目標和哨站備品；cwp_home bring <物品> [數量] 叫人把東西送給主機的角色（單人遊戲也能用）" },
+    -- 2.22.2
+    { name = "log", args = true, help = "主控台紀錄（2.22.2）：cwp_log <區域|all> key|detail|off 打開或關閉某一區的細節；紀錄檔都寫在 ModConfigs/CrewWorkPriorities/logs" },
+    { name = "config", args = true, help = "使用者設定（2.22.2）：cwp_config 看兩個檔的位置和覆蓋幾項；get/set/reset <段>.<屬性> [值]、schema、import <改過的 priorities.xml>" },
+    { name = "items", args = true, help = "物品（2.22.2）：cwp_items removed [n] 列出 CWP 拆掉或合併掉的東西；cwp_items unknown 列出存檔裡模組沒載入的物品" },
+    { name = "med", args = true, help = "醫藥庫存（2.22.2）：船上每種藥有多少、在哪裡、為什麼不能用" },
 }
 
 -- The words typed after a command (a table from LuaCs; anything else gives no words).

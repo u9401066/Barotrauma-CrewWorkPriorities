@@ -140,7 +140,7 @@ namespace CrewWorkPriorities
                 bool near = SameSub(other.Submarine, c.Submarine) && Vector2.DistanceSquared(other.WorldPosition, c.WorldPosition) <= shout;
                 if ((near || (radio != null && Receives(other, radio))) && clue.Knowers.Add(other)) { told++; }
             }
-            DebugConsole.NewMessage($"[CWP 線索] {c.Name}：{ClueName(clue.Kind)}（{where}{(clue.Kind == ClueKind.Smoke ? $"，濃度 {clue.Strength:0.00}" : "")}；其實是 {clue.Cause}）→ " +
+            Log.Line($"[CWP 線索] {c.Name}：{ClueName(clue.Kind)}（{where}{(clue.Kind == ClueKind.Smoke ? $"，濃度 {clue.Strength:0.00}" : "")}；其實是 {clue.Cause}）→ " +
                 $"{(radio != null ? "無線電" : "喊話")}告訴 {told} 人", Color.LightBlue);
         }
 
@@ -171,7 +171,7 @@ namespace CrewWorkPriorities
             clue.Outcome = outcome;
             clue.ResolvedAt = Timing.TotalTime;
             if (clue.Kind == ClueKind.Smoke && !outcome.StartsWith("找到")) { smokeQuietUntil = clue.ResolvedAt + SmokeQuiet; }
-            DebugConsole.NewMessage($"[CWP 線索] {ClueName(clue.Kind)}（{RoomName(clue.Hull)}，其實是 {clue.Cause}）：{outcome}" +
+            Log.Line($"[CWP 線索] {ClueName(clue.Kind)}（{RoomName(clue.Hull)}，其實是 {clue.Cause}）：{outcome}" +
                 $"（{clue.ResolvedAt - clue.First:0} 秒{(clue.Investigator != null ? $"，{clue.Investigator.Name} 去看" : "")}）", Color.LightGreen);
         }
 

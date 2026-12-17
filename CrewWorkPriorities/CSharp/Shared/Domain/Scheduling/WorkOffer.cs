@@ -79,11 +79,16 @@ namespace CrewWorkPriorities
         /// nobody was sent to, key Sub <see cref="WorkKey.OpenSub"/>), but nobody is granted it; its owner's 2.20 code decides.
         /// </summary>
         public readonly bool Advisory;
+        /// <summary>
+        /// 2.22.2 (C0, 禮4.2): what the offer is worth in the cost model, stated by its publisher (default: not stated; read it
+        /// through <see cref="Stakes.Resolve"/>).
+        /// </summary>
+        public readonly Stake Stake;
 
         /// <summary>Builds an offer; the class defaults to the kind's (<see cref="WorkKinds.DefaultClass"/>) when not given.</summary>
         public WorkOffer(WorkKey key, string label, string source, float value, float clock = float.PositiveInfinity, int siteHull = 0,
             WorkClass? cls = null, WorkNeeds needs = WorkNeeds.None, Continuity continuity = Continuity.Discrete, int pinnedTo = 0,
-            int maxHands = 1, float ttl = 3f, bool hard = false, bool floor = false, bool advisory = false)
+            int maxHands = 1, float ttl = 3f, bool hard = false, bool floor = false, bool advisory = false, Stake? stake = null)
         {
             Key = key;
             Class = cls ?? WorkKinds.DefaultClass(key.Kind);
@@ -100,6 +105,7 @@ namespace CrewWorkPriorities
             Label = label ?? "";
             Floor = floor;
             Advisory = advisory;
+            Stake = stake ?? default;
         }
 
         /// <summary>A clock is running (finite and not past).</summary>
@@ -112,6 +118,6 @@ namespace CrewWorkPriorities
         public bool NoDecline => Critical || Floor || (Needs & WorkNeeds.ForPlayer) != 0;
 
         /// <summary>The same offer with another clock (publishers refresh clocks every scan).</summary>
-        public WorkOffer WithClock(float clock) => new WorkOffer(Key, Label, Source, Value, clock, SiteHull, Class, Needs, Continuity, PinnedTo, MaxHands, Ttl, Hard, Floor, Advisory);
+        public WorkOffer WithClock(float clock) => new WorkOffer(Key, Label, Source, Value, clock, SiteHull, Class, Needs, Continuity, PinnedTo, MaxHands, Ttl, Hard, Floor, Advisory, Stake);
     }
 }

@@ -378,12 +378,12 @@ namespace CrewWorkPriorities
                     WornItem(character, entry) == item)
                 {
                     state.EquipRetry.Remove(entry);
-                    DebugConsole.NewMessage($"[CWP] {character.Name} 戴上身上的 {item.Name}{(worn != null ? $"（{worn.Name} 收進背包）" : "")}", Color.LightGreen);
+                    Log.Line($"[CWP] {character.Name} 戴上身上的 {item.Name}{(worn != null ? $"（{worn.Name} 收進背包）" : "")}", Color.LightGreen);
                 }
                 else
                 {
                     state.EquipRetry[entry] = now + TaskSpawner.GearRetryInterval;
-                    DebugConsole.NewMessage($"[CWP] {character.Name} 無法戴上 {item.Name}（{DescribeWear(character, entry)}），60 秒後重試", Color.Orange);
+                    Log.Line($"[CWP] {character.Name} 無法戴上 {item.Name}（{DescribeWear(character, entry)}），60 秒後重試", Color.Orange);
                 }
             }
         }

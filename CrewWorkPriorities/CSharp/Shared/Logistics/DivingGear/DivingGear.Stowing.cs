@@ -73,7 +73,7 @@ namespace CrewWorkPriorities
                 else
                 {
                     state.StowFailures = 0;
-                    DebugConsole.NewMessage($"[CWP] {character.Name}：潛水裝收好了", Color.LightGreen);
+                    Log.Line($"[CWP] {character.Name}：潛水裝收好了", Color.LightGreen);
                 }
                 state.Stow = null;
                 EndStowLease(state, suit != null && character.HasEquippedItem(suit) ? LeaseEnd.Released : LeaseEnd.Done);
@@ -125,7 +125,7 @@ namespace CrewWorkPriorities
             for (int i = 0; i < 64 && !done; i++) { done = HumanAIController.FindSuitableContainer(character, suit, ai.IgnoredItems, ref index, out locker); }
             if (locker?.GetComponent<ItemContainer>() is not ItemContainer container)
             {
-                if (state.StowFailures == 0) { DebugConsole.NewMessage($"[CWP] {character.Name}：用不到 {suit.Name} 了，但潛水衣櫃都滿了或打不開，先穿著（稍後再試）", Color.Orange); }
+                if (state.StowFailures == 0) { Log.Line($"[CWP] {character.Name}：用不到 {suit.Name} 了，但潛水衣櫃都滿了或打不開，先穿著（稍後再試）", Color.Orange); }
                 StowFailed(state, now);
                 reason = "沒有空的潛水衣櫃";
                 return false;
@@ -143,7 +143,7 @@ namespace CrewWorkPriorities
             state.StowContainer = container;
             Managed.Add(manager, move, new ManagedInfo(GearKind.Stow, $"收{suit.Name}", StowPriority, Cond.None));
             StowTrip(character, state, now);
-            DebugConsole.NewMessage($"[CWP] {character.Name}：已經用不到 {suit.Name}（沒有出艙命令、沒進水），收回 {locker.Name} @ {locker.CurrentHull?.DisplayName?.Value}", Color.LightBlue);
+            Log.Line($"[CWP] {character.Name}：已經用不到 {suit.Name}（沒有出艙命令、沒進水），收回 {locker.Name} @ {locker.CurrentHull?.DisplayName?.Value}", Color.LightBlue);
             Speech.Say(character, Talk.Chatter, Topic.Diving, $"用不到潛水衣了，我先收回{locker.Name}。", "cwpstowsuit", 120f);
             reason = "開始收納";
             return true;

@@ -151,7 +151,7 @@ namespace CrewWorkPriorities
             if (lifeNoted.TryGetValue(patient, out double last) && now - last < 30.0) { return; }
             if (lifeNoted.Count > 64) { lifeNoted.Clear(); }
             lifeNoted[patient] = now;
-            DebugConsole.NewMessage($"[CWP 急救] {patient.Name} {ArrestOf(patient)}：{user.Name} 先用救命的（{string.Join("、", life.Take(4).Select(ItemName))}），其他傷先放著" +
+            CrewWorkPriorities.Log.Line($"[CWP 急救] {patient.Name} {ArrestOf(patient)}：{user.Name} 先用救命的（{string.Join("、", life.Take(4).Select(ItemName))}），其他傷先放著" +
                 $"{(life.Any(id => AIObjectiveRescue.FindMedicalItem(user.Inventory, id) != null) ? "" : "；身上沒有，去拿")}", Microsoft.Xna.Framework.Color.LightGreen);
         }
     }

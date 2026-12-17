@@ -38,6 +38,11 @@ namespace CrewWorkPriorities
             // 2.22.1 母港自主: cwp_home (HomeLoop.Command), and the players' chat for their requests (LuaCs's chatMessage event:
             // text, sender; PlayerRequests.Chat answers null to leave the line alone).
             LuaCsSetup.Instance.Hook.Add("cwp.home", "cwp.home", (object[] args) => HomeLoop.Command(args != null && args.Length > 0 ? args[0]?.ToString() : null));
+            // 2.22.2 (C0): the consoles of K1's operations (stubs until K1 fills them).
+            LuaCsSetup.Instance.Hook.Add("cwp.log", "cwp.log", (object[] args) => LogConsole.Command(args != null && args.Length > 0 ? args[0]?.ToString() : null));
+            LuaCsSetup.Instance.Hook.Add("cwp.config", "cwp.config", (object[] args) => ConfigConsole.Command(args != null && args.Length > 0 ? args[0]?.ToString() : null));
+            LuaCsSetup.Instance.Hook.Add("cwp.items", "cwp.items", (object[] args) => ItemLedger.Command(args != null && args.Length > 0 ? args[0]?.ToString() : null));
+            LuaCsSetup.Instance.Hook.Add("cwp.med", "cwp.med", (object[] args) => MedStock.Command(args != null && args.Length > 0 ? args[0]?.ToString() : null));
             LuaCsSetup.Instance.Hook.Add("chatMessage", "cwp.chat", (object[] args) =>
                 args != null && args.Length > 1 && args[0] is string text && args[1] is Barotrauma.Networking.Client sender ? PlayerRequests.Chat(text, sender) : null);
             // 2.22.0: the Lua sentinel's question at round start (crewworkpriorities.lua): any answer means the C# part is
@@ -65,13 +70,13 @@ namespace CrewWorkPriorities
         public void OnLoadCompleted()
         {
             // Orders/jobs/items from other mods are only guaranteed to exist once loading is done.
-            DebugConsole.NewMessage(Config.Load(), Color.LightGreen);
-            DebugConsole.NewMessage($"[CWP] 物品目錄：掃描 {ItemCatalog.Count} 個物品（含模組），依功能分類；cwp_catalog 可輸出檢查", Color.LightGreen);
-            DebugConsole.NewMessage("[CWP] 相容性報告會在第一回合開始時列出（Lua 模組那時才裝好補丁）；cwp_compat 隨時可看", Color.LightGreen);
+            Log.Line(Config.Load(), Color.LightGreen);
+            Log.Line($"[CWP] 物品目錄：掃描 {ItemCatalog.Count} 個物品（含模組），依功能分類；cwp_catalog 可輸出檢查", Color.LightGreen);
+            Log.Line("[CWP] 相容性報告會在第一回合開始時列出（Lua 模組那時才裝好補丁）；cwp_compat 隨時可看", Color.LightGreen);
             // 2.22.0: every tie to code CWP doesn't compile against (patch targets, reflection), green when all held, then one
             // red line per failure saying what is switched off (Bindings). Neurotrauma's contract is added once a round.
             Compat.Bind();
-            DebugConsole.NewMessage(Bindings.Line(), Bindings.Failed == 0 ? Color.LightGreen : Color.Red);
+            Log.Line(Bindings.Line(), Bindings.Failed == 0 ? Color.LightGreen : Color.Red);
             Bindings.SayFailures();
         }
 

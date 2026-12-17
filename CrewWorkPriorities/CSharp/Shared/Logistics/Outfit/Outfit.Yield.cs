@@ -155,7 +155,7 @@ namespace CrewWorkPriorities
             if (unfairLogged.TryGetValue(item, out double at) && now - at < IgnoreTime) { return; }
             if (unfairLogged.Count > 256) { unfairLogged.Clear(); }
             unfairLogged[item] = now;
-            DebugConsole.NewMessage($"[CWP 換裝] {character.Name} 不把 {item.Name} 讓給 {other.Name}：{why}（fairyield）", Microsoft.Xna.Framework.Color.LightBlue);
+            Log.Line($"[CWP 換裝] {character.Name} 不把 {item.Name} 讓給 {other.Name}：{why}（fairyield）", Microsoft.Xna.Framework.Color.LightBlue);
         }
 
         /// <summary>The bot's best choice for the slot besides what it wears (null if there's none it may take).</summary>
@@ -194,7 +194,7 @@ namespace CrewWorkPriorities
             if (leftLogged.TryGetValue(item, out double at) && now - at < IgnoreTime) { return; }
             if (leftLogged.Count > 256) { leftLogged.Clear(); }
             leftLogged[item] = now;
-            DebugConsole.NewMessage($"[CWP 換裝] {character.Name} 把 {item.Name} 留給 {other.Name}（對 {other.Name} 更有用）", Microsoft.Xna.Framework.Color.LightBlue);
+            Log.Line($"[CWP 換裝] {character.Name} 把 {item.Name} 留給 {other.Name}（對 {other.Name} 更有用）", Microsoft.Xna.Framework.Color.LightBlue);
         }
     }
 }

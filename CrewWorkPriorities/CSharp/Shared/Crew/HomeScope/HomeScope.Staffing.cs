@@ -248,7 +248,7 @@ namespace CrewWorkPriorities
             if (refusalSaid.Count > 256) { refusalSaid.Clear(); }
             refusalSaid[(bot, kind)] = now;
             refusals++;
-            if (Config.IsAuthority) { DebugConsole.NewMessage($"[CWP 哨站] {bot.Name} 先不做哨站的{WorkName(kind)}：{why}", Microsoft.Xna.Framework.Color.LightBlue); }
+            if (Config.IsAuthority) { Log.Line($"[CWP 哨站] {bot.Name} 先不做哨站的{WorkName(kind)}：{why}", Microsoft.Xna.Framework.Color.LightBlue); }
         }
 
         /// <summary>A kind of station work in the crew's words.</summary>

@@ -142,7 +142,7 @@ namespace CrewWorkPriorities
                 if (retried.Count > 128) { retried.Clear(); }
                 retried[(rescuer, patient)] = now;
                 retries++;
-                DebugConsole.NewMessage($"[CWP 急救] {rescuer.Name} 再去處理 {(rescuer == patient ? "自己" : patient.Name)}（危急：{Patients.UrgencyOf(patient) ?? "?"}）", Color.LightBlue);
+                Log.Line($"[CWP 急救] {rescuer.Name} 再去處理 {(rescuer == patient ? "自己" : patient.Name)}（危急：{Patients.UrgencyOf(patient) ?? "?"}）", Color.LightBlue);
             }
             return true;
         }
@@ -360,7 +360,7 @@ namespace CrewWorkPriorities
             if (notedReason.TryGetValue(said, out double before) && now - before < ReasonEvery) { return; }
             if (notedReason.Count > 256) { notedReason.Clear(); }
             notedReason[said] = now;
-            DebugConsole.NewMessage($"[CWP 急救] {rescuer.Name} 不去處理 {(rescuer == patient ? "自己" : patient.Name)}（生命 {AIObjectiveRescueAll.GetVitalityFactor(patient):0}%）：{why}", Color.Orange);
+            Log.Line($"[CWP 急救] {rescuer.Name} 不去處理 {(rescuer == patient ? "自己" : patient.Name)}（生命 {AIObjectiveRescueAll.GetVitalityFactor(patient):0}%）：{why}", Color.Orange);
         }
 
         public static string Summary() =>

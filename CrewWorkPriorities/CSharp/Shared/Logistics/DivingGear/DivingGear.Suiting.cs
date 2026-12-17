@@ -168,7 +168,7 @@ namespace CrewWorkPriorities
                 Managed.Add(manager, swap, new ManagedInfo(GearKind.Dive, "換氧氣瓶", Managed.DivePriority, Cond.None));
                 string eta = state.TankRate > 0f ? $"，約 {level / state.TankRate:0} 秒後用完" : "";
                 string spare = HasSpareTank(character) ? "用身上的備用瓶" : "先去換氧氣瓶";
-                DebugConsole.NewMessage($"[CWP] {character.Name}：{gear.Name} 氧氣剩 {level:0}%{eta}，{spare}（不脫裝）", Color.LightBlue);
+                Log.Line($"[CWP] {character.Name}：{gear.Name} 氧氣剩 {level:0}%{eta}，{spare}（不脫裝）", Color.LightBlue);
                 Speech.Say(character, Talk.Chatter, Topic.Diving, $"{gear.Name}的氧氣剩 {level:0}%，{spare}。", "cwptank", 60f);
                 return true;
             }
@@ -181,7 +181,7 @@ namespace CrewWorkPriorities
             string reason = SuitReasonFor(state, character);
             bool alarm = DamageControl.SuitUpAt(character);
             if (!alarm) { ownTrips++; }
-            DebugConsole.NewMessage($"[CWP] {character.Name}：{reason}，先去穿{label}{why}{(alarm ? "" : "（全船警報還沒響）")}", Color.LightBlue);
+            Log.Line($"[CWP] {character.Name}：{reason}，先去穿{label}{why}{(alarm ? "" : "（全船警報還沒響）")}", Color.LightBlue);
             Speech.Say(character, Talk.Chatter, Topic.Diving, $"{reason}，我先去穿{label}{why}。", "cwpsuit", 60f);
             return true;
         }
@@ -224,7 +224,7 @@ namespace CrewWorkPriorities
             rationNote = note;
             lastRationNote = now;
             string first = suits.Count == 0 ? "船上沒有空的潛水衣" : $"{string.Join("、", ranked.Take(suits.Count).Select(c => c.Name))} 先穿";
-            DebugConsole.NewMessage($"[CWP] 潛水衣不夠（{suits.Count} 件給 {needy.Count} 人）：{first}；{note} 改戴面罩", Color.LightBlue);
+            Log.Line($"[CWP] 潛水衣不夠（{suits.Count} 件給 {needy.Count} 人）：{first}；{note} 改戴面罩", Color.LightBlue);
             Speech.Say(Speech.Anyone(), Talk.Report, Topic.Diving, $"潛水衣不夠（{suits.Count} 件給 {needy.Count} 人）：{first}，{note} 改戴面罩。", "cwpsuitration", 300f, crew: true);
         }
 

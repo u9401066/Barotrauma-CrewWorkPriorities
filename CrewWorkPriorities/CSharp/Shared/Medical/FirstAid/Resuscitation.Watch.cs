@@ -108,7 +108,7 @@ namespace CrewWorkPriorities
             if (LastGiven(p, false) is string other && arrest) { parts.Add($"最近給的是 {other}（不是救命的）"); }
             if (noCpr != null) { parts.Add($"沒有 CPR：{noCpr}"); }
             string kind = Patients.KindName(Patients.KindOf(p));
-            DebugConsole.NewMessage($"[CWP 急救] {kind} {p.Name} {state} {idle:0} 秒沒有 CPR、沒有給{(arrest ? "救命的藥" : "東西")}、也沒有去拿｜{string.Join("；", parts)}｜" +
+            CrewWorkPriorities.Log.Line($"[CWP 急救] {kind} {p.Name} {state} {idle:0} 秒沒有 CPR、沒有給{(arrest ? "救命的藥" : "東西")}、也沒有去拿｜{string.Join("；", parts)}｜" +
                 $"{rescuer.Name} 在旁邊（最近一分鐘：{CareText(p, 60.0)}）", Color.Orange);
             string plan = cprNow ? "我先 CPR" : noCpr != null ? $"沒辦法 CPR（{noCpr}）" : "我先就地撐著";
             string head = stock.Count > 0 ? string.Join("、", stock.Take(Listed)) : parts.FirstOrDefault() ?? "沒有能用的";

@@ -42,7 +42,7 @@ namespace CrewWorkPriorities
                 if (redirected.Count > 64) { redirected.Clear(); }
                 if (redirected.Add(__instance))
                 {
-                    DebugConsole.NewMessage($"[CWP 回船] {bot.Name} 返回 {target.Info?.Name}：從 {best.DisplayName.Value} 進去（{Where(bot)}；原版會挑「氣閘」標記的房間，常常是前哨站的）", Color.LightBlue);
+                    Log.Line($"[CWP 回船] {bot.Name} 返回 {target.Info?.Name}：從 {best.DisplayName.Value} 進去（{Where(bot)}；原版會挑「氣閘」標記的房間，常常是前哨站的）", Color.LightBlue);
                 }
                 __result = best;
                 return false;
@@ -222,7 +222,7 @@ namespace CrewWorkPriorities
                 guided.Add(bot);
                 float length = 0f;
                 for (int i = 1; i <= s.Index && i < points.Count; i++) { length += Vector2.Distance(points[i - 1], points[i]); }
-                DebugConsole.NewMessage($"[CWP 回船] {bot.Name} 看不到船（{Where(bot)}，中間有岩壁）→ 照出去時的路線游回去（約 {length * Physics.DisplayToRealWorldRatio:0} 公尺）", Color.LightBlue);
+                Log.Line($"[CWP 回船] {bot.Name} 看不到船（{Where(bot)}，中間有岩壁）→ 照出去時的路線游回去（約 {length * Physics.DisplayToRealWorldRatio:0} 公尺）", Color.LightBlue);
                 Speech.Say(bot, Talk.Report, Topic.Return, $"我在{Where(bot)}，照原路游回船上。", $"cwptrailstart{bot.ID}", 60f);
                 s.LastReport = now;
             }
@@ -284,7 +284,7 @@ namespace CrewWorkPriorities
             if (now - s.LastReport > 60.0)
             {
                 s.LastReport = now;
-                DebugConsole.NewMessage($"[CWP 回船] {bot.Name} 沒有回船的路（{Where(bot)}）→ 留在原地等人帶路", Color.Orange);
+                Log.Line($"[CWP 回船] {bot.Name} 沒有回船的路（{Where(bot)}）→ 留在原地等人帶路", Color.Orange);
                 Speech.Say(bot, Talk.Help, Topic.Return, $"我在{Where(bot)}，找不到回船的路！請來帶路，或把船開近一點。", $"cwptraillost{bot.ID}", 60f);
             }
             return true;
@@ -342,7 +342,7 @@ namespace CrewWorkPriorities
             s.Route = null;
             s.Stucks = 0;
             s.PauseUntil = now + PauseAfterGiveUp;
-            DebugConsole.NewMessage($"[CWP 回船] {bot.Name} 照原路也過不去（{Where(bot)}）→ 交回原版尋路 {PauseAfterGiveUp:0} 秒後再試", Color.Orange);
+            Log.Line($"[CWP 回船] {bot.Name} 照原路也過不去（{Where(bot)}）→ 交回原版尋路 {PauseAfterGiveUp:0} 秒後再試", Color.Orange);
             Speech.Say(bot, Talk.Help, Topic.Return, $"我卡在外面回不去，在{Where(bot)}，需要人帶路！", $"cwptrailstuck{bot.ID}", 60f);
         }
     }

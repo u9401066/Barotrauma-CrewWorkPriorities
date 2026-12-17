@@ -319,14 +319,14 @@ namespace CrewWorkPriorities
             {
                 if (note == null)
                 {
-                    DebugConsole.NewMessage($"[CWP 船外焊補] {character.Name} 從船外把 {room} 的破洞焊好了（{Timing.TotalTime - started:0} 秒），回船", Color.LightGreen);
+                    Log.Line($"[CWP 船外焊補] {character.Name} 從船外把 {room} 的破洞焊好了（{Timing.TotalTime - started:0} 秒），回船", Color.LightGreen);
                     Speech.Say(character, Talk.Report, Topic.Damage, $"{room}的破洞從船外焊好了，我回來了。", $"cwpoutsidewelddone{character.ID}", 30f, crew: true);
                 }
-                else { DebugConsole.NewMessage($"[CWP 船外焊補] {character.Name}：{room} 的破洞{note}，不用去了", Color.LightGreen); }
+                else { Log.Line($"[CWP 船外焊補] {character.Name}：{room} 的破洞{note}，不用去了", Color.LightGreen); }
             }
             else
             {
-                DebugConsole.NewMessage($"[CWP 船外焊補] {character.Name} 放棄從船外焊 {room} 的破洞：{note}{(Aboard ? "" : " → 回船")}", Color.Orange);
+                Log.Line($"[CWP 船外焊補] {character.Name} 放棄從船外焊 {room} 的破洞：{note}{(Aboard ? "" : " → 回船")}", Color.Orange);
                 Speech.Say(character, Talk.Help, Topic.Damage, $"{room}的破洞從船外也沒焊成：{note}。", $"cwpoutsideweldfail{character.ID}", 60f, crew: true);
             }
             if (Aboard) { End(success, null); }
@@ -343,7 +343,7 @@ namespace CrewWorkPriorities
             {
                 FailReason ??= reason;
                 Abandon = true;
-                if (!GoingHome && reason != null) { DebugConsole.NewMessage($"[CWP 船外焊補] {character.Name} 沒去成（{FoamGrenades.Name(Leak)} 的破洞）：{reason}", Color.Orange); }
+                if (!GoingHome && reason != null) { Log.Line($"[CWP 船外焊補] {character.Name} 沒去成（{FoamGrenades.Name(Leak)} 的破洞）：{reason}", Color.Orange); }
             }
         }
 

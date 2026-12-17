@@ -148,7 +148,7 @@ namespace CrewWorkPriorities
             if (noRetargetLog.TryGetValue(s, out double last) && now - last < LogRepeat) { return; }
             if (noRetargetLog.Count > 64) { noRetargetLog.Clear(); }
             noRetargetLog[s] = now;
-            DebugConsole.NewMessage($"[CWP 協同] {s.Name} 不轉目標：對 {e.DisplayName} 是上層戰鬥（被打或看到的），降不了（規則：{WordOf(Rule.Retarget)}）", Microsoft.Xna.Framework.Color.Khaki);
+            Log.Line($"[CWP 協同] {s.Name} 不轉目標：對 {e.DisplayName} 是上層戰鬥（被打或看到的），降不了（規則：{WordOf(Rule.Retarget)}）", Microsoft.Xna.Framework.Color.Khaki);
         }
 
         /// <summary>
