@@ -20,7 +20,7 @@ namespace CrewWorkPriorities
     internal static partial class Executor
     {
         /// <summary>The highest priority the executor writes (below vanilla's lowest order priority, 60).</summary>
-        public const float Ceiling = 59.9f;
+        public const float Ceiling = Bands.Ceiling;
         /// <summary>A parked lease's objective waits at most here (kinds with <see cref="KindSpec.ParkCap"/>).</summary>
         public const float ParkedCap = 20f;
         /// <summary>At or above this the ruled value is left alone (vanilla's lowest order priority).</summary>

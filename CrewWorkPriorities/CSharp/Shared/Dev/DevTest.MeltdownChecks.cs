@@ -79,7 +79,7 @@ namespace CrewWorkPriorities
             Check("自我治療：快昏迷了、出血 12（原版排 90）→ 先治療；沒在淹或沒去拿 → 照原版",
                 !SelfCare.SuitFirst(true, 2f, true, true) && !SelfCare.SuitFirst(false, 12f, true, true) && !SelfCare.SuitFirst(false, 2f, false, true) && !SelfCare.SuitFirst(false, 2f, true, false));
             // A duty counts only when its objective ranks above the cap (the duty's 59.15 against 59.05; live run 128).
-            const float duty = 59.15f, cap = 59.05f;
+            const float duty = Bands.DamageDuty, cap = Bands.DeferredSelfCare;
             Check("自我治療（live 127 損管）：有損管工作、生命 72、selfcare 60、出血 2 → 先做工作", SelfCare.DutyFirst(false, false, 72f, 60f, 2f, duty, cap));
             Check("自我治療：生命 55 低於 selfcare 60、出血 12、傷兵、快昏迷、沒工作 → 先治療",
                 !SelfCare.DutyFirst(false, false, 55f, 60f, 2f, duty, cap) && !SelfCare.DutyFirst(false, false, 72f, 60f, 12f, duty, cap) &&

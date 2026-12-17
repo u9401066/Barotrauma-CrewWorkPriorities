@@ -174,6 +174,9 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool Unknown(Hull hull) => Enabled && Fixes.Stale.On && hull != null && !Observation(hull, out _);
 
+        /// <summary>2.22.0: the crew knows the room's water and air now (seen within the time its values stand; always with awareness off): the ledger's basis for a room's air.</summary>
+        internal static bool Seen(Hull hull) => hull != null && (!Enabled || Observation(hull, out _));
+
         public static void Refresh()
         {
             if (!Enabled || Submarine.MainSub == null)

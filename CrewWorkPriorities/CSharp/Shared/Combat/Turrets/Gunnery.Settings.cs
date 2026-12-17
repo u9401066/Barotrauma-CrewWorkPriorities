@@ -21,7 +21,7 @@ namespace CrewWorkPriorities
             public static float SwapHold = 15f;
             /// <summary>Battle stations: up to this many bots are kept at turrets facing hostiles in combat (0 = off).</summary>
             public static int CombatGunners = 6;
-            public static float CombatPriority = 59.2f;
+            public static float CombatPriority = Bands.Guns;
             /// <summary>Share of the crew kept back for damage control and first aid (in a crisis: CrisisShare).</summary>
             public static float RepairShare = 0.4f;
             public static float CrisisShare = 0.6f;

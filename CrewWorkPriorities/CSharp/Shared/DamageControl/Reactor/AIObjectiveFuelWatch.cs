@@ -34,7 +34,7 @@ namespace CrewWorkPriorities
         /// <summary>Its own priority (the executor's band applies on top).</summary>
         public const float NearPriority = 15f;
         /// <summary>The band once recalled: above the battle posts and fire teams (59.4), below orders.</summary>
-        public const float RecallPriority = 59.7f;
+        public const float RecallPriority = Bands.FuelRecall;
 
         public override Identifier Identifier { get; set; } = "cwp fuel watch".ToIdentifier();
         public override bool AllowInAnySub => true;

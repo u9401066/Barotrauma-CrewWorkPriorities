@@ -40,11 +40,23 @@ Checks that need to understand the code. The tool itself is in `inspect/` and is
 
 | Command | What it does |
 | --- | --- |
-| `inspect.ps1 check` | Checks the source against `patchlist.txt`, `structure.txt` and `docs/MODULES.md`. Part of `check-all.ps1`. Builds first; `-NoBuild` uses the last server build. |
+| `inspect.ps1 check` | Checks the source against `patchlist.txt`, `structure.txt` and `docs/MODULES.md`, and runs the semantic rules below. Part of `check-all.ps1`. Builds first; `-NoBuild` uses the last server build. |
 | `inspect.ps1 update` | Rewrites `patchlist.txt` and `docs/MODULES.md` from the source. Use it after intended changes, then look at the diff. |
 | `inspect.ps1 compare old.dll new.dll [renames.txt]` | Compares two builds method by method, to check a refactoring. |
 | `inspect.ps1 registry [order]` | Lists what each feature registers. `order` shows it in the order it runs instead. |
+| `inspect.ps1 bands <dll> [reference dir]` | The priority table read from a build's IL (2.22.0): every float constant in [40, 70) used as an objective priority, by value, with its name in `Foundation/Priorities/Bands.cs` and where it's used; the sums on the `toppriority` setting; the other floats in that range by count. Pass `tools\work\pub` as the reference dir so vanilla's parameter names resolve. A report: exit code 0. |
 
+- The semantic rules run on the compiler's model of the source (`inspect/Analyzers.cs`); each finding is a
+  `PROBLEM CWPnnn path:line` line, and the summary is the `RULES` line:
+  - **CWP100**: no float literal between 59 and 60 outside `Foundation/Priorities/Bands.cs`. That band is the executor's
+    (above the fight loop's 59, below the player orders' 60); name a new value in `Bands` and use `Bands.X`.
+    Comments and strings don't count. A priority the code works out (`Config.TopPriority + 0.15f`,
+    `AIObjectiveManager.LowestOrderPriority - 0.1f`) isn't a literal and stays as it is; `Bands` documents it.
+  - **CWP200**: the ship's domains (`Board/Domains`). The note of `Stage.Partial`/`NotCovered`/`Vanilla`/`Off` is a
+    literal or a const (so `cwp_matrix` prints what the code says); every concrete `ShipDomain` is created in
+    `DomainList.Create`; no stage method is only a `throw`.
+  - They live in the inspect tool rather than in a csc analyzer DLL because the tool already builds the whole
+    compilation and runs in `check-all`; `lint_cwp.py` keeps the regex rules R1–R17.
 - `structure.txt` is edited by hand: the layers, the maximum file length, descriptions for the index, and exceptions with their
   reasons (currently none).
 - `patchlist.txt` is generated. Each line is

@@ -22,7 +22,7 @@ namespace CrewWorkPriorities
         /// <summary>combatslow: the most indoor slowdown security accepts in a fight (a fallback fighter two thirds of it).</summary>
         public static readonly Number GearCombatSlow = AddNumber("GearFixes", "combatslow", 0.45f, 0f, 1f);
         /// <summary>priority: the trip's priority (above the fight loop 59, the guns 59.2 and cover 59.3; below the recall 59.7, the life-saver 59.75, diving gear and orders).</summary>
-        public static readonly Number GearPriority = AddNumber("GearFixes", "priority", 59.5f, 40f, 69f);
+        public static readonly Number GearPriority = AddNumber("GearFixes", "priority", Bands.GearTrip, 40f, 69f);
         /// <summary>restoreafter: quiet seconds after the boarding before changing back (never before the armory's weapon return).</summary>
         public static readonly Number GearRestoreAfter = AddNumber("GearFixes", "restoreafter", 90f, 30f, 600f);
         /// <summary>flapwindow: a fight within this many seconds after a change back makes the next change back wait flapquiet.</summary>

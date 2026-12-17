@@ -11,7 +11,8 @@ namespace CwpInspect
 {
     /// <summary>
     /// structure compile.rsp structure.txt MODULES.md [update]: does the source still follow the structure in
-    /// structure.txt (layers, file names and lengths, summaries), and does the module index match it? update: writes the
+    /// structure.txt (layers, file names and lengths, summaries) and the semantic rules (CWP100, CWP200: Analyzers.cs),
+    /// and does the module index match it? update: writes the
     /// index. compile.rsp is what build.ps1 gave the compiler (work\csc_luacs_DedicatedServer.rsp): run a build first.
     /// Which type uses which comes from the compiler, so a call through a variable counts as well.
     /// </summary>
@@ -73,6 +74,8 @@ namespace CwpInspect
             var compilation = CSharpCompilation.Create("cwp", trees, arguments.MetadataReferences.Select(r => MetadataReference.CreateFromFile(r.Reference)), arguments.CompilationOptions);
             var errors = compilation.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error).ToList();
             if (errors.Count > 0) { problems.Add($"doesn't compile ({errors.Count}): {errors[0]}"); }
+            // 2.22.0: the semantic rules CWP100 and CWP200 (Analyzers.cs) on the same compilation.
+            problems.AddRange(Analyzers.Check(compilation, trees.Where(t => !t.FilePath.EndsWith("_luacs_globalusings.cs")), root));
 
             var impure = new SortedSet<string>(StringComparer.Ordinal);
             var types = new SortedDictionary<string, OwnType>(StringComparer.Ordinal);
