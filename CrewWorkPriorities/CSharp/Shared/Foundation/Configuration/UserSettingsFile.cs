@@ -1,6 +1,9 @@
 // contract 2.22.3 C0 (SPEC-2.22.3 §4.4): ConfigConsole's private file helpers, extracted with their behaviour unchanged, so
 // the settings service and cwp_config write settings.xml through one place (A8: File. writes to settings.xml only here).
 // Owner after C0: K2. Ref R30: SaveUtil.cs DefaultSaveFolder (the same folder on a listen server's client and server).
+// 2.22.3 K2: a write that changes nothing is skipped (WriteIfChanged), the preset's settings.prev.xml (SavePrev) and the
+// "上一份" swap (SwapPrev); a file that does not parse is never overwritten by either.
+using System;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -10,7 +13,7 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// The host's settings.xml as a document (2.22.3 §4.4): loaded with its comments and spacing, a section's element found
-    /// or made, and written atomically (a temp file, then a replace).
+    /// or made, and written atomically (a temp file, then a replace); the previous file a preset leaves behind.
     /// </summary>
     internal static class UserSettingsFile
     {
@@ -28,8 +31,23 @@ namespace CrewWorkPriorities
                 var doc = XDocument.Load(UserSettings.FilePath, LoadOptions.PreserveWhitespace);
                 if (doc.Root != null) { return doc.Root; }
             }
-            return new XDocument(new XElement("CrewWorkPriorities", new XAttribute("version", Config.ModVersion))).Root;
+            return Empty();
         }
+
+        /// <summary>2.22.3 (K2): <see cref="LoadUser"/>, or null with the reason when the host's file does not parse (it is then never written).</summary>
+        public static XElement TryLoadUser(out string why)
+        {
+            why = null;
+            try { return LoadUser(); }
+            catch (Exception e)
+            {
+                why = $"{UserSettings.Shown} 讀不懂（{e.Message}），先修好或刪掉它；沒有寫入";
+                return null;
+            }
+        }
+
+        /// <summary>A new root for the host's file (no settings, this version).</summary>
+        private static XElement Empty() => new XDocument(new XElement("CrewWorkPriorities", new XAttribute("version", Config.ModVersion))).Root;
 
         /// <summary>The section's element in the host's file (the root for ""), created at the end when asked.</summary>
         public static XElement ElementOf(XElement root, string section, bool create)
@@ -48,10 +66,63 @@ namespace CrewWorkPriorities
         public static void WriteAtomic(XElement root)
         {
             Directory.CreateDirectory(UserSettings.Folder);
+            WriteText(UserSettings.FilePath, Text(root));
+        }
+
+        /// <summary>
+        /// 2.22.3 (K2, §8.3 item 4): writes the host's file only when the document differs from the file (a missing file: when
+        /// the root holds anything but its version); false when nothing was written, so a no-op edit leaves the file as it was.
+        /// </summary>
+        public static bool WriteIfChanged(XElement root)
+        {
+            if (File.Exists(UserSettings.FilePath))
+            {
+                try
+                {
+                    var now = XDocument.Load(UserSettings.FilePath, LoadOptions.PreserveWhitespace).Root;
+                    if (now != null && XNode.DeepEquals(now, root)) { return false; }
+                }
+                catch (Exception) { /* the file changed under us and does not parse: written below from the loaded document */ }
+            }
+            else if (!root.HasElements && root.Attributes().All(a => a.IsNamespaceDeclaration || a.Name.LocalName == "version")) { return false; }
+            WriteAtomic(root);
+            return true;
+        }
+
+        /// <summary>
+        /// 2.22.3 (K2, §3.4 step 1): the host's file copied to settings.prev.xml (overwritten); with no file, an empty root, so
+        /// "上一份" goes back to no settings of the host's own.
+        /// </summary>
+        public static void SavePrev()
+        {
+            Directory.CreateDirectory(UserSettings.Folder);
+            WriteText(PrevPath, File.Exists(UserSettings.FilePath) ? File.ReadAllText(UserSettings.FilePath) : Text(Empty()));
+        }
+
+        /// <summary>
+        /// 2.22.3 (K2, §3.4 "上一份"): swaps settings.xml and settings.prev.xml (a missing settings.xml becomes an empty
+        /// settings.prev.xml); false with the reason when there is no previous file or it does not parse (nothing is written).
+        /// </summary>
+        public static bool SwapPrev(out string why)
+        {
+            why = null;
+            if (!File.Exists(PrevPath)) { why = "還沒有上一份設定（settings.prev.xml；套用預設組合時才會留下）"; return false; }
+            string prev = File.ReadAllText(PrevPath);
+            try { XDocument.Parse(prev); }
+            catch (Exception e) { why = $"settings.prev.xml 讀不懂（{e.Message}）；沒有換"; return false; }
+            string current = File.Exists(UserSettings.FilePath) ? File.ReadAllText(UserSettings.FilePath) : Text(Empty());
+            WriteText(UserSettings.FilePath, prev);
+            WriteText(PrevPath, current);
+            return true;
+        }
+
+        /// <summary>A root's document as the file's text (UTF-8 declaration, spacing as loaded).</summary>
+        private static string Text(XElement root)
+        {
             var doc = root.Document ?? new XDocument(root);
             var sb = new StringBuilder();
             using (var w = new StringWriter(sb)) { doc.Save(w, SaveOptions.DisableFormatting); }
-            WriteText(UserSettings.FilePath, sb.ToString().Replace("encoding=\"utf-16\"", "encoding=\"utf-8\""));
+            return sb.ToString().Replace("encoding=\"utf-16\"", "encoding=\"utf-8\"");
         }
 
         /// <summary>Writes a file through a temp file and a replace, so a crash never leaves half a file (also schema.json).</summary>

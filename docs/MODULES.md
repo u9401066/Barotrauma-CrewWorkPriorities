@@ -267,13 +267,13 @@ Used by: App/Outcomes, Combat/Boarding, Dev, Foundation/Items, Integrations, Int
 | `SettingsAccess` | Who may change the settings (2.22.3 §3.6): single player, or the listen server's owner; never another client. |  |
 | `SettingsPresets` | The three presets of the settings window and cwp_config preset (2.22.3 §3.4): 原版, 平衡, 全自動. |  |
 | `SettingsSection` | One settings element of priorities.xml (\<Gunnery>, \<Husks>…) and the module code that reads it. Each feature names its own in `Module.Sections`; `Config.Load` reads them all, every one isolated from the others' errors, and warns about attributes nobody read (typos) and elements nobody knows. |  |
-| `SettingsService` | The settings service (2.22.3 §3.3): reads the settings as a snapshot and writes the host's settings.xml for the console, the server's sync and the single-player window, with one revision counter. |  |
+| `SettingsService` (2 files) | The settings service (2.22.3 §3.3): reads the settings as a snapshot and writes the host's settings.xml for the console, the server's sync and the single-player window, with one revision counter. This part: the writes. |  |
 | `SettingsSnapshot` | The settings as one reader sees them (2.22.3 §4.3): versions, revision, preset, access and the rows. |  |
 | `SettingsVerdict` | The result of one write (2.22.3 §4.3): whether it went through, the revision after it, its line and the keys refused. |  |
 | `SettingsWire` | The settings sync's messages (2.22.3 §3.5): their ids, the format number and the encoders and decoders. |  |
 | `StatePage` | One decoded state page (2.22.3 §3.5): the header's fields and its rows. |  |
 | `UserSettings` | The host's own settings (2.22.2 §10): ModConfigs/CrewWorkPriorities/settings.xml, holding only what the host changed, merged over the shipped priorities.xml in memory. Root attributes: the host's win. A section element: attribute overlay (created when missing); its child elements replace the shipped children of the same name. Profile (id), Job (identifier), Character (name), a root-level Weapon (items): replaced whole, new ones added; Default, Fallback, ManualOnly: replaced whole. |  |
-| `UserSettingsFile` | The host's settings.xml as a document (2.22.3 §4.4): loaded with its comments and spacing, a section's element found or made, and written atomically (a temp file, then a replace). |  |
+| `UserSettingsFile` | The host's settings.xml as a document (2.22.3 §4.4): loaded with its comments and spacing, a section's element found or made, and written atomically (a temp file, then a replace); the previous file a preset leaves behind. |  |
 
 Uses: Foundation/Diagnostics, Foundation/Items, Foundation/Modules, Foundation/Priorities, Foundation/Profiles, Foundation/Safety
 

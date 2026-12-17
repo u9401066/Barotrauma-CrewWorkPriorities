@@ -6,6 +6,8 @@
 // automatic). The shipped priorities.xml is never written.
 // 2.22.3 C0 (SPEC-2.22.3 §4.5): set/reset/import write through SettingsService (baseRevision -1: the console; one revision
 // counter with the settings window), preset <name> is added, and the file helpers moved to UserSettingsFile. Owner after C0: K2.
+// 2.22.3 K2: the lines stay 2.22.2's, followed by the reload's line (SettingsService.LastLoadLine; the service's own [CWP 設定]
+// line goes to the log); set to the shipped value removes the override (§3.3) and says so; the overview names the preset.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -50,7 +52,7 @@ namespace CrewWorkPriorities
                     case "reset": return words.Length >= 2 ? Reset(words[1]) : Usage();
                     case "schema": return WriteSchema();
                     case "import": return words.Length >= 2 ? Import(string.Join(" ", words.Skip(1)).Trim('"')) : Usage();
-                    case "preset": return words.Length >= 2 ? SettingsService.ApplyPreset(words[1].ToLowerInvariant(), -1, ConsoleName).Line : Usage();
+                    case "preset": return words.Length >= 2 ? Preset(words[1]) : Usage();
                     default: return Usage();
                 }
             }
@@ -68,7 +70,9 @@ namespace CrewWorkPriorities
         {
             string user = File.Exists(UserSettings.FilePath) ? (UserSettings.Error != null ? $"讀不懂（{UserSettings.Error}）" : $"覆蓋 {UserSettings.Overrides} 項") : "還沒有這個檔";
             string off = UserSettings.SwitchedOff ? "（<RuntimeFixes usersettings=\"false\">：不讀）" : "";
-            return $"[CWP 設定] 模組附的設定：{ShippedPath}（CWP 不會改它）｜使用者設定：{UserSettings.FilePath}：{user}{off}｜結構：宣告 {Fixes.All.Count + Fixes.Numbers.Count} 項、讀到 {Schema.ObservedCount} 項";
+            var (preset, modified) = SettingsService.PresetNow();
+            string named = preset.Length == 0 ? "" : $"｜預設組合：{SettingsService.Display(preset)}{(modified ? "（已修改）" : "")}";
+            return $"[CWP 設定] 模組附的設定：{ShippedPath}（CWP 不會改它）｜使用者設定：{UserSettings.FilePath}：{user}{off}{named}｜結構：宣告 {Fixes.All.Count + Fixes.Numbers.Count} 項、讀到 {Schema.ObservedCount} 項";
         }
 
         /// <summary>Splits "Section.attr" (no dot: a root attribute).</summary>
@@ -107,7 +111,12 @@ namespace CrewWorkPriorities
             if (why != null) { return $"[CWP 設定] {Name(info.Section, info.Attr)} 不能設成「{value}」：{why}；沒有寫入"; }
             var verdict = SettingsService.Apply(new[] { new SettingEdit(info.Key, normal) }, -1, ConsoleName);
             if (!verdict.Ok) { return verdict.Line; }
-            return $"[CWP 設定] 已寫入 {UserSettings.Shown}：{Name(info.Section, info.Attr)}=\"{normal}\"\n{verdict.Line}";
+            // 2.22.3 (§3.3): the shipped value leaves no override behind.
+            if (SettingsService.Effective(info, normal, Config.TopPriority) == SettingsService.ShippedOf(info))
+            {
+                return $"[CWP 設定] {Name(info.Section, info.Attr)}=\"{normal}\" 和模組附的值一樣：{UserSettings.Shown} 不留這一項{Loaded()}";
+            }
+            return $"[CWP 設定] 已寫入 {UserSettings.Shown}：{Name(info.Section, info.Attr)}=\"{normal}\"{Loaded()}";
         }
 
         /// <summary>Removes one value from the host's file (the shipped value applies again), then reloads.</summary>
@@ -120,8 +129,18 @@ namespace CrewWorkPriorities
             if (a == null) { return $"[CWP 設定] 使用者設定裡沒有 {Name(section, attr)}"; }
             var verdict = SettingsService.Reset(new[] { string.IsNullOrEmpty(section) ? attr : section + "." + attr }, -1, ConsoleName);
             if (!verdict.Ok) { return verdict.Line; }
-            return $"[CWP 設定] 已從 {UserSettings.Shown} 拿掉 {Name(section, attr)}（改回模組附的值）\n{verdict.Line}";
+            return $"[CWP 設定] 已從 {UserSettings.Shown} 拿掉 {Name(section, attr)}（改回模組附的值）{Loaded()}";
         }
+
+        /// <summary>2.22.3 (K2, §3.4): applies a preset (vanilla | balanced | autonomy | prev) through the settings service.</summary>
+        private static string Preset(string name)
+        {
+            var verdict = SettingsService.ApplyPreset(name.ToLowerInvariant(), -1, ConsoleName);
+            return verdict.Ok ? verdict.Line + Loaded() : verdict.Line;
+        }
+
+        /// <summary>"\n" and the reload's line after a write ("" when the file did not change, so nothing was reloaded).</summary>
+        private static string Loaded() => SettingsService.LastLoadLine.Length > 0 ? "\n" + SettingsService.LastLoadLine : "（檔案沒有變，不用重新載入）";
 
         /// <summary>schema.json next to settings.xml.</summary>
         private static string WriteSchema()
@@ -211,7 +230,7 @@ namespace CrewWorkPriorities
             var verdict = SettingsService.Import(user, -1, ConsoleName);
             if (!verdict.Ok) { return verdict.Line + said; }
             return $"[CWP 設定] 已匯入 {taken.Count} 項差異到 {UserSettings.Shown}：{string.Join("、", taken.Take(20))}{(taken.Count > 20 ? "…" : "")}" +
-                $"（之後改設定請改這個檔，模組更新不會蓋掉它）{said}\n{verdict.Line}";
+                $"（之後改設定請改這個檔，模組更新不會蓋掉它）{said}{Loaded()}";
         }
 
         /// <summary>"section.attr" in lower case.</summary>

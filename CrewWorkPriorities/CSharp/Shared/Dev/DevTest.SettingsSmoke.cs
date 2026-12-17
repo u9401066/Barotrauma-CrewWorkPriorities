@@ -1,14 +1,198 @@
 // contract 2.22.3 C0 (SPEC-2.22.3 §4.6, §8.3). Owner after C0: K2. Called by LiveCheck's group "設定選單" (DevTest.LiveCheck.cs,
 // integrator). Smoke and edge checks on this round's real state, read-only, only failures print; no logic mirrored from the
-// code under test. C0 stub: checks nothing (the group counts as 沒對象).
+// code under test.
+// 2.22.3 K2 (§8.3): labels in three languages (CWP's own Texts/Settings packs, loaded quietly first: Ref R29 TextManager.cs
+// TextPacks, TextPack.VerifyLoaded), every section has a tab, the presets name known keys, the snapshot's values against what
+// Config and the Fixes switches hold now (and, only in the dev harness, a no-op write through cwp_config: the revision rises, the
+// file stays), access by owner, the master gate (patched methods, leases) and the wire's round trip on the real snapshot.
+using Barotrauma;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
+
 namespace CrewWorkPriorities
 {
     /// <summary>The live check's group "設定選單" (2.22.3, K2).</summary>
     internal static partial class DevTest
     {
-        /// <summary>The group "設定選單": labels per language, every section has a tab, presets name known keys, the snapshot round trip, access, the master gate, the wire round trip (§8.3). C0 stub.</summary>
+        /// <summary>The group "設定選單": labels per language, every section has a tab, presets name known keys, the snapshot round trip, access, the master gate, the wire round trip (§8.3).</summary>
         private static void SettingsSmoke()
         {
+            SettingsLabelsSmoke();
+            Check("設定選單 每一段設定都有分頁", SchemaLayout.Unmapped.Count == 0, $"沒有分頁：{string.Join("、", SchemaLayout.Unmapped)}");
+            var unknown = SettingsPresets.Names.SelectMany(SettingsPresets.UnknownKeys).Select(k => $"設定選單：預設組合 {k}").ToList();
+            Sweep("設定選單 預設組合只寫認得的設定", unknown, SettingsPresets.Names.Length, "個預設組合");
+            var snapshot = SettingsService.State(true);
+            SettingsValuesSmoke(snapshot);
+            SettingsAccessSmoke();
+            SettingsGateSmoke();
+            SettingsWireSmoke(snapshot);
+        }
+
+        /// <summary>Item 1: per language, how many settings have a "cwp.setting.&lt;key&gt;" text in CWP's own settings packs (N/N in all three).</summary>
+        private static void SettingsLabelsSmoke()
+        {
+            var all = Schema.All;
+            var parts = new List<string>();
+            bool ok = true;
+            foreach (var (language, shown) in new[] { ("English", "en"), ("Traditional Chinese", "繁"), ("Simplified Chinese", "簡") })
+            {
+                var packs = OwnSettingsPacks(language);
+                int n = all.Count(s => s.LabelKey != null && packs.Any(p => p.Texts.ContainsKey(s.LabelKey.ToIdentifier())));
+                parts.Add($"{shown} {n}/{all.Count}");
+                ok &= n == all.Count;
+            }
+            Check("設定選單 每個設定都有三種語言的名稱", ok, "標籤 " + string.Join("、", parts));
+        }
+
+        /// <summary>CWP's Texts/Settings packs of a language, each loaded (VerifyLoaded first: the Texts getter would log a line).</summary>
+        private static List<TextPack> OwnSettingsPacks(string language)
+        {
+            var list = new List<TextPack>();
+            if (!TextManager.TextPacks.TryGetValue(new LanguageIdentifier(language.ToIdentifier()), out var packs)) { return list; }
+            foreach (var pack in packs)
+            {
+                string path = pack?.ContentFile?.Path?.Value;
+                if (path == null || path.Replace('\\', '/').IndexOf("/Texts/Settings/", StringComparison.OrdinalIgnoreCase) < 0) { continue; }
+                pack.VerifyLoaded();
+                list.Add(pack);
+            }
+            return list;
+        }
+
+        /// <summary>
+        /// Item 4: every Fixes switch and number and the root's values in the snapshot equal what the code reads now; in the dev
+        /// harness only, a no-op cwp_config set (a setting at its shipped value set to it) raises the revision and leaves the file.
+        /// </summary>
+        private static void SettingsValuesSmoke(SettingsSnapshot snapshot)
+        {
+            var rows = new Dictionary<string, SettingRow>(StringComparer.Ordinal);
+            foreach (var r in snapshot.Rows) { rows.TryAdd(r.Key, r); }
+            var bad = new List<string>();
+            void Same(string key, string now)
+            {
+                if (!rows.TryGetValue(key, out var row)) { bad.Add($"設定選單：快照沒有 {key}"); }
+                else if (row.Value != now) { bad.Add($"設定選單：{key} 快照 {row.Value}、實際 {now}"); }
+            }
+            string Num(float f) => f.ToString(CultureInfo.InvariantCulture);
+            string Flag(bool b) => b ? "true" : "false";
+            // cwp_board record turns its switch on and off without the settings (WorkBoard.SetRecording), cwp_trace the root's trace.
+            foreach (var s in Fixes.All.Where(s => s != Fixes.Record)) { Same($"{s.Section.ToLowerInvariant()}.{s.Attr.ToLowerInvariant()}", Flag(s.Value)); }
+            foreach (var n in Fixes.Numbers) { Same($"{n.Section.ToLowerInvariant()}.{n.Attr.ToLowerInvariant()}", Num(n.Value)); }
+            Same("enabled", Flag(Config.Enabled));
+            Same("disableunlisted", Flag(Config.DisableUnlisted));
+            Same("toppriority", Num(Config.TopPriority));
+            Same("step", Num(Config.Step));
+            Same("minpriority", Num(Config.MinPriority));
+            Same("combatrange", Num(Config.CombatRange));
+            Sweep("設定選單 快照的值等於現在讀到的值", bad, Fixes.All.Count - 1 + Fixes.Numbers.Count + 6, "項");
+            if (!Invasive) { return; }
+            var plain = snapshot.Rows.FirstOrDefault(r => r.Type == SettingType.Float && !r.FromUser && r.Value == r.Shipped && r.Section.Length > 0);
+            if (plain == null) { return; }
+            byte[] before = File.Exists(UserSettings.FilePath) ? File.ReadAllBytes(UserSettings.FilePath) : null;
+            int revision = SettingsService.Revision;
+            string said = ConfigConsole.Command($"set {plain.Section}.{plain.Attr} {plain.Shipped}");
+            byte[] after = File.Exists(UserSettings.FilePath) ? File.ReadAllBytes(UserSettings.FilePath) : null;
+            bool same = before == null ? after == null : after != null && before.SequenceEqual(after);
+            Check("設定選單 不改值的套用：版本 +1、檔案不變", SettingsService.Revision == revision + 1 && same,
+                $"{plain.Key}={plain.Shipped}：版本 {revision}→{SettingsService.Revision}、檔案{(same ? "沒變" : "變了")}｜{said}");
+        }
+
+        /// <summary>Item 5: on a server only the owner may write (nobody without an owner); in single player the player may.</summary>
+        private static void SettingsAccessSmoke()
+        {
+#if SERVER
+            var server = GameMain.Server;
+            if (server != null)
+            {
+                var owner = server.OwnerConnection;
+                var wrong = server.ConnectedClients.Where(c => (owner == null || c.Connection != owner) && SettingsAccess.MayEdit(c))
+                    .Select(c => $"設定選單：{c.Name} 不是房主卻可以改設定（房主 {(owner == null ? "沒有" : "有")}）").ToList();
+                Sweep("設定選單 只有房主可以改設定", wrong, server.ConnectedClients.Count, "個客戶端");
+                return;
+            }
+#endif
+            if (GameMain.NetworkMember == null) { Check("設定選單 單人遊戲可以改設定", SettingsAccess.MayEdit(null)); }
+        }
+
+        /// <summary>
+        /// Item 6: while the master gate holds the patches off, CWP's patched methods are the kept modules' (0 on a dedicated
+        /// server) and no lease is held; otherwise the count is the round start's.
+        /// </summary>
+        private static void SettingsGateSmoke()
+        {
+            int patched = Patcher.OwnPatchedMethods();
+            if (Modules.Gated)
+            {
+                var kept = new HashSet<string>(Modules.All.Where(m => m.KeepWhenDisabled).Select(m => m.Name), StringComparer.Ordinal);
+                int expected = Bindings.All.Where(b => b.Kind == BindingKind.Patch && b.Ok && kept.Contains(b.Owner ?? "")).Select(b => b.Name).Distinct().Count();
+                Check("設定選單 停用時只留設定選單的修補、沒有租約", patched == expected && Leases.Count == 0, $"CWP 修補的方法 {patched}（應為 {expected}）、租約 {Leases.Count}");
+                return;
+            }
+            if (Compat.PatchedAtRoundStart < 0) { return; }
+            Check("設定選單 啟用時修補的方法數和回合開始時一樣", patched == Compat.PatchedAtRoundStart, $"現在 {patched}、回合開始 {Compat.PatchedAtRoundStart}");
+        }
+
+        /// <summary>
+        /// Item 7: the real snapshot through the wire and back (full and short rows: count and every field, pages within
+        /// PageBytes), a set request and a result, and a wrong format refused.
+        /// </summary>
+        private static void SettingsWireSmoke(SettingsSnapshot snapshot)
+        {
+            foreach (bool full in new[] { true, false })
+            {
+                var pages = SettingsWire.EncodeState(snapshot, full);
+                var back = new List<SettingRow>();
+                var bad = new List<string>();
+                for (int i = 0; i < pages.Count; i++)
+                {
+                    var (header, body) = pages[i];
+                    if (Encoding.UTF8.GetByteCount(body) > SettingsWire.PageBytes) { bad.Add($"設定選單：第 {i + 1} 頁 {Encoding.UTF8.GetByteCount(body)} 位元組"); }
+                    if (!SettingsWire.TryDecodeStatePage(header, body, out var page)) { bad.Add($"設定選單：第 {i + 1} 頁解不開"); continue; }
+                    if (page.Page != i + 1 || page.Pages != pages.Count || page.Revision != snapshot.Revision || page.MayEdit != snapshot.MayEdit ||
+                        page.SchemaVersion != snapshot.SchemaVersion || page.Full != full) { bad.Add($"設定選單：第 {i + 1} 頁的標頭不對（{header}）"); }
+                    back.AddRange(page.Rows);
+                }
+                if (back.Count != snapshot.Rows.Count) { bad.Add($"設定選單：送出 {snapshot.Rows.Count} 項、收到 {back.Count} 項"); }
+                else
+                {
+                    for (int i = 0; i < back.Count; i++)
+                    {
+                        string why = RowDiffers(snapshot.Rows[i], back[i], full);
+                        if (why != null) { bad.Add($"設定選單：{snapshot.Rows[i].Key} {why}"); }
+                    }
+                }
+                Sweep($"設定選單 快照經過網路格式來回不變（{(full ? "完整" : "精簡")}，{pages.Count} 頁）", bad, snapshot.Rows.Count, "項");
+            }
+            var edits = new[] { new SettingEdit("shipfixes.evacmargin", "20"), new SettingEdit("enabled", null) };
+            var (setHeader, setBody) = SettingsWire.EncodeSet(7, "apply", "", 42, edits);
+            bool set = SettingsWire.TryDecodeSet(setHeader, setBody, out var req) && req.BaseRevision == 7 && req.RequestId == 42 && req.Op == "apply" &&
+                req.Edits.Count == 2 && req.Edits[0].Key == "shipfixes.evacmargin" && req.Edits[0].Value == "20" && req.Edits[1].Value == null;
+            var verdict = new SettingsVerdict(false, 5, "[CWP 設定] 拒絕 1 項：a|b\n第二行", new[] { ("shipfixes.evacmargin", "超出 5–60") });
+            var (resultHeader, resultBody) = SettingsWire.EncodeResult(verdict, 42);
+            bool result = SettingsWire.TryDecodeResult(resultHeader, resultBody, out var v, out int id) && id == 42 && !v.Ok && v.Revision == 5 &&
+                v.Line == verdict.Line && v.Rejected.Count == 1 && v.Rejected[0].Key == "shipfixes.evacmargin" && v.Rejected[0].Why == "超出 5–60";
+            var first = SettingsWire.EncodeState(snapshot, true)[0];
+            bool refused = !SettingsWire.TryDecodeStatePage("2" + first.Header.Substring(1), first.Body, out _) &&
+                !SettingsWire.TryDecodeSet("1|x|apply||1", "", out _) && !SettingsWire.TryDecodeResult("1|1|5", "", out _, out _);
+            Check("設定選單 修改請求和結果經過網路格式來回不變、別的格式不收", set && result && refused, $"請求 {set}、結果 {result}、拒收 {refused}");
+        }
+
+        /// <summary>Why a row read back differs from the one sent (null: the same; short rows: key, value, shipped, source).</summary>
+        private static string RowDiffers(SettingRow sent, SettingRow got, bool full)
+        {
+            if (sent.Key != got.Key) { return $"鍵 {got.Key}"; }
+            if (sent.Value != got.Value || sent.Shipped != got.Shipped || sent.FromUser != got.FromUser) { return $"值 {got.Value}／{got.Shipped}／{got.FromUser}"; }
+            if (!full) { return null; }
+            static bool SameBound(float a, float b) => float.IsNaN(a) ? float.IsNaN(b) : a == b;
+            if (sent.Type != got.Type || sent.Kind != got.Kind || sent.Tab != got.Tab || sent.Order != got.Order || sent.Applies != got.Applies) { return "版面不同"; }
+            if (!SameBound(sent.Min, got.Min) || !SameBound(sent.Max, got.Max)) { return $"範圍 {got.Min}–{got.Max}"; }
+            string Choices(SettingRow r) => r.Choices == null ? "" : string.Join(",", r.Choices);
+            if (Choices(sent) != Choices(got) || (sent.Words ?? "") != (got.Words ?? "")) { return "選項或說明不同"; }
+            return null;
         }
     }
 }

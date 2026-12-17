@@ -1,5 +1,10 @@
 // contract 2.22.3 C0 (SPEC-2.22.3 §3.3, §4.2): the frozen layout table. Owner after C0: K2 (it may move a section after
 // reading its class summary and records the move in NOTES-K2; the self-check fails only on unmapped sections).
+// 2.22.3 K2: the table read against every registered SettingsSection and its class summary (Refuel, Tidy added; Carry, Readiness,
+// Lights to Logistics; Bans, Rounds, Watch, Passengers, Scanner to Medical); the Integrations switches are features (their tab
+// is Compat, not Advanced); Applies checked by grep (NOTES-K2): the Integrations switches and logfile apply at once (Wiring.cs
+// Config.Loaded → Integrations.Redeclare; LogFile.Wanted reads Fixes.LogFile.On at every write), and of ContentFixes only the
+// repairs already made in memory wait for a restart (the extinguisher's is checked at every spray).
 using System;
 using System.Collections.Generic;
 
@@ -27,10 +32,22 @@ namespace CrewWorkPriorities
             "runtimefixes.snapshot", "runtimefixes.settingsmenu", "boardfixes.record", "shipfixes.starvedwhy",
         };
 
-        /// <summary>Fixes switches whose kind is Feature, not Restore (§3.3).</summary>
+        /// <summary>
+        /// Fixes switches whose kind is Feature, not Restore (§3.3): "section.attr" in lower case, or "section.*". K2: every
+        /// &lt;Integrations&gt; adapter switch (its false turns an adapter off, not back to an older CWP path; §4.2 puts it in Compat).
+        /// </summary>
         private static readonly HashSet<string> features = new HashSet<string>(StringComparer.Ordinal)
         {
-            "incidentfixes.salvage", "gearfixes.alarm", "combatfixes.standasideall", "shipfixes.pressuredoors",
+            "incidentfixes.salvage", "gearfixes.alarm", "combatfixes.standasideall", "shipfixes.pressuredoors", "integrations.*",
+        };
+
+        /// <summary>
+        /// K2: settings that wait for a restart (§3.3; grep evidence in NOTES-K2): the content repairs made in memory at load
+        /// (ContentFixes wearables and skill aliases stay repaired until the game restarts) and the pause menu's button.
+        /// </summary>
+        private static readonly HashSet<string> nextLaunch = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "contentfixes.wearables", "contentfixes.skillaliases", "runtimefixes.settingsmenu",
         };
 
         /// <summary>Entries whose tab is not their section's (§6: starvedwhy is in Comms).</summary>
@@ -87,20 +104,19 @@ namespace CrewWorkPriorities
             if (s.Source == SettingSource.Observed) { return SettingKind.Feature; }
             string section = s.Section.ToLowerInvariant();
             if (ops.Contains(s.Key) || ops.Contains(section + ".*")) { return SettingKind.Ops; }
-            return features.Contains(s.Key) ? SettingKind.Feature : SettingKind.Restore;
+            return features.Contains(s.Key) || features.Contains(section + ".*") ? SettingKind.Feature : SettingKind.Restore;
         }
 
         /// <summary>
-        /// When a change applies (§3.3): next round for root enabled, every Integrations switch and RuntimeFixes.logfile; after a
-        /// restart for ContentFixes (content patched at load) and RuntimeFixes.settingsmenu (§6: read per machine at launch);
-        /// at once for the rest.
+        /// When a change applies (§3.3, checked by grep in K2): next round for root enabled (the master gate at the round start);
+        /// after a restart for the content repairs made at load and RuntimeFixes.settingsmenu (§6: read per machine at launch);
+        /// at once for the rest (Config.Load reads them again; the Integrations switches are declared again on Config.Loaded and
+        /// the log file asks its switch at every line).
         /// </summary>
         private static SettingApplies AppliesOf(SettingInfo s, bool root)
         {
-            string section = (s.Section ?? "").ToLowerInvariant();
-            if ((root && s.Key == "enabled") || section == "integrations" || s.Key == "runtimefixes.logfile") { return SettingApplies.NextRound; }
-            if (section == "contentfixes" || s.Key == "runtimefixes.settingsmenu") { return SettingApplies.NextLaunch; }
-            return SettingApplies.Now;
+            if (root && s.Key == "enabled") { return SettingApplies.NextRound; }
+            return nextLaunch.Contains(s.Key) ? SettingApplies.NextLaunch : SettingApplies.Now;
         }
 
         /// <summary>The table of §4.2 (Overview holds only root enabled; Advanced the Restore switches and unmapped sections).</summary>
@@ -111,18 +127,22 @@ namespace CrewWorkPriorities
             {
                 foreach (var s in sections) { t[s] = tab; }
             }
+            // K2 moves (NOTES-K2): Watch, Rounds, Bans (Medical/*: watchful waiting, ward rounds, medical.xml bans), Passengers
+            // (Medical/FirstAid: passenger care) and Scanner (Medical/Supplies: the health scanner) to Medical; Carry (the carry
+            // ledger, Logistics/Storage/Tidy), Readiness (Logistics/Departure: the port checklist) and Lights (Escort/Equipment:
+            // the escorts' flashlights) to Logistics; Refuel and Tidy (Logistics, missing from the table) added.
             Put(SettingTab.Board, "Board", "BoardFixes", "Dispatch", "Teamwork", "Minds", "MindFixes", "Awareness", "Senses", "KnowingFixes",
-                "HandoverFixes", "Investigate", "Watch", "Rounds", "Bans");
+                "HandoverFixes", "Investigate");
             Put(SettingTab.Damage, "DamageFixes", "ShipFixes", "ActuatorFixes", "Hazards", "Dangers", "Crisis", "FireSafety", "FireTeam", "FarFire",
                 "Extinguishers", "FoamGrenade", "Doorways", "SealGuard", "SuitRun", "SuitChoice", "Swimming", "SelfRescue", "OutsideRescue",
-                "Meltdown", "ReactorFuel", "Recharge", "Lights", "WeldReach", "Toolkit", "Upkeep");
-            Put(SettingTab.Medical, "Medical", "CareFixes", "Injuries", "Triage", "Surgery", "Resuscitation", "BloodBank", "BuddyAid", "Carry",
-                "MedReport", "RescueGate", "Husks");
+                "Meltdown", "ReactorFuel", "Recharge", "WeldReach", "Toolkit", "Upkeep");
+            Put(SettingTab.Medical, "Medical", "CareFixes", "Injuries", "Triage", "Surgery", "Resuscitation", "BloodBank", "BuddyAid",
+                "MedReport", "RescueGate", "Husks", "Watch", "Rounds", "Bans", "Passengers", "Scanner");
             Put(SettingTab.Combat, "CombatFixes", "CloseCombat", "Armory", "AmmoStock", "FieldsOfFire", "Sidearm", "Kills", "BattleDoors",
-                "Readiness", "Gunnery", "IncidentFixes");
+                "Gunnery", "IncidentFixes");
             Put(SettingTab.Logistics, "Supplies", "Storage", "Pockets", "Precious", "Empties", "FloorSweep", "Lending", "Outfit", "GearFixes",
-                "Home", "HomeFixes", "HomePort", "HomeRequests", "HomeStock", "StationFixes", "Departure", "Passengers", "Escort", "Sites",
-                "SiteWork", "Mining", "Scanner", "Trail", "Helm");
+                "Home", "HomeFixes", "HomePort", "HomeRequests", "HomeStock", "StationFixes", "Departure", "Escort", "Sites",
+                "SiteWork", "Mining", "Trail", "Helm", "Carry", "Readiness", "Lights", "Refuel", "Tidy");
             Put(SettingTab.Comms, "Speech", "Logging", "Audit", "RuntimeFixes");
             // Neurotrauma's section names its own tab (SettingsSection.Tab, Integrations/Neurotrauma; a mod's name stays out of here, R26).
             Put(SettingTab.Compat, "Integrations", "ContentFixes", "SafetyFixes");
