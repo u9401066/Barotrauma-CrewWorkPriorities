@@ -75,6 +75,7 @@ namespace CrewWorkPriorities
             lastNote = null;
             ResetBoard();
             ResetAscend();
+            ResetChurn();
         }
 
         public static bool IsWatch(AIObjective objective) => objective != null && objective == watch;
@@ -129,6 +130,7 @@ namespace CrewWorkPriorities
                 lastPlayerAt = now;
                 holdSet = false;
                 Unpublish();
+                Forced(HandOver.Order);
                 Release($"{player.Name} 接手駕駛", helmsman != null ? $"{player.DisplayName}來開了，我回去工作。" : null);
                 return;
             }
@@ -138,6 +140,7 @@ namespace CrewWorkPriorities
             if (ordered != null)
             {
                 Unpublish();
+                Forced(HandOver.Order);
                 Release($"{ordered.Name} 奉命駕駛", null);
                 return;
             }
@@ -213,14 +216,16 @@ namespace CrewWorkPriorities
         {
             var manager = (helmsman?.AIController as HumanAIController)?.ObjectiveManager;
             string why = null;
-            if (manager == null || !helmsman.IsBot || !WorldState.IsAvailable(helmsman)) { why = $"{helmsman?.Name} 無法行動"; }
-            else if (watch == null || watch.Abandon || !manager.Objectives.Contains(watch)) { why = "到不了駕駛台"; failedUntil = now + FailCooldown; }
-            else if (manager.CurrentOrder != null || Escort.HasActiveOrders(manager)) { why = $"{helmsman.Name} 有指令"; }
+            // 2.22.2 (§22): each release says whether it was forced (down, order, unfit, or the ship's own need) for the churn count.
+            if (manager == null || !helmsman.IsBot || !WorldState.IsAvailable(helmsman)) { why = $"{helmsman?.Name} 無法行動"; Forced(HandOver.Down); }
+            else if (watch == null || watch.Abandon || !manager.Objectives.Contains(watch)) { why = "到不了駕駛台"; failedUntil = now + FailCooldown; Forced(HandOver.Other); }
+            else if (manager.CurrentOrder != null || Escort.HasActiveOrders(manager)) { why = $"{helmsman.Name} 有指令"; Forced(HandOver.Order); }
             else if (Casualty.IsWounded(helmsman) || Triage.OffDuty(helmsman))
             {
                 why = $"{helmsman.Name} 傷勢嚴重（{Triage.SignsText(helmsman) ?? $"生命 {AIObjectiveRescueAll.GetVitalityFactor(helmsman):0}%"}）→ 先去治療，換人掌舵";
+                Forced(HandOver.Unfit);
             }
-            else if (DamageControl.Level >= 2 && !WorldState.InCombat) { why = "船上危急，全員損管（自動駕駛繼續原地待命）"; }
+            else if (DamageControl.Level >= 2 && !WorldState.InCombat) { why = "船上危急，全員損管（自動駕駛繼續原地待命）"; Forced(HandOver.Other); }
             if (why != null) { Release(why, null); }
         }
 
@@ -290,6 +295,7 @@ namespace CrewWorkPriorities
                 helm.PosToMaintain = holdPos;
                 helm.unsentChanges = true;
             }
+            Changed(bot, Timing.TotalTime);
             helmsman = bot;
             watch = created;
             lastNote = null;

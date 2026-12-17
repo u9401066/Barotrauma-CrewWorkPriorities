@@ -54,6 +54,8 @@ namespace CrewWorkPriorities
             askedDry.Clear();
             secondsTo.Clear();
             LastGrants.Clear();
+            grantLayers.Clear();
+            BeginCells();
             var bots = Roster.Bots;
             bool small = bots.Count > 0 && bots.Count <= Settings.SmallCrew;
             foreach (var entry in WorkFeed.Live())
@@ -68,17 +70,63 @@ namespace CrewWorkPriorities
                 if (board) { boardOffers.Add(offer); }
                 if (board || small) { Bid(offer, spec, bots, consider: board); }
             }
-            if (boardOffers.Count == 0) { return; }
+            if (boardOffers.Count == 0)
+            {
+                Solved(null, now);
+                return;
+            }
             leaseRows.Clear();
             foreach (var l in Leases.Table) { leaseRows.Add(l.ToRow()); }
-            var plan = ClearingHouse.Solve(boardOffers, Roster.Rows, boardBids, leaseRows, now, declinedSince);
+            // 2.22.2 (§5, §22 fix 2): the layered solve (Life, Ship, Rest) with the holders' grace; the base solve when off.
+            BeforeSolve();
+            var graced = Fixes.HelmHold.On ? Graced(now) : null;
+            var plan = Fixes.Layers.On
+                ? ClearingHouse.SolveLayered(boardOffers, layers, Roster.Rows, boardBids, leaseRows, now, declinedSince, Weights.Default, graced, Fixes.Lives.On)
+                : ClearingHouse.Solve(boardOffers, Roster.Rows, boardBids, leaseRows, now, declinedSince, graced);
             foreach (var note in plan.Notes) { Journal.Verbose(Journal.Board, note); }
-            foreach (var g in plan.Grants)
+            for (int i = 0; i < plan.Grants.Count; i++)
             {
+                var g = plan.Grants[i];
                 LastGrants[g.Key] = g;
+                if (i < plan.Layers.Count) { grantLayers[g.Key] = plan.Layers[i]; }
                 try { Grant(g, bots); }
                 catch (Exception e) { Strike(g.Key.Kind, e); }
             }
+            Solved(plan, now);
+        }
+
+        /// <summary>The layer each grant of the last solve was made in (layered solve only).</summary>
+        private static readonly Dictionary<WorkKey, Layer> grantLayers = new Dictionary<WorkKey, Layer>();
+        /// <summary>The layer of each grant of the last solve (the live check's layer order).</summary>
+        internal static IReadOnlyDictionary<WorkKey, Layer> LastGrantLayers => grantLayers;
+        /// <summary>Since when each held key's holder has had no open cell of its own (§22 fix 2).</summary>
+        private static readonly Dictionary<WorkKey, double> holderBlockedSince = new Dictionary<WorkKey, double>();
+        /// <summary>The keys in their holder's grace this solve (reused).</summary>
+        private static readonly HashSet<WorkKey> graceKeys = new HashSet<WorkKey>();
+
+        /// <summary>
+        /// §22 fix 2: the held board offers whose holder has no feasible bid of its own (a briefly higher objective, a busy
+        /// cell) for less than Weights.HolderGrace seconds: nobody else is granted them meanwhile.
+        /// </summary>
+        private static HashSet<WorkKey> Graced(double now)
+        {
+            graceKeys.Clear();
+            float grace = Weights.Default.HolderGrace;
+            foreach (var offer in boardOffers)
+            {
+                var key = offer.Key;
+                var holder = Leases.Holder(key)?.Bot;
+                if (holder == null) { holderBlockedSince.Remove(key); continue; }
+                bool open = false;
+                foreach (var b in boardBids)
+                {
+                    if (b.MemberId == holder.ID && b.Key.Equals(key) && !float.IsNaN(b.Total) && !float.IsInfinity(b.Total)) { open = true; break; }
+                }
+                if (open) { holderBlockedSince.Remove(key); continue; }
+                if (!holderBlockedSince.TryGetValue(key, out double since)) { holderBlockedSince[key] = since = now; }
+                if (now - since < grace) { graceKeys.Add(key); }
+            }
+            return graceKeys;
         }
 
         /// <summary>
@@ -111,12 +159,24 @@ namespace CrewWorkPriorities
             // 2.21.1 (4f, 4d): a bot just handed this task over as stuck ("換人吧") isn't bid again while someone else can.
             if (Leases.AnyStalled && candidates.Count > 1 && candidates.Exists(b => !Leases.StalledRecently(b, key))) { candidates.RemoveAll(b => Leases.StalledRecently(b, key)); }
             rowsNow.Clear();
+            pending.Clear();
             int made = 0;
+            bool cellsOn = consider && economy;
+            if (cellsOn) { passed[key] = Math.Max(candidates.Count, passed.TryGetValue(key, out int was) ? was : 0); }
             foreach (var bot in candidates)
             {
                 float seconds;
                 try { seconds = spec.Cost != null ? spec.Cost(bot, offer) : SiteSeconds(bot, offer); }
                 catch (Exception e) { Strike(key.Kind, e); continue; }
+                if (cellsOn)
+                {
+                    // 2.22.2 (§4): the appraisal and the cell; the rows are made below, once the offer's layer is known.
+                    if (!TryAppraise(bot, offer, spec, StakeOf(offer), seconds, out var a)) { return -1; }
+                    appraisals[(bot.ID, key)] = a;
+                    if (!float.IsNaN(a.Seconds)) { secondsTo[(bot.ID, key)] = a.Seconds; }
+                    pending.Add(new BidderCell(bot, a, ClearingHouse.NeutralBid(offer, a.Seconds)));
+                    continue;
+                }
                 float neutral = ClearingHouse.NeutralBid(offer, seconds);
                 if (float.IsNaN(neutral) || float.IsInfinity(neutral)) { continue; }
                 secondsTo[(bot.ID, key)] = seconds;
@@ -131,6 +191,11 @@ namespace CrewWorkPriorities
                 rowsNow.Add((bot, neutral, personal));
             }
             if (!consider) { return made; }
+            if (cellsOn)
+            {
+                CellsToRows(offer, Timing.TotalTime);
+                made = rowsNow.Count;
+            }
             // Who is asked (the mind's answer recorded, journalled and said): nobody while another bot holds the task (it is
             // done; being a bidder isn't being asked), else down the bidders by their bid until one doesn't decline, as an
             // owner asks down its list. The others are asked dry: the verdict shapes the bid, nothing is kept or said (one
@@ -223,8 +288,15 @@ namespace CrewWorkPriorities
                 if (!g.Drafted) { verdict = real; }
             }
             string reason = $"{(string.IsNullOrEmpty(g.Reason) ? "出價最高" : g.Reason)}（{seconds:0} 秒到）{(g.RunnerUp != 0 ? $"｜次佳：{Journal.NameOf(g.RunnerUp)}" : "")}";
+            if (grantLayers.TryGetValue(g.Key, out var layer)) { reason += $"｜{LayerWords(layer)}"; }
             var lease = Leases.Award(bot, offer, need, reason, g.Drafted, verdict, out string why);
-            if (lease == null) { Journal.Verbose(Journal.Board, $"沒給 {bot.Name} {offer.Label}：{why}"); }
+            if (lease == null) { Journal.Verbose(Journal.Board, $"沒給 {bot.Name} {offer.Label}：{why}"); return; }
+            // 2.22.2 (§4.6): the winning cell's appraisal travels with the lease (a bundle's pickup, the actuator's plan).
+            if (economy && appraisals.TryGetValue((bot.ID, g.Key), out var won))
+            {
+                lease.Pickup = won.Pickup;
+                lease.Plan = won;
+            }
         }
 
         /// <summary>Forgets the clearing's round memory.</summary>
@@ -241,6 +313,13 @@ namespace CrewWorkPriorities
             declineSaid.Clear();
             shadowSaid.Clear();
             declinedSince.Clear();
+            grantLayers.Clear();
+            holderBlockedSince.Clear();
+            graceKeys.Clear();
+            ResetCells();
         }
+
+        /// <summary>A layer in words (grant lines, why).</summary>
+        internal static string LayerWords(Layer layer) => layer == Layer.Life ? "人命層" : layer == Layer.Ship ? "船層" : "其他層";
     }
 }

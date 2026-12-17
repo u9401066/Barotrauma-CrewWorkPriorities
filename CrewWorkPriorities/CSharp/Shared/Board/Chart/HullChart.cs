@@ -71,6 +71,7 @@ namespace CrewWorkPriorities
             subs.Clear();
             foreach (var s in main.GetConnectedSubs()) { subs.Add(s); }
             if (!subs.Contains(main)) { subs.Add(main); }
+            Docking();
             int signature = Signature();
             if (graph != HullGraph.Empty && signature == builtSignature) { return; }
             double now = Timing.TotalTime;
@@ -84,14 +85,42 @@ namespace CrewWorkPriorities
         /// <summary>The current graph (the empty one before the first build or without a sub).</summary>
         public static HullGraph Graph => graph;
 
-        /// <summary>Walking seconds for <paramref name="who"/> from where it stands to <paramref name="to"/>'s centre (+infinity: no way for it).</summary>
+        /// <summary>
+        /// Walking seconds for <paramref name="who"/> from where it stands to <paramref name="to"/>'s centre (+infinity: no way
+        /// for it). 2.22.2 (&lt;BoardFixes paths&gt;): vanilla's own route when the path cache knows it (walking speed), the
+        /// graph's model until then (APPROX A10).
+        /// </summary>
         public static float Seconds(Character who, Hull to)
         {
             if (who == null || to == null) { return float.PositiveInfinity; }
             var from = who.CurrentHull;
             bool suited = who.IsProtectedFromPressure;
-            float s = Query(from, who.WorldPosition, to, to.WorldPosition, suited);
+            float s = Fixes.Paths.On ? PathCache.Seconds(who, to.ID, running: false) : float.NaN;
+            if (float.IsNaN(s)) { s = Query(from, who.WorldPosition, to, to.WorldPosition, suited); }
             return suited ? s : s + HostileCost(from, to);
+        }
+
+        /// <summary>
+        /// 2.22.2: the docking structure's version: bumped when the set of subs in the chart changes (a docking or an undocking),
+        /// which publishes DockingChanged (the path cache starts again). Not bumped by fires or water (those drop single
+        /// routes through their events), so the cache isn't emptied every time a room's flags flip.
+        /// </summary>
+        public static int Structure { get; private set; }
+
+        /// <summary>The subs' ids at the last check (the docking structure).</summary>
+        private static int dockedSignature;
+
+        /// <summary>Bumps <see cref="Structure"/> and publishes DockingChanged when the subs in the chart changed.</summary>
+        private static void Docking()
+        {
+            // Order-free (GetConnectedSubs gives no fixed order): the count and the sum of the ids, spread.
+            int signature = 17 + subs.Count;
+            unchecked { foreach (var s in subs) { signature += (s.ID + 1) * 40503; } }
+            if (signature == dockedSignature) { return; }
+            bool first = dockedSignature == 0;
+            dockedSignature = signature;
+            Structure++;
+            if (!first && Fixes.Events.On) { ShipEvents.Publish(ShipEventKind.DockingChanged, Submarine.MainSub?.ID ?? 0); }
         }
 
         /// <summary>Walking seconds between two rooms' centres for a plain traveller.</summary>
@@ -144,6 +173,7 @@ namespace CrewWorkPriorities
             lastBuild = double.NegativeInfinity;
             version = 0;
             announced = false;
+            dockedSignature = 0;
         }
 
         /// <summary>The graph's answer when it knows both rooms (positions relative to the main sub, which moves as one), else straight.</summary>
@@ -169,6 +199,9 @@ namespace CrewWorkPriorities
             }
             return 0f;
         }
+
+        /// <summary>2.22.2: the room is in the chart (the main sub or what is docked to it), for the board's 1 Hz hull scan.</summary>
+        internal static bool Charted(Hull h) => InChart(h);
 
         /// <summary>The room is part of the chart (the main sub or something docked to it).</summary>
         private static bool InChart(Hull h) => h != null && !h.Removed && h.Submarine != null && subs.Contains(h.Submarine);

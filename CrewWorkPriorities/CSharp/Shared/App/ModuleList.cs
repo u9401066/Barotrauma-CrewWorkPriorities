@@ -25,6 +25,8 @@ namespace CrewWorkPriorities
             // 2.21.0: the crew work board (feed, roster, leases, chart, journal; its tick runs last in WorldState.Refreshed)
             // and the NPCs' minds. No per-bot hook: listed here for their round reset, their settings and the minds' patch.
             WorkBoard.Register(),
+            // 2.22.2: the board's path cache (vanilla's own PathFinder, a few searches per frame within 1 ms).
+            PathCache.Register(),
             Minds.Register(),
             // 2.22.0: the ship's domains' host (the ledger, the item scan, the tracked machines): its round reset only.
             DomainHost.Register(),

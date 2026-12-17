@@ -1,4 +1,4 @@
-// contract 2.22.2 C0 (SPEC-2.22.2-ADDENDUM §8). Owner after fan-out: K2 (fills and tunes the values; adds names at the end).
+// contract 2.22.2 C0 (SPEC-2.22.2-ADDENDUM §8), filled by K2 (values, the per-kind d, the names appended after C0).
 // Pure. Deviation from §8, by necessity: "static readonly fields that Override writes" can't hold on .NET Core (a static
 // readonly field can't be written after its type is initialised) and lint R13 forbids mutable statics in Domain. So the
 // weights are one immutable instance: the game uses Weights.Default, the replay runner passes Default.Override(...) copies.
@@ -53,8 +53,12 @@ namespace CrewWorkPriorities
         public readonly float LowOxygenSeconds = 60f;
         /// <summary>The death chance of a full low-air exposure.</summary>
         public readonly float LowOxygenDeath = 0.5f;
-        /// <summary>Burn per fire size per second against vitality (K2 sets the default; 0 until then).</summary>
-        public readonly float BurnPerSize = 0f;
+        /// <summary>
+        /// Burn (vitality points) per pixel of fire width per second of exposure. Vanilla burns sqrt(min(500, size)) per second
+        /// spread over the limbs (FireSource.DamageCharacters, Barotrauma/BarotraumaShared/SharedSource/Map/FireSource.cs @
+        /// v1.15.40.0): about 14/s at size 200 and 22/s at 500; this linear form is the APPROX (A4).
+        /// </summary>
+        public readonly float BurnPerSize = 0.05f;
         /// <summary>The death chance of a room with a known hostile, full exposure.</summary>
         public readonly float HostileRoom = 0.15f;
         /// <summary>Factor when the bot is armed.</summary>
@@ -87,20 +91,86 @@ namespace CrewWorkPriorities
         public readonly float ReserveLivesWeldFuel = 0.02f;
         /// <summary>The ship-loss share of a crush or sink clock.</summary>
         public readonly float ShipLossShareSink = 1f;
-        /// <summary>Lives per person aboard of a device outage (K2/K4 set per threat; 0 until then).</summary>
-        public readonly float DeviceLives = 0f;
+        /// <summary>
+        /// Lives per person aboard of a device outage that has no named weight below (A3). The named ones: power
+        /// (<see cref="DeviceLivesPower"/>), meltdown (<see cref="DeviceLivesMeltdown"/>), pumps (<see cref="DeviceLivesPumps"/>);
+        /// K4 maps DamageControl.ThreatKind onto them (an air clock counts the people in its rooms instead).
+        /// </summary>
+        public readonly float DeviceLives = 0.05f;
         /// <summary>Marginal value of the first hand of a team column.</summary>
         public readonly float HandShare1 = 1f;
         /// <summary>Of the second hand.</summary>
         public readonly float HandShare2 = 0.5f;
         /// <summary>Of the third hand.</summary>
         public readonly float HandShare3 = 0.25f;
-        /// <summary>d of an unstated offer, seconds (K2 may split it per kind; one value until then).</summary>
+        /// <summary>d of an unstated offer of a kind without its own d below (<see cref="WorkOf"/>), seconds.</summary>
         public readonly float DefaultWork = 10f;
         /// <summary>Seconds per closed door on a path.</summary>
         public readonly float DoorSeconds = 1.5f;
         /// <summary>Seconds of the pump start of a pump duty.</summary>
         public readonly float PumpStart = 5f;
+
+        // 2.22.2 K2: names added after C0 (appended, none renamed). Every value APPROX unless its note says otherwise.
+        /// <summary>Lives per person aboard of the batteries running flat (A3).</summary>
+        public readonly float DeviceLivesPower = 0.1f;
+        /// <summary>Lives per person aboard of a reactor meltdown (A3).</summary>
+        public readonly float DeviceLivesMeltdown = 0.5f;
+        /// <summary>Lives per person aboard of the pumps stopping (A3).</summary>
+        public readonly float DeviceLivesPumps = 0.1f;
+        /// <summary>d of treating a patient, seconds (A2).</summary>
+        public readonly float WorkTreat = 30f;
+        /// <summary>d of carrying someone to care, seconds (A2).</summary>
+        public readonly float WorkCarry = 30f;
+        /// <summary>d of the CPR runner's errand, seconds (A2).</summary>
+        public readonly float WorkHelp = 20f;
+        /// <summary>d of covering someone, seconds (A2).</summary>
+        public readonly float WorkCover = 30f;
+        /// <summary>d of a boarding party's or an extraction's work, seconds (A13; K3 states its own).</summary>
+        public readonly float WorkBoarding = 30f;
+        /// <summary>d of a fire team's work, seconds (A2).</summary>
+        public readonly float WorkFireTeam = 30f;
+        /// <summary>d of a damage-control duty without a stated stake, seconds (A2).</summary>
+        public readonly float WorkDuty = 20f;
+        /// <summary>d of closing a door, seconds (A2).</summary>
+        public readonly float WorkDoor = 5f;
+        /// <summary>Seconds a holder whose own cell went blocked keeps its column (Block.Held for others; §22 fix 2).</summary>
+        public readonly float HolderGrace = 5f;
+        /// <summary>Rest-layer points of "keep station for the party": the helm while a player is in another vessel or an outpost (§22 fix 3).</summary>
+        public readonly float HelmPartyValue = 60f;
+        /// <summary>q per able hostile near a boarding player (K3's boarding stake, A13).</summary>
+        public readonly float BoardThreat = 0.3f;
+        /// <summary>Rest-layer points added to the ammo jobs after a battle (K4, §23.1).</summary>
+        public readonly float PostBattlePoints = 50f;
+        /// <summary>Welding fuel: below this many tanks aboard the stock term C counts (§4.4; 2.22.2 welding fuel only).</summary>
+        public readonly float ReserveWeldFuelTanks = 2f;
+        /// <summary>Ledger units of one welding fuel tank (its condition points).</summary>
+        public readonly float WeldFuelPerTank = 100f;
+        /// <summary>Vitality per second a non-lethal radiation hazard covering a room gives (the fire formula's dose; A4).</summary>
+        public readonly float RadiationRate = 2f;
+        /// <summary>The lowest vitality share the 1 / max(share, floor) factor of fire, radiation and hostiles uses (§4.4).</summary>
+        public readonly float VitalityFloor = 0.2f;
+        /// <summary>Water percent of a room from which the drowning term counts (§4.4: 95 %).</summary>
+        public readonly float FullRoom = 95f;
+
+        /// <summary>d of a kind whose publisher states no stake (§4.2 "DefaultWork per kind"; <see cref="DefaultWork"/> otherwise).</summary>
+        public float WorkOf(WorkKind kind) => kind switch
+        {
+            WorkKind.Treat => WorkTreat,
+            WorkKind.Carry => WorkCarry,
+            WorkKind.Help => WorkHelp,
+            WorkKind.Cover => WorkCover,
+            WorkKind.Boarding or WorkKind.Extract => WorkBoarding,
+            WorkKind.FireTeam => WorkFireTeam,
+            WorkKind.DamageDuty => WorkDuty,
+            WorkKind.DoorJob => WorkDoor,
+            _ => DefaultWork,
+        };
+
+        /// <summary>H of a layer, seconds ("now against H later"; the Rest layer has none).</summary>
+        public float LaterBy(Layer layer) => layer == Layer.Life ? LaterByLife : layer == Layer.Ship ? LaterByShip : 0f;
+
+        /// <summary>The marginal share of slot <paramref name="slot"/> (0-based) of a team column (§5 HandShare).</summary>
+        public float HandShare(int slot) => slot <= 0 ? HandShare1 : slot == 1 ? HandShare2 : HandShare3;
 
         /// <summary>The defaults.</summary>
         private Weights() { }

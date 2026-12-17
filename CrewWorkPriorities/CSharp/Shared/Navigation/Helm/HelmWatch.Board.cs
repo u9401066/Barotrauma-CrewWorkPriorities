@@ -30,6 +30,8 @@ namespace CrewWorkPriorities
         private static BoardLease helmLease;
         private static WorkOffer offer;
         private static bool offered;
+        /// <summary>2.22.2 (§22 fix 3): the player is aboard another vessel or an outpost, not in the water: the "party" offer.</summary>
+        private static bool partyOffer;
         private static double offeredSince = double.NaN, leaseLostAt = double.NaN;
         private static string offerWhy = "";
         private static bool fallbackSaid;
@@ -62,6 +64,7 @@ namespace CrewWorkPriorities
             offered = false;
             offeredSince = leaseLostAt = double.NaN;
             offerWhy = "";
+            partyOffer = false;
             fallbackSaid = false;
             approach = (double.NegativeInfinity, 0f, false);
             awaySince = playerSince = double.NaN;
@@ -70,16 +73,22 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The helm on the board: value 300 with a player outside (its clock that player's air, when known), else 40;
-        /// Station class, continuous, in the helm's room. Computed also in shadow mode.
+        /// Station class, continuous, in the helm's room. Computed also in shadow mode. 2.22.2 (§22 fix 3, helmhold): the
+        /// 300 and the air clock only for a player in the water; a player aboard another vessel or an outpost makes the
+        /// "keep station for the party" offer (HelmPartyValue points, Rest layer, no clock).
         /// </summary>
         private static void Publish(Character outside, string why, double now)
         {
-            offerWhy = why;
+            bool water = outside != null && (!Fixes.HelmHold.On || InWater(outside));
+            partyOffer = outside != null && !water;
+            offerWhy = partyOffer ? $"{outside.Name} 在別的船上" : why;
             if (!WorkBoard.Active || helm?.Item == null) { offered = false; offeredSince = double.NaN; return; }
-            float clock = outside != null ? Supplies.AirLeft(outside) : float.PositiveInfinity;
-            offer = new WorkOffer(new WorkKey(WorkKind.Helm, helm.Item.ID), "駕駛台", "駕駛值班", outside != null ? OutsideValue : QuietValue,
+            float clock = water ? Supplies.AirLeft(outside) : float.PositiveInfinity;
+            var w = Weights.Default;
+            Stake? stake = partyOffer ? new Stake(Layer.Rest, 0f, 0f, w.WorkOf(WorkKind.Helm), points: w.HelmPartyValue) : null;
+            offer = new WorkOffer(new WorkKey(WorkKind.Helm, helm.Item.ID), "駕駛台", "駕駛值班", water ? OutsideValue : partyOffer ? w.HelmPartyValue : QuietValue,
                 clock: float.IsNaN(clock) ? float.PositiveInfinity : clock, siteHull: helm.Item.CurrentHull?.ID ?? 0, cls: WorkClass.Station,
-                needs: outside != null ? WorkNeeds.ForPlayer : WorkNeeds.None, continuity: Continuity.Continuous, ttl: 3f);
+                needs: water ? WorkNeeds.ForPlayer : WorkNeeds.None, continuity: Continuity.Continuous, ttl: 3f, stake: stake);
             try { WorkFeed.Publish(offer); }
             catch (Exception e) { WorkBoard.Strike(WorkKind.Helm, e); }
             // The fallback's clock counts the time the helm has gone unmanned on offer: a helmsman released later (called
@@ -175,7 +184,10 @@ namespace CrewWorkPriorities
             if (manager.CurrentOrder != null || Escort.HasActiveOrders(manager)) { return float.PositiveInfinity; }
             var current = manager.CurrentObjective;
             bool busy = current != null && current is not AIObjectiveIdle && current != watch && current.Priority >= Settings.Priority && !Gunnery.IsMainWatch(current);
-            if (busy) { return float.PositiveInfinity; }
+            // 2.22.2 (§22 fix 1, helmhold): the holder isn't made infeasible by an objective that tops its list for a moment (a
+            // real preemption ends the lease through the board with its own line); only unfit, down, ordered or escaping
+            // (the free test's claims and the order check above) take it off.
+            if (busy && !(Fixes.HelmHold.On && bot == helmsman && Live(helmLease))) { return float.PositiveInfinity; }
             return HullChart.Seconds(bot, helm.Item.CurrentHull) + (Speech.IsJob(bot, "captain") ? 0f : NotCaptain) + (WorldState.IsCaregiver(bot) ? Caregiver : 0f);
         }
 
@@ -247,8 +259,13 @@ namespace CrewWorkPriorities
             fallbackSaid = false;
             // The grant's [CWP 交班] line (with the walk) is the board's own.
             Log.Line($"[CWP 掌舵] {offerWhy} → {bot.Name}（駕駛 {bot.GetSkillLevel(Tags.HelmSkill):0}）去 {helm.Item.Name} 原地待命（工作板）", Color.LightBlue);
-            Speech.Say(bot, Talk.Report, Topic.Helm, PlayerOutside ? "有人在船外，我去駕駛台把船穩住。" : "駕駛台沒人，我去把船停穩。", "cwphelm", 120f);
+            string said = partyOffer ? Lines.Get("economy.helm.party", "大家在別的船上，我去駕駛台把船穩住。")
+                : PlayerOutside ? "有人在船外，我去駕駛台把船穩住。" : "駕駛台沒人，我去把船停穩。";
+            Speech.Say(bot, Talk.Report, Topic.Helm, said, "cwphelm", 120f);
         }
+
+        /// <summary>A player in the open water (no room, or K3's Place.Water), not aboard another vessel or an outpost.</summary>
+        private static bool InWater(Character c) => c.CurrentHull == null || Sides.PlaceOf(c) == Place.Water;
 
         /// <summary>The board ended the helmsman's lease: it leaves the helm with the reason (the kind reset: it stays, as 2.20.7).</summary>
         private static void Ended(BoardLease lease, LeaseEnd end, string why)

@@ -10,10 +10,10 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// cwp_board: the board as text. No argument: the open tasks, the leases, the backlog line. "who": one line per crew
-    /// member. "why &lt;name&gt;": that bot's reasons. "log [n]": the journal. "on|off|shadow [kind]": the switches at run time.
+    /// member. "why &lt;name | key&gt;": that bot's reasons, or a task's (2.22.2: the cost model's terms, BoardConsole.Why.cs). "log [n]": the journal. "on|off|shadow [kind]": the switches at run time.
     /// "legacy": every 2.21.0 behaviour switch back to 2.20.7 for this round. "check": the read-only live checks of 2.21 on
     /// this round (also run once about 60 s into each round). "minds …" and "trait …": handed to the minds (Minds.Command).
-    /// "dump": the snapshot as JSON next to the console logs.
+    /// "dump": the snapshot as JSON next to the console logs. "record on|off" (2.22.2): the solve recorder.
     /// </summary>
     internal static partial class BoardConsole
     {
@@ -62,7 +62,7 @@ namespace CrewWorkPriorities
             {
                 case "": return Overview();
                 case "who": return $"{Tag}船員：\n{Journal.Who()}";
-                case "why": return Why(rest);
+                case "why": return WhyOf(rest);
                 case "log": return Log(rest);
                 case "on": return Switch(BoardMode.On, rest);
                 case "off": return Switch(BoardMode.Off, rest);
@@ -72,8 +72,9 @@ namespace CrewWorkPriorities
                 case "minds":
                 case "trait": return Minds.Command(args);
                 case "dump": return Dump();
+                case "record": return Record(rest);
                 default:
-                    return $"{Tag}不認得「{verb}」：cwp_board [who | why <名字> | log [n] | on|off|shadow [種類] | legacy | check | minds <0..1> | trait <名字> <特質> | dump]";
+                    return $"{Tag}不認得「{verb}」：cwp_board [who | why <名字|工作> | log [n] | on|off|shadow [種類] | legacy | check | minds <0..1> | trait <名字> <特質> | dump | record on|off]";
             }
         }
 
@@ -108,12 +109,12 @@ namespace CrewWorkPriorities
             return sb.ToString();
         }
 
-        /// <summary>cwp_board why &lt;name&gt;.</summary>
-        private static string Why(string name)
+        /// <summary>cwp_board record on|off (2.22.2 §8): the solve recorder for the replay tool, this round.</summary>
+        private static string Record(string word)
         {
-            if (name.Length == 0) { return $"{Tag}用法：cwp_board why <名字>"; }
-            var c = Find(name);
-            return c == null ? $"{Tag}找不到「{name}」" : Tag + Journal.Why(c);
+            string w = word.Trim().ToLowerInvariant();
+            if (w != "on" && w != "off") { return $"{Tag}用法：cwp_board record on|off（現在：{(Fixes.Record.On ? "開" : "關")}）"; }
+            return Tag + WorkBoard.SetRecording(w == "on");
         }
 
         /// <summary>cwp_board log [n].</summary>

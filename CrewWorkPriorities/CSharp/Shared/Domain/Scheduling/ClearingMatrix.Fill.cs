@@ -15,7 +15,7 @@ namespace CrewWorkPriorities
         /// bots or fewer; chores never), then the holders' tenure, then the values (stick for the holder's own task).
         /// </summary>
         private void Fill(Dictionary<(int, WorkKey, int), BidRow> bidOf, IReadOnlyList<LeaseRow> leases, Dictionary<WorkKey, int> offerIndex,
-            double now, IDictionary<WorkKey, double> declinedSince)
+            double now, IDictionary<WorkKey, double> declinedSince, MatrixOptions options)
         {
             int rows = Members.Length, offers = Offers.Length, col = 0;
             for (int o = 0; o < offers; o++)
@@ -124,6 +124,8 @@ namespace CrewWorkPriorities
                     if (Why[r, o] == Block.None && !Holders[o].Contains(Members[r])) { Why[r, o] = Block.Held; }
                 }
             }
+            // 2.22.2 (§22 fix 2): a holder whose own cell went blocked keeps its column for the grace the caller counts.
+            Grace(options);
 
             // The values.
             for (int c = 0; c < ColumnOffer.Length; c++)
@@ -138,9 +140,9 @@ namespace CrewWorkPriorities
                     if (!(bid is BidRow b)) { continue; }
                     Raw[r, c] = b.Total;
                     if (Why[r, o] != Block.None) { continue; }
-                    float v = b.Total;
+                    float v = options.Share(b.Total, ColumnSlot[c]);
                     if (b.Declined) { Drafted[r, c] = true; }
-                    if (floor[r, o]) { v = Math.Max(v, FloorBid); }
+                    if (floor[r, o]) { v = Math.Max(v, options.FloorBid); }
                     if (own.TryGetValue((Members[r], o), out var held)) { v += LeaseRules.Stick(held.State) * Math.Abs(b.Total); }
                     Value[r, c] = v;
                 }

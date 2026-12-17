@@ -82,6 +82,8 @@ namespace CrewWorkPriorities
         public readonly List<PlanGrant> Grants = new List<PlanGrant>();
         /// <summary>Lines for the journal (Traditional Chinese).</summary>
         public readonly List<string> Notes = new List<string>();
+        /// <summary>2.22.2 (K2): the layer each grant was decided in, parallel to <see cref="Grants"/> (empty from the base solve).</summary>
+        public readonly List<Layer> Layers = new List<Layer>();
     }
 
     /// <summary>

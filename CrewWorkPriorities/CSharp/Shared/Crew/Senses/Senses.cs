@@ -107,6 +107,11 @@ namespace CrewWorkPriorities
         {
             try
             {
+                // 2.22.2 (K2, §7.2): the hit on our walls is an event for the board (its solve and the path cache), whatever the senses' switches.
+                if (Fixes.Events.On && Config.IsAuthority && attack != null && attack.StructureDamage > 0f && __instance.Submarine is Submarine hitSub && HomeScope.IsHome(hitSub))
+                {
+                    ShipEvents.Publish(ShipEventKind.HullDamaged, __instance.ID, Hull.FindHull(worldPosition)?.ID ?? 0, attack.StructureDamage);
+                }
                 if (!Settings.Enabled || Settings.Knock <= 0f || !Config.IsAuthority || attack == null || attack.StructureDamage <= 0f) { return; }
                 var sub = __instance.Submarine;
                 // Our station's walls too while it is home (it would stay deaf otherwise); never another outpost's.
