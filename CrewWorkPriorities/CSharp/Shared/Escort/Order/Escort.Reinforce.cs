@@ -107,9 +107,11 @@ namespace CrewWorkPriorities
                 // 2.22.2 review (combat-7): a former board sortie kept out there goes home when its vessel fires again.
                 // 2.22.2 deep review 3: not one dragging a downed charge already out of the enemy hull (as ReleaseWhileFiring
                 // spares such an extraction): it is already going home, and calling it off would drop him in the water.
+                // 2.22.2 deep review 4: only a living charge (vanilla counts the dead as incapacitated); a dead one's escort
+                // retreats and is sent home as before.
                 if (s.Vessel != 0 && IncidentBook.State(IncidentKind.EnemyVessel, s.Vessel) == IncidentState.Working &&
                     !s.Bot.Removed && !s.Bot.IsDead && !HomeScope.IsAtHome(s.Bot) &&
-                    !(s.Charge != null && !s.Charge.Removed && s.Charge.IsIncapacitated && Sides.PlaceOf(s.Charge) != Place.EnemyVessel))
+                    !(s.Charge != null && !s.Charge.Removed && !s.Charge.IsDead && s.Charge.IsIncapacitated && Sides.PlaceOf(s.Charge) != Place.EnemyVessel))
                 {
                     Retreat(s, manager, Boarding.Firing);
                     continue;

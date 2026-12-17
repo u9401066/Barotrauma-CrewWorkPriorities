@@ -39,6 +39,11 @@ namespace CrewWorkPriorities
         /// item on a dead non-crew body may be taken (vanilla's GetItem searches bodies).
         /// </summary>
         public bool Away;
+        /// <summary>
+        /// 2.22.2 deep review 4 (WreckSalvage): the bot can still take the item without dropping anything, asked again right
+        /// before the pickup (the walk there may have put on diving gear and pushed a helmet or armour into a pocket). Null: not asked.
+        /// </summary>
+        public Func<Item, bool> CanTake;
         private AIObjectiveGetItem getItem;
         private AIObjectiveContainItem contain;
         private AIObjectiveCleanupItem stow;
@@ -67,6 +72,9 @@ namespace CrewWorkPriorities
             Failure = reason;
             FailedOn = on;
             Abandon = true;
+            // 2.22.2 deep review 4: a salvage trip that fails off our subs keeps the item (as an aborted or stalled trip does);
+            // dropped there it would sink or stay behind. The bot is called home with it.
+            if (Away && !WorldState.IsCrewSub(character.Submarine)) { return; }
             if (!Item.Removed && Item.IsOwnedBy(character)) { Item.Drop(character); }
         }
 
@@ -105,12 +113,20 @@ namespace CrewWorkPriorities
                 var there = (root as Character)?.Submarine ?? Item.Submarine;
                 if (Away && there != null && character.Submarine != there)
                 {
+                    // 2.22.2 deep review 4: done only inside that vessel (vanilla's GoTo completes next to the item from the
+                    // water at a breach, and its GetItem abandons outside), so the walk goes on in through the gap.
                     TryAddSubObjective(ref reach,
-                        () => new AIObjectiveGoTo((ISpatialEntity)root ?? Item, character, objectiveManager, repeat: false, getDivingGearIfNeeded: true) { AllowGoingOutside = true, SpeakIfFails = false },
+                        () => new AIObjectiveGoTo((ISpatialEntity)root ?? Item, character, objectiveManager, repeat: false, getDivingGearIfNeeded: true)
+                        {
+                            AllowGoingOutside = true,
+                            SpeakIfFails = false,
+                            requiredCondition = () => character.Submarine == there
+                        },
                         onCompleted: () => RemoveSubObjective(ref reach),
                         onAbandon: () => Fail($"走不到 {Item.Name}", Item));
                     return;
                 }
+                if (getItem == null && CanTake != null && !CanTake(Item)) { Fail($"身上放不下 {Item.Name}", Item); return; }
                 TryAddSubObjective(ref getItem,
                     () => new AIObjectiveGetItem(character, Item, objectiveManager, equip: false)
                     {

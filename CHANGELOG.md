@@ -254,6 +254,15 @@ the HarmonyX version check.
     body, and swims back) and is not called home as stranded; an item every bot just failed on no longer holds a salvage
     hand; a bot with two things in its hands takes a two-handed item only with two free pockets; the "can anyone take it"
     check is cached (`salvage`).
+- Deep review 4:
+  - An escort whose charge died out of the enemy sub is called home when that sub fires again, as before (only a living
+    downed crewmate being dragged home keeps his escort out).
+  - Salvage: a bot reaching the item from the water at a breach goes on inside before taking it (it floated there until
+    the trip stalled); it checks again just before the pickup that it can take the item without dropping anything (the
+    diving gear it put on for the way can fill a pocket); a trip whose way home fails keeps the item and the bot comes
+    home with it (it was dropped in the water or the wreck) (`salvage`).
+  - A gunner aimed at an enemy sub's firing turret that terrain hides lets it go for 10 s after 2 s without a good shot
+    and fires at what vanilla picks instead (it stayed aimed and silent) (`turretfirst`).
 
 ### Known issues and approximations (marked APPROX)
 - Every number of the cost model is an estimate: the linear success ramp and margin, the default stakes, ship-loss

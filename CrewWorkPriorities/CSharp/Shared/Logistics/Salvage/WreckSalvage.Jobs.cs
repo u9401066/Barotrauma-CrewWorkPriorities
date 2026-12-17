@@ -270,7 +270,7 @@ namespace CrewWorkPriorities
             return new Actuation
             {
                 Label = CleanupItemsId,
-                Make = (l, m) => new AIObjectiveStockMove(l.Bot, m, item, home) { Away = true },
+                Make = (l, m) => new AIObjectiveStockMove(l.Bot, m, item, home) { Away = true, CanTake = it => Fits(l.Bot, it) },
                 // 2.22.2 review fix: in hand, the progress is the way home (flat at "picked up", the return ended as stalled).
                 Measure = l => item.IsOwnedBy(l.Bot) ? Carried - Vector2.Distance(l.Bot.WorldPosition, home.Item.WorldPosition) / Percent
                     : -Vector2.Distance(l.Bot.WorldPosition, item.WorldPosition) / Percent,

@@ -46,6 +46,10 @@ namespace CrewWorkPriorities
             public Item Target;
             /// <summary>When it was picked (picked again after <see cref="Repick"/> s).</summary>
             public double At;
+            /// <summary>2.22.2 deep review 4: since when the gun points at the target and vanilla's shot test fails (NaN: not).</summary>
+            public double BlockedSince = double.NaN;
+            /// <summary>2.22.2 deep review 4: enemy turrets (item ID) this gun could not hit, and until when they are not picked.</summary>
+            public readonly Dictionary<int, double> Skip = new Dictionary<int, double>();
         }
 
         /// <summary>Seconds a pick is kept before it is looked at again.</summary>
@@ -56,6 +60,10 @@ namespace CrewWorkPriorities
         private const float LaneWiden = 0.05f;
         /// <summary>Vanilla's consideration radius in CrewAIOperate (px): no pick beyond it when the round's reach is unknown.</summary>
         private const float MaxReach = 10000f;
+        /// <summary>Seconds pointed at the target with no good shot (terrain or another body in the line) before it is let go.</summary>
+        private const double BlockedAfter = 2.0;
+        /// <summary>Seconds a target let go is not picked again by that gun (vanilla's own targeting runs meanwhile).</summary>
+        private const double SkipFor = 10.0;
 
         /// <summary>The firing enemy turrets of the vessels in Working (refreshed once a second).</summary>
         private static readonly List<Firing> firing = new List<Firing>();
@@ -116,22 +124,42 @@ namespace CrewWorkPriorities
             if (now - pick.At >= Repick)
             {
                 pick.At = now;
-                pick.Target = Choose(turret, character);
+                var chosen = Choose(turret, character, pick, now);
+                if (chosen != pick.Target) { pick.BlockedSince = double.NaN; }
+                pick.Target = chosen;
             }
             var target = pick.Target;
             if (target == null || target.Removed || target.Condition <= 0f) { return false; }
             Vector2 at = target.WorldPosition;
+            if (turret.IsPointingTowards(at) && turret.HasPowerToShoot())
+            {
+                // 2.22.2 deep review 4: pointed at it with no good shot (terrain or another body in the line) for a while:
+                // let it go for a time, so vanilla's own targeting takes over instead of the gun staying pinned and silent.
+                if (GoodShot(turret, target)) { pick.BlockedSince = double.NaN; }
+                else if (double.IsNaN(pick.BlockedSince)) { pick.BlockedSince = now; }
+                else if (now - pick.BlockedSince >= BlockedAfter)
+                {
+                    pick.Skip[target.ID] = now + SkipFor;
+                    pick.Target = null;
+                    pick.At = double.NegativeInfinity;
+                    pick.BlockedSince = double.NaN;
+                    Journal.Note("射界", $"打不到敵船砲塔 {target.Name}（射線被擋住）→ {GunName(turret)} {character.Name} 先照原版瞄準 {SkipFor:0} 秒");
+                    return false;
+                }
+            }
             character.CursorPosition = character.Submarine != null ? at - character.Submarine.Position : at;
-            if (turret.IsPointingTowards(at) && turret.HasPowerToShoot() && GoodShot(turret, target)) { character.SetInput(InputType.Shoot, hit: true, held: true); }
+            if (!double.IsNaN(pick.BlockedSince) || !turret.IsPointingTowards(at) || !turret.HasPowerToShoot()) { return true; }
+            character.SetInput(InputType.Shoot, hit: true, held: true);
             return true;
         }
 
         /// <summary>
         /// The firing turret this one takes (null: none): within the round's reach (TurretRounds; vanilla's 100 m when not
         /// known) and vanilla's aiming arc (Turret.IsWithinAimingRadius), no crewmate of ours out in the water in the line;
-        /// the most recent launch first, then the nearest. Journalled once per pair.
+        /// the most recent launch first, then the nearest; not one this gun could not hit lately (<see cref="Pick.Skip"/>).
+        /// Journalled once per pair.
         /// </summary>
-        private static Item Choose(Turret turret, Character character)
+        private static Item Choose(Turret turret, Character character, Pick mine, double now)
         {
             var from = turret.Item.WorldPosition;
             var round = TurretRounds.RoundOf(turret);
@@ -143,6 +171,7 @@ namespace CrewWorkPriorities
             {
                 var f = firing[i];
                 if (f.Item.Removed || f.Item.Condition <= 0f) { continue; }
+                if (mine.Skip.TryGetValue(f.Item.ID, out double until) && now < until) { continue; }
                 var to = f.Item.WorldPosition;
                 float dist = Vector2.Distance(from, to);
                 if (dist > reach || !turret.IsWithinAimingRadius(to) || !LaneClear(from, to, dist, character)) { continue; }
