@@ -52,13 +52,14 @@ namespace CrewWorkPriorities
 
         public static string Build()
         {
+            var live = Live();
             var lua = ScanLua(out int luaFiles, out int luaPackages, out var framework);
             var sb = new StringBuilder();
-            var cwpTypes = new HashSet<Type>(targets.Select(t => t.Method.DeclaringType).Where(t => t != null));
+            var cwpTypes = new HashSet<Type>(live.Select(t => t.Method.DeclaringType).Where(t => t != null));
             int shared = 0;
             var sameLines = new List<string>();
             var frameworkLines = new List<string>();
-            foreach (var (method, module) in targets)
+            foreach (var (method, module) in live)
             {
                 var others = Others(method);
                 string key = Key(method);
@@ -81,7 +82,7 @@ namespace CrewWorkPriorities
             int otherMethods = 0;
             foreach (var method in Harmony.GetAllPatchedMethods())
             {
-                if (targets.Any(t => t.Method == method)) { continue; }
+                if (live.Any(t => t.Method == method)) { continue; }
                 var others = Others(method);
                 if (others.Count == 0) { continue; }
                 otherMethods++;
@@ -93,11 +94,12 @@ namespace CrewWorkPriorities
             foreach (var pair in lua)
             {
                 string type = pair.Key.Split('.')[0];
-                if (targets.Any(t => Key(t.Method) == pair.Key) || !cwpTypes.Any(t => t.Name == type)) { continue; }
+                if (live.Any(t => Key(t.Method) == pair.Key) || !cwpTypes.Any(t => t.Name == type)) { continue; }
                 nearLines.Add($"  {pair.Key} ← {string.Join("、", pair.Value.Select(m => $"{m}（Lua）"))}");
             }
 
-            sb.Append($"[CWP 相容] CWP 改了 {targets.Count} 個原版方法；");
+            if (Modules.Gated) { sb.Append("[CWP 相容] 本回合 CWP 停用（enabled=\"false\"）：行為修補已拿掉，下面只算還掛著的（設定選單、相容修正）。\n"); }
+            sb.Append($"[CWP 相容] CWP 改了 {live.Count} 個原版方法；");
             sb.Append(shared == 0 ? "沒有其他模組改到同一個方法。" : $"其中 {shared} 個也被其他模組改了（可能互相影響，有問題時先停用該模組測試）：");
             foreach (var line in sameLines) { sb.Append('\n').Append(line); }
             if (frameworkLines.Count > 0)
@@ -189,6 +191,17 @@ namespace CrewWorkPriorities
                 }
             }
             return result;
+        }
+
+        /// <summary>
+        /// The patched methods that are patched now: all of them, or while the master gate holds the patches off only the
+        /// kept modules' (2.22.3 review, settings-7: cwp_compat names no conflicts on methods CWP no longer touches).
+        /// </summary>
+        private static List<(MethodBase Method, string Module)> Live()
+        {
+            if (!Modules.Gated) { return targets.ToList(); }
+            var kept = new HashSet<string>(Modules.All.Where(m => m.KeepWhenDisabled).Select(m => m.Name), StringComparer.Ordinal);
+            return targets.Where(t => kept.Contains(t.Module ?? "")).ToList();
         }
 
         /// <summary>For cwp_compat: the patches, then other mods' definitions repaired this session (<see cref="ContentFixes"/>).</summary>

@@ -4,6 +4,152 @@ All notable changes. Versions before 2.6.0 targeted Barotrauma 1.13; from 2.6.0 
 plugin. The in-game documentation (`priorities.xml`, Traditional Chinese) has the full notes per version.
 [繁體中文](CHANGELOG.zh-TW.md)
 
+## [2.22.3] - 2026-12-18
+
+An in-game settings window, pressure evacuation that starts before a room turns deadly, closing the doors of a
+flooding compartment to keep the dry rooms dry, and a cause for every important device that runs out of power. The
+window is CWP's first client-side code; it lives only in the game client's build, so a dedicated server and a client
+without CWP never see it. Evacuation and the door closing are offers and leases on the work board (Life and Ship
+layers, priced in lives, every life equal, never a second casualty). **Players are counted but never assigned, never
+shut in and never pushed by a door. Your orders always win.** The power diagnosis only names the cause; it changes
+nothing.
+
+Every behaviour has its own switch (defaults below), and **`cwp_board legacy` still puts the whole round back to
+2.20.7** (the settings window, mod safety and the `ModConfigs` settings stay on).
+
+**Tested: static checks only, never run in game.** Four packages built in parallel, an integration, then one review
+round on the whole (see "Review fixes"). check-all: four builds against game 1.15.40.0 and LuaCs 1.0.125 (server and
+client), binding check (server: 273 types, 1462 members; client: 306 types, 1555 members; none missing), patches all found
+(98 on the server, 99 on the client: the pause-menu button is client only), structure of both builds, lint,
+CWP100/CWP102/CWP200, XML, the settings key list and its labels (716 keys in three languages, no orphans), the digest
+self-test, the replay tool build, the HarmonyX version check.
+
+### What you notice
+- **A settings window** (`<RuntimeFixes settingsmenu>`): press ESC; the pause menu has a **CWP 設定** (CWP Settings) button right after
+  vanilla's Settings. Nine tabs (Overview, Board, Damage, Medical, Combat, Logistics, Comms, Compatibility, Advanced) and
+  a search over every tab; each row shows its label in your game language (Traditional Chinese, Simplified Chinese or
+  English), its range and its shipped value in the tooltip, when a change takes effect (now, next round, next launch)
+  and a reset button. Changes wait in a list (green: changed, orange: back to the shipped value) until **套用** (Apply);
+  **放棄修改** (Discard changes) drops them, closing the window drops them too. **全部重設** puts every setting back to its shipped value (the
+  current file is kept as `settings.prev.xml`). Lists such as Profile, Job and Character are still edited in
+  `settings.xml`.
+- **Three presets** on the Overview tab and with `cwp_config preset`:
+  - **原版** (vanilla): from the next round CWP's behaviour patches are off and the bots are vanilla bots. What stays:
+    the settings window (to turn CWP back on), CWP's repairs of other mods' item definitions (相容修正), and the adapters
+    for other mods, which stay bound but idle until a restart.
+  - **平衡** (balanced): CWP's shipped values.
+  - **全自動** (autonomy): balanced plus salvage of the cleared enemy sub (`<IncidentFixes salvage>`) and changing into
+    combat gear at the monster alarm (`<GearFixes alarm>`).
+  - Applying a preset keeps your previous file as `settings.prev.xml` (**上一份** / `cwp_config preset prev` swaps it
+    back). The backup is not overwritten when the file didn't change or was an untouched preset, so applying the same
+    preset twice never loses your own settings. The window shows the preset in force, with （已修改） when you changed
+    something since.
+- **Who can change settings in multiplayer:** only the host (the owner of a listen server, or the single player). Every
+  other client sees the same window read-only, with the server's values. A dedicated server has no owner: its window is
+  read-only for everyone; change it with `cwp_config` on the server console or in its `settings.xml`. Clients without CWP
+  are never sent anything. A write that crossed another one is refused ("Settings were just changed by someone else and
+  reloaded; apply again"). Every write is one `[CWP 設定]` line naming who changed what.
+- **The master switch** (root `enabled`, the Overview's first row): off takes every CWP behaviour patch off at the next
+  round start and takes CWP's objectives off the bots; chat requests are ignored while it is off. Turning it back on
+  also takes effect at the next round start.
+- **Evacuation before the room turns deadly** (`<ShipFixes evacuate evacmargin>`): a bot without a diving suit leaves a
+  room when the crew-known time until lethal pressure is less than its walk out plus `evacmargin` (15) seconds. It is
+  Life work: other work is put down (「[room]大約 N 秒後水壓致命，我先撤到[dest]！」), it goes for a suit or to a room
+  that holds. A bot on a player's order stays and asks once (「…我還在照你的命令做，要我撤嗎？」). An evacuation that has
+  started is kept until the bot is out of the room or the danger has stayed clearly lower for a few seconds, so a bot
+  doesn't turn back and forth at the door.
+- **Doors closed to keep dry rooms dry** (`<ShipFixes pressuredoors doorhorizon>`): once nobody unprotected is left in a
+  flooding compartment, a crewmate outside closes its doors to the dry rooms (「[room]已經沒人了，關上[door]保住[dry]！」).
+  A door stays open while anyone is still inside, coming out or passing through. **D3:** a door is never closed while a
+  player is in the compartment, within 300 px of it or used it in the last 10 s; a player inside is told to get out (at
+  most every 30 s). Nobody is sent to close a door while someone stands in the doorway. A door you open after the crew
+  shut it is left open 45 s; a bot that opens it has it shut again after 5 s.
+- **Why a device has no power** (`<ShipFixes starvedwhy brokenlink>`): an important device that is on but starved gets one
+  orange line with one cause: no source, source down, overload, broken link (a junction box, relay or battery at or
+  below `brokenlink` % condition), relay open, or unknown. Diagnosis only: nobody is sent and nothing is switched.
+
+### Switches (defaults; false = 2.22.2)
+- `<RuntimeFixes settingsmenu="true">`: the pause-menu button; on a server also whether anyone may use the window.
+  Read once when the game or server starts (turning it off in the window doesn't lock the host out). Kept in a legacy
+  round.
+- `<ShipFixes evacuate="true" evacmargin="15">` (5–60 s).
+- `<ShipFixes pressuredoors="true" doorhorizon="120">` (30–600 s: a room that turns deadly within this many seconds
+  counts as flooding).
+- `<ShipFixes starvedwhy="true" brokenlink="0">` (0–50 %).
+- Root `enabled="true"`: the master switch (applies at the next round start).
+
+### New console commands
+- `cwp_config preset vanilla|balanced|autonomy|prev`: apply a preset, or swap `settings.prev.xml` back.
+- `cwp_config` (get, set, reset, schema, import) now writes through the same service as the window, with the same
+  `[CWP 設定]` line and revision.
+
+### What to watch in F3
+- `[CWP 設定] 房主 <name> 改了 N 項：key old→new…（預設組合：…）` for each write; `[CWP 設定] 拒絕…` with the reason;
+  `[CWP 設定選單] 按鈕已加入暫停選單` once per session on a client.
+- `[CWP 撤離] <bot>：<room> 約 N 秒後致命（走出去 a 秒，餘裕 b < 15）→ 去 <room> 拿潛水衣（人命 1，取代 …）`; `… 照玩家
+  <name> 的命令留在 <room> → 只提醒`; red `… 來不及` when the pressure caught a bot on its way.
+- `[CWP 撤離] <wet>一帶 已淨空 → 關門保乾：<door> → <bot>`, `… 保持開著：<who> 要從這裡出來|經過`, `… 不關：玩家 <name>
+  …`, `… 關上後又被打開（<bot>）→ 5 秒後再關`.
+- `[CWP 電力] <device>（<room>）缺電 N 秒：原因 <cause>（<blocker>）`.
+- `[CWP 設定] CWP 已停用：本回合不掛 CWP 的行為修補（保留設定選單和相容修正）` and `… 已啟用：修補已重新掛上（n 個）`;
+  while off, `cwp_compat` and the binding counts say 「本回合停用：修補已拿掉」.
+- Round report: `設定：改了 N 次（M 項）、預設組合 x 次、拒絕 r 次｜目前：…`, `撤離 N 人（及時 a、來不及 b、危險先解除 d）、
+  照命令留下 c 人`, `關門保乾 d（只喊 e 次、保持開著 f 扇門）`, `缺電：N 台（沒電源 …、不明 …）`.
+- Self-check (`cwp_board check`, and once per round automatically) gains the groups 設定選單, 撤離 and 電力; only failures
+  print.
+
+### Known issues and approximations
+- Approximations (marked APPROX in code, listed in ARCHITECTURE): **A15** a close job's ship stake is .05 × the people in
+  the dry part plus its devices; **A16** `evacmargin` 15 s, and the evacuation's hold band (10 s above the margin for
+  3 s); **A17** D3's 300 px and 10 s; **A18** overload above 1.02 × the grid's power, a source under 1 kW counts as down.
+- Starting an evacuation releases every lease but the bot's own needs, as the spec says, including a Carry or Treat on a
+  casualty in the same room; the patient is not weighed and the walk out is timed at running speed, not dragging speed.
+  Planned for a later version.
+- A door shut by the crew and opened again through a "set_state" input (many subs' panels, motion sensors), with no
+  player near it, is left open 45 s instead of the 5 s the spec gives a bot's reopening: vanilla does not record who
+  used that input.
+- Not seen in game yet: the button's place next to Neurotrauma's, the window at other resolutions, the multiplayer sync
+  on the user's LuaCs build (a bind failure is a red `[CWP 相容]` line and the window stays read-only), whether the
+  server binds the sync at load or only at the first round start (a window opened in the lobby before then waits 5 s and
+  says the server didn't answer; 重試 asks again), the power causes on modded grids (不明 is a valid answer).
+- The design's "pumps at 0/s" reason line is not in 2.22.3; it comes later with the starved-load response.
+- On the server's own console, `cwp_config preset` shows its line twice (once from the log, once as the answer).
+- A setting that a module caches at the round start applies at the next round even where the window says "now".
+
+### For developers
+- Client code: whole files under `#if CLIENT` in `Shared` (lint R28 keeps GUI types out of shared code); the source is
+  parsed twice (server and client), patch lines found on one side only carry `[client]`/`[server]` in
+  `tools/patchlist.txt`; both builds' structure is checked; `docs/MODULES.md` lists the client-only classes.
+- `SettingsService` is the only writer of `settings.xml` (console, window, server sync), with one revision counter; the
+  wire is `cwp.cfg.get|state|set|result` through LuaCs networking (reflection), owner-only writes, subscribers get each
+  new revision.
+- check-all adds the settings key list with its labels (`inspect settings`, `settings_labels.py`) and greps that only the
+  allowed files write settings or use the pressure-door job source.
+
+### Review fixes (same switches)
+- The window's result line is in your game language (codes on the wire, words from the Menu texts), and so are a refused
+  key's reason and a failed sync bind; the server's Traditional Chinese line stays in the log.
+- A second open within a second no longer times out: the server answers a get that came too soon once the second is up,
+  and "the server didn't answer" is logged only when this server never answered.
+- Applying a preset no longer overwrites `settings.prev.xml` when nothing changed or the file was an untouched preset;
+  全部重設 keeps the old file as `settings.prev.xml` and drops the old preset name; a UTF-16 `settings.xml` survives
+  上一份.
+- Turning `settingsmenu` off in the window no longer locks the host out at once: the server reads it at launch, as the
+  label says.
+- Turning CWP back on mid-round no longer lets chat requests be booked that the unpatched round would never carry out.
+- The content fixes (相容修正) stay through the master switch, as the vanilla preset says; while CWP is off the binding
+  and patch reports say so.
+- Door closing: not given out while someone stands in the doorway (it was given and dropped every second); every door of
+  an occupied compartment stays open, not only the ones on someone's way; a player in another room near a door is no
+  longer shouted at; a door worked through "set_state" counts the player at it; a bot reopening a flood-rule door is a
+  detail line under its own tag, a pressure door's a key line at most once a minute.
+- Evacuation: a started evacuation holds (no turning back and forth), "in time" is counted when the bot got out, and the
+  round line counts people, not episodes.
+- The 領域規則 group is back in the round's automatic self-check; the evacuation self-check reads the destination and the
+  route independently instead of the plan's own number.
+- Whole-number settings step by 1 in the window; the zh-TW search hint, the vanilla preset's text (adapters for other
+  mods stay bound but idle) and the legacy line (2.22.3 items) were corrected.
+
 ## [2.22.2] - 2026-12-18
 
 "The core and the board as broker" (核心與工作板仲裁). The work board (since 2.21.0) becomes the one entry for crew work:

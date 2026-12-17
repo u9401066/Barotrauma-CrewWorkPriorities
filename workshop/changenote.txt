@@ -1,3 +1,13 @@
+2.22.3
+- Settings window: press ESC, then "CWP 設定" / "CWP Settings" under vanilla's Settings. Nine tabs, search, labels in Traditional Chinese, Simplified Chinese or English, Apply / Discard changes / Reset all. Switch: <RuntimeFixes settingsmenu> (read when the game or server starts).
+- Presets 原版 (vanilla: CWP's behaviour patches off from the next round; the content fixes stay, other mods' adapters stay bound but idle), 平衡 (balanced: shipped values), 全自動 (autonomy: balanced + enemy-sub salvage + combat gear at the alarm). Your previous file is kept as settings.prev.xml (上一份 / cwp_config preset prev swaps it back).
+- Multiplayer: only the host (listen server owner or single player) can change settings; everyone else sees them read-only. A dedicated server has no owner: use cwp_config on its console. Clients without CWP are sent nothing.
+- Master switch (root enabled): off/on takes effect at the next round start.
+- Bots without a suit leave a room before it turns deadly (time to lethal < walk out + evacmargin 15 s), put their work down and go for a suit or a safe room; a bot on your order stays and asks once. Switch: <ShipFixes evacuate evacmargin>.
+- When nobody unprotected is left in a flooding compartment, a crewmate closes its doors to the dry rooms. Never while a player is in there, within 300 px or used the door in the last 10 s (a player inside is told to get out); never on someone in the doorway. Switch: <ShipFixes pressuredoors doorhorizon>.
+- An important device that is on but has no power gets one cause: no source, source down, overload, broken link, relay open, unknown (diagnosis only). Switch: <ShipFixes starvedwhy brokenlink>.
+- cwp_board legacy still puts the whole round back to 2.20.7 (the settings window stays). Built against game 1.15.40.0 and LuaCs 1.0.125. Tested: static checks only, never run in game; please report from play, with the red and orange [CWP] lines.
+
 2.22.2
 - The work board is now the one entry for crew work and prices it in lives: "how many more lives does going now save than going a little later", minus the risk to whoever goes, the post they leave, stock and time. Life work first, then the ship, then the rest, each layer solved exactly. Every life weighs the same (player = bot); a rescue never creates a second casualty. The numbers are estimates. Switches: <BoardFixes lives layers risk paths events deadletter>.
 - Damage control (breaches, repairs, pumps) is given out by the board and done with vanilla's own objectives; a bot already on site is not replaced by one far away. Switches: <BoardFixes damageboard>, <ActuatorFixes damage labels>.

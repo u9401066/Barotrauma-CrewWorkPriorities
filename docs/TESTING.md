@@ -21,6 +21,8 @@ round (the journal, the live leases, the objectives the bots hold). A check that
 | `lint_cwp.py` | Mistakes that once made it into a release |
 | XML | Files that can't be read |
 | `digest.py --selftest` (2.21.3) | The log digest no longer reproducing the known numbers of its samples (a de-identified cut of a real 2.20.7 log, and the 2.21.3 line formats) |
+| Settings key list (2.22.3: `inspect.ps1 settings`, `settings_labels.py`) | A setting without its label in one of the three languages, or a label for no setting |
+| Greps (2.22.3, A8) | Settings written outside the allowed files, or the pressure-door job source used outside `DamageControl/Pressure` |
 
 After a game update, first run `publicize.ps1`. While working, `inspect.ps1 check` is quicker (one build).
 
@@ -225,6 +227,27 @@ detail` (or `damage`, `combat`) opens an area's detail lines, and everything is 
 | Quiet console (`logtiers`, `speechcaps`) | Awareness, sonar and tidying lines no longer print by default; the round report has the printed/skipped counts. |
 
 `cwp_board check` has four new groups: 工作板經濟, 執行器與戰後, 敵我、補丁與敵船, 紀錄、設定與相容. Only failures print.
+
+### Lines to look for in the first 2.22.3 rounds
+
+2.22.3 has only been through the offline checks and one review round on the code; it has never run in the game. If you
+can, open the window on the host and on a second client, and play a round with a flooding compartment and a dead power
+line.
+
+| Change (switch) | Look for |
+| --- | --- |
+| Settings window (`settingsmenu`) | On a client: `[CWP 設定選單] 按鈕已加入暫停選單（第 N 顆，共 M 顆）` once; the button under vanilla's Settings (with Neurotrauma's next to it). No `[CWP 設定選單] 失敗：…`, no `伺服器沒有回應` while the server runs 2.22.3, no red `[CWP 相容] 紅：… [settings]`. On the server: `[CWP 相容] 設定同步：已綁定 …` at load or at the first round start. |
+| Writes and presets | One `[CWP 設定] 房主 <name> 改了 N 項：key old→new…` per Apply (`[CWP 設定] 拒絕…` with the reason for a refusal); a non-owner's window is read-only; the header line in your game language; `settings.prev.xml` next to `settings.xml` after a preset; 上一份 brings the old file back. |
+| Master switch (root `enabled`) | At the next round start `[CWP 設定] CWP 已停用：本回合不掛 CWP 的行為修補（保留設定選單和相容修正）`; `cwp_compat` and the binding counts say 「本回合停用：修補已拿掉」; after turning it on, `… 已啟用：修補已重新掛上（n 個）` at the next round start. |
+| Evacuation (`evacuate`, `evacmargin`) | `[CWP 撤離] <bot>：<room> 約 N 秒後致命（走出去 a 秒，餘裕 b < 15）→ …（人命 1，取代 …）` once per bot and room (later ones are detail lines); no bot turning back and forth at a door; no red `… 來不及`. A bot on your order: `… 照玩家 <name> 的命令留在 …` and one question on the radio. |
+| Dry rooms (`pressuredoors`, `doorhorizon`) | `[CWP 撤離] <room>一帶 已淨空 → 關門保乾：<door> → <bot>` only after the last unprotected person is out; `… 保持開著：<who> 要從這裡出來｜經過` while someone is; never a door closed with a player in the compartment, within 300 px or just through it (`… 不關：玩家 …`); the door you reopen stays open 45 s. |
+| Power (`starvedwhy`, `brokenlink`) | `[CWP 電力] <device>（<room>）缺電 N 秒：原因 <cause>（<blocker>）`: switch off a relay, cut a wire, scram the reactor and check that the cause matches. |
+| Round report | `設定：…`, `撤離 N 人（及時 a、來不及 b、危險先解除 d）、照命令留下 c 人`, `關門保乾 d（只喊 e 次、保持開著 f 扇門）`, `缺電：N 台（…）`. |
+
+`cwp_board check` has three new groups: 設定選單 (labels, tabs, presets, values, access, the master gate, the wire
+format, the pause-menu button), 撤離 (each evacuation's destination and route read independently, the door jobs against a
+recount, no held door with a close job, the evacuee's Life lease) and 電力 (each settled cause against the grid). The
+group 領域規則 runs in the round's automatic check again. Only failures print.
 
 ## Checking a refactoring
 

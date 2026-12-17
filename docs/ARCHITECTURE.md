@@ -356,7 +356,7 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
   `Gain = S·q·(P(τ) − P(τ+H))` lives, minus the rescuer's risk `R`, the post left `O`, the stock used `C` and `κ·τ`.
   `P` is a linear success ramp against the offer's clock; "later" is measured from the fastest feasible bot of the
   offer, so a holder on site is never valued below a far bot. Every life weighs the same (player = bot). Every term is an
-  estimate and marked APPROX in the code (`// APPROX:`), A1–A14:
+  estimate and marked APPROX in the code (`// APPROX:`), A1–A18:
   - A1 the success ramp `P(τ)`: linear, with its margin;
   - A2 the default stakes of kinds whose publisher states none (`Stakes.Default`);
   - A3 the ship-loss shares (sink, crush) and the device lives (`DeviceLives*` by threat);
@@ -370,7 +370,11 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
   - A11 "a turret able to fire" on the enemy vessel (power, an operator, or a launch in the last `silentafter` s);
   - A12 the server's truth for able hostiles (an incapacitated one may wake up);
   - A13 the boarding stake (the player's life in the Life layer, with its chance of loss);
-  - A14 aiming at the enemy turret's mount (a hit damages the turret and may reach the operator, not a sure kill).
+  - A14 aiming at the enemy turret's mount (a hit damages the turret and may reach the operator, not a sure kill);
+  - A15 (2.22.3) a door close job's ship stake: `FloodSpreadShare` .05 × the people in the dry part plus its device lives;
+  - A16 (2.22.3) `evacmargin` 15 s added to the walk out, and the evacuation's hold band (10 s above the margin for 3 s);
+  - A17 (2.22.3) D3's radius 300 px around a boundary door and a player's door use counted for 10 s;
+  - A18 (2.22.3) overload above 1.02 × the grid's power; a supply under 1 kW counts as a source down.
 - **The risk cap** (`Risk.WithinCap`): Life and Ship work at most `min(20 %, ½ · savable lives)`, never under the 1 %
   property cap; property work and salvage 1 %; nothing for what is already lost. The actuator and `Boarding.Watch` abort
   when the risk on the way stays above 1.25 × the cap for 2 s; `FailMemory` then keeps the bot off the task for 30 s.
@@ -408,6 +412,63 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
   declared intent, logged and switchable; one `[CWP 整合]` load line per adapter.
 - **Patches**: 124 → 98 on 94 → 87 vanilla methods (M1/M2 deleted, M3 policy hooks, M4 same-method merges). The replay
   tool `tools/replay` recomputes recorded solves with the same Domain code.
+
+## The settings window, evacuation and dry rooms (2.22.3)
+
+Switches: `<RuntimeFixes settingsmenu>`, `<ShipFixes evacuate evacmargin pressuredoors doorhorizon starvedwhy brokenlink>`
+and the root `enabled`; `cwp_board legacy` turns the ShipFixes ones off and keeps the settings window.
+
+- **Client code.** CWP's first code for the game client is the settings window (`App/Settings`: `SettingsMenu`,
+  `SettingsWindow`, `SettingsClient`). Each file is wrapped whole in `#if CLIENT` inside `Shared`, so the dedicated
+  server's build has none of it and a client without CWP is never touched; lint R28 keeps GUI types out of every other
+  file. `tools/inspect` parses the source twice (SERVER and CLIENT): a patch found on one side only is listed with
+  `[client]` or `[server]` in `tools/patchlist.txt` and checked against that side's game, both builds' structure is
+  checked, and `docs/MODULES.md` lists the client-only classes. **Patches per side:** the dedicated server 98, the game
+  client 99 (the pause-menu postfix on `GUI.TogglePauseMenu`, module 設定選單).
+- **One writer.** `Foundation/Configuration/SettingsService` is the only writer of the host's `settings.xml` (console
+  `cwp_config`, the server's sync, the single-player window) and keeps one revision counter. A write states the revision
+  it was based on; a stale one is refused. A value equal to the shipped one removes the override; a write that changes
+  nothing leaves the file alone; an unreadable file is never written. Presets (`Presets/*.xml`) strip every schema-listed
+  attribute, overlay the preset and keep the previous file as `settings.prev.xml` (not when the file didn't change or was
+  an untouched preset). `UserSettingsFile` does every file write (atomic, UTF-8). `Schema` and `SchemaLayout` describe
+  every setting (type, range, words, tab, kind, when it applies); `SettingsService.State` reads them as the readers read
+  them for the window.
+- **The settings protocol** (`SettingsWire`, `Foundation/Compatibility/Compat.Settings` on the server,
+  `App/Settings/SettingsClient` on the client), through LuaCs networking by reflection (R31): `cwp.cfg.get` (client →
+  server: schema and mod version), `cwp.cfg.state` (server → client: pages of at most 12 000 bytes; full rows on first
+  contact or another version, short rows after), `cwp.cfg.set` (client → server: base revision, op apply|reset|preset,
+  argument, request id, the edits) and `cwp.cfg.result` (server → the sender: ok, revision, request id, a result code,
+  count and argument, the zh-TW line, the refused keys with their reasons). Headers are `|`-separated, fields U+001F,
+  rows U+001E. The server answers every get (one per client per second; a get that comes sooner is answered when the
+  second is up), takes a set only from the owner of a listen server (`SettingsAccess`; a dedicated server has no owner,
+  so it is read-only), and sends every subscriber the new revision after a change. The window words every result in the
+  player's language from its codes (`SettingsWindow.Verdict`); the zh-TW line is for the log. The server reads its own
+  `settingsmenu` once at launch (`reason=disabled` when it was off).
+- **The master gate** (`CrewWorkPrioritiesPlugin.RoundGate`, at each round start on the authority): with `enabled="false"`
+  every CWP patch is removed (`UnpatchSelf`), CWP's objectives come off the bots, and only modules marked
+  `KeepWhenDisabled` are patched again: the settings menu (so CWP can be turned back on) and the content fixes (other
+  mods' definitions). `Config.Enabled` stays false until the gate patches again at a later round start, so the Lua-hook
+  entry points (chat requests) take no work the unpatched round would never run. Integrations bindings made at load stay
+  bound but idle. While gated, `Bindings` and `cwp_compat` say the patches are off.
+- **Evacuation** (`Logistics/DivingGear/SuitRun.Evac`): each second, after the suit run's plan, a bot without a suit is
+  due when its room's crew-known time to lethal pressure is less than the walk out plus `evacmargin` (or the pressure
+  already runs). A due bot's pinned SuitUp offer carries a Life stake (`DivingGear.Board`), every other lease but its own
+  needs is released as Preempted 撤離, and the run goes at escape priority. A player's order holds the bot (asked once).
+  An episode holds until the bot is out of its room, the room no longer turns deadly, or the slack has stayed above the
+  margin plus 10 s for 3 s (A16). The round line counts people.
+- **Dry rooms** (`DamageControl/Pressure/PressureDoors`): each second the flooding compartments (rooms that turn deadly
+  within `doorhorizon`, joined by open gaps), their boundary doors to dry rooms, the occupants (unprotected and alive,
+  awake or not), the doors on someone's way (the suit run's planned route, a lease's cached route) and the D3 doors (a
+  player in the compartment, within 300 px, or who used the door in the last 10 s). An empty compartment's other doors
+  become Ship-layer board jobs (`WorkKey(Job, door, ErrandSource.PressureDoor)`, stake A15) for a bot outside whose way
+  to the button doesn't cross the compartment; not while anyone stands in the doorway. `AIObjectiveCloseDoor` carries it
+  out and stops in the frame anyone comes into the doorway or a player comes near. `DoorControl`'s flood rule leaves every
+  door of an occupied compartment and every held door alone; a door the crew shut and somebody reopened is respected 45 s
+  (a player, or an unknown "set_state" user) or shut again after 5 s (a bot).
+- **Starved loads** (`DamageControl/Assessment/DamageControl.Starved*`): an important device that is on and below its
+  minimum voltage gets one cause, from the grid it is in and a walk of its power wires to the first blocker: no source,
+  source down, overload (A18), broken link, relay open, unknown. A cause is said once it has held 2 s, never in a round's
+  first 10 s. Diagnosis only.
 
 ## Calls from a lower to an upper layer
 

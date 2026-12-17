@@ -20,7 +20,15 @@ namespace CrewWorkPriorities
         private const string FileName = "priorities.xml";
         private const double PollInterval = 5.0;
 
+        /// <summary>
+        /// CWP is on now: the file's enabled, held false while the master gate has the round's patches off (2.22.3 review,
+        /// settings-5: a mid-round re-enable takes effect at the next round start, like the label says).
+        /// </summary>
         public static bool Enabled = true;
+        /// <summary>The enabled the settings say, whatever the round's gate (2.22.3 review, settings-5).</summary>
+        public static bool EnabledInFile = true;
+        /// <summary>The master gate took the patches off for this round: <see cref="Enabled"/> stays false until it re-patches.</summary>
+        public static bool HeldOff;
         /// <summary>The test harness is on (devtest.flag): nothing is written into the player's records.</summary>
         public static bool Testing;
         public static bool DisableUnlisted = true;
@@ -122,7 +130,8 @@ namespace CrewWorkPriorities
                 if (root == null) { return $"[CWP] 設定檔是空的：{path}"; }
 
                 var warnings = new List<string>();
-                Enabled = GetBool(root, "enabled", true);
+                EnabledInFile = GetBool(root, "enabled", true);
+                Enabled = EnabledInFile && !HeldOff;
                 DisableUnlisted = GetBool(root, "disableunlisted", true);
                 TopPriority = MathHelper.Clamp(GetFloat(root, "toppriority", AIObjectiveManager.LowestOrderPriority - 1), 10f, AIObjectiveManager.LowestOrderPriority - 1);
                 Step = MathHelper.Clamp(GetFloat(root, "step", 3f), 0.5f, 20f);

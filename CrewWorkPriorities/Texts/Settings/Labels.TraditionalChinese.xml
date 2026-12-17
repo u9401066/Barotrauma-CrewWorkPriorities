@@ -229,7 +229,7 @@
   <cwp.setting.runtimefixes.shiplines>全船每分鐘幾句</cwp.setting.runtimefixes.shiplines>
   <cwp.setting.runtimefixes.eventhold>一件事的第一個說話者佔住多久（秒）</cwp.setting.runtimefixes.eventhold>
   <cwp.setting.runtimefixes.settingsmenu>暫停選單的設定視窗</cwp.setting.runtimefixes.settingsmenu>
-  <cwp.setting.runtimefixes.settingsmenu.desc>這台電腦暫停選單裡的「CWP 設定」按鈕。下次啟動遊戲才生效。</cwp.setting.runtimefixes.settingsmenu.desc>
+  <cwp.setting.runtimefixes.settingsmenu.desc>暫停選單裡的「CWP 設定」按鈕；在伺服器上也是所有加入者的設定視窗。下次啟動遊戲或伺服器才生效；cwp_config 照樣能用。</cwp.setting.runtimefixes.settingsmenu.desc>
   <cwp.setting.safetyfixes.modlist>模組清單比對</cwp.setting.safetyfixes.modlist>
   <cwp.setting.safetyfixes.modlist.desc>記下啟用的模組；上次有、這次沒有的用紅字說。</cwp.setting.safetyfixes.modlist.desc>
   <cwp.setting.safetyfixes.unknownitems>存檔裡沒載入的物品</cwp.setting.safetyfixes.unknownitems>
@@ -289,7 +289,7 @@
   <cwp.setting.homefixes.deconbin>指定拆解箱</cwp.setting.homefixes.deconbin>
   <cwp.setting.homefixes.deconbin.desc>玩家放進拆解箱（cwp_storage decon）的東西送去拆解台。</cwp.setting.homefixes.deconbin.desc>
   <cwp.setting.root.enabled>CWP 整個開關</cwp.setting.root.enabled>
-  <cwp.setting.root.enabled.desc>整個 CWP 的開關。關：下一回合起不掛任何修補（設定視窗保留）。</cwp.setting.root.enabled.desc>
+  <cwp.setting.root.enabled.desc>整個 CWP 的開關。關：下一回合起不掛 CWP 的行為修補（設定視窗和相容修正保留；其他模組的轉接仍掛著但不動作）。開：下一回合起生效。</cwp.setting.root.enabled.desc>
   <cwp.setting.root.disableunlisted>沒列出的工作關掉</cwp.setting.root.disableunlisted>
   <cwp.setting.root.disableunlisted.desc>優先度清單沒列出的原版工作關掉。</cwp.setting.root.disableunlisted.desc>
   <cwp.setting.root.toppriority>最高工作優先度</cwp.setting.root.toppriority>

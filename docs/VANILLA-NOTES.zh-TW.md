@@ -470,6 +470,25 @@
 - **`PathFinder.GetNodePenalty`**：回傳 `null` 表示那一步走不過（+∞）；數值會加進成本，船艙外的一步另外再加。這個委派是每個 finder 一個，
   所以替某個 bot 走路寫的懲罰（CWP 留在船內的屏障），拿那個 bot 只是量路線時也會套用。
 
+## 暫停選單、設定同步、水壓、門和電力（2.22.3）
+
+讀自 v1.15.40.0 的官方原始碼和 LuaCs 1.0.125（見 `docs/REFERENCES.md` R22–R35）；都還沒在遊戲裡看過。
+
+- **暫停選單每次打開都重建。** `GUI.TogglePauseMenu()` 在主選單和 `PreventPauseMenuToggle` 設定時提早返回（後置補丁照樣執行，所以按鈕
+  要每個選單實例只加一次）；`PauseMenu` 的第 0 個子元件是背景遮罩，第 1 個是外框，外框裡第一個 `GUILayoutGroup` 放按鈕；加完按鈕原版會
+  統一文字大小並重算外框高度。`CreateButton` 把 `PauseMenuOpen` 設成 false，不經過 `TogglePauseMenu`。
+- **LuaCs 網路**：`Receive(id, callback)` 存成 `netReceives[id] = callback`，同一個 id 再綁一次是取代，不是多一個；處理函式丟出的例外由
+  `HandleNetMessage` 接住；伺服器端從 `ConnectedClients` 找送出的人，所以不會是 null。
+- **房主。** `GameServer.OwnerConnection` 是自己開房的那個玩家的連線；專用伺服器沒有（CWP 的設定對每個玩家都只能看）。玩家端看的是
+  `GameClient.IsServerOwner`。
+- **水壓。** 房間滿了、`LethalPressure` 到門檻就會壓死人；沒保護的角色 `PressureTimer` 上升，過了 `PressureKillDelay` 就死。密封的潛水衣
+  算 `IsProtectedFromPressure`。
+- **`Door.lastUser` 只在 `ToggleState` 和 `ReceiveSignal` 的「toggle」輸入時設定。**「set_state」（很多船的面板、感應器）改變門的狀態卻
+  不動它，所以最後使用者可能是舊的。正在關的門會推開站在門口的人（`PushCharactersAway`）。
+- **電力。** 電網重建時拿到新的隨機 id（`PropagateGrid`），所以 id 不是版本號。壞掉或跳脫的東西不在任何電網裡（`ValidPowerConnection`：
+  耐久度大於 0、`CanTransfer`），所以往電源路上第一個壞掉的接線盒只能沿電線走（`Connection.Recipients`）才找得到。繼電器的輸出永遠把自己
+  當電源；電池的輸出只在有電時才算電源。過載看 `GridInfo.Load` 和 `GridInfo.Power`。
+
 ## 伺服器
 
 - **沒有玩家存活，也沒有人能重生時，回合會在 120 秒後結束。** 沒有人連線的伺服器也一樣。測試通道會阻止這種情況。

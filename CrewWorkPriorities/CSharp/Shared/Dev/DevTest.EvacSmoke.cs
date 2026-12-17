@@ -13,6 +13,8 @@ namespace CrewWorkPriorities
     {
         /// <summary>An episode younger than this (s) may not have its lease or run yet (granted at the board's next tick).</summary>
         private const double EvacSettle = 3.0;
+        /// <summary>Seconds by which vanilla's walk may exceed the destination's crew-known clock (the run's own walk and vanilla's differ a little).</summary>
+        private const float EvacArriveSlack = 5f;
 
         /// <summary>The group "撤離": every EvacDue bot's plan and route, the pressure door jobs' recount, no held-open door with a close job, the Life lease (§8.3).</summary>
         private static void EvacSmoke()
@@ -25,12 +27,25 @@ namespace CrewWorkPriorities
                 // 1. A destination, or why there is none (a player's order or a risky way keep the old rules: nothing to plan).
                 Check($"撤離：{bot.Name} 有去處或記下沒有去處的原因", e.Ordered || e.Risky || e.Dest != null || !string.IsNullOrEmpty(e.NoDest), Storage.HullName(e.Room));
                 if (e.Dest == null || e.Ordered || e.Risky) { continue; }
-                // 2. Reachable by the real path when vanilla's route is known, and out of its own room before that turns deadly
-                // (unless none was: then the reason is recorded and the best room taken).
+                // 2. Reachable by the real path when vanilla's route is known. Review (pressure-9): the old lateness check read the
+                // plan's own number (always true); now an independent read when a good destination was found: by vanilla's
+                // route, the destination doesn't turn deadly before the bot gets there, and the route crosses no room that is
+                // deadly now (the room it is in excepted: it has to leave that anyway).
                 bool exact = true;
                 float seconds = bot.CurrentHull == e.Dest ? 0f : HullChart.Seconds(bot, e.Dest, running: true, out exact);
-                if (exact) { Check($"撤離：{bot.Name} 走得到 {Storage.HullName(e.Dest)}", !float.IsInfinity(seconds) && !float.IsNaN(seconds), $"{seconds:0.0} 秒"); }
-                if (string.IsNullOrEmpty(e.NoDest)) { Check($"撤離：{bot.Name} 去 {Storage.HullName(e.Dest)} 的路上不會晚出 {Storage.HullName(e.Room)}", e.DestLate <= SuitRun.StartGrace, $"晚 {e.DestLate:0.0} 秒"); }
+                bool reachable = !float.IsInfinity(seconds) && !float.IsNaN(seconds);
+                if (exact) { Check($"撤離：{bot.Name} 走得到 {Storage.HullName(e.Dest)}", reachable, $"{seconds:0.0} 秒"); }
+                if (string.IsNullOrEmpty(e.NoDest) && exact && reachable)
+                {
+                    float deadly = SuitRun.Lethal(e.Dest);
+                    Check($"撤離：{bot.Name} 到 {Storage.HullName(e.Dest)} 之前那裡不會先變成致命水壓", float.IsInfinity(deadly) || deadly + EvacArriveSlack >= seconds,
+                        $"走 {seconds:0} 秒、那裡 {deadly:0} 秒後致命");
+                }
+                if (string.IsNullOrEmpty(e.NoDest) && bot.CurrentHull != e.Dest && PathCache.Find(bot, e.Dest.ID, running: true, out _, out _) is PathCache.Route route && !route.Unreachable)
+                {
+                    var crushing = route.Hulls.Select(Leases.HullOf).FirstOrDefault(h => h != null && h != bot.CurrentHull && SuitRun.Lethal(h) <= 0f);
+                    Check($"撤離：{bot.Name} 去 {Storage.HullName(e.Dest)} 的路不經過已經致命的房間", crushing == null, crushing != null ? Storage.HullName(crushing) : "");
+                }
                 // 5. Sent (no order): its pinned suit trip carries a Life stake, or it is on its way with the run's objective.
                 if (!e.Started || now - e.Since < EvacSettle || !SuitRun.Evacuating(bot)) { continue; }
                 Check($"撤離：{bot.Name} 有人命層的潛水裝租約或正在走", LifeLease(bot) || RunObjective(bot), Storage.HullName(bot.CurrentHull));

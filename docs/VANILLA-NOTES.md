@@ -650,6 +650,32 @@ Checked against 1.15.40.0 (the decompiled DedicatedServer and the official sourc
   outside a hull costs extra on top. The delegate is per finder, so a penalty written for one bot's walking (CWP's
   stay-inside barrier) also applies when that bot is used only to measure a route.
 
+## Pause menu, settings sync, pressure, doors and power (2.22.3)
+
+Read in the official source at v1.15.40.0 and the LuaCs 1.0.125 build (see `docs/REFERENCES.md` R22–R35); none of it has
+been seen in the game yet.
+
+- **The pause menu is built anew on every open.** `GUI.TogglePauseMenu()` returns early on the main menu and while
+  `PreventPauseMenuToggle` is set (a postfix still runs, so a button must be added once per menu instance); child 0 of
+  `PauseMenu` is the background blocker, child 1 the frame whose first `GUILayoutGroup` holds the buttons; after adding
+  them vanilla normalises their text and recomputes the frame's height. `CreateButton` sets `PauseMenuOpen = false`
+  without calling `TogglePauseMenu`.
+- **LuaCs networking**: `Receive(id, callback)` stores `netReceives[id] = callback`, so binding the same id again replaces
+  the handler instead of adding one; a handler's exception is caught by `HandleNetMessage`; on the server the sender is
+  looked up in `ConnectedClients`, so it is never null.
+- **The owner.** `GameServer.OwnerConnection` is the connection of the player who started a listen server; a dedicated
+  server has none (CWP's settings are then read-only for every client). `GameClient.IsServerOwner` is the client's view.
+- **Pressure.** A room crushes when it is full and its `LethalPressure` reaches the threshold; an unprotected character's
+  `PressureTimer` then rises and kills after `PressureKillDelay`. `IsProtectedFromPressure` covers a sealed suit.
+- **`Door.lastUser` is set only by `ToggleState` and the "toggle" input of `ReceiveSignal`.** "set_state" (many subs'
+  panels, motion sensors) changes the door without touching it, so the last user can be stale. A closing door pushes
+  whoever stands in the doorway (`PushCharactersAway`).
+- **Power.** A grid is rebuilt with a new random id (`PropagateGrid`), so a grid id is no version. A dead or tripped item
+  is left out of every grid (`ValidPowerConnection`: condition above 0, `CanTransfer`), so the first broken junction box
+  on the way to a source is only found by walking the wires (`Connection.Recipients`). A relay's output always reports
+  itself as a source; a battery's output is a source only while it has charge. `GridInfo.Load` and `GridInfo.Power` give
+  the overload.
+
 ## Server
 
 - **When no player is alive and nobody can respawn, the round ends after 120 seconds.** An empty server counts as well.

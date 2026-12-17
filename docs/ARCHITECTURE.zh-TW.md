@@ -274,7 +274,7 @@ WorldState.Refresh（每秒一次）→ Refreshed：DamageControl、SealGuard、
   還要它時不撤（拾回撿起之後、換彈箱預留了箱子之後）。功能只聽到 `Granted` 和 `Ended`。
 - **成本模型**（`Domain/Scheduling/Value.cs`，純規則）：一格（bot，工作）值 `Gain = S·q·(P(τ) − P(τ+H))` 條命，減去去的人的風險 `R`、
   離開的崗位 `O`、用掉的庫存 `C` 和 `κ·τ`。`P` 是對著工作時鐘的線性成功率；「晚一點」從這件工作最快的人算起，所以已經在現場的人
-  不會比遠處的人便宜。每條命一樣重（玩家＝bot）。每一項都是估計，程式裡標 APPROX（`// APPROX:`），A1–A14：
+  不會比遠處的人便宜。每條命一樣重（玩家＝bot）。每一項都是估計，程式裡標 APPROX（`// APPROX:`），A1–A18：
   - A1 成功率斜坡 `P(τ)`：直線，加上餘裕；
   - A2 發布者沒說明的工作種類用的預設利害（`Stakes.Default`）；
   - A3 沉船分攤（下沉、壓壞）和裝置的命（依威脅的 `DeviceLives*`）；
@@ -288,7 +288,11 @@ WorldState.Refresh（每秒一次）→ Refreshed：DamageControl、SealGuard、
   - A11 敵船上「能開火的砲塔」（有電、有人操作，或 `silentafter` 秒內開過火）；
   - A12 能打的敵人用伺服器的真實狀態（倒下的可能醒來）；
   - A13 登艦的利害（玩家的命放在人命層，加上損失的機率）；
-  - A14 瞄準敵方砲塔的座（打中會損壞砲塔、可能傷到操作的人，不保證打死）。
+  - A14 瞄準敵方砲塔的座（打中會損壞砲塔、可能傷到操作的人，不保證打死）；
+  - A15（2.22.3）關門工作的船層利害：`FloodSpreadShare` .05 × 乾燥那邊的人數，加上那邊設備的命；
+  - A16（2.22.3）走出去的時間再加 `evacmargin` 15 秒，以及撤離的保持帶（高出 10 秒、持續 3 秒）；
+  - A17（2.22.3）D3 邊界門周圍 300 像素，玩家碰門算 10 秒；
+  - A18（2.22.3）負載超過電網供電 1.02 倍算過載；供電不到 1 kW 算電源停了。
 - **風險上限**（`Risk.WithinCap`）：人命和船的工作最多 `min(20%, ½·可救的命)`，但不低於財產的 1%；財產和拾回 1%；已經沒救的不冒險。
   路上的風險連續 2 秒超過上限的 1.25 倍，執行器和 `Boarding.Watch` 就中止；`FailMemory` 讓那個 bot 30 秒內不再接這件事。
 - **分層精確求解**（`ClearingHouse.Layers`）：人命、船、其他，依序在上一層剩下的人裡各做一次匈牙利指派；任期和換手上限維持穩定，
@@ -315,6 +319,45 @@ WorldState.Refresh（每秒一次）→ Refreshed：DamageControl、SealGuard、
   修正只在記憶體裡、只修違反那個 mod 自己宣告意圖的明確缺陷，每項都寫紀錄、可關；每個轉接器載入時一條 `[CWP 整合]`。
 - **補丁**：124 → 98 個，原版方法 94 → 87 個（刪掉 M1/M2、M3 改成策略掛點、M4 合併同一方法的補丁）。重播工具 `tools/replay`
   用同一份 Domain 程式重算錄下的求解。
+
+## 設定視窗、撤離和保乾（2.22.3）
+
+開關：`<RuntimeFixes settingsmenu>`、`<ShipFixes evacuate evacmargin pressuredoors doorhorizon starvedwhy brokenlink>` 和根元素
+`enabled`；`cwp_board legacy` 關掉 ShipFixes 的那幾個，設定視窗照開。
+
+- **玩家端程式。** CWP 第一份遊戲本體（玩家端）程式是設定視窗（`App/Settings`：`SettingsMenu`、`SettingsWindow`、`SettingsClient`）。
+  每個檔案整個包在 `Shared` 裡的 `#if CLIENT`，專用伺服器的編譯完全沒有它，沒裝 CWP 的玩家也碰不到；lint R28 不讓 GUI 型別出現在其他
+  檔案。`tools/inspect` 把原始碼解析兩次（SERVER、CLIENT）：只在一邊找到的補丁在 `tools/patchlist.txt` 標 `[client]` 或 `[server]`，
+  只對那一邊的遊戲檢查；兩邊的結構都檢查；`docs/MODULES.md` 也列出只在玩家端的類別。**各邊的補丁數：** 專用伺服器 98 個，遊戲本體
+  99 個（`GUI.TogglePauseMenu` 的後置補丁，模組「設定選單」）。
+- **唯一的寫入者。** `Foundation/Configuration/SettingsService` 是房主 `settings.xml` 唯一的寫入者（主控台 `cwp_config`、伺服器同步、
+  單人遊戲的視窗），共用一個版本號。每次寫入都帶著它根據的版本，過期的拒絕。改回出廠值就拿掉覆蓋；沒有改變的寫入不動檔案；讀不懂的
+  檔案絕不覆寫。預設組合（`Presets/*.xml`）先拿掉結構描述列出的屬性，再蓋上預設組合，舊檔存成 `settings.prev.xml`（檔案沒變、或原本
+  就是沒改過的預設組合時不存）。檔案的寫入全部經過 `UserSettingsFile`（原子寫入、UTF-8）。`Schema` 和 `SchemaLayout` 描述每一項設定
+  （型別、範圍、字詞、分頁、種類、何時生效）；`SettingsService.State` 照讀取者讀的方式算出值給視窗。
+- **設定的網路格式**（`SettingsWire`；伺服器端 `Foundation/Compatibility/Compat.Settings`，玩家端 `App/Settings/SettingsClient`），
+  經 LuaCs 網路（反射，R31）：`cwp.cfg.get`（玩家→伺服器：結構描述和模組版本）、`cwp.cfg.state`（伺服器→玩家：每頁最多 12 000 位元組；
+  第一次或版本不同送完整列，之後送精簡列）、`cwp.cfg.set`（玩家→伺服器：根據的版本、apply｜reset｜preset、參數、請求編號、修改）、
+  `cwp.cfg.result`（伺服器→送出的人：成功與否、版本、請求編號、結果代碼、數量、參數、繁中行、被拒絕的鍵和原因）。標頭用 `|` 分隔，
+  欄位 U+001F，列 U+001E。伺服器回答每一次讀取（每個玩家每秒一次；太早的等那一秒過了再回答），只接受自己開房的房主送來的寫入
+  （`SettingsAccess`；專用伺服器沒有房主，只能看），有改變就把新版本送給所有訂閱的人。視窗用結果代碼以玩家的語言顯示
+  （`SettingsWindow.Verdict`），繁中行寫在紀錄。伺服器自己的 `settingsmenu` 只在啟動時讀一次（關著就回 `reason=disabled`）。
+- **總開關**（`CrewWorkPrioritiesPlugin.RoundGate`，權威端每回合開始時）：`enabled="false"` 時拿掉 CWP 所有補丁（`UnpatchSelf`），
+  拿掉 bot 身上 CWP 的目標，只重新掛上標了 `KeepWhenDisabled` 的模組：設定選單（才能再打開 CWP）和相容修正（其他模組的定義）。
+  `Config.Enabled` 一直是 false，直到之後某個回合開始時重新掛上補丁，所以 Lua 掛鉤的入口（聊天請求）不會收下修補沒掛上的回合永遠
+  不會執行的工作。載入時綁好的 Integrations 仍掛著但不動作。停用時 `Bindings` 和 `cwp_compat` 會註明補丁已拿掉。
+- **撤離**（`Logistics/DivingGear/SuitRun.Evac`）：每秒在潛水衣計畫之後，沒穿潛水衣的 bot 在它房間船員知道的「離致命水壓的時間」
+  小於「走出去的時間 + `evacmargin`」（或已經在受水壓）時該撤。該撤的 bot 釘住的 SuitUp 工作帶人命層的利害（`DivingGear.Board`），
+  除了它自己需要的以外，其他租約都以 Preempted 撤離 放掉，用逃生優先度去做。玩家的命令讓它留著（只問一次）。撤離會持續到 bot 走出
+  房間、房間不再會變成致命，或餘裕高出 margin 10 秒並持續 3 秒（A16）。回合行數的是人。
+- **保乾**（`DamageControl/Pressure/PressureDoors`）：每秒算出淹水的一整區（`doorhorizon` 秒內會變成致命、由開著的通道連起來的房間）、
+  通往乾燥房間的邊界門、裡面的人（沒保護、活著，清醒與否都算）、在某人路上的門（潛水衣計畫的路線、租約快取的路線）和 D3 的門（玩家
+  在那一區、在 300 像素內，或 10 秒內碰過那扇門）。沒人的一區其餘的門變成船層的工作板工作（`WorkKey(Job, door, ErrandSource.PressureDoor)`，
+  利害 A15），給外面、走到開關不必穿過那一區的 bot；門口有人站著時不派。由 `AIObjectiveCloseDoor` 去做，有人走進門口或玩家靠近的那一格
+  就停。`DoorControl` 的淹水規則不碰有人那一區的每一扇門和被保持開著的門；船員關上又被打開的門，玩家（或不知道是誰的「set_state」）
+  打開的 45 秒內不再關，bot 打開的 5 秒後再關。
+- **缺電**（`DamageControl/Assessment/DamageControl.Starved*`）：開著、電壓低於最低值的重要設備，從它所在的電網和沿電線走到第一個卡住的
+  東西，給一個原因：沒電源、電源停了、過載（A18）、斷線、繼電器開著、不明。原因持續 2 秒才說，回合開始的 10 秒內不說。只診斷。
 
 ## 下層呼叫上層
 

@@ -16,7 +16,7 @@
   <cwpmenu.discard>放弃修改</cwpmenu.discard>
   <cwpmenu.discardnote>未应用的修改在关闭时会丢掉</cwpmenu.discardnote>
   <cwpmenu.resetall>全部重置</cwpmenu.resetall>
-  <cwpmenu.resetall.confirm>所有设置都回到出厂值（settings.xml 里的职业、角色等列表不动）。确定吗？</cwpmenu.resetall.confirm>
+  <cwpmenu.resetall.confirm>所有设置都回到出厂值（settings.xml 里的职业、角色等列表不动；当前的文件存成 settings.prev.xml，可以用「上一份」换回来）。确定吗？</cwpmenu.resetall.confirm>
   <cwpmenu.resetone>改回出厂值（按「应用」后生效）</cwpmenu.resetone>
   <cwpmenu.retry>重试</cwpmenu.retry>
   <cwpmenu.close>关闭</cwpmenu.close>
@@ -31,8 +31,8 @@
   <cwpmenu.preset.balanced>平衡</cwpmenu.preset.balanced>
   <cwpmenu.preset.autonomy>全自动</cwpmenu.preset.autonomy>
   <cwpmenu.preset.prev>上一份</cwpmenu.preset.prev>
-  <cwpmenu.preset.confirm>应用「[name]」会取代当前的设置，旧文件保留在 settings.prev.xml。[what]</cwpmenu.preset.confirm>
-  <cwpmenu.vanilla.what>下一回合起 CWP 不挂任何补丁；载入时的物品修正要重开游戏才会消失。</cwpmenu.vanilla.what>
+  <cwpmenu.preset.confirm>应用「[name]」会取代当前的设置，旧文件保留在 settings.prev.xml（当前是没改过的预设组合时，保留原来的上一份）。[what]</cwpmenu.preset.confirm>
+  <cwpmenu.vanilla.what>下一回合起 CWP 的行为补丁全部拿掉，bot 照原版；其他模组的物品定义修正照常，其他模组的转接仍挂着但不动作（重开游戏才完全消失）。</cwpmenu.vanilla.what>
   <cwpmenu.balanced.what>CWP 的出厂设置。</cwpmenu.balanced.what>
   <cwpmenu.autonomy.what>平衡，再加上：清空敌船后去搬物资、听到怪物警报会换装。</cwpmenu.autonomy.what>
   <cwpmenu.prev.what>换回上一份设置文件；当前的这份会变成上一份。</cwpmenu.prev.what>
@@ -55,4 +55,36 @@
   <cwpmenu.rejected>没有应用：[list]</cwpmenu.rejected>
   <cwpmenu.sendfail>发不出去：[why]</cwpmenu.sendfail>
   <cwpmenu.noresult>服务器没有回复这次应用（可能没装 CWP 2.22.3 以上）</cwpmenu.noresult>
+  <!-- 2.22.3 review (client-1): results, refused-key reasons and bind failures in the player's language. -->
+  <cwpmenu.result.changed>改了 [n] 项设置。</cwpmenu.result.changed>
+  <cwpmenu.result.nochange>没有改变（和现在一样）。</cwpmenu.result.nochange>
+  <cwpmenu.result.reset>[n] 项设置回到出厂值。</cwpmenu.result.reset>
+  <cwpmenu.result.preset>已应用预设组合「[name]」（改了 [n] 项）。</cwpmenu.result.preset>
+  <cwpmenu.result.prev>已换回上一份设置（改了 [n] 项）。</cwpmenu.result.prev>
+  <cwpmenu.result.notowner>只有房主可以修改设置。</cwpmenu.result.notowner>
+  <cwpmenu.result.malformed>服务器看不懂这个请求（你和服务器的 CWP 版本不同？）</cwpmenu.result.malformed>
+  <cwpmenu.result.badfile>settings.xml 读不懂，没有写入；先修好或删掉它。</cwpmenu.result.badfile>
+  <cwpmenu.result.nothing>没有应用任何设置。</cwpmenu.result.nothing>
+  <cwpmenu.result.nofile>还没有用户设置文件，没有东西要还原。</cwpmenu.result.nofile>
+  <cwpmenu.result.noreset>用户设置里没有要还原的项目。</cwpmenu.result.noreset>
+  <cwpmenu.result.prevfail>没有能换回的上一份设置（settings.prev.xml 不存在或读不懂）。</cwpmenu.result.prevfail>
+  <cwpmenu.result.badpreset>不认得预设组合「[name]」。</cwpmenu.result.badpreset>
+  <cwpmenu.result.presetmissing>读不到预设组合文件 Presets/[name].xml（模组文件不完整？）</cwpmenu.result.presetmissing>
+  <cwpmenu.result.saved>旧文件存为 settings.prev.xml。</cwpmenu.result.saved>
+  <cwpmenu.result.reloadfail>重新载入失败：旧设置照用（原因在控制台）。</cwpmenu.result.reloadfail>
+  <cwpmenu.result.fileoff>priorities.xml 设了 usersettings="false"：settings.xml 现在不会被读取。</cwpmenu.result.fileoff>
+  <cwpmenu.why.control>不能有控制字符</cwpmenu.why.control>
+  <cwpmenu.why.bool>要是 true 或 false</cwpmenu.why.bool>
+  <cwpmenu.why.number>要是数字</cwpmenu.why.number>
+  <cwpmenu.why.range>超出 [range]</cwpmenu.why.range>
+  <cwpmenu.why.choice>可用：[list]</cwpmenu.why.choice>
+  <cwpmenu.why.words>不认得：[list]</cwpmenu.why.words>
+  <cwpmenu.why.unknown>不认得这个设置</cwpmenu.why.unknown>
+  <cwpmenu.why.shippedonly>只从模组附带的 priorities.xml 读取</cwpmenu.why.shippedonly>
+  <cwpmenu.bind.noclient>没有连接</cwpmenu.bind.noclient>
+  <cwpmenu.bind.nonetworking>LuaCs 没有网络服务</cwpmenu.bind.nonetworking>
+  <cwpmenu.bind.noreceive>LuaCs 的网络服务找不到接收消息的方法</cwpmenu.bind.noreceive>
+  <cwpmenu.bind.nostart>LuaCs 的网络服务找不到建立消息的方法</cwpmenu.bind.nostart>
+  <cwpmenu.bind.nosend>LuaCs 的网络服务找不到发送消息的方法</cwpmenu.bind.nosend>
+  <cwpmenu.bind.exception>绑定时出错：[why]</cwpmenu.bind.exception>
 </infotexts>

@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 原版（2.22.3 預設組合）：下一回合起 CWP 不掛任何修補，船員就是原版船員（設定選單的按鈕留著，方便改回來）。
-     載入時的物品修正（ContentFixes）要重開遊戲才會消失。套用時舊的 settings.xml 留成 settings.prev.xml。 -->
+<!-- 原版（2.22.3 預設組合）：下一回合起 CWP 的行為修補全部拿掉，船員就是原版船員（設定選單的按鈕留著，方便改回來）。
+     其他模組的物品定義修正（相容修正，ContentFixes）照常；其他模組的轉接（Integrations）仍掛著但不動作，重開遊戲才完全消失。
+     套用時舊的 settings.xml 留成 settings.prev.xml（已經是沒改過的同一個預設組合時不覆蓋）。 -->
 <CrewWorkPriorities enabled="false" />

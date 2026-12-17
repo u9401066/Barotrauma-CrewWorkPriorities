@@ -113,9 +113,10 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 2.22.3 C0 (§3.7): the master gate, first at every round start on the authority. The settings are looked at now
         /// (the heartbeat that polls them may be off); enabled="false" while patched: every CWP patch off, this assembly's
-        /// objectives off the bots, then only the modules that keep their patches when disabled (the settings menu) patched
-        /// again; enabled="true" after the gate took them off: every other module patched again. Lua hooks (consoles, round
-        /// start) stay either way. Not covered (said in the preset's confirm): load-time content fixes and Integrations bindings.
+        /// objectives off the bots, then only the modules that keep their patches when disabled (the settings menu, the content
+        /// fixes) patched again; enabled="true" after the gate took them off: every other module patched again. Lua hooks
+        /// (consoles, round start) stay either way. Not covered (said in the preset's confirm): the content fixes (kept) and
+        /// the Integrations bindings (idle).
         /// </summary>
         private void RoundGate()
         {
@@ -123,17 +124,23 @@ namespace CrewWorkPriorities
             {
                 if (!Config.IsAuthority || harmony == null) { return; }
                 Config.PollForChanges(force: true);
-                if (!Config.Enabled && !unpatchedByGate)
+                // 2.22.3 review (settings-5): the file's value decides; Config.Enabled is held false while gated, so the
+                // Lua-hook entry points (requests, consoles) take no work that the unpatched heartbeat would never run.
+                if (!Config.EnabledInFile && !unpatchedByGate)
                 {
+                    Config.HeldOff = true;
+                    Config.Enabled = false;
                     harmony.UnpatchSelf();
                     RemoveOurObjectives();
                     unpatchedByGate = true;
                     Modules.Gated = true;
                     Modules.PatchAll(harmony, m => m.KeepWhenDisabled);
-                    Log.Key(LogArea.Safety, "[CWP 設定] CWP 已停用：本回合不掛任何修補（保留設定選單）", Color.Orange);
+                    Log.Key(LogArea.Safety, "[CWP 設定] CWP 已停用：本回合不掛 CWP 的行為修補（保留設定選單和相容修正）", Color.Orange);
                 }
-                else if (Config.Enabled && unpatchedByGate)
+                else if (Config.EnabledInFile && unpatchedByGate)
                 {
+                    Config.HeldOff = false;
+                    Config.Enabled = true;
                     int n = Modules.PatchAll(harmony, m => !m.KeepWhenDisabled);
                     unpatchedByGate = false;
                     Modules.Gated = false;

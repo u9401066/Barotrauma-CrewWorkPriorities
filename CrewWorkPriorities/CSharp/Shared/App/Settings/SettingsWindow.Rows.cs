@@ -188,6 +188,10 @@ namespace CrewWorkPriorities
             float v = Parse(value);
             if (float.IsNaN(v)) { v = Parse(row.Shipped); }
             if (float.IsNaN(v)) { v = float.IsNaN(row.Min) ? 0f : row.Min; }
+            // 2.22.3 review (experience-7): a count or seconds stored as a float (Fixes numbers: whole bounds 3 or more apart and
+            // a whole shipped value, as boardhands 1–4) steps by whole numbers; a typed fraction is still shown.
+            bool counts = !whole && IsWhole(row.Min) && IsWhole(row.Max) && IsWhole(Parse(row.Shipped)) && row.Max - row.Min >= 3f;
+            if (counts) { step = Math.Max(1f, step); }
             int decimals = whole ? 0 : Math.Max(DecimalsOf(step), DecimalsOf(v));
             var input = new GUINumberInput(rect, whole ? NumberType.Int : NumberType.Float) { ValueStep = whole ? Math.Max(1f, (float)Math.Round(step)) : step };
             if (whole)
@@ -216,6 +220,9 @@ namespace CrewWorkPriorities
             double m = raw / power;
             return (float)((m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * power);
         }
+
+        /// <summary>A bound or value that is a whole number (NaN: no).</summary>
+        private static bool IsWhole(float f) => !float.IsNaN(f) && !float.IsInfinity(f) && Math.Abs(f - Math.Round(f)) < 0.0001;
 
         /// <summary>The decimals a number needs to be shown exactly (0 to 4).</summary>
         private static int DecimalsOf(float f)

@@ -3,7 +3,7 @@
 // (DivingGear.Board); the run itself stays the suit run's (a suit, else a room to wait in, at EscapePriority through Urgent).
 // A player's order holds the bot (one question to the player). <ShipFixes evacuate>, <ShipFixes evacmargin>; off: 2.22.2.
 // Ref R26: Character.cs (pressure damage :3884-3918, PressureTimer :1290), Hull.cs (LethalPressure :277) @ v1.15.40.0.
-// Ref K3-A: AIObjectiveManager.cs (CurrentOrders :79, CurrentOrder :83, ForcedOrder :95), Order.cs (OrderGiver :534,
+// Ref R34: AIObjectiveManager.cs (CurrentOrders :79, CurrentOrder :83, ForcedOrder :95), Order.cs (OrderGiver :534,
 // IsDismissal :522), Character.cs (IsPlayer :175) @ v1.15.40.0: whose order a bot is on.
 using Barotrauma;
 using Microsoft.Xna.Framework;
@@ -47,21 +47,46 @@ namespace CrewWorkPriorities
             public bool Late;
             /// <summary>The player's order was counted for this episode.</summary>
             public bool Held;
+            /// <summary>Since when the bot, still in its room, has had slack above margin + band (NaN: not now; review, pressure-2).</summary>
+            public double ClearSince = double.NaN;
         }
+
+        /// <summary>
+        /// APPROX A16 (2.22.3 review, pressure-2 / experience-4): an episode started stays while the bot is still in its room
+        /// and the room turns deadly, until its slack has stayed this many seconds above evacmargin for <see cref="EvacHold"/>:
+        /// the clock moves by a few seconds with pumps, doors and the inflow's sample, and the bot must not turn back and forth.
+        /// </summary>
+        private const float EvacBand = 10f;
+        /// <summary>APPROX A16: seconds the slack must stay above margin + band before an episode in the room ends.</summary>
+        private const double EvacHold = 3.0;
 
         /// <summary>The bots due to evacuate now.</summary>
         private static readonly Dictionary<Character, Evac> evacs = new Dictionary<Character, Evac>();
         /// <summary>The (bot, room, ordered) lines said once each this round.</summary>
         private static readonly HashSet<(Character, Hull, bool)> evacTold = new HashSet<(Character, Hull, bool)>();
-        /// <summary>The round's counts: sent, out in time, too late, held by a player's order.</summary>
-        private static int evacSent, evacInTime, evacTooLate, evacHeld;
+        /// <summary>The (bot, room, ordered) key lines written once each this round (later ones are detail lines; review, experience-4).</summary>
+        private static readonly HashSet<(Character, Hull, bool)> evacLogged = new HashSet<(Character, Hull, bool)>();
+        /// <summary>
+        /// The round's people (review, experience-4: people, not episodes): sent, out in time, too late (wins over in time),
+        /// the danger over before they had to move, held by a player's order.
+        /// </summary>
+        private static readonly HashSet<Character> evacSent = new HashSet<Character>(), evacInTime = new HashSet<Character>(),
+            evacTooLate = new HashSet<Character>(), evacCleared = new HashSet<Character>(), evacHeld = new HashSet<Character>();
 
         /// <summary>Round start: no episodes, no counts.</summary>
         private static void ResetEvac()
         {
             evacs.Clear();
             evacTold.Clear();
-            evacSent = evacInTime = evacTooLate = evacHeld = 0;
+            evacLogged.Clear();
+            foreach (var set in new[] { evacSent, evacInTime, evacTooLate, evacCleared, evacHeld }) { set.Clear(); }
+        }
+
+        /// <summary>A key line the first time for this (bot, room, ordered) this round, a detail line after.</summary>
+        private static void EvacLog(Character c, Hull room, bool ordered, string text, Color color)
+        {
+            if (evacLogged.Add((c, room, ordered))) { Log.Key(LogArea.Damage, text, color); }
+            else { Log.Detail(LogArea.Damage, text, color); }
         }
 
         /// <summary>The bot is due to evacuate this second (a player's order or a risky way included).</summary>
@@ -152,16 +177,37 @@ namespace CrewWorkPriorities
             return least;
         }
 
-        /// <summary>The bot's episode this second: started when it becomes due (with the player whose order holds it), ended when it no longer is.</summary>
-        private static Evac Episode(Character c, bool due, double now)
+        /// <summary>
+        /// The bot's episode this second: started when it becomes due (with the player whose order holds it); ended when it no
+        /// longer is and it is out of its room (moved: in time), its room no longer turns deadly, or its slack stayed above
+        /// evacmargin + <see cref="EvacBand"/> for <see cref="EvacHold"/> s (review, pressure-2: hysteresis).
+        /// </summary>
+        private static Evac Episode(Character c, bool due, float slack, double now)
         {
             evacs.TryGetValue(c, out var e);
             if (!due)
             {
-                if (e != null) { EvacOver(c, e, dead: false); }
-                return null;
+                if (e == null) { return null; }
+                var here = c.CurrentHull;
+                // Review (pressure-4): out of its room before the episode ends: that is what "in time" means.
+                if (here != e.Room) { e.Moved = true; }
+                bool keep = Fixes.Evacuate.On && here != null && here == e.Room && !float.IsInfinity(Lethal(here));
+                if (keep && slack >= Fixes.EvacMargin.Value + EvacBand)
+                {
+                    if (double.IsNaN(e.ClearSince)) { e.ClearSince = now; }
+                    keep = now - e.ClearSince < EvacHold;
+                }
+                else if (keep) { e.ClearSince = double.NaN; }
+                if (!keep)
+                {
+                    EvacOver(c, e, dead: false);
+                    return null;
+                }
+                e.Giver = PlayerOrder(c);
+                return e;
             }
             if (e == null) { evacs[c] = e = new Evac { Room = c.CurrentHull, Since = now }; }
+            e.ClearSince = double.NaN;
             e.Giver = PlayerOrder(c);
             return e;
         }
@@ -213,7 +259,7 @@ namespace CrewWorkPriorities
             if (e.Started && !e.Late && c.PressureTimer > 0f)
             {
                 e.Late = true;
-                evacTooLate++;
+                evacTooLate.Add(c);
                 Log.Key(LogArea.Damage, $"[CWP 撤離] {c.Name}：{Storage.HullName(c.CurrentHull)} 來不及（已經在受水壓，還沒到 {Storage.HullName(e.Dest)}）", Color.Red);
             }
         }
@@ -232,13 +278,13 @@ namespace CrewWorkPriorities
             return !Risk.WithinCap(WorkClass.Life, Risk.Combine(parts), 1f, Weights.Default, out why);
         }
 
-        /// <summary>A player's order holds the bot: counted once, logged, and the bot asks that player once per room.</summary>
+        /// <summary>A player's order holds the bot: counted once per bot, logged (a key line once per room), and the bot asks that player once per room.</summary>
         private static void Hold(Character c, Evac e)
         {
             e.Held = true;
-            evacHeld++;
+            evacHeld.Add(c);
             string room = Storage.HullName(e.Room), n = $"{Math.Max(0f, Lethal(e.Room)):0}";
-            Log.Key(LogArea.Damage, $"[CWP 撤離] {c.Name} 照玩家 {e.Giver.Name} 的命令留在 {room}（{LethalText(Lethal(e.Room))}）→ 只提醒", Color.Orange);
+            EvacLog(c, e.Room, true, $"[CWP 撤離] {c.Name} 照玩家 {e.Giver.Name} 的命令留在 {room}（{LethalText(Lethal(e.Room))}）→ 只提醒", Color.Orange);
             if (!evacTold.Add((c, e.Room, true))) { return; }
             string line = Lines.Get("ship.evac.ordered", "[player]，[room]大約 [n] 秒後水壓致命，我還在照你的命令做，要我撤嗎？", ("player", e.Giver.Name), ("room", room), ("n", n));
             Speech.Say(c, Talk.Alert, Topic.Diving, line, "cwpevacorder", $"evacorder:{c.ID}:{e.Room?.ID ?? 0}", Speech.LifeWarning, 60f);
@@ -252,7 +298,7 @@ namespace CrewWorkPriorities
         private static void Start(Character c, Evac e)
         {
             e.Started = true;
-            evacSent++;
+            evacSent.Add(c);
             var dropped = Leases.All(c).Where(l => l.Hold != LeaseHold.Pinned).ToList();
             if (dropped.Count > 0) { Leases.ReleaseWhere(l => l.Bot == c && l.Hold != LeaseHold.Pinned, LeaseEnd.Preempted, "撤離"); }
             string room = Storage.HullName(e.Room), dest = Storage.HullName(e.Dest);
@@ -260,24 +306,29 @@ namespace CrewWorkPriorities
             string why = c.PressureTimer > 0f || e.Room?.LethalPressure >= DeadlyPressure ? "已經是致命水壓"
                 : $"{LethalText(Lethal(e.Room))}（走出去 {e.WalkOut:0} 秒，餘裕 {e.Slack:0} < {Fixes.EvacMargin.Value:0}）";
             string replaced = dropped.Count > 0 ? $"，取代 {string.Join("、", dropped.Select(l => l.Label))}" : "";
-            Log.Key(LogArea.Damage, $"[CWP 撤離] {c.Name}：{room} {why} → {go}（人命 1{replaced}）", Color.Orange);
+            EvacLog(c, e.Room, false, $"[CWP 撤離] {c.Name}：{room} {why} → {go}（人命 1{replaced}）", Color.Orange);
             if (dropped.Count == 0 || !evacTold.Add((c, e.Room, false))) { return; }
             string line = Lines.Get("ship.evac.going", "[room]大約 [n] 秒後水壓致命，我先撤到[dest]！", ("room", room), ("n", $"{Math.Max(0f, Lethal(e.Room)):0}"), ("dest", dest));
             Speech.Say(c, Talk.Report, Topic.Diving, line, "cwpevacgo", $"evacgo:{c.ID}:{e.Room?.ID ?? 0}", new Stake(Layer.Ship, 1f, 1f, 0f), 60f);
         }
 
-        /// <summary>An episode ends (no longer due, out of the run, dead): sent and out → in time; dead before it was out → too late.</summary>
+        /// <summary>
+        /// An episode ends (no longer due, out of the run, dead): sent and out of its room (or suited) → in time; dead before
+        /// it was out → too late; still in its room alive and unsuited → the danger passed first.
+        /// </summary>
         private static void EvacOver(Character c, Evac e, bool dead)
         {
             evacs.Remove(c);
+            if (c.CurrentHull != e.Room) { e.Moved = true; }
             if (!e.Started || e.Giver != null || e.Risky || e.Late) { return; }
             if (dead)
             {
-                evacTooLate++;
+                evacTooLate.Add(c);
                 Log.Key(LogArea.Damage, $"[CWP 撤離] {c.Name}：{Storage.HullName(e.Room)} 來不及（撤離途中死亡）", Color.Red);
                 return;
             }
-            if (e.Moved || HumanAIController.HasDivingSuit(c, 0f, requireOxygenTank: false)) { evacInTime++; }
+            if (e.Moved || HumanAIController.HasDivingSuit(c, 0f, requireOxygenTank: false)) { evacInTime.Add(c); }
+            else { evacCleared.Add(c); }
         }
 
         /// <summary>The bot left the run (a suit on, dead, no longer managed or at home): its episode ends.</summary>
@@ -296,8 +347,17 @@ namespace CrewWorkPriorities
         internal static List<(Character Bot, Hull Room, Hull Dest, string NoDest, bool Ordered, bool Risky, bool Started, double Since, float DestLate)> Evacuations() =>
             evacs.Select(p => (p.Key, p.Value.Room, p.Value.Dest, p.Value.NoDest, p.Value.Giver != null, p.Value.Risky, p.Value.Started, p.Value.Since, p.Value.DestLate)).ToList();
 
-        /// <summary>The round's line ("撤離 N 人（及時 a、來不及 b、照命令留下 c）"); null when all are 0.</summary>
-        internal static string EvacRoundLine() =>
-            evacSent + evacHeld == 0 ? null : $"撤離 {evacSent} 人（及時 {evacInTime}、來不及 {evacTooLate}、照命令留下 {evacHeld}）";
+        /// <summary>
+        /// The round's line, in people ("撤離 N 人（及時 a、來不及 b、危險先解除 d）、照命令留下 c 人"; a person late once is late,
+        /// one still on the way is in none of the brackets); null when nobody was sent or held.
+        /// </summary>
+        internal static string EvacRoundLine()
+        {
+            if (evacSent.Count + evacHeld.Count == 0) { return null; }
+            int late = evacTooLate.Count(evacSent.Contains);
+            int inTime = evacInTime.Count(b => evacSent.Contains(b) && !evacTooLate.Contains(b));
+            int cleared = evacCleared.Count(b => evacSent.Contains(b) && !evacTooLate.Contains(b) && !evacInTime.Contains(b));
+            return $"撤離 {evacSent.Count} 人（及時 {inTime}、來不及 {late}、危險先解除 {cleared}）、照命令留下 {evacHeld.Count} 人";
+        }
     }
 }

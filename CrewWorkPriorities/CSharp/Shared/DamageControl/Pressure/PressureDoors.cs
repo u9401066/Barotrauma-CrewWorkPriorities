@@ -40,10 +40,17 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<Door, double> heldSince = new Dictionary<Door, double>();
         /// <summary>Open boundary doors of empty compartments nobody holds: the close jobs this second.</summary>
         private static readonly HashSet<Door> closeable = new HashSet<Door>();
+        /// <summary>
+        /// Every boundary door of a compartment someone is in this second, and one of them (2.22.3 review, pressure-7): not only
+        /// the doors on their way out; DoorControl's flood rule leaves all of them open.
+        /// </summary>
+        private static readonly Dictionary<Door, Character> occupied = new Dictionary<Door, Character>();
+        /// <summary>The doors held open this round (counted once each for the round line; 2.22.3 review, experience-10).</summary>
+        private static readonly HashSet<int> heldDoors = new HashSet<int>();
         /// <summary>Lines said once per state, with when each state was last seen.</summary>
         private static readonly Dictionary<(string, int, int), double> notes = new Dictionary<(string, int, int), double>();
-        /// <summary>The round's counts: doors closed by the jobs, D3 shouts (a player on the wet side), doors held open.</summary>
-        private static int closedCount, shoutCount, heldCount;
+        /// <summary>The round's counts: doors closed by the jobs, D3 shouts said (a player in the compartment).</summary>
+        private static int closedCount, shoutCount;
 
         /// <summary>Round start: no compartments, no holds, no jobs, no counts.</summary>
         private static void Reset()
@@ -55,7 +62,8 @@ namespace CrewWorkPriorities
             leasedDoors.Clear();
             aborted.Clear();
             heldSince.Clear();
-            closedCount = shoutCount = heldCount = 0;
+            heldDoors.Clear();
+            closedCount = shoutCount = 0;
         }
 
         /// <summary>The rules stopped (the switch off, damage control over): this second's sets and the holds' times emptied.</summary>
@@ -76,6 +84,7 @@ namespace CrewWorkPriorities
             held.Clear();
             d3.Clear();
             closeable.Clear();
+            occupied.Clear();
         }
 
         /// <summary>
@@ -97,9 +106,11 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The doors held open and those to close this second: every player in a compartment is shouted at (once a 30 s) and
-        /// noted; each boundary door held by someone's way out or a player (D3) is noted once; the rest of an empty
-        /// compartment's doors are closeable unless DoorControl has them (a job out, a wait after a reopening or a failure).
+        /// The doors held open and those to close this second: every player in a compartment room is shouted at (once a 30 s)
+        /// and noted; each boundary door held by someone's way out or a player (D3) is noted once; the rest of an empty
+        /// compartment's doors are closeable unless DoorControl has them (a job out, a wait after a reopening or a failure) or
+        /// someone other than its closer stands in the doorway (2.22.3 review, pressure-1: no job granted only to be stopped
+        /// by <see cref="StillClose(Door, Character)"/> the next frame, every second).
         /// </summary>
         private static void Decide(double now)
         {
@@ -108,17 +119,32 @@ namespace CrewWorkPriorities
             {
                 foreach (var who in comp.Occupants)
                 {
-                    if (who.IsPlayer) { WetPlayer(comp, who, now); }
+                    // 2.22.3 review (pressure-8): shouted at only when really in a room of the compartment.
+                    if (who.IsPlayer && who.CurrentHull != null && comp.Rooms.Contains(who.CurrentHull)) { WetPlayer(comp, who, now); }
                 }
                 foreach (var b in comp.Doors)
                 {
-                    if (held.TryGetValue(b.Door, out var by) && Note("held", b.Door.Item.ID, by.ID, now,
-                        $"[CWP 撤離] {Name(b)} 保持開著：{by.Name} 要從這裡出來")) { heldCount++; }
+                    if (comp.Occupants.Count > 0 && !occupied.ContainsKey(b.Door)) { occupied[b.Door] = comp.Occupants[0]; }
+                    if (held.TryGetValue(b.Door, out var by))
+                    {
+                        string way = by.CurrentHull != null && b.Of.Rooms.Contains(by.CurrentHull) ? "出來" : "經過";
+                        Note("held", b.Door.Item.ID, by.ID, now, $"[CWP 撤離] {Name(b)} 保持開著：{by.Name} 要從這裡{way}");
+                        heldDoors.Add(b.Door.Item.ID);
+                    }
                     if (d3.TryGetValue(b.Door, out var player) && !comp.Occupants.Contains(player))
                     {
                         Note("d3", b.Door.Item.ID, player.ID, now, $"[CWP 撤離] {Name(b)} 不關：玩家 {player.Name} 在那一區、門邊或剛動過這扇門");
                     }
                     if (comp.Occupants.Count > 0 || HoldsOpen(b.Door) || DoorControl.Assigned(b.Door) || DoorControl.Cooling(b.Door, now)) { continue; }
+                    var closer = leasedDoors.TryGetValue(b.Door, out var lease) ? lease.Lease.Bot : null;
+                    if (InDoorway(b.Door, closer) is Character standing)
+                    {
+                        if (Note("doorway", b.Door.Item.ID, standing.ID, now, null))
+                        {
+                            Log.Detail(LogArea.Damage, $"[CWP 撤離] {Name(b)} 先不關：{standing.Name} 站在門口");
+                        }
+                        continue;
+                    }
                     closeable.Add(b.Door);
                 }
             }
@@ -134,22 +160,41 @@ namespace CrewWorkPriorities
             bool fresh = !notes.TryGetValue(key, out double last) || now - last > NoteAgain;
             notes[key] = now;
             if (notes.Count > 512) { notes.Clear(); }
-            if (fresh) { Log.Key(LogArea.Damage, text, Microsoft.Xna.Framework.Color.Orange); }
+            if (fresh && text != null) { Log.Key(LogArea.Damage, text, Microsoft.Xna.Framework.Color.Orange); }
             return fresh;
+        }
+
+        /// <summary>Someone (any team, alive) other than <paramref name="closer"/> within <see cref="DoorwayRange"/> of the door; null: nobody.</summary>
+        private static Character InDoorway(Door door, Character closer)
+        {
+            foreach (var c in Character.CharacterList)
+            {
+                if (c == null || c == closer || c.Removed || c.IsDead || !c.Enabled) { continue; }
+                if (Near(c, door, DoorwayRange)) { return c; }
+            }
+            return null;
         }
 
         /// <summary>Someone's way out crosses this door, or a player is at it (D3): DoorControl's flood and fire rules leave it open.</summary>
         public static bool HoldsOpen(Door door) => door != null && (held.ContainsKey(door) || d3.ContainsKey(door));
 
+        /// <summary>
+        /// A boundary door of a compartment someone is in (2.22.3 review, pressure-7): DoorControl's flood rule neither closes
+        /// it nor keeps a job on it, even when it isn't on their way out (their next plan may take it).
+        /// </summary>
+        public static bool Occupied(Door door) => door != null && occupied.ContainsKey(door);
+
         /// <summary>Who holds the door open (for DoorControl's withdrawal line; "有人" when nobody is known).</summary>
         internal static string HolderOf(Door door) =>
-            door != null && held.TryGetValue(door, out var by) ? by.Name : door != null && d3.TryGetValue(door, out var player) ? $"玩家 {player.Name}" : "有人";
+            door == null ? "有人" : held.TryGetValue(door, out var by) ? by.Name : d3.TryGetValue(door, out var player) ? $"玩家 {player.Name}"
+            : occupied.TryGetValue(door, out var inside) ? inside.Name : "有人";
 
         /// <summary>
         /// The door is this module's now: held open, or (the board's jobs on) closeable or under a close lease. DoorControl's
         /// flood rule leaves it alone (one broker: the board; with the jobs off DoorControl's own rule still closes it).
         /// </summary>
-        internal static bool Handles(Door door) => door != null && (HoldsOpen(door) || (BoardJobs.On && (closeable.Contains(door) || leasedDoors.ContainsKey(door))));
+        internal static bool Handles(Door door) =>
+            door != null && (HoldsOpen(door) || Occupied(door) || (BoardJobs.On && (closeable.Contains(door) || leasedDoors.ContainsKey(door))));
 
         /// <summary>For the live check: the doors held open now (by someone's way out or by D3) for at least <paramref name="seconds"/> (a close under way stops within one).</summary>
         internal static List<Door> HeldDoors(double seconds)
@@ -167,8 +212,8 @@ namespace CrewWorkPriorities
         private static string Spoken(Boundary b) =>
             Lines.Get("ship.door.between", "[a]和[b]之間的門", ("a", Storage.HullName(b.Wet)), ("b", Storage.HullName(b.Dry)));
 
-        /// <summary>The round's line ("關門保乾 d（只喊 e、保持開著 f）"); null when nothing happened.</summary>
+        /// <summary>The round's line ("關門保乾 d（只喊 e 次、保持開著 f 扇門）"); null when nothing happened.</summary>
         public static string RoundLine() =>
-            closedCount + shoutCount + heldCount == 0 ? null : $"關門保乾 {closedCount}（只喊 {shoutCount}、保持開著 {heldCount}）";
+            closedCount + shoutCount + heldDoors.Count == 0 ? null : $"關門保乾 {closedCount}（只喊 {shoutCount} 次、保持開著 {heldDoors.Count} 扇門）";
     }
 }

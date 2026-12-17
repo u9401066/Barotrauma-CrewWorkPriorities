@@ -229,7 +229,7 @@
   <cwp.setting.runtimefixes.shiplines>Lines per minute, whole ship</cwp.setting.runtimefixes.shiplines>
   <cwp.setting.runtimefixes.eventhold>Event speaker hold (s)</cwp.setting.runtimefixes.eventhold>
   <cwp.setting.runtimefixes.settingsmenu>Settings window in pause menu</cwp.setting.runtimefixes.settingsmenu>
-  <cwp.setting.runtimefixes.settingsmenu.desc>The CWP Settings button in the pause menu on this machine. Takes effect at the next launch.</cwp.setting.runtimefixes.settingsmenu.desc>
+  <cwp.setting.runtimefixes.settingsmenu.desc>The CWP Settings button in the pause menu, and on a server the settings window for everyone who joins. Takes effect at the next launch of the game or server; cwp_config keeps working.</cwp.setting.runtimefixes.settingsmenu.desc>
   <cwp.setting.safetyfixes.modlist>Mod list check</cwp.setting.safetyfixes.modlist>
   <cwp.setting.safetyfixes.modlist.desc>The enabled mods are recorded; one missing since last time is said in red.</cwp.setting.safetyfixes.modlist.desc>
   <cwp.setting.safetyfixes.unknownitems>Items from missing mods</cwp.setting.safetyfixes.unknownitems>
@@ -289,7 +289,7 @@
   <cwp.setting.homefixes.deconbin>Deconstruct bin</cwp.setting.homefixes.deconbin>
   <cwp.setting.homefixes.deconbin.desc>What players put in the deconstruct bin (cwp_storage decon) goes to the deconstructor.</cwp.setting.homefixes.deconbin.desc>
   <cwp.setting.root.enabled>CWP on</cwp.setting.root.enabled>
-  <cwp.setting.root.enabled.desc>Turns the whole mod on. Off: from the next round no CWP patch is applied (the settings window stays).</cwp.setting.root.enabled.desc>
+  <cwp.setting.root.enabled.desc>The master switch of CWP. Off: from the next round none of CWP's behaviour patches are applied (the settings window and the content fixes stay; adapters for other mods stay bound but idle). On: from the next round.</cwp.setting.root.enabled.desc>
   <cwp.setting.root.disableunlisted>Turn off unlisted jobs</cwp.setting.root.disableunlisted>
   <cwp.setting.root.disableunlisted.desc>Vanilla jobs not listed in the priority list are turned off.</cwp.setting.root.disableunlisted.desc>
   <cwp.setting.root.toppriority>Top job priority</cwp.setting.root.toppriority>

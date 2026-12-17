@@ -171,7 +171,8 @@ namespace CrewWorkPriorities
             if (door?.Item == null || door.Item.Removed || !door.IsClosed) { return; }
             DoorControl.MarkShut(door);
             closedCount++;
-            if (bot == null || door.lastUser != bot) { return; }
+            // Review (pressure-6): a door shut through "set_state" keeps its old last user; the closer said it unless a player was at it.
+            if (bot == null || (door.lastUser != bot && (door.lastUser?.IsPlayer == true || DoorControl.PlayerAtControls(door) != null))) { return; }
             boundaries.TryGetValue(door, out var b);
             string wet = b != null ? Storage.HullName(b.Wet) : Storage.HullName(door.Item.CurrentHull);
             string dry = b != null ? Storage.HullName(b.Dry) : "";

@@ -16,7 +16,7 @@
   <cwpmenu.discard>Discard changes</cwpmenu.discard>
   <cwpmenu.discardnote>Unapplied changes are discarded when you close this</cwpmenu.discardnote>
   <cwpmenu.resetall>Reset all</cwpmenu.resetall>
-  <cwpmenu.resetall.confirm>Every setting goes back to its shipped value (the job, character and other lists in settings.xml stay). Are you sure?</cwpmenu.resetall.confirm>
+  <cwpmenu.resetall.confirm>Every setting goes back to its shipped value (the job, character and other lists in settings.xml stay; the current file is kept as settings.prev.xml, and "Previous" brings it back). Are you sure?</cwpmenu.resetall.confirm>
   <cwpmenu.resetone>Back to the shipped value (takes effect when you press Apply)</cwpmenu.resetone>
   <cwpmenu.retry>Retry</cwpmenu.retry>
   <cwpmenu.close>Close</cwpmenu.close>
@@ -31,8 +31,8 @@
   <cwpmenu.preset.balanced>Balanced</cwpmenu.preset.balanced>
   <cwpmenu.preset.autonomy>Full autonomy</cwpmenu.preset.autonomy>
   <cwpmenu.preset.prev>Previous</cwpmenu.preset.prev>
-  <cwpmenu.preset.confirm>Applying "[name]" replaces your current settings; the old file is kept as settings.prev.xml. [what]</cwpmenu.preset.confirm>
-  <cwpmenu.vanilla.what>From the next round CWP patches nothing; load-time item fixes stay until you restart the game.</cwpmenu.vanilla.what>
+  <cwpmenu.preset.confirm>Applying "[name]" replaces your current settings; the old file is kept as settings.prev.xml (when it is an unchanged preset, the earlier backup is kept instead). [what]</cwpmenu.preset.confirm>
+  <cwpmenu.vanilla.what>From the next round CWP's behaviour patches are all removed and the bots are vanilla bots; CWP's repairs of other mods' item definitions stay, and its adapters for other mods stay bound but idle (all of it goes only when you restart the game).</cwpmenu.vanilla.what>
   <cwpmenu.balanced.what>CWP's shipped settings.</cwpmenu.balanced.what>
   <cwpmenu.autonomy.what>Balanced, plus: salvage supplies from cleared enemy ships, and change into combat gear on a monster alarm.</cwpmenu.autonomy.what>
   <cwpmenu.prev.what>Swap back to the previous settings file; the current one becomes the previous one.</cwpmenu.prev.what>
@@ -55,4 +55,36 @@
   <cwpmenu.rejected>Not applied: [list]</cwpmenu.rejected>
   <cwpmenu.sendfail>Could not send: [why]</cwpmenu.sendfail>
   <cwpmenu.noresult>The server did not answer this apply (it may not run CWP 2.22.3 or later)</cwpmenu.noresult>
+  <!-- 2.22.3 review (client-1): results, refused-key reasons and bind failures in the player's language. -->
+  <cwpmenu.result.changed>Changed [n] settings.</cwpmenu.result.changed>
+  <cwpmenu.result.nochange>Nothing changed (same as now).</cwpmenu.result.nochange>
+  <cwpmenu.result.reset>[n] settings are back to their shipped values.</cwpmenu.result.reset>
+  <cwpmenu.result.preset>Applied the preset "[name]" ([n] changed).</cwpmenu.result.preset>
+  <cwpmenu.result.prev>Swapped back to the previous settings ([n] changed).</cwpmenu.result.prev>
+  <cwpmenu.result.notowner>Only the host can change settings.</cwpmenu.result.notowner>
+  <cwpmenu.result.malformed>The server could not read this request (do you and the server run different CWP versions?)</cwpmenu.result.malformed>
+  <cwpmenu.result.badfile>settings.xml could not be read, so nothing was written; fix or delete it first.</cwpmenu.result.badfile>
+  <cwpmenu.result.nothing>No setting was applied.</cwpmenu.result.nothing>
+  <cwpmenu.result.nofile>There is no user settings file yet, so there is nothing to reset.</cwpmenu.result.nofile>
+  <cwpmenu.result.noreset>Your settings file holds none of these settings.</cwpmenu.result.noreset>
+  <cwpmenu.result.prevfail>There are no previous settings to swap back to (settings.prev.xml is missing or unreadable).</cwpmenu.result.prevfail>
+  <cwpmenu.result.badpreset>Unknown preset "[name]".</cwpmenu.result.badpreset>
+  <cwpmenu.result.presetmissing>Could not read the preset file Presets/[name].xml (is the mod incomplete?)</cwpmenu.result.presetmissing>
+  <cwpmenu.result.saved>The old file was kept as settings.prev.xml.</cwpmenu.result.saved>
+  <cwpmenu.result.reloadfail>Reloading failed; the old settings stay in use (see the console).</cwpmenu.result.reloadfail>
+  <cwpmenu.result.fileoff>priorities.xml sets usersettings="false", so settings.xml is not read now.</cwpmenu.result.fileoff>
+  <cwpmenu.why.control>contains a control character</cwpmenu.why.control>
+  <cwpmenu.why.bool>must be true or false</cwpmenu.why.bool>
+  <cwpmenu.why.number>must be a number</cwpmenu.why.number>
+  <cwpmenu.why.range>outside [range]</cwpmenu.why.range>
+  <cwpmenu.why.choice>allowed: [list]</cwpmenu.why.choice>
+  <cwpmenu.why.words>unknown: [list]</cwpmenu.why.words>
+  <cwpmenu.why.unknown>unknown setting</cwpmenu.why.unknown>
+  <cwpmenu.why.shippedonly>read only from the priorities.xml the mod ships</cwpmenu.why.shippedonly>
+  <cwpmenu.bind.noclient>not connected</cwpmenu.bind.noclient>
+  <cwpmenu.bind.nonetworking>LuaCs has no networking service</cwpmenu.bind.nonetworking>
+  <cwpmenu.bind.noreceive>LuaCs networking has no method to receive messages</cwpmenu.bind.noreceive>
+  <cwpmenu.bind.nostart>LuaCs networking has no method to create messages</cwpmenu.bind.nostart>
+  <cwpmenu.bind.nosend>LuaCs networking has no method to send messages</cwpmenu.bind.nosend>
+  <cwpmenu.bind.exception>binding failed: [why]</cwpmenu.bind.exception>
 </infotexts>

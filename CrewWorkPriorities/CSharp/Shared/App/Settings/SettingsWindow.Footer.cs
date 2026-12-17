@@ -5,7 +5,10 @@
 // snapshot again; multiplayer sends the write to the server (SettingsClient) and waits for its result, then the server's new
 // state. A write's pending edits are cleared when it went through; edits made meanwhile stay. Whole file client only (R28).
 // Ref R24: GUIMessageBox.cs (DrawOnTop: drawn above the pause menu, as vanilla's own verification prompt), GUIDropDown.cs,
-// GUIButton.cs. Ref R32: Neurotrauma's menu (save / discard / reset at the bottom; idea only, no code copied).
+// GUIButton.cs. Ref R32: Neurotrauma's menu (save / discard / reset at the bottom; idea only, no code copied). Ref R33:
+// CoroutineManager.cs Invoke(Action, float) and StopCoroutines(CoroutineHandle) (the 5 s wait for a write's result).
+// 2.22.3 review: a result is worded in SettingsWindow.Verdict.cs (client-1); the vanilla preset's confirm names what stays
+// (other mods' item fixes, the integrations' bindings; settings-6, spec-9).
 using Barotrauma;
 using Microsoft.Xna.Framework;
 using System;
@@ -18,9 +21,6 @@ namespace CrewWorkPriorities
     /// <summary>The settings window's footer, presets, confirms and writes (2.22.3 §3.2, §3.4).</summary>
     internal static partial class SettingsWindow
     {
-        /// <summary>The longest result line the header shows (the rest is cut).</summary>
-        private const int LineCap = 300;
-
         /// <summary>One write sent to the server: its operation, argument and edits, and the pending edits it carries.</summary>
         private sealed class Op
         {
@@ -151,7 +151,7 @@ namespace CrewWorkPriorities
         /// <summary>What a preset does, in one line (the overview and the confirm).</summary>
         private static string PresetWhat(string name) => name switch
         {
-            "vanilla" => Text("cwpmenu.vanilla.what", "下一回合起 CWP 不掛任何修補；載入時的物品修正要重開遊戲才會消失。"),
+            "vanilla" => Text("cwpmenu.vanilla.what", "下一回合起 CWP 的行為修補全部拿掉，bot 照原版；其他模組的物品定義修正照常，其他模組的轉接仍掛著但不動作（重開遊戲才完全消失）。"),
             "balanced" => Text("cwpmenu.balanced.what", "CWP 的出廠設定。"),
             "autonomy" => Text("cwpmenu.autonomy.what", "平衡，再加上：清空敵船後去搬物資、聽到怪物警報會換裝。"),
             _ => Text("cwpmenu.prev.what", "換回上一份設定檔；目前的這份會變成上一份。"),
@@ -188,7 +188,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>全部重設: after a confirm, every setting goes back to its shipped value (lists of elements stay).</summary>
-        private static void ResetAll() => Confirm(Text("cwpmenu.resetall.confirm", "所有設定都回到出廠值（settings.xml 裡的職業、角色等清單不動）。確定嗎？"), () =>
+        private static void ResetAll() => Confirm(Text("cwpmenu.resetall.confirm", "所有設定都回到出廠值（settings.xml 裡的職業、角色等清單不動；目前的檔存成 settings.prev.xml，可以用「上一份」換回來）。確定嗎？"), () =>
         {
             var sent = new Dictionary<string, string>(pending, StringComparer.Ordinal);
             if (GameMain.NetworkMember == null)
@@ -205,7 +205,7 @@ namespace CrewWorkPriorities
         private static void AskPreset(string name)
         {
             string text = name == "prev" ? PresetWhat(name)
-                : Text("cwpmenu.preset.confirm", "套用「[name]」會取代目前的設定，舊檔留在 settings.prev.xml。[what]", ("name", PresetName(name)), ("what", PresetWhat(name)));
+                : Text("cwpmenu.preset.confirm", "套用「[name]」會取代目前的設定，舊檔留在 settings.prev.xml（目前是沒改過的預設組合時，保留原本的上一份）。[what]", ("name", PresetName(name)), ("what", PresetWhat(name)));
             Confirm(text, () =>
             {
                 var sent = new Dictionary<string, string>(pending, StringComparer.Ordinal);
@@ -277,7 +277,7 @@ namespace CrewWorkPriorities
             {
                 ops.Clear();
                 lastOk = false;
-                lastLine = Text("cwpmenu.sendfail", "送不出去：[why]", ("why", SettingsClient.BindError ?? "?"));
+                lastLine = Text("cwpmenu.sendfail", "送不出去：[why]", ("why", BindText()));
                 RefreshChrome();
                 return;
             }
@@ -359,24 +359,6 @@ namespace CrewWorkPriorities
             {
                 if (pending.TryGetValue(p.Key, out string now) && now == p.Value) { pending.Remove(p.Key); }
             }
-        }
-
-        /// <summary>A verdict as the header shows it: the stale line in the player's language, else the first line without its tag; then the refused keys.</summary>
-        private static string Describe(SettingsVerdict verdict)
-        {
-            string line = verdict.Line ?? "";
-            if (line == SettingsService.StaleLine) { line = Text("cwpmenu.stale", "設定剛被別人改過，已重新載入，請再套用一次"); }
-            else
-            {
-                line = line.Split('\n')[0].Trim();
-                if (line.StartsWith("[CWP 設定]", StringComparison.Ordinal)) { line = line.Substring("[CWP 設定]".Length).Trim(); }
-                if (line.Length == 0) { line = verdict.Ok ? Text("cwpmenu.done", "已套用。") : Text("cwpmenu.notdone", "沒有寫入。"); }
-            }
-            if (verdict.Rejected != null && verdict.Rejected.Count > 0)
-            {
-                line += "　" + Text("cwpmenu.rejected", "沒有套用：[list]", ("list", string.Join("、", verdict.Rejected.Select(r => $"{r.Key}（{r.Why}）"))));
-            }
-            return line.Length > LineCap ? line.Substring(0, LineCap) + "…" : line;
         }
     }
 }

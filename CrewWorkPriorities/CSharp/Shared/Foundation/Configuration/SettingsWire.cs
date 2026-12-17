@@ -5,7 +5,9 @@
 // split with a count). A decoder returns false for another Format, a malformed header or a row with the wrong field count;
 // its caller says so once. Short rows take type, range and layout from this side's schema (identical by Schema.Version) and the
 // shipped value from this side's priorities.xml (the same mod version ships the same file). EncodeGet/TryDecodeGet are
-// additions to §4.4 for the "get" header (K1's client and Compat.Settings share them).
+// additions to §4.4 for the "get" header (K1's client and Compat.Settings share them). 2.22.3 review (client-1): the result
+// header also carries the verdict's code, count and argument, and WhyCode reads a refused key's reason as a code, so the
+// window words every result in the player's language (the Traditional Chinese line stays for the log).
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -149,10 +151,14 @@ namespace CrewWorkPriorities
             return true;
         }
 
-        /// <summary>A write's result for its sender, with the refused keys as rows (the line is the header's last field, kept whole).</summary>
+        /// <summary>
+        /// A write's result for its sender, with the refused keys as rows (the line is the header's last field, kept whole):
+        /// "1|ok|rev|requestId|code|count|arg|line" (2.22.3 review, client-1: the code, count and argument the window words in
+        /// the player's language).
+        /// </summary>
         public static (string Header, string Body) EncodeResult(SettingsVerdict v, int requestId)
         {
-            string header = string.Join("|", FormatText, Bit(v.Ok), Int(v.Revision), Int(requestId), v.Line ?? "");
+            string header = string.Join("|", FormatText, Bit(v.Ok), Int(v.Revision), Int(requestId), Head(v.Code), Int(v.Count), Head(v.Arg), v.Line ?? "");
             string body = string.Join(Row.ToString(), (v.Rejected ?? Array.Empty<(string, string)>()).Select(r => Clean(r.Key) + Field + Clean(r.Why)));
             return (header, body);
         }
@@ -162,8 +168,9 @@ namespace CrewWorkPriorities
         {
             v = default;
             requestId = 0;
-            var h = header?.Split(new[] { '|' }, 5);
-            if (h == null || h.Length != 5 || h[0] != FormatText || !TryBit(h[1], out bool ok) || !TryInt(h[2], out int revision) || !TryInt(h[3], out int id)) { return false; }
+            var h = header?.Split(new[] { '|' }, 8);
+            if (h == null || h.Length != 8 || h[0] != FormatText || !TryBit(h[1], out bool ok) || !TryInt(h[2], out int revision) || !TryInt(h[3], out int id) ||
+                !TryInt(h[5], out int count)) { return false; }
             var rejected = new List<(string, string)>();
             if (!string.IsNullOrEmpty(body))
             {
@@ -175,8 +182,27 @@ namespace CrewWorkPriorities
                 }
             }
             requestId = id;
-            v = new SettingsVerdict(ok, revision, h[4], rejected);
+            v = new SettingsVerdict(ok, revision, h[7], rejected, h[4], count, h[6]);
             return true;
+        }
+
+        /// <summary>
+        /// 2.22.3 review (client-1): a refused key's reason (Schema.Validate's or SettingsService.Apply's Traditional Chinese
+        /// words) as a code and its argument, for the window's own text: control, bool, number, range ("5–60"), choice (the
+        /// words), words (the unknown ones and the list), unknown, shippedonly; ("", why) when it is none of them.
+        /// </summary>
+        public static (string Code, string Arg) WhyCode(string why)
+        {
+            why = why ?? "";
+            if (why == "不能有控制字元") { return ("control", ""); }
+            if (why == "要寫 true 或 false") { return ("bool", ""); }
+            if (why == "要寫數字") { return ("number", ""); }
+            if (why == "不認得") { return ("unknown", ""); }
+            if (why.StartsWith("只從模組附的", StringComparison.Ordinal)) { return ("shippedonly", ""); }
+            if (why.StartsWith("超出 ", StringComparison.Ordinal)) { return ("range", why.Substring(3)); }
+            if (why.StartsWith("可用 ", StringComparison.Ordinal)) { return ("choice", why.Substring(3)); }
+            if (why.StartsWith("不認得 ", StringComparison.Ordinal)) { return ("words", why.Substring(4)); }
+            return ("", why);
         }
 
         /// <summary>A full row: key, type, kind, tab, order, applies, shipped, value, min, max, choices (comma-joined), fromUser, words.</summary>

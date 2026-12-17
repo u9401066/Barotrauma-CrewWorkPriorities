@@ -119,7 +119,7 @@ namespace CrewWorkPriorities
                 int s = assigned[b];
                 // 2.22.3 (K3): due to evacuate (its room turns deadly within its walk out and evacmargin), judged on the plan it has.
                 bool due = DueNow(c, p, ways[b], out float slack, out float walkOut);
-                var e = Episode(c, due, now);
+                var e = Episode(c, due, slack, now);
                 bool evac = e != null && e.Giver == null && !e.Risky;
                 if (s >= 0) { Commit(c, p, suits[s], seconds[b, s], ways[b], suits, b, reasons, assigned, needy, now); }
                 else { Shelter(c, p, ways[b], suits, b, reasons, assigned, needy, evac); }

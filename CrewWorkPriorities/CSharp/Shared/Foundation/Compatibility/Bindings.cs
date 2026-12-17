@@ -162,10 +162,16 @@ namespace CrewWorkPriorities
         /// "[CWP 相容] 綁定 117/117（補丁 116/116、反射 1/1）": all of them and per kind; with failures "，紅 2". Also the answer of
         /// the hook cwp.alive the Lua sentinel asks at round start.
         /// </summary>
-        public static string Line() => $"[CWP 相容] 綁定 {Bound}/{all.Count}（{Kinds()}）{(Failed > 0 ? $"，紅 {Failed}" : "")}";
+        public static string Line() => $"[CWP 相容] 綁定 {Bound}/{all.Count}（{Kinds()}）{(Failed > 0 ? $"，紅 {Failed}" : "")}{GateNote()}";
 
         /// <summary>The round-start line's part ("相容 綁定 117/117"; with failures "（紅 2）").</summary>
-        public static string Short() => $"相容 綁定 {Bound}/{all.Count}{(Failed > 0 ? $"（紅 {Failed}）" : "")}";
+        public static string Short() => $"相容 綁定 {Bound}/{all.Count}{(Failed > 0 ? $"（紅 {Failed}）" : "")}{GateNote()}";
+
+        /// <summary>
+        /// "（本回合停用：修補已拿掉）" while the master gate holds the patches off (2.22.3 review, settings-7): the records still
+        /// say what bound at load, not what is patched now.
+        /// </summary>
+        private static string GateNote() => Modules.Gated ? "（本回合停用：修補已拿掉）" : "";
 
         /// <summary>cwp_status: the count per kind and the first failures by name.</summary>
         public static string Summary()

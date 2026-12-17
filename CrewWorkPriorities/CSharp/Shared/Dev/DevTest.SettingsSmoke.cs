@@ -88,7 +88,7 @@ namespace CrewWorkPriorities
             // cwp_board record turns its switch on and off without the settings (WorkBoard.SetRecording), cwp_trace the root's trace.
             foreach (var s in Fixes.All.Where(s => s != Fixes.Record)) { Same($"{s.Section.ToLowerInvariant()}.{s.Attr.ToLowerInvariant()}", Flag(s.Value)); }
             foreach (var n in Fixes.Numbers) { Same($"{n.Section.ToLowerInvariant()}.{n.Attr.ToLowerInvariant()}", Num(n.Value)); }
-            Same("enabled", Flag(Config.Enabled));
+            Same("enabled", Flag(Config.EnabledInFile));
             Same("disableunlisted", Flag(Config.DisableUnlisted));
             Same("toppriority", Num(Config.TopPriority));
             Same("step", Num(Config.Step));
@@ -125,8 +125,8 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Item 6: while the master gate holds the patches off, CWP's patched methods are the kept modules' (0 on a dedicated
-        /// server) and no lease is held; otherwise the count is the round start's.
+        /// Item 6: while the master gate holds the patches off, CWP's patched methods are the kept modules' (the settings menu on
+        /// a client, the content fixes everywhere) and no lease is held; otherwise the count is the round start's.
         /// </summary>
         private static void SettingsGateSmoke()
         {
@@ -135,7 +135,7 @@ namespace CrewWorkPriorities
             {
                 var kept = new HashSet<string>(Modules.All.Where(m => m.KeepWhenDisabled).Select(m => m.Name), StringComparer.Ordinal);
                 int expected = Bindings.All.Where(b => b.Kind == BindingKind.Patch && b.Ok && kept.Contains(b.Owner ?? "")).Select(b => b.Name).Distinct().Count();
-                Check("設定選單 停用時只留設定選單的修補、沒有租約", patched == expected && Leases.Count == 0, $"CWP 修補的方法 {patched}（應為 {expected}）、租約 {Leases.Count}");
+                Check("設定選單 停用時只留保留的修補（設定選單、相容修正）、沒有租約", patched == expected && Leases.Count == 0, $"CWP 修補的方法 {patched}（應為 {expected}）、租約 {Leases.Count}");
                 return;
             }
             if (Compat.PatchedAtRoundStart < 0) { return; }
@@ -177,10 +177,14 @@ namespace CrewWorkPriorities
             var (setHeader, setBody) = SettingsWire.EncodeSet(7, "apply", "", 42, edits);
             bool set = SettingsWire.TryDecodeSet(setHeader, setBody, out var req) && req.BaseRevision == 7 && req.RequestId == 42 && req.Op == "apply" &&
                 req.Edits.Count == 2 && req.Edits[0].Key == "shipfixes.evacmargin" && req.Edits[0].Value == "20" && req.Edits[1].Value == null;
-            var verdict = new SettingsVerdict(false, 5, "[CWP 設定] 拒絕 1 項：a|b\n第二行", new[] { ("shipfixes.evacmargin", "超出 5–60") });
+            // 2.22.3 review (client-1): the reason is the schema's own words for a real out-of-range value, and the code, count
+            // and argument the window words travel with it.
+            string outside = Schema.Find("ShipFixes", "evacmargin") is SettingInfo margin ? Schema.Validate(margin, "99", out _) : null;
+            var verdict = new SettingsVerdict(false, 5, "[CWP 設定] 拒絕 1 項：a|b\n第二行", new[] { ("shipfixes.evacmargin", outside ?? "") }, "nothing", 1, "x|y");
             var (resultHeader, resultBody) = SettingsWire.EncodeResult(verdict, 42);
             bool result = SettingsWire.TryDecodeResult(resultHeader, resultBody, out var v, out int id) && id == 42 && !v.Ok && v.Revision == 5 &&
-                v.Line == verdict.Line && v.Rejected.Count == 1 && v.Rejected[0].Key == "shipfixes.evacmargin" && v.Rejected[0].Why == "超出 5–60";
+                v.Line == verdict.Line && v.Code == "nothing" && v.Count == 1 && v.Rejected.Count == 1 && v.Rejected[0].Key == "shipfixes.evacmargin" &&
+                v.Rejected[0].Why == outside && SettingsWire.WhyCode(outside).Code == "range";
             var first = SettingsWire.EncodeState(snapshot, true)[0];
             bool refused = !SettingsWire.TryDecodeStatePage("2" + first.Header.Substring(1), first.Body, out _) &&
                 !SettingsWire.TryDecodeSet("1|x|apply||1", "", out _) && !SettingsWire.TryDecodeResult("1|1|5", "", out _, out _);

@@ -24,6 +24,22 @@ namespace CrewWorkPriorities
     internal static partial class DoorControl
     {
         private const double NoteEvery = 30.0;
+        /// <summary>A player this near a door (px) is taken to have worked it when its last user says nothing (D3's radius, APPROX A17).</summary>
+        private const float PlayerReach = 300f;
+        /// <summary>A player this near one of the door's buttons (px) is taken to have pressed it.</summary>
+        private const float ControlRange = 100f;
+        /// <summary>A bot's reopening of a door PressureDoors shut is a key line at most this often per door (s); otherwise a detail line.</summary>
+        private const double ReopenSayEvery = 60.0;
+
+        /// <summary>
+        /// The last user each crew-shut door had when it was shut (2.22.3 review, pressure-6): vanilla sets Door.lastUser only
+        /// on the "toggle" input, so a door worked through "set_state" (many subs' panels, motion sensors) leaves it unchanged.
+        /// </summary>
+        private static readonly Dictionary<Door, Character> shutBy = new Dictionary<Door, Character>();
+        /// <summary>The doors PressureDoors' board jobs shut (2.22.3 review, experience-5: only their bot reopenings are key lines).</summary>
+        private static readonly HashSet<Door> pressureShut = new HashSet<Door>();
+        /// <summary>When each pressure door's bot reopening was last a key line.</summary>
+        private static readonly Dictionary<Door, double> reopenSaid = new Dictionary<Door, double>();
 
         private static readonly Dictionary<(object, string), double> fireNotes = new Dictionary<(object, string), double>();
         /// <summary>Open boundary doors of contained fires with every button in the flames' reach, and since when (worked out afresh every pass).</summary>
@@ -61,29 +77,92 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// 2.22.3 (K3, SPEC §3.9 reopen rule): a door the crew shut (flood, fire or pressure) is open again. The fire rule first,
-        /// as before (<see cref="ReopenedFireDoor"/>); otherwise, with &lt;ShipFixes pressuredoors&gt; on, a bot's (or nobody
-        /// known's: a sensor, a wire) reopening is undone after the short wait, a player's is respected the 45 s. Off: false,
-        /// exactly 2.22.2 (45 s for all but the fire rule). <paramref name="byPlayer"/>: a player opened it last.
-        /// Ref R27: Door.cs lastUser :67, set by ToggleState :391 and ReceiveSignal :868 @ v1.15.40.0.
+        /// as before (<see cref="ReopenedFireDoor"/>); otherwise, with &lt;ShipFixes pressuredoors&gt; on, a bot's reopening is
+        /// undone after the short wait, a player's is respected the 45 s. Off: false, exactly 2.22.2 (45 s for all but the fire
+        /// rule). Review (pressure-6): when the last user is the one it had when shut (or none), the door was worked through
+        /// "set_state" or a wire: a player at the door or a button counts as the one who opened it, the same bot near the door
+        /// as that bot, anyone else as unknown, respected the 45 s (a sensor-wired door doesn't flap). Review (experience-5): a
+        /// bot's reopening is a key line only for a door PressureDoors shut, once a minute per door; a flood-rule door's is a
+        /// detail line under its own tag. <paramref name="byPlayer"/>: a player opened it.
+        /// Ref R27: Door.cs lastUser :67, set by ToggleState :391 and ReceiveSignal :868 ("toggle" only) @ v1.15.40.0.
         /// </summary>
         private static bool ReopenedShutDoor(Door door, out bool byPlayer)
         {
             var by = door.lastUser;
+            bool same = shutBy.TryGetValue(door, out var before) && before == by;
+            shutBy.Remove(door);
+            bool pressure = pressureShut.Remove(door);
             byPlayer = by != null && !by.IsBot;
             if (ReopenedFireDoor(door)) { return true; }
             if (!Fixes.PressureDoors.On || !Config.Enabled) { return false; }
-            string who = by == null ? "不知道是誰" : by.Name;
-            if (byPlayer)
+            string label = Doorways.Label(door);
+            if (by == null || same)
             {
-                Log.Detail(LogArea.Damage, $"[CWP 撤離] {Doorways.Label(door)} 關上後被玩家 {who} 打開 → {ReopenCooldown:0} 秒內不再關", Color.LightBlue);
+                var player = PlayerAtControls(door);
+                byPlayer = player != null;
+                bool botNear = player == null && by != null && by.IsBot && !by.Removed &&
+                    Vector2.DistanceSquared(by.WorldPosition, door.Item.WorldPosition) < PlayerReach * PlayerReach;
+                if (!botNear)
+                {
+                    string what = player != null ? $"玩家 {player.Name}（在門或開關旁）" : "不知道是誰（訊號線或感應器）";
+                    Log.Detail(LogArea.Damage, $"[CWP 撤離] {label} 關上後被打開：{what} → {ReopenCooldown:0} 秒內不再關", Color.LightBlue);
+                    return false;
+                }
+            }
+            else if (byPlayer)
+            {
+                Log.Detail(LogArea.Damage, $"[CWP 撤離] {label} 關上後被玩家 {by.Name} 打開 → {ReopenCooldown:0} 秒內不再關", Color.LightBlue);
                 return false;
             }
-            Log.Key(LogArea.Damage, $"[CWP 撤離] {Doorways.Label(door)} 關上後又被打開（{who}）→ {DroppedCooldown:0} 秒後再關", Color.Orange);
+            double now = Timing.TotalTime;
+            if (!pressure)
+            {
+                Log.Detail(LogArea.Damage, $"[CWP] 關門隔艙：{label} 關上後又被打開（{by.Name}）→ {DroppedCooldown:0} 秒後再關", Color.LightBlue);
+                return true;
+            }
+            string line = $"[CWP 撤離] {label} 關上後又被打開（{by.Name}）→ {DroppedCooldown:0} 秒後再關";
+            if (reopenSaid.TryGetValue(door, out double said) && now - said < ReopenSayEvery) { Log.Detail(LogArea.Damage, line, Color.Orange); }
+            else
+            {
+                reopenSaid[door] = now;
+                Log.Key(LogArea.Damage, line, Color.Orange);
+            }
             return true;
+        }
+
+        /// <summary>A door the crew shut: kept with its last user at that moment (<see cref="ReopenedShutDoor"/>).</summary>
+        private static void Shut(Door door)
+        {
+            shut.Add(door);
+            shutBy[door] = door.lastUser;
+        }
+
+        /// <summary>
+        /// A player at the door (within <see cref="PlayerReach"/>) or at one of its buttons (within <see cref="ControlRange"/>),
+        /// null: none. For a door whose last user says nothing (2.22.3 review, pressure-6).
+        /// </summary>
+        internal static Character PlayerAtControls(Door door)
+        {
+            if (door?.Item == null || door.Item.Removed) { return null; }
+            List<Item> buttons = null;
+            foreach (var c in Character.CharacterList)
+            {
+                if (c == null || c.Removed || c.IsDead || !c.IsPlayer) { continue; }
+                if (Vector2.DistanceSquared(c.WorldPosition, door.Item.WorldPosition) < PlayerReach * PlayerReach) { return c; }
+                buttons ??= Buttons(door);
+                foreach (var b in buttons)
+                {
+                    if (Vector2.DistanceSquared(c.WorldPosition, b.WorldPosition) < ControlRange * ControlRange) { return c; }
+                }
+            }
+            return null;
         }
 
         private static void ResetFire()
         {
+            shutBy.Clear();
+            pressureShut.Clear();
+            reopenSaid.Clear();
             fireNotes.Clear();
             doorsInFlames.Clear();
             doorsCutOff.Clear();

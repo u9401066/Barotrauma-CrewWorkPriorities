@@ -82,6 +82,8 @@ namespace CwpInspect
 
             var impure = new SortedSet<string>(StringComparer.Ordinal);
             var types = new SortedDictionary<string, OwnType>(StringComparer.Ordinal);
+            // 2.22.3 review (spec-8): the types of whole-file #if CLIENT files, for the index (the server's build has none).
+            var clientTypes = new SortedDictionary<string, OwnType>(StringComparer.Ordinal);
             var uses = new SortedDictionary<string, SortedSet<string>>(StringComparer.Ordinal);
             foreach (var tree in trees.Where(t => !t.FilePath.EndsWith("_luacs_globalusings.cs")))
             {
@@ -97,6 +99,7 @@ namespace CwpInspect
                     .OfType<MemberDeclarationSyntax>().Where(m => m is BaseTypeDeclarationSyntax || m is DelegateDeclarationSyntax).ToList();
                 bool otherSide = declared.Count == 0 && tree.GetRoot().DescendantTrivia().Any(t => t.IsKind(SyntaxKind.DisabledTextTrivia));
                 if (!otherSide && !declared.Any(d => NameOf(d) == parts[0])) { problems.Add($"{path}: no type {parts[0]} in it (files are called Type.cs or Type.Part.cs)"); }
+                if (otherSide && args[2] != "-") { ClientTypes(tree, options, path, parts, clientTypes); }
                 if (parts.Length > 2) { problems.Add($"{path}: more than one part in the name"); }
                 foreach (var d in declared)
                 {
@@ -156,7 +159,7 @@ namespace CwpInspect
                 problems.Add($"structure.txt: \"{unused}\" isn't needed anymore");
             }
 
-            string index = second ? null : Index(root, rules, types, uses);
+            string index = second ? null : Index(root, rules, types, clientTypes, uses);
             if (index != null && args.Length > 3 && args[3] == "update")
             {
                 File.WriteAllText(args[2], index, new UTF8Encoding(false));
@@ -172,6 +175,26 @@ namespace CwpInspect
         }
 
         private static string Area(string folder) => folder.Split('/')[0];
+
+        /// <summary>
+        /// 2.22.3 review (spec-8): a file all of whose code is for the client (whole-file #if CLIENT, so the server's build has
+        /// no type in it) parsed again as the client builds it: its types, with their summaries and files, for the index
+        /// (syntax only: no uses; the client's own structure run checks its rules).
+        /// </summary>
+        private static void ClientTypes(SyntaxTree tree, CSharpParseOptions options, string path, string[] parts, SortedDictionary<string, OwnType> clientTypes)
+        {
+            var client = options.WithPreprocessorSymbols(options.PreprocessorSymbolNames.Where(s => s != "SERVER").Append("CLIENT"));
+            var parsed = CSharpSyntaxTree.ParseText(File.ReadAllText(tree.FilePath), client, tree.FilePath);
+            var declared = parsed.GetRoot().DescendantNodes(n => n is CompilationUnitSyntax || n is BaseNamespaceDeclarationSyntax)
+                .OfType<MemberDeclarationSyntax>().Where(m => m is BaseTypeDeclarationSyntax || m is DelegateDeclarationSyntax);
+            foreach (var d in declared)
+            {
+                string name = NameOf(d);
+                if (!clientTypes.TryGetValue(name, out var type)) { clientTypes[name] = type = new OwnType { Name = name }; }
+                type.Files.Add(path);
+                if (type.Summary.Length == 0 || (parts[0] == name && parts.Length == 1)) { type.Summary = Summary(d); }
+            }
+        }
 
         /// <summary>
         /// What a pure area (structure.txt "pure") may not use, or null: a symbol of an assembly that is neither this
@@ -231,10 +254,12 @@ namespace CwpInspect
 
         // ---------------------------------------------------------------- the module index
 
-        private static string Index(string root, Rules rules, SortedDictionary<string, OwnType> types, SortedDictionary<string, SortedSet<string>> uses)
+        private static string Index(string root, Rules rules, SortedDictionary<string, OwnType> types, SortedDictionary<string, OwnType> clientTypes,
+            SortedDictionary<string, SortedSet<string>> uses)
         {
             var modules = Registry.Read(root).Where(m => m.Owner != null).ToLookup(m => m.Owner);
-            var folders = types.Values.ToLookup(t => t.Folder);
+            var clientOnly = new HashSet<string>(clientTypes.Keys.Where(k => !types.ContainsKey(k)), StringComparer.Ordinal);
+            var folders = types.Values.Concat(clientTypes.Values.Where(t => clientOnly.Contains(t.Name))).ToLookup(t => t.Folder);
             var links = new Dictionary<string, SortedSet<string>>();
             var users = new Dictionary<string, SortedSet<string>>();
             foreach (var (from, targets) in uses)
@@ -257,7 +282,9 @@ namespace CwpInspect
             sb.Append("- **Registers** is what the class adds to the module list (`App/ModuleList.cs`): its name in the game's reports,\n");
             sb.Append("  *tick* (runs whenever a bot re-ranks its work), *reset* (cleared between rounds), its elements in `priorities.xml`\n");
             sb.Append("  and the number of vanilla methods it patches (listed in `tools/patchlist.txt`).\n");
-            sb.Append("- **Uses / used by**: a change here can reach the submodules under *used by*.\n\n");
+            sb.Append("- **Uses / used by**: a change here can reach the submodules under *used by*.\n");
+            sb.Append("- *(client only)*: the class is in whole-file `#if CLIENT` files (the game client's build; the dedicated server\n");
+            sb.Append("  has none of it). Its uses aren't listed.\n\n");
             for (int layer = 0; layer < rules.Layers.Count; layer++)
             {
                 sb.Append($"- Layer {layer + 1}: {string.Join(", ", rules.Layers[layer].Select(a => $"[{a}](#{a.ToLowerInvariant()})"))}\n");
@@ -281,7 +308,8 @@ namespace CwpInspect
                             m.Sections.Count > 0 ? string.Join(" ", m.Sections.Select(s => $"`<{s.Split('"')[1]}>`")) : null,
                             m.Patches.Count > 0 ? $"{m.Patches.Count} {(m.Patches.Count == 1 ? "patch" : "patches")}" : null
                         }.Where(x => x != null))));
-                        sb.Append($"| `{type.Name}`{(type.Files.Count > 1 ? $" ({type.Files.Count} files)" : "")} | {Cell(type.Summary)} | {registers} |\n");
+                        string side = clientOnly.Contains(type.Name) ? " *(client only)*" : "";
+                        sb.Append($"| `{type.Name}`{(type.Files.Count > 1 ? $" ({type.Files.Count} files)" : "")}{side} | {Cell(type.Summary)} | {registers} |\n");
                     }
                     if (links.TryGetValue(folder.Key, out var to)) { sb.Append($"\nUses: {string.Join(", ", to)}\n"); }
                     if (users.TryGetValue(folder.Key, out var by)) { sb.Append($"\nUsed by: {string.Join(", ", by)}\n"); }

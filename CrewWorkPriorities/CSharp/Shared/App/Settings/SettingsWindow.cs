@@ -8,7 +8,8 @@
 // Ref R22: GUI.cs PauseMenu, PauseMenuOpen, HandlePersistingElements. Ref R23: vanilla SettingsMenu.cs (a tab strip of
 // buttons over one content frame whose pages are made visible one at a time; idea only). Ref R24: GUIFrame, GUILayoutGroup,
 // GUIButton, GUITextBlock (AutoScaleAndNormalize), GUITextBox, GUIListBox, RectTransform. Ref R29: TextManager.cs Get;
-// LocalizedString Loaded / UsingDefaultLanguageAsFallback (the same lookup as Crew/Speech/Lines.cs).
+// LocalizedString Loaded / UsingDefaultLanguageAsFallback (the same lookup as Crew/Speech/Lines.cs). Ref R33: GameSettings.cs
+// CurrentConfig.Language (the game language of Language()).
 using Barotrauma;
 using Microsoft.Xna.Framework;
 using System;
@@ -276,7 +277,7 @@ namespace CrewWorkPriorities
         {
             if (GameMain.NetworkMember != null && SettingsClient.BindError != null)
             {
-                return (Text("cwpmenu.bindfail", "設定同步無法綁定：[why]", ("why", SettingsClient.BindError)), GUIStyle.Red);
+                return (Text("cwpmenu.bindfail", "設定同步無法綁定：[why]", ("why", BindText())), GUIStyle.Red);
             }
             if (snapshot == null)
             {

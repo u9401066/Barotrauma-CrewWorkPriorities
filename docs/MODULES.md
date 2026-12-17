@@ -10,6 +10,8 @@ what they register in the game, and which other submodules they use. How it all 
   *tick* (runs whenever a bot re-ranks its work), *reset* (cleared between rounds), its elements in `priorities.xml`
   and the number of vanilla methods it patches (listed in `tools/patchlist.txt`).
 - **Uses / used by**: a change here can reach the submodules under *used by*.
+- *(client only)*: the class is in whole-file `#if CLIENT` files (the game client's build; the dedicated server
+  has none of it). Its uses aren't listed.
 
 - Layer 1: [Domain](#domain)
 - Layer 2: [Foundation](#foundation)
@@ -267,7 +269,7 @@ Used by: App/Outcomes, Combat/Boarding, Dev, Foundation/Items, Integrations, Int
 | `SettingsAccess` | Who may change the settings (2.22.3 §3.6): single player, or the listen server's owner; never another client. |  |
 | `SettingsPresets` | The three presets of the settings window and cwp_config preset (2.22.3 §3.4): 原版, 平衡, 全自動. |  |
 | `SettingsSection` | One settings element of priorities.xml (\<Gunnery>, \<Husks>…) and the module code that reads it. Each feature names its own in `Module.Sections`; `Config.Load` reads them all, every one isolated from the others' errors, and warns about attributes nobody read (typos) and elements nobody knows. |  |
-| `SettingsService` (2 files) | The settings service (2.22.3 §3.3): reads the settings as a snapshot and writes the host's settings.xml for the console, the server's sync and the single-player window, with one revision counter. This part: the writes. |  |
+| `SettingsService` (3 files) | The settings service (2.22.3 §3.3): reads the settings as a snapshot and writes the host's settings.xml for the console, the server's sync and the single-player window, with one revision counter. This part: the writes. |  |
 | `SettingsSnapshot` | The settings as one reader sees them (2.22.3 §4.3): versions, revision, preset, access and the rows. |  |
 | `SettingsVerdict` | The result of one write (2.22.3 §4.3): whether it went through, the revision after it, its line and the keys refused. |  |
 | `SettingsWire` | The settings sync's messages (2.22.3 §3.5): their ids, the format number and the encoders and decoders. |  |
@@ -1656,6 +1658,14 @@ Used by: App, Dev
 Uses: Board/Journal, Board/Runtime, Combat/AmmoStock, Combat/Armory, Combat/Boarding, Combat/Kills, Combat/Turrets, Crew/Awareness, Crew/HomeScope, Crew/Senses, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Fire, DamageControl/Foam, DamageControl/Reactor, DamageControl/Repairs, DamageControl/SealGuard, Duties/Investigation, Escort/Equipment, Escort/Objective, Escort/Order, Exploration/Hazards, Exploration/Supplies, Exploration/Travel, Foundation/Compatibility, Foundation/Configuration, Foundation/Diagnostics, Foundation/Items, Foundation/Modules, Foundation/Profiles, Integrations/Neurotrauma, Logistics/Departure, Logistics/DivingGear, Logistics/Empties, Logistics/Equipment, Logistics/Ownership, Logistics/Recharge, Logistics/Refuel, Logistics/Storage, Logistics/Upkeep, Medical/Briefing, Medical/BuddyAid, Medical/Efficacy, Medical/FirstAid, Medical/Knowledge, Medical/Rounds, Medical/Supplies, Medical/Surgery, Medical/Triage, Medical/Watch, Navigation/Doorways, Navigation/Helm, Navigation/Return, Teamwork/Assistance, Teamwork/Lending, Work/Fabrication, Work/Loadout, Work/Scheduling
 
 Used by: App, Dev
+
+### App/Settings
+
+| Class | What it does | Registers |
+|---|---|---|
+| `SettingsClient` *(client only)* | The settings window's link to the server (2.22.3 §3.5): asks for the settings on open, puts the state pages of one revision together, sends the host's writes with a request id and hands their results to the window. |  |
+| `SettingsMenu` *(client only)* | The "CWP 設定" button in the pause menu (2.22.3 §3.2), which opens the settings window; client only. | 設定選單, 1 patch |
+| `SettingsWindow` (4 files) *(client only)* | The settings window (2.22.3 §3.2): header, tabs, rows by section and footer, over a snapshot of the settings; in single player straight from `SettingsService`, in multiplayer from the server through `SettingsClient`. Edits wait in a pending list until 套用; closing the window drops them. |  |
 
 ## Dev
 

@@ -25,7 +25,7 @@ namespace CrewWorkPriorities
         public int Failed;
         /// <summary>
         /// 2.22.3 C0 (§3.7): its patches stay when the master gate removes CWP's (enabled="false"): the settings menu's, so the
-        /// switch can be turned back on.
+        /// switch can be turned back on; and the content fixes' (2.22.3 review, settings-6), which repair other mods' definitions.
         /// </summary>
         public bool KeepWhenDisabled;
 

@@ -3,7 +3,7 @@
 // counted, never assigned, never shut in and never pushed by a door. A player's use of a door is read from Door.lastUser,
 // polled once a second (vanilla publishes no event; CWP's ShipEvents.DoorChanged covers only restricting doors).
 // Ref R27: Door.cs (lastUser :67, set by ToggleState :391 and ReceiveSignal :868) @ v1.15.40.0. Ref R26: Character.cs
-// (IsProtectedFromPressure :6362) @ v1.15.40.0. Ref K3-A: Character.cs (IsPlayer :175, IsBot :186, SelectedBy :1039).
+// (IsProtectedFromPressure :6362) @ v1.15.40.0. Ref R34: Character.cs (IsPlayer :175, IsBot :186, SelectedBy :1039).
 using Barotrauma;
 using Barotrauma.Items.Components;
 using Microsoft.Xna.Framework;
@@ -19,7 +19,10 @@ namespace CrewWorkPriorities
         /// <summary>The player who last opened or closed each door, and when.</summary>
         private static readonly Dictionary<Door, (Character Who, double At)> touched = new Dictionary<Door, (Character, double)>();
 
-        /// <summary>A player opened or closed the door since the last poll (its state or its last user changed, the user a player).</summary>
+        /// <summary>
+        /// A player opened or closed the door since the last poll: its last user changed to a player, or its state changed with
+        /// a player at the door or a button (2.22.3 review, pressure-6: "set_state" leaves the last user as it was).
+        /// </summary>
         private static void Touches(double now)
         {
             if (seen.Count > 1024) { seen.Clear(); }
@@ -28,7 +31,11 @@ namespace CrewWorkPriorities
                 if (door?.Item == null || door.Item.Removed || !ShipFacts.HomeDoor(door)) { continue; }
                 var last = door.lastUser;
                 bool open = door.IsOpen;
-                if (seen.TryGetValue(door, out var was) && (was.Open != open || was.Last != last) && last != null && last.IsPlayer) { touched[door] = (last, now); }
+                if (seen.TryGetValue(door, out var was) && (was.Open != open || was.Last != last))
+                {
+                    var who = was.Last != last && last != null && last.IsPlayer ? last : was.Open != open ? DoorControl.PlayerAtControls(door) : null;
+                    if (who != null) { touched[door] = (who, now); }
+                }
                 seen[door] = (open, last);
             }
         }
@@ -46,8 +53,10 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Who is in each compartment or on the way out of it, the doors their ways out cross (held open), and the players at
-        /// the doors (D3): (a) in a compartment room; (b) within <see cref="PlayerRadius"/> of a boundary door on its wet side;
-        /// (c) a bot whose suit-run plan or whose lease's cached route goes through the door.
+        /// the doors (D3): (a) in a compartment room; (b) in no room (in the doorway's gap, outside) within
+        /// <see cref="PlayerRadius"/> of a boundary door on its wet side (2.22.3 review, pressure-8: someone in another room is
+        /// in that room, whatever side of the door's line it is on); (c) a bot whose suit-run plan or whose lease's cached
+        /// route goes through the door.
         /// </summary>
         private static void Occupy(double now)
         {
@@ -61,7 +70,7 @@ namespace CrewWorkPriorities
                     foreach (var b in boundaries.Values)
                     {
                         if (hull != null && b.Of.Rooms.Contains(hull)) { continue; }
-                        bool wet = Near(c, b.Door, PlayerRadius) && WetSide(c, b);
+                        bool wet = hull == null && Near(c, b.Door, PlayerRadius) && WetSide(c, b);
                         if (wet || (c.IsBot && SuitRun.RouteCrosses(c, b.Door.LinkedGap))) { Hold(b, c); }
                     }
                     if (c.IsBot) { LeaseRoutes(c); }
@@ -132,9 +141,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// D3: a player in a compartment or on its wet side. Noted once ("不關：玩家 … 還在濕的那一邊 → 只喊"), counted, and told
-        /// to get out by the nearest bot on the dry side of the door nearest to the player (else anyone, on the radio): one
-        /// Life line, event key evac:&lt;compartment&gt;:&lt;player&gt;, 30 s.
+        /// D3: a player in a room of the compartment. Noted once ("不關：玩家 … 還在濕的那一邊 → 只喊") and told to get out by
+        /// the nearest bot on the dry side of the door nearest to the player (else anyone, on the radio): one Life line, event
+        /// key evac:&lt;compartment&gt;:&lt;player&gt;, 30 s; counted when the line was said (2.22.3 review, experience-10).
         /// </summary>
         private static void WetPlayer(Compartment comp, Character player, double now)
         {
@@ -146,13 +155,13 @@ namespace CrewWorkPriorities
                 if (d < best) { (door, best) = (b, d); }
             }
             if (door == null) { return; }
-            if (Note("wet", comp.Id, player.ID, now, $"[CWP 撤離] {Name(door)} 不關：玩家 {player.Name} 還在濕的那一邊 → 只喊")) { shoutCount++; }
+            Note("wet", comp.Id, player.ID, now, $"[CWP 撤離] {Name(door)} 不關：玩家 {player.Name} 還在濕的那一邊 → 只喊");
             var room = player.CurrentHull != null && comp.Rooms.Contains(player.CurrentHull) ? player.CurrentHull : door.Wet;
             string line = Lines.Get("ship.evac.door.shout", "[player]，快離開[room]！要關上[door]保住[dry]，你在那邊我不會關！",
                 ("player", player.Name), ("room", Storage.HullName(room)), ("door", Spoken(door)), ("dry", Storage.HullName(door.Dry)));
             var speaker = Speaker(door) ?? Speech.Anyone();
             if (speaker == null) { return; }
-            Speech.Say(speaker, Talk.Alert, Topic.Doors, line, $"cwpevacshout{player.ID}", $"evac:{comp.Id}:{player.ID}", Speech.LifeWarning, 30f, crew: true);
+            if (Speech.Say(speaker, Talk.Alert, Topic.Doors, line, $"cwpevacshout{player.ID}", $"evac:{comp.Id}:{player.ID}", Speech.LifeWarning, 30f, crew: true)) { shoutCount++; }
         }
 
         /// <summary>The nearest awake crew bot on the door's dry side (its dry part), null: none.</summary>

@@ -26,6 +26,10 @@ namespace CrewWorkPriorities
     {
         internal static Module Register() => new Module("相容修正")
         {
+            // 2.22.3 review (settings-6): the repairs stay through the master gate (enabled="false"), as the vanilla preset
+            // says: they repair other mods' definitions, which isn't CWP's crew behaviour, and items, crew and monsters made
+            // after a gated round starts would otherwise keep the broken modifiers on the server only (clients aren't gated).
+            KeepWhenDisabled = true,
             Reset = Reset,
             Sections = new[] { new SettingsSection("ContentFixes", Settings.Load) },
             Patches = p =>

@@ -81,14 +81,28 @@ namespace CrewWorkPriorities
         public readonly string Line;
         /// <summary>The keys refused, each with why.</summary>
         public readonly IReadOnlyList<(string Key, string Why)> Rejected;
+        /// <summary>
+        /// 2.22.3 review (client-1): what happened as codes the window turns into the player's language (the first: changed,
+        /// nochange, reset, preset, prev, stale, notowner, disabled, malformed, badfile, nothing, nofile, noreset, prevfail,
+        /// badpreset, presetmissing; then ",saved" when settings.prev.xml was written, ",reloadfail", ",fileoff"); "": unknown
+        /// (the window shows <see cref="Line"/>).
+        /// </summary>
+        public readonly string Code;
+        /// <summary>2.22.3 review (client-1): how many settings the code speaks of (changed, reset).</summary>
+        public readonly int Count;
+        /// <summary>2.22.3 review (client-1): the code's argument (a preset's name).</summary>
+        public readonly string Arg;
 
         /// <summary>Builds a verdict.</summary>
-        public SettingsVerdict(bool ok, int revision, string line, IReadOnlyList<(string Key, string Why)> rejected = null)
+        public SettingsVerdict(bool ok, int revision, string line, IReadOnlyList<(string Key, string Why)> rejected = null, string code = "", int count = 0, string arg = "")
         {
             Ok = ok;
             Revision = revision;
             Line = line ?? "";
             Rejected = rejected ?? Array.Empty<(string, string)>();
+            Code = code ?? "";
+            Count = count;
+            Arg = arg ?? "";
         }
     }
 
@@ -122,7 +136,7 @@ namespace CrewWorkPriorities
         {
             if (Stale(baseRevision)) { return StaleVerdict(baseRevision); }
             var root = UserSettingsFile.TryLoadUser(out string bad);
-            if (root == null) { return Refuse(bad, "[CWP 設定] " + bad); }
+            if (root == null) { return Refuse(bad, "[CWP 設定] " + bad, "badfile"); }
             var rejected = new List<(string, string)>();
             var shown = new List<string>();
             void Reject(string key, string value, string why)
@@ -155,23 +169,30 @@ namespace CrewWorkPriorities
                 refused = $"[CWP 設定] 拒絕 {rejected.Count} 項：{string.Join("、", shown.Take(8))}{(shown.Count > 8 ? "…" : "")}";
                 Log.Key(LogArea.Safety, refused, Color.Orange);
             }
-            if (taken == 0) { return new SettingsVerdict(false, Revision, refused ?? "[CWP 設定] 沒有要改的項目", rejected); }
+            if (taken == 0) { return new SettingsVerdict(false, Revision, refused ?? "[CWP 設定] 沒有要改的項目", rejected, "nothing"); }
             var changes = Commit(root, baseRevision < 0);
-            var done = Done(ChangeLine(Who(who), "改了", changes), changes.Count, rejected);
-            return refused == null ? done : new SettingsVerdict(true, done.Revision, done.Line + "\n" + refused, rejected);
+            var done = Done(ChangeLine(Who(who), "改了", changes), changes.Count, ChangeCode(changes), rejected: rejected);
+            return refused == null ? done : new SettingsVerdict(true, done.Revision, done.Line + "\n" + refused, rejected, done.Code, done.Count);
         }
 
         /// <summary>
-        /// Removes keys from the host's file (their shipped values apply again; null: every key the schema lists), then
-        /// reloads. A key the schema doesn't know is still removed when the file has it (a typo left behind).
+        /// Removes keys from the host's file (their shipped values apply again; null: every key the schema lists, the root's
+        /// preset name too, and the file kept first as settings.prev.xml), then reloads. A key the schema doesn't know is
+        /// still removed when the file has it (a typo left behind).
         /// </summary>
         public static SettingsVerdict Reset(IReadOnlyList<string> keys, int baseRevision, string who)
         {
             if (Stale(baseRevision)) { return StaleVerdict(baseRevision); }
-            if (!File.Exists(UserSettings.FilePath)) { return new SettingsVerdict(false, Revision, "[CWP 設定] 還沒有使用者設定檔，沒有東西要還原"); }
+            if (!File.Exists(UserSettings.FilePath)) { return new SettingsVerdict(false, Revision, "[CWP 設定] 還沒有使用者設定檔，沒有東西要還原", code: "nofile"); }
             var root = UserSettingsFile.TryLoadUser(out string bad);
-            if (root == null) { return Refuse(bad, "[CWP 設定] " + bad); }
+            if (root == null) { return Refuse(bad, "[CWP 設定] " + bad, "badfile"); }
             int removed = 0;
+            // 2.22.3 review (settings-3): 全部重設 also forgets the preset the file named (a preset no longer in force).
+            if (keys == null && root.Attribute("preset") is XAttribute named)
+            {
+                named.Remove();
+                removed++;
+            }
             foreach (var key in keys ?? Schema.All.Select(s => s.Key).ToList())
             {
                 if (string.IsNullOrEmpty(key)) { continue; }
@@ -180,15 +201,20 @@ namespace CrewWorkPriorities
                 string section = info?.Section ?? (dot < 0 ? "" : key.Substring(0, dot)), attr = info?.Attr ?? (dot < 0 ? key : key.Substring(dot + 1));
                 if (RemoveAttribute(root, section, attr)) { removed++; }
             }
-            if (removed == 0) { return new SettingsVerdict(false, Revision, "[CWP 設定] 使用者設定裡沒有要還原的項目"); }
+            if (removed == 0) { return new SettingsVerdict(false, Revision, "[CWP 設定] 使用者設定裡沒有要還原的項目", code: "noreset"); }
+            // 2.22.3 review (experience-6): 全部重設 keeps the file it replaces as settings.prev.xml (上一份 brings it back).
+            bool saved = keys == null && KeepPrev(root);
             var changes = Commit(root, baseRevision < 0);
-            return Done(ChangeLine(Who(who), "還原了", changes), changes.Count);
+            string line = ChangeLine(Who(who), "還原了", changes) + (saved ? "（舊檔存為 settings.prev.xml）" : "");
+            return Done(line, changes.Count, (changes.Count == 0 ? "nochange" : "reset") + (saved ? ",saved" : ""));
         }
 
         /// <summary>
         /// Applies a preset (§3.4: vanilla | balanced | autonomy): the host's file is copied to settings.prev.xml, its schema-listed
         /// attributes removed (profiles and other elements stay), the preset's laid over, preset="name" set; one write, one
-        /// reload. "prev" swaps settings.xml and settings.prev.xml.
+        /// reload. "prev" swaps settings.xml and settings.prev.xml. 2.22.3 review (settings-1): settings.prev.xml is written only
+        /// when the file changes and is not just an unmodified preset (that one can be made again), so applying a preset twice
+        /// never loses the host's own settings kept there.
         /// </summary>
         public static SettingsVerdict ApplyPreset(string name, int baseRevision, string who)
         {
@@ -198,28 +224,30 @@ namespace CrewWorkPriorities
             if (name == "prev")
             {
                 var before = Values();
-                if (!UserSettingsFile.SwapPrev(out string why)) { return new SettingsVerdict(false, Revision, "[CWP 設定] " + why); }
+                if (!UserSettingsFile.SwapPrev(out string why)) { return new SettingsVerdict(false, Revision, "[CWP 設定] " + why, code: "prevfail"); }
                 Reload(console);
                 var swapped = Changes(before);
                 presets++;
-                return Done($"[CWP 設定] {Who(who)} 換回上一份設定（剛才的存為 settings.prev.xml）{Summary(swapped)}{PresetTail()}{Tail()}", 0);
+                return Done($"[CWP 設定] {Who(who)} 換回上一份設定（剛才的存為 settings.prev.xml）{Summary(swapped)}{PresetTail()}{Tail()}", 0, "prev", count: swapped.Count);
             }
             if (Array.IndexOf(SettingsPresets.Names, name) < 0)
             {
-                return new SettingsVerdict(false, Revision, $"[CWP 設定] 不認得預設組合「{name}」（可用 vanilla、balanced、autonomy、prev）");
+                return new SettingsVerdict(false, Revision, $"[CWP 設定] 不認得預設組合「{name}」（可用 vanilla、balanced、autonomy、prev）", code: "badpreset", arg: name);
             }
             var preset = SettingsPresets.Load(name);
-            if (preset == null) { return new SettingsVerdict(false, Revision, $"[CWP 設定] 讀不到預設組合檔 Presets/{name}.xml（模組檔案不完整？）"); }
+            if (preset == null) { return new SettingsVerdict(false, Revision, $"[CWP 設定] 讀不到預設組合檔 Presets/{name}.xml（模組檔案不完整？）", code: "presetmissing", arg: name); }
             var root = UserSettingsFile.TryLoadUser(out string bad);
-            if (root == null) { return Refuse(bad, "[CWP 設定] " + bad); }
-            UserSettingsFile.SavePrev();
+            if (root == null) { return Refuse(bad, "[CWP 設定] " + bad, "badfile"); }
             SettingsPresets.Strip(root);
             SettingsPresets.Overlay(root, preset);
             root.SetAttributeValue("preset", name);
+            bool saved = KeepPrev(root);
             var changes = Commit(root, console);
             presets++;
-            string vanilla = name == "vanilla" ? "｜下一回合起 CWP 停用（載入時已做的內容修正要重開遊戲才會拿掉）" : "";
-            return Done($"[CWP 設定] {Who(who)} 套用預設組合「{Display(name)}」（舊檔存為 settings.prev.xml）{Summary(changes)}{vanilla}{Tail()}", 0);
+            // 2.22.3 review (settings-6, experience-12): what the master gate leaves (said in the window's confirm too).
+            string vanilla = name == "vanilla" ? "｜下一回合起 CWP 停用（其他模組的物品定義修正照常；其他模組的轉接仍掛著但不動作）" : "";
+            string kept = saved ? "（舊檔存為 settings.prev.xml）" : "（settings.prev.xml 沒動：剛才的檔沒有改變，或只是沒改過的預設組合）";
+            return Done($"[CWP 設定] {Who(who)} 套用預設組合「{Display(name)}」{kept}{Summary(changes)}{vanilla}{Tail()}", 0, "preset" + (saved ? ",saved" : ""), name, changes.Count);
         }
 
         /// <summary>
@@ -231,7 +259,7 @@ namespace CrewWorkPriorities
             if (Stale(baseRevision)) { return StaleVerdict(baseRevision); }
             if (root == null) { return new SettingsVerdict(false, Revision, "[CWP 設定] 沒有內容"); }
             var changes = Commit(root, baseRevision < 0);
-            return Done(ChangeLine(Who(who), "匯入，改了", changes), changes.Count);
+            return Done(ChangeLine(Who(who), "匯入，改了", changes), changes.Count, ChangeCode(changes));
         }
 
         /// <summary>Config.PollForChanges reloaded an edited file (priorities.xml or settings.xml): a new revision.</summary>
@@ -245,18 +273,35 @@ namespace CrewWorkPriorities
         /// 2.22.3 (K2, §8.1): a refused write: "[CWP 設定] 拒絕：<paramref name="why"/>" in the log, counted for the round line;
         /// the verdict carries <paramref name="shown"/> (the line the sender sees).
         /// </summary>
-        internal static SettingsVerdict Refuse(string why, string shown)
+        internal static SettingsVerdict Refuse(string why, string shown, string code = "")
         {
             refusals++;
             Log.Key(LogArea.Safety, $"[CWP 設定] 拒絕：{why}", Color.Orange);
-            return new SettingsVerdict(false, Revision, shown);
+            return new SettingsVerdict(false, Revision, shown, code: code);
+        }
+
+        /// <summary>The first code of a write that changed <paramref name="changes"/> (2.22.3 review, client-1).</summary>
+        private static string ChangeCode(List<string> changes) => changes.Count == 0 ? "nochange" : "changed";
+
+        /// <summary>
+        /// 2.22.3 review (settings-1, experience-6): before a preset or 全部重設 replaces the host's file, it is kept as
+        /// settings.prev.xml, unless the new file is the same or the old one is a preset nobody changed (that one can be applied
+        /// again; settings.prev.xml may hold the only copy of the host's own settings). True: written.
+        /// </summary>
+        private static bool KeepPrev(XElement root)
+        {
+            if (!UserSettingsFile.Differs(root)) { return false; }
+            var (name, modified) = PresetNow();
+            if (name.Length > 0 && !modified && File.Exists(UserSettingsFile.PrevPath)) { return false; }
+            UserSettingsFile.SavePrev();
+            return true;
         }
 
         /// <summary>A write based on another revision than the current one (the console passes a negative one: never stale).</summary>
         private static bool Stale(int baseRevision) => baseRevision >= 0 && baseRevision != Revision;
 
         /// <summary>The refusal of a stale write (§8.1: "拒絕：版本過期（基準 12，目前 13）"; the sender sees <see cref="StaleLine"/>).</summary>
-        private static SettingsVerdict StaleVerdict(int baseRevision) => Refuse($"版本過期（基準 {baseRevision}，目前 {Revision}）", StaleLine);
+        private static SettingsVerdict StaleVerdict(int baseRevision) => Refuse($"版本過期（基準 {baseRevision}，目前 {Revision}）", StaleLine, "stale");
 
         /// <summary>
         /// Writes the host's file when it differs and reloads the settings then; returns what changed in force ("key a→b", in
@@ -277,8 +322,12 @@ namespace CrewWorkPriorities
             if (!console) { Config.Report(LastLoadLine); }
         }
 
-        /// <summary>A successful write: the revision, the round's counts, the line in the log, the listeners told.</summary>
-        private static SettingsVerdict Done(string line, int keys, IReadOnlyList<(string Key, string Why)> rejected = null)
+        /// <summary>
+        /// A successful write: the revision, the round's counts, the line in the log, the listeners told. <paramref name="code"/>
+        /// gets the reload's codes appended (2.22.3 review, client-1); <paramref name="count"/>: the settings it speaks of
+        /// (default <paramref name="keys"/>).
+        /// </summary>
+        private static SettingsVerdict Done(string line, int keys, string code, string arg = "", int count = -1, IReadOnlyList<(string Key, string Why)> rejected = null)
         {
             Revision++;
             if (keys > 0)
@@ -288,70 +337,8 @@ namespace CrewWorkPriorities
             }
             Log.Key(LogArea.Safety, line, Color.LightGreen);
             Raise();
-            return new SettingsVerdict(true, Revision, line, rejected);
+            return new SettingsVerdict(true, Revision, line, rejected, code + TailCode(), count < 0 ? keys : count, arg);
         }
-
-        /// <summary>"[CWP 設定] 房主 Eric 改了 3 項：shipfixes.evacmargin 15→20、…（預設組合：平衡（已修改））" (§8.1).</summary>
-        private static string ChangeLine(string who, string did, List<string> changes) => changes.Count == 0
-            ? $"[CWP 設定] {who} 套用：沒有改變（和現在一樣）{Tail()}"
-            : $"[CWP 設定] {who} {did} {changes.Count} 項：{List(changes)}{PresetTail()}{Tail()}";
-
-        /// <summary>"｜改了 N 項：…" after a preset's line ("｜設定沒有改變" when none).</summary>
-        private static string Summary(List<string> changes) => changes.Count == 0 ? "｜設定沒有改變" : $"｜改了 {changes.Count} 項：{List(changes)}";
-
-        /// <summary>The first eight changes, then how many in all.</summary>
-        private static string List(List<string> changes) =>
-            string.Join("、", changes.Take(8)) + (changes.Count > 8 ? $"…等 {changes.Count} 項" : "");
-
-        /// <summary>"（預設組合：平衡（已修改））" while the host's file names a preset, else "".</summary>
-        private static string PresetTail()
-        {
-            var (preset, modified) = PresetNow();
-            return preset.Length == 0 ? "" : $"（預設組合：{Display(preset)}{(modified ? "（已修改）" : "")}）";
-        }
-
-        /// <summary>What the line must also say: the reload failed (the old settings stay), or the file isn't read at all.</summary>
-        private static string Tail() =>
-            (LastLoadLine.Length > 0 && !Config.LastLoadOk ? "（重新載入失敗：舊設定照用，原因見上面）" : "") +
-            (UserSettings.SwitchedOff ? $"（priorities.xml 設了 usersettings=\"false\"：{UserSettings.Shown} 現在不會被讀）" : "");
-
-        /// <summary>A name for the lines ("有人" when none was given).</summary>
-        private static string Who(string who) => string.IsNullOrWhiteSpace(who) ? "有人" : who.Trim();
-
-        /// <summary>
-        /// Sets a setting's attribute in the host's file on the section's last element (made when missing), the same name in
-        /// any other case removed first from every element of the section (the readers read the exact name only).
-        /// </summary>
-        private static void SetAttribute(XElement root, SettingInfo info, string normal)
-        {
-            foreach (var e in Elements(root, info.Section))
-            {
-                foreach (var a in e.Attributes().Where(a => a.Name.LocalName.Equals(info.Attr, StringComparison.OrdinalIgnoreCase)).ToList()) { a.Remove(); }
-            }
-            UserSettingsFile.ElementOf(root, info.Section, create: true).SetAttributeValue(info.Attr, normal);
-        }
-
-        /// <summary>
-        /// Removes one attribute (any case) from every element of its section in the host's file, and an element left with
-        /// nothing (no attribute, child or comment); false when it isn't there.
-        /// </summary>
-        private static bool RemoveAttribute(XElement root, string section, string attr)
-        {
-            bool removed = false;
-            foreach (var e in Elements(root, section))
-            {
-                var found = e.Attributes().Where(a => !a.IsNamespaceDeclaration && a.Name.LocalName.Equals(attr, StringComparison.OrdinalIgnoreCase)).ToList();
-                if (found.Count == 0) { continue; }
-                foreach (var a in found) { a.Remove(); }
-                removed = true;
-                if (e != root && !e.HasAttributes && !e.HasElements && !e.Nodes().OfType<XComment>().Any()) { e.Remove(); }
-            }
-            return removed;
-        }
-
-        /// <summary>The section's elements in the host's file (the root itself for "").</summary>
-        private static List<XElement> Elements(XElement root, string section) =>
-            string.IsNullOrEmpty(section) ? new List<XElement> { root } : Config.Children(root, section).ToList();
 
         /// <summary>Tells the listeners (the server's sync), each failure caught.</summary>
         private static void Raise()

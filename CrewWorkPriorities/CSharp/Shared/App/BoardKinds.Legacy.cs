@@ -62,7 +62,9 @@ namespace CrewWorkPriorities
                 // 2.22.2 (C0, ADDENDUM §14): the new sections are Fixes switches, off with Fixes.LegacyRound (except <SafetyFixes>
                 // and usersettings, which protect the save and change nothing the crew does).
                 "2.22.2：工作板經濟（條命、分層、風險、路徑、事件、死信）關、損管回 Dispatch.Rank、搬運試點關、紀錄分級和台詞上限關、" +
-                "敵船事故和戰後清單關、模組轉接的新事實關（模組安全和使用者設定照開）" +
+                "敵船事故和戰後清單關、模組轉接的新事實關（模組安全和使用者設定照開）；" +
+                // 2.22.3 review (experience-9): evacuate, pressuredoors and starvedwhy are plain switches (off); settingsmenu stays.
+                "2.22.3：提前撤離、關門保乾、缺電原因關（設定選單照開）" +
                 "（下一回合照 priorities.xml）";
         }
 

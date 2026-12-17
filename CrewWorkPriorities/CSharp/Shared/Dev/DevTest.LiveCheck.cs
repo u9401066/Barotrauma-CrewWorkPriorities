@@ -70,6 +70,8 @@ namespace CrewWorkPriorities
         /// <summary>Every package's group, in order (2.22.3 C0: moved out of <see cref="LiveCheck"/> for the master gate's branch).</summary>
         private static void RunGroups(Submarine sub, List<string> none, List<string> failed)
         {
+            // 2.22.3 review (pressure-11): the pure domain rules on the live snapshot, first as before C0 moved the groups here.
+            Group("領域規則", DomainSmoke, none, failed);
             Group("工作板", BoardSmoke, none, failed);
             Group("名冊", RosterSmoke, none, failed);
             Group("空閒判斷", SweepSmoke, none, failed);

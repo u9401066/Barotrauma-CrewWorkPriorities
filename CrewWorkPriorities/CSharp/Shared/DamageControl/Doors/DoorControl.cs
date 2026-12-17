@@ -89,14 +89,15 @@ namespace CrewWorkPriorities
                 if (door.IsClosed)
                 {
                     jobs.Remove(door);
-                    shut.Add(door);
+                    Shut(door);
                     continue;
                 }
                 // IsBot: the player may take control of the bot (its AI stops, the job would block the door forever).
                 bool alive = !job.LeaseEnded && !job.Objective.Abandon && job.Bot.IsBot && WorldState.IsAvailable(job.Bot) &&
                     job.Bot.AIController is HumanAIController ai && ai.ObjectiveManager.Objectives.Contains(job.Objective);
-                // 2.22.3 (K3, <ShipFixes pressuredoors>): someone's way out of a flooding compartment crosses it: withdrawn, no wait.
-                if (alive && PressureDoors.HoldsOpen(door))
+                // 2.22.3 (K3, <ShipFixes pressuredoors>): someone's way out of a flooding compartment crosses it, or (review,
+                // pressure-7) someone is still in that compartment: withdrawn, no wait.
+                if (alive && (PressureDoors.HoldsOpen(door) || PressureDoors.Occupied(door)))
                 {
                     Withdraw(door, job);
                     continue;
@@ -191,7 +192,8 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void Withdraw(Door door, Job job)
         {
-            Log.Key(LogArea.Damage, $"[CWP 撤離] {Doorways.Label(door)} 的關門工作撤回：{PressureDoors.HolderOf(door)} 要從這裡經過（{job.Bot.Name} 不關了）", Color.Orange);
+            string why = PressureDoors.HoldsOpen(door) ? "要從這裡經過" : "還在淹水的那一區";
+            Log.Key(LogArea.Damage, $"[CWP 撤離] {Doorways.Label(door)} 的關門工作撤回：{PressureDoors.HolderOf(door)} {why}（{job.Bot.Name} 不關了）", Color.Orange);
             job.Objective.Abandon = true;
             jobs.Remove(door);
             book.Release(job.Bot, LeaseEnd.Released, "有人要經過");
@@ -209,7 +211,9 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static void MarkShut(Door door)
         {
-            if (door?.Item != null && !door.Item.Removed && door.IsClosed) { shut.Add(door); }
+            if (door?.Item == null || door.Item.Removed || !door.IsClosed) { return; }
+            Shut(door);
+            pressureShut.Add(door);
         }
 
         private static bool PlayerInDoorway(Door door) => Character.CharacterList.Any(c =>

@@ -9,6 +9,10 @@
 // OwnerConnection, Client.cs Connection. A client without CWP never sends get, so it is never a subscriber and never sent a
 // state. Also the master gate's round-start count of CWP's patched methods (§8.3 item 6), taken here because the plugin calls
 // BindSettings right after the gate.
+// 2.22.3 review: a get inside a client's one-a-second limit is answered once the second is over, not dropped (client-2,
+// experience-11; Ref R33: CoroutineManager.cs Invoke); the server's own settingsmenu is read once, at load, so turning it
+// off really takes effect at the next launch, not in the middle of the host's session (settings-2); refusals carry their
+// code for the window's wording (client-1).
 using Barotrauma;
 using Barotrauma.Networking;
 using Microsoft.Xna.Framework;
@@ -58,7 +62,18 @@ namespace CrewWorkPriorities
             public bool Full;
             /// <summary>When it last asked (one answer a second).</summary>
             public DateTime LastGet;
+            /// <summary>2.22.3 review (client-2): a get came inside the second; its answer is on its way when the second is over.</summary>
+            public bool Pending;
         }
+
+        /// <summary>
+        /// 2.22.3 review (settings-2): the server's own &lt;RuntimeFixes settingsmenu&gt; as it was at load (null: not read yet).
+        /// The label says "next launch"; a host who turns it off from the window keeps the window until the server restarts.
+        /// </summary>
+        private static bool? menuAtLaunch;
+
+        /// <summary>The server's settings window is on (its value at load).</summary>
+        private static bool MenuOn => menuAtLaunch ??= Fixes.SettingsMenu.On;
 
         /// <summary>The clients that sent get, pruned against the connected clients at every send.</summary>
         private static readonly List<Subscriber> subscribers = new List<Subscriber>();
@@ -77,6 +92,7 @@ namespace CrewWorkPriorities
         private static void BindSettingsServer()
         {
             if (GameMain.NetworkMember == null || !GameMain.NetworkMember.IsServer) { return; }
+            _ = MenuOn;
             string why = TryBindSettings();
             bool ok = why == null;
             Bindings.Record(SyncName, BindingKind.Reflection, "設定選單", ok, ok ? null : $"（設定同步無法綁定：{why}）→ 停用：多人遊戲的設定視窗只能看、不能改", "settings.sync");
@@ -144,15 +160,45 @@ namespace CrewWorkPriorities
                 if (client == null) { return; }
                 string header = ReadText(message);
                 var sub = Subscribe(client);
-                var now = DateTime.UtcNow;
-                if ((now - sub.LastGet).TotalSeconds < 1) { return; }
-                sub.LastGet = now;
                 bool known = SettingsWire.TryDecodeGet(header, out string schema, out string mod);
                 if (!known) { SayMalformed("讀取", client); }
                 sub.Full = !known || schema != Schema.Version || mod != Config.ModVersion;
-                SendState(sub, SettingsService.State(false), full: true);
+                var now = DateTime.UtcNow;
+                double since = (now - sub.LastGet).TotalSeconds;
+                if (since < 1)
+                {
+                    // 2.22.3 review (client-2): still at most one answer a second per client, but a get inside the second is
+                    // answered when it is over (the window waits for it), never dropped.
+                    if (!sub.Pending)
+                    {
+                        sub.Pending = true;
+                        CoroutineManager.Invoke(() => AnswerLate(sub), (float)Math.Max(0.05, 1.0 - since));
+                    }
+                    return;
+                }
+                Answer(sub, now);
             }
             catch (Exception e) { ModLog.Error("Compat.OnSettingsGet", e); }
+        }
+
+        /// <summary>A get's answer: the full state to that client (its first contact, or it asked again).</summary>
+        private static void Answer(Subscriber sub, DateTime now)
+        {
+            sub.LastGet = now;
+            sub.Pending = false;
+            SendState(sub, SettingsService.State(false), full: true);
+        }
+
+        /// <summary>The answer of a get that came inside the second, once it is over (the client still connected).</summary>
+        private static void AnswerLate(Subscriber sub)
+        {
+            try
+            {
+                sub.Pending = false;
+                Prune();
+                if (subscribers.Contains(sub)) { Answer(sub, DateTime.UtcNow); }
+            }
+            catch (Exception e) { ModLog.Error("Compat.AnswerLate", e); }
         }
 
         /// <summary>
@@ -169,17 +215,17 @@ namespace CrewWorkPriorities
                 if (!SettingsWire.TryDecodeSet(header, body, out var req))
                 {
                     SayMalformed("修改", client);
-                    SendResult(client, new SettingsVerdict(false, SettingsService.Revision, "[CWP 設定] 看不懂這個設定請求（客戶端和伺服器的 CWP 版本不同？）"), RequestIdOf(header));
+                    SendResult(client, new SettingsVerdict(false, SettingsService.Revision, "[CWP 設定] 看不懂這個設定請求（客戶端和伺服器的 CWP 版本不同？）", code: "malformed"), RequestIdOf(header));
                     return;
                 }
-                if (!Fixes.SettingsMenu.On)
+                if (!MenuOn)
                 {
-                    SendResult(client, new SettingsVerdict(false, SettingsService.Revision, "[CWP 設定] 伺服器關閉了設定選單"), req.RequestId);
+                    SendResult(client, new SettingsVerdict(false, SettingsService.Revision, "[CWP 設定] 伺服器關閉了設定選單", code: "disabled"), req.RequestId);
                     return;
                 }
                 if (!SettingsAccess.MayEdit(client))
                 {
-                    SendResult(client, SettingsService.Refuse($"{client.Name} 不是房主", "[CWP 設定] 只有房主可以修改設定"), req.RequestId);
+                    SendResult(client, SettingsService.Refuse($"{client.Name} 不是房主", "[CWP 設定] 只有房主可以修改設定", "notowner"), req.RequestId);
                     return;
                 }
                 string who = $"房主 {client.Name}";
@@ -229,7 +275,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void SendState(Subscriber sub, SettingsSnapshot snapshot, bool full)
         {
-            bool menu = Fixes.SettingsMenu.On;
+            bool menu = MenuOn;
             var mine = new SettingsSnapshot
             {
                 SchemaVersion = snapshot.SchemaVersion, ModVersion = snapshot.ModVersion, Preset = snapshot.Preset, PresetModified = snapshot.PresetModified,

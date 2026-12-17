@@ -9,6 +9,9 @@
 // Ref R31: LuaCs 1.0.125 client NetworkingService (NetMessageReceived(IReadMessage), Receive(string, NetMessageReceived)
 // calls RequestId, Start(string), SendToServer(IWriteMessage, DeliveryMethod = Reliable) queued until connected; messages by
 // string id are matched by HandleNetMessageString). Ref R32: Neurotrauma's NT.ConfigRequest on menu open (idea only).
+// Ref R33: CoroutineManager.cs Invoke(Action, float) and StopCoroutines(CoroutineHandle) (the 5 s wait for an answer).
+// 2.22.3 review: a bind failure has a code the window words in the player's language (client-1); "伺服器沒有回應" goes to the
+// log only while no state ever came from this server in this session (client-2: a late answer is not a server without CWP).
 using Barotrauma;
 using Barotrauma.Networking;
 using Microsoft.Xna.Framework;
@@ -41,6 +44,15 @@ namespace CrewWorkPriorities
 
         /// <summary>Why the sync could not be bound for this client (null: bound, or not tried).</summary>
         internal static string BindError { get; private set; }
+
+        /// <summary>
+        /// 2.22.3 review (client-1): <see cref="BindError"/> as a code for the window's wording (noclient, nonetworking,
+        /// noreceive, nostart, nosend, exception; null: bound).
+        /// </summary>
+        internal static string BindCode { get; private set; }
+
+        /// <summary>2.22.3 review (client-2): the client a complete state came from this session (the "no answer" line is then not logged).</summary>
+        private static GameClient answeredBy;
 
         /// <summary>The bind failure and the "no answer" line were printed this session.</summary>
         private static bool toldBind, toldSilent, toldBad;
@@ -137,7 +149,7 @@ namespace CrewWorkPriorities
         {
             waiting = null;
             if (ask != asked || answered) { return; }
-            if (!toldSilent)
+            if (!toldSilent && !ReferenceEquals(answeredBy, GameMain.Client))
             {
                 toldSilent = true;
                 Log.Problem(LogArea.Safety, "[CWP 設定選單] 伺服器沒有回應（可能沒裝 CWP 2.22.3 以上）", Color.Orange);
@@ -155,13 +167,22 @@ namespace CrewWorkPriorities
             if (client == null)
             {
                 BindError = "沒有連線";
+                BindCode = "noclient";
                 return false;
             }
             if (ReferenceEquals(client, boundFor) && BindError == null) { return true; }
             boundFor = null;
             string why = null;
-            try { why = Lookup(); }
-            catch (Exception e) { why = (e.InnerException ?? e).GetType().Name + ": " + (e.InnerException ?? e).Message; }
+            try
+            {
+                why = Lookup();
+                BindCode = why == null ? null : BindCode;
+            }
+            catch (Exception e)
+            {
+                why = (e.InnerException ?? e).GetType().Name + ": " + (e.InnerException ?? e).Message;
+                BindCode = "exception";
+            }
             Bindings.Record("LuaCs Networking.Receive(string, NetMessageReceived) [settings client]", BindingKind.Reflection, "設定選單", why == null,
                 why == null ? null : why + " → 停用：多人連線時設定視窗只能看不能改", key: "settings.client");
             BindError = why;
@@ -182,12 +203,17 @@ namespace CrewWorkPriorities
         private static string Lookup()
         {
             networking = LuaCsSetup.Instance?.GetType().GetProperty("Networking")?.GetValue(LuaCsSetup.Instance);
-            if (networking == null) { return "LuaCs 沒有 Networking"; }
+            if (networking == null)
+            {
+                BindCode = "nonetworking";
+                return "LuaCs 沒有 Networking";
+            }
             var methods = networking.GetType().GetMethods(BindingFlags.Instance | BindingFlags.Public);
             var receive = methods.FirstOrDefault(IsReceive);
             start = methods.FirstOrDefault(m => m.Name == "Start" && m.GetParameters().Length == 1 && m.GetParameters()[0].ParameterType == typeof(string)
                 && typeof(IWriteMessage).IsAssignableFrom(m.ReturnType));
             send = methods.FirstOrDefault(IsSend);
+            BindCode = receive == null ? "noreceive" : start == null ? "nostart" : send == null ? "nosend" : null;
             if (receive == null) { return "找不到 Receive(string, NetMessageReceived(IReadMessage))"; }
             if (start == null) { return "找不到 Start(string)"; }
             if (send == null) { return "找不到 SendToServer(IWriteMessage, DeliveryMethod)"; }
@@ -296,6 +322,7 @@ namespace CrewWorkPriorities
             var all = pages.OrderBy(p => p.Key).Select(p => p.Value).ToList();
             pages = null;
             answered = true;
+            answeredBy = GameMain.Client;
             StopWaiting();
             SettingsWindow.Show(Assemble(all));
         }

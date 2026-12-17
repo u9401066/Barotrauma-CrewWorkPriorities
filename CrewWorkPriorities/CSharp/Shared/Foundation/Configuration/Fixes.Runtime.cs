@@ -26,7 +26,8 @@ namespace CrewWorkPriorities
         public static readonly Number EventHold = AddNumber("RuntimeFixes", "eventhold", 30f, 0f, 300f);
         /// <summary>
         /// settingsmenu (2.22.3 C0, SPEC §6; K1): the "CWP 設定" button in the pause menu on this machine (read per machine at
-        /// launch; the server answers reason=disabled when its own is off). Left as set in a legacy round (not behaviour).
+        /// launch, the server too since the 2.22.3 review: it answers reason=disabled when its own was off at launch). Left as set in
+        /// a legacy round (not behaviour).
         /// </summary>
         public static readonly Switch SettingsMenu = AddKept("RuntimeFixes", "settingsmenu", true, "暫停選單的設定視窗");
     }

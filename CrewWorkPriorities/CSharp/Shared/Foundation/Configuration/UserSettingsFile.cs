@@ -2,7 +2,8 @@
 // the settings service and cwp_config write settings.xml through one place (A8: File. writes to settings.xml only here).
 // Owner after C0: K2. Ref R30: SaveUtil.cs DefaultSaveFolder (the same folder on a listen server's client and server).
 // 2.22.3 K2: a write that changes nothing is skipped (WriteIfChanged), the preset's settings.prev.xml (SavePrev) and the
-// "上一份" swap (SwapPrev); a file that does not parse is never overwritten by either.
+// "上一份" swap (SwapPrev); a file that does not parse is never overwritten by either. 2.22.3 review: Differs (settings-1),
+// the copies written as UTF-8 text with a UTF-8 declaration (settings-8).
 using System;
 using System.IO;
 using System.Linq;
@@ -75,6 +76,17 @@ namespace CrewWorkPriorities
         /// </summary>
         public static bool WriteIfChanged(XElement root)
         {
+            if (!Differs(root)) { return false; }
+            WriteAtomic(root);
+            return true;
+        }
+
+        /// <summary>
+        /// 2.22.3 review (settings-1): the document differs from the host's file (a missing file: the root holds anything but its
+        /// version; a file that does not parse: differs), so writing it would change something.
+        /// </summary>
+        public static bool Differs(XElement root)
+        {
             if (File.Exists(UserSettings.FilePath))
             {
                 try
@@ -82,21 +94,21 @@ namespace CrewWorkPriorities
                     var now = XDocument.Load(UserSettings.FilePath, LoadOptions.PreserveWhitespace).Root;
                     if (now != null && XNode.DeepEquals(now, root)) { return false; }
                 }
-                catch (Exception) { /* the file changed under us and does not parse: written below from the loaded document */ }
+                catch (Exception) { /* the file changed under us and does not parse: written from the loaded document */ }
+                return true;
             }
-            else if (!root.HasElements && root.Attributes().All(a => a.IsNamespaceDeclaration || a.Name.LocalName == "version")) { return false; }
-            WriteAtomic(root);
-            return true;
+            return root.HasElements || root.Attributes().Any(a => !a.IsNamespaceDeclaration && a.Name.LocalName != "version");
         }
 
         /// <summary>
         /// 2.22.3 (K2, §3.4 step 1): the host's file copied to settings.prev.xml (overwritten); with no file, an empty root, so
-        /// "上一份" goes back to no settings of the host's own.
+        /// "上一份" goes back to no settings of the host's own. 2.22.3 review (settings-8): written as UTF-8 with a UTF-8
+        /// declaration (<see cref="Normalised"/>), so a file saved as UTF-16 still loads after 上一份.
         /// </summary>
         public static void SavePrev()
         {
             Directory.CreateDirectory(UserSettings.Folder);
-            WriteText(PrevPath, File.Exists(UserSettings.FilePath) ? File.ReadAllText(UserSettings.FilePath) : Text(Empty()));
+            WriteText(PrevPath, File.Exists(UserSettings.FilePath) ? Normalised(File.ReadAllText(UserSettings.FilePath)) : Text(Empty()));
         }
 
         /// <summary>
@@ -110,10 +122,20 @@ namespace CrewWorkPriorities
             string prev = File.ReadAllText(PrevPath);
             try { XDocument.Parse(prev); }
             catch (Exception e) { why = $"settings.prev.xml 讀不懂（{e.Message}）；沒有換"; return false; }
-            string current = File.Exists(UserSettings.FilePath) ? File.ReadAllText(UserSettings.FilePath) : Text(Empty());
-            WriteText(UserSettings.FilePath, prev);
+            string current = File.Exists(UserSettings.FilePath) ? Normalised(File.ReadAllText(UserSettings.FilePath)) : Text(Empty());
+            WriteText(UserSettings.FilePath, Normalised(prev));
             WriteText(PrevPath, current);
             return true;
+        }
+
+        /// <summary>
+        /// 2.22.3 review (settings-8): a file's text as <see cref="WriteText"/> stores it (UTF-8): parsed and written again with
+        /// a UTF-8 declaration (a "utf-16" one would make the UTF-8 bytes unreadable); text that does not parse is kept as it is.
+        /// </summary>
+        private static string Normalised(string text)
+        {
+            try { return Text(XDocument.Parse(text, LoadOptions.PreserveWhitespace).Root); }
+            catch (Exception) { return text; }
         }
 
         /// <summary>A root's document as the file's text (UTF-8 declaration, spacing as loaded).</summary>
