@@ -44,7 +44,7 @@ namespace CrewWorkPriorities
             int treated = all.Count(c => c.Remedies.Any(r => r.Effect > 0f));
             // Not counted: what medical.xml says isn't a problem (<Ignore>) or only a hospital cures (<Chronic>).
             var untreated = all.Where(c => !c.Remedies.Any(r => r.Effect > 0f) && c.Matters &&
-                !ignored.ContainsKey(c.Prefab.Identifier) && !chronic.ContainsKey(c.Prefab.Identifier)).ToList();
+                !ignored.ContainsKey(c.Prefab.Identifier) && !ChronicCovers(c.Prefab)).ToList();
             bool effects = all.Any(c => c.Prefab.Effects.Any());
             var bySource = Enum.GetValues(typeof(Source)).Cast<Source>()
                 .Select(s => (s, n: all.Sum(c => c.Remedies.Count(r => r.Source == s))))
@@ -92,7 +92,7 @@ namespace CrewWorkPriorities
             sb.AppendLine();
             sb.AppendLine("== 不知道怎麼治的病症（會扣生命、看得到或掃描器、血液分析儀查得到的；危險的在前）");
             var unknown = conditions.Values.Where(c => !c.Remedies.Any(r => r.Effect > 0f)).ToList();
-            foreach (var c in unknown.Where(c => c.Matters && !ignored.ContainsKey(c.Prefab.Identifier) && !chronic.ContainsKey(c.Prefab.Identifier))
+            foreach (var c in unknown.Where(c => c.Matters && !ignored.ContainsKey(c.Prefab.Identifier) && !ChronicCovers(c.Prefab))
                 .OrderByDescending(c => c.Danger).ThenBy(c => c.Prefab.Identifier.Value))
             {
                 sb.AppendLine(Describe(c));

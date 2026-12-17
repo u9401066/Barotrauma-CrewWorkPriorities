@@ -252,6 +252,24 @@ Every row of the 2.21.3 scenario table was walked against the code and its monit
   craft within 30 m whose crew nobody tracks, so the approach trigger can't fire for it (M-B10, "敵船沒被追蹤到").
 - **Lint**: R6 also checks the combat loadout's armour home (`CombatGear.Restore.cs` `HomeOf`).
 
+### Medical: the first test run's red lines
+Checked against the decompiled Neurotrauma CS 2.1.1 and vanilla; four were checks or lists that were wrong (also in 2.21.2.1),
+one was a real bug:
+- **Stretcher to a bed or medbay upstairs** (`dragpath`, bug): with nobody carrying the downed patient yet, the drag route
+  was searched with the patient's own path finder, and vanilla refuses every ladder up to someone who can't interact, so
+  the stretcher never took anyone to a bed above them ("走不到那裡（找不到路）"). Now the nearest crewmate who can climb
+  finds the way.
+- **Drug markers aren't illnesses**: Neurotrauma's `afstreptokinase`, `afpressuredrug` and `afimmunosuppressant` (the drug
+  still in the body, -0.25/s, no vitality cost, nothing lowers them) are `<Ignore>`d in medical.xml; the medicine check
+  S1 called them untreatable.
+- **Gangrene**: medical.xml's `<Chronic from="1">`/`from="15"` (recedes below 15, only an amputation above, which bots
+  never do) now counts for S1 and `cwp_medical`; only a `<Chronic>` without `from` did.
+- **Thiamine check**: it still asked for the organ-damage `<Chronic>` 2.21.1 replaced with deusizine; the rows were right.
+- **AutoPulse**: its 0.0009 for a respiratory arrest is a token CWP never reads (`ItemCatalog.NegligibleSuitability`); its
+  code only works on a cardiac arrest, so the life-saver check no longer asks for it.
+- **`<Salvage>`**: `monstermeat` (vanilla food), `mantisroe` and `molochmilk` (food with Home & Harbor) removed; anything
+  usable from the health screen was never salvaged anyway.
+
 ### Switches (old behaviour)
 - Everything at once, for the round: **`cwp_board legacy`** (now also every 2.21.3 fix off, and the 2.21.1/2.21.2
   hotfixes that have a switch: `<Surgery players prep>`, `<Scanner spares players>`, `<Outfit overprofile yield>`,
@@ -263,7 +281,7 @@ Every row of the 2.21.3 scenario table was walked against the code and its monit
     written as a shadow line, never handed over)
   - `<DamageFixes realclocks fireclock fireclockmax="120" teamleased openoffers />`
   - `<KnowingFixes catchup alerttell parasite stale stalehold="300" />`
-  - `<CareFixes treatbackoff errandlapse surgeryroster lendroster huskroster bedrange />`
+  - `<CareFixes treatbackoff errandlapse surgeryroster lendroster huskroster bedrange dragpath />`
   - `<MindFixes statescale coverclass noguess cjkspace />`
   - `<StationFixes suitlead gunpost recall contentcache perf track trackseconds="60" sonarhide stowfire />`
   - `<CombatFixes meleeassist assistrange="400" meleestick="6" standaside standasideall="false" callback

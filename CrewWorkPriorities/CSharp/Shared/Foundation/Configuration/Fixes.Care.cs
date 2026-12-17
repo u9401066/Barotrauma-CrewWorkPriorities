@@ -16,5 +16,10 @@ namespace CrewWorkPriorities
         public static readonly Switch HuskRoster = Add("CareFixes", "huskroster", true, "畫皮解藥走名冊");
         /// <summary>bedrange (C-09): a patient drifting out of the bed's range for a moment doesn't abort the surgery (a grace and a pull back).</summary>
         public static readonly Switch BedRange = Add("CareFixes", "bedrange", true, "病床範圍寬限");
+        /// <summary>
+        /// dragpath: the drag route of a downed patient with no carrier yet (the stretcher) is searched with a crewmate's path
+        /// finder that can climb, not the patient's own (vanilla refuses every ladder up to someone who can't interact).
+        /// </summary>
+        public static readonly Switch DragPath = Add("CareFixes", "dragpath", true, "擔架用能爬梯的人找路");
     }
 }

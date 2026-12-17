@@ -176,10 +176,12 @@
     <!-- 醫官缺材料時可以拆的東西（2.20.5；說明在最上面的 <Salvage>）。只列「除了拆掉或賣掉沒有別的用途」的：
          礦石（只能拆成原料）、採來的植物原料、便宜的生物掉落物。值錢的掉落物（摩洛克骨頭 1000、末日蟲殼 1400）沒有列，
          要給醫官拆就自己加，並調高 <Medical salvagemax>。各種蛋可以孵寵物，沒有列（爬行者的卵本身能裝東西，列了也不會拆）。
-         空瓶、用完的彈藥箱、用完的燃料棒都是「能裝東西」或裝備，列了也不會拆。 -->
+         空瓶、用完的彈藥箱、用完的燃料棒都是「能裝東西」或裝備，列了也不會拆。
+         2.21.3：拿掉 monstermeat（原版的食物，useinhealthinterface，也是寵物飼料）、mantisroe 和 molochmilk（Home &amp; Harbor
+         DLC 的 FoodItems.xml 把它們改成能吃的食物和料理材料）：能從健康介面用的東西一律不拆，列了也沒用。 -->
     <Salvage tag="ore" note="礦石：拆成原料（鈉、鉀、氯、鈣、碳、鐵、鋁…）" />
     <Salvage tag="plant" keep="1" note="採來的植物（纖維植物、彈力蛋白植物…）：拆成有機纖維、彈力蛋白等；每種留 1 株給想種的人" />
-    <Salvage item="hammerheadribs,mudraptorexhausttubes,mantisroe,molochmilk,crawlertorso,tigerthresherbreastfillet,hammerheadspawnmeat,chitin,mucusball,monstermeat,poop"
+    <Salvage item="hammerheadribs,mudraptorexhausttubes,crawlertorso,tigerthresherbreastfillet,hammerheadspawnmeat,chitin,mucusball,poop"
              note="生物掉落物：拆成碳、磷、鈣、繃帶" />
     <Salvage item="swimbladder,adrenalinegland" note="魚鰾拆成療素和食鹽水、腎上腺拆成腎上腺素：本來就是拿來拆的" />
     <Salvage item="sulphuriteshard" note="硫磺石碎片：拆成硫酸（維生素 B1 的材料）" />
@@ -589,6 +591,12 @@
     <!-- 2.21.1（NTAfflictionsToAdd.cs concussion，audit-nt-a §3.4）：腦震盪 type damage、最多 10、每秒 −0.01，只有症狀，沒有藥；
          不 Ignore 的話石榴精華（damage 8）、EA 的止痛劑（damage 50）會被拿來「治」它。 -->
     <Ignore affliction="concussion" why="Neurotrauma 2.1.0：只有症狀，每秒自己退 0.01，沒有藥" />
+    <!-- 2.21.3（反編譯的 Neurotrauma CS 2.1.1，NTAfflictionsToAdd.cs）：藥還在身上的標記，不是病。
+         afstreptokinase（鏈激酶 +50）、afpressuredrug（降血壓藥 +50／+100）、afimmunosuppressant（免疫抑制劑）每秒自己 −0.25，不扣生命，
+         沒有任何物品能降它；作用是醫官要的（溶血栓、降血壓、壓住排斥）。ItemDerived.xml 沒標 isbuff，所以醫藥自檢 S1 把它們當成「沒有治法的病」。
+         鏈激酶那一列的 given="afstreptokinase" 照樣看身上有沒有藥效（不受 Ignore 影響）。 -->
+    <Ignore affliction="afstreptokinase,afpressuredrug,afimmunosuppressant"
+            why="Neurotrauma 的藥效標記（鏈激酶、降血壓藥、免疫抑制劑），每秒自己退 0.25，不扣生命，是給藥要的作用" />
 
     <!-- 絕對不要這樣用 -->
     <Avoid item="tourniquet" limb="head" why="頭部上止血帶會致命" />

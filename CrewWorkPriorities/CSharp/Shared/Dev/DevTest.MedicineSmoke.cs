@@ -36,7 +36,8 @@ namespace CrewWorkPriorities
             foreach (var c in harmful)
             {
                 var id = c.Prefab.Identifier;
-                if (MedicalKnowledge.Chronic(id) != null) { continue; }
+                // A <Chronic> with from counts too when it starts where the affliction starts to matter (gangrene from 1).
+                if (MedicalKnowledge.ChronicCovers(c.Prefab)) { continue; }
                 var listed = c.Remedies.Where(r => r.Effect > 0f).ToList();
                 if (listed.Any(r => r.From < 999f && !MedicalKnowledge.NoUse(r.Item, id, null, null) && Works(r, c.Prefab))) { continue; }
                 s1.Add($"醫藥：{c.Prefab.Name.Value}[{id}]（{c.Mod}）沒有任何真的有效、CWP 會用的治法（列出的：{(listed.Count == 0 ? "無" : string.Join("、", listed.Take(4).Select(r => $"{MedName(r.Item)}＝{Why(r, c.Prefab)}")))}）");

@@ -300,7 +300,7 @@ namespace CrewWorkPriorities
             return Covered(patient) ? "已在病床的範圍內（有 safesurgery）" : null;
         }
 
-        /// <summary>The drag route from the patient to the bed's spot is safe (searched with the carrier's or the patient's path finder; kept 2 s).</summary>
+        /// <summary>The drag route from the patient to the bed's spot is safe (searched with <see cref="DragFinder"/>; kept 2 s).</summary>
         private static bool RouteFine(Character patient, Character carrier, Station bed, out string why) => DragRouteSafe(patient, carrier, bed.Spot, bed.Hull, out why);
 
         /// <summary>
@@ -317,8 +317,7 @@ namespace CrewWorkPriorities
             }
             if (routes.Count > 128) { routes.Clear(); }
             why = null;
-            var finder = ((carrier ?? patient).AIController as HumanAIController)?.PathSteering?.PathFinder ??
-                Character.CharacterList.Select(c => (c.AIController as HumanAIController)?.PathSteering?.PathFinder).FirstOrDefault(f => f != null);
+            var finder = DragFinder(patient, carrier);
             bool safe = true;
             if (patient.CurrentHull != hull && finder != null)
             {

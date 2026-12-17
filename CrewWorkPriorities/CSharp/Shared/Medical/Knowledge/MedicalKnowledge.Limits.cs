@@ -124,6 +124,21 @@ namespace CrewWorkPriorities
             return best;
         }
 
+        /// <summary>
+        /// 2.21.3: medical.xml's &lt;Chronic&gt; speaks for it wherever it matters: one without from, or one whose from is at or
+        /// below the strength from which it costs vitality (its icon's threshold when no loaded effect costs any; at least 1).
+        /// Gangrene: from 1 (it recedes by itself below 15) and from 15 (only an amputation, which bots never do); before,
+        /// only a &lt;Chronic&gt; without from counted, so the self-test and cwp_medical called gangrene "no known treatment".
+        /// </summary>
+        internal static bool ChronicCovers(AfflictionPrefab p)
+        {
+            Build();
+            if (p == null) { return false; }
+            if (chronic.ContainsKey(p.Identifier)) { return true; }
+            float harm = p.Effects.Where(e => e.MaxVitalityDecrease > 0f).Select(e => e.MinStrength).DefaultIfEmpty(p.ShowIconThreshold).Min();
+            return chronicFrom.Any(e => e.Affliction == p.Identifier && e.From <= Math.Max(1f, harm));
+        }
+
         /// <summary>&lt;Chronic affliction="…" from="…" note="…" /&gt;</summary>
         private static void ChronicElement(System.Xml.Linq.XElement e)
         {

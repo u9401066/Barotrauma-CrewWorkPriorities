@@ -2025,6 +2025,7 @@
     · 手術、借東西、給畫皮解藥都先問名冊；顧爐的人只有救命時（急迫的手術、病人有死亡時鐘）才會被叫去開刀，並說「先去開刀，反應爐交給 X。」；
       可以等的手術就等，不叫顧爐的人；正在開刀的人不會被選去顧爐。（surgeryroster、lendroster、huskroster）
     · 手術中病人短暫飄出病床範圍：寬限 6 秒，醫官把人拉回床上，不再 3 秒就中止；中止時寫出離床多遠。玩家（2.21.2 的 <Surgery players>）不拉，只給寬限。（bedrange）
+    · 倒地、還沒人接手的傷患：病床或醫療艙在樓上時，擔架照樣會送（以前用傷患自己找路，原版不讓不能動的人爬梯子，一律「找不到路」）。（dragpath）
     · 只讀的檢查：同一個病人有兩個照顧者超過 5 秒時記【重複】。
 
   心智與台詞（<MindFixes>）：
@@ -2847,8 +2848,10 @@
   <!-- 醫療修正（2.21.3）：treatbackoff：逃火、被命令叫走的人不會被記「拿了沒去」20 秒；errandlapse：做醫療用品被叫去急救不算逾時（照 2.20.7 的 180 秒）；
        surgeryroster／lendroster／huskroster：手術、借東西、給畫皮解藥都先問名冊（顧爐的人只有救命才會被叫走，並說「先去開刀，反應爐交給 X」；
        可以等的手術不叫顧爐的人；開刀中的人不會被選去顧爐）；
-       bedrange：病人在病床上短暫飄出範圍時，手術不會 3 秒就中止（寬限 6 秒，醫官把人拉回床上；玩家不拉，只給寬限）。 -->
-  <CareFixes treatbackoff="true" errandlapse="true" surgeryroster="true" lendroster="true" huskroster="true" bedrange="true" />
+       bedrange：病人在病床上短暫飄出範圍時，手術不會 3 秒就中止（寬限 6 秒，醫官把人拉回床上；玩家不拉，只給寬限）；
+       dragpath：還沒有人接手的倒地傷患（擔架），用最近一個能爬梯子的船員找拖運的路，不再用傷患自己的（原版不讓不能動的人爬梯子往上，
+       病床或醫療艙在樓上時一律「走不到那裡（找不到路）」，沒人把人拖去）。 -->
+  <CareFixes treatbackoff="true" errandlapse="true" surgeryroster="true" lendroster="true" huskroster="true" bedrange="true" dragpath="true" />
 
   <!-- 心智修正（2.21.3）：statescale：嚇壞、累壞、壓力造成的危險拒絕，門檻也跟著強度縮放（3 人船幾乎不會拒絕）；
        coverclass：求掩護繼承被保護那件工作的類別和時鐘（為救人求掩護＝人命，不准拒絕；但只找沒在做比「幫忙」更重要工作的人，不會把人從傷患、船務、砲位、駕駛、值班、待命或反應爐拉走）；noguess：拒絕時不再猜一個「[who] 可以去」；

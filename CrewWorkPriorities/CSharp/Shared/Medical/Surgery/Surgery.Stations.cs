@@ -241,6 +241,26 @@ namespace CrewWorkPriorities
             return true;
         }
 
+        /// <summary>
+        /// The path finder a drag route is searched with: the carrier's, else (no carrier yet: the stretcher's decision) the
+        /// patient's own, else anyone's. 2.21.3 (CareFixes dragpath): with no carrier, or one that can't climb, the nearest
+        /// crewmate's that can. Vanilla's IndoorsSteeringManager.GetNodePenalty refuses every ladder up to a character whose
+        /// CanClimb (CanInteract) is false, so the downed patient's own finder found no way to a bed or medbay upstairs
+        /// ("走不到那裡（找不到路）") and no stretcher ever took them there.
+        /// </summary>
+        internal static PathFinder DragFinder(Character patient, Character carrier)
+        {
+            PathFinder Of(Character c) => (c?.AIController as HumanAIController)?.PathSteering?.PathFinder;
+            var own = Of(carrier ?? patient);
+            if (Fixes.DragPath.On && (carrier == null || !carrier.CanClimb))
+            {
+                var able = Character.CharacterList.Where(c => c != patient && !c.IsDead && !c.Removed && c.CanClimb && c.OnOurTeam() && Of(c) != null)
+                    .OrderBy(c => Vector2.DistanceSquared(c.WorldPosition, patient.WorldPosition)).FirstOrDefault();
+                if (able != null) { return Of(able); }
+            }
+            return own ?? Character.CharacterList.Select(Of).FirstOrDefault(f => f != null);
+        }
+
         /// <summary>For cwp_medical: what is recognised and where.</summary>
         public static string Report()
         {
