@@ -77,8 +77,9 @@ the HarmonyX version check.
 - **A quiet console** (`logtiers`, `logfile`): by default only problems (red, orange, yellow) and key lines print;
   `cwp_log <area> detail` opens an area's detail lines; every line of every level is still written to
   `ModConfigs/CrewWorkPriorities/logs` (the last 10 files kept).
-- **Speech limits** (`speechcaps`): one event, one line, one speaker; at most `botlines` (4) lines per bot and
-  `shiplines` (12) per ship per minute; life, sinking and replies to players are exempt.
+- **Speech limits** (`speechcaps`): one event, one line, one speaker. In calm the crew talks freely; only in a crisis
+  (combat, boarded, sinking, an enemy vessel incident) small talk stops and there are at most `botlines` (4) lines per
+  bot and `shiplines` (12) per ship per minute; life, sinking and replies to players are exempt.
 - **Mod safety** (`<SafetyFixes>`, on even in `cwp_board legacy`): mods enabled last time but not now are named in red;
   items in the save from mods that aren't loaded are listed and the save is copied to
   `ModConfigs/CrewWorkPriorities/backups` first (CWP never restores or deletes); every item CWP deconstructs or merges is

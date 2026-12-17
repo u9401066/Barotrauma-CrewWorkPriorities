@@ -74,6 +74,7 @@ namespace CrewWorkPriorities
             Awareness.CaredPatient = c => Patients.KindOf(c) == PatientKind.Dweller ? Passengers.Reported(c) : Passengers.Settings.Dispatch && Patients.KnownOutsider(c);
             Awareness.CountDwellers = () => Passengers.Settings.Dwellers != DwellerCare.None;
             Speech.Replaced = Kills.Replaces;
+            Speech.Unsettled = () => SealGuard.SinkingNow || !IncidentBook.Calm();
             // 2.21.0: what the roster needs from the features (orders, fitness, reflexes, the 2.20 claims), every kind's
             // executor spec, and the tether (the reactor warden takes no ordinary station work).
             RosterClaims.Connect();

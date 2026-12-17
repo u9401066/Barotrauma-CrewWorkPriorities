@@ -5,6 +5,9 @@
 // request replies). Switch <RuntimeFixes speechcaps> (false: the base's speech).
 // APPROX: without a stated stake, Alert/Help lines about Rescue, Medic, Buddy, FriendlyFire and FireLine count as Life, and
 // Alert lines about SubAlert count as the sinking line.
+// 2.22.2 (D7, the user's call): the per-minute caps apply only in a crisis (combat, boarded, sinking, an enemy vessel
+// incident or a Life/Ship dead letter open): in calm the crew may talk as much as before. In a crisis small talk (Chatter)
+// is not said at all. One event, one speaker holds in both.
 using Barotrauma;
 using Barotrauma.Networking;
 using System;
@@ -17,7 +20,7 @@ namespace CrewWorkPriorities
     internal static partial class Speech
     {
         /// <summary>What the limits say about a line: pass (counted), exempt (said, not counted), or dropped and why.</summary>
-        private enum Gate { Pass, Exempt, Same, Bot, Ship }
+        private enum Gate { Pass, Exempt, Same, Bot, Ship, Chatter }
 
         /// <summary>A minute: the window of the caps.</summary>
         private const double CapWindow = 60.0;
@@ -35,7 +38,7 @@ namespace CrewWorkPriorities
         private static readonly Queue<double> shipTimes = new Queue<double>();
 
         /// <summary>The round's counts: said (counted), exempt (by reason), dropped (same event, bot cap, ship cap, untimely).</summary>
-        private static int capSaid, exemptLife, exemptSink, exemptReply, droppedSame, droppedBot, droppedShip, droppedUntimely;
+        private static int capSaid, exemptLife, exemptSink, exemptReply, droppedSame, droppedBot, droppedShip, droppedUntimely, droppedChatter;
 
         /// <summary>
         /// <see cref="Say(Character, Talk, Topic, string, string, float, float, ChatMessageType?, bool, bool)"/> for one event
@@ -67,6 +70,8 @@ namespace CrewWorkPriorities
                 return Gate.Same;
             }
             if (exempt != 0) { return Gate.Exempt; }
+            if (!Crisis()) { return Gate.Pass; }
+            if (kind == Talk.Chatter) { droppedChatter++; return Gate.Chatter; }
             if (botTimes.TryGetValue(bot, out var mine) && Trim(mine, now) >= (int)Fixes.BotLines.Value) { droppedBot++; return Gate.Bot; }
             if (Trim(shipTimes, now) >= (int)Fixes.ShipLines.Value) { droppedShip++; return Gate.Ship; }
             return Gate.Pass;
@@ -114,6 +119,19 @@ namespace CrewWorkPriorities
             return 0;
         }
 
+        /// <summary>
+        /// D7: a crisis, when the radio is for the fight and lives only: combat or hostiles aboard, the sub sinking, or the
+        /// board not calm (an enemy vessel incident, a Life or Ship dead letter). Anything else is calm and nothing is capped.
+        /// </summary>
+        internal static bool Crisis()
+        {
+            try { return WorldState.InCombat || WorldState.Boarded || (Unsettled?.Invoke() ?? false); }
+            catch (Exception e) { ModLog.Error("Speech.Crisis", e); return false; }
+        }
+
+        /// <summary>The upper layers' part of a crisis (App/Wiring.cs): the sub sinking, or the board not calm.</summary>
+        internal static Func<bool> Unsettled;
+
         /// <summary>An order acknowledgement (<see cref="Ack"/>) went out: a reply to a player, exempt.</summary>
         private static void CountReply()
         {
@@ -150,7 +168,7 @@ namespace CrewWorkPriorities
             events.Clear();
             botTimes.Clear();
             shipTimes.Clear();
-            capSaid = exemptLife = exemptSink = exemptReply = droppedSame = droppedBot = droppedShip = droppedUntimely = 0;
+            capSaid = exemptLife = exemptSink = exemptReply = droppedSame = droppedBot = droppedShip = droppedUntimely = droppedChatter = 0;
         }
 
         /// <summary>
@@ -161,8 +179,8 @@ namespace CrewWorkPriorities
         {
             if (!Fixes.SpeechCaps.On) { return null; }
             int exempt = exemptLife + exemptSink + exemptReply;
-            int dropped = droppedSame + droppedBot + droppedShip + droppedUntimely;
-            return $"[CWP 回合] 台詞：說出 {capSaid + exempt}｜省略 {dropped}（同一件事 {droppedSame}、每人上限 {droppedBot}、全船上限 {droppedShip}、不合時宜 {droppedUntimely}）" +
+            int dropped = droppedSame + droppedBot + droppedShip + droppedUntimely + droppedChatter;
+            return $"[CWP 回合] 台詞：說出 {capSaid + exempt}｜省略 {dropped}（同一件事 {droppedSame}、戰時閒聊 {droppedChatter}、每人上限 {droppedBot}、全船上限 {droppedShip}、不合時宜 {droppedUntimely}）" +
                 $"｜豁免 {exempt}（人命 {exemptLife}、下沉 {exemptSink}、回答玩家 {exemptReply}）";
         }
 
@@ -172,7 +190,7 @@ namespace CrewWorkPriorities
 
         /// <summary>For the live check: the round's said / exempt / dropped counts.</summary>
         internal static (int Said, int Exempt, int Dropped) CapCounts() =>
-            (capSaid, exemptLife + exemptSink + exemptReply, droppedSame + droppedBot + droppedShip + droppedUntimely);
+            (capSaid, exemptLife + exemptSink + exemptReply, droppedSame + droppedBot + droppedShip + droppedUntimely + droppedChatter);
 
         /// <summary>cwp_status's speech line: what was said by kind and topic, and what was skipped and why (moved here in 2.22.2).</summary>
         public static string Summary()

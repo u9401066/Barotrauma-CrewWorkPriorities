@@ -51,7 +51,7 @@
   `cwp_config set <段>.<屬性> <值>` 直接改、`cwp_config import <改過的 priorities.xml>` 把舊的改動搬過來。
 - **主控台安靜了**（`logtiers`、`logfile`）：主控台預設只印問題（紅、橘、黃）和重點；細節用 `cwp_log <區域> detail` 打開；
   所有等級的每一行都照樣寫進 `ModConfigs/CrewWorkPriorities/logs`（留最後 10 個檔）。
-- **台詞上限**（`speechcaps`）：一件事一句話、一個人說；每個 bot 每分鐘最多 `botlines`（4）句、全船 `shiplines`（12）句；人命、沉船和回答玩家不受限。
+- **台詞上限**（`speechcaps`）：一件事一句話、一個人說。平時隊員對話不限量；只有戰鬥、被登艦、下沉或敵船事件時才限量：閒聊全停，每個 bot 每分鐘最多 `botlines`（4）句、全船 `shiplines`（12）句；人命、沉船和回答玩家不受限。
 - **模組安全**（`<SafetyFixes>`，`cwp_board legacy` 也照開）：上次有開、這次沒開的模組用紅字說；存檔裡屬於沒載入的模組的物品先列出來、
   並把存檔備份到 `ModConfigs/CrewWorkPriorities/backups`（CWP 從不還原或刪除）；CWP 拆掉或合併掉的每件東西都記帳（`cwp_items removed`）。
 - **其他模組的轉接**（`<Integrations>`）：Neurotrauma、Enhanced Armaments、HaloWeapons、Deep Sea Warfare、Home & Harbor、Enhanced Immersion、

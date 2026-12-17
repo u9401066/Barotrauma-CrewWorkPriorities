@@ -3169,7 +3169,7 @@
 
   <!-- 執行期（2.22.2）：logtiers：主控台只顯示問題和重點，各區的細節用 cwp_log 打開；false＝每行都印；
        logfile：每一行 CWP 訊息（所有等級）都寫到 ModConfigs/CrewWorkPriorities/logs（留最後 10 個檔）；
-       speechcaps：一件事一句話、一個人說；每個 bot 每分鐘最多 botlines 句、全船每分鐘最多 shiplines 句；人命、沉船和回話不受限；
+       speechcaps：一件事一句話、一個人說；平時隊員對話不限量。戰鬥、被登艦、下沉或敵船事件時才限量：閒聊全停，每個 bot 每分鐘最多 botlines 句、全船每分鐘最多 shiplines 句；人命、沉船和回話不受限；
          一件事第一個開口的人 eventhold 秒內擁有它（同一件事的其他話不說，只計數）；
        usersettings：ModConfigs/CrewWorkPriorities/settings.xml 蓋過模組附的 priorities.xml（cwp_config 看、改；cwp_board legacy 時照開）；
        snapshot：每秒的計數從物品快照讀（按物品種類、藥品庫存），不再各自掃全船。cwp_board legacy 時（usersettings 除外）關掉。 -->
