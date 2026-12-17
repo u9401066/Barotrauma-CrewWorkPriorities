@@ -2,4 +2,38 @@
 <!-- 2.22.1 bot lines (P2 player requests: the replies in chat). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
 <infotexts language="English" nowhitespace="false">
   <cwpline.request.ok>[player], getting [item] ×[n] for you, on my way.</cwpline.request.ok>
+  <cwpline.request.ack>Got it: [item]. Waiting for someone free.</cwpline.request.ack>
+  <cwpline.request.ambiguous>Which one do you mean: [list]?</cwpline.request.ambiguous>
+  <cwpline.request.busy>Everyone is busy with something more urgent; [item] will have to wait a bit.</cwpline.request.busy>
+  <cwpline.request.cancel>Cancelled [n] request(s).</cwpline.request.cancel>
+  <cwpline.request.cancelnone>You have no requests to cancel.</cwpline.request.cancelnone>
+  <cwpline.request.clamp>At most [n] at a time.</cwpline.request.clamp>
+  <cwpline.request.craft>It can be made: !craft [item]</cwpline.request.craft>
+  <cwpline.request.craftno>Can't make [item]: [why]</cwpline.request.craftno>
+  <cwpline.request.craftok>[item] ×[n] is queued for crafting; I'll bring it when it's done.</cwpline.request.craftok>
+  <cwpline.request.dip> (that's for the next trip; we'll restock it)</cwpline.request.dip>
+  <cwpline.request.done>[item] ×[n] is in your inventory.</cwpline.request.done>
+  <cwpline.request.expired>[item] waited too long, so I dropped it; ask again if you still need it.</cwpline.request.expired>
+  <cwpline.request.fabask>What are you making? !need divingsuit</cwpline.request.fabask>
+  <cwpline.request.fabgo>I'll get [lack].</cwpline.request.fabgo>
+  <cwpline.request.fabhelpoff>Fabricator help is off (&lt;HomeFixes fabhelp&gt;).</cwpline.request.fabhelpoff>
+  <cwpline.request.fabnone>[item] has all its ingredients.</cwpline.request.fabnone>
+  <cwpline.request.feet>Your inventory is full; [item] ×[n] is at your feet.</cwpline.request.feet>
+  <cwpline.request.few>Only found [n] [item]; bringing those.</cwpline.request.few>
+  <cwpline.request.gone>[item] is gone.</cwpline.request.gone>
+  <cwpline.request.have>You already have [item].</cwpline.request.have>
+  <cwpline.request.help>Commands (start with !): !bring &lt;item&gt; [n], !craft &lt;item&gt; [n], !need [product] (at a fabricator), !cancel, !status, !help. Name a bot: !Brady bring steel 5, !bring steel 5 @Brady, Brady; bring steel. Chinese works too: !拿 鋼 5, !做, !缺, !取消, !狀態, !說明.</cwpline.request.help>
+  <cwpline.request.input>[item] ×[n] is in the [machine].</cwpline.request.input>
+  <cwpline.request.noboard>The work board is off; please get it yourself.</cwpline.request.noboard>
+  <cwpline.request.nochar>You need a character to call for help.</cwpline.request.nochar>
+  <cwpline.request.nocraft>What should be made? e.g. !craft divingsuit</cwpline.request.nocraft>
+  <cwpline.request.noitem>What should I bring? e.g. !bring steel 5</cwpline.request.noitem>
+  <cwpline.request.none>There is no [item] aboard or in the station.</cwpline.request.none>
+  <cwpline.request.noneaboard>There is no [item] aboard.</cwpline.request.noneaboard>
+  <cwpline.request.norecipe>[item] can't be made at a fabricator.</cwpline.request.norecipe>
+  <cwpline.request.returned>[player] went out of reach; [item] went back into the [container].</cwpline.request.returned>
+  <cwpline.request.scarce>Only [n] left; [other] asked first.</cwpline.request.scarce>
+  <cwpline.request.status>Home: [mode]; to do: [backlog]; your requests: [n].</cwpline.request.status>
+  <cwpline.request.store>The station sells [item].</cwpline.request.store>
+  <cwpline.request.unknown>Can't find anything called "[query]".</cwpline.request.unknown>
 </infotexts>

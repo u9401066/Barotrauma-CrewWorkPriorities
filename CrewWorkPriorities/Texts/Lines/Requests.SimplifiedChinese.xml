@@ -2,4 +2,38 @@
 <!-- 2.22.1 bot lines (P2 player requests: the replies in chat). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
 <infotexts language="Simplified Chinese" nowhitespace="true">
   <cwpline.request.ok>[player]，[item] ×[n] 我去拿，马上送到。</cwpline.request.ok>
+  <cwpline.request.ack>收到：[item]，等有空的人。</cwpline.request.ack>
+  <cwpline.request.ambiguous>你是要 [list] 哪一个？</cwpline.request.ambiguous>
+  <cwpline.request.busy>大家都在忙更急的事，[item] 等一下。</cwpline.request.busy>
+  <cwpline.request.cancel>取消了 [n] 件要求。</cwpline.request.cancel>
+  <cwpline.request.cancelnone>没有要取消的要求。</cwpline.request.cancelnone>
+  <cwpline.request.clamp>一次最多 [n] 个。</cwpline.request.clamp>
+  <cwpline.request.craft>可以做：!做 [item]</cwpline.request.craft>
+  <cwpline.request.craftno>做不了 [item]：[why]</cwpline.request.craftno>
+  <cwpline.request.craftok>[item] ×[n] 排进加工了，做好送过去。</cwpline.request.craftok>
+  <cwpline.request.dip>（这是出港要用的，之后会补）</cwpline.request.dip>
+  <cwpline.request.done>[item] ×[n] 放进你背包了。</cwpline.request.done>
+  <cwpline.request.expired>[item] 等太久了，先取消；需要再叫一次。</cwpline.request.expired>
+  <cwpline.request.fabask>要做什么？!缺 潜水服</cwpline.request.fabask>
+  <cwpline.request.fabgo>我去拿 [lack]。</cwpline.request.fabgo>
+  <cwpline.request.fabhelpoff>加工台缺料送过去没开（&lt;HomeFixes fabhelp&gt;）。</cwpline.request.fabhelpoff>
+  <cwpline.request.fabnone>[item] 的材料都齐了。</cwpline.request.fabnone>
+  <cwpline.request.feet>背包满了，[item] ×[n] 放在你脚边。</cwpline.request.feet>
+  <cwpline.request.few>[item] 只找到 [n] 个，先送这些。</cwpline.request.few>
+  <cwpline.request.gone>[item] 不见了。</cwpline.request.gone>
+  <cwpline.request.have>[item] 已经拿到了。</cwpline.request.have>
+  <cwpline.request.help>指令（前面加 ! 或 ！）：!拿 &lt;东西&gt; [数量]、!做 &lt;东西&gt; [数量]、!缺 [产品]（站在加工台前）、!取消、!状态、!说明。指名：!Brady 拿 钢 5、!拿 钢 5 @Brady、Brady; 拿 钢。英文也可以：!bring steel 5、!craft、!need、!cancel、!status、!help。</cwpline.request.help>
+  <cwpline.request.input>[item] ×[n] 放进 [machine] 了。</cwpline.request.input>
+  <cwpline.request.noboard>工作板没开，请自己拿。</cwpline.request.noboard>
+  <cwpline.request.nochar>要有角色才能叫人。</cwpline.request.nochar>
+  <cwpline.request.nocraft>要做什么？例如 !做 潜水服</cwpline.request.nocraft>
+  <cwpline.request.noitem>要拿什么？例如 !拿 钢 5</cwpline.request.noitem>
+  <cwpline.request.none>船上和哨站都没有 [item]。</cwpline.request.none>
+  <cwpline.request.noneaboard>船上没有 [item]。</cwpline.request.noneaboard>
+  <cwpline.request.norecipe>[item] 不能用加工台做。</cwpline.request.norecipe>
+  <cwpline.request.returned>[player] 走远了，[item] 放回 [container] 了。</cwpline.request.returned>
+  <cwpline.request.scarce>只剩 [n] 个，先给了 [other]。</cwpline.request.scarce>
+  <cwpline.request.status>家里：[mode]；待办：[backlog]；你的要求：[n] 件。</cwpline.request.status>
+  <cwpline.request.store>站点有卖 [item]。</cwpline.request.store>
+  <cwpline.request.unknown>找不到「[query]」这个东西。</cwpline.request.unknown>
 </infotexts>
