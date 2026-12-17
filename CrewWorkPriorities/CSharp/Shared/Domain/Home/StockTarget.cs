@@ -47,9 +47,12 @@ namespace CrewWorkPriorities
         public readonly bool LifeCritical;
         /// <summary>The label in reports ("潛水衣").</summary>
         public readonly string Label;
+        /// <summary>P3 (appended): the item identifier crafted toward it ("" : the kind's default, StockRules.DefaultMake).</summary>
+        public readonly string Make;
 
         /// <summary>Builds a target.</summary>
-        public StockTarget(StockKind kind, string variant, HomeSide side, TargetScale scale, float per, int extra, bool craft, bool lifeCritical, string label)
+        public StockTarget(StockKind kind, string variant, HomeSide side, TargetScale scale, float per, int extra, bool craft, bool lifeCritical, string label,
+            string make = "")
         {
             Kind = kind;
             Variant = variant ?? "";
@@ -60,7 +63,14 @@ namespace CrewWorkPriorities
             Craft = craft;
             LifeCritical = lifeCritical;
             Label = label ?? "";
+            Make = make ?? "";
         }
+
+        /// <summary>The identifier crafted toward it: <see cref="Make"/>, else the variant, else the kind's default ("" : none).</summary>
+        public string MakeId => Make.Length > 0 ? Make : Variant.Length > 0 ? Variant : StockRules.DefaultMake(Kind);
+
+        /// <summary>A key that names the target among the others (kind, variant, side), for the journal and the monitor.</summary>
+        public string Key => $"{Kind}:{Variant}:{Side}";
 
         /// <summary>The count wanted for a crew of <paramref name="crew"/>, a suit target of <paramref name="suits"/> and <paramref name="machines"/> machines.</summary>
         public int CountFor(int crew, int suits, int machines)
@@ -129,5 +139,57 @@ namespace CrewWorkPriorities
             new StockTarget(StockKind.O2Tanks, "", HomeSide.Station, TargetScale.PerMachine, 2f, 0, false, true, "哨站氧氣瓶"),
             new StockTarget(StockKind.ReactorFuel, "", HomeSide.Station, TargetScale.PerMachine, 2f, 0, false, false, "哨站燃料"),
         };
+
+        /// <summary>
+        /// What is crafted toward a kind when the target names nothing (the vanilla item that has a plain fabricator recipe;
+        /// a mod's item is named with &lt;Target make&gt;): "" for a kind that is not crafted.
+        /// </summary>
+        public static string DefaultMake(StockKind kind) => kind switch
+        {
+            StockKind.Suits => "divingsuit",
+            StockKind.O2Tanks => "oxygentank",
+            StockKind.WeldFuel => "weldingfueltank",
+            StockKind.Extinguish => "extinguisher",
+            StockKind.FuelRods => "fuelrod",
+            StockKind.Cells => "batterycell",
+            _ => "",
+        };
+
+        /// <summary>&lt;Target kind&gt;'s word to a kind (null: not a kind &lt;HomeStock&gt; knows).</summary>
+        public static StockKind? KindOf(string word) => (word ?? "").Trim().ToLowerInvariant() switch
+        {
+            "suits" or "suit" => StockKind.Suits,
+            "o2" or "oxygen" or "o2tanks" => StockKind.O2Tanks,
+            "weldfuel" or "weldingfuel" => StockKind.WeldFuel,
+            "extinguisher" or "extinguishers" => StockKind.Extinguish,
+            "fuelrods" or "rods" => StockKind.FuelRods,
+            "cells" or "batteries" => StockKind.Cells,
+            "fuel" => StockKind.ReactorFuel,
+            "material" or "item" => StockKind.Material,
+            _ => null,
+        };
+
+        /// <summary>&lt;Target per&gt;'s word to a scale (null: unknown).</summary>
+        public static TargetScale? ScaleOf(string word) => (word ?? "").Trim().ToLowerInvariant() switch
+        {
+            "" or "fixed" => TargetScale.Fixed,
+            "crew" => TargetScale.PerCrew,
+            "suit" or "suits" => TargetScale.PerSuit,
+            "machine" or "machines" => TargetScale.PerMachine,
+            _ => null,
+        };
+
+        /// <summary>
+        /// How many of a gap a craft still has to make (D5 order: what lies out of its home is moved, the other side's spares
+        /// are drawn, what is being made counts): 0 when moving and drawing close it.
+        /// </summary>
+        public static int ToCraft(int missing, int loose, int drawable, int making) =>
+            Math.Max(0, missing - Math.Max(0, loose) - Math.Max(0, drawable) - Math.Max(0, making));
+
+        /// <summary>
+        /// The life-critical reserve of one material (D5): what the short life targets' batches need, never more than there is
+        /// (<paramref name="have"/>).
+        /// </summary>
+        public static int Reserve(int needed, int have) => Math.Max(0, Math.Min(needed, have));
     }
 }

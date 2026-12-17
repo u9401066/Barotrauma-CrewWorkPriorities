@@ -1,0 +1,76 @@
+// 2.22.1 P3: <HomeStock> in priorities.xml, read over StockRules.Defaults (SPEC §6.1).
+using Barotrauma;
+using System;
+using System.Collections.Generic;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>The stock targets' settings.</summary>
+    internal static partial class StockTargets
+    {
+        /// <summary>&lt;HomeStock&gt;: the targets (no &lt;Target&gt; children: StockRules.Defaults) and how many jobs run at once.</summary>
+        internal static class Settings
+        {
+            /// <summary>The targets in force.</summary>
+            public static List<StockTarget> Targets = new List<StockTarget>(StockRules.Defaults);
+            /// <summary>What the station keeps of a kind it has no target of its own for, when the sub draws from it.</summary>
+            public static int StationKeep = 1;
+            /// <summary>Move and draw jobs offered at once (crafts: one per fabricator).</summary>
+            public static int MaxJobs = 4;
+
+            /// <summary>Reads &lt;HomeStock stationkeep maxjobs&gt; and its &lt;Target&gt; children.</summary>
+            public static void Load(SectionReader r)
+            {
+                StationKeep = r.Int("stationkeep", 1, 0, 50);
+                MaxJobs = r.Int("maxjobs", 4, 1, 20);
+                var targets = new List<StockTarget>();
+                foreach (var e in r.Children("Target"))
+                {
+                    if (Read(r, e) is StockTarget t) { targets.Add(t); }
+                }
+                Targets = targets.Count > 0 ? targets : new List<StockTarget>(StockRules.Defaults);
+            }
+
+            /// <summary>One &lt;Target kind side per count extra craft life label item make&gt;; null (with a warning) when it can't be one.</summary>
+            private static StockTarget? Read(SectionReader r, System.Xml.Linq.XElement e)
+            {
+                string Attr(string name) => e.Attribute(name)?.Value?.Trim() ?? "";
+                var kind = StockRules.KindOf(Attr("kind"));
+                if (kind == null)
+                {
+                    r.Warn($"HomeStock：<Target kind=\"{Attr("kind")}\"> 不認得（suits、o2、weldfuel、extinguisher、fuelrods、cells、fuel、material），略過");
+                    return null;
+                }
+                string item = Attr("item");
+                if (kind == StockKind.Material && item.Length == 0)
+                {
+                    r.Warn("HomeStock：<Target kind=\"material\"> 要寫 item（物品 ID 或標籤），略過");
+                    return null;
+                }
+                var scale = StockRules.ScaleOf(Attr("per"));
+                if (scale == null)
+                {
+                    r.Warn($"HomeStock：<Target per=\"{Attr("per")}\"> 不認得（crew、suit、machine 或不寫），當成固定數量");
+                    scale = TargetScale.Fixed;
+                }
+                var side = Attr("side").Equals("station", StringComparison.OrdinalIgnoreCase) ? HomeSide.Station : HomeSide.Sub;
+                // count: per unit of the scale (a fixed target: the count itself); extra: added on top.
+                float per = Math.Clamp(Config.GetFloat(e, "count", scale == TargetScale.Fixed ? 0f : 1f), 0f, 20f);
+                int extra = (int)Math.Clamp(Config.GetFloat(e, "extra", 0f), 0f, 99f);
+                if (scale == TargetScale.Fixed)
+                {
+                    extra = Math.Min(99, extra + (int)Math.Round(per));
+                    per = 0f;
+                }
+                bool craft = !Attr("craft").Equals("false", StringComparison.OrdinalIgnoreCase) && side == HomeSide.Sub;
+                bool life = Attr("life").Equals("true", StringComparison.OrdinalIgnoreCase);
+                string make = Attr("make");
+                if (item.Length > 0) { r.WarnUnknownItems(new[] { item.ToIdentifier() }, "Target"); }
+                if (make.Length > 0) { r.WarnUnknownItems(new[] { make.ToIdentifier() }, "Target"); }
+                string label = Attr("label");
+                if (label.Length == 0) { label = item.Length > 0 && ItemPrefab.Prefabs.TryGet(item.ToIdentifier(), out var p) ? p.Name.Value : Attr("kind"); }
+                return new StockTarget(kind.Value, item, side, scale.Value, per, extra, craft, life, label, make);
+            }
+        }
+    }
+}

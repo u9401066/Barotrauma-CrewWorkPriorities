@@ -2,4 +2,5 @@
 <!-- 2.22.1 bot lines (P3 stock targets: crafting and the decon bin). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
 <infotexts language="English" nowhitespace="false">
   <cwpline.stock.craft>We're short on [item]; I'll make [n] at the [machine].</cwpline.stock.craft>
+  <cwpline.stock.ready>[player], the [item] you asked for is ready at the [machine].</cwpline.stock.ready>
 </infotexts>
