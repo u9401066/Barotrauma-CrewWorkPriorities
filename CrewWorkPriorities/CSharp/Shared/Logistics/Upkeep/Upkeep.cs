@@ -36,6 +36,7 @@ namespace CrewWorkPriorities
             ResetOverhaul();
             ResetRound();
             ResetRestock();
+            ResetHome();
         }
 
         /// <summary>From the per-bot hook; steps once a second for the whole crew.</summary>

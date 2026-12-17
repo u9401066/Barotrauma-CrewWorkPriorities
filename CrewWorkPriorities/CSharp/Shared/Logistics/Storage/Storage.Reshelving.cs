@@ -47,6 +47,7 @@ namespace CrewWorkPriorities
             nextScan = now + (current == null || current is AIObjectiveIdle ? Settings.IdleScan : ScanInterval);
             EnsureMap(now);
             var job = FindMisplaced(character, now);
+            lastFound = job == null ? 0 : 1;
             if (job == null) { return false; }
             var objective = new AIObjectiveMoveItem(character, job.Item, manager, null, job.To.Container)
             {
@@ -250,7 +251,8 @@ namespace CrewWorkPriorities
             if (ItemCatalog.Of(item)?.TurretAmmo == true) { return false; }
             // 2.21.2: the instruments kept by an operating table (TablePrep) stay there.
             if (TablePrep.Staged(item)) { return false; }
-            return true;
+            // 2.22.1: a player's thing (in hand, just put down, made by them, in a machine they have open) is never taken (TakeGate).
+            return TakeGate.May(item, character, Audit.Mechanism.Harbor);
         }
 
         /// <summary>Another move under way already carries it, or takes something to the same cabinet.</summary>

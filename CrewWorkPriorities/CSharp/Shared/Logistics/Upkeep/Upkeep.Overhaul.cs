@@ -69,7 +69,8 @@ namespace CrewWorkPriorities
         internal static string OverhaulWhyNotFor(Item item, double now)
         {
             bool skipped = overhaulSkip.TryGetValue(item, out double until) && now < until;
-            bool taken = overhauls.Values.Any(j => j.Item == item) || item.Repairables.Any(r => r.CurrentFixer != null);
+            // 2.22.1: a station dweller on its way to repair it (or at it) has it too (SPEC §8.2: their repairs are not contested).
+            bool taken = overhauls.Values.Any(j => j.Item == item) || item.Repairables.Any(r => r.CurrentFixer != null) || HomeScope.ResidentRepairs(item);
             return OverhaulWhyNot(Settings.Enabled ? Settings.Overhaul : 0f, DockedSafe, Busy(), item.ConditionPercentage, item.Condition <= 0f,
                 !OnlyOverhaul(item), Seen(item.CurrentHull), taken, skipped);
         }
@@ -113,6 +114,7 @@ namespace CrewWorkPriorities
             string busy = Busy();
             if (Settings.Overhaul <= 0f || !DockedSafe || busy != null)
             {
+                overhaulTargets = 0;
                 StopOverhaul(Settings.Overhaul <= 0f ? "整修關閉" : !DockedSafe ? "沒有停靠" : busy);
                 return;
             }
@@ -121,6 +123,7 @@ namespace CrewWorkPriorities
             if (overhauls.Count >= Settings.OverhaulHands || now < nextOverhaulScan) { return; }
             nextOverhaulScan = now + OverhaulScan;
             var targets = Item.RepairableItems.Where(i => OverhaulKind(i) && OverhaulWhyNotFor(i, now) == null).ToList();
+            overhaulTargets = targets.Count;
             // The sub first (HomeScope's order), the most worn first; a station device only gets a bot none of the sub's could use
             // (a sub device nobody aboard can repair doesn't hold the station's for the whole stay).
             var pool = targets.OrderBy(i => HomeScope.Rank(false, HomeScope.PlaceOf(i.Submarine))).ThenBy(i => i.ConditionPercentage).ToList();

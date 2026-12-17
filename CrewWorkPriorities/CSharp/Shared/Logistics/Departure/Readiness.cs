@@ -20,7 +20,7 @@ namespace CrewWorkPriorities
     /// once after docking and again (at most every 5 minutes, 3 times per stay) when the list changes. It only reports;
     /// nothing is bought or moved. cwp_ready prints the full list any time.
     /// </summary>
-    internal static class Readiness
+    internal static partial class Readiness
     {
         internal static Module Register() => new Module("出港前整備")
         {
@@ -293,6 +293,12 @@ namespace CrewWorkPriorities
             // Our own station (Home & Harbor): its machines and spares (said when they won't last until the next visit), its
             // open repairs (information only) and what it holds that the sub lacks (a suggestion). Never counted as aboard.
             foreach (var (line, problem) in Refuel.ReadinessLines())
+            {
+                all.Add(line);
+                if (problem) { problems.Add(line); }
+            }
+            // 2.22.1 (<HomeFixes departure>): docked at home, what home can't fill, and what the home loop is still filling.
+            foreach (var (line, problem) in HomeLines())
             {
                 all.Add(line);
                 if (problem) { problems.Add(line); }

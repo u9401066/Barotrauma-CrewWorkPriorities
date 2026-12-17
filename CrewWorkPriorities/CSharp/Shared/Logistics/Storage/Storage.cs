@@ -130,6 +130,7 @@ namespace CrewWorkPriorities
             reasons.Clear();
             unreachable.Clear();
             handedBack.Clear();
+            ResetHarbor();
         }
     }
 }

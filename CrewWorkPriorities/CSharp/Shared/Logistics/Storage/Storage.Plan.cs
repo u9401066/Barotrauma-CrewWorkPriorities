@@ -167,7 +167,13 @@ namespace CrewWorkPriorities
             if (string.Equals(target, "auto", StringComparison.OrdinalIgnoreCase))
             {
                 int cleared = 0;
-                foreach (var box in boxes.Values.Where(b => b.Item.HasTag(tag))) { box.Item.RemoveTag(tag); cleared++; }
+                foreach (var box in boxes.Values.Where(b => b.Item.HasTag(tag)))
+                {
+                    box.Item.RemoveTag(tag);
+                    // 2.22.1: no longer a player's choice (unless it is still the main cabinet of another kind they chose).
+                    if (box.Item.HasTag(PlayerHomeTag) && !KindIds.Select((_, k) => HomeTag((StoreKind)k)).Any(box.Item.HasTag)) { box.Item.RemoveTag(PlayerHomeTag); }
+                    cleared++;
+                }
                 foreach (var key in plans.Keys.Where(k => k.Item2 == kind).ToList()) { plans.Remove(key); }
                 return $"[CWP] {KindName(kind)} 的主櫃已清除（{cleared} 個），下次有人收這類東西時重新選";
             }
@@ -178,6 +184,8 @@ namespace CrewWorkPriorities
             if (chosen.Mobile) { return $"[CWP] {chosen.Item.Name}#{id} 是貨箱，不能當主櫃"; }
             foreach (var box in boxes.Values.Where(b => b.Place == chosen.Place && b != chosen && b.Item.HasTag(tag))) { box.Item.RemoveTag(tag); }
             if (!item.HasTag(tag)) { item.AddTag(tag); }
+            // 2.22.1: a player's main cabinet: the surplus never takes from it (Harbor), saved with the sub like the kind's tag.
+            if (!item.HasTag(PlayerHomeTag)) { item.AddTag(PlayerHomeTag); }
             plans.Remove((chosen.Place, kind));
             DebugConsole.NewMessage($"[CWP 收納] 主櫃：{KindName(kind)}（{HomeScope.PlaceName(chosen.Place)}）→ {Where(chosen)}（玩家指定）", Color.LightBlue);
             return $"[CWP] {KindName(kind)}（{HomeScope.PlaceName(chosen.Place)}）的主櫃改成 {Where(chosen)}";

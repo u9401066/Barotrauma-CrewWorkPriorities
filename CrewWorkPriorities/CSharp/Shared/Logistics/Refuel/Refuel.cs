@@ -76,6 +76,7 @@ namespace CrewWorkPriorities
             swapped = failedSwaps = toppedUp = 0;
             leaving = recallSaid = false;
             HomeScope.SubRefuelOpen = false;
+            ResetHome();
         }
 
         public static void Update()
@@ -83,6 +84,7 @@ namespace CrewWorkPriorities
             if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority)
             {
                 HomeScope.SubRefuelOpen = false;
+                topUpLeft = 0;
                 return;
             }
             double now = Timing.TotalTime;
@@ -116,6 +118,8 @@ namespace CrewWorkPriorities
             var assessed = machines.Select(m => (Machine: m, State: Assess(m, now))).ToList();
             HomeScope.SubRefuelOpen = assessed.Any(a => a.Machine.Place == HomePlace.Sub && !a.State.Critical && a.State.Wanted && a.State.Due &&
                 (jobs.ContainsKey(a.Machine.Item) || (a.Machine.Note == null && now >= a.Machine.CooldownUntil)));
+            // 2.22.1: the station's machines still below their leave level (the home backlog's "離家補滿").
+            topUpLeft = assessed.Count(a => a.Machine.Place == HomePlace.Station && a.State.Wanted && a.State.TopUp);
             foreach (var (machine, state) in assessed.OrderBy(a => Order(a.State.Critical, a.Machine.Place, a.Machine.Oxygen)))
             {
                 Tend(machine, state, now);

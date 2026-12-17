@@ -1,6 +1,6 @@
 namespace CrewWorkPriorities
 {
-    /// <summary>保養 (2.22 design §2 row 8), a 2.22.0 adapter: it only reads and states what 2.21.3 has.</summary>
+    /// <summary>保養 (2.22 design §2 row 8): the 2.22.0 adapter, with 2.22.1's station spares by use in its Recover.</summary>
     internal sealed class UpkeepDomain : ShipDomain
     {
         /// <summary>The domain's name in the matrix.</summary>
@@ -19,12 +19,18 @@ namespace CrewWorkPriorities
         /// <summary>應對: vanilla's repairs ranked by RepairRules (not under &lt;Upkeep&gt;), plus the damage-control dispatch.</summary>
         public override Stage Respond(RespondContext c) => Stage.Ran(0);
 
-        /// <summary>善後: nobody tops up welding fuel, foam or oxygen tanks after a crisis (the empties only take spent ones back).</summary>
+        /// <summary>
+        /// 善後: docked, the overhaul to 100 % (a device a station dweller repairs is left to them) and, with
+        /// &lt;HomeFixes stationstock&gt;, the station's spares by its machines and this stay's use; still nobody tops up
+        /// welding fuel, foam or tanks to a target after a crisis at sea (the empties only take spent ones back).
+        /// </summary>
         public override Stage Recover(RecoverContext c) =>
-            Stage.Partial("危機之後沒人把焊料、泡沫、氧氣瓶補回目標量（空罐回收只處理用完的）（2.22.3）", 0);
+            !Fixes.StationStock.On
+                ? Stage.Partial("停靠時整修；哨站備品照 2.22.0 的保留量；危機之後沒人把焊料、泡沫、氧氣瓶補回目標量（2.22.3）", 0)
+                : Stage.Partial("停靠時整修（居民在修的不搶）、哨站備品照機器數和這次用量補；在海上危機之後沒人把焊料、泡沫、氧氣瓶補回目標量（2.22.3）", Upkeep.OverhaulLeft);
 
-        /// <summary>回報: the upkeep round's findings are one console line (Upkeep.Round); no player hears which devices are wearing out.</summary>
+        /// <summary>回報: the upkeep round's findings are one console line (Upkeep.Round); docked at home the summary counts the repairs.</summary>
         public override Stage Report(ReportContext c) =>
-            Stage.Partial("巡檢結果只印一行主控台，不告訴玩家哪些裝置快壞了", 0);
+            Stage.Partial("巡檢結果只印一行主控台；停靠摘要算修了幾個，但不告訴玩家哪些裝置快壞了", 0);
     }
 }

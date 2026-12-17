@@ -72,6 +72,8 @@ HumanAIController|FindSuitableContainer|Character,Item,List`1,Int32&,Item&|Stora
 ItemInventory|TryPutItem|Item,Int32,Boolean,Boolean,Character,Boolean,Boolean,Boolean,Boolean,Boolean|Storage|postfix=PlayerPutPostfix
 ItemInventory|TryPutItem|Item,Character,IEnumerable`1,Boolean,Boolean,Boolean,Boolean,Boolean|Storage|postfix=PlayerPutPostfix
 AIObjectiveCleanupItems|IsValidTarget|Item,Character,Boolean,Boolean,Boolean,Boolean|FloorSweep|postfix=CleanupTargetPostfix
+AIObjectiveCleanupItems|ObjectiveConstructor|*|FloorSweep|postfix=CleanupStartPostfix
+AIObjective|OnAbandon|*|FloorSweep|postfix=CleanupAbandonPostfix
 Reactor|Update|Single,Camera|ReactorFuel|prefix=BalancePrefix
 Character|Kill|CauseOfDeathType,Affliction,Boolean,Boolean|Kills|prefix=KillPrefix;postfix=KillPostfix
 Character|ApplyAttack|Character,Vector2,Attack,Single,Vector2,Boolean,Limb,Single|InjuryLog|prefix=AttackPrefix;postfix=AttackPostfix

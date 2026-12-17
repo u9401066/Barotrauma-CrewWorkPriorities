@@ -188,6 +188,7 @@ namespace CrewWorkPriorities
             if (handedBack.TryGetValue(item, out double last) && now - last < DecisionLogHold) { return; }
             if (handedBack.Count > 512) { handedBack.Clear(); }
             handedBack[item] = now;
+            if (SaidThisStay(item)) { return; }
             DebugConsole.NewMessage($"[CWP 收納] 交回原版：{character.Name} 要收 {item.Name}，原版自己找櫃子（{why}）", Color.Orange);
         }
 
@@ -197,6 +198,7 @@ namespace CrewWorkPriorities
             if (handedBack.TryGetValue(item, out double last) && now - last < DecisionLogHold) { return; }
             if (handedBack.Count > 512) { handedBack.Clear(); }
             handedBack[item] = now;
+            if (SaidThisStay(item)) { return; }
             DebugConsole.NewMessage($"[CWP 收納] {character.Name} 沒有地方收 {item.Name}（{HomeReason(item)}）：不交給原版亂塞", Color.Orange);
         }
 
@@ -220,6 +222,7 @@ namespace CrewWorkPriorities
             if (decisionLogged.TryGetValue(item, out double last) && now - last < DecisionLogHold) { return; }
             if (decisionLogged.Count > 512) { decisionLogged.Clear(); }
             decisionLogged[item] = now;
+            if (SaidThisStay(item)) { return; }
             var box = BoxOf(container);
             string zone = box == null || box.Zone == Zone.None ? "未分區" : Name(box.Zone);
             string kind = $"（{KindName(KindOf(item.Prefab))}）";

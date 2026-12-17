@@ -23,11 +23,51 @@ namespace CrewWorkPriorities
         private static readonly HashSet<Hull> pens = new HashSet<Hull>();
         private static double pensUntil;
 
-        /// <summary>Round start: the station's pens are looked up again (the prefab kinds don't change).</summary>
+        /// <summary>What the station's dwellers are repairing or working at (2.22.1, SPEC §8.2), as of <see cref="residentsAt"/>.</summary>
+        private static readonly HashSet<Item> residentRepairs = new HashSet<Item>();
+        /// <summary>Game seconds of the last look at the dwellers (NegativeInfinity: none this round).</summary>
+        private static double residentsAt = double.NegativeInfinity;
+
+        /// <summary>Round start: the station's pens are looked up again (the prefab kinds don't change), the dwellers' work too.</summary>
         private static void ResetHarbor()
         {
             pens.Clear();
             pensUntil = 0;
+            residentRepairs.Clear();
+            residentsAt = double.NegativeInfinity;
+        }
+
+        /// <summary>
+        /// 2.22.1 (SPEC §8.2): a dweller of our station (Home &amp; Harbor's FriendlyNPC residents, never our crew) is on its way
+        /// to repair this device, repairing it, or has it selected: the crew's overhaul leaves it to them. Residents repair
+        /// on our own outpost because vanilla allows a FriendlyNPC's objectives in a Team1 outpost (AIObjective.IsAllowed).
+        /// Looked up at most once a second.
+        /// </summary>
+        internal static bool ResidentRepairs(Item item)
+        {
+            var station = Station;
+            if (item == null || station == null || item.Submarine != station) { return false; }
+            double now = Timing.TotalTime;
+            if (now - residentsAt >= 1.0 || now < residentsAt)
+            {
+                residentsAt = now;
+                residentRepairs.Clear();
+                foreach (var c in Character.CharacterList)
+                {
+                    if (c.IsDead || c.Removed || c.OnOurTeam() || c.TeamID != CharacterTeamType.FriendlyNPC || c.Submarine != station) { continue; }
+                    if (c.SelectedItem != null) { residentRepairs.Add(c.SelectedItem); }
+                    if (c.AIController is HumanAIController ai && ai.ObjectiveManager?.CurrentObjective is AIObjective current) { AddRepairs(current, 0); }
+                }
+            }
+            return residentRepairs.Contains(item);
+        }
+
+        /// <summary>The devices an objective and its steps repair (vanilla's AIObjectiveRepairItem), a few levels deep.</summary>
+        private static void AddRepairs(AIObjective objective, int depth)
+        {
+            if (objective is AIObjectiveRepairItem repair && repair.Item != null) { residentRepairs.Add(repair.Item); }
+            if (depth >= 4) { return; }
+            foreach (var step in objective.SubObjectives) { AddRepairs(step, depth + 1); }
         }
 
         /// <summary>A Home &amp; Harbor workstation, pen or planter (or a container inside one): never a place to store into or take from.</summary>

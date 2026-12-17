@@ -3013,11 +3013,17 @@
        stock：停靠時把潛水衣、氧氣瓶、焊槍燃料、滅火器、備用燃料棒、電池補到目標量（先搬船上或哨站多的）；
        craft：還不夠時用加工台做，材料要夠，而且不吃掉救命的目標要用的材料；
        deconbin：玩家用 cwp_storage decon 指定的拆解箱，裡面的東西由 bot 拿去解構儀；其他東西照舊不拆（空罐回收的規則除外）；
-       surplus：船上超過目標量 surplusmargin 個（預設 1）以上的東西，停靠時搬去哨站的櫃子；
-       stationstock：哨站機器的氧氣和燃料照機器數和這次停靠用掉的量補，一趟多搬幾個；
-       stationtidy：哨站的東西放回哨站的主櫃；原版的「收拾東西」不再對 CWP 不讓收的東西一直重來；
-       summary：靠港安定後、待辦清空時和 cwp_home 時，寫一行停靠摘要（誰值班、做完什麼、還缺什麼、要玩家決定什麼），無線電說一句；
-       departure：出航召回時哨站的工作收工、大家回船；出港整備清單寫出家裡補不到的東西。
+       surplus：船上超過目標量 surplusmargin 個（預設 1）以上的東西，停靠時一疊一件工作搬去哨站的櫃子，改記成哨站的（哨站資源會算到）；
+         不搬：玩家的、玩家放的、玩家用 cwp_storage home 指定的主櫃裡的、反應爐／砲塔／裝填器裡的、軍械庫配給的、藥品；
+         同一種東西還有「補庫存／做」的工作時不搬（免得搬過去又搬回來）；船上櫃子滿過 85% 時，彈藥和材料也搬一些過去；
+       stationstock：哨站機器的氧氣和燃料（含乙醇發電機的燃料）補到每台 2 個 + <Home reserveoxygen reservefuel> + 這次停靠用掉的 1.5 倍，
+         一趟搬滿口袋（最多 6 個），幾個人可以一起搬；開著時 <Upkeep restock> 的一次一個讓給它（loop 也要開）；
+       stationtidy：哨站地上的東西放回哨站的主櫃（擋門的先收）；原版的「收拾東西」拿起又馬上放棄同一件東西兩次，這次停靠就不再收它，
+         也不收玩家的東西；在家時 [CWP 收納] 每件東西每次停靠只寫一行；
+       summary：靠港安定後、待辦清空時和 cwp_home 時，寫一行停靠摘要（誰值班、做完什麼、還缺什麼、要玩家決定什麼），值班的人用無線電說一次還缺什麼；
+         沒有充氣架、只能原地等的空罐和沒辦法回收的燃料棒只算在摘要裡，不再每 600 秒寫一次；
+       departure：出航召回時哨站的工作收工、大家回船；身上帶著哨站東西的 bot 先放回哨站的櫃子（15 秒內放不了就放在哨站地上），哨站的東西不上船；
+         出港整備清單寫出「家裡補不到：…」和「補給中：…」。
        cwp_home 看現在的狀況；cwp_board check 的「母港」「玩家要求」「庫存目標」「哨站」四組是自檢。 -->
   <HomeFixes loop="true" watch="true" rest="true" requests="true" fabhelp="true" playerfirst="true" fabseen="true" stock="true" craft="true" deconbin="true" surplus="true" stationstock="true" stationtidy="true" summary="true" departure="true" settle="20" busyabove="30" jobpriority="24" restafter="30" deliverpriority="45" playerhold="120" fabdwell="6" requestmax="20" surplusmargin="1" />
 
@@ -3116,7 +3122,9 @@
        哨站補貨：接上自家哨站、平時，哨站某種備品低於 <Home reserveoxygen reservefuel> 時，由船上有空的人把船上多的一個一個搬過去，
        補到保留量再多 restockextra 個（預設 3）；船上要留整備清單的數量，乙醇這種醫療也要用的材料再多留 medkeep 個（預設 4）。
        搬過去的就算哨站的（不會被帶回船上）。優先度 restockpriority（預設 26）。restock="false" 不搬（整備清單又會說「出港前從船上搬一些過去」）。
-       主控台「[CWP 保養] 搬 2 瓶醫用酒精到哨站（哨站備品 1 → 3，船上留 4）」。cwp_status 的「停靠整修／保養巡檢／哨站補貨」三行。 -->
+       主控台「[CWP 保養] 搬 2 瓶醫用酒精到哨站（哨站備品 1 → 3，船上留 4）」。cwp_status 的「停靠整修／保養巡檢／哨站補貨」三行。
+       2.22.1：<HomeFixes stationstock> 和 loop 都開著時，哨站補貨讓給母港的「哨站備品」工作（一趟搬滿口袋、照機器數和用量），這裡不再一次搬一個；
+       哨站居民正在修的東西，停靠整修跳過不搶。 -->
   <Upkeep enabled="true" overhaul="95" overhaulpriority="14" overhaulhands="2" round="true" interval="600" roundpriority="28" restock="true" restockextra="3" medkeep="4" restockpriority="26" />
   <!-- 珍貴工具：只在危急時使用，之後歸位 -->
   <Precious items="ekutility_metalfoam_gun,ekutility_metalfoam_tank,fixfoamgrenade" />
@@ -3406,7 +3414,9 @@
   <!-- 分區收納：櫃子依位置分區（醫療/工作檯/工程/主控/出入口/軍械/貨艙），收東西放進該區；reshelve：平時把放錯區的搬回去
        （2.20.7）homes：每類東西一個主櫃，收東西、歸位、騰位都問同一個判斷（false = 2.20.6 的選法）；gather：平時把散開的搬回主櫃，
        全船同時最多 moves 件，閒著的 bot 每 idlescan 秒找一次；refillcheck：只有真的會充的架子才算充氣架/充電座；
-       workshop：製造機/拆解機旁邊幾公尺內的櫃子算工作檯區（0 = 不用）；cwp_storage home <類別> <櫃子編號> 指定主櫃 -->
+       workshop：製造機/拆解機旁邊幾公尺內的櫃子算工作檯區（0 = 不用）；cwp_storage home <類別> <櫃子編號> 指定主櫃
+       （2.22.1：玩家指定的主櫃另外記一個標籤，母港搬多的東西時不從那裡拿；歸位不拿玩家的東西；
+       在家時 <HomeFixes stationtidy> 開著，[CWP 收納] 每件東西每次停靠只寫一行） -->
   <Storage enabled="true" reshelve="true" reshelvepriority="12" range="6" homes="true" gather="true" moves="2" idlescan="10" refillcheck="true" workshop="5" />
   <!-- 口袋收納：bot 把該帶的東西收進身上的工具帶/藥品腰帶/子彈帶/背包，主欄位留給撿東西 -->
   <Pockets enabled="true" />
@@ -3419,7 +3429,9 @@
        scrap（2.21.0）：safe = 只拆「真的用完、沒別的出路、這台拆得出東西、不特別、不是玩家的」（原版實際上就是空滅火器，拆回鋁；名單在 cwp_board check 印出）；
        spent = 2.20.7 的寬規則（0% 有拆解產物就拆）；off = 不拆（舊做法）。
        哨站氧氣瓶（2.21.0）：要開船時不再拿到另一處充；借放到另一處充好的，每 backevery 秒（預設 15，0 = 只靠日常那一輪）就帶回；
-       召回時在哨站的人順路把船上的瓶子帶上船；origintags：離港時放錯邊的東西記在物品上（跟著存檔），下次回家帶回（false = 不寫，舊做法） -->
+       召回時在哨站的人順路把船上的瓶子帶上船；origintags：離港時放錯邊的東西記在物品上（跟著存檔），下次回家帶回（false = 不寫，舊做法）
+       2.22.1：在家時 <HomeFixes stationtidy> 開著，「原地等」（那一處沒有會充的架子）的空罐不再每一輪寫一行，算在停靠摘要的「要你決定」裡；
+       沒辦法回收的用完燃料棒也寫在那裡（放進 cwp_storage decon 指定的拆解箱才會拆）。 -->
   <Empties enabled="true" recycle="auto" scrap="safe" bin="" interval="600" priority="16" cross="true" batch="4" backevery="15" origintags="true" />
   <!-- 健康掃描器（2.20.0）：醫官留一台有電的掃描器；priority 所有掃描器的工作（拿、換電池），要比驗血型、抽血（22）低；
        helmet="true"：要戴頭盔時（戰鬥、入侵、出艙）船上有頭盔就戴頭盔，頭戴式掃描器收進背包；
@@ -3569,7 +3581,9 @@
        fetchwithin="15"：自己來回在這麼多秒內，沒人能跑時就自己去（0 到 60）。
        callwait="20"：呼叫後最多等這麼多秒，沒人送來就自己去（0 到 60）。 -->
   <Resuscitation cpr="true" lifefirst="true" watch="10" mission="true" holdguns="true" runner="true" fetchwithin="15" callwait="20" />
-  <!-- 出港前整備清單：停靠前哨站時無線電報一次缺什麼（可加 <Need> 取代預設清單；cwp_ready 看完整清單） -->
+  <!-- 出港前整備清單：停靠前哨站時無線電報一次缺什麼（可加 <Need> 取代預設清單；cwp_ready 看完整清單）
+       2.22.1：停靠自家哨站、<HomeFixes departure> 開著時，多兩行：「家裡補不到：…」（庫存目標補不起來的、哨站備品船上給不了的）
+       和「補給中：潛水衣 6/9（正在做 1）」（家裡的工作正在補的） -->
   <Readiness enabled="true" delay="25" />
   <!-- 駕駛值班：你離開駕駛台（船還在動）或有人出艙時，自動駕駛原地待命並派人掌舵 -->
   <Helm enabled="true" priority="52" delay="5" outside="true" speed="0.5" crew="true" />
@@ -3598,7 +3612,9 @@
   <FireTeam minteam="2" holdback="true" />
   <!-- 滅火器整備：補空的架子、換掉低於 swapbelow% 的；enabled="false" 關閉 -->
   <Extinguishers enabled="true" swapbelow="50" priority="20" />
-  <!-- 出航安全檢查：玩家坐上駕駛台時檢查並回報；enabled="false" 關閉 -->
+  <!-- 出航安全檢查：玩家坐上駕駛台時檢查並回報；enabled="false" 關閉
+       2.22.1：出航召回時（<HomeFixes departure>），身上帶著哨站東西的 bot 先放回哨站的櫃子再上船（15 秒內放不了就放在哨站地上）；
+       已經在船上的寫一行，下次靠港時物歸原處帶回去 -->
   <Departure enabled="true" repeat="120" />
   <!-- 採礦指令：range 我附近、subrange 潛艇周圍（公尺）、safedistance 敵人離出口和採集點（在船外時離自己）多近就算危險、freeslots 出發前空幾格、plants 也採植物（徒手）；
        有砲塔掩護（<FieldsOfFire>）的敵人不用等；weak 身上有武器時生命不超過這個值的敵人不用等（0 關閉）；
