@@ -50,6 +50,12 @@ namespace CrewWorkPriorities
         DoorJob,
         /// <summary>2.20 claim: any other one-bot job of a feature (a latch: crafting, blood, an ammo run, a trip).</summary>
         Errand,
+        /// <summary>2.22.1: the sub watch while docked at home (one bot aboard for the reactor, fires and leaks; a tether).</summary>
+        Keep,
+        /// <summary>2.22.1: bringing a human player what they asked for or what their fabricator lacks (Sub: the HomeTask).</summary>
+        Deliver,
+        /// <summary>2.22.1: a home-port job toward a stock or the station (Sub: the HomeTask: stock, craft, surplus, spares, tidy, ...).</summary>
+        Restock,
     }
 
     /// <summary>How important a task is; lower is more important. Urgency within a class comes from its clock, never from a rank.</summary>
@@ -137,11 +143,13 @@ namespace CrewWorkPriorities
     /// <summary>The fixed facts of each kind: its settings word, its label, its default class and what holding it does.</summary>
     internal static class WorkKinds
     {
-        /// <summary>The kinds 2.21.0 can put on the board (the default of &lt;Board kinds&gt;; "suit" names SuitUp and StowSuit).</summary>
+        /// <summary>The kinds the board can grant (the default of &lt;Board kinds&gt;; "suit" names SuitUp and StowSuit; 2.22.1 adds keep, deliver, restock).</summary>
         public static readonly WorkKind[] Granted =
         {
             WorkKind.Treat, WorkKind.Carry, WorkKind.SeekCare, WorkKind.SelfCare, WorkKind.Gun, WorkKind.Watch, WorkKind.Helm,
             WorkKind.Standby, WorkKind.SuitUp, WorkKind.StowSuit, WorkKind.Fuel,
+            // 2.22.1 母港自主: the sub watch and the home jobs (board-solved; nothing publishes them until the packages do).
+            WorkKind.Keep, WorkKind.Deliver, WorkKind.Restock,
         };
 
         /// <summary>The settings and console word of a kind ("treat", "gun", "fuel", ...).</summary>
@@ -178,6 +186,9 @@ namespace CrewWorkPriorities
             WorkKind.DamageDuty => "損管任務",
             WorkKind.DoorJob => "關門",
             WorkKind.Errand => "差事",
+            WorkKind.Keep => "留船值班",
+            WorkKind.Deliver => "送給玩家",
+            WorkKind.Restock => "母港工作",
             _ => "無",
         };
 
@@ -186,8 +197,8 @@ namespace CrewWorkPriorities
         {
             WorkKind.Treat or WorkKind.Help => WorkClass.Life,
             WorkKind.Fuel or WorkKind.FireTeam or WorkKind.DamageDuty or WorkKind.DoorJob => WorkClass.Ship,
-            WorkKind.Gun or WorkKind.Watch or WorkKind.Helm or WorkKind.Standby or WorkKind.Relief => WorkClass.Station,
-            WorkKind.Carry or WorkKind.SeekCare or WorkKind.SelfCare or WorkKind.Cover or WorkKind.SuitUp => WorkClass.Support,
+            WorkKind.Gun or WorkKind.Watch or WorkKind.Helm or WorkKind.Standby or WorkKind.Relief or WorkKind.Keep => WorkClass.Station,
+            WorkKind.Carry or WorkKind.SeekCare or WorkKind.SelfCare or WorkKind.Cover or WorkKind.SuitUp or WorkKind.Deliver => WorkClass.Support,
             WorkKind.StowSuit => WorkClass.Chore,
             _ => WorkClass.Upkeep,
         };
@@ -195,7 +206,7 @@ namespace CrewWorkPriorities
         /// <summary>What holding a lease of this kind does (see <see cref="LeaseHold"/>).</summary>
         public static LeaseHold HoldOf(WorkKind kind) => kind switch
         {
-            WorkKind.Fuel => LeaseHold.Tether,
+            WorkKind.Fuel or WorkKind.Keep => LeaseHold.Tether,
             WorkKind.SeekCare or WorkKind.SelfCare or WorkKind.SuitUp or WorkKind.StowSuit or WorkKind.Errand => LeaseHold.Pinned,
             WorkKind.Standby => LeaseHold.Reserve,
             _ => LeaseHold.Exclusive,

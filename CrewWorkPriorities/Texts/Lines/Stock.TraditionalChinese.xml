@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.1 bot lines (P3 stock targets: crafting and the decon bin). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Traditional Chinese" nowhitespace="true">
+  <cwpline.stock.craft>[item] 不夠，我用[machine]做 [n] 個。</cwpline.stock.craft>
+</infotexts>

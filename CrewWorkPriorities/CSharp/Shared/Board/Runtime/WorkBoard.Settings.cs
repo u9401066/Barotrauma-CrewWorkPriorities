@@ -63,7 +63,7 @@ namespace CrewWorkPriorities
                 var parsed = new List<WorkKind>();
                 foreach (string word in text.Split(new[] { ',', ' ', ';' }, System.StringSplitOptions.RemoveEmptyEntries))
                 {
-                    if (!WorkKinds.TryParse(word, parsed)) { r.Warn($"Board：{name}=\"{word}\" 不是工作種類（可用 treat, carry, seekcare, selfcare, gun, watch, helm, standby, suit, fuel）"); }
+                    if (!WorkKinds.TryParse(word, parsed)) { r.Warn($"Board：{name}=\"{word}\" 不是工作種類（可用 treat, carry, seekcare, selfcare, gun, watch, helm, standby, suit, fuel, keep, deliver, restock）"); }
                 }
                 into.UnionWith(parsed);
             }

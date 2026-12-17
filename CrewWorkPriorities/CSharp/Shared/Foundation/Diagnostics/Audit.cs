@@ -90,6 +90,14 @@ namespace CrewWorkPriorities
             public const string CombatGear = "戰備換裝";
             /// <summary>2.22.0: the ship's domains (DomainHost), when a ledger countdown names no domain of its own.</summary>
             public const string Domains = "全船領域";
+            /// <summary>2.22.1: the home port's loop, its backlog, the sub watch and the rest (HomeLoop, HomeJobs, SubWatch).</summary>
+            public const string HomePort = "母港";
+            /// <summary>2.22.1: the players' requests and the deliveries to them (PlayerRequests, Deliveries, FabricatorHelp, TakeGate).</summary>
+            public const string Request = "玩家要求";
+            /// <summary>2.22.1: the home stock targets, their crafting and the deconstruct bin (StockTargets, HomeCrafting, DeconBins).</summary>
+            public const string Stock = "庫存目標";
+            /// <summary>2.22.1: the station's spares, surplus, tidying and the docked summary (Harbor).</summary>
+            public const string Harbor = "哨站";
         }
 
         /// <summary>&lt;Audit&gt;: whether the audit runs and which lines it prints.</summary>

@@ -68,6 +68,10 @@ namespace CrewWorkPriorities
                 Group("帳本", LedgerSmoke, none, failed); // 2.22.0 P2: the ledger = the old clocks, the item scan (DevTest.LedgerSmoke)
                 Group("相容與不變式", InvariantSmoke, none, failed); // 2.22.0 P3: bindings, the Lua sentinel's hook, the monitors (DevTest.InvariantSmoke)
                 Group("船況修正", ShipSmoke, none, failed); // 2.22.0 P4: ballast, ascend, air, the casualty machine (DevTest.ShipSmoke)
+                Group("母港", HomePortSmoke, none, failed); // 2.22.1 P1: the home loop, the watch, the backlog, the rest (DevTest.HomePortSmoke)
+                Group("玩家要求", RequestSmoke, none, failed); // 2.22.1 P2: chat, item match, take gate, fabricator help (DevTest.RequestSmoke)
+                Group("庫存目標", StockSmoke, none, failed); // 2.22.1 P3: targets, crafting, the decon bin (DevTest.StockSmoke)
+                Group("哨站", HarborSmoke, none, failed); // 2.22.1 P4: spares, surplus, tidy, summary, the home domain (DevTest.HarborSmoke)
             }
             finally
             {

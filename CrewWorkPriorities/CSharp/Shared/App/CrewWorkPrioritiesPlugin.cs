@@ -35,6 +35,11 @@ namespace CrewWorkPriorities
             // 2.22.0: the ship's capability matrix (DomainHost.Console.cs).
             LuaCsSetup.Instance.Hook.Add("cwp.matrix", "cwp.matrix", (object[] args) => DomainHost.Command(args != null && args.Length > 0 ? args[0]?.ToString() : null));
             LuaCsSetup.Instance.Hook.Add("cwp.carry", "cwp.carry", (object[] args) => CarryLedger.Command(args != null && args.Length > 0 ? args[0]?.ToString() : null));
+            // 2.22.1 母港自主: cwp_home (HomeLoop.Command), and the players' chat for their requests (LuaCs's chatMessage event:
+            // text, sender; PlayerRequests.Chat answers null to leave the line alone).
+            LuaCsSetup.Instance.Hook.Add("cwp.home", "cwp.home", (object[] args) => HomeLoop.Command(args != null && args.Length > 0 ? args[0]?.ToString() : null));
+            LuaCsSetup.Instance.Hook.Add("chatMessage", "cwp.chat", (object[] args) =>
+                args != null && args.Length > 1 && args[0] is string text && args[1] is Barotrauma.Networking.Client sender ? PlayerRequests.Chat(text, sender) : null);
             // 2.22.0: the Lua sentinel's question at round start (crewworkpriorities.lua): any answer means the C# part is
             // loaded; nil (no such hook) means it failed to compile. The cheapest answer there is, and it changes nothing.
             LuaCsSetup.Instance.Hook.Add("cwp.alive", "cwp.alive", (object[] args) => Bindings.Line());

@@ -33,4 +33,16 @@
   <Text file="%ModDir%/Texts/Lines/Gear.English.xml" />
   <Text file="%ModDir%/Texts/Lines/Gear.TraditionalChinese.xml" />
   <Text file="%ModDir%/Texts/Lines/Gear.SimplifiedChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/HomePort.English.xml" />
+  <Text file="%ModDir%/Texts/Lines/HomePort.TraditionalChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/HomePort.SimplifiedChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/Requests.English.xml" />
+  <Text file="%ModDir%/Texts/Lines/Requests.TraditionalChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/Requests.SimplifiedChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/Stock.English.xml" />
+  <Text file="%ModDir%/Texts/Lines/Stock.TraditionalChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/Stock.SimplifiedChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/Harbor.English.xml" />
+  <Text file="%ModDir%/Texts/Lines/Harbor.TraditionalChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/Harbor.SimplifiedChinese.xml" />
 </contentpackage>

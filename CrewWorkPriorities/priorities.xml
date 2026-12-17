@@ -2849,10 +2849,10 @@
     -->
   </Armory>
 
-  <!-- 工作板（2.21.0）：全船的待辦、誰拿哪件事（租約；玩家只算人手不被指派）、人手不足的無線電（backlog，至少隔 backloggap 秒）；kinds 是負責的種類（suit = 穿／收潛水衣），
+  <!-- 工作板（2.21.0）：全船的待辦、誰拿哪件事（租約；玩家只算人手不被指派）、人手不足的無線電（backlog，至少隔 backloggap 秒）；kinds 是負責的種類（suit = 穿／收潛水衣；2.22.1：keep 留船值班、deliver 送給玩家、restock 母港工作，開關在 <HomeFixes>），
        shadow 列的只算不做；claims：2.20 的滅火隊／損管／關門／差事登記成租約；players：玩家在焊破洞／顧反應爐時損管少派人；smallcrew 人以下排順序；
        strikes：同一種連續出錯幾次就改回 2.20.7；log：changes/all/off。mode="off" = 工作板和名冊判斷都回到 2.20.7；cwp_board legacy = 本回合全部回到 2.20.7 -->
-  <Board mode="on" kinds="treat,carry,seekcare,selfcare,gun,watch,helm,standby,suit,fuel" shadow="" claims="true" players="true" backlog="true" backloggap="30" smallcrew="6" strikes="3" log="changes" />
+  <Board mode="on" kinds="treat,carry,seekcare,selfcare,gun,watch,helm,standby,suit,fuel,keep,deliver,restock" shadow="" claims="true" players="true" backlog="true" backloggap="30" smallcrew="6" strikes="3" log="changes" />
 
   <!-- 稽核（2.21.3）：只讀，不改任何 bot 的行為。回合開始印一行（版本、船、bot／玩家人數、所有開關）；回合中有異常才印【失手】【傷亡】【命令】【重複】【例外】【時鐘沒人扛】【不一致】【影子】，
        每一行都寫出是哪個機制做的決定（例如「機制：損管派工」）；回合結束印 6–8 行 [CWP 回合] 和一行 [CWP RESULT]（可以直接貼給開發者）。
@@ -2996,6 +2996,30 @@
        （損管的空氣任務接手修；寫成「磨損（78%，出力約 61%）」或「壞了（0%）」）；製氧機因為反應爐沒供電而沒電時，
        需求給反應爐（損管的電力任務接手）；其他原因寫一行「沒派人」（缺電原因 2.22.1 才分類）。全部 false＝2.21.3。 -->
   <ShipFixes ballastsinking="true" ascend="true" ascendat="600" ascendflood="0.5" airalert="true" airneed="true" />
+
+  <!-- 母港（2.22.1，母港自主）：停靠在自己的哨站時，沒有倒數在跑，是最便宜的時間；閒著的 bot 把時間拿來補下一趟要用的東西、補哨站、
+       收好東西、幫玩家拿材料。工作照價值排（救命的庫存先於船的、先於雜事），做完了說一次就休息，不再四處亂晃。玩家永遠優先。
+       （2.22.1 建置中：下面每個開關都已經讀進來，行為由各部分陸續接上；全部 false＝2.22.0。）
+       loop：停靠時有空的 bot 從工作板接家裡的工作（補庫存、做東西、補哨站、送東西給玩家），照價值排；settle 秒內（預設 20，開局 bot 還在哨站裡出生）不開始；
+         正在做優先度高於 busyabove（預設 30）的事的人不算有空（原版的閒晃和收拾不算）；家裡工作本身的優先度是 jobpriority（預設 24）；
+       watch：停靠時一個 bot 留在船上值班（反應爐、火、漏水），其他人可以去哨站做事；顧反應爐的人在船上時就是值班的人；
+         開著時 <Home subwatch> 只在沒人值班時才用；
+       rest：家裡的待辦清空 restafter 秒後（預設 30），說一次「家裡的事都做完了」，有空的人回船上休息，有新工作再起來；
+       requests：玩家在聊天打「!拿 鋼 5」「!bring steel 5」，有空的 bot 拿去給他（放進背包，放不下就放進他正在用的加工台或腳邊）；
+         也接受「Brady; 拿 鋼」指名；一次最多 requestmax 個（預設 20）；送東西的優先度 deliverpriority（預設 45，低於急救和戰鬥）；
+       fabhelp：玩家站在加工台前打「!缺」，bot 把那個配方缺的材料拿來；有裝 CWP 客戶端腳本的玩家選好配方 fabdwell 秒（預設 6）後自動送；
+       playerfirst：bot 不拿玩家手上、玩家正打開的櫃子裡、玩家 playerhold 秒內（預設 120）動過或做好的東西，也不拿居民的；
+       fabseen：玩家在加工台或解構儀前時看得出來（以前接線接到探照燈會被當成「在砲塔」）；
+       stock：停靠時把潛水衣、氧氣瓶、焊槍燃料、滅火器、備用燃料棒、電池補到目標量（先搬船上或哨站多的）；
+       craft：還不夠時用加工台做，材料要夠，而且不吃掉救命的目標要用的材料；
+       deconbin：玩家用 cwp_storage decon 指定的拆解箱，裡面的東西由 bot 拿去解構儀；其他東西照舊不拆（空罐回收的規則除外）；
+       surplus：船上超過目標量 surplusmargin 個（預設 1）以上的東西，停靠時搬去哨站的櫃子；
+       stationstock：哨站機器的氧氣和燃料照機器數和這次停靠用掉的量補，一趟多搬幾個；
+       stationtidy：哨站的東西放回哨站的主櫃；原版的「收拾東西」不再對 CWP 不讓收的東西一直重來；
+       summary：靠港安定後、待辦清空時和 cwp_home 時，寫一行停靠摘要（誰值班、做完什麼、還缺什麼、要玩家決定什麼），無線電說一句；
+       departure：出航召回時哨站的工作收工、大家回船；出港整備清單寫出家裡補不到的東西。
+       cwp_home 看現在的狀況；cwp_board check 的「母港」「玩家要求」「庫存目標」「哨站」四組是自檢。 -->
+  <HomeFixes loop="true" watch="true" rest="true" requests="true" fabhelp="true" playerfirst="true" fabseen="true" stock="true" craft="true" deconbin="true" surplus="true" stationstock="true" stationtidy="true" summary="true" departure="true" settle="20" busyabove="30" jobpriority="24" restafter="30" deliverpriority="45" playerhold="120" fabdwell="6" requestmax="20" surplusmargin="1" />
 
   <!-- 危急等級：據點（損管調度開著時：所有還沒滿的乾艙）幾秒內會淹滿、每個能焊的人要對付幾個破洞 -->
   <Crisis floodeta="60" breachesperhand="3" />

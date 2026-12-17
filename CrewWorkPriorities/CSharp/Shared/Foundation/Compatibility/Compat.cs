@@ -12,7 +12,7 @@ namespace CrewWorkPriorities
     /// older build lacks) or compiles against a signature the running game no longer has (MissingMethodException at run
     /// time). These go through reflection on the running game instead, matching parameters by name.
     /// </summary>
-    internal static class Compat
+    internal static partial class Compat
     {
         private static MethodInfo findPath;
         private static ParameterInfo[] findPathParams;

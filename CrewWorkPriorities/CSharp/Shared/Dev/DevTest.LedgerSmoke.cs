@@ -111,6 +111,9 @@ namespace CrewWorkPriorities
                 if (item.GetComponent<Steering>() != null) { counts[(int)ScanBucket.Steering]++; }
                 if (item.GetComponent<PowerTransfer>() != null) { counts[(int)ScanBucket.PowerTransfer]++; }
                 if (item.GetComponent<Door>() != null) { counts[(int)ScanBucket.Door]++; }
+                if (item.GetComponent<Fabricator>() != null) { counts[(int)ScanBucket.Fabricator]++; }
+                if (item.GetComponent<Deconstructor>() != null) { counts[(int)ScanBucket.Deconstructor]++; }
+                if (item.GetComponent<ItemContainer>() != null && item.GetComponent<Pickable>() == null) { counts[(int)ScanBucket.FixedContainer]++; }
             }
             return counts;
         }

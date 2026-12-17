@@ -72,7 +72,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The settings elements of the fixes, one per area, in the order the round-start line lists them.</summary>
-        public static readonly string[] Sections = { "HandoverFixes", "DamageFixes", "KnowingFixes", "CareFixes", "MindFixes", "StationFixes", "CombatFixes", "GearFixes", "ShipFixes" };
+        public static readonly string[] Sections = { "HandoverFixes", "DamageFixes", "KnowingFixes", "CareFixes", "MindFixes", "StationFixes", "CombatFixes", "GearFixes", "ShipFixes", "HomeFixes" };
 
         /// <summary>Every switch, in declaration order (filled by the parts' static fields; no initializer: see <see cref="Add"/>).</summary>
         private static List<Switch> switches;
@@ -102,6 +102,7 @@ namespace CrewWorkPriorities
                 new SettingsSection("CombatFixes", r => Read(r, "CombatFixes")),
                 new SettingsSection("GearFixes", r => Read(r, "GearFixes")),
                 new SettingsSection("ShipFixes", r => Read(r, "ShipFixes")),
+                new SettingsSection("HomeFixes", r => Read(r, "HomeFixes")),
             },
         };
 
@@ -166,6 +167,7 @@ namespace CrewWorkPriorities
             "CombatFixes" => "近身協同",
             "GearFixes" => "戰備換裝",
             "ShipFixes" => "船況（2.22）",
+            "HomeFixes" => "母港（2.22.1）",
             _ => section,
         };
     }

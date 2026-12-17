@@ -61,6 +61,12 @@ namespace CrewWorkPriorities
         Money,
         /// <summary>One person's life (scope: the character), in vitality points.</summary>
         Life,
+        /// <summary>2.22.1: spare reactor fuel rods (scope: 0 the sub, or the station's entity id), a count.</summary>
+        FuelRods,
+        /// <summary>2.22.1: charged battery cells for tools and scooters (scope as <see cref="FuelRods"/>), a count.</summary>
+        Cells,
+        /// <summary>2.22.1: a crafting material (variant: its identifier; scope as <see cref="FuelRods"/>), a count.</summary>
+        Material,
     }
 
     /// <summary>A stock's identity in the ledger: its kind, the entity it is about (0: the whole ship) and an optional variant.</summary>

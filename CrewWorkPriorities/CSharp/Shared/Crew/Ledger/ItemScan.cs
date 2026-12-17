@@ -24,6 +24,12 @@ namespace CrewWorkPriorities
         PowerTransfer,
         /// <summary>Items with a Door (doors and hatches).</summary>
         Door,
+        /// <summary>2.22.1: items with a Fabricator (fabricators, medical fabricators, the station's workstations that craft).</summary>
+        Fabricator,
+        /// <summary>2.22.1: items with a Deconstructor.</summary>
+        Deconstructor,
+        /// <summary>2.22.1: fixed containers: an ItemContainer and nothing to pick it up by (cabinets, lockers, crates bolted down), machines with a container included.</summary>
+        FixedContainer,
     }
 
     /// <summary>
@@ -66,6 +72,7 @@ namespace CrewWorkPriorities
             {
                 n++;
                 if (item == null || item.Removed) { continue; }
+                bool container = false, pickable = false;
                 foreach (var component in item.Components)
                 {
                     switch (component)
@@ -77,8 +84,13 @@ namespace CrewWorkPriorities
                         case Steering: Add(ScanBucket.Steering, item); break;
                         case PowerTransfer: Add(ScanBucket.PowerTransfer, item); break;
                         case Door: Add(ScanBucket.Door, item); break;
+                        case Fabricator: Add(ScanBucket.Fabricator, item); break;
+                        case Deconstructor: Add(ScanBucket.Deconstructor, item); break;
+                        case ItemContainer: container = true; break;
+                        case Pickable: pickable = true; break;
                     }
                 }
+                if (container && !pickable) { Add(ScanBucket.FixedContainer, item); }
             }
             Scanned = n;
             at = now;

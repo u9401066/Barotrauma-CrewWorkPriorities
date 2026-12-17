@@ -105,6 +105,13 @@ namespace CrewWorkPriorities
             // 2.20.7: spent tanks, cells, rods and fuel tanks refilled, recycled or binned (the swaps above hand theirs over), a
             // crew-wide routine on its own timer with one trip at a time.
             Empties.Register(),
+            // 2.22.1 母港自主: the home loop (mode, backlog, the sub watch, the rest), after every 2.20.7 home routine above (they
+            // pick their bots first and count as its backlog); then what publishes home jobs: the players' requests, the stock
+            // targets with their crafting and the decon bin, and the station's spares, surplus, tidying and docked summary.
+            HomeLoop.Register(),
+            PlayerRequests.Register(),
+            StockTargets.Register(),
+            Harbor.Register(),
 
             // The crew among themselves, and their gear.
             Teamwork.Register(),

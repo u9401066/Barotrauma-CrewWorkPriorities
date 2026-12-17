@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.1 bot lines (P4 station: the docked summary). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Traditional Chinese" nowhitespace="true">
+  <cwpline.harbor.summary>靠港 [min] 分鐘：[done]；還缺 [missing]。</cwpline.harbor.summary>
+</infotexts>

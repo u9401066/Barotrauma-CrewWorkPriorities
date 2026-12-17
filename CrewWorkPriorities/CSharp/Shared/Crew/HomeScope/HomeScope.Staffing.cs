@@ -38,6 +38,12 @@ namespace CrewWorkPriorities
         internal static Func<Character, bool> CwpStationJob = c => false;
 
         /// <summary>
+        /// 2.22.1 contract (P1 fills the rule that reads it): a sub watch holds the Keep lease aboard (SubWatch.Held), so the
+        /// gate need keep no further bot back for the sub. Set in App/Wiring.cs; read by nothing until P1.
+        /// </summary>
+        internal static Func<bool> WatchHeld = () => false;
+
+        /// <summary>
         /// A known sub repair can be worked on now (not waiting for the pumps, not shut in for a fire: damage control's
         /// rules, a layer above). Set in App/Wiring.cs.
         /// </summary>

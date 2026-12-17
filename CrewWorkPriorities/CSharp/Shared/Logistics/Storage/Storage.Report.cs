@@ -28,6 +28,8 @@ namespace CrewWorkPriorities
             if (!Config.IsAuthority) { return "[CWP] 只有主機端能看分區（請在 server 主控台執行）"; }
             var parts = (args ?? "").Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
             if (parts.Length == 0) { return Report(); }
+            // 2.22.1 (P3): cwp_storage decon … designates the deconstruct bins (DeconBins.Command).
+            if (parts[0].Equals("decon", StringComparison.OrdinalIgnoreCase)) { return DeconBins.Command(string.Join(" ", parts.Skip(1))); }
             if (!parts[0].Equals("home", StringComparison.OrdinalIgnoreCase)) { return $"[CWP] 不認得 cwp_storage {args}（可用：cwp_storage、cwp_storage home、cwp_storage home <種類> <櫃子編號|auto>）"; }
             if (parts.Length < 3)
             {

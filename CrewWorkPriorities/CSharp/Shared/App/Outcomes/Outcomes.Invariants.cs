@@ -19,6 +19,13 @@ namespace CrewWorkPriorities
             new ClockOwnerMonitor(),
             new ProgressMonitor(),
             new PlayerFirstMonitor(),
+            // 2.22.1 母港自主 (contract stubs, each filled by its package): I6 on the home targets (P3), I9 and I10 (P1),
+            // I11 and I12 (P2).
+            new HomeStockMonitor(),
+            new HomeIdleMonitor(),
+            new SubWatchMonitor(),
+            new RequestAnsweredMonitor(),
+            new PlayerThingsMonitor(),
         };
         /// <summary>This second's violations (scratch, reused).</summary>
         private static readonly List<Violation> violations = new List<Violation>();
