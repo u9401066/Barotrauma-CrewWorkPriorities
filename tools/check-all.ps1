@@ -11,6 +11,10 @@
 #  8. (2.22.2) the replay runner compiles (tools\replay: the pure Domain alone), and the game's HarmonyX is the version on
 #     which CWP's postfixes taking `bool __runOriginal` were verified (2.16.0: HarmonyManipulator.WritePostfixes declares
 #     the variable for postfixes; Ref R6). Another HarmonyX: verify again, then update $HarmonyVerified below.
+#  9. (2.22.3) the settings window's labels: inspect settings writes the key list, settings_labels.py checks the three
+#     Texts\Settings\Labels files against it (SPEC-2.22.3 A6)
+# 10. (2.22.3) the A8 greps: settings writes only through ConfigConsole, Compat.Settings and the window's single-player path;
+#     settings.xml written only by UserSettingsFile; ErrandSource.PressureDoor only in DamageControl\Pressure
 # Run publicize.ps1 once per game update first: the builds against the installed game use its copy in tools\work\pub,
 # and fail here when that copy is from another game version. Exit code 1 if anything failed.
 . "$PSScriptRoot\env.ps1"
@@ -62,4 +66,32 @@ $HarmonyVerified = '2.16.0+5939772c9fbef2554147c68f7ca81949b1ffade8'
 $harmony = (Get-Item (Join-Path $Game '0Harmony.dll')).VersionInfo.ProductVersion
 if ($harmony -ne $HarmonyVerified) { "HARMONY 0Harmony $harmony is not the verified $HarmonyVerified (postfixes take __runOriginal: verify HarmonyManipulator.WritePostfixes, then update check-all.ps1)"; $failed++ }
 else { "HARMONY 0Harmony $harmony verified (__runOriginal in postfixes)" }
+# 2.22.3 (A6): the settings window's labels. The static key list from the source (inspect settings -> work\settings.tsv),
+# then every key, section, tab and choice named in English, Traditional and Simplified Chinese (settings_labels.py).
+$tsv = Join-Path $Work 'settings.tsv'
+$settingsOut = @(& "$PSScriptRoot\inspect.ps1" settings (Join-Path $ModSource 'CSharp\Shared') $tsv)
+if ($LASTEXITCODE -ne 0) { $settingsOut; 'SETTINGS key list failed'; $failed++ } else { $settingsOut | Select-Object -Last 1 }
+$labels = @(& python -I (Join-Path $PSScriptRoot 'settings_labels.py') $tsv (Join-Path $ModSource 'Texts\Settings'))
+$labels
+if ($LASTEXITCODE -ne 0 -or ($labels[-1] -notmatch '^labels: (\d+)/\1/\1, orphans 0$')) { $failed++ }
+# 2.22.3 (A8): who writes the settings and who uses the pressure doors' errand source, on code lines (whole-line comments
+# skipped). The SP-only use in App\Settings is K1's rule, not checked here; GUI. outside #if CLIENT is lint R28.
+$a8Rules = @(
+    @{ Name = 'SettingsService writes'; Pattern = 'SettingsService\.(Apply|Reset|ApplyPreset|Import)\(';
+       Allowed = '\\Foundation\\Configuration\\ConfigConsole\.cs$|\\Foundation\\Compatibility\\Compat\.Settings\.cs$|\\App\\Settings\\SettingsWindow\.Footer\.cs$' },
+    @{ Name = 'settings.xml writes'; Pattern = '(File\.(Write|Replace|Move|Copy|Delete|Append|Create)\w*\(|\.Save\(|WriteText\().*(UserSettings\.FilePath|PrevPath|settings(\.prev)?\.xml)';
+       Allowed = '\\Foundation\\Configuration\\UserSettingsFile\.cs$' },
+    @{ Name = 'ErrandSource.PressureDoor'; Pattern = 'ErrandSource\.PressureDoor\b'; Allowed = '\\DamageControl\\Pressure\\' }
+)
+$a8 = 0
+$code = Get-ChildItem (Join-Path $ModSource 'CSharp\Shared') -Recurse -Filter *.cs
+foreach ($rule in $a8Rules) {
+    foreach ($hit in ($code | Select-String -Pattern $rule.Pattern)) {
+        if ($hit.Line.TrimStart().StartsWith('//') -or $hit.Path -match $rule.Allowed) { continue }
+        "A8 $($rule.Name): $($hit.Path.Substring($ModSource.Length + 1)):$($hit.LineNumber): $($hit.Line.Trim())"
+        $a8++
+    }
+}
+"GREPS A8 rules=$($a8Rules.Count) findings=$a8"
+if ($a8 -gt 0) { $failed++ }
 if ($failed -gt 0) { "CHECK FAILED ($failed)"; exit 1 } else { "CHECK OK" }
