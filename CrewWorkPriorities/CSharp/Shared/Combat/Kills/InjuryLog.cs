@@ -106,11 +106,14 @@ namespace CrewWorkPriorities
                 if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority) { return; }
                 var victim = __instance;
                 if (victim == null || victim.Removed) { return; }
+                // 2.22.2 (SPEC-2.22.2 §5 P3): this runs for every limb hit in the level, monster on monster too. Both branches
+                // below need a human (an attacking one for an enemy victim, a human victim of ours): nothing else gets past them.
+                if (!victim.IsHuman && attacker?.IsHuman != true) { return; }
                 var source = current?.SourceItem;
                 // 2.21.3: the crew's hits on an enemy (who hit what, melee or not), nothing logged.
-                if (!victim.OnOurTeam())
+                if (!Sides.IsCrew(victim))
                 {
-                    if (attacker != null && attacker != victim && attacker.IsHuman && attacker.OnOurTeam() && __result.Damage > 0f) { CrewHit(attacker, victim, source); }
+                    if (attacker != null && attacker != victim && attacker.IsHuman && Sides.IsCrew(attacker) && __result.Damage > 0f) { CrewHit(attacker, victim, source); }
                     return;
                 }
                 if (!victim.IsHuman) { return; }
@@ -141,7 +144,7 @@ namespace CrewWorkPriorities
                 {
                     if (lastBy.Count > 128) { lastBy.Clear(); }
                     lastBy[victim] = (attacker, attacker.Name, weapon, friendlyFire, now);
-                    if (!attacker.OnOurTeam())
+                    if (!Sides.IsCrew(attacker))
                     {
                         if (hostileHit.Count > 128) { hostileHit.Clear(); }
                         hostileHit[victim] = (attacker, now);
@@ -155,6 +158,8 @@ namespace CrewWorkPriorities
                     FriendlyHits++;
                     friendly.Add((attacker, victim, now));
                     if (friendly.Count > 200) { friendly.RemoveAt(0); }
+                    // 2.22.2 M3: the shooter's kept lane verdict goes at once (CloseCombat.GateCache.cs).
+                    CloseCombat.ForgetGate(attacker);
                     // 2.21.0 minds: the victim's stress, and its trust in a shooting bot (a player: stress only).
                     Minds.Feel(victim, MindEvent.FriendlyHit, attacker);
                     // 2.21.3: the close combat's monitor, in the hit's own frame (its own try: a listener never breaks the log).

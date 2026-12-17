@@ -31,7 +31,7 @@ namespace CrewWorkPriorities
         {
             // Live, not a cache: a crewmate stepping in between two cache reads isn't a leak of the enforcer.
             var tangled = CombatRoles.Inside(enemy) ? Character.CharacterList.FirstOrDefault(c => c != shooter && c != enemy && !c.Removed && !c.IsDead &&
-                !c.IsIncapacitated && c.IsHuman && c.OnOurTeam() && Vector2.DistanceSquared(c.WorldPosition, enemy.WorldPosition) < CombatRoles.TangledWith * CombatRoles.TangledWith) : null;
+                !c.IsIncapacitated && c.IsHuman && Sides.IsCrew(c) && Vector2.DistanceSquared(c.WorldPosition, enemy.WorldPosition) < CombatRoles.TangledWith * CombatRoles.TangledWith) : null;
             if (tangled != null && !harmless)
             {
                 Count("纏鬥中擊發");

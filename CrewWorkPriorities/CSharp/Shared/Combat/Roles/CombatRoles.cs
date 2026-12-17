@@ -50,7 +50,7 @@ namespace CrewWorkPriorities
         internal static bool Inside(Character c) => c != null && c.CurrentHull != null && HomeScope.IsAtHome(c);
 
         /// <summary>A crewmate who can act: alive, conscious, of our crew, a human.</summary>
-        private static bool Able(Character c) => c != null && !c.Removed && !c.IsDead && !c.IsIncapacitated && c.IsHuman && c.OnOurTeam();
+        private static bool Able(Character c) => c != null && !c.Removed && !c.IsDead && !c.IsIncapacitated && c.IsHuman && Sides.IsCrew(c);
 
         /// <summary>Security by job: vanilla's security officers, or a job whose primary skill is weapons.</summary>
         internal static bool IsSecurityJob(Character c) => c != null && (c.IsSecurity || c.Info?.Job?.PrimarySkill?.Identifier == WeaponsSkill);

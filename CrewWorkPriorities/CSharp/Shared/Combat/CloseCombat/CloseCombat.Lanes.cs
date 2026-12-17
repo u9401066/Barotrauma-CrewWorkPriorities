@@ -18,7 +18,7 @@ namespace CrewWorkPriorities
             {
                 if (c == bot || c == enemy || c.Removed || c.IsDead || c.AnimController == null) { continue; }
                 if (Vector2.DistanceSquared(c.WorldPosition, near) > r2) { continue; }
-                if (!HumanAIController.IsFriendly(bot, c)) { continue; }
+                if (!Sides.Friendly(bot, c)) { continue; }
                 yield return c;
             }
         }
@@ -157,7 +157,7 @@ namespace CrewWorkPriorities
             foreach (var c in Friends(bot, enemy, muzzle, length + MaxLimbRadius))
             {
                 // friendlyfire="false" rounds fly through teammates.
-                if (projectile != null && !projectile.FriendlyFire && c.IsFriendly(bot)) { continue; }
+                if (projectile != null && !projectile.FriendlyFire && Sides.SameSide(c, bot)) { continue; }
                 // 2.21.2: wrapped up with the target, or close in front of the muzzle: never fired past, cone or not (12-10: a
                 // guard emptied an SMG into a boarder 1.6 m away while an assistant fought it hand to hand; 15 hits, dead).
                 if (component is RangedWeapon && Settings.TooClose && TooClose(c, enemy, muzzle, heading))

@@ -44,11 +44,8 @@ Item|ApplyTreatment|Character,Character,Limb|BloodBank|prefix=DrawPrefix;postfix
 AIObjectiveRescue|Act|Single|Surgery|prefix=RescueActPrefix
 AIObjectiveRescue|GiveTreatment|Single|Surgery|postfix=GiveTreatmentPostfix
 AIObjectiveRescue|GetPriority|*|Surgery|postfix=RescuePriorityPostfix
-AIObjectiveCombat|GetWeaponPriority|*|Armory|postfix=WeaponAmmoPostfix
-Turret|CrewAIOperate|*|Gunnery|prefix=SweepPrefix;postfix=SweepPostfix
-Turret|CrewAIOperate|*|TurretAmmo|prefix=CrewAIOperatePrefix
+Turret|CrewAIOperate|*|Gunnery|prefix=TurretPolicyPrefix;postfix=SweepPostfix
 AIObjectiveCombat|get_TargetEliminated|*|Husks|postfix=TargetEliminatedPostfix
-AIObjectiveCombat|GetWeaponPriority|*|Husks|postfix=WeaponPriorityPostfix
 AIObjectiveCombat|OnCompleted|*|Husks|prefix=CombatCompletedPrefix
 AIObjectiveFightIntruders|IsValidTarget|Character,Character,Boolean|Husks|postfix=FightIntrudersValidPostfix
 AIObjectiveManager|CreateObjective|Order,Single,Boolean|Escort|prefix=CreateObjectivePrefix
@@ -107,7 +104,7 @@ AIController|TakeItem|*|CarryLedger|prefix=TakeItemPrefix
 AIObjectiveCombat|Act|Single|CloseCombat|prefix=ActPrefix
 AIObjectiveCombat|UseWeapon|*|CloseCombat|prefix=UseWeaponPrefix;postfix=UseWeaponPostfix
 RangedWeapon|Use|Single,Character|CloseCombat|prefix=RangedUsePrefix
-AIObjectiveCombat|GetWeaponPriority|*|CloseCombat|postfix=WeaponPriorityPostfix
+AIObjectiveCombat|GetWeaponPriority|*|CloseCombat|postfix=WeaponChoicePostfix
 Turret|CanShoot|Body,Identifier,Boolean,Boolean,Boolean|CloseCombat|postfix=TurretCanShootPostfix
 AIObjectiveRescue|GetPriority|*|RearAid|prefix=RescuePriorityPrefix
 AIObjective|get_IgnoreUnsafeHulls|*|RearAid|postfix=IgnoreUnsafeHullsPostfix

@@ -23,8 +23,9 @@ namespace CrewWorkPriorities
             Reset = Reset,
             // 2.22.2 M2: far fire is deleted; an old <FarFire> element is read as retired (one "已移除" note, no unknown-element warning).
             Sections = new[] { new SettingsSection("Gunnery", Settings.Load), new SettingsSection("FarFire", r => r.Retire("enabled", "arrival", "drag", "railgun")) },
-            // Lookout: a bot at a periscope with nothing to aim at sweeps the turret back and forth.
-            Patches = p => p.Patch(typeof(Turret), nameof(Turret.CrewAIOperate), typeof(Gunnery), prefix: nameof(SweepPrefix), postfix: nameof(SweepPostfix), priority: Patcher.Middle)
+            // 2.22.2 M3: the one turret policy on Turret.CrewAIOperate (Gunnery.Sweep.cs): TurretAmmo's dry-gunner wait first,
+            // then the lookout sweep (a bot at a periscope with nothing to aim at sweeps the turret back and forth).
+            Patches = p => p.Patch(typeof(Turret), nameof(Turret.CrewAIOperate), typeof(Gunnery), prefix: nameof(TurretPolicyPrefix), postfix: nameof(SweepPostfix), priority: Patcher.First)
         };
 
         private const double UpdateInterval = 2.0;
@@ -237,8 +238,7 @@ namespace CrewWorkPriorities
         {
             if (!Config.Enabled || !Config.IsAuthority) { return; }
             double now = Timing.TotalTime;
-            if (now < nextUpdate) { return; }
-            nextUpdate = now + UpdateInterval;
+            if (!Cadence.Due(ref nextUpdate, now, UpdateInterval)) { return; }
             if (!Settings.Watch && !Settings.Swap && Settings.CombatGunners <= 0)
             {
                 Release("已關閉");

@@ -83,7 +83,7 @@ namespace CrewWorkPriorities
             var wrong = new List<string>();
             foreach (var c in team2)
             {
-                if (c.OnOurTeam()) { wrong.Add($"{c.Name} 被當成船員"); }
+                if (Sides.IsCrew(c)) { wrong.Add($"{c.Name} 被當成船員"); }
                 bool carries = c.Inventory?.FindItem(i => (i.GetComponent<MeleeWeapon>()?.CombatPriority ?? 0f) > 0f || (i.GetComponent<RangedWeapon>()?.CombatPriority ?? 0f) > 0f, recursive: true) != null;
                 if (carries && CombatRoles.Inside(c) && HomeScope.HostileHere(c) && !CombatRoles.ArmedHostile(c)) { wrong.Add($"{c.Name} 帶著武器卻不算有武器的敵人"); }
             }

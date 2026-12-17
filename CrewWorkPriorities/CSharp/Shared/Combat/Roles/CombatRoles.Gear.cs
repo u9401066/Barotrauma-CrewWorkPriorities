@@ -29,7 +29,7 @@ namespace CrewWorkPriorities
             if (StaysLight(c)) { why = "醫官／技師維持輕裝"; return false; }
             if (IsSecurityJob(c)) { why = "保安"; return true; }
             if (OrderedToFight(c)) { why = "命令"; return true; }
-            bool securityInCrew = Character.CharacterList.Any(o => o != null && !o.Removed && !o.IsDead && o.IsHuman && o.OnOurTeam() && IsSecurityJob(o));
+            bool securityInCrew = Character.CharacterList.Any(o => o != null && !o.Removed && !o.IsDead && o.IsHuman && Sides.IsCrew(o) && IsSecurityJob(o));
             if (!securityInCrew && FirstToArm(c)) { why = $"沒有保安，由{c.Info?.Job?.Name?.Value ?? "這個職務"}頂上"; return true; }
             why = securityInCrew ? "船員裡有保安" : "不是最先配槍的順位";
             return false;

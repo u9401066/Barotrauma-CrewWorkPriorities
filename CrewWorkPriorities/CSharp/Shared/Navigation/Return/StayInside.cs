@@ -198,7 +198,7 @@ namespace CrewWorkPriorities
             from = null;
             foreach (var c in Character.CharacterList)
             {
-                if (c == null || c.Removed || c.IsDead || !c.OnOurTeam()) { continue; }
+                if (c == null || c.Removed || c.IsDead || !Sides.IsCrew(c)) { continue; }
                 if (!InjuryLog.LastHostileHitBy(c, out var attacker, out double at) || now - at > Fixes.StayHold.Value) { continue; }
                 var sub = attacker?.Submarine;
                 if (sub == null || WorldState.IsCrewSub(sub) || HomeScope.IsHome(sub) || !attacker.IsHuman) { continue; }

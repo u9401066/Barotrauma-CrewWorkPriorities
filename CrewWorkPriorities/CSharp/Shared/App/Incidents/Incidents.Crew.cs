@@ -11,7 +11,7 @@ namespace CrewWorkPriorities
         {
             foreach (var c in Character.CharacterList)
             {
-                if (c.Removed || !c.IsHuman || !c.OnOurTeam() || WorldState.Unplaced(c)) { continue; }
+                if (c.Removed || !c.IsHuman || !Sides.IsCrew(c) || WorldState.Unplaced(c)) { continue; }
                 string key = $"c{c.ID}";
                 if (c.IsDead)
                 {
@@ -96,7 +96,7 @@ namespace CrewWorkPriorities
                     }
                 }
                 if (patient.CurrentHull != null &&
-                    Character.CharacterList.Any(c => c.CurrentHull == patient.CurrentHull && !HumanAIController.IsFriendly(bot, c) && HumanAIController.IsActive(c)))
+                    Character.CharacterList.Any(c => c.CurrentHull == patient.CurrentHull && !Sides.Friendly(bot, c) && HumanAIController.IsActive(c)))
                 {
                     return ("enemy", "傷患房間有敵人（等武裝船員清除）");
                 }

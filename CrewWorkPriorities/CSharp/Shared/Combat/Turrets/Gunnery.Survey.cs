@@ -103,7 +103,7 @@ namespace CrewWorkPriorities
             }
             foreach (var c in Character.CharacterList)
             {
-                if (c.Removed || c.IsDead || !c.OnOurTeam()) { continue; }
+                if (c.Removed || c.IsDead || !Sides.IsCrew(c)) { continue; }
                 if (!c.IsBot)
                 {
                     if (board && PlayerWatch.IsHuman(c)) { continue; }

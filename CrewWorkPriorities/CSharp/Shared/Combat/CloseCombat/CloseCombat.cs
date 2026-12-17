@@ -38,7 +38,8 @@ namespace CrewWorkPriorities
                 p.Patch(typeof(AIObjectiveCombat), "UseWeapon", typeof(CloseCombat), prefix: nameof(UseWeaponPrefix), postfix: nameof(UseWeaponPostfix));
                 // Every round is checked as it is fired, the ones the held Shoot key fires too (CloseCombat.Gate.cs).
                 p.Patch(typeof(RangedWeapon), nameof(RangedWeapon.Use), typeof(CloseCombat), prefix: nameof(RangedUsePrefix), args: new[] { typeof(float), typeof(Character) });
-                p.Patch(typeof(AIObjectiveCombat), "GetWeaponPriority", typeof(CloseCombat), postfix: nameof(WeaponPriorityPostfix), priority: Patcher.Middle);
+                // 2.22.2 M3: the one weapon-choice postfix (husk rules, melee slots and blasts, empty guns; CloseCombat.WeaponChoice.cs).
+                p.Patch(typeof(AIObjectiveCombat), "GetWeaponPriority", typeof(CloseCombat), postfix: nameof(WeaponChoicePostfix), priority: Patcher.Middle);
                 // Bot gunners don't spend turret ammo on a destructible rock in front of the target.
                 p.Patch(typeof(Turret), "CanShoot", typeof(CloseCombat), postfix: nameof(TurretCanShootPostfix),
                     args: new[] { typeof(FarseerPhysics.Dynamics.Body), typeof(Identifier), typeof(bool), typeof(bool), typeof(bool) });
@@ -98,6 +99,7 @@ namespace CrewWorkPriorities
             ResetShooters();
             ResetShots();
             ResetAside();
+            ResetGate();
             CombatRoles.Reset();
         }
 
@@ -115,8 +117,8 @@ namespace CrewWorkPriorities
         private static bool Active => Config.Enabled && Settings.Enabled && Config.IsAuthority;
 
         /// <summary>Melee only while a melee slot on this enemy is free (self-defence when latched on is always allowed);
-        /// explosive rounds only while nobody of ours is inside the blast.</summary>
-        public static void WeaponPriorityPostfix(AIObjectiveCombat __instance, ItemComponent weapon, ref float __result)
+        /// explosive rounds only while nobody of ours is inside the blast (the middle part of <see cref="WeaponChoicePostfix"/>).</summary>
+        internal static void CrewWeapon(AIObjectiveCombat __instance, ItemComponent weapon, ref float __result)
         {
             try
             {
@@ -186,13 +188,9 @@ namespace CrewWorkPriorities
                     Claim(bot, enemy, now);
                     return true;
                 }
-                string reason = Crowded(bot, enemy) ? "在射線上（房間裡人多，從嚴）" : "在射線上";
-                var blocker = LaneBlocked(bot, enemy, weapon, component, 0f, out bool duck);
-                if (blocker == null && component is RangedWeapon ranged)
-                {
-                    blocker = InBlast(bot, enemy, BlastRadius(ranged));
-                    reason = "在爆炸範圍內";
-                }
+                // 2.22.2 M3: the lane and blast verdict is kept 0.1 s (CloseCombat.GateCache.cs); a round fired on a kept one is tested again.
+                var blocker = LaneVerdict(bot, enemy, weapon, component, now, out string reason, out bool duck, out bool cached);
+                firingFromMemo = cached;
                 // A clear shot, but enough others are firing at this one inside the sub (or this bot just hit a crewmate): hold.
                 string held = blocker == null && component is RangedWeapon ? ShooterHeld(bot, enemy, now) : null;
                 Count(held != null ? "射手已滿" : blocker == null ? "開火" : $"隊友{reason}");

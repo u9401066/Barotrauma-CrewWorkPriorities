@@ -6,6 +6,7 @@ CloseCombat.UseWeaponPrefix
 CloseCombat.UseWeaponPostfix
 CloseCombat.RangedUsePrefix
 CloseCombat.TurretCanShootPostfix
+Gunnery.TurretPolicyPrefix
 Gunnery.SweepPrefix
 Gunnery.SweepPostfix
 TurretAmmo.CrewAIOperatePrefix

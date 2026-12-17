@@ -53,7 +53,7 @@ namespace CrewWorkPriorities
             {
                 if (!Config.IsAuthority || !Config.Enabled || __instance?.Item == null) { return true; }
                 var shooter = character ?? (__instance.IsBeingActivelyUsed ? __instance.User : null);
-                if (shooter == null || shooter.Removed || !shooter.OnOurTeam()) { return true; }
+                if (shooter == null || shooter.Removed || !Sides.IsCrew(shooter)) { return true; }
                 bool player = shooter.IsPlayer;
                 if (player ? !Fixes.PlayerGuard.On : !(Fixes.TurretLane.On && Config.IsManagedBot(shooter))) { return true; }
                 // Not ready yet: vanilla only charges and says no.

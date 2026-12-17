@@ -138,7 +138,7 @@ namespace CrewWorkPriorities
 
         /// <summary>Someone of ours a round can hit: alive (down or not), human, not the gunner, out in the water.</summary>
         internal static bool AtRisk(Character c, Character gunner) =>
-            c != null && c != gunner && !c.Removed && !c.IsDead && c.IsHuman && c.OnOurTeam() && Exposed(c);
+            c != null && c != gunner && !c.Removed && !c.IsDead && c.IsHuman && Sides.IsCrew(c) && Exposed(c);
 
         /// <summary>The lanes now (worked out again after <see cref="Refresh"/> s); empty when the fix is off.</summary>
         internal static List<Lane> Active()
@@ -193,7 +193,7 @@ namespace CrewWorkPriorities
         private static bool InUse(Turret gun)
         {
             var user = gun.User;
-            if (user == null || user.Removed || user.IsDead || !gun.IsBeingActivelyUsed || !user.OnOurTeam()) { return false; }
+            if (user == null || user.Removed || user.IsDead || !gun.IsBeingActivelyUsed || !Sides.IsCrew(user)) { return false; }
             double since = Timing.TotalTimeUnpaused - gun.LastFiredTime;
             if (since >= 0.0 && since < FireMemory) { return true; }
             if (gun.currentChargeTime > 0f) { return true; }

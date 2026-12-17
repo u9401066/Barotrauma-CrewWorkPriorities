@@ -15,6 +15,12 @@ namespace CrewWorkPriorities
         /// <summary>standasideall (default off): step aside from every enemy, not only armed ones and husks.</summary>
         public static readonly Switch StandAsideAll = Add("CombatFixes", "standasideall", false, "對所有敵人都退開");
         /// <summary>
+        /// gatecache (2.22.2 M3): the lane and blast verdict of a bot's shot is kept 0.1 s per (bot, enemy, weapon) instead of
+        /// being worked out in every frame vanilla's UseWeapon runs; a round that leaves on a kept "clear" is tested again,
+        /// and a friendly hit by the bot drops its verdict. Off: every frame tests anew (2.22.1).
+        /// </summary>
+        public static readonly Switch GateCache = Add("CombatFixes", "gatecache", true, "開火判斷快取");
+        /// <summary>
         /// 2.22.2 (SPEC-2.22.2 M1, ADDENDUM §13 C4): the 2.21.3 fire-coordination keys that were removed with their code (melee
         /// assist, call-back, standoff, back-off, flank, retarget, holdsee). They are retired, not read: an old priorities.xml
         /// that still has one gets one "已移除" note, no typo warning. Never the hotfix keys (encounterteam, stay*, lanes).
