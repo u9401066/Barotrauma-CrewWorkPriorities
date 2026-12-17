@@ -24,9 +24,15 @@ namespace CrewWorkPriorities
             Tick = (m, c) => Update(),
             Reset = Reset,
             Sections = new[] { new SettingsSection("FloorSweep", Settings.Load) },
-            // What the sweep keeps failing on, vanilla's cleanup leaves alone too.
-            Patches = p => p.Patch(typeof(AIObjectiveCleanupItems), nameof(AIObjectiveCleanupItems.IsValidTarget), typeof(FloorSweep), postfix: nameof(CleanupTargetPostfix),
-                args: new[] { typeof(Item), typeof(Character), typeof(bool), typeof(bool), typeof(bool), typeof(bool) })
+            Patches = p =>
+            {
+                // What the sweep keeps failing on, vanilla's cleanup leaves alone too.
+                p.Patch(typeof(AIObjectiveCleanupItems), nameof(AIObjectiveCleanupItems.IsValidTarget), typeof(FloorSweep), postfix: nameof(CleanupTargetPostfix),
+                    args: new[] { typeof(Item), typeof(Character), typeof(bool), typeof(bool), typeof(bool), typeof(bool) });
+                // 2.22.1 (stationtidy): each cleanup attempt's start and give-up, to find the spin (FloorSweep.Harbor.cs).
+                p.Patch(typeof(AIObjectiveCleanupItems), nameof(AIObjectiveCleanupItems.ObjectiveConstructor), typeof(FloorSweep), postfix: nameof(CleanupStartPostfix));
+                p.Patch(typeof(AIObjective), nameof(AIObjective.OnAbandon), typeof(FloorSweep), postfix: nameof(CleanupAbandonPostfix));
+            }
         };
 
         /// <summary>&lt;FloorSweep&gt;: free bots put away what lies on the floor (and empty duffel bags).</summary>
@@ -101,6 +107,7 @@ namespace CrewWorkPriorities
             noPlace.Clear();
             nextScan = nextReport = 0.0;
             swept = failed = 0;
+            ResetHarbor();
         }
 
         // ---------------------------------------------------------------- scan and settle
@@ -114,10 +121,20 @@ namespace CrewWorkPriorities
             if (now < nextScan) { return; }
             nextScan = now + ScanInterval;
             due.Clear();
+            stationDue.Clear();
+            ScanHarbor(now);
+            // 2.22.1 (stationtidy): docked at home, the station's loose items too (Harbor's Tidy jobs, not this sweep's trips).
+            var station = Fixes.StationTidy.On && HomeScope.Joined ? HomeScope.Station : null;
             var seen = new HashSet<Item>();
             foreach (var item in Item.ItemList)
             {
-                if (item.Removed || item.ParentInventory != null || item.CurrentHull == null || !WorldState.IsCrewSub(item.Submarine)) { continue; }
+                if (item.Removed || item.ParentInventory != null || item.CurrentHull == null) { continue; }
+                if (station != null && item.Submarine == station)
+                {
+                    if (!item.HasTag(DespawnContainer) && Candidate(item, inBag: false)) { NoteStationLoose(item, now, seen); }
+                    continue;
+                }
+                if (!WorldState.IsCrewSub(item.Submarine)) { continue; }
                 if (item.HasTag(DespawnContainer) && item.OwnInventory != null)
                 {
                     // A duffel bag on the floor: what's inside goes to the cabinets.
@@ -279,6 +296,7 @@ namespace CrewWorkPriorities
                 if (__result && Config.Enabled && Config.IsAuthority && Roster.TetherBlocks(character, item.CurrentHull)) { __result = false; }
                 if (__result && Settings.Enabled && Config.Enabled && Skipping(item)) { __result = false; }
                 if (__result && Config.Enabled && Hazards.CarriesSource(item)) { __result = false; } // 2.21.1: an Ignis Latex Canister or what holds it
+                if (__result && Config.Enabled && Config.IsAuthority && HarborRefuses(item, character)) { __result = false; } // 2.22.1: the spin, a player's thing (at home)
             }
             catch (Exception e) { ModLog.Error("FloorSweep.CleanupTarget", e); }
         }

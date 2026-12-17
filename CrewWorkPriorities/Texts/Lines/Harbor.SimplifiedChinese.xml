@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 2.22.1 bot lines (P4 station: the docked summary). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<!-- 2.22.1 bot lines (P4 station: the docked summary's radio sentence, the departure's put-down). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
 <infotexts language="Simplified Chinese" nowhitespace="true">
-  <cwpline.harbor.summary>靠港 [min] 分钟：[done]；还缺 [missing]。</cwpline.harbor.summary>
+  <cwpline.harbor.summary>停靠 [min] 分钟了，家里补不到的：[missing]。</cwpline.harbor.summary>
+  <cwpline.harbor.putdown>站点的东西我先放回去，马上上船。</cwpline.harbor.putdown>
 </infotexts>

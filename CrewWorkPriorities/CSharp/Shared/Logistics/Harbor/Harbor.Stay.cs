@@ -1,0 +1,162 @@
+using Barotrauma;
+using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// 停靠摘要 (summary, SPEC §8.4). One stay is the time the sub is joined to our station. Its console line: "[CWP 母港]
+    /// 停靠 12 分｜值班 Brady｜做完：修理 7、哨站氧氣瓶 +4、多的搬去哨站 12｜還缺：…｜要你決定：…｜玩家要求 3 件處理中". It
+    /// prints once when the home loop first counts as docked in a stay (then only "還缺" and "要你決定", and only when either
+    /// says something); the home loop prints it when the crew rests and on cwp_home, the players' requests on "!狀態".
+    /// Once per stay the watch (else a crew member at home) says the "還缺" part on the radio. "還缺" is what nobody can
+    /// fill from home: the stock targets' stuck gaps and the station spares the sub can't give; "要你決定" what only a
+    /// player can: spent fuel rods with no recycle path, spent tanks waiting in the station for a shelf it doesn't have.
+    /// </summary>
+    internal static partial class Harbor
+    {
+        /// <summary>One stay at our station.</summary>
+        private sealed class Stay
+        {
+            /// <summary>Joined now.</summary>
+            public bool On;
+            /// <summary>Game seconds at the docking.</summary>
+            public double Since;
+            /// <summary>The station swaps counted before this stay ([0] fuel, [1] oxygen).</summary>
+            public readonly int[] SwapMark = new int[2];
+            /// <summary>Overhauls finished before this stay.</summary>
+            public int OverhaulMark;
+            /// <summary>This stay's spares moved ([0] fuel, [1] oxygen), surplus moved, station items tidied.</summary>
+            public readonly int[] Spares = new int[2];
+            /// <summary>Surplus items moved to the station.</summary>
+            public int Surplus;
+            /// <summary>Loose station items put away.</summary>
+            public int Tidied;
+            /// <summary>The docked line was printed; the radio sentence was said.</summary>
+            public bool Printed, Said;
+        }
+
+        /// <summary>The stay now (On false: not docked at home).</summary>
+        private static Stay stay = new Stay();
+        /// <summary>The gaps read for the summary (the sub's and the station's).</summary>
+        private static readonly List<StockGap> summaryGaps = new List<StockGap>();
+
+        /// <summary>Round start: no stay.</summary>
+        private static void ResetStay() => stay = new Stay();
+
+        /// <summary>Once a second: a stay starts at the docking and ends at the undocking; the docked line once the loop is docked.</summary>
+        private static void StepStay(double now)
+        {
+            bool joined = HomeScope.Joined && HomeScope.Station != null;
+            if (joined && !stay.On)
+            {
+                stay = new Stay { On = true, Since = now, OverhaulMark = Upkeep.Overhauled };
+                stay.SwapMark[0] = Refuel.StationSwaps(false);
+                stay.SwapMark[1] = Refuel.StationSwaps(true);
+                surplusLeft.Clear();
+            }
+            else if (!joined && stay.On)
+            {
+                stay = new Stay();
+                surplusLeft.Clear();
+            }
+            if (!stay.On || stay.Printed || !Fixes.DockSummary.On || HomeLoop.Mode != HomeMode.Docked) { return; }
+            stay.Printed = true;
+            string line = SummaryLine(full: false);
+            if (line.Length > 0) { DebugConsole.NewMessage(line, Color.LightBlue); }
+            SayMissing();
+        }
+
+        /// <summary>A carry put this many items in: counted for this stay's summary (and the surplus budget).</summary>
+        private static void CountDone(Carry carry, int stored)
+        {
+            switch (carry.Task)
+            {
+                case HomeTask.Spares: stay.Spares[carry.Oxygen ? 1 : 0] += stored; break;
+                case HomeTask.Surplus:
+                    stay.Surplus += stored;
+                    SurplusMoved(carry.Target, stored);
+                    break;
+                case HomeTask.Tidy: stay.Tidied += stored; break;
+            }
+        }
+
+        /// <summary>
+        /// The summary line; "" when not docked at home. <paramref name="full"/> false: only "還缺" and "要你決定" ("" when
+        /// both are empty: nothing to say at the docking).
+        /// </summary>
+        private static string SummaryLine(bool full)
+        {
+            if (!stay.On || HomeScope.Station == null) { return ""; }
+            string missing = Missing();
+            string decide = Decide();
+            var parts = new List<string> { $"[CWP 母港] 停靠 {Math.Max(0, (Timing.TotalTime - stay.Since) / 60):0} 分" };
+            if (full)
+            {
+                parts.Add($"值班 {SubWatch.Watcher?.Name ?? "沒有"}");
+                string done = Done();
+                parts.Add($"做完：{(done.Length > 0 ? done : "還沒有")}");
+            }
+            else if (missing.Length == 0 && decide.Length == 0) { return ""; }
+            if (missing.Length > 0 || full) { parts.Add($"還缺：{(missing.Length > 0 ? missing : "沒有")}"); }
+            if (decide.Length > 0) { parts.Add($"要你決定：{decide}"); }
+            if (full && PlayerRequests.Open > 0) { parts.Add($"玩家要求 {PlayerRequests.Open} 件處理中"); }
+            if (full) { parts.Add($"待辦：{HomeBacklog.Words()}"); }
+            return string.Join("｜", parts);
+        }
+
+        /// <summary>"修理 7、哨站氧氣瓶 +4、哨站燃料 +2、多的搬去哨站 12、哨站收納 3" (only what happened this stay).</summary>
+        private static string Done()
+        {
+            var words = new List<string>();
+            int repaired = Upkeep.Overhauled - stay.OverhaulMark;
+            if (repaired > 0) { words.Add($"修理 {repaired}"); }
+            if (stay.Spares[1] > 0) { words.Add($"哨站氧氣瓶 +{stay.Spares[1]}"); }
+            if (stay.Spares[0] > 0) { words.Add($"哨站燃料 +{stay.Spares[0]}"); }
+            if (stay.Surplus > 0) { words.Add($"多的搬去哨站 {stay.Surplus}"); }
+            if (stay.Tidied > 0) { words.Add($"哨站收納 {stay.Tidied}"); }
+            return string.Join("、", words);
+        }
+
+        /// <summary>What home can't fill: the stuck stock gaps (both sides) and the station spares the sub can't give.</summary>
+        private static string Missing()
+        {
+            var words = new List<string>();
+            summaryGaps.Clear();
+            StockTargets.Gaps(HomeSide.Sub, summaryGaps);
+            StockTargets.Gaps(HomeSide.Station, summaryGaps);
+            foreach (var g in summaryGaps.Where(g => g.Stuck))
+            {
+                string label = g.Target.Label.Length > 0 ? g.Target.Label : g.Target.Kind.ToString();
+                words.Add(g.Lack.Length > 0 ? $"{label}（{g.Lack}）" : $"{label} {g.Have}/{g.Want}");
+            }
+            foreach (var line in spareLines.Where(l => l.Stuck.Length > 0)) { words.Add($"哨站{line.Name} {line.Have}/{line.Target}（{line.Stuck}）"); }
+            return string.Join("、", words.Distinct().Take(6));
+        }
+
+        /// <summary>What only a player can decide: spent rods with no recycle path, spent tanks waiting for a shelf.</summary>
+        private static string Decide()
+        {
+            var words = new List<string>();
+            if (Empties.SpentRodsLeft > 0) { words.Add($"用完的燃料棒 {Empties.SpentRodsLeft}（放進拆解箱就會拆：cwp_storage decon）"); }
+            if (Empties.WaitingInPlace > 0) { words.Add($"空罐 {Empties.WaitingInPlace} 個在等充氣/充電架（哨站沒有會充的架子）"); }
+            return string.Join("、", words);
+        }
+
+        /// <summary>Once per stay: the watch (else a crew member at home) says the "還缺" part on the radio, if there is one.</summary>
+        private static void SayMissing()
+        {
+            if (stay.Said) { return; }
+            string missing = Missing();
+            if (missing.Length == 0) { return; }
+            stay.Said = true;
+            var speaker = SubWatch.Watcher ?? Speech.Anyone(c => HomeScope.IsAtHome(c));
+            if (speaker == null) { return; }
+            string text = Lines.Get("harbor.summary", "停靠 [min] 分鐘了，家裡補不到的：[missing]。",
+                ("min", $"{Math.Max(0, (Timing.TotalTime - stay.Since) / 60):0}"), ("missing", missing));
+            Speech.Say(speaker, Talk.Report, Topic.Readiness, text, "cwpharborsummary", 600f, crew: true);
+        }
+    }
+}

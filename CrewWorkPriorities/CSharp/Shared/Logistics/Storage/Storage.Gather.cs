@@ -113,6 +113,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static void Update()
         {
+            StepHarbor();
             if (moves.Count == 0) { return; }
             double now = Timing.TotalTime;
             for (int i = moves.Count - 1; i >= 0; i--)

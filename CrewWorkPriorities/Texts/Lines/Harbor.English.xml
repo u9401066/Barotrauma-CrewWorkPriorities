@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 2.22.1 bot lines (P4 station: the docked summary). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<!-- 2.22.1 bot lines (P4 station: the docked summary's radio sentence, the departure's put-down). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
 <infotexts language="English" nowhitespace="false">
-  <cwpline.harbor.summary>Docked [min] minutes: [done]; still short on [missing].</cwpline.harbor.summary>
+  <cwpline.harbor.summary>Docked [min] minutes; what we can't get at home: [missing].</cwpline.harbor.summary>
+  <cwpline.harbor.putdown>Putting the station's things back first, then I'm coming aboard.</cwpline.harbor.putdown>
 </infotexts>

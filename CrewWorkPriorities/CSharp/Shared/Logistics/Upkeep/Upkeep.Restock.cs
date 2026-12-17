@@ -99,6 +99,7 @@ namespace CrewWorkPriorities
             nextRestock = now + RestockEvery;
             if (!Settings.Restock || HomeScope.Station == null || !HomeScope.Joined)
             {
+                restockShort = 0;
                 foreach (var kind in series.Keys.ToList()) { EndSeries(kind, 0); }
                 restockSaid.Clear();
                 restockNote = !Settings.Restock ? "關閉" : "沒有接上自家哨站";
@@ -110,11 +111,21 @@ namespace CrewWorkPriorities
                 restockNote = busy;
                 return;
             }
+            // 2.22.1 (<HomeFixes stationstock>): the station's spares are the home loop's Spares jobs now (Harbor), in loads.
+            if (RestockYields)
+            {
+                foreach (var kind in series.Keys.ToList()) { EndSeries(kind, 0); }
+                restockShort = 0;
+                restockNote = "交給哨站備品工作（<HomeFixes stationstock>）";
+                return;
+            }
             restockNote = null;
+            restockShort = 0;
             foreach (var line in Refuel.StationStock())
             {
                 bool filling = series.ContainsKey(line.Oxygen);
                 string why = RestockWhyNot(line, filling, out int keep);
+                if (why == null) { restockShort++; }
                 if (why != null)
                 {
                     EndSeries(line.Oxygen, line.Have);

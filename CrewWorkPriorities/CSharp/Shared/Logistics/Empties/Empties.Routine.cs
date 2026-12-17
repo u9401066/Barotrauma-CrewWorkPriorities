@@ -27,6 +27,10 @@ namespace CrewWorkPriorities
             public readonly Queue<(Item Item, Source From)> Queue = new Queue<(Item, Source)>();
             public readonly Dictionary<Exit, int> Done = new Dictionary<Exit, int>();
             public readonly Dictionary<string, int> Left = new Dictionary<string, int>();
+            /// <summary>2.22.1: items left waiting in place for a refill shelf ("原地等").</summary>
+            public int Waiting;
+            /// <summary>2.22.1: spent fuel rods left (no recycle path, not scrapped).</summary>
+            public int Rods;
 
             public void Count(Exit exit, int n) => Done[exit] = Done.GetValueOrDefault(exit) + n;
 
@@ -44,6 +48,7 @@ namespace CrewWorkPriorities
         {
             pass = null;
             passes = 0;
+            ResetHome();
         }
 
         /// <summary>The routine's round begins: the empties at home now, in the order they are dealt with.</summary>
@@ -169,7 +174,13 @@ namespace CrewWorkPriorities
                 if (item.Removed || Busy(item)) { continue; }
                 string why = TryOne(item, from);
                 if (why == null) { return; }
-                if (why.Length > 0) { pass.Leave(why); }
+                if (why.Length > 0)
+                {
+                    pass.Leave(why);
+                    // 2.22.1: what waits in place for a shelf, and spent rods with nowhere to go (the docked summary's).
+                    if (why.Contains(WaitWord)) { pass.Waiting++; }
+                    else if (item.HasTag(ReactorFuelTag)) { pass.Rods++; }
+                }
             }
             EndPass(now);
         }
@@ -223,9 +234,14 @@ namespace CrewWorkPriorities
             pass = null;
             nextRun = now + Settings.Interval;
             int found = p.Pockets + p.Floors + p.Cabinets + p.Away;
+            NotePass(p.Waiting, p.Rods, p.Left.Values.Sum());
             if (found == 0) { return; }
             int Done(Exit e) => p.Done.GetValueOrDefault(e);
-            string left = p.Left.Count == 0 ? "" : $"｜沒動 {p.Left.Values.Sum()}：{string.Join("、", p.Left.OrderByDescending(x => x.Value).Take(4).Select(x => $"{x.Key} {x.Value}"))}";
+            // 2.22.1 (stationtidy): docked at home, what waits in place for a shelf is the docked summary's, not every pass's line.
+            bool quietWait = QuietWaiting;
+            var shown = p.Left.Where(x => !(quietWait && x.Key.Contains(WaitWord))).ToList();
+            if (quietWait && p.Done.Values.Sum() == 0 && shown.Count == 0) { return; }
+            string left = shown.Count == 0 ? "" : $"｜沒動 {shown.Sum(x => x.Value)}：{string.Join("、", shown.OrderByDescending(x => x.Value).Take(4).Select(x => $"{x.Key} {x.Value}"))}";
             string extra = (Done(Exit.Cross) > 0 ? $"、跨處充 {Done(Exit.Cross)}" : "") + (Done(Exit.Back) > 0 ? $"、帶回 {Done(Exit.Back)}" : "") +
                 (Done(Exit.Home) > 0 ? $"、收回櫃子 {Done(Exit.Home)}" : "") + (Done(Exit.Storage) > 0 ? $"、交給收納送去充 {Done(Exit.Storage)}" : "");
             DebugConsole.NewMessage($"[CWP 回收] 日常：口袋 {p.Pockets}、地上 {p.Floors}、櫃子 {p.Cabinets}{(p.Away > 0 ? $"、另一處架子上 {p.Away}" : "")} → " +

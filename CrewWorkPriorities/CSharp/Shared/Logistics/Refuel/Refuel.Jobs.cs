@@ -283,6 +283,8 @@ namespace CrewWorkPriorities
                 if (objective.Done) { manager?.Objectives.Remove(objective); }
                 swapped++;
                 if (objective.Leaving) { toppedUp++; }
+                // 2.22.1 (stationstock): a station machine's swap is this stay's measured use of its spares.
+                if (machine.Place == HomePlace.Station) { CountStationSwap(machine.Oxygen); }
                 machine.Fails = 0;
                 machine.Note = null;
                 Log(machine.Place, $"{Label(machine.Item)}：{job.Bot.Name} {objective.Result}（花了 {now - job.Started:0} 秒）", Color.LightGreen);
