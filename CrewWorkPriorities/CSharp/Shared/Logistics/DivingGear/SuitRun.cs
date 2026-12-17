@@ -90,6 +90,10 @@ namespace CrewWorkPriorities
             public string RejectWhy;
             /// <summary>In danger with no suit in time and no room to wait in: handed to vanilla, every suit allowed (its best effort).</summary>
             public bool Fallback;
+            /// <summary>2.22.3 (K3): the room it goes to (the suit's, or the one to wait in; null: nothing planned), as of the last plan.</summary>
+            public Hull Dest;
+            /// <summary>2.22.3 (K3): the openings on its way there (PressureDoors keeps a door on them open).</summary>
+            public readonly HashSet<Gap> Route = new HashSet<Gap>();
             public bool Active => Suit != null || Refuge != null;
         }
 
@@ -106,6 +110,7 @@ namespace CrewWorkPriorities
             sampledAt = double.NegativeInfinity;
             nextUpdate = 0.0;
             commits = switches = refuges = rejects = 0;
+            ResetEvac();
             // A control run cut short by a new round must not leave the run off for every later one (review).
             TestOff = false;
         }
@@ -143,9 +148,13 @@ namespace CrewWorkPriorities
         /// <summary>The suit run decides for this bot (a suit, or a room to wait in): DivingGear doesn't give up on suits for it.</summary>
         internal static bool Owns(Character c) => On && c != null && plans.TryGetValue(c, out var p) && p.Active;
 
-        /// <summary>Its own room is about to crush it, or already does: the run goes at <see cref="EscapePriority"/>.</summary>
+        /// <summary>
+        /// Its own room is about to crush it, or already does: the run goes at <see cref="EscapePriority"/>. 2.22.3 (K3,
+        /// &lt;ShipFixes evacuate&gt;): also while it evacuates (<see cref="Evacuating"/>: its room turns deadly within its
+        /// walk out and evacmargin, no player's order holds it); off: exactly 2.22.2's rule.
+        /// </summary>
         internal static bool Urgent(Character c) =>
-            Owns(c) && (c.PressureTimer > 0f || Lethal(c.CurrentHull) < UrgentSeconds);
+            Owns(c) && (c.PressureTimer > 0f || Lethal(c.CurrentHull) < UrgentSeconds || Evacuating(c));
 
         /// <summary>The priority of the run or the wait: CWP's suit trip's, or <see cref="EscapePriority"/> when urgent.</summary>
         internal static float RunPriority(Character c) => Urgent(c) ? EscapePriority : Managed.DivePriority;
@@ -269,6 +278,7 @@ namespace CrewWorkPriorities
             if (!On)
             {
                 if (plans.Count > 0) { plans.Clear(); }
+                if (evacs.Count > 0) { evacs.Clear(); }
                 return;
             }
             Update();

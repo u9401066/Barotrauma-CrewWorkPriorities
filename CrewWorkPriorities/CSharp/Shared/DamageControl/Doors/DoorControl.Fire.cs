@@ -59,6 +59,29 @@ namespace CrewWorkPriorities
             return true;
         }
 
+        /// <summary>
+        /// 2.22.3 (K3, SPEC §3.9 reopen rule): a door the crew shut (flood, fire or pressure) is open again. The fire rule first,
+        /// as before (<see cref="ReopenedFireDoor"/>); otherwise, with &lt;ShipFixes pressuredoors&gt; on, a bot's (or nobody
+        /// known's: a sensor, a wire) reopening is undone after the short wait, a player's is respected the 45 s. Off: false,
+        /// exactly 2.22.2 (45 s for all but the fire rule). <paramref name="byPlayer"/>: a player opened it last.
+        /// Ref R27: Door.cs lastUser :67, set by ToggleState :391 and ReceiveSignal :868 @ v1.15.40.0.
+        /// </summary>
+        private static bool ReopenedShutDoor(Door door, out bool byPlayer)
+        {
+            var by = door.lastUser;
+            byPlayer = by != null && !by.IsBot;
+            if (ReopenedFireDoor(door)) { return true; }
+            if (!Fixes.PressureDoors.On || !Config.Enabled) { return false; }
+            string who = by == null ? "不知道是誰" : by.Name;
+            if (byPlayer)
+            {
+                Log.Detail(LogArea.Damage, $"[CWP 撤離] {Doorways.Label(door)} 關上後被玩家 {who} 打開 → {ReopenCooldown:0} 秒內不再關", Color.LightBlue);
+                return false;
+            }
+            Log.Key(LogArea.Damage, $"[CWP 撤離] {Doorways.Label(door)} 關上後又被打開（{who}）→ {DroppedCooldown:0} 秒後再關", Color.Orange);
+            return true;
+        }
+
         private static void ResetFire()
         {
             fireNotes.Clear();
@@ -95,6 +118,8 @@ namespace CrewWorkPriorities
                 {
                     if (jobs.ContainsKey(door) || (cooldown.TryGetValue(door, out double until) && now < until)) { continue; }
                     if (!door.IsOpen || door.IsBroken || door.IsJammed || door.IsStuck || door.Impassable || door.LinkedGap == null || PlayerInDoorway(door)) { continue; }
+                    // 2.22.3 (K3): someone's way out of a flooding compartment crosses it: left open.
+                    if (PressureDoors.HoldsOpen(door)) { continue; }
                     var sides = door.LinkedGap.linkedTo.OfType<Hull>().ToList();
                     var inside = sides.FirstOrDefault(compartment.Contains);
                     var outside = sides.FirstOrDefault(h => !compartment.Contains(h));

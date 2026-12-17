@@ -95,6 +95,12 @@ namespace CrewWorkPriorities
                 // IsBot: the player may take control of the bot (its AI stops, the job would block the door forever).
                 bool alive = !job.LeaseEnded && !job.Objective.Abandon && job.Bot.IsBot && WorldState.IsAvailable(job.Bot) &&
                     job.Bot.AIController is HumanAIController ai && ai.ObjectiveManager.Objectives.Contains(job.Objective);
+                // 2.22.3 (K3, <ShipFixes pressuredoors>): someone's way out of a flooding compartment crosses it: withdrawn, no wait.
+                if (alive && PressureDoors.HoldsOpen(door))
+                {
+                    Withdraw(door, job);
+                    continue;
+                }
                 if (alive) { continue; }
                 if (job.Objective.Failure is string why)
                 {
@@ -113,7 +119,7 @@ namespace CrewWorkPriorities
                 else if (door.IsOpen)
                 {
                     shut.Remove(door);
-                    cooldown[door] = now + (ReopenedFireDoor(door) ? DroppedCooldown : ReopenCooldown);
+                    cooldown[door] = now + (ReopenedShutDoor(door, out _) ? DroppedCooldown : ReopenCooldown);
                 }
             }
             if (!Config.Enabled) { return; }
@@ -126,7 +132,8 @@ namespace CrewWorkPriorities
             {
                 if (jobs.ContainsKey(door) || (cooldown.TryGetValue(door, out double until) && now < until)) { continue; }
                 if (!DamageControl.Active && HomeScope.PlaceOf(door.Item?.Submarine) != HomePlace.Station) { continue; }
-                if (!NeedsClosing(door, out var wet, out var dry) || PlayerInDoorway(door)) { continue; }
+                // 2.22.3 (K3): a door PressureDoors holds open or closes through the board is its, not this rule's.
+                if (!NeedsClosing(door, out var wet, out var dry) || PlayerInDoorway(door) || PressureDoors.Handles(door)) { continue; }
                 var bot = PickBot(door, wet);
                 if (bot?.AIController is not HumanAIController ai) { continue; }
                 var objective = new AIObjectiveCloseDoor(bot, door, dry, ai.ObjectiveManager);
@@ -176,6 +183,33 @@ namespace CrewWorkPriorities
             float aw = a.WaterPercentage, bw = b.WaterPercentage;
             if (aw < WetLevel || aw - bw < MinDifference || bw > DryLimit) { return false; }
             return !(door.IsHorizontal && a.WorldPosition.Y < b.WorldPosition.Y && aw < FullRoom);
+        }
+
+        /// <summary>
+        /// 2.22.3 (K3): a live job on a door PressureDoors now holds open (someone's way out crosses it) is withdrawn: its
+        /// objective abandoned (no failure), its lease released "有人要經過", the door not put on a cooldown (it is held anyway).
+        /// </summary>
+        private static void Withdraw(Door door, Job job)
+        {
+            Log.Key(LogArea.Damage, $"[CWP 撤離] {Doorways.Label(door)} 的關門工作撤回：{PressureDoors.HolderOf(door)} 要從這裡經過（{job.Bot.Name} 不關了）", Color.Orange);
+            job.Objective.Abandon = true;
+            jobs.Remove(door);
+            book.Release(job.Bot, LeaseEnd.Released, "有人要經過");
+        }
+
+        /// <summary>2.22.3 (K3): a door job (flood or fire) is out on this door now.</summary>
+        internal static bool Assigned(Door door) => door != null && jobs.ContainsKey(door);
+
+        /// <summary>2.22.3 (K3): this door waits now (someone reopened it, a job failed or was dropped): no job until then.</summary>
+        internal static bool Cooling(Door door, double now) => door != null && cooldown.TryGetValue(door, out double until) && now < until;
+
+        /// <summary>
+        /// 2.22.3 (K3): a door PressureDoors' board job shut: kept as one the crew shut, so the reopen rule applies to it
+        /// (<see cref="ReopenedShutDoor"/>: a player's reopening is respected 45 s, a bot's is undone after 5 s).
+        /// </summary>
+        internal static void MarkShut(Door door)
+        {
+            if (door?.Item != null && !door.Item.Removed && door.IsClosed) { shut.Add(door); }
         }
 
         private static bool PlayerInDoorway(Door door) => Character.CharacterList.Any(c =>

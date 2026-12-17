@@ -131,19 +131,30 @@ namespace CrewWorkPriorities
             return Math.Max(0f, r.Lethal - (float)(Timing.TotalTime - sampledAt));
         }
 
+        /// <summary>
+        /// 2.22.3 (K3): <see cref="Lethal"/> only while this second's sample stands (PressureDoors reads it outside the suit
+        /// run; between samples an old one says nothing about now): +infinity when stale, not sampled or no room.
+        /// </summary>
+        internal static float KnownLethal(Hull h) => h != null && roomStates.ContainsKey(h) && Fresh(Timing.TotalTime) ? Lethal(h) : float.PositiveInfinity;
+
+        /// <summary>2.22.3 (K3): the room's pressure as the crew knows it (only once it is known to be full; 0 otherwise or no room).</summary>
+        internal static float CrewPressure(Hull h) => h == null ? 0f : KnownPressure(h);
+
         /// <summary>For the log and the test harness: how soon the room turns deadly, in words.</summary>
         internal static string LethalText(float seconds) =>
             float.IsPositiveInfinity(seconds) ? "不會淹滿受壓" : seconds <= 0f ? "已經是致命水壓" : $"約 {seconds:0} 秒後致命";
 
         /// <summary>
         /// One room on the way: the px walked to where the bot comes in (climbs and swims weighed), the path cost the way
-        /// was chosen by, the seconds it is still in its own room after that turns deadly, where it comes in, and the room before.
+        /// was chosen by, the seconds it is still in its own room after that turns deadly, where it comes in, the room before
+        /// and (2.22.3, K3) the opening it comes in through (PressureDoors keeps a door on the way open).
         /// </summary>
         private struct Leg
         {
             public float Px, Cost, Late;
             public Vector2 At;
             public Hull Prev;
+            public Gap Via;
         }
 
         private static float Speed(Character c) => Math.Max(0.5f, c.AnimController.GetCurrentSpeed(useMaxSpeed: true));
@@ -200,7 +211,7 @@ namespace CrewWorkPriorities
                         if (Settings.Avoid && PressurePenalty(other.WaterVolume >= other.Volume * FullShare, other.LethalPressure, false) > 0f) { continue; }
                         float cost = leg.Cost + (px - leg.Px) + (hull == start ? late * LateWeight : 0f) + Detour(other);
                         if (way.TryGetValue(other, out var known) && known.Cost <= cost) { continue; }
-                        way[other] = new Leg { Px = px, Cost = cost, Late = late, At = gap.WorldPosition, Prev = hull };
+                        way[other] = new Leg { Px = px, Cost = cost, Late = late, At = gap.WorldPosition, Prev = hull, Via = gap };
                         if (!open.Contains(other)) { open.Add(other); }
                     }
                 }

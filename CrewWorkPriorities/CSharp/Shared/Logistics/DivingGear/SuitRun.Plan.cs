@@ -49,13 +49,18 @@ namespace CrewWorkPriorities
             nextUpdate = now + UpdateInterval;
             if (!DamageControl.SuitUp)
             {
+                EvacAllOver();
                 plans.Clear();
                 return;
             }
             enterable.Clear();
             Sample(now);
             var needy = Character.CharacterList.Where(Needy).ToList();
-            foreach (var gone in plans.Keys.Where(c => !needy.Contains(c)).ToList()) { plans.Remove(gone); }
+            foreach (var gone in plans.Keys.Where(c => !needy.Contains(c)).ToList())
+            {
+                EvacGone(gone);
+                plans.Remove(gone);
+            }
             if (needy.Count == 0) { return; }
             var needySet = new HashSet<Character>(needy);
             var suits = Item.ItemList.Where(i => !i.Removed && i.Condition > 0f && i.HasTag(Tags.HeavyDivingGear) && Place(i) is Hull h && HomeScope.IsHome(h.Submarine) &&
@@ -112,8 +117,14 @@ namespace CrewWorkPriorities
                 var c = needy[b];
                 var p = plans[c];
                 int s = assigned[b];
+                // 2.22.3 (K3): due to evacuate (its room turns deadly within its walk out and evacmargin), judged on the plan it has.
+                bool due = DueNow(c, p, ways[b], out float slack, out float walkOut);
+                var e = Episode(c, due, now);
+                bool evac = e != null && e.Giver == null && !e.Risky;
                 if (s >= 0) { Commit(c, p, suits[s], seconds[b, s], ways[b], suits, b, reasons, assigned, needy, now); }
-                else { Shelter(c, p, ways[b], suits, b, reasons, assigned, needy); }
+                else { Shelter(c, p, ways[b], suits, b, reasons, assigned, needy, evac); }
+                Chart(p, ways[b]);
+                if (e != null) { EvacTick(c, p, e, ways[b], slack, walkOut); }
             }
         }
 
@@ -244,13 +255,16 @@ namespace CrewWorkPriorities
         /// No suit in time for the bot: while its own room turns deadly within <see cref="DangerSeconds"/>, is over 60 %
         /// water or crushing it already, it waits in the room that stays survivable longest (the nearest other one when its
         /// own is about to crush it: <see cref="Refuge"/>), and takes a suit once one is in time again. Otherwise nothing is
-        /// planned (CWP's trip and vanilla as before).
+        /// planned (CWP's trip and vanilla as before). 2.22.3 (K3, <paramref name="evac"/>: due to evacuate, no player's order):
+        /// in danger whatever the clock, not its own room, and only rooms it reaches without staying in its own room after
+        /// that turns deadly (when there are any).
         /// </summary>
-        private static void Shelter(Character c, Plan p, Dictionary<Hull, Leg> way, List<Item> suits, int b, string[,] reasons, int[] assigned, List<Character> needy)
+        private static void Shelter(Character c, Plan p, Dictionary<Hull, Leg> way, List<Item> suits, int b, string[,] reasons, int[] assigned, List<Character> needy,
+            bool evac)
         {
             var here = c.CurrentHull;
             float lethalHere = Lethal(here);
-            bool danger = lethalHere < DangerSeconds || c.PressureTimer > 0f || KnownWater(here) > 0.6f * here.Volume;
+            bool danger = evac || lethalHere < DangerSeconds || c.PressureTimer > 0f || KnownWater(here) > 0.6f * here.Volume;
             string why = p.Suit != null ? $"{Where(p.Suit)} {Dropped(c, p, p.Suit, suits, b, reasons, assigned, needy)}" : Nearest(c, suits, b, reasons, assigned, needy);
             if (!danger)
             {
@@ -265,9 +279,12 @@ namespace CrewWorkPriorities
             float speed = Speed(c);
             var rooms = new List<Hull>();
             var options = new List<(float Arrival, float Lethal, float Water, bool Here)>();
+            // Evacuating: out of its own room in time when any room allows it (the Late-free rule, SPEC-2.22.3 §3.8).
+            bool inTime = evac && way.Any(pair => pair.Key != here && pair.Value.Late <= StartGrace && Shelters(c, pair.Key) && !p.Avoid.ContainsKey(pair.Key));
             foreach (var pair in way)
             {
                 if (p.Avoid.ContainsKey(pair.Key) || !Shelters(c, pair.Key)) { continue; }
+                if (evac && (pair.Key == here || (inTime && pair.Value.Late > StartGrace))) { continue; }
                 rooms.Add(pair.Key);
                 options.Add((Arrival(way, pair.Key, pair.Key.WorldPosition, speed, out _), Lethal(pair.Key), KnownWater(pair.Key) / Math.Max(1f, pair.Key.Volume) * 100f, pair.Key == here));
             }
