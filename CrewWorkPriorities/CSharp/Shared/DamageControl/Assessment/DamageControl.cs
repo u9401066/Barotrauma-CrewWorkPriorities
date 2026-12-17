@@ -199,8 +199,8 @@ namespace CrewWorkPriorities
             // Single rooms (an airlock after docking, a tiny unventilated hull) aren't a disaster. Nor are breaches into
             // ballast tanks and airlocks while the sub keeps its buoyancy (SealGuard; in play six of them alone started
             // damage control and sent seven bots into a tank with a monster in it).
-            int counted = SealGuard.On ? SealGuard.CountedBreaches(DryBreaches, WetBreaches, SealGuard.BuoyancyAtRisk(HullClock, SealGuard.Settings.Buoyancy)) : Breaches;
-            if (ReactorBroken || counted >= BreachThreshold || FloodedRooms >= RoomThreshold || StaleRooms >= RoomThreshold || Dispatch.Activates)
+            int counted = SealGuard.On ? SealGuard.CountedBreaches(DryBreaches, WetBreaches, SealGuard.AtRiskForStart(now)) : Breaches;
+            if (ReactorBroken || counted >= BreachThreshold || FloodedRooms >= RoomThreshold || StaleRooms >= RoomThreshold || Dispatch.Activates || Dispatch.AirStarts)
             {
                 lastTrigger = now;
             }

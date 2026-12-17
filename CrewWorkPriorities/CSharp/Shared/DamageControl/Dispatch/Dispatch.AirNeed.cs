@@ -1,13 +1,122 @@
-// contract 2.22.0 (base commit). Owner after fan-out: P4 behaviour (A4, <ShipFixes airneed>). Called by P1's 維生 adapter's
-// Respond stage. Dispatch has a string property named Stage: the type is written global::CrewWorkPriorities.Stage here.
-// TODO(P4): a Life need when a known air countdown runs and an oxygen generator is without power or broken (ItemScan's
-// OxygenGenerator bucket), taken by the dispatch's air duty; this cell's honest answer.
+// 2.22.0 P4 (A4, <ShipFixes airneed>): the 維生 domain's Respond cell (P1's adapter returns it). Dispatch has a string
+// property named Stage: the type is written global::CrewWorkPriorities.Stage here.
+using Barotrauma;
+using Barotrauma.Items.Components;
+using System.Collections.Generic;
+using System.Linq;
+
 namespace CrewWorkPriorities
 {
-    /// <summary>The air need the dispatch's air duty takes (2.22.0 A4; stub until P4).</summary>
+    /// <summary>
+    /// 製氧機的空氣需求 (2.22.0 A4). The dispatch's air duty (<see cref="Duty.Air"/>) is given only while damage control runs:
+    /// <see cref="On"/> needs <see cref="DamageControl.Active"/>, <see cref="RefreshDuties"/> clears every duty otherwise, and
+    /// the oxygen generator's threat is built only <c>if (Active)</c> (DamageControl.Threats.cs, DeviceThreats). Damage
+    /// control starts on the reactor, three breaches, two flooded rooms or two rooms short of air (DamageControl.cs:203): a
+    /// broken oxygen generator with one crewed room running out of air started nothing, and nobody was sent (the peacetime gap).
+    /// Now, while a known air countdown runs (<see cref="ShipLedger.Known"/>, the crew's own reading), a known, broken, critical
+    /// generator raises a Life need (Repair) and starts damage control (<see cref="AirStarts"/>), so the next second the
+    /// existing air threat and duty take it; a generator starved of power while the reactor is out raises an Operate need on
+    /// the reactor and starts it too (the power duty takes it); anything else is declared uncovered and written once.
+    /// Off (&lt;ShipFixes airneed="false"&gt;): 2.21.3.
+    /// </summary>
     internal static partial class Dispatch
     {
-        /// <summary>The 維生 domain's Respond cell (stub until P4: what exists today, the suit run, is P1's note).</summary>
-        internal static global::CrewWorkPriorities.Stage AirRespond(RespondContext c) => global::CrewWorkPriorities.Stage.NotCovered("空氣需求：2.22.0 P4 還沒合併");
+        /// <summary>How long one raised need keeps damage control's trigger on (the cell runs once a second).</summary>
+        private const double AirHold = 2.5;
+        /// <summary>A generator draws power when its consumption is above this (vanilla's idle generator draws 0).</summary>
+        private const float DrawsPower = 0.1f;
+
+        /// <summary>Game seconds of the last need that starts damage control.</summary>
+        private static double airStartAt = double.NegativeInfinity;
+        /// <summary>Generators whose "nobody can" line was written this episode (cleared when no air countdown runs).</summary>
+        private static readonly HashSet<ushort> airCannotSaid = new HashSet<ushort>();
+
+        /// <summary>The generator of the last raised need, what was asked, and when (for the self check).</summary>
+        internal static (Item Generator, RemedyKind Kind, double At) AirNeedLast { get; private set; } = (null, RemedyKind.None, double.NegativeInfinity);
+
+        /// <summary>A raised air need starts damage control (read by DamageControl.Refresh with the other triggers).</summary>
+        internal static bool AirStarts =>
+            Fixes.AirNeed.On && Settings.Enabled && Config.Enabled && Config.IsAuthority && Timing.TotalTime - airStartAt < AirHold;
+
+        /// <summary>The 維生 domain's Respond cell: the air need when a known air countdown runs and a generator is out.</summary>
+        internal static global::CrewWorkPriorities.Stage AirRespond(RespondContext c)
+        {
+            const string Note = "製氧機壞了或沒電才發需求；缺電原因 2.22.1 才分類";
+            if (!Fixes.AirNeed.On) { return global::CrewWorkPriorities.Stage.Off("<ShipFixes airneed> 關"); }
+            if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority) { return global::CrewWorkPriorities.Stage.Partial(Note, 0); }
+            Countdown air = default;
+            bool any = false;
+            foreach (var d in c.Known)
+            {
+                if (d.Stock.Kind != StockKind.Air || !d.Running || (any && d.Seconds >= air.Seconds)) { continue; }
+                air = d;
+                any = true;
+            }
+            if (!any)
+            {
+                airCannotSaid.Clear();
+                return global::CrewWorkPriorities.Stage.Partial(Note, 0);
+            }
+            var sub = Leases.HullOf(air.Site)?.Submarine;
+            var reactor = DamageControl.Threats.FirstOrDefault(t => t.Kind == DamageControl.ThreatKind.Power)?.Item;
+            int raised = 0;
+            foreach (var item in ItemScan.Of(ScanBucket.OxygenGenerator))
+            {
+                if (item.Removed || !WorldState.IsCrewSub(item.Submarine) || (sub != null && item.Submarine != sub)) { continue; }
+                var gen = item.GetComponent<OxygenGenerator>();
+                if (gen == null) { continue; }
+                bool broken = item.Repairables.Any(r => r.IsBelowRepairThreshold);
+                bool starved = !broken && gen.IsActive && gen.CurrPowerConsumption > DrawsPower && gen.Voltage < gen.MinVoltage;
+                if (!broken && !starved) { continue; }
+                string name = item.Name;
+                bool known = Awareness.Known(Awareness.Kind.Device, item);
+                if (broken && known && DamageControl.IsCritical(item) && !DamageControl.WaitsForPumps(item))
+                {
+                    RaiseAir(c, air, item, RemedyKind.Repair, item.ID, $"{name} 壞了（{item.ConditionPercentage:0}%）");
+                    raised++;
+                }
+                else if (starved && reactor != null)
+                {
+                    RaiseAir(c, air, item, RemedyKind.Operate, reactor.ID, $"{name} 沒電（{reactor.Name} 沒在供電）");
+                    raised++;
+                }
+                else
+                {
+                    string why = !broken ? "沒電，原因不明（缺電原因 2.22.1 才分類）"
+                        : !known ? "壞了但還沒人發現"
+                        : DamageControl.WaitsForPumps(item) ? "壞了，可是泡在水裡要先抽水"
+                        : "壞了，可是不算關鍵裝置";
+                    c.CannotCover(air, $"{name} {why}");
+                    if (airCannotSaid.Add(item.ID))
+                    {
+                        Journal.Note("損管", $"空氣在倒數（{air.Label}），{name} {why}：沒派人（機制：空氣需求）", always: true);
+                    }
+                }
+            }
+            return global::CrewWorkPriorities.Stage.Partial(Note, raised);
+        }
+
+        /// <summary>Raises one Life need on the generator (or the reactor feeding it) and starts damage control.</summary>
+        private static void RaiseAir(RespondContext c, Countdown air, Item generator, RemedyKind kind, ushort target, string label)
+        {
+            var key = new NeedKey(new StockId(StockKind.Air, air.Site), generator.ID);
+            var remedy = new Remedy(kind, target, 1f, 0f);
+            c.Need(new Need(key, air, new[] { remedy }, air.Seconds, $"{label}；{air.Label}"));
+            double now = c.Now;
+            if (now - airStartAt >= AirHold)
+            {
+                Journal.Note("損管", $"空氣在倒數（{air.Label}），{label} → 啟動損管派人（機制：空氣需求）", always: true);
+            }
+            airStartAt = now;
+            AirNeedLast = (generator, kind, now);
+        }
+
+        /// <summary>Round start: no need raised.</summary>
+        private static void ResetAirNeed()
+        {
+            airStartAt = double.NegativeInfinity;
+            airCannotSaid.Clear();
+            AirNeedLast = (null, RemedyKind.None, double.NegativeInfinity);
+        }
     }
 }

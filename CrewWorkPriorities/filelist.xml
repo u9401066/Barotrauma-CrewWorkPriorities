@@ -21,6 +21,9 @@
   <Text file="%ModDir%/Texts/Lines/Fuel.English.xml" />
   <Text file="%ModDir%/Texts/Lines/Fuel.TraditionalChinese.xml" />
   <Text file="%ModDir%/Texts/Lines/Fuel.SimplifiedChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/Ship.English.xml" />
+  <Text file="%ModDir%/Texts/Lines/Ship.TraditionalChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/Ship.SimplifiedChinese.xml" />
   <Text file="%ModDir%/Texts/Lines/Gaps.English.xml" />
   <Text file="%ModDir%/Texts/Lines/Gaps.TraditionalChinese.xml" />
   <Text file="%ModDir%/Texts/Lines/Gaps.SimplifiedChinese.xml" />

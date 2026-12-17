@@ -74,6 +74,7 @@ namespace CrewWorkPriorities
             holdSet = false;
             lastNote = null;
             ResetBoard();
+            ResetAscend();
         }
 
         public static bool IsWatch(AIObjective objective) => objective != null && objective == watch;
@@ -104,6 +105,8 @@ namespace CrewWorkPriorities
             double now = Timing.TotalTime;
             if (now < nextUpdate) { return; }
             nextUpdate = now + UpdateInterval;
+            // 2.22.0: an ascend whose Respond stage stopped running goes back to the hold (HelmWatch.Ascend.cs).
+            AscendWatchdog(now);
             if (!Settings.Enabled)
             {
                 Unpublish();
@@ -187,6 +190,8 @@ namespace CrewWorkPriorities
         /// <summary>The autopilot holds the current position (a navigating autopilot only stops for someone outside).</summary>
         private static void Hold(Submarine mainSub, Character outside, double now)
         {
+            // 2.22.0: the ascend holds the autopilot above the sub; resetting it here would undo the ascend.
+            if (ascending) { return; }
             if (holdSet && helm.AutoPilot && helm.MaintainPos) { return; }
             bool navigating = helm.AutoPilot && !helm.MaintainPos;
             if (navigating && outside == null) { return; }
@@ -198,6 +203,8 @@ namespace CrewWorkPriorities
             helm.LevelEndSelected = false;
             helm.unsentChanges = true;
             holdSet = true;
+            // 2.22.0: a record of CWP's write for the I5 monitor (not gated: this is the 2.20 hold).
+            Actuate.Wrote(helm.Item, "駕駛值班", "自動駕駛改為原地待命", false, now);
             DebugConsole.NewMessage($"[CWP 掌舵] 自動駕駛改為原地待命（{(navigating ? "原本在自動航行，有人在船外先停下" : "原本手動駕駛、沒人在駕駛台")}）", Color.LightBlue);
         }
 
@@ -271,8 +278,13 @@ namespace CrewWorkPriorities
             if (manager.CreateObjective(order, 1f) is not AIObjectiveOperateItem created || created.Abandon || !created.CanBeCompleted) { return false; }
             manager.AddObjective(created);
             if (!manager.Objectives.Contains(created)) { return false; }
-            // Vanilla's CreateObjective("steer") moved the hold point to wherever the sub drifted meanwhile.
-            if (holdSet)
+            // Vanilla's CreateObjective("steer") moved the hold point to wherever the sub drifted meanwhile (2.22.0: or the ascend's target).
+            if (ascending && ascendHelm == helm)
+            {
+                helm.PosToMaintain = ascendTarget;
+                helm.unsentChanges = true;
+            }
+            else if (holdSet)
             {
                 helm.PosToMaintain = holdPos;
                 helm.unsentChanges = true;
@@ -310,7 +322,7 @@ namespace CrewWorkPriorities
         public static string Summary()
         {
             if (!Settings.Enabled) { return "駕駛值班：關閉"; }
-            string pilot = helm == null ? "（沒有駕駛台）" : helm.AutoPilot ? (helm.MaintainPos ? "自動駕駛：原地待命" : "自動駕駛：航行中") : "手動駕駛";
+            string pilot = helm == null ? "（沒有駕駛台）" : ascending ? "自動駕駛：上浮中（船在下沉）" : helm.AutoPilot ? (helm.MaintainPos ? "自動駕駛：原地待命" : "自動駕駛：航行中") : "手動駕駛";
             return $"駕駛值班：{(helmsman != null ? $"{helmsman.Name} 在駕駛台" : "沒有 bot 值班")}｜{pilot}";
         }
     }

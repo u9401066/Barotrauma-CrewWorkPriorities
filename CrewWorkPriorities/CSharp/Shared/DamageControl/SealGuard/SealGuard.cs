@@ -76,6 +76,7 @@ namespace CrewWorkPriorities
             refused.Clear();
             barredSaid.Clear();
             held = turnedAway = released = 0;
+            ResetSinking();
         }
 
         /// <summary>Once a second, after damage control's clocks and before the dispatch (Wiring).</summary>
@@ -119,7 +120,7 @@ namespace CrewWorkPriorities
             bool toolsAboard = Item.ItemList.Any(i => !i.Removed && i.Condition > 0f && i.HasTag(WeldingTag) && WorldState.IsCrewSub(i.Submarine ?? i.GetRootInventoryOwner()?.Submarine));
             var welders = Character.CharacterList.Where(c => Welder(c, toolsAboard)).ToList();
             var armed = welders.Where(RescueFight.Armed).ToHashSet();
-            bool atRisk = BuoyancyAtRisk(DamageControl.HullClock, Settings.Buoyancy);
+            bool atRisk = AtRiskForRooms(now);
             bool fighting = WorldState.InCombat || WorldState.Boarded;
             float other = DamageControl.Threats.Where(t => t.Kind != DamageControl.ThreatKind.Buoyancy).Select(t => t.Clock).DefaultIfEmpty(float.PositiveInfinity).Min();
             // The sub itself about to be lost: its buoyancy or depth, or its last dry rooms.
@@ -164,6 +165,7 @@ namespace CrewWorkPriorities
                 room.Allowed.Add((Character)pair.Key);
             }
             Stale(welders, armed, now);
+            SinkingLine(now);
             Clearers(now);
             foreach (var room in rooms.Values) { Report(room, welders, armed, other, now); }
         }
