@@ -19,14 +19,27 @@ namespace CrewWorkPriorities
         /// <summary>察覺: each occupied room's air and each lethal-pressure forecast into the ledger (P2's writers).</summary>
         public override Stage Detect(DetectContext c) => Stage.Ran(DamageControl.LedgerAir(c) + SuitRun.LedgerPressure(c));
 
-        /// <summary>應對: the air need (P4, &lt;ShipFixes airneed&gt;), returned as it answers.</summary>
-        public override Stage Respond(RespondContext c) => Dispatch.AirRespond(c);
+        /// <summary>
+        /// 應對: the air need (P4, &lt;ShipFixes airneed&gt;), returned as it answers; with it off the suit run still answers
+        /// (each bot takes its own suit or air pocket), so the cell says that instead of 關.
+        /// </summary>
+        public override Stage Respond(RespondContext c)
+        {
+            var air = Dispatch.AirRespond(c);
+            return air.State != StageState.Off ? air
+                : Stage.Partial("<ShipFixes airneed> 關：每個人各自搶潛水衣、躲氣袋，空氣倒數不發需求；沒人在水壓到來前撤離或關門保乾（2.22.1）", 0);
+        }
 
         /// <summary>善後: a suit taken off goes back to a locker by retries (DivingGear's stow back-off), with no "ready" check; counts the stow leases.</summary>
         public override Stage Recover(RecoverContext c) =>
             Stage.Partial("脫下的潛水衣靠重試收回櫃子（30 秒到 8 分鐘），沒有「潛水衣已就緒」的確認（2.22.3）", DomainCount.Held(WorkKind.StowSuit));
 
-        /// <summary>回報: air and pressure on the sub alert (P4, &lt;ShipFixes airalert&gt;), returned as it answers.</summary>
-        public override Stage Report(ReportContext c) => SubAlert.AirReport(c);
+        /// <summary>回報: air and pressure on the sub alert (P4, &lt;ShipFixes airalert&gt;), returned as it answers; with it off the sub alert still runs without them.</summary>
+        public override Stage Report(ReportContext c)
+        {
+            var alert = SubAlert.AirReport(c);
+            return alert.State != StageState.Off ? alert
+                : Stage.Partial("<ShipFixes airalert> 關：船況通報沒有空氣和水壓項，時鐘只在主控台", 0);
+        }
     }
 }

@@ -42,6 +42,10 @@ namespace CrewWorkPriorities
 
         /// <summary>The "照補" line was printed this sinking episode.</summary>
         private static bool sinkingSaid;
+        /// <summary>A sinking episode ends after the sub hasn't sunk too heavy for this long (seconds; the ascend's episode gap).</summary>
+        private const double SinkingEpisodeGap = 60.0;
+        /// <summary>Since when the sub hasn't been sinking too heavy (NaN: it is).</summary>
+        private static double sinkingQuietSince = double.NaN;
 
         /// <summary>The rooms with known breaches as of the last refresh (for the self check).</summary>
         internal static IEnumerable<Room> Rooms => rooms.Values;
@@ -59,7 +63,11 @@ namespace CrewWorkPriorities
         {
             bool sinking = SinkingNow, risk = AtRisk(sinking);
             StartRead = new RiskRead(now, sinking, risk);
-            if (!sinking) { sinkingSaid = false; }
+            // A heavy sub bobbing around zero vertical speed isn't a new episode each time it dips: the line comes again only
+            // after a minute without sinking.
+            if (sinking) { sinkingQuietSince = double.NaN; }
+            else if (double.IsNaN(sinkingQuietSince)) { sinkingQuietSince = now; }
+            if (!sinking && now - sinkingQuietSince >= SinkingEpisodeGap) { sinkingSaid = false; }
             return risk;
         }
 
@@ -99,6 +107,7 @@ namespace CrewWorkPriorities
         {
             StartRead = RoomsRead = new RiskRead(double.NegativeInfinity, false, false);
             sinkingSaid = false;
+            sinkingQuietSince = double.NaN;
         }
     }
 }

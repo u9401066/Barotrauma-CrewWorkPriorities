@@ -30,6 +30,8 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<int, Character> runners = new Dictionary<int, Character>();
         /// <summary>When each run was last stepped by the tick (the throttle).</summary>
         private static readonly Dictionary<int, double> steppedAt = new Dictionary<int, double>();
+        /// <summary>Stranded bots whose way to the caregiver really failed (they asked for help; the Recover stage records the carry need).</summary>
+        private static readonly HashSet<int> blocked = new HashSet<int>();
         /// <summary>When each bot last went from settling back to work, and its vitality then (the flip check).</summary>
         private static readonly Dictionary<int, (double At, float Vitality)> settled = new Dictionary<int, (double, float)>();
 
@@ -69,6 +71,7 @@ namespace CrewWorkPriorities
             runners.Clear();
             steppedAt.Clear();
             settled.Clear();
+            blocked.Clear();
             Flips = 0;
             FlipSample = "";
             if (tracker == null || trackerSettle != Fixes.CasualtySettle.Value) { BuildTracker(Fixes.CasualtySettle.Value); }
@@ -197,22 +200,33 @@ namespace CrewWorkPriorities
             tracker?.End(c.ID);
             steppedAt.Remove(c.ID);
             settled.Remove(c.ID);
+            blocked.Remove(c.ID);
         }
 
-        /// <summary>Runs of bots gone from the round (removed or dead) end: the module's tick may no longer see them, and a run nobody steps is I2's "stuck".</summary>
+        /// <summary>
+        /// Runs nobody can step end: bots gone from the round (removed or dead), and bots whose AI isn't running (out cold,
+        /// paralysed or stunned: vanilla AICharacter.Update returns before the AI then, so the module's tick never sees them).
+        /// A run nobody steps is I2's "stuck", and stepping it after waking would take a stale timeout (a false "can't get
+        /// through"). The casualty itself is kept; on waking its run begins afresh (retreating, with a new clock).
+        /// </summary>
         private static void SweepRuns()
         {
             List<Character> gone = null;
             foreach (var bot in runners.Values)
             {
-                if (bot == null || bot.Removed || bot.IsDead) { (gone ??= new List<Character>()).Add(bot); }
+                if (bot == null || bot.Removed || bot.IsDead || AiHalted(bot)) { (gone ??= new List<Character>()).Add(bot); }
             }
             if (gone == null) { return; }
             foreach (var bot in gone)
             {
-                if (bot != null) { MachineForget(bot); }
+                if (bot == null) { continue; }
+                if (!bot.Removed && !bot.IsDead) { Journal.Note("傷兵", $"{bot.Name} 昏迷或動不了 → 狀態機先放下，醒來重新開始計時（機制：傷兵狀態機）"); }
+                MachineForget(bot);
             }
         }
+
+        /// <summary>The bot's AI doesn't run (vanilla AICharacter.Update: unconscious, incapacitated or stunned).</summary>
+        private static bool AiHalted(Character c) => c.IsUnconscious || c.IsIncapacitated || c.CharacterHealth.Stun > 0f;
 
         /// <summary>
         /// At care: being treated, walking to a treatment bed, near its caregiver or the caregiver treating it; with nobody
@@ -227,15 +241,36 @@ namespace CrewWorkPriorities
             return partner.AIController is HumanAIController ai && MedicDuty.RescueTarget(ai) == c;
         }
 
-        /// <summary>Stranded: the bot says once that it can't get to its caregiver (the Recover stage records the carry need).</summary>
+        /// <summary>
+        /// Stranded (not at care after the retreat's 60 s): only a bot whose way there really failed says once that it can't
+        /// get through (the Recover stage records the carry need). One still on an open way (the caregiver is busy or on the
+        /// move, the walk is long) keeps going without a word; the journal says so.
+        /// </summary>
         private static void SayStranded(Character c)
         {
             var partner = Partner(c);
+            if (!Blocked(c, partner))
+            {
+                blocked.Remove(c.ID);
+                Journal.Note("傷兵", $"{c.Name} {CasualtyMachine.RetreatTimeout:0} 秒還沒到 {partner?.Name ?? "醫官"} 那邊，但路是通的（對方在忙或在走動）→ 繼續過去，不喊人（機制：傷兵狀態機）");
+                return;
+            }
+            blocked.Add(c.ID);
             Journal.Note("傷兵", $"{c.Name} {CasualtyMachine.RetreatTimeout:0} 秒還到不了 {partner?.Name ?? "醫官"} 那邊（在 {Storage.HullName(c.CurrentHull)}）→ 喊人幫忙，記成搬運需求（機制：傷兵狀態機）", always: true);
             string line = partner != null
                 ? Lines.Get("ship.casualty.stranded", "我過不去[medic]那邊，誰來幫我一下！", ("medic", partner.DisplayName))
                 : Lines.Get("ship.casualty.stranded.anyone", "我過不去醫療艙那邊，誰來幫我一下！");
             Speech.Say(c, Talk.Help, Topic.Medic, line, $"cwpstranded{c.ID}", 120f, fresh: true);
+        }
+
+        /// <summary>
+        /// The way to the caregiver failed: the bot is on its way (seeking care is its current objective) and vanilla's path
+        /// there is unreachable, or the caregiver's room is one of the bot's unreachable hulls.
+        /// </summary>
+        private static bool Blocked(Character c, Character partner)
+        {
+            if (partner == null || c.AIController is not HumanAIController ai || ai.ObjectiveManager?.CurrentObjective is not AIObjectiveSeekCare) { return false; }
+            return ai.PathSteering?.CurrentPath?.Unreachable == true || (partner.CurrentHull != null && ai.UnreachableHulls.Contains(partner.CurrentHull));
         }
 
         /// <summary>
@@ -251,7 +286,7 @@ namespace CrewWorkPriorities
             foreach (var pair in runners)
             {
                 var bot = pair.Value;
-                if (bot == null || bot.Removed || bot.IsDead || !tracker.TryGet(pair.Key, out var run) || run.State != CasualtyState.Stranded) { continue; }
+                if (bot == null || bot.Removed || bot.IsDead || !tracker.TryGet(pair.Key, out var run) || run.State != CasualtyState.Stranded || !blocked.Contains(pair.Key)) { continue; }
                 var id = new StockId(StockKind.Life, pair.Key);
                 string label = $"{bot.Name} 過不去醫官那邊";
                 var driver = new Countdown(id, float.PositiveInfinity, WorkClass.Life, Basis.Estimated, label, bot.CurrentHull?.ID ?? 0);

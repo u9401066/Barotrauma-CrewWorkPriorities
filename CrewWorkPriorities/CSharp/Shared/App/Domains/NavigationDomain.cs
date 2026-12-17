@@ -19,8 +19,16 @@ namespace CrewWorkPriorities
         public override Stage Detect(DetectContext c) =>
             Stage.Partial("敵人靠聲納、潛望鏡、船外的人或聽到才知道；沒人看深度和離壓壞深度還有多遠", 0);
 
-        /// <summary>應對: the ascend when the sub sinks and nobody steers (P4, &lt;ShipFixes ascend&gt;), returned as it answers.</summary>
-        public override Stage Respond(RespondContext c) => HelmWatch.AscendStage(c);
+        /// <summary>
+        /// 應對: the ascend when the sub sinks and nobody steers (P4, &lt;ShipFixes ascend&gt;), returned as it answers; with the
+        /// ascend off (its switch, or a legacy round) the helm watch's hold still runs, so the cell says that instead of 關.
+        /// </summary>
+        public override Stage Respond(RespondContext c)
+        {
+            var ascend = HelmWatch.AscendStage(c);
+            if (ascend.State != StageState.Off || !HelmWatch.Settings.Enabled) { return ascend; }
+            return Stage.Partial("<ShipFixes ascend> 關：只會原地待命；下沉時不上浮、不閃避、不繼續開", 0);
+        }
 
         /// <summary>善後: after a collision only vanilla's repairs; course and trim are not restored.</summary>
         public override Stage Recover(RecoverContext c) =>

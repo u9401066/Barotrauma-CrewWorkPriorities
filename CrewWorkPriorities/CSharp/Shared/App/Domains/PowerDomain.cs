@@ -13,8 +13,12 @@ namespace CrewWorkPriorities
         public override Stage Prepare(PrepareContext c) =>
             Stage.Partial("備用燃料棒只在整備清單報；離港只說電池低於 40%，沒有出航時的電量目標", 0);
 
-        /// <summary>察覺: the batteries and what power keeps going, into the ledger (P2's writer).</summary>
-        public override Stage Detect(DetectContext c) => Stage.Ran(DamageControl.LedgerPower(c));
+        /// <summary>
+        /// 察覺: the batteries and what power keeps going, into the ledger (P2's writer); partial (design §2 ◐†): only a dead
+        /// junction box (Condition ≤ 0) counts, and a load switched on without power is one Incidents line (2.22.1 classifies it).
+        /// </summary>
+        public override Stage Detect(DetectContext c) =>
+            Stage.Partial("電池時鐘進帳本；只算壞掉的電箱，「開著但沒電」只在事件印一行（2.22.1 分類原因）", DamageControl.LedgerPower(c));
 
         /// <summary>
         /// 應對: four hands on the reactor (vanilla's operate order, DamageControl.Reactor's take-over, ReactorFuel's warden,

@@ -14,8 +14,12 @@ namespace CrewWorkPriorities
         public override Stage Prepare(PrepareContext c) =>
             Stage.Partial("水密門只在和船外敵人打時關（戰備水密門）；滅火器平時補架，焊料缺了只在整備清單報", 0);
 
-        /// <summary>察覺: each pool's flood clock, the buoyancy and crush clocks into the ledger (P2's writers).</summary>
-        public override Stage Detect(DetectContext c) => Stage.Ran(DamageControl.LedgerFlood(c) + DamageControl.LedgerHull(c));
+        /// <summary>
+        /// 察覺: each pool's flood clock, the buoyancy and crush clocks into the ledger (P2's writers); partial (design §2 ◐†):
+        /// the upkeep round doesn't walk again after a hit, and a clue nobody looked at for 120 s is dropped.
+        /// </summary>
+        public override Stage Detect(DetectContext c) =>
+            Stage.Partial("時鐘都進帳本；被撞之後保養巡檢不加巡，線索 120 秒沒人看就丟", DamageControl.LedgerFlood(c) + DamageControl.LedgerHull(c));
 
         /// <summary>
         /// 應對: the dispatch, the seal guard and the fire teams decide; the board only sees their offers (WorkOffer.Advisory).

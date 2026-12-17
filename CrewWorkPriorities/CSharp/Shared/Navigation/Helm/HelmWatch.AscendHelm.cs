@@ -72,9 +72,12 @@ namespace CrewWorkPriorities
             return selected.GetComponent<Steering>() is Steering other && (other.ControlledSub ?? other.Item.Submarine) == Submarine.MainSub;
         }
 
-        /// <summary>A bot a player ordered to the helm (the order always wins; vanilla re-applies its mode every frame: Steering.CrewAIOperate).</summary>
+        /// <summary>
+        /// A bot of our crew a player ordered to the helm (the order always wins; vanilla re-applies its mode every frame:
+        /// Steering.CrewAIOperate). Not another crew's (a pirate crew always has vanilla's steer orders for its own sub).
+        /// </summary>
         private static Character OrderedHelmsman() =>
-            Character.CharacterList.FirstOrDefault(c => c.IsBot && WorldState.IsAvailable(c) && c.AIController is HumanAIController ai &&
+            Character.CharacterList.FirstOrDefault(c => c.IsBot && c.OnOurTeam() && WorldState.IsAvailable(c) && c.AIController is HumanAIController ai &&
                 ai.ObjectiveManager.CurrentOrders.Any(o => o?.Objective is AIObjectiveOperateItem op && op.Component is Steering));
 
         /// <summary>The share of the dry rooms' volume under water, from the ledger's whole-ship DryVolume stock (NaN: not written).</summary>

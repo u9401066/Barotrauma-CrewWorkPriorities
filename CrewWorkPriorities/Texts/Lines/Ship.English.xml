@@ -9,6 +9,8 @@
   <cwpline.ship.ascend.nohelm>We're sinking, and there's no working helm to take her up!</cwpline.ship.ascend.nohelm>
   <cwpline.ship.air.room>Air around [room] runs out in about [n] seconds, heads up!</cwpline.ship.air.room>
   <cwpline.ship.pressure.room>[room] is nearly flooded, the pressure turns lethal in about [n] seconds, anyone without a suit get out!</cwpline.ship.pressure.room>
+  <cwpline.ship.air.room.now>The air around [room] is already running out, heads up!</cwpline.ship.air.room.now>
+  <cwpline.ship.pressure.room.now>The pressure in [room] is already lethal, anyone without a suit get out!</cwpline.ship.pressure.room.now>
   <cwpline.ship.casualty.stranded>I can't get through to [medic], someone help me!</cwpline.ship.casualty.stranded>
   <cwpline.ship.casualty.stranded.anyone>I can't get through to medbay, someone help me!</cwpline.ship.casualty.stranded.anyone>
 </infotexts>

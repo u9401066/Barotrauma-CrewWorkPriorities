@@ -30,6 +30,8 @@ namespace CrewWorkPriorities
         private static double airStartAt = double.NegativeInfinity;
         /// <summary>Generators whose "nobody can" line was written this episode (cleared when no air countdown runs).</summary>
         private static readonly HashSet<string> airCannotSaid = new HashSet<string>();
+        /// <summary>This second's running air countdowns within the horizon (scratch, reused).</summary>
+        private static readonly List<Countdown> airClocks = new List<Countdown>();
 
         /// <summary>The generator of the last raised need, what was asked, and when (for the self check).</summary>
         internal static (Item Generator, RemedyKind Kind, double At) AirNeedLast { get; private set; } = (null, RemedyKind.None, double.NegativeInfinity);
@@ -38,17 +40,24 @@ namespace CrewWorkPriorities
         internal static bool AirStarts =>
             Fixes.AirNeed.On && Settings.Enabled && Config.Enabled && Config.IsAuthority && Timing.TotalTime - airStartAt < AirHold;
 
-        /// <summary>The 維生 domain's Respond cell: the air need when a known air countdown runs and a generator is out.</summary>
+        /// <summary>
+        /// The 維生 domain's Respond cell: the air need when a known air countdown within the dispatch's horizon runs and a
+        /// generator is out (beyond the horizon damage control itself counts no clock, so a slow drift starts nothing). A
+        /// generator nobody can be sent to is declared for every such room's countdown (one cause, one journal line).
+        /// </summary>
         internal static global::CrewWorkPriorities.Stage AirRespond(RespondContext c)
         {
-            const string Note = "製氧機壞了或沒電才發需求；缺電原因 2.22.1 才分類";
+            const string Note = "製氧機壞了或沒電才發需求，缺電原因 2.22.1 才分類；沒人在水壓到來前撤離或關門保乾（2.22.1）";
             if (!Fixes.AirNeed.On) { return global::CrewWorkPriorities.Stage.Off("<ShipFixes airneed> 關"); }
             if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority) { return global::CrewWorkPriorities.Stage.Partial(Note, 0); }
             Countdown air = default;
             bool any = false;
+            airClocks.Clear();
             foreach (var d in c.Known)
             {
-                if (d.Stock.Kind != StockKind.Air || !d.Running || (any && d.Seconds >= air.Seconds)) { continue; }
+                if (d.Stock.Kind != StockKind.Air || !d.Running || d.Seconds > Settings.Horizon) { continue; }
+                airClocks.Add(d);
+                if (any && d.Seconds >= air.Seconds) { continue; }
                 air = d;
                 any = true;
             }
@@ -65,6 +74,8 @@ namespace CrewWorkPriorities
                 if (item.Removed || !WorldState.IsCrewSub(item.Submarine) || (sub != null && item.Submarine != sub)) { continue; }
                 var gen = item.GetComponent<OxygenGenerator>();
                 if (gen == null) { continue; }
+                // Below vanilla's repair threshold (80 %) is damage control's own device rule (DeviceThreats); the output falls
+                // with the condition squared (vanilla OxygenGenerator.Update), so a worn one is named as worn, not broken.
                 bool broken = item.Repairables.Any(r => r.IsBelowRepairThreshold);
                 bool starved = !broken && gen.IsActive && gen.CurrPowerConsumption > DrawsPower && gen.Voltage < gen.MinVoltage;
                 if (!broken && !starved) { continue; }
@@ -72,7 +83,9 @@ namespace CrewWorkPriorities
                 bool known = Awareness.Known(Awareness.Kind.Device, item);
                 if (broken && known && DamageControl.IsCritical(item) && !DamageControl.WaitsForPumps(item))
                 {
-                    RaiseAir(c, air, item, RemedyKind.Repair, item.ID, $"{name} 壞了（{item.ConditionPercentage:0}%）");
+                    float share = item.MaxCondition > 0f ? item.Condition / item.MaxCondition : 0f;
+                    string state = item.Condition <= 0f ? "壞了（0%）" : $"磨損（{item.ConditionPercentage:0}%，出力約 {share * share * 100f:0}%）";
+                    RaiseAir(c, air, item, RemedyKind.Repair, item.ID, $"{name} {state}");
                     raised++;
                 }
                 else if (starved && reactor != null)
@@ -86,7 +99,7 @@ namespace CrewWorkPriorities
                         : !known ? "壞了但還沒人發現"
                         : DamageControl.WaitsForPumps(item) ? "壞了，可是泡在水裡要先抽水"
                         : "壞了，可是不算關鍵裝置";
-                    c.CannotCover(air, $"{name} {why}");
+                    foreach (var d in airClocks) { c.CannotCover(d, $"{name} {why}"); }
                     if (airCannotSaid.Add($"{item.ID}|{why}"))
                     {
                         Journal.Note("損管", $"空氣在倒數（{air.Label}），{name} {why}：沒派人（機制：空氣需求）", always: true);
@@ -116,6 +129,7 @@ namespace CrewWorkPriorities
         {
             airStartAt = double.NegativeInfinity;
             airCannotSaid.Clear();
+            airClocks.Clear();
             AirNeedLast = (null, RemedyKind.None, double.NegativeInfinity);
         }
     }

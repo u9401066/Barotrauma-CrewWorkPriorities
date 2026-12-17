@@ -203,9 +203,10 @@ namespace CrewWorkPriorities
             helm.LevelEndSelected = false;
             helm.unsentChanges = true;
             holdSet = true;
-            // 2.22.0: a record of CWP's write for the I5 monitor (not gated: this is the 2.20 hold).
-            Actuate.Wrote(helm.Item, "駕駛值班", "自動駕駛改為原地待命", false, now);
+            // The 2.20 hold's own line comes first: the hold answers the player leaving the helm (or going outside), and it is said.
             DebugConsole.NewMessage($"[CWP 掌舵] 自動駕駛改為原地待命（{(navigating ? "原本在自動航行，有人在船外先停下" : "原本手動駕駛、沒人在駕駛台")}）", Color.LightBlue);
+            // 2.22.0: a record of CWP's write for the I5 monitor (not gated: this is the 2.20 hold; said: the line above).
+            Actuate.Wrote(helm.Item, "駕駛值班", "自動駕駛改為原地待命", true, now);
         }
 
         private static void Maintain(double now)

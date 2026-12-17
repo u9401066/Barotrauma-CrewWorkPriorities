@@ -19,8 +19,16 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class HelmWatch
     {
-        /// <summary>Not sinking for this long ends the ascend (seconds).</summary>
+        /// <summary>Not sinking for this long ends the ascend (seconds), once the sub is no longer too heavy.</summary>
         private const double AscendSettle = 5.0;
+        /// <summary>
+        /// Still too heavy (DamageControl.BuoyancyClock 0): not sinking for this long ends the ascend. A heavy sub that rises
+        /// or hovers with its ballast emptied would sink again under the hold (the autopilot fills the ballast to stop an
+        /// overshoot), and the two would take turns every few seconds.
+        /// </summary>
+        private const double AscendSettleHeavy = 60.0;
+        /// <summary>After the ascend ended by settling, only a short crush clock starts it again within this long (seconds; the flooded share alone doesn't).</summary>
+        private const double RestartGap = 60.0;
         /// <summary>The Respond stage stopped calling for this long: the ascend ends (the host took the cell out, or the domain list lost it).</summary>
         private const double AscendStale = 3.0;
         /// <summary>A sinking episode (each radio line once) ends after this long without the sub sinking too heavy (seconds).</summary>
@@ -48,11 +56,16 @@ namespace CrewWorkPriorities
         private static double playerLastAt = double.NegativeInfinity;
         /// <summary>Why the ascend isn't running right now ("" while it is, or nothing calls for it), for cwp_status and the self check.</summary>
         private static string ascendBlock = "";
+        /// <summary>When the ascend last ended by settling (game seconds).</summary>
+        private static double settledAt = double.NegativeInfinity;
         /// <summary>The last helm write of the ascend: when, and whether Actuate.May allowed it.</summary>
         private static (double At, bool May) lastAscendWrite = (double.NegativeInfinity, true);
 
         /// <summary>The ascend holds the autopilot right now (HelmWatch's hold yields to it).</summary>
         internal static bool Ascending => ascending;
+
+        /// <summary>Seconds without sinking that end the ascend (longer while the sub is still too heavy); the self check allows as much.</summary>
+        internal static double AscendSettleFor(bool heavy) => heavy ? AscendSettleHeavy : AscendSettle;
 
         /// <summary>
         /// For the self check: the ascend's state (its helm, since when, the last write and whether Actuate.May allowed it, when
@@ -92,6 +105,13 @@ namespace CrewWorkPriorities
                 ascendBlock = "CWP 關閉";
                 return Stage.Partial(note, 0);
             }
+            if (!Settings.Enabled)
+            {
+                // <Helm enabled="false">: CWP keeps off the nav terminal altogether, the ascend included.
+                if (ascending) { StopAscend("<Helm enabled> 關掉了", hold: false, now); }
+                ascendBlock = "<Helm enabled> 關";
+                return Stage.Off("<Helm enabled> 關：不碰駕駛台，也不上浮");
+            }
             bool sinking = SealGuard.SinkingHeavy(DamageControl.BuoyancyClock, DamageControl.CrushClock);
             UpdateEpisode(sinking, now);
             AscendStep(c, sinking, now);
@@ -106,6 +126,12 @@ namespace CrewWorkPriorities
             {
                 if (ascending) { StopAscend(WorldState.Docked ? "停靠了" : "不在關卡裡", hold: false, now); }
                 ascendBlock = "停靠中或不在關卡裡";
+                return;
+            }
+            // Nothing calls for an ascend unless the sub sinks too heavy: the helm isn't looked up (no item scan) in a calm second.
+            if (!ascending && !sinking)
+            {
+                ascendBlock = "";
                 return;
             }
             var helm = AscendHelm(sub, out bool broken);
@@ -129,7 +155,9 @@ namespace CrewWorkPriorities
                 return;
             }
             float crush = DamageControl.CrushClock, flooded = FloodShare();
-            bool called = sinking && (crush < Fixes.AscendAt.Value || flooded > Fixes.AscendFlood.Value);
+            // Just after an ascend settled, the flooded share alone doesn't start another (hysteresis); a short crush clock does.
+            bool recent = !ascending && now - settledAt < RestartGap;
+            bool called = sinking && (crush < Fixes.AscendAt.Value || (!recent && flooded > Fixes.AscendFlood.Value));
             if (!ascending && !called)
             {
                 ascendBlock = "";
@@ -154,9 +182,12 @@ namespace CrewWorkPriorities
             {
                 if (sinking) { notSinkingSince = double.NaN; }
                 else if (double.IsNaN(notSinkingSince)) { notSinkingSince = now; }
-                if (!double.IsNaN(notSinkingSince) && now - notSinkingSince >= AscendSettle)
+                bool heavy = DamageControl.BuoyancyClock <= 0f;
+                double settle = AscendSettleFor(heavy);
+                if (!double.IsNaN(notSinkingSince) && now - notSinkingSince >= settle)
                 {
-                    StopAscend($"已經 {AscendSettle:0} 秒沒在下沉", hold: true, now);
+                    StopAscend($"已經 {settle:0} 秒沒在下沉{(heavy ? "（還是過重）" : "")}", hold: true, now);
+                    settledAt = now;
                     return;
                 }
             }
@@ -257,7 +288,7 @@ namespace CrewWorkPriorities
         {
             ascending = false;
             ascendSince = notSinkingSince = episodeQuietSince = double.NaN;
-            ascendStageAt = playerLastAt = double.NegativeInfinity;
+            ascendStageAt = playerLastAt = settledAt = double.NegativeInfinity;
             ascendHelm = null;
             ascendTarget = Vector2.Zero;
             startSaid = handBackSaid = cannotSaid = false;

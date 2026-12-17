@@ -13,9 +13,10 @@ namespace CrewWorkPriorities
                 : Stage.Partial("停靠友方前哨站或自家哨站時把裝置整修到設定值；看不到升級和容量，不會建議工具或升級", 0);
 
         /// <summary>察覺: devices are known by looking (Awareness), the upkeep round walks the rooms (also at sea), WeldWatch watches the welders.</summary>
-        public override Stage Detect(DetectContext c) => Stage.Ran(0);
+        public override Stage Detect(DetectContext c) =>
+            !Upkeep.Settings.Enabled ? Stage.Partial("<Upkeep enabled> 關：不巡檢，裝置只靠看到和 WeldWatch", 0) : Stage.Ran(0);
 
-        /// <summary>應對: vanilla's repairs ranked by RepairRules, plus the damage-control dispatch.</summary>
+        /// <summary>應對: vanilla's repairs ranked by RepairRules (not under &lt;Upkeep&gt;), plus the damage-control dispatch.</summary>
         public override Stage Respond(RespondContext c) => Stage.Ran(0);
 
         /// <summary>善後: nobody tops up welding fuel, foam or oxygen tanks after a crisis (the empties only take spent ones back).</summary>

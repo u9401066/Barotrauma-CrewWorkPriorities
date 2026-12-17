@@ -122,27 +122,53 @@ namespace CrewWorkPriorities
             return hull != null && WorldState.IsCrewSub(hull.Submarine);
         }
 
-        /// <summary>"X 一帶空氣 N 秒" / "Y 將有致命水壓（N 秒）".</summary>
-        private static string Words(in Countdown d, Hull hull) => d.Stock.Kind == StockKind.Air
-            ? $"{Storage.HullName(hull)}一帶空氣 {DamageControl.Seconds(d.Seconds)}"
-            : $"{Storage.HullName(hull)}將有致命水壓（{DamageControl.Seconds(d.Seconds)}）";
+        /// <summary>
+        /// "X 一帶空氣 N 秒" / "Y 將有致命水壓（N 秒）"; a countdown already at 0 (the air below the line, the room already
+        /// lethal) is said as happening now: "X 一帶空氣不夠了" / "Y 已經是致命水壓".
+        /// </summary>
+        private static string Words(in Countdown d, Hull hull)
+        {
+            string room = Storage.HullName(hull);
+            bool now = d.Seconds < 1f;
+            return d.Stock.Kind == StockKind.Air
+                ? now ? $"{room}一帶空氣不夠了" : $"{room}一帶空氣 {DamageControl.Seconds(d.Seconds)}"
+                : now ? $"{room}已經是致命水壓" : $"{room}將有致命水壓（{DamageControl.Seconds(d.Seconds)}）";
+        }
 
-        /// <summary>Records an item said, with whether the crew had seen the room (independent of the ledger's basis).</summary>
+        /// <summary>
+        /// Records an item said, with whether the crew knew the room (independent of the ledger's basis): someone in or next
+        /// to it, its water seen recently, or (pressure) a breach into it the crew knows (the forecast is made from that breach).
+        /// </summary>
         private static void Keep(in Countdown d, Hull hull, string words, double now)
         {
             bool seen = Awareness.CrewIn(hull) > 0 || Awareness.NextToOccupied(hull) ||
-                now - Awareness.WaterSeenAt(hull) < 60.0 + Fixes.StaleHold.Value + SeenMargin;
+                now - Awareness.WaterSeenAt(hull) < 60.0 + Fixes.StaleHold.Value + SeenMargin ||
+                (d.Stock.Kind == StockKind.Pressure && KnownBreachInto(hull));
             if (airItems.Count >= 64) { airItems.RemoveAt(0); }
             airItems.Add(new AirItem(d.Stock.Kind, d.Site, words, seen));
+        }
+
+        /// <summary>A breach into the room that some crew member knows about.</summary>
+        private static bool KnownBreachInto(Hull hull)
+        {
+            foreach (var gap in hull.ConnectedGaps)
+            {
+                if (ShipFacts.IsBreach(gap) && Awareness.Known(Awareness.Kind.Breach, gap)) { return true; }
+            }
+            return false;
         }
 
         /// <summary>D7: the life-critical line on the radio, by someone in the room if possible; nobody: the console line was all.</summary>
         private static void RadioAir(in Countdown d, Hull hull)
         {
             string room = Storage.HullName(hull), n = $"{d.Seconds:0}";
-            string line = d.Stock.Kind == StockKind.Air
-                ? Lines.Get("ship.air.room", "[room]一帶的空氣大約 [n] 秒後就不夠了，大家注意！", ("room", room), ("n", n))
-                : Lines.Get("ship.pressure.room", "[room]快淹滿了，大約 [n] 秒後水壓會致命，沒穿潛水衣的快出來！", ("room", room), ("n", n));
+            bool air = d.Stock.Kind == StockKind.Air;
+            // Already at 0: said as happening now, not "in about 0 seconds".
+            string line = d.Seconds < 1f
+                ? air ? Lines.Get("ship.air.room.now", "[room]一帶的空氣已經不夠了，大家注意！", ("room", room))
+                    : Lines.Get("ship.pressure.room.now", "[room]已經是致命水壓了，沒穿潛水衣的快出來！", ("room", room))
+                : air ? Lines.Get("ship.air.room", "[room]一帶的空氣大約 [n] 秒後就不夠了，大家注意！", ("room", room), ("n", n))
+                    : Lines.Get("ship.pressure.room", "[room]快淹滿了，大約 [n] 秒後水壓會致命，沒穿潛水衣的快出來！", ("room", room), ("n", n));
             var speaker = Speech.Anyone(prefer: c => c.CurrentHull == hull);
             bool said = speaker != null && Speech.Say(speaker, Talk.Alert, Topic.Damage, line, $"cwpair{d.Stock.Kind}{d.Site}", 0f, crew: true);
             Journal.Note("通報", $"→ 無線電：{line}（{(said ? speaker.Name : speaker == null ? "沒有能通話的船員" : $"{speaker.Name} 沒說出口")}）（機制：船況通報）", always: true);

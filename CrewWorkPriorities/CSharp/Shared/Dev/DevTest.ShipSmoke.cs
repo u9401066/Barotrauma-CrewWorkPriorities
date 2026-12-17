@@ -46,8 +46,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// A2: while the ascend holds the helm, no human player has it selected (read from the players, not PlayerTouch), no bot
-        /// is under a steer order, the sub sinks too heavy (or stopped less than 8 s ago), the last write passed Actuate.May,
+        /// A2: while the ascend holds the helm, no human player has it selected (read from the players, not PlayerTouch), no
+        /// available bot of our crew is under a steer order (another crew's, a pirate's, doesn't count; neither does one out
+        /// cold), the sub sinks too heavy (or stopped less than its settle time plus 3 s ago), the last write passed Actuate.May,
         /// and the terminal really keeps a position above the sub with its autopilot. With the domains registered, the stage ran.
         /// </summary>
         private static void AscendCheck(double now)
@@ -62,9 +63,10 @@ namespace CrewWorkPriorities
             var item = st.Helm.Item;
             var player = Character.CharacterList.FirstOrDefault(c => c.IsPlayer && c.IsHuman && !c.IsDead && !c.Removed &&
                 (Selects(c.SelectedItem, item) || Selects(c.SelectedSecondaryItem, item)));
-            var ordered = Character.CharacterList.FirstOrDefault(c => c.IsBot && !c.IsDead && !c.Removed && c.AIController is HumanAIController ai &&
+            var ordered = Character.CharacterList.FirstOrDefault(c => c.IsBot && c.OnOurTeam() && WorldState.IsAvailable(c) && c.AIController is HumanAIController ai &&
                 ai.ObjectiveManager.CurrentOrders.Any(o => o?.Objective is AIObjectiveOperateItem op && op.Component is Steering));
-            bool sinking = SealGuard.SinkingNow || (!double.IsNaN(st.QuietSince) && now - st.QuietSince < 8.0);
+            double settle = HelmWatch.AscendSettleFor(DamageControl.BuoyancyClock <= 0f) + 3.0;
+            bool sinking = SealGuard.SinkingNow || (!double.IsNaN(st.QuietSince) && now - st.QuietSince < settle);
             var sub = st.Helm.ControlledSub ?? item.Submarine;
             bool up = st.Helm.AutoPilot && st.Helm.MaintainPos && st.Helm.PosToMaintain is Microsoft.Xna.Framework.Vector2 pos && sub != null && pos.Y > sub.WorldPosition.Y;
             bool ok = player == null && ordered == null && sinking && st.WroteMay && up;
@@ -86,7 +88,7 @@ namespace CrewWorkPriorities
                 $"{Submarine.MainSub.Info?.Name ?? "主船"} 的 {helm.Item.Name} 沒有接到任何泵浦：這艘船上浮不會動");
         }
 
-        /// <summary>A4 airalert: every air and pressure item said this round was a room the crew had seen (or someone was in or next to it).</summary>
+        /// <summary>A4 airalert: every air and pressure item said this round was a room the crew knew (seen recently, someone in or next to it, or a known breach into it).</summary>
         private static void AirAlertCheck()
         {
             if (!Fixes.AirAlert.On || SubAlert.AirItems.Count == 0) { return; }

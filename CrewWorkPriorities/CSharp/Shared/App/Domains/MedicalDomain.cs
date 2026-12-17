@@ -24,8 +24,16 @@ namespace CrewWorkPriorities
             Stage.Partial("急救、巡房、擔架、手術、船外救援各自決定、各給理由；沒有一張統一的照顧計畫（2.22.4）",
                 DomainCount.Held(WorkKind.Treat, WorkKind.Carry, WorkKind.SeekCare, WorkKind.SelfCare));
 
-        /// <summary>善後: the casualty machine (P4, &lt;CareFixes casualtymachine&gt;), returned as it answers.</summary>
-        public override Stage Recover(RecoverContext c) => Casualty.RecoverStage(c);
+        /// <summary>
+        /// 善後: the casualty machine (P4, &lt;CareFixes casualtymachine&gt;), returned as it answers; with it off the 2.21.3
+        /// return to work still runs, so the cell says that instead of 關.
+        /// </summary>
+        public override Stage Recover(RecoverContext c)
+        {
+            var machine = Casualty.RecoverStage(c);
+            return machine.State != StageState.Off ? machine
+                : Stage.Partial("<CareFixes casualtymachine> 關：傷兵照 2.21.3 回去工作（只有徵象那條路等 10 秒），可能 1 秒內來回", 0);
+        }
 
         /// <summary>回報: the medical report (MedBrief): what each patient has, what will be used or is missing.</summary>
         public override Stage Report(ReportContext c) =>
