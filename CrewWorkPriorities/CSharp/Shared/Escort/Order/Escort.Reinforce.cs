@@ -31,8 +31,9 @@ namespace CrewWorkPriorities
             /// </summary>
             public bool Board;
             /// <summary>
-            /// 2.22.2 review (combat-7): the enemy vessel (sub id) a board sortie was over at when its lease ended and it was
-            /// kept as a reinforcement; 0: none. While that vessel fires again (Working) the bot is called home.
+            /// 2.22.2 review (combat-7): the enemy vessel (sub id) of a board sortie (its lease's, from the grant; deep review 2),
+            /// used once its lease ended and it was kept as a reinforcement; 0: none. While that vessel fires again (Working) the
+            /// bot is called home. A plain reinforcement sortie never sets it.
             /// </summary>
             public int Vessel;
             /// <summary>2.22.2 review (combat-7): kept as a reinforcement; its Errand claim is made at the next update (not inside the lease's end).</summary>
@@ -232,13 +233,15 @@ namespace CrewWorkPriorities
         /// 2.22.2 (§20.1, §20.2): a board lease sends <paramref name="bot"/> with <paramref name="charge"/> (Escort.Reinforce's
         /// sending, factored out): the guard escort (<paramref name="medic"/> false: suit, gun, follow, fight, drag home if
         /// the charge goes down) or the medic escort (treat in place or drag home). The lease binds the returned objective;
-        /// null: the bot has no objective manager. Replaces a sortie the bot already had.
+        /// null: the bot has no objective manager. Replaces a sortie the bot already had. <paramref name="vessel"/>: the enemy
+        /// vessel (sub id) the lease is for, kept for the sortie's end (2.22.2 deep review 2).
         /// </summary>
-        internal static AIObjectiveEscort SendGuard(Character bot, Character charge, bool medic, string reason)
+        internal static AIObjectiveEscort SendGuard(Character bot, Character charge, bool medic, string reason, int vessel = 0)
         {
             if (bot?.AIController is not HumanAIController ai || charge == null) { return null; }
             if (sorties.TryGetValue(bot, out var old)) { old.Objective.Abandon = true; }
             var sortie = StartSortie(bot, ai.ObjectiveManager, charge, medic ? MedicOption : GuardOption, board: true, Timing.TotalTime);
+            sortie.Vessel = vessel;
             Log(bot, $"{(medic ? "救護" : "護衛")} {charge.Name}（{reason}，工作板）", Color.Orange);
             if (!medic) { FiringLanes.Announce(bot, charge); }
             return sortie.Objective;
@@ -264,7 +267,9 @@ namespace CrewWorkPriorities
             {
                 s.Board = false;
                 s.Since = Timing.TotalTime;
-                s.Vessel = Sides.VesselOf(s.Charge)?.ID ?? Sides.VesselOf(s.Bot)?.ID ?? 0;
+                // 2.22.2 deep review 2: the lease's vessel recorded at the grant first (a pair already more than NearHull
+                // out in the water has no vessel by position), else where they are now.
+                if (s.Vessel == 0) { s.Vessel = Sides.VesselOf(s.Charge)?.ID ?? Sides.VesselOf(s.Bot)?.ID ?? 0; }
                 s.NeedsClaim = true;
                 lastNeed[s.Charge] = s.Since;
                 Log(bot, $"工作板的租約結束（{why}），人已經在外面 → 繼續陪著 {s.Charge.Name}，回船後結束", Color.LightGreen);

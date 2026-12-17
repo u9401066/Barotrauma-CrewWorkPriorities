@@ -132,7 +132,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Someone of ours (not the gunner) too close to the shot: out in the water, or (2.22.2 review, combat-1) aboard a
-        /// vessel that is not ours (<see cref="FiringLanes.InReach"/>: a boarder in the enemy sub the turret aims at).
+        /// vessel that is the enemy's (<see cref="FiringLanes.InReach"/>: a boarder in the enemy sub the turret aims at).
         /// </summary>
         private static Character CrewNearShot(Character gunner, Vector2 from, Vector2 to, float margin)
         {

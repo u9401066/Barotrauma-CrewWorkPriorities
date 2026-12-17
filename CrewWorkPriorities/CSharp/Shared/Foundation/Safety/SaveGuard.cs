@@ -22,7 +22,7 @@ namespace CrewWorkPriorities
     /// <summary>
     /// Unknown items in the save and a backup before vanilla drops them (2.22.2 §11.2): at the first round start after a
     /// campaign load, items whose prefab is not loaded are counted by owner (prefab-owners.txt) and the save is copied once
-    /// per save file as written; a red line and a server message to the managing clients say how to get them back.
+    /// per save and set of unknown items; a red line and a server message to the managing clients say how to get them back.
     /// </summary>
     internal static class SaveGuard
     {
@@ -56,19 +56,23 @@ namespace CrewWorkPriorities
             try
             {
                 Scan(session);
-                if (Unknown == 0) { return; }
+                if (Unknown == 0)
+                {
+                    if (Fixes.SafetyBackups.On) { MarkClean(session); }
+                    return;
+                }
                 bool before = false;
                 string backup = Fixes.SafetyBackups.On ? Backup(session, out before) : null;
                 string owners = string.Join("、", byOwner.OrderByDescending(p => p.Value).Select(p => $"{p.Key}：{p.Value} 件"));
                 // 2.22.2 review (consistency-11): the managers' message is language-neutral ("X ×3, ? ×2"), it fills the English line too.
                 string ownersNeutral = string.Join(", ", byOwner.OrderByDescending(p => p.Value).Select(p => $"{(p.Key == UnknownOwner ? "?" : p.Key)} ×{p.Value}"));
                 string where = backup == null ? "（備份關閉：<SafetyFixes backups=\"false\">）" : before ? $"（這個存檔之前已備份過：{backup}）" : $"已備份到 {backup}。";
-                string text = $"[CWP 模組安全] 存檔裡有 {Unknown} 件物品的模組沒載入（{owners}）；回合結束存檔時原版會刪掉它們。{where}要救回：重新啟用模組，再把備份蓋回存檔後載入。";
+                string text = $"[CWP 模組安全] 存檔裡有 {Unknown} 件物品的模組沒載入（{owners}）；原版載入它們後，下次存檔就會刪掉（目前這艘潛艇的在這回合結束時）。{where}要救回：重新啟用模組，再把備份蓋回存檔後載入。";
                 Log.Problem(LogArea.Safety, text);
                 string place = backup == null ? ModList.Text("safety.backup.off", "（備份關閉）", Array.Empty<(string, string)>())
                     : before ? ModList.Text("safety.backup.again", "（這個存檔之前已備份過：[path]）", new[] { ("path", backup) })
                     : ModList.Text("safety.backup.done", "已備份到 [path]。", new[] { ("path", backup) });
-                ModList.TellManagers(ModList.Text("safety.unknownitems", "[CWP] 存檔裡有 [count] 件物品的模組沒載入（[owners]）；回合結束存檔時原版會刪掉它們。[where]要救回：重新啟用模組，再把備份蓋回存檔後載入。",
+                ModList.TellManagers(ModList.Text("safety.unknownitems", "[CWP] 存檔裡有 [count] 件物品的模組沒載入（[owners]）；原版載入它們後，下次存檔就會刪掉（目前這艘潛艇的在這回合結束時）。[where]要救回：重新啟用模組，再把備份蓋回存檔後載入。",
                     new[] { ("count", Unknown.ToString()), ("owners", ownersNeutral), ("where", place) }));
                 WarnSize();
             }
@@ -150,9 +154,11 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Copies the save (and the character data file) to backups/ once per save file as written (2.22.2 review, foundation-4:
-        /// the key is the save, its last write time and the unknown items, so a later loss of the same mods is copied again):
-        /// the path written, or with <paramref name="before"/> the copy made earlier of this very file; null when there is no
+        /// Copies the save (and the character data file) to backups/ once per save and set of unknown items (§11.2; 2.22.2 deep
+        /// review 2: the key is the save's name and the unknown items, not its write time, which every round-end save changes
+        /// while an owned sub that is not loaded keeps its unknown items). Only the save's latest index line counts, and a
+        /// clean load writes a clean line (<see cref="MarkClean"/>), so a later loss of the same mods is copied again
+        /// (foundation-4). The path written, or with <paramref name="before"/> the copy made earlier; null when there is no
         /// save file to copy.
         /// </summary>
         private static string Backup(GameSession session, out bool before)
@@ -162,18 +168,15 @@ namespace CrewWorkPriorities
             if (string.IsNullOrEmpty(save) || !File.Exists(save)) { return null; }
             Directory.CreateDirectory(Folder);
             string stem = Path.GetFileNameWithoutExtension(save);
-            string key = stem + "|" + File.GetLastWriteTimeUtc(save).Ticks + "|" +
-                string.Join(",", byId.OrderBy(p => p.Key, StringComparer.OrdinalIgnoreCase).Select(p => $"{p.Key}={p.Value}"));
+            string key = stem + "|" + string.Join(",", byId.OrderBy(p => p.Key, StringComparer.OrdinalIgnoreCase).Select(p => $"{p.Key}={p.Value}"));
             string index = Path.Combine(Folder, "index.txt");
-            // One line per copy: "key<TAB>path" (lines of 2.22.2 before the review fix have no path and never match).
-            foreach (var line in File.Exists(index) ? File.ReadAllLines(index, Encoding.UTF8) : Array.Empty<string>())
+            // One line per copy: "key<TAB>path"; a clean load: "stem|<TAB>" (older lines never match the new key).
+            string last = LastLine(index, stem);
+            int tab = last?.IndexOf('\t') ?? -1;
+            if (tab > 0 && last.Substring(0, tab) == key && File.Exists(last.Substring(tab + 1)))
             {
-                int tab = line.IndexOf('\t');
-                if (tab > 0 && line.Substring(0, tab) == key && File.Exists(line.Substring(tab + 1)))
-                {
-                    before = true;
-                    return line.Substring(tab + 1);
-                }
+                before = true;
+                return last.Substring(tab + 1);
             }
             string target = Path.Combine(Folder, $"{stem}_{DateTime.Now:yyyyMMdd_HHmmss}_{Unknown}items{Path.GetExtension(save)}");
             File.Copy(save, target, overwrite: false);
@@ -181,6 +184,30 @@ namespace CrewWorkPriorities
             if (data != null && File.Exists(data)) { File.Copy(data, Path.ChangeExtension(target, null) + "_CharacterData.xml", overwrite: false); }
             File.AppendAllText(index, key + "\t" + target + "\n", Encoding.UTF8);
             return target;
+        }
+
+        /// <summary>The latest index line of this save (null: none).</summary>
+        private static string LastLine(string index, string stem)
+        {
+            if (!File.Exists(index)) { return null; }
+            string last = null, prefix = stem + "|";
+            foreach (var line in File.ReadAllLines(index, Encoding.UTF8))
+            {
+                if (line.StartsWith(prefix, StringComparison.Ordinal)) { last = line; }
+            }
+            return last;
+        }
+
+        /// <summary>A load with no unknown items after a backup of this save: a clean line, so the next loss is copied again.</summary>
+        private static void MarkClean(GameSession session)
+        {
+            string save = session.DataPath.LoadPath;
+            string index = Path.Combine(Folder, "index.txt");
+            if (string.IsNullOrEmpty(save) || !File.Exists(index)) { return; }
+            string stem = Path.GetFileNameWithoutExtension(save);
+            string last = LastLine(index, stem);
+            if (last == null || last.StartsWith(stem + "|\t", StringComparison.Ordinal)) { return; }
+            File.AppendAllText(index, stem + "|\t\n", Encoding.UTF8);
         }
 
         /// <summary>A line when backups/ holds more than 1 GB (the host deletes old ones; CWP never does).</summary>

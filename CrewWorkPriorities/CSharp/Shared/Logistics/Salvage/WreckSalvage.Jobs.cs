@@ -60,10 +60,29 @@ namespace CrewWorkPriorities
                 for (int i = 0; i < found.Count && free > 0; i++)
                 {
                     if (taking.ContainsValue(found[i])) { continue; }
+                    // 2.22.2 deep review 2: an item no bot of ours could take now (no home, no room on anyone, a heavy suit on
+                    // a wet way) is not offered, so it does not hold a hand's slot and the next item gets it.
+                    if (!AnyoneCanTake(found[i])) { continue; }
                     Offer(found[i], key);
                     free--;
                 }
             }
+        }
+
+        /// <summary>Some managed bot on our subs passes the item tests of <see cref="Appraise"/> (not ignored, a home, room, a dry way for a heavy suit).</summary>
+        private static bool AnyoneCanTake(Item item)
+        {
+            var hull = (item.GetRootInventoryOwner() as Character)?.CurrentHull ?? item.CurrentHull;
+            if (hull == null) { return false; }
+            bool heavy = item.HasTag(Tags.HeavyDivingGear);
+            foreach (var bot in Roster.Bots)
+            {
+                if (bot == null || bot.Removed || !WorldState.IsAble(bot) || !WorldState.IsCrewSub(bot.Submarine) || item.IgnoreByAI(bot)) { continue; }
+                if (HomeOf(item, bot) == null || !Fits(bot, item)) { continue; }
+                if (heavy && WetWay(bot, hull)) { continue; }
+                return true;
+            }
+            return false;
         }
 
         /// <summary>The live salvage trips on one vessel.</summary>
@@ -107,8 +126,8 @@ namespace CrewWorkPriorities
         /// <summary>
         /// One bot's cell: from our sub, a finite route there and back (the path cache, running: K2; NaN → blocked), the item not
         /// ignored by the bot, the route's risk within the property cap. 2.22.2 review fixes: a place for it on our subs
-        /// (Storage.HomeFor; none: vanilla's cleanup would search the wreck and drop it there), room in the bot's pockets
-        /// (§23.2 CanBePut: a full inventory makes vanilla's GetItem equip it and drop the bot's own tool or suit), and a heavy
+        /// (Storage.HomeFor; none: vanilla's cleanup would search the wreck and drop it there), room on the bot (§23.2 CanBePut,
+        /// see <see cref="Fits"/>: vanilla's GetItem must not equip it over the bot's own tool or suit and drop that), and a heavy
         /// suit only over a dry route inside (vanilla abandons a walk that needs diving gear while carrying one).
         /// </summary>
         private static Appraisal Appraise(Character bot, Item item)
@@ -124,7 +143,7 @@ namespace CrewWorkPriorities
             if (!mine)
             {
                 if (HomeOf(item, bot) == null) { return Appraisal.Blocked("船上沒地方放"); }
-                if (bot.Inventory == null || !bot.Inventory.CanBePut(item, InvSlotType.Any)) { return Appraisal.Blocked("身上放不下"); }
+                if (!Fits(bot, item)) { return Appraisal.Blocked("身上放不下"); }
                 if (item.HasTag(Tags.HeavyDivingGear) && WetWay(bot, hull)) { return Appraisal.Blocked("重潛水衣要走水路（原版會放棄）"); }
             }
             float there = PathCache.Seconds(bot, hull.ID, true);
@@ -134,6 +153,38 @@ namespace CrewWorkPriorities
             float risk = Combine(parts);
             if (!Risk.WithinCap(WorkClass.Upkeep, risk, 0f, Weights.Default, out string why)) { return Appraisal.Blocked(why ?? "太危險"); }
             return new Appraisal(there * 2f, true, risk, parts, 0f, 0f, pickup: item.ID);
+        }
+
+        /// <summary>
+        /// 2.22.2 deep review 2: the bot can take the item without dropping anything, as vanilla's GetItem (equip: false) does it:
+        /// into a pocket, else equipped (worn when it is wearable, the cleanup/load exception does not apply to StockMove) into
+        /// its non-pocket slots, where whatever is there moves to a pocket and anything that cannot is dropped
+        /// (HumanAIController.TakeItem). So suits, turret ammo boxes and two-handed items fit when those slots are free or
+        /// what the bot holds there can go to a pocket; a worn suit or a tool with no pocket room still blocks.
+        /// </summary>
+        private static bool Fits(Character bot, Item item)
+        {
+            var inv = bot.Inventory;
+            if (inv == null) { return false; }
+            if (inv.CanBePut(item, InvSlotType.Any)) { return true; }
+            Pickable pickable = item.GetComponent<Wearable>() ?? item.GetComponent<Pickable>();
+            if (pickable == null) { return false; }
+            bool any = false;
+            foreach (InvSlotType allowed in pickable.AllowedSlots)
+            {
+                if (allowed.HasFlag(InvSlotType.Any)) { continue; }
+                for (int i = 0; i < inv.Capacity; i++)
+                {
+                    if (!allowed.HasFlag(inv.SlotTypes[i])) { continue; }
+                    any = true;
+                    var held = inv.GetItemAt(i);
+                    if (held == null || held == item) { continue; }
+                    bool pocket = false;
+                    foreach (var s in held.AllowedSlots) { if (s.HasFlag(InvSlotType.Any)) { pocket = true; break; } }
+                    if (!pocket || !inv.CanBePut(held, InvSlotType.Any)) { return false; }
+                }
+            }
+            return any;
         }
 
         /// <summary>A live salvage lease of <paramref name="bot"/> went for <paramref name="item"/>.</summary>

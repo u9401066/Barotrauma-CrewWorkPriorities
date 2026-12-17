@@ -77,6 +77,8 @@ namespace CrewWorkPriorities
             public Action Done;
             /// <summary>2.21: its Errand lease expired (the bot hasn't been at it for the class's limit): settled as interrupted.</summary>
             public bool Lapsed;
+            /// <summary>2.22.2 deep review 2: started after the battle (Cond.None): ended when that calm is over (<see cref="CalmOver"/>).</summary>
+            public bool AfterBattle;
         }
 
         private sealed class Running
@@ -142,7 +144,7 @@ namespace CrewWorkPriorities
                 WatchRunning(now);
                 Ledger(now);
                 Shortages(now);
-                if (job != null || !(WorldState.Holds(Cond.Peace) || AfterBattle()) || WorldState.Boarded || DamageControl.Active) { return; }
+                if (job != null || CalmOver()) { return; }
                 foreach (var item in cooldown.Where(p => now >= p.Value).Select(p => p.Key).ToList()) { cooldown.Remove(item); }
                 // One job at a time, the most useful first.
                 if (CollectMade(mainSub, now)) { return; }

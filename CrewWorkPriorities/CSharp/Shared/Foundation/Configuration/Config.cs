@@ -44,6 +44,8 @@ namespace CrewWorkPriorities
         public static List<string> Warnings = new List<string>();
 
         private static DateTime lastWriteTime;
+        /// <summary>The priorities.xml write time of a failed reload already tried once (said at the second failure).</summary>
+        private static DateTime? failedAt;
         private static double nextPollTime;
 
         public static int Version { get; private set; }
@@ -269,9 +271,17 @@ namespace CrewWorkPriorities
                 string path = Path.Combine(ModDir, FileName);
                 if (File.Exists(path) && (File.GetLastWriteTimeUtc(path) != lastWriteTime || UserSettings.Changed()))
                 {
-                    Report(Load());
-                    // A failed edit is said once: the next try waits for the next change of the file.
-                    if (!LastLoadOk) { lastWriteTime = File.GetLastWriteTimeUtc(path); }
+                    var at = File.GetLastWriteTimeUtc(path);
+                    string line = Load();
+                    if (LastLoadOk) { failedAt = null; Report(line); return; }
+                    // 2.22.2 deep review 2: a failed load is first tried again quietly at the next poll (the editor may still
+                    // hold the file or be writing it), and only a second failure of the same file is said.
+                    if (failedAt != at) { failedAt = at; return; }
+                    Report(line);
+                    // A failed edit is said once: the next try waits for the next change of either file (settings.xml's
+                    // write time too, which Merge never reached when priorities.xml did not parse).
+                    lastWriteTime = File.GetLastWriteTimeUtc(path);
+                    UserSettings.MarkSeen();
                 }
             }
             catch (Exception e)

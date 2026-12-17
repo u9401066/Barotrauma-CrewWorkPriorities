@@ -163,7 +163,7 @@ namespace CrewWorkPriorities
                 return;
             }
             var player = cover.Player;
-            var objective = Escort.SendGuard(lease.Bot, player, false, $"登艦掩護 {player.Name}");
+            var objective = Escort.SendGuard(lease.Bot, player, false, $"登艦掩護 {player.Name}", cover.Vessel);
             if (objective == null)
             {
                 Leases.Release(lease, LeaseEnd.Released, "派不出去");

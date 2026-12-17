@@ -208,7 +208,7 @@ the HarmonyX version check.
   - An instruction to a player out of place is dropped for every such line, not only the bed call (`nobedcall`).
   - A failed reload of `priorities.xml` prints in orange once (and the success line in green); a red line is never cut by
     the console's per-second budget; a log file that stops working says so (`logtiers`, `logfile`).
-  - Mod safety: the missing-mods message reaches a manager in the lobby too and again at every round start; a new loss
+  - Mod safety: the missing-mods message reaches a manager in the lobby too and once more at the first round start; a new loss
     of the same mods gets a new backup (the old backup is named otherwise); an unreadable character data file no longer
     stops the scan; the server messages to English managers no longer carry Chinese separators.
   - `cwp_config`: root attributes, `<Logging detail>` and `<Board kinds>` can be set; `RuntimeFixes.usersettings` is refused
@@ -224,6 +224,23 @@ the HarmonyX version check.
   - Round report: sampled timing of the hottest patches, item moves per minute, and the damage-control regressions
     (a welder switching breaches, a repair before waiting breaches, a second pump waiting) by name; the journal names a
     CWP objective by its own name, not its crew-list label. `tools/digest.py` reads the `cwp_*.log` files (`--latest`).
+- Deep review 2 (recheck):
+  - A cleared enemy sub whose hostile sits at a powered turret is a fight again, not "contained": nobody boards it
+    (`enemyvessel`).
+  - Salvage: diving suits, turret ammo boxes and two-handed items are taken when the bot's hands or suit slot are free
+    (or what it holds fits a pocket); an item nobody could take now no longer holds a salvage hand (`salvage`).
+  - Our turrets hold fire for crew aboard the enemy sub only; a diver inside a wreck, ruin, beacon or outpost behind the
+    target no longer silences them (`turretlane`, `playerguard`).
+  - Mod safety: one backup per save and set of missing items (no new copy after every save while an unused owned sub
+    keeps them); the message says vanilla deletes them at the next save after loading them.
+  - The departure check no longer misses an item removed while the stock list is read over several frames (`snapshot`).
+  - A failed reload of `priorities.xml` is tried once more quietly before it is reported (a file still being saved), and
+    is no longer reported again every 30 s when `settings.xml` had changed.
+  - The ammo keeper's job started after a battle ends when the enemy fights again, boarders come aboard or damage control
+    starts (`checklist`).
+  - Round report: "repair before waiting breaches" counts breaches with no hand at all, not open hand slots.
+  - A boarding or extraction escort kept out after its lease ended is called home when its enemy sub fires again even
+    when it is far out in the water.
 
 ### Known issues and approximations (marked APPROX)
 - Every number of the cost model is an estimate: the linear success ramp and margin, the default stakes, ship-loss

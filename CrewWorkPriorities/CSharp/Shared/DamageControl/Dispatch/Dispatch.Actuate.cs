@@ -85,16 +85,30 @@ namespace CrewWorkPriorities
             lastSeal[bot] = (gap, now);
         }
 
-        /// <summary>The board's offers of a duty (other than <paramref name="except"/>) that nobody holds now.</summary>
+        /// <summary>
+        /// The targets (breaches, pumps) of a duty's board offers, <paramref name="except"/>'s own target aside, that no hand
+        /// holds now. 2.22.2 deep review 2: counted per target, not per offer: a breach is offered once per hand slot, so one
+        /// breach with two unheld slots, or a breach with one hand on it and a second slot open, is not "two breaches waiting".
+        /// </summary>
         private static int Unheld(Duty duty, WorkKey except)
         {
-            int n = 0;
+            heldTargets.Clear();
+            waitingTargets.Clear();
+            Entity own = offered.TryGetValue(except, out var mine) ? mine.Target : null;
             foreach (var pair in offered)
             {
-                if (pair.Value.Job.Duty == duty && !pair.Key.Equals(except) && Leases.Holder(pair.Key) == null) { n++; }
+                if (pair.Value.Job.Duty != duty || pair.Key.Equals(except)) { continue; }
+                object target = (object)pair.Value.Target ?? pair.Key;
+                if (own != null && ReferenceEquals(target, own)) { continue; }
+                if (Leases.Holder(pair.Key) != null) { heldTargets.Add(target); }
+                else { waitingTargets.Add(target); }
             }
-            return n;
+            waitingTargets.ExceptWith(heldTargets);
+            return waitingTargets.Count;
         }
+
+        /// <summary>Scratch of <see cref="Unheld"/>: targets with a hand, targets with an offer and no hand.</summary>
+        private static readonly HashSet<object> heldTargets = new HashSet<object>(), waitingTargets = new HashSet<object>();
 
         /// <summary>The executor line's regression part ("" when none moved): 「回歸：換洞 a、先修裝置 b、第二台泵等 c」.</summary>
         internal static string RegressionLine()

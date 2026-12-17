@@ -102,7 +102,7 @@ namespace CrewWorkPriorities
                 return;
             }
             bool medic = WorldState.IsCaregiver(lease.Bot);
-            var objective = Escort.SendGuard(lease.Bot, d.Patient, medic, $"把 {d.Patient.Name} 從敵船拖出來");
+            var objective = Escort.SendGuard(lease.Bot, d.Patient, medic, $"把 {d.Patient.Name} 從敵船拖出來", d.Vessel);
             if (objective == null)
             {
                 Leases.Release(lease, LeaseEnd.Released, "派不出去");

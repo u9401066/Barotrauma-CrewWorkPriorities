@@ -244,10 +244,11 @@ namespace CrewWorkPriorities
             yield return 0;
 
             // The stock list. 2.22.2 review (runtime-7, SPEC §3.3): the level's items in slices of StockSlice per step (by
-            // index: the list may change between frames; what is counted is checked again below), not all in one frame.
+            // index; what is counted is checked again below), not all in one frame. 2.22.2 deep review 2: over a copy taken
+            // here, so an item removed between frames no longer shifts the live list and makes the scan skip one.
             var stock = new List<Item>();
-            var world = ItemScan.World;
-            for (int i = 0; i < world.Count; i++)
+            var world = ItemScan.World.ToArray();
+            for (int i = 0; i < world.Length; i++)
             {
                 var item = world[i];
                 if (item != null && Countable(item)) { stock.Add(item); }

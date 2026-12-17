@@ -175,6 +175,9 @@ namespace CrewWorkPriorities
             return fromUser.Any(f => f.Item1 == t);
         }
 
+        /// <summary>A failed reload: the host's file as it is now counts as seen (the next reload waits for its next change).</summary>
+        internal static void MarkSeen() => WriteTime = File.Exists(FilePath) ? File.GetLastWriteTimeUtc(FilePath) : DateTime.MinValue;
+
         /// <summary>The host's file changed since the last merge (written, created or deleted).</summary>
         internal static bool Changed()
         {

@@ -18,7 +18,7 @@ namespace CrewWorkPriorities
             // 2.22.2 review (spec-6): a job started after the battle (the combat flag still up) isn't held to peace.
             var when = WorldState.Holds(Cond.Peace) ? Cond.Peace : Cond.None;
             Managed.Add(manager, objective, new ManagedInfo(GearKind.Stock, what.Length > 24 ? what.Substring(0, 24) : what, Settings.Priority, when));
-            var started = new Job { Bot = bot, Manager = manager, Objective = objective, What = what, Item = item, Since = now, Done = done };
+            var started = new Job { Bot = bot, Manager = manager, Objective = objective, What = what, Item = item, Since = now, Done = done, AfterBattle = when == Cond.None };
             job = started;
             failReason = fail;
             RosterSweep.Claim(bot, ErrandSource.AmmoKeeper, bot.ID, $"彈藥庫存@{(what.Length > 16 ? what.Substring(0, 16) : what)}", "AmmoStock", WorkClass.Support,
@@ -29,13 +29,19 @@ namespace CrewWorkPriorities
 
         private static Func<string> failReason;
 
+        /// <summary>Neither peace nor the calm after a battle, or boarders aboard, or damage control running: no keeper's job now.</summary>
+        private static bool CalmOver() => !(WorldState.Holds(Cond.Peace) || AfterBattle()) || WorldState.Boarded || DamageControl.Active;
+
         private static void SettleJob(double now)
         {
             if (job == null) { return; }
             var o = job.Objective;
             bool alive = !job.Bot.Removed && !job.Bot.IsDead;
             bool present = job.Manager.Objectives.Contains(o);
-            if (alive && present && !o.IsCompleted && !o.Abandon && now - job.Since < JobLimit && !job.Lapsed) { return; }
+            // 2.22.2 deep review 2: a job started after the battle has no peace condition to prune it; it ends here when the
+            // vessel fights again, boarders come aboard or damage control starts (as MedicalCrafting's Quiet stop).
+            bool calmOver = job.AfterBattle && CalmOver();
+            if (alive && present && !o.IsCompleted && !o.Abandon && now - job.Since < JobLimit && !job.Lapsed && !calmOver) { return; }
             if (present && !o.IsCompleted) { job.Manager.Objectives.Remove(o); }
             if (o.IsCompleted)
             {
@@ -45,7 +51,7 @@ namespace CrewWorkPriorities
             else
             {
                 string why = (o as AIObjectiveStockMove)?.Failure ?? (o as AIObjectiveMergeAmmo)?.Failure ?? failReason?.Invoke();
-                bool interrupted = why == null && (!(WorldState.Holds(Cond.Peace) || AfterBattle()) || DamageControl.Active || !alive || !present || (job.Lapsed && now - job.Since < JobLimit));
+                bool interrupted = why == null && (CalmOver() || !alive || !present || (job.Lapsed && now - job.Since < JobLimit));
                 // Cool down what the trip failed on (the box, the loader or shelf it couldn't reach); a skipped merge, nothing.
                 var key = o switch
                 {
