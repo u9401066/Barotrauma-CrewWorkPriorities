@@ -18,13 +18,22 @@ namespace CrewWorkPriorities
         /// <summary>Postfix of GetNodePenalty: the five path costs in the base's order.</summary>
         public static void PathCostPostfix(IndoorsSteeringManager __instance, Character ___character, PathNode node, PathNode nextNode, ref float? __result)
         {
-            StayInside.NodePenaltyPostfix(__instance, nextNode, ref __result);
-            FiringLanes.NodePenaltyPostfix(__instance, nextNode, ref __result);
-            OutsideEdges.NodePenaltyPostfix(__instance, node, nextNode, ref __result);
-            NodePenaltyPostfix(__instance, nextNode, ref __result);
-            // SelfRescue's body had no try of its own (an exception went into vanilla's A*): it gets one here.
-            try { SelfRescue.NodePenaltyPostfix(___character, node, nextNode, ref __result); }
-            catch (Exception e) { ModLog.Error("SelfRescue.NodePenalty", e); }
+            // 2.22.2 review (spec-10, SPEC C1/M2): sampled timing of the per-edge patch.
+            long sampled = Perf.SampleBegin(PathCostSlot);
+            try
+            {
+                StayInside.NodePenaltyPostfix(__instance, nextNode, ref __result);
+                FiringLanes.NodePenaltyPostfix(__instance, nextNode, ref __result);
+                OutsideEdges.NodePenaltyPostfix(__instance, node, nextNode, ref __result);
+                NodePenaltyPostfix(__instance, nextNode, ref __result);
+                // SelfRescue's body had no try of its own (an exception went into vanilla's A*): it gets one here.
+                try { SelfRescue.NodePenaltyPostfix(___character, node, nextNode, ref __result); }
+                catch (Exception e) { ModLog.Error("SelfRescue.NodePenalty", e); }
+            }
+            finally { Perf.SampleEnd(PathCostSlot, sampled); }
         }
+
+        /// <summary>The path-cost patch's sampled time (cwp_perf, the round's perf line).</summary>
+        private static readonly Perf.Slot PathCostSlot = Perf.Sampled("路徑成本（補丁，抽樣）");
     }
 }

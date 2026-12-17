@@ -97,7 +97,17 @@ namespace CrewWorkPriorities
         {
             var place = Sides.PlaceOf(p);
             if (place != Place.Home && place != Place.Station) { return true; }
+            return UnderFire(p, now);
+        }
+
+        /// <summary>
+        /// 2.22.2 review (spec-9): the part of <see cref="Untimely"/> that holds wherever he is: an able hostile in his room
+        /// (outside, in the water: none), or an attacker hurt him in the last 15 s.
+        /// </summary>
+        internal static bool UnderFire(Character p, double now)
+        {
             if (now - InjuryLog.LastHostileHit(p) < HitQuiet) { return true; }
+            if (p.CurrentHull == null) { return false; }
             foreach (var c in Character.CharacterList)
             {
                 if (c.CurrentHull == p.CurrentHull && !c.IsIncapacitated && HomeScope.HostileHere(c)) { return true; }

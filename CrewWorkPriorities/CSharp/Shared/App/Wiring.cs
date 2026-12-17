@@ -22,6 +22,8 @@ namespace CrewWorkPriorities
                 Hazards.SourcesChanged();
                 // cwp_board legacy stays in force for the round although the reload read the file's values.
                 BoardKinds.SettingsReloaded();
+                // 2.22.2 review (consistency-4): an <Integrations> switch applies now, not at the next round start.
+                if (Barotrauma.GameMain.GameSession?.IsRunning == true) { Integrations.Redeclare(); }
             };
 
             // Once a second, from the new situation; the seal guard goes by damage control's clocks (who may seal which
@@ -74,7 +76,13 @@ namespace CrewWorkPriorities
             Awareness.CaredPatient = c => Patients.KindOf(c) == PatientKind.Dweller ? Passengers.Reported(c) : Passengers.Settings.Dispatch && Patients.KnownOutsider(c);
             Awareness.CountDwellers = () => Passengers.Settings.Dwellers != DwellerCare.None;
             Speech.Replaced = Kills.Replaces;
-            Speech.Unsettled = () => SealGuard.SinkingNow || !IncidentBook.Calm();
+            // 2.22.2 review (spec-16): an enemy sub contained or recovered still has able hostiles aboard or near (the boarding
+            // fight), so it stays a crisis for speech; only Closed is calm. (spec-18): a Ship stake skips the caps only when sinking.
+            Speech.Unsettled = () => SealGuard.SinkingNow || !IncidentBook.Calm()
+                || IncidentBook.Any(IncidentKind.EnemyVessel, IncidentState.Contained, IncidentState.Recovered);
+            Speech.Sinking = () => SealGuard.SinkingNow;
+            // 2.22.2 review (spec-9, §20.3): one out-of-place rule for every instruction to a player.
+            Speech.OutOfPlace = (p, now, away) => away ? Surgery.UnderFire(p, now) : Surgery.Untimely(p, now);
             // 2.21.0: what the roster needs from the features (orders, fitness, reflexes, the 2.20 claims), every kind's
             // executor spec, and the tether (the reactor warden takes no ordinary station work).
             RosterClaims.Connect();

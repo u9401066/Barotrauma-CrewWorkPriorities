@@ -15,7 +15,9 @@ namespace CrewWorkPriorities
             string say = null, Talk talk = Talk.Chatter)
         {
             var manager = ManagerOf(bot);
-            Managed.Add(manager, objective, new ManagedInfo(GearKind.Stock, what.Length > 24 ? what.Substring(0, 24) : what, Settings.Priority, Cond.Peace));
+            // 2.22.2 review (spec-6): a job started after the battle (the combat flag still up) isn't held to peace.
+            var when = WorldState.Holds(Cond.Peace) ? Cond.Peace : Cond.None;
+            Managed.Add(manager, objective, new ManagedInfo(GearKind.Stock, what.Length > 24 ? what.Substring(0, 24) : what, Settings.Priority, when));
             var started = new Job { Bot = bot, Manager = manager, Objective = objective, What = what, Item = item, Since = now, Done = done };
             job = started;
             failReason = fail;
@@ -43,7 +45,7 @@ namespace CrewWorkPriorities
             else
             {
                 string why = (o as AIObjectiveStockMove)?.Failure ?? (o as AIObjectiveMergeAmmo)?.Failure ?? failReason?.Invoke();
-                bool interrupted = why == null && (!WorldState.Holds(Cond.Peace) || DamageControl.Active || !alive || !present || (job.Lapsed && now - job.Since < JobLimit));
+                bool interrupted = why == null && (!(WorldState.Holds(Cond.Peace) || AfterBattle()) || DamageControl.Active || !alive || !present || (job.Lapsed && now - job.Since < JobLimit));
                 // Cool down what the trip failed on (the box, the loader or shelf it couldn't reach); a skipped merge, nothing.
                 var key = o switch
                 {

@@ -23,13 +23,13 @@ CWP stops loading the console shows `Package Error: Crew Work Priorities: Compil
   what they hold and where they are, exits by doors and openings. `cwp_catalog` writes how every item was classified;
   `<Weapon>` in `priorities.xml` fixes a misrecognised weapon. Every area in detail, with what isn't automatic:
   [MOD-ITEMS](MOD-ITEMS.md).
-- **Behaviour only, in isolated patches.** 116 Harmony patches on 90 game methods, all bot behaviour (objective priorities and
+- **Behaviour only, in isolated patches.** 98 Harmony patches on 87 game methods (2.22.2, `tools/patchlist.txt`), all bot behaviour (objective priorities and
   validity, combat, rescue, steering, storage). A feature's error is caught and logged without stopping the others;
   a game method that no longer exists only disables that one patch.
 - **Server-side.** All of it runs where the bots are simulated (the server, or single player). Client-only mods
   (rendering, HUD, performance plugins) don't touch it.
 - **Every feature can be switched off** (`enabled="false"` in its section) if it clashes with another mod.
-- **Compatibility report.** At the first round start: `[CWP 相容] CWP 改了 90 個原版方法；…` lists other mods (C# and
+- **Compatibility report.** At the first round start: `[CWP 相容] CWP 改了 87 個原版方法；…` lists other mods (C# and
   Lua) that patch the same methods; `cwp_compat` shows it any time.
 - **What a save keeps.** Item tags only: `cwphome:` (a kind's main cabinet), `cwpemptybin`, `cwpplayerplaced` and, since
   2.21.0, `cwporigin_station` / `cwporigin_sub` (station tanks still on the wrong side at undocking; `<Empties
@@ -43,14 +43,17 @@ The patch count is now 112 on the same 86 methods: both new patches go on method
 | Method | CWP class | What it does | Next to |
 | --- | --- | --- | --- |
 | `AIObjectiveManager.SetOrder` prefix/postfix | `Minds` | The order answer in character: vanilla's line is suppressed only when the CWP line can be said now; the order and its objective are untouched, and exactly one answer is given | `Escort`'s prefix/postfix on the same method (dismissal) |
-| `Turret.CrewAIOperate` prefix/postfix/finalizer, at `Last` | `TurretReach` | Far fire: for one call on a flagged turret, `AIRange` is raised to the round's reach and set back in the postfix and the finalizer (also when vanilla throws); the base value is captured before each raise, so another mod's change of `AIRange` isn't overwritten | `TurretAmmo`'s prefix (`First`) and `Gunnery`'s sweep (`Middle`) |
+| `Turret.CrewAIOperate` prefix/postfix/finalizer, at `Last` (**removed in 2.22.2**, M2) | `TurretReach` | Far fire: for one call on a flagged turret, `AIRange` is raised to the round's reach and set back in the postfix and the finalizer (also when vanilla throws); the base value is captured before each raise, so another mod's change of `AIRange` isn't overwritten | `TurretAmmo`'s prefix (`First`) and `Gunnery`'s sweep (`Middle`) |
 | `AIObjective.CalculatePriority` postfix (existing) | `PriorityRules` | Now ends with `Executor.Adjust`: the work board's lease adjusts the ruled value, never an order, never ≥ 60 | – |
 | `IsValidTarget` postfixes of `AIObjectiveFixLeaks`, `AIObjectiveRepairItems`, `AIObjectiveExtinguishFires`, `AIObjectiveCleanupItems` (now also reads `character`), and both `AIObjectiveRescueAll` postfixes (existing) | `TaskSpawner`, `RepairRules`, `FireSafety`, `FloorSweep`, `FirstAidRules`, `NeurotraumaCare` | A reactor warden's vanilla loops never pick a target beyond its leash (a patient with a life clock excepted) | – |
 
 A mod that also raises `AIRange` inside `CrewAIOperate`, or that answers orders itself, is the one to watch; the
 compatibility report names it.
 
-### 2.21.3: four new patches on AIObjectiveCombat
+### 2.21.3: four new patches on AIObjectiveCombat (removed in 2.22.2)
+
+2.22.2 deleted these four patches and `<CombatFixes>`' melee coordination (M1: vanilla handles it); the text below is
+kept for older versions.
 
 2.21.3 has 116 patches on 90 methods (`tools/patchlist.txt`; 2.21.2 had 112 on 86). The four new ones are the fire
 coordination's (`<CombatFixes>`), all on `AIObjectiveCombat`: `Attack` (postfix: records a shot vanilla's own ray held),
@@ -64,6 +67,26 @@ with vanilla isn't a patch: while a bot holds a lease, CWP listens to that objec
 them again once a second, outside vanilla's loops). The handlers only write fields. A mod that raises or clears these
 events on CWP's objectives would make a lease end early or late; `selected="false"` stops the listening. The only new
 thing written into a save is the item tag `cwpcombatgear` on combat armour a bot still wears at the round's end.
+
+### 2.22.2: fewer patches, skipped originals, adapters, settings.xml
+
+- **98 patches on 87 methods** (124 → 98 in the 2.22.2 work): M1 deleted the 2.21.3 `AIObjectiveCombat` patches
+  (`Attack`, `Act`, `Engage`, `GetPriority`), M2 the far fire (`<FarFire>`, the `Turret.CrewAIOperate` `AIRange` raise),
+  M3 left one weapon-choice postfix and one turret-policy prefix (`Gunnery.TurretPolicyPrefix`), M4 merged same-method
+  patches (`IndoorsSteeringManager.GetNodePenalty` 5 → 1, `HumanAIController.Update` 3 → 1, `Inventory.PutItem` one put
+  observer). A combat-AI mod no longer meets CWP inside `AIObjectiveCombat` except the weapon gate (`UseWeapon` prefix).
+- **Another mod skipping the original** (`<SafetyFixes skippedoriginal>`): CWP's postfixes on shared methods read
+  HarmonyX's `__runOriginal`. When another mod's prefix skipped the game's method, CWP counts it per method and follows a
+  policy table (`Foundation/Compatibility/Compat.Skips.cs`): most postfixes behave as before, a "guard" postfix only narrows
+  and never records what didn't happen (a put that didn't put). The round report's `[CWP 相容]` line names the methods.
+- **Mod adapters** (`<Integrations>`, one switch per mod): `CrewWorkPriorities/Integrations/<Mod>/integration.xml` detects
+  Neurotrauma, Enhanced Armaments, HaloWeapons, Deep Sea Warfare, Home & Harbor, Enhanced Immersion, Global Darkness and
+  others; each prints one `[CWP 整合]` line and may declare facts (a treatment's "self only", item roles). `cwp_compat`
+  lists each adapter's fixes and what is not fixed ("未修"). A mod author can ask for an adapter with an `integration.xml`.
+- **Your settings** live in `ModConfigs/CrewWorkPriorities/settings.xml` over the shipped `priorities.xml` (`cwp_config`);
+  a mod update no longer overwrites them.
+- **Mod safety** (`<SafetyFixes>`): CWP snapshots the enabled mods at start and names a mod missing since last time; items
+  in the save whose mod isn't loaded are listed and the save is backed up to `ModConfigs/CrewWorkPriorities/backups` first.
 
 ## Tested with
 
@@ -142,9 +165,7 @@ What can differ from sub to sub:
 - The 2.21.0 work board, personalities, reactor warden, far fire and CPR runner, and the 2.21.3 fixes, have not been
   run in the game yet. `cwp_board legacy` turns all of it back to 2.20.7 for the round if it clashes with another mod (with the
   2.21.1/2.21.2 hotfixes that have a switch).
-- The 2.21.3 fire coordination patches `AIObjectiveCombat` (`Attack`, `Act`, `Engage`, `GetPriority`); a mod that
-  changes the combat AI, adds its own melee logic or gives non-combat jobs weapons may disagree with it. `<CombatFixes>`
-  attributes set to `false` give 2.21.2's behaviour.
+- (2.21.3's fire coordination patches on `AIObjectiveCombat` are gone since 2.22.2; the weapon gate on `UseWeapon` stays.)
 - The 2.21.3 combat loadout reads modded armour by its damage modifiers, speed and skill effects: a cursed item or one
   slower than `combatslow` over the whole body is never picked, several-slot suits are left alone, and an item whose
   effect depends on its condition is scaled by it. A locked armour cabinet is skipped. The `[CWP 裝備] 評分掃描` line of
@@ -155,8 +176,7 @@ What can differ from sub to sub:
 - Exploring (2.14.0) has been tested with one wreck, one beacon station and one ruin, on a server with no players connected.
   Hostile outposts, Thalamus, automatic turrets and real players haven't been tested. See the changelog for details.
 - Turrets: CWP seats the watch and the gunners at a turret that can aim at the threat, but vanilla still picks the
-  target. Since 2.21.0 a CWP gunner also fires beyond the AI range (35 m) at one known hostile closing in, up to the
-  round's reach (`<FarFire>`); everything else still stops at 35 m, whatever the sonar shows.
+  target, and fires within vanilla's AI range (35 m) only (2.21's far fire, `<FarFire>`, was removed in 2.22.2).
 - Wrecks: only items lying loose can be ordered to be hauled (items in cabinets can't be clicked in the world).
 
 ## Reporting a problem

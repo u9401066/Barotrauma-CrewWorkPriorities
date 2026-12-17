@@ -20,7 +20,7 @@ namespace CrewWorkPriorities
             }
             if (Note("ownair", now))
             {
-                Speech.Say(character, Talk.Help, Topic.Escort, $"我的氧氣只剩 {level:0}%，也沒有備用瓶了，撐不久！", $"cwpescortair{character.ID}", 60f);
+                Speech.Say(character, Talk.Help, Topic.Escort, $"我的氧氣只剩 {level:0}%，也沒有備用瓶了，撐不久！", $"cwpescortair{character.ID}", null, Speech.LifeWarning, 60f);
                 Escort.Log(character, $"氧氣剩 {level:0}% 且沒有備用瓶（用完會自己回船換）", Color.Orange);
             }
         }

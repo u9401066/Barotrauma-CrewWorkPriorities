@@ -103,7 +103,7 @@ namespace CrewWorkPriorities
             }
             if (spec.Appraise != null)
             {
-                try { a = spec.Appraise(bot, offer); return true; }
+                try { a = Shared(bot, offer, stake, spec.Appraise(bot, offer)); return true; }
                 catch (Exception e)
                 {
                     if (strike) { Strike(offer.Key.Kind, e); }
@@ -137,6 +137,24 @@ namespace CrewWorkPriorities
             float away = float.IsInfinity(tau) || float.IsNaN(tau) ? 0f : HazardMap.Absence(bot, offer.Key.Kind, tau, stake.WorkSeconds);
             a = new Appraisal(tau, exact, risk, parts, away, HazardMap.Stock(stake.Uses), 0, block);
             return true;
+        }
+
+        /// <summary>
+        /// 2.22.2 review (spec-1, §4.4): a kind's own appraisal gets the shared terms the default path adds (risk on): the
+        /// sole-skill surcharge on R (Risk.Total with HazardMap.CapabilityLives, when the kind's R is the plain combination
+        /// of its terms), the absence cost O and the stock cost C, each only when the kind left it at 0.
+        /// </summary>
+        private static Appraisal Shared(Character bot, in WorkOffer offer, in Stake stake, Appraisal a)
+        {
+            if (!a.Feasible || !Fixes.Risk.On) { return a; }
+            float plain = Risk.Combine(a.Parts);
+            float risk = a.Risk > 0f && Math.Abs(a.Risk - plain) < 1e-4f ? Risk.Total(a.Parts, HazardMap.CapabilityLives(bot)) : a.Risk;
+            float tau = a.Seconds;
+            float away = a.Opportunity > 0f || float.IsInfinity(tau) || float.IsNaN(tau) ? a.Opportunity
+                : HazardMap.Absence(bot, offer.Key.Kind, tau, stake.WorkSeconds);
+            float stock = a.Resources > 0f ? a.Resources : HazardMap.Stock(stake.Uses);
+            if (risk == a.Risk && away == a.Opportunity && stock == a.Resources) { return a; }
+            return new Appraisal(a.Seconds, a.ExactPath, risk, a.Parts, away, stock, a.Pickup, a.Block);
         }
 
         /// <summary>

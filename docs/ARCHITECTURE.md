@@ -356,9 +356,21 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
   `Gain = S·q·(P(τ) − P(τ+H))` lives, minus the rescuer's risk `R`, the post left `O`, the stock used `C` and `κ·τ`.
   `P` is a linear success ramp against the offer's clock; "later" is measured from the fastest feasible bot of the
   offer, so a holder on site is never valued below a far bot. Every life weighs the same (player = bot). Every term is an
-  estimate and marked APPROX (A1–A12 in the code): the ramp and margin, the default stakes, ship-loss shares and device
-  lives, the risk terms, the sole-skill surcharge, casualty rates, reserves, one representative bot per class for
-  paths, running speed for Life and Ship work, the layer-by-layer trade-off.
+  estimate and marked APPROX in the code (`// APPROX:`), A1–A14:
+  - A1 the success ramp `P(τ)`: linear, with its margin;
+  - A2 the default stakes of kinds whose publisher states none (`Stakes.Default`);
+  - A3 the ship-loss shares (sink, crush) and the device lives (`DeviceLives*` by threat);
+  - A4 every risk term (pressure, drowning, low air, fire, radiation, hostiles, turret lanes);
+  - A5 the capability (sole-skill surcharge), casualty-rate and reserve values;
+  - A6 one representative traveller per class in the path cache;
+  - A7 walking speed for Rest work, running speed for Life and Ship work;
+  - A8 the layer-by-layer commitment (Life, then Ship, then Rest) and its ties;
+  - A9 a bundle's pickup chosen per bot, independently of the others;
+  - A10 the hull-graph estimate while vanilla's path is not computed yet (`Appraisal.ExactPath` false);
+  - A11 "a turret able to fire" on the enemy vessel (power, an operator, or a launch in the last `silentafter` s);
+  - A12 the server's truth for able hostiles (an incapacitated one may wake up);
+  - A13 the boarding stake (the player's life in the Life layer, with its chance of loss);
+  - A14 aiming at the enemy turret's mount (a hit damages the turret and may reach the operator, not a sure kill).
 - **The risk cap** (`Risk.WithinCap`): Life and Ship work at most `min(20 %, ½ · savable lives)`, never under the 1 %
   property cap; property work and salvage 1 %; nothing for what is already lost. The actuator and `Boarding.Watch` abort
   when the risk on the way stays above 1.25 × the cap for 2 s; `FailMemory` then keeps the bot off the task for 30 s.

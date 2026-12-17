@@ -55,6 +55,13 @@ namespace CrewWorkPriorities
         private static readonly HashSet<(StockKind Kind, int Site)> airNoted = new HashSet<(StockKind, int)>();
         /// <summary>Rooms whose radio line was said this episode.</summary>
         private static readonly HashSet<(StockKind Kind, int Site)> airRadioed = new HashSet<(StockKind, int)>();
+        /// <summary>
+        /// 2.22.2 review (foundation-1): rooms whose radio line was not said (nobody could talk, or the line was held) and when
+        /// it is tried again; the journal notes only the first miss of an episode.
+        /// </summary>
+        private static readonly Dictionary<(StockKind Kind, int Site), double> airRetry = new Dictionary<(StockKind, int), double>();
+        /// <summary>Seconds between tries of a radio line that was not said.</summary>
+        private const double AirRetryGap = 5.0;
         /// <summary>The air and pressure items said this round (journal or alert), the latest last; bounded.</summary>
         private static readonly List<AirItem> airItems = new List<AirItem>();
 
@@ -81,13 +88,20 @@ namespace CrewWorkPriorities
                     Journal.Note("通報", $"{words}（{Awareness.CrewIn(hull)} 人在裡面）（機制：船況通報）", always: true);
                     Keep(d, hull, words, now);
                 }
-                if (d.Seconds < AirRadio && Awareness.CrewIn(hull) > 0 && airRadioed.Add(key)) { RadioAir(d, hull); }
+                // 2.22.2 review (foundation-1): the room counts as told only when the line was said; else it is tried again shortly.
+                if (d.Seconds < AirRadio && Awareness.CrewIn(hull) > 0 && !airRadioed.Contains(key)
+                    && (!airRetry.TryGetValue(key, out double retryAt) || now >= retryAt))
+                {
+                    if (RadioAir(d, hull, note: !airRetry.ContainsKey(key))) { airRadioed.Add(key); airRetry.Remove(key); }
+                    else { airRetry[key] = now + AirRetryGap; }
+                }
             }
             foreach (var key in airSeen.Where(p => now - p.Value >= AirEpisodeGap).Select(p => p.Key).ToList())
             {
                 airSeen.Remove(key);
                 airNoted.Remove(key);
                 airRadioed.Remove(key);
+                airRetry.Remove(key);
             }
             return Stage.Ran(shown);
         }
@@ -159,7 +173,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>D7: the life-critical line on the radio, by someone in the room if possible; nobody: the console line was all.</summary>
-        private static void RadioAir(in Countdown d, Hull hull)
+        private static bool RadioAir(in Countdown d, Hull hull, bool note)
         {
             string room = Storage.HullName(hull), n = $"{d.Seconds:0}";
             bool air = d.Stock.Kind == StockKind.Air;
@@ -171,7 +185,11 @@ namespace CrewWorkPriorities
                     : Lines.Get("ship.pressure.room", "[room]快淹滿了，大約 [n] 秒後水壓會致命，沒穿潛水衣的快出來！", ("room", room), ("n", n));
             var speaker = Speech.Anyone(prefer: c => c.CurrentHull == hull);
             bool said = speaker != null && Speech.Say(speaker, Talk.Alert, Topic.Damage, line, $"cwpair{d.Stock.Kind}{d.Site}", $"air:{d.Stock.Kind}:{d.Site}", Speech.LifeWarning, 0f, crew: true);
-            Journal.Note("通報", $"→ 無線電：{line}（{(said ? speaker.Name : speaker == null ? "沒有能通話的船員" : $"{speaker.Name} 沒說出口")}）（機制：船況通報）", always: true);
+            if (said || note)
+            {
+                Journal.Note("通報", $"→ 無線電：{line}（{(said ? speaker.Name : speaker == null ? "沒有能通話的船員，稍後再試" : $"{speaker.Name} 沒說出口，稍後再試")}）（機制：船況通報）", always: true);
+            }
+            return said;
         }
 
         /// <summary>Round start: no episodes, no items.</summary>
@@ -180,6 +198,7 @@ namespace CrewWorkPriorities
             airSeen.Clear();
             airNoted.Clear();
             airRadioed.Clear();
+            airRetry.Clear();
             airItems.Clear();
         }
     }

@@ -1,8 +1,9 @@
 // 2.22.2 (K1, SPEC-2.22.2-ADDENDUM §9.2): the speech limits. One event, one line, one speaker: the first bot to speak about
 // an event (the caller's eventKey, else the topic and the text) owns it for <RuntimeFixes eventhold> seconds and anyone
 // else's line about it is dropped. Caps: <RuntimeFixes botlines> lines a minute per bot and <RuntimeFixes shiplines> for the
-// ship. Exempt from the caps: a stated Life stake, a sinking line (a stated Ship stake), replies to a player (Ack, the 2.22.1
-// request replies). Switch <RuntimeFixes speechcaps> (false: the base's speech).
+// ship. Exempt from the caps: a stated Life stake, a sinking line (a stated Ship stake while the sub is sinking: 2.22.2
+// review, spec-18), replies to a player (Ack, the 2.22.1 request replies). Switch <RuntimeFixes speechcaps> (false: the
+// base's speech). An instruction to a player (SayTo, switch nobedcall, §20.3) is dropped as 不合時宜 when he is out of place.
 // APPROX: without a stated stake, Alert/Help lines about Rescue, Medic, Buddy, FriendlyFire and FireLine count as Life, and
 // Alert lines about SubAlert count as the sinking line.
 // 2.22.2 (D7, the user's call): the per-minute caps apply only in a crisis (combat, boarded, sinking, an enemy vessel
@@ -116,7 +117,8 @@ namespace CrewWorkPriorities
         private static int ExemptReason(Talk kind, Topic topic, Stake stake, string id)
         {
             if (stake.Explicit && stake.Layer == Layer.Life) { return 1; }
-            if (stake.Explicit && stake.Layer == Layer.Ship) { return 2; }
+            // 2.22.2 review (spec-18): a Ship stake is the sinking line only while the sub sinks (a repair or a pump's line is capped).
+            if (stake.Explicit && stake.Layer == Layer.Ship) { return (Sinking?.Invoke() ?? false) ? 2 : 0; }
             if (id != null && id.StartsWith(ReplyPrefix, StringComparison.Ordinal)) { return 3; }
             if (stake.Explicit) { return 0; }
             bool urgent = kind == Talk.Alert || kind == Talk.Help;
@@ -140,6 +142,36 @@ namespace CrewWorkPriorities
 
         /// <summary>The upper layers' part of a crisis (App/Wiring.cs): the sub sinking, or the board not calm.</summary>
         internal static Func<bool> Unsettled;
+
+        /// <summary>2.22.2 review (spec-18): the sub is sinking now (App/Wiring.cs); a Ship stake is a sinking line only then.</summary>
+        internal static Func<bool> Sinking;
+
+        /// <summary>
+        /// 2.22.2 review (spec-9, §20.3): is the player out of place for an instruction now (App/Wiring.cs: Surgery's rule)?
+        /// The bool: the line is meant for him away from home (only a hostile in his room or a recent hit counts then).
+        /// </summary>
+        internal static Func<Character, double, bool, bool> OutOfPlace;
+
+        /// <summary>
+        /// 2.22.2 (§20.3, switch nobedcall): an instruction to <paramref name="to"/> (topic Medic, or Talk.Help). A player who
+        /// is out of place (not at home or in our station, a hostile in his room, hurt by an attacker in the last 15 s) is not
+        /// told: the line is dropped and counted as 不合時宜. <paramref name="awayOk"/>: a line meant for him away from home.
+        /// </summary>
+        internal static bool SayTo(Character bot, Character to, Talk kind, Topic topic, string text, string id, float cooldown = 30f,
+            bool crew = false, bool awayOk = false)
+        {
+            try
+            {
+                if (to != null && to.IsPlayer && (topic == Topic.Medic || kind == Talk.Help) && Fixes.NoBedCall.On
+                    && (OutOfPlace?.Invoke(to, Timing.TotalTime, awayOk) ?? false))
+                {
+                    CountUntimely();
+                    return false;
+                }
+            }
+            catch (Exception e) { ModLog.Error("Speech.SayTo", e); }
+            return Say(bot, kind, topic, text, id, cooldown, crew: crew);
+        }
 
         /// <summary>An order acknowledgement (<see cref="Ack"/>) went out: a reply to a player, exempt.</summary>
         private static void CountReply()

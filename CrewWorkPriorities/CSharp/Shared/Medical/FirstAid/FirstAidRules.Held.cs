@@ -39,7 +39,7 @@ namespace CrewWorkPriorities
                 if (heldSaid.Count > 64) { heldSaid.Clear(); }
                 heldSaid[patient] = now;
                 Log.Detail(LogArea.Medical, $"[CWP 急救] {bot.Name}：{holder.Name} 抓著 {patient.Name}（倒地）→ 照樣急救（原版看到玩家抓著就放棄）", Color.LightGreen);
-                Speech.Say(bot, Talk.Report, Topic.Medic, $"{holder.DisplayName}，你抓著沒關係，{patient.DisplayName} 我來急救；放在地上我比較好做。", $"cwpheld{patient.ID}", 60f);
+                Speech.SayTo(bot, holder, Talk.Report, Topic.Medic, $"{holder.DisplayName}，你抓著沒關係，{patient.DisplayName} 我來急救；放在地上我比較好做。", $"cwpheld{patient.ID}", 60f);
             }
             catch (Exception e) { ModLog.Error("FirstAid.RescueHeld", e); }
         }

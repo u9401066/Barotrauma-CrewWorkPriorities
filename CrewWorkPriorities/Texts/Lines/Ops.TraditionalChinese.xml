@@ -6,6 +6,6 @@
   <!-- [count] 件數、[owners]「模組：件數」、[where] 下面三種備份說明之一。 -->
   <cwpline.safety.unknownitems>[CWP] 存檔裡有 [count] 件物品的模組沒載入（[owners]）；回合結束存檔時原版會刪掉它們。[where]要救回：重新啟用模組，再把備份蓋回存檔後載入。</cwpline.safety.unknownitems>
   <cwpline.safety.backup.done>已備份到 [path]。</cwpline.safety.backup.done>
-  <cwpline.safety.backup.again>（這組之前已備份過）</cwpline.safety.backup.again>
+  <cwpline.safety.backup.again>（這個存檔之前已備份過：[path]）</cwpline.safety.backup.again>
   <cwpline.safety.backup.off>（備份關閉）</cwpline.safety.backup.off>
 </infotexts>

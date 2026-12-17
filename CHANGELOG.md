@@ -69,8 +69,9 @@ the HarmonyX version check.
   - self-care borrows a dose from a crewmate who carries one (`selfloan`; not while fighting);
   - remedies are chosen only if their effects really lower the affliction (`effectcheck`): e.g. no High-Grade Medical
     Kit on a stitched wound;
-  - restocking medicine may start once the fight is contained; the "come to the bed" call is not made while the patient
-    is fighting, fleeing or in surgery (`nobedcall`).
+  - restocking medicine may start once the fight is contained; the "come to the bed" call (and every other instruction
+    to a player) is made only while the player is aboard our sub or station, with no able enemy in the room and not hit
+    by an attacker in the last 15 s (`nobedcall`).
 - **Settings kept in `ModConfigs`** (`usersettings`): `ModConfigs/CrewWorkPriorities/settings.xml` overrides the shipped
   `priorities.xml`, so a mod update no longer overwrites your settings; `cwp_config set <section>.<attr> <value>`, and
   `cwp_config import <your edited priorities.xml>` moves old edits over.
@@ -78,7 +79,7 @@ the HarmonyX version check.
   `cwp_log <area> detail` opens an area's detail lines; every line of every level is still written to
   `ModConfigs/CrewWorkPriorities/logs` (the last 10 files kept).
 - **Speech limits** (`speechcaps`): one event, one line, one speaker. In calm the crew talks freely; only in a crisis
-  (combat, boarded, sinking, an enemy vessel incident) small talk stops and there are at most `botlines` (4) lines per
+  (combat, boarded, sinking, an enemy vessel incident, contained ones included, or a Life/Ship dead letter) small talk stops and there are at most `botlines` (4) lines per
   bot and `shiplines` (12) per ship per minute; life, sinking and replies to players are exempt.
 - **Mod safety** (`<SafetyFixes>`, on even in `cwp_board legacy`): mods enabled last time but not now are named in red;
   items in the save from mods that aren't loaded are listed and the save is copied to
@@ -199,6 +200,30 @@ the HarmonyX version check.
     writes the mod snapshot or prints the server's missing mods, and a manager who reconnects is told again (`modlist`).
   - Less work per frame: departure fuel reads the item snapshot and the stock list is spread over frames (`snapshot`),
     unknown save items are looked up in one table, one path lookup per bidder.
+- Deep review 1 (foundation, consistency, spec):
+  - Room air and pressure, station flooding, an escort's "X is down / out of air / poisoned, back to the sub" and the
+    reinforcement call are life lines the crisis caps never drop; a room's air or pressure warning that could not be said
+    is tried again every 5 s. A repair's or pump's retreat line is capped unless the sub is sinking, and a contained enemy
+    sub still counts as a crisis for speech (`speechcaps`).
+  - An instruction to a player out of place is dropped for every such line, not only the bed call (`nobedcall`).
+  - A failed reload of `priorities.xml` prints in orange once (and the success line in green); a red line is never cut by
+    the console's per-second budget; a log file that stops working says so (`logtiers`, `logfile`).
+  - Mod safety: the missing-mods message reaches a manager in the lobby too and again at every round start; a new loss
+    of the same mods gets a new backup (the old backup is named otherwise); an unreadable character data file no longer
+    stops the scan; the server messages to English managers no longer carry Chinese separators.
+  - `cwp_config`: root attributes, `<Logging detail>` and `<Board kinds>` can be set; `RuntimeFixes.usersettings` is refused
+    (only the shipped file holds it); `import` takes child lists (`<Escort><Carry>`), skips an older version's default
+    `<Board kinds>` and removed keys, and names what it imported and what it left; a removed key is noted once, marked
+    （使用者設定） when it is in your settings.xml.
+  - `cwp_board legacy` and a mid-round `<Integrations>` change apply to the mod adapters' facts at once.
+  - The risk lines name the hazard in the speech language (no Chinese words or cap numbers on an English server).
+  - The board's own appraisals (damage duties, boarding, salvage, ammo swaps) now pay the sole-skill surcharge and the
+    absence cost too, and the risk abort uses the same total; an ammo swap through a hazard is held to the 1 % property
+    cap (`risk`). The keeper makes ammo again, and medicine is really made, once the enemy sub is contained
+    (`checklist`, `postbattlecare`).
+  - Round report: sampled timing of the hottest patches, item moves per minute, and the damage-control regressions
+    (a welder switching breaches, a repair before waiting breaches, a second pump waiting) by name; the journal names a
+    CWP objective by its own name, not its crew-list label. `tools/digest.py` reads the `cwp_*.log` files (`--latest`).
 
 ### Known issues and approximations (marked APPROX)
 - Every number of the cost model is an estimate: the linear success ramp and margin, the default stakes, ship-loss
@@ -211,7 +236,14 @@ the HarmonyX version check.
   are salvaged only over a dry route inside (vanilla drops a wet walk while carrying one); across water: 2.22.7.
 - Door events: a door counts as "openable" by vanilla's access test without its button side, so a door with one button
   only is treated as openable from both sides (its routes refresh every 120 s); the side-aware test: 2.22.3.
-- Neurotrauma capabilities are declared but nothing reads them yet.
+- Neurotrauma capabilities are declared but nothing reads them yet; the same for the adapters' declared hazard sources
+  (HazardMap's radiation and fire terms don't read them) and affliction aliases (the medical code doesn't): 2.22.3.
+- The welding-fuel stock term (C) is computed but no module records a welding-fuel stock level yet, so it is 0: 2.22.4.
+- Damage-control regression counters: "welders zeroed" (a seal lease ending with an empty welder) is not counted yet;
+  the three others are approximate (a repair while 2+ breaches have no hand; a pump while another pump's offer has none):
+  2.22.4.
+- `cwp_config import` can't tell an older version's default from your own value except for `<Board kinds>`; review the
+  imported list it prints.
 - The dispatch's 派工比對 still has its own line, not folded into the board's.
 - How the crew-list order icons (`labels`) look on a client is unverified.
 - **Please watch in play**: the enemy-vessel timeline, boarding and extraction end to end, turret-first, risk aborts,

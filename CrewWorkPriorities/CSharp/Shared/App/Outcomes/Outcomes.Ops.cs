@@ -15,6 +15,9 @@ namespace CrewWorkPriorities
         {
             var parts = new List<string>();
             if (Fixes.LogFile.On && LogFile.Lines > 0) { parts.Add($"紀錄檔 {LogFile.Lines} 行"); }
+            // 2.22.2 review (spec-11, SPEC §3.5 row 4): the item moves per minute (report only; 2.22.5's baseline).
+            double minutes = (Barotrauma.Timing.TotalTime - startedAt) / 60.0;
+            if (Ownership.Moves > 0 && minutes > 0.0) { parts.Add($"物品移動 {Ownership.Moves / minutes:0.#} 次/分（共 {Ownership.Moves}）"); }
             if (UserSettings.Used) { parts.Add($"使用者設定 {UserSettings.Overrides} 項"); }
             int on = Integrations.All.Count(i => Fixes.AdapterOn(i.Key) && SafeFound(i));
             if (Integrations.All.Count > 0) { parts.Add($"整合 {on}/{Integrations.All.Count} 個啟用"); }

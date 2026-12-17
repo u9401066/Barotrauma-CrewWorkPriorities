@@ -76,7 +76,8 @@ namespace CrewWorkPriorities
             string text = player != null
                 ? $"{player.DisplayName}，出去救人的話帶{names}，找到人先就地處理再拖回來。{stock}"
                 : $"這趟要把人活著帶回來：出去救人帶{names}，找到人先就地 CPR、止血、輸血，再拖回船。{stock}";
-            Speech.Say(speaker, Talk.Report, Topic.Medic, text, player != null ? $"cwpmissionout{player.ID}" : "cwpmissionbrief", 300f, crew: player == null);
+            // 2.22.2 review (spec-9): to a player heading out, only while nobody shoots at him (§20.3; he is away by design).
+            Speech.SayTo(speaker, player, Talk.Report, Topic.Medic, text, player != null ? $"cwpmissionout{player.ID}" : "cwpmissionbrief", 300f, crew: player == null, awayOk: true);
         }
 
         /// <summary>

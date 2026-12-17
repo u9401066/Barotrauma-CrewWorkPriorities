@@ -52,7 +52,7 @@ namespace CrewWorkPriorities
                         if (Note("evacuate", now, 20.0))
                         {
                             Escort.Log(character, $"{charge.Name} 倒下，{why} → 不再清敵，直接拖回船", Color.Orange);
-                            Speech.Say(character, Talk.Alert, Topic.Escort, $"{charge.DisplayName} 倒下了，{why}，我先把人拖回船！掩護我！", $"cwpescortevac{character.ID}", 30f, crew: true);
+                            Speech.Say(character, Talk.Alert, Topic.Escort, $"{charge.DisplayName} 倒下了，{why}，我先把人拖回船！掩護我！", $"cwpescortevac{character.ID}", null, Speech.LifeWarning, 30f, crew: true);
                         }
                         // A drag that just failed because of these very hostiles doesn't hold this one back.
                         if (!evacuate) { dragRetry = 0.0; }

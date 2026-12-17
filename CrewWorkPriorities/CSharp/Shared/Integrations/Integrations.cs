@@ -66,6 +66,16 @@ namespace CrewWorkPriorities
             return string.Join("\n", lines);
         }
 
+        /// <summary>
+        /// 2.22.2 review (consistency-4): the facts declared again mid-round, after a settings reload or cwp_board legacy (the
+        /// switches are read when the facts are declared, so a fact of a switched-off adapter stayed until the next round).
+        /// </summary>
+        internal static void Redeclare()
+        {
+            try { Load(); }
+            catch (Exception e) { ModLog.Error("整合", e); }
+        }
+
         /// <summary>Builds the adapters, detects them, declares the facts of the enabled ones, and prints their lines when they changed.</summary>
         private static void Load()
         {

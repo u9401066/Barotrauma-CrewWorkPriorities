@@ -39,6 +39,14 @@ namespace CrewWorkPriorities
         /// <summary>Set while a line is being written, so a failing write can never recurse into itself.</summary>
         [ThreadStatic] private static bool writing;
 
+        /// <summary>
+        /// 2.22.2 review (foundation-7): a problem raised while a line was being written (the log file failing in the middle of
+        /// a write): printed once the outer write is done instead of being lost.
+        /// </summary>
+        [ThreadStatic] private static string nested;
+        [ThreadStatic] private static LogArea nestedArea;
+        [ThreadStatic] private static Color? nestedColor;
+
         /// <summary>A line that is always shown: something went wrong (red, orange or yellow lines are Problem).</summary>
         public static void Problem(LogArea area, string text) => Write(area, LogLevel.Problem, text, Color.Red);
 
@@ -97,7 +105,12 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void Write(LogArea area, LogLevel level, string text, Color? color)
         {
-            if (string.IsNullOrEmpty(text) || writing) { return; }
+            if (string.IsNullOrEmpty(text)) { return; }
+            if (writing)
+            {
+                if (level == LogLevel.Problem && nested == null) { nested = text; nestedArea = area; nestedColor = color; }
+                return;
+            }
             writing = true;
             try
             {
@@ -106,7 +119,8 @@ namespace CrewWorkPriorities
                 if (!Shown(area, level)) { LogConsole.CountSkipped(level); return; }
                 double now = Timing.TotalTime;
                 if (Repeated(text, now)) { LogConsole.CountRepeat(); return; }
-                if (Over(now)) { LogConsole.CountOver(); return; }
+                // 2.22.2 review (foundation-6): a problem always prints; it still uses up the second's budget.
+                if (Over(now) && level != LogLevel.Problem) { LogConsole.CountOver(); return; }
                 Print(text, color);
                 LogConsole.CountPrinted(level);
             }
@@ -115,7 +129,16 @@ namespace CrewWorkPriorities
                 // Logging must never become the error: fall back to the base's print.
                 try { DebugConsole.NewMessage(text, color); } catch (Exception) { }
             }
-            finally { writing = false; }
+            finally
+            {
+                writing = false;
+                if (nested != null)
+                {
+                    string late = nested;
+                    nested = null;
+                    Write(nestedArea, LogLevel.Problem, late, nestedColor);
+                }
+            }
         }
 
         /// <summary>Problem always; Key unless its area is set off; Detail while its area is open; Trace while cwp_trace is on.</summary>

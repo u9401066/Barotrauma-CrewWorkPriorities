@@ -50,6 +50,8 @@ namespace CrewWorkPriorities
             ReactorFuel.Legacy = true;
             // 2.21.1: every behaviour fix's switch reads off for the round (Fixes.Switch.On).
             Fixes.LegacyRound = true;
+            // 2.22.2 review (consistency-4): the adapters' facts are declared again, now off (their switches read off).
+            Integrations.Redeclare();
             if (!legacyRound) { saved = Capture(); }
             legacyRound = true;
             ApplyLegacy();

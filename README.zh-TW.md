@@ -248,5 +248,5 @@ cd tools
 
 ## 授權與致謝
 
-[MIT](LICENSE)。傷勢預測的想法來自
+[MIT](LICENSE)，LICENSE 裡列出的兩段除外：匈牙利演算法（CC BY-SA 4.0，改寫自 cp-algorithms）和存檔保護的物品查找（衍生自 Barotrauma，依它的 EULA）。傷勢預測的想法來自
 [HealthTimer](https://steamcommunity.com/sharedfiles/filedetails/?id=3842136273)，沒有使用它的程式碼。

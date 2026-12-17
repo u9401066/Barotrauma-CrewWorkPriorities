@@ -27,13 +27,22 @@ namespace CrewWorkPriorities
 
         public static bool UseWeaponPrefix(AIObjectiveCombat __instance)
         {
-            firingFromMemo = false;
-            bool fire = MayUse(__instance);
-            firing = fire ? __instance.character : null;
-            firingEnemy = fire ? __instance.Enemy : null;
-            firingAt = Timing.TotalTime;
-            return fire;
+            // 2.22.2 review (spec-10, SPEC C1/M2): sampled timing of the per-shot gate.
+            long sampled = Perf.SampleBegin(UseWeaponSlot);
+            try
+            {
+                firingFromMemo = false;
+                bool fire = MayUse(__instance);
+                firing = fire ? __instance.character : null;
+                firingEnemy = fire ? __instance.Enemy : null;
+                firingAt = Timing.TotalTime;
+                return fire;
+            }
+            finally { Perf.SampleEnd(UseWeaponSlot, sampled); }
         }
+
+        /// <summary>The weapon gate's sampled time (cwp_perf, the round's perf line).</summary>
+        private static readonly Perf.Slot UseWeaponSlot = Perf.Sampled("開火判斷（補丁，抽樣）");
 
         public static void UseWeaponPostfix() => firing = null;
 

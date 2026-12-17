@@ -50,6 +50,24 @@ namespace CrewWorkPriorities
             return word;
         }
 
+        /// <summary>
+        /// 2.22.2 review (consistency-3): the largest term as a key for a localized word ("pressure", "drowning", "lowair",
+        /// "fire", "radiation", "hostile", "lane"; "" when every term is 0); the same order as <see cref="Worst"/>.
+        /// </summary>
+        public string WorstKey()
+        {
+            float best = 0f;
+            string word = "";
+            Pick(Pressure, "pressure", ref best, ref word);
+            Pick(Drowning, "drowning", ref best, ref word);
+            Pick(LowAir, "lowair", ref best, ref word);
+            Pick(Fire, "fire", ref best, ref word);
+            Pick(Radiation, "radiation", ref best, ref word);
+            Pick(Hostile, "hostile", ref best, ref word);
+            Pick(Lane, "lane", ref best, ref word);
+            return word;
+        }
+
         /// <summary>Keeps the larger of the best so far and this term.</summary>
         private static void Pick(float value, string name, ref float best, ref string word)
         {

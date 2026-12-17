@@ -63,10 +63,14 @@ namespace CrewWorkPriorities
                 var parsed = new List<WorkKind>();
                 foreach (string word in text.Split(new[] { ',', ' ', ';' }, System.StringSplitOptions.RemoveEmptyEntries))
                 {
-                    if (!WorkKinds.TryParse(word, parsed)) { r.Warn($"Board：{name}=\"{word}\" 不是工作種類（可用 treat, carry, seekcare, selfcare, gun, watch, helm, standby, suit, fuel, keep, deliver, restock）"); }
+                    if (!WorkKinds.TryParse(word, parsed)) { r.Warn($"Board：{name}=\"{word}\" 不是工作種類（可用 {GrantedWords()}）"); }
                 }
                 into.UnionWith(parsed);
             }
+
+            /// <summary>2.22.2 review (consistency-10): the kind words &lt;Board kinds&gt; takes, from the granted kinds ("suit" for both suit kinds).</summary>
+            private static string GrantedWords() => string.Join(", ", System.Linq.Enumerable.Distinct(System.Linq.Enumerable.Select(WorkKinds.Granted,
+                k => k == WorkKind.SuitUp || k == WorkKind.StowSuit ? "suit" : WorkKinds.Id(k))));
         }
     }
 }

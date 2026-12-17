@@ -24,13 +24,19 @@ namespace CrewWorkPriorities
         /// </summary>
         public static void BotUpdatePostfix(HumanAIController __instance)
         {
+            // 2.22.2 review (spec-10, SPEC C1/M2): sampled timing of the per-frame, per-bot patch.
+            long sampled = Perf.SampleBegin(BotFrameSlot);
             try { WatchBot(__instance); }
             catch (Exception e) { ModLog.Error("FireSafety.BotUpdate", e); }
             try { LevelDangers.SteerPostfix(__instance); }
             catch (Exception e) { ModLog.Error("LevelDangers.Steer", e); }
             try { Doorways.BotUpdatePostfix(__instance); }
             catch (Exception e) { ModLog.Error("Doorways.BotUpdate", e); }
+            Perf.SampleEnd(BotFrameSlot, sampled);
         }
+
+        /// <summary>The bot frame patch's sampled time (cwp_perf, the round's perf line).</summary>
+        private static readonly Perf.Slot BotFrameSlot = Perf.Sampled("每幀（補丁，抽樣）");
 
         /// <summary>A bot in a burning room is looked at this often (seconds) between re-ranks.</summary>
         internal const double WatchPeriod = 0.05;

@@ -81,9 +81,23 @@ namespace CrewWorkPriorities
         /// <summary>New settings are in place: whatever was planned by the old ones starts over. Set in App/Wiring.cs.</summary>
         internal static Action Loaded;
 
+        /// <summary>2.22.2 review (foundation-3): the last <see cref="Load"/> put the settings in place (false: it kept the old ones).</summary>
+        internal static bool LastLoadOk { get; private set; }
+
+        /// <summary>
+        /// 2.22.2 review (foundation-3): a load's line where the host sees it: a success as a key line, a failure (the old
+        /// settings kept) as a problem, never a hidden detail line.
+        /// </summary>
+        internal static void Report(string line)
+        {
+            if (LastLoadOk) { Log.Key(LogArea.Safety, line, Color.LightGreen); }
+            else { Log.Problem(LogArea.Safety, line, Color.Orange); }
+        }
+
         public static string Load()
         {
             string path = Path.Combine(ModDir, FileName);
+            LastLoadOk = false;
             try
             {
                 if (!File.Exists(path)) { return $"[CWP] 找不到設定檔：{path}"; }
@@ -202,6 +216,7 @@ namespace CrewWorkPriorities
                 Fallback = fallback;
                 Warnings = warnings;
                 lastWriteTime = File.GetLastWriteTimeUtc(path);
+                LastLoadOk = true;
                 Version++;
                 Loaded?.Invoke();
                 // 2.22.2 (K1, §11.1): the enabled-mod snapshot, once per server start (the first load has the switches read).
@@ -254,7 +269,9 @@ namespace CrewWorkPriorities
                 string path = Path.Combine(ModDir, FileName);
                 if (File.Exists(path) && (File.GetLastWriteTimeUtc(path) != lastWriteTime || UserSettings.Changed()))
                 {
-                    Log.Line(Load(), Color.LightGreen);
+                    Report(Load());
+                    // A failed edit is said once: the next try waits for the next change of the file.
+                    if (!LastLoadOk) { lastWriteTime = File.GetLastWriteTimeUtc(path); }
                 }
             }
             catch (Exception e)

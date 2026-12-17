@@ -122,6 +122,14 @@ namespace CrewWorkPriorities
             ResetBoard();
         }
 
+        /// <summary>
+        /// 2.22.2 review (spec-6, §19.4/§23.1 item 3, switch &lt;IncidentFixes checklist&gt;): the enemy vessel is held off or
+        /// beaten (Contained or Recovered) and the board is calm (IncidentBook.Calm), though the enemy is still near enough for
+        /// the combat flag: the keeper's jobs (making ammo from empty boxes among them) run again, as MedicalCrafting's do.
+        /// </summary>
+        private static bool AfterBattle() =>
+            Fixes.IncidentChecklist.On && IncidentBook.Any(IncidentKind.EnemyVessel, IncidentState.Contained, IncidentState.Recovered) && IncidentBook.Calm();
+
         /// <summary>Every <see cref="Interval"/> s from <see cref="Gunnery.Update"/>, after the turrets were surveyed.</summary>
         public static void Update(Submarine mainSub, List<Gunnery.Gun> guns, double now)
         {
@@ -134,7 +142,7 @@ namespace CrewWorkPriorities
                 WatchRunning(now);
                 Ledger(now);
                 Shortages(now);
-                if (job != null || !WorldState.Holds(Cond.Peace) || WorldState.Boarded || DamageControl.Active) { return; }
+                if (job != null || !(WorldState.Holds(Cond.Peace) || AfterBattle()) || WorldState.Boarded || DamageControl.Active) { return; }
                 foreach (var item in cooldown.Where(p => now >= p.Value).Select(p => p.Key).ToList()) { cooldown.Remove(item); }
                 // One job at a time, the most useful first.
                 if (CollectMade(mainSub, now)) { return; }

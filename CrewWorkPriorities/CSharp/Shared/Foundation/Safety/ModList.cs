@@ -2,8 +2,9 @@
 // ModConfigs/CrewWorkPriorities/mods/enabled.xml (name, Steam id, version, hash, load order) after moving the previous one
 // to enabled.prev.xml, and mods/prefab-owners.txt merged (item identifier → package, every non-vanilla package; entries of
 // packages now missing are kept, so they can still be named). A package enabled last time and missing now is a red line and
-// the same text as a server message to every client with ManageSettings when he connects (polled from the heartbeat: no
-// client.connected hook in this build's plugin) and once at the next round start. Switch <SafetyFixes modlist>.
+// the same text as a server message to every client with ManageSettings when he connects (polled every 5 s from LuaCs's
+// think hook, so the lobby counts too, and from the heartbeat; no client.connected hook is used) and once more to every
+// manager at the next round start. Switch <SafetyFixes modlist>.
 using Barotrauma;
 using Barotrauma.Networking;
 using System;
@@ -24,7 +25,7 @@ namespace CrewWorkPriorities
         /// <summary>The snapshot was taken this session.</summary>
         private static bool taken;
 
-        /// <summary>The packages enabled last time and missing now ("X（Steam 123）"), or "".</summary>
+        /// <summary>The packages enabled last time and missing now ("X (Steam 123), Y"), or "".</summary>
         private static string missing = "";
 
         /// <summary>Item identifier → owning package name (the merged prefab-owners.txt).</summary>
@@ -75,7 +76,7 @@ namespace CrewWorkPriorities
             catch (Exception e) { ModLog.Error("ModList.Snapshot", e); }
         }
 
-        /// <summary>The packages in the last snapshot that are not enabled now ("X（Steam 123）、Y").</summary>
+        /// <summary>The packages in the last snapshot that are not enabled now ("X (Steam 123), Y").</summary>
         private static string Missing(XElement before, List<ContentPackage> packages)
         {
             if (before == null) { return ""; }
@@ -86,9 +87,10 @@ namespace CrewWorkPriorities
             {
                 string name = (string)m.Attribute("name") ?? "", steam = (string)m.Attribute("steam") ?? "";
                 if (names.Contains(name) || (steam.Length > 0 && ids.Contains(steam))) { continue; }
-                gone.Add(steam.Length > 0 ? $"{name}（Steam {steam}）" : name);
+                // 2.22.2 review (consistency-11): language-neutral, it fills the English line too.
+                gone.Add(steam.Length > 0 ? $"{name} (Steam {steam})" : name);
             }
-            return string.Join("、", gone);
+            return string.Join(", ", gone);
         }
 
         /// <summary>prefab-owners.txt: the old entries kept, every non-vanilla package's item identifiers added or updated.</summary>
@@ -126,7 +128,7 @@ namespace CrewWorkPriorities
         /// <summary>The package's Steam workshop id ("" when none).</summary>
         private static string SteamId(ContentPackage p) => p.UgcId.TryUnwrap(out var ugc) ? ugc.ToString() : "";
 
-        /// <summary>The packages enabled last time and missing now ("X（Steam 123）"); "" when none.</summary>
+        /// <summary>The packages enabled last time and missing now ("X (Steam 123), Y"); "" when none.</summary>
         public static string MissingLine() => missing;
 
         /// <summary>The red line and the server message.</summary>
@@ -153,10 +155,16 @@ namespace CrewWorkPriorities
             if (missing.Length == 0 || roundTold || !Fixes.SafetyModList.On) { return; }
             roundTold = true;
             Log.Problem(LogArea.Safety, MissingText());
-            foreach (var client in Clients()) { Tell(client); }
+            // 2.22.2 review (consistency-12, §11.1): once more to every manager, also those told when they connected.
+            foreach (var client in Clients())
+            {
+                if (client == null || !client.HasPermission(ClientPermissions.ManageSettings)) { continue; }
+                told.Add(client);
+                Compat.DirectMessage(client, MissingMessage());
+            }
         }
 
-        /// <summary>From the heartbeat, every 5 s: a client who manages the server and connected since is told once.</summary>
+        /// <summary>From the think hook and the heartbeat, every 5 s: a client who manages the server and connected since is told once.</summary>
         internal static void Tick()
         {
             if (missing.Length == 0 || !Fixes.SafetyModList.On || Environment.TickCount64 < nextPoll) { return; }

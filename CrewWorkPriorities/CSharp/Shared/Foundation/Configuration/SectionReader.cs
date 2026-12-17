@@ -36,9 +36,11 @@ namespace CrewWorkPriorities
 
         public IEnumerable<XElement> Children(string name) => Element == null ? Enumerable.Empty<XElement>() : Config.Children(Element, name);
 
+        /// <summary>Free text. 2.22.2 review (consistency-5): recorded in the schema as Text (a typed read before it wins).</summary>
         public string Text(string name)
         {
             read.Add(name);
+            Schema.Observe(Tag, name, SettingType.Text, "");
             return Element?.Attribute(name)?.Value?.Trim();
         }
 
@@ -109,16 +111,28 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// 2.22.2 (C0, ADDENDUM §10): attributes a version removed (M1/M2's combat keys): never read, never warned as a typo;
-        /// one note per load when the file still has one ("已移除，不再讀取").
+        /// one note per server start when the file still has one ("已移除，不再讀取"; 2.22.2 review, foundation-12: not again at
+        /// every reload, and marked （使用者設定） when the host's settings.xml holds it).
         /// </summary>
         public void Retire(params string[] names)
         {
             foreach (var name in names)
             {
+                retiredKeys.Add(Tag.ToLowerInvariant() + "." + name.ToLowerInvariant());
                 if (!read.Add(name)) { continue; }
-                if (Element?.Attribute(name) != null) { Warnings.Add($"<{Tag} {name}> 已移除，不再讀取（可以從設定檔刪掉）"); }
+                if (Element?.Attribute(name) == null || !retiredSaid.Add(Tag + "." + name)) { continue; }
+                Warnings.Add($"<{Tag} {name}> 已移除，不再讀取（可以從設定檔刪掉）" + (UserSettings.FromUser(Tag, name) ? Config.UserTag : ""));
             }
         }
+
+        /// <summary>Every retired attribute the sections declared at their last read ("tag.name", lower case).</summary>
+        private static readonly HashSet<string> retiredKeys = new HashSet<string>(StringComparer.Ordinal);
+
+        /// <summary>2.22.2 review (consistency-1): <paramref name="tag"/>.<paramref name="name"/> is a removed key (cwp_config import skips it).</summary>
+        internal static bool IsRetired(string tag, string name) => retiredKeys.Contains((tag ?? "").ToLowerInvariant() + "." + (name ?? "").ToLowerInvariant());
+
+        /// <summary>Retired attributes already noted this server start ("Tag.name").</summary>
+        private static readonly HashSet<string> retiredSaid = new HashSet<string>(StringComparer.Ordinal);
 
         public void Warn(string text) => Warnings.Add(text);
 

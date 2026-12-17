@@ -175,7 +175,7 @@ namespace CrewWorkPriorities
                 {
                     Speech.Say(caller, Talk.Alert, Topic.Escort, charge.IsIncapacitated
                         ? $"{charge.DisplayName} 倒下了，敵人還有 {foes.Count} 隻，請求增援！我先把人往船上拖！"
-                        : $"敵人 {foes.Count} 隻，擋不住，請求增援！{charge.DisplayName}，往船上撤！", $"cwpreinforceask{charge.ID}", 30f, crew: true);
+                        : $"敵人 {foes.Count} 隻，擋不住，請求增援！{charge.DisplayName}，往船上撤！", $"cwpreinforceask{charge.ID}", null, Speech.LifeWarning, 30f, crew: true);
                 }
                 Speech.Say(bot, Talk.Report, Topic.Escort, $"收到，我帶武器出去支援 {charge.DisplayName}！", $"cwpreinforce{bot.ID}", 30f, fresh: true);
                 FiringLanes.Announce(bot, charge);

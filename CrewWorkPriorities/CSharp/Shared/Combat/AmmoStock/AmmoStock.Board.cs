@@ -125,12 +125,27 @@ namespace CrewWorkPriorities
             if (box.IsOwnedBy(bot))
             {
                 float carry = loader.Item.CurrentHull is Hull target ? HullChart.Seconds(bot, target) : float.NaN;
-                return float.IsNaN(carry) || float.IsInfinity(carry) ? Appraisal.Blocked("走不到") : new Appraisal(carry, false, 0f, default, 0f, 0f, pickup: box.ID);
+                if (float.IsNaN(carry) || float.IsInfinity(carry)) { return Appraisal.Blocked("走不到"); }
+                return Priced(bot, null, loader, carry, box.ID);
             }
             float toBox = box.CurrentHull is Hull boxHull ? HullChart.Seconds(bot, boxHull) : float.NaN;
             float toLoader = box.CurrentHull is Hull from && loader.Item.CurrentHull is Hull to ? HullChart.Seconds(from, to) : float.NaN;
             if (float.IsNaN(toBox) || float.IsNaN(toLoader) || float.IsInfinity(toBox + toLoader)) { return Appraisal.Blocked("走不到"); }
-            return new Appraisal(toBox + toLoader, false, 0f, default, 0f, 0f, pickup: box.ID);
+            return Priced(bot, box.CurrentHull, loader, toBox + toLoader, box.ID);
+        }
+
+        /// <summary>
+        /// 2.22.2 review (spec-3, §4.4): the swap's route risk (to the box, then to the loader; APPROX: both legs from where
+        /// the bot is, HazardMap.Route) under the property cap of Upkeep work (risk on), as WreckSalvage prices its trips.
+        /// </summary>
+        private static Appraisal Priced(Character bot, Hull boxHull, ItemContainer loader, float seconds, int pickup)
+        {
+            if (!Fixes.Risk.On) { return new Appraisal(seconds, false, 0f, default, 0f, 0f, pickup: pickup); }
+            var parts = loader.Item.CurrentHull is Hull target ? HazardMap.Route(bot, target.ID, Weights.Default.DefaultWork) : default;
+            if (boxHull != null) { parts = Risk.Join(HazardMap.Route(bot, boxHull.ID, Weights.Default.DefaultWork), parts); }
+            float risk = Risk.Combine(parts);
+            if (!Risk.WithinCap(WorkClass.Upkeep, risk, 0f, Weights.Default, out string why)) { return Appraisal.Blocked(why ?? "太危險"); }
+            return new Appraisal(seconds, false, risk, parts, 0f, 0f, pickup: pickup);
         }
 
         /// <summary>The box a live swap lease of <paramref name="bot"/> on this loader reserved (null: none).</summary>

@@ -57,7 +57,10 @@ namespace CrewWorkPriorities
         /// <summary>The job is made the medic's managed errand; false when vanilla didn't take the objective.</summary>
         private static bool Assign(AIObjectiveManager manager, AIObjective objective, string label)
         {
-            Managed.Add(manager, objective, new ManagedInfo(GearKind.Craft, label, Priority, Cond.Peace) { Errand = true });
+            // 2.22.2 review (spec-6): a job started after the battle (§21.6, the combat flag still up) isn't held to peace
+            // (Cond.Peace gave it priority 0 until the flag dropped); Quiet() still ends it.
+            var when = WorldState.Holds(Cond.Peace) ? Cond.Peace : Cond.None;
+            Managed.Add(manager, objective, new ManagedInfo(GearKind.Craft, label, Priority, when) { Errand = true });
             if (!manager.Objectives.Contains(objective)) { return false; }
             // 2.21: an Errand lease (the caller sets the job right after); its expiry is the job's own timeout, now.
             RosterSweep.Claim(manager.character, ErrandSource.Crafting, manager.character.ID, $"醫療用品@{label}", "MedicalCrafting", WorkClass.Support, null, objective,

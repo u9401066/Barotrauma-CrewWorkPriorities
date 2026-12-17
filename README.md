@@ -271,5 +271,6 @@ cd tools
 
 ## License and thanks
 
-[MIT](LICENSE). The injury forecast was inspired by
+[MIT](LICENSE), except two pieces named in LICENSE: the Hungarian method (CC BY-SA 4.0, adapted from cp-algorithms)
+and the save guard's prefab lookup (derived from Barotrauma, under its EULA). The injury forecast was inspired by
 [HealthTimer](https://steamcommunity.com/sharedfiles/filedetails/?id=3842136273), but doesn't use any of its code.

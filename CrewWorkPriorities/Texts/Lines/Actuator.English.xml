@@ -3,4 +3,14 @@
 <infotexts language="English" nowhitespace="false">
   <!-- The risk abort (ADDENDUM §4.7): the room and the hazard that rose. -->
   <cwpline.actuator.risk.retreat>[room] is too dangerous ([term]), I'm getting out!</cwpline.actuator.risk.retreat>
+  <!-- 2.22.2 review: the hazard words of the risk lines (the worst risk term) and a place outside the hulls. -->
+  <cwpline.risk.term.pressure>lethal pressure</cwpline.risk.term.pressure>
+  <cwpline.risk.term.drowning>drowning</cwpline.risk.term.drowning>
+  <cwpline.risk.term.lowair>no air</cwpline.risk.term.lowair>
+  <cwpline.risk.term.fire>fire</cwpline.risk.term.fire>
+  <cwpline.risk.term.radiation>radiation</cwpline.risk.term.radiation>
+  <cwpline.risk.term.hostile>enemies</cwpline.risk.term.hostile>
+  <cwpline.risk.term.lane>turret fire</cwpline.risk.term.lane>
+  <cwpline.risk.term.high>too risky</cwpline.risk.term.high>
+  <cwpline.room.outside>Outside</cwpline.room.outside>
 </infotexts>

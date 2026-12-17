@@ -12,14 +12,22 @@ What it reads (only lines CWP writes, plus vanilla's round markers):
     and 2.20.7's "[CWP] where: msg" (one per line). The audit's "【例外】" copy of a first exception isn't a second problem.
   - counts: journal lines (交班 leases, 人手 backlog, 名冊, 心智: lines that start with the tag), [CWP 稽核] lines, and from the trace ([CWP 追蹤]) the
     A->B->A flips within 10 s with idle (idle<->X).
-  - "[CWP RESULT]" as it stands; its "inv=" (2.22.0: the round's distinct invariant violations) is summed.
+  - "[CWP RESULT]" as it stands (2.22.2: perf_avg/perf_slow/log_peak in it); its "inv=" (2.22.0: the round's distinct
+    invariant violations) is summed.
+  - 2.22.2: CWP's own log file (ModConfigs/CrewWorkPriorities/logs/cwp_<yyyyMMdd_HHmmss>.log, every level, also the detail
+    lines the quiet console hides): its "HH:mm:ss.fff L area text" lines are read like console lines (the date from the
+    file name). Counted per round: dead letters (死信), incident lines ([CWP 事故]), the actuator's outcomes and the
+    damage-control regressions, the board-vs-old-dispatch comparison (派工比對), the speech and console counts.
 
 Usage (Python 3, standard library only; run with python -I):
   python -I tools/digest.py LOG [LOG ...]
+  python -I tools/digest.py --latest        (the newest cwp_*.log in this Windows user's ModConfigs/CrewWorkPriorities/logs)
   python -I tools/digest.py --selftest LOG EXPECTED.json   (asserts the numbers in EXPECTED; exit 1 on a mismatch)
 """
 import datetime
+import glob
 import json
+import os
 import re
 import sys
 
@@ -37,6 +45,11 @@ VERSION = re.compile(r'\[CWP 回合\] 開始：CWP (\S+?)｜|\[CWP RESULT\] v=(\
 PROBLEM_KEYS = ('[CWP 稽核]', '[CWP 例外]', '不變量', '出錯', '失敗：', '[CWP 相容] 紅：', 'C# 沒有載入')
 JOURNAL = {'交班': '[CWP 交班]', '人手': '[CWP 人手]', '名冊': '[CWP 名冊]', '心智': '[CWP 心智]', '稽核': '[CWP 稽核]'}
 FLIP_WINDOW = 10.0
+# 2.22.2: a line of CWP's own log file, and the date in its name.
+FILE_LINE = re.compile(r'^(\d\d):(\d\d):(\d\d)\.\d{3} [PKDT] \S+ (.*)$')
+FILE_DATE = re.compile(r'cwp_(\d{4})(\d\d)(\d\d)_\d{6}\.log$')
+# 2.22.2: the lines counted per round ("2.22.2：" in the digest), each by a word or tag in the line.
+V2222 = {'死信': '死信', '事故': '[CWP 事故]', '執行器': '執行器：', '損管回歸': '損管回歸：', '派工比對': '派工比對', '台詞': '台詞：', '主控台': '主控台：'}
 
 
 class Round:
@@ -58,6 +71,7 @@ class Round:
         self.result = ''
         self.result_exc = None
         self.result_inv = 0
+        self.v2222 = {k: 0 for k in V2222}
         self.lines = 0
 
     def exception_total(self):
@@ -98,9 +112,25 @@ def stamp(m):
 def read(paths):
     lines = []
     for path in paths:
+        day = FILE_DATE.search(os.path.basename(path))
         with open(path, encoding='utf-8-sig', errors='replace') as f:
-            lines.extend(line.rstrip('\r\n') for line in f)
+            for line in f:
+                line = line.rstrip('\r\n')
+                m = FILE_LINE.match(line)
+                if m:
+                    # 2.22.2: the log file's line in the console's form ("[MM/DD/YYYY HH:MM:SS] text").
+                    yr, mo, da = day.group(1, 2, 3) if day else ('2000', '01', '01')
+                    line = f'[{mo}/{da}/{yr} {m.group(1)}:{m.group(2)}:{m.group(3)}] {m.group(4)}'
+                lines.append(line)
     return lines
+
+
+def latest():
+    """The newest cwp_*.log in this user's save folder's ModConfigs/CrewWorkPriorities/logs (None: none)."""
+    base = os.environ.get('LOCALAPPDATA', '')
+    folder = os.path.join(base, 'Daedalic Entertainment GmbH', 'Barotrauma', 'ModConfigs', 'CrewWorkPriorities', 'logs')
+    files = sorted(glob.glob(os.path.join(folder, 'cwp_*.log')))
+    return files[-1] if files else None
 
 
 def split_rounds(lines):
@@ -149,6 +179,9 @@ def digest(lines):
             i = RESULT_INV.search(text)
             if i:
                 current.result_inv = int(i.group(1))
+        for key, word in V2222.items():
+            if word in text:
+                current.v2222[key] += 1
         for key, tag in JOURNAL.items():
             # Only a line of that journal (a round report quoting a provider's tagged line isn't one).
             if text.startswith(tag):
@@ -204,6 +237,7 @@ def numbers(rounds):
     out['idle_flips'] = flips
     out['per_round_perf_lines'] = [r.perf_lines for r in rounds if r.index > 0]
     out['journal'] = {k: sum(r.journal[k] for r in rounds) for k in JOURNAL}
+    out['v2222'] = {k: sum(r.v2222[k] for r in rounds) for k in V2222}
     return out
 
 
@@ -235,6 +269,9 @@ def render(rounds):
         flip_words = '、'.join(f'idle↔{k} {v}' for k, v in flips)
         if journal or flip_words:
             out.append(f'  計數：{journal or "沒有日誌行"}{("｜來回：" + flip_words) if flip_words else ""}')
+        news = '、'.join(f'{k} {v}' for k, v in r.v2222.items() if v)
+        if news:
+            out.append(f'  2.22.2：{news}')
         if r.result:
             out.append(f'  {r.result}')
     if len(out) > MAX_LINES:
@@ -272,6 +309,13 @@ def main(argv):
             print('usage: digest.py --selftest LOG EXPECTED.json')
             return 2
         return selftest(argv[1], argv[2])
+    if argv == ['--latest']:
+        path = latest()
+        if path is None:
+            print('digest.py --latest: 找不到 cwp_*.log')
+            return 2
+        print(path)
+        argv = [path]
     if not argv:
         print(__doc__)
         return 2

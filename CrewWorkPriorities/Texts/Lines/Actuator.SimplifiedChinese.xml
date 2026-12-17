@@ -3,4 +3,14 @@
 <infotexts language="Simplified Chinese" nowhitespace="true">
   <!-- The risk abort (ADDENDUM §4.7): the room and the hazard that rose. -->
   <cwpline.actuator.risk.retreat>[room]太危险了（[term]），我先退出来！</cwpline.actuator.risk.retreat>
+  <!-- 2.22.2 review: the hazard words of the risk lines (the worst risk term) and a place outside the hulls. -->
+  <cwpline.risk.term.pressure>水压</cwpline.risk.term.pressure>
+  <cwpline.risk.term.drowning>溺水</cwpline.risk.term.drowning>
+  <cwpline.risk.term.lowair>缺氧</cwpline.risk.term.lowair>
+  <cwpline.risk.term.fire>火</cwpline.risk.term.fire>
+  <cwpline.risk.term.radiation>辐射</cwpline.risk.term.radiation>
+  <cwpline.risk.term.hostile>敌人</cwpline.risk.term.hostile>
+  <cwpline.risk.term.lane>炮火射界</cwpline.risk.term.lane>
+  <cwpline.risk.term.high>风险太高</cwpline.risk.term.high>
+  <cwpline.room.outside>船外</cwpline.room.outside>
 </infotexts>

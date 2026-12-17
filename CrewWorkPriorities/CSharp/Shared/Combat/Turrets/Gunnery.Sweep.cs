@@ -17,10 +17,16 @@ namespace CrewWorkPriorities
         /// </summary>
         public static bool TurretPolicyPrefix(Turret __instance, Character character, AIObjectiveOperateItem objective, ref bool __result, out Vector2 __state)
         {
+            // 2.22.2 review (spec-10, SPEC C1/M2): sampled timing of the per-frame turret patch.
+            long sampled = Perf.SampleBegin(TurretSlot);
             bool runOriginal = TurretAmmo.CrewAIOperatePrefix(__instance, character, objective, ref __result);
             SweepPrefix(character, out __state);
+            Perf.SampleEnd(TurretSlot, sampled);
             return runOriginal;
         }
+
+        /// <summary>The turret patch's sampled time (cwp_perf, the round's perf line).</summary>
+        private static readonly Perf.Slot TurretSlot = Perf.Sampled("砲塔操作（補丁，抽樣）");
 
         /// <summary>Second part of <see cref="TurretPolicyPrefix"/>: nudges the cursor so the postfix can tell whether vanilla aimed at anything.</summary>
         private static void SweepPrefix(Character character, out Vector2 __state)

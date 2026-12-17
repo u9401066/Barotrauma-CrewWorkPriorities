@@ -48,6 +48,7 @@ namespace CrewWorkPriorities
         {
             refusalLogged.Clear();
             refused = 0;
+            Moves = 0;
             playerTouched.Clear();
             playerToucher.Clear();
             ResetCarryBack();

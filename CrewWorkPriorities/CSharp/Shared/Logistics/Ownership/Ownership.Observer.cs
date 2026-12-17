@@ -15,6 +15,12 @@ namespace CrewWorkPriorities
     internal static partial class Ownership
     {
         /// <summary>
+        /// 2.22.2 review (spec-11, SPEC §3.5 row 4, report only): the round's item moves seen by the put observer, the
+        /// baseline of 2.22.5's no-op guards ("物品移動 N 次/分" in the round's report).
+        /// </summary>
+        internal static int Moves;
+
+        /// <summary>
         /// Postfix of Inventory.PutItem: a player's put into a home container (Storage), a player's gift into a bot's
         /// inventory (Tidy), then ShipEvents.ItemPut. A Guard method (§11.4): when another mod's prefix skipped the original,
         /// Compat decides, and with &lt;SafetyFixes skippedoriginal&gt; nothing is seen unless the item really is in there now.
@@ -28,7 +34,11 @@ namespace CrewWorkPriorities
                 if (Fixes.SafetySkippedOriginal.On && item.ParentInventory != __instance) { return; }
                 if (__instance is ItemInventory container) { Storage.PlayerPutPostfix(container, item, user, true); }
                 else if (__instance is CharacterInventory pockets) { Tidy.GivenPostfix(pockets, item, user, true); }
-                if (Config.IsAuthority) { ShipEvents.Publish(ShipEventKind.ItemPut, item.ID, item.CurrentHull?.ID ?? 0); }
+                if (Config.IsAuthority)
+                {
+                    Moves++;
+                    ShipEvents.Publish(ShipEventKind.ItemPut, item.ID, item.CurrentHull?.ID ?? 0);
+                }
             }
             catch (Exception e) { ModLog.Error("Ownership.PutObserver", e); }
         }

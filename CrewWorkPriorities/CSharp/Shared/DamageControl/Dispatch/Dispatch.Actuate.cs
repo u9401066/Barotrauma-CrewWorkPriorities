@@ -44,9 +44,11 @@ namespace CrewWorkPriorities
             {
                 case Duty.Seal:
                     var gap = target as Gap ?? PickGap(bot, job);
+                    if (gap != null) { WatchSwitch(bot, gap); }
                     return gap == null ? null : Seal(bot, gap);
                 case Duty.Pumps:
                     var pump = (target as Item)?.GetComponent<Pump>() ?? PickPump(bot);
+                    if (pump != null && Unheld(Duty.Pumps, lease.Key) > 0) { secondPumpWaits++; }
                     return pump == null ? null : PumpOut(bot, pump);
                 case Duty.Power when job.Item != null && job.Item.Condition > 0f:
                     return null;
@@ -54,8 +56,54 @@ namespace CrewWorkPriorities
                     var item = job.Item;
                     // 2.22.2 review fix: someone else repairing it (a player at it): vanilla would complete ours at once; the
                     // old path (the loop, which leaves it to them) runs instead.
-                    return item == null || item.Removed || !item.Repairables.Any() || AIObjectiveRepairItems.IsItemRepairedByAnother(bot, item) ? null : Repair(item);
+                    if (item == null || item.Removed || !item.Repairables.Any() || AIObjectiveRepairItems.IsItemRepairedByAnother(bot, item)) { return null; }
+                    if (Unheld(Duty.Seal, lease.Key) >= BreachesWaiting) { repairBeforeBreaches++; }
+                    return Repair(item);
             }
+        }
+
+        /// <summary>
+        /// 2.22.2 review (spec-12, SPEC M5 "in game"): the known damage-control regressions, counted when they happen and named
+        /// in the executor's round line: a welder moved to another breach within <see cref="SwitchWindow"/> s while its last
+        /// one is still open (2.21 switching), a repair started while <see cref="BreachesWaiting"/> or more breaches had no
+        /// hand (2.17.1), a pump started while another pump's offer had no hand (the second pump waiting for the first).
+        /// </summary>
+        private static int sealSwitches, repairBeforeBreaches, secondPumpWaits;
+
+        /// <summary>Seconds within which a welder's move to another breach counts as switching.</summary>
+        private const double SwitchWindow = 30.0;
+        /// <summary>Breaches without a hand that make a repair "first" (APPROX).</summary>
+        private const int BreachesWaiting = 2;
+        /// <summary>The breach each welder was last sent to, and when.</summary>
+        private static readonly Dictionary<Character, (Gap Gap, double At)> lastSeal = new Dictionary<Character, (Gap, double)>();
+
+        /// <summary>A welder sent to <paramref name="gap"/>: switching if its last breach is another one, still open, sent to recently.</summary>
+        private static void WatchSwitch(Character bot, Gap gap)
+        {
+            double now = Timing.TotalTime;
+            if (lastSeal.TryGetValue(bot, out var last) && last.Gap != gap && !last.Gap.Removed && last.Gap.Open > 0f && now - last.At < SwitchWindow) { sealSwitches++; }
+            lastSeal[bot] = (gap, now);
+        }
+
+        /// <summary>The board's offers of a duty (other than <paramref name="except"/>) that nobody holds now.</summary>
+        private static int Unheld(Duty duty, WorkKey except)
+        {
+            int n = 0;
+            foreach (var pair in offered)
+            {
+                if (pair.Value.Job.Duty == duty && !pair.Key.Equals(except) && Leases.Holder(pair.Key) == null) { n++; }
+            }
+            return n;
+        }
+
+        /// <summary>The executor line's regression part ("" when none moved): 「回歸：換洞 a、先修裝置 b、第二台泵等 c」.</summary>
+        internal static string RegressionLine()
+        {
+            var parts = new List<string>();
+            if (sealSwitches > 0) { parts.Add($"焊工換洞 {sealSwitches}"); }
+            if (repairBeforeBreaches > 0) { parts.Add($"破洞沒人管先修裝置 {repairBeforeBreaches}"); }
+            if (secondPumpWaits > 0) { parts.Add($"第二台泵等第一台 {secondPumpWaits}"); }
+            return parts.Count == 0 ? "" : "損管回歸：" + string.Join("、", parts);
         }
 
         /// <summary>Welds the gap: vanilla's FixLeak, given up when the leak rules deny it now or it is to be welded from outside.</summary>
@@ -159,6 +207,11 @@ namespace CrewWorkPriorities
             Math.Abs(p.X - bot.WorldPosition.X) + 3f * Math.Abs(p.Y - bot.WorldPosition.Y);
 
         /// <summary>Forgets who was sent where (round start).</summary>
-        private static void ResetActuate() => sentTo.Clear();
+        private static void ResetActuate()
+        {
+            sentTo.Clear();
+            lastSeal.Clear();
+            sealSwitches = repairBeforeBreaches = secondPumpWaits = 0;
+        }
     }
 }

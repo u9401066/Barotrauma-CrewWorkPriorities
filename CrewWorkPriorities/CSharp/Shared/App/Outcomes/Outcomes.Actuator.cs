@@ -36,6 +36,8 @@ namespace CrewWorkPriorities
             if (Labels.Stamped > 0 || PriorityRules.LabelledSkips > 0) { Part($"標籤：{Labels.Stamped}（排序略過 {PriorityRules.LabelledSkips}）"); }
             var (same, differ) = Dispatch.Matches;
             if (same + differ > 0) { Part($"派工比對（舊派法對工作板）：一致 {same}、不一致 {differ}"); }
+            // 2.22.2 review (spec-12, SPEC M5): the known damage-control regressions, named when their counter moved.
+            Part(Dispatch.RegressionLine());
             if (BoardJobs.Published > 0) { Part($"工作：上板 {BoardJobs.Published}、撤回 {BoardJobs.Withdrawn}"); }
             if (PostBattle.Lists > 0) { Part($"戰後清單 {PostBattle.Lists} 次（{PostBattle.LastLine}）"); }
             Part(WreckSalvage.Report());

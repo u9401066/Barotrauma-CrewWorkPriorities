@@ -19,3 +19,9 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Not covered by the MIT grant above (see docs/REFERENCES.md):
+- The Hungarian method in CrewWorkPriorities/CSharp/Shared/Domain/Scheduling/ClearingHouse.cs is adapted from the
+  cp-algorithms listing "Hungarian algorithm (Kuhn-Munkres)" and is shared under CC BY-SA 4.0 (Ref R9).
+- Known() in CrewWorkPriorities/CSharp/Shared/Foundation/Safety/SaveGuard.cs is derived from Barotrauma
+  (FakeFish / Undertow Games), modified, under the Barotrauma EULA (Ref R2, R5).

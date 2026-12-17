@@ -179,7 +179,8 @@ namespace CrewWorkPriorities
             AIObjectiveFindSafety => "原版 避難",
             AIObjectiveOperateItem operate => $"操作 {operate.Component?.Item?.Name ?? "裝置"}",
             AIObjectiveGoTo => "走過去",
-            _ => o.Option.IsEmpty ? o.Identifier.Value : $"{o.Identifier}({o.Option})",
+            // 2.22.2 review (spec-13): a stamped CWP objective by its own name, not the crew-list label it carries (§2.7).
+            _ => o.Option.IsEmpty ? Labels.Original(o).Value : $"{Labels.Original(o)}({o.Option})",
         };
     }
 }

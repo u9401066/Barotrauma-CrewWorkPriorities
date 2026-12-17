@@ -19,11 +19,11 @@ LuaCs 在遊戲啟動時用它自帶的遊戲參考編譯 CWP。遊戲或 LuaCs 
 - **依功能辨識模組內容，不靠名稱。** 武器看元件和彈藥需求（照原版的讀法，`tags=` 也讀）、藥品看治療資料、潛水裝和氧氣瓶看標籤、
   櫃子看裝什麼和放在哪、出口看門和開口。`cwp_catalog` 會輸出每個物品被歸成什麼；辨識錯的武器用 `priorities.xml` 的 `<Weapon>` 修正。
   每個部分的細節和哪些不是自動的：[其他模組的物品](MOD-ITEMS.zh-TW.md)。
-- **只改行為，補丁彼此隔離。** 116 個 Harmony 補丁改到 90 個原版方法，只針對 bot 行為（工作優先度與條件、戰鬥、急救、移動、收納）。
+- **只改行為，補丁彼此隔離。** 98 個 Harmony 補丁改到 87 個原版方法（2.22.2，`tools/patchlist.txt`），只針對 bot 行為（工作優先度與條件、戰鬥、急救、移動、收納）。
   某個功能出錯會被記錄下來，不影響其他功能；某個原版方法不存在了只停用那一個補丁。
 - **只在伺服器端執行。** 全部在模擬 bot 的那一端（伺服器或單人遊戲）；只在用戶端的模組（畫面、HUD、效能外掛）碰不到它。
 - **每個功能都能關**（該段 `enabled="false"`），跟別的模組打架時可以只關那一部分。
-- **相容性報告。** 第一回合開始時 `[CWP 相容] CWP 改了 90 個原版方法；…` 列出改到同一個方法的其他模組（C# 和 Lua），`cwp_compat` 隨時可看。
+- **相容性報告。** 第一回合開始時 `[CWP 相容] CWP 改了 87 個原版方法；…` 列出改到同一個方法的其他模組（C# 和 Lua），`cwp_compat` 隨時可看。
 - **存檔裡留下什麼。** 只有物品標籤：`cwphome:`（每類的主櫃）、`cwpemptybin`、`cwpplayerplaced`，以及 2.21.0 起的 `cwporigin_station`／`cwporigin_sub`
   （離港時還放錯邊的哨站氧氣瓶；`<Empties origintags="false">` 就不寫）。原版會忽略不認得的標籤。性格特質只讀不寫；心智、租約、工作板每回合都從空的開始。
 
@@ -34,13 +34,15 @@ LuaCs 在遊戲啟動時用它自帶的遊戲參考編譯 CWP。遊戲或 LuaCs 
 | 方法 | CWP 類別 | 做什麼 | 同一個方法上還有 |
 | --- | --- | --- | --- |
 | `AIObjectiveManager.SetOrder` prefix／postfix | `Minds` | 帶性格的命令回話：只有 CWP 的台詞現在說得出來時才壓掉原版那句；命令和它的工作目標不動，一定只回一句 | `Escort` 的 prefix／postfix（解除陪同） |
-| `Turret.CrewAIOperate` prefix／postfix／finalizer，排在 `Last` | `TurretReach` | 遠距開火：被標記的砲塔只在那一次呼叫把 `AIRange` 拉長到砲彈射程，postfix 和 finalizer 都會改回（原版出錯也一樣）；每次拉長前先記下原本的值，所以別的模組改過的 `AIRange` 不會被蓋掉 | `TurretAmmo` 的 prefix（`First`）、`Gunnery` 的掃描（`Middle`） |
+| `Turret.CrewAIOperate` prefix／postfix／finalizer，排在 `Last`（**2.22.2 已移除**，M2） | `TurretReach` | 遠距開火：被標記的砲塔只在那一次呼叫把 `AIRange` 拉長到砲彈射程，postfix 和 finalizer 都會改回（原版出錯也一樣）；每次拉長前先記下原本的值，所以別的模組改過的 `AIRange` 不會被蓋掉 | `TurretAmmo` 的 prefix（`First`）、`Gunnery` 的掃描（`Middle`） |
 | `AIObjective.CalculatePriority` postfix（原有） | `PriorityRules` | 最後交給 `Executor.Adjust`：工作板的租約調整規則算出的值，不碰命令，不會到 60 以上 | – |
 | `AIObjectiveFixLeaks`、`AIObjectiveRepairItems`、`AIObjectiveExtinguishFires`、`AIObjectiveCleanupItems`（現在也讀 `character`）的 `IsValidTarget` postfix，以及 `AIObjectiveRescueAll` 的兩個 postfix（原有） | `TaskSpawner`、`RepairRules`、`FireSafety`、`FloorSweep`、`FirstAidRules`、`NeurotraumaCare` | 燃料留守的人，原版的迴圈不會挑栓繩範圍外的目標（有生命時鐘的病人例外） | – |
 
 要注意的是同樣在 `CrewAIOperate` 裡改 `AIRange`、或自己回答命令的模組；相容性報告會列出它。
 
-### 2.21.3：AIObjectiveCombat 上的四個新補丁
+### 2.21.3：AIObjectiveCombat 上的四個新補丁（2.22.2 已移除）
+
+2.22.2 拿掉了這四個補丁和 `<CombatFixes>` 的近戰協同（M1：原版自己會處理）；下面的說明留給舊版參考。
 
 2.21.3 有 90 個方法上的 116 個補丁（`tools/patchlist.txt`；2.21.2 是 86 個方法上的 112 個）。新的四個都是開火協同的（`<CombatFixes>`），都在
 `AIObjectiveCombat` 上：`Attack`（postfix：記下原版自己的射線測試擋下的射擊）、`Act`（prefix：退開的 bot 對那個敵人的戰鬥改成撤退；除了傷兵撤退之外唯一會改 `Mode` 的地方）、
@@ -50,6 +52,21 @@ LuaCs 在遊戲啟動時用它自帶的遊戲參考編譯 CWP。遊戲或 LuaCs 
 CWP 訂閱那個目標自己的 `Selected`、`Deselected`、`Completed`、`Abandoned` 事件（`<HandoverFixes selected>`；原版觸發後會把訂閱清掉，
 所以 CWP 每秒在原版迴圈之外重新掛上）。處理函式只寫欄位。別的模組若在 CWP 的目標上觸發或清掉這些事件，租約會提早或延後結束；
 `selected="false"` 就不訂閱。存檔裡唯一新的東西是回合結束時 bot 還穿著的戰備護甲上的物品標記 `cwpcombatgear`。
+
+### 2.22.2：補丁變少、被跳過的原版、模組轉接、settings.xml
+
+- **87 個方法上的 98 個補丁**（2.22.2 的工作把 124 個減到 98 個）：M1 拿掉 2.21.3 在 `AIObjectiveCombat` 上的補丁（`Attack`、`Act`、`Engage`、`GetPriority`），
+  M2 拿掉遠距開火（`<FarFire>`，`Turret.CrewAIOperate` 拉長 `AIRange`），M3 只留一個選武器的 postfix 和一個砲塔政策 prefix（`Gunnery.TurretPolicyPrefix`），
+  M4 把同一個方法上的補丁合併（`IndoorsSteeringManager.GetNodePenalty` 5 → 1、`HumanAIController.Update` 3 → 1、`Inventory.PutItem` 一個放東西的觀察者）。
+  戰鬥 AI 模組在 `AIObjectiveCombat` 裡只會碰到 CWP 的開火判斷（`UseWeapon` prefix）。
+- **別的模組跳過原版**（`<SafetyFixes skippedoriginal>`）：CWP 掛在共用方法上的 postfix 會讀 HarmonyX 的 `__runOriginal`。別的模組的 prefix 跳過原版方法時，
+  CWP 依方法計數，照一張政策表處理（`Foundation/Compatibility/Compat.Skips.cs`）：大多數照舊，「守門」的 postfix 只會收窄、不記錄沒發生的事（沒放進去的放東西）。
+  回合報告的 `[CWP 相容]` 那行會列出方法。
+- **模組轉接**（`<Integrations>`，一個模組一個開關）：`CrewWorkPriorities/Integrations/<模組>/integration.xml` 偵測 Neurotrauma、Enhanced Armaments、HaloWeapons、
+  Deep Sea Warfare、Home & Harbor、Enhanced Immersion、Global Darkness 等；每個印一行 `[CWP 整合]`，可以宣告事實（某個藥「只對自己用」、物品角色）。
+  `cwp_compat` 列出每個轉接的修正和沒修的（「未修」）。模組作者可以提供 `integration.xml` 來要一個轉接。
+- **你的設定**放在 `ModConfigs/CrewWorkPriorities/settings.xml`，蓋在模組附的 `priorities.xml` 上（`cwp_config`）；更新模組不會再蓋掉。
+- **模組安全**（`<SafetyFixes>`）：CWP 開伺服器時記下啟用的模組，上次有、這次沒有的會點名；存檔裡模組沒載入的物品會列出，並先把存檔備份到 `ModConfigs/CrewWorkPriorities/backups`。
 
 ## 測試過的環境
 
@@ -108,16 +125,15 @@ CWP 每回合開始時讀取潛艇的實際配置，不靠固定名稱，原版�
 - **其他改 bot AI 的模組**（改工作優先度、跟隨、戰鬥的）可能搶同一個決定；相容性報告會列出它們，關掉其中一邊重疊的功能。
 - 2.21.0 起新增的 bot 台詞有英文、繁中、簡中，跟著遊戲語言；遊戲是其他語言時用英文。舊的 bot 台詞和主控台紀錄是繁體中文。
 - 2.21.0 的工作板、性格、燃料留守、遠距開火、CPR 跑腿，和 2.21.3 的修正，都還沒在遊戲裡跑過。和別的模組衝突時，`cwp_board legacy` 讓本回合全部回到 2.20.7（2.21.1／2.21.2 有開關的 hotfix 也一起關）。
-- 2.21.3 的開火協同補了 `AIObjectiveCombat`（`Attack`、`Act`、`Engage`、`GetPriority`）；改戰鬥 AI、自己加近戰邏輯、或讓非戰鬥職務帶武器的模組
-  可能和它意見不同。`<CombatFixes>` 的屬性設 `false` 就是 2.21.2 的做法。
+- （2.21.3 在 `AIObjectiveCombat` 上的開火協同補丁 2.22.2 已經拿掉；`UseWeapon` 的開火判斷還在。）
 - 2.21.3 的戰備換裝用傷害修正、速度和技能效果判斷模組的護甲：詛咒的、全身加起來比 `combatslow` 慢的不選，多部位的全身裝不碰，效果隨耐久變的照耐久打折，
   上鎖的護甲櫃跳過。`cwp_board check` 的 `[CWP 裝備] 評分掃描` 那一行列出你的模組每件穿戴物怎麼分類。
 - 2.21.3 火的時鐘從內容認出「在火裡會爆」的物品（有 `OnFire` 狀態效果而且帶 `Explosion`），所以模組的爆裂物照原版的寫法就算得到；
   `cwp_board check` 用焊接燃料罐和氧氣瓶核對一次。
 - 探索（2.14.0）只在沒有玩家連線的伺服器上測過一座沉船、一座信標站和一座遺跡；敵對站點、Thalamus、自動砲塔和真實玩家都還沒測，
   細節見更新紀錄。
-- 砲塔：CWP 讓值班和砲手坐在打得到威脅的砲塔，但目標還是原版自己選。2.21.0 起，CWP 的砲手對一隻已知、正在靠近的敵人也會在 AI 射程
-  （35 公尺）外開火，最遠到砲彈射程（`<FarFire>`）；其他情況仍然只到 35 公尺，不管聲納看到多遠。
+- 砲塔：CWP 讓值班和砲手坐在打得到威脅的砲塔，但目標還是原版自己選。CWP 的砲手只在原版的 AI 射程（35 公尺）內開火
+  （2.21 的遠距開火 `<FarFire>` 在 2.22.2 拿掉了）。
 - 殘骸裡只有放在地上的東西能下「搬回船上」（櫃子裡的東西無法在場景中點選）。
 
 ## 回報問題

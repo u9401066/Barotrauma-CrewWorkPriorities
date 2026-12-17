@@ -1,6 +1,7 @@
 // 2.22.2 (K1, SPEC-2.22.2-ADDENDUM §10): the typed config schema. Declared = every Fixes.Switch and Fixes.Number (they carry
 // their words, default and range); Observed = what SectionReader's typed reads saw at load (first read wins). Child-element
 // lists and profiles are not in the schema in 2.22.2. cwp_config validates against it and writes schema.json from it.
+// 2.22.2 review: also the root attributes, <Logging detail> and every free-text read (Text: Board kinds/shadow).
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -127,6 +128,32 @@ namespace CrewWorkPriorities
                     Min = n.Min, Max = n.Max, Words = "", Group = n.Section, Source = SettingSource.Declared,
                 };
             }
+            foreach (var extra in Extras()) { yield return extra; }
+        }
+
+        /// <summary>
+        /// 2.22.2 review (foundation-11, consistency-5): the settings read outside SectionReader's typed reads: the root
+        /// element's attributes (section "", Config.Load) and &lt;Logging detail&gt; (its area words).
+        /// </summary>
+        private static IEnumerable<SettingInfo> Extras()
+        {
+            SettingInfo Root(string attr, SettingType type, string value, float min, float max, string words) => new SettingInfo
+            {
+                Section = "", Attr = attr, Type = type, Default = value, Min = min, Max = max, Words = words, Group = "", Source = SettingSource.Declared,
+            };
+            yield return Root("enabled", SettingType.Bool, "true", float.NaN, float.NaN, "CWP 整個開關");
+            yield return Root("disableunlisted", SettingType.Bool, "true", float.NaN, float.NaN, "沒列出的工作關掉");
+            yield return Root("toppriority", SettingType.Float, (Barotrauma.AIObjectiveManager.LowestOrderPriority - 1).ToString(CultureInfo.InvariantCulture), 10f, Barotrauma.AIObjectiveManager.LowestOrderPriority - 1, "最高工作優先度");
+            yield return Root("step", SettingType.Float, "3", 0.5f, 20f, "工作之間的優先度間隔");
+            yield return Root("minpriority", SettingType.Float, "5", 1f, float.NaN, "最低工作優先度");
+            yield return Root("combatrange", SettingType.Float, "6000", 0f, float.NaN, "戰鬥距離");
+            yield return Root("trace", SettingType.Bool, "false", float.NaN, float.NaN, "記錄每次換工作");
+            var areas = LogAreas.Names.Select(n => n.English.ToLowerInvariant()).Concat(LogAreas.Names.Select(n => n.Chinese)).Append("all").ToArray();
+            yield return new SettingInfo
+            {
+                Section = "Logging", Attr = "detail", Type = SettingType.Ids, Default = "", Choices = areas,
+                Words = "打開細節行的區域（逗號分開）", Group = "Logging", Source = SettingSource.Declared,
+            };
         }
 
         private static string Key(string section, string attr) => (section ?? "").ToLowerInvariant() + "." + (attr ?? "").ToLowerInvariant();
@@ -156,6 +183,13 @@ namespace CrewWorkPriorities
                 case SettingType.Choice:
                     normal = normal.ToLowerInvariant();
                     return s.Choices == null || s.Choices.Contains(normal) ? null : $"可用 {string.Join(", ", s.Choices)}";
+                case SettingType.Ids when s.Choices != null:
+                    // 2.22.2 review: a list of known words (<Logging detail>): every word must be one of them.
+                    var words = normal.Split(new[] { ',', ' ', '，', '、' }, StringSplitOptions.RemoveEmptyEntries);
+                    var bad = words.Where(w => !s.Choices.Contains(w.ToLowerInvariant())).ToList();
+                    if (bad.Count > 0) { return $"不認得 {string.Join(", ", bad)}（可用 {string.Join(", ", s.Choices)}）"; }
+                    normal = string.Join(",", words);
+                    return null;
                 default:
                     return null;
             }

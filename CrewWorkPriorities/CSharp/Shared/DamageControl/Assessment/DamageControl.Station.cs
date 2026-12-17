@@ -133,7 +133,7 @@ namespace CrewWorkPriorities
                 (StationLevelNow == 2 ? "→ 有人在的房間，算救命的工作" : "→ 沒有人在，算一般工作（船上的先）") + "｜船的損管不受影響", StationLevelNow == 2 ? Color.Orange : Color.LightBlue);
             if (!StationSuitUp) { return; }
             var speaker = Speech.Anyone(c => HomeScope.InStation(c), HomeScope.Available);
-            Speech.Say(speaker, Talk.Alert, Topic.Damage, $"哨站{rooms}在進水！在哨站的人先穿潛水衣。", "cwpstationflood", 120f, crew: true);
+            Speech.Say(speaker, Talk.Alert, Topic.Damage, $"哨站{rooms}在進水！在哨站的人先穿潛水衣。", "cwpstationflood", "stationflood", Speech.LifeWarning, 120f, crew: true);
         }
 
         /// <summary>cwp_status: the station's assessment (only with an own station).</summary>

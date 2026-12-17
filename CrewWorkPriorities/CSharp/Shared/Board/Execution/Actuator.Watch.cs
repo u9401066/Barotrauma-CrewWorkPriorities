@@ -181,7 +181,8 @@ namespace CrewWorkPriorities
             if (!Fixes.Risk.On) { run.RiskSince = double.NaN; return false; }
             var lease = run.Lease;
             var parts = HazardMap.RiskOf(run.Bot, lease);
-            float risk = Combine(parts);
+            // 2.22.2 review (spec-1): the grant's R, the sole-skill surcharge included, so the abort matches the grant.
+            float risk = Total(parts, HazardMap.CapabilityLives(run.Bot));
             // APPROX (A2): un-migrated kinds' stakes come from Stakes.Default with the grant's nAboard (HazardMap.Aboard, players
             // counted; 2.22.2 review fix: the roster's bots alone gave a smaller cap than the grant's). The savable lives are
             // S·q, as the grant's cap (WorkBoard.Cells), so the abort is the grant's cap × AbortMargin.
@@ -194,15 +195,37 @@ namespace CrewWorkPriorities
             }
             if (double.IsNaN(run.RiskSince)) { run.RiskSince = now; }
             bool held = now - run.RiskSince >= AbortAfter;
-            if (held) { term = parts.Worst(); }
+            if (held) { term = TermWords(parts); }
             return held;
         }
+
+        /// <summary>
+        /// 2.22.2 review (consistency-3): the worst risk term in the speech language (Texts/Lines/Actuator.*.xml,
+        /// cwpline.risk.term.*), for radio lines; the journal keeps <see cref="RiskParts.Worst"/>.
+        /// </summary>
+        internal static string TermWords(in RiskParts parts)
+        {
+            switch (parts.WorstKey())
+            {
+                case "pressure": return Lines.Get("risk.term.pressure", "水壓");
+                case "drowning": return Lines.Get("risk.term.drowning", "溺水");
+                case "lowair": return Lines.Get("risk.term.lowair", "缺氧");
+                case "fire": return Lines.Get("risk.term.fire", "火");
+                case "radiation": return Lines.Get("risk.term.radiation", "輻射");
+                case "hostile": return Lines.Get("risk.term.hostile", "敵人");
+                case "lane": return Lines.Get("risk.term.lane", "砲火射界");
+                default: return Lines.Get("risk.term.high", "風險太高");
+            }
+        }
+
+        /// <summary>2.22.2 review (consistency-3): a room's name for a radio line; outside the hulls, "outside" in the speech language.</summary>
+        internal static string RoomWords(Hull hull) => hull == null ? Lines.Get("room.outside", "船外") : HullChart.RoomName(hull);
 
         /// <summary>The holder says it once (one speaker per event, ADDENDUM §9.2): 「&lt;room&gt; 太危險了（&lt;term&gt;），我先退出來！」</summary>
         private static void SayRetreat(ActRun run, string term)
         {
             var lease = run.Lease;
-            string room = PlayerWatch.RoomName(Leases.HullOf(lease.Offer.SiteHull) ?? run.Bot.CurrentHull);
+            string room = RoomWords(Leases.HullOf(lease.Offer.SiteHull) ?? run.Bot.CurrentHull);
             string text = Lines.Get("actuator.risk.retreat", "[room]太危險了（[term]），我先退出來！", ("room", room), ("term", term));
             Speech.Say(run.Bot, Talk.Alert, Topic.Board, text, $"cwprisk{lease.Key.Target}", $"risk:{lease.Key}", lease.Offer.Stake, 60f);
         }

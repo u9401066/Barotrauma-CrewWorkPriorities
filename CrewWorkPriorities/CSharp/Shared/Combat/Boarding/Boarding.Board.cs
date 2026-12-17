@@ -144,7 +144,8 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The holder's own risk now (HazardMap.RiskOf, combined): the grant's line and the abort.</summary>
-        internal static float RiskNow(BoardLease lease) => Combined(HazardMap.RiskOf(lease.Bot, lease));
+        /// <remarks>2.22.2 review (spec-1): with the sole-skill surcharge, as the board's grant now prices it (WorkBoard.Cells.Shared).</remarks>
+        internal static float RiskNow(BoardLease lease) => Risk.Total(HazardMap.RiskOf(lease.Bot, lease), HazardMap.CapabilityLives(lease.Bot));
 
         /// <summary>The terms combined (Risk.Combine: 1 − Π(1 − p)); the one call, so lint R25 (item Combine) counts one line.</summary>
         private static float Combined(in RiskParts parts) => Risk.Combine(parts);
@@ -271,10 +272,11 @@ namespace CrewWorkPriorities
             {
                 overSince.Remove(lease.Id);
                 var bot = lease.Bot;
-                string room = HullChart.RoomName(bot.CurrentHull);
+                string room = Actuator.RoomWords(bot.CurrentHull);
+                // 2.22.2 review (consistency-3): the radio names the hazard in the speech language, not the cap's numbers.
+                string said = Actuator.TermWords(HazardMap.RiskOf(bot, lease));
                 FailMemory.Note(bot, lease.Key, EndCause.Revoked, now, why);
                 Leases.Release(lease, LeaseEnd.Released, why);
-                string said = why.StartsWith(Actuator.RiskWhy, StringComparison.Ordinal) ? why.Substring(Actuator.RiskWhy.Length) : why;
                 Speech.Say(bot, Talk.Alert, Topic.Escort, Lines.Get("vessel.abort", "[room]太危險了（[why]），我先退出來！", ("room", room), ("why", said)),
                     $"cwpabort{bot.ID}", $"abort:{lease.Key.Kind}:{lease.Key.Target}", lease.Offer.Stake, 30f);
             }

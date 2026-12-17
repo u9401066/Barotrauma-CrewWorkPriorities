@@ -146,7 +146,7 @@ namespace CrewWorkPriorities
             float home = Submarine.MainSub == null ? 0f : Vector2.Distance(worst.WorldPosition, Submarine.MainSub.WorldPosition) / 100f;
             Escort.Log(character, $"{worst.Name} 麻痹 {level:0}（{(double.IsInfinity(left) ? "還在加重" : $"{left:0} 秒後動不了")}），離船約 {home:0} 公尺，隊上沒有解藥 → 叫大家回船", Color.Orange);
             Speech.Say(character, Talk.Alert, Topic.Escort, $"{worst.DisplayName}中了麻痹毒，{when}隊上沒有解藥，船在 {home:0} 公尺外，現在回船！",
-                $"cwpescortparalysis{charge.ID}", 45f, crew: true);
+                $"cwpescortparalysis{charge.ID}", null, Speech.LifeWarning, 45f, crew: true);
         }
 
         /// <summary>Someone will pass out within this many seconds: said now, while they can still swim.</summary>
@@ -175,7 +175,7 @@ namespace CrewWorkPriorities
                 float home = Submarine.MainSub == null ? 0f : Vector2.Distance(c.WorldPosition, Submarine.MainSub.WorldPosition) / 100f;
                 Escort.Log(character, $"{c.Name} 撐不住了（{what}{when}），隊上沒有能治的，離船約 {home:0} 公尺 → 叫大家回船", Color.Orange);
                 Speech.Say(character, Talk.Alert, Topic.Escort, $"{c.DisplayName} 撐不住了（{what}{when}），這裡沒有能治的，船在 {home:0} 公尺外：現在回船！倒下的話我拖他。",
-                    $"cwpescortfading{c.ID}", 30f, crew: true);
+                    $"cwpescortfading{c.ID}", null, Speech.LifeWarning, 30f, crew: true);
             }
         }
 
