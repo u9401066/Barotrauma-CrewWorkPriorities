@@ -8,7 +8,7 @@
 
 - CWP 是 C# 外掛。LuaCs 會在遊戲啟動時編譯 `CrewWorkPriorities/CSharp/Shared` 底下所有 `.cs`，玩家不需要另外建置。
 - 只在模擬 bot 的那一端運作：伺服器或單人遊戲（`Config.IsAuthority`）。
-- 用 [Harmony](https://harmony.pardeike.net/) 補丁改變 bot 的行為（2.22.1 有 124 個補丁、94 個原版方法），
+- 用 [Harmony](https://harmony.pardeike.net/) 補丁改變 bot 的行為（2.22.2 有 98 個補丁、87 個原版方法；之前 124 個、94 個），
   並讓 bot 執行原版的工作目標（其中一些是自己的子類別）。不覆寫任何遊戲內容。
 - 每項功能都會**自己登錄**：補丁、定期呼叫的函式、回合之間要清掉的資料，以及設定。功能之間彼此隔離，一個出錯不會影響其他功能。
 - 2.21.0 起，**誰做什麼**由**工作板**決定：功能把要做的事公告出來，每件事用一個有人盯著的租約交給一個 bot（見[工作板](#工作板2210)）。
@@ -265,6 +265,44 @@ WorldState.Refresh（每秒一次）→ Refreshed：DamageControl、SealGuard、
   `Outcomes.HomeLoop.cs`、`Outcomes.Requests.cs`）。「母港」領域（`App/Domains/HomeDomain.cs`）只有那一格背後的套件全開時才是「有做」；
   應對永遠是「部分」。
 
+## 仲裁和成本模型（2.22.2）
+
+工作板成為船員工作的單一入口，也是唯一決定誰去做的地方。以下每一項都在 `<BoardFixes>`、`<ActuatorFixes>`、`<IncidentFixes>`、
+`<RuntimeFixes>`、`<SafetyFixes>`、`<CareFixes>` 或 `<Integrations>` 有開關；`cwp_board legacy` 全部關掉，只留模組安全和 `ModConfigs` 設定。
+
+- **單一仲裁。** 功能只公告（`WorkFeed`），不挑人。`BoardJobs` 是功能工作的通用轉接：每秒重新公告，沒再聽到的鍵就撤掉；但拿到的人
+  還要它時不撤（拾回撿起之後、換彈箱預留了箱子之後）。功能只聽到 `Granted` 和 `Ended`。
+- **成本模型**（`Domain/Scheduling/Value.cs`，純規則）：一格（bot，工作）值 `Gain = S·q·(P(τ) − P(τ+H))` 條命，減去去的人的風險 `R`、
+  離開的崗位 `O`、用掉的庫存 `C` 和 `κ·τ`。`P` 是對著工作時鐘的線性成功率；「晚一點」從這件工作最快的人算起，所以已經在現場的人
+  不會比遠處的人便宜。每條命一樣重（玩家＝bot）。每一項都是估計，程式裡標 APPROX（A1–A12）：成功率斜坡和餘裕、預設的利害、沉船分攤
+  和裝置的命、風險各項、唯一技能加價、傷亡率、保留量、每職類一個代表 bot 搜路、人命和船層用跑步速度、逐層取捨。
+- **風險上限**（`Risk.WithinCap`）：人命和船的工作最多 `min(20%, ½·可救的命)`，但不低於財產的 1%；財產和拾回 1%；已經沒救的不冒險。
+  路上的風險連續 2 秒超過上限的 1.25 倍，執行器和 `Boarding.Watch` 就中止；`FailMemory` 讓那個 bot 30 秒內不再接這件事。
+- **分層精確求解**（`ClearingHouse.Layers`）：人命、船、其他，依序在上一層剩下的人裡各做一次匈牙利指派；任期和換手上限維持穩定，
+  緊急的不受限。
+- **輸入。** `PathCache` 用原版 `PathFinder`，每個職類一個代表 bot，連同它的節點懲罰（CWP 的迴避規則經 `GetNodePenalty` 加入；查詢時
+  不套用留在船內的屏障）；`HullChart.Seconds` 用走路或跑步速度把路線換成秒數。`HazardMap` 給每間艙房的風險項（水壓、溺水、缺氧、火、
+  輻射、我方船和敵船上能打的敵人、我方砲塔射線）。`WorkBoard.Events` 遇到門、破洞、淹水、火、對接、射線和死亡就重算，至少每
+  `solvemax` 秒一次。
+- **死信**（`WorkBoard.DeadLetters`）：有時鐘、沒人接得了的人命或船層工作，每個（工作，原因）每分鐘一條紅字；同一支登艦隊共用一條，
+  已有隊友拿到時，沒補上的第二名不算死信。
+- **執行器**（`Board/Execution`）：拿到的損管任務（封破口、修理、抽水）交給原版自己的目標；執行器看進度、卡住和風險，同一種一再失敗
+  就整回合退回舊路徑（紅字 `[CWP 執行器]`）。
+- **事故狀態機**（`Domain/Machines/IncidentMachine`，純規則；`Board/Incidents/IncidentBook`）：`range` 內的敵船走 察覺 → 指派／沒人 →
+  交戰 → 壓制、未肅清 → 我方穩住 → 已肅清（戰後階段）→ 結束，每次改變一條重點行。砲手或登艦租約讓它進入指派；20 秒沒有能開火的砲塔就算壓制。`Boarding`、`Extract`、
+  `TurretFirst`、`PostBattle`、`WreckSalvage` 和戰後醫療都看它的狀態。登艦和拖出是在 `BoardKinds.Connect` 定義一次的工作種類；
+  出擊走護送，因危險或敵船重新開火而結束時，bot 回船（`Escort.EndBoardSortie`）。什麼是敵船由 `Sides.PlaceOf` 決定（重生穿梭艇不算）。
+- **紀錄分級**（`Foundation/Diagnostics/Log*`）：每個區域分問題、重點、細節；`cwp_log` 和 `<Logging detail>` 打開細節；每一行都寫進
+  `ModConfigs` 的紀錄檔。
+- **設定**（`Foundation/Configuration/Schema.cs`、`UserSettings.cs`）：每一段一份結構描述；`ModConfigs/CrewWorkPriorities/settings.xml`
+  蓋過模組附的 `priorities.xml`；`cwp_config`。
+- **模組安全**（`Foundation/Safety`）：模組清單差異、存檔裡不認得的物品和存檔備份、拆解和合併的物品帳。
+- **Integrations 子模組**（`Integrations/<mod>/`）：每個 mod 一個轉接器（Neurotrauma、Enhanced Armaments、HaloWeapons、
+  Deep Sea Warfare、Home & Harbor、Enhanced Immersion、Global Darkness），各是 `DataAdapter` 或 `CodeAdapter`，有 `Detect`、事實和修正。
+  修正只在記憶體裡、只修違反那個 mod 自己宣告意圖的明確缺陷，每項都寫紀錄、可關；每個轉接器載入時一條 `[CWP 整合]`。
+- **補丁**：124 → 98 個，原版方法 94 → 87 個（刪掉 M1/M2、M3 改成策略掛點、M4 合併同一方法的補丁）。重播工具 `tools/replay`
+  用同一份 Domain 程式重算錄下的求解。
+
 ## 下層呼叫上層
 
 下層有時需要某個功能的資訊。這時下層會宣告一個有安全預設值的委派，由 `App/Wiring.cs` 接上。主要的是這些（全部在 `Wiring.cs`）：
@@ -304,7 +342,11 @@ WorldState.Refresh（每秒一次）→ Refreshed：DamageControl、SealGuard、
 | bot 接下來做什麼、每項工作有多重要 | `Work/Scheduling`、`Work/Priorities` |
 | bot 攜帶和穿戴的東西 | `Work/Loadout`、`Logistics/Equipment`、`Logistics/Outfit` |
 | bot 選哪把武器 | `Combat/Armory`；辨識武器：`Foundation/Items/Weapons.cs` |
-| 隊友跟敵人纏鬥時怎麼開火（2.21.3，`<CombatFixes>`） | `Combat/CloseCombat/CloseCombat.Tangle.cs`（決定）、`.StandAside.cs`（退開的鎖定；除了 Casualty 之外唯一改 Mode 的地方：lint R15）、`.Engage.cs`、`.Flank.cs`、`.Retarget.cs`、`.Rules.cs`（規則表）；角色：`Combat/Roles/CombatRoles*.cs` |
+| 隊友跟敵人纏鬥時的開火紀律（`<CombatFixes>`；2.21.3 的跟隨、呼叫和包抄在 2.22.2 拿掉了） | `Combat/CloseCombat/CloseCombat.StandAside.cs`（退開的鎖定；除了 Casualty 之外唯一改 Mode 的地方：lint R15）、`.Rules.cs`（規則表）、`.Gate.cs`、`.GateCache.cs`；角色：`Combat/Roles/CombatRoles*.cs` |
+| 成本模型、風險上限、分層求解（2.22.2） | `Domain/Scheduling/Value.cs`、`Risk.cs`、`Weights.cs`、`ClearingHouse.Layers.cs`；每一格：`Board/Runtime/WorkBoard.Cells.cs`；why：`Board/Journal/BoardConsole.Why.cs` |
+| 路徑、風險項、死信（2.22.2） | `Board/Chart/PathCache*.cs`、`HullChart.cs`；`Board/Risk/HazardMap*.cs`；`Board/Runtime/WorkBoard.DeadLetters.cs` |
+| 敵船事故、登艦、拖出、拾回（2.22.2） | `Domain/Machines/Incident*.cs`、`Board/Incidents/IncidentBook.cs`、`App/Incidents/EnemyVessel*.cs`；`Combat/Boarding`；`Combat/Turrets/TurretFirst.cs`；`Logistics/Salvage` |
+| 其他 mod 的轉接器（2.22.2） | `Integrations/<mod>/`；事實和修正用 `cwp_compat` 看 |
 | 戰備換裝和換回（2.21.3，`<GearFixes>`） | `Logistics/CombatGear`（`.Plan.cs` 觸發和規劃、`.Trip.cs`、`.Restore.cs`；`.Ports.cs` 對其他模組的呼叫）；接敵時鐘：`Domain/Gear/ContactClock.cs`；敵船：`Combat/Turrets/Gunnery.Craft.cs`；換衣服本身：`Logistics/Outfit/Outfit.Swap.cs`（lint R16） |
 | 護甲在戰鬥中的評分（2.21.3，`<GearFixes rating firstpick>`） | `Logistics/Outfit/Outfit.Threats.cs`、`.Durability.cs`、`.Rating.cs`（同一張防護表）；敵人組合：`Domain/Gear/ThreatMix.cs` |
 | 誰去砲塔、戰鬥崗位、BOSS 戰 | `Combat/Turrets`；誰坐哪座：`Gunnery.Planner.cs`（座位指派，純規則）、`Gunnery.Lead.cs`（領頭的敵人、「打得到」）、`Gunnery.Sector.cs`（值班的砲塔、第二砲手）、`Gunnery.Plan.cs`（戰鬥崗位）、`Gunnery.Fight.cs`（`Move`） |
@@ -343,7 +385,6 @@ WorldState.Refresh（每秒一次）→ Refreshed：DamageControl、SealGuard、
 | CPR 跑腿 | `Medical/FirstAid/Resuscitation.Fetch.cs`（決定）、`Teamwork/Assistance/Teamwork.LifeSaver.cs`（工作板關掉時的跑腿） |
 | 砲位、值班、駕駛、待命、潛水衣的租約 | `Combat/Turrets/Gunnery.Board.cs`、`Gunnery.Leases.cs`；`Navigation/Helm/HelmWatch.Board.cs`；`Logistics/DivingGear/DivingGear.Board.cs` |
 | 燃料留守（燃料棒燒到 0） | `DamageControl/Reactor/ReactorFuel.Warden*.cs`（規格、計畫、準備下一根、每秒、放棄、紀錄）、`AIObjectiveFuelWatch.cs`；計算：`Domain/Fuel/FuelClock.cs` |
-| 遠距開火 | `Combat/Turrets/TurretReach*.cs`（射程、標記、扳機、設定） |
 | 砲口射線：有人操作的砲塔射線上不站人、有人在射線上就不發（2.22.0.2，`<CombatFixes muzzlelanes playerguard turretlane lanerescue>`） | `Combat/Turrets/FiringLanes.cs`（射線、路線加權）、`.Guard.cs`（`TryLaunch` 擋砲）、`.Crew.cs`（離開射線、救人等待）；肢體膠囊和爆炸範圍：`Combat/CloseCombat/CloseCombat.Shapes.cs` |
 | 安全拆解 | `Logistics/Empties/Empties.Safe.cs` |
 | 哨站的氧氣瓶回家 | `Logistics/Empties/Empties.Back.cs`（帶回）、`Logistics/Departure/Departure.Home.cs`（召回時順路帶上船）、`Crew/HomeScope/HomeScope.Origin.cs`（存檔的標籤） |

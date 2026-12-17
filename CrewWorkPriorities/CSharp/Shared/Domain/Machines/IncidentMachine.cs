@@ -58,6 +58,7 @@ namespace CrewWorkPriorities
     /// 事故狀態機 (ADDENDUM §19.1): the incident's states with their timeouts and transitions, as data
     /// (<see cref="MachineSpec{S, E}"/>). Detected 20 s → Unstaffed, Unstaffed 300 s → Detected, Assigned 60 s → Detected;
     /// Working, Contained and Recovered are resting (their exits are signals); Closed lasts the salvage time and then retires.
+    /// 2.22.2 review fix: Detected and Unstaffed also go to Contained on Silence (no turret able to fire for SilentFor).
     /// </summary>
     internal static class IncidentMachine
     {
@@ -85,9 +86,11 @@ namespace CrewWorkPriorities
                 .State(IncidentState.Closed, "已肅清", closedFor, IncidentState.Retired)
                 .Terminal(IncidentState.Retired, "結束")
                 .On(IncidentState.Detected, IncidentEvent.Assign, IncidentState.Assigned)
+                .On(IncidentState.Detected, IncidentEvent.Silence, IncidentState.Contained)
                 .On(IncidentState.Detected, IncidentEvent.Relapse, IncidentState.Working)
                 .On(IncidentState.Detected, IncidentEvent.Vanished, IncidentState.Closed)
                 .On(IncidentState.Unstaffed, IncidentEvent.Assign, IncidentState.Assigned)
+                .On(IncidentState.Unstaffed, IncidentEvent.Silence, IncidentState.Contained)
                 .On(IncidentState.Unstaffed, IncidentEvent.Relapse, IncidentState.Working)
                 .On(IncidentState.Unstaffed, IncidentEvent.Vanished, IncidentState.Closed)
                 .On(IncidentState.Assigned, IncidentEvent.Engage, IncidentState.Working)

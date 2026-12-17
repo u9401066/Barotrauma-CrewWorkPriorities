@@ -29,7 +29,8 @@ namespace CrewWorkPriorities
     /// <summary>
     /// The generic job adapter (2.22.2 §3.4): features publish BoardJobs; the board solves them (kind Job, Solver Board); the
     /// actuator runs them. A job is republished every second while it is <see cref="BoardJob.Wanted"/> (its sources run from
-    /// the actuator's watch, <see cref="Tick"/>) and withdrawn (resolved Gone) when it no longer is or isn't republished.
+    /// the actuator's watch, <see cref="Tick"/>) and withdrawn (resolved Gone) when it no longer is, or when it isn't
+    /// republished and no live lease carries it out.
     /// &lt;BoardFixes jobs="false"&gt; (or the kind off in &lt;Board kinds&gt;): nothing is published, the owners pick as in 2.22.1.
     /// </summary>
     internal static class BoardJobs
@@ -98,7 +99,11 @@ namespace CrewWorkPriorities
             gone.Clear();
             foreach (var pair in jobs)
             {
-                bool wanted = heard.Contains(pair.Key);
+                // 2.22.2 review fix: a job a live lease carries out stays on the board while its own Wanted holds, even when
+                // its source no longer lists it (the salvage item in the bot's hands, the ammo box the grant reserved): the
+                // source scans for new work, the job's Wanted says whether the granted work is still worth finishing.
+                bool held = !heard.Contains(pair.Key) && Held(pair.Key);
+                bool wanted = heard.Contains(pair.Key) || held;
                 if (wanted && pair.Value.Wanted != null)
                 {
                     try { wanted = pair.Value.Wanted(); }
@@ -109,9 +114,20 @@ namespace CrewWorkPriorities
                     }
                 }
                 if (!wanted) { gone.Add(pair.Key); }
+                else if (held) { WorkFeed.Publish(pair.Value.Offer); }
             }
             foreach (var key in gone) { Withdraw(key, "不需要了"); }
             gone.Clear();
+        }
+
+        /// <summary>A live lease carries out the job on <paramref name="key"/>.</summary>
+        private static bool Held(WorkKey key)
+        {
+            foreach (var lease in leased.Keys)
+            {
+                if (lease.Key.Equals(key)) { return true; }
+            }
+            return false;
         }
 
         /// <summary>Withdraws a job: resolved Gone on the feed (its lease ends), forgotten here.</summary>

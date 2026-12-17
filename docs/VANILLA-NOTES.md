@@ -628,6 +628,28 @@ Read from the decompiled game 1.15.40.0 and its content XML.
 - **`RelatedItem.AllowBotRefills` is true by default**, so the ethanol generator's `refuelableitem` slot is one bots
   refill (it counts as a station fuel machine).
 
+## Enemy vessels, paths and item effects (2.22.2)
+
+Checked against 1.15.40.0 (the decompiled DedicatedServer and the official source at that tag, see `docs/REFERENCES.md`).
+
+- **The respawn shuttle has no team.** `RespawnManager` creates it with `new Submarine(shuttleInfo, true)`
+  (`Networking/RespawnManager.cs`) and never sets `TeamID`, so it stays `None`, like a sub no mission owns.
+  `Submarine.IsRespawnShuttle` is the only reliable test; CWP's `Sides.PlaceOf` checks it before calling a sub with an
+  unknown team hostile.
+- **An enemy mission sub gets its team from the mission.** `SubmarineEncounterMission` sets `MissionSub.TeamID = Team`
+  after positioning it, so the sub's team is the test for "enemy vessel", not its type.
+- **`Turret.LastFiredTime`** is set from `Timing.TotalTimeUnpaused` each time a turret fires, for AI and players alike;
+  CWP compares it with the same clock to tell a firing turret from a silent one.
+- **An item used on someone else can hit the user.** `ItemComponent.ApplyStatusEffects` replaces the target with the
+  user for an effect whose target is `Character` (and not `UseTarget`) when a user is given. A mod item written that way
+  (UNSC Hemostatic Foam) heals the medic instead of the patient, so CWP's bots use it only on themselves.
+- **`AIObjectiveMoveItem` drops what it carries when abandoned** (`OnAbandon`, `DropIfFails` defaults to true). A
+  subclass or a replacement that doesn't must not be abandoned from outside while the bot holds the item, or the item
+  stays in its pockets.
+- **`PathFinder.GetNodePenalty`**: returning `null` makes the step impassable (+∞); a value adds to the cost, and a step
+  outside a hull costs extra on top. The delegate is per finder, so a penalty written for one bot's walking (CWP's
+  stay-inside barrier) also applies when that bot is used only to measure a route.
+
 ## Server
 
 - **When no player is alive and nobody can respawn, the round ends after 120 seconds.** An empty server counts as well.

@@ -18,6 +18,13 @@ namespace CrewWorkPriorities
         internal const string Tag = "登艦";
         /// <summary>Why a cell is infeasible and an offer blocked while the vessel's incident is Working (§19.4).</summary>
         internal const string Firing = "敵船砲塔還在開火";
+
+        /// <summary>
+        /// 2.22.2 review fix: a Boarding or Extract lease that ended for danger (the risk abort's "太危險：…") or because the
+        /// vessel fires again (<see cref="Firing"/>) sends its holder home instead of leaving it out there as a reinforcement.
+        /// </summary>
+        internal static bool Retreats(string why) =>
+            why != null && (why.StartsWith(Actuator.RiskWhy, System.StringComparison.Ordinal) || why == Firing);
         /// <summary>The Life offers' value (as every Life publisher: Casualty.Board, BuddyAid.ToAir).</summary>
         internal const float LifeValue = 400f;
         /// <summary>The offers' time to live (s): published again every second.</summary>

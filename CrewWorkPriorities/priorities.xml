@@ -2071,6 +2071,41 @@
       1b、2b、3、4 因為人一直倒著而無效（情境已改成每階段先治傷）；戰備換裝一次都沒穿上：登艦者太近，規劃器判「來不及」是對的（情境已改成放在最遠的房間）。
     · 對照（off）：只剩兩個 bot，只跑了階段 1 和 1b，條件不同，不能直接比。下一次要再跑 cwp:scenario tangle gear 和 tangle off。
 
+  ======== 2.22.2 ========
+
+  「核心與工作板仲裁」：12-17 那幾局的抱怨（房間淹水 bot 閒著、敵船上的玩家沒人支援也沒人救、主控台洗版、掌舵一直換人）。
+    工作板（2.21.0 起）成為船員工作的單一入口：封破口、修理、抽水由工作板決定誰去，派去的人做原版自己的目標；換彈箱和戰後工作也上工作板。
+    工作板改用「條命」計價：一件工作值「現在去比晚一點去多救回的期望條命」，扣掉去的人自己的風險、離開的崗位、用掉的庫存和時間；
+    先排人命、再排船、最後其他，每一層精確求解（匈牙利法）。每條命一樣重（玩家＝bot），救人不製造第二個傷患。數字都是估計（程式裡標 APPROX）。
+    每一項都有自己的開關（<BoardFixes>、<ActuatorFixes>、<IncidentFixes>、<RuntimeFixes>、<SafetyFixes>、<CareFixes>、<Integrations>，
+    false＝2.22.1）；cwp_board legacy 照樣讓整個回合回到 2.20.7（模組安全和 ModConfigs 的設定照開）。
+    只做了離線檢查和一輪程式審查（14 項，全部修正），沒有在遊戲裡或測試伺服器上跑過。補丁 124 → 98 個（原版方法 94 → 87 個）。
+
+  你會注意到的（說明寫在各段的開關旁）：
+    · 損管上工作板：已經在現場的人不會被遠處的人換掉；人命先於船、船先於其他；近的人做近的事。
+    · 救援者自己的風險：最多 20% 的預期死亡、而且最多是救回條命的一半；財產和拾回最多 1%；路上風險連 2 秒超過上限 1.25 倍就退出來
+      （「<房間>太危險了（<原因>），我先退出來！」），30 秒內不再派他去同一件事。
+    · 有時限、沒人來得及的事用紅字點名：[CWP 工作板] 剩 X 秒，沒人能去：<工作>：<原因>。
+    · 掌舵不再沒理由換人；玩家都在別的船上時有人去顧船。
+    · 敵船事故：察覺 → 已派 → 交戰中 → 壓制、未肅清 → 我方穩住 → 已肅清，F3 每次改變一行 [CWP 事故]。
+    · 你在還有敵人的敵船上時，兩個帶武器的人跟你登艦（「我跟你上敵船，掩護你！」）；敵船砲塔還在開火時不去，開火了就回船。
+    · 倒在敵船上的隊友或玩家被拖回來；砲手先打正在開火的敵船砲塔。
+    · 戰後清單：[CWP 戰後] 敵船 X 已肅清 → 清單：補洞、抽水、治療、裝填、歸還護甲、拾回。
+    · 拾回（預設關，<IncidentFixes salvage="true"> 打開）：把肅清後敵船上的武器、彈藥、藥、潛水衣和值錢的東西搬回來收好。
+    · 醫療：說出為什麼沒藥（cwp_med）；自己治療時也向同伴借藥；只選效果真的能降低那個病症的藥；戰鬥一壓制就開始補做藥。
+    · 你的設定寫在 ModConfigs/CrewWorkPriorities/settings.xml，模組更新不會蓋掉（cwp_config set、cwp_config import 舊檔）。
+    · 主控台安靜：預設只印問題和重點；cwp_log <區域> detail 打開細節；每一行都寫進 ModConfigs/CrewWorkPriorities/logs。
+    · 模組安全：上次有、這次沒有的模組用紅字說；存檔裡不認得的物品先備份存檔；CWP 拆解或合併的東西記帳（cwp_items removed）。
+    · 其他模組的轉接：開局時每個一行 [CWP 整合] <模組> <版本>：啟用｜事實：…｜修正：n｜未修：m。
+    · 拿掉了：2.21.3 的近戰協同（跟隨、呼叫、包抄…，交給原版）和砲手遠距開火（<FarFire>，交給原版 AI 射程），沒有恢復開關。
+
+  主控台：cwp_board why <bot｜工作>、cwp_board record on｜off、cwp_log、cwp_config、cwp_items、cwp_med；cwp_compat 多列跳過原版的情況和轉接的修補。
+  F3：[CWP 整合]、[CWP 設定]、[CWP 模組安全]、[CWP 事故]、[CWP 登艦]、[CWP 救援]、[CWP 射界]、[CWP 戰後]、[CWP 拾回]、紅字 [CWP 工作板]、
+    [CWP 執行器]、[CWP 稽核] <房間> 淹過一半；回合報告 [CWP 回合] 多了工作板、執行器、主控台、說話、事故、拾回的數字。
+  測試：cwp_board check 多四組「工作板經濟」「執行器與戰後」「敵我、補丁與敵船」「紀錄、設定與相容」，只印失敗。
+  已知的估計和限制：成本模型的每個數字；留在船內的窗口開著時，船外的路一律當不能走（登艦和拖出另有規則）；拾回一趟一件；
+    Neurotrauma 的能力宣告了但還沒人讀；派工比對還是自己一行；船員列表的命令圖示在玩家端長什麼樣還沒確認。
+
   ======== 2.22.1 ========
 
   「母港自主」：使用者說「玩家有時候在站點忙著物品開發，整艘船跟站點會長時間閒置，浪費且不符合全自主的 NPC 活動」，
@@ -3120,6 +3155,11 @@
        jobs：彈藥員和充電的搬運先上工作板試行；shadowappraise：各功能自己選的人，工作板也估一次價寫在派工比對（只看不改）；
        helmhold：掌舵的人除非倒下、不適合、被命令或要逃命，否則不換手（有寬限）；玩家在別的船上不算潛水衣時限；
        record（預設 false）：每次求解寫一行 JSON 到 ModConfigs/CrewWorkPriorities/board/，給重播工具用。
+       審查修正（同樣的開關）：「晚一點做」從這件工作最快的人算起，已經在現場做的人不會被遠處的人換掉（lives）；
+         人命和船的工作風險上限不低於財產的 1%，沒人泡在水裡的破洞照樣有人去補（risk）；人命和船的工作用跑步速度估時間和暴露（paths、risk）；
+         敵船上能打的敵人算進風險（risk）；留在船內的窗口開著時，路徑快取不再把去敵船的路記成走不到（paths）；
+         拿到工作的人還要它時不撤（拾回撿起來之後、換彈箱預留了箱子之後）（jobs）；登艦隊一隊一條死信，已有隊友拿到時沒補上的第二名不算（deadletter）；
+         被工作板搶走、被命令或不適合的舵手不算換手太快（helmhold）。
        cwp_board legacy 時全部關掉。false＝2.22.1。 -->
   <BoardFixes lives="true" layers="true" risk="true" paths="true" events="true" deadletter="true" damageboard="true" jobs="true" shadowappraise="true" helmhold="true" record="false" solvemax="5" pathsperframe="2" />
 
@@ -3154,13 +3194,16 @@
        turretfirst：敵船還在開火時，我方砲手先打它正在開火的砲塔；
        checklist：敵船肅清後的戰後清單（封破口和抽水、每個人都治療、補彈藥、穿回護甲）；
        salvage（預設 false，玩家自己決定）：肅清後 salvagehands 個人在 salvagetime 秒內，把敵船上的武器、彈藥、藥品、潛水衣和值錢的東西
-         （原版價格 salvageminprice 以上、沒有其他用途的）搬回來。cwp_board legacy 時關掉。 -->
+         （原版價格 salvageminprice 以上、沒有其他用途的）搬回來。cwp_board legacy 時關掉。
+       審查修正（同樣的開關）：多人遊戲的重生穿梭艇不算敵船（enemyvessel）；察覺到的敵船 20 秒沒有能開火的砲塔就算壓制，玩家自己登艦也有人支援（enemyvessel）；
+         登艦或拖出因為太危險、或敵船砲塔再開火而結束時，那個人回船，不留在外面（boarding、extract）。 -->
   <IncidentFixes enemyvessel="true" boarding="true" extract="true" turretfirst="true" checklist="true" salvage="false" range="200" silentafter="45" boardhands="2" salvagehands="2" salvagetime="600" salvageminprice="200" />
 
   <!-- 整合（2.22.2）：每個其他模組一個轉接（Integrations/<模組>/），只在記憶體裡修補那個模組自己宣告的用途有明顯錯的地方，不改平衡，
        每項修補都寫紀錄、都能關。開局時每個轉接寫一行 [CWP 整合]（有沒有偵測到那個模組）。
        false：那個轉接 2.22.2 新加的事實和修補關掉；原本就有的行為照它原來的開關。
-       haloweapons：UNSC 止血泡沫不修補，bot 只用在自己身上。cwp_board legacy 時關掉（偵測和開局那一行照寫）。 -->
+       haloweapons：UNSC 止血泡沫不修補，bot 只用在自己身上。cwp_board legacy 時關掉（偵測和開局那一行照寫）。
+       cwp_compat 只列出你有裝的模組的修補和未修項。 -->
   <Integrations neurotrauma="true" enhancedarmaments="true" haloweapons="true" deepseawarfare="true" homeandharbor="true" enhancedimmersion="true" globaldarkness="true" />
 
   <!-- 玩家要求的別名（2.22.1）：<Alias item="物品識別碼" words="鋼,鋼條,steel bar" /> 讓「!拿 鋼」找得到那個物品；用逗號、全形逗號或頓號分開。

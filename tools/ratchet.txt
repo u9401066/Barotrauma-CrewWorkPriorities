@@ -6,7 +6,7 @@ R17 204   # Item.ItemList outside Crew/Ledger (2.22.2 merge: K1 snapshot, K3; 22
 R18 1     # WorldState.Refresh() inside a patch method (no new ones)
 R19 12    # allocations and lambdas in the hot paths of tools/hotpaths.txt (2.22.2 merge: K3, K4; 35 -> 12)
 R20 128   # raw module timers (new code uses Cadence.Due) (2.22.2 merge: K3 135 -> 128)
-R22 428   # Log.Line( calls: the C0 sweep's unclassified lines (2.22.2 merge: K1, K3; 549 -> 428)
+R22 425   # Log.Line( calls: the C0 sweep's unclassified lines (2.22.2 merge: K1, K3; 549 -> 428; review fixes -> 425)
 R23 10    # Leases.Request( outside Board/ (K4 lowers by the Dispatch sites; target 0 by 2.22.9)
 R25 0     # SetActive(true / item .Combine( outside ItemLedger.cs (2.22.2 merge: K3, K4 and the Risk/ItemLedger exemption; 6 -> 0)
 R26 1     # mod identifiers as string literals outside Integrations/ (2.22.2 merge: K1 4 -> 1; target 0 by 2.22.9)

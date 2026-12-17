@@ -4,4 +4,5 @@
   <cwpline.vessel.board>我跟你上敵船，掩護你！</cwpline.vessel.board>
   <cwpline.vessel.extract>我去把[name]從敵船拖回來！</cwpline.vessel.extract>
   <cwpline.vessel.abort>[room]太危險了（[why]），我先退出來！</cwpline.vessel.abort>
+  <cwpline.vessel.retreat>這裡太危險，我先回船上。</cwpline.vessel.retreat>
 </infotexts>

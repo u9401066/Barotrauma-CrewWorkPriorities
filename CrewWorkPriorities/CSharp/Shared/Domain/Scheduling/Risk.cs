@@ -15,7 +15,7 @@ namespace CrewWorkPriorities
         /// <summary>
         /// §4.4's rules of engagement (IAFC/NFPA "risk a lot only for a savable life", first aid's "danger first"): a Life or
         /// Ship offer only while R ≤ min(RiskCapLife, RoeShare × savable lives); Station and below ("property") only while
-        /// R ≤ RiskCapProperty; nothing savable (a lost target, or no chance left) allows no risk. R ≤ 0 is always within.
+        /// R ≤ RiskCapProperty; a Life or Ship offer with nothing savable left is held to the property cap. R ≤ 0 is always within.
         /// <paramref name="why"/>: "太危險：&lt;term&gt;" is written by the caller that knows the term; here the numbers.
         /// </summary>
         public static bool WithinCap(WorkClass cls, float risk, float savableLives, Weights w, out string why)
@@ -29,10 +29,15 @@ namespace CrewWorkPriorities
             return false;
         }
 
-        /// <summary>The cap of a class (§4.4): Life and Ship min(RiskCapLife, RoeShare × savable), the rest RiskCapProperty.</summary>
+        /// <summary>
+        /// The cap of a class (§4.4): Life and Ship min(RiskCapLife, RoeShare × savable), never below RiskCapProperty (2.22.2
+        /// review fix: a Ship job with no life at stake, a room flooding with nobody in it, is property work and gets the
+        /// property cap, not a cap of 0 stricter than property's); the rest RiskCapProperty. A lost target allows no risk:
+        /// Value.Cell's "already lost" rule, not this cap.
+        /// </summary>
         // Ref R11 (idea only): the fire service's rules of engagement; R12: first aid's "danger first" (a lost target: no risk).
         public static float Cap(WorkClass cls, float savableLives, Weights w) =>
-            cls <= WorkClass.Ship ? Math.Min(w.RiskCapLife, w.RoeShare * Math.Max(0f, savableLives)) : w.RiskCapProperty;
+            cls <= WorkClass.Ship ? Math.Max(w.RiskCapProperty, Math.Min(w.RiskCapLife, w.RoeShare * Math.Max(0f, savableLives))) : w.RiskCapProperty;
 
         /// <summary>R = R_raw × (1 + CapabilityLives) (§4.4: losing the only holder of a skill costs more than one life; APPROX A5).</summary>
         public static float Total(in RiskParts p, float capabilityLives) => Combine(p) * (1f + Math.Max(0f, capabilityLives));

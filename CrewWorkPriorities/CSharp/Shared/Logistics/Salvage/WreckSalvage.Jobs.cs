@@ -88,16 +88,31 @@ namespace CrewWorkPriorities
         /// </summary>
         private static Appraisal Appraise(Character bot, Item item)
         {
-            if (!WorldState.IsCrewSub(bot.Submarine)) { return Appraisal.Blocked("不在我們船上"); }
-            if (item.IgnoreByAI(bot)) { return Appraisal.Blocked("原版不讓拿"); }
+            // 2.22.2 review fix: the bot already on this trip keeps its cell on the vessel and with the item in its hands
+            // (only a new trip starts from our sub).
+            bool mine = Carries(bot, item);
+            if (!mine && !WorldState.IsCrewSub(bot.Submarine)) { return Appraisal.Blocked("不在我們船上"); }
+            if (!mine && item.IgnoreByAI(bot)) { return Appraisal.Blocked("原版不讓拿"); }
+            if (mine && item.IsOwnedBy(bot)) { return new Appraisal(0f, true, 0f, default, 0f, 0f, pickup: item.ID); }
             var hull = (item.GetRootInventoryOwner() as Character)?.CurrentHull ?? item.CurrentHull;
             if (hull == null) { return Appraisal.Blocked("不在船艙裡"); }
             float there = PathCache.Seconds(bot, hull.ID, true);
+            if (mine && float.IsNaN(there)) { there = 0f; }
             if (float.IsNaN(there) || float.IsInfinity(there)) { return Appraisal.Blocked("沒有確定的路線"); }
             var parts = HazardMap.Route(bot, hull.ID, Weights.Default.DefaultWork);
             float risk = Combine(parts);
             if (!Risk.WithinCap(WorkClass.Upkeep, risk, 0f, Weights.Default, out string why)) { return Appraisal.Blocked(why ?? "太危險"); }
             return new Appraisal(there * 2f, true, risk, parts, 0f, 0f, pickup: item.ID);
+        }
+
+        /// <summary>A live salvage lease of <paramref name="bot"/> went for <paramref name="item"/>.</summary>
+        private static bool Carries(Character bot, Item item)
+        {
+            foreach (var pair in taking)
+            {
+                if (pair.Key.Bot == bot && pair.Value == item) { return true; }
+            }
+            return false;
         }
 
         /// <summary>The grant: StockMove fetches the item and stows it where storage says (vanilla's GetItem and cleanup).</summary>

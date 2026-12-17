@@ -203,6 +203,29 @@ this round's prefabs, the take gate), 庫存目標 (counts against a direct walk
 the bin, "nothing crafted whose output doesn't count") and 哨站 (machines, surplus, the cleanup-spin filter, the five
 stages against the switches, the summary). Only failures print.
 
+### Lines to look for in the first 2.22.2 rounds
+
+2.22.2 has only been through the offline checks and one review round on the code; it has never run in the game. Play a
+round with a breach and an enemy submarine if you can. Only problems and key lines print by default; `cwp_log board
+detail` (or `damage`, `combat`) opens an area's detail lines, and everything is in `ModConfigs/CrewWorkPriorities/logs`.
+
+| Change (switch) | Look for |
+| --- | --- |
+| Load (`<Integrations>`, `<SafetyFixes>`, `usersettings`) | `[CWP 相容] 綁定 N/N`, one `[CWP 整合] <mod> <version>：啟用｜事實：…｜修正：n｜未修：m` per adapter (「沒有啟用」 for a missing mod), `[CWP 設定] …` naming `ModConfigs/CrewWorkPriorities/settings.xml`; `[CWP 模組安全] …` only when a mod disappeared or the save has unknown items. `cwp_compat` lists fixes only for mods you have. |
+| Damage control on the board (`damageboard`, `<ActuatorFixes damage>`) | Grants end in `｜船層` (or `｜人命層` with somebody in the water); the welder already in the room keeps the breach; no red `[CWP 執行器] DamageDuty 退回舊路徑`; no red `[CWP 稽核] <room> 淹過一半：<bot> 有空、有損管任務能接卻沒派`. Watch for welders flipping between rooms and two bots at one device. |
+| Why (`lives`, `layers`) | `cwp_board why <bot>` names the gain in lives, the subtracted terms (estimated ones say 「估計」), the runner-up and 「最快的人晚 N 秒做」. |
+| Risk (`risk`, `paths`) | A rescuer backing out: 「<room>太危險了（<reason>），我先退出來！」 and no new try at that task for 30 s; the `why` risk is not near 0 in a room with able enemies. |
+| Dead letters (`deadletter`) | Red `[CWP 工作板] 剩 X 秒，沒人能去：<task>：<reason>` at most once a minute per task and reason, one per boarding team; 「人手都在更要緊的事」 only when bots really hold Life or ship work. |
+| Helm (`helmhold`) | No red `[CWP 掌舵] 換手太快` after a preemption, an order or an unfit helmsman. |
+| Enemy sub (`enemyvessel`, `turretfirst`) | `[CWP 事故] 敵船 X：察覺 → …`, one key line per change with its reason; `[CWP 射界] 優先打敵船砲塔：…`. A silent enemy sub goes to 壓制 after 20 s. The respawn shuttle never appears as 敵船. |
+| Boarding and rescue (`boarding`, `extract`) | Stand on the enemy sub with an enemy aboard: `[CWP 登艦] …` and 「我跟你上敵船，掩護你！」 from two armed bots; when its turrets fire again or the risk is too high they come home (「這裡太危險，我先回船上。」). A crewmate down there: `[CWP 救援] <name> 倒在敵船 …` and a bot dragging him home. |
+| Post-battle (`checklist`, `postbattlecare`) | `[CWP 戰後] 敵船 X 已肅清 → 清單：補洞 a、抽水 b、治療 c、裝填 d、歸還護甲 e、拾回 f`. |
+| Salvage (`salvage`, off by default) | With `<IncidentFixes salvage="true">`: `[CWP 拾回] 敵船 X 已肅清 → …`, items carried home and stowed, the count in `[CWP 回合]`; never from a player or a downed enemy's room. |
+| Medicine (`<CareFixes>`) | `cwp_med` names why a remedy is missing; a self-treating bot borrows a dose; no kit on a stitched wound. |
+| Quiet console (`logtiers`, `speechcaps`) | Awareness, sonar and tidying lines no longer print by default; the round report has the printed/skipped counts. |
+
+`cwp_board check` has four new groups: 工作板經濟, 執行器與戰後, 敵我、補丁與敵船, 紀錄、設定與相容. Only failures print.
+
 ## Checking a refactoring
 
 When code only moves around, the compiled program must do the same thing. `inspect.ps1 compare` checks this method by

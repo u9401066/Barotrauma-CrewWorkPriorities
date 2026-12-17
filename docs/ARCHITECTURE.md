@@ -9,8 +9,8 @@ use it is in the generated [module index](MODULES.md); how to change things is i
 - CWP is a C# plugin. LuaCs compiles every `.cs` under `CrewWorkPriorities/CSharp/Shared` when the game starts; there is
   no build step for players.
 - It only acts where the bots are simulated: on the server, or in single player (`Config.IsAuthority`).
-- It changes bot behaviour through [Harmony](https://harmony.pardeike.net/) patches on vanilla methods (124 patches on 94
-  methods in 2.22.0.2) and by giving bots vanilla objectives, some of them its own subclasses. It doesn't override any
+- It changes bot behaviour through [Harmony](https://harmony.pardeike.net/) patches on vanilla methods (98 patches on 87
+  methods in 2.22.2; 124 on 94 before) and by giving bots vanilla objectives, some of them its own subclasses. It doesn't override any
   game content.
 - Everything is a **feature** that registers itself: its patches, its hook, what it forgets between rounds and its
   settings. Features are isolated: one failing doesn't stop the others.
@@ -342,6 +342,60 @@ for the next trip and on the players' work. Everything is switched in `<HomeFixe
   `Outcomes.HomeLoop.cs`, `Outcomes.Requests.cs`). The 母港 domain (`App/Domains/HomeDomain.cs`) is Ran only when every
   package behind a stage is on; 應對 is always Partial.
 
+## The broker and the cost model (2.22.2)
+
+The board becomes the one entry for crew work and the only place that decides who does it. Every behaviour below has a
+switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`, `<SafetyFixes>`, `<CareFixes>` or
+`<Integrations>`, and `cwp_board legacy` turns all of it off except mod safety and the `ModConfigs` settings.
+
+- **One broker.** Features publish offers (`WorkFeed`) and never pick a bot. `BoardJobs` is the generic adapter for
+  feature jobs: they are republished each second; a key that is not heard again is withdrawn, except while a granted
+  holder still wants it (salvage after the pick-up, the ammo swap after the box is reserved). The feature only hears
+  `Granted` and `Ended`.
+- **The cost model** (`Domain/Scheduling/Value.cs`, pure): a cell (bot, offer) is worth
+  `Gain = S·q·(P(τ) − P(τ+H))` lives, minus the rescuer's risk `R`, the post left `O`, the stock used `C` and `κ·τ`.
+  `P` is a linear success ramp against the offer's clock; "later" is measured from the fastest feasible bot of the
+  offer, so a holder on site is never valued below a far bot. Every life weighs the same (player = bot). Every term is an
+  estimate and marked APPROX (A1–A12 in the code): the ramp and margin, the default stakes, ship-loss shares and device
+  lives, the risk terms, the sole-skill surcharge, casualty rates, reserves, one representative bot per class for
+  paths, running speed for Life and Ship work, the layer-by-layer trade-off.
+- **The risk cap** (`Risk.WithinCap`): Life and Ship work at most `min(20 %, ½ · savable lives)`, never under the 1 %
+  property cap; property work and salvage 1 %; nothing for what is already lost. The actuator and `Boarding.Watch` abort
+  when the risk on the way stays above 1.25 × the cap for 2 s; `FailMemory` then keeps the bot off the task for 30 s.
+- **Layered exact solve** (`ClearingHouse.Layers`): Life, then Ship, then Rest, one Hungarian assignment per layer on
+  what the layers above left; tenure and the churn cap keep stability except for emergencies.
+- **Inputs.** `PathCache` runs vanilla's `PathFinder` with one representative bot per class, its node penalties
+  included (CWP's avoid rules join through `GetNodePenalty`; the stay-inside barrier is skipped while querying);
+  `HullChart.Seconds` turns a route into seconds at walking or running speed. `HazardMap` gives the per-hull risk terms
+  (pressure, drowning, oxygen, fire, radiation, able enemies on our subs and on enemy vessels, our turret lanes).
+  `WorkBoard.Events` re-solves on doors, breaches, flooding, fire, docking, lanes and deaths, and at least every
+  `solvemax` seconds.
+- **Dead letters** (`WorkBoard.DeadLetters`): a timed Life or Ship offer that no bot can take is one red line per
+  (task, reason) a minute; boarding hands share one line, and an unfilled extra hand with a held sibling is not a dead
+  letter.
+- **The actuator** (`Board/Execution`): a granted damage duty (seal, repair, pump) becomes vanilla's own objective;
+  the actuator watches progress, stalls and risk, and a kind that fails repeatedly goes back to the old path for the
+  round (red `[CWP 執行器]` line).
+- **The incident machine** (`Domain/Machines/IncidentMachine`, pure; `Board/Incidents/IncidentBook`): an enemy vessel
+  within `range` is Detected → Assigned/Unstaffed → Working → Contained → Recovered → Closed (cleared, the post-battle phase) →
+  Retired, one key line per change.
+  Gun leases or boarding leases assign it; 20 s with no able turret contain it. `Boarding`, `Extract`, `TurretFirst`,
+  `PostBattle`, `WreckSalvage` and post-battle medicine read its state. Boarding and Extract are board kinds defined
+  once in `BoardKinds.Connect`; their sorties run on the escort, and a release for danger or renewed fire brings the bot
+  home (`Escort.EndBoardSortie`). `Sides.PlaceOf` decides what is an enemy vessel (not the respawn shuttle).
+- **Logging tiers** (`Foundation/Diagnostics/Log*`): Problem, Key, Detail per area; `cwp_log` and `<Logging detail>`
+  open areas; every line goes to the log file in `ModConfigs`.
+- **Settings** (`Foundation/Configuration/Schema.cs`, `UserSettings.cs`): one schema for every section;
+  `ModConfigs/CrewWorkPriorities/settings.xml` overrides the shipped `priorities.xml`; `cwp_config`.
+- **Mod safety** (`Foundation/Safety`): the mod-list diff, unknown items and the save backup, the item ledger of
+  removals and merges.
+- **The Integrations submodule** (`Integrations/<mod>/`): one adapter per mod (Neurotrauma, Enhanced Armaments,
+  HaloWeapons, Deep Sea Warfare, Home & Harbor, Enhanced Immersion, Global Darkness), each a `DataAdapter` or
+  `CodeAdapter` with `Detect`, facts and fixes. A fix is in memory only, for a clear defect against the mod's own
+  declared intent, logged and switchable; one `[CWP 整合]` load line per adapter.
+- **Patches**: 124 → 98 on 94 → 87 vanilla methods (M1/M2 deleted, M3 policy hooks, M4 same-method merges). The replay
+  tool `tools/replay` recomputes recorded solves with the same Domain code.
+
 ## Calls from a lower to an upper layer
 
 Sometimes a lower layer needs something from a feature. It then declares a delegate with a safe default, and
@@ -386,7 +440,11 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
 | what a bot does next, and how important each job is | `Work/Scheduling`, `Work/Priorities` |
 | what a bot carries and wears | `Work/Loadout`, `Logistics/Equipment`, `Logistics/Outfit` |
 | which weapon a bot chooses | `Combat/Armory`; recognising weapons: `Foundation/Items/Weapons.cs` |
-| fire coordination when crewmates fight hand to hand (2.21.3, `<CombatFixes>`) | `Combat/CloseCombat/CloseCombat.Tangle.cs` (decisions), `.StandAside.cs` (the latch, the only Mode writer besides Casualty: lint R15), `.Engage.cs`, `.Flank.cs`, `.Retarget.cs`, `.Rules.cs` (the reason table); roles: `Combat/Roles/CombatRoles*.cs` |
+| fire discipline when crewmates fight hand to hand (`<CombatFixes>`; the 2.21.3 follow, callbacks and flanking were removed in 2.22.2) | `Combat/CloseCombat/CloseCombat.StandAside.cs` (the latch, the only Mode writer besides Casualty: lint R15), `.Rules.cs` (the reason table), `.Gate.cs`, `.GateCache.cs`; roles: `Combat/Roles/CombatRoles*.cs` |
+| the cost model, risk cap and layered solve (2.22.2) | `Domain/Scheduling/Value.cs`, `Risk.cs`, `Weights.cs`, `ClearingHouse.Layers.cs`; cells: `Board/Runtime/WorkBoard.Cells.cs`; why: `Board/Journal/BoardConsole.Why.cs` |
+| paths, risk terms, dead letters (2.22.2) | `Board/Chart/PathCache*.cs`, `HullChart.cs`; `Board/Risk/HazardMap*.cs`; `Board/Runtime/WorkBoard.DeadLetters.cs` |
+| the enemy-vessel incident, boarding, extraction, salvage (2.22.2) | `Domain/Machines/Incident*.cs`, `Board/Incidents/IncidentBook.cs`, `App/Incidents/EnemyVessel*.cs`; `Combat/Boarding`; `Combat/Turrets/TurretFirst.cs`; `Logistics/Salvage` |
+| adapters for other mods (2.22.2) | `Integrations/<mod>/`; facts and fixes listed by `cwp_compat` |
 | the combat loadout and its change back (2.21.3, `<GearFixes>`) | `Logistics/CombatGear` (`.Plan.cs` triggers and planner, `.Trip.cs`, `.Restore.cs`; `.Ports.cs` what it asks of the rest); the contact clock: `Domain/Gear/ContactClock.cs`; the hostile craft: `Combat/Turrets/Gunnery.Craft.cs`; the swap itself: `Logistics/Outfit/Outfit.Swap.cs` (lint R16) |
 | how armour rates for a fight (2.21.3, `<GearFixes rating firstpick>`) | `Logistics/Outfit/Outfit.Threats.cs`, `.Durability.cs`, `.Rating.cs` (one modifier table); the mixes: `Domain/Gear/ThreatMix.cs` |
 | who goes to the turrets, battle stations, boss fights | `Combat/Turrets`; who sits where: `Gunnery.Planner.cs` (the seat assignment, pure), `Gunnery.Lead.cs` (the lead enemy, "can aim"), `Gunnery.Sector.cs` (the watch's turret, the second gunner), `Gunnery.Plan.cs` (battle stations), `Gunnery.Fight.cs` (`Move`) |
@@ -425,7 +483,6 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
 | the CPR runner | `Medical/FirstAid/Resuscitation.Fetch.cs` (the plan), `Teamwork/Assistance/Teamwork.LifeSaver.cs` (the run with the board off) |
 | turret, watch, helm, standby and suit leases | `Combat/Turrets/Gunnery.Board.cs`, `Gunnery.Leases.cs`; `Navigation/Helm/HelmWatch.Board.cs`; `Logistics/DivingGear/DivingGear.Board.cs` |
 | the reactor warden (rods to 0) | `DamageControl/Reactor/ReactorFuel.Warden*.cs` (spec, plan, staging, tick, giving up, log), `AIObjectiveFuelWatch.cs`; the arithmetic: `Domain/Fuel/FuelClock.cs` |
-| far fire | `Combat/Turrets/TurretReach*.cs` (reach, flag, trigger, settings) |
 | turret firing lanes: crew out of a manned turret's lane, the shot held while crew is in it (2.22.0.2, `<CombatFixes muzzlelanes playerguard turretlane lanerescue>`) | `Combat/Turrets/FiringLanes.cs` (the lanes, the path penalty), `.Guard.cs` (the `TryLaunch` hold), `.Crew.cs` (moving out, rescue waits); limb capsules and blast radius: `Combat/CloseCombat/CloseCombat.Shapes.cs` |
 | safe scrap | `Logistics/Empties/Empties.Safe.cs` |
 | station tanks going home | `Logistics/Empties/Empties.Back.cs` (back trips), `Logistics/Departure/Departure.Home.cs` (taking the sub's tanks along), `Crew/HomeScope/HomeScope.Origin.cs` (the saved tags) |

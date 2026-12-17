@@ -9,8 +9,9 @@ namespace CrewWorkPriorities
     /// priority; Harmony ran them in registration order (inspect.ps1 registry order of the base: StayInside, FiringLanes,
     /// OutsideEdges, SuitRun, SelfRescue), and so does this, each body on the same <c>ref</c> result in turn (a null, "no
     /// way", stays null: every body returns at once on it). Each keeps its own try and switch. While the path cache asks
-    /// (<see cref="PathCache.Querying"/>) the bodies keep no memory and write no line (StayInside's refusal note is the
-    /// only one that did).
+    /// (<see cref="PathCache.Querying"/>) the bodies keep no memory and write no line, and StayInside's body steps aside
+    /// altogether (2.22.2 review fix: its hold is per bot and the cached route must not depend on whether the representative
+    /// happens to be held).
     /// </summary>
     internal static partial class SuitRun
     {

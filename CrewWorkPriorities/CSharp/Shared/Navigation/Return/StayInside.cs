@@ -231,12 +231,14 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// IndoorsSteeringManager.GetNodePenalty: a held bot inside a room may not take a step onto a node outside the hull
-        /// (no way there: the go-to finds an inside way or none). A bot already out is never held back this way.
-        /// 2.22.2 M4: called by SuitRun.PathCostPostfix (first).
+        /// (no way there: the go-to finds an inside way or none). A bot already out is never held back this way. Not while the
+        /// path cache asks (PathCache.Querying: nothing refused, nothing remembered). 2.22.2 M4: called by SuitRun.PathCostPostfix (first).
         /// </summary>
         internal static void NodePenaltyPostfix(IndoorsSteeringManager __instance, PathNode nextNode, ref float? __result)
         {
-            if (!__result.HasValue || held.Count == 0) { return; }
+            // 2.22.2 review fix: the path cache asks for the physical route (its representative may be held right now); who
+            // may take an outside leg is decided per bot (HazardMap's BarredOutside, Boarding.Way's C21 rule) and here at walk time.
+            if (!__result.HasValue || held.Count == 0 || PathCache.Querying) { return; }
             try
             {
                 var waypoint = nextNode?.Waypoint;
@@ -244,8 +246,7 @@ namespace CrewWorkPriorities
                 var c = __instance.character;
                 if (c == null || c.CurrentHull == null || !held.Contains(c)) { return; }
                 __result = null;
-                // 2.22.2 (ADDENDUM §13 C2): nothing remembered while the path cache asks (PathCache.Querying).
-                if (!PathCache.Querying && refused.Count < 64) { refused.Add(c); }
+                if (refused.Count < 64) { refused.Add(c); }
             }
             catch (Exception e) { ModLog.Error("StayInside.NodePenalty", e); }
         }

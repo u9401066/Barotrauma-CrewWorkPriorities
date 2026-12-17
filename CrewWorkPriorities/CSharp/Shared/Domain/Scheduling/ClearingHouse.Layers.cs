@@ -112,11 +112,22 @@ namespace CrewWorkPriorities
             w ??= Weights.Default;
             into.Clear();
             var gains = new List<float>();
+            // The offer's best feasible arrival: the shared baseline of "H later" (2.22.2 review fix, see Value.Cell).
+            float bestTau = float.PositiveInfinity;
             for (int i = 0; i < appraisals.Count; i++)
             {
                 var cell = Value.Cell(offer, stake, appraisals[i], w, 0f, 0f, lost);
                 into.Add(cell);
-                if (cell.Block == null && !float.IsNegativeInfinity(cell.Total)) { gains.Add(cell.Gain); }
+                if (cell.Block == null && !float.IsNegativeInfinity(cell.Total)) { bestTau = Math.Min(bestTau, Math.Max(0f, appraisals[i].Seconds)); }
+            }
+            if (stake.Layer != Layer.Rest && !float.IsInfinity(bestTau))
+            {
+                for (int i = 0; i < appraisals.Count; i++)
+                {
+                    if (into[i].Block != null) { continue; }
+                    into[i] = Value.Cell(offer, stake, appraisals[i], w, 0f, 0f, lost, bestTau);
+                    if (!float.IsNegativeInfinity(into[i].Total)) { gains.Add(into[i].Gain); }
+                }
             }
             var layer = LayerOf(stake, gains, w);
             if (layer == stake.Layer) { return layer; }

@@ -46,9 +46,11 @@ namespace CrewWorkPriorities
         public double ClearSince;
         /// <summary>Since when nobody of ours down on it and no dead letter.</summary>
         public double SteadySince;
+        /// <summary>2.22.2 review fix: since when no turret on it is able to fire (Detected and Unstaffed read it).</summary>
+        public double SilentSince;
 
         /// <summary>A memory with nothing held yet.</summary>
-        public static IncidentMemory Fresh => new IncidentMemory { ClearSince = double.NaN, SteadySince = double.NaN };
+        public static IncidentMemory Fresh => new IncidentMemory { ClearSince = double.NaN, SteadySince = double.NaN, SilentSince = double.NaN };
     }
 
     /// <summary>The incident's event from its signals (ADDENDUM §19.3): the rules the book applies every second, pure.</summary>
@@ -58,6 +60,11 @@ namespace CrewWorkPriorities
         public const float ClearFor = 30f;
         /// <summary>Seconds of ours steady before contained becomes recovered.</summary>
         public const float SteadyFor = 20f;
+        /// <summary>
+        /// 2.22.2 review fix: seconds a detected vessel has no turret able to fire before it counts as contained (its turrets
+        /// silent or unmanned: a player may board it, and the boarding party is offered from Contained on). APPROX A11.
+        /// </summary>
+        public const float SilentFor = 20f;
 
         /// <summary>
         /// The event of this second for a run in <paramref name="state"/> with <paramref name="s"/> (null: none), keeping the
@@ -69,6 +76,8 @@ namespace CrewWorkPriorities
             bool steady = !s.CrewDown && !s.DeadLetter;
             memory.ClearSince = clear ? (double.IsNaN(memory.ClearSince) ? now : memory.ClearSince) : double.NaN;
             memory.SteadySince = steady ? (double.IsNaN(memory.SteadySince) ? now : memory.SteadySince) : double.NaN;
+            bool silent = s.TurretsAble == 0;
+            memory.SilentSince = silent ? (double.IsNaN(memory.SilentSince) ? now : memory.SilentSince) : double.NaN;
             if (state == IncidentState.Retired) { return null; }
             if (!s.Present) { return IncidentEvent.Vanished; }
             bool relapse = s.TurretsAble > 0 && s.Fighting;
@@ -77,7 +86,9 @@ namespace CrewWorkPriorities
                 case IncidentState.Detected:
                 case IncidentState.Unstaffed:
                     if (relapse) { return IncidentEvent.Relapse; }
-                    return s.Assigned ? IncidentEvent.Assign : null;
+                    if (s.Assigned) { return IncidentEvent.Assign; }
+                    // 2.22.2 review fix: nobody assigned, but its turrets silent or unmanned for SilentFor → Contained.
+                    return Held(memory.SilentSince, now, SilentFor) ? IncidentEvent.Silence : null;
                 case IncidentState.Assigned:
                     if (s.Fighting) { return IncidentEvent.Engage; }
                     return s.TurretsAble == 0 ? IncidentEvent.Silence : null;

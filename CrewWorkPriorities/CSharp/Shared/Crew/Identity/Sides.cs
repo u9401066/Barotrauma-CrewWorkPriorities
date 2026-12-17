@@ -81,7 +81,7 @@ namespace CrewWorkPriorities
         /// <summary>
         /// Where a room of this sub is: a home sub (HomeScope) → Home, our station → Station; then by the sub's vanilla type
         /// (SubmarineInfo.Type, ds_all.cs 163455 @ v1.15.40.0): an outpost or outpost module → Outpost, a wreck → Wreck, a
-        /// ruin → Ruin, a beacon → OtherVessel; then a hostile team → EnemyVessel (<see cref="IsEnemyVessel"/>); else
+        /// ruin → Ruin, a beacon or the respawn shuttle → OtherVessel; then a hostile team → EnemyVessel (<see cref="IsEnemyVessel"/>); else
         /// OtherVessel. No sub (a level wall's cave) → Water.
         /// </summary>
         public static Place PlaceOf(Submarine sub)
@@ -100,6 +100,10 @@ namespace CrewWorkPriorities
                 case SubmarineType.Ruin: return Place.Ruin;
                 case SubmarineType.BeaconStation: return Place.OtherVessel;
             }
+            // 2.22.2 review fix (Ref R18): vanilla's multiplayer respawn shuttle keeps TeamID None (it is created with
+            // new Submarine(shuttleInfo, true) and never given a team, Barotrauma/BarotraumaShared/SharedSource/Networking/
+            // RespawnManager.cs:138 @ v1.15.40.0): it is ours, never an enemy vessel.
+            if (sub.IsRespawnShuttle) { return Place.OtherVessel; }
             return HostileTeam(sub.TeamID) ? Place.EnemyVessel : Place.OtherVessel;
         }
 

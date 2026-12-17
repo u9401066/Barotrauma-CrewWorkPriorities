@@ -115,7 +115,8 @@ namespace CrewWorkPriorities
             // §4.4's hard rule (C21): an outside leg while StayInside's window is open, unless the vessel is Contained or later.
             if (wet && StayInside.Holds != null && !StayInside.BoardSortieMayGo(target)) { return "禁止出艙：敵船開火中"; }
             var hull = target.CurrentHull ?? target.AnimController?.CurrentHull;
-            float walk = hull != null ? HullChart.Seconds(bot, hull) : HullChart.Seconds(bot.WorldPosition, target.WorldPosition, bot.IsProtectedFromPressure);
+            // 2.22.2 review fix (A7): a Life offer, so the running speed, as the board's shared appraisal.
+            float walk = hull != null ? HullChart.Seconds(bot, hull, running: true, out _) : HullChart.Seconds(bot.WorldPosition, target.WorldPosition, bot.IsProtectedFromPressure);
             if (float.IsInfinity(walk) || float.IsNaN(walk)) { return "走不到"; }
             seconds = walk + (wet && !bot.IsProtectedFromPressure ? SuitUpSeconds : 0f);
             return null;
@@ -134,7 +135,9 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static Appraisal Appraised(Character bot, in WorkOffer offer, float seconds, float workSeconds)
         {
-            var parts = HazardMap.Route(bot, offer.SiteHull, workSeconds);
+            // Running (A7). The hard rules' block is not read here: Way applies StayInside's rule itself (C21), and a crushing
+            // room's pressure term alone is over every cap.
+            var parts = HazardMap.Appraise(bot, offer.SiteHull, workSeconds, running: true, fireWork: false, out _);
             float risk = Combined(parts);
             if (!Risk.WithinCap(WorkClass.Life, risk, offer.Stake.Lives * offer.Stake.Q, Weights.Default, out string why)) { return Appraisal.Blocked(why ?? "自身風險太高"); }
             return new Appraisal(seconds, false, risk, parts, 0f, 0f);
@@ -182,7 +185,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Ended: the sortie ends (at home), or stays as the crew's own escort when the bot is already over there.</summary>
-        private static void Ended(BoardLease lease, LeaseEnd end, string why) => Escort.EndBoardSortie(lease?.Bot, lease?.Objective, why);
+        private static void Ended(BoardLease lease, LeaseEnd end, string why) => Escort.EndBoardSortie(lease?.Bot, lease?.Objective, why, Boarding.Retreats(why));
 
         /// <summary>"Tera Meza 步槍、Margeret Severance" (up to 3 able hostiles aboard, each with the weapon in hand).</summary>
         internal static string HostileNames(int vessel)

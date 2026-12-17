@@ -26,7 +26,7 @@ namespace CrewWorkPriorities
             public readonly float Oxygen;
             /// <summary>Lethal pressure in it (Hull.LethalPressure above 0).</summary>
             public readonly bool Lethal;
-            /// <summary>Known hostiles in it (WorldState.Intruders).</summary>
+            /// <summary>Known hostiles in it (WorldState.Intruders; on an enemy vessel its able hostiles).</summary>
             public readonly int Hostiles;
 
             /// <summary>Facts.</summary>
@@ -99,6 +99,13 @@ namespace CrewWorkPriorities
             foreach (var h in WorldState.Intruders)
             {
                 if (h?.CurrentHull is Hull hull && !h.IsDead && !h.IsIncapacitated) { hostiles[hull.ID] = hostiles.TryGetValue(hull.ID, out int n) ? n + 1 : 1; }
+            }
+            // 2.22.2 review fix: the able hostiles aboard an enemy vessel count too (WorldState.Intruders only knows our sub and
+            // station), so boarding and extraction see the fight they walk into. Server truth, APPROX A12 (as Sides.AbleHostile).
+            foreach (var c in Character.CharacterList)
+            {
+                if (c?.CurrentHull is not Hull hull || !Sides.AbleHostile(c) || !Sides.IsEnemyVessel(hull.Submarine)) { continue; }
+                hostiles[hull.ID] = hostiles.TryGetValue(hull.ID, out int n) ? n + 1 : 1;
             }
             Crew();
         }

@@ -100,7 +100,7 @@ Used by: App, App/Outcomes, Crew/Ledger, Dev, Logistics/Departure, Logistics/Har
 | `CasualtyState` | Where a badly hurt bot is in its retreat (2.22 design §3.3). |  |
 | `IncidentEvent` | What happens to an incident, as `IncidentRules.Next` derives it from the signals every second. |  |
 | `IncidentKind` | What an incident is about (2.22.2: decisive for the enemy vessel only; Breach and Fire come in 2.22.4). |  |
-| `IncidentMachine` | 事故狀態機 (ADDENDUM §19.1): the incident's states with their timeouts and transitions, as data (`MachineSpec{S, E}`). Detected 20 s → Unstaffed, Unstaffed 300 s → Detected, Assigned 60 s → Detected; Working, Contained and Recovered are resting (their exits are signals); Closed lasts the salvage time and then retires. |  |
+| `IncidentMachine` | 事故狀態機 (ADDENDUM §19.1): the incident's states with their timeouts and transitions, as data (`MachineSpec{S, E}`). Detected 20 s → Unstaffed, Unstaffed 300 s → Detected, Assigned 60 s → Detected; Working, Contained and Recovered are resting (their exits are signals); Closed lasts the salvage time and then retires. 2.22.2 review fix: Detected and Unstaffed also go to Contained on Silence (no turret able to fire for SilentFor). |  |
 | `IncidentMemory` | What a run of the incident rules remembers between seconds (since when each sustained condition holds; NaN: not now). |  |
 | `IncidentRules` | The incident's event from its signals (ADDENDUM §19.3): the rules the book applies every second, pure. |  |
 | `IncidentSignals` | One second's signals of one incident (ADDENDUM §19.3), read by its source on the game's side (K3). "Able" counts are the server's truth (APPROX A11, A12). |  |
@@ -532,7 +532,7 @@ Used by: App, App/Incidents, Combat/Boarding, Dev, Logistics/Salvage, Medical/Su
 | Class | What it does | Registers |
 |---|---|---|
 | `BoardJob` | One feature job on the board (2.22.2 §3.4): the offer (kind Job, Sub = the ErrandSource), how each bot appraises it (a bundle: to the pickup, then to the site), how a grant is carried out, whether it is still wanted, and its end. |  |
-| `BoardJobs` | The generic job adapter (2.22.2 §3.4): features publish BoardJobs; the board solves them (kind Job, Solver Board); the actuator runs them. A job is republished every second while it is `BoardJob.Wanted` (its sources run from the actuator's watch, `Tick`) and withdrawn (resolved Gone) when it no longer is or isn't republished. \<BoardFixes jobs="false"> (or the kind off in \<Board kinds>): nothing is published, the owners pick as in 2.22.1. |  |
+| `BoardJobs` | The generic job adapter (2.22.2 §3.4): features publish BoardJobs; the board solves them (kind Job, Solver Board); the actuator runs them. A job is republished every second while it is `BoardJob.Wanted` (its sources run from the actuator's watch, `Tick`) and withdrawn (resolved Gone) when it no longer is, or when it isn't republished and no live lease carries it out. \<BoardFixes jobs="false"> (or the kind off in \<Board kinds>): nothing is published, the owners pick as in 2.22.1. |  |
 
 Uses: Board/Chart, Board/Execution, Board/Feed, Board/Leases, Board/Runtime, Domain/Scheduling, Foundation/Configuration, Foundation/Diagnostics
 

@@ -28,12 +28,13 @@ rework of how NPC crewmates see, decide and act. The name stayed.
 | Area | What the crew does |
 | --- | --- |
 | **Work** | Each job (or a single character) has its own list of work in order of importance. When nobody is left for something, others step in, so the reactor, repairs and first aid are always covered. Bots keep themselves stocked and switch to better gear they find aboard. |
-| **Work board** | Features publish their work on one board, and each task goes to one bot as a lease that is watched: a bot that stops doing it is replaced after a few seconds, and every hand-over is logged (`cwp_board`). Players count as hands but are never assigned: bots leave your seat alone, and damage control sends one less to the breach you weld. On a small crew, the nearest bot says on the radio what can't be covered. |
+| **Work board** | Features publish their work on one board, and each task goes to one bot as a lease that is watched: a bot that stops doing it is replaced after a few seconds, and every hand-over is logged (`cwp_board`). Players count as hands but are never assigned: bots leave your seat alone, and damage control sends one less to the breach you weld. On a small crew, the nearest bot says on the radio what can't be covered. Since 2.22.2 the board is the one entry for crew work and prices it in lives: what going now saves over going a little later, minus the risk to whoever goes, the post left, stock and time; Life work first, then the ship, then the rest, each solved exactly, every life weighing the same (player = bot). A rescuer risks at most 20 % (property 1 %) and backs out when it gets worse; a timed task nobody can reach in time is named in red with its reason, and `cwp_board why` explains any choice (`<BoardFixes>`; the numbers are estimates). |
 | **Personality** | Each bot's vanilla personality trait shapes who volunteers, who refuses, who asks for cover and how they answer your orders. A life, a player or a chore can never be refused, and your orders are always obeyed and answered. |
 | **Awareness** | Bots only react to what the crew saw, heard, was told over the radio, learned from an alarm or noticed through skill. They no longer know everything. |
-| **Combat** | Someone keeps watch at a turret while under way. Before monsters are in range, the crew goes to battle stations and reports their direction. Against bosses, every turret is manned, and everyone puts on a suit before it hits. The watch moves to a turret that can aim at the threat, battle stations seat every gunner in one plan, and others bring ammo. Gunners fire at a hostile closing in beyond 35 m, up to the round's reach, never with crew in the line. Weapons are chosen by the ammo available, everyone keeps a sidearm, and weapons are handed out when the sub is boarded, even from locked cabinets. Bots handle husks carefully and avoid hitting crewmates at close range: when a crewmate wrestles a boarder, shooters hold fire, keep their distance, help hand to hand from the far side, go round to another door or take another intruder, and non-combat bots step out of the way (`<CombatFixes>`). They also cheer kills and say from how far away. |
-| **Damage control** | Leaks and repairs start with the most important rooms. Flooding rooms are closed off. Only as many bots fight a fire as needed, and they refill the brackets afterwards. One bot is in charge of the reactor and uses leftover fuel rods up before taking a new one; on a reactor that can only swap one for one, a warden stays near and swaps at about 1 s left, so every rod burns to 0. Foam grenades go to clusters of breaches. When water comes in, everyone puts on diving gear, and puts it away again afterwards. A sub already too heavy and sinking gets its ballast breaches sealed too, and a worn or broken oxygen generator during an air countdown starts damage control (`<ShipFixes>`, 2.22.0). |
-| **First aid** | The crew works out how long each patient has left and treats the most urgent first. Medics reach patients behind the line. Badly wounded bots pull back to a medic instead of fighting on. Passengers, mission survivors and your station's people are patients like the crew. Someone in cardiac arrest gets CPR and life-savers where they lie, and a lone rescuer keeps up CPR while a crewmate brings the adrenaline. Bots help each other with masks, oxygen and jammed doors, rescue people who are down outside, and watch for painkiller overdoses. |
+| **Combat** | Someone keeps watch at a turret while under way. Before monsters are in range, the crew goes to battle stations and reports their direction. Against bosses, every turret is manned, and everyone puts on a suit before it hits. The watch moves to a turret that can aim at the threat, battle stations seat every gunner in one plan, and others bring ammo. Gunners never fire with crew in the line. Weapons are chosen by the ammo available, everyone keeps a sidearm, and weapons are handed out when the sub is boarded, even from locked cabinets. Bots handle husks carefully and avoid hitting crewmates at close range: when a crewmate wrestles a boarder, shooters hold fire and non-combat bots step out of the way (`<CombatFixes>`). They also cheer kills and say from how far away. |
+| **Enemy submarines** | An enemy sub nearby is one tracked incident (2.22.2): detected, fighting, contained, cleared, each step in F3. Gunners take the turret that is firing first. When you are aboard it with enemies left, two armed bots board with you; someone of ours down over there is dragged home; when it is cleared, a post-battle checklist (breaches, pumps, treatment, ammo, armour back) and, if you turn it on, salvage of its weapons, ammo, medicine, suits and valuables (`<IncidentFixes>`, salvage off by default). |
+| **Damage control** | Leaks and repairs start with the most important rooms. Flooding rooms are closed off. Only as many bots fight a fire as needed, and they refill the brackets afterwards. One bot is in charge of the reactor and uses leftover fuel rods up before taking a new one; on a reactor that can only swap one for one, a warden stays near and swaps at about 1 s left, so every rod burns to 0. Foam grenades go to clusters of breaches. When water comes in, everyone puts on diving gear, and puts it away again afterwards. A sub already too heavy and sinking gets its ballast breaches sealed too, and a worn or broken oxygen generator during an air countdown starts damage control (`<ShipFixes>`, 2.22.0). Since 2.22.2 the work board chooses who seals, repairs and pumps, and the bot runs vanilla's own objective (`<BoardFixes damageboard>`, `<ActuatorFixes>`). |
+| **First aid** | The crew works out how long each patient has left and treats the most urgent first. Medics reach patients behind the line. Badly wounded bots pull back to a medic instead of fighting on. Passengers, mission survivors and your station's people are patients like the crew. Someone in cardiac arrest gets CPR and life-savers where they lie, and a lone rescuer keeps up CPR while a crewmate brings the adrenaline. Bots help each other with masks, oxygen and jammed doors, rescue people who are down outside, and watch for painkiller overdoses. Since 2.22.2 the medic says why a remedy is missing, borrows a crewmate's dose for itself too, only picks remedies whose effects really lower the affliction, and restocks medicine once a fight is contained (`<CareFixes>`). |
 | **Outside** | Guards, medics and helpers can come with you. They suit up, follow, keep formation, fight, treat, mine, collect things and carry lights. Others haul things home or go mining by themselves. Everyone finds the way back, even out of caves. |
 | **Exploring** | Take several escorts into wrecks, ruins and beacon stations. They follow where vanilla has no path, avoid fire, gas, traps and deadly pressure, and watch everyone's air. They cut welded doors open if no drier room would flood, and treat or drag out anyone who goes down. |
 | **Teamwork** | Skilled bots take over difficult jobs. Others bring supplies (welding fuel, oxygen, medicine for the medic, ammo for an empty gun), carry the wounded to the medic, clear the way for someone who's stuck, and lend tools or weapons that aren't in any cabinet. Away from the sub, you're told when something goes wrong aboard, including how long the air lasts and which room is about to reach lethal pressure (2.22.0). |
@@ -92,6 +93,14 @@ Everything is in `priorities.xml`: what each job does, carries, wears and fights
 and full notes (in Traditional Chinese). Changes apply a few seconds after you save. The console reports typos, such as
 unknown elements and attributes.
 
+**Your own changes (2.22.2):** put them in `ModConfigs/CrewWorkPriorities/settings.xml` (same elements and attributes;
+only what differs). It overrides the shipped `priorities.xml` and survives mod updates. `cwp_config set
+<section>.<attribute> <value>` writes it for you, and `cwp_config import <your edited priorities.xml>` moves the
+differences of an old edited copy over.
+
+**A quieter console (2.22.2):** only problems and key lines print; `cwp_log <area> detail` (or `<Logging
+detail="board,damage">`) opens an area's detail lines. Every line is still written to `ModConfigs/CrewWorkPriorities/logs`.
+
 **Turning a feature off** (most have `enabled`; for the rest, see the notes):
 
 ```xml
@@ -131,7 +140,12 @@ of replacing them. For a job from a mod, add a `<Job>` line. If CWP gets a modde
 | --- | --- |
 | `cwp_status` | What each bot is doing and will do next, what it's carrying, jobs nobody covers, whether every feature is working, and the audit of this round (2.21.3) |
 | `cwp_board` | The work board: open tasks, who holds what, what can't be covered. `who` (each member: trait, stress, now, next), `why <name>` (with why each lease ended), `log [n]`, `check` (the 2.21 checks in your round, read-only; also run once about 60 s into each round and again at its end), `on`/`off`/`shadow [kind]` and `legacy` (back to 2.20.7, this round only), `minds` (strength and what personality cost this round), `minds <0..1>`, `trait <name> <trait>`, `dump` |
-| `cwp_compat` | Which other mods (C# and Lua) change the same game methods |
+| `cwp_compat` | Which other mods (C# and Lua) change the same game methods; since 2.22.2 also vanilla originals another mod skipped, and each installed mod adapter's fixes and open items |
+| `cwp_board why <bot \| task>` | 2.22.2: why a bot does what it does, or why nobody does a task: the lives gained, what is subtracted, the runner-up (estimated terms say so); `cwp_board record on\|off` writes each solve for the replay tool |
+| `cwp_log` | 2.22.2: which console areas print detail; `cwp_log <area\|all> key\|detail\|off` |
+| `cwp_config` | 2.22.2: your `ModConfigs` settings file; `get`, `set`, `reset <section>.<attribute>`, `schema`, `import <file>` |
+| `cwp_items` | 2.22.2: `removed [n]` what CWP deconstructed or merged; `unknown` items in the save from mods that aren't loaded |
+| `cwp_med` | 2.22.2: each medicine aboard, where it is and why it can't be used (`cwp_med stock <affliction\|item>`) |
 | `cwp_medical` | What CWP knows about every affliction (vanilla and mods): what treats it, where that knowledge comes from, and what it can't treat yet. The full list goes to `medical.txt`. Treatments that a mod keeps in its code (Neurotrauma's casts, surgery…) are added in `medical.xml`. |
 | `cwp_medreport` | The crew's health right now: what each patient has, what the medic will use or what medicine is missing and how to get it (also said on the radio) |
 | `cwp_matrix` | The ship's capability matrix (2.22.0): 14 domains × prepare, detect, respond, recover, report, each cell covered, partly, vanilla only, missing or off; `cwp_matrix <domain or number>` prints a row's reasons |
@@ -164,7 +178,7 @@ for mod authors, and how to find out why an item isn't used (`cwp_meditems`, `cw
 
 ## How it works
 
-CWP is a C# plugin that LuaCs compiles when the game starts. It patches 94 vanilla methods (124 patches) with
+CWP is a C# plugin that LuaCs compiles when the game starts. It patches 87 vanilla methods (98 patches; 124 before 2.22.2) with
 [Harmony](https://harmony.pardeike.net/). Whenever vanilla ranks a bot's jobs again, each feature gets a turn:
 
 ```text
@@ -176,7 +190,9 @@ vanilla ranks a bot's jobs
 ```
 
 Since 2.21.0 the work board decides who does what: every second it looks at the roster (who is free, players seen at
-work), the open tasks and the leases, and writes each decision in a journal (`cwp_board log`).
+work), the open tasks and the leases, and writes each decision in a journal (`cwp_board log`). Since 2.22.2 it prices
+each (bot, task) in expected lives, solves the Life, ship and other layers in that order, re-solves when something
+happens aboard, and hands damage-control duties and some jobs to vanilla's own objectives through its actuator.
 
 Features are isolated, so an error in one doesn't stop the others. If a method is missing in your version of the game, only
 the part that needs it is switched off, and `cwp_status` lists it. In tests with no players connected, CWP used about
@@ -192,14 +208,16 @@ Details: [ARCHITECTURE](docs/ARCHITECTURE.md).
   run for every version. The [latest results](docs/TESTING.md#reference-values) include how often each was run.
 - **In play:** mostly in a hosted campaign with about 70 mods. Player reports have led to many of the fixes.
 - **In your own round (2.21.0):** `cwp_board check` runs the read-only checks of the work board, the personalities, the
-  reactor warden, far fire and the rest on your crew, sub and mods, and prints only failures and one summary line. It
+  reactor warden and the rest on your crew, sub and mods, and prints only failures and one summary line. It
   also runs once by itself about 60 s into each round. Since 2.21.3 every round also ends with a short report
   (`[CWP 回合]` lines and one `[CWP RESULT]` line) and prints `[CWP 稽核]` lines when something goes wrong, each naming
   the mechanism that acted: paste those when you report a round ([how to read them](docs/TESTING.md#the-round-report-and-the-audit-2213)).
   2.22.0 adds the capability matrix and the invariant monitors (`[CWP 稽核]【不變式】`, `inv=` in `[CWP RESULT]`).
   2.22.1 adds the home port's monitors (I6, I9 to I12) and four check groups (母港, 玩家要求, 庫存目標, 哨站).
-  2.21.3 ran once on a test server; 2.21.0, 2.21.3, 2.22.0 and 2.22.1 have **not** been run in a played round, and
-  2.22.0 and 2.22.1 only through the offline checks.
+  2.22.2 adds four more (工作板經濟, 執行器與戰後, 敵我、補丁與敵船, 紀錄、設定與相容), the red dead letters and the
+  `[CWP 稽核]` flooding-miss line.
+  2.21.3 ran once on a test server; 2.21.0, 2.21.3, 2.22.0, 2.22.1 and 2.22.2 have **not** been run in a played round,
+  and 2.22.0, 2.22.1 and 2.22.2 only through the offline checks.
 - **Not tested:** hostile outposts, Thalamus and automatic turrets, and exploring with real players. For anything else, see
   [COMPATIBILITY](docs/COMPATIBILITY.md#not-tested--limits).
 

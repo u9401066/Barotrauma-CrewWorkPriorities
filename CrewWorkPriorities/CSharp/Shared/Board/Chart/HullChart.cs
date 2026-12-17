@@ -90,13 +90,22 @@ namespace CrewWorkPriorities
         /// for it). 2.22.2 (&lt;BoardFixes paths&gt;): vanilla's own route when the path cache knows it (walking speed), the
         /// graph's model until then (APPROX A10).
         /// </summary>
-        public static float Seconds(Character who, Hull to)
+        public static float Seconds(Character who, Hull to) => Seconds(who, to, running: false, out _);
+
+        /// <summary>
+        /// <see cref="Seconds(Character, Hull)"/> at the bot's running speed when <paramref name="running"/> (2.22.2 review fix,
+        /// APPROX A7: the board's Life and Ship appraisals run, as the shared appraisal of WorkBoard.Cells does).
+        /// <paramref name="exact"/>: the path cache answered (vanilla's route), not the graph's model.
+        /// </summary>
+        public static float Seconds(Character who, Hull to, bool running, out bool exact)
         {
+            exact = false;
             if (who == null || to == null) { return float.PositiveInfinity; }
             var from = who.CurrentHull;
             bool suited = who.IsProtectedFromPressure;
-            float s = Fixes.Paths.On ? PathCache.Seconds(who, to.ID, running: false) : float.NaN;
+            float s = Fixes.Paths.On ? PathCache.Seconds(who, to.ID, running) : float.NaN;
             if (float.IsNaN(s)) { s = Query(from, who.WorldPosition, to, to.WorldPosition, suited); }
+            else { exact = true; }
             return suited ? s : s + HostileCost(from, to);
         }
 

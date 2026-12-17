@@ -30,7 +30,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static void PublishJobs(double now)
         {
-            if (!OnBoard || !WorldState.Holds(Cond.Peace) || WorldState.Boarded || DamageControl.Active) { return; }
+            if (!OnBoard || !Quiet()) { return; }
             float bonus = PostBattle.Points();
             foreach (var kind in kinds)
             {
@@ -48,13 +48,16 @@ namespace CrewWorkPriorities
                         Offer = offer,
                         Appraise = (bot, o) => AppraiseSwap(bot, k, l),
                         Act = lease => ActSwap(lease, k, l),
-                        Wanted = () => OnBoard && !l.Item.Removed && NeedySlot(l) >= 0,
+                        Wanted = () => OnBoard && Quiet() && !l.Item.Removed && NeedySlot(l) >= 0,
                         Ended = (lease, end, why) => SwapEnded(lease, l, end, why),
                         Group = LoadGroup,
                     });
                 }
             }
         }
+
+        /// <summary>The keeper's peace gate: no battle, no boarders, no damage control (a swap under way stops when it closes, as on the base).</summary>
+        private static bool Quiet() => WorldState.Holds(Cond.Peace) && !WorldState.Boarded && !DamageControl.Active;
 
         /// <summary>The post-battle checklist's "裝填 d": loaders with a spent or empty slot now.</summary>
         internal static int NeedyLoaders()
@@ -105,12 +108,28 @@ namespace CrewWorkPriorities
         private static Appraisal AppraiseSwap(Character bot, Kind kind, ItemContainer loader)
         {
             if (!WorldState.IsAboard(bot, Submarine.MainSub)) { return Appraisal.Blocked("不在船上"); }
-            var box = Spare(kind, loader, bot);
+            // 2.22.2 review fix: the bot already on this swap appraises the box its grant reserved (Spare skips reserved boxes).
+            var box = Reserved(bot, loader) ?? Spare(kind, loader, bot);
             if (box == null) { return Appraisal.Blocked("沒有可換的滿箱"); }
+            if (box.IsOwnedBy(bot))
+            {
+                float carry = loader.Item.CurrentHull is Hull target ? HullChart.Seconds(bot, target) : float.NaN;
+                return float.IsNaN(carry) || float.IsInfinity(carry) ? Appraisal.Blocked("走不到") : new Appraisal(carry, false, 0f, default, 0f, 0f, pickup: box.ID);
+            }
             float toBox = box.CurrentHull is Hull boxHull ? HullChart.Seconds(bot, boxHull) : float.NaN;
             float toLoader = box.CurrentHull is Hull from && loader.Item.CurrentHull is Hull to ? HullChart.Seconds(from, to) : float.NaN;
             if (float.IsNaN(toBox) || float.IsNaN(toLoader) || float.IsInfinity(toBox + toLoader)) { return Appraisal.Blocked("走不到"); }
             return new Appraisal(toBox + toLoader, false, 0f, default, 0f, 0f, pickup: box.ID);
+        }
+
+        /// <summary>The box a live swap lease of <paramref name="bot"/> on this loader reserved (null: none).</summary>
+        private static Item Reserved(Character bot, ItemContainer loader)
+        {
+            foreach (var pair in picked)
+            {
+                if (pair.Key.Bot == bot && pair.Key.Key.Target == loader.Item.ID && !pair.Value.Removed) { return pair.Value; }
+            }
+            return null;
         }
 
         /// <summary>The grant: the bot's spare, reserved now, carried into the loader by StockMove (the spent box taken out first, as Swap did).</summary>

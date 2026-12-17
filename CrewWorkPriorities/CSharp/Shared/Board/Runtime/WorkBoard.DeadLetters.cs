@@ -30,6 +30,8 @@ namespace CrewWorkPriorities
             public float Clock;
             /// <summary>Since when it has been open.</summary>
             public double Since;
+            /// <summary>2.22.2 review fix: the task's room id (0: none), so a dead letter aboard our sub can be told apart.</summary>
+            public int Site;
         }
 
         /// <summary>The open dead letters by key.</summary>
@@ -54,6 +56,37 @@ namespace CrewWorkPriorities
 
         /// <summary>A Life or Ship dead letter is open now (&lt;BoardFixes deadletter&gt; off: none, as the base).</summary>
         internal static bool DeadLetterOpen() => Fixes.DeadLetter.On && deadLetters.Count > 0;
+
+        /// <summary>
+        /// 2.22.2 review fix (§19.3 Recovered: "no Life/Ship dead letter aboard our sub"): a dead letter is open whose task is
+        /// in a room of a crew sub (the enemy vessel's own boarding or extraction letters don't hold its incident back).
+        /// </summary>
+        internal static bool DeadLetterAboard()
+        {
+            if (!Fixes.DeadLetter.On) { return false; }
+            foreach (var d in deadLetters.Values)
+            {
+                if (Leases.HullOf(d.Site) is Hull hull && WorldState.IsCrewSub(hull.Submarine)) { return true; }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// 2.22.2 review fix: an extra place of a team (a Boarding key's hand above 1) while another place of the same team is
+        /// held is short-handed, not a dead letter: the work is being done. (Only Boarding keys a team by Sub, see WorkKey.)
+        /// </summary>
+        private static bool TeamHeld(WorkKey key)
+        {
+            if (key.Kind != WorkKind.Boarding) { return false; }
+            foreach (var lease in Leases.Table)
+            {
+                if (lease != null && lease.Live && lease.Bot != null && lease.Key.Kind == key.Kind && lease.Key.Target == key.Target && lease.Key.Sub != key.Sub) { return true; }
+            }
+            return false;
+        }
+
+        /// <summary>The key a dead letter's line is said under: a Boarding team's places share one (one line per team, not per hand).</summary>
+        private static WorkKey SaidKey(WorkKey key) => key.Kind == WorkKind.Boarding ? new WorkKey(key.Kind, key.Target, 1) : key;
 
         /// <summary>The open dead letters.</summary>
         internal static IReadOnlyDictionary<WorkKey, DeadLetter> DeadLetters => deadLetters;
@@ -85,7 +118,7 @@ namespace CrewWorkPriorities
                 var key = offer.Key;
                 if (offer.Advisory || !offer.HasClock || !IsOn(key.Kind) || Executor.Spec(key.Kind).Solver != KindSolver.Board) { continue; }
                 var layer = layers.TryGetValue(key, out var l) ? l : offer.Class == WorkClass.Life ? Layer.Life : offer.Class == WorkClass.Ship ? Layer.Ship : Layer.Rest;
-                if (layer == Layer.Rest || LastGrants.ContainsKey(key) || Leases.Holder(key)?.Bot != null) { continue; }
+                if (layer == Layer.Rest || LastGrants.ContainsKey(key) || Leases.Holder(key)?.Bot != null || TeamHeld(key)) { continue; }
                 string reason = DeadReason(entry);
                 deadSeen.Add(key);
                 if (!deadLetters.TryGetValue(key, out var d))
@@ -102,7 +135,8 @@ namespace CrewWorkPriorities
                 d.Layer = layer;
                 d.Reason = reason;
                 d.Clock = offer.Clock;
-                var said = (key, ReasonKind(reason));
+                d.Site = offer.SiteHull;
+                var said = (SaidKey(key), ReasonKind(reason));
                 if (deadSaid.TryGetValue(said, out double at) && now - at < DeadLetterRepeat) { continue; }
                 deadSaid[said] = now;
                 Log.Key(LogArea.Board, $"[CWP {Journal.Board}] 剩 {Math.Max(0f, offer.Clock):0} 秒，沒人能去：{offer.Label}：{reason}", Color.Red);
@@ -132,7 +166,7 @@ namespace CrewWorkPriorities
             if (!economy)
             {
                 // Without the cost model only the bids are known.
-                foreach (var b in boardBids) { if (b.Key.Equals(key)) { return Committed(); } }
+                foreach (var b in boardBids) { if (b.Key.Equals(key)) { return "人手都在更要緊的事"; } }
                 return "沒有人有空";
             }
             int free = passed.TryGetValue(key, out int p) ? p : -1;
@@ -166,7 +200,11 @@ namespace CrewWorkPriorities
             return other ?? (free < 0 ? "沒有人出價" : "沒有人能做");
         }
 
-        /// <summary>"Every feasible bot went to more important work", with this solve's Life and Ship grants.</summary>
+        /// <summary>
+        /// "Every feasible bot went to more important work", with the bots now on Life and Ship work (this solve's grants and
+        /// the live leases in those layers; 2.22.2 review fix: the grants alone gave "人命 0、船 0" when the holders kept
+        /// theirs). None: the feasible cells weren't worth more than staying idle (gain below the costs).
+        /// </summary>
         private static string Committed()
         {
             int life = 0, ship = 0;
@@ -175,6 +213,13 @@ namespace CrewWorkPriorities
                 if (l == Layer.Life) { life++; }
                 else if (l == Layer.Ship) { ship++; }
             }
+            foreach (var lease in Leases.Table)
+            {
+                if (lease == null || !lease.Live || lease.Bot == null || grantLayers.ContainsKey(lease.Key) || !layers.TryGetValue(lease.Key, out var l)) { continue; }
+                if (l == Layer.Life) { life++; }
+                else if (l == Layer.Ship) { ship++; }
+            }
+            if (life + ship == 0) { return "有人能去，但算起來不值得（得的比風險和代價少）"; }
             return $"人手都在更要緊的事：人命 {life}、船 {ship}";
         }
 

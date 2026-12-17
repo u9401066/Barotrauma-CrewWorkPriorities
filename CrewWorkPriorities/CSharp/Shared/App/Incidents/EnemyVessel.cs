@@ -128,7 +128,7 @@ namespace CrewWorkPriorities
             var before = IncidentBook.State(Kind, v.Key);
             bool begins = before != null || v.Launched || (v.Known && v.Hostiles.Count > 0);
             var signals = new IncidentSignals(present && begins, v.Assigned, v.Fight != null, v.TurretsAble, v.Hostiles.Count, v.CrewDown,
-                WorkBoard.DeadLetterOpen(), done.Contains(v.Key));
+                WorkBoard.DeadLetterAboard(), done.Contains(v.Key));
             observing = v;
             try { IncidentBook.Observe(Kind, v.Key, v.Name, signals, now, WhyNow, BeginsNow); }
             finally { observing = null; }
@@ -209,8 +209,8 @@ namespace CrewWorkPriorities
         };
 
         /// <summary>
-        /// §19.4: no Boarding or Extract lease while its vessel fires (Working): the holders are released ("敵船砲塔還在開火";
-        /// a holder already over there stays with its charge as the crew's own escort, see Escort.EndBoardSortie).
+        /// §19.4: no Boarding or Extract lease while its vessel fires (Working): the holders are released ("敵船砲塔還在開火")
+        /// and come home (2.22.2 review fix: Boarding.Retreats, Escort.EndBoardSortie's retreat).
         /// </summary>
         private static void ReleaseWhileFiring()
         {
@@ -221,7 +221,7 @@ namespace CrewWorkPriorities
                 int key = VesselOfTarget(lease.Key.Target);
                 if (key != 0 && IncidentBook.State(Kind, key) == IncidentState.Working) { releasing.Add(lease); }
             }
-            foreach (var lease in releasing) { Leases.Release(lease, LeaseEnd.Released, "敵船砲塔還在開火"); }
+            foreach (var lease in releasing) { Leases.Release(lease, LeaseEnd.Released, Boarding.Firing); }
             releasing.Clear();
         }
 

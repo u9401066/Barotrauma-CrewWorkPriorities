@@ -4,6 +4,179 @@ All notable changes. Versions before 2.6.0 targeted Barotrauma 1.13; from 2.6.0 
 plugin. The in-game documentation (`priorities.xml`, Traditional Chinese) has the full notes per version.
 [繁體中文](CHANGELOG.zh-TW.md)
 
+## [2.22.2] - 2026-12-18
+
+"The core and the board as broker" (核心與工作板仲裁). The work board (since 2.21.0) becomes the one entry for crew work:
+damage-control duties (sealing breaches, repairs, pumps) are now given out by the board and carried out by vanilla's own
+objectives; the ammo keeper's box swaps and the post-battle work go through the board too. The board now prices work in
+**lives**: a task is worth "how many more lives are saved by going now instead of a little later", minus the risk to
+whoever goes, the post they leave, the stock used and the time; Life work is solved first, then the ship, then the rest,
+each layer exactly (Hungarian). **Every life weighs the same (player = bot)**, and a rescue never creates a second
+casualty. Also new: the enemy-vessel incident (detected → fighting → contained → cleared), a boarding party that covers
+a player on the enemy sub, dragging a downed crewmate back from it, gunners firing at the enemy turret that is firing,
+a post-battle checklist, salvage of the cleared enemy sub (off by default); a quiet console; settings kept in
+`ModConfigs`; save and mod-safety warnings; adapters for other mods (Integrations); several medical fixes. Patches go
+from 124 to 98 (vanilla methods 94 → 87).
+
+Every behaviour has its own switch (defaults below), and **`cwp_board legacy` still puts the whole round back to
+2.20.7** (mod safety, which only protects the save, and the `ModConfigs` settings stay on).
+
+**Tested: static checks only. 2.22.2 has never run in the game or on a test server.** Four packages built in parallel,
+each through check-all, an integration, then one review round on the whole (14 findings, all fixed, see "Review
+fixes"). check-all: four builds against game 1.15.40.0 and LuaCs 1.0.125, binding check (268 types, 1449 members, none
+missing), 98 patches all found, structure, lint, CWP100/CWP102/CWP200, XML, the digest self-test, the replay tool build,
+the HarmonyX version check.
+
+### What you notice
+- **The board decides who does damage control** (`damageboard`, `<ActuatorFixes damage>`): each breach, broken device
+  and pump to start is a task with a clock; the board sends whoever saves the most lives, and that bot runs vanilla's own
+  seal, repair or operate objective. A bot already on site is not replaced by one far away.
+- **Prices in lives** (`lives`, `layers`): the board compares going now with going 20/30 s later; Life work always comes
+  before ship work, and ship work before the rest. Of two equally urgent tasks the near bot takes the near one. **The
+  numbers are estimates** (marked APPROX; see "Known issues and approximations").
+- **The rescuer's own risk** (`risk`): the way there and the site (pressure, drowning, low air, fire, radiation, enemies,
+  our own turret lanes) count. A rescue risks at most a 20 % chance of death and never more than half the lives it saves;
+  property work and salvage at most 1 %; nothing at all for what is already lost. When the risk on the way rises above
+  1.25 × the cap for 2 s the bot backs out, says 「<room>太危險了（<reason>），我先退出來！」 and is not sent to that task
+  again for 30 s.
+- **Real walking times** (`paths`): vanilla's own path finder (the same routes the bots walk, CWP's avoid rules
+  included); Life and ship work are timed at running speed.
+- **Re-solve on events** (`events`): doors, breaches, flooding, fire, docking and turret lanes trigger a new solve, and at
+  least every `solvemax` (5) s.
+- **Dead letters** (`deadletter`): a Life or ship task with a clock that nobody can reach in time is named in red with
+  its reason, e.g. `[CWP 工作板] 剩 45 秒，沒人能去：破洞@壓載艙B：太危險（水壓），沒有潛水衣的人`.
+- **No more helm churn** (`helmhold`): the helmsman stays unless down, unfit, ordered, or taken by the board for
+  something more urgent; with the players on another vessel someone goes to hold the sub.
+- **The enemy-vessel incident** (`<IncidentFixes enemyvessel>`): an enemy sub within `range` (200 m) is one incident, and
+  F3 tracks its state: detected → assigned → fighting → contained → recovered → cleared. A turret silent for
+  `silentafter` (45) s with nobody at it no longer counts as able to fire.
+- **Boarding party** (`boarding`): when you are on the enemy sub and it still has able enemies, the board sends
+  `boardhands` (2) armed bots with you (suiting up when it isn't docked), 「我跟你上敵船，掩護你！」. Not while its turrets
+  still fire; bots already out come home.
+- **Rescue from the enemy sub** (`extract`): a crewmate or player down on the enemy sub is dragged home by an armed bot;
+  a medic goes only under cover and treats in place or drags.
+- **Gunners take the firing turret first** (`turretfirst`).
+- **Post-battle checklist** (`checklist`): when the enemy sub is cleared, `[CWP 戰後] 敵船 X 已肅清 → 清單：補洞 a、抽水 b、
+  治療 c、裝填 d、歸還護甲 e、拾回 f`; empty turrets are reloaded first, and everyone's watched small wounds are treated once
+  (`<CareFixes postbattlecare>`).
+- **Salvage of the cleared enemy sub** (only with `<IncidentFixes salvage="true">`, **off by default**): `salvagehands` (2)
+  bots, within `salvagetime` (600) s, bring home its weapons, ammunition, medicine, diving suits and valuables (vanilla
+  price `salvageminprice` 200 or more) and stow them. Never from a player or a crew member, never in a room with a downed
+  enemy, only over a known route with at most 1 % risk; if an enemy shows up they stop and come home.
+- **Medicine**:
+  - why a remedy is missing is said (`missingwhy`): none aboard, kept for someone critical, watched, in a crewmate's
+    pocket, locked or banned, unsafe, disabled by verification, not lowering the affliction…
+  - self-care borrows a dose from a crewmate who carries one (`selfloan`; not while fighting);
+  - remedies are chosen only if their effects really lower the affliction (`effectcheck`): e.g. no High-Grade Medical
+    Kit on a stitched wound;
+  - restocking medicine may start once the fight is contained; the "come to the bed" call is not made while the patient
+    is fighting, fleeing or in surgery (`nobedcall`).
+- **Settings kept in `ModConfigs`** (`usersettings`): `ModConfigs/CrewWorkPriorities/settings.xml` overrides the shipped
+  `priorities.xml`, so a mod update no longer overwrites your settings; `cwp_config set <section>.<attr> <value>`, and
+  `cwp_config import <your edited priorities.xml>` moves old edits over.
+- **A quiet console** (`logtiers`, `logfile`): by default only problems (red, orange, yellow) and key lines print;
+  `cwp_log <area> detail` opens an area's detail lines; every line of every level is still written to
+  `ModConfigs/CrewWorkPriorities/logs` (the last 10 files kept).
+- **Speech limits** (`speechcaps`): one event, one line, one speaker; at most `botlines` (4) lines per bot and
+  `shiplines` (12) per ship per minute; life, sinking and replies to players are exempt.
+- **Mod safety** (`<SafetyFixes>`, on even in `cwp_board legacy`): mods enabled last time but not now are named in red;
+  items in the save from mods that aren't loaded are listed and the save is copied to
+  `ModConfigs/CrewWorkPriorities/backups` first (CWP never restores or deletes); every item CWP deconstructs or merges is
+  logged (`cwp_items removed`).
+- **Adapters for other mods** (`<Integrations>`): Neurotrauma, Enhanced Armaments, HaloWeapons, Deep Sea Warfare,
+  Home & Harbor, Enhanced Immersion and Global Darkness each have one; at round start one line per adapter,
+  `[CWP 整合] <mod> <version>：啟用｜事實：…｜修正：n｜未修：m` (or 「沒有啟用」). Fixes are in memory only, only for a
+  clear defect against the mod's own declared intent, never balance, each logged and switchable. UNSC Hemostatic Foam
+  is not patched: bots use it only on themselves.
+- **Removed**: 2.21.3's melee coordination (the shooter follow, callbacks, flanking…, now vanilla's) and the gunners'
+  far fire (`<FarFire>`, now vanilla's AI range) (SPEC M1/M2, no restore switch).
+
+### Switches (defaults; false = 2.22.1)
+- `<BoardFixes lives layers risk paths events deadletter damageboard jobs shadowappraise helmhold>` all true, `record`
+  false, `solvemax` 5, `pathsperframe` 2.
+- `<ActuatorFixes damage labels>` true.
+- `<IncidentFixes enemyvessel boarding extract turretfirst checklist>` true, **`salvage` false**, `range` 200,
+  `silentafter` 45, `boardhands` 2, `salvagehands` 2, `salvagetime` 600, `salvageminprice` 200.
+- `<RuntimeFixes logtiers logfile speechcaps usersettings snapshot>` true, `botlines` 4, `shiplines` 12, `eventhold` 30;
+  `<Logging detail="">`.
+- `<SafetyFixes modlist unknownitems backups removals skippedoriginal>` true.
+- `<CareFixes selfloan effectcheck missingwhy nobedcall postbattlecare>` true.
+- `<CombatFixes gatecache>` true.
+- `<Integrations neurotrauma enhancedarmaments haloweapons deepseawarfare homeandharbor enhancedimmersion
+  globaldarkness>` true.
+- Retired (M1/M2): `<CombatFixes meleeassist assistrange meleestick callback callbackhurt standoff standoffrange backoff
+  flank flanktime retarget holdsee>` and `<FarFire>`; left in a settings file they do no harm and do nothing.
+
+### New console commands
+- `cwp_board why <bot name | task>`: why this bot does this, or why nobody does that task (the lives gained, what is
+  subtracted, the runner-up; estimated terms say 「估計」).
+- `cwp_board record on|off`: one JSON line per solve in `ModConfigs/CrewWorkPriorities/board/`, for the replay tool.
+- `cwp_log [<area|all> key|detail|off]`.
+- `cwp_config [get|set|reset|schema|import]`.
+- `cwp_items removed [n] | unknown`.
+- `cwp_med [stock <affliction|item>]`.
+- `cwp_compat` now also lists skipped vanilla originals and the adapters' fixes and open items (only for mods you have).
+
+### What to watch in F3
+- At load: `[CWP 相容] 綁定 N/N` (green), one `[CWP 整合] …` per adapter, `[CWP 設定] …`, and `[CWP 模組安全] …` if any.
+- The board: grant reasons end in `｜人命層` / `｜船層` / `｜其他層`; red `[CWP 工作板] 剩 X 秒，沒人能去：<task>：<reason>`.
+- The enemy sub: `[CWP 事故] 敵船 X：交戰中 → 壓制、未肅清（…）`, `[CWP 登艦] …`, `[CWP 救援] P 倒在敵船 …`,
+  `[CWP 射界] 優先打敵船砲塔：…`, `[CWP 戰後] …`, `[CWP 拾回] …`.
+- The actuator: red `[CWP 執行器] DamageDuty 退回舊路徑（…）` (that kind went back to the old way for the round).
+- Audits: `[CWP 稽核] <room> 淹過一半：<bot> 有空、有損管任務能接卻沒派`, `[CWP 掌舵] 換手太快：…` (only when there really
+  was no reason).
+- The round report `[CWP 回合]`: the board (solves, dead letters, 派工比對, path cache, helm changes), the actuator (damage
+  duties done, stalled, withdrawn, too dangerous, unreachable), the console (printed/skipped), speech
+  (said/skipped/exempt), `事故：敵船 N（察覺→壓制 中位 X 秒、→肅清 Y 秒；登艦 a、拖出 b、救回 c）`, salvage, item removals,
+  missing-medicine reasons, performance.
+- `cwp_board check` (failures only) has four new groups: 工作板經濟, 執行器與戰後, 敵我、補丁與敵船, 紀錄、設定與相容.
+
+### For developers
+- New parts: `Board/Execution` (actuator, failure memory, labels), `Board/Chart/PathCache*`, `Board/Risk/HazardMap*`,
+  `Board/Jobs/BoardJobs`, `Board/Incidents/IncidentBook`; pure `Domain/Scheduling` (`Value`, `Risk`, `Stake(s)`,
+  `ClearingHouse.Layers`, `Weights`) and `Domain/Machines/Incident*`; `Foundation/Diagnostics/Log*`,
+  `Foundation/Safety/*`, the config schema and `UserSettings`; `Integrations/<mod>/`.
+- Patches 124 → 98: M1/M2 deleted, M3 one weapon-choice postfix and one turret-policy prefix, M4 same-method merges
+  (`GetNodePenalty` 5 → 1 and others).
+- New lint rules R14–R26 with ratchets (`tools/ratchet.txt`); `docs/REFERENCES.md` lists every source (R1–R21).
+- The replay tool `tools/replay` reads `cwp_board record` files and recomputes with the mod's own Domain code.
+
+### Review fixes (same switches)
+- A bot already on site is no longer replaced by one far away: "later" is measured from the task's fastest bot (`lives`).
+- Salvage no longer withdraws its job once the item is picked up, so items really get home; an ammo swap no longer
+  withdraws itself because of the box it reserved (`jobs`).
+- A boarding or extraction that ends for danger or because the enemy fires again brings the bot home instead of leaving
+  it out as a reinforcement (`boarding`, `extract`).
+- The multiplayer respawn shuttle is no longer taken for an enemy sub (`enemyvessel`).
+- Enemies aboard the enemy sub count in the rescuer's risk (`risk`).
+- With stay-inside on, the path cache no longer records the way to the enemy sub as unreachable (`paths`).
+- Life and ship work is timed and exposed at running speed (`paths`, `risk`).
+- Ship work with no life at stake gets the 1 % property cap, not 0; the "free but not sent" audit reads the board's own
+  verdict (`risk`, `damageboard`).
+- Routine bare "[CWP]" lines (awareness, sonar, tidying…) are detail, not key, and the awareness lines belong to the
+  comms area (`logtiers`).
+- A helmsman taken by the board for something more urgent, ordered or unfit no longer counts as churn (`helmhold`).
+- `cwp_compat` lists fixes and open items only for mods you have (`<Integrations>`).
+- An unfilled second boarding place is not a dead letter and no longer holds back "recovered" or post-battle medicine;
+  one dead-letter line per boarding team; "人手都在更要緊的事" counts the bots already at work (`deadletter`).
+- A detected enemy sub whose turrets can't fire for 20 s counts as contained, so a player who boards alone gets cover;
+  an unstaffed enemy sub is not calm (`enemyvessel`).
+
+### Known issues and approximations (marked APPROX)
+- Every number of the cost model is an estimate: the linear success ramp and margin, the default stakes, ship-loss
+  shares and device lives, every risk term, the sole-skill surcharge, casualty rates, stock reserves, one representative
+  bot per class for paths, running speed for Life and ship work, the layer-by-layer trade-off, a pickup chosen per bot,
+  the room-graph estimate until a path is known.
+- While stay-inside is open, the board treats every outside leg as barred (boarding and extraction have their own rule);
+  conservative, and with `stayhold` 30 s against `silentafter` 45 s it should rarely matter.
+- A salvage trip takes one item; ammo swaps are on the board, recharging still picks its own bot.
+- Neurotrauma capabilities are declared but nothing reads them yet.
+- The dispatch's 派工比對 still has its own line, not folded into the board's.
+- How the crew-list order icons (`labels`) look on a client is unverified.
+- **Please watch in play**: the enemy-vessel timeline, boarding and extraction end to end, turret-first, risk aborts,
+  welders flipping between rooms now that damage control is on the board, two bots at one device, pumps restarted again
+  and again, and every `[CWP 稽核]` red line.
+
 ## [2.22.1] - 2026-12-17
 
 Includes the 2.22.0.1 and 2.22.0.2 hotfixes (their sections follow). Pressure evacuation moves to 2.22.3, after the 2.22.2 core.

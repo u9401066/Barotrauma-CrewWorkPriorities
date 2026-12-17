@@ -25,7 +25,17 @@ namespace CrewWorkPriorities
         /// over its class's cap (<see cref="Risk.WithinCap"/>). <see cref="CellTerms.Total"/> leaves out the stick: the
         /// matrix adds stick × |total| for the holder as on the base; <paramref name="stick"/> is only recorded.
         /// </summary>
-        public static CellTerms Cell(in WorkOffer offer, in Stake stake, in Appraisal appraisal, Weights w, float personal, float stick, bool lost)
+        public static CellTerms Cell(in WorkOffer offer, in Stake stake, in Appraisal appraisal, Weights w, float personal, float stick, bool lost) =>
+            Cell(offer, stake, appraisal, w, personal, stick, lost, float.NaN);
+
+        /// <summary>
+        /// The cell with the offer's shared "later" baseline (2.22.2 review fix): <paramref name="laterFrom"/> is the arrival
+        /// the "H later" chance is measured from, the offer's best feasible arrival (<see cref="ClearingHouse.CellsOf"/>); NaN:
+        /// the bot's own arrival. With the bot's own arrival a far bot whose own later arrival misses the knee showed a gain
+        /// while the bot already on site showed none, and an emergency moved to the far bot. With one baseline per offer the
+        /// cells of one column differ only by P(τ) and the costs: the nearer bot never scores lower for being near.
+        /// </summary>
+        public static CellTerms Cell(in WorkOffer offer, in Stake stake, in Appraisal appraisal, Weights w, float personal, float stick, bool lost, float laterFrom)
         {
             w ??= Weights.Default;
             var t = new CellTerms
@@ -47,7 +57,8 @@ namespace CrewWorkPriorities
             if (offer.Hard && offer.HasClock && tau > offer.Clock) { t.Block = TooLate; return t; }
             float d = stake.WorkSeconds;
             t.PNow = Success(offer, tau, d, w);
-            t.PLater = Later(offer, tau, d, w.LaterBy(stake.Layer), w);
+            // APPROX A1: "H later" from the offer's best arrival (laterFrom), the counterfactual "nobody goes now, the best goes later".
+            t.PLater = Later(offer, float.IsNaN(laterFrom) ? tau : Math.Max(0f, laterFrom), d, w.LaterBy(stake.Layer), w);
             float savable = stake.Lives * stake.Q * t.PNow;
             // §4.4: nothing is risked for what is already lost.
             if (lost && appraisal.Risk > 0f) { t.Block = Lost; return t; }
@@ -60,7 +71,7 @@ namespace CrewWorkPriorities
                 t.Total = t.Points + w.PointsPerLife * (stake.Prevented - subtract) - t.Time + personal;
                 return t;
             }
-            // APPROX A1: "now against H later" as the marginal value of going now.
+            // APPROX A1: "now against H later" as the marginal value of going now (can be below 0 for a bot slower than best + H).
             t.Gain = stake.Lives * stake.Q * (t.PNow - t.PLater);
             // APPROX: κ_L, a small price of time in lives, only breaks ties between equal gains.
             t.Time = w.TimeLives * tau;

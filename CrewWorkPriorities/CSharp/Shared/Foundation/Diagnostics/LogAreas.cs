@@ -90,21 +90,32 @@ namespace CrewWorkPriorities
             return line.Substring(start, end - start).Trim();
         }
 
-        /// <summary>The area of a console line by its tag ("[CWP 損管] …" → Damage); Other when the tag is unknown.</summary>
+        /// <summary>
+        /// The area of a console line by its tag ("[CWP 損管] …" → Damage); a bare "[CWP] 感知：…" line by its first word
+        /// before "：" (→ Comms, so cwp_log comms detail opens it); Other when the tag is unknown.
+        /// </summary>
         public static LogArea Of(string line)
         {
-            string tag = TagOf(line);
+            string tag = TagOf(line) ?? BareWord(line);
             return tag != null && tags.TryGetValue(tag, out var area) ? area : LogArea.Other;
         }
 
+        /// <summary>The first word of a bare "[CWP] word：…" line (null: not one, or no short word before "：").</summary>
+        private static string BareWord(string line)
+        {
+            if (string.IsNullOrEmpty(line) || !line.StartsWith("[CWP] ", StringComparison.Ordinal)) { return null; }
+            int end = line.IndexOf('：', 6);
+            return end > 6 && end - 6 <= 6 ? line.Substring(6, end - 6).Trim() : null;
+        }
+
         /// <summary>
-        /// The line's tag is a key tag, or it is a bare "[CWP] …" line (the plugin's own load and command lines): printed by
-        /// default.
+        /// The line's tag is a key tag: printed by default. A bare "[CWP] …" line has no tag and is Detail of Other (2.22.2
+        /// review fix, ADDENDUM §9.1: only key tags are Key; the routine 感知, sonar and tidy lines were bare). The plugin's
+        /// own load lines call Log.Key; console commands answer through Lua's print, not through Log.
         /// </summary>
         public static bool IsKeyTag(string line)
         {
             if (string.IsNullOrEmpty(line)) { return false; }
-            if (line.StartsWith("[CWP]", StringComparison.Ordinal)) { return true; }
             string tag = TagOf(line);
             return tag != null && keyTags.Contains(tag);
         }

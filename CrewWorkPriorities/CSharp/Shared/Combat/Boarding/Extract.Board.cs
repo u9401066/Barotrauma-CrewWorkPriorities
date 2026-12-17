@@ -126,7 +126,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Ended: the sortie ends (at home), or stays as the crew's own escort when the bot is already over there.</summary>
-        private static void Ended(BoardLease lease, LeaseEnd end, string why) => Escort.EndBoardSortie(lease?.Bot, lease?.Objective, why);
+        private static void Ended(BoardLease lease, LeaseEnd end, string why) => Escort.EndBoardSortie(lease?.Bot, lease?.Objective, why, Boarding.Retreats(why));
 
         /// <summary>"Lindy Hutchinson、Hal Planck" (living characters of the set).</summary>
         private static string Names(HashSet<Character> set)

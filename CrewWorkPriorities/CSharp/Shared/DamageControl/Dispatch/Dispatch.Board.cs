@@ -127,10 +127,13 @@ namespace CrewWorkPriorities
             if (!Qualifies(hand, d.Job)) { return Appraisal.Blocked(d.Job.Duty == Duty.Seal ? "不能焊這裡" : "修不了這個"); }
             string why = FailMemory.Holds(bot, offer.Key, Timing.TotalTime) ?? Denied(bot, d);
             if (why != null) { return Appraisal.Blocked(why); }
-            float seconds = d.Site != null ? HullChart.Seconds(bot, d.Site) : 0f;
+            // 2.22.2 review fix (A7): running for Life and Ship duties; the hard rules block as in the board's shared appraisal.
+            bool running = d.Offer.Stake.Layer != Layer.Rest, exact = false;
+            float seconds = d.Site != null ? HullChart.Seconds(bot, d.Site, running, out exact) : 0f;
             if (float.IsNaN(seconds) || float.IsInfinity(seconds)) { return Appraisal.Blocked("走不到"); }
-            var parts = HazardMap.Route(bot, d.Site?.ID ?? 0, d.Offer.Stake.WorkSeconds);
-            return new Appraisal(Math.Max(0f, seconds), false, Combine(parts), parts, 0f, 0f);
+            var parts = HazardMap.Appraise(bot, d.Site?.ID ?? 0, d.Offer.Stake.WorkSeconds, running, fireWork: false, out string block);
+            if (block != null) { return Appraisal.Blocked(block); }
+            return new Appraisal(Math.Max(0f, seconds), exact, Combine(parts), parts, 0f, 0f);
         }
 
         /// <summary>
@@ -344,7 +347,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// ADDENDUM §25 item 5: a hand of this second without a duty although a duty was open for it (board mode: an unheld offer
-        /// it appraises feasible; else a job with hands left that it qualifies for); null: nobody. Read at a flooding loss.
+        /// whose board cell is feasible and worth more than idling, or without a cell one it appraises feasible; else a job with
+        /// hands left that it qualifies for); null: nobody. Read at a flooding loss.
         /// </summary>
         internal static Character Unsent()
         {
@@ -356,7 +360,14 @@ namespace CrewWorkPriorities
                 {
                     foreach (var o in offered)
                     {
-                        if (Leases.Holder(o.Key) == null && Appraise(pair.Key, o.Value.Offer).Feasible) { return pair.Key; }
+                        if (Leases.Holder(o.Key) != null) { continue; }
+                        // 2.22.2 review fix: the board's own cell when it has one (its risk cap, its value against idle), else the appraisal.
+                        if (WorkBoard.LastCells.TryGetValue((pair.Key.ID, o.Key), out var cell))
+                        {
+                            if (cell.Block == null && cell.Total > 0f) { return pair.Key; }
+                            continue;
+                        }
+                        if (Appraise(pair.Key, o.Value.Offer).Feasible) { return pair.Key; }
                     }
                     continue;
                 }

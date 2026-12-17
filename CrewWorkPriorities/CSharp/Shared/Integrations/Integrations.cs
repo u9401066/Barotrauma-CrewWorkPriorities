@@ -41,12 +41,17 @@ namespace CrewWorkPriorities
             };
         }
 
-        /// <summary>For cwp_compat: every adapter's in-memory fixes and "未修" entries (§24.4), and its declared facts.</summary>
+        /// <summary>For cwp_compat: every enabled mod's adapter fixes and "未修" entries (§24.4), and the declared facts.</summary>
         internal static string CompatLines()
         {
             var lines = new List<string> { $"[CWP 整合] 轉接 {all.Count} 個；修正與未修：" };
             foreach (var integration in all)
             {
+                // 2.22.2 review fix: an adapter whose mod isn't enabled lists nothing (no "未修" for a mod that isn't there).
+                bool found;
+                try { found = integration.Detect().Found; }
+                catch (Exception e) { ModLog.Error($"整合 {integration.Key}", e); continue; }
+                if (!found) { continue; }
                 IEnumerable<ContentFix> fixes;
                 try { fixes = integration.Fixes()?.ToList() ?? new List<ContentFix>(); }
                 catch (Exception e) { ModLog.Error($"整合 {integration.Key}", e); continue; }

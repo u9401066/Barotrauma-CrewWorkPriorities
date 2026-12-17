@@ -187,11 +187,23 @@ namespace CrewWorkPriorities
         /// 2.22.2: the board lease of a boarding or extraction sortie ended. At home (or never left): the escort objective is
         /// taken off. Over there with the charge: it stays as the crew's own escort (a plain reinforcement sortie from now on),
         /// so nobody is left alone on the enemy vessel or in the water, and ends as reinforcements do (back aboard).
+        /// <paramref name="retreat"/> (the risk abort, the vessel's turrets firing again): the escort is taken off wherever the
+        /// bot is and it comes home (never a second casualty; a reinforcement sortie would be exempt from StayInside).
         /// </summary>
-        internal static void EndBoardSortie(Character bot, AIObjective objective, string why)
+        internal static void EndBoardSortie(Character bot, AIObjective objective, string why, bool retreat = false)
         {
             if (bot == null || !sorties.TryGetValue(bot, out var s) || !s.Board || s.Objective != objective) { return; }
             bool away = !s.Bot.IsDead && !s.Bot.Removed && !HomeScope.IsAtHome(s.Bot) && s.Charge != null && !s.Charge.Removed && !s.Charge.IsDead;
+            if (away && retreat)
+            {
+                sorties.Remove(bot);
+                s.Objective.Abandon = true;
+                var manager = (bot.AIController as HumanAIController)?.ObjectiveManager;
+                manager?.Objectives.Remove(s.Objective);
+                Log(bot, $"工作板的租約結束（{why}）→ 不再陪著 {s.Charge.Name}，撤回船上", Color.Orange);
+                Stranded.SendHome(manager, bot, $"撤出（{why}）", Lines.Get("vessel.retreat", "這裡太危險，我先回船上。"));
+                return;
+            }
             if (away)
             {
                 s.Board = false;

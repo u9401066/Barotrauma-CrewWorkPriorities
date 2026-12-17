@@ -455,6 +455,21 @@
 - **居民也會修東西。** `AIObjective` 允許 `FriendlyNPC` 在 Team1 的哨站裡做事，所以哨站居民可能正對船員想整修的裝置做 `AIObjectiveRepairItem`。
 - **`RelatedItem.AllowBotRefills` 預設是 true**，所以乙醇發電機的 `refuelableitem` 格子 bot 會補（算哨站的燃料機器）。
 
+## 敵船、路徑和物品效果（2.22.2）
+
+對照 1.15.40.0 核對過（反編譯的 DedicatedServer 和該版的官方原始碼，見 `docs/REFERENCES.md`）。
+
+- **重生穿梭艇沒有隊伍。** `RespawnManager` 用 `new Submarine(shuttleInfo, true)` 建出它（`Networking/RespawnManager.cs`），從不設
+  `TeamID`，所以是 `None`，跟沒有任務認領的船一樣。可靠的判斷只有 `Submarine.IsRespawnShuttle`；CWP 的 `Sides.PlaceOf` 先看它，再把隊伍不明的船當敵船。
+- **任務敵船的隊伍來自任務。** `SubmarineEncounterMission` 擺好位置後設 `MissionSub.TeamID = Team`，所以判斷「敵船」看隊伍，不看船的類型。
+- **`Turret.LastFiredTime`** 每次開火都用 `Timing.TotalTimeUnpaused` 設定，AI 和玩家都一樣；CWP 用同一個時鐘比較，分辨在開火和沉默的砲塔。
+- **對別人用的物品可能作用在使用者身上。** 有給使用者時，`ItemComponent.ApplyStatusEffects` 會把目標是 `Character`（而且不是
+  `UseTarget`）的效果換成使用者。這樣寫的 mod 物品（UNSC Hemostatic Foam）治的是醫官自己而不是病人，所以 CWP 的 bot 只對自己用。
+- **`AIObjectiveMoveItem` 被放棄時會把東西丟下**（`OnAbandon`，`DropIfFails` 預設 true）。不這麼做的子類別或替代品，在 bot 拿著東西時不能
+  從外面放棄，否則東西會留在它口袋裡。
+- **`PathFinder.GetNodePenalty`**：回傳 `null` 表示那一步走不過（+∞）；數值會加進成本，船艙外的一步另外再加。這個委派是每個 finder 一個，
+  所以替某個 bot 走路寫的懲罰（CWP 留在船內的屏障），拿那個 bot 只是量路線時也會套用。
+
 ## 伺服器
 
 - **沒有玩家存活，也沒有人能重生時，回合會在 120 秒後結束。** 沒有人連線的伺服器也一樣。測試通道會阻止這種情況。

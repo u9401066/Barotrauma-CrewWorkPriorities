@@ -112,11 +112,11 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Calm (§19.1): no enemy vessel detected, assigned or in a fight, and no Life or Ship dead letter open. True on the base
-        /// (no incident, no dead letter).
+        /// Calm (§19.1): no enemy vessel detected (Unstaffed is "detected, nobody assigned": 2.22.2 review fix), assigned or in
+        /// a fight, and no Life or Ship dead letter open. True on the base (no incident, no dead letter).
         /// </summary>
         public static bool Calm() =>
-            !Any(IncidentKind.EnemyVessel, IncidentState.Detected, IncidentState.Assigned, IncidentState.Working) && !WorkBoard.DeadLetterOpen();
+            !Any(IncidentKind.EnemyVessel, IncidentState.Detected, IncidentState.Unstaffed, IncidentState.Assigned, IncidentState.Working) && !WorkBoard.DeadLetterOpen();
 
         /// <summary>Adds every live incident of <paramref name="kind"/> (key, state) to <paramref name="into"/>.</summary>
         public static void Of(IncidentKind kind, List<(int Key, IncidentState State)> into)

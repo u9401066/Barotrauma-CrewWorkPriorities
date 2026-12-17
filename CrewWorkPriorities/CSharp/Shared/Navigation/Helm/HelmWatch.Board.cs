@@ -276,6 +276,14 @@ namespace CrewWorkPriorities
             string reason = end == LeaseEnd.Expired || end == LeaseEnd.Preempted
                 ? $"被叫去做別的（{Managed.Describe((lease.Bot?.AIController as HumanAIController)?.ObjectiveManager?.CurrentObjective)}）"
                 : string.IsNullOrEmpty(why) ? "租約結束" : why;
+            // 2.22.2 review fix: the board taking the helmsman for more important work (or an order, the bot unfit, a player)
+            // is a forced hand-over, not churn; only an expiry or a plain release counts as unforced.
+            switch (end)
+            {
+                case LeaseEnd.Preempted: case LeaseEnd.Relieved: Forced(HandOver.Other); break;
+                case LeaseEnd.Ordered: case LeaseEnd.Player: Forced(HandOver.Order); break;
+                case LeaseEnd.Unfit: Forced(HandOver.Unfit); break;
+            }
             Journal.Note(Journal.Handover, $"駕駛：釋出 {lease.Bot?.Name}｜{reason}");
             Release(reason, null);
         }

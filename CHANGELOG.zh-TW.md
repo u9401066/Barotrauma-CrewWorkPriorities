@@ -3,6 +3,131 @@
 2.6.0 以前的版本對應 Barotrauma 1.13；2.6.0 起對應 Barotrauma 1.15 與 LuaCs 外掛版。各版完整說明寫在遊戲內的 `priorities.xml`。
 [English](CHANGELOG.md)
 
+## [2.22.2] - 2026-12-18
+
+「核心與工作板仲裁」。工作板（2.21.0 起）變成船員工作的單一入口：損管任務（封破口、修理、抽水）改由工作板決定誰去、交給原版自己的目標
+去做；彈藥員換箱和戰後的工作也上板。工作板的價錢改成**條命**：每件事值「現在去比晚一點去多救回幾條命」，扣掉去的人自己的風險、離開崗位、
+用掉的庫存和時間；先排人命，再排船，最後其他，每一層各自用匈牙利法精確求解。**每條命一樣重（玩家＝bot）**，救人時不製造第二個傷患。
+另外新增：敵船事故（察覺 → 交戰中 → 壓制 → 肅清）、登艦掩護玩家、從敵船把倒下的人拖回來、砲手先打正在開火的敵船砲塔、戰後清單、
+拾回敵船物資（預設關）；主控台只印問題和重點；設定放在 `ModConfigs`，模組更新不再蓋掉；存檔與模組的安全提醒；其他模組的轉接
+（Integrations）；醫療上的幾個修正。補丁從 124 個減到 98 個（原版方法 94 → 87）。
+
+每一項行為都有自己的開關（預設照下表），**`cwp_board legacy` 照樣讓整個回合回到 2.20.7**（只保護存檔的模組安全和 `ModConfigs` 設定照開）。
+
+**測試：只做了離線的靜態檢查，從來沒有在遊戲裡或測試伺服器上跑過。** 四個工作包平行開發，各自通過 check-all，整合後再審查一輪
+（14 項，全部修正，見「審查修正」）。check-all：對遊戲 1.15.40.0 和 LuaCs 1.0.125 編譯四種組合、介面核對（268 型別、1449 成員，沒有缺）、
+98 個補丁全部找得到、結構、lint、CWP100/CWP102/CWP200、XML、digest 自我測試、重播工具編譯、HarmonyX 版本核對。
+
+### 你會注意到的
+- **工作板決定誰去損管**（`damageboard`、`<ActuatorFixes damage>`）：破洞、壞掉的裝置、要開的泵浦各是一件有時限的工作，工作板照「能救回幾條命」
+  派最合適的人，派出去的人做的是原版自己的封破口、修理、操作目標（不是 CWP 的替代品）。已經在現場的人不會被遠處的人換掉。
+- **用條命算價錢**（`lives`、`layers`）：工作板看的是「現在去 vs. 晚 20／30 秒去」差多少條命；人命層的事永遠先於船層，船層先於其他。
+  兩件一樣急的事，近的人去近的。**這些數字是估計**（標成 APPROX；見「已知問題與估計」）。
+- **救援者自己的風險**（`risk`）：走過去和在現場的危險（水壓、溺水、缺氧、火、輻射、敵人、我方砲塔的射線）算進去。救人最多冒 20% 的死亡風險、
+  而且最多是救回條命的一半；財產和拾回最多 1%；已經救不回來的不冒任何險。走到一半風險變高超過上限 1.25 倍 2 秒，就退出來並說
+  「<房間>太危險了（<原因>），我先退出來！」，30 秒內不再派他去同一件事。
+- **真實的走路時間**（`paths`）：用原版的找路（和 bot 真的走的路一樣，含 CWP 的避開規則），人命和船的事用跑的速度算。
+- **有事才重算**（`events`）：門、破口、進水、火、對接、射線改變時才重新求解，最多 `solvemax`（5）秒一定算一次。
+- **死信**（`deadletter`）：有時限的人命或船的工作，沒人來得及時用紅字點名並說原因，例如
+  `[CWP 工作板] 剩 45 秒，沒人能去：破洞@壓載艙B：太危險（水壓），沒有潛水衣的人`。
+- **掌舵不再亂換手**（`helmhold`）：除非倒下、不適合、被命令或被工作板叫去更要緊的事，掌舵的人不換；玩家在別的船上時，有人去駕駛台穩住船。
+- **敵船事故**（`<IncidentFixes enemyvessel>`）：`range`（200 公尺）內的敵船是一件事，F3 一行一行寫它的狀態：察覺 → 已派 → 交戰中 →
+  壓制、未肅清 → 我方穩住 → 已肅清。砲塔 `silentafter`（45）秒沒開火、也沒人操作就算沒能力開火。
+- **登艦掩護**（`boarding`）：你在敵船上、而且船上還有能打的敵人時，工作板派 `boardhands`（2）個有武器的人跟你上去（不在船邊時先穿潛水衣），
+  「我跟你上敵船，掩護你！」。敵船砲塔還在開火時不派，已經出去的人撤回船上。
+- **從敵船救人**（`extract`）：倒在敵船上的船員或玩家，由有武器的人拖回我們的船；醫官只在有掩護時去，就地治療或拖回。
+- **砲手先打正在開火的砲塔**（`turretfirst`）：敵船還在開火時，我方砲手先瞄準它正在開火的那座砲塔。
+- **戰後清單**（`checklist`）：敵船肅清時一行 `[CWP 戰後] 敵船 X 已肅清 → 清單：補洞 a、抽水 b、治療 c、裝填 d、歸還護甲 e、拾回 f`，
+  空了的砲塔優先補彈，大家被記著的小傷各處理一次（`<CareFixes postbattlecare>`）。
+- **拾回敵船物資**（`<IncidentFixes salvage="true">` 才會做，**預設關**）：肅清後 `salvagehands`（2）個人在 `salvagetime`（600）秒內，把敵船上的
+  武器、彈藥、藥品、潛水衣和值錢的東西（原版價格 `salvageminprice` 200 以上）搬回我們船上收好。不拿玩家或船員身上的東西，不進還有倒地敵人的房間，
+  只走確定有路、風險 1% 以下的路線；敵人又出現時立刻中斷回船。
+- **醫療**：
+  - 說得出為什麼沒藥（`missingwhy`）：真的沒有、留給危急的人、觀察中、在別人身上、上鎖或禁用、不安全、被驗證停用、效果不對… 一一寫出來。
+  - 自己治療時身上沒藥，也向身上有藥的同伴借（`selfloan`，交戰中不借）。
+  - 選藥時看藥的效果是不是真的降低那個病症（`effectcheck`）：例如 High-Grade Medical Kit 不再拿去治縫合傷口。
+  - 戰鬥一停（敵船壓制、我方穩住）就可以開始補做藥；不在病人打鬥、逃跑或手術中叫他去病床（`nobedcall`）。
+- **設定放在 `ModConfigs`**（`usersettings`）：`ModConfigs/CrewWorkPriorities/settings.xml` 蓋過模組附的 `priorities.xml`，模組更新不會蓋掉你的設定；
+  `cwp_config set <段>.<屬性> <值>` 直接改、`cwp_config import <改過的 priorities.xml>` 把舊的改動搬過來。
+- **主控台安靜了**（`logtiers`、`logfile`）：主控台預設只印問題（紅、橘、黃）和重點；細節用 `cwp_log <區域> detail` 打開；
+  所有等級的每一行都照樣寫進 `ModConfigs/CrewWorkPriorities/logs`（留最後 10 個檔）。
+- **台詞上限**（`speechcaps`）：一件事一句話、一個人說；每個 bot 每分鐘最多 `botlines`（4）句、全船 `shiplines`（12）句；人命、沉船和回答玩家不受限。
+- **模組安全**（`<SafetyFixes>`，`cwp_board legacy` 也照開）：上次有開、這次沒開的模組用紅字說；存檔裡屬於沒載入的模組的物品先列出來、
+  並把存檔備份到 `ModConfigs/CrewWorkPriorities/backups`（CWP 從不還原或刪除）；CWP 拆掉或合併掉的每件東西都記帳（`cwp_items removed`）。
+- **其他模組的轉接**（`<Integrations>`）：Neurotrauma、Enhanced Armaments、HaloWeapons、Deep Sea Warfare、Home & Harbor、Enhanced Immersion、
+  Global Darkness 各一個轉接，開局時一行 `[CWP 整合] <模組> <版本>：啟用｜事實：…｜修正：n｜未修：m`（沒裝的寫「沒有啟用」）。
+  只在記憶體裡修補那個模組自己宣告的用途明顯錯的地方，不改平衡，每項都能關。UNSC 止血泡沫不修補：bot 只用在自己身上。
+- **移除**：2.21.3 的近戰協同（射手跟隨、回報、側翼…，交給原版）和砲手的遠距開火（`<FarFire>`，交給原版的 AI 射程）（SPEC M1/M2，沒有恢復開關）。
+
+### 開關（預設；false＝2.22.1）
+- `<BoardFixes lives layers risk paths events deadletter damageboard jobs shadowappraise helmhold>` 全部 true，`record` false，`solvemax` 5，`pathsperframe` 2。
+- `<ActuatorFixes damage labels>` true。
+- `<IncidentFixes enemyvessel boarding extract turretfirst checklist>` true，**`salvage` false**，`range` 200，`silentafter` 45，`boardhands` 2，
+  `salvagehands` 2，`salvagetime` 600，`salvageminprice` 200。
+- `<RuntimeFixes logtiers logfile speechcaps usersettings snapshot>` true，`botlines` 4，`shiplines` 12，`eventhold` 30；`<Logging detail="">`。
+- `<SafetyFixes modlist unknownitems backups removals skippedoriginal>` true。
+- `<CareFixes selfloan effectcheck missingwhy nobedcall postbattlecare>` true。
+- `<CombatFixes gatecache>` true。
+- `<Integrations neurotrauma enhancedarmaments haloweapons deepseawarfare homeandharbor enhancedimmersion globaldarkness>` true。
+- 已移除的開關（M1/M2）：`<CombatFixes meleeassist assistrange meleestick callback callbackhurt standoff standoffrange backoff flank flanktime
+  retarget holdsee>`、`<FarFire>`；設定檔裡還寫著也不會出錯，只是不再有作用。
+
+### 新的主控台指令
+- `cwp_board why <bot 名字 | 工作>`：這個人為什麼做這件事、這件事為什麼沒人做（得多少條命、扣掉什麼、次佳是誰；估計的項目會標「估計」）。
+- `cwp_board record on|off`：每次求解寫一行 JSON 到 `ModConfigs/CrewWorkPriorities/board/`，給重播工具用。
+- `cwp_log [<區域|all> key|detail|off]`：打開或關閉某一區的細節行。
+- `cwp_config [get|set|reset|schema|import]`：使用者設定。
+- `cwp_items removed [n] | unknown`：CWP 拆掉或合併的東西；存檔裡模組沒載入的物品。
+- `cwp_med [stock <病症|物品>]`：每種藥有多少、在哪、為什麼不能用。
+- `cwp_compat`：多了原版被跳過的計數和整合的修正／未修（只列有裝的模組）。
+
+### F3 裡要看什麼
+- 開局：`[CWP 相容] 綁定 N/N`（綠）、每個轉接一行 `[CWP 整合] …`、`[CWP 設定] …`、有的話 `[CWP 模組安全] …`。
+- 工作板：給人時的理由多了 `｜人命層`／`｜船層`／`｜其他層`；紅字 `[CWP 工作板] 剩 X 秒，沒人能去：<工作>：<原因>`。
+- 敵船：`[CWP 事故] 敵船 X：交戰中 → 壓制、未肅清（…）`、`[CWP 登艦] …`、`[CWP 救援] P 倒在敵船 …`、`[CWP 射界] 優先打敵船砲塔：…`、
+  `[CWP 戰後] …`、`[CWP 拾回] …`。
+- 執行器：`[CWP 執行器] DamageDuty 退回舊路徑（…）`（紅字：那一種工作這一回合退回舊做法）。
+- 稽核：`[CWP 稽核] <房間> 淹過一半：<bot> 有空、有損管任務能接卻沒派`、`[CWP 掌舵] 換手太快：…`（只在真的沒有理由時才印）。
+- 回合報告 `[CWP 回合]`：工作板（求解次數、死信、派工比對、路徑快取、掌舵換手）、執行器（損管完成、卡住、撤回、太危險、到不了）、
+  主控台（印出／省略）、台詞（說出／省略／豁免）、`事故：敵船 N（察覺→壓制 中位 X 秒、→肅清 Y 秒；登艦 a、拖出 b、救回 c）`、
+  拾回、物品移除、缺藥原因、效能。
+- 自檢 `cwp_board check`（只印失敗）多四組：「工作板經濟」「執行器與戰後」「敵我、補丁與敵船」「紀錄、設定與相容」。
+
+### 給開發者
+- 新的層：`Board/Execution`（執行器、失敗記憶、標籤）、`Board/Chart/PathCache*`、`Board/Risk/HazardMap*`、`Board/Jobs/BoardJobs`、
+  `Board/Incidents/IncidentBook`；純的 `Domain/Scheduling`（`Value`、`Risk`、`Stake(s)`、`ClearingHouse.Layers`、`Weights`）和
+  `Domain/Machines/Incident*`；`Foundation/Diagnostics/Log*`、`Foundation/Safety/*`、`Foundation/Configuration` 的 schema 和 `UserSettings`；
+  `Integrations/<模組>/`。
+- 補丁 124 → 98：M1/M2 刪除、M3 一個選武器的 postfix 和一個砲塔政策 prefix、M4 同一方法的補丁合併（`GetNodePenalty` 5 → 1 等）。
+- 新的 lint 規則 R14–R26 有棘輪（`tools/ratchet.txt`）；`docs/REFERENCES.md` 列出所有參考來源（R1–R21）。
+- 重播工具 `tools/replay`：讀 `cwp_board record` 的檔，用模組自己的 Domain 程式重算。
+
+### 審查修正（同樣的開關）
+- 已經在現場的人不會被遠處的人換掉：「晚一點去」改成以這件工作最快的人為準（`lives`）。
+- 拾回的人撿起東西後工作不再被撤掉，東西真的搬回船上；彈藥員換箱時保留的那一箱不再讓工作自己撤掉（`jobs`）。
+- 登艦或拖出因為太危險或敵船又開火而結束時，人撤回船上，不再留在外面當增援（`boarding`、`extract`）。
+- 多人遊戲的重生艙不再被當成敵船（`enemyvessel`）。
+- 敵船上的敵人算進救援者的風險（`risk`）。
+- 開著「不出艙」時，路徑快取不再把通往敵船的路記成走不到（`paths`）。
+- 人命和船的工作用跑的速度算走路時間和暴露時間（`paths`、`risk`）。
+- 沒有人命在上面的船的工作，風險上限照財產的 1%，不再是 0；「有空卻沒派」的稽核看工作板自己的判斷（`risk`、`damageboard`）。
+- 開頭是裸「[CWP]」的例行行（感知、聲納、收雜物…）不再算重點，預設不印；感知行歸「通訊」區（`logtiers`）。
+- 掌舵被工作板叫去更要緊的事、被命令或不適合時，不再被稽核當成沒理由的換手（`helmhold`）。
+- `cwp_compat` 只列有裝的模組的修正和未修（`<Integrations>`）。
+- 同一個玩家的第二個登艦名額湊不滿時不算死信，也不擋住「我方穩住」和戰後的醫療製作；死信一隊只印一行；「人手都在更要緊的事」的數字算上正在做的人（`deadletter`）。
+- 偵測到的敵船砲塔 20 秒都沒能開火時進入「壓制」，你獨自登艦也有人來掩護；「沒人扛」的敵船不算平靜（`enemyvessel`）。
+
+### 已知問題與估計（標成 APPROX）
+- 成本模型的數字都是估計：成功機率的直線斜坡和餘裕、預設的賭注、沉船分攤和裝置的命、每一項風險、唯一技能的加價、傷亡率、庫存保留、
+  每個職類用一個代表 bot 找路、人命和船用跑的速度、分層的取捨、每個 bot 各自選取貨點、路徑還沒算出來時用房間圖估。
+- 「不出艙」開著時，工作板把整艘船的船外路段都當成禁止（登艦和拖出另有自己的規則）；保守，`stayhold` 30 秒對 `silentafter` 45 秒應該很少遇到。
+- 拾回一趟只拿一件東西；彈藥換箱先上板，充電還是自己挑人。
+- Neurotrauma 的能力已經宣告，還沒有程式讀它。
+- `Dispatch` 的派工比對自己寫一行，還沒併進工作板的派工比對行。
+- 船員列表上的命令圖示（`labels`）在客戶端的樣子沒驗證過。
+- **需要你在遊戲裡看的**：敵船事故的時間線、登艦和拖出的全程、砲手先打砲塔、風險中止、損管上板後焊工有沒有在房間之間來回、
+  兩個人修同一個裝置、泵浦一直重開、`[CWP 稽核]` 的紅字。
+
 ## [2.22.1] - 2026-12-17
 
 這一版包含 2.22.0.1 和 2.22.0.2 兩個 hotfix（內容見下面兩節）。水壓疏散改到 2.22.3，排在 2.22.2 的核心之後。

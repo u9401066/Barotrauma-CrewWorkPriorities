@@ -84,7 +84,7 @@ namespace CrewWorkPriorities
             {
                 string what = cell.Layer == Layer.Life ? "人命" : "船沉";
                 float later = Weights.Default.LaterBy(cell.Layer);
-                sb.Append($"\n  得：{what} {stake.Lives:0.00} 條命 × q {stake.Q:0.00} ×（現在做 {cell.PNow:0.00} − 晚 {later:0} 秒做 {cell.PLater:0.00}）= {cell.Gain:0.000}");
+                sb.Append($"\n  得：{what} {stake.Lives:0.00} 條命 × q {stake.Q:0.00} ×（現在做 {cell.PNow:0.00} − 最快的人晚 {later:0} 秒做 {cell.PLater:0.00}）= {cell.Gain:0.000}");
                 sb.Append($"\n  減：自身風險 {cell.Risk:0.000}{PartsWords(cell.Parts)}｜離崗 {cell.Opp:0.000}｜耗材 {cell.Res:0.000}｜時間 {cell.Time:0.000}（{a.Seconds:0} 秒，{path}）");
                 sb.Append($"\n  = {cell.Total:0.000} 條命");
             }
