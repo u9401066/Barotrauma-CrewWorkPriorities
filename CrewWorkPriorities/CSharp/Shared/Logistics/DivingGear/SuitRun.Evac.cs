@@ -1,12 +1,303 @@
-// contract 2.22.3 C0 (SPEC-2.22.3 §3.8), frozen; owner after C0: K3 (stub here). Pressure evacuation: an unprotected bot
-// leaves a room before the crew-known ETA to lethal pressure (ETA < walk-out + evacmargin), as a Life stake on the pinned
-// SuitUp offer; a player's order holds it (one question to the player). <ShipFixes evacuate>, <ShipFixes evacmargin>.
+// contract 2.22.3 C0 (SPEC-2.22.3 §3.8); written by K3. Pressure evacuation: an unprotected bot leaves a room before the
+// crew-known ETA to lethal pressure (ETA < walk-out + evacmargin, APPROX A16), as a Life stake on the pinned SuitUp offer
+// (DivingGear.Board); the run itself stays the suit run's (a suit, else a room to wait in, at EscapePriority through Urgent).
+// A player's order holds the bot (one question to the player). <ShipFixes evacuate>, <ShipFixes evacmargin>; off: 2.22.2.
+// Ref R26: Character.cs (pressure damage :3884-3918, PressureTimer :1290), Hull.cs (LethalPressure :277) @ v1.15.40.0.
+// Ref K3-A: AIObjectiveManager.cs (CurrentOrders :79, CurrentOrder :83, ForcedOrder :95), Order.cs (OrderGiver :534,
+// IsDismissal :522), Character.cs (IsPlayer :175) @ v1.15.40.0: whose order a bot is on.
+using Barotrauma;
+using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
 namespace CrewWorkPriorities
 {
-    /// <summary>The suit run's pressure evacuation (2.22.3 §3.8): when a bot must leave, and the round's counts.</summary>
+    /// <summary>The suit run's pressure evacuation (2.22.3 §3.8): when a bot must leave, what it gives up for it, and the round's counts.</summary>
     internal static partial class SuitRun
     {
-        /// <summary>The round's line ("撤離 N 人（及時、來不及、照命令留下）…"); null when all are 0 (C0 stub: null).</summary>
-        internal static string EvacRoundLine() => null;
+        /// <summary>One bot's evacuation, from the second it was due until it no longer is.</summary>
+        private sealed class Evac
+        {
+            /// <summary>The room it was in when it became due.</summary>
+            public Hull Room;
+            /// <summary>Game seconds it became due.</summary>
+            public double Since;
+            /// <summary>Seconds to spare at the last plan (the soonest room's clock less the walk out of it).</summary>
+            public float Slack;
+            /// <summary>Seconds to walk out of its room by the planned way (NaN: no way out known).</summary>
+            public float WalkOut = float.NaN;
+            /// <summary>The room it goes to now (null: none).</summary>
+            public Hull Dest;
+            /// <summary>It goes for a suit (else a room to wait in).</summary>
+            public bool ToSuit;
+            /// <summary>The destination's leg: seconds still in its own room after that turns deadly (0: out in time).</summary>
+            public float DestLate;
+            /// <summary>The player whose order holds it (null: none).</summary>
+            public Character Giver;
+            /// <summary>The way out is above the Life cap (HazardMap): the old rules go on for this episode.</summary>
+            public bool Risky;
+            /// <summary>Why there is no destination (null: there is one).</summary>
+            public string NoDest;
+            /// <summary>It was sent on its way (its other work given up).</summary>
+            public bool Started;
+            /// <summary>It left the room it became due in.</summary>
+            public bool Moved;
+            /// <summary>Its pressure clock ran before it got out (counted once).</summary>
+            public bool Late;
+            /// <summary>The player's order was counted for this episode.</summary>
+            public bool Held;
+        }
+
+        /// <summary>The bots due to evacuate now.</summary>
+        private static readonly Dictionary<Character, Evac> evacs = new Dictionary<Character, Evac>();
+        /// <summary>The (bot, room, ordered) lines said once each this round.</summary>
+        private static readonly HashSet<(Character, Hull, bool)> evacTold = new HashSet<(Character, Hull, bool)>();
+        /// <summary>The round's counts: sent, out in time, too late, held by a player's order.</summary>
+        private static int evacSent, evacInTime, evacTooLate, evacHeld;
+
+        /// <summary>Round start: no episodes, no counts.</summary>
+        private static void ResetEvac()
+        {
+            evacs.Clear();
+            evacTold.Clear();
+            evacSent = evacInTime = evacTooLate = evacHeld = 0;
+        }
+
+        /// <summary>The bot is due to evacuate this second (a player's order or a risky way included).</summary>
+        internal static bool EvacDue(Character c) => On && c != null && evacs.ContainsKey(c);
+
+        /// <summary>
+        /// The bot evacuates: due, not held by a player's order, its way out within the Life cap, and the run has somewhere for
+        /// it to go. Read by <see cref="Urgent"/> (the run at <see cref="EscapePriority"/>, the board's reflex) and DivingGear's
+        /// SuitUp offer (the Life stake).
+        /// </summary>
+        internal static bool Evacuating(Character c) =>
+            On && Fixes.Evacuate.On && c != null && evacs.TryGetValue(c, out var e) && e.Started && e.Giver == null && !e.Risky &&
+            plans.TryGetValue(c, out var p) && p.Active;
+
+        /// <summary>The seconds of the bot's walk out of its room by the planned way (0: unknown or not evacuating).</summary>
+        internal static float EvacWalkOut(Character c) =>
+            c != null && evacs.TryGetValue(c, out var e) && !float.IsNaN(e.WalkOut) && !float.IsInfinity(e.WalkOut) ? e.WalkOut : 0f;
+
+        /// <summary>The bot's planned way goes through this opening (PressureDoors: a door on it stays open).</summary>
+        internal static bool RouteCrosses(Character c, Gap gap) => On && c != null && gap != null && plans.TryGetValue(c, out var p) && p.Active && p.Route.Contains(gap);
+
+        /// <summary>The room the plan leads to and the openings on the way (rebuilt every plan from that plan's routes).</summary>
+        private static void Chart(Plan p, Dictionary<Hull, Leg> way)
+        {
+            p.Route.Clear();
+            p.Dest = p.Suit != null ? Place(p.Suit) : p.Refuge;
+            var h = p.Dest;
+            for (int guard = 0; h != null && guard < 64 && way.TryGetValue(h, out var leg) && leg.Via != null; guard++)
+            {
+                p.Route.Add(leg.Via);
+                h = leg.Prev;
+            }
+        }
+
+        /// <summary>
+        /// Due to evacuate (§3.8, evacuate on): its pressure clock runs, its room is crushing already (V21: 80), or its room
+        /// turns deadly (a finite crew-known clock) with less than evacmargin to spare: the sooner of its room's clock less
+        /// the walk out of it (by the planned way, else the quickest opening) and each planned room's clock less the time it
+        /// leaves that room. <paramref name="walkOut"/>: that walk (+infinity: no way out).
+        /// </summary>
+        private static bool DueNow(Character c, Plan p, Dictionary<Hull, Leg> way, out float slack, out float walkOut)
+        {
+            slack = float.PositiveInfinity;
+            walkOut = float.NaN;
+            var here = c.CurrentHull;
+            if (!Fixes.Evacuate.On || here == null) { return false; }
+            float speed = Speed(c);
+            float lethalHere = Lethal(here);
+            var dest = p.Active ? (p.Suit != null ? Place(p.Suit) : p.Refuge) : null;
+            walkOut = dest == here && p.Suit != null && !float.IsInfinity(p.Seconds) ? p.Seconds : WalkOut(way, here, dest, speed);
+            if (!float.IsInfinity(lethalHere)) { slack = lethalHere - walkOut; }
+            if (dest != null && dest != here) { slack = Math.Min(slack, RouteSlack(way, here, dest, p.Suit, speed)); }
+            bool crushing = c.PressureTimer > 0f || here.LethalPressure >= DeadlyPressure;
+            return crushing || (!float.IsInfinity(lethalHere) && slack < Fixes.EvacMargin.Value);
+        }
+
+        /// <summary>Seconds until the bot is out of <paramref name="here"/>: on the way to <paramref name="dest"/>, else through the nearest opening (+infinity: none).</summary>
+        private static float WalkOut(Dictionary<Hull, Leg> way, Hull here, Hull dest, float speed)
+        {
+            var h = dest;
+            for (int guard = 0; h != null && h != here && guard < 64 && way.TryGetValue(h, out var leg); guard++)
+            {
+                if (leg.Prev == here) { return Seconds(leg.Px, speed); }
+                h = leg.Prev;
+            }
+            float best = float.PositiveInfinity;
+            foreach (var leg in way.Values)
+            {
+                if (leg.Prev == here) { best = Math.Min(best, Seconds(leg.Px, speed)); }
+            }
+            return best;
+        }
+
+        /// <summary>The least seconds to spare among the planned rooms after its own: each room's clock less when the bot is out of it (the last: when it is at the suit or in the room).</summary>
+        private static float RouteSlack(Dictionary<Hull, Leg> way, Hull here, Hull dest, Item suit, float speed)
+        {
+            float least = float.PositiveInfinity;
+            var at = suit == null ? dest.WorldPosition : (suit.GetRootInventoryOwner() ?? suit).WorldPosition;
+            float leave = Arrival(way, dest, at, speed, out _);
+            var h = dest;
+            for (int guard = 0; h != null && h != here && guard < 64 && way.TryGetValue(h, out var leg); guard++)
+            {
+                float lethal = Lethal(h);
+                if (!float.IsInfinity(lethal)) { least = Math.Min(least, lethal - leave); }
+                leave = Seconds(leg.Px, speed);
+                h = leg.Prev;
+            }
+            return least;
+        }
+
+        /// <summary>The bot's episode this second: started when it becomes due (with the player whose order holds it), ended when it no longer is.</summary>
+        private static Evac Episode(Character c, bool due, double now)
+        {
+            evacs.TryGetValue(c, out var e);
+            if (!due)
+            {
+                if (e != null) { EvacOver(c, e, dead: false); }
+                return null;
+            }
+            if (e == null) { evacs[c] = e = new Evac { Room = c.CurrentHull, Since = now }; }
+            e.Giver = PlayerOrder(c);
+            return e;
+        }
+
+        /// <summary>
+        /// The player whose order the bot is on now (an order objective of its CurrentOrders given by a player, not a
+        /// dismissal); null: none, a bot's or a forced order (those don't hold it: survival first, as 2.22.2's run).
+        /// </summary>
+        private static Character PlayerOrder(Character c)
+        {
+            if (c.AIController is not HumanAIController ai) { return null; }
+            var manager = ai.ObjectiveManager;
+            var current = manager.CurrentOrder;
+            if (current == null || manager.ForcedOrder != null) { return null; }
+            foreach (var order in manager.CurrentOrders)
+            {
+                if (order.Objective == current && !order.IsDismissal && order.OrderGiver is Character giver && giver.IsPlayer) { return giver; }
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// One second of a due bot's episode, after its plan: where it goes, a player's order (asked once, counted once), the
+        /// way's risk before it starts (above the Life cap: the old rules), the start (its other work released, said once)
+        /// and a pressure clock that runs before it is out (too late, once).
+        /// </summary>
+        private static void EvacTick(Character c, Plan p, Evac e, Dictionary<Hull, Leg> way, float slack, float walkOut)
+        {
+            e.Slack = slack;
+            e.WalkOut = walkOut;
+            e.Dest = p.Dest;
+            e.ToSuit = p.Suit != null;
+            e.DestLate = p.Dest != null && way.TryGetValue(p.Dest, out var leg) ? leg.Late : 0f;
+            e.NoDest = !p.Active ? (p.Fallback ? "沒有來得及的潛水衣，也沒有走得到又撐得住的房間（交給原版）" : "還沒有計畫")
+                : e.DestLate > StartGrace ? $"沒有能在 {Storage.HullName(e.Room)} 致命前走出去的去處（挑最好的一個）" : null;
+            if (c.CurrentHull != e.Room) { e.Moved = true; }
+            if (e.Giver != null)
+            {
+                if (!e.Held) { Hold(c, e); }
+                return;
+            }
+            if (!e.Started && !e.Risky && e.Dest != null && WayRisky(c, e.Dest, out string risk))
+            {
+                e.Risky = true;
+                Log.Detail(LogArea.Damage, $"[CWP 撤離] {c.Name}：去 {Storage.HullName(e.Dest)} 的路太危險（{risk}）→ 照舊規則", Color.Orange);
+            }
+            if (e.Risky) { return; }
+            if (!e.Started && p.Active && e.Dest != null) { Start(c, e); }
+            if (e.Started && !e.Late && c.PressureTimer > 0f)
+            {
+                e.Late = true;
+                evacTooLate++;
+                Log.Key(LogArea.Damage, $"[CWP 撤離] {c.Name}：{Storage.HullName(c.CurrentHull)} 來不及（已經在受水壓，還沒到 {Storage.HullName(e.Dest)}）", Color.Red);
+            }
+        }
+
+        /// <summary>The way out above the Life cap for one life (HazardMap's route from the bot: the room it leaves isn't counted, APPROX A4), or a hard rule broken.</summary>
+        private static bool WayRisky(Character c, Hull dest, out string why)
+        {
+            why = null;
+            if (!Fixes.Risk.On || dest == c.CurrentHull) { return false; }
+            var parts = HazardMap.Appraise(c, dest.ID, 0f, running: true, fireWork: false, out string block);
+            if (block != null)
+            {
+                why = block;
+                return true;
+            }
+            return !Risk.WithinCap(WorkClass.Life, Risk.Combine(parts), 1f, Weights.Default, out why);
+        }
+
+        /// <summary>A player's order holds the bot: counted once, logged, and the bot asks that player once per room.</summary>
+        private static void Hold(Character c, Evac e)
+        {
+            e.Held = true;
+            evacHeld++;
+            string room = Storage.HullName(e.Room), n = $"{Math.Max(0f, Lethal(e.Room)):0}";
+            Log.Key(LogArea.Damage, $"[CWP 撤離] {c.Name} 照玩家 {e.Giver.Name} 的命令留在 {room}（{LethalText(Lethal(e.Room))}）→ 只提醒", Color.Orange);
+            if (!evacTold.Add((c, e.Room, true))) { return; }
+            string line = Lines.Get("ship.evac.ordered", "[player]，[room]大約 [n] 秒後水壓致命，我還在照你的命令做，要我撤嗎？", ("player", e.Giver.Name), ("room", room), ("n", n));
+            Speech.Say(c, Talk.Alert, Topic.Diving, line, "cwpevacorder", $"evacorder:{c.ID}:{e.Room?.ID ?? 0}", Speech.LifeWarning, 60f);
+        }
+
+        /// <summary>
+        /// The bot is sent: every lease it holds but its own needs (pinned: its suit, its self-care) is released as Preempted
+        /// "撤離" (a pinned lease is granted beside them, never instead), the line logged, and said once per room when it gave
+        /// something up.
+        /// </summary>
+        private static void Start(Character c, Evac e)
+        {
+            e.Started = true;
+            evacSent++;
+            var dropped = Leases.All(c).Where(l => l.Hold != LeaseHold.Pinned).ToList();
+            if (dropped.Count > 0) { Leases.ReleaseWhere(l => l.Bot == c && l.Hold != LeaseHold.Pinned, LeaseEnd.Preempted, "撤離"); }
+            string room = Storage.HullName(e.Room), dest = Storage.HullName(e.Dest);
+            string go = e.ToSuit ? $"去 {dest} 拿潛水衣" : $"躲到 {dest}";
+            string why = c.PressureTimer > 0f || e.Room?.LethalPressure >= DeadlyPressure ? "已經是致命水壓"
+                : $"{LethalText(Lethal(e.Room))}（走出去 {e.WalkOut:0} 秒，餘裕 {e.Slack:0} < {Fixes.EvacMargin.Value:0}）";
+            string replaced = dropped.Count > 0 ? $"，取代 {string.Join("、", dropped.Select(l => l.Label))}" : "";
+            Log.Key(LogArea.Damage, $"[CWP 撤離] {c.Name}：{room} {why} → {go}（人命 1{replaced}）", Color.Orange);
+            if (dropped.Count == 0 || !evacTold.Add((c, e.Room, false))) { return; }
+            string line = Lines.Get("ship.evac.going", "[room]大約 [n] 秒後水壓致命，我先撤到[dest]！", ("room", room), ("n", $"{Math.Max(0f, Lethal(e.Room)):0}"), ("dest", dest));
+            Speech.Say(c, Talk.Report, Topic.Diving, line, "cwpevacgo", $"evacgo:{c.ID}:{e.Room?.ID ?? 0}", new Stake(Layer.Ship, 1f, 1f, 0f), 60f);
+        }
+
+        /// <summary>An episode ends (no longer due, out of the run, dead): sent and out → in time; dead before it was out → too late.</summary>
+        private static void EvacOver(Character c, Evac e, bool dead)
+        {
+            evacs.Remove(c);
+            if (!e.Started || e.Giver != null || e.Risky || e.Late) { return; }
+            if (dead)
+            {
+                evacTooLate++;
+                Log.Key(LogArea.Damage, $"[CWP 撤離] {c.Name}：{Storage.HullName(e.Room)} 來不及（撤離途中死亡）", Color.Red);
+                return;
+            }
+            if (e.Moved || HumanAIController.HasDivingSuit(c, 0f, requireOxygenTank: false)) { evacInTime++; }
+        }
+
+        /// <summary>The bot left the run (a suit on, dead, no longer managed or at home): its episode ends.</summary>
+        private static void EvacGone(Character c)
+        {
+            if (c != null && evacs.TryGetValue(c, out var e)) { EvacOver(c, e, c.IsDead); }
+        }
+
+        /// <summary>Suiting up is over (no flood): every episode ends.</summary>
+        private static void EvacAllOver()
+        {
+            foreach (var pair in evacs.ToList()) { EvacOver(pair.Key, pair.Value, pair.Key.IsDead); }
+        }
+
+        /// <summary>For the live check: every episode now (its room, destination, why none, the order, the risk, sent, since, the destination leg's lateness).</summary>
+        internal static List<(Character Bot, Hull Room, Hull Dest, string NoDest, bool Ordered, bool Risky, bool Started, double Since, float DestLate)> Evacuations() =>
+            evacs.Select(p => (p.Key, p.Value.Room, p.Value.Dest, p.Value.NoDest, p.Value.Giver != null, p.Value.Risky, p.Value.Started, p.Value.Since, p.Value.DestLate)).ToList();
+
+        /// <summary>The round's line ("撤離 N 人（及時 a、來不及 b、照命令留下 c）"); null when all are 0.</summary>
+        internal static string EvacRoundLine() =>
+            evacSent + evacHeld == 0 ? null : $"撤離 {evacSent} 人（及時 {evacInTime}、來不及 {evacTooLate}、照命令留下 {evacHeld}）";
     }
 }

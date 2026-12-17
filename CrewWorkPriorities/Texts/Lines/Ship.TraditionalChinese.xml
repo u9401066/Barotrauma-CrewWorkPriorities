@@ -16,4 +16,10 @@
   <cwpline.ship.stayinside.back>敵船在開火，我先回船內！</cwpline.ship.stayinside.back>
   <cwpline.ship.playersuit.fetch>[player]，你沒有潛水衣，我去拿一件給你！</cwpline.ship.playersuit.fetch>
   <cwpline.ship.stuck.edge>這邊過不去，我換條路回船！</cwpline.ship.stuck.edge>
+  <!-- 2.22.3 (K3): pressure evacuation and keeping dry rooms dry (SPEC-2.22.3 §7). -->
+  <cwpline.ship.evac.going>[room]大約 [n] 秒後水壓致命，我先撤到[dest]！</cwpline.ship.evac.going>
+  <cwpline.ship.evac.ordered>[player]，[room]大約 [n] 秒後水壓致命，我還在照你的命令做，要我撤嗎？</cwpline.ship.evac.ordered>
+  <cwpline.ship.evac.door.shout>[player]，快離開[room]！要關上[door]保住[dry]，你在那邊我不會關！</cwpline.ship.evac.door.shout>
+  <cwpline.ship.evac.door.closing>[room]已經沒人了，關上[door]保住[dry]！</cwpline.ship.evac.door.closing>
+  <cwpline.ship.door.between>[a]和[b]之間的門</cwpline.ship.door.between>
 </infotexts>

@@ -110,8 +110,11 @@ namespace CrewWorkPriorities
             WorkBoard.Guard(WorkKind.SuitUp, () =>
             {
                 float clock = RoomClock(c);
+                // 2.22.3 (K3, <ShipFixes evacuate>): an evacuating bot's trip is one life on the clock of its room (SPEC-2.22.3 §3.8).
+                bool evac = SuitRun.Evacuating(c);
                 var offer = new WorkOffer(new WorkKey(WorkKind.SuitUp, c.ID), state.DiveSuit ? "穿潛水衣" : "戴潛水面罩", "潛水裝", 40f,
-                    clock: clock, siteHull: c.CurrentHull?.ID ?? 0, cls: WorkClass.Support, pinnedTo: c.ID, ttl: 4f);
+                    clock: evac ? SuitRun.Lethal(c.CurrentHull) : clock, siteHull: c.CurrentHull?.ID ?? 0, cls: WorkClass.Support, pinnedTo: c.ID, ttl: 4f,
+                    stake: evac ? new Stake(Layer.Life, 1f, 1f, SuitRun.EvacWalkOut(c), 0f) : (Stake?)null);
                 Gunnery.Publish(offer);
                 // Asked again after the board ended it (a parked lease can expire): the deferral is still said once per trip.
                 if (!Gunnery.Live(state.SuitLease)) { state.SuitLease = Gunnery.Ask(WorkKind.SuitUp, c, offer, Own(WorkKind.SuitUp), "自己要穿潛水裝", trip, draft: false, out _); }
@@ -124,7 +127,8 @@ namespace CrewWorkPriorities
                 // first would cost it the suit, so it also waits only while the run has its margin to spare (suitlead on).
                 float slack = SlackOf(c, out string slackRoom);
                 bool slackShort = !float.IsNaN(slack) && slack < SuitMargin;
-                bool defer = seated && clock >= lead && !slackShort && !SuitRun.Urgent(c);
+                // 2.22.3 (K3): a gunner due to evacuate doesn't wait at the gun either (an order of a player still parks the lease: the sweep's).
+                bool defer = seated && clock >= lead && !slackShort && !SuitRun.Urgent(c) && !(Fixes.Evacuate.On && SuitRun.EvacDue(c));
                 bool parked = lease.State == LeaseState.Parked;
                 if (defer && !parked)
                 {
