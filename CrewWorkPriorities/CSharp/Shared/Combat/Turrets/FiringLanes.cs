@@ -100,6 +100,8 @@ namespace CrewWorkPriorities
             lanesAt = turretsAt = double.NegativeInfinity;
             ResetCrew();
             ResetGuard();
+            // 2.22.2 M2: the rounds' reach (TurretRounds.cs, moved out of the deleted far fire, which reset it before).
+            TurretRounds.Reset();
         }
 
         /// <summary>
@@ -215,15 +217,15 @@ namespace CrewWorkPriorities
         private static Vector2 SafeDir(Vector2 d) => d.LengthSquared() < 1e-6f ? Vector2.UnitX : Vector2.Normalize(d);
 
         /// <summary>
-        /// How far the loaded round flies (px; a hitscan's range, a shell's speed × life, <see cref="TurretReach.ReachOf"/>)
+        /// How far the loaded round flies (px; a hitscan's range, a shell's speed × life, <see cref="TurretRounds.ReachOf"/>)
         /// and the half angle of its spread (radians); unknown: vanilla's hitscan maximum.
         /// </summary>
         internal static float TravelOf(Turret gun, out float halfAngle)
         {
             halfAngle = MathHelper.ToRadians(Math.Abs(gun.Spread) / 2f);
-            var round = TurretReach.RoundOf(gun);
+            var round = TurretRounds.RoundOf(gun);
             if (round == null) { return UnknownTravel; }
-            var reach = TurretReach.ReachOf(gun, round);
+            var reach = TurretRounds.ReachOf(gun, round);
             halfAngle = Math.Max(halfAngle, reach.HalfAngle);
             return reach.Travel > 0f ? reach.Travel : UnknownTravel;
         }
@@ -235,12 +237,12 @@ namespace CrewWorkPriorities
         /// ray: 0, Projectile.DoHitscan → DoRayCast) and its damaging blast (<see cref="CloseCombat.BlastRadiusOf"/>: the
         /// largest Explosion with an affliction; the pulse laser's bolt bursts 1.5 m with burns 100, Content/Items/Weapons/
         /// pulselaser.xml). A near miss still burns or blasts, so the splash counts more than the outline. The round is the
-        /// one actually loaded (<see cref="TurretReach.RoundOf"/>); unknown (nothing loaded or recognised): 1.5 m, as much
+        /// one actually loaded (<see cref="TurretRounds.RoundOf"/>); unknown (nothing loaded or recognised): 1.5 m, as much
         /// as the pulse laser's blast, a conservative default for a turret that may still fire.
         /// </summary>
         internal static float RoundExtra(Turret gun)
         {
-            var round = TurretReach.RoundOf(gun);
+            var round = TurretRounds.RoundOf(gun);
             if (round == null) { return UnknownExtra; }
             if (extraCache.TryGetValue(round, out float extra)) { return extra; }
             extra = ColliderHalfWidth(round) + CloseCombat.BlastRadiusOf(round);

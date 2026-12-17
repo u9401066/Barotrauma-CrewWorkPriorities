@@ -21,7 +21,8 @@ namespace CrewWorkPriorities
         {
             Tick = (m, c) => Update(),
             Reset = Reset,
-            Sections = new[] { new SettingsSection("Gunnery", Settings.Load) },
+            // 2.22.2 M2: far fire is deleted; an old <FarFire> element is read as retired (one "已移除" note, no unknown-element warning).
+            Sections = new[] { new SettingsSection("Gunnery", Settings.Load), new SettingsSection("FarFire", r => r.Retire("enabled", "arrival", "drag", "railgun")) },
             // Lookout: a bot at a periscope with nothing to aim at sweeps the turret back and forth.
             Patches = p => p.Patch(typeof(Turret), nameof(Turret.CrewAIOperate), typeof(Gunnery), prefix: nameof(SweepPrefix), postfix: nameof(SweepPostfix), priority: Patcher.Middle)
         };

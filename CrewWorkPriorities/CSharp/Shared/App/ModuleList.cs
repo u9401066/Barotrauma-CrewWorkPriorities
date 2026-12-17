@@ -70,8 +70,6 @@ namespace CrewWorkPriorities
             Gunnery.Register(),
             // What the turrets cover outside (asked before a hostile out there keeps someone aboard).
             FieldsOfFire.Register(),
-            // 2.21.0 (g1): far fire, a seated CWP gunner firing at a known closing hostile beyond vanilla's 35 m.
-            TurretReach.Register(),
             TurretAmmo.Register(),
             AmmoStock.Register(),
             Husks.Register(),

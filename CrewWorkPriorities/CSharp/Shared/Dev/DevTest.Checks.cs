@@ -181,7 +181,6 @@ namespace CrewWorkPriorities
                 // 2.20.7's turret planner on this sub and crew (DevTest.GunnerySmoke): arcs, arrival, sector, plan, duty.
                 GunnerySmoke(sub);
                 StationsSmoke(sub); // 2.21.0: the station kinds on the board (DevTest.StationsSmoke).
-                ReachSmoke(sub); // 2.21.0 g1: far fire on this sub's turrets and rounds (DevTest.ReachSmoke).
             }
             // medical.xml and the entries the medical rules depend on (DevTest.MedRules).
             MedicalSelfTest();

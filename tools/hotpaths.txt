@@ -8,8 +8,6 @@ CloseCombat.RangedUsePrefix
 CloseCombat.TurretCanShootPostfix
 Gunnery.SweepPrefix
 Gunnery.SweepPostfix
-TurretReach.CrewAIOperatePrefix
-TurretReach.CrewAIOperatePostfix
 TurretAmmo.CrewAIOperatePrefix
 FiringLanes.TryLaunchPrefix
 FiringLanes.NodePenaltyPostfix

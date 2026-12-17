@@ -7,7 +7,7 @@ using System.Linq;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// A-N (2.21.3): a non-fighter, or any tangled crewmate a shooter asks, steps out of the line: a latch per (bot, enemy)
+    /// A-N (2.21.3): a non-fighter near an armed boarder someone else shoots at steps out of the line: a latch per (bot, enemy)
     /// that a prefix on AIObjectiveCombat.Act enforces on every combat of that bot on that enemy (top-level or a fight
     /// loop's, now or created later: V9, V10) by setting Mode to Retreat and holding the cool-down so the objective doesn't
     /// end mid-latch. When a latch ends, a fight loop's combat it turned gets its first mode back (review fix 2: a loop's
@@ -19,6 +19,8 @@ namespace CrewWorkPriorities
     /// until it is cornered or knifed with no gun and no way out: "自衛升級"). A non-fighter that can shoot back (a loaded
     /// gun, not wrapped up, or the enemy on it) isn't latched by proximity (vanilla backs away firing; the helpers are in
     /// CloseCombat.SelfDefence.cs). This file and Casualty.cs are the only writers of AIObjectiveCombat.Mode (lint R15).
+    /// 2.22.2 M3: one latch per (bot, enemy) from proximity only, with its three self-defence entries; the asks of held
+    /// shooters and the call-back (2.21.3's flank/assist/callback interplay) are gone with SPEC M1.
     /// </summary>
     internal static partial class CloseCombat
     {
@@ -27,10 +29,8 @@ namespace CrewWorkPriorities
         {
             /// <summary>When it was latched, the earliest it may end, why.</summary>
             public double Since, MinUntil;
-            /// <summary>Why it was latched ("近身", "S 要開槍", "居下風").</summary>
+            /// <summary>Why it was latched ("近身").</summary>
             public string Reason;
-            /// <summary>A shooter asked (rather than proximity): the latch holds while someone else wants the lane.</summary>
-            public bool Asked;
             /// <summary>In SELF_DEFENCE since <see cref="SelfSince"/>, and why.</summary>
             public bool Self;
             /// <summary>When self-defence began.</summary>
@@ -71,12 +71,45 @@ namespace CrewWorkPriorities
 
         private static readonly Dictionary<(Character N, Character E), Latch> aside = new Dictionary<(Character, Character), Latch>();
         private static readonly Dictionary<(Character, Character), double> reLatch = new Dictionary<(Character, Character), double>();
+        /// <summary>The last NO_MELEE count per (bot, enemy): one per 10 s (the refusal repeats every frame).</summary>
+        private static readonly Dictionary<(Character, Character), double> noMeleeAt = new Dictionary<(Character, Character), double>();
+        /// <summary>The latches' tick runs once a second for the whole crew (from any bot's sort).</summary>
+        private static double nextAside;
+        /// <summary>The tick's gap (s).</summary>
+        private const double AsideGap = 1.0;
+        private static Perf.Slot asidePerf;
 
         /// <summary>Forgets the latches (round start).</summary>
         private static void ResetAside()
         {
             aside.Clear();
             reLatch.Clear();
+            noMeleeAt.Clear();
+            coordLog.Clear();
+            nextAside = 0;
+        }
+
+        /// <summary>The module's tick (per bot, from vanilla's sort): the latches once a second for the whole crew.</summary>
+        public static void AsideStep(AIObjectiveManager manager, Character bot)
+        {
+            if (!Active) { return; }
+            double now = Timing.TotalTime;
+            if (now < nextAside) { return; }
+            nextAside = now + AsideGap;
+            long started = Perf.Begin();
+            try { AsideTick(now); }
+            catch (Exception e) { ModLog.Error("CloseCombat.Aside", e); }
+            finally { Perf.End(asidePerf ??= Perf.Part(Coord), started); }
+        }
+
+        /// <summary>NO_MELEE refused a swing: "[CWP 協同] N 不近身（E 有武器，G 在開槍）" (10 s per bot), counted with it.</summary>
+        private static void NoMeleeHeld(Character bot, Character enemy, double now)
+        {
+            if (noMeleeAt.TryGetValue((bot, enemy), out double last) && now - last < LogRepeat) { return; }
+            if (noMeleeAt.Count > 64) { noMeleeAt.Clear(); }
+            noMeleeAt[(bot, enemy)] = now;
+            var shooter = CombatRoles.EngagerBesides(enemy, bot);
+            Coordinate(Rule.NoMelee, bot, $"{enemy.DisplayName} 有武器，{shooter?.Name ?? "有人"} 在開槍", at: now);
         }
 
         /// <summary>The bot is in SELF_DEFENCE against <paramref name="enemy"/>.</summary>
@@ -89,7 +122,7 @@ namespace CrewWorkPriorities
         internal static bool SelfMeleeAllowed(Character bot, Character enemy) =>
             EnemyAIController.IsLatchedTo(enemy, bot) || (aside.Count > 0 && aside.TryGetValue((bot, enemy), out var l) && l.Self && !GunOnly(l.SelfWhy));
 
-        /// <summary>The self-defence reasons that keep NO_MELEE (and that a call-back may end).</summary>
+        /// <summary>The self-defence reasons that keep NO_MELEE.</summary>
         private const string Chased = "被追著打", ShootBack = "近身開槍還擊";
 
         /// <summary>The shooting-back self-defence's reason (the monitors leave it out of M-A5f: it starts at once by design).</summary>
@@ -116,48 +149,17 @@ namespace CrewWorkPriorities
             return CombatRoles.ArmedHostile(e) && CombatRoles.IsNonFighter(n) && CombatRoles.EngagerBesides(e, n) != null;
         }
 
-        /// <summary>Latches may hold: &lt;CombatFixes standaside&gt; (proximity, asks) or &lt;CombatFixes callback&gt; (call-backs) is on.</summary>
-        private static bool LatchesOn => Fixes.StandAside.On || Fixes.Callback.On;
+        /// <summary>Latches may hold: &lt;CombatFixes standaside&gt; is on (2.22.2: the call-back is retired).</summary>
+        private static bool LatchesOn => Fixes.StandAside.On;
 
         /// <summary>The casualty rule has this bot in retreat (IA10: self-defence never turns it to Offensive).</summary>
         private static bool CasualtyRetreating(Character c) => Casualty.Retreating(c);
 
-        /// <summary>
-        /// ASK_ASIDE: a shooter asks <paramref name="n"/> to step aside from <paramref name="e"/> for at least
-        /// <paramref name="minSeconds"/> (a front-line bot too: the call-back). A bot in self-defence or just out of it isn't
-        /// asked, unless <paramref name="overSelf"/> (the call-back of a losing one, review fix) and it is only pursued or
-        /// shooting back with the enemy not on it (review fix 2: a retreat with the enemy at its back is no shot for anyone):
-        /// it steps aside again (counted "自衛被叫退"). A helper assisting against the enemy ends its assist ("被叫退").
-        /// </summary>
-        private static void Ask(Character n, Character e, Character by, string why, double minSeconds, double now, bool overSelf = false)
-        {
-            if (!Config.IsManagedBot(n) || !CombatRoles.Inside(n) || e == null) { return; }
-            if (aside.TryGetValue((n, e), out var l))
-            {
-                if (l.Self && overSelf && GunOnly(l.SelfWhy) && !EnemyAIController.IsLatchedTo(e, n) && !OnItsBack(e, n))
-                {
-                    EndAssistBy(n, e, "被叫退", now);
-                    aside[(n, e)] = new Latch { Since = now, MinUntil = now + minSeconds, Reason = why, Asked = true };
-                    Audit.Count(Coord, "自衛被叫退");
-                    Coordinate(Rule.StandAside, n, $"{e.DisplayName}，{why}（原本在自衛）", at: now);
-                    return;
-                }
-                if (l.Self) { return; }
-                l.Asked = true;
-                l.MinUntil = Math.Max(l.MinUntil, now + minSeconds);
-                return;
-            }
-            if (reLatch.TryGetValue((n, e), out double after) && now < after) { return; }
-            LatchOn(n, e, why, now + minSeconds, asked: true, now);
-        }
-
         /// <summary>Latches (bot, enemy) aside: counted and logged; the line is said when the Act prefix first turns a combat round.</summary>
-        private static void LatchOn(Character n, Character e, string reason, double minUntil, bool asked, double now)
+        private static void LatchOn(Character n, Character e, string reason, double minUntil, double now)
         {
             if (aside.Count > 64) { foreach (var gone in aside.Keys.Where(k => k.N.Removed || k.E.Removed || k.N.IsDead || k.E.IsDead).ToList()) { aside.Remove(gone); } }
-            // Review fix 2: a helper called back from its assist frees the slot at once, with its own exit and cool-down.
-            EndAssistBy(n, e, "被叫退", now);
-            aside[(n, e)] = new Latch { Since = now, MinUntil = minUntil, Reason = reason, Asked = asked };
+            aside[(n, e)] = new Latch { Since = now, MinUntil = minUntil, Reason = reason };
             Coordinate(Rule.StandAside, n, $"{e.DisplayName}，{reason}", at: now);
         }
 
@@ -195,7 +197,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void AsideTick(double now)
         {
-            // Both switches off (or a legacy round) mid-round: no latch holds (the retreats end by themselves).
+            // The switch off (or a legacy round) mid-round: no latch holds (the retreats end by themselves).
             if (!LatchesOn)
             {
                 foreach (var kv in aside) { Release(kv.Key.N, kv.Value); }
@@ -212,7 +214,7 @@ namespace CrewWorkPriorities
                         if (aside.ContainsKey((n, e)) || !Config.IsManagedBot(n) || n.IsIncapacitated) { continue; }
                         if (Vector2.DistanceSquared(n.WorldPosition, e.WorldPosition) > AsideRange * AsideRange) { continue; }
                         if (reLatch.TryGetValue((n, e), out double after) && now < after) { continue; }
-                        if (MeleeForbidden(n, e) && !GunReady(n, e) && !ShootsBack(n, e, now)) { LatchOn(n, e, "近身", now, asked: false, now); }
+                        if (MeleeForbidden(n, e) && !GunReady(n, e) && !ShootsBack(n, e, now)) { LatchOn(n, e, "近身", now, now); }
                     }
                 }
             }
@@ -252,7 +254,7 @@ namespace CrewWorkPriorities
                     EnterSelfDefence(n, e, l, self, now);
                     continue;
                 }
-                bool wanted = now < l.MinUntil || (d <= AsideKeep && (l.Asked ? CombatRoles.EngagerBesides(e, n) != null : MeleeForbidden(n, e) && !GunReady(n, e)));
+                bool wanted = now < l.MinUntil || (d <= AsideKeep && MeleeForbidden(n, e) && !GunReady(n, e));
                 if (wanted)
                 {
                     l.CondFalseSince = double.NegativeInfinity;

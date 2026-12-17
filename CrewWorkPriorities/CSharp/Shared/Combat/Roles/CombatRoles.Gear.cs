@@ -7,57 +7,16 @@ using System.Linq;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// Who is losing a fight (A's call-back and the helper's own limit), who changes into armour (B's candidates and C's
-    /// first pick, the same rule in peace and in a fight), and when a bot is already fighting or busy with something more
-    /// urgent than a change of armour (B).
+    /// Who changes into armour (B's candidates and C's first pick, the same rule in peace and in a fight), and when a bot is
+    /// already fighting or busy with something more urgent than a change of armour (B). (2.22.2 M1: "losing" went with the
+    /// call-back.)
     /// </summary>
     internal static partial class CombatRoles
     {
-        /// <summary>Seconds of vitality kept per crewmate in a tangle (1 Hz).</summary>
-        private const int RingSeconds = 10;
-        /// <summary>This share of the maximum lost within the ring is losing.</summary>
-        private const float FastLoss = 0.2f;
         /// <summary>Engaged: an enemy this close (px) with an active combat on it.</summary>
         private const float EngagedRange = 1000f;
         /// <summary>Engaged: hit by someone not of the crew this recently (s).</summary>
         private const double HitRecently = 10.0;
-
-        /// <summary>Vitality samples of crewmates in a tangle: the ring, its next index and how many are in it.</summary>
-        private static readonly Dictionary<Character, (float[] Ring, int Next, int Count, double At)> rings = new Dictionary<Character, (float[], int, int, double)>();
-
-        /// <summary>One vitality sample of a crewmate in a tangle (the tangle tick, once a second); others are forgotten after 15 s.</summary>
-        internal static void Sample(Character c, double now)
-        {
-            if (c?.CharacterHealth == null) { return; }
-            if (!rings.TryGetValue(c, out var r) || now - r.At > RingSeconds) { r = (new float[RingSeconds], 0, 0, now); }
-            if (now - r.At < 0.9 && r.Count > 0) { return; }
-            r.Ring[r.Next] = c.Vitality;
-            r = (r.Ring, (r.Next + 1) % RingSeconds, Math.Min(r.Count + 1, RingSeconds), now);
-            rings[c] = r;
-            if (rings.Count > 32)
-            {
-                foreach (var old in rings.Where(kv => now - kv.Value.At > 15.0 || kv.Key.Removed).Select(kv => kv.Key).ToList()) { rings.Remove(old); }
-            }
-        }
-
-        /// <summary>
-        /// A crewmate losing its fight: vitality below &lt;CombatFixes callbackhurt&gt; of its maximum, or a fifth of its maximum
-        /// lost in the last 10 s (sampled while in a tangle), or wounded by the casualty rule. Why in <paramref name="why"/>.
-        /// </summary>
-        internal static bool Losing(Character c, out string why)
-        {
-            why = null;
-            if (c?.CharacterHealth == null || c.IsDead) { return false; }
-            float max = Math.Max(1f, c.MaxVitality);
-            if (c.Vitality < Fixes.CallbackHurt.Value * max) { why = $"生命 {c.Vitality / max * 100f:0}%"; return true; }
-            if (rings.TryGetValue(c, out var r) && r.Count > 1)
-            {
-                float best = r.Ring.Take(r.Count).Max();
-                if (best - c.Vitality >= FastLoss * max) { why = $"10 秒內掉了 {(best - c.Vitality) / max * 100f:0}%"; return true; }
-            }
-            if (Casualty.IsWounded(c)) { why = "重傷"; return true; }
-            return false;
-        }
 
         /// <summary>
         /// Who changes into armour (B, and C's first pick): a managed bot; never one that stays light (the medic, a fixer, or
