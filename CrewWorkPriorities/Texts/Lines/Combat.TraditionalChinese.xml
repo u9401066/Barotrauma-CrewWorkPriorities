@@ -7,4 +7,10 @@
   <cwpline.combat.assist>我上去幫[name]！</cwpline.combat.assist>
   <cwpline.combat.flank>我從[room]那邊打。</cwpline.combat.flank>
   <cwpline.combat.selfdefence>被纏住了，我自己打！</cwpline.combat.selfdefence>
+  <cwpline.combat.lane.muzzle>[player]，我在砲口前面，先別開砲！</cwpline.combat.lane.muzzle>
+  <cwpline.combat.lane.back>我在砲口前面，先回船內！</cwpline.combat.lane.back>
+  <cwpline.combat.lane.rescue>[player]，我要出去救[name]，先別開砲！</cwpline.combat.lane.rescue>
+  <cwpline.combat.lane.rescue.bot>[player]，[name]在你的砲口前面，先別開砲，我要出去救人！</cwpline.combat.lane.rescue.bot>
+  <cwpline.combat.guard.player>[name]在[turret]的砲口前（約 [m] 公尺），這一砲先不發；射線清了就能開火。</cwpline.combat.guard.player>
+  <cwpline.combat.guard.howto>（CWP 防誤傷；要照樣開砲，把 priorities.xml 的 &lt;CombatFixes playerguard&gt; 設成 false。）</cwpline.combat.guard.howto>
 </infotexts>

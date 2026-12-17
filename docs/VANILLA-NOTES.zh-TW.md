@@ -103,6 +103,9 @@
   互鎖的氣閘裡，每根拉桿都經由邏輯閘接到兩扇艙口，所以「以任何方式連到」也包括另一扇的拉桿：按下去會開一扇、關另一扇。
 - **卡在艙口中間時不屬於任何潛艇**：`Ragdoll.FindHull` 依目前的艙間設定 `Submarine`，所以 `CurrentHull` 一變成 `null`，
   `Submarine` 也是 `null`。這不代表已經離開潛艇。
+- **剛從破洞游出去的人還算在船上**（1.15.40）：角色離開艙間時，只要那艘船有個縫隙在 150 px 內（或某段肢體碰到房間的縫隙），
+  `Ragdoll.FindHull` 就提早返回，`CurrentHull` 和 `Submarine` 不變。所以剛游出破洞的人「在船裡」。要知道誰真的在水裡，
+  拿 `WorldPosition` 跟艙間的 `WorldRect` 比（2.22.0.2 的 `FiringLanes.Exposed`）。
 - **地上的物品不會擋住角色**，因為它們之間沒有碰撞。bot 在有東西的地方卡住時，原因一定是別的，例如縫隙或陷阱。
 
 ## 簡化物理
@@ -145,6 +148,9 @@
 - **穿著潛水衣的 bot「找安全處」會走船外**：`AIObjectiveFindSafety` 在 bot 抗壓（或在氣閘裡）時讓它的 go-to `AllowGoingOutside`；
   其他 go-to 從船內出發時只走船內的路點。12-17 兩個補洞的人就是這樣出去被敵船打死；2.22.0.1（`<CombatFixes stayinside>`）在有武裝的敵船靠近時不准走船外路點。
 - **原版從船內補船殼破洞**：`AIObjectiveFixLeak` 的 go-to 終點是跟破洞相連房間裡的路點，也要求 bot 在這種房間裡；只有 CWP 的 `AIObjectiveOutsideWeld` 會出艙。
+- **在水裡焊破洞是手動轉向，不走路點**：`RepairTool.CrewAIOperate` 在水裡時，離破洞超過焊槍射程的 0.75 倍就直直朝破洞游，
+  近了就沿著破洞橫移（`SteeringManual`，不經路點）。牆段打穿時，這樣可能把 bot 帶出船殼，只管路點的規則看不到；
+  2.22.0.2（`<CombatFixes stayholes>`）在不出艙的期間把這種 bot 帶回房間。
 - **原版開槍前只檢查一條線**（`AIObjectiveCombat.Attack`）：槍管朝向敵人 45°（加上 bot 的不準度）以內後，從武器到敵人位置的一條線上有沒有自己人的肢體。
   同一隻敵人幾個 bot 開槍、在哪種房間，完全沒有限制。CWP 的近身混戰檢查真正的錐形，船內同一隻敵人只讓少數人開槍（`<CloseCombat roomshooters>`）。
 - **有戰鬥優先值的物品對 bot 都是武器，工具也是**：`GetWeaponPriority` 接受所有 `CombatPriority` 大於 0 的 `ItemComponent`，`RepairTool`
@@ -175,6 +181,19 @@
   遠距扳機只打被標記的那隻敵人，其他一律不開。
 - **砲彈的速度是砲塔的發射衝量加上砲彈的 `launchimpulse`**（公尺／秒）；存在時間是會移除它（或把狀態設到 −100 以下）的延遲效果中最短的。
   閃焰砲約 0.25 秒就爆開。砲塔的彈藥箱開火時才生出砲彈，所以第一發之前砲彈的資料從遊戲內容讀。
+- **每一發砲都在伺服器的 `Turret.TryLaunch` 發射**（1.15.40）：玩家按扳機（潛望鏡或控制器的 `trigger_in`）呼叫 `item.Use`，
+  不能讓角色直接用的砲塔（脈衝鐳射）直接呼叫 `TryLaunch`；bot 也一樣，經 `CrewAIOperate` → `SetInput(Shoot)` → 控制器。
+  `TryLaunch` 先設 `tryingToCharge`，在用戶端馬上回傳 false，然後檢查裝填、充能和電力，之後才扣彈藥或電；網路事件由 `Launch` 產生。
+  所以在伺服器上用 prefix 回傳 false，這一砲就取消，什麼都沒用掉、也沒有東西要同步；`tryingToCharge` 保持 true 就保住充能
+  （2.22.0.2 `<CombatFixes playerguard turretlane>`）。
+- **脈衝鐳射是瞬間命中的光束，末端會爆**：`pulselaser.xml`：單發充能（1 秒）、`MaxAngleOffset` 10°（槍管離瞄準點 10° 以內 bot 就開火）、
+  彈體 `hitscan="true"`（射程 `HitScanMaxRange`，預設 50000 px），命中時有範圍 150 px（1.5 公尺）的 `Explosion`。
+  打偏會一路飛到目標後面很遠，所以只看砲塔到目標（加一點餘量）的檢查，光束的其餘部分都沒管到。
+- **CWP 自己派的增援算成命令**：`Escort.HasActiveOrders` 也包括 CWP 增援派出的 bot（`Escort.AutoOf`，不在待命）。
+  所以 2.22.0.1 的不出艙例外把它寫成「玩家的命令」；2.22.0.2 改標成船員自己派的，並在被救的人躺在沒有防誤傷的射線上時先不派。
+- **執行時的路點編號不是檔案裡的**：K-01 Nautilus（工作坊 2777383405）執行時的路點編號是 `.sub` 檔裡的編號 + 57（用槍炮庫的路點對出來），
+  所以紀錄裡的 `#1262→#1263` 是檔案的 1319→1320：一串貼在 25° 外殼板下 0.1–0.4 公尺的船外路點，就在左下脈衝鐳射正下方。
+  讀潛艇檔案時記得這個差（差多少取決於潛艇載入前建了什麼）。
 
 ## 工具、潛水衣與醫療
 

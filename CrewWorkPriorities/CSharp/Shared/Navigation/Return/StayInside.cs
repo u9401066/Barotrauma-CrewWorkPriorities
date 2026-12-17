@@ -15,13 +15,18 @@ namespace CrewWorkPriorities
     /// bot at home that isn't exempt (<see cref="Exempt"/>) may not step onto a path node outside the hull, and one already
     /// out is brought in (<see cref="Stranded.SendHome"/>). Outside welding waits too (<see cref="WeldReach.HostileNear"/>).
     /// </summary>
-    internal static class StayInside
+    internal static partial class StayInside
     {
         internal static Module Register() => new Module("敵船開火不出艙")
         {
             Tick = Tick,
             Reset = Reset,
-            Patches = p => p.Patch(typeof(IndoorsSteeringManager), nameof(IndoorsSteeringManager.GetNodePenalty), typeof(StayInside), postfix: nameof(NodePenaltyPostfix))
+            Patches = p =>
+            {
+                p.Patch(typeof(IndoorsSteeringManager), nameof(IndoorsSteeringManager.GetNodePenalty), typeof(StayInside), postfix: nameof(NodePenaltyPostfix));
+                // 2.22.0.2 (stayholes): a held welder doesn't swim out through the breach it welds (StayInside.Breach.cs).
+                p.Patch(typeof(RepairTool), nameof(RepairTool.CrewAIOperate), typeof(StayInside), postfix: nameof(WeldPostfix));
+            }
         };
 
         /// <summary>The area tag of this module's journal lines.</summary>
@@ -66,6 +71,7 @@ namespace CrewWorkPriorities
             called.Clear();
             turrets.Clear();
             exemptNoted.Clear();
+            turnedBack.Clear();
         }
 
         /// <summary>Why nobody goes outside now (null: the window is shut or the fix is off). Outside welding asks it.</summary>
@@ -137,6 +143,7 @@ namespace CrewWorkPriorities
                 openedAt = now;
                 calledIn = 0;
                 refused.Clear();
+                turnedBack.Clear();
                 Journal.Note(Tag, $"{why} → 非救命的工作不出艙，在船外的人回船內（stayinside）", always: true);
             }
             else if (!open && was)
@@ -147,9 +154,14 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>Why this bot may still go out (null: it may not): a player's order, an outside rescue, cutting its way in.</summary>
+        /// <summary>
+        /// Why this bot may still go out (null: it may not): the crew's own reinforcement for someone down or swarmed out there
+        /// (2.22.0.2: named as such; 2.22.0.1 called it a player's order, since it counts as one for being busy), a player's
+        /// order, an outside rescue, cutting its way in.
+        /// </summary>
         private static string Exempt(AIObjectiveManager manager, Character bot)
         {
+            if (Escort.AutoOf(bot) is { OnStandby: false } sortie) { return $"增援 {sortie.Charge?.Name ?? "船外的人"}（船員自己派的，救倒下或被圍的人）"; }
             if (Escort.HasActiveOrders(manager)) { return "玩家的命令"; }
             if (OutsideRescue.IsRescuer(bot)) { return "出艙救倒下的人"; }
             if (SelfRescue.IsBreaching(bot)) { return "從外面切開進來"; }

@@ -1,0 +1,326 @@
+using Barotrauma;
+using Barotrauma.Items.Components;
+using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// 2.22.0.2: the firing lanes of our turrets in use. On 12-17 (K-01 against Dugong_NPC) the bot gunner and then the
+    /// captain fired the lower-left pulse laser while Liza Donovan floated in front of its muzzle; she was hit 35 times in a
+    /// minute, and so was the crewmate who came to drag her in. A turret someone of ours operates and that is firing,
+    /// charging or (a bot's) aiming at a target has a lane: from the turret along its barrel, as far as its round flies,
+    /// <see cref="Fixes.LaneWidth"/> plus the round's own collider and its blast (<see cref="RoundExtra"/>) wide at the
+    /// muzzle, widening by the round's spread and the barrel's aim tolerance. Crew are tested by their limbs' physics
+    /// capsules (<see cref="CloseCombat.LimbsInCone"/>, the real radii): vanilla decides hits on the limb fixtures, not the
+    /// sprite. Crew inside an intact room are behind its wall (<see cref="Exposed"/>).
+    /// The lanes are worked out at most every <see cref="Refresh"/> seconds and only for turrets in use. Parts: the shot
+    /// guard at the launch (<c>.Guard.cs</c>), the crew in a lane and the rescues (<c>.Crew.cs</c>).
+    /// </summary>
+    internal static partial class FiringLanes
+    {
+        internal static Module Register() => new Module("砲口射線")
+        {
+            Tick = Tick,
+            Reset = Reset,
+            Patches = p =>
+            {
+                // The one place every turret shot goes through on the server, a player's through the periscope's trigger
+                // signal and a bot's through its held Shoot key (Turret.ReceiveSignal "trigger_in" → TryLaunch).
+                p.Patch(typeof(Turret), "TryLaunch", typeof(FiringLanes), prefix: nameof(TryLaunchPrefix));
+                p.Patch(typeof(IndoorsSteeringManager), nameof(IndoorsSteeringManager.GetNodePenalty), typeof(FiringLanes), postfix: nameof(NodePenaltyPostfix));
+            }
+        };
+
+        /// <summary>The area tag of this module's journal lines.</summary>
+        private const string Tag = "砲口";
+        /// <summary>The mechanism named in the audit counts.</summary>
+        internal const string Mechanism = "砲口射線";
+        /// <summary>Seconds a lane list is reused.</summary>
+        private const double Refresh = 0.25;
+        /// <summary>Seconds between two looks for the turrets of our subs.</summary>
+        private const double TurretScan = 10.0;
+        /// <summary>A turret that fired within this many seconds is still in use (a player's lane: firing, not just seated).</summary>
+        private const double FireMemory = 3.0;
+        /// <summary>The widest a lane opens (radians) whatever the spread.</summary>
+        private const float MaxHalfAngle = 0.6f;
+        /// <summary>Px per metre.</summary>
+        private const float PxPerMetre = 100f;
+
+        /// <summary>One turret's lane.</summary>
+        internal sealed class Lane
+        {
+            /// <summary>The turret's item.</summary>
+            public Item Item;
+            /// <summary>The turret.</summary>
+            public Turret Gun;
+            /// <summary>Who operates it (a player or a bot of ours).</summary>
+            public Character User;
+            /// <summary>A human player operates it.</summary>
+            public bool Player;
+            /// <summary>The turret's centre: a crewmate between it and the muzzle is hit too (the round starts where the barrel is blocked).</summary>
+            public Vector2 From;
+            /// <summary>The barrel's direction (world, unit).</summary>
+            public Vector2 Dir;
+            /// <summary>How far the lane reaches (px).</summary>
+            public float Length;
+            /// <summary>Half-width at the turret (px): the lane width, the round's collider and its blast radius.</summary>
+            public float Margin;
+            /// <summary>Half-width gained per px along it (tan of the half angle).</summary>
+            public float Widen;
+
+            /// <summary>The turret's name for lines and the journal.</summary>
+            public string Name => Item?.Name ?? "砲塔";
+
+            /// <summary>Whether a point (a path node, where a bot's centre will be) lies in the lane, with a body's half-size added.</summary>
+            public bool Contains(Vector2 point) => InCone(point, From, Dir, Length, Margin + BodyAllowance, Widen, out _);
+
+            /// <summary>Whether any limb of <paramref name="c"/>, by its physics capsule, reaches into the lane; <paramref name="along"/>: how far along.</summary>
+            public bool Holds(Character c, out float along) => CloseCombat.LimbsInCone(c, From, Dir, Length, Margin, Widen, out along);
+
+            /// <summary>
+            /// The lane's shots are held when one of ours is in the way: a player's while &lt;CombatFixes playerguard&gt; is on,
+            /// a managed bot's while turretlane is on. Otherwise a rescue into it waits.
+            /// </summary>
+            public bool Guarded => Player ? Fixes.PlayerGuard.On : Fixes.TurretLane.On && Config.IsManagedBot(User);
+        }
+
+        private static readonly List<Lane> lanes = new List<Lane>();
+        private static readonly List<Turret> turrets = new List<Turret>();
+        private static double lanesAt = double.NegativeInfinity;
+        private static double turretsAt = double.NegativeInfinity;
+
+        /// <summary>A new round: no lanes, the turrets looked up again.</summary>
+        public static void Reset()
+        {
+            lanes.Clear();
+            turrets.Clear();
+            lanesAt = turretsAt = double.NegativeInfinity;
+            ResetCrew();
+            ResetGuard();
+        }
+
+        /// <summary>
+        /// Whether <paramref name="point"/> is within <paramref name="margin"/> + along × <paramref name="widen"/> of the ray
+        /// from <paramref name="from"/> along <paramref name="dir"/> (unit), from <paramref name="margin"/> behind the start to
+        /// <paramref name="length"/>; <paramref name="along"/>: how far along the ray it is.
+        /// </summary>
+        internal static bool InCone(Vector2 point, Vector2 from, Vector2 dir, float length, float margin, float widen, out float along)
+        {
+            Vector2 rel = point - from;
+            along = Vector2.Dot(rel, dir);
+            if (along < -margin || along > length) { return false; }
+            float side = (rel - dir * along).Length();
+            return side < margin + Math.Max(along, 0f) * widen;
+        }
+
+        /// <summary>
+        /// Out in the water as far as a round is concerned: no room, or not really inside the room it is counted in. Vanilla
+        /// keeps a character's hull and sub while it is within 1.5 m of a gap (Ragdoll.FindHull returns early), so one who
+        /// swam out through a breach still counts as aboard, while the turret's own-sub ray still hits it. Inside an intact
+        /// room the wall protects: a round that reaches a sub's outer collider goes on to the wall section at that point and
+        /// passes only where there is none (Projectile.ShouldIgnoreSubmarineCollision), and a section's body is gone only
+        /// when it is broken through (Structure.SectionBodyDisabled: damage ≥ MaxHealth; decompiled DedicatedServer 1.15.40).
+        /// Kept simple: a crewmate inside a room behind a broken section is not counted.
+        /// </summary>
+        internal static bool Exposed(Character c)
+        {
+            var hull = c.CurrentHull;
+            if (hull == null) { return true; }
+            var rect = hull.WorldRect;
+            var p = c.WorldPosition;
+            return p.X < rect.X || p.X > rect.X + rect.Width || p.Y > rect.Y || p.Y < rect.Y - rect.Height;
+        }
+
+        /// <summary>Someone of ours a round can hit: alive (down or not), human, not the gunner, out in the water.</summary>
+        internal static bool AtRisk(Character c, Character gunner) =>
+            c != null && c != gunner && !c.Removed && !c.IsDead && c.IsHuman && c.OnOurTeam() && Exposed(c);
+
+        /// <summary>The lanes now (worked out again after <see cref="Refresh"/> s); empty when the fix is off.</summary>
+        internal static List<Lane> Active()
+        {
+            double now = Timing.TotalTime;
+            if (now - lanesAt < Refresh) { return lanes; }
+            lanesAt = now;
+            lanes.Clear();
+            if (!Config.Enabled || !Config.IsAuthority || !(Fixes.MuzzleLanes.On || Fixes.LaneRescue.On)) { return lanes; }
+            if (now - turretsAt > TurretScan) { ScanTurrets(now); }
+            foreach (var gun in turrets)
+            {
+                if (gun?.Item == null || gun.Item.Removed || !InUse(gun)) { continue; }
+                lanes.Add(Build(gun, gun.User, Math.Min(TravelOf(gun, out float half), Fixes.LaneRange.Value * PxPerMetre),
+                    half + MathHelper.ToRadians(Math.Max(gun.MaxAngleOffset, 0f))));
+            }
+            return lanes;
+        }
+
+        /// <summary>The first lane that contains <paramref name="point"/> (not one <paramref name="user"/> operates); null if none.</summary>
+        internal static Lane LaneAt(Vector2 point, Character user = null)
+        {
+            var list = Active();
+            for (int i = 0; i < list.Count; i++)
+            {
+                var lane = list[i];
+                if (lane.User != user && lane.Contains(point)) { return lane; }
+            }
+            return null;
+        }
+
+        /// <summary>The first lane any limb of <paramref name="c"/> reaches into (not its own turret's; only unguarded ones if asked); null if none.</summary>
+        internal static Lane LaneHolding(Character c, bool unguardedOnly = false)
+        {
+            var list = Active();
+            for (int i = 0; i < list.Count; i++)
+            {
+                var lane = list[i];
+                if (lane.User == c || (unguardedOnly && lane.Guarded)) { continue; }
+                if (lane.Holds(c, out _)) { return lane; }
+            }
+            return null;
+        }
+
+        /// <summary>A human's half-size around its centre (px), for a point that stands for a body (a path node).</summary>
+        private const float BodyAllowance = 60f;
+
+        /// <summary>
+        /// In use: operated by a player or a bot of ours that is still at it, and fired within <see cref="FireMemory"/> s,
+        /// charging now, or (a bot) aiming at a target. A player only seated at the periscope has no lane.
+        /// </summary>
+        private static bool InUse(Turret gun)
+        {
+            var user = gun.User;
+            if (user == null || user.Removed || user.IsDead || !gun.IsBeingActivelyUsed || !user.OnOurTeam()) { return false; }
+            double since = Timing.TotalTimeUnpaused - gun.LastFiredTime;
+            if (since >= 0.0 && since < FireMemory) { return true; }
+            if (gun.currentChargeTime > 0f) { return true; }
+            return !user.IsPlayer && gun.currentTarget != null;
+        }
+
+        /// <summary>A lane from the turret's centre along its firing direction.</summary>
+        private static Lane Build(Turret gun, Character user, float length, float halfAngle) => new Lane
+        {
+            Item = gun.Item,
+            Gun = gun,
+            User = user,
+            Player = user != null && user.IsPlayer,
+            From = gun.Item.WorldPosition,
+            Dir = SafeDir(gun.GetFiringDirection()),
+            Length = Math.Max(length, 0f),
+            Margin = Fixes.LaneWidth.Value * PxPerMetre + RoundExtra(gun),
+            Widen = MathF.Tan(MathHelper.Clamp(halfAngle, 0f, MaxHalfAngle))
+        };
+
+        private static Vector2 SafeDir(Vector2 d) => d.LengthSquared() < 1e-6f ? Vector2.UnitX : Vector2.Normalize(d);
+
+        /// <summary>
+        /// How far the loaded round flies (px; a hitscan's range, a shell's speed × life, <see cref="TurretReach.ReachOf"/>)
+        /// and the half angle of its spread (radians); unknown: vanilla's hitscan maximum.
+        /// </summary>
+        internal static float TravelOf(Turret gun, out float halfAngle)
+        {
+            halfAngle = MathHelper.ToRadians(Math.Abs(gun.Spread) / 2f);
+            var round = TurretReach.RoundOf(gun);
+            if (round == null) { return UnknownTravel; }
+            var reach = TurretReach.ReachOf(gun, round);
+            halfAngle = Math.Max(halfAngle, reach.HalfAngle);
+            return reach.Travel > 0f ? reach.Travel : UnknownTravel;
+        }
+
+        private static readonly Dictionary<ItemPrefab, float> extraCache = new Dictionary<ItemPrefab, float>();
+
+        /// <summary>
+        /// What the loaded round adds to the lane's half-width (px): its own collider across its flight (a hitscan beam is a
+        /// ray: 0, Projectile.DoHitscan → DoRayCast) and its damaging blast (<see cref="CloseCombat.BlastRadiusOf"/>: the
+        /// largest Explosion with an affliction; the pulse laser's bolt bursts 1.5 m with burns 100, Content/Items/Weapons/
+        /// pulselaser.xml). A near miss still burns or blasts, so the splash counts more than the outline. The round is the
+        /// one actually loaded (<see cref="TurretReach.RoundOf"/>); unknown (nothing loaded or recognised): 1.5 m, as much
+        /// as the pulse laser's blast, a conservative default for a turret that may still fire.
+        /// </summary>
+        internal static float RoundExtra(Turret gun)
+        {
+            var round = TurretReach.RoundOf(gun);
+            if (round == null) { return UnknownExtra; }
+            if (extraCache.TryGetValue(round, out float extra)) { return extra; }
+            extra = ColliderHalfWidth(round) + CloseCombat.BlastRadiusOf(round);
+            if (extraCache.Count > 64) { extraCache.Clear(); }
+            extraCache[round] = extra;
+            return extra;
+        }
+
+        /// <summary>The extra half-width assumed for a round nothing is known of (px).</summary>
+        private const float UnknownExtra = 150f;
+
+        /// <summary>
+        /// A round's collider across its flight (px): from its &lt;Body&gt; (radius, or the short side of width × height, as
+        /// it flies along its long side), times the item's scale; 0 for a hitscan round or one without a body.
+        /// </summary>
+        private static float ColliderHalfWidth(ItemPrefab round)
+        {
+            var root = round.ConfigElement?.Element;
+            if (root == null) { return 0f; }
+            foreach (var e in root.Elements())
+            {
+                if (e.Name.LocalName.Equals("Projectile", StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(e.Attributes().FirstOrDefault(a => a.Name.LocalName.Equals("hitscan", StringComparison.OrdinalIgnoreCase))?.Value, "true", StringComparison.OrdinalIgnoreCase))
+                {
+                    return 0f;
+                }
+            }
+            var body = root.Elements().FirstOrDefault(e => e.Name.LocalName.Equals("Body", StringComparison.OrdinalIgnoreCase));
+            if (body == null) { return 0f; }
+            float radius = Attr(body, "radius"), width = Attr(body, "width"), height = Attr(body, "height");
+            float half = radius > 0f ? radius : (width > 0f && height > 0f ? Math.Min(width, height) / 2f : Math.Max(width, height) / 2f);
+            return half * (round.Scale > 0f ? round.Scale : 1f);
+        }
+
+        private static float Attr(System.Xml.Linq.XElement e, string name)
+        {
+            var a = e.Attributes().FirstOrDefault(x => x.Name.LocalName.Equals(name, StringComparison.OrdinalIgnoreCase));
+            return a != null && float.TryParse(a.Value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float v) ? v : 0f;
+        }
+
+        /// <summary>The travel assumed for a round whose reach is unknown (vanilla's hitscan maximum).</summary>
+        private const float UnknownTravel = 50000f;
+
+        /// <summary>Every turret on a sub of ours (our crew's subs, home), looked up every <see cref="TurretScan"/> s.</summary>
+        private static void ScanTurrets(double now)
+        {
+            turretsAt = now;
+            turrets.Clear();
+            foreach (var item in Item.ItemList)
+            {
+                if (item.Removed || item.Submarine == null || !(WorldState.IsCrewSub(item.Submarine) || HomeScope.IsHome(item.Submarine))) { continue; }
+                if (item.GetComponent<Turret>() is Turret gun) { turrets.Add(gun); }
+            }
+        }
+
+        /// <summary>
+        /// IndoorsSteeringManager.GetNodePenalty: a managed bot's path avoids outside nodes in a lane (as dear as vanilla's
+        /// lethal pressure, so any other way round is taken; with none, it still goes).
+        /// </summary>
+        public static void NodePenaltyPostfix(IndoorsSteeringManager __instance, PathNode nextNode, ref float? __result)
+        {
+            if (!__result.HasValue || lanes.Count == 0 || !Fixes.MuzzleLanes.On) { return; }
+            try
+            {
+                var waypoint = nextNode?.Waypoint;
+                if (waypoint == null || waypoint.CurrentHull != null) { return; }
+                var c = __instance.character;
+                if (c == null || !Config.IsManagedBot(c)) { return; }
+                if (LaneAt(waypoint.WorldPosition, c) != null) { __result += LanePenalty; }
+            }
+            catch (Exception e) { ModLog.Error("FiringLanes.NodePenalty", e); }
+        }
+
+        /// <summary>A node in a lane costs this much more (vanilla adds 1000 for lethal pressure).</summary>
+        private const float LanePenalty = 1000f;
+
+        /// <summary>Metres, for lines.</summary>
+        private static string Metres(float px) => (px / PxPerMetre).ToString("0.#");
+
+        /// <summary>A lane in words for the journal ("脈衝鐳射（下左）（deeperthanabyss 玩家在開砲）").</summary>
+        private static string Describe(Lane lane) => $"{lane.Name}（{lane.User?.Name ?? "?"} {(lane.Player ? "玩家" : "bot")}在開砲）";
+    }
+}

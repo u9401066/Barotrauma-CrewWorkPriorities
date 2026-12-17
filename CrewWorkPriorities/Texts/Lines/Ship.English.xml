@@ -15,4 +15,5 @@
   <cwpline.ship.casualty.stranded.anyone>I can't get through to medbay, someone help me!</cwpline.ship.casualty.stranded.anyone>
   <cwpline.ship.stayinside.back>The enemy sub is firing, I'm getting back inside!</cwpline.ship.stayinside.back>
   <cwpline.ship.playersuit.fetch>[player], you have no diving suit, I'll bring you one!</cwpline.ship.playersuit.fetch>
+  <cwpline.ship.stuck.edge>Can't get through here, I'll take another way in!</cwpline.ship.stuck.edge>
 </infotexts>

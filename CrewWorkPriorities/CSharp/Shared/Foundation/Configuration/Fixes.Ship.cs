@@ -25,5 +25,12 @@ namespace CrewWorkPriorities
         public static readonly Switch PlayerSuit = Add("ShipFixes", "playersuit", true, "幫玩家送潛水衣");
         /// <summary>playersuitahead: seconds before the player's room turns deadly that the suit is sent for (30-600).</summary>
         public static readonly Number PlayerSuitAhead = AddNumber("ShipFixes", "playersuitahead", 120f, 30f, 600f);
+        /// <summary>
+        /// outsideedge (2.22.0.2): a path edge outside the hull where a bot gave up after being stuck (16 s) is avoided by
+        /// every managed bot's path for edgememory seconds, so the next way in (or the drag home) goes round another way.
+        /// </summary>
+        public static readonly Switch OutsideEdge = Add("ShipFixes", "outsideedge", true, "船外卡點換路");
+        /// <summary>edgememory: seconds (60-1800) such an edge is avoided.</summary>
+        public static readonly Number EdgeMemory = AddNumber("ShipFixes", "edgememory", 300f, 60f, 1800f);
     }
 }

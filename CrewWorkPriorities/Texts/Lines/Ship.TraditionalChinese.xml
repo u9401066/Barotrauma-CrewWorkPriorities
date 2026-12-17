@@ -15,4 +15,5 @@
   <cwpline.ship.casualty.stranded.anyone>我過不去醫療艙那邊，誰來幫我一下！</cwpline.ship.casualty.stranded.anyone>
   <cwpline.ship.stayinside.back>敵船在開火，我先回船內！</cwpline.ship.stayinside.back>
   <cwpline.ship.playersuit.fetch>[player]，你沒有潛水衣，我去拿一件給你！</cwpline.ship.playersuit.fetch>
+  <cwpline.ship.stuck.edge>這邊過不去，我換條路回船！</cwpline.ship.stuck.edge>
 </infotexts>

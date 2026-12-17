@@ -8,7 +8,7 @@
 
 - CWP 是 C# 外掛。LuaCs 會在遊戲啟動時編譯 `CrewWorkPriorities/CSharp/Shared` 底下所有 `.cs`，玩家不需要另外建置。
 - 只在模擬 bot 的那一端運作：伺服器或單人遊戲（`Config.IsAuthority`）。
-- 用 [Harmony](https://harmony.pardeike.net/) 補丁改變 bot 的行為（2.22.0.1 有 117 個補丁、90 個原版方法），
+- 用 [Harmony](https://harmony.pardeike.net/) 補丁改變 bot 的行為（2.22.0.2 有 121 個補丁、92 個原版方法），
   並讓 bot 執行原版的工作目標（其中一些是自己的子類別）。不覆寫任何遊戲內容。
 - 每項功能都會**自己登錄**：補丁、定期呼叫的函式、回合之間要清掉的資料，以及設定。功能之間彼此隔離，一個出錯不會影響其他功能。
 - 2.21.0 起，**誰做什麼**由**工作板**決定：功能把要做的事公告出來，每件事用一個有人盯著的租約交給一個 bot（見[工作板](#工作板2210)）。
@@ -300,7 +300,7 @@ WorldState.Refresh（每秒一次）→ Refreshed：DamageControl、SealGuard、
 | 家裡的保養：停靠整修、保養巡檢、哨站補貨 | `Logistics/Upkeep`；機器換燃料：`Logistics/Refuel`；整修接到原版維修的地方：`DamageControl/Repairs/RepairRules.Overhaul.cs` |
 | 陪同：準備、跟隨、船外戰鬥 | `Escort/Objective`（各個階段）、`Escort/Order`（指令本身） |
 | 沉船、遺跡、信標站 | `Exploration` |
-| 門、卡住、回船路線 | `Navigation`；從沉船、遺跡回船：`Navigation/Return/Stranded.cs`；從水裡跟進遺跡：`Exploration/Travel/Travel.Outside.cs` |
+| 門、卡住、回船路線 | `Navigation`；從沉船、遺跡回船：`Navigation/Return/Stranded.cs`；從水裡跟進遺跡：`Exploration/Travel/Travel.Outside.cs`；武裝敵船在附近時不出艙：`Navigation/Return/StayInside*.cs`；船外過不去的路段：`Navigation/Stuck/OutsideEdges.cs` |
 | CWP 安排的一趟怎麼結束的 | `Work/Scheduling/Managed.Endings.cs`（`EndOf`、`Drop`） |
 | 工作板：模式、每秒的計算、指派、人手不足那一行 | `Board/Runtime`（`WorkBoard.Compute.cs`、`.Clearing.cs`、`.Backlog.cs`、`.Apply.cs`、`.Settings.cs`）；純規則：`Domain/Scheduling`（`ClearingHouse*`、`ClearingMatrix*`、`LeaseRules`、`Sequencer*`、`BoardInvariants`） |
 | 租約（在場、暫停、逾時、栓繩）和租約怎麼改優先度 | `Board/Leases`；`Board/Execution`（`Executor`、`Executor.Tether.cs`、`KindSpec`）；每種工作的規格：`App/BoardKinds.cs` |
@@ -314,6 +314,7 @@ WorldState.Refresh（每秒一次）→ Refreshed：DamageControl、SealGuard、
 | 砲位、值班、駕駛、待命、潛水衣的租約 | `Combat/Turrets/Gunnery.Board.cs`、`Gunnery.Leases.cs`；`Navigation/Helm/HelmWatch.Board.cs`；`Logistics/DivingGear/DivingGear.Board.cs` |
 | 燃料留守（燃料棒燒到 0） | `DamageControl/Reactor/ReactorFuel.Warden*.cs`（規格、計畫、準備下一根、每秒、放棄、紀錄）、`AIObjectiveFuelWatch.cs`；計算：`Domain/Fuel/FuelClock.cs` |
 | 遠距開火 | `Combat/Turrets/TurretReach*.cs`（射程、標記、扳機、設定） |
+| 砲口射線：有人操作的砲塔射線上不站人、有人在射線上就不發（2.22.0.2，`<CombatFixes muzzlelanes playerguard turretlane lanerescue>`） | `Combat/Turrets/FiringLanes.cs`（射線、路線加權）、`.Guard.cs`（`TryLaunch` 擋砲）、`.Crew.cs`（離開射線、救人等待）；肢體膠囊和爆炸範圍：`Combat/CloseCombat/CloseCombat.Shapes.cs` |
 | 安全拆解 | `Logistics/Empties/Empties.Safe.cs` |
 | 哨站的氧氣瓶回家 | `Logistics/Empties/Empties.Back.cs`（帶回）、`Logistics/Departure/Departure.Home.cs`（召回時順路帶上船）、`Crew/HomeScope/HomeScope.Origin.cs`（存檔的標籤） |
 | bot 知道什麼 | `Crew/Awareness` |

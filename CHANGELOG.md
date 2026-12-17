@@ -4,6 +4,54 @@ All notable changes. Versions before 2.6.0 targeted Barotrauma 1.13; from 2.6.0 
 plugin. The in-game documentation (`priorities.xml`, Traditional Chinese) has the full notes per version.
 [繁體中文](CHANGELOG.zh-TW.md)
 
+## [2.22.0.2] - 2026-12-17
+
+Hotfix from the second 12-17 game (K-01 Nautilus against an enemy sub): the captain fired our only pulse laser at the
+enemy and hit a crewmate welding outside the hull; the bots sent to save her got stuck outside and then stood in front
+of the muzzle again (the beam hit the downed welder and her rescuer 35 times in a minute). Every change has its own
+switch (false = 2.22.0.1), all on by default, and `cwp_board legacy` still puts the whole round back to 2.20.7.
+
+**Tested: static checks only.** Nothing in 2.22.0.2 has run in the game or on a test server; it was reasoned from the
+12-17 server log, the K-01 sub file and the decompiled vanilla code. check-all: four builds against game 1.15.40.0 and
+LuaCs 1.0.125, the binding check, 121 patches on 92 methods all found, structure, lint, XML, the digest self-test.
+
+### Fixed
+- **A player's turret no longer fires through our own crew.** When a player fires a turret of ours and a crewmate of
+  ours (alive, downed too) is out in the water anywhere along the shot (the barrel's direction, the round's whole
+  reach, its spread), that one shot is not launched: no ammo or power spent, the charge kept, and the next press fires
+  as soon as the lane is clear. The player gets a server message saying who is in front of which turret (at most every
+  4 s; the first one says how to turn it off). Vanilla launches every turret shot on the server in `Turret.TryLaunch`,
+  so the hold needs no client and nothing goes out of sync. Switch: `<CombatFixes playerguard>` (set false to fire anyway).
+- **Bot gunners check the real shot when they fire.** The gate before a bot gunner's shot looked only along the line
+  from the turret to the target's centre and 2.5 m past it. On 12-17 the bot gunner on the same pulse laser hit the
+  welder outside: the laser is a beam that flies on far past a miss, a bot fires once the barrel is within 10° of its
+  aim, and a crewmate just out of a breach still counts as inside the sub in vanilla (within 1.5 m of a gap), so the
+  gate skipped her. Now the shot is checked again at launch against the barrel's actual direction and the whole reach.
+  Switch: `<CombatFixes turretlane>`.
+- **Crew keep out of a manned turret's lane.** A turret of ours that is being fired, charging or (a bot) aiming has a
+  lane: from the turret along the barrel, `lanerange` (100 m) long, `lanewidth` (1 m) wide plus the round's own body
+  and its blast radius (the pulse laser: 1.5 m), wider with the spread. Crew are tested by every limb's collider, as the
+  game tests hits; crew inside an intact room are behind a wall and don't count. A bot outside whose body is in a lane
+  re-plans (outside waypoints in a lane cost as much as lethal pressure), tells the player at that turret
+  「[player]，我在砲口前面，先別開砲！」 (once per 30 s), and unless it is rescuing, escorting or cutting its way in goes
+  back inside (「我在砲口前面，先回船內！」). Switches: `<CombatFixes muzzlelanes lanerange lanewidth>`.
+- **Rescues wait for an unguarded lane.** An outside rescue or CWP's reinforcement for a crewmate lying in the lane of a
+  turret without the guard (a player who turned `playerguard` off) waits, and the nearest bot asks the gunner on the radio
+  to hold fire; with the guard on the rescue goes, and the rescuer says 「[player]，我要出去救 X，先別開砲！」.
+  Switch: `<CombatFixes lanerescue>`.
+- **The stay-inside window also keeps welders in.** On 12-17 the welder went out while the window was open: vanilla's
+  welder steers by hand in water (straight at the gap, then along it), with no waypoints, so 2.22.0.1's rule on outside
+  path nodes never saw it, and the wall section had been shot through. Now, while the window is open, a bot welding an
+  outer breach in water whose body leaves the room is steered back to the room's middle first. Switch:
+  `<CombatFixes stayholes>`. The exemption that let rescuers out is now labelled for what it was: CWP's own
+  reinforcement (「增援 X（船員自己派的…）」), not 「玩家的命令」.
+- **A stuck outside stretch is avoided.** Two bots, one of them dragging the other, spent over three minutes at the same
+  outside waypoints of K-01 (0.1–0.4 m under the sloped hull plating, right under the lower-left pulse laser) on their
+  way to four different entrances. Now, when a bot outside gives up on a stretch after re-planning did not help, every
+  outside route avoids that stretch for `edgememory` (300) seconds unless there is no other way, so the next entrance
+  and a drag back aboard go round. Said once: [CWP 卡住] … and 「這邊過不去，我換條路回船！」. Switches:
+  `<ShipFixes outsideedge edgememory>`.
+
 ## [2.22.0.1] - 2026-12-17
 
 Hotfix from the 12-17 game (an enemy-submarine mission). Every change has its own switch (false = 2.22.0), all on by

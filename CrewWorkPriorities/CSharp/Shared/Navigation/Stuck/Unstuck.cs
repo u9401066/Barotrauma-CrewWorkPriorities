@@ -200,6 +200,8 @@ namespace CrewWorkPriorities
                 if (hot != null) { Hint(character, ai, hot); }
                 return;
             }
+            // 2.22.0.2 (outsideedge): rerouting didn't help out in the water: everyone's next path avoids this edge for a while.
+            if (outside) { OutsideEdges.GaveUp(character, ai.PathSteering?.CurrentPath, state.Walked); }
             // Rerouting didn't help at a spot that already caught someone: a short push past the snag instead of giving up.
             if (lead != null) { AskToWait(character, lead); }
             if ((!special || (!outside && WorldState.IsSite(character.Submarine))) && (count >= 2 || crewCount >= 2) && SelfRescue.TryNudge(character, ai) is string nudged)
