@@ -40,6 +40,8 @@ namespace CrewWorkPriorities
             unretreated.Clear();
             unanswered.Clear();
             reportedLast.Clear();
+            // 2.22.2 (§19.3): the enemy vessels and the incident report's numbers (EnemyVessel has no module of its own).
+            EnemyVessel.Reset();
         }
 
         /// <summary>The injury log's friendly hit, in its own frame: the victim's distance to what the shooter fights now (M-A1's twin).</summary>

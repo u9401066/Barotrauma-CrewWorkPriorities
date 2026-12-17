@@ -33,12 +33,14 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Postfix of <see cref="Turret.CrewAIOperate"/>: with nothing to aim at (no target, no ice spire in the way), the
-        /// bot sweeps the turret slowly back and forth across its arc like a lookout, instead of staring one way.
+        /// bot sweeps the turret slowly back and forth across its arc like a lookout, instead of staring one way. 2.22.2
+        /// (§20.4, &lt;IncidentFixes turretfirst&gt;): first, while an enemy vessel fires, the firing turret it can reach.
         /// </summary>
         public static void SweepPostfix(Turret __instance, Character character, Vector2 __state)
         {
             try
             {
+                if (TurretFirst.Aim(__instance, character)) { return; }
                 if (character == null || __state == Vector2.Zero || character.CursorPosition != __state) { return; }
                 // Only a bot actually at the periscope turns the turret.
                 if (__instance.currentTarget == null && character.SelectedItem?.GetComponent<Controller>() != null && Sweep(__instance, character)) { return; }

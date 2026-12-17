@@ -136,7 +136,7 @@ namespace CrewWorkPriorities
         /// <summary>What a crew member is doing, in the journal's words ("修理配電箱", "閒著"; a player: what PlayerWatch sees).</summary>
         private static string DoingWords(Character c)
         {
-            if (PlayerWatch.IsHuman(c)) { return $"玩家：{Journal.PlayerWords(PlayerWatch.Doing(c))}"; }
+            if (PlayerWatch.IsHuman(c)) { return $"玩家：{PlayerWatch.Words(c)}"; }
             var m = Manager(c);
             return m == null ? "沒有 AI" : Leases.Doing(m);
         }

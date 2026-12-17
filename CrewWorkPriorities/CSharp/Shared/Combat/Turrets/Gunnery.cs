@@ -165,6 +165,8 @@ namespace CrewWorkPriorities
 
         public static void Reset()
         {
+            // 2.22.2 (§20.4): the firing turrets and our turrets' picks.
+            TurretFirst.Reset();
             guns.Clear();
             failed.Clear();
             lastMove.Clear();

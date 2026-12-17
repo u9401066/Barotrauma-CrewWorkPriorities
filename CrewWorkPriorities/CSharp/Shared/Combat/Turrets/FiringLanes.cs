@@ -90,6 +90,8 @@ namespace CrewWorkPriorities
         private static readonly List<Lane> lanes = new List<Lane>();
         private static readonly List<Turret> turrets = new List<Turret>();
         private static double lanesAt = double.NegativeInfinity;
+        /// <summary>2.22.2: which turrets had a lane at the last rebuild (a sum of their ids and the count), for LanesChanged.</summary>
+        private static long laneSet;
         private static double turretsAt = double.NegativeInfinity;
 
         /// <summary>A new round: no lanes, the turrets looked up again.</summary>
@@ -98,6 +100,7 @@ namespace CrewWorkPriorities
             lanes.Clear();
             turrets.Clear();
             lanesAt = turretsAt = double.NegativeInfinity;
+            laneSet = 0;
             ResetCrew();
             ResetGuard();
             // 2.22.2 M2: the rounds' reach (TurretRounds.cs, moved out of the deleted far fire, which reset it before).
@@ -154,6 +157,14 @@ namespace CrewWorkPriorities
                 if (gun?.Item == null || gun.Item.Removed || !InUse(gun)) { continue; }
                 lanes.Add(Build(gun, gun.User, Math.Min(TravelOf(gun, out float half), Fixes.LaneRange.Value * PxPerMetre),
                     half + MathHelper.ToRadians(Math.Max(gun.MaxAngleOffset, 0f))));
+            }
+            // 2.22.2 (ADDENDUM §6, C8): a turret gained or lost its lane: the path cache drops its outside entries.
+            long set = lanes.Count;
+            for (int i = 0; i < lanes.Count; i++) { set += (long)lanes[i].Item.ID << 8; }
+            if (set != laneSet)
+            {
+                laneSet = set;
+                ShipEvents.Publish(ShipEventKind.LanesChanged, 0, 0, lanes.Count);
             }
             return lanes;
         }

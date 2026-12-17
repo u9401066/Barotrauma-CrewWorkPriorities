@@ -122,11 +122,17 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Why CWP keeps this bot from the patient, as its first-aid target check would (null: nothing of CWP's): the rescue
-        /// gate, a stasis or hold, our station's gate, the reactor warden's leash, the work board's Treat lease.
+        /// gate, a stasis or hold, our station's gate, the reactor warden's leash, the work board's Treat lease; 2.22.2: a patient
+        /// down on an enemy vessel (Extract.WhyFor: "倒在敵船（拖出：X / 等掩護 / 沒人能去：原因）").
         /// </summary>
         private static (string Code, string Text)? CwpBlocker(Character patient, Character bot)
         {
             bool life = FirstAidRules.LifeCritical(patient);
+            // 2.22.2 (ADDENDUM §20.2): a patient down on an enemy vessel is the Extract kind's (vanilla's rescue doesn't go there, C23).
+            if (bot != patient && Fixes.IncidentExtract.On && Fixes.IncidentEnemyVessel.On && patient.IsIncapacitated && Sides.PlaceOf(patient) == CrewWorkPriorities.Place.EnemyVessel)
+            {
+                return ("vessel", Extract.WhyFor(bot, patient));
+            }
             if (Config.IsManagedBot(bot) && !RescueGate.Allows(bot, patient)) { return ("gate", RescueGate.Explain(bot, patient)); }
             if (bot != patient && Triage.Held(patient)) { return ("held", "停滯或刻意保留"); }
             if (bot != patient && HomeScope.Station != null && patient.CurrentHull?.Submarine is Submarine where && where == HomeScope.Station &&

@@ -82,6 +82,13 @@ namespace CrewWorkPriorities
             treatedAt.Clear();
             resources.Clear();
             ResetReinforce();
+            // 2.22.2 (§20): the boarding and extraction publishers, and their board kinds, which run on this module's escort
+            // objective (defined here, before any solve of the round: BoardKinds.Connect is the integrator's; Executor.Define
+            // is keyed by kind, so defining them again each round changes nothing).
+            Boarding.Reset();
+            Extract.Reset();
+            Executor.Define(Boarding.Spec());
+            Executor.Define(Extract.Spec());
             nextUpdate = 0.0;
             nextResourceScan = 0.0;
             anyOut = false;

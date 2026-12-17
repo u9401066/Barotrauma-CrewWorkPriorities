@@ -145,27 +145,44 @@ namespace CrewWorkPriorities
                 refused.Clear();
                 turnedBack.Clear();
                 Journal.Note(Tag, $"{why} → 非救命的工作不出艙，在船外的人回船內（stayinside）", always: true);
+                ShipEvents.Publish(ShipEventKind.StayWindow, 0, 0, 1f);
             }
             else if (!open && was)
             {
                 Journal.Note(Tag, $"敵船 {Fixes.StayHold.Value:0} 秒沒有動靜 → 解除（開了 {now - openedAt:0} 秒；擋下 {refused.Count} 人的出艙路線、叫回 {calledIn} 人）", always: true);
                 held.Clear();
                 exemptNoted.Clear();
+                ShipEvents.Publish(ShipEventKind.StayWindow, 0, 0, 0f);
             }
         }
 
         /// <summary>
         /// Why this bot may still go out (null: it may not): the crew's own reinforcement for someone down or swarmed out there
         /// (2.22.0.2: named as such; 2.22.0.1 called it a player's order, since it counts as one for being busy), a player's
-        /// order, an outside rescue, cutting its way in.
+        /// order, an outside rescue, cutting its way in. 2.22.2 (C21): a Boarding or Extract holder's sortie only once its enemy
+        /// vessel's incident is Contained or later (<see cref="BoardSortieMayGo"/>); before that it is held like anyone.
         /// </summary>
         private static string Exempt(AIObjectiveManager manager, Character bot)
         {
-            if (Escort.AutoOf(bot) is { OnStandby: false } sortie) { return $"增援 {sortie.Charge?.Name ?? "船外的人"}（船員自己派的，救倒下或被圍的人）"; }
+            if (Escort.BoardSortieOf(bot) is AIObjectiveEscort board)
+            {
+                if (BoardSortieMayGo(board.Charge)) { return $"登艦／拖出 {board.Charge?.Name ?? "敵船上的人"}（敵船已壓制）"; }
+            }
+            else if (Escort.AutoOf(bot) is { OnStandby: false } sortie) { return $"增援 {sortie.Charge?.Name ?? "船外的人"}（船員自己派的，救倒下或被圍的人）"; }
             if (Escort.HasActiveOrders(manager)) { return "玩家的命令"; }
             if (OutsideRescue.IsRescuer(bot)) { return "出艙救倒下的人"; }
             if (SelfRescue.IsBreaching(bot)) { return "從外面切開進來"; }
             return null;
+        }
+
+        /// <summary>
+        /// 2.22.2 (ADDENDUM §13 C21, §19.4): the enemy vessel <paramref name="charge"/> is on or at has its incident Contained,
+        /// Recovered or Closed (no turret of it able to fire for &lt;IncidentFixes silentafter&gt; s). Working, or no incident: no.
+        /// </summary>
+        internal static bool BoardSortieMayGo(Character charge)
+        {
+            var vessel = Sides.VesselOf(charge);
+            return vessel != null && IncidentBook.State(IncidentKind.EnemyVessel, vessel.ID) is IncidentState.Contained or IncidentState.Recovered or IncidentState.Closed;
         }
 
         /// <summary>A bot out in the water: back aboard now (above its work, below a fight), said on the radio.</summary>

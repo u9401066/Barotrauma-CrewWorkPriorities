@@ -57,6 +57,8 @@ namespace CrewWorkPriorities
             if (previous != null) { fresh |= Remember(previous, current, bot, now); }
             if (path.NextNode != null) { fresh |= Remember(current, path.NextNode, bot, now); }
             if (!fresh) { return; }
+            // 2.22.2 (ADDENDUM §6, C8): the outside routes changed for everyone: the path cache drops its outside entries.
+            ShipEvents.Publish(ShipEventKind.RouteAvoided, current.ID, 0, (float)Fixes.EdgeMemory.Value);
             string dragging = AIObjectiveOutsideRescue.TowState(bot);
             Journal.Note("卡住", $"{bot.Name} 在船外 {(previous != null ? $"#{previous.ID}→" : "")}#{current.ID}{(path.NextNode != null ? $"→#{path.NextNode.ID}" : "")} 過不去（{seconds:0} 秒）" +
                 $" → {Fixes.EdgeMemory.Value:0} 秒內大家船外的路線避開這一段，改走別的入口{(string.IsNullOrEmpty(dragging) ? "" : "，拖著人的也換路")}（outsideedge）", always: true);

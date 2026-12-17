@@ -31,7 +31,7 @@ namespace CrewWorkPriorities
         public static string Why(Character bot)
         {
             if (bot == null) { return ""; }
-            if (PlayerWatch.IsHuman(bot)) { return $"玩家 {bot.Name}｜{PlayerWords(PlayerWatch.Doing(bot))}（玩家只觀察，不指派）"; }
+            if (PlayerWatch.IsHuman(bot)) { return $"玩家 {bot.Name}｜{PlayerWatch.Words(bot)}（玩家只觀察，不指派）"; }
             var sb = new StringBuilder();
             sb.Append(bot.Name).Append('：');
             var manager = (bot.AIController as HumanAIController)?.ObjectiveManager;
@@ -73,7 +73,7 @@ namespace CrewWorkPriorities
                 if (PlayerWatch.IsHuman(c))
                 {
                     if (sb.Length > 0) { sb.Append('\n'); }
-                    sb.Append($"玩家 {c.Name}｜{PlayerWords(PlayerWatch.Doing(c))}");
+                    sb.Append($"玩家 {c.Name}｜{PlayerWatch.Words(c)}");
                     continue;
                 }
                 if (!Config.IsManagedBot(c)) { continue; }

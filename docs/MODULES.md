@@ -109,7 +109,7 @@ Used by: App/Outcomes, Crew/Ledger, Dev, Logistics/Departure, Logistics/Harbor, 
 | `MachineRun` | One run of a state machine: the state it is in and since when (game seconds, given by the caller). |  |
 | `MachineSpec` | A state machine as data (2.22 design §3.3): every state has a row (its words, its timeout and where a timeout goes), and the transitions are a table of (state, event) → state. Built once with `Define`, then read only. `Validate` is asked at load and by cwp_board check: a state left without a way out is invariant I2's "stuck half-way" written into the code. |  |
 
-Used by: Board/Incidents, Board/Machines, Medical/Casualty
+Used by: App/Incidents, Board/Incidents, Board/Machines, Combat/Boarding, Dev, Medical/Casualty, Navigation/Return
 
 ### Domain/Mind
 
@@ -179,7 +179,7 @@ Used by: Board/Leases, Board/Minds, Board/Runtime, Combat/Kills, Combat/Turrets,
 
 Uses: Domain/Ship
 
-Used by: App, App/Domains, App/Outcomes, Board/Execution, Board/Feed, Board/Jobs, Board/Journal, Board/Leases, Board/Minds, Board/Risk, Board/Roster, Board/Runtime, Combat/AmmoStock, Combat/Armory, Combat/Husks, Combat/Turrets, Crew/Speech, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Doors, DamageControl/Fire, DamageControl/Foam, DamageControl/Reactor, DamageControl/Repairs, Dev, Domain/Home, Domain/Mind, Domain/Ship, Duties/Investigation, Escort/Order, Logistics/CombatGear, Logistics/Departure, Logistics/DivingGear, Logistics/Empties, Logistics/Harbor, Logistics/HomeLoop, Logistics/Ownership, Logistics/Recharge, Logistics/Refuel, Logistics/Storage, Logistics/Upkeep, Medical/Briefing, Medical/BuddyAid, Medical/Casualty, Medical/FirstAid, Medical/Knowledge, Medical/OutsideRescue, Medical/Rounds, Medical/Supplies, Medical/Surgery, Navigation/Doorways, Navigation/Helm, Teamwork/Assistance, Teamwork/Lending, Teamwork/Requests, Work/Fabrication, Work/RosterSweep, Work/StockTargets
+Used by: App, App/Domains, App/Incidents, App/Outcomes, Board/Execution, Board/Feed, Board/Jobs, Board/Journal, Board/Leases, Board/Minds, Board/Risk, Board/Roster, Board/Runtime, Combat/AmmoStock, Combat/Armory, Combat/Boarding, Combat/Husks, Combat/Turrets, Crew/Speech, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Doors, DamageControl/Fire, DamageControl/Foam, DamageControl/Reactor, DamageControl/Repairs, Dev, Domain/Home, Domain/Mind, Domain/Ship, Duties/Investigation, Escort/Order, Logistics/CombatGear, Logistics/Departure, Logistics/DivingGear, Logistics/Empties, Logistics/Harbor, Logistics/HomeLoop, Logistics/Ownership, Logistics/Recharge, Logistics/Refuel, Logistics/Storage, Logistics/Upkeep, Medical/Briefing, Medical/BuddyAid, Medical/Casualty, Medical/FirstAid, Medical/Knowledge, Medical/OutsideRescue, Medical/Rounds, Medical/Supplies, Medical/Surgery, Navigation/Doorways, Navigation/Helm, Teamwork/Assistance, Teamwork/Lending, Teamwork/Requests, Work/Fabrication, Work/RosterSweep, Work/StockTargets
 
 ### Domain/Ship
 
@@ -241,7 +241,7 @@ Used by: App, App/Outcomes, App/Reports, Combat/Kills, DamageControl/Repairs, De
 
 Uses: Foundation/Configuration, Foundation/Diagnostics
 
-Used by: Foundation/Items, Integrations, Medical/Knowledge
+Used by: Combat/Boarding, Foundation/Items, Integrations, Medical/Knowledge
 
 ### Foundation/Configuration
 
@@ -369,7 +369,7 @@ Used by: App, App/Domains, App/Reports, Board/Chart, Board/Minds, Combat/Boardin
 
 Uses: Foundation/Modules
 
-Used by: App, Board/Incidents, Combat/Kills, Escort/Order, Logistics/Ownership
+Used by: App, Board/Incidents, Combat/Kills, Combat/Turrets, Escort/Order, Logistics/Ownership, Navigation/Doorways, Navigation/Return, Navigation/Stuck
 
 ### Crew/HomeScope
 
@@ -382,7 +382,7 @@ Used by: App, Board/Incidents, Combat/Kills, Escort/Order, Logistics/Ownership
 
 Uses: Crew/Awareness, Crew/Situation, Crew/Speech, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules
 
-Used by: App, App/Domains, App/Incidents, App/Outcomes, App/Reports, Board/Roster, Combat/AmmoStock, Combat/Armory, Combat/Husks, Combat/Roles, Combat/Turrets, Crew/Awareness, Crew/Identity, Crew/Ledger, Crew/Senses, Crew/Situation, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Doors, DamageControl/Fire, DamageControl/Foam, DamageControl/Reactor, DamageControl/Repairs, DamageControl/SealGuard, Dev, Escort/Equipment, Escort/Objective, Escort/Order, Escort/Tasks, Exploration/Hazards, Exploration/Supplies, Hauling/Haul, Hauling/Mining, Logistics/CombatGear, Logistics/Departure, Logistics/DivingGear, Logistics/Empties, Logistics/Equipment, Logistics/Harbor, Logistics/HomeLoop, Logistics/Ownership, Logistics/Recharge, Logistics/Refuel, Logistics/Storage, Logistics/Upkeep, Medical/Bans, Medical/Briefing, Medical/BuddyAid, Medical/Casualty, Medical/FirstAid, Medical/Knowledge, Medical/OutsideRescue, Medical/Rounds, Medical/Supplies, Medical/Surgery, Navigation/Doorways, Navigation/Return, Teamwork/Assistance, Teamwork/Lending, Teamwork/Requests, Teamwork/SubAlert, Work/Fabrication, Work/Loadout, Work/Scheduling, Work/StockTargets
+Used by: App, App/Domains, App/Incidents, App/Outcomes, App/Reports, Board/Roster, Combat/AmmoStock, Combat/Armory, Combat/Boarding, Combat/Husks, Combat/Roles, Combat/Turrets, Crew/Awareness, Crew/Identity, Crew/Ledger, Crew/Senses, Crew/Situation, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Doors, DamageControl/Fire, DamageControl/Foam, DamageControl/Reactor, DamageControl/Repairs, DamageControl/SealGuard, Dev, Escort/Equipment, Escort/Objective, Escort/Order, Escort/Tasks, Exploration/Hazards, Exploration/Supplies, Hauling/Haul, Hauling/Mining, Logistics/CombatGear, Logistics/Departure, Logistics/DivingGear, Logistics/Empties, Logistics/Equipment, Logistics/Harbor, Logistics/HomeLoop, Logistics/Ownership, Logistics/Recharge, Logistics/Refuel, Logistics/Storage, Logistics/Upkeep, Medical/Bans, Medical/Briefing, Medical/BuddyAid, Medical/Casualty, Medical/FirstAid, Medical/Knowledge, Medical/OutsideRescue, Medical/Rounds, Medical/Supplies, Medical/Surgery, Navigation/Doorways, Navigation/Return, Teamwork/Assistance, Teamwork/Lending, Teamwork/Requests, Teamwork/SubAlert, Work/Fabrication, Work/Loadout, Work/Scheduling, Work/StockTargets
 
 ### Crew/Identity
 
@@ -393,7 +393,7 @@ Used by: App, App/Domains, App/Incidents, App/Outcomes, App/Reports, Board/Roste
 
 Uses: Crew/HomeScope, Crew/Situation, Foundation/Configuration
 
-Used by: App/Incidents, Board/Minds, Board/Roster, Combat/CloseCombat, Combat/Husks, Combat/Kills, Combat/Roles, Combat/Turrets, Crew/Awareness, Crew/Situation, Crew/Speech, DamageControl/Fire, Dev, Escort/Objective, Escort/Order, Escort/Tasks, Exploration/Hazards, Exploration/Travel, Logistics/Ownership, Logistics/Storage, Navigation/Return
+Used by: App/Incidents, Board/Minds, Board/Roster, Combat/Boarding, Combat/CloseCombat, Combat/Husks, Combat/Kills, Combat/Roles, Combat/Turrets, Crew/Awareness, Crew/Situation, Crew/Speech, DamageControl/Fire, Dev, Escort/Objective, Escort/Order, Escort/Tasks, Exploration/Hazards, Exploration/Travel, Logistics/Ownership, Logistics/Storage, Navigation/Return
 
 ### Crew/Ledger
 
@@ -459,7 +459,7 @@ Used by: App, App/Reports, Board/Leases, Board/Minds, Board/Runtime, Combat/Ammo
 
 Uses: Board/Journal, Board/Leases, Crew/Awareness, Crew/Situation, Domain/Chart, Foundation/Diagnostics
 
-Used by: App/Outcomes, Board/Journal, Board/Leases, Board/Minds, Board/Roster, Board/Runtime, DamageControl/Reactor, Dev, Logistics/CombatGear, Logistics/HomeLoop, Medical/FirstAid, Navigation/Helm, Navigation/Return, Teamwork/Assistance, Teamwork/Requests, Work/StockTargets
+Used by: App/Incidents, App/Outcomes, Board/Journal, Board/Leases, Board/Minds, Board/Roster, Board/Runtime, Combat/Boarding, DamageControl/Reactor, Dev, Logistics/CombatGear, Logistics/HomeLoop, Medical/FirstAid, Navigation/Helm, Navigation/Return, Teamwork/Assistance, Teamwork/Requests, Work/StockTargets
 
 ### Board/Domains
 
@@ -496,7 +496,7 @@ Used by: App, App/Domains, DamageControl/Assessment, DamageControl/Dispatch, Dev
 
 Uses: Board/Leases, Board/Roster, Board/Runtime, Domain/Scheduling, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Foundation/Priorities
 
-Used by: App, App/Outcomes, Board/Feed, Board/Jobs, Board/Leases, Board/Minds, Board/Runtime, Combat/Turrets, DamageControl/Doors, DamageControl/Fire, DamageControl/Reactor, Dev, Escort/Order, Logistics/DivingGear, Logistics/HomeLoop, Logistics/Refuel, Medical/FirstAid, Navigation/Helm, Teamwork/Assistance, Work/Priorities, Work/RosterSweep
+Used by: App, App/Outcomes, Board/Feed, Board/Jobs, Board/Leases, Board/Minds, Board/Runtime, Combat/Boarding, Combat/Turrets, DamageControl/Doors, DamageControl/Fire, DamageControl/Reactor, Dev, Escort/Order, Logistics/DivingGear, Logistics/HomeLoop, Logistics/Refuel, Medical/FirstAid, Navigation/Helm, Teamwork/Assistance, Work/Priorities, Work/RosterSweep
 
 ### Board/Feed
 
@@ -511,7 +511,7 @@ Used by: App, App/Outcomes, Board/Feed, Board/Jobs, Board/Leases, Board/Minds, B
 
 Uses: Board/Execution, Board/Journal, Board/Leases, Board/Roster, Board/Runtime, Domain/Scheduling, Foundation/Diagnostics
 
-Used by: App/Outcomes, Board/Journal, Board/Leases, Board/Minds, Board/Roster, Board/Runtime, Combat/Turrets, DamageControl/Dispatch, DamageControl/Fire, DamageControl/Reactor, Dev, Logistics/HomeLoop, Medical/BuddyAid, Medical/Casualty, Medical/FirstAid, Navigation/Helm, Teamwork/Assistance
+Used by: App/Outcomes, Board/Journal, Board/Leases, Board/Minds, Board/Roster, Board/Runtime, Combat/Boarding, Combat/Turrets, DamageControl/Dispatch, DamageControl/Fire, DamageControl/Reactor, Dev, Logistics/HomeLoop, Medical/BuddyAid, Medical/Casualty, Medical/FirstAid, Navigation/Helm, Teamwork/Assistance
 
 ### Board/Incidents
 
@@ -521,7 +521,7 @@ Used by: App/Outcomes, Board/Journal, Board/Leases, Board/Minds, Board/Roster, B
 
 Uses: Board/Machines, Board/Runtime, Crew/Events, Domain/Machines, Foundation/Configuration, Foundation/Modules
 
-Used by: App
+Used by: App, App/Incidents, Combat/Boarding, Dev, Navigation/Return
 
 ### Board/Jobs
 
@@ -541,7 +541,7 @@ Uses: Board/Execution, Board/Leases, Domain/Scheduling
 
 Uses: Board/Chart, Board/Feed, Board/Leases, Board/Minds, Board/Roster, Board/Runtime, Crew/Situation, Domain/Scheduling, Foundation/Configuration, Foundation/Diagnostics
 
-Used by: App, App/Outcomes, App/Reports, Board/Chart, Board/Domains, Board/Feed, Board/Leases, Board/Machines, Board/Minds, Board/Roster, Board/Runtime, Combat/Turrets, DamageControl/Dispatch, DamageControl/Fire, DamageControl/Reactor, DamageControl/SealGuard, Dev, Logistics/HomeLoop, Medical/Casualty, Medical/FirstAid, Navigation/Helm, Navigation/Return, Navigation/Stuck, Teamwork/Requests, Teamwork/SubAlert, Work/Fabrication, Work/RosterSweep, Work/StockTargets
+Used by: App, App/Incidents, App/Outcomes, App/Reports, Board/Chart, Board/Domains, Board/Feed, Board/Leases, Board/Machines, Board/Minds, Board/Roster, Board/Runtime, Combat/Boarding, Combat/Turrets, DamageControl/Dispatch, DamageControl/Fire, DamageControl/Reactor, DamageControl/SealGuard, Dev, Logistics/HomeLoop, Medical/Casualty, Medical/FirstAid, Navigation/Helm, Navigation/Return, Navigation/Stuck, Teamwork/Requests, Teamwork/SubAlert, Work/Fabrication, Work/RosterSweep, Work/StockTargets
 
 ### Board/Leases
 
@@ -552,7 +552,7 @@ Used by: App, App/Outcomes, App/Reports, Board/Chart, Board/Domains, Board/Feed,
 
 Uses: Board/Chart, Board/Execution, Board/Feed, Board/Journal, Board/Minds, Board/Roster, Board/Runtime, Crew/Situation, Crew/Speech, Domain/Mind, Domain/Scheduling, Foundation/Configuration, Foundation/Diagnostics
 
-Used by: App, App/Domains, App/Outcomes, Board/Chart, Board/Execution, Board/Feed, Board/Jobs, Board/Journal, Board/Minds, Board/Risk, Board/Roster, Board/Runtime, Combat/Turrets, DamageControl/Dispatch, DamageControl/Fire, DamageControl/Reactor, Dev, Logistics/DivingGear, Logistics/Empties, Logistics/HomeLoop, Medical/BuddyAid, Medical/Casualty, Medical/FirstAid, Medical/Surgery, Navigation/Helm, Teamwork/Assistance, Teamwork/Requests, Teamwork/SubAlert, Work/RosterSweep, Work/StockTargets
+Used by: App, App/Domains, App/Incidents, App/Outcomes, Board/Chart, Board/Execution, Board/Feed, Board/Jobs, Board/Journal, Board/Minds, Board/Risk, Board/Roster, Board/Runtime, Combat/Boarding, Combat/Turrets, DamageControl/Dispatch, DamageControl/Fire, DamageControl/Reactor, Dev, Logistics/DivingGear, Logistics/Empties, Logistics/HomeLoop, Medical/BuddyAid, Medical/Casualty, Medical/FirstAid, Medical/Surgery, Navigation/Helm, Teamwork/Assistance, Teamwork/Requests, Teamwork/SubAlert, Work/RosterSweep, Work/StockTargets
 
 ### Board/Machines
 
@@ -586,6 +586,8 @@ Used by: App, App/Outcomes, Board/Journal, Board/Leases, Board/Roster, Board/Run
 
 Uses: Board/Leases, Domain/Scheduling
 
+Used by: Combat/Boarding
+
 ### Board/Roster
 
 | Class | What it does | Registers |
@@ -600,7 +602,7 @@ Uses: Board/Leases, Domain/Scheduling
 
 Uses: Board/Chart, Board/Feed, Board/Journal, Board/Leases, Board/Minds, Board/Runtime, Crew/HomeScope, Crew/Identity, Crew/Situation, Domain/Scheduling, Foundation/Configuration, Foundation/Diagnostics, Foundation/Items
 
-Used by: App, App/Incidents, App/Outcomes, Board/Execution, Board/Feed, Board/Journal, Board/Leases, Board/Minds, Board/Runtime, Combat/AmmoStock, Combat/Armory, Combat/Husks, Combat/Turrets, DamageControl/Dispatch, DamageControl/Doors, DamageControl/Fire, DamageControl/Foam, DamageControl/Reactor, DamageControl/Repairs, Dev, Duties/Investigation, Escort/Order, Integrations/Neurotrauma, Logistics/DivingGear, Logistics/Empties, Logistics/HomeLoop, Logistics/Ownership, Logistics/Recharge, Logistics/Refuel, Logistics/Storage, Logistics/Upkeep, Medical/BuddyAid, Medical/Casualty, Medical/Efficacy, Medical/FirstAid, Medical/Knowledge, Medical/OutsideRescue, Medical/Rounds, Medical/Supplies, Medical/Surgery, Navigation/Doorways, Navigation/Helm, Teamwork/Assistance, Teamwork/Lending, Work/Fabrication, Work/RosterSweep, Work/Scheduling
+Used by: App, App/Incidents, App/Outcomes, Board/Execution, Board/Feed, Board/Journal, Board/Leases, Board/Minds, Board/Runtime, Combat/AmmoStock, Combat/Armory, Combat/Boarding, Combat/Husks, Combat/Turrets, DamageControl/Dispatch, DamageControl/Doors, DamageControl/Fire, DamageControl/Foam, DamageControl/Reactor, DamageControl/Repairs, Dev, Duties/Investigation, Escort/Order, Integrations/Neurotrauma, Logistics/DivingGear, Logistics/Empties, Logistics/HomeLoop, Logistics/Ownership, Logistics/Recharge, Logistics/Refuel, Logistics/Storage, Logistics/Upkeep, Medical/BuddyAid, Medical/Casualty, Medical/Efficacy, Medical/FirstAid, Medical/Knowledge, Medical/OutsideRescue, Medical/Rounds, Medical/Supplies, Medical/Surgery, Navigation/Doorways, Navigation/Helm, Teamwork/Assistance, Teamwork/Lending, Work/Fabrication, Work/RosterSweep, Work/Scheduling
 
 ### Board/Runtime
 
@@ -611,7 +613,7 @@ Used by: App, App/Incidents, App/Outcomes, Board/Execution, Board/Feed, Board/Jo
 
 Uses: Board/Chart, Board/Execution, Board/Feed, Board/Journal, Board/Leases, Board/Minds, Board/Roster, Crew/Situation, Crew/Speech, Domain/Mind, Domain/Scheduling, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules
 
-Used by: App, App/Domains, App/Outcomes, App/Reports, Board/Execution, Board/Feed, Board/Incidents, Board/Journal, Board/Leases, Board/Minds, Board/Roster, Combat/Turrets, DamageControl/Dispatch, DamageControl/Doors, DamageControl/Fire, DamageControl/Reactor, Dev, Logistics/DivingGear, Logistics/Empties, Logistics/HomeLoop, Logistics/Upkeep, Medical/Briefing, Medical/BuddyAid, Medical/Casualty, Medical/FirstAid, Medical/Surgery, Navigation/Helm, Teamwork/Assistance, Teamwork/Requests, Work/RosterSweep
+Used by: App, App/Domains, App/Incidents, App/Outcomes, App/Reports, Board/Execution, Board/Feed, Board/Incidents, Board/Journal, Board/Leases, Board/Minds, Board/Roster, Combat/Boarding, Combat/Turrets, DamageControl/Dispatch, DamageControl/Doors, DamageControl/Fire, DamageControl/Reactor, Dev, Logistics/DivingGear, Logistics/Empties, Logistics/HomeLoop, Logistics/Upkeep, Medical/Briefing, Medical/BuddyAid, Medical/Casualty, Medical/FirstAid, Medical/Surgery, Navigation/Helm, Teamwork/Assistance, Teamwork/Requests, Work/RosterSweep
 
 ## Work
 
@@ -762,18 +764,20 @@ Used by: App, App/Reports, Combat/Turrets, Logistics/Departure, Logistics/Emptie
 
 Uses: Board/Roster, Combat/Husks, Crew/HomeScope, Crew/Situation, Crew/Speech, DamageControl/Assessment, Domain/Scheduling, Escort/Order, Escort/Tasks, Foundation/Configuration, Foundation/Diagnostics, Foundation/Items, Foundation/Modules, Foundation/Profiles, Logistics/Equipment, Logistics/Storage, Work/Loadout, Work/RosterSweep, Work/Scheduling
 
-Used by: App, App/Reports, Combat/AmmoStock, Combat/CloseCombat, Combat/Husks, Combat/Roles, DamageControl/Reactor, Dev, Escort/Equipment, Escort/Objective, Exploration/SiteWork, Logistics/CombatGear, Logistics/DivingGear, Logistics/Empties, Logistics/Equipment, Logistics/Harbor, Logistics/Ownership, Logistics/Refuel, Logistics/Storage, Logistics/Upkeep, Medical/FirstAid, Teamwork/Assistance, Work/Fabrication, Work/Loadout
+Used by: App, App/Reports, Combat/AmmoStock, Combat/Boarding, Combat/CloseCombat, Combat/Husks, Combat/Roles, DamageControl/Reactor, Dev, Escort/Equipment, Escort/Objective, Exploration/SiteWork, Logistics/CombatGear, Logistics/DivingGear, Logistics/Empties, Logistics/Equipment, Logistics/Harbor, Logistics/Ownership, Logistics/Refuel, Logistics/Storage, Logistics/Upkeep, Medical/FirstAid, Teamwork/Assistance, Work/Fabrication, Work/Loadout
 
 ### Combat/Boarding
 
 | Class | What it does | Registers |
 |---|---|---|
 | `BattleDoors` | 戰備水密門 (battle-stations doors). Fighting something outside the hull (monsters, an enemy sub), vanilla leaves every door as it was, so the first breach floods half the sub before anyone gets to a door. Here, a few seconds into a fight with nothing aboard, the open doors between rooms of our sub are shut from the bridge, like a door control panel would (hatches too, unless hatches="false"); a door someone is standing in is retried a moment later, airlocks, docking hatches and doors to the sea are left alone. The crew passes through as usual (bots close doors behind them). A door someone opened again during the fight is left open. After the all-clear the doors shut for battle are opened again — unless water would pour through or there is fire on the other side; those stay for damage control. Announced once each way. | 戰備水密門, tick, reset, `<BattleDoors>` |
+| `Boarding` (2 files) | The boarding party (§20.1): offers to follow and cover a player of ours aboard an enemy vessel, published once a second from EnemyVessel.Feed (only while \<IncidentFixes enemyvessel> is on), withdrawn when he is out of it, and blocked while the vessel's turrets still fire (§19.4). Its kind's callbacks are in Boarding.Board.cs. |  |
+| `Extract` (2 files) | Extraction from the enemy vessel (§20.2): one offer per downed crew member or player aboard an enemy vessel (still published while its holder drags him through the water), published once a second from EnemyVessel.Feed, blocked while the vessel fires, resolved when he is home (Done), dead (Lost) or up again (Gone). The callbacks are in Extract.Board.cs. |  |
 | `RescueFight` | Clearing the room for a rescue. Vanilla sends no first aid into a room with an enemy in it, so a crewmate (or the player) down next to an intruder is left to die. Armed crew who know about both go for that intruder before anything else they'd do on their own; gunners at a turret post stay there while another armed crewmate can go. First aid follows once the room is clear. | 戰鬥救援, reset |
 
-Uses: Combat/Turrets, Crew/Awareness, Crew/Situation, Crew/Speech, DamageControl/Doors, Foundation/Configuration, Foundation/Diagnostics, Foundation/Items, Foundation/Modules, Medical/FirstAid
+Uses: Board/Chart, Board/Execution, Board/Feed, Board/Incidents, Board/Journal, Board/Leases, Board/Risk, Board/Roster, Board/Runtime, Combat/Armory, Combat/Turrets, Crew/Awareness, Crew/HomeScope, Crew/Identity, Crew/Situation, Crew/Speech, DamageControl/Doors, Domain/Machines, Domain/Scheduling, Escort/Objective, Escort/Order, Foundation/Compatibility/Facts, Foundation/Configuration, Foundation/Diagnostics, Foundation/Items, Foundation/Modules, Medical/Casualty, Medical/FirstAid, Medical/OutsideRescue, Medical/Triage, Navigation/Return
 
-Used by: App, App/Reports, DamageControl/SealGuard, Dev, Work/Priorities
+Used by: App, App/Incidents, App/Reports, DamageControl/SealGuard, Dev, Escort/Order, Work/Priorities
 
 ### Combat/CloseCombat
 
@@ -806,7 +810,7 @@ Used by: App, Combat/Armory, Combat/CloseCombat, Combat/Roles, Escort/Objective,
 
 Uses: Board/Minds, Combat/CloseCombat, Combat/Turrets, Crew/Events, Crew/Identity, Crew/Speech, Domain/Mind, Exploration/Hazards, Foundation/Compatibility, Foundation/Configuration, Foundation/Diagnostics, Foundation/Items, Foundation/Modules, Logistics/Storage, Medical/Knowledge, Work/Scheduling
 
-Used by: App, App/Outcomes, App/Reports, Combat/CloseCombat, Combat/Roles, Dev, Medical/Briefing, Navigation/Return
+Used by: App, App/Incidents, App/Outcomes, App/Reports, Combat/CloseCombat, Combat/Roles, Dev, Medical/Briefing, Navigation/Return
 
 ### Combat/Roles
 
@@ -828,11 +832,12 @@ Used by: App/Outcomes, Combat/CloseCombat, Dev, Logistics/CombatGear, Logistics/
 | `GunProfile` | What one kind of turret weapon covers: reach (a factor on vanilla's AI range), a minimum range, a direction limit (depth charges only go down), what it's a match for, and the projectile (kept for later rules; only shown now). |  |
 | `Gunnery` (23 files) | Turret watch: while the sub is under way one bot always sits at a turret, in shifts by a roster (a stand-in when it's called away, the best gunner once a contact is known); it moves to the turret facing the hostiles the crew knows about (sonar, periscopes, crew outside, heard). Battle stations: in combat a share of the crew mans the threatened turrets ahead of repairs (skill only ranks who goes where), the rest stays on damage control and first aid. In combat the best gunners move to the most threatened turrets, only between turrets close to each other. | 砲塔值班, tick, reset, `<Gunnery>` `<FarFire>`, 1 patch |
 | `TurretAmmo` (2 files) | Turret ammo in combat. Vanilla gunners reload only once every loader is empty, one item per trip, and after one failed trip ignore the loader and give the turret up. Here a free crewmate brings ammo to a manned turret running low (an empty slot filled, a spent box swapped) while the gunner keeps shooting; a dry gunner waits a little for that runner, then reloads itself. A turret that is empty with no ammo left aboard gets nobody posted to it. | 砲塔送彈 |
+| `TurretFirst` | The firing turret first (§20.4): for each enemy turret that launched in the last 10 s on a vessel in Working, a bot of ours at a turret that can reach it (the round's reach, vanilla's aiming arc) with no crewmate in the line aims at the mount and fires when vanilla's own checks allow (pointing at it, the line of sight hits the enemy sub, not ours). APPROX A14: a hit on the mount damages the turret item and can kill its operator through the breach; the operator sits at the controller inside the hull and is never aimed at. |  |
 | `TurretRounds` | What a turret's loaded round can reach, read from the content (cached per turret and round prefab): a hitscan beam its HitScanMaxRange, a kinetic round its muzzle speed (turret + round launchimpulse, m/s) times its life (the shortest timed removal on it) times the water drag, less when the turret or the round spreads; never past vanilla's 100 m consideration radius. 2.22.2 (SPEC M2, ADDENDUM §13 C3): moved unchanged out of TurretReach.Rules.cs when far fire was deleted; its readers are the firing lanes (the round's travel and spread) and the enemy-vessel signals. |  |
 
-Uses: Board/Execution, Board/Feed, Board/Journal, Board/Leases, Board/Minds, Board/Roster, Board/Runtime, Combat/AmmoStock, Combat/CloseCombat, Crew/Awareness, Crew/HomeScope, Crew/Identity, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Fire, DamageControl/Reactor, Domain/Gear, Domain/Mind, Domain/Scheduling, Escort/Objective, Escort/Order, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Foundation/Priorities, Foundation/Profiles, Logistics/DivingGear, Medical/Briefing, Medical/BuddyAid, Medical/Casualty, Medical/FirstAid, Medical/OutsideRescue, Medical/Triage, Navigation/Return, Navigation/Stuck, Work/RosterSweep, Work/Scheduling
+Uses: Board/Execution, Board/Feed, Board/Journal, Board/Leases, Board/Minds, Board/Roster, Board/Runtime, Combat/AmmoStock, Combat/CloseCombat, Crew/Awareness, Crew/Events, Crew/HomeScope, Crew/Identity, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Fire, DamageControl/Reactor, Domain/Gear, Domain/Mind, Domain/Scheduling, Escort/Objective, Escort/Order, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Foundation/Priorities, Foundation/Profiles, Logistics/DivingGear, Medical/Briefing, Medical/BuddyAid, Medical/Casualty, Medical/FirstAid, Medical/OutsideRescue, Medical/Triage, Navigation/Return, Navigation/Stuck, Work/RosterSweep, Work/Scheduling
 
-Used by: App, App/Outcomes, App/Reports, Combat/AmmoStock, Combat/Boarding, Combat/CloseCombat, Combat/Kills, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Reactor, DamageControl/Repairs, DamageControl/SealGuard, Dev, Escort/Objective, Escort/Order, Exploration/Hazards, Hauling/Mining, Logistics/CombatGear, Logistics/DivingGear, Logistics/Empties, Medical/Briefing, Medical/BuddyAid, Medical/FirstAid, Medical/OutsideRescue, Navigation/Doorways, Navigation/Helm, Navigation/Return, Teamwork/Assistance, Work/Priorities
+Used by: App, App/Incidents, App/Outcomes, App/Reports, Combat/AmmoStock, Combat/Boarding, Combat/CloseCombat, Combat/Kills, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Reactor, DamageControl/Repairs, DamageControl/SealGuard, Dev, Escort/Objective, Escort/Order, Exploration/Hazards, Hauling/Mining, Logistics/CombatGear, Logistics/DivingGear, Logistics/Empties, Medical/Briefing, Medical/BuddyAid, Medical/FirstAid, Medical/OutsideRescue, Navigation/Doorways, Navigation/Helm, Navigation/Return, Teamwork/Assistance, Work/Priorities
 
 ## Medical
 
@@ -880,7 +885,7 @@ Used by: App, App/Reports, Combat/AmmoStock, Combat/Turrets, DamageControl/Asses
 
 Uses: Board/Domains, Board/Feed, Board/Journal, Board/Leases, Board/Machines, Board/Minds, Board/Roster, Board/Runtime, Crew/HomeScope, Crew/Situation, Crew/Speech, DamageControl/Fire, Domain/Machines, Domain/Mind, Domain/Scheduling, Domain/Ship, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Logistics/Storage, Medical/FirstAid, Medical/Surgery, Medical/Triage, Work/Scheduling
 
-Used by: App, App/Domains, App/Outcomes, Combat/CloseCombat, Combat/Turrets, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Fire, DamageControl/Reactor, DamageControl/Repairs, DamageControl/SealGuard, Dev, Duties/Investigation, Escort/Objective, Escort/Order, Logistics/CombatGear, Logistics/DivingGear, Logistics/HomeLoop, Logistics/Refuel, Logistics/Upkeep, Medical/Briefing, Medical/FirstAid, Medical/Knowledge, Medical/Rounds, Medical/Supplies, Medical/Surgery, Navigation/Doorways, Navigation/Helm, Teamwork/Assistance, Teamwork/Lending, Work/Priorities
+Used by: App, App/Domains, App/Outcomes, Combat/Boarding, Combat/CloseCombat, Combat/Turrets, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Fire, DamageControl/Reactor, DamageControl/Repairs, DamageControl/SealGuard, Dev, Duties/Investigation, Escort/Objective, Escort/Order, Logistics/CombatGear, Logistics/DivingGear, Logistics/HomeLoop, Logistics/Refuel, Logistics/Upkeep, Medical/Briefing, Medical/FirstAid, Medical/Knowledge, Medical/Rounds, Medical/Supplies, Medical/Surgery, Navigation/Doorways, Navigation/Helm, Teamwork/Assistance, Teamwork/Lending, Work/Priorities
 
 ### Medical/Derivation
 
@@ -947,7 +952,7 @@ Used by: App, App/Incidents, App/Reports, Combat/Kills, Dev, Duties/Investigatio
 
 Uses: Board/Roster, Combat/Turrets, Crew/Awareness, Crew/HomeScope, Crew/Situation, Crew/Speech, DamageControl/Fire, Domain/Scheduling, Escort/Order, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Logistics/DivingGear, Logistics/Storage, Medical/BuddyAid, Medical/FirstAid, Medical/Surgery, Medical/Triage, Navigation/Return, Navigation/Stuck, Work/Loadout, Work/RosterSweep
 
-Used by: App, App/Incidents, Combat/AmmoStock, Combat/Turrets, DamageControl/Assessment, DamageControl/Fire, DamageControl/Reactor, DamageControl/Repairs, Dev, Duties/Investigation, Escort/Objective, Escort/Order, Hauling/Haul, Logistics/DivingGear, Logistics/Empties, Logistics/Refuel, Medical/BuddyAid, Medical/Surgery, Navigation/Doorways, Navigation/Return, Navigation/Stuck, Teamwork/Assistance, Work/Priorities
+Used by: App, App/Incidents, Combat/AmmoStock, Combat/Boarding, Combat/Turrets, DamageControl/Assessment, DamageControl/Fire, DamageControl/Reactor, DamageControl/Repairs, Dev, Duties/Investigation, Escort/Objective, Escort/Order, Hauling/Haul, Logistics/DivingGear, Logistics/Empties, Logistics/Refuel, Medical/BuddyAid, Medical/Surgery, Navigation/Doorways, Navigation/Return, Navigation/Stuck, Teamwork/Assistance, Work/Priorities
 
 ### Medical/Rounds
 
@@ -997,7 +1002,7 @@ Used by: App, App/Reports, DamageControl/Reactor, Dev, Logistics/Storage, Medica
 
 Uses: Crew/Speech, Escort/Objective, Escort/Order, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Integrations/Neurotrauma, Medical/FirstAid, Medical/Knowledge, Medical/Supplies
 
-Used by: App, App/Incidents, App/Reports, Combat/Turrets, DamageControl/Dispatch, DamageControl/Fire, DamageControl/SealGuard, Dev, Escort/Objective, Escort/Order, Exploration/Hazards, Integrations/Neurotrauma, Logistics/DivingGear, Medical/Briefing, Medical/BuddyAid, Medical/Casualty, Medical/FirstAid, Medical/Knowledge, Medical/OutsideRescue, Medical/Rounds, Medical/Supplies, Medical/Surgery, Medical/Watch, Navigation/Helm, Teamwork/Assistance, Work/Priorities
+Used by: App, App/Incidents, App/Reports, Combat/Boarding, Combat/Turrets, DamageControl/Dispatch, DamageControl/Fire, DamageControl/SealGuard, Dev, Escort/Objective, Escort/Order, Exploration/Hazards, Integrations/Neurotrauma, Logistics/DivingGear, Medical/Briefing, Medical/BuddyAid, Medical/Casualty, Medical/FirstAid, Medical/Knowledge, Medical/OutsideRescue, Medical/Rounds, Medical/Supplies, Medical/Surgery, Medical/Watch, Navigation/Helm, Teamwork/Assistance, Work/Priorities
 
 ### Medical/Watch
 
@@ -1299,7 +1304,7 @@ Used by: App, App/Reports, Dev, Escort/Objective, Exploration/Travel, Hauling/Ha
 
 Uses: Combat/Armory, Combat/CloseCombat, Combat/Husks, Combat/Turrets, Crew/HomeScope, Crew/Identity, Crew/Situation, Crew/Speech, DamageControl/Assessment, Escort/Equipment, Escort/Order, Escort/Tasks, Exploration/Hazards, Exploration/Supplies, Exploration/Travel, Foundation/Configuration, Foundation/Items, Foundation/Modules, Foundation/Profiles, Hauling/Gathering, Hauling/Mining, Logistics/DivingGear, Logistics/Equipment, Logistics/Outfit, Logistics/Storage, Medical/Casualty, Medical/FirstAid, Medical/Knowledge, Medical/OutsideRescue, Medical/Triage, Navigation/Return, Navigation/Stuck, Teamwork/Lending, Work/Loadout
 
-Used by: App, App/Reports, Combat/CloseCombat, Combat/Turrets, DamageControl/Fire, Dev, Escort/Order, Exploration/Supplies, Exploration/Travel, Logistics/DivingGear, Medical/FirstAid, Medical/Surgery, Medical/Triage, Navigation/Return, Teamwork/SubAlert, Work/Priorities
+Used by: App, App/Reports, Combat/Boarding, Combat/CloseCombat, Combat/Turrets, DamageControl/Fire, Dev, Escort/Order, Exploration/Supplies, Exploration/Travel, Logistics/DivingGear, Medical/FirstAid, Medical/Surgery, Medical/Triage, Navigation/Return, Teamwork/SubAlert, Work/Priorities
 
 ### Escort/Order
 
@@ -1308,9 +1313,9 @@ Used by: App, App/Reports, Combat/CloseCombat, Combat/Turrets, DamageControl/Fir
 | `Escort` (7 files) | 陪同出艙 (order "cwpescort"): the player picks a bot and a role (by job, guard, medic, helper). Vanilla only has "follow": followers trail the player around the sub, don't fight what attacks the player (outside they only back away from what attacks them), never treat anyone in the water, don't fetch what they'd need out there and don't help carry. An escort instead: - gets ready right away (spare oxygen tank; the guard a gun and ammo, the medic medicine, the helper a loaded plasma cutter; a scooter when the player carries one), then keeps working aboard; - goes along once the player suits up, enters the airlock or leaves the sub (wrecks, ruins, the open sea); - guard: takes on hostiles near the player or attacking the team (big monsters only when they attack), within a leash; - medic: treats the player (and crewmates out with them) in the water, revives the downed in place; - helper: picks up what the player drops and minerals cut loose, mines nearby minerals, hauls it all home; - everyone: swaps its own tank from the spare, gives the player a fresh tank, drags the downed player home when nobody can treat them; follows while fighting back instead of fleeing into the sub; - back aboard: stows what it brought, restocks, and goes back to work. | 陪同出艙, tick, reset, `<Escort>`, 5 patches |
 | `EscortRole` | What an escort is along for; decides what it takes with it and does out there. |  |
 
-Uses: Board/Execution, Board/Minds, Board/Roster, Combat/Turrets, Crew/Events, Crew/HomeScope, Crew/Identity, Crew/Situation, Crew/Speech, DamageControl/Fire, Domain/Scheduling, Escort/Objective, Exploration/Hazards, Exploration/SiteWork, Foundation/Configuration, Foundation/Diagnostics, Foundation/Items, Foundation/Modules, Foundation/Profiles, Hauling/Gathering, Hauling/Haul, Hauling/Mining, Logistics/DivingGear, Medical/BuddyAid, Medical/Casualty, Medical/OutsideRescue, Medical/Triage, Navigation/Return, Navigation/Stuck, Work/RosterSweep
+Uses: Board/Execution, Board/Minds, Board/Roster, Combat/Boarding, Combat/Turrets, Crew/Events, Crew/HomeScope, Crew/Identity, Crew/Situation, Crew/Speech, DamageControl/Fire, Domain/Scheduling, Escort/Objective, Exploration/Hazards, Exploration/SiteWork, Foundation/Configuration, Foundation/Diagnostics, Foundation/Items, Foundation/Modules, Foundation/Profiles, Hauling/Gathering, Hauling/Haul, Hauling/Mining, Logistics/DivingGear, Medical/BuddyAid, Medical/Casualty, Medical/OutsideRescue, Medical/Triage, Navigation/Return, Navigation/Stuck, Work/RosterSweep
 
-Used by: App, App/Reports, Combat/AmmoStock, Combat/Armory, Combat/CloseCombat, Combat/Turrets, DamageControl/Dispatch, DamageControl/Fire, DamageControl/Reactor, DamageControl/Repairs, DamageControl/SealGuard, Dev, Duties/Investigation, Escort/Equipment, Escort/Objective, Escort/Tasks, Exploration/Supplies, Exploration/Travel, Hauling/Gathering, Hauling/Haul, Hauling/Mining, Logistics/CombatGear, Logistics/Departure, Logistics/Empties, Logistics/Equipment, Logistics/Ownership, Logistics/Refuel, Logistics/Storage, Logistics/Upkeep, Medical/OutsideRescue, Medical/Triage, Navigation/Doorways, Navigation/Helm, Navigation/Return, Navigation/Stuck, Teamwork/Assistance, Teamwork/Lending, Teamwork/SubAlert, Work/Loadout, Work/Priorities
+Used by: App, App/Reports, Combat/AmmoStock, Combat/Armory, Combat/Boarding, Combat/CloseCombat, Combat/Turrets, DamageControl/Dispatch, DamageControl/Fire, DamageControl/Reactor, DamageControl/Repairs, DamageControl/SealGuard, Dev, Duties/Investigation, Escort/Equipment, Escort/Objective, Escort/Tasks, Exploration/Supplies, Exploration/Travel, Hauling/Gathering, Hauling/Haul, Hauling/Mining, Logistics/CombatGear, Logistics/Departure, Logistics/Empties, Logistics/Equipment, Logistics/Ownership, Logistics/Refuel, Logistics/Storage, Logistics/Upkeep, Medical/OutsideRescue, Medical/Triage, Navigation/Doorways, Navigation/Helm, Navigation/Return, Navigation/Stuck, Teamwork/Assistance, Teamwork/Lending, Teamwork/SubAlert, Work/Loadout, Work/Priorities
 
 ### Escort/Tasks
 
@@ -1422,7 +1427,7 @@ Getting through doors and hatches, getting unstuck, swimming, the helm, and find
 |---|---|---|
 | `Doorways` (5 files) | 門口禮讓與巡艙口 (doorways). Buttons: to open a door, a vanilla bot presses the nearest button connected to it in any way, through logic gates and backwards too. On a sub whose inner and outer hatches are wired together (an interlock) that's the INNER hatch's lever: wanting the outer one open, the bot opened and closed the inner one every second, shut it on itself and hung on the ladder for minutes, with everyone else behind it. A bot's press on a button that works another door than the one in its way is skipped. Nor does a bot open a door to the sea on the way to something aboard (repairing the outer hatch itself, a hatch marked "bots keep open"). Out of reach: a closed door ahead whose button isn't within arm's reach at that moment makes vanilla give up the whole path ("can't get there!"). On a ladder the path jumps ahead to the hatch as soon as the bot grabs it, two metres below the lever, so it hung there for good. If the bot can work the door and is merely too far away, the path stays and it presses the lever once it's there (or the stuck detection takes over). Courtesy: a vanilla bot closes doors behind itself, and in airlocks and docking hatches ("wet rooms") it doesn't look whether anyone else is coming: escorts shut the hatch in the player's face. At hatches, doors to the sea and airlock doors a bot doesn't close what it isn't through yet, nor on someone in the doorway, nor (for a few seconds) while someone else is about to come through. A door holding water back only waits for whoever is in the doorway. Not more than that: a hatch is the floor of the room above, whoever just came up through it falls back down while it stays open. Closing behind: whether a bot has gone through a hatch, a door to the sea or an airlock door is seen from where it is, not from its path (that's planned anew on the way in, and no longer knew the hatch just passed: miners left the outer hatch open). The last one through closes it: coming in from inside, going out with the lever outside, if there is one. Patrol: leaving through one way out and coming back through another leaves the first one open. A door or hatch to the sea (or an airlock's inner door) open with nobody using it gets closed by a free crewmate; not while someone out there may still come back through it, nor one that can't be opened again from outside, nor (with people out) the outer door of a flooded airlock whose inner door is shut: to get there it would have to let the water in. | 門口禮讓與巡艙口, tick, reset, `<Doorways>`, 3 patches |
 
-Uses: Board/Roster, Combat/Turrets, Crew/HomeScope, Crew/Situation, Crew/Speech, DamageControl/Doors, DamageControl/Fire, DamageControl/Reactor, Domain/Scheduling, Escort/Order, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Logistics/Storage, Medical/Casualty, Medical/FirstAid, Medical/OutsideRescue, Navigation/Stuck, Work/RosterSweep
+Uses: Board/Roster, Combat/Turrets, Crew/Events, Crew/HomeScope, Crew/Situation, Crew/Speech, DamageControl/Doors, DamageControl/Fire, DamageControl/Reactor, Domain/Scheduling, Escort/Order, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Logistics/Storage, Medical/Casualty, Medical/FirstAid, Medical/OutsideRescue, Navigation/Stuck, Work/RosterSweep
 
 Used by: App, App/Reports, DamageControl/Doors, DamageControl/Fire, Dev, Escort/Equipment, Escort/Tasks, Exploration/Travel, Logistics/Departure, Medical/BuddyAid
 
@@ -1445,9 +1450,9 @@ Used by: App, App/Domains, App/Outcomes, App/Reports, Dev, Logistics/DivingGear,
 | `Stranded` | A bot left out in the water with nothing to do there (an escort dismissed outside, a fight that carried it out) relies on vanilla's find safety, which only heads for a room it rates safe. With the sub boarded or flooding no room is, so the bot floats outside for minutes. Here such a bot (suited or not) heads for the nearest room of our sub anyway — inside, even a wet room or one with an intruder is better than the open sea with monsters around — preferring a room with a door to the sea (the way in). 2.20.7: also a bot standing idle in a room of a site (a wreck, ruin, beacon station…): vanilla's idle never looks for a room outside its own sub and skips wrecks and ruins altogether, so an escort dismissed in a wreck stood there for 2 and 6 minutes, the second time at 20 % air. | 自動回船, tick, reset |
 | `Trail` (5 files) | 回航路線 (the way back). Out in the water vanilla finds its way with the level's waypoints, which don't reach into side caves, mining pockets or a maze level's passages: a bot ordered back (vanilla "return", find safety, CWP's come-aboard, an escort heading in after its charge) swims against the rock, retries, and stays out there until its air runs out while the player waits aboard. Here every crewmate's way out (players and bots) is recorded as they swim — a point every metre or so, loops cut out — and a bot heading for a room of our sub that the rock hides swims the recorded route back: its own, else a crewmate's route it can see from where it is. As soon as the way to the sub is open water, vanilla takes over again. On the way it radios where it is; stuck, it says so. | 回航路線, tick, reset, `<Trail>`, 1 patch |
 
-Uses: Board/Chart, Board/Journal, Combat/Kills, Combat/Turrets, Crew/HomeScope, Crew/Identity, Crew/Situation, Crew/Speech, Escort/Equipment, Escort/Objective, Escort/Order, Escort/Tasks, Exploration/Hazards, Exploration/SiteWork, Exploration/Travel, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Hauling/Haul, Medical/OutsideRescue, Navigation/Stuck
+Uses: Board/Chart, Board/Incidents, Board/Journal, Combat/Kills, Combat/Turrets, Crew/Events, Crew/HomeScope, Crew/Identity, Crew/Situation, Crew/Speech, Domain/Machines, Escort/Equipment, Escort/Objective, Escort/Order, Escort/Tasks, Exploration/Hazards, Exploration/SiteWork, Exploration/Travel, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Hauling/Haul, Medical/OutsideRescue, Navigation/Stuck
 
-Used by: App, App/Reports, Combat/Turrets, DamageControl/Repairs, Dev, Escort/Objective, Escort/Order, Exploration/Supplies, Exploration/Travel, Logistics/DivingGear, Medical/OutsideRescue
+Used by: App, App/Reports, Combat/Boarding, Combat/Turrets, DamageControl/Repairs, Dev, Escort/Objective, Escort/Order, Exploration/Supplies, Exploration/Travel, Logistics/DivingGear, Medical/OutsideRescue
 
 ### Navigation/Stuck
 
@@ -1459,7 +1464,7 @@ Used by: App, App/Reports, Combat/Turrets, DamageControl/Repairs, Dev, Escort/Ob
 | `SelfRescue` (4 files) | Escalation for a bot that keeps getting stuck at the same spot (called by `Unstuck`). Vanilla only presses a door button on the bot's own side and has no way past a door its circuit keeps shut, a hatch that needs a crowbar or a missing waypoint link. Inside the sub the stuck stretch of path is closed for this bot so the pathfinder takes another route; if it keeps happening at a closed door, the bot cuts the door open with a plasma cutter (its own or the nearest one aboard). Stuck outside, it cuts the door at once, or the hull into an airlock. A cut never floods a drier room, unless the bot outside is running out of air. Never at an outpost. Repairs and leak fixing restore the door/wall afterwards. No cutter: radio for help. | 卡住自救, reset, `<SelfRescue>` |
 | `Unstuck` | Vanilla has no stuck detection: a bot that can't get past a door, ladder or hatch (often missing waypoint links on custom subs) keeps pushing against it until its task is cancelled. A managed bot that is walking somewhere but stays within `Radius` of the same spot for `Window` seconds gets its path recalculated; if that doesn't help, the step is abandoned so the task picks another target (critical ones are retried later). Repeated stuck events at the same spot escalate through `SelfRescue` (reroute, cut through, call for help). Player orders are never abandoned. Every case is logged with the room, the target and the next path node. | 卡住偵測, tick, reset |
 
-Uses: Board/Journal, Crew/Situation, Crew/Speech, DamageControl/Doors, Escort/Order, Exploration/Hazards, Exploration/Travel, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Hauling/Mining, Logistics/DivingGear, Logistics/Equipment, Logistics/Storage, Medical/BuddyAid, Medical/OutsideRescue, Teamwork/Assistance, Work/Loadout, Work/Scheduling
+Uses: Board/Journal, Crew/Events, Crew/Situation, Crew/Speech, DamageControl/Doors, Escort/Order, Exploration/Hazards, Exploration/Travel, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Hauling/Mining, Logistics/DivingGear, Logistics/Equipment, Logistics/Storage, Medical/BuddyAid, Medical/OutsideRescue, Teamwork/Assistance, Work/Loadout, Work/Scheduling
 
 Used by: App, Combat/AmmoStock, Combat/Turrets, DamageControl/Fire, DamageControl/Reactor, DamageControl/Repairs, Dev, Duties/Investigation, Escort/Objective, Escort/Order, Escort/Tasks, Exploration/Travel, Logistics/DivingGear, Logistics/Empties, Logistics/Ownership, Logistics/Refuel, Logistics/Storage, Medical/BuddyAid, Medical/OutsideRescue, Navigation/Doorways, Navigation/Return, Work/Priorities
 
@@ -1557,12 +1562,12 @@ Used by: App, Dev
 
 | Class | What it does | Registers |
 |---|---|---|
-| `EnemyVessel` | The enemy vessel as an incident (2.22.2 §19.3): every enemy sub within range is reported to the incident book once a second with its signals (able turrets, able hostiles, who is assigned, who is down on it). C0 stub: reports nothing. |  |
+| `EnemyVessel` (2 files) | The enemy vessel as an incident (§19.3): every enemy sub (Sides.IsEnemyVessel) within \<IncidentFixes range> is reported to the incident book once a second with its signals; a run begins when a turret on it launched or the crew knows of an able hostile aboard. Each change of state gets a line with its reason, and the round report its times. |  |
 | `Incidents` (5 files) | While trace is on, logs crew injuries, device damage, the reactor, damage control and hull state, and for every open problem why no bot is handling it. Lines repeat only when the situation changes. | 事件紀錄, reset |
 
-Uses: Board/Roster, Crew/HomeScope, Crew/Identity, Crew/Situation, DamageControl/Assessment, DamageControl/Dispatch, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Foundation/Profiles, Logistics/DivingGear, Medical/FirstAid, Medical/Knowledge, Medical/OutsideRescue, Medical/Triage, Work/Scheduling
+Uses: Board/Chart, Board/Incidents, Board/Journal, Board/Leases, Board/Roster, Board/Runtime, Combat/Boarding, Combat/Kills, Combat/Turrets, Crew/HomeScope, Crew/Identity, Crew/Situation, DamageControl/Assessment, DamageControl/Dispatch, Domain/Machines, Domain/Scheduling, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Foundation/Profiles, Logistics/DivingGear, Medical/FirstAid, Medical/Knowledge, Medical/OutsideRescue, Medical/Triage, Work/Scheduling
 
-Used by: App
+Used by: App, App/Outcomes, Dev
 
 ### App/Outcomes
 
@@ -1571,7 +1576,7 @@ Used by: App
 | `InvariantMonitor` | 不變式監視器 (2.22 design §3.4): one invariant checked once a second in a real round. It only reads (the ledger, the leases, the tracked machines, the device writes) and adds what it finds to the list; the runner in Outcomes.Invariants.cs prints each key once per round through the audit, counts them for the round report and records what each monitor looked at (Audit.Watched). It never changes what a bot does. |  |
 | `Outcomes` (20 files) | 結果監看 (2.21.1, P1): the round's opening line (version, sub, bots and players, every switch) and its closing report ("[CWP 回合]" lines and the ASCII "[CWP RESULT] v=… lc_fail=… lost=… exc=… perf_max=…"), the clock-without-a-holder monitor (1e) and the outcome audit (1f: losses, casualties, orders not followed, duplicated work). Read-only: it never changes what a bot does; every line names the mechanism that acted (`Audit.Mechanism`). | 結果監看, reset |
 
-Uses: Board/Chart, Board/Execution, Board/Feed, Board/Journal, Board/Leases, Board/Machines, Board/Minds, Board/Roster, Board/Runtime, Combat/CloseCombat, Combat/Kills, Combat/Roles, Combat/Turrets, Crew/HomeScope, Crew/Ledger, Crew/Situation, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Reactor, Dev, Domain/Home, Domain/Scheduling, Domain/Ship, Foundation/Compatibility, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Logistics/CombatGear, Logistics/DivingGear, Logistics/HomeLoop, Logistics/Outfit, Logistics/Ownership, Logistics/Storage, Medical/Casualty, Navigation/Helm, Teamwork/Requests, Work/Scheduling, Work/StockTargets
+Uses: App/Incidents, Board/Chart, Board/Execution, Board/Feed, Board/Journal, Board/Leases, Board/Machines, Board/Minds, Board/Roster, Board/Runtime, Combat/CloseCombat, Combat/Kills, Combat/Roles, Combat/Turrets, Crew/HomeScope, Crew/Ledger, Crew/Situation, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Reactor, Dev, Domain/Home, Domain/Scheduling, Domain/Ship, Foundation/Compatibility, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Logistics/CombatGear, Logistics/DivingGear, Logistics/HomeLoop, Logistics/Outfit, Logistics/Ownership, Logistics/Storage, Medical/Casualty, Navigation/Helm, Teamwork/Requests, Work/Scheduling, Work/StockTargets
 
 Used by: App, Dev
 
@@ -1592,8 +1597,8 @@ The test harness (off unless `devtest.flag` is there): scenarios, commands and t
 | Class | What it does | Registers |
 |---|---|---|
 | `AIObjectiveTestGo` | Test only: walk to a room (or a spot: a waypoint), above everything else. |  |
-| `DevTest` (116 files) | Development harness, inert unless LocalMods/CrewWorkPriorities/devtest.flag exists (delete it for normal play). A dedicated server ignores redirected console input, so commands come from devtest_cmd.txt in the same folder (one per line, read once a second, then deleted): "cwp:..." runs a CWP check or scenario, anything else goes to the server console (gamemode, startgame, spawnitem...). Output: "[CWP 測試]" lines. |  |
+| `DevTest` (117 files) | Development harness, inert unless LocalMods/CrewWorkPriorities/devtest.flag exists (delete it for normal play). A dedicated server ignores redirected console input, so commands come from devtest_cmd.txt in the same folder (one per line, read once a second, then deleted): "cwp:..." runs a CWP check or scenario, anything else goes to the server console (gamemode, startgame, spawnitem...). Output: "[CWP 測試]" lines. |  |
 
-Uses: App/Domains, App/Outcomes, App/Reports, Board/Chart, Board/Domains, Board/Execution, Board/Feed, Board/Journal, Board/Leases, Board/Machines, Board/Minds, Board/Roster, Board/Runtime, Combat/Armory, Combat/Boarding, Combat/CloseCombat, Combat/Kills, Combat/Roles, Combat/Turrets, Crew/Awareness, Crew/HomeScope, Crew/Identity, Crew/Ledger, Crew/Senses, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Doors, DamageControl/Fire, DamageControl/Foam, DamageControl/Reactor, DamageControl/Repairs, DamageControl/SealGuard, Domain/Chart, Domain/Gear, Domain/Home, Domain/Mind, Domain/Scheduling, Domain/Ship, Duties/Investigation, Escort/Equipment, Escort/Objective, Escort/Order, Escort/Tasks, Exploration/Hazards, Exploration/SiteWork, Exploration/Supplies, Exploration/Travel, Foundation/Compatibility, Foundation/Configuration, Foundation/Diagnostics, Foundation/Items, Foundation/Modules, Foundation/Priorities, Foundation/Profiles, Hauling/Gathering, Hauling/Haul, Hauling/Mining, Integrations/Neurotrauma, Logistics/CombatGear, Logistics/Departure, Logistics/DivingGear, Logistics/Empties, Logistics/Equipment, Logistics/Harbor, Logistics/HomeLoop, Logistics/Outfit, Logistics/Ownership, Logistics/Recharge, Logistics/Refuel, Logistics/Storage, Logistics/Upkeep, Medical/Briefing, Medical/BuddyAid, Medical/Casualty, Medical/Derivation, Medical/Efficacy, Medical/FirstAid, Medical/Knowledge, Medical/OutsideRescue, Medical/Rounds, Medical/Supplies, Medical/Surgery, Medical/Triage, Medical/Watch, Navigation/Doorways, Navigation/Helm, Navigation/Return, Navigation/Stuck, Teamwork/Assistance, Teamwork/Lending, Teamwork/Requests, Teamwork/SubAlert, Work/Fabrication, Work/Loadout, Work/RosterSweep, Work/Scheduling, Work/StockTargets
+Uses: App/Domains, App/Incidents, App/Outcomes, App/Reports, Board/Chart, Board/Domains, Board/Execution, Board/Feed, Board/Incidents, Board/Journal, Board/Leases, Board/Machines, Board/Minds, Board/Roster, Board/Runtime, Combat/Armory, Combat/Boarding, Combat/CloseCombat, Combat/Kills, Combat/Roles, Combat/Turrets, Crew/Awareness, Crew/HomeScope, Crew/Identity, Crew/Ledger, Crew/Senses, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Dispatch, DamageControl/Doors, DamageControl/Fire, DamageControl/Foam, DamageControl/Reactor, DamageControl/Repairs, DamageControl/SealGuard, Domain/Chart, Domain/Gear, Domain/Home, Domain/Machines, Domain/Mind, Domain/Scheduling, Domain/Ship, Duties/Investigation, Escort/Equipment, Escort/Objective, Escort/Order, Escort/Tasks, Exploration/Hazards, Exploration/SiteWork, Exploration/Supplies, Exploration/Travel, Foundation/Compatibility, Foundation/Configuration, Foundation/Diagnostics, Foundation/Items, Foundation/Modules, Foundation/Priorities, Foundation/Profiles, Hauling/Gathering, Hauling/Haul, Hauling/Mining, Integrations/Neurotrauma, Logistics/CombatGear, Logistics/Departure, Logistics/DivingGear, Logistics/Empties, Logistics/Equipment, Logistics/Harbor, Logistics/HomeLoop, Logistics/Outfit, Logistics/Ownership, Logistics/Recharge, Logistics/Refuel, Logistics/Storage, Logistics/Upkeep, Medical/Briefing, Medical/BuddyAid, Medical/Casualty, Medical/Derivation, Medical/Efficacy, Medical/FirstAid, Medical/Knowledge, Medical/OutsideRescue, Medical/Rounds, Medical/Supplies, Medical/Surgery, Medical/Triage, Medical/Watch, Navigation/Doorways, Navigation/Helm, Navigation/Return, Navigation/Stuck, Teamwork/Assistance, Teamwork/Lending, Teamwork/Requests, Teamwork/SubAlert, Work/Fabrication, Work/Loadout, Work/RosterSweep, Work/Scheduling, Work/StockTargets
 
 Used by: App, App/Outcomes
