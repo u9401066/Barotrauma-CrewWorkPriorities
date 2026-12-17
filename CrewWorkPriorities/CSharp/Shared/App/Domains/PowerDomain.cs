@@ -14,11 +14,16 @@ namespace CrewWorkPriorities
             Stage.Partial("備用燃料棒只在整備清單報；離港只說電池低於 40%，沒有出航時的電量目標", 0);
 
         /// <summary>
-        /// 察覺: the batteries and what power keeps going, into the ledger (P2's writer); partial (design §2 ◐†): only a dead
-        /// junction box (Condition ≤ 0) counts, and a load switched on without power is one Incidents line (2.22.1 classifies it).
+        /// 察覺: the batteries and what power keeps going, into the ledger (P2's writer). 2.22.3 (K4, &lt;ShipFixes starvedwhy&gt;):
+        /// every important load that is on but under-volted gets one cause (DamageControl.Starved), counted here with the
+        /// ledger's writes; the causes per load are in the [CWP 電力] lines and the round line (a note is a literal, CWP200).
+        /// Partial: nothing turns a cause into work (2.22.8). Off: 2.22.2's cell.
         /// </summary>
         public override Stage Detect(DetectContext c) =>
-            Stage.Partial("電池時鐘進帳本；只算壞掉的電箱，「開著但沒電」只在事件印一行（2.22.1 分類原因）", DamageControl.LedgerPower(c));
+            Fixes.StarvedWhy.On
+                ? Stage.Partial("電池時鐘進帳本；開著但沒電的重要負載各找一個原因（沒電源、電源停、過載、斷線、繼電器、不明），數量算在這格，原因在 [CWP 電力] 和回合行；只診斷，不派工作（2.22.8）",
+                    DamageControl.LedgerPower(c) + DamageControl.StarvedNow)
+                : Stage.Partial("電池時鐘進帳本；只算壞掉的電箱，「開著但沒電」只在事件印一行（2.22.1 分類原因）", DamageControl.LedgerPower(c));
 
         /// <summary>
         /// 應對: four hands on the reactor (vanilla's operate order, DamageControl.Reactor's take-over, ReactorFuel's warden,
@@ -33,8 +38,14 @@ namespace CrewWorkPriorities
         public override Stage Recover(RecoverContext c) =>
             Stage.Partial("用完的燃料棒由空罐回收處理；斷電之後沒人確認電池有沒有充回來", 0);
 
-        /// <summary>回報: fuel is reported well (ReactorFuel, the checklist), a dead junction box cutting pumps off is said (DamageControl.Power); the battery clock and other starved loads are not.</summary>
+        /// <summary>
+        /// 回報: fuel is reported well (ReactorFuel, the checklist), a dead junction box cutting pumps off is said
+        /// (DamageControl.Power); 2.22.3 (K4): a starved load's cause is a console line and in the round line, not said to the
+        /// crew; the battery clock is not reported.
+        /// </summary>
         public override Stage Report(ReportContext c) =>
-            Stage.Partial("燃料和壞電箱斷電有報；電池時鐘、其他原因缺電的負載不報", 0);
+            Fixes.StarvedWhy.On
+                ? Stage.Partial("燃料和壞電箱斷電有報；缺電負載的原因只在主控台（[CWP 電力]、回合行），不對船員說；電池時鐘不報", 0)
+                : Stage.Partial("燃料和壞電箱斷電有報；電池時鐘、其他原因缺電的負載不報", 0);
     }
 }
