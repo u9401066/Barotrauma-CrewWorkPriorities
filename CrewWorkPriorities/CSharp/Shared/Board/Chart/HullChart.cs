@@ -114,6 +114,25 @@ namespace CrewWorkPriorities
             return Query(a, from, b, to, suited);
         }
 
+        /// <summary>
+        /// 2.21.3: walking seconds between two world points that never enter <paramref name="avoid"/> (+infinity: every way
+        /// leads through it, or a point is in it); like <see cref="Seconds(Vector2, Vector2, bool)"/> when the chart doesn't
+        /// know the rooms (the straight line, as for every query).
+        /// </summary>
+        public static float SecondsAvoiding(Vector2 from, Vector2 to, Hull avoid, bool suited)
+        {
+            Hull a = null, b = null;
+            if (known.Count > 0)
+            {
+                a = Hull.FindHull(from, null, useWorldCoordinates: true);
+                b = Hull.FindHull(to, a, useWorldCoordinates: true);
+            }
+            var main = Submarine.MainSub;
+            if (main == null || avoid == null || a == null || b == null || !known.Contains(a.ID) || !known.Contains(b.ID)) { return Query(a, from, b, to, suited); }
+            var o = main.WorldPosition;
+            return graph.SecondsAvoiding(a.ID, from.X - o.X, from.Y - o.Y, b.ID, to.X - o.X, to.Y - o.Y, avoid.ID, suited);
+        }
+
         /// <summary>Forgets the graph (round start; the next round tries the chart again).</summary>
         public static void Reset()
         {

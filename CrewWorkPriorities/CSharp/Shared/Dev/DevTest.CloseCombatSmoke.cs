@@ -143,14 +143,17 @@ namespace CrewWorkPriorities
             {
                 var gap0 = room.ConnectedGaps.First(g => g.IsRoomToRoom && g.Open >= 0.5f);
                 var side = gap0.linkedTo.OfType<Hull>().FirstOrDefault(h => h != room);
-                Vector2 enemy = room.WorldPosition, shooter = gap0.WorldPosition;
+                if (side == null) { continue; }
+                // F1: the shooter stands in the next room (a gap's centre is often inside the enemy's room, where a walk
+                // "through the enemy's room" means nothing and the rule rightly lets it walk out).
+                Vector2 enemy = room.WorldPosition, shooter = StandingSpot(side, gap0.WorldPosition);
                 var found = CloseCombat.Posts(room, enemy, shooter, false, new[] { shooter }, Array.Empty<Vector2>(), false, Fixes.FlankTime.Value, null, out string why);
                 if (found.Count == 0) { none[why] = none.TryGetValue(why, out int n) ? n + 1 : 1; }
                 var far = CloseCombat.Posts(room, enemy, shooter, false, Array.Empty<Vector2>(), new[] { shooter }, true, Fixes.FlankTime.Value, null, out _);
                 foreach (var (post, at, _) in found.Concat(far))
                 {
                     string name = Storage.HullName(room);
-                    if (side != null && at != side && !ReachableAvoiding(side, at, room)) { wrong.Add($"{name}：去 {Storage.HullName(at)} 要穿過敵人房間"); }
+                    if (at != side && !ReachableAvoiding(side, at, room)) { wrong.Add($"{name}：去 {Storage.HullName(at)} 要穿過敵人房間"); }
                 }
                 foreach (var (post, at, _) in found)
                 {
@@ -165,6 +168,16 @@ namespace CrewWorkPriorities
             Check("近身協同（側翼位置）：不在敵人房間、不在梯子、不在射手對面、不在積水或著火的房間、不必穿過敵人房間", wrong.Count == 0,
                 wrong.Count > 0 ? string.Join("、", wrong.Take(6)) :
                 $"{rooms.Count} 間有兩個以上開著的門，找到 {posts} 個位置；沒有位置：{(none.Count == 0 ? "沒有" : string.Join("、", none.Select(kv => $"{kv.Key} {kv.Value}")))}");
+        }
+
+        /// <summary>Where a shooter in <paramref name="room"/> by a gap stands: the walkway point there nearest the gap (not on a ladder, within 2 m), else a point 10 px inside the room.</summary>
+        private static Vector2 StandingSpot(Hull room, Vector2 gap)
+        {
+            var spot = WayPoint.WayPointList.Where(w => w.SpawnType == SpawnType.Path && w.CurrentHull == room && w.Ladders == null &&
+                Vector2.DistanceSquared(w.WorldPosition, gap) <= 200f * 200f).OrderBy(w => Vector2.DistanceSquared(w.WorldPosition, gap)).FirstOrDefault();
+            if (spot != null) { return spot.WorldPosition; }
+            var r = room.WorldRect;
+            return new Vector2(MathHelper.Clamp(gap.X, r.X + 10f, r.Right - 10f), MathHelper.Clamp(gap.Y, r.Y - r.Height + 10f, r.Y - 10f));
         }
 
         /// <summary>The sub's doors lead from <paramref name="from"/> to <paramref name="to"/> without entering <paramref name="avoid"/> (open or closed doors alike).</summary>
@@ -205,11 +218,11 @@ namespace CrewWorkPriorities
             float length = (w > 0f || h > 0f ? (float)Math.Sqrt(w * w + h * h) : 2f * radius + h) * baton.Scale;
             float range = Attr(weapon, "range");
             float reach = CloseCombat.SwingReach(length > 0f ? length : 30f, range);
-            float size = CloseCombat.SizeOf(body);
+            float size = CloseCombat.SizeOf(body), half = CloseCombat.HalfHeightOf(body);
             Vector2 shoulder = new Vector2(-0.8f * range, 0f) + (body.AnimController.AimSourceWorldPos - body.WorldPosition);
-            bool far = CloseCombat.SwingHits(shoulder, 1f, Vector2.Zero, size, reach, CloseCombat.PartsAt(body, new Vector2(60f, 0f)), assist: true);
-            bool near = CloseCombat.SwingHits(shoulder, 1f, Vector2.Zero, size, reach, CloseCombat.PartsAt(body, new Vector2(-60f, 0f)), assist: true);
-            bool plain = CloseCombat.SwingHits(shoulder, 1f, Vector2.Zero, size, reach, CloseCombat.PartsAt(body, new Vector2(60f, 0f)), assist: false);
+            bool far = CloseCombat.SwingHits(shoulder, 1f, Vector2.Zero, size, half, reach, CloseCombat.PartsAt(body, new Vector2(60f, 0f)), assist: true);
+            bool near = CloseCombat.SwingHits(shoulder, 1f, Vector2.Zero, size, half, reach, CloseCombat.PartsAt(body, new Vector2(-60f, 0f)), assist: true);
+            bool plain = CloseCombat.SwingHits(shoulder, 1f, Vector2.Zero, size, half, reach, CloseCombat.PartsAt(body, new Vector2(60f, 0f)), assist: false);
             Check("近身協同（換近戰揮擊）：電擊棒從另一側揮，敵人後面纏鬥的隊友不擋、揮擊這一側的會擋", !far && near,
                 $"揮距 {reach:0} px（棒長 {length:0}、range {range:0}；身形取 {body.Name}）；隊友在後面 {(far ? "擋" : "不擋")}、在這一側 {(near ? "擋" : "不擋")}；一般近戰（不是換手）{(plain ? "擋" : "不擋")}");
         }
