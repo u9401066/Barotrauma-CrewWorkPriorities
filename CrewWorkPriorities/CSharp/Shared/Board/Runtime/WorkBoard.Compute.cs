@@ -38,7 +38,10 @@ namespace CrewWorkPriorities
         internal static int Mutations { get; private set; }
         /// <summary>Ticks this round.</summary>
         internal static int Ticks { get; private set; }
-        /// <summary>Ticks over <see cref="TickBudgetMs"/> this round.</summary>
+        /// <summary>
+        /// Ticks over <see cref="TickBudgetMs"/> this round once Perf's warm-up is over (the same span as the tick's Perf slot:
+        /// the round's first tick builds the chart and runs the board's code for the first time, 61 ms in the 2.21.3 run).
+        /// </summary>
         internal static int SlowTicks { get; private set; }
         /// <summary>The last tick's milliseconds.</summary>
         internal static double LastTickMs { get; private set; }
@@ -58,7 +61,7 @@ namespace CrewWorkPriorities
         internal static IReadOnlyList<BidRow> LastBids => lastBids;
 
         /// <summary>Perf sub-slots.</summary>
-        private static Perf.Slot tickPerf, rosterPerf, chartPerf, mindsPerf, solvePerf;
+        private static Perf.Slot tickPerf, rosterPerf, chartPerf, mindsPerf, solvePerf, sweepPerf, invariantsPerf;
 
         /// <summary>
         /// The 1 Hz decision step, connected last in WorldState.Refreshed (after Dispatch.Refresh): rate-limited by its own
@@ -119,7 +122,12 @@ namespace CrewWorkPriorities
                 computing = false;
                 Perf.End(tickPerf ??= Perf.Of(PerfTick), started);
                 LastTickMs = (Perf.Begin() - started) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
-                if (LastTickMs > TickBudgetMs) { SlowTicks++; overBudget++; } else { overBudget = 0; }
+                if (LastTickMs > TickBudgetMs)
+                {
+                    if (Perf.Warm) { SlowTicks++; }
+                    overBudget++;
+                }
+                else { overBudget = 0; }
             }
         }
 
@@ -129,11 +137,8 @@ namespace CrewWorkPriorities
             Ticks++;
             wideDue = true;
             Timed(ref rosterPerf, "工作板：名冊", RefreshRoster);
-            WorkFeed.Sweep(now);
-            // A kind switched off or to shadow by a settings reload keeps no lease (the console's switch releases at once).
-            Leases.ReleaseWhere(l => !IsOn(l.Kind), LeaseEnd.Reset, "這種工作現在不歸工作板");
-            Leases.Sweep(now);
-            Executor.Prune();
+            // The feed's and the leases' sweeps run the features' presence probes: their own part, so a slow probe is named.
+            Timed(ref sweepPerf, "工作板：待辦與租約巡查", () => Sweep(now));
             Timed(ref mindsPerf, "工作板：心智", () => Minds.Tick(now));
             long solve = Perf.Begin();
             try
@@ -147,8 +152,18 @@ namespace CrewWorkPriorities
                 else { Backlog(now); }
             }
             finally { Perf.End(solvePerf ??= Perf.Part("工作板：求解"), solve); }
-            Invariants();
+            Timed(ref invariantsPerf, "工作板：不變量", Invariants);
             CleanTick();
+        }
+
+        /// <summary>Steps 2-4: the feed's expiry, the leases of kinds no longer on, the leases' presence, the executor's leftovers.</summary>
+        private static void Sweep(double now)
+        {
+            WorkFeed.Sweep(now);
+            // A kind switched off or to shadow by a settings reload keeps no lease (the console's switch releases at once).
+            Leases.ReleaseWhere(l => !IsOn(l.Kind), LeaseEnd.Reset, "這種工作現在不歸工作板");
+            Leases.Sweep(now);
+            Executor.Prune();
         }
 
         /// <summary>Step 1: the rows (Roster.Refresh re-reads the players first: rows read what they do).</summary>

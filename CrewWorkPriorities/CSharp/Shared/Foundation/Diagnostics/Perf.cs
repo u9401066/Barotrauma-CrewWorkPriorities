@@ -87,6 +87,12 @@ namespace CrewWorkPriorities
         /// <summary>The warm-up is over.</summary>
         private static bool warm;
 
+        /// <summary>
+        /// The round's warm-up (<see cref="WarmUp"/> seconds: the first scans, the chart's first build, JIT) is over and the
+        /// slots count from zero again; a figure kept outside the slots (the board's slow ticks) counts from here too.
+        /// </summary>
+        internal static bool Warm => warm;
+
         /// <summary>The ring's marker for diagnostic time a call took out and its enclosing calls leave out too (never listed).</summary>
         private static readonly Slot diagnosticMark = new Slot("（診斷）") { Diagnostic = true };
 

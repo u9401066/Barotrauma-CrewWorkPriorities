@@ -220,11 +220,27 @@ namespace CrewWorkPriorities
         /// May be sent to a post now: not at one, not on a fire team, not bringing a crewmate air, opening a door for one or
         /// cutting itself free, and not on something more urgent than the post (fire, the downed, diving gear, fleeing, boarders).
         /// </summary>
-        private static bool Draftable(Character c)
+        private static bool Draftable(Character c) => !posts.ContainsKey(c) && Unclaimed(c) && !Busy(c);
+
+        /// <summary>Not on a fire team, bringing a crewmate air or opening a door for one, cutting itself free or rescuing outside.</summary>
+        private static bool Unclaimed(Character c) => !FireFighting.IsAssigned(c) && !BuddyAid.IsHelping(c) && !SelfRescue.IsBreaching(c) && !OutsideRescue.IsRescuer(c);
+
+        /// <summary>
+        /// The part of the old test the roster's Gun need also asks, the old verdict it is compared with (<see cref="BoardFree"/>):
+        /// its claims (<see cref="Unclaimed"/>) and its Escape claim. 2.20.7 left the escapes to the busy test (a fire or
+        /// blast escape and the urgent suit run run far above the combat priority); here they are named, because the busy
+        /// test itself isn't the roster's (the crew list, PostCrew, already leaves out the unfit and the ordered).
+        /// </summary>
+        private static bool Common(Character c) => Unclaimed(c) && !FireSafety.Escaping(c) && !Meltdown.Evacuating(c) && !SuitRun.Urgent(c);
+
+        /// <summary>
+        /// 2.20.7's busy test, which the roster's Gun need leaves to the planner (no threshold: a turret task is exempt,
+        /// see GunNeed): fighting, or on something above the combat priority that isn't a turret.
+        /// </summary>
+        private static bool Busy(Character c)
         {
-            if (posts.ContainsKey(c) || FireFighting.IsAssigned(c) || BuddyAid.IsHelping(c) || SelfRescue.IsBreaching(c) || OutsideRescue.IsRescuer(c)) { return false; }
             var current = ManagerOf(c)?.CurrentObjective;
-            return !(current is AIObjectiveCombat || (current != null && current.Priority > Settings.CombatPriority && !(current is AIObjectiveOperateItem op && op.Component is Turret)));
+            return current is AIObjectiveCombat || (current != null && current.Priority > Settings.CombatPriority && !(current is AIObjectiveOperateItem op && op.Component is Turret));
         }
 
         /// <summary>A post can be manned there: in order, not taken by a player or an ordered bot, not dry, not given up on.</summary>
