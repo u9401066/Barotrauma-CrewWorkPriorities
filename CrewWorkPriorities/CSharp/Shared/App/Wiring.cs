@@ -78,6 +78,8 @@ namespace CrewWorkPriorities
             // executor spec, and the tether (the reactor warden takes no ordinary station work).
             RosterClaims.Connect();
             BoardKinds.Connect();
+            // 2.22.2: the board's risk terms read the firing lanes, the stay-inside window and the hazards (K2).
+            RiskSources.Connect();
             HomeScope.Tethered = Roster.TetherReason;
             // The journal names CWP's own trips by what they are ("拿 繃帶 給 Carlton"), vanilla's objectives as before.
             var vanillaWords = Journal.Describe;

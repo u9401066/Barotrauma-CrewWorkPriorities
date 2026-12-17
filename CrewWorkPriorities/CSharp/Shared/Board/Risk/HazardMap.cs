@@ -1,19 +1,171 @@
-// contract 2.22.2 C0 (SPEC-2.22.2-ADDENDUM §4.4). Owner after fan-out: K2 (fills the terms from the game's hazards;
-// App/RiskSources.cs connects the feature inputs). Frozen: RiskOf (K4's Actuator.Watch, the risk abort of §4.7) and Route.
+// contract 2.22.2 C0 (SPEC-2.22.2-ADDENDUM §4.4), written by K2 (the terms from the game's hazards; App/RiskSources.cs
+// connects the feature inputs). Frozen: RiskOf (K4's Actuator.Watch, the risk abort of §4.7) and Route. CWP102: no float
+// literal here other than 0, 1, 0.5. The per-frame facts of rooms and bots: HazardMap.Facts.cs.
 using Barotrauma;
+using Microsoft.Xna.Framework;
+using System;
 
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// The hazards a rescuer meets (2.22.2 §4.4): per hull on a route and at the site, the risk terms (pressure, drowning, low
-    /// air, fire, radiation, hostiles, firing lanes). The game side of <see cref="Risk"/>. C0 stubs: no risk (as the base).
+    /// The hazards a rescuer meets (2.22.2 §4.4): per room on a route and at the site, the risk terms (pressure, drowning, low
+    /// air, fire, radiation, hostiles, firing lanes), and the hard rules (no outside leg while the stay-inside window is open;
+    /// no crushing room without protection). The game side of <see cref="Risk"/>; every term APPROX A4.
     /// </summary>
-    internal static class HazardMap
+    internal static partial class HazardMap
     {
-        /// <summary>The risk terms for <paramref name="bot"/> walking to <paramref name="toHull"/> and working there <paramref name="workSeconds"/>. C0 stub: none.</summary>
-        public static RiskParts Route(Character bot, int toHull, float workSeconds) => default;
+        /// <summary>The firing lane at a world point for this bot (App/RiskSources: FiringLanes): 0 none, 1 guarded, 2 unguarded.</summary>
+        public static Func<Vector2, Character, int> LaneAt = (p, c) => 0;
+        /// <summary>Why nobody may go outside now (App/RiskSources: StayInside's window, hotfix 2.22.0.1); null: they may.</summary>
+        public static Func<string> OutsideBarred = () => null;
+        /// <summary>A radiation hazard over the room for this bot (App/RiskSources: Hazards): 0 none, 1 harmful, 2 lethal.</summary>
+        public static Func<Character, Hull, int> RadiationAt = (c, h) => 0;
 
-        /// <summary>The risk now of the rest of a lease's route and its site (the abort of §4.7). C0 stub: none.</summary>
-        public static RiskParts RiskOf(Character bot, BoardLease lease) => default;
+        /// <summary>Hard-rule words: an outside leg while the enemy craft fires.</summary>
+        public const string BarredOutside = "禁止出艙：敵船開火中";
+        /// <summary>Hard-rule words: a crushing room or the open water without pressure protection.</summary>
+        public const string Crushing = "水壓致死，沒有潛水衣";
+
+        /// <summary>The risk terms for <paramref name="bot"/> walking to <paramref name="toHull"/> and working there <paramref name="workSeconds"/>.</summary>
+        public static RiskParts Route(Character bot, int toHull, float workSeconds) => Appraise(bot, toHull, workSeconds, running: false, fireWork: false, out _);
+
+        /// <summary>The risk now of the rest of a lease's route and its site (the abort of §4.7): the route from where the bot is, the whole work time.</summary>
+        public static RiskParts RiskOf(Character bot, BoardLease lease)
+        {
+            if (bot == null || lease == null) { return default; }
+            var offer = lease.Offer;
+            var stake = Stakes.Resolve(offer, Aboard());
+            return Appraise(bot, offer.SiteHull, stake.WorkSeconds, running: stake.Layer != Layer.Rest, fireWork: offer.Key.Kind == WorkKind.FireTeam, out _);
+        }
+
+        /// <summary>
+        /// The terms of one route (§4.4): along vanilla's cached route each room's exposure is its share of the walk at the
+        /// bot's speed, the site adds the work time, the room the bot starts in counts only as the site (APPROX A4: the risk
+        /// the task adds); until the route is known, the start room gets half the chart's walk and
+        /// the site the other half and the work (APPROX A10). <paramref name="fireWork"/>: the work is fighting the site's fire
+        /// (its flames are the job, at extinguisher range, not a hazard of it). <paramref name="block"/>: a hard rule broken
+        /// (<see cref="BarredOutside"/>, <see cref="Crushing"/>), else null. All zero with &lt;BoardFixes risk&gt; off.
+        /// </summary>
+        internal static RiskParts Appraise(Character bot, int toHull, float workSeconds, bool running, bool fireWork, out string block)
+        {
+            block = null;
+            if (!Fixes.Risk.On || bot == null) { return default; }
+            var w = Weights.Default;
+            var me = Facts(bot);
+            var site = Leases.HullOf(toHull);
+            var sum = new Survival();
+            float work = Math.Max(0f, float.IsNaN(workSeconds) ? 0f : workSeconds);
+            var route = PathCache.Find(bot, toHull, running, out _, out float speed);
+            if (route != null && !route.Unreachable)
+            {
+                bool siteSeen = false;
+                int start = bot.CurrentHull?.ID ?? 0;
+                for (int i = 0; i < route.Hulls.Length; i++)
+                {
+                    bool atSite = route.Hulls[i] == toHull;
+                    siteSeen |= atSite;
+                    // APPROX A4 (marginal risk): the walk out of the room the bot is already in isn't the task's risk.
+                    if (!atSite && route.Hulls[i] == start) { continue; }
+                    Room(ref sum, bot, me, Leases.HullOf(route.Hulls[i]), route.Lengths[i] / speed + (atSite ? work : 0f), fireWork && atSite, w, ref block);
+                }
+                if (!siteSeen) { Room(ref sum, bot, me, site, work, fireWork, w, ref block); }
+                if (route.Outside > 0f) { Outside(ref sum, bot, me, route.Outside / speed, route.OutsideNodes, w, ref block); }
+                return sum.Parts();
+            }
+            // APPROX A10: the model's walk, half in the start room, half at the site.
+            var from = bot.CurrentHull;
+            float walk = site == null || from == site ? 0f : HullChart.Seconds(bot, site);
+            if (float.IsNaN(walk) || float.IsInfinity(walk)) { walk = 0f; }
+            // The start room's half isn't counted (APPROX A4, marginal risk: the bot is there anyway); outside it is.
+            if (from == null) { Outside(ref sum, bot, me, walk * 0.5f, null, w, ref block); }
+            if (site != null) { Room(ref sum, bot, me, site, walk * 0.5f + work, fireWork, w, ref block); }
+            return sum.Parts();
+        }
+
+        /// <summary>One room's terms for <paramref name="e"/> seconds in it.</summary>
+        private static void Room(ref Survival sum, Character bot, in BotFacts me, Hull hull, float e, bool fireWork, Weights w, ref string block)
+        {
+            if (hull == null || e < 0f) { return; }
+            var f = Facts(hull);
+            if (f.Lethal && !me.Protected)
+            {
+                sum.Pressure(1f);
+                block ??= Crushing;
+            }
+            if (!me.Gear && f.Water >= w.FullRoom) { sum.Drowning(Risk.Drowning(e, me.Breath)); }
+            if (!me.Gear && f.Oxygen < w.LowOxygen) { sum.LowAir(Risk.LowAir(e, w)); }
+            if (f.Fire > 0f && !fireWork)
+            {
+                // APPROX A4: vanilla's burn grows with the square root of the flames; linear here, scaled by protection and frailty.
+                // Ref R15: Barotrauma/BarotraumaShared/SharedSource/Map/FireSource.cs:364-381 @ v1.15.40.0 (DamageCharacters).
+                sum.Fire(Risk.Dose(f.Fire * w.BurnPerSize * e * (1f - me.BurnProtection) * me.Frailty, me.MaxVitality));
+            }
+            int rad = RadiationAt(bot, hull);
+            if (rad >= 2) { sum.Radiation(1f); }
+            else if (rad == 1) { sum.Radiation(Risk.Dose(w.RadiationRate * e * me.Frailty, me.MaxVitality)); }
+            if (f.Hostiles > 0) { sum.Hostile(Math.Min(1f, Risk.Hostile(e, me.Armed, me.Armour, w) * me.Frailty)); }
+        }
+
+        /// <summary>The outside part of a route: the hard rules, pressure, drowning, the firing lanes at its nodes.</summary>
+        private static void Outside(ref Survival sum, Character bot, in BotFacts me, float e, Vector2[] nodes, Weights w, ref string block)
+        {
+            if (e <= 0f && (nodes == null || nodes.Length == 0)) { return; }
+            if (OutsideBarred() != null) { block ??= BarredOutside; }
+            if (!me.Protected)
+            {
+                sum.Pressure(1f);
+                block ??= Crushing;
+            }
+            if (!me.Gear) { sum.Drowning(Risk.Drowning(e, me.Breath)); }
+            if (nodes == null || nodes.Length == 0) { return; }
+            var origin = Submarine.MainSub?.WorldPosition ?? Vector2.Zero;
+            int worst = 0;
+            foreach (var n in nodes)
+            {
+                worst = Math.Max(worst, LaneAt(n + origin, bot));
+                if (worst >= 2) { break; }
+            }
+            // §4.5: "infeasible while unguarded" comes from the cap (LaneUnguarded is far above every cap), "small risk while guarded".
+            if (worst == 1) { sum.Lane(w.LaneGuarded); }
+            else if (worst >= 2) { sum.Lane(w.LaneUnguarded); }
+        }
+
+        /// <summary>The survival products of each term along one route (p = 1 − Π(1 − p_h)).</summary>
+        private struct Survival
+        {
+            /// <summary>Π(1 − p) of each term (default 0 means "not started": read as 1).</summary>
+            private float pressure, drowning, lowAir, fire, radiation, hostile, lane;
+            /// <summary>Some term was added.</summary>
+            private bool any;
+
+            /// <summary>Adds a pressure chance.</summary>
+            public void Pressure(float p) => Add(ref pressure, p);
+            /// <summary>Adds a drowning chance.</summary>
+            public void Drowning(float p) => Add(ref drowning, p);
+            /// <summary>Adds a low-air chance.</summary>
+            public void LowAir(float p) => Add(ref lowAir, p);
+            /// <summary>Adds a fire chance.</summary>
+            public void Fire(float p) => Add(ref fire, p);
+            /// <summary>Adds a radiation chance.</summary>
+            public void Radiation(float p) => Add(ref radiation, p);
+            /// <summary>Adds a hostile chance.</summary>
+            public void Hostile(float p) => Add(ref hostile, p);
+            /// <summary>Adds a lane chance.</summary>
+            public void Lane(float p) => Add(ref lane, p);
+
+            /// <summary>The terms (0 for every term never added).</summary>
+            public RiskParts Parts() => !any ? default : new RiskParts(Of(pressure), Of(drowning), Of(lowAir), Of(fire), Of(radiation), Of(hostile), Of(lane));
+
+            /// <summary>Multiplies the survival of a term by 1 − p (stored as 1 − survival, so default 0 is "none").</summary>
+            private void Add(ref float term, float p)
+            {
+                if (float.IsNaN(p) || p <= 0f) { return; }
+                any = true;
+                term = 1f - (1f - term) * (1f - Math.Min(1f, p));
+            }
+
+            /// <summary>A term's chance.</summary>
+            private static float Of(float term) => Math.Max(0f, Math.Min(1f, term));
+        }
     }
 }

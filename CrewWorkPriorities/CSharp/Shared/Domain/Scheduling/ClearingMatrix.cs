@@ -103,7 +103,16 @@ namespace CrewWorkPriorities
         /// null: no times kept, the floor drafts at once).
         /// </summary>
         public static ClearingMatrix Build(IReadOnlyList<WorkOffer> offers, IReadOnlyList<MemberRow> members, IReadOnlyList<BidRow> bids,
-            IReadOnlyList<LeaseRow> leases, double now, IDictionary<WorkKey, double> declinedSince)
+            IReadOnlyList<LeaseRow> leases, double now, IDictionary<WorkKey, double> declinedSince) =>
+            Build(offers, members, bids, leases, now, declinedSince, MatrixOptions.Base);
+
+        /// <summary>
+        /// 2.22.2 (K2): <see cref="Build(IReadOnlyList{WorkOffer}, IReadOnlyList{MemberRow}, IReadOnlyList{BidRow}, IReadOnlyList{LeaseRow}, double, IDictionary{WorkKey, double})"/>
+        /// with the layered solve's options: the floor bid in the layer's unit, the holders' grace, the team shares
+        /// (<see cref="MatrixOptions.Base"/> is the base matrix exactly).
+        /// </summary>
+        public static ClearingMatrix Build(IReadOnlyList<WorkOffer> offers, IReadOnlyList<MemberRow> members, IReadOnlyList<BidRow> bids,
+            IReadOnlyList<LeaseRow> leases, double now, IDictionary<WorkKey, double> declinedSince, MatrixOptions options)
         {
             var offerList = new List<WorkOffer>();
             var offerIndex = new Dictionary<WorkKey, int>();
@@ -146,7 +155,7 @@ namespace CrewWorkPriorities
             int slots = 0;
             foreach (var o in offerList) { slots += o.MaxHands; }
             var x = new ClearingMatrix(new List<int>(rowIds).ToArray(), offerList.ToArray(), slots, bots);
-            x.Fill(bidOf, leases, offerIndex, now, declinedSince);
+            x.Fill(bidOf, leases, offerIndex, now, declinedSince, options);
             return x;
         }
 

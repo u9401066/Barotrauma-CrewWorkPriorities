@@ -69,8 +69,12 @@ namespace CrewWorkPriorities
         /// own code after Request runs in its module tick as in 2.20.7.
         /// </summary>
         public static AdmitVerdict Request(Character bot, in WorkOffer offer, in FreeNeed need, string reason, AIObjective objective, Func<bool> presence,
-            out BoardLease lease, out string why, Action<BoardLease, LeaseEnd, string> ended = null) =>
-            Ask(bot, offer, need, reason, objective, presence, ended, draft: false, out lease, out why);
+            out BoardLease lease, out string why, Action<BoardLease, LeaseEnd, string> ended = null)
+        {
+            // 2.22.2 (K2, §3.5): the owner's pick compared with the cost model's best bot (read-only; <BoardFixes shadowappraise>).
+            WorkBoard.ShadowAppraise(bot, offer, need);
+            return Ask(bot, offer, need, reason, objective, presence, ended, draft: false, out lease, out why);
+        }
 
         /// <summary>
         /// The owner's floor: its hand list is exhausted after declines (every feasible bot declined <paramref name="offer"/>);

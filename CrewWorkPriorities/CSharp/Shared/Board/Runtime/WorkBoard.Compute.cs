@@ -7,7 +7,8 @@ namespace CrewWorkPriorities
     /// <summary>
     /// The 1 Hz decision step (IMPL 3.1 rev 2): roster, chart, feed and lease sweeps, minds, the clearing of board-solved
     /// kinds, the small crew's sequencer and backlog, the invariants and the round's live check; decisions only, every
-    /// callback queued for <see cref="Apply"/>.
+    /// callback queued for <see cref="Apply"/>. 2.22.2 (§7.2): the roster part every second, the solve part (clearing,
+    /// backlog, invariants) only when <see cref="SolveDue"/> says so.
     /// </summary>
     internal static partial class WorkBoard
     {
@@ -61,7 +62,7 @@ namespace CrewWorkPriorities
         internal static IReadOnlyList<BidRow> LastBids => lastBids;
 
         /// <summary>Perf sub-slots.</summary>
-        private static Perf.Slot tickPerf, rosterPerf, chartPerf, mindsPerf, solvePerf, sweepPerf, invariantsPerf;
+        private static Perf.Slot tickPerf, rosterPerf, chartPerf, mindsPerf, solvePerf, sweepPerf, invariantsPerf, eventsPerf;
 
         /// <summary>
         /// The 1 Hz decision step, connected last in WorldState.Refreshed (after Dispatch.Refresh): rate-limited by its own
@@ -140,6 +141,13 @@ namespace CrewWorkPriorities
             // The feed's and the leases' sweeps run the features' presence probes: their own part, so a slow probe is named.
             Timed(ref sweepPerf, "工作板：待辦與租約巡查", () => Sweep(now));
             Timed(ref mindsPerf, "工作板：心智", () => Minds.Tick(now));
+            // 2.22.2 (§7.2): the events of this second, then the solve only when something it reads moved.
+            Timed(ref eventsPerf, "工作板：事件", () => Watch(now));
+            if (!SolveDue(now))
+            {
+                CleanTick();
+                return;
+            }
             long solve = Perf.Begin();
             try
             {
@@ -232,6 +240,11 @@ namespace CrewWorkPriorities
             objectiveCounts.Clear();
             ResetBacklog();
             ResetClearing();
+            // 2.22.2 (K2): the events, the dead letters, the recorder and the shadow appraisal start again.
+            ResetEvents();
+            ResetDeadLetters();
+            ResetRecord();
+            ResetShadow();
         }
     }
 }

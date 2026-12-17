@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.2 bot lines (K2 board economics and the helm). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Simplified Chinese" nowhitespace="true">
+  <!-- The helm kept for a boarding party (2.22.2 §22 fix 3): a player aboard another vessel or an outpost, not in the water. -->
+  <cwpline.economy.helm.party>大家在别的船上，我去驾驶台把船稳住。</cwpline.economy.helm.party>
+</infotexts>

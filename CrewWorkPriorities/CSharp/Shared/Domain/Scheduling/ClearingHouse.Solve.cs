@@ -31,8 +31,17 @@ namespace CrewWorkPriorities
         /// work) and the churn cap shared: a warden is never moved off its tether just because it was matched to another task.
         /// </summary>
         public static ClearingPlan Solve(IReadOnlyList<WorkOffer> offers, IReadOnlyList<MemberRow> members, IReadOnlyList<BidRow> bids,
-            IReadOnlyList<LeaseRow> leases, double now, IDictionary<WorkKey, double> declinedSince)
+            IReadOnlyList<LeaseRow> leases, double now, IDictionary<WorkKey, double> declinedSince) =>
+            Solve(offers, members, bids, leases, now, declinedSince, null);
+
+        /// <summary>
+        /// 2.22.2 (K2, §22 fix 2): the base solve with the holders' grace (<paramref name="graced"/>: keys whose holder's own
+        /// cell went blocked inside its grace; null: none, the 2.21 solve exactly).
+        /// </summary>
+        public static ClearingPlan Solve(IReadOnlyList<WorkOffer> offers, IReadOnlyList<MemberRow> members, IReadOnlyList<BidRow> bids,
+            IReadOnlyList<LeaseRow> leases, double now, IDictionary<WorkKey, double> declinedSince, ICollection<WorkKey> graced)
         {
+            var options = graced == null ? MatrixOptions.Base : new MatrixOptions(ClearingMatrix.FloorBid, graced, null);
             var plan = new ClearingPlan();
             var tethers = new List<WorkOffer>();
             var others = new List<WorkOffer>();
@@ -49,7 +58,7 @@ namespace CrewWorkPriorities
             int churn = ChurnCap;
             if (tethers.Count > 0)
             {
-                var t = ClearingMatrix.Build(tethers, members, bids, leaseList, now, declinedSince);
+                var t = ClearingMatrix.Build(tethers, members, bids, leaseList, now, declinedSince, options);
                 int first = plan.Grants.Count;
                 churn -= Clear(t, plan, churn);
                 for (int i = first; i < plan.Grants.Count; i++)
@@ -61,14 +70,18 @@ namespace CrewWorkPriorities
                         LeaseRules.WorthOf(t.Offers[o], Horizon)));
                 }
             }
-            Clear(ClearingMatrix.Build(others, members, bids, leaseList, now, declinedSince), plan, Math.Max(0, churn));
-            if (declinedSince != null)
-            {
-                var stale = new List<WorkKey>();
-                foreach (var k in declinedSince.Keys) { if (!live.Contains(k)) { stale.Add(k); } }
-                foreach (var k in stale) { declinedSince.Remove(k); }
-            }
+            Clear(ClearingMatrix.Build(others, members, bids, leaseList, now, declinedSince, options), plan, Math.Max(0, churn));
+            DropStale(declinedSince, live);
             return plan;
+        }
+
+        /// <summary>Forgets the decline times of keys no longer on offer (the caller's state between solves).</summary>
+        private static void DropStale(IDictionary<WorkKey, double> declinedSince, HashSet<WorkKey> live)
+        {
+            if (declinedSince == null) { return; }
+            var stale = new List<WorkKey>();
+            foreach (var k in declinedSince.Keys) { if (!live.Contains(k)) { stale.Add(k); } }
+            foreach (var k in stale) { declinedSince.Remove(k); }
         }
 
         /// <summary>
@@ -163,9 +176,12 @@ namespace CrewWorkPriorities
             if (x.Holders[o].Contains(member)) { reason = "繼續做"; }
             else if (drafted && x.AllDeclined[o]) { reason = $"沒人肯去，指派 {member}"; }
             else if (drafted) { reason = $"不能推的工作（{NoDeclineWhy(offer)}），指派 {member}"; }
-            else { reason = runnerUp != 0 ? $"出價最高 {bid:0}（次高 {runnerUp}：{best:0}）" : $"出價最高 {bid:0}（只有他能做）"; }
+            else { reason = runnerUp != 0 ? $"出價最高 {Amount(bid)}（次高 {runnerUp}：{Amount(best)}）" : $"出價最高 {Amount(bid)}（只有他能做）"; }
             return new PlanGrant(member, offer.Key, x.ColumnSlot[c], bid, drafted, runnerUp, reason);
         }
+
+        /// <summary>A bid in words: whole points, or two decimals below one (2.22.2: the Life and Ship layers' cells are lives).</summary>
+        private static string Amount(float v) => Math.Abs(v) >= 1f ? v.ToString("0") : v.ToString("0.00");
 
         /// <summary>Why nobody may decline an offer, in words (2.21.1: a publisher's floor without a clock, 5a, is damage-control work).</summary>
         private static string NoDeclineWhy(in WorkOffer offer) =>
