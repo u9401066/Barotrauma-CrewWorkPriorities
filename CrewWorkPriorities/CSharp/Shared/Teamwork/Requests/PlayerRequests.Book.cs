@@ -1,0 +1,204 @@
+// 2.22.1 P2 (player requests): the request book. A request (one player's "!拿 鋼 5", or the missing ingredients of a recipe)
+// has parts (one per item kind), and each part is carried in loads (one Deliver job each: what one bot carries in one trip).
+using Barotrauma;
+using Barotrauma.Networking;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>The book of this round's requests: open ones being delivered, closed ones kept for the I11 monitor.</summary>
+    internal static partial class PlayerRequests
+    {
+        /// <summary>Loads per request at most (a Deliver key's target is serial × 8 + the load's index).</summary>
+        private const int LoadSlots = 8;
+        /// <summary>Requests kept in the book (closed ones beyond this are forgotten, oldest first).</summary>
+        private const int BookMax = 200;
+
+        /// <summary>One player's request.</summary>
+        private sealed class Request
+        {
+            /// <summary>1, 2, … this round.</summary>
+            public int Serial;
+            /// <summary>The player it is for.</summary>
+            public Character Player;
+            /// <summary>The player's client (null: the host's console, single player).</summary>
+            public Client Client;
+            /// <summary>Deliver (asked by name) or FabHelp (a recipe's missing ingredients).</summary>
+            public HomeTask Task = HomeTask.Deliver;
+            /// <summary>The bot the player named (null: whoever is best placed; the board decides either way).</summary>
+            public Character Named;
+            /// <summary>Game seconds it was asked.</summary>
+            public double AskedAt;
+            /// <summary>Game seconds of the first answer to the player (NaN: none yet).</summary>
+            public double RepliedAt = double.NaN;
+            /// <summary>A reason was said (busy, scarce, nothing there, board off): I11's "reasoned refusal".</summary>
+            public bool Reasoned;
+            /// <summary>A bot has held one of its leases.</summary>
+            public bool EverHeld;
+            /// <summary>Done one way or the other.</summary>
+            public bool Closed;
+            /// <summary>How it ended ("送到了", "取消", …).</summary>
+            public string Outcome = "";
+            /// <summary>FabHelp: the fabricator its ingredients go into while it is idle (null: the player's inventory).</summary>
+            public Item Fabricator;
+            /// <summary>The player waited at a fabricator when asking (the value's half again).</summary>
+            public bool AtFabricator;
+            /// <summary>The kinds of item asked for.</summary>
+            public readonly List<Part> Parts = new List<Part>();
+            /// <summary>The busy line ("大家都在忙更急的事") was said.</summary>
+            public bool BusySaid;
+            /// <summary>The waiting acknowledgement was sent.</summary>
+            public bool AckSaid;
+            /// <summary>The grant line was said (once per request).</summary>
+            public bool GrantSaid;
+            /// <summary>The take dips into a reserve (said with the grant).</summary>
+            public bool Dips;
+
+            /// <summary>What it asks for, in words ("鋼 ×5", "鋼 ×2、銅 ×1").</summary>
+            public string Words => string.Join("、", Parts.Select(p => $"{p.Name} ×{p.Want}"));
+        }
+
+        /// <summary>One kind of item in a request.</summary>
+        private sealed class Part
+        {
+            /// <summary>The item.</summary>
+            public ItemPrefab Prefab;
+            /// <summary>Its name in the server's language.</summary>
+            public string Name = "";
+            /// <summary>How many are wanted.</summary>
+            public int Want;
+            /// <summary>How many arrived (or the player already had).</summary>
+            public int Delivered;
+            /// <summary>The stack is good enough (a recipe's condition range; null: any, the fuller first).</summary>
+            public Func<Item, bool> Fits;
+            /// <summary>No more source for it: no new loads.</summary>
+            public bool Exhausted;
+            /// <summary>Times a lost load was planned again (once at most).</summary>
+            public int Replans;
+        }
+
+        /// <summary>One trip: the stacks one bot carries, and its Deliver job.</summary>
+        private sealed class Load
+        {
+            /// <summary>The request.</summary>
+            public Request Request;
+            /// <summary>The part it carries.</summary>
+            public Part Part;
+            /// <summary>Its slot (0..7): the key's target is serial × 8 + this.</summary>
+            public int Index;
+            /// <summary>The board's key.</summary>
+            public WorkKey Key;
+            /// <summary>The reserved stacks.</summary>
+            public readonly List<Item> Items = new List<Item>();
+            /// <summary>The job offered for it.</summary>
+            public HomeJob Job;
+            /// <summary>The bot carrying it (null: not granted).</summary>
+            public Character Bot;
+            /// <summary>The bot's objective.</summary>
+            public AIObjectiveDeliver Objective;
+            /// <summary>Done (delivered, lost, cancelled).</summary>
+            public bool Finished;
+            /// <summary>Takes both hands (one suit, one crate).</summary>
+            public bool BothHands;
+            /// <summary>The load's place for the station gate.</summary>
+            public HomePlace Place = HomePlace.Sub;
+
+            /// <summary>How many stacks it carries.</summary>
+            public int Count => Items.Count;
+        }
+
+        /// <summary>This round's requests, oldest first.</summary>
+        private static readonly List<Request> book = new List<Request>();
+        /// <summary>The loads not finished yet.</summary>
+        private static readonly List<Load> loads = new List<Load>();
+        /// <summary>The last serial given this round.</summary>
+        private static int serial;
+
+        /// <summary>The open requests (asked, not yet delivered or given up), for the backlog and the docked summary.</summary>
+        public static int Open
+        {
+            get
+            {
+                int n = 0;
+                foreach (var r in book) { if (!r.Closed) { n++; } }
+                return n;
+            }
+        }
+
+        /// <summary>A new request in the book (the oldest closed one goes when the book is full).</summary>
+        private static Request NewRequest(Character player, Client client, HomeTask task, Character named, double now)
+        {
+            if (book.Count >= BookMax && book.FindIndex(r => r.Closed) is int old && old >= 0) { book.RemoveAt(old); }
+            var r = new Request { Serial = ++serial, Player = player, Client = client, Task = task, Named = named, AskedAt = now, AtFabricator = AtFabricator(player) != null };
+            book.Add(r);
+            return r;
+        }
+
+        /// <summary>The live loads of a request.</summary>
+        private static IEnumerable<Load> LoadsOf(Request r) => loads.Where(l => l.Request == r && !l.Finished);
+
+        /// <summary>A free load slot of the request (-1: all eight in use).</summary>
+        private static int FreeSlot(Request r)
+        {
+            for (int i = 0; i < LoadSlots; i++)
+            {
+                if (!loads.Any(l => l.Request == r && l.Index == i && !l.Finished)) { return i; }
+            }
+            return -1;
+        }
+
+        /// <summary>Closes a request: its loads are withdrawn and stopped (a carried stack goes home with the ledger's tidying).</summary>
+        private static void Close(Request r, string outcome)
+        {
+            if (r.Closed) { return; }
+            r.Closed = true;
+            r.Outcome = outcome ?? "";
+            foreach (var load in LoadsOf(r).ToList()) { EndLoad(load, outcome); }
+            Journal.Note(Tag, $"#{r.Serial} {r.Player?.Name}：{r.Words} → {r.Outcome}");
+        }
+
+        /// <summary>Ends one load: withdrawn from the board and its objective stopped.</summary>
+        private static void EndLoad(Load load, string why)
+        {
+            if (load.Finished) { return; }
+            load.Finished = true;
+            load.Objective?.Stop(why);
+            HomeJobs.Withdraw(load.Key, why);
+            loads.Remove(load);
+        }
+
+        /// <summary>The stacks reserved by live loads (never planned twice).</summary>
+        private static bool Reserved(Item item)
+        {
+            foreach (var load in loads)
+            {
+                if (!load.Finished && load.Items.Contains(item)) { return true; }
+            }
+            return false;
+        }
+
+        /// <summary>The player's live request whose load a bot holds (I12: the gate's forPlayer for that bot's pick-ups).</summary>
+        private static Character DeliveringFor(Character bot)
+        {
+            foreach (var load in loads)
+            {
+                if (!load.Finished && load.Bot == bot) { return load.Request.Player; }
+            }
+            return null;
+        }
+
+        /// <summary>The player is still someone to bring things to: alive, connected, on our team.</summary>
+        private static bool Here(Character player) =>
+            player != null && !player.Removed && !player.IsDead && !Compat.Disconnected(player) && player.OnOurTeam();
+
+        /// <summary>Round start: an empty book.</summary>
+        private static void ResetBook()
+        {
+            book.Clear();
+            loads.Clear();
+            serial = 0;
+        }
+    }
+}

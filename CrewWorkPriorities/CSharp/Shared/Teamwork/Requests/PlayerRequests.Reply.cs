@@ -1,0 +1,75 @@
+// 2.22.1 P2 (player requests): the answers (SPEC §5.3). A bot says the grant, delivery and failure lines (Lines, three
+// languages; local chat in the same room, else the radio); parse and match errors, the help and the status go privately to
+// the asker (a server message; the host's console in single player). Every answer is journaled "[CWP 玩家要求]".
+using Barotrauma;
+using Barotrauma.Networking;
+using Microsoft.Xna.Framework;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>The request book's answers.</summary>
+    internal static partial class PlayerRequests
+    {
+        /// <summary>The journal's tag ("[CWP 玩家要求]").</summary>
+        private const string Tag = "玩家要求";
+
+        /// <summary>A bot's line about a request (<paramref name="bot"/> null: the nearest bot that can speak).</summary>
+        private static void SayTo(Request r, Character bot, string id, string zhTw, params (string Key, string Value)[] vars) =>
+            SayText(r, bot, Lines.Get(id, zhTw, vars));
+
+        /// <summary>A bot says <paramref name="text"/> (local chat in the player's room, else the radio); privately when no bot can.</summary>
+        private static void SayText(Request r, Character bot, string text)
+        {
+            if (string.IsNullOrEmpty(text)) { return; }
+            var speaker = bot != null && Speech.CanSpeak(bot) ? bot : Speaker(r.Player);
+            bool said = speaker != null && Speech.Say(speaker, Talk.Report, Topic.Teamwork, text, $"cwp.request.{r.Serial}", 0f, 0f,
+                SameRoom(speaker, r.Player) ? ChatMessageType.Default : ChatMessageType.Radio);
+            if (!said) { Tell(r.Client, text); }
+            Replied(r);
+            Journal.Note(Tag, $"#{r.Serial} {(said ? speaker.Name : "（私訊）")} → {r.Player?.Name}：{text}");
+        }
+
+        /// <summary>A private answer about a request.</summary>
+        private static void Tell(Request r, string text)
+        {
+            Tell(r.Client, text);
+            Replied(r);
+        }
+
+        /// <summary>A private answer: a server message to the client; the host's console without one (single player, cwp_home bring).</summary>
+        private static void Tell(Client client, string text)
+        {
+            if (string.IsNullOrEmpty(text)) { return; }
+            if (!Compat.DirectMessage(client, text)) { Journal.Note(Tag, text, always: true); }
+        }
+
+        /// <summary>The first answer's time (I11).</summary>
+        private static void Replied(Request r)
+        {
+            if (double.IsNaN(r.RepliedAt)) { r.RepliedAt = Timing.TotalTime; }
+        }
+
+        /// <summary>The bot that answers for the crew: the nearest managed bot that can speak (same sub first); null: none.</summary>
+        private static Character Speaker(Character player)
+        {
+            Character best = null;
+            float bestScore = float.MaxValue;
+            foreach (var c in Character.CharacterList)
+            {
+                if (!Config.IsManagedBot(c) || !Speech.CanSpeak(c)) { continue; }
+                float d = player == null ? 0f : Vector2.Distance(c.WorldPosition, player.WorldPosition) + (c.Submarine == player.Submarine ? 0f : 1e5f);
+                if (d < bestScore) { best = c; bestScore = d; }
+            }
+            return best;
+        }
+
+        /// <summary>The bot and the player are in the same room (local chat reaches); else the radio.</summary>
+        private static bool SameRoom(Character bot, Character player) =>
+            bot != null && player != null && bot.CurrentHull != null && bot.CurrentHull == player.CurrentHull;
+
+        /// <summary>The help, privately: the commands in both languages, the ways to name a bot.</summary>
+        private static string HelpText() => Lines.Get("request.help",
+            "指令（前面加 ! 或 ！）：!拿 <東西> [數量]、!做 <東西> [數量]、!缺 [產品]（站在加工台前）、!取消、!狀態、!說明。" +
+            "指名：!Brady 拿 鋼 5、!拿 鋼 5 @Brady、Brady; 拿 鋼。英文也可以：!bring steel 5、!craft、!need、!cancel、!status、!help。");
+    }
+}

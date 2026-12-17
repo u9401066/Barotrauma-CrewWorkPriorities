@@ -74,6 +74,12 @@ namespace CrewWorkPriorities
         private static readonly List<Character> ended = new List<Character>();
         /// <summary>A controller item's turret (null cached too), built once per round per controller.</summary>
         private static readonly Dictionary<Item, Item> turrets = new Dictionary<Item, Item>();
+        /// <summary>2.22.1 fabseen: a controller item's operated turret, lights left out (null cached too).</summary>
+        private static readonly Dictionary<Item, Item> operated = new Dictionary<Item, Item>();
+        /// <summary>Vanilla's searchlight tag.</summary>
+        private static readonly Identifier SearchlightTag = "searchlight".ToIdentifier();
+        /// <summary>A turret reloading this long (seconds) never fires: a light (the searchlight's 999999999).</summary>
+        private const float LightReload = 100000f;
         /// <summary>Last time each journal line was written.</summary>
         private static readonly Dictionary<string, double> notes = new Dictionary<string, double>();
         /// <summary>Game seconds of the last read.</summary>
@@ -145,12 +151,17 @@ namespace CrewWorkPriorities
             var selected = c.SelectedItem;
             var secondary = c.SelectedSecondaryItem;
             if ((FixedBy(selected, c) ?? FixedBy(secondary, c)) is Item fixing) { return new Seen(PlayerDoing.Repairing, fixing, fixing, fixing.CurrentHull); }
+            // 2.22.1 fabseen: a fabricator or deconstructor (either selection) is seen as one before any turret, which then
+            // counts only through a controller the player operates (the deconstructor's own Controller reached a searchlight
+            // through its power wiring).
+            bool fabSeen = Fixes.FabSeen.On;
+            if (fabSeen && (Machine(selected) ?? Machine(secondary)) is Item machine) { return new Seen(PlayerDoing.Fabricator, machine, machine, machine.CurrentHull); }
             for (int i = 0; i < 2; i++)
             {
                 var item = i == 0 ? selected : secondary;
                 if (item == null) { continue; }
                 if (SteersMainSub(item)) { return new Seen(PlayerDoing.Helm, item, item, item.CurrentHull); }
-                if (TurretOf(item) is Item turret) { return new Seen(PlayerDoing.Turret, turret, item, turret.CurrentHull); }
+                if ((fabSeen ? OperatedTurret(item, c) : TurretOf(item)) is Item turret) { return new Seen(PlayerDoing.Turret, turret, item, turret.CurrentHull); }
                 if (item.GetComponent<Reactor>() != null) { return new Seen(PlayerDoing.Reactor, item, item, item.CurrentHull); }
                 if (item.GetComponent<Fabricator>() != null || item.GetComponent<Deconstructor>() != null) { return new Seen(PlayerDoing.Fabricator, item, item, item.CurrentHull); }
             }
@@ -193,6 +204,43 @@ namespace CrewWorkPriorities
             }
             return false;
         }
+
+        /// <summary>A fabricator or deconstructor (null: neither, or no item).</summary>
+        private static Item Machine(Item item) =>
+            item != null && (item.GetComponent<Fabricator>() != null || item.GetComponent<Deconstructor>() != null) ? item : null;
+
+        /// <summary>
+        /// 2.22.1 fabseen: the turret a player works through this item: the turret itself, or through a controller only when
+        /// the player is its user (Controller.Select sets User only for a controller characters can select, Controller.cs:734;
+        /// the deconstructor's has canbeselectedbycharacters="false", fabricators.xml:257); never a turret that is only a light
+        /// (the searchlight: tag "searchlight", reload 999999999, searchlight.xml:5-19). Null: none.
+        /// </summary>
+        private static Item OperatedTurret(Item item, Character c)
+        {
+            if (item == null) { return null; }
+            if (item.GetComponent<Turret>() != null) { return LightOnly(item) ? null : item; }
+            if (item.GetComponent<Controller>() is not Controller controller || controller.User != c) { return null; }
+            if (operated.TryGetValue(item, out var known)) { return known; }
+            Item found = null;
+            foreach (var e in item.linkedTo)
+            {
+                if (e is Item linked && linked.GetComponent<Turret>() != null && !LightOnly(linked)) { found = linked; break; }
+            }
+            if (found == null)
+            {
+                foreach (var t in item.GetConnectedComponents<Turret>(recursive: true))
+                {
+                    if (!LightOnly(t.Item)) { found = t.Item; break; }
+                }
+            }
+            if (operated.Count > 512) { operated.Clear(); }
+            operated[item] = found;
+            return found;
+        }
+
+        /// <summary>A turret that only shines (no gun): vanilla's searchlights (tag "searchlight", a reload of 999999999).</summary>
+        private static bool LightOnly(Item item) =>
+            item.HasTag(SearchlightTag) || (item.GetComponent<Turret>() is Turret t && t.Reload >= LightReload);
 
         /// <summary>The turret this item works: itself, or the turret its controller (a periscope) is linked or wired to; null: none.</summary>
         private static Item TurretOf(Item item)

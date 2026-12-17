@@ -99,6 +99,47 @@ if CLIENT then
             end
         end)
     end
+
+    -- 2.22.1 P2 (玩家要求, <HomeFixes fabhelp>): tells the server which recipe this player has picked at an open fabricator
+    -- ("fabricator id|recipe hash|product identifier", "" for none), checked twice a second and sent only when it changes.
+    -- The server re-checks it (the player really has that fabricator open, the recipe is the product's and made there) and
+    -- fetches what the recipe lacks after <HomeFixes fabdwell> seconds. Optional: without it "!缺 <產品>" still works.
+    if Game.IsMultiplayer then
+        local FABSEL = "cwp.fabsel"
+        local fabselSent = ""
+        local fabselFrames = 0
+
+        local function selectedRecipe()
+            local me = Character.Controlled
+            if me == nil then return "" end
+            for i = 1, 2 do
+                local item = (i == 1) and me.SelectedItem or me.SelectedSecondaryItem
+                if item ~= nil then
+                    local fab = item.GetComponentString("Fabricator")
+                    if fab ~= nil and fab.SelectedItem ~= nil then
+                        local recipe = fab.SelectedItem
+                        return tostring(item.ID) .. "|" .. tostring(recipe.RecipeHash) .. "|" .. tostring(recipe.TargetItem.Identifier.Value)
+                    end
+                end
+            end
+            return ""
+        end
+
+        Hook.Add("think", "cwp.fabsel", function()
+            fabselFrames = fabselFrames + 1
+            if fabselFrames < 30 then return end
+            fabselFrames = 0
+            local ok, text = pcall(selectedRecipe)
+            if not ok or text == nil then text = "" end
+            if text == fabselSent then return end
+            fabselSent = text
+            pcall(function()
+                local message = Networking.Start(FABSEL)
+                message.WriteString(text)
+                Networking.Send(message)
+            end)
+        end)
+    end
 end
 
 -- 2.22.0: the sentinel. LuaCs runs this file even when CWP's C# part didn't load: a compile error after a game update
