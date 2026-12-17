@@ -15,8 +15,9 @@ namespace CwpInspect
                 case "registry": return Registry.Print(args[1..]);
                 case "patches": return Registry.Patches(args[1..]);
                 case "structure": return Structure.Run(args[1..]);
+                case "bands": return Bands.Run(args[1..]);
                 default:
-                    Console.WriteLine("commands: compare, registry, patches, structure");
+                    Console.WriteLine("commands: compare, registry, patches, structure, bands");
                     return 2;
             }
         }

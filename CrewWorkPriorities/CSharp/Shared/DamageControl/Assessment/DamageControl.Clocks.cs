@@ -186,6 +186,10 @@ namespace CrewWorkPriorities
             FloodClock = BuoyancyClock = CrushClock = PowerClock = GuardedClock = AirClock = float.PositiveInfinity;
             Guarded = "";
             DryBreaches = WetBreaches = 0;
+            // 2.22.0 (M1): what the ship's ledger copies (DamageControl.Ledger.cs).
+            airSeconds.Clear();
+            floodSpace = floodRate = 0f;
+            ClocksAt = double.NaN;
         }
 
         private static void UpdateClocks(List<Gap> breaches, double now)
@@ -231,6 +235,9 @@ namespace CrewWorkPriorities
             }
             DryBreaches = pools.Sum(p => p.Breaches.Count);
             FloodClock = FillSeconds(space, 0f, rate);
+            // 2.22.0 (M1): kept for the ship's ledger's dry-volume stock (DamageControl.Ledger.cs); nothing new is worked out.
+            floodSpace = space;
+            floodRate = rate;
             float budget = SinkBudget(volumeAll, waterDry);
             BuoyancyClock = budget <= 0f ? 0f : FillSeconds(budget, 0f, dryRate + TankSinkRate(dryRate, tankRate, tankRoom, budget));
             var sub = Submarine.MainSub;
@@ -242,6 +249,7 @@ namespace CrewWorkPriorities
             }
             UpdatePower(now, pumps);
             UpdateAir(all, now);
+            ClocksAt = now;
         }
 
         /// <summary>

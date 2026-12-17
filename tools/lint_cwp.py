@@ -60,6 +60,9 @@ Rules (each one is a bug that shipped once, or a boundary a design keeps):
       only by AIObjectiveChangeClothes.cs (the one clothes trip per bot) and CombatGear.Restore.cs (the combat loadout's
       change back): any other caller would bypass the trip, the reservation and the conservation check (IB1).
 Exceptions match by file name (R14: by path). Usage: python lint_cwp.py <CSharp/Shared dir>   (exit 1 on findings)
+The rules that need types (2.22.0: CWP100, no float literal in (59, 60) outside Foundation/Priorities/Bands.cs; CWP200,
+the ship domains' notes, creation and stage bodies) are not regexes here: they run on the compiler's semantic model in
+tools/inspect/Analyzers.cs, inside `inspect.ps1 check` (part of check-all).
 """
 import os
 import re

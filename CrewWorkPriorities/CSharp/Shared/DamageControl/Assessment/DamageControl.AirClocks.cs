@@ -61,6 +61,7 @@ namespace CrewWorkPriorities
         private static void UpdateAir(List<Hull> all, double now)
         {
             AirClock = float.PositiveInfinity;
+            airSeconds.Clear();
             foreach (var hull in all)
             {
                 if (hull.IsWetRoom) { continue; }
@@ -74,6 +75,8 @@ namespace CrewWorkPriorities
                 if (!Character.CharacterList.Any(c => c.CurrentHull == hull && !c.IsDead && c.IsHuman)) { continue; }
                 float seconds = oxygen <= AirLine ? 0f : rate < -0.05f ? (oxygen - AirLine) / -rate : float.PositiveInfinity;
                 AirClock = Math.Min(AirClock, seconds);
+                // 2.22.0 (M1): kept per room for the ship's ledger (DamageControl.Ledger.cs); nothing new is worked out.
+                airSeconds.Add((hull, seconds));
             }
         }
     }

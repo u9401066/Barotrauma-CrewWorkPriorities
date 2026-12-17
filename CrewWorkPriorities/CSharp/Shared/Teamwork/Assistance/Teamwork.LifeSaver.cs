@@ -17,7 +17,7 @@ namespace CrewWorkPriorities
     internal static partial class Teamwork
     {
         /// <summary>The runner's priority: the downed's (just below orders).</summary>
-        internal const float LifeSaverPriority = 59.75f;
+        internal const float LifeSaverPriority = Bands.LifeSaver;
         /// <summary>A failed run can be asked again this soon.</summary>
         private const double LifeSaverCooldown = 5.0;
 

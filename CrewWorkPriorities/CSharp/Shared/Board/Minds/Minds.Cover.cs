@@ -13,7 +13,7 @@ namespace CrewWorkPriorities
     internal static partial class Minds
     {
         /// <summary>The follower's go-to priority while it covers (below orders and reflexes, above posts).</summary>
-        public const float CoverBand = 59.3f;
+        public const float CoverBand = Bands.Cover;
         /// <summary>A cover lasts at most this long (seconds).</summary>
         public const double CoverFor = 60.0;
         /// <summary>How close the follower keeps to the asker (pixels).</summary>
