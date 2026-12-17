@@ -30,8 +30,8 @@ namespace CrewWorkPriorities
         private const float MaxBearing = 150f;
         /// <summary>A post whose walk by the enemy is at most this much longer (s) lies through the enemy's room (ContactClock.PathAvoids).</summary>
         private const float FlankSlack = 1.5f;
-        /// <summary>The walk round the enemy's room may be this much longer (s) than the shortest one and still be the one taken (the chart's rounding).</summary>
-        private const float RoomDetour = 0.25f;
+        /// <summary>Float noise (s) between the walk round the enemy's room and the shortest one; any real detour means the shortest way, the one vanilla takes, goes through it.</summary>
+        private const float RoomDetour = 0.01f;
 
         /// <summary>The go-to a flank adds to a combat objective (TryAddSubObjective needs a field to hold it, V13).</summary>
         private sealed class GoToHolder
