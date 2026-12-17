@@ -4,10 +4,10 @@ All notable changes. Versions before 2.6.0 targeted Barotrauma 1.13; from 2.6.0 
 plugin. The in-game documentation (`priorities.xml`, Traditional Chinese) has the full notes per version.
 [繁體中文](CHANGELOG.zh-TW.md)
 
-## [2.21.3] - Unreleased
+## [2.21.3] - 2026-12-17
 
-Comes after the 2.21.1 (medical, scanners, gear) and 2.21.2 (Team2 enemies, surgery for players, operating tables)
-hotfixes below and keeps them.
+Comes after the 2.21.1 (medical, scanners, gear), 2.21.2 (Team2 enemies, surgery for players, operating tables) and
+2.21.2.1 (game 1.15.40.0) hotfixes below and keeps them.
 
 Fixes for what 2.21.0's work board got wrong, a fire clock and real clocks for repairs and doors, and a round record that
 says which mechanism decided and how the round ended. Three new features from the 12-10 game: fire coordination when
@@ -16,14 +16,39 @@ false = 2.21.2). Every behaviour fix has its own switch (true = the fix, false =
 2.21.3 fixes and the 2.21.1/2.21.2 hotfixes that have a switch included (the few hotfixes without one stay on; the
 console line names them). The line "一群廢物，我去啦。" is unchanged.
 
-**Tested: no.** The 2.21.x fixes: five packages and an integration, each through check-all (four builds, binding check,
-structure, lint, XML, the digest self-test), then two review rounds on the whole (30 and 23 findings, all fixed or
-answered). Fire coordination, the combat loadout and the ratings: three packages built in parallel (the ratings twice,
-R3's build kept), each reviewed, an integration, two review rounds on the whole (31 and 25 findings, all fixed or
-answered), then every row of the 43-row scenario table walked against its code and monitor (eight gaps closed). check-all
-ends `CHECK OK` against game 1.15.38.1 (116 patches on 90 methods). **Nothing was run in the game or on a server yet.**
-One short test-server run will follow before the release: `cwp:scenario tangle gear` and `cwp:scenario tangle off` in
-the same round ([TESTING](docs/TESTING.md#the-tangle-scenario-2213)).
+**Tested: one test-server run, before the last fixes; not in a played round.** The 2.21.x fixes: five packages and an
+integration, each through check-all (four builds, binding check, structure, lint, XML, the digest self-test), then two
+review rounds on the whole (30 and 23 findings, all fixed or answered). Fire coordination, the combat loadout and the
+ratings: three packages built in parallel (the ratings twice, R3's build kept), each reviewed, an integration, two review
+rounds on the whole (31 and 25 findings, all fixed or answered), then every row of the 43-row scenario table walked
+against its code and monitor (eight gaps closed).
+
+Then one run on the dedicated server, **game 1.15.38.1**, no players, K-01 Nautilus, 6 bots, full physics forced
+([TESTING](docs/TESTING.md#the-tangle-scenario-2213)):
+- `cwp:selftest`: **1133 passed, 10 failed**; the live check (`cwp_board check`): 128 passed, 13 failed (board, roster,
+  idle test, medicine, fire coordination, ratings). Every red line was traced: one stretcher bug, two combat bugs, the
+  rest checks or lists that were wrong (see "After the test-server run" and "Medical" below).
+- `cwp:scenario tangle gear` (new rules): **no round fired into a tangle** in any phase (`纏鬥中擊發 0`, G fired 96
+  rounds). Phase 1: A shot back within 0.2 s of a blow up close (it took 17.6 s to get clear) and never swung after
+  stepping aside, but G held for **16.3 s**
+  (limit 15) and fired **17.5 s** after the lane first cleared (limit 5): both failed. 2a passed (no assist from the near
+  side). **1b, 2b, 3 and 4 were `無效`**: the boarder hit nobody within 10 s, because A had been down since phase 1 and F
+  since 2a; phase 3 also set F's vitality to −22 % instead of 40 %. **The combat loadout never armoured anyone**: the
+  boarding trigger fired, but the boarder stood 2–3 rooms away and the planner rightly refused the trip three times as
+  too late ("來不及", contact 4–7 s), so the change back was skipped too. Result 7 passed, 3 failed, 4 invalid; tangled
+  92 s, held 67 s, worst deadlock 16 s.
+- `cwp:scenario tangle off` (the 2.21.2 baseline, same round): only two bots were aboard and on their feet (the guard
+  was outside), so G was the assistant, in another room (11.7 m wide against 7.7 m), and only phases 1 and 1b ran: no
+  round into a tangle, tangled 58 s, held 12 s, worst deadlock 8 s, G fired 8 rounds, its first round 4.8 s after the
+  lane cleared. Not a like-for-like comparison.
+- The log ends before a round report, so there is no `[CWP RESULT]` line.
+
+Fixed after the run **without running it again**: the stretcher upstairs (`dragpath`), flank posts whose walk went through
+the enemy's room (`flank`), the assist's swing judged blocked by a crewmate behind the enemy (`meleeassist`), the wrong
+checks and lists, and the scenario itself (how a clear lane and a deadlock are timed, wounds healed before each phase,
+phase 3's vitality, where the gear boarder stands). G's long hold and late fire were not changed: whether they were the
+old measurement or a real hold needs the next run. check-all ends `CHECK OK` against game **1.15.40.0** (116 patches on
+90 methods); nothing has run on 1.15.40.0 yet.
 
 ### What you notice first
 - **A bot that can't get there says so, and another one goes.** A holder that has walked three times its estimate
@@ -252,6 +277,31 @@ Every row of the 2.21.3 scenario table was walked against the code and its monit
   craft within 30 m whose crew nobody tracks, so the approach trigger can't fire for it (M-B10, "敵船沒被追蹤到").
 - **Lint**: R6 also checks the combat loadout's armour home (`CombatGear.Restore.cs` `HomeOf`).
 
+### After the test-server run (same switches; not run again)
+- **Flank posts** (`flank`, bug): the "no walk through the enemy's room" rule only measured how close the walk came to the
+  enemy itself, so in a big room the walk passed through it anyway (K-01: 反應堆機房, 下層對接艙口, 槍炮庫). A post is
+  now refused when the shortest walk to it, avoiding the enemy's room, is longer than the plain one (hull chart:
+  `HullGraph.SecondsAvoiding`).
+- **Melee assist** (`meleeassist`, bug): a crewmate wrestling the boarder from the other side was counted as blocking
+  the helper's swing when part of it stuck out beyond the boarder's collider; the boarder's body now covers it from
+  head to feet, so the assist can start where the rule meant it to.
+- **Checks that were wrong** (no behaviour change): S-CC 5 put the shooter at the gap's centre, which counts as the
+  enemy's room (now the next room); S-WR 5 called Enhanced Armaments' four diving suits unexplained (they are real
+  pressure suits; "潛水裝" is accepted when the definition itself gives pressure protection); the errand-lease check
+  flagged a lease that had just ended and whose clean-up runs on the holder's next step (now "ending" for 10 s, an
+  error after that: "收尾一直沒跑"); the roster check compared the gunner planner's verdict with its whole old test
+  instead of the part the roster also asks (Hal Planck on a 59.5 armour trip was "不一致" although the planner never took
+  him; the decision and the warden's tether line are unchanged); the board's tick cost counted the round's first tick
+  (61 ms: the chart's first build), now only ticks after the warm-up, naming the slowest tick and part; the board's
+  sweep and invariants have their own perf parts.
+- **The tangle scenario**: a clear lane is now nobody tangled, G armed on the boarder and seeing it, no crewmate near
+  the line of fire and the shooter cap not full, and G's wait is timed per clear stretch (a 0.1 s gap had counted as
+  "clear"); held and deadlock are counted the same way with the switches off, so `off` is comparable; every phase starts
+  with the bots' wounds healed, and a phase whose G or target is dead is `無效`; phase 3 measures what one strength of
+  internal damage costs before setting 40 %; `gear` puts the boarder in the dry room farthest from G and the armour by
+  the hull chart (the test clock only when even that leaves no margin) and names the planner's verdict when the trip
+  fails.
+
 ### Medical: the first test run's red lines
 Checked against the decompiled Neurotrauma CS 2.1.1 and vanilla; four were checks or lists that were wrong (also in 2.21.2.1),
 one was a real bug:
@@ -314,12 +364,20 @@ events (`<HandoverFixes selected>`); the handlers only write fields. The only ne
 tag `cwpcombatgear` on combat armour still worn at the round's end (its change back goes on next round).
 
 ### Known issues
-- Fire coordination, the combat loadout and the ratings were built in three parallel packages and merged; none of it has
-  run in the game. Untested in play: the stood-aside bot's retreat, the flank walk against vanilla's own follow and
-  back-off, the weapon switch to melee, T2 (a hostile craft's crew must be a tracked contact), whether the change back
-  finds the everyday garment after a long fight. A short test-server run of `cwp:scenario tangle gear` and `tangle off`
-  comes before the release; after that, the first real rounds: look for `[CWP 協同]`, `[CWP 戰備]`, `[CWP 裝備]`, the
-  【誤傷】【協同】【僵持】【交叉火線】【擠在門口】【戰備】 lines and the `近身協同` / `戰備換裝` counts in the round report.
+- Fire coordination, the combat loadout and the ratings ran once, in the test-server scenario on game 1.15.38.1, before
+  the fixes above; nothing was run again after them, and nothing on 1.15.40.0. What that run showed: no round into a
+  tangle and a stood-aside assistant that shot back, but in phase 1 the guard held 16.3 s and fired 17.5 s after the
+  lane first cleared (by the old measurement; the hold itself wasn't changed). Not seen working at all yet: the melee
+  assist from the far side (2b), the call-back (3), three shooters on two boarders (4), the close shooter's standoff
+  (1b), **the combat loadout actually putting armour on** and its change back, the flank walk against vanilla's own
+  follow and back-off, T2 (a hostile craft's crew must be a tracked contact). A second run of `cwp:scenario tangle
+  gear` and `tangle off` should come first. In the first real rounds look for `[CWP 協同]`, `[CWP 戰備]`, `[CWP 裝備]`,
+  the 【誤傷】【協同】【僵持】【交叉火線】【擠在門口】【戰備】 lines and the `近身協同` / `戰備換裝` counts in the round report.
+- The `off` control picks its cast from the bots inside and on their feet when it starts; after `gear` the guard may be
+  outside or down (in the first run it was outside, so only phases 1 and 1b ran). Wounds are healed only at each phase's
+  start, not before the cast.
+- The stretcher fix (`dragpath`) and the medical list changes were checked against the code and the decompiled mods
+  only; the self test that caught them wasn't run again.
 - Left open after the scenario walk: the armour fetch checks the armour's room and the bot's own, not water along the way
   (monitor M-B2 reports a fetching bot standing in a wet room); a helmet and a vest in one cabinet are two trips, not one;
   worn-out armour is reported when a change back finishes, not when the armour is handed to the everyday swaps; M-B10
@@ -332,7 +390,7 @@ tag `cwpcombatgear` on combat armour still worn at the round's end (its change b
   armour doesn't lose protection with condition), no armour for medics and mechanics even under a `fightintruders`
   order (they may fight hand to hand under it), no armour before a monster arrives unless `alarm="true"`, no
   several-slot suits, no armour taken from the downed, no armour carried in a backpack.
-- Nothing tested in the game. The watchdog's constants (3 × ETA + 10 s, 5 s "near enough", 10 s "not closer"), the
+- Not in a played round yet. The watchdog's constants (3 × ETA + 10 s, 5 s "near enough", 10 s "not closer"), the
   fire's proxy clock, the open offers' count and how often the radio catch-up fires need a real round; look at the round
   report (`到達÷預估` in the counts line, `[CWP 火災]`, `[CWP 感知]`).
 - Still not in 2.21.3: the reactor warden yielding to a Level-1 breach is only counted (`[CWP 燃料] 影子：Level 1 破洞時會

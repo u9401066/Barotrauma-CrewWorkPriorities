@@ -69,8 +69,9 @@ those never run in `cwp_board check`.
 | Combat loadout (`GearSmoke`, 2.21.3, `戰備換裝`) | S-GE 1: the gear trip's priority sits between the fight loop, the guns and cover below and the recall, the life-saver, diving gear and orders above; S-GE 2: the route rule agrees with the sub's own doors; S-GE 3: every armour aboard has a home (locked ones listed); S-GE 4: a recorded slot is held for the everyday swaps; S-GE 5: each live record is complete; S-GE 6: who may armour, with the planner's verdict and top pick per slot; S-GE 7: no combat armour on a bot without its record, several-slot armour listed; S-GE 8: a bot whose order outranks the trip is refused ("命令迎戰中") |
 | Armour ratings (`WearRatingSmoke`, 2.21.3, `裝備評分`) | Every item prefab with a `<Wearable>` classified (everyday slot, combat candidate, diving gear, not Outfit's, blocked) with its reason; its protection per threat mix finite and within [−300, 100]; Outfit's everyday protection through the shared table equals the 2.21.2 formula on the live item; cursed or worn-out armour never a combat pick; Enhanced Armaments' outer-only armour a combat candidate, blocked, or a diving suit whose own definition gives pressure protection (its four suits; vanilla drops deep-diving gear indoors in a fight); the fighters with reasons; a legacy round rates as 2.21.2. One `[CWP 裝備]` summary line per round |
 
-**When `近身協同`, `戰備換裝` or `裝備評分` is red:** the line names the bot, item or room. These features have not run in
-the game yet; on the test server run `cwp:scenario tangle gear` once (the 12-10 fight again: a Team2 boarder with a knife
+**When `近身協同`, `戰備換裝` or `裝備評分` is red:** the line names the bot, item or room. These features have run
+once, on the test server before the post-run fixes (see [the first run](#the-first-run-game-115381)); run
+`cwp:scenario tangle gear` again (the 12-10 fight again: a Team2 boarder with a knife
 on a non-fighter while a guard with an SMG is near; stand aside, the shooter 1.6 m off, the assist from either side, the
 call-back, three shooters on two boarders, and the combat loadout's phases), then `cwp:scenario tangle off` (every
 `<CombatFixes>` switch off: only "no round fired into a tangle" must hold). A phase whose setup didn't take says "無效",
@@ -315,6 +316,27 @@ cwp:scenario tangle off
 About 5 minutes; wait for `情境 tangle 結果（對照）`, then send `quit` and restore everything. Check the first line of
 each run (`情境 tangle…：G=…、A=…、F=…｜…簡化物理 0 個`) before reading the verdicts, and keep the run's `[CWP 協同]`,
 `[CWP 戰備]` and `[CWP 稽核]` lines with the result.
+
+`off` picks its cast from the bots inside and on their feet when it starts (wounds are healed at each phase's start, not
+before the cast): if its first line has G as someone other than the guard and F as "沒有", the guard is outside or down,
+the control runs only phases 1 and 1b, and it isn't comparable with the new rules' run.
+
+#### The first run (game 1.15.38.1)
+
+K-01 Nautilus, 6 bots, no player, full physics, before the fixes in the last column.
+
+| Item | Result | What was done after |
+| --- | --- | --- |
+| `cwp:selftest` | 1133 passed, 10 failed | The stretcher upstairs was a bug (`dragpath`); the rest were wrong medical lists and checks |
+| live check | 128 passed, 13 failed | Flank posts (`flank`) and the assist's blocked swing (`meleeassist`) were bugs; the rest were wrong checks |
+| tangle gear, phase 1 | No round into the tangle; A shot back 0.2 s after a blow; G held 16.3 s and fired 17.5 s after the lane cleared (failed) | How a clear lane and a deadlock are measured changed; the hold itself didn't: needs the next run |
+| 1b, 2b, 3, 4 | `無效` (A and F stayed down, so the boarder hit nobody within 10 s); phase 3 set F to −22 % | Wounds healed before each phase; phase 3 measures first |
+| 2a | passed | – |
+| `gear` | No armour: the boarder was 2–3 rooms away, contact 4–7 s, and the planner refused as too late (right); change back skipped | The boarder goes to the farthest dry room |
+| tangle off | Two bots left (the guard outside), only 1 and 1b; tangled 58 s, held 12 s, deadlock 8 s, G 8 rounds | See the paragraph above |
+| new rules, total | 7 passed, 3 failed, 4 invalid; tangled 92 s, held 67 s, deadlock 16 s, G 96 rounds, 0 into a tangle | – |
+
+Not run again after the fixes.
 
 ### Reading the results
 

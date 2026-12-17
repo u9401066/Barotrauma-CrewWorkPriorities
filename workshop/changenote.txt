@@ -9,7 +9,10 @@
 - New (from the 12-10 game): when a crewmate wrestles a boarder, shooters hold fire, keep their distance, help hand to hand from the far side, go round to another door or take another intruder; non-combat bots step out of an armed boarder's way ("我退開，你打！") and only fight back when cornered. Switches: <CombatFixes meleeassist standaside callback standoff backoff flank retarget holdsee> (false = 2.21.2).
 - New: combat loadout. When boarded or a hostile crew's craft is closing, the fighters put on the best armour and helmet nearby if they get there in time, and change back after a quiet spell (the armour goes back to its cabinet). Medics and mechanics stay light. Switches: <GearFixes combatgear approach alarm> (false = 2.21.2).
 - New: armour is rated against the hostiles of the fight (boarders, husks, monsters), with condition and the whole body's speed and weapons skill; the best armour goes to the front line. Switches: <GearFixes rating firstpick>.
-- Every fix has its own switch; cwp_board legacy still puts the whole round back to 2.20.7 (2.21.1/2.21.2 hotfixes with a switch included). Not tested in the game yet; please report from play.
+- The stretcher now takes a downed crewmate to a bed or medbay upstairs (before, it said "走不到那裡（找不到路）" and never went). Switch: <CareFixes dragpath>.
+- Neurotrauma's drug markers (anti-clot, blood pressure reducers, immunosuppressants) no longer count as illnesses; food (monster meat, mantis roe, moloch milk) is no longer on the medic's salvage list.
+- Every fix has its own switch; cwp_board legacy still puts the whole round back to 2.20.7 (2.21.1/2.21.2 hotfixes with a switch included). Includes the 2.21.2.1 fix for game 1.15.40.0.
+- Tested once on a test server (game 1.15.38.1, no players): nobody shot into a wrestling match, but the guard seemed slow to fire once the way was clear (still to be checked), and the combat loadout never got to put armour on. What it flagged was fixed afterwards (wrong checks, flank posts that led through the enemy's room, the stretcher upstairs), without a second run. Not yet tested in a played round; please report from play.
 
 2.21.2.1 (compatibility hotfix)
 - Works with game 1.15.40.0 and LuaCs 1.0.125: 2.21.2 no longer compiled there, so the whole mod was off.
