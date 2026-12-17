@@ -210,7 +210,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// §19.4: no Boarding or Extract lease while its vessel fires (Working): the holders are released ("敵船砲塔還在開火")
-        /// and come home (2.22.2 review fix: Boarding.Retreats, Escort.EndBoardSortie's retreat).
+        /// and come home (2.22.2 review fix: Boarding.Retreats, Escort.EndBoardSortie's retreat). An Extract whose patient
+        /// is already out of the enemy hull keeps its holder: the drag home is the way out of the fire.
         /// </summary>
         private static void ReleaseWhileFiring()
         {
@@ -219,11 +220,20 @@ namespace CrewWorkPriorities
             {
                 if (lease == null || !lease.Live || (lease.Kind != WorkKind.Boarding && lease.Kind != WorkKind.Extract)) { continue; }
                 int key = VesselOfTarget(lease.Key.Target);
-                if (key != 0 && IncidentBook.State(Kind, key) == IncidentState.Working) { releasing.Add(lease); }
+                if (key == 0 || IncidentBook.State(Kind, key) != IncidentState.Working) { continue; }
+                // 2.22.2 review (combat-2): a patient already dragged out of the enemy hull is finished home, as his offer
+                // is not blocked there either (Extract.PublishFor); releasing it dropped him in the water every second.
+                if (lease.Kind == WorkKind.Extract && !AboardVessel(lease.Key.Target)) { continue; }
+                releasing.Add(lease);
             }
             foreach (var lease in releasing) { Leases.Release(lease, LeaseEnd.Released, Boarding.Firing); }
             releasing.Clear();
         }
+
+        /// <summary>Whether the character of this id is aboard an enemy vessel now (Sides.PlaceOf), not in the water or home.</summary>
+        private static bool AboardVessel(int characterId) =>
+            characterId > 0 && characterId <= ushort.MaxValue && Entity.FindEntityByID((ushort)characterId) is Character c &&
+            Sides.PlaceOf(c) == Place.EnemyVessel;
 
         /// <summary>
         /// The round line (§15.4) after its mechanism: "敵船 N（察覺→壓制 中位 X 秒、→肅清 Y 秒；登艦 a、拖出 b、救回 c）"; "" when

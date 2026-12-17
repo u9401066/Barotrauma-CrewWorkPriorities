@@ -50,12 +50,23 @@ namespace CrewWorkPriorities
         {
             block = null;
             if (!Fixes.Risk.On || bot == null) { return default; }
+            var route = PathCache.Find(bot, toHull, running, out _, out float speed);
+            return Appraise(bot, toHull, workSeconds, fireWork, route, speed, out block);
+        }
+
+        /// <summary>
+        /// As <see cref="Appraise(Character, int, float, bool, bool, out string)"/> on a route the caller already has from
+        /// PathCache.Find (2.22.2 review: the board's appraisal asked the cache twice per bidder).
+        /// </summary>
+        internal static RiskParts Appraise(Character bot, int toHull, float workSeconds, bool fireWork, PathCache.Route route, float speed, out string block)
+        {
+            block = null;
+            if (!Fixes.Risk.On || bot == null) { return default; }
             var w = Weights.Default;
             var me = Facts(bot);
             var site = Leases.HullOf(toHull);
             var sum = new Survival();
             float work = Math.Max(0f, float.IsNaN(workSeconds) ? 0f : workSeconds);
-            var route = PathCache.Find(bot, toHull, running, out _, out float speed);
             if (route != null && !route.Unreachable)
             {
                 bool siteSeen = false;

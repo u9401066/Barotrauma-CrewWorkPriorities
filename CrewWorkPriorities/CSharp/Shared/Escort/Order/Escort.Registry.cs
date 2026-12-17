@@ -43,13 +43,19 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool HasOrdersBesidesFight(AIObjectiveManager manager) => HasActiveOrders(manager, fightOk: true);
 
+        /// <summary>
+        /// 2.22.2 review (combat-5): a player's own order only (a forced order or a current order), not the crew's own sortie:
+        /// StayInside holds a board sortie before its vessel is contained, but not a bot a player sent out.
+        /// </summary>
+        internal static bool HasPlayerOrders(AIObjectiveManager manager) => HasActiveOrders(manager, fightOk: false, sortie: false);
+
         /// <summary>The orders that take the bot away; <paramref name="fightOk"/>: a fight-intruders order or a dismissal doesn't.</summary>
-        private static bool HasActiveOrders(AIObjectiveManager manager, bool fightOk)
+        private static bool HasActiveOrders(AIObjectiveManager manager, bool fightOk, bool sortie = true)
         {
             if (manager == null) { return false; }
             if (manager.ForcedOrder != null) { return true; }
             // Sent out as reinforcement: as busy as with an order until it is back aboard.
-            if (AutoOf(manager.character) is { OnStandby: false }) { return true; }
+            if (sortie && AutoOf(manager.character) is { OnStandby: false }) { return true; }
             foreach (var order in manager.CurrentOrders)
             {
                 if (order?.Objective is AIObjectiveEscort escort && escort.OnStandby) { continue; }

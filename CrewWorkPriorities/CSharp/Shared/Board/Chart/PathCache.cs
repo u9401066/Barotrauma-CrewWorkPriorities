@@ -95,6 +95,12 @@ namespace CrewWorkPriorities
         public static float Seconds(Character bot, int toHull, bool running)
         {
             var route = Find(bot, toHull, running, out float leg, out float speed);
+            return Seconds(route, leg, speed);
+        }
+
+        /// <summary>The walk's seconds of a route <see cref="Find"/> gave (2.22.2 review: a caller that needs the route too asks once).</summary>
+        internal static float Seconds(Route route, float leg, float speed)
+        {
             if (route == null) { return leg; }
             if (route.Unreachable) { return float.PositiveInfinity; }
             return leg + route.Length / speed + route.Doors * Weights.Default.DoorSeconds;

@@ -12,7 +12,10 @@ namespace CrewWorkPriorities
         public readonly bool Present;
         /// <summary>Someone of ours is assigned to it (a Gun lease aims at it, a Boarding or Extract lease exists).</summary>
         public readonly bool Assigned;
-        /// <summary>The fight is on: a turret on it launched within silentafter, our turret fired at it, or a fight aboard.</summary>
+        /// <summary>
+        /// The fight is on: a turret on it launched within silentafter, our turret fired at it, or one of its people hit ours
+        /// from it (2.22.2 review, combat-4: the boarding party's own fight aboard is not counted; it is Contained's business).
+        /// </summary>
         public readonly bool Fighting;
         /// <summary>Turrets on it able to fire (APPROX A11).</summary>
         public readonly int TurretsAble;
@@ -48,9 +51,11 @@ namespace CrewWorkPriorities
         public double SteadySince;
         /// <summary>2.22.2 review fix: since when no turret on it is able to fire (Detected and Unstaffed read it).</summary>
         public double SilentSince;
+        /// <summary>2.22.2 review (combat-10): since when nobody of ours is assigned to it (Assigned reads it).</summary>
+        public double UnassignedSince;
 
         /// <summary>A memory with nothing held yet.</summary>
-        public static IncidentMemory Fresh => new IncidentMemory { ClearSince = double.NaN, SteadySince = double.NaN, SilentSince = double.NaN };
+        public static IncidentMemory Fresh => new IncidentMemory { ClearSince = double.NaN, SteadySince = double.NaN, SilentSince = double.NaN, UnassignedSince = double.NaN };
     }
 
     /// <summary>The incident's event from its signals (ADDENDUM §19.3): the rules the book applies every second, pure.</summary>
@@ -78,6 +83,7 @@ namespace CrewWorkPriorities
             memory.SteadySince = steady ? (double.IsNaN(memory.SteadySince) ? now : memory.SteadySince) : double.NaN;
             bool silent = s.TurretsAble == 0;
             memory.SilentSince = silent ? (double.IsNaN(memory.SilentSince) ? now : memory.SilentSince) : double.NaN;
+            memory.UnassignedSince = !s.Assigned ? (double.IsNaN(memory.UnassignedSince) ? now : memory.UnassignedSince) : double.NaN;
             if (state == IncidentState.Retired) { return null; }
             if (!s.Present) { return IncidentEvent.Vanished; }
             bool relapse = s.TurretsAble > 0 && s.Fighting;
@@ -90,8 +96,13 @@ namespace CrewWorkPriorities
                     // 2.22.2 review fix: nobody assigned, but its turrets silent or unmanned for SilentFor → Contained.
                     return Held(memory.SilentSince, now, SilentFor) ? IncidentEvent.Silence : null;
                 case IncidentState.Assigned:
-                    if (s.Fighting) { return IncidentEvent.Engage; }
-                    return s.TurretsAble == 0 ? IncidentEvent.Silence : null;
+                    // 2.22.2 review (combat-3): no Working without a turret on it able to fire (our own shot at an unmanned
+                    // vessel is not a fight that should pull the boarding party home).
+                    if (relapse) { return IncidentEvent.Engage; }
+                    if (s.TurretsAble == 0) { return IncidentEvent.Silence; }
+                    // 2.22.2 review (combat-10): back to detected only after nobody of ours was assigned for the timeout
+                    // (it was: 60 s after entering, then reassigned the next second, every minute).
+                    return Held(memory.UnassignedSince, now, IncidentMachine.AssignedTimeout) ? IncidentEvent.Lapse : null;
                 case IncidentState.Working:
                     return s.TurretsAble == 0 ? IncidentEvent.Silence : null;
                 case IncidentState.Contained:
@@ -103,7 +114,9 @@ namespace CrewWorkPriorities
                     if (Held(memory.ClearSince, now, ClearFor)) { return IncidentEvent.Clear; }
                     return s.CrewDown ? IncidentEvent.Hurt : null;
                 case IncidentState.Closed:
-                    if (relapse || s.HostilesAble > 0) { return IncidentEvent.Relapse; }
+                    if (relapse) { return IncidentEvent.Relapse; }
+                    // 2.22.2 review (combat-3): an able hostile seen again with no turret able to fire is contained, not a fight.
+                    if (s.HostilesAble > 0) { return IncidentEvent.Reappear; }
                     return s.Done ? IncidentEvent.Done : null;
             }
             return null;

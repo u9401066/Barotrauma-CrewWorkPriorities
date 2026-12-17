@@ -130,12 +130,15 @@ namespace CrewWorkPriorities
             return Vector2.Distance(point, from + d * along) < margin;
         }
 
-        /// <summary>Someone of ours out in the water (not the gunner) too close to the shot.</summary>
+        /// <summary>
+        /// Someone of ours (not the gunner) too close to the shot: out in the water, or (2.22.2 review, combat-1) aboard a
+        /// vessel that is not ours (<see cref="FiringLanes.InReach"/>: a boarder in the enemy sub the turret aims at).
+        /// </summary>
         private static Character CrewNearShot(Character gunner, Vector2 from, Vector2 to, float margin)
         {
             foreach (var c in Character.CharacterList)
             {
-                if (c == gunner || c.Removed || c.IsDead || !c.IsHuman || c.CurrentHull != null || c.Submarine != null || c.TeamID != gunner.TeamID) { continue; }
+                if (c == gunner || c.Removed || c.IsDead || !c.IsHuman || c.TeamID != gunner.TeamID || !FiringLanes.InReach(c, gunner)) { continue; }
                 if (NearShot(c.WorldPosition, from, to, margin)) { return c; }
             }
             return null;

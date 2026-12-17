@@ -20,7 +20,14 @@ namespace CrewWorkPriorities
     internal static partial class Speech
     {
         /// <summary>What the limits say about a line: pass (counted), exempt (said, not counted), or dropped and why.</summary>
-        private enum Gate { Pass, Exempt, Same, Bot, Ship, Chatter }
+        /// <remarks>2.22.2 review (runtime-2): Calm, said in calm and not counted (calm lines filled the crisis windows).</remarks>
+        private enum Gate { Pass, Calm, Exempt, Same, Bot, Ship, Chatter }
+
+        /// <summary>
+        /// 2.22.2 review (runtime-2): a warning that someone's life hangs on hearing it now (get out of the blast, the fire,
+        /// the air or the pressure): a stated Life stake, so the crisis caps never drop it.
+        /// </summary>
+        internal static readonly Stake LifeWarning = new Stake(Layer.Life, 1f, 1f, 0f);
 
         /// <summary>A minute: the window of the caps.</summary>
         private const double CapWindow = 60.0;
@@ -70,7 +77,7 @@ namespace CrewWorkPriorities
                 return Gate.Same;
             }
             if (exempt != 0) { return Gate.Exempt; }
-            if (!Crisis()) { return Gate.Pass; }
+            if (!Crisis()) { return Gate.Calm; }
             if (kind == Talk.Chatter) { droppedChatter++; return Gate.Chatter; }
             if (botTimes.TryGetValue(bot, out var mine) && Trim(mine, now) >= (int)Fixes.BotLines.Value) { droppedBot++; return Gate.Bot; }
             if (Trim(shipTimes, now) >= (int)Fixes.ShipLines.Value) { droppedShip++; return Gate.Ship; }
@@ -94,6 +101,8 @@ namespace CrewWorkPriorities
                 return;
             }
             capSaid++;
+            // D7: the caps count only what is said in a crisis (a calm minute's talk no longer drops the first crisis lines).
+            if (gate == Gate.Calm) { return; }
             if (!botTimes.TryGetValue(bot, out var mine)) { botTimes[bot] = mine = new Queue<double>(); }
             mine.Enqueue(now);
             shipTimes.Enqueue(now);

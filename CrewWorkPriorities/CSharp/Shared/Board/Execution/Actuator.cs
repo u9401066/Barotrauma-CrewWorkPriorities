@@ -247,8 +247,14 @@ namespace CrewWorkPriorities
             if (o != null && !o.IsCompleted && run.Manager != null && run.Manager.Objectives.Contains(o))
             {
                 o.Abandon = true;
-                run.Manager.Objectives.Remove(o);
-                WorkBoard.Rerank(run.Bot);
+                // 2.22.2 review (runtime-11): taken out of the list at the bot's safe point (WorkBoard.Apply, the SortObjectives
+                // prefix), not here: Watch runs from WorldState.Refreshed, which can fire inside vanilla's own objective loops.
+                var manager = run.Manager;
+                WorkBoard.Defer(run.Bot, () =>
+                {
+                    if (!manager.Objectives.Remove(o)) { return; }
+                    WorkBoard.Rerank(run.Bot);
+                });
             }
             Count(run.Group, Outcome(cause));
             if (cause is not (EndCause.Done or EndCause.Handed or EndCause.Unknown))

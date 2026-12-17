@@ -1,6 +1,7 @@
 // 2.22.2 K4 (SPEC-2.22.2.md §2.7 "Watch", ADDENDUM §4.7 "Abort when risk rises"): the actuator's once-a-second watch, its
 // counts and the round line. Read-only on the objectives; every end goes through the lease core (Leases.Release) so the
-// kind's OnEnd stops the run at the safe point.
+// kind's OnEnd stops the run at the safe point; a run with no lease left is stopped here, its objective abandoned now and
+// taken out of the list at the bot's safe point (2.22.2 review: Actuator.Stop defers the removal).
 using Barotrauma;
 using System;
 using System.Collections.Generic;

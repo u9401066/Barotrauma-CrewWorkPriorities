@@ -1,6 +1,7 @@
 // 2.22.2 (K1, SPEC-2.22.2-ADDENDUM §9.1): nothing is lost when the console shows less. Every CWP line of every level is
 // written with a timestamp to ModConfigs/CrewWorkPriorities/logs/cwp_<yyyyMMdd_HHmmss>.log: buffered, flushed at most once a
-// second (from the heartbeat and at round end), one file per server start, the last 10 kept. Switch <RuntimeFixes logfile>.
+// second (from the heartbeat; 2.22.2 review: also at round end and when the plugin is disposed, a reload or the server's
+// shutdown), one file per server start, the last 10 kept. Switch <RuntimeFixes logfile>.
 using Barotrauma;
 using System;
 using System.IO;
@@ -32,6 +33,9 @@ namespace CrewWorkPriorities
 
         /// <summary>When the buffer was last written (Environment.TickCount64).</summary>
         private static long flushedAt;
+
+        /// <summary>2.22.2 review (runtime-4): the write's time, its own slot (the disk is not charged to whatever logged).</summary>
+        private static readonly Perf.Slot perf = Perf.Own("紀錄檔寫入");
 
         /// <summary>Lines written this session (cwp_log's listing).</summary>
         internal static long Lines { get; private set; }
@@ -68,6 +72,7 @@ namespace CrewWorkPriorities
         {
             if (buffer.Length == 0 || broken) { buffer.Clear(); return; }
             flushedAt = Environment.TickCount64;
+            long started = Perf.Begin();
             try
             {
                 if (path == null) { path = Start(); }
@@ -79,6 +84,7 @@ namespace CrewWorkPriorities
                 // The console line goes through Log, which no longer writes here (broken), so it cannot loop.
                 Log.Problem(LogArea.Report, $"[CWP 紀錄] 紀錄檔寫不進去，這次開伺服器不再寫：{e.Message}");
             }
+            finally { Perf.End(perf, started); }
             buffer.Clear();
         }
 

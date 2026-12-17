@@ -243,14 +243,22 @@ namespace CrewWorkPriorities
             if (ReactorFuel.IsLow(fuel)) { problems.Add($"{ReactorFuel.OutlookText(fuel)}（太少）"); }
             yield return 0;
 
-            // The stock list.
-            var stock = ItemScan.World.Where(Countable).ToList();
+            // The stock list. 2.22.2 review (runtime-7, SPEC §3.3): the level's items in slices of StockSlice per step (by
+            // index: the list may change between frames; what is counted is checked again below), not all in one frame.
+            var stock = new List<Item>();
+            var world = ItemScan.World;
+            for (int i = 0; i < world.Count; i++)
+            {
+                var item = world[i];
+                if (item != null && Countable(item)) { stock.Add(item); }
+                if ((i + 1) % StockSlice == 0) { yield return 0; }
+            }
             yield return 0;
             foreach (var need in Settings.Needs)
             {
                 int want = need.Min < 0 ? crew : need.Min;
                 if (want <= 0) { continue; }
-                var matching = stock.Where(i => need.Matches(i) && i.ConditionPercentage >= need.MinCondition && !(i.Container?.GetComponent<Reactor>() != null)).ToList();
+                var matching = stock.Where(i => !i.Removed && need.Matches(i) && i.ConditionPercentage >= need.MinCondition && !(i.Container?.GetComponent<Reactor>() != null)).ToList();
                 int have = matching.Count;
                 // What counted, so a substitute (a modded salve, an opiate instead of morphine) shows up.
                 string kinds = string.Join("、", matching.GroupBy(i => i.Name).OrderByDescending(g => g.Count()).Take(4).Select(g => $"{g.Key} {g.Count()}"));
@@ -350,6 +358,9 @@ namespace CrewWorkPriorities
             }
             return keep;
         }
+
+        /// <summary>Items looked at per step of the stepped stock list.</summary>
+        private const int StockSlice = 2000;
 
         /// <summary>Ours aboard: on our subs or carried by the crew there, not mission cargo or outpost goods.</summary>
         private static bool Countable(Item item)

@@ -15,7 +15,8 @@ namespace CrewWorkPriorities
     /// <see cref="Fixes.LaneWidth"/> plus the round's own collider and its blast (<see cref="RoundExtra"/>) wide at the
     /// muzzle, widening by the round's spread and the barrel's aim tolerance. Crew are tested by their limbs' physics
     /// capsules (<see cref="CloseCombat.LimbsInCone"/>, the real radii): vanilla decides hits on the limb fixtures, not the
-    /// sprite. Crew inside an intact room are behind its wall (<see cref="Exposed"/>).
+    /// sprite. Crew inside an intact room of ours are behind its wall (<see cref="Exposed"/>); crew aboard another vessel are
+    /// always counted (<see cref="InReach"/>).
     /// The lanes are worked out at most every <see cref="Refresh"/> seconds and only for turrets in use. Parts: the shot
     /// guard at the launch (<c>.Guard.cs</c>), the crew in a lane and the rescues (<c>.Crew.cs</c>).
     /// </summary>
@@ -139,9 +140,26 @@ namespace CrewWorkPriorities
             return p.X < rect.X || p.X > rect.X + rect.Width || p.Y > rect.Y || p.Y < rect.Y - rect.Height;
         }
 
-        /// <summary>Someone of ours a round can hit: alive (down or not), human, not the gunner, out in the water.</summary>
+        /// <summary>
+        /// Someone of ours a round can hit: alive (down or not), human, not the gunner, out in the water or aboard another
+        /// vessel (<see cref="InReach"/>).
+        /// </summary>
         internal static bool AtRisk(Character c, Character gunner) =>
-            c != null && c != gunner && !c.Removed && !c.IsDead && c.IsHuman && Sides.IsCrew(c) && Exposed(c);
+            c != null && c != gunner && !c.Removed && !c.IsDead && c.IsHuman && Sides.IsCrew(c) && InReach(c, gunner);
+
+        /// <summary>
+        /// 2.22.2 review (combat-1): where our own rounds can reach a crewmate: out in the water (<see cref="Exposed"/>), or
+        /// aboard a vessel that is not one of ours (a boarding party, a player in the enemy sub). Vanilla's
+        /// Turret.CrewAIOperate aims at the rooms of hostile humans on other subs and TurretFirst at the enemy's turret
+        /// mounts; a wall stops a round only while its section stands, and sustained fire breaks it, so a crewmate on the
+        /// enemy's side of the line is counted whatever room it is in.
+        /// </summary>
+        internal static bool InReach(Character c, Character gunner)
+        {
+            if (Exposed(c)) { return true; }
+            var sub = c.Submarine;
+            return sub != null && sub != gunner?.Submarine && !WorldState.IsCrewSub(sub) && !HomeScope.IsHome(sub);
+        }
 
         /// <summary>The lanes now (worked out again after <see cref="Refresh"/> s); empty when the fix is off.</summary>
         internal static List<Lane> Active()

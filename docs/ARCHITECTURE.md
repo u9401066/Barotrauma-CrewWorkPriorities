@@ -379,7 +379,8 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
 - **The incident machine** (`Domain/Machines/IncidentMachine`, pure; `Board/Incidents/IncidentBook`): an enemy vessel
   within `range` is Detected → Assigned/Unstaffed → Working → Contained → Recovered → Closed (cleared, the post-battle phase) →
   Retired, one key line per change.
-  Gun leases or boarding leases assign it; 20 s with no able turret contain it. `Boarding`, `Extract`, `TurretFirst`,
+  Gun leases or boarding leases assign it; 20 s with no able turret contain it. Only a turret able to fire makes it
+  Working: the boarding party's own fight aboard does not, and a cleared vessel with a hostile seen again is contained. `Boarding`, `Extract`, `TurretFirst`,
   `PostBattle`, `WreckSalvage` and post-battle medicine read its state. Boarding and Extract are board kinds defined
   once in `BoardKinds.Connect`; their sorties run on the escort, and a release for danger or renewed fire brings the bot
   home (`Escort.EndBoardSortie`). `Sides.PlaceOf` decides what is an enemy vessel (not the respawn shuttle).

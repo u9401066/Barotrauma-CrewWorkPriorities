@@ -1,6 +1,7 @@
 using Barotrauma;
 using Barotrauma.Items.Components;
 using Microsoft.Xna.Framework;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace CrewWorkPriorities
@@ -45,7 +46,10 @@ namespace CrewWorkPriorities
         {
             var o = new Outlook();
             int live = 0;
-            foreach (var item in Item.ItemList)
+            // 2.22.2 review (runtime-7, SPEC §3.3): the snapshot's fuel rods (ItemScan, the one walk), not the whole level's
+            // items; the switch off walks them as before.
+            IEnumerable<Item> items = ItemScan.Snapshot ? ItemScan.Tagged(FuelTag) : ItemScan.World;
+            foreach (var item in items)
             {
                 if (item.Removed || !item.HasTag(FuelTag)) { continue; }
                 if (item.Container?.GetComponent<Reactor>() is Reactor reactor)

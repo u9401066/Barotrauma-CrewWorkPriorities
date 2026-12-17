@@ -113,9 +113,15 @@ namespace CrewWorkPriorities
             bool running = stake.Layer != Layer.Rest;
             bool exact = false;
             float tau = seconds;
+            // 2.22.2 review (runtime-9): one cache lookup per bidder, for the walk and the risk both.
+            bool found = false;
+            PathCache.Route route = null;
+            float speed = 0f;
             if (spec.Cost == null && offer.SiteHull > 0)
             {
-                float walk = PathCache.Seconds(bot, offer.SiteHull, running);
+                route = PathCache.Find(bot, offer.SiteHull, running, out float leg, out speed);
+                found = true;
+                float walk = PathCache.Seconds(route, leg, speed);
                 if (!float.IsNaN(walk)) { tau = walk; exact = true; }
             }
             if (!Fixes.Risk.On || offer.SiteHull <= 0)
@@ -123,7 +129,10 @@ namespace CrewWorkPriorities
                 a = new Appraisal(tau, exact, 0f, default, 0f, 0f);
                 return true;
             }
-            var parts = HazardMap.Appraise(bot, offer.SiteHull, stake.WorkSeconds, running, offer.Key.Kind == WorkKind.FireTeam, out string block);
+            bool fireWork = offer.Key.Kind == WorkKind.FireTeam;
+            string block;
+            var parts = found ? HazardMap.Appraise(bot, offer.SiteHull, stake.WorkSeconds, fireWork, route, speed, out block)
+                : HazardMap.Appraise(bot, offer.SiteHull, stake.WorkSeconds, running, fireWork, out block);
             float risk = Risk.Total(parts, HazardMap.CapabilityLives(bot));
             float away = float.IsInfinity(tau) || float.IsNaN(tau) ? 0f : HazardMap.Absence(bot, offer.Key.Kind, tau, stake.WorkSeconds);
             a = new Appraisal(tau, exact, risk, parts, away, HazardMap.Stock(stake.Uses), 0, block);

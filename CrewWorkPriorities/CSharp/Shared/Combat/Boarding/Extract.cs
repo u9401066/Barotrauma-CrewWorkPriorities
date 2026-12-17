@@ -139,7 +139,7 @@ namespace CrewWorkPriorities
                 d.VesselName = vessel.Info?.Name ?? $"#{vessel.ID}";
             }
             d.Tick = tick;
-            d.Hostiles = HostilesIn(hull);
+            d.Hostiles = HostilesIn(hull, patient);
             d.Blocked = d.Vessel != 0 && IncidentBook.State(IncidentKind.EnemyVessel, d.Vessel) == IncidentState.Working && Sides.PlaceOf(patient) == Place.EnemyVessel;
             d.Drag = DragSeconds(patient);
             double death = Triage.Of(patient).Death;
@@ -156,14 +156,23 @@ namespace CrewWorkPriorities
             catch (Exception e) { WorkBoard.Strike(WorkKind.Extract, e); }
         }
 
-        /// <summary>The able hostiles in <paramref name="hull"/> (0: none, or no hull).</summary>
-        internal static int HostilesIn(Hull hull)
+        /// <summary>APPROX: how near (px, 30 m) an able hostile counts for a patient out in the water, who has no room.</summary>
+        private const float WaterHostileRange = 3000f;
+
+        /// <summary>
+        /// The able hostiles around the patient: in <paramref name="hull"/>, his room; with no room (dragged through the water)
+        /// within <see cref="WaterHostileRange"/> of <paramref name="patient"/> (2.22.2 review, combat-9: it was 0 there, so an
+        /// unarmed caregiver counted as covered with armed divers next to him).
+        /// </summary>
+        internal static int HostilesIn(Hull hull, Character patient = null)
         {
-            if (hull == null) { return 0; }
+            if (hull == null && patient == null) { return 0; }
             int n = 0;
             foreach (var c in Character.CharacterList)
             {
-                if (Sides.AbleHostile(c) && (c.CurrentHull ?? c.AnimController?.CurrentHull) == hull) { n++; }
+                if (!Sides.AbleHostile(c)) { continue; }
+                if (hull != null ? (c.CurrentHull ?? c.AnimController?.CurrentHull) == hull
+                    : Microsoft.Xna.Framework.Vector2.DistanceSquared(c.WorldPosition, patient.WorldPosition) <= WaterHostileRange * WaterHostileRange) { n++; }
             }
             return n;
         }

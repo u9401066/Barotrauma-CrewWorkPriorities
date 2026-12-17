@@ -63,6 +63,8 @@ namespace CrewWorkPriorities
             LuaCsSetup.Instance.Hook.Add("roundEnd", "cwp.roundEnd", (object[] args) =>
             {
                 Outcomes.RoundEnded();
+                // 2.22.2 review (runtime-4): the round's report lines reach the log file now, not at the next round's first bot.
+                LogFile.Flush();
                 return null;
             });
         }
@@ -100,6 +102,9 @@ namespace CrewWorkPriorities
                 }
             }
             Modules.ResetAll();
+            // 2.22.2 review (runtime-4): the last lines (a reload's, a shutdown's) are written before the assembly goes.
+            try { LogFile.Flush(); }
+            catch (System.Exception) { /* disposing: nothing more to do */ }
         }
     }
 }

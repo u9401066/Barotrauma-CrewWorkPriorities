@@ -182,6 +182,23 @@ the HarmonyX version check.
   - Ammo: the keeper's top-ups and merges leave a board swap's reserved box and loader alone; a swap that lost its box
     to another grant in the same solve is let go at once (`jobs`).
   - Battle armour: a cleared wreck no longer hides a second hostile sub behind it (`checklist`).
+- Deep review 1 (combat and runtime):
+  - Our turrets hold fire when one of ours is in the line aboard the enemy sub, not only out in the water (`turretlane`,
+    `playerguard`, the turret margin).
+  - The enemy sub goes to "交戰中" only with a turret able to fire: our own shots at an unmanned sub, the boarding party's
+    own fight aboard and a bandit hiding in a cleared wreck no longer pull the boarders home; an assigned sub no longer
+    drops back to "察覺" every minute (`enemyvessel`).
+  - A patient already dragged out of the enemy sub is carried home when it fires again, not dropped in the water; an
+    unarmed medic isn't sent to a patient in the water with armed enemies within 30 m (`extract`).
+  - A boarding sortie held by stay-inside stays inside (the journal no longer calls it a player's order); turning
+    `boarding` or `extract` off mid-round ends the sortie within seconds; a sortie kept out after its lease ended comes
+    home when its enemy sub fires again (`stayinside`, `boarding`, `extract`).
+  - Calm chatter no longer uses up the crisis caps, and the reactor meltdown, "the fire is too big" and room air or
+    pressure warnings are never dropped by them (`speechcaps`).
+  - The log file is written at round end and on reload or shutdown (`logfile`); a client that also has CWP no longer
+    writes the mod snapshot or prints the server's missing mods, and a manager who reconnects is told again (`modlist`).
+  - Less work per frame: departure fuel reads the item snapshot and the stock list is spread over frames (`snapshot`),
+    unknown save items are looked up in one table, one path lookup per bidder.
 
 ### Known issues and approximations (marked APPROX)
 - Every number of the cost model is an estimate: the linear success ramp and margin, the default stakes, ship-loss

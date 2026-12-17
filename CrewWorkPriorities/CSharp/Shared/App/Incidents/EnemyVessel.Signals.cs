@@ -166,7 +166,9 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Why the fight is on (null: it isn't): a launch from it within silentafter, one of our turrets firing at a target on
-        /// it within that time, or a hit between ours and its people (either way) within that time.
+        /// it within that time, or a hit between ours and its people (either way) within that time. 2.22.2 review (combat-4):
+        /// a hit where both are aboard it is the boarding party's own fight and does not count: it relapsed Contained to
+        /// Working, and ReleaseWhileFiring then pulled the boarders home the moment they engaged.
         /// </summary>
         private static string FightOn(Vessel v, double now)
         {
@@ -181,11 +183,14 @@ namespace CrewWorkPriorities
             }
             foreach (var (by, victim, _, _) in InjuryLog.CrewHitsSince(now - silent))
             {
-                if (victim?.Submarine == v.Sub || by?.Submarine == v.Sub) { return $"{by?.Name ?? "?"} 在敵船交火"; }
+                bool victimAboard = victim?.Submarine == v.Sub, byAboard = by?.Submarine == v.Sub;
+                if (victimAboard && byAboard) { continue; }
+                if (victimAboard || byAboard) { return $"{by?.Name ?? "?"} 在敵船交火"; }
             }
             foreach (var c in Character.CharacterList)
             {
                 if (c.IsDead || !c.IsHuman || !Sides.IsCrew(c)) { continue; }
+                if (c.Submarine == v.Sub) { continue; }
                 if (InjuryLog.LastHostileHitBy(c, out var attacker, out double at) && now - at <= silent && attacker?.Submarine == v.Sub)
                 {
                     return $"{attacker.Name} 從敵船打中 {c.Name}";

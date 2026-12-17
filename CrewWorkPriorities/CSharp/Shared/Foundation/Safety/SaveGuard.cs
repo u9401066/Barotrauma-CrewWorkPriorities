@@ -76,6 +76,7 @@ namespace CrewWorkPriorities
         {
             byOwner.Clear();
             byId.Clear();
+            aliases = null;
             var subs = new List<SubmarineInfo>();
             if (session.SubmarineInfo != null) { subs.Add(session.SubmarineInfo); }
             foreach (var s in session.OwnedSubmarines ?? new List<SubmarineInfo>())
@@ -113,13 +114,21 @@ namespace CrewWorkPriorities
             var identifier = id.Length > 0 ? id.ToIdentifier() : ("legacyitem_" + name.Replace(" ", "")).ToIdentifier();
             if (ItemPrefab.Prefabs.ContainsKey(identifier)) { return true; }
             string lower = name.ToLowerInvariant();
-            foreach (var p in ItemPrefab.Prefabs)
+            // 2.22.2 review (runtime-6): every prefab's aliases in one set, built once per scan at the first miss (it was a walk
+            // over all prefabs per unknown item). The same ordinal test as the aliases' own sets.
+            if (aliases == null)
             {
-                if (p.Aliases == null) { continue; }
-                if ((lower.Length > 0 && p.Aliases.Contains(lower)) || p.Aliases.Contains(identifier.Value)) { return true; }
+                aliases = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var p in ItemPrefab.Prefabs)
+                {
+                    if (p.Aliases != null) { aliases.UnionWith(p.Aliases); }
+                }
             }
-            return false;
+            return (lower.Length > 0 && aliases.Contains(lower)) || aliases.Contains(identifier.Value);
         }
+
+        /// <summary>Every item prefab's aliases (null until the scan's first miss).</summary>
+        private static HashSet<string> aliases;
 
         /// <summary>The multiplayer character data file next to the save (null outside a multiplayer campaign).</summary>
         private static string CharacterData(GameSession session)

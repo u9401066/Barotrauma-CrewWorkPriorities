@@ -52,13 +52,19 @@ namespace CrewWorkPriorities
         Done,
         /// <summary>It is gone (out of range, destroyed, the level changed).</summary>
         Vanished,
+        /// <summary>2.22.2 review (combat-10): nobody of ours has been assigned to it for the assigned timeout.</summary>
+        Lapse,
+        /// <summary>2.22.2 review (combat-3): an able hostile is seen again on a cleared vessel whose turrets cannot fire.</summary>
+        Reappear,
     }
 
     /// <summary>
     /// 事故狀態機 (ADDENDUM §19.1): the incident's states with their timeouts and transitions, as data
-    /// (<see cref="MachineSpec{S, E}"/>). Detected 20 s → Unstaffed, Unstaffed 300 s → Detected, Assigned 60 s → Detected;
-    /// Working, Contained and Recovered are resting (their exits are signals); Closed lasts the salvage time and then retires.
-    /// 2.22.2 review fix: Detected and Unstaffed also go to Contained on Silence (no turret able to fire for SilentFor).
+    /// (<see cref="MachineSpec{S, E}"/>). Detected 20 s → Unstaffed, Unstaffed 300 s → Detected; Assigned, Working, Contained
+    /// and Recovered are resting (their exits are signals: Assigned goes back to Detected on Lapse, nobody assigned for
+    /// <see cref="AssignedTimeout"/>); Closed lasts the salvage time and then retires.
+    /// 2.22.2 review fix: Detected and Unstaffed also go to Contained on Silence (no turret able to fire for SilentFor);
+    /// Closed goes to Contained on Reappear (an able hostile again, no turret able to fire).
     /// </summary>
     internal static class IncidentMachine
     {
@@ -68,7 +74,7 @@ namespace CrewWorkPriorities
         public const float DetectedTimeout = 20f;
         /// <summary>Seconds unstaffed before it is looked at again as detected.</summary>
         public const float UnstaffedTimeout = 300f;
-        /// <summary>Seconds assigned without engaging before it goes back to detected.</summary>
+        /// <summary>Seconds assigned with nobody of ours assigned any more before it goes back to detected (IncidentEvent.Lapse).</summary>
         public const float AssignedTimeout = 60f;
 
         /// <summary>
@@ -79,7 +85,7 @@ namespace CrewWorkPriorities
             MachineSpec<IncidentState, IncidentEvent>.Define(EnemyVesselName, IncidentState.Detected)
                 .State(IncidentState.Detected, "察覺", DetectedTimeout, IncidentState.Unstaffed)
                 .State(IncidentState.Unstaffed, "沒人扛", UnstaffedTimeout, IncidentState.Detected)
-                .State(IncidentState.Assigned, "已派", AssignedTimeout, IncidentState.Detected)
+                .Resting(IncidentState.Assigned, "已派")
                 .Resting(IncidentState.Working, "交戰中")
                 .Resting(IncidentState.Contained, "壓制、未肅清")
                 .Resting(IncidentState.Recovered, "我方穩住")
@@ -97,6 +103,7 @@ namespace CrewWorkPriorities
                 .On(IncidentState.Assigned, IncidentEvent.Silence, IncidentState.Contained)
                 .On(IncidentState.Assigned, IncidentEvent.Relapse, IncidentState.Working)
                 .On(IncidentState.Assigned, IncidentEvent.Vanished, IncidentState.Closed)
+                .On(IncidentState.Assigned, IncidentEvent.Lapse, IncidentState.Detected)
                 .On(IncidentState.Working, IncidentEvent.Silence, IncidentState.Contained)
                 .On(IncidentState.Working, IncidentEvent.Vanished, IncidentState.Closed)
                 .On(IncidentState.Contained, IncidentEvent.Steady, IncidentState.Recovered)
@@ -108,6 +115,7 @@ namespace CrewWorkPriorities
                 .On(IncidentState.Recovered, IncidentEvent.Hurt, IncidentState.Contained)
                 .On(IncidentState.Recovered, IncidentEvent.Vanished, IncidentState.Closed)
                 .On(IncidentState.Closed, IncidentEvent.Relapse, IncidentState.Working)
+                .On(IncidentState.Closed, IncidentEvent.Reappear, IncidentState.Contained)
                 .On(IncidentState.Closed, IncidentEvent.Done, IncidentState.Retired)
                 .On(IncidentState.Closed, IncidentEvent.Vanished, IncidentState.Retired)
                 .Build();

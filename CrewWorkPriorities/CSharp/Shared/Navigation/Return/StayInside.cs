@@ -164,12 +164,16 @@ namespace CrewWorkPriorities
         /// </summary>
         private static string Exempt(AIObjectiveManager manager, Character bot)
         {
-            if (Escort.BoardSortieOf(bot) is AIObjectiveEscort board)
+            bool board = false;
+            if (Escort.BoardSortieOf(bot) is AIObjectiveEscort boarding)
             {
-                if (BoardSortieMayGo(board.Charge)) { return $"登艦／拖出 {board.Charge?.Name ?? "敵船上的人"}（敵船已壓制）"; }
+                if (BoardSortieMayGo(boarding.Charge)) { return $"登艦／拖出 {boarding.Charge?.Name ?? "敵船上的人"}（敵船已壓制）"; }
+                board = true;
             }
             else if (Escort.AutoOf(bot) is { OnStandby: false } sortie) { return $"增援 {sortie.Charge?.Name ?? "船外的人"}（船員自己派的，救倒下或被圍的人）"; }
-            if (Escort.HasActiveOrders(manager)) { return "玩家的命令"; }
+            // 2.22.2 review (combat-5): a held board sortie is not a player's order (HasActiveOrders counts the crew's own
+            // sortie as busy, which let every board sortie through and named it a player's order).
+            if (board ? Escort.HasPlayerOrders(manager) : Escort.HasActiveOrders(manager)) { return "玩家的命令"; }
             if (OutsideRescue.IsRescuer(bot)) { return "出艙救倒下的人"; }
             if (SelfRescue.IsBreaching(bot)) { return "從外面切開進來"; }
             return null;

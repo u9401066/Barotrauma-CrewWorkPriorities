@@ -30,8 +30,11 @@ namespace CrewWorkPriorities
         /// <summary>Item identifier → owning package name (the merged prefab-owners.txt).</summary>
         private static readonly Dictionary<string, string> owners = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
-        /// <summary>Clients told already (by session id), and the round start was told.</summary>
-        private static readonly HashSet<byte> told = new HashSet<byte>();
+        /// <summary>
+        /// Clients told already (by connection: 2.22.2 review, runtime-5, the session id is a byte vanilla reuses, so a manager
+        /// who reconnected or a new one given a freed id was never told), and the round start was told.
+        /// </summary>
+        private static readonly HashSet<Client> told = new HashSet<Client>();
         private static bool roundTold;
 
         /// <summary>When the connected clients are looked at next (wall clock ms).</summary>
@@ -46,7 +49,9 @@ namespace CrewWorkPriorities
         /// <summary>At plugin start (the first settings load): writes the snapshot and compares it with the last one; once per session.</summary>
         public static void Snapshot()
         {
-            if (taken || !Fixes.SafetyModList.On) { return; }
+            // 2.22.2 review (runtime-5): only where CWP acts (the server, single player); a client with CWP wrote its own
+            // snapshot over the server's (one machine shares the save folder) and could print the server's missing mods.
+            if (taken || !Fixes.SafetyModList.On || !Config.IsAuthority) { return; }
             taken = true;
             try
             {
@@ -156,7 +161,9 @@ namespace CrewWorkPriorities
         {
             if (missing.Length == 0 || !Fixes.SafetyModList.On || Environment.TickCount64 < nextPoll) { return; }
             nextPoll = Environment.TickCount64 + 5000;
-            foreach (var client in Clients()) { Tell(client); }
+            var connected = Clients();
+            if (told.Count > 0) { told.RemoveWhere(c => !connected.Contains(c)); }
+            foreach (var client in connected) { Tell(client); }
         }
 
         /// <summary>A mod-safety text as a server message to every connected client who may manage the server's settings (§11).</summary>
@@ -168,10 +175,10 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>Sends the text to a client with ManageSettings, once per session id.</summary>
+        /// <summary>Sends the text to a client with ManageSettings, once per connection.</summary>
         private static void Tell(Client client)
         {
-            if (client == null || !client.HasPermission(ClientPermissions.ManageSettings) || !told.Add(client.SessionId)) { return; }
+            if (client == null || !client.HasPermission(ClientPermissions.ManageSettings) || !told.Add(client)) { return; }
             Compat.DirectMessage(client, MissingMessage());
         }
 

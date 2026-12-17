@@ -164,7 +164,7 @@ namespace CrewWorkPriorities
             return pick.Item;
         }
 
-        /// <summary>No crewmate out in the water (FiringLanes.AtRisk) within the line from the turret to the target.</summary>
+        /// <summary>No crewmate out in the water or aboard the enemy vessel (FiringLanes.AtRisk) within the line from the turret to the target.</summary>
         private static bool LaneClear(Vector2 from, Vector2 to, float length, Character gunner)
         {
             if (length < 1f) { return true; }

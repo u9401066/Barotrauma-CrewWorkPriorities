@@ -54,7 +54,7 @@ namespace CrewWorkPriorities
             if (WorldState.IsCaregiver(bot))
             {
                 var hull = d.Patient.CurrentHull ?? d.Patient.AnimController?.CurrentHull;
-                bool covered = HostilesIn(hull) == 0 || CoverIn(hull) != null;
+                bool covered = HostilesIn(hull, d.Patient) == 0 || CoverIn(hull) != null;
                 if (!covered)
                 {
                     if (d.Waiting.Count < 8) { d.Waiting.Add(bot); }

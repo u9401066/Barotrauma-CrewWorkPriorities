@@ -295,7 +295,8 @@ namespace CrewWorkPriorities
             run.Warned = true;
             warnings++;
             string room = Storage.HullName(item.CurrentHull);
-            Speech.Say(speaker, Talk.Alert, Topic.Damage, $"反應爐要爆了，離開{room}一帶！", $"cwpmeltdown{item.ID}", 120f, crew: true, fresh: true);
+            Speech.Say(speaker, Talk.Alert, Topic.Damage, $"反應爐要爆了，離開{room}一帶！", $"cwpmeltdown{item.ID}", $"meltdown:{item.ID}", Speech.LifeWarning,
+                120f, crew: true, fresh: true);
         }
 
         private static void End(Item item, string why)

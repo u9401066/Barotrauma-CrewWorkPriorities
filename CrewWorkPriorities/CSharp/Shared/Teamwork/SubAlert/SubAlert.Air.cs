@@ -170,7 +170,7 @@ namespace CrewWorkPriorities
                 : air ? Lines.Get("ship.air.room", "[room]一帶的空氣大約 [n] 秒後就不夠了，大家注意！", ("room", room), ("n", n))
                     : Lines.Get("ship.pressure.room", "[room]快淹滿了，大約 [n] 秒後水壓會致命，沒穿潛水衣的快出來！", ("room", room), ("n", n));
             var speaker = Speech.Anyone(prefer: c => c.CurrentHull == hull);
-            bool said = speaker != null && Speech.Say(speaker, Talk.Alert, Topic.Damage, line, $"cwpair{d.Stock.Kind}{d.Site}", 0f, crew: true);
+            bool said = speaker != null && Speech.Say(speaker, Talk.Alert, Topic.Damage, line, $"cwpair{d.Stock.Kind}{d.Site}", $"air:{d.Stock.Kind}:{d.Site}", Speech.LifeWarning, 0f, crew: true);
             Journal.Note("通報", $"→ 無線電：{line}（{(said ? speaker.Name : speaker == null ? "沒有能通話的船員" : $"{speaker.Name} 沒說出口")}）（機制：船況通報）", always: true);
         }
 

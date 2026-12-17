@@ -321,7 +321,7 @@ namespace CrewWorkPriorities
                 ? $"[CWP 火場] {c.Name} 在火焰範圍內，照現在的走法 {rest:0.0} 秒後還在火裡（{Storage.HullName(c.CurrentHull)}，火 {s.FledWidth:0}px）→ 不等 {Settings.Exposure:0.#} 秒，先退出"
                 : $"[CWP 火場] {c.Name} 在火焰範圍內 {now - s.Since:0.0} 秒（{Storage.HullName(c.CurrentHull)}，火 {s.FledWidth:0}px，燒傷 {BurnRate(c):0.0}/s，" +
                 $"約 {Show(down)} 秒昏迷，出去要 {tOut:0.0} 秒）→ 退出{(tooHot ? "（撐不住）" : "")}", Color.Orange);
-            if (tooHot) { Speech.Say(c, Talk.Alert, Topic.Damage, "火太大了，我先退出來！", "cwpfireout", 20f, fresh: true); }
+            if (tooHot) { Speech.Say(c, Talk.Alert, Topic.Damage, "火太大了，我先退出來！", "cwpfireout", $"fireout:{c.ID}", Speech.LifeWarning, 20f, fresh: true); }
         }
 
         /// <summary>Seconds the bot may stay in the flames right now: <see cref="Settings.Exposure"/>, or more for an allowed job.</summary>
