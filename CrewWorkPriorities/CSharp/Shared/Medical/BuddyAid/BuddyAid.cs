@@ -120,11 +120,17 @@ namespace CrewWorkPriorities
                 // past it): the nearest bot in a station without masks mustn't leave a player choking while the sub has them.
                 var consumer = HomeScope.PlaceOf(patient.Submarine);
                 var sideHas = new Dictionary<HomePlace, bool>();
+                // 2.22.0.1 (playersuit): for a player a suit without a tank does, with a tank to put in it.
+                bool body = BodyOk(patient, need);
                 bool CanBring(Character c)
                 {
                     if (Carried(c, need) != null) { return true; }
                     var side = HomeScope.PlaceOf(c.Submarine);
-                    if (!sideHas.TryGetValue(side, out bool has)) { sideHas[side] = has = Item.ItemList.Any(FetchFilter(c, need, consumer)); }
+                    if (!sideHas.TryGetValue(side, out bool has))
+                    {
+                        sideHas[side] = has = Item.ItemList.Any(FetchFilter(c, need, consumer)) ||
+                            (body && Item.ItemList.Any(FetchFilter(c, need, consumer, body: true)) && Item.ItemList.Any(FetchFilter(c, Need.Tank, consumer)));
+                    }
                     return has;
                 }
                 // Air is a clock on a life: Life class, and the life floor lets a warden go when nobody else can.
@@ -142,8 +148,15 @@ namespace CrewWorkPriorities
                 ai.ObjectiveManager.AddObjective(objective);
                 airJobs[patient] = new Job { Helper = helper, Objective = objective, LastCurrent = now };
                 Claim(airJobs, patient, $"送{NeedName(need)}@{patient.Name}");
-                string state = patient.IsIncapacitated ? "倒地沒有空氣" : "沒有潛水裝快沒氣了";
-                DebugConsole.NewMessage($"[CWP 互助] {patient.Name} {state} → {helper.Name} 帶{NeedName(need)}過去", Color.LightBlue);
+                bool early = !patient.IsIncapacitated && need == Need.Suit && EarlySuit(patient, patient.CurrentHull);
+                string state = patient.IsIncapacitated ? "倒地沒有空氣" :
+                    early ? $"沒有潛水衣，在 {Storage.HullName(patient.CurrentHull)}（{DeadlyText(patient.CurrentHull)}）" : "沒有潛水裝快沒氣了";
+                DebugConsole.NewMessage($"[CWP 互助] {patient.Name} {state} → {helper.Name} 帶{NeedName(need)}過去{(early ? "（playersuit）" : "")}", Color.LightBlue);
+                if (early)
+                {
+                    Speech.Say(helper, Talk.Report, Topic.Buddy, Lines.Get("ship.playersuit.fetch", "[player]，你沒有潛水衣，我去拿一件給你！", ("player", patient.Name)),
+                        $"cwpplayersuit{patient.ID}", 60f);
+                }
             }
             if (Settings.ToAir) { TellPlayers(now); }
 

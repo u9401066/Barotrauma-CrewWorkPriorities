@@ -18,5 +18,12 @@ namespace CrewWorkPriorities
         /// not put on by a crewmate who never fights. Off and in a legacy round: nothing is kept for the fighters.
         /// </summary>
         public static readonly Switch FirstPick = Add("GearFixes", "firstpick", true, "最好的戰甲留給前線");
+
+        /// <summary>
+        /// fairyield (2.22.0.1): a bot hands a worn item over only when what it puts on instead is comparable (it loses at most
+        /// twice the margin or a quarter of the slot's score), or when the crewmate gains at least twice what it loses and it
+        /// is no fighter; never to a crewmate who couldn't take the item (it would be kept for a fighter). Off: 2.22.0.
+        /// </summary>
+        public static readonly Switch FairYield = Add("GearFixes", "fairyield", true, "讓出裝備不吃虧");
     }
 }

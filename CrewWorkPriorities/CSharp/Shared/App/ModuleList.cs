@@ -76,6 +76,9 @@ namespace CrewWorkPriorities
             AIObjectiveLeaveSub.Register(),
             SubAlert.Register(),
             Stranded.Register(),
+            StayInside.Register(),
+            // 2.22.0.2: our turrets' firing lanes (the shot guard, the crew in a lane, rescues into one); uses Stranded.
+            FiringLanes.Register(),
             Trail.Register(),
 
             // Exploring. Travel before Scooters below: both hook AIObjectiveGoTo.Act, in this order.
@@ -87,6 +90,8 @@ namespace CrewWorkPriorities
 
             // Getting through, and putting things where they belong.
             Unstuck.Register(),
+            // 2.22.0.2: an outside edge Unstuck gave up on is avoided by everyone's paths for a while.
+            OutsideEdges.Register(),
             Doorways.Register(),
             // 2.20.6: nothing stored across the sub and our station (its guard runs ahead of storage's by patch priority).
             Ownership.Register(),

@@ -2975,8 +2975,32 @@
        2.21.3 測試伺服器之後（同樣由上面的開關管，還沒再跑）：
          flank：不在敵人房間的射手，去位置的最短路要是非穿過敵人房間不可（避開它的路比較長），就不選那個位置（以前只量離敵人本身多近，大房間照樣穿過去）；
          meleeassist：從另一側揮擊時，登艦者的身體從頭到腳都擋在前面，身後纏鬥的隊友頭或腳超出它的碰撞體也不算擋到。
-       每一行 [CWP 協同] 都寫出是哪條規則（機制：近身協同）。測試：cwp_board check 的「近身協同」組；cwp:scenario tangle（off：全關對照）。 -->
-  <CombatFixes meleeassist="true" assistrange="400" meleestick="6" standaside="true" standasideall="false" callback="true" callbackhurt="0.5" standoff="true" standoffrange="350" backoff="true" flank="true" flanktime="12" retarget="true" holdsee="true" />
+       每一行 [CWP 協同] 都寫出是哪條規則（機制：近身協同）。測試：cwp_board check 的「近身協同」組；cwp:scenario tangle（off：全關對照）。
+       2.22.0.1 hotfix（12-17 那一局：敵船任務的潛艇開電磁槍，船員在艙外補洞被打死，敵船的 7 個船員被當成自己人）：
+         encounterteam：只有真正的 PvP 回合兩邊都算自己人；原版的敵船任務（潛艇對戰任務）也會把敵船放進第二艘主船的位置，
+           以前 CWP 因此把敵船的 Team2 船員當成船員（發配槍、整理口袋、當病人治療、從不算威脅，砲塔和值班不打它）；false＝2.22.0；
+         stayinside：有砲塔的敵船（船員知道上面有敵人）在 stayrange 公尺內（10–300），或船員剛被另一艘船上的人打中時，
+           在船上的 bot 做不是救命的工作時不出艙（尋路不走船外的路點；原版「找安全處」穿著潛水衣時會從船外繞，12-17 兩個補洞的人就是這樣出去被打死的），
+           已經在船外的馬上回船內並說「敵船在開火，我先回船內！」；船外焊補也等到解除；例外（寫進 [CWP 不出艙]）：玩家的命令、出艙救倒下的人、從外面切開進來；
+           最後一個跡象之後 stayhold 秒（5–300）才解除，開始和解除各寫一行 [CWP 不出艙]。
+       （查證原版：牆段受損但還沒到 100% 時碰撞體還在，電磁槍矢打到就消失；只有整段打穿（損傷到上限）才有洞讓子彈飛進艙內。）
+       2.22.0.2 hotfix（12-17 第二局：船長操作唯一的脈衝鐳射打敵船，在船外補洞的 Liza 擋在砲口前被打倒；去救她的人又在砲口前被打了 35 次）：
+         砲塔的射線：我們的人在操作、正在開砲（3 秒內開過）或在充能、或 bot 砲手瞄著目標的砲塔，從砲塔中心沿砲管方向，
+           寬 lanewidth 公尺（0.5–5）再加上這發砲彈本身的碰撞體和爆炸半徑（脈衝鐳射：光束沒有寬度、命中爆炸 1.5 公尺），隨散布和瞄準容許角變寬；
+           船員用每個肢體的物理碰撞體判斷（原版判命中就是看這些，不是看圖）；在完整房間裡的人有牆擋，不算。
+         muzzlelanes：bot 在船外、身體在射線裡：對操作那座砲的玩家說「[玩家]，我在砲口前面，先別開砲！」（每人 30 秒一次），重新規劃路線
+           （船外在射線裡的路點跟致命水壓一樣貴，有別的路就繞），不是出來救人、陪同、有命令或切開進來的就回船內（「我在砲口前面，先回船內！」）；
+           lanerange 公尺（20–500）以內的射線才算。紀錄 [CWP 砲口]。
+         playerguard：玩家開砲的那一刻，砲彈整段射程的錐形裡有我們的人（活著，倒著也算）就這一砲不發（不耗彈藥、不耗電，充能照留，
+           射線一清下一次就會發）；用伺服器訊息告訴那位玩家是誰擋在哪座砲前（每 4 秒最多一次，第一次附上怎麼關掉）。要照開就設 false。
+         turretlane：bot 砲手開砲的那一刻再照砲管實際方向、砲彈整段射程查一次（以前只在決定開砲時查砲塔到目標中心那條線、多 2.5 公尺：
+           脈衝鐳射是光束，打偏就一直飛下去；砲管只要在目標 10 度內 bot 就開；剛從破口游出去、離缺口 1.5 公尺內的人原版仍算在船內，也被略過）。
+         lanerescue：倒在一座沒有防誤傷的砲（關了 playerguard 的玩家）射線裡的人，出艙救援和增援先等，並由最近的 bot 用無線電請砲手先別開砲；
+           有防誤傷時照救，出去的人說「[玩家]，我要出去救 X，先別開砲！」。
+         stayinside 的例外：船員自己派的增援以前寫成「玩家的命令」，現在寫「增援 X（船員自己派的…）」。
+         stayholes：不出艙期間，在水裡補外牆破洞的人中心一離開那間房的範圍就先往房間中間游回去（原版焊槍在水裡會直直游向缺口、再沿缺口橫移，
+           打穿的牆段沒有碰撞體，12-17 Liza 就是補左下的破洞時到了船外）。全部 false＝2.22.0.1。 -->
+  <CombatFixes meleeassist="true" assistrange="400" meleestick="6" standaside="true" standasideall="false" callback="true" callbackhurt="0.5" standoff="true" standoffrange="350" backoff="true" flank="true" flanktime="12" retarget="true" holdsee="true" encounterteam="true" stayinside="true" stayrange="80" stayhold="30" stayholes="true" muzzlelanes="true" lanerange="100" lanewidth="1" playerguard="true" turretlane="true" lanerescue="true" />
 
   <!-- 戰備換裝與護甲評分（2.21.3）：每一項 true 是新規則、false 回到 2.21.2（只有平時換裝）；cwp_board legacy 本回合全部關閉。
        combatgear：被登艦（或敵方人員的船接近）時，前線的人（保安；沒有保安時由助手等頂上）來得及才去換上附近最好的護甲／頭盔；醫官、技師維持輕裝；已經在打的不去換；
@@ -3013,8 +3037,12 @@
            換好的護甲被拿走時記下是誰（潛水裝、玩家、拿著它的人、平時換裝或不明）；換裝這趟被另一趟換衣服蓋掉時記成異常；
            換回後把護甲送回櫃子的那一趟也在工作板上登記差事（以前只有去拿和換回有）；
          approach：30 公尺內有載著敵人的船、船員卻一個都沒追蹤到時記一次「敵船沒被追蹤到」（這種船接近時不會先換裝）。
-       每一行 [CWP 戰備]／[CWP 裝備] 都寫出機制（戰備換裝）。測試：cwp_board check 的「戰備換裝」「裝備評分」組；cwp:scenario tangle gear。 -->
-  <GearFixes combatgear="true" approach="true" approachwindow="120" alarm="false" margin="8" maxtrip="40" gainmin="8" combatslow="0.45" priority="59.5" restoreafter="90" flapwindow="60" flapquiet="240" brokenat="5" rating="true" firstpick="true" />
+       每一行 [CWP 戰備]／[CWP 裝備] 都寫出機制（戰備換裝）。測試：cwp_board check 的「戰備換裝」「裝備評分」組；cwp:scenario tangle gear。
+       2.22.0.1 hotfix：fairyield：平時換裝把身上的東西讓給隊友時，自己換上的要差不多（最多少 2 倍 margin 分或原本的四分之一），
+         不然只有自己不是前線、而且隊友多得的分數至少是自己少掉的兩倍才讓；脫下來會留給前線的人（firstpick）、隊友根本拿不到的也不讓
+         （12-17：助手把 Combat Engineer（19.8 分）換成司務長服裝（2.8 分）讓給技師，技師因為 firstpick 拿不到，被收進軍械庫，助手後來穿著司務長服裝陣亡）；
+         放在地上留給隊友時也不留給拿不到的人。不讓時寫一行 [CWP 換裝] …不把 X 讓給 Y：原因（fairyield）。false＝2.22.0。 -->
+  <GearFixes combatgear="true" approach="true" approachwindow="120" alarm="false" margin="8" maxtrip="40" gainmin="8" combatslow="0.45" priority="59.5" restoreafter="90" flapwindow="60" flapquiet="240" brokenat="5" rating="true" firstpick="true" fairyield="true" />
 
   <!-- 船況修正（2.22.0）：ballastsinking：船已經過重、正在下沉時，壓載艙和氣閘的破洞算「浮力有危險」，照補、不延後（以前只看 300 秒內會不會失去浮力，
        已經過重時那個時鐘是到壓壞深度的時間，常常超過 300 秒，就被判成沒風險）；開始照補時寫一行「船已過重下沉：壓載艙破洞照補（壓壞時鐘 N 秒）」，
@@ -3028,8 +3056,17 @@
        「Y 已經是致命水壓」），每間每次寫一行 [CWP 通報]；有人在的房間剩不到 2 分鐘時上無線電（每間每次一句），其他只上船況通報和 F3；
        airneed：有船員知道的空氣時鐘在跑（損管 horizon 秒內，預設 600）、製氧機低於原版的維修線（80%）時，發一個救命級的需求並啟動損管
        （損管的空氣任務接手修；寫成「磨損（78%，出力約 61%）」或「壞了（0%）」）；製氧機因為反應爐沒供電而沒電時，
-       需求給反應爐（損管的電力任務接手）；其他原因寫一行「沒派人」（缺電原因 2.22.1 才分類）。全部 false＝2.21.3。 -->
-  <ShipFixes ballastsinking="true" ascend="true" ascendat="600" ascendflood="0.5" airalert="true" airneed="true" />
+       需求給反應爐（損管的電力任務接手）；其他原因寫一行「沒派人」（缺電原因 2.22.1 才分類）。全部 false＝2.21.3。
+       2.22.0.1 hotfix：playersuit：在船上、清醒、身上沒穿也沒帶潛水衣的玩家，所在的房間已經是致命水壓、或照潛水衣路線的時鐘 playersuitahead 秒內（30–600）會變成致命水壓時，
+         最近有空的 bot（同伴互助，跟其他差事一樣走名冊和租約，每個玩家一個人）去拿一件潛水衣（附氧氣瓶；沒有裝好氧氣瓶的就拿一件空的再拿一瓶裝進去）交給玩家：
+         放進玩家的背包，滿了就放在他腳邊，出發時用無線電說「[玩家]，你沒有潛水衣，我去拿一件給你！」；絕不從別人身上拿。
+         以前要等玩家已經在致命水壓的房間裡快沒氣了才送（12-17 船長淹死前 2 秒才找，那時已經沒有裝好氧氣瓶的潛水衣）。false＝2.22.0。
+       2.22.0.2 hotfix：outsideedge：bot 在船外卡住、重新規劃路線也沒用（16 秒）而放棄時，它卡住的那一段船外路線（往它要去的路點、再往下一點，照它走的方向）
+         edgememory 秒內（60–1800）大家的路線都避開（跟致命水壓一樣貴，沒別的路才走），下一個入口、拖著傷患回船的路都改從別邊繞；
+         每段寫一次 [CWP 卡住] …過不去 → …秒內大家船外的路線避開這一段，那個 bot 說「這邊過不去，我換條路回船！」。
+         （12-17：K-01 左下船殼外的路點 #1261→#1262→#1263 離 25 度斜船殼只有 0.1–0.4 公尺、就在左下脈衝鐳射底下，Liza 去四個入口都走這段、卡了 3 分鐘，
+         拖她的人也卡在同一段。）false＝2.22.0.1。 -->
+  <ShipFixes ballastsinking="true" ascend="true" ascendat="600" ascendflood="0.5" airalert="true" airneed="true" playersuit="true" playersuitahead="120" outsideedge="true" edgememory="300" />
 
   <!-- 母港（2.22.1，母港自主）：停靠在自己的哨站時，沒有倒數在跑，是最便宜的時間；閒著的 bot 把時間拿來補下一趟要用的東西、補哨站、
        收好東西、幫玩家拿材料。工作照價值排（救命的庫存先於船的、先於雜事），做完了說一次就休息，不再四處亂晃。玩家永遠優先。

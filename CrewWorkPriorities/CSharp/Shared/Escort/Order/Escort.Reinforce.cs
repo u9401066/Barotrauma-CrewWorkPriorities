@@ -105,6 +105,16 @@ namespace CrewWorkPriorities
                 foreach (var foe in foes.Take(3)) { FieldsOfFire.RequestCover(foe, caller ?? charge, "船外的人被圍"); }
                 if (SentTo(charge) >= Settings.Reinforcements || (nextSend.TryGetValue(charge, out double next) && now < next)) { continue; }
                 nextSend[charge] = now + SendInterval;
+                // 2.22.0.2 (lanerescue): the one in trouble lies in a turret's lane whose shots nothing holds: wait, ask the gunner.
+                if (FiringLanes.RescueHold(charge) is string inLane)
+                {
+                    if (!noneNoted.TryGetValue(charge, out double laneNoted) || now - laneNoted > 30.0)
+                    {
+                        noneNoted[charge] = now;
+                        DebugConsole.NewMessage($"[CWP 增援] {charge.Name} {why}，先不派人：{inLane}（lanerescue）", Color.Orange);
+                    }
+                    continue;
+                }
                 var bot = PickReinforcement(charge, mainSub, out string none);
                 if (bot?.AIController is not HumanAIController ai)
                 {
@@ -134,6 +144,7 @@ namespace CrewWorkPriorities
                         : $"敵人 {foes.Count} 隻，擋不住，請求增援！{charge.DisplayName}，往船上撤！", $"cwpreinforceask{charge.ID}", 30f, crew: true);
                 }
                 Speech.Say(bot, Talk.Report, Topic.Escort, $"收到，我帶武器出去支援 {charge.DisplayName}！", $"cwpreinforce{bot.ID}", 30f, fresh: true);
+                FiringLanes.Announce(bot, charge);
             }
         }
 

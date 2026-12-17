@@ -37,7 +37,7 @@ namespace CrewWorkPriorities
         /// t in [min, max]. The clearance is piecewise linear along AB, so checking the ends and where AB crosses the
         /// axis or the muzzle plane is exact.
         /// </summary>
-        private static bool Touches(Vector2 a, Vector2 b, Vector2 u, float tan, float width, float max, float min)
+        internal static bool Touches(Vector2 a, Vector2 b, Vector2 u, float tan, float width, float max, float min)
         {
             float ta = Vector2.Dot(a, u), tb = Vector2.Dot(b, u);
             float ca = a.X * u.Y - a.Y * u.X, cb = b.X * u.Y - b.Y * u.X;
@@ -64,8 +64,28 @@ namespace CrewWorkPriorities
                 (Math.Abs(tb - ta) > 0.001f && Inside(ta / (ta - tb)));
         }
 
+        /// <summary>
+        /// 2.22.0.2 (the turrets' lanes, <see cref="FiringLanes"/>): whether any limb of <paramref name="c"/>, by its physics
+        /// capsule with the real radius (not capped), comes within <paramref name="margin"/> + t·<paramref name="widen"/> of the
+        /// ray from <paramref name="from"/> along <paramref name="dir"/> (unit), for t from -margin to <paramref name="length"/>;
+        /// <paramref name="along"/>: the nearest limb centre's distance along the ray.
+        /// </summary>
+        internal static bool LimbsInCone(Character c, Vector2 from, Vector2 dir, float length, float margin, float widen, out float along)
+        {
+            along = float.MaxValue;
+            float sec = (float)Math.Sqrt(1f + widen * widen);
+            bool hit = false;
+            foreach (var (_, p, q, r) in Shapes(c, capRadius: false))
+            {
+                if (!Touches(p - from, q - from, dir, widen, margin + r * sec, length + r, -margin - r)) { continue; }
+                hit = true;
+                along = Math.Min(along, Vector2.Dot((p + q) / 2f - from, dir));
+            }
+            return hit;
+        }
+
         /// <summary>Every limb as a capsule (segment and radius) in display units, as it lies right now.</summary>
-        private static IEnumerable<(Limb Limb, Vector2 A, Vector2 B, float Radius)> Shapes(Character c, bool capRadius = true)
+        internal static IEnumerable<(Limb Limb, Vector2 A, Vector2 B, float Radius)> Shapes(Character c, bool capRadius = true)
         {
             var limbs = c.AnimController.Limbs;
             if (limbs == null || limbs.Length == 0)
@@ -127,7 +147,15 @@ namespace CrewWorkPriorities
         /// <summary>Largest damaging explosion of the loaded round (cosmetic muzzle flashes carry no afflictions).</summary>
         private static float BlastRadius(RangedWeapon ranged)
         {
-            var prefab = ranged.FindProjectile()?.Item?.Prefab;
+            return BlastRadiusOf(ranged.FindProjectile()?.Item?.Prefab);
+        }
+
+        /// <summary>
+        /// The largest damaging explosion (one with an affliction) anywhere in a round's prefab (px; 0: none, or no prefab).
+        /// Shared with the turrets' lanes (2.22.0.2).
+        /// </summary>
+        internal static float BlastRadiusOf(ItemPrefab prefab)
+        {
             if (prefab == null) { return 0f; }
             if (blastRadius.TryGetValue(prefab, out float radius)) { return radius; }
             radius = 0f;

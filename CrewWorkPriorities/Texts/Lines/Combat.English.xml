@@ -7,4 +7,10 @@
   <cwpline.combat.assist>Going in to help [name]!</cwpline.combat.assist>
   <cwpline.combat.flank>I'll take it from [room].</cwpline.combat.flank>
   <cwpline.combat.selfdefence>It's got me, I'm fighting back!</cwpline.combat.selfdefence>
+  <cwpline.combat.lane.muzzle>[player], I'm in front of your gun, hold fire!</cwpline.combat.lane.muzzle>
+  <cwpline.combat.lane.back>I'm in the line of fire, coming back in!</cwpline.combat.lane.back>
+  <cwpline.combat.lane.rescue>[player], I'm going out for [name], hold your fire!</cwpline.combat.lane.rescue>
+  <cwpline.combat.lane.rescue.bot>[player], [name] is in front of your gun, hold fire, I'm going out to get them!</cwpline.combat.lane.rescue.bot>
+  <cwpline.combat.guard.player>[name] is in front of [turret] (about [m] m): this shot was held. You can fire as soon as the line is clear.</cwpline.combat.guard.player>
+  <cwpline.combat.guard.howto>(CWP friendly-fire guard; to fire anyway, set &lt;CombatFixes playerguard&gt; to false in priorities.xml.)</cwpline.combat.guard.howto>
 </infotexts>

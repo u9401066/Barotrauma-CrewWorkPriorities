@@ -1,5 +1,6 @@
 using Barotrauma;
 using Microsoft.Xna.Framework;
+using System.Linq;
 
 namespace CrewWorkPriorities
 {
@@ -25,6 +26,8 @@ namespace CrewWorkPriorities
         private AIObjectiveFindDivingGear ownGear;
         private bool ownGearChecked;
         private AIObjectiveGetItem getGear;
+        /// <summary>2.22.0.1 (playersuit): the tank for a suit fetched without one.</summary>
+        private AIObjectiveGetItem getTank;
         private AIObjectiveGoTo goTo;
         private float elapsed;
         private bool finished;
@@ -103,7 +106,8 @@ namespace CrewWorkPriorities
                     return;
                 }
             }
-            var item = BuddyAid.Carried(character, need);
+            bool body = BuddyAid.BodyOk(Patient, need);
+            var item = BuddyAid.Carried(character, need, body);
             if (item == null)
             {
                 RemoveSubObjective(ref goTo);
@@ -112,13 +116,14 @@ namespace CrewWorkPriorities
                     {
                         AllowStealing = false,
                         SpeakIfFails = false,
-                        ItemFilter = BuddyAid.FetchFilter(character, need, HomeScope.PlaceOf(Patient.Submarine))
+                        ItemFilter = GearFilter(body)
                     },
                     onCompleted: () => RemoveSubObjective(ref getGear),
                     onAbandon: () => Fail($"拿不到{BuddyAid.NeedName(need)}"));
                 return;
             }
             RemoveSubObjective(ref getGear);
+            if (body && !BuddyAid.HasTank(item) && !FillTank(item)) { return; }
             // Within reach and in sight (not through a wall or a closed hatch).
             if (Vector2.DistanceSquared(character.WorldPosition, Patient.WorldPosition) < BuddyAid.HandRange * BuddyAid.HandRange &&
                 character.CanSeeTarget(Patient))
@@ -136,6 +141,48 @@ namespace CrewWorkPriorities
                 },
                 onCompleted: () => RemoveSubObjective(ref goTo),
                 onAbandon: () => Fail($"走不到 {Patient.Name} 身邊"));
+        }
+
+        /// <summary>
+        /// What to fetch: gear that is ready to use; 2.22.0.1 (playersuit, <paramref name="body"/>) a suit without a tank only
+        /// when there is no ready one to be had (a tank goes in before it is handed over, <see cref="FillTank"/>).
+        /// </summary>
+        private System.Func<Item, bool> GearFilter(bool body)
+        {
+            var consumer = HomeScope.PlaceOf(Patient.Submarine);
+            var ready = BuddyAid.FetchFilter(character, need, consumer);
+            return body && !Item.ItemList.Any(ready) ? BuddyAid.FetchFilter(character, need, consumer, body: true) : ready;
+        }
+
+        /// <summary>
+        /// 2.22.0.1 (playersuit): a carried suit without a tank gets one: a full tank the helper carries, else one fetched by
+        /// buddy aid's own rules (in nobody's hands, our side of the dock). True once the suit has air.
+        /// </summary>
+        private bool FillTank(Item suit)
+        {
+            var tank = BuddyAid.Carried(character, BuddyAid.Need.Tank);
+            if (tank == null)
+            {
+                RemoveSubObjective(ref goTo);
+                TryAddSubObjective(ref getTank,
+                    () => new AIObjectiveGetItem(character, Tags.OxygenSource, objectiveManager, equip: false, checkInventory: false)
+                    {
+                        AllowStealing = false,
+                        SpeakIfFails = false,
+                        ItemFilter = BuddyAid.FetchFilter(character, BuddyAid.Need.Tank, HomeScope.PlaceOf(Patient.Submarine))
+                    },
+                    onCompleted: () => RemoveSubObjective(ref getTank),
+                    onAbandon: () => Fail($"拿不到給 {suit.Name} 的氧氣瓶"));
+                return false;
+            }
+            RemoveSubObjective(ref getTank);
+            if (suit.OwnInventory == null || !suit.OwnInventory.TryPutItem(tank, character))
+            {
+                Fail($"{tank.Name} 放不進 {suit.Name}");
+                return false;
+            }
+            DebugConsole.NewMessage($"[CWP 互助] {character.Name} 把 {tank.Name} 裝進 {suit.Name}，要拿給 {Patient.Name}（playersuit）", Color.LightGreen);
+            return true;
         }
 
         /// <summary>The crewmate's room needs diving gear (a suit under pressure) the helper doesn't wear yet.</summary>
@@ -174,6 +221,7 @@ namespace CrewWorkPriorities
             base.Reset();
             ownGear = null;
             getGear = null;
+            getTank = null;
             goTo = null;
         }
     }

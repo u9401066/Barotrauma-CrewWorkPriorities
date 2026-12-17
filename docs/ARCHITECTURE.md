@@ -9,8 +9,8 @@ use it is in the generated [module index](MODULES.md); how to change things is i
 - CWP is a C# plugin. LuaCs compiles every `.cs` under `CrewWorkPriorities/CSharp/Shared` when the game starts; there is
   no build step for players.
 - It only acts where the bots are simulated: on the server, or in single player (`Config.IsAuthority`).
-- It changes bot behaviour through [Harmony](https://harmony.pardeike.net/) patches on vanilla methods (116 patches on 90
-  methods in 2.22.0) and by giving bots vanilla objectives, some of them its own subclasses. It doesn't override any
+- It changes bot behaviour through [Harmony](https://harmony.pardeike.net/) patches on vanilla methods (124 patches on 94
+  methods in 2.22.0.2) and by giving bots vanilla objectives, some of them its own subclasses. It doesn't override any
   game content.
 - Everything is a **feature** that registers itself: its patches, its hook, what it forgets between rounds and its
   settings. Features are isolated: one failing doesn't stop the others.
@@ -412,7 +412,7 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
 | home upkeep: the overhaul while docked, the upkeep round, the station's restock | `Logistics/Upkeep`; machine swaps: `Logistics/Refuel`; the overhaul's repair hook: `DamageControl/Repairs/RepairRules.Overhaul.cs` |
 | escorts: getting ready, following, fighting outside | `Escort/Objective` (the states), `Escort/Order` (the order itself) |
 | wrecks, ruins, beacon stations | `Exploration` |
-| doors, getting stuck, the way back to the sub | `Navigation`; coming aboard from a wreck or ruin: `Navigation/Return/Stranded.cs`; following into a site from the water: `Exploration/Travel/Travel.Outside.cs` |
+| doors, getting stuck, the way back to the sub | `Navigation`; coming aboard from a wreck or ruin: `Navigation/Return/Stranded.cs`; following into a site from the water: `Exploration/Travel/Travel.Outside.cs`; staying inside near an armed hostile: `Navigation/Return/StayInside*.cs`; an outside edge nobody gets past: `Navigation/Stuck/OutsideEdges.cs` |
 | how a managed trip ended | `Work/Scheduling/Managed.Endings.cs` (`EndOf`, `Drop`) |
 | the work board: modes, the tick, the clearing, the backlog line | `Board/Runtime` (`WorkBoard.Compute.cs`, `.Clearing.cs`, `.Backlog.cs`, `.Apply.cs`, `.Settings.cs`); the pure rules: `Domain/Scheduling` (`ClearingHouse*`, `ClearingMatrix*`, `LeaseRules`, `Sequencer*`, `BoardInvariants`) |
 | leases (presence, pause, expiry, tether) and how a lease changes a priority | `Board/Leases`; `Board/Execution` (`Executor`, `Executor.Tether.cs`, `KindSpec`); each kind's spec: `App/BoardKinds.cs` |
@@ -426,6 +426,7 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
 | turret, watch, helm, standby and suit leases | `Combat/Turrets/Gunnery.Board.cs`, `Gunnery.Leases.cs`; `Navigation/Helm/HelmWatch.Board.cs`; `Logistics/DivingGear/DivingGear.Board.cs` |
 | the reactor warden (rods to 0) | `DamageControl/Reactor/ReactorFuel.Warden*.cs` (spec, plan, staging, tick, giving up, log), `AIObjectiveFuelWatch.cs`; the arithmetic: `Domain/Fuel/FuelClock.cs` |
 | far fire | `Combat/Turrets/TurretReach*.cs` (reach, flag, trigger, settings) |
+| turret firing lanes: crew out of a manned turret's lane, the shot held while crew is in it (2.22.0.2, `<CombatFixes muzzlelanes playerguard turretlane lanerescue>`) | `Combat/Turrets/FiringLanes.cs` (the lanes, the path penalty), `.Guard.cs` (the `TryLaunch` hold), `.Crew.cs` (moving out, rescue waits); limb capsules and blast radius: `Combat/CloseCombat/CloseCombat.Shapes.cs` |
 | safe scrap | `Logistics/Empties/Empties.Safe.cs` |
 | station tanks going home | `Logistics/Empties/Empties.Back.cs` (back trips), `Logistics/Departure/Departure.Home.cs` (taking the sub's tanks along), `Crew/HomeScope/HomeScope.Origin.cs` (the saved tags) |
 | what bots know | `Crew/Awareness` |

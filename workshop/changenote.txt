@@ -8,6 +8,20 @@
 - Every new behaviour has its own switch (false = 2.22.0); cwp_board legacy still puts the whole round back to 2.20.7.
 - Built against game 1.15.40.0 and LuaCs 1.0.125. Only checked offline: not run in the game or on a test server yet; please report from play.
 
+2.22.0.2
+- A player's turret shot is held (no ammo or power spent, charge kept) while one of our crew is out in the water in its path, and the player is told who is in front of which turret. Bot gunners check the same at launch (the old gate missed a pulse-laser beam past the target and a swimmer just out of a breach). Switches: <CombatFixes playerguard turretlane>.
+- Bots outside keep out of a manned turret's lane (tested by every limb, widened by the round's blast): they re-plan, tell the gunner "[player]，我在砲口前面，先別開砲！" and go back inside. Rescues wait for a lane without the guard and ask the gunner to hold fire. Switches: <CombatFixes muzzlelanes lanerange lanewidth lanerescue>.
+- While the stay-inside window is open, a bot welding a breach in water no longer swims out through it. CWP's own reinforcement is no longer labelled as a player's order. Switch: <CombatFixes stayholes>.
+- A bot stuck on an outside stretch makes everyone's outside route avoid it for 5 minutes ("這邊過不去，我換條路回船！"), also when dragging someone. Switch: <ShipFixes outsideedge edgememory>.
+- cwp_board legacy still puts the whole round back to 2.20.7. Only checked offline: not run in the game or on a test server; please report from play.
+
+2.22.0.1
+- Fix: in an enemy-submarine mission the enemy crew counted as ours (CWP armed them, sorted their pockets, treated them as patients and never saw their sub as a threat). Both teams count as ours only in PvP now. Switch: <CombatFixes encounterteam>.
+- While a hostile sub with working turrets is within 80 m, or it shot our crew in the last 30 s, bots don't path outside the hull and those outside come back in ("敵船在開火，我先回船內！"). A player's escort order, outside rescue and cutting back in are exempt. Switch: <CombatFixes stayinside stayrange stayhold>.
+- A bot no longer gives its good suit to a crewmate if that leaves it much worse off (on 12-17: Combat Engineer → cook's outfit). Switch: <GearFixes fairyield>.
+- When a conscious player has no diving suit and their room is lethal or about to be (2 min), the nearest free bot brings one (with a tank) and hands it over ("[player]，你沒有潛水衣，我去拿一件給你！"). Switch: <ShipFixes playersuit playersuitahead>.
+- cwp_board legacy still puts the whole round back to 2.20.7. Only checked offline: not run in the game or on a test server; please report from play.
+
 2.22.0
 - With nobody at the helm, a sub that is too heavy and sinking is taken up by the autopilot (its ballast is pumped out) when crush depth is less than 10 minutes away or half the dry rooms are flooded. Said once on the radio; touch the helm and you have it back at once. Switch: <ShipFixes ascend ascendat ascendflood>.
 - A sub already too heavy and sinking gets its ballast-tank breaches sealed instead of deferred. Switch: <ShipFixes ballastsinking>.

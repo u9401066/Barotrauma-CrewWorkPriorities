@@ -149,6 +149,17 @@ namespace CrewWorkPriorities
                     continue;
                 }
                 waitNoted.Remove(patient);
+                // 2.22.0.2 (lanerescue): lying in a turret's lane whose shots nothing holds: wait, the gunner is asked once.
+                if (FiringLanes.RescueHold(patient) is string inLane)
+                {
+                    waits[patient] = (inLane, now + WaitRecheck);
+                    if (!waitNoted.TryGetValue(patient, out double laneNoted) || now - laneNoted > WaitNote)
+                    {
+                        waitNoted[patient] = now;
+                        DebugConsole.NewMessage($"[CWP 出艙救援] {inLane}（lanerescue）", Color.Orange);
+                    }
+                    continue;
+                }
                 var rescuer = PickRescuer(patient);
                 if (rescuer?.AIController is not HumanAIController ai)
                 {
@@ -172,6 +183,7 @@ namespace CrewWorkPriorities
                     held: () => jobs.TryGetValue(patient, out var j) && j == job, lapse: () => job.LastCurrent = double.NegativeInfinity,
                     working: () => Running(job, Timing.TotalTime));
                 Speech.Say(rescuer, Talk.Report, Topic.Rescue, $"我出去把 {patient.DisplayName} 帶回來！", $"cwpoutsiderescue{patient.ID}", 60f);
+                FiringLanes.Announce(rescuer, patient);
                 float meters = Vector2.Distance(rescuer.WorldPosition, patient.WorldPosition) / 100f;
                 DebugConsole.NewMessage($"[CWP 出艙救援] {rescuer.Name} → 出艙救 {patient.Name}（{meters:0} 公尺）", Color.LightGreen);
             }

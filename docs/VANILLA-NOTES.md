@@ -146,6 +146,10 @@ To read a class yourself: `ilspycmd -t Barotrauma.AIObjectiveGoTo DedicatedServe
   opens one hatch and shuts the other.
 - **Halfway through a hatch the character is in no sub:** `Ragdoll.FindHull` sets `Submarine` from the current hull,
   so `Submarine == null` as soon as `CurrentHull` is. It doesn't mean "clear of the sub".
+- **Just out of a breach a character still counts as aboard** (1.15.40). When a character leaves its hull,
+  `Ragdoll.FindHull` returns early, keeping `CurrentHull` and `Submarine`, while a gap of that sub is within 150 px
+  (or a limb touches one of the room's gaps). A swimmer just outside a breach is therefore "in the sub". To tell who is
+  really in the water, compare `WorldPosition` with the hull's `WorldRect` (2.22.0.2's `FiringLanes.Exposed`).
 - **Loose items never block characters.** Their bodies don't collide. If a bot gets stuck where something is lying, the
   cause is something else, such as a gap or a trap.
 
@@ -193,6 +197,24 @@ To read a class yourself: `ilspycmd -t Barotrauma.AIObjectiveGoTo DedicatedServe
   another when the enemy is more than 3 m away, so a weak melee weapon helps only up close.
 - **A Team2 human in our sub isn't friendly.** `SpotEnemies` / `ReportProblems` add a combat on sight (Offensive or
   Defensive for every visible intruder when no combat runs).
+- **`Submarine.MainSubs[1]` isn't only PvP** (1.15.40). `SubmarineEncounterMission` sets `Submarine.AnotherMainSub`
+  (= `MainSubs[1]`) to its enemy sub when the slot is free, so "a second main sub" also means an enemy-sub mission. PvP is
+  the game mode (`PvPMode`, internal; its preset `GameModePreset.PvP`). 2.22.0.1 (`<CombatFixes encounterteam>`).
+- **A wall section stops a projectile until it is destroyed** (1.15.40). `Structure.SectionBodyDisabled` is
+  `damage >= MaxHealth`; `UpdateSections` builds a collision body for every other section, so a leaking section (a gap
+  from 10 % damage, `SectionIsLeaking`, open up to 0.75) still blocks shots. A projectile that touches the sub's body
+  looks for a wall or item body at that point (`Projectile.ShouldIgnoreSubmarineCollision`) and flies on only where
+  there is none: through a fully destroyed section, or outside the hull. The coilgun bolt removes itself on impact.
+- **A suited bot's find safety may path outside.** `AIObjectiveFindSafety` gives its go-to `AllowGoingOutside` when the
+  bot is protected from pressure (or in an airlock); every other go-to keeps inside nodes only when it starts inside.
+  On 12-17 two welders took that way out and were shot by an enemy sub; 2.22.0.1 (`<CombatFixes stayinside>`) refuses
+  outside nodes while an armed hostile craft is near.
+- **Vanilla welds a hull breach from inside.** `AIObjectiveFixLeak`'s go-to ends on a waypoint in a room linked to the
+  gap and requires the bot to be in such a room; only CWP's `AIObjectiveOutsideWeld` goes out.
+- **A welder in water steers by hand, not along waypoints.** `RepairTool.CrewAIOperate`, in water, steers straight
+  at the gap while it is farther than 0.75 × the beam's reach and sideways along it when close (`SteeringManual`, no path
+  nodes). Through a section that is broken through this can carry the bot out of the hull, which a path-node rule never
+  sees; 2.22.0.2 (`<CombatFixes stayholes>`) turns such a bot back to its room while the stay-inside window is open.
 - **Vanilla's own check before a shot is one ray** (`AIObjectiveCombat.Attack`): from the weapon to the enemy's position,
   against friendly limbs, once the barrel points within 45° (plus the bot's inaccuracy) of the enemy. Nothing limits how
   many bots fire at one enemy, in whatever room. CWP's close combat tests the real cone and lets only a few fire at one
@@ -234,6 +256,25 @@ To read a class yourself: `ilspycmd -t Barotrauma.AIObjectiveGoTo DedicatedServe
 - **A round's speed is the turret's launch impulse plus the round's `launchimpulse`** (in m/s); its life is the
   shortest delayed status effect that removes it (or sets condition ≤ −100). Flak bursts within about 0.25 s. A turret's
   ammo box only spawns the projectile when it fires, so before the first shot the round is read from the content.
+- **Every turret shot is launched on the server, in `Turret.TryLaunch`** (1.15.40). A player's trigger (`trigger_in`
+  from the periscope or controller) calls `item.Use`, or `TryLaunch` directly for a turret that isn't character-usable
+  (the pulse laser); a bot fires the same way through `CrewAIOperate` → `SetInput(Shoot)` → the controller. `TryLaunch`
+  sets `tryingToCharge`, returns false at once on a client, then checks reload, charge and power before it takes ammo or
+  power; `Launch` creates the network event. So a prefix that returns false on the server cancels the shot with nothing
+  spent and nothing to sync, and keeping `tryingToCharge` true keeps the charge (2.22.0.2 `<CombatFixes playerguard
+  turretlane>`).
+- **The pulse laser is a hit-scan beam with a blast at the end.** `pulselaser.xml`: one charged shot (1 s),
+  `MaxAngleOffset` 10° (a bot fires once the barrel is within 10° of its aim point), the bolt `hitscan="true"` (reach
+  `HitScanMaxRange`, 50000 px by default) and an `Explosion` of range 150 px (1.5 m) on impact. A miss keeps going far
+  past the target, so a gate that only looks from the turret to the target (plus a margin) leaves the rest of the beam
+  open.
+- **CWP's own auto reinforcement counts as an order.** `Escort.HasActiveOrders` includes a bot sent by CWP's
+  reinforcement (`Escort.AutoOf`, not on standby). 2.22.0.1's stay-inside exemption therefore called it 「玩家的命令」;
+  2.22.0.2 labels it as the crew's own sortie and holds it while the charge lies in an unguarded turret lane.
+- **Waypoint IDs at runtime are not the file's.** On K-01 Nautilus (workshop 2777383405) runtime waypoint IDs were the
+  `.sub` file's ID + 57 (matched through the gunnery-room nodes), so `#1262→#1263` in a log is file 1319→1320: an outside
+  chain 0.1–0.4 m under the 25° shell plating, right under the lower-left pulse laser. Read a sub's file with this offset
+  in mind (it depends on what was created before the sub loaded).
 
 ## Tools, suits and medicine
 

@@ -151,7 +151,7 @@ CWP 沒有物品名單：它會讀每個啟用模組裡的每一件物品，照�
 
 ## 運作方式
 
-CWP 是 C# 外掛，由 LuaCs 在遊戲啟動時編譯，並用 [Harmony](https://harmony.pardeike.net/) 修改 90 個原版方法（116 個補丁）。
+CWP 是 C# 外掛，由 LuaCs 在遊戲啟動時編譯，並用 [Harmony](https://harmony.pardeike.net/) 修改 94 個原版方法（124 個補丁）。
 每當原版重新排列某個 bot 的工作時，所有功能都會依序執行一次：
 
 ```text
