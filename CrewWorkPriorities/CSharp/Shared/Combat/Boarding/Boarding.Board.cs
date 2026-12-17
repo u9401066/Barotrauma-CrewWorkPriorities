@@ -1,6 +1,8 @@
 // 2.22.2 K3 (SPEC-2.22.2-ADDENDUM §20.1, §4.4, §4.7): the Boarding kind's callbacks (board-solved), and the helpers the
 // Extract kind shares: the bot's kit (a ranged weapon with rounds, armour, a suit), the way over, the rescuer's own risk
 // under the Life cap, and the risk abort of a holder (cap × 1.25 for 2 s).
+// Ref R11, R12 (rules of engagement, danger first: the Life cap and the abort); Ref R17 (K3 proposal): HumanAIController.cs
+// HasDivingSuit, Submarine.cs IsConnectedTo, Hull.cs ConnectedGaps (API use).
 using Barotrauma;
 using System;
 using System.Collections.Generic;

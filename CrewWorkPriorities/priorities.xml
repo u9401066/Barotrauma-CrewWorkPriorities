@@ -2960,6 +2960,8 @@
        2.22.2（SPEC M1）：2.21.3 的射手協同已移除，被纏鬥擋住的射手交給原版（停火時跟隨距離縮到 3–3.9 公尺、太近而後面有空間就後退）。
          下面這些鍵不再讀取，舊設定檔留著只會在載入時提示一次「已移除」：meleeassist、assistrange、meleestick、callback、callbackhurt、
          standoff、standoffrange、backoff、flank、flanktime、retarget、holdsee。零容忍停火、射手上限、開火紀律照舊。
+         gatecache（2.22.2 M3）：bot 開火前的射線和爆炸判斷，對同一個敵人、同一把武器保留 0.1 秒，不再每一格重算；
+           照保留的「射線清」真的打出一發時會再查一次，打到自己人就丟掉；false＝每一格重算（2.22.1）。
        每一行 [CWP 協同] 都寫出是哪條規則（機制：近身協同）。測試：cwp_board check 的「近身協同」組。
        2.22.0.1 hotfix（12-17 那一局：敵船任務的潛艇開電磁槍，船員在艙外補洞被打死，敵船的 7 個船員被當成自己人）：
          encounterteam：只有真正的 PvP 回合兩邊都算自己人；原版的敵船任務（潛艇對戰任務）也會把敵船放進第二艘主船的位置，
@@ -2985,7 +2987,7 @@
          stayinside 的例外：船員自己派的增援以前寫成「玩家的命令」，現在寫「增援 X（船員自己派的…）」。
          stayholes：不出艙期間，在水裡補外牆破洞的人中心一離開那間房的範圍就先往房間中間游回去（原版焊槍在水裡會直直游向缺口、再沿缺口橫移，
            打穿的牆段沒有碰撞體，12-17 Liza 就是補左下的破洞時到了船外）。全部 false＝2.22.0.1。 -->
-  <CombatFixes standaside="true" standasideall="false" encounterteam="true" stayinside="true" stayrange="80" stayhold="30" stayholes="true" muzzlelanes="true" lanerange="100" lanewidth="1" playerguard="true" turretlane="true" lanerescue="true" />
+  <CombatFixes standaside="true" standasideall="false" gatecache="true" encounterteam="true" stayinside="true" stayrange="80" stayhold="30" stayholes="true" muzzlelanes="true" lanerange="100" lanewidth="1" playerguard="true" turretlane="true" lanerescue="true" />
 
   <!-- 戰備換裝與護甲評分（2.21.3）：每一項 true 是新規則、false 回到 2.21.2（只有平時換裝）；cwp_board legacy 本回合全部關閉。
        combatgear：被登艦（或敵方人員的船接近）時，前線的人（保安；沒有保安時由助手等頂上）來得及才去換上附近最好的護甲／頭盔；醫官、技師維持輕裝；已經在打的不去換；

@@ -1,6 +1,7 @@
 // 2.22.2 K3 (SPEC-2.22.2-ADDENDUM §20.4, switch <IncidentFixes turretfirst>): while an enemy vessel fires (its incident is
 // Working), our gunners take its firing turret first. No new patch: the aim runs inside Gunnery's existing
 // Turret.CrewAIOperate postfix (Gunnery.SweepPostfix), and every shot still passes FiringLanes' Turret.TryLaunch guard.
+// Ref R15 (K3 proposal): Turret.cs CrewAIOperate, IsPointingTowards, CheckLineOfSight, CanShoot, HasPowerToShoot (API use).
 using Barotrauma;
 using Barotrauma.Items.Components;
 using FarseerPhysics;

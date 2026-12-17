@@ -1,6 +1,7 @@
 // 2.22.2 K3 (SPEC-2.22.2-ADDENDUM §19.3): the enemy vessel's signals, read from the game once a second for EnemyVessel.Feed.
 // No new Harmony patch: a turret's launch time is vanilla's own Turret.LastFiredTime (set at the actual launch, ds_all.cs
 // 253586 @ v1.15.40.0), which FiringLanes' TryLaunch guard never changes.
+// Ref R15 (K3 proposal): Turret.cs LastFiredTime, HasPowerToShoot, User; Controller.cs (API use).
 using Barotrauma;
 using Barotrauma.Items.Components;
 using System;
