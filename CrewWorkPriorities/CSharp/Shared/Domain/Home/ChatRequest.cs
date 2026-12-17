@@ -37,13 +37,20 @@ namespace CrewWorkPriorities
         /// <summary>The bot's name before "；" or ";" or after "@" ("" for whoever is best placed).</summary>
         public readonly string Addressee;
 
+        /// <summary>
+        /// The command began with "!" or "！". Without it only the "Name;" form reads as a command, and the caller must then
+        /// find a managed bot of that name (otherwise it is ordinary chat with a semicolon).
+        /// </summary>
+        public readonly bool Bang;
+
         /// <summary>Builds a request.</summary>
-        public ChatRequest(RequestVerb verb, string item, int count, string addressee)
+        public ChatRequest(RequestVerb verb, string item, int count, string addressee, bool bang = true)
         {
             Verb = verb;
             Item = item ?? "";
             Count = count < 1 ? 1 : count;
             Addressee = addressee ?? "";
+            Bang = bang;
         }
 
         /// <summary>Not a command.</summary>
@@ -137,7 +144,7 @@ namespace CrewWorkPriorities
             int count = 1;
             if (verb is RequestVerb.Bring or RequestVerb.Craft) { item = SplitCount(rest, out count); }
             if (verb is RequestVerb.Cancel or RequestVerb.Status or RequestVerb.Help) { item = ""; }
-            request = new ChatRequest(verb, item.Trim(), count, addressee);
+            request = new ChatRequest(verb, item.Trim(), count, addressee, bang);
             return true;
         }
 

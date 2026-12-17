@@ -60,6 +60,8 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void Short(Request r, Part part, int found, int inFlight)
         {
+            // A "!做" order's output still in a running machine: wait for it (the request expires like any other).
+            if (r.Order != null) { return; }
             part.Exhausted = true;
             var other = loads.Where(l => !l.Finished && l.Request != r && l.Part.Prefab == part.Prefab).Select(l => l.Request).OrderBy(q => q.AskedAt).ThenBy(q => q.Serial).FirstOrDefault();
             if (found == 0 && inFlight == 0 && part.Delivered == 0)
@@ -237,8 +239,24 @@ namespace CrewWorkPriorities
             else if (o.HadAlready > 0) { SayTo(r, load.Bot, "request.have", "[item] 已經拿到了。", ("item", part.Name)); }
             if (o.ReturnedTo != null)
             {
-                SayTo(r, load.Bot, "request.returned", "[player] 走遠了，[item] 放回 [container] 了。", ("player", r.Player?.Name ?? ""), ("item", part.Name), ("container", o.ReturnedTo.Name));
-                Close(r, "玩家走遠了，放回去");
+                // Only "the player walked away" is said as that; a load that took too long or found no way is said as it was,
+                // and planned once more before the request is closed (2.22.1 review).
+                if (o.Failure == "玩家走遠了")
+                {
+                    SayTo(r, load.Bot, "request.returned", "[player] 走遠了，[item] 放回 [container] 了。", ("player", r.Player?.Name ?? ""), ("item", part.Name), ("container", o.ReturnedTo.Name));
+                    Close(r, "玩家走遠了，放回去");
+                    return;
+                }
+                r.Reasoned = true;
+                if (part.Replans < 1)
+                {
+                    part.Replans++;
+                    part.Exhausted = false;
+                    SayTo(r, load.Bot, "request.retry", "[item] 這趟沒送成（[why]），先放回 [container]，等一下再送。", ("item", part.Name), ("why", o.Failure), ("container", o.ReturnedTo.Name));
+                    return;
+                }
+                SayTo(r, load.Bot, "request.failed", "[item] 送不過去（[why]），放回 [container] 了；需要再叫一次。", ("item", part.Name), ("why", o.Failure), ("container", o.ReturnedTo.Name));
+                Close(r, $"{o.Failure}，放回去");
                 return;
             }
             if (o.Lost > 0 && o.Given + o.HadAlready < load.Count)

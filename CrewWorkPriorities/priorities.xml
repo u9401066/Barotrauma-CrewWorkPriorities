@@ -3048,13 +3048,13 @@
   <HomeRequests />
 
   <!-- 庫存目標（2.22.1，開關是 <HomeFixes stock craft>）：停靠在家時要補到的量。沒有 <Target> 時用預設：
-       潛水衣＝船員數＋1、氧氣瓶＝每件潛水衣 2 瓶（半瓶以上才算）、焊槍燃料 2、滅火器 2、備用燃料棒＝每座反應爐 2 根（沒用完、沒裝進反應爐的）、
+       潛水衣＝船員數＋1、氧氣瓶＝每件潛水衣 2 瓶（半瓶以上才算；不自己做：原版做出來是空瓶）、焊槍燃料 2、滅火器 2、備用燃料棒＝每座反應爐 2 根（沒用完、沒裝進反應爐的）、
        電池＝每個船員 1 顆（半格電以上）；哨站：每台供氧機器 2 瓶氧氣、每台燃料機器 2 份燃料，再加 <Home reserveoxygen reservefuel>。
        船員＝CWP 管的 bot 加上我們這邊的玩家。藥不在這裡（醫官的藥單照舊）。
        寫了 <Target> 就只用寫的那些（預設全部不算）：
          kind：suits 潛水衣、o2 氧氣瓶、weldfuel 焊槍燃料、extinguisher 滅火器、fuelrods 燃料棒、cells 電池、fuel 哨站燃料、material 材料（要寫 item）；
          side：sub（預設）或 station；per：crew 每個船員、suit 每件潛水衣、machine 每台機器（船上是反應爐），不寫就是固定數量；
-         count：每單位幾個（固定數量時就是數量）；extra：再加幾個；craft="false"：不自己做；life="true"：救命的（它要的材料別的不能用）；
+         count：每單位幾個（固定數量時就是數量）；extra：再加幾個；craft="false"：不自己做（做出來不算數的，例如空的氧氣瓶、沒電的電池，不會做）；life="true"：救命的（它要的材料別的不能用）；
          item：只算這個物品 ID 或標籤；make：要做的物品 ID（不寫用原版的：divingsuit、oxygentank、weldingfueltank、extinguisher、fuelrod、batterycell）；label：報告裡的名字。
        例：<Target kind="suits" per="crew" count="1" extra="1" life="true" />　<Target kind="material" item="steel" count="10" craft="false" label="鋼" />
        stationkeep：哨站沒有自己目標的東西，船上來拿時哨站至少留幾個（預設 1）；maxjobs：同時排幾件搬東西的工作（預設 4；做東西是一台加工台一件）。 -->

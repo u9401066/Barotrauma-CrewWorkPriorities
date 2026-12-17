@@ -34,7 +34,7 @@ namespace CrewWorkPriorities
         private const float HandRange = 130f;
         /// <summary>Seconds a player out of reach is waited for before the load goes back.</summary>
         private const double WaitFor = 60.0;
-        /// <summary>Seconds a load may take in all before it goes back.</summary>
+        /// <summary>Seconds a load may be worked on (the bot acting on it, not parked or pre-empted) before it goes back.</summary>
         private const double GiveUpAfter = 300.0;
         /// <summary>Seconds between walks after a failed one.</summary>
         private const double RetryWalk = 3.0;
@@ -81,8 +81,8 @@ namespace CrewWorkPriorities
         private AIObjectiveGetItem get;
         /// <summary>The walk under way.</summary>
         private AIObjectiveGoTo goTo;
-        /// <summary>Game seconds it started.</summary>
-        private readonly double started;
+        /// <summary>Seconds the bot has acted on it (Act's delta time: not while parked, pre-empted or behind another objective).</summary>
+        private double acted;
         /// <summary>Since when the player has been out of reach (NaN: reachable).</summary>
         private double waitSince = double.NaN;
         /// <summary>No walk before this time (after a failed one).</summary>
@@ -100,7 +100,6 @@ namespace CrewWorkPriorities
             this.priority = priority;
             this.mayTake = mayTake ?? (i => true);
             pending = new List<Item>(items ?? Array.Empty<Item>());
-            started = Timing.TotalTime;
         }
 
         /// <summary>The bot and the player are still there (the player alive, connected and ours).</summary>
@@ -137,7 +136,8 @@ namespace CrewWorkPriorities
                 PutBack();
                 return;
             }
-            if (now - started > GiveUpAfter)
+            acted += deltaTime;
+            if (acted > GiveUpAfter)
             {
                 StartReturn("太久了");
                 return;
@@ -249,7 +249,12 @@ namespace CrewWorkPriorities
                     SpeakIfFails = false,
                     DebugLogWhenFails = false,
                 },
-                onCompleted: () => RemoveSubObjective(ref goTo),
+                onCompleted: () =>
+                {
+                    RemoveSubObjective(ref goTo);
+                    // A walk that got there clears an earlier failed one: only a run of failures for WaitFor sends the load back.
+                    waitSince = double.NaN;
+                },
                 onAbandon: () =>
                 {
                     RemoveSubObjective(ref goTo);
@@ -274,6 +279,9 @@ namespace CrewWorkPriorities
             {
                 var where = Put(item);
                 if (where == DeliverWhere.None) { continue; }
+                // What lies in an input or at the player's feet is theirs now: the take gate holds it as a player's move
+                // (<HomeFixes playerhold>), so the floor sweep or the station's tidying never carries the delivery off.
+                if (where != DeliverWhere.Inventory) { Ownership.NoteGiven(item, Recipient); }
                 Given++;
                 Where = where;
                 CarryLedger.Release(character, item, LedgerOwner);

@@ -75,6 +75,8 @@ namespace CrewWorkPriorities
             if (i == item || i.RootContainer == item || i.Removed || i.Illegitimate) { return false; }
             // A duffel bag left on the floor is to be emptied (the floor sweep does), never filled.
             if (i.HasTag(DespawnContainer) || (i.RootContainer?.HasTag(DespawnContainer) ?? false)) { return false; }
+            // 2.22.1: the players' deconstruct bin is theirs to fill: what a bot put there would be taken apart.
+            if (DeconBins.IsBin(i) || (i.RootContainer is Item rootBin && DeconBins.IsBin(rootBin))) { return false; }
             if (!i.IsInteractable(character) || (ignored != null && ignored.Contains(i))) { return false; }
             if (i.Submarine == null || !character.IsAllowedToInteractWithItemsOnSub(i.Submarine) || i.CurrentHull == null || i.Condition <= 0f) { return false; }
             // Not into a burning room or the flames' reach (the floor sweep's rule): live run 128, a spent fuel rod was taken to

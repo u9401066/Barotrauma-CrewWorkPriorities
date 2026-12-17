@@ -123,7 +123,9 @@ namespace CrewWorkPriorities
             if (overhauls.Count >= Settings.OverhaulHands || now < nextOverhaulScan) { return; }
             nextOverhaulScan = now + OverhaulScan;
             var targets = Item.RepairableItems.Where(i => OverhaulKind(i) && OverhaulWhyNotFor(i, now) == null).ToList();
-            overhaulTargets = targets.Count;
+            // The backlog counts only what some bot of ours could ever take (skilled enough, a repair job for it, free to go
+            // there): a device nobody qualifies for never keeps the crew from resting (2.22.1 review).
+            overhaulTargets = targets.Count(AnyoneCapable);
             // The sub first (HomeScope's order), the most worn first; a station device only gets a bot none of the sub's could use
             // (a sub device nobody aboard can repair doesn't hold the station's for the whole stay).
             var pool = targets.OrderBy(i => HomeScope.Rank(false, HomeScope.PlaceOf(i.Submarine))).ThenBy(i => i.ConditionPercentage).ToList();
@@ -134,6 +136,23 @@ namespace CrewWorkPriorities
                 if (bot != null) { Assign(bot, item, now); }
             }
             if (overhaulSkip.Count > 64) { foreach (var gone in overhaulSkip.Where(p => now >= p.Value || p.Key.Removed).Select(p => p.Key).ToList()) { overhaulSkip.Remove(gone); } }
+        }
+
+        /// <summary>
+        /// Some managed bot could take this overhaul once free: a repair job in its profile that covers it, vanilla's success
+        /// at <see cref="SkilledEnough"/> or better, and for a station device not tethered aboard (the sub watch, the warden).
+        /// </summary>
+        private static bool AnyoneCapable(Item item)
+        {
+            bool inStation = item.Submarine == HomeScope.Station;
+            foreach (var c in Character.CharacterList)
+            {
+                if (!c.IsBot || c.IsDead || c.Removed || !Config.IsManagedBot(c) || c.AIController is not HumanAIController ai) { continue; }
+                if (inStation && HomeScope.Tethered(c) != null) { continue; }
+                if (!RepairJobs(ai.ObjectiveManager, item).Any()) { continue; }
+                if (item.Repairables.Average(r => r.DegreeOfSuccess(c)) >= SkilledEnough) { return true; }
+            }
+            return false;
         }
 
         /// <summary>The best idle skilled bot for this device: the station gate passed, the most skilled and nearest, a caregiver last.</summary>

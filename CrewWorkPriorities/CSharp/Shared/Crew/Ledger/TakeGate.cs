@@ -27,6 +27,12 @@ namespace CrewWorkPriorities
         /// </summary>
         public static Func<Item, bool> PlayerMade = item => false;
 
+        /// <summary>2.22.1: the player a <see cref="PlayerMade"/> output is for (wired by Fabrication; null: none known).</summary>
+        public static Func<Item, Character> MadeFor = item => null;
+
+        /// <summary>2.22.1: the player who last moved the item (wired: Ownership.PlayerToucher; null: none known).</summary>
+        public static Func<Item, Character> MovedBy = item => null;
+
         /// <summary>The item lies in the designated deconstruct bin (wired by P3: DeconBins.Holds).</summary>
         public static Func<Item, bool> InDeconBin = item => false;
 
@@ -62,7 +68,18 @@ namespace CrewWorkPriorities
         {
             if (item == null || item.Removed || !On) { return PlayerFirstVerdict.Free; }
             var facts = Facts(item, AtHome);
-            return PlayerFirstRule.Judge(in facts, Fixes.PlayerHold.Value, forPlayer != null, forDeconBin);
+            return PlayerFirstRule.Judge(in facts, Fixes.PlayerHold.Value, ForThatPlayer(item, in facts, forPlayer), forDeconBin);
+        }
+
+        /// <summary>
+        /// The time hold is <paramref name="forPlayer"/>'s own: they made it or moved it themselves (2.22.1 review: player A's
+        /// request never lifts the hold on what player B just made or put down). Unknown who: not theirs.
+        /// </summary>
+        private static bool ForThatPlayer(Item item, in TakeFacts facts, Character forPlayer)
+        {
+            if (forPlayer == null) { return false; }
+            var who = facts.PlayerMade ? MadeFor(item) : MovedBy(item);
+            return who != null && who == forPlayer;
         }
 
         /// <summary>

@@ -125,7 +125,9 @@ namespace CrewWorkPriorities
         /// Prefix of <see cref="Inventory.PutItem"/>: a managed bot taking an item into its inventory (not a move inside it,
         /// not someone handing it over) that the take gate refuses now is recorded for I12, with what the bot was doing. The
         /// gate is asked as the bot's own job would ask it: for the player of its Deliver load, for the bin's Decon job.
-        /// Reads only; never changes the put.
+        /// Only a pick-up by a home job that is bound by the gate counts (the bot holds a Deliver or Restock lease and that
+        /// lease's objective is the one running): vanilla's own fetches and the older features that never ask the gate
+        /// (refuelling, outfitting, a suit's oxygen) are not this rule's to judge (2.22.1 review). Reads only; never changes the put.
         /// </summary>
         public static void PickPrefix(Inventory __instance, Item item, int i, Character user)
         {
@@ -135,6 +137,9 @@ namespace CrewWorkPriorities
                 var taker = __instance.Owner as Character ?? (__instance.Owner as Item)?.GetRootInventoryOwner() as Character;
                 if (taker == null || (user != null && user != taker) || !Config.IsManagedBot(taker) || item.GetRootInventoryOwner() == taker) { return; }
                 var lease = Leases.Of(taker);
+                if (lease == null || (lease.Key.Kind != WorkKind.Deliver && lease.Key.Kind != WorkKind.Restock) || lease.Objective == null) { return; }
+                var running = (taker.AIController as HumanAIController)?.ObjectiveManager?.CurrentObjective;
+                if (running != lease.Objective) { return; }
                 bool forBin = lease != null && lease.Key.Kind == WorkKind.Restock && lease.Key.Sub == (int)HomeTask.Decon;
                 var forPlayer = DeliveringFor(taker);
                 var verdict = TakeGate.Judge(item, forPlayer, forBin);

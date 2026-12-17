@@ -52,7 +52,8 @@ namespace CrewWorkPriorities
         /// <summary>
         /// I12 不拿玩家的東西 (SPEC §10): a managed bot picked up an item the take gate refused at that moment (a player's, one a
         /// player has open, moved or made within playerhold, a resident's, the decon bin's), from the pick-up record
-        /// (PlayerRequests.PickPrefix on Inventory.PutItem). One red line per bot and item, naming what the bot was doing.
+        /// (PlayerRequests.PickPrefix on Inventory.PutItem), only while its home job (a Deliver or Restock lease) is the
+        /// objective running. One red line per bot and item, naming what the bot was doing.
         /// </summary>
         private sealed class PlayerThingsMonitor : InvariantMonitor
         {

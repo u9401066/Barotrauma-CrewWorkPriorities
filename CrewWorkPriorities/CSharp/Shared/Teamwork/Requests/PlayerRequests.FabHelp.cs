@@ -91,6 +91,7 @@ namespace CrewWorkPriorities
             var r = NewRequest(player, client, HomeTask.FabHelp, named, Timing.TotalTime);
             r.Fabricator = fab != null && !HomeScope.IsHarborMachine(fab) ? fab : null;
             r.AtFabricator = fab != null;
+            if (auto) { r.AutoRecipe = recipe; }
             foreach (var (need, prefab, count) in lacks)
             {
                 r.Parts.Add(new Part { Prefab = prefab, Name = prefab.Name.Value, Want = count, Fits = i => need.MatchesItem(i) && need.IsConditionSuitable(i.ConditionPercentage) });
@@ -224,6 +225,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void AutoHelp(double now)
         {
+            DropStaleAuto();
             if (!Fixes.FabHelp.On || selections.Count == 0 || !BoardTakes()) { return; }
             foreach (var (client, sel) in selections.ToList())
             {
@@ -238,6 +240,21 @@ namespace CrewWorkPriorities
                 if (helped.TryGetValue(key, out double at) && now - at < AutoAgain) { continue; }
                 helped[key] = now;
                 Help(sel.Player, client, null, sel.Fabricator, sel.Recipe, auto: true);
+            }
+        }
+
+        /// <summary>
+        /// An automatic help whose player moved on (another recipe selected, the fabricator closed or left) is withdrawn before
+        /// more is brought: browsing the recipe list never fills the input or the player's pockets (2.22.1 review). Whatever
+        /// was already handed over stays; a stack on the way goes back with the ledger's tidying.
+        /// </summary>
+        private static void DropStaleAuto()
+        {
+            foreach (var r in book)
+            {
+                if (r.Closed || r.AutoRecipe == null) { continue; }
+                bool still = r.Client != null && selections.TryGetValue(r.Client, out var sel) && sel.Recipe == r.AutoRecipe && AtFabricator(r.Player) == sel.Fabricator;
+                if (!still) { Close(r, "玩家換了配方或離開加工台"); }
             }
         }
 

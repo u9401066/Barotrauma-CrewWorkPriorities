@@ -11,6 +11,8 @@
   <cwpline.request.craft>It can be made: !craft [item]</cwpline.request.craft>
   <cwpline.request.craftno>Can't make [item]: [why]</cwpline.request.craftno>
   <cwpline.request.craftok>[item] ×[n] is queued for crafting; I'll bring it when it's done.</cwpline.request.craftok>
+  <cwpline.request.craftstay>[item] ×[n] is queued for crafting; it will wait at the fabricator (the work board is off, so nobody can bring it).</cwpline.request.craftstay>
+  <cwpline.request.orderlost>I couldn't bring the [item] that was made; look in the fabricator or the cabinets.</cwpline.request.orderlost>
   <cwpline.request.dip> (that's for the next trip; we'll restock it)</cwpline.request.dip>
   <cwpline.request.done>[item] ×[n] is in your inventory.</cwpline.request.done>
   <cwpline.request.expired>[item] waited too long, so I dropped it; ask again if you still need it.</cwpline.request.expired>
@@ -32,6 +34,8 @@
   <cwpline.request.noneaboard>There is no [item] aboard.</cwpline.request.noneaboard>
   <cwpline.request.norecipe>[item] can't be made at a fabricator.</cwpline.request.norecipe>
   <cwpline.request.returned>[player] went out of reach; [item] went back into the [container].</cwpline.request.returned>
+  <cwpline.request.retry>The [item] didn't get there this time ([why]); I put it back in [container] and will try again shortly.</cwpline.request.retry>
+  <cwpline.request.failed>Couldn't get the [item] to you ([why]); it's back in [container]. Ask again if you still need it.</cwpline.request.failed>
   <cwpline.request.scarce>Only [n] left; [other] asked first.</cwpline.request.scarce>
   <cwpline.request.status>Home: [mode]; to do: [backlog]; your requests: [n].</cwpline.request.status>
   <cwpline.request.store>The station sells [item].</cwpline.request.store>

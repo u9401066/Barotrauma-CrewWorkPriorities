@@ -58,6 +58,8 @@ namespace CrewWorkPriorities
                 bool vanillaNamed = VanillaNamed(text, req.Addressee);
                 var named = BotNamed(req.Addressee);
                 if (vanillaNamed && named == null) { return null; }
+                // Without "!" only "OurBot；…" is a command: 「好；要先補氧氣」 (NFKC reads "；" as ";") is ordinary chat.
+                if (!req.Bang && named == null) { return null; }
                 Handle(req, sender.Character, sender, named);
                 return vanillaNamed ? Compat.LuaTrue : null;
             }
@@ -133,8 +135,16 @@ namespace CrewWorkPriorities
         /// <summary>A request nobody has taken yet: the private acknowledgement after 1.5 s, the busy line after 30 s, dropped after 10 min.</summary>
         private static void Waiting(Request r, double now)
         {
-            if (r.Closed || r.EverHeld || !LoadsOf(r).Any()) { return; }
             double waited = now - r.AskedAt;
+            // A "!做" order's delivery whose output never became free to take (taken by someone, still in the machine).
+            if (!r.Closed && r.Order != null && !LoadsOf(r).Any() && waited >= ExpireAfter)
+            {
+                SayTo(r, null, "request.orderlost", "做好的 [item] 沒辦法送過去，在加工台或櫃子裡找找。", ("item", r.Words));
+                r.Reasoned = true;
+                Close(r, "做好的找不到");
+                return;
+            }
+            if (r.Closed || r.EverHeld || !LoadsOf(r).Any()) { return; }
             if (!r.AckSaid && double.IsNaN(r.RepliedAt) && waited >= AckAfter)
             {
                 r.AckSaid = true;

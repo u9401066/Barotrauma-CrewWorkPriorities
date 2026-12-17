@@ -34,8 +34,11 @@ namespace CrewWorkPriorities
             bool b = ChatGrammar.TryParse("！bring steel x3", out var r2) && r2.Verb == RequestVerb.Bring && r2.Item == "steel" && r2.Count == 3;
             bool c = ChatGrammar.TryParse("Brady; 拿 鋼", out var r3) && r3.Verb == RequestVerb.Bring && r3.Item == "鋼" && r3.Count == 1 && r3.Addressee == "Brady";
             bool d = !ChatGrammar.TryParse("hello", out var r4) && r4.IsNone;
-            Check("P2 聊天指令文法", a && b && c && d,
-                $"!拿 鋼 5→{r1.Verb}/{r1.Item}/{r1.Count}；！bring steel x3→{r2.Verb}/{r2.Item}/{r2.Count}；Brady; 拿 鋼→{r3.Verb}/{r3.Item}/{r3.Addressee}；hello→{(d ? "不是指令" : r4.Verb.ToString())}");
+            // 2.22.1 review: a full-width "；" in ordinary chat reads as the "Name;" form without "!", which Chat handles only
+            // when the name is one of our bots (Bang false); a "!" command says Bang.
+            bool e = (!ChatGrammar.TryParse("好；要先補氧氣", out var r5) || !r5.Bang) && r1.Bang && r2.Bang;
+            Check("P2 聊天指令文法", a && b && c && d && e,
+                $"!拿 鋼 5→{r1.Verb}/{r1.Item}/{r1.Count}；！bring steel x3→{r2.Verb}/{r2.Item}/{r2.Count}；Brady; 拿 鋼→{r3.Verb}/{r3.Item}/{r3.Addressee}；hello→{(d ? "不是指令" : r4.Verb.ToString())}；好；要先補氧氣→{(e ? "沒有「!」只認我們的 bot 名" : "當成指令了")}");
         }
 
         /// <summary>

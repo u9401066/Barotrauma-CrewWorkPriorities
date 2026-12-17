@@ -27,6 +27,8 @@ namespace CrewWorkPriorities
 
         /// <summary>Outputs of a player's run (or made for a player's order), with the game second they came out.</summary>
         private static readonly Dictionary<Item, double> playerMade = new Dictionary<Item, double>();
+        /// <summary>2.22.1: the player each of those outputs is for (who ran the machine, or whose order it was).</summary>
+        private static readonly Dictionary<Item, Character> madeFor = new Dictionary<Item, Character>();
         /// <summary>Our handler on each fabricator's OnItemFabricated (removed again at the round's reset).</summary>
         private static readonly Dictionary<Fabricator, Action<Item, Character>> listening = new Dictionary<Fabricator, Action<Item, Character>>();
         /// <summary>Deconstructors a human player switched on: who, what lay in the output before, when last seen running.</summary>
@@ -47,6 +49,16 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool PlayerMade(Item item) =>
             item != null && playerMade.TryGetValue(item, out double at) && Timing.TotalTime - at < Fixes.PlayerHold.Value;
+
+        /// <summary>The player an output of <see cref="PlayerMade"/> is for (null: none known).</summary>
+        internal static Character MadeFor(Item item) => item != null && madeFor.TryGetValue(item, out var who) ? who : null;
+
+        /// <summary>Marks an output as made for that player now.</summary>
+        private static void MarkMade(Item item, Character player, double now)
+        {
+            playerMade[item] = now;
+            if (player != null) { madeFor[item] = player; }
+        }
 
         /// <summary>A run for a player's order starts at the fabricator: what it makes is theirs (marked and announced once).</summary>
         internal static void Order(Fabricator fab, Character player, Identifier product)
@@ -89,12 +101,16 @@ namespace CrewWorkPriorities
                 }
                 foreach (var output in d.OutputContainer.Inventory.AllItems)
                 {
-                    if (run.Before.Add(output)) { playerMade[output] = now; }
+                    if (run.Before.Add(output)) { MarkMade(output, run.Player, now); }
                 }
             }
             if (playerMade.Count > 256)
             {
-                foreach (var old in playerMade.Where(p => p.Key.Removed || now - p.Value >= Fixes.PlayerHold.Value).Select(p => p.Key).ToList()) { playerMade.Remove(old); }
+                foreach (var old in playerMade.Where(p => p.Key.Removed || now - p.Value >= Fixes.PlayerHold.Value).Select(p => p.Key).ToList())
+                {
+                    playerMade.Remove(old);
+                    madeFor.Remove(old);
+                }
             }
             foreach (var fab in orders.Where(o => now > o.Value.Until || o.Key.Item.Removed).Select(o => o.Key).ToList()) { orders.Remove(fab); }
         }
@@ -109,11 +125,13 @@ namespace CrewWorkPriorities
             double now = Timing.TotalTime;
             if (IsHumanPlayer(user))
             {
-                playerMade[item] = now;
+                MarkMade(item, user, now);
                 return;
             }
             if (!orders.TryGetValue(fab, out var order) || now > order.Until || item.Prefab.Identifier != order.Product) { return; }
-            playerMade[item] = now;
+            MarkMade(item, order.Player, now);
+            // SPEC §5.4: the made item is brought to the player as a request (nothing while the board doesn't take it).
+            PlayerRequests.OrderMade(order.Player, item);
             if (order.Said || user == null) { return; }
             order.Said = true;
             Journal.Note("庫存", $"{user.Name} 幫 {order.Player.Name} 做好 {item.Name}，放在 {fab.Item.Name}");
@@ -127,10 +145,12 @@ namespace CrewWorkPriorities
             foreach (var (fab, handler) in listening) { fab.OnItemFabricated -= handler; }
             listening.Clear();
             playerMade.Clear();
+            madeFor.Clear();
             playerRuns.Clear();
             orders.Clear();
             nextListen = 0;
             TakeGate.PlayerMade = PlayerMade;
+            TakeGate.MadeFor = MadeFor;
         }
     }
 }

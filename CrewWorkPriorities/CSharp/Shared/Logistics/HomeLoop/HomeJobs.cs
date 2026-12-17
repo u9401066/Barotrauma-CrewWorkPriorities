@@ -147,7 +147,11 @@ namespace CrewWorkPriorities
                 if (!jobs.TryGetValue(key, out var live) || live != job) { continue; }
                 if (!StillWanted(job))
                 {
-                    Finish(key, WorkOutcome.Done, "不需要了");
+                    // A held job whose objective completed is finished work even when its own Wanted already says so (Harbor's
+                    // carries): counted, so cwp_home's 「做完」 agrees with the docked summary (2.22.1 review).
+                    bool completed = Leases.Holder(key)?.Objective is AIObjective done && done.IsCompleted;
+                    if (completed) { Finished++; }
+                    Finish(key, WorkOutcome.Done, completed ? "做完了" : "不需要了");
                     continue;
                 }
                 if (key.Kind == WorkKind.Restock && mode == HomeMode.Away) { Withdraw(key, "離港了"); continue; }

@@ -36,9 +36,10 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// 2.22.1: the station's restock (one item a trip, one trip crew-wide) yields to Harbor's Spares jobs: with
-        /// &lt;HomeFixes stationstock&gt; and the home loop (&lt;HomeFixes loop&gt;) both on. Either off: 2.22.0's restock.
+        /// &lt;HomeFixes stationstock&gt; and the home loop (&lt;HomeFixes loop&gt;) both on, and the board taking Restock jobs
+        /// (not off, not shadowed by cwp_board or by strikes). Any of them not: 2.22.0's restock.
         /// </summary>
-        internal static bool RestockYields => Fixes.StationStock.On && Fixes.DockedLoop.On;
+        internal static bool RestockYields => Fixes.StationStock.On && Fixes.DockedLoop.On && WorkBoard.IsOn(WorkKind.Restock);
 
         /// <summary>What the sub keeps of this spare's kind before the station gets any: its readiness list, plus the medic's share of a medical ingredient.</summary>
         internal static int SubKeepOf(Barotrauma.Item sample) =>

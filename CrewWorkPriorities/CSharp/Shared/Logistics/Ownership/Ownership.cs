@@ -42,12 +42,15 @@ namespace CrewWorkPriorities
         private static int refused;
         /// <summary>2.21.0 g4 (S5): what a player took or put somewhere this round (the safe scrap never takes it), and (2.21.1) when last.</summary>
         private static readonly Dictionary<Item, double> playerTouched = new Dictionary<Item, double>();
+        /// <summary>2.22.1: which player last took or put the item somewhere (a player's request lifts only their own hold).</summary>
+        private static readonly Dictionary<Item, Character> playerToucher = new Dictionary<Item, Character>();
 
         public static void Reset()
         {
             refusalLogged.Clear();
             refused = 0;
             playerTouched.Clear();
+            playerToucher.Clear();
             ResetCarryBack();
         }
 
@@ -59,14 +62,34 @@ namespace CrewWorkPriorities
         internal static bool PlayerTouchedWithin(Item item, double seconds) =>
             item != null && ((playerTouched.TryGetValue(item, out double at) && Timing.TotalTime - at < seconds) || (item.GetRootInventoryOwner() is Character c && c.IsPlayer));
 
+        /// <summary>2.22.1: the player who last took or put the item somewhere this round, or carries it now (null: none known).</summary>
+        internal static Character PlayerToucher(Item item)
+        {
+            if (item == null) { return null; }
+            if (item.GetRootInventoryOwner() is Character c && c.IsPlayer) { return c; }
+            return playerToucher.TryGetValue(item, out var who) ? who : null;
+        }
+
+        /// <summary>2.22.1: a bot delivered the item to that player (into a machine's input, at their feet): counted as the player's move.</summary>
+        internal static void NoteGiven(Item item, Character player)
+        {
+            if (item == null || item.Removed || player == null || !player.IsPlayer) { return; }
+            NoteTouched(item, player);
+        }
+
         /// <summary>Notes a player's move (with or without an own station); the set is kept small by dropping removed items.</summary>
-        private static void NoteTouched(Item item)
+        private static void NoteTouched(Item item, Character who)
         {
             if (playerTouched.Count > 2048)
             {
-                foreach (var gone in playerTouched.Keys.Where(i => i.Removed).ToList()) { playerTouched.Remove(gone); }
+                foreach (var gone in playerTouched.Keys.Where(i => i.Removed).ToList())
+                {
+                    playerTouched.Remove(gone);
+                    playerToucher.Remove(gone);
+                }
             }
             playerTouched[item] = Timing.TotalTime;
+            if (who != null) { playerToucher[item] = who; }
         }
 
         /// <summary>
@@ -89,7 +112,8 @@ namespace CrewWorkPriorities
                 // 2.21.0 g4 (S5): a player's move, or a thing put on a player, is never scrapped this round; a player's move
                 // also drops a saved origin tag (players decide where things belong), with or without an own station.
                 bool byPlayer = user != null && user.IsPlayer;
-                if (byPlayer || (owner as Character ?? (owner as Item)?.GetRootInventoryOwner() as Character)?.IsPlayer == true) { NoteTouched(item); }
+                var holder = owner as Character ?? (owner as Item)?.GetRootInventoryOwner() as Character;
+                if (byPlayer || holder?.IsPlayer == true) { NoteTouched(item, byPlayer ? user : holder); }
                 if (byPlayer) { HomeScope.ClearOriginTags(item); }
                 if (HomeScope.Station == null) { return; }
                 if (byPlayer)

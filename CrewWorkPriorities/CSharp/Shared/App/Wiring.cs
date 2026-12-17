@@ -54,6 +54,7 @@ namespace CrewWorkPriorities
             // a player's recent move (Ownership), a player's own craft (Fabrication, P3 sets it), the decon bin (P3).
             HomeScope.WatchHeld = () => SubWatch.Held;
             TakeGate.PlayerMovedWithin = Ownership.PlayerTouchedWithin;
+            TakeGate.MovedBy = Ownership.PlayerToucher;
             TakeGate.InDeconBin = DeconBins.Holds;
             // A known sub repair that can't be worked on now (waiting for the pumps, shut in for a fire) doesn't hold the station's.
             HomeScope.RepairWorkable = i => !DamageControl.WaitsForPumps(i) && !FireSafety.ShutIn(i.CurrentHull);

@@ -50,23 +50,35 @@ namespace CrewWorkPriorities
                 FreeClaims.Escape | FreeClaims.Unfit | FreeClaims.Trip);
         }
 
+        /// <summary>Seconds added to a player's delivery for a bot on a 2.20.7 home errand (a free bot goes first; a chore never blocks it).</summary>
+        private const float ErrandPenalty = 60f;
+
         /// <summary>
-        /// A bot's seconds: the job's own cost, else the chart's walk to the site; +infinity when (1) it is the sub watch and
-        /// the job is in the station, (2) the station gate refuses it a station job (HomeScope.WhyNotAt, Upkeep, quiet), or (3)
-        /// it holds a 2.20.7 home errand (<see cref="homeErrands"/>).
+        /// A bot's seconds: the job's own cost, else the chart's walk to the site; +infinity when (1) it is the sub watch (or,
+        /// for a delivery, tethered aboard) and the job is in the station, (2) the station gate refuses it a station chore
+        /// (HomeScope.WhyNotAt, Upkeep, quiet), or (3) it holds a 2.20.7 home errand (<see cref="homeErrands"/>). A player's
+        /// Deliver is not a chore (SPEC §1.3: players win): the station's hands cap doesn't hold it back, and a home errand
+        /// only adds <see cref="ErrandPenalty"/>.
         /// </summary>
         private static float Cost(Character bot, WorkOffer offer)
         {
             var job = Of(offer.Key);
             if (job == null || bot == null) { return float.PositiveInfinity; }
+            bool deliver = offer.Key.Kind == WorkKind.Deliver;
             if (job.Place == HomePlace.Station)
             {
                 if (SubWatch.IsWatch(bot)) { return float.PositiveInfinity; }
-                if (HomeScope.Station != null && HomeScope.WhyNotAt(bot, HomeScope.Station, HomeWork.Upkeep, false, quiet: true) != null) { return float.PositiveInfinity; }
+                if (deliver ? HomeScope.Tethered(bot) != null
+                    : HomeScope.Station != null && HomeScope.WhyNotAt(bot, HomeScope.Station, HomeWork.Upkeep, false, quiet: true) != null) { return float.PositiveInfinity; }
             }
-            if (OnHomeErrand(bot)) { return float.PositiveInfinity; }
+            float extra = 0f;
+            if (OnHomeErrand(bot))
+            {
+                if (!deliver) { return float.PositiveInfinity; }
+                extra = ErrandPenalty;
+            }
             float seconds = job.Cost != null ? job.Cost(bot) : Leases.HullOf(offer.SiteHull) is Hull site ? HullChart.Seconds(bot, site) : 0f;
-            return float.IsNaN(seconds) ? float.PositiveInfinity : Math.Max(0f, seconds);
+            return float.IsNaN(seconds) ? float.PositiveInfinity : Math.Max(0f, seconds) + extra;
         }
 
         /// <summary>The bot holds a 2.20.7 home errand's lease (rule 3 of the cost).</summary>

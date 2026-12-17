@@ -220,7 +220,11 @@ namespace CrewWorkPriorities
             if (place == HomePlace.Sub)
             {
                 if (origin == HomePlace.Station) { return Spot.None; }
-                return item.Container == null || item.Container.GetComponent<Fabricator>() != null || item.Container.GetComponent<Deconstructor>() != null ? Spot.SubLoose : Spot.SubStocked;
+                if (item.Container == null) { return Spot.SubLoose; }
+                // A machine's finished output is loose; its input (a player's ingredients, a deconstruct queue) and the decon
+                // bin are someone's work in progress: neither stock nor anything to shelve.
+                if (MachineOutput(item, out bool inMachine)) { return Spot.SubLoose; }
+                return inMachine || DeconBins.IsBin(item.Container) ? Spot.None : Spot.SubStocked;
             }
             if (place != HomePlace.Station || origin != HomePlace.Station || item.Container is not Item holder) { return Spot.None; }
             // A spare stored in the station's own cabinet: never from a machine, a resident's workstation, a carried box or the decon bin.
@@ -228,6 +232,27 @@ namespace CrewWorkPriorities
             bool cabinet = root.GetComponent<Pickable>() == null && holder.GetComponent<Fabricator>() == null && holder.GetComponent<Deconstructor>() == null &&
                 !HomeScope.IsHarborMachine(holder) && !DeconBins.IsBin(holder);
             return cabinet ? Spot.StationStocked : Spot.None;
+        }
+
+        /// <summary>
+        /// The item lies in the output of an idle fabricator or deconstructor (finished, free to put away);
+        /// <paramref name="inMachine"/>: it lies in one at all (input, or a running machine's output).
+        /// </summary>
+        private static bool MachineOutput(Item item, out bool inMachine)
+        {
+            inMachine = false;
+            var holder = item.Container;
+            if (holder?.GetComponent<Fabricator>() is Fabricator fab)
+            {
+                inMachine = true;
+                return fab.fabricatedItem == null && item.ParentInventory == fab.OutputContainer?.Inventory;
+            }
+            if (holder?.GetComponent<Deconstructor>() is Deconstructor decon)
+            {
+                inMachine = true;
+                return !decon.IsActive && item.ParentInventory == decon.OutputContainer?.Inventory;
+            }
+            return false;
         }
 
         /// <summary>

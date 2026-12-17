@@ -97,9 +97,40 @@ namespace CrewWorkPriorities
             }
             int n = Math.Min(Math.Max(1, req.Count), Math.Max(1, (int)Fixes.RequestMax.Value));
             bool ok = StockTargets.TryCraftFor(player, prefab, n, out string why);
-            Tell(client, ok ? Lines.Get("request.craftok", "[item] ×[n] 排進加工了，做好送過去。", ("item", prefab.Name.Value), ("n", n.ToString()))
-                : Lines.Get("request.craftno", "做不了 [item]：[why]", ("item", prefab.Name.Value), ("why", why ?? "")));
-            Journal.Note(Tag, $"{player.Name} 要做 {prefab.Name.Value} ×{n}：{(ok ? "排進加工" : why)}");
+            if (ok) { orderClients[player] = client; }
+            // The planner's notes on success (a reserve dipped into, the run cap, the machines busy) are said too (SPEC §1.3);
+            // the output is brought only while the board takes Deliver jobs (OrderMade), else it waits at the machine.
+            string note = ok && !string.IsNullOrEmpty(why) ? "（" + why + "）" : "";
+            Tell(client, !ok ? Lines.Get("request.craftno", "做不了 [item]：[why]", ("item", prefab.Name.Value), ("why", why ?? ""))
+                : BoardTakes() ? Lines.Get("request.craftok", "[item] ×[n] 排進加工了，做好送過去。", ("item", prefab.Name.Value), ("n", n.ToString())) + note
+                : Lines.Get("request.craftstay", "[item] ×[n] 排進加工了，做好放在加工台（工作板沒開，沒辦法送）。", ("item", prefab.Name.Value), ("n", n.ToString())) + note);
+            Journal.Note(Tag, $"{player.Name} 要做 {prefab.Name.Value} ×{n}：{(ok ? "排進加工" + note : why)}");
+        }
+
+        /// <summary>The client of each player's last accepted "!做" order (null: the host's console), for the delivery's replies.</summary>
+        private static readonly Dictionary<Character, Client> orderClients = new Dictionary<Character, Client>();
+
+        /// <summary>
+        /// One output of a player's "!做" order came out (Fabrication.Made): it is added to that player's open delivery of the
+        /// order, or a new one is opened (SPEC §5.4 "the made item is delivered as a request when done"). Nothing while the
+        /// board doesn't take Deliver jobs or the requests are off: the output then waits at the machine, as the reply said.
+        /// </summary>
+        internal static void OrderMade(Character player, Item item)
+        {
+            if (!Fixes.Requests.On || !Config.IsAuthority || item == null || item.Removed || !Here(player) || !BoardTakes()) { return; }
+            var r = book.FirstOrDefault(q => !q.Closed && q.Player == player && q.Order == item.Prefab);
+            if (r == null)
+            {
+                orderClients.TryGetValue(player, out var client);
+                r = NewRequest(player, client, HomeTask.Deliver, null, Timing.TotalTime);
+                r.Order = item.Prefab;
+                r.RepliedAt = Timing.TotalTime;
+                r.Parts.Add(new Part { Prefab = item.Prefab, Name = item.Prefab.Name.Value, Want = 0 });
+            }
+            r.Parts[0].Want++;
+            r.Parts[0].Exhausted = false;
+            Journal.Note(Tag, $"#{r.Serial} {player.Name} 的 {item.Name} 做好了，送過去（{r.Words}）");
+            Plan(r);
         }
 
         /// <summary>"!取消": closes the player's open requests (their jobs withdrawn, a carried stack goes home).</summary>

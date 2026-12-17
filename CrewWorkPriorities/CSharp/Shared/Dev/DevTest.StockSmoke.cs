@@ -19,6 +19,7 @@ namespace CrewWorkPriorities
             StockReserveCheck();
             StockCraftCheck();
             DeconBinCheck();
+            MakesUsableCheck();
             Check("庫存目標：TakeGate.PlayerMade 接到製造的紀錄（玩家做的東西 playerhold 秒內不拿）",
                 TakeGate.PlayerMade?.Method.Name == nameof(Fabrication.PlayerMade) && TakeGate.PlayerMade.Method.DeclaringType == typeof(Fabrication),
                 $"現在接的是 {TakeGate.PlayerMade?.Method.DeclaringType?.Name}.{TakeGate.PlayerMade?.Method.Name}");
@@ -80,6 +81,21 @@ namespace CrewWorkPriorities
                     !HomeScope.IsHarborMachine(job.Fab.Item) && (!player || job.Bot == null || job.Objective is AIObjectiveFabricate { Started: true }),
                     $"{(HomeScope.IsHarborMachine(job.Fab.Item) ? "是居民的工作站" : "玩家開著")}；{job.Bot?.Name ?? "還沒人接"}");
             }
+        }
+
+        /// <summary>
+        /// craft (2.22.1 review): a target is never crafted with a recipe whose output it doesn't count. On the loaded prefabs:
+        /// when every free fabricator recipe of the oxygen tank comes out under half full (vanilla's is empty), the planner
+        /// says so; and a default craft target's make (the suit) does count.
+        /// </summary>
+        private static void MakesUsableCheck()
+        {
+            if (!ItemPrefab.Prefabs.TryGet("oxygentank".ToIdentifier(), out var tank) || !ItemPrefab.Prefabs.TryGet("divingsuit".ToIdentifier(), out _)) { return; }
+            bool emptyOnly = tank.FabricationRecipes.Values.Where(r => r.RequiredMoney <= 0 && !r.HideForNonTraitors).All(r => r.OutCondition < 0.5f);
+            var o2 = new StockTarget(StockKind.O2Tanks, "", HomeSide.Sub, TargetScale.Fixed, 0f, 1, true, true, "氧氣瓶");
+            var suits = new StockTarget(StockKind.Suits, "", HomeSide.Sub, TargetScale.Fixed, 0f, 1, true, true, "潛水衣");
+            Check("庫存目標 craft：做出來不算數的不排製作（原版氧氣瓶做出來是空的）", StockTargets.MakesUsable(o2) == !emptyOnly && StockTargets.MakesUsable(suits),
+                $"氧氣瓶 {(emptyOnly ? "只做得出空瓶" : "做得出半瓶以上")}、判斷 {StockTargets.MakesUsable(o2)}；潛水衣 {StockTargets.MakesUsable(suits)}");
         }
 
         /// <summary>

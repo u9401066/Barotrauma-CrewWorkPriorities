@@ -153,6 +153,13 @@ namespace CrewWorkPriorities
             craftPass = null;
             var open = rows.Where(r => r.Target.Side == HomeSide.Sub && r.Target.Craft && r.Gap.Missing > 0 && r.Target.MakeId.Length > 0)
                 .OrderByDescending(r => HomeValue.OfStock(HomeTask.Craft, r.Target.Kind, r.Gap.Have, r.Gap.Want)).ToList();
+            // A make whose every recipe comes out unusable for the target (vanilla's oxygen tank is made empty, outcondition 0)
+            // would never close the gap: not crafted, said once in the gap's lack (2.22.1 review).
+            foreach (var row in open.Where(r => !MakesUsable(r.Target)).ToList())
+            {
+                row.Gap = WithCraft(row, 0, "做出來是空的，要另外充");
+                open.Remove(row);
+            }
             if (open.Count == 0) { return; }
             var pass = craftPass = NewPass();
             var fabs = pass?.Fabs ?? OurFabs();
@@ -177,6 +184,17 @@ namespace CrewWorkPriorities
             foreach (var (id, n) in needed) { lifeReserve[id] = StockRules.Reserve(n, pass.Have.GetValueOrDefault(id)); }
             // Then the others, which never touch the life reserve.
             foreach (var row in open.Where(r => !r.Target.LifeCritical)) { PlanRow(pass, row, lifeReserve); }
+        }
+
+        /// <summary>
+        /// Some fabricator recipe of the target's make (no money) turns out an item <see cref="Usable"/> counts: half full or
+        /// better for oxygen tanks and cells, not empty for the rest.
+        /// </summary>
+        internal static bool MakesUsable(StockTarget t)
+        {
+            if (!ItemPrefab.Prefabs.TryGet(t.MakeId.ToIdentifier(), out var prefab)) { return false; }
+            float least = t.Kind is StockKind.O2Tanks or StockKind.Cells ? 0.5f : 0.001f;
+            return prefab.FabricationRecipes.Values.Any(r => r.RequiredMoney <= 0 && !r.HideForNonTraitors && r.OutCondition >= least);
         }
 
         /// <summary>Plans one target over the floors given; fills its gap's Craftable and Lack; returns the final recipe (null: no plan).</summary>

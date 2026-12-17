@@ -55,6 +55,10 @@ namespace CrewWorkPriorities
             public bool GrantSaid;
             /// <summary>The take dips into a reserve (said with the grant).</summary>
             public bool Dips;
+            /// <summary>Automatic fabricator help: the recipe the player was looking at (null: asked in chat); it ends when they move on.</summary>
+            public FabricationRecipe AutoRecipe;
+            /// <summary>2.22.1: a "!做" order's output being brought (its outputs are added as they come out; null: asked by name).</summary>
+            public ItemPrefab Order;
 
             /// <summary>What it asks for, in words ("鋼 ×5", "鋼 ×2、銅 ×1").</summary>
             public string Words => string.Join("、", Parts.Select(p => $"{p.Name} ×{p.Want}"));
@@ -198,6 +202,7 @@ namespace CrewWorkPriorities
         {
             book.Clear();
             loads.Clear();
+            orderClients.Clear();
             serial = 0;
         }
     }

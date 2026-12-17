@@ -131,7 +131,8 @@ namespace CrewWorkPriorities
         public static readonly StockTarget[] Defaults =
         {
             new StockTarget(StockKind.Suits, "", HomeSide.Sub, TargetScale.PerCrew, 1f, 1, true, true, "潛水衣"),
-            new StockTarget(StockKind.O2Tanks, "", HomeSide.Sub, TargetScale.PerSuit, 2f, 0, true, true, "氧氣瓶"),
+            // Not crafted: vanilla's recipe makes an empty tank (outcondition 0) that this target never counts.
+            new StockTarget(StockKind.O2Tanks, "", HomeSide.Sub, TargetScale.PerSuit, 2f, 0, false, true, "氧氣瓶"),
             new StockTarget(StockKind.WeldFuel, "", HomeSide.Sub, TargetScale.Fixed, 0f, 2, true, false, "焊槍燃料"),
             new StockTarget(StockKind.Extinguish, "", HomeSide.Sub, TargetScale.Fixed, 0f, 2, true, true, "滅火器"),
             new StockTarget(StockKind.FuelRods, "", HomeSide.Sub, TargetScale.PerMachine, 2f, 0, true, false, "備用燃料棒"),
