@@ -123,6 +123,11 @@ To read a class yourself: `ilspycmd -t Barotrauma.AIObjectiveGoTo DedicatedServe
   `CurrentObjective` before it calls `OnDeselected`/`OnSelected`: in a `Deselected` handler, `CurrentObjective` is
   already what replaced it.
 
+- **A bot's AI doesn't run while it is out cold or stunned** (1.15.40.0, 2.22.0): `AICharacter.Update` returns before
+  the AI controller when the bot is dead, unconscious, incapacitated (paralysed) or has `Stun > 0`. So
+  `SortObjectives` and CWP's `Heartbeat` never run for it: anything CWP keeps per bot and steps from the module tick
+  (the casualty machine) has to be dropped or paused from a per-second pass, or it times out unseen.
+
 ## Position, movement and doors
 
 - **In a hatch, part of the position can be missing:** for a moment, `Submarine` is set while `CurrentHull` is `null`.
@@ -536,6 +541,22 @@ Checked against 1.15.34.1 for the emergency repair core (2.18.0).
   ~0)`) and drops extra rods (`TooMuchFuel` → `DropFuel`), so a standing order on the reactor leaves it dark for its whole
   fetch. A skilled AI operator turns automatic control off while it sits there; `ReactorBase.Update` turns it back on
   when that bot walks away.
+
+- **The autopilot drives the ballast** (1.15.40.0, 2.22.0, the ascend): `Steering.Update` returns before sending any
+  signal without power. With the autopilot on and no `velocity_in` signal in the last second it runs `UpdateAutoPilot`;
+  with a position to keep, `TargetVelocity` is lerped toward `GetSteeringVelocity(pos, 10)` (full length for a target
+  more than 500 units away), then its length is clamped to `lerp(100, lerp(0.5, 1, helm skill of a seated user) × 100,
+  the sub's speed toward the target / 100)`. Every frame it sends `velocity_y_out = lerp((neutral ballast × 100 − 50) × 2,
+  −100 × sign(y), |y| / 100)`; a pump's `set_targetlevel` makes that its target level `InverseLerp(−100, 100, v) × 100`,
+  so a full "up" is 0 %; a hijacked pump ignores the signals. Manual steering pulls `TargetVelocity` back to the player's
+  input every frame, so writing `TargetVelocity` from outside is undone: write `AutoPilot`, `MaintainPos` and
+  `PosToMaintain`. In multiplayer `unsentChanges` (both builds have the field) makes the terminal send a server event at
+  most every 0.1 s with the autopilot, its user and the position; the pumps and the sub are simulated on the server. A
+  client using the terminal overwrites the autopilot through `ServerEventRead`. Whether a sub's helm reaches its pumps
+  depends on its wiring (`Item.GetConnectedComponentsRecursive<Pump>` from `velocity_y_out`).
+- **An oxygen generator's output falls with its condition squared** (1.15.40.0): `OxygenGenerator.Update` multiplies
+  the flow by `(Condition / MaxCondition)²`; at vanilla's repair threshold (80 %) it gives 64 %. It deteriorates only
+  while it produces (`CurrFlow > 0.1`).
 
 ## Server
 

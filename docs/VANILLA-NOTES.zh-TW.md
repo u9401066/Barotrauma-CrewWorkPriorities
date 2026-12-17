@@ -86,6 +86,10 @@
   `IsCompleted`／`Abandon` 的 setter 裡觸發，所以處理函式不能改工作清單。`AIObjectiveManager` 先換好新的 `CurrentObjective` 才呼叫
   `OnDeselected`／`OnSelected`：在 `Deselected` 的處理函式裡，`CurrentObjective` 已經是取代它的那個。
 
+- **昏迷或被擊暈時 bot 的 AI 不跑**（1.15.40.0，2.22.0）：bot 死亡、昏迷、無法行動（癱瘓）或 `Stun > 0` 時，`AICharacter.Update`
+  在 AI 控制器之前就返回。所以 `SortObjectives` 和 CWP 的 `Heartbeat` 都不會為它跑：CWP 每個 bot 記著、靠模組 tick 推進的東西（傷兵狀態機）
+  要從每秒一次的地方放下或暫停，不然會在沒人看到時逾時。
+
 ## 位置、移動與門
 
 - **通過艙口時，位置資訊可能不完整**：有短暫時間，`Submarine` 已經有值，`CurrentHull` 卻還是 `null`，
@@ -392,6 +396,17 @@
 - **原版的反應爐操作員**（反應爐上的 `AIObjectiveOperateItem`）要到快 0 才補燃料（`NeedMoreFuel(0.5, ~0)`），多的棒子會丟掉
   （`TooMuchFuel` → `DropFuel`），所以對反應爐下的常駐命令會讓它在去拿棒的整段時間沒電。技能夠的 AI 操作員坐在那裡時會關掉自動控制；
   那個 bot 走開後 `ReactorBase.Update` 會再打開。
+
+- **自動駕駛帶動壓載**（1.15.40.0，2.22.0 的上浮）：`Steering.Update` 沒電時在送出任何訊號之前就返回。自動駕駛開著、一秒內沒有
+  `velocity_in` 訊號時跑 `UpdateAutoPilot`；有要維持的位置時，`TargetVelocity` 往 `GetSteeringVelocity(pos, 10)` 靠（目標在 500 單位以外就是全長），
+  再把長度限制在 `lerp(100, lerp(0.5, 1, 坐著的人的駕駛技能) × 100, 船朝目標的速度 / 100)`。每一格送出
+  `velocity_y_out = lerp((中性壓載 × 100 − 50) × 2, −100 × sign(y), |y| / 100)`；泵浦的 `set_targetlevel` 把它變成目標水位
+  `InverseLerp(−100, 100, v) × 100`，全速「往上」就是 0%；被劫持的泵浦不理這些訊號。手動駕駛每一格都把 `TargetVelocity` 拉回玩家的輸入，
+  所以從外面寫 `TargetVelocity` 會被蓋掉：要寫 `AutoPilot`、`MaintainPos`、`PosToMaintain`。多人時 `unsentChanges`（兩種建置都有這個欄位）
+  讓終端最多每 0.1 秒送一次伺服器事件，帶著自動駕駛、使用者和位置；泵浦和船都在伺服器上模擬。玩家在終端操作時用 `ServerEventRead` 蓋掉自動駕駛。
+  一艘船的駕駛台接不接得到泵浦，看它的接線（從 `velocity_y_out` 用 `Item.GetConnectedComponentsRecursive<Pump>`）。
+- **製氧機的出力照耐久的平方下降**（1.15.40.0）：`OxygenGenerator.Update` 把流量乘上 `(Condition / MaxCondition)²`；在原版的維修線（80%）時是 64%。
+  只有在產氧時才會磨損（`CurrFlow > 0.1`）。
 
 ## 伺服器
 

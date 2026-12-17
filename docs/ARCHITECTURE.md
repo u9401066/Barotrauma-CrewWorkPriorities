@@ -10,7 +10,7 @@ use it is in the generated [module index](MODULES.md); how to change things is i
   no build step for players.
 - It only acts where the bots are simulated: on the server, or in single player (`Config.IsAuthority`).
 - It changes bot behaviour through [Harmony](https://harmony.pardeike.net/) patches on vanilla methods (116 patches on 90
-  methods in 2.21.3) and by giving bots vanilla objectives, some of them its own subclasses. It doesn't override any
+  methods in 2.22.0) and by giving bots vanilla objectives, some of them its own subclasses. It doesn't override any
   game content.
 - Everything is a **feature** that registers itself: its patches, its hook, what it forgets between rounds and its
   settings. Features are isolated: one failing doesn't stop the others.
@@ -25,10 +25,10 @@ use it is in the generated [module index](MODULES.md); how to change things is i
 | --- | --- | --- |
 | 6. App | `App`, `Dev` | `App` puts everything together: the plugin, the list of features and their order, the calls from lower to upper layers (including the board's connections to the features: `BoardKinds`, `RosterClaims`), reports and the incident log. `Dev` is the test harness and the live checks (`cwp_board check`). |
 | 5. Features | `Work`, `Teamwork`, `Combat`, `Medical`, `DamageControl`, `Logistics`, `Escort`, `Hauling`, `Exploration`, `Navigation`, `Duties` | What the bots do. Features may use each other. They publish work on the board and ask it for leases. |
-| 4. Board (2.21.0) | `Board` | The work board: the feed of open tasks (`WorkFeed`), the roster (`Roster`, `PlayerWatch`: who is free, players seen at work), the leases (`Leases`), the executor that applies a lease to a priority (`Executor`), the hull chart (`HullChart`), the tick (`WorkBoard`), the minds (`Minds`, `TraitSource`), the journal and `cwp_board` (`Journal`, `BoardConsole`). It never names a feature. |
-| 3. Crew | `Crew` | What the features share: the situation (`WorldState`, `ShipFacts`), who knows what (`Awareness`), and how the crew talks (`Speech`, and `Lines` for the localized 2.21 lines). |
+| 4. Board (2.21.0) | `Board` | The work board: the feed of open tasks (`WorkFeed`), the roster (`Roster`, `PlayerWatch`: who is free, players seen at work), the leases (`Leases`), the executor that applies a lease to a priority (`Executor`), the hull chart (`HullChart`), the tick (`WorkBoard`), the minds (`Minds`, `TraitSource`), the journal and `cwp_board` (`Journal`, `BoardConsole`); since 2.22.0 the ship's domains (`Board/Domains`: `ShipDomain`, `Stage`, `DomainHost`, `cwp_matrix`) and the tracked state machines (`Board/Machines`). It never names a feature. |
+| 3. Crew | `Crew` | What the features share: the situation (`WorldState`, `ShipFacts`), who knows what (`Awareness`), and how the crew talks (`Speech`, and `Lines` for the localized 2.21 lines); since 2.22.0 the ship's ledger (`Crew/Ledger`: `ShipLedger`, `ItemScan`, `PlayerTouch`, `Actuate`). |
 | 2. Foundation | `Foundation` | What everything stands on: the module engine, settings and profiles, what items are good for, compatibility, measuring. It knows no feature. |
-| 1. Domain (2.21.0) | `Domain` | Pure rules on plain values, without the game: work keys and offers, admission of a lease, the clearing (`ClearingHouse`, Hungarian assignment), the small-crew sequencer, the board invariants, the hull graph's distances, the minds' rules and trait table, the reactor's fuel clock. **Checked pure:** no game type, no clock or chance (the time is a parameter), no mutable static state (`inspect structure`, lint R13). |
+| 1. Domain (2.21.0) | `Domain` | Pure rules on plain values, without the game: work keys and offers, admission of a lease, the clearing (`ClearingHouse`, Hungarian assignment), the small-crew sequencer, the board invariants, the hull graph's distances, the minds' rules and trait table, the reactor's fuel clock; since 2.22.0 the ship's model (`Domain/Ship`: countdowns, stocks, needs, violations) and the state machines (`Domain/Machines`). **Checked pure:** no game type, no clock or chance (the time is a parameter), no mutable static state (`inspect structure`, lint R13). |
 
 Inside an area, each subfolder is one **submodule**, for example `Combat/Turrets` or `Medical/Triage`.
 
@@ -74,7 +74,8 @@ vanilla: AIObjectiveManager.SortObjectives   whenever vanilla re-ranks one bot's
       └─ PriorityRules (postfix on AIObjective.CalculatePriority): Rank (every rule) → Executor.Adjust (the lease)
          RepairRules, FirstAidRules, …
 
-WorldState.Refresh (once a second) → Refreshed: DamageControl, SealGuard, FireFighting, Dispatch, then WorkBoard.Compute:
+WorldState.Refresh (once a second) → Refreshed: DamageControl, SealGuard, FireFighting, Dispatch, DomainHost.Tick (2.22.0:
+ the 14 domains' five stages and the ledger), then WorkBoard.Compute, then Outcomes.Tick (the monitors):
  1 Roster.Refresh        rows: managed bots (fitness, place, skills, trait) and players (what PlayerWatch sees them do)
  2 HullChart.Refresh     the rooms and portals (rebuilt only when doors, fire, water or docking change)
  3 WorkFeed.Sweep        open tasks past their time to live
@@ -254,6 +255,54 @@ one owner on that question.
   (`Domain/Gear/ThreatMix.cs`, from the fight's known hostiles) both use it. Condition only breaks ties for vanilla armour
   (vanilla ignores it) and scales a mod item whose effect depends on it (`Outfit.Durability.cs`).
 
+## The ship domains and the ledger (2.22.0)
+
+The 2.22 design ([design](design/2.22-DESIGN.zh-TW.md), Traditional Chinese) describes the ship as 14 domains (維生, 損管,
+電力, 航行 …) that each answer five stages: prepare, detect, respond, recover, report. 2.22.0 puts that skeleton in
+place; it moves no existing decision.
+
+- **A domain is a class with five abstract stages.** `Board/Domains/ShipDomain.cs`; leaving a stage out doesn't compile,
+  and a cell that does nothing says why (`Stage.NotCovered`, `Partial`, `Vanilla`, `Off`, each with a note). The 14
+  are adapters in `App/Domains` (`DomainList.Create`): they only read, return a feature's own hook where 2.22.0 has one
+  (the ascend, the air need, the air alert, the casualty machine, the ledger writers), and otherwise state what 2.21.3
+  does. A cell whose hook is switched off says what still runs instead of 關. `inspect` rule CWP200 checks that every
+  note is a constant (so `cwp_matrix` prints what the code says), that every domain is created, and that no stage is
+  only a `throw`.
+- **`DomainHost` runs them once a second** (`WorldState.Refreshed`, after the dispatch, before the board's tick):
+  `PlayerTouch.Refresh`, every Detect, the ledger sealed, Prepare/Respond/Recover, needs published, every Report. Each
+  cell runs in its own try; three faults or missing answers in a row take that cell out for the round (red in `cwp_matrix`). Its cost is
+  the perf part "全船領域".
+- **The ledger** (`Crew/Ledger/ShipLedger.cs`) is the one picture of the ship's stocks and countdowns for this second,
+  each with its basis (`Known`: seen by the crew, `Estimated` from what it knows, `Truth`) and its class; `Known` is what the crew may act on. 2.22.0's
+  writers copy the clocks damage control and the suit run already work out (`DamageControl.Ledger.cs`,
+  `SuitRun.Ledger.cs`); nothing new is computed. Needs and "nobody can" declarations are recorded, but no feature
+  takes a need as work yet (2.22.2 and later); 2.22.0's behaviour changes still act through the existing paths.
+- **`ItemScan`** walks `Item.ItemList` at most once a second into buckets (pumps, oxygen generators, power containers,
+  reactors, helms, junction boxes, doors), so a new per-second reader doesn't add a walk; the live check compares every
+  bucket with a direct count.
+- **Device writes go through `Actuate`.** `Actuate.May(item)` is false while a human player used the device within
+  `PlayerTouch.Window` (10 s); every write CWP makes to a device (the ascend, HelmWatch's hold) is recorded with
+  `Actuate.Wrote` (who, why, whether it was said first) for the I5 monitor.
+- **State machines with timeouts.** `Domain/Machines` holds the pure spec (`MachineSpec`: states, events, a timeout and
+  its way out for every timed state, validated) and `Board/Machines/Tracked` keeps one run per key and journals every
+  transition (`[CWP 狀態]`). `MachineWatch` lists every tracked machine for the I2 monitor. The first user is the
+  casualty retreat (`Medical/Casualty/Casualty.Machine.cs`); a run whose bot's AI is halted (out cold, stunned) is
+  dropped, since nobody can step it.
+- **Invariant monitors** (`App/Outcomes/Outcomes.Invariants.cs`, `InvariantMonitor`): once a second after the board,
+  read-only, each in its own try; a violation is one red `[CWP 稽核]【不變式】` line per key per round and counts in
+  `[CWP RESULT] inv=`. I1 (`Outcomes.ClockOwner.cs`): a known air, lethal-pressure or crush-depth countdown within the
+  dispatch's horizon has a holder (a lease or aim at its room, a player there, a dispatch duty of its kind, the helm
+  for the depth) or a "nobody can" whose reason is in the journal. I2 (`Outcomes.Progress.cs`): no run sits more than
+  2 s past its state's timeout. I5 (`Outcomes.PlayerFirst.cs`): no write to a device a player is using, or used within
+  10 s without a line first.
+- **Bindings** (`Foundation/Compatibility/Bindings.cs`): every patch target, the `FindPath` reflection lookup and the
+  Neurotrauma probe are recorded as bound or missing, with the module and what is switched off; one line
+  `[CWP 相容] 綁定 N/M` at load and one red line per failure. The Lua part asks the hook `cwp.alive` at round start and
+  prints a red line when the C# part didn't load.
+- **Bands** (`Foundation/Priorities/Bands.cs`): the executor's priorities between 59 and 60 are named in one table
+  (taken from the IL, values unchanged); `inspect` rule CWP100 fails a 59.x literal anywhere else, and `inspect bands`
+  prints the table from a build.
+
 ## Calls from a lower to an upper layer
 
 Sometimes a lower layer needs something from a feature. It then declares a delegate with a safe default, and
@@ -268,7 +317,9 @@ Sometimes a lower layer needs something from a feature. It then declares a deleg
 | `Awareness.CaredPatient` | `Patients.KindOf`, `Passengers.Reported` | Which passengers and dwellers the crew knows of as patients (2.20.7) |
 | `HomeScope.CwpStationJob` | `OnTrip`/`OnStationJob` of `Ownership`, `Refuel`, `Upkeep`, `Empties` | CWP's own trips into our station count against `stationhands` |
 | `Speech.Replaced` | `Kills.Replaces` | Our kill line replaces vanilla's |
+| `WorldState.Refreshed` (after the dispatch) | `DomainHost.Tick` | The ship's domains and the ledger, from this second's clocks, before the board (2.22.0) |
 | `WorldState.Refreshed` (last) | `WorkBoard.Compute` | The board's tick runs on the fresh situation, after the dispatch (2.21.0) |
+| `DomainHost.Use` | `DomainList.Create` (`App/Domains`) | The board's layer runs the 14 domains without naming a feature (2.22.0) |
 | `Board`'s delegates (`KindSpec` per kind, `BoardConsole.Check`/`Legacy`, `Minds.Boss`, `Journal.Describe`) | `App/BoardKinds.cs`, `BoardKinds.Legacy.cs` | The board never names a feature: each kind's spec (need, cost, presence, grant/park/end), the live checks, the legacy round, the boss for the minds, the names of CWP trips in the journal |
 | `Roster` claims and refusals (`RosterClaims.Connect`, `Roster.TetherRefused`) | `App/RosterClaims.cs` | What the features claim (fire team, duties, escort, reflexes) for the roster's free test; the warden's "我在顧反應爐，走不開。" (`ReactorFuel.SayFar`) |
 | `HomeScope.Tethered` | `Roster.TetherReason` | A tethered bot (the warden) refuses ordinary station work |
@@ -342,6 +393,13 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
 | a setting | the feature's `Settings` class, and its notes in `priorities.xml` |
 | which methods are patched | the feature's `Register()`; all of them: `tools/patchlist.txt` |
 | a test scenario | `Dev/DevTest.Scenarios.cs` (the list) and the file named there |
+| a domain's five cells, `cwp_matrix` (2.22.0) | `App/Domains/<Domain>Domain.cs`; the host and the console: `Board/Domains` |
+| the ship's ledger, the item buckets, device writes (2.22.0) | `Crew/Ledger` (`ShipLedger`, `ItemScan`, `Actuate`, `PlayerTouch`); the writers: `DamageControl/Assessment/DamageControl.Ledger.cs`, `Logistics/DivingGear/SuitRun.Ledger.cs` |
+| the invariant monitors I1, I2, I5 (2.22.0) | `App/Outcomes/Outcomes.Invariants.cs`, `Outcomes.ClockOwner.cs`, `Outcomes.Progress.cs`, `Outcomes.PlayerFirst.cs` |
+| the ascend when the sub sinks (2.22.0, `<ShipFixes ascend>`) | `Navigation/Helm/HelmWatch.Ascend.cs`, `HelmWatch.AscendHelm.cs` |
+| ballast while sinking, air and pressure on the alert, the air need (2.22.0) | `DamageControl/SealGuard/SealGuard.Sinking.cs`; `Teamwork/SubAlert/SubAlert.Air.cs`; `DamageControl/Dispatch/Dispatch.AirNeed.cs` |
+| the casualty state machine (2.22.0, `<CareFixes casualtymachine>`) | `Domain/Machines/CasualtyMachine.cs` (the spec), `Medical/Casualty/Casualty.Machine.cs` |
+| a vanilla binding that may drift, the load-time binding line | `Foundation/Compatibility/Compat.cs`, `Bindings.cs` |
 
 ## More decisions, and why
 

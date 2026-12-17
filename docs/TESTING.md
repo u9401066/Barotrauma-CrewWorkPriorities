@@ -157,6 +157,30 @@ review rounds and a walk of the 43-row scenario table. Their one exception is a 
 [the tangle scenario](#the-tangle-scenario-2213) before the release: a dedicated server is the only place to put a
 boarder, a guard and a non-fighter in one room on purpose.
 
+### Lines to look for in the first 2.22.0 rounds
+
+2.22.0 has only been through the offline checks. Its changes and monitors print only when they act or something is
+wrong, so a calm round shows almost nothing new:
+
+| Change (switch) | Look for |
+| --- | --- |
+| Load | `[CWP 相容] 綁定 N/N` (green); a red `[CWP 相容] 紅：…（找不到）→ 停用：…` names what is switched off. A red Lua line at round start means the C# part didn't load at all. |
+| Ballast while sinking (`ballastsinking`) | `[CWP 損管] 船已過重下沉：壓載艙破洞照補（壓壞時鐘 N 秒；<room> 破洞 N…；舊規則看 300 秒線會延後）`, once per sinking; the deferral line names the clock it used (浮力時鐘 / 壓壞時鐘) |
+| Ascend (`ascend`, `ascendat`, `ascendflood`) | `[CWP 掌舵] 船在下沉，自動駕駛往上開（… 掌舵；壓壞時鐘 N 秒、乾艙淹了 N%）（機制：上浮）`, `停止上浮：已經 N 秒沒在下沉…`, `玩家接手，交還（…）`, `…沒辦法上浮`; the radio lines once per sinking. A failed `A2 上浮：駕駛台的 velocity_y_out 接到泵浦` means this sub's helm can't drive its ballast at all. |
+| Air and pressure (`airalert`, `airneed`) | `[CWP 通報] <room>一帶空氣 N 秒（N 人在裡面）`, `<room>將有致命水壓（N 秒）`, `→ 無線電：…`; `[CWP 損管] 空氣在倒數（…），<generator> 磨損／壞了／沒電 → 啟動損管派人` or `…：沒派人` with the reason |
+| Casualty machine (`casualtymachine`) | `[CWP 狀態] 傷兵 <bot>：退下 → 治療中 → 觀察中 → 在崗`; `回去工作 N 秒又退下…：恢復和受傷的判斷互相矛盾` should not appear; "我過不去[醫官]那邊，誰來幫我一下！" only when the way is really blocked |
+| Monitors | `[CWP 稽核]【不變式】I1 / I2 / I5 …` (red) and `inv=` in `[CWP RESULT]`. Each line names the mechanism; one that fires without a real problem is a threshold or input to fix, not a monitor to remove. |
+| Matrix | `cwp_matrix` once per round: no red row (a faulted cell), and the 2.22.0 cells (維生 應對/回報, 損管 應對, 航行 應對, 醫療 善後) show their notes. |
+
+`cwp_board check` has four new groups: 全船矩陣 (14 domains × 5 cells declared, the host ticking, the Detect counts =
+the ledger), 帳本 (the ledger = the old clocks, the item buckets = a direct count, the board tick and the domains' cost),
+相容與不變式 (bindings, the Lua sentinel, the monitors running, the state machines' specs) and 船況修正 (A1, A2, A4 and
+the casualty machine, on this round's real state).
+
+**No scenario run for 2.22.0.** The design's three-minute ascend scenario was dropped by the user's testing rule; what
+it was meant to answer (does the server's helm write drive the ballast pumps, is it synced to clients) was read from
+the decompiled vanilla code ([VANILLA-NOTES](VANILLA-NOTES.md#fire-water-and-the-reactor)).
+
 ## Checking a refactoring
 
 When code only moves around, the compiled program must do the same thing. `inspect.ps1 compare` checks this method by

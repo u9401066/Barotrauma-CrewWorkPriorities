@@ -4,6 +4,120 @@ All notable changes. Versions before 2.6.0 targeted Barotrauma 1.13; from 2.6.0 
 plugin. The in-game documentation (`priorities.xml`, Traditional Chinese) has the full notes per version.
 [繁體中文](CHANGELOG.zh-TW.md)
 
+## [2.22.0] - 2026-12-17
+
+The first step of the 2.22 whole-ship design ([design](docs/design/2.22-DESIGN.zh-TW.md), Traditional Chinese): "the
+skeleton, plus sinking and air". The ship is described as 14 domains, each answering five stages (prepare, detect,
+respond, recover, report), with one ledger of countdowns and stocks and three read-only invariant monitors. Behaviour
+changes in four places only: ballast breaches are no longer deferred while the sub sinks too heavy, the autopilot takes a
+sinking sub up when nobody is at the helm, air and lethal pressure are on the sub alert (plus an air need for the oxygen
+generator), and the casualty retreat is a state machine with timeouts. Each has its own switch (true = new, false =
+2.21.3), all on by default, and **`cwp_board legacy` still puts the whole round back to 2.20.7**. The 2.20.7 paths and
+every earlier fix switch are kept (removing them is planned for 2.22.7).
+
+**Tested: static checks only. 2.22.0 has never run in the game or on a test server.** Four packages built in parallel,
+each through check-all, an integration, then one review round on the whole (16 findings, two of them duplicates:
+all fixed, three of them only in part, see "Review fixes"). check-all: four builds against game 1.15.40.0 and LuaCs 1.0.125, binding check (247 types, 1400
+members, none missing), 116 patches on 90 methods all found, structure, lint, the new semantic rules CWP100/CWP200, XML,
+the digest self-test. The design's three-minute ascend scenario was dropped; whether the server's helm write really
+drives the ballast pumps and reaches the clients was answered from the decompiled vanilla code instead (below).
+
+### What you notice
+- **A sinking sub with nobody at the helm goes up.** When no player is at the nav terminal, no bot is under a steer order,
+  the sub is too heavy and sinking, and either the crush depth is less than `ascendat` (600) seconds away or more than
+  `ascendflood` (half) of the dry rooms are under water, the autopilot keeps a position 20 m above the sub, which empties
+  the ballast. On the radio, once per sinking: 「船在下沉，我把船往上開！」. Touch the helm and you have it back at once
+  (「[you]，船交給你開了；剛才船在下沉，我在往上開。」); CWP keeps off it until you have been away 10 s. With no power or a
+  broken terminal it says it can't. It ends when the sub has stopped sinking for 5 s (60 s while still too heavy) and
+  goes back to holding position; within a minute of that only a short crush clock starts it again.
+- **Ballast breaches are sealed while the sub sinks too heavy.** Before, a sub already too heavy read the crush clock
+  against the 300-second buoyancy line and deferred its ballast breaches (12-10: 8 breaches into ballast tank B
+  "先不派人補" at 1712 s to crush depth).
+- **Air and pressure on the sub alert.** "X 一帶空氣 N 秒" and "Y 將有致命水壓（N 秒）" (within 5 minutes, rooms the crew
+  knows; "空氣不夠了" / "已經是致命水壓" once it is happening). A room with people in it and under 2 minutes is said on
+  the radio, once per room per episode (decision D7); everything else only on the alert and in F3.
+- **A worn or broken oxygen generator during an air countdown starts damage control**, so the air duty repairs it; a
+  generator without power while the reactor is out sends someone to the reactor.
+- **The wounded don't flip back and forth.** Back to work only after vitality has stayed `casualtymargin` (10) points
+  above the wounded line for `casualtysettle` (20) s; a bot whose way to the medic really is blocked asks for help once.
+
+### Switches (false = 2.21.3)
+- `<ShipFixes ballastsinking ascend ascendat ascendflood airalert airneed>`; `<CareFixes casualtymachine casualtysettle
+  casualtymargin>`. `<Helm enabled="false">` also keeps the ascend off the helm. All are listed in the round-start line
+  and turned off by `cwp_board legacy`.
+
+### New, read-only
+- **`cwp_matrix`**: the capability matrix, 14 domains × 5 stages, each cell ● (covered), ◐ (partly), ○ (vanilla only),
+  ✕ (missing) or 關 (switched off); `cwp_matrix <domain or number>` prints a row's reasons, `cwp_matrix 全部` all of them.
+  The table is made from what the code answers each second, not written by hand.
+- **`[CWP 相容] 綁定 N/N`** at load: every vanilla method CWP needs was found; each one that wasn't is a red line naming
+  what is switched off. If the C# part didn't load at all, the Lua part prints a red line at round start (and tells the
+  host in multiplayer).
+- **Invariant monitors** (`[CWP 稽核]【不變式】`, red; `inv=N` in `[CWP RESULT]`): I1 every air, lethal-pressure and
+  crush-depth countdown within 10 minutes has someone on it or a said reason why nobody can; I2 no state machine run sits
+  past its timeout; I5 CWP never changes a device a player is using, or used in the last 10 s, without saying so first.
+- `cwp_board check` has four new groups: 全船矩陣, 帳本, 相容與不變式, 船況修正. Only failures print.
+
+### What to watch in F3
+- `[CWP 相容] 綁定 N/N` should be green at load.
+- When the sub floods: `[CWP 損管] 船已過重下沉：壓載艙破洞照補…`, `[CWP 掌舵] 船在下沉，自動駕駛往上開…`, `停止上浮：…`,
+  `玩家接手，交還…`; `[CWP 通報]` with air or pressure items.
+- After a fight: `[CWP 狀態] 傷兵 X：退下 → 治療中 → 觀察中 → 在崗`, and no `【不變式】I2` line.
+- At the round's end: the `inv=` count. Every `【不變式】` line should map to a known gap; please paste them.
+
+### For developers
+- New layers' content: `Domain/Ship` (countdowns, stocks, needs, violations; pure), `Domain/Machines` (the state machine
+  spec and the casualty machine; pure), `Board/Domains` (`ShipDomain`, `Stage`, `DomainHost`, `cwp_matrix`),
+  `Board/Machines` (`Tracked`, `MachineWatch`), `Crew/Ledger` (`ShipLedger`, `ItemScan`, `PlayerTouch`, `Actuate`),
+  `Foundation/Compatibility/Bindings.cs`, `Foundation/Priorities/Bands.cs`, `App/Domains` (the 14 adapters),
+  `App/Outcomes` (the monitors). See [ARCHITECTURE](docs/ARCHITECTURE.md#the-ship-domains-and-the-ledger-2220).
+- `inspect` has two semantic rules: CWP100 (no 59.x priority literal outside `Bands.cs`) and CWP200 (a stage's note is a
+  constant, every domain is created in `DomainList.Create`, no stage is only a `throw`), and a `bands` command.
+
+### Review fixes (same switches)
+- The casualty machine forgets the run of a bot that is out cold, paralysed or stunned (vanilla stops its AI then), so I2
+  no longer reports it stuck and it no longer says "I can't get through" on waking; "stranded" is said only when the way
+  to the caregiver really failed.
+- The ascend no longer alternates with the hold while the sub is still too heavy (60 s settle while heavy, a minute of
+  hysteresis after it ends); it keeps off the helm with `<Helm enabled="false">`; a calm second doesn't look the helm up;
+  only our own crew's steer orders block it (pirates always have one).
+- HelmWatch's 2.20 hold no longer shows up as an I5 violation (its own line comes first).
+- I1 ignores countdowns beyond the dispatch horizon (600 s), and counts the power duty as holding the air in an outage.
+- The air need only looks at countdowns within the horizon and names a worn generator as worn (with its output), not
+  broken; a "nobody can" is declared for every room. Countdowns at 0 are said as happening now, not "in 0 seconds".
+- The ballast line's episode needs a minute without sinking; the matrix cells say what still runs when a 2.22.0 switch
+  is off; the perf self check gives the board and the domains each their own budget.
+- Rejected in part: an oxygen generator below vanilla's repair line (80 %) still counts as one to fix (damage control's own
+  device rule; changing it would make the need and the threat disagree); the frozen pressure forecast of a known breach in a room nobody looked at for minutes stays (it is
+  the forecast from what the crew knows; the self check now counts a known breach as knowing the room); `保養 應對` stays
+  ● with `<Upkeep enabled="false">` (repair ranking doesn't depend on that switch).
+
+### Vanilla evidence for the ascend (decompiled, 1.15.40.0)
+- `Steering.Update` returns before sending any signal without power. With the autopilot on and no `velocity_in` signal
+  for a second it runs `UpdateAutoPilot`; with a position to keep, `TargetVelocity` moves toward
+  `GetSteeringVelocity(pos, 10)` (full length for a target more than 500 units away). Every frame it sends
+  `velocity_y_out = lerp((neutral ballast × 100 − 50) × 2, −100 × sign(y), |y| / 100)`; a pump's `set_targetlevel` makes
+  that its target level `InverseLerp(−100, 100, v) × 100`, so a full "up" is 0 %: the ballast is pumped out.
+- Manual steering moves `TargetVelocity` toward the player's input every frame, so the ascend writes `AutoPilot`,
+  `MaintainPos` and `PosToMaintain` instead. In multiplayer `unsentChanges` makes the terminal send a server event (at
+  most every 0.1 s) carrying the autopilot and the position; the pumps and the sub are simulated on the server. A
+  client at the terminal overwrites the autopilot through `ServerEventRead`: that is the hand-back.
+- The ascend needs the helm's `velocity_y_out` wired to the pumps; `cwp_board check` fails "A2 上浮：駕駛台的
+  velocity_y_out 接到泵浦" on a sub where it isn't.
+
+### Known issues
+- Nothing here has run in the game. The thresholds (`ascendat` 600, `ascendflood` 0.5, the 60 s heavy settle, the 5 s
+  helm-write hold in I1, `casualtysettle` 20, `casualtymargin` 10) are reasoned, not measured.
+- The ascend only goes straight up: it doesn't avoid terrain, ice spires or a cave ceiling on the way, and doesn't
+  continue a voyage afterwards (2.23). A sub whose helm isn't wired to the ballast pumps doesn't move.
+- Nobody evacuates a room or shuts doors before lethal pressure (2.22.1); a load starved of power for a reason other
+  than the reactor is only declared (2.22.1). A stranded casualty is only recorded as a carry need; nobody takes it
+  before the care plan (2.22.4).
+- The air need treats an oxygen generator below vanilla's repair line (80 %) as one to fix, as damage control already
+  does; its output only falls with the condition squared, so the line says how much it still gives.
+- The pressure forecast of a room uses the water the crew last saw (unseen = dry), so a known breach in a room nobody
+  looks at keeps the same forecast until someone does.
+
 ## [2.21.3] - 2026-12-17
 
 Comes after the 2.21.1 (medical, scanners, gear), 2.21.2 (Team2 enemies, surgery for players, operating tables) and

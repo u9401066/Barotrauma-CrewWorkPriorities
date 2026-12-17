@@ -1,3 +1,12 @@
+2.22.0
+- With nobody at the helm, a sub that is too heavy and sinking is taken up by the autopilot (its ballast is pumped out) when crush depth is less than 10 minutes away or half the dry rooms are flooded. Said once on the radio; touch the helm and you have it back at once. Switch: <ShipFixes ascend ascendat ascendflood>.
+- A sub already too heavy and sinking gets its ballast-tank breaches sealed instead of deferred. Switch: <ShipFixes ballastsinking>.
+- The sub alert now says how long the air lasts in a room and which room is about to reach lethal pressure; a room with people in it and under 2 minutes is said on the radio. A worn or broken oxygen generator during an air countdown starts damage control. Switches: <ShipFixes airalert airneed>.
+- Wounded bots go back to work only after they have stayed recovered for 20 s, so they no longer step back and forth within a second; one whose way to the medic is really blocked asks for help. Switch: <CareFixes casualtymachine casualtysettle casualtymargin>.
+- New console command cwp_matrix: what the crew covers in each of 14 ship domains (prepare, detect, respond, recover, report). At load, [CWP 相容] 綁定 N/N says every game method CWP needs was found. New red [CWP 稽核]【不變式】 lines when a running air, pressure or crush-depth countdown has nobody on it, a state machine is stuck, or CWP changes a device you are using; please paste them when you report.
+- Every new behaviour has its own switch (false = 2.21.3); cwp_board legacy still puts the whole round back to 2.20.7.
+- Built against game 1.15.40.0 and LuaCs 1.0.125. Only checked offline: not run in the game or on a test server yet; please report from play.
+
 2.21.3
 - A bot that can't get to its task says "我過不去那邊，換人吧。" and another one goes; fetching a suit or a tool, or being sent to something more urgent, doesn't count as stuck.
 - Small crews hardly refuse any more, and a refusal gives the bot's own reason instead of naming someone else.
