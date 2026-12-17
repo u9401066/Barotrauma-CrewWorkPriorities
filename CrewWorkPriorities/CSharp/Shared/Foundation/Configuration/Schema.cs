@@ -4,6 +4,8 @@
 // 2.22.2 review: also the root attributes, <Logging detail> and every free-text read (Text: Board kinds/shadow).
 // contract 2.22.3 C0 (SPEC-2.22.3 §4.1), frozen; owner after C0: K2. Each entry carries its window layout (Kind, Tab, Order,
 // Applies; SchemaLayout.Classify at creation), its key and label tag; Version hashes the schema (wire, full vs short rows).
+// 2.22.3 K2: ByKey and Version from one index built again when a read adds entries; Validate refuses control characters (the
+// sync's separators) and says a range as "超出 5–60".
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -178,12 +180,8 @@ namespace CrewWorkPriorities
         public static SettingInfo ByKey(string key)
         {
             if (string.IsNullOrEmpty(key)) { return null; }
-            string k = key.Trim().ToLowerInvariant();
-            foreach (var s in All)
-            {
-                if (s.Key == k) { return s; }
-            }
-            return null;
+            Index();
+            return index.TryGetValue(key.Trim().ToLowerInvariant(), out var s) ? s : null;
         }
 
         /// <summary>
@@ -194,20 +192,49 @@ namespace CrewWorkPriorities
         {
             get
             {
-                var text = string.Join("\n", All.OrderBy(s => s.Order).Select(s => string.Join("|", s.Key, s.Type.ToString().ToLowerInvariant(), s.Default ?? "",
-                    Number(s.Min), Number(s.Max), s.Choices == null ? "" : string.Join(",", s.Choices))));
-                uint hash = 2166136261;
-                foreach (byte b in Encoding.UTF8.GetBytes(text))
-                {
-                    hash ^= b;
-                    hash *= 16777619;
-                }
-                return hash.ToString("x8", CultureInfo.InvariantCulture);
+                Index();
+                return version;
             }
+        }
+
+        /// <summary>2.22.3 (K2): ByKey's index by key (first entry wins, as in <see cref="All"/>'s order).</summary>
+        private static Dictionary<string, SettingInfo> index;
+        /// <summary>2.22.3 (K2): the version of the indexed entries.</summary>
+        private static string version;
+        /// <summary>2.22.3 (K2): the observed count the index and version were built at (observed entries only grow).</summary>
+        private static int indexedAt = -1;
+
+        /// <summary>
+        /// 2.22.3 (K2): builds ByKey's index and the version again when a typed read added entries since (the window, the wire
+        /// and the console ask often; the schema changes only at a load).
+        /// </summary>
+        private static void Index()
+        {
+            if (index != null && indexedAt == observed.Count) { return; }
+            var all = All;
+            var byKey = new Dictionary<string, SettingInfo>(StringComparer.Ordinal);
+            foreach (var s in all)
+            {
+                if (s.Key != null && !byKey.ContainsKey(s.Key)) { byKey[s.Key] = s; }
+            }
+            var text = string.Join("\n", all.OrderBy(s => s.Order).Select(s => string.Join("|", s.Key, s.Type.ToString().ToLowerInvariant(), s.Default ?? "",
+                Number(s.Min), Number(s.Max), s.Choices == null ? "" : string.Join(",", s.Choices))));
+            uint hash = 2166136261;
+            foreach (byte b in Encoding.UTF8.GetBytes(text))
+            {
+                hash ^= b;
+                hash *= 16777619;
+            }
+            index = byKey;
+            version = hash.ToString("x8", CultureInfo.InvariantCulture);
+            indexedAt = observed.Count;
         }
 
         /// <summary>A bound as the version hashes it ("" for none).</summary>
         private static string Number(float f) => float.IsNaN(f) ? "" : f.ToString(CultureInfo.InvariantCulture);
+
+        /// <summary>A bound as a refusal says it ("…" for none).</summary>
+        private static string Bound(float f) => float.IsNaN(f) ? "…" : f.ToString(CultureInfo.InvariantCulture);
 
         /// <summary>Settings observed so far (cwp_config's listing).</summary>
         internal static int ObservedCount => observed.Count;
@@ -283,6 +310,8 @@ namespace CrewWorkPriorities
         internal static string Validate(SettingInfo s, string value, out string normal)
         {
             normal = (value ?? "").Trim();
+            // 2.22.3 (K2, §3.5): no control character in a written value, so the sync's separators (U+001F, U+001E) never occur in one.
+            if (normal.Any(c => c < ' ')) { return "不能有控制字元"; }
             switch (s.Type)
             {
                 case SettingType.Bool:
@@ -291,9 +320,9 @@ namespace CrewWorkPriorities
                     return null;
                 case SettingType.Float:
                 case SettingType.Int:
-                    if (!float.TryParse(normal, NumberStyles.Float, CultureInfo.InvariantCulture, out float f)) { return "要寫數字"; }
-                    if (!float.IsNaN(s.Min) && f < s.Min) { return $"最小 {s.Min.ToString(CultureInfo.InvariantCulture)}"; }
-                    if (!float.IsNaN(s.Max) && f > s.Max) { return $"最大 {s.Max.ToString(CultureInfo.InvariantCulture)}"; }
+                    if (!float.TryParse(normal, NumberStyles.Float, CultureInfo.InvariantCulture, out float f) || float.IsNaN(f) || float.IsInfinity(f)) { return "要寫數字"; }
+                    // 2.22.3 (K2, §8.1): "超出 5–60" (an open end as …).
+                    if ((!float.IsNaN(s.Min) && f < s.Min) || (!float.IsNaN(s.Max) && f > s.Max)) { return $"超出 {Bound(s.Min)}–{Bound(s.Max)}"; }
                     normal = s.Type == SettingType.Int ? ((int)f).ToString(CultureInfo.InvariantCulture) : f.ToString(CultureInfo.InvariantCulture);
                     return null;
                 case SettingType.Choice:

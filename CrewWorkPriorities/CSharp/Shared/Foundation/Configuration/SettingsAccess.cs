@@ -1,6 +1,7 @@
-// contract 2.22.3 C0 (SPEC-2.22.3 §3.6), frozen; owner after C0: K2 (stub here: single player may edit, nobody else yet).
-// Neutral file: the client part is under #if CLIENT. Ref R25: GameClient.cs IsServerOwner; GameServer.cs OwnerConnection;
-// Client.cs HasPermission, Connection.
+// contract 2.22.3 C0 (SPEC-2.22.3 §3.6), frozen; owner after C0: K2. Neutral file: the client part is under #if CLIENT, the
+// server's owner test under #if SERVER (GameMain.Server exists only in the DedicatedServer build). K2: the listen server's
+// owner rule. Ref R25: GameClient.cs IsServerOwner; GameServer.cs OwnerConnection (null on a dedicated server started without
+// an owner key: read-only for everyone); Client.cs Connection.
 using Barotrauma;
 using Barotrauma.Networking;
 
@@ -9,15 +10,37 @@ namespace CrewWorkPriorities
     /// <summary>Who may change the settings (2.22.3 §3.6): single player, or the listen server's owner; never another client.</summary>
     internal static class SettingsAccess
     {
-        /// <summary>Single player: true. Server: the sender is the owner (OwnerConnection set and equal). A client never asks (C0 stub: single player only).</summary>
-        public static bool MayEdit(Client sender) => GameMain.NetworkMember == null;
+        /// <summary>
+        /// Single player: true. Server: the sender is the owner (OwnerConnection set and the sender's connection). A client never
+        /// asks (false there: the client process never writes the file in multiplayer, R4).
+        /// </summary>
+        public static bool MayEdit(Client sender)
+        {
+            if (GameMain.NetworkMember == null) { return true; }
+#if SERVER
+            var owner = GameMain.Server?.OwnerConnection;
+            return owner != null && sender?.Connection != null && sender.Connection == owner;
+#else
+            return false;
+#endif
+        }
 
 #if CLIENT
         /// <summary>What the window shows before the server answers (it then waits for mayEdit in the state header).</summary>
         public static bool LocalMayEdit => GameMain.Client == null || GameMain.Client.IsServerOwner;
 #endif
 
-        /// <summary>"ok" | "noowner" | "notowner" for the state header (C0 stub: "ok" in single player, else "notowner").</summary>
-        public static string Reason(Client sender) => GameMain.NetworkMember == null ? "ok" : "notowner";
+        /// <summary>
+        /// "ok" | "noowner" | "notowner" for the state header: "ok" when <see cref="MayEdit"/>; "noowner" on a server started
+        /// without an owner (a dedicated server: read-only for everyone); "notowner" otherwise.
+        /// </summary>
+        public static string Reason(Client sender)
+        {
+            if (MayEdit(sender)) { return "ok"; }
+#if SERVER
+            if (GameMain.Server != null && GameMain.Server.OwnerConnection == null) { return "noowner"; }
+#endif
+            return "notowner";
+        }
     }
 }
