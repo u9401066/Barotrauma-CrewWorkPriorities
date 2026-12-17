@@ -15,8 +15,13 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static class Integrations
     {
-        /// <summary>Code adapters by key (C0: none; K1 adds them). An adapter without code is data-only.</summary>
-        private static readonly Dictionary<string, Func<DataAdapter, IIntegration>> Code = new Dictionary<string, Func<DataAdapter, IIntegration>>(StringComparer.Ordinal);
+        /// <summary>Code adapters by key (2.22.2: Neurotrauma, Enhanced Armaments, HaloWeapons). An adapter without code is data-only.</summary>
+        private static readonly Dictionary<string, Func<DataAdapter, IIntegration>> Code = new Dictionary<string, Func<DataAdapter, IIntegration>>(StringComparer.Ordinal)
+        {
+            ["neurotrauma"] = d => new NeurotraumaAdapter(d),
+            ["enhancedarmaments"] = d => new EnhancedArmaments(d),
+            ["haloweapons"] = d => new HaloWeapons(d),
+        };
 
         /// <summary>The adapters of the last load.</summary>
         private static readonly List<IIntegration> all = new List<IIntegration>();
@@ -27,10 +32,34 @@ namespace CrewWorkPriorities
         public static IReadOnlyList<IIntegration> All => all;
 
         /// <summary>The module: detection and declaration at each round start (no hook, no patch).</summary>
-        internal static Module Register() => new Module("整合")
+        internal static Module Register()
         {
-            Reset = Load,
-        };
+            CompatReport.Extra = CompatLines;
+            return new Module("整合")
+            {
+                Reset = Load,
+            };
+        }
+
+        /// <summary>For cwp_compat: every adapter's in-memory fixes and "未修" entries (§24.4), and its declared facts.</summary>
+        internal static string CompatLines()
+        {
+            var lines = new List<string> { $"[CWP 整合] 轉接 {all.Count} 個；修正與未修：" };
+            foreach (var integration in all)
+            {
+                IEnumerable<ContentFix> fixes;
+                try { fixes = integration.Fixes()?.ToList() ?? new List<ContentFix>(); }
+                catch (Exception e) { ModLog.Error($"整合 {integration.Key}", e); continue; }
+                foreach (var fix in fixes)
+                {
+                    string state = fix.Apply == null ? "未修" : Fixes.AdapterOn(integration.Key) ? $"已修 {fix.Applied} 次" : "關閉";
+                    lines.Add($"  {integration.Key}｜{fix.Id}｜{state}｜{fix.Reason}（開關 <Integrations {(fix.Switch.Length > 0 ? fix.Switch : integration.Key)}>）");
+                }
+            }
+            if (lines.Count == 1) { lines.Add("  沒有"); }
+            lines.Add($"  已宣告：用藥修正 {TreatmentFacts.Count}、物品角色 {ItemRoles.Count}、危險源 {HazardEmitters.Count}、傷勢別名 {AfflictionAliases.Count}、能力 {Capabilities.Count}");
+            return string.Join("\n", lines);
+        }
 
         /// <summary>Builds the adapters, detects them, declares the facts of the enabled ones, and prints their lines when they changed.</summary>
         private static void Load()
@@ -72,7 +101,7 @@ namespace CrewWorkPriorities
                 }
             }
             catch (Exception e) { ModLog.Error($"整合 {integration.Key}", e); }
-            return head + $"：啟用｜事實：{FactWords(facts)}｜修正：{fixes}｜未修：{open}";
+            return head + $"：啟用｜事實：{FactWords(facts)}｜修正：{fixes}｜未修：{open}{(open > 0 ? "（見 cwp_compat）" : "")}";
         }
 
         /// <summary>The declared facts in words ("只對自己用 1、物品角色 23"; "沒有").</summary>

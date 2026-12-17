@@ -92,7 +92,7 @@ namespace CrewWorkPriorities
             if (p == null || (opNotes.TryGetValue(p, out var last) && last == why)) { return; }
             if (opNotes.Count > 128) { opNotes.Clear(); }
             opNotes[p] = why;
-            Log.Line($"[CWP 手術] {p.Name} 不開刀：{why}", Color.LightBlue);
+            Log.Detail(LogArea.Medical, $"[CWP 手術] {p.Name} 不開刀：{why}", Color.LightBlue);
         }
 
         /// <summary>The test harness: the last reason logged for not operating on this patient (null: none).</summary>
@@ -337,7 +337,7 @@ namespace CrewWorkPriorities
             {
                 if (now - op.HelpSaid < 60.0) { return; }
                 op.HelpSaid = now;
-                Log.Line($"[CWP 手術] {p.Name} 開刀開到一半，沒有人能縫合（要醫療 {rules.CloseSkill:0} 和{ItemName(rules.Close)}）→ 用無線電求助", Color.Red);
+                Log.Problem(LogArea.Medical, $"[CWP 手術] {p.Name} 開刀開到一半，沒有人能縫合（要醫療 {rules.CloseSkill:0} 和{ItemName(rules.Close)}）→ 用無線電求助", Color.Red);
                 var speaker = Character.CharacterList.Where(c => Config.IsManagedBot(c) && !c.IsIncapacitated && c != p).OrderBy(c => Vector2.DistanceSquared(c.WorldPosition, p.WorldPosition)).FirstOrDefault();
                 if (speaker != null) { Speech.Say(speaker, Talk.Help, Topic.Medic, $"{p.DisplayName}開刀開到一半沒人縫，需要有人帶{ItemName(rules.Close)}過去！", $"cwpophelp{p.ID}", 60f); }
                 return;
@@ -355,7 +355,7 @@ namespace CrewWorkPriorities
             op.Objective = new AIObjectiveOperate(closer, manager, op);
             manager.AddObjective(op.Objective);
             opClosedUp++;
-            Log.Line($"[CWP 手術] {p.Name} 開刀開到一半（{why}）→ {closer.Name} 去縫合", Color.Orange);
+            Log.Problem(LogArea.Medical, $"[CWP 手術] {p.Name} 開刀開到一半（{why}）→ {closer.Name} 去縫合", Color.Orange);
             Speech.Say(closer, Talk.Report, Topic.Medic, $"{p.DisplayName}開刀開到一半，我來縫合。", $"cwpopclose{p.ID}", 60f, fresh: true);
         }
 

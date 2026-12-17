@@ -92,7 +92,7 @@ namespace CrewWorkPriorities
                     if (medic.Inventory?.CanBePut(item) != true)
                     {
                         leftAlone[item] = now + RetryAfter;
-                        Log.Line($"[CWP 醫療] {medic.Name} 身上放不下，{item.Name} 先留在{machine.Name}（{RetryAfter:0} 秒後再看；留在機器裡急救拿不到）", Color.Orange);
+                        Log.Problem(LogArea.Medical, $"[CWP 醫療] {medic.Name} 身上放不下，{item.Name} 先留在{machine.Name}（{RetryAfter:0} 秒後再看；留在機器裡急救拿不到）", Color.Orange);
                         continue;
                     }
                     (pick, from) = (item, machine);
@@ -107,7 +107,7 @@ namespace CrewWorkPriorities
             var j = new Job { Bot = medic, Objective = objective, Kind = JobKind.Collect, Target = pick.Prefab.Identifier, Item = pick.Prefab.Identifier, Started = now, Output = pick, Machine = from };
             objective.Completed += () => TakeRest(j);
             job = j;
-            Log.Line($"[CWP 醫療] {medic.Name} 去{from.Name}取出 {pick.Name}（留在機器裡急救拿不到；在那裡 {now - sitting[pick]:0} 秒了）", Color.LightBlue);
+            Log.Detail(LogArea.Medical, $"[CWP 醫療] {medic.Name} 去{from.Name}取出 {pick.Name}（留在機器裡急救拿不到；在那裡 {now - sitting[pick]:0} 秒了）", Color.LightBlue);
             return true;
         }
 
@@ -133,11 +133,11 @@ namespace CrewWorkPriorities
             if (!got)
             {
                 leftAlone[j.Output] = Timing.TotalTime + ShortRetry;
-                Log.Line($"[CWP 醫療] {j.Bot.Name} 沒取出 {Name(j.Item)}（被別人拿走了，或拿不到）", Color.Orange);
+                Log.Problem(LogArea.Medical, $"[CWP 醫療] {j.Bot.Name} 沒取出 {Name(j.Item)}（被別人拿走了，或拿不到）", Color.Orange);
                 return;
             }
             collected += 1 + j.Extra;
-            Log.Line($"[CWP 醫療] {j.Bot.Name} 從{j.Machine.Name}取出 {Name(j.Item)}×{1 + j.Extra}：帶在身上可以直接用，多的之後收進櫃子", Color.LightGreen);
+            Log.Detail(LogArea.Medical, $"[CWP 醫療] {j.Bot.Name} 從{j.Machine.Name}取出 {Name(j.Item)}×{1 + j.Extra}：帶在身上可以直接用，多的之後收進櫃子", Color.LightGreen);
         }
     }
 }

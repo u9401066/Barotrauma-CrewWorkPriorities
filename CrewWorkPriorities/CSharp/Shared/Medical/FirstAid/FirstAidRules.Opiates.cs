@@ -39,7 +39,7 @@ namespace CrewWorkPriorities
             if (overdoseNoted.TryGetValue(patient, out double last) && now - last < 120.0) { return; }
             if (overdoseNoted.Count > 64) { overdoseNoted.Clear(); }
             overdoseNoted[patient] = now;
-            Log.Line($"[CWP 用藥] {patient.Name} 鴉片類藥物中毒 {overdose.Strength:0}% → {user.Name} 不再給嗎啡等鴉片類止痛藥，改用其他藥", Color.Orange);
+            Log.Problem(LogArea.Medical, $"[CWP 用藥] {patient.Name} 鴉片類藥物中毒 {overdose.Strength:0}% → {user.Name} 不再給嗎啡等鴉片類止痛藥，改用其他藥", Color.Orange);
         }
 
         /// <summary>Tagged an opiate, or adds to an opiate overdose (its own suitability against it is negative).</summary>

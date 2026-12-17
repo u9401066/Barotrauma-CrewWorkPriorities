@@ -50,7 +50,7 @@ namespace CrewWorkPriorities
             var mine = Watching(patient).ToList();
             if (mine.Count == 0) { return; }
             string list = string.Join("、", mine.Take(4).Select(p => $"{p.A.Prefab.Name.Value}{Where(patient, p.A)} {p.A.Strength:0}（{Trend(p.T, p.A)}）"));
-            Log.Line($"[CWP 觀察] {patient.Name}：先觀察 {list}，不用藥；上升、超過上限、快到會惡化的程度或 {Settings.Recheck:0} 秒沒變小就治療", Color.LightBlue);
+            Log.Detail(LogArea.Medical, $"[CWP 觀察] {patient.Name}：先觀察 {list}，不用藥；上升、超過上限、快到會惡化的程度或 {Settings.Recheck:0} 秒沒變小就治療", Color.LightBlue);
             if (!Patients.IsPlayerPatient(patient) || Speaker() is not Character medic) { return; }
             // The longest time to heal among those with a trend; a fresh wound has none yet.
             var known = mine.Where(p => p.T.Rate < 0f).Select(p => (double)SecondsTo(p.A.Strength, p.T.Rate, 0f)).DefaultIfEmpty(double.NaN).Max();

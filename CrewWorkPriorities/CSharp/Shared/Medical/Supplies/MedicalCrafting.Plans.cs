@@ -258,12 +258,12 @@ namespace CrewWorkPriorities
                 string stock = $"船上 {t.Have}/{t.Need}{(t.Patient ? "，有傷患要用" : "")}";
                 if (final)
                 {
-                    Log.Line($"[CWP 醫療] {medic.Name} 去 {fab.Item.Name} 做 {t.Name}（{stock}，用來治 {t.For}）", Color.LightBlue);
+                    Log.Detail(LogArea.Medical, $"[CWP 醫療] {medic.Name} 去 {fab.Item.Name} 做 {t.Name}（{stock}，用來治 {t.For}）", Color.LightBlue);
                     Speech.Say(medic, Talk.Chatter, Topic.Medic, $"{t.Name}不夠，我去做一個。", "cwpmedcraft", 120f);
                 }
                 else
                 {
-                    Log.Line($"[CWP 醫療] {medic.Name} 去 {fab.Item.Name} 做 {Name(step.Item)}：{t.Name} 不夠（{stock}）又缺這個材料 → {CraftPlanner.Describe(plan, Name)}", Color.LightBlue);
+                    Log.Detail(LogArea.Medical, $"[CWP 醫療] {medic.Name} 去 {fab.Item.Name} 做 {Name(step.Item)}：{t.Name} 不夠（{stock}）又缺這個材料 → {CraftPlanner.Describe(plan, Name)}", Color.LightBlue);
                     Speech.Say(medic, Talk.Chatter, Topic.Medic, $"{t.Name}缺{Name(step.Item)}，我先做{Name(step.Item)}。", "cwpmedcraft", 120f);
                 }
                 return null;
@@ -288,6 +288,49 @@ namespace CrewWorkPriorities
             if (!MedicalKnowledge.Settings.Craft || !Config.Enabled || !Config.IsAuthority || Submarine.MainSub == null) { return null; }
             if (!ItemPrefab.Prefabs.TryGet(item, out var prefab) || prefab.FabricationRecipes.Count == 0) { return null; }
             double now = Timing.TotalTime;
+            // 2.22.2 (snapshot, SPEC §3.3): never planned inside the report's call; the last plan up to 10 s old, else the
+            // medic's own beat plans it (PlanStep) and the report says it is being worked out.
+            if (ItemScan.Snapshot)
+            {
+                if (planTexts.TryGetValue(item, out var known) && now >= known.At && now - known.At <= PlanAsyncKeep) { return known.Text; }
+                planWanted.Add(item);
+                return PlanPending;
+            }
+            return PlanNow(item, prefab, now);
+        }
+
+        /// <summary>The plans the report asked for, up to <see cref="PlanAsyncKeep"/> seconds old (text null: nothing to do).</summary>
+        private static readonly Dictionary<Identifier, (string Text, double At)> planTexts = new Dictionary<Identifier, (string, double)>();
+        /// <summary>The items the report asked for and no plan is fresh for.</summary>
+        private static readonly HashSet<Identifier> planWanted = new HashSet<Identifier>();
+        /// <summary>The frame of the last plan made on the beat (one per frame).</summary>
+        private static double planStepAt = double.NaN;
+        private const double PlanAsyncKeep = 10.0;
+        /// <summary>What the report says while the plan is being worked out.</summary>
+        internal const string PlanPending = "（製作規劃計算中）";
+
+        /// <summary>On the medic's beat: one asked-for plan per frame.</summary>
+        private static void PlanStep(double now)
+        {
+            if (planWanted.Count == 0 || now == planStepAt) { return; }
+            planStepAt = now;
+            var item = planWanted.First();
+            planWanted.Remove(item);
+            if (planTexts.Count > 64) { planTexts.Clear(); }
+            planTexts[item] = (ItemPrefab.Prefabs.TryGet(item, out var prefab) ? PlanNow(item, prefab, now) : null, now);
+        }
+
+        /// <summary>The round's plans are forgotten.</summary>
+        private static void ResetPlans()
+        {
+            planTexts.Clear();
+            planWanted.Clear();
+            planStepAt = double.NaN;
+        }
+
+        /// <summary>The plan for one item, worked out now (the shared pass is reused for <see cref="PlanKeep"/> seconds).</summary>
+        private static string PlanNow(Identifier item, ItemPrefab prefab, double now)
+        {
             var pass = planPass != null && now >= planPassAt && now - planPassAt < PlanKeep ? planPass : null;
             var target = pass?.Targets.FirstOrDefault(t => t.Item == item);
             if (target == null)

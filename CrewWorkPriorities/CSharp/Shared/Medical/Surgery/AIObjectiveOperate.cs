@@ -165,7 +165,7 @@ namespace CrewWorkPriorities
             Op.Interrupted = true;
             var now = objectiveManager.CurrentObjective;
             Op.Interruption = $"被叫去{(now != null ? Managed.Describe(now) : "別的事")}";
-            Log.Line($"[CWP 手術] {character.Name} 替 {Patient.Name} 開刀時{Op.Interruption}，回來先縫合", Color.Orange);
+            Log.Problem(LogArea.Medical, $"[CWP 手術] {character.Name} 替 {Patient.Name} 開刀時{Op.Interruption}，回來先縫合", Color.Orange);
         }
 
         public override void Reset()

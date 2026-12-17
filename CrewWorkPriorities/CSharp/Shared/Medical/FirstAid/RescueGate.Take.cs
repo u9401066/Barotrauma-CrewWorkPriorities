@@ -20,7 +20,7 @@ namespace CrewWorkPriorities
             float bestDistance = float.MaxValue;
             foreach (var id in ids)
             {
-                if (!aboard.TryGetValue(id, out var items)) { continue; }
+                if (!Aboard(id, out var items)) { continue; }
                 bool own = items.Any(i => i.GetRootInventoryOwner() is not Character && MayTake(i, rescuer, side, consumer, true));
                 foreach (var item in items)
                 {
@@ -37,7 +37,7 @@ namespace CrewWorkPriorities
             {
                 foreach (var id in ids)
                 {
-                    if (!aboard.TryGetValue(id, out var items)) { continue; }
+                    if (!Aboard(id, out var items)) { continue; }
                     foreach (var item in items)
                     {
                         if (item.GetRootInventoryOwner() is Character || !MayTake(item, rescuer, side, consumer, false, risky: true)) { continue; }

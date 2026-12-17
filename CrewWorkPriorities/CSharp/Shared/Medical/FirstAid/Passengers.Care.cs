@@ -96,7 +96,7 @@ namespace CrewWorkPriorities
                 // None aboard isn't kept for anyone (only no "I need X" for something that isn't there).
                 if (aboard > 0 && keptFor.Add((p, id)))
                 {
-                    Log.Line($"[CWP 乘客] {p.Name} 還不危急：{ItemName(id)} 船上只剩 {aboard}，留給船員（生命 {AIObjectiveRescueAll.GetVitalityFactor(p):0}%）", Color.Yellow);
+                    Log.Problem(LogArea.Medical, $"[CWP 乘客] {p.Name} 還不危急：{ItemName(id)} 船上只剩 {aboard}，留給船員（生命 {AIObjectiveRescueAll.GetVitalityFactor(p):0}%）", Color.Yellow);
                 }
             }
         }

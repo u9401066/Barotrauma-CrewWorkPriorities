@@ -61,7 +61,7 @@ namespace CrewWorkPriorities
             if (!announced)
             {
                 announced = true;
-                Log.Line($"[CWP 傷兵] {character.Name} 去找 {medic.Name}（{Storage.HullName(medic.CurrentHull)}，{distance / 100f:0} 公尺）治療", Color.LightBlue);
+                Log.Detail(LogArea.Medical, $"[CWP 傷兵] {character.Name} 去找 {medic.Name}（{Storage.HullName(medic.CurrentHull)}，{distance / 100f:0} 公尺）治療", Color.LightBlue);
             }
             var target = medic;
             TryAddSubObjective(ref goTo,

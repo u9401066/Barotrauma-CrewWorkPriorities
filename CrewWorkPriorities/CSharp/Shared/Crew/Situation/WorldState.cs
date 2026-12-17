@@ -70,10 +70,28 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static Action Refreshed;
 
+        /// <summary>
+        /// 2.22.2 (K1, SPEC §3.1 M1): the world chain's own perf slots. The feature that happens to ask first is no longer
+        /// charged for the second's situation ("每秒世界：情勢") or for what follows it ("每秒世界：連鎖", Refreshed).
+        /// </summary>
+        internal static readonly Perf.Slot PerfCompute = Perf.Own("每秒世界：情勢"), PerfChain = Perf.Own("每秒世界：連鎖");
+
+        /// <summary>Once a second (or forced): the situation, then <see cref="Refreshed"/>; each half timed in its own slot.</summary>
         public static void Refresh(bool force = false)
         {
             if (!force && Timing.TotalTime < nextRefresh) { return; }
             nextRefresh = Timing.TotalTime + RefreshInterval;
+            long started = Perf.Begin();
+            try { Compute(); }
+            finally { Perf.End(PerfCompute, started); }
+            started = Perf.Begin();
+            try { Refreshed?.Invoke(); }
+            finally { Perf.End(PerfChain, started); }
+        }
+
+        /// <summary>The body of the refresh before <see cref="Refreshed"/>: docking, the home scope, threats, cover, the acting medic.</summary>
+        private static void Compute()
+        {
 
             var mainSub = Submarine.MainSub;
             Docked = mainSub != null && mainSub.DockedTo.Any();
@@ -112,11 +130,11 @@ namespace CrewWorkPriorities
                 if (combat != null && double.IsNaN(fightStart))
                 {
                     fightStart = Timing.TotalTime;
-                    Log.Line($"[CWP] 進入戰鬥：{combat}", Color.Orange);
+                    Log.Problem(LogArea.Other, $"[CWP] 進入戰鬥：{combat}", Color.Orange);
                 }
                 else if (!double.IsNaN(fightStart) && Timing.TotalTime - lastCombatTime >= CombatQuietLog)
                 {
-                    Log.Line($"[CWP] 戰鬥結束（歷時 {lastCombatTime - fightStart:0} 秒）", Color.LightGreen);
+                    Log.Key(LogArea.Other, $"[CWP] 戰鬥結束（歷時 {lastCombatTime - fightStart:0} 秒）", Color.LightGreen);
                     fightStart = double.NaN;
                 }
             }
@@ -166,10 +184,8 @@ namespace CrewWorkPriorities
             if (ActingMedic != null) { caregivers.Add(ActingMedic); }
             if (ActingMedic != previous && ActingMedic != null)
             {
-                Log.Line($"[CWP] 沒有可行動的醫師，由 {ActingMedic.Name}（醫療 {ActingMedic.GetSkillLevel(Tags.MedicalSkill):0}）代理醫師", Color.LightGreen);
+                Log.Key(LogArea.Other, $"[CWP] 沒有可行動的醫師，由 {ActingMedic.Name}（醫療 {ActingMedic.GetSkillLevel(Tags.MedicalSkill):0}）代理醫師", Color.LightGreen);
             }
-
-            Refreshed?.Invoke();
         }
 
         public static bool IsCaregiver(Character c) => c != null && (c.IsMedic || c == ActingMedic);

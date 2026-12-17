@@ -187,6 +187,7 @@ namespace CrewWorkPriorities
         public static string UseSummary() =>
             !Settings.Use ? "醫療知識：bot 只用物品自己宣告的治療" : $"醫療知識：bot 也用 medical.xml 與 Neurotrauma 的資料｜本回合補上 {added.Count} 次、擋掉 {dropped.Count} 次" +
             $"、排入前置步驟 {stepped.Count} 組（傷患×物品{(Settings.Steps ? "" : "；前置步驟關閉")}）｜{(Settings.SafeBlood ? "輸血照驗過的血型，沒驗過只用 O-" : "血袋不限血型")}" +
-            $"｜自動判讀其他模組的醫療物品 {(Settings.Derive ? $"{derivedUsed.Count} 種" : "關閉")}";
+            $"｜自動判讀其他模組的醫療物品 {(Settings.Derive ? $"{derivedUsed.Count} 種" : "關閉")}" +
+            (EffectScan.Summary() is { Length: > 0 } scan ? $"｜{scan}" : "");
     }
 }

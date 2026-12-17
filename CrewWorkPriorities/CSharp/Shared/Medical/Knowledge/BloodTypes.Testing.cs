@@ -75,7 +75,7 @@ namespace CrewWorkPriorities
             // 2.21: an Errand lease; its expiry is the test's own timeout, now.
             RosterSweep.Claim(medic, ErrandSource.BloodTyping, target.ID, $"驗血型@{target.Name}", "BloodTypes", WorkClass.Support, target.CurrentHull, objective,
                 held: () => test.Objective == objective, lapse: () => test.Started = double.NegativeInfinity);
-            Log.Line($"[CWP 醫療] {medic.Name} 去幫 {target.Name} 驗血型", Color.LightBlue);
+            Log.Detail(LogArea.Medical, $"[CWP 醫療] {medic.Name} 去幫 {target.Name} 驗血型", Color.LightBlue);
             Speech.Say(medic, Talk.Chatter, Topic.Medic, target == medic ? "我先驗一下自己的血型。" : $"{target.DisplayName}，我幫你驗一下血型，輸血時用得到。", "cwpbloodtest", 60f);
         }
     }

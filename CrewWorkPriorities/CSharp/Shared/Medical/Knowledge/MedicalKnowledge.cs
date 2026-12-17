@@ -33,7 +33,7 @@ namespace CrewWorkPriorities
 
         public enum Source { Declared, Table, Neurotrauma, Learned, Derived }
 
-        private static readonly string[] SourceNames = { "物品宣告", "medical.xml", "Neurotrauma", "觀察學到", "自動判讀" };
+        private static readonly string[] SourceNames = { "物品宣告", "medical.xml", NtContract.ModName, "觀察學到", "自動判讀" };
 
         /// <summary>One way to treat an affliction: an item, under what conditions.</summary>
         internal sealed partial class Remedy
@@ -147,6 +147,7 @@ namespace CrewWorkPriorities
             dropped.Clear();
             cared.Clear();
             ResetSteps();
+            EffectScan.Reset();
         }
 
         public static IReadOnlyDictionary<Identifier, Condition> Conditions

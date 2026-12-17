@@ -38,7 +38,7 @@ namespace CrewWorkPriorities
     /// Lazy: the first <see cref="Of"/> in a new second rescans. Removed items are left out; which sub an item is on is the
     /// reader's question (the lists hold every sub's and station's items).
     /// </summary>
-    internal static class ItemScan
+    internal static partial class ItemScan
     {
         /// <summary>One list per bucket.</summary>
         private static readonly List<Item>[] buckets = NewBuckets();
@@ -67,11 +67,13 @@ namespace CrewWorkPriorities
         internal static void Refresh(double now)
         {
             foreach (var list in buckets) { list.Clear(); }
+            bool prefabs = BeginPrefabs();
             int n = 0;
             foreach (var item in Item.ItemList)
             {
                 n++;
                 if (item == null || item.Removed) { continue; }
+                if (prefabs) { AddPrefab(item); }
                 bool container = false, pickable = false;
                 foreach (var component in item.Components)
                 {
@@ -109,6 +111,7 @@ namespace CrewWorkPriorities
             foreach (var list in buckets) { list.Clear(); }
             at = double.NaN;
             Scanned = 0;
+            ResetPrefabs();
         }
 
         /// <summary>One empty list per bucket.</summary>

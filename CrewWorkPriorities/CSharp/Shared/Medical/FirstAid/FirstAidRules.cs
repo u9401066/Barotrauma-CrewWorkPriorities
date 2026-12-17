@@ -48,6 +48,8 @@ namespace CrewWorkPriorities
         public static void CriticalTreatmentPostfix(CharacterHealth __instance, Dictionary<Identifier, float> treatmentSuitability,
             Character user, Limb limb, bool ignoreHiddenAfflictions, float predictFutureDuration)
         {
+            // 2.22.2 (K1, SPEC §3.1 M2): one call in 16 timed (cwp_perf "選藥（補丁，抽樣）"; a timing line only).
+            long sampled = Perf.SampleBegin(TreatmentsSlot);
             try
             {
                 if (!Config.IsAuthority) { return; }
@@ -106,7 +108,11 @@ namespace CrewWorkPriorities
                 }
             }
             catch (Exception e) { ModLog.Error("GetSuitableTreatments", e); }
+            finally { Perf.SampleEnd(TreatmentsSlot, sampled); }
         }
+
+        /// <summary>The sampled timing of <see cref="CriticalTreatmentPostfix"/> (2.22.2, SPEC §3.1 M2).</summary>
+        private static readonly Perf.Slot TreatmentsSlot = Perf.Sampled("選藥（補丁，抽樣）");
 
         /// <summary>
         /// Vanilla never lets non-medics treat others autonomously, so a downed medic simply dies.
@@ -222,9 +228,11 @@ namespace CrewWorkPriorities
         /// </summary>
         public static void RescueTargetPostfix(Character target, Character character, ref bool ignoredAsMinorWounds, bool onlyTreatAutomaticallyIfMedicOrOrdered, ref bool __result, bool __runOriginal)
         {
-            // 2.22.2 (C0, §11.4): Guard (K1 makes it narrow only when the original was skipped); C0 counts nothing and runs as before.
-            Compat.Seen("AIObjectiveRescueAll.IsValidTarget", __runOriginal);
+            // 2.22.2 (K1, §11.4): Guard. When another mod's prefix skipped the original, CWP may only narrow its answer: a
+            // target it refused stays refused (CWP's own rules below can still refuse more).
+            bool asBase = Compat.Seen("AIObjectiveRescueAll.IsValidTarget", __runOriginal), before = __result;
             RescueTargetRules(target, character, ref ignoredAsMinorWounds, onlyTreatAutomaticallyIfMedicOrOrdered, ref __result);
+            if (!asBase && !before) { __result = false; }
             // Last: a managed bot only goes where it can give something (or do CPR), and not right after giving up there.
             try
             {

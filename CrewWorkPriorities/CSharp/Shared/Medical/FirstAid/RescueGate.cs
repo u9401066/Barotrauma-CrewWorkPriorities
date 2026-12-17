@@ -55,6 +55,7 @@ namespace CrewWorkPriorities
 
         private const double CacheTime = 2.0;
         private const double NoteEvery = 60.0;
+        private const string MissingHead = "身上和船上拿得到的地方都沒有能用的東西";
 
         private static readonly Dictionary<(Character, Character), double> waitUntil = new Dictionary<(Character, Character), double>();
         private static readonly Dictionary<(Character, Character), (double At, bool Can)> cache = new Dictionary<(Character, Character), (double, bool)>();
@@ -75,6 +76,7 @@ namespace CrewWorkPriorities
             aboardAt = double.NegativeInfinity;
             retried.Clear();
             skipped = waits = retries = 0;
+            ResetMissing();
         }
 
         /// <summary>From the first-aid target check, once it said yes: whether this managed bot really goes.</summary>
@@ -119,7 +121,7 @@ namespace CrewWorkPriorities
                     skipped++;
                     // Only what heals by itself (Watch): watched, not "nothing usable" (with the trend and how long it takes).
                     if (Watch.WatchOnly(patient)) { Note(rescuer, patient, now, $"先觀察：{Watch.Text(patient)}"); }
-                    else { Note(rescuer, patient, now, $"身上和船上拿得到的地方都沒有能用的東西{across}", missing: true); }
+                    else { Note(rescuer, patient, now, MissingHead + across, missing: true); }
                 }
             }
             return known.Can;
@@ -202,11 +204,13 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void Borrow(Character rescuer, Character patient, Dictionary<Identifier, float> usable)
         {
-            if (rescuer == patient || !WorldState.IsCaregiver(rescuer) || usable.Count == 0) { return; }
+            // 2.22.2 §21.3 (selfloan): a bot treating itself asks too, but not while it fights.
+            bool self = rescuer == patient;
+            if ((self ? !Fixes.SelfLoan.On || Fighting(rescuer) : !WorldState.IsCaregiver(rescuer)) || usable.Count == 0) { return; }
             RefreshAboard();
             foreach (var (id, value) in usable.OrderByDescending(p => p.Value))
             {
-                if (value <= 0f || !aboard.TryGetValue(id, out var items)) { continue; }
+                if (value <= 0f || !Aboard(id, out var items)) { continue; }
                 if (!items.Any(i => i.GetRootInventoryOwner() is Character holder && holder != rescuer && holder != patient && Patients.IsCrew(holder) && !holder.IsDead)) { continue; }
                 string name = ItemPrefab.Prefabs.TryGet(id, out var prefab) ? prefab.Name.Value : id.Value;
                 // 2.21.0 g2: a life-saver is asked for in a fight too (Lending's life flag), with the CPR runner on.
@@ -215,6 +219,9 @@ namespace CrewWorkPriorities
                 return;
             }
         }
+
+        /// <summary>Its current objective is combat (a self-loan waits: Lending's own rule keeps a fight from asking too).</summary>
+        private static bool Fighting(Character bot) => (bot.AIController as HumanAIController)?.ObjectiveManager?.IsCurrentObjective<AIObjectiveCombat>() == true;
 
         private static readonly Dictionary<Character, (double At, bool Can)> treatable = new Dictionary<Character, (double, bool)>();
 
@@ -253,7 +260,7 @@ namespace CrewWorkPriorities
             if (rescuer == null) { return false; }
             if (rescuer.Inventory?.FindItem(i => i.Prefab.Identifier == id && i.Condition > 0f, recursive: true) != null) { return true; }
             RefreshAboard();
-            if (!aboard.TryGetValue(id, out var items)) { return false; }
+            if (!Aboard(id, out var items)) { return false; }
             var (side, consumer) = Where(rescuer, patient);
             // One of the consumer's own, or else (none of those: a rescue may draw) the other place's: either way one on that side.
             if (items.Any(i => MayTake(i, rescuer, side, consumer, false))) { return true; }
@@ -270,7 +277,7 @@ namespace CrewWorkPriorities
             if (rescuer == null) { return 0; }
             int carried = rescuer.Inventory?.FindAllItems(i => i.Prefab.Identifier == id && i.Condition > 0f, recursive: true).Count ?? 0;
             RefreshAboard();
-            if (!aboard.TryGetValue(id, out var items)) { return carried; }
+            if (!Aboard(id, out var items)) { return carried; }
             var (side, consumer) = Where(rescuer, null);
             bool own = items.Any(i => MayTake(i, rescuer, side, consumer, true));
             return carried + items.Count(i => i.GetRootInventoryOwner() != rescuer && MayTake(i, rescuer, side, consumer, own));
@@ -289,7 +296,11 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Look through the sub again on the next question (the test harness adds items within the second).</summary>
-        internal static void ForgetAboard() => aboardAt = double.NegativeInfinity;
+        internal static void ForgetAboard()
+        {
+            aboardAt = double.NegativeInfinity;
+            if (ItemScan.Snapshot) { ItemScan.Refresh(Timing.TotalTime); }
+        }
 
         private static void RefreshAboard()
         {
@@ -297,7 +308,9 @@ namespace CrewWorkPriorities
             if (now >= aboardAt && now - aboardAt < CacheTime) { return; }
             aboardAt = now;
             aboard.Clear();
-            foreach (var item in Item.ItemList)
+            // 2.22.2 (snapshot): filled per prefab when asked (Aboard), from the per-second snapshot, not by walking every item.
+            if (ItemScan.Snapshot) { return; }
+            foreach (var item in ItemScan.World)
             {
                 if (item.Removed || item.Condition <= 0f) { continue; }
                 if (!aboard.TryGetValue(item.Prefab.Identifier, out var list)) { aboard[item.Prefab.Identifier] = list = new List<Item>(); }
@@ -354,7 +367,9 @@ namespace CrewWorkPriorities
             if (noted.TryGetValue(key, out double last) && now - last < NoteEvery) { return; }
             noted[key] = now;
             // What is wrong and what it would take (2.20.1: 187 lines of "nothing usable" said nothing about radiation or antirad).
-            if (missing && MedicalKnowledge.Brief(patient, rescuer) is string brief) { why += $"｜{brief}"; }
+            // 2.22.2 §21.2 (missingwhy): the first gate per remedy instead ("在 Brady 身上", "留給危急的人"), counted for the round.
+            if (missing && Fixes.MissingWhy.On && Reasons(rescuer, patient, count: true) is string reasons) { why = reasons + (why.StartsWith(MissingHead) ? why.Substring(MissingHead.Length) : why); }
+            else if (missing && MedicalKnowledge.Brief(patient, rescuer) is string brief) { why += $"｜{brief}"; }
             // Once per patient and reason for the whole crew (2.20.3: nine bots each said the same every minute, 450 lines a session).
             var said = (patient, NoteKey(why));
             if (notedReason.TryGetValue(said, out double before) && now - before < ReasonEvery) { return; }

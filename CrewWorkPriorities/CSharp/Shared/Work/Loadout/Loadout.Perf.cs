@@ -36,7 +36,7 @@ namespace CrewWorkPriorities
 
         /// <summary>The items a scan for <paramref name="entry"/> looks at: the index's candidates with the fix, else every item.</summary>
         private static IEnumerable<Item> Scan(GearEntry entry, bool fill) =>
-            Fixes.RestockPerf.On ? ItemIndex.For(entry, fill) : (IEnumerable<Item>)Item.ItemList;
+            Fixes.RestockPerf.On ? ItemIndex.For(entry, fill) : (IEnumerable<Item>)ItemScan.World;
 
         /// <summary>
         /// The entry's own extra delay (0 to <see cref="SpreadSeconds"/>, the same every time for the same entry) with the

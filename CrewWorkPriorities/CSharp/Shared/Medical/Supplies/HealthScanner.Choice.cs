@@ -46,7 +46,7 @@ namespace CrewWorkPriorities
                     if (head != null && HeadWorn(head))
                     {
                         if (!HasRoom(inv) || !inv.TryPutItem(head, c, new List<InvSlotType> { InvSlotType.Any })) { nextScan[c] = now + FailWait; return false; }
-                        Log.Line($"[CWP 掃描器] {c.Name}：要戴頭盔（{Why(c)}）→ {head.Name} 收進背包，照樣看得到", Color.LightBlue);
+                        Log.Detail(LogArea.Medical, $"[CWP 掃描器] {c.Name}：要戴頭盔（{Why(c)}）→ {head.Name} 收進背包，照樣看得到", Color.LightBlue);
                     }
                     else if (!headFree) { return false; }
                     helmets++;

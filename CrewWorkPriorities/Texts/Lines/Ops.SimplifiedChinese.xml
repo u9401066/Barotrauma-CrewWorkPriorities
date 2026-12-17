@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.2（K1）模组安全：传给能管理服务器的玩家的消息。标签是 "cwpline.<id>"，给 Lines.Get(id, 繁中后备, ...)；[name] 是占位。 -->
+<infotexts language="Simplified Chinese" nowhitespace="true">
+  <!-- [mods]：上次启用、这次没有的模组。 -->
+  <cwpline.safety.modsmissing>[CWP] 上次启用、这次没有的模组：[mods]；存档里属于它们的物品载入时会被原版删除</cwpline.safety.modsmissing>
+  <!-- [count] 件数、[owners]“模组：件数”、[where] 下面三种备份说明之一。 -->
+  <cwpline.safety.unknownitems>[CWP] 存档里有 [count] 件物品的模组没载入（[owners]）；回合结束存档时原版会删掉它们。[where]要救回：重新启用模组，再把备份盖回存档后载入。</cwpline.safety.unknownitems>
+  <cwpline.safety.backup.done>已备份到 [path]。</cwpline.safety.backup.done>
+  <cwpline.safety.backup.again>（这组之前已备份过）</cwpline.safety.backup.again>
+  <cwpline.safety.backup.off>（备份关闭）</cwpline.safety.backup.off>
+</infotexts>

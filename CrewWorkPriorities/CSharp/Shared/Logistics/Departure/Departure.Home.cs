@@ -192,7 +192,7 @@ namespace CrewWorkPriorities
                     if (job.Job is AIObjectiveGoAboard failed && failed.Failure != null)
                     {
                         failedUntil[c] = now + FailedWait;
-                        Log.Line($"[CWP 哨站] {c.Name} 回船：{failed.Failure}（{FailedWait:0} 秒後再叫）", Color.Orange);
+                        Log.Problem(LogArea.Home, $"[CWP 哨站] {c.Name} 回船：{failed.Failure}（{FailedWait:0} 秒後再叫）", Color.Orange);
                         continue;
                     }
                 }
@@ -201,7 +201,7 @@ namespace CrewWorkPriorities
                 {
                     if (staying.Add(c))
                     {
-                        Log.Line($"[CWP 哨站] {c.Name} 在站裡{what}，完成後上船", Color.LightBlue);
+                        Log.Detail(LogArea.Home, $"[CWP 哨站] {c.Name} 在站裡{what}，完成後上船", Color.LightBlue);
                         Speech.Say(c, Talk.Report, Topic.Readiness, $"我在站裡{what}，做完就上船。", $"cwprecallstay{c.ID}", 60f);
                     }
                     continue;
@@ -233,13 +233,13 @@ namespace CrewWorkPriorities
                     if (container == null)
                     {
                         item.Drop(c);
-                        Log.Line($"[CWP 哨站] {c.Name} 把哨站的 {item.Name} 放在{Storage.HullName(c.CurrentHull)}再回船", Color.LightBlue);
+                        Log.Detail(LogArea.Home, $"[CWP 哨站] {c.Name} 把哨站的 {item.Name} 放在{Storage.HullName(c.CurrentHull)}再回船", Color.LightBlue);
                         return true;
                     }
                     var move = new AIObjectiveMoveItem(c, item, manager, null, container) { DropIfFails = true, Equip = false };
                     Managed.Add(manager, move, new ManagedInfo(GearKind.Stow, $"留下{item.Name}", RecallPriority(c), Cond.None));
                     recallJobs[c] = (move, item, now);
-                    Log.Line($"[CWP 哨站] {c.Name} 先把哨站的 {item.Name} 收進 {container.Item.Name} 再回船", Color.LightBlue);
+                    Log.Detail(LogArea.Home, $"[CWP 哨站] {c.Name} 先把哨站的 {item.Name} 收進 {container.Item.Name} 再回船", Color.LightBlue);
                     return true;
                 }
             }
@@ -275,7 +275,7 @@ namespace CrewWorkPriorities
             recallJobs[c] = (get, best, now);
             pickups.Add(get);
             takenAlong++;
-            Log.Line($"[CWP 回收] {c.Name} 回船前順路帶走船上的 {best.Name}（{best.ConditionPercentage:0}%，在哨站的 {best.Container?.Name} @ {Storage.HullName(best.CurrentHull)}；留下就變哨站的了）", Color.LightBlue);
+            Log.Detail(LogArea.Logistics, $"[CWP 回收] {c.Name} 回船前順路帶走船上的 {best.Name}（{best.ConditionPercentage:0}%，在哨站的 {best.Container?.Name} @ {Storage.HullName(best.CurrentHull)}；留下就變哨站的了）", Color.LightBlue);
             return true;
         }
 

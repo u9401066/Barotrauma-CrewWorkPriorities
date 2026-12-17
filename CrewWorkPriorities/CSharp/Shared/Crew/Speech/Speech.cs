@@ -122,6 +122,7 @@ namespace CrewWorkPriorities
             crewLineSaid.Clear();
             quietSaid.Clear();
             Lines.Forget();
+            ResetCaps();
         }
 
         /// <summary>&lt;Speech&gt; in priorities.xml.</summary>
@@ -197,12 +198,17 @@ namespace CrewWorkPriorities
         internal static bool Say(Character bot, Talk kind, Topic topic, string text, string id, float cooldown = 30f,
             float delay = 0f, ChatMessageType? type = ChatMessageType.Radio, bool crew = false, bool fresh = false)
         {
-            try { return SayLine(bot, kind, topic, text, id, cooldown, delay, type, crew, fresh); }
+            try { return SayLine(bot, kind, topic, text, id, cooldown, delay, type, crew, fresh, null, default); }
             catch (Exception e) { ModLog.Error("Speech.Say", e); return false; }
         }
 
+        /// <summary>
+        /// The checks in order: who can speak, level and mutes, the line's cooldown, then (2.22.2 §9.2, switch speechcaps) the
+        /// event's speaker and the caps (<see cref="Admit"/>), then the gaps; a line that passes is said or queued and, with
+        /// the caps on, counted against them (<see cref="Admitted"/>).
+        /// </summary>
         private static bool SayLine(Character bot, Talk kind, Topic topic, string text, string id, float cooldown, float delay,
-            ChatMessageType? type, bool crew, bool fresh)
+            ChatMessageType? type, bool crew, bool fresh, string eventKey, Stake stake)
         {
             if (string.IsNullOrEmpty(text) || !Config.IsAuthority || !CanSpeak(bot)) { return false; }
             if (!Enabled || !Allows(kind)) { mutedLevel++; return false; }
@@ -218,6 +224,13 @@ namespace CrewWorkPriorities
                     mutedRepeat++;
                     return false;
                 }
+            }
+            var gate = Admit(bot, kind, topic, text, id, eventKey, stake, now, out string evKey, out int exempt);
+            if (gate > Gate.Exempt)
+            {
+                // Dropped by the limits: the line waits out its own cooldown, so a caller that asks every tick isn't counted every tick.
+                if (!key.IsEmpty && hold > 0) { Prune(now); botUntil[(bot, key)] = now + hold; }
+                return false;
             }
             double at = now + Math.Max(0f, delay);
             if (kind >= Talk.Report)
@@ -242,6 +255,7 @@ namespace CrewWorkPriorities
                 botUntil[(bot, key)] = now + hold;
                 if (crew) { crewUntil[key] = now + hold; }
             }
+            Admitted(gate, exempt, bot, evKey, now);
             var line = new Line { Bot = bot, Kind = kind, Topic = topic, Text = text, Key = key, Type = type, Crew = crew, Fresh = fresh, Asked = now, At = at };
             if (at - now < 0.05) { Send(line, now); }
             else { queue.Add(line); }
@@ -268,7 +282,8 @@ namespace CrewWorkPriorities
                 finally { sending = false; }
                 said[(int)Talk.Report]++;
                 topicSaid[(int)Topic.Mind]++;
-                if (LogLines) { Log.Line($"[CWP 對話] {bot.Name}（回覆命令・{TopicNames[(int)Topic.Mind]}）：{text}", Color.LightGray); }
+                CountReply();
+                if (LogLines) { Log.Detail(LogArea.Comms, $"[CWP 對話] {bot.Name}（回覆命令・{TopicNames[(int)Topic.Mind]}）：{text}", Color.LightGray); }
                 return true;
             }
             catch (Exception e) { ModLog.Error("Speech.Ack", e); return false; }
@@ -309,7 +324,7 @@ namespace CrewWorkPriorities
             topicSaid[(int)line.Topic]++;
             if (!LogLines) { return; }
             string late = now - line.Asked >= 0.5 ? $"（等了 {now - line.Asked:0} 秒）" : "";
-            Log.Line($"[CWP 對話] {line.Bot.Name}（{TalkNames[(int)line.Kind]}・{TopicNames[(int)line.Topic]}）{late}：{line.Text}", Color.LightGray);
+            Log.Detail(LogArea.Comms, $"[CWP 對話] {line.Bot.Name}（{TalkNames[(int)line.Kind]}・{TopicNames[(int)line.Topic]}）{late}：{line.Text}", Color.LightGray);
         }
 
         /// <summary>A one-off line about a state that ended: it may be said again as soon as the state comes back.</summary>
@@ -363,27 +378,5 @@ namespace CrewWorkPriorities
         internal static string Names(IEnumerable<Identifier> ids) =>
             string.Join("/", ids.Select(id => ItemPrefab.Prefabs.TryGet(id, out ItemPrefab p) ? p.Name.Value
                 : ItemPrefab.Prefabs.FirstOrDefault(x => x.Tags.Contains(id))?.Name.Value ?? id.Value).Distinct().Take(3));
-
-        public static string Summary()
-        {
-            if (!Enabled || Level == SpeechLevel.Off) { return "對話：關閉"; }
-            int total = said.Sum();
-            string kinds = string.Join("、", Enumerable.Range(0, said.Length).Where(i => said[i] > 0).Select(i => $"{TalkNames[i]} {said[i]}"));
-            var top = Enumerable.Range(0, topicSaid.Length).Where(i => topicSaid[i] > 0).OrderByDescending(i => topicSaid[i]).Take(6)
-                .Select(i => $"{TopicNames[i]} {topicSaid[i]}");
-            var skipped = new List<string>();
-            if (mutedRepeat > 0) { skipped.Add($"冷卻中 {mutedRepeat}"); }
-            if (mutedBusy > 0) { skipped.Add($"太密 {mutedBusy}"); }
-            if (mutedStale > 0) { skipped.Add($"輪到時已不能說話 {mutedStale}"); }
-            if (mutedLevel > 0) { skipped.Add($"等級 {mutedLevel}"); }
-            if (mutedTopic > 0) { skipped.Add($"靜音 {mutedTopic}"); }
-            if (mutedVanilla > 0) { skipped.Add($"原版重複台詞 {mutedVanilla}"); }
-            if (mutedQuiet > 0) { skipped.Add($"原版雜訊台詞 {mutedQuiet}"); }
-            string waiting = queue.Count > 0 ? $"｜排隊中 {queue.Count}" : "";
-            string muted = Muted.Count > 0 ? $"｜靜音主題：{string.Join("、", Muted.Select(t => TopicNames[(int)t]))}" : "";
-            return $"對話（{LevelNames[(int)Level]}）：說了 {total} 句" +
-                (total > 0 ? $"（{kinds}｜{string.Join("、", top)}）" : "") +
-                (skipped.Count > 0 ? $"｜略過 {string.Join("、", skipped)}" : "") + waiting + muted;
-        }
     }
 }

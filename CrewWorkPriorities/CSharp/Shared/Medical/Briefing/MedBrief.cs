@@ -223,16 +223,21 @@ namespace CrewWorkPriorities
         }
 
         private const double BriefCache = 5.0;
-        private static readonly Dictionary<Character, (double At, Character Medic, MedicalKnowledge.BriefInfo Info)> briefs = new Dictionary<Character, (double, Character, MedicalKnowledge.BriefInfo)>();
+        private static readonly Dictionary<Character, (double At, Character Medic, long Print, MedicalKnowledge.BriefInfo Info)> briefs = new Dictionary<Character, (double, Character, long, MedicalKnowledge.BriefInfo)>();
 
-        /// <summary>The medic's assessment of one patient, at most <see cref="BriefCache"/> seconds old (it asks vanilla once per finding).</summary>
+        /// <summary>
+        /// The medic's assessment of one patient, at most <see cref="BriefCache"/> seconds old (it asks vanilla once per finding).
+        /// 2.22.2 (snapshot, SPEC §3.3): kept while the patient's afflictions are the same (<see cref="MedStock.Fingerprint"/>),
+        /// whoever speaks, instead of only for the same speaker.
+        /// </summary>
         private static MedicalKnowledge.BriefInfo BriefOf(Character patient, Character medic)
         {
             double now = Timing.TotalTime;
-            if (briefs.TryGetValue(patient, out var known) && known.Medic == medic && now >= known.At && now - known.At < BriefCache) { return known.Info; }
+            long print = Fixes.Snapshot.On ? MedStock.Fingerprint(patient) : 0L;
+            if (briefs.TryGetValue(patient, out var known) && (Fixes.Snapshot.On ? known.Print == print : known.Medic == medic) && now >= known.At && now - known.At < BriefCache) { return known.Info; }
             if (briefs.Count > 64) { briefs.Clear(); }
             var info = MedicalKnowledge.BriefOf(patient, medic);
-            briefs[patient] = (now, medic, info);
+            briefs[patient] = (now, medic, print, info);
             return info;
         }
 
@@ -329,7 +334,7 @@ namespace CrewWorkPriorities
                 // 2.20.5: when the medic can make it from what is aboard, the plan is said, not where to buy it.
                 string how = MedicalKnowledge.Obtain(id, out bool planned);
                 string text = planned ? $"缺{name}（{string.Join("、", who.Take(4))}要用）：{how}。" : $"船上沒有{name}（{string.Join("、", who.Take(4))}要用，至少 {who.Count} 個）：{how}。";
-                Log.Line($"[CWP 醫療回報] 缺藥：{text}", Color.Orange);
+                Log.Problem(LogArea.Medical, $"[CWP 醫療回報] 缺藥：{text}", Color.Orange);
                 Speech.Say(medic, Talk.Alert, Topic.Medic, text.Length > LineLimit ? text.Substring(0, LineLimit - 1) + "…" : text, $"cwpmedmissing{id}", 300f, delay: delay, crew: true);
                 delay += 2.5f;
             }

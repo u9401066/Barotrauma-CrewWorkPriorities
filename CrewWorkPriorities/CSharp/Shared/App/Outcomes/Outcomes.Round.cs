@@ -28,6 +28,8 @@ namespace CrewWorkPriorities
         /// <summary>The round started (after every module's reset): the opening line (deferred to the first tick while nobody is spawned yet).</summary>
         public static void RoundStarted()
         {
+            // 2.22.2 (K1): mod safety and the round's ops counts, whatever the audit switch says (Outcomes.Safety.cs).
+            SafetyRoundStarted();
             startSaid = endSaid = false;
             startedAt = Timing.TotalTime;
             if (!Audit.On || !Config.IsAuthority) { startSaid = endSaid = true; return; }
@@ -72,7 +74,10 @@ namespace CrewWorkPriorities
             lines.Add(Part("報告", () => { var p = Audit.ProviderLines(); return p.Count == 0 ? "" : "報告：" + string.Join("｜", p); }));
             lines.Add(Part("計數", () => { string t = Audit.TallyLine(); return t.Length == 0 ? "" : "計數：" + t; }));
             lines.Add(Part("效能", Perf.RoundLine));
+            // 2.22.2 (K1): console, speech, removed items, missing medicine (each "" with its switch off).
+            foreach (var (what, make) in OpsRoundLines) { lines.Add(Part(what, () => StripTag(make()))); }
             foreach (var line in lines.Where(l => !string.IsNullOrEmpty(l))) { Print($"[CWP 回合] {line}"); }
+            if (Part("相容", Compat.SkipLine) is { Length: > 0 } skips) { Print(skips); }
             Print(Part("RESULT", ResultLine));
         }
 
@@ -100,9 +105,10 @@ namespace CrewWorkPriorities
             var live = DevTest.LastLive;
             Perf.RoundMax(out double ms, out string slot);
             // 2.22.0: inv= the round's distinct invariant violations (I1, I2, I5; Outcomes.Invariants.cs).
-            return string.Format(CultureInfo.InvariantCulture, "[CWP RESULT] v={0} lc_fail={1} lc_none={2} lost={3} exc={4} perf_max={5:0.0}@{6} audit={7} inv={8}{9}",
+            // 2.22.2 (K1, §9; with logtiers): perf_avg (ms per second), perf_slow (calls over 8 ms), phase_max (ms), log_peak (lines a minute).
+            return string.Format(CultureInfo.InvariantCulture, "[CWP RESULT] v={0} lc_fail={1} lc_none={2} lost={3} exc={4} perf_max={5:0.0}@{6} audit={7} inv={8}{9}{10}",
                 Ascii(Version()), live.Ran ? live.Fail : -1, live.Ran ? live.None : -1, Audit.LostCount, ModLog.Total, ms, slot, Audit.Notes,
-                InvariantTotal(), Fixes.LegacyRound ? " legacy=1" : "");
+                InvariantTotal(), Fixes.LegacyRound ? " legacy=1" : "", Fixes.LogTiers.On ? Perf.ResultFields() : "");
         }
 
         /// <summary>CWP's version from the enabled package ("?": not found).</summary>

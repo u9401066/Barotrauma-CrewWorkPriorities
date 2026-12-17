@@ -146,7 +146,7 @@ namespace CrewWorkPriorities
             }
             if (round != null && round.Medic != medic)
             {
-                Log.Line($"[CWP 巡房] {round.Medic?.Name} 不能繼續，{medic.Name} 接著巡（還有 {round.Due.Count} 人）", Color.LightBlue);
+                Log.Detail(LogArea.Medical, $"[CWP 巡房] {round.Medic?.Name} 不能繼續，{medic.Name} 接著巡（還有 {round.Due.Count} 人）", Color.LightBlue);
                 round.Medic = medic;
                 round.Target = null;
                 Claim(round, medic);

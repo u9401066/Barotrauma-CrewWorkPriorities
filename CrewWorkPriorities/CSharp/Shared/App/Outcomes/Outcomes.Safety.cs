@@ -1,0 +1,31 @@
+using System;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>
+    /// 2.22.2 (K1; ADDENDUM §9, §11, §21.2): what the round report needs from logging, speech, mod safety and medicine. At
+    /// the round start the save is scanned for items whose mod isn't loaded (backed up once), the mods missing since the last
+    /// session are said again, and the round's counts start over; at the end their round lines are printed with the others.
+    /// </summary>
+    internal static partial class Outcomes
+    {
+        /// <summary>The round lines (each with its own switch; null or "" prints nothing), in print order.</summary>
+        private static readonly (string What, Func<string> Make)[] OpsRoundLines =
+        {
+            ("主控台", LogConsole.RoundLine),
+            ("台詞", Speech.CapsRoundLine),
+            ("物品移除", ItemLedger.RoundLine),
+            ("缺藥原因", RescueGate.MissingRoundLine),
+        };
+
+        /// <summary>Round start (before the audit's own check): mod safety first, then the round's counts.</summary>
+        private static void SafetyRoundStarted()
+        {
+            if (!Config.IsAuthority) { return; }
+            Guard("模組安全：存檔", SaveGuard.RoundStarted);
+            Guard("模組安全：模組", ModList.RoundStarted);
+            Guard("相容：跳過計數", Compat.ResetSkips);
+            Guard("物品移除", ItemLedger.ResetRound);
+        }
+    }
+}

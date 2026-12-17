@@ -17,6 +17,11 @@ namespace CrewWorkPriorities
             {
                 if (!Config.IsAuthority) { return; }
                 Config.PollForChanges();
+                // 2.22.2 (K1, §9.1): <Board log="all"> opens the Board area's detail lines; the log file's buffer goes out once a second.
+                LogConsole.BoardAll = WorkBoard.Settings.Log == "all";
+                LogFile.Tick();
+                // 2.22.2 (K1, §11.1): a client who manages the server and connected since is told about missing mods.
+                ModList.Tick();
                 // 2.21.0: the work board's queued grants, parks and ends for this bot, at this safe point (before its modules).
                 WorkBoard.Apply(__instance, ___character);
                 // Every feature's per-bot hook, in order, each isolated from the others' errors (see Modules).

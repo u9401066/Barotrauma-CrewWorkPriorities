@@ -42,36 +42,59 @@ namespace CrewWorkPriorities
             return Element?.Attribute(name)?.Value?.Trim();
         }
 
+        /// <summary>true/false (missing or unreadable: the default). 2.22.2: recorded in the schema as Bool.</summary>
         public bool Bool(string name, bool defaultValue)
         {
             read.Add(name);
+            Schema.Observe(Tag, name, SettingType.Bool, defaultValue ? "true" : "false");
             return Element == null ? defaultValue : Config.GetBool(Element, name, defaultValue);
         }
 
+        /// <summary>A number (missing or unreadable: the default). 2.22.2: recorded in the schema as Float without a range.</summary>
         public float Float(string name, float defaultValue)
+        {
+            Schema.Observe(Tag, name, SettingType.Float, Invariant(defaultValue));
+            return RawFloat(name, defaultValue);
+        }
+
+        /// <summary>A number clamped to min..max. 2.22.2: recorded in the schema with its range.</summary>
+        public float Float(string name, float defaultValue, float min, float max)
+        {
+            Schema.Observe(Tag, name, SettingType.Float, Invariant(defaultValue), min, max);
+            return Element == null ? RawFloat(name, defaultValue) : MathHelper.Clamp(RawFloat(name, defaultValue), min, max);
+        }
+
+        /// <summary>A whole number clamped to min..max. 2.22.2: recorded in the schema as Int with its range.</summary>
+        public int Int(string name, int defaultValue, int min, int max)
+        {
+            Schema.Observe(Tag, name, SettingType.Int, defaultValue.ToString(System.Globalization.CultureInfo.InvariantCulture), min, max);
+            float value = RawFloat(name, defaultValue);
+            return Element == null ? defaultValue : (int)MathHelper.Clamp(value, min, max);
+        }
+
+        /// <summary>The attribute as a number, marked read, not recorded (the typed readers record).</summary>
+        private float RawFloat(string name, float defaultValue)
         {
             read.Add(name);
             return Element == null ? defaultValue : Config.GetFloat(Element, name, defaultValue);
         }
 
-        public float Float(string name, float defaultValue, float min, float max) =>
-            Element == null ? Float(name, defaultValue) : MathHelper.Clamp(Float(name, defaultValue), min, max);
-
-        public int Int(string name, int defaultValue, int min, int max)
-        {
-            float value = Float(name, defaultValue);
-            return Element == null ? defaultValue : (int)MathHelper.Clamp(value, min, max);
-        }
+        private static string Invariant(float f) => f.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
         /// <summary>A work priority: 1 up to the top work priority.</summary>
         public float Priority(string name, float defaultValue) => Float(name, defaultValue, 1f, Config.TopPriority);
 
-        /// <summary>Comma/space separated ids or tags (<paramref name="defaultValue"/> when the attribute is missing).</summary>
-        public Identifier[] Ids(string name, string defaultValue = null) => Config.SplitIds(Text(name) ?? defaultValue).ToArray();
+        /// <summary>Comma/space separated ids or tags (<paramref name="defaultValue"/> when the attribute is missing). 2.22.2: recorded as Ids.</summary>
+        public Identifier[] Ids(string name, string defaultValue = null)
+        {
+            Schema.Observe(Tag, name, SettingType.Ids, defaultValue ?? "");
+            return Config.SplitIds(Text(name) ?? defaultValue).ToArray();
+        }
 
-        /// <summary>One of a few words; anything else is a warning and the default.</summary>
+        /// <summary>One of a few words; anything else is a warning and the default. 2.22.2: recorded as Choice with its words.</summary>
         public string Choice(string name, string defaultValue, params string[] allowed)
         {
+            Schema.Observe(Tag, name, SettingType.Choice, defaultValue, choices: allowed);
             string value = (Text(name) ?? defaultValue).Trim().ToLowerInvariant();
             if (allowed.Contains(value)) { return value; }
             Warnings.Add($"{Tag}：{name}=\"{value}\" 無效（可用 {string.Join(", ", allowed)}），改用 {defaultValue}");

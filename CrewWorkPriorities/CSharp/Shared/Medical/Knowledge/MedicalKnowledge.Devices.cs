@@ -130,7 +130,7 @@ namespace CrewWorkPriorities
         internal static List<Character> WornBy(Identifier item)
         {
             if (!IsDevice(item)) { return new List<Character>(); }
-            return Item.ItemList.Where(i => !i.Removed && i.Prefab.Identifier == item && Ours(i) && i.ParentInventory?.Owner is Character c &&
+            return MedStock.Of(item).Where(i => !i.Removed && i.Prefab.Identifier == item && Ours(i) && i.ParentInventory?.Owner is Character c &&
                     c.HasEquippedItem(i, predicate: s => s != InvSlotType.LeftHand && s != InvSlotType.RightHand))
                 .Select(i => (Character)i.ParentInventory.Owner).ToList();
         }

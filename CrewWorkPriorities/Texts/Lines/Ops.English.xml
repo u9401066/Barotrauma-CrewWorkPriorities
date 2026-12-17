@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.2 (K1) mod safety: server messages to the clients who may manage the server. Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="English" nowhitespace="false">
+  <!-- [mods]: the packages enabled last session and missing now. -->
+  <cwpline.safety.modsmissing>[CWP] Mods enabled last time are missing now: [mods]. Vanilla deletes their items from the save when it loads.</cwpline.safety.modsmissing>
+  <!-- [count] items, [owners] "mod: n" list, [where] one of the backup lines below. -->
+  <cwpline.safety.unknownitems>[CWP] The save holds [count] items whose mods aren't loaded ([owners]); vanilla deletes them when the round ends and saves. [where] To get them back: enable the mods again, copy the backup over the save, then load it.</cwpline.safety.unknownitems>
+  <cwpline.safety.backup.done>Backed up to [path].</cwpline.safety.backup.done>
+  <cwpline.safety.backup.again>(This set was backed up before.)</cwpline.safety.backup.again>
+  <cwpline.safety.backup.off>(Backups are off.)</cwpline.safety.backup.off>
+</infotexts>

@@ -186,7 +186,7 @@ namespace CrewWorkPriorities
             Managed.Add(manager, objective, new ManagedInfo(GearKind.Stock, what.Length > 24 ? what.Substring(0, 24) : what, Priority, Cond.Peace));
             if (!manager.Objectives.Contains(objective)) { return false; }
             job = new Job { Bot = bot, Manager = manager, Objective = objective, Item = item, What = what, Since = now };
-            Log.Line($"[CWP 手術台] {bot.Name}：{what}（{item.Name} 從 {Where(item)}）", Color.LightBlue);
+            Log.Detail(LogArea.Medical, $"[CWP 手術台] {bot.Name}：{what}（{item.Name} 從 {Where(item)}）", Color.LightBlue);
             return true;
         }
 
@@ -202,14 +202,14 @@ namespace CrewWorkPriorities
             if (present && !o.IsCompleted) { Managed.Drop(job.Manager, o, ManagedEnd.TimedOut, "手術台整備做太久"); }
             if (o.IsCompleted)
             {
-                Log.Line($"[CWP 手術台] {job.Bot.Name}：完成（{job.What}）", Color.LightGreen);
+                Log.Detail(LogArea.Medical, $"[CWP 手術台] {job.Bot.Name}：完成（{job.What}）", Color.LightGreen);
             }
             else
             {
                 string why = (o as AIObjectiveStockMove)?.Failure ?? (!alive ? "人不在了" : !present ? "被更急的事打斷" : "太久沒完成");
                 if ((o as AIObjectiveStockMove)?.FailedOn is Item failed) { cooldown[failed] = now + ItemCooldown; }
                 else if ((o as AIObjectiveStockMove)?.Failure != null) { cooldown[job.Item] = now + ItemCooldown; }
-                Log.Line($"[CWP 手術台] {job.Bot.Name}：沒完成（{job.What}）：{why}", Color.Orange);
+                Log.Problem(LogArea.Medical, $"[CWP 手術台] {job.Bot.Name}：沒完成（{job.What}）：{why}", Color.Orange);
             }
             if (cooldown.Count > 64) { foreach (var k in cooldown.Where(p => p.Value < now).Select(p => p.Key).ToList()) { cooldown.Remove(k); } }
             job = null;
@@ -221,7 +221,7 @@ namespace CrewWorkPriorities
             if (said.TryGetValue(key, out double at) && now - at < SayEvery) { return; }
             if (said.Count > 64) { said.Clear(); }
             said[key] = now;
-            Log.Line($"[CWP 手術台] {text}", Color.Orange);
+            Log.Problem(LogArea.Medical, $"[CWP 手術台] {text}", Color.Orange);
         }
     }
 }

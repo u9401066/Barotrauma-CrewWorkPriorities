@@ -159,7 +159,7 @@ namespace CrewWorkPriorities
             {
                 case How.Medic:
                     dragged++;
-                    Log.Line($"[CWP 病床] {carrier.Name} 把 {patient.Name} 拖到 {room} 的病床旁（{plan.Need.Why}；{meters:0.0} 公尺，預計 {plan.Eta:0} 秒{cap}{forecast}）", Color.LightBlue);
+                    Log.Detail(LogArea.Medical, $"[CWP 病床] {carrier.Name} 把 {patient.Name} 拖到 {room} 的病床旁（{plan.Need.Why}；{meters:0.0} 公尺，預計 {plan.Eta:0} 秒{cap}{forecast}）", Color.LightBlue);
                     string line = plan.Need.Ventilation ? $"{patient.DisplayName}呼吸停了，病床很近，我先把人拖過去接人工通氣。"
                         : plan.Need.Surgical ? $"{patient.DisplayName}要開刀，我先把人拖到病床旁邊。" : $"{patient.DisplayName}休克了，我先把人拖到病床旁邊。";
                     Speech.Say(carrier, Talk.Report, Topic.Medic, line, $"cwpbeddrag{patient.ID}", 60f, fresh: true);
@@ -170,7 +170,7 @@ namespace CrewWorkPriorities
                     break;
                 case How.Walk:
                     walked++;
-                    Log.Line($"[CWP 病床] {patient.Name} 自己走到 {room} 的病床（{plan.Need.Why}，{meters:0} 公尺）", Color.LightBlue);
+                    Log.Detail(LogArea.Medical, $"[CWP 病床] {patient.Name} 自己走到 {room} 的病床（{plan.Need.Why}，{meters:0} 公尺）", Color.LightBlue);
                     Speech.Say(patient, Talk.Report, Topic.Medic, $"我去{room}病床那邊。", $"cwpbedwalk{patient.ID}", 60f);
                     break;
             }
@@ -200,13 +200,13 @@ namespace CrewWorkPriorities
             if (job.How == How.Walk && job.Need?.Surgical == true) { job.WaitUntil = now + Settings.Wait; }
             float px = Vector2.Distance(job.Patient.WorldPosition, Centre(job.Station));
             string took = double.IsNaN(job.DragStarted) ? $"花了 {now - job.Started:0} 秒" : $"拖了 {now - job.DragStarted:0} 秒（從開始 {now - job.Started:0} 秒）";
-            Log.Line($"[CWP 病床] {job.Patient.Name} 到了病床旁（距床 {px:0} px，{took}／預計 {job.Eta:0} 秒，掉手 {job.LostGrips} 次{how}）", Color.LightGreen);
+            Log.Detail(LogArea.Medical, $"[CWP 病床] {job.Patient.Name} 到了病床旁（距床 {px:0} px，{took}／預計 {job.Eta:0} 秒，掉手 {job.LostGrips} 次{how}）", Color.LightGreen);
             if (job.Need?.Surgical == true && job.Patient.IsIncapacitated && ReadySpeaker(job.Patient) is Character medic)
             {
                 // 2.20.7: "ready for surgery" only when someone of ours will operate; otherwise why not (play 12-08: said, then nothing).
                 string cause = job.Need.Cause?.Prefab.Name.Value ?? "傷";
                 string noSurgeon = Settings.ArrestFirst ? NoSurgeon(job.Patient) : null;
-                if (noSurgeon != null) { Log.Line($"[CWP 病床] {job.Patient.Name} 在病床旁，但沒人會開刀：{noSurgeon}", Color.Orange); }
+                if (noSurgeon != null) { Log.Problem(LogArea.Medical, $"[CWP 病床] {job.Patient.Name} 在病床旁，但沒人會開刀：{noSurgeon}", Color.Orange); }
                 Speech.Say(medic, Talk.Report, Topic.Medic, noSurgeon == null ? $"{job.Patient.DisplayName}的{cause}要開刀，人已經在{Room(job.Station.Hull)}病床旁邊了。"
                     : $"{job.Patient.DisplayName}的{cause}要開刀，人在病床旁邊了，但現在沒人能開：{noSurgeon}。", $"cwpbedready{job.Patient.ID}", 300f);
             }
@@ -226,7 +226,7 @@ namespace CrewWorkPriorities
             if (failures.Count > 128) { failures.Clear(); }
             failures[job.Patient] = why;
             string what = job.How == How.Walk ? $"{job.Patient.Name} 沒走到病床" : $"{carrier?.Name ?? "?"} {(shortCooldown ? $"停下，不拖 {job.Patient.Name} 了" : $"沒把 {job.Patient.Name} 拖到病床")}";
-            Log.Line($"[CWP 病床] {what}：{why}（{now - job.Started:0} 秒）→ {cd:0} 秒內不再試", Color.Orange);
+            Log.Problem(LogArea.Medical, $"[CWP 病床] {what}：{why}（{now - job.Started:0} 秒）→ {cd:0} 秒內不再試", Color.Orange);
             if (shortCooldown && why.StartsWith("途中惡化") && carrier != null)
             {
                 Speech.Say(carrier, Talk.Report, Topic.Medic, $"{job.Patient.DisplayName}情況變差，我先就地處理。", $"cwpbedworse{job.Patient.ID}", 60f, fresh: true);
@@ -283,7 +283,7 @@ namespace CrewWorkPriorities
             heldSaid.Remove(job.Patient);
             decisions.Clear();
             ReleaseAll(job);
-            if (why != null) { Log.Line($"[CWP 病床] {job.Patient.Name} 離開病床：{why}", Color.LightBlue); }
+            if (why != null) { Log.Detail(LogArea.Medical, $"[CWP 病床] {job.Patient.Name} 離開病床：{why}", Color.LightBlue); }
         }
 
         /// <summary>Lets go of everything the job holds: a carrier's grip (not on a ladder: the guard does it later), the walker, the bed.</summary>

@@ -100,7 +100,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Who would have checked them: Neurotrauma, or (without it) the mods that define those afflictions.</summary>
-        private static string Checker => NtBridge.Present ? "Neurotrauma" : "定義那些病症的模組";
+        private static string Checker => NtBridge.Present ? NtContract.ModName : "定義那些病症的模組";
 
         /// <summary>From the first bot tick of a round: the console line listing the foreign items, once.</summary>
         private static void AnnounceForeign()
@@ -155,7 +155,7 @@ namespace CrewWorkPriorities
         private static string OriginName(Origin o) => o switch
         {
             Origin.Table => "medical.xml",
-            Origin.Native => "Neurotrauma",
+            Origin.Native => NtContract.ModName,
             Origin.Foreign => "其他模組",
             Origin.Derived => "自動判讀",
             _ => "物品宣告",

@@ -109,7 +109,9 @@ namespace CrewWorkPriorities
                 // Learnt this round not to help with it (Efficacy): it counts for nothing against it for a managed rescuer.
                 if (__result > 0f)
                 {
-                    if (AskedAbout(item) is CharacterHealth patient && NoUse(item.Prefab.Identifier, __instance.Identifier, asked.User, patient.Character)) { __result = 0f; }
+                    // 2.22.2 §21.4: nor a declaration whose effects don't lower it here (effectcheck), nor what an adapter's fact rules out.
+                    if (AskedAbout(item) is CharacterHealth patient && (NoUse(item.Prefab.Identifier, __instance.Identifier, asked.User, patient.Character) ||
+                        EffectScan.Refuses(item.Prefab.Identifier, __instance, asked.User, patient.Character))) { __result = 0f; }
                     return;
                 }
                 var health = AskedAbout(item);
@@ -118,7 +120,7 @@ namespace CrewWorkPriorities
                 // Only an item that makes a state can be a step (asked for every affliction and item: no lookup otherwise).
                 if (health != null && makerItems.Contains(id)) { own = Math.Max(own, StepEffect(__instance, id, health, asked.Limb, asked.User)); }
                 // Only an entry that counts here changes it: vanilla's own "makes it worse" (antibiotics while they work) stays.
-                if (own > 0f && own > __result) { __result = own; }
+                if (own > 0f && own > __result && !(health != null && EffectScan.Declines(id, __instance.Identifier, asked.User, health.Character))) { __result = own; }
             }
             catch (Exception e) { ModLog.Error("MedicalKnowledge.Suitability", e); }
         }
@@ -179,6 +181,7 @@ namespace CrewWorkPriorities
                 }
                 if (fit > 0f && fit < 1f) { suitability[item] *= fit; }
                 string why = Avoided(item, where) is string avoid ? avoid
+                    : EffectScan.Declines(item, Identifier.Empty, user, patient) ? "整合事實：只對自己用或不用"
                     : fit <= 0f ? "血型不合或還沒驗"
                     : donor && ForDrawnBlood(item, health) ? "剛捐過血"
                     : DoseRunning(item, health) ? "上一劑還在作用"
@@ -224,7 +227,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Needs an opened patient: surgery comes first.</summary>
-        private static bool IsSurgical(Remedy r) =>
+        internal static bool IsSurgical(Remedy r) =>
             Split(r.Requires).Any(id => SurgicalStates.Contains(id.Value)) || r.Skill.StartsWith("surgery", StringComparison.OrdinalIgnoreCase);
 
         /// <summary>When a managed rescuer is done: what is left that it can't treat, said once in a while per patient.</summary>
@@ -244,7 +247,7 @@ namespace CrewWorkPriorities
                 if (left == null) { return; }
                 leftoverSaid[patient] = now;
                 string who = patient == medic ? "我" : patient.DisplayName;
-                Log.Line($"[CWP 醫療] {medic.Name} 處理完 {patient.Name}，還剩：{left}", Color.Orange);
+                Log.Problem(LogArea.Medical, $"[CWP 醫療] {medic.Name} 處理完 {patient.Name}，還剩：{left}", Color.Orange);
                 Speech.Say(medic, Talk.Report, Topic.Medic, $"{who}身上我能處理的都處理了，還有{left}。", $"cwpleftover{patient.ID}", 180f);
             }
             catch (Exception e) { ModLog.Error("MedicalKnowledge.Leftovers", e); }
