@@ -6,7 +6,8 @@ using System.Linq;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// How a medicine that is short gets made from what is aboard (2.20.5), as pure rules over plain data so the
+    /// How a medicine (2.20.5) or, since 2.22.1, any stock target or a player's order (StockTargets) that is short gets made
+    /// from what is aboard, as pure rules over plain data so the
     /// self-test can run them on made-up recipes. Play 12-07: the medic radioed "船上沒有 Thiamine … 醫療加工台可做：碳×2
     /// （船上 20）、硫酸×1（船上 0）" and nothing else happened, while things that deconstruct into the acid lay in the
     /// cabinets. A plan is a list of steps, the first one to do now: an ingredient that is short is had by salvaging
@@ -277,11 +278,14 @@ namespace CrewWorkPriorities
             return $"{string.Join("，", parts)}，再合成";
         }
 
-        /// <summary>Why there is no plan, in words (pure): what is short, and what is aboard but kept.</summary>
-        internal static string DescribeLack(Plan plan, Func<Identifier, string> name)
+        /// <summary>
+        /// Why there is no plan, in words (pure): what is short, and what is aboard but kept. <paramref name="crafter"/>: who
+        /// would make it, for the "no maker" case (the medic's medicine by default; 2.22.1's stock targets: "在家的人").
+        /// </summary>
+        internal static string DescribeLack(Plan plan, Func<Identifier, string> name, string crafter = "醫官")
         {
             if (plan.Ok) { return null; }
-            if (plan.NoMaker) { return "船上的製造機做不出來（沒有那種製造機、沒學配方，或醫官的技能差太多）"; }
+            if (plan.NoMaker) { return $"船上的製造機做不出來（沒有那種製造機、沒學配方，或{crafter}的技能差太多）"; }
             var parts = plan.Missing.Select(m => m.Why switch
             {
                 Lack.Kept => $"{name(m.Item)}（船上的要留著）",

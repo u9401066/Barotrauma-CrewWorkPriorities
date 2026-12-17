@@ -18,7 +18,7 @@ namespace CrewWorkPriorities
     /// in one is the crew's (recorded as the sub's while it sits in the output) and is taken out soon, so it doesn't stay
     /// behind; the station's deconstructors are not used (what one puts out would be the station's).
     /// </summary>
-    internal static class Fabrication
+    internal static partial class Fabrication
     {
         internal static Module Register() => new Module("製造管理") { Tick = (m, c) => Update(), Reset = Reset };
 
@@ -61,6 +61,7 @@ namespace CrewWorkPriorities
             clearing = null;
             nextUpdate = nextStamp = 0;
             cleared = 0;
+            ResetPlayers();
         }
 
         internal static bool InFabricator(Item item) => item.Container?.GetComponent<Fabricator>() != null;
@@ -329,6 +330,7 @@ namespace CrewWorkPriorities
             if (!Config.Enabled || !Config.IsAuthority || Submarine.MainSub == null) { return; }
             double now = Timing.TotalTime;
             StampBatches(now);
+            Listen(now);
             if (now < nextUpdate) { return; }
             nextUpdate = now + UpdateInterval;
             Follow(now);
@@ -357,7 +359,8 @@ namespace CrewWorkPriorities
                     Loadout.AtHome(c) && c.CurrentHull != null && HomeScope.WhyNotAt(c, fab.Item.Submarine, HomeWork.Upkeep, false, quiet: true) == null &&
                     c.Inventory is CharacterInventory inv && inv.CanBePut(item) && fab.Item.IsInteractable(c))
                 .OrderBy(c => Vector2.DistanceSquared(c.WorldPosition, fab.Item.WorldPosition)).FirstOrDefault();
-            if (bot?.AIController is not HumanAIController bai) { return false; }
+            // 2.22.1: never a player's fresh output (the logged 60-s grab of a player's gel): the take gate decides (TakeGate.May).
+            if (bot?.AIController is not HumanAIController bai || !TakeGate.May(item, bot, Audit.Mechanism.Stock)) { return false; }
             var manager = bai.ObjectiveManager;
             var objective = new AIObjectiveGetItem(bot, item, manager, equip: false) { MustBeSpecificItem = true, AllowStealing = false, SpeakIfFails = false };
             Managed.Add(manager, objective, new ManagedInfo(GearKind.Craft, $"取出{item.Name}", ClearPriority, Cond.Peace));

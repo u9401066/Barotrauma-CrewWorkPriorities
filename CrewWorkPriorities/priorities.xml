@@ -3020,9 +3020,14 @@
        playerfirst：bot 不拿玩家手上、玩家正打開的櫃子或機器裡、玩家 playerhold 秒內（預設 120）動過或做好的東西，也不拿居民的
          （居民身上、哨站工作站、圈養區和種植區裡的）；不在家時只管玩家手上和正打開的；違反時自檢 I12 會寫出來；
        fabseen：玩家在加工台或解構儀前時看得出來（以前解構儀的 Controller 經電線連到探照燈，被當成「在砲塔」）；
-       stock：停靠時把潛水衣、氧氣瓶、焊槍燃料、滅火器、備用燃料棒、電池補到目標量（先搬船上或哨站多的）；
-       craft：還不夠時用加工台做，材料要夠，而且不吃掉救命的目標要用的材料；
-       deconbin：玩家用 cwp_storage decon 指定的拆解箱，裡面的東西由 bot 拿去解構儀；其他東西照舊不拆（空罐回收的規則除外）；
+       stock：停靠時把潛水衣、氧氣瓶、焊槍燃料、滅火器、備用燃料棒、電池補到目標量（目標量在 <HomeStock>）：先把船上散落的（地上、留在加工台或解構儀裡的）
+         收回該放的櫃子，再從哨站拿它留夠之後多的；每 5 秒數一次，目標補齊、開始補、補不到時各寫一行 [CWP 庫存]；
+       craft：還不夠時用我們自己的加工台做（不用居民的工作站，玩家開著或 playerhold 秒內碰過的加工台不用），材料只用船上的，
+         而且不吃掉救命目標（潛水衣、氧氣瓶、滅火器）要用的材料；技能不夠（原版顯示橘色）或要做超過 5 分鐘的不排；
+         玩家打「!做 東西」時也照這個做給他（玩家優先：可以用救命目標的材料，之後再補），做好的東西 playerhold 秒內別人不拿；
+       deconbin：玩家用 cwp_storage decon <櫃子 ID> 指定的拆解箱（cwp_storage decon 列出、cwp_storage decon off <ID> 取消），
+         裡面的東西由 bot 拿去最近的空解構儀（哨站的也行），拆出來的收進櫃子；其他東西照舊不拆（空罐回收的規則除外）；
+         用完的燃料棒船上回收不了的不會自動拆，停靠摘要會列出來，放進拆解箱才拆；
        surplus：船上超過目標量 surplusmargin 個（預設 1）以上的東西，停靠時搬去哨站的櫃子；
        stationstock：哨站機器的氧氣和燃料照機器數和這次停靠用掉的量補，一趟多搬幾個；
        stationtidy：哨站的東西放回哨站的主櫃；原版的「收拾東西」不再對 CWP 不讓收的東西一直重來；
@@ -3034,6 +3039,19 @@
   <!-- 玩家要求的別名（2.22.1）：<Alias item="物品識別碼" words="鋼,鋼條,steel bar" /> 讓「!拿 鋼」找得到那個物品；用逗號、全形逗號或頓號分開。
        不寫也可以：本來就認得伺服器語言的名稱、英文名稱和識別碼（大小寫、全形半形、空格和「·・-_」都不計）。 -->
   <HomeRequests />
+
+  <!-- 庫存目標（2.22.1，開關是 <HomeFixes stock craft>）：停靠在家時要補到的量。沒有 <Target> 時用預設：
+       潛水衣＝船員數＋1、氧氣瓶＝每件潛水衣 2 瓶（半瓶以上才算）、焊槍燃料 2、滅火器 2、備用燃料棒＝每座反應爐 2 根（沒用完、沒裝進反應爐的）、
+       電池＝每個船員 1 顆（半格電以上）；哨站：每台供氧機器 2 瓶氧氣、每台燃料機器 2 份燃料，再加 <Home reserveoxygen reservefuel>。
+       船員＝CWP 管的 bot 加上我們這邊的玩家。藥不在這裡（醫官的藥單照舊）。
+       寫了 <Target> 就只用寫的那些（預設全部不算）：
+         kind：suits 潛水衣、o2 氧氣瓶、weldfuel 焊槍燃料、extinguisher 滅火器、fuelrods 燃料棒、cells 電池、fuel 哨站燃料、material 材料（要寫 item）；
+         side：sub（預設）或 station；per：crew 每個船員、suit 每件潛水衣、machine 每台機器（船上是反應爐），不寫就是固定數量；
+         count：每單位幾個（固定數量時就是數量）；extra：再加幾個；craft="false"：不自己做；life="true"：救命的（它要的材料別的不能用）；
+         item：只算這個物品 ID 或標籤；make：要做的物品 ID（不寫用原版的：divingsuit、oxygentank、weldingfueltank、extinguisher、fuelrod、batterycell）；label：報告裡的名字。
+       例：<Target kind="suits" per="crew" count="1" extra="1" life="true" />　<Target kind="material" item="steel" count="10" craft="false" label="鋼" />
+       stationkeep：哨站沒有自己目標的東西，船上來拿時哨站至少留幾個（預設 1）；maxjobs：同時排幾件搬東西的工作（預設 4；做東西是一台加工台一件）。 -->
+  <HomeStock stationkeep="1" maxjobs="4" />
 
   <!-- 危急等級：據點（損管調度開著時：所有還沒滿的乾艙）幾秒內會淹滿、每個能焊的人要對付幾個破洞 -->
   <Crisis floodeta="60" breachesperhand="3" />

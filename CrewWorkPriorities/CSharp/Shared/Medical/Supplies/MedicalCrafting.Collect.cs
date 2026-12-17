@@ -87,6 +87,8 @@ namespace CrewWorkPriorities
                     if (!sitting.TryGetValue(item, out double since)) { sitting[item] = since = now; }
                     if (pick != null || !TakenOut(ours, medicine, inUse, now - since) || !Takes(duty, ours && left.Patient, indirect: false)) { continue; }
                     if ((leftAlone.TryGetValue(item, out double until) && now < until) || !machine.IsInteractable(medic) || medic.IsItemTakenBySomeoneElse(item)) { continue; }
+                    // 2.22.1: never what a player made or has open there (the logged 60-s grab of a player's gel): the take gate decides.
+                    if (!TakeGate.May(item, medic, Audit.Mechanism.Stock)) { continue; }
                     if (medic.Inventory?.CanBePut(item) != true)
                     {
                         leftAlone[item] = now + RetryAfter;
