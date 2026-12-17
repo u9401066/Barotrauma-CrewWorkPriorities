@@ -77,6 +77,7 @@ namespace CrewWorkPriorities
         private static string ExtraText(string code) => code switch
         {
             "saved" => Text("cwpmenu.result.saved", "舊檔存為 settings.prev.xml。"),
+            "keptprev" => Text("cwpmenu.result.keptprev", "settings.prev.xml 沒動（剛才的檔沒有改變，或只是沒改過的預設組合）。"),
             "reloadfail" => Text("cwpmenu.result.reloadfail", "重新載入失敗：舊設定照用（原因在主控台）。"),
             "fileoff" => Text("cwpmenu.result.fileoff", "priorities.xml 設了 usersettings=\"false\"：settings.xml 現在不會被讀。"),
             _ => null,
@@ -85,7 +86,7 @@ namespace CrewWorkPriorities
         /// <summary>A refused key's reason in words (SettingsWire.WhyCode; an unknown one as the server wrote it).</summary>
         private static string WhyText(string why)
         {
-            var (code, arg) = SettingsWire.WhyCode(why);
+            var (code, arg, choices) = SettingsWire.WhyCode(why);
             return code switch
             {
                 "control" => Text("cwpmenu.why.control", "不能有控制字元"),
@@ -93,7 +94,7 @@ namespace CrewWorkPriorities
                 "number" => Text("cwpmenu.why.number", "要是數字"),
                 "range" => Text("cwpmenu.why.range", "超出 [range]", ("range", arg)),
                 "choice" => Text("cwpmenu.why.choice", "可用：[list]", ("list", arg)),
-                "words" => Text("cwpmenu.why.words", "不認得：[list]", ("list", arg)),
+                "words" => Text("cwpmenu.why.words", "不認得：[list]（可用：[choices]）", ("list", arg), ("choices", choices)),
                 "unknown" => Text("cwpmenu.why.unknown", "不認得這個設定"),
                 "shippedonly" => Text("cwpmenu.why.shippedonly", "只從模組附的 priorities.xml 讀"),
                 _ => why ?? "",

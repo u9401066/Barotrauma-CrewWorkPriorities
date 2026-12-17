@@ -28,6 +28,10 @@ namespace CrewWorkPriorities
         private const float PlayerReach = 300f;
         /// <summary>A player this near one of the door's buttons (px) is taken to have pressed it.</summary>
         private const float ControlRange = 100f;
+        /// <summary>Added to a button's own interact distance (px): the player's body reaches a little past its centre (recheck r2a-3).</summary>
+        private const float ControlMargin = 30f;
+        /// <summary>Path nodes either side of the current one that count as "going through" a door (recheck r2a-3).</summary>
+        private const int PathSlack = 2;
         /// <summary>A bot's reopening of a door PressureDoors shut is a key line at most this often per door (s); otherwise a detail line.</summary>
         private const double ReopenSayEvery = 60.0;
 
@@ -81,7 +85,8 @@ namespace CrewWorkPriorities
         /// undone after the short wait, a player's is respected the 45 s. Off: false, exactly 2.22.2 (45 s for all but the fire
         /// rule). Review (pressure-6): when the last user is the one it had when shut (or none), the door was worked through
         /// "set_state" or a wire: a player at the door or a button counts as the one who opened it, the same bot near the door
-        /// as that bot, anyone else as unknown, respected the 45 s (a sensor-wired door doesn't flap). Review (experience-5): a
+        /// and with its path through it (recheck r2a-3) as that bot, anyone else as unknown, respected the 45 s (a sensor-wired
+        /// door doesn't flap, a player's remote panel is respected). Review (experience-5): a
         /// bot's reopening is a key line only for a door PressureDoors shut, once a minute per door; a flood-rule door's is a
         /// detail line under its own tag. <paramref name="byPlayer"/>: a player opened it.
         /// Ref R27: Door.cs lastUser :67, set by ToggleState :391 and ReceiveSignal :868 ("toggle" only) @ v1.15.40.0.
@@ -100,11 +105,13 @@ namespace CrewWorkPriorities
             {
                 var player = PlayerAtControls(door);
                 byPlayer = player != null;
+                // Recheck r2a-3: the bot that shut it is credited only while its path goes through the door (it opened it to
+                // pass); near it alone, a player's remote panel ("set_state") would be undone after 5 s.
                 bool botNear = player == null && by != null && by.IsBot && !by.Removed &&
-                    Vector2.DistanceSquared(by.WorldPosition, door.Item.WorldPosition) < PlayerReach * PlayerReach;
+                    Vector2.DistanceSquared(by.WorldPosition, door.Item.WorldPosition) < PlayerReach * PlayerReach && PassingThrough(by, door);
                 if (!botNear)
                 {
-                    string what = player != null ? $"玩家 {player.Name}（在門或開關旁）" : "不知道是誰（訊號線或感應器）";
+                    string what = player != null ? $"玩家 {player.Name}（在門或開關旁）" : "不知道是誰（訊號線、感應器或遠處的面板）";
                     Log.Detail(LogArea.Damage, $"[CWP 撤離] {label} 關上後被打開：{what} → {ReopenCooldown:0} 秒內不再關", Color.LightBlue);
                     return false;
                 }
@@ -138,8 +145,10 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// A player at the door (within <see cref="PlayerReach"/>) or at one of its buttons (within <see cref="ControlRange"/>),
-        /// null: none. For a door whose last user says nothing (2.22.3 review, pressure-6).
+        /// A player at the door (within <see cref="PlayerReach"/>) or at one of its buttons (within <see cref="ControlRange"/>,
+        /// or the button's own interact distance plus <see cref="ControlMargin"/> when that is more: recheck r2a-3, vanilla's
+        /// default is 120 px), null: none. For a door whose last user says nothing (2.22.3 review, pressure-6).
+        /// Ref R27: Item.InteractDistance (ItemPrefab's InteractDistance, default 120) @ v1.15.40.0.
         /// </summary>
         internal static Character PlayerAtControls(Door door)
         {
@@ -152,10 +161,28 @@ namespace CrewWorkPriorities
                 buttons ??= Buttons(door);
                 foreach (var b in buttons)
                 {
-                    if (Vector2.DistanceSquared(c.WorldPosition, b.WorldPosition) < ControlRange * ControlRange) { return c; }
+                    float reach = System.Math.Max(ControlRange, b.InteractDistance + ControlMargin);
+                    if (Vector2.DistanceSquared(c.WorldPosition, b.WorldPosition) < reach * reach) { return c; }
                 }
             }
             return null;
+        }
+
+        /// <summary>
+        /// 2.22.3 recheck (r2a-3): the bot's path goes through this door now (a node within <see cref="PathSlack"/> of its current
+        /// one is the door's): vanilla's path following opens a door in the way, so a reopening while this holds is the bot's.
+        /// Ref R1: SteeringPath.cs (Nodes, CurrentIndex), WayPoint.ConnectedDoor @ v1.15.40.0.
+        /// </summary>
+        private static bool PassingThrough(Character bot, Door door)
+        {
+            var path = (bot.AIController as HumanAIController)?.PathSteering?.CurrentPath;
+            if (path?.Nodes == null || path.Unreachable) { return false; }
+            int from = System.Math.Max(0, path.CurrentIndex - PathSlack), to = System.Math.Min(path.Nodes.Count - 1, path.CurrentIndex + PathSlack);
+            for (int i = from; i <= to; i++)
+            {
+                if (path.Nodes[i]?.ConnectedDoor == door) { return true; }
+            }
+            return false;
         }
 
         private static void ResetFire()

@@ -189,20 +189,30 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 2.22.3 review (client-1): a refused key's reason (Schema.Validate's or SettingsService.Apply's Traditional Chinese
         /// words) as a code and its argument, for the window's own text: control, bool, number, range ("5–60"), choice (the
-        /// words), words (the unknown ones and the list), unknown, shippedonly; ("", why) when it is none of them.
+        /// words), words (the unknown ones as Arg, the allowed ones as Choices: 2.22.3 recheck r2a-5, no Traditional Chinese
+        /// tail in the other languages), unknown, shippedonly; ("", why, "") when it is none of them.
         /// </summary>
-        public static (string Code, string Arg) WhyCode(string why)
+        public static (string Code, string Arg, string Choices) WhyCode(string why)
         {
             why = why ?? "";
-            if (why == "不能有控制字元") { return ("control", ""); }
-            if (why == "要寫 true 或 false") { return ("bool", ""); }
-            if (why == "要寫數字") { return ("number", ""); }
-            if (why == "不認得") { return ("unknown", ""); }
-            if (why.StartsWith("只從模組附的", StringComparison.Ordinal)) { return ("shippedonly", ""); }
-            if (why.StartsWith("超出 ", StringComparison.Ordinal)) { return ("range", why.Substring(3)); }
-            if (why.StartsWith("可用 ", StringComparison.Ordinal)) { return ("choice", why.Substring(3)); }
-            if (why.StartsWith("不認得 ", StringComparison.Ordinal)) { return ("words", why.Substring(4)); }
-            return ("", why);
+            if (why == "不能有控制字元") { return ("control", "", ""); }
+            if (why == "要寫 true 或 false") { return ("bool", "", ""); }
+            if (why == "要寫數字") { return ("number", "", ""); }
+            if (why == "不認得") { return ("unknown", "", ""); }
+            if (why.StartsWith("只從模組附的", StringComparison.Ordinal)) { return ("shippedonly", "", ""); }
+            if (why.StartsWith("超出 ", StringComparison.Ordinal)) { return ("range", why.Substring(3), ""); }
+            if (why.StartsWith("可用 ", StringComparison.Ordinal)) { return ("choice", why.Substring(3), ""); }
+            if (why.StartsWith("不認得 ", StringComparison.Ordinal))
+            {
+                // Schema.Validate: "不認得 a, b（可用 x, y）".
+                string rest = why.Substring(4);
+                int cut = rest.IndexOf("（可用 ", StringComparison.Ordinal);
+                if (cut < 0) { return ("words", rest, ""); }
+                string choices = rest.Substring(cut + 4);
+                if (choices.EndsWith("）", StringComparison.Ordinal)) { choices = choices.Substring(0, choices.Length - 1); }
+                return ("words", rest.Substring(0, cut), choices);
+            }
+            return ("", why, "");
         }
 
         /// <summary>A full row: key, type, kind, tab, order, applies, shipped, value, min, max, choices (comma-joined), fromUser, words.</summary>

@@ -41,10 +41,13 @@ namespace CrewWorkPriorities
         /// <summary>Open boundary doors of empty compartments nobody holds: the close jobs this second.</summary>
         private static readonly HashSet<Door> closeable = new HashSet<Door>();
         /// <summary>
-        /// Every boundary door of a compartment someone is in this second, and one of them (2.22.3 review, pressure-7): not only
-        /// the doors on their way out; DoorControl's flood rule leaves all of them open.
+        /// Every boundary door of a compartment someone is in this second (in one of its rooms; not a bot outside whose route
+        /// only crosses one door: 2.22.3 recheck r2a-2), and one of them (2.22.3 review, pressure-7): not only the doors on
+        /// their way out; DoorControl's flood rule leaves all of them open (an amendment to §3.9 rule 1).
         /// </summary>
         private static readonly Dictionary<Door, Character> occupied = new Dictionary<Door, Character>();
+        /// <summary>Boundary doors left open this second only because someone stands in the doorway (2.22.3 recheck r2b-2).</summary>
+        private static readonly HashSet<Door> deferred = new HashSet<Door>();
         /// <summary>The doors held open this round (counted once each for the round line; 2.22.3 review, experience-10).</summary>
         private static readonly HashSet<int> heldDoors = new HashSet<int>();
         /// <summary>Lines said once per state, with when each state was last seen.</summary>
@@ -85,6 +88,7 @@ namespace CrewWorkPriorities
             d3.Clear();
             closeable.Clear();
             occupied.Clear();
+            deferred.Clear();
         }
 
         /// <summary>
@@ -115,16 +119,20 @@ namespace CrewWorkPriorities
         private static void Decide(double now)
         {
             closeable.Clear();
+            deferred.Clear();
             foreach (var comp in compartments)
             {
+                Character inRoom = null;
                 foreach (var who in comp.Occupants)
                 {
+                    if (who.CurrentHull == null || !comp.Rooms.Contains(who.CurrentHull)) { continue; }
+                    inRoom ??= who;
                     // 2.22.3 review (pressure-8): shouted at only when really in a room of the compartment.
-                    if (who.IsPlayer && who.CurrentHull != null && comp.Rooms.Contains(who.CurrentHull)) { WetPlayer(comp, who, now); }
+                    if (who.IsPlayer) { WetPlayer(comp, who, now); }
                 }
                 foreach (var b in comp.Doors)
                 {
-                    if (comp.Occupants.Count > 0 && !occupied.ContainsKey(b.Door)) { occupied[b.Door] = comp.Occupants[0]; }
+                    if (inRoom != null && !occupied.ContainsKey(b.Door)) { occupied[b.Door] = inRoom; }
                     if (held.TryGetValue(b.Door, out var by))
                     {
                         string way = by.CurrentHull != null && b.Of.Rooms.Contains(by.CurrentHull) ? "出來" : "經過";
@@ -139,6 +147,8 @@ namespace CrewWorkPriorities
                     var closer = leasedDoors.TryGetValue(b.Door, out var lease) ? lease.Lease.Bot : null;
                     if (InDoorway(b.Door, closer) is Character standing)
                     {
+                        // 2.22.3 recheck (r2b-2): still this module's door, so DoorControl's flood rule doesn't shut it on them.
+                        deferred.Add(b.Door);
                         if (Note("doorway", b.Door.Item.ID, standing.ID, now, null))
                         {
                             Log.Detail(LogArea.Damage, $"[CWP 撤離] {Name(b)} 先不關：{standing.Name} 站在門口");
@@ -179,10 +189,24 @@ namespace CrewWorkPriorities
         public static bool HoldsOpen(Door door) => door != null && (held.ContainsKey(door) || d3.ContainsKey(door));
 
         /// <summary>
-        /// A boundary door of a compartment someone is in (2.22.3 review, pressure-7): DoorControl's flood rule neither closes
-        /// it nor keeps a job on it, even when it isn't on their way out (their next plan may take it).
+        /// A boundary door of a compartment someone is in, in one of its rooms (2.22.3 review, pressure-7; recheck r2a-2):
+        /// DoorControl's flood rule neither closes it nor keeps a flood job on it, even when it isn't on their way out (their
+        /// next plan may take it). The fire rule doesn't read it (§3.9: held doors only).
         /// </summary>
         public static bool Occupied(Door door) => door != null && occupied.ContainsKey(door);
+
+        /// <summary>
+        /// 2.22.3 recheck (r2a-2): DoorControl's flood rule would close this door and leaves it to this module; when that is
+        /// only because someone is in its compartment (not on their way, no player at it), one detail line per door and person.
+        /// </summary>
+        internal static void NoteLeftOpen(Door door, double now)
+        {
+            if (door?.Item == null || HoldsOpen(door) || !occupied.TryGetValue(door, out var inside) || !boundaries.TryGetValue(door, out var b)) { return; }
+            if (Note("occupied", door.Item.ID, inside.ID, now, null))
+            {
+                Log.Detail(LogArea.Damage, $"[CWP 撤離] {Name(b)} 先不關（隔艙規則）：{inside.Name} 還在淹水的那一區，不在這扇門的路上也等他出來");
+            }
+        }
 
         /// <summary>Who holds the door open (for DoorControl's withdrawal line; "有人" when nobody is known).</summary>
         internal static string HolderOf(Door door) =>
@@ -190,11 +214,12 @@ namespace CrewWorkPriorities
             : occupied.TryGetValue(door, out var inside) ? inside.Name : "有人";
 
         /// <summary>
-        /// The door is this module's now: held open, or (the board's jobs on) closeable or under a close lease. DoorControl's
-        /// flood rule leaves it alone (one broker: the board; with the jobs off DoorControl's own rule still closes it).
+        /// The door is this module's now: held open, its compartment occupied, or (the board's jobs on) closeable, under a close
+        /// lease or waiting for someone to leave its doorway (recheck r2b-2). DoorControl's flood rule leaves it alone (one
+        /// broker: the board; with the jobs off DoorControl's own rule still closes it).
         /// </summary>
         internal static bool Handles(Door door) =>
-            door != null && (HoldsOpen(door) || Occupied(door) || (BoardJobs.On && (closeable.Contains(door) || leasedDoors.ContainsKey(door))));
+            door != null && (HoldsOpen(door) || Occupied(door) || (BoardJobs.On && (closeable.Contains(door) || deferred.Contains(door) || leasedDoors.ContainsKey(door))));
 
         /// <summary>For the live check: the doors held open now (by someone's way out or by D3) for at least <paramref name="seconds"/> (a close under way stops within one).</summary>
         internal static List<Door> HeldDoors(double seconds)

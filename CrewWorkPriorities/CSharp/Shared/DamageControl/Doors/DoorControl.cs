@@ -96,8 +96,10 @@ namespace CrewWorkPriorities
                 bool alive = !job.LeaseEnded && !job.Objective.Abandon && job.Bot.IsBot && WorldState.IsAvailable(job.Bot) &&
                     job.Bot.AIController is HumanAIController ai && ai.ObjectiveManager.Objectives.Contains(job.Objective);
                 // 2.22.3 (K3, <ShipFixes pressuredoors>): someone's way out of a flooding compartment crosses it, or (review,
-                // pressure-7) someone is still in that compartment: withdrawn, no wait.
-                if (alive && (PressureDoors.HoldsOpen(door) || PressureDoors.Occupied(door)))
+                // pressure-7) someone is still in a room of that compartment: withdrawn, no wait. The second only for a flood
+                // job (recheck r2a-1/r2b-1): the fire rule skips held doors alone (§3.9), so a fire job withdrawn there was
+                // given out again in the same pass, every second.
+                if (alive && (PressureDoors.HoldsOpen(door) || (!job.Fire && PressureDoors.Occupied(door))))
                 {
                     Withdraw(door, job);
                     continue;
@@ -134,7 +136,12 @@ namespace CrewWorkPriorities
                 if (jobs.ContainsKey(door) || (cooldown.TryGetValue(door, out double until) && now < until)) { continue; }
                 if (!DamageControl.Active && HomeScope.PlaceOf(door.Item?.Submarine) != HomePlace.Station) { continue; }
                 // 2.22.3 (K3): a door PressureDoors holds open or closes through the board is its, not this rule's.
-                if (!NeedsClosing(door, out var wet, out var dry) || PlayerInDoorway(door) || PressureDoors.Handles(door)) { continue; }
+                if (!NeedsClosing(door, out var wet, out var dry) || PlayerInDoorway(door)) { continue; }
+                if (PressureDoors.Handles(door))
+                {
+                    PressureDoors.NoteLeftOpen(door, now);
+                    continue;
+                }
                 var bot = PickBot(door, wet);
                 if (bot?.AIController is not HumanAIController ai) { continue; }
                 var objective = new AIObjectiveCloseDoor(bot, door, dry, ai.ObjectiveManager);
@@ -187,8 +194,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// 2.22.3 (K3): a live job on a door PressureDoors now holds open (someone's way out crosses it) is withdrawn: its
-        /// objective abandoned (no failure), its lease released "有人要經過", the door not put on a cooldown (it is held anyway).
+        /// 2.22.3 (K3): a live job on a door PressureDoors now holds open (someone's way out crosses it), or a flood job on a
+        /// door of a compartment someone is in, is withdrawn: its objective abandoned (no failure), its lease released
+        /// "有人要經過", the door not put on a cooldown (both rules that could give it out again skip it while that lasts).
         /// </summary>
         private static void Withdraw(Door door, Job job)
         {

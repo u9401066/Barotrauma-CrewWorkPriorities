@@ -16,7 +16,7 @@
   <cwpmenu.discard>Discard changes</cwpmenu.discard>
   <cwpmenu.discardnote>Unapplied changes are discarded when you close this</cwpmenu.discardnote>
   <cwpmenu.resetall>Reset all</cwpmenu.resetall>
-  <cwpmenu.resetall.confirm>Every setting goes back to its shipped value (the job, character and other lists in settings.xml stay; the current file is kept as settings.prev.xml, and "Previous" brings it back). Are you sure?</cwpmenu.resetall.confirm>
+  <cwpmenu.resetall.confirm>Every setting goes back to its shipped value (the job, character and other lists in settings.xml stay; the current file is kept as settings.prev.xml, and "Previous" brings it back; when it is an unchanged preset, the earlier backup is kept instead). Are you sure?</cwpmenu.resetall.confirm>
   <cwpmenu.resetone>Back to the shipped value (takes effect when you press Apply)</cwpmenu.resetone>
   <cwpmenu.retry>Retry</cwpmenu.retry>
   <cwpmenu.close>Close</cwpmenu.close>
@@ -71,6 +71,7 @@
   <cwpmenu.result.badpreset>Unknown preset "[name]".</cwpmenu.result.badpreset>
   <cwpmenu.result.presetmissing>Could not read the preset file Presets/[name].xml (is the mod incomplete?)</cwpmenu.result.presetmissing>
   <cwpmenu.result.saved>The old file was kept as settings.prev.xml.</cwpmenu.result.saved>
+  <cwpmenu.result.keptprev>settings.prev.xml was left as it was (the file had not changed, or was an unchanged preset).</cwpmenu.result.keptprev>
   <cwpmenu.result.reloadfail>Reloading failed; the old settings stay in use (see the console).</cwpmenu.result.reloadfail>
   <cwpmenu.result.fileoff>priorities.xml sets usersettings="false", so settings.xml is not read now.</cwpmenu.result.fileoff>
   <cwpmenu.why.control>contains a control character</cwpmenu.why.control>
@@ -78,7 +79,7 @@
   <cwpmenu.why.number>must be a number</cwpmenu.why.number>
   <cwpmenu.why.range>outside [range]</cwpmenu.why.range>
   <cwpmenu.why.choice>allowed: [list]</cwpmenu.why.choice>
-  <cwpmenu.why.words>unknown: [list]</cwpmenu.why.words>
+  <cwpmenu.why.words>unknown: [list] (allowed: [choices])</cwpmenu.why.words>
   <cwpmenu.why.unknown>unknown setting</cwpmenu.why.unknown>
   <cwpmenu.why.shippedonly>read only from the priorities.xml the mod ships</cwpmenu.why.shippedonly>
   <cwpmenu.bind.noclient>not connected</cwpmenu.bind.noclient>

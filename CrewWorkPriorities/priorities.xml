@@ -2080,7 +2080,7 @@
 
   你會注意到的（說明寫在各開關旁）：
     · 設定視窗（<RuntimeFixes settingsmenu>）：按 ESC，暫停選單在原版「設定」下面多一顆「CWP 設定」。九個分頁、搜尋、三種語言的名稱，
-      改的東西按「套用」才寫入，「放棄修改」或關掉視窗就丟掉，「全部重設」回到出廠值（舊檔存成 settings.prev.xml）。
+      改的東西按「套用」才寫入，「放棄修改」或關掉視窗就丟掉，「全部重設」回到出廠值（舊檔存成 settings.prev.xml；目前是沒改過的預設組合時保留原本的上一份，結果會說）。
     · 預設組合：原版（下一回合起 CWP 的行為修補全部拿掉；相容修正照常，其他模組的轉接仍掛著但不動作）、平衡（出廠值）、
       全自動（平衡＋拾回敵船物資＋聽到警報換戰鬥裝備）。舊檔存成 settings.prev.xml，「上一份」或 cwp_config preset prev 換回來。
     · 多人遊戲只有房主（自己開房的擁有者、單人遊戲的玩家）能改；其他人只能看。專用伺服器沒有房主，只能看：在伺服器主控台用 cwp_config。
@@ -3121,7 +3121,8 @@
          pressuredoors：一整區淹水的房間裡沒有沒穿潛水衣的人之後，船員把通往乾燥房間的門關上保乾；有人在裡面或正要出來、要經過就保持開著；
            玩家在門邊（300 像素內）或 10 秒內碰過那扇門時絕不關；玩家人就在淹水區的房間裡時，bot 另外喊他出來（每 30 秒最多一次）；
            門口有人站著時不派人去關；doorhorizon 秒內（30–600，預設 120）會變成致命水壓的房間才算淹水區。
-           玩家打開船員關的門：45 秒內不再關；bot 打開的 5 秒後再關。false＝2.22.2。
+           玩家打開船員關的門：45 秒內不再關；bot 打開的 5 秒後再關（那個 bot 正要從那扇門經過才算它開的；遠處面板或感應器打開的當作不明，45 秒）。
+           淹水區的房間裡還有人時，舊的隔艙關門規則不關那一區的任何一扇門（只是路過一扇門的人不算）；火場關門只讓開有人要經過的門。false＝2.22.2。
          starvedwhy：重要設備開著卻沒電時，寫出一個原因（沒電源、電源停了、過載、斷線、繼電器開著、不明），只診斷、不處理；
            brokenlink：耐久度百分比在這個值（0–50，預設 0＝只有完全壞掉才算）以下的接線盒、繼電器、電池算壞掉。false＝不寫原因。 -->
   <ShipFixes ballastsinking="true" ascend="true" ascendat="600" ascendflood="0.5" airalert="true" airneed="true" playersuit="true" playersuitahead="120" outsideedge="true" edgememory="300" evacuate="true" evacmargin="15" pressuredoors="true" doorhorizon="120" starvedwhy="true" brokenlink="0" />

@@ -31,7 +31,7 @@ self-test, the replay tool build, the HarmonyX version check.
   English), its range and its shipped value in the tooltip, when a change takes effect (now, next round, next launch)
   and a reset button. Changes wait in a list (green: changed, orange: back to the shipped value) until **套用** (Apply);
   **放棄修改** (Discard changes) drops them, closing the window drops them too. **全部重設** puts every setting back to its shipped value (the
-  current file is kept as `settings.prev.xml`). Lists such as Profile, Job and Character are still edited in
+  current file is kept as `settings.prev.xml`, unless it is an unchanged preset: then the earlier backup stays). Lists such as Profile, Job and Character are still edited in
   `settings.xml`.
 - **Three presets** on the Overview tab and with `cwp_config preset`:
   - **原版** (vanilla): from the next round CWP's behaviour patches are off and the bots are vanilla bots. What stays:
@@ -149,6 +149,20 @@ self-test, the replay tool build, the HarmonyX version check.
   route independently instead of the plan's own number.
 - Whole-number settings step by 1 in the window; the zh-TW search hint, the vanilla preset's text (adapters for other
   mods stay bound but idle) and the legacy line (2.22.3 items) were corrected.
+
+### Recheck fixes, round 2 (same switches)
+- A fire door is no longer given out and withdrawn every second: someone in a flooding compartment withdraws only the
+  flood rule's door jobs; a fire door job is withdrawn only when someone's way out crosses that door.
+- "Someone in the compartment" now means someone in one of its rooms; a bot outside whose route crosses one door holds
+  only that door, and the flood rule closes the others as before. When the flood rule leaves a door open only because
+  someone is inside, F3 shows a detail line 「先不關（隔艙規則）」.
+- A door left open because someone stands in its doorway is no longer closed by the old flood rule instead.
+- A crew-shut door reopened while its last user is still the bot that shut it counts as that bot's only while the bot's
+  path goes through the door; a remote panel's reopening is treated as unknown and left open 45 s. A player within a
+  button's own interact distance (not only 100 px) counts as the one who pressed it.
+- Reset all says, in its confirm and its result, that `settings.prev.xml` is left as it was when the file was an
+  unchanged preset; the "unknown" refusal no longer shows Traditional Chinese in the English and Simplified Chinese
+  windows.
 
 ## [2.22.2] - 2026-12-18
 

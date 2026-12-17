@@ -16,7 +16,7 @@
   <cwpmenu.discard>放弃修改</cwpmenu.discard>
   <cwpmenu.discardnote>未应用的修改在关闭时会丢掉</cwpmenu.discardnote>
   <cwpmenu.resetall>全部重置</cwpmenu.resetall>
-  <cwpmenu.resetall.confirm>所有设置都回到出厂值（settings.xml 里的职业、角色等列表不动；当前的文件存成 settings.prev.xml，可以用「上一份」换回来）。确定吗？</cwpmenu.resetall.confirm>
+  <cwpmenu.resetall.confirm>所有设置都回到出厂值（settings.xml 里的职业、角色等列表不动；当前的文件存成 settings.prev.xml，可以用「上一份」换回来；当前是没改过的预设组合时，保留原来的上一份）。确定吗？</cwpmenu.resetall.confirm>
   <cwpmenu.resetone>改回出厂值（按「应用」后生效）</cwpmenu.resetone>
   <cwpmenu.retry>重试</cwpmenu.retry>
   <cwpmenu.close>关闭</cwpmenu.close>
@@ -71,6 +71,7 @@
   <cwpmenu.result.badpreset>不认得预设组合「[name]」。</cwpmenu.result.badpreset>
   <cwpmenu.result.presetmissing>读不到预设组合文件 Presets/[name].xml（模组文件不完整？）</cwpmenu.result.presetmissing>
   <cwpmenu.result.saved>旧文件存为 settings.prev.xml。</cwpmenu.result.saved>
+  <cwpmenu.result.keptprev>settings.prev.xml 没动（刚才的文件没有改变，或只是没改过的预设组合）。</cwpmenu.result.keptprev>
   <cwpmenu.result.reloadfail>重新载入失败：旧设置照用（原因在控制台）。</cwpmenu.result.reloadfail>
   <cwpmenu.result.fileoff>priorities.xml 设了 usersettings="false"：settings.xml 现在不会被读取。</cwpmenu.result.fileoff>
   <cwpmenu.why.control>不能有控制字符</cwpmenu.why.control>
@@ -78,7 +79,7 @@
   <cwpmenu.why.number>要是数字</cwpmenu.why.number>
   <cwpmenu.why.range>超出 [range]</cwpmenu.why.range>
   <cwpmenu.why.choice>可用：[list]</cwpmenu.why.choice>
-  <cwpmenu.why.words>不认得：[list]</cwpmenu.why.words>
+  <cwpmenu.why.words>不认得：[list]（可用：[choices]）</cwpmenu.why.words>
   <cwpmenu.why.unknown>不认得这个设置</cwpmenu.why.unknown>
   <cwpmenu.why.shippedonly>只从模组附带的 priorities.xml 读取</cwpmenu.why.shippedonly>
   <cwpmenu.bind.noclient>没有连接</cwpmenu.bind.noclient>

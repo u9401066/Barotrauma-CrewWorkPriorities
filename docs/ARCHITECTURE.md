@@ -463,8 +463,12 @@ and the root `enabled`; `cwp_board legacy` turns the ShipFixes ones off and keep
   become Ship-layer board jobs (`WorkKey(Job, door, ErrandSource.PressureDoor)`, stake A15) for a bot outside whose way
   to the button doesn't cross the compartment; not while anyone stands in the doorway. `AIObjectiveCloseDoor` carries it
   out and stops in the frame anyone comes into the doorway or a player comes near. `DoorControl`'s flood rule leaves every
-  door of an occupied compartment and every held door alone; a door the crew shut and somebody reopened is respected 45 s
-  (a player, or an unknown "set_state" user) or shut again after 5 s (a bot).
+  held door, every door waiting for someone to leave its doorway (board jobs on) and every door of a compartment someone is
+  in (in one of its rooms; a bot outside whose route crosses one door holds only that door) alone, and withdraws a flood job
+  there (amendment to §3.9 rule 1, which named held doors only; F3 detail line 「先不關（隔艙規則）」). The fire rule skips and
+  withdraws on held doors only, as §3.9 says, so the two rules never hand a door back and forth. A door the crew shut and
+  somebody reopened is respected 45 s (a player at the door or a button, or an unknown "set_state" user such as a remote
+  panel) or shut again after 5 s (a bot whose path goes through the door).
 - **Starved loads** (`DamageControl/Assessment/DamageControl.Starved*`): an important device that is on and below its
   minimum voltage gets one cause, from the grid it is in and a walk of its power wires to the first blocker: no source,
   source down, overload (A18), broken link, relay open, unknown. A cause is said once it has held 2 s, never in a round's

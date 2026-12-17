@@ -84,7 +84,8 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 2.22.3 review (client-1): what happened as codes the window turns into the player's language (the first: changed,
         /// nochange, reset, preset, prev, stale, notowner, disabled, malformed, badfile, nothing, nofile, noreset, prevfail,
-        /// badpreset, presetmissing; then ",saved" when settings.prev.xml was written, ",reloadfail", ",fileoff"); "": unknown
+        /// badpreset, presetmissing; then ",saved" when settings.prev.xml was written, ",keptprev" when a preset or 全部重設 left
+        /// it as it was, ",reloadfail", ",fileoff"); "": unknown
         /// (the window shows <see cref="Line"/>).
         /// </summary>
         public readonly string Code;
@@ -205,8 +206,10 @@ namespace CrewWorkPriorities
             // 2.22.3 review (experience-6): 全部重設 keeps the file it replaces as settings.prev.xml (上一份 brings it back).
             bool saved = keys == null && KeepPrev(root);
             var changes = Commit(root, baseRevision < 0);
-            string line = ChangeLine(Who(who), "還原了", changes) + (saved ? "（舊檔存為 settings.prev.xml）" : "");
-            return Done(line, changes.Count, (changes.Count == 0 ? "nochange" : "reset") + (saved ? ",saved" : ""));
+            // 2.22.3 recheck (r2a-4): 全部重設 that left settings.prev.xml as it was says so, as a preset does.
+            string kept = keys == null ? Kept(saved) : "";
+            string line = ChangeLine(Who(who), "還原了", changes) + kept;
+            return Done(line, changes.Count, (changes.Count == 0 ? "nochange" : "reset") + (keys == null ? KeptCode(saved) : ""));
         }
 
         /// <summary>
@@ -246,8 +249,7 @@ namespace CrewWorkPriorities
             presets++;
             // 2.22.3 review (settings-6, experience-12): what the master gate leaves (said in the window's confirm too).
             string vanilla = name == "vanilla" ? "｜下一回合起 CWP 停用（其他模組的物品定義修正照常；其他模組的轉接仍掛著但不動作）" : "";
-            string kept = saved ? "（舊檔存為 settings.prev.xml）" : "（settings.prev.xml 沒動：剛才的檔沒有改變，或只是沒改過的預設組合）";
-            return Done($"[CWP 設定] {Who(who)} 套用預設組合「{Display(name)}」{kept}{Summary(changes)}{vanilla}{Tail()}", 0, "preset" + (saved ? ",saved" : ""), name, changes.Count);
+            return Done($"[CWP 設定] {Who(who)} 套用預設組合「{Display(name)}」{Kept(saved)}{Summary(changes)}{vanilla}{Tail()}", 0, "preset" + KeptCode(saved), name, changes.Count);
         }
 
         /// <summary>
@@ -296,6 +298,13 @@ namespace CrewWorkPriorities
             UserSettingsFile.SavePrev();
             return true;
         }
+
+        /// <summary>The log's tail on what <see cref="KeepPrev"/> did (written, or left as it was).</summary>
+        private static string Kept(bool saved) =>
+            saved ? "（舊檔存為 settings.prev.xml）" : "（settings.prev.xml 沒動：剛才的檔沒有改變，或只是沒改過的預設組合）";
+
+        /// <summary>The verdict's extra code on what <see cref="KeepPrev"/> did (2.22.3 recheck r2a-4: ",keptprev" when left as it was).</summary>
+        private static string KeptCode(bool saved) => saved ? ",saved" : ",keptprev";
 
         /// <summary>A write based on another revision than the current one (the console passes a negative one: never stale).</summary>
         private static bool Stale(int baseRevision) => baseRevision >= 0 && baseRevision != Revision;
