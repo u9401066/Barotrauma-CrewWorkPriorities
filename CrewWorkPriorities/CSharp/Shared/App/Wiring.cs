@@ -9,6 +9,8 @@ namespace CrewWorkPriorities
         public static void Connect()
         {
             Modules.Use(ModuleList.Create());
+            // 2.22.0: the ship's domains (App/Domains), run by the board's host once a second (below).
+            DomainHost.Use(DomainList.Create());
 
             // New settings: the bots' work is planned again from the start, and the medical knowledge is built again on
             // its next use (derive="false" or a medical.xml change applies now, not a round later).
@@ -31,6 +33,9 @@ namespace CrewWorkPriorities
                 SealGuard.Refresh();
                 FireFighting.Refresh();
                 Dispatch.Refresh();
+                // 2.22.0: the ship's domains: the ledger from this second's clocks, then the needs and the reports; before the
+                // board's tick, which may read them. Only decisions and records, like the rest of Refresh.
+                DomainHost.Tick();
                 // 2.21.0: the work board's decisions last, so they read this second's damage-control jobs, fire teams and seal
                 // guard. Only decisions: Refresh can run inside vanilla's target loops; the board applies them in Heartbeat.
                 WorkBoard.Compute();

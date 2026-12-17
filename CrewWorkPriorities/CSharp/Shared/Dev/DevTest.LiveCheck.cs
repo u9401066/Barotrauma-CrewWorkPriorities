@@ -64,6 +64,10 @@ namespace CrewWorkPriorities
                 Group("近身協同", CloseCombatSmoke, none, failed); // 2.21.3 A: fire coordination in a tangle (DevTest.CloseCombatSmoke)
                 Group("戰備換裝", GearSmoke, none, failed); // 2.21.3 B: the combat loadout's bands, routes, homes and records (DevTest.GearSmoke)
                 Group("裝備評分", WearRatingSmoke, none, failed); // 2.21.3 C: armour ratings on this round's content (DevTest.WearRatingSmoke)
+                Group("全船矩陣", MatrixSmoke, none, failed); // 2.22.0 P1: 14 domains × 5 stages all declared (DevTest.MatrixSmoke)
+                Group("帳本", LedgerSmoke, none, failed); // 2.22.0 P2: the ledger = the old clocks, the item scan (DevTest.LedgerSmoke)
+                Group("相容與不變式", InvariantSmoke, none, failed); // 2.22.0 P3: bindings, the Lua sentinel's hook, the monitors (DevTest.InvariantSmoke)
+                Group("船況修正", ShipSmoke, none, failed); // 2.22.0 P4: ballast, ascend, air, the casualty machine (DevTest.ShipSmoke)
             }
             finally
             {

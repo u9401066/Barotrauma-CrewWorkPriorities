@@ -34,6 +34,8 @@ namespace CrewWorkPriorities
             Audit.Describe = Describe;
             Audit.Report(Audit.Mechanism.Roster, Roster.VerdictReport);
             Audit.Report(Audit.Mechanism.Mind, Minds.RoundCost);
+            // 2.22.0: the invariant monitors' counts (Outcomes.Invariants.cs).
+            Audit.Report(Monitor, InvariantReport);
             return new Module("結果監看")
             {
                 Reset = Reset,
@@ -61,6 +63,8 @@ namespace CrewWorkPriorities
                 Guard("重複", () => WatchDuplicates(now));
                 Guard("近身協同", () => WatchCloseCombat(now));
                 Guard("戰備換裝", () => WatchGear(now));
+                // 2.22.0: the invariant monitors (I1, I2, I5; Outcomes.Invariants.cs).
+                Guard("不變式", () => WatchInvariants(now));
             }
             finally { Perf.End(perf ??= Perf.Part("結果監看"), started); }
         }
@@ -82,6 +86,7 @@ namespace CrewWorkPriorities
             ResetLosses();
             ResetOrders();
             ResetCloseCombat();
+            ResetInvariants();
         }
     }
 }

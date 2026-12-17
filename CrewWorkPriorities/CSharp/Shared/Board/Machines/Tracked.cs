@@ -1,0 +1,119 @@
+// contract 2.22.0 (base commit). Owner after fan-out: P4 behaviour (its first user, the casualty machine). Frozen for P3: the
+// I2 monitor reads every tracked machine through MachineWatch.Overdue.
+using System;
+using System.Collections.Generic;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>What <see cref="MachineWatch"/> asks of every tracked machine, whatever its state and event types.</summary>
+    internal interface ITracked
+    {
+        /// <summary>The machine's name ("傷兵").</summary>
+        string Name { get; }
+
+        /// <summary>The spec's problem (<see cref="MachineSpec{S, E}.Validate"/>), or null when it holds.</summary>
+        string Problem { get; }
+
+        /// <summary>How many runs are live.</summary>
+        int Count { get; }
+
+        /// <summary>Adds every live run past its state's timeout at <paramref name="now"/> to <paramref name="into"/>.</summary>
+        void Overdue(double now, List<MachineLate> into);
+
+        /// <summary>Round start: forgets every run.</summary>
+        void Reset();
+    }
+
+    /// <summary>
+    /// A state machine with one run per key (a bot, an item; 2.22 design §3.3), on the board's layer: every transition is
+    /// a journal line ("[CWP 狀態] 傷兵 Liza：退下 → 治療中（抵達）"), and a run that stays in a state past its timeout is
+    /// seen by the I2 monitor (<see cref="MachineWatch"/>). The rules are the pure <see cref="MachineSpec{S, E}"/>; this keeps
+    /// the runs and says what happened.
+    /// </summary>
+    internal sealed class Tracked<S, E> : ITracked where S : struct, Enum where E : struct, Enum
+    {
+        /// <summary>One run and the name of who or what it is about.</summary>
+        private struct Entry
+        {
+            /// <summary>The run.</summary>
+            public MachineRun<S> Run;
+            /// <summary>Who it is about, for the journal ("Liza Donovan").</summary>
+            public string Who;
+        }
+
+        /// <summary>The rules.</summary>
+        public readonly MachineSpec<S, E> Spec;
+        /// <summary>The live runs, by key.</summary>
+        private readonly Dictionary<int, Entry> runs = new Dictionary<int, Entry>();
+
+        /// <summary>Builds the tracker of <paramref name="spec"/>, validates it and registers it with <see cref="MachineWatch"/>.</summary>
+        public Tracked(MachineSpec<S, E> spec)
+        {
+            Spec = spec ?? throw new ArgumentNullException(nameof(spec));
+            Problem = spec.Validate();
+            MachineWatch.Register(this);
+        }
+
+        /// <summary>The spec's name.</summary>
+        public string Name => Spec.Name;
+
+        /// <summary>The spec's problem, found once when the tracker was built (null: it holds).</summary>
+        public string Problem { get; }
+
+        /// <summary>How many runs are live.</summary>
+        public int Count => runs.Count;
+
+        /// <summary>A run for this key is live.</summary>
+        public bool Has(int key) => runs.ContainsKey(key);
+
+        /// <summary>The run of this key (false: none).</summary>
+        public bool TryGet(int key, out MachineRun<S> run)
+        {
+            bool found = runs.TryGetValue(key, out var e);
+            run = e.Run;
+            return found;
+        }
+
+        /// <summary>Starts a run for this key in the spec's start state (a live one is started again), with a journal line.</summary>
+        public void Begin(int key, string who, double now, string why = null)
+        {
+            runs[key] = new Entry { Run = Machine.Begin(Spec, now), Who = who ?? "" };
+            Journal.Note("狀態", $"{Spec.Name} {who}：開始 {Spec.Words(Spec.Start)}{(string.IsNullOrEmpty(why) ? "" : $"（{why}）")}");
+        }
+
+        /// <summary>
+        /// Steps the run of this key with an event (or none) at <paramref name="now"/>: a change of state is one journal line
+        /// with the event or "逾時". Returns the state after the step and whether it changed (false, false: no run for the key).
+        /// </summary>
+        public (S State, bool Changed, bool TimedOut) Step(int key, E? ev, double now, string why = null)
+        {
+            if (!runs.TryGetValue(key, out var e)) { return (default, false, false); }
+            var (next, timedOut) = Machine.Step(Spec, e.Run, ev, now);
+            if (EqualityComparer<S>.Default.Equals(next, e.Run.State)) { return (next, false, false); }
+            string cause = timedOut ? "逾時" : string.IsNullOrEmpty(why) ? ev?.ToString() ?? "" : why;
+            Journal.Note("狀態", $"{Spec.Name} {e.Who}：{Spec.Words(e.Run.State)} → {Spec.Words(next)}（{cause}）");
+            e.Run = new MachineRun<S>(next, now);
+            runs[key] = e;
+            return (next, true, timedOut);
+        }
+
+        /// <summary>Ends the run of this key (the bot left, the round ended); nothing is said.</summary>
+        public void End(int key) => runs.Remove(key);
+
+        /// <summary>Adds every run past its state's timeout to <paramref name="into"/> (for the I2 monitor).</summary>
+        public void Overdue(double now, List<MachineLate> into)
+        {
+            foreach (var pair in runs)
+            {
+                var run = pair.Value.Run;
+                double late = Machine.Overdue(Spec, run, now);
+                if (late <= 0) { continue; }
+                Spec.TryRow(run.State, out var row);
+                into.Add(new MachineLate(Spec.Name, pair.Key, pair.Value.Who, Spec.Words(run.State), now - run.Since, row.Timeout));
+            }
+        }
+
+        /// <summary>Round start: forgets every run.</summary>
+        public void Reset() => runs.Clear();
+    }
+}

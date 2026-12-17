@@ -9,7 +9,7 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// The switches of the 2.21.3 behaviour fixes: one settings element per area (&lt;HandoverFixes&gt;, &lt;DamageFixes&gt;,
-    /// &lt;KnowingFixes&gt;, &lt;CareFixes&gt;, &lt;MindFixes&gt;, &lt;StationFixes&gt;, &lt;CombatFixes&gt;, &lt;GearFixes&gt;), each attribute a switch whose safe default is
+    /// &lt;KnowingFixes&gt;, &lt;CareFixes&gt;, &lt;MindFixes&gt;, &lt;StationFixes&gt;, &lt;CombatFixes&gt;, &lt;GearFixes&gt;; 2.22.0: &lt;ShipFixes&gt;), each attribute a switch whose safe default is
     /// the fix on and whose "false" is 2.21.0. cwp_board legacy turns every one off for the round (<see cref="LegacyRound"/>),
     /// together with the board, which with the rest of cwp_board legacy is 2.20.7. The round-start line lists them all.
     /// </summary>
@@ -72,7 +72,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The settings elements of the fixes, one per area, in the order the round-start line lists them.</summary>
-        public static readonly string[] Sections = { "HandoverFixes", "DamageFixes", "KnowingFixes", "CareFixes", "MindFixes", "StationFixes", "CombatFixes", "GearFixes" };
+        public static readonly string[] Sections = { "HandoverFixes", "DamageFixes", "KnowingFixes", "CareFixes", "MindFixes", "StationFixes", "CombatFixes", "GearFixes", "ShipFixes" };
 
         /// <summary>Every switch, in declaration order (filled by the parts' static fields; no initializer: see <see cref="Add"/>).</summary>
         private static List<Switch> switches;
@@ -88,7 +88,7 @@ namespace CrewWorkPriorities
         /// <summary>Every number (a fix's parameter).</summary>
         public static IReadOnlyList<Number> Numbers => (IReadOnlyList<Number>)numbers ?? System.Array.Empty<Number>();
 
-        /// <summary>The module: the eight elements, read by <see cref="Config.Load"/> (literal tags: inspect's module index reads them).</summary>
+        /// <summary>The module: the nine elements, read by <see cref="Config.Load"/> (literal tags: inspect's module index reads them).</summary>
         internal static Module Register() => new Module("2.21.3 修正")
         {
             Sections = new[]
@@ -101,6 +101,7 @@ namespace CrewWorkPriorities
                 new SettingsSection("StationFixes", r => Read(r, "StationFixes")),
                 new SettingsSection("CombatFixes", r => Read(r, "CombatFixes")),
                 new SettingsSection("GearFixes", r => Read(r, "GearFixes")),
+                new SettingsSection("ShipFixes", r => Read(r, "ShipFixes")),
             },
         };
 
@@ -164,6 +165,7 @@ namespace CrewWorkPriorities
             "StationFixes" => "崗位",
             "CombatFixes" => "近身協同",
             "GearFixes" => "戰備換裝",
+            "ShipFixes" => "船況（2.22）",
             _ => section,
         };
     }

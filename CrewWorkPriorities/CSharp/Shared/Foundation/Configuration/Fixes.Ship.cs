@@ -1,0 +1,21 @@
+// contract 2.22.0 (base commit). Owner after fan-out: P4 behaviour. <ShipFixes> in priorities.xml (written by the base, with
+// its note; P4 owns the element and its note). cwp_board legacy turns every switch off for the round (Fixes.LegacyRound).
+namespace CrewWorkPriorities
+{
+    /// <summary>&lt;ShipFixes&gt;: the 2.22.0 sinking and air behaviour (A1 ballast while sinking, A2 the ascend, A4 air and pressure on the sub alert).</summary>
+    internal static partial class Fixes
+    {
+        /// <summary>ballastsinking (A1): already too heavy and sinking, ballast breaches count as a buoyancy risk and are sealed, not deferred.</summary>
+        public static readonly Switch BallastSinking = Add("ShipFixes", "ballastsinking", true, "已過重下沉時壓載照補");
+        /// <summary>ascend (A2, decision D2): nobody human at the helm, too heavy and sinking, and the crush clock under ascendat or the dry zone flooded past ascendflood: the autopilot takes the sub up; a player at the helm takes it back at once.</summary>
+        public static readonly Switch Ascend = Add("ShipFixes", "ascend", true, "沒人掌舵時往上浮");
+        /// <summary>ascendat: the crush clock (seconds) under which the ascend starts.</summary>
+        public static readonly Number AscendAt = AddNumber("ShipFixes", "ascendat", 600f, 60f, 3600f);
+        /// <summary>ascendflood: the share of the dry rooms' volume under water above which the ascend starts (0.5: more than half).</summary>
+        public static readonly Number AscendFlood = AddNumber("ShipFixes", "ascendflood", 0.5f, 0.1f, 1f);
+        /// <summary>airalert (A4): the sub alert also tells of a room's air running out and of lethal pressure coming, for rooms the crew knows of (I3).</summary>
+        public static readonly Switch AirAlert = Add("ShipFixes", "airalert", true, "空氣和水壓上船況通報");
+        /// <summary>airneed (A4): an oxygen generator without power or broken while an air clock runs is a Life need (taken by the dispatch's air duty).</summary>
+        public static readonly Switch AirNeed = Add("ShipFixes", "airneed", true, "製氧機的空氣需求");
+    }
+}

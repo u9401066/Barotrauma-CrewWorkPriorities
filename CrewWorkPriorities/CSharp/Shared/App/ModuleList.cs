@@ -24,6 +24,8 @@ namespace CrewWorkPriorities
             // and the NPCs' minds. No per-bot hook: listed here for their round reset, their settings and the minds' patch.
             WorkBoard.Register(),
             Minds.Register(),
+            // 2.22.0: the ship's domains' host (the ledger, the item scan, the tracked machines): its round reset only.
+            DomainHost.Register(),
 
             // The work: what a bot should be doing, its own wounds, how important each job is.
             TaskSpawner.Register(),
