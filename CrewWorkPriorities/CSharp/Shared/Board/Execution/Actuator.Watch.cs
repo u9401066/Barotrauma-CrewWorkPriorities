@@ -1,0 +1,281 @@
+// 2.22.2 K4 (SPEC-2.22.2.md §2.7 "Watch", ADDENDUM §4.7 "Abort when risk rises"): the actuator's once-a-second watch, its
+// counts and the round line. Read-only on the objectives; every end goes through the lease core (Leases.Release) so the
+// kind's OnEnd stops the run at the safe point.
+using Barotrauma;
+using System;
+using System.Collections.Generic;
+using System.Text;
+using static CrewWorkPriorities.Risk;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>The actuator's watch (SPEC M5, ADDENDUM §4.7): each run's progress, end, risk abort and the round's counts.</summary>
+    internal static partial class Actuator
+    {
+        /// <summary>The report's group of the damage-control duties.</summary>
+        internal const string DamageGroup = "損管";
+        /// <summary>§4.7: the risk must be above its cap by this factor before a run is aborted.</summary>
+        public const float AbortMargin = 1.25f;
+        /// <summary>§4.7: ... for this long (seconds).</summary>
+        public const double AbortAfter = 2.0;
+        /// <summary>The risk abort's reason starts with this (FailMemory gives it Cooldowns.TooDangerous).</summary>
+        internal const string RiskWhy = "太危險：";
+        /// <summary>A lease ended by someone else whose run wasn't stopped by its OnEnd (its spec changed meanwhile) is stopped after this long.</summary>
+        private const double OrphanGrace = 3.0;
+
+        /// <summary>Counter: started.</summary>
+        private const int Started = 0;
+        /// <summary>Counter: done.</summary>
+        private const int DoneCount = 1;
+        /// <summary>Counter: stalled.</summary>
+        private const int StalledCount = 2;
+        /// <summary>Counter: revoked (the owner's abort or the risk).</summary>
+        private const int RevokedCount = 3;
+        /// <summary>Counter: unreachable.</summary>
+        private const int UnreachableCount = 4;
+        /// <summary>Counter: fell back to the old path.</summary>
+        private const int FellBack = 5;
+        /// <summary>Counter: any other end (failed, outranked, handed, unfit…).</summary>
+        private const int OtherCount = 6;
+        /// <summary>Counter: risk aborts (inside revoked).</summary>
+        private const int RiskCount = 7;
+        /// <summary>The counters per group.</summary>
+        private static readonly Dictionary<string, int[]> counts = new Dictionary<string, int[]>();
+        /// <summary>The runs looked at this second (reused).</summary>
+        private static readonly List<ActRun> watching = new List<ActRun>();
+        /// <summary>Non-actuated leases whose risk was noted once (§4.7: a Detail line only in 2.22.2).</summary>
+        private static readonly HashSet<int> riskNoted = new HashSet<int>();
+        /// <summary>The longest a granted run waited for its objective (smoke: within 2 s), and runs checked.</summary>
+        internal static int Watched { get; private set; }
+
+        /// <summary>
+        /// Once a second (Wiring, after the board's tick): every run's state. Completed → Done; abandoned → Unreachable when the
+        /// bot's path is unreachable, else Failed; gone from the list → Failed; Done(lease) → Done; Abort(lease) → Revoked; on site
+        /// without Measure improving by MinStep for StallAfter → Stalled; the risk above its cap × <see cref="AbortMargin"/> for
+        /// <see cref="AbortAfter"/> s → Revoked "太危險：…" (§4.7). Not on site in time is the lease watchdog's (NoShow).
+        /// </summary>
+        public static void Watch(double now)
+        {
+            BoardJobs.Tick(now);
+            Monitors?.Invoke(now);
+            if (runs.Count == 0) { NoteMedicalRisk(now); return; }
+            watching.Clear();
+            watching.AddRange(runs);
+            foreach (var run in watching)
+            {
+                if (run.Stopped) { Forget(run); continue; }
+                try { Step(run, now); }
+                catch (Exception e)
+                {
+                    Log.Problem(LogArea.Board, $"[CWP 執行器] {run.Group}：{run.What} 的監看出錯（{e.Message}）");
+                    if (run.Lease == null) { Stop(run, EndCause.Failed, e.Message); }
+                    else { End(run, LeaseEnd.Expired, EndCause.Failed, e.Message); }
+                }
+            }
+            watching.Clear();
+            NoteMedicalRisk(now);
+        }
+
+        /// <summary>Per-second hooks of the outcome monitors (App connects the executor's round line watch).</summary>
+        internal static Action<double> Monitors;
+
+        /// <summary>One run's second.</summary>
+        private static void Step(ActRun run, double now)
+        {
+            Watched++;
+            var lease = run.Lease;
+            var o = run.Objective;
+            if (lease != null && !lease.Live)
+            {
+                // Its lease ended elsewhere: its OnEnd stops it; a spec changed meanwhile leaves it to this.
+                if (!double.IsNaN(lease.EndedAt) && now - lease.EndedAt > OrphanGrace) { Stop(run, lease.EndCause, "租約已結束"); }
+                return;
+            }
+            var bot = run.Bot;
+            if (bot == null || bot.Removed || bot.IsDead)
+            {
+                if (lease == null) { Stop(run, EndCause.Unfit, "人不在了"); }
+                return;
+            }
+            if (o.IsCompleted) { Finish(run, LeaseEnd.Done, EndCause.Done, "完成"); return; }
+            if (o.Abandon)
+            {
+                bool unreachable = (bot.AIController as HumanAIController)?.PathSteering?.CurrentPath?.Unreachable == true;
+                Finish(run, LeaseEnd.Expired, unreachable ? EndCause.Unreachable : EndCause.Failed, unreachable ? "原版走不到" : "原版放棄了");
+                return;
+            }
+            if (run.Manager == null || !run.Manager.Objectives.Contains(o)) { Finish(run, LeaseEnd.Expired, EndCause.Failed, "目標被移除"); return; }
+            if (run.Finishing && !Executor.InCurrent(bot, o)) { Stop(run, EndCause.Handed, "放手了"); return; }
+            var act = run.Act;
+            if (act.Done != null && act.Done(lease)) { Finish(run, LeaseEnd.Done, EndCause.Done, "完成"); return; }
+            if (act.Abort?.Invoke(lease) is string abort) { Finish(run, LeaseEnd.Expired, EndCause.Revoked, abort); return; }
+            if (lease != null && TooDangerous(run, now, out string term))
+            {
+                Count(run.Group, RiskCount);
+                SayRetreat(run, term);
+                Finish(run, LeaseEnd.Expired, EndCause.Revoked, RiskWhy + term);
+                return;
+            }
+            if (Stalled(run, now)) { Finish(run, LeaseEnd.Expired, EndCause.Stalled, $"{act.StallAfter:0} 秒沒有進展"); }
+        }
+
+        /// <summary>
+        /// Working on site (APPROX: its objective is the bot's current one and isn't walking there) without Measure improving by
+        /// MinStep for StallAfter seconds.
+        /// </summary>
+        private static bool Stalled(ActRun run, double now)
+        {
+            var act = run.Act;
+            if (act.Measure == null) { return false; }
+            float m = act.Measure(run.Lease);
+            if (float.IsNaN(m)) { return false; }
+            if (float.IsNaN(run.Best) || m >= run.Best + act.MinStep)
+            {
+                run.Best = m;
+                run.BestAt = now;
+            }
+            bool onSite = Executor.InCurrent(run.Bot, run.Objective) && run.Objective.CurrentSubObjective is not AIObjectiveGoTo;
+            if (!onSite)
+            {
+                run.OnSiteAt = double.NaN;
+                return false;
+            }
+            if (double.IsNaN(run.OnSiteAt)) { run.OnSiteAt = now; }
+            return now - Math.Max(run.BestAt, run.OnSiteAt) >= act.StallAfter;
+        }
+
+        /// <summary>
+        /// §4.7: the risk of the remaining route plus the site (HazardMap.RiskOf) above the cap of the lease's class by
+        /// <see cref="AbortMargin"/> for <see cref="AbortAfter"/> s (Fixes.Risk on); <paramref name="term"/>: the worst term.
+        /// </summary>
+        private static bool TooDangerous(ActRun run, double now, out string term)
+        {
+            term = null;
+            if (!Fixes.Risk.On) { run.RiskSince = double.NaN; return false; }
+            var lease = run.Lease;
+            var parts = HazardMap.RiskOf(run.Bot, lease);
+            float risk = Combine(parts);
+            // APPROX (A2): un-migrated kinds' stakes come from Stakes.Default; the crew aboard is the roster's bots.
+            float savable = Stakes.Resolve(lease.Offer, Roster.Bots.Count).Lives;
+            if (risk <= 0f || Risk.WithinCap(lease.Class, risk / AbortMargin, savable, Weights.Default, out _))
+            {
+                run.RiskSince = double.NaN;
+                return false;
+            }
+            if (double.IsNaN(run.RiskSince)) { run.RiskSince = now; }
+            bool held = now - run.RiskSince >= AbortAfter;
+            if (held) { term = parts.Worst(); }
+            return held;
+        }
+
+        /// <summary>The holder says it once (one speaker per event, ADDENDUM §9.2): 「&lt;room&gt; 太危險了（&lt;term&gt;），我先退出來！」</summary>
+        private static void SayRetreat(ActRun run, string term)
+        {
+            var lease = run.Lease;
+            string room = PlayerWatch.RoomName(Leases.HullOf(lease.Offer.SiteHull) ?? run.Bot.CurrentHull);
+            string text = Lines.Get("actuator.risk.retreat", "[room]太危險了（[term]），我先退出來！", ("room", room), ("term", term));
+            Speech.Say(run.Bot, Talk.Alert, Topic.Board, text, $"cwprisk{lease.Key.Target}", $"risk:{lease.Key}", lease.Offer.Stake, 60f);
+        }
+
+        /// <summary>
+        /// §4.7 for kinds the actuator doesn't run in 2.22.2 (medical and the rest): the same risk test, a Detail journal line
+        /// once per lease, nothing ended.
+        /// </summary>
+        private static void NoteMedicalRisk(double now)
+        {
+            if (!Fixes.Risk.On) { return; }
+            foreach (var lease in Leases.Table)
+            {
+                if (!lease.Live || lease.Class != WorkClass.Life || Of(lease) != null || riskNoted.Contains(lease.Id)) { continue; }
+                var parts = HazardMap.RiskOf(lease.Bot, lease);
+                float risk = Combine(parts);
+                if (risk <= 0f || Risk.WithinCap(lease.Class, risk / AbortMargin, Stakes.Resolve(lease.Offer, Roster.Bots.Count).Lives, Weights.Default, out _)) { continue; }
+                riskNoted.Add(lease.Id);
+                Journal.Verbose(Journal.Board, $"風險：{lease.Bot?.Name} 的 {lease.Label} 風險 {risk:0.00}（{parts.Worst()}）超過上限（2.22.2 只記錄，不撤回）");
+            }
+        }
+
+        /// <summary>Ends a run: a leased one through the lease core (its OnEnd stops it), an un-leased one here.</summary>
+        private static void Finish(ActRun run, LeaseEnd end, EndCause cause, string why)
+        {
+            if (run.Lease == null) { Stop(run, cause, why); }
+            else { End(run, end, cause, why); }
+        }
+
+        /// <summary>
+        /// Ends the run's lease with a cause. The lease core's public end (Leases.Release) takes no cause (contract gap, reported):
+        /// the cause is written on the lease right after, before its queued OnEnd runs, as the core's own SetCause would
+        /// (&lt;HandoverFixes endcause&gt; off: left Unknown, as there), and counted under the executor's mechanism.
+        /// </summary>
+        private static void End(ActRun run, LeaseEnd end, EndCause cause, string why)
+        {
+            var lease = run.Lease;
+            Leases.Release(lease, end, why);
+            if (!Fixes.LeaseCauses.On) { return; }
+            lease.EndCause = cause;
+            if (end != LeaseEnd.Done) { Audit.Count("執行器", "結束原因：" + EndCauses.Words(cause)); }
+        }
+
+        /// <summary>Forgets a stopped run.</summary>
+        private static void Forget(ActRun run)
+        {
+            runs.Remove(run);
+            if (run.Objective != null && byObjective.TryGetValue(run.Objective, out var r) && r == run) { byObjective.Remove(run.Objective); }
+            if (run.Lease != null && byLease.TryGetValue(run.Lease, out var l) && l == run) { byLease.Remove(run.Lease); }
+        }
+
+        /// <summary>Counts one event of a group.</summary>
+        private static void Count(string group, int counter)
+        {
+            if (!counts.TryGetValue(group ?? "", out var c)) { counts[group ?? ""] = c = new int[RiskCount + 1]; }
+            c[counter]++;
+        }
+
+        /// <summary>The counter of an end's cause.</summary>
+        private static int Outcome(EndCause cause) => cause switch
+        {
+            EndCause.Done => DoneCount,
+            EndCause.Stalled => StalledCount,
+            EndCause.Revoked => RevokedCount,
+            EndCause.Unreachable => UnreachableCount,
+            _ => OtherCount,
+        };
+
+        /// <summary>
+        /// The round line: "執行器：損管 N（完成 M、卡住 K、撤回 R、到不了 U、退回舊路徑 F）｜工作 …" ("": nothing ran).
+        /// </summary>
+        internal static string Report()
+        {
+            if (counts.Count == 0) { return ""; }
+            var sb = new StringBuilder("執行器：");
+            bool first = true;
+            if (counts.TryGetValue(DamageGroup, out var damage)) { Append(sb, DamageGroup, damage); first = false; }
+            foreach (var pair in counts)
+            {
+                if (pair.Key == DamageGroup) { continue; }
+                if (!first) { sb.Append('｜'); }
+                Append(sb, pair.Key, pair.Value);
+                first = false;
+            }
+            return sb.ToString();
+        }
+
+        /// <summary>One group's part of the round line.</summary>
+        private static void Append(StringBuilder sb, string group, int[] c) =>
+            sb.Append($"{group} {c[Started]}（完成 {c[DoneCount]}、卡住 {c[StalledCount]}、撤回 {c[RevokedCount]}" +
+                $"{(c[RiskCount] > 0 ? $"（太危險 {c[RiskCount]}）" : "")}、到不了 {c[UnreachableCount]}、退回舊路徑 {c[FellBack]}" +
+                $"{(c[OtherCount] > 0 ? $"、其他 {c[OtherCount]}" : "")}）");
+
+        /// <summary>The live runs (smoke checks; read-only).</summary>
+        internal static IReadOnlyList<ActRun> Runs => runs;
+
+        /// <summary>Forgets the counts and the noted risks (round start).</summary>
+        private static void ResetWatch()
+        {
+            counts.Clear();
+            watching.Clear();
+            riskNoted.Clear();
+            Watched = 0;
+        }
+    }
+}

@@ -30,8 +30,9 @@ namespace CrewWorkPriorities
                             Dispatch.MayRepairAt(c, item, quiet: true),
                         c => Distance(c.WorldPosition, item.WorldPosition) - r.DegreeOfSuccess(c) * 1000f, except: fixer);
                     if (helper == null) { continue; }
-                    var manager = ((HumanAIController)helper.AIController).ObjectiveManager;
-                    var objective = new AIObjectiveCrewRepair(helper, manager, item, TakeOverPriority);
+                    // 2.22.2 (K4, SPEC M5): vanilla's single repair run by the actuator at the take-over's value (AIObjectiveCrewRepair is gone).
+                    var objective = Actuator.Run(helper, TakeOverActuation(helper, item), () => TakeOverPriority, "技能接手", $"接手修 {item.Name}");
+                    if (objective == null) { continue; }
                     float theirs = r.DegreeOfSuccess(helper);
                     Start(Kind.TakeOver, key, helper, fixer, item, objective, item.Name, TakeOverCooldown, now);
                     Dispatch.HandOver(fixer, helper, item);
@@ -41,6 +42,20 @@ namespace CrewWorkPriorities
                 }
             }
         }
+
+        /// <summary>The crew-list label of a take-over (vanilla's repair order).</summary>
+        private static readonly Identifier RepairLabel = "repairsystems".ToIdentifier();
+
+        /// <summary>
+        /// A take-over's actuation: <c>new AIObjectiveRepairItem(helper, item, mgr, 1, isPriority: true)</c> (ds 89132: no skill
+        /// gate, to full condition, as AIObjectiveCrewRepair's own sub-objective was), the repair tool let go when it stops.
+        /// </summary>
+        private static Actuation TakeOverActuation(Character helper, Item item) => new Actuation
+        {
+            Label = RepairLabel,
+            Make = (_, manager) => new AIObjectiveRepairItem(helper, item, manager, 1f, isPriority: true),
+            OnStop = (_, _) => Actuator.LetGo(helper, item),
+        };
 
         private static bool Fixing(Character c) => c.SelectedItem?.Repairables.Any(r => r.CurrentFixer == c) == true;
     }

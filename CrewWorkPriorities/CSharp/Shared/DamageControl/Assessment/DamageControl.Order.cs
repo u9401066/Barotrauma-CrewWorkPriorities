@@ -1,4 +1,5 @@
 using Barotrauma;
+using Barotrauma.Items.Components;
 using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
@@ -246,6 +247,64 @@ namespace CrewWorkPriorities
                 : MinorWeight * ring;
             if (Submerged(item)) { weight *= SubmergedFactor; }
             return ReactorUrgent ? weight * 0.7f : weight;
+        }
+        /// <summary>A pool counts as wet for its idle pumps above this share of its volume (as the pump threat, DamageControl.Threats).</summary>
+        private const float PumpWetShare = 0.05f;
+
+        /// <summary>
+        /// 2.22.2 (K4, ADDENDUM §3.3): the pumps someone still has to switch on (Idle: not run by signals, not ballast, working,
+        /// no fire, in water and not pumping out at full) in a pool with water in it, as the pump threat counts them; with power.
+        /// </summary>
+        internal static void IdlePumps(List<Pump> into)
+        {
+            into.Clear();
+            if (!HasPower) { return; }
+            foreach (var item in loads)
+            {
+                if (item.Removed || item.GetComponent<Pump>() is not Pump pump || pump.Item.CurrentHull is not Hull hull) { continue; }
+                if (!poolOf.TryGetValue(hull, out var pool) || pool.Water <= pool.Volume * PumpWetShare || !Idle(pump)) { continue; }
+                into.Add(pump);
+            }
+        }
+
+        /// <summary>The pump is one the pump threat still counts (switching it on is still to be done).</summary>
+        internal static bool PumpIdle(Pump pump) => pump != null && !pump.Item.Removed && Idle(pump);
+
+        /// <summary>2.22.2 (K4, §4.2): this breach's share of its pool's inflow (0..1; 1 when the pool's inflow isn't known).</summary>
+        internal static float GapShare(Gap gap)
+        {
+            var hull = gap?.linkedTo.OfType<Hull>().FirstOrDefault();
+            if (hull == null || !poolOf.TryGetValue(hull, out var pool) || pool.Inflow <= 0f) { return 1f; }
+            return MathHelper.Clamp(Inflow(gap) / pool.Inflow, 0f, 1f);
+        }
+
+        /// <summary>2.22.2 (K4, §4.2): the living humans in the pool of <paramref name="hull"/> (the people a room-only flood threatens).</summary>
+        internal static int PeopleInPool(Hull hull)
+        {
+            if (hull == null) { return 0; }
+            poolOf.TryGetValue(hull, out var pool);
+            int n = 0;
+            foreach (var c in Character.CharacterList)
+            {
+                if (c.IsDead || !c.IsHuman || c.CurrentHull == null) { continue; }
+                if (pool != null ? pool.Hulls.Contains(c.CurrentHull) : c.CurrentHull == hull) { n++; }
+            }
+            return n;
+        }
+
+        /// <summary>2.22.2 (K4, §4.2): the living humans in rooms whose air runs out at a known time (the oxygen job's stake).</summary>
+        internal static int PeopleOnAirClock()
+        {
+            int n = 0;
+            foreach (var (hull, seconds) in airSeconds)
+            {
+                if (float.IsInfinity(seconds)) { continue; }
+                foreach (var c in Character.CharacterList)
+                {
+                    if (c.CurrentHull == hull && !c.IsDead && c.IsHuman) { n++; }
+                }
+            }
+            return n;
         }
     }
 }

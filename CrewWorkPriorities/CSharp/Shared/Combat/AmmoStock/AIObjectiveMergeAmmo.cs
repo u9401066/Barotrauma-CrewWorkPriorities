@@ -1,6 +1,7 @@
 using Barotrauma;
 using Barotrauma.Items.Components;
 using System;
+using static CrewWorkPriorities.ItemLedger;
 
 namespace CrewWorkPriorities
 {
@@ -28,8 +29,7 @@ namespace CrewWorkPriorities
         private int approaches;
         private AIObjectiveGetItem getItem;
         private AIObjectiveGoTo goTo;
-        private AIObjectiveContainItem putBack;
-        private AIObjectiveCleanupItem stow;
+        private AIObjectiveStockMove putBack;
 
         public AIObjectiveMergeAmmo(Character character, AIObjectiveManager objectiveManager, Item source, Item target)
             : base(character, objectiveManager, 1f)
@@ -101,7 +101,9 @@ namespace CrewWorkPriorities
                 }
                 RemoveSubObjective(ref goTo);
                 float before = Target.Condition;
-                if (!Target.Combine(Source, character))
+                // 2.22.2 (K4, ADDENDUM §11.3): through the item-removal ledger (vanilla's item combine; an emptied source is removed).
+                // Called by its static import: lint R25 counts the text ".Combine(" (ItemLedger's own call site would count).
+                if (!Combine(Target, Source, character, "彈藥：合併半箱"))
                 {
                     Fail("合不起來", Target);
                     return;
@@ -116,21 +118,11 @@ namespace CrewWorkPriorities
                 IsCompleted = true;
                 return;
             }
-            if (home != null && !home.Item.Removed && home.Inventory.CanBePut(Source))
+            // 2.22.2 (K4, SPEC M6): one StockMove puts it back (its container if it still fits, else where storage puts it).
+            bool back = home != null && !home.Item.Removed && home.Inventory.CanBePut(Source);
+            if (putBack != null || back || Source.Condition > 0f)
             {
-                TryAddSubObjective(ref putBack, () => new AIObjectiveContainItem(character, Source, home, objectiveManager) { RemoveEmpty = false },
-                    onCompleted: () => IsCompleted = true,
-                    onAbandon: () =>
-                    {
-                        Source.Drop(character);
-                        IsCompleted = true;
-                    });
-                return;
-            }
-            if (Source.Condition > 0f)
-            {
-                // To where storage puts it (2.20.7: the one answer of every put-away path), vanilla's own search if none.
-                TryAddSubObjective(ref stow, () => new AIObjectiveCleanupItem(Source, character, objectiveManager) { PreferredContainer = Storage.HomeFor(Source, character) },
+                TryAddSubObjective(ref putBack, () => new AIObjectiveStockMove(character, objectiveManager, Source, back ? home : null),
                     onCompleted: () => IsCompleted = true,
                     onAbandon: () =>
                     {
@@ -149,7 +141,6 @@ namespace CrewWorkPriorities
             getItem = null;
             goTo = null;
             putBack = null;
-            stow = null;
         }
     }
 }

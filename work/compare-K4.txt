@@ -1,0 +1,333 @@
+inspect compare: C0 726b18e (DedicatedServer, luacs refs; built from a detached scratch worktree with this worktree's tools)
+            vs wf/K4 (same target). Totals: CHANGED 58, NEW 80, GONE 19, SHAPE 4. Every CHANGED/GONE type is a K4-owned file,
+            except Patients::TreatOffer (Medical/FirstAid/Patients.Publish.cs, K1's: the one-line postbattlecare hook, reported).
+
+GONE (all intended)
+  AIObjectiveCrewRepair (whole type)           SPEC M5: deleted; the skill take-over runs vanilla's AIObjectiveRepairItem through Actuator.Run.
+  RepairRules::OverhaulPriorityPostfix/Target  SPEC M5: RepairRules.Overhaul.cs deleted, patch count 124 -> 123; the overhaul runs vanilla's
+                                               RepairItem through Actuator.Run (Upkeep.Overhaul).
+  Upkeep::Release(Character,Item,bool)         replaced by Release(Job,bool,string) -> Actuator.Cancel.
+  AIObjectiveMergeAmmo::stow                   SPEC M6: the put-back tail is one AIObjectiveStockMove.
+
+SHAPE
+  AIObjectiveStockMove base AIObjective -> AIObjectiveMoveItem   SPEC M6 (own Act kept: behaviour-equal; RequireOneHandAvailable kept false).
+  AIObjectiveMergeAmmo::putBack ContainItem -> StockMove        SPEC M6.
+  Dispatch::Apply returns the dictionary                         board mode returns the board's grants for the log.
+  Executor::specs Dictionary<WorkKind, List<KindSpec>>           several specs per kind, each with its When (M5 / damage board / claim).
+
+CHANGED (by file)
+  Board/Execution/Actuator*.cs, FailMemory.cs, Labels.cs, Executor.cs   the C0 stubs filled (C7, M5, M7, §4.7); Executor.Define wraps OnGrant/OnEnd
+                                                for specs with Act; Spec() asks each spec's When; CwpOwned.
+  Board/Jobs/BoardJobs.cs                       §3.4 adapter filled (Publish, Spec with Appraise/Cost/Act/OnEnd, Group).
+  Board/Runtime/WorkBoard.Apply.cs              Labels.Stamp(manager) before the queue (M7); off with <ActuatorFixes labels="false">.
+  App/BoardKinds.cs                             defines ActuatedSpec, BoardSpec, BoardJobs.Spec; Executor.Owned, Labels.For, BoardJobs.Sources,
+                                                Actuator.Monitors, Actuator.RoundReset.
+  App/Outcomes/Outcomes.Actuator.cs             the round line and the flooding-miss monitor (§25 item 5).
+  Dev/DevTest.ActuatorSmoke.cs                  the live-check group 執行器與戰後 (+ DevTest.JobsSmoke.cs, NEW).
+  DamageControl/Dispatch/Dispatch*.cs           §3.3: Refresh calls Publish; RefreshDuties remembers the hands, skips Release in board mode,
+                                                Apply = the board's grants + 派工比對; SyncLeases lets the claims go in board mode; Rank and
+                                                DutyObjective defer to an actuated objective; PublishOpen skips threat offers in board mode;
+                                                Reset resets the board part. Switch false (damage) -> identical paths (Actuated false, no runs).
+  DamageControl/Repairs/RepairRules.cs          Overhaul patch registration gone; RepairTargetPostfix keeps items another actuated run repairs
+                                                off the loop; DamageControlPriorityPostfix skips CWP-owned objectives and (Actuated) the ring.
+  Work/Priorities/PriorityRules.cs (+ .Patients.cs NEW)  CwpOwned skip before the profile lookup (M7 precondition), the
+                                                un-leased run's fixed priority after Executor.Adjust, Rank's per-sort LINQ removed (R19 35 -> 23).
+  Work/Scheduling/TaskSpawner*.cs               PurgeVanillaDelayed / FindExisting skip CwpOwned; FixLeaksValidPostfix through LeakDenied
+                                                (same order of tests; the reason string is new).
+  Logistics/Upkeep/Upkeep.Overhaul.cs, Teamwork/Assistance/Teamwork.TakeOver.cs   M5: vanilla RepairItem via Actuator.Run.
+  Combat/AmmoStock/*                            AmmoStock.Update skips Swap while BoardJobs.On (jobs=false: identical); ScrapCrate through
+                                                ItemLedger.Deconstruct; MergeAmmo through ItemLedger.Combine (R25 6 -> 4); M6.
+  Logistics/CombatGear/CombatGear.Plan.cs       Triggers: a Closed (cleared) vessel neither lingers nor triggers (checklist=false: identical).
+  Medical/FirstAid/Patients.Publish.cs (K1)     TreatOffer: watched small wounds are Support while PostBattle.RaisesCare (postbattlecare).
+  .cctor changes                                new static readonly fields (identifiers, dictionaries) of the same types.
+
+NEW (80 lines): Actuator.Watch, Dispatch.Board/Actuate, AmmoStock.Board, PostBattle, WreckSalvage(.Jobs), ObjectiveLabels,
+  PriorityRules.Patients, DevTest.JobsSmoke, FailMemory/Labels/BoardJobs members, Outcomes misses. All in K4 files.
+
+---------------------------------------------------------------- raw output ----------------------------------------------------------------
+GONE      AIObjectiveCrewRepair
+GONE      AIObjectiveCrewRepair::.ctor(Barotrauma.Character,Barotrauma.AIObjectiveManager,Barotrauma.Item,System.Single)
+GONE      AIObjectiveCrewRepair::Act(System.Single)
+GONE      AIObjectiveCrewRepair::AllowInAnySub{}
+GONE      AIObjectiveCrewRepair::CheckObjectiveState()
+GONE      AIObjectiveCrewRepair::finished
+GONE      AIObjectiveCrewRepair::get_AllowInAnySub()
+GONE      AIObjectiveCrewRepair::get_Identifier()
+GONE      AIObjectiveCrewRepair::GetPriority()
+GONE      AIObjectiveCrewRepair::Identifier{}
+GONE      AIObjectiveCrewRepair::priority
+GONE      AIObjectiveCrewRepair::repair
+GONE      AIObjectiveCrewRepair::Reset()
+GONE      AIObjectiveCrewRepair::set_Identifier(Barotrauma.Identifier)
+GONE      AIObjectiveCrewRepair::target
+GONE      AIObjectiveMergeAmmo::stow
+GONE      RepairRules::OverhaulPriorityPostfix(Barotrauma.AIObjective,System.Single&)
+GONE      RepairRules::OverhaulTarget(Barotrauma.AIObjectiveRepairItems,Barotrauma.Item)
+GONE      Upkeep::Release(Barotrauma.Character,Barotrauma.Item,System.Boolean)
+NEW       Actuator::.cctor()
+NEW       Actuator::AbortAfter
+NEW       Actuator::AbortMargin
+NEW       Actuator::Append(System.Text.StringBuilder,System.String,System.Int32[])
+NEW       Actuator::Begin(BoardLease,Barotrauma.Character,Barotrauma.AIObjectiveManager,Actuation,Barotrauma.AIObjective,System.String,System.String,System.Func`1<System.Single>)
+NEW       Actuator::byLease
+NEW       Actuator::byObjective
+NEW       Actuator::Cancel(Barotrauma.AIObjective,System.Boolean,System.String)
+NEW       Actuator::Count(System.String,System.Int32)
+NEW       Actuator::counts
+NEW       Actuator::DamageGroup
+NEW       Actuator::DoneCount
+NEW       Actuator::End(Actuator/ActRun,LeaseEnd,EndCause,System.String)
+NEW       Actuator::Ended(BoardLease,LeaseEnd,System.String)
+NEW       Actuator::FellBack
+NEW       Actuator::FellBackFor(WorkKind)
+NEW       Actuator::Finish(Actuator/ActRun,LeaseEnd,EndCause,System.String)
+NEW       Actuator::FixedPriority(Barotrauma.AIObjective,System.Single,System.Single&)
+NEW       Actuator::Forget(Actuator/ActRun)
+NEW       Actuator::get_Runs()
+NEW       Actuator::get_Watched()
+NEW       Actuator::GroupOf(WorkKind)
+NEW       Actuator::LetGo(Barotrauma.Character,Barotrauma.Item)
+NEW       Actuator::Miss(WorkKind,System.String)
+NEW       Actuator::misses
+NEW       Actuator::Monitors
+NEW       Actuator::NoteMedicalRisk(System.Double)
+NEW       Actuator::ObjectiveOf(Barotrauma.Character,WorkKind)
+NEW       Actuator::Of(BoardLease)
+NEW       Actuator::OrphanGrace
+NEW       Actuator::OtherCount
+NEW       Actuator::Outcome(EndCause)
+NEW       Actuator::Repairing(Barotrauma.Item,Barotrauma.Character)
+NEW       Actuator::Report()
+NEW       Actuator::ResetWatch()
+NEW       Actuator::RevokedCount
+NEW       Actuator::RiskCount
+NEW       Actuator::riskNoted
+NEW       Actuator::RiskWhy
+NEW       Actuator::RoundReset
+NEW       Actuator::Run(Barotrauma.Character,Actuation,System.Func`1<System.Single>,System.String,System.String)
+NEW       Actuator::runs
+NEW       Actuator::Runs{}
+NEW       Actuator::SayRetreat(Actuator/ActRun,System.String)
+NEW       Actuator::set_Watched(System.Int32)
+NEW       Actuator::Stalled(Actuator/ActRun,System.Double)
+NEW       Actuator::StalledCount
+NEW       Actuator::Started
+NEW       Actuator::Step(Actuator/ActRun,System.Double)
+NEW       Actuator::Stop(Actuator/ActRun,EndCause,System.String)
+NEW       Actuator::StrikesToFallBack
+NEW       Actuator::struck
+NEW       Actuator::TooDangerous(Actuator/ActRun,System.Double,System.String&)
+NEW       Actuator::UnreachableCount
+NEW       Actuator::Watched{}
+NEW       Actuator::watching
+NEW       Actuator/ActRun
+NEW       Actuator/ActRun::.ctor()
+NEW       Actuator/ActRun::Act
+NEW       Actuator/ActRun::Best
+NEW       Actuator/ActRun::BestAt
+NEW       Actuator/ActRun::Bot
+NEW       Actuator/ActRun::Cause
+NEW       Actuator/ActRun::Finishing
+NEW       Actuator/ActRun::Group
+NEW       Actuator/ActRun::Lease
+NEW       Actuator/ActRun::Manager
+NEW       Actuator/ActRun::Objective
+NEW       Actuator/ActRun::OnSiteAt
+NEW       Actuator/ActRun::Priority
+NEW       Actuator/ActRun::RiskSince
+NEW       Actuator/ActRun::StartedAt
+NEW       Actuator/ActRun::Stopped
+NEW       Actuator/ActRun::What
+NEW       AIObjectiveStockMove::get_RequireOneHandAvailable()
+NEW       AIObjectiveStockMove::RequireOneHandAvailable{}
+NEW       AmmoStock::ActSwap(BoardLease,AmmoStock/Kind,Barotrauma.Items.Components.ItemContainer)
+NEW       AmmoStock::AppraiseSwap(Barotrauma.Character,AmmoStock/Kind,Barotrauma.Items.Components.ItemContainer)
+NEW       AmmoStock::get_OnBoard()
+NEW       AmmoStock::LoadGroup
+SHAPE     AIObjectiveMergeAmmo::putBack
+            field Barotrauma.AIObjectiveContainItem Hidden
+            field AIObjectiveStockMove Hidden
+SHAPE     AIObjectiveStockMove
+            AnsiClass, NotPublic, AutoLayout, Sealed, BeforeFieldInit : Barotrauma.AIObjective 
+            AnsiClass, NotPublic, AutoLayout, Sealed, BeforeFieldInit : Barotrauma.AIObjectiveMoveItem 
+SHAPE     Dispatch::Apply(System.Collections.Generic.Dictionary`2<System.Object,Dispatch/Job>,System.Double)
+            method System.Void CompilerControlled, Hidden, Static, HideBySig (plan None, now None)
+            method System.Collections.Generic.Dictionary`2<System.Object,Dispatch/Job> CompilerControlled, Hidden, Static, HideBySig (plan None, now None)
+SHAPE     Executor::specs
+            field System.Collections.Generic.Dictionary`2<WorkKind,KindSpec> Hidden, Static, InitOnly
+            field System.Collections.Generic.Dictionary`2<WorkKind,System.Collections.Generic.List`1<KindSpec>> Hidden, Static, InitOnly
+CHANGED   Actuator::Owns(Barotrauma.AIObjective)
+            at 1: ldc.i4.0
+            now: ldarg.0
+CHANGED   Actuator::Register()
+            at 9: ldftn <>b__#() {locals ;nop;call System.Void Actuator::Reset();nop;call System.Void FailMemory::Reset();nop;ret;}
+            now: ldftn <>b__#() {locals ;nop;call System.Void Actuator::Reset();nop;call System.Void FailMemory::Reset();nop;call System.Void Labels::Reset();nop;call System.Void BoardJob…
+CHANGED   Actuator::Reset()
+            at 2: ret
+            now: ldsfld System.Collections.Generic.List`1<Actuator/ActRun> Actuator::runs
+CHANGED   Actuator::Start(BoardLease,Barotrauma.AIObjectiveManager)
+            at 0: locals 
+            now: locals WorkKind,KindSpec,Actuation,Barotrauma.AIObjective,Actuator/ActRun,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Exception,System.Boolean,Syst…
+CHANGED   Actuator::Watch(System.Double)
+            at 0: locals 
+            now: locals System.Boolean,System.Collections.Generic.List`1/Enumerator<Actuator/ActRun>,Actuator/ActRun,System.Boolean,System.Exception,System.Runtime.CompilerServices.Defaul…
+CHANGED   AIObjectiveMergeAmmo::Act(System.Single)
+            at 0: locals System.Boolean,<>c__DisplayClass#,Barotrauma.Character,Barotrauma.Character,System.Single,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolea…
+            now: locals <>c__DisplayClass#,System.Boolean,<>c__DisplayClass#,Barotrauma.Character,Barotrauma.Character,System.Single,System.Boolean,System.Boolean,System.Boolean,System.Bo…
+CHANGED   AIObjectiveMergeAmmo::Reset()
+            at 13: stfld Barotrauma.AIObjectiveContainItem AIObjectiveMergeAmmo::putBack
+            now: stfld AIObjectiveStockMove AIObjectiveMergeAmmo::putBack
+CHANGED   AIObjectiveStockMove::.ctor(Barotrauma.Character,Barotrauma.AIObjectiveManager,Barotrauma.Item,Barotrauma.Items.Components.ItemContainer)
+            at 0: locals Barotrauma.Identifier
+            now: locals 
+CHANGED   AIObjectiveStockMove::Reset()
+            at 3: call System.Void Barotrauma.AIObjective::Reset()
+            now: call System.Void Barotrauma.AIObjectiveMoveItem::Reset()
+CHANGED   AmmoStock::.cctor()
+            at 1: ldstr "ammobox"
+            now: newobj System.Void System.Collections.Generic.Dictionary`2<BoardLease,Barotrauma.Item>::.ctor()
+CHANGED   AmmoStock::Reset()
+            at 42: ret
+            now: call System.Void AmmoStock::ResetBoard()
+CHANGED   AmmoStock::ScrapCrate(Barotrauma.Submarine,System.Double)
+            at 101: ldftn <>b__#() {locals System.Boolean;nop;ldarg.0;ldfld Barotrauma.Items.Components.Deconstructor <>c__DisplayClass#::deconstructor;ldc.i4.1;ldarg.0;ldfld Barotrauma.Char…
+            now: ldftn <>b__#() {locals System.Boolean;nop;ldarg.0;ldfld Barotrauma.Items.Components.Deconstructor <>c__DisplayClass#::deconstructor;ldarg.0;ldfld Barotrauma.Character <>c…
+CHANGED   AmmoStock::Update(Barotrauma.Submarine,System.Collections.Generic.List`1<Gunnery/Gun>,System.Double)
+            at 19: br ->+178
+            now: br ->+182
+CHANGED   BoardJob::.ctor()
+            at 2: call System.Void System.Object::.ctor()
+            now: ldstr ""
+CHANGED   BoardJobs::Publish(BoardJob)
+            at 0: locals 
+            now: locals WorkKey,System.Boolean,System.Boolean,System.Boolean,System.Boolean
+CHANGED   BoardJobs::Spec()
+            at 0: locals 
+            now: locals KindSpec
+CHANGED   BoardKinds::Connect()
+            at 49: call KindSpec SubWatch::KeepSpec()
+            now: call KindSpec Dispatch::ActuatedSpec()
+CHANGED   CombatGear::Triggers(System.Double)
+            at 0: locals Barotrauma.Submarine,System.Boolean,System.Single,Barotrauma.Submarine,System.Single,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean,Sys…
+            now: locals Barotrauma.Submarine,System.Boolean,System.Single,Barotrauma.Submarine,System.Single,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean,Sys…
+CHANGED   DevTest::ActuatorSmoke()
+            at 0: locals 
+            now: locals System.Double,System.Collections.Generic.IEnumerator`1<Actuator/ActRun>,Actuator/ActRun,System.Boolean,System.Boolean,System.Runtime.CompilerServices.DefaultInterp…
+CHANGED   Dispatch::.cctor()
+            at 1: ldc.r8 -Infinity
+            now: ldstr "repairsystems"
+CHANGED   Dispatch::Apply(System.Collections.Generic.Dictionary`2<System.Object,Dispatch/Job>,System.Double)
+            at 0: locals <>c__DisplayClass#,System.Collections.Generic.List`1/Enumerator<Barotrauma.Character>,System.Func`2<Barotrauma.Character,System.Boolean>,Barotrauma.Character,Syste…
+            now: locals <>c__DisplayClass#,System.Collections.Generic.Dictionary`2<System.Object,Dispatch/Job>,System.Boolean,System.Collections.Generic.List`1/Enumerator<Barotrauma.Chara…
+CHANGED   Dispatch::DutyObjective(Barotrauma.AIObjectiveManager,Barotrauma.Character)
+            at 0: locals Dispatch/Duty,Barotrauma.Item,System.Boolean,Barotrauma.AIObjective,System.Collections.Generic.List`1/Enumerator<Barotrauma.AIObjective>,Barotrauma.AIObjective,Sys…
+            now: locals Dispatch/Duty,Barotrauma.Item,Barotrauma.AIObjective,System.Boolean,Barotrauma.AIObjective,System.Boolean,System.Collections.Generic.List`1/Enumerator<Barotrauma.A…
+CHANGED   Dispatch::PublishOpen()
+            at 9: br ->+223
+            now: br ->+227
+CHANGED   Dispatch::Rank(Barotrauma.AIObjective,Barotrauma.Character,System.Single)
+            at 0: locals Dispatch/Duty,Barotrauma.Item,System.Boolean,System.Single,System.Boolean,Barotrauma.AIObjectiveRepairItems,Barotrauma.AIObjective,Barotrauma.AIObjective,System.Bo…
+            now: locals Dispatch/Duty,Barotrauma.Item,System.Boolean,System.Single,System.Boolean,System.Boolean,Barotrauma.AIObjectiveRepairItems,Barotrauma.AIObjective,Barotrauma.AIObje…
+CHANGED   Dispatch::Refresh()
+            at 6: call System.Void Dispatch::PublishOpen()
+            now: call System.Void Dispatch::Publish()
+CHANGED   Dispatch::RefreshDuties()
+            at 0: locals <>c__DisplayClass#,System.Double,System.Int32,System.Collections.Generic.List`1<Dispatch/Job>,System.String,System.Collections.Generic.Dictionary`2<System.Object,D…
+            now: locals <>c__DisplayClass#,System.Double,System.Int32,System.Collections.Generic.List`1<Dispatch/Job>,System.String,System.Collections.Generic.Dictionary`2<System.Object,D…
+CHANGED   Dispatch::Reset()
+            at 33: ret
+            now: call System.Void Dispatch::ResetBoard()
+CHANGED   Dispatch::SyncLeases()
+            at 0: locals System.Boolean,System.Boolean,System.Boolean
+            now: locals System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean
+CHANGED   Executor::.cctor()
+            at 1: newobj System.Void System.Collections.Generic.Dictionary`2<WorkKind,KindSpec>::.ctor()
+            now: newobj System.Void System.Collections.Generic.Dictionary`2<WorkKind,System.Collections.Generic.List`1<KindSpec>>::.ctor()
+CHANGED   Executor::Define(KindSpec)
+            at 0: locals System.Boolean
+            now: locals System.Collections.Generic.List`1<KindSpec>,System.Boolean,System.Boolean,<>c__DisplayClass#,System.Boolean,System.Boolean
+CHANGED   Executor::Spec(WorkKind)
+            at 0: locals KindSpec,System.Boolean,KindSpec,System.Boolean
+            now: locals System.Collections.Generic.List`1<KindSpec>,KindSpec,System.Boolean,System.Int32,KindSpec,System.Boolean,KindSpec,System.Boolean,System.Boolean
+CHANGED   FailMemory::Blocked(Barotrauma.Character,WorkKey,System.Double)
+            at 0: locals 
+            now: locals System.String,System.Boolean,System.String
+CHANGED   FailMemory::Note(Barotrauma.Character,WorkKey,EndCause,System.Double,System.String)
+            at 0: locals 
+            now: locals System.Boolean,System.Single,System.ValueTuple`2<System.UInt16,WorkKey>,System.Boolean,System.Boolean,System.Boolean
+CHANGED   FailMemory::Reset()
+            at 2: ret
+            now: ldsfld System.Collections.Generic.Dictionary`2<System.ValueTuple`2<System.UInt16,WorkKey>,FailMemory/Entry> FailMemory::entries
+CHANGED   Labels::Original(Barotrauma.AIObjective)
+            at 0: locals 
+            now: locals Labels/Was
+CHANGED   Labels::Stamp(Barotrauma.AIObjectiveManager)
+            at 0: locals 
+            now: locals System.Collections.Generic.List`1<Barotrauma.AIObjective>,System.Boolean,System.Int32,Barotrauma.AIObjective,Barotrauma.Identifier,Barotrauma.Networking.NetworkMem…
+CHANGED   Outcomes::.cctor()
+            at 1: newobj System.Void System.Collections.Generic.Dictionary`2<System.String,System.Double>::.ctor()
+            now: newobj System.Void System.Collections.Generic.HashSet`1<Barotrauma.Hull>::.ctor()
+CHANGED   Outcomes::ActuatorReport()
+            at 0: locals 
+            now: locals <>c__DisplayClass#,System.String,System.Int32,System.Int32,System.Int32,System.Boolean,System.Boolean,System.Runtime.CompilerServices.DefaultInterpolatedStringHand…
+CHANGED   Patients::TreatOffer(Barotrauma.Character,WorkOffer&)
+            at 27: br ->+149
+            now: br ->+152
+CHANGED   PriorityRules::.cctor()
+            at 3: ret
+            now: newobj System.Void System.Collections.Generic.List`1<Barotrauma.Character>::.ctor()
+CHANGED   PriorityRules::CalculatePriorityPostfix(Barotrauma.AIObjective,System.Single&)
+            at 0: locals System.Int64,System.Single,System.Single,System.Single,System.Boolean,System.Boolean,System.Boolean
+            now: locals System.Int64,System.Single,System.Single,System.Single,System.Boolean,System.Boolean,System.Boolean,System.Single,System.Boolean
+CHANGED   PriorityRules::Rank(Barotrauma.AIObjective,System.Single&)
+            at 0: locals <>c__DisplayClass#,Barotrauma.AIObjectiveManager,System.Single,Barotrauma.AIObjectiveCombat,ManagedInfo,Profile,Barotrauma.AIObjectiveRescueAll,TaskEntry,Barotraum…
+            now: locals Barotrauma.AIObjectiveManager,Barotrauma.Character,System.Single,Barotrauma.AIObjectiveCombat,ManagedInfo,Profile,Barotrauma.AIObjectiveRescueAll,TaskEntry,Barotra…
+CHANGED   PriorityRules::Reset()
+            at 1: ldsfld System.Collections.Generic.Dictionary`2<Barotrauma.Character,System.ValueTuple`2<System.Double,System.Double>> PriorityRules::outsideRetreat
+            now: nop
+CHANGED   RepairRules::DamageControlPriorityPostfix(Barotrauma.AIObjective,System.Single&)
+            at 0: locals Barotrauma.AIObjectiveFixLeak,System.Boolean,Barotrauma.AIObjectiveManager,Barotrauma.Character,System.Boolean,System.Single,System.Single,System.Boolean,System.Bo…
+            now: locals Barotrauma.AIObjectiveFixLeak,System.Boolean,Barotrauma.AIObjectiveManager,Barotrauma.Character,System.Boolean,System.Single,System.Single,System.Boolean,System.Bo…
+CHANGED   RepairRules::Register()
+            at 9: ldftn <>b__#(Patcher) {locals ;nop;ldarg.1;ldtoken Barotrauma.AIObjectiveRepairItems;call System.Type System.Type::GetTypeFromHandle(System.RuntimeTypeHandle);ldstr "GetT…
+            now: ldftn <>b__#(Patcher) {locals ;nop;ldarg.1;ldtoken Barotrauma.AIObjectiveRepairItems;call System.Type System.Type::GetTypeFromHandle(System.RuntimeTypeHandle);ldstr "GetT…
+CHANGED   RepairRules::RepairTargetPostfix(Barotrauma.AIObjectiveRepairItems,Barotrauma.Item,System.Boolean&)
+            at 0: locals Barotrauma.AIObjectiveManager,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Exception
+            now: locals Barotrauma.AIObjectiveManager,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Exception
+CHANGED   TaskSpawner::FindExisting(Barotrauma.AIObjectiveManager,TaskEntry)
+            at 0: locals Barotrauma.AIObjective,System.Boolean,Barotrauma.AIObjective,System.Boolean
+            now: locals <>c__DisplayClass#,Barotrauma.AIObjective,System.Boolean,Barotrauma.AIObjective,System.Boolean
+CHANGED   TaskSpawner::FixLeaksValidPostfix(Barotrauma.Gap,Barotrauma.Character,System.Boolean&)
+            at 4: brfalse.s ->+38
+            now: brfalse.s ->+9
+CHANGED   TaskSpawner::PurgeVanillaDelayed(Barotrauma.AIObjectiveManager)
+            at 8: br.s ->+28
+            now: br.s ->+34
+CHANGED   Teamwork::.cctor()
+            at 44: ret
+            now: ldstr "repairsystems"
+CHANGED   Teamwork::ScanTakeOver(Barotrauma.Submarine,System.Double)
+            at 0: locals System.Collections.Generic.IEnumerator`1<Barotrauma.Item>,<>c__DisplayClass#,System.Collections.Generic.List`1/Enumerator<Barotrauma.Items.Components.Repairable>,<…
+            now: locals System.Collections.Generic.IEnumerator`1<Barotrauma.Item>,<>c__DisplayClass#,System.Collections.Generic.List`1/Enumerator<Barotrauma.Items.Components.Repairable>,<…
+CHANGED   Upkeep::.cctor()
+            at 3: newobj System.Void System.Collections.Generic.Dictionary`2<Barotrauma.Character,Upkeep/Job>::.ctor()
+            now: ldstr "repairsystems"
+CHANGED   Upkeep::Assign(Barotrauma.Character,Barotrauma.Item,System.Double)
+            at 0: locals <>c__DisplayClass#,System.Boolean,System.Boolean,System.Collections.Generic.List`1/Enumerator<Barotrauma.AIObjectiveRepairItems>,Barotrauma.AIObjectiveRepairItems,…
+            now: locals <>c__DisplayClass#,System.Boolean,System.Boolean,System.Runtime.CompilerServices.DefaultInterpolatedStringHandler
+CHANGED   Upkeep::FollowOverhaul(Barotrauma.Character,Upkeep/Job,System.Double)
+            at 0: locals Barotrauma.Item,System.Single,Barotrauma.AIObjectiveManager,System.Boolean,System.String,System.Boolean,System.Boolean,System.Runtime.CompilerServices.DefaultInter…
+            now: locals Barotrauma.Item,System.Single,Barotrauma.AIObjectiveManager,System.Boolean,System.String,System.Boolean,System.Boolean,System.Runtime.CompilerServices.DefaultInter…
+CHANGED   Upkeep::ProbeOverhaul(Barotrauma.Character,Barotrauma.Item)
+            at 0: locals <>c__DisplayClass#,Barotrauma.AIObjectiveManager,System.Collections.Generic.List`1<Barotrauma.AIObjectiveRepairItems>,System.Boolean,System.Boolean,Upkeep/Job,Syst…
+            now: locals <>c__DisplayClass#,Barotrauma.AIObjectiveManager,System.Collections.Generic.List`1<Barotrauma.AIObjectiveRepairItems>,System.Boolean,System.Boolean,System.Boolean,…
+CHANGED   Upkeep::ProbeRelease(Barotrauma.Character,Barotrauma.Item)
+            at 0: locals <>c__DisplayClass#,Barotrauma.AIObjectiveManager,System.Collections.Generic.List`1<Barotrauma.AIObjectiveRepairItems>,System.Boolean,System.Boolean,System.Boolean,…
+            now: locals Barotrauma.AIObjectiveManager,System.Boolean,System.Boolean,System.ValueTuple`2<System.Boolean,System.Boolean>,System.Collections.Generic.IEnumerator`1<Barotrauma.…
+CHANGED   Upkeep::StopOverhaul(System.String)
+            at 8: brfalse ->+56
+            now: brfalse ->+54
+CHANGED   WorkBoard::Apply(Barotrauma.AIObjectiveManager,Barotrauma.Character)
+            at 7: ldsfld System.Collections.Generic.List`1<WorkBoard/Pending> WorkBoard::queue
+            now: ldarg.0
+COMPARE methods=9467/9630 same=9398 (initializers reordered 0) members=20743/21063 differences=420 (gone 19, new 339, shape 4, changed 58)

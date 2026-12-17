@@ -8,11 +8,17 @@ namespace CrewWorkPriorities
     /// Fetches one specific item and puts it into a container (a turret loader, a shelf, the deconstructor), or with
     /// no container wherever vanilla cleanup would; <see cref="RemoveExisting"/> picks the spent box it replaces and
     /// <see cref="Then"/> runs once the item is in (starting the deconstructor).
+    /// 2.22.2 (K4, SPEC M6): a vanilla AIObjectiveMoveItem by type (vanilla's item and container are the base's), so the crew
+    /// list, CwpOwned and every "is it moving an item" test see what it is. Its own Act stays: vanilla's MoveItem Act
+    /// (Ref R17: AIObjectiveMoveItem.cs) never sets RemoveEmpty, MustBeSpecificItem or AllowStealing=false, and drops the
+    /// item on a failed contain (DropIfFails), so reusing it would not be behaviour-equal (SPEC M6 "switch: none").
     /// </summary>
-    internal sealed class AIObjectiveStockMove : AIObjective
+    internal sealed class AIObjectiveStockMove : AIObjectiveMoveItem
     {
         public override Identifier Identifier { get; set; } = "cwp stock move".ToIdentifier();
         public override bool AllowAutomaticItemUnequipping => false;
+        /// <summary>As before M6 (vanilla's MoveItem asks for one free hand in IsAllowed; this objective never did).</summary>
+        public override bool RequireOneHandAvailable => false;
 
         public readonly Item Item;
         public readonly ItemContainer To;
@@ -26,9 +32,10 @@ namespace CrewWorkPriorities
         private AIObjectiveGoTo goTo;
 
         public AIObjectiveStockMove(Character character, AIObjectiveManager objectiveManager, Item item, ItemContainer to)
-            : base(character, objectiveManager, 1f)
+            : base(character, item, objectiveManager, null, to, 1f)
         {
             AbandonWhenCannotCompleteSubObjectives = false;
+            DropIfFails = false;
             Item = item;
             To = to;
         }

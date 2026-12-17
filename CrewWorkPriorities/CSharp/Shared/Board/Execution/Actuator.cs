@@ -1,35 +1,301 @@
-// contract 2.22.2 C0 (SPEC-2.22.2.md §2.7, ADDENDUM §4.7). Owner after fan-out: K4 (writes the bodies). The signatures are
-// frozen; WorkBoard.Apply (K2) calls Start, Wiring (integrator) calls Watch once a second after the board's tick.
+// 2.22.2 K4 (SPEC-2.22.2.md §2.7, ADDENDUM §4.7). The contract (Start, Watch, Owns, Register, Reset) is C0's; the bodies, the
+// un-leased run (Run: M5's overhaul and skill take-over) and the stop are K4's. The watch is in Actuator.Watch.cs.
 using Barotrauma;
+using System;
+using System.Collections.Generic;
 
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// The executor's actuator (SPEC-2.22.2 §2.7): starts a granted lease's objective from its kind's <see cref="Actuation"/>,
-    /// watches it once a second (done, unreachable, stalled, revoked, the risk abort of §4.7) and ends the lease with a cause.
-    /// C0 stubs: nothing is actuated, so every kind keeps its OnGrant path.
+    /// The executor's actuator (SPEC-2.22.2 §2.7): starts a granted lease's objective from its kind's <see cref="Actuation"/>
+    /// (vanilla's objective first), labels it, binds it to the lease, watches it once a second (Actuator.Watch.cs) and ends
+    /// the lease with a cause; when the lease ends (whoever ends it) the objective is stopped and removed at the safe point
+    /// and the failure memory remembers the cause (Cooldowns). An un-leased run (<see cref="Run"/>) is the same objective with
+    /// a fixed priority and no lease (the overhaul, the skill take-over). Board layer: names no feature.
     /// </summary>
-    internal static class Actuator
+    internal static partial class Actuator
     {
+        /// <summary>A kind whose Make failed (threw or gave nothing) this many times in a row falls back to its old path for the round.</summary>
+        public const int StrikesToFallBack = 3;
+
+        /// <summary>One objective the actuator runs.</summary>
+        internal sealed class ActRun
+        {
+            /// <summary>The lease it carries out (null: an un-leased run).</summary>
+            public BoardLease Lease;
+            /// <summary>The bot.</summary>
+            public Character Bot;
+            /// <summary>The bot's objective manager.</summary>
+            public AIObjectiveManager Manager;
+            /// <summary>How it is carried out.</summary>
+            public Actuation Act;
+            /// <summary>The objective (vanilla's, or CWP's).</summary>
+            public AIObjective Objective;
+            /// <summary>The report's group ("損管", "工作", "整修"…).</summary>
+            public string Group;
+            /// <summary>What it is, for the lines.</summary>
+            public string What;
+            /// <summary>An un-leased run's priority (null: the lease's band through Executor.Adjust).</summary>
+            public Func<float> Priority;
+            /// <summary>When it started.</summary>
+            public double StartedAt;
+            /// <summary>Since when the bot has been working on site (NaN: not on site).</summary>
+            public double OnSiteAt = double.NaN;
+            /// <summary>The best progress measured (NaN: none yet).</summary>
+            public float Best = float.NaN;
+            /// <summary>When the progress last improved by the actuation's MinStep.</summary>
+            public double BestAt;
+            /// <summary>Since when the risk has been above its abort line (NaN: it isn't).</summary>
+            public double RiskSince = double.NaN;
+            /// <summary>Stopped (forgotten at the next watch).</summary>
+            public bool Stopped;
+            /// <summary>How it ended (for the report).</summary>
+            public EndCause Cause;
+            /// <summary>An un-leased run its owner let go while in hand: it finishes, and stops once it isn't current any more.</summary>
+            public bool Finishing;
+        }
+
+        /// <summary>The runs under way (and the stopped ones until the next watch).</summary>
+        private static readonly List<ActRun> runs = new List<ActRun>();
+        /// <summary>The runs by their objective.</summary>
+        private static readonly Dictionary<AIObjective, ActRun> byObjective = new Dictionary<AIObjective, ActRun>();
+        /// <summary>The runs by their lease.</summary>
+        private static readonly Dictionary<BoardLease, ActRun> byLease = new Dictionary<BoardLease, ActRun>();
+        /// <summary>Make failures in a row per kind.</summary>
+        private static readonly Dictionary<WorkKind, int> misses = new Dictionary<WorkKind, int>();
+        /// <summary>Kinds whose Act is off for the round (fallen back to the old path).</summary>
+        private static readonly HashSet<WorkKind> struck = new HashSet<WorkKind>();
+
         /// <summary>
-        /// Starts the lease's actuation when its kind has an Act and Act gives one; true: started (the kind's OnGrant is not
-        /// run). C0 stub: never.
+        /// Starts the lease's actuation when its kind has an Act and Act gives one (called from the kind's wrapped OnGrant at the
+        /// safe point, Executor.Define); true: started, the kind's own OnGrant is not run. False: no Act now (the kind's old path),
+        /// or Make failed (the third failure in a row turns the kind's Act off for the round, SPEC §2.7 fallback).
         /// </summary>
-        public static bool Start(BoardLease lease, AIObjectiveManager manager) => false;
+        public static bool Start(BoardLease lease, AIObjectiveManager manager)
+        {
+            if (lease == null || !lease.Live || lease.Bot == null || manager == null) { return false; }
+            var kind = lease.Kind;
+            var spec = Executor.Spec(kind);
+            if (spec.Act == null || struck.Contains(kind)) { return false; }
+            Actuation act;
+            AIObjective objective;
+            try
+            {
+                act = spec.Act(lease);
+                if (act == null) { return false; }
+                objective = act.Make?.Invoke(lease, manager);
+            }
+            catch (Exception e)
+            {
+                Miss(kind, e.Message);
+                return false;
+            }
+            if (objective == null)
+            {
+                Miss(kind, "Make 沒有給目標");
+                return false;
+            }
+            misses.Remove(kind);
+            var run = Begin(lease, lease.Bot, manager, act, objective, kind == WorkKind.Job ? BoardJobs.GroupOf(lease) : GroupOf(kind), lease.Label, null);
+            if (run == null) { return false; }
+            Executor.Bind(lease, objective);
+            WorkBoard.Rerank(lease.Bot);
+            return true;
+        }
 
-        /// <summary>Once a second: classifies each actuated lease's state and ends the finished, stuck or too dangerous ones. C0 stub: none.</summary>
-        public static void Watch(double now) { }
+        /// <summary>
+        /// An un-leased run (M5: the overhaul, the skill take-over): the actuation's objective with a fixed priority, the same
+        /// labels and watch, no lease and no failure memory. Its callbacks get a null lease. Null: nothing was started.
+        /// </summary>
+        public static AIObjective Run(Character bot, Actuation act, Func<float> priority, string group, string what)
+        {
+            var manager = (bot?.AIController as HumanAIController)?.ObjectiveManager;
+            if (manager == null || act?.Make == null) { return null; }
+            AIObjective objective;
+            try { objective = act.Make(null, manager); }
+            catch (Exception e)
+            {
+                Log.Problem(LogArea.Board, $"[CWP 執行器] {group}：{bot.Name} 的 {what} 建不起來（{e.Message}）");
+                return null;
+            }
+            if (objective == null) { return null; }
+            var run = Begin(null, bot, manager, act, objective, group, what, priority);
+            if (run == null) { return null; }
+            WorkBoard.Rerank(bot);
+            return objective;
+        }
 
-        /// <summary>The objective is one the actuator started (for Executor.CwpOwned). C0 stub: none.</summary>
-        public static bool Owns(AIObjective objective) => false;
+        /// <summary>The objective is one the actuator runs (for Executor.CwpOwned).</summary>
+        public static bool Owns(AIObjective objective) => objective != null && byObjective.Count > 0 && byObjective.ContainsKey(objective);
 
-        /// <summary>The module: the round reset of the actuator and the failure memory.</summary>
+        /// <summary>The live run of a lease (null: it isn't actuated).</summary>
+        internal static ActRun Of(BoardLease lease) => lease != null && byLease.TryGetValue(lease, out var run) && !run.Stopped ? run : null;
+
+        /// <summary>The bot's actuated objective of a leased kind (null: none): Dispatch's presence and duty objective.</summary>
+        internal static AIObjective ObjectiveOf(Character bot, WorkKind kind)
+        {
+            foreach (var run in runs)
+            {
+                if (!run.Stopped && run.Bot == bot && run.Lease != null && run.Lease.Kind == kind) { return run.Objective; }
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// Another bot's run is repairing <paramref name="item"/> (an actuated repair duty, the overhaul, a take-over): vanilla's
+        /// repair loops don't see a top-level repair (AIObjectiveRepairItems.IsItemRepairedByAnother, ds 89693, looks only at
+        /// the loops' own sub-objectives), so RepairRules keeps the device off the others' loops instead.
+        /// </summary>
+        internal static bool Repairing(Item item, Character except)
+        {
+            if (item == null || byObjective.Count == 0) { return false; }
+            foreach (var run in runs)
+            {
+                if (!run.Stopped && run.Bot != except && run.Objective is AIObjectiveRepairItem r && r.Item == item) { return true; }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// An un-leased run's priority (PriorityRules, after the 2.20.7 rules and the executor): true with the run's fixed value
+        /// while vanilla's own value is above 0 (a value vanilla set to 0, e.g. someone else repairing it, stays 0).
+        /// </summary>
+        internal static bool FixedPriority(AIObjective objective, float vanilla, out float priority)
+        {
+            priority = vanilla;
+            if (vanilla <= 0f || byObjective.Count == 0 || !byObjective.TryGetValue(objective, out var run) || run.Priority == null || run.Stopped) { return false; }
+            priority = run.Priority();
+            return !float.IsNaN(priority);
+        }
+
+        /// <summary>
+        /// Stops an un-leased run now (its owner let it go). <paramref name="stopHands"/> false leaves one the bot is working at
+        /// on site to finish (the watch ends it when it completes). A leased run is stopped by its lease's end.
+        /// </summary>
+        internal static void Cancel(AIObjective objective, bool stopHands, string why)
+        {
+            if (objective == null || !byObjective.TryGetValue(objective, out var run) || run.Lease != null || run.Stopped) { return; }
+            if (!stopHands && Executor.InCurrent(run.Bot, objective) && objective.CurrentSubObjective is not AIObjectiveGoTo)
+            {
+                run.Finishing = true;
+                return;
+            }
+            Stop(run, EndCause.Handed, why);
+        }
+
+        /// <summary>
+        /// The kind's lease ended (the wrapped OnEnd, at the safe point; whoever ended it): the run stops, its objective is
+        /// removed, and the failure memory remembers the cause (Cooldowns).
+        /// </summary>
+        internal static void Ended(BoardLease lease, LeaseEnd end, string why)
+        {
+            if (lease == null || !byLease.TryGetValue(lease, out var run) || run.Stopped) { return; }
+            var cause = lease.EndCause;
+            Stop(run, cause, why);
+            if (lease.Bot != null) { FailMemory.Note(lease.Bot, lease.Key, cause, Timing.TotalTime, why); }
+        }
+
+        /// <summary>Labels the objective, adds it to the bot's list and records the run (null: vanilla didn't keep it).</summary>
+        private static ActRun Begin(BoardLease lease, Character bot, AIObjectiveManager manager, Actuation act, AIObjective objective, string group, string what,
+            Func<float> priority)
+        {
+            Labels.Apply(objective, act.Label, act.Option);
+            if (!manager.Objectives.Contains(objective)) { manager.AddObjective(objective); }
+            if (!manager.Objectives.Contains(objective)) { return null; }
+            // Vanilla keeps one objective per type for most types (AIObjectiveManager.AddObjective, ds 87264): one this replaced has stopped.
+            foreach (var other in runs)
+            {
+                if (!other.Stopped && other.Bot == bot && other.Objective != objective && other.Objective.GetType() == objective.GetType() &&
+                    !manager.Objectives.Contains(other.Objective))
+                {
+                    other.Stopped = true;
+                    other.Cause = EndCause.Outranked;
+                }
+            }
+            double now = Timing.TotalTime;
+            var run = new ActRun
+            {
+                Lease = lease, Bot = bot, Manager = manager, Act = act, Objective = objective, Group = group, What = what, Priority = priority,
+                StartedAt = now, BestAt = now,
+            };
+            runs.Add(run);
+            byObjective[objective] = run;
+            if (lease != null) { byLease[lease] = run; }
+            Count(group, Started);
+            return run;
+        }
+
+        /// <summary>Stops a run: its cleanup (the repair or weld in hand let go), the objective out of the bot's list.</summary>
+        private static void Stop(ActRun run, EndCause cause, string why)
+        {
+            if (run.Stopped) { return; }
+            run.Stopped = true;
+            run.Cause = cause;
+            var o = run.Objective;
+            try { run.Act.OnStop?.Invoke(run.Lease, o); }
+            catch (Exception e) { Log.Problem(LogArea.Board, $"[CWP 執行器] {run.Group}：{run.What} 收尾出錯（{e.Message}）"); }
+            if (o != null && !o.IsCompleted && run.Manager != null && run.Manager.Objectives.Contains(o))
+            {
+                o.Abandon = true;
+                run.Manager.Objectives.Remove(o);
+                WorkBoard.Rerank(run.Bot);
+            }
+            Count(run.Group, Outcome(cause));
+            if (cause is not (EndCause.Done or EndCause.Handed or EndCause.Unknown))
+            {
+                Journal.Note(Journal.Board, $"執行器：{run.Bot?.Name} 的 {run.What} 停下（{EndCauses.Words(cause)}{(string.IsNullOrEmpty(why) ? "" : $"：{why}")}）");
+            }
+        }
+
+        /// <summary>A Make failure for a kind; the third in a row turns its Act off for the round.</summary>
+        private static void Miss(WorkKind kind, string why)
+        {
+            misses.TryGetValue(kind, out int n);
+            misses[kind] = ++n;
+            if (n < StrikesToFallBack || !struck.Add(kind)) { return; }
+            Count(GroupOf(kind), FellBack);
+            Log.Problem(LogArea.Board, $"[CWP 執行器] {WorkKinds.Label(kind)} 退回舊路徑（連續 {n} 次建不起原版目標：{why}）");
+            Journal.Note(Journal.Board, $"執行器：{WorkKinds.Label(kind)} 退回舊路徑（{why}）", always: true);
+        }
+
+        /// <summary>
+        /// A repair in hand let go (an actuation's OnStop): each of the item's repairables the bot is fixing stops
+        /// (Repairable.StopRepairing, as vanilla's own abandon does, ds 89186), and the item is deselected.
+        /// </summary>
+        internal static void LetGo(Character bot, Item item)
+        {
+            if (bot == null || item == null) { return; }
+            foreach (var r in item.Repairables)
+            {
+                if (r.CurrentFixer == bot) { r.StopRepairing(bot); }
+            }
+            if (bot.SelectedItem == item) { bot.SelectedItem = null; }
+        }
+
+        /// <summary>The kind's Act is off for the round (it fell back).</summary>
+        internal static bool FellBackFor(WorkKind kind) => struck.Contains(kind);
+
+        /// <summary>The report's group of a leased kind.</summary>
+        private static string GroupOf(WorkKind kind) => kind == WorkKind.DamageDuty ? DamageGroup : WorkKinds.Label(kind);
+
+        /// <summary>The module: the round reset of the actuator, the failure memory and the board's jobs.</summary>
         internal static Module Register() => new Module("執行器")
         {
-            Reset = () => { Reset(); FailMemory.Reset(); },
+            Reset = () => { Reset(); FailMemory.Reset(); Labels.Reset(); BoardJobs.Reset(); RoundReset?.Invoke(); },
         };
 
-        /// <summary>Round start: forgets every run. C0 stub: nothing to forget.</summary>
-        public static void Reset() { }
+        /// <summary>The features' round resets that ride on this module (App connects them: the checklist, salvage, the misses).</summary>
+        internal static Action RoundReset;
+
+        /// <summary>Round start: forgets every run, the strikes and the counts.</summary>
+        public static void Reset()
+        {
+            runs.Clear();
+            byObjective.Clear();
+            byLease.Clear();
+            misses.Clear();
+            struck.Clear();
+            ResetWatch();
+        }
     }
 }

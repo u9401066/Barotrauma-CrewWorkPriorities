@@ -28,6 +28,18 @@ namespace CrewWorkPriorities
             Executor.Define(Minds.CoverSpec());
             Executor.Define(ClaimSpec(WorkKind.FireTeam));
             Executor.Define(ClaimSpec(WorkKind.DamageDuty));
+            // 2.22.2 (K4): the damage duties through the actuator (SPEC M5, <ActuatorFixes damage>) and onto the board
+            // (ADDENDUM §3.3, <BoardFixes damageboard>); each asked before the claim spec, which stays when both are off.
+            Executor.Define(Dispatch.ActuatedSpec());
+            Executor.Define(Dispatch.BoardSpec());
+            // 2.22.2 (K4, ADDENDUM §3.4): the generic board job and its sources (the ammo pilot, the post-battle checklist, salvage).
+            Executor.Define(BoardJobs.Spec());
+            BoardJobs.Sources = Jobs;
+            Actuator.Monitors = Monitors;
+            Actuator.RoundReset = RoundReset;
+            // 2.22.2 (K4, SPEC §2.7): what CWP's own objectives are, and the order each shows on the client's crew list.
+            Executor.Owned = o => Managed.TryGet(o, out _);
+            Labels.For = ObjectiveLabels.For;
             // 2.22.1 母港自主: the sub watch and the home jobs (Deliver: the players' requests; Restock: the stock targets and the station).
             Executor.Define(SubWatch.KeepSpec());
             Executor.Define(HomeJobs.Spec(WorkKind.Deliver));
@@ -36,6 +48,28 @@ namespace CrewWorkPriorities
             Minds.Boss = () => Gunnery.Boss;
             BoardConsole.Check = DevTest.LiveCheck;
             BoardConsole.Legacy = Legacy;
+        }
+
+        /// <summary>The board jobs' sources, once a second (BoardJobs.Tick): the ammo pilot, the post-battle checklist, wreck salvage.</summary>
+        private static void Jobs(double now)
+        {
+            AmmoStock.PublishJobs(now);
+            WreckSalvage.Publish(now);
+        }
+
+        /// <summary>The actuator's once-a-second monitors (App: they read the features): the post-battle checklist and the misses.</summary>
+        private static void Monitors(double now)
+        {
+            PostBattle.Tick(now);
+            Outcomes.WatchMisses(now);
+        }
+
+        /// <summary>The round resets that ride on the actuator's module.</summary>
+        private static void RoundReset()
+        {
+            PostBattle.Reset();
+            WreckSalvage.Reset();
+            Outcomes.ResetMisses();
         }
 
         /// <summary>

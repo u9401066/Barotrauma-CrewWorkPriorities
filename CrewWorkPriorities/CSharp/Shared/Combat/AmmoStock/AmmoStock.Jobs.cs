@@ -277,7 +277,8 @@ namespace CrewWorkPriorities
             {
                 Then = () =>
                 {
-                    deconstructor.SetActive(true, bot, createNetworkEvent: true);
+                    // 2.22.2 (K4, ADDENDUM §11.3): through the item-removal ledger (it starts the machine for the bot as vanilla does).
+                    ItemLedger.Deconstruct(deconstructor, bot, $"彈藥：拆掉空的 {crate.Name}");
                     return deconstructor.IsActive;
                 }
             };

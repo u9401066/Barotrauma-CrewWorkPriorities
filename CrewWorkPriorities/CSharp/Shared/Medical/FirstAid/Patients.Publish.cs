@@ -56,7 +56,8 @@ namespace CrewWorkPriorities
             if (kind == PatientKind.None || care < CareLevel.Air || (care == CareLevel.Air && !AirLife(p)) || Triage.Held(p)) { return false; }
             if (!Hurt(p, null) || !Awareness.Known(Awareness.Kind.Patient, p)) { return false; }
             bool life = LifeAtStake(p);
-            var cls = life ? WorkClass.Life : Watch.WatchOnly(p) && !Triage.Serious(p) ? WorkClass.Upkeep : WorkClass.Support;
+            // 2.22.2 (K4, ADDENDUM §21.6 postbattlecare): after a battle a watched small wound is a Support task (the checklist's "treat everyone").
+            var cls = life ? WorkClass.Life : Watch.WatchOnly(p) && !Triage.Serious(p) && !PostBattle.RaisesCare(p) ? WorkClass.Upkeep : WorkClass.Support;
             var outlook = Triage.Of(p);
             double clock = !double.IsInfinity(outlook.Death) ? outlook.Death : outlook.Unconscious;
             float value = (cls == WorkClass.Life ? 400f : cls == WorkClass.Support ? 40f : 10f) * (MissionCritical(p) ? 2f : 1f);

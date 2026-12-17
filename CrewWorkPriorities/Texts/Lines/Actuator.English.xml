@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.2 K4 bot lines (the actuator). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="English" nowhitespace="false">
+  <!-- The risk abort (ADDENDUM §4.7): the room and the hazard that rose. -->
+  <cwpline.actuator.risk.retreat>[room] is too dangerous ([term]), I'm getting out!</cwpline.actuator.risk.retreat>
+</infotexts>

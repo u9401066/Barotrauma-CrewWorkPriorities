@@ -225,5 +225,16 @@ namespace CrewWorkPriorities
             RestoreStep.Rc => "R-c：平時的衣服穿回空的格子",
             _ => "—"
         };
+
+        /// <summary>2.22.2 (K4, ADDENDUM §23.1): the checklist's "歸還護甲 e": battle armour on or displaced, still to go back.</summary>
+        internal static int Pending()
+        {
+            int n = 0;
+            foreach (var r in records.Values)
+            {
+                if (r.State is GearState.Worn or GearState.Displaced or GearState.RestoreDue or GearState.Restoring or GearState.Returning) { n++; }
+            }
+            return n;
+        }
     }
 }
