@@ -14,7 +14,7 @@ now spend it on what the next trip and your own work need: the sub's stock, the 
 bringing you materials when you ask in chat. Work is ranked by value on the work board like all 2.21+ work; when
 nothing is left they say so once and rest. **Players always win**: a bot never takes what you hold, what is in a
 container or machine you have open, or what you (or a machine you ran) put down or made in the last two minutes. This
-version comes before the pressure evacuation planned in the 2.22 design, which moves to 2.22.2.
+version comes before the pressure evacuation planned in the 2.22 design, which moves to 2.22.3.
 
 Every behaviour has its own switch in `<HomeFixes>` (true = new, false = 2.22.0), all on by default, and
 **`cwp_board legacy` still puts the whole round back to 2.20.7**.
@@ -132,7 +132,7 @@ summary departure>`, with the numbers `settle` (20 s), `busyabove` (30), `jobpri
   and a delivery that never finds its output is dropped after 10 minutes with a line.
 - Vanilla's own fetches (oxygen for a suit, the reactor's fuel, extinguishers) still don't ask the take gate, so they may
   take an oxygen tank you just put away; I12 doesn't report those.
-- Pressure evacuation and loads starved of power for other reasons than the reactor move to 2.22.2.
+- Pressure evacuation and loads starved of power for other reasons than the reactor move to 2.22.3.
 
 ## [2.22.0.2] - 2026-12-17
 
