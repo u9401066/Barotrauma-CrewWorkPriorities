@@ -121,6 +121,13 @@ namespace CrewWorkPriorities
             /// <summary>Game seconds of the rule's last reading of the charge (NaN: none; the self-check's (a) asks only about a charge the publisher read).</summary>
             internal static double SeenAt(Character charge) => charge != null && notes.TryGetValue(charge.ID, out var note) ? note.At : double.NaN;
 
+            /// <summary>
+            /// The rule wanted someone out for this charge at its last reading, at most 2 s ago (2.22.6 recheck 6, rescue-2: the
+            /// outside rescue's self-check (b) asks for cover only where the water party answers; false while it is not live).
+            /// </summary>
+            internal static bool Needs(Character charge) =>
+                charge != null && notes.TryGetValue(charge.ID, out var note) && note.Need && Timing.TotalTime - note.At <= 2.0;
+
             /// <summary>One disagreement of the old HelpRule with the board (Escort.ShadowHelp).</summary>
             internal static void NoteDiff() => Diff++;
 

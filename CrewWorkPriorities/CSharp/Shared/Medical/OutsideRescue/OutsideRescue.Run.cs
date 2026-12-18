@@ -204,14 +204,16 @@ namespace CrewWorkPriorities
         /// D10); the next run's give-up is quiet while the same wait lasts (rescue-8, A62). 2.22.6 recheck 4 (r4a-3): the hold
         /// is never under the abort gap (the objective lets go at 8 m whatever the hold, so a nearer hold only flipped Going and
         /// Waiting), so a patient bleeding out shortens the wait to 8 m at most; (r4a-1) a hostile at the place a Threat let the
-        /// rescuer go holds the run too.
+        /// rescuer go holds the run too. Recheck 6 (rescue-3): both holds are at least <see cref="HoldFloor"/> (11 m, a band past
+        /// the abort gap; a bleeding patient's wait is shortened to that), so a hostile circling at 8 m doesn't clear, grant and
+        /// abort the run over and over.
         /// </summary>
         private static void Wait(Run run, double now)
         {
             var patient = run.Patient;
             bool bleeding = BleedingOut(patient);
-            float hold = Math.Max(WaitHold(bleeding), AIObjectiveOutsideRescue.AbortGap);
-            bool hostile = Hostile(run, hold, out var enemy, out float gap, out bool spot);
+            float hold = Math.Max(WaitHold(bleeding), HoldFloor);
+            bool hostile = Hostile(run, hold, HoldFloor, out var enemy, out float gap, out bool spot);
             // Recheck 5 (r5a-2): the place a Threat let go holds only while a hostile is still there.
             if (run.ThreatAt != null && !spot && (!hostile || !SpotHostile(run))) { ClearSpot(run); }
             run.SpotOnly = spot;
@@ -238,7 +240,8 @@ namespace CrewWorkPriorities
             }
             else { run.Enemy = null; }
             // Recheck 5 (r5a-1): self-check (b) asks for the water party's cover around the patient; a spot hold isn't one.
-            if (!hostile || spot) { run.Uncovered = double.NaN; }
+            // Recheck 6 (rescue-2): nor a hostile the water party's rule reads no need for (it will send nobody).
+            if (!hostile || spot || !Boarding.Water.Needs(patient)) { run.Uncovered = double.NaN; }
             else if (double.IsNaN(run.Uncovered)) { run.Uncovered = now; }
             string cause = hostile ? HostileCause : LaneCause;
             // 2.22.6 recheck 4 (r4a-2): the same wait while its hostile stays within the hold, whichever monster is nearest now
@@ -286,18 +289,6 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// A hostile within <paramref name="hold"/> of the patient, else within the abort gap of the place a Threat let the
-        /// rescuer go (<paramref name="spot"/>; 2.22.6 recheck 4, r4a-1): the one test of Waiting and the board's Going check.
-        /// </summary>
-        private static bool Hostile(Run run, float hold, out Character enemy, out float gap, out bool spot)
-        {
-            spot = false;
-            if (NearestHostile(run.Patient.WorldPosition, hold, out enemy, out gap)) { return true; }
-            spot = Spot(run, out var at) && NearestHostile(at, AIObjectiveOutsideRescue.AbortGap, out enemy, out gap);
-            return spot;
-        }
-
-        /// <summary>
         /// The wait's line (outside.wait, a Life line, once per run) and its key line. Said by the run's rescuer when it has one
         /// (spec-11: the one who waits to go), else by a suited crewmate at home (nobody holds the job yet). <paramref name="bleedHold"/>:
         /// the shortened hold of a patient bleeding out (0: not shortened); <paramref name="spot"/>: the hostile is at the place a
@@ -307,7 +298,8 @@ namespace CrewWorkPriorities
         {
             var patient = run.Patient;
             // Recheck 5 (r5a-1): no water-party clause for a spot hold (the party covers the patient's surroundings, not the exit).
-            string party = !spot && Fixes.IncidentWaterParty.On ? Boarding.Water.Covers(patient) ? "；水中小隊已在找人" : "；水中小隊還沒有人去" : "";
+            // Recheck 6 (rescue-2): "not gone yet" only when the party's rule wants someone out for this patient.
+            string party = !spot && Fixes.IncidentWaterParty.On ? Boarding.Water.Covers(patient) ? "；水中小隊已在找人" : Boarding.Water.Needs(patient) ? "；水中小隊還沒有人去" : "" : "";
             string where = spot ? SpotWords : "";
             string bleed = bleedHold > 0f ? $"，傷患在失血，只等 {bleedHold / 100f:0} 公尺內的敵人" : "";
             Log.Key(LogArea.Medical, enemy != null

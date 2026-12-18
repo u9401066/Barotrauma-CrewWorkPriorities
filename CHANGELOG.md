@@ -231,9 +231,19 @@ machine checker (`MACHINES specs=13 states=86 edges=253 problems=0`), the Harmon
 - **Outside rescue after a monster left:** the place the rescuer was let go is forgotten once no hostile is there or the
   wait clears, and it moves with the sub; a later monster near the old spot no longer sends a run back to waiting and
   makes it give up within seconds.
-- **Ward round on the board:** when vanilla resets the medic's own jobs (after a failed job, or the medic getting up after
-  being downed), the round no longer ends as "the medic was called away" with a back-off on the medic; it closes and the
+- **Ward round on the board:** when vanilla resets the medic's own jobs (after a failed job, or the last order dismissed),
+  the round no longer ends as "the medic was called away" with a back-off on the medic; it closes and the
   next round may start at once with whoever is still due.
+
+### Sixth recheck (same switches)
+- **Outside rescue near the airlock:** a monster must be 11 m (not 8 m) from the patient or from the place the last
+  rescuer was let go before the run goes out again, so a monster circling at 8 m no longer sends the rescuer out and back
+  over and over; a quiet follow-up keeps that place while the monster is still there, even when another one is nearer
+  the patient.
+- **Outside rescue self-check:** a wait on a monster the water party never answers (a Swarmfeeder or other weak one, a
+  boarder aboard, the Boarding kind or reinforce off) no longer turns 出艙救援 (b) red or says "the water party hasn't gone".
+- **Outside rescue after an order is dismissed:** a rescuer whose jobs vanilla reset is no longer kept off that patient for
+  a minute as if it had failed.
 
 ## [2.22.5] - 2026-12-18
 

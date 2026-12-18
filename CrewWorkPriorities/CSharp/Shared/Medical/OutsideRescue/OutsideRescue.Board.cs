@@ -125,7 +125,7 @@ namespace CrewWorkPriorities
                 // 2.22.6 review (rescue-1), recheck 3 (r3a-1), recheck 4 (r4a-1): the abort gap (§3.6 Threat) of the patient or of
                 // the place a Threat let the last rescuer go, the same test as Waiting's (whose hold is never under it), so the run
                 // does not flip. Not while the water party's cover is out.
-                else if (!live && Hostile(run, AIObjectiveOutsideRescue.AbortGap, out var enemy, out float gap, out _) && !CoverOut(patient, out _))
+                else if (!live && Hostile(run, AIObjectiveOutsideRescue.AbortGap, AIObjectiveOutsideRescue.AbortGap, out var enemy, out float gap, out _) && !CoverOut(patient, out _))
                 {
                     Fire(run, RescueRunEvent.Threat, now, $"{enemy.DisplayName} 靠近了（{gap / 100f:0} 公尺）");
                     return;
@@ -220,7 +220,7 @@ namespace CrewWorkPriorities
             Appraise = (bot, offer) => Appraise(run, bot),
             Act = lease => Act(run, lease),
             Wanted = () => !run.Ended && OnBoard && Settings.Enabled,
-            Ended = (lease, end, why) => Ended(run, lease),
+            Ended = (lease, end, why) => Ended(run, lease, why),
             Group = RunGroup,
         };
 

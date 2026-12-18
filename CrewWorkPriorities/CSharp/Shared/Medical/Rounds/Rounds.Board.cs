@@ -157,8 +157,10 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The round's grant ended: a round still under way with that caregiver closes (who is left stays due). 2.22.6 recheck 5
         /// (r5b-1): vanilla clearing the caregiver's objectives (CreateAutonomousObjectives: its retry after a failed autonomous
-        /// objective, a downed bot getting up; ds 85756, 73007) with no player order is not the caregiver's failure: the failure
-        /// memory the actuator just wrote is forgotten and the next round may start at once (who is left is due again).
+        /// objective, the last order dismissed; ds 85756, 87575) with no player order is not the caregiver's failure: the failure
+        /// memory the actuator just wrote is forgotten and the next round may start at once (who is left is due again). A medic
+        /// knocked down is not this case (recheck 6, rounds-2): the board's sweep ends the lease as Unfit first, so that round
+        /// still closes as called away.
         /// </summary>
         private static void Ended(BoardLease lease, string why)
         {

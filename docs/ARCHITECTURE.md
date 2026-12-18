@@ -507,7 +507,9 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
     Recheck 5: a wait held only by a hostile at the place a Threat let the last rescuer go (none near the patient) is not
     one the water party can answer (it covers the patient's surroundings), so self-check 出艙救援 (b) leaves it out and its
     distance is named as from that place; the place is relative to the rescuer's sub, forgotten once no hostile is there or
-    the wait clears, and a quiet follow-up keeps it only when it alone held the wait that gave up.
+    the wait clears, and a quiet follow-up keeps it while a hostile is still there. Recheck 6: Waiting holds at least 11 m
+    of the patient and of that place (the 8 m abort gap and a 3 m band; Going goes back at 8 m), and self-check (b) counts
+    only a wait the water party's rule answers (`Boarding.Water.Needs`).
 - **The risk cap** (`Risk.WithinCap`): Life and Ship work at most `min(20 %, ½ · savable lives)`, never under the 1 %
   property cap; property work and salvage 1 %; nothing for what is already lost. The actuator and `Boarding.Watch` abort
   when the risk on the way stays above 1.25 × the cap for 2 s; `FailMemory` then keeps the bot off the task for 30 s.
@@ -735,7 +737,7 @@ and the root `enabled`; `cwp_board legacy` turns the ShipFixes ones off and keep
   them.
 - **The rescue run (`Medical/OutsideRescue`, `RescueRunMachine`, `<CareFixes outsideretry coverwait>`).** Waiting (cover,
   Watched `coverwait`) → Going → Retry (another exit, at most two, never a failed one) → Bringing → Done, or GaveUp,
-  which always speaks its reason. Waiting and Going share one hostile test (never under the 8 m abort gap, also for a patient bleeding out, and also the
+  which always speaks its reason. Waiting and Going share one hostile test (Waiting never under 11 m, the 8 m abort gap and a band, also for a patient bleeding out; Going at 8 m; and also the
   place where a Threat let the last rescuer go, while a hostile stays there; such a hold is not the water party's to cover,
   A62); the wait is counted across returns; a give-up
   for want of cover is said once per wait (A62). The water party's cover is passed to the objective, which then does not

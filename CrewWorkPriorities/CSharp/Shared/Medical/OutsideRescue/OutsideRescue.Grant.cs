@@ -62,8 +62,13 @@ namespace CrewWorkPriorities
             };
         }
 
-        /// <summary>A grant ended: the rescuer's job is forgotten and the objective's end becomes the run's event.</summary>
-        private static void Ended(Run run, BoardLease lease)
+        /// <summary>
+        /// A grant ended: the rescuer's job is forgotten and the objective's end becomes the run's event. 2.22.6 recheck 6
+        /// (rounds-1): vanilla clearing the rescuer's objectives (<paramref name="why"/> = Actuator.RemovedWhy) with no order left
+        /// is not the rescuer's failure: the actuator's failure memory is forgotten (as Rounds.Ended, r5b-1), so the board may
+        /// grant the same bot again at once (2.22.5's Prune: pulled away).
+        /// </summary>
+        private static void Ended(Run run, BoardLease lease, string why = null)
         {
             if (lease == null || !granted.TryGetValue(lease, out var objective)) { return; }
             granted.Remove(lease);
@@ -94,7 +99,14 @@ namespace CrewWorkPriorities
                 End(run, RunEnd.Done, $"帶回 {room}");
                 return;
             }
-            if (!objective.Failed) { return; }
+            if (!objective.Failed)
+            {
+                if (why == Actuator.RemovedWhy && lease.Bot?.AIController is HumanAIController ai && !ai.ObjectiveManager.HasOrders())
+                {
+                    FailMemory.Note(lease.Bot, run.Key, EndCause.Revoked, now, null, 0f);
+                }
+                return;
+            }
             // 2.22.6 review (rescue-2): the actuator noted this end as Failed (60 s on this bot). An enemy, the patient's own end
             // or the 2.22.5 rules (a 30 s pause for everyone, then the same rescuer may go) are not this rescuer's failure: the
             // hold is forgotten; only a rescuer that can't (FailKind.Rescuer) or a lost run keeps it.
