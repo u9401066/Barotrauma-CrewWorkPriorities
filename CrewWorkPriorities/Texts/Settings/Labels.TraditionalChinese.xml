@@ -396,6 +396,10 @@
   <cwp.setting.stockfixes.advisebuy.desc>船上補不到也做不出的東西列成建議購買清單，在有商店的港口附上價格。CWP 從不替你買。需要「庫存帳」。</cwp.setting.stockfixes.advisebuy.desc>
   <cwp.setting.stockfixes.storage>收納容量</cwp.setting.stockfixes.storage>
   <cwp.setting.stockfixes.storage.desc>櫃子有容量：快滿時，在家把多的搬去哨站、把拆解箱裡的拿去拆、把可賣的放到你指定的待售櫃。關：只印「沒有地方收」。</cwp.setting.stockfixes.storage.desc>
+  <cwp.setting.stockfixes.noplace>沒地方放的記憶共用</cwp.setting.stockfixes.noplace>
+  <cwp.setting.stockfixes.noplace.desc>一種東西在這裡沒地方放（櫃子滿了、沒有櫃子收、沒有櫃子、火場），全船記住：整理、掃地和原版的收拾都先跳過，直到有人把同種東西放進櫃子或空出位置。走很久沒到櫃子的人，只有沒比出發時更近才把櫃子當成走不到。關：各自等（3 或 10 分鐘）。</cwp.setting.stockfixes.noplace.desc>
+  <cwp.setting.stockfixes.mainrepick>主櫃滿了換櫃</cwp.setting.stockfixes.mainrepick>
+  <cwp.setting.stockfixes.mainrepick.desc>主櫃滿了 5 分鐘，或一個櫃子當太多類的主櫃，就把一類交給同區空格多很多的櫃子；你用 cwp_storage home 指定的主櫃從不換。新選主櫃看空格，不看大小。關：主櫃選了就一直用。</cwp.setting.stockfixes.mainrepick.desc>
   <cwp.setting.stockfixes.triphours>假設航程（小時）</cwp.setting.stockfixes.triphours>
   <cwp.setting.stockfixes.triphours.desc>還沒有紀錄時，假設一趟航程幾小時（用來算出港前要帶多少）。跟著「庫存帳」。</cwp.setting.stockfixes.triphours.desc>
   <cwp.setting.stockfixes.keeptrips>保留幾趟紀錄</cwp.setting.stockfixes.keeptrips>

@@ -244,6 +244,9 @@ namespace CrewWorkPriorities
             if (item == null) { return false; }
             // Lying in a spot that traps whoever goes in to pick it up.
             if (item.ParentInventory == null && Unstuck.IsTrap(item.WorldPosition)) { return true; }
+            // FIXPLAN-1218 S7-1 (<StockFixes noplace>): the crew-wide "nowhere for this kind here" (Storage.NoPlace.cs), so
+            // vanilla's cleanup stops walking to it as well; off: the sweep's own 3-minute kind wait below.
+            if (Storage.KnownNoPlace(item)) { return true; }
             if (skip.Count == 0 && prefabFails.Count == 0 && noPlace.Count == 0) { return false; }
             double now = Timing.TotalTime;
             // A kind with no cabinet at this place: vanilla would walk over, find none and give up, again and again.

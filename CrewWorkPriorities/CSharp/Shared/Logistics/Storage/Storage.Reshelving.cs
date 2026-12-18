@@ -15,6 +15,8 @@ namespace CrewWorkPriorities
         {
             try
             {
+                // FIXPLAN-1218 S7-1: any put of a kind into a home cabinet ends that place's "nowhere" memory of it.
+                if (__result && Config.IsAuthority) { NoPlacePut(__instance, item); }
                 if (!__result || item == null || user == null || !user.IsPlayer || !Config.IsAuthority) { return; }
                 var container = __instance?.Container?.Item;
                 if (container == null || !IsHomeStorage(container.RootContainer ?? container)) { return; }

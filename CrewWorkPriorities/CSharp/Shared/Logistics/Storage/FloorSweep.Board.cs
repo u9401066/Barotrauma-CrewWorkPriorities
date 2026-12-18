@@ -47,6 +47,8 @@ namespace CrewWorkPriorities
             public string From;
             /// <summary>The run was ended by its timeout (a failure, not an interruption).</summary>
             public bool TimedOut;
+            /// <summary>FIXPLAN-1218 S7-1: how far the cabinet was from the item when the run started (pixels).</summary>
+            public float StartGap;
         }
 
         /// <summary>The jobs made so far by item id.</summary>
@@ -144,6 +146,7 @@ namespace CrewWorkPriorities
             s.Objective = objective;
             s.Started = now;
             s.TimedOut = false;
+            s.StartGap = Vector2.Distance(item.WorldPosition, target.WorldPosition);
             s.From = bag != null ? $"{bag.Name}裡" : $"地上（{Storage.HullName(item.CurrentHull)}）";
             Log.Detail(LogArea.Board, $"[CWP 雜務] 掃地 {bot.Name}（0 條命，雜務 {Settings.Priority:0} 點）：{s.From}的 {item.Name} → {target.Name} @ {Storage.HullName(target.CurrentHull)}", Color.LightBlue);
             Speech.Say(bot, Talk.Chatter, Topic.Tidy, bag != null ? $"把{bag.Name}裡的{item.Name}收好。" : $"地上有{item.Name}，我收起來。", "cwpfloor", 300f);
@@ -187,6 +190,8 @@ namespace CrewWorkPriorities
             if (prefabFails.TryGetValue(item.Prefab, out var pf) && now < pf.Until) { return false; }
             bool inBag = item.ParentInventory != null;
             if (inBag && !(item.Container is Item holder && holder.HasTag(DespawnContainer) && holder.ParentInventory == null)) { return false; }
+            // FIXPLAN-1218 S7-1: the shared memory first (noplace on: the sweep keeps no kind wait of its own).
+            if (Storage.KnownNoPlace(item)) { return false; }
             return !(noPlace.TryGetValue((item.Prefab, HomeScope.PlaceOf(item.Submarine)), out double waitUntil) && now < waitUntil);
         }
 
@@ -201,9 +206,18 @@ namespace CrewWorkPriorities
             if (container == null) { noRoom.Add(item); } else { noRoom.Remove(item); }
             if (container == null && Storage.Settings.Homes)
             {
+                if (Storage.NoPlaceOn)
+                {
+                    // FIXPLAN-1218 S7-1, S7-5: the shared memory holds the kind (when the cause is the place's); this bot's own
+                    // cause (locked, no way) is its failure memory (ActFor). The line once per kind and round (B6).
+                    Storage.NoteNoPlace($"[CWP 地板] 沒有地方收 {item.Name}（{Storage.HomeReason(item)}）→ " +
+                        (Storage.KnownNoPlace(item) ? "大家先不收這種東西，直到有地方放" : $"{character.Name} 先不收它"), item);
+                    return null;
+                }
                 // No cabinet for this kind at this place: the kind waits, not item by item.
                 noPlace[(item.Prefab, place)] = now + FailBackoff;
-                Log.Key(LogArea.Logistics, $"[CWP 地板] 沒有地方收 {item.Name}（{Storage.HomeReason(item)}）→ {FailBackoff / 60:0} 分鐘內{HomeScope.PlaceName(place)}的這種東西先不收", Color.Orange);
+                // S7-5 (<StockFixes storage>, B6): printed once per kind and round, then the journal; storage off: every time.
+                Storage.NoteNoPlace($"[CWP 地板] 沒有地方收 {item.Name}（{Storage.HomeReason(item)}）→ {FailBackoff / 60:0} 分鐘內{HomeScope.PlaceName(place)}的這種東西先不收", item);
                 return null;
             }
             if (container == null || container == item.Container)

@@ -13,6 +13,8 @@ namespace CrewWorkPriorities
         {
             string facts = HomeAndHarbor.FactsProblem();
             Check("物流：母港事實和 Home & Harbor 是否啟用一致", facts == null, facts ?? "");
+            // 2.22.7 F1 (FIXPLAN-1218 S7-1): the shared "nowhere to put it" memory against a fresh search (Storage.SelfCheck).
+            Storage.SelfCheck(Check);
             if (!StockLedger.On || double.IsNaN(StockLedger.CountedAt)) { return; }
             var problems = new List<string>();
             StockLedger.SelfCheck(problems);

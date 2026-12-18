@@ -39,6 +39,20 @@ namespace CrewWorkPriorities
         /// or piles for sale at home. Off: no storage rows.
         /// </summary>
         public static readonly Switch StockStorage = Add("StockFixes", "storage", true, "收納容量");
+        /// <summary>
+        /// noplace (FIXPLAN-1218 S7-1, 2.22.7 F1): "nowhere to put this kind" is one crew-wide memory per kind and home place
+        /// (Storage.NoPlace.cs) that tidying, the floor sweep and vanilla's cleanup filter all read, cleared when something of
+        /// the kind is put into a home cabinet or the place's room grows; it names its cause (full, locked, no cabinet takes
+        /// it, unreachable, fire); a trip that timed out far from its cabinet marks it unreachable only when the bot got no
+        /// closer. Off: 2.22.7 before the 12-18 rounds (each feature's own wait, every far stop marks the cabinet).
+        /// </summary>
+        public static readonly Switch StockNoPlace = Add("StockFixes", "noplace", true, "沒地方放的記憶共用");
+        /// <summary>
+        /// mainrepick (FIXPLAN-1218 S7-4, 2.22.7 F1): a main cabinet full for 5 minutes, or main for more kinds than its size
+        /// allows, gives a kind to a cabinet of the same zone with far more usable room (never one the players set with
+        /// cwp_storage home); a new main is chosen by usable free slots, not by size. Off: a main cabinet is kept for good.
+        /// </summary>
+        public static readonly Switch StockMainRepick = Add("StockFixes", "mainrepick", true, "主櫃滿了換櫃");
         /// <summary>triphours (K1, with ledger): the trip length (hours) assumed until the ledger has recorded trips.</summary>
         public static readonly Number TripHours = AddNumber("StockFixes", "triphours", 1f, 0.25f, 6f);
         /// <summary>keeptrips (K1, with persist): trips kept in the trip ledger file (the oldest pruned past it).</summary>

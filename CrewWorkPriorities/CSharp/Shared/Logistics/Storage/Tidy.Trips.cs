@@ -67,6 +67,13 @@ namespace CrewWorkPriorities
             }
             else if (Vector2.Distance(character.WorldPosition, target.WorldPosition) > AtCabinet)
             {
+                // FIXPLAN-1218 S7-1 (<StockFixes noplace>): stopped far away but closer than it set off: on its way (a timeout
+                // behind other work, a long walk), so the cabinet stays in its answers.
+                if (!Storage.GotNoCloser(character, target, state.StartGap))
+                {
+                    Log.Detail(LogArea.Logistics, $"[CWP] {character.Name} 收 {item.Name} 還沒走到 {target.Name}（{why}；比出發時近）→ 這個櫃子照樣可用，之後再收", Color.LightBlue);
+                    return;
+                }
                 Storage.MarkUnreachable(character, target);
                 reason = $"走不到 {target.Name} @ {Storage.HullName(target.CurrentHull)}（{why}）→ 這個櫃子先不用，換下一個";
             }

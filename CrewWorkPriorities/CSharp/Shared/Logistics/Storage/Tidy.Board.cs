@@ -86,6 +86,7 @@ namespace CrewWorkPriorities
             state.Target = target;
             state.Started = now;
             state.TimedOut = false;
+            state.StartGap = target != null ? Vector2.Distance(bot.WorldPosition, target.WorldPosition) : 0f;
             state.Want = state.WantTarget = null;
             state.WantBox = null;
             NoteTripItem(item);

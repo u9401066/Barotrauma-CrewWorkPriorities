@@ -161,6 +161,12 @@ namespace CrewWorkPriorities
             bool floor = item.ParentInventory == null;
             string why;
             if (onBot && job.Bot != null && Vector2.Distance(job.Bot.WorldPosition, job.To.Item.WorldPosition) > AtCabinet && !job.To.Item.Removed &&
+                job.To.Container?.Inventory?.CanBePut(item) == true && !GotNoCloser(job.Bot, job.To.Item, job.StartGap))
+            {
+                // FIXPLAN-1218 S7-1 (<StockFixes noplace>): stopped far away but closer than it set off: on its way, not lost.
+                why = $"還沒走到 {Where(job.To)}（比出發時近），這個櫃子照樣可用";
+            }
+            else if (onBot && job.Bot != null && Vector2.Distance(job.Bot.WorldPosition, job.To.Item.WorldPosition) > AtCabinet && !job.To.Item.Removed &&
                 job.To.Container?.Inventory?.CanBePut(item) == true)
             {
                 // Never got there although the cabinet still has room: no way to it for this bot.

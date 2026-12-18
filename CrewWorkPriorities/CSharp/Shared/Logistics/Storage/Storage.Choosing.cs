@@ -146,6 +146,16 @@ namespace CrewWorkPriorities
                     return true;
                 }
                 double now = Timing.TotalTime;
+                // FIXPLAN-1218 S7-1 (<StockFixes noplace>): a kind the crew already found nowhere for at this place is
+                // "nothing" at once, without another search or line (vanilla's cleanup and unequipping asked it 277 times in
+                // one 12-18 round).
+                if (KnownNoPlace(containableItem))
+                {
+                    answeredFromMemory++;
+                    suitableContainer = null;
+                    __result = true;
+                    return false;
+                }
                 var best = Home(containableItem, character, null, ignoredItems)?.Item;
                 if (best == null)
                 {
@@ -230,7 +240,7 @@ namespace CrewWorkPriorities
             if (SaidThisStay(item)) { return; }
             var box = BoxOf(container);
             string zone = box == null || box.Zone == Zone.None ? "未分區" : Name(box.Zone);
-            string kind = $"（{KindName(KindOf(item.Prefab))}）";
+            string kind = $"（{KindLabel(item.Prefab)}）";
             Note($"[CWP 收納] {character.Name} 要收 {item.Name}{kind} → {container.Name} @ {HullName(container.CurrentHull)}（{zone}；{HomeReason(item)}）", Color.LightGreen, change: false);
         }
     }

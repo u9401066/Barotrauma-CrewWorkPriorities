@@ -91,7 +91,9 @@ namespace CrewWorkPriorities
                 // 12-18 rounds (F2): canisters and harbor.
                 "emptybin（空罐箱收得下氧氣瓶）、shelfswap（架子滿了換位）、cellsuse（一次性氧氣電池用到底）、" +
                 "cleanupcrates（不往會清空的貨箱搬）、stationcap（哨站多的有上限）、stationspares（哨站半罐留著用）、" +
-                "stationfuel（哨站發電機從船上拿）、stationadvice（哨站空罐建議）關" +
+                "stationfuel（哨站發電機從船上拿）、stationadvice（哨站空罐建議）、" +
+                // 12-18 rounds (F1): storage.
+                "noplace（沒地方放的記憶共用）、mainrepick（主櫃滿了換櫃）關" +
                 "（下一回合照 priorities.xml）";
         }
 

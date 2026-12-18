@@ -10,8 +10,9 @@ namespace CrewWorkPriorities
     /// <summary>
     /// The storage plan: one main cabinet for each kind of stock (<see cref="StoreKind"/>) at each home place, chosen once
     /// and kept on the cabinet as a tag ("cwphome:&lt;kind&gt;", saved with the sub like the player-placed tag), so it holds
-    /// across rounds and does not depend on where a bot stands. It is chosen again only when that cabinet is gone, or
-    /// the player picks another (cwp_storage home &lt;kind&gt; &lt;item id&gt;).
+    /// across rounds and does not depend on where a bot stands. It is chosen again when that cabinet is gone, or the player
+    /// picks another (cwp_storage home &lt;kind&gt; &lt;item id&gt;); 2.22.7 F1 (FIXPLAN-1218 S7-4, &lt;StockFixes mainrepick&gt;)
+    /// also when it stays full or is main for too many kinds (Storage.Mains.cs), and a new one is chosen by free slots.
     /// </summary>
     internal static partial class Storage
     {
@@ -100,24 +101,30 @@ namespace CrewWorkPriorities
             var takes = boxes.Values.Where(b => b.Place == place && !b.Mobile && !b.Item.Removed && samples.Any(s => Takes(b, s, zone))).ToList();
             if (takes.Count == 0) { return null; }
             int Votes(Box b) => samples.Count(s => s.IsContainerPreferred(b.Container, out bool defined, out bool secondary) && defined && !secondary);
+            // 2.22.7 F1 (FIXPLAN-1218 S7-4, <StockFixes mainrepick>): a cabinet under its kind cap first, and the most usable
+            // free slots instead of the biggest (a 6-slot cabinet full of seven kinds is no main); off: by size.
+            bool repick = MainRepickOn;
+            int UnderCap(Box b) => repick && MainKinds(b) < KindCap(b) ? 1 : 0;
+            int Room(Box b) => repick ? FreeSlots(b, null) : b.Container.Capacity;
             var labelled = takes.Select(b => (Box: b, Votes: Votes(b))).Where(p => p.Votes > 0)
-                .OrderByDescending(p => p.Box.Zone == zone).ThenByDescending(p => p.Votes).ThenByDescending(p => p.Box.Container.Capacity)
-                .ThenByDescending(p => p.Box.Near).ThenBy(p => p.Box.Item.ID).ToList();
+                .OrderByDescending(p => p.Box.Zone == zone).ThenByDescending(p => UnderCap(p.Box)).ThenByDescending(p => p.Votes).ThenByDescending(p => Room(p.Box))
+                .ThenByDescending(p => p.Box.Container.Capacity).ThenByDescending(p => p.Box.Near).ThenBy(p => p.Box.Item.ID).ToList();
             if (labelled.Count > 0)
             {
                 why = $"標籤：這類東西 {labelled[0].Votes} 種指定放這種櫃子";
                 return labelled[0].Box;
             }
-            var inZone = takes.Where(b => b.Zone == zone).OrderByDescending(b => b.Container.Capacity).ThenByDescending(b => b.Near).ThenBy(b => b.Item.ID).FirstOrDefault();
+            var inZone = takes.Where(b => b.Zone == zone).OrderByDescending(UnderCap).ThenByDescending(Room).ThenByDescending(b => b.Container.Capacity)
+                .ThenByDescending(b => b.Near).ThenBy(b => b.Item.ID).FirstOrDefault();
             if (inZone != null)
             {
-                why = $"{Name(zone)}最大的櫃子（{inZone.Container.Capacity} 格）";
+                why = repick ? $"{Name(zone)}空位最多的櫃子（空 {Room(inZone)}／{inZone.Container.Capacity} 格）" : $"{Name(zone)}最大的櫃子（{inZone.Container.Capacity} 格）";
                 return inZone;
             }
             if (anchor is Vector2 at)
             {
                 var near = takes.Where(b => b.Zone == Zone.None || b.Zone == Zone.Cargo || Fallback(zone, b.Zone))
-                    .OrderBy(b => Distance(b.Item.WorldPosition, at)).ThenBy(b => b.Item.ID).FirstOrDefault();
+                    .OrderByDescending(b => repick && UnderCap(b) == 1 && Room(b) > 0).ThenBy(b => Distance(b.Item.WorldPosition, at)).ThenBy(b => b.Item.ID).FirstOrDefault();
                 if (near != null)
                 {
                     why = $"{Name(zone)}沒有櫃子，離{Name(zone)}設備最近的一般櫃子";
@@ -125,8 +132,8 @@ namespace CrewWorkPriorities
                 }
             }
             var general = takes.Where(b => b.Zone == Zone.None || b.Zone == Zone.Cargo)
-                .OrderByDescending(b => b.Container.Capacity).ThenBy(b => b.Item.ID).FirstOrDefault();
-            if (general != null) { why = $"沒有{Name(zone)}，最大的一般櫃子（{general.Container.Capacity} 格）"; }
+                .OrderByDescending(UnderCap).ThenByDescending(Room).ThenByDescending(b => b.Container.Capacity).ThenBy(b => b.Item.ID).FirstOrDefault();
+            if (general != null) { why = repick ? $"沒有{Name(zone)}，空位最多的一般櫃子（空 {Room(general)}／{general.Container.Capacity} 格）" : $"沒有{Name(zone)}，最大的一般櫃子（{general.Container.Capacity} 格）"; }
             return general;
         }
 
