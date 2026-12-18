@@ -159,6 +159,8 @@ namespace CrewWorkPriorities
             var trip = new Trip { Bot = bot, Manager = manager, Objective = objective, Item = item, Target = plan.To?.Item ?? plan.Batch?.Fab.Item, Plan = plan, Batch = plan.Batch, From = from, Routine = routine, What = what, Started = now, Before = before };
             trips[bot] = trip;
             if (routine) { routineTrip = trip; }
+            // 2.22.7 recheck 3 (r3a-2): only its own time limit is a failure; its other stops are the bot called away.
+            act.AbortTimedOut = lease => trip.TimedOut;
             if (plan.Exit == Exit.Cross)
             {
                 // Its place goes with it in a saved tag, in case the round ends before it is back (the undock tags the rest).

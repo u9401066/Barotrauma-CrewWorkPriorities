@@ -112,14 +112,17 @@ namespace CrewWorkPriorities
             /// 2.22.7 review (jobs-2): an abandoned trip. Stopped by the actuator for something else (an outranking, a player's
             /// order, a reflex, a hand-over, a rule, the bot unfit or never there, the work done, the board's revoke) it was taken
             /// away, not given up: recorded as preempted, no TaskFailed for the bot's mind. 2.22.7 recheck 2 (r2a-1): a stall is
-            /// timed out, and the actuation's own Abort (a feature's timeout), a failure or an unknown cause stay abandoned, so the
-            /// features keep their back-offs. Only those and the bot's own abandon count as failures.
+            /// timed out, a failure stays abandoned, so the features keep their back-offs. Recheck 3: an Abort is the bot called
+            /// away (peace over, a recall, the site hostile) unless the feature says it is its time limit (r3a-2,
+            /// Actuation.AbortTimedOut: timed out); an Unknown cause (&lt;HandoverFixes endcause&gt; off and the board ended the lease)
+            /// is taken away too (r3a-1). Only those failures and the bot's own abandon count as failures.
             /// </summary>
             private static void MarkAbandoned(AIObjective objective)
             {
-                if (!StopOf(objective, out var cause, out bool aborted)) { Mark(objective, TripEnd.Abandoned, null); }
+                if (!StopOf(objective, out var cause, out bool timedOut)) { Mark(objective, TripEnd.Abandoned, null); }
                 else if (cause == EndCause.Stalled) { Mark(objective, TripEnd.TimedOut, "沒有進展"); }
-                else if (aborted || cause is EndCause.Failed or EndCause.Unknown or EndCause.Unreachable) { Mark(objective, TripEnd.Abandoned, null); }
+                else if (timedOut) { Mark(objective, TripEnd.TimedOut, "超過時限"); }
+                else if (cause is EndCause.Failed or EndCause.Unreachable) { Mark(objective, TripEnd.Abandoned, null); }
                 else { Mark(objective, TripEnd.Preempted, "工作板收回"); }
             }
 

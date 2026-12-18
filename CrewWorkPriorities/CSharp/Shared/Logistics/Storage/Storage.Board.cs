@@ -162,6 +162,8 @@ namespace CrewWorkPriorities
             string what = m.Sale ? $"待售{m.Item.Name}" : m.Gather ? $"集中{m.Item.Name}" : $"歸位{m.Item.Name}";
             var act = BoardJobs.Carry(bot, objective, new TripInfo(GearKind.Stow, what, Settings.ReshelvePriority, Cond.Peace), lease => AbortMove(m));
             if (act == null) { return null; }
+            // 2.22.7 recheck 3 (r3a-2): only its own time limit is a failure; its other stops are the bot called away.
+            act.AbortTimedOut = lease => m.TimedOut;
             m.Bot = bot;
             m.Objective = objective;
             m.Started = now;

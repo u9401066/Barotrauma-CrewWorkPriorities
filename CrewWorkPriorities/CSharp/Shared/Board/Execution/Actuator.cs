@@ -51,8 +51,16 @@ namespace CrewWorkPriorities
             public bool Stopped;
             /// <summary>How it ended (for the report).</summary>
             public EndCause Cause;
-            /// <summary>2.22.7 recheck 2 (r2a-1): ended by its actuation's own Abort (a feature's timeout or stop), not by the board.</summary>
-            public bool Aborted;
+            /// <summary>
+            /// 2.22.7 recheck 3 (r3a-2): ended by its actuation's own Abort for the feature's time limit (Actuation.AbortTimedOut):
+            /// a failure. Any other Abort (peace over, a recall, the site hostile) is the bot called away.
+            /// </summary>
+            public bool AbortTimedOut;
+            /// <summary>
+            /// 2.22.7 recheck 3 (r3a-1): the cause the watch ended the run's lease with, kept whatever &lt;HandoverFixes endcause&gt;
+            /// says (off: the lease's cause, and so <see cref="Cause"/>, stays Unknown). Unknown: the watch didn't end it.
+            /// </summary>
+            public EndCause Meant;
             /// <summary>An un-leased run its owner let go while in hand: it finishes, and stops once it isn't current any more.</summary>
             public bool Finishing;
         }

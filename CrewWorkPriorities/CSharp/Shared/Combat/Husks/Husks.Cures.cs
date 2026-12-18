@@ -13,6 +13,7 @@ namespace CrewWorkPriorities
         private static void Count()
         {
             cureAboard = cureReachable = antibiotics = 0;
+            cureWaiting = false;
             foreach (var item in Item.ItemList)
             {
                 if (item.Removed || item.Condition <= 0f || item.Illegitimate) { continue; }
@@ -25,6 +26,8 @@ namespace CrewWorkPriorities
                 cureAboard++;
                 // Vanilla never takes from a fabricator ("don't take" tag); a finished one is collected first.
                 if (holder == null ? !Fabrication.InFabricator(item) : holder.IsBot) { cureReachable++; }
+                // 2.22.7 recheck 3 (r3b-1): Collect's candidate (any bot): a finished one waits in one of our fabricators.
+                else if (holder == null && item.ParentInventory?.Locked == false && Fabrication.Ours(item)) { cureWaiting = true; }
             }
         }
 
@@ -67,7 +70,9 @@ namespace CrewWorkPriorities
             // 2.22.7 (K4, jobswave2): on the board the crafting is offered (Husks.CureJobs.cs) and the board picks the medic.
             if (ChoreBoard.On)
             {
-                cureDue = true;
+                // 2.22.7 recheck 3 (r3b-1): offered only when a grant would have something to do (CraftFor's own tests): a
+                // finished cure to collect, or fewer aboard than wanted (2.22.6 stopped here quietly), so no grant-release loop.
+                cureDue = cureWaiting || cureAboard < Math.Max(needsCure.Count, Settings.Stock);
                 return;
             }
             CraftFor(Crafter(), now, null);
@@ -83,8 +88,8 @@ namespace CrewWorkPriorities
             int want = Math.Max(needsCure.Count, Settings.Stock);
             if (crafter?.AIController is not HumanAIController ai) { return false; }
             var manager = ai.ObjectiveManager;
-            float priority = needsCure.Count > 0 ? Executor.Trips.MedicalTripPriority : Settings.StockPriority;
-            if (Executor.Trips.Active(manager, out var busy) != null && Executor.Trips.PriorityFor(busy) >= priority) { return false; }
+            float priority = CurePriority;
+            if (BusierThanCure(manager)) { return false; }
             if (Collect(crafter, manager, priority))
             {
                 fetch.Lease = lease;

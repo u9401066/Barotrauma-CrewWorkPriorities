@@ -28,6 +28,12 @@ namespace CrewWorkPriorities
         public Func<BoardLease, bool> Done;
         /// <summary>A reason to end it now (revoked): the same rule the feature's own loop filter uses; null result: go on.</summary>
         public Func<BoardLease, string> Abort;
+        /// <summary>
+        /// 2.22.7 recheck 3 (r3a-2): asked right after <see cref="Abort"/> gave a reason: true when that reason is the feature's
+        /// own time limit run out while the bot worked at it (a failure: the trip is recorded as timed out); null or false: the
+        /// bot was called away (peace over, a recall), recorded as preempted with no penalty for its mind.
+        /// </summary>
+        public Func<BoardLease, bool> AbortTimedOut;
         /// <summary>Cleanup when it stops (a repair tool's StopRepairing).</summary>
         public Action<BoardLease, AIObjective> OnStop;
     }

@@ -303,7 +303,16 @@ namespace CrewWorkPriorities
             {
                 FailMemory.Note(bot, lease.Key, EndCause.SiteHostile, Timing.TotalTime, EndCauses.Words(EndCause.SiteHostile));
             }
+            // 2.22.7 recheck 3 (r3a-4): stopped aboard for air (a suit taken with a half-empty tank): the revoke leaves no hold,
+            // so this bot is kept off the site for AirRest (a powered locker refills the tank meanwhile) instead of a grant loop.
+            else if ((run.Objective as AIObjectiveHaul)?.SalvageAirOut is string air)
+            {
+                FailMemory.Note(bot, lease.Key, EndCause.Refused, Timing.TotalTime, air, AirRest);
+            }
         }
+
+        /// <summary>2.22.7 recheck 3 (r3a-4): how long a bot whose haul stopped aboard for air is kept off that site (s).</summary>
+        private const float AirRest = 120f;
 
         /// <summary>
         /// 2.22.7 self-check 拾回 (a), (d) over the live site runs: no item off a wreck or ruin, on a player's, crew or friendly body,

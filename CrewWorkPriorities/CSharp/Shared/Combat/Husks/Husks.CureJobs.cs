@@ -18,6 +18,8 @@ namespace CrewWorkPriorities
 
         /// <summary>The last stock look found the cure wanted (on the board; the grant decides what is made).</summary>
         private static bool cureDue;
+        /// <summary>2.22.7 recheck 3 (r3b-1): the last stock look (Count) found a finished cure waiting in one of our fabricators.</summary>
+        private static bool cureWaiting;
         /// <summary>The cure job (made once).</summary>
         private static BoardJob cureJob;
 
@@ -59,9 +61,19 @@ namespace CrewWorkPriorities
             if (!ChoreBoard.Able(bot)) { return Appraisal.Blocked("不能去"); }
             if (job != null && job.Bot != bot) { return Appraisal.Blocked("別人在合成"); }
             if (!IsCrafter(bot)) { return Appraisal.Blocked("不是醫官"); }
+            // 2.22.7 recheck 3 (r3b-1): the grant's own test (CraftFor): a managed trip at or above the cure's rank starts nothing.
+            bool holder = (job != null && job.Bot == bot) || (fetch != null && fetch.Bot == bot);
+            if (!holder && BusierThanCure((bot.AIController as HumanAIController)?.ObjectiveManager)) { return Appraisal.Blocked("在做更急的事"); }
             float skill = bot.GetSkillLevel(Tags.MedicalSkill);
             return new Appraisal(System.Math.Max(0f, 100f - skill) * SkillSeconds, false, 0f, default, 0f, 0f);
         }
+
+        /// <summary>The cure's trip priority: the medical trips' while someone is infected, else the stock priority.</summary>
+        private static float CurePriority => needsCure.Count > 0 ? Executor.Trips.MedicalTripPriority : Settings.StockPriority;
+
+        /// <summary>2.22.7 recheck 3 (r3b-1): the bot's managed trip ranks at or above the cure's (CraftFor would start nothing).</summary>
+        private static bool BusierThanCure(AIObjectiveManager manager) =>
+            manager != null && Executor.Trips.Active(manager, out var busy) != null && Executor.Trips.PriorityFor(busy) >= CurePriority;
 
         /// <summary>The bot may craft the cure: one of the available medics, or the acting medic when there is none.</summary>
         private static bool IsCrafter(Character bot)
@@ -111,6 +123,7 @@ namespace CrewWorkPriorities
         private static void ResetCureBoard()
         {
             cureDue = false;
+            cureWaiting = false;
             cureJob = null;
         }
     }

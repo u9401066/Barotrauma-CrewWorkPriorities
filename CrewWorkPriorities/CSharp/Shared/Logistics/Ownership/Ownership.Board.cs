@@ -188,6 +188,8 @@ namespace CrewWorkPriorities
             };
             var act = BoardJobs.Carry(bot, objective, new TripInfo(GearKind.Stow, $"帶回{item.Name}", Tidy.Settings.Priority, Cond.Peace), b.Abort);
             if (act == null) { return null; }
+            // 2.22.7 recheck 3 (r3a-2): only its own time limit is a failure; its other stops are the bot called away.
+            act.AbortTimedOut = lease => b.TimedOut;
             b.Bot = bot;
             b.Started = now;
             b.TimedOut = false;

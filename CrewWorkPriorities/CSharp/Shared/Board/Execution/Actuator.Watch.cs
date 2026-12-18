@@ -127,7 +127,7 @@ namespace CrewWorkPriorities
             if (act.Done != null && act.Done(lease)) { Finish(run, LeaseEnd.Done, EndCause.Done, "完成"); return; }
             if (act.Abort?.Invoke(lease) is string abort)
             {
-                run.Aborted = true;
+                run.AbortTimedOut = act.AbortTimedOut?.Invoke(lease) == true;
                 Finish(run, LeaseEnd.Expired, EndCause.Revoked, abort);
                 return;
             }
@@ -276,6 +276,7 @@ namespace CrewWorkPriorities
         private static void End(ActRun run, LeaseEnd end, EndCause cause, string why)
         {
             var lease = run.Lease;
+            run.Meant = cause;
             Leases.Release(lease, end, why);
             if (!Fixes.LeaseCauses.On) { return; }
             lease.EndCause = cause;

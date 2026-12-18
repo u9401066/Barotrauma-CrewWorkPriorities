@@ -41,6 +41,8 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<WorkKey, double> restUntil = new Dictionary<WorkKey, double>();
         /// <summary>The sources a cap refused a key of this second and the last one.</summary>
         private static readonly HashSet<int> cappedNow = new HashSet<int>(), cappedLast = new HashSet<int>();
+        /// <summary>2.22.7 recheck 3 (r3a-3): the sources a cap refused a key that prevents lives of, this second and the last one.</summary>
+        private static readonly HashSet<int> cappedPreventNow = new HashSet<int>(), cappedPreventLast = new HashSet<int>();
         /// <summary>Scratch: keys to forget (no allocation per second).</summary>
         private static readonly List<WorkKey> staleKeys = new List<WorkKey>();
         /// <summary>A key live this long untaken, while its source has more jobs than slots, gives its slot up (s).</summary>
@@ -111,7 +113,8 @@ namespace CrewWorkPriorities
         /// A wave-2 job may be published this second: its source below <see cref="Weights.MaxLivePerSource"/> and the wave below
         /// <see cref="Weights.Wave2MaxLive"/>, or its key carried out now (always kept). Counted when admitted. 2.22.7 recheck 2
         /// (r2b-2): an offer in the Life or Ship layer is never capped (it would lose its slot to the Rest chores published before
-        /// it); (r2a-3) it, or one that prevents lives (a ledger gap), never rests for starving either.
+        /// it); (r2a-3) it never rests for starving either. Recheck 3 (r3a-3): one that prevents lives (a ledger gap) rests only
+        /// while another of its source that prevents lives was capped, so a chore never takes its slot but the gap's keys rotate.
         /// </summary>
         private static bool Admit(in WorkOffer offer)
         {
@@ -120,7 +123,8 @@ namespace CrewWorkPriorities
             double now = Timing.TotalTime;
             bool busy = Busy(key);
             bool vital = offer.Stake.Explicit && offer.Stake.Layer != Layer.Rest && offer.Stake.Lives > 0f;
-            bool rests = !vital && offer.Stake.Prevented <= 0f;
+            bool prevents = offer.Stake.Prevented > 0f;
+            bool rests = !vital && (!prevents || cappedPreventLast.Contains(key.Sub));
             // 2.22.7 review (jobs-5): a key that held a slot untaken while others of its source waited rests, so the rest are offered.
             if (!busy && rests && restUntil.TryGetValue(key, out double until) && now < until) { return false; }
             admittedBySource.TryGetValue(key.Sub, out int mine);
@@ -128,6 +132,7 @@ namespace CrewWorkPriorities
             {
                 if (cappedKeys.Count < CappedKeysMax) { cappedKeys.Add(key); }
                 cappedNow.Add(key.Sub);
+                if (prevents) { cappedPreventNow.Add(key.Sub); }
                 return false;
             }
             if (busy || !rests) { liveSince.Remove(key); }
@@ -150,6 +155,9 @@ namespace CrewWorkPriorities
             cappedLast.Clear();
             foreach (int source in cappedNow) { cappedLast.Add(source); }
             cappedNow.Clear();
+            cappedPreventLast.Clear();
+            foreach (int source in cappedPreventNow) { cappedPreventLast.Add(source); }
+            cappedPreventNow.Clear();
             double now = Timing.TotalTime;
             staleKeys.Clear();
             foreach (var pair in liveSince)
@@ -181,6 +189,8 @@ namespace CrewWorkPriorities
             restUntil.Clear();
             cappedNow.Clear();
             cappedLast.Clear();
+            cappedPreventNow.Clear();
+            cappedPreventLast.Clear();
         }
     }
 }

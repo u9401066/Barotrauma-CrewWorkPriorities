@@ -81,7 +81,8 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 2.22.7 recheck 2 (r2a-2): set when the air check stopped the haul aboard before anything was brought (a suit taken
         /// with a half-empty tank): the haul does not complete (it would count as done), the site job's Abort ends the run
-        /// instead (WreckSalvage.ActSite: revoked, not done; the appraisal then keeps this bot off until its tank is topped up).
+        /// instead (WreckSalvage.ActSite: revoked, not done; recheck 3, r3a-4: the failure memory then keeps this bot off the
+        /// site a while, WreckSalvage.SiteEnded).
         /// </summary>
         internal string SalvageAirOut { get; private set; }
 

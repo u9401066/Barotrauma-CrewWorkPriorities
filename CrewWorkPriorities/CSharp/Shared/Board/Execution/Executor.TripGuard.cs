@@ -178,21 +178,22 @@ namespace CrewWorkPriorities
             private static bool StoppedByActuator(AIObjective objective) => StopOf(objective, out _, out _);
 
             /// <summary>
-            /// 2.22.7 recheck 2 (r2a-1): the actuator stopped the objective's run; <paramref name="cause"/> its recorded cause,
-            /// <paramref name="aborted"/> stopped by its actuation's own Abort (a feature's timeout or stop). False: not stopped by it.
+            /// 2.22.7 recheck 2 (r2a-1): the actuator stopped the objective's run; <paramref name="cause"/> its recorded cause (recheck
+            /// 3, r3a-1: the watch's own cause when the lease's is Unknown, &lt;HandoverFixes endcause&gt; off), <paramref name="timedOut"/>
+            /// stopped by its actuation's Abort for the feature's time limit (r3a-2). False: not stopped by it.
             /// </summary>
-            private static bool StopOf(AIObjective objective, out EndCause cause, out bool aborted)
+            private static bool StopOf(AIObjective objective, out EndCause cause, out bool timedOut)
             {
                 var runs = Actuator.Runs;
                 for (int i = 0; i < runs.Count; i++)
                 {
                     if (runs[i].Objective != objective) { continue; }
-                    cause = runs[i].Cause;
-                    aborted = runs[i].Aborted;
+                    cause = runs[i].Cause == EndCause.Unknown ? runs[i].Meant : runs[i].Cause;
+                    timedOut = runs[i].AbortTimedOut;
                     return runs[i].Stopped;
                 }
                 cause = EndCause.Unknown;
-                aborted = false;
+                timedOut = false;
                 return false;
             }
 

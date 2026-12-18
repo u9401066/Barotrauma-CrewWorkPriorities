@@ -67,7 +67,9 @@ namespace CrewWorkPriorities
             if (clearing != null || !Quiet()) { return; }
             foreach (var c in dueClears)
             {
-                if (!Due(c)) { continue; }
+                // 2.22.7 recheck 3 (r3b-2): one the take gate refuses (a player's fresh output at home) isn't offered: the
+                // grant (ActFor's TakeGate.May) would let it go at once, every second.
+                if (!Due(c) || TakeGate.Judge(c.Item) != PlayerFirstVerdict.Free) { continue; }
                 c.Job.Offer = BoardJobs.ChoreOffer(c.Fab.Item.ID, Source, c.Job.Offer.Label, "Fabrication", ClearPriority, WorkClass.Upkeep, c.Fab.Item.CurrentHull);
                 BoardJobs.Publish(c.Job);
             }

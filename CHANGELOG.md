@@ -195,6 +195,21 @@ installed game, no HarmonyX check, no play. Patch counts are unchanged (89 on th
 - **Self-check 執行器 (c):** the last round's length is taken when the round ends, so lobby and campaign-map time no longer
   inflate it (r2a-4).
 
+### Third recheck (same switches; no new line, no new switch)
+- **Called away is not a failure.** A chore stopped because peace ended, the ship is leaving, the site turned hostile or
+  the bot was recalled is recorded as taken back again, with no mood or confidence penalty. Only a feature's own time
+  limit, run out while the bot was working at it, counts as a failure (r3a-2). With `<HandoverFixes endcause="false">`,
+  a chore the board took away for something more urgent is again an interruption and the item is not backed off (r3a-1).
+- **Ledger gaps rotate.** Empties that close a ledger gap give their slot up after 30 s untaken when other empties of
+  that gap wait, so pinned or unreachable ones no longer block the rest (r3a-3).
+- **Salvage:** a bot that stopped aboard because its suit's tank was low is kept off that site for 2 minutes, instead
+  of being sent again at once (r3a-4).
+- **Husk cure:** the crafting job is offered only when there is something to do (a finished cure to collect, or fewer
+  cures aboard than wanted), and not to a medic busy with more urgent work, so the medic is no longer pulled off and
+  sent back every second (r3b-1).
+- **Fabricator clearing:** a player's fresh output that bots may not take yet is not offered, so no bot is pulled off
+  its work and released at once every second (r3b-2).
+
 ## [2.22.6] - 2026-12-18
 
 Medical care on the work board. Every casualty has one care plan: what comes next, who goes, and, when nobody comes,
