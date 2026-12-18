@@ -238,6 +238,7 @@ namespace CrewWorkPriorities
                         {
                             if (state.Ignored.Count > 64) { state.Ignored.Clear(); }
                             state.Ignored[item] = now + FailCooldown;
+                            if (wave2) { FailMemory.Note(character, ItemKey(item), EndCause.NoPlace, now, Storage.HomeReason(item), (float)FailCooldown); }
                         }
                         Storage.NoteNoPlace($"[CWP 收納] {character.Name} 收不好 {item.Name}（{Storage.HomeReason(item)}）→ " +
                             (kind ? $"{HomeScope.PlaceName(here)}的這種東西大家先不收，直到有地方放" : $"{FailCooldown / 60:0} 分鐘內不再試"), item);

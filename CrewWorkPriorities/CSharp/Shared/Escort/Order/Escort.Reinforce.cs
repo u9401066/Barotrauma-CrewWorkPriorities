@@ -88,6 +88,7 @@ namespace CrewWorkPriorities
             sortieWalk.Clear();
             partyFoes.Clear();
             ResetShadow();
+            ResetSortieCalls();
         }
 
         /// <summary>
@@ -140,7 +141,9 @@ namespace CrewWorkPriorities
                 if (s.NeedsClaim && manager != null)
                 {
                     s.NeedsClaim = false;
-                    ClaimSortie(s, manager);
+                    // 2.22.8 (K4, helpboard): a job pinned to it holds the bot instead of the claim (Escort.Sortie.cs).
+                    if (SortieOnBoard) { KeepSortie(s, now); }
+                    else { ClaimSortie(s, manager); }
                 }
                 bool needed = lastNeed.TryGetValue(s.Charge, out double at) && now - at < NeedMemory;
                 string end = s.Bot.Removed || s.Bot.IsDead ? "增援的人不在了"
@@ -181,6 +184,12 @@ namespace CrewWorkPriorities
                     }
                     continue;
                 }
+                // 2.22.8 (K4, helpboard): the board picks the hand by PickReinforcement's rules (Escort.Sortie.cs).
+                if (SortieOnBoard)
+                {
+                    CallSortie(charge, why, caller, foeCount, water, now);
+                    continue;
+                }
                 var bot = PickReinforcement(charge, mainSub, out string none, gap: water);
                 if (bot?.AIController is not HumanAIController ai)
                 {
@@ -216,6 +225,7 @@ namespace CrewWorkPriorities
         {
             var bot = sortie.Bot;
             var objective = sortie.Objective;
+            // R35 legacy helpboard (errand 18: helpboard off, or the board's jobs off; on, Escort.Sortie.cs publishes the sortie)
             RosterSweep.Claim(bot, ErrandSource.Sortie, bot.ID, $"增援@{sortie.Charge.Name}", "Escort", WorkClass.Station, null, objective,
                 held: () => sorties.TryGetValue(bot, out var s) && s == sortie, lapse: () => sortie.Lapsed = true,
                 working: () => Executor.Alive(escortOf, objective));

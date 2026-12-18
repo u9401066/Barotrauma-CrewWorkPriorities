@@ -22,6 +22,12 @@ namespace CrewWorkPriorities
             double now = Timing.TotalTime;
             string key = $"clear:{item.ID}";
             if (Busy(key, now)) { return $"{item.Name} 擋路，已經請人來搬"; }
+            // 2.22.8 (K4, helpboard): the board picks who carries it off (Teamwork.Help.cs).
+            if (HelpOnBoard)
+            {
+                return OfferHelp(Kind.ClearPath, key, stuck, item, FloorSweep.Settings.Priority + 1f, ClearCooldown, item.Name, $"卡在 {Room(stuck)}，自己搬不動 {item.Name}",
+                    c => WorldState.HasHands(c, both: true), now) ? $"自己搬不動 {item.Name}（手上有東西或放不下）→ 請人來搬開（工作板）" : null;
+            }
             var helper = PickHelper(item.WorldPosition, FloorSweep.Settings.Priority + 1f, c => WorldState.HasHands(c, both: true), except: stuck);
             if (helper == null) { return null; }
             string started = FloorSweep.Clear(helper, item, now);
@@ -49,9 +55,15 @@ namespace CrewWorkPriorities
             if (jobs.Any(j => j.Key == key)) { return true; }
             // Asked from every restock pass: the search through the sub at most every few seconds.
             double now = Timing.TotalTime;
-            if (batteryAsked.TryGetValue(key, out double next) && now < next) { return false; }
+            if (batteryAsked.TryGetValue(key, out double next) && now < next) { return HelpOnBoard && HelpWanted(key); }
             if (batteryAsked.Count > 64) { batteryAsked.Clear(); }
             batteryAsked[key] = now + BatteryAskEvery;
+            // 2.22.8 (K4, helpboard): the need goes to the board; "on its way" while it waits for a helper there.
+            if (HelpOnBoard)
+            {
+                TrySupply(client, key, fresh, "充飽的電池", $"{gear.Name}沒電了", now, Kind.Supply, SupplyCooldown, priority, assistantsFirst: true);
+                return HelpWanted(key);
+            }
             return TrySupply(client, key, fresh, "充飽的電池", $"{gear.Name}沒電了", now, Kind.Supply, SupplyCooldown, priority, assistantsFirst: true);
         }
 
@@ -190,6 +202,12 @@ namespace CrewWorkPriorities
             if (Busy(key, now)) { return false; }
             var spare = NearestSpare(worker, match, need, reserve);
             if (spare == null) { return false; }
+            // 2.22.8 (K4, helpboard): a non-medical delivery is a board job (Teamwork.Help.cs); the scan goes on (false).
+            if (HelpOnBoard && kind != Kind.MedicSupply)
+            {
+                OfferHelp(kind, key, worker, spare, rank, hold, what, because, c => !Carries(c, i => i == spare) && spare.IsInteractable(c), now);
+                return false;
+            }
             // Assistants first (half the distance), for chores a medic shouldn't walk for (a scanner's battery).
             Func<Character, float> cost = assistantsFirst ? c => Distance(c.WorldPosition, spare.WorldPosition) * (Speech.IsJob(c, "assistant") ? 0.5f : 1f) : null;
             var helper = PickHelper(spare.WorldPosition, rank, c => !Carries(c, i => i == spare) && spare.IsInteractable(c), cost, except: worker);

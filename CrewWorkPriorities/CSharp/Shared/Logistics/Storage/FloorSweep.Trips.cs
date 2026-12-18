@@ -62,6 +62,8 @@ namespace CrewWorkPriorities
             int failures = f.Failures + (atOnce ? 3 : 1);
             double wait = Math.Min(MaxBackoff, FailBackoff * (1 << Math.Min(failures - 1, 4)));
             skip[item] = (now + wait, failures);
+            // 2.22.8 (W5, <BoardFixes jobswave2>): the same growing wait is this bot's failure memory on the item's job.
+            if (BoardJobs.Wave2) { FailMemory.Note(bot, KeyOf(item), EndCause.Failed, now, why, (float)wait); }
             string where = onBot ? "還在身上，收納會再處理" : item.ParentInventory == null ? "還在地上" : $"在 {item.Container?.Name}";
             Log.Key(LogArea.Logistics, $"[CWP 地板] {bot?.Name} 沒收好 {item.Name}（{where}{(atOnce ? "；一開始就放棄：拿不起來或走不到" : "")}；{why}）→ {wait / 60:0} 分鐘後再試", Color.Orange);
             prefabFails.TryGetValue(item.Prefab, out var pf);
@@ -70,6 +72,12 @@ namespace CrewWorkPriorities
             FailMemory.Note(bot, KeyOf(item), EndCause.PrefabFails, now, "這種東西一直失敗", (float)PrefabSkip);
             Log.Key(LogArea.Logistics, $"[CWP 地板] {item.Name} 這種東西連續 {PrefabFailLimit} 次收不起來 → {PrefabSkip / 60:0} 分鐘內不再派人收（省下人手收別的）", Color.Orange);
         }
+
+        /// <summary>
+        /// 2.22.8 (K4, &lt;BoardFixes helpboard&gt;): the objective of <paramref name="bot"/>'s clear of <paramref name="item"/>
+        /// just started by <see cref="Clear"/> (Teamwork's board-granted 清路 runs it); null: none of this bot's.
+        /// </summary>
+        internal static AIObjective ClearObjective(Item item, Character bot) => ClearOf(item) is ClearJob job && job.Bot == bot ? job.Objective : null;
 
         /// <summary>The obstacle clear under way for an item (null: none).</summary>
         private static ClearJob ClearOf(Item item)

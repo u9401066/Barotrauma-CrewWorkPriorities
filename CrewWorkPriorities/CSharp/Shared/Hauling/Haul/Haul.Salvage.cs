@@ -18,6 +18,11 @@ namespace CrewWorkPriorities
         internal const float SalvageAirLeave = 50f;
         /// <summary>Out of our subs, below this (percent) the salvager stops fetching and heads home with what it carries.</summary>
         internal const float SalvageAirTurn = 30f;
+        /// <summary>
+        /// 2.22.8 (K4): the tank a salvager swaps in before it sets out when its worn one is under SalvageAirLeave (percent;
+        /// APPROX A-8.x: a fresh-enough tank for the site and back with margin, above the leave mark so it is not swapped twice).
+        /// </summary>
+        internal const float SalvageTankFull = 80f;
 
         /// <summary>The salvage haul each bot runs (the latest; a finished or dropped one no longer counts).</summary>
         private static readonly Dictionary<Character, AIObjectiveHaul> salvaging = new Dictionary<Character, AIObjectiveHaul>();

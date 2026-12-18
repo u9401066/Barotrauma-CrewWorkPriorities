@@ -19,6 +19,8 @@ namespace CrewWorkPriorities
     {
         /// <summary>The board's source number of the empties trips (ErrandSource.EmptiesTrip).</summary>
         private const int JobSource = (int)ErrandSource.EmptiesTrip;
+        /// <summary>2.22.8 (W5): the board key of <paramref name="item"/>'s job (the failure memory's notes; ChoreOffer's key).</summary>
+        private static WorkKey JobKey(Item item) => new WorkKey(WorkKind.Job, item.ID, JobSource);
         /// <summary>The report group (the round line 雜務's 空罐).</summary>
         private const string Group = "空罐";
         /// <summary>A routine want nobody took within this long is left for the next round (the routine goes on).</summary>

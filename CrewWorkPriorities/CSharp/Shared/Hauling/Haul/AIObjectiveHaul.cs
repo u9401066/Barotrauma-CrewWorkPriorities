@@ -131,7 +131,8 @@ namespace CrewWorkPriorities
             if (IsSalvage)
             {
                 queue.RemoveAll(SalvageGone);
-                SalvageAirCheck();
+                // 2.22.8 (K4): a low tank aboard is swapped first (AIObjectiveHaul.Salvage.cs); the haul waits for it.
+                if (SalvageAirCheck()) { return; }
             }
             else { queue.RemoveAll(i => i.Removed || (i.GetRootInventoryOwner() is Character c && c != character) || (i.ParentInventory != null && i.GetRootInventoryOwner() != character)); }
             foreach (var i in queue.Where(i => i.GetRootInventoryOwner() == character).ToList())

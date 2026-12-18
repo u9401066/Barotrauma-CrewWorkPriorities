@@ -138,7 +138,47 @@ namespace CrewWorkPriorities
                 Finish(run, LeaseEnd.Expired, EndCause.Revoked, RiskWhy + term);
                 return;
             }
-            if (Stalled(run, now)) { Finish(run, LeaseEnd.Expired, EndCause.Stalled, $"{act.StallAfter:0} 秒沒有進展"); }
+            if (Stalled(run, now)) { Finish(run, LeaseEnd.Expired, EndCause.Stalled, StallWords(run)); }
+        }
+
+        /// <summary>The welding tag vanilla's leak fixing looks for (AIObjectiveFixLeak :97).</summary>
+        private static readonly Identifier WeldingTag = "weldingequipment".ToIdentifier();
+
+        /// <summary>
+        /// A stalled run's reason. 2.22.8 (K4, SPEC-2.22.8 §3.9 W2, &lt;BoardFixes weldboard&gt;): a weld (vanilla's
+        /// AIObjectiveFixLeak) says "焊不動" with the tool and fuel check (Ref R102: AIObjectiveFixLeak.cs :97 the tool by its
+        /// tag, :131 no welding fuel above condition 0), so the journal tells an empty tank from a beam that doesn't reach;
+        /// anything else, or the switch off: "N 秒沒有進展" as before.
+        /// </summary>
+        private static string StallWords(ActRun run)
+        {
+            var act = run.Act;
+            if (run.Objective is not AIObjectiveFixLeak || !Fixes.WeldBoard.On) { return $"{act.StallAfter:0} 秒沒有進展"; }
+            var tool = run.Bot?.Inventory?.FindItemByTag(WeldingTag, true);
+            if (tool == null) { return "焊不動（沒有焊槍）"; }
+            if (tool.OwnInventory != null)
+            {
+                bool fuel = false;
+                foreach (var item in tool.OwnInventory.AllItems)
+                {
+                    if (item.HasTag(Tags.WeldingFuel) && item.Condition > 0f) { fuel = true; break; }
+                }
+                if (!fuel) { return "焊不動（焊料用完）"; }
+            }
+            return $"焊不動（{act.StallAfter:0} 秒沒有進展）";
+        }
+
+        /// <summary>
+        /// 2.22.8 (K4, 焊補 self-check c): how long the lease's run had been working on site without its measure improving when
+        /// it was last watched (0: never on site, or no run), and the cause the watch ended it with (Unknown: the watch didn't).
+        /// Read from the lease's end (the run is forgotten at the next watch).
+        /// </summary>
+        internal static double StillFor(BoardLease lease, double now, out EndCause meant)
+        {
+            meant = EndCause.Unknown;
+            if (lease == null || !byLease.TryGetValue(lease, out var run)) { return 0.0; }
+            meant = run.Meant;
+            return run.Act?.Measure == null || double.IsNaN(run.OnSiteAt) ? 0.0 : now - Math.Max(run.BestAt, run.OnSiteAt);
         }
 
         /// <summary>

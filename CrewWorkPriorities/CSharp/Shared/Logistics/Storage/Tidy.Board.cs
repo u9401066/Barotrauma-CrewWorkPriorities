@@ -39,6 +39,13 @@ namespace CrewWorkPriorities
         /// <summary>The board key of a bot's tidying.</summary>
         private static WorkKey KeyOf(Character bot) => new WorkKey(WorkKind.Job, bot.ID, Source);
 
+        /// <summary>
+        /// 2.22.8 (W5, &lt;BoardFixes jobswave2&gt;): the failure memory's sub-key of one stack in a bot's pocket (the job is the
+        /// bot's, so the item's wait is kept per item, like 2.22.6's medical sub-keys: the lease core doesn't read it; the
+        /// bot's own Ignored list still decides, same seconds). Entity ids are unique, so it never equals a bot's job key.
+        /// </summary>
+        private static WorkKey ItemKey(Item item) => new WorkKey(WorkKind.Job, item.ID, Source);
+
         /// <summary>The bot's chosen stack is still to be put away: fresh, still on the bot, no trip under way.</summary>
         private static bool Offered(State state, double now) =>
             state.Objective == null && state.Want != null && now - state.WantAt <= WantFor && !state.Want.Removed &&

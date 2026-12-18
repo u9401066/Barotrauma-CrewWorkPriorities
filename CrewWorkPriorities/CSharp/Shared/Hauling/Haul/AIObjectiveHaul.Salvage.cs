@@ -68,14 +68,100 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Once per Act of a salvage haul: with the air too low, nothing more is fetched (the queue is dropped, said once); the
-        /// carried items still go home (Deliver), or the haul ends.
+        /// carried items still go home (Deliver), or the haul ends. 2.22.8 (ROADMAP 2.22.8 "salvage", &lt;IncidentFixes
+        /// salvagewrecks&gt;): aboard, the low tank is first swapped for a full one, once per haul (<see cref="SwapLowTank"/>).
+        /// True: the swap is under way (the haul's Act waits for it).
         /// </summary>
-        private void SalvageAirCheck()
+        private bool SalvageAirCheck()
         {
-            if (queue.Count == 0 || !SalvageAirLow(out float air)) { return; }
+            if (queue.Count == 0 || !SalvageAirLow(out float air)) { return false; }
+            if (Aboard && SwapLowTank(air)) { return tankSwap != null; }
             queue.Clear();
             if (Aboard && carried.Count == 0 && stowed == 0) { SalvageAirOut = $"潛水裝氧氣只剩 {air:0}%"; }
             Haul.Log(character, $"拾回：氧氣只剩 {air:0}% → 不再拿，{(carried.Count > 0 ? $"帶著 {carried.Count} 件回船" : "回船")}", Microsoft.Xna.Framework.Color.Orange);
+            return false;
+        }
+
+        /// <summary>2.22.8: the tank swap under way (vanilla's contain step into the worn suit's tank slot; null: none).</summary>
+        private AIObjectiveContainItem tankSwap;
+        /// <summary>2.22.8: the swap was tried in this haul (one try: a failure falls back to 2.22.7's stop for air).</summary>
+        private bool tankTried;
+
+        /// <summary>
+        /// 2.22.8: aboard with the worn suit's tank under Haul.SalvageAirLeave: a carried spare of at least
+        /// Haul.SalvageTankFull goes in at once (Escort.SwapTank); else vanilla's AIObjectiveContainItem fetches one (its
+        /// GetItem looks for an oxygen source at that condition, RemoveExisting with a predicate takes out only the low tank;
+        /// AIObjectiveContainItem.cs :94-131, :178-221 at v1.15.40.0; vanilla's own suit-up only swaps a tank under 10 %,
+        /// AIObjectiveFindDivingGear.cs :137-163, so a half tank is never swapped by it; Ref R103). True: swapped now or under way; false:
+        /// no swap (tried already, no suit slot), the caller stops for air as before.
+        /// </summary>
+        private bool SwapLowTank(float air)
+        {
+            if (tankSwap != null) { return true; }
+            if (tankTried) { return false; }
+            tankTried = true;
+            var suit = DivingGear.WornDivingGear(character, out _);
+            var slot = suit?.GetComponent<ItemContainer>();
+            if (slot == null) { return false; }
+            var spare = Escort.SpareTank(character, Haul.SalvageTankFull);
+            if (spare != null && Escort.SwapTank(character, character, spare) is string done)
+            {
+                Haul.Log(character, $"拾回：氧氣只剩 {air:0}% → 出發前換瓶：{done}");
+                return true;
+            }
+            ClearJobs(null);
+            float full = Haul.SalvageTankFull;
+            int? index = slot.HasSubContainers ? slot.FindSuitableSubContainerIndex(Tags.OxygenSource) : null;
+            Haul.Log(character, $"拾回：氧氣只剩 {air:0}% → 出發前去拿一個滿的氧氣瓶換上（{full:0}% 以上）");
+            TryAddSubObjective(ref tankSwap,
+                () => new AIObjectiveContainItem(character, Tags.OxygenSource, slot, objectiveManager)
+                {
+                    AllowToFindDivingGear = false,
+                    IsFindDivingGearSubObjective = true,
+                    ConditionLevel = full,
+                    RemoveExisting = true,
+                    RemoveExistingPredicate = t => t.HasTag(Tags.OxygenSource) && t.ConditionPercentage < full,
+                    TargetSlot = index,
+                },
+                onCompleted: () =>
+                {
+                    RemoveSubObjective(ref tankSwap);
+                    Haul.Log(character, $"拾回：換好氧氣瓶（{(DivingGear.WornDivingGear(character, out float level) != null ? level : 0f):0}%）→ 出發");
+                },
+                onAbandon: () =>
+                {
+                    RemoveSubObjective(ref tankSwap);
+                    Haul.Log(character, "拾回：沒拿到滿的氧氣瓶 → 這次不出去", Microsoft.Xna.Framework.Color.Orange);
+                });
+            return true;
+        }
+
+        /// <summary>
+        /// 2.22.8 (ROADMAP 2.22.8 "salvage": a carrier stopped by a hostile finishes the stow): the haul only brings home what
+        /// the bot carries; nothing more is fetched (WreckSalvage.SiteAbort keeps its run instead of ending it).
+        /// </summary>
+        internal bool ReturnOnly { get; private set; }
+
+        /// <summary>
+        /// 2.22.8: turns the haul into its return leg (<paramref name="why"/> for the line). The number of items it carries
+        /// home; 0: nothing on the bot, the haul is not turned (the run ends as in 2.22.7).
+        /// </summary>
+        internal int TurnHome(string why)
+        {
+            if (!IsSalvage || finished || Abandon) { return 0; }
+            if (ReturnOnly) { return carried.Count; }
+            for (int i = queue.Count - 1; i >= 0; i--)
+            {
+                var item = queue[i];
+                if (item.GetRootInventoryOwner() == character && !carried.Contains(item)) { carried.Add(item); }
+            }
+            if (carried.Count == 0) { return 0; }
+            queue.Clear();
+            ClearJobs(null);
+            RemoveSubObjective(ref tankSwap);
+            ReturnOnly = true;
+            Haul.Log(character, $"拾回：{why} → 不再拿，帶著 {carried.Count} 件回船收好（只回程）", Microsoft.Xna.Framework.Color.Orange);
+            return carried.Count;
         }
 
         /// <summary>

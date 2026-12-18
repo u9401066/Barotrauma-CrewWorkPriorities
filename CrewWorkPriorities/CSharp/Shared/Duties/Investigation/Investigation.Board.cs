@@ -63,7 +63,7 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<BoardLease, Survey> surveys = new Dictionary<BoardLease, Survey>();
 
         /// <summary>The survey goes through the board now: the switch, and the board's jobs on (off: the investigation's own pick).</summary>
-        private static bool OnBoard => Fixes.IncidentSurvey.On && BoardJobs.On;
+        internal static bool OnBoard => Fixes.IncidentSurvey.On && BoardJobs.On;
 
         /// <summary>The machine tracker; a changed cluehorizon rebuilds it at once, the runs carried over (their clocks start again).</summary>
         private static Tracked<ClueState, ClueEvent> ClueRuns(double now)

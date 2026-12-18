@@ -70,6 +70,8 @@ namespace CrewWorkPriorities
             When = () => Fixes.ActuatorDamage.On && !Fixes.DamageBoard.On && !Actuator.FellBackFor(WorkKind.DamageDuty),
             Act = Actuate,
             Band = Band,
+            // 2.22.8 (K4, W3): a Seal run's end (焊料用完; Dispatch.Seal.cs).
+            OnEnd = SealEnded,
         };
 
         /// <summary>ADDENDUM §3.3: the board-solved DamageDuty spec, in force while both &lt;BoardFixes damageboard&gt; and &lt;ActuatorFixes damage&gt; are on.</summary>
@@ -85,6 +87,8 @@ namespace CrewWorkPriorities
             Act = Actuate,
             Band = Band,
             Present = PresentOnBoard,
+            // 2.22.8 (K4, W1–W3): a Seal run's end (焊料用完, the WeldDry note, the stall's verdict; Dispatch.Seal.cs).
+            OnEnd = SealEnded,
         };
 
         /// <summary>An actuated duty's objective ranks at the duty priority (as 2.22.1 raised the loop); one the actuator didn't start keeps the rules' value.</summary>
@@ -129,11 +133,13 @@ namespace CrewWorkPriorities
             if (!handOf.TryGetValue(bot, out var hand)) { return Appraisal.Blocked("現在不能派損管"); }
             if (boardUrgent && hand.Medic) { return Appraisal.Blocked("有人急需治療（醫護先顧傷患）"); }
             if (!Qualifies(hand, d.Job)) { return Appraisal.Blocked(d.Job.Duty == Duty.Seal ? "不能焊這裡" : "修不了這個"); }
-            string why = FailMemory.Holds(bot, offer.Key, Timing.TotalTime) ?? Denied(bot, d);
+            float method = float.NaN;
+            string why = FailMemory.Holds(bot, offer.Key, Timing.TotalTime) ?? Denied(bot, d, out method);
             if (why != null) { return Appraisal.Blocked(why); }
             // 2.22.2 review fix (A7): running for Life and Ship duties; the hard rules block as in the board's shared appraisal.
             bool running = d.Offer.Stake.Layer != Layer.Rest, exact = false;
-            float seconds = d.Site != null ? HullChart.Seconds(bot, d.Site, running, out exact) : 0f;
+            // 2.22.8 (K4, weldboard): an outside trip or a foam grenade brings its own seconds (WeldReach.BoardMethod).
+            float seconds = !float.IsNaN(method) ? method : d.Site != null ? HullChart.Seconds(bot, d.Site, running, out exact) : 0f;
             if (float.IsNaN(seconds) || float.IsInfinity(seconds)) { return Appraisal.Blocked("走不到"); }
             var parts = HazardMap.Appraise(bot, d.Site?.ID ?? 0, d.Offer.Stake.WorkSeconds, running, fireWork: false, out string block);
             if (block != null) { return Appraisal.Blocked(block); }
@@ -161,13 +167,23 @@ namespace CrewWorkPriorities
             return a.Seconds + work + (preferred ? 0f : PreferSeconds);
         }
 
-        /// <summary>The feasibility statics for the duty's target (called, never copied); null: allowed.</summary>
-        private static string Denied(Character bot, BoardDuty d)
+        /// <summary>
+        /// The feasibility statics for the duty's target (called, never copied); null: allowed. 2.22.8 (K4, W1, weldboard
+        /// deciding): a breach judged out of reach from inside asks how this bot would seal it (WeldReach.BoardMethod: outside
+        /// or foam, with <paramref name="seconds"/>; nothing: why); NaN seconds: the walk decides.
+        /// </summary>
+        private static string Denied(Character bot, BoardDuty d, out float seconds)
         {
+            seconds = float.NaN;
             switch (d.Target)
             {
                 case Gap gap:
                     if (gap.Removed || gap.Open <= 0f) { return "破洞已經補好"; }
+                    if (WeldReach.Holds(gap) && WeldReach.OnBoard)
+                    {
+                        if (WeldReach.BoardMethod(bot, gap, out seconds, out string way) == WeldReach.Method.None) { return way; }
+                        return MaySealAt(bot, gap) ? null : "哨站不給焊";
+                    }
                     if (WeldReach.Holds(gap)) { return "要從外面焊"; }
                     return TaskSpawner.LeakDenied(bot, gap) ?? (!gap.IsRoomToRoom && StayInside.Holds is string stay ? stay : null);
                 case Item item when item.GetComponent<Pump>() != null:
@@ -191,6 +207,7 @@ namespace CrewWorkPriorities
         private static void Publish()
         {
             offeredNow.Clear();
+            sealOffered.Clear();
             if (Config.IsAuthority && BoardDecides)
             {
                 var w = Weights.Default;
@@ -207,6 +224,7 @@ namespace CrewWorkPriorities
                         default: PublishItem(job, job.Hands, aboard, w); break;
                     }
                 }
+                CheckSealOffers();
             }
             offeredGone.Clear();
             foreach (var key in offered.Keys)
@@ -218,27 +236,6 @@ namespace CrewWorkPriorities
                 if (Leases.Holder(key) is BoardLease l && l.Live && BoardDecides) { continue; }
                 WorkFeed.Resolve(key, WorkOutcome.Gone, "破洞補好了，或威脅沒了");
                 offered.Remove(key);
-            }
-        }
-
-        /// <summary>A seal job: its hands spread over its breaches in reach (an outside or foam verdict keeps the Errand), one key per gap and hand.</summary>
-        private static void PublishSeal(Job job, int aboard, Weights w)
-        {
-            var gaps = (job.Gaps ?? DamageControl.KnownBreaches).Where(g => !g.Removed && g.Open > 0f && !WeldReach.Holds(g)).ToList();
-            if (gaps.Count == 0) { return; }
-            int hands = Math.Min(job.Hands, gaps.Count * WorkKey.FamilySlots);
-            for (int i = 0; i < hands; i++)
-            {
-                var gap = gaps[i % gaps.Count];
-                int hand = i / gaps.Count;
-                var site = gap.linkedTo.OfType<Hull>().FirstOrDefault();
-                int onGap = (hands - (i % gaps.Count) + gaps.Count - 1) / gaps.Count;
-                // §4.2 (APPROX): a sink or crush clock threatens everyone aboard, a room-only flood the people in its rooms; this gap's share of the inflow, split over its hands.
-                // 2.22.2 review fix: a pool whose clock is the hull's (it sinks the sub before it fills) is a sink clock too.
-                float lives = (job.Kind == DamageControl.ThreatKind.Pool && !HullBinds(job.Clock) ? DamageControl.PeopleInPool(site) : aboard * w.ShipLossShareSink) * DamageControl.GapShare(gap) / Math.Max(1, onGap);
-                float d = gap.Open * WeldSeconds;
-                var stake = new Stake(Layer.Ship, lives, w.LifeQ, d, uses: new StockUse(new StockId(StockKind.WeldFuel), d));
-                Offer(SealKey(gap, hand), job, gap, site, $"損管：封破洞@{Awareness.RoomName(site)}", stake, true);
             }
         }
 

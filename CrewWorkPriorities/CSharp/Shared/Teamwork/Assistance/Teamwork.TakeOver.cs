@@ -25,9 +25,15 @@ namespace CrewWorkPriorities
                     if (Busy(key, now)) { continue; }
                     // Damage control: the reactor only changes hands with its power job; nobody is pulled off a job of theirs.
                     if (!Dispatch.AllowsTakeOver(fixer, item)) { continue; }
-                    var helper = PickHelper(item.WorldPosition, TakeOverPriority,
-                        c => r.DegreeOfSuccess(c) >= Math.Max(mine + Settings.SkillGap, GoodEnough) && !Fixing(c) && !Dispatch.Busy(c, item) &&
-                            Dispatch.MayRepairAt(c, item, quiet: true),
+                    Func<Character, bool> accept = c => r.DegreeOfSuccess(c) >= Math.Max(mine + Settings.SkillGap, GoodEnough) && !Fixing(c) && !Dispatch.Busy(c, item) &&
+                        Dispatch.MayRepairAt(c, item, quiet: true);
+                    // 2.22.8 (K4, helpboard): the board picks the specialist by PickHelper's rules (Teamwork.Help.cs).
+                    if (HelpOnBoard)
+                    {
+                        OfferHelp(Kind.TakeOver, key, fixer, item, TakeOverPriority, TakeOverCooldown, item.Name, $"修 {item.Name} 的成功率只有 {mine:P0}", accept, now);
+                        continue;
+                    }
+                    var helper = PickHelper(item.WorldPosition, TakeOverPriority, accept,
                         c => Distance(c.WorldPosition, item.WorldPosition) - r.DegreeOfSuccess(c) * 1000f, except: fixer);
                     if (helper == null) { continue; }
                     // 2.22.2 (K4, SPEC M5): vanilla's single repair run by the actuator at the take-over's value (AIObjectiveCrewRepair is gone).

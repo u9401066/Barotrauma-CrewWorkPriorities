@@ -96,6 +96,7 @@ namespace CrewWorkPriorities
             var job = new Job { Bot = bot, Objective = objective, Started = now };
             jobs[clue] = job;
             clue.Investigator = bot;
+            // R35 legacy survey (Update returns before Start while the survey's board path decides: OnBoard)
             RosterSweep.Claim(bot, ErrandSource.Investigation, bot.ID, $"查看@{Awareness.RoomName(clue.Hull)}", "Investigation", WorkClass.Upkeep, clue.Hull, objective,
                 held: () => jobs.TryGetValue(clue, out var j) && j == job, lapse: () => job.Lapsed = true);
             sent++;

@@ -67,7 +67,11 @@ namespace CrewWorkPriorities
             Judged++;
             Log.Line($"[CWP 損管] {c.Name}：{Storage.HullName(room)} 的破洞{seen}（離地板 {gapUp:0}px、瞄準高度 {aim:0}px、距離 {d:0}px／光束可及 {limit:0}px、原版判定 {vanilla:0}px、" +
                 $"水深 {water:0}px、{(gap.IsHorizontal ? "牆上" : "地板或天花板")}）→ {(ordered ? "有命令，照做；" : "")}{Plan(v, method, wait, outsideWhy)}", Color.Orange);
-            if (!ordered && fix != null) { fix.Abandon = true; }
+            // 2.22.8 (K4, weldboard): a Seal lease's own weld isn't abandoned here (vanilla's give-up would end the lease as
+            // Failed and keep this bot off the breach): the lease's Abort sees the verdict and revokes it (no back-off), and the
+            // next appraisal chooses how this bot seals it now.
+            bool leased = OnBoard && c.AIController is HumanAIController own && own.ObjectiveManager.Objectives.Contains(fix);
+            if (!ordered && fix != null && !leased) { fix.Abandon = true; }
             watches.Remove(c);
             extensions.Remove(c);
             Start(v, method, wait, outsideWhy, now);
@@ -116,11 +120,12 @@ namespace CrewWorkPriorities
                 case Method.WaitWater:
                     Say(v, $"{room}的破洞{high}，從地板搆不到。水再淹高一點（約 {wait:0} 秒）就游上去焊，先別去底下站。");
                     break;
+                // 2.22.8 (K4, weldboard): on the board the Seal offer sends the grenade or the welder (per bot, WeldReach.Board.cs).
                 case Method.Foam:
-                    if (!FoamGrenades.Request(v.Gap)) { v.FoamTried = true; }
+                    if (!OnBoard && !FoamGrenades.Request(v.Gap)) { v.FoamTried = true; }
                     break;
                 case Method.Outside:
-                    if (!StartOutside(v, now)) { v.OutsideTried = true; }
+                    if (!OnBoard && !StartOutside(v, now)) { v.OutsideTried = true; }
                     break;
                 default:
                     // Once per breach and round, however often it is looked at again.
@@ -153,7 +158,9 @@ namespace CrewWorkPriorities
                     verdicts.Remove(gap);
                     continue;
                 }
-                if (v.Method == Method.Foam)
+                // 2.22.8 (K4, weldboard): the board's grenade is the Seal lease's (WeldReach.Board.cs); its plan stands while it is on its way.
+                if (v.Method == Method.Foam && OnBoard && BoardFoamBusy(gap)) { continue; }
+                if (v.Method == Method.Foam && !OnBoard)
                 {
                     if (FoamGrenades.Busy(gap))
                     {
