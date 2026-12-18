@@ -101,7 +101,7 @@ namespace CrewWorkPriorities
         };
 
         /// <summary>"武器 4、彈藥 6、藥品 9、潛水衣 2、貴重 1" of a list of items.</summary>
-        private static string Tally(List<Item> items)
+        internal static string Tally(List<Item> items)
         {
             var n = new int[Roles.Length];
             foreach (var item in items)
@@ -131,6 +131,21 @@ namespace CrewWorkPriorities
             if (total == 0 && interrupted == 0 && started.Count == 0) { return ""; }
             return $"拾回 {total} 件（{Words(brought)}）｜中斷 {interrupted} 次（敵人再出現）";
         }
+
+        /// <summary>2.22.7 (K3, the round line 拾回): enemy vessels salvaged this round (an offer was made).</summary>
+        internal static int VesselsSalvaged => started.Count;
+
+        /// <summary>2.22.7 (K3, the round line 拾回): items brought from enemy vessels this round in the role's slot (Roles' order).</summary>
+        internal static int VesselBrought(int role) => role >= 0 && role < brought.Length ? brought[role] : 0;
+
+        /// <summary>2.22.7 (K3, the round line 拾回): enemy-vessel trips cut short by the enemy.</summary>
+        internal static int Interrupted => interrupted;
+
+        /// <summary>2.22.7 (K3): the roles' words in the lines' order (the round line counts them).</summary>
+        internal static int RoleCount => Roles.Length;
+
+        /// <summary>2.22.7 (K3): one role's word by its slot.</summary>
+        internal static string RoleWord(int role) => Word(Roles[role]);
 
         /// <summary>Round start.</summary>
         internal static void Reset()

@@ -79,7 +79,7 @@ namespace CrewWorkPriorities
             }
             if (Timing.TotalTime < nextStow) { return; }
             stowTarget = item;
-            var container = noCabinet.Contains(item) ? null : Storage.ContainerFor(character, item);
+            var container = noCabinet.Contains(item) ? null : IsSalvage ? SalvageContainer(item) : Storage.ContainerFor(character, item);
             if (container == null)
             {
                 // No cabinet has room (the suit lockers full, say): aboard and out of the way beats out there.
@@ -181,6 +181,12 @@ namespace CrewWorkPriorities
             bool mining = IsMining || mined > 0 || trips > 0;
             ClearJobs(null);
             IsCompleted = true;
+            // 2.22.7 (K3): a salvage haul has no order to dismiss and no one to report to (the board job speaks).
+            if (IsSalvage)
+            {
+                FinishSalvage(why);
+                return;
+            }
             string what = mining ? $"採礦{(why == null ? "完成" : "結束")}（{siteLabel ?? "指定的礦"}）：採下 {mined} 個" : "搬運完成：";
             string summary = $"{what}{(mining ? "，" : "")}收好 {stowed} 件{(dropped > 0 ? $"、{dropped} 件沒櫃子放得下放在地上" : "")}{(failed.Count > 0 ? $"、{failed.Count} 件拿不到或採不到" : "")}{(why == null ? "" : $"｜{why}")}";
             Haul.Log(character, summary, why == null ? null : Color.Orange);

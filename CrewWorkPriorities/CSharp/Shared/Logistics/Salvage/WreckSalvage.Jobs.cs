@@ -5,7 +5,8 @@
 // CWP's StockMove: vanilla's GetItem for the item, then vanilla's ContainItem into where storage puts it on our subs (the
 // container resolved at the grant; none: no trip); 2.22.2 deep review 3: as an away trip (StockMove.Away: allowed outside and
 // on the enemy vessel, a GoTo there and back, an item on a dead enemy's body taken). Relapse (the vessel no
-// longer Closed) withdraws every offer and stops the trips.
+// longer Closed) withdraws every offer and stops the trips. 2.22.7 (K3): the trip is registered with Executor.Trips at
+// TripPriority (unregistered, the actuated StockMove ranked 0); the wrecks and ruins are WreckSalvage.Sites.cs.
 using Barotrauma;
 using Barotrauma.Items.Components;
 using Microsoft.Xna.Framework;
@@ -43,6 +44,8 @@ namespace CrewWorkPriorities
         /// <summary>Once a second (BoardJobs.Sources): each Closed enemy vessel's items as jobs, within the hands and the time.</summary>
         internal static void Publish(double now)
         {
+            // 2.22.7 (K3): the wrecks and ruins first (<IncidentFixes salvagewrecks>, WreckSalvage.Sites.cs), then 2.22.2's vessels.
+            PublishSites(now);
             if (!On) { return; }
             incidents.Clear();
             IncidentBook.Of(IncidentKind.EnemyVessel, incidents);
@@ -84,12 +87,14 @@ namespace CrewWorkPriorities
         {
             if (takeable.TryGetValue(item, out var kept) && now < kept.Until) { return kept.Can; }
             if (takeable.Count > 1024) { takeable.Clear(); }
-            bool can = CanAnyoneTake(item, now);
+            // 2.22.7 (K3): a wreck's or ruin's heavy suit goes by the salvage haul (carried in hands across water, S2).
+            bool can = CanAnyoneTake(item, now, Sides.PlaceOf(item.Submarine) is Place.Wreck or Place.Ruin);
             takeable[item] = (now + TakeableFor, can);
             return can;
         }
 
-        private static bool CanAnyoneTake(Item item, double now)
+        /// <summary>Some bot of ours passes the item tests; <paramref name="hauled"/>: a heavy suit may cross water (the site haul).</summary>
+        private static bool CanAnyoneTake(Item item, double now, bool hauled)
         {
             var hull = (item.GetRootInventoryOwner() as Character)?.CurrentHull ?? item.CurrentHull;
             if (hull == null) { return false; }
@@ -99,7 +104,7 @@ namespace CrewWorkPriorities
             {
                 if (bot == null || bot.Removed || !WorldState.IsAble(bot) || !WorldState.IsCrewSub(bot.Submarine) || item.IgnoreByAI(bot)) { continue; }
                 if (FailMemory.Holds(bot, key, now) != null || !Fits(bot, item)) { continue; }
-                if (heavy && WetWay(bot, hull)) { continue; }
+                if (heavy && !hauled && WetWay(bot, hull)) { continue; }
                 if (HomeOf(item, bot) == null) { continue; }
                 return true;
             }
@@ -264,13 +269,19 @@ namespace CrewWorkPriorities
             if (lease.Bot == null || item.Removed) { return null; }
             var home = HomeOf(item, lease.Bot);
             if (home == null) { return null; }
+            // 2.22.7 (K3): registered as a trip so it ranks (an actuated StockMove reports its own Priority field, 0: below Idle).
+            if (lease.Bot.AIController is not HumanAIController ai) { return null; }
+            var bot = lease.Bot;
+            var objective = new AIObjectiveStockMove(bot, ai.ObjectiveManager, item, home) { Away = true, CanTake = it => Fits(bot, it) };
+            Executor.Trips.Add(ai.ObjectiveManager, objective, new TripInfo(GearKind.Stow, $"拾回：{item.Name}", TripPriority, Cond.None));
+            if (!ai.ObjectiveManager.Objectives.Contains(objective)) { return null; }
             lease.Pickup = item.ID;
             taking[lease] = item;
             vesselOf[lease] = vessel;
             return new Actuation
             {
                 Label = CleanupItemsId,
-                Make = (l, m) => new AIObjectiveStockMove(l.Bot, m, item, home) { Away = true, CanTake = it => Fits(l.Bot, it) },
+                Make = (l, m) => objective,
                 // 2.22.2 review fix: in hand, the progress is the way home (flat at "picked up", the return ended as stalled).
                 Measure = l => item.IsOwnedBy(l.Bot) ? Carried - Vector2.Distance(l.Bot.WorldPosition, home.Item.WorldPosition) / Percent
                     : -Vector2.Distance(l.Bot.WorldPosition, item.WorldPosition) / Percent,
@@ -295,6 +306,7 @@ namespace CrewWorkPriorities
             {
                 int i = Array.IndexOf(Roles, RoleOf(item));
                 if (i >= 0) { brought[i]++; }
+                StockLedger.Salvaged(i >= 0 ? RoleWord(i) : "其他", 1); // 2.22.7 K3 merge (NOTES-K1 §5): the ledger's 補回 and D8's trip line
                 var at = item.Container;
                 Log.Key(LogArea.Logistics, $"[CWP 拾回] {lease.Bot.Name} 帶回 {item.Name} → {(at != null ? $"{at.Name} @{at.CurrentHull?.DisplayName?.Value ?? "?"}" : "船上")}");
                 return;
@@ -310,6 +322,11 @@ namespace CrewWorkPriorities
         internal static bool OnTrip(Character bot)
         {
             foreach (var pair in taking)
+            {
+                if (pair.Key.Bot == bot && pair.Key.Live) { return true; }
+            }
+            // 2.22.7 (K3): a wreck or ruin run too.
+            foreach (var pair in siteRuns)
             {
                 if (pair.Key.Bot == bot && pair.Key.Live) { return true; }
             }
@@ -329,6 +346,7 @@ namespace CrewWorkPriorities
             incidents.Clear();
             found.Clear();
             takeable.Clear();
+            ResetSites();
         }
     }
 }

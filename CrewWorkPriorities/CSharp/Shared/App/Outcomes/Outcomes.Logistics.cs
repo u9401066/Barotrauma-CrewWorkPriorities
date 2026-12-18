@@ -11,17 +11,18 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The ASCII fields of the [CWP RESULT] line (" stock_gaps=… stock_jobs=… stock_advise=… stock_none=…
         /// stock_rows_known=… persist_ok=… chores_jobs=… chores_capped=… exec_refused=… exec_replaced=… exec_placefail=…
-        /// storage_full=… storage_lines=… stock_turret_rows=…").
+        /// storage_full=… storage_lines=… stock_turret_rows=… salvage_sites=… salvage_items=… salvage_aborts=…").
         /// </summary>
         internal static string LogisticsResultFields()
         {
             var stock = StockLedger.Result();
+            var salvage = SalvageSites.Result();
             return string.Format(CultureInfo.InvariantCulture, " stock_gaps={0} stock_jobs={1} stock_advise={2} stock_none={3} stock_rows_known={4}"
                 + " persist_ok={5} chores_jobs={6} chores_capped={7} exec_refused={8} exec_replaced={9} exec_placefail={10}"
-                + " storage_full={11} storage_lines={12} stock_turret_rows={13}",
+                + " storage_full={11} storage_lines={12} stock_turret_rows={13} salvage_sites={14} salvage_items={15} salvage_aborts={16}",
                 stock.Gaps, stock.Jobs, stock.Advise, stock.None, stock.RowsKnown, ConsumptionFile.Ok ? 1 : 0,
                 BoardJobs.ChoresGranted, BoardJobs.Capped, Executor.Trips.Refused, Executor.Trips.SilentReplaced, Executor.Trips.PlaceFailures,
-                Storage.FullZones, Storage.LinesPrinted, AmmoStock.TurretRows);
+                Storage.FullZones, Storage.LinesPrinted, AmmoStock.TurretRows, salvage.Sites, salvage.Items, salvage.Aborts);
         }
     }
 }

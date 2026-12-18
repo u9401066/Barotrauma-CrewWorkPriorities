@@ -97,7 +97,7 @@ namespace CrewWorkPriorities
         internal static Vitals Classify(Func<string, float> now, Func<string, float> before, bool lowAir = false)
         {
             var v = new Vitals();
-            foreach (var s in Signs)
+            foreach (var s in Rows)
             {
                 float x = now(s.Id);
                 if (x < s.Serious || x <= 0f) { continue; }
@@ -187,12 +187,14 @@ namespace CrewWorkPriorities
         private static readonly Identifier SeizureId = "seizure".ToIdentifier();
 
         /// <summary>The signs are read: the setting is on and Neurotrauma is there (without it nothing changes).</summary>
-        internal static bool VitalsActive => Settings.Enabled && Settings.Vitals && Config.Enabled && NtBridge.Present;
+        /// <remarks>2.22.7 (carried over from 2.22.6): or another adapter declared organ or consciousness signs (Capabilities).</remarks>
+        internal static bool VitalsActive => Settings.Enabled && Settings.Vitals && Config.Enabled &&
+            (NtBridge.Present || Capabilities.Has(Capability.Organs) || Capabilities.Has(Capability.Consciousness));
 
         /// <summary>The ids read for the signs: every sign, and what holds one (the needle), built on first use.</summary>
         private static string[] sampled;
 
-        private static string[] Sampled => sampled ??= Signs.Select(s => s.Id).Concat(Signs.Select(s => s.HeldBy).Where(h => h.Length > 0)).Distinct().ToArray();
+        private static string[] Sampled => sampled ??= Rows.Select(s => s.Id).Concat(Rows.Select(s => s.HeldBy).Where(h => h.Length > 0)).Distinct().ToArray();
 
         /// <summary>
         /// The strongest of each sampled id on them now (every limb for those on a limb). What stops a sign on a limb (the
@@ -201,6 +203,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static float[] Sample(Character c)
         {
+            var signs = Rows;
             var ids = Sampled;
             var values = new float[ids.Length];
             foreach (var a in c.CharacterHealth.GetAllAfflictions())
@@ -211,7 +214,7 @@ namespace CrewWorkPriorities
                     if (a.Identifier == ids[i] && a.Strength > values[i]) { values[i] = a.Strength; }
                 }
             }
-            foreach (var s in Signs)
+            foreach (var s in signs)
             {
                 if (!s.Stops || s.HeldBy.Length == 0) { continue; }
                 int at = Array.IndexOf(ids, s.HeldBy);
@@ -291,7 +294,7 @@ namespace CrewWorkPriorities
 
         /// <summary>One of the signs at its serious strength or more (the reports name it even when only a scanner would show it).</summary>
         internal static bool IsSign(Affliction a) =>
-            VitalsActive && a != null && Signs.Any(s => a.Identifier == s.Id && a.Strength >= s.Serious && a.Strength > 0f);
+            VitalsActive && a != null && Rows.Any(s => a.Identifier == s.Id && a.Strength >= s.Serious && a.Strength > 0f);
 
         /// <summary>The sign ids Neurotrauma should define (the contract check; not CWP's own counters).</summary>
         internal static IEnumerable<string> SignIds => Signs.Where(s => s.Id != FaintsId).Select(s => s.Id).Concat(Signs.Select(s => s.HeldBy).Where(h => h.Length > 0)).Distinct();

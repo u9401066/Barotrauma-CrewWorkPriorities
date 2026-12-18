@@ -48,7 +48,7 @@ namespace CrewWorkPriorities
             if (MedicalKnowledge.Strongest(p, HypoxemiaId) >= HypoxemiaFrom) { ids.Add(HypoxemiaId); }
             if (p.Oxygen < 0f && AfflictionPrefab.OxygenLow != null) { ids.Add(AfflictionPrefab.OxygenLow.Identifier); }
             if (MedicalKnowledge.Strongest(p, BloodLossId) >= BloodLossFrom) { ids.Add(BloodLossId); }
-            foreach (var s in Triage.Signs)
+            foreach (var s in Triage.Rows)
             {
                 // Not an organ past saving (lungs at 99: only a transplant) nor the arrests themselves (above).
                 if (float.IsInfinity(s.Acute) || s.Arrest || s.Irreversible <= s.Acute) { continue; }

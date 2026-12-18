@@ -47,6 +47,21 @@ namespace CrewWorkPriorities
                 Done = o => OnWorn(r, o),
             };
             var site = (item.RootContainer ?? item).CurrentHull;
+            var info = new TripInfo(Kind, $"戰備：穿{item.Name}", Fixes.GearPriority.Value, Cond.None);
+            void Fetching(double at)
+            {
+                Enter(r, GearState.Fetching, at);
+                Note(r, $"去穿 {item.Name}（{SlotWords(slot)}，多 {gain:0} 分；走 {eta:0} 秒、接敵約 {Contact(contact)}；{(r.Origin?.Item?.Name ?? "地上")} @{Storage.HullName(site)}）", at);
+                SayOnce(f, "gear.suitup", "敵人還要一陣子才到，我先去穿[item]。", item.Name);
+            }
+            // 2.22.7 (K3, §3.7): the board decides when (a pinned job; CombatGear.Board.cs); the record waits CLAIMED meanwhile.
+            var pending = new PendingTrip { Objective = r.Trip, Info = info, Label = info.Label, Class = WorkClass.Support, Site = site, Fetch = true, Then = Fetching };
+            if (Await(r, pending, now))
+            {
+                if (r.Pending != null) { Note(r, $"等工作板排上：{item.Name}（{SlotWords(slot)}）", now); }
+                return;
+            }
+            // R34 legacy jobswave2: the 2.22.6 errand claim (jobswave2 off and K2's adapter not run).
             RosterSweep.Claim(f, Source, item.ID, $"戰備：穿{item.Name}", "戰備換裝", WorkClass.Support, site, r.Trip,
                 held: () => records.TryGetValue((f, slot), out var live) && live == r && r.State is GearState.Claimed or GearState.Fetching,
                 lapse: () => r.AbortWhy ??= "沒排上（租約過期）");
@@ -57,10 +72,8 @@ namespace CrewWorkPriorities
                 End(r, GearState.Idle, now);
                 return;
             }
-            Executor.Trips.Add(manager, r.Trip, new TripInfo(Kind, $"戰備：穿{item.Name}", Fixes.GearPriority.Value, Cond.None));
-            Enter(r, GearState.Fetching, now);
-            Note(r, $"去穿 {item.Name}（{SlotWords(slot)}，多 {gain:0} 分；走 {eta:0} 秒、接敵約 {Contact(contact)}；{(r.Origin?.Item?.Name ?? "地上")} @{Storage.HullName(site)}）", now);
-            SayOnce(f, "gear.suitup", "敵人還要一陣子才到，我先去穿[item]。", item.Name);
+            Executor.Trips.Add(manager, r.Trip, info);
+            Fetching(now);
         }
 
         /// <summary>The contact estimate in words.</summary>
@@ -91,6 +104,15 @@ namespace CrewWorkPriorities
         {
             var manager = ManagerOf(r.Bot);
             if (r.State == GearState.Worn) { return; }
+            // 2.22.7 (K3): waiting for the board's grant: the same rechecks (their limits end a wait the board never grants).
+            if (r.Pending != null)
+            {
+                r.AbortWhy ??= StillSafe(r, now);
+                if (r.AbortWhy == null) { return; }
+                r.Pending = null;
+                Abort(r, r.AbortWhy, now);
+                return;
+            }
             if (r.Trip == null || manager == null || !manager.Objectives.Contains(r.Trip))
             {
                 var trip = r.Trip;

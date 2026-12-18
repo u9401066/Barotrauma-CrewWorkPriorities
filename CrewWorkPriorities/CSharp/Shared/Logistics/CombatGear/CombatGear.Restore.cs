@@ -23,11 +23,14 @@ namespace CrewWorkPriorities
         /// <summary>The step each record's trip does (for its outcome).</summary>
         private static readonly System.Collections.Generic.Dictionary<GearRecord, RestoreStep> steps = new System.Collections.Generic.Dictionary<GearRecord, RestoreStep>();
 
+        /// <summary>Still fighting for the change back: a trigger, or boarded (an intruder seen, not yet known inside; review).</summary>
+        private static bool Fighting => Triggered || WorldState.Boarded;
+
         /// <summary>WORN / RESTORE_DUE: a trigger keeps it on; the gate makes it due; OUTFIT_KEEPS hands it over; a free trip slot starts the change back.</summary>
         private static void StepWorn(GearRecord r, double now)
         {
             // Boarded counts as a fight here too (an intruder seen, not yet known inside): the quiet starts over (review).
-            if (Triggered || WorldState.Boarded)
+            if (Fighting)
             {
                 if (r.State == GearState.RestoreDue)
                 {
@@ -64,7 +67,7 @@ namespace CrewWorkPriorities
                 End(r, GearState.Dropped, now);
                 return;
             }
-            if (Triggered || WorldState.Boarded)
+            if (Fighting)
             {
                 r.DueAt = double.NaN;
                 r.Waiting = "還在打";
@@ -107,6 +110,12 @@ namespace CrewWorkPriorities
             if (now < r.RetryAt)
             {
                 r.Waiting = r.RetryWhy;
+                return;
+            }
+            // 2.22.7 (K3): a step already waits for the board's grant (CombatGear.Board.cs).
+            if (r.Pending != null)
+            {
+                r.Waiting = "等工作板排上";
                 return;
             }
             if (Executor.Trips.Active(manager, out var busy) != null)
@@ -160,15 +169,28 @@ namespace CrewWorkPriorities
             }
             trip.Abort = () => Triggered ? "又開戰" : null;
             trip.Done = o => OnRestored(r, o);
-            r.Trip = trip;
-            steps[r] = step;
             var site = bot.CurrentHull;
+            var info = new TripInfo(Kind, label, Armory.Settings.ReturnPriority, Cond.NotBoarded);
+            void Began(double at)
+            {
+                r.Trip = trip;
+                steps[r] = step;
+                Enter(r, GearState.Restoring, at);
+                Note(r, $"{label}（{StepWords(step)}）", at);
+            }
+            // 2.22.7 (K3, §3.7): the board decides when (a pinned job); the record keeps its state until the grant.
+            if (Await(r, new PendingTrip { Objective = trip, Info = info, Label = label, Class = WorkClass.Upkeep, Site = site, Then = Began }, now))
+            {
+                if (r.Pending != null) { r.Waiting = "等工作板排上"; }
+                return;
+            }
+            r.Trip = trip;
+            // R34 legacy jobswave2: the 2.22.6 errand claim (jobswave2 off and K2's adapter not run).
             RosterSweep.Claim(bot, Source, r.Armour.ID, label, "戰備換裝", WorkClass.Upkeep, site, trip,
                 held: () => records.TryGetValue((bot, r.Slot), out var live) && live == r && r.State == GearState.Restoring && r.Trip == trip,
                 lapse: () => { });
-            Executor.Trips.Add(manager, trip, new TripInfo(Kind, label, Armory.Settings.ReturnPriority, Cond.NotBoarded));
-            Enter(r, GearState.Restoring, now);
-            Note(r, $"{label}（{StepWords(step)}）", now);
+            Executor.Trips.Add(manager, trip, info);
+            Began(now);
         }
 
         /// <summary>
@@ -288,56 +310,6 @@ namespace CrewWorkPriorities
             var box = (a.ParentInventory as ItemInventory)?.Container;
             // r.Home: the cabinet R-b or the return chose (HomeFor may answer another one once the armour is in it).
             return box != null && (box == r.Origin || box == r.EverydayAt || box == r.Home || box == Storage.HomeFor(a, r.Bot));
-        }
-
-        /// <summary>RETURNING: the armour is carried home from where it ended (the floor, the backpack); nowhere to go: left for tidying.</summary>
-        private static void StartReturn(GearRecord r, double now)
-        {
-            var bot = r.Bot;
-            var armour = r.Armour;
-            var manager = ManagerOf(bot);
-            if (armour == null || armour.Removed || armour.GetRootInventoryOwner() is Character other && other != bot)
-            {
-                Note(r, "護甲被拿走／不見了：紀錄結束", now);
-                End(r, GearState.Dropped, now);
-                return;
-            }
-            var home = HomeOf(r);
-            if (home == null || manager == null)
-            {
-                Note(r, $"{armour.Name} 沒有櫃子可放（{Storage.HomeReason(armour)}）→ 先放著，之後收納再收", now);
-                Finish(r, now, returned: false);
-                return;
-            }
-            var objective = new AIObjectiveContainItem(bot, armour, home, manager) { RemoveEmpty = false, AllowToFindDivingGear = false };
-            r.Return = objective;
-            r.Home = home;
-            Executor.Trips.Add(manager, objective, new TripInfo(Kind, $"戰備：{armour.Name}→{home.Item.Name}", Armory.Settings.ReturnPriority, Cond.NotBoarded));
-            Func<bool> held = () => records.TryGetValue((bot, r.Slot), out var live) && live == r && r.State == GearState.Returning && r.Return == objective;
-            CarryLedger.Claim(bot, armour, "戰備換裝", "換下的護甲送回櫃子", held);
-            // Scenario gaps (SPEC 3 Interplay "Board"): the return trip holds an errand lease like the fetch and the change back.
-            RosterSweep.Claim(bot, Source, armour.ID, $"戰備：{armour.Name}送回{home.Item.Name}", "戰備換裝", WorkClass.Upkeep, home.Item.CurrentHull, objective, held, lapse: () => { });
-            Enter(r, GearState.Returning, now);
-            Note(r, $"把 {armour.Name} 送回 {home.Item.Name}", now);
-        }
-
-        /// <summary>RETURNING's second: a trigger abandons it (the armour stays at hand), its end finishes the record either way.</summary>
-        private static void StepReturning(GearRecord r, double now)
-        {
-            var manager = ManagerOf(r.Bot);
-            if (Triggered)
-            {
-                // Review fix 1: not a change back (no "fight's over" line as the next fight starts, no count, no flap stamp).
-                Count("送回途中又開戰");
-                Note(r, "又開戰：護甲先放身邊，紀錄結束（不算換回）", now);
-                End(r, GearState.Idle, now);
-                return;
-            }
-            if (r.Return != null && manager != null && manager.Objectives.Contains(r.Return)) { return; }
-            r.Return = null;
-            bool home = ArmourHome(r);
-            if (!home) { Note(r, $"{r.Armour?.Name} 沒送回去 → 先放著，之後收納再收", now); }
-            Finish(r, now, returned: home);
         }
 
         /// <summary>The change back is done: logged, counted, said; the slot holds (Outfit's changed time), the flap guard starts.</summary>

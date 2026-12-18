@@ -56,14 +56,16 @@ namespace CrewWorkPriorities
         {
             hauls.Clear();
             Mines.Clear();
+            salvaging.Clear();
         }
 
         /// <summary>Another hauler or miner is on its way to it right now.</summary>
         internal static bool TargetedByOther(Item item, Character bot) =>
             Character.CharacterList.Any(c => c != bot && !c.IsDead && c.IsBot && Of(c)?.Target == item);
 
+        /// <summary>The bot's haul: its haul or mining order's, else (2.22.7) its salvage haul (Haul.Salvage.cs); null: none.</summary>
         internal static AIObjectiveHaul Of(Character bot) =>
-            (bot?.AIController as HumanAIController)?.ObjectiveManager.CurrentOrders.Select(o => o?.Objective).OfType<AIObjectiveHaul>().FirstOrDefault();
+            (bot?.AIController as HumanAIController)?.ObjectiveManager.CurrentOrders.Select(o => o?.Objective).OfType<AIObjectiveHaul>().FirstOrDefault() ?? SalvageOf(bot);
 
         /// <summary>Lying loose (not in an inventory, not attached or wired) and something a bot can carry off.</summary>
         internal static bool Loose(Item item) =>

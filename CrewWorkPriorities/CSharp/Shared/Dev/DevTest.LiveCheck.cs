@@ -111,6 +111,7 @@ namespace CrewWorkPriorities
             Group("物流", LogisticsSmoke, none, failed); // 2.22.7 K1: I6 rows, gaps to work or advice, one writer, one target source; K4: home facts (DevTest.LogisticsSmoke)
             Group("執行器", ExecutorSmoke, none, failed); // 2.22.7 K2: one trip table, no silent replacement, placing failures (DevTest.Wave2Smoke)
             Group("雜務", ChoresSmoke, none, failed); // 2.22.7 K2: no feature picks its own bot, pinned jobs (DevTest.Wave2Smoke)
+            Group("拾回", () => SalvageSites.SelfCheck(Check), none, failed); // 2.22.7 K3: ownership, hostiles, live wreck AI, heavy suits (SalvageSites.SelfCheck)
         }
 
         /// <summary>

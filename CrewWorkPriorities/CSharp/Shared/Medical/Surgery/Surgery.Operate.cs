@@ -144,7 +144,7 @@ namespace CrewWorkPriorities
         internal static string PatientGate(Character p, out bool inPlace)
         {
             inPlace = false;
-            if (!NtBridge.Present) { return "沒有 Neurotrauma"; }
+            if (!NtBridge.Present && !Capabilities.Has(Capability.Surgery)) { return "沒有 Neurotrauma（或其他手術模組）"; }
             if (NotOperable(p) is string notOperable) { return notOperable; }
             // 2.20.7: CPR and the life-savers first in a cardiac arrest (DangerOf stops it at once) or a respiratory one nothing ventilates.
             if (Settings.ArrestFirst && Resuscitation.UncoveredArrest(p) is string arrest) { return $"{arrest}，先急救"; }

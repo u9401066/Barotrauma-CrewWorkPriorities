@@ -7,7 +7,7 @@ using System.Linq;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// The haul and mining orders at work (<see cref="Haul"/>, <see cref="Mining"/>): out, take one thing after the
+    /// The haul and mining orders at work (and, 2.22.7, the salvage haul of a board job: AIObjectiveHaul.Salvage.cs) (<see cref="Haul"/>, <see cref="Mining"/>): out, take one thing after the
     /// other, home when full, hurt or called back, put everything away, out again while there is something left.
     /// </summary>
     internal sealed partial class AIObjectiveHaul : AIObjective
@@ -99,6 +99,12 @@ namespace CrewWorkPriorities
                 Priority = 0f;
                 return Priority;
             }
+            // 2.22.7 (K3): a salvage haul is a board job's trip, not an order: its fixed priority (Executor.Trips ranks it the same).
+            if (IsSalvage)
+            {
+                Priority = salvagePriority;
+                return Priority;
+            }
             Priority = objectiveManager.IsOrder(this)
                 ? Math.Max(objectiveManager.GetOrderPriority(this), AIObjectiveManager.LowestOrderPriority)
                 : AIObjectiveManager.LowestOrderPriority;
@@ -110,7 +116,7 @@ namespace CrewWorkPriorities
         private bool Aboard => character.CurrentHull != null && HomeScope.IsHome(character.Submarine);
 
         /// <summary>The order it's working on, out there: find safety shouldn't pull it home (see <see cref="Escort.KeepsOut"/>).</summary>
-        internal bool InField => !finished && !Abandon && objectiveManager.CurrentOrder == this && !Aboard;
+        internal bool InField => !finished && !Abandon && (objectiveManager.CurrentOrder == this || (IsSalvage && objectiveManager.CurrentObjective == this)) && !Aboard;
 
         public override void Act(float deltaTime)
         {
@@ -118,7 +124,9 @@ namespace CrewWorkPriorities
             double now = Timing.TotalTime;
             Settle();
             CountCut();
-            queue.RemoveAll(i => i.Removed || (i.GetRootInventoryOwner() is Character c && c != character) || (i.ParentInventory != null && i.GetRootInventoryOwner() != character));
+            // 2.22.7 (K3): a salvage haul's items may lie in a container or on a wreck's corpse; only gone or taken ones leave the list.
+            if (IsSalvage) { queue.RemoveAll(SalvageGone); }
+            else { queue.RemoveAll(i => i.Removed || (i.GetRootInventoryOwner() is Character c && c != character) || (i.ParentInventory != null && i.GetRootInventoryOwner() != character)); }
             foreach (var i in queue.Where(i => i.GetRootInventoryOwner() == character).ToList())
             {
                 queue.Remove(i);
@@ -191,7 +199,7 @@ namespace CrewWorkPriorities
             foreach (var i in queue)
             {
                 if (failed.TryGetValue(i, out double until) && now < until) { continue; }
-                if (!Fetchable(i)) { continue; }
+                if (!Wanted(i)) { continue; }
                 float d = Vector2.DistanceSquared(i.WorldPosition, character.WorldPosition);
                 if (d < bestDistance)
                 {
@@ -200,7 +208,7 @@ namespace CrewWorkPriorities
                 }
             }
             // Gone from where it lay (picked up by someone, put into a cabinet): off the list.
-            queue.RemoveAll(i => !Fetchable(i) && i.GetRootInventoryOwner() != character);
+            queue.RemoveAll(i => !Wanted(i) && i.GetRootInventoryOwner() != character);
             return best;
         }
 

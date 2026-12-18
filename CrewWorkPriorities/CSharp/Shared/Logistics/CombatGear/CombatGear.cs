@@ -105,6 +105,8 @@ namespace CrewWorkPriorities
             public double RetryAt = double.NegativeInfinity;
             public string RetryWhy;
             public double Backoff;
+            /// <summary>2.22.7 (K3): a built trip waiting for the board's grant (CombatGear.Board.cs; null: none).</summary>
+            public PendingTrip Pending;
         }
 
         /// <summary>The records by bot and slot.</summary>
@@ -171,7 +173,7 @@ namespace CrewWorkPriorities
         /// everyday trip to end (Gate).
         /// </summary>
         internal static bool Busy(Character c) =>
-            c != null && records.Values.Any(r => r.Bot == c && (r.State is GearState.Claimed or GearState.Fetching or GearState.Returning ||
+            c != null && records.Values.Any(r => r.Bot == c && (r.Pending != null || r.State is GearState.Claimed or GearState.Fetching or GearState.Returning ||
                 (r.State == GearState.Restoring && r.Trip != null)));
 
         /// <summary>One line for cwp_status: the records by state (with why a change back waits or was put off).</summary>
@@ -255,6 +257,7 @@ namespace CrewWorkPriorities
         /// <summary>Ends a record (IDLE, HANDED_OVER or DROPPED): it leaves the table; its trips are taken off the bot.</summary>
         private static void End(GearRecord r, GearState state, double now)
         {
+            r.Pending = null;
             DropTrip(r, TripEnd.Removed, StateWords(state));
             Unmark(r.Armour);
             steps.Remove(r);
