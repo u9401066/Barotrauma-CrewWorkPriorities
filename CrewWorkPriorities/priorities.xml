@@ -3339,7 +3339,8 @@
          false＝不做收尾（戰後清單照 checklist）。
        recoverydoors：收尾時把船員為了擋水/擋火關的門重新打開（兩邊都乾、沒火、玩家沒碰過）；false＝不重開。
        survey：聲響/煙霧線索交給工作板派人查看，線索保留 cluehorizon 秒（120–1800，預設 600）；事故後先巡被打到的房間（巡不到的濕房間不算）；
-         平常是雜事，只有破洞旁邊的敲擊聲/爆炸聲稍微優先；false＝舊的自己挑人、120 秒忘掉。 -->
+         平常是雜事，只有破洞旁邊的敲擊聲/爆炸聲稍微優先；沒人能去的查看只記一次，不算危機（不壓聊天、不擋敵船收尾）；
+         false＝舊的自己挑人、120 秒忘掉。 -->
   <IncidentFixes enemyvessel="true" boarding="true" extract="true" turretfirst="true" checklist="true" salvage="false" breach="true" fire="true" waterparty="true" recovery="true" recoverydoors="true" survey="true" range="200" silentafter="45" boardhands="2" salvagehands="2" salvagetime="600" salvageminprice="200" waterrange="30" recoverydeadline="600" cluehorizon="600" />
 
   <!-- 狀態機（2.22.4）：

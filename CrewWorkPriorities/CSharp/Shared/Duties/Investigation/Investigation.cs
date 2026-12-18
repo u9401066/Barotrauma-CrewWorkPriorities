@@ -183,6 +183,13 @@ namespace CrewWorkPriorities
             }
         }
 
+        /// <summary>
+        /// 2.22.5 recheck 5 (r5b-1, WorkBoard.QuietLetter through App/Wiring): a survey job's dead letter (&lt;IncidentFixes
+        /// survey&gt; on) is quiet: still a dead letter, but no D7 crisis signal for a q 0.3 survey nobody can take.
+        /// </summary>
+        internal static bool QuietLetter(WorkKey key) =>
+            Fixes.IncidentSurvey.On && key.Kind == WorkKind.Job && key.Sub == (int)ErrandSource.Investigation;
+
         public static string Summary()
         {
             if (!Settings.Enabled) { return "查看：關閉"; }

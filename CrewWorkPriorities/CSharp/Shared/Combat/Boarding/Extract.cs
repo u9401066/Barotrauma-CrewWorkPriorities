@@ -75,6 +75,17 @@ namespace CrewWorkPriorities
         internal static WorkKey KeyOf(Character patient) => new WorkKey(WorkKind.Extract, patient?.ID ?? 0);
 
         /// <summary>
+        /// 2.22.5 recheck 5 (r5a-1): the Extract publisher answers <paramref name="patient"/> now: his offer is live on the
+        /// feed (blocked while the vessel fires included) or a bot holds its lease (Escort.VesselGap leaves him to it).
+        /// </summary>
+        internal static bool Covers(Character patient)
+        {
+            if (patient == null) { return false; }
+            var key = KeyOf(patient);
+            return (WorkFeed.TryGet(key, out var entry) && entry.IsLive) || Leases.Holder(key) != null;
+        }
+
+        /// <summary>
         /// Once a second (EnemyVessel.Feed): every downed one of ours on an enemy vessel (or in the water while his holder drags
         /// him) gets the offer; the others' offers are resolved: home (Done, a rescue when granted), dead (Lost), up (Gone).
         /// </summary>

@@ -183,6 +183,11 @@ machine checker (`MACHINES specs=11 states=72 edges=223 problems=0`), the Harmon
     publisher does not cover yet (detected, unstaffed, assigned with silent turrets, or enemyvessel off) gets the 2.22.4
     reinforcements again (counted 「敵船空檔舊規則派」 on the open-water round line); a water holder in a wreck, ruin or
     outpost room is read with its own suit and tank for that room, so a lethal room there triggers the risk abort.
+  - recheck 5: a player down on an enemy vessel whose extraction is offered (held back while the vessel fires) gets no
+    extra old-rule guards sent past that hold; reinforcements sent in the enemy-vessel gap and the open-water hands no
+    longer count each other's departing bots as still aboard, so keepaboard holds; a shortage waive of the Reload gate is
+    forgotten once the loaders change (refilled in the calm), so a later fight's empty loaders get the full wait again;
+    a clue survey nobody can take is said once and is no longer a crisis (radio chatter, enemy-vessel recovery unaffected).
 - **Wraps and mirrors:** `CwpGoHold.GoToward` passes the completion handler as given: StandBy and EscortReach drop the
   go-to as before, TestGo keeps its repeating go-to (a repeating go-to does complete through `IsDoneFollowing`; R62 and
   VANILLA-NOTES corrected). The mirrors' illegal writes and the most runs past their horizon are on the 狀態機 round line

@@ -33,7 +33,19 @@ namespace CrewWorkPriorities
             public double Since;
             /// <summary>2.22.2 review fix: the task's room id (0: none), so a dead letter aboard our sub can be told apart.</summary>
             public int Site;
+            /// <summary>2.22.5 recheck 5 (r5b-1): a quiet letter (<see cref="QuietLetter"/>): kept and counted, but no crisis signal.</summary>
+            public bool Quiet;
         }
+
+        /// <summary>
+        /// 2.22.5 recheck 5 (r5b-1), set by App/Wiring: a key whose dead letter is quiet (a 查看 survey with &lt;IncidentFixes
+        /// survey&gt; on): it stays a dead letter (the board line, the round tally, F3's 為什麼), said once instead of every
+        /// minute, and is left out of <see cref="DeadLetterOpen"/> and <see cref="DeadLetterAboard"/>, so a low-value survey
+        /// nobody can take never turns into the ship's D7 crisis or holds an enemy vessel's Recovered (null: none quiet).
+        /// </summary>
+        internal static Func<WorkKey, bool> QuietLetter;
+        /// <summary>The open dead letters that are not quiet (r5b-1; counted after each solve).</summary>
+        private static int loudLetters;
 
         /// <summary>The open dead letters by key.</summary>
         private static readonly Dictionary<WorkKey, DeadLetter> deadLetters = new Dictionary<WorkKey, DeadLetter>();
@@ -55,8 +67,8 @@ namespace CrewWorkPriorities
         /// <summary>Dead letters found without a reason this round (the live check: must stay 0).</summary>
         internal static int DeadWithoutReason { get; private set; }
 
-        /// <summary>A Life or Ship dead letter is open now (&lt;BoardFixes deadletter&gt; off: none, as the base).</summary>
-        internal static bool DeadLetterOpen() => Fixes.DeadLetter.On && deadLetters.Count > 0;
+        /// <summary>A Life or Ship dead letter is open now (&lt;BoardFixes deadletter&gt; off: none, as the base; r5b-1: quiet ones don't count).</summary>
+        internal static bool DeadLetterOpen() => Fixes.DeadLetter.On && loudLetters > 0;
 
         /// <summary>
         /// 2.22.2 review fix (§19.3 Recovered: "no Life/Ship dead letter aboard our sub"): a dead letter is open whose task is
@@ -67,6 +79,7 @@ namespace CrewWorkPriorities
             if (!Fixes.DeadLetter.On) { return false; }
             foreach (var d in deadLetters.Values)
             {
+                if (d.Quiet) { continue; }
                 if (Leases.HullOf(d.Site) is Hull hull && WorldState.IsCrewSub(hull.Submarine)) { return true; }
             }
             return false;
@@ -110,6 +123,7 @@ namespace CrewWorkPriorities
             if (!Fixes.DeadLetter.On)
             {
                 deadLetters.Clear();
+                loudLetters = 0;
                 return;
             }
             deadSeen.Clear();
@@ -137,16 +151,20 @@ namespace CrewWorkPriorities
                 d.Reason = reason;
                 d.Clock = offer.Clock;
                 d.Site = offer.SiteHull;
+                d.Quiet = QuietLetter != null && QuietLetter(key);
                 var said = (SaidKey(key), ReasonKind(reason));
-                if (deadSaid.TryGetValue(said, out double at) && now - at < DeadLetterRepeat) { continue; }
+                if (deadSaid.TryGetValue(said, out double at) && (d.Quiet || now - at < DeadLetterRepeat)) { continue; }
                 deadSaid[said] = now;
-                Log.Key(LogArea.Board, $"[CWP {Journal.Board}] 剩 {Math.Max(0f, offer.Clock):0} 秒，沒人能去：{offer.Label}：{reason}", Color.Red);
+                if (d.Quiet) { Log.Key(LogArea.Board, $"[CWP {Journal.Board}] 剩 {Math.Max(0f, offer.Clock):0} 秒，沒人能去：{offer.Label}：{reason}（查看，不算危機）", Color.Orange); }
+                else { Log.Key(LogArea.Board, $"[CWP {Journal.Board}] 剩 {Math.Max(0f, offer.Clock):0} 秒，沒人能去：{offer.Label}：{reason}", Color.Red); }
                 // 2.22.4 K2 (<MachineFixes orderask>): when the only hands are under a player's order, one of them asks him.
                 AskOrdered(offer, now);
             }
             deadGone.Clear();
             foreach (var k in deadLetters.Keys) { if (!deadSeen.Contains(k)) { deadGone.Add(k); } }
             foreach (var k in deadGone) { deadLetters.Remove(k); }
+            loudLetters = 0;
+            foreach (var d in deadLetters.Values) { if (!d.Quiet) { loudLetters++; } }
         }
 
         /// <summary>A reason's kind: its words before the first "：" or "（" (the round's tally and the repeat limit).</summary>
@@ -244,6 +262,7 @@ namespace CrewWorkPriorities
             deadReasons.Clear();
             deadSeen.Clear();
             deadGone.Clear();
+            loudLetters = 0;
             DeadCount = DeadLife = DeadShip = DeadWithoutReason = 0;
             ResetOrderAsk();
         }

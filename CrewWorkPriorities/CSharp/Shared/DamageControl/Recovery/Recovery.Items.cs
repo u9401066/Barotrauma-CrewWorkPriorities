@@ -36,7 +36,7 @@ namespace CrewWorkPriorities
         private static int reloadWant;
         /// <summary>Reload (r3a-1): since when no needy loader was servable and the keeper idle (NaN: not so now).</summary>
         private static double reloadIdleSince = double.NaN;
-        /// <summary>Reload (r4a-2): the needy loaders when the shortage was last given up (−1: none since; asked again unchanged, waived at once).</summary>
+        /// <summary>Reload (r4a-2): the needy loaders when the shortage was last given up (−1: none since; asked again unchanged, waived at once; r5a-2: forgotten by <see cref="WatchReload"/> once the count changes).</summary>
         private static int reloadWaived = -1;
         /// <summary>Reload (r3a-1): the last probe (a gap, the list held, starts the shortage wait again).</summary>
         private static double reloadProbedAt = double.NegativeInfinity;
@@ -261,6 +261,17 @@ namespace CrewWorkPriorities
             int want = reloadWant;
             reloadWant = 0;
             return Done(want, want);
+        }
+
+        /// <summary>
+        /// 2.22.5 recheck 5 (r5a-2): once a second while a shortage waive is remembered, the needy loaders are counted; any
+        /// change (a refill in the calm, another loader emptied) forgets it, so a later shortage with the same count gets the
+        /// whole settle again (the keeper may be about to make boxes). Only a shortage unchanged since the waive skips it.
+        /// </summary>
+        private static void WatchReload()
+        {
+            if (reloadWaived < 0) { return; }
+            if (!AmmoStock.Settings.Enabled || AmmoStock.NeedyLoaders() != reloadWaived) { reloadWaived = -1; }
         }
 
         /// <summary>Armour: Done when no battle armour is still to go back (CombatGear.Pending).</summary>

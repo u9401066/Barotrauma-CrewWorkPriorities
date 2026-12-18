@@ -127,7 +127,8 @@ namespace CrewWorkPriorities
 
             /// <summary>
             /// Once a second before the scan: the exits of the crew subs; the able crew at home (Escort.PickReinforcement's
-            /// count) less the water holders still aboard and keepaboard: how many more may leave.
+            /// count) less the water holders still aboard and keepaboard: how many more may leave. 2.22.5 recheck 5 (r5a-3):
+            /// also less the old loop's guards still aboard on their way out (Escort.SortiesAboard: its gap sends).
             /// </summary>
             private static void ReadShip(double now)
             {
@@ -142,13 +143,19 @@ namespace CrewWorkPriorities
                 {
                     if (c.IsHuman && Sides.IsCrew(c) && WorldState.IsAvailable(c) && HomeScope.IsAtHome(c)) { aboard++; }
                 }
+                spare = aboard - HoldersAboard() - Escort.SortiesAboard() - Escort.Settings.KeepAboard;
+            }
+
+            /// <summary>The live water leases whose holder is still at home (on the way out; the old loop's gap sends subtract them too, r5a-3).</summary>
+            internal static int HoldersAboard()
+            {
                 int leaving = 0;
                 foreach (var lease in Leases.Table)
                 {
                     if (lease != null && lease.Live && lease.Bot != null && lease.Kind == WorkKind.Boarding && CoverOf(lease.Key) is Cover { Vessel: 0 } &&
                         HomeScope.IsAtHome(lease.Bot)) { leaving++; }
                 }
-                spare = aboard - leaving - Escort.Settings.KeepAboard;
+                return leaving;
             }
 
             /// <summary>The water covers that exist now.</summary>

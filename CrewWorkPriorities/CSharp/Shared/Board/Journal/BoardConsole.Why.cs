@@ -56,7 +56,7 @@ namespace CrewWorkPriorities
                 Terms(sb, holder.ID, offer, cell);
             }
             else if (holder != null) { sb.Append($"\n  {holder.Name} 在做（{(holder.IsPlayer ? "玩家" : "工作板以外的派法或上次求解沒有它的格子")}）"); }
-            else if (WorkBoard.DeadLetters.TryGetValue(key, out var dead)) { sb.Append($"\n  死信：剩 {Math.Max(0f, dead.Clock):0} 秒，沒人能去：{dead.Reason}"); }
+            else if (WorkBoard.DeadLetters.TryGetValue(key, out var dead)) { sb.Append($"\n  死信：剩 {Math.Max(0f, dead.Clock):0} 秒，沒人能去：{dead.Reason}{(dead.Quiet ? "（查看，不算危機）" : "")}"); }
             else if (entry.State == FeedState.Blocked) { sb.Append($"\n  做不了：{entry.Why}"); }
             else { sb.Append("\n  沒人做（上次求解沒派）"); }
             Others(sb, key, holder?.ID ?? 0, all: true);

@@ -181,7 +181,7 @@ namespace CrewWorkPriorities
                     }
                     continue;
                 }
-                var bot = PickReinforcement(charge, mainSub, out string none);
+                var bot = PickReinforcement(charge, mainSub, out string none, gap: water);
                 if (bot?.AIController is not HumanAIController ai)
                 {
                     if (!noneNoted.TryGetValue(charge, out double noted) || now - noted > 30.0)
@@ -334,11 +334,14 @@ namespace CrewWorkPriorities
         /// The best hand to send: aboard, able, without orders or a job that can't wait, with a suit to be had; never the
         /// medic; by weapons skill, a gun already carried, and not taken off a turret or the helm unless nobody else can.
         /// <see cref="Settings.KeepAboard"/> of the able crew stay aboard (aboard: at home, our station joined to the sub included).
+        /// 2.22.5 recheck 5 (r5a-3): a <paramref name="gap"/> send (water offers live) leaves out the water holders and its own
+        /// guards still at home on their way out, as Boarding.Water's spare hands do.
         /// </summary>
-        private static Character PickReinforcement(Character charge, Submarine mainSub, out string none)
+        private static Character PickReinforcement(Character charge, Submarine mainSub, out string none, bool gap)
         {
             none = "沒有閒著的人";
             int aboard = Character.CharacterList.Count(c => c.IsHuman && Sides.IsCrew(c) && WorldState.IsAvailable(c) && HomeScope.IsAtHome(c));
+            if (gap) { aboard -= Boarding.Water.HoldersAboard() + SortiesAboard(); }
             bool spare = aboard - 1 >= Settings.KeepAboard;
             if (!spare) { none = $"船上只剩 {aboard} 人能行動（至少留 {Settings.KeepAboard} 人）"; }
             Character best = null;

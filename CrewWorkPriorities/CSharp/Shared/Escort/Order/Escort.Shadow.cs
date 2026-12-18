@@ -54,8 +54,9 @@ namespace CrewWorkPriorities
                     // r4b-1: a charge in the enemy-vessel gap is the old loop's own (UpdateReinforce sends for him), not a difference.
                     if (VesselGap(charge)) { continue; }
                     string why = ReadParty(charge, null, out _, out _);
-                    // 2.22.5 review (water-7): a charge the vessel publisher covers was answered by the board too (its offers).
-                    bool board = Boarding.Water.Answered(charge);
+                    // 2.22.5 review (water-7): a charge the vessel publisher covers was answered by the board too (its offers);
+                    // recheck 5 (r5a-1): so is a downed one the Extract publisher answers.
+                    bool board = Boarding.Water.Answered(charge) || Extract.Covers(charge);
                     if ((why != null) == board) { continue; }
                     disagreeNow.Add(charge);
                     if (!disagreeing.Add(charge)) { continue; }
@@ -193,10 +194,28 @@ namespace CrewWorkPriorities
         /// water offer, it leaves enemy vessels to the vessel publisher; no vessel cover, which needs the vessel's incident at
         /// Working, Contained or Recovered with hostiles aboard and &lt;IncidentFixes enemyvessel&gt; on). 2.22.4's send loop
         /// still answers him, so the default config is never weaker than 2.22.4 (incident Detected, Unstaffed or Assigned,
-        /// no incident yet, or enemyvessel off).
+        /// no incident yet, or enemyvessel off). 2.22.5 recheck 5 (r5a-1): a downed charge whose Extract offer is live (even
+        /// blocked while the vessel fires) or held is answered by the Extract publisher (Extract.Covers): the old loop sends
+        /// no guard past the board's firing block, nor a second rescuer beside its single extractor.
         /// </summary>
         private static bool VesselGap(Character charge) =>
-            Sides.PlaceOf(charge) == Place.EnemyVessel && !Boarding.Water.Answered(charge);
+            Sides.PlaceOf(charge) == Place.EnemyVessel && !Boarding.Water.Answered(charge) && !Extract.Covers(charge);
+
+        /// <summary>
+        /// 2.22.5 recheck 5 (r5a-3): the old loop's own guards (not board sorties) still at home and able, on their way out;
+        /// Boarding.Water's spare hands and the gap sends' count of the crew aboard leave them out (as its water holders).
+        /// </summary>
+        internal static int SortiesAboard()
+        {
+            int n = 0;
+            foreach (var s in sorties.Values)
+            {
+                var bot = s.Bot;
+                if (s.Board || bot == null || bot.Removed || bot.IsDead || s.Objective == null || s.Objective.Abandon) { continue; }
+                if (bot.IsHuman && Sides.IsCrew(bot) && WorldState.IsAvailable(bot) && HomeScope.IsAtHome(bot)) { n++; }
+            }
+            return n;
+        }
 
         /// <summary>Round start: the shadow's spells and the send counts (ResetReinforce).</summary>
         private static void ResetShadow()
