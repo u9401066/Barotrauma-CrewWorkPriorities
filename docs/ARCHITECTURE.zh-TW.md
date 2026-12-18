@@ -8,7 +8,7 @@
 
 - CWP 是 C# 外掛。LuaCs 會在遊戲啟動時編譯 `CrewWorkPriorities/CSharp/Shared` 底下所有 `.cs`，玩家不需要另外建置。
 - 只在模擬 bot 的那一端運作：伺服器或單人遊戲（`Config.IsAuthority`）。
-- 用 [Harmony](https://harmony.pardeike.net/) 補丁改變 bot 的行為（2.22.6 有 89 個補丁、87 個原版方法：醫療的同方法合併；2.22.2 是 98 個；之前 124 個、94 個），
+- 用 [Harmony](https://harmony.pardeike.net/) 補丁改變 bot 的行為（2.22.6.1 有 90 個補丁、88 個原版方法；2.22.6 是 89 個、87 個：醫療的同方法合併；2.22.2 是 98 個；之前 124 個、94 個），
   並讓 bot 執行原版的工作目標（其中一些是自己的子類別）。不覆寫任何遊戲內容。
 - 每項功能都會**自己登錄**：補丁、定期呼叫的函式、回合之間要清掉的資料，以及設定。功能之間彼此隔離，一個出錯不會影響其他功能。
 - 2.21.0 起，**誰做什麼**由**工作板**決定：功能把要做的事公告出來，每件事用一個有人盯著的租約交給一個 bot（見[工作板](#工作板2210)）。
@@ -39,7 +39,7 @@ flowchart TB
     L3 -->|"可以用"| L2
     L2 -->|"可以用"| L1
     L6 -.->|"Wiring.Connect 接上<br/>下層宣告的委派"| L3
-    L5 -->|"Harmony 補丁改 87 個方法<br/>（Modules.PatchAll 安裝）"| G1
+    L5 -->|"Harmony 補丁改 88 個方法<br/>（Modules.PatchAll 安裝）"| G1
     G1 -->|"SortObjectives 的 prefix"| L6
     G2 -->|"FrameDriver.Frame：每格一個相位"| L2
     L4 -->|"WorkBoard.Apply：建立、綁定、<br/>移除工作目標"| G1
@@ -480,8 +480,8 @@ LuaCs think（2.22.4，伺服器每一格呼叫一次）→ FrameDriver.Frame：
 - **玩家端程式。** CWP 第一份遊戲本體（玩家端）程式是設定視窗（`App/Settings`：`SettingsMenu`、`SettingsWindow`、`SettingsClient`）。
   每個檔案整個包在 `Shared` 裡的 `#if CLIENT`，專用伺服器的編譯完全沒有它，沒裝 CWP 的玩家也碰不到；lint R28 不讓 GUI 型別出現在其他
   檔案。`tools/inspect` 把原始碼解析兩次（SERVER、CLIENT）：只在一邊找到的補丁在 `tools/patchlist.txt` 標 `[client]` 或 `[server]`，
-  只對那一邊的遊戲檢查；兩邊的結構都檢查；`docs/MODULES.md` 也列出只在玩家端的類別。**各邊的補丁數（2.22.6）：** 專用伺服器 89 個，遊戲本體
-  90 個（`GUI.TogglePauseMenu` 的後置補丁，模組「設定選單」）。
+  只對那一邊的遊戲檢查；兩邊的結構都檢查；`docs/MODULES.md` 也列出只在玩家端的類別。**各邊的補丁數（2.22.6.1）：** 專用伺服器 90 個，遊戲本體
+  91 個（`GUI.TogglePauseMenu` 的後置補丁，模組「設定選單」）。
 - **唯一的寫入者。** `Foundation/Configuration/SettingsService` 是房主 `settings.xml` 唯一的寫入者（主控台 `cwp_config`、伺服器同步、
   單人遊戲的視窗），共用一個版本號。每次寫入都帶著它根據的版本，過期的拒絕。改回出廠值就拿掉覆蓋；沒有改變的寫入不動檔案；讀不懂的
   檔案絕不覆寫。預設組合（`Presets/*.xml`）先拿掉結構描述列出的屬性，再蓋上預設組合，舊檔存成 `settings.prev.xml`（檔案沒變、或原本
@@ -693,7 +693,7 @@ LuaCs think（2.22.4，伺服器每一格呼叫一次）→ FrameDriver.Frame：
 | CPR 跑腿 | `Medical/FirstAid/Resuscitation.Fetch.cs`（決定）、`Teamwork/Assistance/Teamwork.LifeSaver.cs`（工作板關掉時的跑腿） |
 | 砲位、值班、駕駛、待命、潛水衣的租約 | `Combat/Turrets/Gunnery.Board.cs`、`Gunnery.Leases.cs`；`Navigation/Helm/HelmWatch.Board.cs`；`Logistics/DivingGear/DivingGear.Board.cs` |
 | 燃料留守（燃料棒燒到 0） | `DamageControl/Reactor/ReactorFuel.Warden*.cs`（規格、計畫、準備下一根、每秒、放棄、紀錄）、`AIObjectiveFuelWatch.cs`；計算：`Domain/Fuel/FuelClock.cs` |
-| 砲口射線：有人操作的砲塔射線上不站人、有人在射線上就不發（2.22.0.2，`<CombatFixes muzzlelanes playerguard turretlane lanerescue>`） | `Combat/Turrets/FiringLanes.cs`（射線、路線加權）、`.Guard.cs`（`TryLaunch` 擋砲）、`.Crew.cs`（離開射線、救人等待）；肢體膠囊和爆炸範圍：`Combat/CloseCombat/CloseCombat.Shapes.cs` |
+| 砲口射線：有人操作的砲塔射線上不站人、有人在射線上就不發（2.22.0.2，`<CombatFixes muzzlelanes playerguard turretlane lanerescue>`；2.22.6.1：從砲口起算、轉軸後不算、牆後的人不算、叫擋砲的人讓開，`<CombatFixes muzzlefrom lanewall laneshoo>`） | `Combat/Turrets/FiringLanes.cs`（射線、路線加權）、`.Muzzle.cs`（2.22.6.1：砲彈離開的位置、牆的判斷、bot 砲手的檢查）、`.Guard.cs`（`TryLaunch` 擋砲、按扳機計數、叫人讓開）、`.Crew.cs`（離開射線、救人等待）；肢體膠囊和爆炸範圍：`Combat/CloseCombat/CloseCombat.Shapes.cs` |
 | 安全拆解 | `Logistics/Empties/Empties.Safe.cs` |
 | 哨站的氧氣瓶回家 | `Logistics/Empties/Empties.Back.cs`（帶回）、`Logistics/Departure/Departure.Home.cs`（召回時順路帶上船）、`Crew/HomeScope/HomeScope.Origin.cs`（存檔的標籤） |
 | bot 知道什麼 | `Crew/Awareness` |

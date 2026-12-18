@@ -4,6 +4,120 @@ All notable changes. Versions before 2.6.0 targeted Barotrauma 1.13; from 2.6.0 
 plugin. The in-game documentation (`priorities.xml`, Traditional Chinese) has the full notes per version.
 [繁體中文](CHANGELOG.zh-TW.md)
 
+## [2.22.6.1] - 2026-12-18
+
+Hotfix from the three 12-18 games (an enemy sub, Dugong_NPC, then two stays at our Milda outpost). Player surgery never
+ran: 15 「躺上去，我來開刀」 and not one operation. Table prep carried the ship's only surgery kit, which a player had
+placed, to the outpost floor. The boarding cover never reached the player on the enemy sub. A welder under the player's
+pulse laser held the gun as 「在砲口前 0 公尺」. Station carries failed at every hand-over. Every behaviour change has its own
+switch (false = 2.22.6), all on by default, and **`cwp_board legacy` still puts the whole round back to 2.20.7** (the line
+names the 15 new switches too). **Players are counted but never assigned. Your orders always win.**
+
+**Tested: static checks only.** Nothing in 2.22.6.1 has run in the game or on a test server; it was reasoned from the
+12-18 server and CWP logs, the four saves and the decompiled vanilla code. Three packages built in parallel and merged;
+every commit passed the pre-commit hook (staged): XML, the A4 and A8 greps, lint on the changed files (ratchets not up),
+the settings keys and labels (761 keys in three languages, no orphans), the machine checker, the server build against
+game 1.15.40.0 and LuaCs 1.0.125, inspect, the binding check (276 types, 1474 members, none missing) and the patches (90
+on the server, all found). The game-client build and `check-all.ps1` were not run.
+
+### What you notice
+- **Player surgery actually runs** (`<CareFixes playergates>`). Three older gates rejected every player before the 2.21.2
+  player rule was reached. Now a player lying on a treatment bed or the operating table, or down at home, reaches the
+  surgery step. A downed player is never moved: he is operated on where he lies once deep enough unconscious (0.5),
+  no longer stuck at 「先送到病床旁」. Why a player is not operated on goes to the console at most once a minute:
+  `[CWP 手術] <you> 不開刀：<why>` (for example 「在病床旁，但還沒有 safesurgery」 or 「醫療技能不夠」).
+- **「躺上去，我來開刀」 only when it can happen** (`<CareFixes surgerycall>`). Not in combat, not at 0 % life, not when
+  no medic can operate on you now; the console says why instead.
+- **Table prep keeps to its own place** (`<CareFixes prepsafe>`). It takes instruments only from its own place (the sub
+  or the outpost), never what a player placed, holds or just touched, and only uses shelves a bot can open (not
+  decorative, locked, without access or on fire). An item that would not fit and that shelf each wait 10 minutes; on a
+  failure the bot keeps the item and storage puts it away, instead of dropping it on the floor.
+- **Cold items go cold** (`<CareFixes coldstore>`). An item whose own XML spoils outside a `refrigerated` container
+  (Neurotrauma's gel coolant packs, organs, severed limbs; blood packs are not) is stored only in a refrigerated
+  container (Neurotrauma's portable organ box in a cabinet counts). With no cold space the bot keeps it (it does not
+  spoil on a person or on the floor). A bot's misplaced one is gathered into cold storage; a player's is only reported.
+- **A player hurt at our outpost is treated** (`<HomeFixes playercare>`). The station hands cap (`stationhands`) no
+  longer keeps every medic away from a player patient at the outpost; the sub watch, the reactor tether, ship work of
+  the same kind first and the departure recall still hold.
+- **Station carries survive a hand-over** (`<HomeFixes handover>`). When a carry is handed to another bot, the old
+  carrier only puts away its own pockets and no longer kills the new carrier's job; a hand-over is no failure and sets
+  nothing aside for 5 minutes. What a player just put down or holds is not offered; the sub watch and the reactor
+  keeper do not take station carries; a carry nobody was granted is let go.
+- **Turret lanes start at the muzzle** (`<CombatFixes muzzlefrom>`). The lane starts where the round leaves (the barrel
+  end, or the first wall the barrel passes through). Behind the muzzle only the round's blast counts (pulse laser
+  1.5 m), nothing behind the pivot. The player guard, the bot's shot at launch and the bot gunner's decision use the
+  same lane. Lines say 「砲口前／砲口後 x 公尺」. Shots held for a player are counted per trigger press, not per frame.
+- **Crew behind a wall are not in the lane** (`<CombatFixes lanewall>`). Someone just outside a room (vanilla still
+  counts 1.5 m of a gap as inside) with an intact wall or door between them and the lane is not counted.
+- **Whoever blocks a gun is told to move** (`<CombatFixes laneshoo>`). One line, and for a player's gun the radio
+  「[player]，我擋到你的砲口了，馬上讓開！」 (once per 30 s per bot); the bot re-plans and, outside without a reason, goes
+  back in. A turret held a moment ago keeps its lane for 3 s.
+- **An escort in a fight steps out of your line of fire** (`<CombatFixes combataside>`), then fires as vanilla does.
+- **Boarding cover in the water** (`<IncidentFixes boardwater>`). A player in the water within 30 m of an enemy
+  vessel's hull, or already covered, keeps the cover whatever is in his hands (on 12-18 a plasma cutter). Next to a
+  vessel already contained (我方穩住 or later), the stay-inside
+  window no longer blocks or recalls the outside cover (the same exception as boarding). The radio's reason now says
+  「不出艙的時段（敵船砲塔在射程內）」 instead of 「砲火射界」 (wording only).
+- **The board's own cover is not a player order** (`<IncidentFixes ownsortie>`). Boarding and extract leases park only
+  on a real player order (the board's own escort is not one), so seven bots are no longer pulled in 3 s; a helmsman
+  taken by a life job is a hand-over the ship needed, not 「一分鐘內沒理由換手」. The escort's line says
+  「自行出艙陪同 X（船員自己派的，不是玩家命令）」 (log only).
+- **Power diagnosis.** A load behind a relay that a switch, lever or button controls is 「開關關著（設計）」, not starved,
+  and stays off the round's starved line and the recovery checklist (`<ShipFixes switchrelay>`). Bots no longer
+  "charge" fuel generators such as the ethanol generator (`<ShipFixes fuelgens>`). A starved load behind an empty fuel
+  generator says 「發電機沒燃料（酒精發電機，在 <room>）」, not 「電池沒電」 (wording, no switch). Nobody is sent to fix
+  the power yet (2.22.8).
+- **Single-use oxygen cells are scrap** (`<ShipFixes refilltag>`). Safe deconstruction counts an item as refillable only
+  when the shelf's own condition takes it (`refillableoxygensource`), so an empty EK Oxygen Cell is recycled aboard like
+  other empties (the outpost's are still left alone).
+
+### Switches (defaults; false = 2.22.6)
+- `<CareFixes playergates="true" surgerycall="true" prepsafe="true" coldstore="true">`
+- `<HomeFixes playercare="true" handover="true">`
+- `<CombatFixes muzzlefrom="true" lanewall="true" laneshoo="true" combataside="true">`
+- `<IncidentFixes boardwater="true" ownsortie="true">`
+- `<ShipFixes switchrelay="true" fuelgens="true" refilltag="true">`
+
+### What to watch in F3
+- Surgery: `[CWP 手術] <medic> 替 <you> 開刀：…`, or `[CWP 手術] <you> 不開刀：<why>`; with surgerycall
+  `[CWP 病床] <you> 不送病床：先不叫玩家去開刀：<why>`.
+- Table prep: the same item no longer `…放不進` again within 10 minutes; `[CWP 手術台] <room> 沒有 bot 能用的櫃子放 <item>`
+  at most every 10 minutes.
+- Cold: `[CWP 收納] 冷藏：<item> ×N 在 <cabinet> @ <room> 正在壞（…）`, once per stay per item.
+- Outpost: no 「先不做哨站的照顧傷患：哨站已經有 N 人在做」 for a player; `[CWP 交班] …：A → B｜原因：…｜原本 A：<why>` then
+  `[CWP 哨站] A：… 放進 n/m（Relieved：交給 B），B 接著搬`.
+- Turrets: `[CWP 砲口] … 在砲口前/後 x 公尺 …（本回合擋下玩家 N 次扳機、bot M 次）`, `[CWP 砲口] <bot> 擋住 <gun>（… 在開砲）→
+  叫他讓開、改走射線外的路`, `[CWP 友傷] <user> @ <turret>：<who> 在射線或落點上（砲口前 x 公尺）→ 不開砲`.
+- Escort: `[CWP 陪同] X：交戰中讓開 Y 的射線（combataside）` (at most every 10 s), `[CWP 陪同] X：自行出艙陪同 Y（船員自己派的…）`;
+  no 「登艦掩護：X 暫停｜玩家命令」 when nobody gave an order, no 不出艙 block at a contained vessel, fewer 「換手太快」.
+- Power: `[CWP 電力] … 沒電：電源沒電：發電機沒燃料（…）`, `[CWP 電力] X（room）沒電：開關關著（設計）（…），不算缺電`.
+- Round end: the round report and `[CWP RESULT]` are on the console again (they were cut by the 20 lines a second budget).
+- `cwp_board check` (about 60 s in and at round end, only failures print) has new checks: 手術（玩家）, 手術台整備, 哨站
+  (player patients), 冷藏 (two), 砲口射線, 登艦掩護, 工作板自己派的掩護不算玩家命令, 哨站搬運（換手）, 電力（燃料發電機）,
+  安全拆解（只有標成可充的才算可充）.
+
+### Self-checks and the round report (no switch)
+- The round report and `[CWP RESULT]` skip the console's line budget (`Log.Report`).
+- False failures fixed: the SetOrder patch is Escort's merged one; power's Produced is the ledger only; the bot-state
+  dwell reads 「狀態機等候」; air clocks both far (over 600 s or none) agree; the outpost surplus check counts human
+  holders only and names them; the outpost response cell is Partial by design (「哨站被攻擊時沒有專門的對策」); the
+  same failure is reported once per run. Perf's trace and incident-log slots are diagnostic and left out of `perf_max`.
+
+### Known issues and approximations
+- The surgery kit that was carried to the Milda outpost floor stays there: CWP never moves what a player placed. Carry it
+  back aboard by hand.
+- An awake player gets Neurotrauma's safesurgery only by lying on the bed (selecting it); standing next to it is not
+  enough. After this fix the next likely blocker is the surgeon's skill (rib implants need medical 45): look for
+  「醫療技能不夠」.
+- Table prep still counts what it has in the table's container only, not the whole room (minor, not changed).
+- The escort's step-aside in a fight has no live self-check; it depends on a live fight's aim and positions.
+- Why the crew's lane tick missed the welder on 12-18 was not found; laneshoo and the 3 s held lane cover that case.
+- Power: diagnosis only. Nobody is sent to refuel a generator or close a relay (2.22.8).
+- Cold storage adds no carry of its own; with no refrigerated space left the item stays with the bot.
+- Ammo-only top-up for the armoury (no weapon fetch) is 2.22.8; only the armoury's text changed here.
+- Patches: 89 → 90 on the server (90 → 91 on the game client), 87 → 88 vanilla methods (new:
+  `AIObjectiveChargeBatteries.IsValidTarget`, for `fuelgens`).
+
 ## [2.22.6] - 2026-12-18
 
 Medical care on the work board. Every casualty has one care plan: what comes next, who goes, and, when nobody comes,

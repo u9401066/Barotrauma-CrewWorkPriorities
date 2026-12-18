@@ -9,8 +9,8 @@ use it is in the generated [module index](MODULES.md); how to change things is i
 - CWP is a C# plugin. LuaCs compiles every `.cs` under `CrewWorkPriorities/CSharp/Shared` when the game starts; there is
   no build step for players.
 - It only acts where the bots are simulated: on the server, or in single player (`Config.IsAuthority`).
-- It changes bot behaviour through [Harmony](https://harmony.pardeike.net/) patches on vanilla methods (89 patches on 87
-  methods in 2.22.6: the medical same-method merges; 98 in 2.22.2; 124 on 94 before) and by giving bots vanilla objectives, some of them its own subclasses. It doesn't override any
+- It changes bot behaviour through [Harmony](https://harmony.pardeike.net/) patches on vanilla methods (90 patches on 88
+  methods in 2.22.6.1; 89 on 87 in 2.22.6: the medical same-method merges; 98 in 2.22.2; 124 on 94 before) and by giving bots vanilla objectives, some of them its own subclasses. It doesn't override any
   game content.
 - Everything is a **feature** that registers itself: its patches, its hook, what it forgets between rounds and its
   settings. Features are isolated: one failing doesn't stop the others.
@@ -44,7 +44,7 @@ flowchart TB
     L3 -->|"may use"| L2
     L2 -->|"may use"| L1
     L6 -.->|"Wiring.Connect fills the delegates<br/>a lower layer declares"| L3
-    L5 -->|"Harmony patches on 87 methods<br/>(installed by Modules.PatchAll)"| G1
+    L5 -->|"Harmony patches on 88 methods<br/>(installed by Modules.PatchAll)"| G1
     G1 -->|"SortObjectives prefix"| L6
     G2 -->|"FrameDriver.Frame: one phase a tick"| L2
     L4 -->|"WorkBoard.Apply: create, bind,<br/>remove objectives"| G1
@@ -629,8 +629,8 @@ and the root `enabled`; `cwp_board legacy` turns the ShipFixes ones off and keep
   server's build has none of it and a client without CWP is never touched; lint R28 keeps GUI types out of every other
   file. `tools/inspect` parses the source twice (SERVER and CLIENT): a patch found on one side only is listed with
   `[client]` or `[server]` in `tools/patchlist.txt` and checked against that side's game, both builds' structure is
-  checked, and `docs/MODULES.md` lists the client-only classes. **Patches per side** (2.22.6): the dedicated server 89, the game
-  client 90 (the pause-menu postfix on `GUI.TogglePauseMenu`, module 設定選單).
+  checked, and `docs/MODULES.md` lists the client-only classes. **Patches per side** (2.22.6.1): the dedicated server 90, the game
+  client 91 (the pause-menu postfix on `GUI.TogglePauseMenu`, module 設定選單).
 - **One writer.** `Foundation/Configuration/SettingsService` is the only writer of the host's `settings.xml` (console
   `cwp_config`, the server's sync, the single-player window) and keeps one revision counter. A write states the revision
   it was based on; a stale one is refused. A value equal to the shipped one removes the override; a write that changes
@@ -923,7 +923,7 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
 | the CPR runner | `Medical/FirstAid/Resuscitation.Fetch.cs` (the plan), `Teamwork/Assistance/Teamwork.LifeSaver.cs` (the run with the board off) |
 | turret, watch, helm, standby and suit leases | `Combat/Turrets/Gunnery.Board.cs`, `Gunnery.Leases.cs`; `Navigation/Helm/HelmWatch.Board.cs`; `Logistics/DivingGear/DivingGear.Board.cs` |
 | the reactor warden (rods to 0) | `DamageControl/Reactor/ReactorFuel.Warden*.cs` (spec, plan, staging, tick, giving up, log), `AIObjectiveFuelWatch.cs`; the arithmetic: `Domain/Fuel/FuelClock.cs` |
-| turret firing lanes: crew out of a manned turret's lane, the shot held while crew is in it (2.22.0.2, `<CombatFixes muzzlelanes playerguard turretlane lanerescue>`) | `Combat/Turrets/FiringLanes.cs` (the lanes, the path penalty), `.Guard.cs` (the `TryLaunch` hold), `.Crew.cs` (moving out, rescue waits); limb capsules and blast radius: `Combat/CloseCombat/CloseCombat.Shapes.cs` |
+| turret firing lanes: crew out of a manned turret's lane, the shot held while crew is in it (2.22.0.2, `<CombatFixes muzzlelanes playerguard turretlane lanerescue>`; 2.22.6.1: from the muzzle, nothing behind the pivot, crew behind a wall not counted, a blocker told to move, `<CombatFixes muzzlefrom lanewall laneshoo>`) | `Combat/Turrets/FiringLanes.cs` (the lanes, the path penalty), `.Muzzle.cs` (2.22.6.1: where the round leaves, the wall test, the bot gunner's gate), `.Guard.cs` (the `TryLaunch` hold, per trigger press, the shoo), `.Crew.cs` (moving out, rescue waits); limb capsules and blast radius: `Combat/CloseCombat/CloseCombat.Shapes.cs` |
 | safe scrap | `Logistics/Empties/Empties.Safe.cs` |
 | station tanks going home | `Logistics/Empties/Empties.Back.cs` (back trips), `Logistics/Departure/Departure.Home.cs` (taking the sub's tanks along), `Crew/HomeScope/HomeScope.Origin.cs` (the saved tags) |
 | what bots know | `Crew/Awareness` |

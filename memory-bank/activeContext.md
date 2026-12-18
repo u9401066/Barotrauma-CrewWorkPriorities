@@ -4,6 +4,10 @@
 
 ## Current focus
 
+0. **Hotfix 2.22.6.1** on `hotfix/2.22.6.1` (from `dfe0b71`): the 12-18 fixes (FIXPLAN-1218 section 1, H1-H9 and R1)
+   merged from three packages, version and changelogs committed. Left: the release gate
+   `sh .githooks/pre-commit --range v2.22.6..HEAD`, tag `v2.22.6.1`, merge forward into `dev-2.22` (H2 and H4 conflict
+   with 2.22.7 W2's `Board/Execution` move and `Harbor.Carries`).
 1. **2.22.7** on `dev-2.22`, from `v2.22.6`: the stock ledger and D8 persistence, logistics jobs onto the board (wave 2)
    with one executor, salvage of wrecks and ruins, Home & Harbor names out of the home code, and settling the
    outside-rescue run machine (`outsideretry`, off since 2.22.6). The default is switched on only after a review round
