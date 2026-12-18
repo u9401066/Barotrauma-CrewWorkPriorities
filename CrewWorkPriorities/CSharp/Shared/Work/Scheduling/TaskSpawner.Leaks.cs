@@ -5,10 +5,17 @@ using System.Linq;
 
 namespace CrewWorkPriorities
 {
-    /// <summary>Leaks a bot gave up on: when it tries again, and when it leaves one alone for a while.</summary>
+    /// <summary>
+    /// Leaks a bot gave up on: when it tries again, and when it leaves one alone for a while. 2.22.4 (K4, roadmap "FailMemory
+    /// wider"): the hold after the second give-up is the failure memory's (per bot and gap, <see cref="Cooldowns.Unreachable"/>),
+    /// so the damage board's seal cells and this filter read one table; the give-ups are still counted here.
+    /// </summary>
     internal static partial class TaskSpawner
     {
-        private const double LeakHold = 180.0;
+        /// <summary>How long a leak given up on twice stays held for that bot (the failure memory's unreachable cool-down).</summary>
+        private const double LeakHold = Cooldowns.Unreachable;
+        /// <summary>The words the failure memory keeps with a held leak.</summary>
+        private const string LeakHeldWhy = "兩次都到不了";
         private static readonly Dictionary<(Character, Gap), (int Count, double Last)> leakGiveUps = new Dictionary<(Character, Gap), (int, double)>();
         /// <summary>Give-ups WeldWatch has counted already: the retry that finds them on the ignore list doesn't count them again.</summary>
         private static readonly HashSet<(Character, Gap)> leakCounted = new HashSet<(Character, Gap)>();
@@ -35,7 +42,7 @@ namespace CrewWorkPriorities
                 if (g.Count >= 2)
                 {
                     leakCounted.Remove(key);
-                    if (now - g.Last < LeakHold) { continue; }
+                    if (HeldFor(character, gap)) { continue; }
                     leakGiveUps.Remove(key);
                     ignored.Remove(gap);
                     continue;
@@ -51,6 +58,7 @@ namespace CrewWorkPriorities
                 leakGiveUps[key] = g;
                 if (g.Count >= 2)
                 {
+                    Hold(character, gap, now);
                     string where = gap.FlowTargetHull?.DisplayName.Value ?? (gap.linkedTo.FirstOrDefault() as Hull)?.DisplayName.Value ?? "艙外";
                     Log.Line($"[CWP] {character.Name}：{where} 的破洞兩次都到不了 → {LeakHold / 60:0} 分鐘內不再派他去，先做別的", Color.Orange);
                     Speech.Say(character, Talk.Help, Topic.Damage, $"{where}的破洞我過不去，先做別的，誰能過去補一下？", $"cwpleak{gap.ID}", (float)LeakHold, crew: true);
@@ -67,9 +75,16 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static bool LeakHeld(Character character, Gap gap) => HeldFor(character, gap) || WeldReach.Holds(gap);
 
-        /// <summary>This bot gave up on the leak twice, the last time less than <see cref="LeakHold"/> s ago.</summary>
+        /// <summary>
+        /// This bot gave up on the leak twice, the last time less than <see cref="LeakHold"/> s ago: the failure memory holds
+        /// the gap's seal duty for it (any slot; a later end of that duty without a cool-down, such as done, forgets it).
+        /// </summary>
         private static bool HeldFor(Character character, Gap gap) =>
-            character != null && gap != null && Held(leakGiveUps.TryGetValue((character, gap), out var g) ? g.Count : 0, Timing.TotalTime - g.Last);
+            character != null && gap != null && FailMemory.Holds(character, Dispatch.SealKey(gap), Timing.TotalTime) != null;
+
+        /// <summary>The second give-up: the failure memory keeps the bot off this gap for <see cref="LeakHold"/> s.</summary>
+        private static void Hold(Character character, Gap gap, double now) =>
+            FailMemory.Note(character, Dispatch.SealKey(gap), EndCause.Unreachable, now, LeakHeldWhy);
 
         /// <summary>Given up on twice, the last time less than <see cref="LeakHold"/> s ago. Checked by cwp:selftest.</summary>
         internal static bool Held(int count, double ago) => count >= 2 && ago < LeakHold;
@@ -91,6 +106,7 @@ namespace CrewWorkPriorities
             leakGiveUps.TryGetValue(key, out var g);
             leakGiveUps[key] = g = (Counted(g.Count, now - g.Last), now);
             leakCounted.Add(key);
+            if (g.Count >= 2) { Hold(character, gap, now); }
             return g.Count >= 2;
         }
 

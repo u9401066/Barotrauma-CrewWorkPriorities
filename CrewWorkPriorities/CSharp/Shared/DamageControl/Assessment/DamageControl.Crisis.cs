@@ -26,24 +26,14 @@ namespace CrewWorkPriorities
                 {
                     reasons.Add("已沒有乾燥房間、破洞仍在進水");
                 }
-                // Dispatch: every dry room that isn't full yet, not the base (it shrinks as rooms flood, and then looked sealed).
-                else if (Dispatch.Settings.Enabled && Settings.FloodEta > 0f)
+                // Every dry room that isn't full yet, not the base (it shrinks as rooms flood, and then looked sealed; 2.17.1's
+                // base clock went with the base-first path in 2.22.4, D1).
+                else if (Settings.FloodEta > 0f)
                 {
                     if (FloodClock < Settings.FloodEta) { reasons.Add($"乾艙約 {FloodClock:0} 秒後全部淹滿"); }
                 }
-                else if (!BaseSealed && Settings.FloodEta > 0f)
-                {
-                    float room = 0f, rate = 0f;
-                    foreach (var pair in rings)
-                    {
-                        if (pair.Value != 0) { continue; }
-                        room += Math.Max(0f, pair.Key.Volume - Awareness.WaterVolume(pair.Key));
-                        if (inflow.TryGetValue(pair.Key, out var state)) { rate += state.Rate; }
-                    }
-                    if (rate > 0f && room / rate < Settings.FloodEta) { reasons.Add($"基地約 {room / rate:0} 秒後淹滿"); }
-                }
-                // Dispatch: breaches into ballast tanks and airlocks don't flood a room (they only weigh the sub down).
-                int holes = Dispatch.Settings.Enabled ? DryBreaches : Breaches;
+                // Breaches into ballast tanks and airlocks don't flood a room (they only weigh the sub down).
+                int holes = DryBreaches;
                 if (holes >= BreachThreshold)
                 {
                     int hands = LeakHands();

@@ -198,6 +198,7 @@ namespace CrewWorkPriorities
             ResetLead();
             ResetPlan();
             ResetBoard();
+            ResetStakes();
             TurretAmmo.Reset();
             AmmoStock.Reset();
         }

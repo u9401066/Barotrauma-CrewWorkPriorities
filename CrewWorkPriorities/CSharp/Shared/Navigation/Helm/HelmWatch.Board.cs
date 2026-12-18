@@ -75,7 +75,8 @@ namespace CrewWorkPriorities
         /// The helm on the board: value 300 with a player outside (its clock that player's air, when known), else 40;
         /// Station class, continuous, in the helm's room. Computed also in shadow mode. 2.22.2 (§22 fix 3, helmhold): the
         /// 300 and the air clock only for a player in the water; a player aboard another vessel or an outpost makes the
-        /// "keep station for the party" offer (HelmPartyValue points, Rest layer, no clock).
+        /// "keep station for the party" offer (HelmPartyValue points, Rest layer, no clock). 2.22.4 (§3.7): in Combat ship mode a
+        /// stated Ship stake and a clock (<see cref="HelmStake"/>, <see cref="HelmClock"/>).
         /// </summary>
         private static void Publish(Character outside, string why, double now)
         {
@@ -87,8 +88,8 @@ namespace CrewWorkPriorities
             var w = Weights.Default;
             Stake? stake = partyOffer ? new Stake(Layer.Rest, 0f, 0f, w.WorkOf(WorkKind.Helm), points: w.HelmPartyValue) : null;
             offer = new WorkOffer(new WorkKey(WorkKind.Helm, helm.Item.ID), "駕駛台", "駕駛值班", water ? OutsideValue : partyOffer ? w.HelmPartyValue : QuietValue,
-                clock: float.IsNaN(clock) ? float.PositiveInfinity : clock, siteHull: helm.Item.CurrentHull?.ID ?? 0, cls: WorkClass.Station,
-                needs: water ? WorkNeeds.ForPlayer : WorkNeeds.None, continuity: Continuity.Continuous, ttl: 3f, stake: stake);
+                clock: HelmClock(float.IsNaN(clock) ? float.PositiveInfinity : clock), siteHull: helm.Item.CurrentHull?.ID ?? 0, cls: WorkClass.Station,
+                needs: water ? WorkNeeds.ForPlayer : WorkNeeds.None, continuity: Continuity.Continuous, ttl: 3f, stake: HelmStake(stake));
             try { WorkFeed.Publish(offer); }
             catch (Exception e) { WorkBoard.Strike(WorkKind.Helm, e); }
             // The fallback's clock counts the time the helm has gone unmanned on offer: a helmsman released later (called

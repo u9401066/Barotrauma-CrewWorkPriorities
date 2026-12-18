@@ -26,11 +26,8 @@ namespace CrewWorkPriorities
             string power = DamageControl.ReactorOnline ? "反應爐供電"
                 : DamageControl.Battery < 0f ? "全船斷電（沒有可用電池）"
                 : $"電池 {DamageControl.Battery * 100f:0}%";
-            // The dispatch's stage (by the clocks); with it off, 2.17.1's base-first stages.
-            string stage = Dispatch.Settings.Enabled && Dispatch.Stage.Length > 0 ? Dispatch.Stage
-                : DamageControl.ReactorUrgent ? "反應爐優先（沒有反應爐電力、電池不足）" + (DamageControl.BaseSealed ? "" : "，其他人封住據點破洞")
-                : !DamageControl.BaseSealed ? "封住據點破洞" + (DamageControl.ReactorOnline ? "" : "（電池撐著）")
-                : "恢復電力與維生（由據點往外修）";
+            // The dispatch's stage (by the clocks). 2.22.4 (D1): 2.17.1's base-first stage texts went with that path.
+            string stage = Dispatch.Stage.Length > 0 ? Dispatch.Stage : "調度未分派";
             var baseNames = DamageControl.BaseHulls.Select(Place).Distinct().ToList();
             string baseRooms = Rooms(DamageControl.BaseHulls);
             string nextRooms = Rooms(DamageControl.NextHulls.Where(h => !baseNames.Contains(Place(h))));

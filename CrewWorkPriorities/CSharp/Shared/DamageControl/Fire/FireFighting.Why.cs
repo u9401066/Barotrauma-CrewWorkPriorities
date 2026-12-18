@@ -1,13 +1,104 @@
-// contract 2.22.4 C0 (SPEC-2.22.4 §3.4 Deferred, §5 K4 task 3). Owner after fan-out: K4 (the body), read by K3's Fire.Feed.
+// 2.22.4 (K4, SPEC-2.22.4 §3.4 Deferred, §5 K4 task 3): the fire team's "why nobody fights this fire", read by K3's
+// Fire.Feed (HazardSignals.Deferred) once a second for each hull with a fire incident. Read-only: it asks the statics the
+// fire team and fire safety decide with (this second's burning rooms, team, containment, extinguishers) and changes nothing.
+// Ref R3: Barotrauma v1.15.40.0 (0d8280eb13) AIObjectiveExtinguishFires.cs / AIObjectiveExtinguishFire.cs (targetHull; the
+// loop's CurrentSubObjective, AIObjective.cs, is the room being fought). API use only.
+using Barotrauma;
+
 namespace CrewWorkPriorities
 {
     /// <summary>The fire teams' "why nobody fights this fire" for the fire incident (read-only).</summary>
     internal static partial class FireFighting
     {
+        /// <summary>The whole second <see cref="WorkingExtinguishers"/> was last counted, and its answer.</summary>
+        private static long extinguishersAt = -1;
+        private static int extinguishersWorking;
+
         /// <summary>
-        /// Why no fire team is on hull <paramref name="hullId"/> although it burns ("封住了", "沒滅火器", "太危險" …), or null
-        /// when there is no reason to give (staffed, or no known fire). C0: null.
+        /// Why no fire team lease is on hull <paramref name="hullId"/> although it burns, in plain words for the incident line
+        /// ("打不贏，先關門圍堵", "沒有能用的滅火器", "太危險：沒人能安全滅這場火" …); a bot fighting it outside the board (the
+        /// 2.20.7 team with the board off, its own fire loop) is named as the reason too. Null when there is no reason to
+        /// give: a team member's lease on the room (the incident sees it), no known fire there, or nothing explains it
+        /// (incident rule I1 then asks).
         /// </summary>
-        internal static string WhyUnstaffed(int hullId) => null;
+        internal static string WhyUnstaffed(int hullId)
+        {
+            if (!Config.Enabled || !Config.IsAuthority) { return null; }
+            Hull hull = null;
+            foreach (var h in burning)
+            {
+                if (h.ID == hullId) { hull = h; break; }
+            }
+            if (hull == null || LeasedOn(hull)) { return null; }
+            if (!WorkBoard.IsOn(WorkKind.FireTeam) && assigned.Count > 0) { return "滅火隊照舊派（不經工作板）"; }
+            if (FighterOutsideBoard(hull) is string fighter) { return fighter; }
+            if (FireSafety.Containing(hull)) { return "打不贏，先關門圍堵"; }
+            if (WorkingExtinguishers() == 0) { return "沒有能用的滅火器"; }
+            if (FireSafety.On && NobodyMayFight(hull)) { return "太危險：沒人能安全滅這場火"; }
+            if (teamComplete && TeamFor(hull) == 0) { return "滅火隊在別的房間"; }
+            if (!AnyFireFighterProfile()) { return "沒有人的工作表有滅火"; }
+            return null;
+        }
+
+        /// <summary>A team member's lease is on this room's fire (its key's target).</summary>
+        private static bool LeasedOn(Hull hull)
+        {
+            foreach (var bot in book.Holders)
+            {
+                if (book.Of(bot)?.Key.Target == hull.ID) { return true; }
+            }
+            return false;
+        }
+
+        /// <summary>A bot whose own fire loop is on this room now ("Brady 在滅（自己的滅火工作）"); null: none.</summary>
+        private static string FighterOutsideBoard(Hull hull)
+        {
+            foreach (var c in Character.CharacterList)
+            {
+                if (c.IsDead || c.IsIncapacitated || c.AIController is not HumanAIController ai) { continue; }
+                if (ai.ObjectiveManager.CurrentObjective is AIObjectiveExtinguishFires fires && fires.CurrentSubObjective is AIObjectiveExtinguishFire fire && fire.targetHull == hull)
+                {
+                    return $"{c.Name} 在滅（自己的滅火工作）";
+                }
+            }
+            return null;
+        }
+
+        /// <summary>Working extinguishers at home (counted at most once a second: it walks the item list).</summary>
+        private static int WorkingExtinguishers()
+        {
+            long second = (long)Timing.TotalTime;
+            if (second == extinguishersAt) { return extinguishersWorking; }
+            extinguishersAt = second;
+            extinguishersWorking = Extinguishers.WorkingAtHome();
+            return extinguishersWorking;
+        }
+
+        /// <summary>Some managed bot able to work knows of this fire, and none of those may fight it (<see cref="FireSafety.MayFight"/>).</summary>
+        private static bool NobodyMayFight(Hull hull)
+        {
+            bool known = false;
+            foreach (var c in Character.CharacterList)
+            {
+                if (c.IsDead || c.IsIncapacitated || !c.IsBot || !Config.IsManagedBot(c) || !Awareness.Knows(c, Awareness.Kind.Fire, hull)) { continue; }
+                known = true;
+                if (FireSafety.MayFight(c, hull)) { return false; }
+            }
+            return known;
+        }
+
+        /// <summary>Some managed bot able to work has fire-fighting in its profile now.</summary>
+        private static bool AnyFireFighterProfile()
+        {
+            foreach (var c in Character.CharacterList)
+            {
+                if (c.IsDead || c.IsIncapacitated || !c.IsBot || !Config.IsManagedBot(c) || Config.GetProfile(c) is not Profile profile) { continue; }
+                foreach (var entry in profile.Effective)
+                {
+                    if (entry.Order == ExtinguishFires && WorldState.Holds(entry.When)) { return true; }
+                }
+            }
+            return false;
+        }
     }
 }

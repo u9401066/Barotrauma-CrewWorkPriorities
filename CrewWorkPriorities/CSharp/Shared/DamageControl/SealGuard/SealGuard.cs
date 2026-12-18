@@ -64,8 +64,8 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<(Character, Hull), double> barredSaid = new Dictionary<(Character, Hull), double>();
         private static int held, turnedAway, released;
 
-        /// <summary>The guard decides: on, with the dispatch (off: 2.17.1's order as it was) and the mod, where the bots are simulated.</summary>
-        internal static bool On => Settings.Enabled && Dispatch.Settings.Enabled && Config.Enabled && Config.IsAuthority;
+        /// <summary>The guard decides: on, with the mod, where the bots are simulated (2.22.4: the dispatch can't be turned off any more).</summary>
+        internal static bool On => Settings.Enabled && Config.Enabled && Config.IsAuthority;
 
         public static void Reset()
         {
@@ -289,7 +289,7 @@ namespace CrewWorkPriorities
         internal static string Summary()
         {
             if (!Settings.Enabled) { return "補洞安全：關閉"; }
-            if (!On) { return "補洞安全：損管調度或 CWP 關著，不作用"; }
+            if (!On) { return "補洞安全：CWP 關著，不作用"; }
             string list = rooms.Count == 0 ? "沒有已知破洞" : string.Join("、", rooms.Values.Take(6).Select(r =>
                 $"{Storage.HullName(r.Hull)} {r.Allowed.Count}/{r.Cap} 人（{AccessName(r.Access)}{(r.Clearer != null ? $"，{r.Clearer.Name} 清敵人" : "")}）"));
             return $"補洞安全：{list}｜因敵人擋下 {held} 次、沒派去 {turnedAway} 人次、沒去改派 {released} 次";

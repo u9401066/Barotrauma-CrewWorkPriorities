@@ -58,7 +58,7 @@ namespace CrewWorkPriorities
 
         private static void Update(AIObjectiveManager manager, Character c)
         {
-            if (!Config.Enabled || !Dispatch.Settings.Enabled || !Config.IsAuthority || c.IsIncapacitated || !Config.IsManagedBot(c) || manager.CurrentObjective is not AIObjectiveFixLeaks leaks ||
+            if (!Config.Enabled || !Config.IsAuthority || c.IsIncapacitated || !Config.IsManagedBot(c) || manager.CurrentObjective is not AIObjectiveFixLeaks leaks ||
                 leaks.SubObjectives.FirstOrDefault() is not AIObjectiveFixLeak fix || fix.Leak == null || fix.getWeldingTool != null || fix.refuelObjective != null ||
                 WeldReach.LeakTool(c) is not RepairTool tool)
             {
