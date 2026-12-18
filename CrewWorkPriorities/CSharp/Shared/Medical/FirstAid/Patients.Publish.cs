@@ -62,8 +62,16 @@ namespace CrewWorkPriorities
             double clock = !double.IsInfinity(outlook.Death) ? outlook.Death : outlook.Unconscious;
             float value = (cls == WorkClass.Life ? 400f : cls == WorkClass.Support ? 40f : 10f) * (MissionCritical(p) ? 2f : 1f);
             var needs = WorkNeeds.BothHands | (kind == PatientKind.Player ? WorkNeeds.ForPlayer : WorkNeeds.None);
-            offer = new WorkOffer(TreatKey(p), $"救治 {p.Name}", "急救規則", value, double.IsInfinity(clock) ? float.PositiveInfinity : (float)Math.Max(1.0, clock),
-                p.CurrentHull?.ID ?? 0, cls, needs, Continuity.Discrete, ttl: 3f);
+            float at = double.IsInfinity(clock) ? float.PositiveInfinity : (float)Math.Max(1.0, clock);
+            // 2.22.6 (§3.2, <CareFixes explicitstakes>): the stake stated from Triage, S = 1 for every life; an acute
+            // Neurotrauma sign without a forecast gets its short clock (APPROX A42), so the life isn't priced in points.
+            Stake? stake = null;
+            if (Fixes.CareExplicitStakes.On)
+            {
+                stake = StakeOf(p, cls == WorkClass.Life, outlook, value, out float stated);
+                if (float.IsInfinity(at) && !float.IsInfinity(stated)) { at = Math.Max(1f, stated); }
+            }
+            offer = new WorkOffer(TreatKey(p), $"救治 {p.Name}", "急救規則", value, at, p.CurrentHull?.ID ?? 0, cls, needs, Continuity.Discrete, ttl: 3f, stake: stake);
             return true;
         }
 
@@ -84,33 +92,30 @@ namespace CrewWorkPriorities
             if (!WorkBoard.Active)
             {
                 careOffers.Clear();
+                CarePlan.Clear();
                 return;
             }
+            // 2.22.6 (§3.1, <CareFixes careplan>): the plans publish the Treat tasks (no LINQ); off, the 2.22.5 loop.
             try
             {
-                var seen = new HashSet<int>();
-                foreach (var p in Character.CharacterList)
+                if (Fixes.CareCarePlan.On) { CarePlan.Tick(now); }
+                else
                 {
-                    if (!TreatOffer(p, out var offer)) { continue; }
-                    seen.Add(p.ID);
-                    WorkFeed.Publish(offer);
-                    careOffers[p.ID] = (p, offer);
-                }
-                careGone.Clear();
-                careGone.AddRange(careOffers.Keys.Where(id => !seen.Contains(id)));
-                foreach (int id in careGone)
-                {
-                    var p = careOffers[id].Patient;
-                    // 2.21.1 (1g): a death is a loss (recorded once, also outside the near watch), not "gone"; its evidence
-                    // still reads the task's last clock, so before the task is forgotten.
-                    var outcome = LostNow(p) ? WorkOutcome.Lost : p == null || p.Removed || p.IsDead ? WorkOutcome.Gone : WorkOutcome.Done;
-                    careOffers.Remove(id);
-                    bool gone = outcome != WorkOutcome.Done;
-                    WorkFeed.Resolve(new WorkKey(WorkKind.Treat, id), outcome, outcome == WorkOutcome.Lost ? "死了" : gone ? "不在了" : "處理好了");
+                    CarePlan.Clear();
+                    publishSeen.Clear();
+                    foreach (var p in Character.CharacterList)
+                    {
+                        if (!BoardOffer(p, out var offer)) { continue; }
+                        publishSeen.Add(p.ID);
+                        PublishTreat(p, offer);
+                    }
+                    ResolveUnseen(publishSeen);
                 }
             }
             catch (Exception e) { WorkBoard.Strike(WorkKind.Treat, e); }
-            WorkBoard.Guard(WorkKind.Treat, () => AssignCaregivers(now), null);
+            // 2.22.6 (§3.3, <CareFixes rescueboard>): the board grants Treat; the owner's order runs only with it off.
+            if (Fixes.CareRescueBoard.On) { WorkBoard.Guard(WorkKind.Treat, () => BoardCare(now), null); }
+            else { WorkBoard.Guard(WorkKind.Treat, () => AssignCaregivers(now), null); }
         }
 
         /// <summary>

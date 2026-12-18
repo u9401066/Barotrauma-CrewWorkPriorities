@@ -1,38 +1,301 @@
-// contract 2.22.6 C0 (SPEC-2.22.6 §3.3, §4.3). Owner after fan-out: K1 (the appraisal: WhyNotTreat's rules as blocks with the
-// plan's reason code, τ from CareStakes.TreatSeconds, the vanilla-treating credit; the three board specs' bodies). Frozen: the
-// names and signatures, and the wiring in App/BoardKinds.cs, which defines each board spec after the kind's owner spec, so the
-// board spec is asked first and holds only while its When does. C0: every board spec's When is false (never chosen), so the
-// owner specs of 2.22.5 stand; K1 sets When to <CareFixes rescueboard> (Fixes.CareRescueBoard.On) and Solver = Board.
-// Hot path (tools/hotpaths.txt): Appraise has no LINQ, no lambda, no allocation.
+// contract 2.22.6 C0 (SPEC-2.22.6 §3.3, §4.3); filled by K1. Frozen: the names and signatures, and the wiring in App/BoardKinds.cs,
+// which defines each board spec after the kind's owner spec, so the board spec is asked first and holds only while its When
+// (<CareFixes rescueboard>) does; off, the owner specs of 2.22.5 stand. Hot path (tools/hotpaths.txt): Appraise has no LINQ, no
+// lambda, no allocation of its own (a one-entry memo: the clearing asks a kind's Cost and then its Appraise for the same bot
+// and offer in the same frame, WorkBoard.Clearing.BidWith). Ref R64 (vanilla Item.ApplyTreatment / DegreeOfSuccess) and R65
+// (NT GetSkillRequirementMet) are in CareStakes.SkillChance; Ref V8 (vanilla Character.CanRunWhileDragging, Character.cs
+// :2306-2312 at v1.15.40.0: no running while dragging an incapacitated body) is why the drag isn't timed at running speed.
 using Barotrauma;
+using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
 
 namespace CrewWorkPriorities
 {
     /// <summary>Treat, Carry and SeekCare on the board (2.22.6 §3.3, C3): their appraisal, free test and board-solved specs.</summary>
     internal static partial class Patients
     {
-        /// <summary>The reason a C0 appraisal gives (no board spec is chosen at C0, so it is never asked).</summary>
-        private const string NotWired = "救治上工作板還沒接上";
+        /// <summary>One patient's Treat appraisals of the last solve (the plan's reason when nobody can go, §3.1).</summary>
+        internal sealed class TreatTally
+        {
+            /// <summary>The solve's game time.</summary>
+            public double At;
+            /// <summary>Bots appraised, feasible, and stopped by the rescue gate (nothing usable).</summary>
+            public int Asked, Feasible, Gate;
+            /// <summary>The first bot the rescue gate stopped (the Missing block's words are its, RescueGate.Explain).</summary>
+            public Character GateBot;
+            /// <summary>The first block of the solve (its words).</summary>
+            public string First;
+        }
+
+        /// <summary>A block for a medical offer the appraisal doesn't know.</summary>
+        private const string NotMedical = "不是醫療工作";
+        /// <summary>The stretcher's 2.20.7 rule: a caregiver stays with the patients (Teamwork's helper pick).</summary>
+        private const string CaregiverStays = "醫官留著治人";
+        /// <summary>Seconds a tally counts as this solve's (the clearing runs once a second).</summary>
+        private const double TallyFresh = 1.5;
+
+        /// <summary>The tallies by patient id (reused).</summary>
+        private static readonly Dictionary<int, TreatTally> tallies = new Dictionary<int, TreatTally>();
+        /// <summary>The last appraisal (the clearing's Cost and Appraise ask the same pair in the same frame).</summary>
+        private static Character memoBot;
+        private static WorkKey memoKey;
+        private static double memoAt = double.NaN;
+        private static Appraisal memo;
 
         /// <summary>
-        /// A bot's appraisal of a Treat, Carry or SeekCare offer (§3.3): FailMemory, the roster's free test, the caregiver rule,
-        /// the old "why not" rules as blocks with the plan's reason code, then τ and the board's risk. C0: blocked.
+        /// A bot's appraisal of a Treat, Carry or SeekCare offer (§3.3): the failure memory, the old "why not" rules as blocks
+        /// (their words CarePlan.BarWords), then τ (the walk and the skill's expected extra uses, CareStakes.TreatSeconds) and
+        /// the hazard map's risk to the patient's room. The roster's free test is the board's (NeedOf).
         /// </summary>
-        internal static Appraisal Appraise(Character bot, WorkOffer offer) => Appraisal.Blocked(NotWired);
+        internal static Appraisal Appraise(Character bot, WorkOffer offer)
+        {
+            double now = Timing.TotalTime;
+            if (bot == memoBot && now == memoAt && offer.Key.Equals(memoKey)) { return memo; }
+            Appraisal a;
+            if (bot == null) { a = Appraisal.Blocked(CarePlan.BarWords(TreatBar.Unable)); }
+            else if (offer.Key.Kind == WorkKind.Treat) { a = AppraiseTreat(bot, offer, now); }
+            else if (offer.Key.Kind == WorkKind.Carry) { a = AppraiseCarry(bot, offer, now); }
+            else if (offer.Key.Kind == WorkKind.SeekCare) { a = AppraiseSeek(bot); }
+            else { a = Appraisal.Blocked(NotMedical); }
+            memoBot = bot;
+            memoKey = offer.Key;
+            memoAt = now;
+            memo = a;
+            return a;
+        }
 
-        /// <summary>The free test of a medical offer for the board (§3.3 step 2; the life floor keeps a tethered bot). C0: the roster's default.</summary>
-        internal static FreeNeed NeedOf(WorkOffer offer) => FreeNeed.For(offer);
+        /// <summary>
+        /// The free test of a medical offer for the board (§3.3 step 2): Treat as WhyNotTreat asked it (aboard, both hands, not
+        /// escaping; the board adds the life floor itself), SeekCare as the wounded bot itself (under an order too), else the
+        /// roster's default.
+        /// </summary>
+        internal static FreeNeed NeedOf(WorkOffer offer)
+        {
+            var site = Leases.HullOf(offer.SiteHull);
+            if (offer.Key.Kind == WorkKind.SeekCare) { return new FreeNeed(WorkKind.SeekCare, offer.Class, float.NaN, site, FreeFlags.AllowOrdered, FreeClaims.None); }
+            if (offer.Key.Kind != WorkKind.Treat) { return FreeNeed.For(offer); }
+            return new FreeNeed(WorkKind.Treat, offer.Class == WorkClass.Life ? WorkClass.Life : WorkClass.Support, float.NaN, site,
+                FreeFlags.Aboard | FreeFlags.BothHands, FreeClaims.Escape);
+        }
 
-        /// <summary>Treat, board-solved (§3.3): defined after <see cref="TreatSpec"/>; K1 fills it. C0: never chosen.</summary>
-        public static KindSpec TreatBoardSpec() => new KindSpec(WorkKind.Treat) { When = Never };
+        /// <summary>Treat, board-solved (§3.3): the owner spec's presence and grant, the board's pick, FailMemory's back-off.</summary>
+        public static KindSpec TreatBoardSpec() => new KindSpec(WorkKind.Treat)
+        {
+            When = RescueBoardOn,
+            Solver = KindSolver.Board,
+            ParkCap = false,
+            SharedObjective = true,
+            NeedOf = NeedOf,
+            Appraise = Appraise,
+            Cost = BoardCost,
+            Present = TreatBoardPresent,
+            OnGrant = TreatBoardGranted,
+            OnEnd = TreatBoardEnded,
+        };
 
-        /// <summary>Carry, board-solved (§3.3; the stretcher's executor is K3's Teamwork.CarryAct): K1 fills it. C0: never chosen.</summary>
-        public static KindSpec CarryBoardSpec() => new KindSpec(WorkKind.Carry) { When = Never };
+        /// <summary>Carry, board-solved (§3.3): the stretcher's executor is K3's Teamwork.CarryAct; its end Teamwork.CarryEnded.</summary>
+        public static KindSpec CarryBoardSpec() => new KindSpec(WorkKind.Carry)
+        {
+            When = RescueBoardOn,
+            Solver = KindSolver.Board,
+            Appraise = Appraise,
+            Cost = BoardCost,
+            Act = Teamwork.CarryAct,
+            OnEnd = Teamwork.CarryEnded,
+        };
 
-        /// <summary>SeekCare, board-solved and pinned to the wounded bot (§3.3): K1 fills it. C0: never chosen.</summary>
-        public static KindSpec SeekCareBoardSpec() => new KindSpec(WorkKind.SeekCare) { When = Never };
+        /// <summary>SeekCare, board-solved and pinned to the wounded bot (§3.3): granted, its seek objective is bound.</summary>
+        public static KindSpec SeekCareBoardSpec() => new KindSpec(WorkKind.SeekCare)
+        {
+            When = RescueBoardOn,
+            Solver = KindSolver.Board,
+            ParkCap = false,
+            NeedOf = NeedOf,
+            Appraise = Appraise,
+            Cost = BoardCost,
+            OnGrant = SeekGranted,
+        };
 
-        /// <summary>C0: a board spec's When that never holds.</summary>
-        private static bool Never() => false;
+        /// <summary>The board specs hold while &lt;CareFixes rescueboard&gt; is on.</summary>
+        private static bool RescueBoardOn() => Fixes.CareRescueBoard.On;
+
+        /// <summary>The bid with &lt;BoardFixes lives&gt; off (the base neutral bid): the appraisal's seconds, +infinity when blocked.</summary>
+        private static float BoardCost(Character bot, WorkOffer offer)
+        {
+            var a = Appraise(bot, offer);
+            return a.Feasible ? a.Seconds : float.PositiveInfinity;
+        }
+
+        /// <summary>One patient's tally for this solve (reset at a new solve).</summary>
+        private static TreatTally Tally(int patient, double now)
+        {
+            if (!tallies.TryGetValue(patient, out var t))
+            {
+                if (tallies.Count > 64) { tallies.Clear(); }
+                tallies[patient] = t = new TreatTally();
+            }
+            if (t.At != now)
+            {
+                t.At = now;
+                t.Asked = t.Feasible = t.Gate = 0;
+                t.GateBot = null;
+                t.First = null;
+            }
+            return t;
+        }
+
+        /// <summary>The patient's tally of the last solve (null: none within a second and a half, or not appraised by the board).</summary>
+        internal static TreatTally TallyOf(Character p) =>
+            p != null && tallies.TryGetValue(p.ID, out var t) && Timing.TotalTime - t.At <= TallyFresh ? t : null;
+
+        /// <summary>
+        /// A Treat appraisal: blocked by the first rule that bars the bot (§3.3 steps 1, 3–5), else τ = walk + WorkTreat ×
+        /// (1/P − 1) with P from the next step's remedy skill (§3.2), less HolderGrace for a bot that treats the patient through
+        /// vanilla without the lease (the 2.21 stickiness, audit risk 4), and the hazard map's risk.
+        /// </summary>
+        private static Appraisal AppraiseTreat(Character bot, in WorkOffer offer, double now)
+        {
+            var p = Target(offer.Key);
+            if (p == null || p.Removed || p.IsDead) { return Appraisal.Blocked(CarePlan.BarWords(TreatBar.Gone)); }
+            var t = Tally(p.ID, now);
+            t.Asked++;
+            string block = TreatBlock(bot, p, offer, now, t);
+            if (block != null)
+            {
+                t.First ??= block;
+                return Appraisal.Blocked(block);
+            }
+            var w = Weights.Default;
+            bool running = offer.Class == WorkClass.Life;
+            var hull = p.CurrentHull;
+            float walk = Walk(bot, p, running, out bool exact);
+            float required = CarePlan.SkillOf(p, out bool ntRule);
+            float chance = CareStakes.SkillChance(bot.GetSkillLevel(Tags.MedicalSkill), required, ntRule, w);
+            float tau = CareStakes.TreatSeconds(walk, chance, w);
+            if (Leases.Holder(offer.Key)?.Bot != bot && bot.AIController is HumanAIController ai && (MedicDuty.RescueTarget(ai) == p || bot.SelectedCharacter == p))
+            {
+                tau = Math.Max(0f, tau - w.HolderGrace);
+            }
+            if (!Fixes.Risk.On || hull == null)
+            {
+                t.Feasible++;
+                return new Appraisal(tau, exact, 0f, default, 0f, 0f);
+            }
+            var parts = HazardMap.Appraise(bot, hull.ID, w.WorkTreat, running, false, out string hard);
+            if (hard != null) { t.First ??= hard; }
+            else { t.Feasible++; }
+            return new Appraisal(tau, exact, Risk.Combine(parts), parts, 0f, 0f, 0, hard);
+        }
+
+        /// <summary>
+        /// The first rule that bars the bot from the patient's Treat task (null: none): the failure memory (not its holder),
+        /// itself, the caregiver rule of the mode (profile: caregivers and first-aiders only; skill: anyone fit for a life),
+        /// WhyNotTreat's rules with the cached rescue gate, the passengers' rule.
+        /// </summary>
+        private static string TreatBlock(Character bot, Character p, in WorkOffer offer, double now, TreatTally t)
+        {
+            if (Leases.Holder(offer.Key)?.Bot != bot && FailMemory.Holds(bot, offer.Key, now) is string kept) { return kept; }
+            if (bot == p) { return CarePlan.BarWords(TreatBar.Self); }
+            if (!WorldState.IsCaregiver(bot) && Config.GetProfile(bot)?.FirstAid != true && (!CaregiversBySkill || offer.Class != WorkClass.Life))
+            {
+                return CarePlan.BarWords(TreatBar.NotCaregiver);
+            }
+            var bar = Bar(bot, p, bot.AIController as HumanAIController, false, false, true, out _);
+            if (bar == TreatBar.Gate)
+            {
+                t.Gate++;
+                t.GateBot ??= bot;
+            }
+            if (bar != TreatBar.None) { return CarePlan.BarWords(bar); }
+            if (Outsider(p) && !Passengers.MayTreat(bot, p)) { return CarePlan.BarWords(TreatBar.Passenger); }
+            return null;
+        }
+
+        /// <summary>
+        /// A Carry appraisal (§3.3): not the patient, not a caregiver (the stretcher's rule: a medic stays with the patients),
+        /// fit; τ = the walk to the patient (the drag to the destination is the stake's WorkCarry for every bot, at walking
+        /// speed, V8, APPROX A48: the destination is Teamwork's), and the hazard map's risk to the patient's room.
+        /// </summary>
+        private static Appraisal AppraiseCarry(Character bot, in WorkOffer offer, double now)
+        {
+            var p = Target(offer.Key);
+            if (p == null || p.Removed || p.IsDead) { return Appraisal.Blocked(CarePlan.BarWords(TreatBar.Gone)); }
+            if (bot == p) { return Appraisal.Blocked(CarePlan.BarWords(TreatBar.Self)); }
+            if (Leases.Holder(offer.Key)?.Bot != bot && FailMemory.Holds(bot, offer.Key, now) is string kept) { return Appraisal.Blocked(kept); }
+            if (WorldState.IsCaregiver(bot)) { return Appraisal.Blocked(CaregiverStays); }
+            if (Casualty.IsWounded(bot)) { return Appraisal.Blocked(CarePlan.BarWords(TreatBar.Wounded)); }
+            if (Triage.OffDuty(bot)) { return Appraisal.Blocked(CarePlan.BarWords(TreatBar.OffDuty)); }
+            var w = Weights.Default;
+            bool running = offer.Class == WorkClass.Life;
+            float walk = Walk(bot, p, running, out bool exact);
+            var hull = p.CurrentHull;
+            if (!Fixes.Risk.On || hull == null) { return new Appraisal(walk, exact, 0f, default, 0f, 0f); }
+            var parts = HazardMap.Appraise(bot, hull.ID, w.WorkCarry, running, false, out string hard);
+            return new Appraisal(walk, exact, Risk.Combine(parts), parts, 0f, 0f, 0, hard);
+        }
+
+        /// <summary>A SeekCare appraisal (§3.3): the walk to the caregiver holding the bot's Treat lease (Casualty.Partner), else the medbay.</summary>
+        private static Appraisal AppraiseSeek(Character bot)
+        {
+            var partner = Casualty.Partner(bot);
+            var to = partner?.CurrentHull ?? Storage.MedicalHull(bot.WorldPosition);
+            if (to == null) { return Appraisal.Blocked(CarePlan.NoCareWords); }
+            float walk = HullChart.Seconds(bot, to, false, out bool exact);
+            if (float.IsInfinity(walk) || float.IsNaN(walk))
+            {
+                walk = Vector2.Distance(bot.WorldPosition, to.WorldPosition) / HullGraph.DefaultSpeed;
+                exact = false;
+            }
+            return new Appraisal(walk, exact, 0f, default, 0f, 0f);
+        }
+
+        /// <summary>The walk to the patient (the path cache, running for a life; the straight distance at walking speed when it has no answer, as CareRows did).</summary>
+        private static float Walk(Character bot, Character p, bool running, out bool exact)
+        {
+            float walk = HullChart.Seconds(bot, p.CurrentHull, running, out exact);
+            if (float.IsInfinity(walk) || float.IsNaN(walk))
+            {
+                walk = Vector2.Distance(bot.WorldPosition, p.WorldPosition) / HullGraph.DefaultSpeed;
+                exact = false;
+            }
+            return walk;
+        }
+
+        /// <summary>The character a medical key is about (null: gone).</summary>
+        private static Character Target(WorkKey key) =>
+            key.Target > 0 && key.Target <= ushort.MaxValue ? Entity.FindEntityByID((ushort)key.Target) as Character : null;
+
+        /// <summary>The board Treat lease's presence: the owner spec's (TreatPresent).</summary>
+        private static bool TreatBoardPresent(BoardLease lease) => TreatPresent(lease?.Bot, PatientOf(lease));
+
+        /// <summary>A board grant: the bot's rescue loop is bound to the lease (as the owner's Request bound it), then TreatGranted unchanged.</summary>
+        private static void TreatBoardGranted(BoardLease lease)
+        {
+            if (lease?.Bot?.AIController is HumanAIController ai && RescueLoop(ai) is AIObjectiveRescueAll all) { Executor.Bind(lease, all); }
+            TreatGranted(lease);
+        }
+
+        /// <summary>
+        /// A board Treat lease's end (§3.11): one that ran out without the bot showing up passes it over through FailMemory
+        /// (Cooldowns.TreatBackOff, 20 s as the owner's table), only when it really didn't come (2.21.1 T: RosterSweep.Penalised).
+        /// </summary>
+        private static void TreatBoardEnded(BoardLease lease, LeaseEnd end, string why)
+        {
+            if (end != LeaseEnd.Expired || lease?.Bot == null) { return; }
+            if (Fixes.TreatBackoff.On && !RosterSweep.Penalised(lease, out string cause))
+            {
+                Audit.Count(Audit.Mechanism.Treat, $"不退避：{cause}");
+                return;
+            }
+            Audit.Count(Audit.Mechanism.Treat, "退避 20 秒");
+            FailMemory.Note(lease.Bot, lease.Key, EndCause.TreatBackOff, Timing.TotalTime);
+        }
+
+        /// <summary>A board SeekCare grant: the wounded bot's seek objective is bound (its presence: the objective alive).</summary>
+        private static void SeekGranted(BoardLease lease)
+        {
+            if (lease?.Bot != null && Casualty.SeekOf(lease.Bot) is AIObjectiveSeekCare seek) { Executor.Bind(lease, seek); }
+        }
     }
 }

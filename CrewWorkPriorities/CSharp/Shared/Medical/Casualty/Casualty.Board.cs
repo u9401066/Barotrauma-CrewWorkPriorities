@@ -53,12 +53,18 @@ namespace CrewWorkPriorities
             seekPublished[c] = now;
             var signs = Triage.VitalsOf(c);
             bool life = signs.Acute || c.Bleeding > Triage.SevereBleeding;
+            // 2.22.6 (§3.2, <CareFixes explicitstakes>): its stake is its own Treat task's (the same life).
+            Stake? stake = Fixes.CareExplicitStakes.On && Patients.CareOffer(c, out var treat) && treat.Stake.Explicit ? treat.Stake : (Stake?)null;
             var offer = new WorkOffer(SeekKey(c), $"求醫 {c.Name}", "傷兵後送", life ? 400f : 40f, siteHull: c.CurrentHull?.ID ?? 0,
-                cls: life ? WorkClass.Life : WorkClass.Support, pinnedTo: c.ID, ttl: 3f);
+                cls: life ? WorkClass.Life : WorkClass.Support, pinnedTo: c.ID, ttl: 3f, stake: stake);
             try { WorkFeed.Publish(offer); }
             catch (Exception e) { WorkBoard.Strike(WorkKind.SeekCare, e); }
+            // 2.22.6 (§3.3, <CareFixes rescueboard>): the board grants the pinned task (Patients.SeekCareBoardSpec binds the seek
+            // objective); the owner's own request only with it off.
+            if (Fixes.CareRescueBoard.On) { return; }
             // Its own need: asked as itself (hurt, maybe under an order), never as a free hand.
             var need = new FreeNeed(WorkKind.SeekCare, offer.Class, float.NaN, c.CurrentHull, FreeFlags.AllowOrdered, FreeClaims.None);
+            // R23 legacy rescueboard
             WorkBoard.Guard(WorkKind.SeekCare, () => Leases.Request(c, offer, need, "自己受重傷，去找醫官", seek, null, out _, out _), null);
         }
 
@@ -69,6 +75,9 @@ namespace CrewWorkPriorities
             try { WorkFeed.Resolve(SeekKey(c), c.IsDead || c.Removed ? WorkOutcome.Gone : WorkOutcome.Done, why ?? "不用找醫官了"); }
             catch (Exception e) { WorkBoard.Strike(WorkKind.SeekCare, e); }
         }
+
+        /// <summary>The wounded bot's seek objective (null: it isn't seeking care): the board SeekCare lease binds it (2.22.6 §3.3).</summary>
+        internal static AIObjectiveSeekCare SeekOf(Character c) => c != null && states.TryGetValue(c, out var state) ? state.Seek : null;
 
         /// <summary>Forgets the published tasks (round start).</summary>
         private static void ResetBoard() => seekPublished.Clear();

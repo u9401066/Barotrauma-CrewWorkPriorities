@@ -1,10 +1,11 @@
-// contract 2.22.6 C0 (SPEC-2.22.6 §3.1, §4.3). Owner after fan-out: K1 (the plans, their publish in PublishCare's slot, the
-// CareFollowUp jobs, the counts; new parts CarePlan.Steps.cs, CarePlan.Explain.cs, CarePlan.Deferred.cs in this folder). The
-// signatures are frozen: K3 (the outside rescue) and K4 (the crisis craft, the evacuation carry) read LifeOf, ClockOf, Why and
-// LifeBlocks. C0 bodies are neutral: no plan, no reason, no blocked step, the stake Stakes.Default gives a Life offer with a
-// clock. Tick is called by K1 from Patients.PublishCare (Resuscitation's 1 Hz update, §3.1: the order of work in a second does
-// not move); Reset rides on the board's round reset (App/BoardKinds.RoundReset). Hot path (tools/hotpaths.txt): no LINQ, no
-// lambda, no allocation in Tick.
+// contract 2.22.6 C0 (SPEC-2.22.6 §3.1, §4.3); filled by K1. The signatures are frozen: K3 (the outside rescue) and K4 (the
+// crisis craft, the evacuation carry) read LifeOf, ClockOf, Why and LifeBlocks. Tick is called from Patients.PublishCare
+// (Resuscitation's 1 Hz update, §3.1: the order of work in a second does not move) while <CareFixes careplan> is on; Reset rides
+// on the board's round reset (App/BoardKinds.RoundReset). Hot path (tools/hotpaths.txt): Tick has no LINQ, no lambda and no
+// allocation of its own (the plans and their lists are pooled; the words are built only when a plan's reason changes).
+// Parts: CarePlan.Steps.cs (the present steps, the skill and the deferred reader), CarePlan.Explain.cs (the one block reason
+// and its words, the plan line, the care.nobody line), CarePlan.Deferred.cs (the CareFollowUp jobs, the Life blocks for K4's
+// crisis craft), CarePlan.Checks.cs (the round line, the RESULT fields and the self-check groups 醫藥 (a)(b)(e)).
 using Barotrauma;
 using System.Collections.Generic;
 
@@ -32,61 +33,229 @@ namespace CrewWorkPriorities
             public string Why;
             /// <summary>Seconds to the patient's clock (+infinity: none).</summary>
             public float Clock = float.PositiveInfinity;
+            /// <summary>The reason without its source word (Why is rebuilt only when this or the block changes).</summary>
+            internal string Reason;
             /// <summary>The patient's stake (CareStakes.Of with explicitstakes on).</summary>
             public Stake Stake;
             /// <summary>Game seconds the plan's next step or reason last changed (the plan line's ≤ 1 per 10 s).</summary>
             public double Since;
+            /// <summary>The Treat offer is Life class (the patient's life is at stake now).</summary>
+            internal bool Life;
+            /// <summary>The Treat offer is advisory (a player holds the patient, F7).</summary>
+            internal bool Advisory;
+            /// <summary>A follow-up plan: no Treat offer any more, only a deferred step left (§3.1 B9).</summary>
+            internal bool FollowUp;
+            /// <summary>Since when the Treat task has been Life class (NaN: not now; the self-check 醫藥 e).</summary>
+            internal double LifeSince = double.NaN;
+            /// <summary>Since when the next step's work has had no holder (NaN: it has one).</summary>
+            internal double NoHolderSince = double.NaN;
+            /// <summary>The next step the plan line last said.</summary>
+            internal CareStep? SaidNext;
+            /// <summary>The reason the plan line last said.</summary>
+            internal string SaidWhy;
+            /// <summary>When the plan line was last said.</summary>
+            internal double SaidAt = double.NegativeInfinity;
+            /// <summary>When care.nobody was last said for this patient.</summary>
+            internal double NobodyAt = double.NegativeInfinity;
+            /// <summary>Counted once as a dead letter.</summary>
+            internal bool CountedDead;
+            /// <summary>The slow facts (the deferred steps, the skill, transfusion) are read again after this time or on a new fingerprint.</summary>
+            internal double FactsAt = double.NegativeInfinity;
+            /// <summary>The afflictions' fingerprint at the last read of the slow facts (MedStock.Fingerprint).</summary>
+            internal long Print;
+            /// <summary>The next step's remedy skill (medical:L; 0: none, §3.2 APPROX A44).</summary>
+            internal float Required;
+            /// <summary>Neurotrauma's own rule rolls that skill (an NT item, NT present, not NT_vanillaSkillCheck).</summary>
+            internal bool NtRule;
+            /// <summary>Needs blood (Transfuse present, read with the slow facts).</summary>
+            internal bool Blood;
+            /// <summary>The deferred steps found (the affliction, its temporary remedy's then, surgical or not).</summary>
+            internal readonly List<(Identifier Affliction, string Then, bool Surgical)> Deferred = new List<(Identifier, string, bool)>();
+            /// <summary>The deferred steps the journal has named (their Detail line once).</summary>
+            internal readonly HashSet<Identifier> DeferredSaid = new HashSet<Identifier>();
+            /// <summary>The remedies none aboard for a Missing block (K4's LifeBlocks).</summary>
+            internal readonly List<Identifier> Missing = new List<Identifier>();
+            /// <summary>When the Missing block's remedies and words were read (at most every few seconds).</summary>
+            internal double MissingAt = double.NegativeInfinity;
+            /// <summary>The Missing block's words (RescueGate.Explain).</summary>
+            internal string MissingWhy;
         }
 
-        /// <summary>Once a second, from Patients.PublishCare's slot (K1): rebuilds the plans and publishes their offers. C0: nothing.</summary>
+        /// <summary>The live plans by patient id.</summary>
+        private static readonly Dictionary<int, Plan> plans = new Dictionary<int, Plan>();
+        /// <summary>Plans to reuse.</summary>
+        private static readonly Stack<Plan> pool = new Stack<Plan>();
+        /// <summary>This second's patients with a Treat offer.</summary>
+        private static readonly HashSet<int> seen = new HashSet<int>();
+        /// <summary>Plans to drop this second (reused).</summary>
+        private static readonly List<int> dropped = new List<int>();
+        /// <summary>Patients with a plan this round (the round line's N).</summary>
+        private static readonly HashSet<int> roundPatients = new HashSet<int>();
+        /// <summary>The round's block reasons by kind (the round line's 最常見原因).</summary>
+        private static readonly Dictionary<string, int> reasons = new Dictionary<string, int>();
+        /// <summary>The plans' time (the 效能 line, §11: ≤ 0.5 ms a second).</summary>
+        private static readonly Perf.Slot perf = Perf.Own("醫療計畫");
+
+        /// <summary>
+        /// Once a second, from Patients.PublishCare's slot: every patient's Treat task is published with its plan (steps, the
+        /// next one, the stake, the one reason), the tasks that are over are resolved, the plans without a task become
+        /// follow-ups or go, and the lines owed are said.
+        /// </summary>
         public static void Tick(double now)
         {
+            long started = Perf.Begin();
+            seen.Clear();
+            var list = Character.CharacterList;
+            for (int i = 0; i < list.Count; i++)
+            {
+                var p = list[i];
+                if (p == null || !Patients.BoardOffer(p, out var offer)) { continue; }
+                seen.Add(p.ID);
+                Patients.PublishTreat(p, offer);
+                if (!plans.TryGetValue(p.ID, out var plan) || plan.Patient != p) { plan = Open(p, now); }
+                Build(plan, offer, now);
+                Resolve(plan, now);
+                Said(plan, now);
+            }
+            Patients.ResolveUnseen(seen);
+            Leftovers(now);
+            Perf.End(perf, started);
         }
 
-        /// <summary>The patient's plan (null: none). C0: null.</summary>
-        public static Plan Of(Character patient) => null;
-
-        /// <summary>The plan's one reason "&lt;source&gt;：&lt;reason&gt;" (null: no plan or nothing blocks). C0: null.</summary>
-        public static string Why(Character patient) => null;
+        /// <summary>A new plan for the patient (pooled).</summary>
+        private static Plan Open(Character p, double now)
+        {
+            if (plans.TryGetValue(p.ID, out var old)) { Close(old); }
+            var plan = pool.Count > 0 ? pool.Pop() : new Plan();
+            plan.Patient = p;
+            plan.Since = now;
+            plans[p.ID] = plan;
+            roundPatients.Add(p.ID);
+            Plans++;
+            PatientCount = roundPatients.Count;
+            return plan;
+        }
 
         /// <summary>
-        /// The patient's stake (K4's evacuation and crisis craft, K3's outside rescue). C0: what Stakes.Default gives a Life
-        /// offer with a clock (S = 1, q = LifeQ, d = WorkTreat, not stated).
+        /// The plans without a Treat task this second: one with a deferred step left that isn't the surgeon's becomes a
+        /// follow-up (kept while the step is there, CarePlan.Deferred.cs); the others go back to the pool.
         /// </summary>
-        public static Stake LifeOf(Character patient) =>
-            new Stake(Layer.Life, 1f, Weights.Default.LifeQ, Weights.Default.WorkTreat, stated: false);
+        private static void Leftovers(double now)
+        {
+            dropped.Clear();
+            foreach (var pair in plans)
+            {
+                if (seen.Contains(pair.Key)) { continue; }
+                if (!KeepAsFollowUp(pair.Value, now)) { dropped.Add(pair.Key); }
+            }
+            for (int i = 0; i < dropped.Count; i++)
+            {
+                if (plans.TryGetValue(dropped[i], out var plan)) { Close(plan); }
+                plans.Remove(dropped[i]);
+            }
+        }
 
-        /// <summary>Seconds to the patient's clock (+infinity: none). C0: +infinity.</summary>
-        public static float ClockOf(Character patient) => float.PositiveInfinity;
+        /// <summary>Returns a plan to the pool, cleared.</summary>
+        private static void Close(Plan plan)
+        {
+            if (plan.Patient != null && !plan.FollowUp) { TaskEnded(plan.Patient.ID); }
+            plan.Patient = null;
+            plan.Steps.Clear();
+            plan.Next = null;
+            plan.Block = CareBlock.None;
+            plan.Why = null;
+            plan.Reason = null;
+            plan.Clock = float.PositiveInfinity;
+            plan.Stake = default;
+            plan.Life = plan.Advisory = plan.FollowUp = plan.CountedDead = plan.Blood = plan.NtRule = false;
+            plan.NoHolderSince = plan.LifeSince = double.NaN;
+            plan.SaidNext = null;
+            plan.SaidWhy = null;
+            plan.SaidAt = plan.NobodyAt = plan.FactsAt = plan.MissingAt = double.NegativeInfinity;
+            plan.Print = 0L;
+            plan.Required = 0f;
+            plan.Deferred.Clear();
+            plan.DeferredSaid.Clear();
+            plan.Missing.Clear();
+            plan.MissingWhy = null;
+            if (pool.Count < 64) { pool.Push(plan); }
+        }
 
-        /// <summary>Adds every Life plan step blocked by Miss.NoneAboard, with the remedy it waits for, to <paramref name="into"/> (K4's crisis craft). C0: none.</summary>
+        /// <summary>The board is off or careplan is: every plan goes (the 2.22.5 loop publishes the tasks).</summary>
+        public static void Clear()
+        {
+            if (plans.Count == 0) { return; }
+            foreach (var plan in plans.Values) { Close(plan); }
+            plans.Clear();
+        }
+
+        /// <summary>The patient's plan (null: none).</summary>
+        public static Plan Of(Character patient) => patient != null && plans.TryGetValue(patient.ID, out var plan) && plan.Patient == patient ? plan : null;
+
+        /// <summary>The plan's one reason "&lt;source&gt;：&lt;reason&gt;" (null: no plan or nothing blocks).</summary>
+        public static string Why(Character patient) => Of(patient)?.Why;
+
+        /// <summary>
+        /// The patient's stake (K4's evacuation and crisis craft, K3's outside rescue): the plan's stated stake; without a plan
+        /// (careplan off, or not a patient now) the Life stake explicitstakes would state from Triage; otherwise what
+        /// Stakes.Default gives a Life offer with a clock (S = 1, q = LifeQ, d = WorkTreat, not stated).
+        /// </summary>
+        public static Stake LifeOf(Character patient)
+        {
+            if (Of(patient) is Plan plan && plan.Stake.Explicit) { return plan.Stake; }
+            if (Fixes.CareExplicitStakes.On && patient != null && !patient.Removed && !patient.IsDead)
+            {
+                var s = Patients.StakeOf(patient, true, Triage.Of(patient), 400f, out _);
+                if (s.Layer == Layer.Life) { return s; }
+            }
+            return new Stake(Layer.Life, 1f, Weights.Default.LifeQ, Weights.Default.WorkTreat, stated: false);
+        }
+
+        /// <summary>Seconds to the patient's clock (+infinity: none, or no plan).</summary>
+        public static float ClockOf(Character patient) => Of(patient)?.Clock ?? float.PositiveInfinity;
+
+        /// <summary>Adds every Life plan step blocked by Miss.NoneAboard, with the remedy it waits for, to <paramref name="into"/> (K4's crisis craft).</summary>
         public static void LifeBlocks(List<(Character Patient, Identifier Remedy)> into)
         {
+            if (into == null) { return; }
+            foreach (var plan in plans.Values)
+            {
+                if (!plan.Life || plan.Block != CareBlock.Missing || plan.Patient == null) { continue; }
+                for (int i = 0; i < plan.Missing.Count; i++) { into.Add((plan.Patient, plan.Missing[i])); }
+            }
         }
 
-        /// <summary>Adds every live plan to <paramref name="into"/> (the self-check, the round line). C0: none.</summary>
+        /// <summary>Adds every live plan to <paramref name="into"/> (the self-check, the round line).</summary>
         public static void Of(List<Plan> into)
         {
+            if (into == null) { return; }
+            foreach (var plan in plans.Values) { into.Add(plan); }
         }
 
         /// <summary>
-        /// Patients with a Treat offer this round (the round line's N). C0: 0. The spec's "Patients" is PatientCount here: a
-        /// member named Patients would hide the Patients class inside CarePlan.
+        /// Patients with a Treat offer this round (the round line's N). The spec's "Patients" is PatientCount here: a member
+        /// named Patients would hide the Patients class inside CarePlan.
         /// </summary>
         public static int PatientCount { get; private set; }
 
-        /// <summary>Plans built this round (the round line's M). C0: 0.</summary>
+        /// <summary>Plans built this round (the round line's M).</summary>
         public static int Plans { get; private set; }
 
-        /// <summary>Life plans that became a dead letter this round (the round line's d). C0: 0.</summary>
+        /// <summary>Life plans that became a dead letter this round (the round line's d).</summary>
         public static int DeadLetters { get; private set; }
 
-        /// <summary>The commonest block reason this round (the round line's 「最常見原因」; "" none). C0: "".</summary>
+        /// <summary>The commonest block reason this round (the round line's 「最常見原因」; "" none).</summary>
         public static string TopReason { get; private set; } = "";
 
         /// <summary>Round start: forgets every plan and count.</summary>
         public static void Reset()
         {
+            Clear();
+            roundPatients.Clear();
+            reasons.Clear();
+            ResetFacts();
+            ResetFollowUps();
+            ResetChecks();
             PatientCount = 0;
             Plans = 0;
             DeadLetters = 0;
