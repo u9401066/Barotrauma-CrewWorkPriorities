@@ -3,6 +3,7 @@
 // K4. Read-only, only failures print. At C0 each group checks only the counters the stubs already expose (all 0), so with
 // its switch on it passes and with it off it has nothing to check (沒對象).
 using Barotrauma;
+using System.Collections.Generic;
 
 namespace CrewWorkPriorities
 {
@@ -50,12 +51,19 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>The group "出艙救援" (§10.3): (a) every run that ended said so with a line and a reason.</summary>
+        /// <summary>
+        /// The group "出艙救援" (§10.3; NOTES-K3 §2.4): (a) every run that ended said so with a line and a reason, (b) no run
+        /// waits for cover with neither a water party nor a stated reason, (c) a retry never takes an exit that failed.
+        /// </summary>
         private static void OutsideRescueSmoke()
         {
-            if (!Fixes.CareRescueBoard.On) { return; }
+            if (!Fixes.CareRescueBoard.On || !Fixes.CareOutsideRetry.On) { return; }
             Check("出艙救援 (a)：每次結束都有一句話和原因", OutsideRescue.Silent == 0,
                 $"換路 {OutsideRescue.Retries}、放棄 {OutsideRescue.GaveUp}、沉默放棄 {OutsideRescue.Silent}");
+            var list = new List<string>();
+            OutsideRescue.Uncovered(Timing.TotalTime, 5.0, list);
+            Check("出艙救援 (b)：等掩護時有水中小隊或寫明的原因", list.Count == 0, $"等掩護卻沒有水中小隊也沒有死信：{string.Join("、", list)}");
+            Check("出艙救援 (c)：換路不走失敗過的出口", OutsideRescue.ExitReused == 0, $"換路後又走了失敗過的出口 {OutsideRescue.ExitReused} 次");
         }
 
         /// <summary>The 2.22.6 part of the group "撤離" (§10.3): (a) no carry dropped while the way out was in time at dragging speed.</summary>

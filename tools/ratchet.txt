@@ -2,7 +2,7 @@
 # here. Integrator-owned (ADDENDUM §15.0): a package only lowers counts; the integrator lowers the baselines at each merge.
 # Baselines counted at C0 (dev-2.22, from f22a1b0 + C0). Format: <rule> <baseline>  # what is counted (target)
 R14 99    # .OnOurTeam() and IsFriendly( outside Sides.cs and OurTeam.cs (2.22.2 merge: K3 146 -> 99)
-R17 202   # Item.ItemList outside Crew/Ledger (2.22.2 merge: K1 snapshot, K3; 220 -> 204; 2.22.4 merge: K1 Empties survey -> 203; review: weld tools -> 202)
+R17 201   # Item.ItemList outside Crew/Ledger (2.22.2 merge: K1 snapshot, K3; 220 -> 204; 2.22.4 merge: K1 Empties survey -> 203; review: weld tools -> 202; 2.22.6 K3 merge: BuddyAid.SideHas -> 201)
 R18 1     # WorldState.Refresh() inside a patch method (no new ones)
 R19 12    # allocations and lambdas in the hot paths of tools/hotpaths.txt (2.22.2 merge: K3, K4; 35 -> 12)
 R20 127   # raw module timers (new code uses Cadence.Due) (2.22.2 merge: K3 135 -> 128; 2.22.4 merge: K4 -> 127)
@@ -11,7 +11,7 @@ R23 10    # Leases.Request( outside Board/ (K4 lowers by the Dispatch sites; tar
 R25 0     # SetActive(true / item .Combine( outside ItemLedger.cs (2.22.2 merge: K3, K4 and the Risk/ItemLedger exemption; 6 -> 0)
 R26 1     # mod identifiers as string literals outside Integrations/ (2.22.2 merge: K1 4 -> 1; target 0 by 2.22.9)
 R28 0     # client-only vanilla types outside #if CLIENT (2.22.3 C0; stays 0: GUI code lives in whole-file #if CLIENT)
-R29 177   # the old ship flags (WorldState.InCombat/Boarded, DamageControl.Active, FireFighting.Active) outside WorldState and App/ShipSignalSource.cs (2.22.4 C0; recorded after the K2 merge: 177, can only go down)
+R29 173   # the old ship flags (WorldState.InCombat/Boarded, DamageControl.Active, FireFighting.Active) outside WorldState and App/ShipSignalSource.cs (2.22.4 C0; recorded after the K2 merge: 177, can only go down; 2.22.6 K3 merge: the ward round's flags -> 173)
 R30 0     # lease state writes outside Board/Leases/Leases.Mirror.cs (2.22.4 C0 4; K2 merge -> 0: every write goes through Leases.SetState)
 R31 0     # the 2.17.1 base-first path's symbols (Dispatch.Settings.Enabled, Settings.Enabled in DamageControl/Dispatch, Legacy( in Dispatch.Rank.cs) (2.22.4 C0 19; K4 merge -> 0: P0 deleted, D1)
-R33 8     # medical owner picks (RosterSweep.Claim( / Leases.Request( in Medical/, Teamwork/Assistance/) not tagged "// R23 legacy rescueboard" (2.22.6 C0: the spec's "R32"; 4 Leases.Request + 7 claims; target 0 by the K3/K4/K1 merges; K4 merge -> 8)
+R33 2     # medical owner picks (RosterSweep.Claim( / Leases.Request( in Medical/, Teamwork/Assistance/) not tagged "// R23 legacy rescueboard" (2.22.6 C0: the spec's "R32"; 4 Leases.Request + 7 claims; target 0 by the K3/K4/K1 merges; K4 merge -> 8; K3 merge -> 2)

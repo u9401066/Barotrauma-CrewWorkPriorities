@@ -27,15 +27,26 @@ namespace CrewWorkPriorities
             return Join(memo, gate);
         }
 
-        /// <summary>"出艙救援：N 次，帶回 a、換路 r、等掩護 w、放棄 g（最常見原因：…）；沉默放棄 0" ("" none this round). C0: "".</summary>
-        internal static string OutsideReport() => "";
+        /// <summary>
+        /// "出艙救援：N 次，帶回 a、換路 r、等掩護 w、放棄 g（最常見原因：…）；沉默放棄 0" ("" no run and no give-up this round;
+        /// NOTES-K3 §2.3: the board's machine runs only, rescueboard and outsideretry on).
+        /// </summary>
+        internal static string OutsideReport()
+        {
+            int n = OutsideRescue.RunCount;
+            if (n == 0 && OutsideRescue.GaveUp == 0) { return ""; }
+            string top = OutsideRescue.TopGiveUp;
+            return $"出艙救援：{n} 次，帶回 {OutsideRescue.Brought}、換路 {OutsideRescue.Retries}、等掩護 {OutsideRescue.Waited}、放棄 {OutsideRescue.GaveUp}"
+                + (top.Length > 0 ? $"（最常見原因：{top}）" : "") + $"；沉默放棄 {OutsideRescue.Silent}";
+        }
 
         /// <summary>
         /// The ASCII fields of the [CWP RESULT] line (" care_patients=… care_plans=… care_dead=… care_craft_crisis=…
         /// care_deferred=… care_memo_hit=… out_retry=… out_giveup=… out_silent=… evac_kept=… evac_dropped_intime=…").
         /// </summary>
         internal static string CareResultFields() =>
-            string.Format(CultureInfo.InvariantCulture, " care_craft_crisis={0} care_memo_hit={1} evac_kept={2} evac_dropped_intime={3}",
-                MedicalCrafting.CrisisCrafts, MemoSuitable.HitPercent, SuitRun.CarriesKept, SuitRun.DroppedInTime);
+            string.Format(CultureInfo.InvariantCulture, " care_craft_crisis={0} care_memo_hit={1} out_retry={2} out_giveup={3} out_silent={4} evac_kept={5} evac_dropped_intime={6}",
+                MedicalCrafting.CrisisCrafts, MemoSuitable.HitPercent, OutsideRescue.Retries, OutsideRescue.GaveUp, OutsideRescue.Silent,
+                SuitRun.CarriesKept, SuitRun.DroppedInTime);
     }
 }

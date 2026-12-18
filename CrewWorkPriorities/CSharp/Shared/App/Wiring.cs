@@ -103,6 +103,8 @@ namespace CrewWorkPriorities
             RecoveryBook.Builders[IncidentKind.Casualty] = (key, since, into) => { };
             RecoveryBook.Probe = Recovery.Probe;
             RecoveryBook.Quiet = ShipSignalSource.RecoveryQuiet;
+            // 2.22.6 (K3 merge, NOTES-K3 §2.1): the ward round's ship test (ShipMode.Calm; the old flags with shipmode off).
+            Rounds.Unrest = ShipSignalSource.RoundsUnrest;
             RecoveryBook.SayDone = Recovery.SayDone;
             // 2.22.5 recheck 5 (r5b-1): a survey nobody can take is a quiet dead letter (no D7 crisis, no Recovered hold).
             WorkBoard.QuietLetter = Investigation.QuietLetter;
