@@ -67,6 +67,9 @@ namespace CrewWorkPriorities
             Unreached = 0;
             ResetFire();
             ResetLeases();
+            // 2.22.5 (K2): the shut log and recovery's own round state (its door restores, the done lines, the blackouts).
+            ResetShutLog();
+            Recovery.Reset();
         }
 
         /// <summary>Called once per second from <see cref="DamageControl.Refresh"/>: the door jobs, then (2.21.0, claims on) their leases.</summary>
@@ -74,6 +77,10 @@ namespace CrewWorkPriorities
         {
             UpdateJobs();
             SyncLeases();
+            // 2.22.5 (K2): recovery's once-a-second feature work (the blackout memory, the merged done line, the survey asks).
+            if (!Config.IsAuthority) { return; }
+            try { Recovery.Tick(Timing.TotalTime); }
+            catch (Exception e) { ModLog.Error("收尾", e); }
         }
 
         /// <summary>The 2.20.7 door jobs: the ones done or no longer alive dropped, doors to shut given out.</summary>
@@ -81,6 +88,8 @@ namespace CrewWorkPriorities
         {
             if (!Config.IsAuthority) { return; }
             double now = Timing.TotalTime;
+            // 2.22.5 (K2, R3): the shut log first: doors opened by anyone leave it, players at a logged door are noted.
+            WatchLog(now);
             foreach (var pair in jobs.ToList())
             {
                 var door = pair.Key;
@@ -90,6 +99,7 @@ namespace CrewWorkPriorities
                 {
                     jobs.Remove(door);
                     Shut(door);
+                    LogShut(door, job.Fire ? ShutReason.Fire : ShutReason.Flood, job.Fire ? FireOutside(door, job.Room) : job.Dry, now);
                     continue;
                 }
                 // IsBot: the player may take control of the bot (its AI stops, the job would block the door forever).
@@ -222,6 +232,16 @@ namespace CrewWorkPriorities
             if (door?.Item == null || door.Item.Removed || !door.IsClosed) { return; }
             Shut(door);
             pressureShut.Add(door);
+            // 2.22.5 (K2, R3): logged for recovery (the dry side is PressureDoors'; unknown here).
+            LogShut(door, ShutReason.Pressure, null, Timing.TotalTime);
+        }
+
+        /// <summary>2.22.5 (K2): the side of a fire door outside the burning compartment of <paramref name="room"/> (null: unknown).</summary>
+        private static Hull FireOutside(Door door, Hull room)
+        {
+            if (room == null || !TwoRooms(door, out var a, out var b)) { return null; }
+            var compartment = FireSafety.Compartment(room);
+            return compartment.Contains(a) ? b : compartment.Contains(b) ? a : null;
         }
 
         /// <summary>

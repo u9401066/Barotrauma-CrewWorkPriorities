@@ -7,7 +7,8 @@ using System.Linq;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// Walks to the door's button (or the door itself) and presses it until the door is shut. 2.20.7: called away and
+    /// Walks to the door's button (or the door itself) and presses it until the door is shut (2.22.5: or, for recovery's
+    /// restore, until it is open again: <see cref="Opens"/>). 2.20.7: called away and
     /// picked again (vanilla resets an objective each time it is selected), a suit search under way on the way to the
     /// button is kept: in play a hatch's close job lost to repairs every few seconds, and each new search from where the
     /// bot then stood picked another suit (six picks in twenty seconds).
@@ -49,10 +50,14 @@ namespace CrewWorkPriorities
         /// <summary>2.22.3 recheck (r5a-1): for a pressure close, someone in the opening the door's push can't harm (not waited for); null: everyone is.</summary>
         private readonly Func<Character, bool> pushHarmless;
         /// <summary>
-        /// 2.22.5 (C0; K2, SPEC-2.22.5 §3.3): the job opens the door (recovery's restore: identifier "cwp reopen door",
-        /// done when the door is open, no doorway wait); false: it shuts it (every caller before 2.22.5). C0: stored only.
+        /// 2.22.5 (K2, SPEC-2.22.5 §3.3): the job opens the door (recovery's restore: identifier "cwp reopen door", done when
+        /// the door is open, no doorway wait, DoorControl lets go of the door before the first press, no press while a player
+        /// is at its controls); false: it shuts it (every caller before 2.22.5, unchanged).
+        /// Ref R53: Door.cs (IsOpen :175, IsClosed :200 = !IsOpen) @ v1.15.40.0.
         /// </summary>
         public readonly bool Opens;
+        /// <summary>2.22.5 (K2): the open mode let go of the door in DoorControl (once, before its first press).</summary>
+        private bool released;
         private Item button;
         private AIObjectiveGoTo goTo;
         private int presses;
@@ -66,6 +71,7 @@ namespace CrewWorkPriorities
         {
             AbandonWhenCannotCompleteSubObjectives = false;
             Opens = open;
+            if (open) { Identifier = "cwp reopen door".ToIdentifier(); }
             Door = door;
             this.dry = dry;
             this.stillNeeded = stillNeeded;
@@ -82,12 +88,12 @@ namespace CrewWorkPriorities
                 HandleDisallowed();
                 return Priority;
             }
-            if (Door.IsClosed)
+            if (Done)
             {
                 IsCompleted = true;
                 Priority = 0f;
             }
-            else if (!Config.Enabled || !(stillNeeded?.Invoke() ?? ((DamageControl.Active || DamageControl.StationWet) && DoorControl.NeedsClosing(Door, out _, out _))))
+            else if (!Config.Enabled || !(stillNeeded?.Invoke() ?? (!Opens && (DamageControl.Active || DamageControl.StationWet) && DoorControl.NeedsClosing(Door, out _, out _))))
             {
                 Priority = 0f;
                 Abandon = true;
@@ -99,7 +105,10 @@ namespace CrewWorkPriorities
             return Priority;
         }
 
-        public override bool CheckObjectiveState() => Door.IsClosed;
+        public override bool CheckObjectiveState() => Done;
+
+        /// <summary>The door is where the job wants it: open in <see cref="Opens"/> mode, else closed.</summary>
+        private bool Done => Opens ? Door.IsOpen : Door.IsClosed;
 
         public override void Act(float deltaTime)
         {
@@ -120,8 +129,11 @@ namespace CrewWorkPriorities
                 SteeringManager.Reset();
                 pressTimer -= deltaTime;
                 if (pressTimer > 0f) { return; }
-                // Someone in the doorway (or about to come through): wait, without using up the tries.
-                if (Doorways.HoldOpen(Door, character, onPurpose: true, harmless: pushHarmless) is string wait)
+                // Someone in the doorway (or about to come through): wait, without using up the tries. 2.22.5 (K2): opening
+                // pushes nobody, so no doorway wait; a player at the controls is waited for instead (the job's abort ends it).
+                string wait = Opens ? (DoorControl.PlayerAtControls(Door) is Character player ? $"玩家 {player.Name} 在門邊" : null)
+                    : Doorways.HoldOpen(Door, character, onPurpose: true, harmless: pushHarmless);
+                if (wait != null)
                 {
                     if (double.IsNaN(WaitingSince)) { WaitingSince = Timing.TotalTime; }
                     WaitingFor = wait;
@@ -131,8 +143,14 @@ namespace CrewWorkPriorities
                 // A button wired to set_state may only open the door.
                 if (presses++ >= MaxPresses)
                 {
-                    Fail($"按了 {MaxPresses} 次都沒關上");
+                    Fail(Opens ? $"按了 {MaxPresses} 次都沒打開" : $"按了 {MaxPresses} 次都沒關上");
                     return;
+                }
+                // 2.22.5 (K2, §3.3): DoorControl lets go of the door first, or its reopen rule would shut it again (F15).
+                if (Opens && !released)
+                {
+                    released = true;
+                    DoorControl.Release(Door, "收尾重開");
                 }
                 pressTimer = PressInterval;
                 Doorways.Press(button, character);
@@ -184,7 +202,7 @@ namespace CrewWorkPriorities
             if (!keptNoted)
             {
                 keptNoted = true;
-                Log.Line($"[CWP 關門] {character.Name} 回來關 {Door.Item.Name}#{Door.Item.ID}：繼續找剛才選的潛水裝（不重新選）", Color.LightBlue);
+                Log.Line($"[CWP 關門] {character.Name} 回來{(Opens ? "開" : "關")} {Door.Item.Name}#{Door.Item.ID}：繼續找剛才選的潛水裝（不重新選）", Color.LightBlue);
             }
         }
 
