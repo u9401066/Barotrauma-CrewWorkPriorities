@@ -136,7 +136,9 @@ namespace CrewWorkPriorities
                 row.WaysTarget = target;
             }
             float clock = StockMath.Clock(row.Have, -row.Rate / 3600f);
-            var driver = new Countdown(row.Id, clock, WorkClass.Upkeep, row.Rate > 0f ? Basis.Estimated : Basis.Known, $"{row.Label} {row.Have:0}/{row.Want}");
+            // 2.22.7 merge (NOTES-K2 §3): a life-critical row's need is of class Life, so Empties offers its refill as ship work.
+            var cls = row.Life ? WorkClass.Life : WorkClass.Upkeep;
+            var driver = new Countdown(row.Id, clock, cls, row.Rate > 0f ? Basis.Estimated : Basis.Known, $"{row.Label} {row.Have:0}/{row.Want}");
             float fastest = row.Ways.Length > 0 ? row.Ways[0].Effort : 0f;
             row.Need = new Need(new NeedKey(row.Id), driver, row.Ways, StockMath.Deadline(clock, fastest), $"{row.Label} 缺 {row.Missing}{row.Unit}");
         }
