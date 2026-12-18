@@ -175,6 +175,14 @@ machine checker (`MACHINES specs=11 states=72 edges=223 problems=0`), the Harmon
     idle (a box being made, a top-up or a merge under way keeps it open), so 「收尾完成，回到備戰」 no longer comes while the
     keeper is still refilling; that waive is checked again when the enemy comes back or the next fight's list starts; an
     early upkeep round for the asked rooms goes to a walker that can enter them (not one kept out by its own hazards).
+  - recheck 4: only keeper work for a kind with a needy loader (making, topping up, merging or collecting its boxes) keeps
+    the Reload gate waiting, so recycling another kind's spent boxes no longer sends the list overdue; the wait is at most
+    half of recoverydeadline, and an unchanged shortage asked again after a hold is waived at once; the Reload, Armour
+    and Suits gates are checked again after a hold and when another incident's list takes them, so 「回到備戰」 is not
+    said with loaders emptied by a later fight. Open water: a player on an enemy vessel whose incident the vessel
+    publisher does not cover yet (detected, unstaffed, assigned with silent turrets, or enemyvessel off) gets the 2.22.4
+    reinforcements again (counted 「敵船空檔舊規則派」 on the open-water round line); a water holder in a wreck, ruin or
+    outpost room is read with its own suit and tank for that room, so a lethal room there triggers the risk abort.
 - **Wraps and mirrors:** `CwpGoHold.GoToward` passes the completion handler as given: StandBy and EscortReach drop the
   go-to as before, TestGo keeps its repeating go-to (a repeating go-to does complete through `IsDoneFollowing`; R62 and
   VANILLA-NOTES corrected). The mirrors' illegal writes and the most runs past their horizon are on the 狀態機 round line

@@ -198,7 +198,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The list's items from its builder, merged into the shared items (status kept; a door shut again is Pending again;
-        /// r3a-2: a passing waive is asked again when this list newly takes it or is <paramref name="ready"/> to run).</summary>
+        /// r3a-2: a passing waive, r4b-2: a ship-wide Done gate, is asked again when this list newly takes it or is <paramref name="ready"/>).</summary>
         private static void Rebuild(Checklist list, bool ready = false)
         {
             built.Clear();
@@ -217,7 +217,7 @@ namespace CrewWorkPriorities
                     s.Item.Why = item.Why;
                     s.Item.Transient = false;
                 }
-                else if (s.Item.Transient && s.Item.Status == ItemStatus.Waived && (ready || !list.Items.Contains(k))) { Retry(s, "再確認"); }
+                else if ((ready || !list.Items.Contains(k)) && (s.Item.Transient && s.Item.Status == ItemStatus.Waived || ShipWideDone(s, k))) { Retry(s, "再確認"); }
                 else if (item.Kind == RecoveryItemKind.Doors && s.Item.Status == ItemStatus.Done && item.Status == ItemStatus.Pending)
                 {
                     s.Item.Status = ItemStatus.Pending;

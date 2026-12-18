@@ -90,6 +90,7 @@ namespace CrewWorkPriorities
             Start(bot, objective, what, source, now, say: say, done: () =>
                 Log($"[CWP 彈藥庫存] {bot.Name}：{target.Name} 補了 {objective.Moved:0}%（現在 {target.ConditionPercentage:0}%），" +
                     $"{(source.Removed || source.Condition <= 0f ? "殘彈箱空了（之後拿去回收）" : $"殘彈箱還剩 {source.ConditionPercentage:0}%")}", Color.LightGreen));
+            job.Feeds = true;
             return true;
         }
 
@@ -113,6 +114,7 @@ namespace CrewWorkPriorities
                     string where = home != null ? $"{home.Item.Name} @ {Storage.HullName(home.Item.CurrentHull)}" : "彈藥架（原版找）";
                     Start(bot, new AIObjectiveStockMove(bot, ManagerOf(bot), item, home), $"從{fab.Item.Name}取出 {item.Name} 收進 {where}", item, now,
                         say: $"把{fab.Item.Name}做好的{item.Name}收好。");
+                    job.Feeds = true;
                     return true;
                 }
             }
@@ -162,6 +164,7 @@ namespace CrewWorkPriorities
                     };
                     Log($"[CWP 彈藥庫存] {bot.Name}：{objective.Fabricator.Item.Name} 開始做 {objective.Recipe.TargetItem.Name.Value}（約 {objective.Fabricator.GetRequiredTime(objective.Recipe, bot):0} 秒）", Color.LightGreen);
                 }, fail: () => objective.Failure);
+                job.For = kind;
                 return true;
             }
             return false;

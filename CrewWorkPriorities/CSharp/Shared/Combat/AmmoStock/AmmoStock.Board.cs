@@ -106,14 +106,39 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// 2.22.5 recheck 3 (r3a-1): the keeper is at something now (a job of its own: a top-up, a merge, a box to be made or
-        /// collected; or a batch in a fabricator) that may make a loader servable a moment later.
+        /// 2.22.5 recheck 3 (r3a-1): the keeper is at something now that may make a needy loader servable a moment later.
+        /// 2.22.5 recheck 4 (r4a-1): only a job for a kind with a needy loader (a box of it made, topped up, merged or
+        /// collected: <see cref="Job.For"/>, or <see cref="Job.Feeds"/> with a box that kind takes); a batch of such a kind
+        /// is <see cref="Coming"/> already. Other work (shelving empties, scrapping, another kind's boxes) does not hold it.
         /// </summary>
-        internal static bool Working => job != null || running != null;
+        internal static bool Working
+        {
+            get
+            {
+                if (job == null || (job.For == null && !job.Feeds)) { return false; }
+                foreach (var kind in kinds)
+                {
+                    if (!HasNeedy(kind)) { continue; }
+                    if (job.For == kind || (job.Feeds && job.Item != null && !job.Item.Removed && kind.Takes(job.Item))) { return true; }
+                }
+                return false;
+            }
+        }
+
+        /// <summary>One of the kind's loaders has a spent or empty slot (as <see cref="NeedyLoaders"/> counts them).</summary>
+        private static bool HasNeedy(Kind kind)
+        {
+            foreach (var loader in kind.Loaders)
+            {
+                if (!loader.Item.Removed && loader.Item.Condition > 0f && NeedySlot(loader) >= 0) { return true; }
+            }
+            return false;
+        }
 
         /// <summary>
         /// 2.22.5 recheck 3 (r3a-1): how long nothing is servable and the keeper idle before recovery's Reload item gives the
-        /// shortage up (two of the keeper's make retries: a make attempt in between restarts it).
+        /// shortage up (two of the keeper's make retries: a make attempt in between restarts it). Recovery bounds it by half
+        /// its deadline (r4a-3).
         /// </summary>
         internal const double ShortageSettle = 2 * MakeRetry;
 

@@ -36,6 +36,8 @@ namespace CrewWorkPriorities
         private static int reloadWant;
         /// <summary>Reload (r3a-1): since when no needy loader was servable and the keeper idle (NaN: not so now).</summary>
         private static double reloadIdleSince = double.NaN;
+        /// <summary>Reload (r4a-2): the needy loaders when the shortage was last given up (−1: none since; asked again unchanged, waived at once).</summary>
+        private static int reloadWaived = -1;
         /// <summary>Reload (r3a-1): the last probe (a gap, the list held, starts the shortage wait again).</summary>
         private static double reloadProbedAt = double.NegativeInfinity;
         /// <summary>Reload (r3a-1): a probe gap longer than this (s) restarts the shortage wait (the probe runs once a second).</summary>
@@ -224,6 +226,9 @@ namespace CrewWorkPriorities
         /// the spares is said in the completion line instead of holding the list until it gives up. 2.22.5 recheck 3 (r3a-1):
         /// the shortage is given up only after <see cref="AmmoStock.ShortageSettle"/> s with nothing servable and the keeper
         /// idle (<see cref="AmmoStock.Working"/>: a make, top-up or merge under way waits), and (r3a-2) as a passing waive.
+        /// 2.22.5 recheck 4: the wait is at most half the list's deadline (r4a-3, recoverydeadline may be below it), and a
+        /// passing waive asked again with the same shortage (as many needy loaders, none servable, the keeper idle for them)
+        /// is waived again at once (r4a-2: the settle is not spent twice on an unchanged shortage).
         /// </summary>
         private static ItemProbe ProbeReload()
         {
@@ -239,15 +244,19 @@ namespace CrewWorkPriorities
                 if (servable > 0 || AmmoStock.Working)
                 {
                     reloadIdleSince = double.NaN;
+                    reloadWaived = -1;
                     return Wait($"還有 {(servable > 0 ? servable : needy)} 座要補", reloadWant - needy, reloadWant);
                 }
-                if (double.IsNaN(reloadIdleSince)) { reloadIdleSince = now; }
-                bool givenUp = now - reloadIdleSince >= AmmoStock.ShortageSettle;
+                double settle = Math.Min(AmmoStock.ShortageSettle, Fixes.RecoveryDeadline.Value * 0.5);
+                if (double.IsNaN(reloadIdleSince)) { reloadIdleSince = needy == reloadWaived ? now - settle : now; }
+                bool givenUp = now - reloadIdleSince >= settle;
                 if (!givenUp) { return Wait($"{needy} 座沒有可換的滿箱，等補彈", reloadWant - needy, reloadWant); }
                 reloadWant = 0;
                 reloadIdleSince = double.NaN;
+                reloadWaived = needy;
                 return Waive($"{needy} 座沒有可換的滿箱", transient: true);
             }
+            reloadWaived = -1;
             reloadIdleSince = double.NaN;
             int want = reloadWant;
             reloadWant = 0;

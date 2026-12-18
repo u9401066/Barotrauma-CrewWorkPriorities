@@ -105,7 +105,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Twice a second: the sorties' lifecycle; then (2.22.5 W2) the old rule's shadow while the board's water offers are
-        /// live (Boarding.Water.Live), else 2.22.4's send loop (its LINQ as reused lists, same order).
+        /// live (Boarding.Water.Live), else 2.22.4's send loop (its LINQ as reused lists, same order). 2.22.5 recheck 4
+        /// (r4b-1): while they are live the send loop still runs for a charge on an enemy vessel that no publisher answers.
         /// </summary>
         private static void UpdateReinforce(double now)
         {
@@ -156,14 +157,13 @@ namespace CrewWorkPriorities
             var mainSub = Submarine.MainSub;
             if (!Settings.Reinforce || Settings.Reinforcements <= 0 || mainSub == null) { return; }
             // 2.22.5 (W2): the board's water offers send the hands (Boarding.Water); the old rule is a counted shadow.
-            if (Boarding.Water.Live)
-            {
-                ShadowHelp(now);
-                return;
-            }
+            bool water = Boarding.Water.Live;
+            if (water) { ShadowHelp(now); }
             PartiesInto(parties);
             foreach (var charge in parties)
             {
+                // 2.22.5 recheck 4 (r4b-1): with the water offers live, only a charge neither publisher answers (VesselGap).
+                if (water && !VesselGap(charge)) { continue; }
                 string why = ReadParty(charge, partyFoes, out int foeCount, out var escortOut);
                 if (why == null) { continue; }
                 lastNeed[charge] = now;
@@ -192,7 +192,7 @@ namespace CrewWorkPriorities
                     continue;
                 }
                 var sortie = StartSortie(bot, ai.ObjectiveManager, charge, GuardOption, board: false, now);
-                NoteSend(now);
+                NoteSend(now, gap: water);
                 // Present while the escort is alive in its list: a guard fights through vanilla's own combat objective (added
                 // beside the escort, not under it), so "the escort is current" would end a sortie in the middle of the fight.
                 ClaimSortie(sortie, ai.ObjectiveManager);

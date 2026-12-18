@@ -110,6 +110,7 @@ namespace CrewWorkPriorities
             suitsWant = 0;
             reloadWant = 0;
             reloadIdleSince = double.NaN;
+            reloadWaived = -1;
             reloadProbedAt = double.NegativeInfinity;
             mayRestore.Clear();
             published.Clear();

@@ -101,6 +101,10 @@ namespace CrewWorkPriorities
             public bool Lapsed;
             /// <summary>2.22.2 deep review 2: started after the battle (Cond.None): ended when that calm is over (<see cref="CalmOver"/>).</summary>
             public bool AfterBattle;
+            /// <summary>2.22.5 recheck 4 (r4a-1): the kind a make is for (null: not a make).</summary>
+            public Kind For;
+            /// <summary>2.22.5 recheck 4 (r4a-1): a top-up, merge or collect: its <see cref="Item"/> is a box that may become a spare.</summary>
+            public bool Feeds;
         }
 
         private sealed class Running

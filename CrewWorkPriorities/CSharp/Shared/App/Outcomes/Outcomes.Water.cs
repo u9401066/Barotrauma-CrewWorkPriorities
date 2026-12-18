@@ -6,8 +6,8 @@ namespace CrewWorkPriorities
     internal static partial class Outcomes
     {
         /// <summary>
-        /// "開放水域：求援 N 次（有人去 a、死信 b：最常見「理由」）；舊規則不同 d；舊增援自己派 s" ("": waterparty off and nothing
-        /// this round: the 2.22.4 report).
+        /// "開放水域：求援 N 次（有人去 a、死信 b：最常見「理由」）；舊規則不同 d；舊增援自己派 s[；敵船空檔舊規則派 g]" ("":
+        /// waterparty off and nothing this round: the 2.22.4 report).
         /// </summary>
         internal static string WaterReport()
         {
@@ -16,7 +16,9 @@ namespace CrewWorkPriorities
             if (!Fixes.IncidentWaterParty.On && asks == 0 && diff == 0) { return ""; }
             string top = Boarding.Water.TopReason();
             string deadPart = dead > 0 && top.Length > 0 ? $"死信 {dead}：最常見「{top}」" : $"死信 {dead}";
-            return $"開放水域：求援 {asks} 次（有人去 {covered}、{deadPart}）；舊規則不同 {diff}；舊增援自己派 {own}";
+            // 2.22.5 recheck 4 (r4b-1): the old loop's sends for a charge on an enemy vessel no publisher answered.
+            string gap = Escort.GapSends > 0 ? $"；敵船空檔舊規則派 {Escort.GapSends}" : "";
+            return $"開放水域：求援 {asks} 次（有人去 {covered}、{deadPart}）；舊規則不同 {diff}；舊增援自己派 {own}{gap}";
         }
 
         /// <summary>The ASCII fields of the [CWP RESULT] line (" water_cover=… water_nobody=… water_diff=…").</summary>

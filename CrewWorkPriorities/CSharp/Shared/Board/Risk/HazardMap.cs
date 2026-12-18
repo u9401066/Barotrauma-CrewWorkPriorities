@@ -106,7 +106,10 @@ namespace CrewWorkPriorities
         /// (APPROX A30) and <paramref name="workSeconds"/> there, with the outside terms and the hostile term (<see
         /// cref="HostileOutside"/>) over points along the line at Weights.HostileReach apart (at most <see cref="SwimPoints"/>,
         /// the target last). A bot aboard is read suited for the swim: the water way only lets it go with a suit worn or to be
-        /// had before the exit. <paramref name="block"/>: a hard rule broken. All zero with &lt;BoardFixes risk&gt; off.
+        /// had before the exit. 2.22.5 recheck 4 (r4b-3): only aboard a home sub; a bot in a room elsewhere (a wreck, a ruin,
+        /// an outpost) is read with its own facts for that room over <paramref name="workSeconds"/> (lethal pressure, water,
+        /// fire: the abort reads them), the leg on to the target still as a suited swim (APPROX A30: its rooms are read
+        /// as it reaches them). <paramref name="block"/>: a hard rule broken. All zero with &lt;BoardFixes risk&gt; off.
         /// </summary>
         public static RiskParts AppraiseOutside(Character bot, int exitHull, Vector2 target, float workSeconds, out string block)
         {
@@ -116,10 +119,14 @@ namespace CrewWorkPriorities
             var me = Facts(bot);
             var from = bot.WorldPosition;
             var inside = default(RiskParts);
-            if (bot.CurrentHull != null)
+            var sum = new Survival();
+            if (bot.CurrentHull is Hull room)
             {
+                bool home = HomeScope.IsAtHome(bot);
+                // r4b-3: not its hostiles: the hostile reading stays the swim's (HostileOutside on the line to the charge), as before.
+                if (!home) { Room(ref sum, bot, me, room, Math.Max(0f, float.IsNaN(workSeconds) ? 0f : workSeconds), false, w, ref block, hostiles: false); }
                 me = new BotFacts(true, true, me.Breath, me.BurnProtection, me.MaxVitality, me.Frailty, me.Armed, me.Armour);
-                if (Leases.HullOf(exitHull) is Hull exit)
+                if (home && Leases.HullOf(exitHull) is Hull exit)
                 {
                     inside = Appraise(bot, exitHull, 0f, running: true, fireWork: false, out block);
                     from = exit.WorldPosition;
@@ -128,7 +135,6 @@ namespace CrewWorkPriorities
             // APPROX (A30): the outside leg is a straight swim (the chart's straight line when it doesn't know the water).
             float swim = HullChart.Seconds(from, target, suited: me.Protected);
             if (float.IsNaN(swim) || float.IsInfinity(swim)) { swim = 0f; }
-            var sum = new Survival();
             Swim(ref sum, bot, me, swim + Math.Max(0f, float.IsNaN(workSeconds) ? 0f : workSeconds), from, target, w, ref block);
             return Risk.Join(inside, sum.Parts());
         }
@@ -189,8 +195,8 @@ namespace CrewWorkPriorities
             return Math.Min(1f, danger);
         }
 
-        /// <summary>One room's terms for <paramref name="e"/> seconds in it.</summary>
-        private static void Room(ref Survival sum, Character bot, in BotFacts me, Hull hull, float e, bool fireWork, Weights w, ref string block)
+        /// <summary>One room's terms for <paramref name="e"/> seconds in it (<paramref name="hostiles"/> false: without its hostile term, r4b-3).</summary>
+        private static void Room(ref Survival sum, Character bot, in BotFacts me, Hull hull, float e, bool fireWork, Weights w, ref string block, bool hostiles = true)
         {
             if (hull == null || e < 0f) { return; }
             var f = Facts(hull);
@@ -210,7 +216,7 @@ namespace CrewWorkPriorities
             int rad = RadiationAt(bot, hull);
             if (rad >= 2) { sum.Radiation(1f); }
             else if (rad == 1) { sum.Radiation(Risk.Dose(w.RadiationRate * e * me.Frailty, me.MaxVitality)); }
-            if (f.Hostiles > 0) { sum.Hostile(Math.Min(1f, Risk.Hostile(e, me.Armed, me.Armour, w) * me.Frailty)); }
+            if (hostiles && f.Hostiles > 0) { sum.Hostile(Math.Min(1f, Risk.Hostile(e, me.Armed, me.Armour, w) * me.Frailty)); }
         }
 
         /// <summary>The outside part of a route: the hard rules, pressure, drowning, the firing lanes at its nodes; 2.22.5 (W3) the hostile term.</summary>

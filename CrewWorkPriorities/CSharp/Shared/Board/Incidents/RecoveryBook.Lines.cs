@@ -148,6 +148,15 @@ namespace CrewWorkPriorities
             }
         }
 
+        /// <summary>
+        /// 2.22.5 recheck 4 (r4b-2): a Done gate item about the whole ship (Reload, Armour, Suits: subject 0). A fight that
+        /// held the list (Hold) or another incident's new list may have used the loaders, the armour, the suits again since it
+        /// was Done, so it is asked again at Ready and when a list newly takes it (Rebuild).
+        /// </summary>
+        private static bool ShipWideDone(SharedItem s, (RecoveryItemKind Kind, int Subject) k) =>
+            k.Subject == 0 && s.Item.Class == ItemClass.Gate && s.Item.Status == ItemStatus.Done &&
+            (k.Kind == RecoveryItemKind.Reload || k.Kind == RecoveryItemKind.Armour || k.Kind == RecoveryItemKind.Suits);
+
         /// <summary>A settled gate item is asked again (Pending, with <paramref name="why"/>; no longer a passing waive).</summary>
         private static void Retry(SharedItem s, string why)
         {

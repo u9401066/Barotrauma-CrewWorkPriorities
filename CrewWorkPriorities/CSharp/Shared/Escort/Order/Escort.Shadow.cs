@@ -34,6 +34,8 @@ namespace CrewWorkPriorities
         internal static int OwnSends { get; private set; }
         /// <summary>Game seconds of the old loop's last send this round (NaN: none; the self-check compares it with Boarding.Water.LiveSince).</summary>
         internal static double LastSendAt { get; private set; } = double.NaN;
+        /// <summary>2.22.5 recheck 4 (r4b-1): sends by the old loop this round for a charge in the enemy-vessel gap (<see cref="VesselGap"/>).</summary>
+        internal static int GapSends { get; private set; }
 
         /// <summary>
         /// Every 5 s while the water offers are live: HelpRule for each of the parties, compared with Boarding.Water.Answered;
@@ -49,6 +51,8 @@ namespace CrewWorkPriorities
                 PartiesInto(parties);
                 foreach (var charge in parties)
                 {
+                    // r4b-1: a charge in the enemy-vessel gap is the old loop's own (UpdateReinforce sends for him), not a difference.
+                    if (VesselGap(charge)) { continue; }
                     string why = ReadParty(charge, null, out _, out _);
                     // 2.22.5 review (water-7): a charge the vessel publisher covers was answered by the board too (its offers).
                     bool board = Boarding.Water.Answered(charge);
@@ -169,12 +173,30 @@ namespace CrewWorkPriorities
             return best;
         }
 
-        /// <summary>The old loop sent someone (the round's count and the self-check's time).</summary>
-        private static void NoteSend(double now)
+        /// <summary>
+        /// The old loop sent someone (the round's count and the self-check's time). <paramref name="gap"/> (r4b-1): sent while
+        /// the water offers are live, for a charge in the enemy-vessel gap (<see cref="GapSends"/>; not the self-check's own send).
+        /// </summary>
+        private static void NoteSend(double now, bool gap)
         {
+            if (gap)
+            {
+                GapSends++;
+                return;
+            }
             OwnSends++;
             LastSendAt = now;
         }
+
+        /// <summary>
+        /// 2.22.5 recheck 4 (r4b-1): a charge on an enemy vessel that neither publisher answers (Boarding.Water.Answered: no
+        /// water offer, it leaves enemy vessels to the vessel publisher; no vessel cover, which needs the vessel's incident at
+        /// Working, Contained or Recovered with hostiles aboard and &lt;IncidentFixes enemyvessel&gt; on). 2.22.4's send loop
+        /// still answers him, so the default config is never weaker than 2.22.4 (incident Detected, Unstaffed or Assigned,
+        /// no incident yet, or enemyvessel off).
+        /// </summary>
+        private static bool VesselGap(Character charge) =>
+            Sides.PlaceOf(charge) == Place.EnemyVessel && !Boarding.Water.Answered(charge);
 
         /// <summary>Round start: the shadow's spells and the send counts (ResetReinforce).</summary>
         private static void ResetShadow()
@@ -185,6 +207,7 @@ namespace CrewWorkPriorities
             parties.Clear();
             partyGroup.Clear();
             OwnSends = 0;
+            GapSends = 0;
             LastSendAt = double.NaN;
         }
     }
