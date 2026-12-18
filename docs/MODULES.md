@@ -1103,7 +1103,7 @@ Used by: App, App/Reports, DamageControl/Assessment, DamageControl/Repairs, Dev
 |---|---|---|
 | `PressureDoors` (4 files) | 撤離關門 (2.22.3): the flooding compartments, their boundary doors to dry rooms, who holds a door open and the close jobs on the work board. Updated from DamageControl.Refresh; its jobs offered through BoardJobs' sources (App/BoardKinds.cs). | 撤離關門, reset |
 
-Uses: Board/Chart, Board/Execution, Board/Jobs, Board/Leases, Board/Risk, Crew/Awareness, Crew/HomeScope, Crew/Identity, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Doors, Domain/Scheduling, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Logistics/DivingGear, Logistics/Storage, Medical/FirstAid, Work/RosterSweep
+Uses: Board/Chart, Board/Execution, Board/Jobs, Board/Leases, Board/Risk, Crew/Awareness, Crew/HomeScope, Crew/Identity, Crew/Situation, Crew/Speech, DamageControl/Assessment, DamageControl/Doors, Domain/Scheduling, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Logistics/DivingGear, Logistics/Storage, Medical/FirstAid, Navigation/Doorways, Work/RosterSweep
 
 Used by: App, App/Outcomes, DamageControl/Assessment, DamageControl/Doors, Dev
 
@@ -1474,7 +1474,7 @@ Getting through doors and hatches, getting unstuck, swimming, the helm, and find
 
 Uses: Board/Roster, Combat/Turrets, Crew/Events, Crew/HomeScope, Crew/Identity, Crew/Situation, Crew/Speech, DamageControl/Doors, DamageControl/Fire, DamageControl/Reactor, Domain/Scheduling, Escort/Order, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Logistics/Storage, Medical/Casualty, Medical/FirstAid, Medical/OutsideRescue, Navigation/Stuck, Work/RosterSweep
 
-Used by: App, App/Reports, DamageControl/Doors, DamageControl/Fire, Dev, Escort/Equipment, Escort/Tasks, Exploration/Travel, Logistics/Departure, Medical/BuddyAid
+Used by: App, App/Reports, DamageControl/Doors, DamageControl/Fire, DamageControl/Pressure, Dev, Escort/Equipment, Escort/Tasks, Exploration/Travel, Logistics/Departure, Medical/BuddyAid
 
 ### Navigation/Helm
 

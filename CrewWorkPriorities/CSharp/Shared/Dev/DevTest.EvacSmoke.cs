@@ -68,10 +68,19 @@ namespace CrewWorkPriorities
                 bool board = Leases.Holder(PressureDoors.JobKey(door)) is BoardLease lease && lease.Live;
                 Check($"撤離：保持開著的 {Doorways.Label(door)} 沒有人去關", !DoorControl.Assigned(door) && !board, board ? "工作板的關門工作" : "DoorControl 的關門工作");
             }
-            // 6. Recheck r3a-1: no door waits for someone to leave its doorway longer than DoorwayWait (then the flood rule's).
-            foreach (var door in PressureDoors.DeferredDoors(PressureDoors.DoorwayWait + EvacSettle))
+            // 6. Recheck r3a-1/r4a-3: a door handed to the flood rule after its doorway wait is closed or has the flood rule's job.
+            foreach (var door in PressureDoors.UnclosedReleased(PressureDoors.DoorwayWait + EvacSettle))
             {
-                Check($"撤離：{Doorways.Label(door)} 等人離開門口不超過 {PressureDoors.DoorwayWait:0} 秒", false, "還在等");
+                Check($"撤離：{Doorways.Label(door)} 等門口超過 {PressureDoors.DoorwayWait:0} 秒後有人去關", false,
+                    DoorControl.NeedsClosing(door, out _, out _) ? "隔艙規則沒派人" : "隔艙規則不關（水還不夠多）");
+            }
+            // 7. Recheck r4a-2: no closer of a pressure close job stands at the button waiting for the doorway longer than DoorwayWait.
+            foreach (var job in PressureDoors.JobDoors())
+            {
+                var closer = job.Lease?.Objective?.GetSubObjectivesRecursive(includingSelf: true).OfType<AIObjectiveCloseDoor>().FirstOrDefault();
+                if (closer == null || double.IsNaN(closer.WaitingSince) || job.Door?.Item == null || !job.Door.IsOpen) { continue; }
+                Check($"關門保乾：{Doorways.Label(job.Door)} 去關的人在開關旁等不超過 {PressureDoors.DoorwayWait:0} 秒",
+                    now - closer.WaitingSince <= PressureDoors.DoorwayWait + EvacSettle, $"{job.Lease.Bot?.Name}：{closer.WaitingFor}");
             }
         }
 

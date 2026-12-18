@@ -198,6 +198,9 @@ namespace CrewWorkPriorities
             return list;
         }
 
+        /// <summary>2.22.3 recheck (r4b-4): a board close lease is on this door now (DoorControl's fire rule sends no second closer).</summary>
+        internal static bool Closing(Door door) => door != null && leasedDoors.ContainsKey(door);
+
         /// <summary>For the live check: the close job's key of a door (a lease on it is a PressureDoors close).</summary>
         internal static WorkKey JobKey(Door door) => KeyOf(door);
     }

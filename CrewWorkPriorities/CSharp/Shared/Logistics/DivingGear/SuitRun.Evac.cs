@@ -35,8 +35,12 @@ namespace CrewWorkPriorities
             public float DestLate;
             /// <summary>The player whose order holds it (null: none).</summary>
             public Character Giver;
-            /// <summary>The way out is above the Life cap (HazardMap): the old rules go on for this episode.</summary>
+            /// <summary>The way out is above the Life cap (HazardMap): the old rules go on while it is (judged again: recheck r4b-1).</summary>
             public bool Risky;
+            /// <summary>The destination the way was last judged for (recheck r4b-1).</summary>
+            public Hull RiskyDest;
+            /// <summary>When the way was last judged (game seconds; recheck r4b-1).</summary>
+            public double RiskyAt = double.NaN;
             /// <summary>Why there is no destination (null: there is one).</summary>
             public string NoDest;
             /// <summary>It was sent on its way (its other work given up).</summary>
@@ -59,6 +63,8 @@ namespace CrewWorkPriorities
         private const float EvacBand = 10f;
         /// <summary>APPROX A16: seconds the slack must stay above margin + band before an episode in the room ends.</summary>
         private const double EvacHold = 3.0;
+        /// <summary>APPROX A16: seconds after which a risky way out is judged again before the bot starts (recheck r4b-1).</summary>
+        private const double RiskAgain = 3.0;
 
         /// <summary>The bots due to evacuate now.</summary>
         private static readonly Dictionary<Character, Evac> evacs = new Dictionary<Character, Evac>();
@@ -249,10 +255,15 @@ namespace CrewWorkPriorities
                 if (!e.Held) { Hold(c, e); }
                 return;
             }
-            if (!e.Started && !e.Risky && e.Dest != null && WayRisky(c, e.Dest, out string risk))
+            // 2.22.3 recheck (r4b-1): a risky way is judged again every RiskAgain s and for a new destination until the bot starts
+            // (a fire put out or a crawler gone no longer keeps the old rules for the whole episode).
+            double now = Timing.TotalTime;
+            if (!e.Started && e.Dest != null && (!e.Risky || e.Dest != e.RiskyDest || now - e.RiskyAt >= RiskAgain))
             {
-                e.Risky = true;
-                Log.Detail(LogArea.Damage, $"[CWP 撤離] {c.Name}：去 {Storage.HullName(e.Dest)} 的路太危險（{risk}）→ 照舊規則", Color.Orange);
+                bool risky = WayRisky(c, e.Dest, out string risk);
+                if (risky && !e.Risky) { Log.Detail(LogArea.Damage, $"[CWP 撤離] {c.Name}：去 {Storage.HullName(e.Dest)} 的路太危險（{risk}）→ 照舊規則", Color.Orange); }
+                else if (!risky && e.Risky) { Log.Detail(LogArea.Damage, $"[CWP 撤離] {c.Name}：去 {Storage.HullName(e.Dest)} 的路現在可以走了 → 撤離", Color.LightBlue); }
+                (e.Risky, e.RiskyDest, e.RiskyAt) = (risky, e.Dest, now);
             }
             if (e.Risky) { return; }
             if (!e.Started && p.Active && e.Dest != null) { Start(c, e); }

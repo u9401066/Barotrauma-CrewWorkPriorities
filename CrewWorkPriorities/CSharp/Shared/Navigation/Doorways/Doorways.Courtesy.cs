@@ -308,6 +308,13 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
+        /// 2.22.3 recheck (r4a-2): <paramref name="c"/> is one <see cref="HoldOpen"/> waits for before any press: in the opening of
+        /// a hatch or other narrow door, with the courtesy rule on (PressureDoors offers no close while this holds).
+        /// </summary>
+        internal static bool InTheWay(Door door, Character c) =>
+            door != null && c != null && Settings.Enabled && Settings.Courtesy && !door.IsBroken && Narrow(door) && Counts(c) && InDoorway(door, c);
+
+        /// <summary>
         /// Upright in a hatch (on the ladder or swimming up or down the shaft): half a body to either side. Closed on
         /// itself the hatch holds it there. On foot it's only the floor it stands next to.
         /// </summary>

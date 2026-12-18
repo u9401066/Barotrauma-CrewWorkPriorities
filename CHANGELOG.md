@@ -175,6 +175,22 @@ self-test, the replay tool build, the HarmonyX version check.
 - 上一份 (Previous) writes the backup first and `settings.xml` last, so a failed write never loses your current settings;
   the result says what was left on disk.
 
+### Recheck fixes, round 4 (same switches)
+- A crewman without a suit who is in a doorway on the flooding side (awake or downed) keeps the door open for as long
+  as he is there; the 12 s limit no longer hands the door to the old flood rule, which would have pushed him into the
+  flooding room. Someone in a hatch's opening (either side) also stops the close job from being given out, so no bot
+  waits at the button forever. The live check now reports a door handed to the flood rule that nobody closes, and a
+  closer waiting at the button for more than 12 s.
+- A bot that goes back through a door it shut is recognised more often (5 s before it is shut again, not 45 s).
+- A bot due to evacuate whose way out was too dangerous checks the way again every 3 s, so it still leaves early once
+  the fire is out or the creature is gone.
+- Turning CWP off (or the Vanilla preset) mid-round now really waits for the next round, as the window says; until
+  then CWP keeps running as before. The settings load line says 「本回合照常、下一回合起停用」.
+- The fire rule no longer sends a second bot to a door a pressure close job is already closing.
+- `cwp_reload` now updates open settings windows like an edit of the file does.
+- 上一份 (Previous): a `settings.prev.xml` that can't be read (locked, no access) is reported as a read failure, not as
+  missing.
+
 ## [2.22.2] - 2026-12-18
 
 "The core and the board as broker" (核心與工作板仲裁). The work board (since 2.21.0) becomes the one entry for crew work:

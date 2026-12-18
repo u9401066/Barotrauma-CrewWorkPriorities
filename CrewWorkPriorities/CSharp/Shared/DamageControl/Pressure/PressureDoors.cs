@@ -53,6 +53,8 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<Door, Character> occupied = new Dictionary<Door, Character>();
         /// <summary>Boundary doors left open this second only because someone stands in the doorway (2.22.3 recheck r2b-2).</summary>
         private static readonly HashSet<Door> deferred = new HashSet<Door>();
+        /// <summary>Boundary doors past <see cref="DoorwayWait"/> this second, handed to DoorControl's flood rule (recheck r4a-3: the live check).</summary>
+        private static readonly HashSet<Door> released = new HashSet<Door>();
         /// <summary>Since when each door has waited for someone to leave its doorway without a break (recheck r3a-1: capped at <see cref="DoorwayWait"/>).</summary>
         private static readonly Dictionary<Door, double> doorwaySince = new Dictionary<Door, double>();
         /// <summary>The doors held open this round (counted once each for the round line; 2.22.3 review, experience-10).</summary>
@@ -97,6 +99,7 @@ namespace CrewWorkPriorities
             closeable.Clear();
             occupied.Clear();
             deferred.Clear();
+            released.Clear();
         }
 
         /// <summary>
@@ -124,12 +127,14 @@ namespace CrewWorkPriorities
         /// someone other than its closer stands in the doorway (2.22.3 review, pressure-1: no job granted only to be stopped
         /// by <see cref="StillClose(Door, Character)"/> the next frame, every second). Recheck r3a-1: only someone the door
         /// would push into the wet side counts (<see cref="Blocks"/>), and for at most <see cref="DoorwayWait"/> s; then the
-        /// door is neither deferred nor closeable, and DoorControl's flood rule may shut it as in 2.22.2.
+        /// door is neither deferred nor closeable, and DoorControl's flood rule may shut it as in 2.22.2. Recheck r4a-1/r4a-2:
+        /// no limit while one of them is <see cref="Waits"/> (an unprotected life on the wet side, someone in a hatch's opening).
         /// </summary>
         private static void Decide(double now)
         {
             closeable.Clear();
             deferred.Clear();
+            released.Clear();
             var waiting = new HashSet<Door>();
             foreach (var comp in compartments)
             {
@@ -156,15 +161,20 @@ namespace CrewWorkPriorities
                     }
                     if (comp.Occupants.Count > 0 || HoldsOpen(b.Door) || DoorControl.Assigned(b.Door) || DoorControl.Cooling(b.Door, now)) { continue; }
                     var closer = leasedDoors.TryGetValue(b.Door, out var lease) ? lease.Lease.Bot : null;
-                    if (InDoorway(b, closer) is Character standing)
+                    if (InDoorway(b, closer, out bool hold) is Character standing)
                     {
                         waiting.Add(b.Door);
                         if (!doorwaySince.TryGetValue(b.Door, out double since)) { doorwaySince[b.Door] = since = now; }
                         // 2.22.3 recheck (r3a-1): waited DoorwayWait already: neither deferred nor closeable, DoorControl's
-                        // flood rule may shut it as in 2.22.2 (it pushes anyone but a player out of the doorway).
-                        if (now - since >= DoorwayWait)
+                        // flood rule may shut it as in 2.22.2 (it pushes anyone but a player out of the doorway). Recheck
+                        // r4a-1/r4a-2: not for someone the push would leave unprotected on the wet side, nor for one the
+                        // closer's courtesy rule waits for in a hatch: those are waited for as long as they are there.
+                        if (!hold && now - since >= DoorwayWait)
                         {
-                            Note("doorwaycap", b.Door.Item.ID, standing.ID, now, $"[CWP 撤離] {Name(b)} 等 {standing.Name} 離開門口超過 {DoorwayWait:0} 秒 → 交給隔艙規則");
+                            bool taken = DoorControl.NeedsClosing(b.Door, out _, out _);
+                            Note("doorwaycap", b.Door.Item.ID, standing.ID, now, $"[CWP 撤離] {Name(b)} 等 {standing.Name} 離開門口超過 {DoorwayWait:0} 秒 → " +
+                                (taken ? "交給隔艙規則" : "隔艙規則現在不關（水還不夠多），先開著"));
+                            released.Add(b.Door);
                             continue;
                         }
                         // 2.22.3 recheck (r2b-2): still this module's door, so DoorControl's flood rule doesn't shut it on them.
@@ -195,28 +205,52 @@ namespace CrewWorkPriorities
             return fresh;
         }
 
-        /// <summary>Someone other than <paramref name="closer"/> the shutting door would push into the wet side or shut in (<see cref="Blocks"/>); null: nobody.</summary>
-        private static Character InDoorway(Boundary b, Character closer)
+        /// <summary>
+        /// Someone other than <paramref name="closer"/> the shutting door would push into the wet side or shut in
+        /// (<see cref="Blocks"/>); null: nobody. <paramref name="hold"/>: one of them is waited for with no limit (<see cref="Waits"/>).
+        /// </summary>
+        private static Character InDoorway(Boundary b, Character closer, out bool hold)
         {
+            Character first = null;
+            hold = false;
             foreach (var c in Character.CharacterList)
             {
-                if (c != closer && Blocks(c, b)) { return c; }
+                if (c == closer || !Blocks(c, b)) { continue; }
+                if (Waits(c, b))
+                {
+                    hold = true;
+                    return c;
+                }
+                first ??= c;
             }
-            return null;
+            return first;
         }
 
         /// <summary>
         /// 2.22.3 recheck (r3a-1): this one keeps the door from being shut now: alive, enabled, within <see cref="DoorwayRange"/>,
         /// and a player, or a human not on its dry side. Vanilla pushes a body out of a shutting doorway to the side its centre
         /// is on, so a human on the dry side (awake or not) ends up dry and a creature is no life to protect: neither holds
-        /// the door (a free bot idling there, or a downed crewman, kept it open with no limit).
+        /// the door (a free bot idling there, or a downed crewman, kept it open with no limit). Recheck r4a-2: also anyone the
+        /// closer's courtesy rule waits for in a hatch's or other narrow door's opening, either side (Doorways.InTheWay: the
+        /// closer would stand at the button and never press).
         /// Ref R27: Door.cs PushCharactersAway :725 (dir from the character's position) @ v1.15.40.0.
         /// </summary>
         private static bool Blocks(Character c, Boundary b)
         {
-            if (c == null || c.Removed || c.IsDead || !c.Enabled || !Near(c, b.Door, DoorwayRange)) { return false; }
-            return c.IsPlayer || (c.IsHuman && !DrySide(c, b));
+            if (c == null || c.Removed || c.IsDead || !c.Enabled) { return false; }
+            if (Doorways.InTheWay(b.Door, c)) { return true; }
+            return Near(c, b.Door, DoorwayRange) && (c.IsPlayer || (c.IsHuman && !DrySide(c, b)));
         }
+
+        /// <summary>
+        /// 2.22.3 recheck (r4a-1/r4a-2): a blocker the door waits for as long as it is there, past <see cref="DoorwayWait"/>:
+        /// an unprotected life (<see cref="Counts"/>) the push would leave on the wet side (its room may still say the dry one:
+        /// vanilla keeps the last room in a doorway's gap), or one the closer's courtesy rule waits for (the flood rule's
+        /// closer would wait at the button just the same).
+        /// Ref R27: Ragdoll.FindHull (keeps CurrentHull near a room-to-room gap), Door.PushCharactersAway @ v1.15.40.0.
+        /// </summary>
+        private static bool Waits(Character c, Boundary b) =>
+            Doorways.InTheWay(b.Door, c) || (Counts(c) && Near(c, b.Door, DoorwayRange) && !DrySide(c, b));
 
         /// <summary>Clearly on the door's dry side (the opposite side of it from its compartment room; by x for a door, by y for a hatch).</summary>
         private static bool DrySide(Character c, Boundary b)
@@ -273,12 +307,19 @@ namespace CrewWorkPriorities
             return doors;
         }
 
-        /// <summary>For the live check (recheck r3a-1): the doors kept open now for someone in the doorway who has been there over <paramref name="seconds"/>.</summary>
-        internal static List<Door> DeferredDoors(double seconds)
+        /// <summary>
+        /// For the live check (recheck r4a-3): the doors handed to DoorControl's flood rule after waiting over
+        /// <paramref name="seconds"/> for their doorway that are still open with no close job (the flood rule didn't take them).
+        /// </summary>
+        internal static List<Door> UnclosedReleased(double seconds)
         {
             var doors = new List<Door>();
             double now = Timing.TotalTime;
-            foreach (var door in deferred) { if (doorwaySince.TryGetValue(door, out double since) && now - since > seconds) { doors.Add(door); } }
+            foreach (var door in released)
+            {
+                if (door?.Item == null || door.Item.Removed || !door.IsOpen || DoorControl.Assigned(door) || leasedDoors.ContainsKey(door)) { continue; }
+                if (doorwaySince.TryGetValue(door, out double since) && now - since > seconds) { doors.Add(door); }
+            }
             return doors;
         }
 

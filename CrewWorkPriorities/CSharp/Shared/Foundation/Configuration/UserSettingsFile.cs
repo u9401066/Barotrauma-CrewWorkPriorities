@@ -124,11 +124,15 @@ namespace CrewWorkPriorities
             ioFailed = false;
             if (!File.Exists(PrevPath)) { why = "還沒有上一份設定（settings.prev.xml；套用預設組合時才會留下）"; return false; }
             string prev, current;
-            try
+            // 2.22.3 recheck (r4a-5): a read failure (locked, no access) is an I/O failure like settings.xml's, not "unreadable".
+            try { prev = File.ReadAllText(PrevPath); }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
-                prev = File.ReadAllText(PrevPath);
-                XDocument.Parse(prev);
+                ioFailed = true;
+                why = $"settings.prev.xml 讀不到（{e.Message}）；沒有換，兩個檔都沒動";
+                return false;
             }
+            try { XDocument.Parse(prev); }
             catch (Exception e) { why = $"settings.prev.xml 讀不懂（{e.Message}）；沒有換"; return false; }
             try { current = File.Exists(UserSettings.FilePath) ? Normalised(File.ReadAllText(UserSettings.FilePath)) : Text(Empty()); }
             catch (Exception e)

@@ -26,7 +26,7 @@ namespace CrewWorkPriorities
             harmony = new Harmony(Patcher.HarmonyId);
             Modules.PatchAll(harmony);
 
-            LuaCsSetup.Instance.Hook.Add("cwp.reload", "cwp.reload", (object[] args) => Config.Load());
+            LuaCsSetup.Instance.Hook.Add("cwp.reload", "cwp.reload", (object[] args) => Reload());
             LuaCsSetup.Instance.Hook.Add("cwp.status", "cwp.status", (object[] args) => Reports.Status());
             LuaCsSetup.Instance.Hook.Add("cwp.catalog", "cwp.catalog", (object[] args) => Reports.WriteCatalog());
             LuaCsSetup.Instance.Hook.Add("cwp.trace", "cwp.trace", (object[] args) => Reports.ToggleTrace());
@@ -75,6 +75,8 @@ namespace CrewWorkPriorities
                 Outcomes.RoundEnded();
                 // 2.22.2 review (runtime-4): the round's report lines reach the log file now, not at the next round's first bot.
                 LogFile.Flush();
+                // 2.22.3 recheck (r4b-2): a mid-round off held CWP on until now.
+                Config.RoundOver();
                 return null;
             });
             // 2.22.2 review (foundation-13): every frame, also in the lobby (no bot ticks there): a manager who connects is told
@@ -123,6 +125,7 @@ namespace CrewWorkPriorities
             try
             {
                 if (!Config.IsAuthority || harmony == null) { return; }
+                Config.HeldOn = false;
                 Config.PollForChanges(force: true);
                 // 2.22.3 review (settings-5): the file's value decides; Config.Enabled is held false while gated, so the
                 // Lua-hook entry points (requests, consoles) take no work that the unpatched heartbeat would never run.
@@ -147,8 +150,21 @@ namespace CrewWorkPriorities
                     Log.Key(LogArea.Safety, $"[CWP 設定] CWP 已啟用：修補已重新掛上（{n} 個）", Color.LightGreen);
                     Bindings.SayFailures();
                 }
+                // 2.22.3 recheck (r4b-2): a round started with CWP on keeps it on until it ends (a mid-round off waits too).
+                Config.HeldOn = Config.Enabled && !Config.HeldOff;
             }
             catch (System.Exception e) { ModLog.Error("CrewWorkPrioritiesPlugin.RoundGate", e); }
+        }
+
+        /// <summary>
+        /// cwp_reload: the settings loaded again; a load that put them in place is a new settings revision, as the poll's
+        /// (2.22.3 recheck r4b-5: open windows are sent the new values, a write made against the old ones is stale).
+        /// </summary>
+        private static string Reload()
+        {
+            string line = Config.Load();
+            if (Config.LastLoadOk) { SettingsService.NoteExternalReload(); }
+            return line;
         }
 
         /// <summary>

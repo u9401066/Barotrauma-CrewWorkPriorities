@@ -22,13 +22,23 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// CWP is on now: the file's enabled, held false while the master gate has the round's patches off (2.22.3 review,
-        /// settings-5: a mid-round re-enable takes effect at the next round start, like the label says).
+        /// settings-5: a mid-round re-enable takes effect at the next round start, like the label says), held true while the
+        /// round started with CWP on (recheck r4b-2: a mid-round off, the 原版 preset too, also waits for the next round).
         /// </summary>
         public static bool Enabled = true;
         /// <summary>The enabled the settings say, whatever the round's gate (2.22.3 review, settings-5).</summary>
         public static bool EnabledInFile = true;
         /// <summary>The master gate took the patches off for this round: <see cref="Enabled"/> stays false until it re-patches.</summary>
         public static bool HeldOff;
+        /// <summary>2.22.3 recheck (r4b-2): the master gate started this round with CWP on: <see cref="Enabled"/> stays true until the round ends.</summary>
+        public static bool HeldOn;
+
+        /// <summary>2.22.3 recheck (r4b-2): the round is over: CWP on or off as the file says (the next round's gate decides the patches).</summary>
+        public static void RoundOver()
+        {
+            HeldOn = false;
+            Enabled = EnabledInFile && !HeldOff;
+        }
         /// <summary>The test harness is on (devtest.flag): nothing is written into the player's records.</summary>
         public static bool Testing;
         public static bool DisableUnlisted = true;
@@ -131,7 +141,7 @@ namespace CrewWorkPriorities
 
                 var warnings = new List<string>();
                 EnabledInFile = GetBool(root, "enabled", true);
-                Enabled = EnabledInFile && !HeldOff;
+                Enabled = HeldOn || (EnabledInFile && !HeldOff);
                 DisableUnlisted = GetBool(root, "disableunlisted", true);
                 TopPriority = MathHelper.Clamp(GetFloat(root, "toppriority", AIObjectiveManager.LowestOrderPriority - 1), 10f, AIObjectiveManager.LowestOrderPriority - 1);
                 Step = MathHelper.Clamp(GetFloat(root, "step", 3f), 0.5f, 20f);
@@ -252,7 +262,7 @@ namespace CrewWorkPriorities
                 // 2.22.2 (K1, §10): what the host's settings.xml changed and which of its entries nobody knows.
                 string userLine = UserSettings.LoadLine(warnings.Where(w => w.EndsWith(UserTag, StringComparison.Ordinal)).ToList());
                 if (userLine != null) { Log.Key(LogArea.Safety, userLine, Color.LightGreen); }
-                return $"[CWP] 已載入設定：{resolved.Count} 個 profile、{jobs.Count} 個職業、{chars.Count} 個角色、{(defaultProfile != null ? $"其他職業用 {defaultProfile.Id}、" : "")}{fallback.Count} 個補位工作、{sections.Count(x => Children(root, x.Section.Tag).Any())}/{sections.Count} 段模組設定、{warnings.Count} 個警告（enabled={Enabled}{(Trace ? "，工作追蹤開啟" : "")}）";
+                return $"[CWP] 已載入設定：{resolved.Count} 個 profile、{jobs.Count} 個職業、{chars.Count} 個角色、{(defaultProfile != null ? $"其他職業用 {defaultProfile.Id}、" : "")}{fallback.Count} 個補位工作、{sections.Count(x => Children(root, x.Section.Tag).Any())}/{sections.Count} 段模組設定、{warnings.Count} 個警告（enabled={Enabled}{(HeldOn && !EnabledInFile ? "，本回合照常、下一回合起停用" : "")}{(Trace ? "，工作追蹤開啟" : "")}）";
             }
             catch (Exception e)
             {

@@ -246,7 +246,8 @@ line.
 
 `cwp_board check` has three new groups: 設定選單 (labels, tabs, presets, values, access, the master gate, the wire
 format, the pause-menu button), 撤離 (each evacuation's destination and route read independently, the door jobs against a
-recount, no held door with a close job, the evacuee's Life lease) and 電力 (each settled cause against the grid). The
+recount, no held door with a close job, a door past its 12 s doorway wait that nobody closes, a closer waiting at
+the button over 12 s, the evacuee's Life lease) and 電力 (each settled cause against the grid). The
 group 領域規則 runs in the round's automatic check again. Only failures print.
 
 ## Checking a refactoring

@@ -34,6 +34,10 @@ namespace CrewWorkPriorities
         public readonly Door Door;
         /// <summary>Why it was given up (null: it wasn't, or it's no longer needed).</summary>
         public string Failure { get; private set; }
+        /// <summary>2.22.3 recheck (r4a-2): since when it has stood at the button waiting for the doorway (NaN: not waiting), for the live check.</summary>
+        public double WaitingSince { get; private set; } = double.NaN;
+        /// <summary>What it waits for at the button (Doorways' reason), for the live check.</summary>
+        public string WaitingFor { get; private set; } = "";
         private readonly Hull dry;
         /// <summary>For other reasons than a flood (<see cref="Doorways"/>): whether it's still wanted, and how much.</summary>
         private readonly Func<bool> stillNeeded;
@@ -107,7 +111,13 @@ namespace CrewWorkPriorities
                 pressTimer -= deltaTime;
                 if (pressTimer > 0f) { return; }
                 // Someone in the doorway (or about to come through): wait, without using up the tries.
-                if (Doorways.HoldOpen(Door, character, onPurpose: true) != null) { return; }
+                if (Doorways.HoldOpen(Door, character, onPurpose: true) is string wait)
+                {
+                    if (double.IsNaN(WaitingSince)) { WaitingSince = Timing.TotalTime; }
+                    WaitingFor = wait;
+                    return;
+                }
+                WaitingSince = double.NaN;
                 // A button wired to set_state may only open the door.
                 if (presses++ >= MaxPresses)
                 {
@@ -118,6 +128,7 @@ namespace CrewWorkPriorities
                 Doorways.Press(button, character);
                 return;
             }
+            WaitingSince = double.NaN;
             // Still on the way and the flames' reach has got to the button: not walked into.
             if (fire && InFlames(button))
             {
@@ -153,6 +164,7 @@ namespace CrewWorkPriorities
                 !search.IsCompleted && !search.Abandon && goTo.SubObjectives.Contains(search) && button != null && !button.Removed ? goTo : null;
             var keepButton = button;
             base.Reset();
+            WaitingSince = double.NaN;
             goTo = null;
             button = null;
             if (keep == null) { return; }
