@@ -46,9 +46,11 @@ namespace CrewWorkPriorities
             if (!OnBoard || !Config.Enabled || !Settings.Enabled || !Config.IsAuthority || Submarine.MainSub == null)
             {
                 if (runList.Count > 0) { CancelRuns("出艙救援不經工作板了"); }
+                PruneQuiet(false);
                 return;
             }
             bool machine = Fixes.CareOutsideRetry.On;
+            PruneQuiet(machine);
             foreach (var patient in Character.CharacterList)
             {
                 if (runs.ContainsKey(patient) || jobs.ContainsKey(patient) || !IsCandidate(patient, out _)) { continue; }
@@ -123,9 +125,9 @@ namespace CrewWorkPriorities
             {
                 if (holding) { state = Fire(run, RescueRunEvent.Grip, now, $"{run.Objective.Rescuer.Name} 抓到人了"); }
                 // 2.22.6 review (rescue-1), recheck 3 (r3a-1), recheck 4 (r4a-1): the abort gap (§3.6 Threat) of the patient or of
-                // the place a Threat let the last rescuer go, the same test as Waiting's (whose hold is never under it), so the run
-                // does not flip. Not while the water party's cover is out.
-                else if (!live && Hostile(run, AIObjectiveOutsideRescue.AbortGap, AIObjectiveOutsideRescue.AbortGap, out var enemy, out float gap, out _) && !CoverOut(patient, out _))
+                // the let-go spot, by the one hold (Held: Waiting's is never under the band), so the run does not flip. Not while
+                // the water party's cover is out; a spot with no hostile left is forgotten here too.
+                else if (!live && Held(run, state, out var enemy, out float gap, out _, out _))
                 {
                     Fire(run, RescueRunEvent.Threat, now, $"{enemy.DisplayName} 靠近了（{gap / 100f:0} 公尺）");
                     return;
@@ -139,19 +141,13 @@ namespace CrewWorkPriorities
             if (state == RescueRunState.Bringing)
             {
                 // Nobody holds them and an enemy is near: no new grant until it leaves (Bringing ignores Threat). 2.22.6 recheck 7
-                // (rescue7-1): Waiting's hold, HoldFloor at the patient and at the place a Threat let the last rescuer go (the
-                // objective lets go at the abort gap of either), not while the water party's cover is out; the place is
-                // forgotten once no hostile is there. Else a grip lost or a holder downed by the monster re-granted into it
-                // every second (grant, abort at 8 m, grant) until the Bringing limit.
+                // (rescue7-1): the one hold (Held: HoldFloor at the patient and at the let-go spot, not while the water party's
+                // cover is out; the spot forgotten once no hostile is there; its hostile for the status and the plan, rescue8-3).
+                // Else a grip lost or a holder downed by the monster re-granted into it every second until the Bringing limit.
                 Character enemy = null;
                 float gap = 0f;
                 bool spot = false;
-                bool held = !live && Hostile(run, HoldFloor, HoldFloor, out enemy, out gap, out spot) && !CoverOut(patient, out _);
-                if (!live && run.ThreatAt != null && !SpotHostile(run)) { ClearSpot(run); }
-                // Recheck 8 (rescue8-3): the hold's hostile for the status and the plan (Covering), as Waiting's.
-                run.Enemy = held ? enemy.DisplayName : null;
-                run.Gap = held ? gap : 0f;
-                run.SpotOnly = held && spot;
+                bool held = !live && Held(run, state, out enemy, out gap, out spot, out _);
                 if (InState(run, now) >= Hysteresis.RescueBringing)
                 {
                     // Recheck 8 (rounds8-1): a give-up for want of cover, so the follow-up is quiet and keeps the spot (GiveUp's quiet).
@@ -278,7 +274,8 @@ namespace CrewWorkPriorities
             home = false;
             var patient = run.Patient;
             if (run.Ended) { return "不需要了"; }
-            if (run.Machine && StateOf(run) == RescueRunState.Waiting) { return "等掩護"; }
+            // The run is held (Waiting, or Bringing with nobody holding and a hostile near): no bot may take it (table: grant no).
+            if (run.Machine && Covering(run)) { return CoverBlock; }
             if (bot == null || bot == patient || !Config.IsManagedBot(bot) || bot.AIController is not HumanAIController ai) { return "不歸 CWP 管"; }
             if (bot.IsIncapacitated || !WorldState.HasHands(bot, both: true)) { return "雙手不能用"; }
             if (Casualty.IsWounded(bot) || Triage.OffDuty(bot)) { return "自己受傷"; }

@@ -27,6 +27,9 @@ namespace CrewWorkPriorities
             if (run.Ended || bot?.AIController is not HumanAIController || !OnBoard) { return null; }
             var state = run.Machine ? StateOf(run) : RescueRunState.Going;
             if (state == RescueRunState.Waiting || state == RescueRunState.Done || state == RescueRunState.GaveUp) { return null; }
+            // The offer may be a second old: the hold is asked again now (Going and Retry at the abort gap, Bringing at the band),
+            // so no grant goes into a hostile that came back meanwhile (the next Step holds or sends the run back).
+            if (run.Machine && Held(run, state, out _, out _, out _, out _)) { return null; }
             AIObjectiveOutsideRescue objective = null;
             string text = Lines.Get("outside.go", "我出去把[patient]帶回來！", ("patient", patient.DisplayName));
             Speech.Say(bot, Talk.Report, Topic.Rescue, text, $"cwpoutsiderescue{patient.ID}", $"outside:{patient.ID}", run.Stake, 60f);
@@ -101,7 +104,7 @@ namespace CrewWorkPriorities
             }
             if (!objective.Failed)
             {
-                if (Downed(run, rescuer, now)) { return; }
+                LetGo(run, rescuer, false, now);
                 if (why == Actuator.RemovedWhy && lease.Bot?.AIController is HumanAIController ai && !ai.ObjectiveManager.HasOrders())
                 {
                     FailMemory.Note(lease.Bot, run.Key, EndCause.Revoked, now, null, 0f);
@@ -131,11 +134,7 @@ namespace CrewWorkPriorities
                     // 2.22.6 recheck r2a-2, recheck 4 (r4a-1): Waiting clears only past the abort gap of the patient and of the
                     // place the rescuer was let go (no grant, abort, grant loop).
                     // Recheck 5 (r5a-2): kept relative to the sub the rescuer was in (else the main sub), so it moves with it.
-                    if (objective.ThreatAt is Vector2 at)
-                    {
-                        run.SpotSub = objective.ThreatSub;
-                        run.ThreatAt = at - (run.SpotSub?.WorldPosition ?? Vector2.Zero);
-                    }
+                    if (objective.ThreatAt is Vector2 at) { RecordSpot(run, at, objective.ThreatSub); }
                     var state = StateOf(run);
                     if (state == RescueRunState.Going || state == RescueRunState.Retry) { Fire(run, RescueRunEvent.Threat, now, objective.FailReason); }
                     break;
@@ -144,29 +143,32 @@ namespace CrewWorkPriorities
                     GiveUp(run, RescueRunEvent.Lost, objective.FailReason, SayWhy(objective.FailWord ?? (objective.Kind == AIObjectiveOutsideRescue.FailKind.Way ? "noway" : null)), now, rescuer);
                     break;
                 case AIObjectiveOutsideRescue.FailKind.Rescuer:
-                    Downed(run, rescuer, now);
+                    LetGo(run, rescuer, true, now);
                     break;
             }
         }
 
         /// <summary>
-        /// 2.22.6 recheck 8 (rescue8-2): the rescuer was knocked down with a hostile within <see cref="HoldFloor"/> of it (vanilla's
-        /// reset on the hit removes the objective before its own Threat check, or that check fails it as Rescuer first): its
-        /// place is kept as the let-go spot (as the objective's ThreatAt, relative to its sub, else the main sub), and a going run
-        /// goes back to Waiting (Threat), so the next rescuer is not granted along the same way while the monster stays. Bringing
-        /// keeps its state (it ignores Threat) and holds on the spot. Not while the water party's cover is out (the objective's
-        /// Covered). True: handled.
+        /// 2.22.6 recheck 8 (rescue8-2), generalised by the consolidation: a rescuer stopped by anything but its own Threat
+        /// check (knocked down: vanilla's reset on the hit removes the objective, or it fails as Rescuer; or able but taken off:
+        /// vanilla removed the objective, the risk watch or an order) with a hostile within <see cref="HoldFloor"/> of it and
+        /// the cover not out: its place becomes the let-go spot and a going run goes back to Waiting (Threat), so the next
+        /// rescuer is not sent the same way while the monster stays. Bringing keeps its state (it ignores Threat) and holds on
+        /// the spot. <paramref name="own"/>: the rescuer's own failure, a hostile's doing only when it is down (no suit is not).
+        /// True: held.
         /// </summary>
-        private static bool Downed(Run run, Character rescuer, double now)
+        private static bool LetGo(Run run, Character rescuer, bool own, double now)
         {
-            if (!run.Machine || run.Ended || rescuer == null || rescuer.Removed || WorldState.IsAble(rescuer)) { return false; }
+            if (!run.Machine || run.Ended || rescuer == null || rescuer.Removed) { return false; }
+            bool down = !WorldState.IsAble(rescuer);
+            if (own && !down) { return false; }
             var state = StateOf(run);
             if (state != RescueRunState.Going && state != RescueRunState.Retry && state != RescueRunState.Bringing) { return false; }
             if (CoverOut(run.Patient, out _) || !NearestHostile(rescuer.WorldPosition, HoldFloor, out var enemy, out float gap)) { return false; }
-            run.SpotSub = rescuer.Submarine ?? Submarine.MainSub;
-            run.ThreatAt = rescuer.WorldPosition - (run.SpotSub?.WorldPosition ?? Vector2.Zero);
-            Log.Key(LogArea.Medical, $"[CWP 出艙救援] {rescuer.Name} 救 {run.Patient.Name} 時倒下了（{enemy.DisplayName} {gap / 100f:0} 公尺），等掩護再派人", Color.Orange);
-            if (state != RescueRunState.Bringing) { Fire(run, RescueRunEvent.Threat, now, $"{rescuer.Name} 倒下了（{enemy.DisplayName} {gap / 100f:0} 公尺）"); }
+            RecordSpot(run, rescuer.WorldPosition, rescuer.Submarine);
+            string what = down ? "倒下了" : "被叫走了";
+            Log.Key(LogArea.Medical, $"[CWP 出艙救援] {rescuer.Name} 救 {run.Patient.Name} 時{what}（{enemy.DisplayName} {gap / 100f:0} 公尺），等掩護再派人", Color.Orange);
+            if (state != RescueRunState.Bringing) { Fire(run, RescueRunEvent.Threat, now, $"{rescuer.Name} {what}（{enemy.DisplayName} {gap / 100f:0} 公尺）"); }
             return true;
         }
 

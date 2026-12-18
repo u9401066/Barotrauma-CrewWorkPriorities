@@ -259,6 +259,12 @@ machine checker (`MACHINES specs=13 states=86 edges=253 problems=0`), the Harmon
 - **Outside rescue gave up on the way back for want of cover:** the follow-up run stays quiet while the same monster is
   there and remembers where the rescuer was let go, as after a give-up while waiting (no second wait and give-up line).
 
+### Consolidation (same switches)
+- **Outside rescue, one rule for every step:** a rescuer called off near a monster (by vanilla, an order or the danger
+  watch, not only one knocked down) also makes the run wait for cover where it was let go, and no one is sent out in the
+  second a monster comes back; a quiet follow-up ends when the patient gets up, is brought in or dies, so a later fall is
+  said again.
+
 ## [2.22.5] - 2026-12-18
 
 Back to readiness. A player surrounded outside, or anyone down out there, gets armed backup through the work board under

@@ -509,7 +509,12 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
     distance is named as from that place; the place is relative to the rescuer's sub, forgotten once no hostile is there or
     the wait clears, and a quiet follow-up keeps it while a hostile is still there. Recheck 6: Waiting holds at least 11 m
     of the patient and of that place (the 8 m abort gap and a 3 m band; Going goes back at 8 m), and self-check (b) counts
-    only a wait the water party's rule answers (`Boarding.Water.Needs`).
+    only a wait the water party's rule answers (`Boarding.Water.Needs`). Consolidation (rechecks 2-8 in one decision table):
+    one hold rule (`OutsideRescue.Held`) for every state and for the grant itself (no grant while held, Bringing with nobody
+    holding included), the place recorded for any rescuer stopped near a hostile (its own Threat, knocked down, or taken off
+    by vanilla, the risk watch or an order), and one writer of the quiet registry (`QuietEpisode`): written only by a give-up
+    for want of cover, forgotten by every other end and when the patient is no longer down outside; a quiet run that goes out
+    is a run of its own whose next wait is said.
 - **The risk cap** (`Risk.WithinCap`): Life and Ship work at most `min(20 %, ½ · savable lives)`, never under the 1 %
   property cap; property work and salvage 1 %; nothing for what is already lost. The actuator and `Boarding.Watch` abort
   when the risk on the way stays above 1.25 × the cap for 2 s; `FailMemory` then keeps the bot off the task for 30 s.
@@ -740,7 +745,7 @@ and the root `enabled`; `cwp_board legacy` turns the ShipFixes ones off and keep
   which always speaks its reason. Waiting and Going share one hostile test (Waiting never under 11 m, the 8 m abort gap and a band, also for a patient bleeding out; Going at 8 m; and also the
   place where a Threat let the last rescuer go, while a hostile stays there; such a hold is not the water party's to cover,
   A62); the wait is counted across returns; a give-up
-  for want of cover is said once per wait (A62). The water party's cover is passed to the objective, which then does not
+  for want of cover is said once per wait (A62). One hold rule decides every state and the grant (`OutsideRescue.Hold`). The water party's cover is passed to the objective, which then does not
   abort at 8 m.
 - **D4: crafting in a crisis (`MedicalCrafting.Crisis*`, `<CareFixes craftincrisis>`).** Only the item that blocks a Life
   step (the plan's missing remedies, limited to its life afflictions), one batch, a free hand not on a Life/Ship lease,

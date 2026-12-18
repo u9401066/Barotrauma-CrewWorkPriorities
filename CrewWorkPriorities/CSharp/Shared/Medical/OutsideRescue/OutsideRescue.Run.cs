@@ -212,51 +212,43 @@ namespace CrewWorkPriorities
         {
             var patient = run.Patient;
             bool bleeding = BleedingOut(patient);
-            float hold = Math.Max(WaitHold(bleeding), HoldFloor);
-            bool hostile = Hostile(run, hold, HoldFloor, out var enemy, out float gap, out bool spot);
-            // Recheck 5 (r5a-2): the place a Threat let go holds only while a hostile is still there.
-            if (run.ThreatAt != null && !spot && (!hostile || !SpotHostile(run))) { ClearSpot(run); }
-            run.SpotOnly = spot;
-            string lane = hostile ? null : FiringLanes.RescueHold(patient);
-            if (!hostile && lane == null)
+            float hold = WaitFloor(bleeding);
+            // The one hold (OutsideRescue.Hold): the patient within the wait hold, the let-go spot within the band, not the cover.
+            bool held = Held(run, RescueRunState.Waiting, out var enemy, out float gap, out bool spot, out var guard);
+            if (guard != null)
+            {
+                if (guard != run.CoverGuard)
+                {
+                    run.CoverGuard = guard;
+                    Log.Key(LogArea.Medical, $"[CWP 出艙救援] {patient.Name}：水中小隊 {guard.Name} 已出發，一起出去（{enemy.DisplayName} {gap / 100f:0} 公尺）", Color.LightGreen);
+                }
+                Cleared(run, now, $"水中小隊 {guard.Name} 已出發");
+                return;
+            }
+            string lane = held ? null : FiringLanes.RescueHold(patient);
+            if (!held && lane == null)
             {
                 Cleared(run, now, run.Waited ? "敵人離開了" : "附近沒有敵人");
                 return;
             }
-            if (hostile)
-            {
-                run.Enemy = enemy.DisplayName;
-                run.Gap = gap;
-                if (CoverOut(patient, out var guard))
-                {
-                    if (guard != run.CoverGuard)
-                    {
-                        run.CoverGuard = guard;
-                        Log.Key(LogArea.Medical, $"[CWP 出艙救援] {patient.Name}：水中小隊 {guard.Name} 已出發，一起出去（{enemy.DisplayName} {gap / 100f:0} 公尺）", Color.LightGreen);
-                    }
-                    Cleared(run, now, $"水中小隊 {guard.Name} 已出發");
-                    return;
-                }
-            }
-            else { run.Enemy = null; }
             // Recheck 5 (r5a-1): self-check (b) asks for the water party's cover around the patient; a spot hold isn't one.
             // Recheck 6 (rescue-2): nor a hostile the water party's rule reads no need for (it will send nobody).
-            if (!hostile || spot || !Boarding.Water.Needs(patient)) { run.Uncovered = double.NaN; }
+            if (!held || spot || !Boarding.Water.Needs(patient)) { run.Uncovered = double.NaN; }
             else if (double.IsNaN(run.Uncovered)) { run.Uncovered = now; }
-            string cause = hostile ? HostileCause : LaneCause;
+            string cause = held ? HostileCause : LaneCause;
             // 2.22.6 recheck 4 (r4a-2): the same wait while its hostile stays within the hold, whichever monster is nearest now
             // and whatever its name; another one is a new wait only once the first is gone.
-            bool same = string.Equals(cause, run.Cause, StringComparison.Ordinal) && (!hostile || Near(run, run.CauseEnemy, hold));
+            bool same = string.Equals(cause, run.Cause, StringComparison.Ordinal) && (!held || Near(run, run.CauseEnemy, hold));
             if (run.Quiet && !same)
             {
                 // 2.22.6 recheck 3 (r3a-2): a lane give-up is no reason to keep quiet about a monster (or the other way round).
                 Log.Detail(LogArea.Medical, $"[CWP 出艙救援] {patient.Name}：等待的原因變了，重新廣播", Color.Gray);
                 run.Quiet = run.WaitSaid = run.Waited = false;
-                quiet.Remove(patient);
+                QuietEpisode(patient, null);
                 RunCount++;
             }
             run.Cause = cause;
-            if (!hostile) { run.CauseEnemy = null; }
+            if (!held) { run.CauseEnemy = null; }
             else if (!same) { run.CauseEnemy = enemy; }
             if (!run.Waited)
             {
@@ -266,24 +258,33 @@ namespace CrewWorkPriorities
             if (!run.WaitSaid)
             {
                 run.WaitSaid = true;
-                SayWait(run, hostile ? enemy : null, gap, lane, bleeding && hold < Settings.HostileGap ? hold : 0f, spot);
+                SayWait(run, held ? enemy : null, gap, lane, bleeding && hold < Settings.HostileGap ? hold : 0f, spot);
             }
             if (run.WaitSpent + InState(run, now) < runWait) { return; }
             // 2.22.6 recheck r2a-3: a turret lane alone gives up at coverwait too (Waiting is Watched, not Held: D10, and an
             // endless wait tripped the I2 horizon); said once, then quiet while the lane holds (A62's quiet follow-up).
-            GiveUp(run, RescueRunEvent.NoWay, hostile ? $"等不到掩護（{enemy.DisplayName} {gap / 100f:0} 公尺{(spot ? SpotWords : "")}）" : $"等不到開火停下（{lane}）",
-                hostile ? SayWhy("cover", enemy.DisplayName) : SayWhy("lane"), now);
+            GiveUp(run, RescueRunEvent.NoWay, held ? $"等不到掩護（{enemy.DisplayName} {gap / 100f:0} 公尺{(spot ? SpotWords : "")}）" : $"等不到開火停下（{lane}）",
+                held ? SayWhy("cover", enemy.DisplayName) : SayWhy("lane"), now, cover: true);
         }
 
-        /// <summary>Waiting → Going: the wait so far is kept (coverwait is per run), the quiet follow-up ends (the hostile left or cover came).</summary>
+        /// <summary>
+        /// Waiting → Going: the wait so far is kept (coverwait is per run), the episode ends (the hostile left or cover came:
+        /// the spot and the quiet registry are forgotten). A quiet run becomes a run of its own (consolidation: counted as a run
+        /// that waited, and a later wait in it is a new episode, said once).
+        /// </summary>
         private static void Cleared(Run run, double now, string why)
         {
             run.Uncovered = double.NaN;
             run.WaitSpent += InState(run, now);
             // 2.22.6 recheck r2a-5: a quiet run that goes out after all is a run of its own in the round's count.
-            if (run.Quiet && run.Machine) { RunCount++; }
+            if (run.Quiet && run.Machine)
+            {
+                RunCount++;
+                Waited++;
+                run.WaitSaid = false;
+            }
             run.Quiet = false;
-            quiet.Remove(run.Patient);
+            QuietEpisode(run.Patient, null);
             ClearSpot(run);
             // 2.22.6 recheck 8 (rescue8-3): a refusal from before or during the wait ("等掩護") is no reason now.
             run.LastBlock = null;
@@ -312,26 +313,6 @@ namespace CrewWorkPriorities
                 ?? Speech.Anyone(c => HomeScope.IsAtHome(c) && HumanAIController.HasDivingSuit(c, MinTank, true, true));
             string text = Lines.Get("outside.wait", "[patient]附近有[enemy]，等掩護一起出去！", ("patient", patient.DisplayName), ("enemy", enemy.DisplayName));
             Speech.Say(speaker, Talk.Help, Topic.Rescue, text, $"cwpoutsidewait{patient.ID}", $"outside:{patient.ID}", run.Stake, 60f);
-        }
-
-        /// <summary>A live water lease (Boarding, Vessel 0) on <paramref name="patient"/> whose holder is outside or at an exit.</summary>
-        private static bool CoverOut(Character patient, out Character guard)
-        {
-            guard = null;
-            var table = Leases.Table;
-            for (int i = 0; i < table.Count; i++)
-            {
-                var lease = table[i];
-                if (lease == null || !lease.Live || lease.Bot == null || lease.Kind != WorkKind.Boarding || lease.Key.Target != patient.ID) { continue; }
-                if (!Boarding.Water.IsWater(lease.Key)) { continue; }
-                var bot = lease.Bot;
-                if (!HomeScope.IsAtHome(bot) || (bot.CurrentHull is Hull h && Escort.IsExit(h)))
-                {
-                    guard = bot;
-                    return true;
-                }
-            }
-            return false;
         }
 
         /// <summary>

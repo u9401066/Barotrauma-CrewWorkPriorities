@@ -1,0 +1,178 @@
+// 2.22.6 consolidation (SPEC-2.22.6 §3.6, APPROX A62; the decision table RESCUE-RUN-TABLE, summarised in docs/ARCHITECTURE).
+// Rechecks 2-8 had grown one copy of the hold and of the quiet give-up registry per state; here is the one of each:
+// - Held: whether a run nobody is out on is held by a hostile (at the patient, or at the place the last rescuer was let go,
+//   with the 11 m band past the 8 m abort gap) and not let out by the water party's cover. Waiting, Going, Retry and
+//   Bringing ask it each second and the grant (Act) asks it again, so the board never sends a second rescuer into a hostile
+//   that already stopped one and a hostile circling at 8 m doesn't grant and abort over and over. It forgets the let-go spot
+//   in every state once no hostile is within the band of it.
+// - QuietEpisode: the only writer of the quiet registry (a give-up for want of cover is said once per hostile episode; the
+//   next run for that patient waits and gives up without a radio line until the wait clears or its cause changes).
+using Barotrauma;
+using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>The outside rescue's one hold rule and one quiet registry (2.22.6 §3.6, A62).</summary>
+    internal static partial class OutsideRescue
+    {
+        /// <summary>
+        /// The hold's least distance, of the patient and of the let-go spot (2.22.6 recheck 6, rescue-3): the abort gap and a
+        /// 3 m band (APPROX A62), so a held run is let out only past it while Going and Retry go back at the abort gap.
+        /// </summary>
+        private const float HoldFloor = AIObjectiveOutsideRescue.AbortGap + 300f;
+
+        /// <summary>The refusal of a bot while the run is held (Unfit); forgotten once the hold is gone.</summary>
+        private const string CoverBlock = "等掩護";
+
+        /// <summary>The qualifier of a distance measured from the place a rescuer was let go (recheck 5, r5a-3).</summary>
+        private const string SpotWords = "，在上次放手的地方";
+
+        /// <summary>The cause of a wait on a turret lane alone (no hostile in the gap).</summary>
+        private const string LaneCause = "\u0001lane";
+        /// <summary>The cause of a wait on a hostile (which one is <see cref="Run.CauseEnemy"/>; recheck 4, r4a-2).</summary>
+        private const string HostileCause = "\u0001hostile";
+
+        /// <summary>
+        /// Patients whose last run gave up for want of cover while the same wait stays (their next run is quiet), with what it
+        /// waited for, the hostile it waited for and the let-go spot while a hostile is still there. Written only by
+        /// <see cref="QuietEpisode"/>.
+        /// </summary>
+        private static readonly Dictionary<Character, (string Cause, Character Enemy, Vector2? Spot, Submarine SpotSub)> quiet =
+            new Dictionary<Character, (string Cause, Character Enemy, Vector2? Spot, Submarine SpotSub)>();
+        /// <summary>The registry's patients whose episode ended with no run to end it (reused each second).</summary>
+        private static readonly List<Character> quietGone = new List<Character>();
+
+        /// <summary>Waiting's hold at the patient: hostilegap (a bleeding patient's shorter one), never under <see cref="HoldFloor"/>.</summary>
+        private static float WaitFloor(bool bleeding) => Math.Max(WaitHold(bleeding), HoldFloor);
+
+        /// <summary>
+        /// THE hold of a run nobody is out on: a hostile within the state's distance of the patient, else of the let-go spot,
+        /// and the water party's cover not out (<paramref name="guard"/>: its guard when it is out; then nothing holds).
+        /// Waiting: <see cref="WaitFloor"/> at the patient, <see cref="HoldFloor"/> at the spot; Bringing (nobody holding):
+        /// <see cref="HoldFloor"/> at both; Going and Retry: the abort gap at both (Threat back to Waiting). The spot is forgotten
+        /// in every state once no hostile is within <see cref="HoldFloor"/> of it; the run's Enemy, Gap and SpotOnly become the
+        /// hold's (the status, the plan, self-check (b)), and a stale <see cref="CoverBlock"/> refusal is dropped when nothing holds.
+        /// </summary>
+        private static bool Held(Run run, RescueRunState state, out Character enemy, out float gap, out bool spot, out Character guard)
+        {
+            float atPatient, atSpot;
+            switch (state)
+            {
+                case RescueRunState.Waiting:
+                    atPatient = WaitFloor(BleedingOut(run.Patient));
+                    atSpot = HoldFloor;
+                    break;
+                case RescueRunState.Going:
+                case RescueRunState.Retry:
+                    atPatient = atSpot = AIObjectiveOutsideRescue.AbortGap;
+                    break;
+                default:
+                    atPatient = atSpot = HoldFloor;
+                    break;
+            }
+            guard = null;
+            spot = false;
+            bool hostile = NearestHostile(run.Patient.WorldPosition, atPatient, out enemy, out gap);
+            if (!hostile) { hostile = spot = Spot(run, out var at) && NearestHostile(at, atSpot, out enemy, out gap); }
+            if (run.ThreatAt != null && !spot && !SpotHostile(run)) { ClearSpot(run); }
+            bool held = hostile && !CoverOut(run.Patient, out guard);
+            run.Enemy = held ? enemy.DisplayName : null;
+            run.Gap = held ? gap : 0f;
+            run.SpotOnly = held && spot;
+            if (!held && run.LastBlock == CoverBlock) { run.LastBlock = null; }
+            return held;
+        }
+
+        /// <summary>A live water lease (Boarding, Vessel 0) on <paramref name="patient"/> whose holder is outside or at an exit.</summary>
+        private static bool CoverOut(Character patient, out Character guard)
+        {
+            guard = null;
+            var table = Leases.Table;
+            for (int i = 0; i < table.Count; i++)
+            {
+                var lease = table[i];
+                if (lease == null || !lease.Live || lease.Bot == null || lease.Kind != WorkKind.Boarding || lease.Key.Target != patient.ID) { continue; }
+                if (!Boarding.Water.IsWater(lease.Key)) { continue; }
+                var bot = lease.Bot;
+                if (!HomeScope.IsAtHome(bot) || (bot.CurrentHull is Hull h && Escort.IsExit(h)))
+                {
+                    guard = bot;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>The wait's hostile is still there: active, hostile, within <paramref name="hold"/> of the patient or the band of the spot (r4a-2, recheck 6).</summary>
+        private static bool Near(Run run, Character c, float hold)
+        {
+            if (c == null || c.Removed || c.IsDead || !c.Enabled || !HomeScope.HostileHere(c)) { return false; }
+            if (Vector2.Distance(c.WorldPosition, run.Patient.WorldPosition) < hold) { return true; }
+            return Spot(run, out var at) && Vector2.Distance(c.WorldPosition, at) < HoldFloor;
+        }
+
+        /// <summary>The let-go spot in world coordinates now (false: none, or its sub is gone; recheck 5, r5a-2).</summary>
+        private static bool Spot(Run run, out Vector2 at)
+        {
+            at = default;
+            if (run.ThreatAt is not Vector2 offset) { return false; }
+            if (run.SpotSub == null) { at = offset; return true; }
+            if (run.SpotSub.Removed) { return false; }
+            at = offset + run.SpotSub.WorldPosition;
+            return true;
+        }
+
+        /// <summary>A hostile within the band of the let-go spot (recheck 5, r5a-2; recheck 6, rescue-3).</summary>
+        private static bool SpotHostile(Run run) => Spot(run, out var at) && NearestHostile(at, HoldFloor, out _, out _);
+
+        /// <summary>The let-go spot is <paramref name="world"/>, kept relative to <paramref name="sub"/> (else the main sub) as it moves (r5a-2).</summary>
+        private static void RecordSpot(Run run, Vector2 world, Submarine sub)
+        {
+            run.SpotSub = sub ?? Submarine.MainSub;
+            run.ThreatAt = world - (run.SpotSub?.WorldPosition ?? Vector2.Zero);
+        }
+
+        /// <summary>Forgets the let-go spot (no hostile there any more, or the wait cleared; recheck 5, r5a-2).</summary>
+        private static void ClearSpot(Run run)
+        {
+            run.ThreatAt = null;
+            run.SpotSub = null;
+            run.SpotOnly = false;
+        }
+
+        /// <summary>
+        /// The one writer of the quiet registry. <paramref name="from"/>: a machine run that gave up for want of cover (Waiting's
+        /// NoWay, Bringing held at its limit): the episode is remembered (its cause, its hostile, the let-go spot while a hostile
+        /// is still there). Null: the patient's episode is over (the wait cleared or changed cause, any other end or give-up,
+        /// the patient no longer down outside, the machine off).
+        /// </summary>
+        private static void QuietEpisode(Character patient, Run from)
+        {
+            if (patient == null) { return; }
+            if (from == null || !from.Machine)
+            {
+                quiet.Remove(patient);
+                return;
+            }
+            bool there = SpotHostile(from);
+            quiet[patient] = (from.Cause, from.CauseEnemy, there ? from.ThreatAt : null, there ? from.SpotSub : null);
+        }
+
+        /// <summary>
+        /// Once a second before new runs begin: an episode whose patient has no run and is no longer down outside within range
+        /// (died, got up, brought in by someone else during the pause) is over, and with the machine off every one is.
+        /// </summary>
+        private static void PruneQuiet(bool machine)
+        {
+            if (quiet.Count == 0) { return; }
+            foreach (var patient in quiet.Keys)
+            {
+                if (!machine || (!runs.ContainsKey(patient) && !IsCandidate(patient, out _))) { quietGone.Add(patient); }
+            }
+            foreach (var patient in quietGone) { QuietEpisode(patient, null); }
+            quietGone.Clear();
+        }
+    }
+}
