@@ -156,6 +156,8 @@
   <cwp.setting.homefixes.summary.desc>One summary line on the console and radio when docking settles.</cwp.setting.homefixes.summary.desc>
   <cwp.setting.homefixes.departure>Pack up before leaving</cwp.setting.homefixes.departure>
   <cwp.setting.homefixes.departure.desc>The departure recall also ends outpost jobs and names what could not be filled.</cwp.setting.homefixes.departure.desc>
+  <cwp.setting.homefixes.handover>Outpost carries survive a hand-over</cwp.setting.homefixes.handover>
+  <cwp.setting.homefixes.handover.desc>A station carry handed to another bot keeps the new carrier's job (the old one only puts away its own pockets), nothing is set aside for 5 minutes, what a player just put down is not offered, and the sub watch never takes one. Off: 2.22.6.</cwp.setting.homefixes.handover.desc>
   <cwp.setting.homefixes.surplusmargin>Kept above target</cwp.setting.homefixes.surplusmargin>
   <cwp.setting.homefixes.loop>Home work while docked</cwp.setting.homefixes.loop>
   <cwp.setting.homefixes.loop.desc>Docked at home, idle bots take home jobs by value instead of wandering.</cwp.setting.homefixes.loop.desc>
@@ -322,6 +324,12 @@
   <cwp.setting.shipfixes.suitminutes>Suit stow deadline (min)</cwp.setting.shipfixes.suitminutes>
   <cwp.setting.shipfixes.readydevices>List worn devices before leaving</cwp.setting.shipfixes.readydevices>
   <cwp.setting.shipfixes.readydevices.desc>The departure check lists engines, pumps and sonar below the overhaul threshold. Off: not listed.</cwp.setting.shipfixes.readydevices.desc>
+  <cwp.setting.shipfixes.switchrelay>Switched-off relay is no blackout</cwp.setting.shipfixes.switchrelay>
+  <cwp.setting.shipfixes.switchrelay.desc>A load starved behind a relay whose set_state or toggle is wired to a switch, lever or button is "switched off by design": one detail line, not counted as starved and no Power item on the recovery lists. Off: 2.22.6 (relay open, counted).</cwp.setting.shipfixes.switchrelay.desc>
+  <cwp.setting.shipfixes.fuelgens>Don't charge fuel generators</cwp.setting.shipfixes.fuelgens>
+  <cwp.setting.shipfixes.fuelgens.desc>Vanilla's charge batteries leaves out fuel generators (a power source with no recharge in its definition, e.g. the ethanol generator), which it would "charge" again and again. Off: 2.22.6.</cwp.setting.shipfixes.fuelgens.desc>
+  <cwp.setting.shipfixes.refilltag>Only tagged tanks count as refillable</cwp.setting.shipfixes.refilltag>
+  <cwp.setting.shipfixes.refilltag.desc>Safe scrap honours a refilling shelf's own tag condition: only refillable oxygen sources count as refillable, so a spent single-use oxygen cell is an empty. Off: 2.22.6 (everything the shelf takes counts).</cwp.setting.shipfixes.refilltag.desc>
   <cwp.setting.stationfixes.suitlead>Suit up by walking time</cwp.setting.stationfixes.suitlead>
   <cwp.setting.stationfixes.suitlead.desc>A seated gunner puts a suit on in time by the walk to the suit, not a fixed 90 s.</cwp.setting.stationfixes.suitlead.desc>
   <cwp.setting.stationfixes.gunpost>Parked guns aren't posts</cwp.setting.stationfixes.gunpost>

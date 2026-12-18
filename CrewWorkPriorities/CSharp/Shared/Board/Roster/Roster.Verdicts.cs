@@ -105,6 +105,8 @@ namespace CrewWorkPriorities
             if (why != null)
             {
                 if (TetherWhyNot(bot, need) is string tether && tether == why) { return "栓繩"; }
+                // 2.22.6.1 (R1, selfcheck-5): a state machine's dwell (e.g. 2 s after a player's order) is a reason the old test can't have.
+                if (BotStates.IsDwellWords(why)) { return "狀態機等候"; }
                 return (need.Claims & FreeClaims.Leased) != 0 && Leases.Of(bot) is BoardLease held && held.Class < need.Class &&
                     LeasedWords(held.Kind) == why ? "租約" : null;
             }

@@ -291,6 +291,8 @@ namespace CrewWorkPriorities
             }
             string reason = $"{(string.IsNullOrEmpty(g.Reason) ? "出價最高" : g.Reason)}（{seconds:0} 秒到）{(g.RunnerUp != 0 ? $"｜次佳：{Journal.NameOf(g.RunnerUp)}" : "")}";
             if (grantLayers.TryGetValue(g.Key, out var layer)) { reason += $"｜{LayerWords(layer)}"; }
+            // 2.22.6.1 (H4 logging): a hand-over's line says why the old holder lost it (its block in the clearing's matrix).
+            if (g.Holder != 0 && g.Holder != bot.ID && g.HolderWhy.Length > 0) { reason += $"｜原本 {Journal.NameOf(g.Holder)}：{g.HolderWhy}"; }
             var lease = Leases.Award(bot, offer, need, reason, g.Drafted, verdict, out string why);
             if (lease == null) { Journal.Verbose(Journal.Board, $"沒給 {bot.Name} {offer.Label}：{why}"); return; }
             // 2.22.2 (§4.6): the winning cell's appraisal travels with the lease (a bundle's pickup, the actuator's plan).

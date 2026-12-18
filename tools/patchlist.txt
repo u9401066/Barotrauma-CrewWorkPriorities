@@ -18,6 +18,7 @@ AIObjectiveRepairItem|GetPriority|*|RepairRules|postfix=DamageControlPriorityPos
 AIObjectiveFixLeak|GetPriority|*|RepairRules|postfix=DamageControlPriorityPostfix
 AIObjectiveRepairItem|CheckObjectiveState|*|RepairRules|postfix=TriagePostfix
 AIObjectiveRepairItems|OnObjectiveCompleted|AIObjective,Item|RepairRules|prefix=RepairCompletedPrefix
+AIObjectiveChargeBatteries|IsValidTarget|PowerContainer|RepairRules|postfix=ChargeTargetPostfix
 RepairTool|CalculateReach|*|WeldReach|postfix=ReachPostfix
 AIObjectiveRescue|Act|Single|RescuePatches|prefix=ActPrefix;postfix=ActPostfix
 AIObjectiveRescue|GetPriority|*|RescuePatches|prefix=PriorityPrefix;postfix=PriorityPostfix

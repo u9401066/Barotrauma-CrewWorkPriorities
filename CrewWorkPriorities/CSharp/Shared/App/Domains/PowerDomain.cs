@@ -15,14 +15,15 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// 察覺: the batteries and what power keeps going, into the ledger (P2's writer). 2.22.3 (K4, &lt;ShipFixes starvedwhy&gt;):
-        /// every important load that is on but under-volted gets one cause (DamageControl.Starved), counted here with the
-        /// ledger's writes; the causes per load are in the [CWP 電力] lines and the round line (a note is a literal, CWP200).
-        /// Partial: nothing turns a cause into work (2.22.8). Off: 2.22.2's cell.
+        /// every important load that is on but under-volted gets one cause (DamageControl.Starved); the causes per load and
+        /// their count are in the [CWP 電力] lines and the round line (a note is a literal, CWP200). 2.22.6.1 (R1, selfcheck-3):
+        /// the cell's count is the ledger's writes only (the matrix check compares it with the ledger; the starved loads are
+        /// no ledger entries). Partial: nothing turns a cause into work (2.22.8). Off: 2.22.2's cell.
         /// </summary>
         public override Stage Detect(DetectContext c) =>
             Fixes.StarvedWhy.On
-                ? Stage.Partial("電池時鐘進帳本；開著但沒電的重要負載各找一個原因（沒電源、電源停、過載、斷線、繼電器、不明），數量算在這格，原因在 [CWP 電力] 和回合行；只診斷，不派工作（2.22.8）",
-                    DamageControl.LedgerPower(c) + DamageControl.StarvedNow)
+                ? Stage.Partial("電池時鐘進帳本；開著但沒電的重要負載各找一個原因（沒電源、電源停、過載、斷線、繼電器、開關關著、不明），原因和台數在 [CWP 電力] 和回合行；只診斷，不派工作（2.22.8）",
+                    DamageControl.LedgerPower(c))
                 : Stage.Partial("電池時鐘進帳本；只算壞掉的電箱，「開著但沒電」只在事件印一行（2.22.1 分類原因）", DamageControl.LedgerPower(c));
 
         /// <summary>

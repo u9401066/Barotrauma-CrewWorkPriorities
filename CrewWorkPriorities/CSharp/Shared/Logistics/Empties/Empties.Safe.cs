@@ -33,6 +33,8 @@ namespace CrewWorkPriorities
             public readonly HashSet<Identifier> TakenIds = new HashSet<Identifier>();
             /// <summary>Tags of things a fabrication recipe takes at 0 %.</summary>
             public readonly HashSet<Identifier> TakenTags = new HashSet<Identifier>();
+            /// <summary>2.22.6.1 (canisters-2): gathered with &lt;ShipFixes refilltag&gt; on (a refilling effect's HasTag condition honoured).</summary>
+            public bool TagFiltered;
         }
 
         private static ScrapFacts scrapFacts;
@@ -229,9 +231,12 @@ namespace CrewWorkPriorities
         /// <summary>The content facts, gathered on first use (one pass over the prefabs and their recipes).</summary>
         private static ScrapFacts Facts()
         {
-            if (scrapFacts != null) { return scrapFacts; }
+            bool tagged = Fixes.RefillTag.On;
+            if (scrapFacts != null && scrapFacts.TagFiltered == tagged) { return scrapFacts; }
+            // The switch changed since the facts were gathered (a settings reload, a legacy round): gathered again, verdicts too.
+            if (scrapFacts != null) { safeOf.Clear(); }
             factErrors.Clear();
-            var facts = new ScrapFacts();
+            var facts = new ScrapFacts { TagFiltered = tagged };
             foreach (var prefab in ItemPrefab.Prefabs)
             {
                 // One mod's odd definition must not cost every other item its verdict.
@@ -274,6 +279,9 @@ namespace CrewWorkPriorities
                 bool use = UseTypes.Contains((Attr(effect, "type") ?? "").ToLowerInvariant());
                 if (change < 0f && !use) { continue; }
                 List<Identifier> reached = Ids(effect, TargetAttributes);
+                // 2.22.6.1 (canisters-2, <ShipFixes refilltag>): a refill limited by the contained item's own tag (vanilla's
+                // shelves: <Conditional HasTag="refillableoxygensource"/>) reaches only that tag, not all its Containable takes.
+                if (reached.Count == 0 && change > 0f && facts.TagFiltered && RequiredTags(effect) is List<Identifier> tags) { reached = tags; }
                 if (reached.Count == 0)
                 {
                     var holder = InContainable(effect, root);
@@ -281,6 +289,28 @@ namespace CrewWorkPriorities
                 }
                 (change > 0f ? facts.Refilled : facts.Drained).UnionWith(reached);
             }
+        }
+
+        /// <summary>
+        /// 2.22.6.1 (canisters-2): the tags a contained item must have for the effect to act on it: its Conditional children's
+        /// plain HasTag values (not negated, not about the container), when they bind (the effect's Comparison is And, or
+        /// that is its only Conditional; vanilla's default comparison is Or). Null: no such condition.
+        /// </summary>
+        private static List<Identifier> RequiredTags(XElement effect)
+        {
+            var conditions = effect.Elements().Where(e => Is(e, "Conditional")).ToList();
+            if (conditions.Count == 0) { return null; }
+            bool and = string.Equals(Attr(effect, "comparison"), "and", StringComparison.OrdinalIgnoreCase);
+            var tags = new List<Identifier>();
+            foreach (var c in conditions)
+            {
+                if (string.Equals(Attr(c, "targetcontainer"), "true", StringComparison.OrdinalIgnoreCase) || Attr(c, "hastag") is not string text) { continue; }
+                text = text.Trim();
+                if (text.StartsWith("!") || text.StartsWith("neq ", StringComparison.OrdinalIgnoreCase)) { continue; }
+                if (text.StartsWith("eq ", StringComparison.OrdinalIgnoreCase)) { text = text.Substring(3); }
+                tags.AddRange(Words(text).Select(w => w.ToIdentifier()));
+            }
+            return tags.Count > 0 && (and || conditions.Count == 1) ? tags : null;
         }
 
         /// <summary>The condition an effect adds (negative: takes); null when it doesn't change it, or sets it to 0 or below.</summary>

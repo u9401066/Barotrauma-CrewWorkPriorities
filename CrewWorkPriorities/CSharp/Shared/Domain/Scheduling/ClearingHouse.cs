@@ -61,9 +61,13 @@ namespace CrewWorkPriorities
         public readonly int RunnerUp;
         /// <summary>Why, in words.</summary>
         public readonly string Reason;
+        /// <summary>2.22.6.1 (H4 logging): the task's holder this solve when it is someone else (0: none, or the winner holds it).</summary>
+        public readonly int Holder;
+        /// <summary>2.22.6.1 (H4 logging): why that holder's own row did not keep it, in words ("" when no other holder).</summary>
+        public readonly string HolderWhy;
 
         /// <summary>Builds a grant.</summary>
-        public PlanGrant(int memberId, WorkKey key, int slot, float bid, bool drafted, int runnerUp, string reason)
+        public PlanGrant(int memberId, WorkKey key, int slot, float bid, bool drafted, int runnerUp, string reason, int holder = 0, string holderWhy = null)
         {
             MemberId = memberId;
             Key = key;
@@ -72,6 +76,8 @@ namespace CrewWorkPriorities
             Drafted = drafted;
             RunnerUp = runnerUp;
             Reason = reason ?? "";
+            Holder = holder;
+            HolderWhy = holderWhy ?? "";
         }
     }
 

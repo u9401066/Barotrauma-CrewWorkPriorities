@@ -115,6 +115,12 @@ namespace CrewWorkPriorities
                 var transfer = item.GetComponent<PowerTransfer>();
                 if (transfer is RelayComponent relay && !relay.IsOn)
                 {
+                    // 2.22.6.1 (power-4, <ShipFixes switchrelay>): a relay a player's switch works is open by design.
+                    if (Fixes.SwitchRelay.On && SwitchOf(item) is Item control)
+                    {
+                        detail = $"{item.Name} 由 {control.Name} 控制，在 {room}";
+                        return StarvedCause.SwitchedOff;
+                    }
                     detail = $"{item.Name}，在 {room}";
                     return StarvedCause.RelayOpen;
                 }

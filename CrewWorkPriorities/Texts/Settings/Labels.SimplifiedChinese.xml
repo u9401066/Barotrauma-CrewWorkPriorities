@@ -156,6 +156,8 @@
   <cwp.setting.homefixes.summary.desc>停靠稳定后在控制台和无线电说一行摘要。</cwp.setting.homefixes.summary.desc>
   <cwp.setting.homefixes.departure>离港前收工回船</cwp.setting.homefixes.departure>
   <cwp.setting.homefixes.departure.desc>出港召回时收掉哨站的工作，并列出补不到的东西。</cwp.setting.homefixes.departure.desc>
+  <cwp.setting.homefixes.handover>哨站搬运换手不砍新的人</cwp.setting.homefixes.handover>
+  <cwp.setting.homefixes.handover.desc>哨站搬运换手给别人时，旧的人只收好自己身上的，不再把新的人刚接的工作砍掉；换手不搁置 5 分钟，玩家刚放的东西不派，留船值班的人不接。关：照 2.22.6。</cwp.setting.homefixes.handover.desc>
   <cwp.setting.homefixes.surplusmargin>超过目标量多留几个</cwp.setting.homefixes.surplusmargin>
   <cwp.setting.homefixes.loop>停靠时照价值做家里的事</cwp.setting.homefixes.loop>
   <cwp.setting.homefixes.loop.desc>停靠在家时，闲着的 bot 照价值做家里的事，不四处乱晃。</cwp.setting.homefixes.loop.desc>
@@ -322,6 +324,12 @@
   <cwp.setting.shipfixes.suitminutes>潜水服收好期限（分钟）</cwp.setting.shipfixes.suitminutes>
   <cwp.setting.shipfixes.readydevices>出港列出低状况装置</cwp.setting.shipfixes.readydevices>
   <cwp.setting.shipfixes.readydevices.desc>出港检查列出状况低于整修门槛的引擎、压载泵、声呐。关：不列。</cwp.setting.shipfixes.readydevices.desc>
+  <cwp.setting.shipfixes.switchrelay>开关关着的继电器不算缺电</cwp.setting.shipfixes.switchrelay>
+  <cwp.setting.shipfixes.switchrelay.desc>负载缺电、挡在路上的继电器的 set_state／toggle 直接接着开关、拉杆或按钮时，原因是「开关关着（设计）」：只写一行说明，不算缺电，事故收尾清单不列「电力」。关：照 2.22.6 算「继电器开着」。</cwp.setting.shipfixes.switchrelay.desc>
+  <cwp.setting.shipfixes.fuelgens>不给燃料发电机充电</cwp.setting.shipfixes.fuelgens>
+  <cwp.setting.shipfixes.fuelgens.desc>原版「给电池充电」不把燃料发电机（定义里不能充电的电源，例如酒精发电机）当电池一直去充。关：照 2.22.6。</cwp.setting.shipfixes.fuelgens.desc>
+  <cwp.setting.shipfixes.refilltag>只有标成可充的才算可充</cwp.setting.shipfixes.refilltag>
+  <cwp.setting.shipfixes.refilltag.desc>安全拆解照充气架自己的标签条件：只有标成可充的氧气瓶算可充，用完的一次性氧气电池是空罐。关：照 2.22.6（架子收的都算可充）。</cwp.setting.shipfixes.refilltag.desc>
   <cwp.setting.stationfixes.suitlead>潜水服照路程提前</cwp.setting.stationfixes.suitlead>
   <cwp.setting.stationfixes.suitlead.desc>坐着的炮手照走到潜水服的时间提前穿，不是固定 90 秒。</cwp.setting.stationfixes.suitlead.desc>
   <cwp.setting.stationfixes.gunpost>暂停的炮位不算岗位</cwp.setting.stationfixes.gunpost>

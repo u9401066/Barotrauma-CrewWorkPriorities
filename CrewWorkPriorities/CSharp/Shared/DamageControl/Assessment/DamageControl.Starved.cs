@@ -31,6 +31,12 @@ namespace CrewWorkPriorities
         RelayOpen,
         /// <summary>不明: none of the above (modded power, for instance).</summary>
         Unknown,
+        /// <summary>
+        /// 2.22.6.1 (power-4, &lt;ShipFixes switchrelay&gt;): 開關關著（設計）: the first blocker is a relay a player's switch,
+        /// lever or button keeps open. Said once in detail; no blackout (not in <see cref="DamageControl.StarvedNow"/>, not in
+        /// the round's starved line).
+        /// </summary>
+        SwitchedOff,
     }
 
     /// <summary>The starved-load diagnosis of damage control (2.22.3 §3.10): the tick, the cause, the change lines and the round line.</summary>
@@ -144,6 +150,14 @@ namespace CrewWorkPriorities
             load.LastSeen = now;
             if (load.Cause == load.Said || now - load.CauseSince < StarvedSettleCause || now - WorldState.RoundStart < StarvedSettleRound) { return; }
             load.Said = load.Cause;
+            if (load.Cause == StarvedCause.SwitchedOff)
+            {
+                // 2.22.6.1 (power-4): by design, not a blackout: one detail line, not counted in the round.
+                starvedRound.Remove(item);
+                Log.Detail(LogArea.Damage, $"[CWP 電力] {item.Name}（{Awareness.RoomName(item.CurrentHull)}）沒電：{Words(load.Cause)}" +
+                    (load.Detail.Length > 0 ? $"（{load.Detail}）" : "") + "，不算缺電", Color.LightGray);
+                return;
+            }
             starvedRound[item] = load.Cause;
             Log.Key(LogArea.Damage, $"[CWP 電力] {item.Name}（{Awareness.RoomName(item.CurrentHull)}）缺電 {(int)(now - load.Since)} 秒：原因 {Words(load.Cause)}" +
                 (load.Detail.Length > 0 ? $"（{load.Detail}）" : ""), Color.Orange);
@@ -175,7 +189,10 @@ namespace CrewWorkPriorities
         internal static (double CauseSince, Item Blocker) StarvedEvidence(Item item) =>
             item != null && starvedLoads.TryGetValue(item, out var load) ? (load.CauseSince, load.Blocker) : (double.NaN, null);
 
-        /// <summary>How many important loads the last tick found starved (the power domain's Detect count).</summary>
+        /// <summary>
+        /// How many important loads the last tick found starved (the power domain's Detect count, the recovery's blackout);
+        /// 2.22.6.1 (power-4): a load behind a relay a player's switch keeps open is not counted.
+        /// </summary>
         internal static int StarvedNow
         {
             get
@@ -184,7 +201,7 @@ namespace CrewWorkPriorities
                 int n = 0;
                 foreach (var load in starvedLoads.Values)
                 {
-                    if (load.LastSeen == starvedTickAt) { n++; }
+                    if (load.LastSeen == starvedTickAt && load.Cause != StarvedCause.SwitchedOff) { n++; }
                 }
                 return n;
             }
@@ -194,7 +211,7 @@ namespace CrewWorkPriorities
         internal static string StarvedRoundLine()
         {
             if (!Fixes.StarvedWhy.On || starvedRound.Count == 0 || starvedRoundOf != WorldState.RoundStart) { return null; }
-            var counts = new int[(int)StarvedCause.Unknown + 1];
+            var counts = new int[(int)StarvedCause.SwitchedOff + 1];
             foreach (var cause in starvedRound.Values) { counts[(int)cause]++; }
             return $"[CWP 回合] 缺電：{starvedRound.Count} 台（沒電源 {counts[(int)StarvedCause.NoSource]}、電源停 {counts[(int)StarvedCause.SourceDown]}、" +
                 $"過載 {counts[(int)StarvedCause.Overload]}、斷線 {counts[(int)StarvedCause.BrokenLink]}、繼電器 {counts[(int)StarvedCause.RelayOpen]}、" +
@@ -210,6 +227,7 @@ namespace CrewWorkPriorities
             StarvedCause.BrokenLink => "斷線",
             StarvedCause.RelayOpen => "繼電器開著",
             StarvedCause.Unknown => "不明",
+            StarvedCause.SwitchedOff => "開關關著（設計）",
             _ => "沒缺電",
         };
 
@@ -226,7 +244,8 @@ namespace CrewWorkPriorities
             var grid = input?.Grid;
             bool reactor = false, battery = false;
             float sourcePower = 0f;
-            bool live = grid != null && SupplyHasSource(grid, out reactor, out battery, out sourcePower);
+            Item fuelGenerator = null;
+            bool live = grid != null && SupplyHasSource(grid, out reactor, out battery, out sourcePower, out fuelGenerator);
             if (!live)
             {
                 var walk = WalkFrom(item, input, signature, now);
@@ -247,7 +266,9 @@ namespace CrewWorkPriorities
             }
             if (grid.Power < SourceDownPower && sourcePower < SourceDownPower)
             {
-                detail = (reactor ? "反應爐沒在發電" : battery ? "電池沒電" : "電源沒有出力") + $"，供電 {Kw(grid.Power)} kW";
+                // 2.22.6.1 (power-3): a fuel generator is named as one (its fuel, its room), not as an empty battery; it is the blocker.
+                detail = (reactor ? "反應爐沒在發電" : fuelGenerator != null ? FuelGeneratorWords(fuelGenerator) : battery ? "電池沒電" : "電源沒有出力") + $"，供電 {Kw(grid.Power)} kW";
+                blocker = reactor ? null : fuelGenerator;
                 return StarvedCause.SourceDown;
             }
             if (grid.Load > grid.Power * StarvedOverload)
@@ -263,12 +284,14 @@ namespace CrewWorkPriorities
         /// The load's grid, and every grid feeding it through a relay that passes power now (its output in the grid; on, not
         /// broken, not tripped), hold a real source: a reactor, a battery or another generator's output. A relay always lists
         /// its output as a source in vanilla, so relays don't count; vanilla's PowerSourceGroups membership counts too.
-        /// <paramref name="sourcePower"/>: the most power any grid with a source has (kW).
+        /// <paramref name="sourcePower"/>: the most power any grid with a source has (kW). <paramref name="fuelGenerator"/>
+        /// (2.22.6.1, power-3): the first fuel generator among the sources (<see cref="IsFuelGenerator"/>; not a battery then).
         /// </summary>
-        private static bool SupplyHasSource(GridInfo start, out bool reactor, out bool battery, out float sourcePower)
+        private static bool SupplyHasSource(GridInfo start, out bool reactor, out bool battery, out float sourcePower, out Item fuelGenerator)
         {
             reactor = battery = false;
             sourcePower = 0f;
+            fuelGenerator = null;
             bool found = false;
             supplyGrids.Clear();
             supplyQueue.Clear();
@@ -286,7 +309,8 @@ namespace CrewWorkPriorities
                     {
                         here = true;
                         reactor |= owner.GetComponent<Reactor>() != null;
-                        battery |= owner.GetComponent<PowerContainer>() != null;
+                        if (IsFuelGenerator(owner)) { fuelGenerator ??= owner; }
+                        else { battery |= owner.GetComponent<PowerContainer>() != null; }
                     }
                     else if (owner.GetComponent<RelayComponent>() is RelayComponent relay && Conducts(owner, relay) && owner.Connections != null)
                     {
