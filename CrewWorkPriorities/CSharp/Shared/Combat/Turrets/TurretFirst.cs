@@ -193,14 +193,20 @@ namespace CrewWorkPriorities
             return pick.Item;
         }
 
-        /// <summary>No crewmate out in the water or aboard the enemy vessel (FiringLanes.AtRisk) within the line from the turret to the target.</summary>
+        /// <summary>
+        /// No crewmate out in the water or aboard the enemy vessel (FiringLanes.AtRisk) within the line from the turret to the
+        /// target. 2.22.8 K5 (FIXPLAN-1218 8C-1's remainder, &lt;CombatFixes lanewall&gt;): seen from the line's nearest point,
+        /// so a welder behind an intact wall section is not in the way (AtRisk applies the wall test only with that point).
+        /// </summary>
         private static bool LaneClear(Vector2 from, Vector2 to, float length, Character gunner)
         {
             if (length < 1f) { return true; }
             var dir = (to - from) / length;
             foreach (var c in Character.CharacterList)
             {
-                if (FiringLanes.AtRisk(c, gunner) && FiringLanes.InCone(c.WorldPosition, from, dir, length, LaneMargin, LaneWiden, out _)) { return false; }
+                if (!FiringLanes.InCone(c.WorldPosition, from, dir, length, LaneMargin, LaneWiden, out float along)) { continue; }
+                Vector2? toward = Fixes.LaneWall.On ? from + dir * MathHelper.Clamp(along, 0f, length) : (Vector2?)null;
+                if (FiringLanes.AtRisk(c, gunner, toward)) { return false; }
             }
             return true;
         }

@@ -51,7 +51,7 @@ namespace CrewWorkPriorities
                 if (!Armory.IsLoose(item) || Armory.IsIssued(item) || reserved.Contains(item) || Precious.IsPrecious(item)) { continue; }
                 // Carried in a backpack slot, hands free for work.
                 if (!item.AllowedSlots.Contains(InvSlotType.Any)) { continue; }
-                if (failed.TryGetValue((bot, item), out double until) && now < until) { continue; }
+                if (Failed(bot, item, now)) { continue; }
                 if (Armory.Rated(arm, item, bot, Settings.Ammo, canFetch: true) is not float score || score <= 0f) { continue; }
                 if (Armory.IsLocked(item, bot)) { locked++; continue; }
                 pool++;
@@ -110,7 +110,7 @@ namespace CrewWorkPriorities
             {
                 if (!Armory.IsLoose(item) || Armory.IsIssued(item) || reserved.Contains(item) || Precious.IsPrecious(item)) { continue; }
                 if (!item.AllowedSlots.Contains(InvSlotType.Any) || !Armory.IsLocked(item, bot)) { continue; }
-                if (failed.TryGetValue((bot, item), out double until) && now < until) { continue; }
+                if (Failed(bot, item, now)) { continue; }
                 if (Armory.Rated(arm, item, bot, Settings.Ammo, canFetch: true) is not float score || score <= bestScore) { continue; }
                 var who = Keyholder(item, bot);
                 if (who == null) { continue; }
@@ -219,7 +219,7 @@ namespace CrewWorkPriorities
             }
             if (Settings.Ammo <= 0) { return false; }
             units = Armory.SpareAmmo(bot, w);
-            if (units >= Settings.Ammo || (ammoRetry.TryGetValue(bot, out double until) && now < until)) { return false; }
+            if (units >= Settings.Ammo || AmmoResting(bot, now)) { return false; }
             return Armory.AmmoSupply(w, bot) > 0f && RoomForAmmo(bot, w);
         }
 
@@ -266,12 +266,12 @@ namespace CrewWorkPriorities
                 }
                 // Interrupted by something more urgent (peace over, a crisis): not the weapon's fault.
                 if ((!job.Objective.Abandon || interrupted) && !timedOut) { return; }
-                failed[(bot, job.Gun)] = now + RetryDelay;
+                MarkFailed(bot, job.Gun, now);
                 Log.Line($"[CWP 常備] {bot.Name} 沒拿到 {job.Gun.Name}（路線不通或被拿走）→ 先找別把", Color.Orange);
                 return;
             }
             float units = Armory.SpareAmmo(bot, job.Info);
-            if (units <= job.UnitsAtStart) { ammoRetry[bot] = now + AmmoRetry; }
+            if (units <= job.UnitsAtStart) { MarkAmmoRetry(bot, now); }
             else { Log.Line($"[CWP 常備] {bot.Name} 備彈補到 {units:0.#} 份", Color.LightGreen); }
         }
 

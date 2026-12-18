@@ -15,4 +15,12 @@
   <cwpline.combat.guard.howto>(CWP friendly-fire guard; to fire anyway, set &lt;CombatFixes playerguard&gt; to false in priorities.xml.)</cwpline.combat.guard.howto>
   <cwpline.combat.lane.move>[player], I am in front of your gun, moving out of the way!</cwpline.combat.lane.move>
   <cwpline.combat.guard.player.behind>[name] is behind the muzzle of [turret] (about [m] m, inside the round's blast); this shot is held. It fires once the lane is clear.</cwpline.combat.guard.player.behind>
+  <!-- 2.22.8 K5 (FIXPLAN-1218 8C-9, 8C-10, 8C-11) -->
+  <cwpline.combat.kill.bled>[name], wounded by [who], has bled out.</cwpline.combat.kill.bled>
+  <cwpline.combat.kill.wounds>[name], wounded by [who], has died of the wounds.</cwpline.combat.kill.wounds>
+  <cwpline.combat.kill.me>me</cwpline.combat.kill.me>
+  <cwpline.combat.escort.humans>[n] hostiles (nearest: [name])</cwpline.combat.escort.humans>
+  <cwpline.combat.alert.holding>[player], [where] is holding. Hang on, [name] is on the way.</cwpline.combat.alert.holding>
+  <cwpline.combat.alert.where.sub>the sub</cwpline.combat.alert.where.sub>
+  <cwpline.combat.alert.where.station>the station</cwpline.combat.alert.where.station>
 </infotexts>

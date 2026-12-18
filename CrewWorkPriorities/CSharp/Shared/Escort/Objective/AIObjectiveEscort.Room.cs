@@ -63,12 +63,52 @@ namespace CrewWorkPriorities
             }
             if (clutter.Count == 0) { return false; }
             bool air = AirNeed(need) && Escort.Settings.AirFirst;
+            bool ammo = !air && AmmoFirst(need);
             if (Note($"stuck{need.Key}", now, 600.0))
             {
                 Escort.Log(character, $"身上放不下 {need.Label}，而且 {string.Join("、", clutter.Select(i => i.Name).Distinct())} 收不掉（{(calm ? "剛試過，沒有櫃子收得下" : "現在不是平時，不收東西")}）→ " +
-                    (air ? "氧氣優先：先騰出一格" : "不等了，這次先不帶"), Color.Orange);
+                    (air ? "氧氣優先：先騰出一格" : ammo ? "戰鬥中、槍沒有備彈：先放下最不值錢的一件" : "不等了，這次先不帶"), Color.Orange);
             }
+            if (ammo) { return DropForAmmo(need, clutter); }
             return air && MakeWayForAir(need, clutter);
+        }
+
+        /// <summary>Escorts whose gun got its rounds by dropping clutter this round (8C-7; the live check and the round line read it).</summary>
+        internal static int AmmoDrops { get; private set; }
+
+        /// <summary>
+        /// 2.22.8 K5 (FIXPLAN-1218 8C-7, &lt;CombatFixes escortammo&gt;): in combat, aboard its own sub, the escort's gun has no
+        /// spare rounds left and no slot is free for a stack: making way for it is worth a piece of clutter (12-18: 「身上沒空位放
+        /// … 的彈藥 → 先不帶」 with a knife and a wrench in the pack, and the guard went on with an empty gun).
+        /// </summary>
+        private bool AmmoFirst(KitNeed need) =>
+            Fixes.CombatEscortAmmo.On && need.Key.StartsWith("ammo", System.StringComparison.Ordinal) && need.Have() < 1f &&
+            WorldState.Holds(Cond.Combat) && character.CurrentHull != null && HomeScope.IsHome(character.Submarine);
+
+        /// <summary>
+        /// 8C-7: the clutter piece worth least (ItemPrefab.DefaultPrice; none = 0) goes onto this room's floor, so the ammo stack
+        /// fits. Loadout, kit, weapons, diving gear, air and what a player handed over are never clutter (<see cref="Clutter"/>).
+        /// </summary>
+        private bool DropForAmmo(KitNeed need, List<Item> clutter)
+        {
+            Item drop = null;
+            int cheapest = int.MaxValue;
+            foreach (var item in clutter)
+            {
+                int price = item.Prefab.DefaultPrice?.Price ?? 0;
+                if (price < cheapest)
+                {
+                    drop = item;
+                    cheapest = price;
+                }
+            }
+            if (drop == null) { return false; }
+            drop.Drop(character);
+            if (drop.GetRootInventoryOwner() == character) { return false; }
+            haul.Remove(drop);
+            AmmoDrops++;
+            Escort.Log(character, $"戰鬥中 {need.Label} 用完、身上沒空位 → 把最不值錢的 {drop.Name} 放在 {Storage.HullName(character.CurrentHull)} 的地上，騰位拿彈藥（escortammo）", Color.Orange);
+            return RoomFor(need);
         }
 
         /// <summary>

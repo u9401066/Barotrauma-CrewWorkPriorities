@@ -72,6 +72,7 @@ namespace CrewWorkPriorities
             turrets.Clear();
             exemptNoted.Clear();
             turnedBack.Clear();
+            SettledCloses = 0;
         }
 
         /// <summary>Why nobody goes outside now (null: the window is shut or the fix is off). Outside welding asks it.</summary>
@@ -123,12 +124,17 @@ namespace CrewWorkPriorities
         {
             if (now < nextCheck) { return; }
             nextCheck = now + CheckInterval;
-            string sign = null;
+            string sign = null, settled = null;
             if (Fixes.StayInside.On && Submarine.MainSub != null)
             {
                 float range = Fixes.StayRange.Value;
                 var craft = Gunnery.HostileCraftNear(range * 100f, out bool docked);
-                if (craft != null && Armed(craft)) { sign = $"{CraftName(craft)} 有砲塔，{(docked ? "靠在船上" : $"在 {range:0} 公尺內")}"; }
+                // 2.22.8 K5 (FIXPLAN-1218 8C-4, <CombatFixes armedwindow>): a craft whose incident is contained no longer holds
+                // the window by its working turrets alone (Settled); a manned turret or a launch holds it again at once.
+                if (craft != null && Armed(craft) && (settled = Fixes.CombatArmedWindow.On ? Settled(craft, now) : null) == null)
+                {
+                    sign = $"{CraftName(craft)} 有砲塔，{(docked ? "靠在船上" : $"在 {range:0} 公尺內")}";
+                }
                 else if (ShotFromCraft(now, out var shooter, out var from)) { sign = $"{shooter.Name} 從 {CraftName(from)} 打中船員"; }
             }
             bool was = open;
@@ -137,7 +143,8 @@ namespace CrewWorkPriorities
                 lastSign = now;
                 why = sign;
             }
-            open = sign != null || (open && Fixes.StayInside.On && now - lastSign < Fixes.StayHold.Value);
+            // A settled craft and no hit lately: the window shuts now (the stayhold wait is for a craft that may fire again).
+            open = sign != null || (open && Fixes.StayInside.On && now - lastSign < Fixes.StayHold.Value && settled == null);
             if (open && !was)
             {
                 openedAt = now;
@@ -149,7 +156,9 @@ namespace CrewWorkPriorities
             }
             else if (!open && was)
             {
-                Journal.Note(Tag, $"敵船 {Fixes.StayHold.Value:0} 秒沒有動靜 → 解除（開了 {now - openedAt:0} 秒；擋下 {refused.Count} 人的出艙路線、叫回 {calledIn} 人）", always: true);
+                string calm = settled ?? $"敵船 {Fixes.StayHold.Value:0} 秒沒有動靜";
+                if (settled != null) { SettledCloses++; }
+                Journal.Note(Tag, $"{calm} → 解除（開了 {now - openedAt:0} 秒；擋下 {refused.Count} 人的出艙路線、叫回 {calledIn} 人）", always: true);
                 held.Clear();
                 exemptNoted.Clear();
                 ShipEvents.Publish(ShipEventKind.StayWindow, 0, 0, 0f);
@@ -214,6 +223,42 @@ namespace CrewWorkPriorities
                 turrets[craft] = list;
             }
             return list.Any(i => !i.Removed && i.Condition > 0f);
+        }
+
+        /// <summary>Windows the armedwindow rule shut at once because the craft had settled (the round's 不出艙 count; the live check reads it).</summary>
+        internal static int SettledCloses { get; private set; }
+
+        /// <summary>
+        /// 2.22.8 K5 (FIXPLAN-1218 8C-4, &lt;CombatFixes armedwindow&gt;): the craft's EnemyVessel incident is Contained, Recovered
+        /// or Closed (<see cref="BoardSortieMayGo"/>'s states; no run: not settled, the 2.22.7 rule), none of its turrets is
+        /// manned (an able hostile at a controller linked to it: Turret.User, which vanilla sets in CrewAIOperate, ds_all.cs
+        /// 254021, with that controller selected, as EnemyVessel.Operator reads it) and none launched within stayhold s
+        /// (Turret.LastFiredTime, Timing.TotalTimeUnpaused at the launch, ds_all.cs 253586 @ v1.15.40.0). The words for the
+        /// closing line; null: the craft still counts as firing.
+        /// </summary>
+        private static string Settled(Submarine craft, double now)
+        {
+            if (IncidentBook.State(IncidentKind.EnemyVessel, craft.ID) is not (IncidentState.Contained or IncidentState.Recovered or IncidentState.Closed)) { return null; }
+            if (!turrets.TryGetValue(craft, out var list)) { return null; }
+            float clock = (float)Timing.TotalTimeUnpaused;
+            for (int i = 0; i < list.Count; i++)
+            {
+                var item = list[i];
+                if (item.Removed || item.Condition <= 0f || item.GetComponent<Turret>() is not Turret gun) { continue; }
+                if (gun.LastFiredTime > 0f && clock - gun.LastFiredTime <= Fixes.StayHold.Value) { return null; }
+                if (Manned(gun)) { return null; }
+            }
+            return $"{CraftName(craft)} 已壓制（我方穩住），砲塔沒人操作、{Fixes.StayHold.Value:0} 秒沒開火";
+        }
+
+        /// <summary>An able hostile sits at a controller linked to the turret (or the turret itself) and has it selected.</summary>
+        private static bool Manned(Turret gun)
+        {
+            var user = gun.User;
+            if (!Sides.AbleHostile(user)) { return false; }
+            var selected = user.SelectedItem;
+            if (selected == null || selected.GetComponent<Controller>() == null) { return false; }
+            return selected == gun.Item || selected.linkedTo.Contains(gun.Item);
         }
 
         /// <summary>One of us was hit within stayhold seconds by someone aboard a craft that isn't ours (a turret's gunner, a rifleman at a hatch).</summary>

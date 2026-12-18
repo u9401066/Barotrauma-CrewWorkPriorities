@@ -15,4 +15,12 @@
   <cwpline.combat.guard.howto>（CWP 防误伤；要照样开炮，把 priorities.xml 的 &lt;CombatFixes playerguard&gt; 设成 false。）</cwpline.combat.guard.howto>
   <cwpline.combat.lane.move>[player]，我挡到你的炮口了，马上让开！</cwpline.combat.lane.move>
   <cwpline.combat.guard.player.behind>[name]在[turret]的炮口后方（约 [m] 米，在炮弹的爆炸范围内），这一炮先不发；射线清了就能开火。</cwpline.combat.guard.player.behind>
+  <!-- 2.22.8 K5 (FIXPLAN-1218 8C-9, 8C-10, 8C-11) -->
+  <cwpline.combat.kill.bled>[who]打伤的[name]失血死了。</cwpline.combat.kill.bled>
+  <cwpline.combat.kill.wounds>[who]打伤的[name]伤重死了。</cwpline.combat.kill.wounds>
+  <cwpline.combat.kill.me>我</cwpline.combat.kill.me>
+  <cwpline.combat.escort.humans>[n] 名敌人（最近的是[name]）</cwpline.combat.escort.humans>
+  <cwpline.combat.alert.holding>[player]，[where]稳住了，你撑着，[name]过去了。</cwpline.combat.alert.holding>
+  <cwpline.combat.alert.where.sub>船上</cwpline.combat.alert.where.sub>
+  <cwpline.combat.alert.where.station>哨站</cwpline.combat.alert.where.station>
 </infotexts>

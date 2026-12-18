@@ -28,7 +28,11 @@ namespace CrewWorkPriorities
         /// <summary>The journal line per turret at most this often (s).</summary>
         private const double HoldNote = 15.0;
 
-        private static readonly Dictionary<Turret, (double At, Character Near, float Along)> holdCache = new Dictionary<Turret, (double, Character, float)>();
+        /// <summary>
+        /// Each turret's last answer: when, who (null: nobody), how far along from the muzzle, how far off the axis (px) and the
+        /// lane's axis point nearest them (2.22.8 K5, FIXPLAN-1218 8C-1/8C-3: the wall test and the held shot's line read it).
+        /// </summary>
+        private static readonly Dictionary<Turret, Hold> holdCache = new Dictionary<Turret, Hold>();
         private static readonly Dictionary<Character, double> told = new Dictionary<Character, double>();
         private static readonly HashSet<Character> toldHow = new HashSet<Character>();
         private static readonly Dictionary<Item, double> holdNoted = new Dictionary<Item, double>();
@@ -72,11 +76,11 @@ namespace CrewWorkPriorities
                 if (player ? !Fixes.PlayerGuard.On : !(Fixes.TurretLane.On && Config.IsManagedBot(shooter))) { return true; }
                 // Not ready yet: vanilla only charges and says no.
                 if (__instance.reload > 0f || __instance.currentChargeTime < __instance.CurrentMaxChargeTime) { return true; }
-                var near = InShot(__instance, shooter, out float along);
-                if (near == null) { return true; }
+                var hold = InShot(__instance, shooter);
+                if (hold.Near == null) { return true; }
                 ___tryingToCharge = true;
                 __result = false;
-                Held(__instance, shooter, near, along, player);
+                Held(__instance, shooter, hold, player);
                 return false;
             }
             catch (Exception e)
@@ -89,33 +93,32 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The nearest of ours in the cone the round would leave in now: the turret's centre along the firing direction, the
         /// round's whole travel (a hitscan beam that misses flies on), <see cref="Fixes.LaneWidth"/> plus the round's collider
-        /// and blast wide, widening by the spread; tested against every limb's physics capsule. <paramref name="along"/>: how
+        /// and blast wide, widening by the spread; tested against every limb's physics capsule. <see cref="Hold.Along"/>: how
         /// far from the turret (px). 2.22.6.1 H5 (muzzlefrom): from where the round leaves, behind it only within the blast.
+        /// 2.22.8 K5 (8C-3): also how far off the axis and the axis point nearest them (<see cref="Hold.Toward"/>).
         /// </summary>
-        private static Character InShot(Turret gun, Character shooter, out float along)
+        private static Hold InShot(Turret gun, Character shooter)
         {
             double now = Timing.TotalTime;
-            if (holdCache.TryGetValue(gun, out var cached) && now - cached.At < HoldCache)
-            {
-                along = cached.Along;
-                return cached.Near;
-            }
+            if (holdCache.TryGetValue(gun, out var cached) && now - cached.At < HoldCache) { return cached; }
             float travel = TravelOf(gun, out float half);
             var lane = Build(gun, shooter, travel, half);
-            Character best = null;
-            along = float.MaxValue;
+            var best = new Hold { At = now, Along = float.MaxValue };
             foreach (var c in Character.CharacterList)
             {
                 // 2.22.6.1 H5 (lanewall): out of its room but behind an intact wall from the lane: not at risk.
-                if (!AtRisk(c, shooter, lane.Nearest(c.WorldPosition)) || !lane.Holds(c, out float at)) { continue; }
-                if (at < along)
+                var toward = lane.Nearest(c.WorldPosition);
+                if (!AtRisk(c, shooter, toward) || !lane.Holds(c, out float at)) { continue; }
+                if (at < best.Along)
                 {
-                    along = at;
-                    best = c;
+                    best.Along = at;
+                    best.Near = c;
+                    best.Toward = toward;
+                    best.Side = Vector2.Distance(c.WorldPosition, toward);
                 }
             }
             if (holdCache.Count > 32) { holdCache.Clear(); }
-            holdCache[gun] = (now, best, along);
+            holdCache[gun] = best;
             return best;
         }
 
@@ -123,9 +126,11 @@ namespace CrewWorkPriorities
         /// A held shot: counted (2.22.6.1 H5: once per trigger press, not per frame), journalled per turret, a managed bot in
         /// the way told to move (laneshoo, <see cref="Shoo"/>), and a player told who is in front of the muzzle.
         /// </summary>
-        private static void Held(Turret gun, Character shooter, Character near, float along, bool player)
+        private static void Held(Turret gun, Character shooter, in Hold hold, bool player)
         {
             double now = Timing.TotalTime;
+            var near = hold.Near;
+            float along = hold.Along;
             // 2.22.6.1 H5 (muzzlefrom): along is from the muzzle; behind it (a blast round) is said so, not clamped to 0.
             bool behind = Fixes.MuzzleFrom.On && along < 0f;
             string metres = Metres(Math.Abs(behind ? along : Math.Max(along, 0f)));
@@ -138,12 +143,15 @@ namespace CrewWorkPriorities
             }
             // 2.22.6.1 review: the shoo is the crew check's move made at once, so it follows <CombatFixes muzzlelanes> as
             // Crew.Tick does (muzzlelanes="false": no bot is moved off a lane).
-            if (Fixes.LaneShoo.On && Fixes.MuzzleLanes.On && Config.IsManagedBot(near) && !near.IsIncapacitated) { Shoo(near, gun, shooter, player, now); }
+            if (Fixes.LaneShoo.On && Fixes.MuzzleLanes.On && Config.IsManagedBot(near) && !near.IsIncapacitated) { Shoo(near, gun, shooter, player, hold.Toward, now); }
             if (!holdNoted.TryGetValue(gun.Item, out double noted) || now - noted >= HoldNote)
             {
                 holdNoted[gun.Item] = now;
-                Journal.Note(Tag, $"{(player ? "玩家" : "bot 砲手")} {shooter.Name} @ {gun.Item.Name}：{near.Name}{(near.IsIncapacitated ? "（倒著）" : "")} 在砲口{(behind ? "後" : "前")} {metres} 公尺 → 這一砲不發，" +
-                    $"射線清了就照開（{(player ? "playerguard" : "turretlane")}；本回合擋下玩家 {heldPlayer} 次扳機、bot {heldBot} 次）", always: true);
+                // 2.22.8 K5 (FIXPLAN-1218 8C-3, wording only): along from the muzzle and off the axis, the blocker's room and why
+                // a round reaches it (no room / out of its room's rectangle / aboard the enemy vessel / a room open to the sea).
+                Journal.Note(Tag, $"{(player ? "玩家" : "bot 砲手")} {shooter.Name} @ {gun.Item.Name}：{near.Name}{(near.IsIncapacitated ? "（倒著）" : "")} 在砲口{(behind ? "後" : "前")} {metres} 公尺、" +
+                    $"偏 {Metres(hold.Side)} 公尺（{WhyExposed(near, shooter)}）→ 這一砲不發，射線清了就照開（{(player ? "playerguard" : "turretlane")}；" +
+                    $"本回合擋下玩家 {heldPlayer} 次扳機、bot {heldBot} 次，按一次扳機算一次）", always: true);
             }
             if (!player || (told.TryGetValue(shooter, out double at) && now - at < TellPlayer)) { return; }
             told[shooter] = now;
@@ -165,11 +173,13 @@ namespace CrewWorkPriorities
         /// player's turret, one radio line per bot and <see cref="SayAgain"/> s; it plans its way again, and out in the water
         /// it comes in unless it is out there for a reason (<see cref="Busy"/>), as <see cref="Tick"/> does.
         /// </summary>
-        private static void Shoo(Character bot, Turret gun, Character shooter, bool player, double now)
+        private static void Shoo(Character bot, Turret gun, Character shooter, bool player, Vector2 toward, double now)
         {
             var manager = (bot.AIController as HumanAIController)?.ObjectiveManager;
             if (manager == null) { return; }
-            bool home = Exposed(bot) && !Busy(manager, bot);
+            // 2.22.8 K5 (FIXPLAN-1218 8C-1's remainder, <CombatFixes lanewall>): out in the water as seen from this lane, so a
+            // bot behind an intact wall section (a welder in a breach) is not sent home; off: its room's rectangle alone.
+            bool home = (Fixes.LaneWall.On ? Exposed(bot, toward) : Exposed(bot)) && !Busy(manager, bot);
             if (!shooed.TryGetValue(bot, out double said) || now - said >= SayAgain)
             {
                 shooed[bot] = now;
@@ -188,6 +198,40 @@ namespace CrewWorkPriorities
                 ai.PathSteering.ResetPath();
             }
             if (home) { Stranded.SendHome(manager, bot, $"擋住 {gun.Item.Name} 的射線（laneshoo）", Lines.Get("combat.lane.back", "我在砲口前面，先回船內！")); }
+        }
+
+        /// <summary>2.22.8 K5 (FIXPLAN-1218 8C-1/8C-3): one turret's guard answer, kept <see cref="HoldCache"/> s (a struct: no allocation per frame).</summary>
+        private struct Hold
+        {
+            /// <summary>When it was worked out (game seconds).</summary>
+            public double At;
+            /// <summary>The nearest of ours in the lane (null: nobody).</summary>
+            public Character Near;
+            /// <summary>How far along from the muzzle (px; negative behind it).</summary>
+            public float Along;
+            /// <summary>How far the blocker's centre is off the lane's axis (px).</summary>
+            public float Side;
+            /// <summary>The lane's axis point nearest the blocker (the wall test looks from there).</summary>
+            public Vector2 Toward;
+        }
+
+        /// <summary>
+        /// 2.22.8 K5 (FIXPLAN-1218 8C-3, wording): why a round of ours reaches <paramref name="c"/>, with its room: no room
+        /// (out in the water), aboard the enemy vessel, out of its room's rectangle (vanilla keeps the room within 1.5 m of a
+        /// gap, Ragdoll.FindHull) by how far, or a room open to the sea. Only for the held shot's journal line.
+        /// </summary>
+        private static string WhyExposed(Character c, Character gunner)
+        {
+            var hull = c.CurrentHull;
+            if (hull == null) { return "在水中，不在任何房間"; }
+            string room = HullChart.RoomName(hull);
+            if (c.Submarine != null && c.Submarine != gunner?.Submarine && Sides.IsEnemyVessel(c.Submarine)) { return $"在敵船的{room}"; }
+            var rect = hull.WorldRect;
+            var p = c.WorldPosition;
+            float dx = Math.Max(Math.Max(rect.X - p.X, p.X - (rect.X + rect.Width)), 0f);
+            float dy = Math.Max(Math.Max(p.Y - rect.Y, rect.Y - rect.Height - p.Y), 0f);
+            if (dx > 0f || dy > 0f) { return $"算在{room}，但在房間範圍外 {Metres(Math.Max(dx, dy))} 公尺，牆擋不到"; }
+            return $"在{room}，那間通海";
         }
 
         /// <summary>A line to one player: a server message to that client (MP), the console in single player.</summary>

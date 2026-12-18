@@ -34,6 +34,17 @@ namespace CrewWorkPriorities
         private static double mateMoveAt = double.NegativeInfinity;
         private static int mateOut;
         private static double mateAway = double.NaN;
+        /// <summary>
+        /// 2.22.8 K5 (FIXPLAN-1218 8C-8, &lt;CombatFixes gunnergrace&gt;): seconds after a second gunner came off before another
+        /// is picked, unless it came off for a hard reason (<see cref="mateEndFree"/>); 12-18 picked 9 in 16 s.
+        /// </summary>
+        private const double MateGrace = 10.0;
+        /// <summary>8C-8: when the last second gunner came off, and whether a new one may start at once (down, ordered, a player took the seat).</summary>
+        private static double mateEndAt = double.NegativeInfinity;
+        private static bool mateEndFree;
+        /// <summary>8C-8: second gunners picked this round and picks held back by the grace (the round line and the live check read them).</summary>
+        internal static int MatePicks { get; private set; }
+        internal static int MateHeld { get; private set; }
         /// <summary>The watcher battle stations took over as a post, and its shift so far (it gets the watch back).</summary>
         private static Character stoodDown;
         private static double stoodStint;
@@ -43,6 +54,9 @@ namespace CrewWorkPriorities
             sectorMoveAt = headingMoveAt = mateMoveAt = double.NegativeInfinity;
             sectorOut = mateOut = 0;
             mateAway = double.NaN;
+            mateEndAt = double.NegativeInfinity;
+            mateEndFree = false;
+            MatePicks = MateHeld = 0;
             mate = null;
             mateWatch = null;
             stoodDown = null;
@@ -129,6 +143,7 @@ namespace CrewWorkPriorities
                     Note($"[CWP 射界] 敵蹤：{watcher.Name} 在 {own.Name} 打得到 {LeadText(mainSub)}；沒有第二座打得到的空砲塔給 {bot.Name}", Color.LightBlue);
                     return false;
                 }
+                if (MateResting(bot, now)) { return false; }
                 StartMate(bot, second, prefab, now, $"{watcher.Name} 留在 {own.Name}（打得到）");
                 return false;
             }
@@ -155,6 +170,18 @@ namespace CrewWorkPriorities
             return i < 0 ? null : guns[i];
         }
 
+        /// <summary>
+        /// 8C-8: the last second gunner came off less than <see cref="MateGrace"/> seconds ago for a soft reason (a lease ask
+        /// refused, the contact gone, other work): no new one yet (said once per wait). Off → never.
+        /// </summary>
+        private static bool MateResting(Character bot, double now)
+        {
+            if (!Fixes.CombatGunnerGrace.On || mateEndFree || now - mateEndAt >= MateGrace) { return false; }
+            MateHeld++;
+            Note($"[CWP 射界] 第二砲手剛下來（未滿 {MateGrace:0} 秒）→ 先不換 {bot.Name} 上去（gunnergrace）", Color.LightBlue);
+            return true;
+        }
+
         private static void StartMate(Character bot, Gun gun, OrderPrefab prefab, double now, string why)
         {
             var manager = ManagerOf(bot);
@@ -164,6 +191,7 @@ namespace CrewWorkPriorities
                 return;
             }
             DropTurretTasks(bot, manager, created);
+            MatePicks++;
             mate = bot;
             mateWatch = created;
             mateMoveAt = now + Walk(bot, gun);
@@ -194,7 +222,9 @@ namespace CrewWorkPriorities
                 : WorldState.IsCaregiver(mate) && SeriousPatient() ? "有傷患要醫官看"
                 : mateWatch == null || mateWatch.Abandon || !manager.Objectives.Contains(mateWatch) ? "到不了砲塔"
                 : now - lastLead > MateLinger ? $"{MateLinger:0} 秒沒有敵蹤"
-                : now - mateAway < HandoverDelay ? null
+                // 2.22.8 K5 (8C-8, gunnergrace): NaN means at its turret (set above); a NaN compare is false, so the chain
+                // fell through to 「被叫去做別的（operateweapons）」 and released a seated mate at every update (12-18 r1).
+                : (Fixes.CombatGunnerGrace.On && double.IsNaN(mateAway)) || now - mateAway < HandoverDelay ? null
                 // Vanilla zeroes the turret task when its room is unsafe (fire, water, no air) or the turret is ignored or
                 // claimed by ballast flora: the turret goes on cooldown so the next draft doesn't send it straight back.
                 : mateWatch.Priority <= 0f ? "砲塔暫時不能用（起火、進水或缺氧）"
@@ -218,6 +248,15 @@ namespace CrewWorkPriorities
             Log($"[CWP 射界] 第二砲手轉向 {guns[to].Name}：{LeadText(mainSub)}｜{mate.Name} 從 {gun?.Name ?? "砲塔"} 過去", Color.LightBlue);
         }
 
+        /// <summary>
+        /// 8C-8: a release after which the next second gunner may start at once: it can't act or is hurt, a player ordered it,
+        /// a player took the seat, a patient needs the medic, or the turret is lost (not a refused ask, a lapsed lease or other work).
+        /// </summary>
+        private static bool HardRelease(string reason) =>
+            reason == "無法行動" || reason == "收到玩家指令" || reason == "有傷患要醫官看" || reason == "到不了砲塔" ||
+            reason.StartsWith("傷勢嚴重", StringComparison.Ordinal) || reason.StartsWith("玩家在用", StringComparison.Ordinal) ||
+            reason.StartsWith("砲塔暫時不能用", StringComparison.Ordinal);
+
         /// <summary>The second gunner comes off (in peace its turret task goes, so other work can have it at once).</summary>
         private static void ReleaseMate(string reason)
         {
@@ -230,7 +269,15 @@ namespace CrewWorkPriorities
                 gun.Gunner = null;
                 gun.Objective = null;
             }
-            if (reason != null) { Log($"[CWP 射界] 第二砲手 {mate.Name} 從 {gun?.Name ?? "砲塔"} 下來（{reason}）", Color.LightGreen); }
+            if (reason != null)
+            {
+                string line = $"[CWP 射界] 第二砲手 {mate.Name} 從 {gun?.Name ?? "砲塔"} 下來（{reason}）";
+                // 8C-8: a release is a problem-level line (it used to scroll by as a calm green one among the picks).
+                if (Fixes.CombatGunnerGrace.On) { CrewWorkPriorities.Log.Problem(LogArea.Combat, line, Color.Orange); }
+                else { Log(line, Color.LightGreen); }
+            }
+            mateEndAt = Timing.TotalTime;
+            mateEndFree = reason == null || HardRelease(reason);
             mate = null;
             mateWatch = null;
             mateAway = double.NaN;

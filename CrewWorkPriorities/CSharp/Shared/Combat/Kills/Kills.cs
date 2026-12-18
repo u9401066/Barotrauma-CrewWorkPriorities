@@ -47,11 +47,19 @@ namespace CrewWorkPriorities
         /// <summary>Closer than this it was hand to hand.</summary>
         private const float Close = 2f;
         private const int MaxNames = 4;
+        /// <summary>
+        /// 2.22.8 K5 (FIXPLAN-1218 8C-9): a death this long after the killer's last hit (s) came from the wound, not the hit:
+        /// said as 「X 打傷的 Y 失血死了」 at the hit's distance (12-18: 「近身打死」 for a bleed-out minutes later, the shooter
+        /// having walked up to it). Vanilla's GetCauseOfDeath names any affliction death Affliction (ds_all.cs 107919), a
+        /// gunshot kill too, so the time since the hit tells them apart. An approximation (A-8.x).
+        /// </summary>
+        private const double BledAfter = 5.0;
         private static readonly string[] Cheers = { "打中了！", "漂亮！", "解決了！", "正中要害！", "幹得好！" };
 
         private sealed class Streak
         {
-            public readonly List<(string Name, float Distance)> Kills = new List<(string, float)>();
+            /// <summary>Each kill: the name, the distance of the killing hit (m) and, 8C-9, how it died long after that hit (null: by the hit; 「失血」 or 「傷重」).</summary>
+            public readonly List<(string Name, float Distance, string Late)> Kills = new List<(string, float, string)>();
             public string With;
             public bool Turret, Boss;
             public double First, Last;
@@ -105,16 +113,29 @@ namespace CrewWorkPriorities
             var turret = Weapon(cause, killer, out string with);
             Vector2 from = turret?.Item.WorldPosition ?? killer.WorldPosition;
             float distance = Vector2.Distance(from, victim.WorldPosition) * Physics.DisplayToRealWorldRatio;
-            total++;
-            Log.Line($"[CWP 擊殺] {killer.Name}{(with == null ? "" : $" 用 {with}")} 在 {distance:0} 公尺外打死 {victim.DisplayName}", Color.LightGreen);
             double now = Timing.TotalTime;
+            // 8C-9: the killer's own last hit gives the distance; long before the death, the wound killed it.
+            string late = null;
+            if (InjuryLog.LastCrewHit(victim, out var by, out double hitAt, out float hitMetres) && by == killer)
+            {
+                distance = hitMetres;
+                if (cause?.Type == CauseOfDeathType.Affliction && now - hitAt > BledAfter) { late = BledOut(cause) ? "失血" : "傷重"; }
+            }
+            total++;
+            Log.Line(late == null
+                ? $"[CWP 擊殺] {killer.Name}{(with == null ? "" : $" 用 {with}")} 在 {distance:0} 公尺外打死 {victim.DisplayName}"
+                : $"[CWP 擊殺] {killer.Name} {now - hitAt:0} 秒前在 {distance:0} 公尺外打傷的 {victim.DisplayName} {late}死了（{cause.Affliction?.Name.Value}）", Color.LightGreen);
             if (!streaks.TryGetValue(killer, out var streak)) { streaks[killer] = streak = new Streak { First = now }; }
-            streak.Kills.Add((victim.DisplayName, distance));
+            streak.Kills.Add((victim.DisplayName, distance, late));
             streak.Last = now;
             streak.With = with;
             streak.Turret = turret != null;
             streak.Boss |= Gunnery.IsBoss(victim);
         }
+
+        /// <summary>8C-9: the affliction that killed it is the blood loss or the bleeding (vanilla AfflictionPrefab.Bloodloss/Bleeding, ds_all.cs 106213-106219).</summary>
+        private static bool BledOut(CauseOfDeath cause) =>
+            cause.Affliction != null && (cause.Affliction == AfflictionPrefab.Bloodloss || cause.Affliction == AfflictionPrefab.Bleeding);
 
         /// <summary>
         /// What did it: the gun or turret the round came from, else the weapon itself. The last thing that damaged it may
@@ -161,7 +182,14 @@ namespace CrewWorkPriorities
             string who = own ? "" : $"{killer.DisplayName} ";
             float farthest = streak.Kills.Max(k => k.Distance);
             string text;
-            if (streak.Kills.Count == 1)
+            if (streak.Kills.Count == 1 && streak.Kills[0].Late is string late)
+            {
+                // 8C-9: died of the wound a while after the hit: no cheer for a kill shot that wasn't one.
+                text = late == "失血"
+                    ? Lines.Get("combat.kill.bled", "[who]打傷的[name]失血死了。", ("who", own ? Lines.Get("combat.kill.me", "我") : killer.DisplayName), ("name", streak.Kills[0].Name))
+                    : Lines.Get("combat.kill.wounds", "[who]打傷的[name]傷重死了。", ("who", own ? Lines.Get("combat.kill.me", "我") : killer.DisplayName), ("name", streak.Kills[0].Name));
+            }
+            else if (streak.Kills.Count == 1)
             {
                 string name = streak.Kills[0].Name;
                 string where = farthest < Close ? "近身" : $"{(streak.Turret ? $"用{streak.With}" : "")}在 {farthest:0} 公尺外";

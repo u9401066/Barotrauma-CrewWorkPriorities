@@ -70,6 +70,12 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<(Character Victim, Character By), (double At, bool Melee)> hitFrom = new Dictionary<(Character, Character), (double, bool)>();
         /// <summary>Hits by the crew on someone not of the crew this round, the newest last (2.21.3: the close combat's outcome monitors and the tangle scenario).</summary>
         private static readonly List<(Character By, Character Victim, double At, bool Melee)> crewHits = new List<(Character, Character, double, bool)>();
+        /// <summary>
+        /// 2.22.8 K5 (FIXPLAN-1218 8C-9): the crew's last hit on each one not of the crew: by whom, when and from how far (m;
+        /// from the launcher for a projectile, a turret's round from the turret). The kill line reads it: a death long after
+        /// the hit is a bleed-out at the hit's distance, not 「近身」 because the shooter walked up to the body.
+        /// </summary>
+        private static readonly Dictionary<Character, (Character By, double At, float Metres)> lastCrewHit = new Dictionary<Character, (Character, double, float)>();
 
         /// <summary>
         /// 2.21.3: a crewmate hurt a crewmate: (shooter, victim, weapon), called in the hit's own frame (the positions are the
@@ -89,6 +95,7 @@ namespace CrewWorkPriorities
             hostileHit.Clear();
             hitFrom.Clear();
             crewHits.Clear();
+            lastCrewHit.Clear();
             logged = 0;
             FriendlyHits = 0;
         }
@@ -324,6 +331,20 @@ namespace CrewWorkPriorities
             bool melee = MeleeHit(attacker, victim, source) && (current != null || weapon?.GetComponent<RangedWeapon>() == null);
             crewHits.Add((attacker, victim, Timing.TotalTime, melee));
             if (crewHits.Count > 400) { crewHits.RemoveRange(0, 100); }
+            var launcher = source?.GetComponent<Projectile>()?.Launcher;
+            float metres = Vector2.Distance(launcher?.WorldPosition ?? attacker.WorldPosition, victim.WorldPosition) * Physics.DisplayToRealWorldRatio;
+            lastCrewHit[victim] = (attacker, Timing.TotalTime, metres);
+        }
+
+        /// <summary>8C-9: the crew's last hit on <paramref name="victim"/> (one not of the crew): by whom, when, from how many metres. False: none this round.</summary>
+        internal static bool LastCrewHit(Character victim, out Character by, out double at, out float metres)
+        {
+            by = null;
+            at = double.NegativeInfinity;
+            metres = 0f;
+            if (victim == null || !lastCrewHit.TryGetValue(victim, out var hit)) { return false; }
+            (by, at, metres) = hit;
+            return true;
         }
 
         /// <summary>How many crewmates the shooter hit in the last <paramref name="seconds"/> (for the friendly-fire rules).</summary>

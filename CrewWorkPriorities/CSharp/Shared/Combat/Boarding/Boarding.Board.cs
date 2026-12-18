@@ -76,8 +76,32 @@ namespace CrewWorkPriorities
         private static FreeNeed NeedOf(WorkOffer offer) => new FreeNeed(WorkKind.Boarding, WorkClass.Life, float.NaN, null, FreeFlags.Far,
             FreeClaims.Unfit | FreeClaims.Escape | FreeClaims.Caregiver | FreeClaims.FireTeam | FreeClaims.Rescuer | FreeClaims.Buddy | FreeClaims.Breach);
 
-        /// <summary>The bot's seconds to the player (+infinity: infeasible, <see cref="WhyNot"/> says why).</summary>
-        private static float Cost(Character bot, WorkOffer offer) => WhyNot(bot, offer, out float seconds) == null ? seconds : float.PositiveInfinity;
+        /// <summary>The bot's seconds to the player (+infinity: infeasible, <see cref="WhyNot"/> or the cover's tenure says why).</summary>
+        private static float Cost(Character bot, WorkOffer offer) =>
+            TenureHold(bot, offer.Key) == null && WhyNot(bot, offer, out float seconds) == null ? seconds : float.PositiveInfinity;
+
+        /// <summary>Cells of another bot the cover's tenure kept closed this round (8C-5; the round line and the live check read it).</summary>
+        internal static int TenureKept { get; private set; }
+
+        /// <summary>
+        /// 2.22.8 K5 (FIXPLAN-1218 8C-5, &lt;IncidentFixes covertenure&gt;): why <paramref name="bot"/> may not take the cover
+        /// <paramref name="key"/> (Boarding or Extract) from its live holder now: the holder keeps it for LeaseRules.CoverTenure
+        /// s after its grant, LeaseRules.CoverPrepareTenure while its escort still prepares, never once it is down. Null: it may
+        /// (no holder, a parked one, the bot holds it itself, the switch is off, or the tenure is over). The Life class has no tenure and every
+        /// cover is an emergency (LeaseRules.Emergency), so the solve moved the cover at will; this closes the other cells.
+        /// </summary>
+        internal static string TenureHold(Character bot, in WorkKey key)
+        {
+            if (!Fixes.IncidentCoverTenure.On) { return null; }
+            var lease = Leases.Holder(key);
+            var holder = lease?.Bot;
+            if (lease == null || !lease.Live || lease.State == LeaseState.Parked || holder == null || holder == bot) { return null; }
+            bool down = holder.Removed || holder.IsDead || holder.IsIncapacitated;
+            bool preparing = lease.Objective is AIObjectiveEscort escort && escort.Preparing;
+            if (!LeaseRules.KeepsCover(lease.GrantedAt, Timing.TotalTime, preparing, down)) { return null; }
+            TenureKept++;
+            return preparing ? $"{holder.Name} 剛接手，還在準備（covertenure）" : $"{holder.Name} 剛接手（{LeaseRules.CoverTenure:0} 秒內不換人，covertenure）";
+        }
 
         /// <summary>
         /// §20.1's feasible cells: the vessel not Working; the bot managed, fit, not the player, not on another of his places;
@@ -129,6 +153,8 @@ namespace CrewWorkPriorities
         /// <summary>The cell's appraisal: the walk, the rescuer's own risk on the way and at the site, blocked over the Life cap.</summary>
         private static Appraisal Appraise(Character bot, WorkOffer offer)
         {
+            // 2.22.8 K5 (8C-5): the holder keeps the cover for its tenure (no other bot's cell opens).
+            if (TenureHold(bot, offer.Key) is string kept) { return Appraisal.Blocked(kept); }
             // 2.22.5 (W1): a water cover's cell: the walk to an exit, the swim and the outside terms (Boarding.WaterWay.cs).
             if (CoverOf(offer.Key) is Cover { Vessel: 0 } water) { return WaterAppraise(bot, offer, water); }
             if (WhyNot(bot, offer, out float seconds) is string why) { return Appraisal.Blocked(why); }
