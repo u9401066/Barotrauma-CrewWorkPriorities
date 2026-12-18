@@ -132,7 +132,7 @@ namespace CrewWorkPriorities
         /// room within <see cref="GapReach"/>: it swims to that room's opening to the sea that a body passes (<see
         /// cref="OuterGap"/>), lines up in front of it and swims through; the follow resumes once it is inside. On 12-18 a guard
         /// 3.9 m from the player who had cut his way in floated outside: the cut hole has no waypoint, and vanilla's gap seeking
-        /// (AIObjectiveGoTo.SeekGaps, ds_all.cs 85437 @ v1.15.40.0) only takes a gap with Open ≥ 1, which a breach never
+        /// (AIObjectiveGoTo.SeekGaps, ds_all.cs 85430 @ v1.15.40.0) only takes a gap with Open ≥ 1, which a breach never
         /// reaches (Structure.SetDamage opens it to at most 0.75, ds_all.cs 56689-56699). True: it steered this frame.
         /// </summary>
         private bool EnterByGap(Character charge, float deltaTime)
