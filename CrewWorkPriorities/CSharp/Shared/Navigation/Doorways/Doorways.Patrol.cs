@@ -70,8 +70,11 @@ namespace CrewWorkPriorities
                 }
                 if (!unusedSince.TryGetValue(door, out double since)) { unusedSince[door] = since = now; }
                 if (now - since < (leaving ? 0f : urgent ? UrgentDelay : Settings.Delay) || (cooldown.TryGetValue(door, out double until) && now < until)) { continue; }
-                Send(door, urgent, now - since);
+                // 2.22.8 (K2, §3.2): the board decides who goes; the patrol only states its want (Doorways.PatrolBoard.cs).
+                if (DoorIntents.BoardDecides) { WantPatrolClose(door, urgent, now - since, now); }
+                else { Send(door, urgent, now - since); }
             }
+            if (DoorIntents.BoardDecides && !port) { WantCrewOpenedClosed(now); }
         }
 
         private static bool ShouldClose(Door door, out bool urgent) => WhyLeave(door, out urgent) == null;
@@ -135,13 +138,14 @@ namespace CrewWorkPriorities
             var bot = PickBot(door, priority);
             if (bot?.AIController is not HumanAIController ai) { return; }
             var job = new Job { Bot = bot, Urgent = urgent };
-            var objective = new AIObjectiveCloseDoor(bot, door, Inside(door), ai.ObjectiveManager,
+            var objective = new AIObjectiveDoor(bot, door, Inside(door), ai.ObjectiveManager,
                 stillNeeded: () => Settings.Enabled && Settings.Patrol && door.IsOpen && (InUseBy(door, bot) || ShouldClose(door, out _)),
                 priority: () => priority);
             ai.ObjectiveManager.AddObjective(objective);
             if (!ai.ObjectiveManager.Objectives.Contains(objective)) { return; }
             job.Objective = objective;
             jobs[door] = job;
+            // R35 legacy doorboard (2.22.8: with the board deciding doors, the patrol states an intent instead)
             RosterSweep.Claim(bot, ErrandSource.DoorPatrol, door.Item.ID, $"關門@{Label(door)}", "Doorways", WorkClass.Upkeep, Inside(door), objective,
                 held: () => jobs.TryGetValue(door, out var j) && j == job, lapse: () => job.Lapsed = true);
             string why = urgent ? "（外面有敵人或海水會灌進來）" : "";

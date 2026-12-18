@@ -21,6 +21,8 @@ namespace CrewWorkPriorities
             {
                 if (!HomeScope.IsHome(__instance.Item.Submarine)) { return; }
                 Changes++;
+                // 2.22.8 (K2, §3.4): who really moved it (only on a change; no allocation).
+                if (Config.IsAuthority) { DoorTouch.Saw(__instance, __instance.IsOpen, Timing.TotalTime); }
                 // 2.22.2 (ADDENDUM §7.2): a door of home opened or closed (the path cache and the board's re-solve hear it).
                 // Review fix: with <BoardFixes events> on, only a door the crew couldn't open again when closed (stuck, jammed,
                 // no access): an ordinary door costs vanilla's path no penalty open or closed, and every toggle re-solved the
@@ -89,22 +91,29 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Item.TryInteract prefix: a bot about to press a door or its button. Only programmatic presses by bots get past
-        /// the first line; players are never held up.
+        /// the first line; players are never held up. 2.22.8 (K2, §3.4): first, a real press of a door or a button (a key hit
+        /// or a forced press; vanilla calls this every frame for a player's focused item and checks the keys inside) is
+        /// recorded for DoorTouch. Ref R-K2.2: Item.TryInteract, Character.Update's focused-item call @ v1.15.40.0 (idea only).
         /// </summary>
-        public static bool InteractPrefix(Item __instance, Character user, bool forceSelectKey, ref bool __result)
+        public static bool InteractPrefix(Item __instance, Character user, bool forceSelectKey, bool forceUseKey, ref bool __result)
         {
+            if (user != null && (forceSelectKey || forceUseKey || user.IsKeyHit(InputType.Select) || user.IsKeyHit(InputType.Use)) &&
+                (__instance.GetComponent<Controller>() != null || __instance.GetComponent<Door>() != null))
+            {
+                DoorTouch.Pressed(__instance, user, Timing.TotalTime);
+            }
             if (!forceSelectKey || user == null || !user.IsBot) { return true; }
             try
             {
                 if (!Settings.Enabled || !Settings.Courtesy || !Config.Enabled || !Config.IsAuthority || !user.OnOurTeam()) { return true; }
                 var door = DoorOf(__instance);
                 if (door == null || door.IsBroken || !HomeScope.IsHome(door.Item.Submarine)) { return true; }
-                string wrong = direct ? null : door.IsOpen ? WrongButton(door, __instance, user) : DontOpen(door, __instance, user);
-                string why = wrong ?? (door.IsOpen ? HoldOpen(door, user) : direct ? null : OutOfSensor(door, user));
+                string wrong = DoorGate.Pressing ? null : door.IsOpen ? WrongButton(door, __instance, user) : DontOpen(door, __instance, user);
+                string why = wrong ?? (door.IsOpen ? HoldOpen(door, user) : DoorGate.Pressing ? null : OutOfSensor(door, user));
                 if (Trace)
                 {
                     var p = Path(user);
-                    Log.Line($"[CWP 艙門] {Timing.TotalTime:0.0} {user.Name} 按 {__instance.Name}#{__instance.ID}（{Label(door)} {(door.IsOpen ? "開著" : "關著")}{(direct ? "，CWP" : "")}）" +
+                    Log.Line($"[CWP 艙門] {Timing.TotalTime:0.0} {user.Name} 按 {__instance.Name}#{__instance.ID}（{Label(door)} {(door.IsOpen ? "開著" : "關著")}{(DoorGate.Pressing ? "，CWP" : "")}）" +
                         $"高 {user.WorldPosition.Y - door.Item.WorldPosition.Y:0}，{(p == null ? "沒有路線" : $"目前 #{p.CurrentNode.ID}，下一點 #{p.NextNode?.ID}")} → {why ?? "可以"}", Color.Gray);
                 }
                 if (why == null) { return true; }
@@ -285,7 +294,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static string HoldOpen(Door door, Character closer, bool onPurpose = false, Func<Character, bool> harmless = null)
         {
-            onPurpose |= direct;
+            onPurpose |= DoorGate.Pressing;
             if (!Settings.Enabled || !Settings.Courtesy || door.IsBroken || !Narrow(door)) { return null; }
             double now = Timing.TotalTime;
             foreach (var c in Character.CharacterList)

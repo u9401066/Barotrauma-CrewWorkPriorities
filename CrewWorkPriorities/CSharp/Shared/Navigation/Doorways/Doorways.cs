@@ -84,8 +84,6 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<Door, List<Item>> doorButtons = new Dictionary<Door, List<Item>>();
         /// <summary>Farther than this from the door, its button may well be out of reach yet.</summary>
         private const float NotThereYet = 130f;
-        /// <summary>CWP's own errand presses the button: it means this very door.</summary>
-        private static bool direct;
         /// <summary>A button farther than this from a door it's wired to (a bridge panel) doesn't count as that door's.</summary>
         private const float ButtonRange = 500f;
 
@@ -109,7 +107,7 @@ namespace CrewWorkPriorities
         private sealed class Job
         {
             public Character Bot;
-            public AIObjectiveCloseDoor Objective;
+            public AIObjectiveDoor Objective;
             public bool Urgent;
             /// <summary>2.21: its Errand lease expired (the bot hasn't been at it for the class's limit): given up like an interrupted one.</summary>
             public bool Lapsed;
@@ -128,8 +126,11 @@ namespace CrewWorkPriorities
             Trace = false;
             waitSince.Clear();
             buttonDoors.Clear();
-            lastPress.Clear();
             doorButtons.Clear();
+            buttonHulls.Clear();
+            // 2.22.8 (K2): the gate's presses and the door sources start again each round.
+            DoorGate.Reset();
+            DoorTouch.Reset();
             notes.Clear();
             unusedSince.Clear();
             jobs.Clear();
@@ -143,26 +144,7 @@ namespace CrewWorkPriorities
             sensorWait.Clear();
             nextUpdate = closeNowUntil = nextNarrow = 0;
             closedBehind = wedged = 0;
-            held = wrongButton = seaDoor = tooFar = redirected = closed = failed = Changes = 0;
-        }
-
-        private const double PressGap = 1.5;
-        private static readonly Dictionary<Item, (Character Who, double At)> lastPress = new Dictionary<Item, (Character, double)>();
-
-        /// <summary>
-        /// Presses a door (or its button) on purpose: no second-guessing which door is meant. Not right after someone
-        /// else did: most buttons toggle, and two bots "shutting" the same airlock behind them left it open.
-        /// </summary>
-        internal static bool Press(Item button, Character character)
-        {
-            var key = DoorOf(button)?.Item ?? button;
-            double now = Timing.TotalTime;
-            if (lastPress.TryGetValue(key, out var last) && last.Who != character && now - last.At < PressGap) { return false; }
-            if (lastPress.Count > 64) { lastPress.Clear(); }
-            lastPress[key] = (character, now);
-            direct = true;
-            try { return button.TryInteract(character, ignoreRequiredItems: false, forceSelectKey: true, forceUseKey: false); }
-            finally { direct = false; }
+            held = wrongButton = seaDoor = tooFar = redirected = closed = failed = Changes = CrewOpenedClosed = 0;
         }
 
         /// <summary>The door itself, or the one this button works (the nearest if it works several).</summary>

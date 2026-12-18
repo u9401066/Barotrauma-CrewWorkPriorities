@@ -196,7 +196,7 @@ namespace CrewWorkPriorities
                 var helper = PickHelper(stuck, door.Item.WorldPosition, priority, c => c.CurrentHull == side ? -300f : 0f);
                 if (helper?.AIController is not HumanAIController ai) { continue; }
                 requests.Remove(stuck);
-                var objective = new AIObjectiveOpenDoor(helper, ai.ObjectiveManager, door, stuck, side, priority);
+                var objective = AIObjectiveDoor.ForStuck(helper, ai.ObjectiveManager, door, stuck, side, priority);
                 ai.ObjectiveManager.AddObjective(objective);
                 doorJobs[stuck] = new Job { Helper = helper, Objective = objective, LastCurrent = now };
                 Claim(doorJobs, stuck, $"幫開門@{stuck.Name}");

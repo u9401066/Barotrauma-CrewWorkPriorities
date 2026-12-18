@@ -78,7 +78,7 @@ namespace CrewWorkPriorities
             // 7. Recheck r4a-2: no closer of a pressure close job stands at the button waiting for the doorway longer than DoorwayWait.
             foreach (var job in PressureDoors.JobDoors())
             {
-                var closer = job.Lease?.Objective?.GetSubObjectivesRecursive(includingSelf: true).OfType<AIObjectiveCloseDoor>().FirstOrDefault();
+                var closer = job.Lease?.Objective?.GetSubObjectivesRecursive(includingSelf: true).OfType<AIObjectiveDoor>().FirstOrDefault();
                 if (closer == null || double.IsNaN(closer.WaitingSince) || job.Door?.Item == null || !job.Door.IsOpen) { continue; }
                 Check($"關門保乾：{Doorways.Label(job.Door)} 去關的人在開關旁等不超過 {PressureDoors.DoorwayWait:0} 秒",
                     now - closer.WaitingSince <= PressureDoors.DoorwayWait + EvacSettle, $"{job.Lease.Bot?.Name}：{closer.WaitingFor}");
