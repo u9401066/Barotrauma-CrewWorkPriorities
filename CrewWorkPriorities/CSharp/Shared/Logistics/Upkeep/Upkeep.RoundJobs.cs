@@ -209,6 +209,9 @@ namespace CrewWorkPriorities
             var act = BoardJobs.Carry(bot, move, new TripInfo(GearKind.Stock, $"補貨到哨站→{item.Name}", Settings.RestockPriority, Cond.None), r.Abort);
             if (act == null) { return null; }
             trip = new Trip { Bot = bot, Item = item, Cabinet = cabinet, Objective = move, Oxygen = r.Oxygen, Started = now };
+            // 2.22.7 recheck 4 (r4a-3): only its own time limit is a failure; its other stops are the bot called away.
+            var mine = trip;
+            act.AbortTimedOut = lease => mine.TimedOut;
             if (restockWant == r) { restockWant = null; }
             Log($"{bot.Name} 從船上搬 {item.Name}（{item.ConditionPercentage:0}%）到哨站的 {cabinet.Name}（{r.Note}）", Color.LightBlue);
             Speech.Say(bot, Talk.Chatter, Topic.Readiness, $"哨站的{item.Name}不夠了，我從船上搬過去。", "cwprestock", 300f, crew: true);
@@ -224,7 +227,12 @@ namespace CrewWorkPriorities
             if (t.Bot.IsDead || !WorldState.IsAble(t.Bot)) { return "做不到"; }
             if (HomeScope.Recall) { return "要開船了"; }
             if (Busy() is string busy) { return busy; }
-            return Timing.TotalTime - t.Started < TripLimit ? null : $"超過 {TripLimit:0} 秒";
+            if (Timing.TotalTime - t.Started >= TripLimit)
+            {
+                t.TimedOut = (t.Bot.AIController as HumanAIController)?.ObjectiveManager?.CurrentObjective == t.Objective;
+                return $"超過 {TripLimit:0} 秒";
+            }
+            return null;
         }
     }
 }

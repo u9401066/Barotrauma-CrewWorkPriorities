@@ -88,33 +88,28 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The ledger's sale-pile remedies (K1: a Storage gap whose remedy is the sale pile, Target the surplus item): a move of
         /// that item into the pile the players designated, when it may be sold (ItemPrefab.CanBeSold, ItemPrefab.cs :643, Ref R97, V18), a bot
-        /// may move it, and it lies at the pile's home place. Nothing without a pile.
+        /// may move it, and it lies at the pile's home place. Nothing without a pile. 2.22.7 recheck 4: the pile of the zone's
+        /// own home place (r4b-3), and the named item judged again (ForSale: the kind's surplus less the sales under way, r4b-1).
         /// </summary>
         private static void FindSales(double now)
         {
             if (!SalesRun) { return; }
             if (!RoomOn || StockLedger.Needs(RemedyKind.SalePile, saleNeeds) == 0) { return; }
-            var pile = SalePile;
-            var box = pile?.GetComponent<ItemContainer>();
-            if (box == null) { return; }
-            // 2.22.7 review (jobs-14): the pile's box is built once per pile (no allocation per second).
-            if (saleBox == null || saleBox.Item != pile || saleBox.Container != box)
-            {
-                saleBox = new Box { Item = pile, Container = box, Zone = BoxOf(pile)?.Zone ?? Zone.None, Place = HomeScope.PlaceOf(pile.Submarine), Why = "待售" };
-            }
-            var to = saleBox;
             int added = 0;
             foreach (var need in saleNeeds)
             {
+                var place = need.Key.Stock.Scope != 0 ? HomePlace.Station : HomePlace.Sub;
+                var to = SaleBoxAt(place);
+                if (to == null) { continue; }
                 foreach (var r in need.Remedies)
                 {
                     if (r.Kind != RemedyKind.SalePile || added >= Weights.Default.MaxLivePerSource) { continue; }
                     // 2.22.7 review (ledger-1): the remedy names the zone's surplus item (StockLedger.BuildNeed); gone or taken
                     // since: the zone's next one.
                     var item = Entity.FindEntityByID((ushort)r.Target) as Item;
-                    if (item == null || item.Removed || Busy(item) || InSalePile(item)) { item = SaleCandidate(need.Key.Stock, now); }
+                    if (item == null || item.Removed || Busy(item) || InSalePile(item) || !ForSale(item, now, place)) { item = SaleCandidate(need.Key.Stock, now); }
                     if (item == null || item.Removed || !item.Prefab.CanBeSold || Busy(item) || InSalePile(item)) { continue; }
-                    if (item.Container is not Item holder || BoxOf(holder) is not Box from || from.Place != to.Place || !box.Inventory.CanBePut(item)) { continue; }
+                    if (item.Container is not Item holder || BoxOf(holder) is not Box from || from.Place != to.Place || !to.Container.Inventory.CanBePut(item)) { continue; }
                     Want(new Move { Item = item, From = from, To = to, Want = from.Zone, Sale = true, Toward = "待售櫃" }, now);
                     SaleWantAt = now;
                     added++;
@@ -122,8 +117,22 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>The sale pile's box (FindSales; rebuilt when the pile changes).</summary>
-        private static Box saleBox;
+        /// <summary>The sale pile's box at <paramref name="place"/> (FindSales; 2.22.7 review jobs-14: built once per pile, no allocation per second).</summary>
+        private static Box SaleBoxAt(HomePlace place)
+        {
+            var pile = SalePileAt(place);
+            var box = pile?.GetComponent<ItemContainer>();
+            if (box?.Inventory == null) { return null; }
+            ref var cached = ref saleBoxes[(int)place];
+            if (cached == null || cached.Item != pile || cached.Container != box)
+            {
+                cached = new Box { Item = pile, Container = box, Zone = BoxOf(pile)?.Zone ?? Zone.None, Place = HomeScope.PlaceOf(pile.Submarine), Why = "待售" };
+            }
+            return cached;
+        }
+
+        /// <summary>The sale piles' boxes by home place (SaleBoxAt; rebuilt when a pile changes).</summary>
+        private static readonly Box[] saleBoxes = new Box[3];
 
         /// <summary>2.22.7 review (ledger-1): the sale pile's moves are published now (the reshelving source runs on the board).</summary>
         internal static bool SalesRun => BoardJobs.Wave2 && Settings.Enabled && Settings.Reshelve && Config.Enabled && Config.IsAuthority;

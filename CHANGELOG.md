@@ -210,6 +210,18 @@ installed game, no HarmonyX check, no play. Patch counts are unchanged (89 on th
 - **Fabricator clearing:** a player's fresh output that bots may not take yet is not offered, so no bot is pulled off
   its work and released at once every second (r3b-2).
 
+### Fourth recheck (same switches; no new line, no new switch)
+- **Sale pile:** what lies in a sale pile no longer counts as stock, and sale moves under way come off the surplus, so the
+  crew piles no more of a kind than the ledger has above its target (an O2 tank surplus of 1 sends 1 tank, not 3) (r4b-1).
+  The station's own O2 tanks and reactor fuel are never piled from a station cabinet (r4b-2). A sale pile on the sub and
+  one at the station each serve the full zones of their own place; `cwp_storage sale` lists both (r4b-3).
+- **Salvage:** the 2-minute air rest now covers the whole site, not only the bundle whose run stopped, so the bot is not
+  given the site's other bundle with the same half-empty tank (r4a-1).
+- **Ledger gaps rotate (fixed):** a key that gave its slot up rests the full minute; it no longer comes back every other
+  second when the cap happens to be free (r4a-2).
+- **Time limits:** fabricator clearing (90 s) and the station restock carry (180 s) running out while the bot works at
+  them count as timed out, as the other chores do, not as called away (r4a-3).
+
 ## [2.22.6] - 2026-12-18
 
 Medical care on the work board. Every casualty has one care plan: what comes next, who goes, and, when nobody comes,

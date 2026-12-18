@@ -63,18 +63,18 @@ namespace CrewWorkPriorities
             return into.Count;
         }
 
-        /// <summary>The container item the crew piles things for sale into (RemedyKind.SalePile, D6); null: none at home, or off.</summary>
-        internal static Item SalePile
+        /// <summary>A container item the crew piles things for sale into (RemedyKind.SalePile, D6), the sub's first; null: none at home, or off.</summary>
+        internal static Item SalePile => SalePileAt(HomePlace.Sub) ?? SalePileAt(HomePlace.Station);
+
+        /// <summary>2.22.7 recheck 4 (r4b-3): the sale pile at <paramref name="place"/> (one per home place); null: none there, or off.</summary>
+        internal static Item SalePileAt(HomePlace place)
         {
-            get
+            if (!RoomOn || !Config.IsAuthority) { return null; }
+            foreach (var box in boxes.Values)
             {
-                if (!RoomOn || !Config.IsAuthority) { return null; }
-                foreach (var box in boxes.Values)
-                {
-                    if (IsSalePile(box.Item) && HomeScope.IsHome(box.Item.Submarine)) { return box.Item; }
-                }
-                return null;
+                if (IsSalePile(box.Item) && HomeScope.IsHome(box.Item.Submarine) && HomeScope.PlaceOf(box.Item.Submarine) == place) { return box.Item; }
             }
+            return null;
         }
 
         /// <summary>The container is the designated sale pile (tag cwpsale).</summary>
@@ -90,31 +90,37 @@ namespace CrewWorkPriorities
         /// TakeGate), nothing inside it, room for it in the pile, and surplus: above the ledger's target for its kind
         /// (StockLedger.SurplusOf, with the surplus margin), or a kind the ledger keeps no target for that is salvage or other
         /// loose stock (A-7.15: never medicine, medical devices, weapons, ammunition or explosives; a kind without a target only when it is
-        /// salvage or other loose stock, never tools, materials, food or parts).
+        /// salvage or other loose stock, never tools, materials, food or parts). Recheck 4 (r4b-3): the pile of the zone's own
+        /// home place.
         /// </summary>
         internal static Item SaleCandidate(StockId zoneRow, double now)
         {
-            var pile = SalePile;
-            var pileBox = pile?.GetComponent<ItemContainer>();
             int zi = Array.IndexOf(ZoneKeys, zoneRow.Variant);
-            if (pileBox?.Inventory == null || zi < 0) { return null; }
+            if (zi < 0) { return null; }
             var zone = (Zone)zi;
             var place = zoneRow.Scope != 0 ? HomePlace.Station : HomePlace.Sub;
-            if (HomeScope.PlaceOf(pile.Submarine) != place) { return null; }
+            var pile = SalePileAt(place);
+            var pileBox = pile?.GetComponent<ItemContainer>();
+            if (pileBox?.Inventory == null) { return null; }
             foreach (var box in boxes.Values)
             {
                 if (box.Mobile || box.Zone != zone || box.Place != place || box.Item.Removed || box.Container?.Inventory == null) { continue; }
                 if (IsSalePile(box.Item) || DeconBins.IsBin(box.Item) || PlayerHome(box.Item)) { continue; }
                 foreach (var item in box.Container.Inventory.AllItems)
                 {
-                    if (ForSale(item, now) && pileBox.Inventory.CanBePut(item)) { return item; }
+                    if (ForSale(item, now, place) && pileBox.Inventory.CanBePut(item)) { return item; }
                 }
             }
             return null;
         }
 
-        /// <summary>The item may go to the sale pile (<see cref="SaleCandidate"/>'s rules for one item).</summary>
-        private static bool ForSale(Item item, double now)
+        /// <summary>
+        /// The item, in a zone at <paramref name="place"/>, may go to the sale pile (<see cref="SaleCandidate"/>'s rules for one
+        /// item). 2.22.7 recheck 4: the sale moves of its kind wanted, under way or done since the ledger's last count come off
+        /// the surplus (r4b-1; the pile's items are no stock, StockTargets.SpotOf); a kind a station target counts (the
+        /// station's O2 tanks, its reactor fuel) is never sold from the station (r4b-2: the surplus is the sub's).
+        /// </summary>
+        private static bool ForSale(Item item, double now, HomePlace place)
         {
             if (item?.Prefab == null || item.Removed || item.Illegitimate || !item.Prefab.CanBeSold || Busy(item)) { return false; }
             if (item.HasTag(Tags.IgnoredByAI) || item.OrderedToBeIgnored || (item.OwnInventory != null && !item.OwnInventory.IsEmpty())) { return false; }
@@ -123,9 +129,53 @@ namespace CrewWorkPriorities
             if (ItemCatalog.Of(item)?.TurretAmmo == true || TakeGate.Judge(item) != PlayerFirstVerdict.Free) { return false; }
             var kind = KindOf(item.Prefab);
             if (kind is StoreKind.Medicine or StoreKind.MedicalDevice or StoreKind.Weapon or StoreKind.Ammo or StoreKind.Explosive) { return false; }
+            if (place == HomePlace.Station && StationKeeps(item.Prefab)) { return false; }
             int surplus = StockLedger.SurplusOf(item.Prefab);
-            if (surplus != int.MinValue) { return surplus > 0; }
+            if (surplus != int.MinValue) { return surplus - SalesOf(item.Prefab) > 0; }
             return kind is StoreKind.Salvage or StoreKind.Other;
+        }
+
+        /// <summary>2.22.7 recheck 4 (r4b-2): a station target (StockTargets, HomeSide.Station) counts this kind.</summary>
+        private static bool StationKeeps(ItemPrefab prefab)
+        {
+            foreach (var t in StockTargets.Settings.Targets)
+            {
+                if (t.Side == HomeSide.Station && StockTargets.PrefabMay(t, prefab)) { return true; }
+            }
+            return false;
+        }
+
+        /// <summary>Sale moves done since the ledger's last count (StockLedger.CountedAt): their kind and when (its Have still holds them).</summary>
+        private static readonly List<(ItemPrefab Prefab, double At)> soldSince = new List<(ItemPrefab, double)>();
+
+        /// <summary>
+        /// 2.22.7 recheck 4 (r4b-1): the units of <paramref name="prefab"/> the ledger's surplus still counts but the sale pile
+        /// has or will have: sale moves wanted or under way, and those done since the last count. No allocation.
+        /// </summary>
+        private static int SalesOf(ItemPrefab prefab)
+        {
+            int n = 0;
+            foreach (var m in moves)
+            {
+                if (m.Sale && m.Item.Prefab == prefab && !m.Item.Removed) { n++; }
+            }
+            double counted = StockLedger.CountedAt;
+            foreach (var (kind, at) in soldSince)
+            {
+                if (kind == prefab && at > counted) { n++; }
+            }
+            return n;
+        }
+
+        /// <summary>A sale move put its item in the pile (Settle): kept until the ledger counts again.</summary>
+        private static void NoteSold(Item item, double now)
+        {
+            double counted = StockLedger.CountedAt;
+            for (int i = soldSince.Count - 1; i >= 0; i--)
+            {
+                if (!(soldSince[i].At > counted)) { soldSince.RemoveAt(i); }
+            }
+            if (soldSince.Count < 256) { soldSince.Add((item.Prefab, now)); }
         }
 
         /// <summary>
@@ -172,7 +222,7 @@ namespace CrewWorkPriorities
                     {
                         fullZones.Add(pair.Key);
                         zonesFilled++;
-                        Note($"[CWP 收納] {Name(zone)}（{HomeScope.PlaceName(place)}）滿了（剩 {100f * free / total:0}%）→ {FullRemedy()}", Color.Orange, change: true);
+                        Note($"[CWP 收納] {Name(zone)}（{HomeScope.PlaceName(place)}）滿了（剩 {100f * free / total:0}%）→ {FullRemedy(place)}", Color.Orange, change: true);
                     }
                     else
                     {
@@ -203,10 +253,10 @@ namespace CrewWorkPriorities
                 $"cwpstoragefull{(int)place}{ZoneKeys[(int)zone]}", 3600f, crew: true);
         }
 
-        /// <summary>What a full zone's remedy is, in words: the sale pile, or the advice (§3.6 order; the station move is Harbor's).</summary>
-        private static string FullRemedy()
+        /// <summary>What a full zone's remedy is, in words: the sale pile at its place (r4b-3), or the advice (§3.6 order; the station move is Harbor's).</summary>
+        private static string FullRemedy(HomePlace place)
         {
-            var pile = SalePile;
+            var pile = SalePileAt(place);
             string decon = DeconBins.Bins.Count > 0 ? "、拆解箱可以放要拆的" : "";
             return pile != null
                 ? $"能賣的多餘東西搬去待售櫃 #{pile.ID}（cwp_storage sale #{pile.ID}）{decon}"
@@ -266,7 +316,8 @@ namespace CrewWorkPriorities
             linesPrinted = linesQuiet = quietSinceDigest = 0;
             zonesFilled = toSalePile = 0;
             SaleWantAt = double.NegativeInfinity;
-            saleBox = null;
+            Array.Clear(saleBoxes, 0, saleBoxes.Length);
+            soldSince.Clear();
         }
 
         /// <summary>The items in a container (the sale pile's line).</summary>
@@ -290,9 +341,12 @@ namespace CrewWorkPriorities
             EnsureMap(Timing.TotalTime);
             if (parts.Length == 0)
             {
-                var pile = SalePile;
-                return pile == null ? "[CWP] 還沒有待售櫃（cwp_storage sale <櫃子 ID> 指定；ID 是 cwp_storage 列出的 #數字）"
-                    : $"[CWP] 待售櫃：#{pile.ID} {pile.Name} @ {HullName(pile.CurrentHull)}（{CountIn(pile)} 件）";
+                // 2.22.7 recheck 4 (r4b-3): one pile per home place, each listed.
+                var sub = SalePileAt(HomePlace.Sub);
+                var station = SalePileAt(HomePlace.Station);
+                if (sub == null && station == null) { return "[CWP] 還沒有待售櫃（cwp_storage sale <櫃子 ID> 指定；ID 是 cwp_storage 列出的 #數字）"; }
+                string Words(Item pile) => $"#{pile.ID} {pile.Name} @ {HullName(pile.CurrentHull)}（{HomeScope.PlaceName(HomeScope.PlaceOf(pile.Submarine))}，{CountIn(pile)} 件）";
+                return $"[CWP] 待售櫃：{(sub != null ? Words(sub) : "")}{(sub != null && station != null ? "；" : "")}{(station != null ? Words(station) : "")}";
             }
             bool off = parts[0].Equals("off", StringComparison.OrdinalIgnoreCase);
             string idText = (off ? (parts.Length > 1 ? parts[1] : null) : parts[0])?.TrimStart('#');

@@ -45,6 +45,11 @@ namespace CrewWorkPriorities
             public ItemContainer Home;
         }
 
+        /// <summary>
+        /// 2.22.7 recheck 4 (r4a-1): bots kept off a site after a haul stopped aboard for air, by (bot, site) ID: until when, and
+        /// the words (every bundle of the site, not only the one whose run stopped).
+        /// </summary>
+        private static readonly Dictionary<(int Bot, int Site), (double Until, string Why)> airRest = new Dictionary<(int, int), (double, string)>();
         /// <summary>The live site runs by lease.</summary>
         private static readonly Dictionary<BoardLease, SiteRun> siteRuns = new Dictionary<BoardLease, SiteRun>();
         /// <summary>Scratch: a site's candidates, best first.</summary>
@@ -137,6 +142,8 @@ namespace CrewWorkPriorities
             var lead = items[0];
             if (OnSiteRun(bot, lead)) { return new Appraisal(0f, true, 0f, default, 0f, 0f, pickup: lead.ID); }
             if (!WorldState.IsCrewSub(bot.Submarine)) { return Appraisal.Blocked("不在我們船上"); }
+            if (airRest.TryGetValue((bot.ID, site.ID), out var rest) && Timing.TotalTime >= rest.Until) { airRest.Remove((bot.ID, site.ID)); }
+            else if (rest.Why != null) { return Appraisal.Blocked(rest.Why); }
             if (lead.IgnoreByAI(bot)) { return Appraisal.Blocked("原版不讓拿"); }
             var hull = HullOf(lead);
             if (hull == null) { return Appraisal.Blocked("不在船艙裡"); }
@@ -305,9 +312,11 @@ namespace CrewWorkPriorities
             }
             // 2.22.7 recheck 3 (r3a-4): stopped aboard for air (a suit taken with a half-empty tank): the revoke leaves no hold,
             // so this bot is kept off the site for AirRest (a powered locker refills the tank meanwhile) instead of a grant loop.
+            // Recheck 4 (r4a-1): per site (airRest, every bundle of it), the board's own hold on this key kept as well.
             else if ((run.Objective as AIObjectiveHaul)?.SalvageAirOut is string air)
             {
                 FailMemory.Note(bot, lease.Key, EndCause.Refused, Timing.TotalTime, air, AirRest);
+                if (run.Site != null) { airRest[(bot.ID, run.Site.ID)] = (Timing.TotalTime + AirRest, air); }
             }
         }
 
@@ -364,6 +373,7 @@ namespace CrewWorkPriorities
         private static void ResetSites()
         {
             siteRuns.Clear();
+            airRest.Clear();
             siteFound.Clear();
             busy.Clear();
             bundle.Clear();

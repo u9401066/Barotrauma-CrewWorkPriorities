@@ -39,6 +39,8 @@ namespace CrewWorkPriorities
             public AIObjectiveGetItem Objective;
             /// <summary>When the run started.</summary>
             public double Started;
+            /// <summary>2.22.7 recheck 4 (r4a-3): the last abort was its own time limit run out while the bot worked at it.</summary>
+            public bool TimedOut;
         }
 
         /// <summary>The jobs made so far by fabricator item id.</summary>
@@ -184,6 +186,9 @@ namespace CrewWorkPriorities
             c.Bot = bot;
             c.Objective = objective;
             c.Started = now;
+            c.TimedOut = false;
+            // 2.22.7 recheck 4 (r4a-3): only its own time limit is a failure; its other stops are the bot called away.
+            act.AbortTimedOut = lease => c.TimedOut;
             clearing = c;
             double sat = seenInOutput.TryGetValue(item, out double since) ? now - since : 0;
             Log.Key(LogArea.Logistics, $"[CWP 製造] {bot.Name}：{c.Fab.Item.Name} 的輸出格放著 {item.Name} {sat:0} 秒沒人拿，擋住要做的東西 → 取出來收好", Color.LightBlue);
@@ -195,7 +200,12 @@ namespace CrewWorkPriorities
         {
             if (c.Bot == null) { return null; }
             if (c.Bot.IsDead || c.Bot.Removed) { return "人不在了"; }
-            return Timing.TotalTime - c.Started < ClearTimeout ? null : $"超過 {ClearTimeout:0} 秒";
+            if (Timing.TotalTime - c.Started >= ClearTimeout)
+            {
+                c.TimedOut = (c.Bot.AIController as HumanAIController)?.ObjectiveManager?.CurrentObjective == c.Objective;
+                return $"超過 {ClearTimeout:0} 秒";
+            }
+            return null;
         }
 
         /// <summary>The run ended (leased or legacy): the thing on the bot (cleared; tidying puts it away) or not.</summary>

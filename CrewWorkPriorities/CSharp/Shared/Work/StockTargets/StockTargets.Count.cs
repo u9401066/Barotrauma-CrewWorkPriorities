@@ -309,16 +309,16 @@ namespace CrewWorkPriorities
             {
                 if (origin == HomePlace.Station) { return Spot.None; }
                 if (item.Container == null) { return Spot.SubLoose; }
-                // A machine's finished output is loose; its input (a player's ingredients, a deconstruct queue) and the decon
-                // bin are someone's work in progress: neither stock nor anything to shelve.
+                // A machine's output is loose; its input, the decon bin and (2.22.7 recheck 4, r4b-1) the players' sale pile are
+                // someone's work in progress or for sale: neither stock nor anything to shelve.
                 if (MachineOutput(item, out bool inMachine)) { return Spot.SubLoose; }
-                return inMachine || DeconBins.IsBin(item.Container) ? Spot.None : Spot.SubStocked;
+                return inMachine || DeconBins.IsBin(item.Container) || Storage.InSalePile(item) ? Spot.None : Spot.SubStocked;
             }
             if (place != HomePlace.Station || origin != HomePlace.Station || item.Container is not Item holder) { return Spot.None; }
             // A spare stored in the station's own cabinet: never from a machine, a resident's workstation, a carried box or the decon bin.
             var root = item.RootContainer ?? holder;
             bool cabinet = root.GetComponent<Pickable>() == null && holder.GetComponent<Fabricator>() == null && holder.GetComponent<Deconstructor>() == null &&
-                !HomeScope.IsHarborMachine(holder) && !DeconBins.IsBin(holder);
+                !HomeScope.IsHarborMachine(holder) && !DeconBins.IsBin(holder) && !Storage.InSalePile(item);
             return cabinet ? Spot.StationStocked : Spot.None;
         }
 

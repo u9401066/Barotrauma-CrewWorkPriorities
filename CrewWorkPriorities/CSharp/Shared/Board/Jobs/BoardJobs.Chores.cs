@@ -113,8 +113,10 @@ namespace CrewWorkPriorities
         /// A wave-2 job may be published this second: its source below <see cref="Weights.MaxLivePerSource"/> and the wave below
         /// <see cref="Weights.Wave2MaxLive"/>, or its key carried out now (always kept). Counted when admitted. 2.22.7 recheck 2
         /// (r2b-2): an offer in the Life or Ship layer is never capped (it would lose its slot to the Rest chores published before
-        /// it); (r2a-3) it never rests for starving either. Recheck 3 (r3a-3): one that prevents lives (a ledger gap) rests only
-        /// while another of its source that prevents lives was capped, so a chore never takes its slot but the gap's keys rotate.
+        /// it); (r2a-3) it never rests for starving either. Recheck 3 (r3a-3): one that prevents lives (a ledger gap) starts a rest
+        /// only while another of its source that prevents lives was capped, so a chore never takes its slot but the gap's keys
+        /// rotate. Recheck 4 (r4a-2): a rest, once begun, is kept to its end whatever the caps say later, and an untaken key's
+        /// clock runs on while its source has no cap this second (it was decided when the rest began).
         /// </summary>
         private static bool Admit(in WorkOffer offer)
         {
@@ -124,9 +126,8 @@ namespace CrewWorkPriorities
             bool busy = Busy(key);
             bool vital = offer.Stake.Explicit && offer.Stake.Layer != Layer.Rest && offer.Stake.Lives > 0f;
             bool prevents = offer.Stake.Prevented > 0f;
-            bool rests = !vital && (!prevents || cappedPreventLast.Contains(key.Sub));
             // 2.22.7 review (jobs-5): a key that held a slot untaken while others of its source waited rests, so the rest are offered.
-            if (!busy && rests && restUntil.TryGetValue(key, out double until) && now < until) { return false; }
+            if (!busy && !vital && restUntil.TryGetValue(key, out double until) && now < until) { return false; }
             admittedBySource.TryGetValue(key.Sub, out int mine);
             if (!busy && !vital && (mine >= w.MaxLivePerSource || admitted >= w.Wave2MaxLive))
             {
@@ -135,9 +136,9 @@ namespace CrewWorkPriorities
                 if (prevents) { cappedPreventNow.Add(key.Sub); }
                 return false;
             }
-            if (busy || !rests) { liveSince.Remove(key); }
+            if (busy || vital) { liveSince.Remove(key); }
             else if (!liveSince.TryGetValue(key, out var live)) { liveSince[key] = (now, now); }
-            else if (now - live.Since >= StarveAfter && cappedLast.Contains(key.Sub))
+            else if (now - live.Since >= StarveAfter && (prevents ? cappedPreventLast : cappedLast).Contains(key.Sub))
             {
                 liveSince.Remove(key);
                 restUntil[key] = now + StarveRest;

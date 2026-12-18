@@ -30,6 +30,8 @@ namespace CrewWorkPriorities
             public AIObjective Objective;
             public bool Oxygen;
             public double Started;
+            /// <summary>2.22.7 recheck 4 (r4a-3): the last abort was its own time limit run out while the bot worked at it.</summary>
+            public bool TimedOut;
         }
 
         /// <summary>A kind being filled up: from how many, how many moved so far, what it is.</summary>
