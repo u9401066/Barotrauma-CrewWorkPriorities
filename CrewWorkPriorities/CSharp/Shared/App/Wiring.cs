@@ -91,6 +91,14 @@ namespace CrewWorkPriorities
             // 2.22.4 (§3.4): the breach and fire incidents' sources (K3), after the enemy vessel's.
             IncidentBook.Sources += Breach.Feed;
             IncidentBook.Sources += Fire.Feed;
+            // 2.22.5 (C0, SPEC-2.22.5 §3.2, §6): recovery's checklists (K2): an item builder per incident kind, the probe, the
+            // quiet gate (ShipMode-based, §3.2; the old flags with shipmode off) and the merged completion line.
+            RecoveryBook.Builders[IncidentKind.EnemyVessel] = (key, since, into) => Recovery.Build(IncidentKind.EnemyVessel, key, since, into);
+            RecoveryBook.Builders[IncidentKind.Breach] = (key, since, into) => Recovery.Build(IncidentKind.Breach, key, since, into);
+            RecoveryBook.Builders[IncidentKind.Fire] = (key, since, into) => Recovery.Build(IncidentKind.Fire, key, since, into);
+            RecoveryBook.Probe = Recovery.Probe;
+            RecoveryBook.Quiet = ShipSignalSource.RecoveryQuiet;
+            RecoveryBook.SayDone = Recovery.SayDone;
             Awareness.CareThreshold = c => Patients.CareThreshold(null, null, c);
             // Neurotrauma's serious signs too: an organ failing at full vitality is a patient the crew should know about.
             Awareness.NeedsCare = c => MedicalKnowledge.NeedsCare(c) || Triage.Serious(c);
@@ -122,6 +130,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
+        /// 2.22.5 (C0): then the open-water publisher and recovery's checklists, each in its own try too.
         /// 2.22.4 recheck (r3b-1): the incident book and the ship mode, each in its own try, so a fault in one (a feed on a
         /// half-removed hull) neither stops the ship mode (which would go stale and fall back) nor, in the lazy chain, the
         /// board's roster, solve, actuator and outcome monitors after it. Each fault is named ("[CWP 例外] 事故簿", "船的模式").
@@ -132,6 +141,14 @@ namespace CrewWorkPriorities
             catch (System.Exception e) { ModLog.Error("事故簿", e); }
             try { ShipMode.Tick(); }
             catch (System.Exception e) { ModLog.Error("船的模式", e); }
+            // 2.22.5 (C0, SPEC-2.22.5 §3.1 "Publisher placement", §6): the open-water threat cache and offers (K1; solved in phase
+            // 6 of the same second), then recovery's checklists (K2), each in its own try like the two above. Both slicer modes
+            // run this method (Phase.Domains and the lazy chain), so slicer=false calls them at the same point.
+            double now = Barotrauma.Timing.TotalTime;
+            try { Boarding.Water.Tick(now); }
+            catch (System.Exception e) { ModLog.Error("開放水域", e); }
+            try { RecoveryBook.Tick(now); }
+            catch (System.Exception e) { ModLog.Error("收尾", e); }
         }
     }
 }

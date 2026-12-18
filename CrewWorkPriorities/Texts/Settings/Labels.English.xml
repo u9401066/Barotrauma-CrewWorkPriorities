@@ -168,6 +168,17 @@
   <cwp.setting.incidentfixes.checklist.desc>When the vessel is cleared: seal and pump, treat everyone, reload, armour back.</cwp.setting.incidentfixes.checklist.desc>
   <cwp.setting.incidentfixes.salvage>Salvage from the enemy vessel</cwp.setting.incidentfixes.salvage>
   <cwp.setting.incidentfixes.salvage.desc>Weapons, ammunition, medicine, suits and valuables are brought back from the cleared vessel.</cwp.setting.incidentfixes.salvage.desc>
+  <cwp.setting.incidentfixes.waterparty>Open-water backup through the board</cwp.setting.incidentfixes.waterparty>
+  <cwp.setting.incidentfixes.waterparty.desc>A crewmate or player surrounded or down outside (open water, wrecks, ruins) gets an armed escort through the work board, under the boarding risk caps. Off: the old reinforcement trigger.</cwp.setting.incidentfixes.waterparty.desc>
+  <cwp.setting.incidentfixes.waterrange>Open-water threat range (m)</cwp.setting.incidentfixes.waterrange>
+  <cwp.setting.incidentfixes.recovery>Recovery checklist after incidents</cwp.setting.incidentfixes.recovery>
+  <cwp.setting.incidentfixes.recovery.desc>After every incident a checklist (doors, survey, suits...) runs; when all of it is done the crew says "back to readiness". Off: no recovery.</cwp.setting.incidentfixes.recovery.desc>
+  <cwp.setting.incidentfixes.recoverydeadline>Recovery deadline (s)</cwp.setting.incidentfixes.recoverydeadline>
+  <cwp.setting.incidentfixes.recoverydoors>Reopen doors after recovery</cwp.setting.incidentfixes.recoverydoors>
+  <cwp.setting.incidentfixes.recoverydoors.desc>Doors the crew shut against water or fire are opened again once both sides are dry, there is no fire and no player touched them. Off: they stay shut.</cwp.setting.incidentfixes.recoverydoors.desc>
+  <cwp.setting.incidentfixes.survey>Clue checks through the board</cwp.setting.incidentfixes.survey>
+  <cwp.setting.incidentfixes.survey.desc>Noises and smoke are checked by a crewmate sent by the work board; after an incident the hit rooms are visited first. Off: the old own pick and 120 s memory.</cwp.setting.incidentfixes.survey.desc>
+  <cwp.setting.incidentfixes.cluehorizon>Clue memory (s)</cwp.setting.incidentfixes.cluehorizon>
   <cwp.setting.incidentfixes.range>Incident range (m)</cwp.setting.incidentfixes.range>
   <cwp.setting.incidentfixes.silentafter>Turret silent after (s)</cwp.setting.incidentfixes.silentafter>
   <cwp.setting.incidentfixes.boardhands>Boarding party size</cwp.setting.incidentfixes.boardhands>
@@ -290,6 +301,11 @@
   <cwp.setting.shipfixes.starvedwhy>Power shortage diagnosis</cwp.setting.shipfixes.starvedwhy>
   <cwp.setting.shipfixes.starvedwhy.desc>One cause for every important device that is on but has no power. Console only, no work is sent.</cwp.setting.shipfixes.starvedwhy.desc>
   <cwp.setting.shipfixes.brokenlink>Broken link at (%)</cwp.setting.shipfixes.brokenlink>
+  <cwp.setting.shipfixes.suitdeadline>Suit stow deadline</cwp.setting.shipfixes.suitdeadline>
+  <cwp.setting.shipfixes.suitdeadline.desc>Within this many minutes after things calm down every suit is stowed; past it the nearest locker with room is used. Off: the old retry ladder.</cwp.setting.shipfixes.suitdeadline.desc>
+  <cwp.setting.shipfixes.suitminutes>Suit stow deadline (min)</cwp.setting.shipfixes.suitminutes>
+  <cwp.setting.shipfixes.readydevices>List worn devices before leaving</cwp.setting.shipfixes.readydevices>
+  <cwp.setting.shipfixes.readydevices.desc>The departure check lists engines, pumps and sonar below the overhaul threshold. Off: not listed.</cwp.setting.shipfixes.readydevices.desc>
   <cwp.setting.stationfixes.suitlead>Suit up by walking time</cwp.setting.stationfixes.suitlead>
   <cwp.setting.stationfixes.suitlead.desc>A seated gunner puts a suit on in time by the walk to the suit, not a fixed 90 s.</cwp.setting.stationfixes.suitlead.desc>
   <cwp.setting.stationfixes.gunpost>Parked guns aren't posts</cwp.setting.stationfixes.gunpost>

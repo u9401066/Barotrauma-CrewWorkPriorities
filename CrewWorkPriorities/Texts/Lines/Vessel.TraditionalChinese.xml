@@ -5,4 +5,8 @@
   <cwpline.vessel.extract>我去把[name]從敵船拖回來！</cwpline.vessel.extract>
   <cwpline.vessel.abort>[room]太危險了（[why]），我先退出來！</cwpline.vessel.abort>
   <cwpline.vessel.retreat>這裡太危險，我先回船上。</cwpline.vessel.retreat>
+  <!-- 2.22.5 (C0 for K1, SPEC-2.22.5 §9): open-water backup. -->
+  <cwpline.water.ask>[charge]被[n]個敵人圍住，請求支援！</cwpline.water.ask>
+  <cwpline.water.go>收到，我帶武器出去支援[charge]！</cwpline.water.go>
+  <cwpline.water.nobody>[player]，船上派不出人去支援你（[why]），先往船上撤！</cwpline.water.nobody>
 </infotexts>

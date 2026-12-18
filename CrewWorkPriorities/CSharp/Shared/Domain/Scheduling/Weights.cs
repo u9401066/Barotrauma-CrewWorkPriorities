@@ -173,6 +173,26 @@ namespace CrewWorkPriorities
         /// </summary>
         public readonly float PostShareHelm = 0.2f;
 
+        /// <summary>2.22.5 (C0, SPEC-2.22.5 §3.2): Rest-layer points a pending recovery item adds to the publisher it raises (RecoveryBook.Points).</summary>
+        public readonly float RecoveryPoints = 30f;
+        /// <summary>
+        /// 2.22.5 (C0, §3.1; K1): a monster's threat weight near a water charge is BoardThreat × min(WaterMonsterCap,
+        /// CombatStrength / WaterMonsterScale): a Crawler (100) weighs as one armed human (APPROX A34; Ref R48, R49).
+        /// </summary>
+        public readonly float WaterMonsterScale = 100f;
+        /// <summary>2.22.5 (C0, §3.1; K1): the cap of one monster's threat weight, in armed humans (APPROX A34).</summary>
+        public readonly float WaterMonsterCap = 3f;
+        /// <summary>2.22.5 (C0, §3.1 W3; K1): one human hostile's outside danger, between a Crawler (0.02) and a Hammerhead (0.1) on vanilla's /5000 scale (APPROX A31; Ref R48).</summary>
+        public readonly float WaterHumanDanger = 0.05f;
+        /// <summary>2.22.5 (C0, §3.1 W3; K1): world pixels within which a cached threat adds to the outside hostile term at a route node (15 m).</summary>
+        public readonly float HostileReach = 1500f;
+        /// <summary>2.22.5 (C0, §3.4; K4): a Ship-layer survey's S per person aboard (APPROX A32).</summary>
+        public readonly float SurveyShare = 0.02f;
+        /// <summary>2.22.5 (C0, §3.4; K4): a Ship-layer survey's q (APPROX A32).</summary>
+        public readonly float SurveyQ = 0.3f;
+        /// <summary>2.22.5 (C0, §3.4; K4): a Ship-layer survey's clock, seconds (APPROX A32).</summary>
+        public readonly float SurveyClock = 120f;
+
         /// <summary>d of a kind whose publisher states no stake (§4.2 "DefaultWork per kind"; <see cref="DefaultWork"/> otherwise).</summary>
         public float WorkOf(WorkKind kind) => kind switch
         {

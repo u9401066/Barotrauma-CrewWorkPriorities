@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.5 (C0, SPEC-2.22.5 §9) bot lines: recovery (K2: recovery.done, recovery.door), survey (K4: survey.go) and the departure devices (K4: ready.devices). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Simplified Chinese" nowhitespace="true">
+  <cwpline.recovery.done>[what]收尾完成，回到备战。</cwpline.recovery.done>
+  <cwpline.recovery.door>[room]那边干了，我去把[door]打开。</cwpline.recovery.door>
+  <cwpline.survey.go>我去[room]看看刚才的[clue]。</cwpline.survey.go>
+  <cwpline.ready.devices>出港前：[list]状况偏低（低于[pct]%），要整修。</cwpline.ready.devices>
+</infotexts>

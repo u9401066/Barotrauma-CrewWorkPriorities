@@ -33,3 +33,8 @@ Swimming.RagdollPostfix
 InjuryLog.DamagePostfix
 PriorityRules.CalculatePriorityPostfix
 PriorityRules.Rank
+# 2.22.5 (C0, SPEC-2.22.5 §4.4, §11): the open-water tick (K1, nested class: looked for in Boarding.Water.cs), the recovery
+# book's tick (K2) and the escort's shadow comparison (K1).
+Boarding.Water.Tick
+RecoveryBook.Tick
+Escort.ShadowHelp

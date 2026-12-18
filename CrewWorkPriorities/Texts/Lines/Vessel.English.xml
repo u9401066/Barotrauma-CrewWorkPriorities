@@ -5,4 +5,8 @@
   <cwpline.vessel.extract>I'm going to drag [name] back from the enemy sub!</cwpline.vessel.extract>
   <cwpline.vessel.abort>[room] is too dangerous ([why]), I'm pulling back!</cwpline.vessel.abort>
   <cwpline.vessel.retreat>It's too dangerous here, I'm heading back to our sub.</cwpline.vessel.retreat>
+  <!-- 2.22.5 (C0 for K1, SPEC-2.22.5 §9): open-water backup. -->
+  <cwpline.water.ask>[charge] is surrounded by [n] hostiles, we need backup!</cwpline.water.ask>
+  <cwpline.water.go>On it, heading out armed to back up [charge]!</cwpline.water.go>
+  <cwpline.water.nobody>[player], nobody aboard can come out to you ([why]). Fall back to the sub!</cwpline.water.nobody>
 </infotexts>

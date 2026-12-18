@@ -15,6 +15,9 @@ namespace CrewWorkPriorities
             HazardMap.LaneAt = (point, user) => FiringLanes.LaneAt(point, user) is FiringLanes.Lane lane ? (lane.Guarded ? 1 : 2) : 0;
             HazardMap.OutsideBarred = () => StayInside.Holds;
             HazardMap.RadiationAt = RadiationAt;
+            // 2.22.5 (C0, SPEC-2.22.5 §3.1 W3, §6; K1): the outside hostile term from the open-water threat cache (read by
+            // HazardMap only while <IncidentFixes waterparty> is on).
+            HazardMap.HostileOutside = Boarding.Water.Danger;
         }
 
         /// <summary>The worst known hazard over the room's centre for this bot: 0 none (or only a mild one), 1 harmful, 2 lethal.</summary>

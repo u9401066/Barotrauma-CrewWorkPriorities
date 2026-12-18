@@ -73,6 +73,15 @@ namespace CrewWorkPriorities
                 .WithOld(oldCrisis, oldHands, oldQuiet, why);
         }
 
+        /// <summary>
+        /// 2.22.5 (C0, SPEC-2.22.5 §3.2 "Quiet", D-5.16): recovery may run: the ship mode is Cruising, Alert or Docked while it
+        /// is live (&lt;MachineFixes shipmode&gt;, ticked within 3 s); otherwise the old flags (no combat, no flooding, no sub
+        /// fire). RecoveryBook.Quiet (App/Wiring.cs); here because lint R29 keeps the old flags in this file.
+        /// </summary>
+        internal static bool RecoveryQuiet() => ShipMode.Live
+            ? ShipMode.Mode == ShipModeState.Cruising || ShipMode.Mode == ShipModeState.Alert || ShipMode.Mode == ShipModeState.Docked
+            : !WorldState.InCombat && !DamageControl.Flooding && !FireFighting.Active;
+
         /// <summary>A fire incident is open (Detected..Working) in a room of one of our subs (not the joined station).</summary>
         private static bool SubFireOpen()
         {

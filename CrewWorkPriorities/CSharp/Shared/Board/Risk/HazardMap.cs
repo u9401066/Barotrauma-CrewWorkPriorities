@@ -20,6 +20,12 @@ namespace CrewWorkPriorities
         public static Func<string> OutsideBarred = () => null;
         /// <summary>A radiation hazard over the room for this bot (App/RiskSources: Hazards): 0 none, 1 harmful, 2 lethal.</summary>
         public static Func<Character, Hull, int> RadiationAt = (c, h) => 0;
+        /// <summary>
+        /// 2.22.5 (C0, SPEC-2.22.5 §3.1 W3; K1): the outside hostile danger at a world point from the per-second threat cache
+        /// (App/RiskSources: Boarding.Water.Danger), 0..1; read only while &lt;IncidentFixes waterparty&gt; is on (K1), so with it
+        /// off every risk number is 2.22.4's.
+        /// </summary>
+        public static Func<Vector2, float> HostileOutside = p => 0f;
 
         /// <summary>Hard-rule words: an outside leg while the enemy craft fires.</summary>
         public const string BarredOutside = "禁止出艙：敵船開火中";
@@ -91,6 +97,17 @@ namespace CrewWorkPriorities
             if (from == null) { Outside(ref sum, bot, me, walk * 0.5f, null, w, ref block); }
             if (site != null) { Room(ref sum, bot, me, site, walk * 0.5f + work, fireWork, w, ref block); }
             return sum.Parts();
+        }
+
+        /// <summary>
+        /// 2.22.5 (C0, SPEC-2.22.5 §3.1 feasibility 7; K1): the terms of a water sortie: the walk to <paramref name="exitHull"/>
+        /// aboard, then the straight swim to <paramref name="target"/> (APPROX A30) and <paramref name="workSeconds"/> there,
+        /// with the outside terms and the hostile term (<see cref="HostileOutside"/>). C0: neutral (no terms, no block).
+        /// </summary>
+        public static RiskParts AppraiseOutside(Character bot, int exitHull, Vector2 target, float workSeconds, out string block)
+        {
+            block = null;
+            return default;
         }
 
         /// <summary>One room's terms for <paramref name="e"/> seconds in it.</summary>

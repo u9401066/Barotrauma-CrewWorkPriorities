@@ -12,7 +12,7 @@ namespace CrewWorkPriorities
     /// handled like anything else the crew knows; nothing found is said too. One person per clue, and only someone
     /// whose current work matters less (smoke <see cref="Settings.Priority"/>, noises <see cref="Settings.Noise"/>).
     /// </summary>
-    internal static class Investigation
+    internal static partial class Investigation
     {
         internal static Module Register() => new Module("查看")
         {

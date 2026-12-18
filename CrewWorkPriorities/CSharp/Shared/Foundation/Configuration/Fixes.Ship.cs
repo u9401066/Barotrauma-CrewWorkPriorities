@@ -53,5 +53,18 @@ namespace CrewWorkPriorities
         public static readonly Switch StarvedWhy = Add("ShipFixes", "starvedwhy", true, "缺電原因診斷");
         /// <summary>brokenlink: condition (0-50) at or below which a junction box, relay or battery counts as broken.</summary>
         public static readonly Number BrokenLink = AddNumber("ShipFixes", "brokenlink", 0f, 0f, 50f);
+        /// <summary>
+        /// suitdeadline (2.22.5 C0, SPEC-2.22.5 §3.5 R5; K4; Restore): every suit a bot donned during an incident is stowed
+        /// within suitminutes after the ship is quiet; past the deadline the retry ladder is capped at 30 s and the nearest
+        /// container with room is accepted. Off: 2.22.4 (30 s × 2^n, the home locker only).
+        /// </summary>
+        public static readonly Switch ShipSuitDeadline = Add("ShipFixes", "suitdeadline", true, "潛水衣收好期限");
+        /// <summary>suitminutes (2.22.5, with suitdeadline; K4): minutes after the ship is quiet by which the incident's suits are stowed.</summary>
+        public static readonly Number SuitMinutes = AddNumber("ShipFixes", "suitminutes", 5f, 1f, 30f);
+        /// <summary>
+        /// readydevices (2.22.5 C0, §3.6 R7; K4; Feature): the departure check lists engines, ballast pumps and sonar below the
+        /// overhaul threshold (report only). Off: not listed.
+        /// </summary>
+        public static readonly Switch ShipReadyDevices = Add("ShipFixes", "readydevices", true, "出港列出低狀況裝置");
     }
 }

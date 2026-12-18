@@ -239,5 +239,12 @@ namespace CrewWorkPriorities
             return $"滅火器：架子 {brackets.Count} 個、空 {brackets.Count(b => In(b) == null)} 個、低於 {Settings.SwapBelow:0}% {brackets.Count(b => In(b) is Item i && i.ConditionPercentage < Settings.SwapBelow)} 個" +
                 $"，船上能用的 {Working()} 支｜補好 {filled} 次、沒補成 {failed} 次{(job == null ? "" : $"｜{job.Bot.Name} 正在補")}";
         }
+
+        /// <summary>
+        /// 2.22.5 (C0; K4, SPEC-2.22.5 §3.2 R8): extinguishers taken out of their brackets since <paramref name="since"/> (the
+        /// fire's Detected time) around <paramref name="fireHull"/>, and how many of them are back (recovery's Extinguishers
+        /// item: Done when Returned equals Taken). C0: (0, 0).
+        /// </summary>
+        internal static (int Returned, int Taken) Returns(Hull fireHull, double since) => (0, 0);
     }
 }

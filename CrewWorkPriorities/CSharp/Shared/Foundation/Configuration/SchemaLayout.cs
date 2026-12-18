@@ -43,6 +43,9 @@ namespace CrewWorkPriorities
             "incidentfixes.salvage", "gearfixes.alarm", "combatfixes.standasideall", "shipfixes.pressuredoors", "integrations.*",
             // 2.22.4 (SPEC-2.22.4 §8): the order ask is a new line, not an older path.
             "machinefixes.orderask",
+            // 2.22.5 (C0, SPEC-2.22.5 §4.4, §8): recovery, the door restore and the departure devices are new behaviour (vanilla
+            // has none of them); waterparty, survey and suitdeadline stay Restore (their false is the 2.22.4 path).
+            "incidentfixes.recovery", "incidentfixes.recoverydoors", "shipfixes.readydevices",
         };
 
         /// <summary>
@@ -67,6 +70,14 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<string, SettingTab> tabOverrides = new Dictionary<string, SettingTab>(StringComparer.Ordinal)
         {
             ["shipfixes.starvedwhy"] = SettingTab.Comms,
+            // 2.22.5 (C0, SPEC-2.22.5 §4.4; zh-TW summary: 收尾、重開門、出港列裝置放在「損管」分頁): recovery is damage control's
+            // work, so its switches and its deadline sit on the Damage tab, not IncidentFixes' Combat; readydevices is already
+            // there (ShipFixes). waterrange and cluehorizon stay on Combat and suitminutes on Damage (their sections' tabs);
+            // waterparty, survey and suitdeadline are Restore (Advanced). Every 2.22.5 key applies at once (Config.Load reads
+            // it again and each is read at use time), so none is in nextRound or nextLaunch.
+            ["incidentfixes.recovery"] = SettingTab.Damage,
+            ["incidentfixes.recoverydoors"] = SettingTab.Damage,
+            ["incidentfixes.recoverydeadline"] = SettingTab.Damage,
         };
 
         /// <summary>Sections seen with no table entry (the self-check's list; empty when every section has a tab).</summary>

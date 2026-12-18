@@ -246,5 +246,15 @@ namespace CrewWorkPriorities
             return $"保養巡檢：第 {rounds} 輪、看了 {roomsSeen} 間、找到 {roundFinds} 項（每 {Settings.Interval:0} 秒一輪）｜{state}" +
                 $"{(lastRoundLine != null ? $"｜上一輪：{lastRoundLine}" : "")}";
         }
+
+        /// <summary>
+        /// 2.22.5 (C0; K4, SPEC-2.22.5 §3.4): recovery's survey asks for an early upkeep round when calm (ShipMode Cruising or
+        /// Docked, not Alert) with <paramref name="hulls"/> at the front of its rooms; false: none started or joined (the
+        /// round is off, not calm, or nobody free). C0: false.
+        /// </summary>
+        internal static bool InsertFirst(List<Hull> hulls, string why) => false;
+
+        /// <summary>2.22.5 (C0; K4, §3.4): the upkeep round visited <paramref name="hull"/> after <paramref name="since"/> (the Survey item's Done). C0: false.</summary>
+        internal static bool Visited(Hull hull, double since) => false;
     }
 }

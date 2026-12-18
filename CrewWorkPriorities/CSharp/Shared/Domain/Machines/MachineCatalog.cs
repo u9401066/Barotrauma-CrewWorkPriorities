@@ -19,6 +19,10 @@ namespace CrewWorkPriorities
         private const float CasualtySettle = 20f;
         /// <summary>Default &lt;IncidentFixes salvagetime&gt; for the enemy-vessel spec's check (seconds).</summary>
         private const float SalvageTime = 600f;
+        /// <summary>2.22.5: default &lt;IncidentFixes recoverydeadline&gt; for the recovery spec's check (seconds).</summary>
+        private const float RecoveryDeadline = 600f;
+        /// <summary>2.22.5: default &lt;IncidentFixes cluehorizon&gt; for the clue spec's check (seconds).</summary>
+        private const float ClueHorizon = 600f;
 
         /// <summary>Every spec: its name, its validation (null or empty: fine), and its states, edges and ignore entries.</summary>
         public static IEnumerable<(string Name, Func<string> Validate, int States, int Edges, int Ignored)> All()
@@ -30,6 +34,12 @@ namespace CrewWorkPriorities
             yield return Entry(ShipModeMachine.Spec());
             yield return Entry(BotMachine.Spec());
             yield return Entry(LeaseMirror.Spec());
+            // 2.22.5 (C0, SPEC-2.22.5 §4.4): recovery (K2) and the clue machine (K4); the escort and warden mirrors (the 2.22.4
+            // cut item 1, ROADMAP §3.9; K3). 7 → 11.
+            yield return Entry(RecoveryMachine.Spec(RecoveryDeadline));
+            yield return Entry(ClueMachine.Spec(ClueHorizon));
+            yield return Entry(EscortMirror.Spec());
+            yield return Entry(WardenMirror.Spec());
         }
 
         /// <summary>The spec's problem (null: it holds), by every rule of §3.1 (MachineSpec.Validate).</summary>

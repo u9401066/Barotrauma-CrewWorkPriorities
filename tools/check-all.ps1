@@ -18,6 +18,10 @@
 #     settings.xml written only by UserSettingsFile; ErrandSource.PressureDoor only in DamageControl\Pressure
 # 11. (2.22.4, SPEC-2.22.4 A10) the docs grep: ARCHITECTURE (both languages) and the design doc name the ship mode, the
 #     bots' states, the breach and fire incidents and the frame driver's phases
+# 12. (2.22.5, SPEC-2.22.5 A4) the wraps grep: each of the 7 leave/hold objectives derives from CwpRetreat or CwpGoHold
+#     (a warning until K3 merges, then an error: set $WrapsEnforced), and no door is written with TrySetState outside
+#     the two 2.22.4 writers (BattleDoors.cs; Doorways.Closing.cs, the caught-in-a-hatch release) (doors go through
+#     AIObjectiveCloseDoor; the Dev scenarios set up their test state)
 # Run publicize.ps1 once per game update first: the builds against the installed game use its copy in tools\work\pub,
 # and fail here when that copy is from another game version. Exit code 1 if anything failed.
 . "$PSScriptRoot\env.ps1"
@@ -117,4 +121,24 @@ foreach ($doc in $a10Docs) {
 }
 "GREPS A10 docs=$($a10Docs.Count) terms=$($a10Terms.Count) missing=$a10"
 if ($a10 -gt 0) { $failed++ }
+# 2.22.5 (A4): the wraps (K3) and the door writes. $WrapsEnforced: false until K3 merges (a missing base is a warning),
+# then true (an error). The files are the 7 classes of SPEC-2.22.5 §3.7 by path.
+$WrapsEnforced = $false
+$wrapFiles = @('DamageControl\Fire\AIObjectiveLeaveFire.cs', 'DamageControl\Reactor\AIObjectiveLeaveBlast.cs',
+    'Exploration\Hazards\AIObjectiveLeaveHazard.cs', 'Logistics\DivingGear\AIObjectiveAirPocket.cs',
+    'Medical\Briefing\AIObjectiveStandBy.cs', 'Escort\Tasks\AIObjectiveEscortReach.cs', 'Dev\AIObjectiveTestGo.cs')
+$wraps = 0
+foreach ($rel in $wrapFiles) {
+    $path = Join-Path $ModSource "CSharp\Shared\$rel"
+    if (-not (Test-Path $path)) { "WRAPS $rel is missing (moved? update check-all.ps1)"; $wraps++; continue }
+    if (-not (Select-String -Path $path -Pattern ':\s*(CwpRetreat|CwpGoHold)\b' -Quiet)) { "WRAPS $rel does not derive from CwpRetreat or CwpGoHold"; $wraps++ }
+}
+$doorWrites = 0
+foreach ($hit in ($code | Select-String -Pattern '\.TrySetState\(')) {
+    if ($hit.Line.TrimStart().StartsWith('//') -or $hit.Path -match '\\Combat\\Boarding\\BattleDoors\.cs$|\\Navigation\\Doorways\\Doorways\.Closing\.cs$|\\Dev\\') { continue }
+    "A4 TrySetState: $($hit.Path.Substring($ModSource.Length + 1)):$($hit.LineNumber): $($hit.Line.Trim())"
+    $doorWrites++
+}
+"GREPS A4 wraps=$($wrapFiles.Count - $wraps)/$($wrapFiles.Count)$(if (-not $WrapsEnforced) { ' (warning until K3 merges)' }) doorwrites=$doorWrites"
+if (($WrapsEnforced -and $wraps -gt 0) -or $doorWrites -gt 0) { $failed++ }
 if ($failed -gt 0) { "CHECK FAILED ($failed)"; exit 1 } else { "CHECK OK" }

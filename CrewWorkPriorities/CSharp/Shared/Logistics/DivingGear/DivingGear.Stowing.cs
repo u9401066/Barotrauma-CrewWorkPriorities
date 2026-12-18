@@ -148,5 +148,17 @@ namespace CrewWorkPriorities
             reason = "開始收納";
             return true;
         }
+
+        /// <summary>
+        /// 2.22.5 (C0; K4, SPEC-2.22.5 §3.5, &lt;ShipFixes suitdeadline&gt;): every suit a bot donned since the incident gets the
+        /// deadline <paramref name="quietSince"/> + suitminutes; past it the ladder is capped at 30 s and the nearest container
+        /// with room is accepted (called by recovery's Suits probe when its run starts). C0: nothing.
+        /// </summary>
+        internal static void StowDeadline(double quietSince)
+        {
+        }
+
+        /// <summary>2.22.5 (C0; K4, §3.5): suits worn by bots (never a player's) donned since <paramref name="since"/> (the Suits item's count). C0: 0.</summary>
+        internal static int WornSince(double since) => 0;
     }
 }

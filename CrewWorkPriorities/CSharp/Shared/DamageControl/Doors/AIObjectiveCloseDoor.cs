@@ -48,6 +48,11 @@ namespace CrewWorkPriorities
         private readonly bool fire;
         /// <summary>2.22.3 recheck (r5a-1): for a pressure close, someone in the opening the door's push can't harm (not waited for); null: everyone is.</summary>
         private readonly Func<Character, bool> pushHarmless;
+        /// <summary>
+        /// 2.22.5 (C0; K2, SPEC-2.22.5 §3.3): the job opens the door (recovery's restore: identifier "cwp reopen door",
+        /// done when the door is open, no doorway wait); false: it shuts it (every caller before 2.22.5). C0: stored only.
+        /// </summary>
+        public readonly bool Opens;
         private Item button;
         private AIObjectiveGoTo goTo;
         private int presses;
@@ -55,10 +60,12 @@ namespace CrewWorkPriorities
         private float pressTimer;
 
         public AIObjectiveCloseDoor(Character character, Door door, Hull dry, AIObjectiveManager objectiveManager,
-            Func<bool> stillNeeded = null, Func<float> priority = null, Item button = null, bool fire = false, Func<Character, bool> pushHarmless = null)
+            Func<bool> stillNeeded = null, Func<float> priority = null, Item button = null, bool fire = false, Func<Character, bool> pushHarmless = null,
+            bool open = false)
             : base(character, objectiveManager, 1f)
         {
             AbandonWhenCannotCompleteSubObjectives = false;
+            Opens = open;
             Door = door;
             this.dry = dry;
             this.stillNeeded = stillNeeded;

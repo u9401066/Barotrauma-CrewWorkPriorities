@@ -97,5 +97,30 @@ namespace CrewWorkPriorities
         public const float LeaseParkedHorizon = 660f;
         /// <summary>The lease mirror's Relieving horizon (Watched).</summary>
         public const float LeaseRelievingHorizon = 90f;
+
+        /// <summary>
+        /// 2.22.5 (C0, SPEC-2.22.5 §3.2, D-5.7): a recovery checklist's Armed (等事故穩定) I2 horizon (Watched, seconds): the
+        /// incident it waits for has its own horizons, so half an hour of waiting is stuck.
+        /// </summary>
+        public const float RecoveryArmHorizon = 1800f;
+        /// <summary>2.22.5 (C0, §3.2): Running stays at least this long before AllDone (Hold preempts it).</summary>
+        public const float RecoveryRunDwell = 3f;
+        /// <summary>2.22.5 (C0, §3.2, D-5.20): Overdue's grace, then Retired with one Problem line ("逾時放棄").</summary>
+        public const float RecoveryOverdueGrace = 600f;
+        /// <summary>2.22.5 (C0, §3.2): Complete lingers this long (the line is said), then Retired.</summary>
+        public const float RecoveryLinger = 5f;
+        /// <summary>2.22.5 (C0, §3.4): a clue stays Offered at least this long before Withdraw moves it back.</summary>
+        public const float ClueOfferedDwell = 2f;
+
+        /// <summary>2.22.5 (C0, the warden mirror; provisional, K3 checks it against ReactorFuel.Warden*): Stage's I2 horizon (Watched).</summary>
+        public const float WardenStageHorizon = 600f;
+        /// <summary>2.22.5 (C0, provisional): Near's I2 horizon (a warden may idle near the reactor a long stretch).</summary>
+        public const float WardenNearHorizon = 3600f;
+        /// <summary>2.22.5 (C0, provisional): Recall's I2 horizon.</summary>
+        public const float WardenRecallHorizon = 300f;
+        /// <summary>2.22.5 (C0, provisional): Hold's I2 horizon (waiting at the reactor for the swap point).</summary>
+        public const float WardenHoldHorizon = 900f;
+        /// <summary>2.22.5 (C0, provisional): Swapped's I2 horizon (the reactor fuel decides at once).</summary>
+        public const float WardenSwappedHorizon = 60f;
     }
 }

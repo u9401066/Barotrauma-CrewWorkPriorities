@@ -69,6 +69,8 @@ namespace CrewWorkPriorities
         PostBattle = 31,
         /// <summary>2.22.3 (C0; K3): closing a boundary door of an emptied flooding compartment (PressureDoors).</summary>
         PressureDoor = 32,
+        /// <summary>2.22.5 (C0; K2, SPEC-2.22.5 §3.3): opening again a door the crew shut for water or fire, in recovery (Recovery.PublishJobs).</summary>
+        DoorRestore = 33,
     }
 
     /// <summary>The features' one-bot jobs (2.20 latches) as pinned Errand leases (only while &lt;Board claims&gt; is on).</summary>

@@ -40,6 +40,10 @@ namespace CrewWorkPriorities
             BoardJobs.Sources = Jobs;
             // 2.22.3 (C0; K3): the pressure doors' close jobs (Ship layer, ErrandSource.PressureDoor).
             BoardJobs.Sources += PressureDoors.Offer;
+            // 2.22.5 (C0, SPEC-2.22.5 §6): recovery's door-restore jobs (K2, ErrandSource.DoorRestore) and the clue surveys (K4,
+            // ErrandSource.Investigation), after the pressure doors. Each checks its own switch (recoverydoors, survey).
+            BoardJobs.Sources += Recovery.PublishJobs;
+            BoardJobs.Sources += Investigation.Publish;
             Actuator.Monitors = Monitors;
             Actuator.RoundReset = RoundReset;
             // 2.22.2 (K4, SPEC §2.7): what CWP's own objectives are, and the order each shows on the client's crew list.

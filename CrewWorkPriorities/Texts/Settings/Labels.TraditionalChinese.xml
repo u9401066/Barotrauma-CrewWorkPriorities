@@ -168,6 +168,17 @@
   <cwp.setting.incidentfixes.checklist.desc>敵船肅清後照清單做：補洞抽水、治療、補彈藥、換回裝備。</cwp.setting.incidentfixes.checklist.desc>
   <cwp.setting.incidentfixes.salvage>拾回敵船物資</cwp.setting.incidentfixes.salvage>
   <cwp.setting.incidentfixes.salvage.desc>從肅清的敵船拿回武器、彈藥、藥品、潛水衣和值錢的東西。</cwp.setting.incidentfixes.salvage.desc>
+  <cwp.setting.incidentfixes.waterparty>船外增援經工作板</cwp.setting.incidentfixes.waterparty>
+  <cwp.setting.incidentfixes.waterparty.desc>船外（開放水域、殘骸、遺跡）有人被圍或倒下時，經由工作板派武裝增援，與登敵船同一套風險上限。關：舊的增援觸發。</cwp.setting.incidentfixes.waterparty.desc>
+  <cwp.setting.incidentfixes.waterrange>船外敵人範圍（公尺）</cwp.setting.incidentfixes.waterrange>
+  <cwp.setting.incidentfixes.recovery>事故收尾清單</cwp.setting.incidentfixes.recovery>
+  <cwp.setting.incidentfixes.recovery.desc>每個事故結束後列收尾清單（門、巡查、潛水衣…），全部完成才說「回到備戰」。關：不做收尾。</cwp.setting.incidentfixes.recovery.desc>
+  <cwp.setting.incidentfixes.recoverydeadline>收尾期限（秒）</cwp.setting.incidentfixes.recoverydeadline>
+  <cwp.setting.incidentfixes.recoverydoors>收尾重開門</cwp.setting.incidentfixes.recoverydoors>
+  <cwp.setting.incidentfixes.recoverydoors.desc>船員為了擋水或擋火關的門，兩邊都乾、沒火、玩家沒碰過時重新打開。關：不重開。</cwp.setting.incidentfixes.recoverydoors.desc>
+  <cwp.setting.incidentfixes.survey>線索查看經工作板</cwp.setting.incidentfixes.survey>
+  <cwp.setting.incidentfixes.survey.desc>聲響和煙霧線索由工作板派人查看；事故後先巡被打到的房間。關：舊的自己挑人、120 秒忘掉。</cwp.setting.incidentfixes.survey.desc>
+  <cwp.setting.incidentfixes.cluehorizon>線索保留（秒）</cwp.setting.incidentfixes.cluehorizon>
   <cwp.setting.incidentfixes.range>敵船多近算事故（公尺）</cwp.setting.incidentfixes.range>
   <cwp.setting.incidentfixes.silentafter>砲塔停火多久算不能打（秒）</cwp.setting.incidentfixes.silentafter>
   <cwp.setting.incidentfixes.boardhands>登艦隊人數</cwp.setting.incidentfixes.boardhands>
@@ -290,6 +301,11 @@
   <cwp.setting.shipfixes.starvedwhy>缺電原因診斷</cwp.setting.shipfixes.starvedwhy>
   <cwp.setting.shipfixes.starvedwhy.desc>開著但沒電的重要裝置各找一個原因，只印在主控台，不派工作。</cwp.setting.shipfixes.starvedwhy.desc>
   <cwp.setting.shipfixes.brokenlink>電箱、繼電器、電池狀況低於多少算壞（%）</cwp.setting.shipfixes.brokenlink>
+  <cwp.setting.shipfixes.suitdeadline>潛水衣收好期限</cwp.setting.shipfixes.suitdeadline>
+  <cwp.setting.shipfixes.suitdeadline.desc>事故平息後這麼多分鐘內潛水衣都要收好，逾時改放最近有空位的櫃子。關：舊的重試間隔。</cwp.setting.shipfixes.suitdeadline.desc>
+  <cwp.setting.shipfixes.suitminutes>潛水衣收好期限（分鐘）</cwp.setting.shipfixes.suitminutes>
+  <cwp.setting.shipfixes.readydevices>出港列出低狀況裝置</cwp.setting.shipfixes.readydevices>
+  <cwp.setting.shipfixes.readydevices.desc>出港檢查列出狀況低於整修門檻的引擎、壓艙泵、聲納。關：不列。</cwp.setting.shipfixes.readydevices.desc>
   <cwp.setting.stationfixes.suitlead>潛水衣照路程提前</cwp.setting.stationfixes.suitlead>
   <cwp.setting.stationfixes.suitlead.desc>坐著的砲手照走到潛水衣的時間提前穿，不是固定 90 秒。</cwp.setting.stationfixes.suitlead.desc>
   <cwp.setting.stationfixes.gunpost>暫停的砲位不算崗位</cwp.setting.stationfixes.gunpost>

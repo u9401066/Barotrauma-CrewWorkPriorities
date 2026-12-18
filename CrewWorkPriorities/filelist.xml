@@ -60,6 +60,9 @@
   <Text file="%ModDir%/Texts/Lines/Incidents.English.xml" />
   <Text file="%ModDir%/Texts/Lines/Incidents.TraditionalChinese.xml" />
   <Text file="%ModDir%/Texts/Lines/Incidents.SimplifiedChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/Recovery.English.xml" />
+  <Text file="%ModDir%/Texts/Lines/Recovery.TraditionalChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/Recovery.SimplifiedChinese.xml" />
   <Text file="%ModDir%/Texts/Settings/Labels.English.xml" />
   <Text file="%ModDir%/Texts/Settings/Labels.TraditionalChinese.xml" />
   <Text file="%ModDir%/Texts/Settings/Labels.SimplifiedChinese.xml" />

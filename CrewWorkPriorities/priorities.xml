@@ -3157,8 +3157,11 @@
            玩家打開船員關的門：45 秒內不再關；bot 打開的 5 秒後再關（那個 bot 正要從那扇門經過才算它開的，剛關完門停在門邊不算；遠處面板或感應器打開的當作不明，45 秒）。
            淹水區的房間裡還有人時，舊的隔艙關門規則不關那一區的任何一扇門（只是路過一扇門的人不算）；火場關門只讓開有人要經過的門。false＝2.22.2。
          starvedwhy：重要設備開著卻沒電時，寫出一個原因（沒電源、電源停了、過載、斷線、繼電器開著、不明），只診斷、不處理；
-           brokenlink：耐久度百分比在這個值（0–50，預設 0＝只有完全壞掉才算）以下的接線盒、繼電器、電池算壞掉。false＝不寫原因。 -->
-  <ShipFixes ballastsinking="true" ascend="true" ascendat="600" ascendflood="0.5" airalert="true" airneed="true" playersuit="true" playersuitahead="120" outsideedge="true" edgememory="300" evacuate="true" evacmargin="15" pressuredoors="true" doorhorizon="120" starvedwhy="true" brokenlink="0" />
+           brokenlink：耐久度百分比在這個值（0–50，預設 0＝只有完全壞掉才算）以下的接線盒、繼電器、電池算壞掉。false＝不寫原因。
+       2.22.5（cwp_board legacy 時全部關掉）：
+         suitdeadline：事故平息後 suitminutes 分鐘內（1–30，預設 5）潛水衣都要收好，逾時改放最近有空位的櫃子；false＝舊的重試間隔（30 秒 × 2^n，只放原本的櫃子）。
+         readydevices：出港檢查列出狀況低於整修門檻的引擎、壓艙泵、聲納；false＝不列。 -->
+  <ShipFixes ballastsinking="true" ascend="true" ascendat="600" ascendflood="0.5" airalert="true" airneed="true" playersuit="true" playersuitahead="120" outsideedge="true" edgememory="300" evacuate="true" evacmargin="15" pressuredoors="true" doorhorizon="120" starvedwhy="true" brokenlink="0" suitdeadline="true" suitminutes="5" readydevices="true" />
 
   <!-- 母港（2.22.1，母港自主）：停靠在自己的哨站時，沒有倒數在跑，是最便宜的時間；閒著的 bot 把時間拿來補下一趟要用的東西、補哨站、
        收好東西、幫玩家拿材料。工作照價值排（救命的庫存先於船的、先於雜事），做完了說一次就休息，不再四處亂晃。玩家永遠優先。
@@ -3292,8 +3295,15 @@
        fire（2.22.4）：火災成為「事故」：每個已知著火的艙一件，狀態和破洞相同；有同樣的 [CWP 事故] 行、紅字和無線電喊話
          （「X 著火了，現在沒人能去滅（原因）」）；艙裡或隔壁有人時，這句算攸關性命，危機時的無線電上限也擋不住。關掉：沒有火災事故（2.22.3 的行為）。
        危機無線電的「平靜」維持 2.22.3（只看敵船和死信，2.22.4 審查修正）；全船狀態上線時，戰後安靜和潛艇要不要人手只看潛艇上的火
-         和沒寫原因的破洞（壓載艙、交給原版、沒有燃料這些刻意放著的不算；基地房間著火不算）。 -->
-  <IncidentFixes enemyvessel="true" boarding="true" extract="true" turretfirst="true" checklist="true" salvage="false" breach="true" fire="true" range="200" silentafter="45" boardhands="2" salvagehands="2" salvagetime="600" salvageminprice="200" />
+         和沒寫原因的破洞（壓載艙、交給原版、沒有燃料這些刻意放著的不算；基地房間著火不算）。
+       2.22.5（cwp_board legacy 時全部關掉）：
+       waterparty：船外（開放水域、殘骸、遺跡）有人被圍或倒下時，經由工作板派武裝增援（與登敵船同一套風險上限）；waterrange 公尺內（10–100，預設 30）的敵人算圍住；
+         false＝舊的增援觸發（2.22.4）。
+       recovery：每個事故結束後列收尾清單（門、巡查、潛水衣…），全部完成才說「回到備戰」；recoverydeadline 秒（120–3600，預設 600）內沒做完就逾時放棄；
+         false＝不做收尾（戰後清單照 checklist）。
+       recoverydoors：收尾時把船員為了擋水/擋火關的門重新打開（兩邊都乾、沒火、玩家沒碰過）；false＝不重開。
+       survey：聲響/煙霧線索交給工作板派人查看，線索保留 cluehorizon 秒（120–1800，預設 600）；事故後先巡被打到的房間；false＝舊的自己挑人、120 秒忘掉。 -->
+  <IncidentFixes enemyvessel="true" boarding="true" extract="true" turretfirst="true" checklist="true" salvage="false" breach="true" fire="true" waterparty="true" recovery="true" recoverydoors="true" survey="true" range="200" silentafter="45" boardhands="2" salvagehands="2" salvagetime="600" salvageminprice="200" waterrange="30" recoverydeadline="600" cluehorizon="600" />
 
   <!-- 狀態機（2.22.4）：
        shipmode：全船狀態（靠港、航行、警戒、戰鬥、進水、棄船），每秒依訊號走一步，往下降要先安靜 5 秒；無線電的危急、戰後的補彈與做藥

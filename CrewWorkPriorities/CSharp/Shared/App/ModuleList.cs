@@ -44,6 +44,10 @@ namespace CrewWorkPriorities
             ShipMode.Register(),
             BotStates.Register(),
             OldPathMeter.Register(),
+            // 2.22.5 (C0): recovery's checklists and the escort/warden mirrors: their round resets only (the checklists tick in
+            // the phase-4 chain, App/Wiring.cs; the mirrors are stepped by their features' writes).
+            RecoveryBook.Register(),
+            Mirrors.Register(),
 
             // The work: what a bot should be doing, its own wounds, how important each job is.
             TaskSpawner.Register(),

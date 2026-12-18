@@ -28,6 +28,25 @@ namespace CrewWorkPriorities
         Away,
     }
 
+    /// <summary>
+    /// 2.22.5 (C0, ROADMAP §3.9 "BotStates signals from MemberRow", 2.22.4 spec-15): the checks the row's Fitness and Avail
+    /// mask, each kept apart (Down hides Unfit, Ordered hides Reflex), so the crew member's machine can read them from the row.
+    /// </summary>
+    [System.Flags]
+    internal enum MemberBits : byte
+    {
+        /// <summary>None of them (also: not filled, before K3 fills them).</summary>
+        None = 0,
+        /// <summary>Down or dead (Character.IsIncapacitated / IsUnconscious / IsDead).</summary>
+        Down = 1,
+        /// <summary>Unfit for work (Roster.Unfit), whether or not it is also down.</summary>
+        Unfit = 2,
+        /// <summary>Under a player's order (Roster.Ordered).</summary>
+        Ordered = 4,
+        /// <summary>In a reflex (Roster.InReflex), whether or not it is also ordered.</summary>
+        Reflex = 8,
+    }
+
     /// <summary>What a player is observed doing (PlayerWatch); a player is never assigned, only counted.</summary>
     internal enum PlayerDoing
     {
@@ -91,11 +110,15 @@ namespace CrewWorkPriorities
         public readonly int DoingTarget;
         /// <summary>The personality trait's identifier ("fearful", ...); empty for a player or an unknown trait.</summary>
         public readonly string Trait;
+        /// <summary>2.22.5 (C0; K3 fills it in Roster.BotRow): the unmasked Down/Unfit/Ordered/Reflex checks (None for a player).</summary>
+        public readonly MemberBits Bits;
 
         /// <summary>Builds a row.</summary>
         public MemberRow(int id, bool isPlayer, int hullId, float x, float y, MemberFitness fitness, MemberAvail avail, float medical, float weapons,
-            float engineering, float helm, bool hands, bool suited, bool armed, PlayerDoing doing = PlayerDoing.Nothing, int doingTarget = 0, string trait = "")
+            float engineering, float helm, bool hands, bool suited, bool armed, PlayerDoing doing = PlayerDoing.Nothing, int doingTarget = 0, string trait = "",
+            MemberBits bits = MemberBits.None)
         {
+            Bits = bits;
             Id = id;
             IsPlayer = isPlayer;
             HullId = hullId;

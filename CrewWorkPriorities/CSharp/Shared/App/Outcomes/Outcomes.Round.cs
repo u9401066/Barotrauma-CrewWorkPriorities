@@ -110,7 +110,8 @@ namespace CrewWorkPriorities
             return string.Format(CultureInfo.InvariantCulture, "[CWP RESULT] v={0} lc_fail={1} lc_none={2} lost={3} exc={4} perf_max={5:0.0}@{6} audit={7} inv={8}{9}{10}{11}",
                 Ascii(Version()), live.Ran ? live.Fail : -1, live.Ran ? live.None : -1, Audit.LostCount, ModLog.Total, ms, slot, Audit.Notes,
                 InvariantTotal(), Fixes.LegacyRound ? " legacy=1" : "", Fixes.LogTiers.On ? Perf.ResultFields() : "",
-                FrameResultFields() + MachineResultFields() + IncidentResultFields() + OldPathMeter.ResultFields());
+                FrameResultFields() + MachineResultFields() + IncidentResultFields() + OldPathMeter.ResultFields()
+                + WaterResultFields() + RecoveryResultFields() + SurveyResultFields());
         }
 
         /// <summary>CWP's version from the enabled package ("?": not found).</summary>

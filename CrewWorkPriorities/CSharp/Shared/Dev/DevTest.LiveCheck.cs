@@ -104,6 +104,9 @@ namespace CrewWorkPriorities
             Group("狀態機", StateMachineSmoke, none, failed); // 2.22.4 K2: specs, crew machines, lease mirrors, the monotone rule (DevTest.StateMachineSmoke)
             Group("事故", IncidentSmoke, none, failed); // 2.22.4 K3: breach and fire incidents against the hulls (DevTest.IncidentSmoke)
             Group("損管舊路徑", OldPathSmoke, none, failed); // 2.22.4 K4: board grants, the meter, the retired key (DevTest.OldPathSmoke)
+            Group("開放水域", WaterSmoke, none, failed); // 2.22.5 K1: open-water calls through the board, shadow diff, danger (DevTest.WaterSmoke)
+            Group("收尾", RecoverySmoke, none, failed); // 2.22.5 K2: recovery machines, checklists, door restore (DevTest.RecoverySmoke)
+            Group("查看", ClueSmoke, none, failed); // 2.22.5 K4: clue machine, survey jobs, readiness reports (DevTest.ClueSmoke)
         }
 
         /// <summary>

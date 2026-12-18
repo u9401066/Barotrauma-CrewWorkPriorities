@@ -67,7 +67,10 @@ namespace CrewWorkPriorities
                 "2.22.3：提前撤離、關門保乾、缺電原因關（設定選單照開）；" +
                 // 2.22.4 review (paths-6, experience-9): every 2.22.4 switch is a plain switch (off with Fixes.LegacyRound).
                 "2.22.4：分格執行（回到每秒一次的整串）、補丁完整計時、全船狀態、船員狀態機、租約狀態檢查、照命令時問玩家、" +
-                "破洞與火災事故、戰鬥崗位份量、破洞放棄記在失敗記憶關" +
+                "破洞與火災事故、戰鬥崗位份量、破洞放棄記在失敗記憶關；" +
+                // 2.22.5 (C0, SPEC-2.22.5 §8): every 2.22.5 switch is a plain switch (off with Fixes.LegacyRound); the escort
+                // and warden mirrors are <MachineFixes mirrors>, already named off with the 2.22.4 switches' round.
+                "2.22.5：船外增援經工作板、事故收尾清單、收尾重開門、線索查看經工作板、潛水衣收好期限、出港列出低狀況裝置、陪同與看守的狀態鏡像關" +
                 "（下一回合照 priorities.xml）";
         }
 

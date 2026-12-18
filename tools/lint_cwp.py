@@ -447,12 +447,15 @@ for path, name in files:
         b = body(text, m.group(1))
         if b:
             counts['R18'] += len(R18_REFRESH.findall(code_only(b)))
+    # 2.22.5 (C0): an entry may also name a nested class by its own file ("Boarding.Water.Tick" is looked for in
+    # Boarding.Water.cs only), besides <Class>.<Method> in Class.cs or Class.<Part>.cs.
     cls = name.split('.')[0]
-    for method in hot.get(cls, []):
+    nested = name[:-3] if name.endswith('.cs') and name.count('.') > 1 else None
+    for key, method in [(cls, m) for m in hot.get(cls, [])] + [(nested, m) for m in hot.get(nested, [])]:
         b = body(text, method)
         if b is None:
             continue
-        hot_found.add(f'{cls}.{method}')
+        hot_found.add(f'{key}.{method}')
         b = code_only(b)
         params_end = b.find(')')
         arrow = b.find('=>', params_end)
