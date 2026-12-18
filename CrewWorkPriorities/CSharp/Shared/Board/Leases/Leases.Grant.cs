@@ -196,7 +196,6 @@ namespace CrewWorkPriorities
                 Class = offer.Class,
                 Hold = hold,
                 Bot = bot,
-                State = LeaseState.Travelling,
                 GrantedAt = now,
                 LastBeat = now,
                 OwnerBeat = now,
@@ -208,6 +207,8 @@ namespace CrewWorkPriorities
                 Need = need,
                 Drafted = drafted,
             };
+            // 2.22.4 K2: the first state write goes through the mirror's door too (lint R30); the run begins once the id is set.
+            SetState(lease, LeaseState.Travelling, "授予");
             if (hold == LeaseHold.Tether)
             {
                 lease.TetherHull = HullOf(offer.SiteHull);
@@ -244,6 +245,7 @@ namespace CrewWorkPriorities
             lease.Epoch = epochs[offer.Key] = epoch + 1;
             lease.Id = ++lastId;
             Add(lease);
+            MirrorBegin(lease, now);
             if (objective != null) { Executor.Bind(lease, objective); }
             string how = drafted ? "（規則：沒人肯，指派）" : parked != null ? $"（原本在 {parked.Label} → 暫停）" : "";
             if (!handedOver || how.Length > 0) { Journal.Lease(lease, Journal.VerbGranted, lease.Reason + how); }

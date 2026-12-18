@@ -1,6 +1,8 @@
 // contract 2.22.4 C0 (SPEC-2.22.4 §3.3, §4.2). Owner after fan-out: K2 (ShipModeRules.Next; the struct's fields are frozen,
 // append only). C0 adds EnemyFighting and Quiet to the spec's surface: the two after-battle gates (AmmoStock, MedicalCrafting)
 // run while the combat flag still holds, so the mode-based Calm would never let them run (see Quiet). Pure.
+// 2.22.4 K2: Next (priority, settle, docking); the fields appended after EnemyFighting carry the 2.22.3 answers for the
+// shadow comparison ("[CWP 船況] 與舊旗標不一致") and the words of what raised the mode (WithOld).
 namespace CrewWorkPriorities
 {
     /// <summary>One second's signals for the ship's mode (L0), read by App/ShipSignalSource.cs (K2) from the game.</summary>
@@ -29,9 +31,25 @@ namespace CrewWorkPriorities
         /// <summary>C0 addition: an enemy-vessel incident is in Detected..Working (IncidentBook.Calm's own term; Quiet reads it).</summary>
         public readonly bool EnemyFighting;
 
+        /// <summary>2.22.4 K2: the 2.22.3 radio crisis (InCombat, Boarded, or Speech.Unsettled's terms), for the shadow comparison.</summary>
+        public readonly bool OldCrisis;
+        /// <summary>2.22.4 K2: the 2.22.3 HomeScope.NeedsHands answer, for the shadow comparison.</summary>
+        public readonly bool OldNeedsHands;
+        /// <summary>2.22.4 K2: the 2.22.3 after-battle gate (IncidentBook.Calm), for the shadow comparison.</summary>
+        public readonly bool OldQuiet;
+        /// <summary>2.22.4 K2: what holds the highest signal, in words ("敵船交戰中"; "" when nothing), for the journal line.</summary>
+        public readonly string Why;
+
         /// <summary>The signals (the spec's ten, then EnemyFighting).</summary>
         public ShipSignals(bool docked, bool threat, bool engaged, bool flooding, bool abandon, bool deadLetter,
                            bool enemyOpen, bool fireOpen, bool breachOpen, bool recall, bool enemyFighting = false)
+            : this(docked, threat, engaged, flooding, abandon, deadLetter, enemyOpen, fireOpen, breachOpen, recall, enemyFighting, false, false, true, "")
+        {
+        }
+
+        /// <summary>Every field (WithOld's copy).</summary>
+        private ShipSignals(bool docked, bool threat, bool engaged, bool flooding, bool abandon, bool deadLetter, bool enemyOpen,
+            bool fireOpen, bool breachOpen, bool recall, bool enemyFighting, bool oldCrisis, bool oldNeedsHands, bool oldQuiet, string why)
         {
             Docked = docked;
             Threat = threat;
@@ -44,7 +62,16 @@ namespace CrewWorkPriorities
             BreachOpen = breachOpen;
             Recall = recall;
             EnemyFighting = enemyFighting;
+            OldCrisis = oldCrisis;
+            OldNeedsHands = oldNeedsHands;
+            OldQuiet = oldQuiet;
+            Why = why ?? "";
         }
+
+        /// <summary>2.22.4 K2: the same signals with the 2.22.3 answers and the words of what holds the mode.</summary>
+        public ShipSignals WithOld(bool oldCrisis, bool oldNeedsHands, bool oldQuiet, string why) =>
+            new ShipSignals(Docked, Threat, Engaged, Flooding, Abandon, DeadLetter, EnemyOpen, FireOpen, BreachOpen, Recall, EnemyFighting,
+                oldCrisis, oldNeedsHands, oldQuiet, why);
     }
 
     /// <summary>The ship mode's rules (L0, §3.3): the event of a tick and the answers its readers use. Pure.</summary>
@@ -52,10 +79,65 @@ namespace CrewWorkPriorities
     {
         /// <summary>
         /// The event of this tick in mode <paramref name="now"/> (null: none), keeping in <paramref name="quietSince"/> since
-        /// when the current mode's own signal has been false (the settle, Hysteresis.ShipSettle). C0: no event (K2 writes the
-        /// priority Abandon &gt; Flooding &gt; Combat &gt; Alert, DockedIn/Undocked, and the step-down after the settle).
+        /// when the signals have called for a lower mode (NaN: they don't; the caller sets NaN again when the mode changes).
+        /// A higher mode (priority Abandon &gt; Flooding &gt; Combat &gt; Alert &gt; Docked/Cruising) is entered at once;
+        /// docking and undocking at once; a lower one only after the signals have asked for it for Hysteresis.ShipSettle
+        /// seconds (no double hold: InCombat, Boarded and DamageControl.Active already hold by themselves; APPROX A20).
         /// </summary>
-        public static ShipModeEvent? Next(in ShipSignals s, ShipModeState now, ref double quietSince, double t) => null;
+        public static ShipModeEvent? Next(in ShipSignals s, ShipModeState now, ref double quietSince, double t)
+        {
+            var target = Target(s);
+            if (target == now)
+            {
+                quietSince = double.NaN;
+                return null;
+            }
+            int up = Rank(target), at = Rank(now);
+            if (up > at)
+            {
+                quietSince = double.NaN;
+                return Into(target);
+            }
+            if (up == at)
+            {
+                quietSince = double.NaN;
+                return target == ShipModeState.Docked ? ShipModeEvent.DockedIn : ShipModeEvent.Undocked;
+            }
+            if (double.IsNaN(quietSince) || quietSince > t) { quietSince = t; }
+            if (t - quietSince < Hysteresis.ShipSettle) { return null; }
+            if (target == ShipModeState.Docked) { return now == ShipModeState.Alert ? ShipModeEvent.DockedIn : ShipModeEvent.Settled; }
+            return target == ShipModeState.Cruising ? ShipModeEvent.Settled : Into(target);
+        }
+
+        /// <summary>The mode the signals call for now, by priority (Abandon, Flooding, Combat, Alert, Docked, Cruising).</summary>
+        public static ShipModeState Target(in ShipSignals s) =>
+            s.Abandon ? ShipModeState.Abandon
+            : s.Flooding ? ShipModeState.Flooding
+            : s.Engaged ? ShipModeState.Combat
+            : s.Threat ? ShipModeState.Alert
+            : s.Docked ? ShipModeState.Docked
+            : ShipModeState.Cruising;
+
+        /// <summary>A mode's priority (Docked and Cruising share the lowest).</summary>
+        private static int Rank(ShipModeState m) => m switch
+        {
+            ShipModeState.Abandon => 4,
+            ShipModeState.Flooding => 3,
+            ShipModeState.Combat => 2,
+            ShipModeState.Alert => 1,
+            _ => 0,
+        };
+
+        /// <summary>The event that enters a raised mode (Settled for the lowest).</summary>
+        private static ShipModeEvent Into(ShipModeState m) => m switch
+        {
+            ShipModeState.Abandon => ShipModeEvent.AbandonCall,
+            ShipModeState.Flooding => ShipModeEvent.FloodCrisis,
+            ShipModeState.Combat => ShipModeEvent.Engaged,
+            ShipModeState.Alert => ShipModeEvent.ThreatSeen,
+            ShipModeState.Docked => ShipModeEvent.DockedIn,
+            _ => ShipModeEvent.Settled,
+        };
 
         /// <summary>A mode of the crisis: Combat, Flooding or Abandon.</summary>
         private static bool Hard(ShipModeState m) => m == ShipModeState.Combat || m == ShipModeState.Flooding || m == ShipModeState.Abandon;

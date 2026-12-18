@@ -36,4 +36,6 @@
   <cwpline.board.late>[first]我要晚 [n] 秒才到得了，谁比较近？</cwpline.board.late>
   <cwpline.board.left>人手不足！[left]我先放着。[rest]</cwpline.board.left>
   <cwpline.board.stalled>我过不去那边，换人吧。</cwpline.board.stalled>
+  <!-- 2.22.4 (§9, <MachineFixes orderask>): the only hand free is under a player's order; it asks him, the order stays. -->
+  <cwpline.bot.ordered.needed>[player]，[room]的[what]需要人，只有我走得开，但我还在执行你的命令。要我去吗？</cwpline.bot.ordered.needed>
 </infotexts>

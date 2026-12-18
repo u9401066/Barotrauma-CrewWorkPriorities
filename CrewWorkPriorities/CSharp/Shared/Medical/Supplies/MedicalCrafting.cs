@@ -148,7 +148,9 @@ namespace CrewWorkPriorities
         /// </summary>
         private static bool AfterBattle() =>
             Fixes.PostBattleCare.On && IncidentBook.Any(IncidentKind.EnemyVessel, IncidentState.Contained, IncidentState.Recovered, IncidentState.Closed) &&
-            IncidentBook.Calm();
+            // 2.22.4 K2 (§3.3, <MachineFixes shipmode>): the ship mode's Quiet while it is live (no enemy vessel fighting, no
+            // fire, breach or dead letter, not flooding), else IncidentBook.Calm as in 2.22.3.
+            (ShipMode.Live ? ShipMode.Quiet : IncidentBook.Calm());
 
         public static void Update()
         {

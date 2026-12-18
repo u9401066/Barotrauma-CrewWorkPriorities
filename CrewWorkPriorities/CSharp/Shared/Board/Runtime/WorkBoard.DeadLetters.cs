@@ -1,5 +1,6 @@
 // contract 2.22.2 C0 (SPEC-2.22.2-ADDENDUM §7.1). Owner after fan-out: K2 (writes the dead letters; DeadLetterOpen's
-// signature is frozen: IncidentBook.Calm and K3's enemy-vessel signals read it).
+// signature is frozen: IncidentBook.Calm and K3's enemy-vessel signals read it). 2.22.4 K2: a dead letter's line also lets
+// a bot under a player's order ask him (WorkBoard.OrderAsk.cs).
 using Barotrauma;
 using Microsoft.Xna.Framework;
 using System;
@@ -140,6 +141,8 @@ namespace CrewWorkPriorities
                 if (deadSaid.TryGetValue(said, out double at) && now - at < DeadLetterRepeat) { continue; }
                 deadSaid[said] = now;
                 Log.Key(LogArea.Board, $"[CWP {Journal.Board}] 剩 {Math.Max(0f, offer.Clock):0} 秒，沒人能去：{offer.Label}：{reason}", Color.Red);
+                // 2.22.4 K2 (<MachineFixes orderask>): when the only hands are under a player's order, one of them asks him.
+                AskOrdered(offer, now);
             }
             deadGone.Clear();
             foreach (var k in deadLetters.Keys) { if (!deadSeen.Contains(k)) { deadGone.Add(k); } }
@@ -242,6 +245,7 @@ namespace CrewWorkPriorities
             deadSeen.Clear();
             deadGone.Clear();
             DeadCount = DeadLife = DeadShip = DeadWithoutReason = 0;
+            ResetOrderAsk();
         }
     }
 }

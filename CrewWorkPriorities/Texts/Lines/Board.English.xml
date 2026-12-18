@@ -36,4 +36,6 @@
   <cwpline.board.late>I'll be [n] seconds late for [first]. Who's closer?</cwpline.board.late>
   <cwpline.board.left>Short-handed! [left] will have to wait. [rest]</cwpline.board.left>
   <cwpline.board.stalled>I can't get through over there. Someone else take it.</cwpline.board.stalled>
+  <!-- 2.22.4 (§9, <MachineFixes orderask>): the only hand free is under a player's order; it asks him, the order stays. -->
+  <cwpline.bot.ordered.needed>[player], [room] needs someone for [what] and I'm the only one free, but I'm still on your order. Should I go?</cwpline.bot.ordered.needed>
 </infotexts>

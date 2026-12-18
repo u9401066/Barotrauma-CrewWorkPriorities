@@ -1,7 +1,7 @@
 // contract 2.22.0 (base commit); 2.22.4 C0 (SPEC-2.22.4 §3.1, §4.1): state kinds, dwell, preemption and explicit ignores
-// are frozen surface. Owner after fan-out: K2 (Validate rules 1-8 of §3.1; C0 keeps the 2.22.0 checks, read through the
-// kinds, so every existing spec validates as before). Pure: BCL only, no game type, no clock; the instance is immutable once
-// built (R13 checks static state only; a spec is kept in a static readonly field of its feature).
+// are frozen surface. 2.22.4 K2: Validate (rules 1-8 of §3.1) is in MachineSpec.Validate.cs. Pure: BCL only, no game type,
+// no clock; the instance is immutable once built (R13 checks static state only; a spec is kept in a static readonly field
+// of its feature).
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -34,7 +34,7 @@ namespace CrewWorkPriorities
     /// (MachineCatalog, tools/replay machines): a state left without a way out is invariant I2's "stuck half-way" written
     /// into the code.
     /// </summary>
-    internal sealed class MachineSpec<S, E> where S : struct, Enum where E : struct, Enum
+    internal sealed partial class MachineSpec<S, E> where S : struct, Enum where E : struct, Enum
     {
         /// <summary>One state's row.</summary>
         internal readonly struct StateRow
@@ -250,41 +250,6 @@ namespace CrewWorkPriorities
 
         /// <summary>2.22.4: the (state, event) pairs given twice with On (rule 8; the later row won).</summary>
         public IReadOnlyList<(S State, E Ev)> Doubled => doubled;
-
-        /// <summary>
-        /// Checks the spec (2.22.0 rules read through the 2.22.4 kinds; K2 extends this to rules 1-8 of SPEC-2.22.4 §3.1):
-        /// every value of S has a row; a Timed state's timeout is finite and positive and goes to a state with a row; a
-        /// Watched state's horizon is finite and positive; a Held state names its holder; a terminal state has no transition
-        /// out; every state is reachable from the start; from every state that isn't Terminal or Ground a Terminal or Ground
-        /// state can be reached. Null when it holds, else one Traditional Chinese line naming the first problem.
-        /// </summary>
-        public string Validate()
-        {
-            var all = States.ToList();
-            foreach (var s in all)
-            {
-                if (!rows.TryGetValue(s, out var row)) { return $"狀態機「{Name}」：狀態 {s} 沒有列"; }
-                if (row.Kind == StateKind.Terminal || row.Kind == StateKind.Ground) { continue; }
-                if (row.Kind == StateKind.Held)
-                {
-                    if (row.Holder.Length == 0) { return $"狀態機「{Name}」：{Words(s)} 是等候狀態，卻沒寫誰撐著它"; }
-                    continue;
-                }
-                if (float.IsInfinity(row.Timeout) || float.IsNaN(row.Timeout) || row.Timeout <= 0f) { return $"狀態機「{Name}」：{Words(s)} 沒有有限的逾時"; }
-                if (row.Kind == StateKind.Timed && !rows.ContainsKey(row.OnTimeout)) { return $"狀態機「{Name}」：{Words(s)} 逾時後去的 {row.OnTimeout} 沒有列"; }
-            }
-            foreach (var pair in on)
-            {
-                if (rows.TryGetValue(pair.Key.Item1, out var row) && row.Terminal) { return $"狀態機「{Name}」：終止狀態 {Words(pair.Key.Item1)} 還有出去的轉移（{pair.Key.Item2}）"; }
-            }
-            var reached = Reach(new[] { Start }, forward: true);
-            var unreached = all.Where(s => !reached.Contains(s)).ToList();
-            if (unreached.Count > 0) { return $"狀態機「{Name}」：從 {Words(Start)} 走不到 {Words(unreached[0])}"; }
-            var settled = Reach(all.Where(s => rows[s].Terminal || rows[s].Resting), forward: false);
-            var trapped = all.Where(s => !settled.Contains(s)).ToList();
-            if (trapped.Count > 0) { return $"狀態機「{Name}」：{Words(trapped[0])} 走不到任何終止或可停留的狀態"; }
-            return null;
-        }
 
         /// <summary>The states reachable from <paramref name="from"/> (forward) or that can reach it (backward), by transitions and timeouts.</summary>
         private HashSet<S> Reach(IEnumerable<S> from, bool forward)
