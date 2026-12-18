@@ -35,7 +35,7 @@ namespace CrewWorkPriorities
             Check("射擊錐的長度：船內是敵人距離 + 15 公尺；開闊水域的即時命中子彈算到射程（最多 60 公尺），一般子彈算到敵人後方 30 公尺",
                 CloseCombat.ShotReach(600f, true, 50000f, false) == 2100f && CloseCombat.ShotReach(600f, true, 50000f, true) == 6000f &&
                 CloseCombat.ShotReach(600f, true, 1000f, true) == 2100f && CloseCombat.ShotReach(600f, false, 0f, true) == 3600f);
-            Check("砲塔掩護：自己人離射線或落點 2.5 公尺內不開砲（射線旁 1 公尺、目標旁 2 公尺、目標後面 1 公尺都算；旁邊 4 公尺、砲塔後面不算）",
+            Check("砲塔掩護（muzzlefrom 關時的舊閘門）：自己人離射線或落點 2.5 公尺內不開砲（射線旁 1 公尺、目標旁 2 公尺、目標後面 1 公尺都算；旁邊 4 公尺、砲塔後面 4 公尺不算；砲口射線見「砲口射線：砲口後、轉軸旁不算」）",
                 CloseCombat.NearShot(new Vector2(500f, 100f), Vector2.Zero, new Vector2(1000f, 0f), 250f) && CloseCombat.NearShot(new Vector2(1000f, 200f), Vector2.Zero, new Vector2(1000f, 0f), 250f) &&
                 CloseCombat.NearShot(new Vector2(1100f, 0f), Vector2.Zero, new Vector2(1000f, 0f), 250f) && !CloseCombat.NearShot(new Vector2(500f, 400f), Vector2.Zero, new Vector2(1000f, 0f), 250f) &&
                 !CloseCombat.NearShot(new Vector2(-400f, 0f), Vector2.Zero, new Vector2(1000f, 0f), 250f));

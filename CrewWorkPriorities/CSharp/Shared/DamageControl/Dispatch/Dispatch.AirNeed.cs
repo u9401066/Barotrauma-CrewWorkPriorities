@@ -47,7 +47,8 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static global::CrewWorkPriorities.Stage AirRespond(RespondContext c)
         {
-            const string Note = "製氧機壞了或沒電才發需求，缺電原因 2.22.1 才分類；沒人在水壓到來前撤離或關門保乾（2.22.1）";
+            // 2.22.6.1 (power-5): the starved cause comes from the 2.22.3 diagnosis (<ShipFixes starvedwhy>); nobody is sent to the power yet (2.22.8).
+            const string Note = "製氧機壞了或沒電才發需求；沒電時寫缺電診斷的原因，還不派人去處理電源（2.22.8）";
             if (!Fixes.AirNeed.On) { return global::CrewWorkPriorities.Stage.Off("<ShipFixes airneed> 關"); }
             if (!Config.Enabled || !Config.IsAuthority) { return global::CrewWorkPriorities.Stage.Partial(Note, 0); }
             Countdown air = default;
@@ -95,7 +96,7 @@ namespace CrewWorkPriorities
                 }
                 else
                 {
-                    string why = !broken ? "沒電，原因不明（缺電原因 2.22.1 才分類）"
+                    string why = !broken ? StarvedWords(item)
                         : !known ? "壞了但還沒人發現"
                         : DamageControl.WaitsForPumps(item) ? "壞了，可是泡在水裡要先抽水"
                         : "壞了，可是不算關鍵裝置";
@@ -107,6 +108,16 @@ namespace CrewWorkPriorities
                 }
             }
             return global::CrewWorkPriorities.Stage.Partial(Note, raised);
+        }
+
+        /// <summary>
+        /// 2.22.6.1 (power-5): a starved generator in the air need's words, with the diagnosis' cause ("沒電（電源停了）");
+        /// "原因還沒判出" while the diagnosis has none (off, or not settled yet). The cause only, so the journal line is said once.
+        /// </summary>
+        private static string StarvedWords(Item item)
+        {
+            var cause = DamageControl.CauseOf(item);
+            return cause == StarvedCause.None ? "沒電（原因還沒判出）" : $"沒電（{DamageControl.Words(cause)}）";
         }
 
         /// <summary>Raises one Life need on the generator (or the reactor feeding it) and starts damage control.</summary>

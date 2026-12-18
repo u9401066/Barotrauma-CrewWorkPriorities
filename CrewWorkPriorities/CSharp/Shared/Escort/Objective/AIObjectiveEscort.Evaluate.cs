@@ -74,8 +74,11 @@ namespace CrewWorkPriorities
             {
                 started = true;
                 if (character.Inventory != null) { carriedAtOrder.UnionWith(character.Inventory.FindAllItems(recursive: true)); }
+                // 2.22.6.1 H7: the crew's own sortie (Auto: the board's cover, a reinforcement) is said as such, not as an order
+                // (on 12-18 every board cover read 「接到（玩家）的陪同出艙指令」; nobody had given one).
                 Escort.Log(character, charge == null
                     ? "有陪同出艙指令，但找不到下令的人（讀檔時還沒生成？）→ 稍後再找，找不到請重新下令"
+                    : Auto ? $"自行出艙陪同 {charge.Name}（船員自己派的，不是玩家命令；{Escort.RoleName(Role)}）"
                     : $"接到 {charge.Name} 的陪同出艙指令（{Escort.RoleName(Role)}）", charge == null ? Color.Orange : Color.LightGreen);
             }
             if (charge == null || charge.Removed || charge.IsDead)

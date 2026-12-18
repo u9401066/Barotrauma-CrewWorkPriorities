@@ -66,6 +66,7 @@ namespace CrewWorkPriorities
             ops.Clear();
             opCooldowns.Clear();
             opNotes.Clear();
+            ResetPlayerNotes();
             toldNoOp.Clear();
             handoffs.Clear();
             bedPulls.Clear();
@@ -85,18 +86,6 @@ namespace CrewWorkPriorities
             foreach (var op in ops.Values) { if (op.Hands == c && !op.Finished) { return true; } }
             return false;
         }
-
-        /// <summary>Logged per patient only when the reason changes.</summary>
-        internal static void OpNote(Character p, string why)
-        {
-            if (p == null || (opNotes.TryGetValue(p, out var last) && last == why)) { return; }
-            if (opNotes.Count > 128) { opNotes.Clear(); }
-            opNotes[p] = why;
-            Log.Detail(LogArea.Medical, $"[CWP 手術] {p.Name} 不開刀：{why}", Color.LightBlue);
-        }
-
-        /// <summary>The test harness: the last reason logged for not operating on this patient (null: none).</summary>
-        internal static string LastOpNote(Character p) => p != null && opNotes.TryGetValue(p, out var why) ? why : null;
 
         /// <summary>The test harness: forget refusals now.</summary>
         internal static void OperateNow()
@@ -118,7 +107,7 @@ namespace CrewWorkPriorities
                 if (ops.ContainsKey(p) || p.CurrentHull == null || !Candidate(p)) { continue; }
                 if (opCooldowns.TryGetValue(p, out double until) && now < until) { continue; }
                 // Down (where they are decides: PatientGate), or awake and waiting by a bed for surgery (not anyone walking past).
-                bool waiting = JobOf(p) is Job j && j.How == How.Walk && j.Stage == Stage.Waiting && j.Need?.Surgical == true;
+                bool waiting = (JobOf(p) is Job j && j.How == How.Walk && j.Stage == Stage.Waiting && j.Need?.Surgical == true) || PlayerWaits(p);
                 if (!p.IsIncapacitated && !waiting) { continue; }
                 if (TryStart(p, now)) { return; }
             }
@@ -158,10 +147,11 @@ namespace CrewWorkPriorities
             if (WorldState.InCombat) { return "戰鬥中"; }
             float unconscious = MedicalKnowledge.Strongest(p, Unconsciousness);
             if (InZone(p) && MedicalKnowledge.Strongest(p, SafeSurgery) >= 30f) { return null; }
-            if (unconscious >= 0.1f && Settings.InPlace == "unconscious" && BedFor(p, null, out _) == null)
+            bool unmovablePlayer = Fixes.SurgeryPlayerGates.On && Patients.IsPlayerPatient(p); // Hotfix 2.22.6.1 (H1): never moved or laid on the bed: in place
+            if (unconscious >= 0.1f && Settings.InPlace == "unconscious" && (unmovablePlayer || BedFor(p, null, out _) == null))
             {
                 inPlace = true;
-                return unconscious >= 0.5f ? null : $"不在病床旁，昏迷 {unconscious:0.0} 不夠深（要 0.5）";
+                return unconscious >= 0.5f ? null : unmovablePlayer ? $"玩家不搬動，就地開刀要昏迷夠深（{unconscious:0.0}，要 0.5）" : $"不在病床旁，昏迷 {unconscious:0.0} 不夠深（要 0.5）";
             }
             if (InZone(p)) { return "在病床旁，但還沒有 safesurgery"; }
             return unconscious >= 0.1f ? "先送到病床旁（有可用的病床）" : "不在病床旁（清醒的人只在病床旁開刀）";
@@ -262,6 +252,7 @@ namespace CrewWorkPriorities
             manager.AddObjective(op.Objective);
             opStarted++;
             opNotes.Remove(p);
+            playerNotes.Remove(p);
             ForgetNoOperation(p);
             var rules = MedicalKnowledge.SurgeryRules;
             bool kit = Settings.Kit && RescueGate.Reachable(rules.Kit, m);

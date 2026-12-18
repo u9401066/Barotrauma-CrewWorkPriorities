@@ -19,6 +19,8 @@ namespace CrewWorkPriorities
         private const float LedgerTolerance = 1f;
         /// <summary>A ledger older than this (seconds) next to the clocks means the host stopped copying.</summary>
         private const double LedgerStale = 2.0;
+        /// <summary>2.22.6.1 (R1, selfcheck-14): clocks beyond this many seconds (or none) on both sides agree (a far clock, not a running one).</summary>
+        private const float LedgerFar = 600f;
 
         /// <summary>The group "帳本" (read-only; only failures print).</summary>
         private static void LedgerSmoke()
@@ -59,12 +61,16 @@ namespace CrewWorkPriorities
                 }
                 float copied = ShipLedger.TrySoonest(kind, false, out var soonest) ? Math.Max(0f, soonest.Seconds - (float)age) : float.PositiveInfinity;
                 compared.Add(what);
+                // 2.22.6.1 (R1, selfcheck-14): a clock far off (over LedgerFar s, or none) on both sides agrees: across the
+                // sample gap one side may just have crossed into "none" (938 s against ∞ was a false failure).
+                if (Far(copied) && Far(old)) { return; }
                 if (!StockMath.Agrees(copied, old, LedgerTolerance + (float)Math.Abs(age)))
                 {
                     bad.Add($"{what}：帳本 {DamageControl.Seconds(copied)}、時鐘 {DamageControl.Seconds(old)}");
                 }
             }
             bool Wrote(DamageControl.LedgerPart part) => DamageControl.LedgerRan(part) == at;
+            static bool Far(float seconds) => float.IsInfinity(seconds) || float.IsNaN(seconds) || seconds > LedgerFar;
             Compare("過重", StockKind.Buoyancy, Wrote(DamageControl.LedgerPart.Hull), DamageControl.BuoyancyClock, clocksAge);
             Compare("壓壞深度", StockKind.DepthMargin, Wrote(DamageControl.LedgerPart.Hull), DamageControl.CrushClock, clocksAge);
             Compare("電池", StockKind.Battery, Wrote(DamageControl.LedgerPart.Power), DamageControl.PowerClock, clocksAge);

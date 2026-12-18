@@ -9,4 +9,5 @@
   <cwpline.water.ask>[charge]被[n]个敌人围住，请求支援！</cwpline.water.ask>
   <cwpline.water.go>收到，我带武器出去支援[charge]！</cwpline.water.go>
   <cwpline.water.nobody>[player]，船上派不出人去支援你（[why]），先往船上撤！</cwpline.water.nobody>
+  <cwpline.water.why.stay>不出舱的时段（敌船炮塔在射程内）</cwpline.water.why.stay>
 </infotexts>

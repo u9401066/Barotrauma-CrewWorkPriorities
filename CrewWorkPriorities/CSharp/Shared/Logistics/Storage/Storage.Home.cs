@@ -132,6 +132,13 @@ namespace CrewWorkPriorities
             bool spent = NeedsRefill(item, out bool battery);
             int mainLabel = plan.Main == null ? -1 : LabelClass(plan.Main, item, bot, zone, inside: true);
             float Stretch(Box b) => Distance(b.Item.WorldPosition, from) * (1f + 0.1f * BotShare(bot, b.Item));
+            // Hotfix 2.22.6.1 (H9, <CareFixes coldstore>): what needs cold goes only into a refrigerated container (Storage.Cold.cs);
+            // none: no candidate, the bot keeps it (a plain cabinet is where it decays; a pocket or the floor isn't).
+            if (Fixes.ColdStore.On && NeedsCold(item.Prefab))
+            {
+                ColdCandidates(item, bot, place, origin, ignored, result, Stretch);
+                return result;
+            }
 
             if (spent)
             {
@@ -240,6 +247,7 @@ namespace CrewWorkPriorities
             string where = c.Box.Place == HomePlace.Station ? "哨站的" : "";
             return c.Tier switch
             {
+                -1 when IsColdBox(c.Box.Item) => $"{where}冷藏容器（要冷藏）",
                 -1 => $"{where}{(IsRefillerKind(c.Box.Item, true) ? "充電座" : "充氣架")}",
                 0 => $"{where}{KindName(KindOf(item.Prefab))}的主櫃",
                 1 => $"{where}它專用的櫃子",
@@ -254,6 +262,7 @@ namespace CrewWorkPriorities
         /// <summary>Why no cabinet of the place takes the item, in words.</summary>
         private static string NoPlace(Item item, HomePlace place)
         {
+            if (Fixes.ColdStore.On && NeedsCold(item.Prefab)) { return NoColdPlace(place); }
             if (!boxes.Values.Any(b => b.Place == place)) { return $"{HomeScope.PlaceName(place)}沒有櫃子（或現在不算家）"; }
             bool fits = boxes.Values.Any(b => b.Place == place && !b.Mobile && b.Container != null && b.Container.CanBeContained(item) && b.Container.ShouldBeContained(item, out _));
             return fits ? $"{HomeScope.PlaceName(place)}能放它的櫃子都滿了、打不開、在火場或走不到" : $"{HomeScope.PlaceName(place)}沒有櫃子放得下這種東西";

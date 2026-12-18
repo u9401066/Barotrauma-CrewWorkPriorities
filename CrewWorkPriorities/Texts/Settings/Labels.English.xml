@@ -76,6 +76,15 @@
   <cwp.setting.carefixes.evaccarry.desc>A bot dragging a casualty takes them along when evacuating if there is still time at dragging speed.</cwp.setting.carefixes.evaccarry.desc>
   <cwp.setting.carefixes.craftincrisis>Craft missing medicine in a crisis</cwp.setting.carefixes.craftincrisis>
   <cwp.setting.carefixes.craftincrisis.desc>During an incident, if the life-saving medicine is missing but can be made, one bot not on a life or battle station makes that one item. Needs 'Care assigned by the work board'; off, calm crafting also goes back to the old pick.</cwp.setting.carefixes.craftincrisis.desc>
+  <!-- 2.22.6.1 hotfix -->
+  <cwp.setting.carefixes.playergates>Player surgery reaches the gates</cwp.setting.carefixes.playergates>
+  <cwp.setting.carefixes.playergates.desc>With 'operate on players' on, a player lying on a bed or table, or down at home, really gets to the operation's checks; a downed player is operated on where he lies. Why not goes to the console.</cwp.setting.carefixes.playergates.desc>
+  <cwp.setting.carefixes.surgerycall>Surgery call only when it can be kept</cwp.setting.carefixes.surgerycall>
+  <cwp.setting.carefixes.surgerycall.desc>"Lie down, I'll operate" is not said in combat, to a player at 0% life, or when no medic could operate on him now.</cwp.setting.carefixes.surgerycall.desc>
+  <cwp.setting.carefixes.prepsafe>Table prep keeps to its own place</cwp.setting.carefixes.prepsafe>
+  <cwp.setting.carefixes.prepsafe.desc>Operating table prep takes only its own sub's or outpost's tools, never what a player put down or holds, only into cabinets a bot can open; a failed item waits 10 minutes and stays in the bot's pocket instead of the floor.</cwp.setting.carefixes.prepsafe.desc>
+  <cwp.setting.carefixes.coldstore>Cold items into cold storage</cwp.setting.carefixes.coldstore>
+  <cwp.setting.carefixes.coldstore.desc>Things that spoil outside a refrigerated container (gel packs, organs, limbs) are put only into one; with none free the bot keeps them. Cold items spoiling where bots may not move them are named once.</cwp.setting.carefixes.coldstore.desc>
   <cwp.setting.combatfixes.standaside>Non-fighters stand aside</cwp.setting.combatfixes.standaside>
   <cwp.setting.combatfixes.standaside.desc>Non-combat roles do not brawl with an armed boarder while someone shoots at it.</cwp.setting.combatfixes.standaside.desc>
   <cwp.setting.combatfixes.standasideall>Stand aside from every enemy</cwp.setting.combatfixes.standasideall>
@@ -100,6 +109,14 @@
   <cwp.setting.combatfixes.turretlane.desc>A bot gunner's shot is checked again along the barrel at the moment it fires.</cwp.setting.combatfixes.turretlane.desc>
   <cwp.setting.combatfixes.lanerescue>Rescues avoid gun lanes</cwp.setting.combatfixes.lanerescue>
   <cwp.setting.combatfixes.lanerescue.desc>A rescue of someone lying in a gun lane waits and asks the gunner first.</cwp.setting.combatfixes.lanerescue.desc>
+  <cwp.setting.combatfixes.muzzlefrom>Gun lanes start at the muzzle</cwp.setting.combatfixes.muzzlefrom>
+  <cwp.setting.combatfixes.muzzlefrom.desc>A turret lane starts where the round leaves; behind the muzzle only the round's blast counts, nothing behind the pivot. Bot gunners use the same lane. Off: from the pivot (2.22.6).</cwp.setting.combatfixes.muzzlefrom.desc>
+  <cwp.setting.combatfixes.lanewall>Crew behind a wall are not in the lane</cwp.setting.combatfixes.lanewall>
+  <cwp.setting.combatfixes.lanewall.desc>Someone just outside their room's outline but with an intact wall between them and the lane (a welder at a breach) does not hold the shot. Off: outside the outline counts (2.22.6).</cwp.setting.combatfixes.lanewall.desc>
+  <cwp.setting.combatfixes.laneshoo>Tell whoever blocks the gun to move</cwp.setting.combatfixes.laneshoo>
+  <cwp.setting.combatfixes.laneshoo.desc>A bot that holds a turret shot is told at once to get out of the lane and comes back aboard unless it is out there for a reason. Off: only the regular crew check (2.22.6).</cwp.setting.combatfixes.laneshoo.desc>
+  <cwp.setting.combatfixes.combataside>Escorts step aside in a fight</cwp.setting.combatfixes.combataside>
+  <cwp.setting.combatfixes.combataside.desc>An escort fighting next to its charge steps out of the charge's line of fire first, as it does while following. Off: only while following (2.22.6).</cwp.setting.combatfixes.combataside.desc>
   <cwp.setting.damagefixes.realclocks>Real clocks for repairs and doors</cwp.setting.damagefixes.realclocks>
   <cwp.setting.damagefixes.realclocks.desc>Repairs and doors report their real deadline instead of a fake 60 s.</cwp.setting.damagefixes.realclocks.desc>
   <cwp.setting.damagefixes.fireclock>Fire deadline estimate</cwp.setting.damagefixes.fireclock>
@@ -158,6 +175,10 @@
   <cwp.setting.homefixes.summary.desc>One summary line on the console and radio when docking settles.</cwp.setting.homefixes.summary.desc>
   <cwp.setting.homefixes.departure>Pack up before leaving</cwp.setting.homefixes.departure>
   <cwp.setting.homefixes.departure.desc>The departure recall also ends outpost jobs and names what could not be filled.</cwp.setting.homefixes.departure.desc>
+  <cwp.setting.homefixes.playercare>Player patients at the outpost: no hands cap</cwp.setting.homefixes.playercare>
+  <cwp.setting.homefixes.playercare.desc>A player hurt in our outpost is not held back by the outpost hands cap; the sub watch, the tether and the recall still hold.</cwp.setting.homefixes.playercare.desc>
+  <cwp.setting.homefixes.handover>Outpost carries survive a hand-over</cwp.setting.homefixes.handover>
+  <cwp.setting.homefixes.handover.desc>A station carry handed to another bot keeps the new carrier's job (the old one only puts away its own pockets), nothing is set aside for 5 minutes, what a player just put down is not offered, and the sub watch never takes one. Off: 2.22.6.</cwp.setting.homefixes.handover.desc>
   <cwp.setting.homefixes.surplusmargin>Kept above target</cwp.setting.homefixes.surplusmargin>
   <cwp.setting.homefixes.loop>Home work while docked</cwp.setting.homefixes.loop>
   <cwp.setting.homefixes.loop.desc>Docked at home, idle bots take home jobs by value instead of wandering.</cwp.setting.homefixes.loop.desc>
@@ -198,6 +219,10 @@
   <cwp.setting.incidentfixes.recoverydoors.desc>Doors the crew shut against water or fire are opened again once both sides are dry, there is no fire and no player touched them. Off: they stay shut.</cwp.setting.incidentfixes.recoverydoors.desc>
   <cwp.setting.incidentfixes.survey>Clue checks through the board</cwp.setting.incidentfixes.survey>
   <cwp.setting.incidentfixes.survey.desc>Noises and smoke are checked by a crewmate sent by the work board; after an incident the hit rooms are visited first. Off: the old own pick and 120 s memory.</cwp.setting.incidentfixes.survey.desc>
+  <cwp.setting.incidentfixes.boardwater>Boarding cover in the water</cwp.setting.incidentfixes.boardwater>
+  <cwp.setting.incidentfixes.boardwater.desc>A player in the water at the enemy sub keeps the boarding party whatever is in hand, and once the vessel is contained the stay-inside window no longer blocks or recalls his cover. Off: 2.22.6.</cwp.setting.incidentfixes.boardwater.desc>
+  <cwp.setting.incidentfixes.ownsortie>Board-sent cover is not a player order</cwp.setting.incidentfixes.ownsortie>
+  <cwp.setting.incidentfixes.ownsortie.desc>A boarding or extraction lease is paused as a player's order only for a real player order, and a helmsman taken for life-saving work is a forced hand-over. Off: 2.22.6.</cwp.setting.incidentfixes.ownsortie.desc>
   <cwp.setting.incidentfixes.cluehorizon>Clue memory (s)</cwp.setting.incidentfixes.cluehorizon>
   <cwp.setting.incidentfixes.range>Incident range (m)</cwp.setting.incidentfixes.range>
   <cwp.setting.incidentfixes.silentafter>Turret silent after (s)</cwp.setting.incidentfixes.silentafter>
@@ -326,6 +351,12 @@
   <cwp.setting.shipfixes.suitminutes>Suit stow deadline (min)</cwp.setting.shipfixes.suitminutes>
   <cwp.setting.shipfixes.readydevices>List worn devices before leaving</cwp.setting.shipfixes.readydevices>
   <cwp.setting.shipfixes.readydevices.desc>The departure check lists engines, pumps and sonar below the overhaul threshold. Off: not listed.</cwp.setting.shipfixes.readydevices.desc>
+  <cwp.setting.shipfixes.switchrelay>Switched-off relay is no blackout</cwp.setting.shipfixes.switchrelay>
+  <cwp.setting.shipfixes.switchrelay.desc>A load starved behind a relay whose set_state or toggle is wired to a switch, lever or button is "switched off by design": one detail line, not counted as starved and no Power item on the recovery lists. Off: 2.22.6 (relay open, counted).</cwp.setting.shipfixes.switchrelay.desc>
+  <cwp.setting.shipfixes.fuelgens>Don't charge fuel generators</cwp.setting.shipfixes.fuelgens>
+  <cwp.setting.shipfixes.fuelgens.desc>Vanilla's charge batteries leaves out fuel generators (a power source with no recharge in its definition, e.g. the ethanol generator), which it would "charge" again and again. Off: 2.22.6.</cwp.setting.shipfixes.fuelgens.desc>
+  <cwp.setting.shipfixes.refilltag>Only tagged tanks count as refillable</cwp.setting.shipfixes.refilltag>
+  <cwp.setting.shipfixes.refilltag.desc>Safe scrap honours a refilling shelf's own tag condition: only refillable oxygen sources count as refillable, so a spent single-use oxygen cell is an empty. Off: 2.22.6 (everything the shelf takes counts).</cwp.setting.shipfixes.refilltag.desc>
   <cwp.setting.stationfixes.suitlead>Suit up by walking time</cwp.setting.stationfixes.suitlead>
   <cwp.setting.stationfixes.suitlead.desc>A seated gunner puts a suit on in time by the walk to the suit, not a fixed 90 s.</cwp.setting.stationfixes.suitlead.desc>
   <cwp.setting.stationfixes.gunpost>Parked guns aren't posts</cwp.setting.stationfixes.gunpost>

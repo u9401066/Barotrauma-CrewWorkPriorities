@@ -37,7 +37,13 @@ namespace CrewWorkPriorities
         internal static string NotOperable(Character p)
         {
             if (p == null) { return "沒有病人"; }
-            if (Patients.IsPlayerPatient(p)) { return "是玩家（玩家不開刀，只用無線電提醒）"; }
+            if (Patients.IsPlayerPatient(p))
+            {
+                // Hotfix 2.22.6.1 (H1, <CareFixes playergates>): the player <Surgery players> lets the crew operate on passes here
+                // (2.21.2's exception never got this far: this line stopped every player first). Off: 2.22.6, radio only.
+                if (!Fixes.SurgeryPlayerGates.On || !Settings.Players) { return "是玩家（玩家不開刀，只用無線電提醒）"; }
+                return OperablePlayer(p) ? null : "是玩家（要躺上病床、手術台，或已經倒下；不在家、在停滯袋裡或不是船員的不開）";
+            }
             if (Config.IsManagedBot(p)) { return null; }
             if (!Patients.Outsider(p)) { return "不是我方 bot，也不是船員照顧的人"; }
             string kind = Patients.KindName(Patients.KindOf(p));
@@ -64,6 +70,8 @@ namespace CrewWorkPriorities
         private static bool Candidate(Character p)
         {
             if (Config.IsManagedBot(p)) { return true; }
+            // Hotfix 2.22.6.1 (H1, <CareFixes playergates>): a player the crew may operate on (Surgery.Needs.OperablePlayer).
+            if (Fixes.SurgeryPlayerGates.On && OperablePlayer(p)) { return true; }
             if (!Patients.Outsider(p) || !p.IsIncapacitated || !Passengers.TreatedNow(p)) { return false; }
             if (NotOperable(p) is string no)
             {
@@ -71,6 +79,16 @@ namespace CrewWorkPriorities
                 return false;
             }
             return true;
+        }
+
+        /// <summary>
+        /// The live check (hotfix 2.22.6.1, H1): whether the operating pass's own gates let this patient through to the patient
+        /// gate (null: they do), the pass's <see cref="Candidate"/> and <see cref="NotOperable"/>.
+        /// </summary>
+        internal static string PassGateProbe(Character p)
+        {
+            if (!Candidate(p)) { return "Candidate 擋下"; }
+            return NotOperable(p) is string no ? $"NotOperable 擋下（{no}）" : null;
         }
 
         /// <summary>
@@ -83,6 +101,17 @@ namespace CrewWorkPriorities
             if (!Settings.Operate) { return "bot 不開刀（<Surgery operate=\"false\">），要玩家來開"; }
             if (!NtBridge.Present && !Capabilities.Has(Capability.Surgery)) { return "沒有 Neurotrauma（或其他手術模組）"; }
             if (NotOperable(p) is string no) { return no; }
+            return NoSurgeonFor(p);
+        }
+
+        /// <summary>
+        /// <see cref="NoSurgeon"/> without the patient's own gate (hotfix 2.22.6.1, H1: asked for a player before he lies on the
+        /// bed, where <see cref="NotOperable"/> still says "not by a bed"): a plan exists and a medic passes the surgeon's gate.
+        /// </summary>
+        internal static string NoSurgeonFor(Character p)
+        {
+            if (!Settings.Operate) { return "bot 不開刀（<Surgery operate=\"false\">），要玩家來開"; }
+            if (!NtBridge.Present) { return "沒有 Neurotrauma"; }
             if (MedicalKnowledge.SurgeryRules == null) { return "medical.xml 沒有手術規則"; }
             var plan = PlanFor(Findings(p, Examined(p)), MedicalKnowledge.Operations, SettingOn, Settings.Procedures);
             if (plan.Empty) { return plan.Skipped.Count > 0 ? string.Join("；", plan.Skipped) : "沒有 bot 會做的術式"; }

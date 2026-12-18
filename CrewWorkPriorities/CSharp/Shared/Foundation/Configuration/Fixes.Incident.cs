@@ -53,6 +53,19 @@ namespace CrewWorkPriorities
         /// kept cluehorizon seconds; after an incident the upkeep round visits the hit rooms first. Off: 2.22.4 (own pick, 120 s).
         /// </summary>
         public static readonly Switch IncidentSurvey = Add("IncidentFixes", "survey", true, "線索查看經工作板");
+        /// <summary>
+        /// boardwater (2.22.6.1 hotfix H6, FIXPLAN-1218): a player in the water at an enemy vessel keeps its boarding cover
+        /// whatever is in his hands, and the water cover's stay-inside rule honours the boarding exception (the vessel
+        /// Contained or later, StayInside.BoardSortieMayGo): no block, no recall. Off: unarmed in the water is a water cover,
+        /// blocked and recalled while the stay window is open (2.22.6).
+        /// </summary>
+        public static readonly Switch BoardWater = Add("IncidentFixes", "boardwater", true, "敵船旁水中掩護照登艦例外");
+        /// <summary>
+        /// ownsortie (2.22.6.1 H7): a Boarding or Extract lease whose own grant started the bot's sortie (Escort.SendGuard) is
+        /// parked as a player's order only for a player's own order (Escort.HasPlayerOrders), and a helm lease taken by a Life
+        /// job is a forced hand-over. Off: the board's own sortie counts as an order (2.22.6).
+        /// </summary>
+        public static readonly Switch OwnSortie = Add("IncidentFixes", "ownsortie", true, "工作板派的掩護不算玩家命令");
         /// <summary>range (K3): metres from our sub within which an enemy vessel is an incident.</summary>
         public static readonly Number IncidentRange = AddNumber("IncidentFixes", "range", 200f, 50f, 1000f);
         /// <summary>silentafter (K3): seconds after its last launch a turret no longer counts as able to fire (when nobody operates it).</summary>

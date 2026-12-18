@@ -4,6 +4,9 @@
 
 ## Current focus
 
+0. **Hotfix 2.22.6.1** released (tag `v2.22.6.1`, from `dfe0b71`; FIXPLAN-1218 section 1) and merged forward
+   into `dev-2.22` (`merge(2.22.7): carry hotfix 2.22.6.1 forward`): its switches sit beside the 2.22.7 ones in the
+   `cwp_board legacy` line, and table prep's `KeepOnFail` trip now goes through `Executor.Trips`.
 1. **2.22.7 release** on `dev-2.22`: the stock ledger and D8 persistence, logistics jobs onto the board (wave 2) with
    one executor, salvage of wrecks and ruins, Home & Harbor names out of the home code. The packages K2, K1, K4, K3 are
    merged; the review round's findings are fixed or recorded in the settle commit `fix(2.22.7): review fixes, version

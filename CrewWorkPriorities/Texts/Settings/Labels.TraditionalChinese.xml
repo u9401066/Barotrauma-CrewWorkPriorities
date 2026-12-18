@@ -76,6 +76,15 @@
   <cwp.setting.carefixes.evaccarry.desc>撤離時正在拖傷患的人，若拖著也來得及走出去就帶著一起撤。</cwp.setting.carefixes.evaccarry.desc>
   <cwp.setting.carefixes.craftincrisis>急救中做缺的藥</cwp.setting.carefixes.craftincrisis>
   <cwp.setting.carefixes.craftincrisis.desc>事故中如果救命的藥船上沒有、但做得出來，就派一個沒在救命或戰位上的人去做那一樣。需要「救治交給工作板」；關掉時平時做藥也回到舊的挑人。</cwp.setting.carefixes.craftincrisis.desc>
+  <!-- 2.22.6.1 hotfix -->
+  <cwp.setting.carefixes.playergates>玩家開刀過關</cwp.setting.carefixes.playergates>
+  <cwp.setting.carefixes.playergates.desc>開著「替玩家開刀」時，躺上病床或手術台、或在家倒下的玩家真的會進入開刀關卡；倒下的玩家就地開刀。不開刀的原因寫在主控台。</cwp.setting.carefixes.playergates.desc>
+  <cwp.setting.carefixes.surgerycall>開刀提醒看時機</cwp.setting.carefixes.surgerycall>
+  <cwp.setting.carefixes.surgerycall.desc>戰鬥中、玩家生命 0%、或現在沒有醫官能替他開刀時，不說「躺上去，我來開刀」。</cwp.setting.carefixes.surgerycall.desc>
+  <cwp.setting.carefixes.prepsafe>手術台整備守本分</cwp.setting.carefixes.prepsafe>
+  <cwp.setting.carefixes.prepsafe.desc>手術台整備只拿自己那一處（船或哨站）的器械，不拿玩家放的或正在用的，只放進 bot 打得開的櫃子；放不進的等 10 分鐘，東西留在 bot 身上，不丟在地上。</cwp.setting.carefixes.prepsafe.desc>
+  <cwp.setting.carefixes.coldstore>冷藏品進冷藏</cwp.setting.carefixes.coldstore>
+  <cwp.setting.carefixes.coldstore.desc>在冷藏容器外會壞的東西（凝膠冰袋、器官、斷肢）只收進冷藏容器；沒有空位就留在 bot 身上。bot 不能搬、正在壞的冷藏品寫一行提醒。</cwp.setting.carefixes.coldstore.desc>
   <cwp.setting.combatfixes.standaside>非戰鬥職務退開</cwp.setting.combatfixes.standaside>
   <cwp.setting.combatfixes.standaside.desc>非戰鬥職務在有人開槍打登艦敵人時，不上去肉搏。</cwp.setting.combatfixes.standaside.desc>
   <cwp.setting.combatfixes.standasideall>對所有敵人都退開</cwp.setting.combatfixes.standasideall>
@@ -100,6 +109,14 @@
   <cwp.setting.combatfixes.turretlane.desc>bot 砲手開砲的那一刻再沿砲管檢查一次射線。</cwp.setting.combatfixes.turretlane.desc>
   <cwp.setting.combatfixes.lanerescue>救人避開砲口</cwp.setting.combatfixes.lanerescue>
   <cwp.setting.combatfixes.lanerescue.desc>要救躺在射線上的人時，先等並用無線電問砲手。</cwp.setting.combatfixes.lanerescue.desc>
+  <cwp.setting.combatfixes.muzzlefrom>射線從砲口起算</cwp.setting.combatfixes.muzzlefrom>
+  <cwp.setting.combatfixes.muzzlefrom.desc>砲塔的射線從砲彈離開的地方算起；砲口後方只算砲彈的爆炸範圍，轉軸後面都不算。bot 砲手也用同一條射線。關：從轉軸起算（2.22.6）。</cwp.setting.combatfixes.muzzlefrom.desc>
+  <cwp.setting.combatfixes.lanewall>牆後的人不算在射線上</cwp.setting.combatfixes.lanewall>
+  <cwp.setting.combatfixes.lanewall.desc>人剛超出房間範圍、但和射線之間有完整的牆（在破口焊補的人），不擋砲。關：超出房間範圍就算（2.22.6）。</cwp.setting.combatfixes.lanewall.desc>
+  <cwp.setting.combatfixes.laneshoo>叫擋砲口的人讓開</cwp.setting.combatfixes.laneshoo>
+  <cwp.setting.combatfixes.laneshoo.desc>擋住砲擊的 bot 馬上被叫離射線，沒有出艙理由的就回船內。關：只靠平常的船員檢查（2.22.6）。</cwp.setting.combatfixes.laneshoo.desc>
+  <cwp.setting.combatfixes.combataside>護衛交戰中讓開射線</cwp.setting.combatfixes.combataside>
+  <cwp.setting.combatfixes.combataside.desc>護衛在陪同對象旁邊交戰時，也先讓開對象的射線，和跟隨時一樣。關：只有跟隨時讓開（2.22.6）。</cwp.setting.combatfixes.combataside.desc>
   <cwp.setting.damagefixes.realclocks>修理／關門用真時鐘</cwp.setting.damagefixes.realclocks>
   <cwp.setting.damagefixes.realclocks.desc>修理和關門回報真實的時鐘，不再用假的 60 秒。</cwp.setting.damagefixes.realclocks.desc>
   <cwp.setting.damagefixes.fireclock>火的代理時鐘</cwp.setting.damagefixes.fireclock>
@@ -158,6 +175,10 @@
   <cwp.setting.homefixes.summary.desc>停靠穩定後在主控台和無線電說一行摘要。</cwp.setting.homefixes.summary.desc>
   <cwp.setting.homefixes.departure>離港前收工回船</cwp.setting.homefixes.departure>
   <cwp.setting.homefixes.departure.desc>出港召回時收掉哨站的工作，並列出補不到的東西。</cwp.setting.homefixes.departure.desc>
+  <cwp.setting.homefixes.playercare>哨站玩家傷患不受人手上限</cwp.setting.homefixes.playercare>
+  <cwp.setting.homefixes.playercare.desc>在我方哨站受傷的玩家不受哨站人手上限限制；留船值班、看守和召回照舊。</cwp.setting.homefixes.playercare.desc>
+  <cwp.setting.homefixes.handover>哨站搬運換手不砍新的人</cwp.setting.homefixes.handover>
+  <cwp.setting.homefixes.handover.desc>哨站搬運換手給別人時，舊的人只收好自己身上的，不再把新的人剛接的工作砍掉；換手不擱置 5 分鐘，玩家剛放的東西不派，留船值班的人不接。關：照 2.22.6。</cwp.setting.homefixes.handover.desc>
   <cwp.setting.homefixes.surplusmargin>超過目標量多留幾個</cwp.setting.homefixes.surplusmargin>
   <cwp.setting.homefixes.loop>停靠時照價值做家裡的事</cwp.setting.homefixes.loop>
   <cwp.setting.homefixes.loop.desc>停靠在家時，閒著的 bot 照價值做家裡的事，不四處亂晃。</cwp.setting.homefixes.loop.desc>
@@ -198,6 +219,10 @@
   <cwp.setting.incidentfixes.recoverydoors.desc>船員為了擋水或擋火關的門，兩邊都乾、沒火、玩家沒碰過時重新打開。關：不重開。</cwp.setting.incidentfixes.recoverydoors.desc>
   <cwp.setting.incidentfixes.survey>線索查看經工作板</cwp.setting.incidentfixes.survey>
   <cwp.setting.incidentfixes.survey.desc>聲響和煙霧線索由工作板派人查看；事故後先巡被打到的房間。關：舊的自己挑人、120 秒忘掉。</cwp.setting.incidentfixes.survey.desc>
+  <cwp.setting.incidentfixes.boardwater>敵船旁水中掩護照登艦例外</cwp.setting.incidentfixes.boardwater>
+  <cwp.setting.incidentfixes.boardwater.desc>玩家在敵船旁的水裡，不論手上拿什麼都保留登艦掩護；敵船壓制後，不出艙的時段不再擋下或叫回他的掩護。關：2.22.6。</cwp.setting.incidentfixes.boardwater.desc>
+  <cwp.setting.incidentfixes.ownsortie>工作板派的掩護不算玩家命令</cwp.setting.incidentfixes.ownsortie>
+  <cwp.setting.incidentfixes.ownsortie.desc>登艦或拖出的租約只有真的玩家命令才暫停；掌舵的人被救命工作調走算不得已換手。關：2.22.6。</cwp.setting.incidentfixes.ownsortie.desc>
   <cwp.setting.incidentfixes.cluehorizon>線索保留（秒）</cwp.setting.incidentfixes.cluehorizon>
   <cwp.setting.incidentfixes.range>敵船多近算事故（公尺）</cwp.setting.incidentfixes.range>
   <cwp.setting.incidentfixes.silentafter>砲塔停火多久算不能打（秒）</cwp.setting.incidentfixes.silentafter>
@@ -326,6 +351,12 @@
   <cwp.setting.shipfixes.suitminutes>潛水衣收好期限（分鐘）</cwp.setting.shipfixes.suitminutes>
   <cwp.setting.shipfixes.readydevices>出港列出低狀況裝置</cwp.setting.shipfixes.readydevices>
   <cwp.setting.shipfixes.readydevices.desc>出港檢查列出狀況低於整修門檻的引擎、壓艙泵、聲納。關：不列。</cwp.setting.shipfixes.readydevices.desc>
+  <cwp.setting.shipfixes.switchrelay>開關關著的繼電器不算缺電</cwp.setting.shipfixes.switchrelay>
+  <cwp.setting.shipfixes.switchrelay.desc>負載缺電、擋在路上的繼電器的 set_state／toggle 直接接著開關、拉桿或按鈕時，原因是「開關關著（設計）」：只寫一行說明，不算缺電，事故收尾清單不列「電力」。關：照 2.22.6 算「繼電器開著」。</cwp.setting.shipfixes.switchrelay.desc>
+  <cwp.setting.shipfixes.fuelgens>不給燃料發電機充電</cwp.setting.shipfixes.fuelgens>
+  <cwp.setting.shipfixes.fuelgens.desc>原版「給電池充電」不把燃料發電機（定義裡不能充電的電源，例如酒精發電機）當電池一直去充。關：照 2.22.6。</cwp.setting.shipfixes.fuelgens.desc>
+  <cwp.setting.shipfixes.refilltag>只有標成可充的才算可充</cwp.setting.shipfixes.refilltag>
+  <cwp.setting.shipfixes.refilltag.desc>安全拆解照充氣架自己的標籤條件：只有標成可充的氧氣瓶算可充，用完的一次性氧氣電池是空罐。關：照 2.22.6（架子收的都算可充）。</cwp.setting.shipfixes.refilltag.desc>
   <cwp.setting.stationfixes.suitlead>潛水衣照路程提前</cwp.setting.stationfixes.suitlead>
   <cwp.setting.stationfixes.suitlead.desc>坐著的砲手照走到潛水衣的時間提前穿，不是固定 90 秒。</cwp.setting.stationfixes.suitlead.desc>
   <cwp.setting.stationfixes.gunpost>暫停的砲位不算崗位</cwp.setting.stationfixes.gunpost>

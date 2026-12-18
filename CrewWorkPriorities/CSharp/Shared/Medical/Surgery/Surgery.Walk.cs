@@ -75,6 +75,12 @@ namespace CrewWorkPriorities
                 if (speaker == null) { continue; }
                 // 2.22.2 (K1, §20.3, switch nobedcall): only where a bed is a sensible next step for him.
                 if (Fixes.NoBedCall.On && Untimely(p, now)) { Speech.CountUntimely(); continue; }
+                // Hotfix 2.22.6.1 (H1, 8M-10, <CareFixes surgerycall>): "I'll operate" only when it can be kept now.
+                if (need.Surgical && Settings.Players && Fixes.SurgeryCallTiming.On && CallTooEarly(p) is string early)
+                {
+                    Note(p, $"先不叫玩家去開刀：{early}");
+                    continue;
+                }
                 string reason = need.Surgical ? need.Why : $"{need.Why}";
                 string ask = need.Surgical && Settings.Players ? "躺上去，我來開刀" : "躺上去或站在床邊兩公尺內，比較安全";
                 if (Speech.Say(speaker, Talk.Help, Topic.Medic, $"{p.DisplayName}，你{reason}，到{Room(bed.Hull)}的病床旁邊{ask}。",
@@ -83,6 +89,18 @@ namespace CrewWorkPriorities
                     Log.Detail(LogArea.Medical, $"[CWP 病床] {p.Name} 不送病床：是玩家（已用無線電提醒：{reason}）", Color.LightBlue);
                 }
             }
+        }
+
+        /// <summary>
+        /// Hotfix 2.22.6.1 (H1, 8M-10, &lt;CareFixes surgerycall&gt;): why "lie on the bed, I'll operate" would be a promise not kept
+        /// now (null: say it): a fight (the operating pass refuses in combat), a player at 0 % life (he can't walk there; 12-18:
+        /// told at life 0 %), or no medic of ours who passes the surgeon's gate for him.
+        /// </summary>
+        internal static string CallTooEarly(Character p)
+        {
+            if (WorldState.Holds(Cond.Combat)) { return "戰鬥中"; }
+            if (AIObjectiveRescueAll.GetVitalityFactor(p) <= 0f) { return "生命 0%，動不了"; }
+            return NoSurgeonFor(p) is string none ? $"現在沒人能開（{none}）" : null;
         }
 
         /// <summary>How long after an attacker's hit an instruction to walk to a bed is out of place (2.22.2 §20.3).</summary>

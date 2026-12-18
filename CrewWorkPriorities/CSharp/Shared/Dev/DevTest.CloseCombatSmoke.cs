@@ -23,6 +23,7 @@ namespace CrewWorkPriorities
             CrewRolesCheck();
             Team2Check();
             CoordBindingCheck();
+            MuzzleLaneCheck();
         }
 
         /// <summary>S-CC 2: every rule of the reason table has a text, a word of its own and an audit counter.</summary>

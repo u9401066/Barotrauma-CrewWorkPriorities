@@ -37,6 +37,7 @@ namespace CrewWorkPriorities
             var onVessel = new List<string>();
             Boarding.Water.OnVessel(onVessel);
             Check("開放水域：沒有替在敵船上的人發船外支援", onVessel.Count == 0, string.Join("、", onVessel));
+            BoardWaterCheck();
         }
 
         /// <summary>§9: the water lines exist in every language shipped, filled without a bracket left.</summary>

@@ -54,7 +54,10 @@ namespace CrewWorkPriorities
                 End(lease, LeaseEnd.Unfit, "倒下了", silent: false, EndCause.Unfit, Audit.Mechanism.Sweep);
                 return;
             }
-            bool ordered = Roster.Ordered(manager);
+            // 2.22.6.1 H7 (<IncidentFixes ownsortie>): the board's own cover sortie is not a player's order. A Boarding or
+            // Extract grant starts the bot's sortie (Escort.SendGuard: an Auto escort, which Escort.HasActiveOrders counts), so on
+            // 12-18 such a lease was parked 「玩家命令」 a second after its grant and the board drew the next bot (7 in 3 s).
+            bool ordered = Fixes.OwnSortie.On && OwnSortie(lease.Kind) ? Roster.PlayerOrdered(manager) : Roster.Ordered(manager);
             bool reflex = Roster.InReflex(bot);
             var spec = Executor.Spec(lease.Kind);
             // 2.21.1 (WP9): vanilla's events on the objective (armed again), whether it is selected now, and what ended it by itself.
@@ -92,6 +95,23 @@ namespace CrewWorkPriorities
                 ParkNow(lease, ParkCause.Absent, $"沒在做（在做 {Doing(manager)}）", null, now);
             }
             if (lease.Live && lease.State == LeaseState.Travelling) { Watchdog(lease, bot, manager, now); }
+        }
+
+        /// <summary>2.22.6.1 H7: the kinds whose grant starts the holder's escort sortie (Boarding, its water cover too, and Extract).</summary>
+        internal static bool OwnSortie(WorkKind kind) => kind == WorkKind.Boarding || kind == WorkKind.Extract;
+
+        /// <summary>
+        /// 2.22.6.1 H7 review: the bot holds a live Boarding or Extract lease (any state), so the escort sortie it runs is the
+        /// board's own (RosterClaims wires Roster.Ordered to count only a player's order for such a holder).
+        /// </summary>
+        internal static bool HoldsOwnSortie(Character bot)
+        {
+            if (bot == null || !byBot.TryGetValue(bot, out var list)) { return false; }
+            foreach (var l in list)
+            {
+                if (l.Live && OwnSortie(l.Kind)) { return true; }
+            }
+            return false;
         }
 
         /// <summary>A parked lease's second: its cause's way back (and the holder still free for it), or its expiry.</summary>
@@ -152,7 +172,15 @@ namespace CrewWorkPriorities
         {
             if ((lease.Hold == LeaseHold.Exclusive || lease.Hold == LeaseHold.Reserve) && CurrentOf(lease.Bot, lease) != null) { return false; }
             if (lease.Hold == LeaseHold.Tether && TetherOf(lease.Bot) != null) { return false; }
-            try { return Roster.WhyNot(lease.Bot, lease.Need) == null; }
+            var need = lease.Need;
+            // 2.22.6.1 H7 (ownsortie): the sortie the lease's own grant started is no order: only a player's own order keeps it
+            // parked (the free test's order check counts every escort sortie, Escort.HasActiveOrders).
+            if (Fixes.OwnSortie.On && OwnSortie(lease.Kind))
+            {
+                if ((lease.Bot?.AIController as HumanAIController)?.ObjectiveManager is AIObjectiveManager manager && Roster.PlayerOrdered(manager)) { return false; }
+                need = new FreeNeed(need.Kind, need.Class, need.BusyAbove, need.Site, need.Flags | FreeFlags.AllowOrdered, need.Claims);
+            }
+            try { return Roster.WhyNot(lease.Bot, need) == null; }
             catch (Exception e) { WorkBoard.Strike(lease.Kind, e); return false; }
         }
 

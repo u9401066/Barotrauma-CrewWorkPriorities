@@ -85,6 +85,12 @@ namespace CrewWorkPriorities
             Write(LogAreas.Of(text), Infer(text, color), text, color);
         }
 
+        /// <summary>
+        /// 2.22.6.1 (R1, selfcheck-15): a line of the round's closing report ([CWP 回合], [CWP RESULT]): like <see cref="Line"/>,
+        /// but never held back by the 20 lines a second (the round's end prints the live check and the report in one second).
+        /// </summary>
+        public static void Report(string text, Color? color = null) => Write(LogAreas.Of(text), Infer(text, color), text, color, metered: false);
+
         /// <summary>A trace line ([CWP 追蹤]): printed only while cwp_trace is on.</summary>
         public static void Trace(string text, Color? color = null) => Write(LogArea.Report, LogLevel.Trace, text, color);
 
@@ -101,9 +107,10 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Logs the line to the file (every level) and prints it when its level and area say so and the budget allows:
-        /// no identical line in the last 30 s, at most 20 lines this second. logtiers off: every line prints, as on the base.
+        /// no identical line in the last 30 s, at most 20 lines this second (not for <paramref name="metered"/> false: the
+        /// round's report). logtiers off: every line prints, as on the base.
         /// </summary>
-        private static void Write(LogArea area, LogLevel level, string text, Color? color)
+        private static void Write(LogArea area, LogLevel level, string text, Color? color, bool metered = true)
         {
             if (string.IsNullOrEmpty(text)) { return; }
             if (writing)
@@ -120,7 +127,7 @@ namespace CrewWorkPriorities
                 double now = Timing.TotalTime;
                 if (Repeated(text, now)) { LogConsole.CountRepeat(); return; }
                 // 2.22.2 review (foundation-6): a problem always prints; it still uses up the second's budget.
-                if (Over(now) && level != LogLevel.Problem) { LogConsole.CountOver(); return; }
+                if (metered && Over(now) && level != LogLevel.Problem) { LogConsole.CountOver(); return; }
                 Print(text, color);
                 LogConsole.CountPrinted(level);
             }

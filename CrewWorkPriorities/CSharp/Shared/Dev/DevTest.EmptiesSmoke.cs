@@ -48,6 +48,7 @@ namespace CrewWorkPriorities
             var safe = SafeListSmoke();
             SafeAtHomeSmoke(safe);
             StationTanksSmoke();
+            RefillTagSmoke();
         }
 
         /// <summary>The prefabs "safe" scraps at 0 %, listed in full, and what in the loaded content contradicts any of them.</summary>
@@ -102,29 +103,6 @@ namespace CrewWorkPriorities
             var refilled = RefilledByLoaded(list);
             Check("安全拆解：名單上沒有一種是這回合有容器會充回來的", refilled.Count == 0, Few(refilled));
             return list;
-        }
-
-        /// <summary>Containers loaded this round (one of each kind) whose effects raise a contained item's condition, and which listed prefab they take.</summary>
-        private static List<string> RefilledByLoaded(HashSet<ItemPrefab> list)
-        {
-            var found = new List<string>();
-            if (list.Count == 0) { return found; }
-            var seen = new HashSet<ItemPrefab>();
-            foreach (var item in Item.ItemList)
-            {
-                if (item.Removed || !seen.Add(item.Prefab)) { continue; }
-                foreach (var ic in item.GetComponents<ItemContainer>())
-                {
-                    var related = (ic.ContainableItems ?? new List<RelatedItem>()).Concat(ic.AllSubContainableItems ?? new List<RelatedItem>()).ToList();
-                    bool Raises(StatusEffect e) => e.HasTargetType(StatusEffect.TargetType.Contained) && e.IncreasesItemCondition();
-                    bool whole = ic.statusEffectLists?.Values.Any(l => l.Any(Raises)) == true;
-                    foreach (var p in list)
-                    {
-                        if (related.Any(r => r.MatchesItem(p) && (whole || r.StatusEffects.Any(Raises)))) { found.Add($"{p.Name.Value} ← {item.Prefab.Name.Value}（{item.Prefab.Identifier}）"); }
-                    }
-                }
-            }
-            return found;
         }
 
         /// <summary>The things at home the routine would scrap now, in words (no check: which items pass is the code's own rule).</summary>

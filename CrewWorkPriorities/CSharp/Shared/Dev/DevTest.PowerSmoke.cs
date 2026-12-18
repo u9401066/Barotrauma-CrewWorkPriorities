@@ -27,6 +27,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void PowerSmoke()
         {
+            FuelGeneratorChargeSmoke();
             if (!Fixes.StarvedWhy.On || !DamageControl.StarvedFresh) { return; }
             double now = Timing.TotalTime;
             var missing = new List<string>();
@@ -74,6 +75,34 @@ namespace CrewWorkPriorities
             Check("電力：原因和直接讀到的電網一致", wrong.Count == 0, PowerSmokeList(wrong));
         }
 
+        /// <summary>
+        /// 2.22.6.1 (power-6) "電力：不給燃料發電機充電": with &lt;ShipFixes fuelgens&gt; on, no bot's vanilla "charge batteries"
+        /// targets a power container that holds fuel and charges at most 1 kW (read from the live component, not the
+        /// definition the guard reads). No bot charging anything: nothing to check.
+        /// </summary>
+        private static void FuelGeneratorChargeSmoke()
+        {
+            if (!Fixes.FuelGens.On) { return; }
+            var wrong = new List<string>();
+            int targets = 0;
+            foreach (var bot in Roster.Bots)
+            {
+                if (bot?.AIController is not HumanAIController ai) { continue; }
+                foreach (var objective in ai.ObjectiveManager.Objectives)
+                {
+                    if (objective is not AIObjectiveChargeBatteries charge) { continue; }
+                    foreach (var target in charge.Targets)
+                    {
+                        if (target?.Item == null || target.Item.Removed) { continue; }
+                        targets++;
+                        if (target.MaxRechargeSpeed <= 1f && target.Item.GetComponent<ItemContainer>() != null) { wrong.Add($"{bot.Name} → {PowerSmokeName(target.Item)}"); }
+                    }
+                }
+            }
+            if (targets == 0) { return; }
+            Check($"電力：不給燃料發電機充電（{targets} 個充電目標）", wrong.Count == 0, PowerSmokeList(wrong));
+        }
+
         /// <summary>The item's first powered component that makes it an important load (null: not one).</summary>
         private static Powered PowerSmokeLoad(Item item)
         {
@@ -97,6 +126,8 @@ namespace CrewWorkPriorities
                 case StarvedCause.Overload:
                     return grid != null && grid.Load > grid.Power ? null : grid == null ? "沒有電網" : $"負載 {grid.Load:0} 不大於供電 {grid.Power:0} kW";
                 case StarvedCause.SourceDown:
+                    // 2.22.6.1 (power-3): a named fuel generator really gives nothing (its own charge, read directly).
+                    if (blocker?.GetComponent<PowerContainer>() is PowerContainer generator && generator.Charge >= PowerSmokeDown) { return $"{blocker.Name} 還有 {generator.Charge:0} 電"; }
                     return grid == null || grid.Power < PowerSmokeDown ? null : $"電網還有 {grid.Power:0} kW";
                 case StarvedCause.NoSource:
                     if (grid == null) { return null; }
@@ -114,6 +145,7 @@ namespace CrewWorkPriorities
                         blocker.GetComponent<PowerTransfer>() is PowerTransfer transfer && !transfer.CanTransfer;
                     return broken ? null : $"{blocker.Name} 狀態 {blocker.ConditionPercentage:0}%，也沒跳脫";
                 case StarvedCause.RelayOpen:
+                case StarvedCause.SwitchedOff:
                     return blocker?.GetComponent<RelayComponent>() is RelayComponent relay && !relay.IsOn ? null
                         : blocker == null ? "沒有指出哪一個繼電器" : $"{blocker.Name} 不是開著的繼電器";
                 default:

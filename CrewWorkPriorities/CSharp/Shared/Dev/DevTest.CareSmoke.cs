@@ -29,6 +29,8 @@ namespace CrewWorkPriorities
             Sweep("救治：同一個病人沒有兩個照顧者超過 5 秒（R-03）", Patients.TwoCaregivers(), Patients.CaregiversWatched, "件救治租約");
             CareLines();
             CprRunnerSmoke();
+            // Hotfix 2.22.6.1 (H1, H2, H3, H9): DevTest.HotfixCare.cs.
+            HotfixCareSmoke();
         }
 
         /// <summary>2.21.1 (7a): the warden's hand-over lines exist in every language shipped, filled without a bracket left.</summary>

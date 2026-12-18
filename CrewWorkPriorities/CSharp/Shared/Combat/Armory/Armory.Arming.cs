@@ -24,7 +24,8 @@ namespace CrewWorkPriorities
                 if (arm == null || manager == null) { continue; }
                 if (Escort.HasActiveOrders(manager))
                 {
-                    shortfalls[c] = "執行玩家指令中，不自動配發";
+                    // 2.22.6.1 H7: the crew's own sortie is named as such (12-18 S11439: 「執行玩家指令中」 with no order given).
+                    shortfalls[c] = Escort.HasPlayerOrders(manager) ? "執行玩家指令中，不自動配發" : "自行出艙陪同中（船員自己派的），由護衛自己帶裝備，不自動配發";
                     continue;
                 }
                 bots.Add((c, arm, manager));

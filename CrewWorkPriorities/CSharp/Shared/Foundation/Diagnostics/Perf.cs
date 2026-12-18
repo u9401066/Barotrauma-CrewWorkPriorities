@@ -123,10 +123,10 @@ namespace CrewWorkPriorities
 
         /// <summary>The priority patch's time.</summary>
         internal static readonly Slot Priorities = Of("優先度計算（補丁）");
-        /// <summary>The trace's time.</summary>
-        internal static readonly Slot Trace = Of("工作追蹤紀錄");
-        /// <summary>The incident log's time.</summary>
-        internal static readonly Slot IncidentLog = Of("事件紀錄");
+        /// <summary>The trace's time (2.22.6.1, R1 selfcheck-16: a diagnostic slot, cwp_trace's tool, never perf_max).</summary>
+        internal static readonly Slot Trace = Diagnostic("工作追蹤紀錄");
+        /// <summary>The incident log's time (runs only with cwp_trace; 2.22.6.1, R1 selfcheck-16: diagnostic, never perf_max).</summary>
+        internal static readonly Slot IncidentLog = Diagnostic("事件紀錄");
 
         /// <summary>A part of a feature's time (inside one of the other slots).</summary>
         internal static Slot Part(string name)

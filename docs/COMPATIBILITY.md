@@ -20,11 +20,11 @@ CWP stops loading the console shows `Package Error: Crew Work Priorities: Compil
 ```mermaid
 flowchart LR
     subgraph V["Barotrauma (vanilla)"]
-        VM["87 game methods"]
+        VM["88 game methods"]
         VC["Items, afflictions,<br/>orders, submarines"]
     end
     subgraph C["CWP (server or single player)"]
-        CP["89 Harmony patches<br/>(tools/patchlist.txt)"]
+        CP["90 Harmony patches<br/>(tools/patchlist.txt)"]
         CR["Reading by function:<br/>ItemCatalog, Weapons, medical.xml"]
         CI["Integrations adapters:<br/>Integrations/(mod)/integration.xml,<br/>one switch each"]
         CC["Compatibility report:<br/>[CWP 相容], cwp_compat"]
@@ -57,7 +57,7 @@ flowchart LR
   what they hold and where they are, exits by doors and openings. `cwp_catalog` writes how every item was classified;
   `<Weapon>` in `priorities.xml` fixes a misrecognised weapon. Every area in detail, with what isn't automatic:
   [MOD-ITEMS](MOD-ITEMS.md).
-- **Behaviour only, in isolated patches.** 89 Harmony patches on 87 game methods (2.22.6, `tools/patchlist.txt`; the game client 90), all bot behaviour (objective priorities and
+- **Behaviour only, in isolated patches.** 90 Harmony patches on 88 game methods (2.22.6.1, `tools/patchlist.txt`; the game client 91), all bot behaviour (objective priorities and
   validity, combat, rescue, steering, storage). A feature's error is caught and logged without stopping the others;
   a game method that no longer exists only disables that one patch.
 - **Server-side.** All of it runs where the bots are simulated (the server, or single player). Client-only mods
@@ -122,7 +122,8 @@ thing written into a save is the item tag `cwpcombatgear` on combat armour a bot
 
 ### 2.22.2: fewer patches, skipped originals, adapters, settings.xml
 
-- **89 patches on 87 methods** (124 → 98 in the 2.22.2 work; 98 → 89 in 2.22.6: the 13 CWP patches on
+- **90 patches on 88 methods** (2.22.6.1 added `AIObjectiveChargeBatteries.IsValidTarget`, `<ShipFixes fuelgens>`;
+  124 → 98 in the 2.22.2 work; 98 → 89 in 2.22.6: the 13 CWP patches on
   `AIObjectiveRescue` merged to one per method, the 4 on `Item.ApplyTreatment` to 2, module 醫療補丁): M1 deleted the 2.21.3 `AIObjectiveCombat` patches
   (`Attack`, `Act`, `Engage`, `GetPriority`), M2 the far fire (`<FarFire>`, the `Turret.CrewAIOperate` `AIRange` raise),
   M3 left one weapon-choice postfix and one turret-policy prefix (`Gunnery.TurretPolicyPrefix`), M4 merged same-method

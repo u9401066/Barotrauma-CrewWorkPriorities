@@ -9,4 +9,5 @@
   <cwpline.water.ask>[charge] is surrounded by [n] hostiles, we need backup!</cwpline.water.ask>
   <cwpline.water.go>On it, heading out armed to back up [charge]!</cwpline.water.go>
   <cwpline.water.nobody>[player], nobody aboard can come out to you ([why]). Fall back to the sub!</cwpline.water.nobody>
+  <cwpline.water.why.stay>the stay-inside window: enemy turrets in range</cwpline.water.why.stay>
 </infotexts>

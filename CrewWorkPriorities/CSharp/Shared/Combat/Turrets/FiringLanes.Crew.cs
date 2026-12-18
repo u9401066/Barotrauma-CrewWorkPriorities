@@ -33,7 +33,8 @@ namespace CrewWorkPriorities
             if (!Config.IsAuthority || !Config.Enabled || !Fixes.MuzzleLanes.On || bot == null || !Config.IsManagedBot(bot) || bot.IsIncapacitated) { return; }
             if (Active().Count == 0 || !Exposed(bot)) { return; }
             var lane = LaneHolding(bot);
-            if (lane == null) { return; }
+            // 2.22.6.1 H5 (lanewall): out of its room's rectangle but behind an intact wall from the lane: not out there.
+            if (lane == null || !Exposed(bot, lane.Nearest(bot.WorldPosition))) { return; }
             double now = Timing.TotalTime;
             if (!laneNoted.TryGetValue(bot, out double noted) || now - noted >= SayAgain)
             {

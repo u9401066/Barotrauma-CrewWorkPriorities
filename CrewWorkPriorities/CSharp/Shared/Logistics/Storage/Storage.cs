@@ -141,6 +141,7 @@ namespace CrewWorkPriorities
             handedBack.Clear();
             ResetHarbor();
             ResetRoom();
+            ResetCold();
         }
     }
 }

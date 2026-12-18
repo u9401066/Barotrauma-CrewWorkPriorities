@@ -89,6 +89,13 @@ shipped; the owner tests in play.
 
 ## Doing
 
+- [ ] **2.22.6.1** (2026-12-18, `hotfix/2.22.6.1` from `dfe0b71` = `v2.22.6` code + governance) Hotfix from the 12-18
+  games, three packages merged: player surgery runs, table prep keeps to its place, cold storage, player patients at the
+  outpost, station carry hand-over (A/C); muzzle lanes, boarding cover in the water, the board's own sortie, escort
+  aside (B); power diagnosis, fuel generators, refill tags, self-check false positives and the round report (C).
+  15 switches (false = 2.22.6), all in the `cwp_board legacy` off-list. Patches 89 → 90 (server). Version, changelogs
+  and docs committed (`chore(2.22.6.1)`). Static checks only (hook, staged). Next: release gate
+  `--range v2.22.6..HEAD`, tag `v2.22.6.1`, merge forward into `dev-2.22`.
 - [ ] **2.22.7: logistics wave 2, the stock ledger, salvage, Home & Harbor names out of the home code.** Built on
   `dev-2.22` from `v2.22.6`.
   - Stock ledger: every shortage becomes work in time (target, reorder point), turret ammo per turret, "advise to buy"

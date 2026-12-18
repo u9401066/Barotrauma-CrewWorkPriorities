@@ -34,6 +34,12 @@ namespace CrewWorkPriorities
         public string Failure;
         public Item FailedOn;
         /// <summary>
+        /// Hotfix 2.22.6.1 (H2, &lt;CareFixes prepsafe&gt;, set by TablePrep): a failed trip keeps the item in the bot's pocket
+        /// (tidying puts it away on the bot's own side) instead of dropping it wherever the bot stands (12-18: the surgical
+        /// kit lay on the station's medbay floor for the rest of the stay).
+        /// </summary>
+        public bool KeepOnFail;
+        /// <summary>
         /// 2.22.2 deep review 3 (WreckSalvage): the item is on another vessel. The walk there and the walk back are vanilla
         /// GoTos allowed outside (vanilla's GetItem abandons in the water and ContainItem's walk never goes outside), and an
         /// item on a dead non-crew body may be taken (vanilla's GetItem searches bodies).
@@ -75,6 +81,7 @@ namespace CrewWorkPriorities
             // 2.22.2 deep review 4: a salvage trip that fails off our subs keeps the item (as an aborted or stalled trip does);
             // dropped there it would sink or stay behind. The bot is called home with it.
             if (Away && !WorldState.IsCrewSub(character.Submarine)) { return; }
+            if (KeepOnFail) { return; }
             if (!Item.Removed && Item.IsOwnedBy(character)) { Item.Drop(character); }
         }
 

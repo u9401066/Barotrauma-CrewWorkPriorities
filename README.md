@@ -263,7 +263,7 @@ for mod authors, and how to find out why an item isn't used (`cwp_meditems`, `cw
 
 ## How it works
 
-CWP is a C# plugin that LuaCs compiles when the game starts. It patches 87 vanilla methods (89 patches since 2.22.6; 98 in 2.22.2, 124 before; the game client also patches the pause menu, 90) with
+CWP is a C# plugin that LuaCs compiles when the game starts. It patches 88 vanilla methods (90 patches since 2.22.6.1, 89 in 2.22.6; 98 in 2.22.2, 124 before; the game client also patches the pause menu, 91) with
 [Harmony](https://harmony.pardeike.net/). Whenever vanilla ranks a bot's jobs again, each feature gets a turn:
 
 ```text
@@ -305,6 +305,8 @@ Details: [ARCHITECTURE](docs/ARCHITECTURE.md).
   2.22.4 adds four (效能, 狀態機, 事故, 損管舊路徑), and check-all checks every state machine (`MACHINES`).
   2.22.5 adds three (開放水域, 收尾, 查看) and one line to 狀態機 (the escort and warden mirrors).
   2.22.6 adds 出艙救援 and extends 醫藥 ((a)-(j)) and 撤離.
+  2.22.6.1 adds checks for player surgery, table prep, cold storage, outpost patients and carries, muzzle lanes,
+  boarding cover, power and refillable tanks to existing groups.
   2.22.7 adds four (物流, 執行器, 雜務, 拾回).
   2.21.3 ran once on a test server; 2.21.0, 2.21.3 and 2.22.0 to 2.22.7 have **not** been run in a played round, and
   2.22.0 to 2.22.7 only through the offline checks.
