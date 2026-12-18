@@ -18,7 +18,8 @@ names the 15 new switches too). **Players are counted but never assigned. Your o
 every commit passed the pre-commit hook (staged): XML, the A4 and A8 greps, lint on the changed files (ratchets not up),
 the settings keys and labels (761 keys in three languages, no orphans), the machine checker, the server build against
 game 1.15.40.0 and LuaCs 1.0.125, inspect, the binding check (276 types, 1474 members, none missing) and the patches (90
-on the server, all found). The game-client build and `check-all.ps1` were not run.
+on the server, all found). The release gate (`--range v2.22.6..HEAD`) also built the game client (309 types, 1567
+members, none missing; 91 patches found) and linted the whole source (no findings). `check-all.ps1` was not run.
 
 ### What you notice
 - **Player surgery actually runs** (`<CareFixes playergates>`). Three older gates rejected every player before the 2.21.2
