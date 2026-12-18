@@ -65,15 +65,29 @@ namespace CrewWorkPriorities
         internal static AIObjectiveEscort AutoOf(Character bot) =>
             sorties.Count > 0 && bot != null && sorties.TryGetValue(bot, out var s) && !s.Objective.Abandon ? s.Objective : null;
 
-        /// <summary>Hands sent out to this party so far (the test harness reads it).</summary>
-        internal static int SentTo(Character charge) => sorties.Values.Count(s => s.Charge == charge);
+        /// <summary>Scratch: the sorties walked by the update (it may remove some).</summary>
+        private static readonly List<Sortie> sortieWalk = new List<Sortie>();
+        /// <summary>Scratch: a party's hostiles, nearest the charge first (the send loop).</summary>
+        private static readonly List<Character> partyFoes = new List<Character>();
 
+        /// <summary>Hands sent out to this party so far (the test harness reads it).</summary>
+        internal static int SentTo(Character charge)
+        {
+            int n = 0;
+            foreach (var s in sorties.Values) { if (s.Charge == charge) { n++; } }
+            return n;
+        }
+
+        /// <summary>Round start: the sorties, the needs, the send timers, the shadow (2.22.5).</summary>
         private static void ResetReinforce()
         {
             sorties.Clear();
             lastNeed.Clear();
             nextSend.Clear();
             noneNoted.Clear();
+            sortieWalk.Clear();
+            partyFoes.Clear();
+            ResetShadow();
         }
 
         /// <summary>
@@ -89,9 +103,15 @@ namespace CrewWorkPriorities
             return null;
         }
 
+        /// <summary>
+        /// Twice a second: the sorties' lifecycle; then (2.22.5 W2) the old rule's shadow while the board's water offers are
+        /// live (Boarding.Water.Live), else 2.22.4's send loop (its LINQ as reused lists, same order).
+        /// </summary>
         private static void UpdateReinforce(double now)
         {
-            foreach (var s in sorties.Values.ToList())
+            sortieWalk.Clear();
+            sortieWalk.AddRange(sorties.Values);
+            foreach (var s in sortieWalk)
             {
                 // 2.22.2: a boarding or extraction sortie lives and ends with its board lease. 2.22.2 review (combat-6): one
                 // whose lease is gone without its end reaching it (the kind's switch turned off mid-round: the lease's end
@@ -132,22 +152,23 @@ namespace CrewWorkPriorities
                 s.Objective.Abandon = true;
                 CrewWorkPriorities.Log.Line($"[CWP 增援] {s.Bot.Name} 結束增援：{end}", Color.LightGreen);
             }
+            sortieWalk.Clear();
             var mainSub = Submarine.MainSub;
             if (!Settings.Reinforce || Settings.Reinforcements <= 0 || mainSub == null) { return; }
-            foreach (var charge in Parties())
+            // 2.22.5 (W2): the board's water offers send the hands (Boarding.Water); the old rule is a counted shadow.
+            if (Boarding.Water.Live)
             {
-                var team = TeamOf(charge);
-                var group = team.Select(e => e.character).Append(charge).ToList();
-                var foes = Character.CharacterList.Where(c => c.Enabled && !c.IsIncapacitated && HomeScope.HostileHere(c) &&
-                    group.Any(g => Vector2.DistanceSquared(g.WorldPosition, c.WorldPosition) < PartyRange * PartyRange))
-                    .OrderBy(c => Vector2.DistanceSquared(c.WorldPosition, charge.WorldPosition)).ToList();
-                int fighters = team.Count(e => e.Role == EscortRole.Guard && e.HasRounds && !Casualty.IsWounded(e.character)) + (charge.IsIncapacitated ? 0 : 1);
-                int matesDown = MatesOf(charge).Count(c => c.IsIncapacitated);
-                string why = HelpRule(charge.IsIncapacitated, matesDown, foes.Count, fighters);
+                ShadowHelp(now);
+                return;
+            }
+            PartiesInto(parties);
+            foreach (var charge in parties)
+            {
+                string why = ReadParty(charge, partyFoes, out int foeCount, out var escortOut);
                 if (why == null) { continue; }
                 lastNeed[charge] = now;
-                var caller = team.FirstOrDefault()?.character ?? (charge.IsIncapacitated ? null : charge);
-                foreach (var foe in foes.Take(3)) { FieldsOfFire.RequestCover(foe, caller ?? charge, "船外的人被圍"); }
+                var caller = escortOut ?? (charge.IsIncapacitated ? null : charge);
+                for (int i = 0; i < partyFoes.Count && i < 3; i++) { FieldsOfFire.RequestCover(partyFoes[i], caller ?? charge, "船外的人被圍"); }
                 if (SentTo(charge) >= Settings.Reinforcements || (nextSend.TryGetValue(charge, out double next) && now < next)) { continue; }
                 nextSend[charge] = now + SendInterval;
                 // 2.22.0.2 (lanerescue): the one in trouble lies in a turret's lane whose shots nothing holds: wait, ask the gunner.
@@ -171,21 +192,23 @@ namespace CrewWorkPriorities
                     continue;
                 }
                 var sortie = StartSortie(bot, ai.ObjectiveManager, charge, GuardOption, board: false, now);
-                var objective = sortie.Objective;
+                NoteSend(now);
                 // Present while the escort is alive in its list: a guard fights through vanilla's own combat objective (added
                 // beside the escort, not under it), so "the escort is current" would end a sortie in the middle of the fight.
                 ClaimSortie(sortie, ai.ObjectiveManager);
                 float meters = Vector2.Distance(bot.WorldPosition, charge.WorldPosition) / 100f;
                 CrewWorkPriorities.Log.Line($"[CWP 增援] {charge.Name} {why} → 派 {bot.Name} 帶武器出艙（{meters:0} 公尺，武器 {bot.GetSkillLevel(Tags.WeaponsSkill):0}）", Color.Orange);
+                // 2.22.5 (SPEC-2.22.5 §5 K1 task 4): the lines from Lines (water.ask, water.go), as the board's water path says them.
                 if (caller != null && caller.IsBot)
                 {
-                    Speech.Say(caller, Talk.Alert, Topic.Escort, charge.IsIncapacitated
-                        ? $"{charge.DisplayName} 倒下了，敵人還有 {foes.Count} 隻，請求增援！我先把人往船上拖！"
-                        : $"敵人 {foes.Count} 隻，擋不住，請求增援！{charge.DisplayName}，往船上撤！", $"cwpreinforceask{charge.ID}", null, Speech.LifeWarning, 30f, crew: true);
+                    Speech.Say(caller, Talk.Alert, Topic.Escort, Lines.Get("water.ask", "[charge]被[n]個敵人圍住，請求支援！", ("charge", charge.DisplayName), ("n", foeCount.ToString())),
+                        $"cwpreinforceask{charge.ID}", null, Speech.LifeWarning, 30f, crew: true);
                 }
-                Speech.Say(bot, Talk.Report, Topic.Escort, $"收到，我帶武器出去支援 {charge.DisplayName}！", $"cwpreinforce{bot.ID}", 30f, fresh: true);
+                Speech.Say(bot, Talk.Report, Topic.Escort, Lines.Get("water.go", "收到，我帶武器出去支援[charge]！", ("charge", charge.DisplayName)), $"cwpreinforce{bot.ID}", 30f, fresh: true);
                 FiringLanes.Announce(bot, charge);
             }
+            partyFoes.Clear();
+            parties.Clear();
         }
 
         /// <summary>A reinforcement sortie as an Errand lease of its bot (the roster sees it busy; the lease's lapse ends it).</summary>
@@ -306,37 +329,6 @@ namespace CrewWorkPriorities
         /// <summary>The board sortie of <paramref name="bot"/> (null: none), for the board kinds' presence and the live check.</summary>
         internal static AIObjectiveEscort BoardSortieOf(Character bot) =>
             bot != null && sorties.TryGetValue(bot, out var s) && s.Board && !s.Objective.Abandon ? s.Objective : null;
-
-        /// <summary>Whoever is out there with escorts, and anyone of ours down in the water near the sub.</summary>
-        private static List<Character> Parties()
-        {
-            var list = Charges();
-            // 2.22.2: a charge whose only escorts out are board sorties is the board's, as on the base (no party without them).
-            if (sorties.Count > 0) { list.RemoveAll(OnlyBoard); }
-            // 2.22.2: a board sortie's charge (a player on the enemy vessel) is the board's, not a party for the reinforcement rule.
-            foreach (var s in sorties.Values) { if (!s.Board && !list.Contains(s.Charge)) { list.Add(s.Charge); } }
-            foreach (var c in Character.CharacterList)
-            {
-                if (c.Removed || c.IsDead || !c.IsHuman || !Sides.IsCrew(c) || !c.IsIncapacitated || list.Contains(c)) { continue; }
-                if (c.Submarine == null && (c.CurrentHull ?? c.AnimController?.CurrentHull) == null && !WorldState.Unplaced(c)) { list.Add(c); }
-            }
-            list.RemoveAll(c => c.Removed || c.IsDead || !IsAway(c) || DistanceToCrewSub(c.WorldPosition) > Settings.ReinforceRange);
-            return list;
-        }
-
-        private static float DistanceToCrewSub(Vector2 position)
-        {
-            float best = float.MaxValue;
-            foreach (var hull in Hull.HullList)
-            {
-                if (hull.Removed || !HomeScope.IsHome(hull.Submarine)) { continue; }
-                var rect = hull.WorldRect;
-                float x = MathHelper.Clamp(position.X, rect.X, rect.X + rect.Width);
-                float y = MathHelper.Clamp(position.Y, rect.Y - rect.Height, rect.Y);
-                best = Math.Min(best, Vector2.Distance(position, new Vector2(x, y)));
-            }
-            return best;
-        }
 
         /// <summary>
         /// The best hand to send: aboard, able, without orders or a job that can't wait, with a suit to be had; never the
