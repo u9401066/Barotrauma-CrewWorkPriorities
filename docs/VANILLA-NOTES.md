@@ -308,7 +308,9 @@ flowchart TD
   2.22.0.2 labels it as the crew's own sortie and holds it while the charge lies in an unguarded turret lane. 2.22.6.1
   (`<IncidentFixes ownsortie>`): the board's sweep parks a boarding or extract lease only on a real player order
   (`Escort.HasPlayerOrders`, which leaves the auto escort out); on 12-18 the old test parked the board's own cover as
-  「玩家命令」 and pulled seven bots in 3 s.
+  「玩家命令」 and pulled seven bots in 3 s. The same switch wires the roster's `Roster.Ordered` to `HasPlayerOrders` for
+  the holder of a live boarding or extract lease (`Leases.HoldsOwnSortie`), so its row stays assignable and it still bids
+  on its own key; the sweep alone left the next solve handing the cover on as 「沒出價」.
 - **Waypoint IDs at runtime are not the file's.** On K-01 Nautilus (workshop 2777383405) runtime waypoint IDs were the
   `.sub` file's ID + 57 (matched through the gunnery-room nodes), so `#1262→#1263` in a log is file 1319→1320: an outside
   chain 0.1–0.4 m under the 25° shell plating, right under the lower-left pulse laser. Read a sub's file with this offset

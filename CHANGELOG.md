@@ -62,7 +62,10 @@ members, none missing; 91 patches found) and linted the whole source (no finding
 - **The board's own cover is not a player order** (`<IncidentFixes ownsortie>`). Boarding and extract leases park only
   on a real player order (the board's own escort is not one), so seven bots are no longer pulled in 3 s; a helmsman
   taken by a life job is a hand-over the ship needed, not 「一分鐘內沒理由換手」. The escort's line says
-  「自行出艙陪同 X（船員自己派的，不是玩家命令）」 (log only).
+  「自行出艙陪同 X（船員自己派的，不是玩家命令）」 (log only). The holder of a live boarding or extract lease is not
+  counted as under orders anywhere the board asks (its roster row, its bid on its own key, the bots' machine), so the next
+  solve keeps the cover with it instead of handing it to the next bot as 「沒出價」; a bot sent out by anything else, or
+  whose lease has ended, still counts as under orders.
 - **Power diagnosis.** A load behind a relay that a switch, lever or button controls is 「開關關著（設計）」, not starved,
   and stays off the round's starved line and the recovery checklist (`<ShipFixes switchrelay>`). Bots no longer
   "charge" fuel generators such as the ethanol generator (`<ShipFixes fuelgens>`). A starved load behind an empty fuel
@@ -90,7 +93,8 @@ members, none missing; 91 patches found) and linted the whole source (no finding
 - Turrets: `[CWP 砲口] … 在砲口前/後 x 公尺 …（本回合擋下玩家 N 次扳機、bot M 次）`, `[CWP 砲口] <bot> 擋住 <gun>（… 在開砲）→
   叫他讓開、改走射線外的路`, `[CWP 友傷] <user> @ <turret>：<who> 在射線或落點上（砲口前 x 公尺）→ 不開砲`.
 - Escort: `[CWP 陪同] X：交戰中讓開 Y 的射線（combataside）` (at most every 10 s), `[CWP 陪同] X：自行出艙陪同 Y（船員自己派的…）`;
-  no 「登艦掩護：X 暫停｜玩家命令」 when nobody gave an order, no 不出艙 block at a contained vessel, fewer 「換手太快」.
+  no 「登艦掩護：X 暫停｜玩家命令」 when nobody gave an order and no 「→ Y｜…｜原本 X：沒出價」 hand-over of a boarding or
+  extract cover right after its sortie starts, no 不出艙 block at a contained vessel, fewer 「換手太快」.
 - Power: `[CWP 電力] … 沒電：電源沒電：發電機沒燃料（…）`, `[CWP 電力] X（room）沒電：開關關著（設計）（…），不算缺電`.
 - Round end: the round report and `[CWP RESULT]` are on the console again (they were cut by the 20 lines a second budget).
 - `cwp_board check` (about 60 s in and at round end, only failures print) has new checks: 手術（玩家）, 手術台整備, 哨站

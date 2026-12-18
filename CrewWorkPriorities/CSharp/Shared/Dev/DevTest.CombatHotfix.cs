@@ -54,7 +54,10 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// H7 (ownsortie): a live Boarding or Extract lease whose holder runs only the board's own cover sortie (an Auto escort
-        /// out, no player order) is not parked as 玩家命令 for more than 5 s. Silent when no such lease exists.
+        /// out, no player order) is not parked as 玩家命令 for more than 5 s; and (H7 review) the holder is not "ordered" where
+        /// the clearing asks: Roster.Ordered is false for it, its roster row (when this second's rows have it) is not
+        /// MemberAvail.Ordered, and Roster.WhyNot with its lease's need does not say 玩家命令, so it still bids on its own key.
+        /// Silent when no such lease exists.
         /// </summary>
         private static void OwnSortieCheck()
         {
@@ -73,6 +76,14 @@ namespace CrewWorkPriorities
                 {
                     wrong.Add($"{bot.Name}（{lease.Label}，停了 {now - lease.ParkedAt:0} 秒）");
                 }
+                // H7 review: the sweep alone let the next solve hand the key over (the holder's row dropped as Ordered, its bid
+                // refused 玩家命令). Only 玩家命令 counts here: a holder may be refused for its own reasons (down, a tether…).
+                if (Roster.Ordered(manager)) { wrong.Add($"{bot.Name}（{lease.Label}，名冊仍算玩家命令）"); }
+                foreach (var row in now - Roster.RefreshedAt < 1.5 ? Roster.Rows : System.Array.Empty<MemberRow>())
+                {
+                    if (row.Id == bot.ID && !row.IsPlayer && row.Avail == MemberAvail.Ordered) { wrong.Add($"{bot.Name}（{lease.Label}，名冊列不可派）"); }
+                }
+                if (Roster.WhyNot(bot, lease.Need) == "玩家命令") { wrong.Add($"{bot.Name}（{lease.Label}，對自己的鍵出不了價：玩家命令）"); }
             }
             if (looked == 0) { return; }
             Check("工作板自己派的掩護不算玩家命令", wrong.Count == 0, string.Join("、", wrong));

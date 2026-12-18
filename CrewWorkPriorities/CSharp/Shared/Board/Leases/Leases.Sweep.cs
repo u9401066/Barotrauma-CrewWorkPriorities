@@ -100,6 +100,20 @@ namespace CrewWorkPriorities
         /// <summary>2.22.6.1 H7: the kinds whose grant starts the holder's escort sortie (Boarding, its water cover too, and Extract).</summary>
         internal static bool OwnSortie(WorkKind kind) => kind == WorkKind.Boarding || kind == WorkKind.Extract;
 
+        /// <summary>
+        /// 2.22.6.1 H7 review: the bot holds a live Boarding or Extract lease (any state), so the escort sortie it runs is the
+        /// board's own (RosterClaims wires Roster.Ordered to count only a player's order for such a holder).
+        /// </summary>
+        internal static bool HoldsOwnSortie(Character bot)
+        {
+            if (bot == null || !byBot.TryGetValue(bot, out var list)) { return false; }
+            foreach (var l in list)
+            {
+                if (l.Live && OwnSortie(l.Kind)) { return true; }
+            }
+            return false;
+        }
+
         /// <summary>A parked lease's second: its cause's way back (and the holder still free for it), or its expiry.</summary>
         private static void SweepParked(BoardLease lease, KindSpec spec, AIObjectiveManager manager, bool ordered, bool reflex, double now)
         {

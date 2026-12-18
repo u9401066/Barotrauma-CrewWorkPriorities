@@ -371,7 +371,7 @@ flowchart TD
 | 哨站（`<HomeFixes playercare handover>`） | 玩家不再出現「先不做哨站的照顧傷患：哨站已經有 N 人在做」；`[CWP 交班] …：A → B｜原因：…｜原本 A：<原因>`，接著 `[CWP 哨站] A：… 放進 n/m（Relieved：交給 B），B 接著搬`，之後 B 有自己的「放進 N/M」。 |
 | 砲塔射線（`<CombatFixes muzzlefrom lanewall laneshoo>`） | `[CWP 砲口]`、`[CWP 友傷]` 寫「砲口前／砲口後 x 公尺」；「本回合擋下玩家 N 次扳機」算按幾次；`[CWP 砲口] <bot> 擋住 <砲>（… 在開砲）→ 叫他讓開…`。轉軸後面、船殼裡的人不會擋砲。 |
 | 護衛讓開（`<CombatFixes combataside>`） | `[CWP 陪同] X：交戰中讓開 Y 的射線（combataside）` 最多每 10 秒一行。 |
-| 登艦（`<IncidentFixes boardwater ownsortie>`） | 已壓制的敵船旁，玩家不再被「不出艙」擋或叫回；沒人下命令時沒有「登艦掩護：X 暫停｜玩家命令」；`[CWP 陪同] X：自行出艙陪同 Y（船員自己派的…）`；「換手太快」變少。 |
+| 登艦（`<IncidentFixes boardwater ownsortie>`） | 已壓制的敵船旁，玩家不再被「不出艙」擋或叫回；沒人下命令時沒有「登艦掩護：X 暫停｜玩家命令」，出艙一開始也沒有「→ Y｜…｜原本 X：沒出價」換手；`[CWP 陪同] X：自行出艙陪同 Y（船員自己派的…）`；「換手太快」變少。 |
 | 電力和氣瓶（`<ShipFixes switchrelay fuelgens refilltag>`） | `[CWP 電力] … 發電機沒燃料（…）`、`[CWP 電力] X（房間）沒電：開關關著（設計）（…），不算缺電`；沒有 bot 去「充」酒精發電機；用完的一次性氧氣電池在船上回收。 |
 
 `cwp_board check` 在原有的組裡多了：手術（玩家）、手術台整備、哨站（玩家傷患）、冷藏（兩項）、砲口射線、登艦掩護、工作板自己派的掩護不算玩家命令、

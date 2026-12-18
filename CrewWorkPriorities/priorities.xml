@@ -3443,7 +3443,8 @@
          boardwater：玩家在敵船旁的水裡（敵船 30 公尺內），不論手上拿什麼（切割器、推進器）都保留登艦掩護；船外支援的人在已經壓制（我方穩住或之後）
            的敵船旁時，「不出艙」的時段不擋新派的人、也不叫回已經出去的人（和登艦一樣的例外）。
          ownsortie：登艦和拖出的租約由工作板自己派出護衛，只有玩家真的下了命令才算「玩家命令」暫停；開船的人被救命的工作調走，換手算「船的需要」，
-           不算「一分鐘內沒理由換手」。
+           不算「一分鐘內沒理由換手」。持有登艦或拖出租約的人，名冊、出價和 bot 狀態機也都不把它自己的掩護出艙算成玩家命令，
+           下一次分派不會以「沒出價」把掩護換給別人；別的原因派出去、或租約已結束的人仍算在聽命令。
          沒有開關（只改紀錄和台詞）：船員自己派的出艙寫「自行出艙陪同 X（船員自己派的，不是玩家命令）」，不再寫「接到 X 的陪同出艙指令」，
            配發武器的說明也不再寫「執行玩家指令中」；船上派不出人時，無線電的原因寫「不出艙的時段（敵船砲塔在射程內）」，不再寫「砲火射界」。 -->
   <IncidentFixes enemyvessel="true" boarding="true" extract="true" turretfirst="true" checklist="true" salvage="false" breach="true" fire="true" waterparty="true" recovery="true" recoverydoors="true" survey="true" boardwater="true" ownsortie="true" range="200" silentafter="45" boardhands="2" salvagehands="2" salvagetime="600" salvageminprice="200" waterrange="30" recoverydeadline="600" cluehorizon="600" />

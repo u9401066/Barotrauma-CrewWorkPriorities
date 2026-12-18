@@ -430,7 +430,7 @@ stay at your own outpost, then send the lines below and the `[CWP RESULT]` line 
 | Outpost (`<HomeFixes playercare handover>`) | No 「先不做哨站的照顧傷患：哨站已經有 N 人在做」 for a player; `[CWP 交班] …：A → B｜原因：…｜原本 A：<why>` then `[CWP 哨站] A：… 放進 n/m（Relieved：交給 B），B 接著搬` and B's own 放進 N/M. |
 | Turret lanes (`<CombatFixes muzzlefrom lanewall laneshoo>`) | 「砲口前／砲口後 x 公尺」 in `[CWP 砲口]` and `[CWP 友傷]`; 「本回合擋下玩家 N 次扳機」 counts presses; `[CWP 砲口] <bot> 擋住 <gun>（… 在開砲）→ 叫他讓開…`. Nobody behind the pivot or inside the hull holds a gun. |
 | Escort aside (`<CombatFixes combataside>`) | `[CWP 陪同] X：交戰中讓開 Y 的射線（combataside）` at most every 10 s. |
-| Boarding (`<IncidentFixes boardwater ownsortie>`) | No 不出艙 block or recall for a player at a contained vessel; no 「登艦掩護：X 暫停｜玩家命令」 without an order; `[CWP 陪同] X：自行出艙陪同 Y（船員自己派的…）`; fewer 「換手太快」. |
+| Boarding (`<IncidentFixes boardwater ownsortie>`) | No 不出艙 block or recall for a player at a contained vessel; no 「登艦掩護：X 暫停｜玩家命令」 without an order, and no 「→ Y｜…｜原本 X：沒出價」 hand-over right after the sortie starts; `[CWP 陪同] X：自行出艙陪同 Y（船員自己派的…）`; fewer 「換手太快」. |
 | Power and tanks (`<ShipFixes switchrelay fuelgens refilltag>`) | `[CWP 電力] … 發電機沒燃料（…）`, `[CWP 電力] X（room）沒電：開關關著（設計）（…），不算缺電`; no bot charging an ethanol generator; empty single-use oxygen cells recycled aboard. |
 
 `cwp_board check` gains, in existing groups: 手術（玩家）, 手術台整備, 哨站 (player patients), 冷藏 (two), 砲口射線, 登艦掩護,
