@@ -169,11 +169,12 @@
   <cwp.setting.incidentfixes.salvage>拾回敵船物資</cwp.setting.incidentfixes.salvage>
   <cwp.setting.incidentfixes.salvage.desc>從肅清的敵船拿回武器、彈藥、藥品、潛水衣和值錢的東西。</cwp.setting.incidentfixes.salvage.desc>
   <cwp.setting.incidentfixes.waterparty>船外增援經工作板</cwp.setting.incidentfixes.waterparty>
-  <cwp.setting.incidentfixes.waterparty.desc>船外（開放水域、殘骸、遺跡）有人被圍或倒下時，經由工作板派武裝增援，與登敵船同一套風險上限。關：舊的增援觸發。</cwp.setting.incidentfixes.waterparty.desc>
+  <cwp.setting.incidentfixes.waterparty.desc>船外（開放水域、殘骸、遺跡）有人被圍或倒下時，經由工作板派武裝增援，與登敵船同一套風險上限。需要 boarding 開著、工作板也管登艦；否則仍由舊的增援觸發派人，只有船外危險（水裡的敵人算進出艙風險）生效。關：舊的增援觸發。</cwp.setting.incidentfixes.waterparty.desc>
   <cwp.setting.incidentfixes.waterrange>船外敵人範圍（公尺）</cwp.setting.incidentfixes.waterrange>
   <cwp.setting.incidentfixes.recovery>事故收尾清單</cwp.setting.incidentfixes.recovery>
   <cwp.setting.incidentfixes.recovery.desc>每個事故結束後列收尾清單（門、巡查、潛水衣…），全部完成才說「回到備戰」。關：不做收尾。</cwp.setting.incidentfixes.recovery.desc>
   <cwp.setting.incidentfixes.recoverydeadline>收尾期限（秒）</cwp.setting.incidentfixes.recoverydeadline>
+  <cwp.setting.incidentfixes.recoverydeadline.desc>收尾清單超過這麼多秒還沒完成算逾時（仍會繼續做），再 600 秒才放棄；被戰鬥打斷的時間不算。下一回合生效。</cwp.setting.incidentfixes.recoverydeadline.desc>
   <cwp.setting.incidentfixes.recoverydoors>收尾重開門</cwp.setting.incidentfixes.recoverydoors>
   <cwp.setting.incidentfixes.recoverydoors.desc>船員為了擋水或擋火關的門，兩邊都乾、沒火、玩家沒碰過時重新打開。關：不重開。</cwp.setting.incidentfixes.recoverydoors.desc>
   <cwp.setting.incidentfixes.survey>線索查看經工作板</cwp.setting.incidentfixes.survey>

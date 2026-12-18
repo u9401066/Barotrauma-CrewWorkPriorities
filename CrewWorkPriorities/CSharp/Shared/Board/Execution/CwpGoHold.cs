@@ -4,10 +4,12 @@
 // Released), the TryAddSubObjective(ref goTo, ...) boilerplate with the go-to dropped when it ends, and stopping at the spot.
 // Not moved: the reset that forgets the go-to (StandBy and EscortReach have it, TestGo doesn't: with it TestGo would start
 // its walk one frame sooner after a re-selection), KeepDivingGearOn (TestGo leaves vanilla's), each go-to's settings.
-// Behaviour-equal by design (no switch), checked with inspect.ps1 compare and tools/inspect/renames-2.22.5.txt (NOTES-K3.md).
+// Behaviour-equal by design (no switch), checked with inspect.ps1 compare and tools/inspect/renames-2.22.5.txt.
 // Ref R62 — official source FakeFishGames/Barotrauma v1.15.40.0 (0d8280eb13), derived: AIObjective.cs:506-546 (TryAddSubObjective);
-// AIObjectiveGoTo.cs:960-982 (a go-to with repeat never completes: CheckObjectiveState returns false and IsCompleted is set
-// only on the no-repeat branch), so the "drop it when done" handler TestGo now registers on its repeating go-to never runs.
+// AIObjectiveGoTo.cs:517-521 with :810-826 (2.22.5 review wraps-1: a repeating go-to does fire Completed, through Act's
+// IsDoneFollowing → OnCompleted once it is close enough and sees the target; only CheckObjectiveState :960-982 never
+// completes it). So the completion handler is each objective's own: StandBy and EscortReach drop the go-to (as before),
+// TestGo registers none and keeps its go-to holding the bot at the spot (as in 2.22.4).
 using Barotrauma;
 using System;
 
@@ -40,11 +42,12 @@ namespace CrewWorkPriorities
         public sealed override bool CheckObjectiveState() => Released();
 
         /// <summary>
-        /// Adds (or keeps) the go-to <paramref name="make"/> builds toward the spot. When it completes it is dropped; when it
-        /// is abandoned it is dropped, or <paramref name="onAbandon"/> runs instead (it drops it itself).
+        /// Adds (or keeps) the go-to <paramref name="make"/> builds toward the spot. When it completes <paramref name="onCompleted"/>
+        /// runs as given (null: no handler; vanilla then keeps the go-to); when it is abandoned it is dropped, or
+        /// <paramref name="onAbandon"/> runs instead (it drops it itself).
         /// </summary>
-        protected void GoToward(Func<AIObjectiveGoTo> make, Action onAbandon = null) =>
-            TryAddSubObjective(ref goTo, make, onCompleted: new Action(Retarget), onAbandon: onAbandon ?? new Action(Retarget));
+        protected void GoToward(Func<AIObjectiveGoTo> make, Action onAbandon = null, Action onCompleted = null) =>
+            TryAddSubObjective(ref goTo, make, onCompleted: onCompleted, onAbandon: onAbandon ?? new Action(Retarget));
 
         /// <summary>Holds where it is: the go-to dropped and the steering reset.</summary>
         protected void StopHere()

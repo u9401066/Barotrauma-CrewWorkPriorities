@@ -49,6 +49,7 @@ namespace CrewWorkPriorities
         /// <summary>The lines and counts of one change of a list's machine.</summary>
         private static void Changed(Checklist list, RecoveryState from, RecoveryState to, bool timedOut, double now)
         {
+            Budget(list, from, to, now);
             var area = Area(list);
             if (from == RecoveryState.Armed && to == RecoveryState.Running)
             {
@@ -66,8 +67,13 @@ namespace CrewWorkPriorities
             }
             if (to == RecoveryState.Overdue)
             {
-                Overdue++;
-                NoteStuck(list);
+                // 2.22.5 review (recovery-4): one stuck list is counted once, however often a Hold sends it back.
+                if (!list.CountedOverdue)
+                {
+                    list.CountedOverdue = true;
+                    Overdue++;
+                    NoteStuck(list);
+                }
                 Log.Detail(area, $"[CWP 收尾] {list.Who} 逾時（{machineDeadline:0} 秒）：{Summary(list, ItemClass.Gate, true)}");
                 return;
             }
@@ -93,6 +99,49 @@ namespace CrewWorkPriorities
             if (to == RecoveryState.Retired && from != RecoveryState.Complete)
             {
                 Log.Detail(area, $"[CWP 收尾] {list.Who}：取消（{(list.Signals.Gone ? "事故的開關關了" : "結束")}）");
+            }
+        }
+
+        /// <summary>
+        /// 2.22.5 review (recovery-4): the deadline is one budget of work across Holds. A Hold banks the stint's seconds; back
+        /// to Running, the run's clock is set back by what was banked (past the deadline it goes Overdue at the next step), and
+        /// Overdue's clock by what was already worked past the deadline, so a list whose ship keeps flapping into combat still
+        /// gives up after recoverydeadline + the grace of work.
+        /// </summary>
+        private static void Budget(Checklist list, RecoveryState from, RecoveryState to, double now)
+        {
+            bool working = from == RecoveryState.Running || from == RecoveryState.Overdue;
+            if (working && to == RecoveryState.Armed && !double.IsNaN(list.WorkFrom))
+            {
+                list.Spent += now - list.WorkFrom;
+                list.WorkFrom = double.NaN;
+                return;
+            }
+            if (from == RecoveryState.Armed && to == RecoveryState.Running)
+            {
+                list.WorkFrom = now;
+                if (list.Spent > 0) { machine.Backdate(list.Run, now - list.Spent); }
+                return;
+            }
+            if (to == RecoveryState.Overdue && list.Spent > 0 && !double.IsNaN(list.WorkFrom))
+            {
+                double over = list.Spent + (now - list.WorkFrom) - machineDeadline;
+                if (over > 0) { machine.Backdate(list.Run, now - over); }
+            }
+        }
+
+        /// <summary>
+        /// 2.22.5 review (recovery-3): a relapse (the incident open again, or a new one of its kind on a hull of the list) is a
+        /// new round of the same trouble: the gate items already Done are checked again (Pending; the probes re-ask the survey,
+        /// the stow deadline and the brackets once the list runs again). Waived items stay waived (their reason still holds).
+        /// </summary>
+        private static void Reopen(Checklist list)
+        {
+            foreach (var k in list.Items)
+            {
+                if (!shared.TryGetValue(k, out var s) || s.Item.Class != ItemClass.Gate || s.Item.Status != ItemStatus.Done) { continue; }
+                s.Item.Status = ItemStatus.Pending;
+                s.Item.Why = "事故又起，再確認";
             }
         }
 

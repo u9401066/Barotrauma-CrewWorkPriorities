@@ -67,7 +67,7 @@ namespace CrewWorkPriorities
             {
                 SpeakIfFails = false,
                 DebugLogWhenFails = false
-            });
+            }, onCompleted: Retarget);
         }
 
         public override void Reset()

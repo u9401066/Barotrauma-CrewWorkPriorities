@@ -371,7 +371,7 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
   `Gain = S·q·(P(τ) − P(τ+H))` lives, minus the rescuer's risk `R`, the post left `O`, the stock used `C` and `κ·τ`.
   `P` is a linear success ramp against the offer's clock; "later" is measured from the fastest feasible bot of the
   offer, so a holder on site is never valued below a far bot. Every life weighs the same (player = bot). Every term is an
-  estimate and marked APPROX in the code (`// APPROX:`), A1–A38:
+  estimate and marked APPROX in the code (`// APPROX:`), A1–A40:
   - A1 the success ramp `P(τ)`: linear, with its margin;
   - A2 the default stakes of kinds whose publisher states none (`Stakes.Default`);
   - A3 the ship-loss shares (sink, crush) and the device lives (`DeviceLives*` by threat);
@@ -427,7 +427,7 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
     hostile term are read at points `HostileReach` apart, at most 10, the target last (`HazardMap.AppraiseOutside`);
   - A31 (2.22.5) an armed human outside weighs `BoardThreat` 0.3, as aboard a vessel; its outside danger is
     `WaterHumanDanger` 0.05, between a Crawler (0.02) and a Hammerhead (0.1) on vanilla's CombatStrength / 5000 scale;
-  - A32 (2.22.5) the Ship-layer survey stake (a knock or blast, or a clue by an open breach): S = 0.02 × the people aboard,
+  - A32 (2.22.5) the Ship-layer survey stake (a knock or blast by an open breach; review survey-3): S = 0.02 × the people aboard,
     q 0.3, clock 120 s (`Weights.Survey*`); Rest surveys keep the old priority 50 smoke / 40 noise as their points;
   - A33 (2.22.5) the recovery power report lists batteries below 50 % (`Recovery.Power`); report only, the 2.22.7 ledger
     replaces it;
@@ -441,7 +441,12 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
     contained count rises (a hole a player welded, a fire someone else put out), also opens a checklist; two vanishing
     together may both get one; the probes and the restore conditions still guard every action (`RecoveryBook.Lists`);
   - A38 (2.22.5) the enemy-vessel checklist's BattleDoors report counts home room-to-room doors shut with water over 30 % or
-    fire on a side that DoorControl's log does not have, until BattleDoors exposes its own set (`Recovery.KeptShut`).
+    fire on a side that DoorControl's log does not have, until BattleDoors exposes its own set (`Recovery.KeptShut`);
+  - A39 (2.22.5 review) the spare hands `<Escort keepaboard>` leaves go to water places in a fixed order instead of the
+    board's stake: places some bot could take at the last solve, then each charge's first hand, then the higher q
+    (`Boarding.Water.RankPlaces`; the fit marks are one solve old);
+  - A40 (2.22.5 review) an extinguisher bracket counts as returned while the extinguisher last seen in it (sampled every
+    3 s) is in a living player's inventory: the crew can't take it back (`Extinguishers.PlayerKeeps`).
 - **The risk cap** (`Risk.WithinCap`): Life and Ship work at most `min(20 %, ½ · savable lives)`, never under the 1 %
   property cap; property work and salvage 1 %; nothing for what is already lost. The actuator and `Boarding.Watch` abort
   when the risk on the way stays above 1.25 × the cap for 2 s; `FailMemory` then keeps the bot off the task for 30 s.
@@ -479,6 +484,12 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
   declared intent, logged and switchable; one `[CWP 整合]` load line per adapter.
 - **Patches**: 124 → 98 on 94 → 87 vanilla methods (M1/M2 deleted, M3 policy hooks, M4 same-method merges). The replay
   tool `tools/replay` recomputes recorded solves with the same Domain code.
+- **Open water, the second Boarding publisher (2.22.5, `<IncidentFixes waterparty>`).** `Boarding.Water` publishes
+  Boarding offers with Vessel 0 for a player outside or anyone down outside (open water, a wreck, a ruin; never the
+  respawn shuttle, never on an enemy vessel): the same kind, executor and risk caps as the enemy-vessel cover, so the
+  solve weighs both together. See "Open water, recovery and the mirrors (2.22.5)". The outside hostile term
+  (`HazardMap.HostileOutside` = `Boarding.Water.Danger`) adds the danger of threats in the water along a route's
+  outside nodes; threats inside our rooms and in enemy-vessel rooms are left to the rooms' own hostile term.
 
 ## The settings window, evacuation and dry rooms (2.22.3)
 
@@ -560,8 +571,9 @@ and the root `enabled`; `cwp_board legacy` turns the ShipFixes ones off and keep
   timeout), Ground (one per machine: the resting state, no timeout) and Terminal. Every (state, event) pair is an edge or an
   explicit `Ignore` with its reason; preempting events (`Preempts`) bypass dwells. Machine numbers live only in
   `Hysteresis.cs` (CWP101).
-- **The catalog and its checker.** `MachineCatalog` lists the seven specs: the casualty, the enemy vessel, the breach, the
-  fire, the ship mode (L0), the crew member (L3, `BotStates`) and the lease mirror (L2). check-all's `MACHINES specs=7 …
+- **The catalog and its checker.** `MachineCatalog` lists the eleven specs: the casualty, the enemy vessel, the breach, the
+  fire, the ship mode (L0), the crew member (L3, `BotStates`), the lease mirror (L2), and since 2.22.5 the recovery
+  checklist, the clue, and the escort and warden mirrors. check-all's `MACHINES specs=11 …
   problems=0` line is the static checker (rules 1-8: reachability, a way out of every non-terminal state, timeouts or
   horizons, one Ground, every pair decided, preempts leave every dwelled state…); `inspect.ps1 machines` prints the
   tables. Transition-time invariants (`Tracked.Check`) are asked on every applied change and print 「[CWP 狀態] 不變式：…」.
@@ -594,6 +606,50 @@ and the root `enabled`; `cwp_board legacy` turns the ShipFixes ones off and keep
   itself) are kept, metered by `OldPathMeter` (「損管舊路徑」, `oldpath=` on the RESULT line). The same decision points
   running on the default path are counted as 「P3 共用」, not P1. D2 (deleting P1/P2) is decided in 2.22.9 from those
   numbers.
+
+## Open water, recovery and the mirrors (2.22.5)
+
+- **Open water (`Combat/Boarding/Boarding.Water*`, `<IncidentFixes waterparty waterrange>`).** Phase 4, after the ship
+  mode, once a second: every charge (a player outside, or anyone down outside; `IsCharge`) gets q_raw = Σ threat weights
+  within `waterrange` (humans 0.3, monsters 0.3 × min(3, CombatStrength / 100), A34) − 0.3 × armed crew near it (A36);
+  q_raw > 0 or a downed charge publishes up to `boardhands` Boarding offers with Vessel 0 (Life layer). The appraisal
+  (`WaterAppraise`) walks the way out (an exit, then a straight swim, A30) with the lane, StayInside and risk tests,
+  then `<Escort keepaboard>`: the spare hands are ranked once a second (A39). A grant runs the escort's guard objective
+  (a board sortie); the lease ends when the need lapses, the risk passes 1.25 × the cap, or the StayInside window bars
+  going out, except a holder already outside dragging his downed charge home (2.22.5 review water-2; StayInside
+  exempts that rescue too). With waterparty on the old reinforcement loop only shadows (`Escort.ShadowHelp`, 「舊規則/
+  工作板不同」, `water_diff`). A charge nobody can reach is a dead letter with its reason, and `water.nobody` tells a
+  player to fall back.
+- **Recovery (`Board/Incidents/RecoveryBook*`, `DamageControl/Recovery/Recovery*`, `<IncidentFixes recovery
+  recoverydeadline recoverydoors>`).** A Breach, Fire or EnemyVessel run that turns contained (an open state to a
+  non-open one, or a relapse that contains again) arms one checklist, merged by key with a live one. Its machine
+  (`RecoveryMachine`, Watched Armed): Armed → Running when the incident is settled and the ship quiet
+  (`RecoveryQuiet`: Cruising, Alert, Docked) → Complete (5 s) → Retired, or Overdue at `recoverydeadline` → Retired
+  600 s later. Time held by a fight is banked, not restarted, and Overdue counts once per list (review recovery-4).
+  Items are **gates** (Doors, Survey, Suits, Extinguishers, Reload, Armour) or **reports** (welding fuel, oxygen,
+  pumps, wounded, salvage, known breaches, batteries, a manual reactor). Recovery owns no work but the door restore:
+  a pending item adds `RecoveryBook.Points` to the existing publishers of its kind (the ammo keeper, the extinguisher
+  swap, the upkeep round asked first through `Upkeep.InsertFirst`, the clue surveys, the suit stow deadline). Probes
+  are App-wired delegates (`RecoveryBook.Probe`); Done and Waived are sticky except Doors, and a new relapse reopens
+  the Done gates (review recovery-3). A survey room the round can never walk (a wet room, no waypoint) is waived
+  (`Upkeep.Surveyable`). The door restore is one cached board job per logged door (Rest, Upkeep risk cap) run by
+  `AIObjectiveCloseDoor` in open mode; it counts only the bot's own press. The completion line and one merged radio
+  line close the list.
+- **Survey (`Duties/Investigation/Investigation.Board`, `<IncidentFixes survey cluehorizon>`).** Each clue runs the
+  clue machine (Unseen → Offered → Seen, or Expired after `cluehorizon`) and is one board job carried out by
+  `AIObjectiveInvestigate`; Rest by default, Ship for a knock or blast by an open breach (A32).
+- **The mirrors (`Board/Machines/Mirrors`, `<MachineFixes mirrors>`).** Read-only Tracked runs of the escort
+  objective's phases (`EscortMirror`) and the reactor warden's states (`WardenMirror`), written from
+  `AIObjectiveEscort.SetPhase` and `AIObjectiveFuelWatch.State`. A write the table does not allow is a problem line and
+  is forced in; no I2 alarm (the escort's phases are held by the order, the warden has its own stuck watch). The
+  round's 狀態機 line and the RESULT fields `mirror_illegal` and `mirror_late` report them.
+- **MemberRow bits (`Board/Roster`).** The roster row keeps the unmasked Down / Unfit and Ordered / Reflex bits, so
+  `BotStates` reads them from the row instead of asking the old checks again.
+- **The wraps (`Board/Execution/CwpRetreat`, `CwpGoHold`).** The four retreat objectives (LeaveFire, LeaveBlast,
+  LeaveHazard, AirPocket) derive from `CwpRetreat` and the three go-and-hold ones (StandBy, EscortReach, TestGo) from
+  `CwpGoHold`; behaviour-equal by design (no switch), checked with `inspect.ps1 compare` and the check-all grep A4
+  (`wraps=7/7`). A go-to's completion handler is each objective's own: a repeating go-to does complete through
+  `IsDoneFollowing` (Ref R62). ComeAboard/GoAboard (the life-saving way home) are not wrapped (D-5.11, 2.22.10).
 
 ## Calls from a lower to an upper layer
 

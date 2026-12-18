@@ -169,11 +169,12 @@
   <cwp.setting.incidentfixes.salvage>Salvage from the enemy vessel</cwp.setting.incidentfixes.salvage>
   <cwp.setting.incidentfixes.salvage.desc>Weapons, ammunition, medicine, suits and valuables are brought back from the cleared vessel.</cwp.setting.incidentfixes.salvage.desc>
   <cwp.setting.incidentfixes.waterparty>Open-water backup through the board</cwp.setting.incidentfixes.waterparty>
-  <cwp.setting.incidentfixes.waterparty.desc>A crewmate or player surrounded or down outside (open water, wrecks, ruins) gets an armed escort through the work board, under the boarding risk caps. Off: the old reinforcement trigger.</cwp.setting.incidentfixes.waterparty.desc>
+  <cwp.setting.incidentfixes.waterparty.desc>A crewmate or player surrounded or down outside (open water, wrecks, ruins) gets an armed escort through the work board, under the boarding risk caps. Needs boarding on and the board's Boarding kind; otherwise the old reinforcement trigger sends and only the outside danger term (hostiles in the water add to outside risk) applies. Off: the old reinforcement trigger.</cwp.setting.incidentfixes.waterparty.desc>
   <cwp.setting.incidentfixes.waterrange>Open-water threat range (m)</cwp.setting.incidentfixes.waterrange>
   <cwp.setting.incidentfixes.recovery>Recovery checklist after incidents</cwp.setting.incidentfixes.recovery>
   <cwp.setting.incidentfixes.recovery.desc>After every incident a checklist (doors, survey, suits...) runs; when all of it is done the crew says "back to readiness". Off: no recovery.</cwp.setting.incidentfixes.recovery.desc>
   <cwp.setting.incidentfixes.recoverydeadline>Recovery deadline (s)</cwp.setting.incidentfixes.recoverydeadline>
+  <cwp.setting.incidentfixes.recoverydeadline.desc>Past this many seconds an unfinished recovery checklist is overdue (still worked); it is given up 600 s later. Time held by a fight does not count. Applies at the next round.</cwp.setting.incidentfixes.recoverydeadline.desc>
   <cwp.setting.incidentfixes.recoverydoors>Reopen doors after recovery</cwp.setting.incidentfixes.recoverydoors>
   <cwp.setting.incidentfixes.recoverydoors.desc>Doors the crew shut against water or fire are opened again once both sides are dry, there is no fire and no player touched them. Off: they stay shut.</cwp.setting.incidentfixes.recoverydoors.desc>
   <cwp.setting.incidentfixes.survey>Clue checks through the board</cwp.setting.incidentfixes.survey>

@@ -1,3 +1,13 @@
+2.22.5
+- Open-water backup through the work board: a player outside (open water, a wreck, a ruin), or anyone down out there, who is surrounded gets an armed escort under the boarding risk caps. Hostiles are weighed by vanilla's combat strength minus who can fight there. When nobody can go (too dangerous, an enemy sub firing, too few left aboard) a bot tells you why and to fall back ("[player]，船上派不出人去支援你（…），先往船上撤！"). A guard already dragging someone down back home is never called in. Switches: <IncidentFixes waterparty waterrange>.
+- Back to readiness: once a breach, fire or enemy-sub fight is contained and the ship is quiet, a recovery checklist runs (reopen the doors the crew shut, walk the hit rooms again, stow suits, extinguishers back, reload, armour back; reports for welding fuel, oxygen, pumps, wounded, salvage, batteries). When everything is done a bot says "… cleaned up, back to readiness." (never in a crisis). Overdue after 600 s (still worked), given up 600 s later; time held by a fight does not count. Switches: <IncidentFixes recovery recoverydeadline>.
+- Doors the crew shut against water or fire are opened again when both sides are dry and there is no fire; never a sea door, an airlock, or a door a player touched. Switch: <IncidentFixes recoverydoors>.
+- Smoke and knock clues are checked by a bot the board sends and kept 10 minutes; a knock or blast next to an open breach comes first. Switches: <IncidentFixes survey cluehorizon>.
+- Suits are stowed within 5 minutes of the ship going quiet, else in the nearest free cabinet; yours are never touched. Switches: <ShipFixes suitdeadline suitminutes>.
+- The departure check names engines, ballast pumps and sonar below the overhaul line. Switch: <ShipFixes readydevices>.
+- The escort and reactor-warden mirrors are built (read-only); <MachineFixes mirrors> now does something.
+- cwp_board legacy still puts the whole round back to 2.20.7. Built against game 1.15.40.0 and LuaCs 1.0.125. Tested: static checks only, never run in game; please report from play with the round lines 開放水域, 收尾, 查看 and 狀態機, and any red [CWP 收尾] 逾時放棄 line.
+
 2.22.4
 - The whole ship has one state (docked, cruising, alert, combat, flooding, abandon). It decides when the radio goes into crisis mode, when ammo and medicine are restocked after a fight, and whether the station may borrow hands (a small ballast leak or a fire in a station room no longer stops station work). Switch: <MachineFixes shipmode>.
 - Each bot has a state too (free, working, on your order, reflex, off duty, at the outpost, outside, down); it only ever makes the crew stricter (a bot just back from your order or a reflex waits a moment). Switches: <MachineFixes botmachine leasemachine>.

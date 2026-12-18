@@ -168,7 +168,7 @@ namespace CrewWorkPriorities
             var walker = Character.CharacterList.Where(MayWalk)
                 .OrderBy(c => lastWalked.TryGetValue(c, out double at) ? at : double.NegativeInfinity).ThenBy(c => c.ID).FirstOrDefault();
             if (walker == null) { return; }
-            if (walkable.Count == 0) { foreach (var wp in WayPoint.WayPointList) { if (wp.CurrentHull != null) { walkable.Add(wp.CurrentHull); } } }
+            FillWalkable();
             var rooms = Hull.HullList.Where(h => WorldState.IsCrewSub(h.Submarine) && Walkable(walker, h)).ToList();
             int subRooms = rooms.Count;
             var station = HomeScope.Station;
@@ -326,6 +326,24 @@ namespace CrewWorkPriorities
                 if (MayWalk(c)) { return true; }
             }
             return false;
+        }
+
+        /// <summary>The rooms with a waypoint inside, listed once per round of the game (the first round or the first ask).</summary>
+        private static void FillWalkable()
+        {
+            if (walkable.Count == 0) { foreach (var wp in WayPoint.WayPointList) { if (wp.CurrentHull != null) { walkable.Add(wp.CurrentHull); } } }
+        }
+
+        /// <summary>
+        /// 2.22.5 review (survey-2): a room of the crew subs the round can ever walk into (Walkable's lasting tests: a waypoint
+        /// inside, not a wet room such as a ballast tank, an airlock, a bilge or a docking port); recovery's Survey item waives any other.
+        /// Ref R63: Hull.cs ForceAsWetRoom :336-341, IsWetRoom :345 @ v1.15.40.0.
+        /// </summary>
+        internal static bool Surveyable(Hull h)
+        {
+            if (h == null || h.Removed || h.IsWetRoom || !WorldState.IsCrewSub(h.Submarine)) { return false; }
+            FillWalkable();
+            return walkable.Contains(h);
         }
 
         /// <summary>2.22.5 (K4, §3.4): the upkeep round visited <paramref name="hull"/> after <paramref name="since"/> (the Survey item's Done).</summary>

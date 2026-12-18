@@ -4,6 +4,176 @@ All notable changes. Versions before 2.6.0 targeted Barotrauma 1.13; from 2.6.0 
 plugin. The in-game documentation (`priorities.xml`, Traditional Chinese) has the full notes per version.
 [繁體中文](CHANGELOG.zh-TW.md)
 
+## [2.22.5] - 2026-12-18
+
+Back to readiness. A player surrounded outside, or anyone down out there, gets armed backup through the work board under
+the boarding risk caps. Every breach, fire and enemy-sub fight ends with a recovery checklist that reopens the doors the
+crew shut, walks the hit rooms again, stows the suits and puts the extinguishers back, and the crew says when it is back
+to readiness. Clues are surveyed through the board, suits have a stow deadline, and the departure check names worn
+engines, pumps and sonar. The 2.22.4 deferrals are in: the escort and reactor-warden mirrors and the unmasked roster bits.
+D2 is still not met (no round of 2.22.2 or later has been played), so the old damage paths P1/P2 stay behind their
+switches. **Players are counted but never assigned. Your orders always win.**
+
+Every behaviour has its own switch (defaults below), and **`cwp_board legacy` still puts the whole round back to
+2.20.7** (the line names the 2.22.5 switches too).
+
+**Tested: static checks only, never run in game.** Four packages built in parallel, an integration, then one review round
+on the whole (see "Review fixes"). check-all: four builds against game 1.15.40.0 and LuaCs 1.0.125 (server and client),
+binding check (server: 274 types, 1468 members; client: 307 types, 1561 members; none missing), patches all found (98 on
+the server, 99 on the client), structure of both builds, lint and its ratchets, CWP100-CWP103/CWP200, XML, the settings
+key list and its labels (739 keys in three languages, no orphans), the digest self-test, the replay tool build, the
+machine checker (`MACHINES specs=11 states=72 edges=223 problems=0`), the HarmonyX version, the A4, A8 and A10 greps
+(`wraps=7/7`). `inspect.ps1 compare` was run on the server build against 2.22.4 (see "For developers").
+
+### What you notice
+- **Open-water backup through the board** (`<IncidentFixes waterparty waterrange>`). A player outside (open water, a
+  wreck, a ruin), or anyone down outside, with hostiles within 30 m gets a Boarding offer from the board: monsters are
+  weighed by vanilla's combat strength (a Crawler about one armed man, a Hammerhead about three), minus the armed crew
+  out there with them (you count if you hold a weapon). Anyone down always gets one. The rescuer's own risk is capped
+  as for boarding, so nobody is sent into a Moloch. When nobody can go, a bot tells you why:
+  「[player]，船上派不出人去支援你（why），先往船上撤！」. While an enemy sub is firing nobody goes out and the swimmers
+  are called in, except a guard already dragging a downed crewmate home. `<Escort keepaboard>` hands still stay aboard.
+  The old reinforcement rule only shadows (「舊規則/工作板不同」).
+- **Recovery checklists** (`<IncidentFixes recovery recoverydeadline>`). When a breach, fire or enemy-sub fight is
+  contained and the ship is quiet (cruising, alert or docked), one list runs:
+  - breach: reopen the doors the crew shut, walk the hit rooms again, stow suits; reports for welding fuel, oxygen
+    tanks, batteries;
+  - fire: reopen the fire doors, extinguishers back in their brackets, walk the rooms, stow suits;
+  - enemy sub: reload, armour back, walk the hit rooms, stow suits; reports for breaches, pumps, the wounded and
+    salvage (it replaces the after-battle 「[CWP 戰後]」 line).
+
+  A new incident holds the list at once. When all is done F3 prints 「[CWP 收尾] 破洞 機艙 → 門 3/3、巡查 2/2、潛水衣
+  5/5 → 完成（用時 N 秒）」 and a bot says 「機艙破洞收尾完成，回到備戰。」 (calm only). After `recoverydeadline` (600 s)
+  the list is overdue but still worked; 600 s later it is given up with a red line naming the item that kept it.
+  Recovery creates no work of its own except the door restore: a pending item raises the existing jobs of its kind.
+- **Doors reopened** (`<IncidentFixes recoverydoors>`). Only doors the crew shut (flood, fire, pressure-door board
+  closes), when both sides are below 5 % water with no fire, no rule wants them shut, they are not sea doors, airlocks or
+  wet rooms, and no player worked them since the shut or stands near. The bot says 「[room]那邊乾了，我去把[door]打開。」,
+  or for a fire door 「[room]的火滅了，我去把[door]打開。」.
+- **Clues surveyed through the board** (`<IncidentFixes survey cluehorizon>`). Smoke, knocks and blasts are kept 600 s
+  (was 120 s) and are board jobs; Rest work, except a knock or blast next to an open breach (likely a second hole). After
+  an incident the upkeep round walks the hit rooms first.
+- **Suit stow deadline** (`<ShipFixes suitdeadline suitminutes>`). Suits worn for an incident are stowed within 5 minutes
+  of the ship going quiet; past that the nearest cabinet with room is used. Your suit is never touched.
+- **Departure devices** (`<ShipFixes readydevices>`). The departure check names engines, ballast pumps and sonar below
+  the overhaul line (95 %), and a bot says it once per docking.
+- **Mirrors** (`<MachineFixes mirrors>`): the escort objective's phases and the reactor warden's states are tracked as
+  read-only machines; an illegal move is a problem line.
+
+### Switches (defaults; false = 2.22.4)
+- `<IncidentFixes waterparty="true" waterrange="30" recovery="true" recoverydeadline="600" recoverydoors="true"
+  survey="true" cluehorizon="600">`; `recoverydeadline` and `cluehorizon` apply at the next round.
+- `<ShipFixes suitdeadline="true" suitminutes="5" readydevices="true">`.
+- `<MachineFixes mirrors="true">` now has an effect.
+- The wraps have no switch (behaviour-equal by design).
+
+### What to watch in F3
+- `[CWP 登艦] <name> 在水中（敵人：…，q …）→ <bot> 跟出去（自身風險 …，上限 …）` and `… 派不出人：<why>`.
+- `[CWP 收尾] <incident>：等事故穩定 → 收尾中（清單：…）`, `→ 完成（用時 N 秒）`, red `逾時放棄：<item>（why）`;
+  detail `重開 <door>（<bot>）`.
+- `[CWP 查看] 線索 <clue>@<room> → 派 <bot> 查看` / `… 過期（N 秒沒人去看：why）`.
+- `[CWP 潛水衣] 平息 5 分鐘：還有 n 件沒收 → 改放最近的櫃子`.
+- `[CWP 狀態] 鏡像不合法的轉移` (must never appear).
+- Round lines: 開放水域 (calls, answered, dead letters and the commonest reason, disagreements with the old rule, own sends
+  of the old rule: 0), 收尾 (incidents, done, given up, open, the item most often stuck, doors reopened, skipped as
+  player-touched), 查看 (clues, looked at, expired, rooms walked first), and 狀態機 adds 「鏡像 不合法轉移 m、同時超過觀察時限最多 h」.
+- RESULT adds `water_cover water_nobody water_diff recov_done recov_overdue recov_doors clue_expired mirror_illegal
+  mirror_late`.
+- `cwp_board check` has three new groups: 開放水域, 收尾, 查看; 狀態機 gains the mirrors line (specs 11/11).
+
+### Known issues and approximations
+- Approximations (marked APPROX in code, listed in ARCHITECTURE): **A29** a threat within `waterrange` counts as known;
+  **A30** the swim out is a straight line; **A31** an armed human outside weighs 0.3, danger 0.05; **A32** the Ship-layer
+  survey stake; **A33** batteries reported below 50 %; **A34** monsters by vanilla's CombatStrength; **A35** the
+  stay-inside line counted once; **A36** only crew outside offsets a charge's threats; **A37** a breach or fire that
+  vanishes straight from an open state also gets a list; **A38** the enemy-vessel door report counts shut doors that
+  DoorControl's log lacks; **A39** (review) the spare hands `keepaboard` leaves are ranked before the solve; **A40**
+  (review) a bracket whose extinguisher a player keeps counts as returned.
+- Not done, recorded in the roadmap: the `BattleDoors.KeptShut` accessor (A38, 2.22.6); keepaboard as a budget inside the
+  board (A39, 2.22.9); `water.why.*` line ids and moving `Recovery.Tick` into `App/Wiring.cs` (2.22.10). An IL compare
+  cannot switch the new switches off, so A1's "all new switches off" proof is left to `cwp_board legacy` in play.
+- Welding fuel, batteries and a reactor left on manual are reported only (nobody refills fuel until 2.22.7; the reactor's
+  single owner comes in 2.22.8).
+- Not seen in game yet: the water offers with real monsters and players, the checklists after a real breach and fire,
+  the door restore with players around, the suit deadline on modded suits, the cost of the new phase-4 and phase-6 work.
+- Deviations from the spec, kept on purpose:
+  - a relapse reopens the Done gate items of a live list (Survey, Suits, Extinguishers) instead of keeping them sticky
+    (review recovery-3), so a second fire is checked again;
+  - survey: Ship layer only for a knock or blast by an open breach (the zh-TW summary's reading; §3.4 also allowed any
+    knock) (review survey-3);
+  - the clue runs live in `Investigation.Board`, not `Awareness.Clues` (Awareness is Crew and may not hold a Board
+    tracker); a changed `cluehorizon` rebuilds the tracker and carries each run's state;
+  - `StowDeadline` covers every suit a bot wears that recovery waits for, not only those donned since Detected; "re-offer
+    the stow to another bot" is impossible for a worn suit;
+  - the domains' Recover cells count open lists; self-check 查看 (a) accepts a Rest survey that is only on the board;
+    the readiness device line is a checklist problem with the prefix 「整修：」 and is said once per docking;
+  - `DoorControl.Release` keeps the shut record, marked Released, until the door is seen open (a failed press keeps the
+    door known to the checklist);
+  - `CwpRetreat`/`CwpGoHold` have no `Reset` override (a base reset would start the walk one frame sooner);
+    `CwpRetreat.CloseEnough` defaults to vanilla's 0 (LeaveHazard keeps 40); EscortMirror starts in Prepare, the
+    objective's first phase; WardenMirror's Near is its Ground state;
+  - the old reinforcement loop is skipped only while `Boarding.Water.Live` holds (waterparty, boarding, the board on
+    for Boarding, the server); with boarding off the old trigger still sends.
+
+### For developers
+- New: `Boarding.Water` (the second Boarding publisher, `Boarding.WaterWay`, `WaterLines`), `HazardMap.HostileOutside`;
+  `RecoveryMachine`, `RecoveryBook` (lists, lines), `Recovery` (items, probes, doors, power, lines); `ClueMachine` and
+  `Investigation.Board`; `DivingGear.StowDeadline/WornSince`; `Readiness.Devices`; `Mirrors`, `EscortMirror`,
+  `WardenMirror`; `MemberBits` in `MemberRow`; `CwpRetreat`, `CwpGoHold`; `Upkeep.InsertFirst/Visited/Surveyable`.
+- check-all enforces the wraps (`$WrapsEnforced`, A4 `wraps=7/7`). `tools/hotpaths.txt` adds the water tick, the
+  recovery tick, the shadow, the old reinforcement loop, the survey publisher and the door-restore publisher; R19 stays 12.
+- `inspect.ps1 compare`, server build, a815f0f (2.22.4) → this release: `differences=987 (gone 6, new 858, shape 14,
+  changed 109)`. Gone: the old `AIObjectiveCloseDoor` ctor (an `open` parameter), `BotStates.Read(bot)` (now reads the
+  row), `DivingGear.StowFailed`, `Escort.Parties()` (now the shadow's), `Extinguishers.PickBot`, the old `MemberRow`
+  ctor (the bits). Shape: the seven wrapped objectives and the two bases, `AIObjectiveFuelWatch.State` (the mirror hook).
+  Changed by package: open water (Boarding 11, Escort 4, HazardMap 2), recovery and doors (DoorControl 6,
+  AIObjectiveCloseDoor 4, Extinguishers 4, DivingGear 2, Doorways 1), survey (Investigation 5, Awareness 4), wraps and
+  mirrors (the seven objectives, AIObjectiveEscort, AIObjectiveFuelWatch, BotStates), wiring (BoardKinds, ModuleList,
+  MachineCatalog, Fixes, LogAreas, the domains, DevTest). C0 → integrated and K3 → integrated compares are in the merge
+  commit ead1777; none of their differences touch the wrapped classes.
+- REFERENCES R48-R63 (vanilla's target filter and danger scale, recovery practice, `FindSuitableContainer`, the ballast
+  pump test, `AIObjective`/`AIObjectiveGoTo`, wet rooms and the respawn shuttle).
+
+### Review fixes (same switches)
+- **Open water:**
+  - a guard already outside dragging his downed charge home is no longer released when an enemy sub opens fire, and
+    StayInside exempts that rescue (it was a 2.22.4 rescue); new sorties stay barred;
+  - `keepaboard`'s spare hands go first to places some bot can take (then each charge's first hand, then the higher
+    threat), so a charge in a blocked turret lane or next to a Moloch no longer takes the only hand from a reachable one;
+  - the outside hostile term ignores hostiles inside enemy-vessel rooms (the room term already counts them), so the
+    enemy-sub boarding risk is as in 2.22.4;
+  - in the 10 s hold after the need lapsed, the unheld places are withdrawn (「不需要再派人」);
+  - the gunner's lane is read (and asked) only while a new sortie is wanted;
+  - the shadow compares with any board answer, the vessel publisher's too (`water_diff` no longer counts boarding fights);
+  - players in the respawn shuttle are not water charges.
+- **Recovery:**
+  - a list arms only on a fresh containment, so a completed or given-up list no longer re-arms every few seconds while
+    its incident stays Closed (an enemy sub drifting nearby gave about 60 completions in 10 minutes);
+  - the survey keeps asking the upkeep round every 15 s while the item is pending (one accepted ask was dropped after
+    60 s); a room the round can never walk (a wet room such as a ballast tank or airlock, or no waypoint) is waived
+    「巡查到不了的房間」 instead of stalling the list;
+  - time held by a fight is banked across holds, so the deadline is not reset, and Overdue counts once per list;
+  - a relapse reopens the Done gates (see "Deviations");
+  - the stow deadline is renewed on every probe, so suits donned for a second incident get one;
+  - the extinguisher item counts a bracket whose extinguisher a player keeps as returned, and is waived when the
+    extinguisher keeper is off;
+  - a door counts as restored only when the bot's own press opened it (a door you opened is not counted, and the
+    self-check no longer flags it), with the player's last touch measured at the press;
+  - the door line names the right room: the burned room for a fire door (new line `recovery.door.fire`), the wetter side
+    for a pressure door;
+  - each door's restore job is built once and refreshed (no allocations every second), under the new perf slot 「收尾工作」
+    with the clue surveys, and on the hot-path list.
+- **Wraps and mirrors:** `CwpGoHold.GoToward` passes the completion handler as given: StandBy and EscortReach drop the
+  go-to as before, TestGo keeps its repeating go-to (a repeating go-to does complete through `IsDoneFollowing`; R62 and
+  VANILLA-NOTES corrected). The mirrors' illegal writes and the most runs past their horizon are on the 狀態機 round line
+  and RESULT.
+- **Settings text:** the recoverydeadline note and a new description say overdue at the deadline, given up 600 s later,
+  applies at the next round; waterparty's description says it needs boarding and the board's Boarding kind.
+- **Docs:** version 2.22.5; ARCHITECTURE (the open-water publisher in the broker section, a section on open water,
+  recovery and the mirrors, eleven machine specs, A39-A40); the design doc's 善後 column, 2.22.5 row and D-5.6/D-5.7;
+  TESTING's 2.22.5 lines; VANILLA-NOTES; REFERENCES R62 corrected and R63; the package notes (NOTES-K1..K4) folded into
+  the docs and removed.
+
 ## [2.22.4] - 2026-12-18
 
 The machines go live. The whole ship has one state (L0), every bot has a state (L3, only ever stricter than before),

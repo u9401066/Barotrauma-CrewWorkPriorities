@@ -123,6 +123,8 @@ Since 2.22.5 also:
   `waterparty` in 2.22.9; every disagreement should be the board's richer inputs: monsters, the risk cap, StayInside).
 - recovery (`<IncidentFixes recovery recoverydoors>`): `recov_done`, `recov_overdue`, `recov_doors` (doors reopened).
 - survey (`<IncidentFixes survey>`): `clue_expired` (clues nobody looked at within `cluehorizon`).
+- mirrors (`<MachineFixes mirrors>`, 2.22.5 review): `mirror_illegal` (escort or warden writes the table does not allow:
+  must be 0) and `mirror_late` (the most mirror runs past their horizon at one sweep).
 
 The last line is pure ASCII, so it survives any console encoding. During the round the audit (`<Audit>`) prints red or
 orange `[CWP 稽核]【…】` lines, each once per round and each naming the mechanism that acted (`（機制：…）`):
@@ -294,6 +296,28 @@ normal round with a fight, a breach or two and a small fire, then send the round
 valid, one machine per managed bot, every lease mirrored, every run past its horizon reported), 事故 (every known outer gap
 and home fire has a run, Working has a lease, a declared reason or a free list for every unstaffed run) and 損管舊路徑 (the
 board grants every duty when it decides, the meter's line and fields, the retired key). Only failures print.
+
+### Lines to look for in the first 2.22.5 rounds
+
+2.22.5 has only been through the offline checks and one review round on the code; it has never run in the game. Play a
+normal round with a breach, a small fire and, if you can, a trip outside with a monster around (or an enemy sub), then
+send the round lines 開放水域, 收尾, 查看 and 狀態機 and the `[CWP RESULT]` line.
+
+| Change (switch) | Look for |
+| --- | --- |
+| Open-water backup (`<IncidentFixes waterparty waterrange>`) | `[CWP 登艦] <you> 在水中（敵人：…，q …）→ <bot> 跟出去（自身風險 …，上限 …）`, or `… 派不出人：<why>` with the radio line 「[player]，船上派不出人去支援你（why），先往船上撤！」. Round line 「開放水域：求援 N 次（有人去 a、死信 b：最常見「…」）；舊規則不同 d；舊增援自己派 0」: 舊增援自己派 must be 0 while waterparty is on. A guard dragging a downed crewmate home is never called in, even when an enemy sub opens fire. |
+| Recovery (`<IncidentFixes recovery recoverydeadline>`) | `[CWP 收尾] 破洞 <room>：等事故穩定 → 收尾中（清單：…）`, then `… → 完成（用時 N 秒）` and the radio 「…收尾完成，回到備戰。」 (only when calm). A red `… 逾時放棄：<item>（why）` is worth sending. Round line 「收尾：事故 N，完成 a、逾時放棄 b、進行中 c（最常卡：…）；重開門 r（玩家動過略過 p）」. One list per incident (it no longer re-arms after it completes); a wet room (ballast, airlock) is not surveyed. |
+| Door restore (`recoverydoors`) | `[CWP 收尾] 重開 <door>（<bot>）` and 「[room]那邊乾了，我去把[door]打開。」 (a fire door: 「[room]的火滅了…」). A door you opened yourself is not counted (detail line 「已經是開的（不是…按開的，不算重開）」). |
+| Survey (`<IncidentFixes survey cluehorizon>`) | `[CWP 查看] 線索 敲擊聲@<room> → 派 <bot> 查看`; round line 「查看：線索 N，看過 s、過期 e；事故後先巡 h 間」. A monster ramming a dry hull is Rest work now; only a knock or blast by an open breach goes first. |
+| Suit deadline (`<ShipFixes suitdeadline suitminutes>`) | `[CWP 潛水衣] 平息 5 分鐘：還有 n 件沒收 → 改放最近的櫃子`. Your own suit is never touched. |
+| Departure devices (`<ShipFixes readydevices>`) | Once per docking 「出港前：…狀況偏低（低於 95%），要整修。」. |
+| Mirrors (`<MachineFixes mirrors>`) | The 狀態機 round line ends 「；鏡像 不合法轉移 0、同時超過觀察時限最多 h」 and RESULT has `mirror_illegal` (must be 0) and `mirror_late`. A `[CWP 狀態] 鏡像不合法的轉移` line is a bug to send. |
+
+`cwp_board check` has three new groups: 開放水域 (every water charge has an offer or a dead letter, no own sends while
+waterparty is on, every water lease has its escort, no water offer on an enemy vessel), 收尾 (every contained incident has
+a list, every item a status and every waiver a reason, no restored door touched by a player, a builder per kind, no list
+running in a crisis) and 查看 (the clue machine agrees with the clue list, Ship surveys staffed or dead-lettered), and 狀態機
+gains the mirrors line. The 狀態機 group's spec count is now 11/11. Only failures print.
 
 ## Checking a refactoring
 

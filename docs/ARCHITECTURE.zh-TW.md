@@ -288,7 +288,7 @@ LuaCs think（2.22.4，伺服器每一格呼叫一次）→ FrameDriver.Frame：
   還要它時不撤（拾回撿起之後、換彈箱預留了箱子之後）。功能只聽到 `Granted` 和 `Ended`。
 - **成本模型**（`Domain/Scheduling/Value.cs`，純規則）：一格（bot，工作）值 `Gain = S·q·(P(τ) − P(τ+H))` 條命，減去去的人的風險 `R`、
   離開的崗位 `O`、用掉的庫存 `C` 和 `κ·τ`。`P` 是對著工作時鐘的線性成功率；「晚一點」從這件工作最快的人算起，所以已經在現場的人
-  不會比遠處的人便宜。每條命一樣重（玩家＝bot）。每一項都是估計，程式裡標 APPROX（`// APPROX:`），A1–A38：
+  不會比遠處的人便宜。每條命一樣重（玩家＝bot）。每一項都是估計，程式裡標 APPROX（`// APPROX:`），A1–A40：
   - A1 成功率斜坡 `P(τ)`：直線，加上餘裕；
   - A2 發布者沒說明的工作種類用的預設利害（`Stakes.Default`）；
   - A3 沉船分攤（下沉、壓壞）和裝置的命（依威脅的 `DeviceLives*`）；
@@ -332,7 +332,7 @@ LuaCs think（2.22.4，伺服器每一格呼叫一次）→ FrameDriver.Frame：
     航道和敵人項每隔 `HostileReach` 取一點，最多 10 點，最後一點是目標（`HazardMap.AppraiseOutside`）；
   - A31（2.22.5）船外有武器的人算 `BoardThreat` 0.3，和登敵船一樣；船外的危險是 `WaterHumanDanger` 0.05，在原版戰力 / 5000 的尺度上
     介於 Crawler（0.02）和 Hammerhead（0.1）之間；
-  - A32（2.22.5）船務層查看的利害（撞擊或爆炸聲，或開著的破洞旁的線索）：S = 0.02 × 船上人數、q 0.3、時鐘 120 秒（`Weights.Survey*`）；
+  - A32（2.22.5）船務層查看的利害（開著的破洞旁的撞擊或爆炸聲；審查 survey-3）：S = 0.02 × 船上人數、q 0.3、時鐘 120 秒（`Weights.Survey*`）；
     一般層的查看沿用舊的優先度當分數：煙 50、聲響 40；
   - A33（2.22.5）收尾的電力回報列出低於 50% 的電池（`Recovery.Power`）；只回報，2.22.7 的帳本會取代它；
   - A34（2.22.5）水中被圍的人附近的怪物算 `BoardThreat` × min(3, 戰力 / 100) 個武裝的人（一隻 Crawler 算一個）；船外的危險照原版
@@ -342,7 +342,10 @@ LuaCs think（2.22.4，伺服器每一格呼叫一次）→ FrameDriver.Frame：
   - A37（2.22.5）事故簿直接從進行中的狀態收掉的破洞或火災（玩家焊好的洞、別人滅掉的火），在它「已控制」計數增加的那一秒也開收尾清單；
     兩件同時消失可能都開；每個動作仍由檢查和重開門的條件把關（`RecoveryBook.Lists`）；
   - A38（2.22.5）敵船收尾清單的「戰鬥關門」回報：數自己船上房間之間、一邊水超過 30% 或有火、而門控紀錄沒有的關著的門，
-    等 BattleDoors 自己公開它的清單為止（`Recovery.KeptShut`）。
+    等 BattleDoors 自己公開它的清單為止（`Recovery.KeptShut`）；
+  - A39（2.22.5 審查）`<Escort keepaboard>` 留下的可派名額照固定順序給水中支援的位置，代替工作板依利害選：先給上一次解題有人能接的位置，
+    再給每個人的第一個名額，再給 q 高的（`Boarding.Water.RankPlaces`；能不能接的記號是上一次解題的）；
+  - A40（2.22.5 審查）架子上最後看到的那支滅火器（每 3 秒看一次）在活著的玩家身上時，這個架子算放回了：船員拿不回來（`Extinguishers.PlayerKeeps`）。
 - **風險上限**（`Risk.WithinCap`）：人命和船的工作最多 `min(20%, ½·可救的命)`，但不低於財產的 1%；財產和拾回 1%；已經沒救的不冒險。
   路上的風險連續 2 秒超過上限的 1.25 倍，執行器和 `Boarding.Watch` 就中止；`FailMemory` 讓那個 bot 30 秒內不再接這件事。
 - **分層精確求解**（`ClearingHouse.Layers`）：人命、船、其他，依序在上一層剩下的人裡各做一次匈牙利指派；任期和換手上限維持穩定，
@@ -369,6 +372,10 @@ LuaCs think（2.22.4，伺服器每一格呼叫一次）→ FrameDriver.Frame：
   修正只在記憶體裡、只修違反那個 mod 自己宣告意圖的明確缺陷，每項都寫紀錄、可關；每個轉接器載入時一條 `[CWP 整合]`。
 - **補丁**：124 → 98 個，原版方法 94 → 87 個（刪掉 M1/M2、M3 改成策略掛點、M4 合併同一方法的補丁）。重播工具 `tools/replay`
   用同一份 Domain 程式重算錄下的求解。
+- **船外：第二個登艦發布者（2.22.5，`<IncidentFixes waterparty>`）**：`Boarding.Water` 為船外的玩家或倒在船外的人（開放水域、殘骸、遺跡；
+  不含重生穿梭艇、不含敵船上）發布 Vessel 0 的登艦工作：和敵船掩護同一種工作、同一個執行器、同一套風險上限，所以同一次解題一起權衡。
+  見「船外、收尾和鏡像（2.22.5）」。船外敵人項（`HazardMap.HostileOutside` = `Boarding.Water.Danger`）把水中敵人的危險加到路線的船外節點；
+  我方房間和敵船房間裡的敵人交給房間自己的敵人項。
 
 ## 設定視窗、撤離和保乾（2.22.3）
 
@@ -417,8 +424,8 @@ LuaCs think（2.22.4，伺服器每一格呼叫一次）→ FrameDriver.Frame：
   監看（Watched，可以停著，但超過時限 I2 監看會印紅字「沒往下走也沒交出」）、保持（Held，被 CWP 以外的東西留住：玩家命令、倒地、
   靠港；D10，沒有逾時）、平時（Ground，每個機器一個，沒有逾時）、結束（Terminal）。每一對（狀態, 事件）不是一條邊就是
   寫明原因的 `Ignore`；搶先事件（`Preempts`）不等停留時間。狀態機的數字只放在 `Hysteresis.cs`（CWP101）。
-- **目錄和檢查器**：`MachineCatalog` 列出七份規格：傷兵、敵船、破洞、火災、全船狀態（L0）、船員（L3，`BotStates`）、租約鏡像（L2）。
-  check-all 的 `MACHINES specs=7 … problems=0` 就是靜態檢查器（規則 1–8：到得了、非結束狀態都有出口、逾時或時限、一個平時、每一對
+- **目錄和檢查器**：`MachineCatalog` 列出十一份規格：傷兵、敵船、破洞、火災、全船狀態（L0）、船員（L3，`BotStates`）、租約鏡像（L2），
+  2.22.5 再加收尾清單、線索、陪同鏡像和顧爐鏡像。check-all 的 `MACHINES specs=11 … problems=0` 就是靜態檢查器（規則 1–8：到得了、非結束狀態都有出口、逾時或時限、一個平時、每一對
   都有決定、搶先事件離得開每個有停留時間的狀態……）；`inspect.ps1 machines` 印出表格。轉換時的不變式（`Tracked.Check`）每次狀態改變都會檢查，
   違反印「[CWP 狀態] 不變式：…」。
 - **全船狀態（L0，`<MachineFixes shipmode>`）**：整艘船一個答案：靠港、巡航、警戒、戰鬥、進水、棄船。`ShipSignalSource.Read`
@@ -442,6 +449,35 @@ LuaCs think（2.22.4，伺服器每一格呼叫一次）→ FrameDriver.Frame：
   從來沒跑過。P1（`<ActuatorFixes damage>` 關：Dispatch.Rank 抬升、A3、A5/A6、A2 派工那半）和 P2（`<BoardFixes damageboard>`
   關：Dispatch 自己派）保留，由 `OldPathMeter` 計數（「損管舊路徑」、RESULT 的 `oldpath=`）。同樣的決定點在預設路徑上跑，算在
   「P3 共用」，不算 P1。D2（刪 P1/P2）在 2.22.9 依這些數字決定。
+
+## 船外、收尾和鏡像（2.22.5）
+
+- **船外支援（`Combat/Boarding/Boarding.Water*`，`<IncidentFixes waterparty waterrange>`）**：相位 4、全船狀態之後，每秒一次：每個被支援的人
+  （船外的玩家，或倒在船外的任何人；`IsCharge`）算 q_raw = `waterrange` 內威脅權重的和（人 0.3，怪物 0.3 × min(3, 戰力 / 100)，A34）
+  − 0.3 × 附近有武器的船員（A36）；q_raw > 0 或人倒下就發布最多 `boardhands` 個 Vessel 0 的登艦工作（人命層）。評估（`WaterAppraise`）
+  走出艙的路（出口，然後直線游，A30），檢查射線、StayInside 和風險，最後是 `<Escort keepaboard>`：可派名額每秒排一次（A39）。
+  拿到的人跑護送的警衛目標（登艦出擊）；需要沒了、風險超過上限 1.25 倍、或 StayInside 禁止出艙時租約結束，但已經在外面
+  把倒下的人拖回船的不叫回（2.22.5 審查 water-2；StayInside 也放行這種救人）。waterparty 開著時舊的增援迴圈只在旁邊比對
+  （`Escort.ShadowHelp`、「舊規則/工作板不同」、`water_diff`）。派不到人的是死信並寫原因，`water.nobody` 叫玩家往船上撤。
+- **收尾（`Board/Incidents/RecoveryBook*`、`DamageControl/Recovery/Recovery*`，`<IncidentFixes recovery recoverydeadline recoverydoors>`）**：
+  破洞、火災或敵船事故「轉成已控制」（從進行中轉成非進行中，或復發後再控制住）時開一張清單，同一個鍵併進還活著的那張。
+  它的狀態機（`RecoveryMachine`，待命是監看狀態）：待命 → 事故穩定、船安靜（`RecoveryQuiet`：航行、警戒、靠港）時收尾中 → 完成（5 秒）
+  → 結束；或在 `recoverydeadline` 逾時 → 600 秒後結束。被戰鬥打斷的時間累計、不重算，每張清單的逾時只算一次（審查 recovery-4）。
+  項目分**關卡**（門、巡查、潛水衣、滅火器、補彈、護甲）和**回報**（焊槍燃料、氧氣、抽水、傷員、拾回、已知破洞、電池、手動的反應爐）。
+  收尾除了重開門不自己派工：待辦項目給同類的既有發布者加 `RecoveryBook.Points`（補彈、換滅火器、用 `Upkeep.InsertFirst` 先巡、線索查看、
+  潛水衣期限）。檢查是 App 接上的委派（`RecoveryBook.Probe`）；完成和略過不再改回，門除外，事故又起時已完成的關卡重新確認（審查 recovery-3）。
+  巡查永遠走不到的房間（濕艙、沒有路點）略過（`Upkeep.Surveyable`）。重開門是每扇記錄的門一份快取的工作板工作（休整層、船務風險上限），
+  由 `AIObjectiveCloseDoor` 的開門模式做；只算 bot 自己按開的。完成行和一句合併的無線電結束清單。
+- **查看（`Duties/Investigation/Investigation.Board`，`<IncidentFixes survey cluehorizon>`）**：每條線索跑線索狀態機（沒看 → 已派 → 看過，
+  或 `cluehorizon` 後過期），是一份由 `AIObjectiveInvestigate` 做的工作板工作；平常是休整層，開著的破洞旁的敲擊或爆炸聲是船務層（A32）。
+- **鏡像（`Board/Machines/Mirrors`，`<MachineFixes mirrors>`）**：陪同目標的階段（`EscortMirror`）和反應爐看守的狀態（`WardenMirror`）的
+  唯讀 Tracked 紀錄，由 `AIObjectiveEscort.SetPhase` 和 `AIObjectiveFuelWatch.State` 寫入。表不允許的寫入印問題行並強制寫入；
+  不發 I2 警報（陪同的階段由命令留住，看守有自己的卡住監看）。回合的「狀態機」行和 RESULT 的 `mirror_illegal`、`mirror_late` 回報它們。
+- **名冊位元（`Board/Roster`）**：名冊的列存下沒合併的「倒地／不適合」和「命令／反射」位元，`BotStates` 直接從列讀，不再重問舊判斷。
+- **包裝（`Board/Execution/CwpRetreat`、`CwpGoHold`）**：四個撤離目標（LeaveFire、LeaveBlast、LeaveHazard、AirPocket）繼承 `CwpRetreat`，
+  三個走過去待命的（StandBy、EscortReach、TestGo）繼承 `CwpGoHold`；設計上行為不變（沒有開關），用 `inspect.ps1 compare` 和 check-all
+  的 A4 搜尋（`wraps=7/7`）檢查。go-to 完成時怎麼處理由各目標自己決定：重複的 go-to 會經由 `IsDoneFollowing` 完成（Ref R62）。
+  ComeAboard/GoAboard（救命的回船路）不包（D-5.11，2.22.10）。
 
 ## 下層呼叫上層
 

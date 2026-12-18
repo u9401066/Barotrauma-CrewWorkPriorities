@@ -3,8 +3,8 @@
 // second by the investigation's tick (Awareness is Crew and can't hold a Board tracker). With the board's jobs on, each
 // unresolved clue is one BoardJobs job (Sub = ErrandSource.Investigation 22, Target = the clue's number) carried out by the
 // existing AIObjectiveInvestigate; the investigation's own pick (PickBot, RosterSweep.Claim) is skipped. Layer (§3.4):
-// Ship for a knock or a blast, or a clue next to an open breach (S = aboard × SurveyShare, q = SurveyQ, clock SurveyClock:
-// APPROX A-5.4); else Rest (points = the investigation's own priority, plus recovery's points while its Survey item for the
+// Ship for a knock or a blast next to an open breach (S = aboard × SurveyShare, q = SurveyQ, clock SurveyClock: APPROX A-5.4;
+// 2.22.5 review survey-3: the zh-TW summary's stricter reading, so a monster ramming a dry hull stays Rest work); else Rest (points = the investigation's own priority, plus recovery's points while its Survey item for the
 // clue's room is pending). Off: the 2.22.4 path exactly (own pick, the 120 s drop in Awareness.Clues).
 using Barotrauma;
 using Microsoft.Xna.Framework;
@@ -255,7 +255,10 @@ namespace CrewWorkPriorities
             return sj;
         }
 
-        /// <summary>§3.4: a knock or a blast, or any clue while a breach incident is open in its room or a room joined to it by a gap.</summary>
+        /// <summary>
+        /// §3.4 as the approved zh-TW summary reads it (2.22.5 review survey-3): a knock or a blast while a breach incident is
+        /// open in its room or a room joined to it by a gap (likely a second leak); smoke, and any clue with no breach near, is Rest.
+        /// </summary>
         private static bool ShipLayer(Awareness.Clue clue, out bool breach)
         {
             breach = BreachOpen(clue.Hull);
@@ -271,7 +274,7 @@ namespace CrewWorkPriorities
                     if (breach) { break; }
                 }
             }
-            return breach || clue.Kind != Awareness.ClueKind.Smoke;
+            return breach && clue.Kind != Awareness.ClueKind.Smoke;
         }
 
         /// <summary>A breach incident of this room is Detected, Unstaffed, Assigned or Working (2.22.4 IncidentBook, keyed by hull).</summary>

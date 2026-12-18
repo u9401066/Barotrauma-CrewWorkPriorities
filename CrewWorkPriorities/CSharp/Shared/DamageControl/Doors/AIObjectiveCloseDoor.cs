@@ -58,6 +58,8 @@ namespace CrewWorkPriorities
         public readonly bool Opens;
         /// <summary>2.22.5 (K2): the open mode let go of the door in DoorControl (once, before its first press).</summary>
         private bool released;
+        /// <summary>2.22.5 review (recovery-5): game seconds of the open mode's last press (NaN: it never pressed), so a restore counts only the bot's own opening.</summary>
+        public double PressedAt { get; private set; } = double.NaN;
         private Item button;
         private AIObjectiveGoTo goTo;
         private int presses;
@@ -153,6 +155,7 @@ namespace CrewWorkPriorities
                     DoorControl.Release(Door, "收尾重開");
                 }
                 pressTimer = PressInterval;
+                if (Opens) { PressedAt = Timing.TotalTime; }
                 Doorways.Press(button, character);
                 return;
             }

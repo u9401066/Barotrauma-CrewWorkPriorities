@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 2.22.5 (C0, SPEC-2.22.5 §9) bot lines: recovery (K2: recovery.done, recovery.door, recovery.what.*), survey (K4: survey.go, survey.clue.*) and the departure devices (K4: ready.devices). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<!-- 2.22.5 (C0, SPEC-2.22.5 §9) bot lines: recovery (K2: recovery.done, recovery.door, recovery.door.fire, recovery.what.*), survey (K4: survey.go, survey.clue.*) and the departure devices (K4: ready.devices). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
 <infotexts language="English" nowhitespace="false">
   <cwpline.recovery.done>Done cleaning up after [what]; back to readiness.</cwpline.recovery.done>
   <cwpline.recovery.door>[room] is dry now, I'll open [door] again.</cwpline.recovery.door>
+  <cwpline.recovery.door.fire>The fire in [room] is out, I'll open [door] again.</cwpline.recovery.door.fire>
   <cwpline.survey.go>I'll check [room] for that [clue].</cwpline.survey.go>
   <cwpline.ready.devices>Before we leave: [list] are below [pct]% and need an overhaul.</cwpline.ready.devices>
   <cwpline.recovery.what.breach>the breach in [room]</cwpline.recovery.what.breach>

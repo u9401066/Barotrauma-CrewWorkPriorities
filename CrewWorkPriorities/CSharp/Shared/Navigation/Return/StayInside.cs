@@ -160,7 +160,8 @@ namespace CrewWorkPriorities
         /// Why this bot may still go out (null: it may not): the crew's own reinforcement for someone down or swarmed out there
         /// (2.22.0.2: named as such; 2.22.0.1 called it a player's order, since it counts as one for being busy), a player's
         /// order, an outside rescue, cutting its way in. 2.22.2 (C21): a Boarding or Extract holder's sortie only once its enemy
-        /// vessel's incident is Contained or later (<see cref="BoardSortieMayGo"/>); before that it is held like anyone.
+        /// vessel's incident is Contained or later (<see cref="BoardSortieMayGo"/>); before that it is held like anyone. 2.22.5
+        /// review: a water holder out there dragging its downed charge home (Boarding.Water.Rescuing).
         /// </summary>
         private static string Exempt(AIObjectiveManager manager, Character bot)
         {
@@ -168,6 +169,9 @@ namespace CrewWorkPriorities
             if (Escort.BoardSortieOf(bot) is AIObjectiveEscort boarding)
             {
                 if (BoardSortieMayGo(boarding.Charge)) { return $"登艦／拖出 {boarding.Charge?.Name ?? "敵船上的人"}（敵船已壓制）"; }
+                // 2.22.5 review (water-2): a water sortie already out dragging its downed charge home, as 2.22.4 spared the
+                // crew's own reinforcement (calling it in would drop him in the water).
+                if (Boarding.Water.Rescuing(bot, boarding.Charge)) { return $"船外支援 {boarding.Charge.Name}（拖倒下的人回船）"; }
                 board = true;
             }
             else if (Escort.AutoOf(bot) is { OnStandby: false } sortie) { return $"增援 {sortie.Charge?.Name ?? "船外的人"}（船員自己派的，救倒下或被圍的人）"; }

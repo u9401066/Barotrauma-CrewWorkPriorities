@@ -28,7 +28,7 @@ namespace CrewWorkPriorities
         /// <summary>Door items waived this round because a player worked the door since the shut.</summary>
         internal static int PlayerSkipped { get; private set; }
 
-        /// <summary>This round's restores: the door, when it was found open, the seconds since a player touched it then (self-check c).</summary>
+        /// <summary>This round's restores: the door, when the bot pressed it open, the seconds since a player touched it at that press (self-check c).</summary>
         internal static readonly List<(int Door, double At, double PlayerSince)> Restores = new List<(int, double, double)>();
         /// <summary>The doors counted in <see cref="PlayerSkipped"/> (once each).</summary>
         private static readonly HashSet<int> skipped = new HashSet<int>();
@@ -40,6 +40,28 @@ namespace CrewWorkPriorities
         private static readonly HashSet<int> doorSaid = new HashSet<int>();
         /// <summary>Scratch: the logged shuts.</summary>
         private static readonly List<DoorControl.ShutEntry> doorEntries = new List<DoorControl.ShutEntry>();
+        /// <summary>
+        /// 2.22.5 review (spec-5, SPEC §11): each door's job, built once and republished each second with a fresh offer (no
+        /// allocation per second after the first), by door item id; dropped when the door is no longer published.
+        /// </summary>
+        private static readonly Dictionary<int, DoorJob> doorJobs = new Dictionary<int, DoorJob>();
+        /// <summary>Scratch: the door jobs not published this second.</summary>
+        private static readonly List<int> staleJobs = new List<int>();
+
+        /// <summary>One door's restore job, built once (its callbacks read the shut entry refreshed each second).</summary>
+        private sealed class DoorJob
+        {
+            /// <summary>The door.</summary>
+            public Door Door;
+            /// <summary>Its logged shut (refreshed each second).</summary>
+            public DoorControl.ShutEntry Entry;
+            /// <summary>The job's key.</summary>
+            public WorkKey Key;
+            /// <summary>The offer's label ("收尾重開：…").</summary>
+            public string Label;
+            /// <summary>The job published each second.</summary>
+            public BoardJob Job;
+        }
 
         /// <summary>The job's key on the board.</summary>
         private static WorkKey KeyOf(Door door) => new WorkKey(WorkKind.Job, door.Item.ID, (int)ErrandSource.DoorRestore);
@@ -52,7 +74,11 @@ namespace CrewWorkPriorities
         {
             mayRestore.Clear();
             published.Clear();
-            if (!BoardJobs.On || !DoorControl.LogOn) { return; }
+            if (!BoardJobs.On || !DoorControl.LogOn)
+            {
+                doorJobs.Clear();
+                return;
+            }
             doorEntries.Clear();
             DoorControl.AllLogged(doorEntries);
             foreach (var entry in doorEntries)
@@ -64,24 +90,50 @@ namespace CrewWorkPriorities
                 published.Add(door.Item.ID);
                 Offer(entry);
             }
+            DropStaleJobs();
         }
 
-        /// <summary>One door's restore job (Rest layer, Upkeep class).</summary>
+        /// <summary>One door's restore job (Rest layer, Upkeep class): the cached job with this second's offer.</summary>
         private static void Offer(DoorControl.ShutEntry entry)
         {
             var door = entry.Door;
-            var stake = new Stake(Layer.Rest, 0f, 0f, RestoreWork, points: Weights.Default.RecoveryPoints);
-            var offer = new WorkOffer(KeyOf(door), $"收尾重開：{Doorways.Label(door)}", JobGroup, LeaseRules.ClassValue(WorkClass.Upkeep),
-                siteHull: door.Item.CurrentHull?.ID ?? 0, cls: WorkClass.Upkeep, ttl: 3f, stake: stake);
-            BoardJobs.Publish(new BoardJob
+            if (!doorJobs.TryGetValue(door.Item.ID, out var dj) || dj.Door != door)
             {
-                Offer = offer,
+                dj = NewDoorJob(door);
+                doorJobs[door.Item.ID] = dj;
+            }
+            dj.Entry = entry;
+            var stake = new Stake(Layer.Rest, 0f, 0f, RestoreWork, points: Weights.Default.RecoveryPoints);
+            dj.Job.Offer = new WorkOffer(dj.Key, dj.Label, JobGroup, LeaseRules.ClassValue(WorkClass.Upkeep),
+                siteHull: door.Item.CurrentHull?.ID ?? 0, cls: WorkClass.Upkeep, ttl: 3f, stake: stake);
+            BoardJobs.Publish(dj.Job);
+        }
+
+        /// <summary>Builds a door's job and its callbacks once.</summary>
+        private static DoorJob NewDoorJob(Door door)
+        {
+            var dj = new DoorJob { Door = door, Key = KeyOf(door), Label = $"收尾重開：{Doorways.Label(door)}" };
+            dj.Job = new BoardJob
+            {
                 Appraise = (bot, o) => Appraise(bot, door),
-                Act = lease => Act(lease, entry),
+                Act = lease => Act(lease, dj.Entry),
                 Wanted = () => Wanted(door),
                 Ended = (lease, end, why) => Ended(lease, door),
                 Group = JobGroup,
-            });
+            };
+            return dj;
+        }
+
+        /// <summary>Drops the cached jobs of doors not published this second (a lease under way keeps its own job in BoardJobs).</summary>
+        private static void DropStaleJobs()
+        {
+            if (doorJobs.Count == published.Count) { return; }
+            staleJobs.Clear();
+            foreach (var id in doorJobs.Keys)
+            {
+                if (!published.Contains(id)) { staleJobs.Add(id); }
+            }
+            for (int i = 0; i < staleJobs.Count; i++) { doorJobs.Remove(staleJobs[i]); }
         }
 
         /// <summary>Still to open: the door there and shut, its item pending in an open checklist.</summary>
@@ -149,27 +201,47 @@ namespace CrewWorkPriorities
             return DoorControl.RestoreBlock(door, shutAt, Timing.TotalTime);
         }
 
-        /// <summary>"[room]那邊乾了，我去把[door]打開。" once per door (chatter: dropped in a crisis, D7).</summary>
+        /// <summary>
+        /// "[room]那邊乾了，我去把[door]打開。" once per door (chatter: dropped in a crisis, D7). 2.22.5 review (recovery-7): by
+        /// the shut's reason. A fire shut names the burned side (the side that is not FireOutside) with recovery.door.fire; a
+        /// flood shut names the side that is not the dry one; a pressure shut (no dry side logged) names the side with more
+        /// water now.
+        /// </summary>
         private static void SayDoor(Character bot, DoorControl.ShutEntry entry)
         {
             var door = entry.Door;
             if (!doorSaid.Add(door.Item.ID) || !DoorControl.TwoRooms(door, out var a, out var b)) { return; }
-            var wet = entry.DryHull == a.ID ? b : entry.DryHull == b.ID ? a : a;
+            var other = entry.DryHull == a.ID ? b : entry.DryHull == b.ID ? a : null;
+            var room = other ?? (b.WaterPercentage > a.WaterPercentage ? b : a);
             string name = Lines.Get("ship.door.between", "[a]和[b]之間的門", ("a", Storage.HullName(a)), ("b", Storage.HullName(b)));
-            string line = Lines.Get("recovery.door", "[room]那邊乾了，我去把[door]打開。", ("room", Storage.HullName(wet)), ("door", name));
+            string line = entry.Reason == DoorControl.ShutReason.Fire
+                ? Lines.Get("recovery.door.fire", "[room]的火滅了，我去把[door]打開。", ("room", Storage.HullName(room)), ("door", name))
+                : Lines.Get("recovery.door", "[room]那邊乾了，我去把[door]打開。", ("room", Storage.HullName(room)), ("door", name));
             Speech.Say(bot, Talk.Chatter, Topic.Doors, line, "cwprecoverydoor", $"recoverydoor:{door.Item.ID}",
                 new Stake(Layer.Rest, 0f, 0f, RestoreWork, points: Weights.Default.RecoveryPoints), 30f);
         }
 
-        /// <summary>The lease ended: a door found open is a restore (counted, kept with the player's last touch for the live check).</summary>
+        /// <summary>
+        /// The lease ended: a door found open is a restore (counted, kept with the player's last touch for the live check).
+        /// 2.22.5 review (recovery-5): only when the bot's own press opened it. A door opened with no press of the bot's, or
+        /// one a player touched after the press, ends quietly (a detail line, no count): the player opened it. The player's
+        /// last touch is measured at the press, not at the lease's end.
+        /// </summary>
         private static void Ended(BoardLease lease, Door door)
         {
             if (door?.Item == null || door.Item.Removed || !door.IsOpen) { return; }
             double now = Timing.TotalTime;
-            DoorsRestored++;
             doorSaid.Remove(door.Item.ID);
+            double pressed = (lease?.Objective as AIObjectiveCloseDoor)?.PressedAt ?? double.NaN;
+            double since = PlayerSince(door, now);
+            if (double.IsNaN(pressed) || since < now - pressed)
+            {
+                Log.Detail(LogArea.Damage, $"[CWP 收尾] {Doorways.Label(door)} 已經是開的（不是 {lease?.Bot?.Name ?? "?"} 按開的，不算重開）");
+                return;
+            }
+            DoorsRestored++;
             if (Restores.Count >= MaxRestores) { Restores.RemoveAt(0); }
-            Restores.Add((door.Item.ID, now, PlayerSince(door, now)));
+            Restores.Add((door.Item.ID, pressed, since - (now - pressed)));
             Log.Detail(LogArea.Damage, $"[CWP 收尾] {Doorways.Label(door)} 已重開（{lease?.Bot?.Name ?? "?"}）", Color.LightGreen);
         }
 

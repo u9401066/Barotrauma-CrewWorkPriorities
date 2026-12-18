@@ -41,3 +41,7 @@ Escort.ShadowHelp
 # 2.22.5 (integrator, NOTES-K1 §1, NOTES-K4 §3): the old reinforcement loop (now reused lists) and the survey publisher.
 Escort.UpdateReinforce
 Investigation.Publish
+# 2.22.5 review (spec-5, SPEC-2.22.5 §11): recovery's door-restore publisher (one cached job per door, a fresh offer each second).
+Recovery.PublishJobs
+Recovery.PublishDoors
+Recovery.Offer

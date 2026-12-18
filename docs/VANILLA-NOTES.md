@@ -697,6 +697,21 @@ Read in the official source at v1.15.40.0, the decompiled 1.15.40.0 server and t
   and `Remove()`s it, so a sealed hole is gone from `Gap.GapList`, not just closed. Seal leases are per gap; a welder with
   several gaps in one room gets one lease after the other.
 
+## Go-tos, wet rooms and the respawn shuttle (2.22.5)
+
+- **A repeating go-to does complete.** `AIObjectiveGoTo.CheckObjectiveState` never completes a go-to built with
+  `repeat: true`, but `Act` does: once `IsDoneFollowing()` holds (close enough, the target visible, not climbing) it calls
+  `OnCompleted()`, which stops the movement and fires `Completed` (AIObjectiveGoTo.cs :517–521, :810–826, :1017). With no
+  completion handler the go-to stays a sub-objective and holds the bot at the target; a handler that removes it makes the
+  parent build a new one on its next `Act`. (Ref R62)
+- **Some rooms are wet rooms by name.** A hull whose name holds ballast, bilge, airlock or dockingport is a wet room
+  whatever the sub file says (`Hull.ForceAsWetRoom`). On the Humpback that is 9 of its 18 hulls. CWP's upkeep round never
+  walks a wet room, so recovery does not ask it to. (Ref R63)
+- **The respawn shuttle is nobody's sub.** It keeps TeamID None, so `IsCrewSub` is false and a player in it, docked or
+  not, counts as "away"; `Submarine.IsRespawnShuttle` tells it apart (the respawn manager's list). (Ref R63)
+- **Nobody takes an item out of a character's inventory.** A player who keeps the bracket's extinguisher holds it for
+  good: vanilla's AI and CWP's swap only take items lying in containers or on the floor.
+
 ## Server
 
 - **When no player is alive and nobody can respawn, the round ends after 120 seconds.** An empty server counts as well.

@@ -3,6 +3,128 @@
 2.6.0 以前的版本對應 Barotrauma 1.13；2.6.0 起對應 Barotrauma 1.15 與 LuaCs 外掛版。各版完整說明寫在遊戲內的 `priorities.xml`。
 [English](CHANGELOG.md)
 
+## [2.22.5] - 2026-12-18
+
+回到備戰。在船外被圍的玩家、或倒在船外的任何人，由工作板派武裝增援，風險上限和登敵船一樣。每個破洞、火災、敵船戰鬥結束後都有收尾清單：
+重開船員關的門、再巡一次被打到的房間、收好潛水衣、放回滅火器，做完時船員會說回到備戰。線索交給工作板派人查看，潛水衣有收好的期限，
+出港檢查列出狀況偏低的引擎、壓艙泵、聲納。2.22.4 順延的也補上了：陪同與顧爐的狀態鏡像、名冊裡沒合併的位元。D2 還沒達成
+（2.22.2 以後還沒有玩過的回合），所以舊的損管路徑 P1／P2 仍留在開關後面。**玩家只被計算，從不被指派；你的命令永遠優先。**
+
+每一項都有自己的開關（預設值見下），**`cwp_board legacy` 照樣讓整個回合回到 2.20.7**（那行也列出 2.22.5 的開關）。
+
+**測試：只做了離線檢查，從沒在遊戲裡跑過。** 四個工作包平行開發、整合，然後整體一輪審查（見「審查修正」）。check-all：對遊戲
+1.15.40.0 和 LuaCs 1.0.125 編四份（伺服器和玩家端）、綁定檢查（伺服器 274 型別、1468 成員；玩家端 307 型別、1561 成員；都沒缺）、
+補丁全部找到（伺服器 98、玩家端 99）、兩份的結構、lint 和棘輪、CWP100–CWP103／CWP200、XML、設定鍵清單和三種語言的名稱（739 個鍵，
+沒有孤兒）、digest 自測、重播工具編譯、狀態機檢查器（`MACHINES specs=11 states=72 edges=223 problems=0`）、HarmonyX 版本、A4、A8、A10
+搜尋（`wraps=7/7`）。伺服器版用 `inspect.ps1 compare` 和 2.22.4 比過（見「給開發者」）。
+
+### 你會注意到的
+- **船外增援走工作板**（`<IncidentFixes waterparty waterrange>`）：在船外（開放水域、殘骸、遺跡）的玩家，或倒在船外的任何人，30 公尺內
+  有敵人時，工作板發一份登艦工作：怪物照原版的戰鬥力換算（Crawler 約一個武裝的人，Hammerhead 約三個），扣掉在外面和他一起、有武器的船員
+  （你手上有武器也算）。有人倒下一定發。去的人自身風險有上限，和登艦一樣，不會派人去送死。沒人能去時 bot 會說
+  「[player]，船上派不出人去支援你（原因），先往船上撤！」。敵船開火時不准出艙，已經出去的人叫回來，正把倒下的人拖回船的警衛除外。
+  `<Escort keepaboard>` 的人照樣留在船上。舊的增援規則只在旁邊比對（「舊規則/工作板不同」）。
+- **收尾清單**（`<IncidentFixes recovery recoverydeadline>`）：破洞、火災或敵船戰鬥控制住、船也安靜了（航行、警戒或靠港）以後，列一張清單：
+  - 破洞：重開船員關的門、再巡被打到的房間、收好潛水衣；回報焊槍燃料、氧氣瓶、電池；
+  - 火災：重開防火門、滅火器放回架上、巡房間、收好潛水衣；
+  - 敵船：補彈、護甲換回、巡被打到的房間、收好潛水衣；回報破洞、抽水、傷員、可拾回的東西（取代戰後的「[CWP 戰後]」那行）。
+
+  一有新事故清單就立刻暫停。全部做完時 F3 印「[CWP 收尾] 破洞 機艙 → 門 3/3、巡查 2/2、潛水衣 5/5 → 完成（用時 N 秒）」，bot 說
+  「機艙破洞收尾完成，回到備戰。」（只在平靜時）。超過 `recoverydeadline`（600 秒）算逾時，但仍繼續做；再過 600 秒才放棄，用紅字寫出卡在哪一項。
+  收尾除了重開門不自己派工：待辦的項目把同類的既有工作往前排。
+- **重開門**（`<IncidentFixes recoverydoors>`）：只開船員關的門（進水門、火災門、撤離時工作板關的門），而且兩邊水都低於 5%、沒有火、
+  沒有規則還要它關著、不是通往船外的門、氣閘或濕艙、關門後沒有玩家動過、門邊也沒有玩家。bot 說「[room]那邊乾了，我去把[door]打開。」，
+  火災門說「[room]的火滅了，我去把[door]打開。」。
+- **線索查看走工作板**（`<IncidentFixes survey cluehorizon>`）：煙、敲擊聲、爆炸聲保留 600 秒（原本 120 秒），是工作板的工作；平常是雜事，
+  只有開著的破洞旁邊的敲擊或爆炸聲優先（可能是第二個洞）。事故後巡視先走被打到的房間。
+- **潛水衣期限**（`<ShipFixes suitdeadline suitminutes>`）：事故穿上的潛水衣在船安靜後 5 分鐘內收好；超過就放最近有空位的櫃子。你身上的不會動。
+- **出港裝置**（`<ShipFixes readydevices>`）：出港檢查列出低於整修門檻（95%）的引擎、壓艙泵、聲納，每次靠港 bot 說一次。
+- **鏡像**（`<MachineFixes mirrors>`）：陪同目標的階段和反應爐看守的狀態當成唯讀的狀態機記錄；不合法的轉移印問題行。
+
+### 開關（預設值；false＝2.22.4）
+- `<IncidentFixes waterparty="true" waterrange="30" recovery="true" recoverydeadline="600" recoverydoors="true"
+  survey="true" cluehorizon="600">`；`recoverydeadline` 和 `cluehorizon` 下一回合生效。
+- `<ShipFixes suitdeadline="true" suitminutes="5" readydevices="true">`。
+- `<MachineFixes mirrors="true">` 現在有作用了。
+- 包裝沒有開關（設計上行為不變）。
+
+### F3 要看的
+- `[CWP 登艦] <名字> 在水中（敵人：…，q …）→ <bot> 跟出去（自身風險 …，上限 …）` 和 `… 派不出人：<原因>`。
+- `[CWP 收尾] <事故>：等事故穩定 → 收尾中（清單：…）`、`→ 完成（用時 N 秒）`、紅字 `逾時放棄：<項目>（原因）`；細節 `重開 <門>（<bot>）`。
+- `[CWP 查看] 線索 <線索>@<房間> → 派 <bot> 查看`／`… 過期（N 秒沒人去看：原因）`。
+- `[CWP 潛水衣] 平息 5 分鐘：還有 n 件沒收 → 改放最近的櫃子`。
+- `[CWP 狀態] 鏡像不合法的轉移`（不應該出現）。
+- 回合行：開放水域（求援、有人去、死信和最常見的理由、和舊規則不同、舊增援自己派：0）、收尾（事故、完成、逾時放棄、進行中、最常卡的項目、
+  重開門、玩家動過略過）、查看（線索、看過、過期、事故後先巡），狀態機多「鏡像 不合法轉移 m、同時超過觀察時限最多 h」。
+- RESULT 多了 `water_cover water_nobody water_diff recov_done recov_overdue recov_doors clue_expired mirror_illegal mirror_late`。
+- `cwp_board check` 多三組：開放水域、收尾、查看；狀態機組多一行鏡像（規格 11/11）。
+
+### 已知問題和估計
+- 估計（程式裡標 APPROX，列在 ARCHITECTURE）：**A29** waterrange 內的威脅算已知；**A30** 游出去當直線；**A31** 船外有武器的人權重 0.3、
+  危險 0.05；**A32** 船務層查看的利害；**A33** 電池低於 50% 才回報；**A34** 怪物照原版戰鬥力；**A35** 「留在船上」那句只算一次；
+  **A36** 只有船外的船員抵銷威脅；**A37** 直接從進行中消失的破洞或火災也開清單；**A38** 敵船清單的門回報數門控紀錄沒有的關門；
+  **A39**（審查）keepaboard 留下的名額在解題前排好；**A40**（審查）玩家拿著不放回的滅火器算放回。
+- 沒做、已記在路線圖：`BattleDoors.KeptShut` 唯讀清單（A38，2.22.6）；keepaboard 改成工作板內的名額預算（A39，2.22.9）；`water.why.*` 台詞
+  和把 `Recovery.Tick` 搬到 `App/Wiring.cs`（2.22.10）。IL 比對沒辦法把新開關關掉，所以 A1「新開關全關」的證明留給遊戲裡的
+  `cwp_board legacy` 回合。
+- 焊槍燃料、電池、手動的反應爐只回報（2.22.7 才有人補焊料，反應爐單一負責人在 2.22.8）。
+- 遊戲裡還沒看過：真的怪物和玩家時的水中工作、真的破洞和火災後的清單、有玩家在旁邊時重開門、模組潛水衣的期限、相位 4 和 6 新工作的耗時。
+- 刻意和規格不同的地方：
+  - 事故又起時，活著的清單裡已完成的關卡（巡查、潛水衣、滅火器）重新確認，不再一直算完成（審查 recovery-3），第二場火也會再檢查；
+  - 查看：只有開著的破洞旁的敲擊或爆炸聲是船務層（照中文摘要的說法；§3.4 也允許任何敲擊聲）（審查 survey-3）；
+  - 線索狀態機放在 `Investigation.Board`，不在 `Awareness.Clues`（Awareness 屬於 Crew 層，不能持有 Board 的追蹤器）；改了
+    `cluehorizon` 會重建追蹤器並帶著每份的狀態；
+  - `StowDeadline` 涵蓋收尾在等的、bot 穿著的每一件潛水衣，不只發現後才穿的；「改給另一個 bot 收」對穿在身上的潛水衣做不到；
+  - 各領域的 Recover 格子數開著的清單；自檢「查看」(a) 接受只在工作板上的一般查看；出港裝置那行是整備清單的問題，前綴「整修：」，每次靠港說一次；
+  - `DoorControl.Release` 保留關門紀錄並標成已放開，直到看到門開了（按失敗時清單仍知道這扇門）；
+  - `CwpRetreat`／`CwpGoHold` 沒有 `Reset`（基底重設會讓走路早一格開始）；`CwpRetreat.CloseEnough` 預設是原版的 0（LeaveHazard 保留 40）；
+    陪同鏡像從 Prepare（目標的第一個階段）開始；顧爐鏡像的 Near 是平時狀態；
+  - 舊的增援迴圈只在 `Boarding.Water.Live` 成立時跳過（waterparty、boarding、工作板管登艦、伺服器）；boarding 關著時仍由舊觸發派人。
+
+### 給開發者
+- 新增：`Boarding.Water`（第二個登艦發布者、`Boarding.WaterWay`、`WaterLines`）、`HazardMap.HostileOutside`；`RecoveryMachine`、
+  `RecoveryBook`（清單、行）、`Recovery`（項目、檢查、門、電力、行）；`ClueMachine` 和 `Investigation.Board`；`DivingGear.StowDeadline/WornSince`；
+  `Readiness.Devices`；`Mirrors`、`EscortMirror`、`WardenMirror`；`MemberRow` 的 `MemberBits`；`CwpRetreat`、`CwpGoHold`；
+  `Upkeep.InsertFirst/Visited/Surveyable`。
+- check-all 強制包裝（`$WrapsEnforced`，A4 `wraps=7/7`）。`tools/hotpaths.txt` 加了水中的 tick、收尾的 tick、影子比對、舊增援迴圈、查看的發布、
+  重開門的發布；R19 維持 12。
+- `inspect.ps1 compare`，伺服器版，a815f0f（2.22.4）→ 這一版：`differences=987 (gone 6, new 858, shape 14, changed 109)`。消失：舊的
+  `AIObjectiveCloseDoor` 建構子（多了 `open` 參數）、`BotStates.Read(bot)`（改讀名冊的列）、`DivingGear.StowFailed`、`Escort.Parties()`（改成影子的）、
+  `Extinguishers.PickBot`、舊的 `MemberRow` 建構子（位元）。形狀：七個包裝的目標和兩個基底、`AIObjectiveFuelWatch.State`（鏡像的掛點）。
+  依工作包的變更：船外（Boarding 11、Escort 4、HazardMap 2）、收尾和門（DoorControl 6、AIObjectiveCloseDoor 4、Extinguishers 4、DivingGear 2、
+  Doorways 1）、查看（Investigation 5、Awareness 4）、包裝和鏡像（七個目標、AIObjectiveEscort、AIObjectiveFuelWatch、BotStates）、接線
+  （BoardKinds、ModuleList、MachineCatalog、Fixes、LogAreas、各領域、DevTest）。C0 → 整合、K3 → 整合的比對在合併提交 ead1777；
+  兩者的差異都不碰包裝的類別。
+- REFERENCES R48–R63（原版的目標過濾和危險尺度、收尾的實務、`FindSuitableContainer`、壓艙泵的判斷、`AIObjective`／`AIObjectiveGoTo`、
+  濕艙和重生穿梭艇）。
+
+### 審查修正（同樣的開關）
+- **船外：**
+  - 已經在外面、正把倒下的人拖回船的警衛，敵船開火時不再被放掉，StayInside 也放行這種救人（2.22.4 本來就會救）；新的出艙照樣擋；
+  - keepaboard 留下的名額先給有人接得到的位置（然後是每個人的第一個名額、再來是威脅高的），擋在砲塔射線上或在 Moloch 旁邊的人
+    不再佔掉接得到的人唯一的名額；
+  - 船外敵人項不算敵船房間裡的敵人（房間自己的敵人項已經算了），登敵船的風險和 2.22.4 一樣；
+  - 需要消失後保留的 10 秒裡，沒人拿的位置收回（「不需要再派人」）；
+  - 只有真的要派新的人出去時才讀（和問）砲手的射線；
+  - 影子比對看工作板的任何回應，包括敵船那邊的（`water_diff` 不再把登艦戰算進去）；
+  - 重生穿梭艇裡的玩家不算水中要救的人。
+- **收尾：**
+  - 只有新的「控制住」才開清單，完成或放棄的清單不會在事故還在「結束」時每幾秒重開一次（附近漂著的敵船 10 分鐘會完成約 60 次）；
+  - 巡查項目待辦時每 15 秒再問一次巡視（原本問一次被接受後 60 秒就丟掉）；巡視永遠走不到的房間（壓載艙、氣閘這種濕艙，或沒有路點）
+    略過「巡查到不了的房間」，不再卡住清單；
+  - 被戰鬥打斷的時間累計、不重算期限，逾時每張清單只算一次；
+  - 事故又起時已完成的關卡重新確認（見「刻意不同」）；
+  - 每次檢查都更新潛水衣期限，第二件事故穿上的潛水衣也有期限；
+  - 滅火器項目把玩家拿著不放回的那支算放回，滅火器整備關閉時略過；
+  - 門只在 bot 自己按開時才算重開（你自己開的門不算，自檢也不再報），玩家最後碰門的時間從按下那刻算；
+  - 開門那句說對房間：火災門說燒過的房間（新台詞 `recovery.door.fire`），撤離關的門說水多的那邊；
+  - 每扇門的重開工作只建一次再更新（不再每秒配置），和線索查看一起放在新的效能欄「收尾工作」，並列入熱路徑清單。
+- **包裝和鏡像：** `CwpGoHold.GoToward` 照原樣傳完成處理：StandBy 和 EscortReach 照舊移掉 go-to，TestGo 保留它重複的 go-to
+  （重複的 go-to 會經由 `IsDoneFollowing` 完成；R62 和 VANILLA-NOTES 已更正）。鏡像的不合法寫入和同時超過時限的最多數量寫進狀態機回合行和 RESULT。
+- **設定說明：** recoverydeadline 的說明和新的描述寫明到期算逾時、再 600 秒才放棄、下一回合生效；waterparty 的描述寫明需要 boarding 和工作板管登艦。
+- **文件：** 版本 2.22.5；ARCHITECTURE（仲裁一節的船外發布者、船外收尾和鏡像一節、十一份規格、A39–A40）；設計文件的「善後」欄、2.22.5 列、
+  D-5.6／D-5.7；TESTING 的 2.22.5 要看的行；VANILLA-NOTES；REFERENCES 更正 R62、新增 R63；工作包筆記（NOTES-K1..K4）併進文件後刪除。
+
 ## [2.22.4] - 2026-12-18
 
 狀態機上線。整艘船有一個狀態（L0），每個 bot 有一個狀態（L3，只會比以前更嚴），每次租約狀態的寫入都照它的表檢查（L2），破洞和火災

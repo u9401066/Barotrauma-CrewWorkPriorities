@@ -32,8 +32,6 @@ namespace CrewWorkPriorities
         private static double suitsSince = double.NaN;
         /// <summary>Suits: the most worn since then (the item's "5" of 5/5).</summary>
         private static int suitsWant;
-        /// <summary>Suits: the deadline was asked of DivingGear for this round of suits.</summary>
-        private static bool suitsAsked;
         /// <summary>Reload: the most needy loaders seen (the item's want).</summary>
         private static int reloadWant;
         /// <summary>The incident kinds on a room (their hulls are surveyed after a fight).</summary>
@@ -143,7 +141,8 @@ namespace CrewWorkPriorities
         /// <summary>
         /// Survey (R4): Done when the upkeep round or a seen clue visited the room after the item's first probe (the run had
         /// started); the first probe asks for an early round with the room first (AskSurvey). Waived "沒人巡查" only with the
-        /// upkeep round switched off; "開關關閉" with &lt;IncidentFixes survey&gt; off.
+        /// upkeep round switched off; "開關關閉" with &lt;IncidentFixes survey&gt; off; "巡查到不了的房間" for a room the round
+        /// never walks into (Upkeep.Surveyable).
         /// </summary>
         private static ItemProbe ProbeSurvey(int hullId)
         {
@@ -151,6 +150,9 @@ namespace CrewWorkPriorities
             if (!Upkeep.Settings.Enabled || !Upkeep.Settings.Round) { return Waive("沒人巡查"); }
             var hull = HullOf(hullId);
             if (hull == null) { return Waive("房間不見了"); }
+            // 2.22.5 review (survey-2): a room the round never walks into (a wet room such as a ballast tank, airlock or docking
+            // port, or one without a waypoint) could never be Done: waived with its reason instead of giving the list up.
+            if (!Upkeep.Surveyable(hull)) { return Waive("巡查到不了的房間"); }
             if (!surveyFrom.TryGetValue(hullId, out double from))
             {
                 from = Timing.TotalTime;
@@ -167,31 +169,32 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Suits (R5): Done when no bot still wears a suit donned since the incidents (a player's suit is never counted); the
-        /// first probe (the ship quiet, the run started) sets the stow deadline.
+        /// Suits (R5): Done when no bot still wears a suit donned since the incidents (a player's suit is never counted); each
+        /// probe (the ship quiet, the run started) sets the stow deadline of the suits worn now. 2.22.5 review (survey-4): asked
+        /// every probe, not once, so a suit put on in a later incident gets a deadline too (an earlier one stays: Math.Min).
         /// </summary>
         private static ItemProbe ProbeSuits()
         {
             if (!Fixes.ShipSuitDeadline.On) { return Waive("開關關閉"); }
             double now = Timing.TotalTime;
-            if (!suitsAsked)
-            {
-                suitsAsked = true;
-                DivingGear.StowDeadline(now);
-            }
+            DivingGear.StowDeadline(now);
             int worn = DivingGear.WornSince(double.IsNaN(suitsSince) ? now : suitsSince);
             suitsWant = Math.Max(suitsWant, worn);
             if (worn > 0) { return Wait($"還有 {worn} 件沒收", suitsWant - worn, suitsWant); }
             int want = suitsWant;
             suitsSince = double.NaN;
             suitsWant = 0;
-            suitsAsked = false;
             return Done(want, want);
         }
 
-        /// <summary>Extinguishers (R8): Done when every extinguisher taken out of its bracket since the fire is back.</summary>
+        /// <summary>
+        /// Extinguishers (R8): Done when every extinguisher taken out of its bracket since the fire is back (one a player keeps
+        /// counts as back: players are not assigned). 2.22.5 review (experience-3): Waived with &lt;Extinguishers&gt; off, as
+        /// Reload is with the ammo keeper off (nothing of CWP's refills a bracket then).
+        /// </summary>
         private static ItemProbe ProbeExtinguishers(int hullId)
         {
+            if (!Extinguishers.Settings.Enabled) { return Waive("滅火器整備關閉"); }
             var hull = HullOf(hullId);
             if (hull == null) { return Waive("房間不見了"); }
             double since = extSince.TryGetValue(hullId, out double s) ? s : Timing.TotalTime;

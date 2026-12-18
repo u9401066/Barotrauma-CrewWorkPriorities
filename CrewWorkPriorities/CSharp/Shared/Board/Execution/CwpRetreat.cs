@@ -6,7 +6,7 @@
 // IgnoreUnsafeHulls, the destination rule, arrival and abandon handling, and the reset (LeaveFire, LeaveHazard and AirPocket
 // forget the go-to there, LeaveBlast doesn't: with the C0 base's reset LeaveBlast would start its go-to one frame sooner after
 // a re-selection, so the reset was not moved up). Behaviour-equal by design (no switch), checked with inspect.ps1 compare and
-// tools/inspect/renames-2.22.5.txt (NOTES-K3.md).
+// tools/inspect/renames-2.22.5.txt (CHANGELOG 2.22.5, For developers).
 // Ref R62 — official source FakeFishGames/Barotrauma v1.15.40.0 (0d8280eb13), derived: AIObjectiveGoTo.cs:209 (the constructor's
 // defaults: repeat false, getDivingGearIfNeeded true, priorityModifier 1, minimumCloseEnoughDistance 0) and :61-62
 // (SpeakIfFails, DebugLogWhenFails default true), so a retreat that never set them gets the same go-to from NewGoTo;

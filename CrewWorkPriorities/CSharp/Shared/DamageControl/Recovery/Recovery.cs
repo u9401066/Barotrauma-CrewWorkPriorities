@@ -103,14 +103,15 @@ namespace CrewWorkPriorities
             spells.Clear();
             doneQueue.Clear();
             surveyAsk.Clear();
+            askNamed.Clear();
             surveyFrom.Clear();
             extSince.Clear();
             suitsSince = double.NaN;
             suitsWant = 0;
-            suitsAsked = false;
             mayRestore.Clear();
             published.Clear();
             doorSaid.Clear();
+            doorJobs.Clear();
         }
 
         /// <summary>An item to build.</summary>

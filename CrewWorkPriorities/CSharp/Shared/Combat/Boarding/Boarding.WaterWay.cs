@@ -22,7 +22,11 @@ namespace CrewWorkPriorities
         /// §3.1 feasibility 1–7 for a water cover: null when the bot may go (<paramref name="seconds"/> its way, <paramref
         /// name="exitHull"/> the exit it leaves by, 0 when it starts outside), else why not.
         /// </summary>
-        private static string WaterWhyNot(Character bot, in WorkOffer offer, Cover cover, out float seconds, out int exitHull)
+        /// <remarks>
+        /// 2.22.5 review (water-3): <paramref name="keep"/> false leaves feasibility 1 (KeepAboard) to the caller: the appraisal
+        /// asks it after the risk, so a place is ranked for the spare hands only once some bot could really take it.
+        /// </remarks>
+        private static string WaterWhyNot(Character bot, in WorkOffer offer, Cover cover, out float seconds, out int exitHull, bool keep = true)
         {
             seconds = float.PositiveInfinity;
             exitHull = 0;
@@ -39,8 +43,6 @@ namespace CrewWorkPriorities
             var chargeHull = charge.CurrentHull ?? charge.AnimController?.CurrentHull;
             bool there = !home && botHull != null && chargeHull != null && botHull.Submarine == chargeHull.Submarine;
             if (!home && botHull != null && !there) { return "不在船上，也不在附近"; }
-            // 1. KeepAboard (the old pick's rule, Escort.Reinforce): never the last keepaboard able hands aboard.
-            if (home && Leases.Holder(offer.Key)?.Bot != bot && Water.KeepAboard(offer.Key) is string keep) { return keep; }
             // 2. Armed: a gun with rounds on it, or (aboard) one to be had before the exit (Ref R50: not outside).
             if (!Armed(bot) && !(home && GunAboard(bot))) { return "沒有有子彈的槍"; }
             // 3. A suit with air worn, or (aboard) one to be had (OutsideRescue.SuitObtainable through the kit).
@@ -53,8 +55,13 @@ namespace CrewWorkPriorities
             seconds = home ? Water.ToExit(bot, target, out exitHull) : HullChart.Seconds(bot.WorldPosition, target, suited: true);
             if (float.IsInfinity(seconds) || float.IsNaN(seconds)) { return "走不到"; }
             if (!suited) { seconds += SuitUpSeconds; }
-            return null;
+            // 1. KeepAboard (the old pick's rule, Escort.Reinforce): never the last keepaboard able hands aboard.
+            return keep ? KeepAboard(bot, offer, home) : null;
         }
+
+        /// <summary>Feasibility 1 for a bot aboard that does not hold the place already (null: it may leave).</summary>
+        private static string KeepAboard(Character bot, in WorkOffer offer, bool home) =>
+            home && Leases.Holder(offer.Key)?.Bot != bot ? Water.KeepAboard(offer.Key) : null;
 
         /// <summary>
         /// The water cell's appraisal (feasibility 7): the walk to the exit and the swim with the outside terms and the hostile
@@ -62,11 +69,14 @@ namespace CrewWorkPriorities
         /// </summary>
         private static Appraisal WaterAppraise(Character bot, in WorkOffer offer, Cover cover)
         {
-            if (WaterWhyNot(bot, offer, cover, out float seconds, out int exit) is string why) { return Appraisal.Blocked(why); }
+            if (WaterWhyNot(bot, offer, cover, out float seconds, out int exit, keep: false) is string why) { return Appraisal.Blocked(why); }
             var parts = HazardMap.AppraiseOutside(bot, exit, cover.Player.WorldPosition, CoverSeconds, out string block);
             if (block != null) { return Appraisal.Blocked(block); }
             float risk = Combined(parts);
             if (!Risk.WithinCap(WorkClass.Life, risk, offer.Stake.Lives * offer.Stake.Q, Weights.Default, out string over)) { return Appraisal.Blocked(over ?? "自身風險太高"); }
+            // 2.22.5 review (water-3): this place could be taken (every test but feasibility 1 passed): it ranks first next second.
+            Water.NoteFit(offer.Key);
+            if (KeepAboard(bot, offer, HomeScope.IsAtHome(bot)) is string keep) { return Appraisal.Blocked(keep); }
             return new Appraisal(seconds, false, risk, parts, 0f, 0f);
         }
 
@@ -201,8 +211,8 @@ namespace CrewWorkPriorities
             }
 
             /// <summary>
-            /// The self-check's (a): the charge has a live water offer or a dead letter (<see cref="Covers"/>), or the vessel
-            /// publisher covered him this second (its offers, not ours).
+            /// The self-check's (a) and the old rule's shadow (Escort.ShadowHelp): the charge has a live water offer or a dead
+            /// letter (<see cref="Covers"/>), or the vessel publisher covered him this second (its offers, not ours).
             /// </summary>
             internal static bool Answered(Character charge) =>
                 Covers(charge) || (charge != null && covers.TryGetValue(charge.ID, out var cover) && cover.Vessel != 0 && Timing.TotalTime - vesselAt < 1.5);
@@ -219,21 +229,129 @@ namespace CrewWorkPriorities
                 }
             }
 
-            /// <summary>Gives an unheld place its rank among this second's unheld water places.</summary>
-            private static void Rank(WorkKey key)
+            /// <summary>An unheld water place wanted this second: its key, its place number (1..hands), its charge's q, and whether a bot could take it at the last solve.</summary>
+            private struct Want
             {
-                if (!ranks.ContainsKey(key)) { ranks[key] = ranks.Count + 1; }
+                /// <summary>The place's key.</summary>
+                public WorkKey Key;
+                /// <summary>The place number (1: the charge's first hand).</summary>
+                public int Place;
+                /// <summary>The charge's q.</summary>
+                public float Q;
+                /// <summary>Some bot passed every test but feasibility 1 for it at the last solve.</summary>
+                public bool Fit;
+            }
+
+            /// <summary>The unheld, unblocked water places of this second's scan, ranked after it (<see cref="RankPlaces"/>).</summary>
+            private static readonly List<Want> wants = new List<Want>();
+            /// <summary>The places some bot could take at the last solve (every test but feasibility 1), filled by the appraisal.</summary>
+            private static readonly HashSet<WorkKey> fit = new HashSet<WorkKey>();
+
+            /// <summary>An unheld place open on the feed this second competes for the spare hands.</summary>
+            private static void Wanted(WorkKey key, int place, float q) => wants.Add(new Want { Key = key, Place = place, Q = q, Fit = fit.Contains(key) });
+
+            /// <summary>The appraisal found a bot that could take this place but for feasibility 1.</summary>
+            internal static void NoteFit(WorkKey key) => fit.Add(key);
+
+            /// <summary>
+            /// 2.22.5 review (water-3): after the scan, the wanted places in the order the spare hands go to them: places a bot
+            /// could take at the last solve first, then each charge's first hand before any second hand, then the higher q (a
+            /// charge down has at least 0.5), then the charge's id (stable). A lane-blocked place, or one no bot could take on
+            /// risk, no longer holds a hand that a reachable charge needs. The fit marks then start again for this solve.
+            /// APPROX A39: this order stands in for the board's own choice by stake (the spare hands are fixed before the
+            /// solve, from fit marks one solve old).
+            /// </summary>
+            private static void RankPlaces()
+            {
+                for (int i = 1; i < wants.Count; i++)
+                {
+                    var w = wants[i];
+                    int j = i - 1;
+                    while (j >= 0 && Before(w, wants[j]))
+                    {
+                        wants[j + 1] = wants[j];
+                        j--;
+                    }
+                    wants[j + 1] = w;
+                }
+                for (int i = 0; i < wants.Count; i++) { ranks[wants[i].Key] = i + 1; }
+                wants.Clear();
+                fit.Clear();
+            }
+
+            /// <summary><paramref name="a"/> gets a spare hand before <paramref name="b"/>.</summary>
+            private static bool Before(in Want a, in Want b) =>
+                a.Fit != b.Fit ? a.Fit : a.Place != b.Place ? a.Place < b.Place : a.Q != b.Q ? a.Q > b.Q : a.Key.Target < b.Key.Target;
+
+            /// <summary>Some place of the charge's first <paramref name="hands"/> has no holder (a new sortie could be wanted).</summary>
+            private static bool Unheld(Character charge, int hands)
+            {
+                for (int i = 1; i <= hands; i++)
+                {
+                    if (Leases.Holder(KeyOf(charge, i)) == null) { return true; }
+                }
+                return false;
             }
 
             /// <summary>
-            /// Feasibility 1: the unheld place <paramref name="key"/> may take one more bot from aboard only while its rank is
-            /// within the spare hands (so one solve never takes the last keepaboard, whatever it grants together); null: it may.
+            /// 2.22.5 review (water-2): <paramref name="bot"/> is out with its charge, who is alive and down: it is dragging him
+            /// home (the guard escort), so StayInside neither releases it nor calls it in, as 2.22.4 spared the crew's own
+            /// reinforcement and the vessel path spares an extraction (Escort.UpdateReinforce, combat-7).
+            /// </summary>
+            internal static bool Dragging(Character bot, Character charge) =>
+                bot != null && !bot.Removed && !bot.IsDead && charge != null && !charge.Removed && !charge.IsDead && charge.IsIncapacitated &&
+                !HomeScope.IsAtHome(bot) && Sides.PlaceOf(charge) != Place.EnemyVessel;
+
+            /// <summary>StayInside.Exempt's question: <paramref name="bot"/> holds a water place of <paramref name="charge"/> and is <see cref="Dragging"/> him home.</summary>
+            internal static bool Rescuing(Character bot, Character charge)
+            {
+                if (!Dragging(bot, charge) || !covers.TryGetValue(charge.ID, out var cover) || cover.Vessel != 0) { return false; }
+                for (int i = 1; i <= cover.Hands; i++)
+                {
+                    if (Leases.Holder(KeyOf(charge, i))?.Bot == bot) { return true; }
+                }
+                return false;
+            }
+
+            /// <summary>
+            /// Feasibility 1: the unheld place <paramref name="key"/> may take one more bot from aboard only while its rank
+            /// (<see cref="RankPlaces"/>) is within the spare hands (so one solve never takes the last keepaboard, whatever it
+            /// grants together); null: it may.
             /// </summary>
             internal static string KeepAboard(WorkKey key)
             {
                 int rank = ranks.TryGetValue(key, out int r) ? r : int.MaxValue;
                 if (rank <= spare) { return null; }
                 return $"船上只剩 {aboard} 人能行動（至少留 {Escort.Settings.KeepAboard} 人）";
+            }
+
+            /// <summary>Keeps threat <paramref name="i"/> among the three nearest.</summary>
+            private static void Nearest(int i, float d2)
+            {
+                for (int k = 0; k < 3; k++)
+                {
+                    if (nearest[k] >= 0 && nearestD[k] <= d2) { continue; }
+                    for (int m = 2; m > k; m--)
+                    {
+                        nearest[m] = nearest[m - 1];
+                        nearestD[m] = nearestD[m - 1];
+                    }
+                    nearest[k] = i;
+                    nearestD[k] = d2;
+                    return;
+                }
+            }
+
+            /// <summary><paramref name="other"/> is <paramref name="hull"/> or a room one of its open gaps links to.</summary>
+            private static bool LinkedOpen(Hull hull, Hull other)
+            {
+                if (other == null) { return false; }
+                if (other == hull) { return true; }
+                foreach (var gap in hull.ConnectedGaps)
+                {
+                    if (gap != null && gap.Open > 0f && gap.linkedTo.Contains(other)) { return true; }
+                }
+                return false;
             }
 
             /// <summary>

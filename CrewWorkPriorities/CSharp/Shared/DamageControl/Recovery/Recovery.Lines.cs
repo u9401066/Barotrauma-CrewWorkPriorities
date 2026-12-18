@@ -1,7 +1,8 @@
 // 2.22.5 K2 (SPEC-2.22.5 §3.2 "Completion", §3.4, §9): what recovery says and asks. The done line "[what]收尾完成，回到備戰。"
 // is said by one bot for every checklist completing within 10 s of the first ("機艙破洞、廚房火災收尾完成，回到備戰。"):
 // chatter, so the crisis rule (D7) drops it in a crisis and it is free in calm. The survey asks the upkeep round for an early
-// round with the hit rooms first (Upkeep.InsertFirst, K4), again every 15 s while it can't start one.
+// round with the hit rooms first (Upkeep.InsertFirst, K4), again every 15 s while the rooms are pending (2.22.5 review:
+// also after an accepted ask, which a round busy with damage control, a flooded room or one seen a moment ago may not take).
 // Line ids: recovery.done (C0's Texts), recovery.what.breach / .fire / .vessel / .join (K2, NOTES-K2: the integrator writes
 // them in three languages; until then Lines.Get falls back to the Traditional Chinese written here).
 using Barotrauma;
@@ -26,6 +27,8 @@ namespace CrewWorkPriorities
         private static readonly List<Hull> askHulls = new List<Hull>();
         /// <summary>Scratch: asks no longer needed.</summary>
         private static readonly List<int> dropAsk = new List<int>();
+        /// <summary>The rooms whose early round the journal already named (one line per room, however often it is asked).</summary>
+        private static readonly HashSet<int> askNamed = new HashSet<int>();
         /// <summary>When the survey is asked next.</summary>
         private static double nextAsk;
 
@@ -86,7 +89,9 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Every <see cref="AskEvery"/> s while surveyed rooms wait: an early upkeep round with them first (K4's InsertFirst:
-        /// only when calm and someone is free); rooms no longer pending are dropped from the ask.
+        /// only when calm and someone is free); rooms no longer pending are dropped from the ask. 2.22.5 review (survey-1):
+        /// an accepted ask is repeated while the room is pending (Upkeep keeps an ask 60 s after the last one and skips a room
+        /// it can't walk into now or saw a moment ago; InsertFirst is idempotent), so one ask that no round took is not the end.
         /// </summary>
         private static void AskSurvey(double now)
         {
@@ -98,12 +103,18 @@ namespace CrewWorkPriorities
                 if (RecoveryBook.Pending(RecoveryItemKind.Survey, id) && HullOf(id) is Hull h) { askHulls.Add(h); }
                 else { dropAsk.Add(id); }
             }
-            foreach (int id in dropAsk) { surveyAsk.Remove(id); }
+            foreach (int id in dropAsk)
+            {
+                surveyAsk.Remove(id);
+                askNamed.Remove(id);
+            }
             if (askHulls.Count == 0 || !Upkeep.InsertFirst(askHulls, "收尾巡查")) { return; }
             var names = new StringBuilder();
-            foreach (var h in askHulls) { names.Append(names.Length > 0 ? "、" : "").Append(Storage.HullName(h)); }
-            Log.Detail(LogArea.Damage, $"[CWP 收尾] 先巡被打到的房間：{names}");
-            surveyAsk.Clear();
+            foreach (var h in askHulls)
+            {
+                if (askNamed.Add(h.ID)) { names.Append(names.Length > 0 ? "、" : "").Append(Storage.HullName(h)); }
+            }
+            if (names.Length > 0) { Log.Detail(LogArea.Damage, $"[CWP 收尾] 先巡被打到的房間：{names}"); }
         }
     }
 }

@@ -36,7 +36,7 @@ namespace CrewWorkPriorities
         internal static double LastSendAt { get; private set; } = double.NaN;
 
         /// <summary>
-        /// Every 5 s while the water offers are live: HelpRule for each of the parties, compared with Boarding.Water.Covers;
+        /// Every 5 s while the water offers are live: HelpRule for each of the parties, compared with Boarding.Water.Answered;
         /// each disagreement spell is one Detail line "[CWP 增援] 舊規則/工作板不同：…" and counted (water_diff).
         /// </summary>
         internal static void ShadowHelp(double now)
@@ -50,7 +50,8 @@ namespace CrewWorkPriorities
                 foreach (var charge in parties)
                 {
                     string why = ReadParty(charge, null, out _, out _);
-                    bool board = Boarding.Water.Covers(charge);
+                    // 2.22.5 review (water-7): a charge the vessel publisher covers was answered by the board too (its offers).
+                    bool board = Boarding.Water.Answered(charge);
                     if ((why != null) == board) { continue; }
                     disagreeNow.Add(charge);
                     if (!disagreeing.Add(charge)) { continue; }

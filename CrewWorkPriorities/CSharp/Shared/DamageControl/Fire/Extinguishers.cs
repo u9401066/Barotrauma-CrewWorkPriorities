@@ -267,6 +267,8 @@ namespace CrewWorkPriorities
             public bool Held;
             /// <summary>When it was last seen emptied (−∞: never this round).</summary>
             public double TakenAt = double.NegativeInfinity;
+            /// <summary>2.22.5 review (experience-3): the extinguisher last seen in it (null: none seen yet).</summary>
+            public Item Last;
         }
 
         /// <summary>2.22.5 (K4): the brackets are listed again this often (the item list is long; brackets rarely change).</summary>
@@ -311,28 +313,38 @@ namespace CrewWorkPriorities
             foreach (var bracket in watched)
             {
                 if (bracket.Removed) { continue; }
-                bool held = HoldsOne(bracket);
+                var item = HeldIn(bracket);
+                bool held = item != null;
                 if (!bracketWatch.TryGetValue(bracket, out var w))
                 {
-                    bracketWatch[bracket] = new BracketWatch { Held = held };
+                    bracketWatch[bracket] = new BracketWatch { Held = held, Last = item };
                     continue;
                 }
                 if (w.Held && !held) { w.TakenAt = now; }
                 w.Held = held;
+                if (held) { w.Last = item; }
             }
         }
 
-        /// <summary>2.22.5 (K4): an extinguisher is in the bracket (any condition: the crew put theirs back; the swap tops it up later).</summary>
-        private static bool HoldsOne(Item bracket)
+        /// <summary>2.22.5 (K4): the extinguisher in the bracket (any condition: the crew put theirs back; the swap tops it up later); null: none.</summary>
+        private static Item HeldIn(Item bracket)
         {
             var inventory = bracket.GetComponent<ItemContainer>()?.Inventory;
-            if (inventory == null) { return false; }
+            if (inventory == null) { return null; }
             foreach (var item in inventory.AllItems)
             {
-                if (item != null && item.HasTag(Tags.FireExtinguisher)) { return true; }
+                if (item != null && item.HasTag(Tags.FireExtinguisher)) { return item; }
             }
-            return false;
+            return null;
         }
+
+        /// <summary>
+        /// 2.22.5 review (experience-3): the bracket's last extinguisher is in a living player's inventory. The crew can't put
+        /// it back (the swap never takes from a character), so recovery counts it as back, as the Suits item never counts a
+        /// player's suit. APPROX A40: the extinguisher last seen in the bracket (sampled every 3 s) stands for the one taken.
+        /// </summary>
+        private static bool PlayerKeeps(Item item) =>
+            item != null && !item.Removed && item.GetRootInventoryOwner() is Character c && c.IsPlayer && !c.IsDead && !c.Removed;
 
         /// <summary>2.22.5 (K4, R8): the bracket is in a fire room whose checklist still waits for extinguishers (asked lately).</summary>
         private static bool FireFirst(Item bracket, double now) =>
@@ -342,7 +354,8 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 2.22.5 (K4, SPEC-2.22.5 §3.2 R8): of the brackets on the fire's sub, those emptied since <paramref name="since"/>
         /// (the fire's Detected time; sampled every 3 s, APPROX: a bracket emptied and refilled between two looks isn't seen)
-        /// and how many of them hold one again (recovery's Extinguishers item: Done when Returned equals Taken). Asking
+        /// and how many of them hold one again, or whose extinguisher a player keeps (2.22.5 review, experience-3; recovery's
+        /// Extinguishers item: Done when Returned equals Taken). Asking
         /// also puts the fire room's brackets first for the peace job (R8). Recovery off: (0, 0).
         /// </summary>
         internal static (int Returned, int Taken) Returns(Hull fireHull, double since)
@@ -355,7 +368,7 @@ namespace CrewWorkPriorities
                 var bracket = pair.Key;
                 if (bracket.Removed || pair.Value.TakenAt < since || (fireHull != null && bracket.Submarine != fireHull.Submarine)) { continue; }
                 taken++;
-                if (pair.Value.Held) { returned++; }
+                if (pair.Value.Held || PlayerKeeps(pair.Value.Last)) { returned++; }
             }
             return (returned, taken);
         }

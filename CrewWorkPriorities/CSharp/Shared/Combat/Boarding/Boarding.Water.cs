@@ -149,6 +149,9 @@ namespace CrewWorkPriorities
                     var hull = c.CurrentHull ?? c.AnimController?.CurrentHull;
                     if (hull != null && (WorldState.IsCrewSub(hull.Submarine) || HomeScope.IsHome(hull.Submarine))) { continue; }
                     if (!HomeScope.HostileHere(c)) { continue; }
+                    // 2.22.5 review (water-4): an enemy vessel's room has its own hostile term (HazardMap.Facts), so a threat
+                    // in it adds no outside danger (no double count on a boarding route); it still weighs on a charge's q.
+                    if (hull != null && Sides.IsEnemyVessel(hull.Submarine)) { dg = 0f; }
                     Add(c, wt, dg, hull);
                 }
             }
@@ -186,6 +189,9 @@ namespace CrewWorkPriorities
                 if (!Escort.IsAway(c)) { return false; }
                 var place = Sides.PlaceOf(c);
                 if (place is Place.Home or Place.Station or Place.EnemyVessel or Place.Away) { return false; }
+                // 2.22.5 review (water-8): the respawn shuttle (Place.OtherVessel, TeamID None) is ours: nobody swims out to it.
+                // Ref R63: Submarine.cs IsRespawnShuttle :383 @ v1.15.40.0.
+                if ((c.CurrentHull ?? c.AnimController?.CurrentHull)?.Submarine is Submarine { IsRespawnShuttle: true }) { return false; }
                 return Escort.DistanceToCrewSub(c.WorldPosition) <= Escort.Settings.ReinforceRange;
             }
 
@@ -216,6 +222,7 @@ namespace CrewWorkPriorities
                     if (down || mateDown) { q = Math.Max(q, DownedQ); }
                     Publish(c, cover, q, qRaw, n, need, Math.Max(1, hands), stay, now);
                 }
+                RankPlaces();
             }
 
             /// <summary>
@@ -259,35 +266,6 @@ namespace CrewWorkPriorities
                 return n;
             }
 
-            /// <summary>Keeps threat <paramref name="i"/> among the three nearest.</summary>
-            private static void Nearest(int i, float d2)
-            {
-                for (int k = 0; k < 3; k++)
-                {
-                    if (nearest[k] >= 0 && nearestD[k] <= d2) { continue; }
-                    for (int m = 2; m > k; m--)
-                    {
-                        nearest[m] = nearest[m - 1];
-                        nearestD[m] = nearestD[m - 1];
-                    }
-                    nearest[k] = i;
-                    nearestD[k] = d2;
-                    return;
-                }
-            }
-
-            /// <summary><paramref name="other"/> is <paramref name="hull"/> or a room one of its open gaps links to.</summary>
-            private static bool LinkedOpen(Hull hull, Hull other)
-            {
-                if (other == null) { return false; }
-                if (other == hull) { return true; }
-                foreach (var gap in hull.ConnectedGaps)
-                {
-                    if (gap != null && gap.Open > 0f && gap.linkedTo.Contains(other)) { return true; }
-                }
-                return false;
-            }
-
             /// <summary>
             /// The charge's offers (§3.1 Stake): S = 1, q, d = CoverSeconds, the vessel publisher's clock; hands min(boardhands,
             /// reinforcements), keys (Boarding, charge, 1..n), Ttl 3. Blocked while StayInside holds (its holders are released
@@ -317,11 +295,13 @@ namespace CrewWorkPriorities
                 ep.QRaw = qRaw;
                 ep.Threats = n;
                 ep.Place = Sides.PlaceOf(c);
-                if (stay == null && now - ep.LaneAt >= LaneEvery)
+                // 2.22.5 review (water-6): the turret lane is read (and its gunner asked) only while a new sortie is wanted (a
+                // place unheld on a pass that needs help); a fully held charge or a hold-only pass asks nobody.
+                if (stay == null && need && Unheld(c, hands))
                 {
-                    ep.LaneAt = now;
-                    ep.Lane = FiringLanes.RescueHold(c);
+                    if (now - ep.LaneAt >= LaneEvery) { ep.LaneAt = now; ep.Lane = FiringLanes.RescueHold(c); }
                 }
+                else { ep.Lane = null; ep.LaneAt = double.NegativeInfinity; }
                 cover.BlockWhy = stay != null ? HazardMap.BarredOutside : ep.Lane;
                 var hull = c.CurrentHull ?? c.AnimController?.CurrentHull;
                 var stake = new Stake(Layer.Life, 1f, q, CoverSeconds);
@@ -331,20 +311,24 @@ namespace CrewWorkPriorities
                 for (int i = 1; i <= hands; i++)
                 {
                     var key = KeyOf(c, i);
-                    var offer = new WorkOffer(key, label, "船外", LifeValue, clock, hull?.ID ?? 0, WorkClass.Life, needs, Continuity.Discrete, ttl: Ttl, stake: stake);
                     try
                     {
-                        WorkFeed.Publish(offer);
                         var holder = Leases.Holder(key);
+                        // 2.22.5 review (water-5): a hold-only pass (the need lapsed) keeps the held places only; an unheld one is
+                        // withdrawn, so nobody new swims out to a fight that is over.
+                        if (!need && holder == null) { WorkFeed.Resolve(key, WorkOutcome.Gone, "不需要再派人"); continue; }
+                        WorkFeed.Publish(new WorkOffer(key, label, "船外", LifeValue, clock, hull?.ID ?? 0, WorkClass.Life, needs, Continuity.Discrete, ttl: Ttl, stake: stake));
                         // StayInside: a holder comes home (StayInside calls him in anyway; the release says why and Ends retreats).
-                        if (stay != null && holder != null)
+                        // 2.22.5 review (water-2): not one out there dragging his downed charge home (StayInside.Exempt spares him too).
+                        if (stay != null && holder != null && !Dragging(holder.Bot, c))
                         {
                             Leases.Release(holder, LeaseEnd.Released, HazardMap.BarredOutside);
                             holder = null;
                         }
                         // The lane hold stops new sorties only, as the old send loop's wait did; a holder already out carries on.
                         WorkFeed.Block(key, holder == null ? cover.BlockWhy : null);
-                        if (holder == null) { Rank(key); }
+                        // 2.22.5 review (water-3): only an unheld place open on the feed competes for the spare hands.
+                        if (holder == null && cover.BlockWhy == null) { Wanted(key, i, q); }
                     }
                     catch (Exception e) { WorkBoard.Strike(WorkKind.Boarding, e); }
                 }
@@ -371,6 +355,8 @@ namespace CrewWorkPriorities
                 waterLeases.Clear();
                 reasons.Clear();
                 ranks.Clear();
+                wants.Clear();
+                fit.Clear();
                 exits.Clear();
                 waterTick = 0;
                 LastTick = LiveSince = double.NaN;

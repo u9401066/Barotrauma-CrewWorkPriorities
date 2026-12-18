@@ -37,6 +37,14 @@ namespace CrewWorkPriorities
             public double UnquietSince = double.NaN;
             /// <summary>This second's signals (the transition invariant reads them).</summary>
             public RecoverySignals Signals;
+            /// <summary>2.22.5 review (recovery-4): seconds worked (Running and Overdue) before the last Hold.</summary>
+            public double Spent;
+            /// <summary>2.22.5 review (recovery-4): when the current stint of work began (NaN: not working).</summary>
+            public double WorkFrom = double.NaN;
+            /// <summary>2.22.5 review (recovery-4): counted in <see cref="Overdue"/> already (once per list).</summary>
+            public bool CountedOverdue;
+            /// <summary>2.22.5 review (recovery-3): the relapse signal last second (a new relapse reopens the Done gate items).</summary>
+            public bool WasRelapsed;
         }
 
         /// <summary>One item, shared by every checklist that lists it.</summary>
@@ -111,8 +119,8 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The incident book this second: a list opens for every incident at Contained or later without one; the open ones are
-        /// kept for the relapse signal; a breach or fire gone in the second the book counted it contained opens one too.
+        /// The incident book this second: a list opens for every incident newly at Contained or later without one; the open
+        /// ones are kept for the relapse signal; a breach or fire gone in the second the book counted it contained opens one too.
         /// </summary>
         private static void Observe(double now)
         {
@@ -129,10 +137,13 @@ namespace CrewWorkPriorities
                     int run = RunKey(kind, key);
                     bool had = seen.TryGetValue(run, out var before);
                     if (!had) { before = new Seen { State = state, First = now }; }
+                    // 2.22.5 review (recovery-1): a list arms on a fresh containment only (first seen contained, or open last
+                    // second), never again merely because the list completed or gave up while the incident stays in the book.
+                    bool contained = !Open(state) && (!had || Open(before.State));
                     if (Open(state)) { openKeys[k].Add(key); }
-                    else if (!had || Open(before.State)) { fresh++; }
+                    else if (contained) { fresh++; }
                     seen[run] = new Seen { State = state, First = before.First, Tick = tick };
-                    if (!Open(state) && !lists.ContainsKey(run)) { Arm(kind, key, before.First, now, "事故已控制"); }
+                    if (contained && !lists.ContainsKey(run)) { Arm(kind, key, before.First, now, "事故已控制"); }
                 }
                 if (kind != IncidentKind.EnemyVessel) { VanishedContained(kind, k, fresh, now); }
             }
@@ -229,6 +240,8 @@ namespace CrewWorkPriorities
             var state = IncidentBook.State(list.Kind, list.Key);
             if (run.State == RecoveryState.Armed && Cadence.Due(ref list.NextBuild, now, RebuildEvery)) { Rebuild(list); }
             list.Signals = Signals(list, state, quiet);
+            if (list.Signals.Relapsed && !list.WasRelapsed && run.State != RecoveryState.Complete) { Reopen(list); }
+            list.WasRelapsed = list.Signals.Relapsed;
             var ev = RecoveryMachine.Next(list.Signals, run.State);
             if (ev == RecoveryEvent.Ready)
             {

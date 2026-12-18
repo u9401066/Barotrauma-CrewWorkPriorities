@@ -6,7 +6,8 @@
 // never changed here; a write the table does not allow is a problem line once per (machine, from, to) per round and a count,
 // and is forced into the run (stability over purity). The runs are silent (the escort and the reactor fuel journal their own
 // changes) and raise no I2 alarm (Alarms false: the escort's phases are Held by the order, and a stuck warden is the reactor
-// fuel's own watch, ReactorFuel.WardenStuck); PastHorizon counts them for the round line. Only while <MachineFixes mirrors>
+// fuel's own watch, ReactorFuel.WardenStuck); the sweep keeps LateMost (2.22.5 review wraps-2), which the 狀態機 round line
+// and the RESULT field mirror_late report with Illegal (mirror_illegal). Only while <MachineFixes mirrors>
 // is on: off, every run ends and nothing is tracked.
 // C0 contract kept: Escort/Warden(botId, who, to, now) and EndEscort/EndWarden(botId, now). K3 adds one optional trailing
 // parameter, the writing objective, so that a run follows one objective (a new objective on the same bot starts a new run)
@@ -48,6 +49,9 @@ namespace CrewWorkPriorities
 
         /// <summary>Writes this round the table did not allow (both mirrors).</summary>
         public static int Illegal { get; private set; }
+
+        /// <summary>2.22.5 review (wraps-2): the most runs past their state's horizon at one sweep this round (both mirrors).</summary>
+        public static int LateMost { get; private set; }
 
         /// <summary>The escort mirror (null until the first escort write with the switch on).</summary>
         internal static Tracked<EscortStep, EscortStepEvent> EscortRuns => escort;
@@ -153,6 +157,7 @@ namespace CrewWorkPriorities
             if (!Fixes.MachineMirrors.On) { EndAll(); return; }
             Drop(escortOf, escort);
             Drop(wardenOf, warden);
+            LateMost = Math.Max(LateMost, PastHorizon(now));
         }
 
         /// <summary>Ends the runs of one mirror whose objective is no longer held (the sweep's half for one mirror).</summary>
@@ -199,6 +204,7 @@ namespace CrewWorkPriorities
         public static void Reset()
         {
             Illegal = 0;
+            LateMost = 0;
             illegalSaid.Clear();
             escortOf.Clear();
             wardenOf.Clear();

@@ -84,7 +84,7 @@ namespace CrewWorkPriorities
                 Retarget();
                 nextGoTo = Timing.TotalTime + RetryDelay;
                 if (++failures >= MaxGoToFailures) { Finish(false); }
-            });
+            }, onCompleted: Retarget);
         }
 
         private void Finish(bool success)

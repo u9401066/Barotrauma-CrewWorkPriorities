@@ -505,6 +505,18 @@
 - **焊好的破洞會從通道清單消失。** `Structure.SetDamage` 低於漏水門檻時把那一段的通道設成 Open 0 並 `Remove()`，所以補好的洞不在
   `Gap.GapList` 裡，不只是關上。補洞租約一個通道一份；同一間有好幾個洞時，焊工會一份接一份拿。
 
+## go-to、濕艙和重生穿梭艇（2.22.5）
+
+- **重複的 go-to 會完成。** `AIObjectiveGoTo.CheckObjectiveState` 永遠不會讓 `repeat: true` 的 go-to 完成，但 `Act` 會：
+  `IsDoneFollowing()` 成立（夠近、看得到目標、沒在爬梯）時呼叫 `OnCompleted()`，停下移動並觸發 `Completed`
+  （AIObjectiveGoTo.cs :517–521、:810–826、:1017）。沒有完成處理時 go-to 一直留著，把 bot 停在目標；處理裡把它移掉的話，
+  上層下一次 `Act` 會再建一個。（Ref R62）
+- **有些房間照名字就是濕艙。** 名字含 ballast、bilge、airlock 或 dockingport 的艙，不管潛艇檔怎麼寫都是濕艙（`Hull.ForceAsWetRoom`）。
+  Humpback 18 個艙裡有 9 個。CWP 的巡視從不走濕艙，所以收尾也不要它巡。（Ref R63）
+- **重生穿梭艇不屬於任何一方。** 它的 TeamID 是 None，`IsCrewSub` 是 false，裡面的玩家不管靠港沒有都算「在外面」；
+  用 `Submarine.IsRespawnShuttle`（重生管理員的清單）分辨。（Ref R63）
+- **沒有人會從角色身上拿東西。** 玩家拿走架上的滅火器不放回，那支就一直在他身上：原版 AI 和 CWP 的換滅火器都只拿容器裡或地上的。
+
 ## 伺服器
 
 - **沒有玩家存活，也沒有人能重生時，回合會在 120 秒後結束。** 沒有人連線的伺服器也一樣。測試通道會阻止這種情況。

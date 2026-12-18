@@ -32,19 +32,26 @@ namespace CrewWorkPriorities
                 $"超過觀察時限 {m.PastHorizon(Barotrauma.Timing.TotalTime)} 人；照命令時問玩家 {WorkBoard.OrderAsks} 次{(Fixes.MachineBot.On ? "" : "（botmachine 關：只比對）")}";
         }
 
-        /// <summary>"狀態機：規格 N/N 通過；不變式違反 v；不合法租約轉移 i；逾時未報 u".</summary>
+        /// <summary>
+        /// "狀態機：規格 N/N 通過；不變式違反 v；不合法租約轉移 i；逾時未報 u", and 2.22.5 review (wraps-2) with &lt;MachineFixes
+        /// mirrors&gt; on: "；鏡像 不合法轉移 m、同時超過觀察時限最多 h".
+        /// </summary>
         internal static string MachineReport()
         {
             SpecCounts(out int ok, out int all);
-            return $"狀態機：規格 {ok}/{all} 通過；不變式違反 {Violations()}；不合法租約轉移 {Leases.IllegalWrites}；逾時未報 {Unreported()}";
+            string mirrors = Fixes.MachineMirrors.On ? $"；鏡像 不合法轉移 {Mirrors.Illegal}、同時超過觀察時限最多 {Mirrors.LateMost}" : "";
+            return $"狀態機：規格 {ok}/{all} 通過；不變式違反 {Violations()}；不合法租約轉移 {Leases.IllegalWrites}；逾時未報 {Unreported()}{mirrors}";
         }
 
-        /// <summary>The ASCII fields of the [CWP RESULT] line (" l3_looser=… mach_bad=… mach_inv=… lease_bad=… ship_diff=…").</summary>
+        /// <summary>
+        /// The ASCII fields of the [CWP RESULT] line (" l3_looser=… mach_bad=… mach_inv=… lease_bad=… ship_diff=…", and since
+        /// the 2.22.5 review " mirror_illegal=… mirror_late=…": the mirrors' illegal writes and the most runs past their horizon at once).
+        /// </summary>
         internal static string MachineResultFields()
         {
             SpecCounts(out int ok, out int all);
-            return string.Format(CultureInfo.InvariantCulture, " l3_looser={0} mach_bad={1} mach_inv={2} lease_bad={3} ship_diff={4}",
-                BotStates.Looser, all - ok, Violations(), Leases.IllegalWrites, ShipMode.Disagreements);
+            return string.Format(CultureInfo.InvariantCulture, " l3_looser={0} mach_bad={1} mach_inv={2} lease_bad={3} ship_diff={4} mirror_illegal={5} mirror_late={6}",
+                BotStates.Looser, all - ok, Violations(), Leases.IllegalWrites, ShipMode.Disagreements, Mirrors.Illegal, Mirrors.LateMost);
         }
 
         /// <summary>How many of the catalog's specs validate, of how many.</summary>

@@ -225,6 +225,17 @@ namespace CrewWorkPriorities
             runs[key] = e;
         }
 
+        /// <summary>
+        /// 2.22.5 review (recovery-4): moves the time the run of this key entered its current state back to
+        /// <paramref name="since"/> (a time budget kept across leaving the state and coming back); later only, nothing is said.
+        /// </summary>
+        public void Backdate(int key, double since)
+        {
+            if (!runs.TryGetValue(key, out var e) || !(since < e.Run.Since)) { return; }
+            e.Run = new MachineRun<S>(e.Run.State, since);
+            runs[key] = e;
+        }
+
         /// <summary>Ends the run of this key (the bot left, the round ended); nothing is said.</summary>
         public void End(int key) => runs.Remove(key);
 

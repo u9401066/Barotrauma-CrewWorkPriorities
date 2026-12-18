@@ -22,7 +22,7 @@ namespace CrewWorkPriorities
         /// <summary>The recovery lines' ids (§9; recovery.what.* by K2, written by the integrator).</summary>
         private static readonly string[] RecoveryLineIds =
         {
-            "recovery.done", "recovery.door", "recovery.what.breach", "recovery.what.fire", "recovery.what.vessel", "recovery.what.join",
+            "recovery.done", "recovery.door", "recovery.door.fire", "recovery.what.breach", "recovery.what.fire", "recovery.what.vessel", "recovery.what.join",
         };
 
         /// <summary>The group "收尾" (§10.3): the lines, the builders and the spec; with recovery on, (a), (b), (c) and (e).</summary>

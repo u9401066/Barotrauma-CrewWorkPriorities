@@ -42,8 +42,8 @@ namespace CrewWorkPriorities
             BoardJobs.Sources += PressureDoors.Offer;
             // 2.22.5 (C0, SPEC-2.22.5 §6): recovery's door-restore jobs (K2, ErrandSource.DoorRestore) and the clue surveys (K4,
             // ErrandSource.Investigation), after the pressure doors. Each checks its own switch (recoverydoors, survey).
-            BoardJobs.Sources += Recovery.PublishJobs;
-            BoardJobs.Sources += Investigation.Publish;
+            // 2.22.5 review (spec-5): both under one own perf slot, so §11's budget (≤ 0.2 ms a second) reads on the 效能 line.
+            BoardJobs.Sources += RecoveryJobs;
             Actuator.Monitors = Monitors;
             Actuator.RoundReset = RoundReset;
             // 2.22.2 (K4, SPEC §2.7): what CWP's own objectives are, and the order each shows on the client's crew list.
@@ -64,6 +64,21 @@ namespace CrewWorkPriorities
         {
             AmmoStock.PublishJobs(now);
             WreckSalvage.Publish(now);
+        }
+
+        /// <summary>2.22.5 (SPEC-2.22.5 §11): the perf slot of recovery's door jobs and the clue surveys (phase 6).</summary>
+        private static readonly Perf.Slot recoveryJobsPerf = Perf.Own("收尾工作");
+
+        /// <summary>Recovery's door-restore jobs and the clue surveys, once a second, timed together.</summary>
+        private static void RecoveryJobs(double now)
+        {
+            long started = Perf.Begin();
+            try
+            {
+                Recovery.PublishJobs(now);
+                Investigation.Publish(now);
+            }
+            finally { Perf.End(recoveryJobsPerf, started); }
         }
 
         /// <summary>The actuator's once-a-second monitors (App: they read the features): the post-battle checklist and the misses.</summary>
