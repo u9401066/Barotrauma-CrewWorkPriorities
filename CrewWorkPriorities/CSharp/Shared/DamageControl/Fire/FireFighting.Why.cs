@@ -31,7 +31,10 @@ namespace CrewWorkPriorities
             }
             if (hull == null) { return null; }
             // 2.22.4 review (incidents-6): a parked member's lease still holds the room: a declared pause, not "nobody sent".
-            if (LeasedOn(hull) is BoardLease on) { return on.State == LeaseState.Parked ? $"{on.Bot?.Name} 的滅火工作暫停中" : null; }
+            // 2.22.8 (K1): with the board granting the team, its own lease on the room and its own reasons (BoardWhy).
+            var on = BoardDecides ? BoardLeaseOn(hull) : LeasedOn(hull);
+            if (on != null) { return on.State == LeaseState.Parked ? $"{on.Bot?.Name} 的滅火工作暫停中" : null; }
+            if (BoardDecides) { return FighterOutsideBoard(hull) ?? BoardWhy(hull); }
             if (!WorkBoard.IsOn(WorkKind.FireTeam) && assigned.Count > 0) { return "滅火隊照舊派（不經工作板）"; }
             if (FighterOutsideBoard(hull) is string fighter) { return fighter; }
             if (FireSafety.Containing(hull)) { return "打不贏，先關門圍堵"; }
@@ -45,6 +48,33 @@ namespace CrewWorkPriorities
             if (teamComplete && assigned.Count > 0 && !OverShareElsewhere(hull)) { return "滅火隊滿了，先打別的房間"; }
             if (!AnyFireFighterProfile()) { return "沒有人的工作表有滅火"; }
             return null;
+        }
+
+        /// <summary>
+        /// 2.22.8 (K1): why the board has no hand on this burning room: contained, no working extinguisher, every extinguisher
+        /// already given to another room's keys, the board's block tally of the bots that were asked ("沒有滅火器 2、火場安全 1",
+        /// or those who could go were given more important work), nobody allowed to fight it, nobody with fire-fighting in the
+        /// profile. Null: nothing explains it (I1 asks).
+        /// </summary>
+        private static string BoardWhy(Hull hull)
+        {
+            if (FireSafety.Containing(hull)) { return "打不贏，先關門圍堵"; }
+            if (WorkingExtinguishers() == 0) { return "沒有能用的滅火器"; }
+            if (!PublishedOn(hull) && LiveRun(hull)) { return "滅火器都分給別的火場了"; }
+            if (BlockedWhy(hull) is string blocked) { return blocked; }
+            if (FireSafety.On && NobodyMayFight(hull)) { return "太危險：沒人能安全滅這場火"; }
+            if (!AnyFireFighterProfile()) { return "沒有人的工作表有滅火"; }
+            return null;
+        }
+
+        /// <summary>2.22.8 (K1): a FireTeam key of this hull was published at the last publish.</summary>
+        private static bool PublishedOn(Hull hull)
+        {
+            foreach (var key in offeredNow)
+            {
+                if (key.Target == hull.ID) { return true; }
+            }
+            return false;
         }
 
         /// <summary>

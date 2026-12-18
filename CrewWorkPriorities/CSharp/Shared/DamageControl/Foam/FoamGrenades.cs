@@ -87,6 +87,7 @@ namespace CrewWorkPriorities
             recent.Clear();
             nextTry = 0.0;
             failures = 0;
+            ResetMethod();
         }
 
         public static bool IsGrenade(Item item)
@@ -145,6 +146,8 @@ namespace CrewWorkPriorities
             if (DamageControl.Level < 2) { failures = 0; }
             if (requested != null && (requested.Removed || !ShipFacts.IsLeak(requested) || !Config.Enabled || !Settings.Enabled || !Precious.Allowed)) { requested = null; }
             if (!Config.Enabled || !Settings.Enabled || DamageControl.Level < 2 || now < nextTry) { return; }
+            // 2.22.8 (K1, weldboard): the Seal duty on the board picks the foam method per bot (Method, SealAct); the errand only without it.
+            if (!ErrandPicks) { return; }
 
             Gap target = null;
             int bestCount = 0;
@@ -187,6 +190,8 @@ namespace CrewWorkPriorities
             manager.AddObjective(job2);
             var started = new Job { Bot = bot, Objective = job2 };
             job = started;
+            if (WeldBoardRound) { ErrandsWhileWeldBoard++; }
+            // R35 legacy weldboard
             RosterSweep.Claim(bot, ErrandSource.Foam, bot.ID, $"泡沫手榴彈@{Name(target)}", "FoamGrenades", WorkClass.Ship, target.linkedTo.OfType<Hull>().FirstOrDefault(), job2,
                 held: () => job == started, lapse: () => started.Lapsed = true);
             if (single)
@@ -225,8 +230,8 @@ namespace CrewWorkPriorities
             if (requested == gap) { requested = null; }
         }
 
-        /// <summary>The grenade for this breach is asked for or on its way.</summary>
-        internal static bool Busy(Gap gap) => gap != null && (requested == gap || (job != null && !job.Objective.Armed && job.Objective.Target == gap));
+        /// <summary>The grenade for this breach is asked for or on its way (2.22.8: a Seal lease's foam run too).</summary>
+        internal static bool Busy(Gap gap) => gap != null && (requested == gap || (job != null && !job.Objective.Armed && job.Objective.Target == gap) || BoardBusy(gap));
 
         /// <summary>A grenade went off within range of this place in the last <see cref="Settings.Cooldown"/> seconds.</summary>
         internal static bool FoamedNear(Vector2 world) => recent.Any(r => Timing.TotalTime - r.Time < Settings.Cooldown && Vector2.DistanceSquared(r.Position, world) < Settings.Radius * Settings.Radius);
@@ -300,16 +305,19 @@ namespace CrewWorkPriorities
             return best;
         }
 
-        /// <summary>A fresh grenade aboard that isn't on someone.</summary>
-        private static bool GrenadeStored()
+        /// <summary>A fresh grenade aboard that isn't on someone; 2.22.8: every one of them into <paramref name="into"/> when given (the foam method's fetch).</summary>
+        private static bool GrenadeStored(List<Item> into = null)
         {
+            bool any = false;
             foreach (var item in Item.ItemList)
             {
                 if (!FreshGrenade(item) || item.Illegitimate || !WorldState.IsCrewSub(item.Submarine)) { continue; }
                 if (item.GetRootInventoryOwner() is Character) { continue; }
-                return true;
+                if (into == null) { return true; }
+                into.Add(item);
+                any = true;
             }
-            return false;
+            return any;
         }
 
         public static string Summary()

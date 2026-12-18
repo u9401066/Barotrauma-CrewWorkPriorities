@@ -73,6 +73,7 @@ namespace CrewWorkPriorities
             skip.Clear();
             ResetReturns();
             ResetBoard();
+            ResetFetch();
             nextUpdate = 0;
             reportAt = double.PositiveInfinity;
             wasBurning = false;
@@ -219,7 +220,15 @@ namespace CrewWorkPriorities
             failed++;
             bool taken = job.Spare.Removed || (job.Spare.GetRootInventoryOwner() != job.Bot && (job.Spare.Container != job.From || job.Spare.GetRootInventoryOwner() is Character));
             double wait = taken ? TakenCooldown : FailCooldown;
-            skip[job.Bracket] = skip[job.Spare] = now + wait;
+            skip[job.Spare] = now + wait;
+            // 2.22.8 (K1, W5): with the board's wave-2 jobs the bracket's wait is this bot's failure memory on its job key (the
+            // board offers the bracket to the others meanwhile); the old pick keeps the bracket's own wait. Same seconds.
+            if (ChoreBoard.On)
+            {
+                FailMemory.Note(job.Bot, new WorkKey(WorkKind.Job, job.Bracket.ID, (int)ErrandSource.Extinguisher), taken ? EndCause.Taken : EndCause.Failed, now,
+                    taken ? "那支被別人拿走了" : "沒放成", (float)wait);
+            }
+            else { skip[job.Bracket] = now + wait; }
             Log.Line($"[CWP 滅火器] {job.Bot.Name} 沒放成（{Storage.HullName(job.Bracket.CurrentHull)}{(taken ? "，那支被別人拿走了" : job.Lapsed ? "，一直在做別的，租約逾時" : "")}）→ {wait:0} 秒後再看", Color.Orange);
             job = null;
         }
