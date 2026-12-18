@@ -2100,6 +2100,9 @@
       架子滿了就一趟換位、每種架子留一格（shelfswap）；一次性氧氣電池用到底、半顆合併（cellsuse）；待售櫃只收商店收的（storage）；
       不往原版會清空的貨箱搬（<HomeFixes cleanupcrates>）；哨站多的有上限（stationcap）；哨站換下的半罐留著用（stationspares）；
       哨站發電機空了從船上多的拿（stationfuel）；停靠摘要「要你決定」多了收納一行和哨站空罐的建議（storage、stationadvice）。
+    · 12-18 遊戲紀錄：聊天指令在專用伺服器也讀得懂全形的「！拿 鋼 ５」「Brady；拿 鋼」（<HomeFixes widthfold>）；還停靠時換輪，
+      放在另一邊的東西也記在物品上，下一回合帶回原處（<HomeFixes endtags>）；F3 的哨站搬運寫成「母港搬運(…)」、手術台整備寫成
+      「手術台整備(…)」，不再叫「整理彈藥」（跟著 <BoardFixes jobswave2>）。
 
   F3：[CWP 庫存] 缺口和補救；[CWP 採購] 採購清單；[CWP 收納] 滿了／有空位了（只在變化時）；[CWP 拾回] 地點、一趟、停止、帶回；
     [CWP 執行器] 被拒絕的行程。回合報告多了 庫存、雜務、收納、拾回；cwp_board 總覽印出執行器的拒絕、默默取代、放置失敗。
@@ -3402,8 +3405,15 @@
            F3：「… 去換上 醫用酒精（…，船上多的，轉給哨站）」。false＝等「補哨站備品」搬過去。
          stationadvice：停靠摘要的「要你決定」多寫：哨站哪個氧氣瓶架要連到製氧機或進氣口才能自己充；哨站空的焊接燃料罐、液氧罐（是哨站的，不拿來回收，
            要回收請搬上船）；用完的一次性氧氣電池（要拆請放進拆解箱）；能充的氧氣瓶遠超過哨站目標（3 倍以上）時提醒（留著充，滿的才賣得掉）。
+         widthfold：聊天指令自己把全形字母、數字、標點（U+FF01–U+FF5E）和全形空白轉成半形。專用伺服器用 invariant 文化執行，
+           原本靠的 NFKC 正規化在那裡什麼都不做，所以 12-18「！bring」「Brady；拿 鋼」「５」都讀不懂（自檢「P2 聊天指令文法」失敗 6 次）。
+           自檢「P2 聊天指令文法」多測「！拿 鋼 ５」「Brady；拿 鋼」，失敗時逐例寫出讀成什麼。false＝2.22.6（只靠 NFKC）。
+         endtags：還停靠在自家哨站時結束回合，也像離港時一樣把放在另一邊的東西記在物品上（cwporigin_*，要 <Empties origintags>）；
+           船員身上帶著的算船上（下一回合船員從船上開始）。下一回合找到哨站時記回原處，哨站的 Gel Pack 留在口袋裡不會被當成船上的收進船上的櫃子。
+           F3：「[CWP 回收] 回合結束時還停靠在 …：N 件放在另一邊的東西記在物品上…」；自檢「endtags 停靠中結束回合：放錯邊的東西都帶著原處記號」。
+           false＝2.22.6（只在離港時記）。
        cwp_home 看現在的狀況；cwp_board check 的「母港」「玩家要求」「庫存目標」「哨站」四組是自檢。 -->
-  <HomeFixes handover="true" cleanupcrates="true" stationcap="true" stationspares="true" stationfuel="true" stationadvice="true" loop="true" watch="true" rest="true" requests="true" fabhelp="true" playerfirst="true" fabseen="true" stock="true" craft="true" deconbin="true" surplus="true" stationstock="true" stationtidy="true" summary="true" departure="true" playercare="true" settle="20" busyabove="30" jobpriority="24" restafter="30" deliverpriority="45" playerhold="120" fabdwell="6" requestmax="20" surplusmargin="1" />
+  <HomeFixes handover="true" endtags="true" cleanupcrates="true" stationcap="true" stationspares="true" stationfuel="true" stationadvice="true" loop="true" watch="true" rest="true" requests="true" fabhelp="true" playerfirst="true" fabseen="true" widthfold="true" stock="true" craft="true" deconbin="true" surplus="true" stationstock="true" stationtidy="true" summary="true" departure="true" playercare="true" settle="20" busyabove="30" jobpriority="24" restafter="30" deliverpriority="45" playerhold="120" fabdwell="6" requestmax="20" surplusmargin="1" />
 
   <!-- 庫存帳（2.22.7）：一張目標表，海上和港口都用；少了就排成工作或建議購買。cwp_board legacy 時全部關掉（persist 也關：舊版回合不改用量）。
        ledger：庫存帳：潛水衣、氧氣瓶、焊料、滅火器、燃料棒、電池、砲彈、收納空間在海上和港口都有目標量（潛水衣＝船員＋1、每件 2 罐氧氣），少了就排成工作（搬、充、回收、做、拾回）或建議購買；false＝只有停靠在家時才補（2.22.1）。
@@ -3455,6 +3465,7 @@
          沒有就 60 秒（舵：玩家在水裡時取他剩下的空氣和 60 秒較短的）；值班、待命和第二砲手照舊；全船狀態沒上線（<MachineFixes shipmode="false">）時不作用；
          主控台工作板「戰鬥：砲位和舵位改算全船層…」「戰鬥結束：砲位和舵位回到平常的份量」；false＝照 2.22.3。
        jobswave2（2.22.7）：收納、掃地、整理、空罐、換燃料、充電、保養、物歸原主、滅火器、清製造機、借東西、砲彈、配槍、軍需、戰備、解藥，誰去做都由工作板決定；false＝舊的各功能自己挑人。改了下一回合生效（不在工作進行中換執行方式）。
+         開著時（12-18 遊戲紀錄）F3 裡哨站搬運、補貨到哨站、從哨站補寫成「母港搬運(…)」，手術台整備寫成「手術台整備(…)」，不再都叫「整理彈藥(…)」；損管時照樣延後。
        cwp_board legacy 時全部關掉。false＝2.22.1。 -->
   <BoardFixes lives="true" layers="true" risk="true" paths="true" events="true" deadletter="true" damageboard="true" jobs="true" shadowappraise="true" helmhold="true" record="false" poststakes="true" jobswave2="true" solvemax="5" pathsperframe="2" />
 

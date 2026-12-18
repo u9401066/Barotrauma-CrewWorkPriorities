@@ -206,7 +206,8 @@ namespace CrewWorkPriorities
                 return null;
             }
             var move = new AIObjectiveMoveItem(bot, item, manager, null, container) { DropIfFails = false, Equip = false };
-            var act = BoardJobs.Carry(bot, move, new TripInfo(GearKind.Stock, $"補貨到哨站→{item.Name}", Settings.RestockPriority, Cond.None), r.Abort);
+            // 2.22.7 S7-11: shown as 母港搬運(…), not 整理彈藥(…); still Stock (damage control defers it).
+            var act = BoardJobs.Carry(bot, move, new TripInfo(GearKind.Stock, $"補貨到哨站→{item.Name}", Settings.RestockPriority, Cond.None) { Word = TripInfo.HarborWord }, r.Abort);
             if (act == null) { return null; }
             trip = new Trip { Bot = bot, Item = item, Cabinet = cabinet, Objective = move, Oxygen = r.Oxygen, Started = now };
             // 2.22.7 recheck 4 (r4a-3): only its own time limit is a failure; its other stops are the bot called away.

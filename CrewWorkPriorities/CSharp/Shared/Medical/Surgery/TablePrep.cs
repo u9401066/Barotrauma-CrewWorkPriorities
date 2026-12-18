@@ -241,7 +241,8 @@ namespace CrewWorkPriorities
             var manager = ai.ObjectiveManager;
             // Hotfix 2.22.6.1 (H2, prepsafe): a failed trip keeps the item in the pocket (tidying puts it away), not on the floor.
             var objective = new AIObjectiveStockMove(bot, manager, item, to) { KeepOnFail = Fixes.TablePrepSafe.On };
-            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Stock, what.Length > 24 ? what.Substring(0, 24) : what, Priority, Cond.Peace));
+            // 2.22.7 S7-11: shown as 手術台整備(…), not 整理彈藥(…); still Stock (damage control defers it).
+            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Stock, what.Length > 24 ? what.Substring(0, 24) : what, Priority, Cond.Peace) { Word = TripInfo.TablePrepWord });
             if (!manager.Objectives.Contains(objective)) { return false; }
             job = new Job { Bot = bot, Manager = manager, Objective = objective, Item = item, What = what, Since = now };
             Log.Detail(LogArea.Medical, $"[CWP 手術台] {bot.Name}：{what}（{item.Name} 從 {Where(item)}）", Color.LightBlue);

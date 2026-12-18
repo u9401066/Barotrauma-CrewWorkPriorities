@@ -56,5 +56,12 @@ namespace CrewWorkPriorities
         /// Off: 2.22.7's 「要你決定」.
         /// </summary>
         public static readonly Switch StationAdvice = Add("HomeFixes", "stationadvice", true, "哨站空罐怎麼辦的建議");
+        /// <summary>
+        /// endtags (2.22.7, FIXPLAN-1218 analysis-b cold-3): a round that ends while still docked writes the saved origin tags
+        /// (cwporigin_*, with &lt;Empties origintags&gt;) as the undock does, a thing a crew member carries counting as aboard
+        /// (the crew starts the next round in the sub), so a station thing in a pocket or a sub thing left at the station keeps
+        /// its origin into the next round (HomeScope.RoundEnding). Off: 2.22.6 (tags only at the undock).
+        /// </summary>
+        public static readonly Switch EndTags = Add("HomeFixes", "endtags", true, "停靠中換輪也記原處");
     }
 }

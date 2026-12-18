@@ -87,13 +87,15 @@ namespace CrewWorkPriorities
                 // (behaviour-equal); the executor's trip guard follows jobswave2 and Fixes.LegacyRound, so it is off for the rest
                 // of a legacy round even when jobswave2 was latched on at round start (recheck 5, r5b-1).
                 "2.22.7：ledger（庫存帳）、persist（記錄消耗）、advisebuy（建議購買）、storage（收納容量）、" +
-                "jobswave2（雜務第二波上板）、salvagewrecks（沉船遺跡拾回）、" +
+                                "jobswave2（雜務第二波上板，含 F3 的母港搬運、手術台整備字樣）、salvagewrecks（沉船遺跡拾回）、" +
                 // 12-18 rounds (F2): canisters and harbor.
                 "emptybin（空罐箱收得下氧氣瓶）、shelfswap（架子滿了換位）、cellsuse（一次性氧氣電池用到底）、" +
                 "cleanupcrates（不往會清空的貨箱搬）、stationcap（哨站多的有上限）、stationspares（哨站半罐留著用）、" +
                 "stationfuel（哨站發電機從船上拿）、stationadvice（哨站空罐建議）、" +
                 // 12-18 rounds (F1): storage.
-                "noplace（沒地方放的記憶共用）、mainrepick（主櫃滿了換櫃）關" +
+                "noplace（沒地方放的記憶共用）、mainrepick（主櫃滿了換櫃）、" +
+                // 2.22.7 (FIXPLAN-1218, 12-18 rounds, F3): plain Fixes switches (off with Fixes.LegacyRound), named here.
+                "widthfold（聊天指令全形轉半形）、endtags（停靠中換輪也記原處）關" +
                 "（下一回合照 priorities.xml）";
         }
 

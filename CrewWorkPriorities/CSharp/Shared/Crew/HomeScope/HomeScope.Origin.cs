@@ -30,6 +30,9 @@ namespace CrewWorkPriorities
         /// <summary>The sub undocked from our station this round (the smoke check asks whether the tags are written).</summary>
         internal static bool UndockedThisRound => undockedThisRound;
 
+        /// <summary>2.22.7 cold-3 (&lt;HomeFixes endtags&gt;): this round ended docked and its tags were written (the end's live check asks).</summary>
+        internal static bool EndTagged { get; private set; }
+
         /// <summary>
         /// Records where <paramref name="item"/> came from (it keeps this until <see cref="Forget"/>); a saved tag of the
         /// other place no longer holds and goes.
@@ -86,10 +89,11 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Every recorded thing that lies in the other home place than its record gets its saved tag; one lying in its own
-        /// place again loses it. At the undock (records made later, while nothing can cross, are tagged by <see cref="Record"/>).
+        /// place again loses it. At the undock (records made later, while nothing can cross, are tagged by <see cref="Record"/>)
+        /// and, 2.22.7 cold-3, at the end of a round still docked (<see cref="RoundEnding"/>, <paramref name="roundEnd"/>).
         /// Returns how many things are lent.
         /// </summary>
-        internal static int PersistOrigins()
+        internal static int PersistOrigins(bool roundEnd = false)
         {
             if (!Settings.OriginTags || !Config.IsAuthority || Station == null) { return 0; }
             int lent = 0;
@@ -97,7 +101,7 @@ namespace CrewWorkPriorities
             {
                 var item = pair.Key;
                 if (item.Removed) { continue; }
-                var lying = LyingPlace(item);
+                var lying = roundEnd ? EndPlace(item) : LyingPlace(item);
                 if (Lent(pair.Value, lying))
                 {
                     TagOrigin(item, pair.Value);
@@ -172,6 +176,28 @@ namespace CrewWorkPriorities
             lentSaid = Speech.Say(Speech.Anyone(), Talk.Report, Topic.Readiness,
                 Lines.Get("gaps.lent", "還有 [count] 件東西放在另一邊（[items]），已經記下來，下次回家帶回。", ("count", lent.Count.ToString()), ("items", names)),
                 "cwplent", 300f, crew: true);
+        }
+
+        /// <summary>
+        /// Where a thing will be at the next round's start, at the end of one still docked: what a crew member carries goes with
+        /// the crew into the sub (2.22.7 cold-3: 12-18, a station Gel Pack in a bot's pocket lost its record across a docked
+        /// round change and went into a sub cabinet); anything else stays where it lies.
+        /// </summary>
+        internal static HomePlace EndPlace(Item item) =>
+            item?.GetRootInventoryOwner() is Character carrier && Sides.IsCrew(carrier) ? HomePlace.Sub : LyingPlace(item);
+
+        /// <summary>
+        /// 2.22.7 cold-3 (&lt;HomeFixes endtags&gt;; App's LuaCs "roundEnd", the prefix of GameSession.EndRound, before the save):
+        /// a round ending while still docked writes the saved tags as the undock does, so the next round, docked again, gets
+        /// the records back (<see cref="RestoreOrigins"/> runs before the ownership boundary stamps what bots carry). One line
+        /// when anything is lent. Off, undocked or without a station: nothing (the undock already wrote them).
+        /// </summary>
+        internal static void RoundEnding()
+        {
+            if (!Fixes.EndTags.On || !Joined || Station == null || !Settings.OriginTags || !Config.IsAuthority) { return; }
+            int lent = PersistOrigins(roundEnd: true);
+            EndTagged = true;
+            if (lent > 0) { Log.Key(LogArea.Logistics, $"[CWP 回收] 回合結束時還停靠在 {StationName(Station)}：{lent} 件放在另一邊的東西記在物品上（帶在身上的算船上），下一回合帶回", Color.LightBlue); }
         }
 
         /// <summary>The departure's state for the tags: undocked now (tag what is lent and say it), docked again (a new departure).</summary>

@@ -81,6 +81,7 @@ namespace CrewWorkPriorities
             nextFind = nextPrune = 0;
             origins.Clear();
             unrecordedSaid = undockedThisRound = lentSaid = false;
+            EndTagged = false;
             ResetHarbor();
             ResetHostiles();
             ResetStaffing();

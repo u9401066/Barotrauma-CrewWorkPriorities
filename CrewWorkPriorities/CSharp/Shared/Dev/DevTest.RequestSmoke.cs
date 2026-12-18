@@ -27,18 +27,41 @@ namespace CrewWorkPriorities
             FabSeenCheck();
         }
 
-        /// <summary>The grammar on SPEC §10's fixed lines: two commands, the "Name;" form, and ordinary chat left alone.</summary>
+        /// <summary>
+        /// The grammar on SPEC §10's fixed lines: two commands, the "Name;" form, and ordinary chat left alone. 2.22.7 S7-13
+        /// (&lt;HomeFixes widthfold&gt;): the full-width lines 「！bring steel x3」, 「！拿 鋼 ５」 and 「Brady；拿 鋼」 too (with
+        /// widthfold off they are skipped: the dedicated server doesn't read them, as in 2.22.6); every failing case is named
+        /// with what it read (12-18 printed "當成指令了" for a case that only failed because the full-width "！" wasn't read).
+        /// </summary>
         private static void GrammarCheck()
         {
-            bool a = ChatGrammar.TryParse("!拿 鋼 5", out var r1) && r1.Verb == RequestVerb.Bring && r1.Item == "鋼" && r1.Count == 5 && r1.Addressee.Length == 0;
-            bool b = ChatGrammar.TryParse("！bring steel x3", out var r2) && r2.Verb == RequestVerb.Bring && r2.Item == "steel" && r2.Count == 3;
-            bool c = ChatGrammar.TryParse("Brady; 拿 鋼", out var r3) && r3.Verb == RequestVerb.Bring && r3.Item == "鋼" && r3.Count == 1 && r3.Addressee == "Brady";
-            bool d = !ChatGrammar.TryParse("hello", out var r4) && r4.IsNone;
+            bool fold = Fixes.WidthFold.On;
+            var bad = new List<string>();
+            int tried = 0;
+            void Want(string line, RequestVerb verb, string item, int count, string to, bool? bang)
+            {
+                tried++;
+                bool parsed = ChatGrammar.TryParse(line, out var r, fold);
+                if (parsed && r.Verb == verb && r.Item == item && r.Count == count && r.Addressee == to && (bang == null || r.Bang == bang)) { return; }
+                bad.Add($"「{line}」→{(parsed ? $"{r.Verb}/{r.Item}/{r.Count}/{(r.Addressee.Length > 0 ? r.Addressee : "無指名")}/{(r.Bang ? "有!" : "沒有!")}" : "不是指令")}" +
+                    $"（應為 {verb}/{item}/{count}/{(to.Length > 0 ? to : "無指名")}{(bang == null ? "" : bang.Value ? "/有!" : "/沒有!")}）");
+            }
+            Want("!拿 鋼 5", RequestVerb.Bring, "鋼", 5, "", true);
+            Want("Brady; 拿 鋼", RequestVerb.Bring, "鋼", 1, "Brady", null);
+            if (fold)
+            {
+                Want("！bring steel x3", RequestVerb.Bring, "steel", 3, "", true);
+                Want("！拿 鋼 ５", RequestVerb.Bring, "鋼", 5, "", true);
+                Want("Brady；拿 鋼", RequestVerb.Bring, "鋼", 1, "Brady", null);
+            }
+            tried++;
+            if (ChatGrammar.TryParse("hello", out var hello, fold) || !hello.IsNone) { bad.Add($"「hello」→當成指令了（{hello.Verb}）"); }
             // 2.22.1 review: a full-width "；" in ordinary chat reads as the "Name;" form without "!", which Chat handles only
-            // when the name is one of our bots (Bang false); a "!" command says Bang.
-            bool e = (!ChatGrammar.TryParse("好；要先補氧氣", out var r5) || !r5.Bang) && r1.Bang && r2.Bang;
-            Check("P2 聊天指令文法", a && b && c && d && e,
-                $"!拿 鋼 5→{r1.Verb}/{r1.Item}/{r1.Count}；！bring steel x3→{r2.Verb}/{r2.Item}/{r2.Count}；Brady; 拿 鋼→{r3.Verb}/{r3.Item}/{r3.Addressee}；hello→{(d ? "不是指令" : r4.Verb.ToString())}；好；要先補氧氣→{(e ? "沒有「!」只認我們的 bot 名" : "當成指令了")}");
+            // when the name is one of our bots (Bang false).
+            tried++;
+            if (ChatGrammar.TryParse("好；要先補氧氣", out var chat, fold) && chat.Bang) { bad.Add($"「好；要先補氧氣」→當成「!」指令了（{chat.Verb}）"); }
+            Check("P2 聊天指令文法", bad.Count == 0,
+                bad.Count == 0 ? $"{tried} 例{(fold ? "（含全形 3 例）" : "（widthfold 關：全形 3 例略過）")}" : string.Join("；", bad));
         }
 
         /// <summary>
