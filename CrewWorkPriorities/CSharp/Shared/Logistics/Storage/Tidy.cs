@@ -85,11 +85,13 @@ namespace CrewWorkPriorities
             public double WantAt = double.NegativeInfinity;
             /// <summary>2.22.7: the run was ended by its timeout (a failure, not an interruption).</summary>
             public bool TimedOut;
+            /// <summary>FIXPLAN-1218 S7-1: how far the cabinet was when the trip started (pixels).</summary>
+            public float StartGap;
             /// <summary>2.22.7: the bot's pinned board job (built once).</summary>
             public BoardJob Job;
             public double FullNoted = double.NegativeInfinity;
             public double InterruptNoted = double.NegativeInfinity;
-            /// <summary>2.20.6's per-item wait (&lt;Storage homes="false"&gt; only).</summary>
+            /// <summary>2.20.6's per-item wait (&lt;Storage homes="false"&gt;); FIXPLAN-1218 S7-1: this bot's own "nowhere" (locked, no way).</summary>
             public readonly Dictionary<Item, double> Ignored = new Dictionary<Item, double>();
         }
 
@@ -221,13 +223,30 @@ namespace CrewWorkPriorities
                     Want(state, item, null, priority, now);
                     return !wave2 && BoardJobs.Legacy(state.Job, () => character);
                 }
-                if (noPlace.TryGetValue((item.Prefab, here), out double until) && now < until) { continue; }
+                bool shared = Storage.NoPlaceOn;
+                if (!shared && noPlace.TryGetValue((item.Prefab, here), out double until) && now < until) { continue; }
+                // FIXPLAN-1218 S7-1 (<StockFixes noplace>): the crew-wide memory, and this bot's own wait for a cause of its own.
+                if (shared && (Storage.KnownNoPlace(item) || (state.Ignored.TryGetValue(item, out double mine) && now < mine))) { continue; }
                 var target = Storage.HomeFor(item, character);
                 if (target == null)
                 {
+                    if (shared)
+                    {
+                        // The place's cause is in the memory (until a put or room); the bot's own (locked, no way) waits here.
+                        bool kind = Storage.KnownNoPlace(item);
+                        if (!kind)
+                        {
+                            if (state.Ignored.Count > 64) { state.Ignored.Clear(); }
+                            state.Ignored[item] = now + FailCooldown;
+                        }
+                        Storage.NoteNoPlace($"[CWP 收納] {character.Name} 收不好 {item.Name}（{Storage.HomeReason(item)}）→ " +
+                            (kind ? $"{HomeScope.PlaceName(here)}的這種東西大家先不收，直到有地方放" : $"{FailCooldown / 60:0} 分鐘內不再試"), item);
+                        continue;
+                    }
                     // Nowhere at all at this place: the whole kind waits, with the real reason.
                     noPlace[(item.Prefab, here)] = now + FailCooldown;
-                    Log.Key(LogArea.Logistics, $"[CWP] {character.Name} 收不好 {item.Name}（{Storage.HomeReason(item)}）→ {FailCooldown / 60:0} 分鐘內{HomeScope.PlaceName(here)}的這種東西都不再試", Color.Orange);
+                    // S7-5 (<StockFixes storage>, B6): printed once per kind and round, then the journal; storage off: every time.
+                    Storage.NoteNoPlace($"[CWP] {character.Name} 收不好 {item.Name}（{Storage.HomeReason(item)}）→ {FailCooldown / 60:0} 分鐘內{HomeScope.PlaceName(here)}的這種東西都不再試", item);
                     continue;
                 }
                 Want(state, item, target, priority, now);

@@ -386,6 +386,10 @@
   <cwp.setting.stockfixes.advisebuy.desc>What the sub can't restock or craft is listed as a purchase suggestion, with prices at a port with stores. CWP never buys for you. Needs 'Stock ledger'.</cwp.setting.stockfixes.advisebuy.desc>
   <cwp.setting.stockfixes.storage>Storage room</cwp.setting.stockfixes.storage>
   <cwp.setting.stockfixes.storage.desc>Lockers have a capacity: when they are nearly full, at home the extras go to the station, the decon bin is scrapped and things for sale go to your sale locker. Off: only the 'nowhere to put it' line.</cwp.setting.stockfixes.storage.desc>
+  <cwp.setting.stockfixes.noplace>Shared 'nowhere to put it'</cwp.setting.stockfixes.noplace>
+  <cwp.setting.stockfixes.noplace.desc>When a kind of item has nowhere to go here (lockers full, none takes it, none at all, fire), the whole crew remembers it: tidying, the floor sweep and vanilla's cleanup skip it until something of that kind is put away or room frees up. A long walk that stops short marks a locker unreachable only if the bot got no closer. Off: each task waits on its own (3 or 10 minutes).</cwp.setting.stockfixes.noplace.desc>
+  <cwp.setting.stockfixes.mainrepick>Move a full main locker</cwp.setting.stockfixes.mainrepick>
+  <cwp.setting.stockfixes.mainrepick.desc>A kind's main locker that stays full for 5 minutes, or is main for more kinds than its size allows, hands one kind to a locker of the same zone with far more free slots; a main locker you set with cwp_storage home never changes. New main lockers are picked by free slots, not size. Off: a main locker is kept for good.</cwp.setting.stockfixes.mainrepick.desc>
   <cwp.setting.stockfixes.triphours>Assumed trip length (h)</cwp.setting.stockfixes.triphours>
   <cwp.setting.stockfixes.triphours.desc>Until trips are recorded, how many hours a trip is assumed to last (how much to take before leaving). Goes with 'Stock ledger'.</cwp.setting.stockfixes.triphours.desc>
   <cwp.setting.stockfixes.keeptrips>Trips kept</cwp.setting.stockfixes.keeptrips>

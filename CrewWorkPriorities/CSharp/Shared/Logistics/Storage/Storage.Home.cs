@@ -90,25 +90,49 @@ namespace CrewWorkPriorities
             }
             EnsureMap(Timing.TotalTime);
             var origin = HomeScope.Origin(item, quiet: true);
-            // Loot from away may go to either place: the sub first, unless it is already stored at our station (then it
-            // stays there, as gathering, which works within one place, would leave it).
-            bool storedAtStation = item.Container != null && boxes.TryGetValue(item.Container, out var lying) && lying.Place == HomePlace.Station;
-            var places = forced is HomePlace only ? new[] { only }
-                : origin != HomePlace.Away ? new[] { origin }
-                : storedAtStation ? new[] { HomePlace.Station, HomePlace.Sub }
-                : new[] { HomePlace.Sub, HomePlace.Station };
+            var places = PlacesOf(item, forced, origin);
             string why = null;
-            foreach (var place in places)
+            // FIXPLAN-1218 S7-1: the cause of each place's "none" (the first for the reason, all for the shared memory).
+            var first = NoPlaceCause.None;
+            var second = NoPlaceCause.None;
+            for (int p = 0; p < places.Length; p++)
             {
+                var place = places[p];
                 var list = Candidates(item, bot, place, origin, ignored, null);
-                if (list.Count == 0) { why ??= NoPlace(item, place); continue; }
+                if (list.Count == 0)
+                {
+                    var cause = CauseOf(item, bot, place);
+                    if (p == 0) { first = cause; } else { second = cause; }
+                    why ??= NoPlace(item, place, cause, bot);
+                    continue;
+                }
                 var best = Best(list);
                 Reason(item, Explain(best, item));
+                NoteCause(item, NoPlaceCause.None);
                 return best.Box;
             }
             Reason(item, why ?? "家裡沒有櫃子");
+            NoteCause(item, first);
+            RememberNoPlace(item, places, first, second);
             return null;
         }
+
+        /// <summary>The places of <see cref="Home"/>, in order (no allocation: shared arrays, never written).</summary>
+        private static HomePlace[] PlacesOf(Item item, HomePlace? forced, HomePlace origin)
+        {
+            if (forced is HomePlace only) { return only == HomePlace.Station ? StationOnly : only == HomePlace.Sub ? SubOnly : AwayOnly; }
+            if (origin != HomePlace.Away) { return origin == HomePlace.Station ? StationOnly : SubOnly; }
+            // Loot from away may go to either place: the sub first, unless it is already stored at our station (then it
+            // stays there, as gathering, which works within one place, would leave it).
+            bool storedAtStation = item.Container != null && boxes.TryGetValue(item.Container, out var lying) && lying.Place == HomePlace.Station;
+            return storedAtStation ? StationFirst : SubFirst;
+        }
+
+        private static readonly HomePlace[] SubOnly = { HomePlace.Sub };
+        private static readonly HomePlace[] StationOnly = { HomePlace.Station };
+        private static readonly HomePlace[] AwayOnly = { HomePlace.Away };
+        private static readonly HomePlace[] SubFirst = { HomePlace.Sub, HomePlace.Station };
+        private static readonly HomePlace[] StationFirst = { HomePlace.Station, HomePlace.Sub };
 
         /// <summary>The best of the candidates: by tier, label or stack, distance (homes), or by 2.20.6's score.</summary>
         private static Candidate Best(List<Candidate> list)
@@ -249,7 +273,7 @@ namespace CrewWorkPriorities
             {
                 -1 when IsColdBox(c.Box.Item) => $"{where}冷藏容器（要冷藏）",
                 -1 => $"{where}{(IsRefillerKind(c.Box.Item, true) ? "充電座" : "充氣架")}",
-                0 => $"{where}{KindName(KindOf(item.Prefab))}的主櫃",
+                0 => $"{where}{KindLabel(item.Prefab)}的主櫃",
                 1 => $"{where}它專用的櫃子",
                 2 => $"{where}同種的那一疊（{c.Same} 個）",
                 3 => $"{where}{Name(c.Box.Zone)}的櫃子",
@@ -259,13 +283,18 @@ namespace CrewWorkPriorities
             };
         }
 
-        /// <summary>Why no cabinet of the place takes the item, in words.</summary>
-        private static string NoPlace(Item item, HomePlace place)
+        /// <summary>
+        /// Why no cabinet of the place takes the item, in words. FIXPLAN-1218 S7-1 (&lt;StockFixes noplace&gt;): one cause named
+        /// (<see cref="CauseOf"/>); off: 2.22.7's words.
+        /// </summary>
+        private static string NoPlace(Item item, HomePlace place, NoPlaceCause cause, Character bot)
         {
             if (Fixes.ColdStore.On && NeedsCold(item.Prefab)) { return NoColdPlace(place); }
-            if (!boxes.Values.Any(b => b.Place == place)) { return $"{HomeScope.PlaceName(place)}沒有櫃子（或現在不算家）"; }
+            string name = HomeScope.PlaceName(place);
+            if (Fixes.StockNoPlace.On && cause != NoPlaceCause.None) { return CauseWords(cause, name, bot); }
+            if (!boxes.Values.Any(b => b.Place == place)) { return $"{name}沒有櫃子（或現在不算家）"; }
             bool fits = boxes.Values.Any(b => b.Place == place && !b.Mobile && b.Container != null && b.Container.CanBeContained(item) && b.Container.ShouldBeContained(item, out _));
-            return fits ? $"{HomeScope.PlaceName(place)}能放它的櫃子都滿了、打不開、在火場或走不到" : $"{HomeScope.PlaceName(place)}沒有櫃子放得下這種東西";
+            return fits ? $"{name}能放它的櫃子都滿了、打不開、在火場或走不到" : $"{name}沒有櫃子放得下這種東西";
         }
     }
 }

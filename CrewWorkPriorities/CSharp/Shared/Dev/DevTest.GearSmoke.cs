@@ -152,27 +152,37 @@ namespace CrewWorkPriorities
             return false;
         }
 
-        /// <summary>S-GE 3: every armour aboard has a home (Storage.HomeFor, else the cabinet it is in), locked ones listed.</summary>
+        /// <summary>
+        /// S-GE 3: every armour aboard has a home (Storage.HomeFor, else the cabinet it is in), locked ones listed. 2.22.7 F1
+        /// (FIXPLAN-1218 S7-12): only what protects (CombatProtection &gt; 0: a uniform or a bandit outfit fills a combat slot but
+        /// is no armour), each homeless one with HomeFor's cause (Storage.LastCause); cabinets that are simply full are a note,
+        /// not a failure (the storage line says what to free).
+        /// </summary>
         private static void GearHomes()
         {
             var bot = ManagedBots().FirstOrDefault();
             if (bot == null) { return; }
             var homeless = new List<string>();
+            var full = new List<string>();
             var locked = new List<string>();
             int n = 0;
             foreach (var item in Item.ItemList)
             {
                 if (item.Removed || Outfit.CombatSlot(item) == InvSlotType.None || item.GetRootInventoryOwner() is Character || DivingGear.IsDivingGear(item)) { continue; }
+                if (Outfit.CombatProtection(item, ThreatMix.Everyday) <= 0f) { continue; }
                 var sub = item.Submarine ?? item.RootContainer?.Submarine;
                 if (sub == null || !HomeScope.IsHome(sub)) { continue; }
                 n++;
                 if (Armory.IsLocked(item, bot)) { locked.Add(item.Name); }
                 var home = Storage.HomeFor(item, bot) ?? (item.ParentInventory as ItemInventory)?.Container;
-                if (home == null) { homeless.Add($"{item.Name}（{Storage.HomeReason(item)}）"); }
+                if (home != null) { continue; }
+                var cause = Storage.LastCause(item);
+                (cause == NoPlaceCause.Full ? full : homeless).Add($"{item.Name}（{Storage.HomeReason(item)}）");
             }
             if (n == 0) { return; }
             Check("戰備換裝（歸處）：船上每件護甲都有櫃子可放回", homeless.Count == 0,
-                $"{n} 件；沒有歸處：{(homeless.Count == 0 ? "沒有" : string.Join("、", homeless.Take(8)))}；鎖住的：{(locked.Count == 0 ? "沒有" : string.Join("、", locked.Take(8)))}");
+                $"{n} 件；沒有歸處：{(homeless.Count == 0 ? "沒有" : string.Join("、", homeless.Take(8)))}；鎖住的：{(locked.Count == 0 ? "沒有" : string.Join("、", locked.Take(8)))}" +
+                (full.Count > 0 ? $"；備註：櫃子全滿，先放不回 {full.Count} 件（{string.Join("、", full.Take(4))}；收納那行說要空出幾格）" : ""));
         }
 
         /// <summary>S-GE 4: a recorded slot is "held" for the everyday swaps and the profile; a slot without a record isn't.</summary>

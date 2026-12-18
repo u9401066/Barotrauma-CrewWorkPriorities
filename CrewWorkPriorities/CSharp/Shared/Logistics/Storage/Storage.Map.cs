@@ -71,6 +71,8 @@ namespace CrewWorkPriorities
             }
             // Hotfix 2.22.6.1 (H9): cold things decaying where nobody may move them, named once per stay.
             ColdWatch();
+            // FIXPLAN-1218 S7-1: a place whose cabinets changed drops its "no cabinet" memory (Storage.NoPlace.cs).
+            NoPlaceMapBuilt();
             int count = boxes.Values.Count(b => b.Zone != Zone.None);
             if (count != zoned && Config.IsAuthority)
             {

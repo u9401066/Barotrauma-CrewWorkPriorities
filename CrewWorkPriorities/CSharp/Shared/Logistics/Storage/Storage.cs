@@ -97,6 +97,8 @@ namespace CrewWorkPriorities
             public int Count;
             /// <summary>Where it goes, in words (the main cabinet, the same stack, its zone...).</summary>
             public string Toward;
+            /// <summary>FIXPLAN-1218 S7-1: how far the target was from the item when the run started (pixels).</summary>
+            public float StartGap;
         }
 
         private static readonly Dictionary<Item, Box> boxes = new Dictionary<Item, Box>();
@@ -142,6 +144,9 @@ namespace CrewWorkPriorities
             ResetHarbor();
             ResetRoom();
             ResetCold();
+            // 2.22.7 F1 (FIXPLAN-1218 S7-1, S7-4): the shared "nowhere" memory and the main cabinets' full clocks.
+            ResetNoPlace();
+            ResetMains();
         }
     }
 }

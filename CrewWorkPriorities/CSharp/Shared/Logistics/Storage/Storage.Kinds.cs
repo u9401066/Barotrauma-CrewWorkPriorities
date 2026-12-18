@@ -21,6 +21,13 @@ namespace CrewWorkPriorities
         /// <summary>The kind's name in the crew's words (logs, cwp_storage).</summary>
         internal static string KindName(StoreKind kind) => KindNames[(int)kind];
 
+        /// <summary>
+        /// The kind's name for one item in the [CWP 收納] lines. FIXPLAN-1218 S7-5 (&lt;StockFixes storage&gt;, B6): turret ammo
+        /// (a kind of its own in the ammo keeper, stored with the hand ammo) is "砲彈", not "手持彈藥"; off: the kind's name.
+        /// </summary>
+        internal static string KindLabel(ItemPrefab prefab) =>
+            RoomOn && prefab != null && ItemCatalog.Of(prefab)?.TurretAmmo == true ? "砲彈" : KindName(KindOf(prefab));
+
         /// <summary>The kind's id for the console (cwp_storage home &lt;id&gt; …) and its cabinet tag.</summary>
         internal static string KindId(StoreKind kind) => KindIds[(int)kind];
 

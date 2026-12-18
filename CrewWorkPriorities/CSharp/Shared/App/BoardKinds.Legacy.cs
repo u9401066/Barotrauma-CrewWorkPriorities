@@ -87,7 +87,7 @@ namespace CrewWorkPriorities
                 // (behaviour-equal); the executor's trip guard follows jobswave2 and Fixes.LegacyRound, so it is off for the rest
                 // of a legacy round even when jobswave2 was latched on at round start (recheck 5, r5b-1).
                 "2.22.7：ledger（庫存帳）、persist（記錄消耗）、advisebuy（建議購買）、storage（收納容量）、" +
-                "jobswave2（雜務第二波上板）、salvagewrecks（沉船遺跡拾回）關" +
+                "jobswave2（雜務第二波上板）、salvagewrecks（沉船遺跡拾回）、noplace（沒地方放的記憶共用）、mainrepick（主櫃滿了換櫃）關" +
                 "（下一回合照 priorities.xml）";
         }
 

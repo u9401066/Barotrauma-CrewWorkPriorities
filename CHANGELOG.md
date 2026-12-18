@@ -234,6 +234,40 @@ installed game, no HarmonyX check, no play. 2.22.7 adds no patch; with the 2.22.
 - **Consumption history:** turning `<StockFixes persist>` on mid-round takes effect the next round, so the round end can no
   longer replace the campaign's history with that one round (r5b-2).
 
+### From the 12-18 rounds
+Storage (FIXPLAN-1218 S7-1, S7-4, S7-5, S7-6, S7-12). Two new switches, `<StockFixes noplace mainrepick>` (on; false =
+2.22.7 before these fixes; `cwp_board legacy` turns both off); the rest sits inside `<StockFixes storage>`. Offline checks
+only (the pre-commit hook); not played.
+- **One "nowhere to put it" for the whole crew (`noplace`):** when a kind of item has nowhere to go at the sub or the
+  station for a reason that is the place's (all cabinets that take it are full, none takes it, no cabinet, fire or
+  radiation), the crew remembers it once. Tidying, the floor sweep and vanilla's cleanup (no more walking to the same item
+  again and again) skip it until something of that kind is put into a cabinet there, the place's room grows (counted
+  every 30 s, stack room included, so a take is seen), or the entry runs out (full 10 min, none takes it 20 min, fire
+  1 min). A locked cabinet or no way there stays the asking bot's own wait. In round 1 of 12-18 there were 374
+  "沒有地方收" lines; vanilla's cleanup asked 277 of them.
+- **The cause is named:** the reason says full, locked, none takes it, unreachable or fire, not all of them at once; the
+  round's 收納 line counts them (`沒地方放 滿 N、標籤不收 N…`, and the memory's own counts).
+- **Far is not lost (`noplace`):** a tidying, floor-sweep or reshelving trip that stopped far from its cabinet marks the
+  cabinet unreachable for that bot only when the bot got no closer than when it set off.
+- **Main cabinets move (`mainrepick`):** a main cabinet full for 5 minutes, or main for more kinds than its size allows
+  (one kind per 4 slots), hands one kind to a cabinet of the same zone that takes it and has far more free slots (at least
+  3, and twice the old one's plus 2); never a main cabinet you set with `cwp_storage home`. A new main cabinet is chosen
+  by free slots, not size. At the 12-18 station a 6-slot supplies cabinet held 7 kinds with 0 free next to an empty
+  medicine cabinet.
+- **Storage room counts what is usable (`storage`):** refill shelves and docks, cold boxes, NonInteractable, ID-locked,
+  burning or irradiated cabinets are no room. The "full" line says how many slots to free (not a percentage), how much
+  more fits on the stacks already there, and the biggest hoard. The sale pile takes the lowest tier first (loot and
+  clothes, materials, work items, then a life-saving kind's surplus) and only items at 90 % condition or more. Parking at
+  the station's free slots and a designated overflow cabinet wait for the owner's decision (D6).
+- **Quieter (`storage`):** "沒有櫃子放得下這種東西" and the other "nowhere" lines of tidying and the floor sweep print
+  once per kind and round (the Crate Transport Mule printed 24 times); turret ammo is labelled 砲彈, not 手持彈藥.
+- **Self-checks:** 物流 has "收納：沒地方放的記憶和現在的搜尋一致" (the memory against a fresh search). 戰備換裝（歸處）
+  counts only items that protect (a uniform or a bandit outfit is no armour) and lists full cabinets as a note, not a
+  failure.
+- F3: `[CWP 地板] 沒有地方收 X（船上能放它的櫃子都滿了）→ 大家先不收這種東西，直到有地方放` (once per kind),
+  `[CWP 收納] 主櫃換了：…`, `[CWP 收納] 醫療區（船上）滿了（可用空格 1/40，還差 3 格；…）`, and in the journal
+  `[CWP 收納] 記住：…` / `忘掉：…`.
+
 ## [2.22.6.1] - 2026-12-18
 
 Hotfix from the three 12-18 games (an enemy sub, Dugong_NPC, then two stays at our Milda outpost). Player surgery never

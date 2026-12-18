@@ -6,7 +6,10 @@
 // cwpdecon; DeconBins.Command is the model); nothing else is ever put there and nothing is taken out of it. Console noise
 // (B6): the [CWP 收納] lines print (Key) only when something changes (a zone fills or frees up, a new kind with no cabinet);
 // the rest go to the journal (Detail) and are counted, with one digest line per 10 minutes. <StockFixes storage> off: no
-// rows, no sale pile, 2.22.6's lines.
+// rows, no sale pile, 2.22.6's lines. 2.22.7 F1 (FIXPLAN-1218 S7-6, same switch): a zone's room is its usable general room
+// (Storage.Capacity.cs: no refill shelf or cold box, not NonInteractable, ID-locked, burning or irradiated), its full line
+// says how many slots to free, the room on part stacks and the biggest hoard; the sale pile takes the lowest tier first
+// (loot and clothes, materials, work items, then a life-saving kind's surplus) and only what is at 90 % condition or more.
 using Barotrauma;
 using Barotrauma.Items.Components;
 using Microsoft.Xna.Framework;
@@ -102,13 +105,17 @@ namespace CrewWorkPriorities
             var pile = SalePileAt(place);
             var pileBox = pile?.GetComponent<ItemContainer>();
             if (pileBox?.Inventory == null) { return null; }
-            foreach (var box in boxes.Values)
+            // 2.22.7 F1 (FIXPLAN-1218 S7-6): the lowest tier first (SaleTier: loot and clothes, materials, work, life-saving).
+            for (int tier = 0; tier < SaleTiers; tier++)
             {
-                if (box.Mobile || box.Zone != zone || box.Place != place || box.Item.Removed || box.Container?.Inventory == null) { continue; }
-                if (IsSalePile(box.Item) || DeconBins.IsBin(box.Item) || PlayerHome(box.Item)) { continue; }
-                foreach (var item in box.Container.Inventory.AllItems)
+                foreach (var box in boxes.Values)
                 {
-                    if (ForSale(item, now, place) && pileBox.Inventory.CanBePut(item)) { return item; }
+                    if (box.Mobile || box.Zone != zone || box.Place != place || box.Item.Removed || box.Container?.Inventory == null) { continue; }
+                    if (IsSalePile(box.Item) || DeconBins.IsBin(box.Item) || PlayerHome(box.Item)) { continue; }
+                    foreach (var item in box.Container.Inventory.AllItems)
+                    {
+                        if (SaleTier(item) == tier && ForSale(item, now, place) && pileBox.Inventory.CanBePut(item)) { return item; }
+                    }
                 }
             }
             return null;
@@ -125,6 +132,8 @@ namespace CrewWorkPriorities
         private static bool ForSale(Item item, double now, HomePlace place)
         {
             if (item?.Prefab == null || item.Removed || item.Illegitimate || !item.Prefab.CanBeSold || Busy(item)) { return false; }
+            // 2.22.7 F1 (FIXPLAN-1218 S7-6): only what sells at a fair price (90 % condition or more).
+            if (item.ConditionPercentage < SaleCondition) { return false; }
             if (item.HasTag(Tags.IgnoredByAI) || item.OrderedToBeIgnored || (item.OwnInventory != null && !item.OwnInventory.IsEmpty())) { return false; }
             if (skip.TryGetValue(item, out double until) && now < until) { return false; }
             if (PlayerPlaced(item) || Precious.HasHome(item) || Armory.IsIssued(item) || Hazards.CarriesSource(item) || TablePrep.Staged(item)) { return false; }
@@ -199,25 +208,18 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void StepRoom(double now)
         {
-            if (!RoomOn || !Config.IsAuthority || !Cadence.Due(ref roomNext, now, RoomEvery)) { return; }
+            // 2.22.7 F1 (FIXPLAN-1218): the same count serves the shared "nowhere" memory (S7-1, noplace) and the main
+            // cabinets' re-choice (S7-4, mainrepick) when the rows are off.
+            bool rows = RoomOn;
+            if (!(rows || NoPlaceOn || MainRepickOn) || !Config.IsAuthority || !Cadence.Due(ref roomNext, now, RoomEvery)) { return; }
             long started = Perf.Begin();
             try
             {
                 EnsureMap(now);
-                roomCount.Clear();
-                foreach (var box in boxes.Values)
-                {
-                    if (box.Mobile || box.Item.Removed || box.Container?.Inventory == null || IsSalePile(box.Item) || DeconBins.IsBin(box.Item)) { continue; }
-                    var inv = box.Container.Inventory;
-                    int free = 0;
-                    for (int i = 0; i < inv.Capacity; i++)
-                    {
-                        if (inv.GetItemAt(i) == null) { free++; }
-                    }
-                    var key = (box.Place, box.Zone);
-                    roomCount.TryGetValue(key, out var c);
-                    roomCount[key] = (c.Free + free, c.Total + inv.Capacity);
-                }
+                CountRoom();
+                if (NoPlaceOn) { StepNoPlace(placeRoomNow, now); }
+                if (MainRepickOn) { StepMains(now); }
+                if (!rows) { return; }
                 roomRows.Clear();
                 float share = Weights.Default.StorageFreeShare;
                 foreach (var pair in roomCount)
@@ -237,12 +239,12 @@ namespace CrewWorkPriorities
                     {
                         fullZones.Add(pair.Key);
                         zonesFilled++;
-                        Note($"[CWP 收納] {Name(zone)}（{HomeScope.PlaceName(place)}）滿了（剩 {100f * free / total:0}%）→ {FullRemedy(place)}", Color.Orange, change: true);
+                        Note($"[CWP 收納] {Name(zone)}（{HomeScope.PlaceName(place)}）滿了（{FullWords(place, zone, free, total, share)}）→ {FullRemedy(place)}", Color.Orange, change: true);
                     }
                     else
                     {
                         fullZones.Remove(pair.Key);
-                        Note($"[CWP 收納] {Name(zone)}（{HomeScope.PlaceName(place)}）有空位了（剩 {100f * free / total:0}%）", Color.LightGreen, change: true);
+                        Note($"[CWP 收納] {Name(zone)}（{HomeScope.PlaceName(place)}）有空位了（可用空格 {free}/{total}）", Color.LightGreen, change: true);
                     }
                 }
                 if (Cadence.Due(ref digestNext, now, DigestEvery) && quietSinceDigest > 0)
@@ -309,9 +311,11 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static string RoundLine()
         {
-            if (moved == 0 && failedMoves == 0 && zonesFilled == 0 && linesPrinted == 0 && linesQuiet == 0) { return ""; }
+            // 2.22.7 F1 (FIXPLAN-1218 S7-1, S7-4): the "nowhere" causes, the memory's work and the main cabinets re-chosen.
+            string noPlace = NoPlaceRound() + MainsRound();
+            if (moved == 0 && failedMoves == 0 && zonesFilled == 0 && linesPrinted == 0 && linesQuiet == 0 && noPlace.Length == 0) { return ""; }
             return $"收納：歸位 {moved}（充 {refills}、集中 {gathered}）、沒完成 {failedMoves}；滿了的區 {zonesFilled}（現在 {fullZones.Count}）、待售 {toSalePile}；" +
-                $"[CWP 收納] 行數 {linesPrinted}（重複省略 {linesQuiet}）";
+                $"[CWP 收納] 行數 {linesPrinted}（重複省略 {linesQuiet}）{noPlace}";
         }
 
         /// <summary>RESULT storage_full: zones full now.</summary>
