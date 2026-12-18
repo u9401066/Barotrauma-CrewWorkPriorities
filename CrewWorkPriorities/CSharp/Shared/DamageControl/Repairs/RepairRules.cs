@@ -61,7 +61,10 @@ namespace CrewWorkPriorities
                 if (__result > 0f || !Config.Enabled || !Config.IsAuthority) { return; }
                 var manager = __instance.objectiveManager;
                 if (manager == null || manager.IsOrder(__instance) || __instance.Targets.Count == 0) { return; }
-                if (Dispatch.DutyOf(__instance.character) != Dispatch.Duty.Seal && !SealGuard.Allotted(__instance.character)) { return; }
+                // 2.22.4 (§10.2): which half decided, metered once per second (the Dispatch half is P2, the guard's half stays).
+                if (Dispatch.DutyOf(__instance.character) == Dispatch.Duty.Seal) { OldPathMeter.NoteA2Dispatch(); }
+                else if (SealGuard.Allotted(__instance.character)) { OldPathMeter.NoteA2Seal(); }
+                else { return; }
                 __result = __instance.Targets.Sum(t => AIObjectiveFixLeaks.GetLeakSeverity(t));
             }
             catch (Exception e) { ModLog.Error("FixLeaks.GetTargetPriority", e); }
@@ -74,7 +77,12 @@ namespace CrewWorkPriorities
         /// </summary>
         public static void RepairGatePrefix(Item item, Character character, ref float requiredSuccessFactor)
         {
-            if (requiredSuccessFactor > 0f && DamageControl.IsEmergency(item) && Config.IsManagedBot(character) && Dispatch.MayForce(character, item)) { requiredSuccessFactor = 0f; }
+            if (requiredSuccessFactor > 0f && DamageControl.IsEmergency(item) && Config.IsManagedBot(character) && Dispatch.MayForce(character, item))
+            {
+                requiredSuccessFactor = 0f;
+                // 2.22.4 (§10.2): the P1 forced repair, metered once per second.
+                OldPathMeter.NoteA3();
+            }
         }
 
         /// <summary>
@@ -182,7 +190,8 @@ namespace CrewWorkPriorities
                     if (urgency < 1f && !InHand(__instance, character)) { PriorityRules.Set(__instance, ref __result, __result * urgency); }
                     return;
                 }
-                // Damage control: inside the task, work from the base outward, critical systems first.
+                // Damage control: inside the task, work from the base outward, critical systems first (A5/A6, P1: metered once per second).
+                OldPathMeter.NoteA56();
                 float weight = DamageControl.Weight(__instance);
                 float scaled = __result * weight;
                 if (__instance is AIObjectiveRepairItem)

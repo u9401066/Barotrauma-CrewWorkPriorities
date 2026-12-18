@@ -263,8 +263,8 @@ namespace CrewWorkPriorities
         private static void UpdateTail(double now, bool wasActive)
         {
             double tailFor = double.IsNaN(tailSince) ? 0 : now - tailSince;
-            // With CWP or the dispatch off, 2.17.1's order as it was.
-            bool tail = !Active && Config.Enabled && Dispatch.Settings.Enabled && TailHolds(SealTail || wasActive, false, DryBreaches, tailFor);
+            // With CWP off, vanilla's order as it was (2.22.4, D1: the dispatch can't be turned off any more).
+            bool tail = !Active && Config.Enabled && TailHolds(SealTail || wasActive, false, DryBreaches, tailFor);
             if (tail && !SealTail)
             {
                 tailSince = now;
@@ -273,7 +273,7 @@ namespace CrewWorkPriorities
             else if (!tail && SealTail && !Active && Config.IsAuthority)
             {
                 Log.Line(DryBreaches == 0 ? "[CWP 損管] 通往乾艙的破洞封好了 → 回到平時的順序"
-                    : !Config.Enabled || !Dispatch.Settings.Enabled ? $"[CWP 損管] CWP 或損管分派關掉了 → 損管解除後的補洞優先結束（還有 {DryBreaches} 個）"
+                    : !Config.Enabled ? $"[CWP 損管] CWP 關掉了 → 損管解除後的補洞優先結束（還有 {DryBreaches} 個）"
                     : $"[CWP 損管] 損管解除後補洞優先已滿 {TailLimit / 60:0} 分鐘（還有 {DryBreaches} 個）→ 回到平時的順序", Color.LightGreen);
             }
             if (!tail) { tailSince = double.NaN; }

@@ -238,7 +238,7 @@ namespace CrewWorkPriorities
                 float lives = (job.Kind == DamageControl.ThreatKind.Pool && !HullBinds(job.Clock) ? DamageControl.PeopleInPool(site) : aboard * w.ShipLossShareSink) * DamageControl.GapShare(gap) / Math.Max(1, onGap);
                 float d = gap.Open * WeldSeconds;
                 var stake = new Stake(Layer.Ship, lives, w.LifeQ, d, uses: new StockUse(new StockId(StockKind.WeldFuel), d));
-                Offer(new WorkKey(WorkKind.DamageDuty, gap.ID, (int)Duty.Seal * WorkKey.FamilySlots + hand), job, gap, site, $"損管：封破洞@{Awareness.RoomName(site)}", stake, true);
+                Offer(SealKey(gap, hand), job, gap, site, $"損管：封破洞@{Awareness.RoomName(site)}", stake, true);
             }
         }
 
@@ -322,6 +322,12 @@ namespace CrewWorkPriorities
         private static int Aboard() => HazardMap.Aboard();
 
         /// <summary>
+        /// The seal duty's key for <paramref name="gap"/>, hand slot <paramref name="hand"/> (the failure memory matches every
+        /// slot of the same gap: TaskSpawner's give-ups are noted under slot 0).
+        /// </summary>
+        internal static WorkKey SealKey(Gap gap, int hand = 0) => new WorkKey(WorkKind.DamageDuty, gap.ID, (int)Duty.Seal * WorkKey.FamilySlots + hand);
+
+        /// <summary>
         /// Board mode: the duties are the live DamageDuty leases (the board granted them), each mapped onto this second's job;
         /// the old pick (<paramref name="plan"/>) is compared with them (派工比對). Returns who does what for the log.
         /// Off: the 2.20.7 Apply.
@@ -336,6 +342,8 @@ namespace CrewWorkPriorities
                     var c = (Character)pair.Key;
                     if (duties.TryGetValue(c, out var a) && Same(a.Job, pair.Value)) { a.Job = pair.Value; continue; }
                     duties[c] = new Assignment { Job = pair.Value, Since = now };
+                    // 2.22.4 (§10.2): a job Dispatch gave on its own (P2, damageboard off).
+                    OldPathMeter.NoteOwn();
                 }
                 return plan;
             }

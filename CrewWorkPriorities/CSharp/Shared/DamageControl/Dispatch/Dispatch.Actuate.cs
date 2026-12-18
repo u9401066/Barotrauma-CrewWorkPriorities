@@ -29,12 +29,22 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The duty lease's actuation (KindSpec.Act): the board's offer names the target (a gap, a device, a pump); the dispatch's
         /// own claim (M5) names a room or the device, so the gap or pump in it is picked here. Null: the old path runs it (the
-        /// reactor's controls, nothing left to pick, a device without repairs).
+        /// reactor's controls, nothing left to pick, a device without repairs). 2.22.4 (§10.2): metered (board grant, fallback).
         /// </summary>
         internal static Actuation Actuate(BoardLease lease)
         {
-            var bot = lease?.Bot;
-            if (bot == null) { return null; }
+            if (lease?.Bot == null) { return null; }
+            bool board = offered.ContainsKey(lease.Key);
+            var run = ActuateDuty(lease);
+            if (board) { OldPathMeter.NoteGranted(); }
+            if (run == null) { OldPathMeter.NoteFallback(); }
+            return run;
+        }
+
+        /// <summary>The actuation of <see cref="Actuate"/> for a lease with a bot (null: the old path runs it).</summary>
+        private static Actuation ActuateDuty(BoardLease lease)
+        {
+            var bot = lease.Bot;
             Job job;
             Entity target = null;
             if (offered.TryGetValue(lease.Key, out var d)) { job = d.Job; target = d.Target; }
@@ -57,32 +67,85 @@ namespace CrewWorkPriorities
                     // 2.22.2 review fix: someone else repairing it (a player at it): vanilla would complete ours at once; the
                     // old path (the loop, which leaves it to them) runs instead.
                     if (item == null || item.Removed || !item.Repairables.Any() || AIObjectiveRepairItems.IsItemRepairedByAnother(bot, item)) { return null; }
-                    if (Unheld(Duty.Seal, lease.Key) >= BreachesWaiting) { repairBeforeBreaches++; }
+                    if (BreachesWaitingNow(lease.Key) >= BreachesWaiting) { repairBeforeBreaches++; }
                     return Repair(item);
             }
         }
 
         /// <summary>
         /// 2.22.2 review (spec-12, SPEC M5 "in game"): the known damage-control regressions, counted when they happen and named
-        /// in the executor's round line: a welder moved to another breach within <see cref="SwitchWindow"/> s while its last
-        /// one is still open (2.21 switching), a repair started while <see cref="BreachesWaiting"/> or more breaches had no
-        /// hand (2.17.1), a pump started while another pump's offer had no hand (the second pump waiting for the first).
+        /// in the executor's round line: a welder moved to another breach while its last one is still open (2.21 switching), a
+        /// repair started while <see cref="BreachesWaiting"/> or more breaches had no hand (2.17.1), a pump started while another
+        /// pump's offer had no hand (the second pump waiting for the first). 2.22.4 (§3.4 use 3): with breach incidents on
+        /// (&lt;IncidentFixes breach&gt;) and running, the first two read the breach incidents' states instead of the timer and
+        /// the offers; otherwise the 2.22.3 rules.
         /// </summary>
         private static int sealSwitches, repairBeforeBreaches, secondPumpWaits;
 
-        /// <summary>Seconds within which a welder's move to another breach counts as switching.</summary>
+        /// <summary>Seconds within which a welder's move to another breach counts as switching (2.22.3 rule, breach incidents off).</summary>
         private const double SwitchWindow = 30.0;
         /// <summary>Breaches without a hand that make a repair "first" (APPROX).</summary>
         private const int BreachesWaiting = 2;
         /// <summary>The breach each welder was last sent to, and when.</summary>
         private static readonly Dictionary<Character, (Gap Gap, double At)> lastSeal = new Dictionary<Character, (Gap, double)>();
+        /// <summary>Scratch of <see cref="BreachesWaitingNow"/>: the live breach incidents (hull ID, state).</summary>
+        private static readonly List<(int Key, IncidentState State)> breachRuns = new List<(int, IncidentState)>();
 
-        /// <summary>A welder sent to <paramref name="gap"/>: switching if its last breach is another one, still open, sent to recently.</summary>
+        /// <summary>The breach incidents decided a regression count this round (the round line says so).</summary>
+        private static bool regressionByIncidents;
+
+        /// <summary>The breach incidents decide the regression counts: their switch is on and the book has one running.</summary>
+        private static bool BreachStates
+        {
+            get
+            {
+                bool on = Fixes.IncidentBreach.On && IncidentBook.Any(IncidentKind.Breach);
+                if (on) { regressionByIncidents = true; }
+                return on;
+            }
+        }
+
+        /// <summary>A welder sent to <paramref name="gap"/>: switching if its last breach is another one, still open, and still being worked.</summary>
         private static void WatchSwitch(Character bot, Gap gap)
         {
             double now = Timing.TotalTime;
-            if (lastSeal.TryGetValue(bot, out var last) && last.Gap != gap && !last.Gap.Removed && last.Gap.Open > 0f && now - last.At < SwitchWindow) { sealSwitches++; }
+            if (lastSeal.TryGetValue(bot, out var last) && last.Gap != gap && !last.Gap.Removed && last.Gap.Open > 0f &&
+                (BreachOpen(last.Gap) ?? now - last.At < SwitchWindow)) { sealSwitches++; }
             lastSeal[bot] = (gap, now);
+        }
+
+        /// <summary>
+        /// With breach incidents running: the gap's room still has its breach incident before Contained (true) or none past it
+        /// (false); null without one for its rooms, or with incidents off (the timer decides).
+        /// </summary>
+        private static bool? BreachOpen(Gap gap)
+        {
+            if (!BreachStates) { return null; }
+            bool? open = null;
+            foreach (var linked in gap.linkedTo)
+            {
+                if (linked is not Hull hull || IncidentBook.State(IncidentKind.Breach, hull.ID) is not IncidentState state) { continue; }
+                if (state is IncidentState.Detected or IncidentState.Unstaffed or IncidentState.Assigned or IncidentState.Working) { return true; }
+                open = false;
+            }
+            return open;
+        }
+
+        /// <summary>
+        /// Breaches nobody holds now, for a repair about to start under <paramref name="except"/>: the breach incidents in Detected
+        /// or Unstaffed (rooms, with incidents running), else the seal offers' unheld targets (2.22.3).
+        /// </summary>
+        private static int BreachesWaitingNow(WorkKey except)
+        {
+            if (!BreachStates) { return Unheld(Duty.Seal, except); }
+            breachRuns.Clear();
+            IncidentBook.Of(IncidentKind.Breach, breachRuns);
+            int waiting = 0;
+            foreach (var run in breachRuns)
+            {
+                if (run.State is IncidentState.Detected or IncidentState.Unstaffed) { waiting++; }
+            }
+            return waiting;
         }
 
         /// <summary>
@@ -110,14 +173,14 @@ namespace CrewWorkPriorities
         /// <summary>Scratch of <see cref="Unheld"/>: targets with a hand, targets with an offer and no hand.</summary>
         private static readonly HashSet<object> heldTargets = new HashSet<object>(), waitingTargets = new HashSet<object>();
 
-        /// <summary>The executor line's regression part ("" when none moved): 「回歸：換洞 a、先修裝置 b、第二台泵等 c」.</summary>
+        /// <summary>The executor line's regression part ("" when none moved): 「損管回歸（依破洞事故）：焊工換洞 a、破洞沒人管先修裝置 b、第二台泵等第一台 c」.</summary>
         internal static string RegressionLine()
         {
             var parts = new List<string>();
             if (sealSwitches > 0) { parts.Add($"焊工換洞 {sealSwitches}"); }
             if (repairBeforeBreaches > 0) { parts.Add($"破洞沒人管先修裝置 {repairBeforeBreaches}"); }
             if (secondPumpWaits > 0) { parts.Add($"第二台泵等第一台 {secondPumpWaits}"); }
-            return parts.Count == 0 ? "" : "損管回歸：" + string.Join("、", parts);
+            return parts.Count == 0 ? "" : (regressionByIncidents ? "損管回歸（依破洞事故）：" : "損管回歸：") + string.Join("、", parts);
         }
 
         /// <summary>Welds the gap: vanilla's FixLeak, given up when the leak rules deny it now or it is to be welded from outside.</summary>
@@ -226,6 +289,8 @@ namespace CrewWorkPriorities
             sentTo.Clear();
             lastSeal.Clear();
             sealSwitches = repairBeforeBreaches = secondPumpWaits = 0;
+            regressionByIncidents = false;
+            breachRuns.Clear();
         }
     }
 }

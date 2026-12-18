@@ -62,6 +62,8 @@ namespace CrewWorkPriorities
             bool release = DamageControl.Level >= 2 || (!double.IsNaN(excessSince) && now - excessSince >= ReleaseDelay);
             // 2.21.0: one Gun offer per wanted turret and the damage-control reserve on the work board (computed, logged; the
             // planner below stays the solver). With the Gun kind on it drafts through the roster and asks for leases.
+            // 2.22.4 (§3.7): the Gun offers carry the Combat post stakes (Gunnery.Stakes); one journal line when they start or stop.
+            NotePostStakes();
             PublishGuns(hot, wanted, now);
             PublishReserve(reserve);
             if (Settings.Plan)
@@ -294,6 +296,7 @@ namespace CrewWorkPriorities
         private static void ReleasePosts(string reason)
         {
             if (Settings.Plan) { ReturnToWatch(); }
+            NotePostStakes();
             ResolveGuns();
             PublishReserve(0);
             if (posts.Count == 0) { return; }

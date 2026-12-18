@@ -201,24 +201,15 @@ namespace CrewWorkPriorities
         /// <summary>
         /// Corroding under water in a room that gets pumped out (not a ballast/wet room): a repair now only lasts until
         /// the water eats it again, an endless loop while the leaks stay open. It waits for the pumps, except a broken
-        /// critical device once every breach is sealed (it may be what powers the pumps); with <see cref="Dispatch"/>,
-        /// once its own pool is sealed (the rest of the sub needn't be).
+        /// critical device once its own pool is sealed (it may be what powers the pumps; the rest of the sub needn't be).
         /// </summary>
         public static bool WaitsForPumps(Item item) =>
             Submerged(item) && item.CurrentHull is Hull hull && !hull.IsWetRoom &&
-            !((Dispatch.Settings.Enabled ? PoolSealed(hull) : Breaches == 0) && item.Condition <= 0f && IsCritical(item));
+            !(PoolSealed(hull) && item.Condition <= 0f && IsCritical(item));
 
         /// <summary>
-        /// Restoring it goes ahead of the leaks once the base is sealed: a critical device that isn't waiting for the
-        /// pumps; while breaches elsewhere still let water in, only one that lost most of its function (a dead junction
-        /// box on the supply path, a pump that is out, an oxygen generator at half condition; a worn but working battery
-        /// can wait until the hull is sealed).
-        /// </summary>
-        public static bool NeedsRestoring(Item item) =>
-            IsCritical(item) && !WaitsForPumps(item) && (Breaches == 0 || Loss(item) >= FailingLoss);
-
-        /// <summary>
-        /// Ordering weight (0-1] for a leak or device: the base first, then outward. Devices: every critical system
+        /// Ordering weight (0-1] for a leak or device: leaks by the dispatch's rank (most urgent pool first), devices from the
+        /// base outward. Devices: every critical system
         /// (0.55-1) before any minor device (≤ 0.3); within the critical tier half comes from the function the device
         /// lost (<see cref="Loss"/>), half from the power chain (reactor, distribution, pumps, oxygen) and ring distance.
         /// Submerged electronics wait until the room is pumped out.
@@ -227,9 +218,9 @@ namespace CrewWorkPriorities
         {
             switch (objective)
             {
-                // Dispatch: the most urgent pool and the biggest hole first (by rank; time shares are all 1 under 30 s).
+                // The most urgent pool and the biggest hole first (by rank; time shares are all 1 under 30 s).
                 case AIObjectiveFixLeak fix when fix.Leak != null:
-                    return Dispatch.Settings.Enabled ? LeakWeight(fix.Leak) : fix.Leak.linkedTo.OfType<Hull>().Select(RingWeight).DefaultIfEmpty(MinWeight).Max();
+                    return LeakWeight(fix.Leak);
                 case AIObjectiveRepairItem repair when repair.Item != null:
                     return Dispatch.DutyItem(repair.character) == repair.Item ? 1f : ItemWeight(repair.Item);
                 default:

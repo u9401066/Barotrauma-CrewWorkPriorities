@@ -51,11 +51,11 @@ namespace CrewWorkPriorities
         /// <summary>The stage for the incident log and cwp_status (empty while damage control is off).</summary>
         internal static string Stage { get; private set; } = "";
 
-        /// <summary>By the clocks the hull comes before power right now (worked out with the dispatch off too; the tests compare).</summary>
+        /// <summary>By the clocks the hull comes before power right now (the tests compare).</summary>
         internal static bool HullFirst { get; private set; }
 
         /// <summary>Jobs go to bots: on, damage control running.</summary>
-        internal static bool On => Settings.Enabled && Config.Enabled && Config.IsAuthority && DamageControl.Active;
+        internal static bool On => Config.Enabled && Config.IsAuthority && DamageControl.Active;
 
         /// <summary>
         /// A job given: above the profile's first task, below the battle stations (59.2) and every emergency. A medic getting
@@ -136,19 +136,13 @@ namespace CrewWorkPriorities
             KeepJobs(jobs, occupied);
             var sorted = Sort(jobs, Settings.Horizon);
             HullFirst = sorted.FirstOrDefault(j => j.Duty is Duty.Seal or Duty.Power)?.Duty == Duty.Seal;
-            // Written with the dispatch off too: the old order can be compared with what the clocks say.
+            // The threat order (by the clocks), written when its top changes or every ThreatLogInterval.
             string top = sorted.Count > 0 ? $"{sorted[0].Kind}:{sorted[0].Item?.ID}" : "";
             if (top != lastTop || now - lastThreatLog >= ThreatLogInterval)
             {
                 lastTop = top;
                 lastThreatLog = now;
                 Log.Line($"[CWP 損管] 威脅：{DamageControl.ThreatLine(DamageControl.Threats.OrderBy(t => sorted.FindIndex(j => j.Text == t.Text)))}", Color.LightBlue);
-            }
-            if (!Settings.Enabled)
-            {
-                duties.Clear();
-                Stage = "";
-                return;
             }
             if (!BoardDecides) { Release(now); }
             var keep = new Dictionary<object, Job>();
@@ -378,7 +372,6 @@ namespace CrewWorkPriorities
 
         /// <summary>For cwp_status.</summary>
         internal static string Summary() =>
-            !Settings.Enabled ? "損管調度：關閉（2.17.1 的據點順序）" :
             !On && DamageControl.SealTail ? $"損管調度：解除（還有 {DamageControl.DryBreaches} 個通往乾艙的破洞，補洞仍排在維修前）" :
             $"損管調度：{(Stage.Length > 0 ? Stage : "待命")}｜分派 {duties.Count} 人、重排 {plans} 次、換人 {changes} 次、沒排上改派 {releases} 次｜反應爐最多 {Settings.ReactorHands} 人";
     }
