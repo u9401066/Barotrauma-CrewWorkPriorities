@@ -7,7 +7,7 @@ namespace CrewWorkPriorities
 {
     /// <summary>
     /// The restock pass's cost (2.21.1, P2, &lt;StationFixes perf&gt;). With the fix, a scan for one loadout entry walks the
-    /// shared <see cref="ItemIndex"/> (the items whose prefab could be the entry's) instead of every item in the world, and
+    /// shared item snapshot (ItemScan.For, 2.22.7; the items whose prefab could be the entry's) instead of every item in the world, and
     /// the entries' 10-15 s answers fall due spread over a few seconds instead of all in one bot's call. Off: the whole item
     /// list and the plain intervals, 2.21.0. The scans have their own parts of 「工作排程與補貨」 in cwp_perf either way.
     /// </summary>
@@ -31,12 +31,22 @@ namespace CrewWorkPriorities
                 .Where(p => p.Item2.Calls > 0).OrderByDescending(p => p.Item2.MaxTicks)
                 .Select(p => $"{p.Item1} {p.Item2.MaxTicks * msPerTick:0.0} 毫秒（{p.Item2.Calls} 次）").ToList();
             if (parts.Count == 0) { return null; }
-            return $"補貨掃描單次最長：{string.Join("、", parts)}；物品索引 {ItemIndex.Count} 件（perf {(Fixes.RestockPerf.On ? "開" : "關")}）";
+            return $"補貨掃描單次最長：{string.Join("、", parts)}；上一次的候選 {scanList.Count} 件（perf {(Fixes.RestockPerf.On ? "開" : "關")}）";
         }
 
-        /// <summary>The items a scan for <paramref name="entry"/> looks at: the index's candidates with the fix, else every item.</summary>
-        private static IEnumerable<Item> Scan(GearEntry entry, bool fill) =>
-            Fixes.RestockPerf.On ? ItemIndex.For(entry, fill) : (IEnumerable<Item>)ItemScan.World;
+        /// <summary>The candidates of the last <see cref="Scan"/> (reused: every caller reads it through before the next scan).</summary>
+        private static readonly List<Item> scanList = new List<Item>();
+
+        /// <summary>
+        /// The items a scan for <paramref name="entry"/> looks at: with the fix the candidates of the item snapshot
+        /// (ItemScan.For: its by-prefab lists while fresh, else one walk of the world; 2.22.7: ItemIndex is gone), else every item.
+        /// </summary>
+        private static IEnumerable<Item> Scan(GearEntry entry, bool fill)
+        {
+            if (!Fixes.RestockPerf.On) { return ItemScan.World; }
+            ItemScan.For(entry, fill, scanList);
+            return scanList;
+        }
 
         /// <summary>
         /// The entry's own extra delay (0 to <see cref="SpreadSeconds"/>, the same every time for the same entry) with the

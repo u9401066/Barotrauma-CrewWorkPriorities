@@ -1,5 +1,6 @@
 // 2.22.7 C0 (SPEC-2.22.7 §3.8, W2): Work/Scheduling/Managed.Endings.cs moved here unchanged (ManagedEnding -> TripEnding,
-// ManagedEnd -> TripEnd in Domain/Scheduling/TripEnd.cs). K2 maps TripEnd to EndCause (EndCauses.Of) for BoardJobs' ends.
+// ManagedEnd -> TripEnd in Domain/Scheduling/TripEnd.cs). K2: TripEnd maps to EndCause (EndCauses.Of) for BoardJobs' legacy
+// ends; every recorded ending is counted (CountEnding: the silent replacements and the placing failures, Executor.TripGuard.cs).
 using Barotrauma;
 using System.Collections.Generic;
 using System.Linq;
@@ -80,10 +81,11 @@ namespace CrewWorkPriorities
             {
                 live.Clear();
                 unseen.Clear();
+                ResetGuard();
             }
 
             /// <summary>Starts tracking a managed objective; the ones vanilla is about to drop for it are recorded as replaced.</summary>
-            private static void Track(AIObjectiveManager manager, AIObjective objective, TripInfo info)
+            private static void Track(AIObjectiveManager manager, AIObjective objective, TripInfo info, bool guarded)
             {
                 if (manager == null || objective == null) { return; }
                 Sweep(manager);
@@ -92,7 +94,8 @@ namespace CrewWorkPriorities
                 var dropped = objective.AllowMultipleInstances
                     ? manager.Objectives.Where(o => o != objective && o.GetType() == type).Take(1).Where(o => o.IsDuplicate(objective))
                     : manager.Objectives.Where(o => o != objective && o.GetType() == type);
-                foreach (var old in dropped.ToList()) { Mark(old, TripEnd.Replaced, info.Describe()); }
+                // 2.22.7 (K2): under the guard what is still dropped was outranked openly (Add refused the rest): preempted.
+                foreach (var old in dropped.ToList()) { Mark(old, guarded ? TripEnd.Preempted : TripEnd.Replaced, info.Describe()); }
                 if (!live.TryGetValue(manager, out var list))
                 {
                     list = new List<Live>();
@@ -112,6 +115,8 @@ namespace CrewWorkPriorities
                 var entry = FindLive(objective);
                 var ending = new TripEnding { End = end, By = by, At = Timing.TotalTime, Trip = info.Describe(), Priority = info.Priority, Started = entry?.Started ?? Timing.TotalTime };
                 endings.Add(objective, ending);
+                // 2.22.7 (K2): self-check 執行器 (b) and (c), the round's tally (Executor.TripGuard.cs).
+                CountEnding(objective, info, end);
                 // 2.21.0 minds: the bot's own trip done or failed (being called away is neither).
                 if (end == TripEnd.Completed) { Minds.Feel(entry?.Bot, MindEvent.TaskDone); }
                 else if (end is TripEnd.Abandoned or TripEnd.TimedOut) { Minds.Feel(entry?.Bot, MindEvent.TaskFailed); }

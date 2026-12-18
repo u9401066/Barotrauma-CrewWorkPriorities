@@ -6,9 +6,8 @@ namespace CrewWorkPriorities
     /// <summary>
     /// The empties on the crew roster (2.21.0, phase 3): the free test of a trip asks <see cref="Roster.Free(Character, in FreeNeed, string, bool)"/>
     /// with 2.20.7's own verdict (which decides while the board isn't active, so cwp_board off is 2.20.7; a tethered reactor
-    /// warden is refused a trip into the station), and with &lt;Board claims&gt; on every trip is a pinned Errand lease (source
-    /// 27): its presence is the trip's objective, and a lease that expires because the bot stopped doing it ends the trip at
-    /// once instead of after its 240 s timeout.
+    /// warden is refused a trip into the station). 2.22.7: every trip is a board job's run (ErrandSource.EmptiesTrip 27,
+    /// Empties.Board.cs); the 2.21 Errand lease is gone.
     /// </summary>
     internal static partial class Empties
     {
@@ -51,50 +50,18 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// With &lt;Board claims&gt; on (WorkBoard.IsOn(Errand)): the trip becomes a pinned Errand lease on its bot (key
-        /// errand:item/27), present while its objective runs; when the lease ends for the bot not doing it (expired, unfit) the
-        /// trip is taken off at the next settle. Inside WorkBoard.Guard: a failure costs only the log line.
+        /// 2.22.7 (&lt;BoardFixes jobswave2&gt;): the board's variant of <see cref="Free"/>: only the site's own conditions (at
+        /// home, a human AI with a free hand, no trip of ours, no gear order, room to carry the item); whether it is busy is the
+        /// board's (its lease order). The Errand lease of 2.21 (Leases.Request) is gone: the trip is the job's run.
         /// </summary>
-        private static void RegisterErrand(Trip trip)
+        private static bool Fits(Character c, Item item)
         {
-            if (!WorkBoard.IsOn(WorkKind.Errand)) { return; }
-            WorkBoard.Guard(WorkKind.Errand, () =>
-            {
-                var station = HomeScope.Station;
-                bool far = station != null && (trip.Item.Submarine == station || trip.Target?.Submarine == station);
-                var site = trip.Target?.CurrentHull ?? trip.Item.CurrentHull;
-                var offer = new WorkOffer(new WorkKey(WorkKind.Errand, trip.Item.ID, (int)ErrandSource.EmptiesTrip), $"空罐回收：{trip.What}", "空罐回收",
-                    LeaseRules.ClassValue(WorkClass.Upkeep), siteHull: site?.ID ?? 0, cls: WorkClass.Upkeep, needs: far ? WorkNeeds.Far : WorkNeeds.None);
-                var need = FreeNeed.Legacy(Settings.Priority, ErrandClaims, FreeFlags.Aboard | FreeFlags.MainSub | (far ? FreeFlags.Far : FreeFlags.None), site);
-                var objective = trip.Objective;
-                var manager = trip.Manager;
-                Leases.Request(trip.Bot, offer, need, $"空罐回收：{trip.What}", objective,
-                    () => manager.Objectives.Contains(objective) && !objective.IsCompleted && !objective.Abandon,
-                    out trip.Lease, out _,
-                    ended: (lease, end, why) =>
-                    {
-                        if (trip.Lease != lease) { return; }
-                        trip.Lease = null;
-                        if (end == LeaseEnd.Expired || end == LeaseEnd.Unfit) { trip.LeaseOver = string.IsNullOrEmpty(why) ? end.ToString() : why; }
-                    });
-            }, null);
-        }
-
-        /// <summary>
-        /// The trip is settled: its Errand lease (if any) is released as done, also when the board was switched off or to
-        /// shadow during the trip (Guard then runs only the legacy action, which releases it quietly: a lease granted earlier
-        /// never outlives its trip).
-        /// </summary>
-        private static void ReleaseErrand(Trip trip)
-        {
-            var lease = trip.Lease;
-            if (lease == null) { return; }
-            trip.Lease = null;
-            WorkBoard.Guard(WorkKind.Errand, () => Leases.Release(lease, LeaseEnd.Done, "空罐回收結束"), () =>
-            {
-                try { Leases.Release(lease, LeaseEnd.Done, "空罐回收結束"); }
-                catch (System.Exception e) { ModLog.Error("Empties.ReleaseErrand", e); }
-            });
+            if (c == null || c.Removed || c.IsDead || !c.IsBot || !Config.IsManagedBot(c)) { return false; }
+            if (c.CurrentHull == null || !HomeScope.IsAtHome(c)) { return false; }
+            if (c.AIController is not HumanAIController ai || c.Inventory is not CharacterInventory inv || c.LockHands || !WorldState.HasHands(c, both: false)) { return false; }
+            if (trips.ContainsKey(c) || DivingGear.OrderKeepsGear(ai.ObjectiveManager)) { return false; }
+            if (item == null || item.GetRootInventoryOwner() == c) { return true; }
+            return inv.IsAnySlotAvailable(item) || c.HeldItems.All(h => h == null || (h.AllowedSlots.Contains(InvSlotType.Any) && inv.IsAnySlotAvailable(h)));
         }
     }
 }

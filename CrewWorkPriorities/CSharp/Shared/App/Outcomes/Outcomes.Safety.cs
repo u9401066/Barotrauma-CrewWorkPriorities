@@ -25,6 +25,7 @@ namespace CrewWorkPriorities
             ("庫存", StockLedger.RoundLine),
             ("雜務", BoardJobs.ChoresRoundLine),
             ("拾回", SalvageSites.RoundLine),
+            ("收納", Storage.RoundLine), // 2.22.7 K2 merge (NOTES-K2 §2): storage rows, sale pile and the [CWP 收納] line count
         };
 
         /// <summary>Round start (before the audit's own check): mod safety first, then the round's counts.</summary>

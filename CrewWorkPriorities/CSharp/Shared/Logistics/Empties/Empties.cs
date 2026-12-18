@@ -46,6 +46,7 @@ namespace CrewWorkPriorities
             noted.Clear();
             stowed = refilled = crossed = broughtBack = recycledItems = scrapped = binned = failures = 0;
             ResetTrips();
+            ResetJobs();
             ResetPass();
             ResetSurvey();
             ResetBins();
@@ -173,7 +174,6 @@ namespace CrewWorkPriorities
             nextUpdate = now + UpdateInterval;
             try
             {
-                SettleTrips(now);
                 WatchBatches(now);
                 // Docked just now: a round soon (the voyage's empties, and the station's).
                 bool docked = WorldState.Docked;
@@ -181,7 +181,7 @@ namespace CrewWorkPriorities
                 wasDocked = docked;
                 if (!Peace() || now < nextStep) { return; }
                 nextStep = now + StepInterval;
-                if (routineTrip != null) { return; }
+                if (routineTrip != null || RoutineWaiting(now)) { return; }
                 if (CollectMade(now)) { return; }
                 // 2.21.0 g5: between rounds, a tank or cell lent to the other place's shelf goes back once it is full.
                 if (pass == null && BackOne(now)) { return; }

@@ -106,6 +106,8 @@ namespace CrewWorkPriorities
                 sb.Append($"\n  人手：沒人做 {unstaffed} 件、會來不及 {late} 件、做不了 {backlog.Count(r => r.Status == BacklogStatus.Blocked)} 件");
             }
             if (WorkBoard.Reentries > 0 || WorkBoard.Mutations > 0) { sb.Append($"\n  重入 {WorkBoard.Reentries} 次、決策時改到工作清單 {WorkBoard.Mutations} 次"); }
+            // 2.22.7 K2 merge (NOTES-K2 §1): the one executor's refusals, silent replacements and placing failures (-1: no previous round).
+            sb.Append($"\n  執行器：拒絕取代 {Executor.Trips.Refused}、被同類默默取代 {Executor.Trips.SilentReplaced}、放置失敗 {Executor.Trips.PlaceFailures}（上一局 {Executor.Trips.PlaceFailuresLast}）");
             return sb.ToString();
         }
 

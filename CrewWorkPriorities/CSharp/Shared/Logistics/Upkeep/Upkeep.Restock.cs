@@ -30,8 +30,6 @@ namespace CrewWorkPriorities
             public AIObjective Objective;
             public bool Oxygen;
             public double Started;
-            /// <summary>2.21: its Errand lease expired (the bot hasn't been at it for the class's limit): given up like a timed-out carry.</summary>
-            public bool Lapsed;
         }
 
         /// <summary>A kind being filled up: from how many, how many moved so far, what it is.</summary>
@@ -53,6 +51,8 @@ namespace CrewWorkPriorities
         private static void ResetRestock()
         {
             trip = null;
+            restockWant = null;
+            restockJobs.Clear();
             nextRestock = 0;
             restockSkip.Clear();
             series.Clear();
@@ -92,7 +92,7 @@ namespace CrewWorkPriorities
         {
             if (trip != null)
             {
-                FollowTrip(now);
+                MarkCarried(trip);
                 return;
             }
             if (now < nextRestock) { return; }
@@ -148,36 +148,26 @@ namespace CrewWorkPriorities
                 if (item.Removed || (restockSkip.TryGetValue(item, out double until) && now < until)) { continue; }
                 // The spare list is a few seconds old: one carried over meanwhile isn't the sub's any more.
                 if (HomeScope.PlaceOf(item.Submarine) != HomePlace.Sub || HomeScope.Origin(item, quiet: true) != HomePlace.Sub || item.GetRootInventoryOwner() is Character) { continue; }
+                // 2.22.7: on the board the carry is a job (the board picks the carrier: Upkeep.RoundJobs.cs).
+                var carry = RestockState(item, line.Oxygen);
+                carry.Note = $"哨站 {line.Have}/{line.Reserve}，船上 {line.SubSpares.Count} 個、留 {(series.TryGetValue(line.Oxygen, out var sr) ? sr.Keep : 0)}";
+                carry.WantAt = now;
+                if (BoardJobs.Wave2)
+                {
+                    restockWant = carry;
+                    restockNote = $"等有空的人搬{line.Name}";
+                    return true;
+                }
                 var bot = PickCarrier(item);
                 if (bot == null)
                 {
                     restockNote = $"等有空的人搬{line.Name}";
                     return false;
                 }
-                // The station's cabinet for it, looked for as if it were the station's already (the ownership boundary would
-                // refuse every station cabinet for a sub thing); it becomes the station's once the bot has it in hand.
-                bool had = HomeScope.Recorded(item, out var before);
-                HomeScope.Record(item, HomePlace.Station);
-                var cabinet = StationCabinet(bot, item);
-                Restore(item, had, before);
-                var container = cabinet?.GetComponent<ItemContainer>();
-                var manager = ((HumanAIController)bot.AIController).ObjectiveManager;
-                if (container == null)
-                {
-                    restockSkip[item] = now + RestockSkip;
-                    if (restockSaid.Add($"nocab{item.Prefab.Identifier}")) { Log($"哨站沒有櫃子放得下 {item.Name}，先不搬", Color.Orange); }
-                    continue;
-                }
-                var move = new AIObjectiveMoveItem(bot, item, manager, null, container) { DropIfFails = false, Equip = false };
-                Executor.Trips.Add(manager, move, new TripInfo(GearKind.Stock, $"補貨到哨站→{item.Name}", Settings.RestockPriority, Cond.None));
-                if (!manager.Objectives.Contains(move)) { return false; }
-                var t = new Trip { Bot = bot, Item = item, Cabinet = cabinet, Objective = move, Oxygen = line.Oxygen, Started = now };
-                trip = t;
-                RosterSweep.Claim(bot, ErrandSource.Restock, item.ID, $"補貨到哨站@{item.Name}", "Upkeep", WorkClass.Upkeep, cabinet.CurrentHull, move,
-                    held: () => trip == t, lapse: () => t.Lapsed = true);
-                Log($"{bot.Name} 從船上搬 {item.Name}（{item.ConditionPercentage:0}%）到哨站的 {cabinet.Name}（哨站 {line.Have}/{line.Reserve}，船上 {line.SubSpares.Count} 個、留 {series[line.Oxygen].Keep}）", Color.LightBlue);
-                Speech.Say(bot, Talk.Chatter, Topic.Readiness, $"哨站的{item.Name}不夠了，我從船上搬過去。", "cwprestock", 300f, crew: true);
-                return true;
+                if (BoardJobs.Legacy(carry.Job, () => bot)) { return true; }
+                // No station cabinet for it (it waits, RestockActFor said so): the next spare.
+                if (restockSkip.TryGetValue(item, out double skipped) && now < skipped) { continue; }
+                return false;
             }
             return false;
         }
@@ -259,21 +249,31 @@ namespace CrewWorkPriorities
             return best;
         }
 
-        /// <summary>The carry under way: done once the item lies in the station, else given up after a while or when the bot is taken off it.</summary>
-        private static void FollowTrip(double now)
+        /// <summary>The carry under way: in the bot's hands the spare is the station's now (put into the station's cabinet it stays there).</summary>
+        private static void MarkCarried(Trip t)
         {
-            var t = trip;
             var item = t.Item;
-            var manager = (t.Bot?.AIController as HumanAIController)?.ObjectiveManager;
-            // In the bot's hands it is the station's now: put into the station's cabinet it stays there (no carry-back).
             if (!item.Removed && item.GetRootInventoryOwner() == t.Bot && (!HomeScope.Recorded(item, out var origin) || origin != HomePlace.Station))
             {
                 HomeScope.Record(item, HomePlace.Station);
             }
+        }
+
+        /// <summary>
+        /// The carry ended (leased or legacy; 2.22.6's FollowTrip): arrived (lying in the station: counted, the next one after
+        /// the spare list is rebuilt), else not done (that spare waits <see cref="RestockSkip"/>, it is the sub's again, and a bot
+        /// still aboard puts it away).
+        /// </summary>
+        private static void RestockClosed(Character bot, Item item, string why)
+        {
+            var t = trip;
+            if (t == null || t.Bot != bot || t.Item != item) { return; }
+            trip = null;
+            double now = Timing.TotalTime;
+            MarkCarried(t);
             bool arrived = !item.Removed && item.GetRootInventoryOwner() is not Character && HomeScope.PlaceOf(item.Submarine) == HomePlace.Station;
             if (arrived)
             {
-                trip = null;
                 restocked++;
                 if (series.TryGetValue(t.Oxygen, out var s)) { s.Moved++; }
                 lastRestock = $"{item.Name} → {item.Container?.Name ?? "地上"}";
@@ -281,17 +281,12 @@ namespace CrewWorkPriorities
                 nextRestock = now + 6.0;
                 return;
             }
-            bool running = manager != null && manager.Objectives.Contains(t.Objective) && !t.Objective.Abandon && !t.Objective.IsCompleted &&
-                !t.Bot.IsDead && WorldState.IsAble(t.Bot) && !HomeScope.Recall && Busy() == null;
-            if (running && now - t.Started < TripLimit && !t.Lapsed) { return; }
-            trip = null;
-            if (manager != null && manager.Objectives.Contains(t.Objective)) { manager.Objectives.Remove(t.Objective); }
             restockSkip[item] = now + RestockSkip;
             if (item.Removed) { return; }
             // Not arrived: it is the sub's again (on the bot it goes back by the usual put-away or the carry-back).
             HomeScope.Record(item, HomePlace.Sub);
-            if (item.GetRootInventoryOwner() == t.Bot && t.Bot.AIController is HumanAIController ai && HomeScope.PlaceOf(t.Bot.Submarine) == HomePlace.Sub) { ai.StoreItem(item); }
-            Log($"{t.Bot?.Name} 搬 {item.Name} 到哨站沒完成（{(running ? (t.Lapsed && now - t.Started < TripLimit ? "一直在做別的，租約逾時" : $"超過 {TripLimit:0} 秒") : "被打斷或做不到")}）→ {RestockSkip / 60:0} 分鐘內不再搬這個", Color.LightGray);
+            if (item.GetRootInventoryOwner() == bot && bot.AIController is HumanAIController ai && HomeScope.PlaceOf(bot.Submarine) == HomePlace.Sub) { ai.StoreItem(item); }
+            Log($"{bot?.Name} 搬 {item.Name} 到哨站沒完成（{why}）→ {RestockSkip / 60:0} 分鐘內不再搬這個", Color.LightGray);
         }
 
         /// <summary>A kind's filling-up is over: one line with how many were carried over (the readiness list's shortage gone).</summary>

@@ -1,15 +1,111 @@
-// contract 2.22.7 C0 (SPEC-2.22.7 §3.7, BoardJobs wave 2). Owner after fan-out: K2. The signature is frozen: App/BoardKinds.Logistics
-// calls it once a second as a board-job source (its own try and perf slot). Until K2 fills it: nothing (the 2.22.6 path, a
-// RosterSweep claim tagged "// R34 legacy jobswave2" by then, stays in force).
+// contract 2.22.7 C0 (SPEC-2.22.7 §3.7, BoardJobs wave 2); body K2. App/BoardKinds.Logistics calls Publish once a second as a
+// board-job source (its own try and perf slot). A bot's own stray stack is one job pinned to that bot (ErrandSource.Tidy 36,
+// Target the bot, WorkOffer.PinnedTo: no other bot may take it; the board still decides when, the bot's higher work wins),
+// Rest at the old band (<Tidy priority> 20, or the blocked restock's rank up to <Tidy fullpriority> 45), class Chore, 0
+// lives (A-7.5). The restock pass chooses the stack (Tidy.TryStart, the ladder's place and gate); the grant starts 2.22.6's
+// move (AIObjectiveMoveItem, DropIfFails false; vanilla's cleanup with <Storage homes="false">) through the trip table at
+// that priority (Cond.Peace), timed out after 180 s; the end is judged in Tidy.Trips.cs as 2.22.6's Settle did.
+using Barotrauma;
+using Microsoft.Xna.Framework;
+
 namespace CrewWorkPriorities
 {
-    /// <summary>2.22.7 (C0; K2): tidying as wave-2 board jobs.</summary>
+    /// <summary>2.22.7 (K2): tidying as wave-2 board jobs pinned to the pocket owner.</summary>
     internal static partial class Tidy
     {
+        /// <summary>The board's source number of tidying (ErrandSource.Tidy).</summary>
+        private const int Source = (int)ErrandSource.Tidy;
+        /// <summary>The report group (the round line 雜務's 整理).</summary>
+        private const string Group = "整理";
+        /// <summary>A chosen stack older than this is no longer offered (two scans and a little: the pass chooses again).</summary>
+        private const double WantFor = 2 * ScanInterval + 2.0;
+
         /// <summary>
-        /// Once a second (BoardJobs.Sources, &lt;BoardFixes jobswave2&gt; and the feature's own switch): tidying (ErrandSource.Tidy) as board jobs, at
-        /// most Weights.MaxLivePerSource live. C0: nothing.
+        /// Once a second (BoardJobs.Sources, &lt;BoardFixes jobswave2&gt; and &lt;Tidy enabled&gt;): each bot's chosen stack as a
+        /// job pinned to it, while tidying may go on. No allocation (the jobs are built once per bot).
         /// </summary>
-        internal static void Publish(double now) { }
+        internal static void Publish(double now)
+        {
+            if (!BoardJobs.Wave2 || !Settings.Enabled || !Config.Enabled || !Config.IsAuthority || states.Count == 0 || !Quiet()) { return; }
+            foreach (var state in states.Values)
+            {
+                if (!Offered(state, now)) { continue; }
+                var hull = state.WantTarget?.CurrentHull ?? state.Bot.CurrentHull;
+                state.Job.Offer = BoardJobs.ChoreOffer(state.Bot.ID, Source, "整理口袋", "Tidy", state.WantPriority, WorkClass.Chore, hull, pinnedTo: state.Bot.ID);
+                BoardJobs.Publish(state.Job);
+            }
+        }
+
+        /// <summary>The board key of a bot's tidying.</summary>
+        private static WorkKey KeyOf(Character bot) => new WorkKey(WorkKind.Job, bot.ID, Source);
+
+        /// <summary>The bot's chosen stack is still to be put away: fresh, still on the bot, no trip under way.</summary>
+        private static bool Offered(State state, double now) =>
+            state.Objective == null && state.Want != null && now - state.WantAt <= WantFor && !state.Want.Removed &&
+            state.Want.GetRootInventoryOwner() == state.Bot && state.Bot is { Removed: false, IsDead: false };
+
+        /// <summary>The bot's pinned job (built once with its state).</summary>
+        private static BoardJob MakeJob(State state) => new BoardJob
+        {
+            Offer = default,
+            Appraise = (bot, offer) => bot != state.Bot ? Appraisal.Blocked("只給自己") :
+                BoardJobs.ChoreAppraisal(bot, state.WantTarget?.CurrentHull ?? bot.CurrentHull, Weights.Default.DefaultWork, WorkClass.Chore),
+            ActFor = bot => ActFor(bot, state),
+            Wanted = () => Settings.Enabled && (state.Objective != null || (Quiet() && Offered(state, Timing.TotalTime))),
+            Closed = (bot, cause, why) => Closed(state, bot, cause, why),
+            Group = Group,
+        };
+
+        /// <summary>
+        /// The grant (or the old pick, right after the choice): the chosen stack still on the bot, then 2.22.6's move at the
+        /// chosen priority. Null: not now (the stack went elsewhere, the peace is gone, the trip was refused).
+        /// </summary>
+        private static Actuation ActFor(Character bot, State state)
+        {
+            double now = Timing.TotalTime;
+            var manager = (bot?.AIController as HumanAIController)?.ObjectiveManager;
+            if (manager == null || bot != state.Bot || !Quiet() || !Offered(state, now)) { return null; }
+            var item = state.Want;
+            var target = state.WantTarget;
+            if (target != null && (target.Removed || state.WantBox == null)) { return null; }
+            AIObjective objective = target == null
+                ? new AIObjectiveCleanupItem(item, bot, manager)
+                : new AIObjectiveMoveItem(bot, item, manager, null, state.WantBox)
+                {
+                    TakeWholeStack = true,
+                    // Can't put it in: it stays on the bot (judged when the trip ends), never dropped where it stands.
+                    DropIfFails = false,
+                    Equip = false
+                };
+            var act = BoardJobs.Carry(bot, objective, new TripInfo(GearKind.Stow, item.Name, state.WantPriority, Cond.Peace), lease => AbortTidy(state));
+            if (act == null) { return null; }
+            state.Objective = objective;
+            state.Item = item;
+            state.Target = target;
+            state.Started = now;
+            state.TimedOut = false;
+            state.Want = state.WantTarget = null;
+            state.WantBox = null;
+            NoteTripItem(item);
+            if (target != null) { Storage.NoteDecision(bot, item, target); }
+            CarryLedger.NoteReturn(bot, item, now);
+            if (BoardJobs.Wave2) { Log.Detail(LogArea.Board, $"[CWP 雜務] 整理口袋 {bot.Name}（只給自己；{item.Name}{(target != null ? $" → {target.Name}" : "")}）", Color.LightBlue); }
+            return act;
+        }
+
+        /// <summary>
+        /// The run's own stop after 180 s: a timeout while it was the bot's current work (a failure), else it waited behind
+        /// other work all that time (called away, not a failure).
+        /// </summary>
+        private static string AbortTidy(State state)
+        {
+            if (state.Objective == null || Timing.TotalTime - state.Started < TripTimeout) { return null; }
+            var manager = (state.Bot?.AIController as HumanAIController)?.ObjectiveManager;
+            state.TimedOut = manager?.CurrentObjective == state.Objective;
+            return manager == null ? "人不在了" : Storage.WhyOff(manager, state.Objective, true, TripTimeout);
+        }
+
+        /// <summary>Tidying may go on: in peace and no damage control (the pass's choice and the board's grant alike).</summary>
+        private static bool Quiet() => WorldState.Holds(Cond.Peace) && !DamageControl.Active;
     }
 }

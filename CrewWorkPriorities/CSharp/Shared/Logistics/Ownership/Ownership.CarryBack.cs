@@ -1,9 +1,7 @@
 using Barotrauma;
 using Barotrauma.Items.Components;
 using Microsoft.Xna.Framework;
-using System;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace CrewWorkPriorities
 {
@@ -25,116 +23,89 @@ namespace CrewWorkPriorities
         private const double SkipTime = 600.0;
         private const double StampInterval = 10.0;
 
-        private sealed class Trip
-        {
-            public Character Bot;
-            public Item Item;
-            public HomePlace To;
-            public AIObjective Objective;
-            public double Started;
-            /// <summary>2.21: its Errand lease expired (the bot hasn't been at it for the class's limit): settled like a timed-out trip.</summary>
-            public bool Lapsed;
-        }
-
-        private static Trip trip;
+        /// <summary>The run under way (one for the whole crew at a time; null: none). 2.22.7: the board job's state, no trip table.</summary>
+        private static Back trip;
         private static readonly Dictionary<Item, double> skip = new Dictionary<Item, double>();
-        private static double nextScan, nextSettle, nextStamp;
+        private static double nextScan, nextStamp;
         private static int returned, failedTrips;
 
         private static void ResetCarryBack()
         {
             trip = null;
             skip.Clear();
-            nextScan = nextSettle = nextStamp = 0;
+            backs.Clear();
+            offered.Clear();
+            nextScan = nextStamp = 0;
             returned = failedTrips = 0;
         }
 
         /// <summary>
         /// From the per-bot hook: what the crew's bots carry with no record is stamped as the sub's (the rule for an
-        /// unrecorded carried thing, made explicit so a vanilla drop in the station keeps it), and the trip under way is
-        /// settled: finished, failed or timed out (once a second).
+        /// unrecorded carried thing, made explicit so a vanilla drop in the station keeps it). 2.22.7: the run under way ends
+        /// through its board job (Closed, Ownership.Board.cs), timed out by its abort rule.
         /// </summary>
         private static void Update()
         {
             if (!Config.Enabled || !Config.IsAuthority || HomeScope.Station == null) { return; }
             double now = Timing.TotalTime;
-            if (now >= nextStamp)
-            {
-                nextStamp = now + StampInterval;
-                StampCarried();
-            }
-            if (trip == null || now < nextSettle) { return; }
-            nextSettle = now + 1.0;
-            var t = trip;
-            var manager = (t.Bot?.AIController as HumanAIController)?.ObjectiveManager;
-            bool running = manager != null && manager.Objectives.Contains(t.Objective) && !t.Objective.Abandon && t.Bot.IsBot && WorldState.IsAvailable(t.Bot);
-            if (running && now - t.Started < TripTimeout && !t.Lapsed) { return; }
-            if (running) { Executor.Trips.Drop(manager, t.Objective, TripEnd.TimedOut, t.Lapsed && now - t.Started < TripTimeout ? "帶回原處：一直在做別的，租約逾時" : $"帶回原處超過 {TripTimeout:0} 秒"); }
-            trip = null;
-            if (t.Item.Removed) { return; }
-            if (t.Item.GetRootInventoryOwner() is not Character && HomeScope.PlaceOf(t.Item.Submarine) == t.To)
-            {
-                returned++;
-                Log.Line($"[CWP 收納] 帶回原處完成：{t.Item.Name} → {t.Item.Container?.Name ?? "地上"} @ {Storage.HullName(t.Item.CurrentHull)}（{HomeScope.PlaceName(t.To)}）", Color.LightGreen);
-                return;
-            }
-            failedTrips++;
-            skip[t.Item] = now + SkipTime;
-            string where = t.Item.GetRootInventoryOwner() == t.Bot ? "還在身上" : t.Item.ParentInventory == null ? "在地上" : $"在 {t.Item.Container?.Name}";
-            Log.Line($"[CWP 收納] 帶回原處沒完成：{t.Bot?.Name} / {t.Item.Name}（{where}）→ {SkipTime / 60:0} 分鐘後再試", Color.Orange);
+            if (Cadence.Due(ref nextStamp, now, StampInterval)) { StampCarried(); }
         }
 
         /// <summary>
         /// From the bot's restock pass, after reshelving: one thing of the other home place back where it came from, what this
-        /// bot carries first, else the nearest one lying in the wrong place.
+        /// bot carries first, else the nearest one lying in the wrong place. 2.22.7: with &lt;BoardFixes jobswave2&gt; on the
+        /// board picks (Ownership.Publish) and this does nothing; off, the old pick starts the job through BoardJobs.Legacy.
         /// </summary>
         internal static bool TryCarryBack(AIObjectiveManager manager, Character character, float above, double now)
         {
             float priority = Tidy.Settings.Priority;
-            if (!Config.Enabled || !Config.IsAuthority || trip != null || priority <= above || now < nextScan) { return false; }
-            var station = HomeScope.Station;
-            if (station == null || !HomeScope.IsHome(station)) { return false; }
-            if (!WorldState.Holds(Cond.Peace) || DamageControl.Active || WorldState.Boarded) { return false; }
+            if (!Config.Enabled || !Config.IsAuthority || BoardJobs.Wave2 || trip != null || priority <= above || now < nextScan) { return false; }
+            if (!Open()) { return false; }
             var current = manager.CurrentObjective;
             // 2.21: the common part through the roster. The carry-back crosses the dock: far work for a tethered bot.
             bool legacy = WorldState.IsAvailable(character) && !character.IsIncapacitated && !Escort.HasActiveOrders(manager) &&
                 !(current != null && current is not AIObjectiveIdle && current.Priority >= priority);
             if (!RosterSweep.Free(character, FreeNeed.Legacy(priority, FreeClaims.None, FreeFlags.Far | FreeFlags.MainSub), "Ownership.TryCarryBack", legacy)) { return false; }
-            if (character.CurrentHull == null || character.LockHands) { return false; }
-            if (character.Inventory is not CharacterInventory || DivingGear.OrderKeepsGear(manager)) { return false; }
+            if (!BotFits(character, manager)) { return false; }
             nextScan = now + ScanInterval;
             // A trip into the station takes a hand off the sub: only by a bot the sub can spare.
             bool inStation = HomeScope.InStation(character);
             bool spare = MaySpare(character);
             if (!spare && !inStation) { return false; }
-            bool Allowed(HomePlace to, bool carried) => spare || !CarryBackNeedsSpare(inStation, to, carried);
 
-            var (item, to) = CarriedForeign(character, now, Allowed);
-            if (item == null) { (item, to) = NearestForeign(character, now, Allowed); }
+            var (item, to) = CarriedForeign(character, now, spare, inStation);
+            bool carried = item != null;
+            if (item == null) { (item, to) = NearestForeign(character, now, spare, inStation); }
             if (item == null) { return false; }
-            var target = ReturnContainer(character, item, to);
-            if (target?.GetComponent<ItemContainer>() is not ItemContainer container)
+            if (ReturnContainer(character, item, to)?.GetComponent<ItemContainer>() == null)
             {
-                skip[item] = now + SkipTime;
-                Log.Line($"[CWP 收納] {item.Name} 是{HomeScope.PlaceName(to)}的，但{HomeScope.PlaceName(to)}沒有櫃子放得下 → {SkipTime / 60:0} 分鐘後再看", Color.Orange);
+                NoContainer(item, to, now);
                 return false;
             }
-            var objective = new AIObjectiveMoveItem(character, item, manager, null, container)
-            {
-                // Can't put it in: the bot keeps it (never left on the floor of the wrong place again).
-                DropIfFails = false,
-                Equip = false
-            };
-            var t = new Trip { Bot = character, Item = item, To = to, Objective = objective, Started = now };
-            trip = t;
-            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Stow, $"帶回{item.Name}", priority, Cond.Peace));
-            RosterSweep.Claim(character, ErrandSource.CarryBack, item.ID, $"帶回{HomeScope.PlaceName(to)}@{item.Name}", "Ownership", WorkClass.Upkeep, target.CurrentHull, objective,
-                held: () => trip == t, lapse: () => { t.Lapsed = true; nextSettle = 0; });
-            string from = item.GetRootInventoryOwner() == character ? "身上" : $"{Storage.HullName(item.CurrentHull)}（{HomeScope.PlaceName(HomeScope.PlaceOf(item.Submarine))}）";
-            Log.Line($"[CWP 收納] 帶回原處：{character.Name} 把{HomeScope.PlaceName(to)}的 {item.Name} 從{from}帶回 {target.Name} @ {Storage.HullName(target.CurrentHull)}", Color.LightBlue);
-            Speech.Say(character, Talk.Chatter, Topic.Tidy, $"{item.Name}是{HomeScope.PlaceName(to)}的，我拿回去。", "cwpcarryback", 300f);
-            return true;
+            return BoardJobs.Legacy(StateOf(item, to, carried ? character.ID : 0).Job, () => character);
         }
+
+        /// <summary>The carry-back may go on: the station joined and part of home, in peace, no damage control, not boarded.</summary>
+        private static bool Open()
+        {
+            var station = HomeScope.Station;
+            return station != null && HomeScope.IsHome(station) && WorldState.Holds(Cond.Peace) && !DamageControl.Active && !WorldState.Boarded;
+        }
+
+        /// <summary>The bot can carry a thing back: aboard a hull, free hands, an inventory, no order that keeps its gear on.</summary>
+        private static bool BotFits(Character character, AIObjectiveManager manager) =>
+            character.CurrentHull != null && !character.LockHands && character.Inventory is CharacterInventory && manager != null &&
+            !DivingGear.OrderKeepsGear(manager);
+
+        /// <summary>The place has no cabinet for the item: it waits <see cref="SkipTime"/> (a fact about the item, as before).</summary>
+        private static void NoContainer(Item item, HomePlace to, double now)
+        {
+            skip[item] = now + SkipTime;
+            Log.Key(LogArea.Logistics, $"[CWP 收納] {item.Name} 是{HomeScope.PlaceName(to)}的，但{HomeScope.PlaceName(to)}沒有櫃子放得下 → {SkipTime / 60:0} 分鐘後再看", Color.Orange);
+        }
+
+        /// <summary>The bot may take a thing of <paramref name="to"/> back (spared by the sub, or the walk takes nobody off the sub).</summary>
+        private static bool Allowed(bool spare, bool inStation, HomePlace to, bool carried) => spare || !CarryBackNeedsSpare(inStation, to, carried);
 
         /// <summary>
         /// A container of <paramref name="to"/> for an item to go back to, while the station is joined and part of home and the
@@ -175,18 +146,28 @@ namespace CrewWorkPriorities
         /// Something the bot carries in its backpack that it doesn't need and that belongs to the other home place, or, in
         /// the station, to the station (to be put away there), and that <paramref name="allowed"/> lets it take.
         /// </summary>
-        private static (Item, HomePlace) CarriedForeign(Character character, double now, Func<HomePlace, bool, bool> allowed)
+        private static (Item, HomePlace) CarriedForeign(Character character, double now, bool spare, bool inStation)
         {
             var here = HomeScope.PlaceOf(character.Submarine);
             Dictionary<Item, string> kept = null;
-            // The backpack slots, and (by the carry ledger) the bags too.
+            // The backpack slots, and (by the carry ledger) the bags too. 2.22.7: no LINQ (the board's scan runs it for every bot).
             var inv = character.Inventory;
-            var carried = CarryLedger.Settings.On ? CarryLedger.Units(character).SelectMany(u => u.In.GetItemsAt(u.Slot))
-                : Enumerable.Range(0, inv.Capacity).Where(i => inv.SlotTypes[i] == InvSlotType.Any).SelectMany(inv.GetItemsAt);
-            foreach (var item in carried.ToList())
+            carriedScratch.Clear();
+            if (CarryLedger.Settings.On)
+            {
+                foreach (var u in CarryLedger.Units(character)) { carriedScratch.AddRange(u.In.GetItemsAt(u.Slot)); }
+            }
+            else
+            {
+                for (int i = 0; i < inv.Capacity; i++)
+                {
+                    if (inv.SlotTypes[i] == InvSlotType.Any) { carriedScratch.AddRange(inv.GetItemsAt(i)); }
+                }
+            }
+            foreach (var item in carriedScratch)
             {
                 if (!HomeScope.Recorded(item, out var origin) || origin == HomePlace.Away || (origin == here && here != HomePlace.Station) || Skipped(item, now)) { continue; }
-                if (!allowed(origin, true)) { continue; }
+                if (!Allowed(spare, inStation, origin, true)) { continue; }
                 kept ??= Tidy.KeptWhy(character);
                 if (CarryLedger.Keeps(character, item, kept, now)) { continue; }
                 return (item, origin);
@@ -194,8 +175,11 @@ namespace CrewWorkPriorities
             return (null, HomePlace.Away);
         }
 
+        /// <summary>The carried things of one bot (reused by <see cref="CarriedForeign"/>).</summary>
+        private static readonly List<Item> carriedScratch = new List<Item>();
+
         /// <summary>The nearest item lying (on a floor or in a cabinet, not in a machine) in the other home place than its record.</summary>
-        private static (Item, HomePlace) NearestForeign(Character character, double now, Func<HomePlace, bool, bool> allowed)
+        private static (Item, HomePlace) NearestForeign(Character character, double now, bool spare, bool inStation)
         {
             Item best = null;
             HomePlace bestTo = HomePlace.Away;
@@ -204,7 +188,7 @@ namespace CrewWorkPriorities
             {
                 var item = pair.Key;
                 var origin = pair.Value;
-                if (origin == HomePlace.Away || item.Removed || Skipped(item, now) || !allowed(origin, false) || !Lying(item, character)) { continue; }
+                if (origin == HomePlace.Away || item.Removed || Skipped(item, now) || !Allowed(spare, inStation, origin, false) || !Lying(item, character)) { continue; }
                 // What it sits in has a record of its own: that goes back, with this inside.
                 if (HomeScope.OuterRecord(item) != null) { continue; }
                 var lying = HomeScope.PlaceOf(item.Submarine);
@@ -251,6 +235,6 @@ namespace CrewWorkPriorities
 
         /// <summary>The carry-back's part of cwp_status.</summary>
         private static string CarryBackSummary() =>
-            $"帶回原處 {returned} 件、沒完成 {failedTrips} 次{(trip != null ? $"｜進行中：{trip.Bot.Name} 帶 {trip.Item.Name} 回{HomeScope.PlaceName(trip.To)}" : "")}";
+            $"帶回原處 {returned} 件、沒完成 {failedTrips} 次{(trip?.Bot != null ? $"｜進行中：{trip.Bot.Name} 帶 {trip.Item.Name} 回{HomeScope.PlaceName(trip.To)}" : "")}";
     }
 }

@@ -169,7 +169,7 @@ namespace CrewWorkPriorities
             if (from == Source.Pocket)
             {
                 bot = item.GetRootInventoryOwner() as Character;
-                if (!Free(bot, null)) { return "帶著它的人在忙"; }
+                if (!(BoardJobs.Wave2 ? Fits(bot, null) : Free(bot, null))) { return "帶著它的人在忙"; }
             }
             else
             {

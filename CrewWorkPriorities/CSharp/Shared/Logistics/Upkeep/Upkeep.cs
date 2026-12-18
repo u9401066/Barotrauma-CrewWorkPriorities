@@ -54,7 +54,7 @@ namespace CrewWorkPriorities
                 {
                     StopOverhaul("保養關閉");
                     CloseRound("保養關閉");
-                    if (trip != null) { FollowTrip(now); }
+                    // 2.22.7: a restock carry under way is ended by its own abort rule (Upkeep.RoundJobs.cs).
                     return;
                 }
                 SeeRooms();

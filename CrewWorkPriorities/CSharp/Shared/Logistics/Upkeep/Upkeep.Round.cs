@@ -34,8 +34,6 @@ namespace CrewWorkPriorities
             public double Spent;
             public float Looked;
             public double Started, LastWorked;
-            /// <summary>2.21: its Errand lease expired (the walker hasn't been at it for the class's limit): closed like a stalled round.</summary>
-            public bool Lapsed;
             public int SubRooms, StationRooms, Worn, Leaks, Empties;
             public readonly List<string> Broken = new List<string>();
             public readonly List<string> LowMachines = new List<string>();
@@ -73,6 +71,8 @@ namespace CrewWorkPriorities
         private static void ResetRound()
         {
             walk = null;
+            roundJob = null;
+            roundDue = false;
             lastWalked.Clear();
             walkable.Clear();
             // The first round comes an interval into the game round.
@@ -121,9 +121,13 @@ namespace CrewWorkPriorities
             roundBusy = Busy();
             if (walk == null)
             {
-                if (roundBusy == null && (now - lastRoundStart >= Settings.Interval || EarlyRound(now))) { TryStartRound(now); }
+                bool due = roundBusy == null && (now - lastRoundStart >= Settings.Interval || EarlyRound(now));
+                // 2.22.7: with <BoardFixes jobswave2> on the round is a board job (the board picks the walker, Upkeep.RoundJobs.cs).
+                roundDue = due && BoardJobs.Wave2;
+                if (due && !roundDue) { TryStartRound(now); }
                 return;
             }
+            roundDue = false;
             var c = walk.Walker;
             var manager = (c?.AIController as HumanAIController)?.ObjectiveManager;
             if (manager == null || c.Removed || c.IsDead || !WorldState.IsAble(c) || !HomeScope.IsAtHome(c))
@@ -144,7 +148,9 @@ namespace CrewWorkPriorities
                 if (walk == null) { return; }
                 if (walk.Target == null || !walk.Due.Contains(walk.Target)) { NextRoom(walk); }
                 if (walk == null) { return; }
-                if (!manager.Objectives.Any(o => o is AIObjectiveUpkeepRound)) { manager.AddObjective(new AIObjectiveUpkeepRound(c, manager)); }
+                // 2.22.6 (jobswave2 off): vanilla throws a bot's objectives away when its orders change; the round gives it a new one.
+                // On the board the walker's pinned job is granted again instead (Upkeep.RoundJobs.cs).
+                if (!BoardJobs.Wave2 && !manager.Objectives.Any(o => o is AIObjectiveUpkeepRound)) { manager.AddObjective(new AIObjectiveUpkeepRound(c, manager)); }
                 if (manager.CurrentObjective is AIObjectiveUpkeepRound)
                 {
                     walk.LastWorked = now;
@@ -152,21 +158,30 @@ namespace CrewWorkPriorities
                     if (walk.Spent > RoomLimit && walk.Target != null) { RoundUnreachable(c, walk.Target); }
                 }
             }
-            if (walk != null && (now - walk.LastWorked > RoundStall || now - walk.Started > RoundMax || walk.Lapsed))
+            if (walk != null && (now - walk.LastWorked > RoundStall || now - walk.Started > RoundMax))
             {
                 CloseRound(roundBusy ?? $"{c.Name} 一直在做別的：{Executor.Trips.Describe(manager.CurrentObjective)}");
             }
         }
 
         /// <summary>
-        /// Who walks: a managed engineer, mechanic or assistant at home, free (nothing at the round's rank or above, no
-        /// order), not the medic; the one whose last round is longest ago. Then the rooms: the sub's, and the station's
-        /// when the gate lets this bot go there.
+        /// Who walks (the old pick, &lt;BoardFixes jobswave2&gt; off): a managed engineer, mechanic or assistant at home, free
+        /// (nothing at the round's rank or above, no order), not the medic; the one whose last round is longest ago. The round
+        /// job is started for it through BoardJobs.Legacy (<see cref="StartRoundFor"/>).
         /// </summary>
         private static void TryStartRound(double now)
         {
             var walker = PickWalker(now);
             if (walker == null) { return; }
+            BoardJobs.Legacy(RoundJob(), () => walker);
+        }
+
+        /// <summary>
+        /// A round for <paramref name="walker"/>: the rooms, the sub's, and the station's when the gate lets this bot go there;
+        /// false: no room to walk (the interval starts again).
+        /// </summary>
+        private static bool StartRoundFor(Character walker, double now)
+        {
             var rooms = Hull.HullList.Where(h => WorldState.IsCrewSub(h.Submarine) && Walkable(walker, h)).ToList();
             int subRooms = rooms.Count;
             var station = HomeScope.Station;
@@ -178,20 +193,15 @@ namespace CrewWorkPriorities
                 else { stationNote = $"（哨站這次不去：{why}）"; }
             }
             lastRoundStart = now;
-            if (rooms.Count == 0) { return; }
+            if (rooms.Count == 0) { return false; }
             rounds++;
             walk = new Walk { Walker = walker, Started = now, LastWorked = now };
             walk.Due.AddRange(rooms);
             int first = TakeAsked(walk, now);
-            var manager = ((HumanAIController)walker.AIController).ObjectiveManager;
             Log($"{walker.Name} 開始保養巡檢（第 {rounds} 輪）：船上 {subRooms} 間{(rooms.Count > subRooms ? $"、哨站 {rooms.Count - subRooms} 間" : "")}{stationNote}" +
                 $"{(first > 0 ? $"｜事故後先巡 {first} 間（{askedWhy}）" : "")}", Color.LightBlue);
             NextRoom(walk);
-            if (walk == null) { return; }
-            manager.AddObjective(new AIObjectiveUpkeepRound(walker, manager));
-            var w = walk;
-            RosterSweep.Claim(walker, ErrandSource.UpkeepRound, walker.ID, "保養巡檢", "Upkeep", WorkClass.Upkeep, null, null,
-                held: () => walk == w, lapse: () => w.Lapsed = true, working: () => manager.CurrentObjective is AIObjectiveUpkeepRound);
+            return walk != null;
         }
 
         /// <summary>A bot that may walk a round now (<see cref="RoundJob"/>, free, at home, no order, not the medic).</summary>

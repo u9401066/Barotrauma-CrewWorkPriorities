@@ -106,28 +106,18 @@ namespace CrewWorkPriorities
         };
 
         /// <summary>
-        /// Once per tick: each move under way finished, was called away, failed or timed out (120 s). A finished one stays
-        /// put for 10 minutes; one called away (the trip's ending, <see cref="Executor.Trips.EndOf"/>) is tried again in a minute;
-        /// a cabinet the bot couldn't get to is left out for that bot; anything else waits 20 minutes, and what fell on the
-        /// floor goes to the floor sweep.
+        /// Once per tick: the harbor's step, the zones' room (2.22.7) and the wanted moves no pass has found again. How a move
+        /// ended is its board job's (Settle, from Storage.Board.cs): a finished one stays put for 10 minutes; one called away
+        /// is tried again in a minute; a cabinet the bot couldn't get to is left out for that bot; anything else (a 120 s
+        /// timeout included) waits 20 minutes, and what fell on the floor goes to the floor sweep.
         /// </summary>
         internal static void Update()
         {
             StepHarbor();
-            if (moves.Count == 0) { return; }
             double now = Timing.TotalTime;
-            for (int i = moves.Count - 1; i >= 0; i--)
-            {
-                var job = moves[i];
-                var manager = (job.Bot?.AIController as HumanAIController)?.ObjectiveManager;
-                bool present = manager != null && manager.Objectives.Contains(job.Objective);
-                bool running = present && !job.Objective.Abandon && job.Bot.IsBot && WorldState.IsAvailable(job.Bot);
-                if (running && now - job.Started < MoveTimeout) { continue; }
-                if (present) { Executor.Trips.Drop(manager, job.Objective, running && manager.CurrentObjective == job.Objective ? TripEnd.TimedOut : TripEnd.Preempted, WhyOff(manager, job.Objective, running, MoveTimeout)); }
-                moves.RemoveAt(i);
-                if (job.Item.Removed) { continue; }
-                Settle(job, manager, now);
-            }
+            // 2.22.7 (K2): the zones' room every 30 s; the moves end through their board jobs (Storage.Board.cs: Closed).
+            StepRoom(now);
+            DropStale(now);
         }
 
         /// <summary>
@@ -137,7 +127,8 @@ namespace CrewWorkPriorities
         internal static string WhyOff(AIObjectiveManager manager, AIObjective objective, bool running, double timeout) =>
             !running ? "人走不開" : manager.CurrentObjective != objective ? $"一直在做 {Executor.Trips.Describe(manager.CurrentObjective)}" : $"{timeout:0} 秒還沒做完";
 
-        private static void Settle(Move job, AIObjectiveManager manager, double now)
+        /// <summary>A move's run ended with <paramref name="cause"/> (its board job's Closed): judged and said (quietly, B6).</summary>
+        private static void Settle(Move job, EndCause cause, string reason, double now)
         {
             var item = job.Item;
             if (item.Container == job.To.Item || item.RootContainer == job.To.Item)
@@ -147,15 +138,15 @@ namespace CrewWorkPriorities
                 if (job.Gather) { gathered++; }
                 // Hysteresis: what was just carried somewhere isn't carried on for a while.
                 skip[item] = now + GatherHold;
-                string what = job.Gather ? "集中完成" : job.Rotate ? "騰位完成" : "歸位完成";
-                Log.Line($"[CWP 收納] {what}：{item.Name} → {Where(job.To)}（{Name(job.To.Zone)}）", Color.LightGreen);
+                if (job.Sale) { toSalePile++; }
+                string what = job.Sale ? "搬去待售櫃" : job.Gather ? "集中完成" : job.Rotate ? "騰位完成" : "歸位完成";
+                Note($"[CWP 收納] {what}：{item.Name} → {Where(job.To)}（{Name(job.To.Zone)}）", Color.LightGreen, change: false);
                 return;
             }
-            var ending = Executor.Trips.EndOf(job.Objective, manager);
-            if (ending != null && ending.Interrupted)
+            if (!job.TimedOut && BoardJobs.Interrupted(cause))
             {
                 skip[item] = now + InterruptHold;
-                Log.Line($"[CWP 收納] {(job.Gather ? "集中" : "歸位")}被打斷：{job.Bot?.Name} / {item.Name}（{ending.Describe()}）→ 之後再搬", Color.LightBlue);
+                Note($"[CWP 收納] {(job.Gather ? "集中" : "歸位")}被打斷：{job.Bot?.Name} / {item.Name}（{reason}）→ 之後再搬", Color.LightBlue, change: false);
                 return;
             }
             failedMoves++;
@@ -175,11 +166,11 @@ namespace CrewWorkPriorities
             }
             else
             {
-                why = ending?.Describe() ?? "原因不明";
+                why = string.IsNullOrEmpty(reason) ? "原因不明" : reason;
             }
             if (!floor) { skip[item] = now + SkipTime; }
             string where = onBot ? "還在身上，之後收好" : item.Container != null ? $"在 {item.Container.Name}" : "放在地上";
-            Log.Line($"[CWP 收納] {(job.Gather ? "集中" : "歸位")}沒完成：{job.Bot?.Name} / {item.Name}（{where}；{why}）→ {(floor ? "交給地板巡查收" : "20 分鐘內不再搬它")}", Color.Orange);
+            Note($"[CWP 收納] {(job.Gather ? "集中" : "歸位")}沒完成：{job.Bot?.Name} / {item.Name}（{where}；{why}）→ {(floor ? "交給地板巡查收" : "20 分鐘內不再搬它")}", Color.Orange, change: false);
         }
     }
 }

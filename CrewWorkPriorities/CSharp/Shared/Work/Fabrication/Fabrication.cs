@@ -31,14 +31,6 @@ namespace CrewWorkPriorities
         private const float ClearPriority = 30f;
         private const double ClearTimeout = 90.0;
 
-        private sealed class Clearing
-        {
-            public Character Bot;
-            public AIObjectiveGetItem Objective;
-            public Item Item;
-            public double Started;
-        }
-
         private static readonly Dictionary<Fabricator, double> wanted = new Dictionary<Fabricator, double>();
         private static readonly Dictionary<Item, double> seenInOutput = new Dictionary<Item, double>();
         /// <summary>
@@ -49,7 +41,6 @@ namespace CrewWorkPriorities
             new Dictionary<Fabricator, (HashSet<Item>, HashSet<Identifier>)>();
         /// <summary>The crew's batch in our station's fabricator is taken out after this long (nobody else comes for it).</summary>
         private const double StationLeftFor = 10.0;
-        private static Clearing clearing;
         private static double nextUpdate, nextStamp;
         private static int cleared;
 
@@ -58,7 +49,7 @@ namespace CrewWorkPriorities
             wanted.Clear();
             seenInOutput.Clear();
             crewBatches.Clear();
-            clearing = null;
+            ResetClears();
             nextUpdate = nextStamp = 0;
             cleared = 0;
             ResetPlayers();
@@ -333,63 +324,10 @@ namespace CrewWorkPriorities
             Listen(now);
             if (now < nextUpdate) { return; }
             nextUpdate = now + UpdateInterval;
-            Follow(now);
-            if (clearing != null || !WorldState.Holds(Cond.Peace) || DamageControl.Active || WorldState.Boarded) { return; }
-            foreach (var (fab, at) in wanted.ToList())
-            {
-                if (now - at > WantedFor || fab.Item.Removed) { wanted.Remove(fab); continue; }
-                if (fab.fabricatedItem != null || Character.CharacterList.Any(c => c.SelectedItem == fab.Item)) { continue; }
-                var item = fab.OutputContainer.Inventory.AllItems.FirstOrDefault();
-                // Our station's own things in its fabricator stay where they are (the crew takes out only what it made there).
-                if (item == null || !Ours(item)) { wanted.Remove(fab); continue; }
-                if (!seenInOutput.TryGetValue(item, out double since)) { seenInOutput[item] = since = now; }
-                if (now - since < LeftFor) { continue; }
-                if (TryClear(fab, item, now)) { return; }
-            }
-        }
-
-        private static bool TryClear(Fabricator fab, Item item, double now)
-        {
-            // 2.21: the common part (available, busy at the clearing's rank or above) through the roster, the machine's room as the site.
-            var need = FreeNeed.Legacy(ClearPriority, FreeClaims.None, FreeFlags.MainSub | FreeFlags.AllowOrdered, fab.Item.CurrentHull);
-            var bot = Character.CharacterList
-                .Where(c => c.IsBot && Config.IsManagedBot(c) && c.AIController is HumanAIController ai &&
-                    RosterSweep.Free(c, need, "Fabrication.TryClear", WorldState.IsAvailable(c) &&
-                        (ai.ObjectiveManager.CurrentObjective is not AIObjective o || o is AIObjectiveIdle || o.Priority < ClearPriority)) &&
-                    Loadout.AtHome(c) && c.CurrentHull != null && HomeScope.WhyNotAt(c, fab.Item.Submarine, HomeWork.Upkeep, false, quiet: true) == null &&
-                    c.Inventory is CharacterInventory inv && inv.CanBePut(item) && fab.Item.IsInteractable(c))
-                .OrderBy(c => Vector2.DistanceSquared(c.WorldPosition, fab.Item.WorldPosition)).FirstOrDefault();
-            // 2.22.1: never a player's fresh output (the logged 60-s grab of a player's gel): the take gate decides (TakeGate.May).
-            if (bot?.AIController is not HumanAIController bai || !TakeGate.May(item, bot, Audit.Mechanism.Stock)) { return false; }
-            var manager = bai.ObjectiveManager;
-            var objective = new AIObjectiveGetItem(bot, item, manager, equip: false) { MustBeSpecificItem = true, AllowStealing = false, SpeakIfFails = false };
-            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Craft, $"取出{item.Name}", ClearPriority, Cond.Peace));
-            if (!manager.Objectives.Contains(objective)) { return false; }
-            var started = new Clearing { Bot = bot, Objective = objective, Item = item, Started = now };
-            clearing = started;
-            // 2.21: an Errand lease; its expiry is the clearing's own timeout, now.
-            RosterSweep.Claim(bot, ErrandSource.Clearing, fab.Item.ID, $"清製造機@{fab.Item.Name}", "Fabrication", WorkClass.Upkeep, fab.Item.CurrentHull, objective,
-                held: () => clearing == started, lapse: () => started.Started = double.NegativeInfinity);
-            Log.Line($"[CWP 製造] {bot.Name}：{fab.Item.Name} 的輸出格放著 {item.Name} {now - seenInOutput[item]:0} 秒沒人拿，擋住要做的東西 → 取出來收好", Color.LightBlue);
-            return true;
-        }
-
-        private static void Follow(double now)
-        {
-            if (clearing == null) { return; }
-            var c = clearing;
-            var manager = (c.Bot.AIController as HumanAIController)?.ObjectiveManager;
-            bool running = manager != null && !c.Bot.IsDead && manager.Objectives.Contains(c.Objective) && !c.Objective.IsCompleted && !c.Objective.Abandon;
-            if (running && now - c.Started < ClearTimeout) { return; }
-            if (running) { manager.Objectives.Remove(c.Objective); }
-            bool got = !c.Item.Removed && c.Item.GetRootInventoryOwner() == c.Bot;
-            if (got) { cleared++; }
-            seenInOutput.Remove(c.Item);
-            Log.Line($"[CWP 製造] {c.Bot.Name}：{(got ? $"取出 {c.Item.Name}，等一下收進櫃子" : $"沒取出 {c.Item.Name}")}", got ? Color.LightGreen : Color.Orange);
-            clearing = null;
+            ScanClears(now);
         }
 
         public static string Summary() =>
-            $"製造管理：清出輸出格 {cleared} 次{(clearing != null ? $"｜{clearing.Bot.Name} 正在取出 {clearing.Item.Name}" : "")}{(wanted.Count > 0 ? $"｜等清空的製造機 {wanted.Count} 台" : "")}";
+            $"製造管理：清出輸出格 {cleared} 次{(clearing?.Bot != null ? $"｜{clearing.Bot.Name} 正在取出 {clearing.Item.Name}" : "")}{(wanted.Count > 0 ? $"｜等清空的製造機 {wanted.Count} 台" : "")}";
     }
 }

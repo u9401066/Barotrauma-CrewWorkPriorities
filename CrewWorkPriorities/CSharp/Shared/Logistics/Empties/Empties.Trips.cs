@@ -10,7 +10,8 @@ namespace CrewWorkPriorities
     /// <summary>
     /// The trips: one per bot (a stow handed over by another job), the routine's one crew-wide; started through
     /// <see cref="Executor.Trips"/> at &lt;Empties priority&gt; (between reshelving and tidying), judged by how they ended
-    /// (<see cref="Executor.Trips.EndOf"/>): called away is no failure, the item just waits for the next round.
+    /// (<see cref="Executor.Trips.EndOf"/>, 2.22.7: and the run's EndCause): called away is no failure, the item just waits
+    /// for the next round. 2.22.7: each trip is a board job's run (Empties.Board.cs); its end comes through the job's Closed.
     /// </summary>
     internal static partial class Empties
     {
@@ -31,10 +32,8 @@ namespace CrewWorkPriorities
             public string What;
             public double Started;
             public HashSet<Item> Before;
-            /// <summary>2.21.0: the trip as an Errand lease on the board (with &lt;Board claims&gt;), null otherwise.</summary>
-            public BoardLease Lease;
-            /// <summary>The Errand lease ended for the bot not doing it (expired, unfit): the trip is taken off at the next settle.</summary>
-            public string LeaseOver;
+            /// <summary>2.22.7: the run was ended by its timeout while it was the bot's current work (a failure).</summary>
+            public bool TimedOut;
         }
 
         private static readonly Dictionary<Character, Trip> trips = new Dictionary<Character, Trip>();
@@ -65,7 +64,8 @@ namespace CrewWorkPriorities
             bool station = HomeScope.Station != null && (near?.Submarine == HomeScope.Station || target?.Submarine == HomeScope.Station);
             foreach (var c in Character.CharacterList)
             {
-                if (!Free(c, near, far: station)) { continue; }
+                // 2.22.7: on the board the pick only names the bot the plan is made for (the board picks who goes): no busy test.
+                if (!(BoardJobs.Wave2 ? Fits(c, near) : Free(c, near, far: station))) { continue; }
                 if (station && HomeScope.WhyNotAt(c, HomeScope.Station, HomeWork.Upkeep, false, quiet: true) != null) { continue; }
                 var profile = Config.GetProfile(c);
                 float score = (profile != null && profile.Tasks.Any(t => t.Order == CleanupItems) ? 10f : 0f)
@@ -80,10 +80,13 @@ namespace CrewWorkPriorities
             return best;
         }
 
-        /// <summary>Starts the trip a plan names for this bot, with its log line. False if the plan has nothing to start.</summary>
-        private static bool StartTrip(Character bot, Item item, Plan plan, Source from, bool routine)
+        /// <summary>
+        /// The trip a plan names for this bot, with its log line: the actuation of the item's board job (2.22.7; the grant or
+        /// the old pick). Null if the plan has nothing to start or the trip table refused it.
+        /// </summary>
+        private static Actuation TripFor(Character bot, Item item, Plan plan, Source from, bool routine, Func<BoardLease, string> abort)
         {
-            if (bot.AIController is not HumanAIController ai) { return false; }
+            if (bot.AIController is not HumanAIController ai) { return null; }
             var manager = ai.ObjectiveManager;
             double now = Timing.TotalTime;
             AIObjective objective;
@@ -128,7 +131,7 @@ namespace CrewWorkPriorities
                 case Exit.Bin:
                 case Exit.Home:
                 {
-                    if (plan.To?.Item == null) { return false; }
+                    if (plan.To?.Item == null) { return null; }
                     objective = new AIObjectiveStowEmpty(bot, item, manager, plan.To);
                     var to = $"{plan.To.Item.Name} @ {Storage.HullName(plan.To.Item.CurrentHull)}";
                     var origin = HomeScope.Origin(item, quiet: true);
@@ -149,10 +152,10 @@ namespace CrewWorkPriorities
                     break;
                 }
                 default:
-                    return false;
+                    return null;
             }
-            Executor.Trips.Add(manager, objective, new TripInfo(plan.Exit == Exit.Recycle ? GearKind.Craft : GearKind.Stow, what, Settings.Priority, Cond.Peace));
-            if (!manager.Objectives.Contains(objective)) { return false; }
+            var act = BoardJobs.Carry(bot, objective, new TripInfo(plan.Exit == Exit.Recycle ? GearKind.Craft : GearKind.Stow, what, Settings.Priority, Cond.Peace), abort);
+            if (act == null || !manager.Objectives.Contains(objective)) { return null; }
             var trip = new Trip { Bot = bot, Manager = manager, Objective = objective, Item = item, Target = plan.To?.Item ?? plan.Batch?.Fab.Item, Plan = plan, Batch = plan.Batch, From = from, Routine = routine, What = what, Started = now, Before = before };
             trips[bot] = trip;
             if (routine) { routineTrip = trip; }
@@ -161,11 +164,10 @@ namespace CrewWorkPriorities
                 // Its place goes with it in a saved tag, in case the round ends before it is back (the undock tags the rest).
                 HomeScope.TagOrigin(item, HomeScope.Origin(item, quiet: true));
             }
-            RegisterErrand(trip);
             Log.Line(line, Color.LightBlue);
             if (plan.Exit is Exit.Recycle) { Speech.Say(bot, Talk.Chatter, Topic.Tidy, $"把用完的{item.Name}拿去{plan.Batch.Fab.Item.Name}回收。", "cwpempties", 300f); }
             else if (plan.Exit is Exit.Cross or Exit.Back) { Speech.Say(bot, Talk.Chatter, Topic.Tidy, plan.Exit == Exit.Cross ? $"{item.Name}拿去另一邊充。" : $"充好的{item.Name}拿回去。", "cwpempties", 300f); }
-            return true;
+            return act;
         }
 
         private static string FromText(Item item, Source from, Character bot) => from switch
@@ -182,29 +184,32 @@ namespace CrewWorkPriorities
             return string.IsNullOrEmpty(plan.Why) ? wait : $"{wait}：{plan.Why}";
         }
 
-        /// <summary>Once a second: trips that ended, judged and counted; one that runs too long is taken off.</summary>
-        private static void SettleTrips(double now)
+        /// <summary>
+        /// The trip's own stop (2.22.6's settle): after <see cref="TripTimeout"/> s, a timeout when it was the bot's current work
+        /// (a failure), else it waited behind other work all that time (called away). Null: it goes on.
+        /// </summary>
+        private static string TripAbort(Item item)
         {
-            foreach (var trip in trips.Values.ToList())
+            foreach (var trip in trips.Values)
             {
-                var o = trip.Objective;
-                bool alive = !trip.Bot.Removed && !trip.Bot.IsDead && trip.Bot.IsBot;
-                if (alive && trip.Manager.Objectives.Contains(o) && !o.IsCompleted && !o.Abandon)
-                {
-                    // 2.21.0: its Errand lease ended because the bot stopped doing it: taken off now, not after the timeout.
-                    if (trip.LeaseOver != null) { Executor.Trips.Drop(trip.Manager, o, TripEnd.Preempted, $"空罐回收的差事租約結束（{trip.LeaseOver}）"); }
-                    else if (now - trip.Started < TripTimeout) { continue; }
-                    else { Executor.Trips.Drop(trip.Manager, o, trip.Manager.CurrentObjective == o ? TripEnd.TimedOut : TripEnd.Preempted, "空罐回收做太久"); }
-                }
-                trips.Remove(trip.Bot);
-                if (routineTrip == trip) { routineTrip = null; }
-                ReleaseErrand(trip);
-                Judge(trip, now);
+                if (trip.Item != item || Timing.TotalTime - trip.Started < TripTimeout) { continue; }
+                trip.TimedOut = trip.Manager.CurrentObjective == trip.Objective;
+                return "空罐回收做太久";
             }
+            return null;
+        }
+
+        /// <summary>The trip of <paramref name="item"/> on <paramref name="bot"/> ended (the job's Closed): judged and counted.</summary>
+        private static void TripEnded(Character bot, Item item, EndCause cause, string why)
+        {
+            if (bot == null || !trips.TryGetValue(bot, out var trip) || trip.Item != item) { return; }
+            trips.Remove(bot);
+            if (routineTrip == trip) { routineTrip = null; }
+            Judge(trip, Timing.TotalTime, cause, why);
         }
 
         /// <summary>How the trip ended, counted for the round and the routine, and said in one line when it didn't work.</summary>
-        private static void Judge(Trip trip, double now)
+        private static void Judge(Trip trip, double now, EndCause cause, string endWhy)
         {
             var item = trip.Item;
             if (trip.Plan.Exit == Exit.Scrap && scrapRefused.Remove(item, out string refused))
@@ -213,7 +218,8 @@ namespace CrewWorkPriorities
                 return;
             }
             var ending = Executor.Trips.EndOf(trip.Objective, trip.Manager);
-            bool interrupted = ending?.Interrupted == true || !Peace();
+            // 2.22.7: taken away for other work (the run's cause; a timeout is not) counts as called away too.
+            bool interrupted = (!trip.TimedOut && BoardJobs.Interrupted(cause)) || ending?.Interrupted == true || !Peace();
             if (trip.Plan.Exit == Exit.Recycle)
             {
                 var fab = trip.Objective as AIObjectiveFabricate;
@@ -227,7 +233,7 @@ namespace CrewWorkPriorities
                     Log.Line($"[CWP 回收] {trip.Bot.Name}：{trip.Batch.Fab.Item.Name} 開始回收 {item.Name}（{fab.BatchesStarted} 批，約 {trip.Batch.Fab.GetRequiredTime(trip.Batch.Recipe, trip.Bot) * fab.BatchesStarted:0} 秒）", Color.LightGreen);
                     return;
                 }
-                Failed(trip, interrupted, fab?.Failure ?? ending?.Describe(), now);
+                Failed(trip, interrupted, fab?.Failure ?? ending?.Describe() ?? endWhy, now);
                 return;
             }
             // Scrap: in the machine and the machine started (the item may be gone already); the rest: in the target.
@@ -246,7 +252,7 @@ namespace CrewWorkPriorities
                 if (trip.Plan.Exit == Exit.Back) { Log.Line($"[CWP 回收] {Label(item)} 帶回{HomeScope.PlaceName(HomeScope.PlaceOf(item.Submarine))}了（{item.Container?.Name}）", Color.LightGreen); }
                 return;
             }
-            Failed(trip, interrupted, (trip.Objective as AIObjectiveStockMove)?.Failure ?? ending?.Describe(), now);
+            Failed(trip, interrupted, (trip.Objective as AIObjectiveStockMove)?.Failure ?? ending?.Describe() ?? endWhy, now);
         }
 
         private static void Failed(Trip trip, bool interrupted, string why, double now)

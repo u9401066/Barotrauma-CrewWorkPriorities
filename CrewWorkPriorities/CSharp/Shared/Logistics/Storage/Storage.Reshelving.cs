@@ -28,20 +28,22 @@ namespace CrewWorkPriorities
         // ---------------- moving misplaced items ----------------
 
         /// <summary>
-        /// Called from the bot's restock pass after tidying found nothing: one move for this bot (a spent tank to a working
-        /// shelf, a full one off a full shelf, scattered stock to its main cabinet, or with homes="false" the old zone
-        /// move) at the reshelve priority (below every task in <paramref name="above"/>), only in peace, at most
-        /// &lt;Storage moves&gt; under way crew-wide. An idle bot looks again sooner (idlescan) than a busy one (30 s).
+        /// Called from the bot's restock pass after tidying found nothing: one move found from this bot's place (a spent tank to
+        /// a working shelf, a full one off a full shelf, scattered stock to its main cabinet, or with homes="false" the old zone
+        /// move) at the reshelve priority (below every task in <paramref name="above"/>), only in peace, at most &lt;Storage
+        /// moves&gt; under way crew-wide. An idle bot looks again sooner (idlescan) than a busy one (30 s). 2.22.7: the move is
+        /// a board job (Storage.Board.cs): with &lt;BoardFixes jobswave2&gt; on the board picks who carries it (false here); off,
+        /// this bot carries it now through BoardJobs.Legacy (true).
         /// </summary>
         internal static bool TryReshelve(AIObjectiveManager manager, Character character, float above, double now)
         {
             if (!Settings.Enabled || !Settings.Reshelve || !Config.Enabled || Settings.ReshelvePriority <= above) { return false; }
-            if (moves.Count >= MaxMoves || now < nextScan || moves.Any(m => m.Bot == character)) { return false; }
-            if (!WorldState.Holds(Cond.Peace) || DamageControl.Active || WorldState.Boarded) { return false; }
+            if (Running(null) >= MaxMoves || now < nextScan || Running(character) > 0 || !Quiet()) { return false; }
             var current = manager.CurrentObjective;
-            // 2.21: the common part through the roster.
+            bool wave2 = BoardJobs.Wave2;
+            // 2.21: the common part through the roster (2.22.7: on the board, the board's).
             bool legacy = WorldState.IsAvailable(character) && !(current != null && current is not AIObjectiveIdle && current.Priority >= Settings.ReshelvePriority);
-            if (!RosterSweep.Free(character, FreeNeed.Legacy(Settings.ReshelvePriority, FreeClaims.None, FreeFlags.MainSub | FreeFlags.AllowOrdered), "Storage.TryReshelve", legacy)) { return false; }
+            if (!wave2 && !RosterSweep.Free(character, FreeNeed.Legacy(Settings.ReshelvePriority, FreeClaims.None, FreeFlags.MainSub | FreeFlags.AllowOrdered), "Storage.TryReshelve", legacy)) { return false; }
             if (character.CurrentHull == null || !HomeScope.IsHome(character.Submarine)) { return false; }
             if (character.Inventory is not CharacterInventory inv || !HasFreeSlot(inv) || DivingGear.OrderKeepsGear(manager)) { return false; }
             nextScan = now + (current == null || current is AIObjectiveIdle ? Settings.IdleScan : ScanInterval);
@@ -49,42 +51,48 @@ namespace CrewWorkPriorities
             var job = FindMisplaced(character, now);
             lastFound = job == null ? 0 : 1;
             if (job == null) { return false; }
-            var objective = new AIObjectiveMoveItem(character, job.Item, manager, null, job.To.Container)
+            Want(job, now);
+            if (wave2) { return false; }
+            if (!BoardJobs.Legacy(job.Job, () => character))
             {
-                TakeWholeStack = true,
-                // Can't put it in: the bot keeps it and tidies it away later (never left on the floor).
-                DropIfFails = false,
-                Equip = false
-            };
-            job.Objective = objective;
-            job.Bot = character;
-            job.Started = now;
-            moves.Add(job);
-            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Stow, job.Gather ? $"集中{job.Item.Name}" : $"歸位{job.Item.Name}", Settings.ReshelvePriority, Cond.Peace));
-            // 2.21: an Errand lease. Its expiry is the move's own timeout, now (Storage.Update takes it off with "一直在做…").
+                moves.Remove(job);
+                return false;
+            }
+            // 2.21: an Errand lease. Its expiry is the move's own timeout, now (the run's abort takes it off with "一直在做…").
+            // R34 legacy jobswave2
             RosterSweep.Claim(character, ErrandSource.StorageMove, job.Item.ID, $"{(job.Gather ? "集中" : "歸位")}@{job.Item.Name}", "Storage", WorkClass.Upkeep, job.To.Item.CurrentHull,
-                objective, held: () => moves.Contains(job), lapse: () => job.Started = double.NegativeInfinity);
+                job.Objective, held: () => moves.Contains(job) && job.Bot != null, lapse: () => job.Started = double.NegativeInfinity);
+            return true;
+        }
+
+        /// <summary>The move's start line (from its grant): what goes where and why, quietly (B6).</summary>
+        private static void SayStart(Character character, Move job)
+        {
+            if (job.Sale)
+            {
+                Note($"[CWP 收納] 待售：{character.Name} 把多出來的 {job.Item.Name} 從 {Where(job.From)} 搬到待售櫃 {Where(job.To)}", Color.LightBlue, change: false);
+                return;
+            }
             if (job.Rotate)
             {
-                Log.Line($"[CWP 收納] 騰位：{character.Name} 把充好的 {job.Item.Name} 從 {job.From.Item.Name} 拿到 {Where(job.To)}（{job.Toward}），空出位置給沒電/沒氣的", Color.LightBlue);
-                return true;
+                Note($"[CWP 收納] 騰位：{character.Name} 把充好的 {job.Item.Name} 從 {job.From.Item.Name} 拿到 {Where(job.To)}（{job.Toward}），空出位置給沒電/沒氣的", Color.LightBlue, change: false);
+                return;
             }
             if (job.Refill)
             {
-                Log.Line($"[CWP 收納] {job.To.Why}：{character.Name} 把 {job.Item.Name}（剩 {job.Item.ConditionPercentage:0}%）從 {Where(job.From)} 拿到 {Where(job.To)}", Color.LightBlue);
+                Note($"[CWP 收納] {job.To.Why}：{character.Name} 把 {job.Item.Name}（剩 {job.Item.ConditionPercentage:0}%）從 {Where(job.From)} 拿到 {Where(job.To)}", Color.LightBlue, change: false);
                 Speech.Say(character, Talk.Chatter, Topic.Tidy, $"{job.Item.Name}快沒了，拿去{job.To.Why}。", "cwprefill", 300f);
-                return true;
+                return;
             }
             if (job.Gather)
             {
-                Log.Line($"[CWP 收納] 集中 {job.Item.Name} ×{job.Count} → {job.Toward} {Where(job.To)}（{character.Name}，從 {Where(job.From)}）", Color.LightBlue);
+                Note($"[CWP 收納] 集中 {job.Item.Name} ×{job.Count} → {job.Toward} {Where(job.To)}（{character.Name}，從 {Where(job.From)}）", Color.LightBlue, change: false);
                 Speech.Say(character, Talk.Chatter, Topic.Tidy, $"把{job.Item.Name}收到同一個櫃子。", "cwpgather", 300f);
-                return true;
+                return;
             }
-            Log.Line($"[CWP 收納] 歸位：{character.Name} 把 {job.Item.Name}（屬於{Name(job.Want)}）從 {Where(job.From)}（{Name(job.From.Zone)}）" +
-                $"搬到 {Where(job.To)}（{Name(job.To.Zone)}，{job.To.Why}）", Color.LightBlue);
+            Note($"[CWP 收納] 歸位：{character.Name} 把 {job.Item.Name}（屬於{Name(job.Want)}）從 {Where(job.From)}（{Name(job.From.Zone)}）" +
+                $"搬到 {Where(job.To)}（{Name(job.To.Zone)}，{job.To.Why}）", Color.LightBlue, change: false);
             Speech.Say(character, Talk.Chatter, Topic.Tidy, $"{job.Item.Name}放錯地方了，我拿回{Name(job.Want)}。", "cwpreshelve", 300f);
-            return true;
         }
 
         /// <summary>Moves under way at once: &lt;Storage moves&gt; with gathering, one with the old reshelving.</summary>
@@ -244,6 +252,8 @@ namespace CrewWorkPriorities
             if (item.Removed || item.Illegitimate || item.IgnoreByAI(character) || !item.IsInteractable(character)) { return false; }
             if (skip.TryGetValue(item, out double until) && now < until) { return false; }
             if (placedByPlayer.ContainsKey(item) || item.HasTag(PlacedTag)) { return false; }
+            // 2.22.7: what lies in the players' sale pile stays there (nothing is taken out of it).
+            if (InSalePile(item)) { return false; }
             if (Precious.HasHome(item) || Armory.IsIssued(item)) { return false; }
             // 2.21.1: a source of harm aboard (12-09: a medkit holding two Ignis Latex Canisters went to the cargo hold), or out of one.
             if (Hazards.CarriesSource(item) || Hazards.CarriesSource(item.Container)) { return false; }
@@ -255,8 +265,15 @@ namespace CrewWorkPriorities
             return TakeGate.May(item, character, Audit.Mechanism.Harbor);
         }
 
-        /// <summary>Another move under way already carries it, or takes something to the same cabinet.</summary>
-        private static bool Busy(Item item) => moves.Any(m => m.Item == item);
+        /// <summary>Another move (wanted or under way) already carries it.</summary>
+        private static bool Busy(Item item)
+        {
+            foreach (var m in moves)
+            {
+                if (m.Item == item) { return true; }
+            }
+            return false;
+        }
 
         /// <summary>2.20.6's reshelving target (&lt;Storage homes="false"&gt;): the best fixed cabinet of the zone, by score without distance.</summary>
         private static Box BestTarget(Item item, Character character, Zone want, float minScore)
