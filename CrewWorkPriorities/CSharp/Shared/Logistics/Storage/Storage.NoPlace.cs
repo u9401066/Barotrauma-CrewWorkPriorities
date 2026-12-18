@@ -12,6 +12,7 @@ using Barotrauma;
 using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace CrewWorkPriorities
 {
@@ -117,8 +118,12 @@ namespace CrewWorkPriorities
             return fits.ToArray();
         }
 
-        /// <summary>storage-1: a cabinet that takes the entry's kind has room for it again (the sample, or the kind once it is gone).</summary>
-        private static bool KindHasRoom(in NoPlaceEntry e, ItemPrefab prefab)
+        /// <summary>
+        /// storage-1: a cabinet that takes the entry's kind has room for it again (the sample, or the kind once it is gone).
+        /// 2.22.7 review 2 (r2a-2): or a crate of <paramref name="place"/> that already holds the kind has room, as Candidates'
+        /// last overflow (tier 6) would offer it (never one vanilla's cleanup empties, with &lt;HomeFixes cleanupcrates&gt;).
+        /// </summary>
+        private static bool KindHasRoom(in NoPlaceEntry e, ItemPrefab prefab, HomePlace place)
         {
             if (e.Fits == null) { return false; }
             bool alive = e.Sample != null && !e.Sample.Removed;
@@ -127,6 +132,14 @@ namespace CrewWorkPriorities
                 if (cabinet == null || cabinet.Removed || !boxes.TryGetValue(cabinet, out var box) || box.Container?.Inventory == null) { continue; }
                 var inv = box.Container.Inventory;
                 if (alive ? inv.CanBePut(e.Sample) : inv.CanProbablyBePut(prefab)) { return true; }
+            }
+            foreach (var box in boxes.Values)
+            {
+                if (!box.Mobile || box.Place != place || box.Item.Removed || box.Container?.Inventory == null) { continue; }
+                if (Fixes.CleanupCrates.On && box.Item.HasTag(Tags.AllowCleanup)) { continue; }
+                var inv = box.Container.Inventory;
+                if (!inv.AllItems.Any(i => i.Prefab == prefab)) { continue; }
+                if (alive ? inv.CanBePut(e.Sample) && box.Container.ShouldBeContained(e.Sample, out _) : inv.CanProbablyBePut(prefab)) { return true; }
             }
             return false;
         }
@@ -239,7 +252,7 @@ namespace CrewWorkPriorities
             foreach (var pair in noPlaceMemory)
             {
                 var e = pair.Value;
-                bool grew = e.Cause == NoPlaceCause.Full && now < e.Until && KindHasRoom(e, pair.Key.Item1);
+                bool grew = e.Cause == NoPlaceCause.Full && now < e.Until && KindHasRoom(e, pair.Key.Item1, pair.Key.Item2);
                 if (now >= e.Until || grew) { noPlaceDrop.Add(pair.Key); }
                 if (grew) { forgotByRoom++; }
             }
@@ -305,7 +318,7 @@ namespace CrewWorkPriorities
                 if (e.Cause == NoPlaceCause.Fire || now >= e.Until || now - e.At < RoomEvery + 5.0 || e.Sample == null || e.Sample.Removed ||
                     e.Sample.Prefab != pair.Key.Item1 || !Rememberable(e.Sample)) { continue; }
                 looked++;
-                if (e.Cause == NoPlaceCause.Full && KindHasRoom(e, pair.Key.Item1)) { continue; }
+                if (e.Cause == NoPlaceCause.Full && KindHasRoom(e, pair.Key.Item1, pair.Key.Item2)) { continue; }
                 var list = Candidates(e.Sample, bot, pair.Key.Item2, HomeScope.Origin(e.Sample, quiet: true), null, null);
                 if (list.Count > 0) { stale.Add($"{pair.Key.Item1.Name}（{HomeScope.PlaceName(pair.Key.Item2)}，記住的是{CauseShort(e.Cause)}，現在 {Where(Best(list).Box)} 收得下）"); }
             }

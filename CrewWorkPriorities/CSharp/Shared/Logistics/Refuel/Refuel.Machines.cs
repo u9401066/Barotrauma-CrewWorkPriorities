@@ -204,11 +204,10 @@ namespace CrewWorkPriorities
         private static bool Worth(Machine machine, float spare, float current, bool topUp, bool partials = true)
         {
             // 2.22.7 (12-18, S7-9, <HomeFixes stationspares>): at a station that can't refill, a partly used tank (≥ 40 %) is a
-            // spare for a due swap when it is clearly fuller than what is in. 2.22.7 review (canisters-1): or when it stays
-            // clear of the due line (threshold + SpareMargin) and above what is in by as much, so a kept partial is used at a
-            // normal due swap too, not only once the machine is down to ~20 %.
-            if (partials && !topUp && PartialsFirst(machine) && spare >= PartialKeep &&
-                (spare >= current + SpareGain || spare >= Math.Max(Threshold(machine), current) + SpareMargin)) { return true; }
+            // spare for a due swap when it is clearly fuller than what is in. 2.22.7 review 2 (r2a-1): measured against what is
+            // in only (+ SpareMargin, not SpareGain): a kept one comes out of a due swap at 40-50 %, so a rule measured against
+            // the due line (threshold + 15 = 65 %) never took one; a 45 % one now replaces a machine at 30 %.
+            if (partials && !topUp && PartialsFirst(machine) && spare >= PartialKeep && spare >= current + SpareMargin) { return true; }
             if (machine.Oxygen || Settings.FuelLead <= 0f) { return SpareWorth(spare, current, topUp ? Leave(machine) : Threshold(machine)); }
             return FuelSpareWorth(spare, current, topUp ? Leave(machine) : FuelDueLevel(Settings.Fuel, machine.Rate, Settings.FuelLead));
         }

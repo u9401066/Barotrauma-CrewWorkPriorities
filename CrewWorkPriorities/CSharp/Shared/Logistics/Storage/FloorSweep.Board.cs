@@ -210,8 +210,12 @@ namespace CrewWorkPriorities
                 {
                     // FIXPLAN-1218 S7-1, S7-5: the shared memory holds the kind (when the cause is the place's); this bot's own
                     // cause (locked, no way) is its failure memory (ActFor). The line once per kind and round (B6).
+                    bool known = Storage.KnownNoPlace(item);
                     Storage.NoteNoPlace($"[CWP 地板] 沒有地方收 {item.Name}（{Storage.HomeReason(item)}）→ " +
-                        (Storage.KnownNoPlace(item) ? "大家先不收這種東西，直到有地方放" : $"{character.Name} 先不收它"), item);
+                        (known ? "大家先不收這種東西，直到有地方放" : $"{character.Name} 先不收它"), item);
+                    // 2.22.7 review 2 (r2b-1): the old pick (<BoardFixes jobswave2> off) has no failure memory of its own, so
+                    // an item the memory doesn't hold waits as the old path's did (no HomeFor search for it every pass).
+                    if (!known && !BoardJobs.Wave2) { skip[item] = (now + FailBackoff, skip.TryGetValue(item, out var w) ? w.Failures + 1 : 1); }
                     return null;
                 }
                 // No cabinet for this kind at this place: the kind waits, not item by item.

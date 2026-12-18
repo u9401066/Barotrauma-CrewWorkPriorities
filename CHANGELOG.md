@@ -264,7 +264,8 @@ New switches, all default true; false = 2.22.7 before these rounds; all off in `
 - **Station surplus cap** (`<HomeFixes stationcap>`): sub surplus stops going to the outpost once the outpost holds the
   sub's keep plus its own target. F3: `[CWP 哨站] 多的 … 不再搬去哨站：哨站已經有 N 個（上限 M…）`.
 - **Station partial tanks kept** (`<HomeFixes stationspares>`): at an outpost with no refill shelf, tanks swapped out at
-  40% or more stay in an outpost cabinet and are used first, instead of being sent to recycling (the 12-18 rounds sent
+  40% or more stay in an outpost cabinet (up to `<Home reserveoxygen>` of them) and are used first once a machine is
+  15% below them, instead of being sent to recycling (the 12-18 rounds sent
   57%-94% tanks to recycling). The departure top-up only has to last until the first swap after arrival. F3:
   `換下的 …（…%）放進 …，留在這裡當備品（這裡沒有會充的架子）`.
 - **Outpost fuel machines fed from the sub** (`<HomeFixes stationfuel>`): an outpost alcohol generator that is empty with
@@ -332,15 +333,16 @@ only (the pre-commit hook); not played.
   2.22.8; it is a new dispatch, not a small fix.
 
 ### Review of the 12-18 fold-in (same switches; no new line, no new switch)
-- **"Nowhere" memory lasts (`noplace`):** a "full" entry is forgotten when a cabinet that takes the kind has room again
-  or the place's cabinets change, not whenever anything is taken anywhere there (most entries ended at the next 30 s
-  count). A mix of a cabinet in fire and one this bot can't use is no longer written for the whole crew as "fire". With
+- **"Nowhere" memory lasts (`noplace`):** a "full" entry is forgotten when a cabinet that takes the kind (or a crate
+  already holding it, the last overflow) has room again or the place's cabinets change, not whenever anything is taken
+  anywhere there (most entries ended at the next 30 s count). A mix of a cabinet in fire and one this bot can't use is no longer written for the whole crew as "fire". With
   `noplace` off, the round's 收納 line no longer shows the "沒地方放" counts and no cause is looked up.
 - **Main cabinets settle (`mainrepick`):** see the storage section above; a kind larger than any cabinet (94 oxygen tanks
   in the airlock cabinets) no longer moves its main every few minutes with a gathering wave each time.
 - **Outpost partial tanks (`stationspares`):** a kept partial tank no longer counts toward the outpost's oxygen reserve,
-  the sub's keep or the arrival report, so full tanks are still carried over. A kept one at 15 % above the due line and
-  above what is in is used at a normal due swap.
+  the sub's keep or the arrival report, so full tanks are still carried over. A kept one is used once it is 15 % above
+  what is in (a 45 % tank for a machine at 30 %; was 25 %), and the outpost keeps at most `<Home reserveoxygen>` of them:
+  the rest go to recycling as before instead of piling up in the outpost cabinets.
 - **Shelf swap (`shelfswap`):** an empty diving-suit locker slot no longer counts as a free tank shelf slot.
 - **Single-use cells (`cellsuse`):** a used cell is never combined into one in a cleanup crate or across the
   sub/outpost ownership line.

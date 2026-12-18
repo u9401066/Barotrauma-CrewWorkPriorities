@@ -184,7 +184,7 @@
   <cwp.setting.homefixes.stationcap>哨站多的有上限</cwp.setting.homefixes.stationcap>
   <cwp.setting.homefixes.stationcap.desc>哨站已經有「船上要留的量＋哨站自己的目標」以上時，船上多的就不再搬去。關：照這幾場之前的 2.22.7。</cwp.setting.homefixes.stationcap.desc>
   <cwp.setting.homefixes.stationspares>哨站換下的半罐留著用</cwp.setting.homefixes.stationspares>
-  <cwp.setting.homefixes.stationspares.desc>哨站沒有會充的架子時，換下 40% 以上的氧氣瓶收進哨站的櫃子當備品，之後先用；離港前補滿只要撐到到港後第一次換瓶。關：照這幾場之前的 2.22.7。</cwp.setting.homefixes.stationspares.desc>
+  <cwp.setting.homefixes.stationspares.desc>哨站沒有會充的架子時，換下 40% 以上的氧氣瓶收進哨站的櫃子當備品（最多到哨站的氧氣備量），機器比它少 15% 時先用；離港前補滿只要撐到到港後第一次換瓶。關：照這幾場之前的 2.22.7。</cwp.setting.homefixes.stationspares.desc>
   <cwp.setting.homefixes.stationfuel>哨站發電機空了從船上拿</cwp.setting.homefixes.stationfuel>
   <cwp.setting.homefixes.stationfuel.desc>哨站的燃料機器（酒精發電機）空了、哨站沒有備品時，從船上超過要留的燃料拿去換上，換上就算哨站的。關：照這幾場之前的 2.22.7。</cwp.setting.homefixes.stationfuel.desc>
   <cwp.setting.homefixes.stationadvice>哨站空罐怎麼辦的建議</cwp.setting.homefixes.stationadvice>

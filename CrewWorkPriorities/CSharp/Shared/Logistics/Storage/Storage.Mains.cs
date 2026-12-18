@@ -31,6 +31,8 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<(HomePlace, StoreKind), (Item From, double At)> lastRepick = new Dictionary<(HomePlace, StoreKind), (Item, double)>();
         /// <summary>The round's re-choices.</summary>
         private static int mainsRepicked;
+        /// <summary>2.22.7 review 2 (r2a-3): the last count's time, so a count in fire or radiation moves a full clock on by its gap (a pause).</summary>
+        private static double mainsStepAt = double.NaN;
 
         /// <summary>&lt;StockFixes mainrepick&gt; with &lt;Storage enabled homes&gt;.</summary>
         internal static bool MainRepickOn => Fixes.StockMainRepick.On && Settings.Enabled && Settings.Homes;
@@ -106,6 +108,8 @@ namespace CrewWorkPriorities
         private static void StepMains(double now)
         {
             var sample = SampleBot();
+            double gap = double.IsNaN(mainsStepAt) || now < mainsStepAt ? 0.0 : now - mainsStepAt;
+            mainsStepAt = now;
             foreach (var main in boxes.Values)
             {
                 if (main.Mobile || main.Item.Removed || main.Container?.Inventory == null || PlayerHome(main.Item)) { continue; }
@@ -114,7 +118,9 @@ namespace CrewWorkPriorities
                 // storage-3: its own empty slots; a refill shelf or cold box is never "full", fire or radiation pauses the clock.
                 int free = MainEmpty(main);
                 bool special = IsRefillerKind(main.Item, false) || IsRefillerKind(main.Item, true) || IsColdBox(main.Item);
-                bool full = free == 0 && !special && !MainInDanger(main, sample);
+                bool rawFull = free == 0 && !special;
+                bool danger = rawFull && MainInDanger(main, sample);
+                bool full = rawFull && !danger;
                 bool over = kinds > KindCap(main);
                 for (int k = 0; k < KindIds.Length; k++)
                 {
@@ -123,7 +129,11 @@ namespace CrewWorkPriorities
                     var key = (main.Place, kind);
                     if (!full && !over)
                     {
-                        mainFullSince.Remove(key);
+                        // 2.22.7 review 2 (r2a-3): fire or radiation at a main that is still full pauses its clock (the full
+                        // time counted so far is kept, the time in danger isn't); only a free slot, a refill shelf or a cold box
+                        // resets it.
+                        if (!danger) { mainFullSince.Remove(key); }
+                        else if (mainFullSince.TryGetValue(key, out var paused)) { mainFullSince[key] = Math.Min(now, paused + gap); }
                         continue;
                     }
                     double since = now;
@@ -213,6 +223,7 @@ namespace CrewWorkPriorities
             mainFullSince.Clear();
             lastRepick.Clear();
             mainsRepicked = 0;
+            mainsStepAt = double.NaN;
         }
     }
 }

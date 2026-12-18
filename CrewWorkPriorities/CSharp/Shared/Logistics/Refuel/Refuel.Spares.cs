@@ -227,6 +227,13 @@ namespace CrewWorkPriorities
                 return partner?.Container;
             }
             if (!PartialsFirst(machine) || old.ConditionPercentage < PartialKeep) { return null; }
+            // 2.22.7 review 2 (r2a-1): kept partials don't count as the station's reserve (Counts), so full tanks keep coming
+            // and a partial is used only once a machine is low: keep at most <Home reserveoxygen> of them, the rest go to the
+            // empties as before (they piled up in the outpost cabinets).
+            RefreshSpares(Timing.TotalTime);
+            int kept = spares.Count(s => s.Place == HomePlace.Station && s.Item != old && !s.Item.Removed && s.Item.GetRootInventoryOwner() is not Character &&
+                Fits(machine, s.Item.Prefab) && s.Item.ConditionPercentage >= PartialKeep && !Counts(machine, s.Item.ConditionPercentage));
+            if (kept >= HomeScope.Settings.ReserveOxygen) { return null; }
             return Storage.ContainerIn(bot, old, HomePlace.Station);
         }
 
