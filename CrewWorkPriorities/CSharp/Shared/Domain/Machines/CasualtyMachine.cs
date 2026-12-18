@@ -1,5 +1,6 @@
 // 2.22.0 P4 (design §3.3): the casualty retreat as a state machine. Pure: BCL and this mod's Domain types only, no game type,
-// no clock (the timeouts are numbers; the settle time is a parameter).
+// no clock (the timeouts are numbers; the settle time is a parameter). 2.22.4 K2: the explicit ignores of rule 6 (§3.1);
+// behaviour unchanged (an ignored event did nothing before either).
 namespace CrewWorkPriorities
 {
     /// <summary>Where a badly hurt bot is in its retreat (2.22 design §3.3).</summary>
@@ -92,6 +93,14 @@ namespace CrewWorkPriorities
                 .On(CasualtyState.Escalate, CasualtyEvent.Recovered, CasualtyState.Settling)
                 .On(CasualtyState.Escalate, CasualtyEvent.NothingToGive, CasualtyState.LightDuty)
                 .On(CasualtyState.Escalate, CasualtyEvent.Resolved, CasualtyState.OnDuty)
+                // 2.22.4 K2 (rule 6): what the module may raise in a state where it changes nothing, said on purpose.
+                .Ignore(CasualtyEvent.Wounded, "已經在退下、治療或卡住的處理中：再受傷不換路線（逾時回在崗時會再判一次）")
+                .Ignore(CasualtyEvent.ReachedCare, "只有退下中或過不去時，到了照護才算數")
+                .Ignore(CasualtyEvent.Recovered, "在崗、觀察中或輕工作時沒有要恢復的")
+                .Ignore(CasualtyEvent.Worse, "只有觀察中會因變差回治療")
+                .Ignore(CasualtyEvent.NothingToGive, "在崗、觀察中或已在輕工作：沒有要改成輕工作的")
+                .Ignore(CasualtyEvent.MedicineArrived, "只有輕工作在等藥")
+                .Ignore(CasualtyEvent.Resolved, "在崗、退下中、治療中或觀察中：沒有要解除的輕工作或卡住")
                 .Build();
     }
 }

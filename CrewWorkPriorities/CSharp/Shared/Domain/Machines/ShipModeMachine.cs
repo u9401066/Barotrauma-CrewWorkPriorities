@@ -1,6 +1,7 @@
 // contract 2.22.4 C0 (SPEC-2.22.4 §3.3, §4.2; the spec's Domain/Machines/ShipMode.cs is named after its class here, since
 // the structure check wants a file's first name to be a type in it and ShipMode is the Board facade). Owner after fan-out:
-// K2 (the explicit ignores for rule 6, review of the table). Pure: BCL and this mod's Domain types only.
+// K2 (the explicit ignores for rule 6, review of the table). Pure: BCL and this mod's Domain types only. 2.22.4 K2: the
+// ignores; the table reviewed against ShipModeRules.Next (every event Next raises has its edge from the state it is raised in).
 namespace CrewWorkPriorities
 {
     /// <summary>The whole ship's mode (L0, 2.22.4 §3.3). Start: Cruising.</summary>
@@ -90,6 +91,15 @@ namespace CrewWorkPriorities
                 .On(ShipModeState.Abandon, ShipModeEvent.Engaged, ShipModeState.Combat)
                 .On(ShipModeState.Abandon, ShipModeEvent.ThreatSeen, ShipModeState.Alert)
                 .On(ShipModeState.Abandon, ShipModeEvent.Settled, ShipModeState.Cruising)
+                // 2.22.4 K2 (rule 6): the pairs that change nothing, on purpose.
+                .Ignore(ShipModeEvent.Undocked, "只有靠港時離港才有意義")
+                .Ignore(ShipModeEvent.DockedIn, "戰鬥、進水或棄船中靠港仍照危機算：安靜下來回到航行後才進靠港")
+                .Ignore(ShipModeState.Cruising, ShipModeEvent.Settled, "已經在航行")
+                .Ignore(ShipModeState.Docked, ShipModeEvent.Settled, "靠港由碼頭撐著，安靜不會讓它離開")
+                .Ignore(ShipModeState.Alert, ShipModeEvent.ThreatSeen, "已經在警戒")
+                .Ignore(ShipModeState.Combat, ShipModeEvent.Engaged, "已經在戰鬥")
+                .Ignore(ShipModeState.Flooding, ShipModeEvent.FloodCrisis, "已經在進水")
+                .Ignore(ShipModeState.Abandon, ShipModeEvent.AbandonCall, "已經在棄船")
                 .Build();
     }
 }

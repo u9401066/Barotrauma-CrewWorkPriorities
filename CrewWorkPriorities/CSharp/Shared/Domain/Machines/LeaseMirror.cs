@@ -1,5 +1,6 @@
 // contract 2.22.4 C0 (SPEC-2.22.4 §3.5, §4.2). Owner after fan-out: K2 (the explicit ignores for rule 6, review of the table;
 // Board/Leases/Leases.Mirror.cs validates every lease state write against it). Pure: BCL and this mod's Domain types only.
+// 2.22.4 K2: the ignores of rule 6 (the writes the lease code never makes).
 namespace CrewWorkPriorities
 {
     /// <summary>A lease's phase as the mirror sees it (L2, §3.5): the four LeaseState values and the end. Start: Travelling.</summary>
@@ -61,7 +62,20 @@ namespace CrewWorkPriorities
                 .On(LeasePhase.Relieving, LeaseMove.Resume, LeasePhase.Travelling)
                 .On(LeasePhase.Relieving, LeaseMove.Arrive, LeasePhase.Working)
                 .On(LeasePhase.Relieving, LeaseMove.End, LeasePhase.Ended)
+                // 2.22.4 K2 (rule 6): every other write is not in the lease code's own rules (Leases.Sweep sets Working only from
+                // Travelling, ResumeNow only from Parked, ParkNow never on a parked lease): applied, and reported as illegal.
+                .Ignore(LeasePhase.Travelling, LeaseMove.Resume, IllegalWrite)
+                .Ignore(LeasePhase.Working, LeaseMove.Arrive, IllegalWrite)
+                .Ignore(LeasePhase.Working, LeaseMove.Resume, IllegalWrite)
+                .Ignore(LeasePhase.Parked, LeaseMove.Arrive, IllegalWrite)
+                .Ignore(LeasePhase.Parked, LeaseMove.Park, IllegalWrite)
+                .Ignore(LeasePhase.Parked, LeaseMove.Relieve, IllegalWrite)
+                .Ignore(LeasePhase.Relieving, LeaseMove.Park, IllegalWrite)
+                .Ignore(LeasePhase.Relieving, LeaseMove.Relieve, IllegalWrite)
                 .Build();
+
+        /// <summary>The reason of every ignored lease write: the mirror doesn't move, Leases.SetState applies it and reports it.</summary>
+        private const string IllegalWrite = "租約程式不該這樣寫：照寫，並記一筆不合法的轉移";
 
         /// <summary>The phase of a lease state.</summary>
         public static LeasePhase Of(LeaseState s) => s switch

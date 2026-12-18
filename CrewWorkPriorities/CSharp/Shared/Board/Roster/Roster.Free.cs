@@ -74,9 +74,18 @@ namespace CrewWorkPriorities
             if ((need.Flags & FreeFlags.BothHands) != 0 && !WorldState.HasHands(bot, true)) { return "手不空"; }
             var manager = (bot.AIController as HumanAIController)?.ObjectiveManager;
             if (manager == null) { return "沒有 AI"; }
-            if ((need.Flags & FreeFlags.AllowOrdered) == 0 && Ordered(manager)) { return "玩家命令"; }
-            if ((need.Claims & FreeClaims.Unfit) != 0 && Unfit(bot)) { return "受傷或不適合值勤"; }
-            if ((need.Claims & FreeClaims.Escape) != 0 && InReflex(bot)) { return "正在逃生"; }
+            // 2.22.4 K2 (§3.2): <MachineFixes botmachine> asks the bots' machine, which checks the same three signals first in
+            // the same order and words, then the state (a dwell after the signal ends): never looser than the lines below.
+            if (Fixes.MachineBot.On)
+            {
+                if (BotStates.Blocks(bot, need, out string blocked)) { return blocked; }
+            }
+            else
+            {
+                if ((need.Flags & FreeFlags.AllowOrdered) == 0 && Ordered(manager)) { return "玩家命令"; }
+                if ((need.Claims & FreeClaims.Unfit) != 0 && Unfit(bot)) { return "受傷或不適合值勤"; }
+                if ((need.Claims & FreeClaims.Escape) != 0 && InReflex(bot)) { return "正在逃生"; }
+            }
             if (TetherWhyNot(bot, need) is string tether) { return tether; }
             if ((need.Claims & FreeClaims.Leased) != 0 && Leases.Of(bot) is BoardLease held && held.Class < need.Class) { return LeasedWords(held.Kind); }
             var legacy = need.Claims & ~(FreeClaims.Unfit | FreeClaims.Escape | FreeClaims.Leased);

@@ -185,6 +185,27 @@ namespace CrewWorkPriorities
             return Say(bot, kind, topic, text, id, cooldown, crew: crew);
         }
 
+        /// <summary>
+        /// 2.22.4 K2 (§9, bot.ordered.needed): <see cref="SayTo(Character, Character, Talk, Topic, string, string, float, bool, bool)"/>
+        /// for one event with what is at stake (the limits read both): the same out-of-place gate for the player, then
+        /// <see cref="Say(Character, Talk, Topic, string, string, string, Stake, float, float, ChatMessageType?, bool, bool)"/>.
+        /// </summary>
+        internal static bool SayTo(Character bot, Character to, Talk kind, Topic topic, string text, string id, string eventKey, Stake stake,
+            float cooldown = 30f)
+        {
+            try
+            {
+                if (to != null && to.IsPlayer && (topic == Topic.Medic || kind == Talk.Help) && Fixes.NoBedCall.On
+                    && (OutOfPlace?.Invoke(to, Timing.TotalTime, false) ?? false))
+                {
+                    CountUntimely();
+                    return false;
+                }
+            }
+            catch (Exception e) { ModLog.Error("Speech.SayTo", e); }
+            return Say(bot, kind, topic, text, id, eventKey, stake, cooldown);
+        }
+
         /// <summary>An order acknowledgement (<see cref="Ack"/>) went out: a reply to a player, exempt.</summary>
         private static void CountReply()
         {

@@ -1,6 +1,8 @@
 // contract 2.22.0 (base commit). Owner after fan-out: P4 behaviour (its first user, the casualty machine). Frozen for P3: the
 // I2 monitor reads every tracked machine through MachineWatch.Overdue. 2.22.4 C0 (SPEC-2.22.4 §3.8, §4.3): Check (the
 // transition-time invariant), Violations and Blocked are frozen surface; owner after fan-out: K2 (K3 sets Breach/Fire's Check).
+// 2.22.4 K2: the problem comes from MachineCatalog.Problem (rules 1-8); Alarms (a machine whose horizons the I2 monitor
+// reads), TimingOut (a Check knows a timeout from an event), Set (the lease mirror's forced write), Silent, PastHorizon.
 using System;
 using System.Collections.Generic;
 
@@ -23,6 +25,15 @@ namespace CrewWorkPriorities
 
         /// <summary>Round start: forgets every run.</summary>
         void Reset();
+
+        /// <summary>2.22.4: invariant violations this round (Tracked.Check).</summary>
+        int Violations { get; }
+
+        /// <summary>2.22.4: events this round held back by a dwell.</summary>
+        int Blocked { get; }
+
+        /// <summary>2.22.4: the I2 monitor reads its runs' horizons (false: the machine's own owner watches them).</summary>
+        bool Alarms { get; }
     }
 
     /// <summary>
@@ -60,7 +71,7 @@ namespace CrewWorkPriorities
         {
             Spec = spec ?? throw new ArgumentNullException(nameof(spec));
             this.tag = tag ?? "狀態";
-            Problem = spec.Validate();
+            Problem = MachineCatalog.Problem(spec);
             MachineWatch.Register(this);
         }
 
@@ -76,6 +87,22 @@ namespace CrewWorkPriorities
         /// and the change is still applied (stability over purity). Null: no invariant.
         /// </summary>
         public Func<int, S, S, string> Check { get; init; }
+
+        /// <summary>
+        /// 2.22.4 K2: the I2 monitor reads this machine's horizons (default true). False for the crew members' machine and the
+        /// lease mirror: a Watched horizon there is a long lease or a long walk, which the lease sweep's watchdog and expiry
+        /// already watch; their runs past a horizon are counted in the round line instead of a red line.
+        /// </summary>
+        public bool Alarms { get; init; } = true;
+
+        /// <summary>
+        /// 2.22.4 K2: no journal line of its own (the lease mirror: the lease's own journal already says every write, so
+        /// the mirror would only say it twice). Violations and illegal writes are still reported.
+        /// </summary>
+        public bool Silent { get; init; }
+
+        /// <summary>2.22.4 K2: the change being checked (Check is running) came from a timeout, not an event.</summary>
+        public bool TimingOut { get; private set; }
 
         /// <summary>2.22.4: invariant violations this round.</summary>
         public int Violations { get; private set; }
@@ -104,7 +131,7 @@ namespace CrewWorkPriorities
         public void Begin(int key, string who, double now, string why = null)
         {
             runs[key] = new Entry { Run = Machine.Begin(Spec, now), Who = who ?? "" };
-            Journal.Note(tag, $"{Spec.Name} {who}：開始 {Spec.Words(Spec.Start)}{(string.IsNullOrEmpty(why) ? "" : $"（{why}）")}", KeyLines);
+            if (!Silent) { Journal.Note(tag, $"{Spec.Name} {who}：開始 {Spec.Words(Spec.Start)}{(string.IsNullOrEmpty(why) ? "" : $"（{why}）")}", KeyLines); }
         }
 
         /// <summary>
@@ -129,20 +156,61 @@ namespace CrewWorkPriorities
                 if (ev.HasValue && Spec.TryNext(e.Run.State, ev.Value, out var held) && !EqualityComparer<S>.Default.Equals(held, e.Run.State)) { Blocked++; }
                 return (next, false, false);
             }
-            if (!timedOut && whyOf != null) { why = whyOf(next); }
-            string cause = timedOut ? "逾時" : string.IsNullOrEmpty(why) ? ev?.ToString() ?? "" : why;
-            Journal.Note(tag, $"{Spec.Name} {e.Who}：{Spec.Words(e.Run.State)} → {Spec.Words(next)}（{cause}）", KeyLines);
-            if (Check != null) { Violated(Check(key, e.Run.State, next)); }
+            if (!Silent)
+            {
+                if (!timedOut && whyOf != null) { why = whyOf(next); }
+                string cause = timedOut ? "逾時" : string.IsNullOrEmpty(why) ? ev?.ToString() ?? "" : why;
+                Journal.Note(tag, $"{Spec.Name} {e.Who}：{Spec.Words(e.Run.State)} → {Spec.Words(next)}（{cause}）", KeyLines);
+            }
+            if (Check != null)
+            {
+                TimingOut = timedOut;
+                try { Violated(Check(key, e.Run.State, next)); }
+                finally { TimingOut = false; }
+            }
             e.Run = new MachineRun<S>(next, now);
             runs[key] = e;
             return (next, true, timedOut);
         }
 
+        /// <summary>
+        /// 2.22.4 K2: puts the run of this key in <paramref name="state"/> without the table (the lease mirror applying a
+        /// write its table doesn't allow: stability over purity), with a journal line; no run: one is begun first. The
+        /// invariant is not asked (the caller reports the write itself).
+        /// </summary>
+        public void Set(int key, S state, double now, string who, string why)
+        {
+            if (!runs.TryGetValue(key, out var e)) { e = new Entry { Run = Machine.Begin(Spec, now), Who = who ?? "" }; }
+            if (!EqualityComparer<S>.Default.Equals(e.Run.State, state))
+            {
+                if (!Silent) { Journal.Note(tag, $"{Spec.Name} {e.Who}：{Spec.Words(e.Run.State)} → {Spec.Words(state)}（{why}）", KeyLines); }
+                e.Run = new MachineRun<S>(state, now);
+            }
+            runs[key] = e;
+        }
+
         /// <summary>Ends the run of this key (the bot left, the round ended); nothing is said.</summary>
         public void End(int key) => runs.Remove(key);
 
-        /// <summary>Adds every run past its state's timeout to <paramref name="into"/> (for the I2 monitor).</summary>
+        /// <summary>Adds every run past its state's timeout to <paramref name="into"/> (for the I2 monitor; none when <see cref="Alarms"/> is off).</summary>
         public void Overdue(double now, List<MachineLate> into)
+        {
+            if (Alarms) { Late(now, into); }
+        }
+
+        /// <summary>2.22.4 K2: how many runs are past their state's horizon now (whatever <see cref="Alarms"/> says; the round line).</summary>
+        public int PastHorizon(double now)
+        {
+            int n = 0;
+            foreach (var pair in runs)
+            {
+                if (Machine.Overdue(Spec, pair.Value.Run, now) > 0) { n++; }
+            }
+            return n;
+        }
+
+        /// <summary>Adds every run past its state's timeout or horizon to <paramref name="into"/>.</summary>
+        private void Late(double now, List<MachineLate> into)
         {
             foreach (var pair in runs)
             {

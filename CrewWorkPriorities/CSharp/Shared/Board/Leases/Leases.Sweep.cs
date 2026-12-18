@@ -83,7 +83,7 @@ namespace CrewWorkPriorities
                 if (lease.Objective == null) { lease.SelectedAt = now; }
                 if (lease.State == LeaseState.Travelling && lease.Offer.SiteHull > 0 && bot.CurrentHull?.ID == lease.Offer.SiteHull)
                 {
-                    lease.State = LeaseState.Working;
+                    SetState(lease, LeaseState.Working, "到了");
                     Arrival(lease, now);
                 }
             }

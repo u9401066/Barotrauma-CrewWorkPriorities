@@ -194,6 +194,7 @@ namespace CrewWorkPriorities
             epochs.Clear();
             lastId = 0;
             ForgetStalled();
+            MirrorReset();
         }
 
         /// <summary>
@@ -216,6 +217,7 @@ namespace CrewWorkPriorities
         {
             foreach (var l in all)
             {
+                MirrorEnd(l);
                 l.Live = false;
                 l.EndedAt = Timing.TotalTime;
                 // Reset's OnEnd and Ended run right after: they read the objective the lease ran.
@@ -263,6 +265,7 @@ namespace CrewWorkPriorities
         /// <summary>Takes a lease out of the tables.</summary>
         private static void Remove(BoardLease lease)
         {
+            MirrorEnd(lease);
             lease.Live = false;
             lease.EndedAt = Timing.TotalTime;
             all.Remove(lease);
@@ -302,7 +305,7 @@ namespace CrewWorkPriorities
         {
             // A strike raised by this lease's own probe may have ended it a moment ago.
             if (!lease.Live) { return; }
-            lease.State = LeaseState.Parked;
+            SetState(lease, LeaseState.Parked, why);
             lease.ParkedAt = now;
             lease.Cause = cause;
             if (cause == ParkCause.Absent) { AbsenceBegins(lease); }
@@ -323,7 +326,7 @@ namespace CrewWorkPriorities
             if (lease.Cause == ParkCause.Absent) { AbsenceEnds(lease, now); }
             // The watchdog measures the walk from here (a resumed holder sets out again).
             lease.WatchSite = 0;
-            lease.State = LeaseState.Travelling;
+            SetState(lease, LeaseState.Travelling, "繼續");
             lease.ParkedAt = double.NaN;
             lease.Cause = ParkCause.None;
             lease.ParkWhy = "";
