@@ -133,7 +133,10 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Breaches nobody holds now, for a repair about to start under <paramref name="except"/>: the breach incidents in Detected
-        /// or Unstaffed (rooms, with incidents running), else the seal offers' unheld targets (2.22.3).
+        /// or Unstaffed (rooms, with incidents running), else the seal offers' unheld targets (2.22.3). 2.22.4 review
+        /// (machines-6, incidents-8): only those with no declared reason (IncidentBook.Deferred: a ballast or airlock hole left
+        /// for later, an outer weld, a player welding it, no fuel), I1's rule, so a deliberate deferral is not counted as the
+        /// 2.17.1 regression; 2.22.3 counted only published seal offers, which those holes never had.
         /// </summary>
         private static int BreachesWaitingNow(WorkKey except)
         {
@@ -143,7 +146,7 @@ namespace CrewWorkPriorities
             int waiting = 0;
             foreach (var run in breachRuns)
             {
-                if (run.State is IncidentState.Detected or IncidentState.Unstaffed) { waiting++; }
+                if ((run.State is IncidentState.Detected or IncidentState.Unstaffed) && IncidentBook.Deferred(IncidentKind.Breach, run.Key) == null) { waiting++; }
             }
             return waiting;
         }

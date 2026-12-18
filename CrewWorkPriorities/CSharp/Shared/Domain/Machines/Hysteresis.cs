@@ -1,6 +1,8 @@
 // contract 2.22.4 C0 (SPEC-2.22.4 §4.1). Owner after fan-out: K2 (K3 reads Breach/Fire). Pure: constants only. The only
 // place with machine numbers besides CasualtyMachine and the existing named consts (inspect rule CWP101, K2). The APPROX
 // numbers follow 2.22.3's A19 (the spec's A19-A23 are A20-A24 here: 2.22.3 took A19 for the doorway wait).
+// Idea only (no code copied): hysteresis, the Schmitt trigger and switch debouncing (Ref R45): a signal must hold for a dwell
+// before a state changes back.
 namespace CrewWorkPriorities
 {
     /// <summary>
@@ -76,6 +78,12 @@ namespace CrewWorkPriorities
         public static readonly HazardTimes Breach = new HazardTimes(30f, 300f, 150f, 600f, 180f, 600f, 10f);
         /// <summary>APPROX A22: the fire incident's times.</summary>
         public static readonly HazardTimes Fire = new HazardTimes(15f, 120f, 90f, 300f, 30f, 60f, 10f);
+
+        /// <summary>
+        /// 2.22.4 review (machines-8): the enemy vessel's Working (a fight) I2 horizon (Watched, seconds): a long battle is
+        /// possible, one of half an hour is stuck. Its Assigned, Contained and Recovered are Held by the enemy (IncidentMachine).
+        /// </summary>
+        public const float EnemyWorkingHorizon = 1800f;
 
         /// <summary>The lease mirror's Travelling horizon (Watched, seconds).</summary>
         public const float LeaseTravelHorizon = 150f;

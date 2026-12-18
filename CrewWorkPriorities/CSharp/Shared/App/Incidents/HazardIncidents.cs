@@ -102,9 +102,9 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The free test of a hand for this hazard: the owners' own (Dispatch.Leases DutyNeed: aboard, fit, not on the fire
-        /// team or a post, no more important lease; FireFighting.Leases TeamNeed: aboard, both hands, no more important
-        /// lease), at the hull, and not escaping a fire or a blast.
+        /// The free test of a hand for this hazard: the roster's part of the owners' own (Dispatch.Leases DutyNeed: aboard,
+        /// fit, not on the fire team or a post, no more important lease; FireFighting.Leases TeamNeed: aboard, both hands, no
+        /// more important lease), at the hull, and not escaping a fire or a blast. <see cref="FreeFor"/> adds the rest.
         /// </summary>
         internal static FreeNeed NeedFor(IncidentKind kind, Hull hull) => kind == IncidentKind.Fire
             ? new FreeNeed(WorkKind.FireTeam, WorkClass.Ship, float.NaN, hull, FreeFlags.MainSub | FreeFlags.Aboard | FreeFlags.BothHands,
@@ -112,20 +112,30 @@ namespace CrewWorkPriorities
             : new FreeNeed(WorkKind.DamageDuty, WorkClass.Ship, float.NaN, hull, FreeFlags.MainSub | FreeFlags.Aboard,
                 FreeClaims.Unfit | FreeClaims.FireTeam | FreeClaims.Post | FreeClaims.Leased | FreeClaims.Escape);
 
-        /// <summary>The managed bots free for this hazard now (the roster's test, read-only: no site recorded), into a reused list.</summary>
+        /// <summary>
+        /// The managed bots free for this hazard now, into a reused list (read-only: no site recorded, no shadow count). The
+        /// roster's test (<see cref="NeedFor"/>), and 2.22.4 review (incidents-1, incidents-2) two more: no live lease of the
+        /// Life or Ship class already (a welder on the next hull, a fire-team member on the next room is not free: the
+        /// roster only blocks a strictly more important lease), and the owner's own eligibility (Dispatch.CanSealFor: a hand
+        /// now, a welder, not a medic held for an urgent patient, the seal cells' qualifications and blocks;
+        /// FireFighting.CanJoin: fire-fighting in the profile, knows of it, may fight it, not held back by a full team).
+        /// </summary>
         internal static List<Character> FreeFor(IncidentKind kind, Hull hull)
         {
             free.Clear();
             var need = NeedFor(kind, hull);
             foreach (var bot in Roster.Bots)
             {
-                if (bot != null && !bot.Removed && Roster.WhyNot(bot, need) == null) { free.Add(bot); }
+                if (bot == null || bot.Removed || Roster.WhyNot(bot, need) != null) { continue; }
+                if (Leases.Of(bot) is BoardLease held && held.Class <= WorkClass.Ship) { continue; }
+                if (kind == IncidentKind.Fire ? !FireFighting.CanJoin(bot, hull) : !Dispatch.CanSealFor(bot, hull)) { continue; }
+                free.Add(bot);
             }
             return free;
         }
 
         /// <summary>
-        /// §9: once per run (one try), while the incident is unstaffed with no declared reason and nobody is free for it (or
+        /// §9: once per run (until the radio delivers it), while the incident is unstaffed with no declared reason and nobody is free for it (or
         /// <paramref name="blocker"/> says why nobody can: no welding fuel), the nearest bot that knows of it says so on the
         /// radio with its event key ("breach:&lt;hull&gt;", "fire:&lt;hull&gt;"), so one bot says it.
         /// </summary>
@@ -142,10 +152,11 @@ namespace CrewWorkPriorities
                 ? Lines.Get("incident.fire.nobody", "[room]著火了，現在沒人能去滅（[why]）！", ("room", room), ("why", why))
                 : Lines.Get("incident.breach.nobody", "[room]破了洞，現在沒人能去補（[why]）！", ("room", room), ("why", why));
             var stake = kind == IncidentKind.Fire && PeopleNear(hull) ? Speech.LifeWarning : ShipWarning;
-            // One try per run: a line the radio's limits drop in a crisis (D7) is not tried again every second.
-            IncidentBook.MarkSaid(kind, key);
+            // 2.22.4 review (experience-3): said once the radio delivered it; a line the crisis caps (D7) dropped is tried again
+            // next second (the board's own "nobody can get away" line speaks meanwhile, IncidentBook.VoicesFor).
             if (Speech.Say(speaker, Talk.Help, Topic.Damage, text, $"cwpincident{(int)kind}.{key}", IncidentBook.SpeechKey(kind, key), stake, LineCooldown))
             {
+                IncidentBook.MarkSaid(kind, key);
                 Journal.Note(IncidentBookTag, $"{(kind == IncidentKind.Fire ? IncidentMachine.FireName : IncidentMachine.BreachName)} {room}：{speaker.Name} 喊沒人能去（{why}）", true);
             }
         }

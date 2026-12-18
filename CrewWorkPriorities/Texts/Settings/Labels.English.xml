@@ -92,6 +92,8 @@
   <cwp.setting.damagefixes.teamleased.desc>A fire team and the dispatch count only members whose claim was granted.</cwp.setting.damagefixes.teamleased.desc>
   <cwp.setting.damagefixes.openoffers>Unstaffed damage on the backlog</cwp.setting.damagefixes.openoffers>
   <cwp.setting.damagefixes.openoffers.desc>Damage nobody was sent to is listed as open on the backlog.</cwp.setting.damagefixes.openoffers.desc>
+  <cwp.setting.damagefixes.leakmemory>Leak give-ups kept in the failure memory</cwp.setting.damagefixes.leakmemory>
+  <cwp.setting.damagefixes.leakmemory.desc>A bot that gave up twice on the same leak leaves it for 180 s, kept in the board's failure memory (its seal jobs wait too; the line 失敗記憶 counts it). Off: the 2.22.3 table of its own (the failure memory doesn't see it).</cwp.setting.damagefixes.leakmemory.desc>
   <cwp.setting.gearfixes.combatgear>Gear up for combat</cwp.setting.gearfixes.combatgear>
   <cwp.setting.gearfixes.combatgear.desc>When boarded or a hostile crew closes in, the fighters put on the best armour and helmet nearby.</cwp.setting.gearfixes.combatgear.desc>
   <cwp.setting.gearfixes.approach>Gear up as an enemy sub closes</cwp.setting.gearfixes.approach>
@@ -199,8 +201,8 @@
   <cwp.setting.machinefixes.botmachine.desc>Whether a bot is down, on an order, unfit or escaping comes from its state machine (only ever stricter). Off: the older checks.</cwp.setting.machinefixes.botmachine.desc>
   <cwp.setting.machinefixes.leasemachine>Job state checks</cwp.setting.machinefixes.leasemachine>
   <cwp.setting.machinefixes.leasemachine.desc>Every change of a job's state is checked against its allowed steps. Off: written without checks.</cwp.setting.machinefixes.leasemachine.desc>
-  <cwp.setting.machinefixes.mirrors>Escort and warden mirrors</cwp.setting.machinefixes.mirrors>
-  <cwp.setting.machinefixes.mirrors.desc>The escort's and the reactor warden's phases are tracked as state machines (read only). Off: not tracked.</cwp.setting.machinefixes.mirrors.desc>
+  <cwp.setting.machinefixes.mirrors>Escort and warden mirrors (not used in 2.22.4)</cwp.setting.machinefixes.mirrors>
+  <cwp.setting.machinefixes.mirrors.desc>Reserved: not built in 2.22.4, so this switch has no effect yet. Planned: the escort's and the reactor warden's phases tracked as state machines (read only).</cwp.setting.machinefixes.mirrors.desc>
   <cwp.setting.machinefixes.orderask>Ask before leaving an order</cwp.setting.machinefixes.orderask>
   <cwp.setting.machinefixes.orderask.desc>A bot on a player's order that is the only one free for a life or ship job asks that player. It never changes the order.</cwp.setting.machinefixes.orderask.desc>
   <cwp.setting.machinefixes.shipmode>Ship mode</cwp.setting.machinefixes.shipmode>
@@ -237,7 +239,7 @@
   <cwp.setting.runtimefixes.logfile>Log file</cwp.setting.runtimefixes.logfile>
   <cwp.setting.runtimefixes.logfile.desc>Every CWP line goes to the log folder in ModConfigs (last 10 files).</cwp.setting.runtimefixes.logfile.desc>
   <cwp.setting.runtimefixes.patchclock>Time every patch (diagnostic)</cwp.setting.runtimefixes.patchclock>
-  <cwp.setting.runtimefixes.patchclock.desc>Every CWP patch is timed without sampling for the round. For debugging; costs a little time.</cwp.setting.runtimefixes.patchclock.desc>
+  <cwp.setting.runtimefixes.patchclock.desc>From the next round, every CWP patch is timed without sampling for the whole round. For debugging; costs a little time.</cwp.setting.runtimefixes.patchclock.desc>
   <cwp.setting.runtimefixes.phasebudget>Phase budget (ms)</cwp.setting.runtimefixes.phasebudget>
   <cwp.setting.runtimefixes.slicedms>Spread job time per frame (ms)</cwp.setting.runtimefixes.slicedms>
   <cwp.setting.runtimefixes.slicer>Spread work over frames</cwp.setting.runtimefixes.slicer>

@@ -1,10 +1,12 @@
 // contract 2.22.0 (base commit). Owner after fan-out: P2 ledger (more buckets are appended to ScanBucket; readers are moved
 // to it one feature at a time, each proven with inspect compare). The read API (Of, At, Scanned) is frozen.
 // 2.22.4 K1 (SPEC-2.22.4 §3.6 phase 0, task 5; <RuntimeFixes slicer>): double-buffered. While the frame driver runs, the walk
-// is a spread job over a copy of the item list (an item removed between frames shifts nothing), filling the back buffer; phase
-// 0 (物品快照) swaps it in and starts the next pass. Readers always read the front buffer, a complete walk at most ~2 s old
-// (a pass longer than 2 s is counted stale; a front older than 10 s is refreshed at once). Slicer off or driver not running:
-// the 2.22.3 lazy walk (the first read in a new second walks now), through the same buffers.
+// is a spread job over a copy of the item list (an item removed between frames shifts nothing), filling the back buffer, which
+// is swapped in as soon as the pass ends (2.22.4 review runtime-1: not at the next phase 0, which made it 1-2 s old; the spread
+// jobs run in the think hook, never inside a reader's loop); phase 0 (物品快照) starts the next pass. Readers always read the
+// front buffer, a complete walk about 1 s old at most plus the pass (a pass longer than 2 s is counted stale; a front older
+// than 10 s is refreshed at once). Slicer off or driver not running: the 2.22.3 lazy walk (the first read in a new second
+// walks now), through the same buffers.
 using Barotrauma;
 using Barotrauma.Items.Components;
 using System;
@@ -81,8 +83,6 @@ namespace CrewWorkPriorities
         private static Buffer front = new Buffer();
         /// <summary>What the next walk fills.</summary>
         private static Buffer back = new Buffer();
-        /// <summary>The back buffer holds a complete sliced walk waiting for phase 0.</summary>
-        private static bool backReady;
 
         /// <summary>A rescan is due after this many game seconds.</summary>
         private const double Interval = 1.0;
@@ -119,7 +119,6 @@ namespace CrewWorkPriorities
         internal static void Refresh(double now)
         {
             Spread.Drop(JobName);
-            backReady = false;
             var b = back;
             Begin(b, now);
             Walk(b, 0, b.Count);
@@ -128,21 +127,19 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Phase 0 (物品快照, the frame driver): a complete sliced walk becomes the front, and the next pass starts when none
-        /// runs. Nothing with the slicer off (the reads walk lazily).
+        /// Phase 0 (物品快照, the frame driver): the next pass starts when none runs (its walk becomes the front when it ends).
+        /// Nothing with the slicer off (the reads walk lazily).
         /// </summary>
         internal static void Swap()
         {
             if (!Sliced) { return; }
-            if (backReady)
-            {
-                backReady = false;
-                SwapIn();
-            }
             if (!Spread.Running(JobName)) { Spread.Add(JobName, Pass, 0f, PassFresh); }
         }
 
-        /// <summary>The sliced walk: the copy, then <see cref="Slice"/> items per step, the back buffer complete at the end.</summary>
+        /// <summary>
+        /// The sliced walk: the copy, then <see cref="Slice"/> items per step; at the end the back buffer becomes the front at
+        /// once (from the think hook, between two frames' readers).
+        /// </summary>
         private static IEnumerator Pass()
         {
             var b = back;
@@ -153,7 +150,7 @@ namespace CrewWorkPriorities
                 yield return null;
             }
             b.Scanned = b.Count;
-            backReady = true;
+            SwapIn();
         }
 
         /// <summary>Starts a walk into <paramref name="b"/>: its lists emptied, the item list copied.</summary>
@@ -224,7 +221,6 @@ namespace CrewWorkPriorities
         internal static void Reset()
         {
             Spread.Drop(JobName);
-            backReady = false;
             // Version keeps counting (never reused across rounds: a copy of last round's walk never looks current).
             foreach (var b in new[] { front, back })
             {

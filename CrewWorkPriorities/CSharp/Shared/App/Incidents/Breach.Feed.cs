@@ -17,6 +17,11 @@ namespace CrewWorkPriorities
         private const float RecoveredWater = 5f;
         /// <summary>Pixels from a known outer gap within which a leased welder outside counts as on site (about 3 m).</summary>
         private const float OutsideReach = 300f;
+        /// <summary>
+        /// 2.22.4 review (incidents-5): seconds an assigned or working breach keeps its hand after its seal lease ended (a
+        /// seal lease is one gap: the next gap's lease is granted by the board's solve, a phase after the book reads).
+        /// </summary>
+        private const double LeaseGrace = 2.0;
 
         /// <summary>This second's hulls with a known open outer gap: the first such gap, how many, the soonest pool clock.</summary>
         private static readonly Dictionary<int, (Gap First, int Count, float Soonest)> known = new Dictionary<int, (Gap, int, float)>();
@@ -26,6 +31,12 @@ namespace CrewWorkPriorities
         private static readonly List<int> keys = new List<int>();
         /// <summary>Scratch: the live breach runs.</summary>
         private static readonly List<(int Key, IncidentState State)> live = new List<(int, IncidentState)>();
+        /// <summary>Game seconds each hull last had a seal lease on it (the lease gap between two gaps of one hull).</summary>
+        private static readonly Dictionary<int, double> leasedAt = new Dictionary<int, double>();
+        /// <summary>This second's hulls whose run had a hand (a lease, or one within the grace) at the read (the live check).</summary>
+        private static readonly HashSet<int> handAtRead = new HashSet<int>();
+        /// <summary>This second's hulls whose run retired at the read (a new run begins at the next read: the live check).</summary>
+        private static readonly HashSet<int> retiredAtRead = new HashSet<int>();
 
         /// <summary>The hull being observed (set only around one ObserveHazard call), for the book's reason callbacks.</summary>
         private static int observing;
@@ -41,6 +52,12 @@ namespace CrewWorkPriorities
         /// <summary>The hull had a known open outer gap at the feed's last read (the live check compares with it, so a gap of this very second is not a failure).</summary>
         internal static bool KnownAtRead(int hullId) => known.ContainsKey(hullId);
 
+        /// <summary>2.22.4 review (incidents-10): the hull's run had a hand at the feed's last read (a lease then, or within the lease gap's grace).</summary>
+        internal static bool HandAtRead(int hullId) => handAtRead.Contains(hullId);
+
+        /// <summary>2.22.4 review (incidents-10): the hull's run retired at the feed's last read (its next run begins at the next read).</summary>
+        internal static bool RetiredAtRead(int hullId) => retiredAtRead.Contains(hullId);
+
         /// <summary>Round start: forgets this second's reads.</summary>
         internal static void Reset()
         {
@@ -48,6 +65,9 @@ namespace CrewWorkPriorities
             open.Clear();
             keys.Clear();
             live.Clear();
+            leasedAt.Clear();
+            handAtRead.Clear();
+            retiredAtRead.Clear();
             observingLease = null;
         }
 
@@ -89,6 +109,8 @@ namespace CrewWorkPriorities
             known.Clear();
             open.Clear();
             keys.Clear();
+            handAtRead.Clear();
+            retiredAtRead.Clear();
             foreach (var g in Gap.GapList)
             {
                 if (g == null || g.Removed || g.Open <= 0f || g.IsRoomToRoom || g.ConnectedDoor != null || g.ConnectedWall == null) { continue; }
@@ -111,8 +133,14 @@ namespace CrewWorkPriorities
         {
             bool present = known.TryGetValue(hull.ID, out var k);
             var lease = IncidentBook.LeaseOn(IncidentKind.Breach, hull);
-            bool assigned = lease != null;
-            bool onSite = assigned && OnSite(lease, hull, present ? k.First : null);
+            if (lease != null) { leasedAt[hull.ID] = now; }
+            // A hull with more gaps: the welder's lease on the gap just sealed ended before the board granted the next one.
+            var state = IncidentBook.State(IncidentKind.Breach, hull.ID);
+            bool between = lease == null && present && (state == IncidentState.Assigned || state == IncidentState.Working)
+                && leasedAt.TryGetValue(hull.ID, out double last) && now - last <= LeaseGrace;
+            bool assigned = lease != null || between;
+            bool onSite = lease != null ? OnSite(lease, hull, present ? k.First : null) : between && state == IncidentState.Working;
+            if (assigned) { handAtRead.Add(hull.ID); }
             bool contained = !open.Contains(hull.ID);
             bool recovered = Awareness.Seen(hull) && Awareness.Water(hull) < RecoveredWater;
             string deferred = assigned || !present ? null : HazardIncidents.BreachDeferred(hull, k.Soonest);
@@ -121,6 +149,11 @@ namespace CrewWorkPriorities
             observed = new HazardSignals(present, assigned, onSite, contained, recovered, deferred);
             IncidentBook.ObserveHazard(IncidentKind.Breach, hull.ID, Awareness.RoomName(hull), observed, now, WhyNow, BeginsNow);
             observingLease = null;
+            if (IncidentBook.State(IncidentKind.Breach, hull.ID) == IncidentState.Retired)
+            {
+                retiredAtRead.Add(hull.ID);
+                leasedAt.Remove(hull.ID);
+            }
         }
 
         /// <summary>

@@ -116,13 +116,22 @@ namespace CrewWorkPriorities
         /// </summary>
         public void Retire(params string[] names)
         {
-            foreach (var name in names)
-            {
-                retiredKeys.Add(Tag.ToLowerInvariant() + "." + name.ToLowerInvariant());
-                if (!read.Add(name)) { continue; }
-                if (Element?.Attribute(name) == null || !retiredSaid.Add(Tag + "." + name)) { continue; }
-                Warnings.Add($"<{Tag} {name}> 已移除，不再讀取（可以從設定檔刪掉）" + (UserSettings.FromUser(Tag, name) ? Config.UserTag : ""));
-            }
+            foreach (var name in names) { RetireOne(name, null); }
+        }
+
+        /// <summary>
+        /// 2.22.4 review (spec-10): retires one attribute with its own warning text (SPEC-2.22.4 §8: "設定 Dispatch.enabled
+        /// 已退休（2.17.1 據點路徑已刪除）"); otherwise as <see cref="Retire(string[])"/>.
+        /// </summary>
+        public void RetireWith(string name, string message) => RetireOne(name, message);
+
+        /// <summary>Marks one attribute retired; one warning per server start when the file still sets it.</summary>
+        private void RetireOne(string name, string message)
+        {
+            retiredKeys.Add(Tag.ToLowerInvariant() + "." + name.ToLowerInvariant());
+            if (!read.Add(name)) { return; }
+            if (Element?.Attribute(name) == null || !retiredSaid.Add(Tag + "." + name)) { return; }
+            Warnings.Add((message ?? $"<{Tag} {name}> 已移除，不再讀取（可以從設定檔刪掉）") + (UserSettings.FromUser(Tag, name) ? Config.UserTag : ""));
         }
 
         /// <summary>Every retired attribute the sections declared at their last read ("tag.name", lower case).</summary>

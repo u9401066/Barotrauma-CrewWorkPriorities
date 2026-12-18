@@ -11,8 +11,8 @@ namespace CrewWorkPriorities
     /// <summary>
     /// Damage control after a disaster (reactor destroyed, hull breached, flooding): revive the downed first, then
     /// whatever is lost soonest by its clock (a pool of dry rooms filling, the sub's buoyancy, power, a meltdown, air;
-    /// <see cref="Dispatch"/> gives out the jobs); with the dispatch off, 2.17.1's order: seal a dry base, restore power
-    /// and life support, then reclaim the sub room by room outward from the base.
+    /// <see cref="Dispatch"/> gives out the jobs). 2.17.1's base-first order (seal a dry base, then reclaim outward) was
+    /// deleted in 2.22.4 (D1); the rooms' rings from the base remain only as the A5/A6 distance weight (P1).
     /// </summary>
     internal static partial class DamageControl
     {
@@ -140,8 +140,6 @@ namespace CrewWorkPriorities
         /// <summary>Water volume, time and smoothed net inflow (volume/s) per room, while damage control is on.</summary>
         private static readonly Dictionary<Hull, (float Water, double Time, float Rate)> inflow = new Dictionary<Hull, (float, double, float)>();
         public static IReadOnlyCollection<Item> EmergencyItems => emergency;
-        public static IEnumerable<Hull> BaseHulls => rings.Where(p => p.Value == 0).Select(p => p.Key);
-        public static IEnumerable<Hull> NextHulls => rings.Where(p => p.Value == 1).Select(p => p.Key);
 
         public static void Reset()
         {

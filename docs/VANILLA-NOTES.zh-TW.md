@@ -489,6 +489,22 @@
   耐久度大於 0、`CanTransfer`），所以往電源路上第一個壞掉的接線盒只能沿電線走（`Connection.Recipients`）才找得到。繼電器的輸出永遠把自己
   當電源；電池的輸出只在有電時才算電源。過載看 `GridInfo.Load` 和 `GridInfo.Power`。
 
+## 畫格、製造機、滅火和破洞（2.22.4）
+
+讀自 v1.15.40.0 的官方原始碼、反編譯的 1.15.40.0 伺服器和 LuaCs 1.0.125（見 `docs/REFERENCES.md` R36–R47）；都還沒在遊戲裡看過。
+
+- **伺服器每一格呼叫一次 `think`，在那一格的 bot 之後。** 專用伺服器的迴圈把 `Timing.TotalTime` 加 1/60 秒、更新畫面（bot 的 AI），
+  再呼叫 `CoroutineManager.Update`，LuaCs 在它的後置補丁裡發出 `think`。回合是在協程（`GameServer.StartGame`）裡開始的，LuaCs 的
+  roundStart 之前會先讓出，所以重設之前就有畫格；畫格驅動要等重設才開始。
+- **bot 每秒重新排序一次工作，彼此錯開。** `HumanAIController.SortTimer` 從 `Rand.Range(0, 1)` 開始，每次 `SortObjectives()` 後設回 1 秒。
+  CWP 每秒一輪的節奏照這個速度。
+- **做好的東西不會馬上出現在物品清單裡。** `Fabricator` 用 `Entity.Spawner.AddItemToSpawnQueue(...)` 排進生成佇列，然後呼叫
+  `CancelFabricating()`，所以 `fabricatedItem` 變成 null 時東西還不存在。前後比較數量要直接數，也要容許生成佇列（CWP 醫護做裝置時直接數）。
+- **滅火器在房間外就能噴。** `AIObjectiveExtinguishFire.Act` 在火在 `extinguisher.Range` 內、bot `CanSeeTarget(targetHull)` 時就噴；
+  它的 `AIObjectiveGoTo` 在 `Range * 0.8` 停下，常常停在門口或隔壁房間。CWP 把在著火的房間、或和它有通道相連的房間裡的滅火隊員算到場。
+- **焊好的破洞會從通道清單消失。** `Structure.SetDamage` 低於漏水門檻時把那一段的通道設成 Open 0 並 `Remove()`，所以補好的洞不在
+  `Gap.GapList` 裡，不只是關上。補洞租約一個通道一份；同一間有好幾個洞時，焊工會一份接一份拿。
+
 ## 伺服器
 
 - **沒有玩家存活，也沒有人能重生時，回合會在 120 秒後結束。** 沒有人連線的伺服器也一樣。測試通道會阻止這種情況。

@@ -25,7 +25,7 @@ namespace CrewWorkPriorities
             public static void Load(SectionReader r)
             {
                 // 2.22.4 C0 (D1, SPEC-2.22.4 §8): the 2.17.1 base-first path is gone; the key is ignored with one warning.
-                r.Retire("enabled");
+                r.RetireWith("enabled", "設定 Dispatch.enabled 已退休（2.17.1 據點路徑已刪除，可以從設定檔刪掉）");
                 ReactorHands = r.Int("reactorhands", 1, 1, 3);
                 PumpHands = r.Int("pumphands", 1, 0, 2);
                 Margin = r.Float("margin", 10f, 0f, 60f);

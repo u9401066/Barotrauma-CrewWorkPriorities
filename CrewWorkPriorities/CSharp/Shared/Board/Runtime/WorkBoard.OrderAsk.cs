@@ -14,6 +14,8 @@ namespace CrewWorkPriorities
     {
         /// <summary>A task is asked about at most this often (seconds), whoever asks.</summary>
         private const double OrderAskRepeat = 60;
+        /// <summary>A task whose ask is waiting to be said (or was dropped) is not asked again for this long (seconds).</summary>
+        private const double OrderAskPending = 5;
 
         /// <summary>The (bot, task) pairs already asked this round.</summary>
         private static readonly HashSet<(int, WorkKey)> orderAsked = new HashSet<(int, WorkKey)>();
@@ -51,19 +53,26 @@ namespace CrewWorkPriorities
                 }
             }
             if (asker == null) { return; }
-            orderAsked.Add((asker.ID, key));
-            orderAskedAt[key] = now;
-            OrderAsks++;
+            // 2.22.4 review (experience-6): asked, counted and journalled only when the line was really said (the D7 caps or
+            // the out-of-place gate may drop it); until then the task waits a few seconds, then may be asked again.
+            orderAskedAt[key] = now - OrderAskRepeat + OrderAskPending;
             string room = HullChart.RoomName(Leases.HullOf(offer.SiteHull));
             string what = Lines.Get("board.kind." + WorkKinds.Id(key.Kind), WorkKinds.Label(key.Kind));
             string text = Lines.Get("bot.ordered.needed", "[player]，[room]的[what]需要人，只有我走得開，但我還在照你的命令做。要我去嗎？",
                 ("player", player.DisplayName), ("room", room), ("what", what));
             var stake = StakeOf(offer);
             string eventKey = $"orderask:{key}";
-            Journal.Note(Journal.Hands, $"{asker.Name} 問 {player.Name}：{offer.Label} 只有他走得開，但他在照玩家命令（只問，不改命令）");
+            string label = offer.Label;
             var speaker = asker;
             var to = player;
-            Defer(speaker, () => Speech.SayTo(speaker, to, Talk.Help, Topic.Board, text, "cwporderask", eventKey, stake, (float)OrderAskRepeat));
+            Defer(speaker, () =>
+            {
+                if (!Speech.SayTo(speaker, to, Talk.Help, Topic.Board, text, "cwporderask", eventKey, stake, (float)OrderAskRepeat)) { return; }
+                orderAsked.Add((speaker.ID, key));
+                orderAskedAt[key] = Timing.TotalTime;
+                OrderAsks++;
+                Journal.Note(Journal.Hands, $"{speaker.Name} 問 {to.Name}：{label} 只有他走得開，但他在照玩家命令（只問，不改命令）");
+            });
         }
 
         /// <summary>The player who gave the bot one of its current orders (alive, on our team; null: none, or not a player's).</summary>

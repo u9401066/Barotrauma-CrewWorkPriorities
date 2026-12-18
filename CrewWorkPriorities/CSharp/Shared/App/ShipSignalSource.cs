@@ -2,9 +2,16 @@
 // Lint R29: the old ship flags (WorldState.InCombat, WorldState.Boarded, DamageControl.Active, FireFighting.Active) are read
 // for the ship mode here and nowhere new.
 // 2.22.4 K2: the reads (§3.3). APPROX: "a monster in sonar range" is the gunnery's battle alarm (Gunnery.AlarmOn: a fight, a
-// boss, or a fresh lead the watch turns to); a fire or breach is open when its incident is (K3) or, whatever the incidents
-// say, when the 2.22.3 flags say so (FireFighting.Active, DamageControl.Breaches), so the mode is never calmer than them.
+// boss, or a fresh lead the watch turns to); a known fire or breach is a threat when its incident is open (K3) or, whatever
+// the incidents say, when the 2.22.3 flags say so (FireFighting.Active, DamageControl.Breaches), so the mode is never calmer
+// than them. 2.22.4 review (machines-1/-3, experience-4/-7): what the readers act on is narrower than the threat: FireOpen is
+// a fire aboard the sub only (2.22.3's FireFighting.Active meaning: a fire in our joined station never takes the station's
+// hands), BreachOpen only a breach incident with no declared reason (a ballast hole left to vanilla, no welding fuel, a
+// player welding it: Deferred), so a deferred hole neither stops the station work nor the after-battle restock.
 // 2.22.3 has no whole-ship abandon call (evacuation is per bot, SuitRun.Evac): Abandon is fed false and its edge stays.
+using System;
+using System.Collections.Generic;
+
 namespace CrewWorkPriorities
 {
     /// <summary>The ship mode's signals (2.22.4 §3.1), read from the features once a second (App: it may read every layer).</summary>
@@ -23,6 +30,9 @@ namespace CrewWorkPriorities
         /// <summary>A fire or breach incident not yet contained.</summary>
         private static readonly IncidentState[] HazardOpen = { IncidentState.Detected, IncidentState.Unstaffed, IncidentState.Assigned, IncidentState.Working };
 
+        /// <summary>Scratch: the live runs of one hazard kind (reused, no allocation per second).</summary>
+        private static readonly List<(int Key, IncidentState State)> runs = new List<(int, IncidentState)>();
+
         /// <summary>Game seconds the combat sources (InCombat, Boarded, an enemy vessel Assigned/Working) last held (the live check's Combat test).</summary>
         internal static double EngagedSeenAt { get; private set; } = double.NegativeInfinity;
 
@@ -37,13 +47,16 @@ namespace CrewWorkPriorities
             bool enemyEngaged = IncidentBook.Any(IncidentKind.EnemyVessel, EnemyEngaged);
             bool enemyFighting = enemySeen || enemyEngaged;
             bool enemyOpen = IncidentBook.Any(IncidentKind.EnemyVessel, EnemyOpen);
-            bool fire = IncidentBook.Any(IncidentKind.Fire, HazardOpen) || FireFighting.Active;
-            bool breach = IncidentBook.Any(IncidentKind.Breach, HazardOpen) || DamageControl.Breaches > 0;
+            // The threat: any known fire at home or breach (incident or flag); what needs hands: a sub fire, an undeferred breach.
+            bool fireKnown = IncidentBook.Any(IncidentKind.Fire, HazardOpen) || FireFighting.Active;
+            bool breachKnown = IncidentBook.Any(IncidentKind.Breach, HazardOpen) || DamageControl.Breaches > 0;
+            bool fire = FireFighting.Active || SubFireOpen();
+            bool breach = BreachUndeferred();
             bool sinking = SealGuard.SinkingNow;
             bool flooding = DamageControl.Level >= 2 || sinking;
             bool engaged = combat || boarded || enemyEngaged;
             bool alarm = Gunnery.AlarmOn;
-            bool threat = alarm || enemySeen || fire || breach;
+            bool threat = alarm || enemySeen || fireKnown || breachKnown;
             bool docked = WorldState.Docked && (WorldState.AtOutpost || WorldState.AtHome);
             bool deadLetter = WorkBoard.DeadLetterOpen();
             bool recall = HomeScope.Recall;
@@ -54,10 +67,36 @@ namespace CrewWorkPriorities
             bool oldQuiet = IncidentBook.Calm();
             string why = flooding ? (sinking ? "船在下沉" : "損管危機")
                 : engaged ? (boarded ? "敵人登艦" : combat ? "交戰中" : "敵船交戰中")
-                : threat ? (enemySeen ? "發現敵船" : fire ? "船上著火" : breach ? "船殼破洞" : "威脅接近")
+                : threat ? (enemySeen ? "發現敵船" : fire ? "船上著火" : fireKnown ? "基地著火" : breachKnown ? "船殼破洞" : "威脅接近")
                 : docked ? "靠港" : "";
             return new ShipSignals(docked, threat, engaged, flooding, false, deadLetter, enemyOpen, fire, breach, recall, enemyFighting)
                 .WithOld(oldCrisis, oldHands, oldQuiet, why);
+        }
+
+        /// <summary>A fire incident is open (Detected..Working) in a room of one of our subs (not the joined station).</summary>
+        private static bool SubFireOpen()
+        {
+            runs.Clear();
+            IncidentBook.Of(IncidentKind.Fire, runs);
+            foreach (var (key, state) in runs)
+            {
+                if (Array.IndexOf(HazardOpen, state) < 0) { continue; }
+                var hull = Leases.HullOf(key);
+                if (hull != null && WorldState.IsCrewSub(hull.Submarine)) { return true; }
+            }
+            return false;
+        }
+
+        /// <summary>A breach incident is open (Detected..Working) with no declared reason nobody is sent (IncidentBook.Deferred).</summary>
+        private static bool BreachUndeferred()
+        {
+            runs.Clear();
+            IncidentBook.Of(IncidentKind.Breach, runs);
+            foreach (var (key, state) in runs)
+            {
+                if (Array.IndexOf(HazardOpen, state) >= 0 && IncidentBook.Deferred(IncidentKind.Breach, key) == null) { return true; }
+            }
+            return false;
         }
     }
 }

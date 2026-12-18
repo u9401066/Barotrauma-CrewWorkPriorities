@@ -21,6 +21,20 @@ namespace CrewWorkPriorities
 
         /// <summary>Game seconds of the last tick.</summary>
         private static double lastTick = double.NegativeInfinity;
+        /// <summary>The monitors run at every tick (cheap, and a down or a clock must be sampled each second).</summary>
+        private static readonly Action<double> readCrew = ReadCrew, watchClocks = WatchClocks, watchLosses = WatchLosses;
+        /// <summary>
+        /// 2.22.4 review (runtime-3, spec-6; §3.6 phase 7 "one monitor per cycle round-robin"): the monitors taken in turn, one
+        /// per tick, so each runs every 5 s (APPROX A27). Their own clocks are game seconds, so a slower look only delays a line.
+        /// </summary>
+        private static readonly (string What, Action<double> Run)[] rotated =
+        {
+            ("命令", WatchOrders), ("重複", WatchDuplicates), ("近身協同", WatchCloseCombat), ("戰備換裝", WatchGear),
+            // 2.22.0: the invariant monitors (I1, I2, I5…; Outcomes.Invariants.cs).
+            ("不變式", WatchInvariants),
+        };
+        /// <summary>The next rotated monitor.</summary>
+        private static int turn;
         /// <summary>The monitors' perf part (they run inside WorldState's refresh, itself inside a feature's time).</summary>
         private static Perf.Slot perf;
 
@@ -57,10 +71,21 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Once a second, after the work board's tick (Wiring: WorldState.Refreshed): the crew's state, the clock watch (1e),
-        /// the losses and casualties, the orders and the duplicated work (1f), each in its own try (an audit never breaks a tick).
+        /// Once a second, after the work board's tick (Wiring: WorldState.Refreshed; phase 7 with the slicer): the crew's
+        /// state, the clock watch (1e, with the breach and fire I1) and the losses and casualties every time, then one of the
+        /// others in turn (orders, duplicated work, close combat, gear, the invariants), each in its own try (an audit never
+        /// breaks a tick). No allocation of its own.
         /// </summary>
-        public static void Tick()
+        public static void Tick() => Run(rotate: true);
+
+        /// <summary>
+        /// 2.22.4 review (runtime-3): what phase 7 still runs on a cycle it is deferred in (Phases.SetLight): the crew, the
+        /// clock watch and the losses, so a down and revive within 5 s is still counted and I1 is not late.
+        /// </summary>
+        internal static void Core() => Run(rotate: false);
+
+        /// <summary>The monitors of one tick: the three every-second ones, then (<paramref name="rotate"/>) the next in turn.</summary>
+        private static void Run(bool rotate)
         {
             if (!Audit.On || !Config.IsAuthority || Submarine.MainSub == null) { return; }
             double now = Timing.TotalTime;
@@ -70,20 +95,25 @@ namespace CrewWorkPriorities
             long started = Perf.Begin();
             try
             {
-                Guard("名單", () => ReadCrew(now));
-                Guard("時鐘", () => WatchClocks(now));
-                Guard("傷亡", () => WatchLosses(now));
-                Guard("命令", () => WatchOrders(now));
-                Guard("重複", () => WatchDuplicates(now));
-                Guard("近身協同", () => WatchCloseCombat(now));
-                Guard("戰備換裝", () => WatchGear(now));
-                // 2.22.0: the invariant monitors (I1, I2, I5; Outcomes.Invariants.cs).
-                Guard("不變式", () => WatchInvariants(now));
+                Guard("名單", readCrew, now);
+                Guard("時鐘", watchClocks, now);
+                Guard("傷亡", watchLosses, now);
+                if (!rotate) { return; }
+                var next = rotated[turn];
+                turn = (turn + 1) % rotated.Length;
+                Guard(next.What, next.Run, now);
             }
             finally { Perf.End(perf ??= Perf.Part("結果監看"), started); }
         }
 
         /// <summary>Runs one monitor; an exception is ModLog's ("結果監看：…"), the others still run.</summary>
+        private static void Guard(string what, Action<double> run, double now)
+        {
+            try { run(now); }
+            catch (Exception e) { ModLog.Error($"結果監看：{what}", e); }
+        }
+
+        /// <summary>Runs one round-start step; an exception is ModLog's ("結果監看：…"), the others still run.</summary>
         private static void Guard(string what, Action run)
         {
             try { run(); }
@@ -94,6 +124,7 @@ namespace CrewWorkPriorities
         private static void Reset()
         {
             lastTick = double.NegativeInfinity;
+            turn = 0;
             DevTest.ForgetLive();
             ResetCrew();
             ResetClocks();

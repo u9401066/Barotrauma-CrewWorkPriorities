@@ -154,12 +154,12 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Calm (§19.1): no enemy vessel detected (Unstaffed is "detected, nobody assigned": 2.22.2 review fix), assigned or in
-        /// a fight, and no Life or Ship dead letter open. True on the base (no incident, no dead letter). 2.22.4 (§5 K3 task
-        /// 3): over every kind, so an open breach or fire (Detected..Working) is not calm either; with
-        /// &lt;IncidentFixes breach fire&gt; off there are no such runs and it is the 2.22.3 answer.
+        /// a fight, and no Life or Ship dead letter open. True on the base (no incident, no dead letter). 2.22.4 review
+        /// (paths-1, machines-5): kept the 2.22.3 answer on purpose (the breach and fire incidents are not read here): it is
+        /// what &lt;MachineFixes shipmode="false"&gt; restores (the radio's crisis, the after-battle gates) and the "old" side of
+        /// the ship mode's shadow comparison. The ship mode reads the breach and fire incidents itself (ShipModeRules.Quiet).
         /// </summary>
-        public static bool Calm() =>
-            !Open(IncidentKind.EnemyVessel) && !Open(IncidentKind.Breach) && !Open(IncidentKind.Fire) && !WorkBoard.DeadLetterOpen();
+        public static bool Calm() => !Open(IncidentKind.EnemyVessel) && !WorkBoard.DeadLetterOpen();
 
         /// <summary>2.22.4: some incident of this kind is open (Detected, Unstaffed, Assigned or Working); no allocation.</summary>
         public static bool Open(IncidentKind kind) => Any(kind, OpenStates);
@@ -188,8 +188,8 @@ namespace CrewWorkPriorities
         /// </summary>
         private static Tracked<IncidentState, IncidentEvent> MachineOf(IncidentKind kind) => kind switch
         {
-            IncidentKind.Breach => breach ??= new Tracked<IncidentState, IncidentEvent>(IncidentMachine.Breach(), "事故") { KeyLines = true, Check = BreachCheck },
-            IncidentKind.Fire => fire ??= new Tracked<IncidentState, IncidentEvent>(IncidentMachine.Fire(), "事故") { KeyLines = true, Check = FireCheck },
+            IncidentKind.Breach => breach ??= new Tracked<IncidentState, IncidentEvent>(IncidentMachine.Breach(), "事故") { KeyLines = true, KeyStep = HazardKeyStep, Check = BreachCheck, Excused = BreachExcused },
+            IncidentKind.Fire => fire ??= new Tracked<IncidentState, IncidentEvent>(IncidentMachine.Fire(), "事故") { KeyLines = true, KeyStep = HazardKeyStep, Check = FireCheck, Excused = FireExcused },
             _ => enemy ??= new Tracked<IncidentState, IncidentEvent>(IncidentMachine.EnemyVessel(Fixes.SalvageTime.Value), "事故") { KeyLines = true },
         };
 

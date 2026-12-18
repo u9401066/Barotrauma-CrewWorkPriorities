@@ -1,3 +1,4 @@
+// Once a second, as vanilla's own bots re-sort their objectives (HumanAIController SortTimer = 1 s; idea only, Ref R47).
 using Barotrauma;
 using Microsoft.Xna.Framework;
 using System;

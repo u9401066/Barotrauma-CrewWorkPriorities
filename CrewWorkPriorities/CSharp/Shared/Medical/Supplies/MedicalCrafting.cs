@@ -149,7 +149,7 @@ namespace CrewWorkPriorities
         private static bool AfterBattle() =>
             Fixes.PostBattleCare.On && IncidentBook.Any(IncidentKind.EnemyVessel, IncidentState.Contained, IncidentState.Recovered, IncidentState.Closed) &&
             // 2.22.4 K2 (§3.3, <MachineFixes shipmode>): the ship mode's Quiet while it is live (no enemy vessel fighting, no
-            // fire, breach or dead letter, not flooding), else IncidentBook.Calm as in 2.22.3.
+            // sub fire, undeferred breach or dead letter, not flooding), else IncidentBook.Calm as in 2.22.3.
             (ShipMode.Live ? ShipMode.Quiet : IncidentBook.Calm());
 
         public static void Update()
@@ -232,14 +232,16 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// A device's started batch that is done: a made one counts toward <see cref="MayStart"/>, a cancelled one is
-        /// tried again soon (a consumable isn't followed: being used meanwhile, its count says nothing).
+        /// tried again soon (a consumable isn't followed: being used meanwhile, its count says nothing). 2.22.4 review
+        /// (runtime-1): before and after are counted live (MedicalKnowledge.CountAboardDirect, as SettleIngredient's CountOurs),
+        /// not from the item snapshot, which may not have the device the fabricator just made yet.
         /// </summary>
         private static void SettleBatches(double now)
         {
             foreach (var (item, b) in pending.ToList())
             {
                 bool making = !b.Fab.Item.Removed && b.Fab.fabricatedItem == b.Recipe;
-                if (Made(making, b.Before, MedicalKnowledge.CountAboard(item)) is not bool done) { continue; }
+                if (Made(making, b.Before, MedicalKnowledge.CountAboardDirect(item)) is not bool done) { continue; }
                 pending.Remove(item);
                 if (done)
                 {

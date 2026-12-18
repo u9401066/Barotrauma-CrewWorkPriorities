@@ -2,7 +2,7 @@
 # here. Integrator-owned (ADDENDUM §15.0): a package only lowers counts; the integrator lowers the baselines at each merge.
 # Baselines counted at C0 (dev-2.22, from f22a1b0 + C0). Format: <rule> <baseline>  # what is counted (target)
 R14 99    # .OnOurTeam() and IsFriendly( outside Sides.cs and OurTeam.cs (2.22.2 merge: K3 146 -> 99)
-R17 203   # Item.ItemList outside Crew/Ledger (2.22.2 merge: K1 snapshot, K3; 220 -> 204; 2.22.4 merge: K1 Empties survey -> 203)
+R17 202   # Item.ItemList outside Crew/Ledger (2.22.2 merge: K1 snapshot, K3; 220 -> 204; 2.22.4 merge: K1 Empties survey -> 203; review: weld tools -> 202)
 R18 1     # WorldState.Refresh() inside a patch method (no new ones)
 R19 12    # allocations and lambdas in the hot paths of tools/hotpaths.txt (2.22.2 merge: K3, K4; 35 -> 12)
 R20 127   # raw module timers (new code uses Cadence.Due) (2.22.2 merge: K3 135 -> 128; 2.22.4 merge: K4 -> 127)

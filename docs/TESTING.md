@@ -23,6 +23,8 @@ round (the journal, the live leases, the objectives the bots hold). A check that
 | `digest.py --selftest` (2.21.3) | The log digest no longer reproducing the known numbers of its samples (a de-identified cut of a real 2.20.7 log, and the 2.21.3 line formats) |
 | Settings key list (2.22.3: `inspect.ps1 settings`, `settings_labels.py`) | A setting without its label in one of the three languages, or a label for no setting |
 | Greps (2.22.3, A8) | Settings written outside the allowed files, or the pressure-door job source used outside `DamageControl/Pressure` |
+| Machine checker (2.22.4, `MACHINES specs=7 … problems=0`) | A state machine spec breaking rules 1-8: an unreachable state, a state with no way out, a non-Held state with no timeout or horizon, two Ground states, a (state, event) pair neither an edge nor an explicit ignore, a preempting event that can't leave a dwelled state (`inspect.ps1 machines` prints the tables) |
+| Doc grep (2.22.4, A10: `GREPS A10 … missing=0`) | ARCHITECTURE (both languages) or the design doc not naming ShipMode, BotStates, the breach and fire incidents, FrameDriver and the phases |
 
 After a game update, first run `publicize.ps1`. While working, `inspect.ps1 check` is quicker (one build).
 
@@ -110,7 +112,10 @@ Since 2.22.4 the RESULT line also carries (each only when its part ran):
 - machines: `l3_looser` (the bot machine looser than the old checks: must be 0), `mach_bad`, `mach_inv`, `lease_bad`,
   `ship_diff`.
 - incidents: `inc_breach`, `inc_fire`, `inc_unexplained` (unstaffed with no stated reason while someone was free).
-- old damage paths: `oldpath=a/b/c/d/e/f/g/h` (the 損管舊路徑 round line: the evidence for D2).
+- old damage paths: `oldpath=a/b/c/d/e/f/g/h/i` (the 損管舊路徑 round line: the evidence for D2): a-d P1 seconds (Rank
+  raise, A3, A5/A6, A2 dispatch half; counted only while the actuator is not running), e the A2 seal-guard half (a safety,
+  still in use), f P2 jobs Dispatch gave itself, g actuator fallbacks, h board grants, i the same decision points shared by
+  the default path ("P3 共用", not P1 use).
 
 The last line is pure ASCII, so it survives any console encoding. During the round the audit (`<Audit>`) prints red or
 orange `[CWP 稽核]【…】` lines, each once per round and each naming the mechanism that acted (`（機制：…）`):
@@ -260,6 +265,28 @@ recount, no held door with a close job, a door past its 12 s doorway wait that t
 would close (water high enough, a free bot) but nobody does, a closer waiting at
 the button over 12 s, the evacuee's Life lease) and 電力 (each settled cause against the grid). The
 group 領域規則 runs in the round's automatic check again. Only failures print.
+
+### Lines to look for in the first 2.22.4 rounds
+
+2.22.4 has only been through the offline checks and two review rounds on the code; it has never run in the game. Play a
+normal round with a fight, a breach or two and a small fire, then send the round lines and the `[CWP RESULT]` line.
+
+| Change (switch) | Look for |
+| --- | --- |
+| Frame driver (`<RuntimeFixes slicer framecap slicedms phasebudget>`) | The round line 「效能：最慢畫格 N 毫秒、超過 8 毫秒 n 格…；相位最慢「…」…；退回舊路 0 次；過期 0」; `frame_max` and `frame_slow` on RESULT. An orange `[CWP 效能] 相位「…」連續 3 秒超過預算` names the slow phase; send it. `lazy` above 0 with the slicer on means the driver stopped. |
+| Patch clock (`patchclock`, diagnostic) | From the next round after you turn it on: every patch timed (the 效能 line counts them in the frame). |
+| Ship mode (`<MachineFixes shipmode>`) | `[CWP 船況] 船況：航行 → 戰鬥（…）` style key lines; the round line 「船況：靠港 a、航行 b、警戒 c、戰鬥 d、進水 e、棄船 f 秒；轉換 n 次；與舊旗標不一致 m 次」 and `ship_diff`. Disagreements are expected during a fight's tail and an undeferred breach; send them. Docked with a small ballast leak or a station-room fire: station work goes on. |
+| Crew states (`botmachine`, `leasemachine`) | Round line 「名冊：狀態機 N 人；等候(dwell) 擋下 b 次；與舊判斷不一致 d 次（比舊的鬆 0）…」: 比舊的鬆 and `l3_looser` must be 0. 「狀態機：規格 7/7 通過；不變式違反 0；不合法租約轉移 0；逾時未報 0」. |
+| Breach and fire incidents (`<IncidentFixes breach fire>`) | `[CWP 事故] 破洞 <room>：開始 發現`, `→ 沒人管（why）`, `→ 控制住` key lines (the rest is Board detail); a red `[CWP 事故] 破洞 <room>：沒人派也沒說原因（有空：…）` is a bug to send. The radio line 「<room>破了洞，現在沒人能去補（why）！」 when nobody can go; otherwise the board's 「沒人走得開，誰能去？」 as before. Round line 「事故：破洞 n（控制 c、沒人管 u）、火災 …；沒說原因的沒人管 0」. |
+| Order ask (`orderask`) | A bot on your order asks 「[player]，[room]的[what]需要人，只有我走得開…要我去嗎？」 only when it is the only one free; it never leaves your order on its own. Round line 「照命令時問玩家 n 次」 counts only asks really said. |
+| Post stakes (`<BoardFixes poststakes>`) | In a fight the gun and helm posts show on the board's Ship layer with a clock. |
+| Old damage paths (P1 `<ActuatorFixes damage>`, P2 `<BoardFixes damageboard>`) | The round line 「損管舊路徑：P1 Rank 抬升 a 秒、A3 強修 b 秒、A5/A6 權重 c 秒、A2 派工 d 秒（A2 封洞安全 e 秒，仍在用）、P2 Dispatch 自己派 f 次、執行器退回 g 次｜工作板授予 h 次、P3 共用 i 秒」 and `oldpath=`. With the defaults a-d and f should be 0 and g ideally 0: these numbers decide D2 (2.22.9). |
+| Retired key | A priorities.xml that still sets `<Dispatch enabled>` prints once 「設定 Dispatch.enabled 已退休（2.17.1 據點路徑已刪除，可以從設定檔刪掉）」. |
+
+`cwp_board check` has four new groups: 效能 (the phases wired, the frame cap held, no stale pass), 狀態機 (every spec
+valid, one machine per managed bot, every lease mirrored, every run past its horizon reported), 事故 (every known outer gap
+and home fire has a run, Working has a lease, a declared reason or a free list for every unstaffed run) and 損管舊路徑 (the
+board grants every duty when it decides, the meter's line and fields, the retired key). Only failures print.
 
 ## Checking a refactoring
 

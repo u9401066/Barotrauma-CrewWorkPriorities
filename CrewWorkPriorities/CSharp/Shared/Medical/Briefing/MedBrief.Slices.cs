@@ -3,6 +3,9 @@
 // finding). With the frame driver running, the look is a spread job, one crewmate per step, only reading; what it found is
 // acted on (deaths, diagnoses, the standby objective, the report) at the module's next beat (MedBrief.Update, a safe point in
 // Heartbeat). A look older than the report's own step (2 s) is not acted on; the next one is.
+// APPROX (A28, 2.22.4 review runtime-2): one crewmate is the smallest step. EntryOf asks vanilla once per finding and is not
+// split, so one patient with many Neurotrauma afflictions can take a few ms past the frame cap (the cap is checked before a
+// step, never inside one).
 using Barotrauma;
 using System.Collections;
 using System.Collections.Generic;

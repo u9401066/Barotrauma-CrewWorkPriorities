@@ -317,7 +317,7 @@ namespace CrewWorkPriorities
                 // Running fine: leave it to the automatic control and get back to damage control.
                 else if (need == DamageControl.ReactorNeed.None && DamageControl.Active) { priority = Math.Min(priority, Config.MinPriority); }
             }
-            // Damage control: the job each bot was given by the clocks (Dispatch), or 2.17.1's base-first order.
+            // Damage control: the job each bot was given by the clocks (Dispatch); 2.17.1's base-first order was deleted (2.22.4, D1).
             else if (DamageControl.Active) { priority = Dispatch.Rank(__instance, character, priority); }
             // Damage control over with a breach into a dry room still open: sealing stays ahead of routine repairs (live run 128).
             else if (DamageControl.SealTail) { priority = Dispatch.TailRank(__instance, priority); }

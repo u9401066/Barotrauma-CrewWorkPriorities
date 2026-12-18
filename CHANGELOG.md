@@ -4,6 +4,164 @@ All notable changes. Versions before 2.6.0 targeted Barotrauma 1.13; from 2.6.0 
 plugin. The in-game documentation (`priorities.xml`, Traditional Chinese) has the full notes per version.
 [繁體中文](CHANGELOG.zh-TW.md)
 
+## [2.22.4] - 2026-12-18
+
+The machines go live. The whole ship has one state (L0), every bot has a state (L3, only ever stricter than before),
+every lease write is checked against its table (L2), and breaches and fires become tracked incidents like the enemy
+sub. CWP's per-second work is spread over the server's frames by a frame driver with a 6 ms frame cap. 2.17.1's
+base-first damage-control path (P0) is deleted; the two later old paths (P1, P2) stay behind their switches and are
+counted, because D2 is not met yet (no round of 2.22.2 or later has been played). **Players are counted but never
+assigned. Your orders always win**: a bot on your order only asks.
+
+Every behaviour has its own switch (defaults below), and **`cwp_board legacy` still puts the whole round back to
+2.20.7** (the line now names the 2.22.4 switches too).
+
+**Tested: static checks only, never run in game.** Four packages built in parallel, an integration, then two review
+rounds on the whole (see "Review fixes"). check-all: four builds against game 1.15.40.0 and LuaCs 1.0.125 (server and
+client), binding check (server: 274 types, 1465 members; client: 307 types, 1558 members; none missing), patches all
+found (98 on the server, 99 on the client), structure of both builds, lint and its ratchets, CWP100-CWP103/CWP200, XML,
+the settings key list and its labels (729 keys in three languages, no orphans), the digest self-test, the replay tool
+build, the machine checker (`MACHINES specs=7 states=50 edges=152 problems=0`), the HarmonyX version, the A8 and A10
+greps. `inspect.ps1 compare` was run on the server build (see "For developers").
+
+### What you notice
+- **One state for the whole ship** (`<MachineFixes shipmode>`): docked, cruising, alert, combat, flooding, abandon.
+  It answers three questions that used to read separate flags: is the radio in crisis mode (D7: small talk stops, caps
+  apply), may the after-battle restock and medicine crafting start, and may the station borrow hands. A fire counts only
+  on the sub, a breach only when nobody declared a reason to leave it (a ballast leak "只影響浮力", one left to vanilla,
+  no welding fuel), so docking with a small ballast leak or a fire in a station room no longer stops station work. The
+  mode steps down only after 5 s of quiet. The old flags are still computed and compared: 「與舊旗標不一致」 counts the
+  real differences from 2.22.3.
+- **A state for every bot** (`<MachineFixes botmachine leasemachine>`): free, working, on a player's order, reflex,
+  off duty, at the outpost, outside, down. The board asks it before choosing someone, and it can only say "not now"
+  where the old checks said "free" (a bot just back from your order, a reflex or getting up waits 2-10 s). A looser
+  answer is a red line and must never appear.
+- **The order ask** (`<MachineFixes orderask>`): when a Life or ship job is about to go unstaffed and the only bot who
+  could take it is on your order, it asks you once: 「[player]，[room]的[what]需要人，只有我走得開，但我還在照你的命令做。要我去嗎？」.
+  It never leaves the order on its own. It is counted only when it was really said.
+- **Breach and fire incidents** (`<IncidentFixes breach fire>`): each breached room and each fire is one incident:
+  detected, nobody on it (with the owner's reason), assigned, working, contained, recovered, closed. When nobody at all
+  can go, the nearest bot that knows says so on the radio: 「[room]破了洞，現在沒人能去補（why）！」 / 「[room]著火了，現在沒人能去滅（why）！」;
+  until that line is really said, the board's 「沒人走得開，誰能去？」 is said as before. One nobody was sent to and no
+  reason given, while someone could really go, is a red 「沒人派也沒說原因（有空：…）」 line. The welding-fuel stock now
+  drains per welder working (A25).
+- **Gun and helm posts in combat** (`<BoardFixes poststakes>`): in Combat mode the posts carry a ship stake and a clock
+  (the lead threat's arrival, else 60 s), so a free gunner is not taken for a chore.
+- **The frame driver** (`<RuntimeFixes slicer framecap slicedms phasebudget>`): instead of one burst a second, the work
+  runs as 8 phases, one per server tick (item snapshot, situation, damage assessment, fire and dispatch, the ship's
+  domains and incidents, the board's roster, its solve, the monitors), each with a budget, and the big scans (items,
+  empties, the departure check, the medical report) run a step at a time in what is left of each frame, never past 6 ms.
+  A phase over budget three seconds running prints an orange 「[CWP 效能] 相位「…」連續 3 秒超過預算」. Off: the 2.22.3
+  chain.
+- **A leak given up twice** (`<DamageFixes leakmemory>`): the bot leaves it to others for 180 s, kept in the board's
+  failure memory, so its seal jobs wait too. Off: 2.22.3's own table.
+- **`<Dispatch enabled>` is retired** with P0: a file that still sets it prints once 「設定 Dispatch.enabled 已退休（2.17.1 據點路徑已刪除，可以從設定檔刪掉）」.
+
+### Why P0 was deleted, and what is kept
+- P0 was 2.17.1's base-first "據點" order, used only with `<Dispatch enabled="false">`. All three of your round logs
+  (p1217, p1217b, p1217c) print 94 / 125 / 139 「[CWP 損管] 指派：」 lines, which only the enabled branch prints, and no
+  settings file overrode it, so P0 never ran in a played round. Deleted (D1); its symbols are ratchet R31 = 0.
+- P1 (`<ActuatorFixes damage="false">`: Dispatch.Rank's raises, A3's forced repair, the A5/A6 weights, the A2 dispatch
+  half) and P2 (`<BoardFixes damageboard="false">`: Dispatch gives jobs itself) are kept. The round line
+  「損管舊路徑：P1 Rank 抬升 a 秒、A3 強修 b 秒、A5/A6 權重 c 秒、A2 派工 d 秒（A2 封洞安全 e 秒，仍在用）、P2 Dispatch 自己派 f 次、執行器退回 g 次｜工作板授予 h 次、P3 共用 i 秒」
+  and `oldpath=a/…/i` on RESULT count them. The same decision points also run on the default path; there they count as
+  "P3 共用", not as P1. With the defaults, a-d and f should be 0. D2 (deleting P1/P2) is decided in 2.22.9 from these
+  numbers.
+
+### Switches (defaults; false = 2.22.3)
+- `<MachineFixes shipmode="true" botmachine="true" leasemachine="true" orderask="true" mirrors="true">`; `mirrors` has
+  no effect in 2.22.4 (the escort/warden mirrors were not built; labelled so in the window).
+- `<IncidentFixes breach="true" fire="true">`.
+- `<BoardFixes poststakes="true">`.
+- `<RuntimeFixes slicer="true" framecap="6" slicedms="1" phasebudget="2" patchclock="false">`; `patchclock` (a
+  diagnostic) takes effect at the next round, and the window says so.
+- `<DamageFixes leakmemory="true">` (new in the review).
+- Retired: `<Dispatch enabled>`.
+
+### What to watch in F3
+- `[CWP 船況] 船況：<from> → <to>（why）`; the detail line 「與舊旗標不一致」.
+- `[CWP 事故] 破洞 <room>：開始 發現`, `→ 沒人管（why）`, `→ 控制住`: key lines, at most 3 per incident; the other
+  changes are Board detail (`cwp_log board detail`). A red 「沒人派也沒說原因」 is a bug: send it.
+- Orange `[CWP 效能] 相位「…」連續 3 秒超過預算` (I8); `[CWP 名冊] 狀態機比舊判斷鬆` (must never appear);
+  `[CWP 狀態] 不變式：…` (a transition that broke its invariant).
+- Round lines: 效能 (worst frame, frames over 8 ms, slowest phase, 退回舊路, 過期), 船況 (seconds per mode, changes,
+  disagreements), 名冊 (dwell blocks, disagreements, 比舊的鬆 0, 照命令時問玩家 n), 狀態機 (specs 7/7, violations,
+  illegal lease writes, unreported), 事故 (breaches, fires, unstaffed with no reason 0), 損管舊路徑.
+- RESULT adds `frame_max frame_slow phase_max lazy board_avg board_max depart_max l3_looser mach_bad mach_inv lease_bad
+  ship_diff inc_breach inc_fire inc_unexplained oldpath`; the 2.22.2 field `phase_max` is now `world_max`.
+- `cwp_board check` has four new groups: 效能, 狀態機, 事故, 損管舊路徑.
+
+### Known issues and approximations
+- Approximations (marked APPROX in code, listed in ARCHITECTURE): **A20** the ship mode's 5 s settle and its ceilings;
+  **A21** the bot machine's dwells; **A22** the incidents' horizons, recovery thresholds and the 300 px outside welder;
+  **A23** the post stakes (0.15 / 0.2 of the people aboard, 60 s clock); **A24** sampled patches left out of the frame
+  mark; **A25** 0.5 welding-fuel points a second per welder; **A26** the item snapshot about 1 s old plus its walk, at
+  most 10 s; **A27** the five rotated monitors run every 5 s each; **A28** one spread-job step is not cut (one Neurotrauma
+  patient of the medical look can take a few ms past the frame cap).
+- Only five timers use `Cadence.Due` and its deterministic offset (Armory, Husks, the deaths watch, Gunnery,
+  CombatGear); the 127 raw module timers still fire unstaggered. They move in 2.22.10.
+- The bot machine reads its signals again instead of from the roster's rows: the rows merge down with unfit and an order
+  with a reflex, which the machine needs apart. The cost is on the 效能 line (phase 工作板：名冊); storing the unmasked
+  bits in the row is planned for 2.22.5.
+- The escort and reactor-warden mirrors (cut item 1) were not built; planned for 2.22.5.
+- Not seen in game yet: the phases' real cost with 15 bots and 78 mods, the ship mode on modded subs, the incident lines
+  in a large breach, the order ask's wording, the post stakes in a pirate fight.
+- Deviations from the spec, kept on purpose: the bot machine has five extra edges (Outside/AtOutpost to Reflex, Down,
+  OffDuty) that rule 7 needs; the order-ask wording uses nouns ("[room]的[what]需要人"); the Combat self-check accepts an
+  enemy vessel in Assigned/Working as engaged; the enemy vessel's Assigned, Contained and Recovered are Held ("敵船還在附近",
+  D10) instead of the spec's Watched 600/900/900 s, because an enemy that stays near is not CWP's to move (Working stays
+  Watched 1800 s).
+
+### For developers
+- New: `Domain/Machines` state kinds (Timed, Watched, Held, Ground, Terminal) and `MachineCatalog` with the static
+  checker (`MACHINES` in check-all, `inspect.ps1 machines`); `Tracked.Check` transition-time invariants; `ShipMode`,
+  `ShipSignalSource`, `BotStates`, the lease mirror; `IncidentKind.Breach/Fire` with `Breach.Feed`, `Fire.Feed`,
+  `HazardIncidents`; `FrameDriver`, `Phases`, `Spread`, `Cadence.Due`; `OldPathMeter`.
+- check-all gained the machine checker and the A10 doc grep (ARCHITECTURE in both languages and the design doc must name
+  ShipMode, BotStates, the breach and fire incidents, FrameDriver and the phases).
+- Ratchets: R17 202 (from 204), R20 127, R22 424, R29 177 (recorded), R30 0, R31 0.
+- `inspect.ps1 compare`, server build: 4ac993e (2.22.3) → the merge ebd465c: 175 changed, 17 gone, 888 new, 2 shape, all
+  in the classes the four packages own (the new machines, incidents, frame driver and meter; Dispatch, DamageControl,
+  ItemScan, Gunnery, Empties, Departure for the deletion and the slicing). ebd465c → this release: 65 changed, 11 gone,
+  61 new, 2 shape, each one a review fix below.
+- REFERENCES R36-R47 (LuaCs think, the server loop, Nystrom's game loop, Jenkins `H`, `Structure.SetDamage`, the welding
+  fuel, `SubmarineInfo.IsOutpost`, Harel statecharts, hysteresis, fire-service incident phases, `SortTimer`).
+
+### Review fixes (same switches)
+- **Radio and shadow comparison:** `IncidentBook.Calm()` is back to 2.22.3's meaning (enemy vessel and dead letter), so
+  shipmode=false gives the 2.22.3 radio and 「與舊旗標不一致」 compares against the real 2.22.3 flags.
+- **Station hands and after-battle quiet:** only sub fires and breaches with no declared reason make the sub "need
+  hands" or break the after-battle quiet; DamageControl.Breaches alone no longer does.
+- **I1 and the free list:** a bot holding a Ship-class lease or higher is not "free" for another breach or fire, and the
+  owners' own eligibility is used (`Dispatch.CanSealFor`: the profile's fixleaks, a welding tool, the urgent-care medic,
+  failure memory, the seal offer's own block; `FireFighting.CanJoin`: held back, knows the fire, may fight, wounded,
+  profile). A complete fire team busy in another room is a declared reason (「滅火隊滿了，先打別的房間」), and a parked
+  seal or fire lease is one too (「… 的補洞工作暫停中」).
+- **I2:** a breach or fire run with a declared reason is not raised past its horizon; the enemy vessel's Assigned,
+  Contained and Recovered are Held. The I2 check 「逾時未報」 allows for the monitor's own cadence.
+- **The radio line:** the board's 「沒人走得開」 is muted only after the incident's own line was really said; a line the
+  crisis caps dropped is tried again. The order ask is marked and counted only when it was said.
+- **Breach states:** a welder moving from one gap to the next in the same room keeps the incident Working (2 s grace),
+  no more Unstaffed blips. A fire-team member spraying from the next room counts as on site.
+- **The live check** skips a hull whose run was just retired and judges a lease against the feed's last read.
+- **Regression counter** 「破洞沒人管先修裝置」 counts only breaches with no declared reason.
+- **Performance:** the item snapshot is swapped in as soon as its walk ends (at most about 1 s old again); the medic's
+  device batch counts live, so a device just made is no longer judged cancelled and made twice. The shelf survey yields
+  every 16 shelves. The weld-tool check reads the snapshot's tag list instead of every item. The monitors run crew,
+  clocks and losses every second and the other five in rotation, and a deferred phase 7 still runs the every-second
+  three. A spread pass left half done over 0.5 s (slicer or driver off) is dropped, never finished with old reads.
+- **Logs:** breach and fire key lines only for begin, →Unstaffed and →Contained (at most 3 per run); the damage-control
+  line no longer prints 據點/下一圈.
+- **Settings:** `patchclock` applies from the next round (window and labels); `mirrors` labelled "not used in 2.22.4";
+  the new `<DamageFixes leakmemory>` switch (the leak give-up hold in the failure memory, allocation free); the retired
+  `<Dispatch enabled>` warning uses the spec's text; `cwp_board legacy` names the 2.22.4 switches.
+- **Old-path meter:** P1 counts only while the actuator is not running; the shared use is "P3 共用"; the A2 dispatch half
+  is labelled P1.
+- **Docs:** version 2.22.4; ARCHITECTURE's "While playing" with the frame driver and a section on state machines,
+  incidents, the frame driver and the old damage paths; D11 narrowed to the five `Cadence.Due` sites; the design doc's
+  2.22.4 status, state kinds, D10/D11; TESTING's 2.22.4 lines; VANILLA-NOTES; REFERENCES R45-R47; the package notes
+  (NOTES-K1..K4) folded into the docs and removed.
+
 ## [2.22.3] - 2026-12-18
 
 An in-game settings window, pressure evacuation that starts before a room turns deadly, closing the doors of a

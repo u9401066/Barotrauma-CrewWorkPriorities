@@ -92,6 +92,8 @@
   <cwp.setting.damagefixes.teamleased.desc>灭火队和派工只算拿到租约的队员。</cwp.setting.damagefixes.teamleased.desc>
   <cwp.setting.damagefixes.openoffers>没人去的损管上待办</cwp.setting.damagefixes.openoffers>
   <cwp.setting.damagefixes.openoffers.desc>没有人去处理的损管列在待办上。</cwp.setting.damagefixes.openoffers.desc>
+  <cwp.setting.damagefixes.leakmemory>放弃的破洞记在失败记忆</cwp.setting.damagefixes.leakmemory>
+  <cwp.setting.damagefixes.leakmemory.desc>同一个 bot 对同一个破洞放弃两次，180 秒内不再找他补，记在工作板的失败记忆里（他的补洞工作也会等；「失败记忆」那行会算到）。关：用 2.22.3 自己的表（失败记忆看不到）。</cwp.setting.damagefixes.leakmemory.desc>
   <cwp.setting.gearfixes.combatgear>战备换装</cwp.setting.gearfixes.combatgear>
   <cwp.setting.gearfixes.combatgear.desc>被登舰或敌船靠近时，战斗人员换上附近最好的护甲和头盔。</cwp.setting.gearfixes.combatgear.desc>
   <cwp.setting.gearfixes.approach>敌船接近先换装</cwp.setting.gearfixes.approach>
@@ -199,8 +201,8 @@
   <cwp.setting.machinefixes.botmachine.desc>bot 倒地、照命令、不适合、逃生，都由它的状态机判断（只会更严）。关：照旧的检查。</cwp.setting.machinefixes.botmachine.desc>
   <cwp.setting.machinefixes.leasemachine>租约状态检查</cwp.setting.machinefixes.leasemachine>
   <cwp.setting.machinefixes.leasemachine.desc>工作状态的每次改变都照允许的步骤检查。关：直接写，不检查。</cwp.setting.machinefixes.leasemachine.desc>
-  <cwp.setting.machinefixes.mirrors>陪同与看守的状态镜像</cwp.setting.machinefixes.mirrors>
-  <cwp.setting.machinefixes.mirrors.desc>陪同出舱和反应堆看守的阶段当成状态机记录（只读）。关：不记录。</cwp.setting.machinefixes.mirrors.desc>
+  <cwp.setting.machinefixes.mirrors>陪同与看守的状态镜像（2.22.4 未实现）</cwp.setting.machinefixes.mirrors>
+  <cwp.setting.machinefixes.mirrors.desc>保留：2.22.4 没有做，这个开关目前没有作用。预定：陪同出舱和反应堆看守的阶段当成状态机记录（只读）。</cwp.setting.machinefixes.mirrors.desc>
   <cwp.setting.machinefixes.orderask>照命令时问玩家</cwp.setting.machinefixes.orderask>
   <cwp.setting.machinefixes.orderask.desc>照玩家命令的 bot 是人命或船的工作唯一走得开的人时，问下命令的玩家。绝不改命令。</cwp.setting.machinefixes.orderask.desc>
   <cwp.setting.machinefixes.shipmode>全船状态</cwp.setting.machinefixes.shipmode>
@@ -237,7 +239,7 @@
   <cwp.setting.runtimefixes.logfile>日志文件</cwp.setting.runtimefixes.logfile>
   <cwp.setting.runtimefixes.logfile.desc>CWP 每一行都写进 ModConfigs 的 logs 文件夹（保留最近 10 个）。</cwp.setting.runtimefixes.logfile.desc>
   <cwp.setting.runtimefixes.patchclock>补丁完整计时（诊断）</cwp.setting.runtimefixes.patchclock>
-  <cwp.setting.runtimefixes.patchclock.desc>这回合每个 CWP 补丁都不抽样、完整计时。除错用，会多花一点时间。</cwp.setting.runtimefixes.patchclock.desc>
+  <cwp.setting.runtimefixes.patchclock.desc>从下一回合起，整回合每个 CWP 补丁都不抽样、完整计时。除错用，会多花一点时间。</cwp.setting.runtimefixes.patchclock.desc>
   <cwp.setting.runtimefixes.phasebudget>每段预算（毫秒）</cwp.setting.runtimefixes.phasebudget>
   <cwp.setting.runtimefixes.slicedms>每个摊开的工作每格画面（毫秒）</cwp.setting.runtimefixes.slicedms>
   <cwp.setting.runtimefixes.slicer>分格执行</cwp.setting.runtimefixes.slicer>

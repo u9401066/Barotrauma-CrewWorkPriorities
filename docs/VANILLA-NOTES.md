@@ -676,6 +676,27 @@ been seen in the game yet.
   itself as a source; a battery's output is a source only while it has charge. `GridInfo.Load` and `GridInfo.Power` give
   the overload.
 
+## The frame, fabricators, fire hoses and leaks (2.22.4)
+
+Read in the official source at v1.15.40.0, the decompiled 1.15.40.0 server and the LuaCs 1.0.125 build (see
+`docs/REFERENCES.md` R36–R47); none of it has been seen in the game yet.
+
+- **One `think` per server tick, after that tick's bots.** The dedicated server's loop adds 1/60 s to `Timing.TotalTime`,
+  updates the screen (the bots' AI) and then `CoroutineManager.Update`, whose LuaCs postfix publishes `think`. The round
+  starts inside a coroutine (`GameServer.StartGame`) that yields before LuaCs's roundStart fires, so frames run before the
+  round's reset. The frame driver arms itself only at the reset.
+- **Bots re-sort their objectives once a second, staggered.** `HumanAIController.SortTimer` starts at `Rand.Range(0, 1)`
+  and is set back to 1 s after each `SortObjectives()`. CWP's one-second cycle keeps that rate.
+- **A finished fabrication is not in the item list at once.** `Fabricator` queues the output with
+  `Entity.Spawner.AddItemToSpawnQueue(...)` and then calls `CancelFabricating()`, so `fabricatedItem` is null before the item
+  exists. A before/after count must count live and allow for the spawn queue (CWP's medic batches count directly).
+- **The extinguisher sprays from outside the room.** `AIObjectiveExtinguishFire.Act` sprays when the fire is within
+  `extinguisher.Range` and the bot `CanSeeTarget(targetHull)`. Its `AIObjectiveGoTo` stops at `Range * 0.8`, often in the
+  doorway or the next room. CWP counts a fire-team member on site in the burning room or a room joined to it by a gap.
+- **A welded breach leaves the gap list.** `Structure.SetDamage` below the leak threshold sets the section's gap to Open 0
+  and `Remove()`s it, so a sealed hole is gone from `Gap.GapList`, not just closed. Seal leases are per gap; a welder with
+  several gaps in one room gets one lease after the other.
+
 ## Server
 
 - **When no player is alive and nobody can respawn, the round ends after 120 seconds.** An empty server counts as well.

@@ -16,6 +16,8 @@
 #     Texts\Settings\Labels files against it (SPEC-2.22.3 A6)
 # 10. (2.22.3) the A8 greps: settings writes only through ConfigConsole, Compat.Settings and the window's single-player path;
 #     settings.xml written only by UserSettingsFile; ErrandSource.PressureDoor only in DamageControl\Pressure
+# 11. (2.22.4, SPEC-2.22.4 A10) the docs grep: ARCHITECTURE (both languages) and the design doc name the ship mode, the
+#     bots' states, the breach and fire incidents and the frame driver's phases
 # Run publicize.ps1 once per game update first: the builds against the installed game use its copy in tools\work\pub,
 # and fail here when that copy is from another game version. Exit code 1 if anything failed.
 . "$PSScriptRoot\env.ps1"
@@ -102,4 +104,17 @@ foreach ($rule in $a8Rules) {
 }
 "GREPS A8 rules=$($a8Rules.Count) findings=$a8"
 if ($a8 -gt 0) { $failed++ }
+# 2.22.4 (A10; review spec-3): every doc that describes the play loop names the 2.22.4 parts (a term missing is a doc not updated).
+$a10Terms = @('ShipMode', 'BotStates', 'Breach', 'Fire', 'FrameDriver', 'phase|相位')
+$a10Docs = @('docs\ARCHITECTURE.md', 'docs\ARCHITECTURE.zh-TW.md', 'docs\design\2.22-DESIGN.zh-TW.md')
+$a10 = 0
+$repoRoot = Split-Path $PSScriptRoot -Parent
+foreach ($doc in $a10Docs) {
+    $text = Get-Content -Raw -Encoding UTF8 (Join-Path $repoRoot $doc)
+    foreach ($term in $a10Terms) {
+        if ($text -notmatch $term) { "A10 $doc does not mention $term"; $a10++ }
+    }
+}
+"GREPS A10 docs=$($a10Docs.Count) terms=$($a10Terms.Count) missing=$a10"
+if ($a10 -gt 0) { $failed++ }
 if ($failed -gt 0) { "CHECK FAILED ($failed)"; exit 1 } else { "CHECK OK" }

@@ -29,7 +29,9 @@ namespace CrewWorkPriorities
         internal static string WhyUnstaffed(int hullId)
         {
             if (!Config.Enabled || !Config.IsAuthority || !GapsOf(hullId)) { return null; }
-            if (LeasedOn()) { return null; }
+            // 2.22.4 review (incidents-6): a parked seal lease still holds the key (no regrant, no dead letter), and the
+            // incident counts it as no lease: that is a declared pause, not "nobody sent".
+            if (LeasedOn() is BoardLease on) { return on.State == LeaseState.Parked ? $"{on.Bot.Name} 的補洞工作暫停中" : null; }
             if (WelderOutsideBoard() is string welder) { return welder; }
             if (AllFromOutside()) { return "要從艙外焊"; }
             var room = SealGuard.On ? SealGuard.RoomOf(whyHull) : null;
@@ -68,15 +70,20 @@ namespace CrewWorkPriorities
             return whyGaps.Count > 0;
         }
 
-        /// <summary>A live DamageDuty lease from the board's seal offers aims at one of the hull's breaches.</summary>
-        private static bool LeasedOn()
+        /// <summary>A live DamageDuty lease from the board's seal offers that aims at one of the hull's breaches (an unparked one first; null: none).</summary>
+        private static BoardLease LeasedOn()
         {
+            BoardLease parked = null;
             foreach (var lease in Leases.Table)
             {
                 if (lease.Kind == WorkKind.DamageDuty && lease.Live && lease.Bot != null && offered.TryGetValue(lease.Key, out var d) &&
-                    d.Target is Gap gap && whyGaps.Contains(gap)) { return true; }
+                    d.Target is Gap gap && whyGaps.Contains(gap))
+                {
+                    if (lease.State != LeaseState.Parked) { return lease; }
+                    parked ??= lease;
+                }
             }
-            return false;
+            return parked;
         }
 
         /// <summary>
@@ -123,21 +130,58 @@ namespace CrewWorkPriorities
             return true;
         }
 
-        /// <summary>A working welding tool is aboard one of our subs (counted at most once a second: it walks the item list).</summary>
+        /// <summary>
+        /// A working welding tool is aboard one of our subs (counted at most once a second). 2.22.4 review (runtime-5): from
+        /// the item snapshot's tag list (ItemScan.Tagged, a few items), not a walk of the whole item list inside phase 4;
+        /// the whole list only with &lt;RuntimeFixes snapshot&gt; off (its 2.22.3 path).
+        /// </summary>
         private static bool WeldToolsAboard()
         {
             long second = (long)Timing.TotalTime;
             if (second == weldToolsAt) { return weldTools; }
             weldToolsAt = second;
             weldTools = false;
-            foreach (var item in Item.ItemList)
+            if (ItemScan.Snapshot)
             {
-                if (item.Removed || item.Condition <= 0f || !item.HasTag(WeldingTag)) { continue; }
-                if (!WorldState.IsCrewSub(item.Submarine ?? item.GetRootInventoryOwner()?.Submarine)) { continue; }
+                var tagged = ItemScan.Tagged(WeldingTag);
+                for (int i = 0; i < tagged.Count && !weldTools; i++) { weldTools = WorkingWelder(tagged[i]); }
+                return weldTools;
+            }
+            foreach (var item in ItemScan.World)
+            {
+                if (!WorkingWelder(item)) { continue; }
                 weldTools = true;
                 break;
             }
             return weldTools;
+        }
+
+        /// <summary>A welding tool that works, on one of our subs or carried by someone on one.</summary>
+        private static bool WorkingWelder(Item item) =>
+            item != null && !item.Removed && item.Condition > 0f && item.HasTag(WeldingTag) &&
+            WorldState.IsCrewSub(item.Submarine ?? item.GetRootInventoryOwner()?.Submarine);
+
+        /// <summary>
+        /// 2.22.4 review (incidents-1/-2): the breach incident's free test asks the owner whether <paramref name="bot"/> could
+        /// take a seal of <paramref name="hull"/> now, by the board's own seal cell (<see cref="Appraise"/>): a hand this second,
+        /// a welder, not a medic held for an urgent patient, and for some seal offer of the hull qualified (allotment, tether),
+        /// not held by the failure memory and not denied by the feasibility statics. With no seal offer of the hull published:
+        /// a welder hand. Read-only (no refusal counted).
+        /// </summary>
+        internal static bool CanSealFor(Character bot, Hull hull)
+        {
+            if (bot == null || hull == null || !handOf.TryGetValue(bot, out var hand)) { return false; }
+            if (!hand.Welds || (boardUrgent && hand.Medic)) { return false; }
+            double now = Timing.TotalTime;
+            bool anyOffer = false;
+            foreach (var pair in offered)
+            {
+                var d = pair.Value;
+                if (d.Job.Duty != Duty.Seal || d.Target is not Gap gap || !gap.linkedTo.Contains(hull)) { continue; }
+                anyOffer = true;
+                if (Qualifies(hand, d.Job) && !FailMemory.IsHeld(bot, pair.Key, now) && Denied(bot, d) == null) { return true; }
+            }
+            return !anyOffer;
         }
 
         /// <summary>Every managed bot able to work gave up twice on every one of the hull's breaches (the failure memory holds them all).</summary>

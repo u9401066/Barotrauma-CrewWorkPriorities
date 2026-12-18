@@ -26,18 +26,15 @@ namespace CrewWorkPriorities
             string power = DamageControl.ReactorOnline ? "反應爐供電"
                 : DamageControl.Battery < 0f ? "全船斷電（沒有可用電池）"
                 : $"電池 {DamageControl.Battery * 100f:0}%";
-            // The dispatch's stage (by the clocks). 2.22.4 (D1): 2.17.1's base-first stage texts went with that path.
+            // The dispatch's stage (by the clocks). 2.22.4 (D1): 2.17.1's base-first stage texts went with that path; 2.22.4
+            // review (experience-11): so did the line's 據點/下一圈 rooms and their part of the key.
             string stage = Dispatch.Stage.Length > 0 ? Dispatch.Stage : "調度未分派";
-            var baseNames = DamageControl.BaseHulls.Select(Place).Distinct().ToList();
-            string baseRooms = Rooms(DamageControl.BaseHulls);
-            string nextRooms = Rooms(DamageControl.NextHulls.Where(h => !baseNames.Contains(Place(h))));
             string key = string.Join("|",
                 DamageControl.ReactorBroken, DamageControl.Breaches > 0, DamageControl.FloodedRooms > 0, DamageControl.StaleRooms > 0,
-                DamageControl.ReactorOnline, DamageControl.ReactorUrgent, DamageControl.BaseSealed, baseRooms, stage.Split('（')[0]);
+                DamageControl.ReactorOnline, DamageControl.ReactorUrgent, stage.Split('（')[0]);
             double now = Timing.TotalTime;
             if (key == crisisKey || (crisisKey != null && now - crisisLoggedAt < SummaryInterval)) { return; }
-            Log($"損管：{(crisisKey == null ? "啟動" : "更新")}（{string.Join("、", reasons)}）｜電力：{power}｜階段：{stage}" +
-                $"｜據點：{baseRooms}｜下一圈：{nextRooms}");
+            Log($"損管：{(crisisKey == null ? "啟動" : "更新")}（{string.Join("、", reasons)}）｜電力：{power}｜階段：{stage}");
             crisisKey = key;
             crisisLoggedAt = now;
         }

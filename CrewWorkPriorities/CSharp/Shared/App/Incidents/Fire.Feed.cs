@@ -26,6 +26,10 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<int, double> lastFlame = new Dictionary<int, double>();
         /// <summary>Scratch: hulls whose flame memory is no longer needed.</summary>
         private static readonly List<int> forget = new List<int>();
+        /// <summary>This second's hulls whose run had a lease at the read (the live check).</summary>
+        private static readonly HashSet<int> handAtRead = new HashSet<int>();
+        /// <summary>This second's hulls whose run retired at the read (a new run begins at the next read: the live check).</summary>
+        private static readonly HashSet<int> retiredAtRead = new HashSet<int>();
 
         /// <summary>The hull being observed (set only around one ObserveHazard call), for the book's reason callbacks.</summary>
         private static Hull observing;
@@ -41,6 +45,12 @@ namespace CrewWorkPriorities
         /// <summary>The hull had a known fire at the feed's last read (the live check compares with it, so a fire of this very second is not a failure).</summary>
         internal static bool BurningAtRead(int hullId) => burning.Contains(hullId);
 
+        /// <summary>2.22.4 review (incidents-10): the hull's run had a lease at the feed's last read.</summary>
+        internal static bool HandAtRead(int hullId) => handAtRead.Contains(hullId);
+
+        /// <summary>2.22.4 review (incidents-10): the hull's run retired at the feed's last read (its next run begins at the next read).</summary>
+        internal static bool RetiredAtRead(int hullId) => retiredAtRead.Contains(hullId);
+
         /// <summary>Round start: forgets the reads and the flame memory.</summary>
         internal static void Reset()
         {
@@ -49,6 +59,8 @@ namespace CrewWorkPriorities
             live.Clear();
             lastFlame.Clear();
             forget.Clear();
+            handAtRead.Clear();
+            retiredAtRead.Clear();
             observing = null;
             observingLease = null;
         }
@@ -63,6 +75,8 @@ namespace CrewWorkPriorities
             HazardIncidents.Read(now);
             burning.Clear();
             keys.Clear();
+            handAtRead.Clear();
+            retiredAtRead.Clear();
             // FireFighting.RefreshTeam's rule (its burning rooms): a real fire, at home, known to the crew.
             foreach (var hull in Hull.HullList)
             {
@@ -100,7 +114,8 @@ namespace CrewWorkPriorities
             bool present = burning.Contains(hull.ID);
             var lease = IncidentBook.LeaseOn(IncidentKind.Fire, hull);
             bool assigned = lease != null;
-            bool onSite = assigned && lease.Bot.CurrentHull == hull && OpenWork.Extinguishing(lease.Bot);
+            if (assigned) { handAtRead.Add(hull.ID); }
+            bool onSite = assigned && OnSite(lease, hull);
             bool contained = hull.FireSources == null || hull.FireSources.Count == 0;
             bool recovered = contained && lastFlame.TryGetValue(hull.ID, out double flame) && now - flame >= NoFireFor
                 && Awareness.Seen(hull) && Awareness.Oxygen(hull) >= RecoveredOxygen;
@@ -110,7 +125,27 @@ namespace CrewWorkPriorities
             observed = new HazardSignals(present, assigned, onSite, contained, recovered, deferred);
             IncidentBook.ObserveHazard(IncidentKind.Fire, hull.ID, Awareness.RoomName(hull), observed, now, WhyNow, BeginsNow);
             observing = null;
+            if (IncidentBook.State(IncidentKind.Fire, hull.ID) == IncidentState.Retired) { retiredAtRead.Add(hull.ID); }
             observingLease = null;
+        }
+
+        /// <summary>
+        /// 2.22.4 review (incidents-7): the leased member is fighting this fire: it sprays (an extinguisher in use) from the
+        /// burning room, from a room next to it, or where the lease sweep found it at its site. Vanilla sprays from within
+        /// the extinguisher's range when it can see the room (AIObjectiveExtinguishFire.Act, its GoTo stops at 0.8 of the
+        /// range; Ref R3), often from the doorway, and CWP's own spray spot may be the next room (FireSafety.Stand).
+        /// </summary>
+        private static bool OnSite(BoardLease lease, Hull hull)
+        {
+            var bot = lease.Bot;
+            if (bot == null || !OpenWork.Extinguishing(bot)) { return false; }
+            if (bot.CurrentHull == hull || lease.State == LeaseState.Working) { return true; }
+            if (bot.CurrentHull == null) { return false; }
+            foreach (var gap in hull.ConnectedGaps)
+            {
+                if (gap != null && gap.linkedTo.Contains(bot.CurrentHull)) { return true; }
+            }
+            return false;
         }
 
         /// <summary>The flame memory of hulls with no live run any more is dropped.</summary>

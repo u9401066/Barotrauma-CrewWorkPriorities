@@ -3,6 +3,10 @@
 // Dispatch.Actuate); registered in ModuleList, its round line in Outcomes.Register, its field on the [CWP RESULT] line.
 // The decision points in vanilla's priority patches run per bot per objective several times a second, so those five count
 // seconds in which the path decided something (one per second at most: a unit, not an estimate); the other three count events.
+// 2.22.4 review (paths-2): the Rank raise, A3, A5/A6 and the A2 Dispatch half also run on the default path (the actuator on:
+// P3), where they are not P1 at all. They count as P1 only while the actuator is not running (Dispatch.Actuated false: <ActuatorFixes
+// damage> off or the board's damage duty off); with it running they count in "P3 共用" instead, so the D2 evidence shows P1
+// only when P1 ran. The A2 Dispatch half is P1 (SPEC §2.4/§12.2), not P2.
 using Barotrauma;
 
 namespace CrewWorkPriorities
@@ -19,7 +23,7 @@ namespace CrewWorkPriorities
         public static int A3Force;
         /// <summary>Seconds in which an A5/A6 damage-control weight was applied (P1).</summary>
         public static int A56Weight;
-        /// <summary>Seconds in which the A2 Dispatch half kept a seal job's welder sealing (P2).</summary>
+        /// <summary>Seconds in which the A2 Dispatch half kept a seal job's welder sealing (P1).</summary>
         public static int A2Dispatch;
         /// <summary>Seconds in which the A2 SealGuard half kept an allotted welder sealing (a safety, still in use).</summary>
         public static int A2Seal;
@@ -29,21 +33,32 @@ namespace CrewWorkPriorities
         public static int ActuatorFallback;
         /// <summary>Duty leases granted from the board's own offers and actuated (the reference count).</summary>
         public static int BoardGranted;
+        /// <summary>
+        /// Seconds in which one of the four P1 decision points decided something while the actuator ran (the default path
+        /// shares them: not P1 use).
+        /// </summary>
+        public static int SharedP3;
 
         /// <summary>The whole second each per-second counter last counted (-1: not yet this round).</summary>
-        private static long rankAt = -1, a3At = -1, a56At = -1, a2DispatchAt = -1, a2SealAt = -1;
+        private static long rankAt = -1, a3At = -1, a56At = -1, a2DispatchAt = -1, a2SealAt = -1, sharedAt = -1;
 
-        /// <summary>A Rank raise was taken (P1; counted once per second).</summary>
-        internal static void NoteRank() => PerSecond(ref rankAt, ref RankRaise);
+        /// <summary>P1 is the path deciding: the actuator is not running (the default path shares these decision points).</summary>
+        private static bool P1Runs => !Dispatch.Actuated;
 
-        /// <summary>A3 forced a repair (P1; counted once per second).</summary>
-        internal static void NoteA3() => PerSecond(ref a3At, ref A3Force);
+        /// <summary>A Rank raise was taken (P1, or the shared P3 count; once per second).</summary>
+        internal static void NoteRank() { if (P1Runs) { PerSecond(ref rankAt, ref RankRaise); } else { PerSecond(ref sharedAt, ref SharedP3); } }
 
-        /// <summary>An A5/A6 weight was applied (P1; counted once per second).</summary>
-        internal static void NoteA56() => PerSecond(ref a56At, ref A56Weight);
+        /// <summary>A3 forced a repair (P1, or the shared P3 count; once per second).</summary>
+        internal static void NoteA3() { if (P1Runs) { PerSecond(ref a3At, ref A3Force); } else { PerSecond(ref sharedAt, ref SharedP3); } }
 
-        /// <summary>The A2 Dispatch half kept a welder sealing (P2; counted once per second).</summary>
-        internal static void NoteA2Dispatch() => PerSecond(ref a2DispatchAt, ref A2Dispatch);
+        /// <summary>An A5/A6 weight was applied (P1, or the shared P3 count; once per second).</summary>
+        internal static void NoteA56() { if (P1Runs) { PerSecond(ref a56At, ref A56Weight); } else { PerSecond(ref sharedAt, ref SharedP3); } }
+
+        /// <summary>The A2 Dispatch half kept a welder sealing (P1, or the shared P3 count; once per second).</summary>
+        internal static void NoteA2Dispatch()
+        {
+            if (P1Runs) { PerSecond(ref a2DispatchAt, ref A2Dispatch); } else { PerSecond(ref sharedAt, ref SharedP3); }
+        }
 
         /// <summary>The A2 SealGuard half kept a welder sealing (counted once per second).</summary>
         internal static void NoteA2Seal() => PerSecond(ref a2SealAt, ref A2Seal);
@@ -67,18 +82,18 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// "損管舊路徑：Rank 抬升 a 秒、A3 強修 b 秒、A5/A6 權重 c 秒、A2 派工 d 秒（A2 封洞安全 e 秒，仍在用）、Dispatch 自己派 f 次、
-        /// 執行器退回 g 次｜工作板授予 h 次", written every round where the bots are simulated, zeros included (the zeros are the
+        /// "損管舊路徑：P1 Rank 抬升 a 秒、A3 強修 b 秒、A5/A6 權重 c 秒、A2 派工 d 秒（A2 封洞安全 e 秒，仍在用）、P2 Dispatch 自己派 f
+        /// 次、執行器退回 g 次｜工作板授予 h 次、P3 共用 i 秒", written every round where the bots are simulated, zeros included (the zeros are the
         /// D2 evidence); "" elsewhere.
         /// </summary>
         public static string RoundLine() =>
             !Config.IsAuthority ? "" :
-            $"損管舊路徑：Rank 抬升 {RankRaise} 秒、A3 強修 {A3Force} 秒、A5/A6 權重 {A56Weight} 秒、A2 派工 {A2Dispatch} 秒（A2 封洞安全 {A2Seal} 秒，仍在用）、" +
-            $"Dispatch 自己派 {DispatchOwn} 次、執行器退回 {ActuatorFallback} 次｜工作板授予 {BoardGranted} 次";
+            $"損管舊路徑：P1 Rank 抬升 {RankRaise} 秒、A3 強修 {A3Force} 秒、A5/A6 權重 {A56Weight} 秒、A2 派工 {A2Dispatch} 秒（A2 封洞安全 {A2Seal} 秒，仍在用）、" +
+            $"P2 Dispatch 自己派 {DispatchOwn} 次、執行器退回 {ActuatorFallback} 次｜工作板授予 {BoardGranted} 次、P3 共用 {SharedP3} 秒";
 
-        /// <summary>The ASCII field of the [CWP RESULT] line: " oldpath=rank/a3/a56/a2d/a2s/own/fallback/granted".</summary>
+        /// <summary>The ASCII field of the [CWP RESULT] line: " oldpath=rank/a3/a56/a2d/a2s/own/fallback/granted/shared".</summary>
         public static string ResultFields() =>
-            $" oldpath={RankRaise}/{A3Force}/{A56Weight}/{A2Dispatch}/{A2Seal}/{DispatchOwn}/{ActuatorFallback}/{BoardGranted}";
+            $" oldpath={RankRaise}/{A3Force}/{A56Weight}/{A2Dispatch}/{A2Seal}/{DispatchOwn}/{ActuatorFallback}/{BoardGranted}/{SharedP3}";
 
         /// <summary>The module: its round reset (ModuleList).</summary>
         internal static Module Register() => new Module("損管舊路徑")
@@ -89,8 +104,8 @@ namespace CrewWorkPriorities
         /// <summary>Round start: every count back to zero.</summary>
         internal static void Reset()
         {
-            RankRaise = A3Force = A56Weight = A2Dispatch = A2Seal = DispatchOwn = ActuatorFallback = BoardGranted = 0;
-            rankAt = a3At = a56At = a2DispatchAt = a2SealAt = -1;
+            RankRaise = A3Force = A56Weight = A2Dispatch = A2Seal = DispatchOwn = ActuatorFallback = BoardGranted = SharedP3 = 0;
+            rankAt = a3At = a56At = a2DispatchAt = a2SealAt = sharedAt = -1;
         }
     }
 }

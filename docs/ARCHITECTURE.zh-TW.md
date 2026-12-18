@@ -65,8 +65,20 @@ Lua 模組到這時才會裝好補丁，所以報告放在這裡。
       └─ PriorityRules（AIObjective.CalculatePriority 的 postfix）：Rank（所有規則）→ Executor.Adjust（租約）
          RepairRules、FirstAidRules……
 
-WorldState.Refresh（每秒一次）→ Refreshed：DamageControl、SealGuard、FireFighting、Dispatch、DomainHost.Tick（2.22.0：
- 14 個領域的五格和帳本），再 WorkBoard.Compute，最後 Outcomes.Tick（監看）：
+LuaCs think（2.22.4，伺服器每一格呼叫一次）→ FrameDriver.Frame：每格跑一個相位，再跑分段工作到畫格上限
+ （<RuntimeFixes slicer>，framecap 6 毫秒）；每秒一輪 8 個相位，各有預算（phasebudget × 比重）：
+ 0 物品快照      ItemScan.Swap：開始下一次分段掃描物品（掃完就馬上換成讀的那份）
+ 1 情勢          WorldState.Situation：各種旗標
+ 2 損管評估      DamageControl.Refresh、SealGuard.Refresh
+ 3 火警與派工    FireFighting.Refresh、Dispatch.Refresh
+ 4 全船領域      DomainHost.Tick、IncidentBook.Tick（敵船、破洞、火災）、ShipMode.Tick（L0）
+ 5 工作板：名冊  WorkBoard.ComputeRoster（下面 1–5 步）、BotStates.Tick（L3，只會更嚴）
+ 6 工作板：求解  WorkBoard.ComputeSolve（6–9 步）、Actuator.Watch
+ 7 結果監看      Outcomes.Tick：名單、時鐘、傷亡每秒看，其他監看輪流每秒一個（可延後）
+ 分段工作        物品掃描、空罐盤點、出航檢查、醫療回報：一次一步，不超過畫格上限（單一步不會被切開：A28）
+分段關掉（或驅動沒在跑）時：2.22.3 的懶惰鏈，WorldState.Refresh（每秒一次，第一個需要的人觸發）
+ → Refreshed：DamageControl、SealGuard、FireFighting、Dispatch、DomainHost.Tick、IncidentBook.Tick、ShipMode.Tick，
+ 再 WorkBoard.Compute（含 BotStates.Tick），最後 Outcomes.Tick。兩種方式 WorkBoard.Compute 裡面都是：
  1 Roster.Refresh        名冊：CWP 管的 bot（能不能工作、位置、技能、性格）和玩家（PlayerWatch 看到他在做什麼）
  2 HullChart.Refresh     房間和通道（門、火、水、停靠有變才重建）
  3 WorkFeed.Sweep        過期的待辦
@@ -81,7 +93,9 @@ WorldState.Refresh（每秒一次）→ Refreshed：DamageControl、SealGuard、
 - **順序很重要**：排在前面的功能先決定這個 bot 要做什麼，所以順序只由 `ModuleList.cs` 決定。兩個補丁改到同一個方法時，
   通常會明確寫出 `priority`。例外是 `AIObjectiveGoTo.Act`：`Travel` 必須排在 `Scooters` 前面，清單裡有註明。
 - **每個 bot 都會呼叫一次這些函式。** 大多數其實是一次處理全船，約每秒一次（`Update()` 有自己的計時器）；參數有 bot 的才只處理那個 bot。
-- **狀況**（`WorldState`）每秒更新一次，由第一個需要它的功能觸發。更新完會執行 `Refreshed`：先更新損管，再更新補洞安全（誰可以去補哪一間的破洞），然後是滅火班、損管調度，最後是工作板的計算。
+- **狀況**（`WorldState`）每秒更新一次。分段開著時（2.22.4 預設），由畫格驅動當作相位 1 跑，舊鏈的其餘部分是相位 2–7，
+  每個伺服器格跑一個，順序不變（先決定再套用也不變）；某個相位連續 3 秒超過預算會印「相位…超過預算」（I8）。分段關著時就是 2.22.3 的鏈：
+  第一個需要的功能觸發更新，然後 `Refreshed` 依序跑損管、補洞安全、滅火班、損管調度、領域和事故，最後是工作板的計算。
 - **先決定，再套用**：原版的迴圈裡也會呼叫 `WorldState.Refresh`（目標過濾要問狀況），所以 `WorkBoard.Compute` 只做決定、排進佇列；
   工作目標在 `WorkBoard.Apply` 建立、綁定、移除，也就是那個 bot 下一次排序一開始、沒有任何迴圈在走訪它們的時候。
 
@@ -274,7 +288,7 @@ WorldState.Refresh（每秒一次）→ Refreshed：DamageControl、SealGuard、
   還要它時不撤（拾回撿起之後、換彈箱預留了箱子之後）。功能只聽到 `Granted` 和 `Ended`。
 - **成本模型**（`Domain/Scheduling/Value.cs`，純規則）：一格（bot，工作）值 `Gain = S·q·(P(τ) − P(τ+H))` 條命，減去去的人的風險 `R`、
   離開的崗位 `O`、用掉的庫存 `C` 和 `κ·τ`。`P` 是對著工作時鐘的線性成功率；「晚一點」從這件工作最快的人算起，所以已經在現場的人
-  不會比遠處的人便宜。每條命一樣重（玩家＝bot）。每一項都是估計，程式裡標 APPROX（`// APPROX:`），A1–A26：
+  不會比遠處的人便宜。每條命一樣重（玩家＝bot）。每一項都是估計，程式裡標 APPROX（`// APPROX:`），A1–A28：
   - A1 成功率斜坡 `P(τ)`：直線，加上餘裕；
   - A2 發布者沒說明的工作種類用的預設利害（`Stakes.Default`）；
   - A3 沉船分攤（下沉、壓壞）和裝置的命（依威脅的 `DeviceLives*`）；
@@ -305,8 +319,12 @@ WorldState.Refresh（每秒一次）→ Refreshed：DamageControl、SealGuard、
   - A24（2.22.4）抽樣的補丁（16 次量 1 次）不算進畫格計時（`Perf.FrameMark`）；`patchclock` 讓一回合完整計時（回合開始時生效）；
   - A25（2.22.4）一個焊工每秒燒 0.5 點（一罐 100 點；原版從 200 耐久的罐子每秒取 1）：處理中的每件破洞事故讓焊槍燃料庫存這樣減少
     （`DamageControl.WeldBurnPerSecond`）；
-  - A26（2.22.4）分段的物品快照是最後一份完整的掃描，大約晚 1–2 秒，最多 10 秒（`ItemScan.FrontCeiling`），超過就讀的人自己同步掃；
-    讀的人本來就會檢查 `Removed`。
+  - A26（2.22.4）分段的物品快照是最後一份完整的掃描，掃完馬上換上，所以最多晚大約 1 秒加上掃描本身，最多 10 秒
+    （`ItemScan.FrontCeiling`），超過就讀的人自己同步掃；讀的人本來就會檢查 `Removed`；前後比較的數量（醫護做的醫療裝置）直接數；
+  - A27（2.22.4 審查）結果監看：名單、時鐘、傷亡每秒看，其他五個（命令、重複、近身協同、戰備換裝、不變式）每秒輪一個，
+    所以各 5 秒一次；相位 7 被延後時，每秒那三個照跑（`Outcomes.Core`）；
+  - A28（2.22.4 審查）分段工作的一步不會被切開：醫療回報看一個船員（`EntryOf` 每個發現都問原版一次）可能超過畫格上限幾毫秒；
+    架子盤點每 16 個架子停一次。
 - **風險上限**（`Risk.WithinCap`）：人命和船的工作最多 `min(20%, ½·可救的命)`，但不低於財產的 1%；財產和拾回 1%；已經沒救的不冒險。
   路上的風險連續 2 秒超過上限的 1.25 倍，執行器和 `Boarding.Watch` 就中止；`FailMemory` 讓那個 bot 30 秒內不再接這件事。
 - **分層精確求解**（`ClearingHouse.Layers`）：人命、船、其他，依序在上一層剩下的人裡各做一次匈牙利指派；任期和換手上限維持穩定，
@@ -374,6 +392,37 @@ WorldState.Refresh（每秒一次）→ Refreshed：DamageControl、SealGuard、
   打開的 45 秒內不再關，bot 打開的 5 秒後再關（它正在走的路線經過這扇門，從往回兩個節點到往前一個；路線走完了、門是路線終點、門的節點已經在目前節點後面（複查 5），或是關門時那條路線，要它已經走到門的另一邊才算）。工作板正在關的門，火場規則不再派第二個人（複查 4）。
 - **缺電**（`DamageControl/Assessment/DamageControl.Starved*`）：開著、電壓低於最低值的重要設備，從它所在的電網和沿電線走到第一個卡住的
   東西，給一個原因：沒電源、電源停了、過載（A18）、斷線、繼電器開著、不明。原因持續 2 秒才說，回合開始的 10 秒內不說。只診斷。
+
+## 狀態機、事故和畫格驅動（2.22.4）
+
+- **狀態種類**：狀態機規格（`Domain/Machines`，用 `MachineSpec.Builder` 建）的每個狀態是其中一種：定時（Timed，逾時就離開）、
+  監看（Watched，可以停著，但超過時限 I2 監看會印紅字「沒往下走也沒交出」）、保持（Held，被 CWP 以外的東西留住：玩家命令、倒地、
+  靠港、敵船還在附近；D10，沒有逾時）、平時（Ground，每個機器一個，沒有逾時）、結束（Terminal）。每一對（狀態, 事件）不是一條邊就是
+  寫明原因的 `Ignore`；搶先事件（`Preempts`）不等停留時間。狀態機的數字只放在 `Hysteresis.cs`（CWP101）。
+- **目錄和檢查器**：`MachineCatalog` 列出七份規格：傷兵、敵船、破洞、火災、全船狀態（L0）、船員（L3，`BotStates`）、租約鏡像（L2）。
+  check-all 的 `MACHINES specs=7 … problems=0` 就是靜態檢查器（規則 1–8：到得了、非結束狀態都有出口、逾時或時限、一個平時、每一對
+  都有決定、搶先事件離得開每個有停留時間的狀態……）；`inspect.ps1 machines` 印出表格。轉換時的不變式（`Tracked.Check`）每次狀態改變都會檢查，
+  違反印「[CWP 狀態] 不變式：…」。
+- **全船狀態（L0，`<MachineFixes shipmode>`）**：整艘船一個答案：靠港、巡航、警戒、戰鬥、進水、棄船。`ShipSignalSource.Read`
+  收集訊號（只算潛艇上的火、沒寫原因的破洞、敵船、死信、進水、召回）；`ShipModeRules` 安靜 5 秒才往下降（A20）。它回答無線電危機（D7）、
+  戰後安靜的關卡和基地的「船上需要人手」。舊旗標照樣算、照樣比較（`ship_diff`、「與舊旗標不一致」）；`IncidentBook.Calm()` 維持
+  2.22.3 的意思（敵船和死信），所以 shipmode=false 就是 2.22.3 的無線電。
+- **船員狀態機（L3，`<MachineFixes botmachine>`）**：每個 CWP 管的 bot 一份（有空、工作中、照玩家命令、反射、不能工作、在哨站、
+  在船外、倒地），在相位 5 名冊之後走一步。`Roster.WhyNot` 先問它，它只會比舊判斷更嚴（停留時間）；比舊判斷鬆是問題行
+  （`l3_looser`）。租約鏡像（L2，`leasemachine`）用它的表檢查每一次租約狀態的寫入。
+- **破洞和火災事故（`<IncidentFixes breach fire>`）**：潛艇上每個有已知外破口的艙、母港每個著火的艙各一份（`Breach.Feed`、
+  `Fire.Feed`）：發現 → 沒人管或已派 → 處理中 → 控制住 → 恢復 → 結束 → 移除。沒人派的事故帶著負責功能寫明的原因
+  （`Dispatch.WhyUnstaffed`、`FireFighting.WhyUnstaffed`，`Deferred`）；沒原因超過 30 秒（火 15 秒）就是紅字 I1
+  「沒人派也沒說原因」，I2 不管有原因的。無線電「[room]破了洞，現在沒人能去補」真的說出口之後，才取代工作板的「沒人走得開」。
+  重點行：開始、轉成沒人管、轉成控制住（每份最多 3 行）；其他是工作板細節。
+- **畫格驅動（`<RuntimeFixes slicer framecap slicedms phasebudget patchclock>`）**：見「遊戲進行中」。連續 3 秒超過預算的相位
+  改成每 5 秒跑一次（只有相位 7 可以；它每秒的核心照跑）。分段工作：做一半停超過 0.5 秒（分段或驅動關了）就丟掉、算過時，
+  不會拿舊的讀數做完。
+- **舊的損管路徑**：P0（2.17.1 的據點順序和 `<Dispatch enabled>`）在 2.22.4 刪除（D1）：使用者的三個回合紀錄（p1217、p1217b、
+  p1217c）分別印了 94／125／139 行「[CWP 損管] 指派：」，這行只有 `Dispatch.enabled=true` 才會印，也沒有使用者設定覆蓋，所以 P0
+  從來沒跑過。P1（`<ActuatorFixes damage>` 關：Dispatch.Rank 抬升、A3、A5/A6、A2 派工那半）和 P2（`<BoardFixes damageboard>`
+  關：Dispatch 自己派）保留，由 `OldPathMeter` 計數（「損管舊路徑」、RESULT 的 `oldpath=`）。同樣的決定點在預設路徑上跑，算在
+  「P3 共用」，不算 P1。D2（刪 P1/P2）在 2.22.9 依這些數字決定。
 
 ## 下層呼叫上層
 
@@ -495,8 +544,9 @@ WorldState.Refresh（每秒一次）→ Refreshed：DamageControl、SealGuard、
   [測試說明](TESTING.zh-TW.md#檢查重構)）。2.15.0 拆分子模組時就是這樣驗證的：2385 個方法中有 2361 個完全相同，
   其餘 24 個都是刻意修改的。
 - **計時器固定錯開，不用亂數（D11，2.22.4）**：分段開著時，`Cadence.Due` 把計時器第一次到期的時間，依它的鍵（或呼叫的成員和行號）
-  和這回合的 `Level.Seed` 雜湊，在一個週期內以 1/8 秒為單位錯開，各模組的計時器就不會擠在同一格畫面。不用 `Random`：頻率不變，
-  同一回合重播結果一樣。週期 1 秒以內的、分段關著時都不錯開。
+  和這回合的 `Level.Seed` 雜湊，在一個週期內以 1/8 秒為單位錯開，用它的計時器就不會擠在同一格畫面。不用 `Random`：頻率不變，
+  同一回合重播結果一樣。週期 1 秒以內的、分段關著時都不錯開。2.22.4 只有五處用 `Cadence.Due`（Armory、Husks、死亡監看、Gunnery、
+  CombatGear）；127 個模組自己的計時器（棘輪 R20）還沒錯開，之後的版本（2.22.10 整理）再改用 `Cadence.Due`。
 - **「保持」和「平時」狀態沒有逾時（D10，2.22.4）**：狀態機裡的保持狀態（玩家命令、倒地、靠港）和每個機器唯一的平時狀態不受
   「每個狀態都要能逾時」的規則限制；其他狀態不是定時（逾時就離開）就是監看（時限是 I2 警報）。靜態檢查器（check-all 的 `MACHINES`）
   用這些規則檢查 `MachineCatalog` 裡的每一份規格。

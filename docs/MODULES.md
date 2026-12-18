@@ -1080,7 +1080,7 @@ What is broken and how bad it is; leaks, fires, doors, the reactor and repairs.
 
 | Class | What it does | Registers |
 |---|---|---|
-| `DamageControl` (13 files) | Damage control after a disaster (reactor destroyed, hull breached, flooding): revive the downed first, then whatever is lost soonest by its clock (a pool of dry rooms filling, the sub's buoyancy, power, a meltdown, air; `Dispatch` gives out the jobs); with the dispatch off, 2.17.1's order: seal a dry base, restore power and life support, then reclaim the sub room by room outward from the base. | 損管, reset, `<Crisis>` |
+| `DamageControl` (13 files) | Damage control after a disaster (reactor destroyed, hull breached, flooding): revive the downed first, then whatever is lost soonest by its clock (a pool of dry rooms filling, the sub's buoyancy, power, a meltdown, air; `Dispatch` gives out the jobs). 2.17.1's base-first order (seal a dry base, then reclaim outward) was deleted in 2.22.4 (D1); the rooms' rings from the base remain only as the A5/A6 distance weight (P1). | 損管, reset, `<Crisis>` |
 | `StarvedCause` | Why an important load is starved (2.22.3 §3.10); None when it isn't. |  |
 
 Uses: Board/Domains, Board/Incidents, Combat/Turrets, Crew/Awareness, Crew/HomeScope, Crew/Identity, Crew/Ledger, Crew/Situation, Crew/Speech, DamageControl/Dispatch, DamageControl/Doors, DamageControl/Fire, DamageControl/Foam, DamageControl/Pressure, DamageControl/Reactor, DamageControl/SealGuard, Domain/Machines, Domain/Scheduling, Domain/Ship, Foundation/Configuration, Foundation/Diagnostics, Foundation/Modules, Foundation/Profiles, Logistics/Equipment, Logistics/Storage, Medical/BuddyAid, Medical/Casualty, Medical/OutsideRescue

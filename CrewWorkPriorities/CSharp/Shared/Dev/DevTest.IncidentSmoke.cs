@@ -60,12 +60,12 @@ namespace CrewWorkPriorities
             }
             foreach (int id in knownHulls)
             {
-                if (CrewWorkPriorities.Breach.KnownAtRead(id) && !(IncidentBook.State(IncidentKind.Breach, id) is IncidentState s && s != IncidentState.Retired))
+                if (CrewWorkPriorities.Breach.KnownAtRead(id) && !CrewWorkPriorities.Breach.RetiredAtRead(id) && !(IncidentBook.State(IncidentKind.Breach, id) is IncidentState s && s != IncidentState.Retired))
                 {
                     wrong.Add($"{Awareness.RoomName(Leases.HullOf(id))} 有已知的外破口卻沒有事故");
                 }
             }
-            int runs = HazardRuns(IncidentKind.Breach, knownHulls, CrewWorkPriorities.Breach.KnownAtRead, now, wrong);
+            int runs = HazardRuns(IncidentKind.Breach, knownHulls, CrewWorkPriorities.Breach.KnownAtRead, CrewWorkPriorities.Breach.HandAtRead, now, wrong);
             Sweep("事故：破洞事故對得上已知的外破口、有人派就有租約、已控制就沒有已知破口", wrong, knownHulls.Count + runs, "個艙／事故");
         }
 
@@ -80,20 +80,23 @@ namespace CrewWorkPriorities
             }
             foreach (int id in knownHulls)
             {
-                if (CrewWorkPriorities.Fire.BurningAtRead(id) && !(IncidentBook.State(IncidentKind.Fire, id) is IncidentState s && s != IncidentState.Retired))
+                if (CrewWorkPriorities.Fire.BurningAtRead(id) && !CrewWorkPriorities.Fire.RetiredAtRead(id) && !(IncidentBook.State(IncidentKind.Fire, id) is IncidentState s && s != IncidentState.Retired))
                 {
                     wrong.Add($"{Awareness.RoomName(Leases.HullOf(id))} 已知著火卻沒有事故");
                 }
             }
-            int runs = HazardRuns(IncidentKind.Fire, knownHulls, CrewWorkPriorities.Fire.BurningAtRead, now, wrong);
+            int runs = HazardRuns(IncidentKind.Fire, knownHulls, CrewWorkPriorities.Fire.BurningAtRead, CrewWorkPriorities.Fire.HandAtRead, now, wrong);
             Sweep("事故：火災事故對得上已知的火、有人派就有租約", wrong, knownHulls.Count + runs, "個艙／事故");
         }
 
         /// <summary>
         /// Each live run of a kind: open (Detected..Working) only while its hazard is known (now and at the last read), a
-        /// lease on its hull while Assigned or Working, and (a breach) Contained only with no known open outer gap.
+        /// lease on its hull while Assigned or Working (now or at the feed's last read: 2.22.4 review incidents-10, a lease
+        /// that ended or parked after the read is the next read's change), and (a breach) Contained only with no known open
+        /// outer gap. A hull whose run retired at the last read is not missing its run (2.22.4 review: the next read begins it).
         /// </summary>
-        private static int HazardRuns(IncidentKind kind, HashSet<int> knownHulls, System.Func<int, bool> atRead, double now, List<string> wrong)
+        private static int HazardRuns(IncidentKind kind, HashSet<int> knownHulls, System.Func<int, bool> atRead, System.Func<int, bool> handAtRead,
+            double now, List<string> wrong)
         {
             var live = new List<(int Key, IncidentState State)>();
             IncidentBook.Of(kind, live);
@@ -106,7 +109,7 @@ namespace CrewWorkPriorities
                 bool open = state is IncidentState.Detected or IncidentState.Unstaffed or IncidentState.Assigned or IncidentState.Working;
                 if (open && !known && !knownThen) { wrong.Add($"{room} 的事故在{HazardWords(state)}，但已經不知道有{(kind == IncidentKind.Fire ? "火" : "破口")}了"); }
                 bool settled = now - IncidentBook.Entered(kind, key) >= IncidentSettle;
-                if (settled && (state is IncidentState.Assigned or IncidentState.Working) && IncidentBook.LeaseOn(kind, hull) == null)
+                if (settled && (state is IncidentState.Assigned or IncidentState.Working) && IncidentBook.LeaseOn(kind, hull) == null && !handAtRead(key))
                 {
                     wrong.Add($"{room} 的事故在{HazardWords(state)}，但這個艙沒有租約");
                 }

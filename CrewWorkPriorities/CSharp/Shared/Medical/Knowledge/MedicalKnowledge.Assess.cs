@@ -158,7 +158,10 @@ namespace CrewWorkPriorities
             return MedStock.Of(item).Count(i => !i.Removed && i.Prefab.Identifier == item && Counts(i.ConditionPercentage, device) && Ours(i));
         }
 
-        /// <summary>For the self-check (snapshot = direct count): <see cref="CountAboard(Identifier)"/> by walking every item.</summary>
+        /// <summary>
+        /// <see cref="CountAboard(Identifier)"/> by walking every item: the self-check (snapshot = direct count), and 2.22.4
+        /// review: the medic's device batch before and after (a just-made device may not be in the snapshot yet).
+        /// </summary>
         internal static int CountAboardDirect(Identifier item)
         {
             if (ItemBans.Banned(item)) { return 0; }

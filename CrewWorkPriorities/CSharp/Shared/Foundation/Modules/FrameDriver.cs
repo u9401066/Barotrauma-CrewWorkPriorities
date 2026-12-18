@@ -6,7 +6,8 @@
 // Ref R38 too: GameServer.StartGame is a coroutine (ds_all.cs:204356) that starts the round (GameSession.StartRound,
 // :204433) and yields before LuaCs's roundStart fires at its end (:204684), so the driver only runs once this round's
 // module reset armed it with this round's main sub (frames in between would tick the last round's state).
-// Idea only (no code copied): R. Nystrom, Game Programming Patterns, "Game Loop" (Ref R39).
+// Idea only (no code copied): R. Nystrom, Game Programming Patterns, "Game Loop" (Ref R39). The once-a-second cycle keeps
+// vanilla's own cadence: HumanAIController re-sorts a bot's objectives every SortTimer = 1 s, staggered (Ref R47).
 using Barotrauma;
 using Microsoft.Xna.Framework;
 using System.Diagnostics;
@@ -132,7 +133,11 @@ namespace CrewWorkPriorities
             if (second == cycleSecond && nextPhase > slot) { return; }
             var phase = (Phase)nextPhase;
             nextPhase++;
-            if (Phases.Skips(phase, cycles)) { return; }
+            if (Phases.Skips(phase, cycles))
+            {
+                RunLight(phase);
+                return;
+            }
             var run = Phases.Run(phase);
             if (run == null) { return; }
             long begin = Perf.Begin();
@@ -145,6 +150,18 @@ namespace CrewWorkPriorities
             Perf.FrameMark.Note(Phases.Name(phase));
             if (phase == Phase.Roster) { rosterMs = ms; }
             else if (phase == Phase.Solve && !double.IsNaN(rosterMs)) { Perf.FrameMark.Board(rosterMs + ms); }
+        }
+
+        /// <summary>2.22.4 review (runtime-3): a deferred phase's light part on a skipped cycle, timed in its slot (not its budget).</summary>
+        private static void RunLight(Phase phase)
+        {
+            var light = Phases.Light(phase);
+            if (light == null) { return; }
+            long begin = Perf.Begin();
+            try { light(); }
+            catch (System.Exception e) { ModLog.Error($"相位「{Phases.Name(phase)}」（延後時）", e); }
+            finally { Perf.End(Phases.Slot(phase), begin); }
+            Perf.FrameMark.Note(Phases.Name(phase));
         }
 
         /// <summary>

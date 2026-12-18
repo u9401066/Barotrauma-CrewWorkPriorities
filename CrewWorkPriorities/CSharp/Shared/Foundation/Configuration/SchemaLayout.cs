@@ -54,6 +54,15 @@ namespace CrewWorkPriorities
             "contentfixes.wearables", "contentfixes.skillaliases", "runtimefixes.settingsmenu",
         };
 
+        /// <summary>
+        /// Settings read once at the round start besides root enabled (2.22.4 review paths-3: PatchClock.Latch runs from
+        /// FrameDriver.Reset, so the patch clock waits for the next round).
+        /// </summary>
+        private static readonly HashSet<string> nextRound = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "runtimefixes.patchclock",
+        };
+
         /// <summary>Entries whose tab is not their section's (§6: starvedwhy is in Comms).</summary>
         private static readonly Dictionary<string, SettingTab> tabOverrides = new Dictionary<string, SettingTab>(StringComparer.Ordinal)
         {
@@ -112,14 +121,15 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// When a change applies (§3.3, checked by grep in K2): next round for root enabled (the master gate at the round start);
+        /// When a change applies (§3.3, checked by grep in K2): next round for root enabled (the master gate at the round start)
+        /// and RuntimeFixes.patchclock (latched at the round start);
         /// after a restart for the content repairs made at load and RuntimeFixes.settingsmenu (§6: read per machine at launch);
         /// at once for the rest (Config.Load reads them again; the Integrations switches are declared again on Config.Loaded and
         /// the log file asks its switch at every line).
         /// </summary>
         private static SettingApplies AppliesOf(SettingInfo s, bool root)
         {
-            if (root && s.Key == "enabled") { return SettingApplies.NextRound; }
+            if ((root && s.Key == "enabled") || nextRound.Contains(s.Key)) { return SettingApplies.NextRound; }
             return nextLaunch.Contains(s.Key) ? SettingApplies.NextLaunch : SettingApplies.Now;
         }
 

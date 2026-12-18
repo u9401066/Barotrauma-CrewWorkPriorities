@@ -56,6 +56,13 @@ namespace CrewWorkPriorities
             return why;
         }
 
+        /// <summary>
+        /// 2.22.4 review (paths-5): <see cref="Holds"/> as a yes or no, with no words built (vanilla's per-gap leak target test
+        /// asks it, many times a second).
+        /// </summary>
+        internal static bool IsHeld(Character bot, WorkKey key, double now) =>
+            bot != null && entries.Count > 0 && !key.IsEmpty && entries.TryGetValue((bot.ID, Norm(key)), out var e) && now < e.Until;
+
         /// <summary>The same test without counting a refusal (the kinds' appraisals ask it for every bot every second).</summary>
         internal static string Holds(Character bot, WorkKey key, double now)
         {

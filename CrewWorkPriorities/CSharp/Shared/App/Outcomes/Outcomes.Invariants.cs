@@ -33,13 +33,16 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<string, HashSet<string>> violated = new Dictionary<string, HashSet<string>>();
         /// <summary>The round's totals per invariant: cases looked at, and the inputs their sources had (for the self check).</summary>
         private static readonly Dictionary<string, (long Looked, long Inputs)> invariantTotals = new Dictionary<string, (long, long)>();
-        /// <summary>Seconds the monitors ran this round.</summary>
+        /// <summary>Times the monitors ran this round (2.22.4 review: every 5 s, in turn with the other monitors).</summary>
         private static int invariantTicks;
+        /// <summary>Game seconds the monitors last ran (−∞: not this round): "逾時未報" allows for the time since (Outcomes.Unreported).</summary>
+        private static double invariantsAt = double.NegativeInfinity;
 
-        /// <summary>Once a second: every monitor, each in its own try; a new key is one red audit line and one count.</summary>
+        /// <summary>Every 5 s (in turn): every monitor, each in its own try; a new key is one red audit line and one count.</summary>
         private static void WatchInvariants(double now)
         {
             invariantTicks++;
+            invariantsAt = now;
             foreach (var monitor in Monitors)
             {
                 violations.Clear();
@@ -92,6 +95,7 @@ namespace CrewWorkPriorities
             violated.Clear();
             invariantTotals.Clear();
             invariantTicks = 0;
+            invariantsAt = double.NegativeInfinity;
             foreach (var monitor in Monitors) { monitor.Reset(); }
         }
     }

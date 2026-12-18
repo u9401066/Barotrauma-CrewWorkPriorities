@@ -68,18 +68,22 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Runs now past their timeout by more than the I2 grace that the I2 monitor has not reported this round (machines
-        /// whose horizons it reads; should be 0). 0 while the monitors haven't run this round.
+        /// whose horizons it reads; should be 0). 0 while the monitors haven't run this round. 2.22.4 review (machines-7): a run
+        /// counts only if it was already past the grace when I2 last ran (the monitors run in turn, every 5 s, and a deferred
+        /// phase 7 runs them less often), so a run that crossed its horizon since is I2's next look, not a miss.
         /// </summary>
         internal static int Unreported()
         {
             if (invariantTicks == 0) { return 0; }
+            double now = Barotrauma.Timing.TotalTime;
             var late = new List<MachineLate>();
-            MachineWatch.Overdue(Barotrauma.Timing.TotalTime, late);
+            MachineWatch.Overdue(now, late);
             violated.TryGetValue("I2", out var said);
+            double sinceI2 = now - invariantsAt;
             int n = 0;
             foreach (var l in late)
             {
-                if (l.For - l.Timeout <= UnreportedAfter) { continue; }
+                if (l.For - sinceI2 - l.Timeout <= UnreportedAfter) { continue; }
                 if (said == null || !said.Contains($"{l.Machine}:{l.Key}:{l.State}")) { n++; }
             }
             return n;

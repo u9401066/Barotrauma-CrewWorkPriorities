@@ -237,6 +237,11 @@ namespace CrewWorkPriorities
         private const double SurveyFresh = 10.0;
         /// <summary>Floor items looked at per step.</summary>
         private const int SurveySlice = 256;
+        /// <summary>
+        /// Shelves looked at per step (2.22.4 review runtime-2: the whole shelf walk was one step, several ms with Home &amp;
+        /// Harbor's station, past the frame cap; a step now looks at this many shelves and their contents).
+        /// </summary>
+        private const int ShelfSlice = 16;
 
         /// <summary>The finished sliced survey (null: none) and when it finished.</summary>
         private static List<(Item Item, Source From)> surveyed;
@@ -310,8 +315,11 @@ namespace CrewWorkPriorities
             yield return 0;
             // Spent ones on a shelf or dock that doesn't refill (Home & Harbor's small shelf with no oxygen generator linked),
             // whether or not storage's map lists it as a cabinet.
-            foreach (var shelf in Item.ContainerItems.ToArray())
+            var shelves = Item.ContainerItems.ToArray();
+            for (int s = 0; s < shelves.Length; s++)
             {
+                var shelf = shelves[s];
+                if ((s + 1) % ShelfSlice == 0) { yield return 0; }
                 if (shelf.Removed || shelf.OwnInventory == null || !HomeScope.IsHome(shelf.Submarine) || Storage.RefillerWorks(shelf)) { continue; }
                 foreach (var item in shelf.OwnInventory.AllItems)
                 {

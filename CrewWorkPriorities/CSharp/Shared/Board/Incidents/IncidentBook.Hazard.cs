@@ -86,7 +86,7 @@ namespace CrewWorkPriorities
         /// <summary>2.22.4: the incident's "nobody can get to it" line was said this run (true too when there is no such incident).</summary>
         public static bool Said(IncidentKind kind, int key) => !runs.TryGetValue((kind, key), out var run) || run.Said;
 
-        /// <summary>2.22.4: the incident's line was said (once per run).</summary>
+        /// <summary>2.22.4: the incident's line was said (once per run; 2.22.4 review: only when the radio delivered it).</summary>
         public static void MarkSaid(IncidentKind kind, int key)
         {
             if (runs.TryGetValue((kind, key), out var run)) { run.Said = true; }
@@ -116,19 +116,36 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// 2.22.4 (§9): the incident line speaks for this offer (a seal duty or a fire team on a hull with an open breach or
-        /// fire incident), so the board's own "nobody can get away" line is not said too (one line per event).
+        /// 2.22.4 (§9): the incident line spoke for this offer (a seal duty or a fire team on a hull whose breach or fire
+        /// incident is unstaffed and whose "nobody can get to it" line the radio delivered this run), so the board's own
+        /// "nobody can get away" line is not said too (one line per event). 2.22.4 review (incidents-4, experience-3): only
+        /// then; in every other case (detected, a declared reason or a dead letter, extra hands for an assigned hull, a line
+        /// the crisis caps dropped) the board's line speaks as in 2.22.3.
         /// </summary>
         public static bool VoicesFor(in WorkOffer offer)
         {
-            if (offer.Key.Kind == WorkKind.FireTeam) { return Enabled(IncidentKind.Fire) && IsOpen(IncidentKind.Fire, offer.Key.Target); }
+            if (offer.Key.Kind == WorkKind.FireTeam) { return Enabled(IncidentKind.Fire) && Spoke(IncidentKind.Fire, offer.Key.Target); }
             if (offer.Key.Kind != WorkKind.DamageDuty || (offer.Needs & WorkNeeds.Welder) == 0) { return false; }
-            return Enabled(IncidentKind.Breach) && IsOpen(IncidentKind.Breach, offer.SiteHull);
+            return Enabled(IncidentKind.Breach) && Spoke(IncidentKind.Breach, offer.SiteHull);
         }
 
-        /// <summary>The incident of this kind and key is open (Detected..Working).</summary>
-        private static bool IsOpen(IncidentKind kind, int key) =>
-            State(kind, key) is IncidentState s && Array.IndexOf(OpenStates, s) >= 0;
+        /// <summary>The incident of this kind and key is unstaffed and its line was delivered this run.</summary>
+        private static bool Spoke(IncidentKind kind, int key) =>
+            runs.TryGetValue((kind, key), out var run) && run.Said && State(kind, key) == IncidentState.Unstaffed;
+
+        /// <summary>2.22.4 review (machines-2, incidents-3): a breach run with a declared reason nobody is sent; I2 leaves it alone (I1's rule).</summary>
+        private static bool BreachExcused(int key) => Deferred(IncidentKind.Breach, key) != null;
+
+        /// <summary>2.22.4 review: a fire run with a declared reason nobody is sent; I2 leaves it alone (I1's rule).</summary>
+        private static bool FireExcused(int key) => Deferred(IncidentKind.Fire, key) != null;
+
+        /// <summary>
+        /// 2.22.4 review (experience-5): a breach's or fire's change printed as a key line: into Unstaffed (nobody is on it)
+        /// or Contained (it is out or sealed); its begin is always one. The rest (assigned, working, recovered, closed,
+        /// retired, timeouts) is Board detail, so a 15-hull attack prints about 45 lines, not 120.
+        /// </summary>
+        private static bool HazardKeyStep(IncidentState from, IncidentState to) =>
+            to == IncidentState.Unstaffed || to == IncidentState.Contained;
 
         /// <summary>
         /// 2.22.4 (§3.4 Assigned): the live, unparked lease that staffs this hull's hazard (null: none). A breach: a damage

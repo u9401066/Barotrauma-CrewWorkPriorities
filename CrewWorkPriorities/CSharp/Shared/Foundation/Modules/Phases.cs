@@ -46,6 +46,8 @@ namespace CrewWorkPriorities
 
         /// <summary>What each phase runs (null: nothing set).</summary>
         private static readonly System.Action[] runs = new System.Action[Count];
+        /// <summary>2.22.4 review (runtime-3): what a deferred phase still runs on the cycles it skips (null: nothing).</summary>
+        private static readonly System.Action[] lights = new System.Action[Count];
         /// <summary>Each phase's budget in ms at phasebudget 2 (0.75 of it for phases 0 and 5, half for 7: Wiring's figures).</summary>
         private static readonly float[] budgets = new float[Count];
         /// <summary>Each phase may be deferred when over budget.</summary>
@@ -76,8 +78,17 @@ namespace CrewWorkPriorities
             Phases.deferrable[(int)p] = deferrable;
         }
 
+        /// <summary>
+        /// 2.22.4 review (runtime-3): what deferrable phase <paramref name="p"/> still runs on a cycle its deferral skips (the
+        /// outcome monitors' every-second part: the losses and the clock watch), timed in the phase's slot, not its budget.
+        /// </summary>
+        public static void SetLight(Phase p, System.Action light) => lights[(int)p] = light;
+
         /// <summary>What phase <paramref name="p"/> runs (null: not set).</summary>
         internal static System.Action Run(Phase p) => runs[(int)p];
+
+        /// <summary>What deferred phase <paramref name="p"/> runs on a skipped cycle (null: nothing).</summary>
+        internal static System.Action Light(Phase p) => lights[(int)p];
 
         /// <summary>Phase <paramref name="p"/>'s budget now, ms: Wiring's figure scaled by &lt;RuntimeFixes phasebudget&gt; / 2.</summary>
         internal static float Budget(Phase p) => budgets[(int)p] * Fixes.PhaseBudget.Value / WiredAt;

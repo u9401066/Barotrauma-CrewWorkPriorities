@@ -74,8 +74,21 @@ vanilla: AIObjectiveManager.SortObjectives   whenever vanilla re-ranks one bot's
       └─ PriorityRules (postfix on AIObjective.CalculatePriority): Rank (every rule) → Executor.Adjust (the lease)
          RepairRules, FirstAidRules, …
 
-WorldState.Refresh (once a second) → Refreshed: DamageControl, SealGuard, FireFighting, Dispatch, DomainHost.Tick (2.22.0:
- the 14 domains' five stages and the ledger), then WorkBoard.Compute, then Outcomes.Tick (the monitors):
+LuaCs think (once per server tick, 2.22.4) → FrameDriver.Frame: one phase per tick, then spread jobs up to the frame cap
+ (<RuntimeFixes slicer>, framecap 6 ms); a cycle of 8 phases a second, each with its budget (phasebudget × weight):
+ 0 物品快照      ItemScan.Swap: starts the next sliced item walk (it becomes the front as soon as it ends)
+ 1 情勢          WorldState.Situation: the flags
+ 2 損管評估      DamageControl.Refresh, SealGuard.Refresh
+ 3 火警與派工    FireFighting.Refresh, Dispatch.Refresh
+ 4 全船領域      DomainHost.Tick, IncidentBook.Tick (EnemyVessel, Breach, Fire), ShipMode.Tick (L0)
+ 5 工作板：名冊  WorkBoard.ComputeRoster (steps 1-5 below), BotStates.Tick (L3, stricter only)
+ 6 工作板：求解  WorkBoard.ComputeSolve (steps 6-9), Actuator.Watch
+ 7 結果監看      Outcomes.Tick: crew, clocks and losses every second, one other monitor in rotation (deferrable)
+ spread jobs     the item walk, the empties survey, the departure check, the medical look: a step at a time, never
+                 past the frame cap (a single step is not cut: A28)
+Slicer off (or the driver not running): the 2.22.3 lazy chain, WorldState.Refresh (once a second, on the first request)
+ → Refreshed: DamageControl, SealGuard, FireFighting, Dispatch, DomainHost.Tick, IncidentBook.Tick, ShipMode.Tick, then
+ WorkBoard.Compute (with BotStates.Tick), then Outcomes.Tick. Inside WorkBoard.Compute either way:
  1 Roster.Refresh        rows: managed bots (fitness, place, skills, trait) and players (what PlayerWatch sees them do)
  2 HullChart.Refresh     the rooms and portals (rebuilt only when doors, fire, water or docking change)
  3 WorkFeed.Sweep        open tasks past their time to live
@@ -92,9 +105,11 @@ WorldState.Refresh (once a second) → Refreshed: DamageControl, SealGuard, Fire
   `Travel` has to come before `Scooters`; that's noted in the list.
 - **Hooks are called for every bot.** Most of them still do their work for the whole crew at once, every second or so
   (`Update()` with its own timer). Those that take the bot as a parameter work on that bot.
-- **The situation** (`WorldState`) is refreshed once a second, on the first request. When that's done, `Refreshed` runs damage
-  control, then the seal guard (who may seal which breached room), then the fire teams, then the damage-control dispatch,
-  and last the work board's tick.
+- **The situation** (`WorldState`) is refreshed once a second. With the slicer on (2.22.4, the default) the frame driver
+  runs it as phase 1 and the rest of the old chain as phases 2-7, one per server tick, in the same order (decide, then
+  apply, is unchanged); a phase over its budget three seconds running prints 「相位…超過預算」 (I8). With the slicer off it
+  is the 2.22.3 chain: refreshed on the first request, then `Refreshed` runs damage control, the seal guard, the fire
+  teams, the dispatch, the domains and incidents, and last the work board's tick.
 - **Decide, then apply.** `WorldState.Refresh` is also reached from inside vanilla's loops (a target filter asks for the
   situation), so `WorkBoard.Compute` only decides and queues; the objectives are created, bound and removed in
   `WorkBoard.Apply`, at the start of that bot's next sort, where nothing iterates over them.
@@ -356,7 +371,7 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
   `Gain = S·q·(P(τ) − P(τ+H))` lives, minus the rescuer's risk `R`, the post left `O`, the stock used `C` and `κ·τ`.
   `P` is a linear success ramp against the offer's clock; "later" is measured from the fastest feasible bot of the
   offer, so a holder on site is never valued below a far bot. Every life weighs the same (player = bot). Every term is an
-  estimate and marked APPROX in the code (`// APPROX:`), A1–A26:
+  estimate and marked APPROX in the code (`// APPROX:`), A1–A28:
   - A1 the success ramp `P(τ)`: linear, with its margin;
   - A2 the default stakes of kinds whose publisher states none (`Stakes.Default`);
   - A3 the ship-loss shares (sink, crush) and the device lives (`DeviceLives*` by threat);
@@ -396,8 +411,14 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
   - A25 (2.22.4) one welder burns 0.5 condition points a second (of 100 per tank; vanilla takes 1 a second from a
     200-health tank): the welding-fuel stock drains by this for each breach incident in Working
     (`DamageControl.WeldBurnPerSecond`);
-  - A26 (2.22.4) the sliced item snapshot is the last complete walk, about 1–2 s old, at most 10 s
-    (`ItemScan.FrontCeiling`) before a read walks synchronously; every reader already checks `Removed`.
+  - A26 (2.22.4) the sliced item snapshot is the last complete walk: it becomes the front as soon as it ends, so it is
+    at most about 1 s old plus the walk itself, and at most 10 s (`ItemScan.FrontCeiling`) before a read walks
+    synchronously; every reader already checks `Removed`; a before/after count (the medic's device batch) counts live;
+  - A27 (2.22.4 review) the outcome monitors: crew, clocks and losses run every second, the other five (orders,
+    duplicates, close combat, gear, invariants) one per second in rotation, so each every 5 s; a deferred phase 7 still
+    runs the every-second three (`Outcomes.Core`);
+  - A28 (2.22.4 review) one spread-job step is not cut: one crewmate of the medical look (`EntryOf` asks vanilla per
+    finding) can take a few ms past the frame cap; the shelf survey yields every 16 shelves.
 - **The risk cap** (`Risk.WithinCap`): Life and Ship work at most `min(20 %, ½ · savable lives)`, never under the 1 %
   property cap; property work and salvage 1 %; nothing for what is already lost. The actuator and `Boarding.Watch` abort
   when the risk on the way stays above 1.25 × the cap for 2 s; `FailMemory` then keeps the bot off the task for 30 s.
@@ -507,6 +528,48 @@ and the root `enabled`; `cwp_board legacy` turns the ShipFixes ones off and keep
   minimum voltage gets one cause, from the grid it is in and a walk of its power wires to the first blocker: no source,
   source down, overload (A18), broken link, relay open, unknown. A cause is said once it has held 2 s, never in a round's
   first 10 s. Diagnosis only.
+
+## State machines, incidents and the frame driver (2.22.4)
+
+- **State kinds.** Every state of a machine spec (`Domain/Machines`, built with `MachineSpec.Builder`) is one of: Timed
+  (it leaves by its own timeout), Watched (it may stay, but past its horizon the I2 monitor prints a red 「沒往下走也沒交出」
+  line), Held (held by something outside CWP: a player's order, downed, docked, an enemy vessel still near; D10, no
+  timeout), Ground (one per machine: the resting state, no timeout) and Terminal. Every (state, event) pair is an edge or an
+  explicit `Ignore` with its reason; preempting events (`Preempts`) bypass dwells. Machine numbers live only in
+  `Hysteresis.cs` (CWP101).
+- **The catalog and its checker.** `MachineCatalog` lists the seven specs: the casualty, the enemy vessel, the breach, the
+  fire, the ship mode (L0), the crew member (L3, `BotStates`) and the lease mirror (L2). check-all's `MACHINES specs=7 …
+  problems=0` line is the static checker (rules 1-8: reachability, a way out of every non-terminal state, timeouts or
+  horizons, one Ground, every pair decided, preempts leave every dwelled state…); `inspect.ps1 machines` prints the
+  tables. Transition-time invariants (`Tracked.Check`) are asked on every applied change and print 「[CWP 狀態] 不變式：…」.
+- **ShipMode (L0, `<MachineFixes shipmode>`).** One answer for the whole ship: Docked, Cruising, Alert, Combat, Flooding,
+  Abandon. `ShipSignalSource.Read` gathers the signals (sub fires only, breaches with no declared reason, the enemy
+  vessel, the dead letter, flooding, the recall); `ShipModeRules` steps down only after 5 s of quiet (A20). It answers the
+  radio crisis (D7), the after-battle quiet gates and the station's 「船上需要人手」. The old flags are still computed and
+  compared (`ship_diff`, 「與舊旗標不一致」); `IncidentBook.Calm()` keeps its 2.22.3 meaning (enemy vessel and dead letter),
+  so shipmode=false gives the 2.22.3 radio.
+- **BotStates (L3, `<MachineFixes botmachine>`).** One run per managed bot (Free, Working, PlayerOrdered, Reflex, OffDuty,
+  AtOutpost, Outside, Down), stepped in phase 5 after the roster. `Roster.WhyNot` asks it first, and it can only be
+  stricter than the old checks (a dwell); a looser answer is a problem line (`l3_looser`). The lease mirror (L2,
+  `leasemachine`) checks every lease state write against its table.
+- **Breach and Fire incidents (`<IncidentFixes breach fire>`).** One run per crew-sub hull with a known outer gap, and per
+  home hull on fire (`Breach.Feed`, `Fire.Feed`): Detected → Unstaffed or Assigned → Working → Contained → Recovered →
+  Closed → Retired. A run nobody is sent to carries its owner's declared reason (`Dispatch.WhyUnstaffed`,
+  `FireFighting.WhyUnstaffed`, `Deferred`); a run with no reason past 30 s (fire 15 s) is the red I1 line
+  「沒人派也沒說原因」, and I2 leaves runs with a reason alone. The radio line 「[room]破了洞，現在沒人能去補」 replaces the
+  board's 「沒人走得開」 only once it was really said. Key lines: begin, →Unstaffed, →Contained (at most 3 a run); the rest is
+  Board detail.
+- **The frame driver (`<RuntimeFixes slicer framecap slicedms phasebudget patchclock>`).** See "While playing". A phase
+  over budget three seconds running is deferred to every 5th second (only phase 7 may be; its every-second core still
+  runs). Spread jobs: a pass left half done for more than 0.5 s (the slicer or the driver went off) is dropped and counted
+  stale, never finished with old reads.
+- **Old damage paths.** P0 (2.17.1's base-first order and `<Dispatch enabled>`) was deleted in 2.22.4 (D1): all three of
+  the user's round logs (p1217, p1217b, p1217c) print 94 / 125 / 139 「[CWP 損管] 指派：」 lines, which only the
+  `Dispatch.enabled=true` branch prints, and no settings override existed, so P0 never ran. P1 (`<ActuatorFixes damage>` off:
+  Dispatch.Rank's raises, A3, A5/A6, the A2 dispatch half) and P2 (`<BoardFixes damageboard>` off: Dispatch gives jobs
+  itself) are kept, metered by `OldPathMeter` (「損管舊路徑」, `oldpath=` on the RESULT line). The same decision points
+  running on the default path are counted as 「P3 共用」, not P1. D2 (deleting P1/P2) is decided in 2.22.9 from those
+  numbers.
 
 ## Calls from a lower to an upper layer
 
@@ -638,8 +701,10 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
   this way: 2361 of 2385 methods were identical, and each of the other 24 is a deliberate change.
 - **Deterministic timer offsets, no jitter (D11, 2.22.4).** With the slicer on, `Cadence.Due` offsets a timer's first
   due time by a hash of its key (or caller member and line) and the round's `Level.Seed`, in 1/8 s steps within its
-  period, so the module timers stop firing on the same frame. No `Random`: rates stay exact and a round replays the same.
-  Steps of 1 s or less, and the slicer off, get no offset.
+  period, so the timers that use it stop firing on the same frame. No `Random`: rates stay exact and a round replays the
+  same. Steps of 1 s or less, and the slicer off, get no offset. Only five sites use `Cadence.Due` in 2.22.4 (Armory,
+  Husks, the deaths watch, Gunnery, CombatGear); the 127 raw module timers (ratchet R20) get no offset yet and move to
+  `Cadence.Due` in a later version (2.22.10 consolidation).
 - **Held and Ground states have no timeout (D10, 2.22.4).** In a state machine a Held state (a player's order, downed,
   docked) and the one Ground state per machine are exempt from the rule that every state must time out; every other state
   is Timed (it leaves by its timeout) or Watched (its horizon is an I2 alarm). The checker (`MACHINES` in check-all) holds

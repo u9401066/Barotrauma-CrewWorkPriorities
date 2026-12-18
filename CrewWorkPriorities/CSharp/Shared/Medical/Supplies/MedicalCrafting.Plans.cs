@@ -252,7 +252,8 @@ namespace CrewWorkPriorities
                     Target = t.Item,
                     Item = step.Item,
                     Started = now,
-                    Before = final ? MedicalKnowledge.CountAboard(t.Item) : CountOurs(step.Item),
+                    // 2.22.4 review (runtime-1): counted live, as the batch's settle counts it.
+                    Before = final ? MedicalKnowledge.CountAboardDirect(t.Item) : CountOurs(step.Item),
                     Patient = t.Patient,
                 };
                 string stock = $"船上 {t.Have}/{t.Need}{(t.Patient ? "，有傷患要用" : "")}";

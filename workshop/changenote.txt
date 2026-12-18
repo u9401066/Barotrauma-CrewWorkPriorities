@@ -1,3 +1,15 @@
+2.22.4
+- The whole ship has one state (docked, cruising, alert, combat, flooding, abandon). It decides when the radio goes into crisis mode, when ammo and medicine are restocked after a fight, and whether the station may borrow hands (a small ballast leak or a fire in a station room no longer stops station work). Switch: <MachineFixes shipmode>.
+- Each bot has a state too (free, working, on your order, reflex, off duty, at the outpost, outside, down); it only ever makes the crew stricter (a bot just back from your order or a reflex waits a moment). Switches: <MachineFixes botmachine leasemachine>.
+- A bot on your order that is the only one who could take a Life or ship job asks you first ("…只有我走得開，但我還在照你的命令做。要我去嗎？"); it never leaves your order on its own. Switch: <MachineFixes orderask>.
+- Breaches and fires are tracked incidents like the enemy sub: detected, nobody on it (with the reason), assigned, working, contained, recovered. When nobody at all can go, a bot says so on the radio ("X破了洞，現在沒人能去補（…）！"); a red line names one nobody was sent to without a reason. Switches: <IncidentFixes breach fire>.
+- In combat the gun and helm posts count as ship work on the board. Switch: <BoardFixes poststakes>.
+- CWP's per-second work is spread over the frames, at most 6 ms a frame, so the server no longer spikes once a second. Switches: <RuntimeFixes slicer framecap slicedms phasebudget>; <RuntimeFixes patchclock> times every patch from the next round (diagnostic).
+- A leak a bot gave up on twice is left to others for 180 s, also for the board's seal jobs. Switch: <DamageFixes leakmemory>.
+- Removed: 2.17.1's base-first damage-control order (three round logs showed it never ran); <Dispatch enabled> is retired. The two older damage paths are kept behind <ActuatorFixes damage> and <BoardFixes damageboard> and counted in the round line 損管舊路徑: please send that line.
+- The escort/warden mirrors were not built; <MachineFixes mirrors> has no effect yet.
+- cwp_board legacy still puts the whole round back to 2.20.7. Built against game 1.15.40.0 and LuaCs 1.0.125. Tested: static checks only, never run in game; please report from play with the round lines (效能, 船況, 名冊, 事故, 損管舊路徑) and any red or orange [CWP] line.
+
 2.22.3
 - Settings window: press ESC, then "CWP 設定" / "CWP Settings" under vanilla's Settings. Nine tabs, search, labels in Traditional Chinese, Simplified Chinese or English, Apply / Discard changes / Reset all. Switch: <RuntimeFixes settingsmenu> (read when the game or server starts).
 - Presets 原版 (vanilla: CWP's behaviour patches off from the next round; the content fixes stay, other mods' adapters stay bound but idle), 平衡 (balanced: shipped values), 全自動 (autonomy: balanced + enemy-sub salvage + combat gear at the alarm). Your previous file is kept as settings.prev.xml (上一份 / cwp_config preset prev swaps it back).

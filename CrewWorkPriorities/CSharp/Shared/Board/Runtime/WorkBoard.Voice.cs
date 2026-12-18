@@ -39,6 +39,7 @@ namespace CrewWorkPriorities
             {
                 // 2.22.4 (§9): a breach's or fire's own line ("[room]破了洞，現在沒人能去補…", IncidentBook.VoicesFor) replaces
                 // this one: one line per event. Not marked said, so the board speaks again once the incident is closed.
+                // 2.22.4 review: only once the radio delivered that line and while the incident is still unstaffed.
                 if (firstUnstaffed && IncidentBook.VoicesFor(first)) { return; }
                 // "Nobody can get away, who can go?" is untrue from a bot that could take the task itself: an open offer or a
                 // large crew's unplanned row was never checked for who can do it (the small crew's sequencer did), so there

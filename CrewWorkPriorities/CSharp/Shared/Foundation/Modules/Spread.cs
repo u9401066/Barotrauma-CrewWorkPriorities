@@ -21,6 +21,11 @@ namespace CrewWorkPriorities
         private const int Capacity = 8;
         /// <summary>The freshness window when the owner names none (s): the item scan's.</summary>
         private const double DefaultFresh = 2.0;
+        /// <summary>
+        /// 2.22.4 review (runtime-4): a gap this long (game s) between two frames that stepped the jobs (the slicer switched
+        /// off, CWP gated or the driver stopped) drops every pass in progress: what they read before the gap is old.
+        /// </summary>
+        private const double ResumeGap = 0.5;
 
         /// <summary>Each job's name (null: free slot).</summary>
         private static readonly string[] names = new string[Capacity];
@@ -40,6 +45,8 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<string, int> done = new Dictionary<string, int>();
         /// <summary>Where the next frame's turn starts (round robin).</summary>
         private static int turn;
+        /// <summary>Game seconds of the last frame that stepped the jobs (NaN: none this round).</summary>
+        private static double lastStep = double.NaN;
         /// <summary>Milliseconds per stopwatch tick.</summary>
         private static readonly double msPerTick = 1000.0 / Stopwatch.Frequency;
 
@@ -110,6 +117,8 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static void Step(double now)
         {
+            if (!double.IsNaN(lastStep) && (now < lastStep || now - lastStep > ResumeGap)) { DropAll(); }
+            lastStep = now;
             double cap = Fixes.FrameCap.Value;
             for (int n = 0; n < Capacity; n++)
             {
@@ -146,6 +155,21 @@ namespace CrewWorkPriorities
             Free(i);
         }
 
+        /// <summary>
+        /// 2.22.4 review (runtime-4): the jobs were not stepped for a while: every pass in progress is dropped and counted
+        /// stale, so its owner starts a fresh one (a departure check or medical look read before the gap is never reported
+        /// with the finish time as its age).
+        /// </summary>
+        private static void DropAll()
+        {
+            for (int i = 0; i < Capacity; i++)
+            {
+                if (names[i] == null) { continue; }
+                stale[names[i]] = Stale(names[i]) + 1;
+                Free(i);
+            }
+        }
+
         /// <summary>The slot of the job <paramref name="name"/> (-1: none; null finds a free slot).</summary>
         private static int IndexOf(string name)
         {
@@ -171,6 +195,7 @@ namespace CrewWorkPriorities
             stale.Clear();
             done.Clear();
             turn = 0;
+            lastStep = double.NaN;
         }
     }
 }

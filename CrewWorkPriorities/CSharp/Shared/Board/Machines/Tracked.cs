@@ -3,6 +3,9 @@
 // transition-time invariant), Violations and Blocked are frozen surface; owner after fan-out: K2 (K3 sets Breach/Fire's Check).
 // 2.22.4 K2: the problem comes from MachineCatalog.Problem (rules 1-8); Alarms (a machine whose horizons the I2 monitor
 // reads), TimingOut (a Check knows a timeout from an event), Set (the lease mirror's forced write), Silent, PastHorizon.
+// 2.22.4 review (machines-2, incidents-3): Excused, a run its owner declared a reason for (a hazard nobody is sent to on
+// purpose) is not raised by I2; the spec and the machine checker are unchanged. (experience-5) KeyStep: which changes of a
+// KeyLines machine stay key lines (the rest Board detail), at most KeyCap a run and the first of a same-second chain only.
 using System;
 using System.Collections.Generic;
 
@@ -51,7 +54,14 @@ namespace CrewWorkPriorities
             public MachineRun<S> Run;
             /// <summary>Who it is about, for the journal ("Liza Donovan").</summary>
             public string Who;
+            /// <summary>Changes of this run printed as key lines so far (<see cref="KeyStep"/>).</summary>
+            public int Keys;
+            /// <summary>Game seconds of the last change of this run (a change in the same second is a chained one).</summary>
+            public double ChangedAt;
         }
+
+        /// <summary>The most changes of one run printed as key lines when <see cref="KeyStep"/> is set (the rest are detail).</summary>
+        private const int KeyCap = 3;
 
         /// <summary>The rules.</summary>
         public readonly MachineSpec<S, E> Spec;
@@ -82,6 +92,14 @@ namespace CrewWorkPriorities
         public bool KeyLines { get; init; }
 
         /// <summary>
+        /// 2.22.4 review (experience-5, SPEC §14 risk table: "key lines only on state change; Detail tier for chains; per-run
+        /// caps"): with <see cref="KeyLines"/>, a change (from, to) is a key line only when this says so, it is not chained
+        /// onto a change of the same run in the same second, and the run has had fewer than <see cref="KeyCap"/>; every other
+        /// change is Board detail (still in the journal). Null: every change is a key line (2.22.2's enemy vessel).
+        /// </summary>
+        public Func<S, S, bool> KeyStep { get; init; }
+
+        /// <summary>
         /// 2.22.4 (§3.8): the transition-time invariant: (key, from, to) → the problem's text, or null when it holds. Asked on
         /// every applied change; a violation is one "[CWP 狀態] 不變式：…" problem line per distinct text per round and a count,
         /// and the change is still applied (stability over purity). Null: no invariant.
@@ -94,6 +112,13 @@ namespace CrewWorkPriorities
         /// already watch; their runs past a horizon are counted in the round line instead of a red line.
         /// </summary>
         public bool Alarms { get; init; } = true;
+
+        /// <summary>
+        /// 2.22.4 review (machines-2, incidents-3): the run of this key is held on purpose by a reason its owner declared (the
+        /// breach and fire incidents: a Deferred reason, "壓載艙或氣閘，只影響浮力", "關門悶熄"…), so I2 does not raise it past
+        /// its horizon (the incident's own I1 rule reads the same reason). Null: no run is excused.
+        /// </summary>
+        public Func<int, bool> Excused { get; init; }
 
         /// <summary>
         /// 2.22.4 K2: no journal line of its own (the lease mirror: the lease's own journal already says every write, so
@@ -130,7 +155,7 @@ namespace CrewWorkPriorities
         /// <summary>Starts a run for this key in the spec's start state (a live one is started again), with a journal line.</summary>
         public void Begin(int key, string who, double now, string why = null)
         {
-            runs[key] = new Entry { Run = Machine.Begin(Spec, now), Who = who ?? "" };
+            runs[key] = new Entry { Run = Machine.Begin(Spec, now), Who = who ?? "", ChangedAt = double.NegativeInfinity };
             if (!Silent) { Journal.Note(tag, $"{Spec.Name} {who}：開始 {Spec.Words(Spec.Start)}{(string.IsNullOrEmpty(why) ? "" : $"（{why}）")}", KeyLines); }
         }
 
@@ -160,8 +185,9 @@ namespace CrewWorkPriorities
             {
                 if (!timedOut && whyOf != null) { why = whyOf(next); }
                 string cause = timedOut ? "逾時" : string.IsNullOrEmpty(why) ? ev?.ToString() ?? "" : why;
-                Journal.Note(tag, $"{Spec.Name} {e.Who}：{Spec.Words(e.Run.State)} → {Spec.Words(next)}（{cause}）", KeyLines);
+                Journal.Note(tag, $"{Spec.Name} {e.Who}：{Spec.Words(e.Run.State)} → {Spec.Words(next)}（{cause}）", IsKey(ref e, next, now));
             }
+            e.ChangedAt = now;
             if (Check != null)
             {
                 TimingOut = timedOut;
@@ -171,6 +197,16 @@ namespace CrewWorkPriorities
             e.Run = new MachineRun<S>(next, now);
             runs[key] = e;
             return (next, true, timedOut);
+        }
+
+        /// <summary>Whether this change of the run is a key line (<see cref="KeyStep"/>); counts it when it is.</summary>
+        private bool IsKey(ref Entry e, S next, double now)
+        {
+            if (!KeyLines) { return false; }
+            if (KeyStep == null) { return true; }
+            if (!KeyStep(e.Run.State, next) || e.Keys >= KeyCap || now <= e.ChangedAt) { return false; }
+            e.Keys++;
+            return true;
         }
 
         /// <summary>
@@ -216,7 +252,7 @@ namespace CrewWorkPriorities
             {
                 var run = pair.Value.Run;
                 double late = Machine.Overdue(Spec, run, now);
-                if (late <= 0) { continue; }
+                if (late <= 0 || (Excused != null && Excused(pair.Key))) { continue; }
                 Spec.TryRow(run.State, out var row);
                 into.Add(new MachineLate(Spec.Name, pair.Key, pair.Value.Who, Spec.Words(run.State), now - run.Since, row.Timeout));
             }

@@ -29,23 +29,50 @@ namespace CrewWorkPriorities
             {
                 if (h.ID == hullId) { hull = h; break; }
             }
-            if (hull == null || LeasedOn(hull)) { return null; }
+            if (hull == null) { return null; }
+            // 2.22.4 review (incidents-6): a parked member's lease still holds the room: a declared pause, not "nobody sent".
+            if (LeasedOn(hull) is BoardLease on) { return on.State == LeaseState.Parked ? $"{on.Bot?.Name} 的滅火工作暫停中" : null; }
             if (!WorkBoard.IsOn(WorkKind.FireTeam) && assigned.Count > 0) { return "滅火隊照舊派（不經工作板）"; }
             if (FighterOutsideBoard(hull) is string fighter) { return fighter; }
             if (FireSafety.Containing(hull)) { return "打不贏，先關門圍堵"; }
             if (WorkingExtinguishers() == 0) { return "沒有能用的滅火器"; }
             if (FireSafety.On && NobodyMayFight(hull)) { return "太危險：沒人能安全滅這場火"; }
             if (teamComplete && TeamFor(hull) == 0) { return "滅火隊在別的房間"; }
+            // 2.22.4 review (incidents-2): the team is complete and its members are on other rooms (TeamHull: the nearest
+            // first); the rest are held back on purpose (HoldsBack), so this room waits for a member to come free.
+            if (teamComplete && assigned.Count > 0) { return "滅火隊滿了，先打別的房間"; }
             if (!AnyFireFighterProfile()) { return "沒有人的工作表有滅火"; }
             return null;
         }
 
-        /// <summary>A team member's lease is on this room's fire (its key's target).</summary>
-        private static bool LeasedOn(Hull hull)
+        /// <summary>A team member's lease on this room's fire (its key's target; an unparked one first; null: none).</summary>
+        private static BoardLease LeasedOn(Hull hull)
         {
+            BoardLease parked = null;
             foreach (var bot in book.Holders)
             {
-                if (book.Of(bot)?.Key.Target == hull.ID) { return true; }
+                if (book.Of(bot) is not BoardLease lease || lease.Key.Target != hull.ID) { continue; }
+                if (lease.State != LeaseState.Parked) { return lease; }
+                parked ??= lease;
+            }
+            return parked;
+        }
+
+        /// <summary>
+        /// 2.22.4 review (incidents-2): the fire incident's free test asks the fire team whether <paramref name="c"/> could join
+        /// for <paramref name="hull"/> now (FireFighting's own rules, read-only, no allocation): a managed bot not held back by a
+        /// complete team, not the badly hurt while a healthy candidate exists, knowing of this fire, allowed to fight it (fire
+        /// safety), with fire-fighting in its profile now.
+        /// </summary>
+        internal static bool CanJoin(Character c, Hull hull)
+        {
+            if (c == null || hull == null || !c.IsBot || !Config.IsManagedBot(c) || HoldsBack(c)) { return false; }
+            if (!Awareness.Knows(c, Awareness.Kind.Fire, hull)) { return false; }
+            if (FireSafety.On && ((Casualty.IsWounded(c) && healthyCandidate) || !FireSafety.MayFight(c, hull))) { return false; }
+            if (Config.GetProfile(c) is not Profile profile) { return false; }
+            foreach (var entry in profile.Effective)
+            {
+                if (entry.Order == ExtinguishFires && WorldState.Holds(entry.When)) { return true; }
             }
             return false;
         }

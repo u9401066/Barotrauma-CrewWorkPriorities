@@ -78,7 +78,7 @@ namespace CrewWorkPriorities
             var ids = totals.Select(t => t.Id).ToList();
             bool all = ids.Contains("I1") && ids.Contains("I2") && ids.Contains("I5");
             Check("不變式：I1、I2、I5 都登記了，本回合有在跑", all && ticks > 0,
-                $"監視器 {(ids.Count == 0 ? "沒有" : string.Join("、", ids))}；跑了 {ticks} 秒");
+                $"監視器 {(ids.Count == 0 ? "沒有" : string.Join("、", ids))}；跑了 {ticks} 次");
             foreach (var t in totals)
             {
                 if (t.Inputs <= 0) { continue; }

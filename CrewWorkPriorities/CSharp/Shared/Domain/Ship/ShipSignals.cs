@@ -22,9 +22,9 @@ namespace CrewWorkPriorities
         public readonly bool DeadLetter;
         /// <summary>An enemy-vessel incident is in Detected..Recovered (Crisis reads it).</summary>
         public readonly bool EnemyOpen;
-        /// <summary>A fire incident is open (Detected..Working).</summary>
+        /// <summary>A fire aboard one of our subs: a fire incident open (Detected..Working) there, or the 2.22.3 sub-fire flag (2.22.4 review: never the joined station's).</summary>
         public readonly bool FireOpen;
-        /// <summary>A breach incident is open (Detected..Working).</summary>
+        /// <summary>A breach incident is open (Detected..Working) with no declared reason nobody is sent (2.22.4 review: a deferred hole is left out).</summary>
         public readonly bool BreachOpen;
         /// <summary>The departure recall (HomeScope.Recall).</summary>
         public readonly bool Recall;
@@ -145,7 +145,7 @@ namespace CrewWorkPriorities
         /// <summary>Crisis (§3.3; D7's radio rules): a hard mode, an enemy vessel Detected..Recovered, or a dead letter open.</summary>
         public static bool Crisis(ShipModeState m, in ShipSignals s) => Hard(m) || s.EnemyOpen || s.DeadLetter;
 
-        /// <summary>Station hands (§3.3): a hard mode, Alert with a fire or breach open, or the departure recall.</summary>
+        /// <summary>Station hands (§3.3): a hard mode, Alert with a sub fire or an undeferred breach open, or the departure recall.</summary>
         public static bool NeedsHands(ShipModeState m, in ShipSignals s) =>
             Hard(m) || (m == ShipModeState.Alert && (s.FireOpen || s.BreachOpen)) || s.Recall;
 
@@ -154,8 +154,8 @@ namespace CrewWorkPriorities
             (m == ShipModeState.Docked || m == ShipModeState.Cruising) && !s.EnemyOpen && !s.FireOpen && !s.BreachOpen && !s.DeadLetter;
 
         /// <summary>
-        /// C0 addition, the after-battle gate: IncidentBook.Calm() widened to every kind (no enemy vessel Detected..Working, no
-        /// fire or breach open, no dead letter) and not flooding or abandoning. Not mode-based on purpose: the after-battle
+        /// C0 addition, the after-battle gate: IncidentBook.Calm() widened (no enemy vessel Detected..Working, no sub fire or
+        /// undeferred breach open, no dead letter) and not flooding or abandoning. Not mode-based on purpose: the after-battle
         /// gates exist to run while the combat flag still holds (an enemy vessel contained nearby keeps the mode in Combat).
         /// </summary>
         public static bool Quiet(ShipModeState m, in ShipSignals s) =>

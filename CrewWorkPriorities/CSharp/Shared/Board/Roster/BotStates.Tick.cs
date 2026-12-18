@@ -2,6 +2,11 @@
 // checks. Runs right after Roster.Refresh (phase 5, Wiring's roster phase) and only on a fresh roster, so its signals are the
 // rows' own sources of the same second. No LINQ and no allocation on the steady path: a journal or a log line is built only
 // on a change.
+// 2.22.4 review (spec-15, a recorded deviation from SPEC §3.2 "signals from MemberRow"): the row cannot give them. MemberRow
+// masks (Fitness: Down hides Unfit; Avail: Ordered hides Reflex), while the machine ranks Reflex above an order (BotMachine.
+// Target) and a dwelled state's Holds needs its own signal unmasked. So the same delegates are asked again, once per bot per
+// second in phase 5 (工作板：名冊); the phase's time is on the 效能 line (相位「工作板：名冊」), and a later version may store the unmasked
+// bits in the row (ROADMAP 2.22.5).
 using Barotrauma;
 using System.Collections.Generic;
 
