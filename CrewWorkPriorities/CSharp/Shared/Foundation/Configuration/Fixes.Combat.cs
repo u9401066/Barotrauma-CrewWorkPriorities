@@ -73,5 +73,29 @@ namespace CrewWorkPriorities
         /// asks the gunner on the radio; into a guarded player's lane it goes and the rescuer says so.
         /// </summary>
         public static readonly Switch LaneRescue = Add("CombatFixes", "lanerescue", true, "救人避開砲口");
+        /// <summary>
+        /// muzzlefrom (2.22.6.1 hotfix H5, FIXPLAN-1218): a turret's lane starts where the round leaves (the muzzle, vanilla's
+        /// Turret.GetFiringPosition, or the first wall between the pivot and the muzzle), forward of it; behind the muzzle only
+        /// within the round's blast, never behind the pivot. The player's guard, the bot's launch check and the bot gunner's gate
+        /// (CloseCombat.CrewNearShot) use the one geometry. Off: from the pivot with a lane-wide box behind it (2.22.6).
+        /// </summary>
+        public static readonly Switch MuzzleFrom = Add("CombatFixes", "muzzlefrom", true, "射線從砲口起算");
+        /// <summary>
+        /// lanewall (2.22.6.1 H5): a crewmate whose centre is out of its room's rectangle (vanilla keeps the room near a gap)
+        /// but has an intact wall of its sub between it and the lane is behind that wall, not out in the water. Off: out of the
+        /// rectangle is out (2.22.6).
+        /// </summary>
+        public static readonly Switch LaneWall = Add("CombatFixes", "lanewall", true, "牆後的人不算在射線上");
+        /// <summary>
+        /// laneshoo (2.22.6.1 H5): a managed bot that holds a shot is told at once to get out of the lane (one line, 30 s
+        /// apart; plans its way again, comes in unless out there for a reason), and a held turret keeps its lane. Off: only the
+        /// once-a-second crew check, and a held turret's lane lapses 3 s after its last real shot (2.22.6).
+        /// </summary>
+        public static readonly Switch LaneShoo = Add("CombatFixes", "laneshoo", true, "叫擋砲口的人讓開");
+        /// <summary>
+        /// combataside (2.22.6.1 H8): an escort in a fight (vanilla's AIObjectiveCombat, where the escort's own Act does not
+        /// run) steps out of its charge's line of fire first, as it does while following. Off: only while following (2.22.6).
+        /// </summary>
+        public static readonly Switch CombatAside = Add("CombatFixes", "combataside", true, "護衛交戰中讓開射線");
     }
 }

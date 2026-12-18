@@ -18,6 +18,11 @@ namespace CrewWorkPriorities
     {
         /// <summary>A player order or an escort holds the bot (Escort.HasActiveOrders). Connected in App/RosterClaims.cs.</summary>
         public static Func<AIObjectiveManager, bool> Ordered = m => false;
+        /// <summary>
+        /// 2.22.6.1 H7: a player's own order only, not the crew's own sortie (Escort.HasPlayerOrders): what parks a lease
+        /// whose own grant started that sortie (<see cref="Leases"/>' sweep). Connected in App/RosterClaims.cs.
+        /// </summary>
+        public static Func<AIObjectiveManager, bool> PlayerOrdered = m => false;
         /// <summary>Wounded or off duty (Casualty.IsWounded, Triage.OffDuty).</summary>
         public static Func<Character, bool> Unfit = c => false;
         /// <summary>On light duty (Casualty.OnLightDuty).</summary>

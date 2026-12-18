@@ -13,4 +13,6 @@
   <cwpline.combat.lane.rescue.bot>[player], [name] is in front of your gun, hold fire, I'm going out to get them!</cwpline.combat.lane.rescue.bot>
   <cwpline.combat.guard.player>[name] is in front of [turret] (about [m] m): this shot was held. You can fire as soon as the line is clear.</cwpline.combat.guard.player>
   <cwpline.combat.guard.howto>(CWP friendly-fire guard; to fire anyway, set &lt;CombatFixes playerguard&gt; to false in priorities.xml.)</cwpline.combat.guard.howto>
+  <cwpline.combat.lane.move>[player], I am in front of your gun, moving out of the way!</cwpline.combat.lane.move>
+  <cwpline.combat.guard.player.behind>[name] is behind the muzzle of [turret] (about [m] m, inside the round's blast); this shot is held. It fires once the lane is clear.</cwpline.combat.guard.player.behind>
 </infotexts>

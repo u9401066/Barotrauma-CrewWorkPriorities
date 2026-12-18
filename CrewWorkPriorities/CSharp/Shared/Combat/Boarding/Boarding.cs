@@ -146,6 +146,9 @@ namespace CrewWorkPriorities
         /// The enemy vessel <paramref name="player"/> needs cover on (null: none): he is on it, or in the water at it with a
         /// weapon in hand; its incident is Working, Contained or Recovered; able hostiles are aboard; and he is conscious, or
         /// down while the party already holds his offers or an Extract lease holds him (the party never leaves him alone).
+        /// 2.22.6.1 H6 (&lt;IncidentFixes boardwater&gt;): in the water at it whatever is in his hands, when his cover is held
+        /// or he is within Sides.NearHull of it (on 12-18 a plasma cutter in hand made it a water cover, which the stay window
+        /// blocked and recalled after the vessel was contained: 「禁止出艙：敵船開火中」, nobody reached him).
         /// </summary>
         private static Submarine Wants(Character player, out IncidentState state)
         {
@@ -153,7 +156,8 @@ namespace CrewWorkPriorities
             var vessel = Sides.VesselOf(player);
             if (vessel == null) { return null; }
             bool inWater = (player.CurrentHull ?? player.AnimController?.CurrentHull) == null;
-            if (inWater && !HoldsWeapon(player)) { return null; }
+            if (inWater && !HoldsWeapon(player) &&
+                !(Fixes.BoardWater.On && (HeldFor(player) || Sides.HullDistance(vessel, player.WorldPosition) <= Sides.NearHull))) { return null; }
             if (IncidentBook.State(IncidentKind.EnemyVessel, vessel.ID) is not IncidentState s ||
                 s is not (IncidentState.Working or IncidentState.Contained or IncidentState.Recovered)) { return null; }
             state = s;

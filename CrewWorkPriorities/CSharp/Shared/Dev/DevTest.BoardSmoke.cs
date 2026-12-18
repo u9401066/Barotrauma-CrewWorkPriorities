@@ -21,6 +21,7 @@ namespace CrewWorkPriorities
             BoardOrphanChecks(now);
             BoardFeedChecks(now);
             BoardConsoleChecks();
+            OwnSortieCheck();
             Check("工作板：決策步驟從沒改到 bot 的工作清單", WorkBoard.Mutations == 0, $"{WorkBoard.Mutations} 拍改到了（重入 {WorkBoard.Reentries} 次）");
             BoardPerfCheck();
             if (Invasive) { BoardInvasive(); }
