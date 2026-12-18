@@ -16,6 +16,9 @@ namespace CrewWorkPriorities
         {
             if (!w.Due.Remove(room)) { return; }
             seenRooms.Add(room);
+            // 2.22.5 (K4, survey): when the round saw it (recovery's Survey item), and a room asked first counted.
+            visitedAt[room] = now;
+            if (w.First.Remove(room)) { FirstVisited++; }
             roomsSeen++;
             if (HomeScope.PlaceOf(room.Submarine) == HomePlace.Station) { w.StationRooms++; } else { w.SubRooms++; }
             foreach (var item in Item.RepairableItems)
