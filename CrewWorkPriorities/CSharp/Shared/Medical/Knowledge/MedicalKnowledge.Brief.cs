@@ -26,6 +26,8 @@ namespace CrewWorkPriorities
             public string Key;
             /// <summary>The afflictions named or counted here (one per finding).</summary>
             public readonly List<Identifier> Conditions = new List<Identifier>();
+            /// <summary>2.22.6 K2: <see cref="BriefSteps"/> ran to its end (a brief cut short is used once, never kept).</summary>
+            public bool Done;
         }
 
         private const int BriefParts = 3;
@@ -39,38 +41,53 @@ namespace CrewWorkPriorities
             if (!Active || patient?.CharacterHealth == null || medic == null || patient.IsDead) { return null; }
             var signs = Triage.VitalsOf(patient);
             bool scanned = Scanned(patient, medic);
-            var findings = Assess(patient, medic, 5f, scanner: scanned || signs.Serious);
+            var findings = Assess(patient, medic, BriefMinStrength, scanner: scanned || signs.Serious);
             var info = new BriefInfo();
             var parts = new List<string>();
             var key = new List<string>();
-            foreach (var f in findings)
-            {
-                var a = f.Affliction;
-                bool sign = signs.Ids.Contains(a.Identifier.Value);
-                // Worth a line: one of the vital signs, something a medic treats, or what medical.xml has a note for.
-                if (!sign && !f.Watched && !NeedsCare(a, patient.CharacterHealth) && Chronic(a) == null) { continue; }
-                if (Of(a.Identifier) is Condition c && c.Hidden && !sign && !scanned) { continue; }
-                string plan = !f.Item.IsEmpty ? (f.Then.IsEmpty ? $"用{ShortName(f.Item)}" : $"先用{ShortName(f.Item)}，再用{ShortName(f.Then)}") : f.Problem;
-                // 2.21.1: a known source aboard keeps giving it (an Ignis Latex Canister): treating alone can't keep up.
-                if (Hazards.FeedingSource(patient, a.Identifier) is string source) { plan += $"（{source}還在補，先移開）"; }
-                // Being watched isn't lacking anything (the medic doesn't stand by for it, nothing is made for it).
-                if (f.Item.IsEmpty && !f.Watched) { info.Lacking = true; }
-                foreach (var id in f.Missing) { if (!info.Missing.Contains(id)) { info.Missing.Add(id); } }
-                // A watch's text changes every second (its trend): its key doesn't, or the diagnosis was said again and again.
-                key.Add($"{a.Identifier}:{(f.Watched ? "watch" : f.Item.IsEmpty ? f.Problem : f.Item.Value)}");
-                info.Conditions.Add(a.Identifier);
-                if (parts.Count < BriefParts) { parts.Add($"{f.Name} {a.Strength:0}（{plan}）"); }
-            }
+            foreach (var f in findings) { Describe(f, patient, signs, scanned, info, parts, key); }
+            return Compose(patient, info, parts, key) ? info : null;
+        }
+
+        /// <summary>
+        /// One finding into the brief (2.22.6 K2: <see cref="BriefOf"/>'s per-finding work, shared with <see cref="BriefSteps"/>):
+        /// named when worth a line, its plan or problem, what is missing for it, and its part of the key.
+        /// </summary>
+        private static void Describe(Finding f, Character patient, Triage.Vitals signs, bool scanned, BriefInfo info, List<string> parts, List<string> key)
+        {
+            var a = f.Affliction;
+            bool sign = signs.Ids.Contains(a.Identifier.Value);
+            // Worth a line: one of the vital signs, something a medic treats, or what medical.xml has a note for.
+            if (!sign && !f.Watched && !NeedsCare(a, patient.CharacterHealth) && Chronic(a) == null) { return; }
+            if (Of(a.Identifier) is Condition c && c.Hidden && !sign && !scanned) { return; }
+            string plan = !f.Item.IsEmpty ? (f.Then.IsEmpty ? $"用{ShortName(f.Item)}" : $"先用{ShortName(f.Item)}，再用{ShortName(f.Then)}") : f.Problem;
+            // 2.21.1: a known source aboard keeps giving it (an Ignis Latex Canister): treating alone can't keep up.
+            if (Hazards.FeedingSource(patient, a.Identifier) is string source) { plan += $"（{source}還在補，先移開）"; }
+            // Being watched isn't lacking anything (the medic doesn't stand by for it, nothing is made for it).
+            if (f.Item.IsEmpty && !f.Watched) { info.Lacking = true; }
+            foreach (var id in f.Missing) { if (!info.Missing.Contains(id)) { info.Missing.Add(id); } }
+            // A watch's text changes every second (its trend): its key doesn't, or the diagnosis was said again and again.
+            key.Add($"{a.Identifier}:{(f.Watched ? "watch" : f.Item.IsEmpty ? f.Problem : f.Item.Value)}");
+            info.Conditions.Add(a.Identifier);
+            if (parts.Count < BriefParts) { parts.Add($"{f.Name} {a.Strength:0}（{plan}）"); }
+        }
+
+        /// <summary>
+        /// The brief's end (2.22.6 K2: shared with <see cref="BriefSteps"/>): fainting again and again, then the text and the key;
+        /// false when nothing is worth saying.
+        /// </summary>
+        private static bool Compose(Character patient, BriefInfo info, List<string> parts, List<string> key)
+        {
             int faints = Triage.Faints(patient);
             if (faints >= 2)
             {
                 parts.Add($"{Triage.FaintSpan / 60.0:0} 分鐘內昏迷 {faints} 次");
                 key.Add("faints");
             }
-            if (parts.Count == 0) { return null; }
+            if (parts.Count == 0) { return false; }
             info.Text = string.Join("、", parts);
             info.Key = string.Join("|", key.OrderBy(k => k));
-            return info;
+            return true;
         }
 
         /// <summary>

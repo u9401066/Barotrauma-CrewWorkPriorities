@@ -34,8 +34,7 @@ namespace CrewWorkPriorities
             {
                 p.Patch(typeof(AIObjectiveRescueAll), nameof(AIObjectiveRescueAll.IsValidTarget), typeof(NeurotraumaCare), postfix: nameof(TargetPostfix),
                     args: new[] { typeof(Character) }, priority: Patcher.Last);
-                p.Patch(typeof(Item), nameof(Item.ApplyTreatment), typeof(NeurotraumaCare), prefix: nameof(LimbPrefix),
-                    args: new[] { typeof(Character), typeof(Character), typeof(Limb) }, priority: Patcher.First);
+                // 2.22.6 K2 (SPEC-2.22.6 §3.9): LimbPrefix is called from the merged Item.ApplyTreatment patch (Medical/Patches/TreatPatches).
             }
         };
 

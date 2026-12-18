@@ -35,7 +35,8 @@ namespace CrewWorkPriorities
         internal static bool NeedsBlood(Character c)
         {
             var health = c?.CharacterHealth;
-            if (health == null || c.IsDead || !NtBridge.Present || Of(BloodLoss) is not Condition k) { return false; }
+            // 2.22.6 K2 (SPEC-2.22.6 §3.13): blood packs are the BloodTypes capability's (declared by the Neurotrauma adapter when its code is there).
+            if (health == null || c.IsDead || !Capabilities.Has(Capability.BloodTypes) || Of(BloodLoss) is not Condition k) { return false; }
             float loss = Strength(health, BloodLoss);
             float least = k.Remedies.Where(r => r.Effect > 0f && r.From > 0f).Select(r => r.From).DefaultIfEmpty(0f).Min();
             if (loss <= 0f || loss < least) { return false; }

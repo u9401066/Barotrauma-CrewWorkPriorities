@@ -204,9 +204,11 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>One crewmate as <paramref name="medic"/> sees them: the report's entry, and what the ward round's look comes to (MedBrief.Exam.cs).</summary>
-        private static Entry EntryOf(Character c, Character medic)
+        private static Entry EntryOf(Character c, Character medic) => EntryFrom(c, BriefOf(c, medic));
+
+        /// <summary>2.22.6 K2 (SPEC-2.22.6 §3.12): <see cref="EntryOf"/> from a brief already made (the spread look makes it in sub-steps).</summary>
+        private static Entry EntryFrom(Character c, MedicalKnowledge.BriefInfo brief)
         {
-            var brief = BriefOf(c, medic);
             var signs = Triage.VitalsOf(c);
             float vitality = AIObjectiveRescueAll.GetVitalityFactor(c);
             string text = brief?.Text ?? signs.Text;
@@ -220,25 +222,6 @@ namespace CrewWorkPriorities
             }
             entry.Key = Key(c.ID, entry.Level, entry.Down, entry.Lacking, entry.Missing);
             return entry;
-        }
-
-        private const double BriefCache = 5.0;
-        private static readonly Dictionary<Character, (double At, Character Medic, long Print, MedicalKnowledge.BriefInfo Info)> briefs = new Dictionary<Character, (double, Character, long, MedicalKnowledge.BriefInfo)>();
-
-        /// <summary>
-        /// The medic's assessment of one patient, at most <see cref="BriefCache"/> seconds old (it asks vanilla once per finding).
-        /// 2.22.2 (snapshot, SPEC §3.3): kept while the patient's afflictions are the same (<see cref="MedStock.Fingerprint"/>),
-        /// whoever speaks, instead of only for the same speaker.
-        /// </summary>
-        private static MedicalKnowledge.BriefInfo BriefOf(Character patient, Character medic)
-        {
-            double now = Timing.TotalTime;
-            long print = Fixes.Snapshot.On ? MedStock.Fingerprint(patient) : 0L;
-            if (briefs.TryGetValue(patient, out var known) && (Fixes.Snapshot.On ? known.Print == print : known.Medic == medic) && now >= known.At && now - known.At < BriefCache) { return known.Info; }
-            if (briefs.Count > 64) { briefs.Clear(); }
-            var info = MedicalKnowledge.BriefOf(patient, medic);
-            briefs[patient] = (now, medic, print, info);
-            return info;
         }
 
         /// <summary>What a material change is (pure): who, how bad, down or not, and whether something for them is missing.</summary>

@@ -23,7 +23,9 @@ namespace CrewWorkPriorities
 
         /// <summary>This rescuer gave up on that downed patient a moment ago, and only items would help.</summary>
         private static bool DownAndWaiting(Character rescuer, Character patient) =>
-            waitUntil.TryGetValue((rescuer, patient), out double until) && Timing.TotalTime < until && DownNeedsItems(patient);
+            (Fixes.CareRescueBoard.On
+                ? PausedSince(rescuer, patient, Timing.TotalTime) != null
+                : waitUntil.TryGetValue((rescuer, patient), out double until) && Timing.TotalTime < until) && DownNeedsItems(patient);
 
         /// <summary>The line said when giving up on a downed patient with nothing to give.</summary>
         private static string DownNote(Character rescuer, Character patient) =>

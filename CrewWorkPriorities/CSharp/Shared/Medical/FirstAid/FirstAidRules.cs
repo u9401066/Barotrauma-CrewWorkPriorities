@@ -17,95 +17,32 @@ namespace CrewWorkPriorities
             Sections = new[] { Resuscitation.Section },
             Patches = p =>
             {
-                // CPR whatever vanilla's oxygen says (Resuscitation.Cpr.cs): first of the patches on GiveTreatment.
-                p.Patch(typeof(AIObjectiveRescue), "GiveTreatment", typeof(Resuscitation), prefix: nameof(Resuscitation.GiveTreatmentPrefix),
-                    postfix: nameof(Resuscitation.GiveTreatmentPostfix), args: new[] { typeof(float) }, priority: Patcher.First);
-                p.Patch(typeof(AIObjectiveRescue), nameof(AIObjectiveRescue.ApplyTreatment), typeof(Resuscitation), postfix: nameof(Resuscitation.ApplyTreatmentPostfix));
-                p.Patch(typeof(AIObjectiveRescue), nameof(AIObjectiveRescue.OnAbandon), typeof(Resuscitation), postfix: nameof(Resuscitation.RescueAbandonPostfix));
+                // 2.22.6 K2 (SPEC-2.22.6 §3.9): this module's AIObjectiveRescue bodies (Resuscitation's GiveTreatment, ApplyTreatment
+                // and OnAbandon, RescueDonePrefix, RescueHeldPrefix/Postfix, RescuePriorityPostfix) are called from the merged
+                // patches of 醫療補丁 (Medical/Patches/RescuePatches), in their old order.
                 p.Patch(typeof(AIObjectiveRescueAll), "IsValidTargetForAI", typeof(FirstAidRules), postfix: nameof(RescueValidTargetPostfix));
                 p.Patch(typeof(AIObjectiveRescueAll), "IsValidTarget", typeof(FirstAidRules), postfix: nameof(RescueTargetPostfix),
                     args: new[] { typeof(Character), typeof(Character), typeof(bool).MakeByRefType(), typeof(bool) });
-                p.Patch(typeof(AIObjectiveRescue), "CheckObjectiveState", typeof(FirstAidRules), prefix: nameof(RescueDonePrefix));
-                // A downed patient in a player's hands is still treated (FirstAidRules.Held.cs). First of the prefixes on Act.
-                p.Patch(typeof(AIObjectiveRescue), "Act", typeof(FirstAidRules), prefix: nameof(RescueHeldPrefix), postfix: nameof(RescueHeldPostfix),
-                    args: new[] { typeof(float) }, priority: Patcher.First);
                 p.Patch(typeof(AIObjectiveRescueAll), "GetTargetPriority", typeof(FirstAidRules), postfix: nameof(RescueAllTargetPriorityPostfix));
-                p.Patch(typeof(AIObjectiveRescue), "GetPriority", typeof(FirstAidRules), postfix: nameof(RescuePriorityPostfix));
                 p.Patch(typeof(CharacterHealth), nameof(CharacterHealth.GetSuitableTreatments), typeof(FirstAidRules), postfix: nameof(CriticalTreatmentPostfix));
             }
         };
 
         /// <summary>
-        /// Hypoxia's identifier doubles as its affliction type, so vanilla counts every drug's oxygen penalty twice
-        /// (morphine: -40 instead of -20 per point). A patient whose vitality is below zero stops breathing and sinks
-        /// ever deeper into hypoxia, so with the doubled penalty a painkiller never becomes suitable again: bots only do
-        /// CPR while the patient slowly dies, even with morphine in their pocket. For such patients the penalty counts
-        /// once, like any other affliction, so bots use morphine to get the vitality back above zero (overdose
-        /// penalties still apply, and the correction ends as soon as the patient is breathing again).
-        /// Vanilla also does CPR instead of anything scoring below -oxygen × 100, so deep in hypoxia the rescuer never
-        /// fetched liquid oxygenite; oxygen treatments are raised just above CPR then.
+        /// CWP's rules on vanilla's list of suitable treatments (FirstAidRules.Treatments.cs: <see cref="TreatmentRules"/>), on
+        /// the authority, through the memo of the answers (2.22.6, SPEC-2.22.6 §3.9: <see cref="MemoSuitable"/>; vanilla's
+        /// own body always runs before this).
         /// </summary>
         public static void CriticalTreatmentPostfix(CharacterHealth __instance, Dictionary<Identifier, float> treatmentSuitability,
-            Character user, Limb limb, bool ignoreHiddenAfflictions, float predictFutureDuration)
+            Character user, Limb limb, bool ignoreHiddenAfflictions, bool checkTreatmentThreshold, bool checkTreatmentSuggestionThreshold, float predictFutureDuration)
         {
             // 2.22.2 (K1, SPEC §3.1 M2): one call in 16 timed (cwp_perf "選藥（補丁，抽樣）"; a timing line only).
             long sampled = Perf.SampleBegin(TreatmentsSlot);
             try
             {
                 if (!Config.IsAuthority) { return; }
-                // Banned items (medical.xml <Ban>, 2.20.5): no bot, ours or another team's, gives one; a player's health screen is left alone.
-                if (user?.IsBot == true) { ItemBans.Drop(treatmentSuitability); }
-                // Items used by their derived effects (2.20.5) are for CWP's own bots: anyone else's list never has them,
-                // and nobody's has one switched off since vanilla built its lists.
-                MedicalKnowledge.DropDerived(treatmentSuitability, managed: user != null && Config.IsManagedBot(user));
-                if (ignoreHiddenAfflictions || user == null) { return; }
-                if (!Config.IsManagedBot(user))
-                {
-                    // Another team's bot: CWP's entries are on every affliction's list, so their conditions hold for it too.
-                    if (user.IsBot && __instance.Character is Character target && !target.IsDead) { MedicalKnowledge.Screen(__instance, treatmentSuitability, limb, user); }
-                    return;
-                }
-                var patient = __instance.Character;
-                if (patient == null || patient.IsDead) { return; }
-                // What medical.xml and Neurotrauma know, and what mustn't be used here (before the empty check: it can add).
-                MedicalKnowledge.Adjust(__instance, treatmentSuitability, limb, user);
-                // A dweller the crew only gets air to (dwellers="air"): no medicine of the crew's or the station's on them, unless
-                // their life is at stake (2.20.7, Patients.AirLife: then nothing life-saving is taken from the list).
-                if (Passengers.AirOnly(patient) && !Passengers.TreatedNow(patient))
-                {
-                    treatmentSuitability.Clear();
-                    return;
-                }
-                // A passenger: looked over and reported first, and the crew's last supplies kept while it isn't urgent
-                // (Patients.IsUrgent, the answer the rescue gate and the retry use too: nothing is taken from someone the gate
-                // sent a rescuer to because they need no item).
-                Passengers.Ration(patient, user, treatmentSuitability);
-                // The crew's last doses: kept for whoever is in danger (Watch.Reserve.cs).
-                Watch.Reserve(patient, user, __instance, limb, treatmentSuitability);
-                // Vanilla now scores each item for the affliction it asked about (after the look-over, which asks again).
-                MedicalKnowledge.Asked(user, __instance, limb);
-                if (treatmentSuitability.Count == 0) { return; }
-                OverdoseGuard(__instance, patient, treatmentSuitability, user);
-                // In arrest the life-savers first, fetched when not carried (2.20.7, Resuscitation.LifeFirst.cs).
-                Resuscitation.LifeFirst(patient, user, treatmentSuitability);
-                if (treatmentSuitability.Count == 0) { return; }
-                bool fainted = patient.Vitality < 0f, breathless = patient.Oxygen < 0f;
-                if (!fainted && !breathless) { return; }
-                var hypoxia = __instance.GetAffliction(AfflictionPrefab.OxygenLow.Identifier, allowLimbAfflictions: false);
-                if (hypoxia == null) { return; }
-                fainted &= hypoxia.Prefab.AfflictionType == hypoxia.Identifier;
-                float strength = predictFutureDuration > 0f ? __instance.GetPredictedStrength(hypoxia, predictFutureDuration, limb) : hypoxia.Strength;
-                if (strength <= 0f) { return; }
-                foreach (var id in treatmentSuitability.Keys.ToList())
-                {
-                    if (!ItemPrefab.Prefabs.TryGet(id, out ItemPrefab item)) { continue; }
-                    float effect = item.GetTreatmentSuitability(hypoxia.Identifier);
-                    if (effect < 0f && fainted) { treatmentSuitability[id] -= effect * strength; }
-                    else if (effect > 0f && breathless && treatmentSuitability[id] > 0f)
-                    {
-                        treatmentSuitability[id] = Math.Max(treatmentSuitability[id], -patient.Oxygen * 100f + 1f);
-                    }
-                }
+                MemoSuitable.Run(__instance, treatmentSuitability, user, limb, ignoreHiddenAfflictions, checkTreatmentThreshold,
+                    checkTreatmentSuggestionThreshold, predictFutureDuration);
             }
             catch (Exception e) { ModLog.Error("GetSuitableTreatments", e); }
             finally { Perf.SampleEnd(TreatmentsSlot, sampled); }

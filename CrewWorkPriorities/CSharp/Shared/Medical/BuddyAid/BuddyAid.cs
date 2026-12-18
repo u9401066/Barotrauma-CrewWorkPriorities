@@ -20,8 +20,8 @@ namespace CrewWorkPriorities
         {
             Reset = Reset,
             Sections = new[] { new SettingsSection("BuddyAid", Settings.Load) },
-            // After the treatment bed's prefix: a patient on the way to a bed already goes where there is air.
-            Patches = p => p.Patch(typeof(AIObjectiveRescue), "Act", typeof(BuddyAid), prefix: nameof(ToAirPrefix), args: new[] { typeof(float) }, priority: Patcher.Last)
+            // After the treatment bed's prefix: a patient on the way to a bed already goes where there is air. 2.22.6 K2
+            // (SPEC-2.22.6 §3.9): ToAirPrefix is called last from the merged Act patch (Medical/Patches/RescuePatches).
         };
 
         /// <summary>&lt;BuddyAid&gt;: crewmates bring air to the downed (and to players), and open or cut doors for a bot radioing for help.</summary>

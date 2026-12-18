@@ -27,7 +27,7 @@ namespace CrewWorkPriorities
             {
                 p.Patch(typeof(AfflictionPrefab), nameof(AfflictionPrefab.RefreshTreatmentSuitabilities), typeof(MedicalKnowledge), postfix: nameof(RefreshPostfix));
                 p.Patch(typeof(AfflictionPrefab), nameof(AfflictionPrefab.GetTreatmentSuitability), typeof(MedicalKnowledge), postfix: nameof(SuitabilityPostfix), args: new[] { typeof(Item) });
-                p.Patch(typeof(AIObjectiveRescue), "CheckObjectiveState", typeof(MedicalKnowledge), postfix: nameof(RescueDonePostfix));
+                // 2.22.6 K2 (SPEC-2.22.6 §3.9): RescueDonePostfix is called from the merged CheckObjectiveState patch (RescuePatches).
             }
         };
 

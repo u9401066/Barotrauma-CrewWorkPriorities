@@ -52,79 +52,95 @@ namespace CrewWorkPriorities
             var usable = new Dictionary<Identifier, float>();
             // A scanner carried and charged (HealthScanner: an empty one shows nothing).
             bool scans = scanner ?? HealthScanner.Usable(medic);
-            foreach (var a in health.GetAllAfflictions().Where(a => a.Strength >= minStrength && !a.Prefab.IsBuff).OrderByDescending(a => a.Strength))
+            foreach (var a in AssessOrder(health, minStrength))
             {
-                if (Of(a.Identifier) is not Condition c || Ignored(a.Identifier) || !c.Matters || !Shows(c, scans) || (c.Danger <= 0f && a.Strength < 20f)) { continue; }
-                // Harmless and nothing treats it (a blood type, a mod's marker): not a problem, unless medical.xml says
-                // what it is (<Chronic>: a tainted gene costs no vitality, but taking the gene out helps).
-                if (c.Danger <= 0f && !c.Remedies.Any(r => r.Effect > 0f) && Chronic(a) == null) { continue; }
-                // A donor's drawn blood and the faster heartbeat after it (the blood bank): they go away by themselves, nothing is given for them.
-                if (BloodBank.ExemptFrom(patient, a)) { continue; }
-                var finding = new Finding { Affliction = a, Name = a.Prefab.Name.Value };
-                // Being watched (Watch): it heals by itself, nothing is given or missing ("觀察中，每分鐘 -2，約 9 分鐘後好").
-                if (Watch.Note(patient, a, medic) is string watching)
-                {
-                    (finding.Problem, finding.Watched) = (watching, true);
-                    list.Add(finding);
-                    continue;
-                }
-                var limb = health.GetAfflictionLimb(a);
-                Lookup(health, usable, medic, limb);
-                // What vanilla's rescuer would use on it: the best of its value here times how well it counts against this
-                // affliction, a step as what it opens (the painkiller before the wrench outscores the bandage that only holds
-                // a dislocation), among what this medic can get.
-                var item = Identifier.Empty;
-                var then = Identifier.Empty;
-                float best = 0f;
-                foreach (var (id, value) in usable)
-                {
-                    // Learnt this round not to help with it (Efficacy), though it may still be offered there for something else.
-                    if (value <= 0f || NoUse(id, a.Identifier, medic, patient)) { continue; }
-                    var (against, step) = Against(a, id, health, limb, medic);
-                    if (value * against <= best || !Stocked(id, medic, patient)) { continue; }
-                    (item, best) = (id, value * against);
-                    then = step?.Item ?? Identifier.Empty;
-                }
-                if (!item.IsEmpty)
-                {
-                    finding.Item = item;
-                    finding.Then = then;
-                    finding.Aboard = CountAboard(item);
-                }
-                else
-                {
-                    var helping = Helping(c);
-                    var o = Options(helping, health, a);
-                    // Too little of it to treat yet (blood loss below 30), or nothing to do about it there (a dirty bandage on
-                    // a limb without a wound): not a problem now.
-                    if ((o.Early || o.NotNeeded) && Chronic(a) == null) { continue; }
-                    var first = o.Steps.FirstOrDefault(r => !IsSurgical(r) && Stocked(r.Item, medic, patient));
-                    var unskilled = o.Open.FirstOrDefault(r => !IsSurgical(r) && Aboard(r.Item) && !Skilled(r, medic, health));
-                    // The best of what is missing first (2.20.1: the list order named a beer for a gunshot wound).
-                    // And only medicine (2.20.2: "船上沒有Beer" was still radioed for a player dying of gunshots: a mod's beer eases pain),
-                    // never one only derived from its effects (2.20.5: a guess is used when aboard, not asked for or made).
-                    // 2.21.1: not what isn't to be used (MedicalKnowledge.Obtain.cs), and the easiest to get first.
-                    var missingIds = MissingOrder(o.Open.Where(r => !IsSurgical(r) && r.Source != Source.Derived && !Aboard(r.Item) && IsMedicine(r.Item)), a, medic, patient).Select(r => r.Item).Distinct().Take(2).ToList();
-                    var missing = missingIds.Select(ShortName).ToList();
-                    var unreachable = o.Open.Where(r => !IsSurgical(r) && Aboard(r.Item) && !Stocked(r.Item, medic, patient)).Select(r => ShortName(r.Item)).Distinct().Take(2).ToList();
-                    // The crew's last ones, kept for whoever is in danger (Watch.Reserve.cs).
-                    var kept = o.Open.FirstOrDefault(r => !IsSurgical(r) && Stocked(r.Item, medic, patient) && Watch.Keeps(patient, medic, limb, r.Item));
-                    if (Chronic(a) == null && helping.Count > 0 && first == null && unskilled == null) { finding.Missing = missingIds; }
-                    finding.Problem = Chronic(a) is string note ? note
-                        : helping.Count == 0 ? BannedNote(c) ?? UnknownNote(c)
-                        : first != null ? (CouldUse(first, medic) ? FirstNeed(first, health, a, medic, brief: true) : SkillNeed(first, health, a, medic, brief: true))
-                        : unskilled != null ? SkillNeed(unskilled, health, a, medic, brief: true)
-                        : missing.Count > 0 ? $"缺{string.Join("、", missing)}"
-                        : unreachable.Count > 0 ? $"{string.Join("、", unreachable)}拿不到"
-                        : kept != null ? $"{ShortName(kept.Item)}只剩 {CountAboard(kept.Item)}，留給危急的人"
-                        : o.Waiting != null ? (o.Waiting.Temporary && o.Waiting.Then.Length > 0 ? $"已暫時處置，之後要{o.Waiting.Then}" : "已處理，等藥效")
-                        : o.Late != null ? $"超過 {o.Late.UpTo:0}，{ShortName(o.Late.Item)}沒用了{(helping.Any(IsSurgical) ? "，要開刀" : "")}"
-                        : o.Forbidden != null ? $"有{ForbiddenNames(o.Forbidden, health)}，不能用{ShortName(o.Forbidden.Item)}"
-                        : helping.Any(IsSurgical) ? "要開刀" : "現在用不上";
-                }
-                list.Add(finding);
+                if (AssessOne(a, patient, medic, health, usable, scans) is Finding finding) { list.Add(finding); }
             }
             return list;
+        }
+
+        /// <summary>
+        /// 2.22.6 K2 (SPEC-2.22.6 §3.12): the afflictions <see cref="Assess"/> looks at, strongest first (at least
+        /// <paramref name="minStrength"/>, no buffs), as one list (the medical report's sub-steps take one per step).
+        /// </summary>
+        internal static List<Affliction> AssessOrder(CharacterHealth health, float minStrength) =>
+            health.GetAllAfflictions().Where(a => a.Strength >= minStrength && !a.Prefab.IsBuff).OrderByDescending(a => a.Strength).ToList();
+
+        /// <summary>
+        /// 2.22.6 K2 (SPEC-2.22.6 §3.12): <see cref="Assess"/>'s look at one affliction: its finding, or null when it is not
+        /// worth naming. Asks vanilla at most once (one complete <see cref="Lookup"/>: the medical report's sub-steps never
+        /// yield inside one). <paramref name="usable"/> is scratch, reused between calls.
+        /// </summary>
+        internal static Finding AssessOne(Affliction a, Character patient, Character medic, CharacterHealth health, Dictionary<Identifier, float> usable, bool scans)
+        {
+            if (Of(a.Identifier) is not Condition c || Ignored(a.Identifier) || !c.Matters || !Shows(c, scans) || (c.Danger <= 0f && a.Strength < 20f)) { return null; }
+            // Harmless and nothing treats it (a blood type, a mod's marker): not a problem, unless medical.xml says
+            // what it is (<Chronic>: a tainted gene costs no vitality, but taking the gene out helps).
+            if (c.Danger <= 0f && !c.Remedies.Any(r => r.Effect > 0f) && Chronic(a) == null) { return null; }
+            // A donor's drawn blood and the faster heartbeat after it (the blood bank): they go away by themselves, nothing is given for them.
+            if (BloodBank.ExemptFrom(patient, a)) { return null; }
+            var finding = new Finding { Affliction = a, Name = a.Prefab.Name.Value };
+            // Being watched (Watch): it heals by itself, nothing is given or missing ("觀察中，每分鐘 -2，約 9 分鐘後好").
+            if (Watch.Note(patient, a, medic) is string watching)
+            {
+                (finding.Problem, finding.Watched) = (watching, true);
+                return finding;
+            }
+            var limb = health.GetAfflictionLimb(a);
+            Lookup(health, usable, medic, limb);
+            // What vanilla's rescuer would use on it: the best of its value here times how well it counts against this
+            // affliction, a step as what it opens (the painkiller before the wrench outscores the bandage that only holds
+            // a dislocation), among what this medic can get.
+            var item = Identifier.Empty;
+            var then = Identifier.Empty;
+            float best = 0f;
+            foreach (var (id, value) in usable)
+            {
+                // Learnt this round not to help with it (Efficacy), though it may still be offered there for something else.
+                if (value <= 0f || NoUse(id, a.Identifier, medic, patient)) { continue; }
+                var (against, step) = Against(a, id, health, limb, medic);
+                if (value * against <= best || !Stocked(id, medic, patient)) { continue; }
+                (item, best) = (id, value * against);
+                then = step?.Item ?? Identifier.Empty;
+            }
+            if (!item.IsEmpty)
+            {
+                finding.Item = item;
+                finding.Then = then;
+                finding.Aboard = CountAboard(item);
+            }
+            else
+            {
+                var helping = Helping(c);
+                var o = Options(helping, health, a);
+                // Too little of it to treat yet (blood loss below 30), or nothing to do about it there (a dirty bandage on
+                // a limb without a wound): not a problem now.
+                if ((o.Early || o.NotNeeded) && Chronic(a) == null) { return null; }
+                var first = o.Steps.FirstOrDefault(r => !IsSurgical(r) && Stocked(r.Item, medic, patient));
+                var unskilled = o.Open.FirstOrDefault(r => !IsSurgical(r) && Aboard(r.Item) && !Skilled(r, medic, health));
+                // The best of what is missing first (2.20.1: the list order named a beer for a gunshot wound).
+                // And only medicine (2.20.2: "船上沒有Beer" was still radioed for a player dying of gunshots: a mod's beer eases pain),
+                // never one only derived from its effects (2.20.5: a guess is used when aboard, not asked for or made).
+                // 2.21.1: not what isn't to be used (MedicalKnowledge.Obtain.cs), and the easiest to get first.
+                var missingIds = MissingOrder(o.Open.Where(r => !IsSurgical(r) && r.Source != Source.Derived && !Aboard(r.Item) && IsMedicine(r.Item)), a, medic, patient).Select(r => r.Item).Distinct().Take(2).ToList();
+                var missing = missingIds.Select(ShortName).ToList();
+                var unreachable = o.Open.Where(r => !IsSurgical(r) && Aboard(r.Item) && !Stocked(r.Item, medic, patient)).Select(r => ShortName(r.Item)).Distinct().Take(2).ToList();
+                // The crew's last ones, kept for whoever is in danger (Watch.Reserve.cs).
+                var kept = o.Open.FirstOrDefault(r => !IsSurgical(r) && Stocked(r.Item, medic, patient) && Watch.Keeps(patient, medic, limb, r.Item));
+                if (Chronic(a) == null && helping.Count > 0 && first == null && unskilled == null) { finding.Missing = missingIds; }
+                finding.Problem = Chronic(a) is string note ? note
+                    : helping.Count == 0 ? BannedNote(c) ?? UnknownNote(c)
+                    : first != null ? (CouldUse(first, medic) ? FirstNeed(first, health, a, medic, brief: true) : SkillNeed(first, health, a, medic, brief: true))
+                    : unskilled != null ? SkillNeed(unskilled, health, a, medic, brief: true)
+                    : missing.Count > 0 ? $"缺{string.Join("、", missing)}"
+                    : unreachable.Count > 0 ? $"{string.Join("、", unreachable)}拿不到"
+                    : kept != null ? $"{ShortName(kept.Item)}只剩 {CountAboard(kept.Item)}，留給危急的人"
+                    : o.Waiting != null ? (o.Waiting.Temporary && o.Waiting.Then.Length > 0 ? $"已暫時處置，之後要{o.Waiting.Then}" : "已處理，等藥效")
+                    : o.Late != null ? $"超過 {o.Late.UpTo:0}，{ShortName(o.Late.Item)}沒用了{(helping.Any(IsSurgical) ? "，要開刀" : "")}"
+                    : o.Forbidden != null ? $"有{ForbiddenNames(o.Forbidden, health)}，不能用{ShortName(o.Forbidden.Item)}"
+                    : helping.Any(IsSurgical) ? "要開刀" : "現在用不上";
+            }
+            return finding;
         }
 
         /// <summary>

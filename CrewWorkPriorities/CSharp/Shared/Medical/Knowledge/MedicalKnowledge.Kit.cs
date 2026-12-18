@@ -47,7 +47,8 @@ namespace CrewWorkPriorities
                     if (r.KitNeed > 0) { needs[r.Item] = Math.Max(needs.GetValueOrDefault(r.Item), r.KitNeed); }
                 }
             }
-            if (NtBridge.Present && conditions.TryGetValue(BloodLoss, out var bloodloss))
+            // 2.22.6 K2 (SPEC-2.22.6 §3.13): the universal pack is the BloodTypes capability's.
+            if (Capabilities.Has(Capability.BloodTypes) && conditions.TryGetValue(BloodLoss, out var bloodloss))
             {
                 var universal = BloodTypes.PackFor("o_negative");
                 if (ItemPrefab.Prefabs.ContainsKey(universal) && !kit.ContainsKey(universal) && !ItemBans.Banned(universal)) { Use(universal, bloodloss.Prefab.Name.Value); }

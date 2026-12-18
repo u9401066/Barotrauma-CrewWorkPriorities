@@ -24,8 +24,8 @@ namespace CrewWorkPriorities
             Tick = (m, c) => Update(),
             Reset = Reset,
             Sections = new[] { new SettingsSection("BloodBank", Settings.Load) },
-            Patches = p => p.Patch(typeof(Item), nameof(Item.ApplyTreatment), typeof(BloodBank), prefix: nameof(DrawPrefix), postfix: nameof(DrawPostfix),
-                args: new[] { typeof(Character), typeof(Character), typeof(Limb) }, priority: Patcher.First)
+            // 2.22.6 K2 (SPEC-2.22.6 §3.9): DrawPrefix/Postfix are called from the merged Item.ApplyTreatment patch at
+            // VeryHigh (Medical/Patches/TreatPatches).
         };
 
         /// <summary>

@@ -37,7 +37,7 @@ namespace CrewWorkPriorities
         {
             Reset = Reset,
             Sections = new[] { new SettingsSection("RescueGate", Settings.Load) },
-            Patches = p => p.Patch(typeof(AIObjectiveRescue), nameof(AIObjectiveRescue.OnAbandon), typeof(RescueGate), postfix: nameof(AbandonPostfix))
+            // 2.22.6 K2 (SPEC-2.22.6 §3.9): AbandonPostfix is called from the merged OnAbandon patch (Medical/Patches/RescuePatches).
         };
 
         /// <summary>&lt;RescueGate&gt;: only go where something can be given; wait after giving up.</summary>
@@ -68,6 +68,8 @@ namespace CrewWorkPriorities
         public static void Reset()
         {
             waitUntil.Clear();
+            pauseSince.Clear();
+            ResetCache();
             cache.Clear();
             treatable.Clear();
             noted.Clear();
@@ -93,6 +95,8 @@ namespace CrewWorkPriorities
         {
             waitUntil.Remove((rescuer, patient));
             cache.Remove((rescuer, patient));
+            if (Fixes.CareRescueBoard.On) { ForgetPause(rescuer, patient); }
+            Forget(rescuer, patient);
         }
 
         private static bool Verdict(Character rescuer, Character patient, bool quiet)
@@ -105,7 +109,16 @@ namespace CrewWorkPriorities
             double now = Timing.TotalTime;
             var key = (rescuer, patient);
             // A watch that turned to "treat" since (Watch: rising, too big, not shrinking) doesn't wait for the pause or the cache.
-            if (waitUntil.TryGetValue(key, out double until) && now < until)
+            // 2.22.6 (rescueboard, SPEC-2.22.6 §3.11): the pause is the failure memory's (RescueGate.Pause.cs).
+            if (Fixes.CareRescueBoard.On)
+            {
+                if (PausedSince(rescuer, patient, now) is double since)
+                {
+                    if (!Watch.EndedAfter(patient, since)) { return false; }
+                    ForgetPause(rescuer, patient);
+                }
+            }
+            else if (waitUntil.TryGetValue(key, out double until) && now < until)
             {
                 if (!Watch.EndedAfter(patient, until - Settings.Wait)) { return false; }
                 waitUntil.Remove(key);
@@ -336,25 +349,6 @@ namespace CrewWorkPriorities
             return HomeScope.RescueSource(lying, side, HomeScope.Origin(item, quiet: true), consumer, consumerHasUsable);
         }
 
-        /// <summary>A managed bot gave up on a patient (nothing to give, couldn't get there…): leave them a while.</summary>
-        public static void AbandonPostfix(AIObjectiveRescue __instance)
-        {
-            try
-            {
-                if (!Settings.Enabled || !Config.IsAuthority || Settings.Wait <= 0f) { return; }
-                var rescuer = __instance.character;
-                var patient = __instance.Target;
-                if (rescuer == null || patient == null || patient.IsDead || !Config.IsManagedBot(rescuer) || (patient.IsIncapacitated && (!DownNeedsItems(patient) || Usable(rescuer, patient)))) { return; }
-                // Left because the patient is in the flames (FireSafety): back as soon as the fire around them is out.
-                if (FireSafety.On && FireSafety.Exposed(patient)) { return; }
-                double now = Timing.TotalTime;
-                waitUntil[(rescuer, patient)] = now + Settings.Wait;
-                waits++;
-                Note(rescuer, patient, now, patient.IsIncapacitated ? DownNote(rescuer, patient) : $"放棄了，{Settings.Wait:0} 秒內不再去");
-            }
-            catch (Exception e) { ModLog.Error("RescueGate.Abandon", e); }
-        }
-
         private static readonly Dictionary<(Character, string), double> notedReason = new Dictionary<(Character, string), double>();
         private const double ReasonEvery = 300.0;
 
@@ -380,6 +374,6 @@ namespace CrewWorkPriorities
 
         public static string Summary() =>
             (!Settings.Enabled ? "急救不空轉：關閉" : $"急救不空轉：沒東西可用而不去 {skipped} 次、放棄後暫停 {waits} 次（{Settings.Wait:0} 秒）、危急的再去處理 {retries} 次") +
-            $"｜{Resuscitation.Summary()}";
+            $"｜{Resuscitation.Summary()}｜{MemoSuitable.Summary()}｜急救判定快取命中 {(CacheAsks == 0 ? "-" : $"{100.0 * CacheHits / CacheAsks:0}%")}";
     }
 }

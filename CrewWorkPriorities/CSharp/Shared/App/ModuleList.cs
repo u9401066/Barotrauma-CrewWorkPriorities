@@ -64,6 +64,8 @@ namespace CrewWorkPriorities
             // Before the progress watch: the reach a bot is told for the gap it stands under, and gaps judged out of reach.
             WeldReach.Register(),
             WeldWatch.Register(),
+            // 2.22.6 K2 (SPEC-2.22.6 §3.9): the merged first-aid patches, before the features whose bodies they call.
+            RescuePatches.Register(),
             FirstAidRules.Register(),
             RescueGate.Register(),
             NeurotraumaCare.Register(),

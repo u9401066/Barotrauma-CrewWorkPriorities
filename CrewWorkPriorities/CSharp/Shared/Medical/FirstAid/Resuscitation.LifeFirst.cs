@@ -35,7 +35,14 @@ namespace CrewWorkPriorities
         {
             var ids = new List<Identifier>();
             if (p?.CharacterHealth == null) { return ids; }
-            if (CardiacArrest(p)) { ids.Add(CardiacArrestId); }
+            if (CardiacArrest(p))
+            {
+                // 2.22.6 K2: each affliction that stops the heart (cardiacarrest alone today: CardiacIds).
+                foreach (var id in CardiacIds)
+                {
+                    if (MedicalKnowledge.Strongest(p, id) > ArrestFrom) { ids.Add(id); }
+                }
+            }
             if (RespiratoryArrest(p)) { ids.Add(RespiratoryArrestId); }
             if (MedicalKnowledge.Strongest(p, FibrillationId) >= FibrillationFrom) { ids.Add(FibrillationId); }
             if (MedicalKnowledge.Strongest(p, HypoxemiaId) >= HypoxemiaFrom) { ids.Add(HypoxemiaId); }
