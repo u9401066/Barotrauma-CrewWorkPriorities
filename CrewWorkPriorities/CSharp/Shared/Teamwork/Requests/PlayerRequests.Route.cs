@@ -93,7 +93,9 @@ namespace CrewWorkPriorities
         {
             var prefab = part.Prefab;
             var found = new List<(Item Item, bool Worse, float Seconds)>();
-            foreach (var item in ItemIndex.Candidates(("cwp.request", prefab), false, p => p == prefab))
+            // 2.22.4 (K1, cut item 3): the snapshot's own list of the prefab (the same items the index's candidates kept).
+            var pool = ItemScan.Snapshot ? ItemScan.ByPrefab(prefab) : ItemIndex.Candidates(("cwp.request", prefab), false, p => p == prefab);
+            foreach (var item in pool)
             {
                 if (item.Prefab != prefab || item.Removed || Reserved(item) || !SourceOk(item, player)) { continue; }
                 if (part.Fits != null && !part.Fits(item)) { continue; }

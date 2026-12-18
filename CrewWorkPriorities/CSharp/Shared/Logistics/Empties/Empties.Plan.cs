@@ -1,6 +1,7 @@
 using Barotrauma;
 using Barotrauma.Items.Components;
 using Microsoft.Xna.Framework;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -223,5 +224,122 @@ namespace CrewWorkPriorities
 
         /// <summary>The reason a tank or cell stays on its own side while the departure recall is on.</summary>
         private const string LeavingWhy = "要開船了，不拿到另一處充";
+
+        // ---------- 2.22.4 (K1, §3.6 task 6; <RuntimeFixes slicer>): the routine's survey as a spread job ----------
+        // The 2.22.0.1 round measured 29.7 ms in one 「空罐回收」 call: the survey walks every item, every shelf and every
+        // cabinet at once. With the frame driver running it is a spread job (a slice of items per step, only reading); the
+        // routine's pass starts at the module's next beat once it is done (Empties.Update), from a survey at most
+        // SurveyFresh seconds old, else from a survey made then.
+
+        /// <summary>The spread job's name: its time counts where the module's did (「空罐回收」).</summary>
+        private const string SurveyJob = "空罐回收";
+        /// <summary>A finished survey is used for a pass this long (game seconds); a pass started later surveys again.</summary>
+        private const double SurveyFresh = 10.0;
+        /// <summary>Floor items looked at per step.</summary>
+        private const int SurveySlice = 256;
+
+        /// <summary>The finished sliced survey (null: none) and when it finished.</summary>
+        private static List<(Item Item, Source From)> surveyed;
+        /// <summary>Game seconds the sliced survey finished.</summary>
+        private static double surveyedAt = double.NegativeInfinity;
+
+        /// <summary>
+        /// A pass may start now: without the frame driver always (it surveys at once); with it, once a sliced survey is done
+        /// (one is started here when none runs).
+        /// </summary>
+        internal static bool SurveyReady(double now)
+        {
+            if (!Spread.Active || (surveyed != null && now >= surveyedAt && now - surveyedAt <= SurveyFresh)) { return true; }
+            if (!Spread.Running(SurveyJob)) { Spread.Add(SurveyJob, () => SurveyPass(now), 0f, SurveyFresh); }
+            return false;
+        }
+
+        /// <summary>The pass's list: the finished sliced survey when recent (taken once), else a survey now.</summary>
+        private static List<(Item Item, Source From)> TakeSurvey(double now)
+        {
+            var list = surveyed;
+            bool fresh = list != null && now >= surveyedAt && now - surveyedAt <= SurveyFresh;
+            surveyed = null;
+            if (!fresh) { return Survey(now); }
+            // What went away or became one to skip since the survey is left out, as a survey now would.
+            list.RemoveAll(x => x.Item == null || x.Item.Removed || Skipped(x.Item, now));
+            return list;
+        }
+
+        /// <summary>The spread job: every step of the survey, then the list kept for the pass.</summary>
+        private static IEnumerator SurveyPass(double now)
+        {
+            var list = new List<(Item, Source)>();
+            foreach (var _ in SurveySteps(now, list)) { yield return null; }
+            surveyed = list;
+            surveyedAt = Timing.TotalTime;
+        }
+
+        /// <summary>
+        /// The survey (Empties.Survey) in steps: every empty at home that might go somewhere, with where it is found: a tank or
+        /// cell refilled (or stuck on a dead shelf) at the other place, what the crew's bots carry and don't need, what lies on
+        /// a floor, what sits in a cabinet (the bin included). Waiting ones are left out. The lists walked are copies, so an
+        /// item removed between steps shifts nothing.
+        /// </summary>
+        internal static IEnumerable<int> SurveySteps(double now, List<(Item Item, Source From)> list)
+        {
+            var seen = new HashSet<Item>();
+            void Add(Item item, Source from)
+            {
+                if (item != null && !item.Removed && seen.Add(item) && !Skipped(item, now)) { list.Add((item, from)); }
+            }
+            // Refilled at the other place, or stuck there on a shelf that stopped.
+            foreach (var item in DueBack()) { Add(item, Source.Away); }
+            yield return 0;
+            foreach (var c in new List<Character>(Character.CharacterList))
+            {
+                if (c == null || !PocketsListed(c)) { continue; }
+                foreach (var item in PocketEmpties(c)) { Add(item, Source.Pocket); }
+            }
+            yield return 0;
+            var world = ItemScan.World.ToArray();
+            for (int i = 0; i < world.Length; i++)
+            {
+                var item = world[i];
+                if ((i + 1) % SurveySlice == 0) { yield return 0; }
+                if (item == null || item.Removed || item.ParentInventory != null || item.CurrentHull == null || item.Illegitimate || !HomeScope.IsHome(item.Submarine)) { continue; }
+                // Only what one picks up and carries (not a device, nothing fixed to a wall).
+                if (item.GetComponent<Pickable>() == null || item.GetComponent<Holdable>()?.Attached == true) { continue; }
+                if (Classify(item) != EmptyKind.Keep) { Add(item, Source.Floor); }
+            }
+            yield return 0;
+            // Spent ones on a shelf or dock that doesn't refill (Home & Harbor's small shelf with no oxygen generator linked),
+            // whether or not storage's map lists it as a cabinet.
+            foreach (var shelf in Item.ContainerItems.ToArray())
+            {
+                if (shelf.Removed || shelf.OwnInventory == null || !HomeScope.IsHome(shelf.Submarine) || Storage.RefillerWorks(shelf)) { continue; }
+                foreach (var item in shelf.OwnInventory.AllItems)
+                {
+                    if (Storage.IsRefillable(item, out bool battery) && Storage.IsRefillerKind(shelf, battery) && item.ConditionPercentage < Storage.RefillTripBelow && !item.Illegitimate) { Add(item, Source.Cabinet); }
+                }
+            }
+            yield return 0;
+            foreach (var cabinet in Storage.MapCabinets().OrderByDescending(c => c.HasTag(BinTag)).ToList())
+            {
+                var inv = cabinet.OwnInventory;
+                // Never a machine it feeds (an oxygen dispenser some mod tags as a container).
+                if (cabinet.Removed || inv == null || !Storage.HoldsSpares(cabinet)) { continue; }
+                foreach (var item in inv.AllItems)
+                {
+                    // A tank or cell still well filled isn't worth a trip of its own (storage's refill line).
+                    if (item.Illegitimate || (Storage.IsRefillable(item, out _) && item.ConditionPercentage >= Storage.RefillTripBelow)) { continue; }
+                    if (Classify(item) != EmptyKind.Keep) { Add(item, Source.Cabinet); }
+                }
+                yield return 0;
+            }
+        }
+
+        /// <summary>Round start: no survey carried over.</summary>
+        private static void ResetSurvey()
+        {
+            Spread.Drop(SurveyJob);
+            surveyed = null;
+            surveyedAt = double.NegativeInfinity;
+        }
     }
 }

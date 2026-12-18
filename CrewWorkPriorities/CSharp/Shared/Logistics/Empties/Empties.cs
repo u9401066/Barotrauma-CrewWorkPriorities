@@ -47,6 +47,7 @@ namespace CrewWorkPriorities
             stowed = refilled = crossed = broughtBack = recycledItems = scrapped = binned = failures = 0;
             ResetTrips();
             ResetPass();
+            ResetSurvey();
             ResetBins();
             ResetRecycle();
             ResetBack();
@@ -187,6 +188,8 @@ namespace CrewWorkPriorities
                 if (pass == null)
                 {
                     if (now < nextRun) { return; }
+                    // 2.22.4 (K1, §3.6): with the frame driver running the survey is a spread job; the pass starts once it is done.
+                    if (!SurveyReady(now)) { return; }
                     StartPass(now);
                 }
                 Step(now);

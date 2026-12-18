@@ -179,6 +179,7 @@ namespace CrewWorkPriorities
             lastAt = double.NegativeInfinity;
             nextUpdate = 0.0;
             reports = diagnoses = 0;
+            ResetLook();
         }
 
         /// <summary>Who assesses and talks: a caregiver who can speak (the medic first; aboard, then at home in our station, then away), else anyone who can.</summary>
@@ -197,10 +198,9 @@ namespace CrewWorkPriorities
             if (medic == null) { return list; }
             foreach (var c in Character.CharacterList)
             {
-                if (c.Removed || c.IsDead || !c.IsHuman || !global::CrewWorkPriorities.Patients.IsCrew(c) || c.CharacterHealth == null || Triage.Held(c) || !Reportable(c)) { continue; }
-                list.Add(EntryOf(c, medic));
+                if (Listed(c)) { list.Add(EntryOf(c, medic)); }
             }
-            return list.OrderByDescending(e => e.Down).ThenByDescending(e => e.Level).ThenBy(e => Triage.Rank(e.Patient)).ToList();
+            return Sorted(list);
         }
 
         /// <summary>One crewmate as <paramref name="medic"/> sees them: the report's entry, and what the ward round's look comes to (MedBrief.Exam.cs).</summary>
@@ -277,17 +277,31 @@ namespace CrewWorkPriorities
             return lines;
         }
 
-        /// <summary>From the per-bot tick; does its work every other second.</summary>
+        /// <summary>
+        /// From the per-bot tick; does its work every other second. 2.22.4 (K1, §3.6 task 6): with the frame driver running,
+        /// the patients are looked at by a spread job (MedBrief.Slices.cs) and what it found is acted on here, at the next beat.
+        /// </summary>
         public static void Update()
         {
             if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority) { return; }
             double now = Timing.TotalTime;
+            if (TakeLooked(now, out var looked, out var lookedBy)) { Act(lookedBy, looked, now); }
             if (now < nextUpdate) { return; }
             nextUpdate = now + Step;
             if (Submarine.MainSub == null) { return; }
             var medic = Speaker();
             if (medic == null) { return; }
-            var patients = Patients(medic);
+            if (Spread.Active)
+            {
+                StartLook(medic);
+                return;
+            }
+            Act(medic, Patients(medic), now);
+        }
+
+        /// <summary>What the look at the crew comes to: what is missing, deaths, diagnoses, the standby and the report when due.</summary>
+        private static void Act(Character medic, List<Entry> patients, double now)
+        {
             missingNow = patients.SelectMany(e => e.Missing).Concat(ExamMissing(medic, patients, now)).ToHashSet();
             missingAt = now;
             Deaths(medic, patients, now);

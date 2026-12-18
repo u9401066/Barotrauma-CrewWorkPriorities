@@ -56,7 +56,7 @@ namespace CrewWorkPriorities
         {
             pass = new Pass { Started = now };
             passes++;
-            foreach (var (item, from) in Survey(now))
+            foreach (var (item, from) in TakeSurvey(now))
             {
                 pass.Queue.Enqueue((item, from));
                 switch (from)
@@ -77,47 +77,8 @@ namespace CrewWorkPriorities
         internal static List<(Item Item, Source From)> Survey(double now)
         {
             var list = new List<(Item, Source)>();
-            var seen = new HashSet<Item>();
-            void Add(Item item, Source from)
-            {
-                if (item != null && !item.Removed && seen.Add(item) && !Skipped(item, now)) { list.Add((item, from)); }
-            }
-            // Refilled at the other place, or stuck there on a shelf that stopped.
-            foreach (var item in DueBack()) { Add(item, Source.Away); }
-            foreach (var c in Character.CharacterList)
-            {
-                if (!PocketsListed(c)) { continue; }
-                foreach (var item in PocketEmpties(c)) { Add(item, Source.Pocket); }
-            }
-            foreach (var item in Item.ItemList)
-            {
-                if (item.Removed || item.ParentInventory != null || item.CurrentHull == null || item.Illegitimate || !HomeScope.IsHome(item.Submarine)) { continue; }
-                // Only what one picks up and carries (not a device, nothing fixed to a wall).
-                if (item.GetComponent<Barotrauma.Items.Components.Pickable>() == null || item.GetComponent<Barotrauma.Items.Components.Holdable>()?.Attached == true) { continue; }
-                if (Classify(item) != EmptyKind.Keep) { Add(item, Source.Floor); }
-            }
-            // Spent ones on a shelf or dock that doesn't refill (Home & Harbor's small shelf with no oxygen generator linked),
-            // whether or not storage's map lists it as a cabinet.
-            foreach (var shelf in Item.ContainerItems)
-            {
-                if (shelf.Removed || shelf.OwnInventory == null || !HomeScope.IsHome(shelf.Submarine) || Storage.RefillerWorks(shelf)) { continue; }
-                foreach (var item in shelf.OwnInventory.AllItems)
-                {
-                    if (Storage.IsRefillable(item, out bool battery) && Storage.IsRefillerKind(shelf, battery) && item.ConditionPercentage < Storage.RefillTripBelow && !item.Illegitimate) { Add(item, Source.Cabinet); }
-                }
-            }
-            foreach (var cabinet in Storage.MapCabinets().OrderByDescending(c => c.HasTag(BinTag)))
-            {
-                var inv = cabinet.OwnInventory;
-                // Never a machine it feeds (an oxygen dispenser some mod tags as a container).
-                if (inv == null || !Storage.HoldsSpares(cabinet)) { continue; }
-                foreach (var item in inv.AllItems)
-                {
-                    // A tank or cell still well filled isn't worth a trip of its own (storage's refill line).
-                    if (item.Illegitimate || (Storage.IsRefillable(item, out _) && item.ConditionPercentage >= Storage.RefillTripBelow)) { continue; }
-                    if (Classify(item) != EmptyKind.Keep) { Add(item, Source.Cabinet); }
-                }
-            }
+            // 2.22.4 (K1): the steps are in Empties.Plan.cs (the frame driver runs them as a spread job); here all at once.
+            foreach (var _ in SurveySteps(now, list)) { }
             return list;
         }
 

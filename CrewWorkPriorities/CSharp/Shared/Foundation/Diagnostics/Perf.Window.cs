@@ -92,7 +92,8 @@ namespace CrewWorkPriorities
                 sb.Append($"，開局後第 {Math.Max(0.0, worst.MaxAt - roundAt):0} 秒）");
             }
             sb.Append($"｜超過 {SlowMs:0} 毫秒 {SlowCalls()} 次");
-            var world = slots.Values.Where(s => s.Own).ToList();
+            // 2.22.4: the phases' own slots are the frame line's (Outcomes.Perf.cs), not the 2.22.2 world chain's.
+            var world = slots.Values.Where(s => s.Own && !s.Phase).ToList();
             if (world.Count > 0)
             {
                 long over = world.Sum(s => s.OverBudget);
@@ -101,6 +102,12 @@ namespace CrewWorkPriorities
             sb.Append($"｜目標 <{TargetShare:0.0}%：{(share < TargetShare ? "達成" : "未達")}");
             return sb.ToString();
         }
+
+        /// <summary>
+        /// 2.22.4 (K1, §11 T4/T5): the longest single call of the slot named <paramref name="name"/> this round after the
+        /// warm-up, ms (0: none, or still warming up). A spread job's slice is one call of its owner's slot.
+        /// </summary>
+        internal static double MaxMs(string name) => warm && slots.TryGetValue(name, out var slot) ? slot.MaxTicks * msPerTick : 0.0;
 
         /// <summary>"每秒世界：情勢" → "情勢".</summary>
         private static string WorldWord(string name)
@@ -114,16 +121,17 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The ASCII fields the round's [CWP RESULT] line appends (2.22.2, SPEC §3.1): " perf_avg=1.23 perf_slow=3
-        /// phase_max=1.8 log_peak=240" (ms per second, calls over 8 ms, the world chain's slowest call in ms, the most printed
-        /// console lines in one minute). Empty before the warm-up ended (except log_peak).
+        /// world_max=1.8 log_peak=240" (ms per second, calls over 8 ms, the world chain's slowest call in ms, the most printed
+        /// console lines in one minute). Empty before the warm-up ended (except log_peak). 2.22.4: the world chain's field is
+        /// world_max (2.22.2-2.22.3 wrote phase_max); phase_max is now the slicer's slowest phase (Outcomes.FrameResultFields).
         /// </summary>
         internal static string ResultFields()
         {
             string log = string.Format(CultureInfo.InvariantCulture, " log_peak={0}", LogConsole.PeakPerMinute);
             if (!warm) { return log; }
             double now = Timing.TotalTime;
-            double phase = slots.Values.Where(s => s.Own).Select(s => s.MaxTicks * msPerTick).DefaultIfEmpty(0.0).Max();
-            return string.Format(CultureInfo.InvariantCulture, " perf_avg={0:0.00} perf_slow={1} phase_max={2:0.0}{3}", Share(now) * 10.0, SlowCalls(), phase, log);
+            double world = slots.Values.Where(s => s.Own && !s.Phase).Select(s => s.MaxTicks * msPerTick).DefaultIfEmpty(0.0).Max();
+            return string.Format(CultureInfo.InvariantCulture, " perf_avg={0:0.00} perf_slow={1} world_max={2:0.0}{3}", Share(now) * 10.0, SlowCalls(), world, log);
         }
 
         /// <summary>An ASCII id for a slot name ([CWP RESULT] must survive any console encoding).</summary>

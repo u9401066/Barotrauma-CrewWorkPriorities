@@ -1,5 +1,6 @@
 using Barotrauma;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -10,7 +11,9 @@ namespace CrewWorkPriorities
     /// instead of in one call (the 12-17 round: 102.3 ms in one departure check, 「出航安全檢查」). A reader asks for a list at
     /// most so old (<see cref="Fresh"/>); when there is none, a build starts and the module's beat advances it one step
     /// per frame (<see cref="Step"/>); the reader asks again on its next beat. It is said once per port stay, so a list a
-    /// few frames late changes nothing. With the switch off everything is built at once, as before.
+    /// few frames late changes nothing. With the switch off everything is built at once, as before. 2.22.4 (K1, §3.6 task 6;
+    /// &lt;RuntimeFixes slicer&gt;): while the frame driver runs, the build is a spread job (several requirements a frame within
+    /// &lt;RuntimeFixes slicedms&gt;, in the frame's headroom) instead of one requirement per module beat.
     /// </summary>
     internal static partial class Readiness
     {
@@ -39,29 +42,58 @@ namespace CrewWorkPriorities
                 stepAll = new List<string>();
                 stepping = Build(stepProblems, stepAll).GetEnumerator();
             }
+            // 2.22.4: with the frame driver running, the build is its spread job (said once; Step keeps it going otherwise).
+            if (Spread.Active && !Spread.Running(JobName)) { Spread.Add(JobName, Job, 0f, JobFresh); }
             problems = null;
             return false;
         }
 
-        /// <summary>Advances the build in progress by one requirement, at most once per frame; done: it becomes the cached list.</summary>
+        /// <summary>The spread job's name: its time counts where the module's did (「出港前整備」).</summary>
+        private const string JobName = "出港前整備";
+        /// <summary>A build longer than this (game seconds) is counted stale: the departure check's age limit.</summary>
+        private const double JobFresh = 10.0;
+
+        /// <summary>
+        /// Advances the build in progress by one requirement, at most once per frame; done: it becomes the cached list. 2.22.4:
+        /// while the frame driver runs the build is its spread job instead (started here if a build began before the driver).
+        /// </summary>
         private static void Step()
         {
             if (stepping == null || Submarine.MainSub == null) { return; }
+            if (Spread.Active)
+            {
+                if (!Spread.Running(JobName)) { Spread.Add(JobName, Job, 0f, JobFresh); }
+                return;
+            }
             double now = Timing.TotalTime;
             if (now == lastStep) { return; }
             lastStep = now;
+            StepOnce(now);
+        }
+
+        /// <summary>The build as a spread job: one requirement per MoveNext until it is done (or gone).</summary>
+        private static IEnumerator Job()
+        {
+            while (StepOnce(Timing.TotalTime)) { yield return null; }
+        }
+
+        /// <summary>One requirement of the build in progress; false when there is none left (done: the cached list; failed: dropped).</summary>
+        private static bool StepOnce(double now)
+        {
+            if (stepping == null || Submarine.MainSub == null) { return false; }
             bool more;
             try { more = stepping.MoveNext(); }
             catch (Exception e)
             {
                 ModLog.Error("Readiness.Step", e);
                 stepping = null;
-                return;
+                return false;
             }
-            if (more) { return; }
+            if (more) { return true; }
             cachedProblems = stepProblems;
             cachedAt = now;
             stepping = null;
+            return false;
         }
 
         /// <summary>Round start: no build carried over.</summary>

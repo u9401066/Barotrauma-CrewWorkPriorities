@@ -1,5 +1,4 @@
 using Barotrauma;
-using Barotrauma.Items.Components;
 using Microsoft.Xna.Framework;
 using System.Collections.Generic;
 using System.Linq;
@@ -62,6 +61,7 @@ namespace CrewWorkPriorities
             wasPort = clean = false;
             lastText = null;
             ResetRecall();
+            ResetChecked();
         }
 
         public static void Update()
@@ -87,6 +87,13 @@ namespace CrewWorkPriorities
             if (PlayerAtHelm() == null) { return; }
             // 2.22.2 (snapshot, §25): away from port the checklist is built a step per frame first; the check runs on a later beat.
             if (ItemScan.Snapshot && !port && !Readiness.Fresh(ReadinessAge, out _)) { return; }
+            // 2.22.4 (K1, §3.6 task 6): with the frame driver running, the check is its spread job; reported on a later beat.
+            if (Spread.Active)
+            {
+                if (TakeChecked(port, now, out var found)) { Report(port, now, found.Stop, found.Notice); }
+                else { StartCheck(port, now); }
+                return;
+            }
             Run(port, now);
         }
 
@@ -94,6 +101,12 @@ namespace CrewWorkPriorities
         internal static void Run(bool port, double now)
         {
             var (stop, notice) = Check(port);
+            Report(port, now, stop, notice);
+        }
+
+        /// <summary>A check's findings reported (the console, the radio), counted; the doors are sent for.</summary>
+        private static void Report(bool port, double now, List<string> stop, List<string> notice)
+        {
             reports++;
             lastReport = now;
             clean = stop.Count == 0;
@@ -119,63 +132,14 @@ namespace CrewWorkPriorities
             return $"{string.Join("、", names.Take(4))}{(names.Count > 4 ? $" 等 {names.Count} 人" : "")}";
         }
 
+        /// <summary>The whole check at once (the synchronous path: slicer off, the dev harness).</summary>
         private static (List<string> Stop, List<string> Notice) Check(bool port)
         {
             var stop = new List<string>();
             var notice = new List<string>();
-            var mainSub = Submarine.MainSub;
-
-            var open = Doorways.OpenWaysOut();
-            if (open.Count > 0) { stop.Add($"通海的門開著（{string.Join("、", open.Take(4).Select(Doorways.Label))}），已派人去關"); }
-            var brokenDoors = Doorways.BrokenWaysOut();
-            if (brokenDoors.Count > 0) { stop.Add($"通海的門壞了（{string.Join("、", brokenDoors.Take(4).Select(Doorways.Label))}）"); }
-
-            var crew = Character.CharacterList.Where(c => c.OnOurTeam() && c.IsHuman && !c.IsDead && !c.Removed && !WorldState.Unplaced(c)).ToList();
-            var away = crew.Where(c => !WorldState.IsAboard(c, mainSub)).ToList();
-            if (away.Count > 0)
-            {
-                // In our station during the recall: they are on their way (2.20.6).
-                var called = Recalling ? away.Where(HomeScope.InStation).ToList() : new List<Character>();
-                var rest = away.Except(called).ToList();
-                stop.Add($"還沒上船：{(rest.Count > 0 ? Names(rest) : "")}{(rest.Count > 0 && called.Count > 0 ? "；" : "")}{(called.Count > 0 ? $"{Names(called)}（在站裡，已叫回）" : "")}");
-            }
-            var down = crew.Where(c => c.IsIncapacitated && !away.Contains(c)).ToList();
-            if (down.Count > 0) { stop.Add($"昏迷：{Names(down)}"); }
-
-            if (FireFighting.Active) { stop.Add("船上有火"); }
-            if (DamageControl.Breaches > 0) { stop.Add($"船殼破洞 {DamageControl.Breaches} 個"); }
-            var flooded = Hull.HullList.Where(h => !h.Removed && WorldState.IsCrewSub(h.Submarine) && !h.IsWetRoom && !Escort.IsExit(h) && h.WaterPercentage > FloodedPercent)
-                .Select(Storage.HullName).Distinct().ToList();
-            if (flooded.Count > 0) { stop.Add($"淹水：{string.Join("、", flooded.Take(4))}"); }
-
-            // 2.22.2 (snapshot): the reactors and batteries from the per-second buckets, in the same order, instead of every item.
-            foreach (var item in Items(ScanBucket.Reactor).Where(i => !i.Removed && i.Submarine == mainSub && !WorldState.IsDecor(i)))
-            {
-                if (item.GetComponent<Reactor>() is not Reactor reactor) { continue; }
-                if (ShipFacts.IsOverheating(reactor)) { stop.Add($"{item.Name}過熱"); }
-                else if (!reactor.PowerOn) { notice.Add($"{item.Name}關著"); }
-            }
-
-            var wounded = crew.Where(c => !c.IsIncapacitated && c.HealthPercentage < Wounded).ToList();
-            if (wounded.Count > 0) { notice.Add($"受傷：{Names(wounded)}"); }
-            var batteries = Items(ScanBucket.PowerContainer).Where(i => !i.Removed && WorldState.IsCrewSub(i.Submarine) && !WorldState.IsDecor(i) && !i.HasTag("supercapacitor".ToIdentifier()) && i.GetComponent<Pickable>() == null)
-                .Select(i => i.GetComponent<PowerContainer>()).Where(p => p != null && p.GetCapacity() > 0f).ToList();
-            if (batteries.Count > 0)
-            {
-                float charge = batteries.Sum(p => p.Charge) / batteries.Sum(p => p.GetCapacity()) * 100f;
-                if (charge < LowBattery) { notice.Add($"電池只剩 {charge:0}%（{batteries.Count} 顆）"); }
-            }
-            if (Extinguishers.Shortage() is string shortage) { notice.Add(shortage); }
-            // Our station's trouble stays behind with the sub: a notice, never a stop (2.20.6).
-            if (HomeScope.Joined && FireFighting.ActiveAt(HomePlace.Station)) { notice.Add("站裡有火：留守的居民會受影響"); }
-            if (HomeScope.Joined && (DamageControl.StationBreaches.Count > 0 || DamageControl.StationFlooded > 0)) { notice.Add("站裡有破洞或淹水：留守的居民會受影響"); }
-            // At an outpost the checklist has been radioed already.
-            if (!port) { notice.AddRange(Readiness.Problems().Where(p => !p.StartsWith("船殼破洞") && !p.StartsWith(Readiness.FuelPrefix))); }
+            foreach (var _ in CheckSteps(port, stop, notice)) { }
             return (stop, notice);
         }
-
-        /// <summary>The bucket's items with the snapshot on, else every item (the caller's test still decides).</summary>
-        private static IEnumerable<Item> Items(ScanBucket bucket) => ItemScan.Snapshot ? ItemScan.Of(bucket) : ItemScan.World;
 
         public static string Summary() =>
             !Settings.Enabled ? "出航檢查：關閉" : lastText == null ? "出航檢查：還沒檢查過" : $"出航檢查：已報 {reports} 次｜{lastText}";
