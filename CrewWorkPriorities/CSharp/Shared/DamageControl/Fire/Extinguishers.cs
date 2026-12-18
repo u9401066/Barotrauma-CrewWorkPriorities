@@ -147,11 +147,13 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The emptiest bracket a fuller spare can be brought to. 2.22.5 (K4, R8, recovery on): while a fire's checklist
         /// waits for its extinguishers, the brackets in the fire's own room come first (a full or unservable one there is
-        /// passed over for the others); the job ranks higher by recovery's points.
+        /// passed over for the others); the job ranks one rank step higher (2.22.5 recheck 2, r2b-3: &lt;step&gt;,
+        /// not recovery's board points, which are Rest-layer stakes and not an objective priority).
         /// </summary>
         private static void Start(double now)
         {
-            float priority = Math.Min(Settings.Priority + RecoveryBook.Points(RecoveryItemKind.Extinguishers), Config.TopPriority);
+            float lift = RecoveryBook.Points(RecoveryItemKind.Extinguishers) > 0f ? Config.Step : 0f;
+            float priority = Math.Min(Settings.Priority + lift, Config.TopPriority);
             foreach (var bracket in Brackets().Where(b => !Skipped(b, now)).OrderBy(b => FireFirst(b, now) ? 0 : 1).ThenBy(b => In(b)?.ConditionPercentage ?? -1f))
             {
                 var old = In(bracket);

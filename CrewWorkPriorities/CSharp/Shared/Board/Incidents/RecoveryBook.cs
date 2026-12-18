@@ -84,7 +84,7 @@ namespace CrewWorkPriorities
                 foreach (var list in lists.Values) { order.Add(list); }
                 ended.Clear();
                 for (int i = 0; i < order.Count; i++) { StepList(order[i], quiet, now); }
-                for (int i = 0; i < ended.Count; i++) { Remove(ended[i]); }
+                for (int i = 0; i < ended.Count; i++) { Remove(ended[i], now); }
             }
             Perf.End(perf, started);
         }

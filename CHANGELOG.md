@@ -163,6 +163,14 @@ machine checker (`MACHINES specs=11 states=72 edges=223 problems=0`), the Harmon
     for a pressure door;
   - each door's restore job is built once and refreshed (no allocations every second), under the new perf slot 「收尾工作」
     with the clue surveys, and on the hot-path list.
+  - recheck 2: a list resumed after a hold no longer shows a false red "I2 收尾" line (the banked time never puts a run
+    past its own timeout); the survey re-asks only for rooms a free walker can enter now, so a still-flooded neighbour no
+    longer starts one early upkeep round after another, and it asks again after a hold; a room surveyed twice in a round
+    is named in the journal both times; an incident contained again while its last list was still showing 完成 gets a new
+    list; the Reload gate is waived 「n 座沒有可換的滿箱」 when the loaders left have no full spare (no more give-up after a
+    fight that used the spares); the Suits gate no longer waits for a suit the crew keeps on on purpose (a wounded,
+    off-duty, unconscious or low-oxygen bot, or a station suit with no way back); the extinguisher refill during recovery
+    ranks one priority step above its setting instead of adding board points (it no longer pulls bots off repairs).
 - **Wraps and mirrors:** `CwpGoHold.GoToward` passes the completion handler as given: StandBy and EscortReach drop the
   go-to as before, TestGo keeps its repeating go-to (a repeating go-to does complete through `IsDoneFollowing`; R62 and
   VANILLA-NOTES corrected). The mirrors' illegal writes and the most runs past their horizon are on the 狀態機 round line

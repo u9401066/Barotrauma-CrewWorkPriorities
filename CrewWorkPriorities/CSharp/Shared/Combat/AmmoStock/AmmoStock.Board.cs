@@ -84,6 +84,37 @@ namespace CrewWorkPriorities
             return n;
         }
 
+        /// <summary>
+        /// 2.22.5 recheck 2 (r2b-1): the needy loaders (<see cref="NeedyLoaders"/>) the keeper can still serve: a full spare
+        /// that fits (<see cref="Spare"/>), a swap under way to it (a board lease, or the keeper's own job), or a box of its
+        /// kind being made or waiting in a fabricator. Recovery's Reload item waits for these only. No allocation.
+        /// </summary>
+        internal static int ServableLoaders()
+        {
+            int n = 0;
+            foreach (var kind in kinds)
+            {
+                bool coming = Coming(kind);
+                foreach (var loader in kind.Loaders)
+                {
+                    if (loader.Item.Removed || loader.Item.Condition <= 0f || NeedySlot(loader) < 0) { continue; }
+                    if (coming || Swapping(loader.Item) || job?.Item == loader.Item || Spare(kind, loader, null) != null) { n++; }
+                }
+            }
+            return n;
+        }
+
+        /// <summary>2.22.5 recheck 2: a box of this kind is being made, or one we made waits in a fabricator.</summary>
+        private static bool Coming(Kind kind)
+        {
+            if (running?.Recipe?.TargetItem is ItemPrefab target && kind.Takes(target)) { return true; }
+            foreach (var box in made)
+            {
+                if (!box.Removed && box.ConditionPercentage >= FreshShare && kind.Takes(box)) { return true; }
+            }
+            return false;
+        }
+
         /// <summary>The loader's first slot that is empty or below the gunners' low-ammo share (-1: none).</summary>
         private static int NeedySlot(ItemContainer loader)
         {

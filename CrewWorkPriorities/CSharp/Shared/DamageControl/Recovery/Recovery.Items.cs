@@ -157,14 +157,18 @@ namespace CrewWorkPriorities
             {
                 from = Timing.TotalTime;
                 surveyFrom[hullId] = from;
-                surveyAsk.Add(hullId);
             }
             if (Upkeep.Visited(hull, from) || Investigation.SeenIn(hull, from))
             {
                 surveyFrom.Remove(hullId);
                 surveyAsk.Remove(hullId);
+                // 2.22.5 recheck 2 (r2a-6): a later survey of the room this round is named in the journal again.
+                askNamed.Remove(hullId);
                 return Done();
             }
+            // 2.22.5 recheck 2 (r2a-3): asked on every pending probe, not only the first (a Hold drops the ask while the list
+            // waits; back to running, the room is asked for again).
+            surveyAsk.Add(hullId);
             return Wait("等巡查");
         }
 
@@ -207,13 +211,24 @@ namespace CrewWorkPriorities
             return Wait($"還有 {taken - returned} 支沒放回", returned, taken);
         }
 
-        /// <summary>Reload: Done when no loader needs ammunition (AmmoStock.NeedyLoaders); Waived with the ammo keeper off.</summary>
+        /// <summary>
+        /// Reload: Done when no loader needs ammunition (AmmoStock.NeedyLoaders); Waived with the ammo keeper off. 2.22.5
+        /// recheck 2 (r2b-1): Waived "n 座沒有可換的滿箱" when loaders still need ammunition but none of them can be served
+        /// (no full spare that fits, no swap under way, no box being made: AmmoStock.ServableLoaders), so a fight that used up
+        /// the spares is said in the completion line instead of holding the list until it gives up.
+        /// </summary>
         private static ItemProbe ProbeReload()
         {
             if (!AmmoStock.Settings.Enabled) { return Waive("補彈關閉"); }
             int needy = AmmoStock.NeedyLoaders();
             reloadWant = Math.Max(reloadWant, needy);
-            if (needy > 0) { return Wait($"還有 {needy} 座要補", reloadWant - needy, reloadWant); }
+            if (needy > 0)
+            {
+                int servable = AmmoStock.ServableLoaders();
+                if (servable > 0) { return Wait($"還有 {servable} 座要補", reloadWant - needy, reloadWant); }
+                reloadWant = 0;
+                return Waive($"{needy} 座沒有可換的滿箱");
+            }
             int want = reloadWant;
             reloadWant = 0;
             return Done(want, want);

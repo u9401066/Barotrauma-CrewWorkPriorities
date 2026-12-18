@@ -45,6 +45,8 @@ namespace CrewWorkPriorities
             public bool CountedOverdue;
             /// <summary>2.22.5 review (recovery-3): the relapse signal last second (a new relapse reopens the Done gate items).</summary>
             public bool WasRelapsed;
+            /// <summary>2.22.5 recheck 2 (r2a-5): contained again while this list lingered Complete (NaN: no): a new list arms when it ends.</summary>
+            public double ArmAgain = double.NaN;
         }
 
         /// <summary>One item, shared by every checklist that lists it.</summary>
@@ -143,7 +145,9 @@ namespace CrewWorkPriorities
                     if (Open(state)) { openKeys[k].Add(key); }
                     else if (contained) { fresh++; }
                     seen[run] = new Seen { State = state, First = before.First, Tick = tick };
-                    if (contained && !lists.ContainsKey(run)) { Arm(kind, key, before.First, now, "事故已控制"); }
+                    if (!contained) { continue; }
+                    if (!lists.TryGetValue(run, out var old)) { Arm(kind, key, before.First, now, "事故已控制"); }
+                    else if (machine.TryGet(run, out var r) && r.State == RecoveryState.Complete) { old.ArmAgain = before.First; }
                 }
                 if (kind != IncidentKind.EnemyVessel) { VanishedContained(kind, k, fresh, now); }
             }
@@ -340,8 +344,11 @@ namespace CrewWorkPriorities
             foreach (var s in shared.Values) { s.Active = false; }
         }
 
-        /// <summary>A list ends: its run, its references on the shared items (an item no list lists is forgotten).</summary>
-        private static void Remove(int run)
+        /// <summary>
+        /// A list ends: its run, its references on the shared items (an item no list lists is forgotten). 2.22.5 recheck 2
+        /// (r2a-5): one contained again while it lingered Complete arms a new list now, unless the incident is open again.
+        /// </summary>
+        private static void Remove(int run, double now)
         {
             machine?.End(run);
             if (!lists.TryGetValue(run, out var list)) { return; }
@@ -350,6 +357,8 @@ namespace CrewWorkPriorities
             {
                 if (shared.TryGetValue(k, out var s) && --s.Refs <= 0) { shared.Remove(k); }
             }
+            var state = double.IsNaN(list.ArmAgain) ? null : IncidentBook.State(list.Kind, list.Key);
+            if (!double.IsNaN(list.ArmAgain) && !(state.HasValue && Open(state.Value))) { Arm(list.Kind, list.Key, list.ArmAgain, now, "上一張清單完成時事故又控制了"); }
         }
 
         /// <summary>Every list ends at once (the switch off, the round start): nothing is said or counted.</summary>

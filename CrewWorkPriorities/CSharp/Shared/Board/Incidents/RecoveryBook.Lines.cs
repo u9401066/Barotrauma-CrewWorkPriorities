@@ -7,6 +7,7 @@
 //   give up Problem  "[CWP 收尾] 火災 廚房 逾時放棄：門 1/2（還有水：12%）"
 // A completion also goes to the journal and to SayDone (the merged radio line, the feature's); a give-up says nothing on the radio.
 using Barotrauma;
+using System;
 using System.Text;
 
 namespace CrewWorkPriorities
@@ -106,7 +107,9 @@ namespace CrewWorkPriorities
         /// 2.22.5 review (recovery-4): the deadline is one budget of work across Holds. A Hold banks the stint's seconds; back
         /// to Running, the run's clock is set back by what was banked (past the deadline it goes Overdue at the next step), and
         /// Overdue's clock by what was already worked past the deadline, so a list whose ship keeps flapping into combat still
-        /// gives up after recoverydeadline + the grace of work.
+        /// gives up after recoverydeadline + the grace of work. 2.22.5 recheck 2: never past the state's own timeout (Running
+        /// at most the deadline, Overdue at most the grace), so the run times out at its next step and the I2 monitor, which
+        /// may look in between, never sees it more than a second late.
         /// </summary>
         private static void Budget(Checklist list, RecoveryState from, RecoveryState to, double now)
         {
@@ -120,13 +123,13 @@ namespace CrewWorkPriorities
             if (from == RecoveryState.Armed && to == RecoveryState.Running)
             {
                 list.WorkFrom = now;
-                if (list.Spent > 0) { machine.Backdate(list.Run, now - list.Spent); }
+                if (list.Spent > 0) { machine.Backdate(list.Run, now - Math.Min(list.Spent, machineDeadline)); }
                 return;
             }
             if (to == RecoveryState.Overdue && list.Spent > 0 && !double.IsNaN(list.WorkFrom))
             {
                 double over = list.Spent + (now - list.WorkFrom) - machineDeadline;
-                if (over > 0) { machine.Backdate(list.Run, now - over); }
+                if (over > 0) { machine.Backdate(list.Run, now - Math.Min(over, Hysteresis.RecoveryOverdueGrace)); }
             }
         }
 

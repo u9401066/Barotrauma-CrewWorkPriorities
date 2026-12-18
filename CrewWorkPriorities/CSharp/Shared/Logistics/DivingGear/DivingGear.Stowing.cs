@@ -279,13 +279,24 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 2.22.5 (K4): a suit recovery waits for: a managed bot at home wearing it, not kept on by an order (the player's
         /// order wins), not rescuing or welding outside. Wet rooms and work that wants the suit still count (it is stowed
-        /// when they are over).
+        /// when they are over). 2.22.5 recheck 2 (r2b-2): nor one <see cref="StowSuit"/> keeps on for as long as the
+        /// reason lasts: the bot unconscious, low in oxygen, wounded or off duty (kept on until treated), or wearing the
+        /// other home place's suit with no locker there to take it back to.
         /// </summary>
         private static bool Stowable(Character c)
         {
             if (c == null || c.Removed || c.IsDead || !c.IsBot || c.AIController is not HumanAIController ai) { return false; }
             if (!Loadout.AtHome(c) || OutsideRescue.IsRescuer(c) || WeldReach.OutsideWelder(c)) { return false; }
+            if (c.IsIncapacitated || c.IsLowInOxygen || Casualty.IsWounded(c) || Triage.OffDuty(c)) { return false; }
+            if (c.Inventory?.FindEquippedItemByTag(Tags.HeavyDivingGear) is Item suit && !Returnable(c, suit)) { return false; }
             return !OrderKeepsGear(ai.ObjectiveManager);
+        }
+
+        /// <summary>2.22.5 recheck 2: the suit can go to a locker from here (its home place's, or one there it can be carried back to), as StowSuit decides.</summary>
+        private static bool Returnable(Character c, Item suit)
+        {
+            var home = HomeScope.Origin(suit);
+            return HomeScope.MayStore(home, HomeScope.PlaceOf(c.Submarine)) || Ownership.ReturnContainer(c, suit, home) != null;
         }
 
         /// <summary>2.22.5 (K4): the bot's suit is past its stow deadline (the switch on).</summary>
