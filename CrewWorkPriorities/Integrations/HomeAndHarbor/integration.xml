@@ -1,3 +1,3 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 整合（2.22.2）：Home & Harbor Expansion（DLC）的偵測資料（steamappid）；2.22.2 只偵測和回報；開關 <Integrations homeandharbor>。 -->
-<Integration key="homeandharbor" name="Home &amp; Harbor Expansion" packages="" workshop="" dlc="3714450" owns="" />
+<!-- 整合（2.22.2）：Home & Harbor Expansion（DLC）的偵測資料（steamappid）；開關 <Integrations homeandharbor>。2.22.7：轉接程式宣告居民的機器（資源產生器、畜欄）和通風口害蟲的標籤，家裡的程式不再寫這些名字（owns，lint R26）。 -->
+<Integration key="homeandharbor" name="Home &amp; Harbor Expansion" packages="" workshop="" dlc="3714450" owns="ResourceGeneratorBaseComponent,CreatureResourceGeneratorComponent,outpostpest" />

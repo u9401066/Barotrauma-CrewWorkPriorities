@@ -105,6 +105,8 @@ namespace CrewWorkPriorities
             public Kind For;
             /// <summary>2.22.5 recheck 4 (r4a-1): a top-up, merge or collect: its <see cref="Item"/> is a box that may become a spare.</summary>
             public bool Feeds;
+            /// <summary>2.22.7 (K4, jobswave2): the board lease it carries out (null: the old pick and its errand claim).</summary>
+            public BoardLease Lease;
         }
 
         private sealed class Running
@@ -148,6 +150,7 @@ namespace CrewWorkPriorities
             lastLedger = null;
             outpostNoted = false;
             ResetBoard();
+            ResetRows();
         }
 
         /// <summary>
@@ -170,22 +173,31 @@ namespace CrewWorkPriorities
             try
             {
                 Survey(guns, now);
+                // 2.22.7 (K4, B13): each turret's ammunition row of the stock ledger.
+                WriteTurretRows(guns);
                 SettleJob(now);
                 WatchRunning(now);
                 Ledger(now);
                 Shortages(now);
                 if (job != null || CalmOver()) { return; }
                 foreach (var item in cooldown.Where(p => now >= p.Value).Select(p => p.Key).ToList()) { cooldown.Remove(item); }
-                // One job at a time, the most useful first.
-                if (CollectMade(mainSub, now)) { return; }
-                // 2.22.2 (K4, ADDENDUM §3.4): with the board jobs on, the swaps are published (AmmoStock.Board) instead of picked here.
-                if (Settings.TopUp && (TopUp(mainSub, now) || (!BoardJobs.On && Swap(mainSub, now)))) { return; }
-                if (Settings.Merge && Merge(mainSub, now)) { return; }
-                if (Settings.Make != "off" && Make(mainSub, now)) { return; }
-                if (ShelveEmpty(mainSub, now)) { return; }
-                if (Settings.ScrapCrates) { ScrapCrate(mainSub, now); }
+                // 2.22.7 (K4, jobswave2): on the board the keeper's job is offered (AmmoStock.Keeper.cs) and the grant runs the chain.
+                if (KeeperOnBoard) { return; }
+                Chain(mainSub, now);
             }
             catch (Exception e) { ModLog.Error("AmmoStock.Update", e); }
+        }
+
+        /// <summary>The keeper's work, one job at a time, the most useful first (true: one started).</summary>
+        private static bool Chain(Submarine mainSub, double now)
+        {
+            if (CollectMade(mainSub, now)) { return true; }
+            // 2.22.2 (K4, ADDENDUM §3.4): with the board jobs on, the swaps are published (AmmoStock.Board) instead of picked here.
+            if (Settings.TopUp && (TopUp(mainSub, now) || (!BoardJobs.On && Swap(mainSub, now)))) { return true; }
+            if (Settings.Merge && Merge(mainSub, now)) { return true; }
+            if (Settings.Make != "off" && Make(mainSub, now)) { return true; }
+            if (ShelveEmpty(mainSub, now)) { return true; }
+            return Settings.ScrapCrates && ScrapCrate(mainSub, now);
         }
     }
 }

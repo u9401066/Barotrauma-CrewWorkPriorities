@@ -39,6 +39,16 @@ namespace CrewWorkPriorities
             public Submarine Sub => Item.Submarine;
             /// <summary>Which home place it is: the sub or the station.</summary>
             public HomePlace Place => HomeScope.PlaceOf(Item.Submarine);
+            /// <summary>2.22.7 (K4, jobswave2): how it was due when last offered on the board (reused, no allocation a second).</summary>
+            public readonly Offered Due = new Offered();
+            /// <summary>2.22.7: due this second and offered on the board (set by Tend, read by Publish and the job's Wanted).</summary>
+            public bool Offering;
+            /// <summary>2.22.7: its board job, made once and republished (no allocation a second).</summary>
+            public BoardJob Job;
+            /// <summary>2.22.7: the swap a board grant started (its lease lasts until the old one is stowed).</summary>
+            public AIObjectiveRefuel Bound;
+            /// <summary>2.22.7: the bot doing the bound swap.</summary>
+            public Character BoundBot;
         }
 
         /// <summary>How a machine stands this second (worked out once per tick, the burn measured with it).</summary>

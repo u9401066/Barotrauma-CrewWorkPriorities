@@ -122,6 +122,8 @@ namespace CrewWorkPriorities
             public AIObjectiveFabricate Objective;
             /// <summary>2.21: its Errand lease expired (the crafter hasn't been at it for the class's limit): settled like an interrupted one.</summary>
             public bool Lapsed;
+            /// <summary>2.22.7 (K4, jobswave2): the board lease it carries out (null: the old pick and its errand claim).</summary>
+            public BoardLease Lease;
         }
 
         private sealed class Running
@@ -138,6 +140,8 @@ namespace CrewWorkPriorities
             public AIObjectiveManager Manager;
             public AIObjectiveGetItem Objective;
             public Item Item;
+            /// <summary>2.22.7 (K4, jobswave2): the board lease it carries out (null: the old pick).</summary>
+            public BoardLease Lease;
         }
 
         private static double nextUpdate, nextStock, nextCraft;
@@ -172,6 +176,7 @@ namespace CrewWorkPriorities
             job = null;
             running = null;
             fetch = null;
+            ResetCureBoard();
             HuskMeds.Reset();
         }
 

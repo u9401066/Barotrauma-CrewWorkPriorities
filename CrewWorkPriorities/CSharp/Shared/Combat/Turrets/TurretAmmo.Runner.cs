@@ -1,11 +1,16 @@
 using Barotrauma;
 using Barotrauma.Items.Components;
+using Microsoft.Xna.Framework;
 using System;
+using System.Collections.Immutable;
 using System.Linq;
 
 namespace CrewWorkPriorities
 {
-    /// <summary>Who runs the ammo (2.21: its free test through the roster; moved out of TurretAmmo.cs, which was at its length limit).</summary>
+    /// <summary>
+    /// Who runs the ammo (2.21: its free test through the roster; moved out of TurretAmmo.cs, which was at its length limit),
+    /// and the run itself (2.22.7: Send is the old pick, Begin the start the old pick and the board's grant share).
+    /// </summary>
     internal static partial class TurretAmmo
     {
         /// <summary>
@@ -44,6 +49,78 @@ namespace CrewWorkPriorities
                 }
             }
             return best;
+        }
+
+        /// <summary>The old pick (jobswave2 off): a runner, then the run; nobody free is said once per turret.</summary>
+        private static void Send(Submarine mainSub, Gunnery.Gun gun, State s)
+        {
+            var bot = PickRunner(mainSub, s.Loader);
+            if (bot == null)
+            {
+                string key = $"none:{gun.Item.ID}";
+                if (notes.Add(key)) { Log($"[CWP] 彈藥：{gun.Name} 剩 {s.Share * 100f:0}%，沒人有空送，砲手打完自己裝", Color.Orange); }
+                return;
+            }
+            Begin(bot, gun.Item, gun.Name, gun.Gunner, s, null);
+        }
+
+        /// <summary>
+        /// The run: <paramref name="bot"/> brings one box of the loader's ammo to the slot most in need (a spent box in it
+        /// taken out). <paramref name="lease"/>: the board's grant (2.22.7; the lease is the claim); null: the old pick,
+        /// claimed as an errand. False: vanilla didn't keep the objective.
+        /// </summary>
+        private static bool Begin(Character bot, Item turret, string gunName, Character gunner, State s, BoardLease lease)
+        {
+            var loader = s.Loader;
+            notes.Remove($"none:{turret.ID}");
+            var manager = ManagerOf(bot);
+            if (manager == null || loader == null) { return false; }
+            // A lower-ranked fetch (restocking) waits; the game keeps one contain task per bot.
+            var current = Executor.Trips.Active(manager, out _);
+            if (current != null)
+            {
+                manager.Objectives.Remove(current);
+                TaskSpawner.Forget(bot, current);
+            }
+            float low = Gunnery.Settings.LowAmmo;
+            int slot = s.Slot;
+            var objective = new AIObjectiveContainItem(bot, loader.ContainableItemIdentifiers, loader, manager)
+            {
+                ItemCount = 1,
+                TargetSlot = slot,
+                ConditionLevel = low,
+                Equip = true,
+                RemoveEmpty = true,
+                // Only the spent box in the target slot makes room.
+                RemoveExistingWhenNecessary = true,
+                RemoveExistingPredicate = i => i.ConditionPercentage < low && loader.Inventory.GetItemAt(slot) == i,
+                RemoveMax = 1,
+                // Never robs another loader of the same kind.
+                ignoredContainerIdentifiers = ImmutableHashSet.Create(loader.Item.Prefab.Identifier)
+            };
+            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Load, gunName, RunPriority, Cond.Combat));
+            if (!manager.Objectives.Contains(objective)) { return false; }
+            var run = new Run { Bot = bot, Objective = objective, Gun = gunName, Lease = lease };
+            runs[turret] = run;
+            if (lease == null)
+            {
+                // R34 legacy jobswave2
+                RosterSweep.Claim(bot, ErrandSource.TurretAmmo, turret.ID, $"送彈@{gunName}", "TurretAmmo", WorkClass.Support, loader.Item.CurrentHull, objective,
+                    held: () => runs.TryGetValue(turret, out var r) && r == run, lapse: () => run.Lapsed = true);
+            }
+            string who = gunner?.Name ?? "砲手";
+            Log($"[CWP] 彈藥：{bot.Name} 送彈藥到 {gunName}（剩 {s.Share * 100f:0}%，船上備彈 {s.Spare}，{who} 繼續射擊）{(lease != null ? "（工作板）" : "")}", Color.LightBlue);
+            Speech.Say(bot, Talk.Report, Topic.Ammo, $"我去幫{turret.Name}補彈藥！", "cwpammo", 15f, fresh: true);
+            return true;
+        }
+
+        /// <summary>2.22.7: a run's board lease, if still live, is let go (the run is over and out of the table, so its Ended finds nothing).</summary>
+        private static void LetGo(Run run, string why)
+        {
+            var lease = run?.Lease;
+            if (lease == null || !lease.Live) { return; }
+            run.Lease = null;
+            Leases.Release(lease, LeaseEnd.Released, why);
         }
     }
 }

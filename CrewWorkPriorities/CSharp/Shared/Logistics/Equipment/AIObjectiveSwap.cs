@@ -1,3 +1,9 @@
+// 2.22.7 (K4, SPEC-2.22.7 §3.8 W3): AIObjectiveSwapCharge (Logistics/Recharge, 2.20.0-2.22.6) and the swap part of
+// AIObjectiveRefuel merged: one objective for a unit in portable gear, and one one-frame swap (Exchange) that the machine
+// refuel calls too. No AIObjectiveMoveItem is ever made here (vanilla's MoveItem drops what it took out when it fails,
+// DropIfFails, ds 88124/88266; its container objective drops the removed items it can't pocket, AIObjectiveContainItem.
+// UnequipContainedItems, ds 65872): the spent unit goes into the bot's own pockets in the same frame, then onto a shelf or
+// to the empties. Idea only (official v1.15.40.0 0d8280eb, AIObjectiveMoveItem.cs and AIObjectiveContainItem.cs).
 using Barotrauma;
 using Barotrauma.Items.Components;
 using Microsoft.Xna.Framework;
@@ -6,13 +12,16 @@ using System;
 namespace CrewWorkPriorities
 {
     /// <summary>
-    /// Get a fresh tank/cell, go to the gear, swap, take the spent one to a shelf or dock. With no spent one (an empty cell
-    /// slot, 2.20.0) the fresh one just goes in. No shelf of its place with room (2.20.7): the spent one is handed to the
-    /// empties (<see cref="Empties.Stow"/>: the other place's shelf, recycling, the bin), never kept silently.
+    /// Get a fresh tank/cell, go to the gear, swap (<see cref="Exchange"/>, in one frame), take the spent one to a shelf or
+    /// dock. With no spent one (an empty cell slot, 2.20.0) the fresh one just goes in. No shelf of its place with room
+    /// (2.20.7): the spent one is handed to the empties (<see cref="Empties.Stow"/>: the other place's shelf, recycling,
+    /// the bin), never kept silently. 2.22.7: AIObjectiveSwapCharge's successor (W3).
     /// </summary>
-    internal sealed class AIObjectiveSwapCharge : AIObjective
+    internal sealed partial class AIObjectiveSwap : AIObjective
     {
-        public override Identifier Identifier { get; set; } = "cwp swap charge".ToIdentifier();
+        /// <summary>The objective's identifier (CWP's own type, never a profile task).</summary>
+        public override Identifier Identifier { get; set; } = "cwp swap".ToIdentifier();
+        /// <summary>Only on the gear's own sub (the fresh one comes from its place, Recharge.IsFreshFor).</summary>
         public override bool AllowInAnySub => false;
 
         /// <summary>Fetch attempts (being called away mid-fetch starts a new one).</summary>
@@ -37,7 +46,8 @@ namespace CrewWorkPriorities
         /// <summary>The spent one was put on a shelf, or offered to the empties (said in the log either way).</summary>
         public bool Returned { get; private set; }
 
-        public AIObjectiveSwapCharge(Character character, AIObjectiveManager objectiveManager, Item gear, Item spent, bool battery, float priority,
+        /// <summary>A swap of the spent unit in <paramref name="gear"/> (null <paramref name="spent"/>: an empty cell slot) at <paramref name="priority"/>.</summary>
+        public AIObjectiveSwap(Character character, AIObjectiveManager objectiveManager, Item gear, Item spent, bool battery, float priority,
             float min = Recharge.FreshCondition)
             : base(character, objectiveManager, 1f)
         {
@@ -145,39 +155,23 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Like a player dragging the fresh one onto the spent one: they trade places (the spent one lands where the
-        /// fresh one was, so no second free slot is needed). Otherwise the spent one out into a slot or a bag first.
+        /// The fresh one in, the spent one out into the bot's pockets, in one frame (<see cref="Exchange"/>; the spent one is
+        /// never dropped here: no room for it fails the swap, as 2.20.0 did).
         /// </summary>
         private void Swap(Item fresh)
         {
             var container = GearContainer;
-            if (spent == null)
+            float before = spent?.ConditionPercentage ?? 0f;
+            if (Exchange(character, container.Inventory, fresh, spent, mayDrop: false) is string failed)
             {
-                if (!container.Inventory.TryPutItem(fresh, character)) { Fail("新的放不進去"); return; }
-                Swapped = true;
-                Log.Line($"[CWP 充電] {character.Name}：{gear.Name} 裝上 {fresh.Name}（{fresh.ConditionPercentage:0}%），原本是空的", Color.LightGreen);
+                Fail(failed);
                 return;
-            }
-            int slot = container.Inventory.FindIndex(spent);
-            float before = spent.ConditionPercentage;
-            if (slot >= 0) { container.Inventory.TryPutItem(fresh, slot, allowSwapping: true, allowCombine: false, character); }
-            if (fresh.Container != gear)
-            {
-                if (spent.Container == gear && !(character.TryPutItemInAnySlot(spent) || Pockets.TryPack(character, spent)))
-                {
-                    Fail("身上沒有空位放舊的");
-                    return;
-                }
-                if (!container.Inventory.TryPutItem(fresh, character))
-                {
-                    if (spent.GetRootInventoryOwner() == character) { container.Inventory.TryPutItem(spent, character); }
-                    Fail("新的放不進去");
-                    return;
-                }
             }
             Swapped = true;
             goToFailures = 0;
-            Log.Line($"[CWP 充電] {character.Name}：{gear.Name} 換上 {fresh.Name}（{fresh.ConditionPercentage:0}%），換下的剩 {before:0}%", Color.LightGreen);
+            Log.Line(spent == null
+                ? $"[CWP 充電] {character.Name}：{gear.Name} 裝上 {fresh.Name}（{fresh.ConditionPercentage:0}%），原本是空的"
+                : $"[CWP 充電] {character.Name}：{gear.Name} 換上 {fresh.Name}（{fresh.ConditionPercentage:0}%），換下的剩 {before:0}%", Color.LightGreen);
         }
 
         /// <summary>

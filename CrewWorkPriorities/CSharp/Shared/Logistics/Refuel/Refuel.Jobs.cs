@@ -32,6 +32,8 @@ namespace CrewWorkPriorities
             public double Started;
             /// <summary>When the swap was last what the bot was actually doing.</summary>
             public double LastCurrent;
+            /// <summary>2.22.7 (K4, jobswave2): the board lease it carries out (null: the 2.22.6 pick and its errand claim).</summary>
+            public BoardLease Lease;
         }
 
         private static readonly Dictionary<Item, Job> jobs = new Dictionary<Item, Job>();
@@ -46,6 +48,7 @@ namespace CrewWorkPriorities
         /// <summary>Once a second for each machine: follow its swap, or start one when it is due and looked after.</summary>
         private static void Tend(Machine machine, State state, double now)
         {
+            machine.Offering = false;
             if (machine.Item.Removed || machine.Container.Inventory == null)
             {
                 machines.Remove(machine);
@@ -101,6 +104,12 @@ namespace CrewWorkPriorities
             var need = NeedOf(critical);
             float level = state.Level;
             string what = WhatsIn(machine, state);
+            // 2.22.7 (K4, jobswave2): the board picks who goes; this only says the machine is due (Refuel.Board.cs).
+            if (BoardOn)
+            {
+                Offer(machine, state, priority, topUp, what, now);
+                return;
+            }
             var bot = PickBot(machine, priority, critical, topUp && HomeScope.Recall, out string gate);
             var spare = bot == null ? null : PickSpare(machine, bot, level, need, now, topUp);
             if (bot == null || spare == null)
@@ -198,7 +207,11 @@ namespace CrewWorkPriorities
 
         private static string Label(Item item) => $"{item.Name}（{Storage.HullName(item.CurrentHull)}）";
 
-        private static void Start(Machine machine, Character bot, Item spare, bool critical, bool topUp, double now, string text)
+        /// <summary>
+        /// Starts the swap with <paramref name="bot"/> and <paramref name="spare"/>. <paramref name="lease"/>: the board's grant
+        /// (2.22.7, jobswave2; the lease is the claim); null: the 2.22.6 pick, claimed as an errand.
+        /// </summary>
+        private static void Start(Machine machine, Character bot, Item spare, bool critical, bool topUp, double now, string text, BoardLease lease = null)
         {
             var manager = ManagerOf(bot);
             // Taken off a swap that isn't life-critical (Preempts): that one is called off, its machine tended again.
@@ -217,13 +230,18 @@ namespace CrewWorkPriorities
             // Not "fuel": the sub's damage control defers reactor rods for everyone but its power hand, never someone's air.
             Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Fill, $"{PlaceWord(machine.Place)}{(topUp ? "補滿" : "補燃料")}→{machine.Item.Name}", objective.Urgency, Cond.None));
             if (!manager.Objectives.Contains(objective)) { return; }
-            var job = new Job { Bot = bot, Objective = objective, Started = now, LastCurrent = now };
+            var job = new Job { Bot = bot, Objective = objective, Started = now, LastCurrent = now, Lease = lease };
             jobs[machine.Item] = job;
             // 2.21: an Errand lease, present by the swap's own test (at it, or pulled away less than its preempt limit).
-            RosterSweep.Claim(bot, ErrandSource.Refuel, machine.Item.ID, $"{(topUp ? "補滿" : "補燃料")}@{machine.Item.Name}", "Refuel", critical ? WorkClass.Ship : WorkClass.Upkeep,
+            // 2.22.7: only off the board (jobswave2=false); a board grant is its own lease.
+            if (lease == null)
+            {
+                // R34 legacy jobswave2
+                RosterSweep.Claim(bot, ErrandSource.Refuel, machine.Item.ID, $"{(topUp ? "補滿" : "補燃料")}@{machine.Item.Name}", "Refuel", critical ? WorkClass.Ship : WorkClass.Upkeep,
                 machine.Item.CurrentHull, objective, held: () => jobs.TryGetValue(machine.Item, out var j) && j == job, lapse: () => job.LastCurrent = double.NegativeInfinity,
                 working: () => Executor.Alive(ManagerOf(bot), objective) && (ManagerOf(bot)?.CurrentObjective == objective ||
                     Timing.TotalTime - job.LastCurrent <= (objective.Critical ? CriticalPreempt : PreemptLimit)));
+            }
             machine.Note = null;
             Log(machine.Place, $"{Label(machine.Item)} {text}", critical ? Color.Orange : Color.LightBlue);
             string what = machine.Oxygen ? "氧氣瓶" : spare.Name;
@@ -236,6 +254,8 @@ namespace CrewWorkPriorities
         private static void Release(Item machineItem, Job job, string why)
         {
             jobs.Remove(machineItem);
+            // 2.22.7: a board grant is let go too (Released: the holder's no fault); out of the table first, so its Ended finds nothing.
+            if (job.Lease != null && job.Lease.Live) { Leases.Release(job.Lease, LeaseEnd.Released, why); }
             ManagerOf(job.Bot)?.Objectives.Remove(job.Objective);
             var spare = job.Objective.Spare;
             if (!job.Objective.Swapped && spare != null && !spare.Removed && spare.GetRootInventoryOwner() == job.Bot && job.Bot.AIController is HumanAIController ai) { ai.StoreItem(spare); }
@@ -279,6 +299,7 @@ namespace CrewWorkPriorities
             if (objective.Done || objective.Swapped)
             {
                 jobs.Remove(machine.Item);
+                SwappedOnBoard(machine, job);
                 Executor.Trips.SetPriority(objective, Settings.Priority);
                 if (objective.Done) { manager?.Objectives.Remove(objective); }
                 swapped++;
@@ -297,7 +318,7 @@ namespace CrewWorkPriorities
                 : objective.Failure != null ? objective.Failure
                 : manager == null || !manager.Objectives.Contains(objective) ? "改做更急的事"
                 : objective.Abandon ? "做不到"
-                : now - job.LastCurrent > (objective.Critical ? CriticalPreempt : PreemptLimit) ? "一直在做更急的事，換人"
+                : job.Lease == null && now - job.LastCurrent > (objective.Critical ? CriticalPreempt : PreemptLimit) ? "一直在做更急的事，換人"
                 : now - job.Started > JobTimeout ? $"超過 {JobTimeout:0} 秒" : null;
             if (why == null) { return; }
             // A top-up is an idle bot's chore: taken off it by real work is no failure, it is offered again later.
@@ -307,7 +328,21 @@ namespace CrewWorkPriorities
                 machine.CooldownUntil = now + PreemptLimit;
                 return;
             }
+            Failed(machine, job, why, now);
+        }
+
+        /// <summary>
+        /// A swap that failed (its own failure, no way there, too long; 2.22.7: or its board lease ended by the holder's fault):
+        /// counted, the machine waits longer each time (up to a minute), a spare it couldn't get is passed over, and the
+        /// spare it already fetched goes back into a cabinet of its own place.
+        /// </summary>
+        private static void Failed(Machine machine, Job job, string why, double now)
+        {
+            var manager = ManagerOf(job.Bot);
+            var objective = job.Objective;
             jobs.Remove(machine.Item);
+            // 2.22.7: a board grant is let go (out of the table first, so its Ended finds nothing); the machine's wait below is the back-off.
+            if (job.Lease != null && job.Lease.Live) { Leases.Release(job.Lease, LeaseEnd.Released, why); }
             manager?.Objectives.Remove(objective);
             failedSwaps++;
             // Failing again and again (no mask for an airless room, no way there) waits longer each time, up to a minute.

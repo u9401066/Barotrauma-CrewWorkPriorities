@@ -21,6 +21,8 @@ namespace CrewWorkPriorities
             public double Started;
             /// <summary>2.21: its Errand lease expired (the keyholder hasn't been at it for the class's limit): settled like one past its limit.</summary>
             public bool Lapsed;
+            /// <summary>2.22.7 (K4, jobswave2): the board lease it carries out (null: the old pick and its errand claim).</summary>
+            public BoardLease Lease;
         }
 
         /// <summary>Unarmed bot -> the crewmate bringing it a weapon out of a cabinet only the latter can open.</summary>
@@ -36,6 +38,13 @@ namespace CrewWorkPriorities
             foreach (var weapon in locked.Where(pool.Contains).OrderByDescending(i => BaseScore(arm, i)))
             {
                 if (handovers.Values.Any(h => h.Weapon == weapon) || failed.ContainsKey((bot, weapon))) { continue; }
+                // 2.22.7 (K4, jobswave2): on the board the hand-over is offered (Armory.Board.cs) and the board picks the keyholder.
+                if (ChoreBoard.On)
+                {
+                    WantHandover(bot, arm, weapon);
+                    pool.Remove(weapon);
+                    return true;
+                }
                 Character keyholder = null;
                 float best = float.MaxValue;
                 var need = FreeNeed.Legacy(float.NaN, FreeClaims.None, FreeFlags.MainSub, weapon.CurrentHull, WorkClass.Support);
@@ -54,27 +63,43 @@ namespace CrewWorkPriorities
                     }
                 }
                 if (keyholder == null) { return false; }
-                var manager = ManagerOf(keyholder);
-                var objective = new AIObjectiveHandOver(keyholder, manager, weapon, bot, ArmPriority(arm));
-                manager.AddObjective(objective);
-                var handover = new Handover
-                {
-                    Keyholder = keyholder,
-                    Weapon = weapon,
-                    Origin = (weapon.ParentInventory as ItemInventory)?.Container,
-                    Objective = objective,
-                    Started = now
-                };
-                handovers[bot] = handover;
-                RosterSweep.Claim(keyholder, ErrandSource.Quartermaster, bot.ID, $"代領@{weapon.Name}給{bot.Name}", "Armory", WorkClass.Support, weapon.CurrentHull, objective,
-                    held: () => handovers.TryGetValue(bot, out var h) && h == handover, lapse: () => handover.Lapsed = true);
+                BeginHandover(bot, arm, weapon, keyholder, now, null);
                 pool.Remove(weapon);
-                string where = weapon.Container?.Name ?? weapon.CurrentHull?.DisplayName?.Value ?? "?";
-                Log.Line($"[CWP] 代領：{keyholder.Name} 有權限，從 {where} 拿 {weapon.Name} 給 {bot.Name}", Color.LightGreen);
-                Speech.Say(keyholder, Talk.Report, Topic.Armory, $"{bot.Name}，你沒槍，我去 {where} 拿 {weapon.Name} 給你！", $"cwphandover{bot.ID}", 30f);
                 return true;
             }
             return false;
+        }
+
+        /// <summary>
+        /// <paramref name="keyholder"/> fetches <paramref name="weapon"/> and hands it to <paramref name="bot"/>. The old pick and
+        /// the board's grant (2.22.7, <paramref name="lease"/>: the lease is the claim) share it.
+        /// </summary>
+        private static Handover BeginHandover(Character bot, ArmEntry arm, Item weapon, Character keyholder, double now, BoardLease lease)
+        {
+            var manager = ManagerOf(keyholder);
+            if (manager == null) { return null; }
+            var objective = new AIObjectiveHandOver(keyholder, manager, weapon, bot, ArmPriority(arm));
+            manager.AddObjective(objective);
+            var handover = new Handover
+            {
+                Keyholder = keyholder,
+                Weapon = weapon,
+                Origin = (weapon.ParentInventory as ItemInventory)?.Container,
+                Objective = objective,
+                Started = now,
+                Lease = lease
+            };
+            handovers[bot] = handover;
+            if (lease == null)
+            {
+                // R34 legacy jobswave2
+                RosterSweep.Claim(keyholder, ErrandSource.Quartermaster, bot.ID, $"代領@{weapon.Name}給{bot.Name}", "Armory", WorkClass.Support, weapon.CurrentHull, objective,
+                    held: () => handovers.TryGetValue(bot, out var h) && h == handover, lapse: () => handover.Lapsed = true);
+            }
+            string where = weapon.Container?.Name ?? weapon.CurrentHull?.DisplayName?.Value ?? "?";
+            Log.Line($"[CWP] 代領：{keyholder.Name} 有權限，從 {where} 拿 {weapon.Name} 給 {bot.Name}{(lease != null ? "（工作板）" : "")}", Color.LightGreen);
+            Speech.Say(keyholder, Talk.Report, Topic.Armory, $"{bot.Name}，你沒槍，我去 {where} 拿 {weapon.Name} 給你！", $"cwphandover{bot.ID}", 30f);
+            return handover;
         }
 
         private static void SettleHandovers(double now)
@@ -87,6 +112,7 @@ namespace CrewWorkPriorities
                     now - h.Started < HandoverLimit && !h.Lapsed && !h.Keyholder.IsDead && !pair.Key.IsDead && !pair.Key.Removed;
                 if (running) { continue; }
                 handovers.Remove(pair.Key);
+                LetGoHandover(h);
                 if (manager != null && manager.Objectives.Contains(h.Objective)) { manager.Objectives.Remove(h.Objective); }
                 if (!h.Weapon.Removed && h.Weapon.GetRootInventoryOwner() == pair.Key)
                 {

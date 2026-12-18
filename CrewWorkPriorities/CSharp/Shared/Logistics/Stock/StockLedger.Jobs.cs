@@ -208,7 +208,13 @@ namespace CrewWorkPriorities
                 Note($"{bot.Name}：{item.Name} 在船上沒有地方收（{Storage.HomeReason(item)}），5 分鐘內不再搬");
                 return null;
             }
-            if (!TakeGate.May(item, bot, Audit.Mechanism.Stock)) { return null; }
+            if (!TakeGate.May(item, bot, Audit.Mechanism.Stock) || bot.AIController is not HumanAIController ai) { return null; }
+            // 2.22.7 merge (NOTES-K3 §2): registered as a trip so it ranks at the home job's priority (an actuated StockMove reports
+            // its own Priority field, 0: below Idle); refused by the executor's no-silent-replace rule: the lease is let go.
+            var manager = ai.ObjectiveManager;
+            var move = new AIObjectiveStockMove(bot, manager, item, home);
+            if (!Executor.Trips.Add(manager, move, new TripInfo(GearKind.Stow, $"庫存→{item.Name}", Fixes.HomeJobPriority.Value, Cond.Peace)) ||
+                !manager.Objectives.Contains(move)) { return null; }
             mj.Bot = bot;
             mj.Home = home;
             lease.Pickup = item.ID;
@@ -216,7 +222,7 @@ namespace CrewWorkPriorities
             return new Actuation
             {
                 Label = CleanupLabel,
-                Make = (l, m) => new AIObjectiveStockMove(l.Bot, m, item, home),
+                Make = (l, m) => move,
                 Measure = l => item.IsOwnedBy(l.Bot) ? Carried - Vector2.Distance(l.Bot.WorldPosition, home.Item.WorldPosition) / DistanceScale
                     : -Vector2.Distance(l.Bot.WorldPosition, item.WorldPosition) / DistanceScale,
                 Done = l => Arrived(mj),

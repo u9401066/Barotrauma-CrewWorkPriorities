@@ -53,25 +53,6 @@ namespace CrewWorkPriorities
             return tagged[tag] = list;
         }
 
-        /// <summary>Copies the last walk into ItemIndex's own tables (its shim; one walk a second instead of two).</summary>
-        internal static int CopyInto(Dictionary<ItemPrefab, List<Item>> into, List<Item> ownTagged)
-        {
-            Fresh();
-            int count = 0;
-            foreach (var list in into.Values) { list.Clear(); }
-            foreach (var pair in front.ByPrefab)
-            {
-                if (pair.Value.Count == 0) { continue; }
-                var prefab = pair.Value[0].Prefab;
-                if (!into.TryGetValue(prefab, out var target)) { into[prefab] = target = new List<Item>(); }
-                target.AddRange(pair.Value);
-                count += pair.Value.Count;
-            }
-            ownTagged.Clear();
-            ownTagged.AddRange(front.ExtraTagged);
-            return count;
-        }
-
         /// <summary>The walk <paramref name="version"/> is still the one in use (rescanning first when due); false with the switch off.</summary>
         internal static bool Current(int version) => Fresh() && Version == version;
 

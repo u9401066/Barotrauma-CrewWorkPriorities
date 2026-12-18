@@ -310,7 +310,7 @@ namespace CrewWorkPriorities
 
         /// <summary>Enhanced Armaments' armour worn only on the outer slot (M1: its vests and rigs, its bodyarmor overrides).</summary>
         private static bool EaOuterArmour(ItemPrefab p) =>
-            (p.ContentPackage?.Name ?? "").IndexOf("Enhanced Armaments", StringComparison.OrdinalIgnoreCase) >= 0 &&
+            (p.ContentPackage?.Name ?? "").IndexOf(EnhancedArmaments.PackageName, StringComparison.OrdinalIgnoreCase) >= 0 &&
             Outfit.WearableElement(p) is ContentXElement w && w.GetAttributeString("slots", "Any").Trim().Equals("OuterClothes", StringComparison.OrdinalIgnoreCase) &&
             w.Elements().Any(e => e.Name.LocalName.Equals("damagemodifier", StringComparison.OrdinalIgnoreCase));
 

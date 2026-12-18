@@ -178,6 +178,10 @@ namespace CrewWorkPriorities
             var sj = new StockTargets.StockJob { Key = cj.Key, Task = HomeTask.Craft, TargetKey = t.Key, Target = t, Fab = cj.Fab, Recipe = cj.Recipe, Final = cj.Final };
             var objective = StockTargets.BuildCraft(sj, bot, ai.ObjectiveManager);
             if (objective == null) { return null; }
+            // 2.22.7 merge (NOTES-K3 §2): registered as a trip so it ranks at the home job's priority, as StockTargets.StartCraft
+            // does docked (AIObjectiveFabricate reports its own Priority field, 0: below Idle); refused: the lease is let go.
+            if (!Executor.Trips.Add(ai.ObjectiveManager, objective, new TripInfo(GearKind.Craft, $"做{cj.Recipe.TargetItem.Name}", Fixes.HomeJobPriority.Value, Cond.Peace)) ||
+                !ai.ObjectiveManager.Objectives.Contains(objective)) { return null; }
             sj.Bot = bot;
             sj.Objective = objective;
             cj.Bot = bot;

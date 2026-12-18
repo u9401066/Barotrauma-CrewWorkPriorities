@@ -51,13 +51,13 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 2.21.1 (P2): on this round's real items and every managed bot's loadout, the restock index's candidates hold every
         /// item the whole item list matches (worn, carried and fill entries), and how much smaller the walk is (the offline
-        /// evidence for &lt;StationFixes perf&gt;). Read-only: it only rebuilds the shared cache. Each entry walks the whole item
+        /// evidence for &lt;StationFixes perf&gt;). 2.22.7 (W6): ItemIndex is deleted; the candidates are the item scan's
+        /// (ItemScan.For), which the restock pass reads now. Read-only. Each entry walks the whole item
         /// list, so the automatic check (60 s in, round end) compares only <see cref="RestockAutoSample"/> of them, a
         /// different few each run; cwp_board check and cwp:selftest compare all.
         /// </summary>
         private static void RestockIndexSmoke()
         {
-            ItemIndex.Fresh();
             var entries = new HashSet<(GearEntry Entry, bool Fill)>();
             foreach (var c in Character.CharacterList.Where(c => c.IsBot && !c.IsDead && Config.IsManagedBot(c)))
             {
@@ -77,9 +77,10 @@ namespace CrewWorkPriorities
             }
             var missed = new List<string>();
             long walked = 0;
+            var raw = new List<Item>();
             foreach (var (entry, fill) in entries)
             {
-                var raw = ItemIndex.For(entry, fill);
+                ItemScan.For(entry, fill, raw);
                 var pool = new HashSet<Item>(raw);
                 walked += raw.Count;
                 string name = fill ? $"{entry.Key} 的填充" : entry.Key;
@@ -88,7 +89,7 @@ namespace CrewWorkPriorities
                 // Each candidate once: the stock count adds one per candidate, a duplicate would make supplies look plentiful.
                 if (raw.Count > pool.Count) { missed.Add($"{name} 重複 {raw.Count - pool.Count} 件"); }
             }
-            string size = entries.Count == 0 ? "沒有配裝項目" : $"每項平均看 {walked / (double)entries.Count:0} 件，整個清單 {ItemIndex.Count} 件";
+            string size = entries.Count == 0 ? "沒有配裝項目" : $"每項平均看 {walked / (double)entries.Count:0} 件，整個清單 {Item.ItemList.Count} 件";
             string scope = entries.Count < all ? $"自動自檢抽 {entries.Count}／{all} 個" : $"{entries.Count} 個";
             Check($"補貨索引：{scope}配裝項目的候選包含所有符合的物品、每件只算一次（{size}；perf {(Fixes.RestockPerf.On ? "開" : "關")}）", missed.Count == 0, string.Join("；", missed.Take(4)));
         }

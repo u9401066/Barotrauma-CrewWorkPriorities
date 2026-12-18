@@ -88,13 +88,28 @@ namespace CrewWorkPriorities
             else if (GameMain.GameSession?.Map?.CurrentLocation is Location here && prefab.CanBeBoughtFrom(here)) { Tell(r, Lines.Get("request.store", "站點有賣 [item]。", ("item", prefab.Name.Value))); }
         }
 
+        /// <summary>The prefab scan's candidates with the snapshot off (reused: read before the next call).</summary>
+        private static readonly List<Item> prefabScratch = new List<Item>();
+
+        /// <summary>
+        /// The items of one prefab: the snapshot's own list (2.22.4, K1 cut item 3), else the prefab scan's candidates
+        /// (2.22.7, K4, W6: ItemScan.Candidates instead of ItemIndex; a superset, the callers test the prefab). The list is
+        /// reused: read it before asking again.
+        /// </summary>
+        private static IReadOnlyList<Item> OfPrefab(ItemPrefab prefab)
+        {
+            if (ItemScan.Snapshot) { return ItemScan.ByPrefab(prefab); }
+            ItemScan.Candidates(p => p == prefab, prefabScratch);
+            return prefabScratch;
+        }
+
         /// <summary>The stacks a bot may bring the player now, the good ones first, then the nearest.</summary>
         private static List<Item> Sources(Part part, Character player)
         {
             var prefab = part.Prefab;
             var found = new List<(Item Item, bool Worse, float Seconds)>();
             // 2.22.4 (K1, cut item 3): the snapshot's own list of the prefab (the same items the index's candidates kept).
-            var pool = ItemScan.Snapshot ? ItemScan.ByPrefab(prefab) : ItemIndex.Candidates(("cwp.request", prefab), false, p => p == prefab);
+            var pool = OfPrefab(prefab);
             foreach (var item in pool)
             {
                 if (item.Prefab != prefab || item.Removed || Reserved(item) || !SourceOk(item, player)) { continue; }

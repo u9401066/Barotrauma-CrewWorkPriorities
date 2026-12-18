@@ -1,6 +1,6 @@
 // contract 2.22.7 C0 (SPEC-2.22.7 §3.11, W6): ItemIndex's question asked of the item snapshot itself. The owners convert their
 // ItemIndex readers to these (K1 StockTargets, K2 Loadout, K4 Recharge and PlayerRequests; the integrator Dev), then the
-// integrator deletes Work/Loadout/ItemIndex.cs at the settle step. Hot path (tools/hotpaths.txt): no lambda, no allocation
+// integrator deleted Work/Loadout/ItemIndex.cs at the K4 merge. Hot path (tools/hotpaths.txt): no lambda, no allocation
 // of its own; the caller passes the list it reuses.
 using Barotrauma;
 using System;

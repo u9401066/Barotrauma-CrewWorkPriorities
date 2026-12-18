@@ -41,6 +41,8 @@ namespace CrewWorkPriorities
             public string Gun;
             /// <summary>2.21: its Errand lease expired (the runner hasn't been at it for the class's limit): dropped like a failed run.</summary>
             public bool Lapsed;
+            /// <summary>2.22.7 (K4, jobswave2): the board lease it carries out (null: the old pick and its errand claim).</summary>
+            public BoardLease Lease;
         }
 
         private sealed class State
@@ -73,6 +75,7 @@ namespace CrewWorkPriorities
         {
             runs.Clear();
             states.Clear();
+            ResetBoard();
             retries.Clear();
             spareCache.Clear();
             loaders.Clear();
@@ -90,6 +93,7 @@ namespace CrewWorkPriorities
         /// <summary>Every 2 s from <see cref="Gunnery.Update"/>, after the turrets were surveyed.</summary>
         public static void Update(Submarine mainSub, List<Gunnery.Gun> guns, double now)
         {
+            combat = WorldState.InCombat;
             spareCache.Clear();
             loaders.Clear();
             foreach (var g in guns)
@@ -98,7 +102,7 @@ namespace CrewWorkPriorities
             }
             foreach (var turret in states.Keys.Where(t => t.Removed || !guns.Any(g => g.Item == t)).ToList()) { states.Remove(turret); }
             CheckRuns(now);
-            if (!WorldState.InCombat) { notes.RemoveWhere(k => !k.StartsWith("dry:")); }
+            if (!combat) { notes.RemoveWhere(k => !k.StartsWith("dry:")); }
             foreach (var g in guns)
             {
                 if (!states.TryGetValue(g.Item, out var s)) { states[g.Item] = s = new State(); }
@@ -106,14 +110,17 @@ namespace CrewWorkPriorities
                 Measure(g.Item, s, now);
                 Notes(g, s);
             }
-            if (!Gunnery.Settings.AmmoRunner || !WorldState.InCombat || runs.Count > 0) { return; }
+            pending = null;
+            if (!Gunnery.Settings.AmmoRunner || !combat || runs.Count > 0) { return; }
             // Crisis: every hand to damage control, the gunners reload themselves.
             if (DamageControl.Level >= 2) { return; }
             // Manned, running low, fresh ammo aboard, and the gunner not already off reloading.
             var gun = guns.Where(g => (g.Gunner != null || g.Busy) && states[g.Item] is State s && s.Refill && s.Loader != null && s.Spare > 0 &&
                     now >= s.NoRunnerUntil && g.Objective?.SubObjectives.Any() != true)
                 .OrderByDescending(g => states[g.Item].Empty).ThenByDescending(g => g.Threat).ThenBy(g => states[g.Item].Share).FirstOrDefault();
-            if (gun != null) { Send(mainSub, gun, states[gun.Item]); }
+            // 2.22.7 (K4, jobswave2): on the board the run is offered (TurretAmmo.Board.cs); off it the old pick sends someone.
+            if (gun != null && ChoreBoard.On) { pending = gun; }
+            else if (gun != null) { Send(mainSub, gun, states[gun.Item]); }
         }
 
         /// <summary>Load share, empty, the slot most in need and the spare ammo aboard.</summary>
@@ -170,7 +177,7 @@ namespace CrewWorkPriorities
             }
             else { notes.Remove(dry); }
             string low = $"low:{g.Item.ID}";
-            if (WorldState.InCombat && s.Refill && !s.Empty && s.Spare == 0 && (g.Gunner != null || g.Busy))
+            if (combat && s.Refill && !s.Empty && s.Spare == 0 && (g.Gunner != null || g.Busy))
             {
                 if (notes.Add(low)) { Log($"[CWP] 彈藥：{g.Name} 剩 {s.Share * 100f:0}%，船上找不到備彈", Color.Orange); }
             }
@@ -187,6 +194,7 @@ namespace CrewWorkPriorities
                 bool able = WorldState.IsAvailable(run.Bot) && manager != null && !Escort.HasActiveOrders(manager);
                 if (active && able && !run.Lapsed) { continue; }
                 runs.Remove(turret);
+                LetGo(run, "送彈結束");
                 if (run.Objective.IsCompleted)
                 {
                     Log($"[CWP] 彈藥：{run.Bot.Name} 已把彈藥裝進 {run.Gun}", Color.LightGreen);
@@ -196,59 +204,12 @@ namespace CrewWorkPriorities
                 if (states.TryGetValue(turret, out var s)) { s.NoRunnerUntil = now + RunCooldown; }
                 string why = !WorldState.IsAvailable(run.Bot) ? "無法行動"
                     : Escort.HasActiveOrders(manager) ? "收到玩家指令"
-                    : !WorldState.InCombat ? "戰鬥結束"
+                    : !combat ? "戰鬥結束"
                     : run.Objective.Abandon ? "找不到彈藥或到不了"
                     : run.Lapsed ? "一直在做別的，租約逾時"
                     : "改做更急的事";
-                Log($"[CWP] 彈藥：{run.Bot.Name} 沒送到 {run.Gun}（{why}）{(WorldState.InCombat ? "，砲手打完自己裝" : "")}", Color.Orange);
+                Log($"[CWP] 彈藥：{run.Bot.Name} 沒送到 {run.Gun}（{why}）{(combat ? "，砲手打完自己裝" : "")}", Color.Orange);
             }
-        }
-
-        private static void Send(Submarine mainSub, Gunnery.Gun gun, State s)
-        {
-            var loader = s.Loader;
-            var bot = PickRunner(mainSub, loader);
-            if (bot == null)
-            {
-                string key = $"none:{gun.Item.ID}";
-                if (notes.Add(key)) { Log($"[CWP] 彈藥：{gun.Name} 剩 {s.Share * 100f:0}%，沒人有空送，砲手打完自己裝", Color.Orange); }
-                return;
-            }
-            notes.Remove($"none:{gun.Item.ID}");
-            var manager = ManagerOf(bot);
-            // A lower-ranked fetch (restocking) waits; the game keeps one contain task per bot.
-            var current = Executor.Trips.Active(manager, out _);
-            if (current != null)
-            {
-                manager.Objectives.Remove(current);
-                TaskSpawner.Forget(bot, current);
-            }
-            float low = Gunnery.Settings.LowAmmo;
-            int slot = s.Slot;
-            var objective = new AIObjectiveContainItem(bot, loader.ContainableItemIdentifiers, loader, manager)
-            {
-                ItemCount = 1,
-                TargetSlot = slot,
-                ConditionLevel = low,
-                Equip = true,
-                RemoveEmpty = true,
-                // Only the spent box in the target slot makes room.
-                RemoveExistingWhenNecessary = true,
-                RemoveExistingPredicate = i => i.ConditionPercentage < low && loader.Inventory.GetItemAt(slot) == i,
-                RemoveMax = 1,
-                // Never robs another loader of the same kind.
-                ignoredContainerIdentifiers = ImmutableHashSet.Create(loader.Item.Prefab.Identifier)
-            };
-            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Load, gun.Name, RunPriority, Cond.Combat));
-            if (!manager.Objectives.Contains(objective)) { return; }
-            var run = new Run { Bot = bot, Objective = objective, Gun = gun.Name };
-            runs[gun.Item] = run;
-            var turret = gun.Item;
-            RosterSweep.Claim(bot, ErrandSource.TurretAmmo, turret.ID, $"送彈@{gun.Name}", "TurretAmmo", WorkClass.Support, loader.Item.CurrentHull, objective,
-                held: () => runs.TryGetValue(turret, out var r) && r == run, lapse: () => run.Lapsed = true);
-            string who = gun.Gunner?.Name ?? "砲手";
-            Log($"[CWP] 彈藥：{bot.Name} 送彈藥到 {gun.Name}（剩 {s.Share * 100f:0}%，船上備彈 {s.Spare}，{who} 繼續射擊）", Color.LightBlue);
-            Speech.Say(bot, Talk.Report, Topic.Ammo, $"我去幫{gun.Item.Name}補彈藥！", "cwpammo", 15f, fresh: true);
         }
 
         /// <summary>

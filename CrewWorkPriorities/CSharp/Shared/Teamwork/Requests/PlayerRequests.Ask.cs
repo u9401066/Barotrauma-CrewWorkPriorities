@@ -230,7 +230,8 @@ namespace CrewWorkPriorities
             {
                 reachAt = now;
                 reach.Clear();
-                foreach (var item in ItemIndex.Candidates("cwp.request.all", false, p => true))
+                // 2.22.7 (K4, W6): every item (ItemIndex's every-prefab candidates were the whole list).
+                foreach (var item in ItemScan.World)
                 {
                     if (item.Removed || item.GetRootInventoryOwner() is Character || HomeScope.IsHarborMachine(item)) { continue; }
                     var place = HomeScope.PlaceOf((item.RootContainer ?? item).Submarine);

@@ -7,6 +7,12 @@ namespace CrewWorkPriorities
     /// </summary>
     internal sealed class EnhancedArmaments : CodeAdapter
     {
+        /// <summary>
+        /// The package name as its content package reports it (integration.xml packages=); 2.22.7 (D-7.19, R26): the live
+        /// check's outer-armour sweep reads it here instead of a literal outside Integrations/.
+        /// </summary>
+        internal const string PackageName = "Enhanced Armaments";
+
         /// <summary>Wraps the data adapter.</summary>
         public EnhancedArmaments(DataAdapter data) : base(data) { }
 

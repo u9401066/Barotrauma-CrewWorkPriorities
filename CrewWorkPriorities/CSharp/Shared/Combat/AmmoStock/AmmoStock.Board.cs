@@ -41,6 +41,8 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static void PublishJobs(double now)
         {
+            // 2.22.7 (K4): the keeper's own work as one shared job (AmmoStock.Keeper.cs), before the swaps' gate.
+            PublishKeeper(now);
             if (!OnBoard || !Quiet()) { return; }
             float bonus = PostBattle.Points();
             foreach (var kind in kinds)
@@ -233,15 +235,20 @@ namespace CrewWorkPriorities
             var bot = lease.Bot;
             var box = bot == null ? null : Spare(kind, loader, bot);
             int slot = NeedySlot(loader);
-            if (box == null || slot < 0) { return null; }
+            if (box == null || slot < 0 || bot.AIController is not HumanAIController ai) { return null; }
+            var spent = loader.Inventory.GetItemAt(slot);
+            // 2.22.7 merge (NOTES-K3 §2): registered as a trip so it ranks (an actuated StockMove reports its own Priority field,
+            // 0: below Idle, so the 2.22.2 swap never ran); refused by the executor's no-silent-replace rule: the lease is let go.
+            var manager = ai.ObjectiveManager;
+            var move = new AIObjectiveStockMove(bot, manager, box, loader) { RemoveExisting = spent == null ? null : (Func<Item, bool>)(it => it == spent) };
+            if (!Executor.Trips.Add(manager, move, new TripInfo(GearKind.Stock, $"裝填{kind.Name}", Settings.Priority, Cond.Peace)) || !manager.Objectives.Contains(move)) { return null; }
             lease.Pickup = box.ID;
             picked[lease] = box;
-            var spent = loader.Inventory.GetItemAt(slot);
             Log($"[CWP 彈藥庫存] {bot.Name}：{(spent == null ? $"把 {box.Name} 裝進{kind.Name}的空格" : $"把{kind.Name}裡剩 {spent.ConditionPercentage:0}% 的 {spent.Name} 換成 {box.ConditionPercentage:0}% 的")}（工作板）", Color.LightBlue);
             return new Actuation
             {
                 Label = LoadItems,
-                Make = (l, m) => new AIObjectiveStockMove(l.Bot, m, box, loader) { RemoveExisting = spent == null ? null : (Func<Item, bool>)(it => it == spent) },
+                Make = (l, m) => move,
                 Measure = l => box.IsOwnedBy(l.Bot) ? Percent - Distance(l.Bot, loader.Item) / Percent : -Distance(l.Bot, box) / Percent,
                 Done = l => loader.Inventory.Contains(box),
                 Abort = l => box.Removed ? $"{box.Name} 不見了" : box.GetRootInventoryOwner() is Character other && other != l.Bot ? $"{box.Name} 被別人拿走了" : null,
@@ -263,6 +270,10 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>Round start: forgets the reserved boxes.</summary>
-        private static void ResetBoard() => picked.Clear();
+        private static void ResetBoard()
+        {
+            picked.Clear();
+            ResetKeeper();
+        }
     }
 }

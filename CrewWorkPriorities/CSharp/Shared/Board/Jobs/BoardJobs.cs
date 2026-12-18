@@ -207,8 +207,13 @@ namespace CrewWorkPriorities
                 act = job.Act != null ? job.Act(lease) : job.ActFor(lease.Bot);
                 if (act != null) { NoteGranted(job, lease.Bot); }
             }
-            // 2.22.7 (K2): a wave-2 job that gave nothing ran nothing: no Closed, no end counted.
-            if (act == null && job?.Closed != null) { leased.Remove(lease); }
+            // 2.22.7 (K2): a wave-2 job that gave nothing ran nothing: no Closed, no end counted. 2.22.7 merge: its own Ended still
+            // runs once (K4's sources clear their lease reference there; a feature whose start bound nothing must not keep it).
+            if (act == null && job?.Closed != null)
+            {
+                leased.Remove(lease);
+                job.Ended?.Invoke(lease, LeaseEnd.Released, "沒得做了");
+            }
             if (act == null && lease.Live) { Leases.Release(lease, LeaseEnd.Released, "沒得做了（被同一輪別的指派搶先，或工作撤回）"); }
             return act;
         }

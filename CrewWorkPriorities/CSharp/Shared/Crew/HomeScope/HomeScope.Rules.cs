@@ -203,7 +203,11 @@ namespace CrewWorkPriorities
         internal static bool PatientHere(bool crewSub, bool station, bool stationHome, bool stationLife, bool lifeCritical) =>
             crewSub || (station && (stationHome || (lifeCritical && stationLife)));
 
-        /// <summary>A Home &amp; Harbor machine (workstation, pen, planter: every resource generator) by its component types' names.</summary>
-        internal static bool IsHarborMachineType(IEnumerable<string> typeNames) => typeNames.Any(n => n == HarborMachineType);
+        /// <summary>
+        /// A resident machine of the station (Home &amp; Harbor's workstation, pen, planter: every resource generator) by its
+        /// component types' names, as declared to <see cref="HomeFacts"/> (2.22.7, H1: the names are the adapter's; none
+        /// declared: false).
+        /// </summary>
+        internal static bool IsHarborMachineType(IReadOnlyList<string> typeNames) => HomeFacts.KindOfChain(typeNames) != 0;
     }
 }

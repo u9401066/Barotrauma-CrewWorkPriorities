@@ -63,11 +63,13 @@ namespace CrewWorkPriorities
         private sealed class Job
         {
             public Character Bot;
-            public AIObjectiveSwapCharge Objective;
+            public AIObjectiveSwap Objective;
             public Item Gear;
             public double Started;
             /// <summary>2.21: its Errand lease expired (the bot hasn't been at it for the class's limit): taken off like a called-away one.</summary>
             public bool Lapsed;
+            /// <summary>2.22.7 (K4, jobswave2): the board lease it carries out (null: the old pick and its errand claim).</summary>
+            public BoardLease Lease;
         }
 
         private static Job job;
@@ -83,6 +85,7 @@ namespace CrewWorkPriorities
             nextScan = 0;
             skip.Clear();
             swapped = failed = 0;
+            ResetBoard();
             // 2.21.1 (E-06, <StationFixes contentcache>): which cell a prefab takes is read again from the loaded content each round.
             if (Fixes.ContentCache.On) { cellIndex.Clear(); }
         }
@@ -217,126 +220,6 @@ namespace CrewWorkPriorities
         private static bool OnSideOf(Item gear, Character character) =>
             HomeScope.Station == null || GearPlace(gear) == (Loadout.OnOwnSub(character) ? HomePlace.Sub : HomeScope.PlaceOf(character.Submarine));
 
-        /// <summary>
-        /// From the restock pass, after tidying: one swap at <see cref="Settings.Priority"/> (above tidying, below every
-        /// task in <paramref name="above"/>), only in peace, one job crew-wide.
-        /// </summary>
-        internal static bool TryStart(AIObjectiveManager manager, Character character, float above, double now)
-        {
-            if (!Settings.Enabled || !Config.Enabled || job != null || WorldState.Boarded) { return false; }
-            // Outside peace only a medic's own medical gear.
-            bool peace = WorldState.Holds(Cond.Peace) && !DamageControl.Active;
-            if (!peace && !character.IsMedic) { return false; }
-            float priority = peace ? Settings.Priority : Math.Max(Settings.Priority, MedicalPriority);
-            // A scanner's cell ranks below blood typing and the blood bank (HealthScanner), and only in peace.
-            float scannerPriority = Math.Min(Settings.Priority, HealthScanner.Settings.Priority);
-            if (Math.Min(priority, scannerPriority) <= above) { return false; }
-            var current = manager.CurrentObjective;
-            // 2.21: the common part through the roster.
-            bool legacy = WorldState.IsAvailable(character) && !(current != null && current is not AIObjectiveIdle && current.Priority >= priority);
-            if (!RosterSweep.Free(character, FreeNeed.Legacy(priority, FreeClaims.None, FreeFlags.MainSub | FreeFlags.AllowOrdered), "Recharge.TryStart", legacy)) { return false; }
-            if (!WorldState.HasHands(character, both: false) || character.CurrentHull == null || !Loadout.AtHome(character)) { return false; }
-            if (character.Inventory is not CharacterInventory inv || DivingGear.OrderKeepsGear(manager)) { return false; }
-            // Its own gear doesn't wait for the crew-wide scan (medical gear first); anyone else's stored gear does.
-            var (gear, spent, battery) = FindOwn(character, now, medical: true, peace, priority > above, scannerPriority > above);
-            if (gear == null && peace) { (gear, spent, battery) = FindOwn(character, now, medical: false, peace, priority > above, scannerPriority > above); }
-            // 2.21.1: the spare scanners (cabinets, crates, the floor) before the crew-wide scan, at the scanner's rank.
-            if (gear == null && peace && scannerPriority > above) { (gear, spent) = HealthScanner.NextSpare(character, now); battery = gear != null; }
-            if (gear != null && HealthScanner.IsScanner(gear)) { priority = scannerPriority; }
-            if (gear == null)
-            {
-                if (!peace || now < nextScan) { return false; }
-                nextScan = now + ScanInterval;
-                long scanned = Perf.Begin();
-                (gear, spent, battery) = FindStored(character, now);
-                Perf.End(PStored, scanned);
-            }
-            if (gear == null) { return false; }
-            var container = spent == null ? CellContainer(gear) ?? gear.GetComponent<ItemContainer>() : gear.GetComponent<ItemContainer>();
-            bool scanner = HealthScanner.IsScanner(gear);
-            float min = scanner ? ScannerMin(container, spent, character) : FreshCondition;
-            // No cell for a scanner aboard: said (once in ten minutes), not skipped silently (2.21.1).
-            if (float.IsNaN(min))
-            {
-                HealthScanner.NoCell(gear, character, now);
-                skip[gear] = now + SkipTime / 4;
-                return false;
-            }
-            // Fetching a fresh one takes a free backpack slot (the swap itself trades places, no second one).
-            bool carriesFresh = inv.FindItem(i => i != spent && IsFreshFor(i, container, battery, character, min), recursive: true) != null;
-            // A caregiver's scanner with a crewmate already bringing the cell (Teamwork): the medic swaps it in when it comes.
-            if (!carriesFresh && scanner && HealthScanner.WaitsForBattery(character, gear)) { return false; }
-            if (!carriesFresh && !Enumerable.Range(0, inv.Capacity).Any(i => inv.SlotTypes[i] == InvSlotType.Any && inv.GetItemAt(i) == null)) { return false; }
-            long looked = Perf.Begin();
-            // With <StationFixes perf>: only the items whose prefab the gear can hold (the shared index; the test per item is the same).
-            bool none = !carriesFresh && !(Fixes.RestockPerf.On && container != null ? ItemIndex.Candidates(container, battery, p => container.CanBeContained(p)) : (IEnumerable<Item>)Item.ItemList)
-                .Any(i => IsFreshFor(i, container, battery, character, min));
-            Perf.End(PFresh, looked);
-            if (none) { skip[gear] = now + SkipTime / 4; return false; }
-            var objective = new AIObjectiveSwapCharge(character, manager, gear, spent, battery, priority, min);
-            var started = new Job { Bot = character, Objective = objective, Gear = gear, Started = now };
-            job = started;
-            RosterSweep.Claim(character, ErrandSource.Recharge, character.ID, $"{(battery ? "換電池" : "換氧氣瓶")}@{gear.Name}", "Recharge", WorkClass.Upkeep, null, objective,
-                held: () => job == started, lapse: () => started.Lapsed = true);
-            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Fill, $"{(battery ? "換電池" : "換氧氣瓶")}({gear.Name})", priority, peace ? Cond.Peace : Cond.None));
-            string where = gear.GetRootInventoryOwner() == character ? "身上的" : $"{(gear.RootContainer ?? gear).Name} 裡的";
-            if (scanner) { HealthScanner.NoteSwap(character, gear, spent, carriesFresh); }
-            else
-            {
-                Log.Line(spent == null
-                    ? $"[CWP 充電] {character.Name}：{where}{gear.Name} 沒有電池 → 裝一個充飽的{(carriesFresh ? "（身上就有）" : "")}"
-                    : $"[CWP 充電] {character.Name}：{where}{gear.Name} 的 {spent.Name} 剩 {spent.ConditionPercentage:0}% → 換一個{(battery ? "充飽的電池" : "滿的氧氣瓶")}，舊的拿去{(battery ? "充電" : "充氣")}{(carriesFresh ? "（身上就有）" : "")}", Color.LightBlue);
-            }
-            Speech.Say(character, Talk.Chatter, Topic.Tidy, $"{gear.Name}的{(battery ? "電池" : "氧氣")}快沒了，我換一個。", "cwprecharge", 300f);
-            return true;
-        }
-
-        /// <summary>
-        /// Gear the bot carries (not worn diving gear: the diving modules swap that while it's in use); medical gear or the
-        /// rest; a spent cell or tank, or an empty cell slot. A scanner only in peace and when its rank is free
-        /// (<paramref name="scanners"/>), other gear when its own is (<paramref name="others"/>).
-        /// </summary>
-        private static (Item, Item, bool) FindOwn(Character character, double now, bool medical, bool peace, bool others, bool scanners)
-        {
-            foreach (var gear in character.Inventory.FindAllItems(i => i.OwnInventory != null && i.HasTag(MedicalTag) == medical, recursive: true))
-            {
-                if (skip.TryGetValue(gear, out double until) && now < until) { continue; }
-                if ((DivingGear.IsDivingGear(gear) && character.HasEquippedItem(gear)) || !OnSideOf(gear, character)) { continue; }
-                bool scanner = HealthScanner.IsScanner(gear);
-                if (scanner ? !(peace && scanners) : !others) { continue; }
-                var spent = SpentIn(gear, out bool battery);
-                if (spent != null) { return (gear, spent, battery); }
-                if (EmptyCellSlot(gear)) { return (gear, null, true); }
-            }
-            return (null, null, false);
-        }
-
-        /// <summary>
-        /// The nearest gear stored in a cabinet or locker at home that the bot may open: the sub's for a bot aboard, our
-        /// station's (joined, 2.20.6) for a bot in the station that the station gate lets work there.
-        /// </summary>
-        private static (Item, Item, bool) FindStored(Character character, double now)
-        {
-            Item bestGear = null, bestSpent = null;
-            bool bestBattery = false;
-            float bestDistance = float.MaxValue;
-            foreach (var gear in Item.ItemList)
-            {
-                if (gear.Removed || gear.OwnInventory == null || gear.Container == null || gear.Illegitimate) { continue; }
-                var root = gear.RootContainer;
-                if (root == null || !Storage.IsStorage(root) || Skipped(gear, now) || !MayServe(character, gear, root)) { continue; }
-                var spent = SpentIn(gear, out bool battery);
-                if (spent == null) { continue; }
-                float distance = Vector2.DistanceSquared(character.WorldPosition, root.WorldPosition);
-                if (distance >= bestDistance) { continue; }
-                bestDistance = distance;
-                bestGear = gear;
-                bestSpent = spent;
-                bestBattery = battery;
-            }
-            return (bestGear, bestSpent, bestBattery);
-        }
-
         /// <summary>Once per second: the swap under way finished, failed or timed out.</summary>
         internal static void Update()
         {
@@ -349,6 +232,16 @@ namespace CrewWorkPriorities
             // the spent one stayed in the pocket).
             double limit = current.Objective.Swapped && !current.Objective.IsCompleted ? JobTimeout + ReturnTimeout : JobTimeout;
             if (running && now - current.Started < limit && !current.Lapsed) { return; }
+            Finish(current, manager, running, limit, now);
+        }
+
+        /// <summary>
+        /// The swap under way is over (done, failed, timed out, called away; 2.22.7: or its board lease ended): out of the bot's
+        /// list, a board lease let go, counted, the spent one handed to the empties if it is still on the bot, and the gear
+        /// waits a minute (called away) or twenty (failed).
+        /// </summary>
+        private static void Finish(Job current, AIObjectiveManager manager, bool running, double limit, double now)
+        {
             // Always out of the bot's list: one knocked out (or taken over) would otherwise resume it later, untracked.
             if (manager != null && manager.Objectives.Contains(current.Objective))
             {
@@ -356,6 +249,8 @@ namespace CrewWorkPriorities
                 Executor.Trips.Drop(manager, current.Objective, lapsed ? TripEnd.Preempted : running ? TripEnd.TimedOut : TripEnd.Removed, lapsed ? "換電池換氧氣：一直在做別的，租約逾時" : "換電池換氧氣做太久或被叫走");
             }
             job = null;
+            // 2.22.7: a board grant is let go (no longer the job, so its Ended finds nothing); a lease that ended already is not live.
+            if (current.Lease != null && current.Lease.Live) { Leases.Release(current.Lease, LeaseEnd.Released, "換電池換氧氣結束"); }
             if (current.Objective.Swapped)
             {
                 swapped++;
