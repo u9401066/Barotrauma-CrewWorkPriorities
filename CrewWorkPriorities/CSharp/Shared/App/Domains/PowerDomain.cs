@@ -34,9 +34,16 @@ namespace CrewWorkPriorities
             Stage.Partial("反應爐有四個主人（原版、損管接手、管爐人、熔毀撤離）；壞電箱擋住泵浦和製氧機時先修，其他原因缺電沒人處理",
                 DomainCount.Held(WorkKind.Fuel));
 
-        /// <summary>善後: spent rods go to the empties (Empties); nobody checks that the batteries charge again after an outage.</summary>
+        /// <summary>
+        /// 善後: spent rods go to the empties (Empties); nobody checks that the batteries charge again after an outage.
+        /// 2.22.5 (K4, recovery): after a blackout during an incident the checklist reports batteries below target and a
+        /// reactor left on manual (report only; the reactor's single owner is 2.22.8), counted as those items still listed.
+        /// </summary>
         public override Stage Recover(RecoverContext c) =>
-            Stage.Partial("用完的燃料棒由空罐回收處理；斷電之後沒人確認電池有沒有充回來", 0);
+            Fixes.IncidentRecovery.On
+                ? Stage.Partial("用完的燃料棒由空罐回收處理；事故中斷過電的，收尾清單回報電池沒充回目標、反應爐還在手動（只報不修，2.22.8）；這格算還在列的電力項",
+                    DamageDomain.PendingItems(RecoveryItemKind.Power))
+                : Stage.Partial("用完的燃料棒由空罐回收處理；斷電之後沒人確認電池有沒有充回來", 0);
 
         /// <summary>
         /// 回報: fuel is reported well (ReactorFuel, the checklist), a dead junction box cutting pumps off is said

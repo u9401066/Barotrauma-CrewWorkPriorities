@@ -63,6 +63,7 @@ namespace CrewWorkPriorities
             tried.Clear();
             nextUpdate = 0;
             sent = found = nothing = failed = 0;
+            ResetBoard();
         }
 
         public static void Update()
@@ -73,7 +74,9 @@ namespace CrewWorkPriorities
             nextUpdate = now + UpdateInterval;
             Follow(now);
             foreach (var old in tried.Keys.Where(k => k.Resolved).ToList()) { tried.Remove(old); }
-            if (!Settings.Enabled || !Awareness.Enabled) { return; }
+            // 2.22.5 (K4, <IncidentFixes survey>): the clue machine; with the board's jobs on the board sends (Investigation.Board).
+            StepClues(now);
+            if (!Settings.Enabled || !Awareness.Enabled || OnBoard) { return; }
             foreach (var clue in Awareness.Clues)
             {
                 if (clue.Resolved || clue.Investigator != null || jobs.ContainsKey(clue)) { continue; }
@@ -142,30 +145,41 @@ namespace CrewWorkPriorities
                 if (running && !late && !clue.Resolved && !job.Bot.IsDead) { continue; }
                 if (running) { job.Objective.Abandon = true; }
                 jobs.Remove(clue);
-                string outcome = job.Objective.Outcome;
-                if (clue.Resolved) { found++; }
-                else if (job.Objective.Found)
-                {
-                    found++;
-                    Awareness.Resolve(clue, outcome);
-                }
-                else if (job.Objective.Looked)
-                {
-                    nothing++;
-                    Awareness.Resolve(clue, outcome);
-                    string where = Awareness.RoomName(job.Objective.Target);
-                    Speech.Say(job.Bot, Talk.Report, Topic.Clue, clue.Kind == Awareness.ClueKind.Smoke ? $"{where}沒看到火，煙可能是從別處飄過來的。" : $"{where}看過了，沒事。",
-                        "cwpinvestigated", 20f);
-                }
-                else
-                {
-                    // Couldn't get there, pulled away, too slow or dead: someone else may go, not this one again.
-                    failed++;
-                    clue.Investigator = null;
-                    if (!tried.TryGetValue(clue, out var gaveUp)) { tried[clue] = gaveUp = new HashSet<Character>(); }
-                    gaveUp.Add(job.Bot);
-                    Log.Line($"[CWP 查看] {job.Bot.Name} 沒看成 {Awareness.RoomName(clue.Hull)}（{(job.Lapsed && now - job.Started <= Settings.Timeout ? "一直在做別的，租約逾時" : late ? "太久" : outcome ?? "被叫去做別的")}）", Color.Orange);
-                }
+                Conclude(clue, job.Bot, job.Objective, job.Lapsed && now - job.Started <= Settings.Timeout ? "一直在做別的，租約逾時" : late ? "太久" : null);
+            }
+        }
+
+        /// <summary>
+        /// What came of one look (the own pick's follow-up, and 2.22.5 a survey lease's end): found or seen by others,
+        /// looked and nothing there (said), or not looked (someone else may go, not this one again; <paramref name="failWhy"/>
+        /// before the objective's own outcome in the line).
+        /// </summary>
+        private static void Conclude(Awareness.Clue clue, Character bot, AIObjectiveInvestigate objective, string failWhy)
+        {
+            string outcome = objective?.Outcome;
+            // 2.22.5 (K4): a clue the survey machine expired meanwhile was not found (never with survey off).
+            if (clue.Resolved) { found += clue.Expired ? 0 : 1; }
+            else if (objective?.Found == true)
+            {
+                found++;
+                Awareness.Resolve(clue, outcome);
+            }
+            else if (objective?.Looked == true)
+            {
+                nothing++;
+                Awareness.Resolve(clue, outcome);
+                string where = Awareness.RoomName(objective.Target);
+                Speech.Say(bot, Talk.Report, Topic.Clue, clue.Kind == Awareness.ClueKind.Smoke ? $"{where}沒看到火，煙可能是從別處飄過來的。" : $"{where}看過了，沒事。",
+                    "cwpinvestigated", 20f);
+            }
+            else
+            {
+                // Couldn't get there, pulled away, too slow or dead: someone else may go, not this one again.
+                failed++;
+                clue.Investigator = null;
+                if (!tried.TryGetValue(clue, out var gaveUp)) { tried[clue] = gaveUp = new HashSet<Character>(); }
+                gaveUp.Add(bot);
+                Log.Line($"[CWP 查看] {bot.Name} 沒看成 {Awareness.RoomName(clue.Hull)}（{failWhy ?? outcome ?? "被叫去做別的"}）", Color.Orange);
             }
         }
 
@@ -175,7 +189,8 @@ namespace CrewWorkPriorities
             string running = jobs.Count > 0
                 ? "｜進行中：" + string.Join("、", jobs.Select(p => $"{p.Value.Bot.Name} → {Awareness.RoomName(p.Value.Objective.Target)}（{Awareness.ClueName(p.Key.Kind)}）"))
                 : "";
-            return $"查看：派了 {sent} 次、找到 {found}、沒事 {nothing}、沒看成 {failed}{running}";
+            string board = Fixes.IncidentSurvey.On ? $"｜線索 {ClueCount}、看過 {Looked}、過期 {Expired}{(OnBoard ? "（工作板派）" : "（自己挑人）")}" : "";
+            return $"查看：派了 {sent} 次、找到 {found}、沒事 {nothing}、沒看成 {failed}{running}{board}";
         }
     }
 }

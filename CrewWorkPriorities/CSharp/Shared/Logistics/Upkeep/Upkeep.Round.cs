@@ -40,7 +40,27 @@ namespace CrewWorkPriorities
             public readonly List<string> Broken = new List<string>();
             public readonly List<string> LowMachines = new List<string>();
             public readonly List<string> Missed = new List<string>();
+            /// <summary>2.22.5 (K4, survey): the rooms recovery asked to see first (<see cref="InsertFirst"/>), still due.</summary>
+            public readonly HashSet<Hull> First = new HashSet<Hull>();
         }
+
+        /// <summary>2.22.5 (K4): a request to see rooms first is dropped this long after it was last asked (recovery asks every second).</summary>
+        private const double AskKeep = 60.0;
+        /// <summary>2.22.5 (K4): a room the round saw this recently isn't put back on it by a request.</summary>
+        private const double SeenRecently = 10.0;
+        /// <summary>2.22.5 (K4): rooms recovery asked to see first before a round could start (moved into the next round).</summary>
+        private static readonly List<Hull> askedFirst = new List<Hull>();
+        /// <summary>2.22.5 (K4): when <see cref="askedFirst"/> was last asked for, and why (the round's first line says it).</summary>
+        private static double askedAt = double.NegativeInfinity;
+        /// <summary>2.22.5 (K4): what asked for the rooms first ("破洞 機艙").</summary>
+        private static string askedWhy;
+        /// <summary>2.22.5 (K4): when the round last saw each room (<see cref="Visited"/>).</summary>
+        private static readonly Dictionary<Hull, double> visitedAt = new Dictionary<Hull, double>();
+        /// <summary>2.22.5 (K4): the due rooms asked first (reused by <see cref="NextRoom"/>).</summary>
+        private static readonly List<Hull> firstDue = new List<Hull>();
+
+        /// <summary>2.22.5 (K4): rooms asked first that the round saw this round (the round line's 事故後先巡).</summary>
+        internal static int FirstVisited { get; private set; }
 
         private static Walk walk;
         private static readonly Dictionary<Character, double> lastWalked = new Dictionary<Character, double>();
@@ -59,6 +79,12 @@ namespace CrewWorkPriorities
             lastRoundStart = Timing.TotalTime;
             rounds = roomsSeen = roundFinds = 0;
             roundBusy = lastRoundLine = null;
+            askedFirst.Clear();
+            askedAt = double.NegativeInfinity;
+            askedWhy = null;
+            visitedAt.Clear();
+            firstDue.Clear();
+            FirstVisited = 0;
         }
 
         /// <summary>This bot has a round under way (its objective lives).</summary>
@@ -95,7 +121,7 @@ namespace CrewWorkPriorities
             roundBusy = Busy();
             if (walk == null)
             {
-                if (roundBusy == null && now - lastRoundStart >= Settings.Interval) { TryStartRound(now); }
+                if (roundBusy == null && (now - lastRoundStart >= Settings.Interval || EarlyRound(now))) { TryStartRound(now); }
                 return;
             }
             var c = walk.Walker;
@@ -158,8 +184,10 @@ namespace CrewWorkPriorities
             rounds++;
             walk = new Walk { Walker = walker, Started = now, LastWorked = now };
             walk.Due.AddRange(rooms);
+            int first = TakeAsked(walk, now);
             var manager = ((HumanAIController)walker.AIController).ObjectiveManager;
-            Log($"{walker.Name} 開始保養巡檢（第 {rounds} 輪）：船上 {subRooms} 間{(rooms.Count > subRooms ? $"、哨站 {rooms.Count - subRooms} 間" : "")}{stationNote}", Color.LightBlue);
+            Log($"{walker.Name} 開始保養巡檢（第 {rounds} 輪）：船上 {subRooms} 間{(rooms.Count > subRooms ? $"、哨站 {rooms.Count - subRooms} 間" : "")}{stationNote}" +
+                $"{(first > 0 ? $"｜事故後先巡 {first} 間（{askedWhy}）" : "")}", Color.LightBlue);
             NextRoom(walk);
             if (walk == null) { return; }
             manager.AddObjective(new AIObjectiveUpkeepRound(walker, manager));
@@ -193,7 +221,17 @@ namespace CrewWorkPriorities
         {
             var c = w.Walker;
             w.Due.RemoveAll(h => h.Removed);
-            var pool = HomeScope.SubFirst(w.Due, h => HomeScope.PlaceOf(h.Submarine));
+            // 2.22.5 (K4, survey): the rooms recovery asked first go before the rest.
+            firstDue.Clear();
+            if (w.First.Count > 0)
+            {
+                foreach (var h in w.Due)
+                {
+                    if (w.First.Contains(h)) { firstDue.Add(h); }
+                }
+            }
+            var pool = HomeScope.SubFirst(firstDue.Count > 0 ? firstDue : w.Due, h => HomeScope.PlaceOf(h.Submarine));
+            firstDue.Clear();
             int next = Rounds.Next(pool.Select(h => ((int)h.ID, h.WorldPosition.X - c.WorldPosition.X, h.WorldPosition.Y - c.WorldPosition.Y)).ToList());
             w.Target = next < 0 ? null : pool[next];
             w.Spent = 0;
@@ -248,13 +286,89 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// 2.22.5 (C0; K4, SPEC-2.22.5 §3.4): recovery's survey asks for an early upkeep round when calm (ShipMode Cruising or
-        /// Docked, not Alert) with <paramref name="hulls"/> at the front of its rooms; false: none started or joined (the
-        /// round is off, not calm, or nobody free). C0: false.
+        /// 2.22.5 (K4, SPEC-2.22.5 §3.4, &lt;IncidentFixes survey&gt;): recovery's survey asks for an early upkeep round when calm
+        /// (ShipMode Cruising or Docked, not Alert; without the live ship mode: upkeep's own quiet) with
+        /// <paramref name="hulls"/> at the front of its rooms. A round under way takes them at once (walkable ones it already
+        /// saw go back on it); otherwise they wait for the next round, which starts early (the next second a walker is free).
+        /// Nothing here adds an objective (recovery asks from the phase-4 chain). False: none joined or to come (survey, upkeep
+        /// or its round off, not calm, or no engineer, mechanic or assistant free to walk now).
         /// </summary>
-        internal static bool InsertFirst(List<Hull> hulls, string why) => false;
+        internal static bool InsertFirst(List<Hull> hulls, string why)
+        {
+            if (!Fixes.IncidentSurvey.On || !Settings.Enabled || !Settings.Round || hulls == null || hulls.Count == 0 || Submarine.MainSub == null) { return false; }
+            if (!RoundCalm()) { return false; }
+            double now = Timing.TotalTime;
+            if (walk != null)
+            {
+                int added = 0;
+                foreach (var h in hulls)
+                {
+                    if (h == null || h.Removed || RecentlySeen(h, now)) { continue; }
+                    if (!walk.Due.Contains(h))
+                    {
+                        if (!WorldState.IsCrewSub(h.Submarine) || !Walkable(walk.Walker, h)) { continue; }
+                        walk.Due.Add(h);
+                    }
+                    if (walk.First.Add(h)) { added++; }
+                }
+                // The next room is picked again with the asked ones first (the one under way is left as it is).
+                if (added > 0) { Log($"保養巡檢第 {rounds} 輪：事故後先巡 {added} 間（{why}）", Color.LightBlue); }
+                return true;
+            }
+            foreach (var h in hulls)
+            {
+                if (h != null && !h.Removed && !askedFirst.Contains(h)) { askedFirst.Add(h); }
+            }
+            askedAt = now;
+            askedWhy = why;
+            foreach (var c in Character.CharacterList)
+            {
+                if (MayWalk(c)) { return true; }
+            }
+            return false;
+        }
 
-        /// <summary>2.22.5 (C0; K4, §3.4): the upkeep round visited <paramref name="hull"/> after <paramref name="since"/> (the Survey item's Done). C0: false.</summary>
-        internal static bool Visited(Hull hull, double since) => false;
+        /// <summary>2.22.5 (K4, §3.4): the upkeep round visited <paramref name="hull"/> after <paramref name="since"/> (the Survey item's Done).</summary>
+        internal static bool Visited(Hull hull, double since) => hull != null && visitedAt.TryGetValue(hull, out double at) && at >= since;
+
+        /// <summary>2.22.5 (K4): the ship is calm for an early round: ShipMode Cruising or Docked when it is live, else upkeep's own quiet.</summary>
+        private static bool RoundCalm() =>
+            ShipMode.Live ? ShipMode.Mode == ShipModeState.Cruising || ShipMode.Mode == ShipModeState.Docked : Busy() == null;
+
+        /// <summary>2.22.5 (K4): rooms recovery asked first wait (asked within the last minute) and the ship is calm: the next round starts now.</summary>
+        private static bool EarlyRound(double now)
+        {
+            if (askedFirst.Count == 0) { return false; }
+            if (now - askedAt > AskKeep)
+            {
+                askedFirst.Clear();
+                return false;
+            }
+            return Fixes.IncidentSurvey.On && RoundCalm();
+        }
+
+        /// <summary>2.22.5 (K4): the round just started takes the rooms asked first (walkable ones not seen a moment ago); how many.</summary>
+        private static int TakeAsked(Walk w, double now)
+        {
+            int n = 0;
+            if (Fixes.IncidentSurvey.On && now - askedAt <= AskKeep)
+            {
+                foreach (var h in askedFirst)
+                {
+                    if (h.Removed || RecentlySeen(h, now)) { continue; }
+                    if (!w.Due.Contains(h))
+                    {
+                        if (!WorldState.IsCrewSub(h.Submarine) || !Walkable(w.Walker, h)) { continue; }
+                        w.Due.Add(h);
+                    }
+                    if (w.First.Add(h)) { n++; }
+                }
+            }
+            askedFirst.Clear();
+            return n;
+        }
+
+        /// <summary>2.22.5 (K4): the round saw this room within <see cref="SeenRecently"/> seconds.</summary>
+        private static bool RecentlySeen(Hull h, double now) => visitedAt.TryGetValue(h, out double at) && now - at < SeenRecently;
     }
 }

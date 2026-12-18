@@ -31,9 +31,22 @@ namespace CrewWorkPriorities
             public bool Resolved;
             public string Outcome;
             public double ResolvedAt;
+            /// <summary>2.22.5 (K4, survey): the clue's number for its machine run and its board job (unique this session).</summary>
+            public int Id;
+            /// <summary>2.22.5 (K4): resolved because the smoke went away by itself (not seen: the clue machine ends it quietly).</summary>
+            public bool Faded;
+            /// <summary>2.22.5 (K4): resolved because nobody looked within &lt;IncidentFixes cluehorizon&gt; (the clue machine's Expired).</summary>
+            public bool Expired;
         }
 
         private static readonly string[] ClueNames = { "煙味", "爆炸聲", "撞擊聲" };
+        /// <summary>2.22.5 (K4): the line ids of the clue words for the survey.go line's [clue], by kind.</summary>
+        private static readonly string[] ClueWordIds = { "survey.clue.smoke", "survey.clue.blast", "survey.clue.knock" };
+        /// <summary>
+        /// 2.22.5 (K4, survey on): a clue still listed this long after the clue machine's horizon (twice cluehorizon plus a
+        /// minute from its first notice) is expired here: only when the investigation's tick isn't stepping the machine.
+        /// </summary>
+        private const double HorizonBackstop = 60.0;
         /// <summary>A fire the crew knew of went out less than this long ago: the smoke left over is no mystery.</summary>
         private const double SmokeExplained = 120.0;
         /// <summary>After looking and finding nothing, smoke isn't a new clue again for this long.</summary>
@@ -51,10 +64,18 @@ namespace CrewWorkPriorities
         private static readonly List<Clue> clues = new List<Clue>();
         private static double fireKnownAt = double.NegativeInfinity;
         private static double smokeQuietUntil;
+        /// <summary>2.22.5 (K4): the last clue number given (never reset, so a number is never reused within a session).</summary>
+        private static int lastClueId;
 
         internal static IReadOnlyList<Clue> Clues => clues;
 
         internal static string ClueName(ClueKind kind) => ClueNames[(int)kind];
+
+        /// <summary>2.22.5 (K4): the clue's word in the speech language for the survey.go line (Texts/Lines Recovery.*; zh-TW fallback).</summary>
+        internal static string ClueWord(ClueKind kind) => Lines.Get(ClueWordIds[(int)kind], ClueNames[(int)kind]);
+
+        /// <summary>2.22.5 (K4): the line ids of the clue words (the live check looks for them in every shipped language).</summary>
+        internal static IReadOnlyList<string> ClueWordLines => ClueWordIds;
 
         internal static string RoomName(Hull hull) => hull?.DisplayName?.Value is string s && s.Length > 0 ? s : hull?.RoomName ?? "艙外";
 
@@ -82,7 +103,7 @@ namespace CrewWorkPriorities
                 var clue = clues.FirstOrDefault(k => !k.Resolved && k.Kind == ClueKind.Smoke && SameSub(k.Sub, c.Submarine));
                 if (clue == null)
                 {
-                    clue = new Clue { Kind = ClueKind.Smoke, Hull = c.CurrentHull, Sub = c.Submarine, First = now, Cause = "煙" };
+                    clue = new Clue { Kind = ClueKind.Smoke, Hull = c.CurrentHull, Sub = c.Submarine, First = now, Cause = "煙", Id = ++lastClueId };
                     clues.Add(clue);
                 }
                 clue.Last = now;
@@ -109,7 +130,7 @@ namespace CrewWorkPriorities
                     clue ??= clues.FirstOrDefault(k => !k.Resolved && k.Kind == kind && k.Hull == noise.Hull && now - k.Last < NoiseMerge);
                     if (clue == null)
                     {
-                        clue = new Clue { Kind = kind, Hull = noise.Hull, Sub = noise.Sub, First = now, Cause = noise.What };
+                        clue = new Clue { Kind = kind, Hull = noise.Hull, Sub = noise.Sub, First = now, Cause = noise.What, Id = ++lastClueId };
                         clues.Add(clue);
                     }
                     clue.Last = now;
@@ -150,16 +171,29 @@ namespace CrewWorkPriorities
             {
                 if (clue.Resolved) { continue; }
                 clue.Knowers.RemoveWhere(k => k.Removed || k.IsDead);
+                // 2.22.5 (K4, <IncidentFixes survey>): the clue machine expires a clue (Investigation.Board); this only
+                // catches one left listed when nothing steps the machine.
+                bool survey = Fixes.IncidentSurvey.On;
+                if (survey && now - clue.First > 2.0 * Fixes.ClueHorizon.Value + HorizonBackstop)
+                {
+                    Expire(clue, "查看沒在運作");
+                    continue;
+                }
                 if (clue.Kind == ClueKind.Smoke)
                 {
                     var fire = events.Values.FirstOrDefault(e => e.Kind == Kind.Fire && e.Knowers.Count > 0 && SameSub(e.Sub, clue.Sub));
                     if (fire != null) { Resolve(clue, $"找到火源：{RoomName(fire.Hull)}"); }
-                    else if (now - clue.Last > SmokeGone && clue.Investigator == null) { Resolve(clue, "煙味散了"); }
+                    else if (now - clue.Last > SmokeGone && clue.Investigator == null)
+                    {
+                        clue.Faded = true;
+                        Resolve(clue, "煙味散了");
+                    }
                     continue;
                 }
                 var found = events.Values.FirstOrDefault(e => e.Hull == clue.Hull && e.Knowers.Count > 0 && Explains(e, clue));
                 if (found != null) { Resolve(clue, $"有人看到了：{KindNames[(int)found.Kind]}"); }
-                else if (clue.Investigator == null && now - clue.First > NoiseForgotten) { Resolve(clue, "沒人去看"); }
+                // 2.22.5 (K4): with survey on the clue machine's Expired (cluehorizon) replaces the fixed 120 s drop.
+                else if (!survey && clue.Investigator == null && now - clue.First > NoiseForgotten) { Resolve(clue, "沒人去看"); }
             }
             clues.RemoveAll(k => k.Resolved && now - k.ResolvedAt > KeepResolved);
         }
@@ -173,6 +207,17 @@ namespace CrewWorkPriorities
             if (clue.Kind == ClueKind.Smoke && !outcome.StartsWith("找到")) { smokeQuietUntil = clue.ResolvedAt + SmokeQuiet; }
             Log.Line($"[CWP 線索] {ClueName(clue.Kind)}（{RoomName(clue.Hull)}，其實是 {clue.Cause}）：{outcome}" +
                 $"（{clue.ResolvedAt - clue.First:0} 秒{(clue.Investigator != null ? $"，{clue.Investigator.Name} 去看" : "")}）", Color.LightGreen);
+        }
+
+        /// <summary>
+        /// 2.22.5 (K4, survey): nobody looked within &lt;IncidentFixes cluehorizon&gt; (the clue machine's Expired): resolved as
+        /// 過期 with <paramref name="why"/> (the last reason no bot could go, or 都在忙).
+        /// </summary>
+        internal static void Expire(Clue clue, string why)
+        {
+            if (clue == null || clue.Resolved) { return; }
+            clue.Expired = true;
+            Resolve(clue, $"過期（{why}）");
         }
 
         /// <summary>

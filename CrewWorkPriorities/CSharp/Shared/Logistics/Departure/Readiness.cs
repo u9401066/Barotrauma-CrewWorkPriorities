@@ -163,6 +163,7 @@ namespace CrewWorkPriorities
                 reports = 0;
                 lastText = null;
                 nextCheck = 0;
+                devicesSaid = false;
                 return;
             }
             if (now - WorldState.RoundStart < Settings.Delay || reports >= MaxReports) { return; }
@@ -171,7 +172,7 @@ namespace CrewWorkPriorities
             List<string> list = null;
             if (ItemScan.Snapshot && !Fresh(UpdateInterval, out list)) { return; }
             // The fuel is always said (how long it lasts), but only a shortage makes the list differ from the last report.
-            var problems = (list ?? Check(out _)).Where(p => !p.StartsWith(FuelPrefix)).ToList();
+            var problems = (list ?? Check(out _)).Where(p => !p.StartsWith(FuelPrefix) && !p.StartsWith(DevicesPrefix)).ToList();
             var fuel = ReactorFuel.FuelOutlook();
             bool lowFuel = ReactorFuel.IsLow(fuel);
             string text = problems.Count == 0 ? "都齊了" : string.Join("；", problems);
@@ -189,6 +190,7 @@ namespace CrewWorkPriorities
             var speaker = Speech.Anyone(c => Speech.IsJob(c, "captain"));
             Speech.Say(speaker, Talk.Report, Topic.Readiness, problems.Count == 0 ? $"出港前整備：都齊了。{fuelLine}。" : $"出港前整備：{string.Join("；", problems)}。{fuelLine}。",
                 $"cwpready{reports}", 60f, crew: true);
+            SayDevices();
         }
 
         /// <summary>
@@ -322,6 +324,7 @@ namespace CrewWorkPriorities
                 all.Add(line);
                 problems.Add(line);
             }
+            if (DeviceLine(all) is string devices) { problems.Add(devices); }
             yield return 0;
             // Our own station (Home & Harbor): its machines and spares (said when they won't last until the next visit), its
             // open repairs (information only) and what it holds that the sub lacks (a suggestion). Never counted as aboard.

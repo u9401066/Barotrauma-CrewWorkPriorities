@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace CrewWorkPriorities
 {
     /// <summary>
@@ -17,9 +19,14 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 察覺: each pool's flood clock, the buoyancy and crush clocks into the ledger (P2's writers); partial (design §2 ◐†):
         /// the upkeep round doesn't walk again after a hit, and a clue nobody looked at for 120 s is dropped.
+        /// 2.22.5 (K4, &lt;IncidentFixes survey&gt;): clues are board jobs kept for cluehorizon, and the recovery's survey asks the
+        /// upkeep round to see the hit rooms first.
         /// </summary>
         public override Stage Detect(DetectContext c) =>
-            Stage.Partial("時鐘都進帳本；被撞之後保養巡檢不加巡，線索 120 秒沒人看就丟", DamageControl.LedgerFlood(c) + DamageControl.LedgerHull(c));
+            Fixes.IncidentSurvey.On
+                ? Stage.Partial("時鐘都進帳本；線索經工作板派人查看、保留到查看期限（cluehorizon）才過期；事故後收尾請保養巡檢先巡被打到的房間（2.22.5）",
+                    DamageControl.LedgerFlood(c) + DamageControl.LedgerHull(c))
+                : Stage.Partial("時鐘都進帳本；被撞之後保養巡檢不加巡，線索 120 秒沒人看就丟", DamageControl.LedgerFlood(c) + DamageControl.LedgerHull(c));
 
         /// <summary>
         /// 應對: the dispatch, the seal guard and the fire teams decide; the board only sees their offers (WorkOffer.Advisory).
@@ -35,9 +42,57 @@ namespace CrewWorkPriorities
                 : Stage.Partial("損管派工、補洞安全、消防自己決定，工作板只看不派；船已過重下沉時，只影響浮力的壓載艙破洞照樣延後", held);
         }
 
-        /// <summary>善後: doors shut for a flood are never opened again (DoorControl only closes; BattleDoors reopens its own); no hull walk or welding-fuel check after a crisis.</summary>
+        /// <summary>
+        /// 善後: 2.22.5 (K4, &lt;IncidentFixes recovery&gt;): a checklist per breach and fire (doors, survey, suits, extinguishers;
+        /// welders, tanks and power reported), counted here as the lists still open; completed, overdue and the item most
+        /// often stuck are in the 收尾 round line (a note is a literal, CWP200). Partial: the power item only reports (2.22.8).
+        /// Off: 2.22.4's cell.
+        /// </summary>
         public override Stage Recover(RecoverContext c) =>
-            Stage.Partial("淹水時關的門沒人重開（戰備門會重開）；危機之後沒人巡船殼、沒人確認焊料回到目標量（2.22.3）", 0);
+            Fixes.IncidentRecovery.On
+                ? Stage.Partial("破洞和火災各有收尾清單（門、巡查、潛水衣、滅火器；焊槍燃料、氧氣瓶、電力只報），這格算還開著的清單；完成、逾時和最常卡的在收尾回合行；電力只報不修（2.22.8）",
+                    OpenLists(IncidentKind.Breach) + OpenLists(IncidentKind.Fire))
+                : Stage.Partial("淹水時關的門沒人重開（戰備門會重開）；危機之後沒人巡船殼、沒人確認焊料回到目標量（2.22.3）", 0);
+
+        /// <summary>2.22.5 (K4): recovery's live checklists (reused by the domains' counts).</summary>
+        private static readonly List<(IncidentKind Kind, int Key, RecoveryState State)> lists = new List<(IncidentKind, int, RecoveryState)>();
+        /// <summary>2.22.5 (K4): one checklist's items (reused).</summary>
+        private static readonly List<ChecklistItem> items = new List<ChecklistItem>();
+
+        /// <summary>2.22.5 (K4): recovery's checklists of <paramref name="kind"/> still open (waiting, working or overdue).</summary>
+        internal static int OpenLists(IncidentKind kind)
+        {
+            lists.Clear();
+            RecoveryBook.Of(lists);
+            int n = 0;
+            foreach (var l in lists)
+            {
+                if (l.Kind == kind && (l.State == RecoveryState.Armed || l.State == RecoveryState.Running || l.State == RecoveryState.Overdue)) { n++; }
+            }
+            lists.Clear();
+            return n;
+        }
+
+        /// <summary>2.22.5 (K4): items of <paramref name="kind"/> not yet done or waived in recovery's open checklists.</summary>
+        internal static int PendingItems(RecoveryItemKind kind)
+        {
+            lists.Clear();
+            RecoveryBook.Of(lists);
+            int n = 0;
+            foreach (var l in lists)
+            {
+                if (l.State != RecoveryState.Armed && l.State != RecoveryState.Running && l.State != RecoveryState.Overdue) { continue; }
+                items.Clear();
+                RecoveryBook.ItemsOf(l.Kind, l.Key, items);
+                foreach (var item in items)
+                {
+                    if (item.Kind == kind && (item.Status == ItemStatus.Pending || item.Status == ItemStatus.Raised)) { n++; }
+                }
+            }
+            items.Clear();
+            lists.Clear();
+            return n;
+        }
 
         /// <summary>回報: the crew hears "進水" and "情況危急" (DamageControl, its crisis), a player away the sub alert; the clocks and jobs per room only in the console.</summary>
         public override Stage Report(ReportContext c) =>

@@ -69,6 +69,7 @@ namespace CrewWorkPriorities
         {
             job = null;
             skip.Clear();
+            ResetReturns();
             nextUpdate = 0;
             reportAt = double.PositiveInfinity;
             wasBurning = false;
@@ -117,10 +118,14 @@ namespace CrewWorkPriorities
 
         public static void Update()
         {
-            if (!Settings.Enabled || !Config.Enabled || !Config.IsAuthority || Submarine.MainSub == null) { return; }
+            if (!Config.Enabled || !Config.IsAuthority || Submarine.MainSub == null) { return; }
             double now = Timing.TotalTime;
             if (now < nextUpdate) { return; }
             nextUpdate = now + UpdateInterval;
+            // 2.22.5 (K4, <IncidentFixes recovery>): which brackets lost their extinguisher when (recovery's Extinguishers item),
+            // even with the bracket upkeep itself off.
+            WatchBrackets(now);
+            if (!Settings.Enabled) { return; }
             if (FireFighting.Active) { wasBurning = true; }
             else if (wasBurning)
             {
@@ -139,21 +144,35 @@ namespace CrewWorkPriorities
             if (job == null) { Start(now); }
         }
 
-        /// <summary>The emptiest bracket a fuller spare can be brought to.</summary>
+        /// <summary>
+        /// The emptiest bracket a fuller spare can be brought to. 2.22.5 (K4, R8, recovery on): while a fire's checklist
+        /// waits for its extinguishers, the brackets in the fire's own room come first (a full or unservable one there is
+        /// passed over for the others); the job ranks higher by recovery's points.
+        /// </summary>
         private static void Start(double now)
         {
-            foreach (var bracket in Brackets().Where(b => !Skipped(b, now)).OrderBy(b => In(b)?.ConditionPercentage ?? -1f))
+            float priority = Math.Min(Settings.Priority + RecoveryBook.Points(RecoveryItemKind.Extinguishers), Config.TopPriority);
+            foreach (var bracket in Brackets().Where(b => !Skipped(b, now)).OrderBy(b => FireFirst(b, now) ? 0 : 1).ThenBy(b => In(b)?.ConditionPercentage ?? -1f))
             {
                 var old = In(bracket);
                 float has = old?.ConditionPercentage ?? -1f;
-                // Sorted: the rest are fuller still.
-                if (has >= Settings.SwapBelow) { return; }
+                bool first = FireFirst(bracket, now);
+                // Sorted: the rest are fuller still (a fire room's bracket only says so of the fire rooms).
+                if (has >= Settings.SwapBelow)
+                {
+                    if (first) { continue; }
+                    return;
+                }
                 var spare = Aboard().Where(i => i != old && i.ConditionPercentage >= Settings.SwapBelow && i.ConditionPercentage >= has + MinGain && IsSpare(i, now) &&
                         HomeScope.MayStore(i, bracket))
                     .OrderByDescending(i => i.ConditionPercentage).ThenBy(i => Vector2.DistanceSquared(i.WorldPosition, bracket.WorldPosition)).FirstOrDefault();
                 // None for the emptiest one: none for the others either.
-                if (spare == null) { return; }
-                var bot = PickBot(spare, bracket);
+                if (spare == null)
+                {
+                    if (first) { continue; }
+                    return;
+                }
+                var bot = PickBot(spare, bracket, priority);
                 if (bot?.AIController is not HumanAIController ai) { return; }
                 var manager = ai.ObjectiveManager;
                 var objective = new AIObjectiveMoveItem(bot, spare, manager, null, bracket.GetComponent<ItemContainer>())
@@ -167,7 +186,7 @@ namespace CrewWorkPriorities
                 };
                 var started = new Job { Bot = bot, Objective = objective, Spare = spare, Bracket = bracket, From = spare.Container, Started = now };
                 job = started;
-                Managed.Add(manager, objective, new ManagedInfo(GearKind.Stow, $"滅火器 {spare.Name}", Settings.Priority, Cond.Peace));
+                Managed.Add(manager, objective, new ManagedInfo(GearKind.Stow, $"滅火器 {spare.Name}", priority, Cond.Peace));
                 RosterSweep.Claim(bot, ErrandSource.Extinguisher, bracket.ID, $"補滅火器@{Storage.HullName(bracket.CurrentHull)}", "Extinguishers", WorkClass.Ship,
                     bracket.CurrentHull, objective, held: () => job == started, lapse: () => started.Lapsed = true);
                 string what = old == null ? "補上空架子" : $"換掉剩 {has:0}% 的";
@@ -185,11 +204,12 @@ namespace CrewWorkPriorities
             !Skipped(i, now) && i.GetRootInventoryOwner() is not Character && i.Container?.HasTag(Holder) != true &&
             i.ParentInventory is not CharacterInventory && !Precious.IsPrecious(i);
 
-        private static Character PickBot(Item spare, Item bracket)
+        /// <summary>The nearest free bot with both hands free that can take the spare to the bracket, for work at <paramref name="priority"/>.</summary>
+        private static Character PickBot(Item spare, Item bracket, float priority)
         {
             Character best = null;
             float bestDistance = float.MaxValue;
-            var need = FreeNeed.Legacy(Settings.Priority, FreeClaims.Buddy | FreeClaims.Breach | FreeClaims.Rescuer, FreeFlags.MainSub | FreeFlags.BothHands,
+            var need = FreeNeed.Legacy(priority, FreeClaims.Buddy | FreeClaims.Breach | FreeClaims.Rescuer, FreeFlags.MainSub | FreeFlags.BothHands,
                 bracket.CurrentHull, WorkClass.Ship);
             foreach (var c in Character.CharacterList)
             {
@@ -197,7 +217,7 @@ namespace CrewWorkPriorities
                 // 2.21: the common part through the roster; only someone with nothing better to do, and with its hands free.
                 bool legacy = WorldState.IsAvailable(c) && WorldState.HasHands(c, both: true) && !Escort.HasActiveOrders(ai.ObjectiveManager) && !BuddyAid.IsHelping(c) &&
                     !SelfRescue.IsBreaching(c) && !OutsideRescue.IsRescuer(c) &&
-                    !(ai.ObjectiveManager.CurrentObjective is AIObjective current && current is not AIObjectiveIdle && current.Priority >= Settings.Priority);
+                    !(ai.ObjectiveManager.CurrentObjective is AIObjective current && current is not AIObjectiveIdle && current.Priority >= priority);
                 if (!RosterSweep.Free(c, need, "Extinguishers.PickBot", legacy)) { continue; }
                 if (!Loadout.OnOwnSub(c) || c.CurrentHull == null || Casualty.IsWounded(c)) { continue; }
                 if (c.HeldItems.Any(Haul.HandsOnly) || !Loadout.IsRestockSource(spare, c) || !spare.IsInteractable(c) || !bracket.IsInteractable(c)) { continue; }
@@ -240,11 +260,104 @@ namespace CrewWorkPriorities
                 $"，船上能用的 {Working()} 支｜補好 {filled} 次、沒補成 {failed} 次{(job == null ? "" : $"｜{job.Bot.Name} 正在補")}";
         }
 
+        /// <summary>2.22.5 (K4): what one bracket held at the last look, and when its extinguisher was last seen gone.</summary>
+        private sealed class BracketWatch
+        {
+            /// <summary>An extinguisher was in it at the last look.</summary>
+            public bool Held;
+            /// <summary>When it was last seen emptied (−∞: never this round).</summary>
+            public double TakenAt = double.NegativeInfinity;
+        }
+
+        /// <summary>2.22.5 (K4): the brackets are listed again this often (the item list is long; brackets rarely change).</summary>
+        private const double BracketRefresh = 30.0;
+        /// <summary>2.22.5 (K4): a fire room recovery asked about within this long still has its brackets first (R8).</summary>
+        private const double FireAskKeep = 10.0;
+        /// <summary>2.22.5 (K4): the brackets of our subs (refreshed every <see cref="BracketRefresh"/> s while recovery is on).</summary>
+        private static readonly List<Item> watched = new List<Item>();
+        /// <summary>2.22.5 (K4): each bracket's last look.</summary>
+        private static readonly Dictionary<Item, BracketWatch> bracketWatch = new Dictionary<Item, BracketWatch>();
+        /// <summary>2.22.5 (K4): the fire rooms recovery asked about (<see cref="Returns"/>) and when.</summary>
+        private static readonly Dictionary<Hull, double> fireRooms = new Dictionary<Hull, double>();
+        /// <summary>2.22.5 (K4): when the bracket list is due again.</summary>
+        private static double watchedUntil;
+
+        /// <summary>2.22.5 (K4): forgets the brackets' looks and the fire rooms.</summary>
+        private static void ResetReturns()
+        {
+            watched.Clear();
+            bracketWatch.Clear();
+            fireRooms.Clear();
+            watchedUntil = 0;
+        }
+
         /// <summary>
-        /// 2.22.5 (C0; K4, SPEC-2.22.5 §3.2 R8): extinguishers taken out of their brackets since <paramref name="since"/> (the
-        /// fire's Detected time) around <paramref name="fireHull"/>, and how many of them are back (recovery's Extinguishers
-        /// item: Done when Returned equals Taken). C0: (0, 0).
+        /// 2.22.5 (K4): every 3 s while &lt;IncidentFixes recovery&gt; is on, each bracket: holding an extinguisher or not, and
+        /// when it was last seen emptied. Off: nothing is kept. No allocation but the list's refresh every 30 s.
         /// </summary>
-        internal static (int Returned, int Taken) Returns(Hull fireHull, double since) => (0, 0);
+        private static void WatchBrackets(double now)
+        {
+            if (!Fixes.IncidentRecovery.On)
+            {
+                if (bracketWatch.Count > 0 || watched.Count > 0) { ResetReturns(); }
+                return;
+            }
+            if (now >= watchedUntil)
+            {
+                watchedUntil = now + BracketRefresh;
+                watched.Clear();
+                watched.AddRange(Brackets());
+            }
+            foreach (var bracket in watched)
+            {
+                if (bracket.Removed) { continue; }
+                bool held = HoldsOne(bracket);
+                if (!bracketWatch.TryGetValue(bracket, out var w))
+                {
+                    bracketWatch[bracket] = new BracketWatch { Held = held };
+                    continue;
+                }
+                if (w.Held && !held) { w.TakenAt = now; }
+                w.Held = held;
+            }
+        }
+
+        /// <summary>2.22.5 (K4): an extinguisher is in the bracket (any condition: the crew put theirs back; the swap tops it up later).</summary>
+        private static bool HoldsOne(Item bracket)
+        {
+            var inventory = bracket.GetComponent<ItemContainer>()?.Inventory;
+            if (inventory == null) { return false; }
+            foreach (var item in inventory.AllItems)
+            {
+                if (item != null && item.HasTag(Tags.FireExtinguisher)) { return true; }
+            }
+            return false;
+        }
+
+        /// <summary>2.22.5 (K4, R8): the bracket is in a fire room whose checklist still waits for extinguishers (asked lately).</summary>
+        private static bool FireFirst(Item bracket, double now) =>
+            fireRooms.Count > 0 && bracket.CurrentHull is Hull hull && fireRooms.TryGetValue(hull, out double at) && now - at <= FireAskKeep &&
+            RecoveryBook.Pending(RecoveryItemKind.Extinguishers, hull.ID);
+
+        /// <summary>
+        /// 2.22.5 (K4, SPEC-2.22.5 §3.2 R8): of the brackets on the fire's sub, those emptied since <paramref name="since"/>
+        /// (the fire's Detected time; sampled every 3 s, APPROX: a bracket emptied and refilled between two looks isn't seen)
+        /// and how many of them hold one again (recovery's Extinguishers item: Done when Returned equals Taken). Asking
+        /// also puts the fire room's brackets first for the peace job (R8). Recovery off: (0, 0).
+        /// </summary>
+        internal static (int Returned, int Taken) Returns(Hull fireHull, double since)
+        {
+            if (!Fixes.IncidentRecovery.On) { return (0, 0); }
+            if (fireHull != null) { fireRooms[fireHull] = Timing.TotalTime; }
+            int returned = 0, taken = 0;
+            foreach (var pair in bracketWatch)
+            {
+                var bracket = pair.Key;
+                if (bracket.Removed || pair.Value.TakenAt < since || (fireHull != null && bracket.Submarine != fireHull.Submarine)) { continue; }
+                taken++;
+                if (pair.Value.Held) { returned++; }
+            }
+            return (returned, taken);
+        }
     }
 }
