@@ -33,6 +33,8 @@ namespace CrewWorkPriorities
             boxes.Clear();
             anchors.Clear();
             plans.Clear();
+            // Hotfix 2.22.6.1 (H9): the refrigerated containers with the map (Storage.Cold.cs).
+            BuildCold(joined);
             if (sub == null) { return; }
             foreach (var hull in Hull.HullList)
             {
@@ -67,6 +69,8 @@ namespace CrewWorkPriorities
                 Place(box);
                 boxes[item] = box;
             }
+            // Hotfix 2.22.6.1 (H9): cold things decaying where nobody may move them, named once per stay.
+            ColdWatch();
             int count = boxes.Values.Count(b => b.Zone != Zone.None);
             if (count != zoned && Config.IsAuthority)
             {

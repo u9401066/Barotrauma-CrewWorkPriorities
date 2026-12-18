@@ -74,6 +74,15 @@
   <cwp.setting.carefixes.evaccarry.desc>撤离时正在拖伤患的人，若拖着也来得及走出去就带着一起撤。</cwp.setting.carefixes.evaccarry.desc>
   <cwp.setting.carefixes.craftincrisis>急救中做缺的药</cwp.setting.carefixes.craftincrisis>
   <cwp.setting.carefixes.craftincrisis.desc>事故中如果救命的药船上没有、但做得出来，就派一个没在救命或战位上的人去做那一样。需要“救治交给工作板”；关掉时平时做药也回到旧的挑人。</cwp.setting.carefixes.craftincrisis.desc>
+  <!-- 2.22.6.1 hotfix -->
+  <cwp.setting.carefixes.playergates>玩家开刀过关</cwp.setting.carefixes.playergates>
+  <cwp.setting.carefixes.playergates.desc>开着“替玩家开刀”时，躺上病床或手术台、或在家倒下的玩家真的会进入开刀关卡；倒下的玩家就地开刀。不开刀的原因写在控制台。</cwp.setting.carefixes.playergates.desc>
+  <cwp.setting.carefixes.surgerycall>开刀提醒看时机</cwp.setting.carefixes.surgerycall>
+  <cwp.setting.carefixes.surgerycall.desc>战斗中、玩家生命 0%、或现在没有医官能替他开刀时，不说“躺上去，我来开刀”。</cwp.setting.carefixes.surgerycall.desc>
+  <cwp.setting.carefixes.prepsafe>手术台整备守本分</cwp.setting.carefixes.prepsafe>
+  <cwp.setting.carefixes.prepsafe.desc>手术台整备只拿自己那一处（船或哨站）的器械，不拿玩家放的或正在用的，只放进 bot 打得开的柜子；放不进的等 10 分钟，东西留在 bot 身上，不丢在地上。</cwp.setting.carefixes.prepsafe.desc>
+  <cwp.setting.carefixes.coldstore>冷藏品进冷藏</cwp.setting.carefixes.coldstore>
+  <cwp.setting.carefixes.coldstore.desc>在冷藏容器外会坏的东西（凝胶冰袋、器官、断肢）只收进冷藏容器；没有空位就留在 bot 身上。bot 不能搬、正在坏的冷藏品写一行提醒。</cwp.setting.carefixes.coldstore.desc>
   <cwp.setting.combatfixes.standaside>非战斗职务退开</cwp.setting.combatfixes.standaside>
   <cwp.setting.combatfixes.standaside.desc>非战斗职务在有人开枪打登舰敌人时，不上去肉搏。</cwp.setting.combatfixes.standaside.desc>
   <cwp.setting.combatfixes.standasideall>对所有敌人都退开</cwp.setting.combatfixes.standasideall>
@@ -156,6 +165,8 @@
   <cwp.setting.homefixes.summary.desc>停靠稳定后在控制台和无线电说一行摘要。</cwp.setting.homefixes.summary.desc>
   <cwp.setting.homefixes.departure>离港前收工回船</cwp.setting.homefixes.departure>
   <cwp.setting.homefixes.departure.desc>出港召回时收掉哨站的工作，并列出补不到的东西。</cwp.setting.homefixes.departure.desc>
+  <cwp.setting.homefixes.playercare>哨站玩家伤患不受人手上限</cwp.setting.homefixes.playercare>
+  <cwp.setting.homefixes.playercare.desc>在我方哨站受伤的玩家不受哨站人手上限限制；留船值班、看守和召回照旧。</cwp.setting.homefixes.playercare.desc>
   <cwp.setting.homefixes.surplusmargin>超过目标量多留几个</cwp.setting.homefixes.surplusmargin>
   <cwp.setting.homefixes.loop>停靠时照价值做家里的事</cwp.setting.homefixes.loop>
   <cwp.setting.homefixes.loop.desc>停靠在家时，闲着的 bot 照价值做家里的事，不四处乱晃。</cwp.setting.homefixes.loop.desc>

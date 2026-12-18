@@ -56,5 +56,31 @@ namespace CrewWorkPriorities
         public static readonly Switch CareCraftInCrisis = Add("CareFixes", "craftincrisis", true, "急救中做缺的藥");
         /// <summary>coverwait (2.22.6, with outsideretry; K3): seconds an outside rescue waits for cover before it gives up with the reason.</summary>
         public static readonly Number CoverWait = AddNumber("CareFixes", "coverwait", 60f, 30f, 180f);
+
+        // Hotfix 2.22.6.1 (FIXPLAN-1218 §1): new keys on <CareFixes>. Off: 2.22.6. All off in a legacy round.
+        /// <summary>
+        /// playergates (H1): a player &lt;Surgery players&gt; lets the crew operate on (lying on a bed or table, or down at
+        /// home) passes the operating pass's own gates (Candidate, NotOperable, the awake wait), and a downed player is
+        /// operated on where he lies (never moved). The reason a player is not operated on goes to the console. Off: 2.22.6
+        /// (every player stopped before the patient gate: only the radio hint).
+        /// </summary>
+        public static readonly Switch SurgeryPlayerGates = Add("CareFixes", "playergates", true, "玩家開刀過關");
+        /// <summary>
+        /// surgerycall (H1, 8M-10): the radio line "lie on the bed, I'll operate" is not said in combat, to a player at 0 %
+        /// life, or when no surgeon of ours could operate on him now. Off: 2.22.6.
+        /// </summary>
+        public static readonly Switch SurgeryCallTiming = Add("CareFixes", "surgerycall", true, "開刀提醒看時機");
+        /// <summary>
+        /// prepsafe (H2): the operating table's prep takes only its own place's things (never a player-placed one or one a
+        /// player holds back), only into a shelf a bot can open, cools a failed item and shelf down for 10 minutes, and a
+        /// failed trip keeps the item in the pocket for tidying instead of dropping it. Off: 2.22.6.
+        /// </summary>
+        public static readonly Switch TablePrepSafe = Add("CareFixes", "prepsafe", true, "手術台整備守本分");
+        /// <summary>
+        /// coldstore (H9): what must be kept cold (its own XML decays outside a "refrigerated" container: Neurotrauma's gel
+        /// packs, organs, limbs) is put away only into a refrigerated container (Neurotrauma's carried one too), else kept
+        /// on the bot; one line for such a thing decaying in a cabinet nobody may move it out of. Off: 2.22.6.
+        /// </summary>
+        public static readonly Switch ColdStore = Add("CareFixes", "coldstore", true, "冷藏品進冷藏");
     }
 }

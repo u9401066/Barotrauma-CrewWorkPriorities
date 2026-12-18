@@ -177,7 +177,7 @@ namespace CrewWorkPriorities
                 // A patient in our station while it is home (2.20.6): the sub's own patients first for ordinary care, and the
                 // station's watch and cap (HomeScope's gate); someone down, out of breath or critical goes first anywhere.
                 if (__result && Config.IsAuthority && character != null && character != target && HomeScope.Station != null && target?.CurrentHull?.Submarine is Submarine where &&
-                    where == HomeScope.Station && !HomeScope.MayWorkAt(character, where, HomeWork.Rescue, LifeCritical(target))) { __result = false; }
+                    where == HomeScope.Station && !HomeScope.MayWorkAt(character, where, HomeWork.Rescue, LifeCritical(target), StationCapExempt(target))) { __result = false; }
                 // 2.21.0: the reactor warden stays within its leash, except for a life with a clock (Board/Roster).
                 if (__result && Config.IsAuthority && character != null && character != target && Roster.TetherBlocks(character, target?.CurrentHull, LifeCritical(target))) { __result = false; }
                 // 2.21.0: with the work board's Treat on, only the leased patient, itself, a life nobody holds or one in its room (Patients.Treat).
@@ -185,6 +185,12 @@ namespace CrewWorkPriorities
             }
             catch (Exception e) { ModLog.Error("RescueGate.Allow", e); }
         }
+
+        /// <summary>
+        /// Hotfix 2.22.6.1 (H3, &lt;HomeFixes playercare&gt;): a player patient in our station isn't held back by the station hands
+        /// cap (only the cap: not the tether, the sub watch or the recall, which LifeCritical would also lift).
+        /// </summary>
+        internal static bool StationCapExempt(Character patient) => Fixes.HomePlayerCare.On && Patients.IsPlayerPatient(patient);
 
         /// <summary>First aid that can't wait, wherever the patient is: down, out of breath, critical, or fading within the minute.</summary>
         internal static bool LifeCritical(Character patient) =>

@@ -127,6 +127,7 @@ namespace CrewWorkPriorities
             unreachable.Clear();
             handedBack.Clear();
             ResetHarbor();
+            ResetCold();
         }
     }
 }

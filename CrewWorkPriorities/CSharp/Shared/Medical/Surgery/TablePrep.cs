@@ -24,6 +24,8 @@ namespace CrewWorkPriorities
         private const double Interval = 10.0;
         private const double JobLimit = 150.0;
         private const double ItemCooldown = 300.0;
+        /// <summary>Hotfix 2.22.6.1 (H2, &lt;CareFixes prepsafe&gt;): a failed trip's item and shelf wait this long (seconds).</summary>
+        private const double SafeCooldown = 600.0;
         private const double SayEvery = 600.0;
         private const float Priority = 20f;
         private static readonly Identifier TableTag = "operatingtable".ToIdentifier();
@@ -144,19 +146,74 @@ namespace CrewWorkPriorities
             if (have >= want) { return false; }
             var item = Find(table, i => i.Prefab.Identifier == id && i.Condition > 0f && i.CurrentHull != hull);
             if (item == null) { return false; }
+            if (Fixes.TablePrepSafe.On)
+            {
+                // Hotfix 2.22.6.1 (H2): the hand first, then a shelf that hand can really open (12-18: the decorative
+                // NonInteractable medbay compartment was picked, "放不進" every 10-30 s for half an hour).
+                var hand = Hand(item);
+                if (hand == null) { return false; }
+                var usable = ShelfFor(item, hull, hand, now);
+                if (usable == null) { Say(table, $"{Storage.HullName(hull)} 沒有 bot 能用的櫃子放 {item.Name}", now); return false; }
+                return Start(table, item, usable, $"把 {item.Name} 放到 {Storage.HullName(hull)} 的 {usable.Item.Name}（手術台旁 {have}/{want}）", now, hand);
+            }
             var shelf = Item.ItemList.Where(i => !i.Removed && i.CurrentHull == hull && Storage.IsStorageLike(i) && i.GetRootInventoryOwner() is not Character && !i.HasTag(TableTag))
                 .Select(i => i.GetComponent<ItemContainer>()).FirstOrDefault(c => c?.Inventory != null && c.Inventory.CanBePut(item));
             if (shelf == null) { Say(table, $"{Storage.HullName(hull)} 沒有放得下 {item.Name} 的櫃子", now); return false; }
             return Start(table, item, shelf, $"把 {item.Name} 放到 {Storage.HullName(hull)} 的 {shelf.Item.Name}（手術台旁 {have}/{want}）", now);
         }
 
-        /// <summary>The nearest such item at home, not carried, not in another table, not cooling down after a failed try.</summary>
-        private static Item Find(Item table, Func<Item, bool> wanted)
+        /// <summary>
+        /// Hotfix 2.22.6.1 (H2, &lt;CareFixes prepsafe&gt;): a shelf in the table's room that <paramref name="bot"/> can put
+        /// <paramref name="item"/> into (<see cref="ShelfRefuses"/>), not cooling down after a failed trip; null: none.
+        /// </summary>
+        internal static ItemContainer ShelfFor(Item item, Hull hull, Character bot, double now) =>
+            ItemScan.World.Where(i => !i.Removed && i.CurrentHull == hull && Storage.IsStorageLike(i) && i.GetRootInventoryOwner() is not Character && !i.HasTag(TableTag) &&
+                    !Cooling(i, now) && ShelfRefuses(i, bot, item) == null)
+                .Select(i => i.GetComponent<ItemContainer>()).FirstOrDefault(c => c?.Inventory != null && c.Inventory.CanBePut(item));
+
+        /// <summary>
+        /// Hotfix 2.22.6.1 (H2): why <paramref name="bot"/> can't use <paramref name="shelf"/> for <paramref name="item"/> (null:
+        /// it can): decoration nobody may open (NonInteractable), no access, locked, on fire, or the other home place's.
+        /// </summary>
+        internal static string ShelfRefuses(Item shelf, Character bot, Item item)
+        {
+            if (shelf == null) { return "沒有櫃子"; }
+            if (shelf.NonInteractable || (bot != null && !shelf.IsInteractable(bot))) { return "不能互動（裝飾品）"; }
+            if (bot != null && !shelf.HasAccess(bot)) { return "沒有權限"; }
+            if (bot != null && Armory.IsLocked(shelf, bot)) { return "鎖著"; }
+            if (shelf.CurrentHull == null || shelf.CurrentHull.FireSources.Count > 0) { return "起火或不在船艙裡"; }
+            return item != null && !HomeScope.MayStore(item, shelf) ? "是另一處的櫃子" : null;
+        }
+
+        /// <summary>
+        /// Hotfix 2.22.6.1 (H2, &lt;CareFixes prepsafe&gt;): why a table of <paramref name="place"/> doesn't take
+        /// <paramref name="item"/> (null: it may): it belongs to the other home place or lies there (12-18: the ship's only
+        /// surgical kit went to the station's floor), a player put it where it is, or the players' first claim holds it.
+        /// </summary>
+        internal static string ItemRefuses(Item item, HomePlace place)
+        {
+            var origin = HomeScope.Origin(item, quiet: true);
+            if (origin != HomePlace.Away && origin != place) { return $"是{HomeScope.PlaceName(origin)}的"; }
+            if (HomeScope.PlaceOf((item.RootContainer ?? item).Submarine) != place) { return "在另一處"; }
+            if (Storage.PlayerPlaced(item)) { return "玩家放的"; }
+            return TakeGate.Judge(item) != PlayerFirstVerdict.Free ? "玩家的（先讓玩家）" : null;
+        }
+
+        /// <summary>A failed trip's item or shelf is still cooling down.</summary>
+        private static bool Cooling(Item i, double now) => cooldown.TryGetValue(i, out double until) && now < until;
+
+        /// <summary>
+        /// The nearest such item at home, not carried, not in another table, not cooling down after a failed try; hotfix
+        /// 2.22.6.1 (H2, &lt;CareFixes prepsafe&gt;) only one the table's place may take (<see cref="ItemRefuses"/>).
+        /// </summary>
+        internal static Item Find(Item table, Func<Item, bool> wanted)
         {
             double now = Timing.TotalTime;
+            bool safe = Fixes.TablePrepSafe.On;
+            var place = HomeScope.PlaceOf(table.Submarine);
             return Item.ItemList
                 .Where(i => !i.Removed && wanted(i) && AtHome(i.Submarine) && i.GetRootInventoryOwner() is not Character && !i.HiddenInGame &&
-                    !(i.Container?.HasTag(TableTag) ?? false) && !(cooldown.TryGetValue(i, out double until) && now < until) && !Hazards.Unsafe(i))
+                    !(i.Container?.HasTag(TableTag) ?? false) && !Cooling(i, now) && !Hazards.Unsafe(i) && (!safe || ItemRefuses(i, place) == null))
                 .OrderBy(i => Vector2.DistanceSquared(i.WorldPosition, table.WorldPosition))
                 .FirstOrDefault();
         }
@@ -177,12 +234,13 @@ namespace CrewWorkPriorities
             return current == null || current is AIObjectiveIdle || current.Priority < Priority;
         }
 
-        private static bool Start(Item table, Item item, ItemContainer to, string what, double now)
+        private static bool Start(Item table, Item item, ItemContainer to, string what, double now, Character hand = null)
         {
-            var bot = Hand(item);
+            var bot = hand ?? Hand(item);
             if (bot?.AIController is not HumanAIController ai) { return false; }
             var manager = ai.ObjectiveManager;
-            var objective = new AIObjectiveStockMove(bot, manager, item, to);
+            // Hotfix 2.22.6.1 (H2, prepsafe): a failed trip keeps the item in the pocket (tidying puts it away), not on the floor.
+            var objective = new AIObjectiveStockMove(bot, manager, item, to) { KeepOnFail = Fixes.TablePrepSafe.On };
             Managed.Add(manager, objective, new ManagedInfo(GearKind.Stock, what.Length > 24 ? what.Substring(0, 24) : what, Priority, Cond.Peace));
             if (!manager.Objectives.Contains(objective)) { return false; }
             job = new Job { Bot = bot, Manager = manager, Objective = objective, Item = item, What = what, Since = now };
@@ -207,7 +265,14 @@ namespace CrewWorkPriorities
             else
             {
                 string why = (o as AIObjectiveStockMove)?.Failure ?? (!alive ? "人不在了" : !present ? "被更急的事打斷" : "太久沒完成");
-                if ((o as AIObjectiveStockMove)?.FailedOn is Item failed) { cooldown[failed] = now + ItemCooldown; }
+                if (Fixes.TablePrepSafe.On && (o as AIObjectiveStockMove)?.Failure != null)
+                {
+                    // Hotfix 2.22.6.1 (H2): the item waits (Find reads it), and so does the shelf it failed on (ShelfFor reads it):
+                    // before, only the shelf waited, and the shelf pick never asked, so the same trip ran every 10 s.
+                    cooldown[job.Item] = now + SafeCooldown;
+                    if ((o as AIObjectiveStockMove)?.FailedOn is Item on && on != job.Item) { cooldown[on] = now + SafeCooldown; }
+                }
+                else if ((o as AIObjectiveStockMove)?.FailedOn is Item failed) { cooldown[failed] = now + ItemCooldown; }
                 else if ((o as AIObjectiveStockMove)?.Failure != null) { cooldown[job.Item] = now + ItemCooldown; }
                 Log.Problem(LogArea.Medical, $"[CWP 手術台] {job.Bot.Name}：沒完成（{job.What}）：{why}", Color.Orange);
             }

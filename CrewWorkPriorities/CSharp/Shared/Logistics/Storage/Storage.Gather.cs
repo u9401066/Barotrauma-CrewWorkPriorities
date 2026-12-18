@@ -99,6 +99,7 @@ namespace CrewWorkPriorities
 
         private static string Toward(int tier, Box to) => tier switch
         {
+            -1 when IsColdBox(to.Item) => "冷藏容器",
             0 => "主櫃",
             1 => "它專用的櫃子",
             2 => "同種的那一疊",
