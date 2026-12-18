@@ -1,5 +1,5 @@
 // contract 2.22.7 C0 (SPEC-2.22.7 §3.4, V13; complete in C0). Read by K1's PurchaseList while docked at a location with stores.
-// Ref R-7.10: Barotrauma v1.15.40.0 (0d8280eb13) BarotraumaShared/SharedSource/Map/Map/Location.cs (StoreInfo.Stock :259,
+// Ref R84: Barotrauma v1.15.40.0 (0d8280eb13) BarotraumaShared/SharedSource/Map/Map/Location.cs (StoreInfo.Stock :259,
 // StoreInfo.GetAdjustedItemBuyPrice :584, Location.Stores :782). API use only (idea-only), behind one try: a vanilla change
 // to the store model costs the price column, never the purchase list.
 using Barotrauma;

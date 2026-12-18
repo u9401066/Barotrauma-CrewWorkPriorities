@@ -138,7 +138,10 @@ namespace CrewWorkPriorities
                 }
                 else if (state == RescueRunState.Going && InState(run, now) >= Hysteresis.RescueGoing)
                 {
-                    GiveUp(run, RescueRunEvent.Lost, $"出艙 {Hysteresis.RescueGoing:0} 秒還沒抓到人{Nobody(run, live)}", SayWhy("time"), now);
+                    // 2.22.7 review rescue-3: no grant in this Going stint means nobody could go, not 'too long'; said once
+                    // while the same block lasts (NobodyGiveUp), so a follow-up run does not repeat the line every 210 s.
+                    if (!live && !(run.GrantAt >= now - InState(run, now))) { NobodyGiveUp(run, now); }
+                    else { GiveUp(run, RescueRunEvent.Lost, $"出艙 {Hysteresis.RescueGoing:0} 秒還沒抓到人{Nobody(run, live)}", SayWhy("time"), now); }
                     return;
                 }
             }

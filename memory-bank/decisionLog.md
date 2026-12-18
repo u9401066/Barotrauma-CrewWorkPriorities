@@ -1,6 +1,6 @@
 # Decision Log
 
-> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役），每筆有編號、日期、背景、決定、影響和狀態。
+> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定），每筆有編號、日期、背景、決定、影響和狀態。
 
 Format: [bylaw memory-bank](../.github/bylaws/memory-bank.md), Article 3. The `D` numbers are the open questions of the
 2.22 design ([docs/design/2.22-DESIGN.zh-TW.md](../docs/design/2.22-DESIGN.zh-TW.md) §6.3) and keep their ids; the
@@ -8,6 +8,42 @@ later `D-5.x` and `D-6.x` decisions are in that file's table. `G` numbers are pr
 first. A change to the constitution is recorded here before it is made. Newest first.
 
 ---
+
+## G12 - 2026-12-18 - 2.22.7 keeps the outside rescue off
+
+- Context: 2.22.7 was to settle the 2.22.6 outside-rescue run machine (G3) and turn `<CareFixes outsideretry>` on once a
+  review round had no important finding. The K3 package review found none; the 2.22.7 integration review then found
+  rescue-1 (important: a water-party guard knocked down beside patient P marked only its own run, so P's run could send
+  the next rescuer into the same hostile) and rescue-2/3 (minor: vanilla's combat reaction left no spot; a Going run that
+  nobody could take gave up on the radio every 210 s with the wrong reason). All three are fixed.
+- Options: (1) turn it on now; (2) keep it off until a review round after these fixes has no important finding.
+- Decision: (2). The switch stays false; its notes in priorities.xml, `Fixes.Care` and the labels say so. 2.22.8 decides
+  again after one more review round.
+- Consequences: a downed crewmate outside still gets the 2.22.5 wait, give-up and retry in 2.22.7; the CHANGELOG known
+  issues and the ROADMAP 2.22.8 section carry the item.
+- Status: decided (2.22.7).
+
+## G13 - 2026-12-18 - 2.22.7 integration and review decisions
+
+- Context: the 2.22.7 packages (K1-K4) left deviations in NOTES files that are deleted at the settle commit; the review
+  found items that were too big to finish safely. The spec's D-7.1 to D-7.25 are copied into the design doc's table.
+- Options: finish every deferred item in 2.22.7, or ship the smallest correct part and move the rest with a record.
+- Decision:
+  - `jobswave2` is latched at round start (D-7.13); `ChoreBoard.On` and CombatGear's gate read the latched value.
+  - A life-critical ledger row's need has class Life, so Empties offers that refill as ship work.
+  - R26 reaches 0 through `EnhancedArmaments.PackageName` (D-7.19).
+  - Storage rows end with Announce, not Advise: room cannot be bought (review ledger-2, experience-1).
+  - With `jobswave2` off the legacy adapter places the 2.22.6 errand claim (`BoardJobs.LegacyClaim`) and has no
+    failure-memory hold, so the switch restores 2.22.6 (review jobs-3, jobs-12, experience-4).
+  - Kept deviations from the spec: D8 key uses the save path before the load path; ledger moves carry one unit; the
+    salvage hostile scan uses server truth (stricter than A29); combat gear jobs in the Rest layer at their old band;
+    the H&H facts are declared even in a legacy round; the at-sea `stock.craft` line reuses the 2.22.1 text.
+  - Deferred (ROADMAP, CHANGELOG known issues): W4 and W5 leftovers, I6 at sea, the Announce dead letter, the salvage
+    return-only haul and tank swap (2.22.8); the private trip tables (2.22.9, D-7.2); the ledger recount without LINQ and
+    the departure machine B7 (2.22.10, D-7.18).
+- Consequences: the NOTES-K1/K3/K4 files are removed; code comments that cite "NOTES-Kn" are history markers, their
+  content is here, in ARCHITECTURE (A-7.x) and in the CHANGELOG.
+- Status: decided (2.22.7).
 
 ## G11 - 2026-12-18 - 2.22.7 C0: the logistics ratchet is R34
 
@@ -17,7 +53,7 @@ first. A change to the constitution is recorded here before it is made. Newest f
   1 `Leases.Request`), target 0 by the last 2.22.7 package merge. The spec's other [assumes 2.22.6] items were
   re-located against the code at C0 (ErrandSource from 35, FailMemory causes appended after the medical ones, the
   2.22.6 legacy segment, medicine and blood targets from MedicalKnowledge.Kit and BloodBank).
-- Status: in force (2.22.7 C0).
+- Status: done (2.22.7: R34 reached 0 at the K3 merge).
 
 ## G10 - 2026-12-18 - `lint_cwp.py` is not retired in 2.22.9
 

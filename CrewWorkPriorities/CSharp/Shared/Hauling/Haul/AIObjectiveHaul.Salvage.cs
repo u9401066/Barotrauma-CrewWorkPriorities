@@ -1,11 +1,12 @@
 // 2.22.7 (K3, SPEC-2.22.7 §3.9 S2, D-7.24): the haul as the salvage executor. Built by Haul.ForSalvage (a board job's grant, not
 // an order): exactly the items given (no same-kind expansion), items in containers and on wreck corpses taken too (vanilla's
-// TakeItem takes from a container or a dead body's inventory, ds_all.cs 65763: TryPutItem out of the parent inventory; the
-// reach test is Character.CanInteractWith, which asks CanAccessInventory for a contained item, ds 6514), a fixed priority, no
+// TakeItem takes from a container or a dead body's inventory, AIController.cs :318: TryPutItem out of the parent inventory;
+// the reach test is Character.CanInteractWith, Character.cs :3185, which asks CanAccessInventory for a contained item; Ref R95), a fixed priority, no
 // order speech or dismissal. A heavy suit is carried in both hands (its Holdable; TakeItem(wear: false)) by a bot that suited up
 // first (the haul's SuitUp before it leaves); it is never worn. At home it goes into the given container when it still has
 // room, else the zone's (Storage.ContainerFor); a heavy suit whose cabinet's room needs diving gear is put down in a dry room
-// instead (the stow's MoveItem would run on a wet path: R-7.2, vanilla abandons it).
+// instead (the stow's MoveItem would run on a wet path: Ref R80, vanilla abandons it).
+// The stow itself is vanilla's AIObjectiveCleanupItem (Ref R93).
 using Barotrauma;
 using Barotrauma.Items.Components;
 using System.Collections.Generic;
@@ -38,14 +39,42 @@ namespace CrewWorkPriorities
             return true;
         }
 
-        /// <summary>A salvage item no longer to fetch: gone, taken by someone else (a living or crew character), or already aboard.</summary>
+        /// <summary>
+        /// A salvage item no longer to fetch: gone, taken by someone else (a living or crew character), already aboard, or one a
+        /// player had within the last 60 s (2.22.7 review salvage-5: it leaves the list for good, §3.9).
+        /// </summary>
         private bool SalvageGone(Item item)
         {
             if (item.Removed) { return true; }
             var owner = item.GetRootInventoryOwner();
             if (owner == character) { return false; }
             if (owner is Character c && (!c.IsDead || Sides.IsCrew(c))) { return true; }
-            return WorldState.IsCrewSub(item.Submarine);
+            return WorldState.IsCrewSub(item.Submarine) || SalvageSites.PlayerSince(item, Timing.TotalTime) < SalvagePlayerWindow;
+        }
+
+        /// <summary>A player had the item this recently: it is theirs to take (WreckSalvage's window, §3.9).</summary>
+        private const double SalvagePlayerWindow = 60.0;
+
+        /// <summary>
+        /// 2.22.7 review (salvage-1): the salvager's air is too low to go on: aboard under Haul.SalvageAirLeave (it does not set
+        /// out), outside under Haul.SalvageAirTurn (it heads home with what it carries; find safety then counts again).
+        /// </summary>
+        private bool SalvageAirLow(out float air)
+        {
+            air = 100f;
+            if (!IsSalvage || !character.NeedsAir || DivingGear.WornDivingGear(character, out air) == null) { return false; }
+            return air < (Aboard ? Haul.SalvageAirLeave : Haul.SalvageAirTurn);
+        }
+
+        /// <summary>
+        /// Once per Act of a salvage haul: with the air too low, nothing more is fetched (the queue is dropped, said once); the
+        /// carried items still go home (Deliver), or the haul ends.
+        /// </summary>
+        private void SalvageAirCheck()
+        {
+            if (queue.Count == 0 || !SalvageAirLow(out float air)) { return; }
+            queue.Clear();
+            Haul.Log(character, $"拾回：氧氣只剩 {air:0}% → 不再拿，{(carried.Count > 0 ? $"帶著 {carried.Count} 件回船" : "回船")}", Microsoft.Xna.Framework.Color.Orange);
         }
 
         /// <summary>A salvage item still to fetch: not gone, not on this bot.</summary>
@@ -56,7 +85,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Where a salvaged item goes aboard: the job's home while it has room, else the zone's cabinet; null (a dry room) for a
-        /// heavy suit whose cabinet's room needs diving gear (the stow's MoveItem would be abandoned on the wet path, R-7.2).
+        /// heavy suit whose cabinet's room needs diving gear (the stow's MoveItem would be abandoned on the wet path, Ref R80).
         /// </summary>
         private Item SalvageContainer(Item item)
         {

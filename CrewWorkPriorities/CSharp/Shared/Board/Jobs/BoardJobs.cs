@@ -44,6 +44,12 @@ namespace CrewWorkPriorities
         /// Null, or NaN: the trip table's or vanilla's value stands.
         /// </summary>
         public Func<float> Priority;
+        /// <summary>
+        /// 2.22.7 review (jobs-3): with &lt;BoardFixes jobswave2="false"&gt; the legacy run of this job is held by a pinned Errand
+        /// lease (<see cref="BoardJobs.LegacyClaim"/>), as the feature's 2.22.6 RosterSweep.Claim held its bot; its lapse stops the
+        /// run. Set by the features whose 2.22.6 pick claimed an errand and whose legacy branch no longer does it itself.
+        /// </summary>
+        public bool ClaimWhenLegacy;
     }
 
     /// <summary>

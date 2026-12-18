@@ -86,6 +86,8 @@ namespace CrewWorkPriorities
                 ReadLedger(RemedyKind.Refill, now);
                 ReadLedger(RemedyKind.Recycle, now);
             }
+            // 2.22.7 review (ledger-7): the ledger's lives are shared by this publish's empties, one missing unit each.
+            StockLedger.BeginSpend();
             for (int i = wants.Count - 1; i >= 0; i--)
             {
                 var w = wants[i];
@@ -107,7 +109,7 @@ namespace CrewWorkPriorities
         {
             var item = w.Item;
             var hull = item.CurrentHull ?? item.Container?.CurrentHull ?? (item.GetRootInventoryOwner() as Character)?.CurrentHull;
-            float lives = StockLedger.GapLives(item.Prefab);
+            float lives = StockLedger.SpendGapLives(item.Prefab);
             return BoardJobs.ChoreOffer(item.ID, JobSource, w.Job.Offer.Label ?? $"空罐：{item.Name}", "Empties", Settings.Priority, WorkClass.Upkeep, hull, pinnedTo: w.Pin,
                 prevented: lives, ship: w.Life && lives > 0f);
         }
@@ -171,6 +173,7 @@ namespace CrewWorkPriorities
             w.Job = new BoardJob
             {
                 Offer = BoardJobs.ChoreOffer(item.ID, JobSource, $"空罐：{item.Name}", "Empties", Settings.Priority, WorkClass.Upkeep, item.CurrentHull),
+                ClaimWhenLegacy = true,
                 Appraise = (bot, offer) => Appraise(bot, state),
                 ActFor = bot => ActFor(bot, state),
                 Wanted = () => Settings.Enabled && (TripWith(state.Item) || (Peace() && Fresh(state, Timing.TotalTime))),

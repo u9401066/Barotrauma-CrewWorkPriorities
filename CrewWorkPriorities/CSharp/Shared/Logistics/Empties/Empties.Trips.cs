@@ -165,7 +165,12 @@ namespace CrewWorkPriorities
                 HomeScope.TagOrigin(item, HomeScope.Origin(item, quiet: true));
             }
             Log.Line(line, Color.LightBlue);
-            if (plan.Exit is Exit.Recycle) { Speech.Say(bot, Talk.Chatter, Topic.Tidy, $"把用完的{item.Name}拿去{plan.Batch.Fab.Item.Name}回收。", "cwpempties", 300f); }
+            // 2.22.7 review (experience-8, spec-3): the stock.refill line (SPEC-2.22.7 §9) on the first refill or recycle of a
+            // kind per hour (crew-wide cooldown keyed by the prefab), in the players' language.
+            if (plan.Exit is Exit.Recycle or Exit.Refill)
+            {
+                Speech.Say(bot, Talk.Chatter, Topic.Tidy, Lines.Get("stock.refill", "我把空的[item]拿去充／回收。", ("item", item.Name)), $"cwpstockrefill{item.Prefab.Identifier}", 3600f, crew: true);
+            }
             else if (plan.Exit is Exit.Cross or Exit.Back) { Speech.Say(bot, Talk.Chatter, Topic.Tidy, plan.Exit == Exit.Cross ? $"{item.Name}拿去另一邊充。" : $"充好的{item.Name}拿回去。", "cwpempties", 300f); }
             return act;
         }

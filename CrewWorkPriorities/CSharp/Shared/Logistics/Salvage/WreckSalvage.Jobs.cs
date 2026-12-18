@@ -195,7 +195,25 @@ namespace CrewWorkPriorities
             var inv = bot.Inventory;
             if (inv == null) { return false; }
             if (inv.CanBePut(item, InvSlotType.Any)) { return true; }
-            Pickable pickable = item.GetComponent<Wearable>() ?? item.GetComponent<Pickable>();
+            return FitsIn(inv, item, item.GetComponent<Wearable>() ?? item.GetComponent<Pickable>());
+        }
+
+        /// <summary>
+        /// 2.22.7 review (salvage-4): a wreck's or ruin's item as the site run carries it: an item with no pocket slot (a heavy
+        /// suit) in both hands (its Holdable's slots: the haul takes it with TakeItem(wear: false)), never its worn slots (the
+        /// carrier's own suit sits there); anything else as <see cref="Fits"/>.
+        /// </summary>
+        private static bool SiteFits(Character bot, Item item)
+        {
+            var inv = bot.Inventory;
+            if (inv == null) { return false; }
+            if (!Haul.HandsOnly(item) || item.GetComponent<Holdable>() is not Holdable hands) { return Fits(bot, item); }
+            return FitsIn(inv, item, hands);
+        }
+
+        /// <summary>The item goes into <paramref name="pickable"/>'s non-pocket slots, what is there moving to free pockets.</summary>
+        private static bool FitsIn(CharacterInventory inv, Item item, Pickable pickable)
+        {
             if (pickable == null) { return false; }
             bool any = false;
             var moving = new HashSet<Item>();

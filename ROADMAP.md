@@ -4,7 +4,8 @@ What comes after 2.22.6, in order, and what each step changes for the crew. What
 [CHANGELOG](CHANGELOG.md); the reasoning behind the 2.22 line is the [2.22 design](docs/design/2.22-DESIGN.zh-TW.md)
 (Traditional Chinese). [繁體中文](ROADMAP.zh-TW.md)
 
-**Status (2026-12-18):** 2.22.6 is released (tag `v2.22.6`). 2.22.7 is being built. 2.22.10 closes the 2.22 line.
+**Status (2026-12-18):** 2.22.6 is released (tag `v2.22.6`). 2.22.7 is built and reviewed on `dev-2.22` (version
+2.22.7, not released yet). 2.22.10 closes the 2.22 line.
 Every 2.22.x release so far had static checks only; the owner tests in play. Version numbers and dates below are plans,
 not promises: an item moves when a review or a played round says it is not ready, and the move is written here.
 
@@ -73,6 +74,10 @@ flowchart TD
 
 ## 2.22.7: logistics wave 2, the stock ledger, salvage
 
+**Built and reviewed (2026-12-18), not released yet.** What changed is in the [CHANGELOG](CHANGELOG.md). The items
+below that did not make it moved to 2.22.8, 2.22.9 and 2.22.10 (marked "from 2.22.7"). The outside rescue stays off
+(decision G12).
+
 - **Stock ledger** (design B1, B13, C2): every stock (suits, oxygen, welding fuel, extinguishers, ammo, fuel rods,
   medicine) has a target and a reorder point; a shortage becomes work in time (move, craft, deconstruct) or an "advise
   to buy" line when nothing aboard can fix it. Turret ammo has a target per turret. The 2.22.1 docked targets become
@@ -102,6 +107,16 @@ flowchart TD
 - **Starved loads get a response:** for a broken link or an open relay an engineer goes to the item; other causes stay
   reported (2.22.3 only names the cause).
 - Check in the owner's round: the invariants I1 and I7 at 0.
+- **From 2.22.7 (review):**
+  - decide `outsideretry` again after a clean review round of the outside rescue (G12);
+  - W4: the armory hand-out and the husk dose read the bot state (`BotStates.Blocks`) instead of the legacy free test;
+  - W5: the remaining per-item back-offs (refuel's bad spares, turret ammo retries, sidearm marks, empties' scrap holds,
+    upkeep and extinguisher skips, floor sweep, tidy) become `FailMemory` causes (`Taken`, `BadSpare`, `RetryAmmo`,
+    `TurretRun`, `CraftRetry`), same seconds;
+  - the I6 monitor reads the ledger's rows at sea too;
+  - an Announce ledger row posts a quiet board dead letter (I1) as well as its F3 line;
+  - salvage: a carrier stopped by a hostile finishes the stow in a return-only haul; a low tank is swapped before
+    leaving instead of the bot just not being sent.
 
 ## 2.22.9: remove the old paths and the restore switches (D1)
 
@@ -115,11 +130,14 @@ flowchart TD
   same findings, and the pre-commit hook's LINT check keeps running the linter until then.
 - The settings window's old-path tab and the docs' "two paths" sections disappear.
 - Surgery's own surgeon pick may move onto the board (D-6.16: not before 2.22.9).
+- **From 2.22.7 (review):** the wave-2 features' private trip tables (refuel, sidearm, turret ammo, empties, overhaul,
+  quartermaster) fold into the board job's lifecycle and are deleted (D-7.2).
 
 ## 2.22.10: consolidation
 
 - Cross-version invariants, each with a check: the board is the only broker, every work kind has a board spec, and so on.
 - Duplicate logic and dead code left by eight versions built in parallel packages.
+- **From 2.22.7:** the departure machine (B7, D-7.18); the ledger's recount without LINQ or allocations.
 - Left for this step: staggering the raw module timers, `Recovery.Tick` into `App/Wiring.cs`, line ids for the water
   party's reasons, `Modules.Patched` for owners without patches, one binding record per old body.
 - Docs and localisation made consistent; CHANGELOG roll-up; README, Workshop description and preview refreshed; the

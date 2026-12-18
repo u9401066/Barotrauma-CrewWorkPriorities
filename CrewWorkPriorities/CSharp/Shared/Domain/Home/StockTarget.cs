@@ -170,7 +170,10 @@ namespace CrewWorkPriorities
         private static readonly RemedyKind[] turretAmmo = { RemedyKind.Load, RemedyKind.Move, RemedyKind.Craft, RemedyKind.Salvage, RemedyKind.Advise };
         private static readonly RemedyKind[] announce = { RemedyKind.Announce };
         private static readonly RemedyKind[] advise = { RemedyKind.Advise };
-        private static readonly RemedyKind[] storage = { RemedyKind.Move, RemedyKind.DeconBin, RemedyKind.SalePile, RemedyKind.Advise };
+        /// <summary>2.22.7 review (ledger-2): free cabinet room is never bought; with nothing to move, bin or pile the row announces.</summary>
+        private static readonly RemedyKind[] storage = { RemedyKind.Move, RemedyKind.DeconBin, RemedyKind.SalePile, RemedyKind.Announce };
+        /// <summary>2.22.7 review (ledger-14): a players' material target (&lt;Target kind="material"&gt;): moved, crafted, else advised.</summary>
+        private static readonly RemedyKind[] material = { RemedyKind.Move, RemedyKind.Craft, RemedyKind.Advise };
         private static readonly RemedyKind[] move = { RemedyKind.Move };
 
         /// <summary>
@@ -194,6 +197,7 @@ namespace CrewWorkPriorities
                 StockKind.Medicine => advise,
                 StockKind.Blood => announce,
                 StockKind.Storage => storage,
+                StockKind.Material => material,
                 _ => none,
             };
 

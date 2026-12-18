@@ -55,6 +55,7 @@ namespace CrewWorkPriorities
         private static BoardJob RoundJob() => roundJob ??= new BoardJob
         {
             Offer = BoardJobs.ChoreOffer(1, RoundSource, "保養巡檢", "Upkeep", Settings.RoundPriority, WorkClass.Upkeep, null),
+            ClaimWhenLegacy = true,
             Appraise = (bot, offer) => RoundAppraise(bot),
             ActFor = RoundActFor,
             // Off the board (jobswave2 off) the old pick asks only when a round is due (Upkeep.StepRound).
@@ -132,6 +133,7 @@ namespace CrewWorkPriorities
             r.Job = new BoardJob
             {
                 Offer = BoardJobs.ChoreOffer(item.ID, RestockSource, $"補貨到哨站：{item.Name}", "Upkeep", Settings.RestockPriority, WorkClass.Upkeep, item.CurrentHull),
+                ClaimWhenLegacy = true,
                 Appraise = (bot, offer) => CarrierFits(bot, state.Item)
                     ? BoardJobs.ChoreAppraisal(bot, state.Item.CurrentHull ?? state.Item.Container?.CurrentHull, Weights.Default.DefaultWork, WorkClass.Upkeep, state.Item.ID)
                     : Appraisal.Blocked("走不開或拿不到"),

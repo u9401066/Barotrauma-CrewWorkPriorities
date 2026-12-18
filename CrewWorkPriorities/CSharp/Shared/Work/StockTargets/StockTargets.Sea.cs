@@ -2,7 +2,8 @@
 // ledger's crafts at sea (StockLedger.Crafts). Docked at home this module plans and publishes its own crafts (HomeJobs); away
 // from home the ledger plans its rows with the same planner (the life-critical reserve first, the medic's kit kept) and asks
 // here for an idle fabricator of ours that some bot aboard can run the plan's first step at. Nothing here picks a bot: the
-// ledger's board job is appraised and granted by the work board.
+// ledger's board job is appraised and granted by the work board. Ref R89 (the refillers', the recharger's and the welding
+// fuel tank's item facts).
 using Barotrauma;
 using Barotrauma.Items.Components;
 using System.Collections.Generic;
@@ -82,6 +83,9 @@ namespace CrewWorkPriorities
                 _ => false,
             };
             if (!spent || item.GetRootInventoryOwner() is Character || item.Container?.GetComponent<Reactor>() != null || DeconBins.IsBin(item.Container)) { return false; }
+            // 2.22.7 review (ledger-4): only a unit Empties would take (not a player's placing, not precious, not waiting after
+            // a failed trip, a kind it refills or recycles), so the remedy never names one nobody will move.
+            if (Empties.Waiting(item) || Empties.Classify(item) == EmptyKind.Keep) { return false; }
             for (var holder = item.Container; holder != null; holder = holder.Container)
             {
                 if (Storage.IsRefillerKind(holder, battery)) { return false; }
@@ -129,6 +133,19 @@ namespace CrewWorkPriorities
                 }
             }
             return null;
+        }
+
+        /// <summary>
+        /// 2.22.7 review (ledger-13): the station rows' share of the sub's spares again, after the ledger set the sub rows' wants
+        /// to its top-up (the count measured it against the D5 base), so the station never takes what the sub's top-up needs.
+        /// </summary>
+        internal static void GiveAgain(List<Row> counted)
+        {
+            if (counted == null) { return; }
+            for (int i = 0; i < counted.Count; i++)
+            {
+                if (counted[i].Target.Side == HomeSide.Station) { Given(counted[i], counted); }
+            }
         }
 
         /// <summary>The managed bots aboard who could take a craft now (the last plan's; empty before one).</summary>

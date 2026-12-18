@@ -339,7 +339,8 @@ namespace CrewWorkPriorities
             if (job.Final && job.Order == null)
             {
                 Speech.Say(bot, Talk.Chatter, Topic.Work, Lines.Get("stock.craft", "[item] 不夠，我用[machine]做 [n] 個。",
-                    ("item", job.Target.Label), ("machine", fab.Item.Name), ("n", amount.ToString())), "cwpstockcraft", 120f);
+                    // 2.22.7 review (experience-3): the made item's own name (the players' language), not the target's zh-TW label.
+                    ("item", recipe.TargetItem.Name.Value), ("machine", fab.Item.Name), ("n", amount.ToString())), "cwpstockcraft", 120f);
             }
             if (job.Final && job.Order != null) { Fabrication.Order(fab, job.Order.Player, recipe.TargetItem.Identifier); }
         }

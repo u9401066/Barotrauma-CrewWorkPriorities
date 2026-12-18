@@ -1,4 +1,4 @@
-// 2.22.7 K1 (SPEC-2.22.7 §3.2 Craft row, D5, D-7.4): the ledger's crafts away from StockTargets' docked loop. The plan is
+// 2.22.7 K1 (SPEC-2.22.7 §3.2 Craft row, D5, D-7.4; Ref R90): the ledger's crafts away from StockTargets' docked loop. The plan is
 // StockTargets' (CraftPlanner over the sub's materials, the life-critical reserve first, the medic's kit kept: StockTargets.PlanSea
 // at the count); one run of a row's first plan step at an idle fabricator of ours (StockTargets.SeaStep) is one board job
 // (ErrandSource.StockCraft 39, key: the fabricator), one step at a time per row; the grant builds the run with StockTargets'
@@ -64,7 +64,8 @@ namespace CrewWorkPriorities
                 takenFabs.Add(cj.Fab);
             }
             var r = row.Count;
-            if (StockRules.ToCraft(row.Missing, r.Loose.Count, 0, r.Making) <= 0)
+            // 2.22.7 review (ledger-11): what a run started since the count makes counts as being made (the count sees it next).
+            if (StockRules.ToCraft(row.Missing, r.Loose.Count, 0, r.Making + row.StartedSinceCount) <= 0)
             {
                 row.Wait = "散落的和正在做的就夠了";
                 return 0;
@@ -214,7 +215,12 @@ namespace CrewWorkPriorities
             if (bot == null) { return; }
             if (objective != null && objective.Started)
             {
-                if (cj.Final && cj.Recipe != null) { Restored(RemedyKind.Craft, System.Math.Max(1, cj.Recipe.Amount) * System.Math.Max(1, objective.BatchesStarted)); }
+                if (cj.Final && cj.Recipe != null)
+                {
+                    int units = System.Math.Max(1, cj.Recipe.Amount) * System.Math.Max(1, objective.BatchesStarted);
+                    Restored(RemedyKind.Craft, units);
+                    if (cj.Row != null) { cj.Row.StartedSinceCount += units; }
+                }
                 return;
             }
             StockTargets.Skip(cj.Fab.Item, Timing.TotalTime);

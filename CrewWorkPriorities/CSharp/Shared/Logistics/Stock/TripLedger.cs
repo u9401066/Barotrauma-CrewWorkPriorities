@@ -1,7 +1,7 @@
 // 2.22.7 K1 (SPEC-2.22.7 §3.5, design C3/D8, §4.3; contract C0). Host only, never in the save: trips.jsonl beside
 // consumption.xml (ConsumptionFile.Folder), one line per round at sea, pruned to <StockFixes keeptrips> lines once it holds
 // 20 more. The places are the campaign map's current and selected locations (Map.CurrentLocation / SelectedLocation, what
-// GameSession.StartLocation / EndLocation read in a campaign, ds 136504-136540); "incidents by kind" are the ship-mode
+// GameSession.StartLocation / EndLocation read in a campaign, GameSession.cs :152-178, Ref R92); "incidents by kind" are the ship-mode
 // episodes the ledger watched (a calm mode left for Alert, Combat, Flooding or Abandon; APPROX, counted once a second).
 using Barotrauma;
 using System;
@@ -22,8 +22,8 @@ namespace CrewWorkPriorities
         internal const string FileName = "trips.jsonl";
         /// <summary>The file is pruned once it holds this many lines more than keeptrips.</summary>
         private const int Slack = 20;
-        /// <summary>A round shorter than this at sea (hours) writes no line.</summary>
-        private const double MinHours = 0.02;
+        /// <summary>A round shorter than this at sea (hours) writes no line (2.22.7 review experience-11: the rates' own line).</summary>
+        private const double MinHours = ConsumptionFile.MinHours;
 
         /// <summary>Round end (App, after the round report and before ConsumptionFile.Save): appends the round's line, prunes the file.</summary>
         internal static void Close()
@@ -110,7 +110,7 @@ namespace CrewWorkPriorities
             {
                 if (lines[i].Length > 0) { kept.Add(lines[i]); }
             }
-            File.WriteAllText(path, string.Join("\n", kept) + "\n", new UTF8Encoding(false));
+            ConsumptionFile.WriteWhole(path, string.Join("\n", kept) + "\n");
         }
 
         /// <summary>A number in JSON (invariant, at most 3 decimals).</summary>

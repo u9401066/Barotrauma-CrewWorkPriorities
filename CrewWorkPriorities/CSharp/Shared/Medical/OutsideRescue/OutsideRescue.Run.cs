@@ -124,6 +124,8 @@ namespace CrewWorkPriorities
             public string LastBlock;
             /// <summary>When a bot was last appraised fit (a later refusal in the same solve keeps <see cref="LastBlock"/> clear).</summary>
             public double FitAt = double.NaN;
+            /// <summary>When the board last granted the run (NaN: never; 2.22.7 review rescue-3: a Going stint with no grant gives up as 'nobody').</summary>
+            public double GrantAt = double.NaN;
             /// <summary>Ended (the job's Wanted is false from here on).</summary>
             public bool Ended;
         }
@@ -378,6 +380,8 @@ namespace CrewWorkPriorities
             stepping.Clear();
             giveUpWhy.Clear();
             quiet.Clear();
+            nobodySaid.Clear();
+            beatenCover.Clear();
             outUnderCover.Clear();
             runMachine?.Reset();
             RunCount = 0;

@@ -105,7 +105,18 @@ namespace CrewWorkPriorities
                 var bot = manager.HumanAIController?.Character;
                 list.Add(new Live { Objective = objective, Info = info, Bot = bot, Started = Timing.TotalTime });
                 objective.Completed += () => Mark(objective, TripEnd.Completed, null);
-                objective.Abandoned += () => Mark(objective, TripEnd.Abandoned, null);
+                objective.Abandoned += () => MarkAbandoned(objective);
+            }
+
+            /// <summary>
+            /// 2.22.7 review (jobs-2): an abandoned trip. Stopped by the actuator (a lease's end, an outranking, a revoke, a player's
+            /// order: Actuator.Stop marks the run before it sets Abandon) it was taken away, not given up: recorded as preempted,
+            /// no TaskFailed for the bot's mind. Only the bot's own abandon is a failure.
+            /// </summary>
+            private static void MarkAbandoned(AIObjective objective)
+            {
+                if (StoppedByActuator(objective)) { Mark(objective, TripEnd.Preempted, "工作板收回"); }
+                else { Mark(objective, TripEnd.Abandoned, null); }
             }
 
             /// <summary>Records how a managed objective ended (the first record stands).</summary>
@@ -163,7 +174,7 @@ namespace CrewWorkPriorities
                 if (manager != null && manager.Objectives.Contains(objective)) { return Running; }
                 if (!table.TryGetValue(objective, out var info)) { return null; }
                 if (objective.IsCompleted) { Mark(objective, TripEnd.Completed, null); }
-                else if (objective.Abandon) { Mark(objective, TripEnd.Abandoned, null); }
+                else if (objective.Abandon) { MarkAbandoned(objective); }
                 else if (manager?.Objectives.FirstOrDefault(o => o != objective && o.GetType() == objective.GetType()) is AIObjective same)
                 {
                     Mark(objective, TripEnd.Replaced, Describe(same));

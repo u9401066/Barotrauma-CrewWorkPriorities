@@ -220,6 +220,9 @@ namespace CrewWorkPriorities
                 case RemedyKind.Refill:
                 case RemedyKind.Recycle:
                     return !BoardJobs.On || BoardJobs.CountOf((int)ErrandSource.EmptiesTrip) > 0 ? null : "空罐沒有工作";
+                case RemedyKind.SalePile:
+                    // 2.22.7 review (ledger-1): a sale-pile gap has a move to the pile lately.
+                    return now - Storage.SaleWantAt <= GapGrace ? null : "待售櫃沒有搬運";
                 case RemedyKind.Announce:
                 case RemedyKind.None:
                     return row.Said.Length > 0 ? null : "沒說";

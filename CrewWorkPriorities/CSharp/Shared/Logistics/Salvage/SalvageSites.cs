@@ -2,10 +2,10 @@
 // each may be salvaged now, and its hands and bot-seconds. <IncidentFixes salvagewrecks> (default off). App/BoardKinds wires
 // Tick into the actuator's 1 Hz monitors and Reset into the round reset; App/Outcomes prints RoundLine as 拾回 (the round
 // line and the self-check are in SalvageSites.Report.cs).
-// Ref R-7.7/R-7.8: the dead-wreck test is vanilla's own (EventManager.cs:605 @ v1.15.40.0 (0d8280eb13):
+// Ref R82: the dead-wreck test is vanilla's own (EventManager.cs:605 @ v1.15.40.0 (0d8280eb13):
 // s.Info.IsWreck && (s.WreckAI == null || !s.WreckAI.IsAlive); Submarine.cs:477 WreckAI). Derived (the same test).
-// Ref R-7.14: ruins are Submarines of SubmarineInfo.Type Ruin (Level.Ruins; Sides.PlaceOf reads the type). Idea only.
-// Ref R-7.15: Tags.GuardianShelter ("guardianshelter", the guardian pods of Content/Items/Alien/alienitems.xml, whose trigger
+// Ref R86: ruins are Submarines of SubmarineInfo.Type Ruin (Level.Ruins; Sides.PlaceOf reads the type). Idea only.
+// Ref R87: Tags.GuardianShelter ("guardianshelter", the guardian pods of Content/Items/Alien/alienitems.xml, whose trigger
 // shelters a "ruinguardian" in radius 100) and the guardians' species tag (CharacterParams.cs:31 HasTag). Idea only.
 using Barotrauma;
 using Microsoft.Xna.Framework;
@@ -246,7 +246,7 @@ namespace CrewWorkPriorities
             if (now - s.StopSaidAt < StopLineEvery || WreckSalvage.SalvagerOn(s.Sub) is not Character speaker) { return; }
             s.StopSaidAt = now;
             Speech.Say(speaker, Talk.Alert, Topic.Work,
-                Lines.Get("salvage.stop", "[site]裡有[enemy]，大家先撤回來！", ("site", NameOf(s.Sub)), ("enemy", s.HostileName)),
+                Lines.Get("salvage.stop", "[site]裡有[enemy]，大家先撤回來！", ("site", SpokenName(s.Sub)), ("enemy", s.HostileName)),
                 $"cwpsalvagestop{s.Sub.ID}", (float)StopLineEvery, crew: true);
         }
 

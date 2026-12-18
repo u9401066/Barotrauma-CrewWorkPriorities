@@ -63,7 +63,7 @@ namespace CrewWorkPriorities
                     }
                 }
                 if (keyholder == null) { return false; }
-                BeginHandover(bot, arm, weapon, keyholder, now, null);
+                if (BeginHandover(bot, arm, weapon, keyholder, now, null) == null) { return false; }
                 pool.Remove(weapon);
                 return true;
             }
@@ -79,6 +79,8 @@ namespace CrewWorkPriorities
             var manager = ManagerOf(keyholder);
             if (manager == null) { return null; }
             var objective = new AIObjectiveHandOver(keyholder, manager, weapon, bot, ArmPriority(arm));
+            // 2.22.7 review (jobs-1): never over another job's live hand-over (vanilla keeps one objective of a type).
+            if (Executor.Trips.RefuseUntracked(manager, objective, GearKind.Arm, $"代領{weapon.Name}", ArmPriority(arm))) { return null; }
             manager.AddObjective(objective);
             var handover = new Handover
             {

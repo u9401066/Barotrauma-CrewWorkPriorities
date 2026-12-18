@@ -58,6 +58,7 @@ namespace CrewWorkPriorities
             job.Board = new BoardJob
             {
                 Offer = BoardJobs.ChoreOffer(item.ID, OverhaulSource, $"整修：{item.Name}", "Upkeep", Settings.OverhaulPriority, WorkClass.Upkeep, item.CurrentHull),
+                ClaimWhenLegacy = true,
                 Appraise = (bot, offer) => OverhaulAppraise(bot, state),
                 ActFor = bot => OverhaulActFor(bot, state),
                 Wanted = () => state.Bot != null || (Settings.Enabled && Settings.Overhaul > 0f && overhaulPaused == null && (!BoardJobs.Wave2 || overhaulDue.Contains(state))),

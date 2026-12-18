@@ -1,6 +1,6 @@
 # Progress
 
-> 中文摘要：CWP 的進度表：已完成的版本（每版一行）、正在做的 2.22.7、接下來的 2.22.8–2.22.10。
+> 中文摘要：CWP 的進度表：已完成的版本（每版一行）、2.22.7（已做好並審查，等發布）、接下來的 2.22.8–2.22.10。
 
 Updated on every important operation, first of all the Memory Bank files (order: progress > activeContext > decisionLog).
 The full notes per version are in [CHANGELOG](../CHANGELOG.md); the plan is in [ROADMAP](../ROADMAP.md).
@@ -107,18 +107,29 @@ shipped; the owner tests in play.
     `Executor.Trips`; switches `<StockFixes ledger persist advisebuy storage triphours keeptrips>`,
     `<BoardFixes jobswave2>`, `<IncidentFixes salvagewrecks>` with labels and the legacy line; new ratchet **R34**
     (logistics owner picks, 18; the spec's "R33" was taken by 2.22.6). No behaviour change.
-  - [ ] Packages K1-K4 (merge order K2, K1, K4, K3), then the settle commit.
-- [ ] **Governance adoption** (branch `docs/governance`): CONSTITUTION, bylaws, this Memory Bank, ROADMAP, two diagrams
-  per key doc, Conventional Commits, hook-first verification. Merged into `dev-2.22` before the 2.22.7 release gate (G1).
+  - [x] Packages merged into `dev-2.22` (2026-12-18, order K2 72ed850, K1 42c5a92, K4 92cc467, K3 654dddc) and the seam
+    fix 237219e; R34 18 → 0, R26 1 → 0, `ItemIndex` deleted.
+  - [x] Review round (2026-12-18): 72 verified findings; fixed or recorded in the settle commit
+    `fix(2.22.7): review fixes, version and docs` (version 2.22.7, CHANGELOG, REFERENCES R80-R99, docs, NOTES files
+    removed). Static checks only (the pre-commit hook's selected checks); never run in game.
+  - [x] Outside rescue: **stays off** (G12): this review found rescue-1 (important), fixed with rescue-2/3; 2.22.8
+    decides again.
+  - [ ] Release gate `sh .githooks/pre-commit --range v2.22.6..HEAD` on a clean tree, tag `v2.22.7`, GitHub Release.
+- [x] **Governance adoption** (dfe0b71, on `dev-2.22` since 2.22.6): CONSTITUTION, bylaws, this Memory Bank, ROADMAP,
+  two diagrams per key doc, Conventional Commits, hook-first verification (G1).
 
 ## Next
 
 - [ ] **2.22.8** FireTeam (fire incident publishes offers, vanilla extinguishes), DoorJob (one kind and one writer for
   doors), the reactor's single owner, the starved-load response (an engineer for a broken link or an open relay).
+  From 2.22.7: `outsideretry` decided again (G12), W4 free tests, W5 failure-memory causes, I6 at sea, the Announce
+  dead letter, the salvage return-only haul and tank swap.
 - [ ] **2.22.9** Remove the old paths and the restore switches (D1): `cwp_board legacy`, `WorkBoard.Guard` fallbacks,
-  `legacyFree`, every Restore switch; feature switches stay and "off" means vanilla.
+  `legacyFree`, every Restore switch; feature switches stay and "off" means vanilla. From 2.22.7: the wave-2 private
+  trip tables (D-7.2).
 - [ ] **2.22.10** Consolidation: cross-version invariants, duplicate and dead code, docs and localisation consistency,
-  CHANGELOG roll-up, README, Workshop description and changenote refresh.
+  CHANGELOG roll-up, README, Workshop description and changenote refresh. From 2.22.7: the ledger recount without
+  LINQ, the departure machine (B7, D-7.18).
 - [ ] **2.23** Missions, sonar watch, rest rotation, the outpost away from home, economy advice, big-ship scheduler,
   localisation (see ROADMAP).
 

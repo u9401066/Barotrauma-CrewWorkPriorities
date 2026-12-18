@@ -4,6 +4,174 @@ All notable changes. Versions before 2.6.0 targeted Barotrauma 1.13; from 2.6.0 
 plugin. The in-game documentation (`priorities.xml`, Traditional Chinese) has the full notes per version.
 [繁體中文](CHANGELOG.zh-TW.md)
 
+## [2.22.7] - 2026-12-18
+
+Logistics wave 2. One stock ledger keeps one target table for the whole voyage, at sea and in port: diving suits, oxygen
+tanks, welding fuel, extinguishers, fuel rods, battery charge, turret rounds, medicine and storage room. A shortage
+becomes board work (move, refill, recycle, craft, salvage) or, when nothing aboard can close it, one "buy this" advice at
+the next store. The rates are learned per campaign in a host-side file. The remaining logistics chores (storage moves,
+sweeping, tidying, empties, refuel, recharge, upkeep, carry-back, fabricator clearing, lending, turret ammo, sidearms,
+quartermaster, combat gear, husk cure) are board jobs that one executor runs, and a CWP trip no longer silently replaces
+another job's trip. Wrecks and ruins the crew has been inside can be salvaged (off by default), and never from outposts,
+friendly or neutral property or a player's body. The Home & Harbor names left the home code (R26 = 0). D2 is still not
+met (no round of 2.22.2 or later has been played), so the old damage paths P1/P2 stay behind their switches. **Players
+are counted but never assigned. Your orders always win.**
+
+Every behaviour has its own switch (defaults below), and **`cwp_board legacy` still puts the whole round back to
+2.20.7** (the line names the 2.22.7 switches too).
+
+**Tested: static checks only, never run in game.** A contract step (C0), four packages built in parallel, an integration
+and one review round on the whole (see "Review fixes"). Checks were the pre-commit hook's selected checks per commit
+(XML, A4/A8 greps, lint with its ratchets, the settings keys and labels, the server build, the structure and binding
+checks, the patch check, the machine checker where Domain changed) and a range run over the version; the client build
+was run by hand. No full check-all run (the owner's rule: only after a game or LuaCs update), no build against the
+installed game, no HarmonyX check, no play. Patch counts are unchanged (89 on the server, 90 on the client).
+
+### What you notice
+- **One stock ledger, at sea and in port** (`<StockFixes ledger>`). Targets follow D5: diving suits = crew + 1, two oxygen
+  tanks per suit, two full welding fuel tanks, the extinguisher and fuel-rod minimums; in port the target is topped up by
+  the voyage ahead (this crew's rate × the usual trip length). A gap goes to the first remedy that is possible now: move a
+  loose unit to its shelf, refill or recycle an empty, craft (`<HomeFixes craft>` now covers crafting at sea too, calm
+  only, never eating a life-critical reserve, and only when the plan can actually be made), salvage, or advise buying. Battery charge and blood are reported only.
+  Medicine is counted; the medic keeps crafting it, and only what nothing aboard can make is advised.
+- **A purchase list** (`<StockFixes advisebuy>`). Docked at a location with a store (not our own station), once per stay,
+  30 s after docking, a bot says what is still short and, when the store's price is readable, the total:
+  "We're short of diving suit ×1, oxygen tank ×4. They sell them here (about 1200 mk), want to buy some?". CWP never buys
+  or sells. Storage room, battery charge, blood and turret rounds are never on the list.
+- **Consumption learned per campaign** (`<StockFixes persist>`). The host keeps `consumption.xml` and `trips.jsonl` in
+  `ModConfigs/CrewWorkPriorities/campaigns/<save>_<seed hash>/` (never in the save, never on a client). Rounds shorter
+  than 0.1 h at sea teach nothing. A file that cannot be read is never overwritten that round (the history is kept); the
+  write goes through a temporary file. `triphours` (default 1 h) is the assumed trip before there is a record; `keeptrips`
+  (200) caps the trip file.
+- **Storage room** (`<StockFixes storage>`). Each zone's free slots are counted every 30 s. Under 10 % free the zone is full
+  and stays full until 15 % is free again (no flapping line). At home, surplus moves to the outpost; items waiting for the
+  deconstructor go there; sellable surplus goes to a cabinet you name with **`cwp_storage sale <id>`** (`cwp_storage sale
+  off <id>` to undo). Only sellable items above the ledger's target (or loose salvage), not a player's, and never medicine,
+  weapons, ammunition or explosives are moved. When nothing aboard can make room, a bot says once per zone per hour "The
+  lockers in the cargo hold are full. Should we sell or scrap the extras?".
+- **Wave-2 chores on the work board** (`<BoardFixes jobswave2>`, applies next round). Who does storage moves, sweeping,
+  tidying, empties, refuel, recharge, upkeep (restock, round, overhaul), carry-back, fabricator clearing, lending, turret
+  ammo, the ammo keeper, sidearms, the quartermaster, combat gear and husk cures is decided by the board (at most 8 live
+  jobs per source). A failed chore backs off through the board's failure memory. Off: each feature picks its own bot as
+  in 2.22.6, and the bot is registered as busy as before.
+- **One executor.** A CWP trip that does not outrank a live CWP objective of the same type (vanilla keeps one objective per
+  type) is refused instead of silently replacing it. When the board takes a job away, the bot is not blamed: no morale
+  or confidence loss for an interruption.
+- **Wreck and ruin salvage** (`<IncidentFixes salvagewrecks>`, **off by default**, on in the 全自主 preset). Only a wreck or
+  ruin a crew member has stood in this round, whose core is dead and whose guardians are gone, with no hostile seen for
+  30 s, and only while our sub is still or docked to it. Never outpost, friendly or neutral property, never a player's or
+  crew body, never an item a player held in the last 60 s. A suited bot swims over, carries a heavy suit in both hands,
+  brings a bundle that fits its pockets and stows it at home; it needs half a tank to set out and turns home below 30 %.
+  A hostile stops the site at once (`salvage.stop`); a carrier stopped halfway still has what it carried put down aboard
+  and counted. Items that close a ledger gap (oxygen tanks, welding fuel, extinguishers) are worth taking too.
+- **The 2.22.2 enemy-vessel salvage now starts** (its trips were never registered and stayed below Idle).
+- **Lending:** a loan no busy crewmate answers within 30 s falls back to asking the player who carries one, as in 2.22.6.
+- **Outside rescue:** a rescue nobody could go out for gives up with "nobody can get out there", once while the same block
+  lasts; a guard knocked down near the patient now holds that patient's run even with other cover out; a rescuer
+  vanilla's combat reaction took off the job counts as stopped by the hostile. **`<CareFixes outsideretry>` stays off by
+  default** (see Known issues).
+- **Medical carry-ins:** triage signs, surgery's bleeding test and the blood bank read the adapters' affliction aliases;
+  surgery, table prep and vitals run under any body mod that declares the capability (no change under Neurotrauma).
+
+### Switches (defaults; false = 2.22.6)
+- `<StockFixes ledger="true" persist="true" advisebuy="true" storage="true" triphours="1" keeptrips="200">`.
+  `advisebuy` needs `ledger`; `persist` changes take effect next round.
+- `<BoardFixes jobswave2="true">` (next round).
+- `<IncidentFixes salvagewrecks="false">` (with `salvagehands`, `salvagetime`, `salvageminprice` of 2.22.2).
+- `<HomeFixes craft>` keeps its default and now also governs the ledger's crafts at sea (D-7.4).
+- `<CareFixes outsideretry="false">` unchanged.
+- `cwp_board legacy` turns all of them off (and `persist` too: a legacy round never changes the rates).
+
+### What to watch in F3
+- `[CWP 庫存]` a gap and its remedy or why nothing is possible; `[CWP 採購]` the purchase list (once per stay);
+  `[CWP 收納] <zone>（<place>）滿了（剩 n%）→ …` and `… 有空位了` on change only, plus a 10-minute digest;
+  `[CWP 拾回]` site, bundle, stop and back lines; `[CWP 執行器]` a refused trip.
+- Round lines: 庫存 (`缺口 N（工作 a、建議購買 b、沒辦法 c）｜本趟用掉…｜補回…`), 雜務 (`工作 N（…）｜結束…；被同類取代 0`),
+  收納 (`…滿了的區 f、待售 p；[CWP 收納] 行數 L`), 拾回 (`地點 n…帶回 k 件…；因敵人中止 h；預算用完 t`); the cwp_board
+  overview prints the executor's refusals, silent replacements and placing failures.
+- RESULT adds `stock_gaps stock_jobs stock_advise stock_none stock_rows_known persist_ok stock_turret_rows chores_jobs
+  chores_capped exec_refused exec_replaced exec_placefail storage_full storage_lines salvage_sites salvage_items
+  salvage_aborts`.
+- `cwp_board check`: 物流 (a)-(e), 執行器 (a)-(c), 雜務 (a)-(b), 拾回 (a)-(d); each prints only when something is wrong.
+  `exec_replaced` and 執行器 (b) must be 0.
+
+### Known issues and approximations
+- Approximations (APPROX in code, listed in ARCHITECTURE): **A-7.1** used units per round and the α 0.3 smoothing;
+  **A-7.2** reorder point and port top-up from the rate and the trip length; **A-7.3** our own stock is known; **A-7.4**
+  default rates; **A-7.5** a converted chore's points are its old band; **A-7.6** a site is known once the crew stood in
+  it; **A-7.7** a ruin is dead with no known guardian; **A-7.8** a bundle by `HowManyCanBePut`, weight ignored, a heavy suit
+  in hands; **A-7.9** battery target 50 %; **A-7.10** a zone is full under 10 % free slots (15 % to be free again);
+  **A-7.11** a player's body is one a client controlled this round; **A-7.12** the store offer is the cheapest store with
+  stock; **A-7.13** reserve lives per missing unit; review: **A-7.14** a gap's lives are spent once per offer round
+  (matching items share the row's missing units); **A-7.15** the sale pile takes one surplus, sellable item at a time,
+  never medicine, weapons, ammunition or explosives; **A-7.16** "the medic can make it" is a known recipe
+  with its materials aboard; **A-7.17** the salvage tank floor (50 % to leave, 30 % to turn home).
+- **`<CareFixes outsideretry>` stays off by default (decision G12).** The 2.22.7 review found one more important case (a
+  guard knocked down beside the patient did not hold that patient's run) and two minor ones; all three are fixed, but no
+  clean review round has followed. 2.22.8 decides again.
+- Not done this version, recorded in the roadmap:
+  - each wave-2 feature's private trip table stays beside the board lease (D-7.2 asked to delete them; about 1,200 lines,
+    2.22.9);
+  - most per-item back-offs (refuel's bad spares, turret ammo retries, sidearm marks, empties' scrap holds, upkeep skips)
+    keep their own dictionaries instead of `FailMemory` causes (W5, 2.22.8);
+  - the armory hand-out and the husk dose still use the legacy free test (W4, 2.22.8);
+  - the I6 monitor in RESULT reads docked rows only; at sea the gaps are watched by 物流 (b) (2.22.8);
+  - the ledger's 5 s recount still uses the 2.22.6 count with LINQ (not a per-second path; 2.22.10);
+  - an Announce row prints an F3 line instead of posting a board dead letter (I1 lists it only on the console; 2.22.8);
+  - a salvage carrier stopped by a hostile is not sent back to finish the stow; what it held is put down in a dry room of
+    ours and counted (2.22.8: a return-only haul); a low tank is not swapped before leaving, the bot is just not sent.
+- Not seen in game yet: the ledger's remedies at sea, the purchase list at a real store, the D8 files over a campaign,
+  the sale pile, the wave-2 caps with 15 bots, wreck and ruin salvage with monsters about.
+- Deviations from the spec, kept on purpose:
+  - storage rows end with Announce, not Advise (room cannot be bought);
+  - the D8 key uses the save path before the load path (the load path can name a backup save);
+  - the ledger's moves carry one unit each (the spec allows 2);
+  - the salvage hostile scan is the server's truth, stricter than A29 (an unseen monster also stops a site);
+  - combat gear jobs sit in the Rest layer at their old priority band (the spec said Ship in Alert);
+  - the Home & Harbor facts are declared even in a legacy round (2.22.6 recognised the same pens, machines and pests).
+
+### For developers
+- New: `Logistics/Stock` (`StockLedger` and its partials, `PurchaseList`, `ConsumptionFile`, `TripLedger`),
+  `StockTargets.Sea`, `Storage.Room`/`Storage.Board` (rows, sale pile), `BoardJobs` wave 2 (`Legacy`, `Chores`, `SelfCheck`,
+  `LegacyClaim`), `Executor.Trips` with `TripGuard` (Work/Scheduling/Managed moved into Board/Execution), `AIObjectiveSwap`
+  (replaces `AIObjectiveSwapCharge`), `SalvageSites`, `WreckSalvage.Bundles/Sites/Aftercare`, `Haul.ForSalvage`,
+  `HomeFacts` and the Home & Harbor adapter, `Compat.StoreOffer`, `Triage.Aliases`.
+- Deleted: `Work/Loadout/ItemIndex.cs`, the `Managed*` types (renamed), `ItemScan.CopyInto`.
+- New delegates (App/Wiring): `Executor.Trips.Forget`, `Executor.Trips.DamageActive`, `BoardJobs.LegacyClaim`.
+- Ratchets (lowered only): R20 126, R22 397, R23 9, R26 0, R29 169, R34 0 (new: untagged logistics owner picks).
+- `inspect.ps1 compare`, server build: C0 → K2 535, K2 → K1 353, K1 → K4 420, K4 → K3 233 differences.
+- REFERENCES R80-R99 (R78 extended).
+- Commit history notes (not rewritten): the four package commits and C0 have subjects over 72 characters, the package
+  commits have no Checked/Not checked block, and C0 is typed `refactor` although it adds switches and labels.
+
+### Review fixes (same switches; one new line id set, no new switch)
+- Stock ledger: the sale-pile remedy names a surplus item (ledger-1, spec-2, experience-2); storage, battery, blood and
+  turret rows never reach the purchase list and storage ends at Announce (ledger-2, experience-1); materials are counted
+  by their own prefab only (ledger-3); a kept, player-placed or queued empty is not counted as spent (ledger-4); one read
+  error never lets the save overwrite the history, writes are atomic (ledger-6); a gap's lives are spent once per offer
+  round (ledger-7, A-7.14); welding fuel counts at 50 % and extinguishers above the recycle line (ledger-8); medicine the
+  medic can make is not advised (ledger-9, experience-7); docked crafts need the plan to be possible (ledger-10); a craft
+  started since the last count is subtracted (ledger-11); the station's share is measured against the ledger's top-up
+  (ledger-13); material targets have Move, Craft and Advise (ledger-14).
+- Jobs: every trip add checks the refusal and the actuator never re-adds a refused objective (jobs-1); an interruption
+  by the board is not the bot giving up (jobs-2); the legacy path registers the busy bot again (jobs-3, experience-4); a
+  ledger move skips an item a sweep is going for and the other way round (jobs-4); an admitted job no bot takes for 30 s rests
+  60 s so later items get the slot, and `Capped` counts distinct keys (jobs-5); a swap never takes a unit a player just put down (jobs-6); the full
+  tidy's want survives the light scan (jobs-7); combat gear jobs are built once per record (jobs-8); the legacy adapter
+  has no back-off gate (jobs-12); the silent-replace count sees a dropped table trip (jobs-10); no per-appraisal closure
+  in lending and no per-second box in the sale search (jobs-14).
+- Salvage: a tank floor before leaving and a turn-home line (salvage-1, A-7.17); the swim is appraised suited
+  (salvage-2); ledger-gap items are eligible (salvage-3); a heavy suit fits the hands (salvage-4); an item a player touched
+  leaves the queue (salvage-5); the ownership self-check ignores items players picked up or lying in water (salvage-6); a
+  stopped carrier's load is put down and counted (salvage-7); role words and site names are localised (salvage-8); no
+  site scan with no free hands (salvage-9).
+- Outside rescue: a guard downed near the patient holds the run (rescue-1); combat preemption records the spot (rescue-2);
+  a stint with no grant gives up as "nobody" once (rescue-3).
+- Lines and console: purchase list in the players' language (experience-3); `storage.full` and `stock.refill` are spoken
+  (experience-8, spec-3); storage full/free hysteresis (experience-9); the lending fallback (experience-10); short hops do
+  not shorten the trip length (experience-11); the placing-failure check scales to the round's length and prints "—"
+  before a first round (experience-12); the 全自主 preset's text names wreck salvage (experience-6).
+
 ## [2.22.6] - 2026-12-18
 
 Medical care on the work board. Every casualty has one care plan: what comes next, who goes, and, when nobody comes,

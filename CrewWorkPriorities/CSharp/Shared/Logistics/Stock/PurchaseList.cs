@@ -1,11 +1,10 @@
 // 2.22.7 K1 (SPEC-2.22.7 §3.4, design C2, §4.3; contract C0). Advice only: CWP never calls CargoManager.PurchaseItems and never
-// sells (Ref R-7.11). The store's price and stock come from Compat.StoreOffer (Location.Stores, StoreInfo.Stock,
+// sells (Ref R85). The store's price and stock come from Compat.StoreOffer (Location.Stores, StoreInfo.Stock,
 // GetAdjustedItemBuyPrice; Location.cs @ 0d8280eb13). Docked at a location with stores that is not our own station, the list
 // is said once per stay: one "[CWP 採購]" key line and the bot line stock.advise / stock.advise.noprice (chatter, calm only:
 // D7; the first crew bot with a radio, Speech.Anyone).
 using Barotrauma;
 using System.Collections.Generic;
-using System.Text;
 
 namespace CrewWorkPriorities
 {
@@ -60,12 +59,23 @@ namespace CrewWorkPriorities
         {
             if (!On) { return ""; }
             var row = StockLedger.Of(id);
-            if (row == null || row.Missing <= 0 || row.First != RemedyKind.Advise) { return ""; }
+            if (!Listed(row)) { return ""; }
             string text = $"{row.Label} ×{row.Missing}";
             var prefab = PrefabOf(row);
             if (!AtStore || prefab == null) { return text; }
             return Compat.StoreOffer(prefab, out int price, out int available) ? $"{text}（{price} 馬克，商店有 {available}）" : $"{text}（價格讀不到）";
         }
+
+        /// <summary>
+        /// The row is on the list: missing units, nothing aboard can close them (Advise first), and something a store sells
+        /// (2.22.7 review ledger-2: never free cabinet room, the battery's charge, blood or a turret's loose rounds).
+        /// </summary>
+        private static bool Listed(StockLedger.Row row) =>
+            row != null && row.Missing > 0 && row.First == RemedyKind.Advise &&
+            row.Id.Kind is not (StockKind.Storage or StockKind.Battery or StockKind.Blood or StockKind.TurretAmmo);
+
+        /// <summary>A row's name in the players' language: the item's own name when one is known, else the ledger's label.</summary>
+        private static string NameOf(StockLedger.Row row) => PrefabOf(row)?.Name.Value is string name && name.Length > 0 ? name : row.Label;
 
         /// <summary>What would be bought for a row: the target's crafted item (its MakeId), a medicine's own item; null: none known.</summary>
         private static ItemPrefab PrefabOf(StockLedger.Row row)
@@ -98,12 +108,14 @@ namespace CrewWorkPriorities
         /// <summary>The stay's bot line: up to 3 items "[item] ×[n]" and the total price of those with one.</summary>
         private static void Say()
         {
-            var items = new StringBuilder();
+            string items = "";
             int total = 0, shown = 0;
             foreach (var row in StockLedger.All)
             {
-                if (shown >= SpokenItems || row.Missing <= 0 || row.First != RemedyKind.Advise) { continue; }
-                items.Append(shown > 0 ? "、" : "").Append(row.Label).Append(" ×").Append(row.Missing);
+                if (shown >= SpokenItems || !Listed(row)) { continue; }
+                // 2.22.7 review (experience-3): the item's own name, joined the language's way (list.join).
+                string piece = $"{NameOf(row)} ×{row.Missing}";
+                items = shown == 0 ? piece : global::CrewWorkPriorities.Lines.Get("list.join", "[a]、[b]", ("a", items), ("b", piece));
                 shown++;
                 var prefab = PrefabOf(row);
                 if (prefab != null && Compat.StoreOffer(prefab, out int price, out _)) { total += price * row.Missing; }
@@ -111,9 +123,10 @@ namespace CrewWorkPriorities
             if (shown == 0) { return; }
             var speaker = Speech.Anyone();
             if (speaker == null) { return; }
+            // Said only at a store (Step): no price read is "look here", never "at the next port" (experience-1).
             string text = total > 0
-                ? global::CrewWorkPriorities.Lines.Get("stock.advise", "船上缺[items]，這裡買得到（約 [price] 馬克），要買嗎？", ("items", items.ToString()), ("price", total.ToString()))
-                : global::CrewWorkPriorities.Lines.Get("stock.advise.noprice", "船上缺[items]，下次靠港記得補。", ("items", items.ToString()));
+                ? global::CrewWorkPriorities.Lines.Get("stock.advise", "船上缺[items]，這裡買得到（約 [price] 馬克），要買嗎？", ("items", items), ("price", total.ToString()))
+                : global::CrewWorkPriorities.Lines.Get("stock.advise.noprice", "船上缺[items]，價格讀不到，看看這裡的商店有沒有。", ("items", items));
             Speech.Say(speaker, Talk.Chatter, Topic.Readiness, text, "cwpstockadvise", 600f, crew: true);
         }
 

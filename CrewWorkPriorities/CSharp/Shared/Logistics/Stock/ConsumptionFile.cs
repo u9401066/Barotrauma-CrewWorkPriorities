@@ -1,9 +1,9 @@
 // 2.22.7 K1 (SPEC-2.22.7 §3.5, design C3/D8, §4.3; contract C0). Host only (a client never reads or writes), never in the save:
 // ModConfigs/CrewWorkPriorities/campaigns/<save>_<seed hash>/consumption.xml. File IO only at the round start and end (App
 // calls Load and Save there), never in a tick; an error is one [CWP 庫存] Problem line and the default rates.
-// The folder's key: the save file's name (GameSession.DataPath, CampaignDataPath, ds 186217: SavePath, else LoadPath) and the
-// first 8 hex digits of an FNV-1a hash of the campaign map's seed (Map.Seed, ds 155510), so two campaigns on one save name
-// never share a history. Ref: Barotrauma v1.15.40.0 SaveUtil.DefaultSaveFolder (ds 186276), as BoardConsole.Dump uses it.
+// The folder's key: the save file's name (GameSession.DataPath, CampaignDataPath, SaveUtil.cs :18: SavePath, else LoadPath) and the
+// first 8 hex digits of an FNV-1a hash of the campaign map's seed (Map.Seed, Map.cs :74), so two campaigns on one save name
+// never share a history. Ref R91: Barotrauma v1.15.40.0 SaveUtil.DefaultSaveFolder (SaveUtil.cs :87), as BoardConsole.Dump uses it.
 using Barotrauma;
 using System;
 using System.Collections.Generic;
@@ -25,8 +25,11 @@ namespace CrewWorkPriorities
 
         /// <summary>The smoothing of a rate per trip (A-7.1).</summary>
         private const float Alpha = 0.3f;
-        /// <summary>A round shorter than this at sea (hours) teaches no rate (a port-only round, a quick hop).</summary>
-        private const double MinHours = 0.1;
+        /// <summary>
+        /// A round shorter than this at sea (hours) teaches no rate and is no trip (a port-only round, a quick hop; 2.22.7 review
+        /// experience-11: TripLedger uses the same line, so a quick hop never shortens the trip length either).
+        /// </summary>
+        internal const double MinHours = 0.1;
         /// <summary>The trip length is the mean of this many last trips.</summary>
         private const int TripsKept = 10;
         /// <summary>The file's name.</summary>
@@ -56,6 +59,12 @@ namespace CrewWorkPriorities
 
         /// <summary>The last load and save went well (or there was nothing to read): the RESULT field persist_ok.</summary>
         internal static bool Ok { get; private set; } = true;
+
+        /// <summary>
+        /// 2.22.7 review (ledger-6): consumption.xml was there but could not be read this round: the round end does not write it
+        /// (it would replace the campaign's whole history with this round's), it waits for a round that reads it.
+        /// </summary>
+        private static bool loadFailed;
 
         /// <summary>
         /// The campaign's folder (null: no campaign, or no save path): campaigns/&lt;save name&gt;_&lt;seed hash&gt; under
@@ -106,6 +115,7 @@ namespace CrewWorkPriorities
             entries.Clear();
             trips.Clear();
             Ok = true;
+            loadFailed = false;
             if (!On || !Config.IsAuthority) { return; }
             string folder = Folder();
             if (folder == null) { return; }
@@ -113,15 +123,22 @@ namespace CrewWorkPriorities
             string path = Path.Combine(folder, FileName);
             try
             {
-                if (File.Exists(path)) { Read(XDocument.Load(path).Root); }
-                ReadTrips(Path.Combine(folder, TripLedger.FileName));
-            }
-            catch (Exception e)
-            {
-                Ok = false;
-                entries.Clear();
-                trips.Clear();
-                Log.Problem(LogArea.Logistics, $"[CWP 庫存] 讀不到消耗紀錄（campaigns/{Path.GetFileName(folder)}/{FileName}）：用預設用量（{e.Message}）");
+                try { if (File.Exists(path)) { Read(XDocument.Load(path).Root); } }
+                catch (Exception e)
+                {
+                    Ok = false;
+                    loadFailed = true;
+                    entries.Clear();
+                    Log.Problem(LogArea.Logistics, $"[CWP 庫存] 讀不到消耗紀錄（campaigns/{Path.GetFileName(folder)}/{FileName}）：用預設用量，這回合結束不覆寫它（{e.Message}）");
+                }
+                // The trips are their own file: an error there loses only the trip length (the rates stay).
+                try { ReadTrips(Path.Combine(folder, TripLedger.FileName)); }
+                catch (Exception e)
+                {
+                    Ok = false;
+                    trips.Clear();
+                    Log.Problem(LogArea.Logistics, $"[CWP 庫存] 讀不到航程紀錄（campaigns/{Path.GetFileName(folder)}/{TripLedger.FileName}）：用預設航程（{e.Message}）");
+                }
             }
             finally { Perf.End(perf, started); }
         }
@@ -161,14 +178,14 @@ namespace CrewWorkPriorities
                 if (at < 0) { continue; }
                 int from = at + 8, to = from;
                 while (to < line.Length && (char.IsDigit(line[to]) || line[to] == '.' || line[to] == '-' || line[to] == 'E' || line[to] == 'e' || line[to] == '+')) { to++; }
-                if (double.TryParse(line.Substring(from, to - from), NumberStyles.Float, CultureInfo.InvariantCulture, out double h) && h > 0) { NoteTrip(h); }
+                if (double.TryParse(line.Substring(from, to - from), NumberStyles.Float, CultureInfo.InvariantCulture, out double h)) { NoteTrip(h); }
             }
         }
 
         /// <summary>A trip's hours joins the last ones (TripLedger, after it wrote its line).</summary>
         internal static void NoteTrip(double hours)
         {
-            if (hours <= 0 || double.IsNaN(hours)) { return; }
+            if (double.IsNaN(hours) || hours < MinHours) { return; }
             trips.Add(hours);
             if (trips.Count > TripsKept) { trips.RemoveAt(0); }
         }
@@ -184,6 +201,12 @@ namespace CrewWorkPriorities
             if (hours < MinHours) { return; }
             string folder = Folder();
             if (folder == null) { return; }
+            if (loadFailed)
+            {
+                Ok = false;
+                Log.Problem(LogArea.Logistics, $"[CWP 庫存] 消耗紀錄這回合開頭讀不到，沒有覆寫（campaigns/{Path.GetFileName(folder)}/{FileName}）：這回合的用量沒記到");
+                return;
+            }
             long started = Perf.Begin();
             string path = Path.Combine(folder, FileName);
             try
@@ -200,7 +223,7 @@ namespace CrewWorkPriorities
                     e.Rate = StockMath.Smoothed(e.Rate, (float)(used / hours), Alpha);
                 }
                 Directory.CreateDirectory(folder);
-                File.WriteAllText(path, Write().ToString(), new UTF8Encoding(false));
+                WriteWhole(path, Write().ToString());
                 Ok = true;
             }
             catch (Exception e)
@@ -209,6 +232,18 @@ namespace CrewWorkPriorities
                 Log.Problem(LogArea.Logistics, $"[CWP 庫存] 寫不出消耗紀錄（campaigns/{Path.GetFileName(folder)}/{FileName}）：這回合的用量沒記到（{e.Message}）");
             }
             finally { Perf.End(perf, started); }
+        }
+
+        /// <summary>
+        /// 2.22.7 review (ledger-6): writes a whole file so a crash never leaves half of it: the text goes to "&lt;file&gt;.tmp" first,
+        /// then replaces the file (File.Replace; a new file: File.Move).
+        /// </summary>
+        internal static void WriteWhole(string path, string text)
+        {
+            string tmp = path + ".tmp";
+            File.WriteAllText(tmp, text, new UTF8Encoding(false));
+            if (File.Exists(path)) { File.Replace(tmp, path, null); }
+            else { File.Move(tmp, path); }
         }
 
         /// <summary>The file's document (sorted by key, invariant numbers).</summary>

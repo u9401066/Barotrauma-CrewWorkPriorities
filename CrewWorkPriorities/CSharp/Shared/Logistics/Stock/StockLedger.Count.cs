@@ -86,6 +86,7 @@ namespace CrewWorkPriorities
                 counted.Add(r);
                 FillTarget(RowFor(IdOf(r.Target)), r, port, trip, now);
             }
+            StockTargets.GiveAgain(counted);
             if (Cadence.Due(ref nextSlow, now, SlowEvery)) { CountSlow(port, trip, now); }
             CountBattery(now);
             CountTurrets(port, trip, now);
@@ -120,6 +121,12 @@ namespace CrewWorkPriorities
         private static void FillTarget(Row row, StockTargets.Row r, bool port, float trip, double now)
         {
             var t = r.Target;
+            // 2.22.7 review (ledger-10): the last count's plan (the docked PlanAll runs after this count's choice): a plan made
+            // that found no batch keeps a docked craft from counting as possible; no plan yet keeps 2.22.6's "home plans it".
+            var last = row.Count;
+            row.PlanKnown = last?.Plan != null && last.Target.Key == t.Key;
+            row.PlanCraftable = row.PlanKnown && last.Plan.Ok && (last.Gap.Craftable > 0 || last.Making > 0);
+            row.StartedSinceCount = 0;
             row.Count = r;
             row.Side = t.Side;
             row.Label = t.Label.Length > 0 ? t.Label : t.Kind.ToString();

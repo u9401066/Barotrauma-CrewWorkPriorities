@@ -34,6 +34,12 @@ namespace CrewWorkPriorities
         /// <summary>&lt;BoardFixes jobswave2&gt; as read at round start (null: not read yet this round).</summary>
         private static bool? wave2Switch;
 
+        /// <summary>
+        /// 2.22.7 review (jobs-3): the errand claim of a legacy run (App/Wiring sets it to RosterSweep.Claim, a layer above): the
+        /// bot, the job, the run's objective, what its lapse does (the run stopped). Null: no claim (the 2.22.7 merge's behaviour).
+        /// </summary>
+        internal static Action<Character, BoardJob, AIObjective, Action> LegacyClaim;
+
         /// <summary>Legacy picks this round that started a run (self-check 雜務 (a): 0 with jobswave2 on).</summary>
         internal static int LegacyRuns { get; private set; }
 
@@ -49,8 +55,8 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The old pick for <paramref name="job"/>: <paramref name="pick"/> names the bot (null: nobody now); the adapter runs the
         /// job's actuation for it un-leased (Actuator.Run, the job's group and label) and reports its end through
-        /// <see cref="BoardJob.Closed"/>. True: a run started. False: nothing ran (no bot, the bot is kept off the job by the
-        /// failure memory, the job's key already runs, or the actuation gave nothing).
+        /// <see cref="BoardJob.Closed"/>. True: a run started. False: nothing ran (no bot, the job's key already runs, or the
+        /// actuation gave nothing).
         /// </summary>
         public static bool Legacy(BoardJob job, Func<Character> pick)
         {
@@ -58,7 +64,9 @@ namespace CrewWorkPriorities
             var bot = pick();
             if (bot == null || bot.IsPlayer || bot.Removed || bot.IsDead) { return false; }
             var key = job.Offer.Key;
-            if (Busy(key) || FailMemory.IsHeld(bot, key, Timing.TotalTime)) { return false; }
+            // 2.22.7 review (jobs-12): no failure-memory hold here: the old picks retried on their own next scan in 2.22.6 (the
+            // switch off is 2.22.6); the memory still notes the ends (SweepLegacy) for the board's own grants.
+            if (Busy(key)) { return false; }
             if (job.Wanted != null && !job.Wanted()) { return false; }
             var act = job.ActFor(bot);
             if (act == null) { return false; }
@@ -66,6 +74,9 @@ namespace CrewWorkPriorities
             if (objective == null) { return false; }
             legacyRuns.Add(new LegacyRun { Job = job, Bot = bot, Objective = objective });
             LegacyRuns++;
+            // 2.22.7 review (jobs-3): the 2.22.6 errand claim for the owners that had one (the roster sees the bot busy; a lapse
+            // for the class's limit stops the run, as the old lapse closed it). // R34 legacy jobswave2
+            if (job.ClaimWhenLegacy && LegacyClaim != null) { LegacyClaim(bot, job, objective, () => Actuator.Cancel(objective, stopHands: true, "差事逾時")); }
             NoteGranted(job, bot);
             return true;
         }

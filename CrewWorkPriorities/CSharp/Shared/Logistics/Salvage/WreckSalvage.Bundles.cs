@@ -1,9 +1,9 @@
 // 2.22.7 (K3, SPEC-2.22.7 §3.9 "Items", "Jobs", S2, S4; A-7.8, A-7.11): what a wreck or ruin may give (the 2.22.2 item rules
 // plus ownership, players' bodies and touches, the site's own machines) and the bundle one salvager takes in one trip.
-// Ref R-7.5: Item.cs Illegitimate / SpawnedInNonPlayerOutpostOrSubmarine / IsSalvageMissionItem (v1.15.40.0, 0d8280eb13); a
+// Ref R81: Item.cs Illegitimate / SpawnedInNonPlayerOutpostOrSubmarine / IsSalvageMissionItem (v1.15.40.0, 0d8280eb13); a
 // wreck's or ruin's items are normally not marked (Submarine.cs marks them only for an outpost), the check stays a guard.
-// Ref R-7.9: Inventory.cs HowManyCanBePut(ItemPrefab, int slot, float? condition) and ItemPrefab.GetMaxStackSize(Inventory)
-// (ds_all.cs 41287, 140190 @ 1.15.40.0): the room a bot's pockets have for a bundle. Idea only.
+// Ref R83: Inventory.cs HowManyCanBePut(ItemPrefab, int slot, float? condition) :585 and ItemPrefab.GetMaxStackSize(Inventory)
+// :1092 (official v1.15.40.0): the room a bot's pockets have for a bundle. Idea only.
 using Barotrauma;
 using Barotrauma.Items.Components;
 using System;
@@ -36,7 +36,9 @@ namespace CrewWorkPriorities
             // Ref R21: Submarine.GetItems(false) is vanilla's filter of the item list by Submarine (contained items included).
             foreach (var item in sub.GetItems(false))
             {
-                if (!EligibleAt(item, sub, now) || RoleOf(item) == ItemRole.None) { continue; }
+                // 2.22.7 review (salvage-3): an item with no 2.22.2 role still counts when it closes a ledger gap (S4: oxygen
+                // tanks, welding fuel, extinguishers); its tally word is 其他.
+                if (!EligibleAt(item, sub, now) || (RoleOf(item) == ItemRole.None && StockLedger.GapLives(item.Prefab) <= 0f)) { continue; }
                 into.Add(item);
                 valueOf[item] = SitePoints(item);
             }
@@ -69,11 +71,15 @@ namespace CrewWorkPriorities
         /// <summary>A site item's Rest points: 2.22.2's (price × shortage weight) plus the ledger gap it closes in lives (S4).</summary>
         private static float SitePoints(Item item) => Points(item) + StockLedger.GapLives(item.Prefab) * PointsPerLife;
 
-        /// <summary>The lives the items would prevent by closing ledger gaps (S4; the offer's Prevented).</summary>
+        /// <summary>
+        /// The lives the items would prevent by closing ledger gaps (S4; the offer's Prevented). 2.22.7 review (ledger-7): each
+        /// missing unit counts once in the bundle (StockLedger.SpendGapLives), never once per matching item.
+        /// </summary>
         private static float GapLives(List<Item> items)
         {
+            StockLedger.BeginSpend();
             float lives = 0f;
-            foreach (var item in items) { lives += StockLedger.GapLives(item.Prefab); }
+            foreach (var item in items) { lives += StockLedger.SpendGapLives(item.Prefab); }
             return lives;
         }
 
@@ -165,7 +171,7 @@ namespace CrewWorkPriorities
                 if (item == null || item.Removed) { continue; }
                 if (Haul.HandsOnly(item))
                 {
-                    if (hands || !Fits(bot, item)) { continue; }
+                    if (hands || !SiteFits(bot, item)) { continue; }
                     hands = true;
                     into.Add(item);
                     continue;

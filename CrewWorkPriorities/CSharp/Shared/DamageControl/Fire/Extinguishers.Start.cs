@@ -31,9 +31,10 @@ namespace CrewWorkPriorities
                 RemoveExistingPredicate = i => i == old,
                 StoreRemovedItems = true
             };
+            // 2.22.7 review (jobs-1): refused (another job's objective of the type kept): nothing starts, no job is recorded.
+            if (!Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Stow, $"滅火器 {spare.Name}", priority, Cond.Peace))) { return; }
             var started = new Job { Bot = bot, Objective = objective, Spare = spare, Bracket = bracket, From = spare.Container, Started = now, Lease = lease };
             job = started;
-            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Stow, $"滅火器 {spare.Name}", priority, Cond.Peace));
             if (lease == null)
             {
                 // R34 legacy jobswave2

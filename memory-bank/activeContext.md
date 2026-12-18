@@ -1,53 +1,44 @@
 # Active Context
 
-> 中文摘要：目前的焦點：2.22.7 在 `dev-2.22` 上開發；同時在 `docs/governance` 分支採用專案憲法、Memory Bank、ROADMAP 和「pre-commit 選測、不跑 CI」的驗證規則。
+> 中文摘要：目前的焦點：2.22.7 已在 `dev-2.22` 做好、合併、審查並修正（版本 2.22.7，只做了離線檢查）；出艙救援仍預設關（G12）；下一步是發布關卡，然後 2.22.8。
 
 ## Current focus
 
-1. **2.22.7** on `dev-2.22`, from `v2.22.6`: the stock ledger and D8 persistence, logistics jobs onto the board (wave 2)
-   with one executor, salvage of wrecks and ruins, Home & Harbor names out of the home code, and settling the
-   outside-rescue run machine (`outsideretry`, off since 2.22.6). The default is switched on only after a review round
-   with no important outside-rescue finding.
-2. **Governance** on branch `docs/governance` (from `v2.22.6`): CONSTITUTION, `.github/bylaws/`, this Memory Bank,
-   ROADMAP, two Mermaid diagrams per key doc, Conventional Commits, and the hook-first verification rule. It is merged
-   into `dev-2.22` before the 2.22.7 release gate (G1), so `.githooks/`, `lint_cwp.py --files` and
-   `inspect.ps1 -ServerOnly` exist there and 2.22.7 is the first release gated by the hook in range mode.
+1. **2.22.7 release** on `dev-2.22`: the stock ledger and D8 persistence, logistics jobs onto the board (wave 2) with
+   one executor, salvage of wrecks and ruins, Home & Harbor names out of the home code. The packages K2, K1, K4, K3 are
+   merged; the review round's findings are fixed or recorded in the settle commit `fix(2.22.7): review fixes, version
+   and docs`. Static checks only; never run in game.
+2. **Outside rescue stays off** (G12): `<CareFixes outsideretry>` remains false; 2.22.8 decides again after a clean
+   review round.
 
 ## Relevant files
 
-- `CHANGELOG.md` / `CHANGELOG.zh-TW.md`: what each version did, its switches, what was not tested, known issues.
-- `ROADMAP.md` / `ROADMAP.zh-TW.md`: 2.22.7 to 2.22.10 and 2.23.
-- `docs/design/2.22-DESIGN.zh-TW.md`: the 2.22 design, gap list (A/B/C ids) and decisions D1-D10, D-5.x, D-6.x.
-- `docs/ARCHITECTURE.md`: layers, the board, domains, machines, frame driver; one section per 2.22.x version.
-- `docs/TESTING.md`: offline checks, `cwp_board check`, the round report, live tests (exception only).
-- `tools/structure.txt`, `tools/lint_cwp.py`, `tools/ratchet.txt`: the tool-level rules.
-- `.githooks/pre-commit`: the selected checks; `--range <tag>..HEAD` is the release gate.
+- `CHANGELOG.md` / `CHANGELOG.zh-TW.md`: the 2.22.7 section (switches, F3 lines, known issues, approximations A-7.x).
+- `ROADMAP.md` / `ROADMAP.zh-TW.md`: what moved from 2.22.7 to 2.22.8, 2.22.9 and 2.22.10.
+- `docs/design/2.22-DESIGN.zh-TW.md`: the 2.22.7 row and decisions D-7.1 to D-7.25, G12.
+- `docs/ARCHITECTURE.md`: "Logistics wave 2 (2.22.7)", the delegate table, A-7.1 to A-7.17.
+- `docs/TESTING.md`: the 2.22.7 RESULT fields and the lines to look for in the first 2.22.7 rounds.
+- `docs/REFERENCES.md`: R80-R99 (2.22.7).
+- `CrewWorkPriorities/CSharp/Shared/Logistics/Stock`, `Logistics/Salvage`, `Board/Execution`, `Board/Jobs`.
 
 ## Open questions
 
 - [ ] Has a round of 2.22.2 or later been played with `damageboard` on? Its log decides whether P1/P2 go before 2.22.9.
-- [ ] Does the 2.22.7 outside-rescue review end with a round without an important finding? Only then `outsideretry="true"`.
+- [ ] Does a review round after the 2.22.7 fixes find no important outside-rescue issue? Only then `outsideretry="true"`.
+- [ ] The first 2.22.7 rounds: `exec_replaced` must be 0; the 物流, 執行器, 雜務 and 拾回 self-checks must stay silent.
 - [ ] The Steam changenote must stay under the Workshop limit (the full `workshop/changenote.txt` is far over it);
   planned with the 2.22.10 docs refresh.
 
 ## Branches
 
 - `dev-2.22`: the 2.22 line; 2.22.7 is built there and released from `release-2.22.7`.
-- `docs/governance`: this adoption (from `v2.22.6`); merged into `dev-2.22` before the 2.22.7 release gate.
 - `main`: released versions only; tags `vX` from `v2.22.6`.
 
 ## Next action
 
-- 2.22.7 C0 is on `dev-2.22` (contracts, switches, wiring; no behaviour change). The packages K1-K4 fill it in their
-  worktrees and merge in the order K2, K1, K4, K3; each merge lowers R34 (target 0) and re-runs `inspect.ps1 update`.
-
-- Governance: commit the adoption on `docs/governance` (Conventional Commit, `docs(governance): ...`), with the hook's
-  selected checks named in the report.
-- Merge `docs/governance` into `dev-2.22` (after the governance commit, before the 2.22.7 release gate); the merge
-  commit goes through the hook like any other.
-- 2.22.7: finish the review rounds (outside rescue against its decision table), commit `chore(2.22.7): ...`, then the
-  release gate `sh .githooks/pre-commit --range v2.22.6..HEAD` on a clean tree (failed=0 and skipped=0), tag `v2.22.7`,
-  GitHub Release, install when the game is closed.
+- 2.22.7 release gate: `sh .githooks/pre-commit --range v2.22.6..HEAD` on a clean tree (failed=0 and skipped=0), then
+  push, tag `v2.22.7`, GitHub Release, install when the game is closed. The owner plays and reports the round lines.
+- 2.22.8: FireTeam, DoorJob, the reactor's single owner, and the items moved from 2.22.7 (ROADMAP).
 
 ## Context
 

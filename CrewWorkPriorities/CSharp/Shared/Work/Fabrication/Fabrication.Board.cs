@@ -125,6 +125,7 @@ namespace CrewWorkPriorities
             c.Job = new BoardJob
             {
                 Offer = BoardJobs.ChoreOffer(fab.Item.ID, Source, $"清製造機：{fab.Item.Name}", "Fabrication", ClearPriority, WorkClass.Upkeep, fab.Item.CurrentHull),
+                ClaimWhenLegacy = true,
                 Appraise = (bot, offer) => Fits(bot, state)
                     ? BoardJobs.ChoreAppraisal(bot, state.Fab.Item.CurrentHull, Weights.Default.DefaultWork, WorkClass.Upkeep, state.Item?.ID ?? 0)
                     : Appraisal.Blocked("不在這裡或拿不了"),

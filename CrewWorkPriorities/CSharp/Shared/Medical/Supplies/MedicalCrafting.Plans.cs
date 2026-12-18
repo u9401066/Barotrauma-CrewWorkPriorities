@@ -301,6 +301,22 @@ namespace CrewWorkPriorities
             return PlanNow(item, prefab, now);
         }
 
+        /// <summary>
+        /// 2.22.7 review (ledger-9): the medic makes this medicine aboard as far as known now: making medicine on, a recipe, a
+        /// medic of ours alive aboard, and no lack logged at its last try (a lack is cleared when a batch starts). The stock
+        /// ledger then does not advise buying it. Approximate (A-7.16): a medicine never tried yet counts as makeable.
+        /// </summary>
+        internal static bool MakesAboard(Identifier item)
+        {
+            if (!MedicalKnowledge.Settings.Craft || !Config.Enabled || lacks.ContainsKey(item)) { return false; }
+            if (!ItemPrefab.Prefabs.TryGet(item, out var prefab) || prefab.FabricationRecipes.Count == 0) { return false; }
+            foreach (var c in Character.CharacterList)
+            {
+                if (c.IsMedic && !c.IsDead && Config.IsManagedBot(c) && HomeScope.IsHome(c.Submarine)) { return true; }
+            }
+            return false;
+        }
+
         /// <summary>The plans the report asked for, up to <see cref="PlanAsyncKeep"/> seconds old (text null: nothing to do).</summary>
         private static readonly Dictionary<Identifier, (string Text, double At)> planTexts = new Dictionary<Identifier, (string, double)>();
         /// <summary>The items the report asked for and no plan is fresh for.</summary>

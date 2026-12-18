@@ -169,8 +169,11 @@ LuaCs think（2.22.4，伺服器每一格呼叫一次）→ FrameDriver.Frame：
 辨識錯誤時，可以在 `priorities.xml` 用 `<Weapon>` 修正。
 
 **一次只跑一趟**：原版的每個 bot 只能有一個拿東西（`GetItem`）和一個放東西（`ContainItem`）的工作，新的會取代舊的。
-所以 CWP 安排的每一趟都經過 `Managed`。它知道這趟是為了什麼、有多重要，原因不存在時就會取消。這一趟怎麼結束的（完成、被打斷、被取代、
-被更急的事搶先、逾時）看 `Managed.EndOf`；要把一趟從 bot 身上拿掉用 `Managed.Drop`，不要直接移除，結束的原因才不用猜。
+所以 CWP 安排的每一趟都經過唯一執行器的行程表 `Executor.Trips`（Board/Execution；2.22.6 以前叫 Work/Scheduling 的 `Managed`）。它知道這趟是為了什麼、
+有多重要，原因不存在時就會取消。2.22.7 起（`<BoardFixes jobswave2>`），`Executor.Trips.Add` 會拒絕一趟「會丟掉另一個工作、一樣重要以上、還在跑的
+CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行器也不會把被拒的目標加回去。這一趟怎麼結束的（完成、被打斷、被取代、被更急的事搶先、
+逾時）看 `Executor.Trips.EndOf`；要把一趟從 bot 身上拿掉用 `Executor.Trips.Drop`，不要直接移除，結束的原因才不用猜。工作板收回或被更重要的
+工作蓋過而由執行器停下的目標，記成「被搶先」，不算 bot 自己放棄。
 
 **共用的主人（2.20.7）**：每個功能都會碰的東西各有一個主人，要問它，不要自己決定。bot 身上的東西：`CarryLedger`
 （交給 bot 的東西用 `Claim` 宣告、用完 `Release`；沒人要的由順手整理收回）。東西該回哪裡：`Storage.HomeFor`。空罐、用完的東西去哪：
@@ -322,7 +325,7 @@ LuaCs think（2.22.4，伺服器每一格呼叫一次）→ FrameDriver.Frame：
   Deliver 工作 → `AIObjectiveDeliver`（背包，不行就沒在跑的加工台輸入格，再不行放腳邊；放在背包以外的算玩家動過）。`!做` 交給
   `StockTargets.TryCraftFor`，做好時 `Fabrication.Made` 開一件送過去的要求。玩家端可選的 Lua 傳 `cwp.fabsel`（選中的配方），伺服器再核對；
   選的配方換了，自動送的就撤掉。
-- **庫存目標**（`Work/StockTargets`）：`<HomeStock>` 蓋在 `StockRules.Defaults` 上，每 5 秒從 `ItemIndex` 數一次；缺口照順序補：收好散落的、
+- **庫存目標**（`Work/StockTargets`）：`<HomeStock>` 蓋在 `StockRules.Defaults` 上，每 5 秒由庫存帳數一次（2.22.7；`ItemScan`，`ItemIndex` 已刪除）；缺口照順序補：收好散落的、
   從哨站拿它保留量以上的、再做（`CraftPlanner`、救命材料保留；配方做出來不算數的不做）。`DeconBins` 跑拆解箱的拆解工作；收納從不把拆解箱當成家。
 - **哨站**（`Logistics/Harbor`）：照機器和用量補備品、從船上搬多的（看 `StockTargets.Gaps`，船上留整備清單和目標量較大的那個）、收納、
   收拾空轉的過濾（`FloorSweep.Harbor.cs`）、出港放回、停靠摘要。
@@ -339,7 +342,7 @@ LuaCs think（2.22.4，伺服器每一格呼叫一次）→ FrameDriver.Frame：
   還要它時不撤（拾回撿起之後、換彈箱預留了箱子之後）。功能只聽到 `Granted` 和 `Ended`。
 - **成本模型**（`Domain/Scheduling/Value.cs`，純規則）：一格（bot，工作）值 `Gain = S·q·(P(τ) − P(τ+H))` 條命，減去去的人的風險 `R`、
   離開的崗位 `O`、用掉的庫存 `C` 和 `κ·τ`。`P` 是對著工作時鐘的線性成功率；「晚一點」從這件工作最快的人算起，所以已經在現場的人
-  不會比遠處的人便宜。每條命一樣重（玩家＝bot）。每一項都是估計，程式裡標 APPROX（`// APPROX:`），A1–A62：
+  不會比遠處的人便宜。每條命一樣重（玩家＝bot）。每一項都是估計，程式裡標 APPROX（`// APPROX:`），A1–A62 和 A-7.1–A-7.17：
   - A1 成功率斜坡 `P(τ)`：直線，加上餘裕；
   - A2 發布者沒說明的工作種類用的預設利害（`Stakes.Default`）；
   - A3 沉船分攤（下沉、壓壞）和裝置的命（依威脅的 `DeviceLives*`）；
@@ -440,7 +443,27 @@ LuaCs think（2.22.4，伺服器每一格呼叫一次）→ FrameDriver.Frame：
     帶回途中沒人抓著時和等待用同一個距離；救援者在救援中於敵人附近被迫停下（自己的威脅判斷、被打倒、或被原版、風險監看拿掉；交接、被更急的工作或命令叫走不算）都記下那個地方；安靜名單只有一個寫入點（`QuietEpisode`）：
     只有等不到掩護的放棄會寫入，其他結束方式、或病人已經不倒在船外，都會忘掉；安靜的後續救援出發後就是自己的一次救援，之後再等會說出來。
     整併複查：被打倒的救援者由救援下一秒就結算（它的 AI 停住，原本要等 2 秒以上，期間工作板會再派人進去），水中小隊掩護在外時仍被打倒的地方照樣擋住（停著的護衛不算掩護），
-    帶回的時限不算沒人抓著而等掩護的秒數。
+    帶回的時限不算沒人抓著而等掩護的秒數。2.22.7 審查：水中小隊的人在另一個病人旁（一個病人的等待距離內）被打倒，即使還有別的掩護在外面，
+  那個病人的救援也先等（`OutsideRescue.Hold` 的掩護被突破名單）；被原版戰鬥反應拉走的救援者算被那隻怪擋住（`OutsideRescue.FoughtOff`，Ref R99）。
+  - 2.22.7（物流第二波；SPEC-2.22.7 §13），編號 A-7.n：
+    A-7.1 每回合用量＝開始−結束＋做的＋充的＋拾回的＋從站點搬來的，每趟以 α 0.3 平滑（玩家自己做和買的看不到；`StockLedger.Usage`、`ConsumptionFile`）；
+    A-7.2 補貨點＝用量 × 前置時間＋基本量，港口目標＝max(基本量, 用量 × 航程小時＋額外)，預設航程 1 小時（`StockLedger.Count`）；
+    A-7.3 自己的庫存不必看到也算已知；
+    A-7.4 預設用量（氧氣 1/小時、焊料 0.5/小時、滅火器 0.2/小時、潛水衣 0；`Weights`），有 D8 紀錄後換掉；
+    A-7.5 改上工作板的雜務沿用舊的優先度區間（`Bands`）；
+    A-7.6 船員這回合站進去過才算知道的拾回地點（不探索）；
+    A-7.7 沒有已知活著的守衛、沒有守衛艙有人，就算死的遺跡（Ref R87）；
+    A-7.8 一趟的量＝`HowManyCanBePut` 讓搬的人空口袋放得下的，不算重量，最多一件重型潛水衣、用手抱（Ref R83）；
+    A-7.9 電池目標 50%（原 A33），2.22.8 前只回報；
+    A-7.10 空位不到 10% 算滿（2.22.7 審查：超過 15% 才算有空位，`Storage.FreeAgainShare`）；
+    A-7.11 玩家的遺體＝這回合有玩家操控過的角色；
+    A-7.12 商店價格取這個地點有貨的最便宜商店（Ref R84）；
+    A-7.13 每缺一件的保留人命值（潛水衣 0.05、氧氣 0.02、焊料 0.02、其他 0.005；`Weights`）；
+    A-7.14（審查）一個缺口的人命值每輪報價只花一次：相符的東西分這一列缺的件數，其餘只算物品價值（`StockLedger.Spend`）；
+    A-7.15（審查）待售櫃一次收滿區裡一件多的、能賣的東西（超過目標加餘量，或散落的拾回物），絕不收藥品、醫療器材、武器、彈藥、爆裂物
+    （`Storage.SaleCandidate`，Ref R97）；
+    A-7.16（審查）「醫官做得出來」＝知道配方而且材料在船上（`MedicalCrafting.MakesAboard`）；
+    A-7.17（審查）拾回的人身上潛水衣的氧氣至少半罐才出發，低於 30% 就回船（`Haul.SalvageAirLeave`／`SalvageAirTurn`，Ref R98）。
 - **風險上限**（`Risk.WithinCap`）：人命和船的工作最多 `min(20%, ½·可救的命)`，但不低於財產的 1%；財產和拾回 1%；已經沒救的不冒險。
   路上的風險連續 2 秒超過上限的 1.25 倍，執行器和 `Boarding.Watch` 就中止；`FailMemory` 讓那個 bot 30 秒內不再接這件事。
 - **分層精確求解**（`ClearingHouse.Layers`）：人命、船、其他，依序在上一層剩下的人裡各做一次匈牙利指派；任期和換手上限維持穩定，
@@ -604,6 +627,27 @@ LuaCs think（2.22.4，伺服器每一格呼叫一次）→ FrameDriver.Frame：
   血型相關的判斷問 `MedicalKnowledge.HasBloodTypes`（`NtBridge.Present || Capabilities.Has(BloodTypes)`，legacy 回合清掉轉接的事實時照樣有效）。
 - **下層呼叫上層**：沒有新增（工作板不點名功能；醫療的公告在 `App/BoardKinds.MedicalJobs` 接上）。
 
+## 物流第二波（2.22.7）
+
+- **庫存帳（`Logistics/Stock`，`<StockFixes ledger>`）**：整趟航程一張目標表，海上和港口都用。`StockLedger.Count`（每 5 秒，經 `StockTargets.CountRows`、
+  `ItemScan`）每種庫存一列（`StockId`：種類、範圍、細項）：現有、目標（D5 基本量；在港口再依用量 × 航程補足，A-7.2）、補貨點、缺幾件、每件的人命值
+  （A-7.13）。每種庫存只有一個寫入者（`ShipLedger.Want/TryWant`；庫存帳開著時焊料的量由它寫）。`Respond` 依那一列的順序選第一個現在做得到的補救
+  （搬、充、回收、拆解箱、待售櫃、做、拾回、建議購買、回報；`StockRules.Remedies`），每個缺口一個 `Need` 給負責的功能讀（`StockLedger.Needs(補救)`：
+  空罐讀充和回收、收納讀待售櫃、拾回經 `StockLedger.SpendGapLives` 讀價值）。庫存帳自己在海上的搬運和製作是工作板的工作（只在平靜時，Rest 層）。
+  讀它的：收尾、出港檢查、港口、HazardMap 的焊料保留量讀目標；採購清單（`PurchaseList`）在商店每次停靠列一次買得到的「建議購買」列；
+  `ConsumptionFile`／`TripLedger` 把 D8 紀錄留在房主電腦（讀不到的檔絕不覆寫，寫入先寫暫存檔）。
+- **只有一個執行器（`Board/Execution/Executor.Trips`）**：原本的 `Managed` 行程表；`<BoardFixes jobswave2>`（回合開始時讀）開著時，會丟掉另一個
+  一樣重要以上、還在跑的 CWP 目標的行程會被拒絕（`TripGuard`），每個呼叫都檢查 `Trips.Add`，`ChoreBoard.Bound` 和 `Actuator.Begin` 不會啟動被拒的目標，
+  執行器停下的行程記成被搶先（不算任務失敗）。每回合計數：拒絕、默默取代（必須是 0）、放置失敗。
+- **工作板第二波**：收納搬運（8）、掃地（35）、整理（36，指定）、空罐（27）、保養補貨／巡檢／大修（13／14／15）、物歸原主（12）、清製造機（7）、
+  借東西（37）、換燃料、充電（指定）、滅火器、砲彈、彈藥庫存、配槍（指定）、軍需、戰備（29，指定）、解藥都發工作板工作（每種最多 `Weights.MaxLivePerSource` 個、全部最多 `Wave2MaxLive` 個；
+  30 秒沒人接的休息 60 秒）。`jobswave2` 關掉時，舊的挑人經 `BoardJobs.Legacy`（沒有租約的執行器執行），2.22.6 有差事認領的那幾種照舊認領
+  （`BoardJobs.LegacyClaim`，接到 `RosterSweep.Claim`）。
+- **拾回地點（`Logistics/Salvage`，`<IncidentFixes salvagewrecks>`）**：`SalvageSites` 記下船員站進去過的沉船和遺跡，以及現在能不能拾回（核心已死、
+  沒有守衛、30 秒沒敵人、本船靜止或對接；有遲滯的判斷，不是狀態機，D-7.14）。`WreckSalvage.Bundles/Sites` 每個工作發一趟；乾路線單件用 StockMove，
+  其他用 `Haul.ForSalvage`（穿裝備、重型潛水衣用手抱、回家收好、氧氣低就回船）。`WreckSalvage.Aftercare` 把被叫回的人手上的東西放下並計數。
+- **母港事實**：`HomeFacts` 放 Home & Harbor 轉接（`Integrations/HomeAndHarbor`）宣告的機器類型和害蟲標籤；母港程式只問它，不寫模組的名稱（R26＝0）。
+
 ## 下層呼叫上層
 
 下層有時需要某個功能的資訊。這時下層會宣告一個有安全預設值的委派，由 `App/Wiring.cs` 接上。主要的是這些（全部在 `Wiring.cs`）：
@@ -631,6 +675,9 @@ LuaCs think（2.22.4，伺服器每一格呼叫一次）→ FrameDriver.Frame：
 | `HazardMap.HostileOutside`（`App/RiskSources.cs`） | `Boarding.Water.Danger` | 船外的風險項算開放水域這一秒快取的敵人，每次估算每個只算一次（2.22.5） |
 | `RecoveryBook.Builders`／`Probe`／`Quiet`／`SayDone` | 每種事故的 `Recovery.Build`、`Recovery.Probe`、`ShipSignalSource.RecoveryQuiet`、`Recovery.SayDone` | 收尾清單（工作板層）拿到項目、檢查、安靜條件和合併的完成句，不直接叫功能（2.22.5） |
 | `BoardJobs.Sources`（2.22.5 新增） | `Recovery.PublishJobs`、`Investigation.Publish` | 重開門和查看線索是工作板的工作（2.22.5） |
+| `BoardJobs.Sources`（2.22.7 新增，`App/BoardKinds.Logistics.cs`） | 第二波的發布者（收納、掃地、整理、空罐、保養、物歸原主、清製造機、借東西、換燃料、充電、滅火器、砲彈、彈藥庫存、配槍、軍需、戰備、解藥）、`StockLedger.Publish`、`WreckSalvage.Publish` | 每個來源一個 try 和一個效能槽；工作板不寫功能的名字（2.22.7） |
+| `Executor.Trips.Forget`、`Executor.Trips.DamageActive` | `TaskSpawner.Forget`、`() => DamageControl.Active` | 行程表搬進 Board（2.22.7 C0）後，仍要告訴排程器行程沒了、問損管有沒有在跑 |
+| `BoardJobs.LegacyClaim` | `RosterSweep.Claim`（bot 是工作持有人時保持；逾時取消執行） | `jobswave2` 關掉時，物歸原主、保養、空罐、清製造機的舊路徑照 2.22.6 再認領差事（2.22.7 審查） |
 
 只有在共用的部分不適合往下層移時，才新增這種接線。通常「事實」放在 `Crew`，「決定」留在做決定的功能裡。
 `ShipFacts` 就是這樣從 `DamageControl` 拆出來的，`MedicDuty` 則是從 `WorldState` 拆出來的。
@@ -681,7 +728,7 @@ LuaCs think（2.22.4，伺服器每一格呼叫一次）→ FrameDriver.Frame：
 | 陪同：準備、跟隨、船外戰鬥 | `Escort/Objective`（各個階段）、`Escort/Order`（指令本身） |
 | 沉船、遺跡、信標站 | `Exploration` |
 | 門、卡住、回船路線 | `Navigation`；從沉船、遺跡回船：`Navigation/Return/Stranded.cs`；從水裡跟進遺跡：`Exploration/Travel/Travel.Outside.cs`；武裝敵船在附近時不出艙：`Navigation/Return/StayInside*.cs`；船外過不去的路段：`Navigation/Stuck/OutsideEdges.cs` |
-| CWP 安排的一趟怎麼結束的 | `Work/Scheduling/Managed.Endings.cs`（`EndOf`、`Drop`） |
+| CWP 安排的一趟怎麼結束的 | `Board/Execution/Executor.TripEndings.cs`（`Executor.Trips.EndOf`、`Drop`）；不默默取代的規則在 `Executor.TripGuard.cs` |
 | 工作板：模式、每秒的計算、指派、人手不足那一行 | `Board/Runtime`（`WorkBoard.Compute.cs`、`.Clearing.cs`、`.Backlog.cs`、`.Apply.cs`、`.Settings.cs`）；純規則：`Domain/Scheduling`（`ClearingHouse*`、`ClearingMatrix*`、`LeaseRules`、`Sequencer*`、`BoardInvariants`） |
 | 租約（在場、暫停、逾時、栓繩）和租約怎麼改優先度 | `Board/Leases`；`Board/Execution`（`Executor`、`Executor.Tether.cs`、`KindSpec`）；每種工作的規格：`App/BoardKinds.cs` |
 | 誰有空（唯一的判斷）、看得到的玩家、2.20 的認領變成租約 | `Board/Roster`（`Roster.Free.cs`、`Roster.Verdicts.cs`、`PlayerWatch*.cs`、`ClaimBook.cs`）；改過的判斷點：`Work/RosterSweep`；認領：`DamageControl/*/*.Leases.cs` |

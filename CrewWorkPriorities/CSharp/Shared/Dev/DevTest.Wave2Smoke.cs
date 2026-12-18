@@ -15,7 +15,7 @@ namespace CrewWorkPriorities
             Check("執行器：只有一個行程表（Managed 已併入）", outside == null, outside ?? "");
             Check("執行器：沒有目標被同類目標默默取代", Executor.Trips.SilentReplaced == 0, $"{Executor.Trips.SilentReplaced} 個");
             Check("執行器：放置失敗沒有變多", Executor.Trips.PlaceFailuresWithin(),
-                $"這一局 {Executor.Trips.PlaceFailures} 次，上一局 {Executor.Trips.PlaceFailuresLast} 次");
+                $"這一局 {Executor.Trips.PlaceFailures} 次，上一局按局長換算 {Executor.Trips.PlaceFailuresBaseline():0.#} 次");
         }
 
         /// <summary>雜務: (a) no feature picked its own bot with &lt;BoardFixes jobswave2&gt; on; (b) a pinned job is held only by its pinned bot.</summary>

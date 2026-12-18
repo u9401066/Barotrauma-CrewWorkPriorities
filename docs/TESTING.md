@@ -202,6 +202,19 @@ Since 2.22.6 also:
 - evacuation (`<CareFixes evaccarry>`): `evac_kept` (casualties dragged out with the bot), `evac_dropped_intime`
   (casualties dropped although the drag was in time: must be 0).
 
+Since 2.22.7 also:
+- stock ledger (`<StockFixes ledger persist>`): `stock_gaps` (rows below target at the end), `stock_jobs` (gaps with a live
+  job), `stock_advise` (gaps advised for purchase), `stock_none` (gaps nothing aboard can close and no store to advise:
+  announced only), `stock_rows_known` (rows the last count saw), `persist_ok` (1: the D8 files were read or are new; 0: a
+  read failed and the history was kept, not overwritten), `stock_turret_rows` (turret rows the ammo survey wrote).
+- wave-2 chores (`<BoardFixes jobswave2>`): `chores_jobs` (chore grants this round), `chores_capped` (distinct jobs held
+  off the board by the per-source cap), `exec_refused` (trips refused because a live job objective of the same type ranks
+  as high), `exec_replaced` (CWP objectives silently replaced: must be 0), `exec_placefail` (stow, return and stock trips
+  vanilla abandoned; healthy is about the last round's count scaled to the round's length).
+- storage (`<StockFixes storage>`): `storage_full` (zones full now), `storage_lines` (`[CWP 收納]` lines printed).
+- salvage (`<IncidentFixes salvagewrecks>`): `salvage_sites` (sites salvaged), `salvage_items` (items brought home),
+  `salvage_aborts` (sites stopped for a hostile).
+
 The last line is pure ASCII, so it survives any console encoding. During the round the audit (`<Audit>`) prints red or
 orange `[CWP 稽核]【…】` lines, each once per round and each naming the mechanism that acted (`（機制：…）`):
 
@@ -415,6 +428,30 @@ the rule, a casualty run for every life plan, the memo's samples, the brief's st
 back-offs no longer than their seconds, the declared emitters found, no Treat/Carry task left blocked by the old path), 出艙救援 (a) no silent give-up, (b) a waiting run
 covered by the water party, (c) no reused exit, and 撤離 (a) no casualty dropped in time. The 狀態機 group's spec count is
 now 13/13. Only failures print.
+
+### Lines to look for in the first 2.22.7 rounds
+
+2.22.7 has only been through the offline checks and one review round on the code; it has never run in the game. Play a
+normal voyage with a stop at an outpost that has a store, ideally with some empty oxygen tanks and a full locker zone, and
+(with `salvagewrecks` on) a wreck the crew has entered. Send the round lines 庫存, 雜務, 收納 and 拾回, the `cwp_board`
+overview's 執行器 counts and the `[CWP RESULT]` line.
+
+| Change (switch) | Look for |
+| --- | --- |
+| Stock ledger (`<StockFixes ledger>`) | `[CWP 庫存]` gap lines with their remedy; round line 「庫存：缺口 N（工作 a、建議購買 b、沒辦法 c）｜本趟用掉…｜補回…」. A gap that stays on 工作 for a whole trip with no job running is a bug to send. Off: `ledger="false"` (2.22.1's docked targets only). |
+| Purchase list (`<StockFixes advisebuy>`) | `[CWP 採購]` once per stay at a store, and the bot line 「船上缺…，這裡買得到（約 … 馬克），要買嗎？」. Storage room, battery, blood and turret rounds must never be on it. Off: `advisebuy="false"`. |
+| D8 files (`<StockFixes persist>`) | `persist_ok=1`; after a few trips `consumption.xml` and `trips.jsonl` under `ModConfigs/CrewWorkPriorities/campaigns/`. A Problem line about a read failure means the history was kept, not lost. Off: `persist="false"`. |
+| Storage room (`<StockFixes storage>`) | `[CWP 收納] <zone>（<place>）滿了（剩 n%）→ …` once when it fills and `有空位了` once past 15 %; with `cwp_storage sale <id>` set, 待售 counts on the 收納 line. Off: `storage="false"`. |
+| Wave-2 chores (`<BoardFixes jobswave2>`, next round) | Round line 「雜務：工作 N（…）｜結束…；被同類取代 0」; `exec_replaced` must be 0; `exec_placefail` near the last round's. Off: `jobswave2="false"` (each feature picks its own bot as in 2.22.6). |
+| Salvage (`<IncidentFixes salvagewrecks>`, off by default) | `[CWP 拾回]` site, bundle and back lines, `salvage.go` / `salvage.back` in the players' language, 「拾回：地點 n…帶回 k 件…；因敵人中止 h」. A salvager below half a tank is not sent; one out below 30 % turns home. |
+| Outside rescue (`<CareFixes outsideretry>`, still off) | With it on: 「我沒辦法把[patient]帶回來（沒有人能出去），需要別人幫忙！」 once per block, not every 210 s. |
+
+`cwp_board check`: 物流 (a) every stock has a target and a remedy, (b) every gap became work or advice, (c) one writer per
+stock, (d) one target source, (e) the home facts match Home & Harbor; 執行器 (a) one executor, (b) no silent replacement,
+(c) placing failures within the last round's scaled count + 2; 雜務 (a) no feature picked its own bot, (b) pinned jobs
+held by their bot; 拾回 (a) no salvage item on friendly, neutral or outpost property or a player, (b) no live job with a
+known hostile, (c) no job on a live or unvisited site, (d) no heavy suit carried on a path needing gear. Only failures
+print.
 
 ## Checking a refactoring
 

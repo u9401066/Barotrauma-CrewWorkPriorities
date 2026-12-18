@@ -133,6 +133,14 @@ namespace CrewWorkPriorities
             // 2.22.7 C0 (SPEC-2.22.7 §3.8, W2): the trip table moved into Board (Executor.Trips); its two feature calls.
             Executor.Trips.Forget = TaskSpawner.Forget;
             Executor.Trips.DamageActive = () => DamageControl.Active;
+            // 2.22.7 review (jobs-3): a legacy run (jobswave2 off) of an owner whose 2.22.6 pick claimed an errand is held the
+            // same way (a pinned Errand lease, the roster sees the bot busy; the lapse stops the run). // R34 legacy jobswave2
+            BoardJobs.LegacyClaim = (bot, job, objective, lapse) =>
+            {
+                var key = job.Offer.Key;
+                RosterSweep.Claim(bot, (ErrandSource)key.Sub, key.Target, job.Offer.Label, job.Offer.Source, job.Offer.Class,
+                    Barotrauma.Entity.FindEntityByID((ushort)job.Offer.SiteHull) as Barotrauma.Hull, objective, held: () => BoardJobs.Holder(key) == bot, lapse: lapse);
+            };
             // 2.22.2: the board's risk terms read the firing lanes, the stay-inside window and the hazards (K2).
             RiskSources.Connect();
             HomeScope.Tethered = Roster.TetherReason;

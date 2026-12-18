@@ -180,6 +180,8 @@ namespace CrewWorkPriorities
         private static bool Eligible(Item item, double now)
         {
             if (item == null || item.Removed || (skip.TryGetValue(item, out var s) && now < s.Until)) { return false; }
+            // 2.22.7 review (jobs-4): a unit the stock ledger moves is the ledger's (never two bots after one item).
+            if (StockLedger.MoveLive(item)) { return false; }
             if (prefabFails.TryGetValue(item.Prefab, out var pf) && now < pf.Until) { return false; }
             bool inBag = item.ParentInventory != null;
             if (inBag && !(item.Container is Item holder && holder.HasTag(DespawnContainer) && holder.ParentInventory == null)) { return false; }

@@ -186,9 +186,13 @@ data, never by name. `cwp_catalog` writes out the result. Where recognition gets
 `priorities.xml` overrides it.
 
 **One trip at a time.** Vanilla keeps only one fetch job (`GetItem`) and one put-away job (`ContainItem`) per bot, and a
-new one replaces the old one. So every trip CWP creates goes through `Managed`: it knows what the trip is for and how
-important it is, and drops it when the reason is gone. How a trip ended (done, interrupted, replaced, pre-empted, timed
-out) is `Managed.EndOf`; take one off a bot with `Managed.Drop`, never by removing it, so the ending isn't guessed.
+new one replaces the old one. So every trip CWP creates goes through the one executor's trip table, `Executor.Trips`
+(Board/Execution; called `Managed` in Work/Scheduling until 2.22.6): it knows what the trip is for and how important it
+is, and drops it when the reason is gone. Since 2.22.7 (`<BoardFixes jobswave2>`) `Executor.Trips.Add` refuses a trip
+that would drop a live CWP objective of another job that ranks at least as high, and returns false; every caller checks
+it, and the actuator never re-adds a refused objective. How a trip ended (done, interrupted, replaced, pre-empted, timed
+out) is `Executor.Trips.EndOf`; take one off a bot with `Executor.Trips.Drop`, never by removing it, so the ending isn't
+guessed. An objective the actuator stopped (the board revoked or outranked it) ends Preempted, not as the bot giving up.
 
 **Shared owners (2.20.7).** Things every feature touches have one owner each; ask it instead of deciding yourself.
 What a bot carries: `CarryLedger` (`Claim` what you hand a bot, `Release` it after; tidying gives back what nobody
@@ -397,7 +401,7 @@ for the next trip and on the players' work. Everything is switched in `<HomeFixe
   `StockTargets.TryCraftFor`; `Fabrication.Made` opens its delivery when the output comes out. The optional client Lua
   sends `cwp.fabsel` (the selected recipe), re-checked on the server; an automatic help is withdrawn when the selection
   changes.
-- **Stock targets** (`Work/StockTargets`): `<HomeStock>` over `StockRules.Defaults`, counted every 5 s from `ItemIndex`;
+- **Stock targets** (`Work/StockTargets`): `<HomeStock>` over `StockRules.Defaults`, counted every 5 s by the stock ledger (2.22.7; `ItemScan`, `ItemIndex` was deleted);
   gaps close by shelving loose items, drawing the station's spares above its reserve, then crafting
   (`CraftPlanner`, the life-critical reserve; a make whose recipes come out unusable is not crafted). `DeconBins` runs
   the bin's Decon jobs; Storage never offers the bin as a home.
@@ -422,7 +426,7 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
   `Gain = S·q·(P(τ) − P(τ+H))` lives, minus the rescuer's risk `R`, the post left `O`, the stock used `C` and `κ·τ`.
   `P` is a linear success ramp against the offer's clock; "later" is measured from the fastest feasible bot of the
   offer, so a holder on site is never valued below a far bot. Every life weighs the same (player = bot). Every term is an
-  estimate and marked APPROX in the code (`// APPROX:`), A1–A62:
+  estimate and marked APPROX in the code (`// APPROX:`), A1–A62 and A-7.1–A-7.17:
   - A1 the success ramp `P(τ)`: linear, with its margin;
   - A2 the default stakes of kinds whose publisher states none (`Stakes.Default`);
   - A3 the ship-loss shares (sink, crush) and the device lives (`DeviceLives*` by threat);
@@ -574,7 +578,35 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
     whichever 8 m check tripped; a knocked-down rescuer holds the run at Waiting's berth (of it or of the patient), and a
     crewmate knocked down while out under the cover or as it holds its own run even under the cover; the rescuer holding
     the lease is not handed over for grant-time rules (tank, wounds; its risk read as the risk watch reads it); leaving the
-    failed exit the rescuer stood in is no reuse for self-check (c).
+    failed exit the rescuer stood in is no reuse for self-check (c). 2.22.7 review: a crewmate of the water party knocked
+    down within a patient's berth of another patient holds that patient's run too, even with other cover out
+    (`OutsideRescue.Hold` beaten-cover list), and a rescuer vanilla's combat reaction took off the job is stopped by the
+    hostile (`OutsideRescue.FoughtOff`, Ref R99).
+  - 2.22.7 (logistics wave 2; SPEC-2.22.7 §13), numbered A-7.n:
+    A-7.1 used units per round = start − end + crafted + refilled + salvaged + moved in, the rate smoothed per trip with
+    α 0.3 (players' own crafting and buying are not seen; `StockLedger.Usage`, `ConsumptionFile`);
+    A-7.2 reorder point = rate × lead + base, port want = max(base, rate × trip hours + extra), default trip 1 h
+    (`StockLedger.Count`);
+    A-7.3 our own stock is known without a sighting;
+    A-7.4 default rates (O2 1/h, welding fuel 0.5/h, extinguishers 0.2/h, suits 0; `Weights`) until D8 history exists;
+    A-7.5 a converted chore's points are its old priority band (`Bands`);
+    A-7.6 a salvage site is known once a crew character stood in one of its hulls this round (no exploring);
+    A-7.7 a ruin is dead when no known live guardian and no occupied guardian shelter (Ref R87);
+    A-7.8 a bundle is what `HowManyCanBePut` lets the carrier's free pockets take, weight ignored, at most one heavy
+    suit, in hands (Ref R83);
+    A-7.9 the battery target is 50 % charge (was A33), report only until 2.22.8;
+    A-7.10 a zone is full below 10 % free slots (2.22.7 review: free again only past 15 %, `Storage.FreeAgainShare`);
+    A-7.11 a player's body is a character a client controlled this round;
+    A-7.12 the store offer is the current location's cheapest store with stock (Ref R84);
+    A-7.13 reserve lives per missing unit (suits 0.05, O2 0.02, welding fuel 0.02, others 0.005; `Weights`);
+    A-7.14 (review) a gap's lives are spent once per offer round: matching items share the row's missing units, the
+    rest are worth their item value only (`StockLedger.Spend`);
+    A-7.15 (review) the sale pile takes one surplus, sellable item of the full zone at a time (above the ledger's
+    target with a margin, or loose salvage), never medicine, medical devices, weapons, ammunition or explosives
+    (`Storage.SaleCandidate`, Ref R97);
+    A-7.16 (review) "the medic can make it" is a known recipe with its materials aboard (`MedicalCrafting.MakesAboard`);
+    A-7.17 (review) a salvager sets out with at least half a tank in its worn suit and turns home under 30 %
+    (`Haul.SalvageAirLeave`/`SalvageAirTurn`, Ref R98).
 - **The risk cap** (`Risk.WithinCap`): Life and Ship work at most `min(20 %, ½ · savable lives)`, never under the 1 %
   property cap; property work and salvage 1 %; nothing for what is already lost. The actuator and `Boarding.Watch` abort
   when the risk on the way stays above 1.25 × the cap for 2 s; `FailMemory` then keeps the bot off the task for 30 s.
@@ -829,6 +861,38 @@ and the root `enabled`; `cwp_board legacy` turns the ShipFixes ones off and keep
 - **Calls from lower to upper layers:** none new (the Board names no feature; the medical publishers are wired in
   `App/BoardKinds.MedicalJobs`).
 
+## Logistics wave 2 (2.22.7)
+
+- **The stock ledger (`Logistics/Stock`, `<StockFixes ledger>`).** One target table for the voyage, at sea and in port.
+  `StockLedger.Count` (every 5 s, through `StockTargets.CountRows`, `ItemScan`) builds one row per stock (`StockId`:
+  kind, scope, variant): have, want (D5 base; in port topped up by the rate × the trip, A-7.2), reorder point, missing,
+  lives per unit (A-7.13). One writer per stock (`ShipLedger.Want/TryWant`; the welding fuel level is the ledger's while it
+  is on). `Respond` decides each row's first possible remedy in the row's order (Move, Refill, Recycle, DeconBin, SalePile,
+  Craft, Salvage, Advise, Announce; `StockRules.Remedies`) and builds one `Need` per gap that the remedy's owner reads
+  (`StockLedger.Needs(remedy)`: Empties for Refill/Recycle, Storage for SalePile, salvage for its value through
+  `StockLedger.SpendGapLives`). The ledger's own moves and crafts at sea are board jobs (calm only, Rest layer).
+  Readers: Recovery, Readiness, Harbor and HazardMap's welding reserve read the ledger's want; the purchase list
+  (`PurchaseList`) lists the Advise rows of buyable kinds once per stay at a store; `ConsumptionFile`/`TripLedger` keep the
+  D8 history on the host (an unreadable file is never overwritten; writes go through a temporary file).
+- **One executor (`Board/Execution/Executor.Trips`).** The trip table that was `Managed`; with `<BoardFixes jobswave2>`
+  (read at round start) a trip that would drop a live CWP objective of another job that ranks at least as high is refused
+  (`TripGuard`), every caller checks `Trips.Add`, `ChoreBoard.Bound` and `Actuator.Begin` never start a refused objective,
+  and an actuator stop ends a trip Preempted (no TaskFailed). Counted per round: refusals, silent replacements (must be
+  0), placing failures.
+- **BoardJobs wave 2.** Storage moves (8), floor sweep (35), tidy (36, pinned), empties (27), upkeep restock/round/overhaul
+  (13/14/15), carry-back (12), fabricator clearing (7), lending (37), refuel, recharge (pinned), extinguishers, turret
+  ammo, the ammo keeper, sidearm (pinned), quartermaster, combat gear (29, pinned) and husk cure publish board jobs (at
+  most `Weights.MaxLivePerSource` per source and `Wave2MaxLive` in all; a job no bot takes for 30 s rests 60 s). With `jobswave2` off the old picks run through
+  `BoardJobs.Legacy` (an un-leased actuator run) and, for the jobs that held an errand claim in 2.22.6, the same claim
+  again (`BoardJobs.LegacyClaim`, wired to `RosterSweep.Claim`).
+- **Salvage sites (`Logistics/Salvage`, `<IncidentFixes salvagewrecks>`).** `SalvageSites` keeps the wrecks and ruins the
+  crew has stood in and whether each may be salvaged now (dead core, no guardian, 30 s without a hostile, our sub still or
+  docked; a predicate with hysteresis, not a machine, D-7.14). `WreckSalvage.Bundles/Sites` publish one bundle per job;
+  the executor is a StockMove for a dry single item, else `Haul.ForSalvage` (suits up, carries a heavy suit in hands,
+  stows at home, turns home on a low tank). `WreckSalvage.Aftercare` counts and puts down what a stopped carrier held.
+- **Home facts.** `HomeFacts` holds the Home & Harbor machine types and pest tag that its adapter declares
+  (`Integrations/HomeAndHarbor`); the home code asks it and names nothing of the mod (R26 = 0).
+
 ## Calls from a lower to an upper layer
 
 Sometimes a lower layer needs something from a feature. It then declares a delegate with a safe default, and
@@ -857,6 +921,9 @@ Sometimes a lower layer needs something from a feature. It then declares a deleg
 | `HazardMap.HostileOutside` (`App/RiskSources.cs`) | `Boarding.Water.Danger` | The outside risk term counts the hostiles the open-water publisher cached this second, each once per appraisal (2.22.5) |
 | `RecoveryBook.Builders`/`Probe`/`Quiet`/`SayDone` | `Recovery.Build` per incident kind, `Recovery.Probe`, `ShipSignalSource.RecoveryQuiet`, `Recovery.SayDone` | Recovery's checklists (Board) get their items, probes, quiet gate and merged done line without naming a feature (2.22.5) |
 | `BoardJobs.Sources` (2.22.5 additions) | `Recovery.PublishJobs`, `Investigation.Publish` | The door-restore jobs and the clue surveys are board jobs (2.22.5) |
+| `BoardJobs.Sources` (2.22.7 additions, `App/BoardKinds.Logistics.cs`) | the wave-2 publishers (Storage, FloorSweep, Tidy, Empties, Upkeep, Ownership, Fabrication, Lending, Refuel, Recharge, Extinguishers, TurretAmmo, AmmoStock, Sidearm, Armory, CombatGear, Husks), `StockLedger.Publish`, `WreckSalvage.Publish` | One try and one perf slot per source; the board never names a feature (2.22.7) |
+| `Executor.Trips.Forget`, `Executor.Trips.DamageActive` | `TaskSpawner.Forget`, `() => DamageControl.Active` | The trip table moved into Board (2.22.7 C0) and still tells the spawner a trip is gone and asks whether damage control runs |
+| `BoardJobs.LegacyClaim` | `RosterSweep.Claim` (held while the job's holder is the bot; the lapse cancels the run) | With `jobswave2` off, the legacy run of carry-back, upkeep, empties and fabricator clearing holds the 2.22.6 errand claim again (2.22.7 review) |
 
 Add one only if moving the shared part down doesn't make sense. A fact usually belongs in `Crew`, and a decision in the
 feature that makes it. That's how `ShipFacts` was split off from `DamageControl`, and `MedicDuty` from `WorldState`.
@@ -911,7 +978,7 @@ feature that makes it. That's how `ShipFacts` was split off from `DamageControl`
 | escorts: getting ready, following, fighting outside | `Escort/Objective` (the states), `Escort/Order` (the order itself) |
 | wrecks, ruins, beacon stations | `Exploration` |
 | doors, getting stuck, the way back to the sub | `Navigation`; coming aboard from a wreck or ruin: `Navigation/Return/Stranded.cs`; following into a site from the water: `Exploration/Travel/Travel.Outside.cs`; staying inside near an armed hostile: `Navigation/Return/StayInside*.cs`; an outside edge nobody gets past: `Navigation/Stuck/OutsideEdges.cs` |
-| how a managed trip ended | `Work/Scheduling/Managed.Endings.cs` (`EndOf`, `Drop`) |
+| how a CWP trip ended | `Board/Execution/Executor.TripEndings.cs` (`Executor.Trips.EndOf`, `Drop`); the no-silent-replace rule in `Executor.TripGuard.cs` |
 | the work board: modes, the tick, the clearing, the backlog line | `Board/Runtime` (`WorkBoard.Compute.cs`, `.Clearing.cs`, `.Backlog.cs`, `.Apply.cs`, `.Settings.cs`); the pure rules: `Domain/Scheduling` (`ClearingHouse*`, `ClearingMatrix*`, `LeaseRules`, `Sequencer*`, `BoardInvariants`) |
 | leases (presence, pause, expiry, tether) and how a lease changes a priority | `Board/Leases`; `Board/Execution` (`Executor`, `Executor.Tether.cs`, `KindSpec`); each kind's spec: `App/BoardKinds.cs` |
 | who is free (the one test), players seen at work, the 2.20 claims as leases | `Board/Roster` (`Roster.Free.cs`, `Roster.Verdicts.cs`, `PlayerWatch*.cs`, `ClaimBook.cs`); the converted sites: `Work/RosterSweep`; the claims: `DamageControl/*/*.Leases.cs` |

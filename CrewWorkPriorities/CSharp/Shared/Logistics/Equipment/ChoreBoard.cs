@@ -61,10 +61,12 @@ namespace CrewWorkPriorities
         /// <summary>
         /// The grant's actuation once the feature's own start has added <paramref name="objective"/> to the bot (the lease
         /// watches it: done when it completes, failed when it is abandoned or gone). <paramref name="stallAfter"/>: the
-        /// feature's own time limit (no measure: the feature follows its own progress, as on 2.22.6).
+        /// feature's own time limit (no measure: the feature follows its own progress, as on 2.22.6). 2.22.7 review (jobs-1): none
+        /// when the trip table refused the objective (another job's objective of its type kept) or it never reached the bot: the
+        /// lease is let go, never the objective added over the kept one.
         /// </summary>
         internal static Actuation Bound(AIObjective objective, float stallAfter) =>
-            objective == null ? null : new Actuation { Make = (l, m) => objective, StallAfter = stallAfter };
+            objective == null || Executor.Trips.WasRefused(objective) ? null : new Actuation { Make = (l, m) => objective, StallAfter = stallAfter };
 
         /// <summary>
         /// 2.22.7 merge (NOTES-K2 §3): a K4 job's end with its cause. Setting BoardJob.Closed makes the job a wave-2 job: it is

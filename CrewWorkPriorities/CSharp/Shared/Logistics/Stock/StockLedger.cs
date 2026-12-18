@@ -107,6 +107,12 @@ namespace CrewWorkPriorities
             public bool Persist;
             /// <summary>Game seconds a job of the ledger's for the row was last offered or under way (NaN: never; self-check (b)).</summary>
             public double JobAt = double.NaN;
+            /// <summary>2.22.7 review (ledger-10): the last count's craft plan for the row was made (docked: StockTargets' PlanAll).</summary>
+            public bool PlanKnown;
+            /// <summary>That plan had a batch to make (or one under way).</summary>
+            public bool PlanCraftable;
+            /// <summary>Units of the ledger's sea crafts started since the last count (ledger-11: not offered twice).</summary>
+            public int StartedSinceCount;
             /// <summary>Why the ledger's job for the row waits now (a fabricator busy or a player at it; null: no wait).</summary>
             public string Wait;
         }

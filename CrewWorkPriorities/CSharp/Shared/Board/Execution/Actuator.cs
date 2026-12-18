@@ -201,10 +201,18 @@ namespace CrewWorkPriorities
         private static ActRun Begin(BoardLease lease, Character bot, AIObjectiveManager manager, Actuation act, AIObjective objective, string group, string what,
             Func<float> priority)
         {
+            // 2.22.7 review (jobs-1): an objective the trip table refused (another job's of its type kept) is never added here.
+            if (Executor.Trips.WasRefused(objective) && !manager.Objectives.Contains(objective)) { return null; }
             Labels.Apply(objective, act.Label, act.Option);
-            if (!manager.Objectives.Contains(objective)) { manager.AddObjective(objective); }
+            if (!manager.Objectives.Contains(objective))
+            {
+                // 2.22.7 review (jobs-10): a plain trip of the table this add drops is a silent replacement (self-check 執行器 (b)).
+                Executor.Trips.BeforeActuatedAdd(manager, objective);
+                manager.AddObjective(objective);
+                Executor.Trips.AfterActuatedAdd(manager, objective);
+            }
             if (!manager.Objectives.Contains(objective)) { return null; }
-            // Vanilla keeps one objective per type for most types (AIObjectiveManager.AddObjective, ds 87264): one this replaced has
+            // Vanilla keeps one objective per type for most types (AIObjectiveManager.AddObjective, Ref R78): one this replaced has
             // stopped (its cleanup not run: it would let go of what the new one may be doing). 2.22.2 review fix: its lease ends
             // too (it stayed live with no objective until its presence lapsed).
             foreach (var other in runs)

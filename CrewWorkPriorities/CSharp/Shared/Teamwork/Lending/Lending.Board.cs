@@ -23,6 +23,11 @@ namespace CrewWorkPriorities
         private const string Group = "借出";
         /// <summary>A loan asked for and not asked again within this long leaves the board (the callers ask every few seconds).</summary>
         private const double WantFor = 15.0;
+        /// <summary>
+        /// 2.22.7 review (experience-10): seconds a loan may stay asked for with no bot granted before the ask falls through to
+        /// the 2.22.6 player ask (every bot that carries one may be busy with higher work, and the board then never grants it).
+        /// </summary>
+        private const double Unanswered = 30.0;
 
         /// <summary>One borrower's loan of one kind: its job and what fits.</summary>
         private sealed class LoanJob
@@ -45,6 +50,8 @@ namespace CrewWorkPriorities
             public Func<BoardLease, bool> Done;
             /// <summary>When it was last asked for.</summary>
             public double WantAt;
+            /// <summary>When the current unanswered asking began (NaN: none; 2.22.7 review experience-10).</summary>
+            public double AskingSince = double.NaN;
         }
 
         /// <summary>The loan jobs made so far by borrower and kind.</summary>
@@ -104,7 +111,9 @@ namespace CrewWorkPriorities
         private static bool Want(Character borrower, string key, string label, Func<Item, bool> match, bool surplus, double now)
         {
             var lj = StateOf(borrower, key, label, match, surplus);
+            if (double.IsNaN(lj.AskingSince) || now - lj.WantAt > WantFor) { lj.AskingSince = now; }
             lj.WantAt = now;
+            if (now - lj.AskingSince > Unanswered && !BoardJobs.Busy(lj.Job.Offer.Key)) { return false; }
             foreach (var c in Character.CharacterList)
             {
                 if (LenderFits(c, lj, out _)) { return true; }
@@ -168,11 +177,22 @@ namespace CrewWorkPriorities
             {
                 if (l.Lender == c) { return false; }
             }
-            var match = lj.Match;
-            bool surplus = lj.Surplus;
-            item = c.Inventory.FindItem(i => match(i) && !i.Illegitimate && !InUse(c, i) && (!surplus || IsSurplus(c, i)), recursive: true);
+            // 2.22.7 review (jobs-14): one cached filter, its state in two fields (no closure per appraisal).
+            fitsLender = c;
+            fitsJob = lj;
+            item = c.Inventory.FindItem(LendFilter, recursive: true);
+            fitsLender = null;
+            fitsJob = null;
             return item != null;
         }
+
+        /// <summary>The lender <see cref="LendFilter"/> looks in (set around each FindItem).</summary>
+        private static Character fitsLender;
+        /// <summary>The loan <see cref="LendFilter"/> looks for (set around each FindItem).</summary>
+        private static LoanJob fitsJob;
+        /// <summary>One item the lender may lend for the loan: it matches, legitimate, not in use, surplus when asked.</summary>
+        private static readonly System.Func<Item, bool> LendFilter = i =>
+            fitsJob != null && fitsJob.Match(i) && !i.Illegitimate && !InUse(fitsLender, i) && (!fitsJob.Surplus || IsSurplus(fitsLender, i));
 
         /// <summary>
         /// The grant (or the old pick): nobody bringing it yet, the lender fit with one to lend, then 2.22.6's hand-over at the
@@ -186,6 +206,7 @@ namespace CrewWorkPriorities
             if (manager == null || loans.ContainsKey(id) || !LenderFits(bot, lj, out var item)) { return null; }
             var objective = new AIObjectiveHandOver(bot, manager, item, lj.Borrower, Teamwork.SupplyPriority);
             loans[id] = new Loan { Lender = bot, Item = item, Objective = objective, Started = now, Job = lj.Job };
+            lj.AskingSince = double.NaN;
             var borrower = lj.Borrower;
             Log.Line($"[CWP 借用] {borrower.Name} 缺{lj.Label}，櫃子裡沒有 → {bot.Name} 把身上的 {item.Name} 送過去", Color.LightBlue);
             Speech.Say(borrower, Talk.Report, Topic.Teamwork, $"{bot.DisplayName}，船上沒有多的{lj.Label}，你的借我用一下。", $"cwpborrow{lj.Key}{borrower.ID}", 30f);

@@ -30,6 +30,8 @@ namespace CrewWorkPriorities
             public Hull Site;
             /// <summary>A fetch (needs the bot's trip slot freed, FreeSlot) rather than a change back or a return.</summary>
             public bool Fetch;
+            /// <summary>2.22.7 review (jobs-8): the trip's board job, built once (no job and closures per second).</summary>
+            public BoardJob Job;
             /// <summary>What the grant starts (the state entered, the notes), with the game seconds.</summary>
             public Action<double> Then;
             /// <summary>When it began waiting.</summary>
@@ -88,8 +90,11 @@ namespace CrewWorkPriorities
             return !Fighting && now - r.Pending.Since < PendingLimit;
         }
 
-        /// <summary>The record's pinned job (kind Job, the armour, ErrandSource.CombatGear).</summary>
-        private static BoardJob JobOf(GearRecord r, PendingTrip p)
+        /// <summary>The record's pinned job (kind Job, the armour, ErrandSource.CombatGear), built once per pending trip.</summary>
+        private static BoardJob JobOf(GearRecord r, PendingTrip p) => p.Job ??= NewJob(r, p);
+
+        /// <summary>Builds the pending trip's job (its offer, stake and callbacks).</summary>
+        private static BoardJob NewJob(GearRecord r, PendingTrip p)
         {
             var key = new WorkKey(WorkKind.Job, r.Armour?.ID ?? 0, (int)Source);
             float band = p.Info.Priority;

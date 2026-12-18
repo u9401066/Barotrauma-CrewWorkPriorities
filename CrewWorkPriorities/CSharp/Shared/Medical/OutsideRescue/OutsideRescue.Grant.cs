@@ -57,6 +57,8 @@ namespace CrewWorkPriorities
                     rescuers[l.Bot] = job;
                     granted[l] = objective;
                     run.Lease = l;
+                    run.GrantAt = Timing.TotalTime;
+                    nobodySaid.Remove(patient);
                     run.Objective = objective;
                     return objective;
                 },
@@ -174,20 +176,35 @@ namespace CrewWorkPriorities
             bool down = !WorldState.IsAble(rescuer);
             if (own && !down) { return false; }
             if (lease != null && lease.State == LeaseState.Parked && lease.Cause is not (Leases.ParkCause.Reflex or Leases.ParkCause.Absent)) { return false; }
-            if (!own && !down && lease != null && lease.EndCause is not (EndCause.Failed or EndCause.Revoked)) { return false; }
+            // 2.22.7 review (rescue-2): an able rescuer vanilla's combat reaction took off the job (RespondToAttack's combat
+            // objective outranks the rescue: the lease ends Outranked or Stalled) was stopped by a hostile too.
+            bool fought = !own && !down && lease != null && lease.EndCause is EndCause.Outranked or EndCause.Stalled && FoughtOff(rescuer, now);
+            if (!own && !down && !fought && lease != null && lease.EndCause is not (EndCause.Failed or EndCause.Revoked)) { return false; }
             var state = StateOf(run);
             if (state != RescueRunState.Going && state != RescueRunState.Retry && state != RescueRunState.Bringing && state != RescueRunState.Waiting) { return false; }
             bool cover = CoverOut(run.Patient, out _);
             if (cover && !down) { return false; }
-            float reach = down ? WaitFloor(BleedingOut(run.Patient)) : HoldFloor;
-            if (!NearestHostile(rescuer.WorldPosition, reach, out var enemy, out float gap) && !(down && NearestHostile(run.Patient.WorldPosition, reach, out enemy, out gap))) { return false; }
+            // A fought-off rescuer's attacker may be past the band by now (it bit and circled away): a patient's berth, as down.
+            bool wide = down || fought;
+            float reach = wide ? WaitFloor(BleedingOut(run.Patient)) : HoldFloor;
+            if (!NearestHostile(rescuer.WorldPosition, reach, out var enemy, out float gap) && !(wide && NearestHostile(run.Patient.WorldPosition, reach, out enemy, out gap))) { return false; }
             RecordSpot(run, rescuer.WorldPosition, rescuer.Submarine, cover, reach);
             // Fresh-1: knocked down under the cover, its own run (it is down out there) holds on its place too.
             if (down && cover) { outUnderCover.Add(rescuer); }
-            string what = down ? "倒下了" : "被叫走了";
+            string what = down ? "倒下了" : fought ? "被攻擊、去應戰了" : "被叫走了";
             Log.Key(LogArea.Medical, $"[CWP 出艙救援] {rescuer.Name} 救 {run.Patient.Name} 時{what}（{enemy.DisplayName} {gap / 100f:0} 公尺），等掩護再派人", Color.Orange);
             if (state == RescueRunState.Going || state == RescueRunState.Retry) { Fire(run, RescueRunEvent.Threat, now, $"{rescuer.Name} {what}（{enemy.DisplayName} {gap / 100f:0} 公尺）"); }
             return true;
+        }
+
+        /// <summary>
+        /// 2.22.7 review (rescue-2): vanilla's combat reaction has the rescuer now (its current objective is AIObjectiveCombat,
+        /// added by HumanAIController.RespondToAttack, HumanAIController.cs :1472, Ref R99), or a hostile hurt it within the last 15 s.
+        /// </summary>
+        private static bool FoughtOff(Character rescuer, double now)
+        {
+            if ((rescuer.AIController as HumanAIController)?.ObjectiveManager?.CurrentObjective is AIObjectiveCombat) { return true; }
+            return rescuer.LastAttacker is Character attacker && HomeScope.HostileHere(attacker) && now - rescuer.LastDamageTime < 15.0;
         }
 
         /// <summary>The run's status for the casualty lines (Status): waiting for cover, who is out, or why nobody is.</summary>

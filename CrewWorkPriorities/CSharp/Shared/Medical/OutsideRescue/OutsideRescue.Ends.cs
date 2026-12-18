@@ -62,6 +62,24 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
+        /// The last 'nobody can go' block said per patient (2.22.7 review rescue-3): a Going stint that ends with no grant gives up
+        /// with the outside.why.nobody line once while the same block lasts; cleared by a grant, by any other end and at round start.
+        /// </summary>
+        private static readonly Dictionary<Character, string> nobodySaid = new Dictionary<Character, string>();
+
+        /// <summary>
+        /// The Going horizon with no grant in the stint (2.22.7 review rescue-3): give up as 'nobody can go' with the last block;
+        /// the same block as the last such give-up for this patient ends quietly (a Detail line, no radio line, no count).
+        /// </summary>
+        private static void NobodyGiveUp(Run run, double now)
+        {
+            string block = run.LastBlock ?? "";
+            if (nobodySaid.TryGetValue(run.Patient, out var said) && said == block) { run.Quiet = true; }
+            nobodySaid[run.Patient] = block;
+            GiveUp(run, RescueRunEvent.Lost, $"出艙 {Hysteresis.RescueGoing:0} 秒沒有人能去{(block.Length > 0 ? $"（{block}）" : "")}", SayWhy("nobody"), now);
+        }
+
+        /// <summary>
         /// The give-up's [why] in the speech language (2.22.6 recheck 3, r3b-1): a short cause by key (cover, lane, noway, time,
         /// gear, grip, room; else a general one); the detailed zh-TW reason stays in the log line.
         /// </summary>
@@ -73,6 +91,7 @@ namespace CrewWorkPriorities
                 case "lane": return Lines.Get("outside.why.lane", "砲塔還在朝那邊開火");
                 case "noway": return Lines.Get("outside.why.noway", "找不到過得去的路");
                 case "time": return Lines.Get("outside.why.time", "拖太久了");
+                case "nobody": return Lines.Get("outside.why.nobody", "沒有人能出去");
                 case "gear": return Lines.Get("outside.why.gear", "我的潛水裝備撐不住了");
                 case "grip": return Lines.Get("outside.why.grip", "一直抓不住人");
                 case "room": return Lines.Get("outside.why.room", "船裡沒有安全的房間");
@@ -91,7 +110,7 @@ namespace CrewWorkPriorities
             runs.Remove(run.Patient);
             runList.Remove(run);
             if (run.Machine) { runMachine?.End(run.Patient.ID); }
-            if (how != RunEnd.GaveUp) { QuietEpisode(run.Patient, null); }
+            if (how != RunEnd.GaveUp) { QuietEpisode(run.Patient, null); nobodySaid.Remove(run.Patient); }
             // Consolidation review fresh-5: a live grant of a run that did not bring the patient in is let go as released, not
             // as done by the withdrawal (the executor's round line counted give-ups as 完成).
             if (run.Machine && how != RunEnd.Done && run.Lease != null && run.Lease.Live) { Leases.Release(run.Lease, LeaseEnd.Released, why); }

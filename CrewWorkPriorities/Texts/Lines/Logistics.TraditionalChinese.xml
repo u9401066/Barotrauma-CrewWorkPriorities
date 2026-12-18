@@ -2,10 +2,28 @@
 <!-- 2.22.7 bot lines (logistics wave 2: the stock ledger, the purchase list, the storage room, wreck and ruin salvage; SPEC-2.22.7 §9). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. stock.craft stays in Stock.*.xml (2.22.1). -->
 <infotexts language="Traditional Chinese" nowhitespace="true">
   <cwpline.stock.advise>船上缺[items]，這裡買得到（約 [price] 馬克），要買嗎？</cwpline.stock.advise>
-  <cwpline.stock.advise.noprice>船上缺[items]，下次靠港記得補。</cwpline.stock.advise.noprice>
+  <cwpline.stock.advise.noprice>船上缺[items]，價格讀不到，看看這裡的商店有沒有。</cwpline.stock.advise.noprice>
   <cwpline.stock.refill>我把空的[item]拿去充／回收。</cwpline.stock.refill>
   <cwpline.storage.full>[zone]的櫃子滿了，多的東西要賣掉或拆掉嗎？</cwpline.storage.full>
   <cwpline.salvage.go>我去[site]把有用的東西搬回來。</cwpline.salvage.go>
   <cwpline.salvage.back>[site]能拿的都拿回來了：[summary]。</cwpline.salvage.back>
   <cwpline.salvage.stop>[site]裡有[enemy]，大家先撤回來！</cwpline.salvage.stop>
+  <cwpline.list.join>[a]、[b]</cwpline.list.join>
+  <cwpline.salvage.none>沒有</cwpline.salvage.none>
+  <cwpline.salvage.role.weapon>武器</cwpline.salvage.role.weapon>
+  <cwpline.salvage.role.ammo>彈藥</cwpline.salvage.role.ammo>
+  <cwpline.salvage.role.medical>藥品</cwpline.salvage.role.medical>
+  <cwpline.salvage.role.suit>潛水衣</cwpline.salvage.role.suit>
+  <cwpline.salvage.role.valuable>貴重品</cwpline.salvage.role.valuable>
+  <cwpline.salvage.kind.wreck>沉船</cwpline.salvage.kind.wreck>
+  <cwpline.salvage.kind.ruin>遺跡</cwpline.salvage.kind.ruin>
+  <cwpline.salvage.kind.vessel>敵船</cwpline.salvage.kind.vessel>
+  <cwpline.storage.zone.none>未分區</cwpline.storage.zone.none>
+  <cwpline.storage.zone.medical>醫療區</cwpline.storage.zone.medical>
+  <cwpline.storage.zone.workshop>工作檯</cwpline.storage.zone.workshop>
+  <cwpline.storage.zone.engineering>工程區</cwpline.storage.zone.engineering>
+  <cwpline.storage.zone.bridge>主控室</cwpline.storage.zone.bridge>
+  <cwpline.storage.zone.airlock>出入口</cwpline.storage.zone.airlock>
+  <cwpline.storage.zone.armory>軍械</cwpline.storage.zone.armory>
+  <cwpline.storage.zone.cargo>貨艙</cwpline.storage.zone.cargo>
 </infotexts>

@@ -134,6 +134,7 @@ namespace CrewWorkPriorities
             b.Job = new BoardJob
             {
                 Offer = BoardJobs.ChoreOffer(item.ID, Source, b.Label, "Ownership", Tidy.Settings.Priority, WorkClass.Upkeep, SiteOf(item), pinnedTo: carrier),
+                ClaimWhenLegacy = true,
                 Appraise = (bot, offer) => Appraise(bot, state),
                 ActFor = bot => ActFor(bot, state),
                 Wanted = () => state.Bot != null || (Open() && Valid(state, Timing.TotalTime)),

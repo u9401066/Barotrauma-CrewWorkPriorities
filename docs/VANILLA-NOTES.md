@@ -67,7 +67,8 @@ flowchart TD
 
 - **One trip at a time:** `AddObjective` removes all other objectives of the same type (such as `ContainItem`). For types
   that allow several (such as `GetItem`), it removes the first one if `IsDuplicate` says it's the same, which by default
-  only compares their option. So a second trip usually replaces the first. Always use `Managed`.
+  only compares their option. So a second trip usually replaces the first. Always use `Executor.Trips` (2.22.7; `Managed`
+  before): with `<BoardFixes jobswave2>` it refuses a trip that would silently drop another job's live objective (Ref R78).
 - **`AIObjectiveGoTo` clears `SelectedSecondaryItem` every frame** (unless it's a ladder), but not `SelectedCharacter`:
   a bot can walk anywhere while still dragging someone.
 - **A parent waits for its sub-objective:** a non-concurrent objective with a sub-objective runs only that one; its own

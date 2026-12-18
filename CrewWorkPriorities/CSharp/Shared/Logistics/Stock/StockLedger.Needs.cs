@@ -44,6 +44,7 @@ namespace CrewWorkPriorities
                 row.Why = why;
                 break;
             }
+            if (row.First == RemedyKind.None && row.Id.Kind == StockKind.Medicine) { row.Why = "醫護做得出，照 2.22.6 自己做"; }
             BuildNeed(row);
         }
 
@@ -70,11 +71,18 @@ namespace CrewWorkPriorities
                 case RemedyKind.Craft: return CraftWhy(row);
                 case RemedyKind.Load: return row.Id.Kind == StockKind.TurretAmmo && AmmoStock.Settings.Enabled ? "砲彈庫存去裝" : null;
                 case RemedyKind.DeconBin: return DeconBins.Waiting > 0 ? $"拆解箱有 {DeconBins.Waiting} 件" : null;
-                case RemedyKind.SalePile: return Storage.SalePile != null && InPort ? "多的放到待售櫃" : null;
-                case RemedyKind.Advise: return row.ReportOnly ? "醫護做得出的照做，做不出的建議購買" : "船上補不到也做不出：建議購買";
+                // 2.22.7 review (ledger-1): only with a surplus item the pile may take and the pile's moves running.
+                case RemedyKind.SalePile:
+                    return Storage.SalesRun && InPort && Storage.SalePile != null && Storage.SaleCandidate(row.Id, now) != null ? "多的放到待售櫃" : null;
+                case RemedyKind.Advise:
+                    // 2.22.7 review (ledger-9): a medicine the medic makes aboard is not advised (MedicalCrafting stays its owner).
+                    if (row.Id.Kind == StockKind.Medicine) { return row.Id.Variant != null && MedicalCrafting.MakesAboard(row.Id.Variant.ToIdentifier()) ? null : "醫護做不出：建議購買"; }
+                    // 2.22.7 review (ledger-2): free cabinet room is not bought (the storage line says what to do).
+                    return row.Id.Kind == StockKind.Storage ? null : "船上補不到也做不出：建議購買";
                 case RemedyKind.Announce:
                     return row.Id.Kind == StockKind.Battery ? "電力負責人在 2.22.8（現在只報）"
-                        : row.Id.Kind == StockKind.Blood ? "血庫自己抽血（整備清單會說缺多少）" : "沒有人能補";
+                        : row.Id.Kind == StockKind.Blood ? "血庫自己抽血（整備清單會說缺多少）"
+                        : row.Id.Kind == StockKind.Storage ? "收納滿了：賣掉或拆掉多的（見 [CWP 收納]）" : "沒有人能補";
                 default: return null;
             }
         }
@@ -115,7 +123,8 @@ namespace CrewWorkPriorities
         {
             var r = row.Count;
             if (r == null || row.Side != HomeSide.Sub || !r.Target.Craft || !Fixes.HomeCraft.On) { return null; }
-            if (Covered) { return StockTargets.MakesUsable(r.Target) ? "在家照計畫做" : null; }
+            // 2.22.7 review (ledger-10): docked at home only while the last plan found a batch (or none was made yet).
+            if (Covered) { return StockTargets.MakesUsable(r.Target) && (!row.PlanKnown || row.PlanCraftable) ? "在家照計畫做" : null; }
             if (!PlansAtSea || !BoardJobs.On || r.Plan == null || !r.Plan.Ok || r.Gap.Craftable <= 0) { return null; }
             return $"材料夠做 {r.Gap.Craftable}";
         }
@@ -129,6 +138,8 @@ namespace CrewWorkPriorities
             // 2.22.7 K1 merge (NOTES-K2 §3): a Refill or Recycle remedy names one empty unit (EmptySample's entity id), so Empties
             // wants that item at once; none named: Empties only brings its routine's next round forward.
             int target = row.First is RemedyKind.Refill or RemedyKind.Recycle && row.Count?.EmptySample is Item sample && !sample.Removed ? sample.ID : 0;
+            // 2.22.7 review (ledger-1): a sale-pile remedy names one surplus item of the full zone (Storage.FindSales moves it).
+            if (row.First == RemedyKind.SalePile) { target = Storage.SaleCandidate(row.Id, Timing.TotalTime)?.ID ?? 0; }
             if (row.WaysFirst != row.First || row.Ways.Length == 0 || row.WaysTarget != target)
             {
                 row.Ways = WaysFrom(row.Remedies, row.First, target);

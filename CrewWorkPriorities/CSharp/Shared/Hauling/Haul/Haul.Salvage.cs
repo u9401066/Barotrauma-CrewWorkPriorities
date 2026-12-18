@@ -11,6 +11,14 @@ namespace CrewWorkPriorities
     /// <summary>2.22.7 (K3): the salvage haul, an explicit list carried across water.</summary>
     internal static partial class Haul
     {
+        /// <summary>
+        /// 2.22.7 review (salvage-1): a worn suit's tank (percent) a salvager needs to set out from aboard; below it the board
+        /// job is blocked and a haul still aboard ends (APPROX A-7.17: half a tank covers a site within the salvage range and back; Ref R98).
+        /// </summary>
+        internal const float SalvageAirLeave = 50f;
+        /// <summary>Out of our subs, below this (percent) the salvager stops fetching and heads home with what it carries.</summary>
+        internal const float SalvageAirTurn = 30f;
+
         /// <summary>The salvage haul each bot runs (the latest; a finished or dropped one no longer counts).</summary>
         private static readonly Dictionary<Character, AIObjectiveHaul> salvaging = new Dictionary<Character, AIObjectiveHaul>();
 

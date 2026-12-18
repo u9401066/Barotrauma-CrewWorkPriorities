@@ -69,7 +69,35 @@ namespace CrewWorkPriorities
             var speaker = s.LastHand != null && !s.LastHand.Removed && !s.LastHand.IsDead ? s.LastHand : null;
             if (speaker == null) { return; }
             Speech.Say(speaker, Talk.Chatter, Topic.Work,
-                Lines.Get("salvage.back", "[site]能拿的都拿回來了：[summary]。", ("site", NameOf(s.Sub)), ("summary", Words(s.Brought))), $"cwpsalvageback{s.Sub.ID}", 60f);
+                Lines.Get("salvage.back", "[site]能拿的都拿回來了：[summary]。", ("site", SpokenName(s.Sub)), ("summary", SpokenWords(s.Brought))), $"cwpsalvageback{s.Sub.ID}", 60f);
+        }
+
+        /// <summary>The role words' line ids (WreckSalvage's Roles order: weapon, ammunition, medicine, suit, valuable).</summary>
+        private static readonly string[] RoleLines = { "salvage.role.weapon", "salvage.role.ammo", "salvage.role.medical", "salvage.role.suit", "salvage.role.valuable" };
+
+        /// <summary>
+        /// 2.22.7 review (salvage-8): the counts by role in the players' language ("weapons 2, ammunition 5"), joined the
+        /// language's way (list.join); none: salvage.none.
+        /// </summary>
+        private static string SpokenWords(int[] counts)
+        {
+            string text = null;
+            for (int i = 0; i < counts.Length && i < WreckSalvage.RoleCount && i < RoleLines.Length; i++)
+            {
+                if (counts[i] == 0) { continue; }
+                string piece = $"{Lines.Get(RoleLines[i], WreckSalvage.RoleWord(i))} {counts[i]}";
+                text = text == null ? piece : Lines.Get("list.join", "[a]、[b]", ("a", text), ("b", piece));
+            }
+            return text ?? Lines.Get("salvage.none", "沒有");
+        }
+
+        /// <summary>2.22.7 review (salvage-8): the site's name in a bot line: its own name, else the kind in the players' language.</summary>
+        internal static string SpokenName(Submarine sub)
+        {
+            if (sub?.Info?.DisplayName?.Value is string shown && shown.Length > 0) { return shown; }
+            if (sub?.Info?.Name is string name && name.Length > 0) { return name; }
+            var place = Sides.PlaceOf(sub);
+            return place == Place.Ruin ? Lines.Get("salvage.kind.ruin", "遺跡") : place == Place.Wreck ? Lines.Get("salvage.kind.wreck", "沉船") : Lines.Get("salvage.kind.vessel", "敵船");
         }
 
         /// <summary>Counts by role in words ("武器 2、彈藥 5"; roles with none left out).</summary>

@@ -235,12 +235,19 @@ namespace CrewWorkPriorities
             ItemScan.Candidates(mayTarget, into);
         }
 
-        /// <summary>The items of one material (by identifier, plus any item with a tag of its own), into a new list.</summary>
+        /// <summary>
+        /// The items of one material, into a new list. 2.22.7 review (ledger-3): ItemScan.Candidates is a superset (every item
+        /// with a tag of its own, such as a player's placing, comes with it), so each one is tested again by its identifier.
+        /// </summary>
         private static List<Item> MaterialsOf(Identifier id)
         {
             var list = new List<Item>();
             scanMaterial = id;
             ItemScan.Candidates(mayMaterial, list);
+            for (int i = list.Count - 1; i >= 0; i--)
+            {
+                if (list[i].Prefab?.Identifier != id) { list.RemoveAt(i); }
+            }
             return list;
         }
 
@@ -278,6 +285,10 @@ namespace CrewWorkPriorities
             {
                 StockKind.Suits => percent >= 1f && (item.HasTag(Tags.HeavyDivingGear) || item.AllowedSlots.Contains(InvSlotType.OuterClothes)),
                 StockKind.O2Tanks or StockKind.Cells => percent >= 50f,
+                // 2.22.7 review (ledger-8): with the ledger on, welding fuel counts from half full as Readiness counts it, and an
+                // extinguisher above Empties' recycle line (a 4 % one is not stock); off: 2.22.6 (anything not used up).
+                StockKind.WeldFuel when Fixes.StockLedger.On => percent >= 50f,
+                StockKind.Extinguish when Fixes.StockLedger.On => percent > Empties.RecycleLine * 100f,
                 _ => item.Condition > 0f,
             };
         }

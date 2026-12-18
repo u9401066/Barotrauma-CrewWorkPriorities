@@ -115,8 +115,11 @@ namespace CrewWorkPriorities
 
         private bool Aboard => character.CurrentHull != null && HomeScope.IsHome(character.Submarine);
 
-        /// <summary>The order it's working on, out there: find safety shouldn't pull it home (see <see cref="Escort.KeepsOut"/>).</summary>
-        internal bool InField => !finished && !Abandon && (objectiveManager.CurrentOrder == this || (IsSalvage && objectiveManager.CurrentObjective == this)) && !Aboard;
+        /// <summary>
+        /// The order it's working on, out there: find safety shouldn't pull it home (see <see cref="Escort.KeepsOut"/>). 2.22.7
+        /// review (salvage-1): a salvage haul low on air is not in the field, so find safety may take it home (Ref R94).
+        /// </summary>
+        internal bool InField => !finished && !Abandon && (objectiveManager.CurrentOrder == this || (IsSalvage && objectiveManager.CurrentObjective == this && !SalvageAirLow(out _))) && !Aboard;
 
         public override void Act(float deltaTime)
         {
@@ -125,7 +128,11 @@ namespace CrewWorkPriorities
             Settle();
             CountCut();
             // 2.22.7 (K3): a salvage haul's items may lie in a container or on a wreck's corpse; only gone or taken ones leave the list.
-            if (IsSalvage) { queue.RemoveAll(SalvageGone); }
+            if (IsSalvage)
+            {
+                queue.RemoveAll(SalvageGone);
+                SalvageAirCheck();
+            }
             else { queue.RemoveAll(i => i.Removed || (i.GetRootInventoryOwner() is Character c && c != character) || (i.ParentInventory != null && i.GetRootInventoryOwner() != character)); }
             foreach (var i in queue.Where(i => i.GetRootInventoryOwner() == character).ToList())
             {

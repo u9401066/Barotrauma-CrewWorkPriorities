@@ -1,8 +1,8 @@
 // 2.22.7 (K4, SPEC-2.22.7 §3.8 W3): AIObjectiveSwapCharge (Logistics/Recharge, 2.20.0-2.22.6) and the swap part of
 // AIObjectiveRefuel merged: one objective for a unit in portable gear, and one one-frame swap (Exchange) that the machine
 // refuel calls too. No AIObjectiveMoveItem is ever made here (vanilla's MoveItem drops what it took out when it fails,
-// DropIfFails, ds 88124/88266; its container objective drops the removed items it can't pocket, AIObjectiveContainItem.
-// UnequipContainedItems, ds 65872): the spent unit goes into the bot's own pockets in the same frame, then onto a shelf or
+// DropIfFails, AIObjectiveMoveItem.cs :40, :172, Ref R96; its container objective drops the removed items it can't pocket,
+// AIController.UnequipContainedItems, AIController.cs :438, Ref R95): the spent unit goes into the bot's own pockets in the same frame, then onto a shelf or
 // to the empties. Idea only (official v1.15.40.0 0d8280eb, AIObjectiveMoveItem.cs and AIObjectiveContainItem.cs).
 using Barotrauma;
 using Barotrauma.Items.Components;

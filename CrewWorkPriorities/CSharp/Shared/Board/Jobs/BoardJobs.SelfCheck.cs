@@ -39,7 +39,7 @@ namespace CrewWorkPriorities
             var parts = new List<string>();
             if (outside != null) { parts.Add($"[CWP 執行器] 有東西在唯一的行程表之外（{outside}）"); }
             if (replaced) { parts.Add($"[CWP 執行器] {Executor.Trips.SilentReplaced} 個目標被同類目標默默取代"); }
-            if (placing) { parts.Add($"[CWP 執行器] 這一局放置失敗 {Executor.Trips.PlaceFailures} 次，比上一局（{Executor.Trips.PlaceFailuresLast}）多超過 2 次"); }
+            if (placing) { parts.Add($"[CWP 執行器] 這一局放置失敗 {Executor.Trips.PlaceFailures} 次，比上一局按局長換算的 {Executor.Trips.PlaceFailuresBaseline():0.#} 次多超過 2 次"); }
             if (legacy) { parts.Add($"[CWP 雜務] <BoardFixes jobswave2> 開著，舊路徑還派了 {LegacyRuns} 次人"); }
             if (pin != null) { parts.Add($"[CWP 雜務] 只給自己的工作被別人拿走（{pin}）"); }
             return string.Join("｜", parts);

@@ -1,6 +1,6 @@
 // 2.22.7 (K4, SPEC-2.22.7 §3.10, H1; C0 wrote the names): the three Home & Harbor names the home code used to hold as
 // literals (Crew/HomeScope, through 2.22.6) live only here now; the home code asks HomeFacts. Names only: nothing of Home &
-// Harbor's assembly is referenced or copied (REFERENCES R-7.17: the type names read from HomeAndHarborServer.dll, the tag
+// Harbor's assembly is referenced or copied (REFERENCES R88: the type names read from HomeAndHarborServer.dll, the tag
 // from Content/Characters/Scurrywag/Scurrywag.xml of the DLC 3714450).
 using Barotrauma;
 

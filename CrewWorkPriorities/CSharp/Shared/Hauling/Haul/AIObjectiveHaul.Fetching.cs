@@ -168,6 +168,13 @@ namespace CrewWorkPriorities
         private bool Take(Item item)
         {
             if (character.AIController is not HumanAIController ai || character.Inventory is not CharacterInventory inv) { return false; }
+            // 2.22.7 review (salvage-5): at the moment of taking too (the parent's Act waits while the fetch runs): a salvage
+            // item a player had within 60 s, or someone else took, leaves the list.
+            if (IsSalvage && SalvageGone(item))
+            {
+                queue.Remove(item);
+                return true;
+            }
             bool taken;
             if (Haul.HandsOnly(item))
             {

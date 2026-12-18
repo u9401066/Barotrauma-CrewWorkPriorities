@@ -3,6 +3,7 @@
 // words, in the line's fixed order), with their ends by EndCause only (§3.8), and capped per second (§3.7 "Republish cost",
 // §11): at most Weights.MaxLivePerSource live jobs per source (ErrandSource as the key's Sub) and Weights.Wave2MaxLive
 // together; a key a live lease or legacy run carries out is always admitted. The older sources (Closed null) are not capped.
+using Barotrauma;
 using System.Collections.Generic;
 using System.Text;
 
@@ -25,8 +26,27 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<int, int> admittedBySource = new Dictionary<int, int>();
         /// <summary>Wave-2 jobs admitted this second in all.</summary>
         private static int admitted;
-        /// <summary>Wave-2 publishes refused by a cap this round (cwp_board, the perf line's reading).</summary>
-        internal static int Capped { get; private set; }
+        /// <summary>Wave-2 jobs refused by a cap this round, each key once (cwp_board, the round line; 2.22.7 review jobs-5).</summary>
+        internal static int Capped => cappedKeys.Count;
+        /// <summary>The keys a cap refused this round (counted once each; at most <see cref="CappedKeysMax"/> kept).</summary>
+        private static readonly HashSet<WorkKey> cappedKeys = new HashSet<WorkKey>();
+        /// <summary>The most keys <see cref="cappedKeys"/> keeps (the count stops growing there).</summary>
+        private const int CappedKeysMax = 4096;
+        /// <summary>
+        /// 2.22.7 review (jobs-5): since when each admitted key has been live with nobody carrying it out (first admitted, last
+        /// admitted), so a key nobody takes cannot hold its source's slot forever.
+        /// </summary>
+        private static readonly Dictionary<WorkKey, (double Since, double Seen)> liveSince = new Dictionary<WorkKey, (double, double)>();
+        /// <summary>Keys resting after they held a slot <see cref="StarveAfter"/> seconds untaken while their source was capped.</summary>
+        private static readonly Dictionary<WorkKey, double> restUntil = new Dictionary<WorkKey, double>();
+        /// <summary>The sources a cap refused a key of this second and the last one.</summary>
+        private static readonly HashSet<int> cappedNow = new HashSet<int>(), cappedLast = new HashSet<int>();
+        /// <summary>Scratch: keys to forget (no allocation per second).</summary>
+        private static readonly List<WorkKey> staleKeys = new List<WorkKey>();
+        /// <summary>A key live this long untaken, while its source has more jobs than slots, gives its slot up (s).</summary>
+        private const double StarveAfter = 30.0;
+        /// <summary>How long a key that gave its slot up stays off the board (s).</summary>
+        private const double StarveRest = 60.0;
 
         /// <summary>Wave-2 runs started this round (leased and legacy; RESULT chores_jobs).</summary>
         internal static int ChoresGranted
@@ -94,20 +114,51 @@ namespace CrewWorkPriorities
         private static bool Admit(WorkKey key)
         {
             var w = Weights.Default;
+            double now = Timing.TotalTime;
+            bool busy = Busy(key);
+            // 2.22.7 review (jobs-5): a key that held a slot untaken while others of its source waited rests, so the rest are offered.
+            if (!busy && restUntil.TryGetValue(key, out double until) && now < until) { return false; }
             admittedBySource.TryGetValue(key.Sub, out int mine);
-            if (!Busy(key) && (mine >= w.MaxLivePerSource || admitted >= w.Wave2MaxLive))
+            if (!busy && (mine >= w.MaxLivePerSource || admitted >= w.Wave2MaxLive))
             {
-                Capped++;
+                if (cappedKeys.Count < CappedKeysMax) { cappedKeys.Add(key); }
+                cappedNow.Add(key.Sub);
                 return false;
             }
+            if (busy) { liveSince.Remove(key); }
+            else if (!liveSince.TryGetValue(key, out var live)) { liveSince[key] = (now, now); }
+            else if (now - live.Since >= StarveAfter && cappedLast.Contains(key.Sub))
+            {
+                liveSince.Remove(key);
+                restUntil[key] = now + StarveRest;
+                return false;
+            }
+            else { liveSince[key] = (live.Since, now); }
             admittedBySource[key.Sub] = mine + 1;
             admitted++;
             return true;
         }
 
-        /// <summary>Every second (Tick, before the sources): the caps count again.</summary>
+        /// <summary>Every second (Tick, before the sources): the caps count again; keys no longer offered or done resting are forgotten.</summary>
         private static void ResetCaps()
         {
+            cappedLast.Clear();
+            foreach (int source in cappedNow) { cappedLast.Add(source); }
+            cappedNow.Clear();
+            double now = Timing.TotalTime;
+            staleKeys.Clear();
+            foreach (var pair in liveSince)
+            {
+                if (now - pair.Value.Seen > 2.0) { staleKeys.Add(pair.Key); }
+            }
+            foreach (var key in staleKeys) { liveSince.Remove(key); }
+            staleKeys.Clear();
+            foreach (var pair in restUntil)
+            {
+                if (now >= pair.Value) { staleKeys.Add(pair.Key); }
+            }
+            foreach (var key in staleKeys) { restUntil.Remove(key); }
+            staleKeys.Clear();
             if (admitted == 0) { return; }
             admittedBySource.Clear();
             admitted = 0;
@@ -120,7 +171,11 @@ namespace CrewWorkPriorities
             endDone = endFailed = endTaken = endStuck = endOther = 0;
             admittedBySource.Clear();
             admitted = 0;
-            Capped = 0;
+            cappedKeys.Clear();
+            liveSince.Clear();
+            restUntil.Clear();
+            cappedNow.Clear();
+            cappedLast.Clear();
         }
     }
 }

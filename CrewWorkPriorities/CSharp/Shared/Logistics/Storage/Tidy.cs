@@ -193,6 +193,9 @@ namespace CrewWorkPriorities
             bool legacy = WorldState.HasHands(character, both: true) && !character.IsIncapacitated && !(current != null && current is not AIObjectiveIdle && current.Priority >= priority);
             if (!wave2 && !RosterSweep.Free(character, FreeNeed.Legacy(priority, FreeClaims.None, FreeFlags.BothHands | FreeFlags.AllowOrdered), "Tidy.TryStart", legacy)) { return false; }
             if (current is AIObjectiveLoadItems || current is AIObjectiveCleanupItems || current is AIObjectiveCleanupItem) { return false; }
+            // 2.22.7 review (jobs-7): a want this same pass set already at a priority as high (the blocked restock's tidy) stays
+            // published; the lighter scan never clears or lowers it.
+            if (state.Want != null && state.WantAt == now && state.WantPriority >= priority) { return false; }
             // The stack to put away and where: the bot's state's want (2.22.7: its pinned board job, Tidy.Board.cs).
             state.Want = state.WantTarget = null;
             state.WantBox = null;

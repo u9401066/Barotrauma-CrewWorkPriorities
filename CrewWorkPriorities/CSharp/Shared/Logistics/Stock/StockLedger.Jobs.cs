@@ -118,9 +118,15 @@ namespace CrewWorkPriorities
         {
             if (item == null || item.Removed || item.GetRootInventoryOwner() is Character || StockTargets.Skipped(item, now)) { return false; }
             if (StockTargets.SpotOf(row.Count.Target, item) != StockTargets.Spot.SubLoose || Fabrication.PlayerMade(item)) { return false; }
+            // 2.22.7 review (jobs-4): a unit the floor sweep carries or holds a job for is the sweep's (one job per physical item).
+            if (BoardJobs.Busy(new WorkKey(WorkKind.Job, item.ID, (int)ErrandSource.FloorSweep))) { return false; }
             claimed ??= Fabrication.ClaimedItems();
             return !claimed.Contains(item) && TakeGate.Judge(item) == PlayerFirstVerdict.Free;
         }
+
+        /// <summary>2.22.7 review (jobs-4): the ledger's move of this unit is offered this second or under way (the floor sweep leaves it).</summary>
+        internal static bool MoveLive(Item item) =>
+            item != null && moves.TryGetValue(item.ID, out var mj) && mj.Item == item && (mj.Bot != null || heardMoves.Contains(item.ID));
 
         /// <summary>One unit's move job (Rest layer, Upkeep class): the cached job with this second's offer and stake.</summary>
         private static bool OfferMove(Row row, Item item)

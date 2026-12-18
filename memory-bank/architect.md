@@ -89,8 +89,21 @@ flowchart TD
   never overwrite user edits.
 - Logs: the game's console logs; `tools/digest.py` summarises them.
 
+## The executor (2.22.7)
+
+- `Executor.Trips` (Board layer; the 2.22.6 `Managed` moved down from `Work/Scheduling`) is the one trip table. A trip that
+  does not outrank the bot's current CWP trip is refused (`TripGuard`), never silently replaced; `Actuator.Begin` does not
+  re-add a refused objective. An actuator interruption is recorded as Preempted, not as the bot giving up.
+- Upward delegates wired in `App/Wiring.cs`: `Executor.Trips.Forget = TaskSpawner.Forget`,
+  `Executor.Trips.DamageActive = () => DamageControl.Active`, `BoardJobs.LegacyClaim = RosterSweep.Claim` (the 2.22.6
+  errand claim for a legacy run when `jobswave2` is off). `BoardJobs.Sources` gains the logistics kinds in
+  `App/BoardKinds.Logistics.cs`; the Home & Harbor adapter declares `HomeFacts` from `Integrations/`.
+- The stock ledger (`Logistics/Stock`) is the one source of stock targets at sea and in port; `ItemIndex` is gone
+  (readers use `ItemScan`).
+
 ## Planned changes
 
-- 2.22.7: one executor (the old trip manager and the board executor merge), logistics on `BoardJobs`.
+- 2.22.8: decide `outsideretry` again (G12); W4/W5 leftovers; I6 at sea.
 - 2.22.8: `ClaimBook` goes; the lease is the only record of who does what.
-- 2.22.9: the legacy fallbacks and restore switches go (D1); a guarded fault returns that work to vanilla.
+- 2.22.9: the legacy fallbacks and restore switches go (D1); a guarded fault returns that work to vanilla. The wave-2
+  features' private trip tables fold into the board job (D-7.2, from the 2.22.7 review).

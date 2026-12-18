@@ -33,6 +33,8 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<(HomePlace, Zone), (int Free, int Total)> roomCount = new Dictionary<(HomePlace, Zone), (int, int)>();
         /// <summary>The zones full at the last count.</summary>
         private static readonly HashSet<(HomePlace, Zone)> fullZones = new HashSet<(HomePlace, Zone)>();
+        /// <summary>2.22.7 review (experience-9): a full zone is said free again only past this share of free slots (full under Weights' StorageFreeShare).</summary>
+        private const float FreeAgainShare = 0.15f;
         /// <summary>The kinds already said to have no cabinet this round.</summary>
         private static readonly HashSet<ItemPrefab> homelessSaid = new HashSet<ItemPrefab>();
         /// <summary>When the room is counted next, and when the digest prints next.</summary>
@@ -82,6 +84,51 @@ namespace CrewWorkPriorities
         internal static bool InSalePile(Item item) => RoomOn && item != null && (IsSalePile(item.Container) || (item.RootContainer is Item root && IsSalePile(root)));
 
         /// <summary>
+        /// 2.22.7 review (ledger-1): one item of the full zone <paramref name="zoneRow"/> (a Storage row's stock id) the sale
+        /// pile may take, or null: in one of the zone's fixed cabinets at the pile's home place (not a player's main cabinet,
+        /// the pile or the decon bin), sellable (ItemPrefab.CanBeSold), a bot may move it (no player's placing or touch,
+        /// TakeGate), nothing inside it, room for it in the pile, and surplus: above the ledger's target for its kind
+        /// (StockLedger.SurplusOf, with the surplus margin), or a kind the ledger keeps no target for that is salvage or other
+        /// loose stock (A-7.15: never medicine, medical devices, weapons, ammunition or explosives; a kind without a target only when it is
+        /// salvage or other loose stock, never tools, materials, food or parts).
+        /// </summary>
+        internal static Item SaleCandidate(StockId zoneRow, double now)
+        {
+            var pile = SalePile;
+            var pileBox = pile?.GetComponent<ItemContainer>();
+            int zi = Array.IndexOf(ZoneKeys, zoneRow.Variant);
+            if (pileBox?.Inventory == null || zi < 0) { return null; }
+            var zone = (Zone)zi;
+            var place = zoneRow.Scope != 0 ? HomePlace.Station : HomePlace.Sub;
+            if (HomeScope.PlaceOf(pile.Submarine) != place) { return null; }
+            foreach (var box in boxes.Values)
+            {
+                if (box.Mobile || box.Zone != zone || box.Place != place || box.Item.Removed || box.Container?.Inventory == null) { continue; }
+                if (IsSalePile(box.Item) || DeconBins.IsBin(box.Item) || PlayerHome(box.Item)) { continue; }
+                foreach (var item in box.Container.Inventory.AllItems)
+                {
+                    if (ForSale(item, now) && pileBox.Inventory.CanBePut(item)) { return item; }
+                }
+            }
+            return null;
+        }
+
+        /// <summary>The item may go to the sale pile (<see cref="SaleCandidate"/>'s rules for one item).</summary>
+        private static bool ForSale(Item item, double now)
+        {
+            if (item?.Prefab == null || item.Removed || item.Illegitimate || !item.Prefab.CanBeSold || Busy(item)) { return false; }
+            if (item.HasTag(Tags.IgnoredByAI) || item.OrderedToBeIgnored || (item.OwnInventory != null && !item.OwnInventory.IsEmpty())) { return false; }
+            if (skip.TryGetValue(item, out double until) && now < until) { return false; }
+            if (PlayerPlaced(item) || Precious.HasHome(item) || Armory.IsIssued(item) || Hazards.CarriesSource(item) || TablePrep.Staged(item)) { return false; }
+            if (ItemCatalog.Of(item)?.TurretAmmo == true || TakeGate.Judge(item) != PlayerFirstVerdict.Free) { return false; }
+            var kind = KindOf(item.Prefab);
+            if (kind is StoreKind.Medicine or StoreKind.MedicalDevice or StoreKind.Weapon or StoreKind.Ammo or StoreKind.Explosive) { return false; }
+            int surplus = StockLedger.SurplusOf(item.Prefab);
+            if (surplus != int.MinValue) { return surplus > 0; }
+            return kind is StoreKind.Salvage or StoreKind.Other;
+        }
+
+        /// <summary>
         /// Every 30 s from the module's tick: the zones' room counted into rows, and a zone that filled up or freed up said once
         /// (Key). No LINQ; the dictionaries are reused.
         /// </summary>
@@ -115,8 +162,12 @@ namespace CrewWorkPriorities
                     if (total <= 0) { continue; }
                     int scope = place == HomePlace.Station && HomeScope.Station != null ? HomeScope.Station.ID : 0;
                     roomRows.Add(new StockLevel(new StockId(StockKind.Storage, scope, ZoneKeys[(int)zone]), free, total, 0f, Basis.Known, now));
-                    bool full = free < share * total;
-                    if (full == fullZones.Contains(pair.Key)) { continue; }
+                    // 2.22.7 review (experience-9): hysteresis. A zone turns full under the share and is free again only past
+                    // FreeAgainShare, so a zone hovering at the line does not flip its Key line every count.
+                    bool wasFull = fullZones.Contains(pair.Key);
+                    bool full = wasFull ? free < FreeAgainShare * total : free < share * total;
+                    if (full) { SayFull(place, zone, scope); }
+                    if (full == wasFull) { continue; }
                     if (full)
                     {
                         fullZones.Add(pair.Key);
@@ -137,6 +188,19 @@ namespace CrewWorkPriorities
                 }
             }
             finally { Perf.End(RoomPerf, started); }
+        }
+
+        /// <summary>
+        /// 2.22.7 review (experience-8, spec-3; SPEC-2.22.7 §9): a full zone that nothing aboard can empty (the ledger's row
+        /// for it ends at Announce: no move, no decon bin, no sale pile) is said once per zone per hour (storage.full, chatter).
+        /// </summary>
+        private static void SayFull(HomePlace place, Zone zone, int scope)
+        {
+            var row = StockLedger.Of(new StockId(StockKind.Storage, scope, ZoneKeys[(int)zone]));
+            if (row == null || row.First != RemedyKind.Announce) { return; }
+            string zoneWord = Lines.Get($"storage.zone.{ZoneKeys[(int)zone]}", Name(zone));
+            Speech.Say(Speech.Anyone(), Talk.Chatter, Topic.Tidy, Lines.Get("storage.full", "[zone]的櫃子滿了，多的東西要賣掉或拆掉嗎？", ("zone", zoneWord)),
+                $"cwpstoragefull{(int)place}{ZoneKeys[(int)zone]}", 3600f, crew: true);
         }
 
         /// <summary>What a full zone's remedy is, in words: the sale pile, or the advice (§3.6 order; the station move is Harbor's).</summary>
@@ -201,6 +265,8 @@ namespace CrewWorkPriorities
             roomNext = digestNext = 0.0;
             linesPrinted = linesQuiet = quietSinceDigest = 0;
             zonesFilled = toSalePile = 0;
+            SaleWantAt = double.NegativeInfinity;
+            saleBox = null;
         }
 
         /// <summary>The items in a container (the sale pile's line).</summary>

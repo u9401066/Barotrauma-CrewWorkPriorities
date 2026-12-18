@@ -171,6 +171,16 @@ flowchart TD
 - 出艙救援（`<CareFixes outsideretry coverwait>`）：`out_retry`（換了出口）、`out_giveup`、`out_silent`（沒說話也沒原因的放棄：必須是 0）。
 - 撤離（`<CareFixes evaccarry>`）：`evac_kept`（帶著一起撤出的傷患）、`evac_dropped_intime`（拖得出去卻放下的傷患：必須是 0）。
 
+2.22.7 起還有：
+- 庫存帳（`<StockFixes ledger persist>`）：`stock_gaps`（回合結束時低於目標的列）、`stock_jobs`（有工作在做的缺口）、`stock_advise`（建議購買的缺口）、
+  `stock_none`（船上補不到又沒有商店可建議：只回報）、`stock_rows_known`（上次計數看到的列）、`persist_ok`（1：D8 檔讀到或是新的；0：讀取失敗，
+  歷史保留沒被覆寫）、`stock_turret_rows`（砲彈盤點寫的砲塔列）。
+- 第二波雜務（`<BoardFixes jobswave2>`）：`chores_jobs`（本回合派出的雜務）、`chores_capped`（因每種上限沒上板的工作，算不同的鍵）、
+  `exec_refused`（因同類工作目標一樣重要而拒絕的行程）、`exec_replaced`（被默默取代的 CWP 目標：必須是 0）、`exec_placefail`（原版放棄的
+  收納、歸還、補貨行程；正常大約是上一局依回合長度換算的次數）。
+- 收納（`<StockFixes storage>`）：`storage_full`（現在滿的區）、`storage_lines`（印出的 `[CWP 收納]` 行數）。
+- 拾回（`<IncidentFixes salvagewrecks>`）：`salvage_sites`（拾回過的地點）、`salvage_items`（帶回的件數）、`salvage_aborts`（因敵人停止的地點）。
+
 最後一行全是 ASCII，任何主控台編碼都不會變成亂碼。回合中稽核（`<Audit>`）會印紅色或橘色的 `[CWP 稽核]【…】`，每種每回合一次，
 每行都寫出是哪個機制做的（`（機制：…）`）：
 
@@ -357,6 +367,26 @@ flowchart TD
 `cwp_board check`：醫藥 (a)–(j)（每個鍵一個公告者、每個「沒人治」都有一個原因、補丁範圍、危機做藥照規則、每個救命計畫都有傷患事故、選藥快取抽查、
 醫療回報每步不超過畫格上限、醫療的暫停不超過它的秒數、宣告的危險源都找得到、救治和抬人沒有被舊路徑的原因擋著）、出艙救援 (a) 沒有沉默放棄、(b) 等掩護的救援有水中小隊、
 (c) 不重走失敗的出口，撤離 (a) 沒有來得及卻放下。狀態機組的規格數現在是 13/13。只印失敗。
+
+### 2.22.7 前幾局要看的行
+
+2.22.7 只做過離線檢查和一輪程式審查，從沒在遊戲裡跑過。正常跑一趟航程，中途停一個有商店的哨站，最好船上有幾個空氧氣瓶、有一區櫃子快滿；
+打開 `salvagewrecks` 的話，找一艘船員進去過的沉船。把「庫存」「雜務」「收納」「拾回」幾行回合行、`cwp_board` 總覽的執行器次數和 `[CWP RESULT]` 那行傳回來。
+
+| 改了什麼（開關） | 要看的 |
+| --- | --- |
+| 庫存帳（`<StockFixes ledger>`） | `[CWP 庫存]` 缺口和補救；回合行「庫存：缺口 N（工作 a、建議購買 b、沒辦法 c）｜本趟用掉…｜補回…」。整趟都停在「工作」卻沒有工作在跑，是要回報的錯。關：`ledger="false"`（回到 2.22.1 只在家補）。 |
+| 採購清單（`<StockFixes advisebuy>`） | 在商店每次停靠一次 `[CWP 採購]`，bot 說「船上缺…，這裡買得到（約 … 馬克），要買嗎？」。收納空間、電池、血袋、砲彈絕不能出現。關：`advisebuy="false"`。 |
+| D8 檔（`<StockFixes persist>`） | `persist_ok=1`；幾趟後 `ModConfigs/CrewWorkPriorities/campaigns/` 下有 `consumption.xml` 和 `trips.jsonl`。讀取失敗的紅字代表歷史保留、沒有遺失。關：`persist="false"`。 |
+| 收納空間（`<StockFixes storage>`） | `[CWP 收納] <區>（<地點>）滿了（剩 n%）→ …` 滿時一次、超過 15% 才印一次「有空位了」；用 `cwp_storage sale <編號>` 指定後，收納行的「待售」會增加。關：`storage="false"`。 |
+| 第二波雜務（`<BoardFixes jobswave2>`，下一回合） | 回合行「雜務：工作 N（…）｜結束…；被同類取代 0」；`exec_replaced` 必須是 0；`exec_placefail` 和上一局差不多。關：`jobswave2="false"`（照 2.22.6 各自挑人）。 |
+| 拾回（`<IncidentFixes salvagewrecks>`，預設關） | `[CWP 拾回]` 地點、一趟、帶回，`salvage.go`／`salvage.back` 用玩家的語言，「拾回：地點 n…帶回 k 件…；因敵人中止 h」。氧氣不到半罐的不派，出去後低於 30% 就回船。 |
+| 出艙救援（`<CareFixes outsideretry>`，仍預設關） | 打開時：「我沒辦法把[patient]帶回來（沒有人能出去），需要別人幫忙！」同一個原因只說一次，不會每 210 秒一次。 |
+
+`cwp_board check`：物流 (a) 每種庫存都有目標和補救、(b) 每個缺口都變成工作或建議、(c) 一個庫存只有一個寫入者、(d) 目標只有一個來源、
+(e) 母港事實和 Home & Harbor 相符；執行器 (a) 只有一個執行器、(b) 沒有默默取代、(c) 放置失敗不超過上一局換算後的次數＋2；雜務 (a) 沒有功能自己挑人、
+(b) 指定的工作由指定的 bot 拿；拾回 (a) 拾回的東西不在友方、中立、哨站或玩家身上、(b) 有已知敵人時沒有進行中的工作、(c) 沒有對活的或沒去過的地點派工作、
+(d) 沒有在需要潛水裝備的路上抱著重型潛水衣。只印失敗。
 
 ## 檢查重構
 

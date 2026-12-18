@@ -5,8 +5,8 @@
 // (Haul.ForSalvage: suits up, carries across water, stows at home once inside and dry). Both are registered as trips at
 // <see cref="TripPriority"/> (an actuated StockMove reports its own Priority field, 0, so unregistered it never outranked Idle).
 // The route never crosses an outpost, a station, a friendly or another vessel's room (only our subs' and the site's).
-// Ref R-7.2: HumanAIController.cs UnequipUnnecessaryItems (the heavy-suit abandon while a MoveItem targets one on a path that
-// needs gear, ds_all.cs 72264-72285): the haul has no MoveItem while out, its stow's MoveItem runs aboard. Idea only.
+// Ref R80: HumanAIController.cs UnequipUnnecessaryItems :682-710 (the heavy-suit abandon while a MoveItem targets one on a path
+// that needs gear): the haul has no MoveItem while out, its stow's MoveItem runs aboard. Idea only.
 using Barotrauma;
 using Barotrauma.Items.Components;
 using Microsoft.Xna.Framework;
@@ -81,6 +81,7 @@ namespace CrewWorkPriorities
         /// <summary>Once a second (from Publish): each salvageable site's bundles as jobs, within its hands.</summary>
         private static void PublishSites(double now)
         {
+            StepAfter(now);
             if (!SitesOn || SalvageSites.All.Count == 0) { return; }
             long started = Perf.Begin();
             busy.Clear();
@@ -99,6 +100,9 @@ namespace CrewWorkPriorities
                     if (site.BotSeconds >= Fixes.SalvageTime.Value) { SalvageSites.Finished(site, budget: true); }
                     continue;
                 }
+                // 2.22.7 review (salvage-9): no scan while every hand of the site is on a run (it would only feed the note).
+                int hands = (int)Fixes.SalvageHands.Value - HandsOn(site.Sub);
+                if (hands <= 0) { continue; }
                 ScanSite(site.Sub, siteFound, now);
                 if (siteFound.Count == 0)
                 {
@@ -107,7 +111,7 @@ namespace CrewWorkPriorities
                     continue;
                 }
                 SalvageSites.Note(site, null, siteFound);
-                int free = (int)Fixes.SalvageHands.Value - HandsOn(site.Sub);
+                int free = hands;
                 for (int i = 0; i < siteFound.Count && free > 0; i++)
                 {
                     var lead = siteFound[i];
@@ -128,9 +132,11 @@ namespace CrewWorkPriorities
             var lead = items[0];
             var key = new WorkKey(WorkKind.Job, lead.ID, (int)ErrandSource.WreckSalvage);
             float value = LeaseRules.ClassValue(WorkClass.Upkeep);
+            // 2.22.7 review (ledger-7): the price points per item, the ledger's lives once per missing unit of the bundle.
             float points = 0f;
-            foreach (var item in items) { points += Value(item); }
-            var stake = new Stake(Layer.Rest, 0f, 0f, Weights.Default.DefaultWork, prevented: GapLives(items), points: value + points);
+            foreach (var item in items) { points += Points(item); }
+            float lives = GapLives(items);
+            var stake = new Stake(Layer.Rest, 0f, 0f, Weights.Default.DefaultWork, prevented: lives, points: value + points + lives * PointsPerLife);
             var offer = new WorkOffer(key, $"拾回：{lead.Name}{(items.Count > 1 ? $" 等 {items.Count} 件" : "")}", "WreckSalvage", value,
                 siteHull: HullOf(lead)?.ID ?? 0, cls: WorkClass.Upkeep, ttl: 3f, stake: stake);
             BoardJobs.Publish(new BoardJob
@@ -158,15 +164,36 @@ namespace CrewWorkPriorities
             var hull = HullOf(lead);
             if (hull == null) { return Appraisal.Blocked("不在船艙裡"); }
             if (HomeOf(lead, bot) == null) { return Appraisal.Blocked("船上沒地方放"); }
-            if (!Fits(bot, lead)) { return Appraisal.Blocked("身上放不下"); }
+            if (!SiteFits(bot, lead)) { return Appraisal.Blocked("身上放不下"); }
             var route = PathCache.Find(bot, hull.ID, true, out float leg, out float speed);
             float there = PathCache.Seconds(route, leg, speed);
             if (float.IsNaN(there) || float.IsInfinity(there)) { return Appraisal.Blocked("沒有確定的路線"); }
             if (route != null && Foreign(route, site) is string foreign) { return Appraisal.Blocked($"路線經過{foreign}"); }
-            var parts = HazardMap.Route(bot, hull.ID, Weights.Default.DefaultWork);
+            // 2.22.7 review (salvage-1): a worn suit's tank under Haul.SalvageAirLeave never sets out (it would run dry in the water).
+            if (DivingGear.WornDivingGear(bot, out float air) != null && air < Haul.SalvageAirLeave) { return Appraisal.Blocked($"潛水裝氧氣只剩 {air:0}%"); }
+            // 2.22.7 review (salvage-2): a way through the water is appraised as the haul makes it (suited before the exit:
+            // HazardMap.AppraiseOutside, the walk to the last room of ours on the route, then the swim); a site docked to us by
+            // its own rooms (no outside part) as a walk.
+            bool water = route == null || route.Unreachable || route.Outside > 0f;
+            string hard = null;
+            var parts = water ? HazardMap.AppraiseOutside(bot, ExitOf(route), hull.WorldPosition, Weights.Default.DefaultWork, out hard)
+                : HazardMap.Route(bot, hull.ID, Weights.Default.DefaultWork);
+            if (hard != null) { return Appraisal.Blocked(hard); }
             float risk = Combine(parts);
             if (!Risk.WithinCap(WorkClass.Upkeep, risk, 0f, Weights.Default, out string why)) { return Appraisal.Blocked(why ?? "太危險"); }
             return new Appraisal(there * 2f + Weights.Default.DefaultWork, true, risk, parts, 0f, 0f, pickup: lead.ID);
+        }
+
+        /// <summary>The last room of our subs on the route (the exit the swim starts from; 0: none known).</summary>
+        private static int ExitOf(PathCache.Route route)
+        {
+            if (route == null) { return 0; }
+            int exit = 0;
+            foreach (int id in route.Hulls)
+            {
+                if (Leases.HullOf(id) is Hull h && WorldState.IsCrewSub(h.Submarine)) { exit = id; }
+            }
+            return exit;
         }
 
         /// <summary>The first room on the route that is neither our subs' nor the site's, in words (null: none; §3.9 "Do not").</summary>
@@ -230,7 +257,7 @@ namespace CrewWorkPriorities
             if (sitRec != null && !sitRec.GoSaid)
             {
                 sitRec.GoSaid = true;
-                Speech.Say(bot, Talk.Chatter, Topic.Work, Lines.Get("salvage.go", "我去[site]把有用的東西搬回來。", ("site", SalvageSites.NameOf(site))), $"cwpsalvagego{site.ID}", 60f);
+                Speech.Say(bot, Talk.Chatter, Topic.Work, Lines.Get("salvage.go", "我去[site]把有用的東西搬回來。", ("site", SalvageSites.SpokenName(site))), $"cwpsalvagego{site.ID}", 60f);
             }
             return new Actuation
             {
@@ -288,16 +315,8 @@ namespace CrewWorkPriorities
             var bot = lease.Bot;
             if (bot == null) { return; }
             var site = SalvageSites.Of(run.Site);
-            int n = 0;
-            foreach (var item in run.Items)
-            {
-                if (!Brought(item, bot)) { continue; }
-                n++;
-                SiteBrought++;
-                int i = Array.IndexOf(Roles, RoleOf(item));
-                if (i >= 0 && site != null) { site.Brought[i]++; }
-                StockLedger.Salvaged(i >= 0 ? RoleWord(i) : "其他", 1); // 2.22.7 K3 merge (NOTES-K1 §5): the ledger's 補回 and D8's trip line
-            }
+            // 2.22.7 review (salvage-7): what is still on the carrier is followed and counted once aboard (WreckSalvage.Aftercare).
+            int n = CountRun(run.Items, bot, site, Timing.TotalTime);
             if (site != null && n > 0) { site.LastHand = bot; }
             string where = $"{SalvageSites.Kind(Sides.PlaceOf(run.Site))} {SalvageSites.NameOf(run.Site)}";
             if (n > 0) { Log.Key(LogArea.Logistics, $"[CWP 拾回] {bot.Name} 從{where} 帶回 {n}/{run.Items.Count} 件{(n < run.Items.Count && !string.IsNullOrEmpty(why) ? $"（其餘：{why}）" : "")}"); }
@@ -324,6 +343,9 @@ namespace CrewWorkPriorities
                     if (item == null || item.Removed || WorldState.IsCrewSub(item.Submarine) || item.IsOwnedBy(bot)) { continue; }
                     var place = Sides.PlaceOf(item.Submarine);
                     var owner = item.GetRootInventoryOwner() as Character;
+                    // 2.22.7 review (salvage-6): what the run no longer takes (a living one or a crewmate has it, it lies in the
+                    // open water) is not the run's target: the haul dropped it (SalvageGone).
+                    if ((owner != null && (!owner.IsDead || Sides.IsCrew(owner))) || item.Submarine == null) { continue; }
                     bool ok = place is Place.Wreck or Place.Ruin && !item.Illegitimate && (owner == null ||
                         (owner.IsDead && !SalvageSites.Played(owner) && !Sides.IsCrew(owner) && owner.TeamID != CharacterTeamType.FriendlyNPC));
                     check($"拾回目標不在友方、中立、前哨站、玩家身上：{item.Name}", ok, $"{Sides.Words(place)}{(owner != null ? $"，在 {owner.Name} 身上" : "")}{(item.Illegitimate ? "，贓物" : "")}");
@@ -361,6 +383,7 @@ namespace CrewWorkPriorities
             fitted.Clear();
             stacks.Clear();
             valueOf.Clear();
+            afters.Clear();
             SiteBrought = 0;
         }
     }

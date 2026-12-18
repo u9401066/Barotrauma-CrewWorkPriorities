@@ -2,10 +2,28 @@
 <!-- 2.22.7 bot lines (logistics wave 2: the stock ledger, the purchase list, the storage room, wreck and ruin salvage; SPEC-2.22.7 §9). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. stock.craft stays in Stock.*.xml (2.22.1). -->
 <infotexts language="English" nowhitespace="false">
   <cwpline.stock.advise>We're short of [items]. They sell them here (about [price] mk), want to buy some?</cwpline.stock.advise>
-  <cwpline.stock.advise.noprice>We're short of [items]. Remember to restock at the next port.</cwpline.stock.advise.noprice>
+  <cwpline.stock.advise.noprice>We're short of [items]. I can't read the prices, check this port's stores.</cwpline.stock.advise.noprice>
   <cwpline.stock.refill>I'll refill the empty [item].</cwpline.stock.refill>
   <cwpline.storage.full>The lockers in [zone] are full. Should we sell or scrap the extras?</cwpline.storage.full>
   <cwpline.salvage.go>I'm heading into [site] to bring back what's useful.</cwpline.salvage.go>
   <cwpline.salvage.back>Got everything worth taking from [site]: [summary].</cwpline.salvage.back>
   <cwpline.salvage.stop>There's [enemy] in [site], everyone pull back!</cwpline.salvage.stop>
+  <cwpline.list.join>[a], [b]</cwpline.list.join>
+  <cwpline.salvage.none>nothing</cwpline.salvage.none>
+  <cwpline.salvage.role.weapon>weapons</cwpline.salvage.role.weapon>
+  <cwpline.salvage.role.ammo>ammo</cwpline.salvage.role.ammo>
+  <cwpline.salvage.role.medical>medicine</cwpline.salvage.role.medical>
+  <cwpline.salvage.role.suit>diving suits</cwpline.salvage.role.suit>
+  <cwpline.salvage.role.valuable>valuables</cwpline.salvage.role.valuable>
+  <cwpline.salvage.kind.wreck>the wreck</cwpline.salvage.kind.wreck>
+  <cwpline.salvage.kind.ruin>the ruins</cwpline.salvage.kind.ruin>
+  <cwpline.salvage.kind.vessel>the enemy ship</cwpline.salvage.kind.vessel>
+  <cwpline.storage.zone.none>the unsorted area</cwpline.storage.zone.none>
+  <cwpline.storage.zone.medical>the medical bay</cwpline.storage.zone.medical>
+  <cwpline.storage.zone.workshop>the workshop</cwpline.storage.zone.workshop>
+  <cwpline.storage.zone.engineering>engineering</cwpline.storage.zone.engineering>
+  <cwpline.storage.zone.bridge>the bridge</cwpline.storage.zone.bridge>
+  <cwpline.storage.zone.airlock>the airlock</cwpline.storage.zone.airlock>
+  <cwpline.storage.zone.armory>the armory</cwpline.storage.zone.armory>
+  <cwpline.storage.zone.cargo>the cargo hold</cwpline.storage.zone.cargo>
 </infotexts>

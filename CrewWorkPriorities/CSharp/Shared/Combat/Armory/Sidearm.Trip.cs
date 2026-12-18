@@ -88,8 +88,9 @@ namespace CrewWorkPriorities
                 SpeakIfFails = false,
                 AllowToFindDivingGear = false
             };
+            // 2.22.7 review (jobs-1): refused by the trip table (another job's objective of the type kept): no trip.
+            if (!Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Arm, $"常備武器{best.Name}", Settings.Priority, Cond.Peace))) { return false; }
             jobs[bot] = new Job { Objective = objective, Gun = best, Started = now };
-            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Arm, $"常備武器{best.Name}", Settings.Priority, Cond.Peace));
             Claim(bot, bot, $"拿常備武器@{best.Name}");
             var root = best.RootContainer ?? best;
             string where = root != best ? $"{root.Name} @ {Storage.HullName(root.CurrentHull)}" : Storage.HullName(best.CurrentHull);
@@ -128,6 +129,8 @@ namespace CrewWorkPriorities
         {
             if (keyholder?.AIController is not HumanAIController ai) { return false; }
             var objective = new AIObjectiveHandOver(keyholder, ai.ObjectiveManager, weapon, bot, Settings.Priority);
+            // 2.22.7 review (jobs-1): never over another job's live hand-over (vanilla keeps one objective of a type).
+            if (Executor.Trips.RefuseUntracked(ai.ObjectiveManager, objective, GearKind.Arm, $"遞交{weapon.Name}", Settings.Priority)) { return false; }
             ai.ObjectiveManager.AddObjective(objective);
             jobs[bot] = new Job { Objective = objective, Gun = weapon, Keyholder = keyholder, Started = now };
             Claim(bot, keyholder, $"幫{bot.Name}拿武器@{weapon.Name}");
@@ -191,8 +194,9 @@ namespace CrewWorkPriorities
                 // What it carries counts (vanilla counts through the filter: excluding it would pick up stack after stack).
                 ItemFilter = i => Weapons.IsUsableAmmoFor(i, info) && !Armory.InsideWeapon(i) && Loadout.IsRestockSource(i, bot) && !Armory.IsLocked(i, bot)
             };
+            // 2.22.7 review (jobs-1): refused by the trip table: no trip.
+            if (!Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Ammo, $"常備彈藥{string.Join("/", info.Ammo)}", Settings.Priority, Cond.Peace))) { return false; }
             jobs[bot] = new Job { Objective = objective, Info = info, UnitsAtStart = units, Started = now };
-            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Ammo, $"常備彈藥{string.Join("/", info.Ammo)}", Settings.Priority, Cond.Peace));
             Claim(bot, bot, $"拿常備彈藥@{weapon.Name}");
             Log.Line($"[CWP 常備] {bot.Name} 的 {weapon.Name} 備彈 {units:0.#}/{Settings.Ammo} 份 → 去拿彈藥", Color.LightBlue);
             return true;

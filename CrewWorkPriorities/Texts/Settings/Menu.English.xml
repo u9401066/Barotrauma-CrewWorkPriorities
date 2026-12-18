@@ -34,7 +34,7 @@
   <cwpmenu.preset.confirm>Applying "[name]" replaces your current settings; the old file is kept as settings.prev.xml (when it is an unchanged preset, the earlier backup is kept instead). [what]</cwpmenu.preset.confirm>
   <cwpmenu.vanilla.what>CWP's work stops at once; from the next round CWP's behaviour patches are all removed and the bots are vanilla bots; CWP's repairs of other mods' item definitions stay, and its adapters for other mods stay bound but idle (all of it goes only when you restart the game).</cwpmenu.vanilla.what>
   <cwpmenu.balanced.what>CWP's shipped settings.</cwpmenu.balanced.what>
-  <cwpmenu.autonomy.what>Balanced, plus: salvage supplies from cleared enemy ships, and change into combat gear on a monster alarm.</cwpmenu.autonomy.what>
+  <cwpmenu.autonomy.what>Balanced, plus: salvage supplies from cleared enemy ships and from nearby wrecks and ruins the crew has entered (suited bots swim over), and change into combat gear on a monster alarm.</cwpmenu.autonomy.what>
   <cwpmenu.prev.what>Swap back to the previous settings file; the current one becomes the previous one.</cwpmenu.prev.what>
   <cwpmenu.nextround>Takes effect next round</cwpmenu.nextround>
   <cwpmenu.nextlaunch>Takes effect after a restart</cwpmenu.nextlaunch>

@@ -108,7 +108,8 @@ namespace CrewWorkPriorities
             var step = plan.Step;
             string target = step.Recipe.TargetItem.Name.Value;
             var objective = new AIObjectiveFabricate(crafter, manager, step.Fab, step.Recipe, step.Items);
-            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Craft, target, priority, Cond.None) { Medical = true });
+            // 2.22.7 review (jobs-1): refused by the trip table (another job's objective of the type kept): nothing starts.
+            if (!Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Craft, target, priority, Cond.None) { Medical = true })) { return false; }
             var started = new Job { Bot = crafter, Manager = manager, Objective = objective, Lease = lease };
             job = started;
             if (lease == null)
@@ -192,7 +193,8 @@ namespace CrewWorkPriorities
                 AllowStealing = false,
                 SpeakIfFails = false
             };
-            Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Craft, $"取出{item.Name}", priority, Cond.None) { Medical = true });
+            // 2.22.7 review (jobs-1): refused by the trip table: no fetch.
+            if (!Executor.Trips.Add(manager, objective, new TripInfo(GearKind.Craft, $"取出{item.Name}", priority, Cond.None) { Medical = true })) { return false; }
             fetch = new Fetch { Bot = bot, Manager = manager, Objective = objective, Item = item };
             Log.Line($"[CWP] {bot.Name}：去{item.Container.Name}取出 {item.Name}", Color.LightGreen);
             return true;

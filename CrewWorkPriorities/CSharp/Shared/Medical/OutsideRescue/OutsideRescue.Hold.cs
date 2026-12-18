@@ -50,6 +50,13 @@ namespace CrewWorkPriorities
         /// bot is back aboard and able (or gone), and with the machine off.
         /// </summary>
         private static readonly HashSet<Character> outUnderCover = new HashSet<Character>();
+        /// <summary>
+        /// 2.22.7 review (rescue-1): crew knocked down outside while out under the cover, with a hostile still within a
+        /// patient's berth of them: the cover was beaten there, for every patient within that berth (not only their own run).
+        /// Filled once a second (<see cref="PruneQuiet"/>); dropped when the crewmate is able, back aboard, gone or no hostile
+        /// is near it any more.
+        /// </summary>
+        private static readonly List<Character> beatenCover = new List<Character>();
         /// <summary><see cref="BackAboard"/> as a delegate built once.</summary>
         private static readonly Predicate<Character> backAboard = BackAboard;
 
@@ -89,6 +96,9 @@ namespace CrewWorkPriorities
                 float berth = WaitFloor(BleedingOut(run.Patient));
                 if (NearestHostile(run.Patient.WorldPosition, berth, out _, out _)) { RecordSpot(run, run.Patient.WorldPosition, run.Patient.Submarine, true, berth); }
             }
+            // 2.22.7 review (rescue-1): a guard (or rescuer) knocked down under the cover near this patient beat the cover here
+            // too: this run holds on its place even with other guards out, as for its own downed crewmate (fresh-3).
+            if (!run.CoverBeaten && beatenCover.Count > 0) { BeatenNear(run); }
             guard = null;
             spot = false;
             bool hostile = NearestHostile(run.Patient.WorldPosition, atPatient, out enemy, out gap);
@@ -126,13 +136,14 @@ namespace CrewWorkPriorities
                 var bot = lease.Bot;
                 if (!HomeScope.IsAtHome(bot) || (bot.CurrentHull is Hull h && Escort.IsExit(h)))
                 {
-                    guard = bot;
-                    // Final review fresh-1: a guard knocked down out there is where the cover was beaten (Held).
+                    guard ??= bot;
+                    // Final review fresh-1: a guard knocked down out there is where the cover was beaten (Held). 2.22.7 review
+                    // (rescue-1): every guard out is noted, not only the first found.
                     if (!parked) { outUnderCover.Add(bot); }
-                    return true;
+                    else { return true; }
                 }
             }
-            return false;
+            return guard != null;
         }
 
         /// <summary>The wait's hostile is still there: active, hostile, within <paramref name="hold"/> of the patient or the band of the spot (r4a-2, recheck 6).</summary>
@@ -274,6 +285,7 @@ namespace CrewWorkPriorities
         /// </summary>
         private static void PruneQuiet(bool machine)
         {
+            NoteBeaten(machine);
             if (!machine) { outUnderCover.Clear(); }
             else if (outUnderCover.Count > 0) { outUnderCover.RemoveWhere(backAboard); }
             if (quiet.Count == 0) { return; }
@@ -283,6 +295,45 @@ namespace CrewWorkPriorities
             }
             foreach (var patient in quietGone) { QuietEpisode(patient, null); }
             quietGone.Clear();
+        }
+
+        /// <summary>
+        /// 2.22.7 review (rescue-1): once a second, the crew out under the cover now down out there with a hostile within a
+        /// patient's berth join <see cref="beatenCover"/>; those able again, back aboard, gone or with no hostile near leave it.
+        /// </summary>
+        private static void NoteBeaten(bool machine)
+        {
+            if (!machine)
+            {
+                beatenCover.Clear();
+                return;
+            }
+            for (int i = beatenCover.Count - 1; i >= 0; i--)
+            {
+                var c = beatenCover[i];
+                if (BackAboard(c) || WorldState.IsAble(c) || !NearestHostile(c.WorldPosition, WaitFloor(BleedingOut(c)), out _, out _)) { beatenCover.RemoveAt(i); }
+            }
+            foreach (var c in outUnderCover)
+            {
+                if (c == null || c.Removed || c.IsDead || WorldState.IsAble(c) || HomeScope.IsAtHome(c) || beatenCover.Contains(c)) { continue; }
+                if (NearestHostile(c.WorldPosition, WaitFloor(BleedingOut(c)), out _, out _)) { beatenCover.Add(c); }
+            }
+        }
+
+        /// <summary>
+        /// The run's patient lies within a patient's berth of a crewmate knocked down under the cover (<see cref="beatenCover"/>)
+        /// with a hostile still there: that place becomes the run's cover-beaten spot (held at the berth).
+        /// </summary>
+        private static void BeatenNear(Run run)
+        {
+            float berth = WaitFloor(BleedingOut(run.Patient));
+            foreach (var c in beatenCover)
+            {
+                if (c == run.Patient || Vector2.Distance(c.WorldPosition, run.Patient.WorldPosition) >= berth) { continue; }
+                if (!NearestHostile(c.WorldPosition, berth, out _, out _)) { continue; }
+                RecordSpot(run, c.WorldPosition, c.Submarine, true, berth);
+                return;
+            }
         }
 
         /// <summary>No longer out under the cover (<see cref="outUnderCover"/>): gone, dead, or aboard, able and not at an exit.</summary>

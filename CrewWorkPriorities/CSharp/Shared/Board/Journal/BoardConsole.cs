@@ -107,7 +107,7 @@ namespace CrewWorkPriorities
             }
             if (WorkBoard.Reentries > 0 || WorkBoard.Mutations > 0) { sb.Append($"\n  重入 {WorkBoard.Reentries} 次、決策時改到工作清單 {WorkBoard.Mutations} 次"); }
             // 2.22.7 K2 merge (NOTES-K2 §1): the one executor's refusals, silent replacements and placing failures (-1: no previous round).
-            sb.Append($"\n  執行器：拒絕取代 {Executor.Trips.Refused}、被同類默默取代 {Executor.Trips.SilentReplaced}、放置失敗 {Executor.Trips.PlaceFailures}（上一局 {Executor.Trips.PlaceFailuresLast}）");
+            sb.Append($"\n  執行器：拒絕取代 {Executor.Trips.Refused}、被同類默默取代 {Executor.Trips.SilentReplaced}、放置失敗 {Executor.Trips.PlaceFailures}（上一局 {(Executor.Trips.PlaceFailuresLast < 0 ? "—" : Executor.Trips.PlaceFailuresLast.ToString())}）");
             return sb.ToString();
         }
 

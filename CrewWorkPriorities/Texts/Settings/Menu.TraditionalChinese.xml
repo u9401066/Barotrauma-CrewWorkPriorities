@@ -34,7 +34,7 @@
   <cwpmenu.preset.confirm>套用「[name]」會取代目前的設定，舊檔留在 settings.prev.xml（目前是沒改過的預設組合時，保留原本的上一份）。[what]</cwpmenu.preset.confirm>
   <cwpmenu.vanilla.what>CWP 的動作立刻停下；下一回合起 CWP 的行為修補全部拿掉，bot 照原版；其他模組的物品定義修正照常，其他模組的轉接仍掛著但不動作（重開遊戲才完全消失）。</cwpmenu.vanilla.what>
   <cwpmenu.balanced.what>CWP 的出廠設定。</cwpmenu.balanced.what>
-  <cwpmenu.autonomy.what>平衡，再加上：清空敵船後去搬物資、聽到怪物警報會換裝。</cwpmenu.autonomy.what>
+  <cwpmenu.autonomy.what>平衡，再加上：清空敵船後去搬物資、穿潛水衣去搬船員進過的沉船和遺跡裡有用的東西、聽到怪物警報會換裝。</cwpmenu.autonomy.what>
   <cwpmenu.prev.what>換回上一份設定檔；目前的這份會變成上一份。</cwpmenu.prev.what>
   <cwpmenu.nextround>下一回合生效</cwpmenu.nextround>
   <cwpmenu.nextlaunch>重開遊戲生效</cwpmenu.nextlaunch>

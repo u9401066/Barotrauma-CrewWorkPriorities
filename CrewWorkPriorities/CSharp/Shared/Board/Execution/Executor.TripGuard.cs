@@ -1,14 +1,15 @@
 // 2.22.7 K2 (SPEC-2.22.7 §3.8 W2, §10.3 執行器). The no-silent-replace rule at Executor.Trips.Add and the executor's
 // self-check readings. Vanilla keeps one objective per type (AIObjectiveManager.AddObjective removes every other objective of
-// the same runtime type unless AllowMultipleInstances, then only the first duplicate: official AIObjectiveManager.cs:119-131
-// @ v1.15.40.0, ds 87264, V1), so a CWP trip added for one job silently took a live one of its type from another job. With
+// the same runtime type unless AllowMultipleInstances, then only the first duplicate: official AIObjectiveManager.cs:108-132
+// @ v1.15.40.0, Ref R78, V1), so a CWP trip added for one job silently took a live one of its type from another job. With
 // <BoardFixes jobswave2> (read at round start) a trip that would drop a live CWP objective (a trip of the table or an actuator
 // run, not yet ended) of another job that ranks at least as high is refused (EndCause.Outranked); one that outranks it takes
 // over openly (recorded as preempted). Counted per round: refusals, silent replacements of actuated objectives (self-check
 // 執行器 (b)) and placing failures (a stow, return or stock trip that vanilla abandoned: AIObjectiveMoveItem drops the item when
-// it fails unless DropIfFails is false, ds 88124/88266, V4; self-check 執行器 (c) against the last round's count + 2).
+// it fails unless DropIfFails is false, AIObjectiveMoveItem.cs :40, :172, Ref R96, V4; self-check 執行器 (c) against the last round's count, scaled to the round's length, + 2).
 using Barotrauma;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 
 namespace CrewWorkPriorities
 {
@@ -77,11 +78,74 @@ namespace CrewWorkPriorities
                 return true;
             }
 
+            /// <summary>The objectives <see cref="Add"/> refused (2.22.7 review jobs-1: the actuator never adds one of them later).</summary>
+            private static readonly ConditionalWeakTable<AIObjective, object> refusedAdds = new ConditionalWeakTable<AIObjective, object>();
+            /// <summary>Scratch: the live CWP objectives an actuated add may drop (<see cref="BeforeActuatedAdd"/>; reused).</summary>
+            private static readonly List<AIObjective> atRisk = new List<AIObjective>();
+
+            /// <summary>
+            /// 2.22.7 review (jobs-1): <see cref="Add"/> refused this objective (another job's objective of its type was kept). A
+            /// feature that ignored Add's answer must not get it onto the bot another way: ChoreBoard.Bound and Actuator.Begin ask.
+            /// </summary>
+            internal static bool WasRefused(AIObjective objective) => objective != null && refusedAdds.TryGetValue(objective, out _);
+
+            /// <summary>
+            /// 2.22.7 review (jobs-1): an objective added outside the trip table (a hand-over: AIObjectiveHandOver) would make vanilla
+            /// drop a live CWP objective of another job ranking at least <paramref name="priority"/>; under the guard such an add is
+            /// refused (counted and said like <see cref="Add"/>'s). True: refused, don't add it.
+            /// </summary>
+            internal static bool RefuseUntracked(AIObjectiveManager manager, AIObjective objective, GearKind kind, string label, float priority)
+            {
+                if (!Guarded || manager == null || objective == null) { return false; }
+                var info = new TripInfo(kind, label, priority, Cond.None);
+                if (Blocker(manager, objective, info) is not AIObjective keep) { return false; }
+                Refuse(manager, objective, info, keep);
+                return true;
+            }
+
+            /// <summary>
+            /// 2.22.7 review (jobs-10): the actuator is about to add <paramref name="objective"/> itself (vanilla's AddObjective); the
+            /// live trip-table objectives of its type it may drop are noted, so <see cref="AfterActuatedAdd"/> can count them.
+            /// </summary>
+            internal static void BeforeActuatedAdd(AIObjectiveManager manager, AIObjective objective)
+            {
+                atRisk.Clear();
+                if (manager == null || objective == null) { return; }
+                var type = objective.GetType();
+                foreach (var o in manager.Objectives)
+                {
+                    if (o == objective || o.GetType() != type || o.Abandon || o.IsCompleted) { continue; }
+                    if (table.TryGetValue(o, out _) && !endings.TryGetValue(o, out _)) { atRisk.Add(o); }
+                }
+            }
+
+            /// <summary>
+            /// 2.22.7 review (jobs-10): a live trip-table objective the actuator's own add dropped was replaced silently (another
+            /// job's work lost): recorded as replaced and counted for self-check 執行器 (b).
+            /// </summary>
+            internal static void AfterActuatedAdd(AIObjectiveManager manager, AIObjective objective)
+            {
+                if (manager == null) { atRisk.Clear(); return; }
+                foreach (var o in atRisk)
+                {
+                    if (manager.Objectives.Contains(o)) { continue; }
+                    // An actuated one is counted by Mark (CountEnding); a plain trip of the table here.
+                    bool owned = Actuator.Owns(o);
+                    Mark(o, TripEnd.Replaced, Describe(objective));
+                    if (owned) { continue; }
+                    SilentReplaced++;
+                    Audit.Count("執行器", "被同類取代");
+                }
+                atRisk.Clear();
+            }
+
             /// <summary>A refused trip: recorded (preempted: no penalty, the feature retries), counted, said once per 30 s per bot.</summary>
             private static void Refuse(AIObjectiveManager manager, AIObjective objective, TripInfo info, AIObjective keep)
             {
                 table.Remove(objective);
                 table.Add(objective, info);
+                refusedAdds.Remove(objective);
+                refusedAdds.Add(objective, null);
                 Mark(objective, TripEnd.Preempted, $"{Describe(keep)} 還在做");
                 Refused++;
                 Audit.Count("執行器", "拒絕取代");
@@ -143,13 +207,33 @@ namespace CrewWorkPriorities
             /// <summary>The former second table's type names (2.22.7 C0 moved them here).</summary>
             private static readonly string[] LeftoverTypes = { "Managed", "ManagedInfo", "ManagedEnd", "ManagedEnding" };
 
-            /// <summary>Self-check 執行器 (c): the placing failures this round within the last round's count + 2 (no last round: true).</summary>
-            internal static bool PlaceFailuresWithin() => PlaceFailuresLast < 0 || PlaceFailures <= PlaceFailuresLast + 2;
+            /// <summary>
+            /// Self-check 執行器 (c): the placing failures this round within the last round's count, scaled to this round's length
+            /// when it is the longer (2.22.7 review experience-12: a long mission after a short outpost round is no regression),
+            /// plus 2 (no last round: true).
+            /// </summary>
+            internal static bool PlaceFailuresWithin() => PlaceFailuresLast < 0 || PlaceFailures <= PlaceFailuresBaseline() + 2;
+
+            /// <summary>The last round's placing failures scaled to this round's length so far (at least the raw count; -1: no last round).</summary>
+            internal static double PlaceFailuresBaseline()
+            {
+                if (PlaceFailuresLast < 0) { return -1; }
+                double hours = (Timing.TotalTime - roundStartedAt) / 3600.0;
+                return lastRoundHours > 0.01 && hours > lastRoundHours ? PlaceFailuresLast * hours / lastRoundHours : PlaceFailuresLast;
+            }
+
+            /// <summary>When this round started and how long the last one ran (hours), for <see cref="PlaceFailuresBaseline"/>.</summary>
+            private static double roundStartedAt, lastRoundHours;
 
             /// <summary>Round start (ResetEndings): the counters start again, the placing failures kept as the next baseline.</summary>
             private static void ResetGuard()
             {
-                if (roundSeen) { PlaceFailuresLast = PlaceFailures; }
+                if (roundSeen)
+                {
+                    PlaceFailuresLast = PlaceFailures;
+                    lastRoundHours = (Timing.TotalTime - roundStartedAt) / 3600.0;
+                }
+                roundStartedAt = Timing.TotalTime;
                 roundSeen = true;
                 Refused = 0;
                 SilentReplaced = 0;
