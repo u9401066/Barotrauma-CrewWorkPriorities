@@ -107,9 +107,9 @@ namespace CrewWorkPriorities
         /// <summary>
         /// What the sub's stock targets want of this spare's kind (0: no target, or &lt;HomeFixes stock&gt; off; 2.22.7: the
         /// ledger's top-up, <see cref="KeepOf"/>): the sub keeps at least that much, so a station spare carried over is never
-        /// what StockTargets draws straight back.
+        /// what StockTargets draws straight back. Also the sub's keep for the station fuel draw (Refuel.PickSpare, canisters-3).
         /// </summary>
-        private static int SubStockWant(Item sample)
+        internal static int SubStockWant(Item sample)
         {
             spareKeepGaps.Clear();
             StockTargets.Gaps(HomeSide.Sub, spareKeepGaps);

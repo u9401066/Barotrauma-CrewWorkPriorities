@@ -16,7 +16,10 @@
    issues were fixed in the settle and recheck rounds 2-5 found none.
 3. **12-18 items folded into 2.22.7** (G16, FIXPLAN-1218 section 2): F2 canisters and harbor, F1 storage, F3 chat
    width, docked round-end origins and executor words, merged into `dev-2.22`; 12 new switches (default true, in the
-   legacy line). power-2 waits for 2.22.8.
+   legacy line). power-2 waits for 2.22.8. The fold-in review's 20 findings are fixed in `fix(2.22.7): fold-in review:
+   ...` (same switches, no new line): the "nowhere" memory asks the cabinets of its kind, main re-choice with hysteresis,
+   kept partial tanks no longer counted as spares, typed shelf slots, width-folded names, the 'nobody' mute pruned,
+   NoSurgeonFor's widened gate, version and docs (CITATION, changenote, TESTING, ROADMAP); merge subjects: G17.
 
 ## Relevant files
 

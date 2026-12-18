@@ -9,6 +9,18 @@ first. A change to the constitution is recorded here before it is made. Newest f
 
 ---
 
+## G17 - 2026-12-19 - The 2.22.7 merge commits keep their `merge(...)` subjects
+
+- Context: the fold-in review (experience-9) found four unpushed `dev-2.22` merges (4430f1f, d956f4a, 565292e, 84ee7ac)
+  with the type `merge`, which git-workflow Art.3 does not list; the earlier 2.22.7 package merges used `chore(2.22.7)`.
+  The released tag `v2.22.6.1` already holds three `merge(2.22.6.1)` commits, and Art.5 step 3 itself writes the
+  integrator merge as `merge K1: …`.
+- Options: (1) rewrite the four merges with a merge-keeping rebase; (2) keep them and record the exception.
+- Decision: (2). Rewriting merges on the release branch risks the integration for a word; the pushed tag can't be
+  rewritten anyway. From now on a merge commit uses `chore(<version>): merge …` (Art.3's types only).
+- Consequences: `git log` of 2.22.6.1 and 2.22.7 shows seven `merge(...)` subjects; no tool parses the type.
+- Status: decided.
+
 ## G16 - 2026-12-19 - 2.22.7 carries 2.22.6.1 and folds in the 12-18 fixes
 
 - Context: the 12-18 games produced FIXPLAN-1218. Section 1 shipped as hotfix 2.22.6.1 (tag `v2.22.6.1`); section 2

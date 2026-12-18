@@ -220,7 +220,7 @@ namespace CrewWorkPriorities
             {
                 EnsureMap(now);
                 CountRoom();
-                if (NoPlaceOn) { StepNoPlace(placeRoomNow, now); }
+                if (NoPlaceOn) { StepNoPlace(now); }
                 if (MainRepickOn) { StepMains(now); }
                 if (!rows) { return; }
                 roomRows.Clear();

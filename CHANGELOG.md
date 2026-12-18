@@ -86,7 +86,8 @@ installed game, no HarmonyX check, no play. 2.22.7 adds no patch; with the 2.22.
 - `<HomeFixes craft>` keeps its default and now also governs the ledger's crafts at sea (D-7.4).
 - `<CareFixes outsideretry="true">` (was false in 2.22.6; false = the 2.22.5 wait, give-up and retry).
 - From the 12-18 rounds: `<StockFixes noplace="true" mainrepick="true" emptybin="true" shelfswap="true" cellsuse="true">`,
-  `<HomeFixes cleanupcrates="true" stationcap="true" stationspares="true" stationfuel="true" stationadvice="true">`.
+  `<HomeFixes cleanupcrates="true" stationcap="true" stationspares="true" stationfuel="true" stationadvice="true">`
+  (false = 2.22.7 before these rounds).
 - `<HomeFixes widthfold="true" endtags="true">` (from the 12-18 rounds; both apply at once).
 - `cwp_board legacy` turns all of them off (and `persist` too: a legacy round never changes the rates).
 
@@ -283,9 +284,9 @@ only (the pre-commit hook); not played.
 - **One "nowhere to put it" for the whole crew (`noplace`):** when a kind of item has nowhere to go at the sub or the
   station for a reason that is the place's (all cabinets that take it are full, none takes it, no cabinet, fire or
   radiation), the crew remembers it once. Tidying, the floor sweep and vanilla's cleanup (no more walking to the same item
-  again and again) skip it until something of that kind is put into a cabinet there, the place's room grows (counted
-  every 30 s, stack room included, so a take is seen), or the entry runs out (full 10 min, none takes it 20 min, fire
-  1 min). A locked cabinet or no way there stays the asking bot's own wait. In round 1 of 12-18 there were 374
+  again and again) skip it until something of that kind is put into a cabinet there, a cabinet that takes the kind has
+  room for it again (counted every 30 s, so a take is seen; the cabinets there change in number), or the entry runs out
+  (full 10 min, none takes it 20 min, fire 1 min). A locked cabinet or no way there stays the asking bot's own wait. In round 1 of 12-18 there were 374
   "沒有地方收" lines; vanilla's cleanup asked 277 of them.
 - **The cause is named:** the reason says full, locked, none takes it, unreachable or fire, not all of them at once; the
   round's 收納 line counts them (`沒地方放 滿 N、標籤不收 N…`, and the memory's own counts).
@@ -295,7 +296,9 @@ only (the pre-commit hook); not played.
   (one kind per 4 slots), hands one kind to a cabinet of the same zone that takes it and has far more free slots (at least
   3, and twice the old one's plus 2); never a main cabinet you set with `cwp_storage home`. A new main cabinet is chosen
   by free slots, not size. At the 12-18 station a 6-slot supplies cabinet held 7 kinds with 0 free next to an empty
-  medicine cabinet.
+  medicine cabinet. A full main hands its kind only to a cabinet that holds all of the kind's stacks there with a slot
+  to spare, never back to one it left this round, and once per 30 minutes per kind; a refill shelf or cold box main is
+  never "full", and fire or radiation at the main pauses its clock.
 - **Storage room counts what is usable (`storage`):** refill shelves and docks, cold boxes, NonInteractable, ID-locked,
   burning or irradiated cabinets are no room. The "full" line says how many slots to free (not a percentage), how much
   more fits on the stacks already there, and the biggest hoard. The sale pile takes the lowest tier first (loot and
@@ -327,6 +330,28 @@ only (the pre-commit hook); not played.
   stay ammo-stock trips for damage control's deferral (S7-11).
 - **Not done here:** the power-2 note (a stopped power source handed to refuelling or the reactor's keeper) stays in
   2.22.8; it is a new dispatch, not a small fix.
+
+### Review of the 12-18 fold-in (same switches; no new line, no new switch)
+- **"Nowhere" memory lasts (`noplace`):** a "full" entry is forgotten when a cabinet that takes the kind has room again
+  or the place's cabinets change, not whenever anything is taken anywhere there (most entries ended at the next 30 s
+  count). A mix of a cabinet in fire and one this bot can't use is no longer written for the whole crew as "fire". With
+  `noplace` off, the round's 收納 line no longer shows the "沒地方放" counts and no cause is looked up.
+- **Main cabinets settle (`mainrepick`):** see the storage section above; a kind larger than any cabinet (94 oxygen tanks
+  in the airlock cabinets) no longer moves its main every few minutes with a gathering wave each time.
+- **Outpost partial tanks (`stationspares`):** a kept partial tank no longer counts toward the outpost's oxygen reserve,
+  the sub's keep or the arrival report, so full tanks are still carried over. A kept one at 15 % above the due line and
+  above what is in is used at a normal due swap.
+- **Shelf swap (`shelfswap`):** an empty diving-suit locker slot no longer counts as a free tank shelf slot.
+- **Single-use cells (`cellsuse`):** a used cell is never combined into one in a cleanup crate or across the
+  sub/outpost ownership line.
+- **Outpost fuel from the sub (`stationfuel`):** the sub keeps its stock-ledger top-up too, as the spares carry does.
+- **Full-width names (`widthfold`):** item, alias and bot names are folded the same way as the chat line, so
+  「！拿 手槍（消音）」 matches again on the dedicated server.
+- **Outside rescue (`outsideretry`):** "nobody can go" is said again after the patient got up, after any other give-up
+  and after the machine was off (rule R3).
+- **Surgery (`surgerycall`):** the player surgery call and the arrival line check the surgery capability as 2.22.7 does
+  elsewhere (no change with Neurotrauma).
+- Words: the `cwp_board legacy` line uses each switch's own name; the Simplified Chinese guard line says 米.
 
 ## [2.22.6.1] - 2026-12-18
 

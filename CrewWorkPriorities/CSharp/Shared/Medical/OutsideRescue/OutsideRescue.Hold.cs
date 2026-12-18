@@ -288,6 +288,17 @@ namespace CrewWorkPriorities
             NoteBeaten(machine);
             if (!machine) { outUnderCover.Clear(); }
             else if (outUnderCover.Count > 0) { outUnderCover.RemoveWhere(backAboard); }
+            // 2.22.7 review (misc-2): the 'nobody can go' memory ends with the episode, as the quiet registry does (R3, M4).
+            if (!machine) { nobodySaid.Clear(); }
+            else if (nobodySaid.Count > 0)
+            {
+                foreach (var patient in nobodySaid.Keys)
+                {
+                    if (!runs.ContainsKey(patient) && !IsCandidate(patient, out _)) { quietGone.Add(patient); }
+                }
+                foreach (var patient in quietGone) { nobodySaid.Remove(patient); }
+                quietGone.Clear();
+            }
             if (quiet.Count == 0) { return; }
             foreach (var patient in quiet.Keys)
             {

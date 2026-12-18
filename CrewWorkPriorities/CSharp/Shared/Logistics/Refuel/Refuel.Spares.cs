@@ -72,7 +72,11 @@ namespace CrewWorkPriorities
                 var fromThere = spares.Where(s => s.Place == source && Reachable(machine, s.Item) && Usable(machine, s.Item, level, now, topUp)).ToList();
                 if (fromThere.Count == 0) { continue; }
                 int reserve = Reserve(source, machine, fromThere[0].Item);
-                if (need == DrawNeed.Restock && source == HomePlace.Sub) { reserve = System.Math.Max(reserve, Upkeep.SubKeepOf(fromThere[0].Item)); }
+                // 2.22.7 review (canisters-3): the same keep as the harbor's spares carry (the sub's stock-ledger top-up too).
+                if (need == DrawNeed.Restock && source == HomePlace.Sub)
+                {
+                    reserve = System.Math.Max(reserve, System.Math.Max(Upkeep.SubKeepOf(fromThere[0].Item), Harbor.SubStockWant(fromThere[0].Item)));
+                }
                 if (!HomeScope.MayDraw(source, machine.Place, need, fromThere.Count, reserve, consumerHasUsable: false)) { continue; }
                 if (Best(machine, bot, level, now, s => s.Place == source, topUp) is Item other) { return other; }
             }
@@ -124,8 +128,12 @@ namespace CrewWorkPriorities
             return Worth(machine, item.ConditionPercentage, level, topUp);
         }
 
-        /// <summary>A spare of this condition counts as one for an empty machine of the kind (the reports, the restock): the swap rules' own measure.</summary>
-        private static bool Counts(Machine machine, float condition) => Worth(machine, condition, 0f, false);
+        /// <summary>
+        /// A spare of this condition counts as one for an empty machine of the kind (the reports, the restock): the swap rules'
+        /// own measure, for a full spare. 2.22.7 review (canisters-1): a kept partial tank (S7-9) never counts, so the
+        /// station's reserve, the sub's keep and the arrival report aren't met by 40-64 % tanks.
+        /// </summary>
+        private static bool Counts(Machine machine, float condition) => Worth(machine, condition, 0f, false, partials: false);
 
         /// <summary>
         /// What the other place keeps for itself: the station its &lt;Home reserveoxygen reservefuel&gt;; the sub what its
@@ -210,8 +218,10 @@ namespace CrewWorkPriorities
             {
                 if (!Fixes.CellsUse.On || old.Condition <= 0f || old.IsFullCondition) { return null; }
                 RefreshSpares(Timing.TotalTime);
+                // 2.22.7 review (canisters-4): never a partner in a crate vanilla's cleanup empties, nor across the ownership line.
                 partner = spares.Where(s => s.Place == machine.Place && s.Item != old && !s.Item.Removed && s.Item.Prefab == old.Prefab && s.Item.Condition > 0f &&
                         !s.Item.IsFullCondition && s.Item.Container is Item c && Storage.HoldsSpares(c) && c.HasAccess(bot) && c.IsInteractable(bot) &&
+                        !(Fixes.CleanupCrates.On && c.HasTag(Tags.AllowCleanup)) && HomeScope.MayStore(old, c) &&
                         !Storage.Unreachable(bot, c) && Reachable(machine, s.Item) && s.Item.GetRootInventoryOwner() is not Character)
                     .OrderBy(s => Vector2.DistanceSquared(s.Item.WorldPosition, bot.WorldPosition)).Select(s => s.Item).FirstOrDefault();
                 return partner?.Container;

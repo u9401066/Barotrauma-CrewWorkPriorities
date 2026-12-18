@@ -18,6 +18,14 @@ namespace CrewWorkPriorities
 
         /// <summary>This round's candidates (null: not built yet).</summary>
         private static List<MatchCandidate> candidates;
+        /// <summary>The candidates were built with &lt;HomeFixes widthfold&gt; on (misc-1: rebuilt when the switch changes).</summary>
+        private static bool candidatesFolded;
+
+        /// <summary>
+        /// A name as the query is matched: 2.22.7 review (misc-1), with &lt;HomeFixes widthfold&gt; folded the same way as the
+        /// chat line (ChatGrammar.FoldWidth), so 「手槍（消音）」 still matches when NFKC does nothing (the dedicated server).
+        /// </summary>
+        private static string MatchName(string text) => ItemMatch.Normalize(Fixes.WidthFold.On ? ChatGrammar.FoldWidth(text) : text);
         /// <summary>The prefab of each candidate's identifier.</summary>
         private static readonly Dictionary<string, ItemPrefab> prefabsById = new Dictionary<string, ItemPrefab>(StringComparer.OrdinalIgnoreCase);
         /// <summary>Item component element names, and whether they make an item pickable (a Pickable or derived type).</summary>
@@ -189,7 +197,8 @@ namespace CrewWorkPriorities
         /// <summary>This round's candidates, built on first use: every pickable prefab shown in the menus, with its names.</summary>
         private static List<MatchCandidate> Candidates()
         {
-            if (candidates != null) { return candidates; }
+            if (candidates != null && candidatesFolded == Fixes.WidthFold.On) { return candidates; }
+            candidatesFolded = Fixes.WidthFold.On;
             candidates = new List<MatchCandidate>();
             prefabsById.Clear();
             foreach (var prefab in ItemPrefab.Prefabs)
@@ -197,8 +206,8 @@ namespace CrewWorkPriorities
                 if (prefab == null || prefab.HideInMenus || !Pickable(prefab)) { continue; }
                 string id = prefab.Identifier.Value;
                 if (prefabsById.ContainsKey(id)) { continue; }
-                var names = new List<string> { ItemMatch.Normalize(prefab.Name.Value), ItemMatch.Normalize(Compat.EnglishName(prefab)) };
-                if (Aliases.TryGetValue(id, out var words)) { names.AddRange(words.Select(ItemMatch.Normalize)); }
+                var names = new List<string> { MatchName(prefab.Name.Value), MatchName(Compat.EnglishName(prefab)) };
+                if (Aliases.TryGetValue(id, out var words)) { names.AddRange(words.Select(MatchName)); }
                 names.RemoveAll(n => n.Length == 0);
                 prefabsById[id] = prefab;
                 candidates.Add(new MatchCandidate(id, names.Distinct().ToList(), 0));
@@ -256,17 +265,17 @@ namespace CrewWorkPriorities
             int full = raw.IndexOf('；');
             if (full >= 0 && full < semi) { return false; }
             string head = raw.Substring(0, semi).Trim();
-            return ItemMatch.Normalize(head) == ItemMatch.Normalize(addressee);
+            return MatchName(head) == MatchName(addressee);
         }
 
         /// <summary>The managed bot of that name (case and width ignored); null: none or no name.</summary>
         private static Character BotNamed(string name)
         {
             if (string.IsNullOrWhiteSpace(name)) { return null; }
-            string wanted = ItemMatch.Normalize(name);
+            string wanted = MatchName(name);
             foreach (var c in Character.CharacterList)
             {
-                if (Config.IsManagedBot(c) && ItemMatch.Normalize(c.Name) == wanted) { return c; }
+                if (Config.IsManagedBot(c) && MatchName(c.Name) == wanted) { return c; }
             }
             return null;
         }

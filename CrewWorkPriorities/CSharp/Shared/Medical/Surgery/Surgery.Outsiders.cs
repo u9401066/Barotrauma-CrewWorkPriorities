@@ -111,7 +111,7 @@ namespace CrewWorkPriorities
         internal static string NoSurgeonFor(Character p)
         {
             if (!Settings.Operate) { return "bot 不開刀（<Surgery operate=\"false\">），要玩家來開"; }
-            if (!NtBridge.Present) { return "沒有 Neurotrauma"; }
+            if (!NtBridge.Present && !Capabilities.Has(Capability.Surgery)) { return "沒有 Neurotrauma（或其他手術模組）"; }
             if (MedicalKnowledge.SurgeryRules == null) { return "medical.xml 沒有手術規則"; }
             var plan = PlanFor(Findings(p, Examined(p)), MedicalKnowledge.Operations, SettingOn, Settings.Procedures);
             if (plan.Empty) { return plan.Skipped.Count > 0 ? string.Join("；", plan.Skipped) : "沒有 bot 會做的術式"; }

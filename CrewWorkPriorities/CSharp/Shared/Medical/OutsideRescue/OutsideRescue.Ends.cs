@@ -21,9 +21,10 @@ namespace CrewWorkPriorities
         /// speech language for the radio line (<see cref="SayWhy"/>, recheck 3 r3b-1).
         /// A quiet run (the same wait as the last give-up) ends with a Detail line only. <paramref name="cover"/>: a give-up for
         /// want of cover (Waiting's NoWay; Bringing held by a hostile at its limit, recheck 8 rounds8-1): the episode is remembered
-        /// in the quiet registry; any other give-up ends the episode (<see cref="QuietEpisode"/>).
+        /// in the quiet registry; any other give-up ends the episode (<see cref="QuietEpisode"/>). <paramref name="nobody"/>: the
+        /// 'nobody can go' give-up (<see cref="NobodyGiveUp"/>); any other cause ends that episode too (2.22.7 review misc-2, R3).
         /// </summary>
-        private static void GiveUp(Run run, RescueRunEvent ev, string why, string say, double now, Character rescuer = null, bool cover = false)
+        private static void GiveUp(Run run, RescueRunEvent ev, string why, string say, double now, Character rescuer = null, bool cover = false, bool nobody = false)
         {
             if (run.Ended) { return; }
             var state = Fire(run, ev, now, why);
@@ -33,6 +34,8 @@ namespace CrewWorkPriorities
                 Log.Problem(LogArea.Medical, $"[CWP 出艙救援] {run.Patient.Name} 的救援在「{state}」收到 {ev}，表上沒有往放棄的路，仍照放棄處理");
             }
             var patient = run.Patient;
+            // 2.22.7 review (misc-2): a give-up for another cause is a new cause, so the next 'nobody can go' is said again.
+            if (!nobody) { nobodySaid.Remove(patient); }
             rescuer ??= run.Objective?.Rescuer;
             if (string.IsNullOrEmpty(why)) { Silent++; }
             cooldowns[patient] = (why, now + FailCooldown);
@@ -63,7 +66,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The last 'nobody can go' block said per patient (2.22.7 review rescue-3): a Going stint that ends with no grant gives up
-        /// with the outside.why.nobody line once while the same block lasts; cleared by a grant, by any other end and at round start.
+        /// with the outside.why.nobody line once while the same block lasts; cleared by a grant, by any other end or give-up, when
+        /// the patient is no longer down outside with no run, with the machine off (PruneQuiet) and at round start.
         /// </summary>
         private static readonly Dictionary<Character, string> nobodySaid = new Dictionary<Character, string>();
 
@@ -76,7 +80,7 @@ namespace CrewWorkPriorities
             string block = run.LastBlock ?? "";
             if (nobodySaid.TryGetValue(run.Patient, out var said) && said == block) { run.Quiet = true; }
             nobodySaid[run.Patient] = block;
-            GiveUp(run, RescueRunEvent.Lost, $"出艙 {Hysteresis.RescueGoing:0} 秒沒有人能去{(block.Length > 0 ? $"（{block}）" : "")}", SayWhy("nobody"), now);
+            GiveUp(run, RescueRunEvent.Lost, $"出艙 {Hysteresis.RescueGoing:0} 秒沒有人能去{(block.Length > 0 ? $"（{block}）" : "")}", SayWhy("nobody"), now, nobody: true);
         }
 
         /// <summary>

@@ -4,6 +4,10 @@
 // has been full for MainFullFor, or is main for more kinds than its size allows (KindCap), gives one kind per count to a
 // fixed cabinet of the same zone that takes that kind and has far more usable free slots (never over a main the players
 // set with cwp_storage home, cwphomeset); ChooseMain prefers a cabinet under its kind cap and with the most free slots.
+// 2.22.7 review (storage-2, storage-3): "full" is the main's own empty slots (not the crew's usable room: a refill shelf or
+// cold box main is never "full", fire or radiation at it pauses the clock); a full main gives its kind only to a cabinet
+// that holds all of the kind's stacks at the place with a slot to spare, never back to one it left this round, and at most
+// once per RepickHold per (place, kind), so gathering doesn't carry the same stacks back and forth.
 using Barotrauma;
 using Microsoft.Xna.Framework;
 using System;
@@ -18,9 +22,13 @@ namespace CrewWorkPriorities
         private const double MainFullFor = 300.0;
         /// <summary>The new main has at least this many usable free slots, and at least twice the old one's plus two.</summary>
         private const int RepickFree = 3;
+        /// <summary>storage-2: a (place, kind) re-chosen because its main was full waits this long (game seconds) before the next.</summary>
+        private const double RepickHold = 1800.0;
 
         /// <summary>Since when each (place, kind)'s main cabinet has had no free slot.</summary>
         private static readonly Dictionary<(HomePlace, StoreKind), double> mainFullSince = new Dictionary<(HomePlace, StoreKind), double>();
+        /// <summary>storage-2: each (place, kind)'s last re-choice this round: the cabinet it left and when.</summary>
+        private static readonly Dictionary<(HomePlace, StoreKind), (Item From, double At)> lastRepick = new Dictionary<(HomePlace, StoreKind), (Item, double)>();
         /// <summary>The round's re-choices.</summary>
         private static int mainsRepicked;
 
@@ -42,16 +50,53 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>The cabinet's empty slots (0 when it is no usable general room: Storage.Capacity.Usable).</summary>
-        private static int FreeSlots(Box box, Character sample)
+        private static int FreeSlots(Box box, Character sample) => Usable(box, sample) ? MainEmpty(box) : 0;
+
+        /// <summary>storage-3: the main's own empty slots, whoever may use them (a burning or locked main isn't "full").</summary>
+        private static int MainEmpty(Box box)
         {
             var inv = box.Container?.Inventory;
-            if (inv == null || !Usable(box, sample)) { return 0; }
+            if (inv == null) { return 0; }
             int free = 0;
             for (int i = 0; i < inv.Capacity; i++)
             {
                 if (inv.GetItemAt(i) == null) { free++; }
             }
             return free;
+        }
+
+        /// <summary>storage-3: fire or (for the sample bot) radiation at the cabinet: its full clock waits.</summary>
+        private static bool MainInDanger(Box box, Character sample)
+        {
+            var hull = box.Item.CurrentHull;
+            return hull == null || hull.FireSources.Count > 0 || (sample != null && Hazards.KeepsOut(sample, box.Item.WorldPosition, hull));
+        }
+
+        /// <summary>storage-2: the slots holding the kind in the place's cabinets and crates (the sale pile and decon bin left out).</summary>
+        private static int StacksOf(HomePlace place, StoreKind kind, Box except)
+        {
+            int n = 0;
+            foreach (var box in boxes.Values)
+            {
+                if (box == except || box.Place != place || box.Item.Removed || box.Container?.Inventory == null) { continue; }
+                if (IsSalePile(box.Item) || DeconBins.IsBin(box.Item)) { continue; }
+                n += StacksIn(box, kind);
+            }
+            return n;
+        }
+
+        /// <summary>storage-2: the slots holding the kind in one cabinet.</summary>
+        private static int StacksIn(Box box, StoreKind kind)
+        {
+            var inv = box.Container?.Inventory;
+            if (inv == null) { return 0; }
+            int n = 0;
+            for (int i = 0; i < inv.Capacity; i++)
+            {
+                var it = inv.GetItemAt(i);
+                if (it?.Prefab != null && KindOf(it.Prefab) == kind) { n++; }
+            }
+            return n;
         }
 
         /// <summary>
@@ -66,22 +111,27 @@ namespace CrewWorkPriorities
                 if (main.Mobile || main.Item.Removed || main.Container?.Inventory == null || PlayerHome(main.Item)) { continue; }
                 int kinds = MainKinds(main);
                 if (kinds == 0) { continue; }
-                int free = FreeSlots(main, sample);
+                // storage-3: its own empty slots; a refill shelf or cold box is never "full", fire or radiation pauses the clock.
+                int free = MainEmpty(main);
+                bool special = IsRefillerKind(main.Item, false) || IsRefillerKind(main.Item, true) || IsColdBox(main.Item);
+                bool full = free == 0 && !special && !MainInDanger(main, sample);
                 bool over = kinds > KindCap(main);
                 for (int k = 0; k < KindIds.Length; k++)
                 {
                     var kind = (StoreKind)k;
                     if (!main.Item.HasTag(HomeTag(kind))) { continue; }
                     var key = (main.Place, kind);
-                    if (free > 0 && !over)
+                    if (!full && !over)
                     {
                         mainFullSince.Remove(key);
                         continue;
                     }
                     double since = now;
-                    if (free == 0 && !mainFullSince.TryGetValue(key, out since)) { mainFullSince[key] = since = now; }
+                    if (full && !mainFullSince.TryGetValue(key, out since)) { mainFullSince[key] = since = now; }
                     if (!over && now - since < MainFullFor) { continue; }
-                    if (TryRepick(main, kind, free, over, now - since, sample))
+                    // storage-2: one full re-choice per (place, kind) per RepickHold.
+                    if (!over && lastRepick.TryGetValue(key, out var last) && now - last.At < RepickHold) { continue; }
+                    if (TryRepick(main, kind, free, over, now - since, sample, now))
                     {
                         mainFullSince.Remove(key);
                         return;
@@ -93,14 +143,18 @@ namespace CrewWorkPriorities
         /// <summary>
         /// Gives <paramref name="kind"/> from <paramref name="main"/> to the best same-zone cabinet that takes it (Plan.Takes with
         /// an item of the kind at that place), under its own kind cap, with at least RepickFree usable free slots and twice the
-        /// old main's plus two; the most free first, then nearest the old main. False: none.
+        /// old main's plus two; the most free first, then nearest the old main. False: none. storage-2: never the cabinet the
+        /// kind left this round; for a full main the new one also holds every stack of the kind at the place with a slot spare.
         /// </summary>
-        private static bool TryRepick(Box main, StoreKind kind, int free, bool over, double fullFor, Character sample)
+        private static bool TryRepick(Box main, StoreKind kind, int free, bool over, double fullFor, Character sample, double now)
         {
             var item = SampleOf(main.Place, kind, main);
             if (item == null) { return false; }
             var zone = KindZone(kind);
             int needFree = Math.Max(RepickFree, 2 * free + 2);
+            var key = (main.Place, kind);
+            Item left = lastRepick.TryGetValue(key, out var last) ? last.From : null;
+            int stacks = over ? 0 : StacksOf(main.Place, kind, null);
             Box best = null;
             int bestFree = 0;
             float bestDistance = float.MaxValue;
@@ -109,9 +163,11 @@ namespace CrewWorkPriorities
                 if (box == main || box.Mobile || box.Place != main.Place || box.Item.Removed || box.Container?.Inventory == null) { continue; }
                 if (box.Zone != main.Zone && box.Zone != zone) { continue; }
                 if (IsSalePile(box.Item) || DeconBins.IsBin(box.Item) || box.Item.HasTag(HomeTag(kind)) || MainKinds(box) >= KindCap(box)) { continue; }
-                if (!Takes(box, item, zone)) { continue; }
+                if (box.Item == left || !Takes(box, item, zone)) { continue; }
                 int room = FreeSlots(box, sample);
                 if (room < needFree) { continue; }
+                // storage-2: gathering brings every stack of the kind here; the new main must not be full again at once.
+                if (!over && room < stacks - StacksIn(box, kind) + 1) { continue; }
                 float distance = Distance(box.Item.WorldPosition, main.Item.WorldPosition);
                 if (room < bestFree || (room == bestFree && distance >= bestDistance)) { continue; }
                 best = box;
@@ -123,6 +179,7 @@ namespace CrewWorkPriorities
             main.Item.RemoveTag(tag);
             best.Item.AddTag(tag);
             plans.Remove((main.Place, kind));
+            lastRepick[key] = (main.Item, now);
             mainsRepicked++;
             string why = over ? $"舊的是 {MainKinds(main) + 1} 類的主櫃，只放得下 {KindCap(main)} 類" : $"舊的滿了 {fullFor / 60:0} 分鐘";
             Log.Key(LogArea.Logistics, $"[CWP 收納] 主櫃換了：{KindName(kind)}（{HomeScope.PlaceName(main.Place)}）{Where(main)} → {Where(best)}（{why}，新的空 {bestFree} 格；cwp_storage home 可以自己指定）", Color.LightBlue);
@@ -154,6 +211,7 @@ namespace CrewWorkPriorities
         private static void ResetMains()
         {
             mainFullSince.Clear();
+            lastRepick.Clear();
             mainsRepicked = 0;
         }
     }

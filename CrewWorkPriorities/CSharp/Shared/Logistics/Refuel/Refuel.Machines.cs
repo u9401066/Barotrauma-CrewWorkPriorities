@@ -199,12 +199,16 @@ namespace CrewWorkPriorities
         /// A spare of this condition is worth putting in instead of what is at <paramref name="current"/>: oxygen by the
         /// old rule (<see cref="SpareWorth"/>); fuel nothing refills when it lasts past the next due point
         /// (<see cref="FuelSpareWorth"/>), so partly used bottles count; a top-up against the leave level.
+        /// <paramref name="partials"/> false: the rule for a full spare only (<see cref="Counts"/>).
         /// </summary>
-        private static bool Worth(Machine machine, float spare, float current, bool topUp)
+        private static bool Worth(Machine machine, float spare, float current, bool topUp, bool partials = true)
         {
             // 2.22.7 (12-18, S7-9, <HomeFixes stationspares>): at a station that can't refill, a partly used tank (≥ 40 %) is a
-            // spare for a due swap when it is clearly fuller than what is in.
-            if (!topUp && PartialsFirst(machine) && spare >= PartialKeep && spare >= current + SpareGain) { return true; }
+            // spare for a due swap when it is clearly fuller than what is in. 2.22.7 review (canisters-1): or when it stays
+            // clear of the due line (threshold + SpareMargin) and above what is in by as much, so a kept partial is used at a
+            // normal due swap too, not only once the machine is down to ~20 %.
+            if (partials && !topUp && PartialsFirst(machine) && spare >= PartialKeep &&
+                (spare >= current + SpareGain || spare >= Math.Max(Threshold(machine), current) + SpareMargin)) { return true; }
             if (machine.Oxygen || Settings.FuelLead <= 0f) { return SpareWorth(spare, current, topUp ? Leave(machine) : Threshold(machine)); }
             return FuelSpareWorth(spare, current, topUp ? Leave(machine) : FuelDueLevel(Settings.Fuel, machine.Rate, Settings.FuelLead));
         }

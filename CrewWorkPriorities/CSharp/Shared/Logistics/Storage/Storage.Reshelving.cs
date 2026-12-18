@@ -200,7 +200,10 @@ namespace CrewWorkPriorities
             foreach (bool battery in new[] { false, true })
             {
                 var shelves = Refillers(battery).Where(r => HomeScope.PlaceOf(r.Submarine) == place).ToList();
-                if (shelves.Count == 0 || shelves.Any(r => EmptySlots(r) > 0)) { continue; }
+                // 2.22.7 review (canisters-2): only a free slot that takes the kind counts (not an empty diving-suit locker's).
+                var tankKind = shelves.SelectMany(r => r.OwnInventory?.AllItems ?? Enumerable.Empty<Item>())
+                    .FirstOrDefault(i => IsRefillable(i, out bool b) && b == battery)?.Prefab;
+                if (shelves.Count == 0 || shelves.Any(r => EmptySlots(r, tankKind) > 0)) { continue; }
                 foreach (var refiller in shelves)
                 {
                     var container = refiller.GetComponent<ItemContainer>();
@@ -224,15 +227,16 @@ namespace CrewWorkPriorities
             return null;
         }
 
-        /// <summary>Empty slots of a container item (0 with no inventory).</summary>
-        private static int EmptySlots(Item container)
+        /// <summary>Empty slots of a container item (0 with no inventory); with <paramref name="kind"/>, only those that take it.</summary>
+        private static int EmptySlots(Item container, ItemPrefab kind = null)
         {
             var inv = container?.OwnInventory;
             if (inv == null) { return 0; }
+            var slots = kind != null ? container.GetComponent<ItemContainer>() : null;
             int free = 0;
             for (int i = 0; i < inv.Capacity; i++)
             {
-                if (inv.GetItemAt(i) == null) { free++; }
+                if (inv.GetItemAt(i) == null && (slots == null || slots.CanBeContained(kind, i))) { free++; }
             }
             return free;
         }
@@ -242,7 +246,7 @@ namespace CrewWorkPriorities
         /// <paramref name="shelf"/> would take a shelf's last free slot (gathering leaves it free for the next spent one).
         /// </summary>
         internal static bool LastShelfSlot(Item item, Item shelf) =>
-            Fixes.ShelfSwap.On && item != null && IsRefillable(item, out bool battery) && IsRefillerKind(shelf, battery) && EmptySlots(shelf) <= 1;
+            Fixes.ShelfSwap.On && item != null && IsRefillable(item, out bool battery) && IsRefillerKind(shelf, battery) && EmptySlots(shelf, item.Prefab) <= 1;
 
         /// <summary>
         /// 2.22.7 (12-18, S7-3, &lt;StockFixes shelfswap&gt;): a spent tank or cell in a bot's hands (or on the floor) whose

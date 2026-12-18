@@ -402,6 +402,12 @@ flowchart TD
 | 第二波雜務（`<BoardFixes jobswave2>`，下一回合） | 回合行「雜務：工作 N（…）｜結束…；被同類取代 0」；`exec_replaced` 必須是 0；`exec_placefail` 和上一局差不多。關：`jobswave2="false"`（照 2.22.6 各自挑人）。 |
 | 拾回（`<IncidentFixes salvagewrecks>`，預設關） | `[CWP 拾回]` 地點、一趟、帶回，`salvage.go`／`salvage.back` 用玩家的語言，「拾回：地點 n…帶回 k 件…；因敵人中止 h」。氧氣不到半罐的不派，出去後低於 30% 就回船。 |
 | 出艙救援（`<CareFixes outsideretry>`，2.22.7 起預設開） | 「我沒辦法把[patient]帶回來（沒有人能出去），需要別人幫忙！」同一個原因只說一次，不會每 210 秒一次。 |
+| 12-18 收納（`<StockFixes noplace mainrepick>`、`storage`） | `[CWP 地板] 沒有地方收 X（…）→ 大家先不收這種東西，直到有地方放` 每種一次；收納回合行的「沒地方放 滿 N、標籤不收 N…（記住 …、放進後忘掉 …、空出位置忘掉 …）」和「換主櫃 N」；`[CWP 收納] 主櫃換了：…` 很少出現，同一類不會換來換去。自檢「收納：沒地方放的記憶和現在的搜尋一致」。 |
+| 12-18 空罐（`<StockFixes emptybin shelfswap cellsuse>`） | `[CWP 回收] 空罐箱 … 改選別的櫃子`；`…（架子滿了，一趟換位）`；`換下的 … 併進 … 裡的同一種（現在 …%）`。自檢「空罐箱：收得下 …」。 |
+| 12-18 哨站（`<HomeFixes cleanupcrates stationcap stationspares stationfuel stationadvice>`） | 不搬進 `allowcleanup` 的貨箱；`[CWP 哨站] 多的 … 不再搬去哨站：…（上限 …）`；`…，留在這裡當備品（這裡沒有會充的架子）`；`（船上多的，轉給哨站）`；停靠時「要你決定」摘要裡的哨站空罐建議和收納那行。 |
+| 12-18 聊天與原處（`<HomeFixes widthfold endtags>`） | 專用伺服器上讀得懂「！拿 鋼 ５」「Brady；拿 鋼」（自檢「P2 聊天指令文法」通過）；`[CWP 回收] 回合結束時還停靠在 …`；F3 顯示 母港搬運(…) 和 手術台整備(…)。 |
+
+上面 2.22.6.1 的檢查照樣適用：2.22.7 包含這個緊急修正。
 
 `cwp_board check`：物流 (a) 每種庫存都有目標和補救、(b) 每個缺口都變成工作或建議、(c) 一個庫存只有一個寫入者、(d) 目標只有一個來源、
 (e) 母港事實和 Home & Harbor 相符；執行器 (a) 只有一個執行器、(b) 沒有默默取代、(c) 放置失敗不超過上一局換算後的次數＋2；雜務 (a) 沒有功能自己挑人、

@@ -14,5 +14,5 @@
   <cwpline.combat.guard.player>[name]在[turret]的炮口前（约 [m] 米），这一炮先不发；射线清了就能开火。</cwpline.combat.guard.player>
   <cwpline.combat.guard.howto>（CWP 防误伤；要照样开炮，把 priorities.xml 的 &lt;CombatFixes playerguard&gt; 设成 false。）</cwpline.combat.guard.howto>
   <cwpline.combat.lane.move>[player]，我挡到你的炮口了，马上让开！</cwpline.combat.lane.move>
-  <cwpline.combat.guard.player.behind>[name]在[turret]的炮口后方（约 [m] 公尺，在炮弹的爆炸范围内），这一炮先不发；射线清了就能开火。</cwpline.combat.guard.player.behind>
+  <cwpline.combat.guard.player.behind>[name]在[turret]的炮口后方（约 [m] 米，在炮弹的爆炸范围内），这一炮先不发；射线清了就能开火。</cwpline.combat.guard.player.behind>
 </infotexts>

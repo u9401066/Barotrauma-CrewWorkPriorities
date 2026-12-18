@@ -101,7 +101,8 @@ namespace CrewWorkPriorities
                 var list = Candidates(item, bot, place, origin, ignored, null);
                 if (list.Count == 0)
                 {
-                    var cause = CauseOf(item, bot, place);
+                    // 2.22.7 review (experience-6): the cause only with <StockFixes noplace> (off: no search, no counts).
+                    var cause = Fixes.StockNoPlace.On ? CauseOf(item, bot, place) : NoPlaceCause.None;
                     if (p == 0) { first = cause; } else { second = cause; }
                     why ??= NoPlace(item, place, cause, bot);
                     continue;

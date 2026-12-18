@@ -4,8 +4,8 @@ What comes after 2.22.6, in order, and what each step changes for the crew. What
 [CHANGELOG](CHANGELOG.md); the reasoning behind the 2.22 line is the [2.22 design](docs/design/2.22-DESIGN.zh-TW.md)
 (Traditional Chinese). [繁體中文](ROADMAP.zh-TW.md)
 
-**Status (2026-12-18):** 2.22.6 is released (tag `v2.22.6`). 2.22.7 is built and reviewed on `dev-2.22` (version
-2.22.7, not released yet). 2.22.10 closes the 2.22 line.
+**Status (2026-12-18):** 2.22.6 and its hotfix 2.22.6.1 are released (tags `v2.22.6`, `v2.22.6.1`). 2.22.7 is built
+and reviewed on `dev-2.22` (version 2.22.7, not released yet; it includes 2.22.6.1 and the 12-18 fixes). 2.22.10 closes the 2.22 line.
 Every 2.22.x release so far had static checks only; the owner tests in play. Version numbers and dates below are plans,
 not promises: an item moves when a review or a played round says it is not ready, and the move is written here.
 
@@ -71,12 +71,15 @@ flowchart TD
 | 2.22.4 | 2026-12-18 | Ship and bot states, breach and fire incidents, frame driver; 2.17.1's damage path deleted |
 | 2.22.5 | 2026-12-18 | Back to readiness: armed backup outside, recovery checklists |
 | 2.22.6 | 2026-12-18 | Medical care on the board: one care plan per casualty |
+| 2.22.6.1 | 2026-12-18 | Hotfix from the 12-18 games: player surgery, table prep, cold storage, turret lanes, outpost carries (15 switches) |
 
 ## 2.22.7: logistics wave 2, the stock ledger, salvage
 
 **Built and reviewed (2026-12-18), not released yet.** What changed is in the [CHANGELOG](CHANGELOG.md). The items
 below that did not make it moved to 2.22.8, 2.22.9 and 2.22.10 (marked "from 2.22.7"). The outside rescue is on by
-default (decision G15: the review's 3 issues fixed in the settle, none in recheck rounds 2-5).
+default (decision G15: the review's 3 issues fixed in the settle, none in recheck rounds 2-5). 2.22.7 also includes
+the 2.22.6.1 hotfix and the fixes from the 12-18 games (FIXPLAN-1218 section 2: storage, canisters and the outpost,
+full-width chat, docked origins; 12 new switches, decision G16).
 
 - **Stock ledger** (design B1, B13, C2): every stock (suits, oxygen, welding fuel, extinguishers, ammo, fuel rods,
   medicine) has a target and a reorder point; a shortage becomes work in time (move, craft, deconstruct) or an "advise
@@ -116,6 +119,8 @@ default (decision G15: the review's 3 issues fixed in the settle, none in rechec
   - an Announce ledger row posts a quiet board dead letter (I1) as well as its F3 line;
   - salvage: a carrier stopped by a hostile finishes the stow in a return-only haul; a low tank is swapped before
     leaving instead of the bot just not being sent.
+- **From 2.22.7 (12-18 games, power-2, G16):** a stopped power source is handed to refuelling or the reactor's keeper
+  (a new dispatch, not a small fix).
 
 ## 2.22.9: remove the old paths and the restore switches (D1)
 

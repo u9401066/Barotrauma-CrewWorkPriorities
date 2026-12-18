@@ -4,8 +4,10 @@
 // vanilla's cleanup filter read only the sweep's. Here HomeFor's null answer writes the memory when its cause is a fact about
 // the place (no cabinet, none takes the kind, all full, all in fire or radiation); tidying, the floor sweep, vanilla's
 // cleanup filter (FloorSweep.Skipping) and FindContainerPrefix read it. It is cleared when something of the kind is put into
-// a home cabinet of that place (the put observer, Storage.PlayerPutPostfix) and, for "full", when the place's room grows
-// (the 30 s count: empty slots plus room on partial stacks, so a take is seen too); every entry also ends on its own.
+// a home cabinet of that place (the put observer, Storage.PlayerPutPostfix) and, for "full", when one of the cabinets that
+// take the kind has room for it again (the 30 s count; a take is seen too) or the place's cabinets change in number; every
+// entry also ends on its own. (2.22.7 review, storage-1: the whole place's room grew with any take anywhere, so a "full"
+// entry rarely outlived one count.)
 using Barotrauma;
 using Microsoft.Xna.Framework;
 using System;
@@ -16,14 +18,14 @@ namespace CrewWorkPriorities
     /// <summary>S7-1: the shared "nowhere to put it" memory, its causes and counts, and its live self-check.</summary>
     internal static partial class Storage
     {
-        /// <summary>One remembered "nowhere": why, when written, until when, an item it was asked for, the place's room then.</summary>
+        /// <summary>One remembered "nowhere": why, when written, until when, an item it was asked for, the cabinets that take it.</summary>
         private struct NoPlaceEntry
         {
             public NoPlaceCause Cause;
             public double At, Until;
             public Item Sample;
-            /// <summary>The place's room (free slots plus stack room) when it was written (Storage.Capacity.PlaceRoom); -1 unknown.</summary>
-            public int Room;
+            /// <summary>"Full" only: the place's fixed cabinets that take the kind (CauseOf's fitting set; all full when written).</summary>
+            public Item[] Fits;
         }
 
         /// <summary>The memory by (kind, home place).</summary>
@@ -90,9 +92,43 @@ namespace CrewWorkPriorities
             }
             if (any == 0) { return NoPlaceCause.NoCabinet; }
             if (fit == 0) { return NoPlaceCause.NoFit; }
-            int most = Math.Max(Math.Max(fire, locked), Math.Max(far, other));
-            if (most == 0) { return NoPlaceCause.Full; }
-            return fire == most ? NoPlaceCause.Fire : locked == most ? NoPlaceCause.Locked : far == most ? NoPlaceCause.Unreachable : NoPlaceCause.Other;
+            if (fire + locked + far + other == 0) { return NoPlaceCause.Full; }
+            // 2.22.7 review (storage-4): Fire (written for the whole crew) only when every cabinet with room is in fire or
+            // radiation; a mix names this bot's own cause (locked, no way, another rule), which the memory keeps out.
+            if (locked + far + other == 0) { return NoPlaceCause.Fire; }
+            int own = Math.Max(locked, Math.Max(far, other));
+            return locked == own ? NoPlaceCause.Locked : far == own ? NoPlaceCause.Unreachable : NoPlaceCause.Other;
+        }
+
+        /// <summary>
+        /// storage-1: the place's fixed cabinets that take <paramref name="sample"/>'s kind (CauseOf's fitting set, the sale pile
+        /// and the decon bin left out). A "full" entry is dropped when one of these has room again.
+        /// </summary>
+        private static Item[] FitsOf(Item sample, HomePlace place)
+        {
+            var zone = KindZone(KindOf(sample.Prefab));
+            var fits = new List<Item>();
+            foreach (var box in boxes.Values)
+            {
+                if (box.Place != place || box.Mobile || box.Item.Removed || box.Container?.Inventory == null) { continue; }
+                if (IsSalePile(box.Item) || DeconBins.IsBin(box.Item)) { continue; }
+                if (Takes(box, sample, zone)) { fits.Add(box.Item); }
+            }
+            return fits.ToArray();
+        }
+
+        /// <summary>storage-1: a cabinet that takes the entry's kind has room for it again (the sample, or the kind once it is gone).</summary>
+        private static bool KindHasRoom(in NoPlaceEntry e, ItemPrefab prefab)
+        {
+            if (e.Fits == null) { return false; }
+            bool alive = e.Sample != null && !e.Sample.Removed;
+            foreach (var cabinet in e.Fits)
+            {
+                if (cabinet == null || cabinet.Removed || !boxes.TryGetValue(cabinet, out var box) || box.Container?.Inventory == null) { continue; }
+                var inv = box.Container.Inventory;
+                if (alive ? inv.CanBePut(e.Sample) : inv.CanProbablyBePut(prefab)) { return true; }
+            }
+            return false;
         }
 
         /// <summary>The cause in words for HomeReason ("船上能放它的櫃子都滿了" ...).</summary>
@@ -156,7 +192,7 @@ namespace CrewWorkPriorities
             double hold = cause == NoPlaceCause.Fire ? FireHold : cause == NoPlaceCause.Full ? FullHold : NoFitHold;
             var key = (prefab, place);
             bool fresh = !noPlaceMemory.TryGetValue(key, out var old) || now >= old.Until;
-            noPlaceMemory[key] = new NoPlaceEntry { Cause = cause, At = now, Until = now + hold, Sample = sample, Room = PlaceRoom(place) };
+            noPlaceMemory[key] = new NoPlaceEntry { Cause = cause, At = now, Until = now + hold, Sample = sample, Fits = cause == NoPlaceCause.Full ? FitsOf(sample, place) : null };
             if (!fresh) { return; }
             remembered++;
             Log.Detail(LogArea.Logistics, $"[CWP 收納] 記住：{HomeScope.PlaceName(place)}沒地方放 {prefab.Name}（{CauseShort(cause)}）→ 大家先不收這種東西，" +
@@ -194,17 +230,16 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// From the 30 s count (StepRoom, <paramref name="now"/>): expired entries dropped; a "full" entry dropped when its place's
-        /// room (<paramref name="roomNow"/>) grew since it was written.
+        /// From the 30 s count (StepRoom, <paramref name="now"/>): expired entries dropped; a "full" entry dropped when a cabinet
+        /// that takes its kind has room for it again (storage-1: not the whole place's room, which any take anywhere raised).
         /// </summary>
-        private static void StepNoPlace(int[] roomNow, double now)
+        private static void StepNoPlace(double now)
         {
             noPlaceDrop.Clear();
             foreach (var pair in noPlaceMemory)
             {
                 var e = pair.Value;
-                int room = roomNow[(int)pair.Key.Item2];
-                bool grew = e.Cause == NoPlaceCause.Full && e.Room >= 0 && room > e.Room;
+                bool grew = e.Cause == NoPlaceCause.Full && now < e.Until && KindHasRoom(e, pair.Key.Item1);
                 if (now >= e.Until || grew) { noPlaceDrop.Add(pair.Key); }
                 if (grew) { forgotByRoom++; }
             }
@@ -236,6 +271,7 @@ namespace CrewWorkPriorities
         /// <summary>The round line's part: the "nowhere" causes counted and the memory's work; "" when none.</summary>
         private static string NoPlaceRound()
         {
+            if (!Fixes.StockNoPlace.On) { return ""; }
             int total = 0;
             foreach (int n in causeCounts) { total += n; }
             if (total == 0) { return ""; }
@@ -269,7 +305,7 @@ namespace CrewWorkPriorities
                 if (e.Cause == NoPlaceCause.Fire || now >= e.Until || now - e.At < RoomEvery + 5.0 || e.Sample == null || e.Sample.Removed ||
                     e.Sample.Prefab != pair.Key.Item1 || !Rememberable(e.Sample)) { continue; }
                 looked++;
-                if (e.Cause == NoPlaceCause.Full && e.Room >= 0 && PlaceRoom(pair.Key.Item2) > e.Room) { continue; }
+                if (e.Cause == NoPlaceCause.Full && KindHasRoom(e, pair.Key.Item1)) { continue; }
                 var list = Candidates(e.Sample, bot, pair.Key.Item2, HomeScope.Origin(e.Sample, quiet: true), null, null);
                 if (list.Count > 0) { stale.Add($"{pair.Key.Item1.Name}（{HomeScope.PlaceName(pair.Key.Item2)}，記住的是{CauseShort(e.Cause)}，現在 {Where(Best(list).Box)} 收得下）"); }
             }
@@ -285,7 +321,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The map was built again (Storage.Map): a place whose cabinets changed in number (our station joined or left, a
-        /// cabinet built or gone) drops its "no cabinet" and "none takes it" entries.
+        /// cabinet built or gone) drops its "no cabinet", "none takes it" and "full" entries (storage-1: a new cabinet may take
+        /// the kind).
         /// </summary>
         private static void NoPlaceMapBuilt()
         {
@@ -302,7 +339,7 @@ namespace CrewWorkPriorities
                 noPlaceDrop.Clear();
                 foreach (var pair in noPlaceMemory)
                 {
-                    if ((int)pair.Key.Item2 == p && pair.Value.Cause is NoPlaceCause.NoCabinet or NoPlaceCause.NoFit) { noPlaceDrop.Add(pair.Key); }
+                    if ((int)pair.Key.Item2 == p && pair.Value.Cause is NoPlaceCause.NoCabinet or NoPlaceCause.NoFit or NoPlaceCause.Full) { noPlaceDrop.Add(pair.Key); }
                 }
                 foreach (var key in noPlaceDrop) { noPlaceMemory.Remove(key); }
             }

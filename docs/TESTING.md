@@ -467,6 +467,12 @@ overview's 執行器 counts and the `[CWP RESULT]` line.
 | Wave-2 chores (`<BoardFixes jobswave2>`, next round) | Round line 「雜務：工作 N（…）｜結束…；被同類取代 0」; `exec_replaced` must be 0; `exec_placefail` near the last round's. Off: `jobswave2="false"` (each feature picks its own bot as in 2.22.6). |
 | Salvage (`<IncidentFixes salvagewrecks>`, off by default) | `[CWP 拾回]` site, bundle and back lines, `salvage.go` / `salvage.back` in the players' language, 「拾回：地點 n…帶回 k 件…；因敵人中止 h」. A salvager below half a tank is not sent; one out below 30 % turns home. |
 | Outside rescue (`<CareFixes outsideretry>`, on by default from 2.22.7) | 「我沒辦法把[patient]帶回來（沒有人能出去），需要別人幫忙！」 once per block, not every 210 s. |
+| 12-18 storage (`<StockFixes noplace mainrepick>`, `storage`) | `[CWP 地板] 沒有地方收 X（…）→ 大家先不收這種東西，直到有地方放` once per kind; the 收納 round line's 「沒地方放 滿 N、標籤不收 N…（記住 …、放進後忘掉 …、空出位置忘掉 …）」 and 「換主櫃 N」; `[CWP 收納] 主櫃換了：…` rare, never the same kind back and forth. Self-check 「收納：沒地方放的記憶和現在的搜尋一致」. |
+| 12-18 canisters (`<StockFixes emptybin shelfswap cellsuse>`) | `[CWP 回收] 空罐箱 … 改選別的櫃子`; `…（架子滿了，一趟換位）`; `換下的 … 併進 … 裡的同一種（現在 …%）`. Self-check 「空罐箱：收得下 …」. |
+| 12-18 outpost (`<HomeFixes cleanupcrates stationcap stationspares stationfuel stationadvice>`) | No carry into an `allowcleanup` crate; `[CWP 哨站] 多的 … 不再搬去哨站：…（上限 …）`; `…，留在這裡當備品（這裡沒有會充的架子）`; `（船上多的，轉給哨站）`; the docked 「要你決定」 summary's outpost canister advice and storage line. |
+| 12-18 chat and origins (`<HomeFixes widthfold endtags>`) | 「！拿 鋼 ５」 and 「Brady；拿 鋼」 understood on the dedicated server (self-check 「P2 聊天指令文法」 passes); `[CWP 回收] 回合結束時還停靠在 …`; F3 shows 母港搬運(…) and 手術台整備(…). |
+
+The 2.22.6.1 checks above still apply: 2.22.7 includes the hotfix.
 
 `cwp_board check`: 物流 (a) every stock has a target and a remedy, (b) every gap became work or advice, (c) one writer per
 stock, (d) one target source, (e) the home facts match Home & Harbor; 執行器 (a) one executor, (b) no silent replacement,

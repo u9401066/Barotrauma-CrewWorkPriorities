@@ -2,21 +2,19 @@
 // first count took every empty slot of every fixed cabinet as room: the refill shelves (slots only for tanks or cells), a
 // NonInteractable prop cabinet (the station's 儲存倉 #1114 of the 12-18 rounds), an ID-locked or burning cabinet. Now a zone's
 // room is its usable general room, the full line says how many slots to free (not a percentage), how much more fits on
-// the part stacks already there (HowManyCanBePut) and what the biggest hoard is; the same 30 s count gives each home place's
-// room for the "nowhere" memory (S7-1: empty slots plus stack room, so a take is seen).
+// the part stacks already there (HowManyCanBePut) and what the biggest hoard is. (The "nowhere" memory, S7-1, no longer reads
+// the whole place's room: since the 2.22.7 review, storage-1, a "full" entry asks the cabinets that take its kind.)
 using Barotrauma;
 using System;
 using System.Collections.Generic;
 
 namespace CrewWorkPriorities
 {
-    /// <summary>S7-6: usable room per zone, stack room, the biggest hoard, and each place's room for the S7-1 memory.</summary>
+    /// <summary>S7-6: usable room per zone, stack room and the biggest hoard.</summary>
     internal static partial class Storage
     {
         /// <summary>Room on the part stacks per (place, zone) of the last count (units, not slots).</summary>
         private static readonly Dictionary<(HomePlace, Zone), int> roomMerge = new Dictionary<(HomePlace, Zone), int>();
-        /// <summary>Each home place's room at the last count: empty slots plus stack room of every cabinet and crate (index = HomePlace).</summary>
-        private static readonly int[] placeRoomNow = new int[3];
         /// <summary>The hoard count of the full line (reused).</summary>
         private static readonly Dictionary<ItemPrefab, int> hoard = new Dictionary<ItemPrefab, int>();
         /// <summary>The sale pile's tiers (SaleTier) and the least condition it takes (percent).</summary>
@@ -24,19 +22,17 @@ namespace CrewWorkPriorities
         private const float SaleCondition = 90f;
 
         /// <summary>
-        /// Every cabinet and crate (not the sale pile or the decon bin) counted once: <see cref="placeRoomNow"/> for every one;
-        /// <see cref="roomCount"/> (free, total) and <see cref="roomMerge"/> per zone for the usable fixed ones only. No LINQ.
+        /// Every cabinet and crate (not the sale pile or the decon bin) counted once: <see cref="roomCount"/> (free, total) and
+        /// <see cref="roomMerge"/> per zone for the usable fixed ones only. No LINQ.
         /// </summary>
         private static void CountRoom()
         {
             roomCount.Clear();
             roomMerge.Clear();
-            Array.Clear(placeRoomNow, 0, placeRoomNow.Length);
             var sample = SampleBot();
             foreach (var box in boxes.Values)
             {
                 if (!RoomOf(box, out int free, out int merge)) { continue; }
-                placeRoomNow[(int)box.Place] += free + merge;
                 if (box.Mobile || !Usable(box, sample)) { continue; }
                 var key = (box.Place, box.Zone);
                 roomCount.TryGetValue(key, out var c);
@@ -62,17 +58,6 @@ namespace CrewWorkPriorities
                 else { merge += inv.HowManyCanBePut(it.Prefab, i, null); }
             }
             return true;
-        }
-
-        /// <summary>A home place's room now, counted as the 30 s count does (the S7-1 self-check's "has the count seen it yet").</summary>
-        private static int PlaceRoom(HomePlace place)
-        {
-            int room = 0;
-            foreach (var box in boxes.Values)
-            {
-                if (box.Place == place && RoomOf(box, out int free, out int merge)) { room += free + merge; }
-            }
-            return room;
         }
 
         /// <summary>
