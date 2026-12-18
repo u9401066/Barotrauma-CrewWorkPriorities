@@ -2,11 +2,11 @@
 // checks. Runs right after Roster.Refresh (phase 5, Wiring's roster phase) and only on a fresh roster, so its signals are the
 // rows' own sources of the same second. No LINQ and no allocation on the steady path: a journal or a log line is built only
 // on a change.
-// 2.22.4 review (spec-15, a recorded deviation from SPEC §3.2 "signals from MemberRow"): the row cannot give them. MemberRow
-// masks (Fitness: Down hides Unfit; Avail: Ordered hides Reflex), while the machine ranks Reflex above an order (BotMachine.
-// Target) and a dwelled state's Holds needs its own signal unmasked. So the same delegates are asked again, once per bot per
-// second in phase 5 (工作板：名冊); the phase's time is on the 效能 line (相位「工作板：名冊」), and a later version may store the unmasked
-// bits in the row (ROADMAP 2.22.5).
+// 2.22.4 review (spec-15, a recorded deviation from SPEC §3.2 "signals from MemberRow"): MemberRow masked them (Fitness: Down
+// hides Unfit; Avail: Ordered hides Reflex), while the machine ranks Reflex above an order (BotMachine.Target) and a dwelled
+// state's Holds needs its own signal unmasked, so 2.22.4 asked the same delegates again. 2.22.5 (ROADMAP §3.9): the row keeps
+// the four checks unmasked (MemberRow.Bits, Roster.BotRow) and Read takes them from it; the delegates are asked again only
+// when the row isn't this frame's.
 using Barotrauma;
 using System.Collections.Generic;
 
@@ -53,7 +53,7 @@ namespace CrewWorkPriorities
                 if (bot == null || bot.Removed || bot.IsDead) { continue; }
                 int id = bot.ID;
                 present.Add(id);
-                var signals = Read(bot);
+                var signals = Read(bot, i, now);
                 if (!m.Has(id)) { m.Begin(id, bot.Name, now, "名冊看到"); }
                 for (int step = 0; step < StepsPerTick; step++)
                 {
@@ -76,20 +76,36 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The bot's signals now, from the sources of its roster row (BotRow): the order and reflex delegates, the unfit one,
-        /// down as the row's MemberFitness.Down (Character.IsIncapacitated/IsUnconscious, R34), outside as no hull, an outpost
-        /// as SubmarineInfo.IsOutpost (Outpost or OutpostModule; official source v1.15.40.0 SubmarineInfo.cs :180, R43), a live
-        /// unparked exclusive/reserve lease or a tether.
+        /// The bot's signals now. 2.22.5: the order, reflex, unfit and down checks from its roster row's unmasked bits
+        /// (<see cref="MemberRow.Bits"/>, filled by Roster.BotRow from the same delegates and Character.IsIncapacitated/
+        /// IsUnconscious, R34) when the row is this frame's (the roster refreshed in this call of the phase) and is the bot's;
+        /// otherwise (a roster half that was rate-limited) the same sources asked again, as in 2.22.4. Outside as no hull, an
+        /// outpost as SubmarineInfo.IsOutpost (Outpost or OutpostModule; official source v1.15.40.0 SubmarineInfo.cs :180, R43),
+        /// a live unparked exclusive/reserve lease or a tether: always read now.
         /// </summary>
-        private static BotSignals Read(Character bot)
+        private static BotSignals Read(Character bot, int index, double now)
         {
-            var manager = (bot.AIController as HumanAIController)?.ObjectiveManager;
-            bool ordered = manager != null && Roster.Ordered(manager);
-            bool down = bot.IsIncapacitated || bot.IsUnconscious;
+            bool ordered, reflex, unfit, down;
+            if (Roster.BitsOf(index, bot.ID, now, out var bits))
+            {
+                ordered = (bits & MemberBits.Ordered) != 0;
+                reflex = (bits & MemberBits.Reflex) != 0;
+                unfit = (bits & MemberBits.Unfit) != 0;
+                // The row's Down also counts the dead; dead bots are never read here (Tick skips them).
+                down = (bits & MemberBits.Down) != 0 && !bot.IsDead;
+            }
+            else
+            {
+                var manager = (bot.AIController as HumanAIController)?.ObjectiveManager;
+                ordered = manager != null && Roster.Ordered(manager);
+                reflex = Roster.InReflex(bot);
+                unfit = Roster.Unfit(bot);
+                down = bot.IsIncapacitated || bot.IsUnconscious;
+            }
             bool outside = (bot.CurrentHull ?? bot.AnimController?.CurrentHull) == null;
             bool atOutpost = bot.Submarine?.Info?.IsOutpost == true;
             bool leased = Leases.CurrentOf(bot) != null || Leases.TetherOf(bot) != null;
-            return new BotSignals(leased, ordered, Roster.InReflex(bot), Roster.Unfit(bot), down, bot.IsDead, outside, atOutpost);
+            return new BotSignals(leased, ordered, reflex, unfit, down, bot.IsDead, outside, atOutpost);
         }
 
         /// <summary>

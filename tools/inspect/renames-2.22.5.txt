@@ -1,0 +1,28 @@
+# 2.22.5 K3 (SPEC-2.22.5 §3.7 X1): the wraps. inspect.ps1 compare <2.22.5 C0 dll> <K3 dll> renames-2.22.5.txt
+# Members the seven objectives had each for themselves that now live once in their base (CwpRetreat, CwpGoHold), and the
+# completion tests of the three go-and-hold objectives, now their Released(). Several old members map to one base member:
+# compare must keep the first declaration of a member key that comes out twice (C0's base already declares the protected
+# go-to field, and each class's private one is renamed onto it), or it stops with "twice: CwpRetreat::goTo" (the one-line
+# Compare.cs Put change in NOTES-K3.md).
+#
+# The go-to field (private in each class, protected in the base).
+AIObjectiveLeaveFire::goTo -> CwpRetreat::goTo
+AIObjectiveLeaveBlast::goTo -> CwpRetreat::goTo
+AIObjectiveLeaveHazard::goTo -> CwpRetreat::goTo
+AIObjectiveAirPocket::goTo -> CwpRetreat::goTo
+AIObjectiveStandBy::goTo -> CwpGoHold::goTo
+AIObjectiveEscortReach::goTo -> CwpGoHold::goTo
+AIObjectiveTestGo::goTo -> CwpGoHold::goTo
+# KeepDivingGearOn => true: the same in all four retreats.
+AIObjectiveLeaveFire::KeepDivingGearOn -> CwpRetreat::KeepDivingGearOn
+AIObjectiveLeaveBlast::KeepDivingGearOn -> CwpRetreat::KeepDivingGearOn
+AIObjectiveLeaveHazard::KeepDivingGearOn -> CwpRetreat::KeepDivingGearOn
+AIObjectiveAirPocket::KeepDivingGearOn -> CwpRetreat::KeepDivingGearOn
+AIObjectiveLeaveFire::get_KeepDivingGearOn -> CwpRetreat::get_KeepDivingGearOn
+AIObjectiveLeaveBlast::get_KeepDivingGearOn -> CwpRetreat::get_KeepDivingGearOn
+AIObjectiveLeaveHazard::get_KeepDivingGearOn -> CwpRetreat::get_KeepDivingGearOn
+AIObjectiveAirPocket::get_KeepDivingGearOn -> CwpRetreat::get_KeepDivingGearOn
+# The completion test of the go-and-hold objectives is their Released() (CwpGoHold.CheckObjectiveState => Released()).
+AIObjectiveStandBy::CheckObjectiveState -> AIObjectiveStandBy::Released
+AIObjectiveEscortReach::CheckObjectiveState -> AIObjectiveEscortReach::Released
+AIObjectiveTestGo::CheckObjectiveState -> CwpGoHold::Released

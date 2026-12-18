@@ -203,6 +203,9 @@ namespace CrewWorkPriorities
             if (next == phase) { return; }
             var previous = phase;
             phase = next;
+            // 2.22.5: the read-only phase mirror (<MachineFixes mirrors>; Board/Machines/Mirrors: a problem line only when the
+            // write is one its table doesn't allow, nothing here changes).
+            Mirrors.Escort(character.ID, character.Name, (EscortStep)next, now, this);
             // Gathering and following are both "out": the way out (or the follow) running stays. Cleared on every change, it
             // was started over and counted twice per exit ("第 2 次出艙" in the same second).
             if (!(previous is Phase.Gather or Phase.Follow && next is Phase.Gather or Phase.Follow)) { ClearJobs(); }

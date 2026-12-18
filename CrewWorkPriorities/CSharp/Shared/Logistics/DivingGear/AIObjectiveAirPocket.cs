@@ -11,22 +11,20 @@ namespace CrewWorkPriorities
     /// full has no pressure at all (Hull.cs). Vanilla's go-to would refuse the way through wet rooms for a bot without
     /// orders (its unsafe-room rule), so this ignores it, as the way out of the flames does, but not with intruders
     /// aboard (the rule also keeps bots out of their rooms, which the run's way doesn't know of on vanilla's path).
-    /// The room is one vanilla's go-to walks into without fetching diving gear (SuitRun.Shelters).
+    /// The room is one vanilla's go-to walks into without fetching diving gear (SuitRun.Shelters). 2.22.5: one of the
+    /// retreats on <see cref="CwpRetreat"/> (the go-to and the diving gear kept on are the base's).
     /// </summary>
-    internal sealed class AIObjectiveAirPocket : AIObjective
+    internal sealed class AIObjectiveAirPocket : CwpRetreat
     {
         public override Identifier Identifier { get; set; } = "cwp air pocket".ToIdentifier();
         public override bool ForceRun => true;
-        public override bool KeepDivingGearOn => true;
         public override bool AllowInFriendlySubs => true;
         public override bool IgnoreUnsafeHulls => !WorldState.Boarded;
 
-        private AIObjectiveGoTo goTo;
         private Hull room;
 
         public AIObjectiveAirPocket(Character character, AIObjectiveManager objectiveManager) : base(character, objectiveManager, 1f)
         {
-            AbandonWhenCannotCompleteSubObjectives = false;
         }
 
         /// <summary>
@@ -55,30 +53,26 @@ namespace CrewWorkPriorities
         public override bool CheckObjectiveState() =>
             character.IsDead || !SuitRun.Sheltering(character) || HumanAIController.HasDivingSuit(character, 0f, requireOxygenTank: false);
 
+        /// <summary>The room the suit run picked to wait in (null: none).</summary>
+        protected override ISpatialEntity Destination() => room;
+
         public override void Act(float deltaTime)
         {
-            var target = SuitRun.RefugeOf(character);
-            if (target != room)
-            {
-                RemoveSubObjective(ref goTo);
-                room = target;
-            }
+            var previous = room;
+            room = SuitRun.RefugeOf(character);
+            Follow(previous);
             if (room == null || character.CurrentHull == room)
             {
                 // There: wait (steering left alone it would drift with whatever vanilla's idle wants).
-                RemoveSubObjective(ref goTo);
-                SteeringManager.Reset();
+                StopHere();
                 return;
             }
-            TryAddSubObjective(ref goTo,
-                () => new AIObjectiveGoTo(room, character, objectiveManager, repeat: false, getDivingGearIfNeeded: false) { SpeakIfFails = false },
-                onCompleted: () => RemoveSubObjective(ref goTo),
-                onAbandon: () =>
-                {
-                    SuitRun.Unreachable(character, room);
-                    RemoveSubObjective(ref goTo);
-                    room = null;
-                });
+            GoToward(room, onAbandon: () =>
+            {
+                SuitRun.Unreachable(character, room);
+                Retarget();
+                room = null;
+            });
         }
 
         public override void Reset()

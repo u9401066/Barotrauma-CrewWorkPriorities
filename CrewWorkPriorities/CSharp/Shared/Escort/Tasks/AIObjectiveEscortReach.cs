@@ -6,8 +6,9 @@ namespace CrewWorkPriorities
     /// <summary>
     /// Goes to a character or an item (inside or out in the water) and does something once there: pick it up, hand over
     /// a tank. Vanilla's get-item gives up as soon as the bot is outside the sub, so the escort's errands use this.
+    /// 2.22.5: one of the go-and-hold objectives on <see cref="CwpGoHold"/> (the go-to and the release test are the base's).
     /// </summary>
-    internal sealed class AIObjectiveEscortReach : AIObjective
+    internal sealed class AIObjectiveEscortReach : CwpGoHold
     {
         private const int MaxGoToFailures = 3;
         private const double RetryDelay = 1.0;
@@ -25,7 +26,6 @@ namespace CrewWorkPriorities
         private readonly Func<bool> act;
         private readonly float timeout;
         private readonly float closeEnough;
-        private AIObjectiveGoTo goTo;
         private float elapsed;
         private int failures;
         private double nextGoTo;
@@ -35,7 +35,6 @@ namespace CrewWorkPriorities
             float timeout, float closeEnough = 0f)
             : base(character, objectiveManager, 1f)
         {
-            AbandonWhenCannotCompleteSubObjectives = false;
             Target = target;
             this.reached = reached;
             this.act = act;
@@ -49,7 +48,11 @@ namespace CrewWorkPriorities
             return Priority;
         }
 
-        public override bool CheckObjectiveState() => finished && !Abandon;
+        /// <summary>Done once there and the act succeeded (a failure abandons it).</summary>
+        protected override bool Released() => finished && !Abandon;
+
+        /// <summary>The character or item to reach.</summary>
+        protected override ISpatialEntity Spot() => Target;
 
         public override void Act(float deltaTime)
         {
@@ -62,29 +65,26 @@ namespace CrewWorkPriorities
             }
             if (reached())
             {
-                RemoveSubObjective(ref goTo);
-                SteeringManager.Reset();
+                StopHere();
                 Finish(act());
                 return;
             }
             if (Timing.TotalTime < nextGoTo) { return; }
             // Out in open water a straight swim beats the level's waypoint graph; into a wreck it needs the path.
             bool open = character.CurrentHull == null && AIObjectiveGoTo.GetTargetHull(Target) == null;
-            TryAddSubObjective(ref goTo,
-                () => new AIObjectiveGoTo(Target, character, objectiveManager, repeat: false, getDivingGearIfNeeded: true, priorityModifier: 1f, minimumCloseEnoughDistance: closeEnough)
-                {
-                    AllowGoingOutside = true,
-                    SpeakIfFails = false,
-                    DebugLogWhenFails = false,
-                    UsePathingOutside = !open || PathOutside
-                },
-                onCompleted: () => RemoveSubObjective(ref goTo),
-                onAbandon: () =>
-                {
-                    RemoveSubObjective(ref goTo);
-                    nextGoTo = Timing.TotalTime + RetryDelay;
-                    if (++failures >= MaxGoToFailures) { Finish(false); }
-                });
+            GoToward(() => new AIObjectiveGoTo(Spot(), character, objectiveManager, repeat: false, getDivingGearIfNeeded: true, priorityModifier: 1f, minimumCloseEnoughDistance: closeEnough)
+            {
+                AllowGoingOutside = true,
+                SpeakIfFails = false,
+                DebugLogWhenFails = false,
+                UsePathingOutside = !open || PathOutside
+            },
+            onAbandon: () =>
+            {
+                Retarget();
+                nextGoTo = Timing.TotalTime + RetryDelay;
+                if (++failures >= MaxGoToFailures) { Finish(false); }
+            });
         }
 
         private void Finish(bool success)
