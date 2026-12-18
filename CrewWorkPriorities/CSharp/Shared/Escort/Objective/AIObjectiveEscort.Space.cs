@@ -138,6 +138,19 @@ namespace CrewWorkPriorities
             return true;
         }
 
+        /// <summary>
+        /// 2.22.6.1 H8 (&lt;CombatFixes combataside&gt;): in a fight vanilla's AIObjectiveCombat moves the bot and this
+        /// objective's Act does not run, so the escort stepped aside only while following (on 12-18 the player's SMG hit
+        /// escort Sabrina five times at 2.8 m while she fought a crawler in his line). Escort.CombatMovePrefix asks this first:
+        /// out of the charge's line the same way (<see cref="StepAside"/>), the weapon still used by vanilla; one line per 10 s.
+        /// </summary>
+        internal bool AsideInFight(float deltaTime)
+        {
+            if (!StepAside(deltaTime)) { return false; }
+            if (Note("combataside", Timing.TotalTime, 10.0)) { Escort.Log(character, $"交戰中讓開 {Charge?.Name ?? "?"} 的射線（combataside）"); }
+            return true;
+        }
+
         private const double AsideRest = 8.0;
         private double asideSince = double.NaN;
         private double asideRestUntil;

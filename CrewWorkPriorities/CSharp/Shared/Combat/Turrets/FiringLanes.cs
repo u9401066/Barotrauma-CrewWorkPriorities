@@ -18,7 +18,8 @@ namespace CrewWorkPriorities
     /// sprite. Crew inside an intact room of ours are behind its wall (<see cref="Exposed"/>); crew aboard the enemy vessel are
     /// always counted, crew in a wreck, ruin or outpost room open to the sea too (<see cref="InReach"/>).
     /// The lanes are worked out at most every <see cref="Refresh"/> seconds and only for turrets in use. Parts: the shot
-    /// guard at the launch (<c>.Guard.cs</c>), the crew in a lane and the rescues (<c>.Crew.cs</c>).
+    /// guard at the launch (<c>.Guard.cs</c>), the crew in a lane and the rescues (<c>.Crew.cs</c>), where the round leaves
+    /// and the bot gunner's gate (<c>.Muzzle.cs</c>; 2.22.6.1 H5: with muzzlefrom the lane starts there, nothing behind the pivot).
     /// </summary>
     internal static partial class FiringLanes
     {
@@ -61,8 +62,14 @@ namespace CrewWorkPriorities
             public Character User;
             /// <summary>A human player operates it.</summary>
             public bool Player;
-            /// <summary>The turret's centre: a crewmate between it and the muzzle is hit too (the round starts where the barrel is blocked).</summary>
+            /// <summary>The turret's centre (the pivot). 2.22.6 and muzzlefrom off: the lane starts here.</summary>
             public Vector2 From;
+            /// <summary>2.22.6.1 H5 (muzzlefrom): where the round leaves (<see cref="SpawnPoint"/>); the lane starts here.</summary>
+            public Vector2 Muzzle;
+            /// <summary>2.22.6.1 H5: the round's damaging blast (px; unknown round: <see cref="UnknownExtra"/>), the only reach behind the muzzle.</summary>
+            public float Blast;
+            /// <summary>2.22.6.1 H5: built with muzzlefrom on (from <see cref="Muzzle"/>; else from <see cref="From"/> as 2.22.6).</summary>
+            public bool FromMuzzle;
             /// <summary>The barrel's direction (world, unit).</summary>
             public Vector2 Dir;
             /// <summary>How far the lane reaches (px).</summary>
@@ -75,11 +82,34 @@ namespace CrewWorkPriorities
             /// <summary>The turret's name for lines and the journal.</summary>
             public string Name => Item?.Name ?? "砲塔";
 
-            /// <summary>Whether a point (a path node, where a bot's centre will be) lies in the lane, with a body's half-size added.</summary>
-            public bool Contains(Vector2 point) => InCone(point, From, Dir, Length, Margin + BodyAllowance, Widen, out _);
+            /// <summary>
+            /// Whether a point (a path node, where a bot's centre will be) lies in the lane, with a body's half-size added.
+            /// 2.22.6.1 H5: from the muzzle, behind it only within the blast and never behind the pivot.
+            /// </summary>
+            public bool Contains(Vector2 point) => FromMuzzle
+                ? InCone(point, Muzzle, Dir, Length, Margin + BodyAllowance, Widen, out _, Math.Min(Blast, Lead))
+                : InCone(point, From, Dir, Length, Margin + BodyAllowance, Widen, out _);
 
-            /// <summary>Whether any limb of <paramref name="c"/>, by its physics capsule, reaches into the lane; <paramref name="along"/>: how far along.</summary>
-            public bool Holds(Character c, out float along) => CloseCombat.LimbsInCone(c, From, Dir, Length, Margin, Widen, out along);
+            /// <summary>
+            /// Whether any limb of <paramref name="c"/>, by its physics capsule, reaches into the lane; <paramref name="along"/>:
+            /// how far along (2.22.6.1 H5: from the muzzle, negative behind it).
+            /// </summary>
+            public bool Holds(Character c, out float along) => FromMuzzle
+                ? CloseCombat.LimbsInLane(c, From, Muzzle, Dir, Length, Margin, Blast, Widen, out along)
+                : CloseCombat.LimbsInCone(c, From, Dir, Length, Margin, Widen, out along);
+
+            /// <summary>2.22.6.1 H5: one capsule (a limb) against the muzzle lane (the live self-check's shapes).</summary>
+            public bool HoldsCapsule(Vector2 a, Vector2 b, float radius) => CloseCombat.CapsuleInLane(a, b, radius, From, Muzzle, Dir, Length, Margin, Blast, Widen);
+
+            /// <summary>How far the muzzle is ahead of the pivot along the lane (px, at least 0).</summary>
+            public float Lead => Math.Max(Vector2.Dot(Muzzle - From, Dir), 0f);
+
+            /// <summary>2.22.6.1 H5 (lanewall): the point of the lane's axis nearest <paramref name="point"/> (a wall between them shields).</summary>
+            public Vector2 Nearest(Vector2 point)
+            {
+                var start = FromMuzzle ? Muzzle : From;
+                return start + Dir * MathHelper.Clamp(Vector2.Dot(point - start, Dir), 0f, Length);
+            }
 
             /// <summary>
             /// The lane's shots are held when one of ours is in the way: a player's while &lt;CombatFixes playerguard&gt; is on,
@@ -110,14 +140,15 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Whether <paramref name="point"/> is within <paramref name="margin"/> + along × <paramref name="widen"/> of the ray
-        /// from <paramref name="from"/> along <paramref name="dir"/> (unit), from <paramref name="margin"/> behind the start to
-        /// <paramref name="length"/>; <paramref name="along"/>: how far along the ray it is.
+        /// from <paramref name="from"/> along <paramref name="dir"/> (unit), from <paramref name="margin"/> (2.22.6.1 H5:
+        /// <paramref name="behind"/> when given) behind the start to <paramref name="length"/>; <paramref name="along"/>: how
+        /// far along the ray it is.
         /// </summary>
-        internal static bool InCone(Vector2 point, Vector2 from, Vector2 dir, float length, float margin, float widen, out float along)
+        internal static bool InCone(Vector2 point, Vector2 from, Vector2 dir, float length, float margin, float widen, out float along, float behind = float.NaN)
         {
             Vector2 rel = point - from;
             along = Vector2.Dot(rel, dir);
-            if (along < -margin || along > length) { return false; }
+            if (along < -(float.IsNaN(behind) ? margin : behind) || along > length) { return false; }
             float side = (rel - dir * along).Length();
             return side < margin + Math.Max(along, 0f) * widen;
         }
@@ -131,21 +162,29 @@ namespace CrewWorkPriorities
         /// when it is broken through (Structure.SectionBodyDisabled: damage ≥ MaxHealth; decompiled DedicatedServer 1.15.40).
         /// Kept simple: a crewmate inside a room behind a broken section is not counted.
         /// </summary>
-        internal static bool Exposed(Character c)
+        internal static bool Exposed(Character c) => Exposed(c, null);
+
+        /// <summary>
+        /// <see cref="Exposed(Character)"/> as seen from a lane: 2.22.6.1 H5 (lanewall), a crewmate out of its room's
+        /// rectangle with an intact wall of its sub between it and <paramref name="toward"/> (the lane's nearest point) is
+        /// behind that wall (<see cref="WallBetween"/>; a broken-through section lets the round pass).
+        /// </summary>
+        internal static bool Exposed(Character c, Vector2? toward)
         {
             var hull = c.CurrentHull;
             if (hull == null) { return true; }
             var rect = hull.WorldRect;
             var p = c.WorldPosition;
-            return p.X < rect.X || p.X > rect.X + rect.Width || p.Y > rect.Y || p.Y < rect.Y - rect.Height;
+            if (!(p.X < rect.X || p.X > rect.X + rect.Width || p.Y > rect.Y || p.Y < rect.Y - rect.Height)) { return false; }
+            return !(toward is Vector2 to && Fixes.LaneWall.On && WallBetween(hull.Submarine, p, to));
         }
 
         /// <summary>
         /// Someone of ours a round can hit: alive (down or not), human, not the gunner, out in the water or aboard the enemy
         /// vessel (<see cref="InReach"/>).
         /// </summary>
-        internal static bool AtRisk(Character c, Character gunner) =>
-            c != null && c != gunner && !c.Removed && !c.IsDead && c.IsHuman && Sides.IsCrew(c) && InReach(c, gunner);
+        internal static bool AtRisk(Character c, Character gunner, Vector2? toward = null) =>
+            c != null && c != gunner && !c.Removed && !c.IsDead && c.IsHuman && Sides.IsCrew(c) && InReach(c, gunner, toward);
 
         /// <summary>
         /// 2.22.2 review (combat-1): where our own rounds can reach a crewmate: out in the water (<see cref="Exposed"/>), or
@@ -157,9 +196,9 @@ namespace CrewWorkPriorities
         /// still fire at a monster in front of it. 2.22.2 deep review 3: unless that room is open to the sea
         /// (<see cref="OpenToSea"/>: vanilla wrecks are built holed), where a round passes the missing section.
         /// </summary>
-        internal static bool InReach(Character c, Character gunner)
+        internal static bool InReach(Character c, Character gunner, Vector2? toward = null)
         {
-            if (Exposed(c)) { return true; }
+            if (Exposed(c, toward)) { return true; }
             var sub = c.Submarine;
             if (sub == null || sub == gunner?.Submarine) { return false; }
             return Sides.IsEnemyVessel(sub) || (!WorldState.IsCrewSub(sub) && !HomeScope.IsHome(sub) && OpenToSea(c.CurrentHull));
@@ -244,22 +283,32 @@ namespace CrewWorkPriorities
             double since = Timing.TotalTimeUnpaused - gun.LastFiredTime;
             if (since >= 0.0 && since < FireMemory) { return true; }
             if (gun.currentChargeTime > 0f) { return true; }
+            // 2.22.6.1 H5 (laneshoo): a shot held lately keeps the lane (the crew check sees who holds it).
+            if (HeldLately(gun)) { return true; }
             return !user.IsPlayer && gun.currentTarget != null;
         }
 
-        /// <summary>A lane from the turret's centre along its firing direction.</summary>
-        private static Lane Build(Turret gun, Character user, float length, float halfAngle) => new Lane
+        /// <summary>A lane from the turret's centre (2.22.6.1 H5, muzzlefrom: from where the round leaves) along its firing direction.</summary>
+        private static Lane Build(Turret gun, Character user, float length, float halfAngle)
         {
-            Item = gun.Item,
-            Gun = gun,
-            User = user,
-            Player = user != null && user.IsPlayer,
-            From = gun.Item.WorldPosition,
-            Dir = SafeDir(gun.GetFiringDirection()),
-            Length = Math.Max(length, 0f),
-            Margin = Fixes.LaneWidth.Value * PxPerMetre + RoundExtra(gun),
-            Widen = MathF.Tan(MathHelper.Clamp(halfAngle, 0f, MaxHalfAngle))
-        };
+            bool fromMuzzle = Fixes.MuzzleFrom.On;
+            var pivot = gun.Item.WorldPosition;
+            return new Lane
+            {
+                Item = gun.Item,
+                Gun = gun,
+                User = user,
+                Player = user != null && user.IsPlayer,
+                From = pivot,
+                FromMuzzle = fromMuzzle,
+                Muzzle = fromMuzzle ? SpawnPoint(gun, pivot) : pivot,
+                Blast = fromMuzzle ? BlastOf(gun) : 0f,
+                Dir = SafeDir(gun.GetFiringDirection()),
+                Length = Math.Max(length, 0f),
+                Margin = Fixes.LaneWidth.Value * PxPerMetre + RoundExtra(gun),
+                Widen = MathF.Tan(MathHelper.Clamp(halfAngle, 0f, MaxHalfAngle))
+            };
+        }
 
         private static Vector2 SafeDir(Vector2 d) => d.LengthSquared() < 1e-6f ? Vector2.UnitX : Vector2.Normalize(d);
 
@@ -300,35 +349,6 @@ namespace CrewWorkPriorities
 
         /// <summary>The extra half-width assumed for a round nothing is known of (px).</summary>
         private const float UnknownExtra = 150f;
-
-        /// <summary>
-        /// A round's collider across its flight (px): from its &lt;Body&gt; (radius, or the short side of width × height, as
-        /// it flies along its long side), times the item's scale; 0 for a hitscan round or one without a body.
-        /// </summary>
-        private static float ColliderHalfWidth(ItemPrefab round)
-        {
-            var root = round.ConfigElement?.Element;
-            if (root == null) { return 0f; }
-            foreach (var e in root.Elements())
-            {
-                if (e.Name.LocalName.Equals("Projectile", StringComparison.OrdinalIgnoreCase) &&
-                    string.Equals(e.Attributes().FirstOrDefault(a => a.Name.LocalName.Equals("hitscan", StringComparison.OrdinalIgnoreCase))?.Value, "true", StringComparison.OrdinalIgnoreCase))
-                {
-                    return 0f;
-                }
-            }
-            var body = root.Elements().FirstOrDefault(e => e.Name.LocalName.Equals("Body", StringComparison.OrdinalIgnoreCase));
-            if (body == null) { return 0f; }
-            float radius = Attr(body, "radius"), width = Attr(body, "width"), height = Attr(body, "height");
-            float half = radius > 0f ? radius : (width > 0f && height > 0f ? Math.Min(width, height) / 2f : Math.Max(width, height) / 2f);
-            return half * (round.Scale > 0f ? round.Scale : 1f);
-        }
-
-        private static float Attr(System.Xml.Linq.XElement e, string name)
-        {
-            var a = e.Attributes().FirstOrDefault(x => x.Name.LocalName.Equals(name, StringComparison.OrdinalIgnoreCase));
-            return a != null && float.TryParse(a.Value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float v) ? v : 0f;
-        }
 
         /// <summary>The travel assumed for a round whose reach is unknown (vanilla's hitscan maximum).</summary>
         private const float UnknownTravel = 50000f;

@@ -238,7 +238,9 @@ namespace CrewWorkPriorities
             /// <summary>The [why] of water.nobody in the speech language (the existing risk and incident words).</summary>
             private static string WhyWords(string reason, Episode ep)
             {
-                if (reason == HazardMap.BarredOutside || (ep.Lane != null && reason == ep.Lane)) { return Lines.Get("risk.term.lane", "砲火射界"); }
+                // 2.22.6.1 H6: the stay window is named as such (12-18: 「（砲火射界）」 read as a turret lane; the lane keeps its word).
+                if (reason == HazardMap.BarredOutside) { return Lines.Get("water.why.stay", "不出艙的時段（敵船砲塔在射程內）"); }
+                if (ep.Lane != null && reason == ep.Lane) { return Lines.Get("risk.term.lane", "砲火射界"); }
                 if (reason != null && reason.StartsWith(Actuator.RiskWhy, StringComparison.Ordinal)) { return Lines.Get("risk.term.high", "風險太高"); }
                 if (reason == "沒有人有空" || (reason != null && reason.StartsWith("人手都在", StringComparison.Ordinal))) { return Lines.Get("incident.why.busy", "大家都走不開"); }
                 return Lines.Get("incident.why.nobody", "沒有人能動");
@@ -350,6 +352,23 @@ namespace CrewWorkPriorities
                 if (names.Count > 3) { text.Append("…"); }
                 names.Clear();
                 return text.ToString();
+            }
+
+            /// <summary>
+            /// 2.22.6.1 H6 self-check: the water covers published this tick whose charge is at an enemy vessel already contained
+            /// (StayWaived) but still blocked as 不出艙的時段 (names into <paramref name="into"/>; <paramref name="looked"/> counts
+            /// the covers asked). Only while a stay window holds and boardwater is on.
+            /// </summary>
+            internal static void StayWaivedWrong(List<string> into, out int looked)
+            {
+                looked = 0;
+                if (!Fixes.BoardWater.On || StayInside.Holds == null) { return; }
+                foreach (var cover in covers.Values)
+                {
+                    if (cover.Vessel != 0 || cover.WaterTick != waterTick || !StayWaived(cover.Player)) { continue; }
+                    looked++;
+                    if (cover.BlockWhy == HazardMap.BarredOutside) { into.Add(cover.Player.Name); }
+                }
             }
         }
     }

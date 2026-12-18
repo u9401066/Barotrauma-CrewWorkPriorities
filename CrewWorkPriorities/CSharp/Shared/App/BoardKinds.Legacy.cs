@@ -74,7 +74,10 @@ namespace CrewWorkPriorities
                 // 2.22.6 (C0, SPEC-2.22.6 §4.4, §8): every 2.22.6 switch is a plain switch (off with Fixes.LegacyRound); the
                 // patch merges, caches, brief steps and readers have no switch (behaviour-equal).
                 "2.22.6：careplan（一個病人一張計畫）、explicitstakes（醫療明訂人命）、rescueboard（救治交給工作板）、" +
-                "outsideretry（出艙救援換路）、evaccarry（撤離帶著傷患）、craftincrisis（急救中做缺的藥）關" +
+                "outsideretry（出艙救援換路）、evaccarry（撤離帶著傷患）、craftincrisis（急救中做缺的藥）關；" +
+                // 2.22.6.1 hotfix (FIXPLAN-1218 H5-H8, package B): plain switches, off with Fixes.LegacyRound.
+                "2.22.6.1（戰鬥）：muzzlefrom（射線從砲口起算）、lanewall（牆後的人不算在射線上）、laneshoo（叫擋砲口的人讓開）、" +
+                "combataside（護衛交戰中讓開射線）、boardwater（敵船旁水中掩護照登艦例外）、ownsortie（工作板派的掩護不算玩家命令）關" +
                 "（下一回合照 priorities.xml）";
         }
 

@@ -15,6 +15,8 @@ namespace CrewWorkPriorities
         public static void Connect()
         {
             Roster.Ordered = Escort.HasActiveOrders;
+            // 2.22.6.1 H7 (<IncidentFixes ownsortie>): a Boarding/Extract lease is parked only for a player's own order.
+            Roster.PlayerOrdered = Escort.HasPlayerOrders;
             Roster.Unfit = c => Casualty.IsWounded(c) || Triage.OffDuty(c);
             Roster.LightDuty = Casualty.OnLightDuty;
             // The suit run when it is urgent (its own room about to crush it: SuitRun.Urgent, priority 96) is a reflex too.

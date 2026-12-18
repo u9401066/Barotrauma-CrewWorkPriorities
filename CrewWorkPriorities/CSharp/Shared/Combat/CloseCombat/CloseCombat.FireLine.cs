@@ -164,14 +164,21 @@ namespace CrewWorkPriorities
                 if (target == null || targetBody == null) { return; }
                 // One of ours out in the water next to the line or to where the round lands (2.20.2: a pulse laser
                 // covering an escort burned the guard beside its target; vanilla only looks at the first thing on the line).
-                if (Settings.TurretMargin > 0f && target is ISpatialEntity aim0 && CrewNearShot(user, __instance.Item.WorldPosition, aim0.WorldPosition, Settings.TurretMargin) is Character near)
+                // 2.22.6.1 H5 (muzzlefrom): the launch's lane from the muzzle (FiringLanes.GateNear), not a circle round the pivot.
+                bool muzzle = Fixes.MuzzleFrom.On;
+                float along = 0f;
+                if (Settings.TurretMargin > 0f && target is ISpatialEntity aim0 && (muzzle
+                    ? FiringLanes.GateNear(__instance, user, aim0.WorldPosition, Settings.TurretMargin, out along)
+                    : CrewNearShot(user, __instance.Item.WorldPosition, aim0.WorldPosition, Settings.TurretMargin)) is Character near)
                 {
                     __result = false;
                     Count("砲塔停火：自己人太近");
                     double at = Timing.TotalTime;
                     if (rockLog.TryGetValue(__instance.Item, out double said) && at - said < 30.0) { return; }
                     rockLog[__instance.Item] = at;
-                    Log.Line($"[CWP 友傷] {user.Name} @ {__instance.Item.Name}：{near.Name} 離射線或落點不到 {Settings.TurretMargin / 100f:0.#} 公尺 → 不開砲", Color.Yellow);
+                    Log.Line(muzzle
+                        ? $"[CWP 友傷] {user.Name} @ {__instance.Item.Name}：{near.Name} 在射線或落點上（{FiringLanes.Where(along)}）→ 不開砲（muzzlefrom）"
+                        : $"[CWP 友傷] {user.Name} @ {__instance.Item.Name}：{near.Name} 離射線或落點不到 {Settings.TurretMargin / 100f:0.#} 公尺 → 不開砲", Color.Yellow);
                     return;
                 }
                 string why = null;

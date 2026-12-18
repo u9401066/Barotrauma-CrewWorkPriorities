@@ -220,7 +220,8 @@ namespace CrewWorkPriorities
                     if (!need && !hold) { continue; }
                     float q = need ? Math.Clamp(qRaw, MinQ, MaxQ) : cover.Episode.Q;
                     if (down || mateDown) { q = Math.Max(q, DownedQ); }
-                    Publish(c, cover, q, qRaw, n, need, Math.Max(1, hands), stay, now);
+                    // 2.22.6.1 H6 (boardwater): at an enemy vessel already contained, the stay window neither blocks nor recalls.
+                    Publish(c, cover, q, qRaw, n, need, Math.Max(1, hands), StayWaived(c) ? null : stay, now);
                 }
                 RankPlaces();
             }
@@ -345,6 +346,12 @@ namespace CrewWorkPriorities
                     Ask(c, n, stake);
                 }
             }
+
+            /// <summary>
+            /// 2.22.6.1 H6 (&lt;IncidentFixes boardwater&gt;): the boarding exception (C21, StayInside.BoardSortieMayGo) for a water
+            /// charge: at an enemy vessel Contained or later, StayInside's window does not block his cover or call its holders in.
+            /// </summary>
+            internal static bool StayWaived(Character charge) => Fixes.BoardWater.On && StayInside.BoardSortieMayGo(charge);
 
             /// <summary>Round start: forgets the cache, the notes, the ship's reading and the counts (Boarding.Reset calls it, after its covers).</summary>
             public static void Reset()

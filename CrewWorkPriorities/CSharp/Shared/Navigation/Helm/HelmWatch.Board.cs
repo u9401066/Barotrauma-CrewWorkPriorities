@@ -206,10 +206,16 @@ namespace CrewWorkPriorities
             return present;
         }
 
-        /// <summary>Parked (the helmsman called away): its time away starts again if it resumes.</summary>
+        /// <summary>
+        /// Parked (the helmsman called away): its time away starts again if it resumes. 2.22.6.1 H7 (&lt;IncidentFixes
+        /// ownsortie&gt;): taken by a Life job (a boarding cover, a rescue) the hand-over that follows is the ship's need, not
+        /// 「沒理由換手」 (on 12-18 five such changes were red monitor lines while the board pulled helmsmen into cover).
+        /// </summary>
         private static void Parked(BoardLease lease, string why)
         {
-            if (lease == helmLease) { awaySince = double.NaN; }
+            if (lease != helmLease) { return; }
+            awaySince = double.NaN;
+            if (Fixes.OwnSortie.On && lease.Cause == Leases.ParkCause.Preempted && lease.ParkedBy?.Class == WorkClass.Life) { Forced(HandOver.Other); }
         }
 
         /// <summary>The bot got nearer <paramref name="target"/> (straight line) over the last window.</summary>

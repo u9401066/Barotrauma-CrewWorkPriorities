@@ -84,6 +84,47 @@ namespace CrewWorkPriorities
             return hit;
         }
 
+        /// <summary>
+        /// 2.22.6.1 H5 (&lt;CombatFixes muzzlefrom&gt;, <see cref="FiringLanes"/>): whether any limb of <paramref name="c"/>
+        /// reaches into a turret's lane measured from where the round leaves (<see cref="CapsuleInLane"/>); <paramref
+        /// name="along"/>: the nearest limb centre's distance along the lane from <paramref name="muzzle"/> (negative: behind it).
+        /// </summary>
+        internal static bool LimbsInLane(Character c, Vector2 pivot, Vector2 muzzle, Vector2 dir, float length, float margin, float blast, float widen, out float along)
+        {
+            along = float.MaxValue;
+            bool hit = false;
+            foreach (var (_, p, q, r) in Shapes(c, capRadius: false))
+            {
+                if (!CapsuleInLane(p, q, r, pivot, muzzle, dir, length, margin, blast, widen)) { continue; }
+                hit = true;
+                along = Math.Min(along, Vector2.Dot((p + q) / 2f - muzzle, dir));
+            }
+            return hit;
+        }
+
+        /// <summary>
+        /// 2.22.6.1 H5: one capsule (segment pq, radius r) against the muzzle lane: the band forward of <paramref name="muzzle"/>
+        /// (<paramref name="margin"/> + t·<paramref name="widen"/> wide, from one radius behind it to <paramref name="length"/>),
+        /// or, for a round with a blast, within the blast of the muzzle itself (a round that bursts as it leaves); nothing
+        /// whose axis lies wholly behind the pivot's plane counts.
+        /// </summary>
+        internal static bool CapsuleInLane(Vector2 p, Vector2 q, float r, Vector2 pivot, Vector2 muzzle, Vector2 dir, float length, float margin, float blast, float widen)
+        {
+            if (Math.Max(Vector2.Dot(p - pivot, dir), Vector2.Dot(q - pivot, dir)) < 0f) { return false; }
+            float sec = (float)Math.Sqrt(1f + widen * widen);
+            if (Touches(p - muzzle, q - muzzle, dir, widen, margin + r * sec, length + r, -r)) { return true; }
+            return blast > 0f && SegmentDistance(p, q, muzzle) < blast + r;
+        }
+
+        /// <summary>The distance from <paramref name="point"/> to the segment ab.</summary>
+        private static float SegmentDistance(Vector2 a, Vector2 b, Vector2 point)
+        {
+            Vector2 ab = b - a;
+            float len2 = ab.LengthSquared();
+            float t = len2 < 1e-6f ? 0f : MathHelper.Clamp(Vector2.Dot(point - a, ab) / len2, 0f, 1f);
+            return Vector2.Distance(point, a + ab * t);
+        }
+
         /// <summary>Every limb as a capsule (segment and radius) in display units, as it lies right now.</summary>
         internal static IEnumerable<(Limb Limb, Vector2 A, Vector2 B, float Radius)> Shapes(Character c, bool capRadius = true)
         {

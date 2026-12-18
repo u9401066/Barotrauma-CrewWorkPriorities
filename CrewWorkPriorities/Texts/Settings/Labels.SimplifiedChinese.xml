@@ -98,6 +98,14 @@
   <cwp.setting.combatfixes.turretlane.desc>bot 炮手开炮的那一刻再沿炮管检查一次射线。</cwp.setting.combatfixes.turretlane.desc>
   <cwp.setting.combatfixes.lanerescue>救人避开炮口</cwp.setting.combatfixes.lanerescue>
   <cwp.setting.combatfixes.lanerescue.desc>要救躺在射线上的人时，先等并用无线电问炮手。</cwp.setting.combatfixes.lanerescue.desc>
+  <cwp.setting.combatfixes.muzzlefrom>射线从炮口起算</cwp.setting.combatfixes.muzzlefrom>
+  <cwp.setting.combatfixes.muzzlefrom.desc>炮塔的射线从炮弹离开的地方算起；炮口后方只算炮弹的爆炸范围，转轴后面都不算。bot 炮手也用同一条射线。关：从转轴起算（2.22.6）。</cwp.setting.combatfixes.muzzlefrom.desc>
+  <cwp.setting.combatfixes.lanewall>墙后的人不算在射线上</cwp.setting.combatfixes.lanewall>
+  <cwp.setting.combatfixes.lanewall.desc>人刚超出房间范围、但和射线之间有完整的墙（在破口焊补的人），不挡炮。关：超出房间范围就算（2.22.6）。</cwp.setting.combatfixes.lanewall.desc>
+  <cwp.setting.combatfixes.laneshoo>叫挡炮口的人让开</cwp.setting.combatfixes.laneshoo>
+  <cwp.setting.combatfixes.laneshoo.desc>挡住炮击的 bot 马上被叫离射线，没有出舱理由的就回船内。关：只靠平常的船员检查（2.22.6）。</cwp.setting.combatfixes.laneshoo.desc>
+  <cwp.setting.combatfixes.combataside>护卫交战中让开射线</cwp.setting.combatfixes.combataside>
+  <cwp.setting.combatfixes.combataside.desc>护卫在陪同对象旁边交战时，也先让开对象的射线，和跟随时一样。关：只有跟随时让开（2.22.6）。</cwp.setting.combatfixes.combataside.desc>
   <cwp.setting.damagefixes.realclocks>修理／关门用真时钟</cwp.setting.damagefixes.realclocks>
   <cwp.setting.damagefixes.realclocks.desc>修理和关门回报真实的时钟，不再用假的 60 秒。</cwp.setting.damagefixes.realclocks.desc>
   <cwp.setting.damagefixes.fireclock>火的代理时钟</cwp.setting.damagefixes.fireclock>
@@ -194,6 +202,10 @@
   <cwp.setting.incidentfixes.recoverydoors.desc>船员为了挡水或挡火关的门，两边都干、没火、玩家没碰过时重新打开。关：不重开。</cwp.setting.incidentfixes.recoverydoors.desc>
   <cwp.setting.incidentfixes.survey>线索查看经工作板</cwp.setting.incidentfixes.survey>
   <cwp.setting.incidentfixes.survey.desc>声响和烟雾线索由工作板派人查看；事故后先巡被打到的房间。关：旧的自己挑人、120 秒忘掉。</cwp.setting.incidentfixes.survey.desc>
+  <cwp.setting.incidentfixes.boardwater>敌船旁水中掩护照登舰例外</cwp.setting.incidentfixes.boardwater>
+  <cwp.setting.incidentfixes.boardwater.desc>玩家在敌船旁的水里，不论手上拿什么都保留登舰掩护；敌船压制后，不出舱的时段不再挡下或叫回他的掩护。关：2.22.6。</cwp.setting.incidentfixes.boardwater.desc>
+  <cwp.setting.incidentfixes.ownsortie>工作板派的掩护不算玩家命令</cwp.setting.incidentfixes.ownsortie>
+  <cwp.setting.incidentfixes.ownsortie.desc>登舰或拖出的租约只有真的玩家命令才暂停；掌舵的人被救命工作调走算不得已换手。关：2.22.6。</cwp.setting.incidentfixes.ownsortie.desc>
   <cwp.setting.incidentfixes.cluehorizon>线索保留（秒）</cwp.setting.incidentfixes.cluehorizon>
   <cwp.setting.incidentfixes.range>敌船多近算事故（公尺）</cwp.setting.incidentfixes.range>
   <cwp.setting.incidentfixes.silentafter>炮塔停火多久算不能打（秒）</cwp.setting.incidentfixes.silentafter>

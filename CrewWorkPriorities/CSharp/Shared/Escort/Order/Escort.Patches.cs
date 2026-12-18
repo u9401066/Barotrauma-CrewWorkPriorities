@@ -63,6 +63,12 @@ namespace CrewWorkPriorities
                 // Aboard (gathering at the airlock) the crew fights intruders as usual.
                 // In the field; or still out in the water while the charge is going (or gone) back in: keep up with them.
                 if (escort == null || escort.Charge == null || escort.Charge == enemy) { return true; }
+                // 2.22.6.1 H8 (<CombatFixes combataside>): out of the charge's line of fire first; vanilla still fires (OperateWeapon ran before Move).
+                if (Fixes.CombatAside.On && escort.AsideInFight(deltaTime))
+                {
+                    __instance.isMoving = true;
+                    return false;
+                }
                 if (!escort.InField && !(bot.CurrentHull == null && (escort.IsOut || escort.Returning))) { return true; }
                 if (escort.InField && escort.Role == EscortRole.Guard && __instance.Mode == AIObjectiveCombat.CombatMode.Offensive && escort.WithinLeash(enemy))
                 {

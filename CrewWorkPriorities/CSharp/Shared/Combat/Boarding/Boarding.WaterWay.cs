@@ -48,8 +48,9 @@ namespace CrewWorkPriorities
             // 3. A suit with air worn, or (aboard) one to be had (OutsideRescue.SuitObtainable through the kit).
             bool suited = HumanAIController.HasDivingSuit(bot, OutsideRescue.MinTank, true, true);
             if (!suited && !(home && KitOf(bot).Suit)) { return "要出水但沒有能穿的潛水衣"; }
-            // 4. StayInside's hard rule (F9): nobody leaves while the enemy craft fires (the offer is blocked too).
-            if (home && StayInside.Holds != null) { return HazardMap.BarredOutside; }
+            // 4. StayInside's hard rule (F9): nobody leaves while the enemy craft fires (the offer is blocked too); 2.22.6.1 H6:
+            // not for a charge at an enemy vessel already contained (Water.StayWaived, the boarding exception).
+            if (home && StayInside.Holds != null && !Water.StayWaived(charge)) { return HazardMap.BarredOutside; }
             // 6. The way: aboard to the nearest exit (Plain), the suit, the straight swim (APPROX A30); outside, the swim alone.
             var target = charge.WorldPosition;
             seconds = home ? Water.ToExit(bot, target, out exitHull) : HullChart.Seconds(bot.WorldPosition, target, suited: true);
@@ -70,7 +71,8 @@ namespace CrewWorkPriorities
         private static Appraisal WaterAppraise(Character bot, in WorkOffer offer, Cover cover)
         {
             if (WaterWhyNot(bot, offer, cover, out float seconds, out int exit, keep: false) is string why) { return Appraisal.Blocked(why); }
-            var parts = HazardMap.AppraiseOutside(bot, exit, cover.Player.WorldPosition, CoverSeconds, out string block);
+            // 2.22.6.1 H6: the swim's stay-window block is waived as in WaterWhyNot.
+            var parts = HazardMap.AppraiseOutside(bot, exit, cover.Player.WorldPosition, CoverSeconds, out string block, Water.StayWaived(cover.Player));
             if (block != null) { return Appraisal.Blocked(block); }
             float risk = Combined(parts);
             if (!Risk.WithinCap(WorkClass.Life, risk, offer.Stake.Lives * offer.Stake.Q, Weights.Default, out string over)) { return Appraisal.Blocked(over ?? "自身風險太高"); }

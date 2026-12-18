@@ -3150,8 +3150,18 @@
            有防誤傷時照救，出去的人說「[玩家]，我要出去救 X，先別開砲！」。
          stayinside 的例外：船員自己派的增援以前寫成「玩家的命令」，現在寫「增援 X（船員自己派的…）」。
          stayholes：不出艙期間，在水裡補外牆破洞的人中心一離開那間房的範圍就先往房間中間游回去（原版焊槍在水裡會直直游向缺口、再沿缺口橫移，
-           打穿的牆段沒有碰撞體，12-17 Liza 就是補左下的破洞時到了船外）。全部 false＝2.22.0.1。 -->
-  <CombatFixes standaside="true" standasideall="false" gatecache="true" encounterteam="true" stayinside="true" stayrange="80" stayhold="30" stayholes="true" muzzlelanes="true" lanerange="100" lanewidth="1" playerguard="true" turretlane="true" lanerescue="true" />
+           打穿的牆段沒有碰撞體，12-17 Liza 就是補左下的破洞時到了船外）。全部 false＝2.22.0.1。
+       2.22.6.1 hotfix（12-18 那一局：在玩家脈衝鐳射下方焊外牆的 Jina 被算成「在砲口前 0 公尺」，擋了玩家的砲約 50 秒；bot 砲手為了船內補洞的人停火 8 次；
+         護衛 Sabrina 交戰時站在玩家的射線上，被玩家的衝鋒槍打中 5 發）。每一項 false＝2.22.6，cwp_board legacy 本回合全關：
+         muzzlefrom：射線從砲彈離開的地方（砲口；砲管穿過牆時是那面牆）往前算；砲口後方只算砲彈的爆炸範圍（脈衝鐳射 1.5 公尺，連射炮沒有爆炸），
+           轉軸後面都不算；玩家的防誤傷、bot 開砲當下的檢查和 bot 砲手決定開砲時的檢查（以前是轉軸周圍 turretmargin 的圓）用同一條射線，
+           砲彈不明時才用 <CloseCombat turretmargin> 當寬度。紀錄寫「砲口前／砲口後 x 公尺」。
+         lanewall：人的中心超出房間範圍（原版在缺口 1.5 公尺內仍算在房間裡）、但和射線之間有完整的牆或門，就是在牆後，不算在船外；打穿的牆段不擋。
+         laneshoo：擋住砲擊的 bot 馬上被叫開：一行 [CWP 砲口]「X 擋住 Y → 叫他讓開」，玩家的砲時說「[玩家]，我擋到你的砲口了，馬上讓開！」
+           （每人 30 秒一次），重新規劃路線，在船外又不是有理由出去的就回船內；被擋住的砲 3 秒內仍算在用（射線不會因為沒開成而消失）。
+         combataside：護衛交戰時（原版的戰鬥接手移動）也先讓開陪同對象的射線，再照原版開火；[CWP 陪同]「X：交戰中讓開 Y 的射線」每 10 秒一行。
+         沒有開關（只改紀錄）：「擋下玩家 N 砲」改成算扳機次數（同一座砲 0.5 秒內的連續嘗試算一次），不再每一格加一。 -->
+  <CombatFixes standaside="true" standasideall="false" gatecache="true" encounterteam="true" stayinside="true" stayrange="80" stayhold="30" stayholes="true" muzzlelanes="true" lanerange="100" lanewidth="1" playerguard="true" turretlane="true" lanerescue="true" muzzlefrom="true" lanewall="true" laneshoo="true" combataside="true" />
 
   <!-- 戰備換裝與護甲評分（2.21.3）：每一項 true 是新規則、false 回到 2.21.2（只有平時換裝）；cwp_board legacy 本回合全部關閉。
        combatgear：被登艦（或敵方人員的船接近）時，前線的人（保安；沒有保安時由助手等頂上）來得及才去換上附近最好的護甲／頭盔；醫官、技師維持輕裝；已經在打的不去換；
@@ -3379,8 +3389,16 @@
        recoverydoors：收尾時把船員為了擋水/擋火關的門重新打開（兩邊都乾、沒火、玩家沒碰過）；false＝不重開。
        survey：聲響/煙霧線索交給工作板派人查看，線索保留 cluehorizon 秒（120–1800，預設 600）；事故後先巡被打到的房間（巡不到的濕房間不算）；
          平常是雜事，只有破洞旁邊的敲擊聲/爆炸聲稍微優先；沒人能去的查看只記一次，不算危機（不壓聊天、不擋敵船收尾）；
-         false＝舊的自己挑人、120 秒忘掉。 -->
-  <IncidentFixes enemyvessel="true" boarding="true" extract="true" turretfirst="true" checklist="true" salvage="false" breach="true" fire="true" waterparty="true" recovery="true" recoverydoors="true" survey="true" range="200" silentafter="45" boardhands="2" salvagehands="2" salvagetime="600" salvageminprice="200" waterrange="30" recoverydeadline="600" cluehorizon="600" />
+         false＝舊的自己挑人、120 秒忘掉。
+       2.22.6.1 hotfix（12-18 那一局：玩家上敵船時，掩護被「禁止出艙：敵船開火中」收回，敵船其實已經「我方穩住」；工作板自己派的掩護約 1 秒後
+         被當成「玩家命令」暫停，3 秒內換了 7 個人，連開船的人都被抽走）。每一項 false＝2.22.6，cwp_board legacy 本回合全關：
+         boardwater：玩家在敵船旁的水裡（敵船 30 公尺內），不論手上拿什麼（切割器、推進器）都保留登艦掩護；船外支援的人在已經壓制（我方穩住或之後）
+           的敵船旁時，「不出艙」的時段不擋新派的人、也不叫回已經出去的人（和登艦一樣的例外）。
+         ownsortie：登艦和拖出的租約由工作板自己派出護衛，只有玩家真的下了命令才算「玩家命令」暫停；開船的人被救命的工作調走，換手算「船的需要」，
+           不算「一分鐘內沒理由換手」。
+         沒有開關（只改紀錄和台詞）：船員自己派的出艙寫「自行出艙陪同 X（船員自己派的，不是玩家命令）」，不再寫「接到 X 的陪同出艙指令」，
+           配發武器的說明也不再寫「執行玩家指令中」；船上派不出人時，無線電的原因寫「不出艙的時段（敵船砲塔在射程內）」，不再寫「砲火射界」。 -->
+  <IncidentFixes enemyvessel="true" boarding="true" extract="true" turretfirst="true" checklist="true" salvage="false" breach="true" fire="true" waterparty="true" recovery="true" recoverydoors="true" survey="true" boardwater="true" ownsortie="true" range="200" silentafter="45" boardhands="2" salvagehands="2" salvagetime="600" salvageminprice="200" waterrange="30" recoverydeadline="600" cluehorizon="600" />
 
   <!-- 狀態機（2.22.4）：
        shipmode：全船狀態（靠港、航行、警戒、戰鬥、進水、棄船），每秒依訊號走一步，往下降要先安靜 5 秒；無線電的危急、戰後的補彈與做藥

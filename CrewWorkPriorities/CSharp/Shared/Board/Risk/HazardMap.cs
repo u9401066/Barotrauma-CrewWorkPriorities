@@ -111,7 +111,8 @@ namespace CrewWorkPriorities
         /// fire: the abort reads them), the leg on to the target still as a suited swim (APPROX A30: its rooms are read
         /// as it reaches them). <paramref name="block"/>: a hard rule broken. All zero with &lt;BoardFixes risk&gt; off.
         /// </summary>
-        public static RiskParts AppraiseOutside(Character bot, int exitHull, Vector2 target, float workSeconds, out string block)
+        /// <remarks>2.22.6.1 H6: <paramref name="stayWaived"/> (a water cover at an enemy vessel already contained): the swim is not barred by the stay window.</remarks>
+        public static RiskParts AppraiseOutside(Character bot, int exitHull, Vector2 target, float workSeconds, out string block, bool stayWaived = false)
         {
             block = null;
             if (!Fixes.Risk.On || bot == null) { return default; }
@@ -135,7 +136,7 @@ namespace CrewWorkPriorities
             // APPROX (A30): the outside leg is a straight swim (the chart's straight line when it doesn't know the water).
             float swim = HullChart.Seconds(from, target, suited: me.Protected);
             if (float.IsNaN(swim) || float.IsInfinity(swim)) { swim = 0f; }
-            Swim(ref sum, bot, me, swim + Math.Max(0f, float.IsNaN(workSeconds) ? 0f : workSeconds), from, target, w, ref block);
+            Swim(ref sum, bot, me, swim + Math.Max(0f, float.IsNaN(workSeconds) ? 0f : workSeconds), from, target, w, ref block, stayWaived);
             return Risk.Join(inside, sum.Parts());
         }
 
@@ -151,9 +152,9 @@ namespace CrewWorkPriorities
         internal static int HostileQuery { get; private set; }
 
         /// <summary>The straight swim's terms (APPROX A30): the outside hard rules, pressure, drowning, the lanes and the hostile term along it.</summary>
-        private static void Swim(ref Survival sum, Character bot, in BotFacts me, float e, Vector2 from, Vector2 to, Weights w, ref string block)
+        private static void Swim(ref Survival sum, Character bot, in BotFacts me, float e, Vector2 from, Vector2 to, Weights w, ref string block, bool stayWaived = false)
         {
-            if (OutsideBarred() != null) { block ??= BarredOutside; }
+            if (!stayWaived && OutsideBarred() != null) { block ??= BarredOutside; }
             if (!me.Protected)
             {
                 sum.Pressure(1f);
