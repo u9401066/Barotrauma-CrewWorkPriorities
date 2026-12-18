@@ -50,6 +50,16 @@ namespace CrewWorkPriorities
         public const float CraftRetry = 120f;
         /// <summary>2.22.7 (C0, §3.9): a salvage site with a known able hostile (= Hysteresis.SalvageClear, 30 s).</summary>
         public const float SiteHostile = 30f;
+        /// <summary>2.22.8 (C0, SPEC-2.22.8 §3.3): after the door gate refused a Job write (the player's touch window is 10 s).</summary>
+        public const float DoorRefused = 10f;
+        /// <summary>2.22.8 (C0, §3.5): a door whose button is only on the other side for this bot.</summary>
+        public const float ButtonOtherSide = 30f;
+        /// <summary>2.22.8 (C0, §3.1): no reachable extinguisher (= the 2.22.7 Extinguishers retry).</summary>
+        public const float NoExtinguisher = 30f;
+        /// <summary>2.22.8 (C0, §3.9): the welding tool ran dry (time for the refill errand).</summary>
+        public const float WeldDry = 60f;
+        /// <summary>2.22.8 (C0, §3.8): one relay question per relay per 10 minutes (§9 power.relay).</summary>
+        public const float RelayAsk = 600f;
 
         /// <summary>Seconds the bot stays off the task after a lease ended with <paramref name="cause"/> (0: none).</summary>
         public static float Of(EndCause cause) => cause switch
@@ -70,6 +80,11 @@ namespace CrewWorkPriorities
             EndCause.TurretRun => TurretRun,
             EndCause.CraftRetry => CraftRetry,
             EndCause.SiteHostile => SiteHostile,
+            EndCause.DoorRefused => DoorRefused,
+            EndCause.ButtonOtherSide => ButtonOtherSide,
+            EndCause.NoExtinguisher => NoExtinguisher,
+            EndCause.WeldDry => WeldDry,
+            EndCause.RelayAsk => RelayAsk,
             _ => 0f,
         };
     }

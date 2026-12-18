@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.8 bot lines (SPEC-2.22.8 §9: the board-granted fire team K1, the door job K2, the reactor owner K3). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="English" nowhitespace="false">
+  <cwpline.fire.team.go>Fire in [room], I'm on it!</cwpline.fire.team.go>
+  <cwpline.fire.team.more>I'll help put out the fire in [room].</cwpline.fire.team.more>
+  <cwpline.fire.team.foam>The fire in [room] is too big, throwing a foam grenade!</cwpline.fire.team.foam>
+  <cwpline.fire.team.none>Nobody can get to the fire in [room]: [reason].</cwpline.fire.team.none>
+  <cwpline.door.close>I'll shut [door].</cwpline.door.close>
+  <cwpline.door.player>You just opened [door], so I'll leave it. Tell me if you want it shut.</cwpline.door.player>
+  <cwpline.reactor.owner>I'll look after the reactor.</cwpline.reactor.owner>
+  <cwpline.reactor.yield>Leaving the reactor on auto, I'm going to deal with [need].</cwpline.reactor.yield>
+  <cwpline.reactor.auto>I've put the reactor back on automatic.</cwpline.reactor.auto>
+</infotexts>

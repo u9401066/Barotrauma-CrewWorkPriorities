@@ -90,6 +90,11 @@ namespace CrewWorkPriorities
         StockMove = 38,
         /// <summary>2.22.7 (C0, §3.2; K1): the stock ledger's craft at sea (StockLedger).</summary>
         StockCraft = 39,
+        /// <summary>
+        /// 2.22.8 (C0, SPEC-2.22.8 §3.8 P2, D-8.11; K3): a battery's charge job (PowerFeed.Batteries, Rest class, under
+        /// &lt;ShipFixes powerfeed&gt;). The retired values 11, 17, 23, 28, 32, 33 keep their names and numbers.
+        /// </summary>
+        BatteryCharge = 40,
     }
 
     /// <summary>The features' one-bot jobs (2.20 latches) as pinned Errand leases (only while &lt;Board claims&gt; is on).</summary>

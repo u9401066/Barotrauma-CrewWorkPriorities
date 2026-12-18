@@ -239,11 +239,14 @@ A8_RULES = [  # check-all.ps1's A8 greps (SPEC-2.22.3), on code lines of the cha
     ('settings.xml writes', r'(File\.(Write|Replace|Move|Copy|Delete|Append|Create)\w*\(|\.Save\(|WriteText\().*(UserSettings\.FilePath|PrevPath|settings(\.prev)?\.xml)',
      ('Foundation/Configuration/UserSettingsFile.cs',)),
     ('ErrandSource.PressureDoor', r'ErrandSource\.PressureDoor\b', ('DamageControl/Pressure/',)),
+    # 2.22.8 (C0, SPEC-2.22.8 §4.4): the reactor rod errand (28) is the legacy path of the reactor's owner (reactorowner=false).
+    ('ErrandSource.ReactorRod', r'ErrandSource\.ReactorRod\b', ('DamageControl/Reactor/',)),
 ]
 A4_WRAPS = ['DamageControl/Fire/AIObjectiveLeaveFire.cs', 'DamageControl/Reactor/AIObjectiveLeaveBlast.cs',
             'Exploration/Hazards/AIObjectiveLeaveHazard.cs', 'Logistics/DivingGear/AIObjectiveAirPocket.cs',
             'Medical/Briefing/AIObjectiveStandBy.cs', 'Escort/Tasks/AIObjectiveEscortReach.cs', 'Dev/AIObjectiveTestGo.cs']
-A4_DOOR_OK = re.compile(r'(^|/)Combat/Boarding/BattleDoors\.cs$|(^|/)Navigation/Doorways/Doorways\.Closing\.cs$|(^|/)Dev/', re.I)
+# 2.22.8 (C0, SPEC-2.22.8 §3.3): the door gate is the only door writer (BattleDoors and Doorways.Closing write through it).
+A4_DOOR_OK = re.compile(r'(^|/)Navigation/Doorways/DoorGate[^/]*\.cs$|(^|/)Dev/', re.I)
 A10_TERMS = ['ShipMode', 'BotStates', 'Breach', 'Fire', 'FrameDriver', 'phase|相位']
 A10_DOCS = ['docs/ARCHITECTURE.md', 'docs/ARCHITECTURE.zh-TW.md', 'docs/design/2.22-DESIGN.zh-TW.md']
 

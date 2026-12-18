@@ -35,6 +35,7 @@ namespace CrewWorkPriorities
                 SealGuard.Refresh();
                 FireFighting.Refresh();
                 Dispatch.Refresh();
+                BoardPublishers();
                 // 2.22.0: the ship's domains: the ledger from this second's clocks, then the needs and the reports; before the
                 // board's tick, which may read them. Only decisions and records, like the rest of Refresh.
                 DomainHost.Tick();
@@ -58,7 +59,7 @@ namespace CrewWorkPriorities
             Phases.Set(Phase.Items, () => { ItemScan.Swap(); }, 1.5f, false);
             Phases.Set(Phase.World, WorldState.Situation, 2f, false);
             Phases.Set(Phase.Damage, () => { DamageControl.Refresh(); SealGuard.Refresh(); }, 2f, false);
-            Phases.Set(Phase.FireDispatch, () => { FireFighting.Refresh(); Dispatch.Refresh(); }, 2f, false);
+            Phases.Set(Phase.FireDispatch, () => { FireFighting.Refresh(); Dispatch.Refresh(); BoardPublishers(); }, 2f, false);
             Phases.Set(Phase.Domains, () => { DomainHost.Tick(); IncidentsAndShipMode(); }, 2f, false);
             Phases.Set(Phase.Roster, () => { WorkBoard.ComputeRoster(); BotStates.Tick(Barotrauma.Timing.TotalTime); }, 1.5f, false);
             Phases.Set(Phase.Solve, () => { WorkBoard.ComputeSolve(); Actuator.Watch(Barotrauma.Timing.TotalTime); }, 2f, false);
@@ -133,6 +134,8 @@ namespace CrewWorkPriorities
             // 2.22.7 C0 (SPEC-2.22.7 §3.8, W2): the trip table moved into Board (Executor.Trips); its two feature calls.
             Executor.Trips.Forget = TaskSpawner.Forget;
             Executor.Trips.DamageActive = () => DamageControl.Active;
+            // 2.22.8 C0 (SPEC-2.22.8 §3.5, §6): the chart's door sides from the doorways (K2; true until then and with doorboard off).
+            HullChart.DoorSide = Doorways.OpenableFrom;
             // 2.22.7 review (jobs-3): a legacy run (jobswave2 off) of an owner whose 2.22.6 pick claimed an errand is held the
             // same way (a pinned Errand lease, the roster sees the bot busy; the lapse stops the run). // R34 legacy jobswave2
             BoardJobs.LegacyClaim = (bot, job, objective, lapse) =>
@@ -147,6 +150,41 @@ namespace CrewWorkPriorities
             // The journal names CWP's own trips by what they are ("拿 繃帶 給 Carlton"), vanilla's objectives as before.
             var vanillaWords = Journal.Describe;
             Journal.Describe = o => o != null && Executor.Trips.TryGet(o, out var trip) ? trip.Describe() : vanillaWords(o);
+        }
+
+        /// <summary>2.22.8 (C0, SPEC-2.22.8 §11): the FireTeam publisher's perf slot.</summary>
+        private static readonly Perf.Slot firePerf = Perf.Own("滅火隊");
+        /// <summary>2.22.8 (C0, §11): the door arbiter's perf slot.</summary>
+        private static readonly Perf.Slot doorPerf = Perf.Own("門的決定");
+        /// <summary>2.22.8 (C0, §11): the reactor owner's perf slot.</summary>
+        private static readonly Perf.Slot ownerPerf = Perf.Own("反應爐主人");
+        /// <summary>2.22.8 (C0, §11): PowerFeed's perf slot.</summary>
+        private static readonly Perf.Slot feedPerf = Perf.Own("缺電處理");
+
+        /// <summary>
+        /// 2.22.8 (C0, SPEC-2.22.8 §6): the FireTeam offers (K1), the door decisions (K2), the reactor's owner (K3) and PowerFeed
+        /// (K3), once a second after the dispatch (both slicer modes: Phase.FireDispatch and the lazy chain), each in its own
+        /// try and perf slot. Each checks its own switch.
+        /// </summary>
+        private static void BoardPublishers()
+        {
+            double now = Barotrauma.Timing.TotalTime;
+            long started = Perf.Begin();
+            try { FireFighting.Publish(now); }
+            catch (System.Exception e) { ModLog.Error("滅火隊工作", e); }
+            finally { Perf.End(firePerf, started); }
+            started = Perf.Begin();
+            try { DoorIntents.Publish(now); }
+            catch (System.Exception e) { ModLog.Error("門的決定", e); }
+            finally { Perf.End(doorPerf, started); }
+            started = Perf.Begin();
+            try { ReactorOwner.Publish(now); }
+            catch (System.Exception e) { ModLog.Error("反應爐主人", e); }
+            finally { Perf.End(ownerPerf, started); }
+            started = Perf.Begin();
+            try { Dispatch.PublishPowerFeed(now); }
+            catch (System.Exception e) { ModLog.Error("缺電處理", e); }
+            finally { Perf.End(feedPerf, started); }
         }
 
         /// <summary>

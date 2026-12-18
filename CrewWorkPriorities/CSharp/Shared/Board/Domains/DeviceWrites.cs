@@ -1,0 +1,104 @@
+// contract 2.22.8 C0 (SPEC-2.22.8 §3.10 C2); complete in C0 (integrator). The record of CWP's writes to the devices a domain
+// declares itself the only writer of (ShipWrites: doors through DoorGate, the reactor's take-over clear): per device the last
+// counted (writer, bot) and when; a different counted writer within ClashWindow is a clash the I7 monitor reports
+// (App/Outcomes/Outcomes.SingleWriter.cs). It only records; nothing reads it to decide. Game thread only.
+using Barotrauma;
+using System.Collections.Generic;
+
+namespace CrewWorkPriorities
+{
+    /// <summary>Two different counted writers on one device within <see cref="DeviceWrites.ClashWindow"/> (I7).</summary>
+    internal readonly struct WriteClash
+    {
+        /// <summary>The device's entity id.</summary>
+        public readonly int Device;
+        /// <summary>The device's name.</summary>
+        public readonly string Name;
+        /// <summary>The declared domain of the write.</summary>
+        public readonly ShipWrites Domain;
+        /// <summary>The first writer in words, with its bot.</summary>
+        public readonly string First;
+        /// <summary>The second writer in words, with its bot.</summary>
+        public readonly string Second;
+        /// <summary>Game seconds of the second write.</summary>
+        public readonly double At;
+
+        /// <summary>Builds a clash.</summary>
+        public WriteClash(int device, string name, ShipWrites domain, string first, string second, double at)
+        {
+            Device = device;
+            Name = name;
+            Domain = domain;
+            First = first;
+            Second = second;
+            At = at;
+        }
+    }
+
+    /// <summary>2.22.8 (§3.10): CWP's writes to single-writer devices, for invariant I7.</summary>
+    internal static class DeviceWrites
+    {
+        /// <summary>Seconds within which two different counted writers on one device clash.</summary>
+        public const double ClashWindow = 1.0;
+        /// <summary>Clashes kept for the monitor between two of its checks at most.</summary>
+        private const int MaxPending = 64;
+
+        /// <summary>The last counted write of a device.</summary>
+        private struct Last
+        {
+            /// <summary>The writer in words.</summary>
+            public string Writer;
+            /// <summary>The bot (null: a remote write).</summary>
+            public Character Bot;
+            /// <summary>Game seconds.</summary>
+            public double At;
+        }
+
+        /// <summary>Device id → its last counted write.</summary>
+        private static readonly Dictionary<int, Last> last = new Dictionary<int, Last>();
+        /// <summary>Clashes the monitor has not read yet.</summary>
+        private static readonly List<WriteClash> pending = new List<WriteClash>();
+
+        /// <summary>Writes recorded this round (counted or not).</summary>
+        internal static int Recorded { get; private set; }
+        /// <summary>Clashes this round.</summary>
+        internal static int Clashes { get; private set; }
+
+        /// <summary>
+        /// Records a write to <paramref name="device"/> in <paramref name="domain"/> by <paramref name="writer"/> for
+        /// <paramref name="bot"/> (null: remote); <paramref name="counts"/> false for a traversal press (not an I7 writer).
+        /// </summary>
+        public static void Record(Item device, ShipWrites domain, string writer, Character bot, bool counts, double now)
+        {
+            if (device == null) { return; }
+            Recorded++;
+            if (!counts) { return; }
+            if (last.TryGetValue(device.ID, out var prev) && now - prev.At < ClashWindow && (prev.Writer != writer || prev.Bot != bot))
+            {
+                Clashes++;
+                if (pending.Count < MaxPending)
+                {
+                    pending.Add(new WriteClash(device.ID, device.Name, domain, $"{prev.Writer}（{prev.Bot?.Name ?? "遠端"}）",
+                        $"{writer}（{bot?.Name ?? "遠端"}）", now));
+                }
+            }
+            last[device.ID] = new Last { Writer = writer, Bot = bot, At = now };
+        }
+
+        /// <summary>Moves the clashes not read yet into <paramref name="into"/>.</summary>
+        public static void Drain(List<WriteClash> into)
+        {
+            into.AddRange(pending);
+            pending.Clear();
+        }
+
+        /// <summary>Round start: forgets every record.</summary>
+        public static void Reset()
+        {
+            last.Clear();
+            pending.Clear();
+            Recorded = 0;
+            Clashes = 0;
+        }
+    }
+}

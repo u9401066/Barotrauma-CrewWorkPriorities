@@ -178,7 +178,7 @@ namespace CrewWorkPriorities
                     kept.Add(door);
                     continue;
                 }
-                door.TrySetState(true, isNetworkMessage: false, sendNetworkMessage: true);
+                DoorGate.Set(door, true, DoorWriter.Battle, "戰後重開");
                 opened++;
             }
             reopenedTotal += opened;
@@ -228,7 +228,7 @@ namespace CrewWorkPriorities
 
         private static void Close(Door door)
         {
-            door.TrySetState(false, isNetworkMessage: false, sendNetworkMessage: true);
+            DoorGate.Set(door, false, DoorWriter.Battle, "戰鬥關門");
             shut[door] = true;
             closedTotal++;
         }

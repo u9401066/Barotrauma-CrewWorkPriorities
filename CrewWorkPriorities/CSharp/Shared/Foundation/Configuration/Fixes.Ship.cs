@@ -66,5 +66,12 @@ namespace CrewWorkPriorities
         /// overhaul threshold (report only). Off: not listed.
         /// </summary>
         public static readonly Switch ShipReadyDevices = Add("ShipFixes", "readydevices", true, "出港列出低狀況裝置");
+        /// <summary>
+        /// powerfeed (2.22.8 C0, SPEC-2.22.8 §3.8; K3; Feature; applies now): When an important device has no power: a
+        /// broken link gets a repair job, an open relay is asked about (never switched), reactor problems go to the
+        /// reactor's owner, and batteries below their target are charged when the reactor has power to spare. Needs the
+        /// power shortage diagnosis. Off: diagnosis only.
+        /// </summary>
+        public static readonly Switch ShipPowerFeed = Add("ShipFixes", "powerfeed", true, "缺電有人處理");
     }
 }

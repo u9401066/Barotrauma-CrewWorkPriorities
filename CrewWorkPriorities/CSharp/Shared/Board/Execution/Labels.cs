@@ -22,6 +22,10 @@ namespace CrewWorkPriorities
     {
         /// <summary>The label of a CWP objective (App/ObjectiveLabels.cs; Board can't name the features). Empty: none.</summary>
         internal static Func<AIObjective, Identifier> For;
+        /// <summary>2.22.8 (C0, SPEC-2.22.8 §3.1; K1): AIObjectiveFireTeam's own identifier (vanilla's is "extinguish fire").</summary>
+        internal static readonly Identifier FireTeam = "cwp fire team".ToIdentifier();
+        /// <summary>2.22.8 (C0, §3.2; K2): AIObjectiveDoor's own identifier (the one door executor, Close and Open).</summary>
+        internal static readonly Identifier Door = "cwp door".ToIdentifier();
 
         /// <summary>An objective's identifier before it was stamped.</summary>
         private sealed class Was

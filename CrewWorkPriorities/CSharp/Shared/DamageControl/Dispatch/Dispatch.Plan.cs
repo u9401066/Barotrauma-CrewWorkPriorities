@@ -11,7 +11,11 @@ namespace CrewWorkPriorities
     /// </summary>
     internal static partial class Dispatch
     {
-        internal enum Duty { None, Seal, Power, Pumps, Device, Air }
+        /// <summary>
+        /// What a dispatch job is: a breach to seal, the reactor, pumps, a device, the oxygen generator. 2.22.8 (C0,
+        /// SPEC-2.22.8 §3.8, K3): PowerFeed, the repair of what cuts a starved important load off its power (appended).
+        /// </summary>
+        internal enum Duty { None, Seal, Power, Pumps, Device, Air, PowerFeed }
 
         /// <summary>Vanilla's least chance of success for a repair (AIObjectiveRepairItems.RequiredSuccessFactor).</summary>
         private const float RequiredSkill = 0.4f;

@@ -13,7 +13,7 @@ namespace CrewWorkPriorities
     /// Vanilla bots never use them. 2.20.1: also for a single breach no welder reaches (<see cref="WeldReach"/> asks for
     /// it; the foam reaches 10 m through anything, so it is dropped on the floor under the breach).
     /// </summary>
-    internal static class FoamGrenades
+    internal static partial class FoamGrenades
     {
         internal static Module Register() => new Module("泡沫手榴彈") { Reset = Reset, Sections = new[] { new SettingsSection("FoamGrenade", Settings.Load) } };
 

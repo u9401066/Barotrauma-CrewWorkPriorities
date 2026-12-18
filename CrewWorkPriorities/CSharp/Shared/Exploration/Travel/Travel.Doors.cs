@@ -168,7 +168,7 @@ namespace CrewWorkPriorities
                 {
                     s.NextPress = now + PressInterval;
                     s.LastProgress = now;
-                    if (Doorways.Press(button, bot))
+                    if (DoorGate.Press(button, bot, DoorWriter.Traversal))
                     {
                         doorsOpened++;
                         NotePress(door, now);

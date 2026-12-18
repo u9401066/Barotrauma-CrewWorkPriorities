@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.8 bot lines (SPEC-2.22.8 §9: PowerFeed and the battery charge jobs, K3). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Traditional Chinese" nowhitespace="true">
+  <cwpline.power.fix>[load]沒電了，我去修[blocker]。</cwpline.power.fix>
+  <cwpline.power.relay>[load]沒電，因為[relay]是關的，要打開嗎？</cwpline.power.relay>
+  <cwpline.power.battery>電池只剩[percent]%，我去調高充電。</cwpline.power.battery>
+</infotexts>

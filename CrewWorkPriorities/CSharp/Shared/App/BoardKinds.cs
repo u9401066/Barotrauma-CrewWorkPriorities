@@ -29,10 +29,16 @@ namespace CrewWorkPriorities
             Executor.Define(HelmWatch.HelmSpec());
             Executor.Define(DivingGear.SuitUpSpec());
             Executor.Define(DivingGear.StowSuitSpec());
-            Executor.Define(ReactorFuel.WardenSpec());
+            // 2.22.8 (C0, SPEC-2.22.8 §3.7; K3): the reactor's single owner (C0: the 2.22.5 warden spec it wraps).
+            Executor.Define(ReactorOwner.Spec());
             Executor.Define(Minds.CoverSpec());
             Executor.Define(ClaimSpec(WorkKind.FireTeam));
             Executor.Define(ClaimSpec(WorkKind.DamageDuty));
+            // 2.22.8 (C0, SPEC-2.22.8 §3.1, §3.2, §3.6; K1, K2): FireTeam and DoorJob board-solved, each defined after the claim spec
+            // (or the default) so it is asked first and holds only while its BoardDecides does (fireboard, doorboard; C0: never).
+            // Their When must not read Executor.Spec of their own kind.
+            Executor.Define(FireFighting.BoardSpec());
+            Executor.Define(DoorIntents.BoardSpec());
             // 2.22.2 (K4): the damage duties through the actuator (SPEC M5, <ActuatorFixes damage>) and onto the board
             // (ADDENDUM §3.3, <BoardFixes damageboard>); each asked before the claim spec, which stays when both are off.
             Executor.Define(Dispatch.ActuatedSpec());
@@ -55,6 +61,8 @@ namespace CrewWorkPriorities
             // 2.22.7 (C0, SPEC-2.22.7 §6): the logistics board jobs (wave 2 and the stock ledger's), after the medical ones, each
             // in its own try and perf slot (BoardKinds.Logistics.cs).
             BoardJobs.Sources += LogisticsJobs;
+            // 2.22.8 (C0, SPEC-2.22.8 §6): Teamwork's help jobs (K4, helpboard) and the battery charge jobs (K3, powerfeed).
+            BoardJobs.Sources += HelpAndPowerJobs;
             Actuator.Monitors = Monitors;
             Actuator.RoundReset = RoundReset;
             // 2.22.2 (K4, SPEC §2.7): the order each CWP objective shows on the client's crew list. 2.22.7 C0: what CWP's own
@@ -116,6 +124,21 @@ namespace CrewWorkPriorities
                 try { CarePlan.PublishFollowUps(now); } catch (System.Exception e) { ModLog.Error("延後治療工作", e); }
             }
             finally { Perf.End(medicalJobsPerf, started); }
+        }
+
+        /// <summary>2.22.8 (SPEC-2.22.8 §11): the perf slot of the help and battery jobs (phase 6).</summary>
+        private static readonly Perf.Slot helpPowerJobsPerf = Perf.Own("協作與電池工作");
+
+        /// <summary>2.22.8 (C0): Teamwork's help jobs and the battery charge jobs, once a second, each in its own try, timed together.</summary>
+        private static void HelpAndPowerJobs(double now)
+        {
+            long started = Perf.Begin();
+            try
+            {
+                try { Teamwork.HelpJobs(now); } catch (System.Exception e) { ModLog.Error("協作雜務工作", e); }
+                try { PowerFeed.Batteries(now); } catch (System.Exception e) { ModLog.Error("電池充電工作", e); }
+            }
+            finally { Perf.End(helpPowerJobsPerf, started); }
         }
 
         /// <summary>The actuator's once-a-second monitors (App: they read the features): the post-battle checklist, the salvage sites and the misses.</summary>

@@ -59,6 +59,15 @@ namespace CrewWorkPriorities
             "stockfixes.ledger", "stockfixes.advisebuy", "stockfixes.storage", "incidentfixes.salvagewrecks",
             // 2.22.7 (FIXPLAN-1218, 12-18 rounds, F3): homefixes.widthfold and homefixes.endtags stay Restore (Advanced; false is
             // the 2.22.6 path) and apply at once (widthfold is read per chat line, endtags at the round's end).
+            // 2.22.8 (C0, SPEC-2.22.8 §4.4, §8): PowerFeed is new work (its false is the 2.22.3 diagnosis only, not an older path);
+            // it needs shipfixes.starvedwhy (no diagnosis, no response) — written here, the layout has no "applies with" link.
+            // The five board switches (fireboard, doorboard, reactorowner, weldboard, helpboard) and boardfixes.dockhulls stay
+            // Restore (Advanced); doorboard also reaches incidentfixes.recoverydoors and shipfixes.pressuredoors (their
+            // publishers state intents when it is on; their labels are unchanged). The K5 and K6 switches of FIXPLAN-1218
+            // §3.1-§3.3 (combatfixes armedwindow escortgap escortammo gunnergrace stableline armoryammo, incidentfixes
+            // covertenure, homefixes keepwatch stationpatient, carefixes opiateguard lifefirst needlerenew deusizine castbandage
+            // bloodfit missingnow memokey arrestfirst) are Restore too (false is the 2.22.7 path) and apply at once.
+            "shipfixes.powerfeed",
         };
 
         /// <summary>
@@ -83,6 +92,8 @@ namespace CrewWorkPriorities
             // 2.22.7 (C0, SPEC-2.22.7 §4.4): the consumption file is read at the round start (ConsumptionFile.Load), and the
             // executor is never switched in the middle of live trips (D-7.13).
             "stockfixes.persist", "boardfixes.jobswave2",
+            // 2.22.8 (C0, SPEC-2.22.8 §8, D-8.22): no lease owner is swapped in the middle of a round.
+            "boardfixes.fireboard", "boardfixes.doorboard", "boardfixes.reactorowner", "boardfixes.weldboard", "boardfixes.helpboard",
         };
 
         /// <summary>Entries whose tab is not their section's (§6: starvedwhy is in Comms).</summary>
@@ -101,6 +112,8 @@ namespace CrewWorkPriorities
             // host's upkeep, on Advanced; the ledger, the purchase list and the storage rows stay on StockFixes' Logistics tab.
             ["stockfixes.persist"] = SettingTab.Advanced,
             ["stockfixes.keeptrips"] = SettingTab.Advanced,
+            // 2.22.8 (C0, SPEC-2.22.8 §4.4): PowerFeed is damage control's work, not a report (starvedwhy's Comms override stays).
+            ["shipfixes.powerfeed"] = SettingTab.Damage,
         };
 
         /// <summary>Sections seen with no table entry (the self-check's list; empty when every section has a tab).</summary>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.22.8 bot lines (SPEC-2.22.8 §9: the board-granted fire team K1, the door job K2, the reactor owner K3). Tags are "cwpline.<id>" as given to Lines.Get(id, zh-TW fallback, ...); [name]-style placeholders. -->
+<infotexts language="Traditional Chinese" nowhitespace="true">
+  <cwpline.fire.team.go>[room]著火了，我去滅火！</cwpline.fire.team.go>
+  <cwpline.fire.team.more>我也去[room]幫忙滅火。</cwpline.fire.team.more>
+  <cwpline.fire.team.foam>[room]火太大，我丟泡沫手榴彈！</cwpline.fire.team.foam>
+  <cwpline.fire.team.none>[room]的火沒人能去：[reason]。</cwpline.fire.team.none>
+  <cwpline.door.close>我去把[door]關上。</cwpline.door.close>
+  <cwpline.door.player>[door]是你剛開的，我先不關，要關再跟我說。</cwpline.door.player>
+  <cwpline.reactor.owner>反應爐我來顧。</cwpline.reactor.owner>
+  <cwpline.reactor.yield>反應爐先交給自動，我去處理[need]。</cwpline.reactor.yield>
+  <cwpline.reactor.auto>反應爐改回自動控制了。</cwpline.reactor.auto>
+</infotexts>

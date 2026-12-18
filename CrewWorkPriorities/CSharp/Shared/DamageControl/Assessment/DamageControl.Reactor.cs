@@ -81,6 +81,8 @@ namespace CrewWorkPriorities
                     // LastUser too (up to 2.17.1) set the temperature ranges to the narrowest (fire from 60, meltdown from
                     // 70) until the hand reached the controls.
                     WasPlayerSetter.Invoke(reactor, new object[] { false });
+                    // 2.22.8 (C0, SPEC-2.22.8 §3.10): the I7 record of the reactor's writes (the hand took the controls over).
+                    DeviceWrites.Record(item, ShipWrites.Reactor, "接手", hand, true, Timing.TotalTime);
                     string why = need == ReactorNeed.Overheat ? $"過熱（溫度 {reactor.Temperature:0}）" : "沒有供電";
                     string range = OptimalRange(reactor) is Vector2 optimal ? $"，保留 {reactor.LastUser?.Name ?? "上一位"} 的溫度範圍（最佳 {optimal.X:0}–{optimal.Y:0}）" : "";
                     Log.Line($"[CWP] {item.Name}{why}，玩家不在控制台 → 交給 {hand.Name} 接手（只清「玩家用過」{range}）", Color.Orange);

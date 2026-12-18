@@ -1202,6 +1202,57 @@
   <cwp.setting.lending.wait>等幾秒</cwp.setting.lending.wait>
   <cwp.setting.homestock.stationkeep>哨站保留</cwp.setting.homestock.stationkeep>
   <cwp.setting.homestock.maxjobs>同時幾件工作</cwp.setting.homestock.maxjobs>
+  <!-- 2.22.8 (C0, SPEC-2.22.8 §8, FIXPLAN-1218 §3.1-§3.3) -->
+  <cwp.setting.boardfixes.fireboard>救火隊由工作板決定</cwp.setting.boardfixes.fireboard>
+  <cwp.setting.boardfixes.fireboard.desc>每間著火的房間依火勢要幾個人，第二、三個人的份量減半、再減半；有人困在火場時算人命等級。關：舊的救火隊自己挑人。下一回合生效。</cwp.setting.boardfixes.fireboard.desc>
+  <cwp.setting.boardfixes.doorboard>門的工作由工作板決定</cwp.setting.boardfixes.doorboard>
+  <cwp.setting.boardfixes.doorboard.desc>淹水、火災、壓力門、收尾重開、巡門、救卡住的人：每扇門只留一個決定、一個寫入者；玩家剛動過的門不碰。關：各功能自己開關門。下一回合生效。</cwp.setting.boardfixes.doorboard.desc>
+  <cwp.setting.boardfixes.reactorowner>反應爐只有一個主人</cwp.setting.boardfixes.reactorowner>
+  <cwp.setting.boardfixes.reactorowner.desc>過熱、沒電、換燃料棒、改回自動都由同一個人做，破洞或火災更急時會讓出；玩家的命令永遠優先。關：舊的四個主人。下一回合生效。</cwp.setting.boardfixes.reactorowner.desc>
+  <cwp.setting.boardfixes.weldboard>船外焊補和泡沫上板</cwp.setting.boardfixes.weldboard>
+  <cwp.setting.boardfixes.weldboard.desc>補破洞時由工作板決定從裡面焊、到船外焊、還是丟泡沫手榴彈。關：船外焊補和泡沫是各自的雜務。下一回合生效。</cwp.setting.boardfixes.weldboard.desc>
+  <cwp.setting.boardfixes.helpboard>協作雜務上板</cwp.setting.boardfixes.helpboard>
+  <cwp.setting.boardfixes.helpboard.desc>接手、送補給、分彈藥、清路由工作板決定誰去。關：舊的自己挑人。下一回合生效。</cwp.setting.boardfixes.helpboard.desc>
+  <cwp.setting.boardfixes.dockhulls>港口通道房間不撞號</cwp.setting.boardfixes.dockhulls>
+  <cwp.setting.boardfixes.dockhulls.desc>停靠時港口通道的臨時房間可能和別的房間同號；海圖把它們分開，經過港口的路線才算得對。關：只用房間號碼分。</cwp.setting.boardfixes.dockhulls.desc>
+  <cwp.setting.shipfixes.powerfeed>缺電有人處理</cwp.setting.shipfixes.powerfeed>
+  <cwp.setting.shipfixes.powerfeed.desc>重要設備缺電時有人處理：斷線就派人修，繼電器被關就問玩家（不自己開），反應爐的問題交給反應爐主人；電池低於目標且電力有餘時充電。需要缺電診斷。關：只診斷不處理。</cwp.setting.shipfixes.powerfeed.desc>
+  <cwp.setting.combatfixes.armedwindow>敵船穩住後不擋出艙</cwp.setting.combatfixes.armedwindow>
+  <cwp.setting.combatfixes.armedwindow.desc>敵船事件穩住後，光是砲塔還在不再擋住出艙；敵船再交戰、砲塔有人或開火時立刻恢復。關：只要砲塔能用就擋。</cwp.setting.combatfixes.armedwindow.desc>
+  <cwp.setting.incidentfixes.covertenure>掩護不頻繁換人</cwp.setting.incidentfixes.covertenure>
+  <cwp.setting.incidentfixes.covertenure.desc>登艦掩護和拖出在準備時有最短任期，緊急時也一樣，每次換手都記錄。關：2.22.7 的任期。</cwp.setting.incidentfixes.covertenure.desc>
+  <cwp.setting.combatfixes.escortgap>護衛從破洞進房</cwp.setting.combatfixes.escortgap>
+  <cwp.setting.combatfixes.escortgap.desc>護衛在水中、玩家在房間裡時，游到那間房最近的對外破口進去。關：護衛只走路線。</cwp.setting.combatfixes.escortgap.desc>
+  <cwp.setting.combatfixes.escortammo>護衛丟雜物換彈藥</cwp.setting.combatfixes.escortammo>
+  <cwp.setting.combatfixes.escortammo.desc>戰鬥中護衛的槍沒彈藥時，把最沒用的雜物放在自己船的地上，換一份彈藥。關：沒空位就不帶。</cwp.setting.combatfixes.escortammo.desc>
+  <cwp.setting.combatfixes.gunnergrace>第二砲手不亂換</cwp.setting.combatfixes.gunnergrace>
+  <cwp.setting.combatfixes.gunnergrace.desc>第二砲手選定後，一段時間內不換人，除非倒下或有命令。關：每次重算都可能換。</cwp.setting.combatfixes.gunnergrace.desc>
+  <cwp.setting.combatfixes.stableline>玩家倒下時不說穩住</cwp.setting.combatfixes.stableline>
+  <cwp.setting.combatfixes.stableline.desc>玩家危急或倒下時，船況通報不說「穩定下來了」，改說「船上穩住了，你撐著，有人過去」。關：2.22.7 的說法。</cwp.setting.combatfixes.stableline.desc>
+  <cwp.setting.combatfixes.armoryammo>出艙護衛只補彈藥</cwp.setting.combatfixes.armoryammo>
+  <cwp.setting.combatfixes.armoryammo.desc>工作板派的出艙，軍需只補彈藥、不去拿武器。關：2.22.7 的軍需。</cwp.setting.combatfixes.armoryammo.desc>
+  <cwp.setting.homefixes.keepwatch>留船值班不亂換人</cwp.setting.homefixes.keepwatch>
+  <cwp.setting.homefixes.keepwatch.desc>值班的人只要在船上、在牽繩範圍內就算在崗，不管在做什麼；原版清掉的值班目標會補回；戰鬥或淹水時不換值班。關：2.22.7 的值班。</cwp.setting.homefixes.keepwatch.desc>
+  <cwp.setting.homefixes.stationpatient>哨站傷患有醫官或理由</cwp.setting.homefixes.stationpatient>
+  <cwp.setting.homefixes.stationpatient.desc>在哨站受傷的玩家 30 秒內有醫官到床邊（船上或哨站的醫療室），或說明原因；玩家情況嚴重時值班的牽繩讓開。關：2.22.7 的哨站照護。</cwp.setting.homefixes.stationpatient.desc>
+  <cwp.setting.carefixes.opiateguard>鴉片類藥物禁忌</cwp.setting.carefixes.opiateguard>
+  <cwp.setting.carefixes.opiateguard.desc>呼吸停止、心跳停止、缺氧 30 以上或鴉片過量 10 以上的病人不給鴉片類藥物，缺藥清單和製作目標也不列。關：只在過量 25 以上擋。</cwp.setting.carefixes.opiateguard.desc>
+  <cwp.setting.carefixes.lifefirst>危急時先救命</cwp.setting.carefixes.lifefirst>
+  <cwp.setting.carefixes.lifefirst.desc>不只心跳停止，生命徵象危急時也先做救命的處置（止血照做）；報告先列生命徵象再列骨折。關：只在心跳停止時。</cwp.setting.carefixes.lifefirst.desc>
+  <cwp.setting.carefixes.needlerenew>胸針提早換</cwp.setting.carefixes.needlerenew>
+  <cwp.setting.carefixes.needlerenew.desc>裝了 Neurotrauma 時，氣胸或心包填塞的胸針在藥效結束前約 100 秒重新插。關：沒了才插。</cwp.setting.carefixes.needlerenew.desc>
+  <cwp.setting.carefixes.deusizine>神效劑只在大失血用</cwp.setting.carefixes.deusizine>
+  <cwp.setting.carefixes.deusizine.desc>失血 40 以上（或心室顫動、心跳停止）才要神效劑，需要醫療技能 72。關：舊規則。</cwp.setting.carefixes.deusizine.desc>
+  <cwp.setting.carefixes.castbandage>石膏前先用繃帶</cwp.setting.carefixes.castbandage>
+  <cwp.setting.carefixes.castbandage.desc>上石膏前的步驟，船上有繃帶時優先用普通繃帶。關：哪種都可以。</cwp.setting.carefixes.castbandage.desc>
+  <cwp.setting.carefixes.bloodfit>只列合血型的血袋</cwp.setting.carefixes.bloodfit>
+  <cwp.setting.carefixes.bloodfit.desc>缺藥原因只列合病人血型的血袋（血型不明只列 O-），還不需要輸血時說門檻。關：任何血袋。</cwp.setting.carefixes.bloodfit.desc>
+  <cwp.setting.carefixes.missingnow>已給過的不算缺藥</cwp.setting.carefixes.missingnow>
+  <cwp.setting.carefixes.missingnow.desc>只列出船上有、已經給過或在等藥效的東西時，不算「缺藥」，改顯示手術本身的原因。關：2.22.7 的原因。</cwp.setting.carefixes.missingnow.desc>
+  <cwp.setting.carefixes.memokey>治療快取更精準</cwp.setting.carefixes.memokey>
+  <cwp.setting.carefixes.memokey.desc>適合治療的快取也看庫存和救護者身上的東西，給藥或手術進行中不用快取；不一致時先列出不同的東西。關：2.22.7 的快取。</cwp.setting.carefixes.memokey.desc>
+  <cwp.setting.carefixes.arrestfirst>有人心跳停止時醫官先救</cwp.setting.carefixes.arrestfirst>
+  <cwp.setting.carefixes.arrestfirst.desc>任何人（玩家或 bot）心跳停止時，最好的醫官離開砲位去急救，也不派不救命的製作。關：砲位可能留住醫官。</cwp.setting.carefixes.arrestfirst.desc>
   <cwp.section.actuatorfixes>執行器修正</cwp.section.actuatorfixes>
   <cwp.section.ammostock>彈藥庫存</cwp.section.ammostock>
   <cwp.section.armory>入侵配槍</cwp.section.armory>

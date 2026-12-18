@@ -51,5 +51,13 @@ namespace CrewWorkPriorities
         public const float OrderEdge = 59.95f;
 
         // ---- 2.22.0 P4 (behaviour): constants the ascend or the casualty machine need, appended here only.
+
+        // ---- 2.22.8 (C0, SPEC-2.22.8 §3.7, §4.4; K3): the reactor owner's bands by mode, today's values named (FireTeam above
+        // is the board-granted fire team's band, K1). Ward, Swap and Leave keep their objectives' own bands (FuelWatch, FuelRecall,
+        // LeaveBlast); Auto is the Cool band's operate objective.
+        /// <summary>59.5: the owner's Cool mode, today's overheat hand (PriorityRules: TopPriority + 0.5, capped at LowestOrderPriority − 0.1).</summary>
+        public const float ReactorCool = 59.5f;
+        /// <summary>59.15: the owner's PowerUp mode, today's no-power hand on the power duty (Dispatch.DutyPriority, the same value as <see cref="DamageDuty"/>).</summary>
+        public const float ReactorPowerUp = 59.15f;
     }
 }

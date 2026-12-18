@@ -23,6 +23,13 @@ namespace CrewWorkPriorities
         /// <summary>Seconds between two rebuilds at least.</summary>
         public const double RebuildGap = 2.0;
 
+        /// <summary>
+        /// 2.22.8 (C0, SPEC-2.22.8 §3.5): whether a walker in the hull can open and pass the door (its button on that side). Set
+        /// in App/Wiring.cs to Doorways.OpenableFrom (K2 fills the rule; true with &lt;BoardFixes doorboard="false"&gt;). The
+        /// default, true, is the side-unaware chart of 2.22.7.
+        /// </summary>
+        internal static Func<Door, Hull, bool> DoorSide = (door, hull) => true;
+
         /// <summary>The graph in use.</summary>
         private static HullGraph graph = HullGraph.Empty;
         /// <summary>The rooms the graph knows (entity ids).</summary>
@@ -239,6 +246,17 @@ namespace CrewWorkPriorities
             return g.Size >= NarrowGap;
         }
 
+        /// <summary>
+        /// 2.22.8 (C0, §3.5): a passable portal's directed passability through <see cref="DoorSide"/> (a door-less opening and
+        /// an impassable portal: both the same as <paramref name="passable"/>). Bits: 1 not from a, 2 not from b (0: both ways).
+        /// </summary>
+        private static int Sides(Gap g, Hull a, Hull b, bool passable)
+        {
+            var door = g.ConnectedDoor;
+            if (!passable || door == null) { return 0; }
+            return (DoorSide(door, a) ? 0 : 1) | (DoorSide(door, b) ? 0 : 2);
+        }
+
         /// <summary>The topology as one number: rooms (deadly for each traveller, over 60 % water), portals (passable), docking.</summary>
         private static int Signature()
         {
@@ -253,8 +271,12 @@ namespace CrewWorkPriorities
                 }
                 foreach (var gap in Gap.GapList)
                 {
-                    if (!Portal(gap, out _, out _)) { continue; }
-                    h = h * 31 + gap.ID * 2 + (Passable(gap) ? 1 : 0);
+                    if (!Portal(gap, out var a, out var b)) { continue; }
+                    bool passable = Passable(gap);
+                    h = h * 31 + gap.ID * 2 + (passable ? 1 : 0);
+                    // 2.22.8 (C0, §3.5): a one-way door changes the topology; both ways open leaves the 2.22.7 number unchanged.
+                    int sides = Sides(gap, a, b, passable);
+                    if (sides != 0) { h = h * 31 + sides; }
                 }
                 return h;
             }
@@ -279,7 +301,9 @@ namespace CrewWorkPriorities
             {
                 if (!Portal(gap, out var a, out var b)) { continue; }
                 var p = gap.WorldPosition;
-                portals.Add(new PortalRow(a.ID, b.ID, p.X - o.X, p.Y - o.Y, gap.ConnectedDoor != null, Passable(gap)));
+                bool passable = Passable(gap);
+                int sides = Sides(gap, a, b, passable);
+                portals.Add(new PortalRow(a.ID, b.ID, p.X - o.X, p.Y - o.Y, gap.ConnectedDoor != null, passable, passable && (sides & 1) == 0, passable && (sides & 2) == 0));
             }
             builtSignature = signature;
             lastBuild = now;

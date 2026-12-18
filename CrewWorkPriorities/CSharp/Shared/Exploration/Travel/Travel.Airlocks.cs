@@ -150,7 +150,7 @@ namespace CrewWorkPriorities
                 if (now >= state.NextPress && !RecentlyPressed(outer, now))
                 {
                     state.NextPress = now + PressInterval;
-                    if (Doorways.Press(button, bot))
+                    if (DoorGate.Press(button, bot, DoorWriter.Traversal))
                     {
                         doorsOpened++;
                         NotePress(outer, now);

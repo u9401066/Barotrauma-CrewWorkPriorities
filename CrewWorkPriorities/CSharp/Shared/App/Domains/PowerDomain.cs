@@ -9,6 +9,9 @@ namespace CrewWorkPriorities
         /// <summary>The domain's name in the matrix.</summary>
         public override string Name => "電力";
 
+        /// <summary>2.22.8 (C0, SPEC-2.22.8 §3.10): the reactor's controls and the batteries' charge (CWP120 checks the write points).</summary>
+        public override ShipWrites Writes => ShipWrites.Reactor | ShipWrites.Batteries;
+
         /// <summary>準備: spare rods only on the port checklist (Readiness); the departure check only says batteries below 40 % (Departure.LowBattery).</summary>
         public override Stage Prepare(PrepareContext c) =>
             Stage.Partial("備用燃料棒只在整備清單報；離港只說電池低於 40%，沒有出航時的電量目標", 0);

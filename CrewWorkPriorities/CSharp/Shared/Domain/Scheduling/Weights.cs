@@ -232,6 +232,18 @@ namespace CrewWorkPriorities
         public readonly float Wave2MaxLive = 48f;
         /// <summary>2.22.7 (C0, §3.6, APPROX A-7.10; K2): a storage zone is full below this share of free slots.</summary>
         public readonly float StorageFreeShare = 0.1f;
+        /// <summary>2.22.8 (C0, SPEC-2.22.8 §3.1, APPROX A-8.1; K1): the weight of the people in the rooms the fire reaches within its clock, beside the burning room's.</summary>
+        public readonly float FireNeighbourShare = 0.5f;
+        /// <summary>2.22.8 (C0, A-8.1; K1): the weight of the ship's fire spread share (a share of everyone aboard).</summary>
+        public readonly float FireSpreadLives = 1f;
+        /// <summary>2.22.8 (C0, A-8.1, V4; K1): fire growth in pixels of width per second for the fire's clock (vanilla FireSource, about 20 px/s).</summary>
+        public readonly float FireGrowth = 20f;
+        /// <summary>2.22.8 (C0, §3.8, APPROX A-8.7; K3): the device lives of a starved important load when no air or flood clock runs (= DeviceLivesPower).</summary>
+        public readonly float PowerFeedLives = 0.1f;
+        /// <summary>2.22.8 (C0, §3.8, APPROX A-8.8; K3): the multiple of a battery's recharge draw the reactor's headroom must cover before a charge job (1 = the draw itself).</summary>
+        public readonly float BatteryHeadroomMargin = 1f;
+        /// <summary>2.22.8 (C0, §3.8, D-8.11; K3): the expected lives of one battery charge job (Rest class, a small property stake).</summary>
+        public readonly float BatteryChargeLives = 0.005f;
 
         /// <summary>d of a kind whose publisher states no stake (§4.2 "DefaultWork per kind"; <see cref="DefaultWork"/> otherwise).</summary>
         public float WorkOf(WorkKind kind) => kind switch

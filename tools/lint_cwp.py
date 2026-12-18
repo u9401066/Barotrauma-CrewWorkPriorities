@@ -101,6 +101,14 @@ above its baseline in tools/ratchet.txt (the integrator lowers the baseline at e
                DamageControl/Fire/Extinguishers*, Work/Loadout/ on a line not tagged "// R34 legacy jobswave2" (on the same
                line or the line before). BoardJobs wave 2 picks the bot; the old picks stay only behind jobswave2=false,
                tagged. Recorded at C0 (17 claims + 1 request); target 0 by the last 2.22.7 package merge.
+2.22.8 (SPEC-2.22.8 §3.6, §4.4, C0; the spec's R35, D-8.20):
+  R35 ratchet  a damage-control or teamwork claim: RosterSweep.Claim(, a ClaimBook's .Hold( (book.Hold(, ClaimBook.Hold(),
+               new ClaimBook( or Leases.Request( in DamageControl/Fire/ (not Extinguishers*, R34's), DamageControl/Doors/,
+               DamageControl/Pressure/, DamageControl/Recovery/Recovery.Doors, DamageControl/Reactor/, DamageControl/Foam/,
+               DamageControl/Repairs/, DamageControl/Dispatch/, Navigation/Doorways/, Teamwork/Assistance/, Duties/Investigation/,
+               Escort/Order/ on a line not tagged "// R35 legacy <switch>" or "// R23 legacy rescueboard" (on the same line or
+               the line before). The board picks; the old picks stay only behind fireboard/doorboard/reactorowner/weldboard/
+               helpboard/damageboard=false, tagged. Recorded at C0 (13 sites); target 0 by the last 2.22.8 package merge.
 Exceptions match by file name (R14: by path). Usage: python lint_cwp.py <CSharp/Shared dir>   (exit 1 on findings)
 Scoped run (2.22.7, the pre-commit hook; the rules are the same):
   python lint_cwp.py <CSharp/Shared dir> --files <list> [--new <dir>] [--old <dir>]
@@ -429,6 +437,11 @@ R33_TAG = '// R23 legacy rescueboard'
 R34_PATHS = ('Logistics/', 'Combat/AmmoStock/', 'Combat/Armory/', 'Combat/Turrets/TurretAmmo', 'Combat/Husks/',
              'Teamwork/Lending/', 'Work/Fabrication/', 'DamageControl/Fire/Extinguishers', 'Work/Loadout/')
 R34_TAG = '// R34 legacy jobswave2'
+R35_PICK = re.compile(r'\bRosterSweep\.Claim\(|\b\w*[Bb]ook\.Hold\(|\bnew ClaimBook\(|\bLeases\.Request\(')
+R35_PATHS = ('DamageControl/Fire/', 'DamageControl/Doors/', 'DamageControl/Pressure/', 'DamageControl/Recovery/Recovery.Doors',
+             'DamageControl/Reactor/', 'DamageControl/Foam/', 'DamageControl/Repairs/', 'DamageControl/Dispatch/',
+             'Navigation/Doorways/', 'Teamwork/Assistance/', 'Duties/Investigation/', 'Escort/Order/')
+R35_TAGS = ('// R35 legacy ', R33_TAG)
 
 idents = mod_identifiers()
 hot = {}
@@ -443,7 +456,7 @@ except OSError:
     pass
 def scan(file_list, read):
     """The ratchet counts and the line rules of these files (read(path) gives a text, or None to skip the file)."""
-    counts = {k: 0 for k in ('R14', 'R17', 'R18', 'R19', 'R20', 'R22', 'R23', 'R25', 'R26', 'R28', 'R29', 'R30', 'R31', 'R33', 'R34')}
+    counts = {k: 0 for k in ('R14', 'R17', 'R18', 'R19', 'R20', 'R22', 'R23', 'R25', 'R26', 'R28', 'R29', 'R30', 'R31', 'R33', 'R34', 'R35')}
     r28_where, errs, hot_found = [], [], set()
     for path, name in file_list:
         text = read(path)
@@ -499,6 +512,9 @@ def scan(file_list, read):
             if r.startswith(R34_PATHS) and R33_PICK.search(bare) \
                     and R34_TAG not in line and (n < 2 or R34_TAG not in lines[n - 2]):
                 counts['R34'] += 1
+            if r.startswith(R35_PATHS) and not r.startswith('DamageControl/Fire/Extinguishers') and R35_PICK.search(bare) \
+                    and not any(t in line or (n >= 2 and t in lines[n - 2]) for t in R35_TAGS):
+                counts['R35'] += 1
             if R24_OVERRIDE.search(code) and name != 'Weights.cs':
                 errs.append(f'R24 {name}:{n}: Weights.Override in the mod (only tools/replay may override weights): {line.strip()}')
             if R25_REMOVE.search(bare) and not r.endswith('Foundation/Safety/ItemLedger.cs'):

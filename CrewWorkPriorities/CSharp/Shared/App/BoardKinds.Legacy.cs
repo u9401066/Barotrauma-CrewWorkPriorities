@@ -95,7 +95,20 @@ namespace CrewWorkPriorities
                 // 12-18 rounds (F1): storage.
                 "noplace（沒地方放的記憶共用）、mainrepick（主櫃滿了換櫃）、" +
                 // 2.22.7 (FIXPLAN-1218, 12-18 rounds, F3): plain Fixes switches (off with Fixes.LegacyRound), named here.
-                "widthfold（聊天指令全形轉半形）、endtags（停靠中換輪也記原處）關" +
+                "widthfold（聊天指令全形轉半形）、endtags（停靠中換輪也記原處）關；" +
+                // 2.22.8 (C0, SPEC-2.22.8 §4.4, §8; FIXPLAN-1218 §3.1-§3.3): every 2.22.8 switch is a plain switch (KeepInLegacy false).
+                "2.22.8：fireboard（救火隊由工作板決定）、doorboard（門的工作由工作板決定）、" +
+                "reactorowner（反應爐只有一個主人）、weldboard（船外焊補和泡沫上板）、" +
+                "helpboard（協作雜務上板）、dockhulls（港口通道房間不撞號）、powerfeed（缺電有人處理）、" +
+                "armedwindow（敵船穩住後不擋出艙）、covertenure（掩護不頻繁換人）、" +
+                "escortgap（護衛從破洞進房）、escortammo（護衛丟雜物換彈藥）、" +
+                "gunnergrace（第二砲手不亂換）、stableline（玩家倒下時不說穩住）、" +
+                "armoryammo（出艙護衛只補彈藥）、keepwatch（留船值班不亂換人）、" +
+                "stationpatient（哨站傷患有醫官或理由）、opiateguard（鴉片類藥物禁忌）、" +
+                "lifefirst（危急時先救命）、needlerenew（胸針提早換）、deusizine（神效劑只在大失血用）、" +
+                "castbandage（石膏前先用繃帶）、bloodfit（只列合血型的血袋）、" +
+                "missingnow（已給過的不算缺藥）、memokey（治療快取更精準）、" +
+                "arrestfirst（有人心跳停止時醫官先救）關" +
                 "（下一回合照 priorities.xml）";
         }
 

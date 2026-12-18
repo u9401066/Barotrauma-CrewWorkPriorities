@@ -19,13 +19,14 @@
 #  9. (2.22.3) the settings window's labels: inspect settings writes the key list, settings_labels.py checks the three
 #     Texts\Settings\Labels files against it (SPEC-2.22.3 A6)
 # 10. (2.22.3) the A8 greps: settings writes only through ConfigConsole, Compat.Settings and the window's single-player path;
-#     settings.xml written only by UserSettingsFile; ErrandSource.PressureDoor only in DamageControl\Pressure
+#     settings.xml written only by UserSettingsFile; ErrandSource.PressureDoor only in DamageControl\Pressure; 2.22.8:
+#     ErrandSource.ReactorRod only in DamageControl\Reactor (the reactor owner's legacy path)
 # 11. (2.22.4, SPEC-2.22.4 A10) the docs grep: ARCHITECTURE (both languages) and the design doc name the ship mode, the
 #     bots' states, the breach and fire incidents and the frame driver's phases
 # 12. (2.22.5, SPEC-2.22.5 A4) the wraps grep: each of the 7 leave/hold objectives derives from CwpRetreat or CwpGoHold
 #     (an error since K3 merged: $WrapsEnforced), and no door is written with TrySetState outside
-#     the two 2.22.4 writers (BattleDoors.cs; Doorways.Closing.cs, the caught-in-a-hatch release) (doors go through
-#     AIObjectiveCloseDoor; the Dev scenarios set up their test state)
+#     the door gate (2.22.8: Navigation\Doorways\DoorGate*.cs; BattleDoors and the caught-in-a-hatch release write through
+#     it) (the Dev scenarios set up their test state)
 # Run publicize.ps1 once per game update first: the builds against the installed game use its copy in tools\work\pub,
 # and fail here when that copy is from another game version. Exit code 1 if anything failed.
 . "$PSScriptRoot\env.ps1"
@@ -99,7 +100,8 @@ $a8Rules = @(
        Allowed = '\\Foundation\\Configuration\\ConfigConsole\.cs$|\\Foundation\\Compatibility\\Compat\.Settings\.cs$|\\App\\Settings\\SettingsWindow\.Footer\.cs$' },
     @{ Name = 'settings.xml writes'; Pattern = '(File\.(Write|Replace|Move|Copy|Delete|Append|Create)\w*\(|\.Save\(|WriteText\().*(UserSettings\.FilePath|PrevPath|settings(\.prev)?\.xml)';
        Allowed = '\\Foundation\\Configuration\\UserSettingsFile\.cs$' },
-    @{ Name = 'ErrandSource.PressureDoor'; Pattern = 'ErrandSource\.PressureDoor\b'; Allowed = '\\DamageControl\\Pressure\\' }
+    @{ Name = 'ErrandSource.PressureDoor'; Pattern = 'ErrandSource\.PressureDoor\b'; Allowed = '\\DamageControl\\Pressure\\' },
+    @{ Name = 'ErrandSource.ReactorRod'; Pattern = 'ErrandSource\.ReactorRod\b'; Allowed = '\\DamageControl\\Reactor\\' }
 )
 $a8 = 0
 $code = Get-ChildItem (Join-Path $ModSource 'CSharp\Shared') -Recurse -Filter *.cs
@@ -139,7 +141,7 @@ foreach ($rel in $wrapFiles) {
 }
 $doorWrites = 0
 foreach ($hit in ($code | Select-String -Pattern '\.TrySetState\(')) {
-    if ($hit.Line.TrimStart().StartsWith('//') -or $hit.Path -match '\\Combat\\Boarding\\BattleDoors\.cs$|\\Navigation\\Doorways\\Doorways\.Closing\.cs$|\\Dev\\') { continue }
+    if ($hit.Line.TrimStart().StartsWith('//') -or $hit.Path -match '\\Navigation\\Doorways\\DoorGate[^\\]*\.cs$|\\Dev\\') { continue }
     "A4 TrySetState: $($hit.Path.Substring($ModSource.Length + 1)):$($hit.LineNumber): $($hit.Line.Trim())"
     $doorWrites++
 }

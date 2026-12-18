@@ -128,7 +128,7 @@ namespace CrewWorkPriorities
                 if ((pressTimer -= deltaTime) <= 0f)
                 {
                     pressTimer = 1.5f;
-                    Doorways.Press(button, character);
+                    DoorGate.Press(button, character, DoorWriter.Traversal);
                 }
                 return true;
             }
@@ -283,7 +283,7 @@ namespace CrewWorkPriorities
                         return;
                     }
                     pressTimer = 1.5f;
-                    Doorways.Press(button, character);
+                    DoorGate.Press(button, character, DoorWriter.Traversal);
                     lastPressed = button;
                 }
                 return;

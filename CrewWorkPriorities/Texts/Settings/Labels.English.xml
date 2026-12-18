@@ -1202,6 +1202,57 @@
   <cwp.setting.lending.wait>Wait (s)</cwp.setting.lending.wait>
   <cwp.setting.homestock.stationkeep>Outpost keeps</cwp.setting.homestock.stationkeep>
   <cwp.setting.homestock.maxjobs>Jobs at once</cwp.setting.homestock.maxjobs>
+  <!-- 2.22.8 (C0, SPEC-2.22.8 §8, FIXPLAN-1218 §3.1-§3.3) -->
+  <cwp.setting.boardfixes.fireboard>Fire team by the work board</cwp.setting.boardfixes.fireboard>
+  <cwp.setting.boardfixes.fireboard.desc>Each burning room asks for as many hands as the fire needs (the second and third count half and a quarter); someone who cannot leave a burning room makes it a life task. Off: the old fire team picks its own members. Applies next round.</cwp.setting.boardfixes.fireboard.desc>
+  <cwp.setting.boardfixes.doorboard>Door work by the work board</cwp.setting.boardfixes.doorboard>
+  <cwp.setting.boardfixes.doorboard.desc>Flooding, fire, pressure doors, reopening after an incident, the door patrol and freeing a stuck person: each door keeps one decision and one writer, and a door a player just moved is left alone. Off: each feature opens and shuts doors itself. Applies next round.</cwp.setting.boardfixes.doorboard.desc>
+  <cwp.setting.boardfixes.reactorowner>One reactor owner</cwp.setting.boardfixes.reactorowner>
+  <cwp.setting.boardfixes.reactorowner.desc>Overheating, no power, swapping fuel rods and putting the reactor back on automatic are all done by the same crew member, who gives way when a breach or a fire is more urgent. A player's order always comes first. Off: the four old owners. Applies next round.</cwp.setting.boardfixes.reactorowner.desc>
+  <cwp.setting.boardfixes.weldboard>Outside welding and foam on the board</cwp.setting.boardfixes.weldboard>
+  <cwp.setting.boardfixes.weldboard.desc>When a breach is sealed, the work board chooses: weld from inside, weld from outside, or throw a foam grenade. Off: outside welding and foam are separate errands. Applies next round.</cwp.setting.boardfixes.weldboard.desc>
+  <cwp.setting.boardfixes.helpboard>Teamwork chores on the board</cwp.setting.boardfixes.helpboard>
+  <cwp.setting.boardfixes.helpboard.desc>Taking over a station, bringing supplies, sharing ammo and clearing a path: the work board picks who goes. Off: each picks its own helper. Applies next round.</cwp.setting.boardfixes.helpboard.desc>
+  <cwp.setting.boardfixes.dockhulls>Docking passages keep their own rooms</cwp.setting.boardfixes.dockhulls>
+  <cwp.setting.boardfixes.dockhulls.desc>A docking passage's temporary rooms can share a number with another room; the hull chart keeps them apart so routes through the dock work. Off: rooms are told apart by their number only.</cwp.setting.boardfixes.dockhulls.desc>
+  <cwp.setting.shipfixes.powerfeed>Act on power shortages</cwp.setting.shipfixes.powerfeed>
+  <cwp.setting.shipfixes.powerfeed.desc>When an important device has no power: a broken link gets a repair job, an open relay is asked about (never switched), reactor problems go to the reactor's owner, and batteries below their target are charged when the reactor has power to spare. Needs the power shortage diagnosis. Off: diagnosis only.</cwp.setting.shipfixes.powerfeed.desc>
+  <cwp.setting.combatfixes.armedwindow>A calmed enemy craft stops blocking outside work</cwp.setting.combatfixes.armedwindow>
+  <cwp.setting.combatfixes.armedwindow.desc>Once an enemy craft's incident is contained, its turrets alone no longer keep the stay-inside window shut; it shuts again at once when the craft re-engages, a turret is manned or it fires. Off: any working turret keeps it shut.</cwp.setting.combatfixes.armedwindow.desc>
+  <cwp.setting.incidentfixes.covertenure>Cover keeps its holders</cwp.setting.incidentfixes.covertenure>
+  <cwp.setting.incidentfixes.covertenure.desc>Boarding cover and extraction keep their holder for a minimum time while preparing, even in an emergency, and every hand-over of them is logged. Off: the 2.22.7 tenure.</cwp.setting.incidentfixes.covertenure.desc>
+  <cwp.setting.combatfixes.escortgap>Escorts enter through cut holes</cwp.setting.combatfixes.escortgap>
+  <cwp.setting.combatfixes.escortgap.desc>An escort in the water near a player inside a room swims to that room's nearest opening to the sea and goes in. Off: the escort only follows paths.</cwp.setting.combatfixes.escortgap.desc>
+  <cwp.setting.combatfixes.escortammo>Escorts make room for ammo</cwp.setting.combatfixes.escortammo>
+  <cwp.setting.combatfixes.escortammo.desc>In combat an escort whose gun lacks ammo drops its least useful clutter on its own sub's floor to take an ammo stack. Off: no room, no ammo.</cwp.setting.combatfixes.escortammo.desc>
+  <cwp.setting.combatfixes.gunnergrace>Keep the second gunner</cwp.setting.combatfixes.gunnergrace>
+  <cwp.setting.combatfixes.gunnergrace.desc>Once chosen, the second gunner is not re-picked within a grace time unless downed or ordered. Off: it may change at every solve.</cwp.setting.combatfixes.gunnergrace.desc>
+  <cwp.setting.combatfixes.stableline>No "stable" while a player is down</cwp.setting.combatfixes.stableline>
+  <cwp.setting.combatfixes.stableline.desc>The sub alert does not say the ship is stable while a player is critical or down; it says the ship is holding and help is on the way. Off: the 2.22.7 line.</cwp.setting.combatfixes.stableline.desc>
+  <cwp.setting.combatfixes.armoryammo>Sortie escorts only top up ammo</cwp.setting.combatfixes.armoryammo>
+  <cwp.setting.combatfixes.armoryammo.desc>For a sortie the work board sent, the armory only tops up ammo and does not fetch a weapon. Off: the 2.22.7 armory run.</cwp.setting.combatfixes.armoryammo.desc>
+  <cwp.setting.homefixes.keepwatch>Steady ship watch</cwp.setting.homefixes.keepwatch>
+  <cwp.setting.homefixes.keepwatch.desc>The watch holder counts as present while aboard and within its leash, whatever it is doing; its watch objective is put back after vanilla clears it; no watch change while the ship is in combat or flooding. Off: the 2.22.7 watch.</cwp.setting.homefixes.keepwatch.desc>
+  <cwp.setting.homefixes.stationpatient>Station patients get a medic or a reason</cwp.setting.homefixes.stationpatient>
+  <cwp.setting.homefixes.stationpatient.desc>A player hurt at the station gets a medic at a bed (the ship's or the station's) or a stated reason within 30 seconds; the watch tether gives way for a player in serious condition. Off: the 2.22.7 station care.</cwp.setting.homefixes.stationpatient.desc>
+  <cwp.setting.carefixes.opiateguard>Opiate contraindications</cwp.setting.carefixes.opiateguard>
+  <cwp.setting.carefixes.opiateguard.desc>No opiate for a patient in respiratory or cardiac arrest, with hypoxemia 30 or more, or with opiate overdose 10 or more; such opiates also leave the missing list and the craft targets. Off: blocked only at overdose 25.</cwp.setting.carefixes.opiateguard.desc>
+  <cwp.setting.carefixes.lifefirst>Life first when acute</cwp.setting.carefixes.lifefirst>
+  <cwp.setting.carefixes.lifefirst.desc>Life-saving treatment comes first not only in arrest but whenever the vital signs are acute (bleeding control is still allowed); the report lists life signs before fractures. Off: only in arrest.</cwp.setting.carefixes.lifefirst.desc>
+  <cwp.setting.carefixes.needlerenew>Renew chest needles early</cwp.setting.carefixes.needlerenew>
+  <cwp.setting.carefixes.needlerenew.desc>With Neurotrauma, a chest needle for a pneumothorax or a tamponade is put in again about 100 seconds before it wears off. Off: only after it is gone.</cwp.setting.carefixes.needlerenew.desc>
+  <cwp.setting.carefixes.deusizine>Deusizine only for heavy blood loss</cwp.setting.carefixes.deusizine>
+  <cwp.setting.carefixes.deusizine.desc>Deusizine is wanted for blood loss from 40 (or with fibrillation or cardiac arrest) and needs medical skill 72. Off: the old rule.</cwp.setting.carefixes.deusizine.desc>
+  <cwp.setting.carefixes.castbandage>Plain bandage before a cast</cwp.setting.carefixes.castbandage>
+  <cwp.setting.carefixes.castbandage.desc>The step before a cast prefers a plain bandage over an antibleeding one when bandages are aboard. Off: either kind.</cwp.setting.carefixes.castbandage.desc>
+  <cwp.setting.carefixes.bloodfit>Only matching blood in reasons</cwp.setting.carefixes.bloodfit>
+  <cwp.setting.carefixes.bloodfit.desc>Missing-item reasons list only blood packs that fit the patient's type (unknown type: O- only), and name the threshold when blood is not needed yet. Off: any blood pack.</cwp.setting.carefixes.bloodfit.desc>
+  <cwp.setting.carefixes.missingnow>Given items are not missing</cwp.setting.carefixes.missingnow>
+  <cwp.setting.carefixes.missingnow.desc>A reason that lists only items aboard that were already given or are waiting to work is not "missing"; the surgery's own reason is shown instead. Off: the 2.22.7 reason.</cwp.setting.carefixes.missingnow.desc>
+  <cwp.setting.carefixes.memokey>Sharper treatment memo</cwp.setting.carefixes.memokey>
+  <cwp.setting.carefixes.memokey.desc>The suitable-treatments memo also keys on the stock and the rescuer's inventory and is skipped while a dose or a surgery runs; a mismatch names the changed item first. Off: the 2.22.7 memo.</cwp.setting.carefixes.memokey.desc>
+  <cwp.setting.carefixes.arrestfirst>Cardiac arrest before a gun post</cwp.setting.carefixes.arrestfirst>
+  <cwp.setting.carefixes.arrestfirst.desc>While anyone (player or bot) is in cardiac arrest, the best medic leaves a gun post to resuscitate, and no crafting that saves no life is handed out. Off: a gun post may keep the medic.</cwp.setting.carefixes.arrestfirst.desc>
   <cwp.section.actuatorfixes>Actuator fixes</cwp.section.actuatorfixes>
   <cwp.section.ammostock>Ammo stock</cwp.section.ammostock>
   <cwp.section.armory>Armory</cwp.section.armory>

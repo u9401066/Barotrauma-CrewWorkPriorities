@@ -111,7 +111,7 @@ namespace CrewWorkPriorities
                     return;
                 }
                 pressTimer = PressInterval;
-                Doorways.Press(button, character);
+                DoorGate.Press(button, character, DoorWriter.Legacy);
                 return;
             }
             TryAddSubObjective(ref goTo,

@@ -21,6 +21,7 @@ namespace CwpInspect
     ///           constant (a literal or a const), so cwp_matrix prints what the code says; (b) every concrete ShipDomain
     ///           is created in DomainList.Create, so the host runs it and the matrix lists it; (c) no stage method of a
     ///           domain is only a throw (a cell that does nothing says why with Stage.NotCovered instead).
+    ///   CWP120 (2.22.8, SPEC-2.22.8 §3.10): a door or reactor write point only in its single writer's files (Analyzers/CWP120.cs).
     /// Chosen over a csc -analyzer DLL: this tool already builds the full compilation and semantic model, rebuilds itself
     /// when its source changes and runs in check-all, so the rules need no second project pinned to the SDK's Roslyn.
     /// </summary>
@@ -118,7 +119,10 @@ namespace CwpInspect
             var treeList = trees as IReadOnlyCollection<SyntaxTree> ?? trees.ToList();
             int builders = Cwp101.On ? Cwp101.Check(compilation, treeList, root, problems) : 0;
             int tracked = Cwp103.On ? Cwp103.Check(compilation, treeList, root, problems) : 0;
-            string machineRules = $"CWP101 {(Cwp101.On ? $"builder calls={builders}" : "off")} CWP103 {(Cwp103.On ? $"tracked={tracked}" : "off")}";
+            // 2.22.8 (C0, SPEC-2.22.8 §3.10): the single-writer rule (Analyzers/CWP120.cs).
+            int writes = Cwp120.On ? Cwp120.Check(compilation, treeList, root, problems) : 0;
+            string machineRules = $"CWP101 {(Cwp101.On ? $"builder calls={builders}" : "off")} CWP103 {(Cwp103.On ? $"tracked={tracked}" : "off")}" +
+                $" CWP120 {(Cwp120.On ? $"write points={writes}" : "off")}";
             Console.WriteLine($"RULES CWP100 band literals={literals} (only in {BandsFile}) CWP102 model files={model102} CWP200 notes={notes} domains={domains.Count} created={created.Count(domains.ContainsKey)} {machineRules} problems={problems.Count}");
             return problems;
         }

@@ -63,6 +63,16 @@ namespace CrewWorkPriorities
         CraftRetry,
         /// <summary>2.22.7 (C0, §3.9): a known able hostile at a salvage site (Cooldowns.SiteHostile). Never a lease's end.</summary>
         SiteHostile,
+        /// <summary>2.22.8 (C0, SPEC-2.22.8 §3.3): the door gate refused a Job write (a player's touch, not the winner; Cooldowns.DoorRefused).</summary>
+        DoorRefused,
+        /// <summary>2.22.8 (C0, §3.5): the door's button is only on the other side for this bot (Cooldowns.ButtonOtherSide).</summary>
+        ButtonOtherSide,
+        /// <summary>2.22.8 (C0, §3.1): no extinguisher this bot can reach in time (Cooldowns.NoExtinguisher).</summary>
+        NoExtinguisher,
+        /// <summary>2.22.8 (C0, §3.9): the welding tool's fuel ran out mid-seal (Cooldowns.WeldDry).</summary>
+        WeldDry,
+        /// <summary>2.22.8 (C0, §3.8): a closed relay was asked about; the question is not asked again soon (Cooldowns.RelayAsk). Never a lease's end.</summary>
+        RelayAsk,
     }
 
     /// <summary>The rules on <see cref="EndCause"/> the owners share.</summary>
@@ -101,6 +111,11 @@ namespace CrewWorkPriorities
             EndCause.TurretRun => "剛送過彈",
             EndCause.CraftRetry => "晚點再做",
             EndCause.SiteHostile => "現場有敵人或怪物",
+            EndCause.DoorRefused => "門不讓寫（玩家剛動或不是決定）",
+            EndCause.ButtonOtherSide => "按鈕在另一邊",
+            EndCause.NoExtinguisher => "拿不到滅火器",
+            EndCause.WeldDry => "焊料用完",
+            EndCause.RelayAsk => "已問過玩家繼電器",
             _ => "原因未分類",
         };
     }

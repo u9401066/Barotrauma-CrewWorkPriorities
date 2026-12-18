@@ -21,6 +21,10 @@ namespace CrewWorkPriorities
         private int[] portalA;
         /// <summary>Per portal: the other room's index.</summary>
         private int[] portalB;
+        /// <summary>2.22.8 (C0, SPEC-2.22.8 §3.5): per portal, a walker in room A can pass it.</summary>
+        private bool[] portalOpenAB;
+        /// <summary>2.22.8 (C0, §3.5): per portal, a walker in room B can pass it.</summary>
+        private bool[] portalOpenBA;
         /// <summary>Per traveller (0 plain, 1 suited) and source portal: the walk in pixels to every portal (null: not asked yet).</summary>
         private float[][][] rows;
 
@@ -44,6 +48,8 @@ namespace CrewWorkPriorities
             portalDoor = new bool[n];
             portalA = new int[n];
             portalB = new int[n];
+            portalOpenAB = new bool[n];
+            portalOpenBA = new bool[n];
             var perRoom = new List<int>[Rooms.Length];
             for (int r = 0; r < Rooms.Length; r++) { perRoom[r] = new List<int>(); }
             for (int p = 0; p < n; p++)
@@ -54,6 +60,8 @@ namespace CrewWorkPriorities
                 portalDoor[p] = g.Door;
                 portalA[p] = roomIndex[g.A];
                 portalB[p] = roomIndex[g.B];
+                portalOpenAB[p] = g.OpenAB;
+                portalOpenBA[p] = g.OpenBA;
                 perRoom[portalA[p]].Add(p);
                 perRoom[portalB[p]].Add(p);
             }
@@ -84,7 +92,8 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// Dijkstra from one portal over the portals: an edge between two portals of a room the traveller may walk through
-        /// costs the straight move inside it (x1.5 when wet) plus a door's cost when the portal it reaches is a door.
+        /// costs the straight move inside it (x1.5 when wet) plus a door's cost when the portal it reaches is a door. 2.22.8
+        /// (C0, §3.5): a portal not passable from the room the walk reaches it in is skipped (the source portal is not checked).
         /// </summary>
         private float[] Walks(int source, bool suited)
         {
@@ -110,6 +119,7 @@ namespace CrewWorkPriorities
                     {
                         int v = next[k];
                         if (v == u || done[v]) { continue; }
+                        if (!(room == portalA[v] ? portalOpenAB[v] : portalOpenBA[v])) { continue; }
                         float nd = d + Inside(portalX[v] - portalX[u], portalY[v] - portalY[u]) * wet + (portalDoor[v] ? DoorCost : 0f);
                         if (nd < dist[v])
                         {

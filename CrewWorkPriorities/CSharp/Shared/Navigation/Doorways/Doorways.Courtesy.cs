@@ -118,7 +118,7 @@ namespace CrewWorkPriorities
                         notes[wanted] = Timing.TotalTime + 30.0;
                         Log.Line($"[CWP 艙門] {user.Name} 不按 {Label(door)} 的 {__instance.Name}#{__instance.ID}，改按 {Label(wanted)} 的 {right.Name}#{right.ID}", Color.LightGray);
                     }
-                    __result = Press(right, user);
+                    __result = DoorGate.Press(right, user, DoorWriter.Traversal);
                     return false;
                 }
                 if (door.IsOpen) { held++; }

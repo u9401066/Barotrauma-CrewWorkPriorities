@@ -110,8 +110,8 @@ namespace CrewWorkPriorities
             if (now < state.Next) { return; }
             caught[bot] = (hatch, state.Since, now + PressInterval);
             var button = Buttons(hatch).Where(b => !b.Removed && CanPress(bot, b)).OrderBy(b => Vector2.DistanceSquared(b.WorldPosition, bot.WorldPosition)).FirstOrDefault();
-            if (button != null && !bot.LockHands) { Press(button, bot); }
-            else if (now - state.Since >= CaughtForce) { hatch.TrySetState(true, false, true); }
+            if (button != null && !bot.LockHands) { DoorGate.Press(button, bot, DoorWriter.Reflex); }
+            else if (now - state.Since >= CaughtForce) { DoorGate.Set(hatch, true, DoorWriter.Reflex, "夾在艙口"); }
             else { return; }
             wedged++;
             Log.Line($"[CWP 艙門] {bot.Name} 被 {Label(hatch)} 夾住 → {(button != null ? $"按 {button.Name}#{button.ID} 打開" : "碰不到按鈕，直接打開")}脫身", Color.Orange);
@@ -131,7 +131,7 @@ namespace CrewWorkPriorities
             if (button == null) { return; }
             passage.NextPress = now + PressInterval;
             passage.Presses++;
-            Press(button, bot);
+            DoorGate.Press(button, bot, DoorWriter.Traversal);
             if (!door.IsClosed && door.IsOpen) { return; }
             behind.Remove(bot);
             closedBehind++;

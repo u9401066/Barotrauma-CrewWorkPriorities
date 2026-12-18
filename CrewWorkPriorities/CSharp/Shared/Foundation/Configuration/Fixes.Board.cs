@@ -37,6 +37,41 @@ namespace CrewWorkPriorities
         /// executor. Off: each owner's 2.22.6 claim, tagged "// R34 legacy jobswave2".
         /// </summary>
         public static readonly Switch BoardJobsWave2 = Add("BoardFixes", "jobswave2", true, "雜務第二波上板");
+        /// <summary>
+        /// fireboard (2.22.8 C0, SPEC-2.22.8 §3.1; K1; Restore; applies next round): Each burning room asks for as many
+        /// hands as the fire needs (the second and third count half and a quarter); someone who cannot leave a burning room
+        /// makes it a life task. Off: the old fire team picks its own members.
+        /// </summary>
+        public static readonly Switch FireBoard = Add("BoardFixes", "fireboard", true, "救火隊由工作板決定");
+        /// <summary>
+        /// doorboard (2.22.8 C0, SPEC-2.22.8 §3.2-§3.5; K2; Restore; applies next round): Flooding, fire, pressure doors,
+        /// reopening after an incident, the door patrol and freeing a stuck person: each door keeps one decision and one
+        /// writer, and a door a player just moved is left alone. Off: each feature opens and shuts doors itself.
+        /// </summary>
+        public static readonly Switch DoorBoard = Add("BoardFixes", "doorboard", true, "門的工作由工作板決定");
+        /// <summary>
+        /// reactorowner (2.22.8 C0, SPEC-2.22.8 §3.7; K3; Restore; applies next round): Overheating, no power, swapping
+        /// fuel rods and putting the reactor back on automatic are all done by the same crew member, who gives way when a
+        /// breach or a fire is more urgent. A player's order always comes first. Off: the four old owners.
+        /// </summary>
+        public static readonly Switch BoardReactorOwner = Add("BoardFixes", "reactorowner", true, "反應爐只有一個主人");
+        /// <summary>
+        /// weldboard (2.22.8 C0, SPEC-2.22.8 §3.9; K4 (foam: K1); Restore; applies next round): When a breach is sealed,
+        /// the work board chooses: weld from inside, weld from outside, or throw a foam grenade. Off: outside welding and
+        /// foam are separate errands.
+        /// </summary>
+        public static readonly Switch WeldBoard = Add("BoardFixes", "weldboard", true, "船外焊補和泡沫上板");
+        /// <summary>
+        /// helpboard (2.22.8 C0, SPEC-2.22.8 §3.6; K4; Restore; applies next round): Taking over a station, bringing
+        /// supplies, sharing ammo and clearing a path: the work board picks who goes. Off: each picks its own helper.
+        /// </summary>
+        public static readonly Switch HelpBoard = Add("BoardFixes", "helpboard", true, "協作雜務上板");
+        /// <summary>
+        /// dockhulls (2.22.8 C0, FIXPLAN-1218 §3.1 8S-3; K6; Restore; applies now): A docking passage's temporary rooms can
+        /// share a number with another room; the hull chart keeps them apart so routes through the dock work. Off: rooms
+        /// are told apart by their number only.
+        /// </summary>
+        public static readonly Switch BoardDockHulls = Add("BoardFixes", "dockhulls", true, "港口通道房間不撞號");
         /// <summary>solvemax (K2): the longest time (seconds) without a solve while events is on.</summary>
         public static readonly Number SolveMax = AddNumber("BoardFixes", "solvemax", 5f, 1f, 60f);
         /// <summary>pathsperframe (K2): vanilla path searches the path cache may start per frame.</summary>

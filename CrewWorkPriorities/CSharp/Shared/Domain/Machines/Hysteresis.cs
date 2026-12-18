@@ -142,5 +142,13 @@ namespace CrewWorkPriorities
         public const float SalvageClear = 30f;
         /// <summary>2.22.7 (C0, §3.9 rule 5; K3): seconds our main sub must have moved less than 2 m/s before a site may be salvaged.</summary>
         public const float SubStill = 30f;
+
+        /// <summary>
+        /// 2.22.8 (C0, SPEC-2.22.8 §3.7, K3): seconds the reactor owner's mode must hold before it changes back (a rule with a
+        /// dwell, not a tracked machine, D-8.27).
+        /// </summary>
+        public const float OwnerHold = 10f;
+        /// <summary>2.22.8 (C0, §3.4, K2): seconds a door press or interact stays matched to a following SetState (the source trace).</summary>
+        public const float DoorTouchTrace = 1f;
     }
 }

@@ -50,9 +50,17 @@ namespace CrewWorkPriorities
         public readonly bool Door;
         /// <summary>Can be passed (not stuck, welded or too narrow).</summary>
         public readonly bool Passable;
+        /// <summary>2.22.8 (C0, SPEC-2.22.8 §3.5): a walker in room A can open and pass it (a door's button on A's side, or no door).</summary>
+        public readonly bool OpenAB;
+        /// <summary>2.22.8 (C0, §3.5): a walker in room B can open and pass it.</summary>
+        public readonly bool OpenBA;
 
-        /// <summary>Builds a portal.</summary>
+        /// <summary>Builds a portal passable both ways when <paramref name="passable"/> (the side-unaware chart of 2.22.7).</summary>
         public PortalRow(int a, int b, float x, float y, bool door, bool passable)
+            : this(a, b, x, y, door, passable, passable, passable) { }
+
+        /// <summary>2.22.8 (C0, §3.5): builds a portal with its directed passability (HullChart.DoorSide; K2 fills the rule).</summary>
+        public PortalRow(int a, int b, float x, float y, bool door, bool passable, bool openAB, bool openBA)
         {
             A = a;
             B = b;
@@ -60,6 +68,8 @@ namespace CrewWorkPriorities
             Y = y;
             Door = door;
             Passable = passable;
+            OpenAB = openAB;
+            OpenBA = openBA;
         }
     }
 

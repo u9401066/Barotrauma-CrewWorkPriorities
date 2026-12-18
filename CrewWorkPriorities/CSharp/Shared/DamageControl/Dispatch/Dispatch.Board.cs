@@ -203,7 +203,7 @@ namespace CrewWorkPriorities
                     {
                         case Duty.Seal: PublishSeal(job, aboard, w); break;
                         case Duty.Pumps: pumps += PublishPumps(job, Settings.PumpHands - pumps, aboard, w); break;
-                        case Duty.Power: PublishItem(job, Math.Min(job.Hands, Settings.ReactorHands - openOccupied), aboard, w); break;
+                        case Duty.Power: PublishItem(job, ReactorQuota(job), aboard, w); break;
                         default: PublishItem(job, job.Hands, aboard, w); break;
                     }
                 }

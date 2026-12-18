@@ -26,6 +26,8 @@ namespace CrewWorkPriorities
             new SubWatchMonitor(),
             new RequestAnsweredMonitor(),
             new PlayerThingsMonitor(),
+            // 2.22.8 (C0, SPEC-2.22.8 §3.10): I7 單一寫入者 (doors and the reactor; Outcomes.SingleWriter.cs).
+            new SingleWriterMonitor(),
         };
         /// <summary>This second's violations (scratch, reused).</summary>
         private static readonly List<Violation> violations = new List<Violation>();

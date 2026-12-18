@@ -156,7 +156,7 @@ namespace CrewWorkPriorities
                 }
                 pressTimer = PressInterval;
                 if (Opens) { PressedAt = Timing.TotalTime; }
-                Doorways.Press(button, character);
+                DoorGate.Press(button, character, DoorWriter.Legacy);
                 return;
             }
             WaitingSince = double.NaN;

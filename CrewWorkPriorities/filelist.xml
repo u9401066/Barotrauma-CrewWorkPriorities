@@ -66,6 +66,12 @@
   <Text file="%ModDir%/Texts/Lines/Logistics.English.xml" />
   <Text file="%ModDir%/Texts/Lines/Logistics.TraditionalChinese.xml" />
   <Text file="%ModDir%/Texts/Lines/Logistics.SimplifiedChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/Damage.English.xml" />
+  <Text file="%ModDir%/Texts/Lines/Damage.TraditionalChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/Damage.SimplifiedChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/Power.English.xml" />
+  <Text file="%ModDir%/Texts/Lines/Power.TraditionalChinese.xml" />
+  <Text file="%ModDir%/Texts/Lines/Power.SimplifiedChinese.xml" />
   <Text file="%ModDir%/Texts/Settings/Labels.English.xml" />
   <Text file="%ModDir%/Texts/Settings/Labels.TraditionalChinese.xml" />
   <Text file="%ModDir%/Texts/Settings/Labels.SimplifiedChinese.xml" />

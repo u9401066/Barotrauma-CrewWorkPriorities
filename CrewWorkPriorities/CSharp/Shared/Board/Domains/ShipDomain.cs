@@ -19,6 +19,8 @@ namespace CrewWorkPriorities
         Pumps = 8,
         /// <summary>Where items are stored.</summary>
         Storage = 16,
+        /// <summary>2.22.8 (C0, SPEC-2.22.8 §3.10): batteries' charge settings (vanilla writes them through its operate objective).</summary>
+        Batteries = 32,
     }
 
     /// <summary>

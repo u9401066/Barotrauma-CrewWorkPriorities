@@ -12,6 +12,9 @@ namespace CrewWorkPriorities
         /// <summary>The domain's name in the matrix.</summary>
         public override string Name => "損管";
 
+        /// <summary>2.22.8 (C0, SPEC-2.22.8 §3.10): doors and hatches (DoorGate; CWP120 checks the write points).</summary>
+        public override ShipWrites Writes => ShipWrites.Doors;
+
         /// <summary>準備: battle doors shut only in a fight outside (BattleDoors); brackets refilled in peace (Extinguishers); welding fuel only listed (Readiness).</summary>
         public override Stage Prepare(PrepareContext c) =>
             Stage.Partial("水密門只在和船外敵人打時關（戰備水密門）；滅火器平時補架，焊料缺了只在整備清單報", 0);

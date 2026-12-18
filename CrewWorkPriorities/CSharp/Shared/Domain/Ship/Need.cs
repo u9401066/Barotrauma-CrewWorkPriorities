@@ -50,6 +50,11 @@ namespace CrewWorkPriorities
         DeconBin,
         /// <summary>2.22.7 (C0, §3.6, D6): move surplus that can be sold into the cabinet the players designated as the sale pile.</summary>
         SalePile,
+        /// <summary>
+        /// 2.22.8 (C0, SPEC-2.22.8 §3.8 P2, D-8.11): turn up a battery's charging (PowerFeed.Batteries, K3; the Battery stock row's
+        /// remedy once K3 changes it from Announce, under &lt;ShipFixes powerfeed&gt;).
+        /// </summary>
+        Charge,
     }
 
     /// <summary>One way of meeting a need: what to do, to what, what it gains, what it costs and what the taker needs.</summary>

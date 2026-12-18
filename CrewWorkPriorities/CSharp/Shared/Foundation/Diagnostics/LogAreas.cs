@@ -69,12 +69,19 @@ namespace CrewWorkPriorities
             // 2.22.3 (C0): 撤離 (evacuation and the pressure doors) and 電力 (the starved-load diagnosis). 2.22.4 (C0): 損管舊路徑 (the old-path meter).
             Put(LogArea.Damage, "損管", "火場", "燃料", "熔毀", "船外焊補", "滅火器", "關門", "火災", "反應爐", "撤離", "電力", "損管舊路徑",
                 // 2.22.5 (C0, SPEC-2.22.5 §4.4): 收尾 (recovery; an enemy vessel's checklist logs under Combat by its explicit area).
-                "收尾");
+                "收尾",
+                // 2.22.8 (C0, SPEC-2.22.8 §4.4, §10.1): 門 (DoorJob and the door gate), 焊補 (Seal's method choice); 火場, 反應爐 and
+                // 電力 are re-used.
+                "門", "焊補");
             Put(LogArea.Medical, "醫療", "手術", "病床", "互助", "急救", "血庫", "出艙救援", "乘客", "防疫", "傷兵", "醫療回報",
                 "手術台", "掃描器", "巡房", "生命徵象", "觀察", "禁用", "後排救護", "用藥", "自我治療", "傷勢", "缺藥",
                 // 2.22.6 (K4 merge, NOTES-K4 §3; K2): 醫藥 (crisis crafting, the medical self-checks), 醫療補丁 (the merged patches).
-                "醫藥", "醫療補丁");
-            Put(LogArea.Combat, "射界", "常備", "協同", "友傷", "射線", "救援戰", "射擊", "受傷", "擊殺", "增援", "水密門", "敵船", "登艦", "拖出");
+                "醫藥", "醫療補丁",
+                // 2.22.8 (C0, FIXPLAN-1218 §3.1 8M-1): 給藥 (the dose log, one line per dose with its checks).
+                "給藥");
+            Put(LogArea.Combat, "射界", "常備", "協同", "友傷", "射線", "救援戰", "射擊", "受傷", "擊殺", "增援", "水密門", "敵船", "登艦", "拖出",
+                // 2.22.8 (C0, FIXPLAN-1218 §3.2): 砲口 (the armed window, the gunner's grace, the stable firing line).
+                "砲口");
             Put(LogArea.Logistics, "回收", "收納", "充電", "彈藥庫存", "裝備", "戰備", "潛水裝", "地板", "換裝", "攜帶", "借用", "庫存",
                 "裝置", "搬運", "口袋", "換燃料", "保養", "製造", "整備", "出航檢查", "物品", "打撈",
                 // 2.22.5 (C0, §10.1): 潛水衣 (the suit deadline). 查看 (the survey) is already Movement's (2.20 Investigation).
