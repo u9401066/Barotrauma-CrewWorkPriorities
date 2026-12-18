@@ -36,8 +36,11 @@ namespace CrewWorkPriorities
             /// <summary>A round has started this session (the first one has no baseline).</summary>
             private static bool roundSeen;
 
-            /// <summary>The guard is on: &lt;BoardFixes jobswave2&gt; as read at round start.</summary>
-            internal static bool Guarded => BoardJobs.Wave2Switch;
+            /// <summary>
+            /// The guard is on: &lt;BoardFixes jobswave2&gt; as read at round start, and not a cwp_board legacy round (2.22.7
+            /// recheck 5, r5b-1: a legacy round started mid-round adds every trip as 2.22.6 did, vanilla's AddObjective deciding).
+            /// </summary>
+            internal static bool Guarded => BoardJobs.Wave2Switch && !Fixes.LegacyRound;
 
             /// <summary>
             /// The live CWP objective of another job that <paramref name="objective"/> would make vanilla drop and that ranks at

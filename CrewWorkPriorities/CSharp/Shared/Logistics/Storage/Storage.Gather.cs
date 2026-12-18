@@ -141,7 +141,7 @@ namespace CrewWorkPriorities
                 if (job.Sale)
                 {
                     toSalePile++;
-                    NoteSold(item, now);
+                    NoteSold(job, now);
                 }
                 string what = job.Sale ? "搬去待售櫃" : job.Gather ? "集中完成" : job.Rotate ? "騰位完成" : "歸位完成";
                 Note($"[CWP 收納] {what}：{item.Name} → {Where(job.To)}（{Name(job.To.Zone)}）", Color.LightGreen, change: false);

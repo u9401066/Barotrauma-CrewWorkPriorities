@@ -222,6 +222,17 @@ installed game, no HarmonyX check, no play. Patch counts are unchanged (89 on th
 - **Time limits:** fabricator clearing (90 s) and the station restock carry (180 s) running out while the bot works at
   them count as timed out, as the other chores do, not as called away (r4a-3).
 
+### Fifth recheck (same switches; no new line, no new switch)
+- **Sale pile:** the station's spare reactor fuel rods are really kept now (the fourth recheck missed them) (r5a-1).
+  The surplus counts every kind of a row together, so one extra suit no longer lets a diving suit, a combat suit and a
+  modded suit all go (r5a-3). A station cabinet's items go only when the station has more than it keeps for the sub, and
+  the sub is not short of them (r5a-2). A sale that just finished is no longer counted twice, so the sale pile is not
+  dropped for one count (r5a-4).
+- **`cwp_board legacy`:** the round no longer refuses a CWP trip because another one of its type runs; trips are added as
+  in 2.22.6 (r5b-1).
+- **Consumption history:** turning `<StockFixes persist>` on mid-round takes effect the next round, so the round end can no
+  longer replace the campaign's history with that one round (r5b-2).
+
 ## [2.22.6] - 2026-12-18
 
 Medical care on the work board. Every casualty has one care plan: what comes next, who goes, and, when nobody comes,

@@ -116,9 +116,11 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The item, in a zone at <paramref name="place"/>, may go to the sale pile (<see cref="SaleCandidate"/>'s rules for one
-        /// item). 2.22.7 recheck 4: the sale moves of its kind wanted, under way or done since the ledger's last count come off
-        /// the surplus (r4b-1; the pile's items are no stock, StockTargets.SpotOf); a kind a station target counts (the
-        /// station's O2 tanks, its reactor fuel) is never sold from the station (r4b-2: the surplus is the sub's).
+        /// item). 2.22.7 recheck 4 (r4b-1, r4b-2) and recheck 5: judged against its ledger row, not its prefab (r5a-3): on the
+        /// sub, the row's surplus; at the station, the station's spares of the row above what it keeps for the sub (r5a-2); less
+        /// the sale moves at that place wanted, under way or done since the ledger's last count of every kind the row counts (the
+        /// pile's items are no stock, StockTargets.SpotOf). A kind a station target counts (the station's O2 tanks, its reactor
+        /// fuel, r5a-1) is never sold from the station.
         /// </summary>
         private static bool ForSale(Item item, double now, HomePlace place)
         {
@@ -130,52 +132,65 @@ namespace CrewWorkPriorities
             var kind = KindOf(item.Prefab);
             if (kind is StoreKind.Medicine or StoreKind.MedicalDevice or StoreKind.Weapon or StoreKind.Ammo or StoreKind.Explosive) { return false; }
             if (place == HomePlace.Station && StationKeeps(item.Prefab)) { return false; }
-            int surplus = StockLedger.SurplusOf(item.Prefab);
-            if (surplus != int.MinValue) { return surplus - SalesOf(item.Prefab) > 0; }
+            salesAt = place;
+            int surplus = place == HomePlace.Station ? StockLedger.StationSurplusOf(item.Prefab, salesOfRow) : StockLedger.SurplusOf(item.Prefab, salesOfRow);
+            if (surplus != int.MinValue) { return surplus > 0; }
             return kind is StoreKind.Salvage or StoreKind.Other;
         }
 
-        /// <summary>2.22.7 recheck 4 (r4b-2): a station target (StockTargets, HomeSide.Station) counts this kind.</summary>
+        /// <summary>
+        /// 2.22.7 recheck 4 (r4b-2): a station target (StockTargets, HomeSide.Station) counts this kind. Recheck 5 (r5a-1): the
+        /// station's fuel target is StockKind.ReactorFuel, which has no prefab rule of its own (PrefabMay): its rods by the fuel
+        /// tag, as StockTargets.StationReserve maps FuelRods to it.
+        /// </summary>
         private static bool StationKeeps(ItemPrefab prefab)
         {
             foreach (var t in StockTargets.Settings.Targets)
             {
-                if (t.Side == HomeSide.Station && StockTargets.PrefabMay(t, prefab)) { return true; }
+                if (t.Side != HomeSide.Station) { continue; }
+                bool fuel = t.Kind == StockKind.ReactorFuel && t.Variant.Length == 0;
+                if (fuel ? prefab.Tags.Contains(ReactorFuelTag) : StockTargets.PrefabMay(t, prefab)) { return true; }
             }
             return false;
         }
 
-        /// <summary>Sale moves done since the ledger's last count (StockLedger.CountedAt): their kind and when (its Have still holds them).</summary>
-        private static readonly List<(ItemPrefab Prefab, double At)> soldSince = new List<(ItemPrefab, double)>();
+        /// <summary>Sale moves done since the ledger's last count (StockLedger.HaveAt): their kind, home place and when (Have still holds them).</summary>
+        private static readonly List<(ItemPrefab Prefab, HomePlace Place, double At)> soldSince = new List<(ItemPrefab, HomePlace, double)>();
+        /// <summary>The home place <see cref="SalesOfRow"/> counts the sales of (set by ForSale right before the ledger asks).</summary>
+        private static HomePlace salesAt;
+        /// <summary>SalesOfRow as the ledger's callback, made once (no delegate per judgement).</summary>
+        private static readonly Func<StockTarget, int> salesOfRow = SalesOfRow;
 
         /// <summary>
-        /// 2.22.7 recheck 4 (r4b-1): the units of <paramref name="prefab"/> the ledger's surplus still counts but the sale pile
-        /// has or will have: sale moves wanted or under way, and those done since the last count. No allocation.
+        /// 2.22.7 recheck 4 (r4b-1), recheck 5 (r5a-3, r5a-4): the units of every kind the target <paramref name="t"/> counts that
+        /// the ledger's last count still holds at <see cref="salesAt"/> but the sale pile has or will have: sale moves wanted or
+        /// under way (not yet in the pile), and those done after the count whose Have the ledger reads (StockLedger.HaveAt, so
+        /// a count's own remedies never take a finished sale off twice). No allocation.
         /// </summary>
-        private static int SalesOf(ItemPrefab prefab)
+        private static int SalesOfRow(StockTarget t)
         {
             int n = 0;
             foreach (var m in moves)
             {
-                if (m.Sale && m.Item.Prefab == prefab && !m.Item.Removed) { n++; }
+                if (m.Sale && !m.Item.Removed && m.From?.Place == salesAt && !InSalePile(m.Item) && StockTargets.PrefabMay(t, m.Item.Prefab)) { n++; }
             }
-            double counted = StockLedger.CountedAt;
-            foreach (var (kind, at) in soldSince)
+            double counted = StockLedger.HaveAt;
+            foreach (var (prefab, place, at) in soldSince)
             {
-                if (kind == prefab && at > counted) { n++; }
+                if (at > counted && place == salesAt && StockTargets.PrefabMay(t, prefab)) { n++; }
             }
             return n;
         }
 
         /// <summary>A sale move put its item in the pile (Settle): kept until the ledger counts again.</summary>
-        private static void NoteSold(Item item, double now)
+        private static void NoteSold(Move job, double now)
         {
-            double counted = StockLedger.CountedAt;
+            double counted = StockLedger.HaveAt;
             for (int i = soldSince.Count - 1; i >= 0; i--)
             {
                 if (!(soldSince[i].At > counted)) { soldSince.RemoveAt(i); }
             }
-            if (soldSince.Count < 256) { soldSince.Add((item.Prefab, now)); }
+            if (soldSince.Count < 256) { soldSince.Add((job.Item.Prefab, job.From?.Place ?? HomePlace.Sub, now)); }
         }
 
         /// <summary>

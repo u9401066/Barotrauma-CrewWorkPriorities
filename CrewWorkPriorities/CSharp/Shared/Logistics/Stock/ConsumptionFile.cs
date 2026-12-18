@@ -23,6 +23,15 @@ namespace CrewWorkPriorities
         /// <summary>The file is read and written: &lt;StockFixes persist&gt; (off in a cwp_board legacy round, D-7.12).</summary>
         internal static bool On => Fixes.StockPersist.On;
 
+        /// <summary>
+        /// 2.22.7 recheck 5 (r5b-2): the round end may write: persist was on when the round started (Load found the campaign's
+        /// folder) and still is. Turned on mid-round it waits for the next round, so one round never replaces the history.
+        /// </summary>
+        internal static bool Active => loaded && On;
+
+        /// <summary>This round's Load ran with persist on, as the host, and found the campaign's folder (r5b-2's latch).</summary>
+        private static bool loaded;
+
         /// <summary>The smoothing of a rate per trip (A-7.1).</summary>
         private const float Alpha = 0.3f;
         /// <summary>
@@ -116,9 +125,11 @@ namespace CrewWorkPriorities
             trips.Clear();
             Ok = true;
             loadFailed = false;
+            loaded = false;
             if (!On || !Config.IsAuthority) { return; }
             string folder = Folder();
             if (folder == null) { return; }
+            loaded = true;
             long started = Perf.Begin();
             string path = Path.Combine(folder, FileName);
             try
@@ -196,7 +207,7 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static void Save()
         {
-            if (!On || !Config.IsAuthority || !StockLedger.On) { return; }
+            if (!Active || !Config.IsAuthority || !StockLedger.On) { return; }
             double hours = StockLedger.SeaHours;
             if (hours < MinHours) { return; }
             string folder = Folder();

@@ -76,6 +76,7 @@ namespace CrewWorkPriorities
         private static void Recount(double now)
         {
             bool station = HomeScope.Station != null && HomeScope.Joined;
+            HaveAt = now; // recheck 5 (r5a-4): the rows' Have below is this count's (StockLedger.Spend.cs).
             StockTargets.CountRows(scratchRows, station, out int crew, out _, out _);
             Crew = crew;
             bool port = InPort;

@@ -40,11 +40,18 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The units of the sub row <paramref name="prefab"/> fits above that row's target and the surplus margin
-        /// (&lt;HomeFixes surplusmargin&gt;): the sale pile may take one when positive. int.MinValue: no row of the ledger counts
-        /// this kind (the ledger has no target for it).
+        /// 2.22.7 recheck 5 (r5a-4): when the rows' Have was last counted (set at the start of a count, before its remedies are
+        /// decided; NaN: not yet). A sale done after it still sits in Have; one done at or before it is already out of it.
         /// </summary>
-        internal static int SurplusOf(ItemPrefab prefab)
+        internal static double HaveAt { get; private set; } = double.NaN;
+
+        /// <summary>
+        /// The units of the sub row <paramref name="prefab"/> fits above that row's target and the surplus margin
+        /// (&lt;HomeFixes surplusmargin&gt;), less <paramref name="sold"/>'s count for the row's target (recheck 5, r5a-3: the
+        /// sales of every kind the row counts, not of this prefab alone): the sale pile may take one when positive.
+        /// int.MinValue: no row of the ledger counts this kind (the ledger has no target for it).
+        /// </summary>
+        internal static int SurplusOf(ItemPrefab prefab, Func<StockTarget, int> sold = null)
         {
             if (prefab == null || !On) { return int.MinValue; }
             int surplus = int.MinValue;
@@ -52,8 +59,29 @@ namespace CrewWorkPriorities
             foreach (var row in order)
             {
                 if (row.Side != HomeSide.Sub || row.Count == null || !Fits(row, prefab)) { continue; }
-                int above = (int)Math.Floor(row.Have) - row.Want - margin;
+                int above = (int)Math.Floor(row.Have) - row.Want - margin - (sold?.Invoke(row.Count.Target) ?? 0);
                 // Two rows count the kind: the smaller surplus stands (never sell what one of them still needs).
+                surplus = surplus == int.MinValue ? above : Math.Min(surplus, above);
+            }
+            return surplus;
+        }
+
+        /// <summary>
+        /// 2.22.7 recheck 5 (r5a-2): the station's spares of the sub row <paramref name="prefab"/> fits (stored in the station's
+        /// cabinets, StockTargets.Row.Spares) above what the station keeps for the sub's draws (StockTargets.Row.Reserve) and the
+        /// surplus margin, less <paramref name="sold"/>'s count for the row's target; never above 0 while the sub row is short
+        /// (the sub draws those spares). int.MinValue: no row of the ledger counts this kind.
+        /// </summary>
+        internal static int StationSurplusOf(ItemPrefab prefab, Func<StockTarget, int> sold = null)
+        {
+            if (prefab == null || !On) { return int.MinValue; }
+            int surplus = int.MinValue;
+            int margin = (int)Math.Round(Fixes.SurplusMargin.Value);
+            foreach (var row in order)
+            {
+                if (row.Side != HomeSide.Sub || row.Count == null || !Fits(row, prefab)) { continue; }
+                int above = row.Count.Spares.Count - row.Count.Reserve - margin - (sold?.Invoke(row.Count.Target) ?? 0);
+                if (row.Have < row.Want) { above = Math.Min(above, 0); }
                 surplus = surplus == int.MinValue ? above : Math.Min(surplus, above);
             }
             return surplus;

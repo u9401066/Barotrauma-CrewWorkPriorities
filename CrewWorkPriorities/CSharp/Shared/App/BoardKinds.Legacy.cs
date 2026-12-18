@@ -76,8 +76,9 @@ namespace CrewWorkPriorities
                 "2.22.6：careplan（一個病人一張計畫）、explicitstakes（醫療明訂人命）、rescueboard（救治交給工作板）、" +
                 "outsideretry（出艙救援換路）、evaccarry（撤離帶著傷患）、craftincrisis（急救中做缺的藥）關；" +
                 // 2.22.7 (C0, SPEC-2.22.7 §4.4, §8): every 2.22.7 switch is a plain switch (off with Fixes.LegacyRound; persist
-                // too, so a legacy round never changes the rates, D-7.12); the executor merge, ItemIndex's removal and the home
-                // facts have no switch (behaviour-equal).
+                // too, so a legacy round never changes the rates, D-7.12); ItemIndex's removal and the home facts have no switch
+                // (behaviour-equal); the executor's trip guard follows jobswave2 and Fixes.LegacyRound, so it is off for the rest
+                // of a legacy round even when jobswave2 was latched on at round start (recheck 5, r5b-1).
                 "2.22.7：ledger（庫存帳）、persist（記錄消耗）、advisebuy（建議購買）、storage（收納容量）、" +
                 "jobswave2（雜務第二波上板）、salvagewrecks（沉船遺跡拾回）關" +
                 "（下一回合照 priorities.xml）";

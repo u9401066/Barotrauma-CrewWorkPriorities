@@ -28,7 +28,7 @@ namespace CrewWorkPriorities
         /// <summary>Round end (App, after the round report and before ConsumptionFile.Save): appends the round's line, prunes the file.</summary>
         internal static void Close()
         {
-            if (!ConsumptionFile.On || !StockLedger.On || !Config.IsAuthority) { return; }
+            if (!ConsumptionFile.Active || !StockLedger.On || !Config.IsAuthority) { return; }
             double hours = StockLedger.SeaHours;
             if (hours < MinHours) { return; }
             string folder = ConsumptionFile.Folder();

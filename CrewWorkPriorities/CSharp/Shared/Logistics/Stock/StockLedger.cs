@@ -251,7 +251,7 @@ namespace CrewWorkPriorities
             order.Clear();
             counted.Clear();
             turrets.Clear();
-            CountedAt = double.NaN;
+            CountedAt = HaveAt = double.NaN;
             Crew = 0;
             nextCount = nextSlow = 0;
             fuelMemoAt = double.NaN;

@@ -39,6 +39,8 @@ namespace CrewWorkPriorities
             public readonly List<Item> Loose = new List<Item>();
             /// <summary>The station's spares the sub may draw (fullest first), at most <see cref="StockGap.Drawable"/> of them are taken.</summary>
             public readonly List<Item> Spares = new List<Item>();
+            /// <summary>2.22.7 recheck 5 (r5a-2): what the station keeps of <see cref="Spares"/> for the sub's draws (StationReserve; sub rows).</summary>
+            public int Reserve;
             /// <summary>Being made at a fabricator now (counted against the craft).</summary>
             public int Making;
             /// <summary>The craft plan (null: not crafted, or no plan was made).</summary>
@@ -163,9 +165,7 @@ namespace CrewWorkPriorities
                 }
             }
             have += PartlyFull(t, countScratch); // 2.22.7 recheck 2 (r2a-6): partly used welding fuel tanks (StockTargets.Sea.cs).
-            int want = t.CountFor(crew, suits, reactors);
-            int reserve = StationReserve(t, station);
-            int left = row.Spares.Count;
+            int want = t.CountFor(crew, suits, reactors), reserve = row.Reserve = StationReserve(t, station), left = row.Spares.Count;
             int drawable = HomeScope.MayDraw(HomePlace.Station, HomePlace.Sub, DrawNeed.Restock, left, reserve, have > 0) ? Math.Max(0, left - reserve) : 0;
             row.Spares.Sort((a, b) => b.ConditionPercentage.CompareTo(a.ConditionPercentage));
             row.Gap = new StockGap(t, have, want, drawable, 0, "");
