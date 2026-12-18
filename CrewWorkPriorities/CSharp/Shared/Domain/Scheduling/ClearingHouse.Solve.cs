@@ -177,8 +177,35 @@ namespace CrewWorkPriorities
             else if (drafted && x.AllDeclined[o]) { reason = $"沒人肯去，指派 {member}"; }
             else if (drafted) { reason = $"不能推的工作（{NoDeclineWhy(offer)}），指派 {member}"; }
             else { reason = runnerUp != 0 ? $"出價最高 {Amount(bid)}（次高 {runnerUp}：{Amount(best)}）" : $"出價最高 {Amount(bid)}（只有他能做）"; }
-            return new PlanGrant(member, offer.Key, x.ColumnSlot[c], bid, drafted, runnerUp, reason);
+            // 2.22.6.1 (H4 logging, outpost-2): a hand-over names why the old holder's own row didn't keep the task.
+            int holder = 0;
+            string holderWhy = null;
+            foreach (int h in x.Holders[o])
+            {
+                if (h == member) { continue; }
+                holder = h;
+                int hr = x.RowOf(h);
+                holderWhy = hr < 0 ? "不在這次的名冊" : HolderWords(x.Why[hr, o]);
+                break;
+            }
+            return new PlanGrant(member, offer.Key, x.ColumnSlot[c], bid, drafted, runnerUp, reason, holder, holderWhy);
         }
+
+        /// <summary>2.22.6.1: why a holder's own row lost its task, in words (its block in the matrix; None: it bid less).</summary>
+        internal static string HolderWords(ClearingMatrix.Block why) => why switch
+        {
+            ClearingMatrix.Block.None => "出價比較低",
+            ClearingMatrix.Block.NoBid => "沒出價（沒空、做不到或到不了）",
+            ClearingMatrix.Block.Pinned => "別人自己的事",
+            ClearingMatrix.Block.Declined => "拒絕了",
+            ClearingMatrix.Block.Waiting => "大家都拒絕，等指派",
+            ClearingMatrix.Block.Busy => "在做更值得的事",
+            ClearingMatrix.Block.Tenure => "剛接的工作還在最短任期內",
+            ClearingMatrix.Block.Tether => "被拴在崗位上，不能走遠",
+            ClearingMatrix.Block.Reserve => "在待命",
+            ClearingMatrix.Block.Held => "照舊拿著",
+            _ => why.ToString(),
+        };
 
         /// <summary>A bid in words: whole points, or two decimals below one (2.22.2: the Life and Ship layers' cells are lives).</summary>
         private static string Amount(float v) => Math.Abs(v) >= 1f ? v.ToString("0") : v.ToString("0.00");

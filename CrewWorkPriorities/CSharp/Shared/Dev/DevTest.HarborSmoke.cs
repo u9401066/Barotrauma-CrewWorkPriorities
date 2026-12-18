@@ -28,6 +28,7 @@ namespace CrewWorkPriorities
             HarborSummary();
             HarborStock();
             HarborDeparture();
+            HarborHandover();
         }
 
         /// <summary>
@@ -69,8 +70,12 @@ namespace CrewWorkPriorities
             }
             foreach (var (_, item, bot) in Harbor.Carried.Where(c => c.Task == HomeTask.Surplus && !c.Item.Removed))
             {
-                bool players = item.GetRootInventoryOwner() is Character holder && holder != bot;
-                if (players || Storage.PlayerPlaced(item) || Storage.PlayerHome(item.Container) || Armory.IsIssued(item)) { bad.Add($"搬去哨站的 {item.Name}"); }
+                // 2.22.6.1 (R1, outpost-8): only a human player holding it counts as "a player's" (another bot carrying it, or
+                // a carry not granted yet, is not), and the line names who holds it and which test hit.
+                var holder = item.GetRootInventoryOwner() as Character;
+                string hit = holder != null && holder != bot && PlayerWatch.IsHuman(holder) ? "在玩家身上"
+                    : Storage.PlayerPlaced(item) ? "玩家放的" : Storage.PlayerHome(item.Container) ? "在玩家指定的主櫃" : Armory.IsIssued(item) ? "軍械庫配給的" : null;
+                if (hit != null) { bad.Add($"搬去哨站的 {item.Name}（{hit}{(holder != null ? $"，拿著的是 {holder.Name}" : "")}）"); }
             }
             Check("哨站：多的東西不碰玩家的", bad.Count == 0, Few(bad));
             var offered = Fixes.Surplus.On ? new List<string>() : Harbor.Carried.Where(c => c.Task == HomeTask.Surplus && c.Bot == null).Select(c => c.Item.Name).ToList();
@@ -121,9 +126,13 @@ namespace CrewWorkPriorities
             var bad = new List<string>();
             foreach (var (name, on, answer) in cells)
             {
-                var want = on == false ? StageState.Off : docked ? StageState.Ran : StageState.Partial;
+                // 2.22.6.1 (R1, selfcheck-4): 應對 is Partial by design while docked too (HomeDomain.RespondGap: no plan for an
+                // attack on the station, the residents' work not touched), so it is held to Partial with that note.
+                bool respond = name == "應對";
+                var want = on == false ? StageState.Off : docked && !respond ? StageState.Ran : StageState.Partial;
                 if (!answer.Answered) { bad.Add($"{name} 沒有回答"); }
                 else if (answer.State != want) { bad.Add($"{name} 是 {answer.State}，開關和停靠狀態要 {want}（{answer.Note}）"); }
+                else if (respond && docked && want == StageState.Partial && !(answer.Note ?? "").Contains("哨站被攻擊時沒有專門的對策")) { bad.Add($"應對 是 Partial，但沒說哨站被攻擊時沒有對策（{answer.Note}）"); }
             }
             Check("哨站：母港領域五格照開關回答", bad.Count == 0, Few(bad));
         }
@@ -158,6 +167,29 @@ namespace CrewWorkPriorities
                 var offered = Harbor.Carried.Where(c => c.Task == HomeTask.Spares && c.Bot == null).Select(c => c.Item.Name).ToList();
                 Check("哨站：<HomeFixes stationstock> 關時沒有哨站備品工作", offered.Count == 0, Few(offered));
             }
+        }
+
+        /// <summary>
+        /// 2.22.6.1 (H4) "哨站搬運：換手後新的人的工作還在": with &lt;HomeFixes handover&gt; on, every station carry lease whose
+        /// objective runs (bound, not done or given up) has it alive in its holder's list, and the station's carry under that
+        /// key names the same bot (2.22.6: the old holder's end took the new one's objective off and dropped the carry). No
+        /// carry under way: nothing to check.
+        /// </summary>
+        private static void HarborHandover()
+        {
+            if (!Fixes.HarborHandover.On) { return; }
+            var bad = new List<string>();
+            int running = 0;
+            foreach (var l in Leases.Table)
+            {
+                if (l.Kind != WorkKind.Restock || l.Bot == null || l.Objective is not AIObjectiveHarborCarry o || o.IsCompleted || o.Abandon) { continue; }
+                running++;
+                bool alive = l.Bot.AIController is HumanAIController ai && Executor.Alive(ai.ObjectiveManager, o);
+                bool carried = Harbor.CarriedBy(l.Key, l.Bot);
+                if (!alive || !carried) { bad.Add($"{l.Bot.Name} {l.Label}：{(alive ? "" : "工作不在他的清單")}{(alive || carried ? "" : "、")}{(carried ? "" : "哨站記的搬運不是他")}"); }
+            }
+            if (running == 0) { return; }
+            Check($"哨站搬運：換手後新的人的工作還在（{running} 趟）", bad.Count == 0, Few(bad));
         }
 
         /// <summary>

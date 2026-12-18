@@ -23,6 +23,8 @@ namespace CrewWorkPriorities
                 // A repair ended before the device is whole (yielded, triage) keeps it reported for everyone.
                 p.Patch(typeof(AIObjectiveRepairItems), "OnObjectiveCompleted", typeof(RepairRules), prefix: nameof(RepairCompletedPrefix), args: new[] { typeof(AIObjective), typeof(Item) });
                 // 2.22.2 (K4, SPEC M5): the overhaul's band postfix (patch 21) is gone: the overhaul runs through the actuator.
+                // 2.22.6.1 (power-6, <ShipFixes fuelgens>): vanilla's "charge batteries" leaves fuel generators alone.
+                p.Patch(typeof(AIObjectiveChargeBatteries), "IsValidTarget", typeof(RepairRules), postfix: nameof(ChargeTargetPostfix), args: new[] { typeof(Barotrauma.Items.Components.PowerContainer) });
             }
         };
 

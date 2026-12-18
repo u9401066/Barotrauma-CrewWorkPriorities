@@ -164,14 +164,18 @@ namespace CrewWorkPriorities
             Check($"心智（三人船，強度 {s:0.##}）：中性的 bot 壓力 100 也不會因為危險拒絕「{offer.Label}」", !danger, $"{v.Act}／{v.Reason}");
         }
 
-        /// <summary>The order acknowledgement's patch is on AIObjectiveManager.SetOrder (a game update could have dropped it).</summary>
+        /// <summary>
+        /// The order acknowledgement's patch is on AIObjectiveManager.SetOrder (a game update could have dropped it). Since
+        /// 2.22.2 M4 the one SetOrder patch is Escort's merged "OrderHook" (Escort.SetOrderPrefix/Postfix), which calls Minds'
+        /// answer; 2.22.6.1 (R1, selfcheck-2) looks for that patch, not for one declared on Minds (always a false failure).
+        /// </summary>
         private static void MindsPatch()
         {
             var method = AccessTools.Method(typeof(AIObjectiveManager), nameof(AIObjectiveManager.SetOrder), new[] { typeof(Order), typeof(bool) });
             var info = method == null ? null : Harmony.GetPatchInfo(method);
-            bool prefix = info?.Prefixes.Any(p => p.PatchMethod.DeclaringType == typeof(Minds) && p.PatchMethod.Name == nameof(Minds.SetOrderPrefix)) == true;
-            bool postfix = info?.Postfixes.Any(p => p.PatchMethod.DeclaringType == typeof(Minds) && p.PatchMethod.Name == nameof(Minds.SetOrderPostfix)) == true;
-            Check("心智：命令回話的補丁在 AIObjectiveManager.SetOrder 上", prefix && postfix, method == null ? "找不到 SetOrder" : $"前置 {prefix}、後置 {postfix}");
+            bool prefix = info?.Prefixes.Any(p => p.PatchMethod.DeclaringType == typeof(Escort) && p.PatchMethod.Name == nameof(Escort.SetOrderPrefix)) == true;
+            bool postfix = info?.Postfixes.Any(p => p.PatchMethod.DeclaringType == typeof(Escort) && p.PatchMethod.Name == nameof(Escort.SetOrderPostfix)) == true;
+            Check("心智：命令回話的補丁（Escort 合併的 SetOrder 補丁）在 AIObjectiveManager.SetOrder 上", prefix && postfix, method == null ? "找不到 SetOrder" : $"前置 {prefix}、後置 {postfix}");
         }
 
         /// <summary>

@@ -79,7 +79,9 @@ namespace CrewWorkPriorities
                 "2.22.6.1：playergates（玩家開刀過關）、surgerycall（開刀提醒看時機）、prepsafe（手術台整備守本分）、" +
                 "coldstore（冷藏品進冷藏）、playercare（哨站玩家傷患不受人手上限）、" +
                 "muzzlefrom（射線從砲口起算）、lanewall（牆後的人不算在射線上）、laneshoo（叫擋砲口的人讓開）、" +
-                "combataside（護衛交戰中讓開射線）、boardwater（敵船旁水中掩護照登艦例外）、ownsortie（工作板派的掩護不算玩家命令）關" +
+                "combataside（護衛交戰中讓開射線）、boardwater（敵船旁水中掩護照登艦例外）、ownsortie（工作板派的掩護不算玩家命令）、" +
+                "handover（哨站搬運換手不砍新的人）、switchrelay（開關關著的繼電器不算缺電）、fuelgens（不給燃料發電機充電）、" +
+                "refilltag（只有標成可充的才算可充）關" +
                 "（下一回合照 priorities.xml）";
         }
 

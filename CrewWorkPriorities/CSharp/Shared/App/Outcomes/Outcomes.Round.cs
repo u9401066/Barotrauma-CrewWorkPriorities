@@ -137,7 +137,8 @@ namespace CrewWorkPriorities
         private static void Print(string line)
         {
             if (string.IsNullOrEmpty(line)) { return; }
-            Log.Line(line, Color.LightGreen);
+            // 2.22.6.1 (R1, selfcheck-15): the report is not cut by the console's 20 lines a second (it was, after the live check).
+            Log.Report(line, Color.LightGreen);
         }
     }
 }

@@ -20,6 +20,9 @@ namespace CrewWorkPriorities
         internal static IEnumerable<(HomeTask Task, Item Item, Character Bot)> Carried =>
             carries.Values.SelectMany(c => c.Items.Select(i => (c.Task, i, c.Bot)));
 
+        /// <summary>2.22.6.1 (H4, the live check): the carry offered under this key is run by this bot now.</summary>
+        internal static bool CarriedBy(WorkKey key, Character bot) => bot != null && carries.TryGetValue(key, out var c) && c.Bot == bot;
+
         /// <summary>Bots putting station things down on the departure recall now.</summary>
         internal static int PuttingDown => putDowns.Count;
     }

@@ -31,6 +31,9 @@ namespace CrewWorkPriorities
         /// <summary>The last live check's counts: passes, groups without anything to check, failures; Ran false: it didn't run (no round, not the server).</summary>
         internal static (bool Ran, int Pass, int None, int Fail) LastLive { get; private set; }
 
+        /// <summary>2.22.6.1 (R1, selfcheck-7): the failures this live check already counted (name and detail).</summary>
+        private static readonly HashSet<string> liveFailures = new HashSet<string>();
+
         /// <summary>Round start (Outcomes' reset): the last round's counts are not this round's.</summary>
         internal static void ForgetLive() => LastLive = (false, 0, 0, 0);
 
@@ -43,6 +46,7 @@ namespace CrewWorkPriorities
             if (sub == null) { return "[CWP 自檢] 沒有進行中的回合"; }
             int savedPass = pass, savedFail = fail;
             pass = fail = 0;
+            liveFailures.Clear();
             liveRun = true;
             long started = Perf.Begin();
             var none = new List<string>();

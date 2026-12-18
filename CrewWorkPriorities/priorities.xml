@@ -3251,8 +3251,17 @@
            brokenlink：耐久度百分比在這個值（0–50，預設 0＝只有完全壞掉才算）以下的接線盒、繼電器、電池算壞掉。false＝不寫原因。
        2.22.5（cwp_board legacy 時全部關掉）：
          suitdeadline：事故平息後 suitminutes 分鐘內（1–30，預設 5）潛水衣都要收好，逾時改放最近有空位的櫃子；false＝舊的重試間隔（30 秒 × 2^n，只放原本的櫃子）。
-         readydevices：出港檢查列出狀況低於整修門檻的引擎、壓艙泵、聲納；false＝不列。 -->
-  <ShipFixes ballastsinking="true" ascend="true" ascendat="600" ascendflood="0.5" airalert="true" airneed="true" playersuit="true" playersuitahead="120" outsideedge="true" edgememory="300" evacuate="true" evacmargin="15" pressuredoors="true" doorhorizon="120" starvedwhy="true" brokenlink="0" suitdeadline="true" suitminutes="5" readydevices="true" />
+         readydevices：出港檢查列出狀況低於整修門檻的引擎、壓艙泵、聲納；false＝不列。
+       2.22.6.1 hotfix（cwp_board legacy 時全部關掉；false＝2.22.6）：
+         switchrelay：負載缺電、擋在路上的繼電器的 set_state／toggle 直接接著開關、拉桿或按鈕時，原因是「開關關著（設計）」：
+           只在 F3 寫一行說明（「[CWP 電力] 聲納監控器（…）沒電：開關關著（設計）（繼電器 由 開關 控制，在 …），不算缺電」），
+           不算缺電、不進回合的缺電行，事故收尾清單不會因為它列「電力」；false＝照 2.22.6 算「繼電器開著」。
+         fuelgens：原版「給電池充電」不再把酒精發電機這類燃料發電機（定義裡 maxrechargespeed 是 0 的電源）當電池一直去充；
+           自檢「電力：不給燃料發電機充電」。另外缺電原因會直接說「發電機沒燃料（酒精發電機，在 …）」，不再寫「電池沒電」（只是診斷文字，沒有開關）。
+         refilltag：安全拆解判斷「有容器能把它充回來」時，照充氣架自己的條件（HasTag="refillableoxygensource"）：
+           只有標成可充的氧氣瓶算可充；一次性的氧氣電池（EK Oxygen Cell）用完是空罐，0% 在船上照安全拆解處理（哨站的仍然不拆）；
+           自檢「安全拆解：只有標成可充的才算可充」；false＝照 2.22.6（架子收的都算可充）。 -->
+  <ShipFixes switchrelay="true" fuelgens="true" refilltag="true" ballastsinking="true" ascend="true" ascendat="600" ascendflood="0.5" airalert="true" airneed="true" playersuit="true" playersuitahead="120" outsideedge="true" edgememory="300" evacuate="true" evacmargin="15" pressuredoors="true" doorhorizon="120" starvedwhy="true" brokenlink="0" suitdeadline="true" suitminutes="5" readydevices="true" />
 
   <!-- 母港（2.22.1，母港自主）：停靠在自己的哨站時，沒有倒數在跑，是最便宜的時間；閒著的 bot 把時間拿來補下一趟要用的東西、補哨站、
        收好東西、幫玩家拿材料。工作照價值排（救命的庫存先於船的、先於雜事），做完了說一次就休息，不再四處亂晃。玩家永遠優先。
@@ -3305,10 +3314,16 @@
          沒有充氣架、只能原地等的空罐和沒辦法回收的燃料棒只算在摘要裡，不再每 600 秒寫一次；
        departure：出航召回時哨站的工作收工、大家回船；身上帶著哨站東西的 bot 先放回哨站的櫃子（15 秒內放不了就放在哨站地上），哨站的東西不上船；
          出港整備清單寫出「家裡補不到：…」和「補給中：…」。
-       cwp_home 看現在的狀況；cwp_board check 的「母港」「玩家要求」「庫存目標」「哨站」四組是自檢。
-       （2.22.6.1 hotfix）playercare：哨站裡的玩家傷患不受 <Home stationhands> 的人數上限（醫官不再說「先不做哨站的照顧傷患：哨站已經有 N 人在做」）；
-       只拿掉人數上限，留船值班、顧爐的看守、船上同類工作先做、要開船的召回照舊。false＝2.22.6。 -->
-  <HomeFixes loop="true" watch="true" rest="true" requests="true" fabhelp="true" playerfirst="true" fabseen="true" stock="true" craft="true" deconbin="true" surplus="true" stationstock="true" stationtidy="true" summary="true" departure="true" playercare="true" settle="20" busyabove="30" jobpriority="24" restafter="30" deliverpriority="45" playerhold="120" fabdwell="6" requestmax="20" surplusmargin="1" />
+       2.22.6.1 hotfix（cwp_board legacy 時關掉）：
+         handover：哨站搬運（補哨站備品、多的搬去哨站、哨站收納）換手給別人時，舊的人結束只收好他自己身上的，不再把新的人剛接的工作砍掉；
+           換手不算失敗、不擱置 5 分鐘；接手的人開始不了（舊的人身上還有貨）也不擱置；玩家剛放、拿著的東西一開始就不派；
+           留船值班和顧反應爐的人（拴在崗位上）不接哨站搬運；沒人拿、工作已經撤掉的搬運會放掉，東西可以再派。
+           F3：換手那行「[CWP 交班] …：A → B｜原因：…｜原本 A：…」說出 A 為什麼沒拿著；接著「[CWP 哨站] A：… 放進 0/4（Relieved：交給 B），B 接著搬」，
+           之後 B 有自己的「放進 N/M」。自檢「哨站搬運：換手後新的人的工作還在」。false＝2.22.6。
+         playercare：哨站裡的玩家傷患不受 <Home stationhands> 的人數上限（醫官不再說「先不做哨站的照顧傷患：哨站已經有 N 人在做」）；
+           只拿掉人數上限，留船值班、顧爐的看守、船上同類工作先做、要開船的召回照舊。false＝2.22.6。
+       cwp_home 看現在的狀況；cwp_board check 的「母港」「玩家要求」「庫存目標」「哨站」四組是自檢。 -->
+  <HomeFixes handover="true" loop="true" watch="true" rest="true" requests="true" fabhelp="true" playerfirst="true" fabseen="true" stock="true" craft="true" deconbin="true" surplus="true" stationstock="true" stationtidy="true" summary="true" departure="true" playercare="true" settle="20" busyabove="30" jobpriority="24" restafter="30" deliverpriority="45" playerhold="120" fabdwell="6" requestmax="20" surplusmargin="1" />
 
   <!-- 工作板經濟（2.22.2）：工作板改成用「條命」計價，分層求解，算進救援者自己的風險，走原版的真實路徑，有事才重算。
        lives：每件工作的價值是「現在做比晚做多救回的期望條命」減掉自身風險、離開崗位、用掉的庫存和時間；每條命一樣重（玩家＝bot）；
