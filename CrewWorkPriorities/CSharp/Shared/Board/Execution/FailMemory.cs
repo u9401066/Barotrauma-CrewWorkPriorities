@@ -125,6 +125,17 @@ namespace CrewWorkPriorities
             return true;
         }
 
+        /// <summary>2.22.6 (live check 醫藥 (h)): the most seconds left on any hold for this cause (0: none). Allocates nothing.</summary>
+        internal static double LongestLeft(EndCause cause, double now)
+        {
+            double most = 0.0;
+            foreach (var e in entries.Values)
+            {
+                if (e.Cause == cause && !e.Danger && e.Until - now > most) { most = e.Until - now; }
+            }
+            return most;
+        }
+
         /// <summary>Round start: forgets everything.</summary>
         public static void Reset()
         {

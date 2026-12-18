@@ -2,6 +2,8 @@
 // accessors and NOTES-K#.md: 醫藥 (a)(b)(e) from K1, (c)(f)(g)(h)(i) from K2, (d) from K4; 出艙救援 from K3; 撤離 (a) from
 // K4. Read-only, only failures print. At C0 each group checks only the counters the stubs already expose (all 0), so with
 // its switch on it passes and with it off it has nothing to check (沒對象).
+using Barotrauma;
+
 namespace CrewWorkPriorities
 {
     /// <summary>The 2.22.6 additions to the live check: 醫藥 (care on the board), 出艙救援 and 撤離 (the kept carry).</summary>
@@ -14,6 +16,37 @@ namespace CrewWorkPriorities
             {
                 Check("醫藥 (d)：急救中做藥：只做擋住救命治療的那一樣", MedicalCrafting.CrisisWrong == 0,
                     $"做了 {MedicalCrafting.CrisisCrafts} 次，其中不該做 {MedicalCrafting.CrisisWrong} 次");
+            }
+            PatchDietSmoke();
+        }
+
+        /// <summary>The K2 part of "醫藥" (NOTES-K2 §3.4): (c) merged spans, (f) memo, (g) brief steps, (h) back-offs, (i) emitters.</summary>
+        private static void PatchDietSmoke()
+        {
+            string spans = RescuePatches.SpanProblems();
+            Check("醫藥 (c)：補丁：醫療同一方法只剩允許清單，合併的優先範圍內沒有別人的補丁", spans == null, spans ?? "");
+            if (MemoSuitable.Lookups > 0)
+            {
+                Check("醫藥 (f)：選藥快取：抽查一致，每次命中都照樣記下在問誰",
+                    MemoSuitable.Mismatches == 0 && MemoSuitable.AskedReplays == MemoSuitable.AskedHits,
+                    MemoSuitable.FirstMismatch ?? $"命中 {MemoSuitable.Hits}/{MemoSuitable.Lookups}、抽查 {MemoSuitable.Samples}、Asked {MemoSuitable.AskedReplays}/{MemoSuitable.AskedHits}");
+            }
+            if (Spread.Done("醫療回報") > 0)
+            {
+                Check("醫藥 (g)：醫療回報每一步都在畫格上限內", MedBrief.StepsOverCap == 0,
+                    $"最長一步 {MedBrief.LongestStepMs:0.0} ms（上限 {Fixes.FrameCap.Value:0} ms），超過 {MedBrief.StepsOverCap} 次");
+            }
+            double now = Timing.TotalTime;
+            double pause = FailMemory.LongestLeft(EndCause.RescuePause, now);
+            double fetch = FailMemory.LongestLeft(EndCause.FetchFailed, now);
+            double back = FailMemory.LongestLeft(EndCause.TreatBackOff, now);
+            Check("醫藥 (h)：失敗記憶：醫療的暫停都不比原因的秒數長",
+                pause <= RescueGate.PauseSeconds + 0.01 && fetch <= Cooldowns.FetchFailed + 0.01 && back <= Cooldowns.TreatBackOff + 0.01,
+                $"放棄後暫停 {pause:0}/{RescueGate.PauseSeconds:0}、拿東西失敗 {fetch:0}/{Cooldowns.FetchFailed:0}、救治退讓 {back:0}/{Cooldowns.TreatBackOff:0} 秒");
+            if (HazardEmitters.Count > 0)
+            {
+                int missing = Hazards.DeclaredEmittersMissing();
+                Check("醫藥 (i)：宣告的危險源都找得到", missing == 0, $"宣告 {HazardEmitters.Count} 個，找不到 {missing} 個（改名或移除了？）");
             }
         }
 
