@@ -67,7 +67,7 @@
   <cwp.setting.carefixes.rescueboard>救治交给工作板</cwp.setting.carefixes.rescueboard>
   <cwp.setting.carefixes.rescueboard.desc>谁去救、谁去抬、谁去巡房、抽血、验血都由工作板决定（考虑距离、医疗技能、风险）。</cwp.setting.carefixes.rescueboard.desc>
   <cwp.setting.carefixes.outsideretry>出舱救援换路</cwp.setting.carefixes.outsideretry>
-  <cwp.setting.carefixes.outsideretry.desc>船外救援走不到就换一个出口或从船外绕过去；有敌人时等掩护一起出去；放弃一定说原因。需要“救治交给工作板”。</cwp.setting.carefixes.outsideretry.desc>
+  <cwp.setting.carefixes.outsideretry.desc>船外救援走不到就换一个出口或从船外绕过去；有敌人时等掩护一起出去；放弃一定说原因。需要“救治交给工作板”。2.22.6 默认关闭（试验中）。</cwp.setting.carefixes.outsideretry.desc>
   <cwp.setting.carefixes.coverwait>出舱救援等掩护（秒）</cwp.setting.carefixes.coverwait>
   <cwp.setting.carefixes.coverwait.desc>船外救援等掩护最多几秒，超过就放弃并说原因。需要“出舱救援换路”和“救治交给工作板”。</cwp.setting.carefixes.coverwait.desc>
   <cwp.setting.carefixes.evaccarry>撤离带着伤患</cwp.setting.carefixes.evaccarry>

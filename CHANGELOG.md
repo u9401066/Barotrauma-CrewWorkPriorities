@@ -47,7 +47,7 @@ machine checker (`MACHINES specs=13 states=86 edges=253 problems=0`), the Harmon
   is Life work, its clock taken from vanilla's oxygen rates. The ward round, the stock draws and typing run only in calm;
   a dying patient's emergency draw is never made in combat, flooding, abandon ship or with an enemy sub about (the donor
   would be a second casualty).
-- **Outside rescue does not give up silently** (`<CareFixes outsideretry coverwait>`). When the way fails the rescuer
+- **Outside rescue does not give up silently** (`<CareFixes outsideretry coverwait>`, **off by default in 2.22.6**: a trial, set `outsideretry="true"` to use it; it is turned on in 2.22.7 once settled). When the way fails the rescuer
   goes out by another exit, at most twice, never the one that failed. With an enemy near it waits for the 2.22.5 water
   party and goes out with it, up to `coverwait` (60 s). Giving up always says why: 「我沒辦法把 X 帶回來（等不到掩護（Crawler
   12 公尺）），需要別人幫忙！」, once per wait: while the same monster stays, the next try waits quietly.
@@ -65,7 +65,7 @@ machine checker (`MACHINES specs=13 states=86 edges=253 problems=0`), the Harmon
   (same results with Neurotrauma today).
 
 ### Switches (defaults; false = 2.22.5)
-- `<CareFixes careplan="true" explicitstakes="true" rescueboard="true" outsideretry="true" coverwait="60" evaccarry="true"
+- `<CareFixes careplan="true" explicitstakes="true" rescueboard="true" outsideretry="false" coverwait="60" evaccarry="true"
   craftincrisis="true">`. All apply at once.
 - `outsideretry` and `coverwait` work only with `rescueboard` on; `craftincrisis` needs `rescueboard` too, and
   `craftincrisis="false"` also puts calm crafting back on the old pick.

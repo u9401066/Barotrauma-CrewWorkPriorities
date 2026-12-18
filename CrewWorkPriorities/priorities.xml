@@ -2083,7 +2083,7 @@
       暫時處置之後的確定治療留在計畫裡，等平靜時有人來做（只在原版急救真的能幫上忙時才派，那一步消失才算完成）。
     · 救治交給工作板（<CareFixes rescueboard>）：看走過去的時間、路上的風險、醫療技能；你在治不危急的人時 bot 讓給你；主刀的人選不變。
     · 明訂人命計價（<CareFixes explicitstakes>）：每條命 1，時限來自檢傷。
-    · 出艙救援換路（<CareFixes outsideretry coverwait>）：最多換兩次出口，有敵人時等水中小隊最多 coverwait 秒；放棄一定說原因，
+    · 出艙救援換路（<CareFixes outsideretry coverwait>，2.22.6 預設關，試驗中）：最多換兩次出口，有敵人時等水中小隊最多 coverwait 秒；放棄一定說原因，
       同一隻怪（或同一條砲塔射線）還在時只說一次。需要 rescueboard。
     · 危機做藥（<CareFixes craftincrisis>）：只做擋住救命步驟、船上沒有、一批做得出來的那一樣；派不在救命、戰位、損管上的人，
       不用你 10 秒內碰過的製造機；做好由能治療的人取出。血袋不做。需要 rescueboard。
@@ -3095,11 +3095,11 @@
        （2.22.6，醫療上工作板）careplan：每個傷患一張治療計畫（下一步做什麼、為什麼沒人來只有一個原因）；暫時處置後的確定治療排進計畫；false＝舊的各自說原因。
        explicitstakes：救治用明訂的人命計價（每條命都是 1，不分玩家、船員、乘客），沒有預測的急症也有時限；false＝舊的預設計價。
        rescueboard：誰去救、誰去抬、誰去巡房、抽血、驗血都由工作板決定（考慮距離、醫療技能、風險）；false＝舊的照護順序和各功能自己挑人。
-       outsideretry：船外救援走不到就換一個出口或從船外繞過去；有敵人時等掩護一起出去；放棄一定說原因；需要 rescueboard（關掉時是舊的出艙救援）；false＝舊的等待與重試。
+       outsideretry：船外救援走不到就換一個出口或從船外繞過去；有敵人時等掩護一起出去；放棄一定說原因；需要 rescueboard（關掉時是舊的出艙救援）；false＝舊的等待與重試。2.22.6 預設 false（試驗中，2.22.7 收斂後改成預設開）。
        coverwait：船外救援等掩護最多幾秒（30–180，預設 60），超過就放棄並說原因（只在 outsideretry 和 rescueboard 都開時有用；一直等不到只說一次，等情況變了才再說）。
        evaccarry：撤離時正在拖傷患的人，若拖著也來得及走出去就帶著一起撤，並用拖人的速度算時間；false＝舊的放下傷患先撤。
        craftincrisis：事故中如果救命的藥船上沒有、但做得出來，就派一個沒在救命或戰位上的人去做那一樣，做好由能治的人取出；需要 rescueboard；false＝事故中不做藥，平時做藥也回到舊的挑人。 -->
-  <CareFixes treatbackoff="true" errandlapse="true" surgeryroster="true" lendroster="true" huskroster="true" bedrange="true" dragpath="true" casualtymachine="true" casualtysettle="20" casualtymargin="10" selfloan="true" effectcheck="true" missingwhy="true" nobedcall="true" postbattlecare="true" careplan="true" explicitstakes="true" rescueboard="true" outsideretry="true" coverwait="60" evaccarry="true" craftincrisis="true" />
+  <CareFixes treatbackoff="true" errandlapse="true" surgeryroster="true" lendroster="true" huskroster="true" bedrange="true" dragpath="true" casualtymachine="true" casualtysettle="20" casualtymargin="10" selfloan="true" effectcheck="true" missingwhy="true" nobedcall="true" postbattlecare="true" careplan="true" explicitstakes="true" rescueboard="true" outsideretry="false" coverwait="60" evaccarry="true" craftincrisis="true" />
 
   <!-- 心智修正（2.21.3）：statescale：嚇壞、累壞、壓力造成的危險拒絕，門檻也跟著強度縮放（3 人船幾乎不會拒絕）；
        coverclass：求掩護繼承被保護那件工作的類別和時鐘（為救人求掩護＝人命，不准拒絕；但只找沒在做比「幫忙」更重要工作的人，不會把人從傷患、船務、砲位、駕駛、值班、待命或反應爐拉走）；noguess：拒絕時不再猜一個「[who] 可以去」；

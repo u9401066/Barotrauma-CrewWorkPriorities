@@ -67,7 +67,7 @@
   <cwp.setting.carefixes.rescueboard>Care assigned by the work board</cwp.setting.carefixes.rescueboard>
   <cwp.setting.carefixes.rescueboard.desc>Who treats, carries, does the ward round, draws or types blood is decided by the work board (distance, medical skill, risk).</cwp.setting.carefixes.rescueboard.desc>
   <cwp.setting.carefixes.outsideretry>Outside rescue tries another way</cwp.setting.carefixes.outsideretry>
-  <cwp.setting.carefixes.outsideretry.desc>An outside rescue that cannot get through tries another exit or goes around outside; with enemies near it waits for cover; giving up always says why. Needs 'Care assigned by the work board'.</cwp.setting.carefixes.outsideretry.desc>
+  <cwp.setting.carefixes.outsideretry.desc>An outside rescue that cannot get through tries another exit or goes around outside; with enemies near it waits for cover; giving up always says why. Needs 'Care assigned by the work board'. Off by default in 2.22.6 (trial).</cwp.setting.carefixes.outsideretry.desc>
   <cwp.setting.carefixes.coverwait>Outside rescue: wait for cover (s)</cwp.setting.carefixes.coverwait>
   <cwp.setting.carefixes.coverwait.desc>How long an outside rescue waits for cover before it gives up and says why. Needs 'Outside rescue tries another way' and 'Care assigned by the work board'.</cwp.setting.carefixes.coverwait.desc>
   <cwp.setting.carefixes.evaccarry>Evacuate with the casualty</cwp.setting.carefixes.evaccarry>

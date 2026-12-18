@@ -48,8 +48,8 @@ namespace CrewWorkPriorities
         /// caregiver order, the features' own picks and the private back-off tables (2.22.5).
         /// </summary>
         public static readonly Switch CareRescueBoard = Add("CareFixes", "rescueboard", true, "救治交給工作板");
-        /// <summary>outsideretry (2.22.6, K3; Restore): the outside rescue's run machine (wait for cover, another exit, a give-up always said). Off: 2.22.5's wait, give up, 30 s, the same way again.</summary>
-        public static readonly Switch CareOutsideRetry = Add("CareFixes", "outsideretry", true, "出艙救援換路");
+        /// <summary>outsideretry (2.22.6, K3; Restore): the outside rescue's run machine (wait for cover, another exit, a give-up always said). Off: 2.22.5's wait, give up, 30 s, the same way again. Off by default in 2.22.6 (trial: review rounds 6-10 kept finding edge cases in the run machine; it is settled and turned on in 2.22.7).</summary>
+        public static readonly Switch CareOutsideRetry = Add("CareFixes", "outsideretry", false, "出艙救援換路");
         /// <summary>evaccarry (2.22.6, K4; Restore): an evacuating bot dragging a casualty keeps it when it can still get out, timed at drag speed. Off: the casualty is released (2.22.3).</summary>
         public static readonly Switch CareEvacCarry = Add("CareFixes", "evaccarry", true, "撤離帶著傷患");
         /// <summary>craftincrisis (2.22.6, K4; Feature, D4): in a crisis one craft job for the one missing remedy that blocks a life step. Off: no crafting in a crisis.</summary>

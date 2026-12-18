@@ -31,7 +31,7 @@
 - **明訂的人命計價**（`<CareFixes explicitstakes>`）：每條命 S＝1，機率和時限來自檢傷；沒有預測的 Neurotrauma 急症也有時限。
 - **互助、巡房、補給、抽血、驗血都上工作板**：替快沒氣的人送空氣算救命工作，時限依原版的缺氧速度。巡房、補庫存的抽血和驗血型只在平靜時；
   傷患急需的抽血在戰鬥、進水、棄船或附近有敵船時不做（捐血的人會變成第二個傷患）。
-- **出艙救援不會一聲不吭就放棄**（`<CareFixes outsideretry coverwait>`）：走不通就換一個出口，最多兩次，不再走失敗過的出口。附近有敵人時等
+- **出艙救援不會一聲不吭就放棄**（`<CareFixes outsideretry coverwait>`，**2.22.6 預設關**：試驗中，要用請設 `outsideretry="true"`；2.22.7 收斂後改成預設開）：走不通就換一個出口，最多兩次，不再走失敗過的出口。附近有敵人時等
   2.22.5 的水中小隊一起出去，最多等 `coverwait`（60 秒）。放棄一定說原因：「我沒辦法把 X 帶回來（等不到掩護（Crawler 12 公尺）），需要別人幫忙！」，
   同一段等待只說一次：同一隻怪還在時，下一次就安靜地等。
 - **危機中缺的救命藥會有人去做**（`<CareFixes craftincrisis>`）：只在傷患的救命步驟缺一樣船上沒有、但製造機一批就做得出來的東西時：派一個有空的人
@@ -43,7 +43,7 @@
   （重傷患不再讓畫面卡一下）；擔架併進送病床的拖運；開始讀 Neurotrauma 轉接宣告的別名和能力（現在結果一樣）。
 
 ### 開關（預設值；false＝2.22.5）
-- `<CareFixes careplan="true" explicitstakes="true" rescueboard="true" outsideretry="true" coverwait="60" evaccarry="true"
+- `<CareFixes careplan="true" explicitstakes="true" rescueboard="true" outsideretry="false" coverwait="60" evaccarry="true"
   craftincrisis="true">`，都立刻生效。
 - `outsideretry` 和 `coverwait` 只在 `rescueboard` 開時有用；`craftincrisis` 也需要 `rescueboard`，關掉 `craftincrisis` 時平時做藥也回到舊的挑人。
 - 設定視窗裡 `craftincrisis` 在「醫療」分頁（功能），其他在「進階」分頁。
