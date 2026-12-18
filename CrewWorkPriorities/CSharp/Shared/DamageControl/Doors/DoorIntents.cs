@@ -49,8 +49,8 @@ namespace CrewWorkPriorities
         /// <summary>&lt;BoardFixes doorboard&gt; as read at round start (null: not read yet this round).</summary>
         private static bool? doorSwitch;
 
-        /// <summary>&lt;BoardFixes doorboard&gt; as read at round start (applies next round, as jobswave2).</summary>
-        internal static bool SwitchOn => doorSwitch ??= Fixes.DoorBoard.On;
+        /// <summary>&lt;BoardFixes doorboard&gt; as read at round start (applies next round, as jobswave2); a legacy round turns it off at once (review experience-5).</summary>
+        internal static bool SwitchOn => (doorSwitch ??= Fixes.DoorBoard.On) && !Fixes.LegacyRound;
 
         /// <summary>
         /// The board decides the door jobs: &lt;BoardFixes doorboard&gt; (latched), the authority, the DoorJob kind on the board and

@@ -358,7 +358,7 @@
   <cwp.setting.shipfixes.pressuredoors.desc>A flooding area empty of unprotected people has its doors to dry rooms closed. A player there only gets a shout. Without the suit run only areas already full and under pressure count.</cwp.setting.shipfixes.pressuredoors.desc>
   <cwp.setting.shipfixes.doorhorizon>Door horizon (s)</cwp.setting.shipfixes.doorhorizon>
   <cwp.setting.shipfixes.starvedwhy>Power shortage diagnosis</cwp.setting.shipfixes.starvedwhy>
-  <cwp.setting.shipfixes.starvedwhy.desc>One cause for every important device that is on but has no power. Console only, no work is sent.</cwp.setting.shipfixes.starvedwhy.desc>
+  <cwp.setting.shipfixes.starvedwhy.desc>One cause for every important device that is on but has no power. Console only; "Act on power shortages" reads these causes, so turning this off also stops its repairs, relay questions and reactor hand-offs.</cwp.setting.shipfixes.starvedwhy.desc>
   <cwp.setting.shipfixes.brokenlink>Broken link at (%)</cwp.setting.shipfixes.brokenlink>
   <cwp.setting.shipfixes.suitdeadline>Suit stow deadline</cwp.setting.shipfixes.suitdeadline>
   <cwp.setting.shipfixes.suitdeadline.desc>Within this many minutes after things calm down every suit is stowed; past it the nearest locker with room is used. Off: the old retry ladder.</cwp.setting.shipfixes.suitdeadline.desc>
@@ -1216,7 +1216,7 @@
   <cwp.setting.boardfixes.dockhulls>Docking passages keep their own rooms</cwp.setting.boardfixes.dockhulls>
   <cwp.setting.boardfixes.dockhulls.desc>A docking passage's temporary rooms can share a number with another room; the hull chart keeps them apart so routes through the dock work. Off: rooms are told apart by their number only.</cwp.setting.boardfixes.dockhulls.desc>
   <cwp.setting.shipfixes.powerfeed>Act on power shortages</cwp.setting.shipfixes.powerfeed>
-  <cwp.setting.shipfixes.powerfeed.desc>When an important device has no power: a broken link gets a repair job, an open relay is asked about (never switched), reactor problems go to the reactor's owner, and batteries below their target are charged when the reactor has power to spare. Needs the power shortage diagnosis. Off: diagnosis only.</cwp.setting.shipfixes.powerfeed.desc>
+  <cwp.setting.shipfixes.powerfeed.desc>When an important device has no power: a broken link gets a repair job, an open relay is asked about (never switched), reactor problems go to the reactor's owner, and batteries below their target are charged when the reactor has power to spare. Needs the power shortage diagnosis: with that off only the battery charging works (a self-check line says so). Off: diagnosis only.</cwp.setting.shipfixes.powerfeed.desc>
   <cwp.setting.combatfixes.armedwindow>A calmed enemy craft stops blocking outside work</cwp.setting.combatfixes.armedwindow>
   <cwp.setting.combatfixes.armedwindow.desc>Once an enemy craft's incident is contained, its turrets alone no longer keep the stay-inside window shut; it shuts again at once when the craft re-engages, a turret is manned or it fires. Off: any working turret keeps it shut.</cwp.setting.combatfixes.armedwindow.desc>
   <cwp.setting.incidentfixes.covertenure>Cover keeps its holders</cwp.setting.incidentfixes.covertenure>
@@ -1229,14 +1229,14 @@
   <cwp.setting.combatfixes.gunnergrace.desc>Once chosen, the second gunner is not re-picked within a grace time unless downed or ordered. Off: it may change at every solve.</cwp.setting.combatfixes.gunnergrace.desc>
   <cwp.setting.combatfixes.stableline>No "stable" while a player is down</cwp.setting.combatfixes.stableline>
   <cwp.setting.combatfixes.stableline.desc>The sub alert does not say the ship is stable while a player is critical or down; it says the ship is holding and help is on the way. Off: the 2.22.7 line.</cwp.setting.combatfixes.stableline.desc>
-  <cwp.setting.combatfixes.armoryammo>Sortie escorts only top up ammo</cwp.setting.combatfixes.armoryammo>
-  <cwp.setting.combatfixes.armoryammo.desc>For a sortie the work board sent, the armory only tops up ammo and does not fetch a weapon. Off: the 2.22.7 armory run.</cwp.setting.combatfixes.armoryammo.desc>
+  <cwp.setting.combatfixes.armoryammo>Ammo top-up for the crew's own sortie</cwp.setting.combatfixes.armoryammo>
+  <cwp.setting.combatfixes.armoryammo.desc>The crew's own sortie (no player order) gets an ammo top-up for the gun it holds, never a weapon; the top-up runs once the escort is done. Off: no armory supply for it (2.22.7).</cwp.setting.combatfixes.armoryammo.desc>
   <cwp.setting.homefixes.keepwatch>Steady ship watch</cwp.setting.homefixes.keepwatch>
   <cwp.setting.homefixes.keepwatch.desc>The watch holder counts as present while aboard and within its leash, whatever it is doing; its watch objective is put back after vanilla clears it; no watch change while the ship is in combat or flooding. Off: the 2.22.7 watch.</cwp.setting.homefixes.keepwatch.desc>
   <cwp.setting.homefixes.stationpatient>Station patients get a medic or a reason</cwp.setting.homefixes.stationpatient>
   <cwp.setting.homefixes.stationpatient.desc>A player hurt at the station gets a medic at a bed (the ship's or the station's) or a stated reason within 30 seconds; the watch tether gives way for a player in serious condition. Off: the 2.22.7 station care.</cwp.setting.homefixes.stationpatient.desc>
   <cwp.setting.carefixes.opiateguard>Opiate contraindications</cwp.setting.carefixes.opiateguard>
-  <cwp.setting.carefixes.opiateguard.desc>No opiate for a patient in respiratory or cardiac arrest, with hypoxemia 30 or more, or with opiate overdose 10 or more; such opiates also leave the missing list and the craft targets. Off: blocked only at overdose 25.</cwp.setting.carefixes.opiateguard.desc>
+  <cwp.setting.carefixes.opiateguard.desc>With Neurotrauma: no opiate for a patient in respiratory or cardiac arrest, with hypoxemia 30 or more (20 for Deep Sea Warfare's enriched opiates), or with opiate overdose 10 or more; such opiates also leave the missing list and the craft targets. Surgery anaesthesia keeps the overdose-25 limit only. Without Neurotrauma nothing changes. Off: blocked only at overdose 25.</cwp.setting.carefixes.opiateguard.desc>
   <cwp.setting.carefixes.lifefirst>Life first when acute</cwp.setting.carefixes.lifefirst>
   <cwp.setting.carefixes.lifefirst.desc>Life-saving treatment comes first not only in arrest but whenever the vital signs are acute (bleeding control is still allowed); the report lists life signs before fractures. Off: only in arrest.</cwp.setting.carefixes.lifefirst.desc>
   <cwp.setting.carefixes.needlerenew>Renew chest needles early</cwp.setting.carefixes.needlerenew>

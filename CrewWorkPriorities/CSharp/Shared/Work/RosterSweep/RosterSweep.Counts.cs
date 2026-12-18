@@ -1,4 +1,4 @@
-// 2.22.8 K4 (SPEC-2.22.8 §3.6, §10.3 認領 b; NOTES-K4). The claim API counts its callers by source this round, and apart the
+// 2.22.8 K4 (SPEC-2.22.8 §3.6, §10.3 認領 b; ARCHITECTURE 2.22.8 seal). The claim API counts its callers by source this round, and apart the
 // claims made while that source's 2.22.8 board path was on (the path's own switch latched for the round and its board
 // deciding), which the self-check expects to be none: weldboard (errands 11 and 17: WeldReach.OnBoard), helpboard (19
 // Teamwork's non-medical kinds, 18 the sortie), survey (22: Investigation.OnBoard), doorboard (23: DoorIntents.BoardDecides),

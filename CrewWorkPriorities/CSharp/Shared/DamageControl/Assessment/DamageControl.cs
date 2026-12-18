@@ -56,7 +56,8 @@ namespace CrewWorkPriorities
         // Vanilla bots never touch a reactor the player used last; only this flag says so.
         private static readonly MethodInfo WasPlayerSetter = AccessTools.PropertySetter(typeof(Reactor), nameof(Reactor.LastUserWasPlayer));
         private static readonly Identifier FuelTag = "reactorfuel".ToIdentifier();
-        private const float RefuelSkill = 0.3f;
+        /// <summary>Vanilla bots at or below this degree of success never load a fuel rod (ReactorBase refuelLimit).</summary>
+        internal const float RefuelSkill = 0.3f;
 
         private static double lastTrigger = double.NegativeInfinity;
         private static double lastFlood = double.NegativeInfinity;

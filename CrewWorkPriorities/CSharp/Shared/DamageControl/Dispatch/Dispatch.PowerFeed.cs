@@ -6,7 +6,8 @@
 // - RelayOpen: the players are asked once per relay per 10 minutes (power.relay, Cooldowns.RelayAsk); never written (D-8.13);
 // - SourceDown: a reactor is the owner's PowerUp (ReactorFuel reads the cause); a fuel generator is handed to refuelling
 //   (power-2, G16: Refuel.PowerStarved, the Restock draw); empty batteries are the charge jobs' and the Battery row's;
-// - Overload: the reactor owner's Auto (ReactorFuel reads the cause); a broken junction on the way shows as BrokenLink;
+// - Overload: the reactor owner's Auto (ReactorFuel reads the cause) when the reactor is on manual and not a player's; else
+//   report only (review reactor-power-10); a broken junction on the way shows as BrokenLink;
 // - NoSource, Unknown: report only.
 // Then the pumps' reason lines (DamageControl.PumpLines). Hot path: no LINQ, no lambda, no new list (reused fields).
 using Barotrauma;
@@ -28,6 +29,8 @@ namespace CrewWorkPriorities
         private static readonly Func<Character, bool> EngineerFirst = IsEngineer;
         /// <summary>The round the feed's memory belongs to.</summary>
         private static double feedRoundOf = double.NaN;
+        /// <summary>2.22.8 review (governance-5): the "powerfeed on, starvedwhy off" line was said this round.</summary>
+        private static bool feedBlindSaid;
 
         /// <summary>Publishes the PowerFeed answers of this second (hot path: no LINQ, no allocation).</summary>
         internal static void PublishPowerFeed(double now)
@@ -37,8 +40,15 @@ namespace CrewWorkPriorities
                 feedRoundOf = WorldState.RoundStart;
                 feedSaid.Clear();
                 relayAsked.Clear();
+                feedBlindSaid = false;
             }
             if (!PowerFeed.On) { return; }
+            if (!Fixes.StarvedWhy.On && !feedBlindSaid)
+            {
+                // governance-5 (Art. 6.4, no silent fallback): the answers read the starved diagnosis, which starvedwhy turns off.
+                feedBlindSaid = true;
+                Log.Key(LogArea.Damage, "[CWP 電力] 自檢：缺電有人處理（powerfeed）開著，但缺電原因診斷（starvedwhy）關著 → 斷線不修、繼電器不問、電源停不交出去，只剩電池充電", Microsoft.Xna.Framework.Color.Orange);
+            }
             DamageControl.StarvedFacts(feedFacts);
             for (int i = 0; i < feedFacts.Count; i++)
             {
@@ -55,7 +65,7 @@ namespace CrewWorkPriorities
                         FeedSource(f, now);
                         break;
                     case StarvedCause.Overload:
-                        Answered(f, PowerFeed.Answer.Reactor, ReactorOwner.On ? "交給反應爐主人改回自動（自動會跟著負載）" : "只回報（反應爐主人關閉）");
+                        FeedOverload(f);
                         break;
                     case StarvedCause.NoSource:
                         Answered(f, PowerFeed.Answer.NoSource, "只回報（接不到電源，要接線）");
@@ -111,10 +121,29 @@ namespace CrewWorkPriorities
             }
             if (f.Source != null)
             {
-                Answered(f, PowerFeed.Answer.Reactor, ReactorOwner.On ? "交給反應爐主人上電" : "只回報（反應爐主人關閉）");
+                // Review reactor-power-10: the owner's reading drops a source down the player shut off (LastUserWasPlayer).
+                var reactor = f.Source.GetComponent<Barotrauma.Items.Components.Reactor>();
+                if (!ReactorOwner.On) { Answered(f, PowerFeed.Answer.Other, "只回報（反應爐主人關閉）"); }
+                else if (reactor != null && reactor.LastUserWasPlayer) { Answered(f, PowerFeed.Answer.Other, "只回報（玩家最後手動設定，不碰）"); }
+                else { Answered(f, PowerFeed.Answer.Reactor, "交給反應爐主人上電"); }
                 return;
             }
             Answered(f, PowerFeed.Answer.Other, "電池沒電 → 等充電工作（反應爐有餘量時）");
+        }
+
+        /// <summary>
+        /// Overload (2.22.8 review reactor-power-10): the owner's Auto takes it only for a reactor on manual, switched on, not
+        /// circuit-driven and not set by a player (ReactorRules.Wanted); otherwise it is reported only, counted under Other.
+        /// </summary>
+        private static void FeedOverload(in StarvedFact f)
+        {
+            var reactor = f.Source?.GetComponent<Barotrauma.Items.Components.Reactor>();
+            if (!ReactorOwner.On) { Answered(f, PowerFeed.Answer.Other, "只回報（反應爐主人關閉）"); }
+            else if (reactor == null) { Answered(f, PowerFeed.Answer.Other, "只回報（不是反應爐供電）"); }
+            else if (reactor.AutoTemp) { Answered(f, PowerFeed.Answer.Other, "只回報（反應爐已經是自動控制）"); }
+            else if (reactor.LastUserWasPlayer) { Answered(f, PowerFeed.Answer.Other, "只回報（玩家最後手動設定，不碰）"); }
+            else if (!reactor.PowerOn || reactor.CurrentlyControlledBySignals) { Answered(f, PowerFeed.Answer.Other, "只回報（反應爐關著或由電路控制）"); }
+            else { Answered(f, PowerFeed.Answer.Reactor, "交給反應爐主人改回自動（自動會跟著負載）"); }
         }
 
         /// <summary>The answer said once per load, cause and episode ([CWP 電力], Key) and counted.</summary>

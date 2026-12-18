@@ -45,7 +45,7 @@ namespace CrewWorkPriorities
             foreach (var door in Door.DoorList)
             {
                 if (door?.Item == null || !door.IsOpen || jobs.ContainsKey(door) || !DoorTouch.OpenedByCrewInIncident(door, out double at) || now - at < wait) { continue; }
-                if (door.IsBroken || door.IsJammed || door.IsStuck || door.BotsShouldKeepOpen || !ShipFacts.HomeDoor(door) || IsDocked(door) || !InUseBy(door, null)) { continue; }
+                if (door.IsBroken || door.IsJammed || door.IsStuck || door.BotsShouldKeepOpen || !ShipFacts.HomeDoor(door) || IsDocked(door) || !InUseBy(door, DoorIntents.HolderOf(door))) { continue; }
                 var plan = Plan(door, $"關門@{Label(door)}（事故中船員打開後沒關）", Layer.Rest, 0f, Settings.Priority, true);
                 DoorIntents.Want(door, new DoorIntent(DoorWant.Close, Layer.Rest, 0f, DoorWhy.Patrol, CrewOpened, now), plan);
             }
@@ -69,7 +69,9 @@ namespace CrewWorkPriorities
                         priority: () => priority),
                     Done = l => door.IsClosed,
                 },
-                Wanted = () => Settings.Enabled && Settings.Patrol && door.IsOpen && (crewOpened ? InUseBy(door, null) : ShouldClose(door, out _)),
+                // 2.22.8 review (fire-doors-1): the lease holder walking up to the door is not a reason to withdraw it.
+                Wanted = () => Settings.Enabled && Settings.Patrol && door.IsOpen &&
+                    (crewOpened ? InUseBy(door, DoorIntents.HolderOf(door)) : ShouldClose(door, out _, DoorIntents.HolderOf(door))),
                 Ended = (lease, end, why) => EndedClose(lease, door, crewOpened),
                 Group = PatrolGroup,
             };

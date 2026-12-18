@@ -215,7 +215,8 @@ namespace CrewWorkPriorities
             if (sutures < restricted.Limbs.Count) { return $"{ItemName(rules.Close)}只有 {sutures} 條／要 {restricted.Limbs.Count} 條"; }
             if (!NumbOk(MedicalKnowledge.Strongest(p, Analgesia), MedicalKnowledge.Strongest(p, Unconsciousness), StartAnalgesia) && Painkiller(m, p, carriedOnly: false) == null)
             {
-                return $"病人沒有止痛，也沒有能打的止痛藥（醫療 {m.GetSkillLevel("medical".ToIdentifier()):0}、鴉片類中毒 {MedicalKnowledge.Strongest(p, Overdose):0}／上限 {rules.OverdoseLimit:0}）";
+                string bar = FirstAidRules.AnaesthesiaBar(p.CharacterHealth);
+                return $"病人沒有止痛，也沒有能打的止痛藥（醫療 {m.GetSkillLevel("medical".ToIdentifier()):0}、鴉片類中毒 {MedicalKnowledge.Strongest(p, Overdose):0}／上限 {rules.OverdoseLimit:0}{(bar == null ? "" : $"；{bar}")}）";
             }
             return null;
         }
@@ -225,7 +226,7 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// A painkiller this medic may give the patient now: medical.xml's &lt;SurgeryRules painkillers&gt;, the least
-        /// overdose first, one the medic passes the check of for sure, not ruled out by an opiate overdose, and whose
+        /// overdose first, one the medic passes the check of for sure, not ruled out by an opiate overdose (FirstAidRules.AnaesthesiaBar), and whose
         /// dose keeps the overdose within &lt;SurgeryRules overdose&gt;. Carried (or reachable aboard).
         /// </summary>
         internal static Identifier? Painkiller(Character m, Character p, bool carriedOnly)
@@ -236,7 +237,8 @@ namespace CrewWorkPriorities
             var makers = MedicalKnowledge.ProducersOf(Analgesia);
             foreach (var (id, dose) in rules.Painkillers.OrderBy(x => x.Value))
             {
-                if (!DoseOk(overdose, dose, rules.OverdoseLimit) || FirstAidRules.OpiateBlocked(p.CharacterHealth, id)) { continue; }
+                // Review medical-1: anaesthesia keeps the 2.22.7 overdose rule only (opiateguard's hypoxemia bar would stop the cure).
+                if (!DoseOk(overdose, dose, rules.OverdoseLimit) || (FirstAidRules.IsOpiate(id) && FirstAidRules.AnaesthesiaBar(p.CharacterHealth) != null)) { continue; }
                 var maker = makers.FirstOrDefault(r => r.Item == id);
                 if (maker == null || !MedicalKnowledge.Sure(maker, m)) { continue; }
                 bool carried = m.Inventory?.FindItem(i => i.Prefab.Identifier == id && i.Condition > 0f, recursive: true) != null;

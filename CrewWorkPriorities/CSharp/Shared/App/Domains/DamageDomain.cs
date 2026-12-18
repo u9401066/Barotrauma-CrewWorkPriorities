@@ -48,13 +48,16 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 善後: 2.22.5 (K4, &lt;IncidentFixes recovery&gt;): a checklist per breach and fire (doors, survey, suits, extinguishers;
         /// welders, tanks and power reported), counted here as the lists still open; completed, overdue and the item most
-        /// often stuck are in the 收尾 round line (a note is a literal, CWP200). Partial: the power item only reports (2.22.8).
-        /// Off: 2.22.4's cell.
+        /// often stuck are in the 收尾 round line (a note is a literal, CWP200). 2.22.8: the power item acts through the
+        /// reactor's owner and PowerFeed's charge jobs; with reactorowner and powerfeed both off it only reports. Off: 2.22.4's cell.
         /// </summary>
         public override Stage Recover(RecoverContext c) =>
             Fixes.IncidentRecovery.On
-                ? Stage.Partial("破洞和火災各有收尾清單（門、巡查、潛水衣、滅火器；焊槍燃料、氧氣瓶、電力只報），這格算還開著的清單；完成、逾時和最常卡的在收尾回合行；電力只報不修（2.22.8）",
-                    OpenLists(IncidentKind.Breach) + OpenLists(IncidentKind.Fire))
+                ? (ReactorOwner.On || PowerFeed.On
+                    ? Stage.Partial("破洞和火災各有收尾清單（門、巡查、潛水衣、滅火器；焊槍燃料、氧氣瓶只報；電力由反應爐主人和電池充電處理），這格算還開著的清單；完成、逾時和最常卡的在收尾回合行",
+                        OpenLists(IncidentKind.Breach) + OpenLists(IncidentKind.Fire))
+                    : Stage.Partial("破洞和火災各有收尾清單（門、巡查、潛水衣、滅火器；焊槍燃料、氧氣瓶、電力只報），這格算還開著的清單；完成、逾時和最常卡的在收尾回合行；電力只報不修（reactorowner、powerfeed 關閉）",
+                        OpenLists(IncidentKind.Breach) + OpenLists(IncidentKind.Fire)))
                 : Stage.Partial("淹水時關的門沒人重開（戰備門會重開）；危機之後沒人巡船殼、沒人確認焊料回到目標量（2.22.3）", 0);
 
         /// <summary>2.22.5 (K4): recovery's live checklists (reused by the domains' counts).</summary>

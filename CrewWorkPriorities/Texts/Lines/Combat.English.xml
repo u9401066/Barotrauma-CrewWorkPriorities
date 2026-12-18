@@ -19,7 +19,6 @@
   <cwpline.combat.kill.bled>[name], wounded by [who], has bled out.</cwpline.combat.kill.bled>
   <cwpline.combat.kill.wounds>[name], wounded by [who], has died of the wounds.</cwpline.combat.kill.wounds>
   <cwpline.combat.kill.me>me</cwpline.combat.kill.me>
-  <cwpline.combat.escort.humans>[n] hostiles (nearest: [name])</cwpline.combat.escort.humans>
   <cwpline.combat.alert.holding>[player], [where] is holding. Hang on, [name] is on the way.</cwpline.combat.alert.holding>
   <cwpline.combat.alert.where.sub>the sub</cwpline.combat.alert.where.sub>
   <cwpline.combat.alert.where.station>the station</cwpline.combat.alert.where.station>

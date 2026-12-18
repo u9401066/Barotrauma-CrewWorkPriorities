@@ -3,11 +3,17 @@
 <infotexts language="Simplified Chinese" nowhitespace="true">
   <cwpline.fire.team.go>[room]着火了，我去灭火！</cwpline.fire.team.go>
   <cwpline.fire.team.more>我也去[room]帮忙灭火。</cwpline.fire.team.more>
-  <cwpline.fire.team.foam>[room]火太大，我丢泡沫手榴弹！</cwpline.fire.team.foam>
   <cwpline.fire.team.none>[room]的火没人能去：[reason]。</cwpline.fire.team.none>
+  <cwpline.fire.why.contain>打不赢，先关门围堵</cwpline.fire.why.contain>
+  <cwpline.fire.why.noext>没有能用的灭火器</cwpline.fire.why.noext>
+  <cwpline.fire.why.given>灭火器都分给别的火场了</cwpline.fire.why.given>
+  <cwpline.fire.why.danger>太危险：没人能安全灭这场火</cwpline.fire.why.danger>
+  <cwpline.fire.why.profile>没有人的工作表有灭火</cwpline.fire.why.profile>
+  <cwpline.fire.why.other>没人有空</cwpline.fire.why.other>
   <cwpline.door.close>我去把[door]关上。</cwpline.door.close>
   <cwpline.door.player>[door]是你刚开的，我先不关，要关再跟我说。</cwpline.door.player>
   <cwpline.reactor.owner>反应炉我来顾。</cwpline.reactor.owner>
   <cwpline.reactor.yield>反应炉先交给自动，我去处理[need]。</cwpline.reactor.yield>
+  <cwpline.reactor.yield.need>更急的事</cwpline.reactor.yield.need>
   <cwpline.reactor.auto>反应炉改回自动控制了。</cwpline.reactor.auto>
 </infotexts>

@@ -1,5 +1,5 @@
 // 2.22.8 (integrator, SPEC-2.22.8 §10.2; FIXPLAN-1218 §3.3): the round report's lines and [CWP RESULT] fields of the one-owner
-// damage work (NOTES-K1 §2 火場, NOTES-K2 §4 門, NOTES-K3 §3 反應爐 and 電力, NOTES-K4 §2 the welders, NOTES-K6 §8 給藥). The
+// damage work (TESTING 2.22.8 round lines: 火場, 門, 反應爐 and 電力, the welders, 給藥, 哨站 and 戰鬥協助). The
 // 損管 line's 焊料用完／船外焊／泡沫 part is Dispatch.RegressionLine's own (K4). Read only at the round's end: no per-tick cost.
 using System.Globalization;
 
@@ -16,17 +16,39 @@ namespace CrewWorkPriorities
             Audit.Report("反應爐", ReactorOwner.RoundLine);
             Audit.Report("電力", PowerFeed.RoundLine);
             Audit.Report("給藥", DoseRoundLine);
+            Audit.Report("哨站", StationRoundLine);
+            Audit.Report("戰鬥協助", CombatAssistRoundLine);
         }
 
         /// <summary>
-        /// The 給藥 line (NOTES-K6 §8): "給藥：記了 n 次，違規 w（…）；胸腔針警告 k；哨站受傷說明 s；留船值班接回 r" ("" when nothing was
-        /// logged or counted).
+        /// The 給藥 line (D-8.33): "給藥：記了 n 次，違規 w（…）；胸腔針警告 k" ("" when no dose was logged or flagged; review
+        /// experience-6: the station and watch counts have their own line).
         /// </summary>
         private static string DoseRoundLine()
         {
-            if (DoseLog.Logged + DoseLog.Wrong + DoseLog.Warnings + Surgery.StationReasons + SubWatch.Rebinds == 0) { return ""; }
+            if (DoseLog.Logged + DoseLog.Wrong + DoseLog.Warnings == 0) { return ""; }
             string wrong = DoseLog.Wrong > 0 ? $"（{DoseLog.WrongText()}）" : "";
-            return $"給藥：記了 {DoseLog.Logged} 次，違規 {DoseLog.Wrong}{wrong}；胸腔針警告 {DoseLog.Warnings}；哨站受傷說明 {Surgery.StationReasons}；留船值班接回 {SubWatch.Rebinds}";
+            return $"給藥：記了 {DoseLog.Logged} 次，違規 {DoseLog.Wrong}{wrong}；胸腔針警告 {DoseLog.Warnings}";
+        }
+
+        /// <summary>The 哨站 line (review experience-6): "哨站：受傷說明 s；留船值班接回 r" ("" when both are 0).</summary>
+        private static string StationRoundLine() =>
+            Surgery.StationReasons + SubWatch.Rebinds == 0 ? "" : $"哨站：受傷說明 {Surgery.StationReasons}；留船值班接回 {SubWatch.Rebinds}";
+
+        /// <summary>
+        /// The 戰鬥協助 line (FIXPLAN-1218 §3.2, reviews combat-6 and spec-5): the K5 counters, "" when all are 0. Gunnery's own
+        /// defence line keeps its second-gunner part; this one adds the shortest gap and the other switches' counts.
+        /// </summary>
+        private static string CombatAssistRoundLine()
+        {
+            int total = Gunnery.MatePicks + Boarding.TenureKept + Boarding.TenureReleased + Boarding.CoverChurn + AIObjectiveEscort.GapEntries +
+                AIObjectiveEscort.AmmoDrops + Armory.SortieTopUps + StayInside.SettledCloses + SubAlert.StableHeld;
+            if (total == 0) { return ""; }
+            string shortest = double.IsInfinity(Gunnery.MateShortest) ? "—" : Gunnery.MateShortest.ToString("0", CultureInfo.InvariantCulture);
+            return $"戰鬥協助：第二砲手換上 {Gunnery.MatePicks} 次（緩衝擋下 {Gunnery.MateHeld}、最短間隔 {shortest} 秒、太快 {Gunnery.MateTooSoon}）；" +
+                $"掩護任期擋下 {Boarding.TenureKept} 人次、提早交還 {Boarding.TenureReleased}、一分鐘內第三人接手 {Boarding.CoverChurn}；" +
+                $"護衛從破洞進房 {AIObjectiveEscort.GapEntries}；丟雜物換彈藥 {AIObjectiveEscort.AmmoDrops}；自行出艙補到彈藥 {Armory.SortieTopUps}；" +
+                $"敵船壓制後解除留艙 {StayInside.SettledCloses}；倒地改說有人過去 {SubAlert.StableHeld}";
         }
 
         /// <summary>

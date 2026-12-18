@@ -770,6 +770,42 @@ Read in the official source at v1.15.40.0, the decompiled 1.15.40.0 server and t
   still-running objective and notes a failure) runs before the kind's own end; a kind that wants to tell "pulled away"
   from "failed" reads the lease's end cause, not `Abandon`.
 
+## Fire, doors, the reactor and death order (2.22.8)
+
+- **A bot gives up a big fire far away by itself.** `AIObjectiveExtinguishFire.GetPriority` abandons, for a non-order bot,
+  a hull with an active enemy and a severe fire (> 0.75) that is out of damage range and not close or visible, unless the
+  room name holds reactor, engine or command (AIObjectiveExtinguishFire.cs :29–74). CWP's fire hand keeps the enemy rule
+  and drops the far-fire abandon: the board priced the walk. (V1; Ref R100, R105)
+- **"set_state" leaves no user on a door.** `Door.ReceiveSignal` sets `lastUser` for "toggle" (the sender) but not for
+  "set_state"; a toggle-type `Controller` sends its state every frame with no sender; `Item.SendSignal` keeps the
+  original `signal.source` along the wires; a motion sensor sends without a sender; `Item.TryInteract` calls each
+  component's `Pick`/`Select` with the presser, players included. So who really moved a door is found by walking the wires
+  back from the door within a second (Door.cs :368–394, :856–886; Controller.cs :343–353, :599–630, :725–748). (V5–V8;
+  Ref R108, R109)
+- **The reactor goes back to automatic when the AI user leaves.** `ReactorBase.Update` sets `AutoTemp = true` once the
+  last AI user deselects it; `CrewAIOperate` refuels only with a skill success above 0.3, loads a rod itself
+  (`NeedMoreFuel`), and hands off to a player's setting unless `Override` (ReactorBase.cs :168–180, :401–571). (V9, V10;
+  Ref R110)
+- **An operate objective's `Override` defaults to true, and an unsafe room gives 0 whatever it says.**
+  `AIObjectiveOperateItem.GetPriority` zeroes a reactor whose last user was a player (not an order), a running reactor's
+  autonomous power-up, and any target in the bot's `UnsafeHulls`, even with an `OverridePriority` (AIObjectiveOperateItem.cs
+  :34, :113, :123–192). A fire in the reactor room therefore stops every bot at the controls unless CWP lifts it for the
+  one owner. (V11; Ref R111, R127)
+- **A circuit-driven reactor is not "manual".** With `set_fissionrate`/`set_turbineoutput` signals in the last second
+  `CurrentlyControlledBySignals` is true and `Reactor.Update` pushes the targets toward the signal values every frame; an
+  `AutoTemp` turned on as well fights them (Reactor.cs :115, :162–185). (Ref R126)
+- **Batteries charge toward half.** `PowerContainer.CrewAIOperate` with option "charge" sets the recharge speed toward
+  `aiRechargeTargetRatio` 0.5; tuning it while running marks `HasBeenTuned` (PowerContainer.cs :88–139, :314–344). (V12;
+  Ref R112)
+- **A breach never opens fully.** `Structure.SetDamage` opens a broken section's gap to at most `LargeGapOpenness` 0.75,
+  while `AIObjectiveGoTo.SeekGaps` only takes a gap with `Open ≥ 1`: vanilla never swims through a breach (Structure.cs :63,
+  :1389; AIObjectiveGoTo.cs :876–885). (Ref R116, R117)
+- **`CurrentHull` lags at a gap.** `Ragdoll.FindHull` keeps the old hull while the character is within 150 px of a gap of
+  its sub, so a diver just outside a breach still "is" in the room (Ragdoll.cs :1180, :1240). (Ref R128)
+- **A death fires inside the damage call.** `CharacterHealth.ApplyDamage` → `KillIfOutOfVitality` → `Character.Kill`
+  raises `OnDeath` before `Character.DamageLimb` returns, so a `DamageLimb` postfix runs after the death: a kill shot is
+  recorded from the attack's prefix (Character.cs :5593–5706; CharacterHealth.cs :663, :1184–1191, :1231). (Ref R120)
+
 ## Server
 
 - **When no player is alive and nobody can respawn, the round ends after 120 seconds.** An empty server counts as well.

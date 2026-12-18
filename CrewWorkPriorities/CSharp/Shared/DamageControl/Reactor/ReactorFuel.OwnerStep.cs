@@ -41,6 +41,11 @@ namespace CrewWorkPriorities
                 return;
             }
             var r = Reading(watch, now);
+            if (r.BySignals && !r.AutoTemp && !r.LastUserWasPlayer && !seat.SignalSaid)
+            {
+                seat.SignalSaid = true;
+                CrewWorkPriorities.Log.Detail(LogArea.Damage, $"[CWP 反應爐] {Label(item)} 由船上電路訊號控制（手動）→ 主人不改自動、不去碰", Microsoft.Xna.Framework.Color.Gray);
+            }
             var wanted = ReactorRules.Wanted(r);
             if (wanted == seat.Mode) { seat.Since = now; }
             var mode = ReactorRules.Mode(r, new OwnerState(seat.Mode, seat.Since, now));
@@ -84,7 +89,7 @@ namespace CrewWorkPriorities
             return new ReactorReading(reactor.Temperature, reactor.FissionRate, reactor.TargetFissionRate, reactor.AutoTemp, reactor.LastUserWasPlayer,
                 reactor.AvailableFuel, swap && !seat.SwapDanger ? 1 : 0, need == DamageControl.ReactorNeed.Overheat,
                 need == DamageControl.ReactorNeed.NoPower || sourceDown, DamageControl.OverloadAt(item), swap && seat.SwapDanger, meltdown,
-                reactor.MaxPowerOutput - reactor.Load);
+                reactor.MaxPowerOutput - reactor.Load, reactor.PowerOn, reactor.CurrentlyControlledBySignals);
         }
 
         /// <summary>
@@ -95,10 +100,26 @@ namespace CrewWorkPriorities
         {
             if (mode == ReactorMode.Leave) { return "熔毀撤離：沒人去反應爐"; }
             if (mode != ReactorMode.Ward && mode != ReactorMode.Swap && PlayerHere(watch.Item)) { return "玩家在控制台"; }
+            // 2.22.8 review (reactor-power-6): an order to operate it wins; the owner does not sit idle holding the lease.
+            if (mode != ReactorMode.Ward && mode != ReactorMode.Swap && OrderedOnto(watch.Reactor)) { return "有人奉命操作反應爐（命令優先）"; }
             if (mode != ReactorMode.Ward) { return null; }
             var v = watch.View;
             if (!v.Needs || now - seat.AssessedAt > AssessFresh || jobs.ContainsKey(watch.Item)) { return "沒有要做的"; }
             return null;
+        }
+
+        /// <summary>A bot has a current order operating <paramref name="reactor"/> (no LINQ).</summary>
+        private static bool OrderedOnto(Reactor reactor)
+        {
+            foreach (var c in Character.CharacterList)
+            {
+                if (c == null || c.IsDead || !c.IsBot || c.AIController is not HumanAIController ai) { continue; }
+                foreach (var order in ai.ObjectiveManager.CurrentOrders)
+                {
+                    if (order.Objective is AIObjectiveOperateItem op && op.Component == reactor) { return true; }
+                }
+            }
+            return false;
         }
 
         /// <summary>

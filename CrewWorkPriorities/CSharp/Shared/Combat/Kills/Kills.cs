@@ -20,7 +20,7 @@ namespace CrewWorkPriorities
             Reset = Reset,
             Sections = new[] { new SettingsSection("Kills", Settings.Load) },
             // 2.22.2 M4: no patch on Character.Kill; every character's Character.OnDeath is subscribed (Kills.Deaths), which
-            // vanilla's Kill invokes once, after CauseOfDeath is set and before its talents and achievements (ds_all.cs 8691).
+            // vanilla's Kill invokes once, after CauseOfDeath is set and before its talents and achievements (Character.cs Kill :5593, OnDeath invoked :5706 @ v1.15.40.0, Ref R120).
         };
 
         /// <summary>&lt;Kills&gt;: who killed what from how far.</summary>
@@ -50,7 +50,7 @@ namespace CrewWorkPriorities
         /// <summary>
         /// 2.22.8 K5 (FIXPLAN-1218 8C-9): a death this long after the killer's last hit (s) came from the wound, not the hit:
         /// said as 「X 打傷的 Y 失血死了」 at the hit's distance (12-18: 「近身打死」 for a bleed-out minutes later, the shooter
-        /// having walked up to it). Vanilla's GetCauseOfDeath names any affliction death Affliction (ds_all.cs 107919, Ref R120), a
+        /// having walked up to it). Vanilla's GetCauseOfDeath names any affliction death Affliction (CharacterHealth.cs GetCauseOfDeath :1231, Ref R120), a
         /// gunshot kill too, so the time since the hit tells them apart. An approximation (A-8.x).
         /// </summary>
         private const double BledAfter = 5.0;
@@ -116,7 +116,11 @@ namespace CrewWorkPriorities
             double now = Timing.TotalTime;
             // 8C-9: the killer's own last hit gives the distance; long before the death, the wound killed it.
             string late = null;
-            if (InjuryLog.LastCrewHit(victim, out var by, out double hitAt, out float hitMetres) && by == killer)
+            double hitAt = now;
+            // Review combat-1: vanilla kills inside DamageLimb, before the hit is logged; a death inside the killer's own attack
+            // is by this hit (the previous hit's time and distance would call a kill shot a bleed-out).
+            if (InjuryLog.HitNow(victim, killer, out float nowMetres)) { distance = nowMetres; }
+            else if (InjuryLog.LastCrewHit(victim, out var by, out hitAt, out float hitMetres) && by == killer)
             {
                 distance = hitMetres;
                 if (cause?.Type == CauseOfDeathType.Affliction && now - hitAt > BledAfter) { late = BledOut(cause) ? "失血" : "傷重"; }
@@ -133,7 +137,7 @@ namespace CrewWorkPriorities
             streak.Boss |= Gunnery.IsBoss(victim);
         }
 
-        /// <summary>8C-9: the affliction that killed it is the blood loss or the bleeding (vanilla AfflictionPrefab.Bloodloss/Bleeding, ds_all.cs 106213-106219, Ref R120).</summary>
+        /// <summary>8C-9: the affliction that killed it is the blood loss or the bleeding (vanilla AfflictionPrefab.cs Bleeding :639, Bloodloss :642, Ref R120).</summary>
         private static bool BledOut(CauseOfDeath cause) =>
             cause.Affliction != null && (cause.Affliction == AfflictionPrefab.Bloodloss || cause.Affliction == AfflictionPrefab.Bleeding);
 

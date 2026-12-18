@@ -1,62 +1,50 @@
 # Active Context
 
-> 中文摘要：目前的焦點：2.22.8 的 C0 和六個工作包（K4、K1、K2、K3、K5、K6）已合併到 `dev-2.22` 並接好線（只做了離線檢查），下一步是整理（文件、變更紀錄、版本）和審查；2.22.7 已發布。
+> 中文摘要：目前的焦點：2.22.8 已做好、審查並整理好（版本、變更紀錄、文件；只做了離線檢查，從沒在遊戲裡跑過），下一步是發布檢查和作者的第一局；2.22.7 已發布。
 
 ## Current focus
 
-- **2.22.8 integration** (2026-12-19) on `dev-2.22`: C0 and the six packages K4, K1, K2, K3, K5, K6 merged and wired
-  (see progress). Next: the settle step (docs, CHANGELOG, version, NOTES-K*.md removed) and a review round. The NOTES
-  files stay in the tree until the settle commit: their CHANGELOG text, A-8.x notes and deviations feed it.
-  Open: K3's `MayOperate` zeroes every un-ordered reactor operate while the owner is on, also before an owner is granted
-  (NOTES-K3 said "no owner yet: allowed"; the code and self-check (a) agree on zero, kept: G18).
-
-0. **Hotfix 2.22.6.1** released (tag `v2.22.6.1`, from `dfe0b71`; FIXPLAN-1218 section 1) and merged forward
-   into `dev-2.22` (`merge(2.22.7): carry hotfix 2.22.6.1 forward`): its switches sit beside the 2.22.7 ones in the
-   `cwp_board legacy` line, and table prep's `KeepOnFail` trip now goes through `Executor.Trips`.
-1. **2.22.7 release** on `dev-2.22`: the stock ledger and D8 persistence, logistics jobs onto the board (wave 2) with
-   one executor, salvage of wrecks and ruins, Home & Harbor names out of the home code. The packages K2, K1, K4, K3 are
-   merged; the review round's findings are fixed or recorded in the settle commit `fix(2.22.7): review fixes, version
-   and docs`, and the second recheck's ten findings in `fix(2.22.7): recheck 2: ...` (G14). Static checks only; never
-   run in game.
-2. **Outside rescue on by default** (G15, after G12): `<CareFixes outsideretry="true">` from 2.22.7; the review's 3
-   issues were fixed in the settle and recheck rounds 2-5 found none.
-3. **12-18 items folded into 2.22.7** (G16, FIXPLAN-1218 section 2): F2 canisters and harbor, F1 storage, F3 chat
-   width, docked round-end origins and executor words, merged into `dev-2.22`; 12 new switches (default true, in the
-   legacy line). power-2 waits for 2.22.8. The fold-in review's 20 findings are fixed in `fix(2.22.7): fold-in review:
-   ...` (same switches, no new line): the "nowhere" memory asks the cabinets of its kind, main re-choice with hysteresis,
-   kept partial tanks no longer counted as spares, typed shelf slots, width-folded names, the 'nobody' mute pruned,
-   NoSurgeonFor's widened gate, version and docs (CITATION, changenote, TESTING, ROADMAP); merge subjects: G17.
+- **2.22.8 settled** (2026-12-19) on `dev-2.22`: C0, the six packages K4, K1, K2, K3, K5, K6, the wiring commit and
+  the review round (48 verified findings) are in; the settle commit `fix(2.22.8): review fixes, version and docs`
+  holds the review fixes, version 2.22.8, the CHANGELOG pair and the docs, and removes the NOTES-K*.md files (their
+  content now lives in ARCHITECTURE A-8.x, TESTING "Lines to look for in the first 2.22.8 rounds" and decisionLog
+  D-8.31 to D-8.41).
+  - The reactor owner zeroes other bots' un-ordered operate only while it claims the controls (D-8.31, supersedes the
+    G18 choice); a room unsafe only for its fire no longer stops it (D-8.39).
+  - Surgery anaesthesia is outside opiateguard's hypoxemia and arrest bars (D-8.38).
+  - Moved to 2.22.9: the sortie ammo top-up timing, live checks for four K5 switches, seal and reactor speech keys
+    (D-8.37), reason ids for free-text reasons, `ClaimBook` (D-8.17), the rod swap (D-8.32).
 
 ## Relevant files
 
-- `CHANGELOG.md` / `CHANGELOG.zh-TW.md`: the 2.22.7 section (switches, F3 lines, known issues, approximations A-7.x).
-- `ROADMAP.md` / `ROADMAP.zh-TW.md`: what moved from 2.22.7 to 2.22.8, 2.22.9 and 2.22.10.
-- `docs/design/2.22-DESIGN.zh-TW.md`: the 2.22.7 row and decisions D-7.1 to D-7.25, G12.
-- `docs/ARCHITECTURE.md`: "Logistics wave 2 (2.22.7)", the delegate table, A-7.1 to A-7.17.
-- `docs/TESTING.md`: the 2.22.7 RESULT fields and the lines to look for in the first 2.22.7 rounds.
-- `docs/REFERENCES.md`: R80-R99 (2.22.7).
-- `CrewWorkPriorities/CSharp/Shared/Logistics/Stock`, `Logistics/Salvage`, `Board/Execution`, `Board/Jobs`.
+- `CHANGELOG.md` / `CHANGELOG.zh-TW.md`: the 2.22.8 section (switches, F3 lines, known issues, approximations A-8.x,
+  review fixes).
+- `ROADMAP.md` / `ROADMAP.zh-TW.md`: 2.22.8 built and reviewed; "from 2.22.8" items under 2.22.9.
+- `docs/ARCHITECTURE.md`: "One owner per device (2.22.8)", the delegate table (DoorSide, QuietPosts), A-8.1 to A-8.14.
+- `docs/TESTING.md`: the 2.22.8 RESULT fields, round lines and check groups to look for.
+- `docs/REFERENCES.md`: R100-R128 (2.22.8).
+- `CrewWorkPriorities/CSharp/Shared/DamageControl/Fire`, `DamageControl/Doors`, `Navigation/Doorways`,
+  `DamageControl/Reactor`, `DamageControl/Assessment/PowerFeed*`, `Medical/Efficacy/DoseLog*`, `Combat/Boarding`.
 
 ## Open questions
 
 - [ ] Has a round of 2.22.2 or later been played with `damageboard` on? Its log decides whether P1/P2 go before 2.22.9.
-- [x] Recheck rounds 2-5 found no outside-rescue issue after the 2.22.7 fixes: `outsideretry="true"` by default (G15).
+- [ ] The first 2.22.8 rounds: `door_writers2` and `door_src_unknown` 0, no red `[CWP 給藥]` line, the 反應爐 line
+  names one owner per incident, the 戰鬥協助 line's shortest second-gunner gap at least 10 s.
 - [ ] The first 2.22.7 rounds: `exec_replaced` must be 0; the 物流, 執行器, 雜務 and 拾回 self-checks must stay silent.
-- [ ] The first 2.22.7 rounds after the 12-18 fixes: no repeated 「沒有地方收」 per kind, `[CWP 收納] 主櫃換了` only
-  a few times, `母港搬運(…)` / `手術台整備(…)` instead of `整理彈藥(…)`, chat 「！拿 鋼 ５」 understood on the server.
 - [ ] The Steam changenote must stay under the Workshop limit (the full `workshop/changenote.txt` is far over it);
   planned with the 2.22.10 docs refresh.
 
 ## Branches
 
-- `dev-2.22`: the 2.22 line; 2.22.7 is built there and released from `release-2.22.7`.
-- `main`: released versions only; tags `vX` from `v2.22.6`.
+- `dev-2.22`: the 2.22 line; 2.22.8 is built there.
+- `main`: released versions only; tags `vX` from `v2.22.6` (latest `v2.22.7`).
 
 ## Next action
 
-- 2.22.7 release gate: `sh .githooks/pre-commit --range v2.22.6..HEAD` on a clean tree (failed=0 and skipped=0), then
-  push, tag `v2.22.7`, GitHub Release, install when the game is closed. The owner plays and reports the round lines.
-- 2.22.8: FireTeam, DoorJob, the reactor's single owner, and the items moved from 2.22.7 (ROADMAP).
+- 2.22.8 release gate: `sh .githooks/pre-commit --range v2.22.7..HEAD` on a clean tree (failed=0 and skipped=0), then
+  push, tag `v2.22.8`, GitHub Release, install when the game is closed. The owner plays and reports the round lines.
+- 2.22.9: remove the old paths and the restore switches (D1), plus the items moved from 2.22.8 (ROADMAP).
 
 ## Context
 

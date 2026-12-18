@@ -73,7 +73,7 @@ namespace CrewWorkPriorities
             return air && MakeWayForAir(need, clutter);
         }
 
-        /// <summary>Escorts whose gun got its rounds by dropping clutter this round (8C-7; the live check and the round line read it).</summary>
+        /// <summary>Escorts whose gun got its rounds by dropping clutter this round (8C-7; the 戰鬥協助 round line reads it).</summary>
         internal static int AmmoDrops { get; private set; }
 
         /// <summary>

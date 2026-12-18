@@ -12,7 +12,8 @@ namespace CwpInspect
     /// <summary>
     /// CWP120 (2.22.8): the write points of the devices a ship domain declares itself the only writer of are only in that
     /// writer's files. A write point is a call of <c>.TrySetState(</c>, an assignment to <c>.AutoTemp</c>,
-    /// <c>.TargetFissionRate</c>, <c>.FissionRate</c>, <c>.TargetTurbineOutput</c>, <c>.PowerOn</c> or <c>.RechargeSpeed</c>,
+    /// <c>.TargetFissionRate</c>, <c>.FissionRate</c>, <c>.TargetTurbineOutput</c>, <c>.PowerOn</c>, <c>.RechargeSpeed</c> or
+    /// <c>.IsOn</c> (a relay's state: no CWP file may write it, 電力 (d)),
     /// or the <c>WasPlayerSetter.Invoke</c> of the reactor's player flag (syntax only, like CWP100: comments and strings
     /// are not code). Allowed: the table's files of the flag's writer, and Dev/. The rule also checks that each flag of the
     /// table is in the matching domain's <c>Writes</c> (the overrides in App/Domains), so the declaration and the code agree.
@@ -30,13 +31,16 @@ namespace CwpInspect
                 "DamageControl/Assessment/DamageControl.Reactor.cs" }),
             // Batteries: vanilla writes the recharge speed through its operate objective (PowerContainer.CrewAIOperate); CWP none.
             ("Batteries", "PowerDomain", Array.Empty<string>()),
+            // Relays (2.22.8 review, SPEC §10.3 電力 (d)): PowerFeed only asks about an open relay; CWP never writes one.
+            // No domain declares it (nobody may write), so the Writes check skips it.
+            ("Relays", null, Array.Empty<string>()),
         };
 
         /// <summary>The assigned members that are write points, and their writer's flag.</summary>
         private static readonly Dictionary<string, string> Members = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["AutoTemp"] = "Reactor", ["TargetFissionRate"] = "Reactor", ["FissionRate"] = "Reactor", ["TargetTurbineOutput"] = "Reactor",
-            ["PowerOn"] = "Reactor", ["RechargeSpeed"] = "Batteries",
+            ["PowerOn"] = "Reactor", ["RechargeSpeed"] = "Batteries", ["IsOn"] = "Relays",
         };
 
         /// <summary>Adds one problem per write point outside its writer's files and per flag missing from a domain's Writes; returns the write points looked at.</summary>
@@ -73,6 +77,7 @@ namespace CwpInspect
             }
             foreach (var (flag, domain, _) in Table)
             {
+                if (domain == null) { continue; }
                 if (!declared.TryGetValue(domain, out var writes)) { problems.Add($"CWP120: {domain} has no Writes override (it should declare ShipWrites.{flag})"); }
                 else if (!writes.Contains("ShipWrites." + flag, StringComparison.Ordinal)) { problems.Add($"CWP120: {domain}.Writes is \"{writes}\" without ShipWrites.{flag} (the single-writer table names it)"); }
             }

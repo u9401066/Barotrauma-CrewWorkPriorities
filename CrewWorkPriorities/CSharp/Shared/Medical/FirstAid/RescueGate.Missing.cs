@@ -132,9 +132,13 @@ namespace CrewWorkPriorities
             return parts.Count > 0 ? string.Join("；", parts) : null;
         }
 
-        /// <summary>8M-8 (&lt;CareFixes bloodfit&gt;): not a blood pack, or one that fits the patient (BloodTypes.Fit; unknown: O- only).</summary>
+        /// <summary>
+        /// 8M-8 (&lt;CareFixes bloodfit&gt;): not a blood pack, or one that fits the patient (BloodTypes.Fit; unknown: O- only).
+        /// Review medical-6: with &lt;Medical safeblood&gt; off the bots give any pack, so every pack counts.
+        /// </summary>
         private static bool FitsBlood(Identifier item, Character patient) =>
-            !Fixes.CareBloodFit.On || !MedicalKnowledge.HasBloodTypes || !MedicalKnowledge.IsBloodPackItem(item) || BloodTypes.Fit(item, patient) > 0f;
+            !Fixes.CareBloodFit.On || !MedicalKnowledge.Settings.SafeBlood || !MedicalKnowledge.HasBloodTypes || !MedicalKnowledge.IsBloodPackItem(item) ||
+            BloodTypes.Fit(item, patient) > 0f;
 
         /// <summary>The words of a remedy within reach that is not usable now: with bloodfit the threshold it waits for, else the finding's.</summary>
         private static string NotNowWords(Identifier item, MedicalKnowledge.Finding f, Character patient) =>

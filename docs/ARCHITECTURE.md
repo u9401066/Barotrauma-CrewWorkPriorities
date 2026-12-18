@@ -426,7 +426,7 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
   `Gain = S·q·(P(τ) − P(τ+H))` lives, minus the rescuer's risk `R`, the post left `O`, the stock used `C` and `κ·τ`.
   `P` is a linear success ramp against the offer's clock; "later" is measured from the fastest feasible bot of the
   offer, so a holder on site is never valued below a far bot. Every life weighs the same (player = bot). Every term is an
-  estimate and marked APPROX in the code (`// APPROX:`), A1–A62 and A-7.1–A-7.18:
+  estimate and marked APPROX in the code (`// APPROX:`), A1–A62, A-7.1–A-7.18 and A-8.1–A-8.14 (with A-8.K6a–e):
   - A1 the success ramp `P(τ)`: linear, with its margin;
   - A2 the default stakes of kinds whose publisher states none (`Stakes.Default`);
   - A3 the ship-loss shares (sink, crush) and the device lives (`DeviceLives*` by threat);
@@ -609,6 +609,42 @@ switch in `<BoardFixes>`, `<ActuatorFixes>`, `<IncidentFixes>`, `<RuntimeFixes>`
     (`Haul.SalvageAirLeave`/`SalvageAirTurn`, Ref R98);
     A-7.18 (recheck 2) partly used welding fuel tanks (above the recycle line, under half) count by their fuel, every
     50 % together one usable tank (`StockTargets.PartlyFull`).
+  - 2.22.8 (one owner per device and the 12-18 items; SPEC-2.22.8 §14, FIXPLAN-1218 §3.1–§3.3), numbered A-8.n:
+    A-8.1 fire stake = (people in the room + `FireNeighbourShare` × people in the rooms an open doorway joins) × p(harm
+    before out) + device lives in reach + `FireSpreadLives` × spread share × aboard; p(harm) = fight / (fight + clock),
+    spread share = P(spread before out) × reached rooms / home rooms with P = 1 − 0.85^((fight − doorway)/5) (Ref R104);
+    the offer is Life when someone who cannot leave unaided is in the room, or next door when the fire reaches the doorway
+    within its clock (D-8.26);
+    A-8.2 a fire hand stalls after 20 s without the fire's total width shrinking by 1;
+    A-8.3 hand shares 1, ½, ¼ for the first to third hand, at most 3 hands per room (`Weights.HandShare`);
+    A-8.4 a door's source: a press within 1 s upstream (≤ 6 hops, ≤ 32 items; `Hysteresis.DoorTouchTrace`) is that user,
+    a motion sensor or timer is automation, else unknown (the safe 45 s); the press ring keeps 32 presses, the same user's
+    repeated press of the same item only refreshes its time;
+    A-8.5 a door job stalls after 15 s on site (walking never stalls); with no measure of its own the measure is "the door
+    as wanted" (0/1);
+    A-8.6 a door intent tie closes; an intent lives 2.5 s unless stated again (the patrol states its every 2 s);
+    A-8.7 PowerFeed's stake = the people on the starved oxygen generator's air clock, or the pool's flood share for pumps;
+    A-8.8 reactor headroom = max output − current load; a battery is charged only when the headroom covers its recharge
+    draw;
+    A-8.9 a button is on a door's side when its hull is that side's hull or a neighbour on that side (one hop); a door with
+    buttons on neither side stays two-way;
+    A-8.10 "welders zeroed" = a Seal lease ended with the holder's welding tool fuel at 0 and the gap still open;
+    A-8.K6a the arrest Treat τ is capped by the bot's vanilla CPR revive chance normalised by `ReviveChanceMax`; the CPR
+    damage below `DamageSkillThreshold` is not priced (Ref R122);
+    A-8.K6b the surgeon named in the call is the nearest available caregiver who passes `SurgeonGate`; the roster's
+    tether and free test are not asked;
+    A-8.K6c the medication memo is skipped for 20 s after a dose CWP logged and while a surgery is on; a player's doses
+    are not logged, and items inside a container in the rescuer's pockets are not in the pocket stamp;
+    A-8.K6d a tourniquet 300 s and a chest needle 600 s without definitive care planned break check (7); a needle that was
+    in is worn when needlec < 15 for 60 s with tamponade ≥ 5 or pneumothorax ≥ 15 (a warning);
+    A-8.K6e "cared for at the station" = operated, a walk or bed job, a Treat lease, or a caregiver in the same room by a
+    bed; checked only while beds are in use;
+    A-8.11 (review) a cover holder can no longer cover when wounded (`Casualty.IsWounded`), off duty, or without a loaded
+    gun unless it is a caregiver extracting; its way is not walked again (`Boarding.CannotCover`);
+    A-8.12 (review) the stay-inside window treats a hostile craft as quiet when it is unarmed or settled; the window
+    closes only when every armed craft in range is quiet;
+    A-8.13 (review) a charge is "in a room" when its position is inside the hull's rect, not by `CurrentHull` (Ref R128);
+    A-8.14 (review) a crisis cut (`Resuscitation.CutFor`) is remembered 2 s per patient and rescuer for dose check (2).
 - **The risk cap** (`Risk.WithinCap`): Life and Ship work at most `min(20 %, ½ · savable lives)`, never under the 1 %
   property cap; property work and salvage 1 %; nothing for what is already lost. The actuator and `Boarding.Watch` abort
   when the risk on the way stays above 1.25 × the cap for 2 s; `FailMemory` then keeps the bot off the task for 30 s.
@@ -895,6 +931,65 @@ and the root `enabled`; `cwp_board legacy` turns the ShipFixes ones off and keep
 - **Home facts.** `HomeFacts` holds the Home & Harbor machine types and pest tag that its adapter declares
   (`Integrations/HomeAndHarbor`); the home code asks it and names nothing of the mod (R26 = 0).
 
+## One owner per device (2.22.8)
+
+The fire team, the doors, the reactor, the starved loads and the breaches each got one owner granted by the work board;
+the 2.22.7 paths stay behind their switches (`<BoardFixes fireboard doorboard reactorowner weldboard helpboard>`,
+`<ShipFixes powerfeed>`; `cwp_board legacy` turns all of them off). The 12-18 items (combat assistance, medication order,
+the station watch, dock hull keys) are switch-gated fixes in their own features.
+
+Who decides what a door does, and who may write it?
+
+```mermaid
+flowchart LR
+  P[Flood, fire, pressure, restore, patrol, rescue, battle] -->|DoorIntents.Want| A[DoorIntents: one winner per door]
+  A -->|one DoorJob offer| B[Work board]
+  B -->|grant| X[AIObjectiveDoor]
+  X -->|DoorGate.Press Job| G[DoorGate: the only writer]
+  BD[BattleDoors] -->|DoorGate.Set Battle| G
+  G --> D[Door]
+  D -->|SetState postfix| T[DoorTouch: the real source]
+  T -->|player touch 10 s / 45 s| G
+```
+
+- **FireTeam (`DamageControl/Fire`, D-8.1–D-8.3, D-8.26).** `FireFighting.Publish` offers up to 3 keys per burning home
+  room (capped by the working extinguishers), stake A-8.1 times the hand share A-8.3. `Appraise` asks FireSafety, the
+  fetch seconds and the walk; `AIObjectiveFireTeam` is vanilla's extinguish objective without the far-fire abandon (V1),
+  stalls by A-8.2, and marks an abandon for an enemy or a removed target so it is not recorded as "no extinguisher". Foam
+  is not a fire method (D-8.34): vanilla's foam grenade puts out no fire.
+- **DoorJob (`DamageControl/Doors`, `Navigation/Doorways`, D-8.4–D-8.7, D-8.28).** Every door rule states an intent;
+  `DoorIntents` picks one winner per door (Life over Ship over Rest, then lives, a tie closes) and offers one DoorJob;
+  `DoorGate` is the only door writer (CWP120) and refuses a Job press against the winner or a player's recent move;
+  `DoorTouch` traces who really moved a door (A-8.4) and marks an incident opening only for a traversal, never for a battle
+  or restore write. The patrol leaves its own closer out of "still wanted". `Doorways.OpenableFrom` (wired as
+  `HullChart.DoorSide`) makes the chart one-way where a closed door's buttons are only on one side.
+- **The reactor's single owner (`DamageControl/Reactor`, D-8.8–D-8.10, D-8.27, D-8.31, D-8.36, D-8.39).** One Fuel-kind
+  key per watched reactor; `ReactorRules.Wanted` picks Cool, PowerUp, Swap (before PowerUp when the reactor has no fuel
+  left), Auto (only for a running, manual, not circuit-driven reactor) or Ward, with a 10 s dwell. The owner runs
+  `AIObjectiveReactorOwner` (`Override = false`); a room unsafe only for its fire does not zero it when FireSafety lets a
+  hand run the controls. `ReactorOwner.MayOperate` zeroes another bot's autonomous operate only while the owner claims the
+  controls; a bot ordered onto the reactor makes the owner withdraw. Swap keeps the 2.20.7 rod job (D-8.32).
+- **PowerFeed (`DamageControl/Assessment/PowerFeed*`, `Dispatch.PowerFeed`, D-8.11–D-8.14, D-8.25, D-8.35).** Per starved
+  load (2.22.3's diagnosis, so it needs `starvedwhy`): a broken link gets a repair BoardJob `(Job, blocker, 41)`, an open
+  relay is only asked about, a stopped reactor goes to its owner and a stopped fuel generator to refuelling, an overload
+  to the owner only for a manual reactor; batteries under the ledger's target are charged within the reactor headroom
+  (A-8.8). The pumps' 0/s reason is reported (PumpWhy).
+- **Seal per gap (`DamageControl/Dispatch/Dispatch.Seal`, `Repairs/WeldReach.Board`, D-8.15, D-8.16).** Every open breach
+  is a Seal offer; the board picks the fastest method per bot (inside weld, outside weld, foam), a dry welder ends with
+  WeldDry (A-8.10). A trip the board takes back is not an outside-weld failure.
+- **Help jobs and claims (D-8.17, D-8.18).** Teamwork's take-over, hand-over, clear-path and battery asks and the escort
+  reinforcement sorties are board jobs under `helpboard`. ClaimBook stays for the legacy switches and P2 until D2 is met;
+  the 認領 group counts a claim where a board path is on.
+- **Single writer (CWP120, I7).** `ShipDomain.Writes` declares the devices a domain writes (Doors, Reactor, Batteries);
+  the inspect rule fails a write point outside the writer's files, and a relay's `IsOn` has no writer at all.
+- **Stock ledger at sea.** I6 reads `StockLedger.UncoveredAtSea`; Announce rows become quiet board dead letters through
+  `WorkBoard.QuietPosts` (keyed `restock:<stock>/-1`, area 庫存).
+- **Keep watch and dock hull keys (8S-1, 8S-3).** `SubWatch.Rebind` puts the keep-watch objective back in the frame
+  vanilla's `CreateAutonomousObjectives` cleared it (Ref R123); `HullChart.KeyOf`/`HullOfKey` give a docking passage's
+  freed-ID hulls keys of their own (Ref R124).
+- **Combat assistance and medication order (K5, K6).** Each item is a switch-gated change in its feature (see CHANGELOG
+  2.22.8); the counts are on the 戰鬥協助, 給藥 and 哨站 round lines, the checks in `cwp_board check` (TESTING 2.22.8).
+
 ## Calls from a lower to an upper layer
 
 Sometimes a lower layer needs something from a feature. It then declares a delegate with a safe default, and
@@ -926,6 +1021,9 @@ Sometimes a lower layer needs something from a feature. It then declares a deleg
 | `BoardJobs.Sources` (2.22.7 additions, `App/BoardKinds.Logistics.cs`) | the wave-2 publishers (Storage, FloorSweep, Tidy, Empties, Upkeep, Ownership, Fabrication, Lending, Refuel, Recharge, Extinguishers, TurretAmmo, AmmoStock, Sidearm, Armory, CombatGear, Husks), `StockLedger.Publish`, `WreckSalvage.Publish` | One try and one perf slot per source; the board never names a feature (2.22.7) |
 | `Executor.Trips.Forget`, `Executor.Trips.DamageActive` | `TaskSpawner.Forget`, `() => DamageControl.Active` | The trip table moved into Board (2.22.7 C0) and still tells the spawner a trip is gone and asks whether damage control runs |
 | `BoardJobs.LegacyClaim` | `RosterSweep.Claim` (held while the job's holder is the bot; the lapse cancels the run) | With `jobswave2` off, the legacy run of carry-back, upkeep, empties and fabricator clearing holds the 2.22.6 errand claim again (2.22.7 review) |
+| `HullChart.DoorSide` | `Doorways.OpenableFrom` | The chart is one-way where a closed door's buttons are only on one side (2.22.8, doorboard; D-8.41) |
+| `WorkBoard.QuietPosts` | `BoardKinds.StockQuietPosts` (`StockLedger.AnnounceLetters`) | The ledger's Announce rows as quiet dead letters `cwp_board why` finds (2.22.8 review deferral; D-8.41) |
+| `BoardJobs.Sources` (2.22.8 additions) | `Teamwork.HelpJobs` (with `Escort.PublishSorties`), `PowerFeed.Batteries` | The help jobs and battery charging are board jobs (2.22.8) |
 
 Add one only if moving the shared part down doesn't make sense. A fact usually belongs in `Crew`, and a decision in the
 feature that makes it. That's how `ShipFacts` was split off from `DamageControl`, and `MedicDuty` from `WorldState`.

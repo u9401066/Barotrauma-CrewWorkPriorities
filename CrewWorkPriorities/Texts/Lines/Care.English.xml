@@ -41,4 +41,9 @@
   <!-- 2.22.8 (8M-10, 8S-2): the surgeon named in the surgery call; a hurt player at the station told why nobody is with him. -->
   <cwpline.care.bed.surgeonwill>[player], you [reason]. Lie down on the bed in [room], [surgeon] will come and operate.</cwpline.care.bed.surgeonwill>
   <cwpline.care.station.reason>[player], you are hurt at the station: [why].</cwpline.care.station.reason>
+  <cwpline.care.bed.surgeonme>[player], you [reason]. Lie down on the bed in [room], I'll operate.</cwpline.care.bed.surgeonme>
+  <cwpline.care.bed.need>need an operation</cwpline.care.bed.need>
+  <cwpline.care.station.nobed>there is no free bed</cwpline.care.station.nobed>
+  <cwpline.care.station.busy>the medics are all on more urgent work</cwpline.care.station.busy>
+  <cwpline.care.station.other>the medics can't come yet</cwpline.care.station.other>
 </infotexts>

@@ -131,7 +131,14 @@ namespace CrewWorkPriorities
                 var craft = Gunnery.HostileCraftNear(range * 100f, out bool docked);
                 // 2.22.8 K5 (FIXPLAN-1218 8C-4, <CombatFixes armedwindow>): a craft whose incident is contained no longer holds
                 // the window by its working turrets alone (Settled); a manned turret or a launch holds it again at once.
-                if (craft != null && Armed(craft) && (settled = Fixes.CombatArmedWindow.On ? Settled(craft, now) : null) == null)
+                // Review combat-4: every hostile craft in range is looked at; the window shuts only when each armed one is settled.
+                if (craft != null && Fixes.CombatArmedWindow.On)
+                {
+                    var first = craft;
+                    craft = Gunnery.HostileCraftNear(range * 100f, out docked, Quiet);
+                    if (craft == null && Armed(first)) { settled = Settled(first, now); }
+                }
+                if (craft != null && Armed(craft) && settled == null)
                 {
                     sign = $"{CraftName(craft)} 有砲塔，{(docked ? "靠在船上" : $"在 {range:0} 公尺內")}";
                 }
@@ -213,6 +220,9 @@ namespace CrewWorkPriorities
             }
         }
 
+        /// <summary>Review combat-4: a craft that doesn't hold the window (no working turret, or settled) is skipped in the search (APPROX: A-8.12).</summary>
+        private static readonly Func<Submarine, bool> Quiet = sub => !Armed(sub) || Settled(sub, Timing.TotalTime) != null;
+
         /// <summary>The craft carries a turret that still works (looked up once per craft and round).</summary>
         private static bool Armed(Submarine craft)
         {
@@ -225,15 +235,15 @@ namespace CrewWorkPriorities
             return list.Any(i => !i.Removed && i.Condition > 0f);
         }
 
-        /// <summary>Windows the armedwindow rule shut at once because the craft had settled (the round's 不出艙 count; the live check reads it).</summary>
+        /// <summary>Windows the armedwindow rule shut at once because the craft had settled (the 戰鬥協助 round line reads it).</summary>
         internal static int SettledCloses { get; private set; }
 
         /// <summary>
         /// 2.22.8 K5 (FIXPLAN-1218 8C-4, &lt;CombatFixes armedwindow&gt;): the craft's EnemyVessel incident is Contained, Recovered
         /// or Closed (<see cref="BoardSortieMayGo"/>'s states; no run: not settled, the 2.22.7 rule), none of its turrets is
-        /// manned (an able hostile at a controller linked to it: Turret.User, which vanilla sets in CrewAIOperate, ds_all.cs
-        /// 254021, with that controller selected, as EnemyVessel.Operator reads it) and none launched within stayhold s
-        /// (Turret.LastFiredTime, Timing.TotalTimeUnpaused at the launch, ds_all.cs 253586 @ v1.15.40.0; Ref R119). The words for the
+        /// manned (an able hostile at a controller linked to it: Turret.User (Turret.cs :68), set in CrewAIOperate (ds cross-check
+        /// 254021), with that controller selected, as EnemyVessel.Operator reads it) and none launched within stayhold s
+        /// (Turret.cs LastFiredTime :228, set to Timing.TotalTimeUnpaused at the launch :949 @ v1.15.40.0; Ref R119). The words for the
         /// closing line; null: the craft still counts as firing.
         /// </summary>
         private static string Settled(Submarine craft, double now)

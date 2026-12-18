@@ -3,11 +3,17 @@
 <infotexts language="English" nowhitespace="false">
   <cwpline.fire.team.go>Fire in [room], I'm on it!</cwpline.fire.team.go>
   <cwpline.fire.team.more>I'll help put out the fire in [room].</cwpline.fire.team.more>
-  <cwpline.fire.team.foam>The fire in [room] is too big, throwing a foam grenade!</cwpline.fire.team.foam>
   <cwpline.fire.team.none>Nobody can get to the fire in [room]: [reason].</cwpline.fire.team.none>
+  <cwpline.fire.why.contain>it can't be won, we're closing the doors around it</cwpline.fire.why.contain>
+  <cwpline.fire.why.noext>no working extinguisher</cwpline.fire.why.noext>
+  <cwpline.fire.why.given>every extinguisher is at another fire</cwpline.fire.why.given>
+  <cwpline.fire.why.danger>too dangerous, nobody can fight it safely</cwpline.fire.why.danger>
+  <cwpline.fire.why.profile>nobody has fire-fighting in their job list</cwpline.fire.why.profile>
+  <cwpline.fire.why.other>nobody is free for it</cwpline.fire.why.other>
   <cwpline.door.close>I'll shut [door].</cwpline.door.close>
   <cwpline.door.player>You just opened [door], so I'll leave it. Tell me if you want it shut.</cwpline.door.player>
   <cwpline.reactor.owner>I'll look after the reactor.</cwpline.reactor.owner>
   <cwpline.reactor.yield>Leaving the reactor on auto, I'm going to deal with [need].</cwpline.reactor.yield>
+  <cwpline.reactor.yield.need>more urgent work</cwpline.reactor.yield.need>
   <cwpline.reactor.auto>I've put the reactor back on automatic.</cwpline.reactor.auto>
 </infotexts>

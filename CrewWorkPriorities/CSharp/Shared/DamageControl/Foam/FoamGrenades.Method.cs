@@ -1,8 +1,9 @@
 // contract 2.22.8 C0 (SPEC-2.22.8 §3.1 F3, §3.9 W1, §4.3); body K1. The foam grenade as a second method of another offer:
 // the Seal appraisal (K4) asks whether this bot can foam the gap and how long it takes (fetch, walk, arm) and keeps the faster
-// method; SealAct is the Seal lease's actuation for that method. The 2.20.1 errand (errand 11, FoamGrenades.Update) runs only
+// method; the Seal lease's foam executor is WeldReach.MakeFoam, whose runs register here (BoardRunStarted/Stopped). K1's own
+// SealAct and the always-false fire overload were removed in the 2.22.8 review (governance-8, Art. 14). The 2.20.1 errand (errand 11, FoamGrenades.Update) runs only
 // while the Seal duty isn't on the board with <BoardFixes weldboard> (read at round start).
-// Fire: no method. Vanilla's foam grenade (Content/Items/Jobgear/Mechanic/mechanic_talent_items.xml :280-326, fixfoamgrenade)
+// Fire: no method (foam is not a fire method, D-8.34). Vanilla's foam grenade (Content/Items/Jobgear/Mechanic/mechanic_talent_items.xml :280-326, fixfoamgrenade)
 // is a Throwable whose OnBroken effects are two Explosions (force 0.5; structuredamage -200: it repairs walls) and fixfoam
 // particles (Particles/ParticlePrefabs.xml :4902, no extinguishing); a FireSource is put out only by a RepairTool's
 // ExtinguishAmount (RepairTool.Use, ds_all.cs 243615 @ v1.15.40.0) and by water (Hull.HullWaterExtinguish, ds 143231/143443;
@@ -74,45 +75,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// The bot could smother the fire in <paramref name="hull"/> with a foam grenade: never. Vanilla's foam grenade puts out
-        /// no fire (this file's header: its OnBroken effects repair walls, only a RepairTool's ExtinguishAmount and water put a
-        /// FireSource out), so the FireTeam appraisal has one method, the extinguisher.
-        /// </summary>
-        internal static bool Method(Character bot, Hull hull, out float seconds)
-        {
-            seconds = float.PositiveInfinity;
-            return false;
-        }
-
-        /// <summary>
-        /// The Seal lease's foam actuation (K4 calls it when <see cref="Method(Character, Gap, out float)"/> was the faster):
-        /// AIObjectiveFoamGrenade for this one breach, labelled with the leak order; done once armed (the foam then seals it);
-        /// the drop is remembered as the errand's (the cooldown near it, the request answered).
-        /// </summary>
-        internal static Actuation SealAct(Gap breach)
-        {
-            if (breach == null || breach.Removed) { return null; }
-            return new Actuation
-            {
-                Label = FixLeaksId,
-                Make = (l, m) =>
-                {
-                    var run = new AIObjectiveFoamGrenade(l.Bot, breach, m) { Single = true };
-                    boardRuns[l.Bot] = run;
-                    return run;
-                },
-                Measure = l => -breach.Open * 100f,
-                Done = l => breach.Removed || !ShipFacts.IsLeak(breach),
-                Abort = l => DamageControl.Level < 2 ? "危機過了，不丟泡沫" : null,
-                OnStop = (l, o) => BoardRunStopped(l?.Bot, o as AIObjectiveFoamGrenade),
-            };
-        }
-
-        /// <summary>The leak order's id (the crew-list label of a foam seal).</summary>
-        private static readonly Identifier FixLeaksId = "fixleaks".ToIdentifier();
-
-        /// <summary>
-        /// 2.22.8 (integrator, NOTES-K4 §6): a Seal lease's foam run made by WeldReach.MakeFoam is one of the board's runs (one
+        /// 2.22.8 (integrator, ARCHITECTURE 2.22.8 seal): a Seal lease's foam run made by WeldReach.MakeFoam is one of the board's runs (one
         /// grenade on its way at a time, <see cref="OtherRun"/>).
         /// </summary>
         internal static void BoardRunStarted(Character bot, AIObjectiveFoamGrenade run)

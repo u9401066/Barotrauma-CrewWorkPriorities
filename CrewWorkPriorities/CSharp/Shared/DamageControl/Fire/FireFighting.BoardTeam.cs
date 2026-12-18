@@ -213,7 +213,7 @@ namespace CrewWorkPriorities
             var speaker = Speaker(hull);
             if (speaker == null) { return; }
             var stake = readings.TryGetValue(hull, out var r) && r.Trapped ? Speech.LifeWarning : default;
-            Speech.Say(speaker, Talk.Help, Topic.Damage, Lines.Get("fire.team.none", "[room]的火沒人能去：[reason]。", ("room", room), ("reason", why)),
+            Speech.Say(speaker, Talk.Help, Topic.Damage, Lines.Get("fire.team.none", "[room]的火沒人能去：[reason]。", ("room", room), ("reason", SpokenWhy(why))),
                 "cwpfireteam.none", IncidentBook.SpeechKey(IncidentKind.Fire, hull.ID), stake, 60f);
         }
 

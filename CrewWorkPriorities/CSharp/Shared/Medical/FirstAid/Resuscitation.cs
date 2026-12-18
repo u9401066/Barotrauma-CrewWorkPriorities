@@ -81,6 +81,7 @@ namespace CrewWorkPriorities
             ResetWatch();
             ResetMission();
             ResetRunner();
+            lifeCuts.Clear();
             Patients.ResetBoard();
             MedicDuty.Reset();
         }

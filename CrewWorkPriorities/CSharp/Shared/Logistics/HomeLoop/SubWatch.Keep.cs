@@ -4,7 +4,7 @@
 // Characters/AI/Objectives/AIObjectiveManager.cs:148-169, Objectives.Clear() at :167; ds 87294-87306; Ref R123, idea only), so the
 // watch's objective went and the lease's presence (the objective alive) failed. Now, with keepwatch: the holder is present
 // while aboard the main sub and within its leash whatever it does; its objective is put back the same second (and by
-// PriorityRules' postfix, NOTES-K6); while the ship is in combat, flooding or abandoning, and for a minute after a grant, no
+// PriorityRules' postfix, ARCHITECTURE 2.22.8 keep watch); while the ship is in combat, flooding or abandoning, and for a minute after a grant, no
 // other bot outbids the holder; a holder whose lease is parked for a moment (absent, a reflex) still takes no station work.
 // With stationpatient: while a player of ours is hurt (serious or worse) in our station, the watch's leash widens to his room,
 // so the watch may go to him if the board picks it (HomeScope.KeepYielding lets the station gate through for that rescue).
@@ -26,6 +26,8 @@ namespace CrewWorkPriorities
         private static Character yieldFor;
         /// <summary>The last grant times (for the self-check: two changes within a minute while the ship is busy).</summary>
         private static double lastGrantAt = double.NegativeInfinity, prevGrantAt = double.NegativeInfinity;
+        /// <summary>The bot of the last grant (review medical-7: the self-check asks whether it could still hold the watch).</summary>
+        private static Character lastHolder;
         /// <summary>The lease the "parked as absent" line was said for (once per lease).</summary>
         private static BoardLease absentSaid;
 
@@ -53,7 +55,7 @@ namespace CrewWorkPriorities
         /// <summary>
         /// keepwatch: the holder's watch objective is gone from its list (vanilla's CreateAutonomousObjectives cleared it) while
         /// its lease lives: a new one for the same post, bound to the lease. From <see cref="KeepTick"/> each second and from
-        /// PriorityRules' CreateAutonomousObjectives postfix (NOTES-K6), so the gap is a frame at most.
+        /// PriorityRules' CreateAutonomousObjectives postfix (ARCHITECTURE 2.22.8 keep watch), so the gap is a frame at most.
         /// </summary>
         internal static void Rebind(AIObjectiveManager manager, Character bot)
         {
@@ -84,12 +86,20 @@ namespace CrewWorkPriorities
             ShipMode.Live ? ShipMode.Mode is ShipModeState.Combat or ShipModeState.Flooding or ShipModeState.Abandon
                 : WorldState.Holds(Cond.Combat) || WorldState.Holds(Cond.Boarded) || DamageControl.Level >= 2;
 
-        /// <summary>A grant (from Granted): kept for the self-check line.</summary>
-        private static void NoteGrant(double now)
+        /// <summary>
+        /// A grant (from Granted): kept for the self-check line. Review medical-7: a change is only a fault when the previous
+        /// holder could still hold the watch (alive, not down, not removed, no player's order: HoldsAgainst's own exceptions);
+        /// a keeper killed or downed and replaced is the rule working.
+        /// </summary>
+        private static void NoteGrant(Character bot, double now)
         {
             prevGrantAt = lastGrantAt;
             lastGrantAt = now;
-            if (Fixes.HomeKeepWatch.On && now - prevGrantAt < KeepTenure && ShipBusy())
+            var previous = lastHolder;
+            lastHolder = bot;
+            bool couldHold = previous != null && previous != bot && !previous.IsDead && !previous.Removed && !previous.IsIncapacitated &&
+                (previous.AIController as HumanAIController)?.ObjectiveManager?.CurrentOrder == null;
+            if (Fixes.HomeKeepWatch.On && couldHold && now - prevGrantAt < KeepTenure && ShipBusy())
             {
                 Log.Problem(LogArea.Home, $"[CWP 母港] 自檢：船在戰鬥或進水，留船值班 {now - prevGrantAt:0} 秒內換了人", Color.Orange);
             }
@@ -164,6 +174,7 @@ namespace CrewWorkPriorities
             yieldFor = null;
             absentSaid = null;
             lastGrantAt = prevGrantAt = double.NegativeInfinity;
+            lastHolder = null;
             Rebinds = 0;
         }
     }

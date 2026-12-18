@@ -201,10 +201,11 @@ namespace CrewWorkPriorities
             Escort.Log(character, $"護衛：{(shared ? "一起打" : "迎擊")} {enemy.DisplayName}（{where}{(attacking ? "，正在攻擊我們" : "")}）");
             if (shared) { return; }
             int same = Character.CharacterList.Count(c => c.Enabled && HomeScope.HostileHere(c) && !c.IsIncapacitated && c.SpeciesName == enemy.SpeciesName && WithinLeash(c));
-            // 2.22.8 K5 (FIXPLAN-1218 8C-10): people share the species "human" but not the name: 「Tisha Graves ×7」 counted seven
+            // 2.22.8 K5 (FIXPLAN-1218 8C-10): people share the species "human" but not the name: 「Bot1 ×7」 counted seven
             // boarders under the nearest one's name. They are counted as enemies, the nearest named. No switch (wording only).
+            // 2.22.8 review (experience-3): the fragment is zh-TW like the older host sentence it goes into (one language per line).
             string what = same <= 1 ? enemy.DisplayName
-                : enemy.IsHuman ? Lines.Get("combat.escort.humans", "[n] 名敵人（最近的是[name]）", ("n", same.ToString()), ("name", enemy.DisplayName))
+                : enemy.IsHuman ? $"{same} 名敵人（最近的是{enemy.DisplayName}）"
                 : $"{enemy.DisplayName} ×{same}";
             bool split = team.Any(e => e != this && Fighting(e) is Character other && other.SpeciesName != enemy.SpeciesName);
             Speech.Say(character, Talk.Alert, Topic.Escort,

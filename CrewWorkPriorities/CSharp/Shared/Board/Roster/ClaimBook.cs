@@ -10,6 +10,8 @@ namespace CrewWorkPriorities
     /// it), keeps which lease each bot holds, releases the ones the owner dropped, and tells the owner when the board ended
     /// one (no presence, unfit…) so it drops the bot too. A refusal keeps the owner's 2.20.7 choice and is journalled.
     /// The owner calls it inside WorkBoard.Guard for its kind; with the kind off it calls <see cref="ReleaseAll"/>.
+    /// 2.22.8 (D-8.17): kept only for the legacy switches (fireboard, doorboard, damageboard off) and P2 until D2 is met;
+    /// the settle removed the helpers no caller used (Kind); the whole book goes in 2.22.9.
     /// </summary>
     internal sealed class ClaimBook
     {
@@ -39,9 +41,6 @@ namespace CrewWorkPriorities
             this.kind = kind;
             this.dropped = dropped;
         }
-
-        /// <summary>The kind of the claims.</summary>
-        public WorkKind Kind => kind;
 
         /// <summary>
         /// 2.21.1 (4b, teamleased): true while the owner drops a bot whose request was refused (and journals that itself);

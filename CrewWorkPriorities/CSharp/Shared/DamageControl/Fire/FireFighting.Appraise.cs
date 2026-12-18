@@ -1,7 +1,7 @@
 // 2.22.8 (K1, SPEC-2.22.8 §3.1): the FireTeam offer's cell for one bot (FireSafety's verdicts, the extinguisher carried or
 // fetched, the walk and the route's risk) and the grant's actuation (AIObjectiveFireTeam: Measure = minus the fire's width,
 // StallAfter 20 s, Abort on FireSafety's escape or a lost verdict). Foam is no method of a fire offer: vanilla's foam grenade
-// puts out no fire (FoamGrenades.Method(bot, hull) says why), so the appraisal never compares it.
+// puts out no fire (FoamGrenades.Method.cs's header says why), so the appraisal never compares it.
 // Ref R106: FakeFishGames/Barotrauma v1.15.40.0 (0d8280eb) Characters/AI/Objectives/AIObjectiveGetItem.cs :482 (searches
 // the bot's sub and the connected ones), :499 (stealing), :506 (DontTakeItems containers), :765 (CheckItem) - idea only (the
 // fetch seconds of Extinguishers.FetchSeconds); AIObjectiveExtinguishFire.cs :81-104 (Act fetches an extinguisher first; its
@@ -252,10 +252,13 @@ namespace CrewWorkPriorities
             return FireSafety.Fightable(l.Bot, h, out string why) ? null : why ?? "火場不安全";
         };
 
-        /// <summary>OnStop: an objective vanilla gave up without a working extinguisher in hand is remembered (Cooldowns.NoExtinguisher).</summary>
+        /// <summary>OnStop: an objective given up on the extinguisher fetch (no working extinguisher in hand, not for an enemy, a removed room or being outside) is remembered (Cooldowns.NoExtinguisher).</summary>
         private static readonly Action<BoardLease, AIObjective> StopFire = (l, o) =>
         {
             if (l?.Bot == null || o is not AIObjectiveFireTeam team || !team.Abandon || CarriesWorking(l.Bot)) { return; }
+            // 2.22.8 review (fire-doors-4): an enemy in the room, the room gone, or the bot outside a hull (vanilla Act's own
+            // abandon) is not a missing extinguisher; the lease key's default failure memory applies instead.
+            if (team.AbandonedForOther || l.Bot.CurrentHull == null) { return; }
             noGearEnds++;
             FailMemory.Note(l.Bot, NoGearKey, EndCause.NoExtinguisher, Timing.TotalTime, "拿不到滅火器");
         };

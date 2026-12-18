@@ -39,6 +39,8 @@ namespace CrewWorkPriorities
         /// <summary>Since when someone of the crew has been in arrest (NaN: nobody), and whether (8) spoke for this arrest.</summary>
         private static double arrestSince = double.NaN;
         private static bool arrestSaid;
+        /// <summary>Patients a chest needle was in while their tamponade or pneumothorax was there (review medical-5).</summary>
+        private static readonly HashSet<Character> hadNeedle = new HashSet<Character>();
 
         /// <summary>Worn-needle warnings this round (not violations).</summary>
         internal static int Warnings { get; private set; }
@@ -48,6 +50,7 @@ namespace CrewWorkPriorities
             nextWatch = 0.0;
             since.Clear();
             said.Clear();
+            hadNeedle.Clear();
             arrestSince = double.NaN;
             arrestSaid = false;
             Warnings = 0;
@@ -81,7 +84,10 @@ namespace CrewWorkPriorities
                 float needle = MedicalKnowledge.StrengthAt(health, NeedleC, null);
                 Temporary(c, NeedleC, NeedleItem, needle > 0f, NeedleFor, planned, now, "胸針");
                 bool chest = MedicalKnowledge.StrengthAt(health, Tamponade, null) >= 5f || MedicalKnowledge.StrengthAt(health, Pneumothorax, null) >= NeedleLow;
-                WornNeedle(c, chest && needle < NeedleLow, needle, now);
+                // Review medical-5: only a needle that was in wears off; a patient who never had one isn't warned about it.
+                if (needle > 0f && chest) { hadNeedle.Add(c); }
+                else if (!chest) { hadNeedle.Remove(c); }
+                WornNeedle(c, chest && hadNeedle.Contains(c) && needle < NeedleLow, needle, now);
             }
         }
 
@@ -131,12 +137,13 @@ namespace CrewWorkPriorities
             since.Remove((c, Tourniqueted));
             since.Remove((c, NeedleC));
             since.Remove((c, Tamponade));
+            hadNeedle.Remove(c);
         }
 
         /// <summary>
-        /// (8) With arrestfirst: someone of the crew aboard is in arrest, and after <see cref="ArrestGrace"/> s the best medic
-        /// (Resuscitation.TopMedic) holds work below Life and Ship (a gun, a watch, a craft, a chore) without a player's order.
-        /// Once per arrest.
+        /// (8) With arrestfirst: someone of the crew aboard needs CPR (Resuscitation.NeedsCpr), nobody holds their Treat lease or
+        /// does CPR on them, and after <see cref="ArrestGrace"/> s the best medic where they are (Resuscitation.TopMedic) holds
+        /// work below Life and Ship (a gun, a watch, a craft, a chore) without a player's order. Once per arrest.
         /// </summary>
         private static void WatchArrest(double now)
         {
@@ -148,13 +155,12 @@ namespace CrewWorkPriorities
             }
             if (double.IsNaN(arrestSince)) { arrestSince = now; }
             if (arrestSaid || now - arrestSince < ArrestGrace) { return; }
-            Character patient = null;
-            foreach (var c in Character.CharacterList)
-            {
-                if (Patients.IsCrew(c) && c.IsHuman && Resuscitation.InArrest(c)) { patient = c; break; }
-            }
+            // Review medical-3/4: the patient needs CPR and is aboard; the top medic is one where the patient is; not when the
+            // board already sent someone (the patient's Treat lease is held) or someone is doing CPR on them now.
+            var patient = Resuscitation.CrewNeedingCpr();
+            if (patient == null || Leases.Holder(Patients.TreatKey(patient)) is BoardLease { Live: true } || PlayerWatch.Treating(patient) != null) { return; }
             var medic = Resuscitation.TopMedic(patient);
-            if (patient == null || medic?.AIController is not HumanAIController ai || ai.ObjectiveManager.CurrentOrder != null) { return; }
+            if (medic?.AIController is not HumanAIController ai || ai.ObjectiveManager.CurrentOrder != null) { return; }
             var lease = Leases.Of(medic);
             if (lease == null || lease.Class == WorkClass.Life || lease.Class == WorkClass.Ship) { return; }
             arrestSaid = true;

@@ -28,8 +28,8 @@ namespace CrewWorkPriorities
         /// <summary>&lt;BoardFixes helpboard&gt; as read at the round's first look (null: not read yet; Reset forgets it).</summary>
         private static bool? helpSwitch;
 
-        /// <summary>&lt;BoardFixes helpboard&gt;, latched for the round (a Restore switch applied at the next round).</summary>
-        internal static bool HelpSwitch => helpSwitch ??= Fixes.HelpBoard.On;
+        /// <summary>&lt;BoardFixes helpboard&gt;, latched for the round (a Restore switch applied at the next round); a legacy round turns it off at once.</summary>
+        internal static bool HelpSwitch => (helpSwitch ??= Fixes.HelpBoard.On) && !Fixes.LegacyRound;
 
         /// <summary>Teamwork's non-medical errands go through the board: helpboard on for this round and the board's jobs on.</summary>
         internal static bool HelpOnBoard => HelpSwitch && BoardJobs.On;

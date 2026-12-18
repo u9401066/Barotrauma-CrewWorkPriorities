@@ -1,3 +1,5 @@
+// Derived from Barotrauma Barotrauma/BarotraumaShared/SharedSource/Characters/Animation/HumanoidAnimController.cs (v1.15.40.0, 0d8280eb13), modified for CWP. Barotrauma © FakeFish / Undertow Games, see EULA.txt (Ref R5).
+// (CprChance transcribes DoCPR's revive-chance expression, Ref R122. Under the EULA's terms, outside the MIT grant of LICENSE.)
 // 2.22.8 K6 (FIXPLAN-1218 §3.3 8M-13, <CareFixes arrestfirst>): the rule written down for the 12-18 open question. During a
 // crew or player arrest in combat the best medic stayed on a chaingun and the CPR went to a bot of medical skill 0.7. The rule:
 // an arrest of anyone (player or bot, every life equal) outranks the best medic's gun post. The board already ranks Life above
@@ -34,35 +36,45 @@ namespace CrewWorkPriorities
             return Math.Clamp(chance / s.ReviveChanceMax, 0f, 1f);
         }
 
-        /// <summary>Someone of our crew (a player or a bot) is in cardiac or respiratory arrest now (looked at once a second).</summary>
+        /// <summary>
+        /// Someone of our crew (a player or a bot) aboard our sub or station needs CPR now (looked at once a second). Review
+        /// medical-3: <see cref="NeedsCpr"/>, not any arrest: a respiratory arrest a ventilating bed keeps up, or one an AutoPulse
+        /// handles, needs no CPR and must not stop the crafting (MedicalCrafting.Quiet) for minutes.
+        /// </summary>
         internal static bool AnyCrewArrest()
         {
             double now = Timing.TotalTime;
             if (now - arrestSeenAt < 1.0 && now >= arrestSeenAt) { return arrestSeen; }
             arrestSeenAt = now;
-            arrestSeen = false;
-            foreach (var c in Character.CharacterList)
-            {
-                if (Patients.IsCrew(c) && c.IsHuman && InArrest(c))
-                {
-                    arrestSeen = true;
-                    break;
-                }
-            }
+            arrestSeen = CrewNeedingCpr() != null;
             return arrestSeen;
         }
 
+        /// <summary>The first of our crew aboard our sub or station who needs CPR now (<see cref="NeedsCpr"/>), or null.</summary>
+        internal static Character CrewNeedingCpr()
+        {
+            foreach (var c in Character.CharacterList)
+            {
+                if (!Patients.IsCrew(c) || !c.IsHuman || !NeedsCpr(c)) { continue; }
+                var place = Sides.PlaceOf(c);
+                if (place == CrewWorkPriorities.Place.Home || place == CrewWorkPriorities.Place.Station) { return c; }
+            }
+            return null;
+        }
+
         /// <summary>
-        /// The best medic for an arrest: of our managed bots that can work now (not this patient, not down), the highest
-        /// medical skill; null: none.
+        /// The best medic for an arrest: of our managed bots that can work now (not this patient, not down) and are where the
+        /// patient is (the same place: our sub or our station; review medical-4), the highest medical skill; null: none.
         /// </summary>
         internal static Character TopMedic(Character patient)
         {
             Character best = null;
             float top = float.NegativeInfinity;
+            var place = patient == null ? CrewWorkPriorities.Place.Home : Sides.PlaceOf(patient);
             foreach (var c in Character.CharacterList)
             {
                 if (c == patient || !Config.IsManagedBot(c) || c.IsIncapacitated || !WorldState.IsAvailable(c)) { continue; }
+                if (patient != null && Sides.PlaceOf(c) != place) { continue; }
                 float skill = c.GetSkillLevel(Tags.MedicalSkill);
                 if (skill > top) { (best, top) = (c, skill); }
             }

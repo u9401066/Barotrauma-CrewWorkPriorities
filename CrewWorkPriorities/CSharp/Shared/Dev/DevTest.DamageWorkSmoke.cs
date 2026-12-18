@@ -1,6 +1,6 @@
 // 2.22.8 (integrator, SPEC-2.22.8 §10.3, FIXPLAN-1218 §3.1-§3.3): the self-check groups of the one-owner damage work and the
-// 12-18 additions, wired at the merges from the packages' accessors (NOTES-K1 §1 火場, NOTES-K2 §3 門, NOTES-K3 §3 反應爐 and
-// 電力, NOTES-K4 §2 焊補 and 認領, NOTES-K6 §2 醫藥 (k)(l), K5's gunnergrace count). Read-only; only failures print. Each group
+// 12-18 additions, wired at the merges from the packages' accessors (TESTING 2.22.8 self-checks: 火場, 門, 反應爐 and
+// 電力, 焊補 and 認領, 醫藥 (k)(l), K5's gunnergrace count). Read-only; only failures print. Each group
 // checks only while its switch decides this round, so with the switch off it has nothing to check (沒對象).
 using Barotrauma;
 using System.Collections.Generic;
@@ -14,7 +14,7 @@ namespace CrewWorkPriorities
         private static void FireTeamSmoke() => FireFighting.SelfCheck(Check);
 
         /// <summary>
-        /// Group 門 (§10.3, NOTES-K2 §3): with doorboard latched (a) one deciding writer per door within 10 s, (b) no Job write
+        /// Group 門 (§10.3, TESTING 2.22.8 門): with doorboard latched (a) one deciding writer per door within 10 s, (b) no Job write
         /// inside a player's touch, (c) every live DoorJob lease wants the winner; always (d) no home door changed by nobody.
         /// </summary>
         private static void DoorJobSmoke()
@@ -33,7 +33,7 @@ namespace CrewWorkPriorities
             }
         }
 
-        /// <summary>Group 反應爐 (§10.3, NOTES-K3 §3): one owner per reactor, the owner's Override false, no spent rod left beside a live one.</summary>
+        /// <summary>Group 反應爐 (§10.3, TESTING 2.22.8 反應爐/電力): one owner per reactor, the owner's Override false, no spent rod left beside a live one.</summary>
         private static void ReactorOwnerSmoke()
         {
             if (!ReactorOwner.On) { return; }
@@ -43,18 +43,18 @@ namespace CrewWorkPriorities
             if (problems.Count == 0) { Check("反應爐：只有一個主人、主人不蓋玩家的設定、換燃料棒不留燒完的", true); }
         }
 
-        /// <summary>The 2.22.8 part of group 電力 (§10.3, NOTES-K3 §3): broken links answered, right causes, safe charging, relays asked only.</summary>
+        /// <summary>The 2.22.8 part of group 電力 (§10.3, TESTING 2.22.8 反應爐/電力): broken links answered, right causes, safe charging, relays asked only.</summary>
         private static void PowerFeedSmoke()
         {
             if (!PowerFeed.On) { return; }
             var problems = new List<string>();
             PowerFeed.SelfCheck(problems);
             foreach (string problem in problems) { Check(problem, false); }
-            if (problems.Count == 0) { Check("電力：斷線有修理工作、原因正確、過載不充電、繼電器只問不開", true); }
+            if (problems.Count == 0) { Check("電力：斷線有修理工作、原因正確、過載不充電（繼電器只問不開由靜態規則 CWP120 檢查）", true); }
         }
 
         /// <summary>
-        /// Group 焊補 (§10.3, NOTES-K4 §2), while weldboard decides: (a) every open breach has a Seal offer, (b) no errand 11/17
+        /// Group 焊補 (§10.3, TESTING 2.22.8 焊補/認領), while weldboard decides: (a) every open breach has a Seal offer, (b) no errand 11/17
         /// claim, (c) a Seal lease with no progress past the stall ended Stalled.
         /// </summary>
         private static void SealSmoke()
@@ -67,7 +67,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// Group 認領 (§10.3, NOTES-K4 §2): (a) no ClaimBook hold of a kind the board solves (FireTeam, DoorJob, DamageDuty), (b) no
+        /// Group 認領 (§10.3, TESTING 2.22.8 焊補/認領): (a) no ClaimBook hold of a kind the board solves (FireTeam, DoorJob, DamageDuty), (b) no
         /// RosterSweep claim from a 2.22.8 area whose board path was on.
         /// </summary>
         private static void ClaimSmoke()
@@ -80,18 +80,28 @@ namespace CrewWorkPriorities
             Check("認領 (b)：2.22.8 的工作上板後沒有舊的直接指派", string.IsNullOrEmpty(line), line ?? "");
         }
 
-        /// <summary>Group 戰鬥協助 (FIXPLAN-1218 8C-8): with gunnergrace, at most one second-gunner change per 10 s of the round.</summary>
+        /// <summary>
+        /// Group 戰鬥協助 (FIXPLAN-1218 §3.2; review combat-6): (a) with gunnergrace, no second gunner picked within 10 s of the
+        /// previous pick after a soft end (each pick's real gap, not a round average); (b) with covertenure, no cover key got a
+        /// third holder within a minute (8C-5's acceptance line). The other K5 switches are counted on the round line only.
+        /// </summary>
         private static void CombatAssistSmoke()
         {
-            if (!Fixes.CombatGunnerGrace.On || Gunnery.MatePicks == 0) { return; }
-            double minutes = (GameMain.GameSession?.RoundDuration ?? 0f) / 60.0;
-            int cap = (int)(minutes * 6.0) + 1;
-            Check("戰鬥協助：第二砲手每 10 秒最多換一次（gunnergrace）", Gunnery.MatePicks <= cap,
-                $"換上 {Gunnery.MatePicks} 次（上限 {cap}，回合 {minutes:0.0} 分；緩衝擋下 {Gunnery.MateHeld} 次）");
+            if (Fixes.CombatGunnerGrace.On && Gunnery.MatePicks > 0)
+            {
+                string shortest = double.IsInfinity(Gunnery.MateShortest) ? "—" : $"{Gunnery.MateShortest:0.#}";
+                Check("戰鬥協助 (a)：第二砲手每 10 秒最多換一次（gunnergrace）", Gunnery.MateTooSoon == 0,
+                    $"太快 {Gunnery.MateTooSoon} 次；換上 {Gunnery.MatePicks} 次、最短間隔 {shortest} 秒、緩衝擋下 {Gunnery.MateHeld} 次");
+            }
+            if (Fixes.IncidentCoverTenure.On && Boarding.TenureKept + Boarding.CoverChurn > 0)
+            {
+                Check("戰鬥協助 (b)：同一個掩護一分鐘內最多兩人接手（covertenure）", Boarding.CoverChurn == 0,
+                    $"{Boarding.CoverChurn} 次，最後 {Boarding.CoverChurnLast}；任期擋下 {Boarding.TenureKept} 人次、提早交還 {Boarding.TenureReleased}");
+            }
         }
 
         /// <summary>
-        /// The 2.22.8 part of group 醫藥 (FIXPLAN-1218 8M-2, NOTES-K6 §2): (k) no dose check found a violation, (l) no chest
+        /// The 2.22.8 part of group 醫藥 (FIXPLAN-1218 8M-2, TESTING 2.22.8 醫藥 (k)(l)): (k) no dose check found a violation, (l) no chest
         /// needle wore off while its condition was still there.
         /// </summary>
         private static void DoseSmoke()

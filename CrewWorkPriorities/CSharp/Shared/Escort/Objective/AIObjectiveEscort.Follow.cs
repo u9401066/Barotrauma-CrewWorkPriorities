@@ -124,7 +124,9 @@ namespace CrewWorkPriorities
         /// <summary>8C-6: the opening being swum to (null: none).</summary>
         private Gap gapIn;
         private double gapSince = double.NaN, noGapUntil;
-        /// <summary>Swims into a charge's room by its opening this round (8C-6; the live check and the round line read it).</summary>
+        /// <summary>8C-6: a swim in by an opening is under way (the next time the escort is in a room counts as an entry).</summary>
+        private bool gapActive;
+        /// <summary>Escorts that got into a charge's room by its opening this round (8C-6; entries, not attempts: review combat-6; the 戰鬥協助 round line reads it).</summary>
         internal static int GapEntries { get; private set; }
 
         /// <summary>
@@ -132,15 +134,24 @@ namespace CrewWorkPriorities
         /// room within <see cref="GapReach"/>: it swims to that room's opening to the sea that a body passes (<see
         /// cref="OuterGap"/>), lines up in front of it and swims through; the follow resumes once it is inside. On 12-18 a guard
         /// 3.9 m from the player who had cut his way in floated outside: the cut hole has no waypoint, and vanilla's gap seeking
-        /// (AIObjectiveGoTo.SeekGaps, ds_all.cs 85430 @ v1.15.40.0, Ref R117) only takes a gap with Open ≥ 1, which a breach never
-        /// reaches (Structure.SetDamage opens it to at most 0.75, ds_all.cs 56689-56699, Ref R116). True: it steered this frame.
+        /// (AIObjectiveGoTo.cs SeekGaps :876, the Open < 1 skip :883 @ v1.15.40.0, Ref R117) only takes a gap with Open ≥ 1, which a breach never
+        /// reaches (Structure.cs LargeGapOpenness 0.75 :63, SetDamage's Lerp :1389, Ref R116). True: it steered this frame.
         /// </summary>
         private bool EnterByGap(Character charge, float deltaTime)
         {
             double now = Timing.TotalTime;
             var room = charge?.CurrentHull;
-            if (!Fixes.CombatEscortGap.On || room == null || character.CurrentHull != null || !character.AnimController.InWater || now < noGapUntil ||
-                Vector2.DistanceSquared(character.WorldPosition, charge.WorldPosition) > GapReach * GapReach)
+            if (character.CurrentHull != null)
+            {
+                // In a room: a swim under way got in (counted once), and the next one gets a fresh clock.
+                if (gapActive) { GapEntries++; }
+                gapActive = false;
+                gapSince = double.NaN;
+            }
+            // Review combat-3: "inside a room" is the charge's real position in the room's rect, not CurrentHull (vanilla keeps it
+            // within 150 px of a gap, so a player welding the breach from outside still reads as inside).
+            if (!Fixes.CombatEscortGap.On || room == null || !InRoom(room, charge.WorldPosition) || character.CurrentHull != null || !character.AnimController.InWater ||
+                now < noGapUntil || Vector2.DistanceSquared(character.WorldPosition, charge.WorldPosition) > GapReach * GapReach)
             {
                 gapIn = null;
                 return false;
@@ -149,8 +160,9 @@ namespace CrewWorkPriorities
             {
                 gapIn = OuterGap(room);
                 if (gapIn == null) { return false; }
-                gapSince = now;
-                GapEntries++;
+                // Review combat-3: a flicker of the conditions doesn't restart the clock; only a swim long over does.
+                if (double.IsNaN(gapSince) || now - gapSince > GapTry + GapRest) { gapSince = now; }
+                gapActive = true;
                 if (Note($"gap{gapIn.ID}", now))
                 {
                     Escort.Log(character, $"在水中，{charge.Name} 在{HullChart.RoomName(room)}裡（{Vector2.Distance(character.WorldPosition, charge.WorldPosition) / 100f:0.#} 公尺）→ " +
@@ -162,6 +174,8 @@ namespace CrewWorkPriorities
                 Escort.Log(character, $"游 {GapTry:0} 秒還進不了{HullChart.RoomName(room)}的開口 → 先照原版跟隨，{GapRest:0} 秒後再試", Color.Orange);
                 noGapUntil = now + GapRest;
                 gapIn = null;
+                gapActive = false;
+                gapSince = double.NaN;
                 return false;
             }
             var gap = gapIn;
@@ -180,8 +194,18 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
+        /// 8C-6 (review combat-3): <paramref name="at"/> is inside <paramref name="room"/>'s rect (world coordinates; Y up). Not CurrentHull (APPROX: A-8.13): vanilla keeps it while the
+        /// character is within 150 px of a gap (Ragdoll.cs FindHull :1180, :1240 @ v1.15.40.0, Ref R128).
+        /// </summary>
+        private static bool InRoom(Hull room, Vector2 at)
+        {
+            var r = room.WorldRect;
+            return at.X >= r.X && at.X <= r.Right && at.Y <= r.Y && at.Y >= r.Y - r.Height;
+        }
+
+        /// <summary>
         /// 8C-6: the room's opening to the sea a body passes, nearest the escort, one it can see first: an outer gap (not room to
-        /// room) that is a broken-through wall section (Structure.SectionBodyDisabled: damage ≥ MaxHealth, ds_all.cs 56336, Ref R116) or a
+        /// room) that is a broken-through wall section (Structure.cs SectionBodyDisabled :972: damage ≥ MaxHealth, Ref R116) or a
         /// fully open outer door, wide enough for the bot (HumanAIController.MinGapSize, Gap.CanFitThrough; Ref R118). Null: none.
         /// </summary>
         private Gap OuterGap(Hull room)
@@ -224,7 +248,7 @@ namespace CrewWorkPriorities
             return gap.IsHorizontal ? new Vector2(d.X < 0f ? -1f : 1f, 0f) : new Vector2(0f, d.Y < 0f ? -1f : 1f);
         }
 
-        /// <summary>8C-6: nothing solid between the escort and the point in front of the gap (CheckVisibility in the sub's own frame, its walls block, ds_all.cs 58288, Ref R118).</summary>
+        /// <summary>8C-6: nothing solid between the escort and the point in front of the gap (CheckVisibility in the sub's own frame, its walls block, Submarine.cs :1096, Ref R118).</summary>
         private bool InSight(Gap gap, Vector2 inward)
         {
             var sub = gap.Submarine;

@@ -76,9 +76,14 @@ namespace CrewWorkPriorities
             }
             if (clashes == 0 || clashSaid) { return; }
             clashSaid = true;
-            Log.Key(LogArea.Board, Fixes.BoardDockHulls.On
-                ? $"[CWP 工作板] 海圖 ID 撞號（港口通道）：{clashes} 間和別的房間同號，改用自己的編號（共 {freed} 間）"
-                : $"[CWP 工作板] 自檢：海圖 ID 撞號（港口通道）：{clashes} 間和別的房間同號，海圖把它們當成同一間（dockhulls 關閉）", Color.Orange);
+            // dockhulls on: the clash is handled, so the line is Detail (no orange self-check
+            // line for a case that is not wrong); off: the chart really merges rooms (Key).
+            if (Fixes.BoardDockHulls.On)
+            {
+                Log.Detail(LogArea.Board, $"[CWP 工作板] 海圖 ID 撞號（港口通道）：{clashes} 間和別的房間同號，改用自己的編號（共 {freed} 間）");
+                return;
+            }
+            Log.Key(LogArea.Board, $"[CWP 工作板] 自檢：海圖 ID 撞號（港口通道）：{clashes} 間和別的房間同號，海圖把它們當成同一間（dockhulls 關閉）", Color.Orange);
         }
 
         /// <summary>Round start: the synthetic keys and the line (with <see cref="Reset"/>).</summary>

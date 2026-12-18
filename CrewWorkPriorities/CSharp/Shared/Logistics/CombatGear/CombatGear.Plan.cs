@@ -355,7 +355,7 @@ namespace CrewWorkPriorities
             var main = Submarine.MainSub;
             if (main == null || fromHull == null || toHull == null) { return HullGraph.Inside(to.X - from.X, to.Y - from.Y) / HullGraph.DefaultSpeed; }
             var o = main.WorldPosition;
-            // 2.22.8 (integrator, NOTES-K6 §4, dockhulls): the chart's keys, so a dock passage hull (freed id) is found too.
+            // 2.22.8 (integrator, ARCHITECTURE 2.22.8 dock hull keys, dockhulls): the chart's keys, so a dock passage hull (freed id) is found too.
             return HullChart.Graph.Seconds(HullChart.KeyOf(fromHull), from.X - o.X, from.Y - o.Y, HullChart.KeyOf(toHull), to.X - o.X, to.Y - o.Y, suited: true);
         }
     }

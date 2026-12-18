@@ -5,7 +5,7 @@
 // weld's stall rule is WeldWatch's (15 s, MinStep 0.5 %), its stall reason "焊不動" with the tool and fuel check
 // (Actuator.Watch). W3: a Seal lease that ended with its holder's welding tool dry (A-8.10) and the breach still open counts as
 // "焊料用完" and keeps the bot off it for EndCause.WeldDry (60 s: the refill first). The round line gains
-// "焊料用完 n；船外焊 o、泡沫 p" (RegressionLine). Self-checks (NOTES-K4): 焊補 (a) SealUnoffered, (c) SealStallMissed.
+// "焊料用完 n；船外焊 o、泡沫 p" (RegressionLine). Self-checks (ARCHITECTURE 2.22.8 seal): 焊補 (a) SealUnoffered, (c) SealStallMissed.
 // CWP102: no number in this file but 0, 1 and 0.5.
 using Barotrauma;
 using System;
@@ -98,7 +98,12 @@ namespace CrewWorkPriorities
                     }
                     return trip;
                 },
-                OnStop = (l, o) => sentTo.Remove(l.Bot),
+                OnStop = (l, o) =>
+                {
+                    sentTo.Remove(l.Bot);
+                    // Review reactor-power-8: a board end (OnStop runs before the actuator abandons it) is not a failed trip.
+                    WeldReach.BoardTripReleased(l.Bot, o);
+                },
             };
         }
 

@@ -272,7 +272,8 @@ namespace CrewWorkPriorities
             var id = op.Doses < MaxDoses ? Painkiller(m, p, carriedOnly: true) : null;
             if (id == null)
             {
-                string why = $"沒有能打的止痛藥（止痛 {analgesia:0}、鴉片類中毒 {overdose:0}／上限 {rules.OverdoseLimit:0}、已打 {op.Doses} 劑）";
+                string bar = FirstAidRules.AnaesthesiaBar(p.CharacterHealth);
+                string why = $"沒有能打的止痛藥（止痛 {analgesia:0}、鴉片類中毒 {overdose:0}／上限 {rules.OverdoseLimit:0}、已打 {op.Doses} 劑{(bar == null ? "" : $"；{bar}")}）";
                 if (op.Open) { Abort(op, $"止痛退了，{why}"); return false; }
                 Stopped(op, why);
                 return true;

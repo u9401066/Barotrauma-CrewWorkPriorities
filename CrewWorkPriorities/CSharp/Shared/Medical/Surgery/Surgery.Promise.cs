@@ -56,13 +56,16 @@ namespace CrewWorkPriorities
         private static string SurgeonCall(Character p, string reason, Station bed, ref Character speaker)
         {
             if (SurgeonFor(p) is not Character surgeon) { return null; }
+            // 2.22.8 review (experience-2/3): both branches are localized lines; the need's own words are free text.
+            string spoken = Lines.Free(reason, "care.bed.need", "需要開刀");
             if (Speech.CanSpeak(surgeon))
             {
                 speaker = surgeon;
-                return $"{p.DisplayName}，你{reason}，到{Room(bed.Hull)}的病床旁邊躺上去，我來開刀。";
+                return Lines.Get("care.bed.surgeonme", "[player]，你[reason]，到[room]的病床旁邊躺上去，我來開刀。",
+                    ("player", p.DisplayName), ("reason", spoken), ("room", Room(bed.Hull)));
             }
             return Lines.Get("care.bed.surgeonwill", "[player]，你[reason]，到[room]的病床旁邊躺上去，[surgeon]會來開刀。",
-                ("player", p.DisplayName), ("reason", reason), ("room", Room(bed.Hull)), ("surgeon", surgeon.DisplayName));
+                ("player", p.DisplayName), ("reason", spoken), ("room", Room(bed.Hull)), ("surgeon", surgeon.DisplayName));
         }
 
         /// <summary>A promise was said (the radio line went out): the check (1) follows it.</summary>

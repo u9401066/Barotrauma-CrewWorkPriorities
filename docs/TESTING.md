@@ -85,7 +85,7 @@ never all of them by routine:
 | XML | Files that can't be read |
 | `digest.py --selftest` (2.21.3) | The log digest no longer reproducing the known numbers of its samples (a de-identified cut of a real 2.20.7 log, and the 2.21.3 line formats) |
 | Settings key list (2.22.3: `inspect.ps1 settings`, `settings_labels.py`) | A setting without its label in one of the three languages, or a label for no setting |
-| Greps (2.22.3, A8) | Settings written outside the allowed files, or the pressure-door job source used outside `DamageControl/Pressure` |
+| Greps (2.22.3, A8) | Settings written outside the allowed files, the pressure-door job source used outside `DamageControl/Pressure`, or (2.22.8) `ErrandSource.ReactorRod` named outside `DamageControl/Reactor` |
 | Machine checker (2.22.4, `MACHINES specs=7 … problems=0`) | A state machine spec breaking rules 1-8: an unreachable state, a state with no way out, a non-Held state with no timeout or horizon, two Ground states, a (state, event) pair neither an edge nor an explicit ignore, a preempting event that can't leave a dwelled state (`inspect.ps1 machines` prints the tables) |
 | Doc grep (2.22.4, A10: `GREPS A10 … missing=0`) | ARCHITECTURE (both languages) or the design doc not naming ShipMode, BotStates, the breach and fire incidents, FrameDriver and the phases |
 
@@ -423,7 +423,7 @@ ship, a patient who needs blood, then send the round lines 醫療, 出艙救援 
 | Crisis craft (`<CareFixes craftincrisis>`) | `[CWP 醫藥] …：<bot> 做 1 批 <item>（擋住 <patient> 的救命治療；…）`, then `<carer> 去<fabricator>取出 <item>`; 「做藥（危機中）k」 on the 醫療 line. A red `危機做藥不合規則` is a bug to send. |
 | Evacuation carry (`<CareFixes evaccarry>`) | 「[room]快撐不住了，我帶著[patient]一起撤！」 and the 撤離 line's 「帶著傷患撤 c、放下傷患 dp（來得及卻放下 0）」: 來得及卻放下 must be 0. |
 
-`cwp_board check`: 醫藥 (a)-(j) (one publisher per key, one reason for every 沒人治, the patch spans, crisis crafts by
+`cwp_board check`: 醫藥 (a)-(j) (2.22.8 adds (k) and (l), see the 2.22.8 section) (one publisher per key, one reason for every 沒人治, the patch spans, crisis crafts by
 the rule, a casualty run for every life plan, the memo's samples, the brief's steps under the frame cap, the medical
 back-offs no longer than their seconds, the declared emitters found, no Treat/Carry task left blocked by the old path), 出艙救援 (a) no silent give-up, (b) a waiting run
 covered by the water party, (c) no reused exit, and 撤離 (a) no casualty dropped in time. The 狀態機 group's spec count is
@@ -480,6 +480,35 @@ stock, (d) one target source, (e) the home facts match Home & Harbor; 執行器 
 held by their bot; 拾回 (a) no salvage item on friendly, neutral or outpost property or a player, (b) no live job with a
 known hostile, (c) no job on a live or unvisited site, (d) no heavy suit carried on a path needing gear. Only failures
 print.
+
+### Lines to look for in the first 2.22.8 rounds
+
+2.22.8 has only been through the offline checks (the pre-commit hook's selected checks) and one review round on the
+whole; it has never run in the game. Play a voyage with a fight (an enemy sub or boarders), at least one fire and one
+breach, a reactor that runs low or overheats, a casualty who needs medicine or surgery, and a stop at your own outpost.
+Send the round lines 火場, 門, 反應爐, 電力, 給藥, 哨站 and 戰鬥協助, the `cwp_board check` result and the `[CWP RESULT]`
+line (new fields `fire_leases fire_unstaffed door_jobs door_refused door_writers2 door_src_unknown reactor_owners
+reactor_nonowner power_feed power_fixed battery_jobs welders_zeroed dose_logged dose_wrong`).
+
+| Change (switch) | Look for |
+| --- | --- |
+| FireTeam on the board (`<BoardFixes fireboard>`, next round) | `[CWP 火場]` grants per burning room (up to 3 hands), 「…著火了，我去滅！」 once per incident; round line 「火場：火災 n，滅火隊租約 a（第 2 手 b、第 3 手 c、泡沫 0）；沒人能去 d（原因…）」. A hand pulled off by an enemy is not counted as 「拿不到滅火器」. Off: the 2.20.7 team. |
+| DoorJob (`<BoardFixes doorboard>`, next round) | `[CWP 門] <door>：關（淹水，船 0.8 條命）← 收尾想開 → <bot>`; 門 line 「門：工作 n（關 a、開 b）、決定衝突 c…；拒絕寫入 r（玩家剛動 p…）；set_state 來源…；兩個寫入者 0」. A patrol close is no longer withdrawn as its closer walks up; doors the battle system or recovery reopened are not shut again after the incident. `cwp_board legacy` mid-round turns the one-way door chart off too. Off: each rule writes its own door. |
+| Reactor owner (`<BoardFixes reactorowner>`) | `[CWP 反應爐] <reactor>：唯一主人：<bot>（降溫/上電/改自動/換燃料/看燃料）`; the 反應爐 line 「反應爐：主人 n 人次（…）；讓出 y；非主人操作歸 0 z；玩家設定保留 k」. With fire in the reactor room the owner still runs the controls when FireSafety allows. A switched-off spare and a circuit-driven reactor are left alone (Detail 「由船上電路訊號控制」). A bot ordered onto the reactor ends the owner's lease (「有人奉命操作反應爐」). 「反應爐先交給自動」 is said only by an owner who ran the controls. Off: the four 2.22.7 hands. |
+| PowerFeed (`<ShipFixes powerfeed>`, needs `starvedwhy`) | `[CWP 電力] <load>（<room>）缺電（斷線…）→ 派人修 <box>` / 問玩家繼電器 / 交給反應爐主人 / 只回報（…）; 電力 line 「電力：缺電 n（斷線修 a、繼電器問 b、反應爐 c…）；修理派出…、修好 f；電池充 g…」. With starvedwhy off, one orange 「缺電有人處理開著，但缺電原因診斷關著」 per round. Off: diagnosis only. |
+| Seal per gap (`<BoardFixes weldboard>`, next round) | `[CWP 焊補] 破洞 G… → <bot> 船外焊／泡沫`; 「焊料用完 n；船外焊 o、泡沫 p」 on the damage line; a board trip the board takes back logs 「不算焊失敗、不冷卻」. Off: errands 17 and 11. |
+| Help jobs (`<BoardFixes helpboard>`) | Take-over, hand-over, clear-path, battery and reinforcement sorties appear as board jobs in `cwp_board`; 認領 (b) stays quiet. |
+| Medication order (`<CareFixes opiateguard lifefirst needlerenew deusizine castbandage bloodfit missingnow memokey arrestfirst>`) | One `[CWP 給藥] <bot> → <patient>（limb）：<item> …` per dose; a red `[CWP 給藥] 檢查(n)…` only when a rule is broken; 給藥 line 「給藥：記了 n 次，違規 w（…）；胸腔針警告 k」 (printed only when a dose was logged). An awake drain or tamponade operation is no longer refused for hypoxemia (surgery anaesthesia keeps the overdose-25 limit). A ventilated respiratory arrest no longer stops medical crafting. |
+| Surgery call, station, dock hulls (`<CareFixes surgerycall>`, `<HomeFixes keepwatch stationpatient>`, `<BoardFixes dockhulls>`) | The surgeon's own 「…躺上去，我來開刀」 in your language; 哨站 line 「哨站：受傷說明 s；留船值班接回 r」; an orange 「留船值班 … 秒內換人」 only when the previous keeper could still hold; the dock-passage ID clash is a Detail line with dockhulls on. |
+| Combat assistance (`<CombatFixes armedwindow escortgap escortammo gunnergrace stableline armoryammo>`, `<IncidentFixes covertenure>`) | 戰鬥協助 line 「戰鬥協助：第二砲手換上 n 次（緩衝擋下 h、最短間隔 s 秒、太快 0）；掩護任期擋下…、提早交還…、一分鐘內第三人接手 0；…」. A kill shot is told as a kill, not as 「傷重死了」. A cover holder who is wounded or out of rounds hands over. |
+
+`cwp_board check` adds: 火場 (a) leases granted by the board, (b) every unstaffed fire has a reason, (c) vanilla's loop at
+0; 門 (a) one deciding writer per door, (b) no Job write inside a player's touch, (c) lease want = winner, (d) no write
+outside the gate; 反應爐 one owner, Override false, no spent rod left; 電力 (a) broken links answered, (b) right causes,
+(c) no charging in an overload, plus a line when powerfeed is on without starvedwhy (relays: CWP120 checks statically that
+no CWP file writes `IsOn`); 焊補 (a)–(c); 認領 (a) no ClaimBook hold where the board decides, (b) no claim where a board
+path is on; 醫藥 (k) no dose violation, (l) no chest needle worn out; 戰鬥協助 (a) no two second-gunner picks within 10 s,
+(b) no third cover holder within a minute. Only failures print.
 
 ## Checking a refactoring
 

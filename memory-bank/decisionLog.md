@@ -1,6 +1,6 @@
 # Decision Log
 
-> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定、2.22.7 第二次複查怎麼判斷被停下的工作、2.22.7 出艙救援改成預設開、2.22.7 包含 2.22.6.1 熱修並併入 12-18 遊戲紀錄的修正、2.22.8 整合的決定），每筆有編號、日期、背景、決定、影響和狀態。
+> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定、2.22.7 第二次複查怎麼判斷被停下的工作、2.22.7 出艙救援改成預設開、2.22.7 包含 2.22.6.1 熱修並併入 12-18 遊戲紀錄的修正、2.22.8 整合的決定、2.22.8 審查和整理的決定），每筆有編號、日期、背景、決定、影響和狀態。
 
 Format: [bylaw memory-bank](../.github/bylaws/memory-bank.md), Article 3. The `D` numbers are the open questions of the
 2.22 design ([docs/design/2.22-DESIGN.zh-TW.md](../docs/design/2.22-DESIGN.zh-TW.md) §6.3) and keep their ids; the
@@ -8,6 +8,34 @@ later `D-5.x` and `D-6.x` decisions are in that file's table. `G` numbers are pr
 first. A change to the constitution is recorded here before it is made. Newest first.
 
 ---
+
+## G19 - 2026-12-19 - 2.22.8 review and settle: what changed from the packages and G18
+
+- Context: the review round of 2.22.8 (48 verified findings) and the settle step. The package decisions D-8.1 to D-8.30
+  are in the [2.22 design](../docs/design/2.22-DESIGN.zh-TW.md) §6.3 table with the new D-8.31 to D-8.41.
+- Decisions:
+  - D-8.31 supersedes G18's reactor choice: the owner zeroes other bots' un-ordered reactor operate only while it claims
+    the controls (an operate mode or a swap); with no owner, a fuel-watch owner, or a reactor the owner does not watch
+    (the home station's), vanilla decides.
+  - D-8.39: a reactor room unsafe only because of its fire does not stop the owner when FireSafety lets a hand in
+    (the 2.17/2.18 rule); the owner's objective lifts vanilla's unsafe-hull 0.
+  - D-8.38: surgery anaesthesia is outside opiateguard's hypoxemia and arrest bars (overdose 25 only).
+  - D-8.32, D-8.34, D-8.35, D-8.36: the packages' deviations recorded (SwapRod kept; foam is not a fire method; the
+    PowerFeed repair is a BoardJob with source 41; Leave has no offer, Auto is Upkeep).
+  - D-8.37: only fire lines and the fire or flood door.close use the incident speech key; seal and reactor lines keep
+    device keys until 2.22.9.
+  - D-8.33, D-8.40: the 給藥 round line prints only with doses; the K5 counters go on the 戰鬥協助 round line; live
+    checks only for the second gunner and cover churn.
+  - D-8.41: two new delegates wired in App/Wiring: `HullChart.DoorSide` and `WorkBoard.QuietPosts`.
+  - Commits: the 2.22.8 package and merge commits have no "Checks:" block. Their checks were the pre-commit hook's
+    selected checks in staged mode: per merge K4 8/8, K1 9/9, K2 8/8, K3 9/9, K5 10/10, K6 9/9, the wiring commit 11/11
+    (XML, GREPS, LINT, SETTINGS, MACHINES, BUILD, INSPECT, BINDCHECK, CHECKPATCH as selected). History is not
+    rewritten; future package commits end with the block.
+  - NOTES-K*.md are removed in the settle commit; the code cites ARCHITECTURE A-8.x, TESTING "2.22.8" and D-8.x instead.
+    Older NOTES citations (2.22.3/2.22.5 NOTES-K2) say the file was removed.
+- Consequences: G18's "no un-ordered operate while no owner is granted" no longer holds. The items moved to 2.22.9 are
+  listed in ROADMAP ("from 2.22.8").
+- Status: decided.
 
 ## G18 - 2026-12-19 - 2.22.8 integration: what the merge decided
 
@@ -25,7 +53,7 @@ first. A change to the constitution is recorded here before it is made. Newest f
   - K4's board foam runs join FoamGrenades' run memory (one grenade at a time, the drop cooldown); K1's `SealAct` is
     left unused (K4's `MakeFoam` is the Seal executor).
   - K6's dose checks are 醫藥 (k)(l) (the letters (h)(i) were taken by 2.22.6).
-- Consequences: R35 reaches 0 (target), R23 8, R22 396. The settle step records the packages' own deviations (K1 foam
+- Consequences: R35 reaches 0 (target), R23 8, R22 396. The reactor choice above is superseded by D-8.31 (G19). The settle step records the packages' own deviations (K1 foam
   is not a fire method; D-8.29 cut, SwapRod kept; the PowerFeed repair as a BoardJob) as D-8.x.
 - Status: decided.
 

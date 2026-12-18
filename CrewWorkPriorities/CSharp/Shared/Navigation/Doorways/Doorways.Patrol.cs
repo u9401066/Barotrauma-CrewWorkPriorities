@@ -63,7 +63,9 @@ namespace CrewWorkPriorities
             foreach (var door in Door.DoorList)
             {
                 if (door?.Item == null || door.Item.Removed || jobs.ContainsKey(door)) { continue; }
-                if (port || !ShouldClose(door, out bool urgent))
+                // 2.22.8 review (fire-doors-1): in board mode the door job's own closer is not "someone using the doorway", the
+                // counterpart of jobs.ContainsKey above, so the intent stays stated and the delay does not start over.
+                if (port || !ShouldClose(door, out bool urgent, DoorIntents.BoardDecides ? DoorIntents.HolderOf(door) : null))
                 {
                     unusedSince.Remove(door);
                     continue;
@@ -77,13 +79,20 @@ namespace CrewWorkPriorities
             if (DoorIntents.BoardDecides && !port) { WantCrewOpenedClosed(now); }
         }
 
-        private static bool ShouldClose(Door door, out bool urgent) => WhyLeave(door, out urgent) == null;
+        private static bool ShouldClose(Door door, out bool urgent) => WhyLeave(door, out urgent, null) == null;
+
+        /// <summary>As <see cref="ShouldClose(Door, out bool)"/>, not counting <paramref name="closer"/> (the bot sent to close it).</summary>
+        private static bool ShouldClose(Door door, out bool urgent, Character closer) => WhyLeave(door, out urgent, closer) == null;
+
+        /// <summary>Why an open way out is left as it is (see the overload); null: it should be closed.</summary>
+        internal static string WhyLeave(Door door, out bool urgent) => WhyLeave(door, out urgent, null);
 
         /// <summary>
         /// Why an open way out (or airlock door) is left as it is; null: it should be closed. Urgent: the sea runs into a
-        /// room that isn't meant to be wet, or a hostile is out there.
+        /// room that isn't meant to be wet, or a hostile is out there. <paramref name="closer"/> (the bot holding the door job, or
+        /// null) is not counted as someone in or coming through the doorway.
         /// </summary>
-        internal static string WhyLeave(Door door, out bool urgent)
+        internal static string WhyLeave(Door door, out bool urgent, Character closer)
         {
             urgent = false;
             if (!door.IsOpen) { return "關著"; }
@@ -96,7 +105,7 @@ namespace CrewWorkPriorities
             if (IsDocked(door)) { return "對接中"; }
             foreach (var c in Character.CharacterList)
             {
-                if (!Counts(c)) { continue; }
+                if (!Counts(c) || c == closer) { continue; }
                 if (InDoorway(door, c)) { return $"{c.Name} 在門口"; }
                 if (!c.IsIncapacitated && Coming(door, c)) { return $"{c.Name} 正要通過"; }
             }

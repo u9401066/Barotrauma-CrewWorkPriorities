@@ -101,12 +101,17 @@ namespace CrewWorkPriorities
 
         /// <summary>8C-12: the crew's own sortie this plan, for the ammo-only top-up (reused).</summary>
         private static readonly List<(Character bot, ArmEntry arm, AIObjectiveManager manager)> sortieAmmo = new List<(Character, ArmEntry, AIObjectiveManager)>();
-        /// <summary>8C-12: ammo top-ups started for the crew's own sorties this round (the live check reads it).</summary>
+        /// <summary>
+        /// 8C-12: the crew's own sorties' ammo top-ups that brought rounds this round (review combat-8: counted when picked up,
+        /// not when queued; the trip ranks below the escort, so it runs once the escort has nothing to do). The defence line reads it.
+        /// </summary>
         internal static int SortieTopUps { get; private set; }
 
         /// <summary>
         /// 8C-12: the crew's own sortie, aboard: rounds for the gun it already holds, never a weapon, and only while its
-        /// escort isn't fetching kit itself (the escort's own run comes first; both at once fetched the same stack).
+        /// escort isn't fetching kit itself (the escort's own run comes first; both at once fetched the same stack). The trip
+        /// ranks below the escort (ArmPriority − 0.25 &lt; Escort.ReinforcePriority), so it runs only once the escort has nothing
+        /// to do; during the sortie the escort's own ammo kit need is what fetches rounds (review combat-8).
         /// </summary>
         private static void SortieTopUp(double now)
         {
@@ -118,7 +123,7 @@ namespace CrewWorkPriorities
                 if (held == null) { continue; }
                 bool had = ammo.TryGetValue(bot, out var before) && before.Objective != null;
                 EnsureAmmo(bot, arm, manager, held, now);
-                if (!had && ammo.TryGetValue(bot, out var after) && after.Objective != null) { SortieTopUps++; }
+                if (!had && ammo.TryGetValue(bot, out var after) && after.Objective != null) { after.Sortie = true; }
             }
             sortieAmmo.Clear();
         }

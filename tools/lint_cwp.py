@@ -108,7 +108,7 @@ above its baseline in tools/ratchet.txt (the integrator lowers the baseline at e
                DamageControl/Repairs/, DamageControl/Dispatch/, Navigation/Doorways/, Teamwork/Assistance/, Duties/Investigation/,
                Escort/Order/ on a line not tagged "// R35 legacy <switch>" or "// R23 legacy rescueboard" (on the same line or
                the line before). The board picks; the old picks stay only behind fireboard/doorboard/reactorowner/weldboard/
-               helpboard/damageboard=false, tagged. Recorded at C0 (13 sites); target 0 by the last 2.22.8 package merge.
+               helpboard/damageboard=false, tagged. Recorded at C0 (12 sites); 0 after the 2.22.8 merges (the target).
 Exceptions match by file name (R14: by path). Usage: python lint_cwp.py <CSharp/Shared dir>   (exit 1 on findings)
 Scoped run (2.22.7, the pre-commit hook; the rules are the same):
   python lint_cwp.py <CSharp/Shared dir> --files <list> [--new <dir>] [--old <dir>]

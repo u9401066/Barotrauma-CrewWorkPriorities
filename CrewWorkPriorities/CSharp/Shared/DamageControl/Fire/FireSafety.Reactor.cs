@@ -241,6 +241,18 @@ namespace CrewWorkPriorities
             !On || Clear(reactor.Item) || (overheat && Settings.Touch && Verdict(hand, reactor) != TouchVerdict.Wait);
 
         /// <summary>
+        /// 2.22.8 review (reactor-power-1): the reactor's single owner may run <paramref name="reactor"/> although its room is in
+        /// the bot's unsafe set: FireSafety is on, the room is unsafe only for its fire and the hand rule allows it
+        /// (<see cref="HandMayOverride"/>, overheating when DamageControl says so). 2.22.7's PickHand rule, now for the owner.
+        /// </summary>
+        internal static bool OwnerMayRunInFire(Character bot, Reactor reactor)
+        {
+            var room = reactor?.Item?.CurrentHull;
+            if (!On || bot == null || room == null || !UnsafeOnlyForFire(bot, room)) { return false; }
+            return HandMayOverride(bot, reactor, DamageControl.Need(reactor.Item) == DamageControl.ReactorNeed.Overheat);
+        }
+
+        /// <summary>
         /// 2.22.2 M4 (SPEC-2.22.2 §4 M4): the one postfix of AIObjective.get_IgnoreUnsafeHulls, an exemption table read in the
         /// base's registration order (the reactor's hand, the suit run, the rear aid). Each part only ever sets true, so
         /// the order changes nothing; each keeps its own try and switch.

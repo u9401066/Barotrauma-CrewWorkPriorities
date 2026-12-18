@@ -69,6 +69,19 @@ namespace CrewWorkPriorities
             return overdose >= OverdoseLimit ? $"鴉片類藥物中毒 {overdose:0}%" : null;
         }
 
+        /// <summary>
+        /// 2.22.8 review (medical-1): why no opiate may be given as a surgery's anaesthesia now, or null: only the 2.22.7 overdose
+        /// rule (<see cref="OverdoseLimit"/>), never opiateguard's arrest, hypoxemia or low overdose bars. The drain or the
+        /// tamponade op is what cures the hypoxemia; withholding its painkiller stopped the cure (Surgery.Painkiller, DoseLog (3)).
+        /// The surgery's own overdose limit (&lt;SurgeryRules overdose&gt;, DoseOk) still applies on top.
+        /// </summary>
+        internal static string AnaesthesiaBar(CharacterHealth health)
+        {
+            if (health == null) { return null; }
+            float overdose = NoLimbStrength(health, OpiateOverdose);
+            return overdose >= OverdoseLimit ? $"鴉片類藥物中毒 {overdose:0}%" : null;
+        }
+
         /// <summary>The strength of an affliction on no limb (0: none).</summary>
         private static float NoLimbStrength(CharacterHealth health, Identifier id) =>
             health.GetAffliction(id, allowLimbAfflictions: false)?.Strength ?? 0f;

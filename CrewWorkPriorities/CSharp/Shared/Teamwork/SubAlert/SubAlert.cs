@@ -117,14 +117,14 @@ namespace CrewWorkPriorities
             foreach (var gone in said.Keys.Where(c => c.Removed || c.IsDead).ToList()) { said.Remove(gone); }
         }
 
-        /// <summary>8C-11: "calm again" lines turned into "someone is coming" for a downed player this round (the round line reads it).</summary>
+        /// <summary>8C-11: "calm again" lines turned into "someone is coming" for a downed player this round (the 戰鬥協助 round line reads it).</summary>
         internal static int StableHeld { get; private set; }
 
         /// <summary>8C-11: the player is down or in critical state (vanilla incapacitated, or CWP triage's critical).</summary>
         private static bool Hurt(Character player) => player.IsIncapacitated || Triage.Critical(player);
 
         /// <summary>
-        /// 8C-11: the bot on its way to the player: a live first-aid, carry, extraction or boarding-cover lease on them (the
+        /// 8C-11: the bot on its way to the player: a live, not parked first-aid, carry, extraction or boarding-cover lease on them (the
         /// board's own record of who goes). Null: nobody yet.
         /// </summary>
         private static Character Helper(Character player)
@@ -133,7 +133,8 @@ namespace CrewWorkPriorities
             for (int i = 0; i < table.Count; i++)
             {
                 var lease = table[i];
-                if (!lease.Live || lease.Key.Target != player.ID || lease.Bot == null || lease.Bot.IsIncapacitated) { continue; }
+                // Review combat-7: a parked lease's bot went to other work (still Live until it ends), so it isn't "on its way".
+                if (!lease.Live || lease.State == LeaseState.Parked || lease.Key.Target != player.ID || lease.Bot == null || lease.Bot.IsIncapacitated) { continue; }
                 if (lease.Key.Kind is WorkKind.Treat or WorkKind.Carry or WorkKind.Extract or WorkKind.Boarding) { return lease.Bot; }
             }
             return null;

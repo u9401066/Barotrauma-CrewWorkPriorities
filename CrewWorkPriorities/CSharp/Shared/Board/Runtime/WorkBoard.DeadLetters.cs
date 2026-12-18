@@ -40,7 +40,7 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// 2.22.8 (integrator, ROADMAP §2.22.8 "From 2.22.7 (review)", NOTES-K3 §3): one quiet dead letter posted from outside the
+        /// 2.22.8 (integrator, ROADMAP §2.22.8 "From 2.22.7 (review)", ARCHITECTURE 2.22.8 stock ledger): one quiet dead letter posted from outside the
         /// feed (a stock row nobody can close: StockLedger's Announce rows): kept, counted and named like a survey's, no crisis.
         /// </summary>
         internal readonly struct QuietPost

@@ -216,7 +216,8 @@ namespace CrewWorkPriorities
             float required = CarePlan.SkillOf(p, out bool ntRule);
             float chance = CareStakes.SkillChance(bot.GetSkillLevel(Tags.MedicalSkill), required, ntRule, w);
             // 2.22.8 arrestfirst (8M-13): in arrest, how well this bot resuscitates (Resuscitation.ArrestFirst.cs, APPROX A-8.K6a).
-            if (Fixes.CareArrestFirst.On && Resuscitation.InArrest(p)) { chance = Math.Min(chance, Resuscitation.CprChance(bot)); }
+            // Review medical-3: only when CPR is really needed (a ventilated or AutoPulse-covered arrest isn't a CPR job).
+            if (Fixes.CareArrestFirst.On && Resuscitation.NeedsCpr(p)) { chance = Math.Min(chance, Resuscitation.CprChance(bot)); }
             float tau = CareStakes.TreatSeconds(walk, chance, w);
             if (Leases.Holder(offer.Key)?.Bot != bot && bot.AIController is HumanAIController ai && (MedicDuty.RescueTarget(ai) == p || bot.SelectedCharacter == p))
             {

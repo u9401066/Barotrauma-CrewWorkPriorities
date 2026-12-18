@@ -42,9 +42,18 @@ namespace CrewWorkPriorities
         /// <summary>8C-8: when the last second gunner came off, and whether a new one may start at once (down, ordered, a player took the seat).</summary>
         private static double mateEndAt = double.NegativeInfinity;
         private static bool mateEndFree;
-        /// <summary>8C-8: second gunners picked this round and picks held back by the grace (the round line and the live check read them).</summary>
+        /// <summary>8C-8: second gunners picked this round (the round line and the live check read it).</summary>
         internal static int MatePicks { get; private set; }
+        /// <summary>8C-8: waits the grace held a new pick back this round, once per wait (review combat-5).</summary>
         internal static int MateHeld { get; private set; }
+        /// <summary>8C-8: the mate end the last held wait was counted for.</summary>
+        private static double mateHeldFor = double.NaN;
+        /// <summary>8C-8: when the last second gunner was picked.</summary>
+        private static double lastMatePick = double.NegativeInfinity;
+        /// <summary>8C-8 (review combat-6): picks within 10 s of the previous one after a soft end (self-check 戰鬥協助 (a); 0: the rule held).</summary>
+        internal static int MateTooSoon { get; private set; }
+        /// <summary>8C-8: the shortest time between two second-gunner picks this round (s; +∞ under two picks).</summary>
+        internal static double MateShortest { get; private set; } = double.PositiveInfinity;
         /// <summary>The watcher battle stations took over as a post, and its shift so far (it gets the watch back).</summary>
         private static Character stoodDown;
         private static double stoodStint;
@@ -56,7 +65,10 @@ namespace CrewWorkPriorities
             mateAway = double.NaN;
             mateEndAt = double.NegativeInfinity;
             mateEndFree = false;
-            MatePicks = MateHeld = 0;
+            MatePicks = MateHeld = MateTooSoon = 0;
+            mateHeldFor = double.NaN;
+            lastMatePick = double.NegativeInfinity;
+            MateShortest = double.PositiveInfinity;
             mate = null;
             mateWatch = null;
             stoodDown = null;
@@ -177,7 +189,11 @@ namespace CrewWorkPriorities
         private static bool MateResting(Character bot, double now)
         {
             if (!Fixes.CombatGunnerGrace.On || mateEndFree || now - mateEndAt >= MateGrace) { return false; }
-            MateHeld++;
+            if (mateHeldFor != mateEndAt)
+            {
+                mateHeldFor = mateEndAt;
+                MateHeld++;
+            }
             Note($"[CWP 射界] 第二砲手剛下來（未滿 {MateGrace:0} 秒）→ 先不換 {bot.Name} 上去（gunnergrace）", Color.LightBlue);
             return true;
         }
@@ -192,6 +208,10 @@ namespace CrewWorkPriorities
             }
             DropTurretTasks(bot, manager, created);
             MatePicks++;
+            double since = now - lastMatePick;
+            if (since < MateShortest) { MateShortest = since; }
+            if (Fixes.CombatGunnerGrace.On && since < MateGrace && !mateEndFree) { MateTooSoon++; }
+            lastMatePick = now;
             mate = bot;
             mateWatch = created;
             mateMoveAt = now + Walk(bot, gun);

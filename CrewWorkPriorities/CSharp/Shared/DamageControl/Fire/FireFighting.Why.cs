@@ -67,6 +67,20 @@ namespace CrewWorkPriorities
             return null;
         }
 
+        /// <summary>
+        /// 2.22.8 review (experience-2): <see cref="BoardWhy"/>'s reason as said on the radio: the fixed reasons have their own
+        /// line ids in the three languages; a tally or another module's words is free text (<see cref="Lines.Free"/>).
+        /// </summary>
+        private static string SpokenWhy(string why) => why switch
+        {
+            "打不贏，先關門圍堵" => Lines.Get("fire.why.contain", why),
+            "沒有能用的滅火器" => Lines.Get("fire.why.noext", why),
+            "滅火器都分給別的火場了" => Lines.Get("fire.why.given", why),
+            "太危險：沒人能安全滅這場火" => Lines.Get("fire.why.danger", why),
+            "沒有人的工作表有滅火" => Lines.Get("fire.why.profile", why),
+            _ => Lines.Free(why, "fire.why.other", "沒人有空"),
+        };
+
         /// <summary>2.22.8 (K1): a FireTeam key of this hull was published at the last publish.</summary>
         private static bool PublishedOn(Hull hull)
         {

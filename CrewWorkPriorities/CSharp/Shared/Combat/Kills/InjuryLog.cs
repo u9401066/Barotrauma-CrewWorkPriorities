@@ -16,7 +16,7 @@ namespace CrewWorkPriorities
     /// close combat's shooters' rule reads it (a bot that just hit a crewmate in a crowd holds its fire a moment), and so do
     /// the scenarios. Fire, pressure and the like (no attacker, no weapon) aren't logged. Nothing is changed in the game here.
     /// </summary>
-    internal static class InjuryLog
+    internal static partial class InjuryLog
     {
         internal static Module Register() => new Module("受傷紀錄")
         {
@@ -55,6 +55,10 @@ namespace CrewWorkPriorities
 
         /// <summary>The attack being applied (ApplyAttack calls DamageLimb within it): its weapon.</summary>
         private static Attack current;
+        /// <summary>The character the attack in <see cref="current"/> is applied to.</summary>
+        private static Character currentVictim;
+        /// <summary>The attacker of the attack in <see cref="current"/>.</summary>
+        private static Character currentAttacker;
         private static readonly Dictionary<(Character, Character, string), Tally> tallies = new Dictionary<(Character, Character, string), Tally>();
         /// <summary>Friendly hits this round: shooter, victim, when.</summary>
         private static readonly List<(Character Shooter, Character Victim, double At)> friendly = new List<(Character, Character, double)>();
@@ -72,7 +76,7 @@ namespace CrewWorkPriorities
         private static readonly List<(Character By, Character Victim, double At, bool Melee)> crewHits = new List<(Character, Character, double, bool)>();
         /// <summary>
         /// 2.22.8 K5 (FIXPLAN-1218 8C-9): the crew's last hit on each one not of the crew: by whom, when and from how far (m;
-        /// from the launcher for a projectile (Projectile.Launcher, ds_all.cs 231823, Ref R120), a turret's round from the turret). The kill line reads it: a death long after
+        /// from the launcher for a projectile (Projectile.cs Launcher :104, set by Turret.cs :1124, Ref R120), a turret's round from the turret). The kill line reads it: a death long after
         /// the hit is a bleed-out at the hit's distance, not 「近身」 because the shooter walked up to the body.
         /// </summary>
         private static readonly Dictionary<Character, (Character By, double At, float Metres)> lastCrewHit = new Dictionary<Character, (Character, double, float)>();
@@ -89,6 +93,7 @@ namespace CrewWorkPriorities
         public static void Reset()
         {
             current = null;
+            currentVictim = currentAttacker = null;
             tallies.Clear();
             friendly.Clear();
             lastBy.Clear();
@@ -100,9 +105,21 @@ namespace CrewWorkPriorities
             FriendlyHits = 0;
         }
 
-        public static void AttackPrefix(Attack attack) => current = attack;
+        /// <summary>The attack being applied (ApplyAttack prefix): its victim and attacker too (8C-9, review combat-1).</summary>
+        public static void AttackPrefix(Character __instance, Character attacker, Attack attack)
+        {
+            current = attack;
+            currentVictim = __instance;
+            currentAttacker = attacker;
+        }
 
-        public static void AttackPostfix() => current = null;
+        /// <summary>The attack is over.</summary>
+        public static void AttackPostfix()
+        {
+            current = null;
+            currentVictim = null;
+            currentAttacker = null;
+        }
 
         /// <summary>The real hits of the attack being logged (reused; main thread only).</summary>
         private static readonly List<Affliction> realHits = new List<Affliction>();

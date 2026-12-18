@@ -3,6 +3,106 @@
 2.6.0 以前的版本對應 Barotrauma 1.13；2.6.0 起對應 Barotrauma 1.15 與 LuaCs 外掛版。各版完整說明寫在遊戲內的 `priorities.xml`。
 [English](CHANGELOG.md)
 
+## [2.22.8] - 2026-12-19
+
+每個裝置一個主人。救火隊、每一扇門、反應爐、缺電的負載和每一個破洞，現在都只有一個由工作板授予的主人，門和反應爐的控制台也只有一個
+寫入者。12-18 的遊戲紀錄還帶來戰鬥協助的修正（砲塔、掩護、護衛、擊殺台詞），以及可以在 F3 稽核的給藥順序：bot 每給一次藥就印一行，
+只有違規時才有紅字。D2 還沒達成（2.22.2 以後還沒有玩過的回合），所以舊的損管路徑 P1／P2 仍留在開關後面。**玩家只被計算，從不被指派；
+你的命令永遠優先。**
+
+**測試：只做了靜態檢查，從沒在遊戲裡跑過。** 一個合約步驟（C0）、六個工作包（K1–K6）、一次整合（自檢和回合行），和一輪整體審查，
+修正列在下面。每個工作包、每次合併和整合都通過 pre-commit hook 選的檢查（合併：K4 8/8、K1 9/9、K2 8/8、K3 9/9、K5 10/10、K6 9/9；
+整合 11/11；審查的提交列出自己的）。遊戲本體版另外手動編譯過。沒有跑 check-all（擁有者的規則）、沒有測試伺服器、沒有單元測試、沒有實際玩過。
+2.22.8 沒有新增 Harmony 補丁（伺服器 90 個，遊戲本體 91 個）。
+
+### 你會注意到的
+- **救火隊由工作板決定**（`<BoardFixes fireboard>`，下一回合）。每間著火的房間最多三個人（第二、三個人的份量減半、再減半），依房間裡和
+  隔壁的人、火還能燒到什麼來計價；有自己走不了的人時算人命等級。20 秒沒讓火變小就換人。「X 著火了，現在沒人能去：<原因>」每個事故說一次。
+- **門的工作由工作板決定**（`<BoardFixes doorboard>`，下一回合）。淹水、火災、壓力門、事故後重開、巡門、救援開門和戰備門都只說想要什麼；
+  每扇門一個決定（人命優先於船，再比命數，同分關門），派一個人去。只有一個寫入者會動門。玩家動過的門 10 秒內不碰（沒有人命危險時 45 秒）。
+  按鈕只在一邊的門，在路線規劃裡是單向的。
+- **反應爐只有一個主人**（`<BoardFixes reactorowner>`）。降溫、上電、換燒完的燃料棒、改回自動、看燃料都是同一個人；破洞或火災更急時會讓出
+  （只有真的操作過控制台才會說）。保留你的設定（`Override` 關），玩家的命令優先，有 bot 奉命操作反應爐時主人退開。關著的備用反應爐和由
+  你的電路控制的反應爐不碰。
+- **缺電有人處理**（`<ShipFixes powerfeed>`，需要 `starvedwhy`）。路上的電箱壞了就派人修，繼電器開著只問玩家，停掉的反應爐交給主人、
+  停掉的燃料發電機交給加燃料；反應爐有餘力時把低於目標的電池充起來。抽水機 0/秒會說原因。
+- **每個破洞都上工作板**（`<BoardFixes weldboard>`，下一回合）。工作板替每個人選最快的方法：從裡面焊、穿潛水衣從船外焊，或丟泡沫手榴彈；
+  焊槍沒燃料或 15 秒沒進展就換人。
+- **協作工作上工作板**（`<BoardFixes helpboard>`）：接手、遞物、清路、送電池和帶武器的增援出艙。擔架和醫療補給留在醫療的路徑。
+- **戰鬥協助**（12-18 遊戲紀錄）：被壓制、砲塔沒人也沒開火的敵船不再讓大家都待在船裡（`armedwindow`）；掩護或拖出的人 30 秒內（準備中 40 秒）
+  不換，除非倒下、受傷或沒子彈（`covertenure`）；在水裡的護衛會從破洞游進你所在的房間（`escortgap`）；沒子彈的護衛丟掉最沒用的雜物換彈藥
+  （`escortammo`）；第二砲手不會每次重算都換人（`gunnergrace`）；倒下的玩家聽到「船上穩住了，你撐著，X 過去了」而不是「穩定下來了」
+  （`stableline`）；船員自行出艙會替手上的槍補彈藥（`armoryammo`）。致命的一槍說成擊殺，中彈很久後才死的說成傷重。人類敵人說成「N 名敵人（最近的是 X）」。
+- **給藥順序**（12-18 遊戲紀錄）：每次給藥一行 `[CWP 給藥]`（誰、給誰、部位、什麼藥、為了什麼、技能、是否心跳停止或危急、生命 %）；八項檢查
+  只在違規時印紅字。有 Neurotrauma 時：呼吸或心跳停止、缺氧 30 以上（Deep Sea Warfare 的強效鴉片 20 以上）或鴉片過量 10 以上不給鴉片
+  （`opiateguard`；手術麻醉只看過量 25）；危急時先救命（`lifefirst`）；胸針快退掉前就換（`needlerenew`）；神效劑只在失血 40 以上
+  （`deusizine`）；上石膏前先用普通繃帶（`castbandage`）；只把合血型的血袋列為缺的（`bloodfit`）；真的缺才說缺藥（`missingnow`）；
+  選藥快取更準（`memokey`）；心跳停止時派 CPR 較好的人去，也不開始不救命的製作（`arrestfirst`）。
+- **哨站和港口**（12-18 遊戲紀錄）：留船值班的人只要在船上、在牽繩內就繼續值班，戰鬥或淹水時不換人（`keepwatch`）；在哨站受傷的玩家
+  30 秒內有醫官在病床旁，或說明原因（`stationpatient`）；開刀的醫官自己說「躺上去，我來開刀」（`surgerycall`）；港口通道不再把房間混在一起
+  （`dockhulls`）。
+
+### 開關（預設值；false＝2.22.7）
+- `<BoardFixes fireboard="true" doorboard="true" reactorowner="true" weldboard="true" helpboard="true" dockhulls="true">`
+  （fireboard、doorboard、weldboard、helpboard 下一回合生效）。
+- `<ShipFixes powerfeed="true">`（需要 `starvedwhy`；關著時只剩電池充電，會印一行自檢）。
+- `<CombatFixes armedwindow escortgap escortammo gunnergrace stableline armoryammo>` 和 `<IncidentFixes covertenure>`，全部 true。
+- `<CareFixes opiateguard lifefirst needlerenew deusizine castbandage bloodfit missingnow memokey arrestfirst>` 和
+  `<HomeFixes keepwatch stationpatient>`，全部 true。
+- `cwp_board legacy` 把 25 個全部關掉（審查後連已鎖定的門、焊補、協作開關也一起關）。
+
+### F3 要看的
+- `[CWP 火場]`、`[CWP 門]`、`[CWP 反應爐]`、`[CWP 電力]`、`[CWP 焊補]`、`[CWP 給藥]`、`[CWP 擊殺]`、`[CWP 陪同]`。
+- 回合行：火場、門、反應爐、電力、給藥（有記到給藥才印）、哨站、戰鬥協助（第二砲手換上次數和最短間隔、掩護任期擋下、提早交還、一分鐘內第三人
+  接手、護衛從破洞進房、丟雜物換彈藥、自行出艙補到彈藥、敵船壓制後解除留艙、倒地改說有人過去）。
+- RESULT 多了 `fire_leases fire_unstaffed door_jobs door_refused door_writers2 door_src_unknown reactor_owners reactor_nonowner
+  power_feed power_fixed battery_jobs welders_zeroed dose_logged dose_wrong`。
+- `cwp_board check`：火場 (a)–(c)、門 (a)–(d)、反應爐、電力 (a)–(c)、焊補 (a)–(c)、認領 (a)–(b)、醫藥 (k)–(l)、戰鬥協助 (a)–(b)。只印失敗。
+
+### 已知問題和估計
+- 估計（程式裡標 APPROX，列在 ARCHITECTURE）：**A-8.1** 火災利害；**A-8.2** 救火的人 20 秒卡住；**A-8.3** 份量 1、½、¼；**A-8.4** 門的
+  來源（1 秒內上游，6 跳、32 個物品）；**A-8.5** 門的工作到現場 15 秒卡住；**A-8.6** 同分關門、意圖活 2.5 秒；**A-8.7** 缺電處理的利害；
+  **A-8.8** 充電看反應爐餘量；**A-8.9** 按鈕在哪一側看一跳；**A-8.10**「焊槍歸零」；**A-8.K6a–e** CPR 機率上限、點名的醫官、快取跳過、
+  暫時處置的時限、「哨站有人照顧」；審查：**A-8.11** 不能再掩護的人（受傷、下班、沒裝彈的槍），不重算路線；**A-8.12** 範圍內每艘有武裝的都要
+  安靜；**A-8.13**「在房間裡」看位置；**A-8.14** 危急削減記 2 秒。
+- 刻意保留：`AIObjectiveSwapRod` 仍是主人換燃料的執行者（D-8.29 的刪減；D-8.32）；`ClaimBook` 留給舊路開關和 P2，等 D2 達成（D-8.17；沒人用的
+  `Kind` 已刪）；泡沫不是滅火方法（D-8.34：原版的泡沫手榴彈滅不了火，火場那行的泡沫一直是 0）。
+- 缺電原因的閘：缺電有人處理用的是 2.22.3 的診斷，`starvedwhy` 關著時只剩電池充電（每回合一行自檢說明）。
+- 封洞和反應爐的無線電台詞保留自己的發話鍵；只有火災和門的台詞用事故的鍵（D-8.37）。
+- 船員自行出艙的補彈藥排在護衛後面，所以護衛結束後才去；補到彈藥才算一次（2.22.9：出艙時就補）。
+- armedwindow、escortgap、escortammo、stableline 有回合行的次數，還沒有即時檢查（2.22.9）。
+- 照護計畫或手術的原因如果是別的模組給的文字，中文房主聽到中文，其他語言聽到通用的詞（「需要開刀」「更急的事」）（2.22.9：原因 id）。
+- 以上全部都還沒在遊戲裡看過。
+
+### 給開發者
+- 新的：`FireFighting.Board*`、`AIObjectiveFireTeam`、`FireStake`、`DoorIntents*`、`DoorGate`、`DoorTouch`、`Doorways.Sides`／`PatrolBoard`、
+  `AIObjectiveDoor`（取代 `AIObjectiveCloseDoor` 和 `AIObjectiveOpenDoor`）、`ReactorOwner`、`ReactorFuel.Owner*`、`ReactorRules`、
+  `AIObjectiveReactorOwner`、`PowerFeed*`、`Dispatch.PowerFeed`、`Dispatch.Seal`、`WeldReach.Board`、`Teamwork.HelpJobs`、`Escort.Sortie`、
+  `RosterSweep.Counts`、`DoseLog*`、`SubWatch.Keep`、`HullChart.Keys`、`Boarding.Tenure`、`InjuryLog.Kill`、`Outcomes.DamageWork`、
+  `DevTest.DamageWorkSmoke`。
+- 新的委派（App/Wiring）：`HullChart.DoorSide`、`WorkBoard.QuietPosts`；BoardJobs 來源 `Teamwork.HelpJobs`、`PowerFeed.Batteries`。
+- inspect 規則 CWP120（單一寫入者；審查加了繼電器的 `IsOn`，沒有寫入者）。lint R35（舊路標記外的認領）12 → 0；R23 9 → 8；R22 397 → 396。
+- REFERENCES R100–R128（R53 延伸；R116–R121 在審查時改引官方原始碼）。
+
+### 審查修正（同樣的開關；新增台詞 id，沒有新開關）
+- 門：巡門關門不再在關的人走近時被收回；戰備或收尾重開的門，事故結束後不會再被關上；隔火關門記下燒的那一側，重開的台詞說對房間；
+  回合中 `cwp_board legacy` 也關掉單向門圖（還有已鎖定的焊補、協作開關）。
+- 火：因為敵人、目標消失或人在船外而放棄的，不記成「拿不到滅火器」。
+- 反應爐（重大）：房間只因為著火而危險時，FireSafety 允許的話主人照樣操作，過熱的反應爐不再沒人管；沒燃料的反應爐先要求換燃料再上電，
+  不會加燃料的人不會成為空反應爐的主人；改自動只對運轉中、手動、不是電路控制的反應爐；只有主人佔著控制台時才把別人歸 0（哨站反應爐和空檔
+  回到原版，D-8.31）；有 bot 奉命操作時主人退出；只有操作過控制台的主人才說讓出，原因用房主的語言；被工作板收回的船外焊不算失敗；
+  缺電紀錄不再說交給主人卻沒有交。
+- 戰鬥：致命的一槍在死亡觸發前就記下（不再誤說傷重）；受傷、下班或沒子彈的掩護者交出去；「在房間裡」看位置而不是慢半拍的房間，破洞計時
+  不因閃動重來；範圍內每艘有武裝的敵船都穩住才解除留艙；「緩衝擋下」每次等待算一次；被暫停的幫手不會被說成「X 過去了」；出艙補彈藥補到才算；
+  即時檢查戰鬥協助 (a) 最短間隔 10 秒、(b) 一分鐘內沒有第三個掩護者；K5 的次數上了回合行。
+- 醫療：手術麻醉不受 opiateguard 的缺氧和停止條件限制（只看過量 25），拒絕時說出原因；給藥檢查 (2) 只在真的削減過清單後還給別的藥才算；
+  用呼吸器撐著的呼吸停止不再停掉醫療製作、不再觸發檢查 (8)，(8) 也略過已經有人在救或在別艘船上的；胸針快沒的警告只對插過的；血袋檢查 (6)
+  和缺藥清單照 `<Medical safeblood>`；留船值班換人的提醒只在前一個人還能值班時才印。
+- 文字：火災和哨站的原因、醫官的開刀通知都有翻譯；護衛的敵人人數不再中英混雜；給藥那行有記到給藥才印，哨站的次數另起一行；dockhulls 處理掉
+  的港口 ID 撞號改成 Detail；armoryammo、opiateguard 的設定說明照實寫；powerfeed 和 starvedwhy 寫出彼此的依賴；電力和損管的領域格描述 2.22.8。
+- 整理：刪掉沒用的泡沫程式和沒用的 `fire.team.foam` 台詞；12-18 的名字去識別化；兩個照抄原版公式的檔案加上 Derived-from 標頭；工具文件
+  （A4、A8、CWP120、R35）和規則一致。
+
 ## [2.22.7] - 2026-12-18
 
 物流第二波。一本庫存帳管整趟航程，海上和港口都用同一張目標表：潛水衣、氧氣瓶、焊槍燃料、滅火器、燃料棒、電池電量、砲彈、藥品、

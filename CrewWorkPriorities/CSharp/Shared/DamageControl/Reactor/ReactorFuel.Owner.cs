@@ -57,6 +57,8 @@ namespace CrewWorkPriorities
             public double AssessedAt = double.NegativeInfinity;
             /// <summary>The Auto chore's end is queued for the holder's safe point.</summary>
             public bool Ending;
+            /// <summary>"Driven by a circuit, left alone" was logged this round (review reactor-power-4).</summary>
+            public bool SignalSaid;
         }
 
         /// <summary>&lt;BoardFixes reactorowner&gt; as read at round start (D-7.13: a change applies next round).</summary>
@@ -103,13 +105,26 @@ namespace CrewWorkPriorities
             var seat = watch == null || !OwnerOn ? null : watch.Seat;
             if (seat == null || seat.Mode is ReactorMode.Ward or ReactorMode.Swap) { return WardenCost(bot, offer); }
             var hull = watch.Item.CurrentHull;
-            if (hull == null || !MayWard(watch, bot) || Meltdown.Evacuating(bot) || (FireSafety.On && FireSafety.Escaping(bot))) { return float.PositiveInfinity; }
+            // 2.22.8 review (reactor-power-1): a room unsafe only for its fire doesn't rule a bot out when the hand rule lets it run
+            // the controls there (2.22.7's PickHand exception), else an overheating reactor that set its room on fire had no owner.
+            if (hull == null || !(MayWard(watch, bot) || MayRunInFire(watch, bot)) || Meltdown.Evacuating(bot) || (FireSafety.On && FireSafety.Escaping(bot))) { return float.PositiveInfinity; }
             if (CrewWorkPriorities.Fixes.SurgeryRoster.On && Surgery.Operates(bot)) { return float.PositiveInfinity; }
             float walk = HullChart.Seconds(bot, hull);
             if (float.IsInfinity(walk) || float.IsNaN(walk)) { return float.PositiveInfinity; }
             float skill = Math.Min(watch.Reactor.DegreeOfSuccess(bot), 1f);
+            // 2.22.8 review (reactor-power-2): 2.22.7 PickHand's rule: vanilla bots below this skill never load a rod, so an empty
+            // reactor isn't given to one to power up or cool.
+            if (watch.Reactor.AvailableFuel <= 0f && skill <= DamageControl.RefuelSkill) { return float.PositiveInfinity; }
             float cost = walk - 10f * skill - (Speech.IsJob(bot, "engineer") ? 10f : 0f);
             return Math.Max(0f, cost);
+        }
+
+        /// <summary>MayWard's checks except the unsafe room, with the room unsafe only for its fire and FireSafety's hand rule allowing it.</summary>
+        private static bool MayRunInFire(Watch watch, Character bot)
+        {
+            if (bot == null || !Config.IsManagedBot(bot) || bot.LockHands || bot.AIController is not HumanAIController) { return false; }
+            if (!watch.Item.IsInteractable(bot) || !watch.Container.HasRequiredItems(bot, addMessage: false)) { return false; }
+            return FireSafety.OwnerMayRunInFire(bot, watch.Reactor);
         }
 
         /// <summary>
@@ -242,7 +257,8 @@ namespace CrewWorkPriorities
         {
             if (WardenOf(lease) != null) { WardenParked(lease, why); }
             var watch = WatchOfKey(lease.Key);
-            if (watch == null || !OwnerOn || lease.Cause != Leases.ParkCause.Preempted) { return; }
+            // 2.22.8 review (reactor-power-7): a yield only when the owner ran the controls (not the warden minding the fuel).
+            if (watch == null || !OwnerOn || lease.Cause != Leases.ParkCause.Preempted || !RanControls(watch.Seat)) { return; }
             Yielded(watch, lease.Bot, why);
         }
 
@@ -260,11 +276,15 @@ namespace CrewWorkPriorities
             if (watch == null) { return; }
             var seat = watch.Seat;
             if (seat.Lease != lease) { return; }
+            bool ran = RanControls(seat);
             StopOperate(seat, lease.Bot);
             seat.Lease = null;
             seat.Exec = seat.Pending = NoExec;
-            if (lease.EndCause == EndCause.Outranked) { Yielded(watch, lease.Bot, why); }
+            if (lease.EndCause == EndCause.Outranked && ran) { Yielded(watch, lease.Bot, why); }
         }
+
+        /// <summary>The owner's executor is an operate mode (Cool, PowerUp, Auto): it had the controls, so leaving is a yield.</summary>
+        private static bool RanControls(Seat seat) => seat != null && seat.Exec is ReactorMode.Cool or ReactorMode.PowerUp or ReactorMode.Auto;
 
         /// <summary>
         /// The warden would end its lease (no more need, danger, relief…) while the owner still has another mode to serve: the
@@ -285,7 +305,7 @@ namespace CrewWorkPriorities
         {
             ownerSwitch = null;
             ResetOwnerReport();
-            // 2.22.8 (integrator, NOTES-K4 §2): the rod errand's board path for 認領 (b): with the owner on, a rod claim is a fault.
+            // 2.22.8 (integrator, TESTING 2.22.8 焊補/認領): the rod errand's board path for 認領 (b): with the owner on, a rod claim is a fault.
             RosterSweep.BoardPath(ErrandSource.ReactorRod, RodOnBoard);
         }
 

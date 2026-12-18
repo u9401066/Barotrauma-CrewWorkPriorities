@@ -20,6 +20,10 @@ short memory of the patterns behind them.
   so `cwp_board why` can explain it. Monitors only read and name the mechanism (`Audit.Mechanism`, `Audit.Watched`).
 - **One writer per contested state** (lint R15, R16), one owner per shared thing (`CarryLedger`, `Storage.HomeFor`,
   `Empties.Stow`, the gunnery planner, `Patients`).
+- **One device, one writer (2.22.8).** Doors change only through `DoorGate` (features state a `DoorIntent`, the
+  arbiter picks one, `DoorTouch` finds the real source); the reactor's controls only through its owner. The inspect
+  rule CWP120 lists each contested member and its allowed writers (relays: none); lint A4 allows `TrySetState` only in
+  `Navigation/Doorways/DoorGate*.cs`.
 - **Our team is `OnOurTeam()`** (lint R14): vanilla's `IsOnPlayerTeam` includes Team2 enemies.
 - **Vanilla drift goes through `Compat`.** Signature-drifting calls by reflection; facts about vanilla are checked in
   the decompiled or official source and written to `docs/VANILLA-NOTES*.md`.

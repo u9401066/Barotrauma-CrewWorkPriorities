@@ -1,7 +1,7 @@
 // 2.22.8 (K3, SPEC-2.22.8 §3.8 P1, D-8.12, APPROX A-8.7): PowerFeed's one acting answer: a starved important load whose cause
 // is BrokenLink with a really broken blocker (DamageControl.Broken) gets a repair job on the blocker, also in calm, one per
 // blocker. Not a DamageDuty key (the spec's (DamageDuty, blocker, PowerFeed)): the damage duties are the dispatch's, published
-// only during damage control and withdrawn when not its own; a BoardJob (kind Job, source 41, NOTES-K3: ErrandSource.PowerRepair)
+// only during damage control and withdrawn when not its own; a BoardJob (kind Job, source 41, D-8.35: ErrandSource.PowerRepair)
 // runs in calm too. A blocker damage control already has a Device job for is left to it (Dispatch.PublishPowerFeed). Executor:
 // vanilla AIObjectiveRepairItem (Ref R114), as the dispatch's device repair. Stake: the oxygen generator's people on the air
 // clock (Life when that clock is shorter than the work plus a minute's walk, APPROX), a pump's people in its pool, else

@@ -342,7 +342,7 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
   還要它時不撤（拾回撿起之後、換彈箱預留了箱子之後）。功能只聽到 `Granted` 和 `Ended`。
 - **成本模型**（`Domain/Scheduling/Value.cs`，純規則）：一格（bot，工作）值 `Gain = S·q·(P(τ) − P(τ+H))` 條命，減去去的人的風險 `R`、
   離開的崗位 `O`、用掉的庫存 `C` 和 `κ·τ`。`P` 是對著工作時鐘的線性成功率；「晚一點」從這件工作最快的人算起，所以已經在現場的人
-  不會比遠處的人便宜。每條命一樣重（玩家＝bot）。每一項都是估計，程式裡標 APPROX（`// APPROX:`），A1–A62 和 A-7.1–A-7.18：
+  不會比遠處的人便宜。每條命一樣重（玩家＝bot）。每一項都是估計，程式裡標 APPROX（`// APPROX:`），A1–A62、A-7.1–A-7.18 和 A-8.1–A-8.14（加 A-8.K6a–e）：
   - A1 成功率斜坡 `P(τ)`：直線，加上餘裕；
   - A2 發布者沒說明的工作種類用的預設利害（`Stakes.Default`）；
   - A3 沉船分攤（下沉、壓壞）和裝置的命（依威脅的 `DeviceLives*`）；
@@ -465,6 +465,33 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
     A-7.16（審查）「醫官做得出來」＝知道配方而且材料在船上（`MedicalCrafting.MakesAboard`）；
     A-7.17（審查）拾回的人身上潛水衣的氧氣至少半罐才出發，低於 30% 就回船（`Haul.SalvageAirLeave`／`SalvageAirTurn`，Ref R98）；
     A-7.18（第二次複查）用過一部分的焊槍燃料罐（高於回收線、低於一半）按燃料算，合起來每 50% 算一罐可用的（`StockTargets.PartlyFull`）。
+  - 2.22.8（每個裝置一個主人，加上 12-18 的項目；SPEC-2.22.8 §14、FIXPLAN-1218 §3.1–§3.3），編號 A-8.n：
+    A-8.1 火災利害 ＝（房間裡的人 ＋ `FireNeighbourShare` × 敞開門口連到的房間裡的人）× 滅掉前傷到人的機率 ＋ 範圍內裝置的命
+    ＋ `FireSpreadLives` × 蔓延比例 × 船上人數；傷到人的機率 ＝ 打火時間 ／（打火時間 ＋ 時鐘），蔓延比例 ＝ 滅掉前蔓延的機率 ×
+    波及房間 ／ 全船房間，機率 ＝ 1 − 0.85^((打火時間 − 到門口)/5)（Ref R104）；房間裡（或火在時鐘內會到門口的隔壁）有自己走不了的人
+    時是人命等級（D-8.26）；
+    A-8.2 救火的人 20 秒內沒讓火的總寬度少 1 就算卡住；
+    A-8.3 第一到第三個人的份量 1、½、¼，每間最多 3 人（`Weights.HandShare`）；
+    A-8.4 門的來源：1 秒內上游的按壓（最多 6 跳、32 個物品；`Hysteresis.DoorTouchTrace`）就是那個人，動作感應器或計時器算自動，
+    其他算不明（安全的 45 秒）；按壓記錄留 32 筆，同一個人重按同一個東西只更新時間；
+    A-8.5 門的工作到現場後 15 秒沒進展算卡住（走路不算）；沒有自己的進度量時用「門是不是想要的樣子」（0/1）；
+    A-8.6 門的決定同分時關門；一個意圖沒再說的話活 2.5 秒（巡門每 2 秒說一次）；
+    A-8.7 缺電有人處理的利害 ＝ 缺電製氧機空氣時鐘上的人，或抽水機那池水的淹水份量；
+    A-8.8 反應爐餘量 ＝ 最大輸出 − 目前負載；餘量夠電池的充電用量才充電；
+    A-8.9 按鈕所在的房間是門那一側的房間或那一側的鄰房（一跳）就算在那一側；兩側都沒有按鈕的門照兩向算；
+    A-8.10「焊槍歸零」＝ 封洞租約結束時持有人的焊槍燃料是 0、破洞還開著；
+    A-8.K6a 心跳停止的治療 τ 以 bot 的原版 CPR 救回機率（除以 `ReviveChanceMax`）為上限；低於 `DamageSkillThreshold` 時 CPR 造成的
+    傷害不計價（Ref R122）；
+    A-8.K6b 開刀通知裡點名的醫官是最近、能用、通過 `SurgeonGate` 的醫護；不問名冊的牽繩和空閒；
+    A-8.K6c CWP 記到給藥後 20 秒內和手術進行中不用選藥快取；玩家給的藥不記，救護者口袋裡容器內的東西不算進口袋戳記；
+    A-8.K6d 止血帶 300 秒、胸針 600 秒沒有排定根治就違反檢查 (7)；插過的胸針在 needlec < 15 持續 60 秒、心包填塞 ≥ 5 或氣胸 ≥ 15 時
+    算快沒了（警告）；
+    A-8.K6e「哨站有人照顧」＝ 開過刀、有走路或病床工作、有治療租約，或同一間房的病床旁有醫護；只在病床使用中時檢查；
+    A-8.11（審查）掩護的人受傷（`Casualty.IsWounded`）、下班，或沒有裝彈的槍（拖出的醫護除外）時就不能再掩護；不重算路線
+    （`Boarding.CannotCover`）；
+    A-8.12（審查）留艙窗口把沒武裝或已穩住的敵船算安靜；範圍內每一艘有武裝的都安靜才關窗口；
+    A-8.13（審查）陪同對象「在房間裡」看位置是否在房間的矩形內，不看 `CurrentHull`（Ref R128）；
+    A-8.14（審查）危急時的削減（`Resuscitation.CutFor`）每個病人和救護者記 2 秒，給檢查 (2) 用。
 - **風險上限**（`Risk.WithinCap`）：人命和船的工作最多 `min(20%, ½·可救的命)`，但不低於財產的 1%；財產和拾回 1%；已經沒救的不冒險。
   路上的風險連續 2 秒超過上限的 1.25 倍，執行器和 `Boarding.Watch` 就中止；`FailMemory` 讓那個 bot 30 秒內不再接這件事。
 - **分層精確求解**（`ClearingHouse.Layers`）：人命、船、其他，依序在上一層剩下的人裡各做一次匈牙利指派；任期和換手上限維持穩定，
@@ -649,6 +676,53 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
   其他用 `Haul.ForSalvage`（穿裝備、重型潛水衣用手抱、回家收好、氧氣低就回船）。`WreckSalvage.Aftercare` 把被叫回的人手上的東西放下並計數。
 - **母港事實**：`HomeFacts` 放 Home & Harbor 轉接（`Integrations/HomeAndHarbor`）宣告的機器類型和害蟲標籤；母港程式只問它，不寫模組的名稱（R26＝0）。
 
+## 每個裝置一個主人（2.22.8）
+
+救火隊、門、反應爐、缺電的負載和破洞，各自只有一個由工作板授予的主人；2.22.7 的舊路留在開關後面
+（`<BoardFixes fireboard doorboard reactorowner weldboard helpboard>`、`<ShipFixes powerfeed>`；`cwp_board legacy` 全部關掉）。
+12-18 的項目（戰鬥協助、給藥順序、留船值班、港口通道的房間編號）是各功能裡有開關的修正。
+
+誰決定一扇門要怎樣、誰可以寫它？
+
+```mermaid
+flowchart LR
+  P[淹水、火災、壓力、收尾、巡門、救援、戰備] -->|DoorIntents.Want| A[DoorIntents：每扇門一個決定]
+  A -->|一個 DoorJob| B[工作板]
+  B -->|授予| X[AIObjectiveDoor]
+  X -->|DoorGate.Press Job| G[DoorGate：唯一的寫入者]
+  BD[BattleDoors] -->|DoorGate.Set Battle| G
+  G --> D[門]
+  D -->|SetState postfix| T[DoorTouch：真正的來源]
+  T -->|玩家剛動 10 秒／45 秒| G
+```
+
+- **救火隊（`DamageControl/Fire`，D-8.1–D-8.3、D-8.26）**：`FireFighting.Publish` 每間著火的房間最多 3 個鍵（不超過能用的滅火器），
+  利害 A-8.1 乘上份量 A-8.3。`Appraise` 問 FireSafety、拿滅火器的時間和路程；`AIObjectiveFireTeam` 是原版的滅火目標去掉遠火放棄（V1），
+  照 A-8.2 判卡住；因為敵人或目標消失而放棄時會標記，不會記成「拿不到滅火器」。泡沫不是滅火方法（D-8.34）：原版的泡沫手榴彈滅不了火。
+- **門的工作（`DamageControl/Doors`、`Navigation/Doorways`，D-8.4–D-8.7、D-8.28）**：每個門規則只說意圖；`DoorIntents` 每扇門選一個
+  決定（人命 > 船 > 其他，再比命數，同分關門），發一個 DoorJob；`DoorGate` 是唯一的寫門者（CWP120），和決定不符或玩家剛動過時拒絕
+  工作的按壓；`DoorTouch` 找出誰真的動了門（A-8.4），只有通行才算「事故中船員開的門」，戰備和收尾的寫入不算。巡門的「還需要」不算
+  自己派去關門的人。`Doorways.OpenableFrom`（接成 `HullChart.DoorSide`）讓按鈕只在一邊的關著的門在海圖上是單向的。
+- **反應爐唯一主人（`DamageControl/Reactor`，D-8.8–D-8.10、D-8.27、D-8.31、D-8.36、D-8.39）**：每個看守的反應爐一個 Fuel 種類的鍵；
+  `ReactorRules.Wanted` 選降溫、上電、換燃料（沒燃料時排在上電前）、改自動（只對運轉中、手動、不是電路控制的）或看守，停留 10 秒。
+  主人跑 `AIObjectiveReactorOwner`（`Override = false`）；房間只因為著火而危險時，FireSafety 允許就不歸 0。`ReactorOwner.MayOperate`
+  只在主人佔著控制台時把別人的自主操作歸 0；有人奉命操作時主人讓出。換燃料沿用 2.20.7 的燃料棒工作（D-8.32）。
+- **缺電有人處理（`DamageControl/Assessment/PowerFeed*`、`Dispatch.PowerFeed`，D-8.11–D-8.14、D-8.25、D-8.35）**：每個缺電負載
+  （2.22.3 的診斷，所以需要 `starvedwhy`）：斷線發修理工作 `(Job, 電箱, 41)`，繼電器只問，停掉的反應爐交給主人、燃料發電機交給加燃料，
+  過載只在手動的反應爐時交給主人；電池低於帳本目標、反應爐有餘量時充電（A-8.8）。抽水 0/秒的原因只回報（PumpWhy）。
+- **每個破洞上工作板（`DamageControl/Dispatch/Dispatch.Seal`、`Repairs/WeldReach.Board`，D-8.15、D-8.16）**：每個開著的破洞一個封洞工作；
+  工作板依每個人選最快的方法（艙內焊、船外焊、泡沫），焊槍沒燃料就以 WeldDry 結束（A-8.10）。被工作板收回的船外焊不算失敗。
+- **協作工作和認領（D-8.17、D-8.18）**：接手、遞物、清路、送電池和增援出艙在 `helpboard` 下是工作板的工作。ClaimBook 只留給舊路開關和
+  P2，等 D2 達成；認領那組算工作板路徑開著時的直接指派。
+- **單一寫入者（CWP120、I7）**：`ShipDomain.Writes` 宣告領域寫哪些裝置（門、反應爐、電池）；inspect 規則擋下寫入者檔案以外的寫入點，
+  繼電器的 `IsOn` 完全沒有寫入者。
+- **海上的庫存帳**：I6 讀 `StockLedger.UncoveredAtSea`；只能宣布的列經 `WorkBoard.QuietPosts` 變成安靜的工作板死信
+  （鍵 `restock:<庫存>/-1`，區域 庫存）。
+- **留船值班和港口通道的房間編號（8S-1、8S-3）**：`SubWatch.Rebind` 在原版 `CreateAutonomousObjectives` 清掉值班目標的同一格補回
+  （Ref R123）；`HullChart.KeyOf`／`HullOfKey` 給港口通道釋放了 ID 的房間自己的鍵（Ref R124）。
+- **戰鬥協助和給藥順序（K5、K6）**：每一項都是各功能裡有開關的修改（見 CHANGELOG 2.22.8）；次數在「戰鬥協助」「給藥」「哨站」回合行，
+  檢查在 `cwp_board check`（TESTING 2.22.8）。
+
 ## 下層呼叫上層
 
 下層有時需要某個功能的資訊。這時下層會宣告一個有安全預設值的委派，由 `App/Wiring.cs` 接上。主要的是這些（全部在 `Wiring.cs`）：
@@ -679,6 +753,9 @@ CWP 目標」的行程並回傳 false；每個呼叫的地方都檢查，執行�
 | `BoardJobs.Sources`（2.22.7 新增，`App/BoardKinds.Logistics.cs`） | 第二波的發布者（收納、掃地、整理、空罐、保養、物歸原主、清製造機、借東西、換燃料、充電、滅火器、砲彈、彈藥庫存、配槍、軍需、戰備、解藥）、`StockLedger.Publish`、`WreckSalvage.Publish` | 每個來源一個 try 和一個效能槽；工作板不寫功能的名字（2.22.7） |
 | `Executor.Trips.Forget`、`Executor.Trips.DamageActive` | `TaskSpawner.Forget`、`() => DamageControl.Active` | 行程表搬進 Board（2.22.7 C0）後，仍要告訴排程器行程沒了、問損管有沒有在跑 |
 | `BoardJobs.LegacyClaim` | `RosterSweep.Claim`（bot 是工作持有人時保持；逾時取消執行） | `jobswave2` 關掉時，物歸原主、保養、空罐、清製造機的舊路徑照 2.22.6 再認領差事（2.22.7 審查） |
+| `HullChart.DoorSide` | `Doorways.OpenableFrom` | 按鈕只在一邊的關著的門在海圖上是單向的（2.22.8，doorboard；D-8.41） |
+| `WorkBoard.QuietPosts` | `BoardKinds.StockQuietPosts`（`StockLedger.AnnounceLetters`） | 帳本只能宣布的列變成 `cwp_board why` 找得到的安靜死信（2.22.8 審查延後項；D-8.41） |
+| `BoardJobs.Sources`（2.22.8 新增） | `Teamwork.HelpJobs`（含 `Escort.PublishSorties`）、`PowerFeed.Batteries` | 協作工作和電池充電是工作板的工作（2.22.8） |
 
 只有在共用的部分不適合往下層移時，才新增這種接線。通常「事實」放在 `Crew`，「決定」留在做決定的功能裡。
 `ShipFacts` 就是這樣從 `DamageControl` 拆出來的，`MedicDuty` 則是從 `WorldState` 拆出來的。

@@ -1,6 +1,6 @@
 # Progress
 
-> 中文摘要：CWP 的進度表：已完成的版本（每版一行）、2.22.7（已做好並審查，等發布）、接下來的 2.22.8–2.22.10。
+> 中文摘要：CWP 的進度表：已完成的版本（每版一行，2.22.7 已發布）、2.22.8（已做好並審查，等發布）、接下來的 2.22.9–2.22.10。
 
 Updated on every important operation, first of all the Memory Bank files (order: progress > activeContext > decisionLog).
 The full notes per version are in [CHANGELOG](../CHANGELOG.md); the plan is in [ROADMAP](../ROADMAP.md).
@@ -12,6 +12,11 @@ shipped; the owner tests in play.
 
 ### 2.22 line: the whole ship as one closed system
 
+- [x] **2.22.7** (2026-12-19, tag `v2.22.7` = df0a6d2 on `dev-2.22`, branch `release-2.22.7`) Logistics wave 2: one
+  stock ledger at sea and in port (D5 targets, D8 host-side consumption file, purchase list), BoardJobs wave 2 with one
+  executor and `AIObjectiveSwap`, salvage of wrecks and ruins (off by default), H&H names out of the home code (R26 0),
+  outside rescue on by default (G15), the 12-18 storage and canister fixes (12 switches), hotfix 2.22.6.1 carried
+  forward. Review round and two rechecks fixed in `fix(2.22.7)` commits. Static checks only.
 - [x] **2.22.6.1** (2026-12-18, `hotfix/2.22.6.1` from `dfe0b71` = `v2.22.6` code + governance) Hotfix from the 12-18
   games, three packages merged: player surgery runs, table prep keeps to its place, cold storage, player patients at the
   outpost, station carry hand-over (A/C); muzzle lanes, boarding cover in the water, the board's own sortie, escort
@@ -96,44 +101,6 @@ shipped; the owner tests in play.
 
 ## Doing
 
-- [ ] **2.22.7: logistics wave 2, the stock ledger, salvage, Home & Harbor names out of the home code.** Built on
-  `dev-2.22` from `v2.22.6`.
-  - Stock ledger: every shortage becomes work in time (target, reorder point), turret ammo per turret, "advise to buy"
-    when nothing aboard can fix it; D8 persistence in a host-side file (never in the save).
-  - Logistics jobs onto the board (`BoardJobs` wave 2) and one executor; their private job lifecycles go.
-  - Salvage of wrecks and ruins (property risk cap, never outposts, stations, friendly subs or players' bodies),
-    heavy suits across water, bundles per trip.
-  - Home & Harbor names move from the home code into `Integrations/HomeAndHarbor` (lint R26).
-  - Carried over from 2.22.6: fracture, bleeding and organ tests read the adapters' aliases; surgery and triage guards
-    ask `Capabilities`.
-  - **Settle the outside-rescue run machine** that shipped off in 2.22.6: review against its decision table until a
-    round has no important finding, and only then switch `outsideretry` on by default.
-  - [x] C0 (integrator, 2026-12-18): contracts and stubs frozen (stock ledger, purchase list, consumption file, trip
-    ledger, salvage sites, salvage haul, storage room rows, wave-2 `Publish` stubs, `BoardJobs.Pinned`/`Legacy`,
-    `ItemScan.Candidates`, `HomeFacts` and `Compat.StoreOffer` complete, the H&H adapter unregistered); `Managed` renamed to
-    `Executor.Trips`; switches `<StockFixes ledger persist advisebuy storage triphours keeptrips>`,
-    `<BoardFixes jobswave2>`, `<IncidentFixes salvagewrecks>` with labels and the legacy line; new ratchet **R34**
-    (logistics owner picks, 18; the spec's "R33" was taken by 2.22.6). No behaviour change.
-  - [x] Packages merged into `dev-2.22` (2026-12-18, order K2 72ed850, K1 42c5a92, K4 92cc467, K3 654dddc) and the seam
-    fix 237219e; R34 18 → 0, R26 1 → 0, `ItemIndex` deleted.
-  - [x] Review round (2026-12-18): 72 verified findings; fixed or recorded in the settle commit
-    `fix(2.22.7): review fixes, version and docs` (version 2.22.7, CHANGELOG, REFERENCES R80-R99, docs, NOTES files
-    removed). Static checks only (the pre-commit hook's selected checks); never run in game.
-  - [x] Outside rescue: kept off at the settle (G12): this review found rescue-1 (important), fixed with rescue-2/3;
-    recheck rounds 2-5 found no outside-rescue issue, so `outsideretry` is **on by default** from 2.22.7 (G15).
-  - [x] Second recheck (2026-12-19, `fix(2.22.7): recheck 2: ...`): 10 findings fixed (actuator stops keep the
-    features' back-offs, sidearm interruptions unpenalised, Life/Ship chores never capped, salvage air stop not Done,
-    partly used welding fuel counted, role-less salvage tallied, salvage jobs cached, legacy lapses as 2.22.6, round
-    length at round end). Same switches; one new line id. Static checks only.
-  - [x] Hotfix 2.22.6.1 carried forward (`merge(2.22.7): carry hotfix 2.22.6.1 forward`, 4430f1f): its 15 switches
-    sit beside the 2.22.7 ones in the `cwp_board legacy` line; 2.22.7 includes it (CHANGELOG [2.22.7] intro).
-  - [x] 12-18 items folded in (2026-12-19, FIXPLAN-1218 section 2): packages F2 60a7b31 (canisters and harbor), F1
-    c48e0a7 (storage), F3 31388ba (chat width, docked round-end origins, executor words) merged in that order
-    (d956f4a, 565292e, 84ee7ac). 12 new switches, all default true, false = 2.22.7 before these rounds, all in the
-    `cwp_board legacy` line: `<StockFixes noplace mainrepick emptybin shelfswap cellsuse>`, `<HomeFixes cleanupcrates
-    stationcap stationspares stationfuel stationadvice widthfold endtags>`; the rest under `storage` and `jobswave2`.
-    Settings 781/781/781; patches unchanged (90 server). power-2 moved to 2.22.8. Static checks only.
-  - [ ] Release gate `sh .githooks/pre-commit --range v2.22.6..HEAD` on a clean tree, tag `v2.22.7`, GitHub Release.
 - [ ] **2.22.8: FireTeam, DoorJob, the reactor's single owner, the seal job, starved loads, combat assistance and the
   medication order** (`dev-2.22` from `v2.22.7` df0a6d2; SPEC-2.22.8, FIXPLAN-1218 §3.1-§3.3).
   - [x] C0 (e27769c): contracts, stubs, 25 switches (default true, in the `cwp_board legacy` line), R35 (12), CWP120, I7.
@@ -144,21 +111,23 @@ shipped; the owner tests in play.
     memory, I6 at sea, the Announce rows as quiet dead letters, dock-hull keys in DomainSmoke and CombatGear, REFERENCES
     R102-R125 (package ids renumbered), ratchets R35 12 → 0, R23 9 → 8, R22 397 → 396. Static checks only (the hook's
     selected checks; client build by hand); never run in game.
-  - [ ] Settle: CHANGELOG pair, README, ARCHITECTURE A-8.x, design doc, VANILLA-NOTES, ROADMAP, version 2.22.8, the
-    NOTES-K*.md files removed, decisionLog D-8.x; review round; release gate `--range v2.22.7..HEAD`.
+  - [x] Review round (2026-12-19, 48 verified findings) and settle in one commit `fix(2.22.8): review fixes, version and
+    docs`: every finding fixed (four with a smaller part fixed and the rest moved to 2.22.9: combat-8 timing, spec-4
+    seal/reactor keys, spec-5 live checks, experience-2 free-text reasons); version 2.22.8, CHANGELOG pair, README pair,
+    ARCHITECTURE A-8.1 to A-8.14 and "one owner per device", TESTING lines to look for, VANILLA-NOTES, design doc, ROADMAP
+    pair, REFERENCES R126-R128 and R116-R121 re-cited to the official source, decisionLog D-8.31 to D-8.41, NOTES-K*.md
+    removed, `ClaimBook.Kind` removed. Static checks only (the hook's selected checks); never run in game.
+  - [ ] Release gate `sh .githooks/pre-commit --range v2.22.7..HEAD` on a clean tree, tag `v2.22.8`, GitHub Release.
 - [x] **Governance adoption** (dfe0b71, on `dev-2.22` since 2.22.6): CONSTITUTION, bylaws, this Memory Bank, ROADMAP,
   two diagrams per key doc, Conventional Commits, hook-first verification (G1).
 
 ## Next
 
-- [ ] **2.22.8** (now in Doing) FireTeam (fire incident publishes offers, vanilla extinguishes), DoorJob (one kind and one writer for
-  doors), the reactor's single owner, the starved-load response (an engineer for a broken link or an open relay).
-  From 2.22.7: W4 free tests, W5 failure-memory causes, I6 at sea, the Announce
-  dead letter, the salvage return-only haul and tank swap. From the 12-18 rounds: power-2 (a stopped power source
-  handed to refuelling with the sub's surplus fuel, a shut-down reactor to its keeper, station batteries counted).
 - [ ] **2.22.9** Remove the old paths and the restore switches (D1): `cwp_board legacy`, `WorkBoard.Guard` fallbacks,
   `legacyFree`, every Restore switch; feature switches stay and "off" means vanilla. From 2.22.7: the wave-2 private
-  trip tables (D-7.2).
+  trip tables (D-7.2). From 2.22.8: the sortie ammo top-up during the sortie, live checks for armedwindow,
+  escortgap, escortammo and stableline, seal and reactor speech keys (D-8.37), reason ids for free-text reasons,
+  `ClaimBook` (D-8.17), the rod swap into `AIObjectiveSwap` (D-8.32).
 - [ ] **2.22.10** Consolidation: cross-version invariants, duplicate and dead code, docs and localisation consistency,
   CHANGELOG roll-up, README, Workshop description and changenote refresh. From 2.22.7: the ledger recount without
   LINQ, the departure machine (B7, D-7.18).

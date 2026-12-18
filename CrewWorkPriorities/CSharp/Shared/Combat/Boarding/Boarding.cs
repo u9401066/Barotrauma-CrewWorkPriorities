@@ -96,7 +96,7 @@ namespace CrewWorkPriorities
             said.Clear();
             tick = 0;
             Grants = 0;
-            TenureKept = 0;
+            ResetTenure();
             vesselAt = watchedAt = double.NaN;
             armed.Clear();
             guns.Clear();

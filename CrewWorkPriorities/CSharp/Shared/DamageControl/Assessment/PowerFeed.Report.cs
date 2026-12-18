@@ -3,8 +3,9 @@
 // prints only failures: (a) a BrokenLink load with a broken blocker for > 30 s whose blocker has neither a damage-control
 // Device job nor a repair job on the board; (b) a repair job on a blocker that isn't broken (a wrong cause); (c) a charge job
 // while an overload is live or the reactors have no headroom; (d) no write to a relay: PowerFeed has no write path at all
-// (RelayOpen only asks; checked statically: no IsOn/SetState in Dispatch.PowerFeed.cs or PowerFeed*.cs), so it has no
-// runtime test.
+// (RelayOpen only asks), so it has no runtime test: the static rule CWP120 (flag Relays, no allowed file) fails any CWP
+// assignment to a relay's IsOn (2.22.8 review spec-3). Plus (governance-5): powerfeed on with starvedwhy off is a problem,
+// because every answer but the batteries reads the starved diagnosis.
 using Barotrauma;
 using System.Collections.Generic;
 
@@ -76,6 +77,7 @@ namespace CrewWorkPriorities
         internal static void SelfCheck(List<string> problems)
         {
             if (problems == null || !On) { return; }
+            if (!Fixes.StarvedWhy.On) { problems.Add("電力：缺電有人處理（powerfeed）開著，但缺電原因診斷（starvedwhy）關著 → 斷線、繼電器、電源停都不會處理"); }
             double now = Timing.TotalTime;
             // (a)
             DamageControl.StarvedFacts(checkFacts);

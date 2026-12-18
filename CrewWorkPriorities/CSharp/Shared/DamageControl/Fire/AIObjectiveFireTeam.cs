@@ -1,3 +1,5 @@
+// Derived from Barotrauma Barotrauma/BarotraumaShared/SharedSource/Characters/AI/Objectives/AIObjectiveExtinguishFire.cs (v1.15.40.0, 0d8280eb13), modified for CWP. Barotrauma © FakeFish / Undertow Games, see EULA.txt (Ref R5).
+// (GetPriority keeps vanilla's IsAllowed/HandleDisallowed and active-enemy abandon lines, Ref R105. Under the EULA's terms, outside the MIT grant of LICENSE.)
 // contract 2.22.8 C0 (SPEC-2.22.8 §3.1, §4.3); body K1. The FireTeam lease's executor: vanilla's extinguish objective on the
 // leased hull with its own identifier (Labels.FireTeam, R21) and a GetPriority override (0 and Abandon when not allowed or an
 // active enemy is in the hull, vanilla's own test; 0 while FireSafety says this hand must not fight it, so the actuation's
@@ -20,6 +22,12 @@ namespace CrewWorkPriorities
 
         /// <summary>The leased hull (vanilla keeps its own copy private).</summary>
         internal readonly Hull Target;
+
+        /// <summary>
+        /// 2.22.8 review (fire-doors-4): this objective gave itself up for a reason that is not the extinguisher fetch (the hull
+        /// removed, an active enemy in it), so the fire's OnStop does not remember it as "no extinguisher".
+        /// </summary>
+        internal bool AbandonedForOther { get; private set; }
 
         /// <summary>An objective on <paramref name="target"/> for <paramref name="character"/>.</summary>
         public AIObjectiveFireTeam(Character character, Hull target, AIObjectiveManager manager, float priorityModifier = 1f)
@@ -44,12 +52,14 @@ namespace CrewWorkPriorities
             {
                 Priority = 0f;
                 Abandon = true;
+                AbandonedForOther = true;
                 return Priority;
             }
             if (!objectiveManager.HasOrder<AIObjectiveExtinguishFires>() && EnemyIn(Target))
             {
                 Priority = 0f;
                 Abandon = true;
+                AbandonedForOther = true;
                 return Priority;
             }
             Priority = FireSafety.Fightable(character, Target, out _) ? FireFighting.Priority : 0f;

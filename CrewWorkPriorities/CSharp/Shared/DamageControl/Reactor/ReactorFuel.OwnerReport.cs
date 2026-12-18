@@ -2,7 +2,7 @@
 // counts. Lines: "[CWP 反應爐] 唯一主人：…" (Key, once per owner), a mode's start (Key for Cool/PowerUp, Detail otherwise), a
 // yield to more urgent work (Key, with the reactor.yield alert), a player's manual setting kept (Detail, once per stretch), a
 // non-owner's autonomous operate set to 0 (Detail, once per bot a minute). The round line and the RESULT fields read the
-// counters; the self-check reads the seats (ReactorOwner's accessors, wired in Dev/ by the integrator: NOTES-K3).
+// counters; the self-check reads the seats (ReactorOwner's accessors, wired in Dev/ by the integrator: ARCHITECTURE 2.22.8 reactor owner).
 using Barotrauma;
 using Barotrauma.Items.Components;
 using System.Collections.Generic;
@@ -66,7 +66,10 @@ namespace CrewWorkPriorities
             yields++;
             string need = string.IsNullOrEmpty(why) ? "更急的事" : why;
             CrewWorkPriorities.Log.Key(LogArea.Damage, $"[CWP 反應爐] {Label(watch.Item)}：唯一主人：{bot.Name}（{ModeWord(watch.Seat.Mode)}）｜{need} → 讓出（反應爐改自動）");
-            Speech.Say(bot, Talk.Alert, Topic.Damage, Lines.Get("reactor.yield", "反應爐先交給自動，我去處理[need]。", ("need", need)), $"cwpreactoryield{watch.Item.ID}", 60f, fresh: true);
+            // 2.22.8 review (experience-1): the park reason is an internal label ("先去…"), kept for the Key line only; the radio
+            // says a localized word.
+            string spoken = Lines.Get("reactor.yield.need", "更急的事");
+            Speech.Say(bot, Talk.Alert, Topic.Damage, Lines.Get("reactor.yield", "反應爐先交給自動，我去處理[need]。", ("need", spoken)), $"cwpreactoryield{watch.Item.ID}", 60f, fresh: true);
         }
 
         /// <summary>A player's manual setting is kept (on manual, a player its last user): counted and said once per stretch.</summary>
@@ -84,7 +87,7 @@ namespace CrewWorkPriorities
             CrewWorkPriorities.Log.Detail(LogArea.Damage, $"[CWP 反應爐] {Label(reactor.Item)}：手動控制，玩家是最後設定的人 → 不改回自動、不覆蓋");
         }
 
-        /// <summary>PriorityRules set a non-owner's autonomous operate on a reactor to 0 (NOTES-K3): counted and said once per bot a minute.</summary>
+        /// <summary>PriorityRules set a non-owner's autonomous operate on a reactor to 0 (ARCHITECTURE 2.22.8 reactor owner): counted and said once per bot a minute.</summary>
         internal static void NoteNonOwnerZero(Character bot)
         {
             if (bot == null) { return; }
@@ -101,6 +104,13 @@ namespace CrewWorkPriorities
 
         /// <summary>The bot holding the owner lease on <paramref name="reactor"/> (null: none, or the owner is off).</summary>
         internal static Character OwnerOf(Item reactor) => OwnerLease(reactor)?.Bot;
+
+        /// <summary>
+        /// The owner claims <paramref name="reactor"/>'s controls: it is watched and an operate or swap offer stands on it (Cool,
+        /// PowerUp, Auto or Swap; not the warden's Ward). Unwatched reactors and quiet ones are left to vanilla.
+        /// </summary>
+        internal static bool OwnerClaims(Item reactor) =>
+            OwnerOn && reactor != null && watches.TryGetValue(reactor, out var watch) && watch.Seat.Published && watch.Seat.Mode != ReactorMode.Ward;
 
         /// <summary>The round line (§10.2): "反應爐：主人 n 人次（看守 a、降溫 b、上電 c、換燃料 d、改自動 e、撤離 f）；讓出 y；非主人操作歸 0 z；玩家設定保留 p".</summary>
         internal static string OwnerRoundLine()
@@ -126,7 +136,8 @@ namespace CrewWorkPriorities
                 if (item.Removed) { continue; }
                 var seat = watch.Seat;
                 var owner = OwnerOf(item);
-                CheckOthers(problems, watch, owner);
+                // Only while the owner claims the controls (review reactor-power-5): otherwise vanilla's own operate is allowed.
+                if (owner != null || OwnerClaims(item)) { CheckOthers(problems, watch, owner); }
                 // (a') a held lease between executors is normal for a second; 15 s is a lost switch.
                 bool idle = owner != null && seat.Exec == NoExec && seat.Pending == NoExec && seat.Lease.State != LeaseState.Parked;
                 if (!idle) { idleSince.Remove(item); }

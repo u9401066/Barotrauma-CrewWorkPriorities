@@ -567,6 +567,34 @@ flowchart TD
 - **租約結束時，執行器已經放棄了目標**：CWP 的執行器先跑執行器的結束（放棄還在跑的目標、記一次失敗），再跑工作種類自己的結束；想分辨「被叫走」和
   「失敗」的種類要看租約的結束原因，不是看 `Abandon`。
 
+## 火、門、反應爐和死亡的順序（2.22.8）
+
+- **bot 會自己放棄遠處的大火。** `AIObjectiveExtinguishFire.GetPriority` 對沒有命令的 bot：房間裡有活著的敵人就放棄；火勢大於
+  0.75、不在傷害範圍、看不到也不近，而房名沒有 reactor、engine、command 時也放棄（AIObjectiveExtinguishFire.cs :29–74）。CWP 的
+  救火手保留敵人那條，拿掉遠火放棄：路程工作板已經算過了。（V1；Ref R100、R105）
+- **「set_state」不會在門上留下操作者。** `Door.ReceiveSignal` 收到「toggle」會記下送訊號的人，「set_state」不會；切換型的
+  `Controller` 每一格都送出狀態、沒有送出者；`Item.SendSignal` 沿著線路保留最早的 `signal.source`；動作感應器送訊號沒有送出者；
+  `Item.TryInteract` 用按的人（包括玩家）呼叫每個元件的 `Pick`/`Select`。所以要知道誰真的動了門，得在一秒內從門沿著線路往回找
+  （Door.cs :368–394、:856–886；Controller.cs :343–353、:599–630、:725–748）。（V5–V8；Ref R108、R109）
+- **AI 離開反應爐時，反應爐會回到自動。** 最後一個 AI 操作者離開時，`ReactorBase.Update` 設 `AutoTemp = true`；`CrewAIOperate`
+  只有技能成功率高於 0.3 才加燃料，會自己裝燃料棒（`NeedMoreFuel`），沒有 `Override` 時讓給玩家的設定
+  （ReactorBase.cs :168–180、:401–571）。（V9、V10；Ref R110）
+- **操作目標的 `Override` 預設是 true，房間不安全時不管怎樣都是 0。** `AIObjectiveOperateItem.GetPriority` 對最後由玩家操作的反應爐
+  （不是命令）、已經在運轉的反應爐的自主上電、以及在 bot `UnsafeHulls` 裡的目標都給 0，就算有 `OverridePriority` 也一樣
+  （AIObjectiveOperateItem.cs :34、:113、:123–192）。反應爐房著火時所有 bot 都不會去碰控制台，除非 CWP 替唯一的主人解開。
+  （V11；Ref R111、R127）
+- **電路控制的反應爐不算「手動」。** 最近一秒有 `set_fissionrate`／`set_turbineoutput` 訊號時 `CurrentlyControlledBySignals` 是 true，
+  `Reactor.Update` 每一格把目標推向訊號值；這時再開 `AutoTemp` 兩邊會打架（Reactor.cs :115、:162–185）。（Ref R126）
+- **電池充到一半。** `PowerContainer.CrewAIOperate` 的「charge」把充電速度調向 `aiRechargeTargetRatio` 0.5；運轉中調整會標
+  `HasBeenTuned`（PowerContainer.cs :88–139、:314–344）。（V12；Ref R112）
+- **破洞永遠不會全開。** `Structure.SetDamage` 讓壞掉的牆段的缺口最多開到 `LargeGapOpenness` 0.75，而 `AIObjectiveGoTo.SeekGaps`
+  只走 `Open ≥ 1` 的缺口：原版從不從破洞游進去（Structure.cs :63、:1389；AIObjectiveGoTo.cs :876–885）。（Ref R116、R117）
+- **`CurrentHull` 在缺口旁會慢半拍。** 角色離自己船的缺口 150 px 內時，`Ragdoll.FindHull` 保留原來的房間，所以剛游出破洞的人
+  還「在」房間裡（Ragdoll.cs :1180、:1240）。（Ref R128）
+- **死亡在傷害呼叫裡面發生。** `CharacterHealth.ApplyDamage` → `KillIfOutOfVitality` → `Character.Kill` 在 `Character.DamageLimb`
+  回傳前就觸發 `OnDeath`，所以 `DamageLimb` 的 postfix 在死亡之後才跑：致命的那一槍要在攻擊的 prefix 記下
+  （Character.cs :5593–5706；CharacterHealth.cs :663、:1184–1191、:1231）。（Ref R120）
+
 ## 伺服器
 
 - **沒有玩家存活，也沒有人能重生時，回合會在 120 秒後結束。** 沒有人連線的伺服器也一樣。測試通道會阻止這種情況。

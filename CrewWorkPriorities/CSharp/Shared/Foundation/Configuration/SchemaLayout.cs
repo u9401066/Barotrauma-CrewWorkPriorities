@@ -1,8 +1,8 @@
 // contract 2.22.3 C0 (SPEC-2.22.3 §3.3, §4.2): the frozen layout table. Owner after C0: K2 (it may move a section after
-// reading its class summary and records the move in NOTES-K2; the self-check fails only on unmapped sections).
+// reading its class summary and records the move in the 2.22.3 NOTES-K2, removed at its settle; the self-check fails only on unmapped sections).
 // 2.22.3 K2: the table read against every registered SettingsSection and its class summary (Refuel, Tidy added; Carry, Readiness,
 // Lights to Logistics; Bans, Rounds, Watch, Passengers, Scanner to Medical); the Integrations switches are features (their tab
-// is Compat, not Advanced); Applies checked by grep (NOTES-K2): the Integrations switches and logfile apply at once (Wiring.cs
+// is Compat, not Advanced); Applies checked by grep (the 2.22.3 NOTES-K2, removed): the Integrations switches and logfile apply at once (Wiring.cs
 // Config.Loaded → Integrations.Redeclare; LogFile.Wanted reads Fixes.LogFile.On at every write), and of ContentFixes only the
 // repairs already made in memory wait for a restart (the extinguisher's is checked at every spray).
 using System;
@@ -71,7 +71,7 @@ namespace CrewWorkPriorities
         };
 
         /// <summary>
-        /// K2: settings that wait for a restart (§3.3; grep evidence in NOTES-K2): the content repairs made in memory at load
+        /// K2: settings that wait for a restart (§3.3; grep evidence in the 2.22.3 NOTES-K2, removed): the content repairs made in memory at load
         /// (ContentFixes wearables and skill aliases stay repaired until the game restarts) and the pause menu's button.
         /// </summary>
         private static readonly HashSet<string> nextLaunch = new HashSet<string>(StringComparer.Ordinal)
@@ -86,7 +86,7 @@ namespace CrewWorkPriorities
         private static readonly HashSet<string> nextRound = new HashSet<string>(StringComparer.Ordinal)
         {
             "runtimefixes.patchclock",
-            // 2.22.5 (integrator, NOTES-K2 §2): the recovery machine is built with its deadline (RecoveryBook.BuildMachine) and
+            // 2.22.5 (integrator, the 2.22.5 NOTES-K2 §2, removed): the recovery machine is built with its deadline (RecoveryBook.BuildMachine) and
             // rebuilt only when no checklist is live or at the round start, so a new deadline waits for that.
             "incidentfixes.recoverydeadline",
             // 2.22.7 (C0, SPEC-2.22.7 §4.4): the consumption file is read at the round start (ConsumptionFile.Load), and the
@@ -104,7 +104,7 @@ namespace CrewWorkPriorities
             // work, so its switches and its deadline sit on the Damage tab, not IncidentFixes' Combat; readydevices is already
             // there (ShipFixes). waterrange and cluehorizon stay on Combat and suitminutes on Damage (their sections' tabs);
             // waterparty, survey and suitdeadline are Restore (Advanced). Every 2.22.5 key but recoverydeadline applies at
-            // once (Config.Load reads it again and each is read at use time); recoverydeadline is in nextRound (NOTES-K2 §2).
+            // once (Config.Load reads it again and each is read at use time); recoverydeadline is in nextRound (the 2.22.5 NOTES-K2 §2, removed).
             ["incidentfixes.recovery"] = SettingTab.Damage,
             ["incidentfixes.recoverydoors"] = SettingTab.Damage,
             ["incidentfixes.recoverydeadline"] = SettingTab.Damage,
@@ -188,7 +188,7 @@ namespace CrewWorkPriorities
             {
                 foreach (var s in sections) { t[s] = tab; }
             }
-            // K2 moves (NOTES-K2): Watch, Rounds, Bans (Medical/*: watchful waiting, ward rounds, medical.xml bans), Passengers
+            // K2 moves (the 2.22.3 NOTES-K2, removed): Watch, Rounds, Bans (Medical/*: watchful waiting, ward rounds, medical.xml bans), Passengers
             // (Medical/FirstAid: passenger care) and Scanner (Medical/Supplies: the health scanner) to Medical; Carry (the carry
             // ledger, Logistics/Storage/Tidy), Readiness (Logistics/Departure: the port checklist) and Lights (Escort/Equipment:
             // the escorts' flashlights) to Logistics; Refuel and Tidy (Logistics, missing from the table) added.

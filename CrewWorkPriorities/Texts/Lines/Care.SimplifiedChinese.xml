@@ -41,4 +41,9 @@
   <!-- 2.22.8 (8M-10, 8S-2): the surgeon named in the surgery call; a hurt player at the station told why nobody is with him. -->
   <cwpline.care.bed.surgeonwill>[player]，你[reason]，到[room]的病床旁边躺上去，[surgeon]会来开刀。</cwpline.care.bed.surgeonwill>
   <cwpline.care.station.reason>[player]，你在哨站受伤了：[why]。</cwpline.care.station.reason>
+  <cwpline.care.bed.surgeonme>[player]，你[reason]，到[room]的病床旁边躺上去，我来开刀。</cwpline.care.bed.surgeonme>
+  <cwpline.care.bed.need>需要开刀</cwpline.care.bed.need>
+  <cwpline.care.station.nobed>没有能用的病床</cwpline.care.station.nobed>
+  <cwpline.care.station.busy>医护都在做更急的事</cwpline.care.station.busy>
+  <cwpline.care.station.other>医护还来不了</cwpline.care.station.other>
 </infotexts>

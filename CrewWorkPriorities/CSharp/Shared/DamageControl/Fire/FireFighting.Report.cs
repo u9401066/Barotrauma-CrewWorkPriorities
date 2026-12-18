@@ -1,5 +1,5 @@
 // 2.22.8 (K1, SPEC-2.22.8 §10.2, §10.3): the fire team's round line, the RESULT fields and the 火場 self-checks (a)-(c),
-// read by the integrator's Outcomes and Dev live check (NOTES-K1). Read-only; prints nothing itself.
+// read by the integrator's Outcomes and Dev live check (ARCHITECTURE 2.22.8 FireTeam). Read-only; prints nothing itself.
 using Barotrauma;
 using System;
 using System.Text;

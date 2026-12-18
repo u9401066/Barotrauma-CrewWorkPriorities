@@ -41,8 +41,8 @@ namespace CrewWorkPriorities
         private static readonly FreeNeed OutsideNeed = FreeNeed.Legacy(float.NaN, FreeClaims.None, FreeFlags.Far | FreeFlags.MainSub | FreeFlags.BothHands, null, WorkClass.Ship,
             WorkKind.DamageDuty);
 
-        /// <summary>&lt;BoardFixes weldboard&gt;, latched for the round (a Restore switch applied at the next round).</summary>
-        internal static bool BoardSwitch => boardSwitch ??= Fixes.WeldBoard.On;
+        /// <summary>&lt;BoardFixes weldboard&gt;, latched for the round (a Restore switch applied at the next round); a legacy round turns it off at once.</summary>
+        internal static bool BoardSwitch => (boardSwitch ??= Fixes.WeldBoard.On) && !Fixes.LegacyRound;
 
         /// <summary>The Seal offer chooses the method per bot: weldboard on for this round and the board deciding the damage duties.</summary>
         internal static bool OnBoard => BoardSwitch && Dispatch.BoardDecides;
@@ -154,6 +154,22 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
+        /// 2.22.8 review (reactor-power-8): the board ended the Seal lease of the outside trip <paramref name="o"/> (outranked,
+        /// withdrawn, revoked) before the trip itself finished or gave up: the trip is released without marking the breach as
+        /// tried or starting the cooldown, since nobody failed the weld. A welder dead or down still counts as a failed trip.
+        /// </summary>
+        internal static void BoardTripReleased(Character bot, AIObjective o)
+        {
+            if (outside == null || o != outside || outside.Finished || outside.Abandon) { return; }
+            if (bot == null || bot.Removed || bot.IsDead || bot.IsIncapacitated) { return; }
+            Log.Detail(LogArea.Damage, $"[CWP 焊補] 船外焊 G{outsideFor?.Gap?.ID.ToString() ?? "?"}：{bot.Name} 的工作被工作板收回 → 不算焊失敗、不冷卻", Color.Gray);
+            outside.Abandon = true;
+            outside = null;
+            outsideFor = null;
+            outsideLapsed = false;
+        }
+
+        /// <summary>
         /// The board's foam grenade for <paramref name="gap"/> (Dispatch's Seal actuation, Make): a single-breach grenade
         /// (AIObjectiveFoamGrenade.Single). <paramref name="faster"/>: an outside trip was possible but slower. Null: another bot's
         /// grenade for it is on its way.
@@ -180,7 +196,7 @@ namespace CrewWorkPriorities
         {
             if (gap == null || !boardFoams.TryGetValue(gap, out var f) || f.Objective != objective) { return; }
             boardFoams.Remove(gap);
-            // NOTES-K4 §6: the armed drop goes into FoamGrenades' recent-drop memory (its cooldown near it), as the errand's.
+            // ARCHITECTURE 2.22.8 seal: the armed drop goes into FoamGrenades' recent-drop memory (its cooldown near it), as the errand's.
             FoamGrenades.BoardRunStopped(f.Bot, f.Objective);
             if (f.Objective.Armed) { foamed.Add(gap); }
         }

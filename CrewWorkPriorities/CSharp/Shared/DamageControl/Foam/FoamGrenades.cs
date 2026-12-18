@@ -146,7 +146,7 @@ namespace CrewWorkPriorities
             if (DamageControl.Level < 2) { failures = 0; }
             if (requested != null && (requested.Removed || !ShipFacts.IsLeak(requested) || !Config.Enabled || !Settings.Enabled || !Precious.Allowed)) { requested = null; }
             if (!Config.Enabled || !Settings.Enabled || DamageControl.Level < 2 || now < nextTry) { return; }
-            // 2.22.8 (K1, weldboard): the Seal duty on the board picks the foam method per bot (Method, SealAct); the errand only without it.
+            // 2.22.8 (K1, weldboard): the Seal duty on the board picks the foam method per bot (Method; WeldReach.MakeFoam runs it); the errand only without it.
             if (!ErrandPicks) { return; }
 
             Gap target = null;

@@ -2068,6 +2068,41 @@
       1b、2b、3、4 因為人一直倒著而無效（情境已改成每階段先治傷）；戰備換裝一次都沒穿上：登艦者太近，規劃器判「來不及」是對的（情境已改成放在最遠的房間）。
     · 對照（off）：只剩兩個 bot，只跑了階段 1 和 1b，條件不同，不能直接比。下一次要再跑 cwp:scenario tangle gear 和 tangle off。
 
+  ======== 2.22.8 ========
+
+  「每個裝置一個主人」：救火隊、每一扇門、反應爐、缺電的負載和每一個破洞都只有一個由工作板授予的主人；門和反應爐的控制台只有一個寫入者。
+    12-18 遊戲紀錄帶來戰鬥協助的修正，以及可以在 F3 稽核的給藥順序（每次給藥一行，只有違規才紅字）。
+    玩家只被計算，從不被指派；你的命令永遠優先。每一項都有自己的開關（false＝2.22.7）；cwp_board legacy 照樣讓整個回合回到 2.20.7。
+    D2 還沒達成，舊的損管路徑 P1／P2 仍留在開關後面。只做了離線檢查和一輪整體審查，從沒在遊戲裡跑過。沒有新增補丁（伺服器 90 個，遊戲本體 91 個）。
+
+  你會注意到的（說明寫在各開關旁）：
+    · 救火隊（<BoardFixes fireboard>，下一回合生效）：每間著火的房間最多三個人，依誰有危險計價；20 秒沒讓火變小就換人；沒人能去時說一次原因。
+    · 門（<BoardFixes doorboard>，下一回合生效）：淹水、火災、壓力、重開、巡門、救援、戰備都只說想要什麼，每扇門一個決定（人命優先，同分關門），
+      派一個人去；玩家動過的門 10 秒內不碰（沒有人命危險時 45 秒）；按鈕只在一邊的門在路線裡是單向的。
+    · 反應爐（<BoardFixes reactorowner>）：降溫、上電、換燃料棒、改回自動、看燃料都是同一個主人；房間只因為著火而危險時照樣操作；
+      有 bot 奉命操作或玩家在控制台時退開；關著的備用反應爐和電路控制的反應爐不碰；沒燃料先換燃料棒再上電。
+    · 缺電有人處理（<ShipFixes powerfeed>，需要 starvedwhy）：電箱壞了派人修，繼電器只問，停掉的反應爐交給主人、發電機交給加燃料，
+      反應爐有餘力時充電池。
+    · 破洞（<BoardFixes weldboard>，下一回合生效）：每個人選最快的方法（裡面焊、船外焊、泡沫手榴彈）；焊槍沒燃料或 15 秒沒進展就換人。
+    · 協作（<BoardFixes helpboard>，下一回合生效）：接手、遞物、清路、送電池、增援出艙由工作板決定。
+    · 戰鬥協助（12-18）：被壓制的敵船不再讓大家都待在船裡（armedwindow）；掩護者 30 秒內不換，除非倒下、受傷或沒子彈（<IncidentFixes covertenure>）；
+      護衛從破洞游進你的房間（escortgap）、丟雜物換彈藥（escortammo）；第二砲手不亂換（gunnergrace）；倒下的玩家聽到「X 過去了」（stableline）；
+      自行出艙補彈藥（armoryammo）；致命一槍說成擊殺。
+    · 給藥（12-18，<CareFixes>）：有 Neurotrauma 時呼吸或心跳停止、缺氧 30 以上、鴉片過量 10 以上不給鴉片（opiateguard；手術麻醉只看過量 25）；
+      危急先救命（lifefirst）；胸針快退前就換（needlerenew）；神效劑只在失血 40 以上（deusizine）；先繃帶再石膏（castbandage）；
+      只列合血型的血袋（bloodfit）；真的缺才說缺藥（missingnow）；選藥快取（memokey）；心跳停止派 CPR 較好的人（arrestfirst）。
+    · 哨站（12-18）：留船值班不亂換人（<HomeFixes keepwatch>）；哨站受傷的玩家 30 秒內有醫官或原因（stationpatient）；港口通道不混房間（<BoardFixes dockhulls>）。
+
+  F3：[CWP 火場] [CWP 門] [CWP 反應爐] [CWP 電力] [CWP 焊補] [CWP 給藥] [CWP 擊殺] [CWP 陪同]。回合報告多了 火場、門、反應爐、電力、
+    給藥（有記到才印）、哨站、戰鬥協助。RESULT 多了 fire_leases、fire_unstaffed、door_jobs、door_refused、door_writers2、door_src_unknown、
+    reactor_owners、reactor_nonowner、power_feed、power_fixed、battery_jobs、welders_zeroed、dose_logged、dose_wrong。
+    cwp_board check：火場、門 (a)–(d)、反應爐、電力 (a)–(c)、焊補 (a)–(c)、認領 (a)–(b)、醫藥 (k)–(l)、戰鬥協助 (a)–(b)。
+  請回報：反應爐那行（主人、非主人歸 0、讓出）、門那行（door_writers2 和 door_src_unknown 必須是 0）、火場那行（沒人去的次數）、
+    給藥那行（違規必須是 0，紅字整行貼上）、戰鬥協助那行（第二砲手最短間隔）、有沒有 [CWP 自檢] 失敗行。
+  已知的估計和限制：A-8.1–A-8.14、A-8.K6a–e（見 ARCHITECTURE）；SwapRod 保留（D-8.32）；ClaimBook 留給舊路開關（D-8.17，2.22.9 刪）；
+    泡沫不是滅火方法（D-8.34）；封洞和反應爐的台詞用自己的發話鍵（D-8.37）；自行出艙補彈藥在護衛結束後才去（2.22.9）；
+    armedwindow、escortgap、escortammo、stableline 只有回合行沒有即時檢查（2.22.9）；別的模組給的原因文字在非中文只說通用的詞（2.22.9）。
+
   ======== 2.22.7 ========
 
   「物流第二波」：一本庫存帳，海上和港口用同一張目標表（潛水衣、氧氣瓶、焊槍燃料、滅火器、燃料棒、電池、砲彈、藥品、收納空間）；
@@ -3176,7 +3211,7 @@
        coldstore：要冷藏的東西（物品自己的 XML 在非 refrigerated 容器裡會壞：Neurotrauma 的凝膠冰袋、器官、斷肢）只收進冷藏容器
        （Neurotrauma 可攜式的冷藏盒放在藥櫃裡也算），一般櫃子不放；沒有放得下的冷藏容器就留在 bot 身上（身上和地上不會壞）。bot 放錯的會被集中收進冷藏容器；
        玩家放的、或沒有冷藏空間、bot 不能搬的，每次停留每件寫一行「[CWP 收納] 冷藏：… 正在壞（…）」。所有權和「玩家放的不動」規則不變。false＝2.22.6。
-       2.22.8：opiateguard="true"（12-18 遊戲紀錄 §3.3 8M-3）：鴉片類藥物禁忌：呼吸停止、心跳停止、缺氧 30 以上或鴉片過量 10 以上的病人不給鴉片類藥物，缺藥清單和製作目標也不列。false＝只在過量 25 以上擋。
+       2.22.8：opiateguard="true"（12-18 遊戲紀錄 §3.3 8M-3）：鴉片類藥物禁忌（只在有 Neurotrauma 時）：呼吸停止、心跳停止、缺氧 30 以上（Deep Sea Warfare 的強效鴉片是 20）或鴉片過量 10 以上的病人不給鴉片類藥物，缺藥清單和製作目標也不列；手術麻醉不受這條限制，只看過量 25（2.22.8 審查）。false＝只在過量 25 以上擋。
        2.22.8：lifefirst="true"（12-18 遊戲紀錄 §3.3 8M-4）：危急時先救命：不只心跳停止，生命徵象危急時也先做救命的處置（止血照做）；報告先列生命徵象再列骨折。false＝只在心跳停止時。
        2.22.8：needlerenew="true"（12-18 遊戲紀錄 §3.3 8M-5）：胸針提早換：裝了 Neurotrauma 時，氣胸或心包填塞的胸針在藥效結束前約 100 秒重新插。false＝沒了才插。
        2.22.8：deusizine="true"（12-18 遊戲紀錄 §3.3 8M-6）：神效劑只在大失血用：失血 40 以上（或心室顫動、心跳停止）才要神效劑，需要醫療技能 72。false＝舊規則。
@@ -3253,7 +3288,7 @@
        2.22.8：escortammo="true"（12-18 遊戲紀錄 §3.2 8C-7）：護衛丟雜物換彈藥：戰鬥中護衛的槍沒彈藥時，把最沒用的雜物放在自己船的地上，換一份彈藥。false＝沒空位就不帶。
        2.22.8：gunnergrace="true"（12-18 遊戲紀錄 §3.2 8C-8）：第二砲手不亂換：第二砲手選定後，一段時間內不換人，除非倒下或有命令。false＝每次重算都可能換。
        2.22.8：stableline="true"（12-18 遊戲紀錄 §3.2 8C-11）：玩家倒下時不說穩住：玩家危急或倒下時，船況通報不說「穩定下來了」，改說「船上穩住了，你撐著，有人過去」。false＝2.22.7 的說法。
-       2.22.8：armoryammo="true"（12-18 遊戲紀錄 §3.2 8C-12）：出艙護衛只補彈藥：工作板派的出艙，軍需只補彈藥、不去拿武器。false＝2.22.7 的軍需。 -->
+       2.22.8：armoryammo="true"（12-18 遊戲紀錄 §3.2 8C-12）：船員自行出艙（不是玩家命令的）替手上的槍補彈藥，從不拿武器；護衛期間排不上，護衛結束後才去補，補到才算一次。false＝不補（2.22.7）。 -->
   <CombatFixes standaside="true" standasideall="false" gatecache="true" encounterteam="true" stayinside="true" stayrange="80" stayhold="30" stayholes="true" muzzlelanes="true" lanerange="100" lanewidth="1" playerguard="true" turretlane="true" lanerescue="true" muzzlefrom="true" lanewall="true" laneshoo="true" combataside="true" armedwindow="true" escortgap="true" escortammo="true" gunnergrace="true" stableline="true" armoryammo="true" />
 
   <!-- 戰備換裝與護甲評分（2.21.3）：每一項 true 是新規則、false 回到 2.21.2（只有平時換裝）；cwp_board legacy 本回合全部關閉。
@@ -3331,7 +3366,7 @@
            doorhorizon 秒內（30–600，預設 120）會變成致命水壓的房間才算淹水區：這個預測來自潛水衣路線，<SuitRun enabled="false"> 時只關已經淹滿受壓的那一區（F3 寫一行說明）。
            玩家打開船員關的門：45 秒內不再關；bot 打開的 5 秒後再關（那個 bot 正要從那扇門經過才算它開的，剛關完門停在門邊不算；遠處面板或感應器打開的當作不明，45 秒）。
            淹水區的房間裡還有人時，舊的隔艙關門規則不關那一區的任何一扇門（只是路過一扇門的人不算）；火場關門只讓開有人要經過的門。false＝2.22.2。
-         starvedwhy：重要設備開著卻沒電時，寫出一個原因（沒電源、電源停了、過載、斷線、繼電器開著、不明），只診斷、不處理；
+         starvedwhy：重要設備開著卻沒電時，寫出一個原因（沒電源、電源停了、過載、斷線、繼電器開著、不明），本身只診斷；2.22.8 的 powerfeed 讀這些原因去處理，關掉 starvedwhy 它也只剩電池充電；
            brokenlink：耐久度百分比在這個值（0–50，預設 0＝只有完全壞掉才算）以下的接線盒、繼電器、電池算壞掉。false＝不寫原因。
        2.22.5（cwp_board legacy 時全部關掉）：
          suitdeadline：事故平息後 suitminutes 分鐘內（1–30，預設 5）潛水衣都要收好，逾時改放最近有空位的櫃子；false＝舊的重試間隔（30 秒 × 2^n，只放原本的櫃子）。
@@ -3345,7 +3380,7 @@
          refilltag：安全拆解判斷「有容器能把它充回來」時，照充氣架自己的條件（HasTag="refillableoxygensource"）：
            只有標成可充的氧氣瓶算可充；一次性的氧氣電池（EK Oxygen Cell）用完是空罐，0% 在船上照安全拆解處理（哨站的仍然不拆）；
            自檢「安全拆解：只有標成可充的才算可充」；false＝照 2.22.6（架子收的都算可充）。
-       2.22.8：powerfeed="true"：重要設備缺電時有人處理：斷線就派人修，繼電器被關就問玩家，反應爐的問題交給反應爐主人；電池低於目標且電力有餘時充電；false＝只診斷不處理。 -->
+       2.22.8：powerfeed="true"：重要設備缺電時有人處理：斷線就派人修，繼電器被關就問玩家，反應爐的問題交給反應爐主人；電池低於目標且電力有餘時充電；需要 starvedwhy="true"（關著時只剩電池充電，並印一行自檢）；false＝只診斷不處理。 -->
   <ShipFixes switchrelay="true" fuelgens="true" refilltag="true" ballastsinking="true" ascend="true" ascendat="600" ascendflood="0.5" airalert="true" airneed="true" playersuit="true" playersuitahead="120" outsideedge="true" edgememory="300" evacuate="true" evacmargin="15" pressuredoors="true" doorhorizon="120" starvedwhy="true" brokenlink="0" suitdeadline="true" suitminutes="5" readydevices="true" powerfeed="true" />
 
   <!-- 母港（2.22.1，母港自主）：停靠在自己的哨站時，沒有倒數在跑，是最便宜的時間；閒著的 bot 把時間拿來補下一趟要用的東西、補哨站、
@@ -3574,7 +3609,7 @@
            配發武器的說明也不再寫「執行玩家指令中」；船上派不出人時，無線電的原因寫「不出艙的時段（敵船砲塔在射程內）」，不再寫「砲火射界」。
        2.22.7：salvagewrecks（預設 false）：允許船員到「已經有人進去過、沒有已知敵人或怪物、核心已死」的沉船和遺跡拾回有用的東西；從不拿哨站、友方、中立的東西，
          也不碰玩家的遺體；true＝開。一個地點最多 salvagehands 人、salvagetime 秒；我們的船開走時收工回船。cwp_board legacy 時關掉。
-       2.22.8：covertenure="true"（12-18 遊戲紀錄 §3.2 8C-5）：掩護不頻繁換人：登艦掩護和拖出在準備時有最短任期，緊急時也一樣，每次換手都記錄。false＝2.22.7 的任期。 -->
+       2.22.8：covertenure="true"（12-18 遊戲紀錄 §3.2 8C-5）：掩護不頻繁換人：登艦掩護和拖出在授予後 30 秒（準備時 40 秒）不換人，緊急時也一樣；掩護者倒下、受傷、下班或沒有有子彈的槍就交出去，每次換手都記錄。false＝2.22.7 的任期。 -->
   <IncidentFixes enemyvessel="true" boarding="true" extract="true" turretfirst="true" checklist="true" salvage="false" salvagewrecks="false" breach="true" fire="true" waterparty="true" recovery="true" recoverydoors="true" survey="true" boardwater="true" ownsortie="true" range="200" silentafter="45" boardhands="2" salvagehands="2" salvagetime="600" salvageminprice="200" waterrange="30" recoverydeadline="600" cluehorizon="600" covertenure="true" />
 
   <!-- 狀態機（2.22.4）：

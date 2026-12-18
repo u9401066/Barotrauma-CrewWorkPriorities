@@ -210,7 +210,10 @@ namespace CrewWorkPriorities
             m.Who = who;
             m.At = now;
             m.Opened = open;
-            m.InIncident = open && source == DoorSource.Bot && IncidentOpen;
+            // 2.22.8 review (fire-doors-2): only a traversal opening counts as "opened during an incident". A Battle write (BattleDoors
+            // reopening after a fight) or a Job write whose winning intent is Restore or Battle (Recovery's reopening) puts the
+            // door back to its normal state, so the patrol must not shut it again afterwards.
+            m.InIncident = open && source == DoorSource.Bot && IncidentOpen && !(gateDepth > 0 && Deliberate(door));
             if (!viaSignal) { return; }
             switch (source)
             {
@@ -223,6 +226,15 @@ namespace CrewWorkPriorities
             m.NotedAt = now;
             double hold = source is DoorSource.Bot or DoorSource.Automation ? DoorRules.BotHold : DoorRules.PlayerHold;
             Log.Detail(LogArea.Damage, $"[CWP 門] {Doorways.Label(door)} 被 set_state {(open ? "打開" : "關上")}：來源 {Words(source)}{(who != null ? " " + who.Name : "")} → {hold:0} 秒後可再動", Color.Gray);
+        }
+
+        /// <summary>The gate's current write is a deliberate reopening (Battle, or a Job write for a Restore or Battle winner).</summary>
+        private static bool Deliberate(Door door)
+        {
+            if (gateWriter == DoorWriter.Battle) { return true; }
+            if (gateWriter != DoorWriter.Job) { return false; }
+            var why = DoorIntents.Winner(door).Why;
+            return why == DoorWhy.Restore || why == DoorWhy.Battle;
         }
 
         /// <summary>A fire or breach incident is open now (IncidentBook: Detected, Unstaffed, Assigned or Working; no allocation).</summary>

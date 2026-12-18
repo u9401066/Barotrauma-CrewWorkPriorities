@@ -100,10 +100,18 @@ flowchart TD
   `App/BoardKinds.Logistics.cs`; the Home & Harbor adapter declares `HomeFacts` from `Integrations/`.
 - The stock ledger (`Logistics/Stock`) is the one source of stock targets at sea and in port; `ItemIndex` is gone
   (readers use `ItemScan`).
+- 2.22.8: one owner per device. FireTeam, DoorJob, the reactor owner (`ReactorFuel.Owner*`, `WorkKind.Fuel`), one
+  Seal key per breach and PowerFeed are board offers; `DoorGate` is the only door writer and the reactor controls have
+  one writer (inspect rule CWP120, I7). New upward delegates wired in `App/Wiring.cs` (D-8.41):
+  `HullChart.DoorSide = Doorways.OpenableFrom` (Board reads which side of a door can open it) and
+  `WorkBoard.QuietPosts = BoardKinds.StockQuietPosts` (the ledger's Announce rows as quiet dead letters).
+  `BoardJobs.Sources` gains `Teamwork.HelpJobs` and `PowerFeed.Batteries`.
 
 ## Planned changes
 
-- 2.22.8: W4/W5 leftovers; I6 at sea. (`outsideretry` is on by default from 2.22.7, G15.)
-- 2.22.8: `ClaimBook` goes; the lease is the only record of who does what.
+- 2.22.8 (built): W4/W5 leftovers and I6 at sea are done. `ClaimBook` is kept for the legacy switches and P2 (D-8.17;
+  lint R35 is 0 outside the legacy tags).
+- 2.22.9: `ClaimBook` goes with the legacy switches; the lease is then the only record of who does what. The owner's
+  rod swap folds into `AIObjectiveSwap` (D-8.32).
 - 2.22.9: the legacy fallbacks and restore switches go (D1); a guarded fault returns that work to vanilla. The wave-2
   features' private trip tables fold into the board job (D-7.2, from the 2.22.7 review).

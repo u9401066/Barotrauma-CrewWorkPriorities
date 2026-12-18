@@ -77,7 +77,8 @@ namespace CrewWorkPriorities
                 Appraise = (bot, o) => Appraise(bot, door, outside, inside, compartment, inFlames),
                 Act = lease => ActClose(lease, door, outside, room, compartment, inFlames),
                 Wanted = () => door.IsOpen && FireSafety.Containing(room) && !PlayerInDoorway(door) && !FireFighting.TeamPathThrough(door),
-                Ended = (lease, end, why) => EndedClose(lease, door, ShutReason.Fire, null),
+                // 2.22.8 review (fire-doors-3): the outside hull is logged as the legacy FireOutside did, so recovery.door.fire names the burned side.
+                Ended = (lease, end, why) => EndedClose(lease, door, ShutReason.Fire, outside),
                 Group = BoardGroup,
             };
             DoorIntents.Want(door, new DoorIntent(DoorWant.Close, Layer.Ship, lives, DoorWhy.Fire, room.ID, now), plan);

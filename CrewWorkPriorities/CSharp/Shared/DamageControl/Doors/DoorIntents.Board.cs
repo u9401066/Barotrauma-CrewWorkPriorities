@@ -139,12 +139,20 @@ namespace CrewWorkPriorities
             return act;
         }
 
-        /// <summary>door.close: an alert while a flood or fire runs, else chatter (D7); once per door per incident.</summary>
+        /// <summary>
+        /// door.close: an alert while a flood or fire runs, else chatter (D7); once per door per incident. 2.22.8 review (spec-4,
+        /// C3, D-8.23): a fire or flood close is keyed by its incident (IncidentBook.SpeechKey of the intent's source room), so
+        /// the incident is announced once across the feed, the fire team and the doors; other closes keep the door's key.
+        /// </summary>
         private static void SayClose(Character bot, Door door, in DoorIntent intent)
         {
             bool incident = DoorTouch.IncidentOpen;
             string line = Lines.Get("door.close", "我去把[door]關上。", ("door", Doorways.Spoken(door)));
-            Speech.Say(bot, incident ? Talk.Alert : Talk.Chatter, Topic.Doors, line, $"cwpdoorclose{door.Item.ID}", $"door:{door.Item.ID}",
+            string eventKey = intent.Source == 0 ? $"door:{door.Item.ID}"
+                : intent.Why == DoorWhy.Fire ? IncidentBook.SpeechKey(IncidentKind.Fire, intent.Source)
+                : intent.Why == DoorWhy.Flood ? IncidentBook.SpeechKey(IncidentKind.Breach, intent.Source)
+                : $"door:{door.Item.ID}";
+            Speech.Say(bot, incident ? Talk.Alert : Talk.Chatter, Topic.Doors, line, $"cwpdoorclose{door.Item.ID}", eventKey,
                 new Stake(intent.Layer, intent.Lives, 1f, Weights.Default.WorkDoor), CloseLineEvery);
         }
 
@@ -181,6 +189,9 @@ namespace CrewWorkPriorities
 
         /// <summary>A live DoorJob lease is on <paramref name="door"/> now (BuddyAid's request stays while one is).</summary>
         internal static bool Leased(Door door) => door?.Item != null && Leases.Holder(KeyOf(door)) is BoardLease l && l.Live;
+
+        /// <summary>The bot holding the live DoorJob lease on <paramref name="door"/>, or null (the patrol does not count it as a user).</summary>
+        internal static Character HolderOf(Door door) => door?.Item != null && Leases.Holder(KeyOf(door)) is BoardLease l && l.Live ? l.Bot : null;
 
         /// <summary>
         /// Once a second from <see cref="Publish"/>: each live grant's want against the door's winner, and since when they differ

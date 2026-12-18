@@ -4,6 +4,146 @@ All notable changes. Versions before 2.6.0 targeted Barotrauma 1.13; from 2.6.0 
 plugin. The in-game documentation (`priorities.xml`, Traditional Chinese) has the full notes per version.
 [繁體中文](CHANGELOG.zh-TW.md)
 
+## [2.22.8] - 2026-12-19
+
+One owner per device. The fire team, every door, the reactor, the starved power loads and every breach now have one
+owner that the work board grants, and only one writer touches a door or the reactor's controls. The 12-18 games also
+brought combat-assistance fixes (turrets, cover, escorts, kill lines) and a medication order you can audit in F3: every
+dose a bot gives is one console line, and a red line appears only when a rule was broken. D2 is still not met (no round
+of 2.22.2 or later has been played), so the old damage paths P1/P2 stay behind their switches. **Players are counted but
+never assigned. Your orders always win.**
+
+**Tested: static checks only, never run in game.** A contract step (C0), six packages (K1-K6), an integration with
+self-checks and round lines, and one review round on the whole, whose fixes are listed below. Every package, merge and
+the integration passed the pre-commit hook's selected checks (merges: K4 8/8, K1 9/9, K2 8/8, K3 9/9, K5 10/10, K6 9/9;
+wiring 11/11; the review commit lists its own). The client build was run by hand. No full check-all run (the owner's
+rule), no test server, no unit tests, no play. 2.22.8 adds no Harmony patch (90 on the server, 91 on the client).
+
+### What you notice
+- **Fire team from the board** (`<BoardFixes fireboard>`, next round). Each burning room gets up to three hands (the
+  second and third count half and a quarter), priced by who is in or next to the room and what the fire can still
+  reach; someone who cannot leave unaided makes it a life job. A hand that is not shrinking the fire for 20 s is
+  replaced. "Nobody can get to the fire in X: <reason>" is said once per incident.
+- **Doors from the board** (`<BoardFixes doorboard>`, next round). Flood, fire, pressure doors, reopening after an
+  incident, the door patrol, rescue openings and battle doors state what they want; one decision per door (life over
+  ship, then lives, a tie closes) and one bot goes. Only one writer touches a door. A door a player moved is left alone
+  for 10 s (45 s unless a life is at stake). Doors whose buttons are only on one side are one-way for the route planner.
+- **The reactor has one owner** (`<BoardFixes reactorowner>`). The same bot cools it, powers it up, swaps a spent rod,
+  puts it back on automatic or minds the fuel, and gives it up for a more urgent breach or fire (saying so only when it
+  actually ran the controls). Your settings are kept (`Override` off), a player's order wins, and a bot ordered onto the
+  reactor makes the owner step back. A switched-off spare reactor and a reactor your circuit drives are never touched.
+- **Starved power loads get a response** (`<ShipFixes powerfeed>`, needs `starvedwhy`). A broken junction box on the way
+  gets a repair job, an open relay is only asked about, a stopped reactor goes to its owner and a stopped fuel generator to
+  refuelling; batteries under the target are charged when the reactor has power to spare. The pumps' 0/s gets a reason.
+- **Every breach on the board** (`<BoardFixes weldboard>`, next round). The board picks the fastest method for each bot:
+  weld from inside, weld from outside in a suit, or a foam grenade; a dry welder or 15 s without progress hands over.
+- **Help jobs on the board** (`<BoardFixes helpboard>`): take-over, hand-over, clear-path, battery asks and the armed
+  reinforcement sortie. Stretchers and medical supply stay on the medical path.
+- **Combat assistance** (12-18 games): a contained enemy sub with no manned or firing turret no longer keeps everyone
+  inside (`armedwindow`); a cover or extraction holder keeps its job 30 s (40 s while preparing) unless it goes down,
+  is wounded or has no rounds (`covertenure`); an escort in the water swims into the room you are in through its breach
+  (`escortgap`); an escort out of rounds drops its cheapest clutter to take ammo (`escortammo`); the second gunner is not
+  re-picked every update (`gunnergrace`); a downed player hears "stable, hold on, X is coming" instead of "stable"
+  (`stableline`); the crew's own sortie gets an ammo top-up for the gun it holds (`armoryammo`). A kill shot is told as a
+  kill, and a death long after the hit as a bleed-out. Human enemies are counted as "N enemies (nearest X)".
+- **Medication order** (12-18 games): one `[CWP 給藥]` line per dose (who, whom, limb, item, for what, skill, arrest or
+  critical, life %); eight checks print a red line only when broken. With Neurotrauma, no opiate in respiratory or
+  cardiac arrest, hypoxemia 30 or more (20 for Deep Sea Warfare's enriched opiates) or overdose 10 or more
+  (`opiateguard`; surgery anaesthesia keeps the overdose-25 limit); life first in a crisis (`lifefirst`); the chest needle
+  renewed before it wears off (`needlerenew`); deusizine only from blood loss 40 (`deusizine`); a plain bandage before a
+  cast (`castbandage`); only fitting blood named as missing (`bloodfit`); "missing" only when it really is (`missingnow`);
+  a sharper medication memo (`memokey`); during an arrest the better resuscitator goes and no non-life crafting starts
+  (`arrestfirst`).
+- **Station and dock** (12-18 games): the keep-watch bot stays the keeper while aboard and within its leash and is not
+  swapped in combat or flooding (`keepwatch`); a player hurt at the station gets a medic at a bed or a stated reason
+  within 30 s (`stationpatient`); the surgeon itself says "lie down, I'll operate" (`surgerycall`); docking passages no
+  longer merge rooms in the chart (`dockhulls`).
+
+### Switches (defaults; false = 2.22.7)
+- `<BoardFixes fireboard="true" doorboard="true" reactorowner="true" weldboard="true" helpboard="true" dockhulls="true">`
+  (fireboard, doorboard, weldboard and helpboard apply next round).
+- `<ShipFixes powerfeed="true">` (needs `starvedwhy`; with it off only the battery charging works and a self-check line
+  says so).
+- `<CombatFixes armedwindow escortgap escortammo gunnergrace stableline armoryammo>` and `<IncidentFixes covertenure>`, all
+  true.
+- `<CareFixes opiateguard lifefirst needlerenew deusizine castbandage bloodfit missingnow memokey arrestfirst>` and
+  `<HomeFixes keepwatch stationpatient>`, all true.
+- `cwp_board legacy` turns all 25 off (and, after the review, the latched door, weld and help switches too).
+
+### What to watch in F3
+- `[CWP 火場]`, `[CWP 門]`, `[CWP 反應爐]`, `[CWP 電力]`, `[CWP 焊補]`, `[CWP 給藥]`, `[CWP 擊殺]`, `[CWP 陪同]`.
+- Round lines 火場, 門, 反應爐, 電力, 給藥 (only when a dose was logged), 哨站 and 戰鬥協助 (the second-gunner picks with
+  the shortest gap, cover tenure holds, early hand-backs and third holders within a minute, escort gap entries, ammo drops,
+  sortie top-ups, settled closes, stable lines held).
+- RESULT adds `fire_leases fire_unstaffed door_jobs door_refused door_writers2 door_src_unknown reactor_owners
+  reactor_nonowner power_feed power_fixed battery_jobs welders_zeroed dose_logged dose_wrong`.
+- `cwp_board check`: 火場 (a)-(c), 門 (a)-(d), 反應爐, 電力 (a)-(c), 焊補 (a)-(c), 認領 (a)-(b), 醫藥 (k)-(l), 戰鬥協助
+  (a)-(b). Only failures print.
+
+### Known issues and approximations
+- Approximations (APPROX in code, listed in ARCHITECTURE): **A-8.1** the fire stake; **A-8.2** a fire hand stalls after
+  20 s; **A-8.3** hand shares 1, ½, ¼; **A-8.4** a door's source within 1 s upstream (6 hops, 32 items); **A-8.5** a door
+  job stalls after 15 s on site; **A-8.6** a tie closes, an intent lives 2.5 s; **A-8.7** PowerFeed's stake; **A-8.8**
+  reactor headroom for charging; **A-8.9** a button's side by one hop; **A-8.10** "welders zeroed"; **A-8.K6a-e** the CPR
+  chance cap, the named surgeon, the memo skip, the temporary-measure limits, "cared for at the station"; review:
+  **A-8.11** a cover holder who cannot cover (wounded, off duty, no loaded gun) without re-walking its way; **A-8.12**
+  every armed craft in range must be quiet; **A-8.13** "in a room" by position; **A-8.14** the 2 s crisis-cut window.
+- Cut and kept on purpose: `AIObjectiveSwapRod` stays the owner's swap executor (D-8.29 cut; D-8.32); `ClaimBook` stays
+  for the legacy switches and P2 until D2 is met (D-8.17; its unused `Kind` was removed); foam is not a fire method
+  (D-8.34: vanilla's foam grenade puts out no fire, so the 泡沫 count on the 火場 line stays 0).
+- The starved-cause gate: PowerFeed acts on 2.22.3's diagnosis, so it does nothing but charge batteries with
+  `starvedwhy` off (one self-check line per round says so).
+- The seal and reactor radio lines keep their own speech keys; only fire and door lines are keyed by the incident
+  (D-8.37).
+- The crew's own sortie top-up queues below the escort, so it runs after the escort ends; it is counted only when rounds
+  were picked up (2.22.9: run it during the sortie).
+- armedwindow, escortgap, escortammo and stableline have round-line counts but no live check yet (2.22.9).
+- A care-plan or surgery reason that is free text from another module is said in Chinese to Chinese hosts and as a
+  generic word ("needs surgery", "more urgent work") to others (2.22.9: reason ids).
+- Not seen in game yet: everything above.
+
+### For developers
+- New: `FireFighting.Board*`, `AIObjectiveFireTeam`, `FireStake`, `DoorIntents*`, `DoorGate`, `DoorTouch`,
+  `Doorways.Sides`/`PatrolBoard`, `AIObjectiveDoor` (replaces `AIObjectiveCloseDoor` and `AIObjectiveOpenDoor`),
+  `ReactorOwner`, `ReactorFuel.Owner*`, `ReactorRules`, `AIObjectiveReactorOwner`, `PowerFeed*`, `Dispatch.PowerFeed`,
+  `Dispatch.Seal`, `WeldReach.Board`, `Teamwork.HelpJobs`, `Escort.Sortie`, `RosterSweep.Counts`, `DoseLog*`,
+  `SubWatch.Keep`, `HullChart.Keys`, `Boarding.Tenure`, `InjuryLog.Kill`, `Outcomes.DamageWork`,
+  `DevTest.DamageWorkSmoke`.
+- New delegates (App/Wiring): `HullChart.DoorSide`, `WorkBoard.QuietPosts`; BoardJobs sources `Teamwork.HelpJobs`,
+  `PowerFeed.Batteries`.
+- Inspect rule CWP120 (single writer; the review added relays' `IsOn` with no writer). Lint R35 (claims outside a
+  legacy tag) 12 → 0; R23 9 → 8; R22 397 → 396.
+- REFERENCES R100-R128 (R53 extended; R116-R121 re-cited against the official source in the review).
+
+### Review fixes (same switches; new line ids, no new switch)
+- Doors: a patrol close is no longer withdrawn as its own closer walks up; doors the battle system or recovery reopened
+  are not shut again after the incident; the fire close logs the burned side, so the reopen line names the right room;
+  `cwp_board legacy` mid-round also turns off the one-way door chart (and the latched weld and help switches).
+- Fire: a hand pulled off by an enemy or a removed target, or outside the hull, is not recorded as "no extinguisher".
+- Reactor (critical): the owner may run a reactor whose room is unsafe only because of its fire, when FireSafety allows
+  a hand there, so an overheating reactor is no longer left alone; a reactor with no fuel left asks for the swap before
+  the power-up, and a bot that cannot refuel is not made the owner of an empty reactor; Auto only for a running, manual,
+  not circuit-driven reactor; other bots are zeroed only while the owner claims the controls (the station reactor and
+  idle stretches are vanilla's again, D-8.31); a bot ordered onto the reactor makes the owner withdraw; the yield line
+  only for an owner that ran the controls, with a spoken reason in the host's language; an outside weld the board takes
+  back is no failure; the PowerFeed log no longer claims a hand-off the owner will not make.
+- Combat: the killing hit is recorded before the death fires (no false "bled out"); a cover holder that is wounded,
+  off duty or out of rounds hands over; "in the room" is the charge's position, not its lagging hull, and the gap clock
+  survives a flicker; every armed craft in range must be settled to close the stay-inside window; the 緩衝擋下 count is
+  once per wait; a parked helper is not named in "X is coming"; the sortie top-up counts only rounds picked up;
+  live check 戰鬥協助 (a) shortest gap 10 s, (b) no third cover holder in a minute; the K5 counters are on a round line.
+- Medical: surgery anaesthesia is exempt from opiateguard's hypoxemia and arrest bars (only overdose 25), with the bar
+  named in the refusal; dose check (2) flags only a dose given after the life-first cut actually happened; a
+  ventilated respiratory arrest no longer stops medical crafting or flags check (8), and (8) skips an arrest already being
+  treated or on another sub; the worn-needle warning only for a needle that was in; blood check (6) and the missing list
+  follow `<Medical safeblood>`; the keep-watch line only when the previous keeper could still hold.
+- Words: fire and station reasons and the surgeon's call are localized; the escort's enemy count stays one language;
+  the dose line prints only when a dose was logged and the station counts have their own 哨站 line; the dock-ID clash is a
+  Detail line when dockhulls handles it; the armoryammo and opiateguard settings say what they really do; powerfeed and
+  starvedwhy name their dependency; the 電力 and 損管 domain cells describe 2.22.8.
+- Housekeeping: dead foam code and the unused `fire.team.foam` line removed; the de-identified 12-18 name; Derived-from
+  headers on the two files that transcribe vanilla; the tool docs (A4, A8, CWP120, R35) match the rules.
+
 ## [2.22.7] - 2026-12-18
 
 Logistics wave 2. One stock ledger keeps one target table for the whole voyage, at sea and in port: diving suits, oxygen

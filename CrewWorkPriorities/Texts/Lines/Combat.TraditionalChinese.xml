@@ -19,7 +19,6 @@
   <cwpline.combat.kill.bled>[who]打傷的[name]失血死了。</cwpline.combat.kill.bled>
   <cwpline.combat.kill.wounds>[who]打傷的[name]傷重死了。</cwpline.combat.kill.wounds>
   <cwpline.combat.kill.me>我</cwpline.combat.kill.me>
-  <cwpline.combat.escort.humans>[n] 名敵人（最近的是[name]）</cwpline.combat.escort.humans>
   <cwpline.combat.alert.holding>[player]，[where]穩住了，你撐著，[name]過去了。</cwpline.combat.alert.holding>
   <cwpline.combat.alert.where.sub>船上</cwpline.combat.alert.where.sub>
   <cwpline.combat.alert.where.station>哨站</cwpline.combat.alert.where.station>

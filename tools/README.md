@@ -81,8 +81,8 @@ The selection table (`select()` in `.githooks/precommit.py` is the same table in
 | `VISUALDOCS` | a doc listed in `.githooks/visual-docs.tsv`; the list itself, `.githooks/visual-docs` or `precommit.py` (then every listed doc) | at least two different `mermaid` code blocks, a text line (the question) before each, registered PNGs present and referenced, a `<!-- demo -->` only with a registered PNG. Alone: `sh .githooks/visual-docs [--range A..B \| --all]` |
 | `XML` | any `*.xml` | parses it |
 | `SCRIPTS` | `*.py` under `tools/` or `.githooks/`, `.githooks/pre-commit`, `.githooks/visual-docs` | Python compiles; `sh -n`; hook scripts stay LF |
-| `GREPS A8` | `*.cs` under `CrewWorkPriorities/CSharp/Shared` | `check-all.ps1`'s A8 rules on those files |
-| `GREPS A4` | the same, or one of the seven wrap objectives | `TrySetState(` outside the two door writers; the wraps' `CwpRetreat`/`CwpGoHold` base |
+| `GREPS A8` | `*.cs` under `CrewWorkPriorities/CSharp/Shared` | `check-all.ps1`'s A8 rules on those files (settings writes, the pressure-door job source outside `DamageControl/Pressure`, and since 2.22.8 `ErrandSource.ReactorRod` outside `DamageControl/Reactor`) |
+| `GREPS A4` | the same, or one of the seven wrap objectives | `TrySetState(` outside `Navigation/Doorways/DoorGate*.cs` (the one door writer since 2.22.8; `Dev/` exempt); the wraps' `CwpRetreat`/`CwpGoHold` base |
 | `GREPS A10` | `docs/ARCHITECTURE(.zh-TW).md`, `docs/design/2.22-DESIGN.zh-TW.md` | the 2.22.4 terms in that doc |
 | `LINT` (changed files) | `*.cs` under `CSharp/Shared` | `lint_cwp.py --files`: the error rules on those files; each ratchet counted in the old and new versions of those files, an increase fails |
 | `LINT` (whole source) | `lint_cwp.py`, `ratchet.txt`, `hotpaths.txt`, an `Integrations/*/integration.xml` | `lint_cwp.py` against `ratchet.txt`, as in `check-all.ps1` |
@@ -161,10 +161,15 @@ Checks that need to understand the code. The tool itself is in `inspect/` and is
     literal or a const (so `cwp_matrix` prints what the code says); every concrete `ShipDomain` is created in
     `DomainList.Create`; no stage method is only a `throw`.
   - They live in the inspect tool rather than in a csc analyzer DLL because the tool already builds the whole
-    compilation and runs in the hook's `INSPECT` check and in `check-all`; `lint_cwp.py` keeps the regex rules (R1–R26; see its header).
+    compilation and runs in the hook's `INSPECT` check and in `check-all`; `lint_cwp.py` keeps the regex rules (R1–R35; see its header; R35, 2.22.8: a damage-control or teamwork claim outside a `// R35 legacy <switch>` tag, ratchet 0).
   - **CWP102** (2.22.2): no numeric literal other than 0, 0.5 and 1 in the cost model files (`Value.cs`, `Risk.cs`,
     `ClearingHouse.Layers.cs`, `PathCache.cs`, `HazardMap.cs`, `Dispatch.Board.cs`, `Domain/**/Stake*.cs`); every
     number is named in `Domain/Scheduling/Weights.cs`, so the replay runner can override it.
+  - **CWP120** (2.22.8): the single-writer rule. A door's `TrySetState(`, the reactor's `AutoTemp`, `TargetFissionRate`,
+    `FissionRate`, `TargetTurbineOutput`, `PowerOn` and player flag, a battery's `RechargeSpeed` and (2.22.8 review) a
+    relay's `IsOn` are written only in their writer's files (`Navigation/Doorways/DoorGate*`; `DamageControl/Reactor/ReactorOwner*`,
+    `ReactorFuel.Job.cs`, `DamageControl.Reactor.cs`; nobody for batteries and relays) or `Dev/`; each flag of the table is
+    in its domain's `Writes` (`App/Domains`). The `RULES` line prints `CWP120 write points=n problems=k`.
 - `structure.txt` is edited by hand: the layers, the maximum file length, descriptions for the index, and exceptions with their
   reasons (currently none).
 - `patchlist.txt` is generated. Each line is

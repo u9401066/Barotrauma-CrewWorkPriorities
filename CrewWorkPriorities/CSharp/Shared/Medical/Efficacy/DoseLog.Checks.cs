@@ -77,8 +77,9 @@ namespace CrewWorkPriorities
         private static void CheckDose(Entry e, CharacterHealth health)
         {
             var p = e.Patient;
-            // (3) An opiate where none may be given (FirstAidRules.OpiateBar: arrest, hypoxemia, an overdose).
-            if (FirstAidRules.IsOpiate(e.Item) && FirstAidRules.OpiateBar(health) is string bar)
+            // (3) An opiate where none may be given (FirstAidRules.OpiateBar: arrest, hypoxemia, an overdose); a surgery's
+            // anaesthesia by the 2.22.7 overdose rule only (FirstAidRules.AnaesthesiaBar, review medical-1).
+            if (FirstAidRules.IsOpiate(e.Item) && (Surgery.Operating(p) ? FirstAidRules.AnaesthesiaBar(health) : FirstAidRules.OpiateBar(health)) is string bar)
             {
                 Violation(3, p, e.Item, $"病人{bar}", e.Line);
             }
@@ -103,8 +104,8 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// (2) The life-savers' case (Resuscitation.LifeCase: an arrest; with lifefirst also acute signs or no life left) and the
-        /// rescuer could have had a life-saver, yet something for another wound was given (bleeding control excepted).
+        /// (2) The life-savers' case (Resuscitation.LifeCase: an arrest; with lifefirst also acute signs or no life left), LifeFirst
+        /// cut the rescuer's list to a life-saver within the last 2 s, yet something for another wound was given (bleeding control excepted).
         /// </summary>
         private static void LifeCheck(Entry e)
         {
@@ -113,15 +114,19 @@ namespace CrewWorkPriorities
             var life = Resuscitation.LifeAfflictions(p);
             if (life.Count == 0 || (e.For != null && life.Contains(e.For.Identifier)) || Resuscitation.IsLifeSaver(e.Item, p)) { return; }
             foreach (var bleeder in Resuscitation.SaversFor(Bleeding)) { if (bleeder == e.Item) { return; } }
-            if (Resuscitation.SaverObtainable(p, e.Bot) is not Identifier saver) { return; }
+            // Review medical-2: only when LifeFirst really cut this rescuer's list to the savers just now (their rows held).
+            if (Resuscitation.CutFor(p, e.Bot, 2.0) is not Identifier saver) { return; }
             string name = ItemPrefab.Prefabs.TryGet(saver, out var prefab) ? prefab.Name.Value : saver.Value;
             Violation(2, p, e.Item, $"{(e.Arrest ? Resuscitation.ArrestOf(p) : "危急")}，拿得到 {name} 卻先處理別的", e.Line);
         }
 
-        /// <summary>(6) The blood doesn't fit the patient's known type, or the type is not known and the pack isn't O-.</summary>
+        /// <summary>
+        /// (6) The blood doesn't fit the patient's known type, or the type is not known and the pack isn't O-. Only with
+        /// &lt;Medical safeblood&gt; on (off: the host lets the bots give any pack; review medical-6).
+        /// </summary>
         private static void BloodCheck(Entry e)
         {
-            if (BloodTypes.Fit(e.Item, e.Patient) > 0f) { return; }
+            if (!MedicalKnowledge.Settings.SafeBlood || BloodTypes.Fit(e.Item, e.Patient) > 0f) { return; }
             string known = BloodTypes.Known(e.Patient);
             Violation(6, e.Patient, e.Item, known == null ? "血型沒驗過，給的卻不是 O-" : $"血型不合（病人 {BloodTypes.Display(known)}）", e.Line);
         }

@@ -42,10 +42,16 @@ namespace CrewWorkPriorities
         internal static void NoteNonOwnerZero(Character bot) => ReactorFuel.NoteNonOwnerZero(bot);
 
         /// <summary>
-        /// The bot may run an autonomous (un-ordered) operate objective on <paramref name="reactor"/>: the owner is off, or it is
-        /// the owner (PriorityRules sets the others' to 0: NOTES-K3).
+        /// The bot may run an autonomous (un-ordered) operate objective on <paramref name="reactor"/>: the owner is off, it is
+        /// the owner, or the owner does not claim the reactor (not watched, e.g. the home station's; or no owner lease and no
+        /// operate or swap offer standing). PriorityRules sets the others' to 0 (2.22.8 review reactor-power-5, D-8.31).
         /// </summary>
-        internal static bool MayOperate(Character bot, Item reactor) => !On || reactor == null || ReactorFuel.OwnerOf(reactor) == bot;
+        internal static bool MayOperate(Character bot, Item reactor)
+        {
+            if (!On || reactor == null) { return true; }
+            var owner = ReactorFuel.OwnerOf(reactor);
+            return owner == bot || (owner == null && !ReactorFuel.OwnerClaims(reactor));
+        }
 
         /// <summary>The round line (§10.2 反應爐; "" while the owner is off and never granted).</summary>
         internal static string RoundLine() => ReactorFuel.OwnerRoundLine();

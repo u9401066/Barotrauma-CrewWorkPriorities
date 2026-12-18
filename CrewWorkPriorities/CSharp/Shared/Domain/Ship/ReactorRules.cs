@@ -52,11 +52,18 @@ namespace CrewWorkPriorities
         public readonly float MeltdownSeconds;
         /// <summary>Spare output (max output − load, kW; A-8.8).</summary>
         public readonly float Headroom;
+        /// <summary>The reactor is switched on (vanilla's PowerOn; 2.22.8 review reactor-power-3: an off spare is not ours to switch on).</summary>
+        public readonly bool PowerOn;
+        /// <summary>A circuit drives it through set_fissionrate / set_turbineoutput (vanilla's CurrentlyControlledBySignals, Reactor.cs :115 @ v1.15.40.0, Ref R126; review reactor-power-4).</summary>
+        public readonly bool BySignals;
 
         /// <summary>Builds a reading.</summary>
         public ReactorReading(float temperature, float fission, float target, bool autoTemp, bool lastUserWasPlayer, float fuelLeft,
-            int rodsSpent, bool overheat, bool noPower, bool overload, bool earlySwap, float meltdownSeconds, float headroom)
+            int rodsSpent, bool overheat, bool noPower, bool overload, bool earlySwap, float meltdownSeconds, float headroom,
+            bool powerOn = true, bool bySignals = false)
         {
+            PowerOn = powerOn;
+            BySignals = bySignals;
             Temperature = temperature;
             Fission = fission;
             Target = target;
@@ -111,17 +118,21 @@ namespace CrewWorkPriorities
 
         /// <summary>
         /// The mode the reading asks for now, the most urgent first: Leave (the meltdown blast is coming: a finite
-        /// <see cref="ReactorReading.MeltdownSeconds"/>), Cool (overheating), PowerUp (no power, or the source is down), Swap
-        /// (a spent rod, or the early swap in danger), Auto (on manual, no player its last user: also the Overload answer),
-        /// else Ward (watch the fuel; the caller offers it only while the warden's own rule wants one).
+        /// <see cref="ReactorReading.MeltdownSeconds"/>), Cool (overheating), Swap ahead of PowerUp when the reactor has no fuel
+        /// left and a swap is asked (the swap is what restores power; review reactor-power-2), PowerUp (no power, or the source is
+        /// down), Swap (a spent rod, or the early swap in danger), Auto (on manual, no player its last user, switched on and not
+        /// driven by a circuit: reviews reactor-power-3/4), else Ward (watch the fuel; the caller offers it only while the
+        /// warden's own rule wants one).
         /// </summary>
         public static ReactorMode Wanted(in ReactorReading r)
         {
             if (!float.IsInfinity(r.MeltdownSeconds) && !float.IsNaN(r.MeltdownSeconds)) { return ReactorMode.Leave; }
             if (r.Overheat) { return ReactorMode.Cool; }
+            bool swap = r.RodsSpent > 0 || r.EarlySwap;
+            if (r.NoPower && swap && r.FuelLeft <= 0f) { return ReactorMode.Swap; }
             if (r.NoPower) { return ReactorMode.PowerUp; }
-            if (r.RodsSpent > 0 || r.EarlySwap) { return ReactorMode.Swap; }
-            if (!r.AutoTemp && !r.LastUserWasPlayer) { return ReactorMode.Auto; }
+            if (swap) { return ReactorMode.Swap; }
+            if (!r.AutoTemp && !r.LastUserWasPlayer && r.PowerOn && !r.BySignals) { return ReactorMode.Auto; }
             return ReactorMode.Ward;
         }
 

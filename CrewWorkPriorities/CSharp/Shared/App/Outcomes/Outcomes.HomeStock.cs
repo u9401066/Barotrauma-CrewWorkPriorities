@@ -29,7 +29,7 @@ namespace CrewWorkPriorities
 
             /// <summary>
             /// Checks every open sub gap of the last count; returns how many open gaps it looked at. 2.22.8 (ROADMAP §2.22.8 "From
-            /// 2.22.7 (review)", NOTES-K3 §3): away from the docked loop, the stock ledger's rows at sea too
+            /// 2.22.7 (review)", ARCHITECTURE 2.22.8 stock ledger): away from the docked loop, the stock ledger's rows at sea too
             /// (StockLedger.UncoveredAtSea: calm, past their grace, neither work nor words), once per row per round.
             /// </summary>
             public override int Check(double now, List<Violation> into)

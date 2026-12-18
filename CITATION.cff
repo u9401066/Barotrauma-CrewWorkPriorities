@@ -7,8 +7,8 @@ authors:
   - alias: "u9401066"
 repository-code: "https://github.com/u9401066/Barotrauma-CrewWorkPriorities"
 license: MIT
-version: "2.22.7"
-date-released: "2026-12-18"
+version: "2.22.8"
+date-released: "2026-12-19"
 keywords:
   - Barotrauma
   - LuaCs

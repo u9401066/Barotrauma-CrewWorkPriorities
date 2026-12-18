@@ -79,7 +79,7 @@ namespace CrewWorkPriorities
         private static readonly List<StockLetter> stockLetters = new List<StockLetter>();
 
         /// <summary>
-        /// 2.22.8 (integrator, ROADMAP §2.22.8 "From 2.22.7 (review)", NOTES-K3 §3; WorkBoard.QuietPosts): an Announce ledger row
+        /// 2.22.8 (integrator, ROADMAP §2.22.8 "From 2.22.7 (review)", ARCHITECTURE 2.22.8 stock ledger; WorkBoard.QuietPosts): an Announce ledger row
         /// (a stock gap nobody can close) is a quiet board dead letter as well as its F3 line, keyed (restock, the stock's hash, -1).
         /// &lt;StockFixes ledger&gt; (AnnounceLetters is empty with it off); no allocation but the list's growth.
         /// </summary>

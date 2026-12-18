@@ -39,6 +39,14 @@ namespace CrewWorkPriorities
         public static string Get(string id, string zhTw, params (string Key, string Value)[] vars) =>
             Fill(string.IsNullOrEmpty(id) ? zhTw ?? "" : Lookup(id, Language) ?? (LanguageShipped ? null : Lookup(id, Shipped[0])) ?? zhTw ?? "", vars);
 
+        /// <summary>
+        /// 2.22.8 review (experience-2): a free-text reason (zh-TW, from another module) inside a localized line. A Chinese speech
+        /// language reads it as it is; any other gets the localized generic line <paramref name="genericId"/> (the detail stays
+        /// in the console line).
+        /// </summary>
+        public static string Free(string zhTw, string genericId, string genericZh) =>
+            Language.IndexOf("Chinese", StringComparison.OrdinalIgnoreCase) >= 0 ? zhTw ?? "" : Get(genericId, genericZh);
+
         /// <summary>The speech language is one CWP ships its lines in (otherwise English stands in, and orders get vanilla's own answer).</summary>
         public static bool LanguageShipped
         {

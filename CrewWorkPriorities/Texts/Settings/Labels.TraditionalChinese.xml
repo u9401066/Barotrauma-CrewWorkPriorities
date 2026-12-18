@@ -358,7 +358,7 @@
   <cwp.setting.shipfixes.pressuredoors.desc>淹水區沒有無防護的人以後，關上通往乾房間的門；有玩家在就只喊一聲。潛水衣路線關著時，只算已經淹滿受壓的區域。</cwp.setting.shipfixes.pressuredoors.desc>
   <cwp.setting.shipfixes.doorhorizon>多久內會致命才算淹水區（秒）</cwp.setting.shipfixes.doorhorizon>
   <cwp.setting.shipfixes.starvedwhy>缺電原因診斷</cwp.setting.shipfixes.starvedwhy>
-  <cwp.setting.shipfixes.starvedwhy.desc>開著但沒電的重要裝置各找一個原因，只印在主控台，不派工作。</cwp.setting.shipfixes.starvedwhy.desc>
+  <cwp.setting.shipfixes.starvedwhy.desc>開著但沒電的重要裝置各找一個原因，只印在主控台；「缺電有人處理」讀這些原因，關掉這項它的修理、問繼電器、交給反應爐主人也都停。</cwp.setting.shipfixes.starvedwhy.desc>
   <cwp.setting.shipfixes.brokenlink>電箱、繼電器、電池狀況低於多少算壞（%）</cwp.setting.shipfixes.brokenlink>
   <cwp.setting.shipfixes.suitdeadline>潛水衣收好期限</cwp.setting.shipfixes.suitdeadline>
   <cwp.setting.shipfixes.suitdeadline.desc>事故平息後這麼多分鐘內潛水衣都要收好，逾時改放最近有空位的櫃子。關：舊的重試間隔。</cwp.setting.shipfixes.suitdeadline.desc>
@@ -1216,7 +1216,7 @@
   <cwp.setting.boardfixes.dockhulls>港口通道房間不撞號</cwp.setting.boardfixes.dockhulls>
   <cwp.setting.boardfixes.dockhulls.desc>停靠時港口通道的臨時房間可能和別的房間同號；海圖把它們分開，經過港口的路線才算得對。關：只用房間號碼分。</cwp.setting.boardfixes.dockhulls.desc>
   <cwp.setting.shipfixes.powerfeed>缺電有人處理</cwp.setting.shipfixes.powerfeed>
-  <cwp.setting.shipfixes.powerfeed.desc>重要設備缺電時有人處理：斷線就派人修，繼電器被關就問玩家（不自己開），反應爐的問題交給反應爐主人；電池低於目標且電力有餘時充電。需要缺電診斷。關：只診斷不處理。</cwp.setting.shipfixes.powerfeed.desc>
+  <cwp.setting.shipfixes.powerfeed.desc>重要設備缺電時有人處理：斷線就派人修，繼電器被關就問玩家（不自己開），反應爐的問題交給反應爐主人；電池低於目標且電力有餘時充電。需要缺電原因診斷：診斷關著時只剩電池充電（會印一行自檢）。關：只診斷不處理。</cwp.setting.shipfixes.powerfeed.desc>
   <cwp.setting.combatfixes.armedwindow>敵船穩住後不擋出艙</cwp.setting.combatfixes.armedwindow>
   <cwp.setting.combatfixes.armedwindow.desc>敵船事件穩住後，光是砲塔還在不再擋住出艙；敵船再交戰、砲塔有人或開火時立刻恢復。關：只要砲塔能用就擋。</cwp.setting.combatfixes.armedwindow.desc>
   <cwp.setting.incidentfixes.covertenure>掩護不頻繁換人</cwp.setting.incidentfixes.covertenure>
@@ -1229,14 +1229,14 @@
   <cwp.setting.combatfixes.gunnergrace.desc>第二砲手選定後，一段時間內不換人，除非倒下或有命令。關：每次重算都可能換。</cwp.setting.combatfixes.gunnergrace.desc>
   <cwp.setting.combatfixes.stableline>玩家倒下時不說穩住</cwp.setting.combatfixes.stableline>
   <cwp.setting.combatfixes.stableline.desc>玩家危急或倒下時，船況通報不說「穩定下來了」，改說「船上穩住了，你撐著，有人過去」。關：2.22.7 的說法。</cwp.setting.combatfixes.stableline.desc>
-  <cwp.setting.combatfixes.armoryammo>出艙護衛只補彈藥</cwp.setting.combatfixes.armoryammo>
-  <cwp.setting.combatfixes.armoryammo.desc>工作板派的出艙，軍需只補彈藥、不去拿武器。關：2.22.7 的軍需。</cwp.setting.combatfixes.armoryammo.desc>
+  <cwp.setting.combatfixes.armoryammo>船員自行出艙補彈藥</cwp.setting.combatfixes.armoryammo>
+  <cwp.setting.combatfixes.armoryammo.desc>船員自行出艙（不是玩家命令的）替手上的槍補彈藥，從不拿武器；護衛結束後才去補。關：不補（2.22.7）。</cwp.setting.combatfixes.armoryammo.desc>
   <cwp.setting.homefixes.keepwatch>留船值班不亂換人</cwp.setting.homefixes.keepwatch>
   <cwp.setting.homefixes.keepwatch.desc>值班的人只要在船上、在牽繩範圍內就算在崗，不管在做什麼；原版清掉的值班目標會補回；戰鬥或淹水時不換值班。關：2.22.7 的值班。</cwp.setting.homefixes.keepwatch.desc>
   <cwp.setting.homefixes.stationpatient>哨站傷患有醫官或理由</cwp.setting.homefixes.stationpatient>
   <cwp.setting.homefixes.stationpatient.desc>在哨站受傷的玩家 30 秒內有醫官到床邊（船上或哨站的醫療室），或說明原因；玩家情況嚴重時值班的牽繩讓開。關：2.22.7 的哨站照護。</cwp.setting.homefixes.stationpatient.desc>
   <cwp.setting.carefixes.opiateguard>鴉片類藥物禁忌</cwp.setting.carefixes.opiateguard>
-  <cwp.setting.carefixes.opiateguard.desc>呼吸停止、心跳停止、缺氧 30 以上或鴉片過量 10 以上的病人不給鴉片類藥物，缺藥清單和製作目標也不列。關：只在過量 25 以上擋。</cwp.setting.carefixes.opiateguard.desc>
+  <cwp.setting.carefixes.opiateguard.desc>有 Neurotrauma 時：呼吸停止、心跳停止、缺氧 30 以上（Deep Sea Warfare 的強效鴉片 20 以上）或鴉片過量 10 以上的病人不給鴉片類藥物，缺藥清單和製作目標也不列；手術麻醉只看過量 25。沒有 Neurotrauma 時不變。關：只在過量 25 以上擋。</cwp.setting.carefixes.opiateguard.desc>
   <cwp.setting.carefixes.lifefirst>危急時先救命</cwp.setting.carefixes.lifefirst>
   <cwp.setting.carefixes.lifefirst.desc>不只心跳停止，生命徵象危急時也先做救命的處置（止血照做）；報告先列生命徵象再列骨折。關：只在心跳停止時。</cwp.setting.carefixes.lifefirst.desc>
   <cwp.setting.carefixes.needlerenew>胸針提早換</cwp.setting.carefixes.needlerenew>

@@ -79,7 +79,7 @@ flowchart TD
 | XML | 無法讀取的檔案 |
 | `digest.py --selftest`（2.21.3） | 紀錄摘要工具算不出樣本的已知數字（一份去識別化的 2.20.7 真實紀錄片段，和 2.21.3 的各種行格式） |
 | 設定鍵清單（2.22.3：`inspect.ps1 settings`、`settings_labels.py`） | 某個設定在三種語言之一缺名稱，或有名稱卻沒有那個設定 |
-| grep 檢查（2.22.3，A8） | 在允許的檔案以外寫設定，或在 `DamageControl/Pressure` 以外用關門工作的來源 |
+| grep 檢查（2.22.3，A8） | 在允許的檔案以外寫設定、在 `DamageControl/Pressure` 以外用關門工作的來源，或（2.22.8）在 `DamageControl/Reactor` 以外寫 `ErrandSource.ReactorRod` |
 | 狀態機檢查器（2.22.4，`MACHINES specs=7 … problems=0`） | 狀態機規格違反規則 1–8：到不了的狀態、沒有出口的狀態、不是保持卻沒有逾時或時限、兩個平時狀態、某對（狀態, 事件）既不是邊也沒寫明忽略、搶先事件離不開有停留時間的狀態（`inspect.ps1 machines` 印出表格） |
 | 文件檢查（2.22.4，A10：`GREPS A10 … missing=0`） | ARCHITECTURE（兩種語言）或設計文件沒提到 ShipMode、BotStates、破洞和火災事故、FrameDriver 和相位 |
 
@@ -364,7 +364,7 @@ flowchart TD
 | 危機做藥（`<CareFixes craftincrisis>`） | `[CWP 醫藥] …：<bot> 做 1 批 <藥>（擋住 <病人> 的救命治療；…）`，然後 `<能治的人> 去<製造機>取出 <藥>`；醫療行的「做藥（危機中）k」。紅字 `危機做藥不合規則` 是 bug，請傳回來。 |
 | 撤離帶著傷患（`<CareFixes evaccarry>`） | 「[room]快撐不住了，我帶著[patient]一起撤！」和撤離行的「帶著傷患撤 c、放下傷患 dp（來得及卻放下 0）」：來得及卻放下必須是 0。 |
 
-`cwp_board check`：醫藥 (a)–(j)（每個鍵一個公告者、每個「沒人治」都有一個原因、補丁範圍、危機做藥照規則、每個救命計畫都有傷患事故、選藥快取抽查、
+`cwp_board check`：醫藥 (a)–(j)（2.22.8 加 (k)、(l)，見 2.22.8 那一節）（每個鍵一個公告者、每個「沒人治」都有一個原因、補丁範圍、危機做藥照規則、每個救命計畫都有傷患事故、選藥快取抽查、
 醫療回報每步不超過畫格上限、醫療的暫停不超過它的秒數、宣告的危險源都找得到、救治和抬人沒有被舊路徑的原因擋著）、出艙救援 (a) 沒有沉默放棄、(b) 等掩護的救援有水中小隊、
 (c) 不重走失敗的出口，撤離 (a) 沒有來得及卻放下。狀態機組的規格數現在是 13/13。只印失敗。
 
@@ -413,6 +413,33 @@ flowchart TD
 (e) 母港事實和 Home & Harbor 相符；執行器 (a) 只有一個執行器、(b) 沒有默默取代、(c) 放置失敗不超過上一局換算後的次數＋2；雜務 (a) 沒有功能自己挑人、
 (b) 指定的工作由指定的 bot 拿；拾回 (a) 拾回的東西不在友方、中立、哨站或玩家身上、(b) 有已知敵人時沒有進行中的工作、(c) 沒有對活的或沒去過的地點派工作、
 (d) 沒有在需要潛水裝備的路上抱著重型潛水衣。只印失敗。
+
+### 2.22.8 前幾局要看的行
+
+2.22.8 只做過離線檢查（pre-commit hook 選的檢查）和一輪整體審查，從沒在遊戲裡跑過。跑一趟有戰鬥（敵船或登艦）、至少一次火災
+和一個破洞、反應爐燃料快沒或過熱、有傷患要用藥或開刀、中途停自家哨站的航程。把「火場」「門」「反應爐」「電力」「給藥」「哨站」
+「戰鬥協助」幾行回合行、`cwp_board check` 的結果和 `[CWP RESULT]` 那行（新欄位 `fire_leases fire_unstaffed door_jobs door_refused
+door_writers2 door_src_unknown reactor_owners reactor_nonowner power_feed power_fixed battery_jobs welders_zeroed dose_logged
+dose_wrong`）傳回來。
+
+| 改了什麼（開關） | 要看的 |
+| --- | --- |
+| 救火隊上工作板（`<BoardFixes fireboard>`，下一回合） | `[CWP 火場]` 每間著火的房間的授予（最多 3 人），「…著火了，我去滅！」每個事故一次；回合行「火場：火災 n，滅火隊租約 a（第 2 手 b、第 3 手 c、泡沫 0）；沒人能去 d（原因…）」。因為敵人放棄的不算「拿不到滅火器」。關：2.20.7 的救火隊。 |
+| 門的工作（`<BoardFixes doorboard>`，下一回合） | `[CWP 門] <門>：關（淹水，船 0.8 條命）← 收尾想開 → <bot>`；門那行「門：工作 n（關 a、開 b）、決定衝突 c…；拒絕寫入 r（玩家剛動 p…）；set_state 來源…；兩個寫入者 0」。巡門關門不會在關的人走近時被收回；戰備或收尾重開的門，事故結束後不會再被關上。回合中打 `cwp_board legacy` 時單向的門圖也一起關。關：各功能自己寫門。 |
+| 反應爐主人（`<BoardFixes reactorowner>`） | `[CWP 反應爐] <反應爐>：唯一主人：<bot>（降溫／上電／改自動／換燃料／看燃料）`；反應爐那行「反應爐：主人 n 人次（…）；讓出 y；非主人操作歸 0 z；玩家設定保留 k」。反應爐房只因為著火而危險時，FireSafety 允許的話主人照樣操作。關著的備用反應爐和電路控制的反應爐不碰（Detail「由船上電路訊號控制」）。有人奉命操作反應爐時主人交還租約。「反應爐先交給自動」只有真的操作過控制台的主人才說。關：2.22.7 的四個主人。 |
+| 缺電有人處理（`<ShipFixes powerfeed>`，需要 `starvedwhy`） | `[CWP 電力] <負載>（<房間>）缺電（斷線…）→ 派人修 <電箱>`／問玩家繼電器／交給反應爐主人／只回報（…）；電力那行「電力：缺電 n（斷線修 a、繼電器問 b、反應爐 c…）；修理派出…、修好 f；電池充 g…」。starvedwhy 關著時每回合一行橘字「缺電有人處理開著，但缺電原因診斷關著」。關：只診斷。 |
+| 每個破洞上工作板（`<BoardFixes weldboard>`，下一回合） | `[CWP 焊補] 破洞 G… → <bot> 船外焊／泡沫`；損管那行「焊料用完 n；船外焊 o、泡沫 p」；被工作板收回的船外焊寫「不算焊失敗、不冷卻」。關：errand 17、11。 |
+| 協作工作（`<BoardFixes helpboard>`） | 接手、遞物、清路、送電池和增援出艙在 `cwp_board` 是工作板的工作；認領 (b) 不會印。 |
+| 給藥順序（`<CareFixes opiateguard lifefirst needlerenew deusizine castbandage bloodfit missingnow memokey arrestfirst>`） | 每次給藥一行 `[CWP 給藥] <bot> → <病人>（部位）：<藥> …`；只有違規時才有紅字 `[CWP 給藥] 檢查(n)…`；給藥那行「給藥：記了 n 次，違規 w（…）；胸腔針警告 k」（有記到給藥才印）。清醒的胸腔引流或心包填塞手術不再因為缺氧被拒（手術麻醉只看過量 25）。用呼吸器撐著的呼吸停止不再停掉醫療製作。 |
+| 開刀通知、哨站、港口通道（`<CareFixes surgerycall>`、`<HomeFixes keepwatch stationpatient>`、`<BoardFixes dockhulls>`） | 開刀的醫官自己用你的語言說「…躺上去，我來開刀」；哨站那行「哨站：受傷說明 s；留船值班接回 r」；橘字「留船值班 … 秒內換人」只在前一個人還能值班時才印；dockhulls 開著時港口通道 ID 撞號是 Detail。 |
+| 戰鬥協助（`<CombatFixes armedwindow escortgap escortammo gunnergrace stableline armoryammo>`、`<IncidentFixes covertenure>`） | 戰鬥協助那行「戰鬥協助：第二砲手換上 n 次（緩衝擋下 h、最短間隔 s 秒、太快 0）；掩護任期擋下…、提早交還…、一分鐘內第三人接手 0；…」。致命的一槍說成擊殺，不再說「傷重死了」。掩護的人受傷或沒子彈時會交出去。 |
+
+`cwp_board check` 多了：火場 (a) 租約由工作板授予、(b) 沒人去的火都有原因、(c) 原版的救火迴圈是 0；門 (a) 一扇門只有一個寫入者、
+(b) 玩家剛動過的門沒有工作寫入、(c) 租約要的和決定相同、(d) 沒有繞過閘門的寫入；反應爐 只有一個主人、Override 是 false、
+不留燒完的燃料棒；電力 (a) 斷線有人修、(b) 原因正確、(c) 過載時不充電，以及 powerfeed 開著但 starvedwhy 關著時的一行
+（繼電器：CWP120 靜態檢查沒有 CWP 檔案寫 `IsOn`）；焊補 (a)–(c)；認領 (a) 工作板決定的種類沒有 ClaimBook、(b) 工作板路徑開著時
+沒有直接指派；醫藥 (k) 給藥沒有違規、(l) 胸針沒有退掉；戰鬥協助 (a) 10 秒內沒有換兩次第二砲手、(b) 一分鐘內沒有第三個人接手掩護。
+只印失敗。
 
 ## 檢查重構
 

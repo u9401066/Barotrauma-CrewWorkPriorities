@@ -80,29 +80,6 @@ namespace CrewWorkPriorities
         private static float Cost(Character bot, WorkOffer offer) =>
             TenureHold(bot, offer.Key) == null && WhyNot(bot, offer, out float seconds) == null ? seconds : float.PositiveInfinity;
 
-        /// <summary>Cells of another bot the cover's tenure kept closed this round (8C-5; the round line and the live check read it).</summary>
-        internal static int TenureKept { get; private set; }
-
-        /// <summary>
-        /// 2.22.8 K5 (FIXPLAN-1218 8C-5, &lt;IncidentFixes covertenure&gt;): why <paramref name="bot"/> may not take the cover
-        /// <paramref name="key"/> (Boarding or Extract) from its live holder now: the holder keeps it for LeaseRules.CoverTenure
-        /// s after its grant, LeaseRules.CoverPrepareTenure while its escort still prepares, never once it is down. Null: it may
-        /// (no holder, a parked one, the bot holds it itself, the switch is off, or the tenure is over). The Life class has no tenure and every
-        /// cover is an emergency (LeaseRules.Emergency), so the solve moved the cover at will; this closes the other cells.
-        /// </summary>
-        internal static string TenureHold(Character bot, in WorkKey key)
-        {
-            if (!Fixes.IncidentCoverTenure.On) { return null; }
-            var lease = Leases.Holder(key);
-            var holder = lease?.Bot;
-            if (lease == null || !lease.Live || lease.State == LeaseState.Parked || holder == null || holder == bot) { return null; }
-            bool down = holder.Removed || holder.IsDead || holder.IsIncapacitated;
-            bool preparing = lease.Objective is AIObjectiveEscort escort && escort.Preparing;
-            if (!LeaseRules.KeepsCover(lease.GrantedAt, Timing.TotalTime, preparing, down)) { return null; }
-            TenureKept++;
-            return preparing ? $"{holder.Name} 剛接手，還在準備（covertenure）" : $"{holder.Name} 剛接手（{LeaseRules.CoverTenure:0} 秒內不換人，covertenure）";
-        }
-
         /// <summary>
         /// §20.1's feasible cells: the vessel not Working; the bot managed, fit, not the player, not on another of his places;
         /// armed with a ranged weapon that has rounds; at home or already at the vessel; a suit when the way has a water leg.
@@ -201,6 +178,7 @@ namespace CrewWorkPriorities
                 Leases.Release(lease, LeaseEnd.Released, "玩家不需要掩護了");
                 return;
             }
+            NoteCoverGrant(lease.Key);
             var player = cover.Player;
             bool water = cover.Vessel == 0;
             var objective = Escort.SendGuard(lease.Bot, player, false, water ? $"船外支援 {player.Name}" : $"登艦掩護 {player.Name}", cover.Vessel);

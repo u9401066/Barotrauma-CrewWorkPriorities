@@ -19,6 +19,9 @@ namespace CrewWorkPriorities
             {
                 if (manager.Objectives.Contains(state.Objective)) { return; }
                 state.Objective = null;
+                // 8C-12 (review combat-8): a sortie's top-up counts once rounds were really picked up.
+                if (state.Sortie && units > state.UnitsAtStart) { SortieTopUps++; }
+                state.Sortie = false;
                 if (units <= state.UnitsAtStart) { state.NextTry = now + AmmoRetry; }
             }
             int want = Math.Max(arm.Ammo, IsLoaded(weapon, bot, info) ? 0 : 1);

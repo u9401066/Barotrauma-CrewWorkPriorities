@@ -102,6 +102,9 @@ namespace CrewWorkPriorities
                 foreach (var id in life) { list[id] = BeatsCpr(list[id], patient.Oxygen, BestSuitability(id, patient)); }
             }
             if (life.Count == 0 || !life.Any(id => Obtainable(id, user, patient))) { return; }
+            // Review medical-2: the dose check (2) asks exactly this decision (CutFor), not a looser "a saver is reachable".
+            if (lifeCuts.Count > 64) { lifeCuts.Clear(); }
+            lifeCuts[(patient, user)] = (Timing.TotalTime, life.First(id => Obtainable(id, user, patient)));
             int dropped = 0;
             foreach (var id in list.Keys.ToList())
             {
@@ -173,18 +176,20 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// A life-saver for this patient the rescuer can have (carried, on the downed patient, or aboard where it may take it), or
-        /// null: for the dose check (2) (DoseLog.Checks.cs, 8M-2), which names it.
+        /// 2.22.8 review (medical-2): the life-saver <see cref="LifeFirst"/> cut this rescuer's list down to for this patient within
+        /// the last <paramref name="within"/> s (a saver on vanilla's own list with value &gt; 0, so its row held, and obtainable),
+        /// or null: for the dose check (2) (DoseLog.Checks.cs, 8M-2), which names it. Only a dose given after such a cut is a
+        /// violation (APPROX: A-8.14, the 2 s window); a reachable saver whose row doesn't hold (blood loss under 40, given already, wrong blood type) is not.
         /// </summary>
-        internal static Identifier? SaverObtainable(Character patient, Character rescuer)
+        internal static Identifier? CutFor(Character patient, Character rescuer, double within)
         {
-            if (patient == null || rescuer == null) { return null; }
-            foreach (var id in LifeAfflictions(patient))
-            {
-                foreach (var item in SaversFor(id)) { if (Obtainable(item, rescuer, patient)) { return item; } }
-            }
-            return null;
+            if (patient == null || rescuer == null || !lifeCuts.TryGetValue((patient, rescuer), out var cut)) { return null; }
+            double now = Timing.TotalTime;
+            return now >= cut.At && now - cut.At <= within ? cut.Saver : null;
         }
+
+        /// <summary>The last LifeFirst cut per (patient, rescuer): when, and the saver it kept (review medical-2).</summary>
+        private static readonly Dictionary<(Character, Character), (double At, Identifier Saver)> lifeCuts = new Dictionary<(Character, Character), (double, Identifier)>();
 
         /// <summary>Whether a rescuer could have a life-saver for a patient (kept a second: the step engine asks per step).</summary>
         private static readonly Dictionary<(Character, Character), (double At, bool Can)> saverSeen = new Dictionary<(Character, Character), (double, bool)>();

@@ -1,11 +1,11 @@
 # Roadmap
 
-What comes after 2.22.6, in order, and what each step changes for the crew. What has shipped is in the
+What comes after 2.22.7, in order, and what each step changes for the crew. What has shipped is in the
 [CHANGELOG](CHANGELOG.md); the reasoning behind the 2.22 line is the [2.22 design](docs/design/2.22-DESIGN.zh-TW.md)
 (Traditional Chinese). [繁體中文](ROADMAP.zh-TW.md)
 
-**Status (2026-12-18):** 2.22.6 and its hotfix 2.22.6.1 are released (tags `v2.22.6`, `v2.22.6.1`). 2.22.7 is built
-and reviewed on `dev-2.22` (version 2.22.7, not released yet; it includes 2.22.6.1 and the 12-18 fixes). 2.22.10 closes the 2.22 line.
+**Status (2026-12-19):** 2.22.7 is released (tag `v2.22.7`; it includes 2.22.6.1 and the 12-18 fixes). 2.22.8 is built
+and reviewed on `dev-2.22` (version 2.22.8, not released yet). 2.22.10 closes the 2.22 line.
 Every 2.22.x release so far had static checks only; the owner tests in play. Version numbers and dates below are plans,
 not promises: an item moves when a review or a played round says it is not ready, and the move is written here.
 
@@ -72,55 +72,29 @@ flowchart TD
 | 2.22.5 | 2026-12-18 | Back to readiness: armed backup outside, recovery checklists |
 | 2.22.6 | 2026-12-18 | Medical care on the board: one care plan per casualty |
 | 2.22.6.1 | 2026-12-18 | Hotfix from the 12-18 games: player surgery, table prep, cold storage, turret lanes, outpost carries (15 switches) |
-
-## 2.22.7: logistics wave 2, the stock ledger, salvage
-
-**Built and reviewed (2026-12-18), not released yet.** What changed is in the [CHANGELOG](CHANGELOG.md). The items
-below that did not make it moved to 2.22.8, 2.22.9 and 2.22.10 (marked "from 2.22.7"). The outside rescue is on by
-default (decision G15: the review's 3 issues fixed in the settle, none in recheck rounds 2-5). 2.22.7 also includes
-the 2.22.6.1 hotfix and the fixes from the 12-18 games (FIXPLAN-1218 section 2: storage, canisters and the outpost,
-full-width chat, docked origins; 12 new switches, decision G16).
-
-- **Stock ledger** (design B1, B13, C2): every stock (suits, oxygen, welding fuel, extinguishers, ammo, fuel rods,
-  medicine) has a target and a reorder point; a shortage becomes work in time (move, craft, deconstruct) or an "advise
-  to buy" line when nothing aboard can fix it. Turret ammo has a target per turret. The 2.22.1 docked targets become
-  the docked view of the same ledger.
-- **Consumption history** (D8, C3): use per hour at sea and one line per trip, kept in a file on the host, never in the
-  save. A missing or unreadable file means the default rates.
-- **Logistics on the board:** storage moves, floor sweep, tidying, empties, refuelling, recharging, upkeep, extinguishers,
-  turret ammo, sidearms and the quartermaster become board jobs with one executor; their private job lists go.
-  Storage lines in F3 only when something changes.
-- **Salvage of wrecks and ruins:** only with no known able hostile on the way or in the room; never outposts, stations,
-  friendly subs or players' bodies; mission items skipped. Heavy suits across water; one trip takes what fits.
-- **Home & Harbor names out of the home code:** moved into `Integrations/HomeAndHarbor` (lint R26).
-- **From 2.22.6:** the fracture, bleeding and organ tests read the adapters' aliases; surgery and triage guards ask
-  `Capabilities`.
-- **Settle the outside rescue** (off since 2.22.6): review against its decision table until a round has no important
-  finding; only then `<CareFixes outsideretry="true">` by default. Done (G15): on by default from 2.22.7.
+| 2.22.7 | 2026-12-19 | Logistics wave 2: the stock ledger, one executor, salvage of wrecks and ruins; outside rescue on by default (G15); the 12-18 storage and canister fixes |
 
 ## 2.22.8: fire team, doors, the reactor's single owner
 
-- **FireTeam:** the fire incident publishes the fire-team offers; vanilla's extinguish objective does the work; foam
-  grenades are another way to answer the same offer.
-- **DoorJob:** one kind of door work (fire containment, pressure doors, door patrol, recovery reopening) and one writer
-  for doors, with the player-touch rule.
-- **The reactor has one owner:** the warden's lease decides who operates it; the damage-control take-over, refuelling
-  and meltdown become rules of that owner; vanilla's operate-reactor only on a player's order.
-- **Outside welding and foam** become alternatives of the same seal job; `ClaimBook` goes (the lease is the only record).
-- **Starved loads get a response:** for a broken link or an open relay an engineer goes to the item; other causes stay
-  reported (2.22.3 only names the cause).
-- Check in the owner's round: the invariants I1 and I7 at 0.
-- **From 2.22.7 (review):**
-  - W4: the armory hand-out and the husk dose read the bot state (`BotStates.Blocks`) instead of the legacy free test;
-  - W5: the remaining per-item back-offs (refuel's bad spares, turret ammo retries, sidearm marks, empties' scrap holds,
-    upkeep and extinguisher skips, floor sweep, tidy) become `FailMemory` causes (`Taken`, `BadSpare`, `RetryAmmo`,
-    `TurretRun`, `CraftRetry`), same seconds;
-  - the I6 monitor reads the ledger's rows at sea too;
-  - an Announce ledger row posts a quiet board dead letter (I1) as well as its F3 line;
-  - salvage: a carrier stopped by a hostile finishes the stow in a return-only haul; a low tank is swapped before
-    leaving instead of the bot just not being sent.
-- **From 2.22.7 (12-18 games, power-2, G16):** a stopped power source is handed to refuelling or the reactor's keeper
-  (a new dispatch, not a small fix).
+**Built and reviewed (2026-12-19), not released yet.** What changed is in the [CHANGELOG](CHANGELOG.md). Everything
+planned here was built (packages K1-K6, decisions D-8.1 to D-8.41), with these deliberate cuts: `AIObjectiveSwapRod`
+stays the owner's rod executor (D-8.32), `ClaimBook` stays for the legacy switches (D-8.17), and foam is not a fire
+method (D-8.34). The review's leftovers moved to 2.22.9 (marked "from 2.22.8").
+
+- **FireTeam** (`<BoardFixes fireboard>`): up to three hands per burning room, priced by who is at risk; vanilla's
+  extinguish objective does the work. Done.
+- **DoorJob** (`doorboard`): one decision per door from flood, fire, pressure, reopening, patrol, rescue and battle;
+  `DoorGate` is the only writer (inspect rule CWP120); the player-touch rule. Done.
+- **The reactor has one owner** (`reactorowner`): cool, power up, swap, back to automatic and the fuel watch are one
+  lease; non-owners are zeroed only while the owner holds the controls (D-8.31). Done.
+- **Outside welding and foam** are methods of one seal job per breach (`weldboard`). Done; `ClaimBook` kept (D-8.17).
+- **Starved loads get a response** (`<ShipFixes powerfeed>`, needs `starvedwhy`): a broken link gets a repair job, an
+  open relay is asked about, a stopped source goes to the reactor's owner or refuelling, batteries are charged. Done.
+- **From 2.22.7 (review):** W4, W5, I6 at sea, the Announce dead letter, the salvage return-only haul and tank swap. Done.
+- **From the 12-18 games:** combat assistance (FIXPLAN 3.2: 8C-1 to 8C-10), medication order, surgery checks and station
+  care (3.1, 3.3). Done.
+- Check in the owner's round: the invariants I1 and I7 at 0, `door_writers2` and `door_src_unknown` at 0, no red
+  `[CWP 給藥]` line.
 
 ## 2.22.9: remove the old paths and the restore switches (D1)
 
@@ -136,6 +110,11 @@ full-width chat, docked origins; 12 new switches, decision G16).
 - Surgery's own surgeon pick may move onto the board (D-6.16: not before 2.22.9).
 - **From 2.22.7 (review):** the wave-2 features' private trip tables (refuel, sidearm, turret ammo, empties, overhaul,
   quartermaster) fold into the board job's lifecycle and are deleted (D-7.2).
+
+- **From 2.22.8 (review):** the crew sortie's ammo top-up runs during the sortie, not after the escort; live checks for
+  `armedwindow`, `escortgap`, `escortammo` and `stableline` (round-line counts only in 2.22.8); seal and reactor radio
+  lines keyed by their incident (D-8.37); line ids for reasons other modules give as free text (care plans, surgery);
+  `ClaimBook` deleted with the legacy switches; the owner's rod swap folded into `AIObjectiveSwap` (D-8.32).
 
 ## 2.22.10: consolidation
 

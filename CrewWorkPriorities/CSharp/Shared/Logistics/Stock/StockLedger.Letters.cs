@@ -1,5 +1,5 @@
 // 2.22.8 (K3, ROADMAP §2.22.8 "From 2.22.7 (review)": Announce dead letter, spec-9; I6 at sea, spec-7): two read-only
-// accessors the integrator wires (NOTES-K3). AnnounceLetters lists the open gaps whose first remedy is Announce (or none is
+// accessors the integrator wires (ARCHITECTURE 2.22.8 stock ledger). AnnounceLetters lists the open gaps whose first remedy is Announce (or none is
 // possible), keyed by their NeedKey, for a quiet dead letter (I1 and cwp_board list it; Board has no post API in K3's files).
 // UncoveredAtSea lists, at sea in a calm mode, the rows the self-check's GapUncovered rule finds without work or words, for
 // Outcomes' I6 monitor (which reads only StockTargets' docked rows today). <StockFixes ledger>; no switch of their own.
