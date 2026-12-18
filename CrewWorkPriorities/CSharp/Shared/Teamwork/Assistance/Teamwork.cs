@@ -91,6 +91,7 @@ namespace CrewWorkPriorities
             clearRequests = 0;
             nextUpdate = 0;
             ResetBoard();
+            ResetHelp();
         }
 
         /// <summary>Supplies and carrying: right after the bot's first task (below rescuing the downed and orders).</summary>
@@ -162,7 +163,9 @@ namespace CrewWorkPriorities
             jobs.Add(job);
             // 2.21: an Errand lease (one job per helper: the helper's id is the key). 2.22.6: not for a board grant (the medical
             // errands' path with <CareFixes rescueboard> off; Teamwork's other errands keep it, they are not §3.5's).
-            // R23 legacy rescueboard
+            // 2.22.8 (K4, D-8.18): with <BoardFixes helpboard> on, the non-medical kinds come here only as board grants (Teamwork.Help.cs).
+            claimKind = kind;
+            // R23 legacy rescueboard // R35 legacy helpboard
             if (!board) { RosterSweep.Claim(helper, ErrandSource.Teamwork, helper.ID, $"{KindNames[(int)kind]}@{client?.Name ?? what}", "Teamwork", WorkClass.Support,
                 target?.CurrentHull ?? client?.CurrentHull, objective, held: () => jobs.Contains(job), lapse: () => job.Lapsed = true); }
             cooldown[key] = now + hold;

@@ -2,7 +2,7 @@
 // taken back) leaves no executor to bring them in: the bot comes home through vanilla's find safety. What it holds is then
 // counted when it is aboard (帶回 and the ledger's 補回), and a big item held in both hands (a heavy suit) is put down in the
 // dry room the bot stands in, where the floor sweep shelves it; small items in pockets are the tidy pass's (Storage.Tidy).
-// The smallest part of the spec's "carriers come home"; a return-only haul is left for later (ROADMAP 2.22.8).
+// The smallest part of the spec's "carriers come home"; 2.22.8 adds the return-only haul for a hostile (WreckSalvage.Return.cs).
 using Barotrauma;
 using System.Collections.Generic;
 

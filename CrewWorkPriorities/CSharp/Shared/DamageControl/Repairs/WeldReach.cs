@@ -85,6 +85,7 @@ namespace CrewWorkPriorities
             told.Clear();
             trials.Clear();
             ResetOutside();
+            ResetBoard();
             nextReview = 0.0;
             TestBeamCap = 0f;
             Extended = Judged = 0;
@@ -131,10 +132,18 @@ namespace CrewWorkPriorities
             catch (Exception e) { ModLog.Error("WeldReach.CalculateReach", e); }
         }
 
-        /// <summary>The leak the bot's leak fixing is on right now (null: none, or still fetching its tool or fuel).</summary>
-        internal static AIObjectiveFixLeak Fix(AIObjectiveManager manager) =>
-            manager?.CurrentObjective is AIObjectiveFixLeaks leaks && leaks.SubObjectives.FirstOrDefault() is AIObjectiveFixLeak fix && fix.Leak != null &&
-            fix.getWeldingTool == null && fix.refuelObjective == null ? fix : null;
+        /// <summary>
+        /// The leak the bot's leak fixing is on right now (null: none, or still fetching its tool or fuel). 2.22.8 (K4,
+        /// weldboard): also a Seal lease's own weld (the actuator's top-level AIObjectiveFixLeak), so the beam's reach and the
+        /// judging apply to the board's welders as to the leak loop's.
+        /// </summary>
+        internal static AIObjectiveFixLeak Fix(AIObjectiveManager manager)
+        {
+            var current = manager?.CurrentObjective;
+            var fix = current is AIObjectiveFixLeaks leaks ? leaks.SubObjectives.FirstOrDefault() as AIObjectiveFixLeak
+                : current is AIObjectiveFixLeak leased && OnBoard ? leased : null;
+            return fix != null && fix.Leak != null && fix.getWeldingTool == null && fix.refuelObjective == null ? fix : null;
+        }
 
         private static bool PathEnded(Character c, AIObjectiveFixLeak fix) =>
             fix.gotoObjective != null && (c.AIController as HumanAIController)?.PathSteering?.CurrentPath is SteeringPath path && path.Finished && !path.Unreachable;

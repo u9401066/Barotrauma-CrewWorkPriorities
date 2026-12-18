@@ -162,6 +162,8 @@ namespace CrewWorkPriorities
         {
             var item = trip.Item;
             scrapHeld[item] = (now + SkipTime, $"上次沒拆（{why}）");
+            // 2.22.8 (W5, <BoardFixes jobswave2>): the machine's refusal is the bot's CraftRetry on this item's job, same wait.
+            if (BoardJobs.Wave2) { FailMemory.Note(trip.Bot, JobKey(item), EndCause.CraftRetry, now, why, (float)SkipTime); }
             if (scrapHeld.Count > 256) { foreach (var gone in scrapHeld.Where(p => p.Key.Removed || p.Value.Until <= now).Select(p => p.Key).ToList()) { scrapHeld.Remove(gone); } }
             pass?.Leave($"沒拆：{why}");
             bool carried = !item.Removed && item.GetRootInventoryOwner() == trip.Bot;

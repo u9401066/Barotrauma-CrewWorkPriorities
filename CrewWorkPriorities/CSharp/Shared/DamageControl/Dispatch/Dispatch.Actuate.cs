@@ -23,6 +23,8 @@ namespace CrewWorkPriorities
         private static readonly Identifier PumpOutId = "pumpout".ToIdentifier();
         /// <summary>Measure scale: a gap's openness and a room's water as percent (the watch's MinStep is 0.5).</summary>
         private const float Percent = 100f;
+        /// <summary>The actuator's own stall seconds (Actuation.StallAfter's default), kept for a weld with weldboard off (2.22.7).</summary>
+        private const float StallDefault = 30f;
         /// <summary>The gap each actuated welder was sent to, and the pump each pump hand (M5 picks one per lease: two bots never get the same).</summary>
         private static readonly Dictionary<Character, Entity> sentTo = new Dictionary<Character, Entity>();
 
@@ -55,7 +57,8 @@ namespace CrewWorkPriorities
                 case Duty.Seal:
                     var gap = target as Gap ?? PickGap(bot, job);
                     if (gap != null) { WatchSwitch(bot, gap); }
-                    return gap == null ? null : Seal(bot, gap);
+                    // 2.22.8 (K4, weldboard): the method the appraisal chose for this bot (Dispatch.Seal.cs).
+                    return gap == null ? null : SealBy(lease, bot, gap);
                 case Duty.Pumps:
                     var pump = (target as Item)?.GetComponent<Pump>() ?? PickPump(bot);
                     if (pump != null && Unheld(Duty.Pumps, lease.Key) > 0) { secondPumpWaits++; }
@@ -176,24 +179,39 @@ namespace CrewWorkPriorities
         /// <summary>Scratch of <see cref="Unheld"/>: targets with a hand, targets with an offer and no hand.</summary>
         private static readonly HashSet<object> heldTargets = new HashSet<object>(), waitingTargets = new HashSet<object>();
 
-        /// <summary>The executor line's regression part ("" when none moved): 「損管回歸（依破洞事故）：焊工換洞 a、破洞沒人管先修裝置 b、第二台泵等第一台 c」.</summary>
+        /// <summary>
+        /// The executor line's regression part ("" when none moved): 「損管回歸（依破洞事故）：焊工換洞 a、破洞沒人管先修裝置 b、第二台泵等第一台 c」.
+        /// 2.22.8 (K4, W3, SPEC-2.22.8 §10.2): then the seal part 「焊料用完 n；船外焊 o、泡沫 p」 (Dispatch.Seal.cs) when any.
+        /// </summary>
         internal static string RegressionLine()
         {
             var parts = new List<string>();
             if (sealSwitches > 0) { parts.Add($"焊工換洞 {sealSwitches}"); }
             if (repairBeforeBreaches > 0) { parts.Add($"破洞沒人管先修裝置 {repairBeforeBreaches}"); }
             if (secondPumpWaits > 0) { parts.Add($"第二台泵等第一台 {secondPumpWaits}"); }
-            return parts.Count == 0 ? "" : (regressionByIncidents ? "損管回歸（依破洞事故）：" : "損管回歸：") + string.Join("、", parts);
+            string regressions = parts.Count == 0 ? "" : (regressionByIncidents ? "損管回歸（依破洞事故）：" : "損管回歸：") + string.Join("、", parts);
+            string seal = SealLine();
+            return seal.Length == 0 ? regressions : regressions.Length == 0 ? seal : regressions + "；" + seal;
         }
 
-        /// <summary>Welds the gap: vanilla's FixLeak, given up when the leak rules deny it now or it is to be welded from outside.</summary>
+        /// <summary>
+        /// Welds the gap: vanilla's FixLeak, given up when the leak rules deny it now or it is to be welded from outside.
+        /// 2.22.8 (K4, W2, &lt;BoardFixes weldboard&gt; deciding): WeldWatch's stall rule (15 s on site without the opening
+        /// shrinking by 0.5 %) instead of the actuator's 30 s, and the run remembered for its end (W3, Dispatch.Seal.cs).
+        /// </summary>
         private static Actuation Seal(Character bot, Gap gap)
         {
             sentTo[bot] = gap;
             return new Actuation
             {
                 Label = FixLeaksId,
-                Make = (l, m) => new AIObjectiveFixLeak(gap, l.Bot, m, 1f, isPriority: true),
+                Make = (l, m) =>
+                {
+                    var fix = new AIObjectiveFixLeak(gap, l.Bot, m, 1f, isPriority: true);
+                    NoteSeal(l, gap, WeldReach.Method.Beam, fix);
+                    return fix;
+                },
+                StallAfter = WeldReach.OnBoard ? (float)WeldWatch.Stall : StallDefault,
                 Measure = l => -gap.Open * Percent,
                 Done = l => gap.Removed || gap.Open <= 0f,
                 Abort = l => gap.Removed ? null : WeldReach.Holds(gap) ? "要從外面焊" : TaskSpawner.LeakDenied(l.Bot, gap),
@@ -294,6 +312,7 @@ namespace CrewWorkPriorities
             sealSwitches = repairBeforeBreaches = secondPumpWaits = 0;
             regressionByIncidents = false;
             breachRuns.Clear();
+            ResetSeal();
         }
     }
 }

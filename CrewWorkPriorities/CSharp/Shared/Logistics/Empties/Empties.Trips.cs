@@ -284,6 +284,9 @@ namespace CrewWorkPriorities
             }
             failures++;
             skip[item] = now + SkipTime;
+            // 2.22.8 (W5, <BoardFixes jobswave2>): the same wait is the bot's failure memory on this item's job (a batch or a scrap
+            // run: CraftRetry; a carry: Failed), so the board's appraisal says why; the item's own wait stays its eligibility.
+            if (BoardJobs.Wave2) { FailMemory.Note(trip.Bot, JobKey(item), trip.Plan.Exit is Exit.Scrap or Exit.Recycle ? EndCause.CraftRetry : EndCause.Failed, now, why, (float)SkipTime); }
             // Had it in hand and never got there: the shelf, bin, cabinet or machine is left out of this bot's next plans
             // (HomeFor, the bin, the crossing, the deconstructor), so the next try goes somewhere else. Not reaching the item
             // itself is the item's wait (skip), not the target's.

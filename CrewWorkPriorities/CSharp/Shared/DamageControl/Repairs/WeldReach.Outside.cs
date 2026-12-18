@@ -72,6 +72,8 @@ namespace CrewWorkPriorities
             float speed = gap.Submarine.Velocity.Length();
             if (speed > Settings.MaxSpeed) { return $"船還在動（每秒 {speed:0.0} 公尺）"; }
             if (HostileNear(OutsideSpot(gap, out _), null) is string hostile) { return hostile; }
+            // 2.22.8 (K4, weldboard): the board picks the welder (WeldReach.Board.cs, per bot); the pick is not asked here.
+            if (OnBoard) { return null; }
             return PickOutside(v) == null ? "現在沒有人手能出艙" : null;
         }
 
@@ -114,6 +116,7 @@ namespace CrewWorkPriorities
             trips++;
             outsideLapsed = false;
             var trip = outside;
+            // R35 legacy weldboard (errand 17: only with <BoardFixes weldboard> off or the board not deciding; on, Start leaves the trip to the Seal offer)
             RosterSweep.Claim(bot, ErrandSource.OutsideWeld, bot.ID, $"船外焊補@{Storage.HullName(v.Room)}", "WeldReach", WorkClass.Ship, v.Room, trip,
                 held: () => outside == trip, lapse: () => outsideLapsed = true);
             string room = Storage.HullName(v.Room);

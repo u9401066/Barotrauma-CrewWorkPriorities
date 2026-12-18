@@ -179,7 +179,7 @@ namespace CrewWorkPriorities
                 var d = pair.Value;
                 if (d.Job.Duty != Duty.Seal || d.Target is not Gap gap || !gap.linkedTo.Contains(hull)) { continue; }
                 anyOffer = true;
-                if (Qualifies(hand, d.Job) && !FailMemory.IsHeld(bot, pair.Key, now) && Denied(bot, d) == null) { return true; }
+                if (Qualifies(hand, d.Job) && !FailMemory.IsHeld(bot, pair.Key, now) && Denied(bot, d, out _) == null) { return true; }
             }
             return !anyOffer;
         }

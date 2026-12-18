@@ -289,6 +289,8 @@ namespace CrewWorkPriorities
                 return;
             }
             restockSkip[item] = now + RestockSkip;
+            // 2.22.8 (W5, <BoardFixes jobswave2>): the same wait is the carrier's failure memory on this spare's job.
+            if (BoardJobs.Wave2) { FailMemory.Note(bot, new WorkKey(WorkKind.Job, item.ID, RestockSource), EndCause.Failed, now, why, (float)RestockSkip); }
             if (item.Removed) { return; }
             // Not arrived: it is the sub's again (on the bot it goes back by the usual put-away or the carry-back).
             HomeScope.Record(item, HomePlace.Sub);

@@ -153,8 +153,9 @@ namespace CrewWorkPriorities
             float there = PathCache.Seconds(route, leg, speed);
             if (float.IsNaN(there) || float.IsInfinity(there)) { return Appraisal.Blocked("沒有確定的路線"); }
             if (route != null && Foreign(route, site) is string foreign) { return Appraisal.Blocked($"路線經過{foreign}"); }
-            // 2.22.7 review (salvage-1): a worn suit's tank under Haul.SalvageAirLeave never sets out (it would run dry in the water).
-            if (DivingGear.WornDivingGear(bot, out float air) != null && air < Haul.SalvageAirLeave) { return Appraisal.Blocked($"潛水裝氧氣只剩 {air:0}%"); }
+            // 2.22.7 review (salvage-1): a worn suit's tank under Haul.SalvageAirLeave never sets out (it would run dry in the water);
+            // 2.22.8: unless a full tank is at hand, which the haul swaps in before it leaves (WreckSalvage.Return.cs).
+            if (DivingGear.WornDivingGear(bot, out float air) != null && air < Haul.SalvageAirLeave && !TankAtHand(bot)) { return Appraisal.Blocked($"潛水裝氧氣只剩 {air:0}%"); }
             // 2.22.7 review (salvage-2): a way through the water is appraised as the haul makes it (suited before the exit:
             // HazardMap.AppraiseOutside, the walk to the last room of ours on the route, then the swim); a site docked to us by
             // its own rooms (no outside part) as a walk.
@@ -250,7 +251,8 @@ namespace CrewWorkPriorities
                 Measure = l => Progress(l.Bot, run),
                 Done = l => objective.IsCompleted || AllHome(run, l.Bot),
                 // 2.22.7 recheck 2 (r2a-2): a haul stopped aboard for air ends revoked, not done (AIObjectiveHaul.SalvageAirOut).
-                Abort = l => SalvageSites.Halt(site) ?? (objective as AIObjectiveHaul)?.SalvageAirOut,
+                // 2.22.8: a hostile with items on the carrier turns the haul home instead (WreckSalvage.SiteAbort).
+                Abort = l => SiteAbort(l, site, objective),
                 StallAfter = Weights.Default.DefaultWork * 6f,
             };
         }
@@ -384,6 +386,7 @@ namespace CrewWorkPriorities
             siteOffers.Clear();
             itemOffers.Clear();
             SiteBrought = 0;
+            ResetReturn();
         }
     }
 }

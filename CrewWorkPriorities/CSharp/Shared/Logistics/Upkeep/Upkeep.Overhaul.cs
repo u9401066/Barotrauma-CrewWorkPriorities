@@ -299,6 +299,9 @@ namespace CrewWorkPriorities
             if (!held) { return; }
             overhaulDropped++;
             overhaulSkip[item] = now + OverhaulSkip;
+            // 2.22.8 (W5, <BoardFixes jobswave2>): the same wait is the bot's failure memory on the device's job (its own cause
+            // when it is one with a cool-down, else Failed); the device's wait stays its eligibility.
+            if (BoardJobs.Wave2) { FailMemory.Note(bot, new WorkKey(WorkKind.Job, item.ID, OverhaulSource), Cooldowns.Of(cause) > 0f ? cause : EndCause.Failed, now, why, (float)OverhaulSkip); }
             Log($"{bot.Name} 整修 {Label(item)} 先放著（{why}，{job.From:0}%→{cond:0}%）→ {OverhaulSkip / 60:0} 分鐘後再看", Color.LightGray);
         }
 

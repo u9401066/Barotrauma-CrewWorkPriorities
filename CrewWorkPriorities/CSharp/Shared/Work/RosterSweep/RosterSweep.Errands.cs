@@ -208,7 +208,10 @@ namespace CrewWorkPriorities
         public static void Claim(Character bot, ErrandSource source, int target, string label, string module, WorkClass cls, Hull site,
             AIObjective objective, Func<bool> held, Action lapse, Func<bool> working = null)
         {
-            if (bot == null || held == null || !WorkBoard.IsOn(WorkKind.Errand)) { return; }
+            if (bot == null || held == null) { return; }
+            // 2.22.8 (K4, 認領 b): every call counted by source (RosterSweep.Counts.cs), whatever the board answers.
+            CountClaim(source);
+            if (!WorkBoard.IsOn(WorkKind.Errand)) { return; }
             WorkBoard.Guard(WorkKind.Errand, () => Register(bot, new WorkKey(WorkKind.Errand, target, (int)source), label, module, cls, site, objective, held, lapse, working), null);
         }
 

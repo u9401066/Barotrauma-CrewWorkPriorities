@@ -37,7 +37,8 @@ namespace CrewWorkPriorities
         private static readonly FreeNeed DutyNeed = FreeNeed.Legacy(float.NaN, FreeClaims.Unfit | FreeClaims.FireTeam | FreeClaims.Post | FreeClaims.Leased,
             FreeFlags.MainSub | FreeFlags.Aboard, null, WorkClass.Ship, WorkKind.DamageDuty);
 
-        /// <summary>The duties' leases.</summary>
+        /// <summary>The duties' leases (P2: only while the board doesn't decide the duties, &lt;BoardFixes damageboard&gt; off; SyncLeases releases them all otherwise).</summary>
+        // R35 legacy damageboard
         private static readonly ClaimBook book = new ClaimBook(WorkKind.DamageDuty, Dropped) { DropsRefused = () => Fixes.TeamLeased.On };
         /// <summary>4b: bots whose duty's claim was refused, and until when they aren't given one again.</summary>
         private static readonly Dictionary<Character, double> claimRefused = new Dictionary<Character, double>();
@@ -160,6 +161,7 @@ namespace CrewWorkPriorities
                     clock: DutyClock(job.Clock, real), siteHull: site?.ID ?? 0,
                     needs: job.Duty == Duty.Seal ? WorkNeeds.BothHands | WorkNeeds.Welder : WorkNeeds.None, ttl: 3f, floor: real);
                 var need = new FreeNeed(WorkKind.DamageDuty, WorkClass.Ship, float.NaN, site, DutyNeed.Flags, DutyNeed.Claims);
+                // R35 legacy damageboard (P2: HoldDuties runs only while BoardDecides is false)
                 var verdict = book.Hold(bot, offer, need, $"損管調度：{Name(job)}", DutyObjective(manager, bot), () => Present(bot, job));
                 if (verdict == AdmitVerdict.Refuse && Fixes.TeamLeased.On) { ClaimDenied(bot, job); }
             }
