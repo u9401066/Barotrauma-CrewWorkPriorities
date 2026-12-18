@@ -1,6 +1,6 @@
 # Decision Log
 
-> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定、2.22.7 第二次複查怎麼判斷被停下的工作），每筆有編號、日期、背景、決定、影響和狀態。
+> 中文摘要：CWP 的重要決策紀錄（D1–D10、D7 的修改、測試政策、2.22.6 出艙救援預設關、每版標籤與 Release、採用專案憲法、`lint_cwp.py` 不在 2.22.9 退役、2.22.7 出艙救援仍預設關、2.22.7 整合與審查的決定、2.22.7 第二次複查怎麼判斷被停下的工作、2.22.7 出艙救援改成預設開），每筆有編號、日期、背景、決定、影響和狀態。
 
 Format: [bylaw memory-bank](../.github/bylaws/memory-bank.md), Article 3. The `D` numbers are the open questions of the
 2.22 design ([docs/design/2.22-DESIGN.zh-TW.md](../docs/design/2.22-DESIGN.zh-TW.md) §6.3) and keep their ids; the
@@ -8,6 +8,18 @@ later `D-5.x` and `D-6.x` decisions are in that file's table. `G` numbers are pr
 first. A change to the constitution is recorded here before it is made. Newest first.
 
 ---
+
+## G15 - 2026-12-19 - 2.22.7 turns the outside rescue on by default
+
+- Context: G12 kept `<CareFixes outsideretry>` off at the 2.22.7 settle because the review had found 3 outside-rescue
+  issues (rescue-1 important, rescue-2/3 minor), fixed in that settle with no clean round after them. Recheck rounds 2-5
+  then ran over 2.22.7 and found no outside-rescue issue.
+- Options: (1) keep it off until 2.22.8; (2) turn it on by default in 2.22.7.
+- Decision: (2). `outsideretry` defaults to true (`Fixes.Care`, priorities.xml and its note, the three labels, the
+  CHANGELOG pair); false still gives the 2.22.5 wait, give-up and retry, and `cwp_board legacy` still turns it off.
+- Consequences: the 2.22.8 "decide again" item is gone from ROADMAP and the Memory Bank; the first 2.22.7 rounds should
+  watch `out_retry`, `out_giveup` and `out_silent` (must be 0).
+- Status: decided (2.22.7).
 
 ## G14 - 2026-12-19 - 2.22.7 second recheck: how a stopped run is judged
 

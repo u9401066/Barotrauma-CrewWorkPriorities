@@ -75,8 +75,8 @@ flowchart TD
 ## 2.22.7: logistics wave 2, the stock ledger, salvage
 
 **Built and reviewed (2026-12-18), not released yet.** What changed is in the [CHANGELOG](CHANGELOG.md). The items
-below that did not make it moved to 2.22.8, 2.22.9 and 2.22.10 (marked "from 2.22.7"). The outside rescue stays off
-(decision G12).
+below that did not make it moved to 2.22.8, 2.22.9 and 2.22.10 (marked "from 2.22.7"). The outside rescue is on by
+default (decision G15: the review's 3 issues fixed in the settle, none in recheck rounds 2-5).
 
 - **Stock ledger** (design B1, B13, C2): every stock (suits, oxygen, welding fuel, extinguishers, ammo, fuel rods,
   medicine) has a target and a reorder point; a shortage becomes work in time (move, craft, deconstruct) or an "advise
@@ -93,7 +93,7 @@ below that did not make it moved to 2.22.8, 2.22.9 and 2.22.10 (marked "from 2.2
 - **From 2.22.6:** the fracture, bleeding and organ tests read the adapters' aliases; surgery and triage guards ask
   `Capabilities`.
 - **Settle the outside rescue** (off since 2.22.6): review against its decision table until a round has no important
-  finding; only then `<CareFixes outsideretry="true">` by default. Otherwise it stays off and stays on this page.
+  finding; only then `<CareFixes outsideretry="true">` by default. Done (G15): on by default from 2.22.7.
 
 ## 2.22.8: fire team, doors, the reactor's single owner
 
@@ -108,7 +108,6 @@ below that did not make it moved to 2.22.8, 2.22.9 and 2.22.10 (marked "from 2.2
   reported (2.22.3 only names the cause).
 - Check in the owner's round: the invariants I1 and I7 at 0.
 - **From 2.22.7 (review):**
-  - decide `outsideretry` again after a clean review round of the outside rescue (G12);
   - W4: the armory hand-out and the husk dose read the bot state (`BotStates.Blocks`) instead of the legacy free test;
   - W5: the remaining per-item back-offs (refuel's bad spares, turret ammo retries, sidearm marks, empties' scrap holds,
     upkeep and extinguisher skips, floor sweep, tidy) become `FailMemory` causes (`Taken`, `BadSpare`, `RetryAmmo`,

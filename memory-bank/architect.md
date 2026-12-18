@@ -103,7 +103,7 @@ flowchart TD
 
 ## Planned changes
 
-- 2.22.8: decide `outsideretry` again (G12); W4/W5 leftovers; I6 at sea.
+- 2.22.8: W4/W5 leftovers; I6 at sea. (`outsideretry` is on by default from 2.22.7, G15.)
 - 2.22.8: `ClaimBook` goes; the lease is the only record of who does what.
 - 2.22.9: the legacy fallbacks and restore switches go (D1); a guarded fault returns that work to vanilla. The wave-2
   features' private trip tables fold into the board job (D-7.2, from the 2.22.7 review).

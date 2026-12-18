@@ -69,7 +69,7 @@
   <cwp.setting.carefixes.rescueboard>救治交給工作板</cwp.setting.carefixes.rescueboard>
   <cwp.setting.carefixes.rescueboard.desc>誰去救、誰去抬、誰去巡房、抽血、驗血都由工作板決定（考慮距離、醫療技能、風險）。</cwp.setting.carefixes.rescueboard.desc>
   <cwp.setting.carefixes.outsideretry>出艙救援換路</cwp.setting.carefixes.outsideretry>
-  <cwp.setting.carefixes.outsideretry.desc>船外救援走不到就換一個出口或從船外繞過去；有敵人時等掩護一起出去；放棄一定說原因。需要「救治交給工作板」。預設關（試驗中；2.22.7 仍關）。</cwp.setting.carefixes.outsideretry.desc>
+  <cwp.setting.carefixes.outsideretry.desc>船外救援走不到就換一個出口或從船外繞過去；有敵人時等掩護一起出去；放棄一定說原因。需要「救治交給工作板」。2.22.7 起預設開（2.22.6 預設關，試驗中）。</cwp.setting.carefixes.outsideretry.desc>
   <cwp.setting.carefixes.coverwait>出艙救援等掩護（秒）</cwp.setting.carefixes.coverwait>
   <cwp.setting.carefixes.coverwait.desc>船外救援等掩護最多幾秒，超過就放棄並說原因。需要「出艙救援換路」和「救治交給工作板」。</cwp.setting.carefixes.coverwait.desc>
   <cwp.setting.carefixes.evaccarry>撤離帶著傷患</cwp.setting.carefixes.evaccarry>

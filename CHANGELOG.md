@@ -68,8 +68,8 @@ installed game, no HarmonyX check, no play. 2.22.7 adds no patch; with the 2.22.
 - **Lending:** a loan no busy crewmate answers within 30 s falls back to asking the player who carries one, as in 2.22.6.
 - **Outside rescue:** a rescue nobody could go out for gives up with "nobody can get out there", once while the same block
   lasts; a guard knocked down near the patient now holds that patient's run even with other cover out; a rescuer
-  vanilla's combat reaction took off the job counts as stopped by the hostile. **`<CareFixes outsideretry>` stays off by
-  default** (see Known issues).
+  vanilla's combat reaction took off the job counts as stopped by the hostile. **`<CareFixes outsideretry>` is on by
+  default from 2.22.7** (see Known issues).
 - **Medical carry-ins:** triage signs, surgery's bleeding test and the blood bank read the adapters' affliction aliases;
   surgery, table prep and vitals run under any body mod that declares the capability (no change under Neurotrauma).
 
@@ -79,7 +79,7 @@ installed game, no HarmonyX check, no play. 2.22.7 adds no patch; with the 2.22.
 - `<BoardFixes jobswave2="true">` (next round).
 - `<IncidentFixes salvagewrecks="false">` (with `salvagehands`, `salvagetime`, `salvageminprice` of 2.22.2).
 - `<HomeFixes craft>` keeps its default and now also governs the ledger's crafts at sea (D-7.4).
-- `<CareFixes outsideretry="false">` unchanged.
+- `<CareFixes outsideretry="true">` (was false in 2.22.6; false = the 2.22.5 wait, give-up and retry).
 - `cwp_board legacy` turns all of them off (and `persist` too: a legacy round never changes the rates).
 
 ### What to watch in F3
@@ -106,9 +106,10 @@ installed game, no HarmonyX check, no play. 2.22.7 adds no patch; with the 2.22.
   (matching items share the row's missing units); **A-7.15** the sale pile takes one surplus, sellable item at a time,
   never medicine, weapons, ammunition or explosives; **A-7.16** "the medic can make it" is a known recipe
   with its materials aboard; **A-7.17** the salvage tank floor (50 % to leave, 30 % to turn home).
-- **`<CareFixes outsideretry>` stays off by default (decision G12).** The 2.22.7 review found one more important case (a
-  guard knocked down beside the patient did not hold that patient's run) and two minor ones; all three are fixed, but no
-  clean review round has followed. 2.22.8 decides again.
+- **`<CareFixes outsideretry>` is on by default from 2.22.7 (decision G15, after G12).** The outside-rescue review found
+  3 issues (one important: a guard knocked down beside the patient did not hold that patient's run; two minor), all fixed
+  in the 2.22.7 settle, and recheck rounds 2-5 found none, so the run machine that shipped off in 2.22.6 is on by default.
+  Set `outsideretry="false"` for the 2.22.5 wait, give-up and retry.
 - Not done this version, recorded in the roadmap:
   - each wave-2 feature's private trip table stays beside the board lease (D-7.2 asked to delete them; about 1,200 lines,
     2.22.9);

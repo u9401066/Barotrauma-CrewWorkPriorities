@@ -466,7 +466,7 @@ overview's 執行器 counts and the `[CWP RESULT]` line.
 | Storage room (`<StockFixes storage>`) | `[CWP 收納] <zone>（<place>）滿了（剩 n%）→ …` once when it fills and `有空位了` once past 15 %; with `cwp_storage sale <id>` set, 待售 counts on the 收納 line. Off: `storage="false"`. |
 | Wave-2 chores (`<BoardFixes jobswave2>`, next round) | Round line 「雜務：工作 N（…）｜結束…；被同類取代 0」; `exec_replaced` must be 0; `exec_placefail` near the last round's. Off: `jobswave2="false"` (each feature picks its own bot as in 2.22.6). |
 | Salvage (`<IncidentFixes salvagewrecks>`, off by default) | `[CWP 拾回]` site, bundle and back lines, `salvage.go` / `salvage.back` in the players' language, 「拾回：地點 n…帶回 k 件…；因敵人中止 h」. A salvager below half a tank is not sent; one out below 30 % turns home. |
-| Outside rescue (`<CareFixes outsideretry>`, still off) | With it on: 「我沒辦法把[patient]帶回來（沒有人能出去），需要別人幫忙！」 once per block, not every 210 s. |
+| Outside rescue (`<CareFixes outsideretry>`, on by default from 2.22.7) | 「我沒辦法把[patient]帶回來（沒有人能出去），需要別人幫忙！」 once per block, not every 210 s. |
 
 `cwp_board check`: 物流 (a) every stock has a target and a remedy, (b) every gap became work or advice, (c) one writer per
 stock, (d) one target source, (e) the home facts match Home & Harbor; 執行器 (a) one executor, (b) no silent replacement,

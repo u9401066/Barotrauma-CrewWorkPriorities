@@ -401,7 +401,7 @@ flowchart TD
 | 收納空間（`<StockFixes storage>`） | `[CWP 收納] <區>（<地點>）滿了（剩 n%）→ …` 滿時一次、超過 15% 才印一次「有空位了」；用 `cwp_storage sale <編號>` 指定後，收納行的「待售」會增加。關：`storage="false"`。 |
 | 第二波雜務（`<BoardFixes jobswave2>`，下一回合） | 回合行「雜務：工作 N（…）｜結束…；被同類取代 0」；`exec_replaced` 必須是 0；`exec_placefail` 和上一局差不多。關：`jobswave2="false"`（照 2.22.6 各自挑人）。 |
 | 拾回（`<IncidentFixes salvagewrecks>`，預設關） | `[CWP 拾回]` 地點、一趟、帶回，`salvage.go`／`salvage.back` 用玩家的語言，「拾回：地點 n…帶回 k 件…；因敵人中止 h」。氧氣不到半罐的不派，出去後低於 30% 就回船。 |
-| 出艙救援（`<CareFixes outsideretry>`，仍預設關） | 打開時：「我沒辦法把[patient]帶回來（沒有人能出去），需要別人幫忙！」同一個原因只說一次，不會每 210 秒一次。 |
+| 出艙救援（`<CareFixes outsideretry>`，2.22.7 起預設開） | 「我沒辦法把[patient]帶回來（沒有人能出去），需要別人幫忙！」同一個原因只說一次，不會每 210 秒一次。 |
 
 `cwp_board check`：物流 (a) 每種庫存都有目標和補救、(b) 每個缺口都變成工作或建議、(c) 一個庫存只有一個寫入者、(d) 目標只有一個來源、
 (e) 母港事實和 Home & Harbor 相符；執行器 (a) 只有一個執行器、(b) 沒有默默取代、(c) 放置失敗不超過上一局換算後的次數＋2；雜務 (a) 沒有功能自己挑人、

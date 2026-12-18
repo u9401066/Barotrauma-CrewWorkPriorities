@@ -834,7 +834,7 @@ and the root `enabled`; `cwp_board legacy` turns the ShipFixes ones off and keep
   with `rescueboard` (or the board's Job kind) off. The medical back-offs (the rescue gate's pause, the failed fetch,
   the Treat back-off) are `FailMemory` entries on sub-keys 1-3 of the patient's Treat key, so the lease core never holds
   them.
-- **The rescue run (`Medical/OutsideRescue`, `RescueRunMachine`, `<CareFixes outsideretry coverwait>`; off by default in 2.22.6, a trial).** Waiting (cover,
+- **The rescue run (`Medical/OutsideRescue`, `RescueRunMachine`, `<CareFixes outsideretry coverwait>`; off by default in 2.22.6, a trial; on by default from 2.22.7).** Waiting (cover,
   Watched `coverwait`) → Going → Retry (another exit, at most two, never a failed one) → Bringing → Done, or GaveUp,
   which always speaks its reason. Waiting and Going share one hostile test (Waiting never under 11 m, the 8 m abort gap and a band, also for a patient bleeding out; Going at 8 m; and also the
   place where a Threat let the last rescuer go, while a hostile stays there; such a hold is not the water party's to cover,

@@ -119,8 +119,8 @@ shipped; the owner tests in play.
   - [x] Review round (2026-12-18): 72 verified findings; fixed or recorded in the settle commit
     `fix(2.22.7): review fixes, version and docs` (version 2.22.7, CHANGELOG, REFERENCES R80-R99, docs, NOTES files
     removed). Static checks only (the pre-commit hook's selected checks); never run in game.
-  - [x] Outside rescue: **stays off** (G12): this review found rescue-1 (important), fixed with rescue-2/3; 2.22.8
-    decides again.
+  - [x] Outside rescue: kept off at the settle (G12): this review found rescue-1 (important), fixed with rescue-2/3;
+    recheck rounds 2-5 found no outside-rescue issue, so `outsideretry` is **on by default** from 2.22.7 (G15).
   - [x] Second recheck (2026-12-19, `fix(2.22.7): recheck 2: ...`): 10 findings fixed (actuator stops keep the
     features' back-offs, sidearm interruptions unpenalised, Life/Ship chores never capped, salvage air stop not Done,
     partly used welding fuel counted, role-less salvage tallied, salvage jobs cached, legacy lapses as 2.22.6, round

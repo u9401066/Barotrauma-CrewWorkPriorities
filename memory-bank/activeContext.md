@@ -1,6 +1,6 @@
 # Active Context
 
-> 中文摘要：目前的焦點：2.22.7 已在 `dev-2.22` 做好、合併、審查並修正（版本 2.22.7，只做了離線檢查）；出艙救援仍預設關（G12）；下一步是發布關卡，然後 2.22.8。
+> 中文摘要：目前的焦點：2.22.7 已在 `dev-2.22` 做好、合併、審查並修正（版本 2.22.7，只做了離線檢查）；出艙救援從 2.22.7 起預設開（G15）；下一步是發布關卡，然後 2.22.8。
 
 ## Current focus
 
@@ -12,8 +12,8 @@
    merged; the review round's findings are fixed or recorded in the settle commit `fix(2.22.7): review fixes, version
    and docs`, and the second recheck's ten findings in `fix(2.22.7): recheck 2: ...` (G14). Static checks only; never
    run in game.
-2. **Outside rescue stays off** (G12): `<CareFixes outsideretry>` remains false; 2.22.8 decides again after a clean
-   review round.
+2. **Outside rescue on by default** (G15, after G12): `<CareFixes outsideretry="true">` from 2.22.7; the review's 3
+   issues were fixed in the settle and recheck rounds 2-5 found none.
 
 ## Relevant files
 
@@ -28,7 +28,7 @@
 ## Open questions
 
 - [ ] Has a round of 2.22.2 or later been played with `damageboard` on? Its log decides whether P1/P2 go before 2.22.9.
-- [ ] Does a review round after the 2.22.7 fixes find no important outside-rescue issue? Only then `outsideretry="true"`.
+- [x] Recheck rounds 2-5 found no outside-rescue issue after the 2.22.7 fixes: `outsideretry="true"` by default (G15).
 - [ ] The first 2.22.7 rounds: `exec_replaced` must be 0; the 物流, 執行器, 雜務 and 拾回 self-checks must stay silent.
 - [ ] The Steam changenote must stay under the Workshop limit (the full `workshop/changenote.txt` is far over it);
   planned with the 2.22.10 docs refresh.
