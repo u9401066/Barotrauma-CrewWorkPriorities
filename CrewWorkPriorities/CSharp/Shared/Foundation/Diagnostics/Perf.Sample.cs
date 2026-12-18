@@ -2,6 +2,8 @@
 // runs thousands of times a second are themselves a cost; sampling 1 in 16 and multiplying keeps the figure honest.
 // APPROX: the total and the call count are scaled by 16 from the measured calls (a sampled slot's longest call and its
 // over-8-ms count come from the measured calls only).
+// 2.22.4 (K1, §11; <RuntimeFixes patchclock>, latched per round in PatchClock): every call is measured and counts once, and a
+// call outside the frame mark's spans is added to the frame meter (APPROX A24 is then not needed for the round).
 using System.Diagnostics;
 
 namespace CrewWorkPriorities
@@ -25,23 +27,31 @@ namespace CrewWorkPriorities
             return slot;
         }
 
-        /// <summary>A call of a sampled slot starts: a timestamp for every 16th call, 0 for the others (not measured).</summary>
+        /// <summary>A call of a sampled slot starts: a timestamp for every 16th call (every call with the patch clock), 0 for the others.</summary>
         internal static long SampleBegin(Slot slot)
         {
             slot.Seen++;
-            return slot.Seen % SampleEvery == 0 ? Stopwatch.GetTimestamp() : 0L;
+            if (slot.Seen % SampleEvery == 0) { return Stopwatch.GetTimestamp(); }
+            if (!PatchClock.On) { return 0L; }
+            PatchClock.CountExtra();
+            return Stopwatch.GetTimestamp();
         }
 
         /// <summary>
         /// A measured call ends: its time counts 16 times (it stands for the 15 calls not measured), its call count 16; the
-        /// longest call is the measured one. Not put on the ring: a sampled call never becomes another call's part.
+        /// longest call is the measured one (with the patch clock: once each). Not put on the ring: a sampled call never
+        /// becomes another call's part.
         /// </summary>
         internal static void SampleEnd(Slot slot, long started)
         {
             if (started == 0L) { return; }
-            long took = Stopwatch.GetTimestamp() - started;
-            slot.Ticks += took * SampleEvery;
-            slot.Calls += SampleEvery;
+            long end = Stopwatch.GetTimestamp();
+            long took = end - started;
+            // With the patch clock every call is measured: it counts once, and outside the spans it joins the frame meter.
+            int weight = PatchClock.On ? 1 : SampleEvery;
+            if (PatchClock.On && FrameMark.Depth == 0) { FrameMark.Outside(started, end); }
+            slot.Ticks += took * weight;
+            slot.Calls += weight;
             if (took * msPerTick >= SlowMs) { slot.Slow++; }
             if (took > slot.MaxTicks) { slot.MaxTicks = took; slot.MaxAt = Barotrauma.Timing.TotalTime; }
             if (took > slot.WindowMax) { slot.WindowMax = took; }

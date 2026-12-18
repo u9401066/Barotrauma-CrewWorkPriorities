@@ -173,7 +173,9 @@ namespace CrewWorkPriorities
             int most = -1;
             foreach (var prefab in need.ItemPrefabs.Where(p => p != null).Take(KindsLooked))
             {
-                int n = ItemIndex.Candidates(("cwp.request", prefab), false, p => p == prefab).Count(i => i.Prefab == prefab && !i.Removed && !(i.GetRootInventoryOwner() is Character));
+                // 2.22.4 (K1, cut item 3): the snapshot's own list of the prefab (the same items the index's candidates kept).
+                var pool = ItemScan.Snapshot ? ItemScan.ByPrefab(prefab) : ItemIndex.Candidates(("cwp.request", prefab), false, p => p == prefab);
+                int n = pool.Count(i => i.Prefab == prefab && !i.Removed && !(i.GetRootInventoryOwner() is Character));
                 if (n > most) { best = prefab; most = n; }
             }
             return best ?? need.FirstMatchingPrefab;

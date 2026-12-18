@@ -1,6 +1,12 @@
-// contract 2.22.4 C0 (SPEC-2.22.4 §4.3, §11 T1-T3, T7). Owner after fan-out: K1 (the per-frame sum of CWP top-level time,
-// the 20 s warm-up, the board = phase 5 + phase 6 figures). Nested in Perf because a Perf.*.cs file must declare Perf
-// (the structure rule); callers write Perf.FrameMark. C0 is inert: Open/Close count nothing.
+// contract 2.22.4 C0 (SPEC-2.22.4 §4.3, §11 T1-T3, T7); filled by K1. Nested in Perf because a Perf.*.cs file must declare
+// Perf (the structure rule); callers write Perf.FrameMark. A frame is one engine tick: its game time (the server advances
+// Timing.TotalTime once per tick before the bots and the think hook, ds_all.cs:31027-31044) together with the frame driver's
+// count (paused single player keeps the time but still ticks). A frame's CWP time is the union of its spans (the Heartbeat's
+// CWP part, the think hook's driver) and, with <RuntimeFixes patchclock>, the timed patch calls outside them; the 20 s warm-up
+// is left out (Perf.Warm). Sampled patches are left out without the patch clock (APPROX A24).
+using System.Collections.Generic;
+using System.Diagnostics;
+
 namespace CrewWorkPriorities
 {
     /// <summary>The frame mark: CWP's own time per engine frame (2.22.4 §11).</summary>
@@ -8,31 +14,180 @@ namespace CrewWorkPriorities
     {
         /// <summary>
         /// CWP's time in one engine frame (2.22.4 §11 T1): opened at the top of <see cref="FrameDriver.Frame"/> and of the
-        /// Heartbeat's CWP part, closed at their end; nesting-safe; sampled patches are left out (APPROX A24).
+        /// Heartbeat's CWP part, closed at their end; nesting-safe (only the outermost span counts); the board figure is phase 5
+        /// + phase 6 of one cycle (or the lazy tick). Also the self-check's second path: the Perf calls that end inside a span
+        /// are summed from Perf's ring (what no enclosing call took), to compare with the spans' own clock.
         /// </summary>
         internal static class FrameMark
         {
-            /// <summary>Opens a measured span of this frame. C0: nothing (K1).</summary>
+            /// <summary>A frame over this many ms is a slow frame (half a 60 Hz frame).</summary>
+            private const double SlowFrameMs = 8.0;
+            /// <summary>Slow frames named in the round line at most.</summary>
+            private const int NamedSlow = 3;
+            /// <summary>Disjoint intervals kept per frame for the union (more: added without merging).</summary>
+            private const int UnionCap = 16;
+
+            /// <summary>Open spans (0: none; only the outermost counts).</summary>
+            internal static int Depth;
+            /// <summary>The outermost open span's start (stopwatch ticks).</summary>
+            private static long spanStart;
+            /// <summary>The current frame's game time and driver count (a change of either is a new frame).</summary>
+            private static double frameTime = double.NaN;
+            /// <summary>The frame driver's frames so far (<see cref="EndOfFrame"/>) and the count the current frame began at.</summary>
+            private static long serial, frameSerial = -1;
+            /// <summary>The current frame's CWP ticks (the union of its intervals).</summary>
+            private static long frameTicks;
+            /// <summary>The current frame's disjoint intervals, in order (start, end).</summary>
+            private static readonly long[] unionStart = new long[UnionCap], unionEnd = new long[UnionCap];
+            /// <summary>How many intervals the current frame holds.</summary>
+            private static int unionCount;
+            /// <summary>What the frame driver ran in the current frame (a phase's name; null: only the Heartbeat).</summary>
+            private static string frameLabel;
+            /// <summary>Perf time pushed on the ring inside the open span and not taken by an enclosing call (the self-check).</summary>
+            internal static long Inside;
+
+            /// <summary>The round's slowest frame after the warm-up, in ticks.</summary>
+            private static long worstTicks;
+            /// <summary>The round's frames over 8 ms after the warm-up.</summary>
+            private static int slow;
+            /// <summary>The first slow frames, named ("第 312 秒 11.4 毫秒（工作板：求解）").</summary>
+            private static readonly List<string> slowNamed = new List<string>();
+            /// <summary>The round's spans' ticks and the Perf time inside them, after the warm-up (the self-check's two paths).</summary>
+            private static long spanTotal, timedTotal;
+            /// <summary>The round's measured spans after the warm-up.</summary>
+            private static long spans;
+            /// <summary>The board figures after the warm-up: count, sum, largest (ms).</summary>
+            private static int boardCount;
+            /// <summary>The board figures' sum and largest, ms.</summary>
+            private static double boardSum, boardMax;
+
+            /// <summary>Opens a measured span of this frame (nesting-safe: only the outermost counts).</summary>
             public static void Open()
             {
+                if (Depth++ > 0) { return; }
+                Roll();
+                Inside = 0;
+                spanStart = Stopwatch.GetTimestamp();
             }
 
-            /// <summary>Closes the span <see cref="Open"/> opened. C0: nothing (K1).</summary>
+            /// <summary>Closes the span <see cref="Open"/> opened; the outermost adds its time to the frame.</summary>
             public static void Close()
             {
+                if (Depth <= 0) { Depth = 0; return; }
+                if (--Depth > 0) { return; }
+                long end = Stopwatch.GetTimestamp();
+                Add(spanStart, end);
+                if (!warm) { return; }
+                spans++;
+                spanTotal += end - spanStart;
+                timedTotal += Inside;
             }
 
+            /// <summary>The frame driver's frame ended (inside its span): the next span or call belongs to a new frame.</summary>
+            internal static void EndOfFrame() => serial++;
+
+            /// <summary>The frame driver ran this phase in the current frame (named when the frame is slow).</summary>
+            internal static void Note(string what) => frameLabel = what;
+
+            /// <summary>
+            /// A timed CWP call outside every span (the patch clock: the priority patch, the sampled patches) adds its interval
+            /// to the frame (nested ones are merged, not counted twice).
+            /// </summary>
+            internal static void Outside(long start, long end)
+            {
+                if (Depth > 0 || end <= start) { return; }
+                Roll();
+                Add(start, end);
+            }
+
+            /// <summary>One cycle's board figure (phase 5 + phase 6, or the lazy chain's tick), ms; counted after the warm-up.</summary>
+            internal static void Board(double ms)
+            {
+                if (!warm) { return; }
+                boardCount++;
+                boardSum += ms;
+                if (ms > boardMax) { boardMax = ms; }
+            }
+
+            /// <summary>The current frame's CWP time so far, ms (the open span's time included): the spread jobs stop at the frame cap.</summary>
+            internal static double ElapsedMs => (frameTicks + (Depth > 0 ? Stopwatch.GetTimestamp() - spanStart : 0L)) * msPerTick;
+
             /// <summary>The round's slowest CWP frame after the warm-up, ms (RESULT frame_max).</summary>
-            public static double WorstMs => 0.0;
+            public static double WorstMs => System.Math.Max(worstTicks, warm ? frameTicks : 0L) * msPerTick;
 
             /// <summary>The round's CWP frames over 8 ms after the warm-up (RESULT frame_slow).</summary>
-            public static int Slow => 0;
+            public static int Slow => slow;
 
             /// <summary>The round's mean of phase 5 + phase 6 of the same second, ms (RESULT board_avg).</summary>
-            public static double BoardAvgMs => 0.0;
+            public static double BoardAvgMs => boardCount == 0 ? 0.0 : boardSum / boardCount;
 
             /// <summary>The round's largest phase 5 + phase 6 of the same second, ms (RESULT board_max).</summary>
-            public static double BoardMaxMs => 0.0;
+            public static double BoardMaxMs => boardMax;
+
+            /// <summary>The first slow frames, named (at most three).</summary>
+            internal static IReadOnlyList<string> SlowFrames => slowNamed;
+
+            /// <summary>The self-check's figures after the warm-up: spans measured, their time and the Perf time inside them, ms.</summary>
+            internal static (long Spans, double SpanMs, double TimedMs) Check => (spans, spanTotal * msPerTick, timedTotal * msPerTick);
+
+            /// <summary>A new frame when the game time or the driver's count changed: the last one is judged (after the warm-up).</summary>
+            private static void Roll()
+            {
+                double now = Barotrauma.Timing.TotalTime;
+                if (now == frameTime && serial == frameSerial) { return; }
+                if (warm && frameTicks > 0)
+                {
+                    if (frameTicks > worstTicks) { worstTicks = frameTicks; }
+                    double ms = frameTicks * msPerTick;
+                    if (ms > SlowFrameMs)
+                    {
+                        slow++;
+                        if (slowNamed.Count < NamedSlow) { slowNamed.Add($"第 {System.Math.Max(0.0, frameTime - roundAt):0} 秒 {ms:0.0} 毫秒（{frameLabel ?? "主迴圈"}）"); }
+                    }
+                }
+                frameTime = now;
+                frameSerial = serial;
+                frameTicks = 0;
+                unionCount = 0;
+                frameLabel = null;
+            }
+
+            /// <summary>Adds an interval to the frame's union: intervals that ended inside it (nested calls) are merged into it.</summary>
+            private static void Add(long start, long end)
+            {
+                while (unionCount > 0 && unionEnd[unionCount - 1] >= start)
+                {
+                    unionCount--;
+                    frameTicks -= unionEnd[unionCount] - unionStart[unionCount];
+                    if (unionStart[unionCount] < start) { start = unionStart[unionCount]; }
+                    if (unionEnd[unionCount] > end) { end = unionEnd[unionCount]; }
+                }
+                frameTicks += end - start;
+                if (unionCount < UnionCap)
+                {
+                    unionStart[unionCount] = start;
+                    unionEnd[unionCount] = end;
+                    unionCount++;
+                }
+            }
+
+            /// <summary>Round start (Perf's reset): every figure from zero.</summary>
+            internal static void Reset()
+            {
+                Depth = 0;
+                Inside = 0;
+                frameTime = double.NaN;
+                frameSerial = -1;
+                frameTicks = 0;
+                unionCount = 0;
+                frameLabel = null;
+                worstTicks = 0;
+                slow = 0;
+                slowNamed.Clear();
+                spanTotal = timedTotal = spans = 0;
+                boardCount = 0;
+                boardSum = boardMax = 0.0;
+            }
         }
     }
 }

@@ -8,7 +8,8 @@ namespace CrewWorkPriorities
     /// The 1 Hz decision step (IMPL 3.1 rev 2): roster, chart, feed and lease sweeps, minds, the clearing of board-solved
     /// kinds, the small crew's sequencer and backlog, the invariants and the round's live check; decisions only, every
     /// callback queued for <see cref="Apply"/>. 2.22.2 (§7.2): the roster part every second, the solve part (clearing,
-    /// backlog, invariants) only when <see cref="SolveDue"/> says so.
+    /// backlog, invariants) only when <see cref="SolveDue"/> says so. 2.22.4 (K1, §3.6): two halves, the roster (phase 5)
+    /// and the solve (phase 6), one after the other on the lazy path.
     /// </summary>
     internal static partial class WorkBoard
     {
@@ -46,6 +47,12 @@ namespace CrewWorkPriorities
         internal static int SlowTicks { get; private set; }
         /// <summary>The last tick's milliseconds.</summary>
         internal static double LastTickMs { get; private set; }
+        /// <summary>2.22.4: this second's roster half ran and its solve half is still to come (phase 6, or right after on the lazy path).</summary>
+        private static bool solvePending;
+        /// <summary>2.22.4: the game time of the roster half the pending solve belongs to.</summary>
+        private static double solveAt;
+        /// <summary>2.22.4: the current tick's stopwatch ticks so far (roster + solve).</summary>
+        private static long tickTicks;
 
         /// <summary>The last clearing's bids (board-solved kinds, and the advisory bids of the sequencer).</summary>
         private static readonly List<BidRow> lastBids = new List<BidRow>();
@@ -74,17 +81,11 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// 2.22.4 C0 contract: the solve half of the tick (phase 6: solve-due, clearing and backlog, invariants, clean tick).
-        /// C0: nothing, the whole tick still runs in <see cref="ComputeRoster"/>; K1 moves the solve part here.
-        /// </summary>
-        public static void ComputeSolve()
-        {
-        }
-
-        /// <summary>
-        /// The 1 Hz decision step, connected last in WorldState.Refreshed (after Dispatch.Refresh): rate-limited by its own
-        /// clock (a forced refresh from a console doesn't tick it twice), guarded against re-entry, no objective or list
-        /// changed here, no spec callback called. 2.22.4 C0: the whole tick (K1 splits it into roster and solve, phase 5 and 6).
+        /// The roster half of the 1 Hz decision step (2.22.4 K1, phase 5 工作板：名冊; connected last in WorldState.Refreshed
+        /// for the lazy path): rate-limited by its own clock (a forced refresh from a console doesn't tick it twice), guarded
+        /// against re-entry, no objective or list changed here, no spec callback called. The chart, the live check, the mode
+        /// line, then the rows, the sweeps, the minds and the events; the solve half (<see cref="ComputeSolve"/>, phase 6) runs
+        /// only after a roster half that got that far.
         /// </summary>
         public static void ComputeRoster()
         {
@@ -99,8 +100,11 @@ namespace CrewWorkPriorities
             if (computing) { Reentries++; return; }
             double now = Timing.TotalTime;
             if (now - lastTick < TickGap) { return; }
+            // A tick whose solve half never came (the frame driver stopped between phases) is closed as it stands.
+            if (solvePending) { FinishTick(); }
             lastTick = now;
             computing = true;
+            tickTicks = 0;
             long started = Perf.Begin();
             try
             {
@@ -120,37 +124,90 @@ namespace CrewWorkPriorities
                     return;
                 }
                 CountObjectives(before: true);
-                Tick(now);
+                RosterTick(now);
                 CountObjectives(before: false);
-                computeFailures = 0;
+                solvePending = true;
+                solveAt = now;
             }
-            catch (Exception e)
-            {
-                computeFailures++;
-                ModLog.Error("工作板", e);
-                if (computeFailures >= 3 && !boardStruck)
-                {
-                    boardStruck = true;
-                    Journal.Problem($"連續 {computeFailures} 次出錯，本回合改為影子模式（照 2.20.7）：{e.GetType().Name} {e.Message}");
-                    Leases.ReleaseWhere(null, LeaseEnd.Reset, "工作板連續出錯，改回 2.20.7");
-                }
-            }
+            catch (Exception e) { Strike(e); }
             finally
             {
                 computing = false;
                 Perf.End(tickPerf ??= Perf.Of(PerfTick), started);
-                LastTickMs = (Perf.Begin() - started) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
-                if (LastTickMs > TickBudgetMs)
-                {
-                    if (Perf.Warm) { SlowTicks++; }
-                    overBudget++;
-                }
-                else { overBudget = 0; }
+                tickTicks += Perf.Begin() - started;
+                if (!solvePending) { FinishTick(); }
             }
         }
 
-        /// <summary>Steps 1-8 of a tick (the board is active).</summary>
-        private static void Tick(double now)
+        /// <summary>
+        /// The solve half of the 1 Hz decision step (2.22.4 K1, phase 6 工作板：求解; right after the roster half on the lazy
+        /// path): the solve when one is due (the clearing, the sequencer and backlog, the invariants), then the clean tick.
+        /// Runs only after this second's roster half; its time is the same tick's (the board's Perf slot counts one call a tick,
+        /// <see cref="LastTickMs"/> is roster + solve).
+        /// </summary>
+        public static void ComputeSolve()
+        {
+            if (!solvePending || computing) { return; }
+            if (!Config.IsAuthority || !Config.Enabled || !Active)
+            {
+                // The board stopped between the halves: the roster half was clean, so is the tick.
+                computeFailures = 0;
+                FinishTick();
+                return;
+            }
+            computing = true;
+            long started = Perf.Begin();
+            try
+            {
+                CountObjectives(before: true);
+                SolveTick(solveAt);
+                CountObjectives(before: false);
+                // A clean tick is both halves without an exception (as before the split: three bad ticks in a row strike).
+                computeFailures = 0;
+            }
+            catch (Exception e) { Strike(e); }
+            finally
+            {
+                computing = false;
+                Perf.End(tickPerf ??= Perf.Of(PerfTick), started, call: false);
+                tickTicks += Perf.Begin() - started;
+                FinishTick();
+            }
+        }
+
+        /// <summary>A half of the tick threw: counted; three in a row strike the board out for the round (shadow, 2.20.7).</summary>
+        private static void Strike(Exception e)
+        {
+            computeFailures++;
+            ModLog.Error("工作板", e);
+            if (computeFailures >= 3 && !boardStruck)
+            {
+                boardStruck = true;
+                Journal.Problem($"連續 {computeFailures} 次出錯，本回合改為影子模式（照 2.20.7）：{e.GetType().Name} {e.Message}");
+                Leases.ReleaseWhere(null, LeaseEnd.Reset, "工作板連續出錯，改回 2.20.7");
+            }
+        }
+
+        /// <summary>
+        /// The tick is over (both halves, or the roster half alone): its milliseconds, the budget count, and on the lazy path
+        /// the frame meter's board figure (with the frame driver the figure is phase 5 + phase 6, said by the driver).
+        /// </summary>
+        private static void FinishTick()
+        {
+            solvePending = false;
+            LastTickMs = tickTicks * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+            tickTicks = 0;
+            if (LastTickMs > TickBudgetMs)
+            {
+                if (Perf.Warm) { SlowTicks++; }
+                overBudget++;
+            }
+            else { overBudget = 0; }
+            if (!(Fixes.RuntimeSlicer.On && FrameDriver.Alive)) { Perf.FrameMark.Board(LastTickMs); }
+        }
+
+        /// <summary>Steps 1-5 of a tick (the board is active): the rows, the sweeps, the minds, this second's events.</summary>
+        private static void RosterTick(double now)
         {
             Ticks++;
             wideDue = true;
@@ -158,8 +215,13 @@ namespace CrewWorkPriorities
             // The feed's and the leases' sweeps run the features' presence probes: their own part, so a slow probe is named.
             Timed(ref sweepPerf, "工作板：待辦與租約巡查", () => Sweep(now));
             Timed(ref mindsPerf, "工作板：心智", () => Minds.Tick(now));
-            // 2.22.2 (§7.2): the events of this second, then the solve only when something it reads moved.
+            // 2.22.2 (§7.2): the events of this second; the solve half runs only when something it reads moved.
             Timed(ref eventsPerf, "工作板：事件", () => Watch(now));
+        }
+
+        /// <summary>Steps 6-8 of a tick: the solve when due (clearing, sequencer and backlog), the invariants, the clean tick.</summary>
+        private static void SolveTick(double now)
+        {
             if (!SolveDue(now))
             {
                 CleanTick();
@@ -212,7 +274,10 @@ namespace CrewWorkPriorities
             });
         }
 
-        /// <summary>Counts the managed bots' objectives at the tick's start and compares at its end: a change is a mutation from inside the tick.</summary>
+        /// <summary>
+        /// Counts the managed bots' objectives at a half's start and compares at its end: a change is a mutation from inside the
+        /// tick (2.22.4: per half, since the bots' own updates run between phase 5 and phase 6).
+        /// </summary>
         private static void CountObjectives(bool before)
         {
             if (before) { objectiveCounts.Clear(); }
@@ -244,6 +309,9 @@ namespace CrewWorkPriorities
         {
             lastTick = double.NegativeInfinity;
             computing = false;
+            solvePending = false;
+            solveAt = 0;
+            tickTicks = 0;
             liveChecked = false;
             modeSaid = false;
             overBudget = 0;

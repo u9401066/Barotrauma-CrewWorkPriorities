@@ -17,7 +17,8 @@ namespace CrewWorkPriorities
     internal static class MedStock
     {
         /// <summary>
-        /// The items to look at for one prefab: the snapshot's (APPROX: up to a game second old, every reader checks Removed),
+        /// The items to look at for one prefab: the snapshot's (APPROX: up to a game second old, every reader checks Removed;
+        /// 2.22.4 with the frame driver: the last complete sliced walk, swapped in at phase 0, about 1-2 s old, at most 10 s),
         /// else the whole list (the reader still tests the prefab).
         /// </summary>
         internal static IReadOnlyList<Item> Of(Identifier prefab) => ItemScan.Snapshot ? ItemScan.ByPrefab(prefab) : ItemScan.World;

@@ -26,6 +26,8 @@ namespace CrewWorkPriorities
         private static readonly Dictionary<(object Key, bool Fill), List<Item>> candidates = new Dictionary<(object, bool), List<Item>>();
         /// <summary>When it was last built (game seconds).</summary>
         private static double builtAt = double.NegativeInfinity;
+        /// <summary>The item snapshot's walk copied at the last build (0: none; 2.22.4: an unchanged walk isn't copied again).</summary>
+        private static int builtVersion;
         /// <summary>Items at the last build (for cwp_perf's sub-part line and the smoke check).</summary>
         internal static int Count { get; private set; }
 
@@ -39,12 +41,15 @@ namespace CrewWorkPriorities
             extraTagged.Clear();
             candidates.Clear();
             builtAt = double.NegativeInfinity;
+            builtVersion = 0;
             Count = 0;
         }
 
         /// <summary>For the smoke check: rebuilt now, so it is compared with the item list as it is this frame.</summary>
         internal static void Fresh()
         {
+            // 2.22.4: the sliced snapshot may be a couple of seconds old; the check compares with this frame's list.
+            if (ItemScan.Snapshot) { ItemScan.Refresh(Timing.TotalTime); }
             builtAt = double.NegativeInfinity;
             Build(Timing.TotalTime);
         }
@@ -111,7 +116,15 @@ namespace CrewWorkPriorities
             // 2.22.2 (snapshot, SPEC §3.3 C3): a shim over the per-second item snapshot, which walks the list once for everyone.
             if (ItemScan.Snapshot)
             {
+                // 2.22.4 (K1, §3.6 cut item 3): the sliced snapshot swaps a walk in every pass (about 1-2 s); a walk already
+                // copied isn't copied again (the same lists), the scans' candidates are still made afresh.
+                if (builtVersion != 0 && ItemScan.Current(builtVersion))
+                {
+                    Perf.End(PBuild, started);
+                    return;
+                }
                 Count = ItemScan.CopyInto(byPrefab, extraTagged);
+                builtVersion = ItemScan.Version;
                 Perf.End(PBuild, started);
                 return;
             }

@@ -52,6 +52,11 @@ namespace CrewWorkPriorities
             public long Seen;
             /// <summary>An own slot's calls over the world chain's 2 ms budget (reported in the round line).</summary>
             public long OverBudget;
+            /// <summary>
+            /// 2.22.4 (K1, §3.6): a phase's own slot (Phases.Slot): reported in the frame line, not among the world chain's slots
+            /// of the 2.22.2 line (its maximum there would be its remainder after the features it ran).
+            /// </summary>
+            public bool Phase;
             /// <summary>Game seconds of the longest call.</summary>
             public double MaxAt;
             /// <summary>The slowest part inside the longest call (null: none timed), and its time.</summary>
@@ -164,6 +169,9 @@ namespace CrewWorkPriorities
             Clear();
             // 2.22.2 (K1, §9.1): the console's round counters start with the round too.
             LogConsole.ResetRound();
+            // 2.22.4 (K1, §3.6, §11): the frame meter and the frame driver start with the round (armed for this round's sub).
+            FrameMark.Reset();
+            FrameDriver.Reset();
         }
 
         /// <summary>Zeroes every slot and the window.</summary>
@@ -188,18 +196,21 @@ namespace CrewWorkPriorities
         /// call; a top-level call takes the parts (and nested top-level calls) that ended inside it and remembers the slowest
         /// with its longest calls, then waits itself as a part of whatever call encloses it. A diagnostic run's time (the live
         /// check) is taken out of every call enclosing it, parts included (the live check run from inside "工作板：套用").
+        /// 2.22.4: <paramref name="call"/> false adds the time without counting a call (the board's tick in two halves, phase
+        /// 5 and phase 6, stays one call); with the patch clock a call outside the frame mark's spans is added to the frame.
         /// </summary>
-        internal static void End(Slot slot, long started)
+        internal static void End(Slot slot, long started, bool call = true)
         {
             long end = Stopwatch.GetTimestamp();
             long took = end - started;
+            if (PatchClock.On && FrameMark.Depth == 0) { FrameMark.Outside(started, end); }
             if (slot.Detail)
             {
                 // A diagnostic run that ended inside this part isn't its time either: taken out here, and its mark passed on up.
                 long inner = TakeDiagnostic(started);
                 took = Math.Max(0L, took - inner);
                 slot.Ticks += took;
-                slot.Calls++;
+                if (call) { slot.Calls++; }
                 if (took * msPerTick >= SlowMs) { slot.Slow++; }
                 if (took > slot.MaxTicks) { slot.MaxTicks = took; slot.MaxAt = Timing.TotalTime; }
                 Push(slot, took, end);
@@ -217,6 +228,8 @@ namespace CrewWorkPriorities
                 else if (ringTook[i] > partTicks) { part = ringSlot[i]; partTicks = ringTook[i]; }
                 // An own slot doesn't count the features timed inside it (the board's tick in the world chain): they count themselves.
                 if (slot.Own && ringSlot[i] != null && !ringSlot[i].Diagnostic && !ringSlot[i].Detail) { nested += ringTook[i]; }
+                // 2.22.4: taken by this call: no longer time at the frame mark's level (this call's own entry will carry it).
+                if (FrameMark.Depth > 0) { FrameMark.Inside -= ringTook[i]; }
                 ringSlot[i] = null;
                 ringHead = i;
                 ringCount--;
@@ -226,7 +239,7 @@ namespace CrewWorkPriorities
             took = Math.Max(0L, took - nested);
             partTicks = Math.Min(partTicks, whole);
             slot.Ticks += took;
-            slot.Calls++;
+            if (call) { slot.Calls++; }
             if (!slot.Diagnostic && took * msPerTick >= SlowMs) { slot.Slow++; }
             if (slot.Own && took * msPerTick > WorldBudgetMs) { slot.OverBudget++; }
             // The diagnostic time goes on up: the calls enclosing this one leave it out too.
@@ -262,6 +275,7 @@ namespace CrewWorkPriorities
                 if (ringEnd[i] < started) { break; }
                 if (ringSlot[i] == null || !ringSlot[i].Diagnostic) { continue; }
                 sum += ringTook[i];
+                if (FrameMark.Depth > 0) { FrameMark.Inside -= ringTook[i]; }
                 ringSlot[i] = null;
                 ringTook[i] = 0;
             }
@@ -271,6 +285,8 @@ namespace CrewWorkPriorities
         /// <summary>Puts an ended call on the ring for its enclosing call (overwrites the oldest when full).</summary>
         private static void Push(Slot slot, long took, long end)
         {
+            // 2.22.4 (K1, §10.3): time at the frame mark's level until an enclosing call takes it (the self-check's second path).
+            if (FrameMark.Depth > 0) { FrameMark.Inside += took; }
             ringSlot[ringHead] = slot;
             ringTook[ringHead] = took;
             ringEnd[ringHead] = end;

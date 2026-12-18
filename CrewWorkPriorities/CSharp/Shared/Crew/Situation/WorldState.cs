@@ -76,11 +76,19 @@ namespace CrewWorkPriorities
         /// </summary>
         internal static readonly Perf.Slot PerfCompute = Perf.Own("每秒世界：情勢"), PerfChain = Perf.Own("每秒世界：連鎖");
 
-        /// <summary>Once a second (or forced): the situation, then <see cref="Refreshed"/>; each half timed in its own slot.</summary>
+        /// <summary>
+        /// Once a second (or forced): the situation, then <see cref="Refreshed"/>; each half timed in its own slot. 2.22.4 (K1,
+        /// §3.6): while the frame driver runs the chain as phases (&lt;RuntimeFixes slicer&gt; on and a frame within 2 s) this
+        /// returns at once; otherwise this is the 2.22.3 lazy chain, and with the slicer on a run is counted (the driver should
+        /// have run it). A forced refresh (cwp_status, cwp_catalog) runs the chain as before.
+        /// </summary>
         public static void Refresh(bool force = false)
         {
+            if (!force && Fixes.RuntimeSlicer.On && FrameDriver.Alive) { return; }
             if (!force && Timing.TotalTime < nextRefresh) { return; }
             nextRefresh = Timing.TotalTime + RefreshInterval;
+            // 2.22.4 (K1, §3.6, A13/A17): every lazy run is counted (the round's 退回舊路); the problem line only with the slicer on.
+            if (!force) { FrameDriver.NoteLazy(); }
             long started = Perf.Begin();
             try { Compute(); }
             finally { Perf.End(PerfCompute, started); }
@@ -90,8 +98,8 @@ namespace CrewWorkPriorities
         }
 
         /// <summary>
-        /// 2.22.4 C0 contract (SPEC-2.22.4 §3.6 phase 1, 情勢): the situation alone, timed in its slot, for the frame driver.
-        /// Not called in C0 (the lazy <see cref="Refresh"/> still runs it); K1 connects the driver.
+        /// 2.22.4 (SPEC-2.22.4 §3.6 phase 1, 情勢): the situation alone, timed in its slot, run by the frame driver (Wiring's
+        /// phase table) while the slicer is on; the lazy <see cref="Refresh"/> runs it otherwise.
         /// </summary>
         internal static void Situation()
         {
